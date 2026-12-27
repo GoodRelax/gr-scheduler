@@ -27,7 +27,7 @@ import {
   type AgentApi,
   type WriteOutcome as AgentWriteOutcome,
 } from '../../src/adapter/agent-api-endpoint/agent-api-endpoint'
-import { drawnSettingsOf, rulerFontSizePxOf, rulerHeightPxOf } from '../../src/entity/layout-engine/screen-regions/screen-regions'
+import { drawnSettingsOf, drawnTaskGroupPanelWidthOf, rulerFontSizePxOf, rulerHeightPxOf } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { unwatchChanges } from '../../src/use-case/notify-change-watchers/notify-change-watchers'
 import { taskGroupDocument, shell, TEMPLATE } from './cr-541-stage'
 
@@ -219,6 +219,42 @@ describe('EditDocument (PI-9) -- the presentation aggregate', () => {
     )
     expect(tooWide.ok).toBe(false)
     if (!tooWide.ok) expect(tooWide.refusals[0]!.rule).toBe('FR-052')
+  })
+
+  // Spec: IMPS-1253, IMPS-1780, IMPS-1781
+  // Why: DFC-1058 -- a narrow stored width is drawn at the larger of the two floors (S-79 and the head run), so CM-111 judges that drawn width.
+  it('FR-052 judges a narrow width at the floor it is drawn at: one above, exactly, and one below', () => {
+    const base = documentOf()
+    const count = (base.scheduleData.taskGroups ?? []).length
+    const narrow = 1
+    const floor = drawnTaskGroupPanelWidthOf({ ...base.documentSettings, taskGroupPanelWidthPx: narrow }, count)
+    expect(floor, 'premise: the floor is above the stored width').toBeGreaterThan(narrow * DEFAULT_DISPLAY_RATIO)
+    const tried = (lanesAtFloor: number) =>
+      editDocumentSettings(
+        documentOf(),
+        { type: 'editDocumentSettings', set: { taskGroupPanelWidthPx: narrow } },
+        { ...LIMITS, taskGroupLanesWidthWithoutTaskGroupPanel: floor + lanesAtFloor },
+      )
+    expect(tried(1).ok, 'a Task Group Lanes band of 1 px is taken').toBe(true)
+    const exactlyZero = tried(0)
+    expect(exactlyZero.ok, 'a band of exactly 0 is refused').toBe(false)
+    if (!exactlyZero.ok) expect(exactlyZero.refusals[0]!.rule).toBe('FR-052')
+    expect(tried(-1).ok, 'a band below 0 is refused').toBe(false)
+  })
+
+  // Spec: IMPS-1253, IMPS-1780
+  it('FR-052 judges a width at the head run floor, not only at the S-79 floor', () => {
+    const groups = Array.from({ length: 30 }, (_, index) => ({ id: `h${index}`, showMode: 'automatic' }))
+    const many = documentOf({ scheduleData: { taskGroups: groups } })
+    const count = (many.scheduleData.taskGroups ?? []).length
+    const headRun = drawnTaskGroupPanelWidthOf({ ...many.documentSettings, taskGroupPanelWidthPx: 1 }, count)
+    const floorOnly = drawnSettingsOf({ ...many.documentSettings, taskGroupPanelWidthPx: 1 }).taskGroupPanelWidthPx ?? 0
+    expect(headRun, 'premise: the head run needs more than the S-79 floor').toBeGreaterThan(floorOnly)
+    const tried = (sum: number) =>
+      editDocumentSettings(many, { type: 'editDocumentSettings', set: { taskGroupPanelWidthPx: 1 } }, { ...LIMITS, taskGroupLanesWidthWithoutTaskGroupPanel: sum })
+    expect(tried(headRun + 1).ok).toBe(true)
+    expect(tried(headRun).ok).toBe(false)
+    expect(tried(floorOnly + 1).ok, 'a sum that clears the S-79 floor but not the head run is refused').toBe(false)
   })
 
   // Spec: IMPS-1783

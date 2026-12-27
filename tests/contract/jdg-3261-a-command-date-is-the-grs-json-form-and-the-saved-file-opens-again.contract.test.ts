@@ -1,14 +1,16 @@
-// JDG-3261 with IV-14: a command date takes the GRS JSON form only, and an accepted write saves a file that opens again.
+// JDG-3261, IV-14, IMPS-764: a converted command date takes the GRS JSON form, and the saved file opens again.
 
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { documentFromJson, jsonFromDocument } from '../../src/adapter/document-codec/document-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
+import type { Task } from '../../src/entity/document-model/schedule/schedule'
 import { planDocumentChange } from '../../src/use-case/apply-document-change/document-change-plan'
 import type { DocumentCommand, SettingsLimits, WriteMoment } from '../../src/use-case/apply-document-change/apply-document-change'
 import { commandRefusalOf, isCommandDateTime, isCommandDay, type Refusal } from '../../src/use-case/edit-document/edit-document'
 import { validateImportedDocument } from '../../src/use-case/validate-imported-document/validate-imported-document'
-import { april, asDocument, restoreAnimationFrames, rowIdOf, stage, taskRow } from '../unit/cr-646-stage'
+import { asDocument, mspdiTask, mspdiText, restoreAnimationFrames, rowIdOf, stage, taskRow } from '../unit/cr-646-stage'
+import { OPEN_CHOOSER, UTF8, here, jsonBytes, shellStage } from './cr-610-file-flow-stage'
 
 const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupLanesWidthWithoutTaskGroupPanel: 982 }
 const CALM: WriteMoment = { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false }
@@ -82,16 +84,16 @@ const DAY = '2026-12-09'
 const REFUSED_DATE_TIMES = [
   '2026-12-09T8:00:00',
   '2026-12-09Tgarbage',
-  '2026-12-09T08:00:00+09:00',
-  '2026-12-09T08:00:00Z',
-  '2026-12-09T08:00:00.000',
+  '2026-12-09T08:00:00+25:00',
+  '2026-12-09T08:00:00z',
+  '2026-12-09T08:00+09:00',
   '2026-12-09T08:00',
   '2026-12-09 08:00:00',
   '2026-12-09',
   '1800-12-09T08:00:00',
   'garbage',
 ]
-const REFUSED_DAYS = ['2026-12-09x', '2026-12-09T00:00:00', '2026-12-09+09:00', '1800-12-09', 'garbage']
+const REFUSED_DAYS = ['2026-12-09x', '2026-12-09T00:00:00', '2026-12-09+25:00', '1800-12-09', 'garbage']
 
 interface Argument {
   readonly name: string
@@ -198,9 +200,19 @@ const ARGUMENTS: readonly Argument[] = [
   { name: 'shiftScheduleToStartDay newStartDay', accepted: [DAY], refused: REFUSED_DAYS, commands: (v) => [{ type: 'shiftScheduleToStartDay', newStartDay: v }] },
 ]
 
+// Spec: IMPS-764
+// Why: an offset or a fraction on a date-time argument is converted to the time zone of the document (UTC+09:00 here); a day
+// argument drops its offset and keeps its day.
+/** @purity pure */
+function convertedForms(accepted: string): readonly string[] {
+  if (/T\d{2}:\d{2}:\d{2}$/.test(accepted)) return [`${accepted}+09:00`, `${accepted}.000`, `${accepted}.250+09:00`]
+  return [`${accepted}+09:00`, `${accepted}-08:00`, `${accepted}Z`]
+}
+
 describe('JDG-3261: the command date forms', () => {
   it('a date-time is the GRS JSON form with seconds and no zone, naming an instant', () => {
     expect(isCommandDateTime('2026-12-09T08:00:00')).toBe(true)
+    for (const one of ['2026-12-09T08:00:00+09:00', '2026-12-09T08:00:00Z', '2026-12-09T08:00:00.000']) expect(isCommandDateTime(one), one).toBe(false)
     // Why: the form names an instant; the accepted days (importMinDate) are judged by the rule that reads it.
     for (const one of REFUSED_DATE_TIMES.filter((v) => !v.startsWith('1800'))) expect(isCommandDateTime(one), one).toBe(false)
     expect(isCommandDateTime('1800-12-09T08:00:00')).toBe(true)
@@ -210,7 +222,7 @@ describe('JDG-3261: the command date forms', () => {
 
   it('a day is the GRS JSON day form, naming a day', () => {
     expect(isCommandDay('2026-12-09')).toBe(true)
-    for (const one of REFUSED_DAYS.filter((v) => !v.startsWith('1800'))) expect(isCommandDay(one), one).toBe(false)
+    for (const one of [...REFUSED_DAYS.filter((v) => !v.startsWith('1800')), '2026-12-09+09:00']) expect(isCommandDay(one), one).toBe(false)
     expect(isCommandDay('2026-02-30')).toBe(false)
   })
 })
@@ -227,7 +239,7 @@ describe('each date argument refuses a value the file could not hold, and the sa
       expect(outcome.reasons).toContain('unusableDate')
     })
 
-    it.each(one.accepted)(`${one.name} accepts %s, and the saved file opens again with every task`, (value) => {
+    it.each([...one.accepted, ...one.accepted.flatMap(convertedForms)])(`${one.name} accepts %s, and the saved file opens again with every task`, (value) => {
       const outcome = written(one.commands(value))
       expect(outcome.isAccepted, outcome.reasons.join(', ')).toBe(true)
       const back = reopened(outcome.document!)
@@ -330,19 +342,43 @@ function withHeldException(...exceptions: readonly Record<string, unknown>[]): D
 
 afterEach(restoreAnimationFrames)
 
+// Spec: PV-4, IMPS-1666, IMPS-764, IMPS-2110
 describe('the screen sends a remembered actual back in the command form', () => {
-  // Why: the read keeps a zone a file wrote (CR-920 settles it there), so the screen may remember such a text.
-  it('a marker that takes off a zoned actual and gives it back is accepted, and the actual comes back zone-free', () => {
-    const zoned = { actualStart: `${april(7, '08:00:00')}+09:00`, stop: `${april(9, '17:00:00')}+09:00` }
-    const built = stage(asDocument({ tasks: [taskRow(UID, { start: april(6), finish: april(20, '17:00:00'), ...zoned })] }))
+  const IMPORTED = 7
+  // Why: an opened MSPDI takes the PC's standard time (IMPS-745), so the machine stands in UTC+09:00 here.
+  beforeEach(() => void vi.spyOn(Date.prototype, 'getTimezoneOffset').mockReturnValue(-540))
+  afterEach(() => vi.restoreAllMocks())
+
+  /** @purity non-pure */
+  async function openedThenCycled(name: string, bytes: Uint8Array): Promise<Task | undefined> {
+    const opening = await shellStage({ document: here() })
+    await opening.open(opening.file(name, bytes))
+    if (opening.last().openModal !== null) await opening.press(OPEN_CHOOSER(), 'IC-71')
+    if (opening.last().confirmation !== null) await opening.answer('proceed')
+    const opened = opening.loop.document()
+    const imported = (opened.scheduleData.tasks ?? []).find((one) => one.uid === IMPORTED)
+    const january = { type: 'fixed', leftEdgeDay: '2027-01-01', leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId: imported?.grs?.taskGroupId, topEdgeTaskGroupOffsetPercent: 0 }
+    const built = stage({ ...opened, documentSettings: { ...opened.documentSettings, scrollPosition: january } } as Document)
     const pressMarker = (): void => {
-      const marker = (built.loop.current()?.geometry.tasks ?? []).find((one) => one.taskUid === UID)?.marker
+      const marker = (built.loop.current()?.geometry.tasks ?? []).find((one) => one.taskUid === IMPORTED)?.marker
       if (marker === null || marker === undefined) throw new Error('the task has no progress marker drawn')
       built.click(marker.center.x, marker.center.y)
     }
     for (const _step of ['finished', 'suspended', 'notStarted', 'inProgress']) pressMarker()
-    const back = (built.loop.document().scheduleData.tasks ?? []).find((one) => one.uid === UID)
-    expect(back?.actualStart).toBe(april(7, '08:00:00'))
-    expect(back?.stop).toBe(april(9, '17:00:00'))
+    return (built.loop.document().scheduleData.tasks ?? []).find((one) => one.uid === IMPORTED)
+  }
+
+  it('a taken-off actual read from an MSPDI offset comes back in the command form', async () => {
+    const zoned = '<ActualStart>2027-01-04T08:00:00+09:00</ActualStart><Stop>2027-01-06T17:00:00.000</Stop>'
+    const xml = mspdiText({ tasks: mspdiTask(IMPORTED, '2027-01-04T08:00:00', '2027-01-15T17:00:00', zoned) })
+    const back = await openedThenCycled('master.xml', UTF8.encode(xml))
+    expect([back?.actualStart, back?.stop]).toEqual(['2027-01-04T08:00:00', '2027-01-06T17:00:00'])
+  })
+
+  it('a GRS JSON with a zoned actual opens with the actual converted, and the marker cycle keeps it', async () => {
+    const zoned = { actualStart: '2027-01-04T08:00:00+05:30', stop: '2027-01-06T17:00:00+05:30' }
+    const task = taskRow(IMPORTED, { name: 'Design', start: '2027-01-04T08:00:00', finish: '2027-01-15T17:00:00', ...zoned })
+    const back = await openedThenCycled('zoned.json', jsonBytes(asDocument({ tasks: [task], scheduleData: { scheduleDataTimeZone: { utcOffset: '+09:00' } } })))
+    expect([back?.actualStart, back?.stop]).toEqual(['2027-01-04T11:30:00', '2027-01-06T20:30:00'])
   })
 })

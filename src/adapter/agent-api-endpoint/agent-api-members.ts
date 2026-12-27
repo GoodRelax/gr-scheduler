@@ -1158,7 +1158,7 @@ function importLandingOutcome(landing: ImportLanding, after: AgentSnapshot): Wri
   return { isAccepted: false, refusal: { ...refusal, documentFaults: refusals.map(documentFaultOf) } }
 }
 
-// Spec: AM-8, AG-12, AV-15
+// Spec: AM-8, AG-12, AV-15, OP-20, IMPS-1057
 // Why: answers as soon as the person is asked; waiting for the answer outlasts the MCP client's request.
 /** @purity non-pure */
 async function importHandedDocument(

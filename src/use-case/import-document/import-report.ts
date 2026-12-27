@@ -36,13 +36,14 @@ export function emptyReport(choice: OpenChoice, importSequence: number): ImportR
     taskUidsWithoutTaskGroup: [],
     baselineTaskUidsNotDrawn: [],
     droppedReferences: [],
+    keptProfileRows: [],
   }
 }
 
-// Spec: MG-7, MG-11, AT-108
+// Spec: MG-7, MG-11, AT-108, MG-4
 /** @purity pure */
 export function mergeReportOf(
-  judged: Pick<ImportReport, 'source' | 'candidates'>,
+  judged: Pick<ImportReport, 'source' | 'candidates' | 'keptProfileRows'>,
   document: Document,
   importSequence: number,
   uids: {
@@ -67,5 +68,6 @@ export function mergeReportOf(
     taskUidsMissingSinceLastImport: untouched.missingSinceLastImport,
     taskUidsWithoutTaskGroup: withoutTaskGroup,
     droppedReferences: dropped,
+    keptProfileRows: judged.keptProfileRows,
   }
 }

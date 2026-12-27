@@ -368,7 +368,7 @@ function importPlan(row: 'RD-3' | 'RD-4', incoming: Document) {
   const held: HeldDocument = { document: documentWithFill({ type: 'theme' }), history: EMPTY_HISTORY }
   const importing =
     row === 'RD-3'
-      ? { ...IMPORT_BASE, incoming, choice: 'merge', merge: { mapping: { kind: 'allSame' }, profileConflict: null, settingsConflict: null }, defaultSettings: defaultSettingsOf() }
+      ? { ...IMPORT_BASE, incoming, choice: 'merge', merge: { mapping: { kind: 'allSame' } }, defaultSettings: defaultSettingsOf() }
       : { ...IMPORT_BASE, incoming, choice: 'replace', merge: null, defaultSettings: defaultSettingsOf() }
   const call =
     row === 'RD-3'

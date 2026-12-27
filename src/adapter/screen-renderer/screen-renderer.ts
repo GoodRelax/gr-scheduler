@@ -20,9 +20,10 @@ import {
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import { appHeaderItemsFromDocument, displayScaleMessageText } from './app-header-items'
 import { commandPaletteFromSession } from './command-palette'
-import { confirmationFromSession, dismissKeyOf, noticesFromSession, type HeadMarked, type NoticeCallerName } from './notices'
+import { confirmationFromSession, dismissKeyOf, noticesFromSession, type HeadMarked, type InsertedValues, type NoticeCallerName } from './notices'
 export { converterAddress, downloadPageAddress, raisedNoticesOf, shiftAmountText, timeShiftQuestionItems, wholeScheduleShiftQuestionItems } from './notices'
 export type { TimeShiftPreview, WholeScheduleShiftPreview } from './notices'
+export type { DatePlace, DatePlaceEntity, InsertedValues, OffsetDateValueTold, ProfileItemsTold } from './notices'
 import { holidaySettingsOf, type HolidaySettings, type HolidaySettingsFieldColumn, type HolidaySettingsWindowState } from './holiday-settings'
 export type {
   HolidayExceptionLine,
@@ -764,7 +765,7 @@ export interface ScreenViewReadings {
   readonly missingTaskNames?: readonly (string | null)[]
   // Spec: RS-114
   readonly exceptionDaysWithUnreadTimes?: readonly { readonly fromDate: string; readonly name: string | null }[]
-  readonly reportedCounts?: readonly { readonly reason: string; readonly count: number }[]
+  readonly reportedCounts?: readonly { readonly reason: string; readonly count: number; readonly insertedValues?: InsertedValues }[]
   readonly notices: readonly RaisedNotice[]
   readonly confirmation: RaisedConfirmation | null
   readonly taskGroupBoxes: readonly { readonly taskGroupId: string; readonly box: ScreenRect }[]

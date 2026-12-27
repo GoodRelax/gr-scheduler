@@ -28,7 +28,7 @@ import {
   type StandardUtcOffset,
   type TaskGroup,
 } from '../../entity/document-model/schedule/schedule'
-import { displayScaleFractionOf } from '../../entity/layout-engine/screen-regions/screen-regions'
+import { drawnTaskGroupPanelWidthOf } from '../../entity/layout-engine/screen-regions/screen-regions'
 import type { EditResult, Refusal } from './edit-document'
 import {
   acceptedEdit,
@@ -442,6 +442,7 @@ const VERTICAL_ZOOM_GROUPS = setGroupsOf<EditVerticalZoomSet>()('/verticalZoom')
 interface SettingsContext {
   readonly settings: DocumentSettings
   readonly limits: SettingsLimits
+  readonly taskGroupCount: number
 }
 
 type SettingsRule = (value: unknown, context: SettingsContext) => Refusal | null
@@ -535,10 +536,12 @@ const fitDayRangeRule: SettingsRule = (value) => {
 // Trap: test as !(w > 0), not w <= 0 (NaN fails both); the limit is measured off the DRAWN regions,
 // and the panel is drawn at the display scale alone (drawnSettingsOf), not the S-236 base.
 /** @purity pure */
-const panelWidthRule: SettingsRule = (value, { settings, limits }) => {
+const panelWidthRule: SettingsRule = (value, { settings, limits, taskGroupCount }) => {
   const width = value as number
   if (!(width > 0)) return reject('CM-111', 'FR-052', 'the task group panel must be wider than zero')
-  const taskGroupLanes = limits.taskGroupLanesWidthWithoutTaskGroupPanel - width * displayScaleFractionOf(settings)
+  // Why: the panel is drawn at the larger of the stored width and both floors (S-79 and the head run, IMPS-1253), so judge that width (DFC-1058).
+  const drawnWidth = drawnTaskGroupPanelWidthOf({ ...settings, taskGroupPanelWidthPx: width }, taskGroupCount)
+  const taskGroupLanes = limits.taskGroupLanesWidthWithoutTaskGroupPanel - drawnWidth
   return taskGroupLanes > 0 ? null : reject('CM-111', 'FR-052', 'the width would leave the Task Group Lanes at or below zero')
 }
 
@@ -606,7 +609,7 @@ function settingsWritten(
   const held = settingsOf(document)
   const written = editedRecord(held, command, writing.groups, writing.clears)
   if (!written.ok) return refusedEdit([unwrittenEditRefusal(writing.row, written)])
-  const context: SettingsContext = { settings: written.record, limits }
+  const context: SettingsContext = { settings: written.record, limits, taskGroupCount: (document.scheduleData.taskGroups ?? []).length }
   const refusals = written.setPointers.flatMap(/** @purity semi-pure-immutable */ (pointer) => {
     const refusal = writing.rules[pointer]?.(leafOf(written.record, pointer), context) ?? null
     return refusal === null ? [] : [refusal]

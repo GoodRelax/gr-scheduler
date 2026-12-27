@@ -2,8 +2,8 @@
 
 > 状態: ⭐ **仕様（Designer の PR）を当てた。** 手で書く src と試験は 8 節の波 C1〜C7 の Implementer が当てる。2026-12-26、Projects の Designer のスレッド。
 > 枝: `claude/project-thread-l5wa4z`。PR 198（`CR-921`、頭 `a55ff2a4`）の上に切り、PR 199（`CR-918` の W1・W2、頭 `277fe54a`）を合わせた（合わせの commit `8691a344`。衝突 6 ファイルは、`CR-919` の「疑義」と「記載漏れ」の分けと `CR-921` の行を残し、`CR-918` の語（マーク・バージョン）を当てて解いた）。
-> 決まり: 0.1 節の 22 行（裁定 15 件、Reviewer の報告 2 件、BGQA101 と BGQA103 の答え 5 問。#15・#16 は本 PR で当てる物が無い）。**残る問いは 1（❓ OPQ-84: 帯か小数秒の日時で断る知らせの語 4 つ。BGQA103 の問 1。オーナーが UTC から 30 分単位でずれる帯（インドの `+05:30` など）をどう扱うかを問い返したので、BOSS-Coordinator が答えて決める。本 PR は問 1 の文を仕様に入れていない）。** 席が決めたことは 0 の ③（覆してよい）。
-> 新しい ID: 表 T-646 の `IMPS-2108`・`IMPS-2109`、表 T-241 の `IX-18`、表 T-106 の `VK-5`〜`VK-8`、表 T-105 の `X-6`、付録 A.3 の `OPQ-84`、表 T-647 の `IMPS-2110`、表 T-233 の `RS-109`・`RS-110`、表 T-606 の `IMPS-2116`。`OPQ-83` は本 PR が開け、BGQA101 の答えで閉じた（付録 A.3 の番号は使い回さないので、空けたままにする）。当てる前に、本枝の木と開いている PR の頭（`RS-109`・`RS-110` は 2026-12-26 の 11:30Z、`IMPS-2116` は 12:10Z に開いていたすべての PR。開いた PR は `IMPS-2115` まで使う）で、どの ID も docs・src・tests・tools・change-request に書かれていないことを `git grep` で確かめた（`IX-17` は `retired.py` が退かせた番号、`OPQ-81`・`OPQ-82` は台帳が使うので避けた）。
+> 決まり: 0.1 節の 27 行（裁定 15 件、Reviewer の報告 2 件、BGQA101・BGQA103・BGQA111 の答え。#15・#16 は本 PR で当てる物が無い。#23 は BGQA111 が覆した）。**残る問いは 0。** BGQA111（2026-12-27）で、時差か小数秒の付いた日時は断らずに文書のタイムゾーンへ換算して開き、知らせることになった（GRS JSON・MSPDI・合流・重ね・`Agent API` の命令のすべて。5 節）。`OPQ-83`・`OPQ-84`・`OPQ-86` は本 PR が開け、答えで閉じた。席が決めたことは 0 の ③（覆してよい）。
+> 新しい ID: 表 T-646 の `IMPS-2108`・`IMPS-2109`、表 T-241 の `IX-18`、表 T-106 の `VK-5`〜`VK-8`、表 T-105 の `X-6`、表 T-647 の `IMPS-2110`、表 T-233 の `RS-109`・`RS-110`・`RS-112`・`RS-113`、表 T-606 の `IMPS-2116`、表 T-032 の `MG-15`。`OPQ-83`・`OPQ-84`・`OPQ-86` は本 PR が開け、BGQA101・BGQA103・BGQA111 の答えで閉じた（付録 A.3 の番号は使い回さないので、空けたままにする）。`RS-111` と `OPQ-85` は開いた PR が使うので避けた（16:45Z と 17:20Z に確かめた）。当てる前に、本枝の木と開いている PR の頭（`RS-109`・`RS-110` は 2026-12-26 の 11:30Z、`IMPS-2116` は 12:10Z に開いていたすべての PR。開いた PR は `IMPS-2115` まで使う）で、どの ID も docs・src・tests・tools・change-request に書かれていないことを `git grep` で確かめた（`IX-17` は `retired.py` が退かせた番号、`OPQ-81`・`OPQ-82` は台帳が使うので避けた）。
 > 材料: `/mnt/project-files/b-unapplied-rulings/beta-before-appliers.md`（1 節の「どこにも無い 14 件」）、`/mnt/project-files/b-pr189-191-193-verify/findings.md`（CD-7 と帯）、`/mnt/project-files/b-jdg320-comment-box/findings.md`（IMPS-830）、`/mnt/project-files/b-cr918-w1-w2/report.md`（2 節と 8 節）、`/mnt/project-files/b-pr192-review/pr192-prompt-review.md`（2 節と 3 節）、PR 197 の本文。
 
 **触ってよいファイル（本 PR。ほかは読むだけ）**: 本 CR、`docs/spec/spec-ch1-3.md`・`spec-ch4-01.md`・`spec-ch4-04.md`・`spec-ch4-06.md`・`spec-ch4-07.md`・`spec-ch4-11.md`・`spec-ch4-12.md`・`spec-ch4-13.md`・`spec-ch4-14.md`・`spec-ch4-17.md`・`spec-ch5-01.md`・`spec-ch6-7.md`・`08-10-test.md`・`A-appendix.md`・`spec-ch4-03.md`、原稿 `published-entries.json`・ `docs/spec/_source/erd.json`・`display-words.json`・`notice-reasons.json`・`glossary.json`・`glossary-tables.json`・`settings.json`・`row-id-prefixes.json`、`npm run gen` と `npm run words` の出力（`docs/spec/_assets/fig-erd-detail.md`・`tbl-glossary.md`・`tbl-row-id-prefixes.md`・`tbl-settings.md`・`tbl-notice-reasons.md`・`tbl-published-entries.md`、`src/use-case/advance-screen-session/notice-values.ts` の生成の区画、`docs/spec/_source/grs-document.schema.json`、`src/adapter/screen-renderer/display-words.json`、`studies/82-anms-ndd-apply-plan/glossary-review/glossary-terms.tsv`）、`npm run gen:relations` の `docs/spec/_source/source-relations.json`、`tools/generate_image_to_grs_json_prompt.py` の `src/adapter/screen-renderer/image-to-grs-json-prompt.json`、仕様の文を引く試験 9 本（`cr-561`・`dfc-2458`・`cr-699`・`cr-860`・`t-239`・`cr-863`・`dfc-1620`・`cr-670`・`cr-856`）・`cr-755`、表 T-233 の行の数と語の照らしを留める試験 2 本（`t-233-reason-words-tell-the-row`・`cr-712-the-display-manner-of-every-task-group`）、`npm run gen:tests` の `docs/development-records/test-inventory.md`。
@@ -21,7 +21,7 @@
 | 3 | `JDG-4792`（問 8 の a）／ `JDG-3474`・`JDG-3473` | 「押し出した」を言い直し、同じ形のもう 1 つの文と、仕様の「確定した押し出し」を「完了済みの遅延寄与」にそろえる | `display-words.json` の `delayReportReasons` の `settled`・`settledWhenTimeShown`、`IMPS-601`・`IMPS-631`・`DX-9` | 本 PR |
 | 4 | `JDG-4793`（問 9 の a）／ `JDG-3297` | AI が読む注に Px・Percent・Ratio の 3 文を英語で書く。書く前に全部のキーがそのとおりかを確かめる | `erd.json` の頭の注 3 行 → `grs-document.schema.json` の `description` | 本 PR |
 | 5 | `JDG-3613`（DFC-4076 の穴） | 持ち越した要素の位置のキーは「同じ一覧の中で前にある」実体を指す | `CD-7` の「前」を MSPDI に書く順（`Task` は木の順）にした | C4 |
-| 6 | `JDG-3261`（DFC-4077） | 日時は `YYYY-MM-DDTHH:MM:SS` だけを通す（帯・小数秒を断る）。MSPDI から来た帯は落として取り込む | `IV-14` に帯と小数秒の文と MSPDI の文、`IMPS-764` の ⚠️ の文、表 T-647 の `IMPS-2110`（帯か小数秒の日時は、`Task` の列でも行を落とさずに文書を開かず、場所と値を告げる。語は `OPQ-84`）。⚠️ `CR-918` の決定 9 は「`JDG-3261` は帯だけを裁いた」と書いたが、原文は小数秒も断る（Reviewer の F2） | C1（`OPQ-84` の答えの後） |
+| 6 | `JDG-3261`（DFC-4077） | 日時は `YYYY-MM-DDTHH:MM:SS` だけを通す（帯・小数秒を断る）。MSPDI から来た帯は落として取り込む | ⚠️ **BGQA111 が一部を覆した** —— 読むときは時差を換算し小数秒を捨てて開く（`IMPS-764`）。GRS が書く字（時差なし・秒まで）は `JDG-3261` のまま（`IMPS-946`）。`IV-14` は値として成り立たない時差だけを読めない値にする | C1 |
 | 7 | `JDG-320` | 留める日が読めない箱は文書の開始日に描き、掴ませる | `IMPS-830` の 1 文目の根拠を実装に合わせ、開始日の無い文書の 2 文を足した（描くタスクのうち最も早い `start` の日に描く。その日も無ければ描かず、掴ませない）。PR 197 の `comment-box.ts` の `freePointInstantOf`（`startDate` → `layout.firstLaidDay` → 描かない）と同じ。`firstLaidDay` は描くタスクの最も早い `start` の日で、日付の読めない `Task` が立つ日（`undatedX`）と同じ | 無し（PR 197 が描く側を当てた） |
 | 8 | `JDG-3300`・`JDG-4789`（問 5 の b）・`JDG-4818`（BGQA92 の問 5 の a） | PNG（文字の欄）と SVG（メタデータ）に書いた GRS のビルドの時刻を入れる。欄の名は `grs-built-at`（PNG は `tEXt` の鍵、SVG は `<metadata>` の中の `<meta name="grs-built-at" content="…"/>`） | 表 T-241 の `IX-18` | C2 |
 | 9 | （裁定なし。報告: PR 192 の Reviewer の 3 節） | `IMPS-1385` の「必須の鍵として受ける」とスキーマの `required` の食い違い | `IMPS-1385` をスキーマに合わせた（受けるが必須にしない）。スキーマは変えない | 無し |
@@ -38,6 +38,11 @@
 | 20 | BGQA101 の問 1 の a・問 2 の a（JDG の番号は統合役が振る） | 2 つの知らせの語のうち決まっていなかった 6 つを、席の案のとおりにする。作法は、MSPDI の値を断る行が `NT-1`・出す、引出し線を外した行が `NT-5`・時間で消す | 表 T-233 に `RS-109`（MSPDI の値を断る）・`RS-110`（引出し線を外した）、`display-words.json` の `reasons` に 2 行の日英 8 つ。付録 A.3 の `OPQ-83` を消し、`IMPS-2108`・`IMPS-2109` の未決の印を行の名に替えた | 本 PR（行と語）・C3（告げるコード） |
 | 21 | BGQA101 の問 3 の a（同） | 番号の付いた追加のタイムゾーンの 4 行の英語の名は、単数の `Additional Time Zone 1` 〜 `Additional Time Zone 4`。GRS JSON のキー `additionalTimeZones` と、設定の全体を指す `K-145` の名 `Additional Time Zones` は変えない | 表 T-369 の `FO-15` | C6 |
 | 22 | BGQA103 の問 2 の a・問 3 の a（同） | 問 2: MSPDI の値を断るとき、告げるのはファイルの中で最初に現れる要素 1 つだけ。問 3: `Agent API` の `importDocument` に渡された文書と起動の文書（`BT-1`）は、引出し線を外さずに `IV-2` で拒む | 問 2 は `IMPS-2108`（「1 つだけ」と、2 つ目からを並べない文を足した）。問 3 は `IMPS-2109` の最後の文が前から言うとおり（文は変えていない）。③ の 2 と 4 は席の決めでなくなった | C3 |
+| 23 | BGQA103 の問 1 の a2（JDG の番号は統合役が振る） | 帯か小数秒の日時でファイルを開かず、場所と値を告げる | ⚠️ **BGQA111 が覆した**（develop には入っていない）。`RS-112`・`RS-113` の行は BGQA111 の知らせに付け替えた | — |
+| 24 | BGQA111 の問 1（「換算ってβの前に直せないの？ 単純な計算だろ？ ほとんどのコンポーネントは問2のコンポーネントを使えるだろ？」） | 時差か小数秒の付いた日時を断らず、文書のタイムゾーンの時刻へ換算して開き、知らせる。日付だけの値は時差を外して同じ日。小数秒は捨てる。稼働時間の外でもそのまま。保存すると時差なし。AI の命令も換算して受ける | `IMPS-764`（1 つの純粋な関数 `convertedDateTimeOf`、`PI-1`）・`IMPS-2110`・`IV-14`・`FR-341`・`EX-4`・`IMPS-946`・表 T-233 の `RS-112`・`schemaNotes` | C1 |
+| 25 | BGQA111 の問 2（a） | タイムゾーンの違う `GRS JSON` の合流と重ねで、入る文書のタイムゾーンから換算して知らせる | 表 T-032 の `MG-15`・表 T-233 の `RS-113` | C1 |
+| 26 | BGQA111 の問 3（「a 投入する機能はテストしろ。」）と ★（国ごとの休日・稼働時間は「対応不要」） | 問 1 と問 2 を β の前に入れ、試験で確かめる。国ごとのカレンダーはやらない | 9 節の場面（日・印・米を通す場面ほか） | C1 |
+| 27 | BGQA111 の問 4（a） | 換算の知らせの文と次の一手、合流・重ねの知らせ、場所の語 4 つ | 表 T-233 の `RS-112`・`RS-113` の語、`IMPS-2110` の場所の語。付録 A.3 の `OPQ-86` を消した | 本 PR（語）・C1 |
 
 ### ① この変更は `CH-` / `GL-` のどれを前へ進めるか
 
@@ -51,7 +56,7 @@
 規則 02 の 1 節（仕様が正）と 3.5、規則 07 の文の決まり（代名詞を使わず指す物の名を書く・主語と動詞・受け身）と R1 の観点「仕様の重複・競合の排除」（同じことを 2 か所で言わない）、EARS。
 
 - 文の決まり: 新しい英語の 4 文（#3 の 2 つ、#4 の 3 つのうち新しい形の 2 つ）は、どれも主語と動詞を持ち、代名詞 it を使わない。`The finished task delayed …` は裁定の英語そのままで、`settledWhenTimeShown` は同じ形の `{days} working days` を `{amount}` にしただけである。
-- R1 の重複・競合の排除: 帯の扱いの持ち主は `IV-14`（読めない値の定め）と `IMPS-764`（MSPDI で落とす）の 2 つに分け、互いを指すだけにした。日時の列ごとの落とし方は今までどおり `FR-341`（`Task` の列）と `FR-023`（ほかの列）が持つ。
+- R1 の重複・競合の排除: 時差と小数秒の読み方の持ち主は `IMPS-764` の 1 行と 1 つの純粋な関数だけにした。`IV-14`（読めない値）・`IMPS-2110`（知らせ）・`MG-15`（合流と重ね）・`EX-4`（書き出し）は `IMPS-764` を指すだけにした。
 - 確かめ（#4）: スキーマで名が `Px`・`Percent`・`Ratio` で終わるキーは 12 個（`bodyOffsetPx`・`cornerRadiusPx`・`dayWidthPx`・`minHeightPx`・`sizePx`・`taskGroupPanelWidthPx`・`widthPx`、`leftEdgeDayOffsetPercent`・`opacityPercent`・`taskGroupTopOffsetPercent`・`topEdgeTaskGroupOffsetPercent`、`displayScaleRatio`）。`Px` の 7 つはどれも CSS の px の長さ（`displayScaleRatio` の説明が「Px で終わるキーは CSS の px」と言う）、`Percent` の 4 つは 0〜100 の百分率、`displayScaleRatio` は 1 が等倍の倍率（列挙 0.5〜2、既定 1）。`Fraction` で終わるキーは 0 個。`verticalZoom.ratio` は名が `ratio` だけで「終わりが Ratio」に当たらず、説明が「既定の大きさに対する比」と言う。`percentComplete`・`isPercentCompleteLabelVisible` は Percent で終わらない。⇒ 3 文は全部のキーに合う。
 - 確かめ（#2）: 本枝の木で、起動のテンプレートにコメントボックスを 1 つ足して `documentFromJson` → `validateImportedDocument` を通した。線先が無いタスク・無いハイライトボックス・無いタスクグループ（自由点）の 3 通りとも、文書ごと `IV-2` で断られた（`no Task of this document holds uid 99999` ほか）。線先がある自由点は開いた。⇒ 「今は開けない」は本当である。
 - 確かめ（#6）: 同じ道に、`Project.startDate` と `Task.start` の末尾を変えた文書を通した。`+09:00`・`Z`・`-05:00`・`+0900`・`.500`（小数秒）は 5 通りとも開き、小文字の `z` だけが `IV-14` で断られた。⇒ 帯を断っていない（`calendar-day.ts` の `TIME_TAIL` が `(?:Z|[+-]\d{2}:?\d{2})?` で帯を受けて捨てる）。日付だけの字に付いた帯（`2027-01-04+09:00`）は `dayOf` が読まないので、今も断られる。
@@ -65,7 +70,7 @@
 2. ⭐ **引出し線を外した線先の置き場（`IMPS-2109`）**（`Agent API` の文書と起動の文書を `IV-2` で拒むことは、BGQA103 の問 3 の a で決まった。置き場は席の決めのまま）: 文書の開始日の `00:00`・木の順で最初の最上位のタスクグループ・帯の中ほど（50）の自由点とし、本文のずれを `{ dx: 0, dy: 0 }` にした。ずれ 0 の箱は引出し線を描かない（`LF-17`）ので、線だけが消え、箱は開始日に残って選べる。開始日の無い文書は最も早い `Task.start` の日、どちらも無い文書と、`Agent API` に渡された文書と起動の文書は、今のとおり `IV-2` で断る（`IMPS-2019` と同じ筋）。
 3. ⭐ **「決まった集合」（`IMPS-2108`）は、交換相手のスキーマ（`mspdi_pj12.xsd`）が許す集合とした（4 節の表）。** 初めは `erd.json` の列の集合としたが、`DayType` の `0`（例外日）・`LagFormat` の `53` を持つ正しいファイルを断るので改めた（統合役が手元の XSD で確かめた）。集合の中で列が採らない値は、断らずに今のまま持ち回る。ただし毎日の例外の `1` より小さい `Period` は、`GRS` が例外の日を数えられないので断る（4 節の ⛔）。⚠️ `AT-48` の列挙に `53` を足すと GRS JSON のスキーマの列挙が変わるので、`AT-48` は変えていない。 `lagFormat` で `GRS` が読むのは 3・5・7 だけだが、集合の中のほかの番号（例 9 は週）は、`CR-919` が当てた説明のとおり書き換えずに残し、断らない。断るのは集合の外の番号（例 99）だけである。日程に効く要素は、依存の種別・ラグの単位・曜日・稼働する日か（曜日と例外日）・繰り返しの種類・繰り返しの間隔の 7 要素とし、`Resource/Type`・`Project/WeekStartDay` は日程に効かない側（持ち回る）に置いた。
 4. ✅ **告げるのは最初に見つけた要素と値 1 つだけ（`IMPS-2108`）。** BGQA103 の問 2 の a で決まった（席の決めでなくなった）。`RS-96` と同じく件数を添えない。
-5. ⭐ **形の崩れた MSPDI の帯（`+0900`・`+14:30`・小文字の `z`・秒の無い時刻に付いた帯）は、帯ではなく読めない日時として `IV-14` に回した。** `xsd:dateTime` の外の字なので `JDG-3261` の「MSPDI の帯は落とす」に当たらない。帯と小数秒を外せば読める値は、どの列でも行を落とさず、ファイルを開かずに場所と値を告げる（`IMPS-2110`、語は `OPQ-84`）。外しても読めない値（例 `T8:00:00Z`）は、今までどおり `Task` の列なら WBS の子ごと落として `RS-50` で並べ（`FR-341`）、ほかの列なら文書を開かない（`FR-023`）。GRS JSON の帯と小数秒も同じ扱いである。
+5. ⭐ **`±HHMM` の時差（`+0900`）も換算する。** 小文字の `z`・14:00 を超える差（`+14:30`・`+25:00`）・分が 59 を超える差・秒の無い時刻に付いた時差は、値として成り立たない時差として `IV-14` の読めない値にする（今までどおり `Task` の列なら `FR-341`、ほかの列なら `FR-023`）。
 6. ⭐ **`IMPS-830` に、開始日の無い文書の置き場を足した**（BOSS-Coordinator の指示）。描くタスク（割り付けが置き、絞り込みが残す `Task`）のうち最も早い `start` の日に描き、その日も無ければ描かず掴ませない。PR 197 の `freePointInstantOf` と同じ動きで、`JDG-320` が置き場を決めていない場合である。⚠️ 日付の読めない `Task` がその日に立つこと（PR 197 の `schedule-layout.ts` の `undatedX`）を定めた行は仕様に無いので、`IMPS-830` はその語に頼らず「描くタスクのうち最も早い `start` の日」と書いた。⚠️ PR 197 の試験 `jdg-320-…contract.test.ts` が引く `IMPS-830` の 3 文は、1 字も変えていない。
 7. ⭐ **`CH-8` の価値のことばの欄に「AI 連携」を書いた。** `JDG-3470` が名指したのは `CH-1`・`CH-5` と「AI 連携の目標と課題を 1 つずつ足す」で、その目標と課題は後に `GL-010`・`CH-8` として足された。`VK-8` は `GL-010` を指す。同じく `VK-5` 直感操作は `GL-008`（直接掴んで動かす）、`VK-6` 構造化データは `GL-004`、`VK-7` 単一 HTML は `GL-005` を指す。
 8. ⭐ **表 T-105 の `X-6` の理由の文は席が書いた**（「命令の働きを短い入口の語で言う。直訳の『収まるようにズーム』は入口の語として長い」）。英語と日本語の名は `JDG-3376` のまま。
@@ -74,8 +79,8 @@
 15. ⭐ **時差の欄の英語の名は `FO-15` の升が持つ。** `IMPS-735` は「表 T-369 の `FO-15` の名（番号 1 〜 4 を添えた名）を持つ選ぶ欄」と `FO-15` を指すように直し、試験 `cr-755` の引用も同じ文にした（Reviewer の M7）。単数の語の置き場（画面の語の辞書のどこに足すか）は波 C6 が決める。
 17. ⭐ **`DayType` が `0` の行の読み方（`IMPS-2116`）は MPXJ の読み手に合わせた**（BOSS-Coordinator の指示。4.1 節）。写しの扱い（7 節の 1）と 2003 までの版の例外日を書き出す形（7 節の 2）は、BOSS-Coordinator が a で進めると決めた。1 は、全部消した祝日が戻る穴を塞ぐため、例外日の値を変えたカレンダーでは写しを捨て、書き出す例外日が無いときは古い写しを書かない形に改めた（4.1 節の 6・11）。
 16. ⭐ **表 T-064 の `PI-9` に `withLostLeaderLinesRemoved` を足した**（BOSS-Coordinator の指示、波 C3 の中の関数の名）。名は `withRangeAdded`・`withWeekdayToggled` と同じ「`with` ＋ 名詞 ＋ 過去分詞」の形で、内の関数の名なので外に出ない。⚠️ コードが無いので、本 PR の頭では検査 26b が赤になる（`PI-9` の `edit-document.ts` が書き出していない）。波 C3 がこの関数を書き出すと緑に戻る。
-11. ⭐ **帯か小数秒の日時は、`Task` の列でも行を落とさず、文書を開かない（`IMPS-2110`）。** BOSS-Coordinator の指示（「タスクを黙って落とす動きは残さない。落ちる道があるなら、文書を開かずに、どの場所のどの値が読めないかを知らせる」）による。帯と小数秒のほかの使えない日付は、今までどおり `FR-341` が行を落とす。今ある `IV-14` の知らせは場所と値を名指さないので、語を `OPQ-84` で問う（7 節）。
-12. ⭐ **MSPDI の小数秒は落とさず、`IV-14` に届かせる（`IMPS-2110` で断る）。** `JDG-3261` が「落として取り込む」と言うのは MSPDI の帯だけである。MS Project は小数秒を書かないので、小数秒を持つ MSPDI は手か別の道具が書いたものである。
+11. ⭐ **時差か小数秒の日時は、`Task` の列でも行を落とさず、換算して開く（`IMPS-2110`、BGQA111）。** タスクを黙って落とす動きは残さない（BOSS-Coordinator の指示）。
+12. ⭐ **MSPDI も GRS JSON と同じ計算で換算する（`IMPS-764`）。** MSPDI を置き換えて開くときは、文書のタイムゾーンがその PC の標準時になる（`IMPS-745`）ので、換算先はその標準時である。`.000` を含む小数秒も捨てて、同じ知らせで数える。
 13. ⭐ **表 T-054 の `CH-10` にも「構造化データ」を書いた**（Reviewer の F8）。`VK-6` が指す `GL-004` の親が `CH-10` で、ほかの 7 語は指す目標の親の課題に同じ語が載っている。`JDG-3470` の `CH-1` は残した。
 10. ⭐ **#17 の `K-73` は本 PR で直さず、波 C5 に回した。** 用語集の印を外すことは、`src` の画面の語の鍵を変えることと切り離せない（同じ `npm run words` が両方を書く）。仕様だけの PR で `src` の 2 ファイルを直すと Designer の持ち場を越え、直さずに印を外すと試験が 62 件落ちる。
 
@@ -84,18 +89,18 @@
 | 何 | 今 | 後 | 理由 |
 |:---|:---|:---|:---|
 | GRS JSON | 1.1.0 | 変えない | キーと値を変えない。スキーマの `description`（頭の注）に 3 文を足しただけ。説明の文の足しが版に効くかは Integrator が規則 10 で決める（`CR-919` の #18 と同じ） |
-| Agent API | 2.0.0（`CR-919`） | 変えない | 名と形を変えない |
+| Agent API | 2.0.0（`CR-919`） | 変えない | 名を変えない。命令の日時と日の引数が受ける値の幅を広げた（時差と小数秒。規則 10 ではマイナーに当たる。`CR-919` の 2.0.0 と一緒に出すので上げない） |
 | `grsApp`・`grsRelay` の BuiltAt | — | Integrator が上げる | 画面の語（`display-words.json`）と、同梱するスキーマの説明が変わる |
 
-⚠️ **保存済みの文書への影響（Reviewer の F5）**: 波 C1 の後、帯（`Z`・`±hh:mm`・`±hhmm`）か小数秒の付いた日時を持つ `GRS JSON` は開かなくなる（`IMPS-2110`。今は帯と小数秒を読んで捨てて開く）。開かないとき、どの実体のどの列のどの値かを告げるので、人はその値を直して開き直せる。タスクは落とさない。そういう文書は、日付の部分だけを確かめていた前の版の命令（PR 197 の前）、手で書いた文書、AI が書いた文書にありうる。今の木の見本と試験の文書には 0 件（Reviewer が `git grep -nE` で数えた）。リリースノートに載せるかと規則 10 の判断は Integrator に渡す。MSPDI の正しい帯は今までどおり落として開く。
+⚠️ **保存済みの文書への影響（Reviewer の F5）**: 波 C1 の後、時差（`Z`・`±hh:mm`・`±hhmm`）か小数秒の付いた日時を持つ `GRS JSON` は、今までどおり開くが、時差の分を換算した時刻になる（今は時差を読んで捨て、数字をそのまま読む）。換算したことは `RS-112` が告げ、保存すると時差なしで書く。そういう文書は、前の版の命令（PR 197 の前）、手で書いた文書、AI が書いた文書にありうる。今の木の見本と試験の文書には 0 件（Reviewer が `git grep -nE` で数えた）。リリースノートに載せるかと規則 10 の判断は Integrator に渡す。
 
 ## 2. 本 PR が当てたもの
 
 | ファイル | 中身 |
 |:---|:---|
 | `spec-ch4-13.md` | 表 T-646 に `IMPS-2108`（MSPDI の日程に効く値）・`IMPS-2109`（引出し線の先が無い箱）と、RATIONALE の 5 行 |
-| `spec-ch6-7.md` | `IV-14` に帯の 2 文、`IV-22` の注、`IMPS-1385` と RATIONALE の 1 行 |
-| `spec-ch4-11.md` | `IMPS-764` の ⚠️ の文（帯を許さない仕組みを `IV-14` と `FR-341`・`FR-023` で言う） |
+| `spec-ch6-7.md` | `IV-14` に時差と小数秒の 2 文（換算して読む・値として成り立たない時差は読めない）、`IMPS-1317` の RATIONALE、`IV-22` の注、`IMPS-1385` と RATIONALE の 1 行 |
+| `spec-ch4-11.md` | `IMPS-764` を「日時の読み方と時差の換算」に書き替えた（換算・小数秒・日付だけの値・合流と重ね・1 つの純粋な関数・`Agent API` の命令・稼働時間の外・保存・値として成り立たない時差） |
 | `spec-ch4-12.md` | `IMPS-830` の 1 文目の根拠、開始日の無い文書の 2 文と RATIONALE |
 | `spec-ch4-04.md` | `CD-7` の「前」を MSPDI に書く順に |
 | `spec-ch4-06.md`・`spec-ch4-07.md` | `IMPS-601`・`IMPS-631`・`DX-9` の「確定した押し出し」→「完了済みの遅延寄与」 |
@@ -103,16 +108,19 @@
 | `spec-ch1-3.md` | 表 T-006b の `A-5`、表 T-054 の `CH-1`・`CH-5`・`CH-8` |
 | `spec-ch4-01.md` | `ST-5` のキー名 `stackDirection` → `taskPlacementDirection` |
 | `spec-ch4-06.md`・`spec-ch4-07.md`・`spec-ch4-17.md`・`spec-ch5-01.md`・`spec-ch6-7.md`・`08-10-test.md`・`settings.json` | 「押し出し」→「遅延寄与」（#18） |
-| `A-appendix.md` | 付録 A.3 に `OPQ-84`（`OPQ-83` は開けて、BGQA101 の答えで消した） |
+| `A-appendix.md` | 付録 A.3 の行は 0（`OPQ-83`・`OPQ-84`・`OPQ-86` は開けて、答えで消した） |
+| `notice-reasons.json`・`display-words.json`（BGQA111） | 表 T-233 の `RS-112`（換算して開いた。`NT-5`・インポート結果）と `RS-113`（合流・重ねで換算した。`NT-5`・インポート結果）と語 |
 | `notice-reasons.json`・`display-words.json`（`reasons`） | 表 T-233 に `RS-109`（`NT-1`・出す）・`RS-110`（`NT-5`・時間で消す）と、2 行の日英の語（#20）。生成物 `tbl-notice-reasons.md`・`notice-values.ts` の生成の区画・`src` の `display-words.json` |
 | `spec-ch4-03.md` | 表 T-369 の `FO-15` に英語の単数の名（#21） |
 | `spec-ch4-11.md` | `IMPS-735` が `FO-15` の名を指す（Reviewer の M7）。試験 `cr-755` の引用も同じ文に。表 T-606 に `IMPS-2116`（曜日の行に書いた例外日と、例外日の書き出し）と RATIONALE の 7 行 |
+| 換算の持ち場（BGQA111） | `IMPS-2110` を「換算したことを告げる」に、`FR-341` の STATEMENT を「換算でも使えない値」に、`EX-4`・`IMPS-946` の例外を「時差か小数秒を持っていた日時」に。表 T-032 に `MG-15`（合流と重ね）。`agent-api-members.json` の `schemaNotes` の Times の文（`mcp-tool-descriptions.json` は生成物） |
+| `published-entries.json`（波 C1 の名） | 表 T-064 の `PI-1` に `convertedDateTimeOf`（換算の 1 つの関数）、`PI-37` に `DatePlace`・`DatePlaceEntity`・`OffsetDateValueTold`、`PI-13` に `ImportCandidate`・`ImportVerdict`（`SingleHtmlShell` の開く路が読む。どれも外の層から内の層を読む向きで、表 T-061 に合う） |
 | `spec-ch4-13.md`（追加） | `EX-4` の例外に `IMPS-2116`（M-5）、`IMPS-2108` の字を持たない要素と `Period` の上の端（M-6） |
 | `erd.json` | `AT-71` の意味の欄に `WeekDays/WeekDay`（`DayType` 0）からも読むこと（L-6）。生成物 `fig-erd-detail.md`。スキーマは変わらない |
 | `published-entries.json` | 表 T-064 の `PI-9` に `withLostLeaderLinesRemoved`（③ の 16）、`PI-1` に `rowsInTreeOrder`・`tasksInTreeOrder`（波 C4）。生成物 `tbl-published-entries.md` |
 | `spec-ch4-04.md`（追加） | `CD-7` に、同じ実体を指すことになった持ち越しの要素の並びを保つ文（波 C4） |
 | `spec-ch5-01.md`（追加） | `UF-131`（`schedule-invariants.ts`）の説明に木の順を足した |
-| 試験 2 本（行の数と語の照らし） | `t-233-reason-words-tell-the-row` に 2 行の照らしの指紋（`RS-109` の場面はスキーマの集合と毎日の例外の間隔、`RS-110` の場面は重ねるときに出さないことを書き足したので、指紋を取り直した。語は変えていない）、`cr-712-the-display-manner-of-every-task-group` に行の数（95 → 97、出す 47 → 48、時間で消す 23 → 24、語を持つ行 90 → 92）と `RS-110` を時間で消す行に。どちらも行を足す CR が毎回書き足す留め金で、弱めていない |
+| 試験 2 本（行の数と語の照らし） | `t-233-reason-words-tell-the-row` に 4 行（`RS-109`・`RS-110`・`RS-112`・`RS-113`）の照らしの指紋（`RS-109` の場面はスキーマの集合と毎日の例外の間隔、`RS-110` の場面は重ねるときに出さないことを書き足したので、指紋を取り直した。語は変えていない）、`cr-712-the-display-manner-of-every-task-group` に行の数（95 → 99、出す 47 → 48、時間で消す 23 → 24、インポート結果 8 → 10、語を持つ行 90 → 94）と、`RS-110` を時間で消す行に、`RS-112`・`RS-113` をインポート結果の行に。どちらも行を足す CR が毎回書き足す留め金で、弱めていない |
 | `erd.json` | 頭の注に 3 文、`AT-100`・`AT-101` の意味の欄 |
 | `display-words.json` | `delayReportReasons` の `settled`・`settledWhenTimeShown` の日英 |
 | `glossary.json`・`glossary-tables.json` | 4 語に `xSpecTableRowId`（`VK-5`〜`VK-8`）、表 T-106 の 4 行、表 T-105 の `X-6` |
@@ -228,21 +236,25 @@
 | `Exceptions` が無く、`0` の行だけのファイルを MS Project 2007 からの版が読むか | **確かめていない**（推測: 新しい形が無ければ古い形を読む） | `GRS` はこの形を書かない（7・11）。読むほうは MPXJ に合わせた |
 | 写しを捨てた後のファイルを古い形しか読まない道具（Project 2003・Powerproject）が読むか | 読めるが祝日が出ない（**確かめていない**） | 7 節の 1 のとおり受け入れる |
 
-## 5. 帯と小数秒の扱い（`IV-14`・`IMPS-764`・`IMPS-2110`）
+## 5. 時差と小数秒の扱い（`IMPS-764`・`IMPS-2110`・`MG-15`、BGQA111）
 
-| 入り口 | 字 | 後 |
+計算は 1 つの純粋な関数（表 T-064 の `PI-1` の `convertedDateTimeOf`）だけが持つ。下のどの入口も同じ関数を通るので、同じ瞬間はどこから入っても同じ値になる。例は文書のタイムゾーンが `UTC+09:00` のとき。
+
+| 入口 | 字 | 後 |
 |:---|:---|:---|
-| GRS JSON | `…T09:00:00+09:00`・`Z`・`-05:00`・`+0900` | `IV-14` の読めない値。どの列でも文書を開かず、場所と値を告げる（`IMPS-2110`、語は `OPQ-84`）。タスクは落とさない |
-| GRS JSON | 小数秒（`09:00:00.500`） | 同上（`JDG-3261` の「小数秒を断る」） |
-| MSPDI | `Z`・`±hh:mm`（±14:00 まで） | 帯を落として読む（`IMPS-764`、PR 193） |
-| MSPDI | `+0900`・`+14:30`・`+15:00`・小文字の `z`・`T09:00+09:00` | `IV-14` の読めない値。`IMPS-2110` で開かない（③ の 5） |
-| MSPDI | 小数秒 | 落とさない。`IMPS-2110` で開かない（③ の 12） |
-| 両方 | 日付だけの字に付いた帯（`2027-01-04+09:00`） | 帯を外せば読めるので `IMPS-2110` の値。行を落とさず開かない（今は `dayOf` が読まず、`Task` の列ならタスクを落とす。C1 は `DATE_HEAD` の手前で帯を見分ける） |
-| 両方 | 帯と、外しても読めない形の両方を持つ字（`2026-01-05T8:00:00Z`） | `IMPS-2110` の値でない。今までどおり `FR-341`（`Task` の列）か `FR-023`（ほかの列） |
-| `WorkingTime` の `fromTime`・`toTime`（時刻だけ、`AT-161`・`AT-162`） | `08:00:00+09:00` | 変えない。`IV-14` は日付と日時の列の行で、時刻だけの欄は対象の外（`CR-918` の W4a と同じ）。C1 は時刻だけの路を今のまま読む（Reviewer の F3） |
-| `Agent API` の命令 | 帯付きの日時の引数 | PR 197 の `isCommandDateTime`（`edit-document.ts`）と `checkDateTime` が、もう `IV-14` で断る（試験 `jdg-3261-a-command-date-is-the-grs-json-form-and-the-saved-file-opens-again.contract.test.ts`）。C1 は命令の試験を書かず、PR 197 の試験を指す（Reviewer の F4） |
+| GRS JSON を開く | `2027-01-04T09:00:00+05:30`・`Z`・`-08:00`・`+0900` | 換算して開く（`12:30`・`18:00`・翌日 `02:00`・`09:00`）。`RS-112` で個数と最初の値を告げる。タスクは落とさない |
+| GRS JSON を開く | 小数秒（`09:00:00.500`） | 捨てて開く。`RS-112` で数える |
+| MSPDI を開く | 時差・小数秒 | GRS JSON と同じ。置き換えて開くときの換算先はその PC の標準時（`IMPS-745`） |
+| 両方 | 日付だけの字・例外日の `fromDate`・`toDate` に付いた時差 | 時差を外して同じ日。`RS-112` で数える |
+| 両方 | 値として成り立たない時差（小文字の `z`・`+14:30`・`+25:00`・`+09:60`・`T09:00+09:00`） | `IV-14` の読めない値。今までどおり `FR-341`（`Task` の列）か `FR-023`（ほかの列） |
+| GRS JSON の合流・重ね | 入る文書のタイムゾーンが違う（`UTC-08:00` の `2027-01-12T09:00:00`） | 換算する（`2027-01-13T02:00:00`）。`RS-113` で 2 つのタイムゾーンを告げる。日付だけの値と例外日は換算しない（`MG-15`） |
+| MSPDI の合流・重ね | 時差なし | MSPDI はタイムゾーンを持たないので、今の文書の時刻として読む |
+| `Agent API` の命令 | 時差・小数秒の付いた日時の引数 | 断らずに換算して書く。AI は `readDocument` で書いた値を読む（答えの形は変えない）。`EditDocument` が命令を 1 つずつ当てるときに換算する（画面の命令も通るが、時差も小数秒も持たないので値は変わらない）。1 つの束で `setScheduleDataTimeZone` を送ったときは、その命令を当てる時点の文書のタイムゾーンへ換算する。`importDocument` は、人が選んだ入れ方（置き換え・合流・重ね）の決まりに従う |
+| `WorkingTime` の `fromTime`・`toTime`（時刻だけ） | `08:00:00+09:00` | 対象の外。今のまま読む（`CR-923` の持ち物） |
 
-⚠️ `CR-918` の決定 3 と `IMPS-764` の旧文は「GRS JSON の日時は今までどおり帯を許さない（Chapter 6.2）」と書いたが、Chapter 6.2 の `pattern` は読む路の照合に載らない（`IMPS-1317`）ので、本当は許していた。本 CR が `IV-14` で塞ぐ。
+⚠️ GRS が書く字は変えない —— `GRS JSON` も MSPDI も時差なし・秒まで（`IMPS-946`、`JDG-3261`）。刊行するスキーマの `DateTime` の `pattern` も変えない（スキーマは GRS が書く形を言う。読む路は `pattern` で照合しない。`IMPS-1317`）。
+
+覆した物: `JDG-3261` の「換算しない」（読む側だけ）、BGQA103 の問 1 の a2、PR 197 の `isCommandDateTime` が時差と小数秒を断ること（換算して受ける。読めない字は今までどおり断る）。
 
 ## 6. 足した要求（EARS）
 
@@ -252,14 +264,16 @@
 - `IMPS-2108`: If any other element holds a value outside the column's set, then GRS shall keep the element as read and write it back, and shall not put the value into the column.
 - `IMPS-2109`: If an opened GRS JSON holds a comment box whose Leader Target names a task, Highlight Box or task group that the document lacks, then GRS shall, before checking table T-220, turn the Leader Target into a free point at the document's start date, the first top task group and 50, set the body offset to zero, and open the document.
 - `IMPS-2109`: When GRS has removed one or more Leader Lines on opening, GRS shall tell the count after the import.
-- `IV-14`: A date-time text that ends in `Z` or in an offset from UTC, or that holds fractional seconds, shall be unreadable.
-- `FR-341`: If a date column of a read row holds a date the document cannot use, and the value stays unusable after removing any offset and fractional seconds, then GRS shall drop the row and import the rest.
-- `IMPS-2110`: If a date or date-time column of an input holds a value with an offset or fractional seconds that is readable once those are removed (a date-only text with an offset included), then GRS shall not drop the row, shall not open or import the input, and shall tell the entity, its `uid` or `id`, the column and the value of the first such value in the input.
+- `IV-14`: A date-time text that ends in an offset that is not a value (a lower-case `z`, more than 14:00, minutes over 59, or an offset after a time without seconds) shall be unreadable; a valid offset and fractional seconds are read by `IMPS-764`.
+- `FR-341`: If a date column of a read row holds a date the document cannot use, and the value stays unusable after `IMPS-764` converts the offset, removes the offset of a day and drops the fractional seconds, then GRS shall drop the row and import the rest.
+- `IMPS-764`: When a date-time text ends in a valid offset, GRS shall convert the moment the text names, once and straight, to the destination document's time zone; a date-time without an offset shall be converted from the incoming document's time zone; GRS shall drop fractional seconds; GRS shall not convert the nine calendar-day fields and shall only remove an offset and fractional seconds from them; every entrance (opening GRS JSON or MSPDI, merging, overlaying, Agent API commands) shall use the one pure function `convertedDateTimeOf`.
+- `IMPS-2110`: When GRS has converted, dropped fractional seconds from, or removed the offset of one or more date values of an input, GRS shall open the input and tell the count, the document's time zone, and the place, original text and converted text of the first such value (`RS-112`).
+- `MG-15`: When GRS merges or overlays a GRS JSON whose schedule data time zone differs from the open document's, GRS shall convert the date-times of the incoming schedule data to the open document's time zone, shall not convert date-only values or calendar exceptions, and shall tell both time zones (`RS-113`).
 - `IX-18`: When GRS exports a PNG or an SVG from a built page, GRS shall write the page's build time as `grs-built-at` (PNG `tEXt`, SVG `<metadata>`).
 - `IX-18`: While the page holds no build time, GRS shall write neither field.
 - `CD-7`: When GRS deletes a `Task`, GRS shall rewrite a position key to the nearest remaining task before the deleted task in the task tree order.
 
-## 7. 告げる語（✅ BGQA101 で決まった 2 行。❓ OPQ-84 は残る）
+## 7. 告げる語（✅ BGQA101 で決まった 2 行と、BGQA111 の問 4 で決まった 2 行と場所の語）
 
 BGQA101 の問 1・問 2 の答え（どちらも a）で、2 つの知らせの語 8 つが決まった。本 PR が表 T-233 の行と `display-words.json` の `reasons` に入れた（2 節の前と後の表）。
 
@@ -277,13 +291,26 @@ BGQA101 の問 1・問 2 の答え（どちらも a）で、2 つの知らせの
 
 推奨の理由: 1 の a は今の「読めない物は原形のまま持ち回る」（`EX-4`）と同じ筋である。捨てるのは、写しが例外日と食い違い始める時（例外日を書き換えた時）だけにした。2 の a は、GRS が書く形（2007 から）にそろい、同じ例外日を 2 か所に書かない。
 
-**OPQ-84（帯か小数秒の日時で断る知らせ）**: 4 つとも決まっていない。BGQA103 の問 1 に、オーナーは「インドはどうする？ UTC から 30 分単位のずれがあるだろ？」と問い返した。BOSS-Coordinator が答えて決めるので、本 PR は問 1 の文を仕様に入れていない。今ある `IV-14` の語（「日付として読めない値か、扱える範囲の外の日付です」／「正しい日付を入れてください」）は、どの場所のどの値かを言えない。要るのは、実体（`Task` ほか）・`uid` か `id`・列の名・値の字を差し込める 1 行（`text` と `nextStep` の日英）である。⚠️ 30 分単位の帯（`+05:30`・`+09:30`）と 45 分単位の帯（`+05:45`）は、`IV-14` と `IMPS-2110` では、ほかの帯と同じく「帯と小数秒を外せば読める値」に当たる（文書を開かずに告げる）。MSPDI の正しい帯は、時差の大きさによらず `JDG-3261` のとおり落として取り込む。答えがこの扱いを変えるなら、`IV-14` と `IMPS-2110` の文も変わる。
+**✅ 換算の知らせ（BGQA111 の問 4 = a）**: 本 PR が表 T-233 の 2 行と `IMPS-2110`・`MG-15` に入れた。どちらも `NT-5` で、インポート結果（`U-62`）に出す。
+
+| 行 | いつ | 文 | 次の一手 |
+|:---|:---|:---|:---|
+| `RS-112` | インポート（開く・合流・重ね）の値の時差を外したか、小数秒を捨てた（`IMPS-2110`） | ja「時差か小数秒の付いた日時 {count} 個を、文書のタイムゾーン（{zone}）の時刻に直しました。例: {place} {value} → {converted}」（⚠️ BGQA112 の推奨 a。BGQA111 の字は「直して開きました」）／ en「GRS converted {count} date-times with a time zone offset or fractional seconds to the time zone of the document ({zone}). Example: {place} {value} → {converted}」 | ja「保存すると、直した時刻を時差なしで書きます。元のファイルは変わりません」／ en「Saving writes the converted times without an offset. The original file does not change.」 |
+| `RS-113` | タイムゾーンの違う `GRS JSON` を合流させたか重ねて、日時を換算した（`MG-15`） | ja「取り込んだ文書の時刻を、{fromZone} から、開いている文書のタイムゾーン（{zone}）の時刻に直しました」／ en「GRS converted the times of the imported document from {fromZone} to the time zone of the open document ({zone}).」 | ja「保存すると、直した時刻を書きます。取り込んだファイルは変わりません」／ en「Saving writes the converted times. The imported file does not change.」（⚠️ BGQA112 の推奨 a。合流では時差の無い値も直すので、`RS-112` の「時差なしで」は合わない） |
+
+差し込む値: `{count}` は時差を外したか小数秒を捨てた値の個数（1 つの値は 1 度だけ数える）、`{zone}` は行き先の文書のタイムゾーン（`UTC+09:00` の形）、`{place}` は最初の値の場所（下）、`{value}` はファイルに書かれた字のまま、`{converted}` は換算した字、`{fromZone}` は入る文書のタイムゾーン。
+
+**✅ 設定の日と列のフィルターの日（BOSS-Coordinator が決めた。後で変えられる）**: `documentSettings` の `fitDayRange` の 2 つと `scrollPosition.leftEdgeDay`、列のフィルターの `firstDay`・`lastDay` が時差か小数秒を持つとき、値を捨てず、時差と小数秒だけを外して日を残して読む。日は変わらず、画面の見え方だけの値なので、`RS-112` の個数にも例にも入れない。外に出る新しい文は無い（`IMPS-2110`）。
+
+**起動時の埋め込みの文書**: 保存した `.html` に埋め込まれた文書を起動時に読む道（表 T-034 の `BT-1`）も換算の入口であり、`IMPS-764` と `IMPS-2110` の入口の並びに書いた。
+
+**場所の語（`IMPS-2110`）**: 実体の語は、日本語を表 T-101（コメントボックスとハイライトボックスは表 T-103）、英語を表 T-233 のほかの行と同じ書き方にする —— データの語は小文字（`task`・`project`・`calendar`・`task group`）、UI パーツの名と画面の欄の名は Title Case（`Comment Box`・`Leader Target`・`Planned Start`）。欄の名は表 T-016 のプロパティパネルの語。欄の無い列 —— `Project.statusDate` は「プロジェクトの基準日」、前回予定のタスクは「前回予定のタスク「基本設計」（UID 12）の予定開始日」、例外日は「カレンダー「標準」（UID 1）の例外日「年末年始」の始まりの日」。BGQA111 の問 4 で決まった 4 つ —— `Task.stop` は「…の実績最終日」/ `the Actual Stop of …`、`Project.creationDate` は「プロジェクトの作成日」/ `the creation date of the project`、名の無い例外日は「…の 3 番目の例外日の始まりの日」/ `the Start of Exception Day 3 in …`、ハイライトボックスは「タスクグループ「設計」から「試験」までを覆うハイライトボックスの最初の日」/ `the First Day of the Highlight Box over the task groups "Design" to "Test"`。
 
 ## 8. 波（Implementer が並べて直せる形）
 
 | 波 | 中身 | 触るファイル（ほかは読むだけ） | 前に入っているべき物 | 見積もり（推測） |
 |:---|:---|:---|:---|:---|
-| C1 帯と小数秒 | 日時の路（`dayWithTimeOf`）だけ、帯と小数秒を読めない値にする（正規表現を日時用と時刻だけ用の 2 つに分ける）。⚠️ `TIME_TAIL` は `working-calendar.ts` の `minuteOfClock` を通して `WorkingTime` の `fromTime`・`toTime` も読むので、時刻だけの路は今のまま読む。`IMPS-2110`: 帯か小数秒で読めない日付の値は、`withUnusableDatesDropped` で行を落とさず、開く路を断り、最初に現れる値の実体・`uid`・列・値を `OPQ-84` の行で告げる（表 T-233 の行と語）。試験は GRS JSON の帯 4 通りと小数秒、MSPDI の形の崩れた帯 6 通りと小数秒。命令の日時は PR 197 の `isCommandDateTime` がもう断っているので、命令の試験は書かず PR 197 の試験を指す | `src/entity/document-model/schedule/calendar-day.ts`、`document-intake.ts`（`CR-921` の 2a の後は `opened-file-decoding.ts`）、`notice-reasons.json`・`display-words.json`（`reasons` だけ。OPQ-84 の行を足す）と生成物、試験 | 本 PR、PR 193（MSPDI の正しい帯を先に落とす）、PR 197、**OPQ-84 の答え** | 3 時間 |
+| C1 時差と小数秒の換算 | 要求: 表 T-606 の `IMPS-764`（計算の持ち主）・表 T-647 の `IMPS-2110`（知らせ）・`FR-341`・`IV-14`・表 T-032 の `MG-15`（合流と重ね）・`EX-4`・`IMPS-946`・表 T-233 の `RS-112`・`RS-113`。PR 219 から組み替える —— **消す**: 開く路を断る作り（`document-intake.ts` の `offsetDateRefusalOf` と、`RS-113` を選ぶ帯の比べ）、断る試験、`jdg-3261` の「時差付きの GRS JSON は開かない」場面。**直す**: `cr-918-imps-764-a-zoned-date-time-from-mspdi` を、換算する形に直した `SCN-174`・`SCN-181`（`UTC+09:00` の PC で `Z` は 18:00、`-05:00` は 23:00）に合わせる。**残す**: 字の読み分け（`calendar-day.ts` の正規表現。日時用と時刻だけ用の 2 つ）、場所の語の辞書の部品（`datePlaces`・`DatePlace`・`DatePlaceEntity`）、`withUnusableDatesDropped` で行を落とさないこと、時刻だけの路を今のまま読むこと、MSPDI の `documentFromMspdi` が時差を落とす前の字を持つこと。**足す**: (1) `Schedule` の純粋な関数 `convertedDateTimeOf(text, toUtcOffsetMinutes, fromUtcOffsetMinutes, isCalendarDay)` と答えの型 `DateTimeConversion`（`text`（読めなければ `null`）と、`offsetRemoved`・`fractionDropped`・`zoneShifted` の 3 つの真偽。`offsetOrFractionTextOf` を置き換える）。どの値も 1 度だけ換算する —— 時差を持つ字はその時差から、時差を持たない字は `from` から `to` へ。小数秒は捨てる。日付だけの字は同じ日。暦の日の欄（`IMPS-764` の 9 つ —— `Exception` の `fromDate`・`toDate`、`HighlightBox`・`ColumnFilter` の `firstDay`・`lastDay`、`documentSettings` の `fitDayRange` の 2 つと `scrollPosition.leftEdgeDay`）は換算せず、時差と小数秒だけを外す。(2) GRS JSON と MSPDI を開く路（起動時に埋め込みの文書を読む `BT-1` の路を含む）で、日付と日時の欄の値をこの関数で換算し、`offsetRemoved` か `fractionDropped` の値を、着地した後に、文書に入った値だけ数えて `RS-112` を告げる（合流と重ねで入らない値は `MG-4`・`OP-9` が除く）。値は表 T-290 の `reportedCounts` の組に `insertedValues`（`zone`・`place`・`value`・`converted`）として載せ、`U-62` は値を入れた文を 1 行に並べて件数を別に出さない（`OffsetDateValueTold` から作る。`RS-113` は `fromZone`・`zone`）。`zoneShifted` だけの値は `RS-112` に数えず、1 つでもあれば `RS-113` を告げる。設定の日（`fitDayRange`・`scrollPosition.leftEdgeDay`）と列のフィルターの日は、時差と小数秒を外して日を残し、捨てず、`RS-112` に数えない。(3) `import-document.ts` の合流と重ねで、入る `GRS JSON` の `scheduleDataTimeZone` が今の文書と違えば、スケジュールデータの日時の列（タスクの予定・実績・期限・再開、プロジェクトの日時、前回予定のタスク、コメントボックスの線先の日時）を同じ関数で換算し、着地した後に、文書に入った値に `zoneShifted` が 1 つでもあれば `RS-113` を告げる（`MG-4`・`OP-9` が文書に入らないとした値を除く）。日付だけの列と例外日は換算しない。MSPDI の合流と重ねでは、時差を持つ値を今の文書のタイムゾーンへ換算し、時差を持たない値を今の文書の時刻として読む（PC の標準時へは換算しない）。(4) 命令の日時を、`EditDocument` が命令を 1 つずつ当てるとき（PR 197 の `isCommandDateTime`・`checkDateTime` の所）、形を確かめる前に、そのときの文書のタイムゾーンへ同じ関数で換算して受ける（読めない字は今までどおり断る）。adapter は触らない。完了の条件に、`cr-766-the-applycommands-input` の受ける字と断る字を `convertedDateTimeOf` に通す試験を含める（命令の schema が通す字は字が返り、断る字は `null`）。試験は 9 節の場面（日・印・米を通す場面、入口が違っても同じ値、`+05:30`、日付をまたぐ、小数秒、日付だけ、元に戻す、保存して開き直す、成り立たない時差）。 | `calendar-day.ts`・`schedule.ts`、`document-intake.ts`・`document-open-flow.ts`・`document-file-flow.ts`（`CR-921` の 2a の後は `opened-file-decoding.ts`）、`mspdi-codec.ts`、`import-document.ts`、`edit-document.ts`（命令の日時）、`notices.ts`・`screen-renderer.ts`、`display-words.json` と生成物、試験 | 本 PR、PR 193、PR 197 | 8〜10 時間 |
 | C2 PNG と SVG の版 | `ExportScene` にビルドの時刻を持たせ、PNG の `IEND` の前に `tEXt`（鍵 `grs-built-at`）、SVG の `<metadata>` に `<meta name="grs-built-at" content="…"/>`。時刻は `document-file-flow.ts` の `pageBuiltAt()` を読む（読むだけ） | `src/adapter/image-exporter/image-exporter.ts`、`src/framework/single-html-shell/export-scene.ts`、試験 | 本 PR | 3 時間 |
 | C3 2 つの知らせ | `IMPS-2108`（断る 7 要素。集合は 4 節の表のスキーマの集合で、`erd.json` の列の集合ではない。`DayType` `0`・`LagFormat` `53` は断らない。`Period` は `Type` が `1` の例外で `1` より小さいか持てない整数のときだけ断る。字を持たない要素は要素が無いのと同じ、`MspdiRefusalReason` に 1 つ、断りから行への写し）と `IMPS-2109`（いつも外し、前回予定として重ねる（`FR-015`）ときだけ `RS-110` を出さない —— 重ねるかは確かめた後に問うので、確かめる前に外す。重ねるときはコメントボックスを取り込まない。線先を外す純粋な関数を `edit-annotation.ts` に置き、開く流れで `validateImportedDocument` の前に呼ぶ）。表 T-233 の `RS-109`・`RS-110` はもう本 PR が足した（語も入っている）。波は、断りを `RS-109` に、外した本数を `RS-110` に写すだけで、`notice-reasons.json`・`display-words.json` を触らない | `mspdi-codec.ts`（`CR-921` の 1b の後は `mspdi-tasks.ts`・`mspdi-calendars.ts`）、`mspdi-xml.ts`、`document-intake.ts`（2a の後は `opened-file-decoding.ts`）、`document-file-flow.ts`（2a の後は `document-open-flow.ts`）、`src/use-case/edit-document/edit-annotation.ts`、`edit-document.ts`（`withLostLeaderLinesRemoved` を書き出す。表 T-064 の `PI-9` は本 PR が足した）、試験 | 本 PR。`CR-921` の 1b・2a より先でも後でもよい（後に入る側が関数の名で範囲を引き直す）| 5 時間 |
 | C4 CD-7 の木の順 | `keysAfterDeletion` に渡す `tasks` を木の順にする。`rowsInTreeOrder`・`tasksInTreeOrder` を `Adapter` の `mspdi-imported-task-groups.ts` から `Entity` の `schedule-invariants.ts` へ移し、`schedule.ts` から書き出す（表 T-064 の `PI-1` に 2 行を本 PR が足した。`UF-131` の説明も合わせた）。MSPDI の書き出し（`mspdi-codec.ts`・`json-codec.ts` の取り込み）と `CD-7` が同じ関数を読む（`LR-1` を破らない）。`CD-7` の新しい文: キーを書き換えて 2 つ以上の持ち越しの要素が同じ実体を指すときは、書き換える前に MSPDI に書いた順のまま並べる（実測: 書き出し `1`・`3`・`9`・`2`・`8` で `2` を消すと、今は `1`・`3`・`8`・`9`、正しくは `1`・`3`・`9`・`8`）。試験: 木の順で数える場面（配列の順と木の順が違う文書）と、上の例。⚠️ 移した後、検査 26b の逆向きの基線（`crossing-names-baseline.txt`）に `tasksInTreeOrder` の行があれば Integrator が直す | `src/entity/document-model/schedule/schedule-invariants.ts`・`schedule.ts`、`src/adapter/document-codec/mspdi-imported-task-groups.ts`・`mspdi-codec.ts`・`json-codec.ts`、`src/use-case/edit-document/edit-document.ts`、試験 | 本 PR、PR 189（`withCarriedPositionsKept`）、`CR-919` の波 B（同じ `edit-document.ts`） | 3 時間 |
@@ -304,7 +331,7 @@ BGQA101 の問 1・問 2 の答え（どちらも a）で、2 つの知らせの
 | C7 | — | `mspdi-codec.ts` | — | — | — | — | — | — | C3（`mspdi-codec.ts`）、PR 193（`mspdi-codec.ts`） |
 | C6 | — | — | `properties-panel.ts` | — | — | — | `display-words.json`（別の鍵） | — | C5（`properties-panel.ts`） |
 
-⭐ 並べ方: C2 は本 PR の後すぐに始められる（どの波とも重ならない）。C1 は OPQ-84 の答えと PR 193・PR 197 を待つ（Reviewer は C1 を「始めてよい」と答えたが、その後に `IMPS-2110` を足したので、告げる語が要る）。C3 も本 PR の後すぐに始められる（語は本 PR が入れた）。C4 は PR 189 と `CR-919` の波 B の後。C5 は `CR-921` の 1b・1c と PR 196 の後。C6 は `CR-921` の 1c の後（C5 と 1 本にまとめてよい）。C7 は本 PR の後すぐに始められるが、C3 と同じ `mspdi-codec.ts` を触るので C3 とまとめるか続ける（β の前に入れる）。
+⭐ 並べ方: C2 は本 PR の後すぐに始められる（どの波とも重ならない）。C1 は PR 193・PR 197 の後（告げる語は本 PR が入れた。PR 219 を組み替える）。C3 も本 PR の後すぐに始められる（語は本 PR が入れた）。C4 は PR 189 と `CR-919` の波 B の後。C5 は `CR-921` の 1b・1c と PR 196 の後。C6 は `CR-921` の 1c の後（C5 と 1 本にまとめてよい）。C5・C6 は C1 を待たない —— C1 と重なるのは `display-words.json` と `generate_display_words.py` だけで、鍵（C1 は場所の語、C6 は `timeZoneField`）と行が違うので git が合わせる。C7 は本 PR の後すぐに始められるが、C3 と同じ `mspdi-codec.ts` を触るので C3 とまとめるか続ける（β の前に入れる）。
 
 ## 9. 場面（Gherkin。波の試験と Verifier が照らす場面）
 
@@ -518,61 +545,195 @@ Feature: The numbered additional time zone rows carry a singular English name
     Given a document handed to the Agent API whose comment box points at a missing Highlight Box
     Then GRS refuses the document under IV-2
 
-Feature: A date-time with an offset or fractional seconds is unreadable in GRS JSON
+Feature: A date-time with a time zone offset or fractional seconds is converted to the document's time zone
 
-  Scenario Outline: A task date with an offset or fractional seconds refuses the document and names the value
-    Given a GRS JSON whose task "Design" with uid 12 has the start "2027-01-04T09:00:00<tail>"
+  Scenario Outline: An offset or fractional seconds in a GRS JSON task date is converted on open and told
+    Given a GRS JSON whose schedule data time zone is UTC+09:00
+    And whose task "Integration Test" with uid 12 has the start "<value>"
     When the person opens the file
-    Then GRS does not open the document
-    And GRS keeps the document that was open before
-    And GRS tells the entity Task, the uid 12, the column start and the value "2027-01-04T09:00:00<tail>" in the words of the row that OPQ-84 decides
+    Then GRS opens the document and the task "Integration Test" starts at "<converted>"
+    And the Import Report lists RS-112 with the count 1, the zone "UTC+09:00", the place "the Planned Start of the task \"Integration Test\" (UID 12)", the value "<value>" and the converted value "<converted>"
 
     Examples:
-      | tail   |
-      | +09:00 |
-      | Z      |
-      | -05:00 |
-      | +0900  |
-      | .500   |
+      | value                         | converted           |
+      | 2027-01-12T09:00:00-08:00     | 2027-01-13T02:00:00 |
+      | 2027-01-04T09:00:00+05:30     | 2027-01-04T12:30:00 |
+      | 2027-01-04T09:00:00Z          | 2027-01-04T18:00:00 |
+      | 2027-01-04T09:00:00+09:00     | 2027-01-04T09:00:00 |
+      | 2027-01-04T09:00:00+0900      | 2027-01-04T09:00:00 |
+      | 2027-01-04T09:00:00.500       | 2027-01-04T09:00:00 |
+      | 2027-01-04T09:00:00.500+05:30 | 2027-01-04T12:30:00 |
 
-  Scenario: A project start date with an offset refuses the document and names the value
-    Given a GRS JSON whose project startDate is "2027-01-04T08:00:00Z"
+  Scenario: Every converted value is counted, and the first one is the example
+    Given a GRS JSON whose schedule data time zone is UTC+09:00
+    And whose project startDate is "2027-01-04T08:00:00Z" and whose task "Fix" with uid 13 has the finish "2027-01-13T18:00:00+05:30"
     When the person opens the file
-    Then GRS does not open the document and tells the entity Project, the column startDate and the value
+    Then the project starts at "2027-01-04T17:00:00" and the task "Fix" finishes at "2027-01-13T21:30:00"
+    And RS-112 tells the count 2 and the example "the start date of the project 2027-01-04T08:00:00Z → 2027-01-04T17:00:00"
 
-  Scenario: A date-only text with an offset refuses the document as well
-    Given a GRS JSON whose task "Design" with uid 12 has the start "2027-01-04+09:00"
+  Scenario: A calendar day with an offset keeps its written date and time
+    Given a GRS JSON whose schedule data time zone is UTC+09:00
+    And whose Highlight Box over the task groups "Design" to "Test" has the first day "2027-01-12-08:00"
+    And whose calendar "Standard" with uid 1 has the exception day "MLK Day" from "2027-01-18T00:00:00-08:00" to "2027-01-18T23:59:00.500-08:00"
     When the person opens the file
-    Then GRS does not open the document and tells the entity Task, the uid 12, the column start and the value
+    Then the Highlight Box starts on "2027-01-12"
+    And the exception day "MLK Day" runs from "2027-01-18T00:00:00" to "2027-01-18T23:59:00"
+    And RS-112 tells the count 3
 
-  Scenario: A text that stays unreadable without its offset still drops the task
-    Given a GRS JSON whose task "Design" has the start "2026-01-05T8:00:00Z"
+  Scenario: A US document with offsets merged into a Japanese document converts each value once and counts it once
+    Given an open document whose schedule data time zone is UTC+09:00
+    And a GRS JSON "US results" whose schedule data time zone is UTC-08:00, whose task "Integration Test" starts at "2027-01-12T09:00:00" and finishes at "2027-01-12T17:00:00-08:00", and whose task "Report" starts at "2027-01-12T10:00:00+05:30"
+    And whose Highlight Box has the first day "2027-01-12" and whose comment box "Waiting" has the Leader Target date "2027-01-12T15:00:00"
+    When the person merges "US results"
+    Then "Integration Test" runs from "2027-01-13T02:00:00" to "2027-01-13T10:00:00" and "Report" starts at "2027-01-12T13:30:00"
+    And the Highlight Box starts on "2027-01-12" and the Leader Target date of "Waiting" is "2027-01-13T08:00:00"
+    And the Import Report lists RS-112 once with the count 2 and RS-113 once with "UTC-08:00" and "UTC+09:00"
+
+  Scenario Outline: A conversion crosses a day, a month and a year
+    Given an open document whose schedule data time zone is <zone>
+    When the person opens a GRS JSON of the same zone whose task "Close" starts at "<value>"
+    Then the task "Close" starts at "<converted>"
+
+    Examples:
+      | zone      | value                     | converted           |
+      | UTC+09:00 | 2026-12-31T20:00:00-08:00 | 2027-01-01T13:00:00 |
+      | UTC+09:00 | 2027-01-31T23:00:00Z      | 2027-02-01T08:00:00 |
+      | UTC-08:00 | 2027-03-01T05:00:00+09:00 | 2027-02-28T12:00:00 |
+      | UTC+05:30 | 2027-01-04T09:00:00+05:45 | 2027-01-04T08:45:00 |
+      | UTC+09:00 | 2027-01-04T09:00:00-00:00 | 2027-01-04T18:00:00 |
+
+  Scenario: A conversion that leaves the accepted range is not moved back into it
+    Given an open document whose schedule data time zone is UTC-08:00
+    When the person opens a GRS JSON of the same zone whose task "Old" starts at "1984-01-01T05:00:00+09:00" and whose task "Edge" starts at "1983-12-31T23:00:00-09:00"
+    Then GRS imports the document without the task "Old" and lists "Old" under RS-50
+    And the task "Edge" starts at "1984-01-01T00:00:00"
+    And RS-112 tells the count 1
+
+  Scenario: A conversion that puts the start after the finish breaks IV-10 on the converted values
+    Given a GRS JSON whose schedule data time zone is UTC+09:00
+    And whose task "Swap" starts at "2027-01-12T09:00:00-08:00" and finishes at "2027-01-12T17:00:00"
+    When the person opens the file
+    Then GRS refuses the file for IV-10, judged on the converted start "2027-01-13T02:00:00" and the finish "2027-01-12T17:00:00"
+    And the open document stays as it was
+
+  Scenario: A merge whose values all carry offsets converts them from their offsets and does not tell RS-113
+    Given an open document whose schedule data time zone is UTC+09:00
+    And a GRS JSON whose schedule data time zone is UTC-08:00 and whose only task "Probe" starts at "2027-01-12T09:00:00+05:30" and finishes at "2027-01-12T17:00:00+05:30", and whose calendar holds the exception day "MLK Day" from "2027-01-18T00:00:00" to "2027-01-18T23:59:00"
+    When the person merges the file
+    Then "Probe" runs from "2027-01-12T12:30:00" to "2027-01-12T20:30:00"
+    And the incoming exception day "MLK Day" keeps "2027-01-18T00:00:00" to "2027-01-18T23:59:00" wherever the merge places it (MG-5)
+    And the Import Report lists RS-112 with the count 2 and does not list RS-113
+
+  Scenario: An MSPDI merged into a document keeps zone-less values and converts offsets to the open document's zone
+    Given an open document whose schedule data time zone is UTC+05:30 on a PC whose standard time is UTC+09:00
+    And an MSPDI XML whose task "A" starts at "2027-01-04T09:00:00" and whose task "B" starts at "2027-01-04T09:00:00+09:00"
+    When the person merges the MSPDI XML
+    Then "A" starts at "2027-01-04T09:00:00" and "B" starts at "2027-01-04T05:30:00"
+    And the Import Report lists RS-112 with the count 1 and does not list RS-113
+
+  Scenario: A command batch that switches the time zone converts each command at the time zone it is applied in
+    Given an open document whose schedule data time zone is UTC+09:00 and a task "Fix" with uid 13
+    When the AI sends one applyCommands with setScheduleDataTimeZone to UTC+05:30 and then editTask for uid 13 setting the start "2027-01-13T09:00:00Z"
+    Then readDocument gives the task "Fix" the start "2027-01-13T14:30:00"
+
+  Scenario Outline: An offset that is not a value stays unreadable
+    Given a GRS JSON whose task "Design" has the start "<value>"
     When the person opens the file
     Then GRS imports the document without the task "Design" and lists "Design" under RS-50
-
-  Scenario: A task date that is not a date still drops the task
-    Given a GRS JSON whose task "Design" has the start "next Monday"
-    When the person opens the file
-    Then GRS imports the document without the task "Design" and lists "Design" under RS-50
-
-  Scenario: A well-formed MSPDI offset is still dropped on reading
-    Given an MSPDI XML whose task Start is "2027-01-04T09:00:00+09:00"
-    When the person opens the file
-    Then the task start is "2027-01-04T09:00:00"
-
-  Scenario Outline: A malformed MSPDI offset or fractional seconds refuses the file
-    Given an MSPDI XML whose task with UID 7 has the Start "<value>"
-    When the person opens the file
-    Then GRS does not import the file and tells the uid 7, the column start and the value
 
     Examples:
       | value                     |
-      | 2027-01-04T09:00:00+0900  |
-      | 2027-01-04T09:00:00.500   |
+      | 2027-01-04T09:00:00+25:00 |
+      | 2027-01-04T09:00:00+09:60 |
+      | 2027-01-04T09:00:00+14:30 |
+      | 2027-01-04T09:00:00z      |
+      | 2027-01-04T09:00+09:00    |
+      | 2026-01-05T8:00:00Z       |
+      | next Monday               |
 
-  Scenario: A working time with an offset is still read
-    Given a GRS JSON whose calendar working time runs from "08:00:00+09:00" to "17:00:00"
+  Scenario: An MSPDI offset is converted, not dropped
+    Given a PC whose standard time is UTC+09:00
+    And an MSPDI XML whose task "Integration Test" with UID 12 has the Start "2027-01-04T09:00:00+05:30" and the Finish "2027-01-04T18:00:00.000"
     When the person opens the file
+    Then the task starts at "2027-01-04T12:30:00" and finishes at "2027-01-04T18:00:00"
+    And RS-112 tells the count 2 and the value "2027-01-04T09:00:00+05:30" as the file writes it
+
+  Scenario Outline: The same moment gives the same value through every entrance
+    Given an open document whose schedule data time zone is UTC+09:00
+    When the start "2027-01-12T09:00:00-08:00" of the task "Integration Test" comes in through <entrance>
+    Then the task "Integration Test" starts at "2027-01-13T02:00:00"
+
+    Examples:
+      | entrance                                                                 |
+      | a GRS JSON that the person opens                                          |
+      | an MSPDI XML that the person opens on a PC whose standard time is UTC+09:00 |
+      | a GRS JSON that the person merges                                         |
+      | the Agent API command editTask                                            |
+      | the Agent API importDocument that the person answers with replace          |
+      | a GRS JSON that the person overlays as the baseline                        |
+      | the GRS Relay carrying the Agent API command editTask                      |
+      | a UTC-08:00 GRS JSON with the start "2027-01-12T09:00:00" that the person merges |
+
+  Scenario: A United States document merged into a Japanese document keeps its moments, and undo restores
+    Given an open document whose schedule data time zone is UTC+09:00
+    And a GRS JSON "US results" whose schedule data time zone is UTC-08:00 and whose task "Integration Test" runs from "2027-01-12T09:00:00" to "2027-01-12T17:00:00"
+    When the person merges "US results"
+    Then the task "Integration Test" runs from "2027-01-13T02:00:00" to "2027-01-13T10:00:00"
+    And the Import Report lists RS-113 with "UTC-08:00" and "UTC+09:00"
+    When the person undoes once
+    Then the document is as it was before the merge
+
+  Scenario: A United States document overlaid as the baseline keeps its moments
+    Given an open document whose schedule data time zone is UTC+09:00
+    And a GRS JSON whose schedule data time zone is UTC-08:00 and whose task with uid 12 starts at "2027-01-12T09:00:00"
+    When the person overlays the file as the baseline
+    Then the baseline task with uid 12 starts at "2027-01-13T02:00:00"
+    And the Import Report lists RS-113
+
+  Scenario: An AI command with an offset is accepted and stored converted
+    Given an open document whose schedule data time zone is UTC+09:00 and a task "Fix" with uid 13
+    When the AI sends applyCommands with editTask for uid 13 setting the start "2027-01-13T09:00:00.250+05:30"
+    Then the write is accepted
+    And readDocument gives the task "Fix" the start "2027-01-13T12:30:00"
+    When the person undoes once
+    Then the task "Fix" has the start it had before the write
+
+  Scenario: A converted document saves without offsets and opens again unchanged
+    Given a GRS JSON whose schedule data time zone is UTC+09:00 and whose task "Integration Test" starts at "2027-01-12T09:00:00-08:00"
+    And the person has opened the file
+    When the person saves the document and opens the saved file
+    Then the saved file holds the start "2027-01-13T02:00:00" with no offset
+    And the task "Integration Test" starts at "2027-01-13T02:00:00"
+    And GRS tells neither RS-112 nor RS-113
+
+  Scenario: Japan, India and the United States run one test day on one schedule
+    Given an open document whose schedule data time zone is UTC+09:00, with the additional time zones UTC+05:30 and UTC-08:00, and the time of day shown
+    And the test tool in the United States writes the GRS JSON "US results" whose schedule data time zone is UTC-08:00, whose task "Integration Test" runs from "2027-01-12T09:00:00" to "2027-01-12T17:00:00" and whose milestone "Bug found" is at "2027-01-12T15:00:00"
+    When the person in Japan merges "US results"
+    Then "Integration Test" runs from "2027-01-13T02:00:00" to "2027-01-13T10:00:00" and "Bug found" is at "2027-01-13T08:00:00"
+    When the AI in India sends createTask "Fix" with the start "2027-01-13T09:00:00+05:30" and the finish "2027-01-13T18:00:00+05:30"
+    Then "Fix" runs from "2027-01-13T12:30:00" to "2027-01-13T21:30:00"
+    And the Time Ruler shows the start of "Fix" at 12:30 on the base row, 09:00 on the UTC+05:30 row and 19:30 of 2027-01-12 on the UTC-08:00 row
+    When the person saves the document and opens the saved file
+    Then "Integration Test", "Bug found" and "Fix" hold the same date-times
+    And GRS tells neither RS-112 nor RS-113
+
+  Scenario: A taken-off actual read from an MSPDI offset comes back in the command form
+    Given a PC whose standard time is UTC+09:00
+    And an MSPDI XML whose task with UID 7 has the ActualStart "2027-01-04T08:00:00+09:00" and the Stop "2027-01-06T17:00:00.000"
+    And the person has opened the file
+    When the person presses the Progress Status Mark of the task through finished, suspended, not started and in progress
+    Then the task's actualStart is "2027-01-04T08:00:00" and its stop is "2027-01-06T17:00:00"
+
+  Scenario: A GRS JSON with a zoned actual opens with the actual converted, and the marker cycle keeps it
+    Given a GRS JSON whose schedule data time zone is UTC+09:00 and whose task with uid 7 has the actualStart "2027-01-04T08:00:00+05:30" and the stop "2027-01-06T17:00:00+05:30"
+    And the person has opened the file
+    When the person presses the Progress Status Mark of the task through finished, suspended, not started and in progress
+    Then the task's actualStart is "2027-01-04T11:30:00" and its stop is "2027-01-06T20:30:00"
+
+  Scenario: The time-only reading still reads a working time with an offset
+    Given a document whose calendar holds a working time from "08:00:00+09:00" to "17:00:00"
+    When GRS reads the working hours of the calendar
     Then the working time runs from 08:00 to 17:00
 
 Feature: Exported pictures carry the build of the GRS that wrote them
@@ -620,7 +781,7 @@ Feature: The glossary and the settings face name the task placement direction by
 - `npm run gen:check`、`npm run typecheck`、`bash .claude/skills/spec-graph-check/check.sh` を本 PR の頭で走らせた（PR の本文に行）。
 - `check.sh` の赤: 前（PR 199 を合わせた木）`23 37 58 66 85 97` → 後 `23 37 58 66 85 97`（同じ組。増えも減りもしない）。58 は `msedge` が無い環境の赤（CLAUDE.md の 3.4）。
 - `npx vitest run`（全体）: 失敗 48 件・13 ファイルは、PR 199 を合わせた木（`8691a344`）で同じ 13 ファイルを走らせた 48 件と 1 件ずつ同じ（`CR-921` の縦ズームの命令をコードがまだ持たない）。本 PR が足した失敗は 0。#18 の後に、遅延診断の表と設定 `S-397` と `SCN` を読む試験 58 ファイルを走らせ直し、失敗は基の組の `cr-765-t-107` の 2 件だけだった。
-- 数の行（前 → 後）: `rows` 3791 → 3800（`IX-18`・`VK-5`〜`VK-8`・`X-6`・`OPQ-84`・`RS-109`・`RS-110` の 9 行。`IMPS-` の 2 行は `rows` に数えない）、`tables=408 figures=33 uids=238`。
+- 数の行（前 → 後）: `rows` 3791 → 3802（`IX-18`・`VK-5`〜`VK-8`・`X-6`・`RS-109`・`RS-110`・`RS-112`・`RS-113`・`MG-15` の 11 行。`IMPS-` の 2 行は `rows` に数えない）、`tables=408 figures=33 uids=238`。
 - BGQA101・BGQA103 の答えを入れた後: 表 T-233 と画面の語の辞書を読む試験 47 ファイル（3860 件が通り、予期した失敗 1 件）と、`FO-15`・`IMPS-2108`・`IMPS-2109`・付録 A.3 と時差の欄の試験 12 ファイル（3201 件が通り、予期した失敗 25 件）を走らせ、失敗は 0。
 - `npm run typecheck` の 92 件の誤りは PR 198 の頭（`a55ff2a4`）と同じ 92 件で、本 PR は 1 件も足していない（`CR-921` の命令の名をコードがまだ持たない。波 1a〜3b が当てる）。
 
@@ -629,14 +790,17 @@ Feature: The glossary and the settings face name the task placement direction by
 | 台帳 | 写す文 |
 |:---|:---|
 | `rulings.md`（JDG-4787・4788・4792・4793 の状態） | `指示 —— CR-920 が当てる`（4787・4788 は波 C3、4792・4793 は本 PR で当てた） |
-| `rulings.md`（JDG-3261 の注） | ⚠️ GRS JSON の帯と小数秒は、`CR-918` の決定 3 の「今までどおり許さない」と違い、読む路が受けていた。`CR-918` の決定 9 の「帯だけを裁いた」は原文と食い違う。`CR-920` が `IV-14` と `IMPS-2110` で断る（波 C1、語は OPQ-84） |
+| `rulings.md`（JDG-3261 の状態） | `覆された（一部。BGQA111、2026-12-27）` —— 読むときは時差を文書のタイムゾーンへ換算し、小数秒を捨てて開く（`IMPS-764`）。GRS が書く字（時差なし・秒まで）は `JDG-3261` のまま（`IMPS-946`）。旧の状態: 指示 —— `CR-851` が当てる |
 | `rulings.md`（JDG-3300・4789・4818 の注） | ⚠️ `CR-918` の W3 は PNG と SVG の `grs-built-at` を持ち場に書いたが、PR 192 は当てていない。`CR-920` の `IX-18` と波 C2 が当てる |
 | `rulings.md`（JDG-3432・3470・3376・3372 の状態） | `適用済 —— CR-920`（表 T-106・T-054・T-105・T-006b） |
 | `defects.md`（DFC-4076・DFC-4077） | 状態を「仕様を当てた（CR-920）」に。コードは波 C4（4076）・C1（4077） |
 | `defects.md`（新しい行の候補） | `IMPS-1385` と `AT-100`・`AT-101`・`IV-22` の注の食い違い（PR 192 の Reviewer の 2 節・3 節）—— 仕様を当てた（CR-920） |
 | 名簿（CR の一覧） | `CR-920` を open で足す。波 C1〜C7 が当てる |
 | `rulings.md`（BGQA101 の問 1〜3、BGQA103 の問 2・問 3） | 新しい JDG を 5 つ（または問ごとに）振り、`適用済 —— CR-920`（問 1・2 は表 T-233 の `RS-109`・`RS-110`、問 3 は `FO-15`、BGQA103 の問 2・3 は `IMPS-2108`・`IMPS-2109`）。コードは波 C3・C6 |
-| `pending-decisions.md` | ③ の 1・3・5〜15 は席が決めた（覆してよい）。③ の 4 と ③ の 2 の `IV-2` の文は BGQA103 で決まった。OPQ-84 は BGQA103 の問 1 として BOSS-Coordinator が答えを決める |
+| `pending-decisions.md` | ③ の 1・3・6〜10・13〜15 は席が決めた（覆してよい）。③ の 4 と ③ の 2 の `IV-2` の文は BGQA103 で、③ の 5・11・12 は BGQA111 で決まった |
+| `rulings.md`（BGQA103 の問 1） | `a2` —— `覆された（BGQA111、2026-12-27）`。develop には入っていない |
+| `rulings.md`（BGQA111 の問 1〜4） | 新しい JDG を問ごとに振る。問 1 の字「換算ってβの前に直せないの？ 単純な計算だろ？ ほとんどのコンポーネントは問2のコンポーネントを使えるだろ？」—— 時差か小数秒の付いた日時を断らずに文書のタイムゾーンへ換算して開き、知らせる（GRS JSON・MSPDI・合流・重ね・`Agent API` の命令が 1 つの純粋な関数を使う）。問 2「a」—— タイムゾーンの違う `GRS JSON` の合流と重ねで換算する。問 3「a 投入する機能はテストしろ。」と ★「対応不要」—— 問 1・2 を β の前に入れて試験で確かめ、国ごとの休日と稼働時間はやらない。問 4「a」—— 知らせの語と場所の語 7 つ。どれも `適用済 —— CR-920`（`IMPS-764`・`IMPS-2110`・`MG-15`・`RS-112`・`RS-113`）。コードは波 C1。覆す: `JDG-3261`（一部）、BGQA103 の問 1 の a2、PR 197 の命令の時差の断り |
+| `rulings.md`（BGQA109） | 答えは BGQA111 に移した（問 4）。BGQA109 の問 1 の字「やっぱり変。GRSは全世界対応。なぜインドの日程を日本で開けないの？ 日印米でテストのスケジュールを共有する場合は？ 米でやったテストのSWをその日のうちに印で直す奴。」は BGQA111 を開いた理由として残す |
 | `defects.md`（新しい行の候補） | develop の MSPDI の書き手は、空の `Exceptions` を持ち回るカレンダーに例外日があると `Exceptions` を 2 つ書き、開き直すと空のほうを読んで例外日が消える（Reviewer の H-2）。休日の設定で足した祝日も消える。仕様は `CR-920` の `IMPS-2116`、コードは波 C7 |
 | `defects.md`（新しい行の候補） | develop の MSPDI の書き手は、例外日を配列の順に書き、日付の順に並べない（Reviewer の M-4）。MPXJ の注は「並べないと無視される」と言う。MS Project での動きは確かめていない。仕様は `IMPS-2116`、コードは波 C7 |
 | `defects.md`（新しい行の候補） | MSPDI の読み手は、`Exceptions` が XML の `Exception` を持つが `GRS` がそのどれかを読めない（例 `WorkingTime` が 6 本の `Exception`）カレンダーで、`Exceptions` を丸ごと持ち回り、その祝日を稼働日の数えに使わない。人には何も告げないので、祝日が稼働日として数えられたまま日程が出る。`CR-920` の `IMPS-2116` は、このカレンダーの `DayType` `0` の行を写しとして持ち回ると決めたが（4.1 節の 2）、告げるかどうかは決めていない。直し方の候補: 読めない `Exception` の道すじを、繰り返しの例外日と同じ知らせ（`IMPS-758`）で告げる |
@@ -644,7 +808,7 @@ Feature: The glossary and the settings face name the task placement direction by
 | `pending-decisions.md` | `IMPS-2116` の写しの扱い（7 節の 1）と 2003 の形の書き出し（7 節の 2）は、BOSS-Coordinator が a で進めると決め、オーナーに知らせる（後で変えられる） |
 | `perf-pending.md` | `CR-920`（仕様の PR）は画面の語（`delayReportReasons` の 2 つと `reasons` の 2 行）と説明の文だけを変え、フレームごとの道を変えない。`src/adapter/screen-renderer/display-words.json` に触れたので、検査 66 の 8 件目になる（Reviewer の注） |
 | `.claude/skills/spec-graph-check/source-names-allow.txt`（検査 84 の許可リスト） | 波 C5 が入ったときに `screen \| K-73 \| stackDirection \| Task Placement Direction` の行を消す（C5 の後は何にも当たらず、検査 84 がそう言って赤になる）。本 PR では消さない |
-| `handoff.md` | C2・C3 は本 PR の後すぐ。C1 は OPQ-84 の答えと PR 193・PR 197 の後。C4 は PR 189 と `CR-919` の波 B の後。C5・C6 は `CR-921` の 1b・1c の後。C7 は C3 とまとめるか続ける（β の前） |
+| `handoff.md` | C2・C3 は本 PR の後すぐ。C1 は PR 193・PR 197 の後で、PR 219 を BGQA111 に合わせて組み替える（8 節の C1 の行）。C4 は PR 189 と `CR-919` の波 B の後。C5・C6 は `CR-921` の 1b・1c の後。C7 は C3 とまとめるか続ける（β の前） |
 
 ## 12. 本 CR の持ち物でない物
 
