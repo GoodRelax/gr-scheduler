@@ -1762,6 +1762,9 @@ const REGION_TABLE = regionTable<ScreenValues, ScreenValuesEvent, ScreenValuesEf
     propertyPanelWidthSettled: [
       { effect: 'storePropertyPanelWidth' },
     ],
+    helpEntryPressed: [
+      { guard: [{ in: 'helpDisplayStateMachine.hidden' }] },
+    ],
   },
   guards: {
     hasCalendarDraftRefusal: (values, _event) => SCREEN_VALUES_GUARDS.hasCalendarDraftRefusal(values),
@@ -1834,6 +1837,7 @@ type ScreenValuesTableParts = {
     readonly themePreferenceChosen: (branch: RootBranch<ScreenValuesGuardName, ScreenValuesEffect>, values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'themePreferenceChosen' }>, after: ScreenValues) => Partial<Pick<ScreenValues, 'screenLanguage' | 'helpLanguage' | 'rememberedActuals' | 'themePreference' | 'guideCursorMode' | 'dualCursor' | 'propertyPanelWidth'>>
     readonly guideCursorEntryPressed: (branch: RootBranch<ScreenValuesGuardName, ScreenValuesEffect>, values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'guideCursorEntryPressed' }>, after: ScreenValues) => Partial<Pick<ScreenValues, 'screenLanguage' | 'helpLanguage' | 'rememberedActuals' | 'themePreference' | 'guideCursorMode' | 'dualCursor' | 'propertyPanelWidth'>>
     readonly propertyPanelWidthSettled: (branch: RootBranch<ScreenValuesGuardName, ScreenValuesEffect>, values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'propertyPanelWidthSettled' }>, after: ScreenValues) => Partial<Pick<ScreenValues, 'screenLanguage' | 'helpLanguage' | 'rememberedActuals' | 'themePreference' | 'guideCursorMode' | 'dualCursor' | 'propertyPanelWidth'>>
+    readonly helpEntryPressed: (branch: RootBranch<ScreenValuesGuardName, ScreenValuesEffect>, values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'helpEntryPressed' }>, after: ScreenValues) => Partial<Pick<ScreenValues, 'screenLanguage' | 'helpLanguage' | 'rememberedActuals' | 'themePreference' | 'guideCursorMode' | 'dualCursor' | 'propertyPanelWidth'>>
   }
 }
 // </generated>

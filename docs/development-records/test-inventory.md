@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 608 | 7753 | 10 | 0 | 12 | 4 |
+| `contract` | TS-5 | VT-2 | 609 | 7755 | 10 | 0 | 12 | 4 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 222 | 1477 | 2 | 0 | 0 | 0 |
 | `unit` | TS-6 | - | 320 | 5345 | 0 | 1 | 2 | 0 |
 | `use-case` | TS-1 | VT-1 | 23 | 35 | 0 | 0 | 0 | 0 |
-| **all** | | | 1179 | 14703 | 12 | 1 | 14 | 4 |
+| **all** | | | 1180 | 14705 | 12 | 1 | 14 | 4 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -924,6 +924,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/mspdi-xsd-local-only.test.ts` | 2 | - | - | T-218 | EX-1 | - | - | - | - |
 | `tests/contract/pnd-318-ga-20-resume-without-stop.test.ts` | 3 | - | - | T-245 | GA-20, GO-10, S-63 | - | - | - | - |
 | `tests/contract/rvf-63-64-70-the-relay-logs-by-level-cuts-the-key-and-caps-what-it-holds.contract.test.ts` | 15 | FR-150 | - | - | AG-6, AG-12 | - | - | - | - |
+| `tests/contract/s1-help-entry-seeds-the-help-language-only-when-hidden.contract.test.ts` | 2 | FR-036, FR-038 | - | - | HN-5, S-434 | - | - | - | - |
 | `tests/contract/scn-7-a-move-past-the-depth-cap-from-another-entrance-is-refused.contract.test.ts` | 3 | FR-004, FR-005, FR-076, UC-002 | - | - | AV-22, HM-3a, NT-1, S-125 | - | - | - | - |
 | `tests/contract/scn-84-85-the-working-weekdays-in-holiday-settings.contract.test.ts` | 2 | FR-054, FR-088, FR-300, UC-019 | - | T-343, T-344 | AT-73, IC-133, IC-138, IV-17, OD-1, OD-2, OD-6, U-65, WC-2, WC-7, WC-10 | - | - | - | - |
 | `tests/contract/seams.contract.test.ts` | 6 | - | - | T-062, T-065, T-206 | LR-1, LR-5, S-53, S-96 | - | - | - | - |
