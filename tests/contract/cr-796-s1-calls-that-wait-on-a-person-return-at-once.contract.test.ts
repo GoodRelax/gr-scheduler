@@ -354,7 +354,7 @@ describe('CR-796 spec text: RS-90 and AG-12 (6)', () => {
     const row = REQUIREMENTS.slice(at, REQUIREMENTS.indexOf('\n', at))
     const six = row.slice(row.indexOf('⑥'))
     expect(six).toContain('AV-15')
-    expect(six).toContain('U-61')
+    expect(six).toContain('U-56')
   })
 
   it('AM-8 and AV-15: the member table gives importDocument the AV-15 outcome', () => {

@@ -1535,10 +1535,10 @@
      "origin": "Own",
      "exchange": "Project/DefaultFinishTime",
      "meaning": {
-      "ja": "既定の終了時刻。GRS は、GRS が日単位で決める終了とマイルストーンの開始に、この時刻を付ける。キーが無いとき、GRS は 17:00:00 を使う"
+      "ja": "既定の終了時刻。GRS は、GRS が日単位で決める終了とマイルストーンの開始に、この時刻を付ける。キーが無いとき、GRS は 17:00:00 を使う。`00:00:00` の文書に書く者は、マイルストーンでないタスクの終了を終わる日の翌日の `00:00:00` で書き（`00:00:00` は 24:00、その日の終わり）、GRS は終わる日の終わりと読む。マイルストーンの開始と終了は、マイルストーンの日の `00:00:00` で書く（`01-04-requirements.md` の 表 T-641 の `IMPS-909`）"
      },
      "schemaNote": {
-      "en": "GRS gives defaultFinishTime as the time of day to a finish that GRS sets by the day and to a milestone start, and uses {{S-483}} when the key is absent."
+      "en": "GRS gives defaultFinishTime as the time of day to a finish that GRS sets by the day and to a milestone start, and uses {{S-483}} when the key is absent. When defaultFinishTime is 00:00:00, 00:00:00 means 24:00, the end of the day: write the finish of a task that is not a milestone as 00:00:00 of the day after the last day, and GRS reads the finish as the end of the last day; write the start and finish of a milestone as 00:00:00 of the milestone's day."
      },
      "schema": {
       "$ref": "#/$defs/Time"
@@ -2186,10 +2186,10 @@
      "origin": "Own",
      "exchange": "…/WorkingTimes/WorkingTime/ToTime",
      "meaning": {
-      "ja": "時間帯の終わり（`xsd:time` の字面、1 分の単位）。⭐ `00:00:00` は 24:00（その日の終わり）と読む（`05-07-design.md` の 表 T-220 の `IV-24`）"
+      "ja": "時間帯の終わり（`xsd:time` の字面、1 分の単位）。⭐ `00:00:00` は 24:00（その日の終わり）と読む（`05-07-design.md` の 表 T-220 の `IV-24`）。`00:00:00` 〜 `00:00:00` の 1 本は 1 日の全部であり、24 時間稼働のカレンダーは、稼働する曜日ごとにこの 1 本を持つ"
      },
      "schemaNote": {
-      "en": "00:00:00 means 24:00, the end of the day."
+      "en": "00:00:00 means 24:00, the end of the day. A working time from 00:00:00 to 00:00:00 covers the whole day, so a calendar that works around the clock gives each working weekday one working time from 00:00:00 to 00:00:00."
      },
      "schema": {
       "$ref": "#/$defs/Time"
@@ -2591,10 +2591,10 @@
        "origin": "Consume",
        "exchange": "Task/ExtendedAttribute",
        "meaning": {
-        "ja": "開始のスロープ（開始の端を斜めに落とす暦日。確定していない日付）。開始のスロープ（暦日）。GRS は予定バーの開始の端を内側へ（開始から終了の向きへ）斜めにして、確定していない開始を示す。GRS はスケジュールを変えない"
+        "ja": "開始のスロープ（開始の端を斜めに落とす暦日。確定していない日付）。開始のスロープ（暦日）。GRS は予定バーの開始の端を内側へ（開始から終了の向きへ）斜めにして、確定していない開始を示す。GRS はスケジュールを変えない。暦日で数える。1 日に満たないタスクには付かない —— 開始のスロープと終了のスロープの和は、開始の日付から終了の日付までの暦日を超えない（`05-07-design.md` の 表 T-220 の `IV-12`）ので、同じ日付に始まり終わるタスクは 0 だけを持てる"
        },
        "schemaNote": {
-        "en": "The Start Slope in calendar days: GRS slants the start edge of the Plan Bar inward, from start toward finish, to mark a start that is not firm, without changing the schedule."
+        "en": "The Start Slope in calendar days: GRS slants the start edge of the Plan Bar inward, from start toward finish, to mark a start that is not firm, without changing the schedule. GRS counts calendar days from the start date to the finish date, and startSlopeCalendarDays plus finishSlopeCalendarDays stays within the calendar days, so a task that starts and finishes on the same date holds 0 in both keys."
        },
        "schema": {
         "type": "integer",
@@ -2610,10 +2610,10 @@
        "origin": "Consume",
        "exchange": "Task/ExtendedAttribute",
        "meaning": {
-        "ja": "終了のスロープ（終了の端を斜めに落とす暦日。確定していない日付）。終了のスロープ（暦日）。GRS は予定バーの終了の端を内側へ（終了から開始の向きへ）斜めにして、確定していない終了を示す。GRS はスケジュールを変えない"
+        "ja": "終了のスロープ（終了の端を斜めに落とす暦日。確定していない日付）。終了のスロープ（暦日）。GRS は予定バーの終了の端を内側へ（終了から開始の向きへ）斜めにして、確定していない終了を示す。GRS はスケジュールを変えない。暦日で数える。1 日に満たないタスクには付かない —— 開始のスロープと終了のスロープの和は、開始の日付から終了の日付までの暦日を超えない（`05-07-design.md` の 表 T-220 の `IV-12`）ので、同じ日付に始まり終わるタスクは 0 だけを持てる"
        },
        "schemaNote": {
-        "en": "The Finish Slope in calendar days: GRS slants the finish edge of the Plan Bar inward, from finish toward start, to mark a finish that is not firm, without changing the schedule."
+        "en": "The Finish Slope in calendar days: GRS slants the finish edge of the Plan Bar inward, from finish toward start, to mark a finish that is not firm, without changing the schedule. GRS counts calendar days from the start date to the finish date, and startSlopeCalendarDays plus finishSlopeCalendarDays stays within the calendar days, so a task that starts and finishes on the same date holds 0 in both keys."
        },
        "schema": {
         "type": "integer",

@@ -434,7 +434,7 @@ erDiagram
 | AT-12 | `Project` | `startDate` | 日時 | 可 | — | Own | `Project/StartDate` | プロジェクトの開始日 |
 | AT-18 | `Project` | `calendarUid` | 整数（`Uid`） | 可 | FK | Consume | `Project/CalendarUID` | 稼働日を数えるカレンダー。このキーが無いか、calendars[] のどの uid にも当たらないとき、GRS は isBaseCalendar が true の最初のカレンダーを使い、それも無ければ組み込みの月曜〜金曜のカレンダーを使う |
 | AT-154 | `Project` | `defaultStartTime` | 時刻 | 可 | — | Own | `Project/DefaultStartTime` | 既定の開始時刻。GRS は、GRS が日単位で決める開始に、この時刻を付ける。キーが無いとき、GRS は 08:00:00 を使う |
-| AT-155 | `Project` | `defaultFinishTime` | 時刻 | 可 | — | Own | `Project/DefaultFinishTime` | 既定の終了時刻。GRS は、GRS が日単位で決める終了とマイルストーンの開始に、この時刻を付ける。キーが無いとき、GRS は 17:00:00 を使う |
+| AT-155 | `Project` | `defaultFinishTime` | 時刻 | 可 | — | Own | `Project/DefaultFinishTime` | 既定の終了時刻。GRS は、GRS が日単位で決める終了とマイルストーンの開始に、この時刻を付ける。キーが無いとき、GRS は 17:00:00 を使う。`00:00:00` の文書に書く者は、マイルストーンでないタスクの終了を終わる日の翌日の `00:00:00` で書き（`00:00:00` は 24:00、その日の終わり）、GRS は終わる日の終わりと読む。マイルストーンの開始と終了は、マイルストーンの日の `00:00:00` で書く（`01-04-requirements.md` の 表 T-641 の `IMPS-909`） |
 | AT-14 | `Project` | `minutesPerDay` | 整数 | 可 | — | Own | `Project/MinutesPerDay` | 1 日の稼働の分。キーが無いとき、GRS は 480 を使う。1 日の稼働時間の合計がこの値と違うとき、GRS は開くときに警告する |
 | AT-15 | `Project` | `minutesPerWeek` | 整数 | 可 | — | Own | `Project/MinutesPerWeek` | 1 週あたりの分数 |
 | AT-16 | `Project` | `daysPerMonth` | 整数 | 可 | — | Own | `Project/DaysPerMonth` | 1 か月あたりの日数 |
@@ -465,7 +465,7 @@ erDiagram
 | AT-83 | `Exception` | `grs.passthrough` | `Passthrough` | 否 | — | Carry | — | 持ち越した MSPDI の値 |
 | AT-159 | `Exception` | `workingTimes` | `WorkingTime[]` | 可 | — | Consume | `…/Exception/WorkingTimes/WorkingTime` | 稼働の時間帯。稼働する例外では、これらの時間帯が曜日の時間帯に代わる。workingTimes の無い稼働する例外は、08:00-12:00 と 13:00-17:00 を使う。稼働しない例外では、GRS は workingTimes を MSPDI のために保ち、稼働時間を数えない |
 | AT-161 | `WorkingTime` | `fromTime` | 時刻 | 可 | — | Own | `…/WorkingTimes/WorkingTime/FromTime` | 時間帯の始まり（`xsd:time` の字面、1 分の単位） |
-| AT-162 | `WorkingTime` | `toTime` | 時刻 | 可 | — | Own | `…/WorkingTimes/WorkingTime/ToTime` | 時間帯の終わり（`xsd:time` の字面、1 分の単位）。⭐ `00:00:00` は 24:00（その日の終わり）と読む（`05-07-design.md` の 表 T-220 の `IV-24`） |
+| AT-162 | `WorkingTime` | `toTime` | 時刻 | 可 | — | Own | `…/WorkingTimes/WorkingTime/ToTime` | 時間帯の終わり（`xsd:time` の字面、1 分の単位）。⭐ `00:00:00` は 24:00（その日の終わり）と読む（`05-07-design.md` の 表 T-220 の `IV-24`）。`00:00:00` 〜 `00:00:00` の 1 本は 1 日の全部であり、24 時間稼働のカレンダーは、稼働する曜日ごとにこの 1 本を持つ |
 | AT-24 | `Task` | `uid` | 整数（`Uid`） | 否 | PK | Own | `Task/UID` | 文書内で一意・不変。**値から意味を読まない** |
 | AT-27 | `Task` | `name` | 文字列（1〜512 字） | 可 | — | Own | `Task/Name` | タスク名 |
 | AT-28 | `Task` | `start` | 日時 | 否 | — | Own | `Task/Start` | 予定の開始 |
@@ -485,8 +485,8 @@ erDiagram
 | AT-25 | `Task` | `parentTaskUid` | 整数（`Uid`） | 可 | FK | Consume | — | 親タスク。交換相手には対応要素が無く、深さと出現順から起こす |
 | AT-26 | `Task` | `siblingIndex` | 整数（0 以上） | 可 | — | Consume | — | 兄弟の中で何番目か（0 から）。GRS は 0, 1, 2 と隙間なく書き、小さい値から先に読み、同じ値なら配列の順を保つ。siblingIndex の無い兄弟は、その後ろに配列の順で並ぶ |
 | AT-208 | `Task` | `grs` | オブジェクト | 否 | — | GRS | — | タスクに付く GRS の値 |
-| AT-40 | `Task` | `grs.startSlopeCalendarDays` | 整数（0 以上） | 可 | — | Consume | `Task/ExtendedAttribute` | 開始のスロープ（開始の端を斜めに落とす暦日。確定していない日付）。開始のスロープ（暦日）。GRS は予定バーの開始の端を内側へ（開始から終了の向きへ）斜めにして、確定していない開始を示す。GRS はスケジュールを変えない |
-| AT-41 | `Task` | `grs.finishSlopeCalendarDays` | 整数（0 以上） | 可 | — | Consume | `Task/ExtendedAttribute` | 終了のスロープ（終了の端を斜めに落とす暦日。確定していない日付）。終了のスロープ（暦日）。GRS は予定バーの終了の端を内側へ（終了から開始の向きへ）斜めにして、確定していない終了を示す。GRS はスケジュールを変えない |
+| AT-40 | `Task` | `grs.startSlopeCalendarDays` | 整数（0 以上） | 可 | — | Consume | `Task/ExtendedAttribute` | 開始のスロープ（開始の端を斜めに落とす暦日。確定していない日付）。開始のスロープ（暦日）。GRS は予定バーの開始の端を内側へ（開始から終了の向きへ）斜めにして、確定していない開始を示す。GRS はスケジュールを変えない。暦日で数える。1 日に満たないタスクには付かない —— 開始のスロープと終了のスロープの和は、開始の日付から終了の日付までの暦日を超えない（`05-07-design.md` の 表 T-220 の `IV-12`）ので、同じ日付に始まり終わるタスクは 0 だけを持てる |
+| AT-41 | `Task` | `grs.finishSlopeCalendarDays` | 整数（0 以上） | 可 | — | Consume | `Task/ExtendedAttribute` | 終了のスロープ（終了の端を斜めに落とす暦日。確定していない日付）。終了のスロープ（暦日）。GRS は予定バーの終了の端を内側へ（終了から開始の向きへ）斜めにして、確定していない終了を示す。GRS はスケジュールを変えない。暦日で数える。1 日に満たないタスクには付かない —— 開始のスロープと終了のスロープの和は、開始の日付から終了の日付までの暦日を超えない（`05-07-design.md` の 表 T-220 の `IV-12`）ので、同じ日付に始まり終わるタスクは 0 だけを持てる |
 | AT-209 | `Task` | `grs.style` | `TaskStyle` | 否 | — | GRS | — | 見た目（型 TaskStyle） |
 | AT-61 | `Task` | `grs.taskGroupId` | 文字列（UUID） | 否 | FK | GRS | — | 載せるタスクグループ |
 | AT-210 | `Task` | `grs.importOrigin` | `ImportOrigin` | 可 | — | GRS | — | インポート元の控え（型 ImportOrigin。インポートしたタスクだけ）。GRS で作ったタスクは importOrigin を持たない |

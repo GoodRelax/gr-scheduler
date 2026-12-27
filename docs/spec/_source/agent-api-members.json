@@ -678,6 +678,7 @@
       "同じ `causeType` の診断阻害は `causeTaskUid` で見分ける —— 依存線が循環したタスクのように、`stoppedTaskUids` が同じ並びになることがある。",
       "タスクグループの先頭のマイルストーン（同じタスクグループに、マイルストーンの日より前に始まるタスクが無いもの）は日程の起点であり、先行が無くても診断阻害にしない（表 T-316 の `DW-3`、CR-817）。",
       "`delays` は基準日に対して遅れた `Task` を 1 つに 1 つ並べる —— `taskUid`、`delayWorkingDays`（遅れの稼働日）、`progressStatus`（`inProgress` 進行中のまま予定の終了を過ぎた、`notStarted` 未着手のまま予定の開始を過ぎた、`suspendedWithResumeDate` 中断のまま再開予定を過ぎた —— 表 T-021b の `DL-1` 〜 `DL-3`）。",
+      "遅れの日数 `DX-10` は、予定の日から数えた量で、画面のイナズマ線の凹みとは別である —— `delayWorkingDays` は、`progressStatus` が指す予定の日（予定の終了・予定の開始・再開予定）から基準日までの稼働日であり、`delayWorkingDays` が最も大きいタスクと、イナズマ線が基準日より左へ最も深く凹む行のタスク（`FR-014` の 表 T-022 の頂点）は、違うことがある（`FR-047` の ⚠️）。",
       "`diagnosisMarks` は `Task` ごとの診断の印であり、`taskUid` と `diagnosisMark`（`unreliable` 信用できない・要修正、`bottleneck` ボトルネック、`bottleneckPath` ボトルネック経路、`delay` 遅れ —— 表 T-315 の `DG-1` 〜 `DG-4`）を持つ。",
       "`findings` の `findingType` は矛盾・疑義・記載漏れを言い、`findingReason` は観点の名である（JDG-3285 —— 値に行 ID を出さない）。",
       "`delays`・`diagnosisMarks`・`diagnosisBlockers`・`delayContributions`・`bottleneckAncestorTaskUids` は `Task` を `uid` だけで指す —— 人に `Task` を見せるときは、`readTableRows`（`AM-28`）で遅延診断レポートの表を読む（行がタスクの名・ステータス・理由を人が見る語で持つ —— 遅れた `Task` を全部並べるときは、人が掛けた列のフィルターが行を隠すので `followsScreenFiltersAndSort` を偽にする）か、`readDocument`（`AM-3`）の `taskUids` で名を読み、`uid` だけを見せない（CR-879）。",
@@ -694,6 +695,7 @@
       "A milestone that heads the milestone's own task group (no task of the task group starts on an earlier day) is the schedule's origin: the milestone needs no predecessor and is no diagnosis blocker.",
       "Two diagnosis blockers of the same causeType differ by causeTaskUid; the stoppedTaskUids of the two diagnosis blockers can be the same list, as for tasks whose dependencies form a loop.",
       "delays lists every task that is Delayed against the status date, one entry per task: taskUid, delayWorkingDays (the working days of the delay) and progressStatus (inProgress: In progress past the planned finish; notStarted: Not started past the planned start; suspendedWithResumeDate: suspended past the planned resume date).",
+      "delayWorkingDays counts the working days from the planned date that progressStatus names (the planned finish, the planned start or the planned resume date) to the status date. The Progress Line on the screen shows a different amount: the task with the most delayWorkingDays can differ from the task where the Progress Line bends furthest to the left of the status date.",
       "diagnosisMarks gives the diagnosis mark of each task: taskUid and diagnosisMark (unreliable: Unreliable, fix needed; bottleneck: Bottleneck; bottleneckPath: Bottleneck path; delay: Delayed).",
       "In findings, findingType says contradiction, suspicion or omission, and findingReason names the viewpoint.",
       "delays, diagnosisMarks, diagnosisBlockers, delayContributions and bottleneckAncestorTaskUids name a task by uid alone. To show tasks to the person, for example the Delayed tasks, read readTableRows with table delayDiagnosisReport: each row of the Delay Diagnosis Report table carries the task name, the status and the reason in the words the person sees. To list every Delayed task, pass followsScreenFiltersAndSort false, because the column filters the person set can hide rows. Otherwise read the task names with readDocument and taskUids. Show the person task names, never a uid alone.",
@@ -761,7 +763,7 @@
     "carries": {
      "ja": [
       "インポートと合流。",
-      "⭐ 人に合流の 3 択（`OP-3`、`U-61`）を出したときは、答えを待たずに `ImportOutcome`（`AV-15`）の「人に問うたとき」を返す（表 T-035 の `AG-12` の ⑥）。",
+      "⭐ 人に開き方の 3 択（`OP-3`、`Open As Dialog`（`U-56`））を出したときは、答えを待たずに `ImportOutcome`（`AV-15`）の「人に問うたとき」を返す（表 T-035 の `AG-12` の ⑥）。",
       "GRS は、人の選択の結果を AI へ送らない。",
       "GRS が合流か前回予定の重ねを文書に反映したとき、GRS は結果を人自身の編集として書き、watchChanges が人自身の編集を知らせる。",
       "GRS が置き換えを文書に反映したとき、文書は入ってきた文書の刻印をそのまま持つので、watchChanges は置き換えを知らせないことがある。",
@@ -1647,7 +1649,7 @@
       "name": "cause",
       "type": "'openInProgress' | 'documentInvalid' | 'canceledByUser'",
       "meaning": {
-       "ja": "GRS がインポートを文書に反映しなかった訳（`importNotApplied` のとき）"
+       "ja": "GRS がインポートを文書に反映しなかった訳（`importNotApplied` のとき）—— 途中で思いがけない理由で失敗したときは省く（`FR-087` の 表 T-024a の `OP-20`）"
       },
       "optional": true
      },
@@ -1793,7 +1795,7 @@
      {
       "type": "'importNotApplied'",
       "meaning": {
-       "ja": "GRS はインポートを文書に反映しなかった（人が取り消した・開く途中だった・検証を通らなかった）"
+       "ja": "GRS はインポートを文書に反映しなかった（人が取り消した・開く途中だった・検証を通らなかった・途中で思いがけない理由で失敗した）"
       }
      },
      {
@@ -2507,7 +2509,7 @@
         "name": "pendingQuestion",
         "type": "string",
         "meaning": {
-         "ja": "人に出した問いの名（変わらない英語の名 —— 合流の 3 択 `U-61` か、ファイルを開く問い `QN-17`）"
+         "ja": "人に出した問いの名（変わらない英語の名 —— 開き方の 3 択（`Open As Dialog`、`U-56`）は `openAsQuestion`、ファイルを開く問い（`QN-17`）は `aiOpenFileQuestion`）"
         }
        },
        {
