@@ -1121,7 +1121,7 @@
   {
    "from": "docs/spec/_source/notice-reasons.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 196
+   "count": 198
   },
   {
    "from": "docs/spec/_source/notice-reasons.json",
@@ -1361,7 +1361,7 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 142
+   "count": 143
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1687,7 +1687,7 @@
    "LM": 26,
    "LP": 8,
    "MC": 14,
-   "MG": 18,
+   "MG": 17,
    "MH": 5,
    "MK": 17,
    "MM": 4,
@@ -1699,7 +1699,7 @@
    "NT": 11,
    "OC": 10,
    "OD": 7,
-   "OP": 20,
+   "OP": 21,
    "OR": 1,
    "PA": 5,
    "PE": 10,

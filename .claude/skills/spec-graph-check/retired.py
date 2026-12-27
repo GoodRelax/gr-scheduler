@@ -501,4 +501,8 @@ RETIRED = {'FR-050', 'T-030',
            # them, refused with the broken row's ID. The answer went into
            # FR-023 and the preamble of table T-220, and the row left
            # appendix A.3. The ledgers name it, so the number stays burned.
-           'OPQ-20'}
+           'OPQ-20',
+           # CR-924 (2026-12-27, review round): MG-16, written by the first
+           # CR-924 draft and never landed, moved to table T-024a as OP-20; the
+           # draft and its PR name it, so the seat stays burned.
+           'MG-16'}
