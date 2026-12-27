@@ -42,7 +42,6 @@ import {
 } from '../../use-case/apply-document-change/apply-document-change'
 import {
   settingsOf,
-  TABLE_WINDOW_NAMES,
   tableWindowOf,
   type CommandRefusal,
   type InvariantRefusal,
@@ -486,7 +485,7 @@ export interface AgentApi {
   /** @purity non-pure */
   runDelayDiagnosis(): WriteOutcome
   /** @purity non-pure */
-  closeWindow(tableWindow: TableWindowName): WriteOutcome
+  closeWindow(tableWindow: 'delayDiagnosisReportWindow'): WriteOutcome
   /** @purity non-pure */
   closePropertiesPanel(): WriteOutcome
 
@@ -549,7 +548,7 @@ export interface AgentApiWiring {
   readonly pageVerticalZoomWrites?: PageExpansions['pageVerticalZoomWrites']
   readonly runDelayDiagnosis?: (() => void) | undefined
   // Spec: AM-33, AM-35
-  readonly closeWindow?: ((tableWindow: TableWindowName) => void) | undefined
+  readonly closeWindow?: ((tableWindow: 'delayDiagnosisReportWindow') => void) | undefined
   readonly closePropertiesPanel?: (() => void) | undefined
   // Trap: must differ from the person's writer name, or AG-6 takes the person's edits for this API's own.
   readonly writerName: string
@@ -835,18 +834,16 @@ function runDelayDiagnosisThrough(wiring: AgentApiWiring): WriteOutcome {
   return screenActionThrough(wiring, 'runDelayDiagnosis', wiring.runDelayDiagnosis, 'the wiring carries no Delay Diagnosis window')
 }
 
-const CLOSABLE_TABLE_WINDOWS: readonly unknown[] = TABLE_WINDOW_NAMES
-
 // Spec: AM-33, RW-1, IC-52
 /** @purity non-pure */
 function closeWindowThrough(wiring: AgentApiWiring, tableWindow: unknown): WriteOutcome {
-  if (!CLOSABLE_TABLE_WINDOWS.includes(tableWindow)) {
+  if (tableWindow !== 'delayDiagnosisReportWindow') {
     const snapshot = wiring.source.readSnapshot()
-    const message = "tableWindow is 'searchWindow', 'delayDiagnosisReportWindow' or 'resourceListWindow'"
+    const message = "tableWindow is 'delayDiagnosisReportWindow'"
     return { isAccepted: false, refusal: { ...agentRefusal('closeWindow', 'malformedRequest', snapshot, message, []), jsonPointer: '/tableWindow' } }
   }
   const close = wiring.closeWindow
-  const act = close === undefined ? undefined : (): void => close(tableWindow as TableWindowName)
+  const act = close === undefined ? undefined : (): void => close(tableWindow)
   return screenActionThrough(wiring, 'closeWindow', act, 'the wiring carries no window to close')
 }
 
@@ -1060,7 +1057,7 @@ export function agentApiMembers(wiring: AgentApiWiring): AgentApi {
     runDelayDiagnosis: (): WriteOutcome => runDelayDiagnosisThrough(wiring),
 
     /** @purity non-pure */
-    closeWindow: (tableWindow: TableWindowName): WriteOutcome => closeWindowThrough(wiring, tableWindow),
+    closeWindow: (tableWindow: 'delayDiagnosisReportWindow'): WriteOutcome => closeWindowThrough(wiring, tableWindow),
 
     /** @purity non-pure */
     closePropertiesPanel: (): WriteOutcome => closePropertiesPanelThrough(wiring),

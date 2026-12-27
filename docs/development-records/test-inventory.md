@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 616 | 7852 | 9 | 0 | 12 | 4 |
+| `contract` | TS-5 | VT-2 | 616 | 7853 | 9 | 0 | 12 | 4 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 224 | 1480 | 2 | 0 | 0 | 0 |
 | `unit` | TS-6 | - | 330 | 5393 | 0 | 1 | 2 | 0 |
 | `use-case` | TS-1 | VT-1 | 23 | 35 | 0 | 0 | 0 | 0 |
-| **all** | | | 1199 | 14853 | 11 | 1 | 14 | 4 |
+| **all** | | | 1199 | 14854 | 11 | 1 | 14 | 4 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -674,7 +674,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-800-the-heading-box-checks-the-listed-rows-then-clears-every-row.contract.test.ts` | 53 | FR-092, FR-099, FR-151 | - | T-027, T-330, T-331, T-347, T-353, T-371 | DT-8, FM-1, IC-122, IC-125, IC-126, IC-143, RQ-1, SQ-1, SQ-10, SV-7, TV-5, TV-6, UN-20 | - | - | - | - |
 | `tests/contract/cr-801-the-heading-box-is-checked-while-any-row-is-checked.contract.test.ts` | 42 | FR-099, FR-151 | - | T-331, T-347, T-353, T-371 | DT-8, RQ-1, SQ-10, TV-2, TV-5, TV-6, UN-20 | - | - | - | - |
 | `tests/contract/cr-802-readschema-hands-the-schema-in-parts.contract.test.ts` | 25 | - | - | - | AG-12, AM-30, S-638 | - | - | - | - |
-| `tests/contract/cr-803-the-agent-runs-and-fixes-the-delay-diagnostics.contract.test.ts` | 20 | - | - | - | AM-3, AM-19, AM-31, AM-32, AM-33, AV-2, TC-2 | - | - | - | - |
+| `tests/contract/cr-803-the-agent-runs-and-fixes-the-delay-diagnostics.contract.test.ts` | 21 | - | - | - | AM-3, AM-19, AM-31, AM-32, AM-33, AV-2, TC-2 | - | - | - | - |
 | `tests/contract/cr-806-m-the-commands-schema-has-defs-and-the-page-counts-the-fit.contract.test.ts` | 16 | FR-031, FR-055 | - | T-108 | AM-7, AM-30, CM-102, CM-111, CM-120, IC-10, TP-9, UN-8 | - | - | - | - |
 | `tests/contract/cr-806-s-the-commands-say-milestone-fs-and-empty-working-times.contract.test.ts` | 11 | FR-009 | - | T-018 | CM-36, CM-39, DP-1, DP-4, IV-24, S-580, S-582 | - | - | - | - |
 | `tests/contract/cr-807-looking-around-moves-no-stamp.contract.test.ts` | 11 | FR-063 | - | T-027, T-108 | AG-2, AT-224, CM-105, CM-111, CM-120, ED-2, UN-3, UN-7, UN-8, UN-13, UN-16, WS-1, WS-4, WS-5 | - | - | - | - |

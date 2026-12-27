@@ -547,9 +547,7 @@
      "tableWindow": {
       "type": "string",
       "enum": [
-       "searchWindow",
-       "delayDiagnosisReportWindow",
-       "resourceListWindow"
+       "delayDiagnosisReportWindow"
       ],
       "description": "The window to close: the Delay Diagnosis Report window (delayDiagnosisReportWindow)"
      }

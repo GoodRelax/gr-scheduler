@@ -304,3 +304,14 @@ BOSS-Coordinator の指示（2026-12-28）で、3 本の PR に分けず、本 P
 `cr-796-s4b-…` の「`'searchWindow'` はこの呼び出しの表ではない（AM-25、1 つの表に 1 つの道）」は本物の名になったが、検索の表は `readSearchRows`（`AM-25`）が読むので、この呼び出しが拒むのは正しい。残した。
 - notice と slope の commit の差も同じ形で読み、前の名を書いた所 2 つを戻した: `cr-766-…` の「表 T-108 に無い型」の例 `setTaskFadeDays`（と `fadeInDays`。α の命令の形）、`cr-776-778-…` の題の「was setTaskFadeInDays」（前の命令の名）。
 - `AM-33`（`closeWindow`）の説明は直さない。`agent-api-members.json` の `AM-33` は、引数の意味も「働き」も遅延診断レポートのウィンドウだけを書く（CR-803、`RW-1`・`IC-52`）。⚠️ コードは 3 つの名（`searchWindow`・`delayDiagnosisReportWindow`・`resourceListWindow`）を受け付けるが、`frame-loop.ts` の `closeWindow` は名を読まずに遅延診断レポートだけを閉じる。`searchWindow` を渡すと受け付けて、検索ウィンドウは閉じない。台帳の候補にする（8 節の末）。
+
+### 10.3 `closeWindow` の引数の型を遅延診断レポートだけにした（BOSS-Coordinator の指示、2026-12-28）
+
+PR 292（`6ac0bf51`）でコードは `delayDiagnosisReportWindow` だけを受け付けるようになったが、`AM-33` の引数の型が `TableWindowName` のままで、MCP の入力の `enum` が 3 つの名を並べていた（DFC-4099）。
+
+- `agent-api-members.json` の `AM-33` の `tableWindow` の型を、文字の値 `'delayDiagnosisReportWindow'` 1 つにした。新しい型の名は作らない。生成し直して、表 T-107、`AgentApi`・`RelayedParams` の生成の領域、`mcp-tool-descriptions.json`（`enum` が 1 つ）が変わった。
+- 手で書いた同じ型（`AgentApiWiring.closeWindow`、`closeWindowThrough`、`agentApiMembers` の `closeWindow`）をそろえた。
+- `cr-765-the-mcp-tool-inputs-…` の「文字列の値の並び」を読む正規表現が 2 つ以上の値しか取らなかったので、1 つの値も取るようにした。生成器（`string_literals`）は前から 1 つの値を `enum` にしている。
+- `cr-803-the-agent-runs-…` に、MCP の入力の `enum` が `delayDiagnosisReportWindow` 1 つであることを留める試験を足した。直す前の生成物では `searchWindow` が余って落ちる。
+- ⚠️ `TableWindowName` を引数に持つ Agent API の member は無くなった。`design-mcp-relay.md` 3.1 の「文字列の値の並びに付けた名 `TableWindowName` は …」と、生成器と試験の `NAMED_STRING_UNIONS` は、使う所の無い規則として残る。消すかどうかは別に決める。
+- ⚠️ 呼び方の指紋が変わるので、`Agent API` の版を上げる必要がある（`AG-1`、`cr-822-…` が落ちる）。版の bump は統合役の仕事なので、この席では上げていない。推奨はパッチ（`2.0.0` → `2.0.1`）: `AM-33` の意味はもともと遅延診断レポートだけを書いており、型がその意味に追いついただけで、正しく使っていた呼び手は壊れない。表の字面（「値の幅を狭める」はメジャー）を取るなら `3.0.0` になる。
