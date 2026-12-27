@@ -9,6 +9,7 @@ import type { DocumentCommand, EditResult } from './edit-document'
 import { edited, listsOf, refused, reject, withScheduleData } from './edit-document'
 import type { TaskGroupCommandOf } from './edit-task-group'
 import { withTaskGroup } from './edit-task-group'
+import { transitionCellOf, type GuardTerm, type TableMachine } from '../step-by-table/step-by-table'
 
 export type ShowModePressedTarget =
   | { readonly type: 'root'; readonly taskGroupId?: undefined }
@@ -44,28 +45,6 @@ interface ShowModeGuardInput {
 }
 
 type PressInput = Omit<ShowModeGuardInput, 'taskGroup'>
-
-// Trap: the guard is a name, "not name", or terms joined by " & " (the generator prints no other
-// form); a name this unit does not hold throws rather than reading as false and moving no task group.
-/** @purity pure */
-function isGuardHeld(guard: string | null, input: ShowModeGuardInput): boolean {
-  if (guard === null) return true
-  return guard.split(' & ').every((term) =>
-    term.startsWith('not ') ? !isNamedGuardHeld(term.slice('not '.length), input) : isNamedGuardHeld(term, input),
-  )
-}
-
-// Why: SHOW_MODE_TRANSITIONS below is generated; a guard or target it names outside this unit is a broken build (RVF-50).
-/** @purity pure */
-function isNamedGuardHeld(name: string, input: ShowModeGuardInput): boolean {
-  if (!isShowModeGuardName(name)) throw new Error(`table T-328 names a guard this unit does not hold: ${name}`)
-  return SHOW_MODE_GUARDS[name](input)
-}
-
-/** @purity pure */
-function isShowModeGuardName(name: string): name is ShowModeGuardName {
-  return Object.hasOwn(SHOW_MODE_GUARDS, name)
-}
 
 /** @purity pure */
 function eventValuesOf(event: ShowModeEvent): ShowModeEventValues {
@@ -111,15 +90,11 @@ function heldShowModeOf(taskGroup: TaskGroup): ShowMode {
 /** @purity pure */
 function nextShowModeOf(taskGroup: TaskGroup, event: ShowModeEvent, pressInput: PressInput): ShowMode {
   const held = heldShowModeOf(taskGroup)
-  const state = `${ROW_STATE_KEY_PREFIX}${held}`
   const input: ShowModeGuardInput = { ...pressInput, taskGroup }
-  const cell = SHOW_MODE_TRANSITIONS.find(
-    (branch) => branch.state === state && branch.event === event.type && isGuardHeld(branch.guard, input),
-  )
+  const cell = transitionCellOf(SHOW_MODE_MACHINE, held, event.type, (term) => isTermHeld(term, input))
   if (cell === undefined) return held
-  const next = cell.to.slice(ROW_STATE_KEY_PREFIX.length)
-  if (!isShowMode(next)) throw new Error(`table T-328 moves a task group to no AT-153 value: ${cell.to}`)
-  return next
+  if (!isShowMode(cell.to)) throw new Error(`table T-328 moves a task group to no AT-153 value: ${ROW_STATE_KEY_PREFIX}${cell.to}`)
+  return cell.to
 }
 
 // Spec: T-328, AT-153
@@ -532,3 +507,36 @@ const SHOW_MODE_TRANSITIONS: readonly ShowModeTransition[] = [
   },
 ]
 // </generated>
+
+// Why: a guard or target the generated rows name outside this unit is a broken build (RVF-50), so it throws once, here, at load.
+/** @purity pure */
+function guardTermsOf(guard: string | null): readonly GuardTerm<ShowModeGuardName>[] {
+  return (guard === null ? [] : guard.split(' & ')).map(/** @purity pure */ (text): GuardTerm<ShowModeGuardName> => {
+    const name = text.startsWith('not ') ? text.slice('not '.length) : text
+    if (!Object.hasOwn(SHOW_MODE_GUARDS, name)) throw new Error(`table T-328 names a guard this unit does not hold: ${name}`)
+    return text === name ? { name: name as ShowModeGuardName } : { name: name as ShowModeGuardName, not: true }
+  })
+}
+
+// Spec: T-328
+// Why: the rows keep the order the manuscript gave them, and transitionCellOf takes the first whose guard holds.
+/** @purity pure */
+function showModeMachineOf(rows: readonly ShowModeTransition[]): TableMachine<ShowModeEvent['type'], ShowModeGuardName, never> {
+  const cells = new Map<string, Map<string, { guard: readonly GuardTerm<ShowModeGuardName>[]; to: string }[]>>()
+  for (const row of rows) {
+    const byState = cells.get(row.event) ?? new Map()
+    const state = row.state.slice(ROW_STATE_KEY_PREFIX.length)
+    byState.set(state, [...(byState.get(state) ?? []), { guard: guardTermsOf(row.guard), to: row.to.slice(ROW_STATE_KEY_PREFIX.length) }])
+    cells.set(row.event, byState)
+  }
+  const cellsOf = Object.fromEntries([...cells].map(([event, byState]) => [event, Object.fromEntries(byState)]))
+  return { name: 'showModeStateMachine', cells: cellsOf }
+}
+
+const SHOW_MODE_MACHINE = showModeMachineOf(SHOW_MODE_TRANSITIONS)
+
+/** @purity pure */
+function isTermHeld(term: GuardTerm<ShowModeGuardName>, input: ShowModeGuardInput): boolean {
+  if ('in' in term) throw new Error(`table T-328 has one machine, so no term reads another: in ${term.in}`)
+  return SHOW_MODE_GUARDS[term.name](input) !== (term.not === true)
+}

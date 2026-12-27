@@ -165,7 +165,7 @@ describe(`MG-4 -- ${MG_4_KEEP}`, () => {
     const told = await merged(built, 'vendor.xml', new TextEncoder().encode(xml))
     expect(built.loop.document().scheduleData.tasks?.some((one) => one.name === 'M31'), 'the MSPDI task entered').toBe(true)
     expect(projectOf(built).name).toBe('東京移転')
-    expect(told).toMatch(new RegExp(`取り込んだ文書と値が違っていた [^\\n]*プロジェクト名`))
+    expect(told).toMatch(new RegExp(`インポートした文書と値が違っていた [^\\n]*プロジェクト名`))
   })
 
   it('S-11 a re-import of vendor.xml tells the moved start date and not the revision 9 it was saved as', async () => {
@@ -175,7 +175,7 @@ describe(`MG-4 -- ${MG_4_KEEP}`, () => {
     const told = await merged(built, 'vendor.xml', new TextEncoder().encode(xml))
     expect([projectOf(built).revision, projectOf(built).startDate]).toEqual([7, '2027-01-04T08:00:00'])
     expect(told).toContain(kept('プロジェクト開始'))
-    expect(told).not.toMatch(/取り込んだ文書と値が違っていた [^\n]*改訂/)
+    expect(told).not.toMatch(/インポートした文書と値が違っていた [^\n]*改訂/)
   })
 
   it(`${MG_4_EMPTY}: an empty current subject takes Phase 2 and is not told`, async () => {

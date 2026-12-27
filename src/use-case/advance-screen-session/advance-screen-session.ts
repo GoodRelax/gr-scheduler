@@ -62,7 +62,7 @@ import {
 } from './selection-values'
 import type { ScheduleData } from '../../entity/document-model/schedule/schedule'
 import { listsOf } from '../edit-document/edit-document'
-import { unchanged, type Step } from './session-step'
+import { unchanged, type Step } from '../step-by-table/step-by-table'
 
 export type {
   ArmKind,
@@ -145,6 +145,7 @@ export {
   DIFFERENCE_REVIEW_ROW,
   NO_OBJECTS_SELECTED,
   OPEN_CHOOSER_ROW,
+  dualCursorDatesIn,
   dualCursorFollowingIn,
   fieldFocusWantedIn,
   fileOperationKindIn,
@@ -165,6 +166,26 @@ export {
   selectedObjectsIn,
   standingNoticesIn,
 } from './session-readings'
+export type { ConfirmationQuestion, ImportRefusalRow, StartupNoticeReason } from './outcome-notice-reasons'
+export {
+  CONFIRMATION_MANNER,
+  COPY_REFUSED_REASON,
+  HEIGHT_CEILING_REASON,
+  NOTHING_TO_DO_REASON,
+  PICTURE_COPIED_REASON,
+  PROMPT_COPIED_REASON,
+  RECOUNTED_PERCENT_COMPLETE_REASON,
+  SEAM_ABSENT_REASON,
+  STACK_SAFETY_CAP_REASON,
+  WORKING_TIMES_UNLIKE_DAY_REASON,
+  discardQuestionOf,
+  grsResetEntryPressedOf,
+  noWorkingWeekdayReason,
+  noticeCountsOfImportRefusals,
+  noticeReasonOfRefusals,
+  reasonOfImportRefusal,
+  reasonOfWriteRefusal,
+} from './outcome-notice-reasons'
 
 export interface ScreenSession {
   readonly screen: ScreenValues

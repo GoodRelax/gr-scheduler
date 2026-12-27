@@ -35,8 +35,7 @@ const DUAL_CURSOR_ON: ScreenSession = {
   ...emptyScreenSession,
   screen: {
     ...emptyScreenSession.screen,
-    currentDualCursorModeState: { kind: 'on', child: { kind: 'placingCursorA' } },
-    dualCursor: null,
+    currentDualCursorModeState: { kind: 'on', dualCursor: { cursorADate: day(5).slice(0, 10), cursorBDate: day(5).slice(0, 10) }, child: { kind: 'placingCursorA' } },
   },
 }
 

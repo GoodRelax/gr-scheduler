@@ -207,14 +207,16 @@ export function writtenChildren(
   named: readonly PlacedChild[],
   passthrough: Passthrough | undefined,
 ): readonly XmlElement[] {
-  const written = named.map((one) => one.element)
   const repeating = PARENT_ORDERS.get(path)?.repeating
-  const single = new Set(written.map((one) => one.name).filter((name) => repeating?.has(name) !== true))
+  const single = new Set(named.map((one) => one.element.name).filter((name) => repeating?.has(name) !== true))
   const held = passthrough === undefined ? [] : elementsOfHeld(passthrough, path)
-  // Why: the reader takes the first of two leaves, so a carried one beside a written one hides the value set in GRS.
-  const isReplaced = (one: XmlElement): boolean => one.children.length === 0 && single.has(one.name)
-  const kept = held.filter((one) => !isReplaced(one))
-  return placedChildren(path, kept, written, 'kind')
+  // Why: the reader takes the first of two of a name, so one stands; a written element keeps the carried one's other children.
+  const takenIn = (one: XmlElement, carried = passthrough?.[one.name]): XmlElement =>
+    (one.children.length === 0 || !single.has(one.name) || !isHeldValues(carried)
+      ? one
+      : { ...one, children: writtenChildren(`${path}/${one.name}`, one.children.map((element) => ({ element })), carried) })
+  const kept = held.filter((one) => !single.has(one.name))
+  return placedChildren(path, kept, named.map((one) => takenIn(one.element)), 'kind')
 }
 
 // Spec: EX-10

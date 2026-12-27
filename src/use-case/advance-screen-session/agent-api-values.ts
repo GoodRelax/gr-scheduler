@@ -4,7 +4,7 @@
 // @purity    pure
 // Generated region below the carried-value and effect types: docs/spec/_source/state-machines.json. Do not edit by hand; npm run gen.
 
-import { NO_EFFECTS, unchanged, type Step } from './session-step'
+import { regionTable, stepByTable, type EffectBuilders, type Step } from '../step-by-table/step-by-table'
 
 export interface AgentApiValuesStateCarried {
   readonly triesMade: number
@@ -124,39 +124,158 @@ const AGENT_API_VALUES_GUARDS = {
   isRefusedForPageVersion: (event: Extract<AgentApiValuesEvent, { readonly type: 'relayLinkClosed' }>): boolean =>
     event.isRefusedForPageVersion,
 }
+
+const REGION_TABLE = regionTable<AgentApiValues, AgentApiValuesEvent, AgentApiValuesEffect, AgentApiValuesGuardName, AgentApiValuesTableParts>({
+  machines: [
+    {
+      name: 'agentApiEnablingStateMachine',
+      holder: 'currentAgentApiEnablingState',
+      states: {
+        disabled: {},
+        enabled: {},
+      },
+      cells: {
+        agentApiEntryPressed: {
+          disabled: [
+            { to: 'enabled' },
+          ],
+          enabled: [
+            { to: 'disabled', effect: { type: 'raiseNotice', reason: 'RS-20' } },
+          ],
+        },
+        rememberedEnablingLoaded: {
+          disabled: [
+            { guard: [{ name: 'isRememberedEnabled' }], to: 'enabled', effect: { type: 'raiseNotice', reason: 'RS-105' } },
+          ],
+        },
+      },
+    },
+    {
+      name: 'agentApiRelayLinkStateMachine',
+      holder: 'currentAgentApiRelayLinkState',
+      states: {
+        unlinked: {},
+        opening: { carries: ['isAimedByDialog'], entry: { effect: 'openRelaySocket' } },
+        linked: {},
+        waitingToRetry: { carries: ['triesMade'], entry: { effect: 'startRelayRetryTimer' } },
+        retrying: { carries: ['triesMade'], entry: { effect: 'openRelaySocket' } },
+        relinked: { carries: ['triesMade'] },
+        admitted: {},
+      },
+      cells: {
+        relayLinkOpenAsked: {
+          unlinked: [
+            { to: 'opening' },
+          ],
+        },
+        relayLinkOpened: {
+          opening: [
+            { to: 'linked' },
+          ],
+          retrying: [
+            { to: 'relinked' },
+          ],
+        },
+        relayLinkClosed: {
+          opening: [
+            { guard: [{ name: 'isTryAimedByDialog' }, { name: 'isRefusedForVersion', not: true }], to: 'unlinked', effect: { type: 'raiseNotice', reason: 'RS-100' } },
+            { guard: [{ name: 'isTryAimedByDialog', not: true }, { name: 'isRefusedForVersion', not: true }], to: 'unlinked' },
+            { guard: [{ name: 'isRefusedForVersion' }, { name: 'isRefusedForPageVersion', not: true }], to: 'unlinked', effect: 'raiseRelayVersionQuestion' },
+            { guard: [{ name: 'isRefusedForVersion' }, { name: 'isRefusedForPageVersion' }], to: 'unlinked', effect: 'raisePageVersionQuestion' },
+          ],
+          linked: [
+            { guard: [{ name: 'isRefusedForVersion' }, { name: 'isRefusedForPageVersion', not: true }], to: 'unlinked', effect: 'raiseRelayVersionQuestion' },
+            { guard: [{ name: 'isRefusedForVersion' }, { name: 'isRefusedForPageVersion' }], to: 'unlinked', effect: 'raisePageVersionQuestion' },
+            { guard: [{ name: 'isRefusedForVersion', not: true }, { name: 'isRefusedByRelay', not: true }], to: 'waitingToRetry' },
+            { guard: [{ name: 'isRefusedForVersion', not: true }, { name: 'isRefusedByRelay' }], to: 'unlinked', effect: { type: 'raiseNotice', reason: 'RS-104' } },
+          ],
+          retrying: [
+            { guard: [{ name: 'isRefusedForVersion' }, { name: 'isRefusedForPageVersion', not: true }], to: 'unlinked', effect: 'raiseRelayVersionQuestion' },
+            { guard: [{ name: 'isRefusedForVersion' }, { name: 'isRefusedForPageVersion' }], to: 'unlinked', effect: 'raisePageVersionQuestion' },
+            { guard: [{ name: 'isRefusedForVersion', not: true }, { name: 'hasRetryLeft' }], to: 'waitingToRetry' },
+            { guard: [{ name: 'isRefusedForVersion', not: true }, { name: 'hasRetryLeft', not: true }], to: 'unlinked', effect: { type: 'raiseNotice', reason: 'RS-90' } },
+          ],
+          relinked: [
+            { guard: [{ name: 'isRefusedForVersion' }, { name: 'isRefusedForPageVersion', not: true }], to: 'unlinked', effect: 'raiseRelayVersionQuestion' },
+            { guard: [{ name: 'isRefusedForVersion' }, { name: 'isRefusedForPageVersion' }], to: 'unlinked', effect: 'raisePageVersionQuestion' },
+            { guard: [{ name: 'isRefusedForVersion', not: true }, { name: 'hasRetryLeft' }], to: 'waitingToRetry' },
+            { guard: [{ name: 'isRefusedForVersion', not: true }, { name: 'hasRetryLeft', not: true }], to: 'unlinked', effect: { type: 'raiseNotice', reason: 'RS-90' } },
+          ],
+          admitted: [
+            { to: 'waitingToRetry' },
+          ],
+        },
+        relayRetryDelayPassed: {
+          waitingToRetry: [
+            { to: 'retrying' },
+          ],
+        },
+        relayLinkAdmitted: {
+          linked: [
+            { to: 'admitted' },
+          ],
+          relinked: [
+            { to: 'admitted', effect: { type: 'raiseNotice', reason: 'RS-106' } },
+          ],
+        },
+        relayLinkCloseAsked: {
+          opening: [
+            { to: 'unlinked', effect: 'closeRelayLink' },
+          ],
+          linked: [
+            { to: 'unlinked', effect: 'closeRelayLink' },
+          ],
+          waitingToRetry: [
+            { to: 'unlinked', effect: 'closeRelayLink' },
+          ],
+          retrying: [
+            { to: 'unlinked', effect: 'closeRelayLink' },
+          ],
+          relinked: [
+            { to: 'unlinked', effect: 'closeRelayLink' },
+          ],
+          admitted: [
+            { to: 'unlinked', effect: 'closeRelayLink' },
+          ],
+        },
+      },
+    },
+  ],
+  root: {
+    agentApiEntryPressed: [
+      { effect: 'storeAgentApiEnabling' },
+    ],
+  },
+  guards: {
+    isRememberedEnabled: (_values, event) => AGENT_API_VALUES_GUARDS.isRememberedEnabled(event as Extract<AgentApiValuesEvent, { readonly type: 'rememberedEnablingLoaded' }>),
+    isRefusedByRelay: (_values, event) => AGENT_API_VALUES_GUARDS.isRefusedByRelay(event as Extract<AgentApiValuesEvent, { readonly type: 'relayLinkClosed' }>),
+    hasRetryLeft: (values, _event) => AGENT_API_VALUES_GUARDS.hasRetryLeft(values),
+    isTryAimedByDialog: (values, _event) => AGENT_API_VALUES_GUARDS.isTryAimedByDialog(values),
+    isRefusedForVersion: (_values, event) => AGENT_API_VALUES_GUARDS.isRefusedForVersion(event as Extract<AgentApiValuesEvent, { readonly type: 'relayLinkClosed' }>),
+    isRefusedForPageVersion: (_values, event) => AGENT_API_VALUES_GUARDS.isRefusedForPageVersion(event as Extract<AgentApiValuesEvent, { readonly type: 'relayLinkClosed' }>),
+  },
+})
+
+type AgentApiValuesTableParts = {
+  readonly carried: {
+    readonly 'agentApiRelayLinkStateMachine.waitingToRetry': (values: AgentApiValues, event: Extract<AgentApiValuesEvent, { readonly type: 'relayLinkClosed' }>) => Pick<AgentApiValuesStateCarried, 'triesMade'>
+    readonly 'agentApiRelayLinkStateMachine.retrying': (values: AgentApiValues, event: Extract<AgentApiValuesEvent, { readonly type: 'relayRetryDelayPassed' }>) => Pick<AgentApiValuesStateCarried, 'triesMade'>
+  }
+  readonly effects: EffectBuilders<AgentApiValues, AgentApiValuesEvent, AgentApiValuesEffect, {
+    readonly storeAgentApiEnabling: 'agentApiEntryPressed'
+    readonly openRelaySocket: 'relayLinkOpenAsked' | 'relayRetryDelayPassed'
+    readonly raiseRelayVersionQuestion: 'relayLinkClosed'
+    readonly raisePageVersionQuestion: 'relayLinkClosed'
+    readonly startRelayRetryTimer: 'relayLinkClosed'
+    readonly closeRelayLink: 'relayLinkCloseAsked'
+  }>
+  readonly root: Record<never, never>
+}
 // </generated>
 
 type AgentApiStep = Step<AgentApiValues, AgentApiValuesEffect>
 
-type EventOf<T extends AgentApiValuesEvent['type']> = Extract<AgentApiValuesEvent, { readonly type: T }>
-
-const ENABLED: AgentApiEnablingState = { kind: 'enabled' }
-
 export const emptyAgentApiValues: AgentApiValues = { ...AGENT_API_VALUES_INITIAL_AXES }
-
-// Why: the root cell stores the value after the press (S-99b); only turning it off tells RS-20 (FR-065).
-/** @purity pure */
-// Spec: FR-365
-function onAgentApiEntryPressed(values: AgentApiValues): AgentApiStep {
-  if (values.currentAgentApiEnablingState.kind === 'disabled') {
-    return { state: { ...values, currentAgentApiEnablingState: ENABLED }, effects: [{ type: 'storeAgentApiEnabling' }] }
-  }
-  return {
-    state: { ...values, currentAgentApiEnablingState: AGENT_API_VALUES_INITIAL_AXES.currentAgentApiEnablingState },
-    effects: [{ type: 'storeAgentApiEnabling' }, { type: 'raiseNotice', reason: 'RS-20' }],
-  }
-}
-
-// Why: the startup read of S-99b comes back as an event; it does not store, and an enabling the person did not press tells RS-105.
-/** @purity pure */
-function onRememberedEnablingLoaded(values: AgentApiValues, event: EventOf<'rememberedEnablingLoaded'>): AgentApiStep {
-  if (values.currentAgentApiEnablingState.kind !== 'disabled' || !AGENT_API_VALUES_GUARDS.isRememberedEnabled(event)) {
-    return unchanged(values)
-  }
-  return { state: { ...values, currentAgentApiEnablingState: ENABLED }, effects: [REMEMBERED_ENABLING_TOLD] }
-}
-
-const REMEMBERED_ENABLING_TOLD: AgentApiValuesEffect = { type: 'raiseNotice', reason: 'RS-105' }
 
 // Why: four tries 15 s apart decide within a minute whether the page reconnected (BGQA83 Q5); hasRetryLeft reads the length.
 const RELAY_RETRY_DELAYS_MS = [15_000, 15_000, 15_000, 15_000] as const
@@ -166,116 +285,29 @@ function relayRetryDelayAfter(triesMade: number | null): number | null {
   return triesMade === null ? null : ((RELAY_RETRY_DELAYS_MS as readonly number[])[triesMade] ?? null)
 }
 
-const UNLINKED: AgentApiRelayLinkState = AGENT_API_VALUES_INITIAL_AXES.currentAgentApiRelayLinkState
-const LINKED: AgentApiRelayLinkState = { kind: 'linked' }
-const ADMITTED: AgentApiRelayLinkState = { kind: 'admitted' }
-const RELAY_LOST: AgentApiValuesEffect = { type: 'raiseNotice', reason: 'RS-90' }
-const RELAY_NOT_REACHED: AgentApiValuesEffect = { type: 'raiseNotice', reason: 'RS-100' }
-const RELAY_REFUSED_FIRST_LINK: AgentApiValuesEffect = { type: 'raiseNotice', reason: 'RS-104' }
-const RELAY_RELINKED: AgentApiValuesEffect = { type: 'raiseNotice', reason: 'RS-106' }
-const RELAY_OF_OLDER_VERSION: AgentApiValuesEffect = { type: 'raiseRelayVersionQuestion' }
-const PAGE_OF_OLDER_VERSION: AgentApiValuesEffect = { type: 'raisePageVersionQuestion' }
-
 /** @purity pure */
-function relayLinkStep(values: AgentApiValues, next: AgentApiRelayLinkState, effects: readonly AgentApiValuesEffect[]): AgentApiStep {
-  return { state: { ...values, currentAgentApiRelayLinkState: next }, effects }
+// Why: only the three retry states carry a count; every other state starts a fresh count at 0 (CR-890).
+function triesMadeOf(link: AgentApiRelayLinkState): number {
+  return link.kind === 'waitingToRetry' || link.kind === 'retrying' || link.kind === 'relinked' ? link.triesMade : 0
 }
 
-/** @purity pure */
-function waitingToRetryStep(values: AgentApiValues, triesMade: number, delayMs: number): AgentApiStep {
-  return relayLinkStep(values, { kind: 'waitingToRetry', triesMade }, [{ type: 'startRelayRetryTimer', delayMs }])
+const AGENT_API_PARTS: AgentApiValuesTableParts = {
+  carried: {
+    'agentApiRelayLinkStateMachine.waitingToRetry': (values) => ({ triesMade: triesMadeOf(values.currentAgentApiRelayLinkState) }),
+    'agentApiRelayLinkStateMachine.retrying': (values) => ({ triesMade: triesMadeOf(values.currentAgentApiRelayLinkState) + 1 }),
+  },
+  effects: {
+    // Why: the ?? value is never read, because hasRetryLeft stops a row with no delay left; it only gives the type a number.
+    startRelayRetryTimer: (_values, _event, after) => ({
+      type: 'startRelayRetryTimer',
+      delayMs: relayRetryDelayAfter(triesMadeOf(after.currentAgentApiRelayLinkState)) ?? RELAY_RETRY_DELAYS_MS[0],
+    }),
+  },
+  root: {},
 }
 
-/** @purity pure */
-function freshRetryStep(values: AgentApiValues): AgentApiStep {
-  return waitingToRetryStep(values, 0, RELAY_RETRY_DELAYS_MS[0])
-}
-
-/** @purity pure */
-function retryOrGiveUp(values: AgentApiValues, triesMade: number): AgentApiStep {
-  const delayMs = relayRetryDelayAfter(triesMade)
-  if (!AGENT_API_VALUES_GUARDS.hasRetryLeft(values) || delayMs === null) return relayLinkStep(values, UNLINKED, [RELAY_LOST])
-  return waitingToRetryStep(values, triesMade, delayMs)
-}
-
-/** @purity pure */
-function onRelayLinkOpenAsked(values: AgentApiValues, event: EventOf<'relayLinkOpenAsked'>): AgentApiStep {
-  if (values.currentAgentApiRelayLinkState.kind !== 'unlinked') return unchanged(values)
-  return relayLinkStep(values, { kind: 'opening', isAimedByDialog: event.isAimedByDialog }, [{ type: 'openRelaySocket' }])
-}
-
-/** @purity pure */
-function onRelayLinkCloseAsked(values: AgentApiValues): AgentApiStep {
-  if (values.currentAgentApiRelayLinkState.kind === 'unlinked') return unchanged(values)
-  return relayLinkStep(values, UNLINKED, [{ type: 'closeRelayLink' }])
-}
-
-/** @purity pure */
-function onRelayLinkOpened(values: AgentApiValues): AgentApiStep {
-  const link = values.currentAgentApiRelayLinkState
-  if (link.kind === 'opening') return relayLinkStep(values, LINKED, NO_EFFECTS)
-  if (link.kind === 'retrying') return relayLinkStep(values, { kind: 'relinked', triesMade: link.triesMade }, NO_EFFECTS)
-  return unchanged(values)
-}
-
-// Spec: AG-12, IMPS-1068, RS-106
-// Why: only admission counts as connected: a close before it is a failed try, and after it the relay refuses nothing (CR-890).
-/** @purity pure */
-function onRelayLinkAdmitted(values: AgentApiValues): AgentApiStep {
-  const { kind } = values.currentAgentApiRelayLinkState
-  if (kind !== 'linked' && kind !== 'relinked') return unchanged(values)
-  return relayLinkStep(values, ADMITTED, kind === 'relinked' ? [RELAY_RELINKED] : NO_EFFECTS)
-}
-
-// Spec: AG-12, AG-14
-// Why: a standby wake drops the link while the relay runs (CR-808); a version refusal refuses every try alike (QN-18, QN-19).
-/** @purity pure */
-function onRelayLinkClosed(values: AgentApiValues, event: EventOf<'relayLinkClosed'>): AgentApiStep {
-  const link = values.currentAgentApiRelayLinkState
-  const isRefused = AGENT_API_VALUES_GUARDS.isRefusedByRelay(event)
-  if (link.kind === 'admitted') return freshRetryStep(values)
-  if (link.kind !== 'unlinked' && link.kind !== 'waitingToRetry' && AGENT_API_VALUES_GUARDS.isRefusedForVersion(event)) {
-    const asked = AGENT_API_VALUES_GUARDS.isRefusedForPageVersion(event) ? PAGE_OF_OLDER_VERSION : RELAY_OF_OLDER_VERSION
-    return relayLinkStep(values, UNLINKED, [asked])
-  }
-  switch (link.kind) {
-    case 'opening':
-      return relayLinkStep(values, UNLINKED, AGENT_API_VALUES_GUARDS.isTryAimedByDialog(values) ? [RELAY_NOT_REACHED] : NO_EFFECTS)
-    case 'linked':
-      return isRefused ? relayLinkStep(values, UNLINKED, [RELAY_REFUSED_FIRST_LINK]) : freshRetryStep(values)
-    case 'retrying':
-    case 'relinked':
-      return retryOrGiveUp(values, link.triesMade)
-    case 'unlinked':
-    case 'waitingToRetry':
-      return unchanged(values)
-  }
-}
-
-/** @purity pure */
-function onRelayRetryDelayPassed(values: AgentApiValues): AgentApiStep {
-  const link = values.currentAgentApiRelayLinkState
-  if (link.kind !== 'waitingToRetry') return unchanged(values)
-  return relayLinkStep(values, { kind: 'retrying', triesMade: link.triesMade + 1 }, [{ type: 'openRelaySocket' }])
-}
-
-const HANDLERS: {
-  readonly [T in AgentApiValuesEvent['type']]: (values: AgentApiValues, event: EventOf<T>) => AgentApiStep
-} = {
-  agentApiEntryPressed: onAgentApiEntryPressed,
-  rememberedEnablingLoaded: onRememberedEnablingLoaded,
-  relayLinkOpenAsked: onRelayLinkOpenAsked,
-  relayLinkCloseAsked: onRelayLinkCloseAsked,
-  relayLinkOpened: onRelayLinkOpened,
-  relayLinkAdmitted: onRelayLinkAdmitted,
-  relayLinkClosed: onRelayLinkClosed,
-  relayRetryDelayPassed: onRelayRetryDelayPassed,
-}
-
-// Spec: SF-2, SF-8, T-296
+// Spec: SF-2, SF-8, SF-12, T-296, FR-365
 /** @purity pure */
 export function stepAgentApiValues(values: AgentApiValues, event: AgentApiValuesEvent): AgentApiStep {
-  const handler = HANDLERS[event.type] as (values: AgentApiValues, event: AgentApiValuesEvent) => AgentApiStep
-  return handler(values, event)
+  return stepByTable(REGION_TABLE, AGENT_API_PARTS, values, event)
 }
-

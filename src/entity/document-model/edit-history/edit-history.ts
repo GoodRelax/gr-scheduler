@@ -91,6 +91,22 @@ export function nextStep<TStep>(
   }
 }
 
+// Spec: RW-16
+// Why: a bundle stands while its own step is done: undone it leaves the log, a replacement drops it (RW-16).
+/** @purity pure */
+export function isFixBundleStanding<TStep, TValue>(
+  history: EditHistory<TStep>,
+  now: TValue,
+  landed: { readonly before: TValue; readonly after: TValue },
+  valueOf: (step: TStep) => TValue,
+): boolean {
+  const done = history.done
+  return done.some(/** @purity pure */ (one, at) => {
+    const next = done[at + 1]
+    return valueOf(one.step) === landed.before && ((next === undefined ? undefined : valueOf(next.step)) ?? now) === landed.after
+  })
+}
+
 // <generated -- do not edit by hand>
 // Single source of truth:
 //   docs/spec/_source/settings.json (table T-206)

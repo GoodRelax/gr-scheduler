@@ -30,6 +30,7 @@
 | UW-19 | ドラッグする | drag | マウスのボタンを押したまま動かす | 掴む・引きずる・引く（線でなく、ものや図形を動かす・描くとき） | grab | `readme`, `release-notes`, `download-page`, `about-page`, `demo-readme`, `screen-words` | 2026-12-21 のオーナーの指摘（「ファイルを落とすと開きます」は NG）。依存線・親子の線を描くときは「線を引く」でよい。仕様の中の語「掴み代」「掴み領域」（用語集 U-43）は画面に出さない |
 | UW-20 | ドロップする | drop | ドラッグしたものを離して置く | 落とす・放す（ファイルを言うとき） | - | `readme`, `release-notes`, `download-page`, `about-page`, `demo-readme`, `screen-words` | 2026-12-21 のオーナーの指摘。「落とす」はダウンロード（UW-1）とも紛れる。用語集 U-68 の札は「ドロップの案内」 |
 | UW-21 | MCP バンドル | MCP bundle | MCP サーバーを AI アプリにインストールするためのファイル（.mcpb）。GRS では grs-relay.mcpb | 束・パッケージ | package | `readme`, `release-notes`, `download-page` | Claude Desktop の日本語の画面は、インストールした MCP バンドルを「拡張機能」と出す。その画面を指す所は画面の語で書く |
+| UW-22 | 反映する | apply | 変更（インポート・開く・画面や AI の書き込み）を開いている文書に入れ終える。「GRS がインポートを文書に反映する」 | 着地する・着地・着く（変更が文書に入ることを言うとき） | land (a change or an import) | `readme`, `release-notes`, `download-page`, `about-page`, `demo-readme`, `screen-words` | BGQA119 の問 1（CR-930）。英語の apply は importNotApplied・applyCommands と同じ語。画面のボタン「適用」（Apply）は人が下書きを文書へ入れる操作で、別の語。ジャンプで飛んだ先は「ジャンプ先」、ドラッグや貼り付けで置かれる所は「置く・置かれる」と書く。表記の表（docs/development-rules/02-changing-the-spec.md 5 節）に「着地」の行がある |
 
 **applies-to の値**
 

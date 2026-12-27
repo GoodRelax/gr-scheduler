@@ -9,7 +9,7 @@ import {
   type ScreenSession,
   type SessionEvent,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
-import { NO_EFFECTS } from '../../src/use-case/advance-screen-session/session-step'
+import { NO_EFFECTS } from '../../src/use-case/step-by-table/step-by-table'
 import { type GuardScope, termHolds } from './guard-language'
 import { currentStateFieldOf, readStateMachineView } from './state-machine-manuscript'
 
@@ -191,6 +191,8 @@ const STATE_CARRIED_VARIANTS: Record<string, readonly unknown[]> = {
   shiftMinutes: [90],
   newStartDate: ['2029-03-05'],
   calendarDraft: [CLEAN_CALENDAR_DRAFT, REFUSED_CALENDAR_DRAFT],
+  // Spec: S-65
+  dualCursor: [{ cursorADate: '2026-03-02', cursorBDate: '2026-03-05' }],
 }
 
 function memberFor(row: SmRow | undefined, kind: string): Loose[] {

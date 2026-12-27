@@ -35,6 +35,7 @@ import {
 import startupTemplate from '../../src/framework/single-html-shell/startup-template.json'
 import {
   advanceScreenSession,
+  dualCursorDatesIn,
   emptyScreenSession,
   type ScreenSession,
   type SessionEvent,
@@ -550,7 +551,7 @@ describe('CR-572 item 7 -- the dual cursor dates are never in the file, and leav
   }
 
   it('premise: placing the two sets the screen value', () => {
-    expect(entered().screen.dualCursor).not.toBeNull()
+    expect(dualCursorDatesIn(entered())).not.toBeNull()
   })
 
   it.each([
@@ -559,7 +560,7 @@ describe('CR-572 item 7 -- the dual cursor dates are never in the file, and leav
     ['a guide cursor entrance (DC-9)', { type: 'guideCursorEntryPressed', guideCursor: 'crosshair' }],
   ] as const)(`DC-7 「${DC_7_CLEARS}」 「${DC_7_TO_NULL}」: left by %s`, (_name, event) => {
     const left = advanceScreenSession(entered(), event as SessionEvent)
-    expect(left.state.screen.dualCursor).toBeNull()
+    expect(dualCursorDatesIn(left.state)).toBeNull()
   })
 
   it(`DC-6 「${DC_6_NOT_IN_THE_DOCUMENT}」: entering and placing through the shell leaves the document and the unsaved mark alone`, async () => {

@@ -4,9 +4,10 @@
 // @purity    pure
 
 import type { ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
-import type { SearchPanelSession } from '../../use-case/advance-screen-session/advance-screen-session'
+import type { ScreenValues, SearchPanelSession } from '../../use-case/advance-screen-session/advance-screen-session'
 
-export type WindowShown = 'normal' | 'minimized' | 'maximized'
+// Why: the kinds a shown window has are the generated ones of the search panel (the six windows share them), not a second list.
+export type WindowShown = Extract<ScreenValues['currentSearchPanelDisplayState'], { readonly kind: 'shown' }>['child']['kind']
 
 export type WindowPlace = Pick<SearchPanelSession, 'at' | 'size'>
 

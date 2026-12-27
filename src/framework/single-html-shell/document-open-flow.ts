@@ -1,23 +1,83 @@
-// File: SingleHtmlShell: what an opening keeps and tells beside the document itself: the MSPDI value it refused, the notices of a landed reading, the date-times converted as it lands, and the tally of reported counts.
-// @unit      UF-277   (docs/spec/05-07-design.md, table T-075)
+// File: SingleHtmlShell: opens a document file (table T-290) -- reads a chosen, dropped or handed file, converts its date-times as it lands, tells the refusals and the report, and hands the opened, imported or replaced document on.
+// @unit      UF-277  (docs/spec/05-07-design.md, table T-075)
 // @component SingleHtmlShell, layer Framework (table T-062)
 // @purity    non-pure
 
 import type { Document } from '../../entity/document-model/document/document'
-import { scheduleDataZoneKeyOf, zoneClockOf } from '../../entity/document-model/schedule/schedule'
-import type { InsertedValues, OffsetDateValueTold } from '../../adapter/screen-renderer/screen-renderer'
-import type { NoticeReason } from '../../use-case/advance-screen-session/advance-screen-session'
-import type { ImportReport, ImportRequest, OpenChoice } from '../../use-case/import-document/import-document'
+import { DEFAULT_DOCUMENT_SETTINGS } from '../../entity/document-model/document-settings/document-settings'
+import {
+  DATE_COLUMNS,
+  convertedDateTimeOf,
+  dayOf,
+  isWorkingDayUnlikeMinutesPerDay,
+  scheduleDataZoneKeyOf,
+  utcOffsetOfKey,
+  zoneClockOf,
+  type ScheduleData,
+} from '../../entity/document-model/schedule/schedule'
 import {
   NOTICE_DISPLAY_OF_REASON,
   NOTICE_WORDS_ROW_OF_REASON,
+  OPEN_CHOOSER_ROW,
+  WORKING_TIMES_UNLIKE_DAY_REASON,
+  discardQuestionOf,
+  noWorkingWeekdayReason,
+  noticeCountsOfImportRefusals,
+  type NoticeReason,
   type SessionEvent,
 } from '../../use-case/advance-screen-session/advance-screen-session'
-import { listsOf } from '../../use-case/edit-document/edit-document'
+import { listsOf, settingsOf, withTaskSubtreesDropped } from '../../use-case/edit-document/edit-document'
 import { taskUidsWithAnUnusableDate } from '../../use-case/exchange-with-wbs-master/exchange-with-wbs-master'
-import { validateImportedDocument } from '../../use-case/validate-imported-document/validate-imported-document'
-import { landingPlacesOf, withDateTimesConverted, withTaskSubtreesDropped, type UnusableMspdiValue } from './document-intake'
-import type { DocumentFileFlowHands } from './document-file-flow'
+import {
+  annotationIdsDroppedByMerge,
+  calendarContentKey,
+  importDocument,
+  type ImportReport,
+  type ImportRequest,
+  type OpenChoice,
+} from '../../use-case/import-document/import-document'
+import { missingTaskNamesOf } from '../../use-case/merge-schedules/merge-schedules'
+import { hasNoWorkingWeekday, validateImportedDocument } from '../../use-case/validate-imported-document/validate-imported-document'
+import {
+  decodedDocument,
+  documentFromJson,
+  formatFromFile,
+  jsonFromDocument,
+  type BrokenIntake,
+  type DecodedIntake,
+  type ExchangeFormat,
+  type FormatMismatch,
+  type RefusedIntake,
+  type UnreadableMspdi,
+  type UnusableMspdiValue,
+} from '../../adapter/document-codec/document-codec'
+import { openDocumentFile, type FileStore, type OpenRoute } from '../../adapter/file-gateway/file-gateway'
+import {
+  DEFAULT_TASK_GROUP_NAME,
+  tableViewsOnTheirColumns,
+  type DatePlace,
+  type DatePlaceEntity,
+  type InsertedValues,
+  type OffsetDateValueTold,
+} from '../../adapter/screen-renderer/screen-renderer'
+import type { FrameValues, HandedImport, MergeChoices } from './frame-loop'
+import { EDITED_BY_SCREEN, HISTORY_LIMITS } from './document-write-gate'
+import { readInstantOfWrite, readSystemStandardTimeZone } from './clock-readers'
+import { mergeCandidateLineOf } from './outcome-notices-and-questions'
+import { writePageLog } from './page-log'
+import {
+  AGENT_DOCUMENT_HANDED,
+  DOCUMENT_OPEN_FAILED,
+  GREATEST_KNOWN_SCHEMA_VERSION,
+  OPEN_ROUTE_FROM_CHOOSER,
+  OPEN_ROUTE_REOPEN,
+  OPENED_FILE_KNOWN,
+  UNLISTED_REASON,
+  tellUnlisted,
+  type DocumentFileFlow,
+  type DocumentFileFlowHands,
+  type IncomingFile,
+} from './document-file-flow'
 
 export interface OpenedReading {
   readonly isNewerFormat: boolean
@@ -99,7 +159,7 @@ export function convertedWithinRange(
   const probe = convertedAsLanding(UNTOLD, incoming, landing)
   const checked = validateImportedDocument({ document: probe, byteLength: landing.byteLength, emptyRowTaskUids: [] })
   const seeds = checked.ok ? new Set<number>() : taskUidsWithAnUnusableDate(checked.refusals, listsOf(probe.scheduleData).tasks)
-  const kept = withTaskSubtreesDropped(hands, incoming, seeds)
+  const kept = withTaskSubtreesDropped(incoming, seeds, hands.settingsLimitsOf(null), DEFAULT_TASK_GROUP_NAME)
   const document = convertedAsLanding(telling, kept.document, landing)
   const after = validateImportedDocument({ document, byteLength: landing.byteLength, emptyRowTaskUids: [] })
   return { document, droppedNames: kept.droppedNames, refusals: after.ok ? null : after.refusals }
@@ -157,4 +217,616 @@ export function tellImportReport({ hands, insertValues }: Pick<ReadingTally, 'ha
   if (report.keptProfileRows.length === 0) return
   insertValues(PROFILE_KEPT_REASON, { items: report.keptProfileRows.join(',') })
   hands.raiseNotice(PROFILE_KEPT_REASON, report.keptProfileRows.length)
+}
+
+const NOTICE_REASON_OF_FORMAT_MISMATCH: Readonly<Record<FormatMismatch, NoticeReason>> = {
+  extension: 'RS-11',
+  firstCharacter: 'RS-12',
+  both: 'RS-13',
+}
+
+const SEVERAL_FILES_DROPPED_REASON: NoticeReason = 'RS-14'
+
+const SETTINGS_CLAMPED_REASON: NoticeReason = 'RS-51'
+
+const PERCENT_COMPLETE_RECOUNTED_REASON: NoticeReason = 'RS-52'
+
+const DUPLICATE_LEAVES_REASON: NoticeReason = 'RS-60'
+
+type ImportedFormat = Exclude<ExchangeFormat, 'singleHtml'>
+
+// Spec: IO-7
+// Why: the document a single .html carries is a GRS JSON, and is taken in as a GRS JSON file is.
+/** @purity pure */
+function importedFormatOf(format: ExchangeFormat): ImportedFormat {
+  return format === 'singleHtml' ? 'grsJson' : format
+}
+
+// Spec: IMPS-1007, IMPS-2108
+/** @purity non-pure */
+function acceptedIntake(
+  hands: Pick<DocumentFileFlowHands, 'raiseNotice'>,
+  flow: Pick<OpeningFlow, 'noteUnusableMspdiValue'>,
+  decoded: DecodedIntake | RefusedIntake | UnreadableMspdi | BrokenIntake,
+): DecodedIntake | BrokenIntake | null {
+  if ('unlistedFaultCount' in decoded) {
+    tellUnlisted(hands, decoded.unlistedFaultCount)
+    return null
+  }
+  if (!('refusal' in decoded)) return decoded
+  if (decoded.unusableValue !== undefined) flow.noteUnusableMspdiValue(decoded.unusableValue)
+  hands.raiseNotice(decoded.refusal, null)
+  return null
+}
+
+type OpeningFlow = Pick<DocumentFileFlow, 'askHowToOpen' | 'askWhichFileToTakeFrom' | 'askWhetherToLeaveOutBrokenSpots' | 'noteFileOpened' | 'noteUnusableMspdiValue'>
+
+interface ReadInFile {
+  readonly format: ImportedFormat
+  readonly byteLength: number
+  readonly fileName: string | null
+}
+
+// Spec: OP-16
+/** @purity pure */
+function incomingFileOf(readIn: ReadInFile, incoming: Document): IncomingFile {
+  return { fileName: readIn.fileName, byteLength: readIn.byteLength, documentTitle: incoming.scheduleData.project?.title ?? null }
+}
+
+/** @purity non-pure */
+export function answerOpenChoice(hands: DocumentFileFlowHands, openChoice: OpenChoice, frame: FrameValues | null): void {
+  hands.sendToSession({ type: 'flowSurfaceAnswered', surfaceName: OPEN_CHOOSER_ROW }, frame)
+  hands.sendToSession({ type: 'openChoiceAnswered', openChoice, question: discardQuestionOf(hands.readHeld().document.scheduleData.project?.title ?? null) }, frame)
+}
+
+// Why: RS-114 lists the exception days of a replace only, so they ride with the reading of the file.
+type LandingReading = OpenedReading & Partial<Pick<ReportedLines, 'exceptionDaysWithUnreadTimes'>>
+
+/** @purity pure */
+function landingReadingOf(decoded: DecodedIntake): LandingReading {
+  const { isNewerFormat, removedLeaderLines, exceptionDaysWithUnreadTimes } = decoded
+  return { isNewerFormat, removedLeaderLines, exceptionDaysWithUnreadTimes }
+}
+
+// Spec: FR-076, T-220, NT-3, NT-1, IMPS-1134, IMPS-1135
+// Why: a rule that is no row of table T-220 has no words of its own, so it falls to RS-15.
+/** @purity non-pure */
+function tellImportRefusals(
+  hands: Pick<DocumentFileFlowHands, 'raiseNotice'>,
+  refusals: readonly { readonly rule: string }[],
+): void {
+  for (const [row, count] of noticeCountsOfImportRefusals(refusals)) hands.raiseNotice(row, count > 1 ? count : null)
+}
+
+// Spec: IMPS-470
+/** @purity non-pure */
+function handedReadingOf(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, handed: HandedImport) {
+  const recounted = handed.recountedCount ?? 0
+  if (recounted > 0) hands.raiseNotice(PERCENT_COMPLETE_RECOUNTED_REASON, recounted)
+  return {
+    readIn: { format: importedFormatOf(handed.format), byteLength: handed.byteLength, fileName: null } as ReadInFile,
+    incoming: handed.incoming,
+    newer: { isNewerFormat: handed.isNewerFormat },
+  }
+}
+
+/** @purity non-pure */
+function landOpenedDocument(
+  hands: DocumentFileFlowHands,
+  names: ReportedLines,
+  openChoice: OpenChoice,
+  newer: OpenedReading,
+  openedFileName: string | null = null,
+): void {
+  hands.sendFromFlow({ type: 'documentOpenLanded', ...names, openedFileName, openChoice })
+  tellOpenedReading(hands, newer, openChoice)
+}
+
+// Spec: MG-14, OP-15, T-290
+// Why: asked a second time because ReplaceOutcome carries no ImportReport.
+/** @purity non-pure */
+function landImportedDocument(
+  reading: ReadingTally,
+  request: ImportRequest,
+  droppedTaskNames: readonly (string | null)[],
+  newer: OpenedReading,
+): void {
+  const outcome = importDocument(request)
+  const report = outcome.ok ? outcome.report : null
+  if (report !== null) tellImportReport(reading, report)
+  const missingTaskNames = missingTaskNamesOf(request.current, report)
+  const lines = { droppedTaskNames, missingTaskNames, exceptionDaysWithUnreadTimes: [], reportedCounts: reading.counted() }
+  landOpenedDocument(reading.hands, lines, request.choice, newer)
+}
+
+// Spec: FR-060, FR-101, HS-6, T-290, IMPS-968, RS-114
+// Why: only a replace makes the file read the save target; a merge or an overlay makes a document no file holds.
+/** @purity non-pure */
+function landReplacedDocument(
+  reading: ReadingTally,
+  flow: Pick<OpeningFlow, 'noteFileOpened'>,
+  store: FileStore | null,
+  droppedTaskNames: readonly (string | null)[],
+  newer: LandingReading,
+  readIn: ReadInFile,
+  incoming: Document,
+): void {
+  store?.adoptFileReadToOpen()
+  flow.noteFileOpened(incoming.documentStamp?.fileSavedAt ?? null, readIn.byteLength)
+  const exceptionDaysWithUnreadTimes = newer.exceptionDaysWithUnreadTimes ?? []
+  const lines = { droppedTaskNames, missingTaskNames: [], exceptionDaysWithUnreadTimes, reportedCounts: reading.counted() }
+  landOpenedDocument(reading.hands, lines, 'replace', newer, readIn.fileName)
+}
+
+// Spec: OP-18, T-372, FR-046, FR-130, S-445, S-636
+// Why: corrections made as a replaced GRS JSON opens, never an unsaved edit: a filter or sort on a column no table holds goes, and so does a report filter with no Status Date to diagnose by.
+/** @purity pure */
+export function documentAsOpened(document: Document): Document {
+  const settings = settingsOf(document)
+  const held = settings.tableWindows ?? {}
+  const views = tableViewsOnTheirColumns(held)
+  const report = views.delayDiagnosisReportWindow
+  const isUndiagnosable = report?.isScheduleFilteredByChecks === true && dayOf(document.scheduleData.project?.statusDate ?? null) === null
+  const kept = isUndiagnosable && report !== undefined ? { ...views, delayDiagnosisReportWindow: { ...report, isScheduleFilteredByChecks: false } } : views
+  return kept === held ? document : { ...document, documentSettings: { ...settings, tableWindows: kept } }
+}
+
+// Spec: OP-2, OP-5, OP-12, OP-18, T-230
+/** @purity non-pure */
+export async function openDocumentIntoHold(
+  outer: DocumentFileFlowHands, flow: OpeningFlow, store: FileStore | null,
+  route: OpenRoute,
+  handed: HandedImport | null = null,
+): Promise<boolean> {
+  const reading = readingTallyOf(outer)
+  const hands = reading.hands
+  const current = hands.readHeld().document
+
+  let handedIn: ReadInFile | null = null
+  let incoming: Document
+  let newer: LandingReading = NOT_NEWER
+  if (handed !== null) {
+    const read = handedReadingOf(hands, handed)
+    ;({ readIn: handedIn, incoming, newer } = read)
+  } else if (store === null) {
+    return false
+  } else {
+    const opening = await openDocumentFile(store, route)
+    if (!opening.ok) {
+      hands.raiseFileFault(opening.fault)
+      return false
+    }
+    if (opening.ignoredFileCount > 0) return refusedWith(hands, SEVERAL_FILES_DROPPED_REASON)
+    const file = opening.file
+
+    const reading = formatFromFile(file.fileName, file.text)
+    if (!reading.ok) {
+      hands.raiseNotice(NOTICE_REASON_OF_FORMAT_MISMATCH[reading.mismatch], null)
+      return false
+    }
+    const decoded = await brokenSpotsLeftOut(hands, flow, acceptedIntake(hands, flow, decodedDocument(reading.format, file.text, current, OPENED_FILE_KNOWN)))
+    if (decoded === null) return false
+    handedIn = { format: importedFormatOf(reading.format), byteLength: file.byteLength, fileName: file.fileName }
+    incoming = reading.format === 'mspdi' ? withSystemTimeZone(decoded.document) : decoded.document
+    tellDecodedIntake(hands, decoded)
+    newer = landingReadingOf(decoded)
+  }
+  const readIn = handedIn
+
+  const verdict = validateImportedDocument({ document: asOpenedForTheCheck(incoming), byteLength: readIn.byteLength, emptyRowTaskUids: [] })
+  const dropping = withUnusableDatesDropped(hands, incoming, verdict)
+  const droppedNames = dropping.droppedNames
+  incoming = dropping.document
+  const afterDropping =
+    droppedNames.length === 0
+      ? verdict
+      : validateImportedDocument(
+          { document: asOpenedForTheCheck(incoming), byteLength: readIn.byteLength, emptyRowTaskUids: [] },
+        )
+  if (!afterDropping.ok) {
+    tellImportRefusals(outer, afterDropping.refusals)
+    return false
+  }
+
+  // Trap: refuse before the input becomes current; drawing such a calendar throws.
+  const noWorkingWeekday = noWorkingWeekdayReason(hasNoWorkingWeekday(incoming))
+  if (noWorkingWeekday !== null) return refusedWith(hands, noWorkingWeekday)
+
+  const choice = await flow.askHowToOpen(current, incomingFileOf(readIn, incoming))
+  if (choice === null) return false
+  const isDiscardConfirmed = choice === 'replace'
+
+  const importing = {
+    incoming,
+    format: readIn.format,
+    isValidationPassed: true,
+    isAnotherOpenInProgress: false,
+    isUnsavedEditsDiscardConfirmed: isDiscardConfirmed,
+    merge: null,
+    defaultSettings: DEFAULT_DOCUMENT_SETTINGS,
+    importSessionId: crypto.randomUUID(),
+  }
+
+  const telling = { raiseNotice: hands.raiseNotice, insertValues: reading.insertValues }
+  if (choice === 'replace') {
+    const converted = convertedAsLanding(telling, incoming, { current, choice, format: readIn.format })
+    const replaced = hands.replaceHeldDocument({ row: 'RD-4', importing: { ...importing, incoming: documentAsOpened(converted), choice } })
+    if (replaced) landReplacedDocument(reading, flow, store, droppedNames, newer, readIn, converted)
+    if (replaced) tellOpenedCalendar(hands, converted)
+    return replaced
+  }
+  // Spec: MG-4, MG-12
+  let mergeAnswers: MergeChoices | null = null
+  const asked =
+    choice === 'merge' ? importDocument({ ...importing, choice, current: hands.readHeld().document }) : null
+  if (asked !== null && !asked.ok && asked.refusal.reason === 'mappingNotChosen') {
+    const mapping = await flow.askWhichFileToTakeFrom(asked.refusal.candidates.map(mergeCandidateLineOf))
+    if (mapping === null) return false
+    if (mapping.kind === 'cancelImport') return false
+    mergeAnswers = { mapping }
+  }
+
+  // Trap: read again here, not current, which predates the waits.
+  const request = { ...importing, choice, merge: mergeAnswers, current: hands.readHeld().document }
+  return landMergedDocument(outer, reading, { request, byteLength: readIn.byteLength, droppedNames, newer })
+}
+
+// Spec: FR-015, FR-022, IMPS-764, FR-341
+// Why: a merge or an overlay converts to the current time zone after the choice, and lands only inside the accepted range.
+/** @purity non-pure */
+function landMergedDocument(
+  outer: DocumentFileFlowHands,
+  reading: ReadingTally,
+  landing: {
+    readonly request: ImportRequest & { readonly choice: 'merge' | 'baseline' }
+    readonly byteLength: number
+    readonly droppedNames: readonly (string | null)[]
+    readonly newer: OpenedReading
+  },
+): boolean {
+  const { request: asked, byteLength } = landing
+  const telling = { raiseNotice: reading.hands.raiseNotice, insertValues: reading.insertValues }
+  const within = convertedWithinRange(reading.hands, telling, asked.incoming, { current: asked.current, choice: asked.choice, format: asked.format, byteLength })
+  if (within.refusals !== null) {
+    tellImportRefusals(outer, within.refusals)
+    return false
+  }
+  const incomingStartDateAsWritten = asked.incoming.scheduleData.project?.startDate
+  const request = { ...asked, incoming: within.document, ...(incomingStartDateAsWritten === undefined ? {} : { incomingStartDateAsWritten }) }
+  const { current: _current, ...importing } = request
+  const landed = reading.hands.replaceHeldDocument({
+    row: 'RD-3',
+    importing,
+    historyLimits: HISTORY_LIMITS,
+    editedBy: EDITED_BY_SCREEN,
+    updatedAt: readInstantOfWrite(),
+  })
+  if (landed) landImportedDocument(reading, request, [...landing.droppedNames, ...within.droppedNames], landing.newer)
+  return landed
+}
+
+// Spec: FR-382, IMPS-2014, IMPS-2015, IMPS-2016
+/** @purity non-pure */
+async function brokenSpotsLeftOut(
+  hands: Pick<DocumentFileFlowHands, 'settingsLimitsOf'>,
+  flow: Pick<OpeningFlow, 'askWhetherToLeaveOutBrokenSpots'>,
+  broken: DecodedIntake | BrokenIntake | null,
+): Promise<DecodedIntake | null> {
+  if (broken === null || !('repaired' in broken)) return broken
+  const seeds = new Set(broken.brokenTaskUids)
+  const dropping = withTaskSubtreesDropped(broken.repaired.document, seeds, hands.settingsLimitsOf(null), DEFAULT_TASK_GROUP_NAME)
+  const isLeftOut = await flow.askWhetherToLeaveOutBrokenSpots(broken.unreadColumns, dropping.droppedNames)
+  return isLeftOut ? { ...broken.repaired, document: dropping.document } : null
+}
+
+/** @purity non-pure */
+function refusedWith(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, reason: NoticeReason): false {
+  hands.raiseNotice(reason, null)
+  return false
+}
+
+// Spec: OP-13
+/** @purity non-pure */
+export async function reopenDocumentIntoHold(
+  hands: DocumentFileFlowHands,
+  flow: OpeningFlow,
+  store: FileStore,
+): Promise<void> {
+  const openedFile = await store.readOpenedFileState()
+  if (openedFile.kind === 'none') return
+  await openDocumentIntoHold(hands, flow, store, OPEN_ROUTE_REOPEN)
+}
+
+// Spec: FR-156, BK-4, IMPS-745
+// Why: MSPDI holds no zone, so a read MSPDI is the PC's standard time, told to nobody (FR-156).
+/** @purity semi-pure-mutable */
+function withSystemTimeZone(document: Document): Document {
+  const utcOffset = utcOffsetOfKey(readSystemStandardTimeZone()) ?? document.scheduleData.scheduleDataTimeZone.utcOffset
+  return { ...document, scheduleData: { ...document.scheduleData, scheduleDataTimeZone: { utcOffset } } }
+}
+
+// Spec: FR-304
+/** @purity non-pure */
+function tellOpenedCalendar(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, opened: Document): void {
+  if (isWorkingDayUnlikeMinutesPerDay(opened.scheduleData)) hands.raiseNotice(WORKING_TIMES_UNLIKE_DAY_REASON, null)
+}
+
+// Spec: IMPS-470, IMPS-2033
+/** @purity non-pure */
+function tellDecodedIntake(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, decoded: DecodedIntake): void {
+  if (decoded.clampedCount > 0) hands.raiseNotice(SETTINGS_CLAMPED_REASON, decoded.clampedCount)
+  if (decoded.recountedCount > 0) hands.raiseNotice(PERCENT_COMPLETE_RECOUNTED_REASON, decoded.recountedCount)
+  if (decoded.duplicateLeaves > 0) hands.raiseNotice(DUPLICATE_LEAVES_REASON, decoded.duplicateLeaves)
+  if (decoded.droppedHyperlinks > 0) hands.raiseNotice('RS-98', decoded.droppedHyperlinks)
+  tellUnlisted(hands, decoded.unlistedNoticeCount)
+}
+type HandedFirstReading = Pick<HandedImport, 'isNewerFormat'> & {
+  readonly recountedCount?: number
+}
+
+const ASKED_MERGE_SURFACE = 'U-61'
+
+// Spec: AG-12, AV-15, OP-3, U-61, IMPS-905
+/** @purity non-pure */
+function askingOpeningFlow<F extends OpeningFlow>(flow: F, onAsked: (asked: typeof ASKED_MERGE_SURFACE) => void): F {
+  return {
+    ...flow,
+    /** @purity non-pure */
+    askHowToOpen: (discarded, incomingFile) => {
+      const answer = flow.askHowToOpen(discarded, incomingFile)
+      onAsked(ASKED_MERGE_SURFACE)
+      return answer
+    },
+    /** @purity non-pure */
+    askWhichFileToTakeFrom: (mergeCandidates) => {
+      const answer = flow.askWhichFileToTakeFrom(mergeCandidates)
+      onAsked(ASKED_MERGE_SURFACE)
+      return answer
+    },
+  }
+}
+
+// Spec: AM-8, FR-022, FR-073, IMPS-904, IMPS-905, OP-20, IMPS-1057
+// Trap: the handed document was read once already; a caller holding that reading passes it.
+/** @purity non-pure */
+export async function takeInHandedDocument(
+  hands: DocumentFileFlowHands,
+  flow: OpeningFlow,
+  incoming: Document,
+  firstReading?: HandedFirstReading,
+  onAsked: (asked: typeof ASKED_MERGE_SURFACE) => void = () => undefined,
+): Promise<boolean> {
+  const before = hands.readSession()
+  hands.sendToSession(AGENT_DOCUMENT_HANDED, null)
+  if (hands.readSession() === before) return false
+  let isReplaced = false
+  const marking: DocumentFileFlowHands = {
+    ...hands,
+    replaceHeldDocument: (call) => hands.replaceHeldDocument(call, /** @purity non-pure */ () => void (isReplaced = true)),
+  }
+  try {
+    const handedText = jsonFromDocument(incoming)
+    const reread = documentFromJson(handedText, GREATEST_KNOWN_SCHEMA_VERSION)
+    const landed = await openDocumentIntoHold(marking, askingOpeningFlow(flow, onAsked), null, OPEN_ROUTE_FROM_CHOOSER, {
+      incoming,
+      format: 'grsJson',
+      byteLength: new TextEncoder().encode(handedText).length,
+      isNewerFormat: firstReading?.isNewerFormat ?? (reread.ok && reread.formatVersion === 'newerThanKnown'),
+      // Trap: the reread finds nothing to recount; the count is the first reading's.
+      recountedCount: firstReading?.recountedCount ?? 0,
+    })
+    return landed
+  } catch (error: unknown) {
+    writePageLog('error', 'taking in a handed document broke', error)
+    // Trap: by the mark holder.replace sets, as the AI may write during the question and a throwing deliver skips ok.
+    if (isReplaced) return true
+    hands.raiseNotice(UNLISTED_REASON, null)
+    return false
+  } finally {
+    hands.endFileOperation(DOCUMENT_OPEN_FAILED)
+  }
+}
+
+type SettingsLimitsHands = Pick<DocumentFileFlowHands, 'settingsLimitsOf'>
+
+const NO_DROPPED_SEEDS: ReadonlySet<number> = new Set<number>()
+
+// Spec: FR-023, CD-1
+// Why: a Task whose date cannot be used goes with its WBS subtree, and the open goes on without it.
+/** @purity pure */
+export function withUnusableDatesDropped(
+  hands: SettingsLimitsHands,
+  incoming: Document,
+  verdict: ReturnType<typeof validateImportedDocument>,
+): { readonly document: Document; readonly droppedNames: readonly (string | null)[] } {
+  const tasks = listsOf(incoming.scheduleData).tasks
+  const droppedSeeds = verdict.ok ? NO_DROPPED_SEEDS : taskUidsWithAnUnusableDate(verdict.refusals, tasks)
+  return withTaskSubtreesDropped(incoming, droppedSeeds, hands.settingsLimitsOf(null), DEFAULT_TASK_GROUP_NAME)
+}
+
+// Why: a name-less entity is told by the head of its text, this many characters long (IMPS-2110).
+const TEXT_HEAD_LENGTH = 20
+
+// Why: count and told are RS-112's (an offset or a fraction), zoneConverted is RS-113's (a time zone difference alone).
+export interface ConvertedDateTimes {
+  readonly document: Document
+  readonly count: number
+  readonly told: OffsetDateValueTold | null
+  readonly zoneConverted: number
+}
+
+interface DateRow extends Omit<DatePlace, 'column'> {
+  readonly entity: DatePlaceEntity
+  readonly row: object
+  readonly columns: readonly string[]
+}
+
+/** @purity pure */
+function textHeadOf(text: unknown): string | null {
+  return typeof text === 'string' ? Array.from(text).slice(0, TEXT_HEAD_LENGTH).join('') : null
+}
+
+/** @purity pure */
+function nameOrTextHead(name: unknown, text: unknown): string | null {
+  return typeof name === 'string' && name !== '' ? name : textHeadOf(text)
+}
+
+/** @purity pure */
+function rowsOf<T>(list: readonly T[] | undefined, rowOf: (item: T, index: number) => DateRow): readonly DateRow[] {
+  return (list ?? []).map(rowOf)
+}
+
+const DATE_ROW_ORDER = ['project', 'calendars', 'tasks', 'baselineTasks', 'highlightBoxes', 'commentBoxes'] as const
+
+// Spec: IV-14, IMPS-2110
+// Why: the rows and columns IV-14 sweeps (DATE_COLUMNS), in the order RS-112 names its first value by: the entities in a fixed
+// order, then the list and the columns in their order, never the place of the text in the file.
+/** @purity pure */
+function dateRowsOf(schedule: ScheduleData): readonly DateRow[] {
+  const taskGroupName = (id: string): string | null => schedule.taskGroups?.find((group) => group.id === id)?.name ?? null
+  const byList: Readonly<Record<string, () => readonly DateRow[]>> = {
+    project: () => schedule.project === undefined ? [] : [{
+      entity: 'project', row: schedule.project, columns: DATE_COLUMNS.Project, name: null, uid: null, at: '/scheduleData/project',
+    }],
+    tasks: () => rowsOf(schedule.tasks, (task, index) => ({
+      entity: task.milestone === true ? 'milestone' : 'task', row: task, columns: DATE_COLUMNS.Task,
+      name: task.name ?? null, uid: task.uid, at: `/scheduleData/tasks/${index}`,
+    })),
+    calendars: () => (schedule.calendars ?? []).flatMap((calendar, calendarIndex) => rowsOf(calendar.exceptions, (exception, index) => ({
+      entity: 'exceptionDay', row: exception, columns: DATE_COLUMNS.Exception, uid: null,
+      name: nameOrTextHead(exception.name, null), number: index + 1, calendar: { name: calendar.name ?? null, uid: calendar.uid },
+      at: `/scheduleData/calendars/${calendarIndex}/exceptions/${index}`,
+    }))),
+    commentBoxes: () => rowsOf(schedule.commentBoxes, (box, index) => ({
+      entity: 'commentBox', row: box.leaderTarget, columns: DATE_COLUMNS.LeaderTarget,
+      name: nameOrTextHead(null, box.text), uid: null, at: `/scheduleData/commentBoxes/${index}/leaderTarget`,
+    })),
+    highlightBoxes: () => rowsOf(schedule.highlightBoxes, (box, index) => ({
+      entity: 'highlightBox', row: box, columns: DATE_COLUMNS.HighlightBox, name: null, uid: null, at: `/scheduleData/highlightBoxes/${index}`,
+      taskGroups: { first: taskGroupName(box.firstTaskGroupId), last: taskGroupName(box.lastTaskGroupId) },
+    })),
+    baselineTasks: () => rowsOf(schedule.baselineTasks, (baseline, index) => ({
+      entity: 'baselineTask', row: baseline, columns: DATE_COLUMNS.BaselineTask,
+      name: baseline.name ?? null, uid: baseline.uid, at: `/scheduleData/baselineTasks/${index}`,
+    })),
+  }
+  return DATE_ROW_ORDER.flatMap((key) => byList[key]?.() ?? [])
+}
+
+// Why: an exception day and a highlight box day are days of the calendar (IMPS-764), so their offset goes unconverted.
+const DAY_KEPT_ENTITIES: ReadonlySet<DatePlaceEntity> = new Set(['exceptionDay', 'highlightBox'])
+
+interface ConvertedDate {
+  readonly row: object
+  readonly place: DatePlace
+  readonly value: string
+  readonly converted: string
+  readonly isTold: boolean
+  readonly isZoneConverted: boolean
+}
+
+/** @purity pure */
+function convertedDatesOf(schedule: ScheduleData, toMinutes: number, fromMinutes: number): readonly ConvertedDate[] {
+  return dateRowsOf(schedule).flatMap(/** @purity pure */ ({ row, columns, ...where }) => {
+    const cells: Readonly<Record<string, unknown>> = { ...row }
+    return columns.flatMap(/** @purity pure */ (column) => {
+      const value = cells[column]
+      if (typeof value !== 'string') return []
+      const done = convertedDateTimeOf(value, toMinutes, fromMinutes, DAY_KEPT_ENTITIES.has(where.entity))
+      const place: DatePlace = { ...where, column, at: `${where.at}/${column}` }
+      const isTold = done.isOffsetDropped || done.isFractionDropped
+      if (done.text === null || (!isTold && !done.isTimeZoneConverted)) return []
+      return [{ row, place, value, converted: done.text, isTold, isZoneConverted: done.isTimeZoneConverted }]
+    })
+  })
+}
+
+// Spec: IMPS-764, IMPS-2110, MG-15, RS-112, RS-113
+// Why: each value is converted once, to the time zone of the document it lands in (toZone), from its own offset or else
+// from fromMinutes; a value no conversion reads is left for IV-14 (FR-341). The first told value is the input's first.
+/** @purity pure */
+export function withDateTimesConverted(
+  incoming: Document, toZone: string, fromMinutes: number, isLanding: LandingPlaces = isEveryPlaceLanding,
+): ConvertedDateTimes {
+  const toMinutes = zoneClockOf(toZone).offsetMinutes
+  const found = convertedDatesOf(incoming.scheduleData, toMinutes, fromMinutes)
+  if (found.length === 0) return { document: incoming, count: 0, told: null, zoneConverted: 0 }
+  const scheduleData = structuredClone(incoming.scheduleData)
+  for (const one of convertedDatesOf(scheduleData, toMinutes, fromMinutes)) (one.row as Record<string, unknown>)[one.place.column] = one.converted
+  const entering = found.filter((one) => isLanding(one.place, scheduleData))
+  const told = entering.filter((one) => one.isTold)
+  const first = told[0]
+  const value = first === undefined ? null : { place: first.place, value: first.value, converted: first.converted, zone: toZone, fromZone: null }
+  return { document: { ...incoming, scheduleData }, count: told.length, told: value, zoneConverted: entering.length - told.length }
+}
+
+/** @purity pure */
+function isEveryPlaceLanding(): boolean {
+  return true
+}
+
+export type LandingChoice = 'replace' | 'merge' | 'baseline'
+
+// Why: asked with the converted schedule data, as the import compares a calendar by its converted content (MG-5).
+export type LandingPlaces = (place: DatePlace, converted: ScheduleData) => boolean
+
+const PROFILE_DATE_COLUMNS: ReadonlySet<string> = new Set(['creationDate', 'startDate'])
+
+const BASELINE_DATE_COLUMNS: ReadonlySet<string> = new Set(DATE_COLUMNS.BaselineTask)
+
+const ANNOTATION_AT = /^\/scheduleData\/(commentBoxes|highlightBoxes)\/(\d+)\//
+
+const CALENDAR_AT = /^\/scheduleData\/calendars\/(\d+)\//
+
+// Spec: RS-112, RS-113, MG-4, MG-5, MG-12, OP-9, FR-015
+// Why: RS-112 and RS-113 count, and RS-112 names, only a value that enters the document; a merge keeps the open project's dates, statusDate,
+// baseline, annotations of a shared id or of no place and a calendar of held content; an overlay takes only a held task's start and finish.
+/** @purity pure */
+export function landingPlacesOf(current: ScheduleData, choice: LandingChoice): LandingPlaces {
+  if (choice === 'replace') return isEveryPlaceLanding
+  const taskUids = new Set((current.tasks ?? []).map((task) => task.uid))
+  const project: Readonly<Record<string, unknown>> = { ...current.project }
+  const heldIds = {
+    commentBoxes: new Set((current.commentBoxes ?? []).map((box) => box.id)),
+    highlightBoxes: new Set((current.highlightBoxes ?? []).map((box) => box.id)),
+  }
+  const calendarKeys = new Set((current.calendars ?? []).map(calendarContentKey))
+  const droppedOf = new WeakMap<ScheduleData, ReadonlySet<string>>()
+  /** @purity pure */
+  const isDropped = (id: string, converted: ScheduleData): boolean => {
+    const known = droppedOf.get(converted) ?? annotationIdsDroppedByMerge(current, converted)
+    droppedOf.set(converted, known)
+    return known.has(id)
+  }
+  /** @purity pure */
+  const isTaskPlace = (place: DatePlace): boolean => place.entity === 'task' || place.entity === 'milestone'
+  /** @purity pure */
+  const isOverlaid = (place: DatePlace): boolean => isTaskPlace(place) && taskUids.has(place.uid ?? Number.NaN) && BASELINE_DATE_COLUMNS.has(place.column)
+  return /** @purity pure */ (place, converted) => {
+    if (choice === 'baseline') return isOverlaid(place)
+    if (place.entity === 'baselineTask') return false
+    if (place.entity === 'project') return PROFILE_DATE_COLUMNS.has(place.column) && (project[place.column] ?? '') === ''
+    const calendar = CALENDAR_AT.exec(place.at)
+    const held = calendar === null ? undefined : converted.calendars?.[Number(calendar[1])]
+    if (held !== undefined) return !calendarKeys.has(calendarContentKey(held))
+    const listed = ANNOTATION_AT.exec(place.at)
+    if (listed === null) return true
+    const list = listed[1] as keyof typeof heldIds
+    const box = converted[list]?.[Number(listed[2])]
+    return box === undefined || !(heldIds[list].has(box.id) || isDropped(box.id, converted))
+  }
+}
+
+// Spec: IMPS-764, IMPS-2110, BT-1
+/** @purity pure */
+export function convertedAsOpened(incoming: Document): ConvertedDateTimes {
+  const zone = scheduleDataZoneKeyOf(incoming.scheduleData)
+  return withDateTimesConverted(incoming, zone, zoneClockOf(zone).offsetMinutes)
+}
+
+// Spec: IMPS-764
+// Why: the check before the choice reads the values as the opening would, and keeps nothing it converted (IV-14).
+/** @purity pure */
+export function asOpenedForTheCheck(incoming: Document): Document {
+  return convertedAsOpened(incoming).document
 }

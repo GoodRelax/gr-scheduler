@@ -2044,6 +2044,15 @@
        "`verticalZoom.ratio` を書き換えた設定"
       ]
      }
+    },
+    {
+     "name": "DEFAULT_DOCUMENT_SETTINGS",
+     "note": {
+      "ja": [
+       "表 T-206 の既定の値だけで組んだ文書の設定（`OP-6`）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
     }
    ]
   },
@@ -2122,6 +2131,16 @@
       "ja": [
        "元に戻せる段の数を答える。",
        "⭐ `SingleHtmlShell` が元に戻せるかどうかを、履歴の中身を読まずに同じ 1 本で判じるために公開した"
+      ]
+     }
+    },
+    {
+     "name": "isFixBundleStanding",
+     "note": {
+      "ja": [
+       "`pure`。",
+       "済んだ手の並びに、ある前の値からある後の値へ移した手が今も立っているかを判じる（修正の束の記録、`RW-16`）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
       ]
      }
     }
@@ -3512,6 +3531,16 @@
        "文書のスケジュールデータの並びを差し替えた文書"
       ]
      }
+    },
+    {
+     "name": "withTaskSubtreesDropped",
+     "note": {
+      "ja": [
+       "`pure`。",
+       "落とすと決めたタスクを、`deleteTask` で WBS の部分木ごと落とし、落とした名を答える（`CD-1`）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
     }
    ]
   },
@@ -3856,7 +3885,7 @@
      "name": "isLandingMarkKeptBy",
      "note": {
       "ja": [
-       "着地の印が出ているとき、その入力が印を残すものか（表 T-303 の `EL-17` ・ `EL-18`）。",
+       "ジャンプ先の印が出ているとき、その入力が印を残すものか（表 T-303 の `EL-17` ・ `EL-18`）。",
        "偽の入力で、シェルが出来事 `landingMarkClearAsked` を送る"
       ]
      }
@@ -3992,6 +4021,159 @@
       "ja": [
        "`Agent API` の縦ズームの命令（表 T-108 の `CM-117`〜`CM-119`）を、束の前に描いた画面から数えて、文書の命令の並びに展開する（表 T-262 の `ZE-7`〜`ZE-12`）。",
        "画面の枠の回り（`frame-loop.ts`）が `applyCommands` の束を展開するときに読む（CR-919）"
+      ]
+     }
+    },
+    {
+     "name": "zoomStepAndBounds",
+     "note": {
+      "ja": [
+       "ズームの段（`S-96`）と上下限（`S-97`・`S-98`）を 1 か所で組んで答える。",
+       "⭐ 殻が入力の文脈と全体表示の上下限を組むときに読む（CR-921 の波 2b で `UF-161` から `UF-286` へ移した）"
+      ]
+     }
+    },
+    {
+     "name": "ScrollPlace",
+     "note": {
+      "ja": [
+       "型。",
+       "文書設定の表示位置（`scrollPosition`）のうち、場所を名指す形（`fixed`）だけ —— `OP-10`"
+      ]
+     }
+    },
+    {
+     "name": "ViewPlace",
+     "note": {
+      "ja": [
+       "型。",
+       "文書設定のうち表示の場所を成す 3 つの値（日の幅・縦ズーム・表示位置）—— `OP-10`"
+      ]
+     }
+    },
+    {
+     "name": "ViewSettings",
+     "note": {
+      "ja": [
+       "型。",
+       "表示の場所を当てた文書設定と、保存されたズームで描くかの真偽 —— `OP-10`"
+      ]
+     }
+    },
+    {
+     "name": "scrollPlaceOf",
+     "note": {
+      "ja": [
+       "文書設定の表示位置が場所を名指す形（`fixed`）なら、その位置を答える。",
+       "ほかは `null`",
+       "⭐ 殻が表示位置を書くときと読むときに、同じ 1 本で判じるために読む"
+      ]
+     }
+    },
+    {
+     "name": "storedNamesAPlace",
+     "note": {
+      "ja": [
+       "保存された表示位置が、文書にある日とタスクグループを名指すかを答える（`OP-10`）。",
+       "⭐ `SingleHtmlShell` の `view-place.ts`（`UF-161`）が、解いた場所を保つときに読む（CR-921 の波 2b で `UF-161` から `UF-286` へ移した）"
+      ]
+     }
+    },
+    {
+     "name": "viewPlaceOf",
+     "note": {
+      "ja": [
+       "文書設定から表示の場所を成す 3 つの値だけを取り出す（`OP-10`、`IMPS-954`）。",
+       "⭐ `SingleHtmlShell` の `view-place.ts`（`UF-161`）が、解いた場所を保つときに読む（CR-921 の波 2b で `UF-161` から `UF-286` へ移した）"
+      ]
+     }
+    },
+    {
+     "name": "placedSettingsOf",
+     "note": {
+      "ja": [
+       "保存された設定に、解いた表示の場所を重ねた設定を答える。",
+       "全体表示を解いた後に書かれた深さは、解いた深さより先に立つ（`OP-10`）。",
+       "⭐ `SingleHtmlShell` の `view-place.ts`（`UF-161`）が、解いた場所を保つときに読む（CR-921 の波 2b で `UF-161` から `UF-286` へ移した）"
+      ]
+     }
+    },
+    {
+     "name": "withDepthUnderStored",
+     "note": {
+      "ja": [
+       "深さを持たない設定に、与えた深さを置いた設定を答える。",
+       "深さを持つ設定は変えない（JDG-3669）。",
+       "⭐ `SingleHtmlShell` の `view-place.ts`（`UF-161`）が、解いた場所を保つときに読む（CR-921 の波 2b で `UF-161` から `UF-286` へ移した）"
+      ]
+     }
+    },
+    {
+     "name": "withShownDepth",
+     "note": {
+      "ja": [
+       "深さを持たない文書に、描いた深さを置いた文書を答える。",
+       "GRS JSON に書く文書が、描いた深さを持つ（JDG-3669）。",
+       "⭐ `SingleHtmlShell` の `view-place.ts`（`UF-161`）が、解いた場所を保つときに読む（CR-921 の波 2b で `UF-161` から `UF-286` へ移した）"
+      ]
+     }
+    },
+    {
+     "name": "firstRowIdOf",
+     "note": {
+      "ja": [
+       "文書の最初のタスクグループ（並びの 0 番）の ID を答える。",
+       "タスクグループが無ければ `null`",
+       "⭐ 殻が表示の場所とエクスポートの場面を組むときに、同じ 1 本で選ぶために読む"
+      ]
+     }
+    },
+    {
+     "name": "writtenDocumentOf",
+     "note": {
+      "ja": [
+       "起動見本から始めて保存された場所が無いあいだ、書き出す文書だけに起動見本の場所を載せて答える（`OP-10`）。",
+       "開いている文書は場所を持たないまま残る。",
+       "⭐ `SingleHtmlShell` の `view-place.ts`（`UF-161`）が、解いた場所を保つときに読む（CR-921 の波 2b で `UF-161` から `UF-286` へ移した）"
+      ]
+     }
+    },
+    {
+     "name": "viewSettings",
+     "note": {
+      "ja": [
+       "保存された場所・起動見本の場所・全体表示（`FR-055`）の順に、表示の場所を決めた設定を答える（`OP-10`）。",
+       "全体表示のズームの上下限は殻が引数で渡す。",
+       "⭐ `SingleHtmlShell` の `view-place.ts`（`UF-161`）が、解いた場所を保つときに読む（CR-921 の波 2b で `UF-161` から `UF-286` へ移した）"
+      ]
+     }
+    },
+    {
+     "name": "fitDepthOf",
+     "note": {
+      "ja": [
+       "全体表示（`FR-055`）が選ぶ深さを答える。",
+       "全体表示のズームの上下限は殻が引数で渡す。",
+       "⭐ `SingleHtmlShell` の `view-place.ts`（`UF-161`）が、解いた場所を保つときに読む（CR-921 の波 2b で `UF-161` から `UF-286` へ移した）"
+      ]
+     }
+    },
+    {
+     "name": "changeQuestionRaisedBy",
+     "note": {
+      "ja": [
+       "`pure`。",
+       "文書を変える操作が確認を要るときに、確認の問い（`NT-7`）を立てる出来事を答える",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "NOTICE_REASON_OF_SPENT_ENTRANCE",
+     "note": {
+      "ja": [
+       "使い切った入口の場面ごとの、告げる理由（表 T-233）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
       ]
      }
     }
@@ -4357,6 +4539,130 @@
        "`Agent API` が拒否 `grsJsonVersionTooOld` に添える値（表 T-400 の `AV-3`、CR-905）"
       ]
      }
+    },
+    {
+     "name": "savedDocumentText",
+     "note": {
+      "ja": [
+       "`pure`。",
+       "刻印を押した文書を `GRS JSON` の字にする（表 T-024 の `IO-2`）。",
+       "刻印（`PI-52`）は押さない",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "writtenVersions",
+     "note": {
+      "ja": [
+       "`pure`。",
+       "知る最新の版と組み立ての版から、書く版の組を作る（`AT-171`）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "exportedText",
+     "note": {
+      "ja": [
+       "`pure`。",
+       "表 T-024 の行 ID ごとに、エクスポートする字を作る —— `IO-2` は `GRS JSON`、`IO-1` は `MSPDI`、ほかの行は `null`",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "WriteMoment",
+     "note": {
+      "ja": [
+       "型。",
+       "`exportedText` が受ける、刻印を押した文書と書いた時刻と書く版"
+      ]
+     }
+    },
+    {
+     "name": "ExportedText",
+     "note": {
+      "ja": [
+       "型。",
+       "エクスポートする字と、`MSPDI` の書き出しが告げる数"
+      ]
+     }
+    },
+    {
+     "name": "projectIdentityFromText",
+     "note": {
+      "ja": [
+       "`pure`。",
+       "`GRS JSON` の字から、上書きの問い（`DI-3`）が比べるプロジェクトの名と ID を読む",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "decodedDocument",
+     "note": {
+      "ja": [
+       "`pure`。",
+       "開いたファイルの字を、形式ごとに文書へ解く —— 拒んだ理由（表 T-233）を名指し、版が同じ `GRS JSON` の壊れた所を直した読み（`FR-382`）にする",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "startupChoiceAsRead",
+     "note": {
+      "ja": [
+       "`pure`。",
+       "起動の文書のカスタムカラーを補う（`CV-3`）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "DecodedIntake",
+     "note": {
+      "ja": [
+       "型。",
+       "解いた文書と、開くときに告げる数"
+      ]
+     }
+    },
+    {
+     "name": "RefusedIntake",
+     "note": {
+      "ja": [
+       "型。",
+       "拒んだ理由（表 T-233）と、`MSPDI` の使えない値"
+      ]
+     }
+    },
+    {
+     "name": "BrokenIntake",
+     "note": {
+      "ja": [
+       "型。",
+       "版が同じ `GRS JSON` の壊れた所を直した読みと、読めなかった列とタスク（`FR-382`）"
+      ]
+     }
+    },
+    {
+     "name": "UnreadableMspdi",
+     "note": {
+      "ja": [
+       "型。",
+       "行の決まりで断った `MSPDI` の失敗の数"
+      ]
+     }
+    },
+    {
+     "name": "UnusableMspdiValue",
+     "note": {
+      "ja": [
+       "型。",
+       "`MSPDI` の要素の集合の外の値と、その要素の名（`RS-109`）"
+      ]
+     }
     }
    ]
   },
@@ -4598,7 +4904,7 @@
       "ja": [
        "文書に無くなった対象を外した選択を答える —— `FR-081` の結びの「文書に実在する対象だけを指すこと」。",
        "選んだ順序（`SL-7b`）は保ち、外すものが無ければ同じ値を返す。",
-       "⭐ `SingleHtmlShell` が、書き込みが着地するたびに 1 か所で刈るために公開した —— 消える入口ごとに落とさないことは同じ結びが定める"
+       "⭐ `SingleHtmlShell` が、書き込みが文書に反映されるたびに 1 か所で刈るために公開した —— 消える入口ごとに落とさないことは同じ結びが定める"
       ]
      }
     }
@@ -6232,7 +6538,8 @@
        "型。",
        "根の状態。",
        "領域の合成（`SF-8`）で、いまは画面の値・通知・身振り・ファイル操作と問い・名前付けと入力欄・選択・操作の記録・`Agent API` の 8 領域。",
-       "⭐ 画面の値の領域の根は、文書に保存しない読む人の 4 つの値 —— `themePreference` ・ `guideCursorMode` ・ `dualCursor` ・ `propertyPanelWidth` —— を運ぶ（`_assets/tbl-settings.md` の 表 T-206 の `S-72` ・ `S-66` ・ `S-65` ・ `S-171`、表 T-280）。",
+       "⭐ 画面の値の領域は、文書に保存しない読む人の 4 つの値 —— `themePreference` ・ `guideCursorMode` ・ `dualCursor` ・ `propertyPanelWidth` —— を運ぶ（`_assets/tbl-settings.md` の 表 T-206 の `S-72` ・ `S-66` ・ `S-65` ・ `S-171`、表 T-280）。",
+       "`dualCursor` は `dualCursorModeStateMachine.on` が運び、ほかの 3 つは根が運ぶ（CR-928）。",
        "⛔ 4 つとも、ファイルにも `localStorage` にも「元に戻す」の履歴にも書いてはならず、未保存の印と刻印を動かしてはならない（MUST NOT）"
       ]
      }
@@ -6739,7 +7046,7 @@
      "name": "savedDocumentAfter",
      "note": {
       "ja": [
-       "出来事の後に保存済みとみなす文書を答える —— 未保存の印を落とす出来事（保存・開いた文書の着地・新しい文書・起動時の文書）の後で未保存の編集が無ければ、いま持っている文書を、ほかは持っていた文書を答える（`IMPS-979`）。",
+       "出来事の後に保存済みとみなす文書を答える —— 未保存の印を落とす出来事（保存・開いた文書のインポートの反映・新しい文書・起動時の文書）の後で未保存の編集が無ければ、いま持っている文書を、ほかは持っていた文書を答える（`IMPS-979`）。",
        "⭐ `SingleHtmlShell` が、出来事を 1 段進めるたびに保存済みの文書を決めるために公開した —— 決め方を殻に持たない"
       ]
      }
@@ -6893,6 +7200,15 @@
      }
     },
     {
+     "name": "dualCursorDatesIn",
+     "note": {
+      "ja": [
+       "デュアルカーソルが置いた 2 つの日付（`_assets/tbl-settings.md` の `S-65`）、切っていれば `null`",
+       "⭐ `SingleHtmlShell` と `ScreenRenderer` が読むために公開した（CR-928）"
+      ]
+     }
+    },
+    {
      "name": "panelShowingIn",
      "note": {
       "ja": [
@@ -6932,7 +7248,7 @@
      "name": "landedLinkIn",
      "note": {
       "ja": [
-       "着地の印が指す線（`EL-16`・`EL-19`・`FR-098`）、印が無ければ `null`",
+       "ジャンプ先の印が指す線（`EL-16`・`EL-19`・`FR-098`）、印が無ければ `null`",
        "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
       ]
      }
@@ -7042,6 +7358,193 @@
      "note": {
       "ja": [
        "操作を記録している最中か（表 T-295）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "ConfirmationQuestion",
+     "note": {
+      "ja": [
+       "型。",
+       "確認（`NT-7`）の問いの ID"
+      ]
+     }
+    },
+    {
+     "name": "ImportRefusalRow",
+     "note": {
+      "ja": [
+       "型。",
+       "開く前の検査（`FR-023`）が断った行（表 T-220 か 表 T-233 の上限の行）"
+      ]
+     }
+    },
+    {
+     "name": "StartupNoticeReason",
+     "note": {
+      "ja": [
+       "型。",
+       "起動の文書と開いた文書で殻が告げる理由"
+      ]
+     }
+    },
+    {
+     "name": "CONFIRMATION_MANNER",
+     "note": {
+      "ja": [
+       "確認の告げ方（`NT-7`）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "COPY_REFUSED_REASON",
+     "note": {
+      "ja": [
+       "コピーを行えなかったときの理由（`RS-15`）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "HEIGHT_CEILING_REASON",
+     "note": {
+      "ja": [
+       "描ける大きさを超えた理由（`RS-43`）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "NOTHING_TO_DO_REASON",
+     "note": {
+      "ja": [
+       "押した入口がいま行えることを持たない理由（`RS-27`）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "PICTURE_COPIED_REASON",
+     "note": {
+      "ja": [
+       "スケジュールの画像をコピーした知らせ（`RS-68`）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "PROMPT_COPIED_REASON",
+     "note": {
+      "ja": [
+       "画像をデータ化するプロンプトをコピーした知らせ（`RS-65`）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "RECOUNTED_PERCENT_COMPLETE_REASON",
+     "note": {
+      "ja": [
+       "格納済みの完了率を数え直した知らせ（`RS-52`）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "SEAM_ABSENT_REASON",
+     "note": {
+      "ja": [
+       "この環境で書き込みを行えない理由（`RS-3`）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "STACK_SAFETY_CAP_REASON",
+     "note": {
+      "ja": [
+       "`TaskGroup` の段数が安全弁に達した理由（`RS-24`）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "WORKING_TIMES_UNLIKE_DAY_REASON",
+     "note": {
+      "ja": [
+       "時間帯の合計が 1 日の分数と違う稼働日を持つ文書を開いた知らせ（`RS-89`）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "discardQuestionOf",
+     "note": {
+      "ja": [
+       "`pure`。",
+       "プロジェクトの題から、未保存の編集を捨てるかの問い（`QN-5`）を作る",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "grsResetEntryPressedOf",
+     "note": {
+      "ja": [
+       "`pure`。",
+       "プロジェクトの題とセッションから、GRS を初期化するかの問い（`QN-11`）を立てる出来事を作る",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "noWorkingWeekdayReason",
+     "note": {
+      "ja": [
+       "`pure`。",
+       "稼働する曜日が無いかの真偽から、告げる理由（`RS-21`）を答える（`FR-088`）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "noticeCountsOfImportRefusals",
+     "note": {
+      "ja": [
+       "`pure`。",
+       "開く前の検査の断りを、断った行ごとの数にする（`FR-076`）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "noticeReasonOfRefusals",
+     "note": {
+      "ja": [
+       "`pure`。",
+       "書き込みの断りから、告げる理由（表 T-233）を選ぶ",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "reasonOfImportRefusal",
+     "note": {
+      "ja": [
+       "`pure`。",
+       "人が選んだインポートの断りから、告げる理由を選ぶ —— 人が止めたインポートは告げない（`OP-20`）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "reasonOfWriteRefusal",
+     "note": {
+      "ja": [
+       "`pure`。",
+       "書き込みの段の断りから、告げる理由を選ぶ",
        "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
       ]
      }
@@ -7473,6 +7976,133 @@
      "note": {
       "ja": [
        "作成者の次の「元に戻す」が戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`）"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "PI-57",
+   "layer": "UseCase",
+   "component": "StepByTable",
+   "members": [
+    {
+     "name": "stepByTable",
+     "note": {
+      "ja": [
+       "領域の遷移表と手で書く 3 つの表で、出来事を 1 段進め、次の状態と副作用の列を返す（表 T-284 の `SS-8`、表 T-249 の `SF-12` 〜 `SF-18`）"
+      ]
+     }
+    },
+    {
+     "name": "transitionCellOf",
+     "note": {
+      "ja": [
+       "1 つのステートマシンの表で、葉から外側の親へ升を探し、立つ升を返す（`SS-7`）"
+      ]
+     }
+    },
+    {
+     "name": "regionTable",
+     "note": {
+      "ja": [
+       "生成器が各領域へ刷る遷移表の定数を組む（運ぶ値の無い状態の凍結した値を前もって作る、`SF-18`）"
+      ]
+     }
+    },
+    {
+     "name": "TableParts",
+     "note": {
+      "ja": [
+       "型。",
+       "領域が手で書く 3 つの表（運ぶ値を組む関数・副作用の引数を組む関数・根の値を書く関数、`SS-9`）"
+      ]
+     }
+    },
+    {
+     "name": "TablePartsFor",
+     "note": {
+      "ja": [
+       "型。",
+       "領域の生成した「手で書く 3 つの表」の型から、表で動かす出来事が届く関数だけを残した型（移す途中の型の検査、CR-928 の 5.4）"
+      ]
+     }
+    },
+    {
+     "name": "EffectBuilders",
+     "note": {
+      "ja": [
+       "型。",
+       "副作用の引数を組む関数の表の型"
+      ]
+     }
+    },
+    {
+     "name": "RootBranch",
+     "note": {
+      "ja": [
+       "型。",
+       "根の升の枝"
+      ]
+     }
+    },
+    {
+     "name": "TableMachine",
+     "note": {
+      "ja": [
+       "型。",
+       "1 つのステートマシンの升の表"
+      ]
+     }
+    },
+    {
+     "name": "RegionTableSource",
+     "note": {
+      "ja": [
+       "型。",
+       "遷移表の定数の元の形"
+      ]
+     }
+    },
+    {
+     "name": "GuardTerm",
+     "note": {
+      "ja": [
+       "型。",
+       "ガードの項"
+      ]
+     }
+    },
+    {
+     "name": "Step",
+     "note": {
+      "ja": [
+       "型。",
+       "全領域が返す 1 段の形（表 T-284 の `SS-1`）"
+      ]
+     }
+    },
+    {
+     "name": "NO_EFFECTS",
+     "note": {
+      "ja": [
+       "共有の空の副作用の列（`SS-2`、表 T-249 の `SF-3`）"
+      ]
+     }
+    },
+    {
+     "name": "unchanged",
+     "note": {
+      "ja": [
+       "受け取った状態と共有の空の副作用の列を返す（`SS-3`）"
+      ]
+     }
+    },
+    {
+     "name": "assertNever",
+     "note": {
+      "ja": [
+       "出来事の型の漏れを型の検査で止める（`SS-4`）"
       ]
      }
     }

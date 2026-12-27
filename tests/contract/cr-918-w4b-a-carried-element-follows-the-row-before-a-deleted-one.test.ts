@@ -9,14 +9,18 @@ import { documentFromJson, jsonFromDocument } from '../../src/adapter/document-c
 import { MSPDI_NAMESPACE, documentFromMspdi, mspdiFromDocument } from '../../src/adapter/document-codec/mspdi-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { emptyHistory, NOT_STORED_LIMITS } from '../../src/entity/document-model/edit-history/edit-history'
-import { withTaskSubtreesDropped } from '../../src/framework/single-html-shell/document-intake'
 import {
   applyDocumentChange,
   type ChangeStep,
   type DocumentCommand,
   type HeldDocument,
 } from '../../src/use-case/apply-document-change/apply-document-change'
-import { editDocument, NOT_STORED_ZOOM_BOUNDS, type SettingsLimits } from '../../src/use-case/edit-document/edit-document'
+import {
+  editDocument,
+  NOT_STORED_ZOOM_BOUNDS,
+  type SettingsLimits,
+  withTaskSubtreesDropped,
+} from '../../src/use-case/edit-document/edit-document'
 import { undoEdit } from '../../src/use-case/undo-edit/undo-edit'
 import { validateImportedDocument } from '../../src/use-case/validate-imported-document/validate-imported-document'
 import { specTable } from './spec-table'
@@ -395,8 +399,7 @@ describe('CD-7 -- every other way a row is deleted rewrites the key', () => {
   })
 
   it('a task dropped while a file opens (withTaskSubtreesDropped, CD-1) goes through deleteTask, so E follows 要件', () => {
-    const hands = { settingsLimitsOf: () => LIMITS }
-    const dropped = withTaskSubtreesDropped(hands as never, imported(), new Set([BASIC_DESIGN_UID]))
+    const dropped = withTaskSubtreesDropped(imported(), new Set([BASIC_DESIGN_UID]), LIMITS, DEFAULT_NAME)
     expect(keyOf(dropped.document, 'passthroughTasks')).toBe(REQUIREMENTS_UID)
   })
 })

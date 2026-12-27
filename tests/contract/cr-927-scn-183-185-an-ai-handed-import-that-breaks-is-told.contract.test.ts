@@ -3,10 +3,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { installAgentApi } from '../../src/adapter/agent-api-endpoint/agent-api-endpoint'
+import type * as ScreenRendererModule from '../../src/adapter/screen-renderer/screen-renderer'
 import type { ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
 import type * as DelayDiagnosticsHoldModule from '../../src/framework/single-html-shell/delay-diagnostics-hold'
-import type * as OpenFlowModule from '../../src/framework/single-html-shell/document-open-flow'
 import type * as PointerPressHoldModule from '../../src/framework/single-html-shell/pointer-press-hold'
+import type * as EditDocumentModule from '../../src/use-case/edit-document/edit-document'
 import type * as MergeSchedulesModule from '../../src/use-case/merge-schedules/merge-schedules'
 import type * as NotifyModule from '../../src/use-case/notify-change-watchers/notify-change-watchers'
 import type * as ValidateModule from '../../src/use-case/validate-imported-document/validate-imported-document'
@@ -46,17 +47,26 @@ vi.mock('../../src/use-case/validate-imported-document/validate-imported-documen
   }
 })
 
-vi.mock('../../src/framework/single-html-shell/document-open-flow', async (importOriginal) => {
-  const actual = await importOriginal<typeof OpenFlowModule>()
+// Why: the open flow and its conversion share document-open-flow.ts (CR-921 wave 2a), so the stand-in sits on the next
+// call out of it after the answer: a replace reads the table views of the opened document, a merge or an overlay drops tasks.
+vi.mock('../../src/adapter/screen-renderer/screen-renderer', async (importOriginal) => {
+  const actual = await importOriginal<typeof ScreenRendererModule>()
   return {
     ...actual,
-    convertedAsLanding: (...args: Parameters<typeof actual.convertedAsLanding>) => {
+    tableViewsOnTheirColumns: (...args: Parameters<typeof actual.tableViewsOnTheirColumns>) => {
       breakIf('beforeReplace')
-      return actual.convertedAsLanding(...args)
+      return actual.tableViewsOnTheirColumns(...args)
     },
-    convertedWithinRange: (...args: Parameters<typeof actual.convertedWithinRange>) => {
+  }
+})
+
+vi.mock('../../src/use-case/edit-document/edit-document', async (importOriginal) => {
+  const actual = await importOriginal<typeof EditDocumentModule>()
+  return {
+    ...actual,
+    withTaskSubtreesDropped: (...args: Parameters<typeof actual.withTaskSubtreesDropped>) => {
       breakIf('beforeReplace')
-      return actual.convertedWithinRange(...args)
+      return actual.withTaskSubtreesDropped(...args)
     },
   }
 })
