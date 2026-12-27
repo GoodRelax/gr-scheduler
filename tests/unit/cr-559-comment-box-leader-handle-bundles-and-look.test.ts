@@ -65,9 +65,9 @@ const ONE_COLOR_ONE_WIDTH = '`GRS` は、枠と引出し線を 1 つの色と 1 
 // Spec: IMPS-854
 const WIDTH_NOT_SCALED = '`GRS` は、線の太さに倍率を掛けないこと。'
 const FILL_RULE =
-  '`GRS` は、本文の箱の中を、`CommentBox.fillColor`（`AT-150`）の色の塗りの値で、不透明度を `AT-151` ÷ 100 として塗ること'
-const STROKE_RULE = '`GRS` は、本文の箱の枠と引出し線を、`CommentBox.strokeColor`（`AT-148`）の色の縁の値で描くこと'
-const TEXT_RULE = '`GRS` は、本文の字を、`CommentBox.textColor`（`AT-152`）の色の縁の値で描くこと'
+  '`GRS` は、本文の箱の中を、`CommentBox.style.fill.color`（`AT-150`）の色の塗りの値で、不透明度を `AT-151` ÷ 100 として塗ること'
+const STROKE_RULE = '`GRS` は、本文の箱の枠と引出し線を、`CommentBox.style.stroke.color`（`AT-148`）の色の縁の値で描くこと'
+const TEXT_RULE = '`GRS` は、本文の字を、`CommentBox.style.font.color`（`AT-152`）の色の縁の値で描くこと'
 // Spec: IMPS-855
 const FILL_ONLY = '`GRS` は、塗りの不透明度（`AT-151`）を塗りにだけ掛け、枠・引出し線・字には掛けないこと。'
 const NO_TRANSPARENT_LINE_OR_TEXT = '`GRS` は、コメントボックスの線の色と字の色に透明を選ばせないこと。'

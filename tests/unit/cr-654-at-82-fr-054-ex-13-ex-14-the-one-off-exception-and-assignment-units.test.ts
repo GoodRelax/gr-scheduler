@@ -29,8 +29,8 @@ const FR_054_NOT_COUNTED = '`GRS` は、例外日のうち、繰り返しの無�
 const WC_6_KIND = '休みとし、`AT-82` を `1` とする'
 // Spec: EX-13, EX-14, T-033
 const EX_13_SHAPE = '`Type` 1・`Occurrences` 1・`EnteredByOccurrences` 0 でエクスポートすること'
-const EX_13_ONLY_WHEN_ABSENT = '`GRS` は、`Occurrences` と `EnteredByOccurrences` を、行の `carry` に無いときだけ足すこと'
-const EX_14_UNITS = '割り当て（`Assignment`）の `carry` に `Units` が無いとき、`GRS` は、`Units` に `1` を書くこと'
+const EX_13_ONLY_WHEN_ABSENT = '`GRS` は、`Occurrences` と `EnteredByOccurrences` を、行の `passthrough` に無いときだけ足すこと'
+const EX_14_UNITS = '割り当て（`Assignment`）の `passthrough` に `Units` が無いとき、`GRS` は、`Units` に `1` を書くこと'
 
 /** @purity pure */
 function cellsOf(table: string, id: string): string {

@@ -31,7 +31,8 @@ const FR_021 = ((): string => {
 const THE_CLAUSE = '`GRS` は、段の起点を、インポートしたファイルのものに保つこと。'
 
 // Spec: IMPS-873
-const WHERE_THE_BASE_LIVES = '`GRS` は、段の起点を 表 T-058 の `Project.outlineBase` に持つこと。`GRS` は、`Project.outlineBase` の既定を 1 とすること。'
+const WHERE_THE_BASE_LIVES = '`GRS` は、段の起点を 表 T-058 の `ScheduleData.importedTopTaskOutlineLevel` に持つこと。'
+const THE_BASE_DEFAULT = '`GRS` は、`ScheduleData.importedTopTaskOutlineLevel` の既定を 1 とすること。'
 
 const T_058 = specTable('T-058')
 const T_059 = specTable('T-059')
@@ -225,6 +226,7 @@ describe('FR-021 -- the manuscript this file is driven by', () => {
 
   it('still puts the base in one place, with 1 for its default', () => {
     expect(FR_021).toContain(WHERE_THE_BASE_LIVES)
+    expect(FR_021).toContain(THE_BASE_DEFAULT)
     const row = columnRow('ScheduleData', 'importedTopTaskOutlineLevel')
     expect(row.id).toBe('AT-139')
     expect(row.cells.join(' ')).toContain('Consume')
