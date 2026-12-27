@@ -3,7 +3,8 @@
 // @component AdvanceScreenSession, layer UseCase (table T-062)
 // @purity    pure
 
-import type { PlanRefusal, Refusal, ReplacementRefusal } from '../apply-document-change/apply-document-change'
+import type { PlanRefusal, ReplacementRefusal } from '../apply-document-change/apply-document-change'
+import type { Refusal } from '../edit-document/edit-document'
 import type { ScreenSession, SessionEvent } from './advance-screen-session'
 import type { FileFlowQuestion } from './file-flow-values'
 import { NOTICE_DISPLAY_OF_REASON, type NoticeReason } from './notice-values'
