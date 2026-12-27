@@ -4,7 +4,7 @@
 // @purity    pure
 
 import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
-import { dayOf, isNonRecurringException, textOfDay, type Exception, type ScheduleData } from '../../entity/document-model/schedule/schedule'
+import { DEFAULT_CALENDAR_VALUES, dayOf, isNonRecurringException, textOfDay, type Exception, type ScheduleData } from '../../entity/document-model/schedule/schedule'
 import {
   calendarDraftRefusalsOf,
   canAddRange,
@@ -155,6 +155,16 @@ const WEEKDAY_WORDS = displayWords.weekdays.map((entry) => entry.text)
 /** @purity pure */
 function holidayWord(part: string, language: DisplayLanguage): string {
   return HOLIDAY_WORDS.get(part)?.[language] ?? ''
+}
+
+// Spec: RS-114, S-580
+// Why: the clocks are shown as the working-time fields show them (8:00); the joins are the words BGQA107 showed.
+/** @purity pure */
+export function defaultWorkingTimesText(language: DisplayLanguage): string {
+  const clockOf = (stored: string): string => stored.slice(0, 'HH:MM'.length).replace(/^0(?=\d:)/, '')
+  const join = holidayWord('defaultRangeJoin', language)
+  return DEFAULT_CALENDAR_VALUES['S-580'].map(([from, to]) => `${clockOf(from)}${join}${clockOf(to)}`)
+    .join(holidayWord('defaultRangeSeparator', language))
 }
 
 /** @purity pure */

@@ -128,9 +128,10 @@ const CONFIRMATION_VALUES: Readonly<Record<string, readonly Loose[]>> = {
 
 // Spec: MG-11, MG-14, RS-73
 const ROOT_VALUES: readonly Loose[] = [
-  { openedFileName: null, droppedTaskNames: [], missingTaskNames: [], reportedCounts: [] },
-  { openedFileName: 'plan.xml', droppedTaskNames: ['Task B', null], missingTaskNames: [], reportedCounts: [] },
-  { openedFileName: 'plan.xml', droppedTaskNames: [], missingTaskNames: ['Task M'], reportedCounts: [{ reason: 'RS-14', count: 3 }] },
+  { openedFileName: null, droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts: [] },
+  { openedFileName: 'plan.xml', droppedTaskNames: ['Task B', null], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts: [] },
+  { openedFileName: 'plan.xml', droppedTaskNames: [], missingTaskNames: ['Task M'], exceptionDaysWithUnreadTimes: [], reportedCounts: [{ reason: 'RS-14', count: 3 }] },
+  { openedFileName: 'plan.xml', droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [{ fromDate: '2027-01-11T00:00:00', name: null }], reportedCounts: [] },
 ]
 
 function machine(name: string): RawMachine {
@@ -198,12 +199,13 @@ const EVENT_VARIANTS: Readonly<Record<string, readonly Loose[]>> = {
   brokenSpotsAsked: [{ unreadColumns: ['colour'], leftOutTaskNames: ['Design'] }, { unreadColumns: [], leftOutTaskNames: [null] }],
   brokenSpotsAccepted: [{}],
   documentOpenLanded: [
-    { droppedTaskNames: ['Task C', null], missingTaskNames: [], reportedCounts: [], openedFileName: 'next.xml', openChoice: 'replace' },
-    { droppedTaskNames: ['Task C'], missingTaskNames: ['Task M'], reportedCounts: [], openedFileName: null, openChoice: 'merge' },
-    { droppedTaskNames: [], missingTaskNames: ['Task M', null], reportedCounts: [], openedFileName: null, openChoice: 'merge' },
-    { droppedTaskNames: [], missingTaskNames: [], reportedCounts: [], openedFileName: 'next.xml', openChoice: 'baseline' },
-    { droppedTaskNames: [], missingTaskNames: [], reportedCounts: [], openedFileName: null, openChoice: 'replace' },
-    { droppedTaskNames: [], missingTaskNames: [], reportedCounts: [{ reason: 'RS-51', count: 2 }], openedFileName: null, openChoice: 'merge' },
+    { droppedTaskNames: ['Task C', null], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts: [], openedFileName: 'next.xml', openChoice: 'replace' },
+    { droppedTaskNames: ['Task C'], missingTaskNames: ['Task M'], exceptionDaysWithUnreadTimes: [], reportedCounts: [], openedFileName: null, openChoice: 'merge' },
+    { droppedTaskNames: [], missingTaskNames: ['Task M', null], exceptionDaysWithUnreadTimes: [], reportedCounts: [], openedFileName: null, openChoice: 'merge' },
+    { droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts: [], openedFileName: 'next.xml', openChoice: 'baseline' },
+    { droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts: [], openedFileName: null, openChoice: 'replace' },
+    { droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts: [{ reason: 'RS-51', count: 2 }], openedFileName: null, openChoice: 'merge' },
+    { droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [{ fromDate: '2027-01-11T00:00:00', name: null }], reportedCounts: [], openedFileName: 'next.xml', openChoice: 'replace' },
   ],
   overwriteQuestionRaised: [{ question: question('QN-4') }],
   documentFileSaved: [{ openedFileName: 'saved.xml' }, { openedFileName: null }],
@@ -351,6 +353,7 @@ function expectedRoot(root: RawBranch | undefined, flow: Loose, event: Loose): L
     openedFileName: flow['openedFileName'],
     droppedTaskNames: flow['droppedTaskNames'],
     missingTaskNames: flow['missingTaskNames'],
+    exceptionDaysWithUnreadTimes: flow['exceptionDaysWithUnreadTimes'],
     reportedCounts: flow['reportedCounts'],
   }
   if (root === undefined) return kept
@@ -361,10 +364,13 @@ function expectedRoot(root: RawBranch | undefined, flow: Loose, event: Loose): L
       return { ...kept, openedFileName: name }
     case 'documentOpenLanded':
       return root.effect === 'raiseFlowSurface'
-        ? { openedFileName: name, droppedTaskNames: event['droppedTaskNames'], missingTaskNames: event['missingTaskNames'], reportedCounts: event['reportedCounts'] }
+        ? {
+            openedFileName: name, droppedTaskNames: event['droppedTaskNames'], missingTaskNames: event['missingTaskNames'],
+            exceptionDaysWithUnreadTimes: event['exceptionDaysWithUnreadTimes'], reportedCounts: event['reportedCounts'],
+          }
         : { ...kept, openedFileName: name }
     case 'flowSurfaceClosed':
-      return { ...kept, droppedTaskNames: [], missingTaskNames: [], reportedCounts: [] }
+      return { ...kept, droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts: [] }
     case 'newDocumentLanded':
       return { ...kept, openedFileName: null }
     default:
@@ -387,6 +393,7 @@ function expectFlowStep(session: ScreenSession, event: Loose): void {
     rootAfter['openedFileName'] !== before['openedFileName'] ||
     JSON.stringify(rootAfter['droppedTaskNames']) !== JSON.stringify(before['droppedTaskNames']) ||
     JSON.stringify(rootAfter['missingTaskNames']) !== JSON.stringify(before['missingTaskNames']) ||
+    JSON.stringify(rootAfter['exceptionDaysWithUnreadTimes']) !== JSON.stringify(before['exceptionDaysWithUnreadTimes']) ||
     JSON.stringify(rootAfter['reportedCounts']) !== JSON.stringify(before['reportedCounts'])
   const effectful = machines.some((f) => cellEffects(f, before).length > 0) || root?.effect !== undefined
   const moves = machines.some((f) => f.branch.to !== kindOf(before[fieldOf(f.machine.name)]) || f.branch.to === undefined)
@@ -418,6 +425,7 @@ function expectFlowStep(session: ScreenSession, event: Loose): void {
   expect(after['openedFileName'], 'openedFileName').toEqual(rootAfter['openedFileName'])
   expect(after['droppedTaskNames'], 'droppedTaskNames').toEqual(rootAfter['droppedTaskNames'])
   expect(after['missingTaskNames'], 'missingTaskNames').toEqual(rootAfter['missingTaskNames'])
+  expect(after['exceptionDaysWithUnreadTimes'], 'exceptionDaysWithUnreadTimes').toEqual(rootAfter['exceptionDaysWithUnreadTimes'])
   expect(after['reportedCounts'], 'reportedCounts').toEqual(rootAfter['reportedCounts'])
 
   const rootEffects: StateEffect[] = root?.effect === undefined
@@ -438,6 +446,7 @@ describe('T-290 initial kinds: emptyScreenSession holds each fileFlow machine in
     expect(flowOf(emptyScreenSession)['openedFileName']).toBeNull()
     expect(flowOf(emptyScreenSession)['droppedTaskNames']).toEqual([])
     expect(flowOf(emptyScreenSession)['missingTaskNames']).toEqual([])
+    expect(flowOf(emptyScreenSession)['exceptionDaysWithUnreadTimes']).toEqual([])
   })
 })
 

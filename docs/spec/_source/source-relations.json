@@ -488,14 +488,14 @@
    "fields": {
     "effectArgument": 1,
     "evidence": 17,
-    "rows": 35,
+    "rows": 36,
     "xEffectArgument": 4,
     "xEvidence": 3
    },
    "prefixes": [
     "U"
    ],
-   "count": 60
+   "count": 61
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -516,15 +516,15 @@
    "to": "docs/spec/_source/notice-reasons.json",
    "family": "RS",
    "fields": {
-    "evidence": 6,
-    "rows": 7,
+    "evidence": 8,
+    "rows": 9,
     "xEffectArgument": 35,
     "xEvidence": 20
    },
    "prefixes": [
     "RS"
    ],
-   "count": 68
+   "count": 72
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1363,7 +1363,7 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 139
+   "count": 141
   },
   {
    "from": "docs/spec/_source/state-machines.json",

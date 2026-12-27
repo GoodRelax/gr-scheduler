@@ -6491,6 +6491,20 @@
     "ja": "例外日の日が重なっている（{first} と {second}）",
     "en": "The exception days overlap ({first} and {second})"
    }
+  },
+  {
+   "part": "defaultRangeJoin",
+   "text": {
+    "ja": "〜",
+    "en": "–"
+   }
+  },
+  {
+   "part": "defaultRangeSeparator",
+   "text": {
+    "ja": " と ",
+    "en": " and "
+   }
   }
  ],
  "scaleEcho": [

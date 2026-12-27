@@ -277,6 +277,7 @@ export interface ScreenViewReadingsTaken extends Pick<
   readonly leftOutTaskNames: Exclude<ScreenViewReadings['leftOutTaskNames'], undefined>
   readonly droppedTaskNames: readonly (string | null)[]
   readonly missingTaskNames: ScreenSession['fileFlow']['missingTaskNames']
+  readonly exceptionDaysWithUnreadTimes?: ScreenSession['fileFlow']['exceptionDaysWithUnreadTimes']
   readonly reportedCounts?: ScreenSession['fileFlow']['reportedCounts']
   readonly notices: readonly RaisedNotice[]
   readonly canUndo?: boolean

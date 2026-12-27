@@ -628,6 +628,15 @@ export function answerOpenChoice(hands: DocumentFileFlowHands, openChoice: OpenC
 
 type ReportedLines = Omit<Extract<SessionEvent, { readonly type: 'documentOpenLanded' }>, 'type' | 'openedFileName' | 'openChoice'>
 
+// Why: RS-114 lists the exception days of a replace only, so they ride with the reading of the file.
+type LandingReading = OpenedReading & Partial<Pick<ReportedLines, 'exceptionDaysWithUnreadTimes'>>
+
+/** @purity pure */
+function landingReadingOf(decoded: DecodedIntake): LandingReading {
+  const { isNewerFormat, removedLeaderLines, exceptionDaysWithUnreadTimes } = decoded
+  return { isNewerFormat, removedLeaderLines, exceptionDaysWithUnreadTimes }
+}
+
 interface ReadingTally {
   readonly hands: DocumentFileFlowHands
   readonly counted: () => ReportedLines['reportedCounts']
@@ -709,11 +718,11 @@ function landImportedDocument(
   const report = outcome.ok ? outcome.report : null
   if (report !== null) tellImportReport(reading.hands, report)
   const missingTaskNames = missingTaskNamesOf(request.current, report)
-  const lines = { droppedTaskNames, missingTaskNames, reportedCounts: reading.counted() }
+  const lines = { droppedTaskNames, missingTaskNames, exceptionDaysWithUnreadTimes: [], reportedCounts: reading.counted() }
   landOpenedDocument(reading.hands, lines, request.choice, newer)
 }
 
-// Spec: FR-060, FR-101, HS-6, T-290, IMPS-968
+// Spec: FR-060, FR-101, HS-6, T-290, IMPS-968, RS-114
 // Why: only a replace makes the file read the save target; a merge or an overlay makes a document no file holds.
 /** @purity non-pure */
 function landReplacedDocument(
@@ -721,13 +730,14 @@ function landReplacedDocument(
   flow: Pick<OpeningFlow, 'noteFileOpened'>,
   store: FileStore | null,
   droppedTaskNames: readonly (string | null)[],
-  newer: OpenedReading,
+  newer: LandingReading,
   readIn: ReadInFile,
   incoming: Document,
 ): void {
   store?.adoptFileReadToOpen()
   flow.noteFileOpened(incoming.documentStamp?.fileSavedAt ?? null, readIn.byteLength)
-  const lines = { droppedTaskNames, missingTaskNames: [], reportedCounts: reading.counted() }
+  const exceptionDaysWithUnreadTimes = newer.exceptionDaysWithUnreadTimes ?? []
+  const lines = { droppedTaskNames, missingTaskNames: [], exceptionDaysWithUnreadTimes, reportedCounts: reading.counted() }
   landOpenedDocument(reading.hands, lines, 'replace', newer, readIn.fileName)
 }
 
@@ -757,7 +767,7 @@ export async function openDocumentIntoHold(
 
   let handedIn: ReadInFile | null = null
   let incoming: Document
-  let newer = NOT_NEWER
+  let newer: LandingReading = NOT_NEWER
   if (handed !== null) {
     const read = handedReadingOf(hands, handed)
     ;({ readIn: handedIn, incoming, newer } = read)
@@ -782,7 +792,7 @@ export async function openDocumentIntoHold(
     handedIn = { format: importedFormatOf(reading.format), byteLength: file.byteLength, fileName: file.fileName }
     incoming = reading.format === 'mspdi' ? withSystemTimeZone(decoded.document) : decoded.document
     tellDecodedIntake(hands, decoded)
-    newer = { isNewerFormat: decoded.isNewerFormat, removedLeaderLines: decoded.removedLeaderLines }
+    newer = landingReadingOf(decoded)
   }
   const readIn = handedIn
 

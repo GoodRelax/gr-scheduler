@@ -889,7 +889,7 @@
 | `fileFlow/mergeMappingAsked` | 副作用の結果（`importIncomingDocument` が対応付けを問うことになった）: `FR-022` ・ `U-61` ・ `FR-073` | `mergeCandidates`（`U-61`） ／ `unreadColumns`（`FR-073`） | `fileOperationStateMachine` |
 | `fileFlow/brokenSpotsAsked` | 副作用の結果（`readDocumentFile` が、バージョンが同じ文書に壊れた所（表 T-660 の `IMPS-2012`）を見つけた。開き方を問う前に問う）: `FR-382` ・ `U-61` | `unreadColumns`（`FR-382`。捨てる知らない列の名） ／ `leftOutTaskNames`（`FR-382`。続けたときに捨てる `Task` の名前（配下のタスクを含む）。副作用の実行が詰める） | `fileOperationStateMachine` |
 | `fileFlow/brokenSpotsAccepted` | 入力（`U-61` の「続けて開く」）: `IC-170` ・ `FR-382` | — | `fileOperationStateMachine` |
-| `fileFlow/documentOpenLanded` | 副作用の結果（インポートが着地した。起動時に渡された文書を読み終えたとき（`OP-14`）も、`reportedCounts` を運ぶために送る）: `RD-3` ・ `RD-4` ・ `FR-023` ・ `FR-101` ・ `OP-14` | `droppedTaskNames`（`RS-50`） ／ `missingTaskNames`（`RS-73` ・ `MG-11`。合流で、前回のインポートでは届いていて今回届かなかった `Task` の名前。合流でなければ空） ／ `reportedCounts`（`FR-076` ・ `U-62`。インポートの中で上がった、表 T-233 の表示の仕方が「`U-62` に並べる」の理由と件数 —— `reason`（表 T-233 の行）と `count`（件数）の組の列。相乗りする理由は同じ理由に数える。着地しなかったインポートの件数は運ばない） ／ `openedFileName`（`FR-101`。無いこともある） ／ `openChoice`（`OP-3` ・ `RD-3` ・ `RD-4`。置き換え（`RD-4`）か、合流・重ね（`RD-3`）か） | 根 ・ `fileOperationStateMachine` ・ `unsavedEditsStateMachine` |
+| `fileFlow/documentOpenLanded` | 副作用の結果（インポートが着地した。起動時に渡された文書を読み終えたとき（`OP-14`）も、`reportedCounts` を運ぶために送る）: `RD-3` ・ `RD-4` ・ `FR-023` ・ `FR-101` ・ `OP-14` | `droppedTaskNames`（`RS-50`） ／ `missingTaskNames`（`RS-73` ・ `MG-11`。合流で、前回のインポートでは届いていて今回届かなかった `Task` の名前。合流でなければ空） ／ `exceptionDaysWithUnreadTimes`（`RS-114`。置き換え（表 T-024a の `OP-3`）で MSPDI を文書にしたとき、プロジェクトカレンダーの繰り返しの無い稼働の例外日のうち、`GRS` が持てない時間帯を持ち回る例外日の始まりの日（`fromDate`）と名前（`name`、空なら `null`）の組の列。始まりの日の順。置き換えでなければ空） ／ `reportedCounts`（`FR-076` ・ `U-62`。インポートの中で上がった、表 T-233 の表示の仕方が「`U-62` に並べる」の理由と件数 —— `reason`（表 T-233 の行）と `count`（件数）の組の列。相乗りする理由は同じ理由に数える。着地しなかったインポートの件数は運ばない） ／ `openedFileName`（`FR-101`。無いこともある） ／ `openChoice`（`OP-3` ・ `RD-3` ・ `RD-4`。置き換え（`RD-4`）か、合流・重ね（`RD-3`）か） | 根 ・ `fileOperationStateMachine` ・ `unsavedEditsStateMachine` |
 | `fileFlow/overwriteQuestionRaised` | 副作用の結果（`writeDocumentFile` の途中で、上書きを問う相手を見つけた（文書は作成者が同じとみなせない相手、文書でないファイルは中身がある相手 —— `DI-4`） —— `fileOperationStateMachine` が `writingDocumentFile` にいる間だけ来る（ファイルへ書くどの入口も `documentFileWriteAsked` を通る））: `DI-4` ・ `QN-4` ・ `QN-20` | `question`（`QN-4` ・ `QN-20`） | `confirmationStateMachine` |
 | `fileFlow/documentFileSaved` | 副作用の結果（`GRS JSON` が書けた（表 T-340 の `SX-1`。`SK-11` でも `IC-2` でも保存である））: `FR-060` ・ `FR-101` ・ `SX-1` | `openedFileName`（`FR-101`。無いこともある） | 根 ・ `fileOperationStateMachine` ・ `unsavedEditsStateMachine` |
 | `fileFlow/diagnosticFixBackupSaved` | 副作用の結果（直す前のバックアップの `GRS JSON` が書けた（表 T-340 の `SX-3`）。保存ではない —— 上書きする先・未保存の編集・ヘッダーのファイルの状態を変えない）: `SX-3` ・ `FR-155` ・ `RW-15` | — | `fileOperationStateMachine` |
@@ -904,7 +904,7 @@
 
 | ガード | 条件 | 根拠 |
 | --- | --- | --- |
-| `hasAnythingToReport` | <code>event.droppedTaskNames.length &gt; 0 &#124;&#124; event.missingTaskNames.length &gt; 0 &#124;&#124; event.reportedCounts.length &gt; 0</code> | `FR-023` ・ `MG-14` ・ `U-62` ・ `FR-076` |
+| `hasAnythingToReport` | <code>event.droppedTaskNames.length &gt; 0 &#124;&#124; event.missingTaskNames.length &gt; 0 &#124;&#124; event.exceptionDaysWithUnreadTimes.length &gt; 0 &#124;&#124; event.reportedCounts.length &gt; 0</code> | `FR-023` ・ `MG-14` ・ `U-62` ・ `FR-076` ・ `RS-114` |
 | `isBackToSavedDocument` | `event.isBackToSavedDocument`（「元に戻す」・やり直しの着地で、文書が印を下ろした時点の文書そのものに戻ったかは、呼び手が判じて運ぶ） | `FR-100` |
 | `isBaselineRoute` | `fileOperationStateMachine.openRoute == 'baseline'` | `OP-15` |
 | `isDifferenceReviewSurface` | `event.surfaceName == 'U-61'` | `U-61` ・ `MG-6` |
@@ -919,14 +919,14 @@
 
 ### 根 `fileFlow` の値
 
-運ぶ値: `openedFileName`（`U-58` ・ `FR-101`） ／ `droppedTaskNames`（`U-62` ・ `RS-50`） ／ `missingTaskNames`（`U-62` ・ `RS-73` ・ `MG-11`） ／ `reportedCounts`（`U-62` ・ `FR-076`）。  
+運ぶ値: `openedFileName`（`U-58` ・ `FR-101`） ／ `droppedTaskNames`（`U-62` ・ `RS-50`） ／ `missingTaskNames`（`U-62` ・ `RS-73` ・ `MG-11`） ／ `exceptionDaysWithUnreadTimes`（`U-62` ・ `RS-114`） ／ `reportedCounts`（`U-62` ・ `FR-076`）。  
 根拠: `OP-8` ・ `CS-4`。
 
 | 出来事 | `fileFlow` |
 | --- | --- |
 | `fileFlow/documentFileSaved` | → 自己（`openedFileName` を書き換える（名が運ばれたときだけ）） |
-| `fileFlow/documentOpenLanded` | → 自己 [`hasAnythingToReport`（<code>event.droppedTaskNames.length &gt; 0 &#124;&#124; event.missingTaskNames.length &gt; 0 &#124;&#124; event.reportedCounts.length &gt; 0</code>）] / `raiseFlowSurface`（`U-62`）（`droppedTaskNames` と `missingTaskNames` と `reportedCounts` と `openedFileName` を書き換える（名は運ばれたときだけ））<br>→ 自己 [not `hasAnythingToReport`（<code>event.droppedTaskNames.length &gt; 0 &#124;&#124; event.missingTaskNames.length &gt; 0 &#124;&#124; event.reportedCounts.length &gt; 0</code>）]（`openedFileName` を書き換える（名が運ばれたときだけ）） |
-| `fileFlow/flowSurfaceClosed` | → 自己 [`isImportReportSurface`（`event.surfaceName == 'U-62'`）]（`droppedTaskNames` と `missingTaskNames` と `reportedCounts` を空にする）<br>それ以外 → — |
+| `fileFlow/documentOpenLanded` | → 自己 [`hasAnythingToReport`（<code>event.droppedTaskNames.length &gt; 0 &#124;&#124; event.missingTaskNames.length &gt; 0 &#124;&#124; event.exceptionDaysWithUnreadTimes.length &gt; 0 &#124;&#124; event.reportedCounts.length &gt; 0</code>）] / `raiseFlowSurface`（`U-62`）（`droppedTaskNames` と `missingTaskNames` と `exceptionDaysWithUnreadTimes` と `reportedCounts` と `openedFileName` を書き換える（名は運ばれたときだけ））<br>→ 自己 [not `hasAnythingToReport`（<code>event.droppedTaskNames.length &gt; 0 &#124;&#124; event.missingTaskNames.length &gt; 0 &#124;&#124; event.exceptionDaysWithUnreadTimes.length &gt; 0 &#124;&#124; event.reportedCounts.length &gt; 0</code>）]（`openedFileName` を書き換える（名が運ばれたときだけ）） |
+| `fileFlow/flowSurfaceClosed` | → 自己 [`isImportReportSurface`（`event.surfaceName == 'U-62'`）]（`droppedTaskNames` と `missingTaskNames` と `exceptionDaysWithUnreadTimes` と `reportedCounts` を空にする）<br>それ以外 → — |
 | `fileFlow/newDocumentLanded` | → 自己（`openedFileName` を空にする（新しく始めた文書はどのファイルにも無い —— `FR-095`）） |
 
 **図 F-036 — ファイル操作と問いの状態遷移**

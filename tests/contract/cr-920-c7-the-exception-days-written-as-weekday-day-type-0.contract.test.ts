@@ -151,13 +151,21 @@ describe('IMPS-2116 -- a DayType 0 row GRS cannot hold as an exception day is ca
     ['without a TimePeriod', ''],
     ['with a FromDate alone', '<TimePeriod><FromDate>2027-01-01T00:00:00</FromDate></TimePeriod>'],
     ['with a ToDate alone', '<TimePeriod><ToDate>2027-01-01T23:59:00</ToDate></TimePeriod>'],
-    ['with six working times', period(NEW_YEAR) + SIX_SPANS],
   ])('IMPS-2116: a row %s counts no day off and is written back as read', async (_what, inside) => {
     const built = await openedWith(mspdiFile(oldRow(inside), ''))
     expect(isWorkingOn(built, NEW_YEAR)).toBe(true)
     expect(workingDaysOfTheWeek(built)).toBe(5)
     expect(weekDayRowsIn(exported(built)).at(-1)).toBe(oldRow(inside))
     expect(exported(built)).not.toContain('<Exceptions>')
+  })
+
+  // Why: CR-923 (IMPS-2117) reads this row as an exception day and carries only its working times.
+  it('IMPS-2116: a row with six working times counts a day off and is written as an Exception that holds them', async () => {
+    const built = await openedWith(mspdiFile(oldRow(period(NEW_YEAR) + SIX_SPANS), ''))
+    expect(isWorkingOn(built, NEW_YEAR)).toBe(false)
+    expect(workingDaysOfTheWeek(built)).toBe(4)
+    expect(exported(built)).toContain(`<DayWorking>0</DayWorking>${SIX_SPANS}</Exception>`)
+    expect(weekDayRowsIn(exported(built)).some((row) => row.includes('<DayType>0</DayType>'))).toBe(false)
   })
 
   it('IMPS-2116: a weekday row GRS cannot hold keeps the weekday rows carried, and no row is lost or written twice', async () => {
@@ -229,7 +237,8 @@ describe('IMPS-2116 -- a calendar with Exceptions (Project 2007 and later)', () 
   it('IMPS-2116: Exceptions GRS cannot read still make the DayType 0 rows copies, and both are written back once', async () => {
     const unread = listed(newRow(NEW_YEAR).replace('</Exception>', `${SIX_SPANS}</Exception>`))
     const built = await openedWith(mspdiFile(COPY, unread))
-    expect(built.loop.document().scheduleData.calendars?.[0]?.exceptions).toBeUndefined()
+    // Why: CR-923 (IMPS-2117) reads the Exception and carries only its working times; the copies stay copies.
+    expect(built.loop.document().scheduleData.calendars?.[0]?.exceptions).toHaveLength(1)
     expect(weekDayRowsIn(exported(built)).at(-1)).toBe(COPY)
     expect(exported(built)).toContain(unread)
     expect(exported(built).match(/<Exceptions>/g)).toHaveLength(1)

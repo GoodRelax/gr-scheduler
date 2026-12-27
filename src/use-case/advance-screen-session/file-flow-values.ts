@@ -81,11 +81,18 @@ export interface FileFlowIncomingFile {
   readonly documentTitle: string | null
 }
 
+// Spec: RS-114, IMPS-2117
+export interface FileFlowExceptionDay {
+  readonly fromDate: string
+  readonly name: string | null
+}
+
 export interface FileFlowValuesStateCarried {
   readonly incomingFile: FileFlowIncomingFile
   readonly openedFileName: string | null
   readonly droppedTaskNames: readonly (string | null)[]
   readonly missingTaskNames: readonly (string | null)[]
+  readonly exceptionDaysWithUnreadTimes: readonly FileFlowExceptionDay[]
   readonly reportedCounts: readonly { readonly reason: string; readonly count: number }[]
   readonly openRoute: FileFlowOpenRoute
   readonly mergeCandidates: readonly FileFlowMergeCandidate[]
@@ -110,6 +117,7 @@ export interface FileFlowValuesEventCarried {
   readonly surfaceName: string
   readonly droppedTaskNames: readonly (string | null)[]
   readonly missingTaskNames: FileFlowValuesStateCarried['missingTaskNames']
+  readonly exceptionDaysWithUnreadTimes: FileFlowValuesStateCarried['exceptionDaysWithUnreadTimes']
   readonly reportedCounts: FileFlowValuesStateCarried['reportedCounts']
   readonly openedFileName: string | null
   readonly mergeCandidates: FileFlowValuesStateCarried['mergeCandidates']
@@ -179,13 +187,14 @@ export interface FileFlowValues {
   readonly openedFileName: FileFlowValuesStateCarried['openedFileName']
   readonly droppedTaskNames: FileFlowValuesStateCarried['droppedTaskNames']
   readonly missingTaskNames: FileFlowValuesStateCarried['missingTaskNames']
+  readonly exceptionDaysWithUnreadTimes: FileFlowValuesStateCarried['exceptionDaysWithUnreadTimes']
   readonly reportedCounts: FileFlowValuesStateCarried['reportedCounts']
   readonly currentFileOperationState: FileOperationState
   readonly currentConfirmationState: ConfirmationState
   readonly currentUnsavedEditsState: UnsavedEditsState
 }
 
-export type FileFlowValuesAxes = Omit<FileFlowValues, 'openedFileName' | 'droppedTaskNames' | 'missingTaskNames' | 'reportedCounts'>
+export type FileFlowValuesAxes = Omit<FileFlowValues, 'openedFileName' | 'droppedTaskNames' | 'missingTaskNames' | 'exceptionDaysWithUnreadTimes' | 'reportedCounts'>
 
 export type FileFlowValuesEvent =
   | { readonly type: 'documentOpenAsked'; readonly openRoute: FileFlowValuesEventCarried['openRoute'] }
@@ -203,7 +212,7 @@ export type FileFlowValuesEvent =
   | { readonly type: 'mergeMappingAsked'; readonly mergeCandidates: FileFlowValuesEventCarried['mergeCandidates']; readonly unreadColumns: FileFlowValuesEventCarried['unreadColumns'] }
   | { readonly type: 'brokenSpotsAsked'; readonly unreadColumns: FileFlowValuesEventCarried['unreadColumns']; readonly leftOutTaskNames: FileFlowValuesEventCarried['leftOutTaskNames'] }
   | { readonly type: 'brokenSpotsAccepted' }
-  | { readonly type: 'documentOpenLanded'; readonly droppedTaskNames: FileFlowValuesEventCarried['droppedTaskNames']; readonly missingTaskNames: FileFlowValuesEventCarried['missingTaskNames']; readonly reportedCounts: FileFlowValuesEventCarried['reportedCounts']; readonly openedFileName: FileFlowValuesEventCarried['openedFileName']; readonly openChoice: FileFlowValuesEventCarried['openChoice'] }
+  | { readonly type: 'documentOpenLanded'; readonly droppedTaskNames: FileFlowValuesEventCarried['droppedTaskNames']; readonly missingTaskNames: FileFlowValuesEventCarried['missingTaskNames']; readonly exceptionDaysWithUnreadTimes: FileFlowValuesEventCarried['exceptionDaysWithUnreadTimes']; readonly reportedCounts: FileFlowValuesEventCarried['reportedCounts']; readonly openedFileName: FileFlowValuesEventCarried['openedFileName']; readonly openChoice: FileFlowValuesEventCarried['openChoice'] }
   | { readonly type: 'overwriteQuestionRaised'; readonly question: FileFlowValuesEventCarried['question'] }
   | { readonly type: 'documentFileSaved'; readonly openedFileName: FileFlowValuesEventCarried['openedFileName'] }
   | { readonly type: 'diagnosticFixBackupSaved' }
@@ -259,6 +268,7 @@ const FILE_FLOW_VALUES_GUARDS = {
   hasAnythingToReport: (event: Extract<FileFlowValuesEvent, { readonly type: 'documentOpenLanded' }>): boolean =>
     (event.droppedTaskNames?.length ?? NaN) > 0
       || (event.missingTaskNames?.length ?? NaN) > 0
+      || (event.exceptionDaysWithUnreadTimes?.length ?? NaN) > 0
       || (event.reportedCounts?.length ?? NaN) > 0,
   isBackToSavedDocument: (event: Extract<FileFlowValuesEvent, { readonly type: 'documentEditLanded' }>): boolean =>
     event.isBackToSavedDocument,
@@ -315,6 +325,8 @@ const NO_TASK_NAMES: readonly (string | null)[] = Object.freeze([])
 
 const NO_REPORTED_COUNTS: FileFlowValuesStateCarried['reportedCounts'] = Object.freeze([])
 
+const NO_EXCEPTION_DAYS: FileFlowValuesStateCarried['exceptionDaysWithUnreadTimes'] = Object.freeze([])
+
 const IDLE = FILE_FLOW_VALUES_INITIAL_AXES.currentFileOperationState
 
 const NOT_ASKED = FILE_FLOW_VALUES_INITIAL_AXES.currentConfirmationState
@@ -328,6 +340,7 @@ export const emptyFileFlowValues: FileFlowValues = {
   openedFileName: null,
   droppedTaskNames: NO_TASK_NAMES,
   missingTaskNames: NO_TASK_NAMES,
+  exceptionDaysWithUnreadTimes: NO_EXCEPTION_DAYS,
   reportedCounts: NO_REPORTED_COUNTS,
 }
 
@@ -558,8 +571,10 @@ function onFlowSurfaceClosed(values: FileFlowValues, event: EventOf<'flowSurface
   const isReport = FILE_FLOW_VALUES_GUARDS.isImportReportSurface(event)
   const droppedTaskNames = isReport ? emptied(values.droppedTaskNames) : values.droppedTaskNames
   const missingTaskNames = isReport ? emptied(values.missingTaskNames) : values.missingTaskNames
+  const held = values.exceptionDaysWithUnreadTimes
+  const exceptionDaysWithUnreadTimes = isReport && held.length > 0 ? NO_EXCEPTION_DAYS : held
   const reportedCounts = isReport && values.reportedCounts.length > 0 ? NO_REPORTED_COUNTS : values.reportedCounts
-  const names = { droppedTaskNames, missingTaskNames, reportedCounts }
+  const names = { droppedTaskNames, missingTaskNames, exceptionDaysWithUnreadTimes, reportedCounts }
   if (!isChooser && !isReview) return combined(values, names, NO_EFFECTS)
   return combined(values, { ...names, currentFileOperationState: IDLE }, [{ type: 'discardIncomingDocument' }])
 }
@@ -578,6 +593,7 @@ function onDocumentOpenLanded(values: FileFlowValues, event: EventOf<'documentOp
   const names = {
     droppedTaskNames: event.droppedTaskNames,
     missingTaskNames: event.missingTaskNames,
+    exceptionDaysWithUnreadTimes: event.exceptionDaysWithUnreadTimes,
     reportedCounts: event.reportedCounts,
   }
   const moves = { openedFileName, currentFileOperationState, currentUnsavedEditsState, ...names }

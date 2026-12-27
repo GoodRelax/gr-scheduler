@@ -91,6 +91,7 @@ function landed(reportedCounts: unknown): SessionEvent {
     type: 'documentOpenLanded',
     droppedTaskNames: [],
     missingTaskNames: [],
+    exceptionDaysWithUnreadTimes: [],
     openedFileName: 'incoming.json',
     openChoice: 'merge',
     reportedCounts,

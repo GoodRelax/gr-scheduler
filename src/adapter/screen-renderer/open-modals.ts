@@ -30,6 +30,7 @@ import { displayLanguageOf } from './screen-renderer'
 import { confirmationAnswers, downloadPageAddress, questionCell, questionHeadMark, reasonHeadMark, reasonSurfaceWords, type HeadMarked } from './notices'
 import { assignmentWords, iconHint, iconLabel, keysWords } from './tooltips'
 import { dateText } from './table-window'
+import { defaultWorkingTimesText } from './holiday-settings'
 import { fixedFitSpanOf } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import iconRoster from './icon-roster.json'
 import exportFormats from './export-formats.json'
@@ -95,6 +96,17 @@ const IMPORT_REPORT_REASON = 'RS-50'
 
 const MISSING_TASKS_REASON = 'RS-73'
 
+const UNREAD_TIMES_REASON = 'RS-114'
+
+const DEFAULT_WORKING_TIMES_SLOT = '{defaultWorkingTimes}'
+
+// Spec: RS-114, IMPS-2117, WC-4
+// Why: a row is told by its start day as the date field of WC-4 shows it, and by its name when it has one.
+/** @purity pure */
+function exceptionDayLinesOf(readings: ScreenViewReadings): readonly string[] {
+  return (readings.exceptionDaysWithUnreadTimes ?? []).map((one) => [dateText(one.fromDate), one.name ?? ''].filter((part) => part !== '').join(' '))
+}
+
 // Spec: MG-14, U-62, RS-73
 // Why: a reason with no names has no words on the surface (MG-14 tells no zero count).
 /** @purity pure */
@@ -119,13 +131,15 @@ function reportLinesOf(readings: ScreenViewReadings, language: DisplayLanguage):
   const named: readonly ReportedReason[] = [
     { reason: IMPORT_REPORT_REASON, count: null, names: readings.droppedTaskNames ?? [] },
     { reason: MISSING_TASKS_REASON, count: null, names: readings.missingTaskNames ?? [] },
+    { reason: UNREAD_TIMES_REASON, count: null, names: exceptionDayLinesOf(readings) },
   ]
   const counted: readonly ReportedReason[] = (readings.reportedCounts ?? []).map((one) => ({ ...one, names: [] }))
   return [...named.filter((one) => one.names.length > 0), ...counted.filter((one) => (one.count ?? 0) > 0)]
     .sort((a, b) => PRINTED_REASON_ORDER.indexOf(a.reason) - PRINTED_REASON_ORDER.indexOf(b.reason))
     .map(/** @purity pure */ (one) => {
       const said = reasonSurfaceWords(one.reason, language)
-      return { ...one, ...reasonHeadMark(one.reason, language), text: said.text, nextStep: said.nextStep }
+      const text = said.text.replace(DEFAULT_WORKING_TIMES_SLOT, defaultWorkingTimesText(language))
+      return { ...one, ...reasonHeadMark(one.reason, language), text, nextStep: said.nextStep }
     })
 }
 
