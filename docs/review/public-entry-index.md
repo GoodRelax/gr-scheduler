@@ -2052,7 +2052,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `displayRatioOf` | entry | function | `src/entity/layout-engine/screen-regions/screen-regions.ts#displayRatioOf` | PI-35 | 表示の倍率から描く比を出す。 |
 | `displayScaleFractionOf` | entry | function | `src/entity/layout-engine/screen-regions/screen-regions.ts#displayScaleFractionOf` | PI-35 | 表示の倍率だけの比（`S-234`）であり、`S-236` を掛けない。 |
 | `drawnSettingsOf` | entry | function | `src/entity/layout-engine/screen-regions/screen-regions.ts#drawnSettingsOf` | PI-35 | 保存値と `SETTINGS_CONSTANTS` を合わせた 1 つの見方（`PI-2` の `DrawnSettings`）を作り、描く比を 1 度だけ掛けて返す。 |
-| `drawnTaskGroupPanelWidthOf` | entry | function | `src/entity/layout-engine/screen-regions/screen-regions.ts#drawnTaskGroupPanelWidthOf` | -- | function drawnTaskGroupPanelWidthOf(settings: DocumentSettings, taskGroupCount: number): number |
+| `drawnTaskGroupPanelWidthOf` | entry | function | `src/entity/layout-engine/screen-regions/screen-regions.ts#drawnTaskGroupPanelWidthOf` | PI-35 | タスクグループパネルを描く幅を出す —— 保存した幅に表示の倍率を掛けた値と、`S-79` の床と、頭の並びが要る幅（`IMPS-1253`）の大きい方。 |
 | `rectHoldsPoint` | entry | function | `src/entity/layout-engine/screen-regions/screen-regions.ts#rectHoldsPoint` | PI-35 | 矩形が点を含むか（左と上の縁は含み、右と下の縁は含まない）。 |
 | `regionAtPointer` | entry | function | `src/entity/layout-engine/screen-regions/screen-regions.ts#regionAtPointer` | PI-35 | ポインターがどの領域にあるか |
 | `RegionName` | entry | type | `src/entity/layout-engine/screen-regions/screen-regions.ts#RegionName` | -- | type RegionName = keyof ScreenRegions \| null |
@@ -3352,4 +3352,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の「元に戻す」が戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1437 name(s) leave through a public entry (778 of them published by table T-064), 1640 more are exported by a file and not by its entry.
+Totals: 1437 name(s) leave through a public entry (779 of them published by table T-064), 1640 more are exported by a file and not by its entry.
