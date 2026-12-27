@@ -46,7 +46,7 @@ function guideCursorModeAfter(values: ScreenValues, event: EventOf<'guideCursorE
 
 // Spec: SF-12, SF-15, SF-16, T-280, DC-1, DC-2, DC-9, FR-048, EL-16, EL-17, SJ-10, OP-17, S-65, S-66, IMPS-1503, IMPS-858, IMPS-859
 // Why: what the table cannot say for those events; the type lists exactly the parts the generated ScreenValuesTableParts needs for them.
-export const SCREEN_ARMING_AND_CURSORS_PARTS: TablePartsFor<ScreenValuesTableParts, ScreenArmingAndCursorsTableEvent> = {
+const ARMING_AND_CURSORS_PARTS: TablePartsFor<ScreenValuesTableParts, ScreenArmingAndCursorsTableEvent> = {
   carried: {
     // Why: a dualCursorPlaced cell stands only below `on` (T-280), so the state before the event is `on` there.
     /** @purity pure */
@@ -72,6 +72,12 @@ export const SCREEN_ARMING_AND_CURSORS_PARTS: TablePartsFor<ScreenValuesTablePar
   },
 }
 
+// Why: the skeleton builds every file's parts from the tools; these parts read none, so the one value is shared.
+/** @purity pure */
+export function screenArmingAndCursorsPartsOf(_tools: ScreenFileTools): TablePartsFor<ScreenValuesTableParts, ScreenArmingAndCursorsTableEvent> {
+  return ARMING_AND_CURSORS_PARTS
+}
+
 // Why: the press translation (screen-state-input.ts) carries shapeKind with taskShapeArmed and glyph with
 // milestoneShapeArmed every time; the carried fields are nullable only because the event table is generated whole (RVF-50).
 /** @purity pure */
@@ -89,7 +95,7 @@ export function screenArmingAndCursorHandlersOf(tools: ScreenFileTools) {
   // Why: the cells need no part (the shape and the glyph are the event's); only the refusal of a missing one stays by hand.
   /** @purity pure */
   function onArmEntryPressed(values: ScreenValues, event: EventOf<'armEntryPressed'>): ScreenStep {
-    return stepByTable(REGION_TABLE, SCREEN_ARMING_AND_CURSORS_PARTS, values, armEntryCarried(event))
+    return stepByTable(REGION_TABLE, ARMING_AND_CURSORS_PARTS, values, armEntryCarried(event))
   }
 
   return {

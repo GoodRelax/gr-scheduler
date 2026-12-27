@@ -29,7 +29,11 @@ export const SCREEN_DRAFTS_TABLE_EVENTS = [] as const satisfies readonly ScreenV
 export type ScreenDraftsTableEvent = EventOf<(typeof SCREEN_DRAFTS_TABLE_EVENTS)[number]>
 
 // Why: what the table cannot say for those events; the type lists exactly the parts the generated ScreenValuesTableParts needs for them.
-export const SCREEN_DRAFTS_PARTS: TablePartsFor<ScreenValuesTableParts, ScreenDraftsTableEvent> = { carried: {}, effects: {}, root: {} }
+// The parts are built from the tools (guards, shared steps), because this file reads no value of screen-values.ts.
+/** @purity pure */
+export function screenDraftsPartsOf(_tools: ScreenFileTools): TablePartsFor<ScreenValuesTableParts, ScreenDraftsTableEvent> {
+  return { carried: {}, effects: {}, root: {} }
+}
 
 /** @purity pure */
 export function screenDraftHandlersOf(tools: ScreenFileTools) {
