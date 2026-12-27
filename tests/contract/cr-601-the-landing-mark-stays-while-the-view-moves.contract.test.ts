@@ -1,4 +1,4 @@
-// CR-601 spec-only cases: which inputs keep the landing mark while the view moves, and which clear it.
+// File: cr-601-the-landing-mark-stays-while-the-view-moves.contract.test: CR-601 spec-only cases: which inputs keep the landing mark while the view moves, and which clear it.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

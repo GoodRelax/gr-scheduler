@@ -1,4 +1,4 @@
-// FR-068: each guide prompt in docs/guides/schedule-to-grs-json/ is the in-app prompt with its file names, and its worked example opens in GRS.
+// File: fr-068-the-guide-prompt-examples-open-in-grs.contract.test: FR-068: each guide prompt in docs/guides/schedule-to-grs-json/ is the in-app prompt with its file names, and its worked example opens in GRS.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

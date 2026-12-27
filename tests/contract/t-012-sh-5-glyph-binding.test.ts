@@ -1,4 +1,4 @@
-// Unit test: the join between SH-5's marks, milestoneShape's spellings, and T-109's palette rows.
+// File: t-012-sh-5-glyph-binding.test: Unit test: the join between SH-5's marks, milestoneShape's spellings, and T-109's palette rows.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

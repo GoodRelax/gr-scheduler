@@ -1,4 +1,4 @@
-// Unit tests: UF-47 single-html-shell.ts and UF-48 frame-loop.ts, driven through the frame loop.
+// File: uf-47-48.test: Unit tests: UF-47 single-html-shell.ts and UF-48 frame-loop.ts, driven through the frame loop.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

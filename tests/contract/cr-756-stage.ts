@@ -1,4 +1,4 @@
-// CR-756 spec-only stage: the manuscript, a document with timed plans on the default calendar, and a frame loop.
+// File: cr-756-stage: CR-756 spec-only stage: the manuscript, a document with timed plans on the default calendar, and a frame loop.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

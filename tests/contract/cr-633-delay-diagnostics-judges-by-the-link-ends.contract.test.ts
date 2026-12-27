@@ -1,4 +1,4 @@
-// Contract cases for CR-633: Delay Diagnosis judges by the two ends a link binds and by the remaining days.
+// File: cr-633-delay-diagnostics-judges-by-the-link-ends.contract.test: Contract cases for CR-633: Delay Diagnosis judges by the two ends a link binds and by the remaining days.
 
 import { describe, expect, it } from 'vitest'
 

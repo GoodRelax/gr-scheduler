@@ -1,4 +1,4 @@
-// DFC-2160: a range pick and a dependency end pick in the pinned band reach only what the band shows (FR-098, T-303 EL-1, T-023c SL-3).
+// File: dfc-2160-a-task-group-under-the-pinned-band-is-not-picked.test: DFC-2160: a range pick and a dependency end pick in the pinned band reach only what the band shows (FR-098, T-303 EL-1, T-023c SL-3).
 
 import { describe, expect, it } from 'vitest'
 

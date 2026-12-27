@@ -1,4 +1,4 @@
-// DFC-582: every IV- row of table T-220 has an entry in the dictionary section invariants.
+// File: dfc-582-every-invariant-row-has-a-dictionary-entry.test: DFC-582: every IV- row of table T-220 has an entry in the dictionary section invariants.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// CR-429: children read in any order across names, same-name order kept, written in the order pj15 declares.
+// File: cr-429-mr-1-mr-2-ex-10-child-order.test: CR-429: children read in any order across names, same-name order kept, written in the order pj15 declares.
 
 import { describe, expect, it } from 'vitest'
 

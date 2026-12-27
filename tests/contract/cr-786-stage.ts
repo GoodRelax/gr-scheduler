@@ -1,4 +1,4 @@
-// CR-786: the clauses, the commands, the undo bench and the panel helpers the cr-786-*.contract.test.ts files share.
+// File: cr-786-stage: CR-786: the clauses, the commands, the undo bench and the panel helpers the cr-786-*.contract.test.ts files share.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

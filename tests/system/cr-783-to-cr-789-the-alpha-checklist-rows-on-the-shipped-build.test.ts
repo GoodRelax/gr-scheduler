@@ -1,4 +1,4 @@
-// CR-783, CR-784, CR-786, CR-787, CR-788, CR-789 on the shipped build: the real-app steps of docs/review/user-checklist-2026-10-17.md.
+// File: cr-783-to-cr-789-the-alpha-checklist-rows-on-the-shipped-build.test: CR-783, CR-784, CR-786, CR-787, CR-788, CR-789 on the shipped build: the real-app steps of docs/review/user-checklist-2026-10-17.md.
 
 import { expect, test, type Page } from '@playwright/test'
 

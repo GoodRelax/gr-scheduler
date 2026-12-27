@@ -1,4 +1,4 @@
-// CR-920 C1 (IMPS-764, IV-14): an AI command's offset or fraction is converted to the time zone of the document it lands in.
+// File: cr-920-c1-imps-764-an-ai-command-date-time-is-converted.contract.test: CR-920 C1 (IMPS-764, IV-14): an AI command's offset or fraction is converted to the time zone of the document it lands in.
 
 import { describe, expect, it } from 'vitest'
 

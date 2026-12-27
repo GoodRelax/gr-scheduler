@@ -1,4 +1,4 @@
-// UF-244 unit tests: the browser tool of each OS and the answer of openPageInBrowser (AM-37, AV-24).
+// File: uf-244-default-browser.test: UF-244 unit tests: the browser tool of each OS and the answer of openPageInBrowser (AM-37, AV-24).
 
 import type { ChildProcess } from 'node:child_process'
 import { EventEmitter } from 'node:events'

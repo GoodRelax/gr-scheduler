@@ -1,4 +1,4 @@
-// CR-760 spec-only cases: the Task Type column (SQ-14, DT-9, FM-9) -- left of the task column, Milestone from Task.milestone, filtered, sorted Task first in both languages, fixed, in the Markdown, and never matched by the word
+// File: cr-760-c-the-task-type-column-in-four-tables.contract.test: CR-760 spec-only cases: the Task Type column (SQ-14, DT-9, FM-9) -- left of the task column, Milestone from Task.milestone, filtered, sorted Task first in both languages, fixed, in the Markdown, and never matched by the word
 
 import { describe, expect, it } from 'vitest'
 

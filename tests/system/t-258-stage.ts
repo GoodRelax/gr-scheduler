@@ -1,4 +1,4 @@
-// The documents and presses the t-258 / t-683 system cases share: a GRS JSON built from the startup template.
+// File: t-258-stage: The documents and presses the t-258 / t-683 system cases share: a GRS JSON built from the startup template.
 
 import { expect, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'

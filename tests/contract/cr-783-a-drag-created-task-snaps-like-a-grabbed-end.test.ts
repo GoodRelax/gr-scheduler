@@ -1,4 +1,4 @@
-// CR-783 spec-only cases: FR-001 table T-239 TC-6 / TC-10 -- a drag-created task reads its ends in the T-378 unit, like a grabbed end.
+// File: cr-783-a-drag-created-task-snaps-like-a-grabbed-end.test: CR-783 spec-only cases: FR-001 table T-239 TC-6 / TC-10 -- a drag-created task reads its ends in the T-378 unit, like a grabbed end.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

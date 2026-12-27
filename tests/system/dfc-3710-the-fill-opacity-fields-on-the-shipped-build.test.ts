@@ -1,4 +1,4 @@
-// DFC-3710 on the shipped build: the fill opacity fields of a comment box (PR-27) and a highlight box (PR-24), 100 = opaque.
+// File: dfc-3710-the-fill-opacity-fields-on-the-shipped-build.test: DFC-3710 on the shipped build: the fill opacity fields of a comment box (PR-27) and a highlight box (PR-24), 100 = opaque.
 
 import { expect, test, type Page } from '@playwright/test'
 

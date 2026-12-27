@@ -1,4 +1,4 @@
-// Shared mechanics of the @manual scenarios pressed on the shipped build (docs/spec/08-10-test.md section 8.1, SCN-64..SCN-81).
+// File: manual-scenarios-stage: Shared mechanics of the @manual scenarios pressed on the shipped build (docs/spec/08-10-test.md section 8.1, SCN-64..SCN-81).
 
 import { expect, type Page } from '@playwright/test'
 

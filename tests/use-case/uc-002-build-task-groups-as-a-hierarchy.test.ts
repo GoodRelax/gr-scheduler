@@ -1,4 +1,4 @@
-// Use-case test for UC-002 (build task groups as a hierarchy), table T-334 row VT-1.
+// File: uc-002-build-task-groups-as-a-hierarchy.test: Use-case test for UC-002 (build task groups as a hierarchy), table T-334 row VT-1.
 import { expect, test, type Page } from '@playwright/test'
 import { VIEWPORT, enableAgentApi, icon, launch, openByDrop, press, pressRowControl, readDocument, readSample, revealTaskGroup, taskGroupSelector, savedFiles, settle } from './uc-harness'
 

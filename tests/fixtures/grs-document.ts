@@ -1,4 +1,4 @@
-// The shared fixture for anything that reads or writes a `GRS JSON` document.
+// File: grs-document: The shared fixture for anything that reads or writes a `GRS JSON` document.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

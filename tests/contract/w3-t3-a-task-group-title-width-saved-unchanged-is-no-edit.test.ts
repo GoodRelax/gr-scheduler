@@ -1,4 +1,4 @@
-// W3 tester 3: FR-039 -- a divider release that saves the S-79 already stored does not count as rewriting the document.
+// File: w3-t3-a-task-group-title-width-saved-unchanged-is-no-edit.test: W3 tester 3: FR-039 -- a divider release that saves the S-79 already stored does not count as rewriting the document.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

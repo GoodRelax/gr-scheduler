@@ -1,4 +1,4 @@
-// CR-918 W2: the settings panel names changed outside the frozen GRS JSON contract (JDG-4827), so a document saved before the change opens with every value it saved.
+// File: cr-918-w2-a-saved-document-opens-after-the-settings-names-change.contract.test: CR-918 W2: the settings panel names changed outside the frozen GRS JSON contract (JDG-4827), so a document saved before the change opens with every value it saved.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

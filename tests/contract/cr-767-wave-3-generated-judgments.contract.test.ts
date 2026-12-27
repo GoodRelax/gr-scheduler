@@ -1,4 +1,4 @@
-// CR-767 wave 3 spec-only cases: each guard's judgment is generated from its manuscript condition (5.5, SD-3, RA-2, RA-3).
+// File: cr-767-wave-3-generated-judgments.contract.test: CR-767 wave 3 spec-only cases: each guard's judgment is generated from its manuscript condition (5.5, SD-3, RA-2, RA-3).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

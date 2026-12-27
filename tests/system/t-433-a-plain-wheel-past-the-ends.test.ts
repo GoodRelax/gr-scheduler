@@ -1,4 +1,4 @@
-// Table T-433 (FR-016) spec-only case on the shipped build: where a plain wheel (MK-1) lands past the top and the bottom (OPQ-1, provisional).
+// File: t-433-a-plain-wheel-past-the-ends.test: Table T-433 (FR-016) spec-only case on the shipped build: where a plain wheel (MK-1) lands past the top and the bottom (OPQ-1, provisional).
 
 import { expect, test, type Page } from '@playwright/test'
 

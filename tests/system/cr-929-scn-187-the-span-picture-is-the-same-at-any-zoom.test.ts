@@ -1,4 +1,4 @@
-// CR-929 SCN-187 on the built dist/index.html: a document with a fixed span exports the same picture at every browser zoom, OS scale and host text size (FR-025, IX-12, IX-13, S-655, S-656, DFC-3594).
+// File: cr-929-scn-187-the-span-picture-is-the-same-at-any-zoom.test: CR-929 SCN-187 on the built dist/index.html: a document with a fixed span exports the same picture at every browser zoom, OS scale and host text size (FR-025, IX-12, IX-13, S-655, S-656, DFC-3594).
 
 import { chromium, expect, test, type BrowserContext, type Page } from '@playwright/test'
 import { createHash } from 'node:crypto'

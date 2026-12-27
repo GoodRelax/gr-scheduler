@@ -1,4 +1,4 @@
-// CR-768 spec-only cases: the chooser of IC-2 offers the rows whose offered column says so, in the table order, and never IO-8; SX-2 follows the same set.
+// File: cr-768-ic-2-offers-the-rows-the-offered-column-says.contract.test: CR-768 spec-only cases: the chooser of IC-2 offers the rows whose offered column says so, in the table order, and never IO-8; SX-2 follows the same set.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

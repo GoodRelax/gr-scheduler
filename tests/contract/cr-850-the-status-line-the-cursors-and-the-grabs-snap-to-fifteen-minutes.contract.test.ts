@@ -1,4 +1,4 @@
-// CR-850 (spec-only): the five new MUST clauses of T-378, FR-046 and CU-3, each pressed against the shell, the panel or the label.
+// File: cr-850-the-status-line-the-cursors-and-the-grabs-snap-to-fifteen-minutes.contract.test: CR-850 (spec-only): the five new MUST clauses of T-378, FR-046 and CU-3, each pressed against the shell, the panel or the label.
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 

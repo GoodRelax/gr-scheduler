@@ -1,4 +1,4 @@
-// Pins what the spec asks of the notifications and the Confirmation the DOM surface draws (CR-439).
+// File: cr-439-notices-and-confirmation.test: Pins what the spec asks of the notifications and the Confirmation the DOM surface draws (CR-439).
 
 import { describe, expect, it } from 'vitest'
 

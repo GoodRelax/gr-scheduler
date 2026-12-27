@@ -1,4 +1,4 @@
-// CR-920 C1 (IMPS-764, IV-14, MG-15, BGQA111): every entrance converts a date-time once with convertedDateTimeOf.
+// File: cr-920-c1-imps-764-one-function-converts-every-date-time.contract.test: CR-920 C1 (IMPS-764, IV-14, MG-15, BGQA111): every entrance converts a date-time once with convertedDateTimeOf.
 
 import { join } from 'node:path'
 

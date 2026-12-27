@@ -1,4 +1,4 @@
-// T-429 spec-only cases: the progress line puts its vertices lane by lane, not one per task group, and takes the leftmost of a lane
+// File: t-429-progress-line-vertices-per-lane.contract.test: T-429 spec-only cases: the progress line puts its vertices lane by lane, not one per task group, and takes the leftmost of a lane
 
 import { describe, expect, it } from 'vitest'
 

@@ -1,4 +1,4 @@
-// CR-754 spec-only cases: FR-006 / FR-038 -- a panel item name wraps only at the break marks its dictionary word carries (DFC-2520).
+// File: cr-754-fr-006-fr-038-item-names-wrap-at-the-dictionary-break-marks.test: CR-754 spec-only cases: FR-006 / FR-038 -- a panel item name wraps only at the break marks its dictionary word carries (DFC-2520).
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// CR-760 spec-only cases: readSearchRows (AM-25) answers the marker without the diagnosis and Task.milestone, and its MCP description sends exact delay analysis to readDelayDiagnosis (AM-19)
+// File: cr-760-d-read-search-rows-does-no-diagnosis.contract.test: CR-760 spec-only cases: readSearchRows (AM-25) answers the marker without the diagnosis and Task.milestone, and its MCP description sends exact delay analysis to readDelayDiagnosis (AM-19)
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

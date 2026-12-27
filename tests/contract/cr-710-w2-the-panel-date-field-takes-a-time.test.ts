@@ -1,4 +1,4 @@
-// CR-710 wave 2 (spec-only): FR-158 TX-3 -- the properties panel date field is a date-and-time field while the time of day is shown.
+// File: cr-710-w2-the-panel-date-field-takes-a-time.test: CR-710 wave 2 (spec-only): FR-158 TX-3 -- the properties panel date field is a date-and-time field while the time of day is shown.
 
 import { describe, expect, it } from 'vitest'
 

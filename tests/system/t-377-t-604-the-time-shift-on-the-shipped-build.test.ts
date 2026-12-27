@@ -1,4 +1,4 @@
-// Spec-only cases of tables T-377 and T-604 on the shipped build: what the Time Shift (CM-98) rewrites, keeps, asks and refuses.
+// File: t-377-t-604-the-time-shift-on-the-shipped-build.test: Spec-only cases of tables T-377 and T-604 on the shipped build: what the Time Shift (CM-98) rewrites, keeps, asks and refuses.
 
 import { expect, test, type Page } from '@playwright/test'
 

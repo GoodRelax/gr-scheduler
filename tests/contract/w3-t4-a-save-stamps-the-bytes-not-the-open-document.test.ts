@@ -1,4 +1,4 @@
-// W3 tester 4: FR-101 table T-341 HS-11 -- the bytes a save writes carry the save time in AT-140; the open document keeps the AT-140 it was opened with.
+// File: w3-t4-a-save-stamps-the-bytes-not-the-open-document.test: W3 tester 4: FR-101 table T-341 HS-11 -- the bytes a save writes carry the save time in AT-140; the open document keeps the AT-140 it was opened with.
 
 import { describe, expect, it } from 'vitest'
 

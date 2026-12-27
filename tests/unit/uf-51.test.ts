@@ -1,4 +1,4 @@
-// Unit test: UF-51 `file-system-access-file-store.ts` -- the one FileStore implementation (FR-060, FR-087, IF-3).
+// File: uf-51.test: Unit test: UF-51 `file-system-access-file-store.ts` -- the one FileStore implementation (FR-060, FR-087, IF-3).
 
 import { beforeEach, describe, expect, it } from 'vitest'
 

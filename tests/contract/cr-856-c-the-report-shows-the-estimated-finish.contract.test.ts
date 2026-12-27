@@ -1,4 +1,4 @@
-// CR-856 item C (JDG-3477) spec-only contract: the Delay Diagnosis Report table gains the Estimated Finish column DT-10 between DT-6 and DT-7 (T-347, IMPS-639, RW-9, RW-10, DQ-1 / BD-1, S-636).
+// File: cr-856-c-the-report-shows-the-estimated-finish.contract.test: CR-856 item C (JDG-3477) spec-only contract: the Delay Diagnosis Report table gains the Estimated Finish column DT-10 between DT-6 and DT-7 (T-347, IMPS-639, RW-9, RW-10, DQ-1 / BD-1, S-636).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// CR-659 on the shipped build: T-349 BR-2 / BR-7 and S-462 -- the GRS mark's two margins, the divider's sides, the title's left edge.
+// File: cr-659-the-header-mark-margins-on-the-shipped-build.test: CR-659 on the shipped build: T-349 BR-2 / BR-7 and S-462 -- the GRS mark's two margins, the divider's sides, the title's left edge.
 
 import { existsSync } from 'node:fs'
 import { readRepoFile } from '../spec-files'

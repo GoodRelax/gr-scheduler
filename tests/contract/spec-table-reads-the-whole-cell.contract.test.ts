@@ -1,4 +1,4 @@
-// Contract tests: the spec-table reader reads whole cells, not the first code span.
+// File: spec-table-reads-the-whole-cell.contract.test: Contract tests: the spec-table reader reads whole cells, not the first code span.
 
 import { describe, expect, it } from 'vitest'
 

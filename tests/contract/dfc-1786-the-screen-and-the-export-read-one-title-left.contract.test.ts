@@ -1,4 +1,4 @@
-// DFC-1786: BR-2 / EP-1 -- the header the application builds from a document puts the Project Title at one left, and the screen and the export both read it.
+// File: dfc-1786-the-screen-and-the-export-read-one-title-left.contract.test: DFC-1786: BR-2 / EP-1 -- the header the application builds from a document puts the Project Title at one left, and the screen and the export both read it.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

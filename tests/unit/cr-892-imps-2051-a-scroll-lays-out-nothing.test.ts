@@ -1,4 +1,4 @@
-// CR-892 / IMPS-2051, LC-3, CE-1: the layout does not read the view place; a scroll or a pan alone keeps the laid-out document and only moves it.
+// File: cr-892-imps-2051-a-scroll-lays-out-nothing.test: CR-892 / IMPS-2051, LC-3, CE-1: the layout does not read the view place; a scroll or a pan alone keeps the laid-out document and only moves it.
 
 import { readFileSync } from 'node:fs'
 

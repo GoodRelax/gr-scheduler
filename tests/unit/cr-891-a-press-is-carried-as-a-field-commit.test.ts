@@ -1,4 +1,4 @@
-// Unit test: the press and change hands UF-107 lends to the Properties Panel entrances (CR-891).
+// File: cr-891-a-press-is-carried-as-a-field-commit.test: Unit test: the press and change hands UF-107 lends to the Properties Panel entrances (CR-891).
 
 import { describe, expect, it } from 'vitest'
 

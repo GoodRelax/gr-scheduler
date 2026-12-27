@@ -1,4 +1,4 @@
-// DFC-557 (spec-only): what the MSPDI codec reports is told as a notice (RS-15, or RS-96 since CR-870), never dropped.
+// File: dfc-557-mspdi-notices-are-told.contract.test: DFC-557 (spec-only): what the MSPDI codec reports is told as a notice (RS-15, or RS-96 since CR-870), never dropped.
 
 import { describe, expect, it } from 'vitest'
 

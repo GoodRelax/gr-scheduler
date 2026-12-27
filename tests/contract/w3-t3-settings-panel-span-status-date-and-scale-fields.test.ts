@@ -1,4 +1,4 @@
-// W3 tester 3: the export span, status date and display scale fields of the document settings panel.
+// File: w3-t3-settings-panel-span-status-date-and-scale-fields.test: W3 tester 3: the export span, status date and display scale fields of the document settings panel.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

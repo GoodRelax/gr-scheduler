@@ -1,4 +1,4 @@
-// Spec-only cases of table T-422 on the shipped build: the diagnosis runs in any state, and AM-31 takes the IC-107 and IC-168 paths.
+// File: t-422-the-diagnosis-runs-any-time-and-through-am-31.test: Spec-only cases of table T-422 on the shipped build: the diagnosis runs in any state, and AM-31 takes the IC-107 and IC-168 paths.
 
 import { expect, test, type Page } from '@playwright/test'
 

@@ -1,4 +1,4 @@
-// FR-020 table T-242 on the shipped build: the MSPDI dates stay zone-less local times while the watermark stamps UTC.
+// File: t-242-mspdi-dates-apart-from-the-watermark-more.test: FR-020 table T-242 on the shipped build: the MSPDI dates stay zone-less local times while the watermark stamps UTC.
 
 import { expect, test, type Browser } from '@playwright/test'
 

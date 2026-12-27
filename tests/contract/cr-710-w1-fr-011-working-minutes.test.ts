@@ -1,4 +1,4 @@
-// CR-710 wave 1 (spec-only): FR-011 and FR-012 count working minutes between instants; DV-8 counts them without the edge rule.
+// File: cr-710-w1-fr-011-working-minutes.test: CR-710 wave 1 (spec-only): FR-011 and FR-012 count working minutes between instants; DV-8 counts them without the edge rule.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// Use-case scenarios of UC-005 (record actuals) that uc-005-record-actuals.test.ts does not name, table T-334 row VT-1.
+// File: uc-005-record-actuals-scenarios.test: Use-case scenarios of UC-005 (record actuals) that uc-005-record-actuals.test.ts does not name, table T-334 row VT-1.
 import { expect, test, type Page } from '@playwright/test'
 import { VIEWPORT, dayAxis, dayNumber, drag, enableAgentApi, figureBox, launch, openByDrop, readDocument } from './uc-harness'
 import { displayRatioOf } from '../../src/entity/layout-engine/screen-regions/screen-regions'

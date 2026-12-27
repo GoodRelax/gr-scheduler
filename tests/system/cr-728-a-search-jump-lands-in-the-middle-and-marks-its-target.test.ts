@@ -1,4 +1,4 @@
-// CR-728 on the shipped build: a jump lands in the middle and marks its target (T-332 SJ-5, SJ-6, SJ-9, SJ-10; T-303 EL-17).
+// File: cr-728-a-search-jump-lands-in-the-middle-and-marks-its-target.test: CR-728 on the shipped build: a jump lands in the middle and marks its target (T-332 SJ-5, SJ-6, SJ-9, SJ-10; T-303 EL-17).
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { bare, specTable, unbroken } from '../contract/spec-table'

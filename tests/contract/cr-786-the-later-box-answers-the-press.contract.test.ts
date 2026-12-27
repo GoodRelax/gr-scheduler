@@ -1,4 +1,4 @@
-// CR-786 spec-only tests: where two boxes of one kind overlap, the one drawn in front (later in the array) answers (FR-019).
+// File: cr-786-the-later-box-answers-the-press.contract.test: CR-786 spec-only tests: where two boxes of one kind overlap, the one drawn in front (later in the array) answers (FR-019).
 
 import { afterEach, describe, expect, it } from 'vitest'
 

@@ -1,4 +1,4 @@
-// CR-551 JDG-407 (FT-1): a value chosen in the browser's color picker lands with no further input, swept live.
+// File: cr-551-a-picker-value-wakes-a-frame.test: CR-551 JDG-407 (FT-1): a value chosen in the browser's color picker lands with no further input, swept live.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

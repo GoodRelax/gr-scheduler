@@ -1,4 +1,4 @@
-// DFC-1291 spec-only cases: T-330 SV-7 -- the two date inputs of a column filter each carry the dictionary word ("from" / "until") as a label to their left.
+// File: dfc-1291-sv-7-each-date-input-of-a-column-filter-has-its-word-before-it.test: DFC-1291 spec-only cases: T-330 SV-7 -- the two date inputs of a column filter each carry the dictionary word ("from" / "until") as a label to their left.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

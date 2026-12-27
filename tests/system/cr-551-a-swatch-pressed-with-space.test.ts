@@ -1,4 +1,4 @@
-// CR-551 FT-1: a color swatch pressed with Space settles with no further pointer input, swept live.
+// File: cr-551-a-swatch-pressed-with-space.test: CR-551 FT-1: a color swatch pressed with Space settles with no further pointer input, swept live.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

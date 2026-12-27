@@ -1,4 +1,4 @@
-// CR-715: the Schedule Canvas's range starts at the App Header's lower edge; the element carrying its role is a drawing layer over the window.
+// File: cr-715-the-schedule-canvas-range-starts-below-the-app-header.contract.test: CR-715: the Schedule Canvas's range starts at the App Header's lower edge; the element carrying its role is a drawing layer over the window.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

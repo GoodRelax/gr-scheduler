@@ -1,4 +1,4 @@
-// CR-789 spec-only cases: while a task group is carried, a pointer move changes only the cues, never the rows; the cue layer is in front and the controls stay away (HF-15, HF-6, UZ-11).
+// File: cr-789-hf-15-a-pointer-move-changes-only-the-cues.contract.test: CR-789 spec-only cases: while a task group is carried, a pointer move changes only the cues, never the rows; the cue layer is in front and the controls stay away (HF-15, HF-6, UZ-11).
 
 import { describe, expect, it } from 'vitest'
 

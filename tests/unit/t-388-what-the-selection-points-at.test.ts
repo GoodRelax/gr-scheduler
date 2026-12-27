@@ -1,4 +1,4 @@
-// Table T-388 (FR-081): the selection holds only drawn tasks, read from docs/spec only and pressed on the shell bench.
+// File: t-388-what-the-selection-points-at.test: Table T-388 (FR-081): the selection holds only drawn tasks, read from docs/spec only and pressed on the shell bench.
 
 import { afterEach, describe, expect, it } from 'vitest'
 

@@ -1,4 +1,4 @@
-// CR-731 spec-only clauses: the MUST and MUST NOT sentences of FR-155, T-373 and T-340, copied byte for byte from docs/spec
+// File: cr-731-clauses: CR-731 spec-only clauses: the MUST and MUST NOT sentences of FR-155, T-373 and T-340, copied byte for byte from docs/spec
 
 export const FR_155_MACHINE_ROWS_APPLIED =
   '`GRS` は、修正案を、修正方法が「機械」の行を 表 T-373 の結びの順で当て終えた後の姿で作ること。'

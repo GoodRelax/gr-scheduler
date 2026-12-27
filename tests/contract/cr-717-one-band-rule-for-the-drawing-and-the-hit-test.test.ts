@@ -1,4 +1,4 @@
-// CR-717, DFC-2161: the drawing and the hit test read one rule for whether a dependency line sits in the pinned band (FR-098, T-303 EL-4, EL-19, PI-6).
+// File: cr-717-one-band-rule-for-the-drawing-and-the-hit-test.test: CR-717, DFC-2161: the drawing and the hit test read one rule for whether a dependency line sits in the pinned band (FR-098, T-303 EL-4, EL-19, PI-6).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

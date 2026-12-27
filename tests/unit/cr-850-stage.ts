@@ -1,4 +1,4 @@
-// CR-850 (spec-only) stage: one task in the first of two task groups, the scenes named after the rows of table T-378.
+// File: cr-850-stage: CR-850 (spec-only) stage: one task in the first of two task groups, the scenes named after the rows of table T-378.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

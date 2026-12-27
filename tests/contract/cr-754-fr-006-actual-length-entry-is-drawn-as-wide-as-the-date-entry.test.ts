@@ -1,4 +1,4 @@
-// CR-754 spec-only cases on the DRAWN panel: FR-006 -- the actual length entry (PR-5) is one non-wrapping line as wide as the date entry before it (DFC-2870).
+// File: cr-754-fr-006-actual-length-entry-is-drawn-as-wide-as-the-date-entry.test: CR-754 spec-only cases on the DRAWN panel: FR-006 -- the actual length entry (PR-5) is one non-wrapping line as wide as the date entry before it (DFC-2870).
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 

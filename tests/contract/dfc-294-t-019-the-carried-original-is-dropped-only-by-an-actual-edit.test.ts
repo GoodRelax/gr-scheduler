@@ -1,4 +1,4 @@
-// Contract tests: an imported ActualDuration is written back as carried until a person edits the task's actuals.
+// File: dfc-294-t-019-the-carried-original-is-dropped-only-by-an-actual-edit.test: Contract tests: an imported ActualDuration is written back as carried until a person edits the task's actuals.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

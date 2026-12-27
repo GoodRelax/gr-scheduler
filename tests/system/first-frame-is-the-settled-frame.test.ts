@@ -1,4 +1,4 @@
-// The first frame the shipped build draws must equal the settled frame (DFC-230).
+// File: first-frame-is-the-settled-frame.test: The first frame the shipped build draws must equal the settled frame (DFC-230).
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { existsSync } from 'node:fs'

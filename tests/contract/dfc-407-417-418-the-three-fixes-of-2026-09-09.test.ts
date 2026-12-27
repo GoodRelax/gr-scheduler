@@ -1,4 +1,4 @@
-// Contract tests: the marker stroke follows S-24, a milestone dummy keeps its own figure, and the write path judges the glyph.
+// File: dfc-407-417-418-the-three-fixes-of-2026-09-09.test: Contract tests: the marker stroke follows S-24, a milestone dummy keeps its own figure, and the write path judges the glyph.
 
 import { describe, expect, it } from 'vitest'
 

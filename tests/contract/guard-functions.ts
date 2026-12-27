@@ -1,4 +1,4 @@
-// Test-side bodies of the named functions of guardLanguage (state-machines.json), written from the specification.
+// File: guard-functions: Test-side bodies of the named functions of guardLanguage (state-machines.json), written from the specification.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

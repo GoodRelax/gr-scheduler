@@ -1,4 +1,4 @@
-// CR-920 wave C7 contract: the exception days an MSPDI file writes as WeekDay DayType 0 are read, counted once and written back (IMPS-2116).
+// File: cr-920-c7-the-exception-days-written-as-weekday-day-type-0.contract.test: CR-920 wave C7 contract: the exception days an MSPDI file writes as WeekDay DayType 0 are read, counted once and written back (IMPS-2116).
 
 import { describe, expect, it } from 'vitest'
 

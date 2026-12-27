@@ -1,4 +1,4 @@
-// DFC-4047: the units split from search-window-drawing.ts keep their answers: the fix cells, the filter menu's place and press, the table box.
+// File: dfc-4047-the-table-window-units-split-from-the-search-window.test: DFC-4047: the units split from search-window-drawing.ts keep their answers: the fix cells, the filter menu's place and press, the table box.
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 

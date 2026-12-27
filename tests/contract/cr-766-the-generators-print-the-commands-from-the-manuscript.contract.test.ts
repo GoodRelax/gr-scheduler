@@ -1,4 +1,4 @@
-// CR-766 spec-only tests: the command unions, table T-108 and the AM-7 input are printed from one manuscript and go red when they part.
+// File: cr-766-the-generators-print-the-commands-from-the-manuscript.contract.test: CR-766 spec-only tests: the command unions, table T-108 and the AM-7 input are printed from one manuscript and go red when they part.
 
 import { spawnSync } from 'node:child_process'
 import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'

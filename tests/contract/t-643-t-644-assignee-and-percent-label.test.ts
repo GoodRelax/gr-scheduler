@@ -1,4 +1,4 @@
-// DFC-3703 spec-only cases: FR-059 table T-643 (IMPS-919) and FR-090 table T-644 (IMPS-923) -- the label beside the bar.
+// File: t-643-t-644-assignee-and-percent-label.test: DFC-3703 spec-only cases: FR-059 table T-643 (IMPS-919) and FR-090 table T-644 (IMPS-923) -- the label beside the bar.
 
 import { describe, expect, it } from 'vitest'
 

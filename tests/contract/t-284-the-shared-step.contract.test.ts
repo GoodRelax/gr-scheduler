@@ -1,4 +1,4 @@
-// Contract test: table T-284 (the one-step shape every region shares) and table T-285 (adding a region).
+// File: t-284-the-shared-step.contract.test: Contract test: table T-284 (the one-step shape every region shares) and table T-285 (adding a region).
 
 import { existsSync } from 'node:fs'
 import { readRepoFile } from '../spec-files'

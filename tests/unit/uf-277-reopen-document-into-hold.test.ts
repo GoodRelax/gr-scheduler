@@ -1,4 +1,4 @@
-// UF-277 reopenDocumentIntoHold: a reopen reads the opened file again only while one is held, through the reopen route (OP-13).
+// File: uf-277-reopen-document-into-hold.test: UF-277 reopenDocumentIntoHold: a reopen reads the opened file again only while one is held, through the reopen route (OP-13).
 
 import { describe, expect, it } from 'vitest'
 

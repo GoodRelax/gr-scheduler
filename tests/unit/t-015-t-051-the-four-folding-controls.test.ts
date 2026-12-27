@@ -1,4 +1,4 @@
-// Unit tests: the four folding controls of a task group and the seven of the panel head.
+// File: t-015-t-051-the-four-folding-controls.test: Unit tests: the four folding controls of a task group and the seven of the panel head.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

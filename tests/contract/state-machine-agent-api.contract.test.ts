@@ -1,4 +1,4 @@
-// Contract test: table T-296 agentApiEnablingStateMachine and agentApiRelayLinkStateMachine (figure F-042) against advanceScreenSession.
+// File: state-machine-agent-api.contract.test: Contract test: table T-296 agentApiEnablingStateMachine and agentApiRelayLinkStateMachine (figure F-042) against advanceScreenSession.
 
 
 import { describe, expect, it } from 'vitest'

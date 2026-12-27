@@ -1,4 +1,4 @@
-// CR-690 spec-only cases: the task group panel width fields (table T-368), the settings face order (table T-369).
+// File: cr-690-the-task-group-title-width-fields-and-the-settings-face.test: CR-690 spec-only cases: the task group panel width fields (table T-368), the settings face order (table T-369).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

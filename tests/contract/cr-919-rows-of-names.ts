@@ -1,4 +1,4 @@
-// CR-919 (JDG-3285): the report names its findings, marks and walls; older cases count by the spec rows.
+// File: cr-919-rows-of-names: CR-919 (JDG-3285): the report names its findings, marks and walls; older cases count by the spec rows.
 
 // Spec: AV-25, T-310, T-311, T-312
 // Why: a literal copy of the AV-25 names, so a case that counts by rows does not lean on the product's own map.

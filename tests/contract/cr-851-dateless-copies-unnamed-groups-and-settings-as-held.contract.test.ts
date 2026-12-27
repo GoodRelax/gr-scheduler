@@ -1,4 +1,4 @@
-// CR-851 spec-only cases: a copy with no plan span, unnamed task groups, and the settings written as the document holds.
+// File: cr-851-dateless-copies-unnamed-groups-and-settings-as-held.contract.test: CR-851 spec-only cases: a copy with no plan span, unnamed task groups, and the settings written as the document holds.
 
 import { describe, expect, it } from 'vitest'
 

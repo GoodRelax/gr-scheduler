@@ -1,4 +1,4 @@
-// Contract tests: an edit after the diagnosis changes no reason of the open report (IMPS-556), and each fix row tells the finding it mends (FM-4).
+// File: cr-919-imps-556-fm-4-a-held-reason-keeps-its-words-and-each-fix-row-tells-its-own-finding.contract.test: Contract tests: an edit after the diagnosis changes no reason of the open report (IMPS-556), and each fix row tells the finding it mends (FM-4).
 
 import { describe, expect, it } from 'vitest'
 

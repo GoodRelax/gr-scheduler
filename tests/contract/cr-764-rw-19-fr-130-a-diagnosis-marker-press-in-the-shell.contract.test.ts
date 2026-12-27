@@ -1,4 +1,4 @@
-// CR-764 spec-only contract over the shell: a press on a diagnosis marker opens the report at its row, and IC-107 with the report closed runs the diagnosis again.
+// File: cr-764-rw-19-fr-130-a-diagnosis-marker-press-in-the-shell.contract.test: CR-764 spec-only contract over the shell: a press on a diagnosis marker opens the report at its row, and IC-107 with the report closed runs the diagnosis again.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

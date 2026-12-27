@@ -1,4 +1,4 @@
-// RVF-45 (BGQA87 question 2): the Agent API takes the id of a task group it makes from its wiring, and the Adapter reads no random value or clock itself (LR-5).
+// File: rvf-45-the-agent-api-takes-new-task-group-ids-from-its-wiring.test: RVF-45 (BGQA87 question 2): the Agent API takes the id of a task group it makes from its wiring, and the Adapter reads no random value or clock itself (LR-5).
 
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'

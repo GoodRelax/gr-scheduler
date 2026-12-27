@@ -1,4 +1,4 @@
-// DFC-2856: applyCommands (AM-7) refuses a command out of table T-108's shape as malformedRequest and leaves the document alone (FR-028, AG-9a).
+// File: dfc-2856-a-misshapen-command-bundle-is-refused.contract.test: DFC-2856: applyCommands (AM-7) refuses a command out of table T-108's shape as malformedRequest and leaves the document alone (FR-028, AG-9a).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

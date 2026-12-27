@@ -1,4 +1,4 @@
-// DFC-947: a chosen task whose plan is hidden and whose only drawn figure is the dummy still gets its dashed frame (SL-8, T-240).
+// File: dfc-947-sl-8-a-chosen-dummy-only-task-is-framed.test: DFC-947: a chosen task whose plan is hidden and whose only drawn figure is the dummy still gets its dashed frame (SL-8, T-240).
 
 import { describe, expect, it } from 'vitest'
 

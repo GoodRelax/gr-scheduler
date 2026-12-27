@@ -1,4 +1,4 @@
-// CR-690 spec-only cases: the fit span of FR-055 (table T-367), its fields, the fixed fit and the chooser line.
+// File: cr-690-the-fit-span-fields-and-the-fixed-fit.test: CR-690 spec-only cases: the fit span of FR-055 (table T-367), its fields, the fixed fit and the chooser line.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

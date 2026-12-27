@@ -1,4 +1,4 @@
-// CR-723 spec-only fixture: the text of a GRS JSON document with five tasks and three resources, reading nothing from src/ but the startup template.
+// File: cr-723-fixture: CR-723 spec-only fixture: the text of a GRS JSON document with five tasks and three resources, reading nothing from src/ but the startup template.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

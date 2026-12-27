@@ -1,4 +1,4 @@
-// CR-772 spec-only cases: one drag picks a gap by the rows' midpoints and a depth by the sideways travel (HF-15, UF-97).
+// File: cr-772-hf-15-one-drag-sets-the-gap-and-the-depth.contract.test: CR-772 spec-only cases: one drag picks a gap by the rows' midpoints and a depth by the sideways travel (HF-15, UF-97).
 
 import { describe, expect, it } from 'vitest'
 

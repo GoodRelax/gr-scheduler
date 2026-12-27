@@ -1,4 +1,4 @@
-// Contract tests: the settings face shows two-line zone names and their list, RN-3's joined edge rows, and the WH-1 word.
+// File: cr-787-the-settings-face-narrows-with-two-line-names.test: Contract tests: the settings face shows two-line zone names and their list, RN-3's joined edge rows, and the WH-1 word.
 
 import { describe, expect, it } from 'vitest'
 

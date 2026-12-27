@@ -1,4 +1,4 @@
-// Use-case test for UC-011 (save the document and hand it out), table T-334 row VT-1.
+// File: uc-011-save-and-hand-out-the-document.test: Use-case test for UC-011 (save the document and hand it out), table T-334 row VT-1.
 import { expect, test, type Page } from '@playwright/test'
 import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
 import { VIEWPORT, answerConfirmation, drag, enableAgentApi, launch, openByDrop, press, readDocument, savedFiles, settle } from './uc-harness'

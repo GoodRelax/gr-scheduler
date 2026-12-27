@@ -1,4 +1,4 @@
-// RVF-61: one day serial in calendar-day.ts; the layout, the renderer and the input read it and agree with it.
+// File: rvf-61-one-day-serial.test: RVF-61: one day serial in calendar-day.ts; the layout, the renderer and the input read it and agree with it.
 
 import { describe, expect, it } from 'vitest'
 

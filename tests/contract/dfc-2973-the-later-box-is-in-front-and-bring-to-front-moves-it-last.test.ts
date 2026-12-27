@@ -1,4 +1,4 @@
-// DFC-2973 spec-only cases: boxes of one kind are drawn later-in-document-order in front and the front-most answers a press first (FR-019, T-020 ZO-9 / ZO-14); the PR-48 / PR-49 entrances run CM-100 / CM-101, which move the box to the end of its order, and one undo restores it.
+// File: dfc-2973-the-later-box-is-in-front-and-bring-to-front-moves-it-last.test: DFC-2973 spec-only cases: boxes of one kind are drawn later-in-document-order in front and the front-most answers a press first (FR-019, T-020 ZO-9 / ZO-14); the PR-48 / PR-49 entrances run CM-100 / CM-101, which move the box to the end of its order, and one undo restores it.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

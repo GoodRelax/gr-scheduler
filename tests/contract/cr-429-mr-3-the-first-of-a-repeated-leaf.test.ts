@@ -1,4 +1,4 @@
-// CR-429: a leaf that arrives twice under one parent is read once, the first, and the rest are counted for RS-60.
+// File: cr-429-mr-3-the-first-of-a-repeated-leaf.test: CR-429: a leaf that arrives twice under one parent is read once, the first, and the rest are counted for RS-60.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

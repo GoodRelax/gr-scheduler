@@ -1,4 +1,4 @@
-// CR-915 wave B spec-only cases: RP-1 spares a successor's label, LP-7 weighs the drawn diamonds, IMPS-2106 measures from the halo.
+// File: cr-915-wave-b-lines-clear-of-markers-and-labels.contract.test: CR-915 wave B spec-only cases: RP-1 spares a successor's label, LP-7 weighs the drawn diamonds, IMPS-2106 measures from the halo.
 
 import { afterEach, describe, expect, it } from 'vitest'
 

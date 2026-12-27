@@ -1,4 +1,4 @@
-// W3 spec-only cases on the shipped build: FR-022 table MG-14 -- a landed merge tells what it overwrote (RS-71), kept (RS-72) and missed (RS-73).
+// File: w3-t1-an-applied-merge-tells-its-rows.test: W3 spec-only cases on the shipped build: FR-022 table MG-14 -- a landed merge tells what it overwrote (RS-71), kept (RS-72) and missed (RS-73).
 
 import { expect, test, type Page } from '@playwright/test'
 import { readRepoFile } from '../spec-files'

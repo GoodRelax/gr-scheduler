@@ -1,4 +1,4 @@
-// CR-611 spec-only tests: SK-25 / FR-095 / table T-342 -- N asks, then replaces the document with the empty document.
+// File: cr-611-sk-25-fr-095-n-starts-an-empty-document.test: CR-611 spec-only tests: SK-25 / FR-095 / table T-342 -- N asks, then replaces the document with the empty document.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// Use-case test for UC-015 (find the source of delays), table T-334 row VT-1: the scenarios SCN-58 .. SCN-63.
+// File: uc-015-find-the-source-of-delays.test: Use-case test for UC-015 (find the source of delays), table T-334 row VT-1: the scenarios SCN-58 .. SCN-63.
 import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'

@@ -1,4 +1,4 @@
-// CR-699: a written GRS JSON opens with "$schema", its version is semver (CR-905), the schema holds the ledger.
+// File: cr-699-the-grs-json-carries-its-schema-address-and-version-instant.contract.test: CR-699: a written GRS JSON opens with "$schema", its version is semver (CR-905), the schema holds the ledger.
 
 import { existsSync } from 'node:fs'
 import { readRepoFile } from '../spec-files'

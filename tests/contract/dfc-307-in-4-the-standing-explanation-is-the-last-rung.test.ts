@@ -1,4 +1,4 @@
-// Contract tests: Esc puts a standing explanation away as the last rung before full screen.
+// File: dfc-307-in-4-the-standing-explanation-is-the-last-rung.test: Contract tests: Esc puts a standing explanation away as the last rung before full screen.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

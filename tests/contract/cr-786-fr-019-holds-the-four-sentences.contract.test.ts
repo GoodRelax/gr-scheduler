@@ -1,4 +1,4 @@
-// CR-786 spec-only tests: FR-019 holds the four sentences CR-786 added, and its MUST clause is quoted whole.
+// File: cr-786-fr-019-holds-the-four-sentences.contract.test: CR-786 spec-only tests: FR-019 holds the four sentences CR-786 added, and its MUST clause is quoted whole.
 
 import { describe, expect, it } from 'vitest'
 

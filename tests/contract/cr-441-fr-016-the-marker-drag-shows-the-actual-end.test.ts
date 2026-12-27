@@ -1,4 +1,4 @@
-// FR-016: while the progress marker of table T-270 PE-8 is dragged, the actual end it will put is drawn.
+// File: cr-441-fr-016-the-marker-drag-shows-the-actual-end.test: FR-016: while the progress marker of table T-270 PE-8 is dragged, the actual end it will put is drawn.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

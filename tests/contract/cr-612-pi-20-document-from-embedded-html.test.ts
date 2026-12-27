@@ -1,4 +1,4 @@
-// CR-612 spec-only tests: PI-20 documentFromEmbeddedHtml and OP-12 -- a single .html is read without a DOM, in FR-067's order.
+// File: cr-612-pi-20-document-from-embedded-html.test: CR-612 spec-only tests: PI-20 documentFromEmbeddedHtml and OP-12 -- a single .html is read without a DOM, in FR-067's order.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

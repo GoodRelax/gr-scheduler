@@ -1,4 +1,4 @@
-// Table T-389 (FR-032) on the shell bench: what a deletion asks, lists, tells and leaves, read from docs/spec only.
+// File: t-389-deletion-rows.test: Table T-389 (FR-032) on the shell bench: what a deletion asks, lists, tells and leaves, read from docs/spec only.
 
 import { afterEach, describe, expect, it } from 'vitest'
 

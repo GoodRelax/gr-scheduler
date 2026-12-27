@@ -1,4 +1,4 @@
-// UF-123 session-effects.ts: runSessionEffects hands effects on in order, EffectRunners asks for every kind, unwiredEffect throws.
+// File: uf-123-session-effects.test: UF-123 session-effects.ts: runSessionEffects hands effects on in order, EffectRunners asks for every kind, unwiredEffect throws.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

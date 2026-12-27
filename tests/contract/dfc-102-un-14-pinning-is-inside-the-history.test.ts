@@ -1,4 +1,4 @@
-// Unit tests for pinning's UN-14 half, table T-027, via ApplyDocumentChange.
+// File: dfc-102-un-14-pinning-is-inside-the-history.test: Unit tests for pinning's UN-14 half, table T-027, via ApplyDocumentChange.
 
 // Why: some cases here are red on purpose -- the build still files pinning
 // under UN-16 while table T-027 moved it to UN-14 (CR-277); see DFC-102.

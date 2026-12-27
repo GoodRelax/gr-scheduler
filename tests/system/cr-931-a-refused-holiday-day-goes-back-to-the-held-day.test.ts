@@ -1,4 +1,4 @@
-// Spec-only case of WC-4 on the shipped build: a day the Holiday Settings list refuses goes back to the day the field held, and RS-87 is told.
+// File: cr-931-a-refused-holiday-day-goes-back-to-the-held-day.test: Spec-only case of WC-4 on the shipped build: a day the Holiday Settings list refuses goes back to the day the field held, and RS-87 is told.
 
 import { expect, test, type Page } from '@playwright/test'
 

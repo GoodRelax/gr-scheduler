@@ -1,4 +1,4 @@
-// CR-851 spec-only cases: the beta palette names draw their T-294 colours, an unknown name is refused, and no ruler size rows.
+// File: cr-851-palette-names-and-no-ruler-rows.contract.test: CR-851 spec-only cases: the beta palette names draw their T-294 colours, an unknown name is refused, and no ruler size rows.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

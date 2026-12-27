@@ -1,4 +1,4 @@
-// CR-645: reading a GRS JSON recounts percentComplete from the dates and tells RS-52; MSPDI keeps its value (FR-012, FR-021).
+// File: cr-645-a-grs-json-read-recounts-the-percent-complete.test: CR-645: reading a GRS JSON recounts percentComplete from the dates and tells RS-52; MSPDI keeps its value (FR-012, FR-021).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

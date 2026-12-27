@@ -1,4 +1,4 @@
-// Unit tests: the DOM input source (UF-50) turns browser events into human inputs.
+// File: uf-50.test: Unit tests: the DOM input source (UF-50) turns browser events into human inputs.
 
 import { describe, expect, it } from 'vitest'
 

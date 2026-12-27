@@ -1,4 +1,4 @@
-// CR-918: a document started from the startup template shares no id with the template or with another such one.
+// File: cr-918-scn-176-a-document-started-from-the-template-shares-no-id.test: CR-918: a document started from the startup template shares no id with the template or with another such one.
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'

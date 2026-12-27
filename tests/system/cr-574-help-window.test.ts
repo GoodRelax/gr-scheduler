@@ -1,4 +1,4 @@
-// CR-574 section 9 items 1-11 and 9a, with CR-575 item 5a, on the shipped build: the help as an ordinary window with its own language.
+// File: cr-574-help-window.test: CR-574 section 9 items 1-11 and 9a, with CR-575 item 5a, on the shipped build: the help as an ordinary window with its own language.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { readRepoFile } from '../spec-files'

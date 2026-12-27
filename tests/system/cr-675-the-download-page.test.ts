@@ -1,4 +1,4 @@
-// CR-675 spec-only tests: the download page of S-350 (docs/download/index.html), read as a black box against design-mcp-relay.md section 6.
+// File: cr-675-the-download-page.test: CR-675 spec-only tests: the download page of S-350 (docs/download/index.html), read as a black box against design-mcp-relay.md section 6.
 
 import { createHash } from 'node:crypto'
 import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'

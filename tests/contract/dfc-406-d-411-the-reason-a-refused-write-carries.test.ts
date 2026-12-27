@@ -1,4 +1,4 @@
-// Contract tests: on UF-48, a refused write is told its own row of table T-233, not RS-10.
+// File: dfc-406-d-411-the-reason-a-refused-write-carries.test: Contract tests: on UF-48, a refused write is told its own row of table T-233, not RS-10.
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the fake surface and the dictionary are read as loose shapes */
 

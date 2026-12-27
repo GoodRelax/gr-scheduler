@@ -1,4 +1,4 @@
-// Unit tests: the shipped startup template draws its task group hierarchy on its very first frame.
+// File: fr-027-startup-shows-its-depth.test: Unit tests: the shipped startup template draws its task group hierarchy on its very first frame.
 
 import { describe, expect, it } from 'vitest'
 import { readRepoFile } from '../spec-files'

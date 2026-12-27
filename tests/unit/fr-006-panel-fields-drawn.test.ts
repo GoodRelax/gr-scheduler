@@ -1,4 +1,4 @@
-// Unit tests: what one Properties Panel field draws -- room for its value, and its chooser.
+// File: fr-006-panel-fields-drawn.test: Unit tests: what one Properties Panel field draws -- room for its value, and its chooser.
 
 import { describe, expect, it } from 'vitest'
 

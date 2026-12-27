@@ -1,4 +1,4 @@
-// CR-894 (IMPS-2072): a label pulled to the left edge of the Task Group Lanes answers a press where it is drawn.
+// File: cr-894-a-pulled-label-answers-a-press.contract.test: CR-894 (IMPS-2072): a label pulled to the left edge of the Task Group Lanes answers a press where it is drawn.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// CR-721 on the shipped build: a filtered column's heading is painted S-183 with S-146 ink, a sorted one is not, and IC-153 takes filters and sort away and nothing else (T-330 SV-7, SV-1).
+// File: cr-721-sv-7-ic-153-the-green-heading-and-the-clear-entry.test: CR-721 on the shipped build: a filtered column's heading is painted S-183 with S-146 ink, a sorted one is not, and IC-153 takes filters and sort away and nothing else (T-330 SV-7, SV-1).
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { bare, specTable } from '../contract/spec-table'

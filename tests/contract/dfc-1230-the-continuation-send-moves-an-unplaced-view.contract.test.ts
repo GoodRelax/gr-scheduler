@@ -1,4 +1,4 @@
-// DFC-1230: one still click on the continuation mark sends a view whose document stores no place (T-303 EL-11 / EL-12 / EL-16, T-270 PE-12, T-024a OP-10).
+// File: dfc-1230-the-continuation-send-moves-an-unplaced-view.contract.test: DFC-1230: one still click on the continuation mark sends a view whose document stores no place (T-303 EL-11 / EL-12 / EL-16, T-270 PE-12, T-024a OP-10).
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

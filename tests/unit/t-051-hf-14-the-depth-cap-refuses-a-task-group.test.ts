@@ -1,4 +1,4 @@
-// Unit tests: an add-child press at the depth cap is drawn faint and refused (HF-14).
+// File: t-051-hf-14-the-depth-cap-refuses-a-task-group.test: Unit tests: an add-child press at the depth cap is drawn faint and refused (HF-14).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

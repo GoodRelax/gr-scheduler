@@ -1,4 +1,4 @@
-// UF-165 tellUnlisted: the notices an MSPDI codec words for a reader are told as RS-15, with the count only when there are several (IMPS-1126).
+// File: uf-165-tell-unlisted.test: UF-165 tellUnlisted: the notices an MSPDI codec words for a reader are told as RS-15, with the count only when there are several (IMPS-1126).
 
 import { describe, expect, it } from 'vitest'
 

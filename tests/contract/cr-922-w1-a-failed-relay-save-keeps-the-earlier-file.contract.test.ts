@@ -1,4 +1,4 @@
-// CR-922 W1: every step of GRS Relay's overwrite is made to fail, and the earlier content is still there (NFR-017, IMPS-2112).
+// File: cr-922-w1-a-failed-relay-save-keeps-the-earlier-file.contract.test: CR-922 W1: every step of GRS Relay's overwrite is made to fail, and the earlier content is still there (NFR-017, IMPS-2112).
 
 import { createHash, randomBytes } from 'node:crypto'
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'

@@ -1,4 +1,4 @@
-// Contract test: the owner column of table T-075, read as a function.
+// File: cr-435-every-requirement-names-a-unit.contract.test: Contract test: the owner column of table T-075, read as a function.
 
 import { existsSync } from 'node:fs'
 import { readRepoFile } from '../spec-files'

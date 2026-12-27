@@ -1,4 +1,4 @@
-// The default of one documentSettings key, assembled from the generated defaults the tables T-201 .. T-205 hold.
+// File: setting-default: The default of one documentSettings key, assembled from the generated defaults the tables T-201 .. T-205 hold.
 
 import { SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
 

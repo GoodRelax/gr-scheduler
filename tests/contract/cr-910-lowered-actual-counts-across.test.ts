@@ -1,4 +1,4 @@
-// CR-910 / OC-6, SCN-163 .. SCN-165: the part of a lowered actual that leaves its plan counts across in the stacking.
+// File: cr-910-lowered-actual-counts-across.test: CR-910 / OC-6, SCN-163 .. SCN-165: the part of a lowered actual that leaves its plan counts across in the stacking.
 
 import { describe, expect, it } from 'vitest'
 

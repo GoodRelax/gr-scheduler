@@ -1,4 +1,4 @@
-// CR-786 spec-only tests: SQ-9 and SJ-6 read the date where a snapped tip stands now, not the copy taken at snap time (FR-019).
+// File: cr-786-a-snapped-tip-is-searched-where-it-stands.contract.test: CR-786 spec-only tests: SQ-9 and SJ-6 read the date where a snapped tip stands now, not the copy taken at snap time (FR-019).
 
 import { describe, expect, it } from 'vitest'
 

@@ -1,4 +1,4 @@
-// Spec-only cases of table T-608 on the shipped build: a task shape is never narrower than the S-49 floor, and no count draws all.
+// File: t-608-the-shape-floor-and-no-draw-all-count.test: Spec-only cases of table T-608 on the shipped build: a task shape is never narrower than the S-49 floor, and no count draws all.
 
 import { expect, test, type Page } from '@playwright/test'
 

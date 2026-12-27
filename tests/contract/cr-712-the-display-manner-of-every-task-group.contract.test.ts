@@ -1,4 +1,4 @@
-// CR-712 wave 2 spec-only cases: the display column of tables T-233 / T-234 decides how each reason and question shows.
+// File: cr-712-the-display-manner-of-every-task-group.contract.test: CR-712 wave 2 spec-only cases: the display column of tables T-233 / T-234 decides how each reason and question shows.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

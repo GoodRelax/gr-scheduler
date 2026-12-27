@@ -1,4 +1,4 @@
-// Unit tests: adding a task group at level 0 unfolds a folded level 0 by one level only.
+// File: t-051-hf-17-unfolds-segment-zero-by-one-level.test: Unit tests: adding a task group at level 0 unfolds a folded level 0 by one level only.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

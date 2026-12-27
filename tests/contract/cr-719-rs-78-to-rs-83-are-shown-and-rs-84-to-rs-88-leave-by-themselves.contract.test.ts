@@ -1,4 +1,4 @@
-// CR-719 spec-only cases: RS-78 to RS-83 are shown until dismissed and RS-84 to RS-88 leave after S-542, as the display column of table T-233 says (FR-076, NT-2).
+// File: cr-719-rs-78-to-rs-83-are-shown-and-rs-84-to-rs-88-leave-by-themselves.contract.test: CR-719 spec-only cases: RS-78 to RS-83 are shown until dismissed and RS-84 to RS-88 leave after S-542, as the display column of table T-233 says (FR-076, NT-2).
 
 import { describe, expect, it } from 'vitest'
 

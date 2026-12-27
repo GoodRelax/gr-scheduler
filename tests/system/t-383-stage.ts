@@ -1,4 +1,4 @@
-// Spec-only stage for tables T-381 .. T-385 and T-609 .. T-628 on the shipped build: a W3 fixture document, its figures and colors.
+// File: t-383-stage: Spec-only stage for tables T-381 .. T-385 and T-609 .. T-628 on the shipped build: a W3 fixture document, its figures and colors.
 
 import { expect, type Browser, type Page } from '@playwright/test'
 import { bare, specTable } from '../contract/spec-table'

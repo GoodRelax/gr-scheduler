@@ -1,4 +1,4 @@
-// DFC-3859 spec-only tests: the stages receiveInput spends one input in (FT-1, table T-283) keep the order the removed Trap comments (1)..(8) named; a swap of two stages turns a case red.
+// File: dfc-3859-the-stages-of-one-input-keep-their-order.test: DFC-3859 spec-only tests: the stages receiveInput spends one input in (FT-1, table T-283) keep the order the removed Trap comments (1)..(8) named; a swap of two stages turns a case red.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

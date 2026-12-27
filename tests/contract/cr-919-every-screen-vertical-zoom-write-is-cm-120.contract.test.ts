@@ -1,4 +1,4 @@
-// CR-919: every screen write of the vertical zoom goes through CM-120, counted over src/ and run on the scroll place.
+// File: cr-919-every-screen-vertical-zoom-write-is-cm-120.contract.test: CR-919: every screen write of the vertical zoom goes through CM-120, counted over src/ and run on the scroll place.
 
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'

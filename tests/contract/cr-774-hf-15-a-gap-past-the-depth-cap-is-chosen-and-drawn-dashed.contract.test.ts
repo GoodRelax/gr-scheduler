@@ -1,4 +1,4 @@
-// CR-774 spec-only cases: the depth cap bounds the grabbed task group alone; a gap that puts its descendants past the cap is chosen, and its line is drawn dashed (HF-15, FR-004, HM-3a).
+// File: cr-774-hf-15-a-gap-past-the-depth-cap-is-chosen-and-drawn-dashed.contract.test: CR-774 spec-only cases: the depth cap bounds the grabbed task group alone; a gap that puts its descendants past the cap is chosen, and its line is drawn dashed (HF-15, FR-004, HM-3a).
 
 import { describe, expect, it } from 'vitest'
 

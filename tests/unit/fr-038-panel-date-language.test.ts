@@ -1,4 +1,4 @@
-// Unit tests: the screen language reaches the date controls of the Properties Panel.
+// File: fr-038-panel-date-language.test: Unit tests: the screen language reaches the date controls of the Properties Panel.
 
 import { describe, expect, it } from 'vitest'
 

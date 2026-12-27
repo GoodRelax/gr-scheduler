@@ -1,4 +1,4 @@
-// CR-646 X-1..X-4: what the shell and the use cases write when a person or a command moves a date (T-350, FR-054).
+// File: cr-646-edits-write-side-times.test: CR-646 X-1..X-4: what the shell and the use cases write when a person or a command moves a date (T-350, FR-054).
 
 import { afterEach, describe, expect, it } from 'vitest'
 

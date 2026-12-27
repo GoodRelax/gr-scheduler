@@ -1,4 +1,4 @@
-// CR-768 spec-only cases: the copies of table T-024 and T-229 in src are generated, equal the tables, and a planted drift is caught by the generators.
+// File: cr-768-the-hand-copies-are-generated-and-drift-is-caught.contract.test: CR-768 spec-only cases: the copies of table T-024 and T-229 in src are generated, equal the tables, and a planted drift is caught by the generators.
 
 import { spawnSync } from 'node:child_process'
 import { cpSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'

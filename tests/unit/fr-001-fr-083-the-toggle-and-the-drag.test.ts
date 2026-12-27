@@ -1,4 +1,4 @@
-// Unit tests: the palette entrance is a toggle, and a bar-shaped task needs a drag.
+// File: fr-001-fr-083-the-toggle-and-the-drag.test: Unit tests: the palette entrance is a toggle, and a bar-shaped task needs a drag.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// Table T-685 (FR-038) spec-only cases on the shipped build: the screen language is not saved in the document, and a start reads the last choice.
+// File: t-685-the-screen-language-stays-out-of-the-document.test: Table T-685 (FR-038) spec-only cases on the shipped build: the screen language is not saved in the document, and a start reads the last choice.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 

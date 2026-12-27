@@ -1,4 +1,4 @@
-// CR-565: a GRS JSON is written to this build's own schema and read for what that schema knows (FR-024, OP-6, FR-073).
+// File: cr-565-a-grs-json-is-written-to-its-own-schema.test: CR-565: a GRS JSON is written to this build's own schema and read for what that schema knows (FR-024, OP-6, FR-073).
 
 import { afterEach, describe, expect, it } from 'vitest'
 

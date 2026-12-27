@@ -1,4 +1,4 @@
-// DFC-2260 spec-only cases: FR-029 / T-280 -- while U-56 or U-61 awaits its answer, the palette entrances that would only be refused with RS-27 (IC-62, and IC-41 while the watermark shows) are drawn faint; pressing one tells RS-27 and changes no surface.
+// File: dfc-2260-fr-029-the-palette-entrances-fade-while-an-open-road-surface-awaits.test: DFC-2260 spec-only cases: FR-029 / T-280 -- while U-56 or U-61 awaits its answer, the palette entrances that would only be refused with RS-27 (IC-62, and IC-41 while the watermark shows) are drawn faint; pressing one tells RS-27 and changes no surface.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

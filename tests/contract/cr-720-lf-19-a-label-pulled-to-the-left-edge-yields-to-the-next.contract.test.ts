@@ -1,4 +1,4 @@
-// CR-720: the three MUST / MUST NOT sentences that decide where a ruler label stands.
+// File: cr-720-lf-19-a-label-pulled-to-the-left-edge-yields-to-the-next.contract.test: CR-720: the three MUST / MUST NOT sentences that decide where a ruler label stands.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

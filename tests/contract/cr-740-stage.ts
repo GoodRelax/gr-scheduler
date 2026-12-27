@@ -1,4 +1,4 @@
-// CR-740 spec-only stage: one shell with its surfaces swapped, a press on any T-109 entrance, and the empty ground of T-071a CE-5 (IMPS-2082).
+// File: cr-740-stage: CR-740 spec-only stage: one shell with its surfaces swapped, a press on any T-109 entrance, and the empty ground of T-071a CE-5 (IMPS-2082).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

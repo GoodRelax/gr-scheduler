@@ -1,4 +1,4 @@
-// CR-386 / FR-002 / DFC-605: planned dates written after the name label, switched by IC-103.
+// File: cr-386-ic-103-planned-dates-beside-the-name.test: CR-386 / FR-002 / DFC-605: planned dates written after the name label, switched by IC-103.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

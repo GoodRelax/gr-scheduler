@@ -1,4 +1,4 @@
-// Contract cases for DFC-2228: a GRS JSON document without the export span keys opens (OP-6).
+// File: dfc-2228-a-document-without-the-export-span-opens.contract.test: Contract cases for DFC-2228: a GRS JSON document without the export span keys opens (OP-6).
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

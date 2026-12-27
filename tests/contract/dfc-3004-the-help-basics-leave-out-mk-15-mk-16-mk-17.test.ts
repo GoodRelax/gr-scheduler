@@ -1,4 +1,4 @@
-// DFC-3004 spec-only cases: FR-036 -- of table T-023 the Help lists MK-2, MK-5 and MK-7 only, and not MK-15, MK-16 or MK-17 (learned by touching).
+// File: dfc-3004-the-help-basics-leave-out-mk-15-mk-16-mk-17.test: DFC-3004 spec-only cases: FR-036 -- of table T-023 the Help lists MK-2, MK-5 and MK-7 only, and not MK-15, MK-16 or MK-17 (learned by touching).
 
 import { describe, expect, it } from 'vitest'
 

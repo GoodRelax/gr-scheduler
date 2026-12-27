@@ -1,4 +1,4 @@
-// FR-106 table T-441, row IMPS-1636 on the shipped build: the checkbox in the heading of the [Shown] column keeps the host checkbox shape.
+// File: t-441-the-shown-heading-checkbox-keeps-the-host-shape.test: FR-106 table T-441, row IMPS-1636 on the shipped build: the checkbox in the heading of the [Shown] column keeps the host checkbox shape.
 
 import { expect, test, type Browser } from '@playwright/test'
 import { CLEARING_UP_MS, launchReferenceBrowser } from './live-app'

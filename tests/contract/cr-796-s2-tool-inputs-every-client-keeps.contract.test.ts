@@ -1,4 +1,4 @@
-// CR-796 slice 2 spec-only tests: tool inputs carry no oneOf / anyOf / type list, and the command shapes live in a second resource (AG-12 (8)).
+// File: cr-796-s2-tool-inputs-every-client-keeps.contract.test: CR-796 slice 2 spec-only tests: tool inputs carry no oneOf / anyOf / type list, and the command shapes live in a second resource (AG-12 (8)).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

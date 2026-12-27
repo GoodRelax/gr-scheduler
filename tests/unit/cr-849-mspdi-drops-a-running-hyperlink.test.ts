@@ -1,4 +1,4 @@
-// CR-849 IMPS-2033: an MSPDI task breaking IV-25 loses its two link columns, counted for RS-98; IV-25 reads as the browser.
+// File: cr-849-mspdi-drops-a-running-hyperlink.test: CR-849 IMPS-2033: an MSPDI task breaking IV-25 loses its two link columns, counted for RS-98; IV-25 reads as the browser.
 
 import { describe, expect, it } from 'vitest'
 

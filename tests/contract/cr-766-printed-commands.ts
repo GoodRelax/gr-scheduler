@@ -1,4 +1,4 @@
-// CR-766 spec-only reader: table T-108 as _assets/tbl-document-commands.md prints it, one parsed row per line.
+// File: cr-766-printed-commands: CR-766 spec-only reader: table T-108 as _assets/tbl-document-commands.md prints it, one parsed row per line.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

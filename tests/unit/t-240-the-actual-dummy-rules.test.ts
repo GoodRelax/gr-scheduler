@@ -1,4 +1,4 @@
-// T-240: the actual dummy when the actuals are hidden, how it is grabbed, and the day its finish handle points at.
+// File: t-240-the-actual-dummy-rules.test: T-240: the actual dummy when the actuals are hidden, how it is grabbed, and the day its finish handle points at.
 
 import { afterEach, describe, expect, it } from 'vitest'
 

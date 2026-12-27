@@ -1,4 +1,4 @@
-// Contract tests: the document name is opened by F2 and edited in place.
+// File: dfc-322-sk-9-the-document-name-is-edited-in-place.test: Contract tests: the document name is opened by F2 and edited in place.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// Contract tests: a value typed into PR-1 or PR-2 and settled by SK-19 reaches the document.
+// File: dfc-130-pr-1-pr-2-reach-the-document.test: Contract tests: a value typed into PR-1 or PR-2 and settled by SK-19 reaches the document.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

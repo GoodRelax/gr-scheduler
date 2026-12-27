@@ -1,4 +1,4 @@
-// CR-731 spec-only cases: T-373 rows that offer choices or a suggested date, and the one-line ones of FA-3 (section 9 items 4 and 5)
+// File: cr-731-t-373-the-rows-a-person-chooses-or-dates.contract.test: CR-731 spec-only cases: T-373 rows that offer choices or a suggested date, and the one-line ones of FA-3 (section 9 items 4 and 5)
 
 import { describe, expect, it } from 'vitest'
 

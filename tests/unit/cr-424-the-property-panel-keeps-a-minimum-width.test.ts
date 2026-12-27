@@ -1,4 +1,4 @@
-// CR-424: the property panel width never goes under S-248 by a drag, starts at the default width of the kind shown as a screen value (CR-572, CR-787), and IC-17 after a close shows the settings.
+// File: cr-424-the-property-panel-keeps-a-minimum-width.test: CR-424: the property panel width never goes under S-248 by a drag, starts at the default width of the kind shown as a screen value (CR-572, CR-787), and IC-17 after a close shows the settings.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

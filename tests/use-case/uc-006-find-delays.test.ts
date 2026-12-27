@@ -1,4 +1,4 @@
-// Use-case test for UC-006 (find delays), table T-334 row VT-1.
+// File: uc-006-find-delays.test: Use-case test for UC-006 (find delays), table T-334 row VT-1.
 import { expect, test, type Page } from '@playwright/test'
 import { DROP_STEPS, VIEWPORT, drag, enableAgentApi, figureBox, launch, openByDrop, openThroughIc1, press, readDocument, readSample, type GrsDocument } from './uc-harness'
 

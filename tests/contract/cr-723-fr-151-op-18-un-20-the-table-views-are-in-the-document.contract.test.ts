@@ -1,4 +1,4 @@
-// CR-723 spec-only contract: the clauses and rows that put the tables' views into the GRS JSON (FR-151, OP-18, UN-20, setTableView, T-372).
+// File: cr-723-fr-151-op-18-un-20-the-table-views-are-in-the-document.contract.test: CR-723 spec-only contract: the clauses and rows that put the tables' views into the GRS JSON (FR-151, OP-18, UN-20, setTableView, T-372).
 
 import { describe, expect, it } from 'vitest'
 

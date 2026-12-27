@@ -1,4 +1,4 @@
-// Spec-only cases of table T-398 on the shipped build: a calendar edit tells the recount with its count, and a reversed edit is not rounded.
+// File: t-398-a-calendar-edit-tells-the-recount.test: Spec-only cases of table T-398 on the shipped build: a calendar edit tells the recount with its count, and a reversed edit is not rounded.
 
 import { expect, test, type Page } from '@playwright/test'
 

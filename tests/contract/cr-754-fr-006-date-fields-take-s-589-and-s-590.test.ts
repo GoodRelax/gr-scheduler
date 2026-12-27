@@ -1,4 +1,4 @@
-// CR-754 spec-only cases: FR-006 / S-589 / S-590 -- every date field is given the room its host format and calendar button need (DFC-2518, DFC-2525).
+// File: cr-754-fr-006-date-fields-take-s-589-and-s-590.test: CR-754 spec-only cases: FR-006 / S-589 / S-590 -- every date field is given the room its host format and calendar button need (DFC-2518, DFC-2525).
 
 import { describe, expect, it } from 'vitest'
 

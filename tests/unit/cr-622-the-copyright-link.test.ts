@@ -1,4 +1,4 @@
-// CR-622 / FR-069: the help's copyright line is a link to S-459 that opens a new tab and hands over no referrer.
+// File: cr-622-the-copyright-link.test: CR-622 / FR-069: the help's copyright line is a link to S-459 that opens a new tab and hands over no referrer.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

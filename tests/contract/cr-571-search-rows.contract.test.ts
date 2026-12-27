@@ -1,4 +1,4 @@
-// Contract test: FR-151 table T-330 SV-4 / SV-8 and table T-331 against searchRowsOf, isSearchWordFound and taskGroupNameOf (PI-1).
+// File: cr-571-search-rows.contract.test: Contract test: FR-151 table T-330 SV-4 / SV-8 and table T-331 against searchRowsOf, isSearchWordFound and taskGroupNameOf (PI-1).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

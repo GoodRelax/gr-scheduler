@@ -1,4 +1,4 @@
-// Contract test: table T-250 SD-3 -- the fieldEntry manuscript (T-292) against advanceScreenSession.
+// File: state-machine-field-entry.contract.test: Contract test: table T-250 SD-3 -- the fieldEntry manuscript (T-292) against advanceScreenSession.
 
 
 import { describe, expect, it } from 'vitest'

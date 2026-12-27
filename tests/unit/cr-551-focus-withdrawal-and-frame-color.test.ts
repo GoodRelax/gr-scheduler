@@ -1,4 +1,4 @@
-// CR-551 JDG-406 / JDG-408: a withdrawn focus request lets its keys go (IN-5a), and the highlight box frame color field (PR-22, CV-9).
+// File: cr-551-focus-withdrawal-and-frame-color.test: CR-551 JDG-406 / JDG-408: a withdrawn focus request lets its keys go (IN-5a), and the highlight box frame color field (PR-22, CV-9).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

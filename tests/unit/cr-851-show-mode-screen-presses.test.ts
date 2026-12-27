@@ -1,4 +1,4 @@
-// CR-851 spec-only cases: the person's Task Group Panel buttons and the reveal write the T-328 cells (HF-2..HF-17, SJ-2, AM-16).
+// File: cr-851-show-mode-screen-presses.test: CR-851 spec-only cases: the person's Task Group Panel buttons and the reveal write the T-328 cells (HF-2..HF-17, SJ-2, AM-16).
 
 import { afterEach, describe, expect, it } from 'vitest'
 

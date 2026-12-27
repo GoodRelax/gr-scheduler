@@ -1,4 +1,4 @@
-// FR-152 table T-446 on the shipped build: no UI part stops a press outside itself, and a picture mid-drag stays in the tier of what was grabbed.
+// File: t-446-outside-presses-and-pictures-mid-drag-more.test: FR-152 table T-446 on the shipped build: no UI part stops a press outside itself, and a picture mid-drag stays in the tier of what was grabbed.
 
 import { expect, test, type Page } from '@playwright/test'
 

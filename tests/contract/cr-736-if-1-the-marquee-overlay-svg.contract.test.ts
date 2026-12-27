@@ -1,4 +1,4 @@
-// CR-736 from docs/spec only: IF-1 has two mouths, and the marquee overlay holds ZO-6 and nothing else.
+// File: cr-736-if-1-the-marquee-overlay-svg.contract.test: CR-736 from docs/spec only: IF-1 has two mouths, and the marquee overlay holds ZO-6 and nothing else.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// CR-761 on a built app: one value of the fix proposals' filter unchecked by its drawn check box stays listed (SV-7, T-374).
+// File: cr-761-a-fix-proposal-value-unchecked-stays-listed.test: CR-761 on a built app: one value of the fix proposals' filter unchecked by its drawn check box stays listed (SV-7, T-374).
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { existsSync } from 'node:fs'

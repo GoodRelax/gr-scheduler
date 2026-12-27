@@ -1,4 +1,4 @@
-// W3 spec-only tester 5: FR-039's unrounded floor comparison for the Task Group Panel width saved by a boundary drag.
+// File: w3-t5-fr-039-the-panel-floor-compared-unrounded.test: W3 spec-only tester 5: FR-039's unrounded floor comparison for the Task Group Panel width saved by a boundary drag.
 
 // Why: the clause is about pointer travel in screen px, which only a real browser delivers.
 

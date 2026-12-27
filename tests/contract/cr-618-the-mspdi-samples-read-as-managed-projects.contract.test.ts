@@ -1,4 +1,4 @@
-// Contract cases for CR-618 T8 and T9 (large sample per CR-790): the six MSPDI samples diagnose as managed projects.
+// File: cr-618-the-mspdi-samples-read-as-managed-projects.contract.test: Contract cases for CR-618 T8 and T9 (large sample per CR-790): the six MSPDI samples diagnose as managed projects.
 
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'

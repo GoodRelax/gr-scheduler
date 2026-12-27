@@ -1,4 +1,4 @@
-// DFC-2178 (MH-4, MK-1): a plain wheel over a focused number field leaves its number and focus alone and scrolls the panel, swept live.
+// File: dfc-2178-a-plain-wheel-leaves-a-focused-number-alone.test: DFC-2178 (MH-4, MK-1): a plain wheel over a focused number field leaves its number and focus alone and scrolls the panel, swept live.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

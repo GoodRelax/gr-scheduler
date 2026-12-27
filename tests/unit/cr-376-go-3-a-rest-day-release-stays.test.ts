@@ -1,4 +1,4 @@
-// CR-376 / GO-3: releasing the actual end on a rest day stores that rest day as the last day.
+// File: cr-376-go-3-a-rest-day-release-stays.test: CR-376 / GO-3: releasing the actual end on a rest day stores that rest day as the last day.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

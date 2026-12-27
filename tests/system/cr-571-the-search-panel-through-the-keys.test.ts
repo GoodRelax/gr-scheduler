@@ -1,4 +1,4 @@
-// CR-571 on the shipped build: SK-24 and MK-10 (Ctrl+F), T-330 SV-2 / SV-14, IN-4 and IN-5a in the search field, T-076 EP-23.
+// File: cr-571-the-search-panel-through-the-keys.test: CR-571 on the shipped build: SK-24 and MK-10 (Ctrl+F), T-330 SV-2 / SV-14, IN-4 and IN-5a in the search field, T-076 EP-23.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { bare, specTable, unbroken } from '../contract/spec-table'

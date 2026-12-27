@@ -1,4 +1,4 @@
-// Press (prebeta 2026-12): ledger rows at jissoku-machi pressed on the shipped build dist/index.html. Spec-only.
+// File: press-c2-search-jump.test: Press (prebeta 2026-12): ledger rows at jissoku-machi pressed on the shipped build dist/index.html. Spec-only.
 
 import { expect, test, type Page } from '@playwright/test'
 import { VIEWPORT, dayAxis, launch, openByDrop, readSample, settle } from '../../use-case/uc-harness'

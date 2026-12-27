@@ -1,4 +1,4 @@
-// CR-593 spec-only cases, use-case level: an unsettled edit lets only UN-8 writes through WS-2.
+// File: cr-593-an-unsettled-edit-lets-zoom-and-scroll-through.test: CR-593 spec-only cases, use-case level: an unsettled edit lets only UN-8 writes through WS-2.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// Unit tests: the task group fields carry their T-016 IDs, and the custom color input settles.
+// File: cr-551-row-fields-keys-and-color-field-settles.test: Unit tests: the task group fields carry their T-016 IDs, and the custom color input settles.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

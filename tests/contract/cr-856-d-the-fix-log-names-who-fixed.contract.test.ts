@@ -1,4 +1,4 @@
-// CR-856 item D (JDG-3502) spec-only contract: the Fix Log gains the Fixed By column FM-10 after FM-2 -- a person for the screen, AI and its name for the Agent API (T-374, DX-12, RW-20, IMPS-681).
+// File: cr-856-d-the-fix-log-names-who-fixed.contract.test: CR-856 item D (JDG-3502) spec-only contract: the Fix Log gains the Fixed By column FM-10 after FM-2 -- a person for the screen, AI and its name for the Agent API (T-374, DX-12, RW-20, IMPS-681).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

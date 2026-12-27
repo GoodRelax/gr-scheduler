@@ -1,4 +1,4 @@
-// Press batch B1 on the shipped dist/index.html: opening and reading GRS JSON, MSPDI and single .html files, spec-only.
+// File: press-b1-open-and-read.test: Press batch B1 on the shipped dist/index.html: opening and reading GRS JSON, MSPDI and single .html files, spec-only.
 import { expect, test, type Page } from '@playwright/test'
 import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'

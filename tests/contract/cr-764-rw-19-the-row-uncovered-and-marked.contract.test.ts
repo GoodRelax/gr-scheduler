@@ -1,4 +1,4 @@
-// CR-764 spec-only contract: what the report window does with the row of a pressed diagnosis marker (RW-19 steps 2 to 4).
+// File: cr-764-rw-19-the-row-uncovered-and-marked.contract.test: CR-764 spec-only contract: what the report window does with the row of a pressed diagnosis marker (RW-19 steps 2 to 4).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

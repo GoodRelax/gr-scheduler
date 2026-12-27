@@ -1,4 +1,4 @@
-// CR-596 spec-only cases, as CR-598 and CR-602 revised them: the continuation mark click, the landing mark, the emphasized line and its end outlines.
+// File: cr-596-a-click-on-the-mark-jumps-and-marks-the-landing.contract.test: CR-596 spec-only cases, as CR-598 and CR-602 revised them: the continuation mark click, the landing mark, the emphasized line and its end outlines.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

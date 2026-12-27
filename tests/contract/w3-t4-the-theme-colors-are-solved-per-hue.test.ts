@@ -1,4 +1,4 @@
-// W3 tester 4: FR-041 table T-366 CF-2 / CF-3 -- the drawn plan, outline, actual and accent colors are solved per hue, never stored.
+// File: w3-t4-the-theme-colors-are-solved-per-hue.test: W3 tester 4: FR-041 table T-366 CF-2 / CF-3 -- the drawn plan, outline, actual and accent colors are solved per hue, never stored.
 
 // Why: every number is read from docs/spec (T-236 cells, T-206 S-520..S-525); the solve is re-derived here from the
 // words of CF-2, CF-3 and CF-6 alone and compared with what the public colorOf (PI-19) draws.

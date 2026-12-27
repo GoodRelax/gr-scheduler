@@ -1,4 +1,4 @@
-// CR-761 spec-only contract: a column filter's value list follows the sort and is made from the rows the word keeps (SV-7).
+// File: cr-761-sv-7-the-value-list-follows-the-sort-and-keeps-unchecked-values.contract.test: CR-761 spec-only contract: a column filter's value list follows the sort and is made from the rows the word keeps (SV-7).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

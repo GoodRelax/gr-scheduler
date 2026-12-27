@@ -1,4 +1,4 @@
-// CR-719 spec-only system test on the built dist/index.html: opening a GRS JSON of 20001 tasks tells RS-79 and leaves the open document alone (FR-023, FR-076).
+// File: cr-719-opening-a-file-over-the-task-limit-tells-rs-79.test: CR-719 spec-only system test on the built dist/index.html: opening a GRS JSON of 20001 tasks tells RS-79 and leaves the open document alone (FR-023, FR-076).
 import { expect, test } from '@playwright/test'
 import { readRepoFile } from '../spec-files'
 import { resolve } from 'node:path'

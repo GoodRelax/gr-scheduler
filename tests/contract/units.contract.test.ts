@@ -1,4 +1,4 @@
-// Contract test: the unit inventory of table T-075.
+// File: units.contract.test: Contract test: the unit inventory of table T-075.
 
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'

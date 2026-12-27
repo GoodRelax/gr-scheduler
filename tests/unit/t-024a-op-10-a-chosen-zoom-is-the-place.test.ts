@@ -1,4 +1,4 @@
-// Unit tests: a zoom or place a person chooses becomes the place, and OP-10 is not redone every frame.
+// File: t-024a-op-10-a-chosen-zoom-is-the-place.test: Unit tests: a zoom or place a person chooses becomes the place, and OP-10 is not redone every frame.
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the fixture edits a cloned template and the host fakes browser globals */
 

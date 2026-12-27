@@ -1,4 +1,4 @@
-// CR-585 spec-only tests: monochrome grays the rows of table T-236 on chrome, ground and export alike.
+// File: cr-585-monochrome-grays-the-chrome-and-ground.test: CR-585 spec-only tests: monochrome grays the rows of table T-236 on chrome, ground and export alike.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

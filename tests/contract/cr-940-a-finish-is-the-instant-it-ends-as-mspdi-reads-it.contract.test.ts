@@ -1,4 +1,4 @@
-// CR-940 (BGQA124, MSPDI): a finish is the instant it ends; 00:00:00 is 24:00 of the day before (IMPS-766, IMPS-909, IMPS-515, IMPS-1603).
+// File: cr-940-a-finish-is-the-instant-it-ends-as-mspdi-reads-it.contract.test: CR-940 (BGQA124, MSPDI): a finish is the instant it ends; 00:00:00 is 24:00 of the day before (IMPS-766, IMPS-909, IMPS-515, IMPS-1603).
 
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'

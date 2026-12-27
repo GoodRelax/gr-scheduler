@@ -1,4 +1,4 @@
-// System cases for DFC-318 and DFC-319 (docs/development-records/defects.md).
+// File: pinned-band-and-the-empty-document.test: System cases for DFC-318 and DFC-319 (docs/development-records/defects.md).
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { existsSync } from 'node:fs'

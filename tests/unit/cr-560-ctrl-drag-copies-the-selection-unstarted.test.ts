@@ -1,4 +1,4 @@
-// CR-560: a Ctrl-only drag begun on a selected Task's body copies the selection; every copy is unstarted.
+// File: cr-560-ctrl-drag-copies-the-selection-unstarted.test: CR-560: a Ctrl-only drag begun on a selected Task's body copies the selection; every copy is unstarted.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

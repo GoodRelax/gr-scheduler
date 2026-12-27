@@ -1,4 +1,4 @@
-// Table T-434 (FR-016) spec-only cases on the shipped build: which T-023d row answers a press where two of them overlap.
+// File: t-434-the-grab-order-on-the-shipped-build.test: Table T-434 (FR-016) spec-only cases on the shipped build: which T-023d row answers a press where two of them overlap.
 
 import { expect, test, type Page } from '@playwright/test'
 

@@ -1,4 +1,4 @@
-// Unit tests: replaceDocument swaps the whole document by the rows of table T-230.
+// File: uf-8-9-replace-document.test: Unit tests: replaceDocument swaps the whole document by the rows of table T-230.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

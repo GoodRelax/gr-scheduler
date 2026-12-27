@@ -1,4 +1,4 @@
-// CR-850 on the dev server: with time of day shown at the hour tier, the status line drags in 15-minute steps, Alt or not, and stands where it was let go.
+// File: cr-850-the-status-line-drags-in-fifteen-minute-steps.test: CR-850 on the dev server: with time of day shown at the hour tier, the status line drags in 15-minute steps, Alt or not, and stands where it was let go.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { specTable, unbroken } from '../contract/spec-table'

@@ -1,4 +1,4 @@
-// Unit tests for UF-37 (embedded-html-codec.ts) and UF-38 (app-shell-source.ts): table T-075, component CP-20/PI-20.
+// File: uf-37-38.test: Unit tests for UF-37 (embedded-html-codec.ts) and UF-38 (app-shell-source.ts): table T-075, component CP-20/PI-20.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

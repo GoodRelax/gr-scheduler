@@ -1,4 +1,4 @@
-// DFC-3000 spec-only cases: FR-036 -- the Help puts two links one per line right above the basics block (S-350, then S-583 with ?lang=), in the dictionary words, S-503 underlined, opening a new tab.
+// File: dfc-3000-the-help-links-the-download-and-overview-pages.test: DFC-3000 spec-only cases: FR-036 -- the Help puts two links one per line right above the basics block (S-350, then S-583 with ?lang=), in the dictionary words, S-503 underlined, opening a new tab.
 
 import { describe, expect, it } from 'vitest'
 

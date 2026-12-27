@@ -1,4 +1,4 @@
-// DFC-1793: the published GRS JSON schema says the shape of every date-time column with one xsd:dateTime pattern (Chapter 6.2, FR-024).
+// File: dfc-1793-the-published-schema-says-the-date-time-shape.contract.test: DFC-1793: the published GRS JSON schema says the shape of every date-time column with one xsd:dateTime pattern (Chapter 6.2, FR-024).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

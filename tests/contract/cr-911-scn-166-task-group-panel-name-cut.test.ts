@@ -1,4 +1,4 @@
-// CR-911 / FR-085 IMPS-1967, SCN-166: the Task Group Panel cuts a task group name by its own two coefficients (S-652, S-653).
+// File: cr-911-scn-166-task-group-panel-name-cut.test: CR-911 / FR-085 IMPS-1967, SCN-166: the Task Group Panel cuts a task group name by its own two coefficients (S-652, S-653).
 
 import { describe, expect, it } from 'vitest'
 

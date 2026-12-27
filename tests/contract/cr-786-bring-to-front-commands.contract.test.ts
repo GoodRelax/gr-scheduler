@@ -1,4 +1,4 @@
-// CR-786 spec-only tests: CM-100 bringCommentBoxToFront and CM-101 bringHighlightBoxToFront (FR-019, FR-031).
+// File: cr-786-bring-to-front-commands.contract.test: CR-786 spec-only tests: CM-100 bringCommentBoxToFront and CM-101 bringHighlightBoxToFront (FR-019, FR-031).
 
 import { describe, expect, it } from 'vitest'
 

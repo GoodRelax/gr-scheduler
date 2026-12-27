@@ -1,4 +1,4 @@
-// CR-731 spec-only window bench: the shell over the real DOM surface, the drawn picture kept, the focus seam recorded, a click aimed at an element
+// File: cr-731-window-stage: CR-731 spec-only window bench: the shell over the real DOM surface, the drawn picture kept, the focus seam recorded, a click aimed at an element
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

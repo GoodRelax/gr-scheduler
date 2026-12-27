@@ -1,4 +1,4 @@
-// CR-755 spec-only stage: the manuscripts, table T-376 read as rows, and the dictionary words of the time zone field.
+// File: cr-755-stage: CR-755 spec-only stage: the manuscripts, table T-376 read as rows, and the dictionary words of the time zone field.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

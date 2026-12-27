@@ -1,4 +1,4 @@
-// CR-763 on the dev build: the jump landing ripple of T-332 SJ-10 (2) is the S-587 rose, S-556 wide, S-588 rounded.
+// File: cr-763-the-jump-landing-ripple-is-rose-and-rounded.test: CR-763 on the dev build: the jump landing ripple of T-332 SJ-10 (2) is the S-587 rose, S-556 wide, S-588 rounded.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { bare, specTable, unbroken } from '../contract/spec-table'

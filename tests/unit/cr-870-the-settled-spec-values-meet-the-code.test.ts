@@ -1,4 +1,4 @@
-// CR-870 (BGQA21): the code meets the settled values of SCN-38, SCN-59, SCN-76, SCN-95, SCN-96 and SCN-97.
+// File: cr-870-the-settled-spec-values-meet-the-code.test: CR-870 (BGQA21): the code meets the settled values of SCN-38, SCN-59, SCN-76, SCN-95, SCN-96 and SCN-97.
 
 import { join } from 'node:path'
 

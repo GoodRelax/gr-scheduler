@@ -1,4 +1,4 @@
-// Unit tests for the ruling of 2026-09-08 written into FR-031: a write that changed no value of the document leaves no undo step.
+// File: fr-031-a-write-that-moved-nothing-leaves-no-step.test: Unit tests for the ruling of 2026-09-08 written into FR-031: a write that changed no value of the document leaves no undo step.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

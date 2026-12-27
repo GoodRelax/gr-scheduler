@@ -1,4 +1,4 @@
-// DFC-1053: the guide cursor and the Dual Cursor readout answer the same region for a point on the edge of the Task Group Lanes (CU-2, DC-3, T-064).
+// File: dfc-1053-cu-2-dc-3-one-point-one-region-for-the-guide-and-the-readout.test: DFC-1053: the guide cursor and the Dual Cursor readout answer the same region for a point on the edge of the Task Group Lanes (CU-2, DC-3, T-064).
 
 import { describe, expect, it } from 'vitest'
 

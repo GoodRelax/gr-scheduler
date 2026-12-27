@@ -1,4 +1,4 @@
-// CR-920 C1 (IMPS-764, IMPS-2110, IV-14, FR-341, RS-112, BGQA111): an offset or fractional seconds in an opened file is converted to the document's time zone and told.
+// File: cr-920-c1-imps-2110-an-offset-or-fractional-seconds-is-converted-on-open.contract.test: CR-920 C1 (IMPS-764, IMPS-2110, IV-14, FR-341, RS-112, BGQA111): an offset or fractional seconds in an opened file is converted to the document's time zone and told.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

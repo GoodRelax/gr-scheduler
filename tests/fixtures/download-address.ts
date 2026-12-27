@@ -1,4 +1,4 @@
-// The place of the latest version (S-350), of the repository (S-459), of the latest schema (S-540) and of the about page (S-583) and of the converter (S-638) read from the settings manuscript, and the seats a word names S-350 and S-638 by.
+// File: download-address: The place of the latest version (S-350), of the repository (S-459), of the latest schema (S-540) and of the about page (S-583) and of the converter (S-638) read from the settings manuscript, and the seats a word names S-350 and S-638 by.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

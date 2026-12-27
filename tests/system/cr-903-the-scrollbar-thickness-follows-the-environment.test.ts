@@ -1,4 +1,4 @@
-// CR-903 on the shipped build: SCN-136 / IMPS-2084 -- the Scrollbars thickness follows the environment's default after startup.
+// File: cr-903-the-scrollbar-thickness-follows-the-environment.test: CR-903 on the shipped build: SCN-136 / IMPS-2084 -- the Scrollbars thickness follows the environment's default after startup.
 
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'

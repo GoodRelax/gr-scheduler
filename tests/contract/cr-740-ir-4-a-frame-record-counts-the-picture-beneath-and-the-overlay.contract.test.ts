@@ -1,4 +1,4 @@
-// CR-740 from docs/spec only: FR-102 / T-263 IR-4 -- each frame line counts the picture beneath joined with the overlay, never the string (DFC-2447).
+// File: cr-740-ir-4-a-frame-record-counts-the-picture-beneath-and-the-overlay.contract.test: CR-740 from docs/spec only: FR-102 / T-263 IR-4 -- each frame line counts the picture beneath joined with the overlay, never the string (DFC-2447).
 
 import { afterEach, describe, expect, it } from 'vitest'
 

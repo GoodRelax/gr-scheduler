@@ -1,4 +1,4 @@
-// Unit tests: a dependency drawn from a task to itself is told RS-56, FR-009's own row.
+// File: t-233-rs-56-a-self-dependency-is-told-its-own-row.test: Unit tests: a dependency drawn from a task to itself is told RS-56, FR-009's own row.
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the dictionary and the drawn bars are read as loose shapes */
 

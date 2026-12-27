@@ -1,4 +1,4 @@
-// CR-796 slice 5: the AI undoes only its own step (AM-9, AM-10, AV-4, AG-2, AG-10, RD-1, RD-2).
+// File: cr-796-s5-the-ai-undoes-only-its-own-step.contract.test: CR-796 slice 5: the AI undoes only its own step (AM-9, AM-10, AV-4, AG-2, AG-10, RD-1, RD-2).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

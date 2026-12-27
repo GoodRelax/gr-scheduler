@@ -1,4 +1,4 @@
-// CR-806 items 11 and 14: the commands schema has $defs, and the page counts the AI fit (CM-102, AM-7, AM-30).
+// File: cr-806-m-the-commands-schema-has-defs-and-the-page-counts-the-fit.contract.test: CR-806 items 11 and 14: the commands schema has $defs, and the page counts the AI fit (CM-102, AM-7, AM-30).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

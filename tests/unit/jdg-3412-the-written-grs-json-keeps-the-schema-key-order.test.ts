@@ -1,4 +1,4 @@
-// JDG-3412: the GRS JSON that GRS writes puts every object's keys in the order the published schema names them.
+// File: jdg-3412-the-written-grs-json-keeps-the-schema-key-order.test: JDG-3412: the GRS JSON that GRS writes puts every object's keys in the order the published schema names them.
 import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
 

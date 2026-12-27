@@ -1,4 +1,4 @@
-// CR-765 spec-only reader: tables T-107 and T-400 as _assets/tbl-agent-api-members.md prints them, one parsed row per line.
+// File: cr-765-printed-tables: CR-765 spec-only reader: tables T-107 and T-400 as _assets/tbl-agent-api-members.md prints them, one parsed row per line.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

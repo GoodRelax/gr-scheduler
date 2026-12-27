@@ -1,4 +1,4 @@
-// Contract test: FR-151 tables T-330, T-331 and T-333 against the Search Window view and its drawing.
+// File: cr-571-search-panel-view.test: Contract test: FR-151 tables T-330, T-331 and T-333 against the Search Window view and its drawing.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

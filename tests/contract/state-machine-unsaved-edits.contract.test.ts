@@ -1,4 +1,4 @@
-// Contract test: table T-290 unsavedEditsStateMachine (figure F-036) against advanceScreenSession.
+// File: state-machine-unsaved-edits.contract.test: Contract test: table T-290 unsavedEditsStateMachine (figure F-036) against advanceScreenSession.
 
 
 import { describe, expect, it } from 'vitest'

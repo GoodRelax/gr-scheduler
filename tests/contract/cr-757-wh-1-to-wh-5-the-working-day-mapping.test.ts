@@ -1,4 +1,4 @@
-// CR-757 spec-only cases: WH-1 the current start and WH-2 to WH-5 the working-day mapping, against the Schedule entity.
+// File: cr-757-wh-1-to-wh-5-the-working-day-mapping.test: CR-757 spec-only cases: WH-1 the current start and WH-2 to WH-5 the working-day mapping, against the Schedule entity.
 
 import { describe, expect, it } from 'vitest'
 

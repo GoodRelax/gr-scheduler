@@ -1,4 +1,4 @@
-// CR-710 wave 2 (spec-only): FO-13 / K-146 switches the time of day on the document settings face (FR-158), outside undo (UN-7), and FR-016 pulls the zoom back.
+// File: cr-710-w2-the-show-time-of-day-switch.test: CR-710 wave 2 (spec-only): FO-13 / K-146 switches the time of day on the document settings face (FR-158), outside undo (UN-7), and FR-016 pulls the zoom back.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

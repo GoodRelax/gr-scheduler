@@ -1,4 +1,4 @@
-// CR-721 on the shipped build: a press outside the open column filter closes it and is answered by what it hit; another column's IC-122 switches the filter (T-330 SV-7).
+// File: cr-721-sv-7-an-outside-press-closes-the-filter-and-is-answered.test: CR-721 on the shipped build: a press outside the open column filter closes it and is answered by what it hit; another column's IC-122 switches the filter (T-330 SV-7).
 
 import { expect, test, type Browser } from '@playwright/test'
 import { CLEARING_UP_MS, launchReferenceBrowser, readDrawnSvg, taskBodyPoint } from './live-app'

@@ -1,4 +1,4 @@
-// Spec-only cases of table T-425 on the shipped build: a folded ancestor keeps the bottleneck path mark, and the search status reads the drawn mark.
+// File: t-425-the-diagnosis-marks-a-folded-ancestor-and-the-search-reads-the-drawn-mark.test: Spec-only cases of table T-425 on the shipped build: a folded ancestor keeps the bottleneck path mark, and the search status reads the drawn mark.
 
 import { join } from 'node:path'
 

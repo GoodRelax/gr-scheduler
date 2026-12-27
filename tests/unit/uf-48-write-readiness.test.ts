@@ -1,4 +1,4 @@
-// Unit tests: the frame loop refuses a write while a gesture is in flight, and the display entrances write their settings.
+// File: uf-48-write-readiness.test: Unit tests: the frame loop refuses a write while a gesture is in flight, and the display entrances write their settings.
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the fixture edits the template JSON loosely */
 

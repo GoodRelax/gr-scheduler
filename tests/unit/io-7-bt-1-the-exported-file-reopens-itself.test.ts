@@ -1,4 +1,4 @@
-// Unit tests for the round trip IO-7 (table T-024) and BT-1 (table T-034) promise: what exportEmbeddedHtml writes, chooseStartupDocument reopens unchanged.
+// File: io-7-bt-1-the-exported-file-reopens-itself.test: Unit tests for the round trip IO-7 (table T-024) and BT-1 (table T-034) promise: what exportEmbeddedHtml writes, chooseStartupDocument reopens unchanged.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// CR-586 spec-only cases: an MSPDI merge realigns the kept shape (MG-8), and ND-1 / ND-2 and the FS rule read Task.milestone.
+// File: cr-586-a-merge-and-the-readers-follow-task-milestone.test: CR-586 spec-only cases: an MSPDI merge realigns the kept shape (MG-8), and ND-1 / ND-2 and the FS rule read Task.milestone.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// RVF-42 spec-only tests: the three rules moved out of the Framework shell answer on their owners' surfaces -- chosenResourcePruningOf (CP-32), savedDocumentAfter (IMPS-979), hasNoWorkingWeekday (FR-088, IV-17).
+// File: rvf-42-three-rules-on-their-owners.test: RVF-42 spec-only tests: the three rules moved out of the Framework shell answer on their owners' surfaces -- chosenResourcePruningOf (CP-32), savedDocumentAfter (IMPS-979), hasNoWorkingWeekday (FR-088, IV-17).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

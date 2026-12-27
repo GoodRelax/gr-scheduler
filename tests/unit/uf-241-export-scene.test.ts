@@ -1,4 +1,4 @@
-// UF-241 spec-only tests: the export picture (FR-080) is built from the same reading as the screen, leaves out the tool surfaces (EP-11) and the operation state (EP-12), carries the watermark only while the screen shows it (WM-1, WM-2), tells the stack safety cap stop by value (ST-7), and, while the fit span is fixed, is the span picture of IX-12 / IX-13 that no window or zoom changes.
+// File: uf-241-export-scene.test: UF-241 spec-only tests: the export picture (FR-080) is built from the same reading as the screen, leaves out the tool surfaces (EP-11) and the operation state (EP-12), carries the watermark only while the screen shows it (WM-1, WM-2), tells the stack safety cap stop by value (ST-7), and, while the fit span is fixed, is the span picture of IX-12 / IX-13 that no window or zoom changes.
 
 import { describe, expect, it, vi } from 'vitest'
 

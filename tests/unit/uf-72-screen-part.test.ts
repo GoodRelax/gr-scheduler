@@ -1,4 +1,4 @@
-// Unit tests: readScreenPartAt of the DOM screen surface answers which UI part and entry a point is on.
+// File: uf-72-screen-part.test: Unit tests: readScreenPartAt of the DOM screen surface answers which UI part and entry a point is on.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

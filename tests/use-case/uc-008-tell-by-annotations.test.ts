@@ -1,4 +1,4 @@
-// Use-case test for UC-008 (tell by annotations), table T-334 row VT-1.
+// File: uc-008-tell-by-annotations.test: Use-case test for UC-008 (tell by annotations), table T-334 row VT-1.
 import { expect, test, type Page } from '@playwright/test'
 import { DROP_STEPS, VIEWPORT, bandAt, dayAxis, dayNumber, drag, enableAgentApi, figureBox, launch, press, pressRowControl, readDocument, settle } from './uc-harness'
 import { grabSizesOf } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'

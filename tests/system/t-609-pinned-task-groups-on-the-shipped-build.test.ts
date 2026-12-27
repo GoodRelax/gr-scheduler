@@ -1,4 +1,4 @@
-// FR-098 table T-609 on the shipped build: the order, height, room and ground of pinned task groups, read from the spec alone.
+// File: t-609-pinned-task-groups-on-the-shipped-build.test: FR-098 table T-609 on the shipped build: the order, height, room and ground of pinned task groups, read from the spec alone.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { CLEARING_UP_MS, launchReferenceBrowser } from './live-app'

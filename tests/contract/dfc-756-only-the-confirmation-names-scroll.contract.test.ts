@@ -1,4 +1,4 @@
-// Guard cases for DFC-756: the confirmation face does not scroll; only its list of names does.
+// File: dfc-756-only-the-confirmation-names-scroll.contract.test: Guard cases for DFC-756: the confirmation face does not scroll; only its list of names does.
 
 import { describe, expect, it } from 'vitest'
 

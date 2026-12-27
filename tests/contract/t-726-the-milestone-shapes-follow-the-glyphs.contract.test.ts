@@ -1,4 +1,4 @@
-// Table T-726 (FR-078): figure F-044 may differ from the F-019 glyphs only as LF-18 allows -- a shape drawn otherwise is refused.
+// File: t-726-the-milestone-shapes-follow-the-glyphs.contract.test: Table T-726 (FR-078): figure F-044 may differ from the F-019 glyphs only as LF-18 allows -- a shape drawn otherwise is refused.
 
 import { join } from 'node:path'
 

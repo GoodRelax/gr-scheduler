@@ -1,4 +1,4 @@
-// Use-case test for UC-003 (edit the attributes of a task), table T-334 row VT-1.
+// File: uc-003-edit-task-attributes.test: Use-case test for UC-003 (edit the attributes of a task), table T-334 row VT-1.
 import { expect, test, type Page } from '@playwright/test'
 import { DROP_STEPS, VIEWPORT, drag, enableAgentApi, figureBox, launch, press, readDocument, settle, type GrsDocument } from './uc-harness'
 

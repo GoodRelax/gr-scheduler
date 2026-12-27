@@ -1,4 +1,4 @@
-// DFC-3703 spec-only cases on the built page: FR-001 T-239 IMPS-1887, FR-083 T-453 IMPS-1889, FR-091 T-457, FR-085 T-460.
+// File: t-239-t-457-t-460-drawing-and-naming-on-the-built-page.test: DFC-3703 spec-only cases on the built page: FR-001 T-239 IMPS-1887, FR-083 T-453 IMPS-1889, FR-091 T-457, FR-085 T-460.
 import { expect, test, type Page } from '@playwright/test'
 import {
   VIEWPORT,

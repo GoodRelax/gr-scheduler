@@ -1,4 +1,4 @@
-// Tables T-683, T-680, T-390 and T-391 on the shipped build: the help, an armed entrance, the Resource List and a Ctrl drag copy.
+// File: t-683-the-help-and-the-windows-on-the-shipped-build.test: Tables T-683, T-680, T-390 and T-391 on the shipped build: the help, an armed entrance, the Resource List and a Ctrl drag copy.
 
 import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'

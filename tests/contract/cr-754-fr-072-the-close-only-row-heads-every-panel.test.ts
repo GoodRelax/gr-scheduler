@@ -1,4 +1,4 @@
-// CR-754 spec-only cases: FR-072 -- a row holding only IC-52 heads the properties panel, its entrance at the right end (DFC-2516, DFC-2517).
+// File: cr-754-fr-072-the-close-only-row-heads-every-panel.test: CR-754 spec-only cases: FR-072 -- a row holding only IC-52 heads the properties panel, its entrance at the right end (DFC-2516, DFC-2517).
 
 import { describe, expect, it } from 'vitest'
 

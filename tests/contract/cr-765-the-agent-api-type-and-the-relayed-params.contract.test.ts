@@ -1,4 +1,4 @@
-// CR-765 spec-only tests: the AgentApi type, AGENT_API_VERSION and RelayedParams the generator prints from table T-107 and T-400.
+// File: cr-765-the-agent-api-type-and-the-relayed-params.contract.test: CR-765 spec-only tests: the AgentApi type, AGENT_API_VERSION and RelayedParams the generator prints from table T-107 and T-400.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

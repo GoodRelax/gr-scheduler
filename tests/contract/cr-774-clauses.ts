@@ -1,4 +1,4 @@
-// CR-774 spec-only clauses: the sentences of HF-15, UC-002, HM-3a and T-234 that the past-the-depth-cap cases are driven by
+// File: cr-774-clauses: CR-774 spec-only clauses: the sentences of HF-15, UC-002, HM-3a and T-234 that the past-the-depth-cap cases are driven by
 
 export const HF_15_CAP_SELF = '`GRS` は、上限を、掴んでいるタスクグループ自身が `FR-004` の深さの上限を超えないところまで下げること。'
 export const HF_15_SELECTABLE =

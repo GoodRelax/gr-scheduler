@@ -1,4 +1,4 @@
-// JDG-644: the files that read the local-only MSPDI schema are named, and each is reported as skipped when it is absent.
+// File: mspdi-xsd-local-only.test: JDG-644: the files that read the local-only MSPDI schema are named, and each is reported as skipped when it is absent.
 
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join, relative } from 'node:path'

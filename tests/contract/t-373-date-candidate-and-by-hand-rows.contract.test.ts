@@ -1,4 +1,4 @@
-// T-373 spec-only cases: the date-candidate rows FA-5, FA-6, FA-13, FA-18 and the by-hand row FA-17 of the delay fix proposals
+// File: t-373-date-candidate-and-by-hand-rows.contract.test: T-373 spec-only cases: the date-candidate rows FA-5, FA-6, FA-13, FA-18 and the by-hand row FA-17 of the delay fix proposals
 
 import { describe, expect, it } from 'vitest'
 

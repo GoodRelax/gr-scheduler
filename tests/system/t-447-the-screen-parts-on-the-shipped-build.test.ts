@@ -1,4 +1,4 @@
-// FR-051 table T-447 on the shipped build: where the vertical Scrollbars and the Panel Divider stand, and the App Header size under the display scale.
+// File: t-447-the-screen-parts-on-the-shipped-build.test: FR-051 table T-447 on the shipped build: where the vertical Scrollbars and the Panel Divider stand, and the App Header size under the display scale.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { specTable } from '../contract/spec-table'

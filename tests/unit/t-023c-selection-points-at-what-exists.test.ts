@@ -1,4 +1,4 @@
-// Unit tests: the closing rule of table T-023c, a selection points only at what the document holds.
+// File: t-023c-selection-points-at-what-exists.test: Unit tests: the closing rule of table T-023c, a selection points only at what the document holds.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

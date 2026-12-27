@@ -1,4 +1,4 @@
-// DFC-667: a child of an MSPDI list that is not the list's row is carried back, not dropped (DF-2, DF-3, FR-021).
+// File: dfc-667-a-stray-child-of-an-mspdi-list-is-carried.test: DFC-667: a child of an MSPDI list that is not the list's row is carried back, not dropped (DF-2, DF-3, FR-021).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

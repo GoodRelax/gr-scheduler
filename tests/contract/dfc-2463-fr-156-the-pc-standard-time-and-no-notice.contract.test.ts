@@ -1,4 +1,4 @@
-// DFC-2463, CR-755 (spec-only): FR-156 sets the PC's standard time as the schedule data zone and tells nothing.
+// File: dfc-2463-fr-156-the-pc-standard-time-and-no-notice.contract.test: DFC-2463, CR-755 (spec-only): FR-156 sets the PC's standard time as the schedule data zone and tells nothing.
 
 import { describe, expect, it } from 'vitest'
 

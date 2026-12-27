@@ -1,4 +1,4 @@
-// FR-021 and MR-3 contract: a carried element that holds children never stands beside the element GRS writes under its name.
+// File: fr-021-an-element-carried-under-a-name-grs-writes-stays-one-element.contract.test: FR-021 and MR-3 contract: a carried element that holds children never stands beside the element GRS writes under its name.
 
 import { describe, expect, it } from 'vitest'
 

@@ -1,4 +1,4 @@
-// UF-276: reading a table window -- the part a press lands on, and the redraw that keeps or rebuilds the drawn table.
+// File: uf-276-table-window-reading.test: UF-276: reading a table window -- the part a press lands on, and the redraw that keeps or rebuilds the drawn table.
 
 import { describe, expect, it } from 'vitest'
 

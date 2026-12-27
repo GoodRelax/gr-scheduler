@@ -1,4 +1,4 @@
-// Press (prebeta 2026-12): A3 ledger rows on carrying task groups in the Task Group Panel, pressed on the shipped build. Spec-only.
+// File: press-a3-tree-drag.test: Press (prebeta 2026-12): A3 ledger rows on carrying task groups in the Task Group Panel, pressed on the shipped build. Spec-only.
 import { expect, test, type Page } from '@playwright/test'
 import { specTable } from '../../contract/spec-table'
 import { VIEWPORT, answerConfirmation, enableAgentApi, launch, press, pressRowControl, readDocument, settle } from '../../use-case/uc-harness'

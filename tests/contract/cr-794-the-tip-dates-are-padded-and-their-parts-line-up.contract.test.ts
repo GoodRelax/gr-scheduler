@@ -1,4 +1,4 @@
-// CR-794 (table T-348 TL-10 / TL-13, TX-2): the task tip writes yyyy/mm/dd and lines up each part of its days.
+// File: cr-794-the-tip-dates-are-padded-and-their-parts-line-up.contract.test: CR-794 (table T-348 TL-10 / TL-13, TX-2): the task tip writes yyyy/mm/dd and lines up each part of its days.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

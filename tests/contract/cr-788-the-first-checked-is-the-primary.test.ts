@@ -1,4 +1,4 @@
-// CR-788 (spec-only): AS-13 -- the first seated assignment is the primary; the order is kept by every write and by MSPDI.
+// File: cr-788-the-first-checked-is-the-primary.test: CR-788 (spec-only): AS-13 -- the first seated assignment is the primary; the order is kept by every write and by MSPDI.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

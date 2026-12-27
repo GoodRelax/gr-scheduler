@@ -1,4 +1,4 @@
-// Unit tests: on UF-48, every milestone entrance of table T-109 places the figure its row names.
+// File: t-109-milestone-entrances-arm-their-glyph.test: Unit tests: on UF-48, every milestone entrance of table T-109 places the figure its row names.
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the fake host patches a browser global and the fixtures reach into loose shapes */
 

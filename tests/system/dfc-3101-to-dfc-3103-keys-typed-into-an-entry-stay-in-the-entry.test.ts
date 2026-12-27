@@ -1,4 +1,4 @@
-// DFC-3101..3103, IN-5a: a key typed into an entry reaches the entry and runs no shortcut of table T-036, on the shipped build.
+// File: dfc-3101-to-dfc-3103-keys-typed-into-an-entry-stay-in-the-entry.test: DFC-3101..3103, IN-5a: a key typed into an entry reaches the entry and runs no shortcut of table T-036, on the shipped build.
 
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'

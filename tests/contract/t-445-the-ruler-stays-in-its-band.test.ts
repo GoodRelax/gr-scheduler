@@ -1,4 +1,4 @@
-// FR-110 table T-445, row IMPS-1745: the ruler scale is drawn inside the ruler band.
+// File: t-445-the-ruler-stays-in-its-band.test: FR-110 table T-445, row IMPS-1745: the ruler scale is drawn inside the ruler band.
 
 import { describe, expect, it } from 'vitest'
 

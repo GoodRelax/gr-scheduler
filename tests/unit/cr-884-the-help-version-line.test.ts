@@ -1,4 +1,4 @@
-// CR-884: the help shows the GRS build version and the GRS JSON shape version on one line above the copyright row (IMPS-2011, SCN-112).
+// File: cr-884-the-help-version-line.test: CR-884: the help shows the GRS build version and the GRS JSON shape version on one line above the copyright row (IMPS-2011, SCN-112).
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 

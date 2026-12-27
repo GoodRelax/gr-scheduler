@@ -1,4 +1,4 @@
-// CR-551 items 1-5: plan dates beside the name (ND-5, FR-002), the delay mark (FR-013), the chevron ends (FD-5),
+// File: cr-551-plan-dates-delay-mark-chevron-and-old-documents.test: CR-551 items 1-5: plan dates beside the name (ND-5, FR-002), the delay mark (FR-013), the chevron ends (FD-5),
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

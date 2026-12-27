@@ -1,4 +1,4 @@
-// DFC-1280, DFC-1410: table T-280 / T-283 / T-290 name the Esc words, the close targets and the confirmation questions the screen sends.
+// File: dfc-1280-dfc-1410-the-state-machine-table-names-its-words-and-questions.contract.test: DFC-1280, DFC-1410: table T-280 / T-283 / T-290 name the Esc words, the close targets and the confirmation questions the screen sends.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

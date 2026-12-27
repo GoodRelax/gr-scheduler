@@ -1,4 +1,4 @@
-// CR-799 spec-only tests: the relay answers readSchema itself (AM-30) and names saved files by their absolute place (AV-21, AG-12 (9)).
+// File: cr-799-the-relay-answers-readschema-and-names-saved-files-absolutely.contract.test: CR-799 spec-only tests: the relay answers readSchema itself (AM-30) and names saved files by their absolute place (AV-21, AG-12 (9)).
 
 import { createHash, randomBytes } from 'node:crypto'
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'

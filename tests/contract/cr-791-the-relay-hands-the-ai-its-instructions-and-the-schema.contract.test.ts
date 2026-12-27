@@ -1,4 +1,4 @@
-// CR-791 spec-only tests: the relay hands the AI its instructions and the one schema resource (AG-12 (8)).
+// File: cr-791-the-relay-hands-the-ai-its-instructions-and-the-schema.contract.test: CR-791 spec-only tests: the relay hands the AI its instructions and the one schema resource (AG-12 (8)).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

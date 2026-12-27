@@ -1,4 +1,4 @@
-// UF-235 spec-only tests: one input (FT-1) is spent once by the first rung of table T-283, a frame is owed only on a change (NFR-010), and the browser default stops only when a rung consumes the press (IN-4a).
+// File: uf-235-input-reception.test: UF-235 spec-only tests: one input (FT-1) is spent once by the first rung of table T-283, a frame is owed only on a change (NFR-010), and the browser default stops only when a rung consumes the press (IN-4a).
 
 import { describe, expect, it, vi } from 'vitest'
 

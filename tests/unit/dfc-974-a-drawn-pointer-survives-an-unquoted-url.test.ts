@@ -1,4 +1,4 @@
-// Guard cases for DFC-974: a drawn pointer of table T-269 carries its whole picture inside an unquoted url().
+// File: dfc-974-a-drawn-pointer-survives-an-unquoted-url.test: Guard cases for DFC-974: a drawn pointer of table T-269 carries its whole picture inside an unquoted url().
 
 import { describe, expect, it } from 'vitest'
 

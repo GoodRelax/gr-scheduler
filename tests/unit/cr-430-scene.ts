@@ -1,4 +1,4 @@
-// Shared fixtures for the cr-430 tests: scenes, manuscript readers and the probe sweep.
+// File: cr-430-scene: Shared fixtures for the cr-430 tests: scenes, manuscript readers and the probe sweep.
 
 import { SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
 import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'

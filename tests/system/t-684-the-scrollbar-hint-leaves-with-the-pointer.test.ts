@@ -1,4 +1,4 @@
-// Table T-684 (FR-037) spec-only case on the shipped build: the faster-way hint stands only while the pointer is on a scrollbar.
+// File: t-684-the-scrollbar-hint-leaves-with-the-pointer.test: Table T-684 (FR-037) spec-only case on the shipped build: the faster-way hint stands only while the pointer is on a scrollbar.
 
 import { expect, test, type Page } from '@playwright/test'
 

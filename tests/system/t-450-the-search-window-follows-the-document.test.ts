@@ -1,4 +1,4 @@
-// Table T-450 (FR-151) spec-only cases on the shipped build: the Search Window is not an S-99g surface, and its table follows the document.
+// File: t-450-the-search-window-follows-the-document.test: Table T-450 (FR-151) spec-only cases on the shipped build: the Search Window is not an S-99g surface, and its table follows the document.
 
 import { expect, test, type Page } from '@playwright/test'
 

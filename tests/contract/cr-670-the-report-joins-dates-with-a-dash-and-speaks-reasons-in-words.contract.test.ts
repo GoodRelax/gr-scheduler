@@ -1,4 +1,4 @@
-// CR-670 spec-only cases: DT-5 / DT-6 date joins, DT-7 words (aspects, walls over DX-6), DX-10 late days, RW-4 glyph slots.
+// File: cr-670-the-report-joins-dates-with-a-dash-and-speaks-reasons-in-words.contract.test: CR-670 spec-only cases: DT-5 / DT-6 date joins, DT-7 words (aspects, walls over DX-6), DX-10 late days, RW-4 glyph slots.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

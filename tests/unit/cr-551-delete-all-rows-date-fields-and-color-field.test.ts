@@ -1,4 +1,4 @@
-// CR-551 items 13-16: deleting every task group from the head (HF-20, CD-6, QN-10), the date fields and the color rows
+// File: cr-551-delete-all-rows-date-fields-and-color-field.test: CR-551 items 13-16: deleting every task group from the head (HF-20, CD-6, QN-10), the date fields and the color rows
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

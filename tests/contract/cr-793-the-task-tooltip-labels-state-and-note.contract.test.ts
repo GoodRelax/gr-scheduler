@@ -1,4 +1,4 @@
-// CR-793 (table T-348 TL-8 / TL-9 / TL-12 / TL-13 / TL-14, SQ-5, S-439 / S-621 / S-622): the task tooltip's state, note and two columns.
+// File: cr-793-the-task-tooltip-labels-state-and-note.contract.test: CR-793 (table T-348 TL-8 / TL-9 / TL-12 / TL-13 / TL-14, SQ-5, S-439 / S-621 / S-622): the task tooltip's state, note and two columns.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

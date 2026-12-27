@@ -1,4 +1,4 @@
-// Whether a text entry stands open on a surface, read from IF-9's begin and end notifications.
+// File: field-edit-phase-changes: Whether a text entry stands open on a surface, read from IF-9's begin and end notifications.
 
 import type { ScreenSurface } from '../../src/adapter/screen-renderer/screen-surface'
 

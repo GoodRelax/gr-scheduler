@@ -1,4 +1,4 @@
-// PND-318: a GA-20 release on a suspended Task with actualStart but no stop writes nothing (GO-10 needs a stop day).
+// File: pnd-318-ga-20-resume-without-stop.test: PND-318: a GA-20 release on a suspended Task with actualStart but no stop writes nothing (GO-10 needs a stop day).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

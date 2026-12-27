@@ -1,4 +1,4 @@
-// Contract tests: ST-7's safety valve is told on the screen road and again after a picture export.
+// File: dfc-271-d-345-st-7-tells-on-the-screen-and-after-the-export.test: Contract tests: ST-7's safety valve is told on the screen road and again after a picture export.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

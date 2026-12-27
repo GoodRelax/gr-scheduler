@@ -1,4 +1,4 @@
-// T-392: aligning the chosen tasks to the last chosen one moves the other end by the same number of calendar days.
+// File: t-392-aligning-keeps-the-period.test: T-392: aligning the chosen tasks to the last chosen one moves the other end by the same number of calendar days.
 
 import { afterEach, describe, expect, it } from 'vitest'
 

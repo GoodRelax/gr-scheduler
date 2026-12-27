@@ -1,4 +1,4 @@
-// CR-846 tests: the relay answers readPageUrl itself with pageUrl and isPageConnected (AG-12 (4), AM-36, AV-23).
+// File: cr-846-the-relay-answers-its-page-address-with-read-page-url.contract.test: CR-846 tests: the relay answers readPageUrl itself with pageUrl and isPageConnected (AG-12 (4), AM-36, AV-23).
 
 import { createHash, randomBytes } from 'node:crypto'
 import { connect, type Socket } from 'node:net'

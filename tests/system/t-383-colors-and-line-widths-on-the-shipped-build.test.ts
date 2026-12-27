@@ -1,4 +1,4 @@
-// FR-007 tables T-383, T-017a and T-017b on the shipped build: the chosen colors as drawn, read from the spec alone.
+// File: t-383-colors-and-line-widths-on-the-shipped-build.test: FR-007 tables T-383, T-017a and T-017b on the shipped build: the chosen colors as drawn, read from the spec alone.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'

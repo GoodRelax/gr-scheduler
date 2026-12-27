@@ -1,4 +1,4 @@
-// UF-188 wireAgentApiRelayLink: how the page boots the Agent API and its relay link (AG-12, AG-14, PR 74 verification m2).
+// File: uf-188-agent-api-relay-wiring.test: UF-188 wireAgentApiRelayLink: how the page boots the Agent API and its relay link (AG-12, AG-14, PR 74 verification m2).
 
 import { describe, expect, it } from 'vitest'
 

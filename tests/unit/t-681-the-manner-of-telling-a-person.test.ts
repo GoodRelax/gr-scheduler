@@ -1,4 +1,4 @@
-// Table T-681 (FR-076): the fallback rows, the rows that share words, and the questions a deletion raises, read from docs/spec only.
+// File: t-681-the-manner-of-telling-a-person.test: Table T-681 (FR-076): the fallback rows, the rows that share words, and the questions a deletion raises, read from docs/spec only.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

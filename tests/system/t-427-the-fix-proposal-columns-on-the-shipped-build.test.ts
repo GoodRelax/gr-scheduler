@@ -1,4 +1,4 @@
-// T-427 on the shipped build: the columns of the fix proposals table -- default widths, the FM-1 width, its right edge and floor, and the header, filter and border build of RW-9 / RW-10
+// File: t-427-the-fix-proposal-columns-on-the-shipped-build.test: T-427 on the shipped build: the columns of the fix proposals table -- default widths, the FM-1 width, its right edge and floor, and the header, filter and border build of RW-9 / RW-10
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { specTable } from '../contract/spec-table'

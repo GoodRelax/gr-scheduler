@@ -1,4 +1,4 @@
-// UF-277 tellOpenedReading: what an opening tells of the reading it landed -- RS-63 for a newer format, RS-110 for the Leader Lines it removed -- and what it keeps quiet (IMPS-1000, IMPS-1003, IMPS-1008, IMPS-2109, RS-63, RS-110).
+// File: uf-277-tell-opened-reading.test: UF-277 tellOpenedReading: what an opening tells of the reading it landed -- RS-63 for a newer format, RS-110 for the Leader Lines it removed -- and what it keeps quiet (IMPS-1000, IMPS-1003, IMPS-1008, IMPS-2109, RS-63, RS-110).
 
 import { describe, expect, it } from 'vitest'
 

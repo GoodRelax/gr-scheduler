@@ -1,4 +1,4 @@
-// CR-610 spec-only tests: table T-340 -- what a successful write moves is decided by the form written, not the entrance.
+// File: cr-610-sx-1-sx-2-a-grs-json-write-is-a-save.test: CR-610 spec-only tests: table T-340 -- what a successful write moves is decided by the form written, not the entrance.
 
 import { describe, expect, it } from 'vitest'
 

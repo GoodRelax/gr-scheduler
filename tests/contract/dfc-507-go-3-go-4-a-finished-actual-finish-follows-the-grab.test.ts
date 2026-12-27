@@ -1,4 +1,4 @@
-// DFC-507: GO-3 and GO-4 of table T-245 (FR-103) move actualFinish on a finished Task or milestone.
+// File: dfc-507-go-3-go-4-a-finished-actual-finish-follows-the-grab.test: DFC-507: GO-3 and GO-4 of table T-245 (FR-103) move actualFinish on a finished Task or milestone.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

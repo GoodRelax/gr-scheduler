@@ -1,4 +1,4 @@
-// CR-889: a copy takes only the visible selection (SCN-115); a task group pasted into itself lands beside it (SCN-116).
+// File: cr-889-copy-takes-the-visible-selection.test: CR-889: a copy takes only the visible selection (SCN-115); a task group pasted into itself lands beside it (SCN-116).
 
 import { afterEach, describe, expect, it } from 'vitest'
 

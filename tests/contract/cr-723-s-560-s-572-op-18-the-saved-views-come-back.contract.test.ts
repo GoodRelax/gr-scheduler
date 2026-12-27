@@ -1,4 +1,4 @@
-// CR-723 spec-only contract: the three tables' views survive save and open (T-372, OP-18), fall back to the default, drop what points nowhere, and stay out of MSPDI.
+// File: cr-723-s-560-s-572-op-18-the-saved-views-come-back.contract.test: CR-723 spec-only contract: the three tables' views survive save and open (T-372, OP-18), fall back to the default, drop what points nowhere, and stay out of MSPDI.
 
 import { describe, expect, it } from 'vitest'
 

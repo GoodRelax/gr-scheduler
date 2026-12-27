@@ -1,4 +1,4 @@
-// CR-921 wave 1b: each unit split out of a file over 1,000 lines loads on its own, in either order (section 9).
+// File: cr-921-wave-1b-each-new-unit-loads-on-its-own.test: CR-921 wave 1b: each unit split out of a file over 1,000 lines loads on its own, in either order (section 9).
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 

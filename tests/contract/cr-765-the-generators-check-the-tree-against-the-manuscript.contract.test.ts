@@ -1,4 +1,4 @@
-// CR-765 spec-only tests: the generators of table T-107 print the code from one manuscript and go red when the two part.
+// File: cr-765-the-generators-check-the-tree-against-the-manuscript.contract.test: CR-765 spec-only tests: the generators of table T-107 print the code from one manuscript and go red when the two part.
 
 import { spawnSync } from 'node:child_process'
 import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'

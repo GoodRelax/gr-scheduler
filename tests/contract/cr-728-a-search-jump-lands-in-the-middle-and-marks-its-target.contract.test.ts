@@ -1,4 +1,4 @@
-// CR-728 spec-only cases: SJ-5, SJ-6, SJ-9, SJ-10 of table T-332 and the landing mark of table T-280.
+// File: cr-728-a-search-jump-lands-in-the-middle-and-marks-its-target.contract.test: CR-728 spec-only cases: SJ-5, SJ-6, SJ-9, SJ-10 of table T-332 and the landing mark of table T-280.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

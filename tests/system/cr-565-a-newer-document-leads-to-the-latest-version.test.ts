@@ -1,4 +1,4 @@
-// CR-565 on the shipped build: a dropped newer document opens, tells RS-63, and leads to S-350 by a link (FR-073).
+// File: cr-565-a-newer-document-leads-to-the-latest-version.test: CR-565 on the shipped build: a dropped newer document opens, tells RS-63, and leads to S-350 by a link (FR-073).
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { existsSync } from 'node:fs'

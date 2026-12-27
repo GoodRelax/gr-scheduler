@@ -1,4 +1,4 @@
-// CR-551 items 6-9: the monochrome entrance in the App Header (IC-100),
+// File: cr-551-header-roster-tooltips-and-scrollbars.test: CR-551 items 6-9: the monochrome entrance in the App Header (IC-100),
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

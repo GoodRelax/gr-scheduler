@@ -1,4 +1,4 @@
-// CR-606 spec-only cases: the words and marks of every color field (T-017b CV-9): the transparent
+// File: cr-606-the-color-field-words-follow-cv-9.test: CR-606 spec-only cases: the words and marks of every color field (T-017b CV-9): the transparent
 
 import { describe, expect, it } from 'vitest'
 

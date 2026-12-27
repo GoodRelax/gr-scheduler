@@ -1,4 +1,4 @@
-// CR-768 spec-only cases: table T-024 holds the media type handed to the save chooser, the offered-on-IC-2 column and row IO-8; FR-096 and RW-7 read them.
+// File: cr-768-t-024-holds-the-media-type-and-the-offered-column.contract.test: CR-768 spec-only cases: table T-024 holds the media type handed to the save chooser, the offered-on-IC-2 column and row IO-8; FR-096 and RW-7 read them.
 
 import { describe, expect, it } from 'vitest'
 

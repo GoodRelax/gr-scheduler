@@ -1,4 +1,4 @@
-// CR-909 / FR-383, SCN-158 .. SCN-161 (stage 1): estimated name boxes of a crowded Task Group cross no other task's boxes.
+// File: cr-909-fr-383-names-do-not-overlap.test: CR-909 / FR-383, SCN-158 .. SCN-161 (stage 1): estimated name boxes of a crowded Task Group cross no other task's boxes.
 
 import { describe, expect, it } from 'vitest'
 

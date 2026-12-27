@@ -1,4 +1,4 @@
-// UF-290 relay-page-admission: whether GRS Relay takes a page that connects (AG-12 (7), design-mcp-relay.md 3.2).
+// File: uf-290-relay-page-admission.test: UF-290 relay-page-admission: whether GRS Relay takes a page that connects (AG-12 (7), design-mcp-relay.md 3.2).
 
 import { describe, expect, it } from 'vitest'
 

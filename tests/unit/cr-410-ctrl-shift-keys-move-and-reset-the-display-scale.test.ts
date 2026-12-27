@@ -1,4 +1,4 @@
-// CR-410: Ctrl + Shift + [+] / [-] step the display scale, Ctrl + Shift + [0] is no longer assigned (JDG-301), and plain Ctrl stays the browser's.
+// File: cr-410-ctrl-shift-keys-move-and-reset-the-display-scale.test: CR-410: Ctrl + Shift + [+] / [-] step the display scale, Ctrl + Shift + [0] is no longer assigned (JDG-301), and plain Ctrl stays the browser's.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

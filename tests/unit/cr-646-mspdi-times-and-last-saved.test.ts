@@ -1,4 +1,4 @@
-// CR-646 X-5..X-7 and the MSPDI half of X-9: what MSPDI carries in and writes out (EX-11, EX-12, DV-12, NR-7, FR-021, IV-23).
+// File: cr-646-mspdi-times-and-last-saved.test: CR-646 X-5..X-7 and the MSPDI half of X-9: what MSPDI carries in and writes out (EX-11, EX-12, DV-12, NR-7, FR-021, IV-23).
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 

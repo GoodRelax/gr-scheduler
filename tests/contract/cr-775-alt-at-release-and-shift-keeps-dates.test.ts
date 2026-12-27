@@ -1,4 +1,4 @@
-// CR-775 spec-only cases: Alt selects no snap unit (FR-103, CR-850), Shift keeps dates (MK-16), Ctrl+Shift copy amount 0 (CY-5), dark S-587 (NFR-007).
+// File: cr-775-alt-at-release-and-shift-keeps-dates.test: CR-775 spec-only cases: Alt selects no snap unit (FR-103, CR-850), Shift keeps dates (MK-16), Ctrl+Shift copy amount 0 (CY-5), dark S-587 (NFR-007).
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

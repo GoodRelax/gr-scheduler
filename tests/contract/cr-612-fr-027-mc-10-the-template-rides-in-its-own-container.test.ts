@@ -1,4 +1,4 @@
-// CR-612 spec-only tests: FR-027 / MC-10 -- the shipped page carries the template in a non-running JSON container.
+// File: cr-612-fr-027-mc-10-the-template-rides-in-its-own-container.test: CR-612 spec-only tests: FR-027 / MC-10 -- the shipped page carries the template in a non-running JSON container.
 
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'

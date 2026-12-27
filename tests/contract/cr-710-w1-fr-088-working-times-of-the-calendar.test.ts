@@ -1,4 +1,4 @@
-// CR-710 wave 1 (spec-only): WC-8 and WC-9 pick the one set of spans, CM-39 writes it, IV-24 bounds it, RS-89 compares its sum with the day.
+// File: cr-710-w1-fr-088-working-times-of-the-calendar.test: CR-710 wave 1 (spec-only): WC-8 and WC-9 pick the one set of spans, CM-39 writes it, IV-24 bounds it, RS-89 compares its sum with the day.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

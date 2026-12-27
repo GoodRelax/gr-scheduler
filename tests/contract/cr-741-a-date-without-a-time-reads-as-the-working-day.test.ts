@@ -1,4 +1,4 @@
-// CR-741 (spec-only): FR-054 reads a date without a time as the working day and cuts seconds to the minute; FR-011 puts a stop on the earliest instant.
+// File: cr-741-a-date-without-a-time-reads-as-the-working-day.test: CR-741 (spec-only): FR-054 reads a date without a time as the working day and cuts seconds to the minute; FR-011 puts a stop on the earliest instant.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

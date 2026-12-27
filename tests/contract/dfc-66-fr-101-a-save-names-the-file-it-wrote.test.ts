@@ -1,4 +1,4 @@
-// Contract tests: after a save, the header names the file written and the moment it was written.
+// File: dfc-66-fr-101-a-save-names-the-file-it-wrote.test: Contract tests: after a save, the header names the file written and the moment it was written.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

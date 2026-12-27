@@ -1,4 +1,4 @@
-// CR-607 wave 4: table T-345 against clearBrowserStoredForReset of UF-159.
+// File: cr-607-the-reset-clears-only-what-table-t-345-clears.test: CR-607 wave 4: table T-345 against clearBrowserStoredForReset of UF-159.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

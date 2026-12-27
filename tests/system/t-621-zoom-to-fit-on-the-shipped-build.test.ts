@@ -1,4 +1,4 @@
-// FR-055 table T-621 on the shipped build: fit on an empty document, an axis that cannot fit, and the floor of the smallest view.
+// File: t-621-zoom-to-fit-on-the-shipped-build.test: FR-055 table T-621 on the shipped build: fit on an empty document, an axis that cannot fit, and the floor of the smallest view.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { bare, specTable } from '../contract/spec-table'

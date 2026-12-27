@@ -1,4 +1,4 @@
-// Use-case test for UC-001 (place a task and set its period), table T-334 row VT-1.
+// File: uc-001-place-a-task-and-set-its-period.test: Use-case test for UC-001 (place a task and set its period), table T-334 row VT-1.
 import { expect, test, type Page } from '@playwright/test'
 import { VIEWPORT, answerConfirmation, dayAxis, dayNumber, drag, enableAgentApi, figureBox, icon, launch, press, readDocument, settle } from './uc-harness'
 

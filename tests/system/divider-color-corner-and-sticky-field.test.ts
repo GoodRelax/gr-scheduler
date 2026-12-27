@@ -1,4 +1,4 @@
-// System cases for DFC-277, DFC-314 and DFC-349 (docs/development-records/defects.md).
+// File: divider-color-corner-and-sticky-field.test: System cases for DFC-277, DFC-314 and DFC-349 (docs/development-records/defects.md).
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'

@@ -1,4 +1,4 @@
-// CR-718 spec-only cases: the clauses of FR-001 (TC-8), FR-033, FR-008 and FR-076, and the rows of tables T-233 and T-220, read as quoted here.
+// File: cr-718-the-requirement-text-defers-to-the-display-column.contract.test: CR-718 spec-only cases: the clauses of FR-001 (TC-8), FR-033, FR-008 and FR-076, and the rows of tables T-233 and T-220, read as quoted here.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// T-668 / T-666 on the shipped build: the Agent API is closed until a person opens it, the screen shows it is open, and the browser remembers it per origin
+// File: t-668-the-agent-api-entrance-and-its-memory.test: T-668 / T-666 on the shipped build: the Agent API is closed until a person opens it, the screen shows it is open, and the browser remembers it per origin
 
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test'
 import { pathToFileURL } from 'node:url'

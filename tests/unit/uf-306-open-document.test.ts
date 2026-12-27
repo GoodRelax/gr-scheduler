@@ -1,4 +1,4 @@
-// Unit test: UF-306 open-document (UC-018, CP-60, PI-60).
+// File: uf-306-open-document.test: Unit test: UF-306 open-document (UC-018, CP-60, PI-60).
 
 import { describe, expect, it } from 'vitest'
 

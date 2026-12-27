@@ -1,4 +1,4 @@
-// CR-613 / CR-620 spec-only tests: SEAM-3, startMcpRelay (PI-41, UF-187) in process, over real sockets on 127.0.0.1.
+// File: cr-613-seam-3-mcp-relay-server.contract.test: CR-613 / CR-620 spec-only tests: SEAM-3, startMcpRelay (PI-41, UF-187) in process, over real sockets on 127.0.0.1.
 
 import { createHash, randomBytes } from 'node:crypto'
 import { request as httpRequest } from 'node:http'

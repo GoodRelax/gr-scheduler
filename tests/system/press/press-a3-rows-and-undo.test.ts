@@ -1,4 +1,4 @@
-// Press (prebeta 2026-12): A3 ledger rows on row copy and paste, the row selection and undo, pressed on the shipped build. Spec-only.
+// File: press-a3-rows-and-undo.test: Press (prebeta 2026-12): A3 ledger rows on row copy and paste, the row selection and undo, pressed on the shipped build. Spec-only.
 import { expect, test, type Page } from '@playwright/test'
 import { VIEWPORT, answerConfirmation, enableAgentApi, figureBox, launch, openByDrop, press, readDocument, settle, type GrsDocument } from '../../use-case/uc-harness'
 

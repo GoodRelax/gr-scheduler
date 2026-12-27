@@ -1,4 +1,4 @@
-// CR-389 / FR-071: the shipped build asks the browser for full screen, and the pressed look of IC-11 follows the browser.
+// File: cr-389-full-screen-is-asked-of-the-browser.test: CR-389 / FR-071: the shipped build asks the browser for full screen, and the pressed look of IC-11 follows the browser.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { existsSync } from 'node:fs'

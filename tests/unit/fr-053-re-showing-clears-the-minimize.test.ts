@@ -1,4 +1,4 @@
-// Unit tests: showing the command palette again clears its minimize (UF-48).
+// File: fr-053-re-showing-clears-the-minimize.test: Unit tests: showing the command palette again clears its minimize (UF-48).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// Use-case test for UC-004 (show dependencies between tasks), table T-334 row VT-1.
+// File: uc-004-show-dependencies-between-tasks.test: Use-case test for UC-004 (show dependencies between tasks), table T-334 row VT-1.
 import { expect, test, type Page } from '@playwright/test'
 import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
 import { VIEWPORT, answerConfirmation, drag, enableAgentApi, figureBox, icon, launch, press, readDocument, settle, type Box } from './uc-harness'

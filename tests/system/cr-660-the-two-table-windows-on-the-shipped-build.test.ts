@@ -1,4 +1,4 @@
-// CR-660 on the shipped build: column order and fixed columns, the filter's search field and how it closes, status glyphs, the link color, default widths and grips (T-330, T-331, T-346, T-347).
+// File: cr-660-the-two-table-windows-on-the-shipped-build.test: CR-660 on the shipped build: column order and fixed columns, the filter's search field and how it closes, status glyphs, the link color, default widths and grips (T-330, T-331, T-346, T-347).
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { readRepoFile } from '../spec-files'

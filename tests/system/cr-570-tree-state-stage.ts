@@ -1,4 +1,4 @@
-// CR-570 on the shipped build: the stage the tree-state cases press (open, read, press, save).
+// File: cr-570-tree-state-stage: CR-570 on the shipped build: the stage the tree-state cases press (open, read, press, save).
 
 import { expect, type Browser, type Page } from '@playwright/test'
 import { existsSync } from 'node:fs'

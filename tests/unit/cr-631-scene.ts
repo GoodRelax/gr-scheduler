@@ -1,4 +1,4 @@
-// The scene the CR-631 cases share: a three-deep WBS on nested task groups, with stated, derived, undecided and root parents.
+// File: cr-631-scene: The scene the CR-631 cases share: a three-deep WBS on nested task groups, with stated, derived, undecided and root parents.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

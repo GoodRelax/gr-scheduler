@@ -1,4 +1,4 @@
-// Builds the small GRS JSON documents that hold the exact Given values of the Chapter 8 scenarios.
+// File: uc-scenario-document: Builds the small GRS JSON documents that hold the exact Given values of the Chapter 8 scenarios.
 import { expect, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'

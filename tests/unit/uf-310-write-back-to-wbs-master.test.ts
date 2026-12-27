@@ -1,4 +1,4 @@
-// Unit test: UF-310 write-back-to-wbs-master (UC-023, CP-65, PI-65).
+// File: uf-310-write-back-to-wbs-master.test: Unit test: UF-310 write-back-to-wbs-master (UC-023, CP-65, PI-65).
 
 import { describe, expect, it } from 'vitest'
 

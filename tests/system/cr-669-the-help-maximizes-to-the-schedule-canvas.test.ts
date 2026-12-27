@@ -1,4 +1,4 @@
-// CR-669 on the shipped build: the help maximizes, moves and widens only within the Schedule Canvas, and brackets its added words.
+// File: cr-669-the-help-maximizes-to-the-schedule-canvas.test: CR-669 on the shipped build: the help maximizes, moves and widens only within the Schedule Canvas, and brackets its added words.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { existsSync } from 'node:fs'

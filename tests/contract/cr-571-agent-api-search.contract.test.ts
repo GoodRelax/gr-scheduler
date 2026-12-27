@@ -1,4 +1,4 @@
-// Contract test: table T-107 AM-25 readSearchRows and AM-16 focusTask against FR-151 table T-332 SJ-9, through installAgentApi (PI-17).
+// File: cr-571-agent-api-search.contract.test: Contract test: table T-107 AM-25 readSearchRows and AM-16 focusTask against FR-151 table T-332 SJ-9, through installAgentApi (PI-17).
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// Unit test: UF-305 share-schedule-image (UC-017, CP-59, PI-59).
+// File: uf-305-share-schedule-image.test: Unit test: UF-305 share-schedule-image (UC-017, CP-59, PI-59).
 
 import { describe, expect, it } from 'vitest'
 

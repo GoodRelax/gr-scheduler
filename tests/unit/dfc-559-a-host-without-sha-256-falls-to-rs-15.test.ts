@@ -1,4 +1,4 @@
-// DFC-559: a host that cannot compute SHA-256 tells RS-15, not RS-41, on the watermark unlock (FR-020, IMPS-1126).
+// File: dfc-559-a-host-without-sha-256-falls-to-rs-15.test: DFC-559: a host that cannot compute SHA-256 tells RS-15, not RS-41, on the watermark unlock (FR-020, IMPS-1126).
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 

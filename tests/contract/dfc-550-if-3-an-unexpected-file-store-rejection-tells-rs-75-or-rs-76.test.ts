@@ -1,4 +1,4 @@
-// DFC-550 spec-only cases: IF-3 -- when a FileStore read or write rejects unexpectedly, the caller tells it at the end of the path as RS-75 (read) or RS-76 (write) of T-233, and the file operation's wait (T-290 fileOperationStateMachine) still ends.
+// File: dfc-550-if-3-an-unexpected-file-store-rejection-tells-rs-75-or-rs-76.test: DFC-550 spec-only cases: IF-3 -- when a FileStore read or write rejects unexpectedly, the caller tells it at the end of the path as RS-75 (read) or RS-76 (write) of T-233, and the file operation's wait (T-290 fileOperationStateMachine) still ends.
 
 import { describe, expect, it, vi } from 'vitest'
 

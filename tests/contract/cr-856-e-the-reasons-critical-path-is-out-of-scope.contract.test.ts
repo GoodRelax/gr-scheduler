@@ -1,4 +1,4 @@
-// CR-856 item E (JDG-3510) spec-only contract: table T-002 SO-10 writes why GRS does not compute a critical path, and table T-009 XO-5 points there.
+// File: cr-856-e-the-reasons-critical-path-is-out-of-scope.contract.test: CR-856 item E (JDG-3510) spec-only contract: table T-002 SO-10 writes why GRS does not compute a critical path, and table T-009 XO-5 points there.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

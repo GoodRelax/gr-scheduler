@@ -1,4 +1,4 @@
-// Study 84 P9 on the shipped build: only moving the view (scroll and pan) changes no entrance's armed or faint state.
+// File: every-shown-control-is-pressable-in-every-state-moving-the-view.test: Study 84 P9 on the shipped build: only moving the view (scroll and pan) changes no entrance's armed or faint state.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { specTable } from '../contract/spec-table'

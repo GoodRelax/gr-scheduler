@@ -1,4 +1,4 @@
-// Press batch B2 on the shipped dist/index.html: header file status (T-341), save target (FR-060, SX-1, FR-095), QN-5, T-342 and FR-100.
+// File: press-b2-file-status-and-save-target.test: Press batch B2 on the shipped dist/index.html: header file status (T-341), save target (FR-060, SX-1, FR-095), QN-5, T-342 and FR-100.
 
 import { expect, test, type Page } from '@playwright/test'
 import { join } from 'node:path'

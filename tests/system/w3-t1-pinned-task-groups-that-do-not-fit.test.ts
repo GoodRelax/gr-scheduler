@@ -1,4 +1,4 @@
-// W3 spec-only case on the shipped build: FR-098 -- pinned task groups that do not fit on the screen are not drawn, and none is drawn cut.
+// File: w3-t1-pinned-task-groups-that-do-not-fit.test: W3 spec-only case on the shipped build: FR-098 -- pinned task groups that do not fit on the screen are not drawn, and none is drawn cut.
 
 import { expect, test, type Browser } from '@playwright/test'
 import { readRepoFile } from '../spec-files'

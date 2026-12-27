@@ -1,4 +1,4 @@
-// Guard cases for DFC-699: the vertical zoom ceiling follows every band read of zoomY, and a time-axis zoom holds its day.
+// File: dfc-699-the-vertical-zoom-ceiling-and-the-held-day.contract.test: Guard cases for DFC-699: the vertical zoom ceiling follows every band read of zoomY, and a time-axis zoom holds its day.
 
 import { afterEach, describe, expect, it } from 'vitest'
 

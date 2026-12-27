@@ -1,4 +1,4 @@
-// CR-718 spec-only cases: a paste while two or more task groups are chosen leaves the document alone, carries RS-27, and stands no notification (FR-033, FR-076).
+// File: cr-718-a-paste-onto-two-task-groups-carries-rs-27.test: CR-718 spec-only cases: a paste while two or more task groups are chosen leaves the document alone, carries RS-27, and stands no notification (FR-033, FR-076).
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 

@@ -1,4 +1,4 @@
-// CR-920 wave C3 contract: an MSPDI file with a schedule value outside its set is refused and named by RS-109 (IMPS-2108).
+// File: cr-920-c3-an-mspdi-value-grs-cannot-use-is-refused.contract.test: CR-920 wave C3 contract: an MSPDI file with a schedule value outside its set is refused and named by RS-109 (IMPS-2108).
 
 import { describe, expect, it } from 'vitest'
 

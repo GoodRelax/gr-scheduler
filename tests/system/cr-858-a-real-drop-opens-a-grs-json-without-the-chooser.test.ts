@@ -1,4 +1,4 @@
-// CR-858 on the dev server with real browser drops (CDP Input.dispatchDragEvent): one dropped file opens as a replace without the Open As Dialog, several dropped files open none (FR-087 T-024a OP-19, OP-11, OP-4).
+// File: cr-858-a-real-drop-opens-a-grs-json-without-the-chooser.test: CR-858 on the dev server with real browser drops (CDP Input.dispatchDragEvent): one dropped file opens as a replace without the Open As Dialog, several dropped files open none (FR-087 T-024a OP-19, OP-11, OP-4).
 import { expect, test, type Page } from '@playwright/test'
 import { writeFileSync } from 'node:fs'
 import { readRepoFile } from '../spec-files'

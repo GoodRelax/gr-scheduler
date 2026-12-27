@@ -1,4 +1,4 @@
-// DFC-554: GA-6 released at or left of the dummy day keeps the FR-011 floor day, or is refused by IV-21.
+// File: dfc-554-gr-17-released-at-or-left-of-the-dummy-keeps-s-129.test: DFC-554: GA-6 released at or left of the dummy day keeps the FR-011 floor day, or is refused by IV-21.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// DFC-724 spec-only cases: FR-029 / T-237 EN-5 -- IC-41 is drawn in effect (S-183) exactly while the watermark it toggles is shown (S-144).
+// File: dfc-724-en-5-the-watermark-entrance-is-filled-while-the-watermark-shows.test: DFC-724 spec-only cases: FR-029 / T-237 EN-5 -- IC-41 is drawn in effect (S-183) exactly while the watermark it toggles is shown (S-144).
 
 import { describe, expect, it } from 'vitest'
 

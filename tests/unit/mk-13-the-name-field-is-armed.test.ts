@@ -1,4 +1,4 @@
-// Unit tests: MK-13's second half, the name field a double click leaves focused with its text chosen.
+// File: mk-13-the-name-field-is-armed.test: Unit tests: MK-13's second half, the name field a double click leaves focused with its text chosen.
 
 import { describe, expect, it } from 'vitest'
 

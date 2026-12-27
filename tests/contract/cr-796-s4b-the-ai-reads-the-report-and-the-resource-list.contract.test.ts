@@ -1,4 +1,4 @@
-// CR-796 slice 4b: the AI reads the Delay Diagnosis Report and the Resource List in pages (AM-28, AV-17..AV-20, AM-19, T-347, T-371).
+// File: cr-796-s4b-the-ai-reads-the-report-and-the-resource-list.contract.test: CR-796 slice 4b: the AI reads the Delay Diagnosis Report and the Resource List in pages (AM-28, AV-17..AV-20, AM-19, T-347, T-371).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// DFC-1287: IN-3 -- with the Help and another surface standing together (UZ-7, UZ-13), the explanation of a close entrance (IC-52) shows under the one the pointer is on.
+// File: dfc-1287-each-close-entrance-gets-its-own-explanation.test: DFC-1287: IN-3 -- with the Help and another surface standing together (UZ-7, UZ-13), the explanation of a close entrance (IC-52) shows under the one the pointer is on.
 
 import { afterEach, describe, expect, it } from 'vitest'
 

@@ -1,4 +1,4 @@
-// T-373 spec-only cases: every fix row FA-1 to FA-26 reaches the proposal table with the fix type and the number of choices T-373 names, and FA-14 clears a milestone's actuals
+// File: t-373-every-fix-row-offers-the-choices-the-table-names.contract.test: T-373 spec-only cases: every fix row FA-1 to FA-26 reaches the proposal table with the fix type and the number of choices T-373 names, and FA-14 clears a milestone's actuals
 
 import { describe, expect, it } from 'vitest'
 

@@ -1,4 +1,4 @@
-// Unit tests: the shared table step (UF-298) follows rows SF-12 to SF-18 on small hand-made tables.
+// File: uf-298-step-by-table.test: Unit tests: the shared table step (UF-298) follows rows SF-12 to SF-18 on small hand-made tables.
 
 import { describe, expect, it, vi } from 'vitest'
 

@@ -1,4 +1,4 @@
-// SF-11 / UF-48 / UF-123 / UF-223: the session entry queues events, runs each to completion, and drops past the cap.
+// File: sf-11-the-session-entry-runs-one-event-to-completion.test: SF-11 / UF-48 / UF-123 / UF-223: the session entry queues events, runs each to completion, and drops past the cap.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

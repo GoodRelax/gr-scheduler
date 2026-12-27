@@ -1,4 +1,4 @@
-// CR-851 spec-only cases: the embedded HTML export, inputs that keep the depth, Ctrl+wheel (MK-2), grsJsonVersionTooOld and the show-mode words.
+// File: cr-851-zoom-depth-and-agent-messages.contract.test: CR-851 spec-only cases: the embedded HTML export, inputs that keep the depth, Ctrl+wheel (MK-2), grsJsonVersionTooOld and the show-mode words.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

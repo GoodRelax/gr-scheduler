@@ -1,4 +1,4 @@
-// DFC-1653: T-109 preamble -- a surface's entrances stand in one order: the groups gather into blocks, a block opens where its first row stands, rows keep the table's order.
+// File: dfc-1653-the-entrances-stand-in-the-order-table-t-109-gives.contract.test: DFC-1653: T-109 preamble -- a surface's entrances stand in one order: the groups gather into blocks, a block opens where its first row stands, rows keep the table's order.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

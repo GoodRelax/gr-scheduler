@@ -1,4 +1,4 @@
-// CR-851 spec-only cases: the frozen schema holds the date-time kinds, the time definition, the defaults and bounds.
+// File: cr-851-the-schema-holds-date-time-kinds-defaults-and-bounds.contract.test: CR-851 spec-only cases: the frozen schema holds the date-time kinds, the time definition, the defaults and bounds.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

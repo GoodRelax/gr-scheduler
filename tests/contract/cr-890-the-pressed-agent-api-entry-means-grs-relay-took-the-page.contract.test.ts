@@ -1,4 +1,4 @@
-// CR-890 / JDG-4646: the pressed Agent API entry (IC-20) means GRS Relay took the page (AG-12 (2), IMPS-1068, EN-9).
+// File: cr-890-the-pressed-agent-api-entry-means-grs-relay-took-the-page.contract.test: CR-890 / JDG-4646: the pressed Agent API entry (IC-20) means GRS Relay took the page (AG-12 (2), IMPS-1068, EN-9).
 
 import { randomBytes } from 'node:crypto'
 import { connect, type Socket } from 'node:net'

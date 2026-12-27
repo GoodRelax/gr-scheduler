@@ -1,4 +1,4 @@
-// UF-48 / SF-3 / SF-6 / SF-7: one input is one step, and its effects run inside the same call.
+// File: uf-48-one-input-one-step.test: UF-48 / SF-3 / SF-6 / SF-7: one input is one step, and its effects run inside the same call.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

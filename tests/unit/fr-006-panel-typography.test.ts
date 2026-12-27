@@ -1,4 +1,4 @@
-// Unit tests: the Properties Panel's text size, the smaller size of its item names, and where those names sit.
+// File: fr-006-panel-typography.test: Unit tests: the Properties Panel's text size, the smaller size of its item names, and where those names sit.
 
 import { describe, expect, it } from 'vitest'
 

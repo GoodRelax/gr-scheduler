@@ -1,4 +1,4 @@
-// W3 spec-only cases on the shipped build: T-351 parent task hands and field, FR-075 grab colors, trailing look rows, the FX-5 field.
+// File: w3-t1-the-parent-task-and-the-panel-task-groups.test: W3 spec-only cases on the shipped build: T-351 parent task hands and field, FR-075 grab colors, trailing look rows, the FX-5 field.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { readRepoFile } from '../spec-files'

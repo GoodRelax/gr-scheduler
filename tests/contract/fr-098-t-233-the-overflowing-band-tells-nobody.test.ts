@@ -1,4 +1,4 @@
-// FR-098 after CR-363: the fact about table T-233 and its list of reasons, latched against removal.
+// File: fr-098-t-233-the-overflowing-band-tells-nobody.test: FR-098 after CR-363: the fact about table T-233 and its list of reasons, latched against removal.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

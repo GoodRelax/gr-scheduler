@@ -1,4 +1,4 @@
-// DFC-3703 spec-only cases: FR-002 table T-458 and FR-093 table T-459 -- the cut name label, its mark, its whole name in the tip.
+// File: t-458-t-459-truncated-name-label.test: DFC-3703 spec-only cases: FR-002 table T-458 and FR-093 table T-459 -- the cut name label, its mark, its whole name in the tip.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// UF-105: fillTaskGroupTitleTree draws the pinned task groups, then the other task groups, then the group grid lines (U-22, FR-098, HF-19).
+// File: uf-105-fill-task-group-title-tree.test: UF-105: fillTaskGroupTitleTree draws the pinned task groups, then the other task groups, then the group grid lines (U-22, FR-098, HF-19).
 
 import { describe, expect, it } from 'vitest'
 

@@ -1,4 +1,4 @@
-// DFC-991: the drawn task group boxes of the Task Group Panel are published by ScreenRenderer (PI-37) and are the boxes the screen draws (SC-1, FR-098).
+// File: dfc-991-the-task-group-boxes-are-measured-by-the-renderer.test: DFC-991: the drawn task group boxes of the Task Group Panel are published by ScreenRenderer (PI-37) and are the boxes the screen draws (SC-1, FR-098).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

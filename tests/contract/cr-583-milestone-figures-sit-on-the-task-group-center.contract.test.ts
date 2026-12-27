@@ -1,4 +1,4 @@
-// CR-583: T-221 LF-10 / LF-18, figure F-044 -- milestone figures centered on their box, drawn in layers.
+// File: cr-583-milestone-figures-sit-on-the-task-group-center.contract.test: CR-583: T-221 LF-10 / LF-18, figure F-044 -- milestone figures centered on their box, drawn in layers.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

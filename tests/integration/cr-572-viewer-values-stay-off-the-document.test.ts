@@ -1,4 +1,4 @@
-// CR-572: the viewer's screen values stay off the document, and the look the document keeps is saved and undoable.
+// File: cr-572-viewer-values-stay-off-the-document.test: CR-572: the viewer's screen values stay off the document, and the look the document keeps is saved and undoable.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

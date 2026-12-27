@@ -1,4 +1,4 @@
-// Contract tests: a comment box over a name or assignee label answers the double click.
+// File: cr-824-a-comment-box-over-a-label-answers-the-double-click.contract.test: Contract tests: a comment box over a name or assignee label answers the double click.
 
 import { afterEach, describe, expect, it } from 'vitest'
 

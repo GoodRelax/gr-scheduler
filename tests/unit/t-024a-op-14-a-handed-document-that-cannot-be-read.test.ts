@@ -1,4 +1,4 @@
-// Unit tests: a document handed at startup that cannot be read is told, and the startup descends.
+// File: t-024a-op-14-a-handed-document-that-cannot-be-read.test: Unit tests: a document handed at startup that cannot be read is told, and the startup descends.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

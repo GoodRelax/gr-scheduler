@@ -1,4 +1,4 @@
-// DFC-1412 spec-only cases: FR-006 -- on every target the look rows run outline width, outline color, fill color, fill transparency, text color, and a color row holds one color.
+// File: dfc-1412-fr-006-every-target-lists-its-looks-in-one-order-one-color-a-task-group.test: DFC-1412 spec-only cases: FR-006 -- on every target the look rows run outline width, outline color, fill color, fill transparency, text color, and a color row holds one color.
 
 import { describe, expect, it } from 'vitest'
 

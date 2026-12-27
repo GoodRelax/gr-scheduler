@@ -1,4 +1,4 @@
-// Rule-driven contract: no screen word holds a bare avoid word of a user-wording row that applies to screen-words, checked by its stem.
+// File: user-wording-screen-words.contract.test: Rule-driven contract: no screen word holds a bare avoid word of a user-wording row that applies to screen-words, checked by its stem.
 
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'

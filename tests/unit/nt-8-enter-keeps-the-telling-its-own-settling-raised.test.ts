@@ -1,4 +1,4 @@
-// Unit tests: SK-19's Enter keeps standing the telling its own settling just raised (NT-8).
+// File: nt-8-enter-keeps-the-telling-its-own-settling-raised.test: Unit tests: SK-19's Enter keeps standing the telling its own settling just raised (NT-8).
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the dictionary and the told notifications are read as loose shapes */
 

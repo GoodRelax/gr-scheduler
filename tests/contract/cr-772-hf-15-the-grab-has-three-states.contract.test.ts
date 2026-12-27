@@ -1,4 +1,4 @@
-// CR-772 spec-only cases: the grab machine of table T-289 is notGrabbed, grabPressed and carrying, and one event passes the travel (HF-15, S-208).
+// File: cr-772-hf-15-the-grab-has-three-states.contract.test: CR-772 spec-only cases: the grab machine of table T-289 is notGrabbed, grabPressed and carrying, and one event passes the travel (HF-15, S-208).
 
 import { describe, expect, it } from 'vitest'
 

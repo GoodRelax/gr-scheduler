@@ -1,4 +1,4 @@
-// DFC-551 (2): FR-020 -- the watermark time is fixed at open and renewed only by a write that changed the document.
+// File: dfc-551-the-watermark-time-moves-only-when-the-document-does.test: DFC-551 (2): FR-020 -- the watermark time is fixed at open and renewed only by a write that changed the document.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 

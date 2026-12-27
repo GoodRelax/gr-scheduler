@@ -1,4 +1,4 @@
-// Contract tests: command values carry their column names, and PI-39 drops the grab axis type.
+// File: cr-776-778-command-values-carry-their-column-names.contract.test: Contract tests: command values carry their column names, and PI-39 drops the grab axis type.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

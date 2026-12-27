@@ -1,4 +1,4 @@
-// CR-922 W4: the relay answers a page that is late with a value and drops the late answer, and a resend under the same stamp is refused once the first write landed (NFR-017, IMPS-2114).
+// File: cr-922-w4-a-late-write-is-answered-and-its-resend-is-refused.contract.test: CR-922 W4: the relay answers a page that is late with a value and drops the late answer, and a resend under the same stamp is refused once the first write landed (NFR-017, IMPS-2114).
 
 import { createHash, randomBytes } from 'node:crypto'
 import { join } from 'node:path'

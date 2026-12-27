@@ -1,4 +1,4 @@
-// CR-822 / JDG-2986: a change to the Agent API call shapes raises the Agent API version (AG-1 of table T-035).
+// File: cr-822-a-call-shape-change-raises-the-agent-api-version.contract.test: CR-822 / JDG-2986: a change to the Agent API call shapes raises the Agent API version (AG-1 of table T-035).
 
 import { createHash } from 'node:crypto'
 import { readRepoFile } from '../spec-files'

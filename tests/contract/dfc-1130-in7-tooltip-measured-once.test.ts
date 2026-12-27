@@ -1,4 +1,4 @@
-// DFC-1130: IN-7 and ruling JDG-728 -- an anchored tooltip is measured once, when shown, and stays put.
+// File: dfc-1130-in7-tooltip-measured-once.test: DFC-1130: IN-7 and ruling JDG-728 -- an anchored tooltip is measured once, when shown, and stays put.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 

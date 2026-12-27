@@ -1,4 +1,4 @@
-// CR-924 (BGQA113 follow-up): RS-112 and RS-113 count, and RS-112 names, only the converted values that enter the document.
+// File: cr-924-rs-112-and-rs-113-count-only-what-enters.contract.test: CR-924 (BGQA113 follow-up): RS-112 and RS-113 count, and RS-112 names, only the converted values that enter the document.
 
 import { describe, expect, it } from 'vitest'
 

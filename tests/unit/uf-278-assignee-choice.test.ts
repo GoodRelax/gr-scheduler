@@ -1,4 +1,4 @@
-// UF-278: the Properties Panel's assignee field -- one closed field, and a list of the people with a filter (AS-5).
+// File: uf-278-assignee-choice.test: UF-278: the Properties Panel's assignee field -- one closed field, and a list of the people with a filter (AS-5).
 
 import { describe, expect, it } from 'vitest'
 

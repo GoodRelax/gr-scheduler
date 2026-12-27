@@ -1,4 +1,4 @@
-// FR-108 table T-355: a Task and the boxes of a task group that group LOD, a fold or storing leaves undrawn cannot be grabbed.
+// File: t-355-undrawn-task-groups-are-not-grabbed-more.test: FR-108 table T-355: a Task and the boxes of a task group that group LOD, a fold or storing leaves undrawn cannot be grabbed.
 
 import { afterEach, describe, expect, it } from 'vitest'
 

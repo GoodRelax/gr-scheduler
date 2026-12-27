@@ -1,4 +1,4 @@
-// CR-909 / FR-383, SCN-158 .. SCN-162 (stage 2): on the shipped build, each name's drawn glyph box crosses no other task.
+// File: cr-909-drawn-name-boxes.test: CR-909 / FR-383, SCN-158 .. SCN-162 (stage 2): on the shipped build, each name's drawn glyph box crosses no other task.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { existsSync, readFileSync } from 'node:fs'

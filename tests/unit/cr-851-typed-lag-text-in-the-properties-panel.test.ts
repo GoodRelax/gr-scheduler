@@ -1,4 +1,4 @@
-// CR-851 spec-only cases: the lag text the Properties Panel shows, with the time of day shown and hidden (FR-009, TX-3, TX-10).
+// File: cr-851-typed-lag-text-in-the-properties-panel.test: CR-851 spec-only cases: the lag text the Properties Panel shows, with the time of day shown and hidden (FR-009, TX-3, TX-10).
 
 import { describe, expect, it } from 'vitest'
 

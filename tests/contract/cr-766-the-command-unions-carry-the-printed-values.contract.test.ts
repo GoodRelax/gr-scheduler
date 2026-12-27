@@ -1,4 +1,4 @@
-// CR-766 spec-only tests: the DocumentCommand unions carry the values table T-108 prints, under the names and columns it gives.
+// File: cr-766-the-command-unions-carry-the-printed-values.contract.test: CR-766 spec-only tests: the DocumentCommand unions carry the values table T-108 prints, under the names and columns it gives.
 
 import { describe, expect, expectTypeOf, it } from 'vitest'
 

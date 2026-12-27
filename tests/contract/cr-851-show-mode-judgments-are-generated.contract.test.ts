@@ -1,4 +1,4 @@
-// CR-851 spec-only cases: the beta showModeStateMachine's guard judgments are generated from the manuscript (SD-5, T-328).
+// File: cr-851-show-mode-judgments-are-generated.contract.test: CR-851 spec-only cases: the beta showModeStateMachine's guard judgments are generated from the manuscript (SD-5, T-328).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

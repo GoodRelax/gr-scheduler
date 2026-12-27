@@ -1,4 +1,4 @@
-// CR-657 on the shipped build: the Task Group Panel's task-group-boundary lines continue the schedule side's U-18.
+// File: cr-657-group-grid-lines-across-the-task-group-panel.test: CR-657 on the shipped build: the Task Group Panel's task-group-boundary lines continue the schedule side's U-18.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { existsSync } from 'node:fs'

@@ -1,4 +1,4 @@
-// Contract tests: FR-099 deletes the chosen assignees and first names the tasks an unassignment reaches.
+// File: dfc-288-d-289-fr-099-deleting-the-chosen-assignees.test: Contract tests: FR-099 deletes the chosen assignees and first names the tasks an unassignment reaches.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

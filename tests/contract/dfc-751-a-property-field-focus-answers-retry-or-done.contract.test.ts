@@ -1,4 +1,4 @@
-// Guard cases for DFC-751: the property field focus request answers false to retry and true when done.
+// File: dfc-751-a-property-field-focus-answers-retry-or-done.contract.test: Guard cases for DFC-751: the property field focus request answers false to retry and true when done.
 
 import { describe, expect, it } from 'vitest'
 

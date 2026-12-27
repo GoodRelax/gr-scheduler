@@ -1,4 +1,4 @@
-// Unit tests: a help item draws glyph, explanation, then assignment, at the S-203 ratio.
+// File: fr-036-help-item-order-and-size.test: Unit tests: a help item draws glyph, explanation, then assignment, at the S-203 ratio.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// Use-case test for UC-012 (let an AI agent edit), table T-334 row VT-1.
+// File: uc-012-let-an-ai-agent-edit.test: Use-case test for UC-012 (let an AI agent edit), table T-334 row VT-1.
 import { expect, test, type Page } from '@playwright/test'
 import { VIEWPORT, icon, launch, press, readDocument, settle } from './uc-harness'
 

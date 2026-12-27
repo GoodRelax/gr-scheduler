@@ -1,4 +1,4 @@
-// W3 tester 3: one frame loop with the file, clipboard, raster and field roads stood in for, pressed from outside.
+// File: w3-t3-frame-stage: W3 tester 3: one frame loop with the file, clipboard, raster and field roads stood in for, pressed from outside.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

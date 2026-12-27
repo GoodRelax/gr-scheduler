@@ -1,4 +1,4 @@
-// Contract test: FR-151 table T-330 SV-7 / SV-8 and table T-331 against filteredSearchRows and columnValuesOf (UF-181).
+// File: cr-571-search-table-filters.contract.test: Contract test: FR-151 table T-330 SV-7 / SV-8 and table T-331 against filteredSearchRows and columnValuesOf (UF-181).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

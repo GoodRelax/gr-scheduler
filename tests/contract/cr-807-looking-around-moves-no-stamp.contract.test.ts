@@ -1,4 +1,4 @@
-// CR-807 spec-only cases, use-case level: looking around (T-027 outside-history writes) moves no stamp.
+// File: cr-807-looking-around-moves-no-stamp.contract.test: CR-807 spec-only cases, use-case level: looking around (T-027 outside-history writes) moves no stamp.
 
 import { describe, expect, it } from 'vitest'
 

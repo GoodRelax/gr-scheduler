@@ -1,4 +1,4 @@
-// CR-851 apply 4 spec-only cases: FR-131 -- the settings face field for the parent-task progress tolerance (FO-12, K-140, S-487, CM-111, UN-13).
+// File: cr-851-fix-14-the-parent-progress-tolerance-field.test: CR-851 apply 4 spec-only cases: FR-131 -- the settings face field for the parent-task progress tolerance (FO-12, K-140, S-487, CM-111, UN-13).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

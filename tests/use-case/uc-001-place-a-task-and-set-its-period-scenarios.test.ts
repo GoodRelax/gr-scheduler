@@ -1,4 +1,4 @@
-// Use-case scenarios of UC-001 (place a task and set its period) that uc-001-place-a-task-and-set-its-period.test.ts does not name, table T-334 row VT-1.
+// File: uc-001-place-a-task-and-set-its-period-scenarios.test: Use-case scenarios of UC-001 (place a task and set its period) that uc-001-place-a-task-and-set-its-period.test.ts does not name, table T-334 row VT-1.
 import { expect, test } from '@playwright/test'
 import { VIEWPORT, dayAxis, dayNumber, drag, enableAgentApi, figureBox, icon, launch, openByDrop, press, readDocument } from './uc-harness'
 import { NAME, groupIdFor, scenarioDocument, settingDefault } from './uc-scenario-document'

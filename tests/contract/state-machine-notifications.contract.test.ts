@@ -1,4 +1,4 @@
-// Contract test: table T-250 SD-3 -- the notifications manuscript (T-286) against advanceScreenSession.
+// File: state-machine-notifications.contract.test: Contract test: table T-250 SD-3 -- the notifications manuscript (T-286) against advanceScreenSession.
 
 
 import { describe, expect, it } from 'vitest'

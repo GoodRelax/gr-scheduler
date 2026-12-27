@@ -1,4 +1,4 @@
-// DFC-1054 spec-only tests: EX-12 -- a pasted copy is treated as a task whose dates were edited, so the MSPDI written for it carries no slack, whether the paste is of a Task or of a task group.
+// File: dfc-1054-a-pasted-task-group-copy-writes-no-slack.test: DFC-1054 spec-only tests: EX-12 -- a pasted copy is treated as a task whose dates were edited, so the MSPDI written for it carries no slack, whether the paste is of a Task or of a task group.
 
 import { describe, expect, it } from 'vitest'
 

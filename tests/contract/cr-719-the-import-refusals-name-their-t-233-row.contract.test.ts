@@ -1,4 +1,4 @@
-// CR-719 spec-only cases: an import refusal that table T-220 has no row for names the T-233 row whose source is the limit or FR-012 (FR-076, FR-023, AG-9a).
+// File: cr-719-the-import-refusals-name-their-t-233-row.contract.test: CR-719 spec-only cases: an import refusal that table T-220 has no row for names the T-233 row whose source is the limit or FR-012 (FR-076, FR-023, AG-9a).
 
 import { describe, expect, it } from 'vitest'
 

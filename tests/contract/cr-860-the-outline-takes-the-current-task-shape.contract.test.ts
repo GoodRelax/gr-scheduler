@@ -1,4 +1,4 @@
-// CR-860: T-339 BL-2 and T-023d GR-27 -- the pre-change plan outline takes the current Task's shape and hint area.
+// File: cr-860-the-outline-takes-the-current-task-shape.contract.test: CR-860: T-339 BL-2 and T-023d GR-27 -- the pre-change plan outline takes the current Task's shape and hint area.
 
 import { join } from 'node:path'
 

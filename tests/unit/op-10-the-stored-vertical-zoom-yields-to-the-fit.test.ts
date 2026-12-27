@@ -1,4 +1,4 @@
-// OP-10: with no place stored, a stored vertical zoom (S-628) yields to the values the fit chooses (JDG-4291).
+// File: op-10-the-stored-vertical-zoom-yields-to-the-fit.test: OP-10: with no place stored, a stored vertical zoom (S-628) yields to the values the fit chooses (JDG-4291).
 
 import { readRepoFile } from '../spec-files'
 import { readFileSync } from 'node:fs'

@@ -1,4 +1,4 @@
-// The versions a case builds around the GRS JSON version a build knows (CR-905, IMPS-1012): semver, compared as numbers.
+// File: grs-json-version: The versions a case builds around the GRS JSON version a build knows (CR-905, IMPS-1012): semver, compared as numbers.
 
 const SEMVER_FORM = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/
 

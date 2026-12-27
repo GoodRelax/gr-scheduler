@@ -1,4 +1,4 @@
-// DFC-3703 spec-only cases: FR-001 table T-239 and FR-078 table T-454 -- shapes, the name label's place, created tasks.
+// File: t-239-shapes-and-name-label-rows.test: DFC-3703 spec-only cases: FR-001 table T-239 and FR-078 table T-454 -- shapes, the name label's place, created tasks.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

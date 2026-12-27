@@ -1,4 +1,4 @@
-// DFC-1991 spec-only cases: Shift adds or removes one item only on a click (SL-4); a drag keeps or narrows the selection (T-270, SL-7a).
+// File: dfc-1991-sl-4-a-shift-drag-keeps-the-selection.test: DFC-1991 spec-only cases: Shift adds or removes one item only on a click (SL-4); a drag keeps or narrows the selection (T-270, SL-7a).
 
 import { describe, expect, it } from 'vitest'
 

@@ -1,4 +1,4 @@
-// CR-582 / CR-689 spec-only cases: the task group min height rows of the property panel (FR-042, table T-338).
+// File: cr-582-the-min-height-field-reads-the-current-height.test: CR-582 / CR-689 spec-only cases: the task group min height rows of the property panel (FR-042, table T-338).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

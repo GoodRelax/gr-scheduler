@@ -1,4 +1,4 @@
-// UF-277 spec-only tests: a merge converts once, and a task pushed out of range drops under RS-50 (IMPS-764, FR-341).
+// File: uf-277-converted-within-range.test: UF-277 spec-only tests: a merge converts once, and a task pushed out of range drops under RS-50 (IMPS-764, FR-341).
 
 import { describe, expect, it } from 'vitest'
 

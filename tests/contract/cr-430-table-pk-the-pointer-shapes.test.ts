@@ -1,4 +1,4 @@
-// CR-430: table T-269 (PK-1..PK-10) -- the pointer shape each grab area shows, and the seam S7 that names it.
+// File: cr-430-table-pk-the-pointer-shapes.test: CR-430: table T-269 (PK-1..PK-10) -- the pointer shape each grab area shows, and the seam S7 that names it.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

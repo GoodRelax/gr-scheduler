@@ -1,4 +1,4 @@
-// DFC-3703 spec-only cases: FR-056 table T-032 (MG-13) and FR-022 table T-032a (MM-3) -- the import count and one-by-one answers.
+// File: t-032-import-sequence-and-one-by-one.test: DFC-3703 spec-only cases: FR-056 table T-032 (MG-13) and FR-022 table T-032a (MM-3) -- the import count and one-by-one answers.
 
 import { describe, expect, it } from 'vitest'
 

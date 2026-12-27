@@ -1,4 +1,4 @@
-// CR-826 (spec-only): the two FR-133 MUST NOT clauses on a task not due yet, each pressed against diagnosedMarkerRowsOf.
+// File: cr-826-fr-133-no-question-mark-or-flame-on-a-task-not-due-yet.contract.test: CR-826 (spec-only): the two FR-133 MUST NOT clauses on a task not due yet, each pressed against diagnosedMarkerRowsOf.
 
 import { describe, expect, it } from 'vitest'
 

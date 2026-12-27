@@ -1,4 +1,4 @@
-// DFC-552 (3)(4): a newer-version document handed to the Agent API is opened and told, and the browser clipboard never throws.
+// File: dfc-552-the-promises-kept-with-the-outside.test: DFC-552 (3)(4): a newer-version document handed to the Agent API is opened and told, and the browser clipboard never throws.
 
 import { afterEach, describe, expect, it } from 'vitest'
 

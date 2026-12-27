@@ -1,4 +1,4 @@
-// DFC-721 spec-only stage: the U rows table T-280 lets dialogDisplayStateMachine.open carry, read from the manuscript, and a screen view drawn with S-99g open on any value.
+// File: dfc-721-open-surface-stage: DFC-721 spec-only stage: the U rows table T-280 lets dialogDisplayStateMachine.open carry, read from the manuscript, and a screen view drawn with S-99g open on any value.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

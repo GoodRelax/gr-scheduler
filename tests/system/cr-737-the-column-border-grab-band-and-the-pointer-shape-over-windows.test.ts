@@ -1,4 +1,4 @@
-// CR-737 on the shipped build, from docs/spec only: the filter mark clears the column border and the pointer shapes show over the table windows.
+// File: cr-737-the-column-border-grab-band-and-the-pointer-shape-over-windows.test: CR-737 on the shipped build, from docs/spec only: the filter mark clears the column border and the pointer shapes show over the table windows.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { CLEARING_UP_MS, launchReferenceBrowser, shownCursorAt } from './live-app'

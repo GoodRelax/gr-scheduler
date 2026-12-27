@@ -1,4 +1,4 @@
-// CR-753 spec-only cases: a Ctrl drag copy (PTD-7, CY-5, CY-9) is placed where the body move (PE-1) places the task, keeping its time.
+// File: cr-753-a-ctrl-drag-copy-is-placed-where-the-body-move-places-the-task.test: CR-753 spec-only cases: a Ctrl drag copy (PTD-7, CY-5, CY-9) is placed where the body move (PE-1) places the task, keeping its time.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

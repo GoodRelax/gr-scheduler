@@ -1,4 +1,4 @@
-// Unit tests: UF-27 agent-api-endpoint, UF-28 agent-api-members and UF-29 snapshot-source.
+// File: uf-27-28-29.test: Unit tests: UF-27 agent-api-endpoint, UF-28 agent-api-members and UF-29 snapshot-source.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// FR-107 table T-442: the milestone press ring and where it keeps the actual, the stop at the last task group, and a hidden dependency line.
+// File: t-442-the-press-ring-the-edge-and-the-hidden-line.test: FR-107 table T-442: the milestone press ring and where it keeps the actual, the stop at the last task group, and a hidden dependency line.
 
 import { afterEach, describe, expect, it } from 'vitest'
 

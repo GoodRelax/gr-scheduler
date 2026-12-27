@@ -1,4 +1,4 @@
-// Use-case scenarios of UC-009 (show a confidential schedule on screen) that uc-009-show-a-confidential-schedule-on-screen.test.ts does not name, table T-334 row VT-1.
+// File: uc-009-show-a-confidential-schedule-on-screen-scenarios.test: Use-case scenarios of UC-009 (show a confidential schedule on screen) that uc-009-show-a-confidential-schedule-on-screen.test.ts does not name, table T-334 row VT-1.
 import { expect, test } from '@playwright/test'
 import { VIEWPORT, launch, openByDrop } from './uc-harness'
 import { NAME, scenarioDocument, settingDefault } from './uc-scenario-document'

@@ -1,4 +1,4 @@
-// Shared by the cr-429 cases: the MSPDI files they read, built in the test as strings.
+// File: cr-429-mspdi-fixtures: Shared by the cr-429 cases: the MSPDI files they read, built in the test as strings.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// Reads and evaluates a guard condition of docs/spec/_source/state-machines.json in its guardLanguage, test side.
+// File: guard-language: Reads and evaluates a guard condition of docs/spec/_source/state-machines.json in its guardLanguage, test side.
 
 
 import { GUARD_FUNCTIONS, type GuardFunction } from './guard-functions'

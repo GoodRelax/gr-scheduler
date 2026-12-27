@@ -1,4 +1,4 @@
-// CR-646 X-1 / X-2: the side-aware writers table T-064 row PI-1 publishes, pressed against table T-350.
+// File: cr-646-side-time-writers.test: CR-646 X-1 / X-2: the side-aware writers table T-064 row PI-1 publishes, pressed against table T-350.
 
 import { describe, expect, it } from 'vitest'
 

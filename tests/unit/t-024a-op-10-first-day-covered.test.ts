@@ -1,4 +1,4 @@
-// Unit tests: the first day a document covers, from which OP-10 draws a template document.
+// File: t-024a-op-10-first-day-covered.test: Unit tests: the first day a document covers, from which OP-10 draws a template document.
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the fixture drafts loose document shapes and the fake host patches a browser global */
 

@@ -1,4 +1,4 @@
-// CR-576 section 8 claims 3, 4, 5 and 6 on the shipped build: the icon hint waits from entering, the task hint waits from the stop.
+// File: cr-576-icon-and-task-hints-wait-on-their-own-clocks.test: CR-576 section 8 claims 3, 4, 5 and 6 on the shipped build: the icon hint waits from entering, the task hint waits from the stop.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

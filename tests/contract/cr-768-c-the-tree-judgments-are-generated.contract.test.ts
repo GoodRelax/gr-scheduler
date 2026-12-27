@@ -1,4 +1,4 @@
-// CR-768 part C spec-only cases: the task group tree's guard judgments are generated from the manuscript (SD-5, T-328).
+// File: cr-768-c-the-tree-judgments-are-generated.contract.test: CR-768 part C spec-only cases: the task group tree's guard judgments are generated from the manuscript (SD-5, T-328).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

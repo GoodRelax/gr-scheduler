@@ -1,4 +1,4 @@
-// CR-718 spec-only cases on the shipped build: a refused file is told in the words of its table T-220 row (IV-10, IV-14), never as RS-15 (FR-076).
+// File: cr-718-an-import-refusal-is-told-in-its-t-220-words.test: CR-718 spec-only cases on the shipped build: a refused file is told in the words of its table T-220 row (IV-10, IV-14), never as RS-15 (FR-076).
 
 import { expect, test, type Page } from '@playwright/test'
 import { readRepoFile } from '../spec-files'

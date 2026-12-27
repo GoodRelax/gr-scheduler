@@ -1,4 +1,4 @@
-// CR-795 spec-only contract: a marker press on DG-1 to DG-3 skips cycling only while the report window is open and the row is not marked (RW-19).
+// File: cr-795-rw-19-a-marker-cycles-unless-the-open-report-asks-for-its-row.contract.test: CR-795 spec-only contract: a marker press on DG-1 to DG-3 skips cycling only while the report window is open and the row is not marked (RW-19).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

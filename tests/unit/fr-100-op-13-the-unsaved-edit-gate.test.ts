@@ -1,4 +1,4 @@
-// Unit tests: the unsaved-edit condition of FR-100 and the reopen road of OP-13.
+// File: fr-100-op-13-the-unsaved-edit-gate.test: Unit tests: the unsaved-edit condition of FR-100 and the reopen road of OP-13.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

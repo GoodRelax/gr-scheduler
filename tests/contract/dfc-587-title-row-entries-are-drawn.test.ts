@@ -1,4 +1,4 @@
-// DFC-587: the entrances the surface draws on the title rows of the help and the Properties Panel.
+// File: dfc-587-title-row-entries-are-drawn.test: DFC-587: the entrances the surface draws on the title rows of the help and the Properties Panel.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

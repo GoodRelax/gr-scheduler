@@ -1,4 +1,4 @@
-// CR-920 wave C3 contract: a person's file opens without the Leader Lines whose target is lost, and RS-110 tells how many (IMPS-2109).
+// File: cr-920-c3-a-leader-line-to-nothing-is-removed.contract.test: CR-920 wave C3 contract: a person's file opens without the Leader Lines whose target is lost, and RS-110 tells how many (IMPS-2109).
 
 import { describe, expect, it } from 'vitest'
 

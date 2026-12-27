@@ -1,4 +1,4 @@
-// CR-430: table T-245 rows GO-5..GO-10 -- the values a released grab puts, and the ones it leaves standing.
+// File: cr-430-table-go-the-values-a-release-puts.test: CR-430: table T-245 rows GO-5..GO-10 -- the values a released grab puts, and the ones it leaves standing.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

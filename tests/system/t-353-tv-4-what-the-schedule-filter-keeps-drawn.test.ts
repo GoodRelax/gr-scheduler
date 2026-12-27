@@ -1,4 +1,4 @@
-// Table T-353 row TV-4 (FR-151) spec-only case on the shipped build: the Schedule Filter keeps highlight boxes, the status line and comment boxes drawn.
+// File: t-353-tv-4-what-the-schedule-filter-keeps-drawn.test: Table T-353 row TV-4 (FR-151) spec-only case on the shipped build: the Schedule Filter keeps highlight boxes, the status line and comment boxes drawn.
 
 import { expect, test, type Page } from '@playwright/test'
 

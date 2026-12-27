@@ -1,4 +1,4 @@
-// Table T-387 (FR-031): what makes no undo step, read from docs/spec only and pressed on the shell bench.
+// File: t-387-undo-steps-rows.test: Table T-387 (FR-031): what makes no undo step, read from docs/spec only and pressed on the shell bench.
 
 import { afterEach, describe, expect, it } from 'vitest'
 

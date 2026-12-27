@@ -1,4 +1,4 @@
-// CR-430: the pointer column of table T-266 hands every grab area one row of table T-269.
+// File: cr-430-ga-pointer-column.test: CR-430: the pointer column of table T-266 hands every grab area one row of table T-269.
 
 import { describe, expect, it } from 'vitest'
 

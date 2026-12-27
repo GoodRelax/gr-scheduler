@@ -1,4 +1,4 @@
-// Shared bench for CR-430 tables T-271, T-272, T-273 and T-020.
+// File: cr-430-cross-section-scene: Shared bench for CR-430 tables T-271, T-272, T-273 and T-020.
 
 import { marqueeOverlaySvg, svgFromSchedule } from '../../src/adapter/svg-renderer/svg-renderer'
 import {

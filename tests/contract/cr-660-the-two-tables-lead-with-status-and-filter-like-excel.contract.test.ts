@@ -1,4 +1,4 @@
-// CR-660 spec-only contract: the two table windows lead with status, progress and task, and the column filter searches and closes like a spreadsheet (FR-151 T-330 / T-331, FR-134 T-346 / T-347, T-206).
+// File: cr-660-the-two-tables-lead-with-status-and-filter-like-excel.contract.test: CR-660 spec-only contract: the two table windows lead with status, progress and task, and the column filter searches and closes like a spreadsheet (FR-151 T-330 / T-331, FR-134 T-346 / T-347, T-206).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// CR-570 on the shipped build: a pasted task group subtree is shown at its root and keeps every show mode below (DU-2, FR-033, JDG-3683).
+// File: cr-570-tree-state-paste.test: CR-570 on the shipped build: a pasted task group subtree is shown at its root and keeps every show mode below (DU-2, FR-033, JDG-3683).
 
 import { expect, test, type Browser } from '@playwright/test'
 import { specTable } from '../contract/spec-table'

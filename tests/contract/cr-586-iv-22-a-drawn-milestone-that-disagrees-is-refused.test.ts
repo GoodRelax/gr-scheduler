@@ -1,4 +1,4 @@
-// CR-586 spec-only cases: IV-22 (T-220) through scheduleViolations and the GRS JSON open path (FR-076).
+// File: cr-586-iv-22-a-drawn-milestone-that-disagrees-is-refused.test: CR-586 spec-only cases: IV-22 (T-220) through scheduleViolations and the GRS JSON open path (FR-076).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// DFC-3479 spec-only cases: a press and release on a plan end or a slope grab point selects and writes nothing (T-270 PE-3 / PE-11, S-208).
+// File: dfc-3479-a-press-on-an-end-or-fade-grab-writes-nothing.test: DFC-3479 spec-only cases: a press and release on a plan end or a slope grab point selects and writes nothing (T-270 PE-3 / PE-11, S-208).
 
 import { afterEach, describe, expect, it } from 'vitest'
 

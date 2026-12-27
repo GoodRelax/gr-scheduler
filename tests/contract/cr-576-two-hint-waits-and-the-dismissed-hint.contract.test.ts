@@ -1,4 +1,4 @@
-// CR-576 section 8 claims 5 (contract half) and 6a: the dismissed hint comes back only on a new hint target, and the icon and task waits are two keys.
+// File: cr-576-two-hint-waits-and-the-dismissed-hint.contract.test: CR-576 section 8 claims 5 (contract half) and 6a: the dismissed hint comes back only on a new hint target, and the icon and task waits are two keys.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// W3 tester 3: FR-068 -- the copied image-to-data prompt is built from the screen language's manuscript at the moment of the copy.
+// File: w3-t3-the-image-prompt-follows-the-screen-language.test: W3 tester 3: FR-068 -- the copied image-to-data prompt is built from the screen language's manuscript at the moment of the copy.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

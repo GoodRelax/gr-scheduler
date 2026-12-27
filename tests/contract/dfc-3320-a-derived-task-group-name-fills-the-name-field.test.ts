@@ -1,4 +1,4 @@
-// Contract test: FR-058, AT-53, AT-54 and MK-13 against the task group name field of the Properties Panel (DFC-3320).
+// File: dfc-3320-a-derived-task-group-name-fills-the-name-field.test: Contract test: FR-058, AT-53, AT-54 and MK-13 against the task group name field of the Properties Panel (DFC-3320).
 
 import { describe, expect, it } from 'vitest'
 

@@ -1,4 +1,4 @@
-// DFC-540 (4) and (5): a no-op Resource or Dependency write answers the same document, and setTaskPlanDates is judged by IV-12 on the dates it writes.
+// File: dfc-540-the-write-path-guards-the-notes-used-to-hold.test: DFC-540 (4) and (5): a no-op Resource or Dependency write answers the same document, and setTaskPlanDates is judged by IV-12 on the dates it writes.
 
 import { describe, expect, it } from 'vitest'
 

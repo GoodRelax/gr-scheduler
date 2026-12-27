@@ -1,4 +1,4 @@
-// Unit tests: the image exporter (UF-39) and its rasterizer seam (UF-40).
+// File: uf-39-40.test: Unit tests: the image exporter (UF-39) and its rasterizer seam (UF-40).
 
 import { describe, expect, it } from 'vitest'
 

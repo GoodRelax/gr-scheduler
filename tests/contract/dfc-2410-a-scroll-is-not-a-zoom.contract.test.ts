@@ -1,4 +1,4 @@
-// DFC-2410: a scroll on a document that has no view position is not a zoom (T-023 MK-1 / MK-5, OP-10, FR-051, T-329 TD-4).
+// File: dfc-2410-a-scroll-is-not-a-zoom.contract.test: DFC-2410: a scroll on a document that has no view position is not a zoom (T-023 MK-1 / MK-5, OP-10, FR-051, T-329 TD-4).
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

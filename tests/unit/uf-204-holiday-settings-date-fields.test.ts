@@ -1,4 +1,4 @@
-// UF-204: a date field of the exception list carries yyyy-mm-dd, the one form a host date entry shows (WC-4); a refusal line keeps yyyy/mm/dd (WC-10).
+// File: uf-204-holiday-settings-date-fields.test: UF-204: a date field of the exception list carries yyyy-mm-dd, the one form a host date entry shows (WC-4); a refusal line keeps yyyy/mm/dd (WC-10).
 
 import { describe, expect, it } from 'vitest'
 

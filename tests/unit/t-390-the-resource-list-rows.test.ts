@@ -1,4 +1,4 @@
-// Tables T-390 and T-370 (FR-099): the Resource List deletes imported assignees, edits nothing else and follows the document.
+// File: t-390-the-resource-list-rows.test: Tables T-390 and T-370 (FR-099): the Resource List deletes imported assignees, edits nothing else and follows the document.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

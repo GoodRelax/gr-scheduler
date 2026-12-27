@@ -1,4 +1,4 @@
-// CR-429: opening an MSPDI file with a leaf repeated under one Task raises T-233 RS-60 (MR-3, NT-5).
+// File: cr-429-rs-60-the-notice-is-raised.test: CR-429: opening an MSPDI file with a leaf repeated under one Task raises T-233 RS-60 (MR-3, NT-5).
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// CR-409: the display scale steps run 50 .. 200 around a default of 100, drawn at S-234 / 100 x S-236.
+// File: cr-409-the-display-scale-counts-the-new-look-as-100.test: CR-409: the display scale steps run 50 .. 200 around a default of 100, drawn at S-234 / 100 x S-236.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// DFC-2309 / DFC-1261 / DFC-656 spec-only system test on the built dist/index.html: a file that IC-1 opens and the reader refuses as RS-25 is told by NT-1 (FR-076, table T-233) and the open document does not change (FR-023).
+// File: dfc-2309-a-refused-open-tells-rs-25-and-leaves-the-document.test: DFC-2309 / DFC-1261 / DFC-656 spec-only system test on the built dist/index.html: a file that IC-1 opens and the reader refuses as RS-25 is told by NT-1 (FR-076, table T-233) and the open document does not change (FR-023).
 import { expect, test, type Page } from '@playwright/test'
 import { readRepoFile } from '../spec-files'
 import { resolve } from 'node:path'

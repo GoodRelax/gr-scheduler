@@ -1,4 +1,4 @@
-// CR-766 spec-only tests: table T-108 is printed from one manuscript, with a column of the values each command carries.
+// File: cr-766-t-108-the-printed-commands-and-the-values-they-carry.contract.test: CR-766 spec-only tests: table T-108 is printed from one manuscript, with a column of the values each command carries.
 
 import { readdirSync, statSync } from 'node:fs'
 import { readRepoFile, specDocumentParts, splitDocumentNames } from '../spec-files'

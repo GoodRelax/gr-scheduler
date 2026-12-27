@@ -1,4 +1,4 @@
-// DFC-785: FR-053 / FR-102 -- a minimized Command Palette shows IC-76 pressed on its grab band while the interaction record runs.
+// File: dfc-785-the-minimized-band-shows-that-the-record-runs.test: DFC-785: FR-053 / FR-102 -- a minimized Command Palette shows IC-76 pressed on its grab band while the interaction record runs.
 
 import { afterEach, describe, expect, it } from 'vitest'
 

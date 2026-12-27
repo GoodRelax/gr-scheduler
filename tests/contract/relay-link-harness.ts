@@ -1,4 +1,4 @@
-// Test harness: the page's relay link run through the Agent API region of the session (T-296), as the shell wires it.
+// File: relay-link-harness: Test harness: the page's relay link run through the Agent API region of the session (T-296), as the shell wires it.
 
 import {
   emptyAgentApiValues,

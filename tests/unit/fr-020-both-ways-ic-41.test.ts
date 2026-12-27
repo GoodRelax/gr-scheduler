@@ -1,4 +1,4 @@
-// Unit tests: one entrance, IC-41, turns the watermark both ways.
+// File: fr-020-both-ways-ic-41.test: Unit tests: one entrance, IC-41, turns the watermark both ways.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

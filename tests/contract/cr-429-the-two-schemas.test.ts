@@ -1,4 +1,4 @@
-// CR-429: the two MSPDI schemas the cases below judge against, read at run time and held to Chapter 6.2 and A.1.
+// File: cr-429-the-two-schemas.test: CR-429: the two MSPDI schemas the cases below judge against, read at run time and held to Chapter 6.2 and A.1.
 
 import { createHash } from 'node:crypto'
 import { readdirSync, statSync } from 'node:fs'

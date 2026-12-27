@@ -1,4 +1,4 @@
-// CR-541: what the screen shows in the properties panel, the help and the tooltip.
+// File: cr-541-panels-help-and-tooltip.test: CR-541: what the screen shows in the properties panel, the help and the tooltip.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

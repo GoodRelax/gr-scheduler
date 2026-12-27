@@ -1,4 +1,4 @@
-// T-671 spec-only case: the Help draws a rule of S-437 px in the S-149 colour between the body and the row of the three legal items (with the version line of IMPS-2011, the rule goes above that line)
+// File: t-671-the-legal-row-rule.contract.test: T-671 spec-only case: the Help draws a rule of S-437 px in the S-149 colour between the body and the row of the three legal items (with the version line of IMPS-2011, the rule goes above that line)
 
 import { describe, expect, it } from 'vitest'
 

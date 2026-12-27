@@ -1,4 +1,4 @@
-// Guard cases for DFC-752: tooltips measure the anchor drawn this frame.
+// File: dfc-752-tooltips-on-the-drawn-anchor.contract.test: Guard cases for DFC-752: tooltips measure the anchor drawn this frame.
 
 import { describe, expect, it } from 'vitest'
 

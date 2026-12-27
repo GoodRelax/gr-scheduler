@@ -1,4 +1,4 @@
-// Unit tests: the Actual Dummy (U-52) is drawn, DM-3 wide, and left out of the export.
+// File: fr-043-dummy-drawn.test: Unit tests: the Actual Dummy (U-52) is drawn, DM-3 wide, and left out of the export.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

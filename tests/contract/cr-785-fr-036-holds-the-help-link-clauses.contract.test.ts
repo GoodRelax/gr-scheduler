@@ -1,4 +1,4 @@
-// CR-785 spec-only tests: FR-036 holds the help-link clauses CR-785 wrote, each MUST clause quoted whole.
+// File: cr-785-fr-036-holds-the-help-link-clauses.contract.test: CR-785 spec-only tests: FR-036 holds the help-link clauses CR-785 wrote, each MUST clause quoted whole.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

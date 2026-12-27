@@ -1,4 +1,4 @@
-// CR-796 slice 1, page side: a call that waits on a person returns at once (AG-12 (2) (6), AM-8, AM-17, AV-15, RS-90).
+// File: cr-796-s1-calls-that-wait-on-a-person-return-at-once.contract.test: CR-796 slice 1, page side: a call that waits on a person returns at once (AG-12 (2) (6), AM-8, AM-17, AV-15, RS-90).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

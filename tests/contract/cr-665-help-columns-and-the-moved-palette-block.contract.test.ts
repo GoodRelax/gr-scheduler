@@ -1,4 +1,4 @@
-// CR-665 spec-only tests: table T-256 places the help blocks, the palette's align group moves under the Task Group Panel, and the open details leave the help.
+// File: cr-665-help-columns-and-the-moved-palette-block.contract.test: CR-665 spec-only tests: table T-256 places the help blocks, the palette's align group moves under the Task Group Panel, and the open details leave the help.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

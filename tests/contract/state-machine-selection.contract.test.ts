@@ -1,4 +1,4 @@
-// Contract test: table T-250 SD-3 -- the selection manuscript (T-293) against advanceScreenSession.
+// File: state-machine-selection.contract.test: Contract test: table T-250 SD-3 -- the selection manuscript (T-293) against advanceScreenSession.
 
 
 import { describe, expect, it } from 'vitest'

@@ -1,4 +1,4 @@
-// CR-653 section 9 on the shipped build: an icon description takes no press, and moving onto it puts it away.
+// File: cr-653-an-icon-tooltip-takes-no-press.test: CR-653 section 9 on the shipped build: an icon description takes no press, and moving onto it puts it away.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// CR-671 on the shipped build: FR-006 choosers of document names (PR-15, PR-16) fit the panel, cut with an ellipsis, keep the value.
+// File: cr-671-document-name-choosers-fit-the-panel.test: CR-671 on the shipped build: FR-006 choosers of document names (PR-15, PR-16) fit the panel, cut with an ellipsis, keep the value.
 
 import { existsSync } from 'node:fs'
 import { readRepoFile } from '../spec-files'

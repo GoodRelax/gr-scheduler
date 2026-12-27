@@ -1,4 +1,4 @@
-// CR-570 section 9 claims 12-13 on the shipped build: which task groups T-329 draws, and when an entrance is armed (14.6, RS-28..RS-32).
+// File: cr-570-tree-state-drawing-and-arming.test: CR-570 section 9 claims 12-13 on the shipped build: which task groups T-329 draws, and when an entrance is armed (14.6, RS-28..RS-32).
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { specTable } from '../contract/spec-table'

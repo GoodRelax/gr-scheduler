@@ -1,4 +1,4 @@
-// Contract tests: the road that carries the display words to the screen.
+// File: display-words.contract.test: Contract tests: the road that carries the display words to the screen.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// T-670 spec-only case: IC-115 copies the prompt only; nothing of the open document reaches the clipboard
+// File: t-670-the-prompt-carries-nothing-of-the-open-document.contract.test: T-670 spec-only case: IC-115 copies the prompt only; nothing of the open document reaches the clipboard
 
 import { describe, expect, it } from 'vitest'
 

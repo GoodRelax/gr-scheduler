@@ -1,4 +1,4 @@
-// Contract tests: the document invariants of table T-220.
+// File: document-invariants.contract.test: Contract tests: the document invariants of table T-220.
 
 import { describe, expect, it } from 'vitest'
 

@@ -1,4 +1,4 @@
-// Test harness: the version a page hands GRS Relay in its first message, beside the key (AG-12 (7), CR-882, CR-905).
+// File: relay-page-versions: Test harness: the version a page hands GRS Relay in its first message, beside the key (AG-12 (7), CR-882, CR-905).
 
 import { readRepoFile } from '../spec-files'
 

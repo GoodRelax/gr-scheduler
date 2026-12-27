@@ -1,4 +1,4 @@
-// CR-722 spec-only contract: the Resource List (U-49) is a table window with the columns of table T-371 in their order, three fixed columns, the resources in document order and the (Unassigned) row last (T-370, T-371, FR-099).
+// File: cr-722-ro-rq-the-resource-list-is-a-table-window.contract.test: CR-722 spec-only contract: the Resource List (U-49) is a table window with the columns of table T-371 in their order, three fixed columns, the resources in document order and the (Unassigned) row last (T-370, T-371, FR-099).
 
 import { describe, expect, it } from 'vitest'
 

@@ -1,4 +1,4 @@
-// CR-772 spec-only stage: one task group tree, the rows drawn for it, and the drag the translator reads (HF-15, UF-97).
+// File: cr-772-stage: CR-772 spec-only stage: one task group tree, the rows drawn for it, and the drag the translator reads (HF-15, UF-97).
 
 import { displayRatioOf } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import type {

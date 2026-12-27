@@ -1,4 +1,4 @@
-// CR-588 contract: IC-4 with no pre-change plan asks for the file (OP-15), and the overlay import turns S-69 on (FR-015).
+// File: cr-588-no-pre-change-plan-asks-for-the-file.contract.test: CR-588 contract: IC-4 with no pre-change plan asks for the file (OP-15), and the overlay import turns S-69 on (FR-015).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

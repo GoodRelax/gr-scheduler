@@ -1,4 +1,4 @@
-// CR-768 spec-only bench: table T-024 read by its headings, and the generated regions of src read as text.
+// File: cr-768-table-t-024: CR-768 spec-only bench: table T-024 read by its headings, and the generated regions of src read as text.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

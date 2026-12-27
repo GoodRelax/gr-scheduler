@@ -1,4 +1,4 @@
-// CR-820 spec-only tests (design-mcp-relay section 6): an artifact version moves only with its inputs.
+// File: cr-820-an-artifact-version-moves-only-with-its-inputs.contract.test: CR-820 spec-only tests (design-mcp-relay section 6): an artifact version moves only with its inputs.
 
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'

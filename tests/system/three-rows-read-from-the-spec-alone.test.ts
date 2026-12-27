@@ -1,4 +1,4 @@
-// System tests: rows S-132, SK-3 and IN-4, read from the spec alone and pressed on the shipped build.
+// File: three-rows-read-from-the-spec-alone.test: System tests: rows S-132, SK-3 and IN-4, read from the spec alone and pressed on the shipped build.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { existsSync } from 'node:fs'

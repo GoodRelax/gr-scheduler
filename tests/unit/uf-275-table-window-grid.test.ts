@@ -1,4 +1,4 @@
-// UF-275: the measured default widths of a table window, its rows placed and rewritten, and a cell's glyph (UF-182).
+// File: uf-275-table-window-grid.test: UF-275: the measured default widths of a table window, its rows placed and rewritten, and a cell's glyph (UF-182).
 
 import { describe, expect, it } from 'vitest'
 

@@ -1,4 +1,4 @@
-// Table T-448 (FR-052) spec-only case on the shipped build: the widest task group panel accepted depends on the Properties Panel too.
+// File: t-448-the-task-group-panel-width-is-judged-on-both-panels.test: Table T-448 (FR-052) spec-only case on the shipped build: the widest task group panel accepted depends on the Properties Panel too.
 
 import { expect, test, type Page } from '@playwright/test'
 

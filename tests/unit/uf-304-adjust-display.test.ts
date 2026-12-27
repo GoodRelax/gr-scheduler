@@ -1,4 +1,4 @@
-// Unit test: UF-304 adjust-display (UC-016, CP-58, PI-58).
+// File: uf-304-adjust-display.test: Unit test: UF-304 adjust-display (UC-016, CP-58, PI-58).
 
 import { describe, expect, it } from 'vitest'
 

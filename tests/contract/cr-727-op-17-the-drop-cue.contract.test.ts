@@ -1,4 +1,4 @@
-// CR-727 spec-only contract: the Drop Cue (U-68) shown while a file is dragged over the window (FR-087 T-024a OP-17, OP-2, T-337 UZ-1, T-280 dropCueDisplayStateMachine).
+// File: cr-727-op-17-the-drop-cue.contract.test: CR-727 spec-only contract: the Drop Cue (U-68) shown while a file is dragged over the window (FR-087 T-024a OP-17, OP-2, T-337 UZ-1, T-280 dropCueDisplayStateMachine).
 
 import { describe, expect, it } from 'vitest'
 

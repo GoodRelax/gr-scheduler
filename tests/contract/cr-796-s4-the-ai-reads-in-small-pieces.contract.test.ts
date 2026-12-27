@@ -1,4 +1,4 @@
-// CR-796 slice 4: the AI reads in small pieces (AG-2, AG-6, AM-3, AM-25, AV-3, AV-14, AV-16, AV-17).
+// File: cr-796-s4-the-ai-reads-in-small-pieces.contract.test: CR-796 slice 4: the AI reads in small pieces (AG-2, AG-6, AM-3, AM-25, AV-3, AV-14, AV-16, AV-17).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

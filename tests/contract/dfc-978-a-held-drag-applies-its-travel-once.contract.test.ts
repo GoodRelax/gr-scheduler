@@ -1,4 +1,4 @@
-// Guard cases for DFC-978: the picture of a held grab applies the pointer's travel to the held document once.
+// File: dfc-978-a-held-drag-applies-its-travel-once.contract.test: Guard cases for DFC-978: the picture of a held grab applies the pointer's travel to the held document once.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

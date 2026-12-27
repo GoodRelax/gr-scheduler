@@ -1,4 +1,4 @@
-// UF-246 text-entry-surfaces: the steps of U-60 and U-69, driven through advanceScreenSession (AG-14, WM-8, WM-9).
+// File: uf-246-text-entry-surfaces.test: UF-246 text-entry-surfaces: the steps of U-60 and U-69, driven through advanceScreenSession (AG-14, WM-8, WM-9).
 
 import { describe, expect, it } from 'vitest'
 

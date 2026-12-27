@@ -1,4 +1,4 @@
-// CR-759 spec-only cases: FM-1 takes its width by the SV-18 rule at every type step, with a right edge and the floor S-425, not the fixed S-496
+// File: cr-759-b-fm-1-is-measured-like-the-other-columns.contract.test: CR-759 spec-only cases: FM-1 takes its width by the SV-18 rule at every type step, with a right edge and the floor S-425, not the fixed S-496
 
 import { describe, expect, it } from 'vitest'
 

@@ -1,4 +1,4 @@
-// CR-772 spec-only cases: while a task group is carried, the screen draws the line, the ground and the copy (HF-15, S-213, S-215, S-599).
+// File: cr-772-hf-15-the-drop-is-drawn-while-carrying.contract.test: CR-772 spec-only cases: while a task group is carried, the screen draws the line, the ground and the copy (HF-15, S-213, S-215, S-599).
 
 import { describe, expect, it } from 'vitest'
 

@@ -1,4 +1,4 @@
-// Unit tests: on UF-48, the picture a held press owes and the value it may not write yet.
+// File: fr-052-t-023d-picture-while-held.test: Unit tests: on UF-48, the picture a held press owes and the value it may not write yet.
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the fake host patches a browser global and the fixtures reach into loose shapes */
 

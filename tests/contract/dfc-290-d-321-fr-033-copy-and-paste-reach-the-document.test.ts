@@ -1,4 +1,4 @@
-// Contract tests: FR-033's copy and paste keys reach the document.
+// File: dfc-290-d-321-fr-033-copy-and-paste-reach-the-document.test: Contract tests: FR-033's copy and paste keys reach the document.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

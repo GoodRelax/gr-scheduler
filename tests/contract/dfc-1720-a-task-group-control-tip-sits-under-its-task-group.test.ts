@@ -1,4 +1,4 @@
-// DFC-1720: a task group control's tooltip is anchored to the control of the task group the pointer is on, never to the top task group's.
+// File: dfc-1720-a-task-group-control-tip-sits-under-its-task-group.test: DFC-1720: a task group control's tooltip is anchored to the control of the task group the pointer is on, never to the top task group's.
 
 import { describe, expect, it } from 'vitest'
 

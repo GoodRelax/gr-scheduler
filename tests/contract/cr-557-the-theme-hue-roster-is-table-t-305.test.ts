@@ -1,4 +1,4 @@
-// CR-557 seam S-1: the generated theme hue roster equals table T-305, read from docs/spec alone.
+// File: cr-557-the-theme-hue-roster-is-table-t-305.test: CR-557 seam S-1: the generated theme hue roster equals table T-305, read from docs/spec alone.
 
 import { existsSync } from 'node:fs'
 import { readRepoFile } from '../spec-files'

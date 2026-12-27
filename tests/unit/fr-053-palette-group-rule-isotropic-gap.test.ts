@@ -1,4 +1,4 @@
-// Unit tests: the Command Palette group rule keeps the S-143 gap on all four sides.
+// File: fr-053-palette-group-rule-isotropic-gap.test: Unit tests: the Command Palette group rule keeps the S-143 gap on all four sides.
 
 import { describe, expect, it } from 'vitest'
 

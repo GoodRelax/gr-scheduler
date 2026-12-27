@@ -1,4 +1,4 @@
-// CR-765 spec-only tests: table T-107 as _assets/tbl-agent-api-members.md prints it, with its argument and return columns.
+// File: cr-765-t-107-the-printed-call-shapes.contract.test: CR-765 spec-only tests: table T-107 as _assets/tbl-agent-api-members.md prints it, with its argument and return columns.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

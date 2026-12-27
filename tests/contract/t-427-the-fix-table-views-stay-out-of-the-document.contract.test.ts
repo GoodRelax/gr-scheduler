@@ -1,4 +1,4 @@
-// T-427 spec-only cases: a column filter and a sort on the fix proposals table raise no unsaved edit, push no undo step and stay out of the document; the diagnosis table's do not
+// File: t-427-the-fix-table-views-stay-out-of-the-document.contract.test: T-427 spec-only cases: a column filter and a sort on the fix proposals table raise no unsaved edit, push no undo step and stay out of the document; the diagnosis table's do not
 
 import { describe, expect, it } from 'vitest'
 

@@ -1,4 +1,4 @@
-// CR-710 wave 1 spec-only tests: the calendars and texts the cr-710-w1-*.test.ts files share.
+// File: cr-710-w1-stage: CR-710 wave 1 spec-only tests: the calendars and texts the cr-710-w1-*.test.ts files share.
 
 import type {
   Calendar,

@@ -1,4 +1,4 @@
-// Guard cases for CR-901: the App Header height follows its box (IMPS-1758, IMPS-1759, IMPS-2055).
+// File: cr-901-the-app-header-height-follows-its-box.test: Guard cases for CR-901: the App Header height follows its box (IMPS-1758, IMPS-1759, IMPS-2055).
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 

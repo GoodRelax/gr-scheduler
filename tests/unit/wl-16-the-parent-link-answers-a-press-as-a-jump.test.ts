@@ -1,4 +1,4 @@
-// PTL-16 seam (implementer's wiring check): a press on the panel's parent link answers as the jump target T-332 follows.
+// File: wl-16-the-parent-link-answers-a-press-as-a-jump.test: PTL-16 seam (implementer's wiring check): a press on the panel's parent link answers as the jump target T-332 follows.
 
 import { describe, expect, it } from 'vitest'
 

@@ -1,4 +1,4 @@
-// CR-610 / CR-611 / CR-612 spec-only system tests on the built dist/index.html: HS-8, SX-1, SK-25, FR-067 and RS-67 through the UI.
+// File: cr-610-cr-612-the-built-page-saves-and-opens.test: CR-610 / CR-611 / CR-612 spec-only system tests on the built dist/index.html: HS-8, SX-1, SK-25, FR-067 and RS-67 through the UI.
 import { expect, test, type Page } from '@playwright/test'
 import { mkdtempSync, writeFileSync } from 'node:fs'
 import { readRepoFile } from '../spec-files'

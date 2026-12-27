@@ -1,4 +1,4 @@
-// DFC-3703 spec-only cases: FR-003 table T-014 (ST-4, ST-8) and FR-075 table T-012a (FD-3, IMPS-1909).
+// File: t-014-t-012a-stacking-and-slope-rows.test: DFC-3703 spec-only cases: FR-003 table T-014 (ST-4, ST-8) and FR-075 table T-012a (FD-3, IMPS-1909).
 
 import { describe, expect, it } from 'vitest'
 

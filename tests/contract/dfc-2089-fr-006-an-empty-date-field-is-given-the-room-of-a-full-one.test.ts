@@ -1,4 +1,4 @@
-// DFC-2089 spec-only cases: FR-006 / S-589 -- a date field with no value is given at least the room a date needs, so the host's date shape and its calendar button are not cut.
+// File: dfc-2089-fr-006-an-empty-date-field-is-given-the-room-of-a-full-one.test: DFC-2089 spec-only cases: FR-006 / S-589 -- a date field with no value is given at least the room a date needs, so the host's date shape and its calendar button are not cut.
 
 import { describe, expect, it } from 'vitest'
 

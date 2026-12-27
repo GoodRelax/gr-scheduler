@@ -1,4 +1,4 @@
-// Unit test: UF-222 consult-ai-on-schedule (UC-013, CP-56, PI-56).
+// File: uf-222-consult-ai-on-schedule.test: Unit test: UF-222 consult-ai-on-schedule (UC-013, CP-56, PI-56).
 
 import { describe, expect, it } from 'vitest'
 

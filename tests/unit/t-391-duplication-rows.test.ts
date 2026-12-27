@@ -1,4 +1,4 @@
-// Table T-391 (FR-033): what a copy and paste carries, refuses and keeps, read from docs/spec only and pressed on the shell bench.
+// File: t-391-duplication-rows.test: Table T-391 (FR-033): what a copy and paste carries, refuses and keeps, read from docs/spec only and pressed on the shell bench.
 
 import { afterEach, describe, expect, it } from 'vitest'
 

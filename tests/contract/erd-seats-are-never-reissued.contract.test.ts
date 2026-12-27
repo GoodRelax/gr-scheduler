@@ -1,4 +1,4 @@
-// Contract: ET-/AT-/RL-/DV- seat numbers are never reissued (Chapter 5.4, table T-218 TS-5).
+// File: erd-seats-are-never-reissued.contract.test: Contract: ET-/AT-/RL-/DV- seat numbers are never reissued (Chapter 5.4, table T-218 TS-5).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

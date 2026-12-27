@@ -1,4 +1,4 @@
-// Contract test: the shared document fixture's JSON schema.
+// File: grs-document.contract.test: Contract test: the shared document fixture's JSON schema.
 
 import { describe, expect, it } from 'vitest'
 import { bare, specTable } from './spec-table'

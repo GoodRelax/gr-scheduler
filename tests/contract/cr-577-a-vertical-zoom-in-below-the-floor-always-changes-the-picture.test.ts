@@ -1,4 +1,4 @@
-// CR-577 spec-only cases: a vertical-axis zoom-in below the FR-094 floor always changes the picture (T-262 ZE-6).
+// File: cr-577-a-vertical-zoom-in-below-the-floor-always-changes-the-picture.test: CR-577 spec-only cases: a vertical-axis zoom-in below the FR-094 floor always changes the picture (T-262 ZE-6).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

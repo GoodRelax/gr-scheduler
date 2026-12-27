@@ -1,4 +1,4 @@
-// UF-161 / CE-3, OP-10: an unmoved view hands back the same settings object; the holds compare settings apart from the view place one way.
+// File: uf-161-an-unmoved-view-hands-back-the-same-settings.test: UF-161 / CE-3, OP-10: an unmoved view hands back the same settings object; the holds compare settings apart from the view place one way.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

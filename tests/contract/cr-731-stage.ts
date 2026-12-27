@@ -1,4 +1,4 @@
-// CR-731 spec-only stage: small documents the viewpoints of T-310 to T-312 find, the seam names of CR-731 section 5 (looked up, never assumed), and the one write path.
+// File: cr-731-stage: CR-731 spec-only stage: small documents the viewpoints of T-310 to T-312 find, the seam names of CR-731 section 5 (looked up, never assumed), and the one write path.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

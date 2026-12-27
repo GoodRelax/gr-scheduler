@@ -1,4 +1,4 @@
-// Test helper: one Task Group of hand-built Tasks, laid out and drawn through the public layout and geometry entries.
+// File: t-038-layout-stage: Test helper: one Task Group of hand-built Tasks, laid out and drawn through the public layout and geometry entries.
 
 import {
   SETTINGS_DEFAULTS,

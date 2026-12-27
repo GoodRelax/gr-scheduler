@@ -1,4 +1,4 @@
-// CR-799 spec-only tests: the download page tells the person where Claude saves and shows the build version (design-mcp-relay.md section 6).
+// File: cr-799-the-download-page-saves-and-versions.contract.test: CR-799 spec-only tests: the download page tells the person where Claude saves and shows the build version (design-mcp-relay.md section 6).
 
 import { readFileSync } from 'node:fs'
 import { userInfo } from 'node:os'

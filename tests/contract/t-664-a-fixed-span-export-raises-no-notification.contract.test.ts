@@ -1,4 +1,4 @@
-// T-664 spec-only case: an export of a document with a fixed fit span raises no notification that the span is fixed
+// File: t-664-a-fixed-span-export-raises-no-notification.contract.test: T-664 spec-only case: an export of a document with a fixed fit span raises no notification that the span is fixed
 
 import { afterEach, describe, expect, it } from 'vitest'
 

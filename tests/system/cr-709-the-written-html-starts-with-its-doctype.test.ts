@@ -1,4 +1,4 @@
-// CR-709 spec-only system test on the built dist/index.html: table T-024 IO-7 -- the written single .html starts with its doctype.
+// File: cr-709-the-written-html-starts-with-its-doctype.test: CR-709 spec-only system test on the built dist/index.html: table T-024 IO-7 -- the written single .html starts with its doctype.
 import { expect, test, type Page } from '@playwright/test'
 import { readRepoFile } from '../spec-files'
 import { resolve } from 'node:path'

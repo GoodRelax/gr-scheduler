@@ -1,4 +1,4 @@
-// CR-661 on the shipped build, read after CR-722: narrow to one assignee, check its rows in the Visibility column (SQ-10), press IC-143; the band, minimize and close, SJ-0's three doors, undo, save and export.
+// File: cr-661-show-only-the-checked-tasks-on-the-shipped-build.test: CR-661 on the shipped build, read after CR-722: narrow to one assignee, check its rows in the Visibility column (SQ-10), press IC-143; the band, minimize and close, SJ-0's three doors, undo, save and export.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { readRepoFile } from '../spec-files'

@@ -1,4 +1,4 @@
-// CR-882: a GRS page without a relay key connects to GRS Relay afterwards (AG-14, AG-12 (2) (7), PO-7).
+// File: cr-882-a-page-without-a-relay-key-connects-to-grs-relay-afterwards.contract.test: CR-882: a GRS page without a relay key connects to GRS Relay afterwards (AG-14, AG-12 (2) (7), PO-7).
 
 import { randomBytes } from 'node:crypto'
 import { connect, type Socket } from 'node:net'

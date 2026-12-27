@@ -1,4 +1,4 @@
-// Contract cases for CR-716: the VS-6 parents of the large MSPDI sample are DG-1 (T-315 DG-1, T-311 VS-6, DX-7, DX-8, DT-1).
+// File: cr-716-the-large-sample-vs-6-parents-are-dg-1.contract.test: Contract cases for CR-716: the VS-6 parents of the large MSPDI sample are DG-1 (T-315 DG-1, T-311 VS-6, DX-7, DX-8, DT-1).
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

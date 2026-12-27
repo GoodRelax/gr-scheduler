@@ -1,4 +1,4 @@
-// CR-931 contract: CM-39 matches an exception day to the held row by its texts, then by its days, not by its place (IMPS-910, WT-10).
+// File: cr-931-a-deleted-exception-day-moves-no-other-days-time.contract.test: CR-931 contract: CM-39 matches an exception day to the held row by its texts, then by its days, not by its place (IMPS-910, WT-10).
 
 import { describe, expect, it } from 'vitest'
 

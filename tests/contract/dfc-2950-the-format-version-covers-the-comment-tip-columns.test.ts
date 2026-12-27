@@ -1,4 +1,4 @@
-// DFC-2950 spec-only cases: the format version (DR-4 grsJsonVersion) that the spec's published schema records, the shipped documents carry and a written GRS JSON carries is newer than the version that lacked the comment tip columns AT-163 .. AT-167, and a document saved with those columns opens (FR-073, FR-024).
+// File: dfc-2950-the-format-version-covers-the-comment-tip-columns.test: DFC-2950 spec-only cases: the format version (DR-4 grsJsonVersion) that the spec's published schema records, the shipped documents carry and a written GRS JSON carries is newer than the version that lacked the comment tip columns AT-163 .. AT-167, and a document saved with those columns opens (FR-073, FR-024).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// CR-893 / IMPS-2068: one Delay Diagnosis reads each date text once on each side, however many rules ask for it.
+// File: cr-893-imps-2068-one-diagnosis-reads-each-date-once.test: CR-893 / IMPS-2068: one Delay Diagnosis reads each date text once on each side, however many rules ask for it.
 
 import { describe, expect, it, vi } from 'vitest'
 

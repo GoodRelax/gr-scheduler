@@ -1,4 +1,4 @@
-// DFC-3703 spec-only cases: FR-085 table T-460 (IMPS-1962, IMPS-1966) -- a task group name too wide for the panel.
+// File: t-460-task-group-name-cut.test: DFC-3703 spec-only cases: FR-085 table T-460 (IMPS-1962, IMPS-1966) -- a task group name too wide for the panel.
 
 import { describe, expect, it } from 'vitest'
 

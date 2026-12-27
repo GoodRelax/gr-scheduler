@@ -1,4 +1,4 @@
-// DFC-2642 spec-only cases: every command of table T-108 is taken in the shape its manuscript row names -- the values it carries, no more and no fewer -- by PI-20 commandShapeFaults and by applyCommands (AM-7).
+// File: dfc-2642-every-t-108-command-takes-the-values-its-manuscript-row-names.test: DFC-2642 spec-only cases: every command of table T-108 is taken in the shape its manuscript row names -- the values it carries, no more and no fewer -- by PI-20 commandShapeFaults and by applyCommands (AM-7).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// W3 spec-only cases for FR-041 table T-366: CF-1 / CF-4 / CF-6 -- the theme colors are solved per hue, measured by WCAG 2.1 on 8-bit sRGB.
+// File: w3-t1-theme-colors-are-solved-per-hue.contract.test: W3 spec-only cases for FR-041 table T-366: CF-1 / CF-4 / CF-6 -- the theme colors are solved per hue, measured by WCAG 2.1 on 8-bit sRGB.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

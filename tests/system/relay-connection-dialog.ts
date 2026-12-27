@@ -1,4 +1,4 @@
-// The GRS Relay Connection Dialog (U-69) that a press of IC-20 raises on a page without a relay key (AG-14 (1)).
+// File: relay-connection-dialog: The GRS Relay Connection Dialog (U-69) that a press of IC-20 raises on a page without a relay key (AG-14 (1)).
 
 import { expect, type Page } from '@playwright/test'
 

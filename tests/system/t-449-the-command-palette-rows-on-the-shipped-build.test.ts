@@ -1,4 +1,4 @@
-// Table T-449 (FR-053) spec-only cases on the shipped build: the band held and carried, the milestone list, minimize, size and scale.
+// File: t-449-the-command-palette-rows-on-the-shipped-build.test: Table T-449 (FR-053) spec-only cases on the shipped build: the band held and carried, the milestone list, minimize, size and scale.
 
 import { expect, test, type Page } from '@playwright/test'
 

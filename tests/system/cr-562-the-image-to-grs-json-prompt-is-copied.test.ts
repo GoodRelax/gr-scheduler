@@ -1,4 +1,4 @@
-// CR-562 on the shipped build: IC-115 copies the image-to-GRS-JSON prompt, and IC-20 turns the Agent API on.
+// File: cr-562-the-image-to-grs-json-prompt-is-copied.test: CR-562 on the shipped build: IC-115 copies the image-to-GRS-JSON prompt, and IC-20 turns the Agent API on.
 
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test'
 import { readRepoFile } from '../spec-files'

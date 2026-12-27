@@ -1,4 +1,4 @@
-// Use-case test for UC-010 (exchange with an external WBS master), table T-334 row VT-1.
+// File: uc-010-exchange-with-an-external-wbs-master.test: Use-case test for UC-010 (exchange with an external WBS master), table T-334 row VT-1.
 import { expect, test, type Page } from '@playwright/test'
 import { VIEWPORT, dismissStandingNotification, enableAgentApi, type GrsDocument, figureBox, icon, launch, openThroughIc1, press, readDocument, readSample, savedFiles, settle } from './uc-harness'
 

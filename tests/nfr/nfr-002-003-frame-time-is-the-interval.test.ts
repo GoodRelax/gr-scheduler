@@ -1,4 +1,4 @@
-// NFR tests: frame time is the interval between delivered frames, judged by NFR-002 and NFR-003.
+// File: nfr-002-003-frame-time-is-the-interval.test: NFR tests: frame time is the interval between delivered frames, judged by NFR-002 and NFR-003.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'

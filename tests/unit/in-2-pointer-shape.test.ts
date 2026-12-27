@@ -1,4 +1,4 @@
-// Unit tests: what shape the pointer takes where it stands, as relations between the places IN-2 names.
+// File: in-2-pointer-shape.test: Unit tests: what shape the pointer takes where it stands, as relations between the places IN-2 names.
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the fixture edits a cloned template and the host fakes browser globals */
 

@@ -1,4 +1,4 @@
-// PI-1 spec-only tests: Schedule's published taskGroupDepthOf, nextIssuedUid, wbsNestingOf and isoDurationTextOfMinutes.
+// File: pi-1-schedule-depths-uids-and-durations.test: PI-1 spec-only tests: Schedule's published taskGroupDepthOf, nextIssuedUid, wbsNestingOf and isoDurationTextOfMinutes.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

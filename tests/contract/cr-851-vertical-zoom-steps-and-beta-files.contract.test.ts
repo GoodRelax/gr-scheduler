@@ -1,4 +1,4 @@
-// CR-851 spec-only cases: the vertical zoom step pulled in from CR-853 (CR-851 5.1) and the beta files it writes (S-76, S-629, FR-055).
+// File: cr-851-vertical-zoom-steps-and-beta-files.contract.test: CR-851 spec-only cases: the vertical zoom step pulled in from CR-853 (CR-851 5.1) and the beta files it writes (S-76, S-629, FR-055).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

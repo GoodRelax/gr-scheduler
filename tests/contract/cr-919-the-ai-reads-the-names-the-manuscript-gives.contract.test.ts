@@ -1,4 +1,4 @@
-// CR-919: every name the AI reads is the manuscript's, one by one, and GRS Relay refuses part names outside the enum.
+// File: cr-919-the-ai-reads-the-names-the-manuscript-gives.contract.test: CR-919: every name the AI reads is the manuscript's, one by one, and GRS Relay refuses part names outside the enum.
 
 import { readRepoFile } from '../spec-files'
 import { PassThrough } from 'node:stream'

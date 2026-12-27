@@ -1,4 +1,4 @@
-// DFC-3006 spec-only cases: table T-109 -- the App Header holds the entrances whose surface is App Header and no retired one (the dialogue entrance); its AI group is IC-115 then IC-20.
+// File: dfc-3006-the-app-header-holds-only-its-t-109-entrances.test: DFC-3006 spec-only cases: table T-109 -- the App Header holds the entrances whose surface is App Header and no retired one (the dialogue entrance); its AI group is IC-115 then IC-20.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

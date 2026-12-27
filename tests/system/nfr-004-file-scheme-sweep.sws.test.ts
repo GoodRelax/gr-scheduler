@@ -1,4 +1,4 @@
-// System tests: NFR-004 judged over the population the clause names, from file:// beside http://.
+// File: nfr-004-file-scheme-sweep.sws.test: System tests: NFR-004 judged over the population the clause names, from file:// beside http://.
 
 import { expect, test } from '@playwright/test'
 import type { Browser, Page } from '@playwright/test'
@@ -156,8 +156,8 @@ const HOST_STUB = `
     window.__grsAsked.push(name)
     return handle(name)
   }
-  // WHY: the shell binds this picker once at boot, so a probe that hands a
-  // WHY: file of its own (GR-27) fills this slot rather than replacing the picker.
+  // Why: the shell binds this picker once at boot, so a probe that hands a
+  // file of its own (GR-27) fills this slot rather than replacing the picker.
   window.__grsNextOpen = null
   window.showOpenFilePicker = async () => [
     window.__grsNextOpen ? handle(window.__grsNextOpen.name, window.__grsNextOpen.text) : handle('handed.json'),
@@ -170,7 +170,7 @@ const READ_SCRIPT = `(() => {
     for (let i = 0; i < text.length; i += 1) h = (h * 31 + text.charCodeAt(i)) | 0
     return h
   }
-  // WHY: the whole canvas, not its first svg: IF-1 draws the held marquee (SL-3) on an overlay beside the picture (CR-736).
+  // Why: the whole canvas, not its first svg: IF-1 draws the held marquee (SL-3) on an overlay beside the picture (CR-736).
   const canvas = document.querySelector('[data-role="Schedule Canvas"]')
   const drawing = canvas ? canvas.innerHTML : ''
   const keys = window.__grsKeys || []
@@ -388,8 +388,8 @@ const GEOMETRY_SCRIPT = `(() => {
     uncovered(r.left + 2, r.top + r.height / 2) &&
     uncovered(r.right - 2, r.top + r.height / 2))
   // see PE-1, PE-8, PE-13, HT-3, S-253, S-257, S-260
-  // WHY: only the plan body selects (PE-1); HT-3 puts the marker (PE-8 cycles the state), the resume icon
-  // WHY: and the ends first. Measured 2026-10-04: after CR-667 a middle press suspended task 158 (SL-2).
+  // Why: only the plan body selects (PE-1); HT-3 puts the marker (PE-8 cycles the state), the resume icon
+  // and the ends first. Measured 2026-10-04: after CR-667 a middle press suspended task 158 (SL-2).
   const END_REACH = 12
   const MARK_REACH = 16
   const bodyX = (r) => {

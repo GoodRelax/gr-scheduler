@@ -1,4 +1,4 @@
-// CR-631 spec-only cases: the IC-141 toggle and IC-142 arm on the palette, the QN-12 chooser, the pointers and the drawn arrows.
+// File: cr-631-wbs-parent-palette-chooser-and-picture.test: CR-631 spec-only cases: the IC-141 toggle and IC-142 arm on the palette, the QN-12 chooser, the pointers and the drawn arrows.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

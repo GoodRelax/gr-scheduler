@@ -1,4 +1,4 @@
-// CR-893 / IMPS-2067, IMPS-2069 to IMPS-2071: one Delay Diagnosis builds the calendar index once and keeps nothing after.
+// File: cr-893-imps-2067-2071-one-diagnosis-builds-and-reads-once.test: CR-893 / IMPS-2067, IMPS-2069 to IMPS-2071: one Delay Diagnosis builds the calendar index once and keeps nothing after.
 
 import { describe, expect, it } from 'vitest'
 

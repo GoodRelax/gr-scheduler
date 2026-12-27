@@ -1,4 +1,4 @@
-// CR-721 on the shipped build: default widths are measured only on open, type size and language change; a dragged column keeps its width; a drag stops at the floor and at the area's right edge (T-330 SV-18, T-346 RW-9, T-206 S-425, S-496).
+// File: cr-721-sv-18-the-default-widths-are-measured-once-and-a-drag-stops-at-the-floor.test: CR-721 on the shipped build: default widths are measured only on open, type size and language change; a dragged column keeps its width; a drag stops at the floor and at the area's right edge (T-330 SV-18, T-346 RW-9, T-206 S-425, S-496).
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { specTable } from '../contract/spec-table'

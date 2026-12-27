@@ -1,4 +1,4 @@
-// DFC-2950 / JDG-2446: a change to the document shape raises the format version (FR-073, DR-4 of table T-052, Chapter 6.2).
+// File: dfc-2950-fr-073-a-shape-change-raises-the-format-version.contract.test: DFC-2950 / JDG-2446: a change to the document shape raises the format version (FR-073, DR-4 of table T-052, Chapter 6.2).
 
 import { createHash } from 'node:crypto'
 import { readRepoFile } from '../spec-files'

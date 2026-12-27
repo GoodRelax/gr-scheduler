@@ -1,4 +1,4 @@
-// CR-555, CR-596: a click on the continuation mark sends the view to the far end (T-303 EL-10 .. EL-12).
+// File: cr-555-the-continuation-mark-sends-the-view.test: CR-555, CR-596: a click on the continuation mark sends the view to the far end (T-303 EL-10 .. EL-12).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

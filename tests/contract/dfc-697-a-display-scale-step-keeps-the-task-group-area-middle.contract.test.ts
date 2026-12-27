@@ -1,4 +1,4 @@
-// Guard cases for DFC-697: a display scale step holds the date and the task group at the Task Group Lanes middle.
+// File: dfc-697-a-display-scale-step-keeps-the-task-group-area-middle.contract.test: Guard cases for DFC-697: a display scale step holds the date and the task group at the Task Group Lanes middle.
 
 import { afterEach, describe, expect, it } from 'vitest'
 

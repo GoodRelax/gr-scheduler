@@ -1,4 +1,4 @@
-// T-395: the plan/actual state keeps to the five states of table T-019 -- no refusal of other shapes, no "cancelled", no "late".
+// File: t-395-the-plan-actual-state.contract.test: T-395: the plan/actual state keeps to the five states of table T-019 -- no refusal of other shapes, no "cancelled", no "late".
 
 import { describe, expect, it } from 'vitest'
 

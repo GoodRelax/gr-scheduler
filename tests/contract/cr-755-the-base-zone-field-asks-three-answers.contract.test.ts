@@ -1,4 +1,4 @@
-// CR-755 (spec-only): FO-14 offers the standard rows only and asks Convert and Apply / Don't Convert / Cancel only when another zone is chosen, with before and after lines; one undo takes an answer back; FO-15 is four numbered rows.
+// File: cr-755-the-base-zone-field-asks-three-answers.contract.test: CR-755 (spec-only): FO-14 offers the standard rows only and asks Convert and Apply / Don't Convert / Cancel only when another zone is chosen, with before and after lines; one undo takes an answer back; FO-15 is four numbered rows.
 
 import { afterEach, describe, expect, it } from 'vitest'
 

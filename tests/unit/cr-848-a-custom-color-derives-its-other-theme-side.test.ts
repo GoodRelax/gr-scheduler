@@ -1,4 +1,4 @@
-// CR-848 answer a: a custom color picked on one theme side derives the other side (T-017b CV-2 to CV-5, CV-8; IMPS-143), read from the spec only.
+// File: cr-848-a-custom-color-derives-its-other-theme-side.test: CR-848 answer a: a custom color picked on one theme side derives the other side (T-017b CV-2 to CV-5, CV-8; IMPS-143), read from the spec only.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

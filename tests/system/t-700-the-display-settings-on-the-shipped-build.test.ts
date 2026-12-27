@@ -1,4 +1,4 @@
-// Table T-700 (FR-039) spec-only cases on the shipped build: the font size steps, the display ratio, the theme switch and the two fields.
+// File: t-700-the-display-settings-on-the-shipped-build.test: Table T-700 (FR-039) spec-only cases on the shipped build: the font size steps, the display ratio, the theme switch and the two fields.
 
 import { expect, test, type Page } from '@playwright/test'
 

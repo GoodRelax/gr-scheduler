@@ -1,4 +1,4 @@
-// CR-419: task and milestone names draw at S-245, and every text GRS draws uses the S-246 typeface list.
+// File: cr-419-names-draw-heavier-and-every-text-shares-one-typeface-list.test: CR-419: task and milestone names draw at S-245, and every text GRS draws uses the S-246 typeface list.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

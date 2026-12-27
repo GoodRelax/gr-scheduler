@@ -1,4 +1,4 @@
-// CR-897 / SCN-127, IMPS-2053, IMPS-2054, CE-5, IF-1: the picture beneath moved by the view equals the picture rebuilt at that view.
+// File: cr-897-scn-127-the-moved-picture-is-the-rebuilt-picture.test: CR-897 / SCN-127, IMPS-2053, IMPS-2054, CE-5, IF-1: the picture beneath moved by the view equals the picture rebuilt at that view.
 
 import { readFileSync } from 'node:fs'
 

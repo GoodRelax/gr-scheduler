@@ -1,4 +1,4 @@
-// CR-411: every press that changes the display scale shows its percentage for S-244, as a message that is not a notification (table T-260).
+// File: cr-411-a-changed-display-scale-shows-its-percentage-for-a-moment.test: CR-411: every press that changes the display scale shows its percentage for S-244, as a message that is not a notification (table T-260).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

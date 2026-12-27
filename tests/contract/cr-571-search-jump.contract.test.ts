@@ -1,4 +1,4 @@
-// Contract test: FR-151 table T-332 (SJ-2, SJ-6 to SJ-8) against searchJumpWrites (PI-9), and the RS-66 row it tells with.
+// File: cr-571-search-jump.contract.test: Contract test: FR-151 table T-332 (SJ-2, SJ-6 to SJ-8) against searchJumpWrites (PI-9), and the RS-66 row it tells with.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

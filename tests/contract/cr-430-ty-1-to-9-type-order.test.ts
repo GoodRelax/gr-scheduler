@@ -1,4 +1,4 @@
-// CR-430: table T-268 orders the kinds of grab area, on a drawn shape and off it.
+// File: cr-430-ty-1-to-9-type-order.test: CR-430: table T-268 orders the kinds of grab area, on a drawn shape and off it.
 
 import { describe, expect, it } from 'vitest'
 

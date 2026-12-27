@@ -1,4 +1,4 @@
-// CR-631 spec-only cases: how a parent task is resolved (table T-318) and which family arrows FR-135 draws.
+// File: cr-631-parent-task-resolutions-and-arrows.test: CR-631 spec-only cases: how a parent task is resolved (table T-318) and which family arrows FR-135 draws.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

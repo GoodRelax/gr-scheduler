@@ -1,4 +1,4 @@
-// CR-782 spec-only tests: table T-269 PK-8 on the comment box body and leader, PK-11 on its anchor (FR-106).
+// File: cr-782-the-comment-box-body-and-leader-show-the-palm.contract.test: CR-782 spec-only tests: table T-269 PK-8 on the comment box body and leader, PK-11 on its anchor (FR-106).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// Unit tests for UF-45 `clipboard-gateway.ts` (the public entry) and UF-46
+// File: uf-45-46.test: Unit tests for UF-45 `clipboard-gateway.ts` (the public entry) and UF-46
 
 import { describe, expect, it } from 'vitest'
 

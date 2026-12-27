@@ -1,4 +1,4 @@
-// Unit tests: CR-928 S4 -- `dualCursorModeStateMachine.on` carries the two dates (S-65), so every way out of `on` drops them (DC-7).
+// File: cr-928-s4-the-dual-cursor-dates-leave-with-the-mode.test: Unit tests: CR-928 S4 -- `dualCursorModeStateMachine.on` carries the two dates (S-65), so every way out of `on` drops them (DC-7).
 
 import { describe, expect, it } from 'vitest'
 

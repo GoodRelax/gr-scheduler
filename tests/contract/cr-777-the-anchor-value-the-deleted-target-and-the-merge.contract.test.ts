@@ -1,4 +1,4 @@
-// CR-777 spec-only tests: the AnnotationAnchor value of CM-46 / setCommentBoxAnchor, the rewrite on CM-7 / CM-53, and the merge mapping.
+// File: cr-777-the-anchor-value-the-deleted-target-and-the-merge.contract.test: CR-777 spec-only tests: the AnnotationAnchor value of CM-46 / setCommentBoxAnchor, the rewrite on CM-7 / CM-53, and the merge mapping.
 
 import { afterEach, describe, expect, it } from 'vitest'
 

@@ -1,4 +1,4 @@
-// WP-P1 bench: the real shell with the file store stood in and the watermark answer given, pressed from outside.
+// File: wp-p1-palette-stage: WP-P1 bench: the real shell with the file store stood in and the watermark answer given, pressed from outside.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

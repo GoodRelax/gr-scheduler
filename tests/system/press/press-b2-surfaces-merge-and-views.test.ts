@@ -1,4 +1,4 @@
-// Press batch B2 on the shipped dist/index.html: the save and open surfaces (FR-096, OP-16, WB-10), help, merges, newer files, constants, table views.
+// File: press-b2-surfaces-merge-and-views.test: Press batch B2 on the shipped dist/index.html: the save and open surfaces (FR-096, OP-16, WB-10), help, merges, newer files, constants, table views.
 
 import { expect, test, type Page } from '@playwright/test'
 import { join } from 'node:path'

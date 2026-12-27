@@ -1,4 +1,4 @@
-// FR-043 table T-240: an unstarted Task's dummy is the label basis (T-272 RF-1), answers its own grab areas (T-266) and is pulled as T-270 says.
+// File: t-240-the-dummy-labels-grabs-and-pulls-more.test: FR-043 table T-240: an unstarted Task's dummy is the label basis (T-272 RF-1), answers its own grab areas (T-266) and is pulled as T-270 says.
 
 import { afterEach, describe, expect, it } from 'vitest'
 

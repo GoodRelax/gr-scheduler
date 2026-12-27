@@ -1,4 +1,4 @@
-// CR-915 (BGQA84 Q6): a key that starts with # is a note GRS keeps for itself; it rides every road and never reaches MSPDI (EX-17 to EX-19, table T-748).
+// File: cr-915-ex-17-19-a-note-key-never-reaches-mspdi.test: CR-915 (BGQA84 Q6): a key that starts with # is a note GRS keeps for itself; it rides every road and never reaches MSPDI (EX-17 to EX-19, table T-748).
 
 import { readdirSync } from 'node:fs'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// RVF-46 (BGQA16 question 4, answer a): the Entity readers make what they read once, up front, and answer the same as a fresh read.
+// File: rvf-46-entity-reads-are-made-once.test: RVF-46 (BGQA16 question 4, answer a): the Entity readers make what they read once, up front, and answer the same as a fresh read.
 
 import { describe, expect, it, vi } from 'vitest'
 

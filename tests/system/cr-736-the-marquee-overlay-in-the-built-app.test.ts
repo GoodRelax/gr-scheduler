@@ -1,4 +1,4 @@
-// CR-736 on the shipped build, from docs/spec only: the marquee rides an overlay that sits last in Schedule Canvas and takes no point.
+// File: cr-736-the-marquee-overlay-in-the-built-app.test: CR-736 on the shipped build, from docs/spec only: the marquee rides an overlay that sits last in Schedule Canvas and takes no point.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { CLEARING_UP_MS, launchReferenceBrowser } from './live-app'

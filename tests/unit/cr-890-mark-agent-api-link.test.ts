@@ -1,4 +1,4 @@
-// CR-890: markAgentApiLink tells IC-20's three looks to assistive tools and draws the dot only while unlinked (IMPS-1068).
+// File: cr-890-mark-agent-api-link.test: CR-890: markAgentApiLink tells IC-20's three looks to assistive tools and draws the dot only while unlinked (IMPS-1068).
 
 import { describe, expect, it } from 'vitest'
 

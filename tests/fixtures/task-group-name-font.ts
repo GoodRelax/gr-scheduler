@@ -1,4 +1,4 @@
-// The size a task group name is drawn at, for the cases that build a TaskGroupTitle by hand.
+// File: task-group-name-font: The size a task group name is drawn at, for the cases that build a TaskGroupTitle by hand.
 
 import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
 

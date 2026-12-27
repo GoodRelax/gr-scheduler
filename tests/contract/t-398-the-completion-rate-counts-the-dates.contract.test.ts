@@ -1,4 +1,4 @@
-// Contract cases for table T-398: the completion rate counts the actual length from the dates, and a reversed input is refused.
+// File: t-398-the-completion-rate-counts-the-dates.contract.test: Contract cases for table T-398: the completion rate counts the actual length from the dates, and a reversed input is refused.
 
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'

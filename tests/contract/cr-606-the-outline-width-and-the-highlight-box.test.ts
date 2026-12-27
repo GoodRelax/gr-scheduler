@@ -1,4 +1,4 @@
-// CR-606 spec-only cases: TaskStyle.strokeWidthPx (AT-104, CL-2) is an integer 1..10 or null, drawn on
+// File: cr-606-the-outline-width-and-the-highlight-box.test: CR-606 spec-only cases: TaskStyle.strokeWidthPx (AT-104, CL-2) is an integer 1..10 or null, drawn on
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

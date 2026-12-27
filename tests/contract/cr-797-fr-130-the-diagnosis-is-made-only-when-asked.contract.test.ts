@@ -1,4 +1,4 @@
-// CR-797 spec-only contract: the diagnosis is made again only on IC-107 (window closed) and IC-168 (FR-130); a marker pressed or pulled drops its own DG-1..DG-3 mark until then (PE-8); issued fix rows leave the proposals (RW-16).
+// File: cr-797-fr-130-the-diagnosis-is-made-only-when-asked.contract.test: CR-797 spec-only contract: the diagnosis is made again only on IC-107 (window closed) and IC-168 (FR-130); a marker pressed or pulled drops its own DG-1..DG-3 mark until then (PE-8); issued fix rows leave the proposals (RW-16).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

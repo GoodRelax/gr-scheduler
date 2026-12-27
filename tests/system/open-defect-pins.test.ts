@@ -1,4 +1,4 @@
-// System test: regression cases for settled ledger rows, driven against the live app (DFC-06, DFC-147, DFC-182, DFC-232).
+// File: open-defect-pins.test: System test: regression cases for settled ledger rows, driven against the live app (DFC-06, DFC-147, DFC-182, DFC-232).
 
 // Why: not driven through `npm run parity` -- that harness compares against a
 // task-groups-only sample with no task bars, canvas or watermark to press.

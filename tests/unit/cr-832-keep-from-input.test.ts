@@ -1,4 +1,4 @@
-// CR-832 / FR-069: keepFromInput keeps a press and Enter on its element from the input source, and prevents no default.
+// File: cr-832-keep-from-input.test: CR-832 / FR-069: keepFromInput keeps a press and Enter on its element from the input source, and prevents no default.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

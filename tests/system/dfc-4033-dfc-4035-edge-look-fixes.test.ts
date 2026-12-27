@@ -1,4 +1,4 @@
-// DFC-4033 and DFC-4035 on the shipped build: a chosen entrance keeps its fill on hover; Esc takes a closed window's hint away.
+// File: dfc-4033-dfc-4035-edge-look-fixes.test: DFC-4033 and DFC-4035 on the shipped build: a chosen entrance keeps its fill on hover; Esc takes a closed window's hint away.
 
 import { expect, test, type Page } from '@playwright/test'
 

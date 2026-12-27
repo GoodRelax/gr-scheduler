@@ -1,4 +1,4 @@
-// CR-666 / IN-4 / IN-4a / FR-071 / T-283 RG-17: full screen is the last Esc rung, a held Esc consumes no rung, Escape is locked.
+// File: cr-666-full-screen-is-the-last-esc-rung.test: CR-666 / IN-4 / IN-4a / FR-071 / T-283 RG-17: full screen is the last Esc rung, a held Esc consumes no rung, Escape is locked.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

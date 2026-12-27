@@ -1,4 +1,4 @@
-// Unit tests: a Task with an unusable date is dropped, the rest is taken in, and the dropped names are told.
+// File: fr-023-drops-unusable-dates-and-tells-the-names.test: Unit tests: a Task with an unusable date is dropped, the rest is taken in, and the dropped names are told.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

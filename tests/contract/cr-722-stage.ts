@@ -1,4 +1,4 @@
-// CR-722 spec-only stage: a small document with two resources, the three tables' Visibility, and the seam names of CR-722 section 5.1.
+// File: cr-722-stage: CR-722 spec-only stage: a small document with two resources, the three tables' Visibility, and the seam names of CR-722 section 5.1.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

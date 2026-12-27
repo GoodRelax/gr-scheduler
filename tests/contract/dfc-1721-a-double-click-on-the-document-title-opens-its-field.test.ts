@@ -1,4 +1,4 @@
-// DFC-1721: MK-13 -- a double click on the Project Title (U-27) opens the same in-place field as SK-9 (F2); one press does not.
+// File: dfc-1721-a-double-click-on-the-document-title-opens-its-field.test: DFC-1721: MK-13 -- a double click on the Project Title (U-27) opens the same in-place field as SK-9 (F2); one press does not.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

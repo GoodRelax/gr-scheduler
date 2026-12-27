@@ -1,4 +1,4 @@
-// DFC-1338, DFC-1356: the task tooltip is name, plan, actual, assignees, percent, deadline, one line each, none left empty (EZ-6, T-348 TL-1..TL-11).
+// File: dfc-1338-1356-tl-6-tl-8-the-task-tooltip-lines.test: DFC-1338, DFC-1356: the task tooltip is name, plan, actual, assignees, percent, deadline, one line each, none left empty (EZ-6, T-348 TL-1..TL-11).
 
 import { describe, expect, it } from 'vitest'
 

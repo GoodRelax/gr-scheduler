@@ -1,4 +1,4 @@
-// Unit tests: a double click on a task group name opens the panel at the name field.
+// File: fr-085-double-click-a-task-group-name.test: Unit tests: a double click on a task group name opens the panel at the name field.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

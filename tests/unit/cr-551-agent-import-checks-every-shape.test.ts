@@ -1,4 +1,4 @@
-// CR-551: the Agent API import (AM-8) refuses a document the codec refuses, whatever shape it is handed in (AG-9a, RS-25).
+// File: cr-551-agent-import-checks-every-shape.test: CR-551: the Agent API import (AM-8) refuses a document the codec refuses, whatever shape it is handed in (AG-9a, RS-25).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

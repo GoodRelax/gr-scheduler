@@ -1,4 +1,4 @@
-// CR-605 part B1: CM-39 carries the exception list and makes a Calendar when the default would answer (FR-088).
+// File: cr-605-cm-39-carries-exceptions-and-makes-a-calendar.test: CR-605 part B1: CM-39 carries the exception list and makes a Calendar when the default would answer (FR-088).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

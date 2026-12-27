@@ -1,4 +1,4 @@
-// CR-710 wave 2 (spec-only): FR-054 tells RS-89 once when an opened file holds a working day whose spans do not add up to minutesPerDay.
+// File: cr-710-w2-rs-89-is-told-once-when-an-opened-file-replaces-the-document.test: CR-710 wave 2 (spec-only): FR-054 tells RS-89 once when an opened file holds a working day whose spans do not add up to minutesPerDay.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

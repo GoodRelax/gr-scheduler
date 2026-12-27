@@ -1,4 +1,4 @@
-// Unit tests: DFC-782 -- an edit that lands while a save is still being written stays unsaved.
+// File: dfc-782-an-edit-made-while-the-save-is-written-stays-unsaved.test: Unit tests: DFC-782 -- an edit that lands while a save is still being written stays unsaved.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

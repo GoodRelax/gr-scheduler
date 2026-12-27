@@ -1,4 +1,4 @@
-// FR-039 (01-04-requirements.md) and S-72 (tbl-settings.md): startupThemePreference follows prefers-color-scheme, light when unreadable.
+// File: fr-039-the-theme-starts-from-the-browser.test: FR-039 (01-04-requirements.md) and S-72 (tbl-settings.md): startupThemePreference follows prefers-color-scheme, light when unreadable.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 

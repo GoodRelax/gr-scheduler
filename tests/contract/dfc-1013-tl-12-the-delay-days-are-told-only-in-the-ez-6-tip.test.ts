@@ -1,4 +1,4 @@
-// DFC-1013 spec-only cases: FR-047 / T-348 TL-12 / T-038 OC-8 -- the days a Task is late are told only in the EZ-6 tip, as one line "<DG-4 word>: <days> <workingDaysUnit word>" (CR-793), counted as DX-10 counts them; the picture holds no such days.
+// File: dfc-1013-tl-12-the-delay-days-are-told-only-in-the-ez-6-tip.test: DFC-1013 spec-only cases: FR-047 / T-348 TL-12 / T-038 OC-8 -- the days a Task is late are told only in the EZ-6 tip, as one line "<DG-4 word>: <days> <workingDaysUnit word>" (CR-793), counted as DX-10 counts them; the picture holds no such days.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

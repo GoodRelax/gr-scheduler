@@ -1,4 +1,4 @@
-// Unit tests: the Command Palette draws its grab marker and prints no row id.
+// File: fr-029-palette-grab-marker.test: Unit tests: the Command Palette draws its grab marker and prints no row id.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

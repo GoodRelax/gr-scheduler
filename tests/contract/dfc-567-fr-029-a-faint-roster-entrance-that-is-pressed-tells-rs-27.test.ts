@@ -1,4 +1,4 @@
-// DFC-567 part 4 spec-only cases: FR-029 -- a Resource List entrance (IC-63, IC-64, IC-65) that would change nothing is drawn faint, and a press on it tells RS-27 (T-233 holds no roster row) and changes no choice; a pressable one tells nothing.
+// File: dfc-567-fr-029-a-faint-roster-entrance-that-is-pressed-tells-rs-27.test: DFC-567 part 4 spec-only cases: FR-029 -- a Resource List entrance (IC-63, IC-64, IC-65) that would change nothing is drawn faint, and a press on it tells RS-27 (T-233 holds no roster row) and changes no choice; a pressable one tells nothing.
 
 import { describe, expect, it } from 'vitest'
 

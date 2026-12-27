@@ -1,4 +1,4 @@
-// DFC-3856 and BGQA17 on the shipped build: the five head controls of the Task Group Panel on the plan the owner saw.
+// File: dfc-3856-the-root-head-on-the-frozen-owner-plan.test: DFC-3856 and BGQA17 on the shipped build: the five head controls of the Task Group Panel on the plan the owner saw.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { join } from 'node:path'

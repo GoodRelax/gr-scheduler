@@ -1,4 +1,4 @@
-// Integration tests: the drawing chain of the SW_SPEC nodes SWS-1 to SWS-5.
+// File: schedule-drawing.sws.test: Integration tests: the drawing chain of the SW_SPEC nodes SWS-1 to SWS-5.
 
 import { describe, expect, it } from 'vitest'
 import { settingNumber } from '../fixtures/setting-number'

@@ -1,4 +1,4 @@
-// CR-561 spec-only tests: the DG-1 / DG-2 / DG-3 progress marks of table T-315, chosen and drawn.
+// File: cr-561-the-delay-diagnostics-marks.contract.test: CR-561 spec-only tests: the DG-1 / DG-2 / DG-3 progress marks of table T-315, chosen and drawn.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

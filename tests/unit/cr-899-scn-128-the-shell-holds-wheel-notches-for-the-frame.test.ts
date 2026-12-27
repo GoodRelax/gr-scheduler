@@ -1,4 +1,4 @@
-// CR-899 / SCN-128, IMPS-2080: the shell holds zoom notches until the frame starts, applies them first, and lays out once.
+// File: cr-899-scn-128-the-shell-holds-wheel-notches-for-the-frame.test: CR-899 / SCN-128, IMPS-2080: the shell holds zoom notches until the frame starts, applies them first, and lays out once.
 
 import { readFileSync } from 'node:fs'
 

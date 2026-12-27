@@ -1,4 +1,4 @@
-// W3 spec-only cases for FR-041 on the shipped build: GRS paints its own ground (S-146), never the browser's system color, and saves no solved color (CF-1).
+// File: w3-t1-the-ground-is-painted-and-nothing-solved-is-saved.test: W3 spec-only cases for FR-041 on the shipped build: GRS paints its own ground (S-146), never the browser's system color, and saves no solved color (CF-1).
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { readRepoFile } from '../spec-files'

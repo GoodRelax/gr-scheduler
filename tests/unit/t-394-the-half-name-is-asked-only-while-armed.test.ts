@@ -1,4 +1,4 @@
-// T-394: the name that answers the half of a task (PI-7 dependencyEndAtPointer) is asked only while the dependency line is armed.
+// File: t-394-the-half-name-is-asked-only-while-armed.test: T-394: the name that answers the half of a task (PI-7 dependencyEndAtPointer) is asked only while the dependency line is armed.
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 

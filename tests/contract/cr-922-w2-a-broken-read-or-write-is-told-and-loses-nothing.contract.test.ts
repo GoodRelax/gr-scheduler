@@ -1,4 +1,4 @@
-// CR-922 W2: each way a page's read or write can break is told in its own words, and neither the document on screen nor the file is lost (NFR-017, IMPS-2111, IMPS-2115).
+// File: cr-922-w2-a-broken-read-or-write-is-told-and-loses-nothing.contract.test: CR-922 W2: each way a page's read or write can break is told in its own words, and neither the document on screen nor the file is lost (NFR-017, IMPS-2111, IMPS-2115).
 
 import { describe, expect, it } from 'vitest'
 

@@ -1,4 +1,4 @@
-// CR-772 spec-only cases: through the frame loop, one drag writes once and undoes in one step, Esc writes nothing, and the edges and the wheel send the panel (HF-15).
+// File: cr-772-hf-15-the-drag-in-the-shell.contract.test: CR-772 spec-only cases: through the frame loop, one drag writes once and undoes in one step, Esc writes nothing, and the edges and the wheel send the panel (HF-15).
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 

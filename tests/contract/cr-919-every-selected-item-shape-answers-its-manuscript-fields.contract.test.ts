@@ -1,4 +1,4 @@
-// CR-919: readSelection answers every shape of SelectedItem in the fields table T-400 gives it.
+// File: cr-919-every-selected-item-shape-answers-its-manuscript-fields.contract.test: CR-919: readSelection answers every shape of SelectedItem in the fields table T-400 gives it.
 
 import { readFileSync } from 'node:fs'
 

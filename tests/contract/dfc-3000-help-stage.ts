@@ -1,4 +1,4 @@
-// DFC-3000 stage: the Help and the App Header built through public entries only, shared by DFC-3000 .. DFC-3006.
+// File: dfc-3000-help-stage: DFC-3000 stage: the Help and the App Header built through public entries only, shared by DFC-3000 .. DFC-3006.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// Spec-only cases for CR-618 T1 .. T7: a link holds at the same instant (VC-15, VS-4, BD-2).
+// File: cr-618-same-day-links-hold.test: Spec-only cases for CR-618 T1 .. T7: a link holds at the same instant (VC-15, VS-4, BD-2).
 
 import { describe, expect, it } from 'vitest'
 

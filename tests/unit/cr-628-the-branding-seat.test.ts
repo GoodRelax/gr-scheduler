@@ -1,4 +1,4 @@
-// CR-628 part 2, moved by CR-650: the Branding link stands in its own seat; a divider and its two gaps put the title right of it.
+// File: cr-628-the-branding-seat.test: CR-628 part 2, moved by CR-650: the Branding link stands in its own seat; a divider and its two gaps put the title right of it.
 
 import { describe, expect, it } from 'vitest'
 

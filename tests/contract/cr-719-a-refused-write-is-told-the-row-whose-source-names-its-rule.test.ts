@@ -1,4 +1,4 @@
-// CR-719 spec-only cases: a screen write refused by IV-2, IV-9, IV-12 or IV-21 is told RS-82, RS-84, RS-86 or RS-88, never RS-10 (FR-076, FR-033).
+// File: cr-719-a-refused-write-is-told-the-row-whose-source-names-its-rule.test: CR-719 spec-only cases: a screen write refused by IV-2, IV-9, IV-12 or IV-21 is told RS-82, RS-84, RS-86 or RS-88, never RS-10 (FR-076, FR-033).
 
 import { afterEach, describe, expect, it } from 'vitest'
 

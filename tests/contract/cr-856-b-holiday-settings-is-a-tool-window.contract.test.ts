@@ -1,4 +1,4 @@
-// CR-856 item B (JDG-3356) spec-only contract: Holiday Settings (U-65) is a tool window -- it stays open beside the schedule, and its draft is dropped only on close or on a replaced document (FR-088 IMPS-726 / IMPS-727, T-344 WC-1 / WC-11, T-257 RR-6, T-337 UZ-6 / UZ-13, T-335 WB-6 / WB-7 / WB-11, S-639, calendarDraftStateMachine).
+// File: cr-856-b-holiday-settings-is-a-tool-window.contract.test: CR-856 item B (JDG-3356) spec-only contract: Holiday Settings (U-65) is a tool window -- it stays open beside the schedule, and its draft is dropped only on close or on a replaced document (FR-088 IMPS-726 / IMPS-727, T-344 WC-1 / WC-11, T-257 RR-6, T-337 UZ-6 / UZ-13, T-335 WB-6 / WB-7 / WB-11, S-639, calendarDraftStateMachine).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// CR-756 spec-only cases: with time of day shown the dummy stands at the plan start instant and is max(mark, S-585) wide.
+// File: cr-756-dm-1-dm-3-dm-12-the-dummy-stands-at-the-plan-start-instant.test: CR-756 spec-only cases: with time of day shown the dummy stands at the plan start instant and is max(mark, S-585) wide.
 
 import { afterEach, describe, expect, it } from 'vitest'
 

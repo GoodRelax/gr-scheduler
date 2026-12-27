@@ -1,4 +1,4 @@
-// CR-721 on the shipped build: the exported picture of a schedule filtered to the checked tasks holds no band words and starts where the unfiltered picture starts (T-241 IX-11, T-076 EP-24).
+// File: cr-721-ix-11-ep-24-the-export-leaves-the-band-out-and-closes-up.test: CR-721 on the shipped build: the exported picture of a schedule filtered to the checked tasks holds no band words and starts where the unfiltered picture starts (T-241 IX-11, T-076 EP-24).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

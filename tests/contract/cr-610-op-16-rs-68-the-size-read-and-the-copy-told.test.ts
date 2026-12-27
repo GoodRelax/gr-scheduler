@@ -1,4 +1,4 @@
-// CR-610 spec-only tests: OP-16 spells the size read as HS-3 does; FR-025 / RS-68 tells a picture copied to the clipboard.
+// File: cr-610-op-16-rs-68-the-size-read-and-the-copy-told.test: CR-610 spec-only tests: OP-16 spells the size read as HS-3 does; FR-025 / RS-68 tells a picture copied to the clipboard.
 
 import { describe, expect, it } from 'vitest'
 

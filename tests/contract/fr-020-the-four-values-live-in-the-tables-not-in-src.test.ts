@@ -1,4 +1,4 @@
-// Unit tests for FR-020: the four-plus-one drawing constants live in the tables, not typed into src/.
+// File: fr-020-the-four-values-live-in-the-tables-not-in-src.test: Unit tests for FR-020: the four-plus-one drawing constants live in the tables, not typed into src/.
 
 import { describe, expect, it } from 'vitest'
 

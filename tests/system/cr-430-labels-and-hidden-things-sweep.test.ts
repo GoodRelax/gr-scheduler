@@ -1,4 +1,4 @@
-// CR-430: one sweep of 256 turns -- FR-109 keeps the labels apart, FR-108 keeps what is not drawn from answering.
+// File: cr-430-labels-and-hidden-things-sweep.test: CR-430: one sweep of 256 turns -- FR-109 keeps the labels apart, FR-108 keeps what is not drawn from answering.
 
 import { expect, test } from '@playwright/test'
 

@@ -1,4 +1,4 @@
-// T-393 on the built page: the browser tab heading names the open document, and `Untitled` stays one word in either screen language.
+// File: t-393-the-browser-tab-names-the-document.test: T-393 on the built page: the browser tab heading names the open document, and `Untitled` stays one word in either screen language.
 
 import { expect, test } from '@playwright/test'
 import { readFileSync } from 'node:fs'

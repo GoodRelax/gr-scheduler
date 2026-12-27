@@ -1,4 +1,4 @@
-// CR-899 / IMPS-2079, MK-10, SCN-128: a wheel's browser default is decided untranslated, as commandFromInput decides it.
+// File: cr-899-imps-2079-the-wheel-default-is-decided-without-translating.test: CR-899 / IMPS-2079, MK-10, SCN-128: a wheel's browser default is decided untranslated, as commandFromInput decides it.
 
 import { readFileSync } from 'node:fs'
 

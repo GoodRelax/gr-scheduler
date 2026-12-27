@@ -1,4 +1,4 @@
-// CR-932 (BGQA122 Q8, Q11) and CR-930 4.1: the values and the texts the AI reads from importDocument and beginTaskActual.
+// File: cr-932-the-texts-ai-reads-follow-the-bgqa122-answers.contract.test: CR-932 (BGQA122 Q8, Q11) and CR-930 4.1: the values and the texts the AI reads from importDocument and beginTaskActual.
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 

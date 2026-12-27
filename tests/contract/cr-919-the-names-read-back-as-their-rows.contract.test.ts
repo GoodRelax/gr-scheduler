@@ -1,4 +1,4 @@
-// CR-919 (JDG-3285): the Agent API names each finding, mark, blocker and field; the screen still words them by row.
+// File: cr-919-the-names-read-back-as-their-rows.contract.test: CR-919 (JDG-3285): the Agent API names each finding, mark, blocker and field; the screen still words them by row.
 
 import { join } from 'node:path'
 

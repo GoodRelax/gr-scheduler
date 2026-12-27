@@ -1,4 +1,4 @@
-// CR-609 (wave 3): through the shell, IC-17 pressed again while the settings are shown closes the panel and drops EN-4.
+// File: cr-609-ic-17-pressed-again-closes-the-panel.test: CR-609 (wave 3): through the shell, IC-17 pressed again while the settings are shown closes the panel and drops EN-4.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

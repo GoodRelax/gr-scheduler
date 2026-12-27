@@ -1,4 +1,4 @@
-// CR-849 spec-only cases on the shipped build: SCN-110 / IV-25 on open, RS-98 after an MSPDI import, PR-53 to PR-56, and the hyperlink marks in the exported picture.
+// File: cr-849-hyperlink-gaps-from-the-spec.test: CR-849 spec-only cases on the shipped build: SCN-110 / IV-25 on open, RS-98 after an MSPDI import, PR-53 to PR-56, and the hyperlink marks in the exported picture.
 
 import { expect, test, type Page } from '@playwright/test'
 import { readRepoFile } from '../spec-files'

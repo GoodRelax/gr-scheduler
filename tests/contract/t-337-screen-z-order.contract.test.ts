@@ -1,4 +1,4 @@
-// FR-152 table T-337: the data-uz layers of the screen stack by z-index in the front-to-back order the table gives.
+// File: t-337-screen-z-order.contract.test: FR-152 table T-337: the data-uz layers of the screen stack by z-index in the front-to-back order the table gives.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

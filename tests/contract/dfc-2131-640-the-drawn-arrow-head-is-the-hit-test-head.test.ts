@@ -1,4 +1,4 @@
-// DFC-2131, DFC-640: the arrow head a dependency line is drawn with is the triangle the hit test grabs (S-19, S-300, SWS-3, PI-6).
+// File: dfc-2131-640-the-drawn-arrow-head-is-the-hit-test-head.test: DFC-2131, DFC-640: the arrow head a dependency line is drawn with is the triangle the hit test grabs (S-19, S-300, SWS-3, PI-6).
 
 import { describe, expect, it } from 'vitest'
 

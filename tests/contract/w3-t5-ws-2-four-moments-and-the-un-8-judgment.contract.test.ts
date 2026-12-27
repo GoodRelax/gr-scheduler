@@ -1,4 +1,4 @@
-// W3 spec-only tester 5: table T-067 WS-2 -- the four moments the caller hands in, and the UN-8 judgment only WS-2 makes.
+// File: w3-t5-ws-2-four-moments-and-the-un-8-judgment.contract.test: W3 spec-only tester 5: table T-067 WS-2 -- the four moments the caller hands in, and the UN-8 judgment only WS-2 makes.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

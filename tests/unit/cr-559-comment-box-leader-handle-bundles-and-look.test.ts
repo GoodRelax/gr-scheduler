@@ -1,4 +1,4 @@
-// CR-559: comment box bundles, the anchor handle, the LF-17 corner and the five look columns.
+// File: cr-559-comment-box-leader-handle-bundles-and-look.test: CR-559: comment box bundles, the anchor handle, the LF-17 corner and the five look columns.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

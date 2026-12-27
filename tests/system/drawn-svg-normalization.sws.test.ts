@@ -1,4 +1,4 @@
-// System cases for SWS-7 of Chapter 6.1 -- table T-218, row TS-3.
+// File: drawn-svg-normalization.sws.test: System cases for SWS-7 of Chapter 6.1 -- table T-218, row TS-3.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'

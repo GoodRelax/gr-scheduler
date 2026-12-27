@@ -1,4 +1,4 @@
-// UF-240 spec-only tests: one frame runs on a trigger of table T-078 once the size is settled (BO-1), lays the picture of table T-068 out once and hands the drawers that one reading (ScreenViewReadings), and pays what it owes the next frame (the view place to show, HF-17; the focus).
+// File: uf-240-frame-run.test: UF-240 spec-only tests: one frame runs on a trigger of table T-078 once the size is settled (BO-1), lays the picture of table T-068 out once and hands the drawers that one reading (ScreenViewReadings), and pays what it owes the next frame (the view place to show, HF-17; the focus).
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 

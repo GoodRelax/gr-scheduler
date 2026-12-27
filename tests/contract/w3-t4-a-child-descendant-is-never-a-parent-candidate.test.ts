@@ -1,4 +1,4 @@
-// W3 tester 4: FR-135 with table T-318 IP-4 -- the candidates that get a numbered frame never include the child's own descendants.
+// File: w3-t4-a-child-descendant-is-never-a-parent-candidate.test: W3 tester 4: FR-135 with table T-318 IP-4 -- the candidates that get a numbered frame never include the child's own descendants.
 
 import { describe, expect, it } from 'vitest'
 

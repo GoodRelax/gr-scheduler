@@ -1,4 +1,4 @@
-// CR-765 spec-only tests: the clauses and pointers that name table T-107 follow it to tbl-agent-api-members.md.
+// File: cr-765-the-clauses-that-point-at-t-107.contract.test: CR-765 spec-only tests: the clauses and pointers that name table T-107 follow it to tbl-agent-api-members.md.
 
 import { readdirSync, statSync } from 'node:fs'
 import { readRepoFile } from '../spec-files'

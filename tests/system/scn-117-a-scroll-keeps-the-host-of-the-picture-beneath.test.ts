@@ -1,4 +1,4 @@
-// SCN-117 on the running app: a scroll and a pan never fill the Schedule Canvas host again (IMPS-2054, IF-1).
+// File: scn-117-a-scroll-keeps-the-host-of-the-picture-beneath.test: SCN-117 on the running app: a scroll and a pan never fill the Schedule Canvas host again (IMPS-2054, IF-1).
 import { expect, test, type Page } from '@playwright/test'
 import { launch, openThroughIc1, readSample, settle } from '../use-case/uc-harness'
 

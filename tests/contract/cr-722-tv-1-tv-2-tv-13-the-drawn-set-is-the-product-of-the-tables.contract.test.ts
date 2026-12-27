@@ -1,4 +1,4 @@
-// CR-722 spec-only contract: the schedule draws the product of the tables whose Schedule Filter is on (TV-1, TV-2), the Resource List judges by any checked assignee and the (Unassigned) row (TV-13), and a task made while filtering stays drawn (TV-7, JDG-1775). CR-798: a table draws only its checked rows, and every row starts unchecked.
+// File: cr-722-tv-1-tv-2-tv-13-the-drawn-set-is-the-product-of-the-tables.contract.test: CR-722 spec-only contract: the schedule draws the product of the tables whose Schedule Filter is on (TV-1, TV-2), the Resource List judges by any checked assignee and the (Unassigned) row (TV-13), and a task made while filtering stays drawn (TV-7, JDG-1775). CR-798: a table draws only its checked rows, and every row starts unchecked.
 
 import { describe, expect, it } from 'vitest'
 

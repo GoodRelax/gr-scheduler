@@ -1,4 +1,4 @@
-// Spec-only cases for CR-567: an imported Task with no children makes no task group
+// File: cr-567-an-imported-leaf-task-sits-on-its-parents-task-group.test: Spec-only cases for CR-567: an imported Task with no children makes no task group
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

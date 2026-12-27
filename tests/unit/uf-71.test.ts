@@ -1,4 +1,4 @@
-// Unit tests: UF-71 DomScreenSurface turns a ScreenView into nodes on a handed-in Document.
+// File: uf-71.test: Unit tests: UF-71 DomScreenSurface turns a ScreenView into nodes on a handed-in Document.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

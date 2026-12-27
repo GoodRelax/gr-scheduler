@@ -1,4 +1,4 @@
-// DFC-568: GR-14 splits by box kind; highlight boxes write setHighlightBoxRange per T-246, comment boxes setCommentBoxAnchor with setCommentBoxBodyOffsetPx in one bundle.
+// File: dfc-568-gr-14-corners-anchor-and-body.test: DFC-568: GR-14 splits by box kind; highlight boxes write setHighlightBoxRange per T-246, comment boxes setCommentBoxAnchor with setCommentBoxBodyOffsetPx in one bundle.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// Contract test: table T-274's principles and the nine grab tables read both ways, and FR-104's reverse rule.
+// File: cr-441-t-274-principles-and-rows-both-ways.contract.test: Contract test: table T-274's principles and the nine grab tables read both ways, and FR-104's reverse rule.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

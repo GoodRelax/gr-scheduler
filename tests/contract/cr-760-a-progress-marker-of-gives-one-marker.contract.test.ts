@@ -1,4 +1,4 @@
-// CR-760 spec-only cases: progressMarkerOf (PI-1) answers one marker -- PM-4 when late (T-021b), a diagnosed DG-1 .. DG-3 first (T-315)
+// File: cr-760-a-progress-marker-of-gives-one-marker.contract.test: CR-760 spec-only cases: progressMarkerOf (PI-1) answers one marker -- PM-4 when late (T-021b), a diagnosed DG-1 .. DG-3 first (T-315)
 
 import { describe, expect, it } from 'vitest'
 

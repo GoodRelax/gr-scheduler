@@ -1,4 +1,4 @@
-// Contract tests: FD-6 of table T-012a and IV-12 of table T-220 count the same calendar days.
+// File: fd-6-iv-12-the-slope-span.contract.test: Contract tests: FD-6 of table T-012a and IV-12 of table T-220 count the same calendar days.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// CR-915 (BGQA84 Q3): an edit that leaves an actual ending before it starts is refused at either end (IMPS-402, IMPS-403).
+// File: cr-915-imps-403-an-end-before-the-start-is-refused-at-either-end.test: CR-915 (BGQA84 Q3): an edit that leaves an actual ending before it starts is refused at either end (IMPS-402, IMPS-403).
 
 import { describe, expect, it } from 'vitest'
 

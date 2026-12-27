@@ -1,4 +1,4 @@
-// CR-777: the document, the frame loop and the reading helpers the cr-777-*.contract.test.ts files share.
+// File: cr-777-stage: CR-777: the document, the frame loop and the reading helpers the cr-777-*.contract.test.ts files share.
 
 import type { Document } from '../../src/entity/document-model/document/document'
 import type { CommentBox, Task } from '../../src/entity/document-model/schedule/schedule'

@@ -1,4 +1,4 @@
-// DFC-1780: `Untitled` (FR-035 tab heading, OP-16 step 3) is spelled in one place in src/, published by ScreenRenderer (T-064 PI-37), and read by both.
+// File: dfc-1780-untitled-is-spelled-once-and-read-by-both-surfaces.test: DFC-1780: `Untitled` (FR-035 tab heading, OP-16 step 3) is spelled in one place in src/, published by ScreenRenderer (T-064 PI-37), and read by both.
 
 import { readdirSync, statSync } from 'node:fs'
 import { readRepoFile } from '../spec-files'

@@ -1,4 +1,4 @@
-// CR-755 (spec-only): table T-376 holds fixed offsets with one abbreviation, the names read "UTC +09:00 JST" over "Tokyo" (CR-787), no daylight saving by season, the base takes standard keys only, and the schema says so.
+// File: cr-755-t-376-keys-names-and-the-schema.contract.test: CR-755 (spec-only): table T-376 holds fixed offsets with one abbreviation, the names read "UTC +09:00 JST" over "Tokyo" (CR-787), no daylight saving by season, the base takes standard keys only, and the schema says so.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

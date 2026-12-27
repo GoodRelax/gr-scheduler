@@ -1,4 +1,4 @@
-// CR-589 contract: each display entry of table T-109 rewrites the setting its switch column names (FR-049, FR-048).
+// File: cr-589-each-entry-rewrites-the-setting-its-cell-names.contract.test: CR-589 contract: each display entry of table T-109 rewrites the setting its switch column names (FR-049, FR-048).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

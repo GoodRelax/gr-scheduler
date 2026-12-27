@@ -1,4 +1,4 @@
-// CR-718 spec-only cases: the import validation refuses under the table T-220 row that holds (IV-10, IV-14), not under a setting or a requirement (FR-076, FR-023).
+// File: cr-718-an-import-refusal-names-its-t-220-task-group.contract.test: CR-718 spec-only cases: the import validation refuses under the table T-220 row that holds (IV-10, IV-14), not under a setting or a requirement (FR-076, FR-023).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

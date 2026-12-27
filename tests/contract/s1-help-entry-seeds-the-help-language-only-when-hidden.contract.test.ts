@@ -1,4 +1,4 @@
-// Contract tests: S1 -- opening the help window seeds helpLanguage from screenLanguage only from hidden (IMPS-1189, HN-5, S-434).
+// File: s1-help-entry-seeds-the-help-language-only-when-hidden.contract.test: Contract tests: S1 -- opening the help window seeds helpLanguage from screenLanguage only from hidden (IMPS-1189, HN-5, S-434).
 
 import { describe, expect, it } from 'vitest'
 

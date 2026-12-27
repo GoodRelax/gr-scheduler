@@ -1,4 +1,4 @@
-// CR-861 spec-only contract: the Resource List (U-49) puts the selected column (RQ-3) before the resource name (RQ-2), fixes the left three columns, and the Agent API reads the columns in the same order (T-370 RO-5 / RO-7, T-371, IMPS-284).
+// File: cr-861-the-resource-list-puts-the-selected-column-before-the-resource-name.contract.test: CR-861 spec-only contract: the Resource List (U-49) puts the selected column (RQ-3) before the resource name (RQ-2), fixes the left three columns, and the Agent API reads the columns in the same order (T-370 RO-5 / RO-7, T-371, IMPS-284).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

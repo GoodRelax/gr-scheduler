@@ -1,4 +1,4 @@
-// FR-102 table T-623 on the shipped build: a record longer than S-207 keeps the newest entries, says how many it dropped, and is not saved.
+// File: t-623-the-record-keeps-the-newest-more.test: FR-102 table T-623 on the shipped build: a record longer than S-207 keeps the newest entries, says how many it dropped, and is not saved.
 
 import { expect, test } from '@playwright/test'
 

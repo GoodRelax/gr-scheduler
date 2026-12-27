@@ -1,4 +1,4 @@
-// DFC-3820: the focused Delay Diagnosis Report window is read under its window name, so one Esc closes it first.
+// File: dfc-3820-the-focused-report-window-is-named-for-the-esc-rung.contract.test: DFC-3820: the focused Delay Diagnosis Report window is read under its window name, so one Esc closes it first.
 
 import { describe, expect, it } from 'vitest'
 

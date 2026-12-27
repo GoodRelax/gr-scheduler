@@ -1,4 +1,4 @@
-// CR-892: a table window draws the rows it shows and as many above and below, in panes, and reads the screen only before it writes (IMPS-2059 to IMPS-2064).
+// File: cr-892-a-table-window-draws-the-rows-it-shows.contract.test: CR-892: a table window draws the rows it shows and as many above and below, in panes, and reads the screen only before it writes (IMPS-2059 to IMPS-2064).
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

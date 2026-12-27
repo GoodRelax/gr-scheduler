@@ -1,4 +1,4 @@
-// Unit tests: a document always holds at least one task group.
+// File: t-050-a-document-always-holds-one-task-group.test: Unit tests: a document always holds at least one task group.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

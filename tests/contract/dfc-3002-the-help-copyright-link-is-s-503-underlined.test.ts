@@ -1,4 +1,4 @@
-// DFC-3002 spec-only cases: FR-069 with FR-036 -- the Help copyright notice is a link to S-459 opening a new tab, drawn in the S-503 colour with an underline.
+// File: dfc-3002-the-help-copyright-link-is-s-503-underlined.test: DFC-3002 spec-only cases: FR-069 with FR-036 -- the Help copyright notice is a link to S-459 opening a new tab, drawn in the S-503 colour with an underline.
 
 import { describe, expect, it } from 'vitest'
 

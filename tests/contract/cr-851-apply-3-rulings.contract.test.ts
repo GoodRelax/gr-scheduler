@@ -1,4 +1,4 @@
-// CR-851 apply 3 spec-only cases: JDG-4120 (IMPS-836), JDG-4121 (MR-4), JDG-4122 (T-050), JDG-4124 (IMPS-833), JDG-3276, AT-148.
+// File: cr-851-apply-3-rulings.contract.test: CR-851 apply 3 spec-only cases: JDG-4120 (IMPS-836), JDG-4121 (MR-4), JDG-4122 (T-050), JDG-4124 (IMPS-833), JDG-3276, AT-148.
 
 import { afterEach, describe, expect, it } from 'vitest'
 

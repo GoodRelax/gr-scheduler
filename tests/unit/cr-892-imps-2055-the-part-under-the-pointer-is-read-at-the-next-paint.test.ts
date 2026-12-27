@@ -1,4 +1,4 @@
-// CR-892 / IMPS-2055: after a draw, the part under a still pointer is read at the host's next paint, once, never right after the write.
+// File: cr-892-imps-2055-the-part-under-the-pointer-is-read-at-the-next-paint.test: CR-892 / IMPS-2055: after a draw, the part under a still pointer is read at the host's next paint, once, never right after the write.
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 

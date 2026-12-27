@@ -1,4 +1,4 @@
-// Contract cases for tables T-423 and T-424 (with T-310 VC-7): day comparisons, done, stages, words and amounts.
+// File: t-423-t-424-the-diagnosis-reads-days-dates-and-words.contract.test: Contract cases for tables T-423 and T-424 (with T-310 VC-7): day comparisons, done, stages, words and amounts.
 
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'

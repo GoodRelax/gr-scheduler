@@ -1,4 +1,4 @@
-// CR-757 spec-only cases: the FO-17 row of the settings face (WH-1, WH-2, WH-12), QN-15 asked like the Time Shift, one undo, and no question from the Agent API.
+// File: cr-757-fo-17-the-settings-row-asks-then-moves.test: CR-757 spec-only cases: the FO-17 row of the settings face (WH-1, WH-2, WH-12), QN-15 asked like the Time Shift, one undo, and no question from the Agent API.
 
 import { afterEach, describe, expect, it } from 'vitest'
 

@@ -1,4 +1,4 @@
-// W3 spec-only tester 5: table T-033 EX-15 -- the exported root keeps the namespace URI the imported root named.
+// File: w3-t5-ex-15-the-root-namespace-of-an-imported-document.contract.test: W3 spec-only tester 5: table T-033 EX-15 -- the exported root keeps the namespace URI the imported root named.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

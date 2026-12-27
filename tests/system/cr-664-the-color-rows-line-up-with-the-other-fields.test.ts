@@ -1,4 +1,4 @@
-// CR-664 / CR-689 / CR-915 (FR-006, CV-9): the color rows of the properties panel -- name beside the first tier, its width per IMPS-33, swept live.
+// File: cr-664-the-color-rows-line-up-with-the-other-fields.test: CR-664 / CR-689 / CR-915 (FR-006, CV-9): the color rows of the properties panel -- name beside the first tier, its width per IMPS-33, swept live.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

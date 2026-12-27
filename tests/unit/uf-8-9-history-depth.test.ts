@@ -1,4 +1,4 @@
-// Unit test: undo history DEPTH (FR-031, S-94/S-95) through the real write path.
+// File: uf-8-9-history-depth.test: Unit test: undo history DEPTH (FR-031, S-94/S-95) through the real write path.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// Contract test: table T-283 (the order Esc / Enter / y,n are consumed across regions) against its manuscript, its requirements and escapeTarget.
+// File: t-283-priorities.contract.test: Contract test: table T-283 (the order Esc / Enter / y,n are consumed across regions) against its manuscript, its requirements and escapeTarget.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

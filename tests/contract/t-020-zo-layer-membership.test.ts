@@ -1,4 +1,4 @@
-// T-020: which data-zo layer group each drawn element belongs to.
+// File: t-020-zo-layer-membership.test: T-020: which data-zo layer group each drawn element belongs to.
 import { describe, expect, it } from 'vitest'
 
 import { cellOf, day, sceneOf, taskOf } from '../unit/cr-430-cross-section-scene'

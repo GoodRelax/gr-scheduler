@@ -1,4 +1,4 @@
-// CR-624 part 2: the hint holder under the pointer picks the tooltip, its anchor and its ink; CU-3 stands down for it.
+// File: cr-624-a-rested-hint-names-its-holder.test: CR-624 part 2: the hint holder under the pointer picks the tooltip, its anchor and its ink; CU-3 stands down for it.
 
 import { describe, expect, it } from 'vitest'
 

@@ -1,4 +1,4 @@
-// CR-924 unit: tellImportReport raises the merge reasons of MG-14, RS-115 with its PF rows, and RS-16 for an overlay.
+// File: cr-924-tell-import-report.test: CR-924 unit: tellImportReport raises the merge reasons of MG-14, RS-115 with its PF rows, and RS-16 for an overlay.
 
 import { describe, expect, it } from 'vitest'
 

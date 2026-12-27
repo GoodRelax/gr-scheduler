@@ -1,4 +1,4 @@
-// CR-772 spec-only shell stage: one frame loop over a long list of task groups, a pointer that grabs the strip, and the scroll the carry holds.
+// File: cr-772-shell-stage: CR-772 spec-only shell stage: one frame loop over a long list of task groups, a pointer that grabs the strip, and the scroll the carry holds.
 
 import type {
   HumanInput,

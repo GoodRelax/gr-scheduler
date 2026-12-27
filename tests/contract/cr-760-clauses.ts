@@ -1,4 +1,4 @@
-// CR-760 spec-only clauses: the sentences of docs/spec the marker status and the Task Type cases are driven by
+// File: cr-760-clauses: CR-760 spec-only clauses: the sentences of docs/spec the marker status and the Task Type cases are driven by
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

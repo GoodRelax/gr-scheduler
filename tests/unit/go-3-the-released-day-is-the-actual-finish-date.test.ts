@@ -1,4 +1,4 @@
-// GO-3 of table T-245 (FR-103): the day an actual end is released on is the last actual day, rest days included.
+// File: go-3-the-released-day-is-the-actual-finish-date.test: GO-3 of table T-245 (FR-103): the day an actual end is released on is the last actual day, rest days included.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

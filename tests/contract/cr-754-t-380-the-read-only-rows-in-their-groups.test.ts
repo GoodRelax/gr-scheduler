@@ -1,4 +1,4 @@
-// CR-754 spec-only cases: FR-072 / T-369 / T-380 -- the read-only rows of the settings face, grouped, named and worded (DFC-2527), and FO-12's unit.
+// File: cr-754-t-380-the-read-only-rows-in-their-groups.test: CR-754 spec-only cases: FR-072 / T-369 / T-380 -- the read-only rows of the settings face, grouped, named and worded (DFC-2527), and FO-12's unit.
 
 import { describe, expect, it } from 'vitest'
 

@@ -1,4 +1,4 @@
-// CR-712 wave 2 spec-only cases on the shipped build: report rows in U-62, the U-61 note, import refusals by T-220 row, QN-5 and RS-27.
+// File: cr-712-reports-refusals-and-the-discard-question.test: CR-712 wave 2 spec-only cases on the shipped build: report rows in U-62, the U-61 note, import refusals by T-220 row, QN-5 and RS-27.
 
 import { expect, test, type Page } from '@playwright/test'
 import { writeFileSync } from 'node:fs'

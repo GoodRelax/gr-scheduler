@@ -1,4 +1,4 @@
-// CR-765 and CR-919 spec-only tests: table T-400, the value types AV-1 to AV-43 of T-107 in the ruled names, and AV-4.
+// File: cr-765-t-400-the-value-types.contract.test: CR-765 and CR-919 spec-only tests: table T-400, the value types AV-1 to AV-43 of T-107 in the ruled names, and AV-4.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// Shared mechanics for the use-case tests of table T-334 row VT-1 (place TS-1).
+// File: uc-harness: Shared mechanics for the use-case tests of table T-334 row VT-1 (place TS-1).
 import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'

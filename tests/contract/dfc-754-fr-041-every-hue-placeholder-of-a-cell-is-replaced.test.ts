@@ -1,4 +1,4 @@
-// DFC-754: the screen colors carry the theme hue in every place a T-236 cell writes the H, none is left standing (FR-041, T-236).
+// File: dfc-754-fr-041-every-hue-placeholder-of-a-cell-is-replaced.test: DFC-754: the screen colors carry the theme hue in every place a T-236 cell writes the H, none is left standing (FR-041, T-236).
 
 import { describe, expect, it } from 'vitest'
 

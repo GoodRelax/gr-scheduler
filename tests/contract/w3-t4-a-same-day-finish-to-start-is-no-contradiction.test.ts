@@ -1,4 +1,4 @@
-// W3 tester 4: FR-131 table T-310 VC-15 -- the finish day counted inclusive (ND-3) is not a one-day gap a Finish-to-Start link must leave.
+// File: w3-t4-a-same-day-finish-to-start-is-no-contradiction.test: W3 tester 4: FR-131 table T-310 VC-15 -- the finish day counted inclusive (ND-3) is not a one-day gap a Finish-to-Start link must leave.
 
 import { describe, expect, it } from 'vitest'
 

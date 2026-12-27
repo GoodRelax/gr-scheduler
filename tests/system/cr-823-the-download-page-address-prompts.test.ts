@@ -1,4 +1,4 @@
-// CR-823 spec-only tests: the two address prompts and the restart advice of the S-350 download page, against design-mcp-relay.md section 6.
+// File: cr-823-the-download-page-address-prompts.test: CR-823 spec-only tests: the two address prompts and the restart advice of the S-350 download page, against design-mcp-relay.md section 6.
 
 import { readRepoFile } from '../spec-files'
 import { createServer } from 'node:http'
