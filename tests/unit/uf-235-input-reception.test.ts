@@ -63,7 +63,7 @@ const sessionOf = (on: Standing): ScreenSession => {
   if (on.surface === true) screen['currentOpenSurfaceState'] = { kind: 'open', surfaceName: 'Document Settings' }
   if (on.searchPanel === true) screen['currentSearchPanelDisplayState'] = { kind: 'shown', child: { kind: 'normal' } }
   if (on.armed === true) screen['currentArmModeState'] = { kind: 'armed', child: { kind: 'parentTaskArmed' } }
-  if (on.dualCursor === true) screen['currentDualCursorModeState'] = { kind: 'on', child: { kind: 'placingCursorA' } }
+  if (on.dualCursor === true) screen['currentDualCursorModeState'] = { kind: 'on', dualCursor: { cursorADate: '2026-03-02', cursorBDate: '2026-03-02' }, child: { kind: 'placingCursorA' } }
   if (on.fullScreen === true) screen['currentFullScreenModeState'] = { kind: 'full' }
   const notices = on.notice === true
     ? { ...empty.notices, currentNoticeDisplayState: { kind: 'shown', standing: [{ reason: 'RS-15', affectedCount: null }] } }

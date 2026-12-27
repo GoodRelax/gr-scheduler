@@ -2844,6 +2844,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `DIFFERENCE_REVIEW_ROW` | entry | const | `src/use-case/advance-screen-session/session-readings.ts#DIFFERENCE_REVIEW_ROW` | PI-39 | 差分の確認の面の行 ID（`U-61`） ⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した） |
 | `draftClockMinuteOf` | entry | function | `src/use-case/advance-screen-session/calendar-draft.ts#draftClockMinuteOf` | -- | function draftClockMinuteOf(text: string, side: CalendarDraftRangeSide): number \| null |
 | `drawnTaskUidsOf` | entry | function | `src/use-case/advance-screen-session/schedule-filter.ts#drawnTaskUidsOf` | PI-39 | 3 つの表の日程抽出から `Task Group Lanes` に描くタスクの `uid` を決める（`TV-1`・`TV-2`・`TV-7`・`TV-13`）。 |
+| `dualCursorDatesIn` | entry | function | `src/use-case/advance-screen-session/session-readings.ts#dualCursorDatesIn` | PI-39 | デュアルカーソルが置いた 2 つの日付（`_assets/tbl-settings.md` の `S-65`）、切っていれば `null` ⭐ `SingleHtmlShell` と `ScreenRenderer` が読むために公開した（CR-928） |
 | `dualCursorFollowingIn` | entry | function | `src/use-case/advance-screen-session/session-readings.ts#dualCursorFollowingIn` | PI-39 | デュアルカーソルが追っているカーソル（A か B）、切っていれば `null` ⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した） |
 | `emptyScreenSession` | entry | const | `src/use-case/advance-screen-session/advance-screen-session.ts#emptyScreenSession` | PI-39 | 初期の状態。 |
 | `emptySearchPanelSession` | entry | const | `src/use-case/advance-screen-session/screen-values.ts#emptySearchPanelSession` | PI-39 | `SearchPanelSession` の初期の値 —— `_assets/tbl-settings.md` の 表 T-206 の `S-419` ・ `S-420` ・ `S-429` の既定 |
@@ -3017,6 +3018,22 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ReasonRow` | file only | type | `src/use-case/advance-screen-session/notice-values.ts#ReasonRow` | -- | type ReasonRow = \| 'RS-1' \| 'RS-2' \| 'RS-3' \| 'RS-4' \| 'RS-5' \| 'RS-6' \| 'RS-7' \| 'RS-8' \| 'RS-9' \| 'RS-10' \| 'RS-11' |
 | `stepNoticeValues` | file only | function | `src/use-case/advance-screen-session/notice-values.ts#stepNoticeValues` | -- | function stepNoticeValues(values: NoticeValues, event: NoticeValuesEvent): NoticeStep |
 | `ScheduleFilterLetGo` | file only | type | `src/use-case/advance-screen-session/schedule-filter.ts#ScheduleFilterLetGo` | -- | type ScheduleFilterLetGo = (view: TableView) => TableView \| null |
+| `SCREEN_ARMING_AND_CURSORS_TABLE_EVENTS` | file only | const | `src/use-case/advance-screen-session/screen-arming-and-cursors.ts#SCREEN_ARMING_AND_CURSORS_TABLE_EVENTS` | -- | const SCREEN_ARMING_AND_CURSORS_TABLE_EVENTS = [ |
+| `screenArmingAndCursorHandlersOf` | file only | function | `src/use-case/advance-screen-session/screen-arming-and-cursors.ts#screenArmingAndCursorHandlersOf` | -- | function screenArmingAndCursorHandlersOf(tools: ScreenFileTools) |
+| `screenArmingAndCursorsPartsOf` | file only | function | `src/use-case/advance-screen-session/screen-arming-and-cursors.ts#screenArmingAndCursorsPartsOf` | -- | function screenArmingAndCursorsPartsOf(_tools: ScreenFileTools): TablePartsFor<ScreenValuesTableParts, ScreenArmingAndCursorsTableEvent> |
+| `ScreenArmingAndCursorsTableEvent` | file only | type | `src/use-case/advance-screen-session/screen-arming-and-cursors.ts#ScreenArmingAndCursorsTableEvent` | -- | type ScreenArmingAndCursorsTableEvent = EventOf<(typeof SCREEN_ARMING_AND_CURSORS_TABLE_EVENTS)[number]> |
+| `SCREEN_DISPLAY_TABLE_EVENTS` | file only | const | `src/use-case/advance-screen-session/screen-display.ts#SCREEN_DISPLAY_TABLE_EVENTS` | -- | const SCREEN_DISPLAY_TABLE_EVENTS = [] as const satisfies readonly ScreenValuesEvent['type'][] |
+| `screenDisplayHandlersOf` | file only | function | `src/use-case/advance-screen-session/screen-display.ts#screenDisplayHandlersOf` | -- | function screenDisplayHandlersOf(tools: ScreenFileTools) |
+| `screenDisplayPartsOf` | file only | function | `src/use-case/advance-screen-session/screen-display.ts#screenDisplayPartsOf` | -- | function screenDisplayPartsOf(_tools: ScreenFileTools): TablePartsFor<ScreenValuesTableParts, ScreenDisplayTableEvent> |
+| `ScreenDisplayTableEvent` | file only | type | `src/use-case/advance-screen-session/screen-display.ts#ScreenDisplayTableEvent` | -- | type ScreenDisplayTableEvent = EventOf<(typeof SCREEN_DISPLAY_TABLE_EVENTS)[number]> |
+| `SCREEN_DRAFTS_TABLE_EVENTS` | file only | const | `src/use-case/advance-screen-session/screen-drafts.ts#SCREEN_DRAFTS_TABLE_EVENTS` | -- | const SCREEN_DRAFTS_TABLE_EVENTS = [] as const satisfies readonly ScreenValuesEvent['type'][] |
+| `screenDraftHandlersOf` | file only | function | `src/use-case/advance-screen-session/screen-drafts.ts#screenDraftHandlersOf` | -- | function screenDraftHandlersOf(tools: ScreenFileTools) |
+| `screenDraftsPartsOf` | file only | function | `src/use-case/advance-screen-session/screen-drafts.ts#screenDraftsPartsOf` | -- | function screenDraftsPartsOf(_tools: ScreenFileTools): TablePartsFor<ScreenValuesTableParts, ScreenDraftsTableEvent> |
+| `ScreenDraftsTableEvent` | file only | type | `src/use-case/advance-screen-session/screen-drafts.ts#ScreenDraftsTableEvent` | -- | type ScreenDraftsTableEvent = EventOf<(typeof SCREEN_DRAFTS_TABLE_EVENTS)[number]> |
+| `SCREEN_SURFACES_TABLE_EVENTS` | file only | const | `src/use-case/advance-screen-session/screen-surfaces.ts#SCREEN_SURFACES_TABLE_EVENTS` | -- | const SCREEN_SURFACES_TABLE_EVENTS = [] as const satisfies readonly ScreenValuesEvent['type'][] |
+| `screenSurfaceHandlersOf` | file only | function | `src/use-case/advance-screen-session/screen-surfaces.ts#screenSurfaceHandlersOf` | -- | function screenSurfaceHandlersOf(tools: ScreenFileTools) |
+| `screenSurfacesPartsOf` | file only | function | `src/use-case/advance-screen-session/screen-surfaces.ts#screenSurfacesPartsOf` | -- | function screenSurfacesPartsOf(_tools: ScreenFileTools): TablePartsFor<ScreenValuesTableParts, ScreenSurfacesTableEvent> |
+| `ScreenSurfacesTableEvent` | file only | type | `src/use-case/advance-screen-session/screen-surfaces.ts#ScreenSurfacesTableEvent` | -- | type ScreenSurfacesTableEvent = EventOf<(typeof SCREEN_SURFACES_TABLE_EVENTS)[number]> |
 | `ArmModeState` | file only | type | `src/use-case/advance-screen-session/screen-values.ts#ArmModeState` | -- | type ArmModeState = \| { readonly kind: 'notArmed' } \| { readonly kind: 'armed'; readonly child: ArmModeArmedState } export type PaletteDisplayState = \| { rea... |
 | `BaseTimeZoneDraftState` | file only | type | `src/use-case/advance-screen-session/screen-values.ts#BaseTimeZoneDraftState` | -- | type BaseTimeZoneDraftState = \| { readonly kind: 'untouched' } \| { readonly kind: 'drafted'; readonly chosenRegion: ScreenValuesStateCarried['chosenRegion'] ... |
 | `CalendarDraftState` | file only | type | `src/use-case/advance-screen-session/screen-values.ts#CalendarDraftState` | -- | type CalendarDraftState = \| { readonly kind: 'untouched' } \| { readonly kind: 'drafted'; readonly calendarDraft: ScreenValuesStateCarried['calendarDraft'] } ... |
@@ -3025,7 +3042,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `DelayDiagnosisReportWindowDisplayState` | file only | type | `src/use-case/advance-screen-session/screen-values.ts#DelayDiagnosisReportWindowDisplayState` | -- | type DelayDiagnosisReportWindowDisplayState = \| { readonly kind: 'hidden' } \| { readonly kind: 'shown'; readonly child: DelayDiagnosisReportWindowDisplayShow... |
 | `DropCueDisplayState` | file only | type | `src/use-case/advance-screen-session/screen-values.ts#DropCueDisplayState` | -- | type DropCueDisplayState = \| { readonly kind: 'hidden' } \| { readonly kind: 'shown' } export type BaseTimeZoneDraftState = \| { readonly kind: 'untouched' } \|... |
 | `DualCursorModeOnState` | file only | type | `src/use-case/advance-screen-session/screen-values.ts#DualCursorModeOnState` | -- | type DualCursorModeOnState = \| { readonly kind: 'placingCursorA' } \| { readonly kind: 'placingCursorB' } export type SearchPanelDisplayShownState = \| { reado... |
-| `DualCursorModeState` | file only | type | `src/use-case/advance-screen-session/screen-values.ts#DualCursorModeState` | -- | type DualCursorModeState = \| { readonly kind: 'off' } \| { readonly kind: 'on'; readonly child: DualCursorModeOnState } export type ScaleMessageDisplayState =... |
+| `DualCursorModeState` | file only | type | `src/use-case/advance-screen-session/screen-values.ts#DualCursorModeState` | -- | type DualCursorModeState = \| { readonly kind: 'off' } \| { readonly kind: 'on'; readonly dualCursor: ScreenValuesStateCarried['dualCursor']; readonly child: D... |
 | `emptyScreenValues` | file only | const | `src/use-case/advance-screen-session/screen-values.ts#emptyScreenValues` | -- | const emptyScreenValues: ScreenValues = |
 | `EventOf` | file only | type | `src/use-case/advance-screen-session/screen-values.ts#EventOf` | -- | type EventOf<T extends ScreenValuesEvent['type']> = Extract<ScreenValuesEvent, { readonly type: T }> |
 | `FullScreenModeState` | file only | type | `src/use-case/advance-screen-session/screen-values.ts#FullScreenModeState` | -- | type FullScreenModeState = \| { readonly kind: 'normal' } \| { readonly kind: 'full' } export type OpenSurfaceState = \| { readonly kind: 'closed' } \| { readonl... |
@@ -3043,14 +3060,17 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ResourceListWindowDisplayShownState` | file only | type | `src/use-case/advance-screen-session/screen-values.ts#ResourceListWindowDisplayShownState` | -- | type ResourceListWindowDisplayShownState = \| { readonly kind: 'normal' } \| { readonly kind: 'minimized' } \| { readonly kind: 'maximized' } export type Holida... |
 | `ResourceListWindowDisplayState` | file only | type | `src/use-case/advance-screen-session/screen-values.ts#ResourceListWindowDisplayState` | -- | type ResourceListWindowDisplayState = \| { readonly kind: 'hidden' } \| { readonly kind: 'shown'; readonly child: ResourceListWindowDisplayShownState } export ... |
 | `ScaleMessageDisplayState` | file only | type | `src/use-case/advance-screen-session/screen-values.ts#ScaleMessageDisplayState` | -- | type ScaleMessageDisplayState = \| { readonly kind: 'hidden' } \| { readonly kind: 'shown'; readonly percent: ScreenValuesStateCarried['percent']; readonly end... |
+| `ScreenFileTools` | file only | interface | `src/use-case/advance-screen-session/screen-values.ts#ScreenFileTools` | -- | interface ScreenFileTools |
 | `ScreenStep` | file only | type | `src/use-case/advance-screen-session/screen-values.ts#ScreenStep` | -- | type ScreenStep = Step<ScreenValues, ScreenValuesEffect> |
-| `ScreenValuesAxes` | file only | type | `src/use-case/advance-screen-session/screen-values.ts#ScreenValuesAxes` | -- | type ScreenValuesAxes = Omit<ScreenValues, 'screenLanguage' \| 'helpLanguage' \| 'rememberedActuals' \| 'themePreference' \| 'guideCursorMode' \| 'dualCursor' \| '... |
+| `ScreenStepsByEvent` | file only | type | `src/use-case/advance-screen-session/screen-values.ts#ScreenStepsByEvent` | -- | type ScreenStepsByEvent = |
+| `ScreenValuesAxes` | file only | type | `src/use-case/advance-screen-session/screen-values.ts#ScreenValuesAxes` | -- | type ScreenValuesAxes = Omit<ScreenValues, 'screenLanguage' \| 'helpLanguage' \| 'rememberedActuals' \| 'themePreference' \| 'guideCursorMode' \| 'propertyPanelWi... |
 | `ScreenValuesEffect` | file only | type | `src/use-case/advance-screen-session/screen-values.ts#ScreenValuesEffect` | -- | type ScreenValuesEffect = |
 | `ScreenValuesEffectName` | file only | type | `src/use-case/advance-screen-session/screen-values.ts#ScreenValuesEffectName` | -- | type ScreenValuesEffectName = \| 'storeScreenLanguage' \| 'writeHelpLanguage' \| 'writeProgressStep' \| 'storeThemePreference' \| 'storeGuideCursorMode' \| 'storeP... |
 | `ScreenValuesEventCarried` | file only | interface | `src/use-case/advance-screen-session/screen-values.ts#ScreenValuesEventCarried` | -- | interface ScreenValuesEventCarried |
 | `ScreenValuesGuardName` | file only | type | `src/use-case/advance-screen-session/screen-values.ts#ScreenValuesGuardName` | -- | type ScreenValuesGuardName = \| 'hasCalendarDraftRefusal' \| 'hasChoice' \| 'hasDaysToPlace' \| 'hasSurfaceOrConfirmation' \| 'hasUnsettledEntry' \| 'isAnotherSurf... |
 | `ScreenValuesKey` | file only | type | `src/use-case/advance-screen-session/screen-values.ts#ScreenValuesKey` | -- | type ScreenValuesKey = \| 'screen' \| 'armModeStateMachine.notArmed' \| 'armModeStateMachine.armed' \| 'armModeStateMachine.armed.taskShapeArmed' \| 'armModeState... |
 | `ScreenValuesStateCarried` | file only | interface | `src/use-case/advance-screen-session/screen-values.ts#ScreenValuesStateCarried` | -- | interface ScreenValuesStateCarried |
+| `ScreenValuesTableParts` | file only | type | `src/use-case/advance-screen-session/screen-values.ts#ScreenValuesTableParts` | -- | type ScreenValuesTableParts = |
 | `SearchFilters` | file only | interface | `src/use-case/advance-screen-session/screen-values.ts#SearchFilters` | -- | interface SearchFilters |
 | `SearchPanelDisplayShownState` | file only | type | `src/use-case/advance-screen-session/screen-values.ts#SearchPanelDisplayShownState` | -- | type SearchPanelDisplayShownState = \| { readonly kind: 'normal' } \| { readonly kind: 'minimized' } \| { readonly kind: 'maximized' } export type HelpDisplaySh... |
 | `SearchPanelDisplayState` | file only | type | `src/use-case/advance-screen-session/screen-values.ts#SearchPanelDisplayState` | -- | type SearchPanelDisplayState = \| { readonly kind: 'hidden' } \| { readonly kind: 'shown'; readonly child: SearchPanelDisplayShownState } export type HelpDispl... |
@@ -3060,6 +3080,10 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `TooltipDisplayState` | file only | type | `src/use-case/advance-screen-session/screen-values.ts#TooltipDisplayState` | -- | type TooltipDisplayState = \| { readonly kind: 'allowed' } \| { readonly kind: 'dismissed' } export type SearchPanelDisplayState = \| { readonly kind: 'hidden' ... |
 | `WatermarkDisplayState` | file only | type | `src/use-case/advance-screen-session/screen-values.ts#WatermarkDisplayState` | -- | type WatermarkDisplayState = \| { readonly kind: 'shown' } \| { readonly kind: 'hidden' } export type PropertiesPanelContentState = \| { readonly kind: 'hidden'... |
 | `WholeScheduleShiftDraftState` | file only | type | `src/use-case/advance-screen-session/screen-values.ts#WholeScheduleShiftDraftState` | -- | type WholeScheduleShiftDraftState = \| { readonly kind: 'empty' } \| { readonly kind: 'dateHeld'; readonly newStartDate: ScreenValuesStateCarried['newStartDate... |
+| `SCREEN_WINDOWS_TABLE_EVENTS` | file only | const | `src/use-case/advance-screen-session/screen-windows.ts#SCREEN_WINDOWS_TABLE_EVENTS` | -- | const SCREEN_WINDOWS_TABLE_EVENTS = [] as const satisfies readonly ScreenValuesEvent['type'][] |
+| `screenWindowHandlersOf` | file only | function | `src/use-case/advance-screen-session/screen-windows.ts#screenWindowHandlersOf` | -- | function screenWindowHandlersOf(tools: ScreenFileTools) |
+| `screenWindowsPartsOf` | file only | function | `src/use-case/advance-screen-session/screen-windows.ts#screenWindowsPartsOf` | -- | function screenWindowsPartsOf(_tools: ScreenFileTools): TablePartsFor<ScreenValuesTableParts, ScreenWindowsTableEvent> |
+| `ScreenWindowsTableEvent` | file only | type | `src/use-case/advance-screen-session/screen-windows.ts#ScreenWindowsTableEvent` | -- | type ScreenWindowsTableEvent = EventOf<(typeof SCREEN_WINDOWS_TABLE_EVENTS)[number]> |
 | `emptySelectionValues` | file only | const | `src/use-case/advance-screen-session/selection-values.ts#emptySelectionValues` | -- | const emptySelectionValues: SelectionValues = |
 | `SelectionCopied` | file only | type | `src/use-case/advance-screen-session/selection-values.ts#SelectionCopied` | -- | type SelectionCopied = SelectionCopiedTask \| SelectionCopiedTaskGroup |
 | `SelectionCopiedTask` | file only | interface | `src/use-case/advance-screen-session/selection-values.ts#SelectionCopiedTask` | -- | interface SelectionCopiedTask |
@@ -3075,10 +3099,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `SelectionValuesKey` | file only | type | `src/use-case/advance-screen-session/selection-values.ts#SelectionValuesKey` | -- | type SelectionValuesKey = \| 'selection' \| 'selectionStateMachine.nothingSelected' \| 'selectionStateMachine.objectsSelected' export type SelectionState = \| { ... |
 | `SelectionValuesStateCarried` | file only | interface | `src/use-case/advance-screen-session/selection-values.ts#SelectionValuesStateCarried` | -- | interface SelectionValuesStateCarried |
 | `stepSelectionValues` | file only | function | `src/use-case/advance-screen-session/selection-values.ts#stepSelectionValues` | -- | function stepSelectionValues(values: SelectionValues, event: SelectionValuesEvent): SelectionStep |
-| `assertNever` | file only | function | `src/use-case/advance-screen-session/session-step.ts#assertNever` | -- | function assertNever(x: never): never |
-| `NO_EFFECTS` | file only | const | `src/use-case/advance-screen-session/session-step.ts#NO_EFFECTS` | -- | const NO_EFFECTS: readonly never[] = Object.freeze([]) |
-| `Step` | file only | type | `src/use-case/advance-screen-session/session-step.ts#Step` | -- | type Step<S, E> = { readonly state: S; readonly effects: readonly E[] } |
-| `unchanged` | file only | function | `src/use-case/advance-screen-session/session-step.ts#unchanged` | -- | function unchanged<S, E>(state: S): Step<S, E> |
+| `NO_TABLE_PARTS` | file only | const | `src/use-case/advance-screen-session/text-entry-surfaces.ts#NO_TABLE_PARTS` | -- | const NO_TABLE_PARTS = { carried: {}, effects: {}, root: {} } as const |
 | `TextEntrySurfaceHandlers` | file only | type | `src/use-case/advance-screen-session/text-entry-surfaces.ts#TextEntrySurfaceHandlers` | -- | type TextEntrySurfaceHandlers = |
 | `textEntrySurfaceHandlersOf` | file only | function | `src/use-case/advance-screen-session/text-entry-surfaces.ts#textEntrySurfaceHandlersOf` | -- | function textEntrySurfaceHandlersOf(tools: TextEntrySurfaceTools): TextEntrySurfaceHandlers |
 | `TextEntrySurfaceTools` | file only | interface | `src/use-case/advance-screen-session/text-entry-surfaces.ts#TextEntrySurfaceTools` | -- | interface TextEntrySurfaceTools |
@@ -3257,4 +3278,23 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の「元に戻す」が戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1428 name(s) leave through a public entry (768 of them published by table T-064), 1554 more are exported by a file and not by its entry.
+## StepByTable (PI-57, `src/use-case/step-by-table/step-by-table.ts`)
+
+| name | reach | kind | declared in | T-064 | what it is for / its declaration |
+| --- | --- | --- | --- | --- | --- |
+| `assertNever` | entry | function | `src/use-case/step-by-table/session-step.ts#assertNever` | PI-57 | 出来事の型の漏れを型の検査で止める（`SS-4`） |
+| `EffectBuilders` | entry | type | `src/use-case/step-by-table/step-by-table.ts#EffectBuilders` | PI-57 | 型。 |
+| `GuardTerm` | entry | type | `src/use-case/step-by-table/step-by-table.ts#GuardTerm` | PI-57 | 型。 |
+| `NO_EFFECTS` | entry | const | `src/use-case/step-by-table/session-step.ts#NO_EFFECTS` | PI-57 | 共有の空の副作用の列（`SS-2`、表 T-249 の `SF-3`） |
+| `regionTable` | entry | function | `src/use-case/step-by-table/step-by-table.ts#regionTable` | PI-57 | 生成器が各領域へ刷る遷移表の定数を組む（運ぶ値の無い状態の凍結した値を前もって作る、`SF-18`） |
+| `RegionTableSource` | entry | interface | `src/use-case/step-by-table/step-by-table.ts#RegionTableSource` | PI-57 | 型。 |
+| `RootBranch` | entry | interface | `src/use-case/step-by-table/step-by-table.ts#RootBranch` | PI-57 | 型。 |
+| `Step` | entry | type | `src/use-case/step-by-table/session-step.ts#Step` | PI-57 | 型。 |
+| `stepByTable` | entry | function | `src/use-case/step-by-table/step-by-table.ts#stepByTable` | PI-57 | 領域の遷移表と手で書く 3 つの表で、出来事を 1 段進め、次の状態と副作用の列を返す（表 T-284 の `SS-8`、表 T-249 の `SF-12` 〜 `SF-18`） |
+| `TableMachine` | entry | interface | `src/use-case/step-by-table/step-by-table.ts#TableMachine` | PI-57 | 型。 |
+| `TableParts` | entry | interface | `src/use-case/step-by-table/step-by-table.ts#TableParts` | PI-57 | 型。 |
+| `TablePartsFor` | entry | type | `src/use-case/step-by-table/step-by-table.ts#TablePartsFor` | PI-57 | 型。 |
+| `transitionCellOf` | entry | function | `src/use-case/step-by-table/step-by-table.ts#transitionCellOf` | PI-57 | 1 つのステートマシンの表で、葉から外側の親へ升を探し、立つ升を返す（`SS-7`） |
+| `unchanged` | entry | function | `src/use-case/step-by-table/session-step.ts#unchanged` | PI-57 | 受け取った状態と共有の空の副作用の列を返す（`SS-3`） |
+
+Totals: 1443 name(s) leave through a public entry (783 of them published by table T-064), 1574 more are exported by a file and not by its entry.
