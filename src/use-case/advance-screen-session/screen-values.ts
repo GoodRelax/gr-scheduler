@@ -2041,7 +2041,7 @@ const TABLE_PARTS = {
 /** @purity pure */
 function stepOf(values: ScreenValues, event: ScreenValuesEvent): ScreenStep {
   if (TABLE_EVENT_TYPES.has(event.type)) return stepByTable(REGION_TABLE, TABLE_PARTS, values, event as TableEvent)
-  const handler = HANDLERS[event.type] as (values: ScreenValues, event: ScreenValuesEvent) => ScreenStep
+  const handler = HANDLERS[event.type as Exclude<ScreenValuesEvent['type'], TableEvent['type']>] as (values: ScreenValues, event: ScreenValuesEvent) => ScreenStep
   return handler(values, event)
 }
 
