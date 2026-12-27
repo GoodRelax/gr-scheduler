@@ -35,7 +35,8 @@ AI は、置き換えの後と人がやめた後に `watchChanges` を待ち続�
 
 `docs/development-rules/07-review-standards.md` の **R1b**（文の決まり・食い違い）、**R3**（一意に読める）、付録 A.2（改名の手順）と、規則 02 の 1 節（`impact.py`・`induced.py`、6 節に結果）・2.6 節（改名）・5 節（表記の表）。
 
-出たこと（外に出る文の逐語）: 英語の文と日本語の訳は、BGQA119 の問 1 の代表の文・問 2 の案の文・問 3 の案の訳と、BGQA116 の問 1・問 4・問 6 の案の文から 1 字も変えずに写した。  
+出たこと（外に出る文の逐語）: 英語の文と日本語の訳は、BGQA119 の問 1 の代表の文・問 2 の案の文・問 3 の案の訳と、BGQA116 の問 1・問 4・問 6 の案の文から、参照と逆引用符のほかは 1 字も変えずに写した。  
+`AM-26` の日本語は、今の行の参照「（`01-04-requirements.md` の 表 T-353 の `TV-1` の積）」を残し、名を逆引用符で囲んだ。  
 `AM-8`・`AM-26`・`AM-29` の `carries.ja` では、1 文 1 項の決まり（`check-line-breaks.py`）に従い、案の文を文の終わりで項に分けた（字は変えていない）。  
 `AM-29`（`requestOpenFile`）の `carries.ja` は、案の文の訳を、今の項（`QN-17`・`IC-1`・`OP-3` への参照）を残したまま差し替えた。
 
@@ -62,7 +63,9 @@ AI は、置き換えの後と人がやめた後に `watchChanges` を待ち続�
 `apply…` の名は、`applyCommands`・`applyFixProposals`・`applyDocumentChange`・`ApplyDocumentChange` と同じ語を「変更を文書に入れる」の 1 つの意味で使う。  
 `place…`・`…Placement` は、`placement`（`JDG-3781`）と同じ「置く所」の 1 つの意味で使う。  
 `reached…` は「探して行き着いた」の 1 つの意味で使う。  
-② の「ジャンプ先」の英語の名（`landing`・`landed`、32 個）は BGQA119 の問 1 の表のとおり変えない —— 名替えの後、land を含む名は ② だけになり、1 つの意味になる。
+② の「ジャンプ先」の英語の名（`landing`・`landed`、32 個）は BGQA119 の問 1 の表のとおり変えない —— 5.1 節の道具と 5.3 節の手の直しの後、`src` の land を含む名は ② だけになり、1 つの意味になる（写しの木で数えた。  
+5.0 節）。  
+`tests` の ① ③ ④ の名は、5.3 節の終わりの命令で Implementer が数えて替える。
 
 ### ③ 持ち主に**問わずに決めた**こと（**覆してよい**）
 
@@ -87,7 +90,7 @@ BOSS-Coordinator の指示で原稿は本 CR で直さない（CR-928 の波が�
 8. ⭐ **`releasedPlace` の説明は、`mcpInstructions` の時刻の段落（"When a file or a command gives a date-time with Z or an offset, GRS converts …"）の言い回しを写して書いた。**  
  要求（表 T-666 の `IMPS-764` の「`Agent API` の命令（表 T-108）の日時のすべて」）は変えていない。  
 説明だけが "with no time zone" と言っていた。
-9. ⭐ **仕様の逐語を写した試験 8 本の写しを、直した仕様の字に合わせた**（4.3 節）。  
+9. ⭐ **仕様の逐語を写した試験 9 本の写しと指紋を、直した仕様の字に合わせた**（4.3 節）。  
 試験の確かめ方は変えていない。
 
 ---
@@ -104,17 +107,18 @@ BOSS-Coordinator の指示で原稿は本 CR で直さない（CR-928 の波が�
 | 4 | `RS-25` の次の一手を「GRS で保存したファイルを、保存したときのまま開いてください」／"Open a file that GRS saved, as GRS saved the file." にする（BGQA116 の問 6） | 表 T-233 の `RS-25` | `display-words.json` |
 | 5 | 画面の英語のヘルプ `MK-13` を "What a double click does depends on the item under the pointer—…" にする（BGQA119 の問 1 の ⑥） | 表 T-023 の `MK-13` | `display-words.json` |
 | 6 | 画面の語の「取り込み」7 文を「インポート」にする（`RS-109` の 2 文・`RS-98` の次の一手・`RS-113` の 2 文・`RS-115` の 2 文。<br>`JDG-4519`、③ の 1） | 表 T-233 | `display-words.json` |
-| 7 | `beginTaskActual` の `releasedPlace` の `start`・`finish` の説明から "with no time zone" を外し、`Z` か時差で終わる日時を換算することを書く（CR-920） | 表 T-108 の `CM-14`（`ReleasedPlace`） | `document-commands.json` |
+| 7 | `beginTaskActual` の `releasedPlace` の `start`・`finish` の説明から "with no time zone" を外し、`Z` か時差で終わる日時を換算することと、どの日時も小数秒を捨てることを書く（CR-920） | 表 T-108 の `CM-14`（`ReleasedPlace`） | `document-commands.json` |
 
 ### 1.2 仕様と用語集の文（「着地」と「着く」を意味ごとに）
 
 | 意味（BGQA119 の表） | 直した所 | 直した字 |
 | --- | --- | --- |
-| ① 変更が文書に入り終わる | `IMPS-1958`（`spec-ch4-01.md` 2 か所）、`MG-14`、`OP-20`（`spec-ch4-14.md` 3 か所）、`IMPS-1133`（`spec-ch4-16.md`）、`CS-4`・`CA-3`・`ADR-001`（`spec-ch5-02.md` 3 か所）、表 T-400 の `AV-3`・`AV-4`・`AV-15`、`U-62`（`glossary-tables.json`）、表 T-064 の `PI-32`・`PI-39`（`published-entries.json` 2 か所）、用語集 4 語、`design-mcp-relay.md` | 「`GRS` がインポートを文書に反映した」「書き込みが文書に反映される」「文書への反映」 |
+| ① 変更が文書に入り終わる（目的語は変更。<br>`OP-20` は「インポートを文書に既に反映しており」「反映した変更」、`CS-4` は「混ざった値が文書に反映される」、`PI-39` は「開いた文書のインポートの反映」） | `IMPS-1958`（`spec-ch4-01.md` 2 か所）、`MG-14`、`OP-20`（`spec-ch4-14.md` 3 か所）、`IMPS-1133`（`spec-ch4-16.md`）、`CS-4`・`CA-3`・`ADR-001`（`spec-ch5-02.md` 3 か所）、表 T-400 の `AV-3`・`AV-4`・`AV-15`、`U-62`（`glossary-tables.json`）、表 T-064 の `PI-32`・`PI-39`（`published-entries.json` 2 か所）、用語集 4 語、`design-mcp-relay.md` | 「`GRS` がインポートを文書に反映した」「書き込みが文書に反映される」「文書への反映」 |
 | ② ジャンプで飛んだ先 | `SJ-2`、表 T-062 の `pointer-commands.ts` の行（`spec-ch5-01.md`）、`PI-18`（`published-entries.json` 2 か所）、用語集 `landedTarget`・`landedShapeBoxOf` の日本語 | 「ジャンプ先」「飛ぶ先」 |
 | ③ 置かれる所 | `SCN-116`、`IMPS-290` の注・`CY-5`・表 T-308 の注（`spec-ch4-04.md` 5 か所） | 「置く」「置かれる」「置き先」 |
 | ④ 行き着く | `IMPS-809`（`spec-ch4-12.md` 3 か所） | 「着地する」→「行き着く」 |
 | ⑤ 仕様に入る | `spec-ch4-08.md` の注 1 か所 | 「既に仕様に入っている」 |
+| 「インポート方」（BGQA119 の問 3） | 用語集 `importRequest` の日本語の定義 | 「選んだインポートの仕方」 |
 
 ### 1.3 規則と利用者の語
 
@@ -180,6 +184,7 @@ MCP の道具の説明: importDocument・requestOpenFile・readDrawnTasks の 3 
 | ④ のふつうの「着く」（`OPQ-1`・`MK-1`・`FR-016`・`TV-12`・`IMPS-1098` ほか 14 行） | BGQA119 の問 1 の表 ④ |
 | 開発の決まり（規則 03〜06・09・10）・台帳・変更要求・`studies/` の「着地」と land | BGQA119 の問 1 の表 ⑤（履歴。<br>`JDG-1863` と同じ扱い）。<br>台帳の欄の名「着地先」は検査 43 が読む |
 | 生成器の Python のコメントの "lands"（`build.py` ほか） | ふつうの英語で、6 つの意味のどれでもない |
+| 仕様の本文に残る「取り込み」（`OP-20` の見出しほか 30 行ほど） | BGQA119 は画面の語の「取り込み」だけを問うた。<br>本文のそろえ（`JDG-4519`）は、ほかのスレッドが書いている節にまたがるので、別の CR で 1 回に当てる |
 
 ## 4. Implementer が直す所（名替えの PR とは別の小さい直し）
 
@@ -209,6 +214,7 @@ MCP の道具の説明: importDocument・requestOpenFile・readDrawnTasks の 3 
 | `tests/contract/cr-920-c1-the-day-japan-india-and-the-us-share-runs-end-to-end.contract.test.ts:179・180・251・252・353` | `RS-113`・`RS-115` の語 |
 | `tests/contract/cr-924-a-merge-keeps-the-open-documents-profile-and-settings.contract.test.ts:168・178` | `RS-115` の語 |
 | `tests/contract/cr-924-rs-112-and-rs-113-count-only-what-enters.contract.test.ts:63・121` | `RS-113` の語 |
+| `tests/contract/t-233-reason-words-tell-the-row.contract.test.ts`（指紋 5 行） | `RS-109`・`RS-113`・`RS-25`・`RS-115`・`RS-98` の語の指紋 |
 
 ---
 
@@ -219,10 +225,14 @@ MCP の道具の説明: importDocument・requestOpenFile・readDrawnTasks の 3 
 - ⭐ 持ち主の答え（BGQA119 の問 4）: **β の前に直す。**
 - 順: CR-928 の最後の波（S6・A4・F1）が `develop` に入った後、2026-12-30 12:00（JST）の凍結の前。  
 CR-928 の波は ① の名を持つ 4 ファイル（`advance-screen-session.ts`・`screen-values.ts`・`file-flow-values.ts`・`field-entry-values.ts`）と状態の原稿を書き換えるので、波と同時に名替えをするとぶつかる。
+- ⚠️ CR-928 の波が凍結の 1 日前（2026-12-29 12:00 JST。  
+名替えの見積もり 4〜5 時間に余裕を足した目安）までに `develop` に入らないとき: 名替えの PR を待たせず、状態の原稿の説明の文 10 か所（5.3 節の ① の行）だけを先に CR-928 の波の枝で直してもらい、名は波の後に替える。  
+それでも凍結の前に名替えが入らないときは、BOSS-Coordinator がオーナーに「β を名替えの後にするか、β の後すぐに名替えを入れるか」を問う（BGQA119 の問 4 は β の前を求めている）。
 - 名替えの PR は、仕様の `.md`・状態の原稿・コード・試験を 1 回で替える（名を照らす検査が、片方だけを替えると赤になるため）。  
 仕様の名の決めは本節の対応表が持つ。
 - 量の見積もり（2026-12-27、`5715b5dc` の写しの木で道具を走らせた実測）: 道具が 65 ファイルの 398 か所を替える（5.1・5.2 節の名 52 個）。  
-手で替えるのは 5.3 節の 10 余りの名と、① ③ の意味のコメント・試験の題（src 40 ファイルに land の語が 280 か所ほど、ほとんどが ② の意味で残る）。  
+手で替えるのは 5.3 節の名（写しの木で、src の 25 ファイルの 153 か所を当てた）と、① ③ ④ の意味のコメント・試験の名と題。  
+道具と 5.3 節の src の行を当てた後、src のコードの行（コメントを除く）に残る land の名は、② の名と 4.2 節の英文 1 つだけだった（命令は 5.3 節の終わり）。  
 道具を当てた後の `npx tsc --noEmit`・`npx tsc -p tsconfig.entity.json --noEmit` は誤り 0、触れた試験と状態の試験 40 本は `Test Files 40 passed (40) / Tests 48308 passed | 20 expected fail | 1 todo (48329)`。  
 見積もり: 道具と生成で 30 分、手の直しと読み直しで 2〜3 時間、全体の試験と Verifier で 1 時間。
 
@@ -281,23 +291,50 @@ bash .claude/skills/spec-graph-check/check.sh
 
 | 意味 | ファイル | 前 | 後 |
 | --- | --- | --- | --- |
-| ① | `src/adapter/agent-api-endpoint/agent-api-members.ts:126-128` と読む所 | `ImportApplied` の中の欄 `landed: false`、引数の名 `landing` | `applied: false`、`applied` |
+| ① | `src/adapter/agent-api-endpoint/agent-api-members.ts:128・1147-1152・1183-1184` | `ImportApplied` の中の欄 `landed: false`、引数とローカルの `landing` | `applied: false`、`applied` |
 | ① | `src/adapter/agent-api-endpoint/agent-api-members.ts:1154` | 断りの英文 | 4.2 節 |
 | ① | `src/framework/single-html-shell/copy-and-paste.ts:110-111` | `isLanded` | `isApplied` |
-| ① | `src/framework/single-html-shell/document-intake.ts:281・288` | 引数 `isLanding` | `isApplied` |
-| ① | `src/framework/single-html-shell/document-file-flow.ts`・`document-open-flow.ts`・`document-write-gate.ts` | ローカルの名 `landing`・`landed`（① の意味のもの） | `applying`・`applied` |
+| ① | `src/framework/single-html-shell/document-intake.ts:281・288` | 引数 `isLanding`（型は `AppliedPlaces`、場所を受けて真偽を返す関数） | `isAppliedPlace` |
+| ① | `src/framework/single-html-shell/document-file-flow.ts:409-470・836-844・949-957` | ローカルの `landed`（`AppliedFixBundle` の並び、差し替えの答え） | `applied` |
+| ① | `src/framework/single-html-shell/document-file-flow.ts:819-843`、`document-open-flow.ts:64-70・97-104` | 引数 `landing`（反映する読みの束） | `applying` |
+| ① | `src/framework/single-html-shell/document-write-gate.ts:81-82・312-313` | ローカルの `landing`（出来事を持つ） | `appliedEvent` |
+| ① | `src/framework/single-html-shell/document-write-gate.ts:99・110` | 引数 `landed: () => void` | `onApplied` |
+| ① | `src/framework/single-html-shell/action-carry-out.ts:399-402` | ローカルの `landing`（`creationAppliedOf` の答え） | `applied` |
+| ① | `src/use-case/advance-screen-session/file-flow-values.ts:588-589` | ローカルの `landed`（反映の後の未保存の状態） | `appliedState` |
+| ① | `src/use-case/edit-document/edit-document.ts:748-750` | ローカルの `landed`（文書の時間帯に直した命令） | `inDocumentZone` |
 | ① | `docs/spec/_source/state-machines.json` の説明の文 10 か所 | 「インポートが着地した」「書き込みが着地し」「着地を拒まれた」「着地しなかったインポート」「やり直しの着地」「コピーが着地した」「同じ着地で」 | 「`GRS` がインポートを文書に反映した」「書き込みが文書に反映され」「反映を拒まれた」「`GRS` が文書に反映しなかったインポート」「やり直しの反映」「コピーが文書に反映された」「同じ反映で」 |
 | ① | `docs/development-rules/02-changing-the-spec.md` の表記の表の「反映 ／ 着地」の行 | 検査 32 の欄「止めない」と ⚠️ の注 | 「止める」。<br>⚠️ の注を消す（`state-machines.json` と `tbl-state-machines.md` の「着地」が 0 件になった後） |
 | ① | `tests/contract/cr-920-c3-a-leader-line-to-nothing-is-removed.contract.test.ts:190` ほか、試験の題と注の "landed"・"lands"（① の意味） | "the import landed" | "GRS applied the import" |
+| ③ | `src/adapter/input-command-translator/input-command-translator.ts:275`（動作 `followTaskGroupGrab` の欄）と読む所 `task-group-grab.ts:331`・`src/framework/single-html-shell/task-group-grab-scroll.ts:105`・`frame-run.ts:270`・`src/adapter/screen-renderer/task-group-panel.ts:201-204`・`screen-renderer.ts:752`（`DropCue` の `taskGroupGrabbedAt` の欄） | 欄 `landing`（型は `TaskGroupGrabPlacement`） | `placement`（動作と画面の値をまたぐので 6 ファイルを 1 回で替える。<br>`screen-renderer.ts:708` の `JumpRipple` の `landing` は ② で残す） |
+| ③ | `src/adapter/input-command-translator/task-group-grab.ts:124・190・227・256・337・364` | 引数とローカルの `landing` | `placement` |
+| ③ | `src/adapter/input-command-translator/task-group-grab.ts:270・278` | ローカルの関数 `landed`（`TaskGroupMove` を作る） | `placedMoveOf` |
+| ③ | `src/adapter/input-command-translator/item-grab.ts:463-465・682-683`、`annotation-grab.ts:115-116` | ローカルの `landed`（移す先のタスクグループ） | `targetTaskGroup` |
+| ③ | `src/use-case/edit-document/task-group-order.ts:155-162` | ローカルの `landing`（兄弟の並びの置き場） | `targetIndex` |
+| ③ | `src/use-case/edit-document/task-group-order.ts:213-216`、`task-paste.ts:78-82` | 引数とローカルの `landing`（置く先・貼る先のタスクグループ） | `targetTaskGroup` |
+| ③ | `src/use-case/edit-document/edit-task-group.ts:257-258` | ローカルの `landed`（置く先の名に直した写し） | `placedCopy` |
+| ③ | `src/adapter/input-command-translator/task-group-grab.ts` の `taskGroupGrabPlaceOf` と `taskGroupGrabPlacementAt` | 名は衝突しないが似ている | 替えない。<br>`taskGroupGrabPlacementAt` の `Why:` に「`taskGroupGrabPlaceOf` の親と順に、深さと線の位置を足して返す」と 1 行書く |
+| ③ | `tests/contract/cr-772-hf-15-one-drag-sets-the-gap-and-the-depth.contract.test.ts`・`cr-772-hf-15-the-drop-is-drawn-while-carrying`・`cr-774-hf-15-a-gap-past-the-depth-cap-is-chosen-and-drawn-dashed`・`cr-789-hf-15-a-pointer-move-changes-only-the-cues`・`cr-789-hf-15-the-drop-is-a-ringed-line`（`.contract.test.ts`） | 動作と画面の値の欄 `landing`（`action.landing`・`taskGroupGrabbedAt: { taskGroupId, landing }`）とローカルの `landing` | `placement`（src の欄と同じ回に替えないと 5 本が赤になる。<br>写しの木で確かめた） |
 | ③ | `tests/unit/at-55-task-groups-without-a-sibling-index-stand-last.test.ts:109`、`tests/contract/cr-753-…:472` | `landingOf`（試験の中の関数。<br>src の `landingOf` は ② で残す）、型 `Landing` | `placementOf`、`Placement` |
 | ③ | `tests/system/duplicate-paste-and-dual-cursor.test.ts:840-902` | `landedOn`・`landedElsewhere`・`landingRow` | `placedOn`・`placedElsewhere`・`placementRow` |
-| ④ | `src/entity/layout-engine/schedule-layout/task-group-scroll.ts:36-37` | `landedAt`（`dependency-route.ts` の `landedAt` は ② で残す） | `reachedAt` |
+| ④ | `src/entity/layout-engine/schedule-layout/task-group-scroll.ts:36-39` | `landedAt`（`dependency-route.ts` の `landedAt` は ② で残す） | `reachedAt` |
+| ④ | `src/entity/layout-engine/schedule-layout/fit-zoom.ts:177-189・230-236` | 引数とローカルの `landed`（探して行き着いた合わせ） | `reached` |
+| ④ | `src/adapter/input-command-translator/display-scale-steps.ts:104-109`、`zoom-and-fit.ts:635-638` | ローカルの `landed`（つかんだタスクグループが行き着く縦の位置） | `reachedY` |
+| ④ | `src/entity/document-model/schedule/working-calendar.ts:280-281` | ローカルの `landed`（歩いて行き着いた通し番号） | `reached` |
 | ほか | `src/entity/document-model/schedule/schedule-invariants.ts:531-541` | `landedOn`・`landings`（外部キーが指す列と値） | `targetColumnsByChild`・`targetValuesByColumn` |
 | ほか | `tests/unit/uf-71-confirmation.test.ts:741・1642`、`tests/unit/fr-023-import-report-ok-closes-the-surface.test.ts:227` | `hostLanding`・`landedOn`・`landingOn`（点の下の要素） | `hostElementAtPoint`・`elementAtPoint`・`elementAtPoint` |
 | 試験のファイル名（推奨） | `tests/system/cr-924-a-merge-lands-and-tells-the-kept-profile.test.ts`・`tests/system/w3-t1-a-landed-merge-tells-its-rows.test.ts`・`tests/unit/cr-899-imps-2080-held-wheel-notches-land-in-one-write.test.ts`・`tests/contract/cr-753-a-ctrl-drag-copy-lands-where-the-body-move-lands.test.ts` | land の語 | `…-a-merge-is-applied-and-tells-…`・`w3-t1-an-applied-merge-tells-its-rows`・`…-notches-apply-in-one-write`・`cr-753-a-ctrl-drag-copy-is-placed-where-the-body-move-places-the-task`。<br>道の改名は `.claude/skills/spec-graph-check/path-renames.txt` に行を足し（`JDG-2945`）、`npm run gen:tests` で試験の目録を刷る |
 
+数え方（5.3 節の src の行を当てた後。  
+コードの行だけを見て、② の名と 4.2 節の英文のほかが出ないこと。  
+`tests` も同じ命令の `src` を `tests` に替えて数え、① ③ ④ の名を上の行と同じ語で替える）:
+
+```bash
+git grep -n -w -E 'landing|landed|landings|land|lands|Landing|landedAt|isLanded|isLanding|landedOn' -- src \
+  | grep -v -E ':[0-9]+:\s*(//|\*|/\*)'
+```
+
 ⭐ ② の名（`landedTarget`・`landedLink`・`LandedLink`・`landingMarkDisplayStateMachine`・`jumpLandingOf`・`searchJumpLanded`・`JUMP_LANDED`・`data-landing` ほか）は替えない。  
-src の `landingOf`（`search-jump.ts`）・`isLanded`（`item-hit-area.ts`・`dependency-route.ts`）・`landedAt`（`dependency-route.ts`）も ② である。
+src の `landingOf`（`search-jump.ts`）・`isLanded`（`item-hit-area.ts`・`dependency-route.ts`）・`landedAt`（`dependency-route.ts`）・`JumpRipple` の `landing`（`screen-renderer.ts:708`）・`fixLandingFrom`・`oweLanding`・`landingAgentHolder`・`landings`（`search-hit-jump.ts`）も ② である。
 
 ### 5.4 名替えの PR の確かめ
 
@@ -338,6 +375,12 @@ AI に届く断りの英文 1 つ（`agent-api-members.ts:1154`）は 4.2 節。
 
 ## 7. ほかの PR との関わり
 
+- ⛔ **本 PR は、4.1 節のコードの PR と同じ束で取り込む。  
+片方だけでは出さない。**  
+本 PR は刊行する命令のスキーマ（`grs-commands.schema.json`）の `releasedPlace` の説明を「換算する」に直すが、今のコードは換算しない（`edit-document.ts:679-687` の `COMMAND_DATE_TIMES` に `beginTaskActual` が無い）。  
+本 PR だけが入ると、説明と動きが食い違ったスキーマが外に出る。  
+`grsApp`・`grsRelay` の版の bump と配布（8 節）も、4.1 節が同じ束で入るまで待つ。
+
 - PR 243（積みの枝）: 本 CR はその頭 `5715b5dc` から切った。  
 PR 235（`CR-927`）が足した「着地」の文（`OP-20`・`AV-4`・`cause`・`importDocument`）は本 CR が直した。  
 PR 235 が足したコードの名（`landImportedDocument`・`landReplacedDocument`・`landMergedDocument`・`LandingReading`・`landingReadingOf`）は 5.1 節に入れた。
@@ -355,7 +398,8 @@ PR 235 が足したコードの名（`landImportedDocument`・`landReplacedDocum
 - `JDG-4519` の注: 「`CR-930` で、画面の語の『取り込み』7 文を『インポート』にした（BGQA119 のお知らせの 3 文と、PR 219・225 が足した 4 文）」。
 - `perf-pending.md`（検査 66）: 本 CR は画面の語（`display-words.json`）に触れる。  
 足す行: `CR-930`（画面の語の『取り込み』7 文・`RS-25` の次の一手・`MK-13` の en）| 本 PR の commit | `src/adapter/screen-renderer/display-words.json`。
-- 版（検査 85）: `mcp-tool-descriptions.json` と `grs-commands.schema.json` の説明が変わったので、`grsApp`・`grsRelay` の版の bump を取り込みのときに打つ。
+- 版（検査 85）: `mcp-tool-descriptions.json` と `grs-commands.schema.json` の説明が変わったので、`grsApp`・`grsRelay` の版の bump を取り込みのときに打つ。  
+⛔ bump と配布は、4.1 節のコードの PR を本 PR と同じ束で取り込むときに打つ（7 節）。
 
 ## 9. 確かめ（本 CR の Designer が走らせた）
 
@@ -379,11 +423,21 @@ npx vitest run（全体、直した後）:
   1 回目  Test Files  2 failed | 913 passed (915) / Tests  6 failed | 72116 passed | 52 expected fail | 24 skipped | 10 todo (72208)
           赤は仕様の写し 2 本（cr-753 の写し 1 か所、t-233 の語の指紋 5 行）。写しと指紋を直した（4.3 節、t-233 は語と場面を読み合わせて指紋を書いた）
   直した 2 本  Test Files  2 passed (2) / Tests  142 passed (142)
-check-comment-rules.py: 直した試験 10 本とも excess 0・nonasc 0
+check-comment-rules.py: 直した試験 9 本とも excess 0・nonasc 0
 check-cr-discipline.py: OK  all 632 change request(s) from CR-175 on answer rules ①, ② and ⑧
 名替えの試し（5.0 節。写しの木 /tmp の上、commit しない）:
   cr792_rename.py --survey: Undecided: 0 / --apply: Total: 398 occurrences in 65 files
   npx tsc --noEmit && npx tsc -p tsconfig.entity.json --noEmit: exit 0
   npx vitest run（名を持つ試験と状態の試験）: Test Files  40 passed (40) / Tests  48308 passed | 20 expected fail | 1 todo (48329)
   npm run gen:check: 図 fig-sm-*.svg の 6 枚だけ赤（5.2 節の ⚠️）
+名替えの試し 2 回目（Reviewer の中 2 を受けて。2026-12-27、9988e57f の写しの木、commit しない）:
+  道具（--survey Undecided: 0 / --apply 398 occurrences in 65 files）の後に 5.3 節の src の行を当てた: 25 ファイル 153 か所
+  npx tsc --noEmit && npx tsc -p tsconfig.entity.json --noEmit: exit 0
+  5.3 節の数え方の命令: src のコードの行に残る land の名は ② と 4.2 節の英文 1 つだけ
+  npx vitest run（全体）: Test Files  9 failed | 906 passed (915) / Tests  17 failed | 72041 passed
+    赤 9 本の内訳: 生成物を刷る前の 4 本（cr-766 の 2 本・cr-767・rvf-42）と、試験の欄 landing の 5 本（cr-772・cr-774・cr-789）
+    5.2 節の 4 の生成を打った後の 4 本: Test Files  4 passed (4) / Tests  541 passed (541)
+    試験の欄を placement に替えた後の 5 本: Test Files  5 passed (5) / Tests  173 passed (173)
+  ⚠️ 写しの木で図を戻すと npm run machines が図の古さで止まり、npm run gen の続きの段が走らない。gen:verification から先を 1 つずつ打つ
+低の直し（Reviewer の低 1〜6）の後: npm run gen:check exit 0 / npm run typecheck exit 0
 ```
