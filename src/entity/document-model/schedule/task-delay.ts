@@ -32,12 +32,17 @@ export function delayStart(task: Task): { readonly progressStatus: DelayedProgre
 // Why: the day is read on the side of the column delayStart names (IMPS-766): a finish at 00:00:00 closes the day before.
 type DayAt = (text: StoredText, side: DateTimeSide) => CalendarDay | null
 
+/** @purity pure */
+function delayStartDay(task: Task, dayAt: DayAt): CalendarDay | null {
+  const start = delayStart(task)
+  return start === null ? null : dayAt(start.from ?? null, start.side)
+}
+
 // Spec: IMPS-540, IMPS-544, IMPS-513, IMPS-766
 /** @purity pure */
 export function isDelayed(task: Task, statusDate: CalendarDay | null, dayAt: DayAt = dayOnSideOf): boolean {
   if (statusDate === null) return false
-  const start = delayStart(task)
-  const from = start === null ? null : dayAt(start.from ?? null, start.side)
+  const from = delayStartDay(task, dayAt)
   if (from === null) return false
   return compareDays(statusDate, from) > 0
 }
@@ -69,8 +74,7 @@ export function delayWorkingDays(within: WorkingCalendar, task: Task, statusDate
                                  countDays = (from: CalendarDay, to: CalendarDay): number => workingDaysBetween(within, from, to),
                                  dayAt: DayAt = dayOnSideOf): number {
   if (statusDate === null || !isDelayed(task, statusDate, dayAt)) return 0
-  const start = delayStart(task)
-  const from = start === null ? null : dayAt(start.from ?? null, start.side)
+  const from = delayStartDay(task, dayAt)
   if (from === null) return 0
   return countDays(from, statusDate)
 }

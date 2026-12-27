@@ -10,8 +10,7 @@ import {
   type Stroke,
   type Task,
   type TaskStyle,
-  startSideDayOf,
-  finishSideDayOf,
+  planDaysOf,
 } from '../../entity/document-model/schedule/schedule'
 import type { EditResult, Refusal } from './edit-document'
 import { acceptedEdit, editedRecord, refusedEdit, reject, unwrittenEditRefusal, setGroupsOf } from './edit-document'
@@ -23,10 +22,9 @@ const NO_REFUSALS: readonly Refusal[] = []
 // Trap: count calendar days; worked days would refuse slopes the handle allowed (FD-7).
 /** @purity pure */
 function slopeSpanOf(task: Task): number | null {
-  const start = startSideDayOf(task, task.start)
-  const finish = finishSideDayOf(task.finish)
-  if (start === null || finish === null) return null
-  return calendarDaysBetween(start, finish)
+  const days = planDaysOf(task)
+  if (days === null) return null
+  return calendarDaysBetween(days.start, days.finish)
 }
 
 // Spec: FD-7, IV-12, CM-105

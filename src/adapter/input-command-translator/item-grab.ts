@@ -8,6 +8,7 @@ import {
   dayOf,
   dayOfInstant,
   finishSideDayOf,
+  planDaysOf,
   plannedInstantsOf,
   MINUTES_PER_CALENDAR_DAY,
   progressStatus,
@@ -538,11 +539,10 @@ function planMoveWrite(context: InputContext, task: Task, drag: DragSpan): Docum
   const project = projectOf(scheduleDataOf(context))
   const snap = snapMinutesOfView(context)
   if (snap === MINUTES_PER_CALENDAR_DAY) {
-    const start = startSideDayOf(task, task.start)
-    const finish = finishSideDayOf(task.finish)
-    if (start === null || finish === null || drag.dayCount === 0) return null
-    const movedStart = textOfStartSide(dayShifted(start, drag.dayCount), project, task.milestone === true)
-    const movedFinish = textOfFinishSide(dayShifted(finish, drag.dayCount), project)
+    const days = planDaysOf(task)
+    if (days === null || drag.dayCount === 0) return null
+    const movedStart = textOfStartSide(dayShifted(days.start, drag.dayCount), project, task.milestone === true)
+    const movedFinish = textOfFinishSide(dayShifted(days.finish, drag.dayCount), project)
     return { type: 'editTask', taskUid: task.uid, set: { start: movedStart, finish: movedFinish } }
   }
   if (isDateKeepingDrag(drag.press)) return null
@@ -567,6 +567,7 @@ function pulledMinutesOf(context: InputContext, press: PointerPress, release: Po
 // Spec: IMPS-1653, IMPS-1603
 // Why: the grabbed Task's start lands on the nearest day boundary (FR-103); every moved item takes that one count.
 // Why: hidden, a milestone's diamond straddles two day columns, so its count runs from its own day, not the grabbed column.
+// Why: a release in the pressed column crosses no day, so the dates stay (PE-6 downwards), even on the diamond's left half.
 /** @purity pure */
 function bodyDayCount(context: InputContext, press: PointerPress, release: PointerInput, uid: number): number {
   const dragged = draggedDayCount(context, press, release)
@@ -574,7 +575,7 @@ function bodyDayCount(context: InputContext, press: PointerPress, release: Point
   const task = taskInContext(context, uid)
   if (isDateKeepingDrag(press)) return 0
   if (snap !== MINUTES_PER_CALENDAR_DAY || task === null) return dragged
-  if (!settingOr(settingsOf(context.document), 'isTimeOfDayVisible')) return task.milestone === true ? milestoneDayCount(context, release, task) ?? dragged : dragged
+  if (!settingOr(settingsOf(context.document), 'isTimeOfDayVisible')) return task.milestone === true && dragged !== 0 ? milestoneDayCount(context, release, task) ?? dragged : dragged
   const plan = plannedInstantsOf(workingCalendarOf(scheduleDataOf(context)), task)
   const startDay = startSideDayOf(task, task.start)
   if (plan === null || startDay === null) return dragged

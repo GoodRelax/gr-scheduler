@@ -15,6 +15,7 @@ import type {
 import {
   dayFromSerial as dayFromCalendarSerial,
   finishSideDayOf,
+  planDaysOf,
   progressStatus,
   projectOf,
   serial,
@@ -786,17 +787,16 @@ export function alignWrites(context: InputContext, isAlignedByStart: boolean): r
     if (one.kind !== 'task' || one.uid === anchorRef.uid) continue
     const task = taskByUid(scheduleDataOf(context), one.uid)
     if (task === null) continue
-    const start = startSideDayOf(task, task.start)
-    const finish = finishSideDayOf(task.finish)
-    if (start === null || finish === null) continue
-    const shift = serialOfDay(anchorDay) - serialOfDay(isAlignedByStart ? start : finish)
+    const days = planDaysOf(task)
+    if (days === null) continue
+    const shift = serialOfDay(anchorDay) - serialOfDay(isAlignedByStart ? days.start : days.finish)
     if (shift === 0) continue
     commands.push({
       type: 'editTask',
       taskUid: one.uid,
       set: {
-        start: textOfStartSide(dayShifted(start, shift), project, task.milestone === true),
-        finish: textOfFinishSide(dayShifted(finish, shift), project),
+        start: textOfStartSide(dayShifted(days.start, shift), project, task.milestone === true),
+        finish: textOfFinishSide(dayShifted(days.finish, shift), project),
       },
     })
   }

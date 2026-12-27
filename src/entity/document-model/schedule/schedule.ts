@@ -117,6 +117,7 @@ export {
   startSideOf,
   startSideDayOf,
   dayOnSideOf,
+  planDaysOf,
   TENTHS_OF_A_MINUTE,
   textOfFinishSide,
   textOfStartSide,

@@ -222,11 +222,8 @@ function linksValue(links: readonly DelayFixLink[]): DelayFixValue {
   return links.length === 0 ? EMPTY : { type: 'links', links }
 }
 
-// Spec: IMPS-680
-// Why: a column that already holds a value keeps its own time, so an MSPDI document keeps the times it carries.
-/** @purity pure */
-// Spec: IMPS-766, IMPS-909
-// Why: a held finish-side time of 00:00:00 is 24:00, so day D keeps that time on the day after D (MSPDI).
+// Spec: IMPS-680, IMPS-766, IMPS-909
+// Why: a held value keeps its own time; a held finish-side 00:00:00 is 24:00, so day D keeps it on the day after D (MSPDI).
 /** @purity pure */
 function onDay(held: string | null | undefined, day: CalendarDay, fallback: string, side: DateTimeSide): string {
   const heldDay = dayOf(held)

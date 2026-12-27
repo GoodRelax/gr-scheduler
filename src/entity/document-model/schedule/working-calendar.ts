@@ -5,7 +5,7 @@
 
 import {
   MINUTES_PER_CALENDAR_DAY, compareDays, dayFromSerial, utcWeekdayIndexOfSerial, dayOf, dayOnSideOf, finishSideDayOf,
-  instantOf, isDateWithoutTime, minuteOfClockText, serial, startSideDayOf, startSideOf, textOfDay, textOfDayAt,
+  instantOf, isDateWithoutTime, minuteOfClockText, planDaysOf, serial, startSideDayOf, startSideOf, textOfDay, textOfDayAt,
   type CalendarDay, type DateTimeSide, type StoredText,
 } from './calendar-day'
 import { SETTINGS_CONSTANTS } from '../document-settings/document-settings'
@@ -415,7 +415,7 @@ export function actualLengthOf(within: WorkingCalendar, start: CalendarDay, last
   return between + 2
 }
 
-export { dayOnSideOf, startSideDayOf, startSideOf, type DateTimeSide }
+export { dayOnSideOf, planDaysOf, startSideDayOf, startSideOf, type DateTimeSide }
 
 type MilestoneMark = Partial<Pick<Task, 'milestone'>>
 
@@ -970,12 +970,11 @@ export function textOfStartSide(day: CalendarDay, project: Project, milestone: b
 }
 
 // Spec: IMPS-908, IMPS-945, IMPS-909, IMPS-1601
-// Why: a finish time of 00:00:00 is 24:00, the end of the day, so day D is written as 00:00:00 of the day after D (MSPDI).
 /** @purity pure */
 export function textOfFinishSide(day: CalendarDay, project: Project): string {
   const time = defaultFinishTimeOf(project)
-  const isDayEnd = minuteOfClockText(time) === 0
-  return textOfDayAt(isDayEnd ? dayFromSerial(serial(day) + 1) : day, time)
+  const isTwentyFourHundred = minuteOfClockText(time) === 0
+  return textOfDayAt(isTwentyFourHundred ? dayFromSerial(serial(day) + 1) : day, time)
 }
 
 // Spec: FR-009, AT-47, AT-48, IMPS-359, IMPS-360
