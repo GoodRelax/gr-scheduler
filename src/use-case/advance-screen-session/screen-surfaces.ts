@@ -4,8 +4,16 @@
 // @component AdvanceScreenSession, layer UseCase (table T-062)
 // @purity    pure
 
-import type { EventOf, ScreenFileTools, ScreenStepsByEvent, ScreenStep, ScreenValues, ScreenValuesEffect } from './screen-values'
-import { unchanged } from './session-step'
+import type { EventOf, ScreenFileTools, ScreenStep, ScreenStepsByEvent, ScreenValues, ScreenValuesEffect, ScreenValuesEvent, ScreenValuesTableParts } from './screen-values'
+import { type TablePartsFor, unchanged } from '../step-by-table/step-by-table'
+
+// Why: the events this file moves onto the shared step; screen-values.ts sends only these to stepByTable (empty until the file's PR).
+export const SCREEN_SURFACES_TABLE_EVENTS = [] as const satisfies readonly ScreenValuesEvent['type'][]
+
+export type ScreenSurfacesTableEvent = EventOf<(typeof SCREEN_SURFACES_TABLE_EVENTS)[number]>
+
+// Why: what the table cannot say for those events; the type lists exactly the parts the generated ScreenValuesTableParts needs for them.
+export const SCREEN_SURFACES_PARTS: TablePartsFor<ScreenValuesTableParts, ScreenSurfacesTableEvent> = { carried: {}, effects: {}, root: {} }
 
 /** @purity pure */
 export function screenSurfaceHandlersOf(tools: ScreenFileTools) {

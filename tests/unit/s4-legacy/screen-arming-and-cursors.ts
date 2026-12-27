@@ -8,7 +8,7 @@ import type {
   ScreenValues,
   ScreenValuesEffect,
 } from '../../../src/use-case/advance-screen-session/screen-values'
-import { NO_EFFECTS, unchanged, type Step } from '../../../src/use-case/advance-screen-session/session-step'
+import { NO_EFFECTS, unchanged, type Step } from '../../../src/use-case/step-by-table/session-step'
 
 interface DualCursorDates {
   readonly cursorADate: string

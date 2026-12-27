@@ -62,7 +62,7 @@ import {
 } from './selection-values'
 import type { ScheduleData } from '../../entity/document-model/schedule/schedule'
 import { listsOf } from '../edit-document/edit-document'
-import { unchanged, type Step } from './session-step'
+import { unchanged, type Step } from '../step-by-table/step-by-table'
 
 export type {
   ArmKind,

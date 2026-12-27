@@ -10,23 +10,26 @@ import type {
   ScreenFileTools,
   ScreenStep,
   ScreenStepsByEvent,
-  ScreenTableParts,
   ScreenValues,
+  ScreenValuesEvent,
+  ScreenValuesTableParts,
 } from './screen-values'
-import { stepByTable, type TablePartsFor } from './step-by-table'
+import { stepByTable, type TablePartsFor } from '../step-by-table/step-by-table'
 
-// Why: the nine events of the four machines this file is named for; the table steps them, the other screen events stay hand written until S6.
-type ArmingAndCursorEvent = EventOf<
-  | 'armEntryPressed'
-  | 'dualCursorEntryPressed'
-  | 'guideCursorEntryPressed'
-  | 'dualCursorPlaced'
-  | 'continuationMarkClicked'
-  | 'landingMarkClearAsked'
-  | 'searchJumpLanded'
-  | 'fileDragEntered'
-  | 'fileDragLeft'
->
+// Why: the events this file moves onto the shared step; screen-values.ts sends only these to stepByTable.
+// armEntryPressed is stepped by the table too, through its handler below, which first refuses an event without its shape.
+export const SCREEN_ARMING_AND_CURSORS_TABLE_EVENTS = [
+  'dualCursorEntryPressed',
+  'guideCursorEntryPressed',
+  'dualCursorPlaced',
+  'continuationMarkClicked',
+  'landingMarkClearAsked',
+  'searchJumpLanded',
+  'fileDragEntered',
+  'fileDragLeft',
+] as const satisfies readonly ScreenValuesEvent['type'][]
+
+export type ScreenArmingAndCursorsTableEvent = EventOf<(typeof SCREEN_ARMING_AND_CURSORS_TABLE_EVENTS)[number]>
 
 type DualCursorModeOn = Extract<DualCursorModeState, { readonly kind: 'on' }>
 
@@ -42,7 +45,8 @@ function guideCursorModeAfter(values: ScreenValues, event: EventOf<'guideCursorE
 }
 
 // Spec: SF-12, SF-15, SF-16, T-280, DC-1, DC-2, DC-9, FR-048, EL-16, EL-17, SJ-10, OP-17, S-65, S-66, IMPS-1503, IMPS-858, IMPS-859
-const ARMING_AND_CURSOR_PARTS: TablePartsFor<ScreenTableParts, ArmingAndCursorEvent> = {
+// Why: what the table cannot say for those events; the type lists exactly the parts the generated ScreenValuesTableParts needs for them.
+export const SCREEN_ARMING_AND_CURSORS_PARTS: TablePartsFor<ScreenValuesTableParts, ScreenArmingAndCursorsTableEvent> = {
   carried: {
     // Why: a dualCursorPlaced cell stands only below `on` (T-280), so the state before the event is `on` there.
     /** @purity pure */
@@ -81,27 +85,14 @@ function armEntryCarried(event: EventOf<'armEntryPressed'>): EventOf<'armEntryPr
 export function screenArmingAndCursorHandlersOf(tools: ScreenFileTools) {
   const { REGION_TABLE } = tools
 
-  // Spec: SF-12, T-280
-  /** @purity pure */
-  function onTable(values: ScreenValues, event: ArmingAndCursorEvent): ScreenStep {
-    return stepByTable(REGION_TABLE, ARMING_AND_CURSOR_PARTS, values, event)
-  }
-
-  // Spec: IMPS-1497, IMPS-1498, IMPS-1499, IMPS-1500, IMPS-1501, IMPS-1502, IMPS-1890, IMPS-1891, IMPS-1892, SP-1, SP-2, SP-3, SP-4, UN-11, PTL-1, PTL-2, IMPS-1423
+  // Spec: SF-12, T-280, IMPS-1497, IMPS-1498, IMPS-1499, IMPS-1500, IMPS-1501, IMPS-1502, IMPS-1890, IMPS-1891, IMPS-1892, SP-1, SP-2, SP-3, SP-4, UN-11, PTL-1, PTL-2, IMPS-1423
+  // Why: the cells need no part (the shape and the glyph are the event's); only the refusal of a missing one stays by hand.
   /** @purity pure */
   function onArmEntryPressed(values: ScreenValues, event: EventOf<'armEntryPressed'>): ScreenStep {
-    return onTable(values, armEntryCarried(event))
+    return stepByTable(REGION_TABLE, SCREEN_ARMING_AND_CURSORS_PARTS, values, armEntryCarried(event))
   }
 
   return {
     armEntryPressed: onArmEntryPressed,
-    dualCursorEntryPressed: onTable,
-    guideCursorEntryPressed: onTable,
-    dualCursorPlaced: onTable,
-    continuationMarkClicked: onTable,
-    landingMarkClearAsked: onTable,
-    searchJumpLanded: onTable,
-    fileDragEntered: onTable,
-    fileDragLeft: onTable,
   } satisfies Partial<ScreenStepsByEvent>
 }

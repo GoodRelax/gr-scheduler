@@ -6,8 +6,7 @@
 // It holds REGION_TABLE, every cell of table T-289; to change a transition, edit the manuscript, never this file.
 // What the table cannot say is written by hand in GESTURE_PARTS, whose shape GestureValuesTableParts fixes.
 
-import type { Step } from './session-step'
-import { regionTable, stepByTable, type EffectBuilders } from './step-by-table'
+import { regionTable, stepByTable, type EffectBuilders, type Step } from '../step-by-table/step-by-table'
 
 // Why: the translator's PressRow again; UseCase may not read an Adapter type (table T-061).
 export type GesturePressRow = 'PTD-7' | 'PTD-1' | 'PTD-2' | 'PTD-3' | 'PTD-4' | 'PTD-4a' | 'PTD-5'

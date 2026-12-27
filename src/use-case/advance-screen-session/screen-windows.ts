@@ -4,8 +4,8 @@
 // @component AdvanceScreenSession, layer UseCase (table T-062)
 // @purity    pure
 
-import type { DelayDiagnosisDisplayState, HelpDisplayShownState, ScreenFileTools, ScreenStepsByEvent, ScreenStep, ScreenValues, ScreenValuesEffect, SearchPanelDisplayShownState, ToggleableWindowKey } from './screen-values'
-import { unchanged } from './session-step'
+import type { DelayDiagnosisDisplayState, EventOf, HelpDisplayShownState, ScreenFileTools, ScreenStep, ScreenStepsByEvent, ScreenValues, ScreenValuesEffect, ScreenValuesEvent, ScreenValuesTableParts, SearchPanelDisplayShownState, ToggleableWindowKey } from './screen-values'
+import { type TablePartsFor, unchanged } from '../step-by-table/step-by-table'
 
 type WindowShownKind = SearchPanelDisplayShownState['kind'] & HelpDisplayShownState['kind']
 
@@ -22,6 +22,14 @@ const MAXIMIZE_TOGGLED_TO: { readonly [K in WindowShownKind]: WindowShownKind } 
   minimized: 'maximized',
   maximized: 'normal',
 }
+
+// Why: the events this file moves onto the shared step; screen-values.ts sends only these to stepByTable (empty until the file's PR).
+export const SCREEN_WINDOWS_TABLE_EVENTS = [] as const satisfies readonly ScreenValuesEvent['type'][]
+
+export type ScreenWindowsTableEvent = EventOf<(typeof SCREEN_WINDOWS_TABLE_EVENTS)[number]>
+
+// Why: what the table cannot say for those events; the type lists exactly the parts the generated ScreenValuesTableParts needs for them.
+export const SCREEN_WINDOWS_PARTS: TablePartsFor<ScreenValuesTableParts, ScreenWindowsTableEvent> = { carried: {}, effects: {}, root: {} }
 
 /** @purity pure */
 export function screenWindowHandlersOf(tools: ScreenFileTools) {

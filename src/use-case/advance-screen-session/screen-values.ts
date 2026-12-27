@@ -19,13 +19,12 @@ import {
   type TableWindowName,
 } from '../edit-document/edit-document'
 import { calendarDraftRefusalsOf, type CalendarDraft, type CalendarDraftRefusal } from './calendar-draft'
-import { screenArmingAndCursorHandlersOf } from './screen-arming-and-cursors'
-import { screenDisplayHandlersOf } from './screen-display'
-import { screenDraftHandlersOf } from './screen-drafts'
-import { screenSurfaceHandlersOf } from './screen-surfaces'
-import { screenWindowHandlersOf } from './screen-windows'
-import { NO_EFFECTS, unchanged, type Step } from './session-step'
-import { regionTable, type EffectBuilders, type RootBranch } from './step-by-table'
+import { screenArmingAndCursorHandlersOf, SCREEN_ARMING_AND_CURSORS_PARTS, SCREEN_ARMING_AND_CURSORS_TABLE_EVENTS, type ScreenArmingAndCursorsTableEvent } from './screen-arming-and-cursors'
+import { screenDisplayHandlersOf, SCREEN_DISPLAY_PARTS, SCREEN_DISPLAY_TABLE_EVENTS, type ScreenDisplayTableEvent } from './screen-display'
+import { screenDraftHandlersOf, SCREEN_DRAFTS_PARTS, SCREEN_DRAFTS_TABLE_EVENTS, type ScreenDraftsTableEvent } from './screen-drafts'
+import { screenSurfaceHandlersOf, SCREEN_SURFACES_PARTS, SCREEN_SURFACES_TABLE_EVENTS, type ScreenSurfacesTableEvent } from './screen-surfaces'
+import { screenWindowHandlersOf, SCREEN_WINDOWS_PARTS, SCREEN_WINDOWS_TABLE_EVENTS, type ScreenWindowsTableEvent } from './screen-windows'
+import { type EffectBuilders, NO_EFFECTS, regionTable, type RootBranch, type Step, stepByTable, type TablePartsFor, unchanged } from '../step-by-table/step-by-table'
 import { textEntrySurfaceHandlersOf, type TextEntrySurfaceTools } from './text-entry-surfaces'
 
 export interface PropertiesSubject {
@@ -1843,10 +1842,10 @@ type ScreenValuesTableParts = {
 }
 // </generated>
 
-export type ScreenStep = Step<ScreenValues, ScreenValuesEffect>
+// Why: the generated parts type stays a local type; the five files read it to type their parts.
+export type { ScreenValuesTableParts }
 
-// Why: the step files write their parts against the generated parts type, which the generator keeps unexported (JDG-139).
-export type ScreenTableParts = ScreenValuesTableParts
+export type ScreenStep = Step<ScreenValues, ScreenValuesEffect>
 
 export type EventOf<T extends ScreenValuesEvent['type']> = Extract<ScreenValuesEvent, { readonly type: T }>
 
@@ -2009,8 +2008,8 @@ const onDocumentSettingsLeft = DRAFT_HANDLERS.documentSettingsLeft
 const ARMING_AND_CURSOR_HANDLERS = screenArmingAndCursorHandlersOf(SCREEN_FILE_TOOLS)
 const DISPLAY_HANDLERS = screenDisplayHandlersOf(SCREEN_FILE_TOOLS)
 
-// Why: a table, not a switch that would cross the size band; the mapped type still refuses a missing event.
-const HANDLERS: ScreenStepsByEvent = {
+// Why: a table, not a switch that would cross the size band; the mapped type still refuses a missing event the table does not step.
+const HANDLERS: Omit<ScreenStepsByEvent, TableEvent['type']> = {
   ...WINDOW_HANDLERS,
   ...SURFACE_HANDLERS,
   ...TEXT_ENTRY_SURFACE_HANDLERS,
@@ -2019,10 +2018,32 @@ const HANDLERS: ScreenStepsByEvent = {
   ...DISPLAY_HANDLERS,
 }
 
+// Why: an event the five files list is stepped by the shared step (REGION_TABLE); every other event keeps its hand-written step in HANDLERS.
+type TableEvent = ScreenWindowsTableEvent | ScreenSurfacesTableEvent | ScreenDraftsTableEvent | ScreenArmingAndCursorsTableEvent | ScreenDisplayTableEvent
+
+const TABLE_EVENT_TYPES: ReadonlySet<string> = new Set<string>([
+  ...SCREEN_WINDOWS_TABLE_EVENTS,
+  ...SCREEN_SURFACES_TABLE_EVENTS,
+  ...SCREEN_DRAFTS_TABLE_EVENTS,
+  ...SCREEN_ARMING_AND_CURSORS_TABLE_EVENTS,
+  ...SCREEN_DISPLAY_TABLE_EVENTS,
+])
+
+const TABLE_PARTS = {
+  carried: { ...SCREEN_WINDOWS_PARTS.carried, ...SCREEN_SURFACES_PARTS.carried, ...SCREEN_DRAFTS_PARTS.carried, ...SCREEN_ARMING_AND_CURSORS_PARTS.carried, ...SCREEN_DISPLAY_PARTS.carried },
+  effects: { ...SCREEN_WINDOWS_PARTS.effects, ...SCREEN_SURFACES_PARTS.effects, ...SCREEN_DRAFTS_PARTS.effects, ...SCREEN_ARMING_AND_CURSORS_PARTS.effects, ...SCREEN_DISPLAY_PARTS.effects },
+  root: { ...SCREEN_WINDOWS_PARTS.root, ...SCREEN_SURFACES_PARTS.root, ...SCREEN_DRAFTS_PARTS.root, ...SCREEN_ARMING_AND_CURSORS_PARTS.root, ...SCREEN_DISPLAY_PARTS.root },
+} as TablePartsFor<ScreenValuesTableParts, TableEvent>
+
+/** @purity pure */
+function stepOf(values: ScreenValues, event: ScreenValuesEvent): ScreenStep {
+  if (TABLE_EVENT_TYPES.has(event.type)) return stepByTable(REGION_TABLE, TABLE_PARTS, values, event as TableEvent)
+  const handler = HANDLERS[event.type as Exclude<ScreenValuesEvent['type'], TableEvent['type']>] as (values: ScreenValues, event: ScreenValuesEvent) => ScreenStep
+  return handler(values, event)
+}
+
 // Spec: SF-2, SF-8, T-280
 /** @purity pure */
 export function stepScreenValues(values: ScreenValues, event: ScreenValuesEvent): ScreenStep {
-  const handler = HANDLERS[event.type] as (values: ScreenValues, event: ScreenValuesEvent) => ScreenStep
-  return withDocumentSettingsLeft(values, handler(values, event))
+  return withDocumentSettingsLeft(values, stepOf(values, event))
 }
-
