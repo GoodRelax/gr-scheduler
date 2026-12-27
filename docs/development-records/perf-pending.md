@@ -349,3 +349,5 @@
 | 353 | `CR-923`（例外日の時間帯を持ち回り、`RS-114` で告げる。休日の設定と通知の語が増える。測って確かめる） | `f5ff9b74`・`761d751c`・`d4593e1f`（PR 216・218） | `src/adapter/screen-renderer/display-words.json` ／ `src/adapter/screen-renderer/holiday-settings.ts` |
 | 354 | `CR-924`（合流は今の文書の基本情報と設定を保ち、`RS-115` で告げる。通知の語が増える。測って確かめる） | `5842ad34`・`0c835282`・`5e7091d5`（PR 225・226） | `src/adapter/screen-renderer/display-words.json` ／ `src/adapter/screen-renderer/notices.ts` |
 | 355 | `CR-927`（AI が渡した文書の取り込みの途中の失敗を告げる。毎こまの流れに分かれ道が増える。測って確かめる） | `a1864251`（PR 235） | `src/framework/single-html-shell/frame-loop.ts` |
+| 356 | `CR-928`（状態の全部の領域を、表を引く 1 つの関数で進める。窓の箱と吹き出しの毎こまの道が変わった。測って確かめる） | PR 237・266 | `src/adapter/screen-renderer/window-box.ts` ／ `src/framework/dom-screen-surface/tooltips-drawing.ts` |
+| 357 | `CR-930`（「反映」の言葉と AI 向けの説明の文。通知の語が変わった。測って確かめる） | `69c7ff7a2`（PR 266） | `src/adapter/screen-renderer/display-words.json` |
