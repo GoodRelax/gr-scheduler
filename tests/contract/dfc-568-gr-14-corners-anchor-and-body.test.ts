@@ -99,7 +99,7 @@ const FR_019_POINT_IS_LF_15 =
 const FR_019_LEADER =
   '`GRS` は、留めた点と、本文の箱の 4 隅のうち `05-07-design.md` の 表 T-221 の `LF-17` が選ぶ 1 隅とを、1 本の線で結んで引出しを描くこと。'
 const LF_15 =
-  '⭐ 自由点（`01-04-requirements.md` の `FR-019` の ①） —— 横は `anchorDate` の日時（分まで）を時間軸に置いた位置'
+  '⭐ 自由点（`01-04-requirements.md` の `FR-019` の ①） —— 横は `dateTime` の日時（分まで）を時間軸に置いた位置'
 const LF_15_BODY_FOLLOWS = '⚠️ 本文の箱は線先からのずれで置く（`FR-019`）ので、ずれを書かずに線先だけを書くと、箱も線先と共に動く'
 
 const IV_19 ='ハイライトボックスの `start` が `finish` より後でないこと、および `topTaskGroupId` が `bottomTaskGroupId` より下でないこと。'

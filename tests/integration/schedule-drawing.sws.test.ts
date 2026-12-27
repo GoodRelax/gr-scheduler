@@ -1786,7 +1786,7 @@ describe('SWS-4 -- place the comment box anchor (LF-15)', () => {
       then: 'the anchor stands at the left edge of the day 5 column (00:00) and the center of the band the task group is drawn in (a null fraction)',
     }),
     () => {
-      mentions(T221, 'LF-15', '`anchorDate` の日時（分まで）', '`anchorTaskGroupId` のタスクグループが描かれた帯', '`LF-14`')
+      mentions(T221, 'LF-15', '`dateTime` の日時（分まで）', '`taskGroupId` のタスクグループが描かれた帯', '`LF-14`')
       for (const pinned of [[], ['g2']]) {
         const bare = draw(
           [task({ uid: 1, name: 'a', start: day(2), finish: endOfDay(8) })],

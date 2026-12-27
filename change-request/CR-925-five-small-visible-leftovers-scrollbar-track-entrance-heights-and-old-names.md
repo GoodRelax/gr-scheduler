@@ -72,7 +72,7 @@ Task Group Buttons の格子     grid-template-rows 12px 12px、ボタンの高�
 
 1. ⭐ **入口の縦は `IMPS-1823` の側に決めた**（見た目を変えない側）。逆を選ぶと 3 つの段が 2px ずつ伸びる。
 2. ⭐ **`AV-4` の `noCalendar` の「暦」も直した**（一覧に無かった 3 か所目。`JDG-3549` の「すべて」に当たる）。
-3. ⭐ **`LF-15` の旧い名（`anchorDate`・`anchorTaskGroupId`・`anchorBandFraction`・`anchorSnapPoint`・`anchorTaskFigure`）は直さなかった。** 名を替えるだけでは済まない —— `anchorBandFraction` は今の `taskGroupTopOffsetPercent`（0〜100 の %）で「`null` は 0.5」の文が成り立たず、吸着した線先の帯を `anchorTaskGroupId` で選ぶ文は、スキーマが吸着の間 `taskGroupId` を持てない（`false`）ことと食い違う（`DFC-3861` の後半と同じ前提）。設計を決める別の CR に回す（`_assets/fig-erd-detail.md` の `AT-114` の注も同じ前提に立つ）。
+3. ⭐ **（1 版目は `LF-15` を直さなかった。2 版目で、BOSS-Coordinator の決め（今のコードの動きを正とする）を受けて直した —— 7 節）**
 4. ⭐ **`AM-28`（`readTableRows`）の `table` の値 `'delayDiagnosisReport'`・`'resourceList'` は直さなかった。** 仕様とコード（`agent-api-members.ts:426`・`relayed-call.ts:31`）が同じ綴りであり、変えると `Agent API` の名を変えることになる（`CR-919` の 2.0.0 の名の範囲）。
 5. ⭐ **`GR-21` の注を行の欄へ移さなかった**（`CR-914` の 8 と同じ理由 —— 表 T-023d の試験の引用を動かさない）。
 
@@ -94,7 +94,7 @@ Task Group Buttons の格子     grid-template-rows 12px 12px、ボタンの高�
 ### 1.1 EARS の文（`IMPS-1103` に足した 2 文）
 
 - `GRS` は、コマンドパレットのグリップ（高さは 表 T-449 の `IMPS-1823`）・ウィンドウのタイトルバー（`FR-036` の 表 T-335 の `WB-7`）・`Task Group Buttons` の格子（`05-07-design.md` の 表 T-221 の `LF-16`）の 3 つの段の高さに、入口の枠の線の太さを数えないこと。
-- `GRS` は、上の 2 文の隙間の例外として、3 つの段に載る入口の枠の線を、上下の隙間の内側に描くこと —— 3 つの段の入口では、図形と枠の線のあいだの上下の隙間が `S-141`（タスクグループパネルでは `S-243`）から描いた枠の線の太さを引いた値になり、左右の隙間は `S-141`（`S-243`）を保つ。
+- `GRS` は、`S-141` と `S-243` の隙間の例外として、グリップとタイトルバーに載る入口の枠の線を、上下の隙間の内側に描くこと —— グリップとタイトルバーの入口では、図形と枠の線のあいだの上下の隙間が `S-141` から描いた枠の線の太さを引いた値になり、左右の隙間は `S-141` を保つ（2 版目で、格子を外した —— 7 節）。
 
 ### 1.2 場面
 
@@ -129,7 +129,7 @@ impact.py（直す前 → 直した後。指す要求の件数 / 参照の箇所
 | --- | --- |
 | `GR-21` の行と注 | `JDG-300` のとおりに動いている。替えるかは持ち主に問う |
 | `IMPS-1104`・`IMPS-1823`・`LF-16` | `IMPS-1103` の文がこの 3 つを指すだけ。文は変えない |
-| `LF-15` と `_assets/fig-erd-detail.md` の `AT-114` の注 | 0 節の ③ の 3。設計が要る |
+| （2 版目で直した。7 節） | —— |
 | `AM-28` の `table` の値 | 0 節の ③ の 4。`Agent API` の名 |
 | `PI-37` の関数の名（`searchPanelAfterFilterEntry` ほか 6 つ） | `src/` の内部の名と同じ綴りであり、名の仕上げ（`CR-918` の W5）の範囲 |
 | `docs/spec` のほかの「暦」（`published-entries.json` 20・`spec-ch5-01.md` 6 ほか、計 47 行） | 一覧が挙げたのは AI が読む `Agent API` の説明だけ。ほかは画面にも AI にも出ない仕様の文で、`JDG-3549` を当てる別の席に回す（数は 4 節） |
@@ -171,3 +171,50 @@ bash .claude/skills/spec-graph-check/check.sh
 PYTHONIOENCODING=utf-8 python3 .claude/skills/spec-graph-check/induced.py FR-029 T-680 LF-16 FR-053 GR-21 SQ-9 WH-7 WT-8 AM-3 AM-26 AV-2 AV-4 PI-1 PI-39 WS-7
 PYTHONIOENCODING=utf-8 python3 .claude/skills/spec-graph-check/impact.py LF-16
 ```
+
+## 7. 2 版目（2026-12-27、PR 231 のレビューと BOSS-Coordinator の追加の 1 件）
+
+土台は `integ/batch-4` の頭 `b3e30d29` を取り込んだ（merge `62006d80`）。
+
+### 7.1 レビューの指摘
+
+| 指摘 | 直したこと | 置き場 |
+| --- | --- | --- |
+| 高 1 | `Task Group Buttons` は枠の線を描かない（`shared-styles-drawing.ts` の `taskGroupControl` は `border:none`。出荷ビルドで測ると枠の線 0px、幅 13.328px、高さ 11.969px）。⇒ `IMPS-1103` の「枠の線を上下の隙間の内側に描く」をグリップとタイトルバーに限り、格子には「高さに枠の線を数えない」だけを当てた。`IMPS-1104` の 14.0006px を「タスクグループパネルの隅の入口」に限り（隅の入口は枠の線 1px、幅 13.969px を測った）、`Task Group Buttons` は枠の線を描かず、外形の幅に `S-235` を掛けた太さを 1 px に上げずに数える（16 × 0.6667 ＋ 2 ×（1 × 0.6667 ＋ 0.6667）＝ 13.3340px）と書いた。理由の注 2 行を足した | `spec-ch4-16.md` の 表 T-680 の `IMPS-1103`・`IMPS-1104` と注 |
+| 中 1 | 「外形の縦は本要求が定めない」に「3 つの段を除いて」を足した。`Task Group Buttons` の格子の入口が上下にも `S-243` を保つ注を足した | `spec-ch4-16.md` の `IMPS-1103` の注 |
+| 低 1 | 「上の 2 文の隙間」を「`S-141` と `S-243` の隙間」と書いた | 同上 |
+| 中 2 | `LF-15` を今のスキーマとコードに合わせた —— 自由点の縦は `taskGroupTopOffsetPercent` ÷ 100（「`null` は 0.5」を外した。スキーマは自由点にこの値を必ず書かせる）、名は `dateTime`・`taskGroupId`・`snapPoint`・`snapPart`。吸着した線先は、タスクが 2 つ以上の帯に描かれても帯を選ばず、最初に描いた図形に立つ（`comment-box.ts` の `commentAnchorPointOf` が `targetPointOf(…, null)` を呼ぶ）。`AT-114` の注を「線先の自由点のタスクグループ（freePoint）。type が "freePoint" のときだけ書く」にした（`erd.json` の `meaning.ja` だけで、スキーマは動かない）。`SQ-8` も `AT-114` の前提に立っていたので、今のコード（`schedule-search.ts` の `leaderTaskGroupIdOf`）に合わせた。`LF-15` の升を引く試験 3 つの引用を同じ字にした | `spec-ch6-7.md` の `LF-15`、`erd.json`（`fig-erd-detail.md`）の `AT-114`、`spec-ch4-10.md` の `SQ-8`、`tests/contract/dfc-568-…`・`dfc-2911-…`・`tests/integration/schedule-drawing.sws.test.ts` |
+| 低 2 | `AM-26` の文は変えない（AI が読む外の文。BOSS-Coordinator が次の GQA に入れる） | —— |
+
+利用者のデータ: 失わない。スキーマは吸着の間 `taskGroupId` と `taskGroupTopOffsetPercent` を持たせない（`false`）ので、仕様の文を直しても、保存する値も読む値も変わらない。動きも変わらない。
+
+### 7.2 追加の 1 件 —— 印の無い JSON は `RS-25`（`IMPS-2095`・`IMPS-2096`）
+
+裁定の確かめ: `CR-905` の 0 節 ③ の 1（「キーの有る無しで判じる」）は、持ち主に問わずに決めたこと（覆してよい）であり、持ち主の裁定ではない。持ち主の `JDG-4699` は「β の GRS は先行 β のファイルを断り、変換器へ案内する」だけを決め、印の無い JSON の扱いを言わない（`JDG-4702`・`JDG-4704`・`JDG-4705` も言わない）。`rulings.md` を `grsJsonVersion`・`schemaVersionUtc`・`schemaVersion`・`RS-91`・`RS-25` で引いて、ほかに当たる裁定は無かった。⇒ 直した。
+
+| 直したこと | 置き場 |
+| --- | --- |
+| `RS-91` は、`grsJsonVersion` を持たず `schemaVersionUtc`（先行 β の印）か `schemaVersion`（α の印）を持つ文書だけに告げる | `spec-ch4-15.md` の 表 T-660 の `IMPS-2095` と注、`notice-reasons.json` の `RS-91` の場面（`tbl-notice-reasons.md`） |
+| 3 つの印のどれも持たない JSON は `RS-25` で拒む（`Agent API` の理由の区分は `schemaViolation`）。理由の注を足した —— 変換のページも同じファイルを「GRS JSON ではない」（`JCW-22`）と断るので、`RS-91` だと行き止まりになる | `spec-ch4-15.md` の `IMPS-2096`（題に「バージョンの印の無い文書」を足した） |
+
+画面の文と外の名は増やさない（`RS-25` と `schemaViolation` は今ある）。⚠️ `AV-4` の `grsJsonVersionTooOld` の日本語の意味（「…か、文書が `grsJsonVersion` を持たない」）は AI が読む外の文なので変えず、直した文の案を BOSS-Coordinator に渡す。
+
+### 7.3 コードの側で直す所（2 版目で増えた分）
+
+| ファイルと行 | 今 | 直すこと |
+| --- | --- | --- |
+| `src/adapter/document-codec/json-codec.ts:339`・`:331` | `grsJsonVersion` が無ければ、いつも `RS-91`（`missingVersionFault` の最後の枝は「convert the file first」） | α か先行 β の印が無ければ、`RS-91` でなく `RS-25` で拒む（理由の文は「grsJsonVersion・schemaVersionUtc・schemaVersion のどれも無い」） |
+| `tests/contract/cr-905-the-grs-json-version-is-a-semver-version.contract.test.ts:99` | 「a document with no version key at all is refused with RS-91」 | `RS-25` を期待する試験に直す（`IMPS-2096`） |
+| `src/use-case/edit-document/search-jump.ts:92`〜`94` | 注が「AT-114 keeps the band of the snapped point」。ハイライトボックスに吸着した線先は飛ぶ先のタスクグループが `null` | 注を直す。⚠️ `SQ-8`（検索の行）はハイライトボックスに吸着した線先を箱の `AT-119` のタスクグループとし、飛ぶ道（`SJ-2`、「コメントボックスは `AT-114`」）は `null` とする —— 2 つの道が違う。`SJ-2` の升は試験 4 つが逐語で引くので本 CR では直さず、BOSS-Coordinator に知らせる |
+| `src/entity/layout-engine/schedule-geometry/comment-box.ts:258` | 注「stands in the band the tip snapped in, else the first drawn」 | 「最初に描いた図形」に直す（`LF-15`）。動きは変えない |
+
+### 7.4 数と検査（2 版目）
+
+下の行は 2 版目の後に測った。
+
+- 試験の引用（判定は変えない）: `tests/contract/cr-851-day-fields-a-tip-on-a-task-jump-and-the-prompt-base.contract.test.ts` の `AT_114_SNAPPED` を `AT-114` の新しい注の字にした。`tests/contract/t-233-reason-words-tell-the-row.contract.test.ts` の `RS-91` の指紋を `a69fa96e0fd17f7e` にした —— `RS-91` の場面を α か先行 β の印がある文書に狭めたので、語（「この文書は古い形式で書かれており…」と変換のページの案内）を場面と並べて読み、語が場面を今も正しく言うと確かめてから書いた。
+- `impact.py`（2 版目の前 → 後）: `AT-114` 3 件 / 4 → 3 件 / 5、`AT-163` 2 件 / 2 → 2 件 / 3、`RS-91` 4 件 / 11 → 4 件 / 12。`LF-15`・`SQ-8`・`SJ-2`・`FR-073`・`T-660`・`RS-25`・`FR-029`・`T-680` は前後で同じ。`induced.py` の閉路は `FR-073`・`RS-91`（大きさ 2、値の行と規則を持つ要求の作法）だけで、`RS-91` の場面と `IMPS-2095` を 1 回で書いた。
+- 検査 5〜10 の数: `tables=413  figures=33  rows=3862  uids=239` —— 前後で同じ。新しい行 ID は 0。
+- `npm run gen:check`: exit 0。スキーマ（`grs-document.schema.json`）は動かない。
+- `npm run check`: `FAILURES ABOVE -- red: 58`（クラウドに `msedge` が無い環境の赤）。検査 14（助言）134 → 134。
+- `npx vitest run`: 1 回目 `Test Files  2 failed | 899 passed (901)`（上の 2 つの引用と指紋）。2 つを直して 2 ファイルを走らせ直し `Test Files  2 passed (2)` / `Tests  128 passed (128)`。

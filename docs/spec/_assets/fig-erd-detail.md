@@ -547,7 +547,7 @@ erDiagram
 | AT-222 | `CommentBox` | `hyperlink` | 文字列（1〜512 字） | 可 | — | GRS | — | リンクのタイトル。コメントボックスのリンクのタイトルで、アドレスではない |
 | AT-223 | `LeaderTarget` | `type` | 列挙（3 値） | 否 | — | GRS | — | 判別子 |
 | AT-113 | `LeaderTarget` | `dateTime` | 日時 | 可 | — | GRS | — | 時点（freePoint） |
-| AT-114 | `LeaderTarget` | `taskGroupId` | 文字列（UUID） | 可 | FK | GRS | — | 線先の自由点のタスクグループ。吸着しているあいだも、吸着した点が描かれた帯のタスクグループを持つ |
+| AT-114 | `LeaderTarget` | `taskGroupId` | 文字列（UUID） | 可 | FK | GRS | — | 線先の自由点のタスクグループ（freePoint）。type が "freePoint" のときだけ書く |
 | AT-163 | `LeaderTarget` | `taskGroupTopOffsetPercent` | 数値（0〜100） | 可 | — | GRS | — | 帯の中の高さ（上の縁から %）（freePoint）。type が "freePoint" のときだけ書く。線先がそのタスクグループレーンの上の縁からどれだけ下にあるか（レーンの高さに対する %） |
 | AT-164 | `LeaderTarget` | `taskUid` | 整数（`Uid`） | 可 | FK | GRS | — | タスク（task） |
 | AT-165 | `LeaderTarget` | `snapPart` | 列挙（3 値） | 可 | — | GRS | — | 吸着する図形の部分（task）。type が "task" のときだけ書く。マイルストーンでは "milestoneMark"、ほかのタスクでは "planBar" か "actualBar" |
