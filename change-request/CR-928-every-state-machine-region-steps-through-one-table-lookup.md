@@ -50,6 +50,7 @@
 8. ⭐ **立つ升が 2 つあるときは原稿の順で最初の升を取る、と決めた**（Reviewer の M3）。今の木の `SHOW_MODE_TRANSITIONS.find` と同じ決め方である。条件の式が排他かは検査が確かめていない。
 9. ⭐ **画面の値の 2 つ以上の組に升を持つ出来事は、組の順（面とパネル → 構えとカーソル → 下書き → ウィンドウ → 表示）で置く、と決めた**（Reviewer の M6。5.3 節）。
 10. ⭐ **根の値を書く出来事には、どれも根の升を置く、と決めた。あるステートマシンの状態にいる間だけ値を持つ `dualCursor` は、根の値から `dualCursorModeStateMachine.on` の運ぶ値へ移す**（P1 の確かめの高 1 件。5.5 節）。根の升を 3 つ足して升の動きを写す案は、同じ遷移を根と升の 2 か所に書くことになり（`R4`）、取らなかった。
+11. ⭐ **共通の関数を、`UseCase` 層の新しいコンポーネント `StepByTable` に置く、と決めた**（T1 が当たった `LR-2`・`LR-3`。5.6 節）。`Entity` に置く案は、読む物が無いので形の上では置けるが、表 T-060 の `LY-3` が「出来事から次の状態と副作用を決める遷移」を `UseCase` に割り、`LY-1` の `documentModel` は文書と実行時の値を持つ層なので、取らなかった。
 
 ---
 
@@ -134,6 +135,8 @@
 ```
 | UF-<次> | `AdvanceScreenSession` | `step-by-table.ts` | `pure` | 全領域が共有する、遷移表を引いて 1 段を進める関数（`transitionCellOf` ・ `stepByTable`）と、領域が手で書く 3 つの表の型（`TableParts`） | — |
 ```
+
+⚠️ **この行のコンポーネントの欄と、下の `UT-11` の直しは、5.6 節が置き換える**（P1 は `UF-298` として当てた。5.6 節で `StepByTable` へ移す）。
 
 **表 T-284（`docs/spec/spec-ch5-02.md`）に 3 行（`SS-7`〜`SS-9`）**
 
@@ -221,6 +224,10 @@
 - 根の値を書く関数 `dualCursorEntryPressed` —— `{ guideCursorMode: 'none' }` を返す。`guideCursorEntryPressed` の関数は `dualCursor` を書かない。
 - `session-readings.ts`（`UF-292`。責務の欄が既に「デュアルカーソル」を持つので、仕様の行は直さない）に `dualCursorDatesIn(session): DualCursorDates | null` を足す。`currentDualCursorModeState` が `on` なら運ぶ `dualCursor`、`off` なら `null` を返す。`dualCursorFollowingIn` の隣に置く。
 
+**表 T-064 の `PI-39`（`docs/spec/_source/published-entries.json`。S4 が同じコミットで直す）**:
+- `ScreenSession` の注「⭐ 画面の値の領域の根は、文書に保存しない読む人の 4 つの値 —— `themePreference` ・ `guideCursorMode` ・ `dualCursor` ・ `propertyPanelWidth` —— を運ぶ（…）」を、「⭐ 画面の値の領域は、文書に保存しない読む人の 4 つの値 —— `themePreference` ・ `guideCursorMode` ・ `dualCursor` ・ `propertyPanelWidth` —— を運ぶ（`dualCursor` は `dualCursorModeStateMachine.on` が運び、ほかの 3 つは根が運ぶ。…以下今のまま）」にする。⛔ の文（4 つとも書かない）は変えない。
+- `dualCursorFollowingIn` の後に、名 `dualCursorDatesIn`、注「デュアルカーソルが置いた 2 つの日付（`_assets/tbl-settings.md` の `S-65`）、切っていれば `null`」「⭐ `SingleHtmlShell` と `ScreenRenderer` が読むために公開した（CR-928）」を足す。
+
 **外の部品が読む所（S4 が同じコミットで `dualCursorDatesIn` に替える）**: コードは 3 か所 —— `src/framework/single-html-shell/export-scene.ts:146`、`src/framework/single-html-shell/frame-run.ts:475`、`src/adapter/screen-renderer/tooltips.ts:670`。型の参照は `export-scene.ts:58`・`:68` の 2 つ（`ScreenSession['screen']['dualCursor']` を `DualCursorDates | null` にする）。試験は 3 ファイル 6 か所 —— `tests/contract/dfc-295-entering-the-dual-cursor-drops-the-arm.test.ts:201`・`:270`・`:375`、`tests/integration/cr-572-viewer-values-stay-off-the-document.test.ts:553`・`:562`、`tests/unit/uf-241-export-scene.test.ts:56`。期待する値は変えず、値の置き場所だけを替える。
 ⭐ 文書に保存しない値の試験（`cr-572-the-file-holds-tables-t-202-and-t-203-only` の 98 行、`cr-572-viewer-values-stay-off-the-document` の 354 行・577 行）は、ファイルに `dualCursor` の鍵が無いことを見ており、直さない。表 T-206 の `S-65`（`_assets/tbl-settings.md`）と `DC-7` の文「`dualCursor` を `null` へ戻す」も直さない —— `<machine>.<carry>` は運ばない状態で `null` を読む（原稿の `xGuardLanguage`）ので、値の意味は同じである。
 
@@ -235,6 +242,39 @@
 - 遷移表の定数の形（配列か、出来事 → ステートマシン → 升の索引か）と、生成器の名簿 `TRANSITIONS_READ` の持ち方。`JDG-139` を守る限り、名簿を手で書かずに「ユニットの手書きの部分が定数の名を読むか」で決めてもよい。後の PR が名簿の同じ行の並びを直さずに済む形を勧める（並べて走る PR のぶつかりを減らす）。
 - ガードの判定の呼び方のそろえ方（設計の案は、今の判定の表を変えずに `(values, event)` で呼ぶ包みを足す形を勧める）。
 
+### 5.6 共通の関数の置き場（P1 が同じコミットで当てる。T1 が当たった `LR-2`・`LR-3`）
+
+**何が起きたか**: 木（`EditDocument` の `task-group-folding.ts`）が `advance-screen-session/step-by-table.ts` を読むと、2 つの決まりに当たる。表 T-061 の `LR-2`（ほかのコンポーネントは公開エントリからだけ読む）と、`LR-3`（`AdvanceScreenSession` が既に `EditDocument` を読むので、輪になる）である。差分は `/mnt/project-files/b-state-table-a1-t1/t1-blocked-by-layer-check.patch`。
+
+**決め**: `UseCase` 層に新しいコンポーネント `StepByTable` を立て、共通の関数と、全領域が共有する 1 段の形を置く。
+
+| 項 | 決め |
+| --- | --- |
+| 層 | `UseCase`（表 T-060 の `LY-3` の「遷移（出来事から次の状態と副作用を決める）」。`pure`） |
+| コンポーネント | `StepByTable`（`CP-57`）。⭐ `UseCase` の公開する操作は、コンポーネント名を camelCase にした名とする決まり（5.2 の「`UseCase` のコンポーネント名は動詞句であり」）に、操作 `stepByTable` がそのまま当たる |
+| フォルダと公開エントリ | `src/use-case/step-by-table/`、公開エントリ `step-by-table.ts` |
+| ユニット | `step-by-table.ts`（`UF-298` をそのまま残し、コンポーネントの欄を `StepByTable` にする。公開エントリとして `session-step.ts` の名も束ねて公開する）と、`session-step.ts`（`UF-85` をそのまま残し、コンポーネントの欄を `StepByTable` にする）。表 T-074 の `SU-3` は変わらない —— ユニットは移るだけである |
+| 依存の向き | `AdvanceScreenSession` → `StepByTable`、`EditDocument` → `StepByTable`。`StepByTable` はほかのコンポーネントを読まない。今の `AdvanceScreenSession` → `EditDocument` と合わせても輪にならない |
+| 生成した表の型 | 表の型（`RegionTable` ほか）と `TableParts` は `step-by-table.ts` が持つ。生成器が各ユニットへ刷る `REGION_TABLE` の型は `../step-by-table/step-by-table` から読む（`advance-screen-session/` と `edit-document/` のどちらからも同じ道） |
+| 木の状態の持ち主 | `EditDocument` のまま。`TaskGroup.showMode` は文書に保存する値（表 T-250 の `SD-5`）であり、`task-group-folding.ts`（`UF-79`）は共通の関数を読むだけである |
+
+⭐ `session-step.ts` を一緒に移すのは、`step-by-table.ts` が `Step`・`NO_EFFECTS`・`unchanged` を読むからである。`session-step.ts` を `AdvanceScreenSession` に残すと、`StepByTable` → `AdvanceScreenSession` → `EditDocument` → `StepByTable` の輪が残る。`NO_EFFECTS` は全領域と共通の関数が同じ参照を返す（表 T-249 の `SF-3`・`SF-18`）ので、写しは作らない。
+
+**直すコード（P1）**: `step-by-table.ts` と `session-step.ts` を `src/use-case/step-by-table/` へ移す。`./session-step` を読む 20 ファイル（`src` 11・`tests` 9）と `./step-by-table` を読むファイルを、`src` は公開エントリ `../step-by-table/step-by-table` に、`tests` は移った先のパスに替える。生成器が刷る import の道も替える。
+
+**同じコミットで足す・直す仕様の文（字のまま。番号は当てる直前に表ごとの最大の次を測って取る）**:
+
+1. 表 T-062（`docs/spec/spec-ch5-01.md`）に 1 行（`CP-56` の後）:
+   `| CP-57 | `UseCase` | `StepByTable` | ステートマシンの領域の遷移表を引いて、1 段を進める共有の手順と、全領域が共有する 1 段の形。<br>領域の意味を知らず、副作用を実行しない | 表 T-064 の `PI-57` | 5.6 の ADR-002 / 表 T-249 の `SF-2` 〜 `SF-4` ・ `SF-12` 〜 `SF-18` / 表 T-284 | NFR-010 |`
+   （traces の欄は `CP-39` の 1 つ目にそろえた。P1 の確かめで、遷移の要求を持つ行が別にあれば直してよい）
+2. 表 T-064（`docs/spec/_source/published-entries.json` から生成）に `PI-57`（層 `UseCase`、コンポーネント `StepByTable`）を足す。公開する名: `stepByTable`（1 段進める。表 T-284 の `SS-8`）／ `transitionCellOf`（`SS-7`）／ `TableParts`（`SS-9`）／ 生成した表の型 ／ `Step` ・ `NO_EFFECTS` ・ `unchanged` ・ `assertNever`（`SS-1` 〜 `SS-4`）。
+3. 表 T-075 の `UF-85` と `UF-298` の行の、コンポーネントの欄を `StepByTable` にする。
+4. 表 T-063 の `UT-11` のユニットの欄から `session-step.ts` と `step-by-table.ts` を外し、理由の欄から `session-step.ts` の句（「`session-step.ts` は全領域が共有する 1 段の形を負い（…）」）と、P1 が足した `step-by-table.ts` の句を外す。理由の数（「変更の理由が 4 つある」）は外した後に数え直す。`UT-<次>` を 1 行足す:
+   `| UT-<次> | `StepByTable` | `step-by-table.ts` ／ `session-step.ts` | **変更の理由が 2 つある**（表 T-276 の `UD-1`）—— `session-step.ts` は全領域と手書きの領域が返す 1 段の形を負い（表 T-249 の `SF-2` ・ `SF-3` ・ `SF-4`）、公開エントリは遷移表を引いて 1 段を進める手順を負う（表 T-249 の `SF-12` 〜 `SF-18`）。<br>**純粋性ではない** —— 2 つとも `pure` である（`UD-3`） |`
+5. 表 T-074 の `SU-1` の数 `52` を `53` に、5.2 の「52 のフォルダは 表 T-062 の 52 コンポーネントと 1 対 1 である。」を 53 に、「52 コンポーネントの公開インターフェース」を 53 にする。ディレクトリの図の `use-case/` の並びに `step-by-table/` を足す（`advance-screen-session/` の後）。
+6. `docs/spec/_source/components.json` にノード `{"name": "StepByTable", "shape": "component", "description": "Steps a state-machine region by one event through its generated transition table, and holds the one-step shape every region shares; it knows no region and runs no effect.", "remark": "ADR-002 / T-249 / T-284"}` を `use-case` の束に足し、辺を 2 本足す: `AdvanceScreenSession → StepByTable`（label `steps regions`）、`EditDocument → StepByTable`（label `tree cells`）。⚠️ `build.py` は draw.io の CLI が要る。クラウドの席に無ければ、`components.json` までを直し、図の組み直しは Integrator に頼む（報告に書く）。
+7. 表 T-284 の `SS` 行は直さない —— ユニットの欄はファイルの名だけで、ファイルの名は変わらない。
+
 ---
 
 ## 6. 波（設計の案の 10 節が正。ここには並べ方の要点だけ置く）
@@ -243,6 +283,7 @@
 | --- | --- | --- | --- |
 | 1 | P1（共有の関数・生成器・身振りの領域を見本に） | 本 CR の draft | Opus |
 | 1 と並べる | S0（画面の値の手書きを 5 つのファイルへ動かす。5.3 節の文を足す） | 本 CR の draft | Sonnet |
+| 1 の続き | P1 が 5.6 節（共通の関数を `StepByTable` へ移す）を当てる。T1・A1〜A4・S0 は、その後の頭に積み直す | — | — |
 | 2（P1 の枝の上に積む） | T1（木）・A1（選択）・A2（操作の記録と欄の編集）・A3（AI の接続）・S1（窓）・S3（下書き）・S5（表示と好み） | P1（S1〜S5 は S0 も） | Sonnet |
 | 2 | S2（面とパネル）・S4（構えとカーソル） | P1・S0 | Opus |
 | 3 | S6（画面の値の仕上げ） | S1〜S5 | Opus |
