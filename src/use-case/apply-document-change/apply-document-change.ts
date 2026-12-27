@@ -20,7 +20,6 @@ import {
 export type {
   DocumentCommand,
   EditReport,
-  Refusal,
   SettingsLimits,
 } from '../edit-document/edit-document'
 import type { EditReport } from '../edit-document/edit-document'
