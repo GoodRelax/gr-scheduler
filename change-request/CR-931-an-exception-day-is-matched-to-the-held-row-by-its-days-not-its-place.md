@@ -364,3 +364,7 @@ Feature: A TimePeriod with an unknown child still gives the exception its dates 
 取り込んだ後の `check.sh` の最後の行は `FAILURES ABOVE -- red: 25 26b 37 55 58 66 85 107` である。  
 増えた 26b（`drawnTaskGroupPanelWidthOf` が表 T-064 に無い、PR 246 の物）と 107（`bottleneck-detection.ts` の古い名、PR 229 の物）は、土台が取り込んだコードの赤で、本 CR のファイルに無い。  
 `tables=413  figures=33  rows=3873  uids=239` は変わらない。
+
+⭐ PR 251 の頭が `2c6ede67`（PR 243 の頭 `1b82d6f2` を含む）へ動いたので、もう一度取り込んだ（merge、字のぶつかり 0。`document-commands.json` の `releasedPlace` の説明と本 CR の `exceptions` の説明は別の項）。  
+取り込んだ後の `check.sh` の最後の行は `FAILURES ABOVE -- red: 25 37 55 58 66 85`（26b と 107 は土台で直った）、`tables=413  figures=33  rows=3873  uids=239`。  
+`npm run gen:check` は図の段と MSPDI の XSD を除き OK、`cr-649` の試験は `Tests  21 passed (21)`。
