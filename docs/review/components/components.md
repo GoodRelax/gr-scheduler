@@ -112,7 +112,7 @@
 | dependency | AgentApiEndpoint | Schedule | search rows | asks the schedule for the rows a search word finds, for readSearchRows (AM-25) |  |
 | dependency | AgentApiEndpoint | ScreenRenderer | search table filter + columns | applies the Search Window task table's own column filters and sort and reads its column words, so readSearchRows returns the rows the person sees (AM-25); the column words live only in ScreenRenderer's display words (JF-1) |  |
 | dependency | SvgRenderer | Selection | what is selected | shows the selection by more than color |  |
-| dependency | SvgRenderer | Schedule | colors + theme color | reads themeHue (AT-19), the per-Task colors and the task group color, none of which the geometry carries |  |
+| dependency | SvgRenderer | Schedule | colors + theme color | reads documentSettings.themeHue (S-73), the per-Task colors and the task group color, none of which the geometry carries |  |
 | dependency | SvgRenderer | ScreenRegions | the screen it fills | FR-080 makes the picture the whole screen GRS occupies, so the renderer needs the rectangles, not just the content |  |
 | dependency | ScheduleGeometry | Selection | what is selected | puts handles on selected tasks only |  |
 | dependency | InputCommandTranslator | Selection | make and clear | makes, widens and clears the selection |  |
@@ -128,7 +128,7 @@
 | dependency | SingleHtmlShell | SvgRenderer | frame | redraws the screen once per frame |  |
 | dependency | SingleHtmlShell | InputCommandTranslator | input | turns each input into an operation and a new selection |  |
 | dependency | SingleHtmlShell | FileGateway | open / save | opens and saves the document file for a person |  |
-| dependency | SingleHtmlShell | ImageExporter | image out | writes the image out for a person, and hands over the document's theme color (Project.themeHue, AT-19) with the request |  |
+| dependency | SingleHtmlShell | ImageExporter | image out | writes the image out for a person, and hands over the document's theme color (documentSettings.themeHue, S-73) with the request |  |
 | dependency | SingleHtmlShell | ClipboardGateway | clipboard out | sends the document or the picture to the clipboard for a person |  |
 | dependency | DocumentCodec | Document | whole document | reads and writes the document root as a whole (FR-024) |  |
 | dependency | AgentApiEndpoint | Document | frozen snapshot | AM-3 readDocument returns a frozen copy of the whole root (AG-4) |  |

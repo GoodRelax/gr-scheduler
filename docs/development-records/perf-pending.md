@@ -353,3 +353,4 @@
 | 357 | `CR-930`（「反映」の言葉と AI 向けの説明の文。通知の語が変わった。測って確かめる） | `69c7ff7a2`（PR 266） | `src/adapter/screen-renderer/display-words.json` |
 | 358 | `CR-932`（AI が読む文と仕様を BGQA122 の答えに合わせる。画像から GRS JSON を作る頼みの文が変わった。測って確かめる） | `9f710464c`・`b9b851354`（PR 264・270） | `src/adapter/screen-renderer/image-to-grs-json-prompt.json` |
 | 359 | `CR-933`（中の名を 1 つの意味にそろえる付け替え。画面の語と描く道の名が変わった。測って確かめる） | `9aa92d222`・`6b15d7047` ほか（PR 265・269） | `src/adapter/screen-renderer/display-words.json` ／ `src/adapter/screen-renderer/screen-renderer.ts` ／ `src/adapter/screen-renderer/command-palette.ts` |
+| 360 | `CR-937`（2 つの面の名を裁定の名にそろえる。画面の語が変わった。測って確かめる） | `b73de6144`（PR 282・284） | `src/adapter/screen-renderer/display-words.json` |
