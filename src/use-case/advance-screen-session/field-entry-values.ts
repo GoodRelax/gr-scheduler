@@ -4,7 +4,7 @@
 // @purity    pure
 // Generated region below the carried-value types: docs/spec/_source/state-machines.json. Do not edit by hand; npm run gen.
 
-import { NO_EFFECTS, unchanged, type Step } from './session-step'
+import { NO_EFFECTS, unchanged, type Step } from '../step-by-table/step-by-table'
 
 // Why: the rows asked for focus; an edited field may name any editable row (IF-9), so carried rows are strings.
 export type FieldEntryFieldRow = 'PR-1' | 'AT-53' | 'PR-16' | 'PR-21' | 'PR-22' | 'U-27'

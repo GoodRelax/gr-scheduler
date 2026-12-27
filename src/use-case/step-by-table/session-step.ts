@@ -1,6 +1,6 @@
-// File: AdvanceScreenSession: The one-step shape every region of the screen session shares.
+// File: StepByTable: The one-step shape every region shares.
 // @unit      UF-85   (docs/spec/05-07-design.md, table T-075)
-// @component AdvanceScreenSession, layer UseCase (table T-062)
+// @component StepByTable, layer UseCase (table T-062)
 // @purity    pure
 
 export type Step<S, E> = { readonly state: S; readonly effects: readonly E[] }

@@ -326,10 +326,10 @@
    "to": "docs/spec/_source/components.json",
    "family": "component names",
    "fields": {
-    "component": 52
+    "component": 53
    },
    "prefixes": [],
-   "count": 52
+   "count": 53
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -748,7 +748,7 @@
   {
    "from": "docs/development-rules/manuscript-schemas/state-machines.schema.json",
    "to": "docs/spec/05-07-design.md",
-   "count": 17
+   "count": 18
   },
   {
    "from": "docs/development-rules/manuscript-schemas/state-machines.schema.json",
@@ -828,7 +828,7 @@
   {
    "from": "docs/spec/_source/components.json",
    "to": "docs/spec/05-07-design.md",
-   "count": 6
+   "count": 8
   },
   {
    "from": "docs/spec/_source/components.json",
@@ -1203,7 +1203,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/05-07-design.md",
-   "count": 120
+   "count": 135
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1368,7 +1368,7 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/05-07-design.md",
-   "count": 28
+   "count": 31
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1777,7 +1777,7 @@
    "BO": 5,
    "CA": 7,
    "CE": 27,
-   "CP": 52,
+   "CP": 53,
    "CS": 4,
    "EG": 8,
    "FT": 5,
@@ -1804,13 +1804,13 @@
    "RV": 6,
    "SD": 5,
    "SF": 18,
-   "SS": 6,
+   "SS": 9,
    "SU": 3,
    "TR": 3,
    "TW": 3,
    "UD": 6,
-   "UF": 274,
-   "UT": 22,
+   "UF": 275,
+   "UT": 23,
    "VM": 31,
    "WS": 7
   },
@@ -1850,7 +1850,7 @@
    "PR": 50
   },
   "docs/spec/_source/published-entries.json": {
-   "PI": 52
+   "PI": 53
   },
   "docs/spec/_source/settings.json": {
    "S": 540
