@@ -36,6 +36,7 @@ export type ScreenWindowsTableEvent = EventOf<(typeof SCREEN_WINDOWS_TABLE_EVENT
 
 // Why: the table says every window cell; only the root cell of helpEntryPressed needs a part, which copies the screen language into the help language (S-434).
 // The parts are built from the tools (guards, shared steps), because this file reads no value of screen-values.ts.
+// Spec: T-280, SV-2, SJ-3, FR-036, FR-038, WB-1, IMPS-1189, HN-5, S-434
 /** @purity pure */
 export function screenWindowsPartsOf(_tools: ScreenFileTools): TablePartsFor<ScreenValuesTableParts, ScreenWindowsTableEvent> {
   return {
