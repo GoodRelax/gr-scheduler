@@ -10,7 +10,7 @@ import {
   type SessionEvent,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { emptyFileFlowValues } from '../../src/use-case/advance-screen-session/file-flow-values'
-import { NO_EFFECTS } from '../../src/use-case/advance-screen-session/session-step'
+import { NO_EFFECTS } from '../../src/use-case/step-by-table/step-by-table'
 import { branchHolds } from './guard-language'
 import { readStateMachineView } from './state-machine-manuscript'
 

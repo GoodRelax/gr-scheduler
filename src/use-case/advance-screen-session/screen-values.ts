@@ -19,7 +19,7 @@ import {
   type TableWindowName,
 } from '../edit-document/edit-document'
 import { calendarDraftRefusalsOf, type CalendarDraft, type CalendarDraftRefusal } from './calendar-draft'
-import { NO_EFFECTS, unchanged, type Step } from './session-step'
+import { NO_EFFECTS, unchanged, type Step } from '../step-by-table/step-by-table'
 import { textEntrySurfaceHandlersOf } from './text-entry-surfaces'
 
 export interface PropertiesSubject {

@@ -5,7 +5,7 @@
 // @purity    pure
 
 import type { EventOf, ScreenStep, ScreenValues, ScreenValuesEffect } from './screen-values'
-import { unchanged } from './session-step'
+import { unchanged } from '../step-by-table/step-by-table'
 
 type TextEntryEventType =
   | 'watermarkEntryPressed' | 'watermarkUnlockAnswered' | 'watermarkUnlockMatched' | 'watermarkUnlockMismatched'
