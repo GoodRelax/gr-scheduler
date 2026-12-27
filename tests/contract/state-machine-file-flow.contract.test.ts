@@ -493,7 +493,8 @@ describe('SS-5: screen, notices and gesture events leave the fileFlow region at 
 })
 
 describe('SF-3 (T-290): the one landing the generated sweep does not reach (the safety net before the hand-written ifs move into a table)', () => {
-  // Spec: T-290 fileOperationStateMachine / unsavedEditsStateMachine x documentOpenLanded [hasAnythingToReport] -> raiseFlowSurface U-62 (FR-023, MG-14)
+  // Spec: T-290, FR-023, MG-14, U-62
+  // Why: the row is fileOperationStateMachine / unsavedEditsStateMachine x documentOpenLanded [hasAnythingToReport] -> raiseFlowSurface U-62.
   // Why: a landing that carries the very lists the region already holds moves no axis and no carried value (SF-3), yet the report surface is still raised.
   it('FR-023: a landing that reports the lists already held keeps the same fileFlow reference and still raises U-62', () => {
     const dropped = ['Task A']
