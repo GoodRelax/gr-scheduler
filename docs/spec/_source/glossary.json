@@ -41271,8 +41271,8 @@
     "ja": "ScheduleGeometry"
    },
    "definition": {
-    "en": "The points of everything drawn: task bars, baseline outlines, dependency lines, the Progress Line, the Status Line and more.",
-    "ja": "描くものすべての点。タスクのバー、変更前予定輪郭、依存線、イナズマ線、基準日線など。"
+    "en": "The component that builds the shapes of everything drawn (task bars, baseline outlines, dependency lines, the Progress Line, the Status Line and more) from the DocumentLayout without reading the view place; the type of the same name holds those shapes, and the picture of one frame is DrawnGeometry (PI-6).",
+    "ja": "描くものすべての形（タスクのバー、変更前予定輪郭、依存線、イナズマ線、基準日線など）を、表示位置を読まずに DocumentLayout から組むコンポーネント。同じ名の型がその形を持ち、1 つのフレームの絵は DrawnGeometry である（PI-6）。"
    },
    "xGroup": "entityComponents",
    "xParent": "layoutEngine",
@@ -41288,8 +41288,25 @@
     "ja": "ScheduleLayout"
    },
    "definition": {
-    "en": "The layout of the schedule: the pixels per day, the ruler tier, the origin, and the placement of the task groups.",
-    "ja": "スケジュールの配置。1 日のピクセル数、目盛の段、原点、タスクグループの置き方。"
+    "en": "The component that lays out the schedule: the time axis, the label width estimates, the placement of the task groups, the levels of detail and the fit (CP-5). It makes the DocumentLayout and moves it to the view place.",
+    "ja": "スケジュールを割り付けるコンポーネント。時間軸、ラベル幅の概算、タスクグループの置き方、詳細度、全体表示を受け持つ（CP-5）。DocumentLayout を作り、表示位置へ動かす。"
+   },
+   "xGroup": "entityComponents",
+   "xParent": "layoutEngine",
+   "xUses": [
+    "src",
+    "spec"
+   ]
+  },
+  {
+   "key": "documentLayout",
+   "label": {
+    "en": "DocumentLayout",
+    "ja": "DocumentLayout"
+   },
+   "definition": {
+    "en": "The layout of the whole document in the coordinates of the document, made by documentLayoutOf without reading the view place: the pixels per day, the ruler tier, the origin, and the placement of the task groups and the tasks. GRS keeps it while only the view place changes (CE-1, IMPS-2051).",
+    "ja": "文書全体の割り付けを、表示位置を読まずに文書の座標で documentLayoutOf が作った物。1 日のピクセル数、目盛の段、原点、タスクグループとタスクの置き場を持つ。表示位置だけが変わるあいだ、GRS は使い続ける（CE-1、IMPS-2051）。"
    },
    "xGroup": "entityComponents",
    "xParent": "layoutEngine",
