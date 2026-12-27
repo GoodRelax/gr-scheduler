@@ -86,7 +86,7 @@ test.describe(`HS-11 (MUST): ${HS_11.slice(-40)}`, () => {
     await page.waitForTimeout(2_100)
     const viaAgent = await page.evaluate(async () => {
       const answer = (await (window as any).grSchedulerAgentApi.exportEmbeddedHtml()) as unknown
-      return typeof answer === 'string' ? answer : String((answer as { value?: unknown }).value ?? '')
+      return typeof answer === 'string' ? answer : String((answer as { exportedContent?: unknown }).exportedContent ?? '')
     })
     expect(lastStampOf(viaAgent), 'the Agent API path (AM-15)').toBe(shown)
   })

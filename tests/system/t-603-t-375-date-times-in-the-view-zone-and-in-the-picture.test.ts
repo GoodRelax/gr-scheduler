@@ -68,7 +68,7 @@ test.describe('T-603 / T-375 -- shown date-times on the shipped build', () => {
       const compared = await page.evaluate(() => {
         const exported = (window as any).grSchedulerAgentApi.exportSvg()
         if (!exported.isAccepted) return { error: JSON.stringify(exported.refusal) }
-        const picture = new DOMParser().parseFromString(exported.value, 'image/svg+xml')
+        const picture = new DOMParser().parseFromString(exported.exportedContent, 'image/svg+xml')
         const shape = (text: string): string => text.replace(/\d+/g, '9')
         const pictureTexts = [...picture.querySelectorAll('text')].map((one) => one.textContent ?? '')
         const screenLabel = document.querySelector('[data-figure="task-1-label"]')?.textContent ?? ''

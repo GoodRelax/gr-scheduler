@@ -506,7 +506,8 @@ async function drawnIn(page: Page, svg: string): Promise<Drawn[]> {
   return page.evaluate((markup: string) => {
     const holder = document.createElement('div')
     holder.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden'
-    holder.innerHTML = markup
+    // Why: the picture is read as the XML it is saved as; the HTML parser leaves an SVG at IX-18's <meta> and drops the rest out of it.
+    holder.appendChild(document.importNode(new DOMParser().parseFromString(markup, 'image/svg+xml').documentElement, true))
     document.body.appendChild(holder)
     const root = holder.querySelector('svg') as SVGSVGElement
     const clock = /[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z?/g

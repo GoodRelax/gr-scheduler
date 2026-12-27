@@ -26,14 +26,14 @@ const readIn = async (browser: Browser, timezoneId: string): Promise<Reading> =>
     await settle(page)
     expect((await readDocument(page)).scheduleData.tasks.length, 'premise: one Task').toBe(1)
     const stamps = await page.evaluate(() => [...document.querySelectorAll('[data-role="Watermark"] text')].map((one) => one.textContent ?? ''))
-    const exported = (await page.evaluate(() => (window as any).grSchedulerAgentApi.exportMspdi())) as { isAccepted: boolean; value: string }
+    const exported = (await page.evaluate(() => (window as any).grSchedulerAgentApi.exportMspdi())) as { isAccepted: boolean; exportedContent: string }
     expect(exported.isAccepted, 'premise: the MSPDI is exported').toBe(true)
-    const task = /<Task>[\s\S]*?<\/Task>/.exec(exported.value.replace(/<Task>\s*<UID>0<\/UID>[\s\S]*?<\/Task>/, ''))?.[0] ?? ''
+    const task = /<Task>[\s\S]*?<\/Task>/.exec(exported.exportedContent.replace(/<Task>\s*<UID>0<\/UID>[\s\S]*?<\/Task>/, ''))?.[0] ?? ''
     return {
       stamps,
       start: /<Start>([^<]*)<\/Start>/.exec(task)?.[1] ?? null,
       finish: /<Finish>([^<]*)<\/Finish>/.exec(task)?.[1] ?? null,
-      zoned: [...exported.value.matchAll(/>(\d{4}-\d\d-\d\dT(?:\d\d[:]){2}\d\d(?:Z|[+-]\d\d[:]\d\d))</g)].map((one) => one[1]!),
+      zoned: [...exported.exportedContent.matchAll(/>(\d{4}-\d\d-\d\dT(?:\d\d[:]){2}\d\d(?:Z|[+-]\d\d[:]\d\d))</g)].map((one) => one[1]!),
     }
   } finally {
     await context.close()

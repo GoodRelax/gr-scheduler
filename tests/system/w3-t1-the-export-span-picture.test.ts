@@ -67,7 +67,7 @@ async function stageWith(rows: number, settings: Readonly<Record<string, unknown
 async function pictureOf(page: Page): Promise<string> {
   const answer = await exportSvgOf(page)
   expect(answer.isAccepted, 'AM-13 answers a picture').toBe(true)
-  return String(answer.value)
+  return String(answer.exportedContent)
 }
 
 // Why: the watermark carries the clock and the clip paths carry a fresh id per drawing; neither is the picture.
@@ -113,7 +113,9 @@ async function screenTaskGroupPitch(page: Page): Promise<number> {
       .filter((box) => box.height > 0)
       .map((box) => box.top)
       .sort((a, b) => a - b)
-    return (tops[1] ?? NaN) - (tops[0] ?? NaN)
+    // Why: a zoom pressed like a person (ZE-9) can leave the top task group cut by the lanes' top edge, so the pitch is the median step, not the first.
+    const steps = tops.slice(1).map((top, index) => top - (tops[index] ?? NaN)).sort((a, b) => a - b)
+    return steps[Math.floor(steps.length / 2)] ?? NaN
   })
 }
 
@@ -156,7 +158,9 @@ test.describe('FR-025 the export span picture on the shipped build', () => {
       const first = await pictureOf(opened.page)
       const pictured = (textYOf(first, 'Row 02') ?? NaN) - (textYOf(first, 'Row 01') ?? NaN)
       expect(pictured).toBeCloseTo(pitchAtOne, 1)
-      await applyCommandsOf(opened.page, [{ type: 'editDocumentSettings', set: { dayWidthPx: 3.75, verticalZoom: { ratio: 2 } } }])
+      expect((await applyCommandsOf(opened.page, [{ type: 'editDocumentSettings', set: { dayWidthPx: 3.75 } }])).isAccepted, 'premise: the day width is set').toBe(true)
+      // Why: Agent API 2.0.0 moves the vertical ratio by verticalZoomTo (CM-119), sent alone in its batch, not by editDocumentSettings.
+      expect((await applyCommandsOf(opened.page, [{ type: 'verticalZoomTo', targetRatio: 2 }])).isAccepted, 'premise: the vertical ratio is set').toBe(true)
       await settle(opened.page)
       const pitchAtTwo = await screenTaskGroupPitch(opened.page)
       expect(pitchAtTwo, 'premise: the screen task groups grew with the zoom').toBeGreaterThan(pitchAtOne * 1.5)

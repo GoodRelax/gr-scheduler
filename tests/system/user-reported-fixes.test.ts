@@ -740,7 +740,7 @@ async function dividerColorsOnBothSides(
     const named = opened.documentSettings?.themeHue
     const hue = typeof named === 'string' ? (asked.hues[named] ?? null) : null
     const written = (picture as () => unknown).call(api) as
-      | { isAccepted: true; value: string }
+      | { isAccepted: true; exportedContent: string }
       | { isAccepted: false; refusal: unknown }
     if (!written.isAccepted) {
       return { refusal: `${asked.picture} refused: ${JSON.stringify(written.refusal)}`, ...empty }
@@ -750,7 +750,7 @@ async function dividerColorsOnBothSides(
     if (canvas === null) return { refusal: `no ${asked.canvas} on the screen`, ...empty }
     const canvasBox = canvas.getBoundingClientRect()
     const screenWidth = Math.max(1, canvasBox.x + canvasBox.width)
-    const drawn = new DOMParser().parseFromString(written.value, 'image/svg+xml')
+    const drawn = new DOMParser().parseFromString(written.exportedContent, 'image/svg+xml')
     const ratio = Number(drawn.documentElement.getAttribute('width')) / screenWidth
     if (!Number.isFinite(ratio) || ratio <= 0) {
       return { refusal: `the picture states no width this case can shrink by`, ...empty }
@@ -889,7 +889,7 @@ async function versionReadings(
         return { refusal: `the Agent API published neither ${asked.greatest} nor ${asked.json}`, ...empty }
       }
       const written = (json as () => unknown).call(api) as
-        | { isAccepted: true; value: string }
+        | { isAccepted: true; exportedContent: string }
         | { isAccepted: false; refusal: unknown }
       if (!written.isAccepted) {
         return { refusal: `${asked.json} refused: ${JSON.stringify(written.refusal)}`, ...empty }
@@ -903,7 +903,7 @@ async function versionReadings(
       if (typeof codec.documentFromJson !== 'function') {
         return { refusal: `${asked.module} publishes no documentFromJson`, ...empty, greatest }
       }
-      const parsed = JSON.parse(written.value) as Record<string, unknown>
+      const parsed = JSON.parse(written.exportedContent) as Record<string, unknown>
       const own = typeof parsed.grsJsonVersion === 'string' ? parsed.grsJsonVersion : ''
       const [major, minor] = greatest.split('.').map(Number)
       const later = `${String(major)}.${String(Number(minor) + 1)}.0`
@@ -916,7 +916,7 @@ async function versionReadings(
         greatest,
         own,
         later,
-        asWritten: reading(written.value),
+        asWritten: reading(written.exportedContent),
         ahead: reading(JSON.stringify({ ...parsed, grsJsonVersion: later })),
       }
     },

@@ -198,8 +198,8 @@ const openTask = async (uid: number): Promise<void> => {
 const selection = (): Promise<{ kinds: string[]; ids: string[] }> =>
   page.evaluate(() => {
     const held = (window as any).grSchedulerAgentApi.readSelection()
-    const items = (held.items ?? []) as Array<Record<string, unknown>>
-    return { kinds: items.map((one) => String(one['kind'])), ids: items.map((one) => String(one['uid'] ?? one['id'] ?? one['taskUid'] ?? '')) }
+    const items = (held.selectedItems ?? []) as Array<Record<string, unknown>>
+    return { kinds: items.map((one) => String(one['type'])), ids: items.map((one) => String(one['taskUid'] ?? one['commentBoxId'] ?? one['highlightBoxId'] ?? '')) }
   })
 
 // Why: the line is pressed with the panel already shown, so the panel follows the selection rather than opening on it.

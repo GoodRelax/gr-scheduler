@@ -12,7 +12,7 @@ type Outcome = {
   stamp?: Record<string, unknown>
   createdUids?: number[]
   pendingQuestion?: string
-  value?: unknown
+  exportedContent?: unknown
   refusal?: { reason: string; stamp?: unknown; documentFaults?: unknown[]; commandRefusals?: Array<{ reason: string }> }
 }
 type Doc = { grsJsonVersion: string; documentSettings: Record<string, unknown>; documentStamp: Record<string, unknown>; scheduleData: Record<string, any> }
@@ -164,7 +164,7 @@ test.describe('B5 in-page Agent API on the template document', () => {
     expect(outcome.isAccepted, JSON.stringify(outcome.refusal ?? null)).toBe(true)
     const exported = (await call(page, 'exportJson')) as Outcome
     expect(exported.isAccepted).toBe(true)
-    const written = JSON.parse(String(exported.value))
+    const written = JSON.parse(String(exported.exportedContent))
     const writtenCalendar = (written.scheduleData.calendars as any[]).find((c) => c.uid === calendarUid)
     const row = (writtenCalendar.exceptions as any[]).find((e) => e.name === added.name)
     expect(row?.fromDate).toBe('2027-03-03T00:00:00')
@@ -215,21 +215,27 @@ test.describe('B5 in-page Agent API on the template document', () => {
   })
 
   // Spec: AM-25, AM-28, AV-16, AV-17, AV-18, T-331, T-347, T-371
-  test('DFC-3255: the three tables answer their columns with the row id, the on-screen names and the value type', async () => {
+  // Why: Agent API 2.0.0 (CR-919, JDG-3285) answers each column with the name GRS JSON stores it under, not the row id.
+  test('DFC-3255: the three tables answer their columns with the stored column name, the on-screen names and the value type', async () => {
     const search = (await call(page, 'readSearchRows', '', true, 0, 1)) as { columns: Array<Record<string, string>> }
     const report = (await call(page, 'readTableRows', 'delayDiagnosisReport', '', true, 0, 1)) as { columns: Array<Record<string, string>> }
     const resources = (await call(page, 'readTableRows', 'resourceList', '', true, 0, 1)) as { columns: Array<Record<string, string>> }
-    for (const [table, columns, prefix] of [['search', search.columns, 'SQ'], ['report', report.columns, 'DT'], ['resources', resources.columns, 'RQ']] as const) {
+    const storedNames = {
+      search: ['taskName', 'resourceNames', 'start', 'finish', 'progressStatus', 'taskGroupPath', 'isChecked', 'percentComplete', 'actualStart', 'actualFinish', 'taskType'],
+      report: ['diagnosisStatus', 'resourceNames', 'percentComplete', 'taskName', 'planDates', 'actualDates', 'diagnosisReason', 'isChecked', 'taskType', 'estimatedFinish'],
+      resources: ['isChecked', 'resourceName', 'resourceSelectionStatus', 'assignedTaskCount', 'assignedTaskNames'],
+    }
+    for (const [table, columns] of [['search', search.columns], ['report', report.columns], ['resources', resources.columns]] as const) {
       expect(columns.length, table).toBeGreaterThan(0)
       for (const column of columns) {
-        expect(column.key, table).toMatch(new RegExp('^' + prefix + '-\\d+[a-z]?$'))
-        expect(column.ja?.length ?? 0, table + ' ' + column.key).toBeGreaterThan(0)
-        expect(column.en?.length ?? 0, table + ' ' + column.key).toBeGreaterThan(0)
-        expect(['text', 'date'], table + ' ' + column.key).toContain(column.valueType)
+        expect(storedNames[table], table).toContain(column.columnKey)
+        expect(column.ja?.length ?? 0, table + ' ' + column.columnKey).toBeGreaterThan(0)
+        expect(column.en?.length ?? 0, table + ' ' + column.columnKey).toBeGreaterThan(0)
+        expect(['text', 'date'], table + ' ' + column.columnKey).toContain(column.valueType)
       }
     }
-    const dateKeys = search.columns.filter((c) => c.valueType === 'date').map((c) => c.key).sort()
-    expect(dateKeys).toEqual(['SQ-12', 'SQ-13', 'SQ-3', 'SQ-4'])
+    const dateKeys = search.columns.filter((c) => c.valueType === 'date').map((c) => c.columnKey).sort()
+    expect(dateKeys).toEqual(['actualFinish', 'actualStart', 'finish', 'start'])
   })
 
   // Spec: AM-28, AV-18, AV-19, AV-20, T-371, CM-112
@@ -237,15 +243,15 @@ test.describe('B5 in-page Agent API on the template document', () => {
     const all = (await call(page, 'readTableRows', 'resourceList', '', true, 0, 100)) as any
     expect(all.isAccepted).toBe(true)
     expect(all.table).toBe('resourceList')
-    const keys = (all.columns as any[]).map((c) => c.key)
+    const keys = (all.columns as any[]).map((c) => c.columnKey)
     expect(all.rows.length).toBeGreaterThan(1)
     for (const row of all.rows as any[]) {
-      expect(typeof row.key === 'number' || row.key === 'unassigned', String(row.key)).toBe(true)
-      expect((row.cells as any[]).map((c) => c.column)).toEqual(keys)
+      expect(typeof row.rowKey === 'number' || row.rowKey === 'unassigned', String(row.rowKey)).toBe(true)
+      expect((row.cells as any[]).map((c) => c.columnKey)).toEqual(keys)
     }
-    const nameColumn = (all.columns as any[]).find((c) => c.en === 'Resource')?.key ?? 'RQ-2'
-    const nameOf = (row: any): string => (row.cells as any[]).find((c) => c.column === nameColumn)?.text
-    const hidden = nameOf((all.rows as any[]).find((r) => typeof r.key === 'number'))
+    const nameColumn = (all.columns as any[]).find((c) => c.en === 'Resource')?.columnKey ?? 'resourceName'
+    const nameOf = (row: any): string => (row.cells as any[]).find((c) => c.columnKey === nameColumn)?.text
+    const hidden = nameOf((all.rows as any[]).find((r) => typeof r.rowKey === 'number'))
     const outcome = await apply(page, [{ type: 'editTableWindow', tableWindow: 'resourceListWindow', set: { columnFilters: [{ type: 'values', column: 'resourceName', hiddenValues: [hidden], isBlankHidden: false }] } }])
     expect(outcome.isAccepted, JSON.stringify(outcome.refusal ?? null)).toBe(true)
     const filtered = (await call(page, 'readTableRows', 'resourceList', '', true, 0, 100)) as any
@@ -267,9 +273,9 @@ test.describe('B5 in-page Agent API on the template document', () => {
     const rows = (await call(page, 'readSearchRows', '', true, 0, 100)) as any
     expect(rows.taskRowCount).toBeGreaterThan(0)
     expect(rows.taskRowCount).toBeLessThan(unfiltered.taskRowCount)
-    const days = (rows.taskRows as any[]).map((r) => String(r.plannedStart).slice(0, 10))
+    const days = (rows.taskRows as any[]).map((r) => String(r.start).slice(0, 10))
     for (const day of days) expect(day >= '2027-01-01' && day <= '2027-03-31', day).toBe(true)
-    const starts = (rows.taskRows as any[]).map((r) => String(r.plannedStart))
+    const starts = (rows.taskRows as any[]).map((r) => String(r.start))
     expect(starts).toEqual([...starts].sort().reverse())
   })
 
@@ -293,7 +299,7 @@ test.describe('B5 in-page Agent API on the template document', () => {
 
   // Spec: AM-8, OP-3, OP-16, FR-022, IMPS-905, AG-12, AV-15, U-56, U-61
   test('DFC-614: importDocument from the Agent API asks the three choices, and merge raises the Difference Review', async () => {
-    const exported = (await call(page, 'importDocument', { text: String(((await call(page, 'exportJson')) as Outcome).value) }).then(
+    const exported = (await call(page, 'importDocument', { grsJsonText: String(((await call(page, 'exportJson')) as Outcome).exportedContent) }).then(
       (v) => v,
       (e) => ({ isAccepted: false, refusal: { reason: String(e) } }),
     )) as Outcome
@@ -338,7 +344,7 @@ test.describe('B5 in-page Agent API on the template document', () => {
     await page.waitForTimeout(2_100)
     const answer = (await call(page, 'exportEmbeddedHtml')) as Outcome
     expect(answer.isAccepted).toBe(true)
-    expect(lastSavedAtOf(String(answer.value))).toBe(shown)
+    expect(lastSavedAtOf(String(answer.exportedContent))).toBe(shown)
   })
 
   // Spec: AM-3, AG-2, AV-3

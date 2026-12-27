@@ -26,7 +26,7 @@ test('SCN-9 SCN-10 SCN-13 UC-003 edit the attributes of a task (FR-072, T-016, F
     await page.mouse.dblclick(plan.x + plan.w / 2, plan.y + plan.h / 2)
     await settle(page)
     const selection = await page.evaluate(() => (window as any).grSchedulerAgentApi.readSelection())
-    expect(selection.items).toEqual([{ kind: 'task', uid: TASK }])
+    expect(selection.selectedItems).toEqual([{ type: 'task', taskUid: TASK }])
     await page.keyboard.press('Escape')
     await settle(page)
   })
