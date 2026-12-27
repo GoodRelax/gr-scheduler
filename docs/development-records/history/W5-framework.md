@@ -1191,7 +1191,6 @@ CR-212  05 の 1 文   FR-031 の「保存形」を「詰めた GRS JSON」と�
 | UF-163 | `frame-clock-wakes.ts` | 内部 | non-pure |  | 🔧 実装済 |
 | UF-164 | `field-entry.ts` | 内部 | non-pure |  | 🔧 実装済 |
 | UF-165 | `document-file-flow.ts` | 内部 | non-pure |  | 🔧 実装済 |
-| UF-243 | `document-intake.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-166 | `watermark-unlock.ts` | 内部 | non-pure |  | 🔧 実装済 |
 | UF-167 | `task-group-band-ceiling-cache.ts` | 内部 | non-pure |  | 🔧 実装済 |
 | UF-168 | `copy-and-paste.ts` | 内部 | non-pure |  | 🔧 実装済 |
@@ -1203,7 +1202,7 @@ CR-212  05 の 1 文   FR-031 の「保存形」を「詰めた GRS JSON」と�
 | UF-198 | `shown-tasks-hold.ts` | 内部 | non-pure |  | 🔧 実装済 |
 | UF-223 | `page-log.ts` | 内部 | non-pure |  | 🔧 実装済 |
 | UF-224 | `clock-readers.ts` | 内部 | semi-pure-mutable |  | 🔧 実装済（`CR-578` の波 W1） |
-| UF-225 | `outcome-notices-and-questions.ts` | 内部 | pure |  | 🔧 実装済（`CR-578` の波 W1） |
+| UF-225 | `outcome-notices-and-questions.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W1。`CR-921` の波 2a が理由と問いの選び方を `UF-288` へ移した） |
 | UF-227 | `tool-windows-hold.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W2） |
 | UF-228 | `search-hit-jump.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W2） |
 | UF-229 | `task-group-grab-scroll.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W2） |
@@ -1220,7 +1219,7 @@ CR-212  05 の 1 文   FR-031 の「保存形」を「詰めた GRS JSON」と�
 | UF-240 | `frame-run.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W9a） |
 | UF-241 | `export-scene.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W9b） |
 | UF-206 | `beneath-picture-hold.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-740`） |
-| UF-277 | `document-open-flow.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-920` の波 C1 —— 帯か小数秒を持つ日付の値で開くのを断る判定と、その値の保持。波 C3 —— 断った MSPDI の値の保持と、開いた後の知らせ。`CR-921` の波 2a が `document-file-flow.ts` から割る分はこれから） |
+| UF-277 | `document-open-flow.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-920` の波 C1 —— 帯か小数秒を持つ日付の値で開くのを断る判定と、その値の保持。波 C3 —— 断った MSPDI の値の保持と、開いた後の知らせ。`CR-921` の波 2a —— `document-file-flow.ts` から開く流れを、`document-intake.ts` から使えない日付の落としと日時の換算を移した） |
 
 ---
 

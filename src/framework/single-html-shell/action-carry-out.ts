@@ -28,6 +28,8 @@ import {
   commandFromInput,
   type InputAction,
   type PointerInput,
+  NOTICE_REASON_OF_SPENT_ENTRANCE,
+  changeQuestionRaisedBy,
 } from '../../adapter/input-command-translator/input-command-translator'
 import {
   displayLanguageOf,
@@ -58,14 +60,12 @@ import { readInstantOfWrite, readLocalMoment, readSystemStandardTimeZone } from 
 import {
   COPY_REFUSED_REASON,
   NOTHING_TO_DO_REASON,
-  NOTICE_REASON_OF_SPENT_ENTRANCE,
   PICTURE_COPIED_REASON,
   PROMPT_COPIED_REASON,
   SEAM_ABSENT_REASON,
   STACK_SAFETY_CAP_REASON,
-  changeQuestionRaisedBy,
   discardQuestionOf,
-} from './outcome-notices-and-questions'
+} from '../../use-case/advance-screen-session/advance-screen-session'
 import type { FrameLoopParts, FrameValues } from './frame-loop'
 import { downloadPageAddress } from '../../adapter/screen-renderer/screen-renderer'
 import { relayPageAddressOf } from './agent-api-relay-link'
@@ -226,7 +226,7 @@ export function carryOutOwedAction(parts: FrameLoopParts, owedAction: FileFlowOw
 // Spec: FR-095, SK-25, IC-98
 /** @purity non-pure */
 export function askToStartNewDocument(parts: FrameLoopParts, frame: FrameValues | null): void {
-  parts.sendToSession({ type: 'newDocumentEntryPressed', question: discardQuestionOf(parts.readHeld().document) }, frame)
+  parts.sendToSession({ type: 'newDocumentEntryPressed', question: discardQuestionOf(parts.readHeld().document.scheduleData.project?.title ?? null) }, frame)
 }
 
 // Spec: IMPS-965, IMPS-966, IMPS-962, IMPS-963, IX-6, IMPS-1959, IMPS-1112, IMPS-1113, TC-8, IMPS-1810

@@ -16,9 +16,9 @@ what this reading does not see.
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 222 | 1477 | 2 | 0 | 0 | 0 |
-| `unit` | TS-6 | - | 323 | 5357 | 0 | 1 | 2 | 0 |
+| `unit` | TS-6 | - | 325 | 5364 | 0 | 1 | 2 | 0 |
 | `use-case` | TS-1 | VT-1 | 23 | 35 | 0 | 0 | 0 | 0 |
-| **all** | | | 1184 | 14725 | 12 | 1 | 14 | 4 |
+| **all** | | | 1186 | 14732 | 12 | 1 | 14 | 4 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -73,12 +73,12 @@ named either way: 9 of 12.
 | `tests/system/every-shown-control-is-pressable-in-every-state-moving-the-view.test.ts` | (title computed at run time) | none |
 | `tests/system/every-shown-control-is-pressable-in-every-state.test.ts` | (title computed at run time) | none |
 
-## 6. The unit files kept for now (323) -- listing only
+## 6. The unit files kept for now (325) -- listing only
 
 Re-sorting them waits for the change-request organization (handoff 2026-09-26). "Imports"
 are the callables the file imports by name from `src/`, each with the `@purity` tag above
 its declaration. "UO-1 would omit" marks a file whose every such import is tagged `pure` /
-`semi-pure-immutable` (rule 04 table UO, row UO-1): 67 of 323.
+`semi-pure-immutable` (rule 04 table UO, row UO-1): 67 of 325.
 
 | file | imports from src/ (tag) | UO-1 would omit | ties |
 | --- | --- | --- | --- |
@@ -350,6 +350,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/uf-123-session-effects.test.ts` | runSessionEffects (non-pure), unwiredEffect (pure) | - | FR-088, FR-156, FR-157, T-280, T-286, T-289, T-290, T-292, T-293 |
 | `tests/unit/uf-161-an-unmoved-view-hands-back-the-same-settings.test.ts` | heldViewPlaceOf (non-pure), isSameSettingsApartFrom (pure), regionsFromScreen (pure) | - | 3 rows |
 | `tests/unit/uf-165-png-or-notice.test.ts` | pngOrNotice (non-pure) | - | FR-025, FR-080, T-233 |
+| `tests/unit/uf-165-tell-unlisted.test.ts` | tellUnlisted (non-pure) | - | 2 rows |
 | `tests/unit/uf-185-uf-188-relay-page-side.test.ts` | answerRelayedCall (non-pure) | - | T-107 |
 | `tests/unit/uf-188-agent-api-relay-wiring.test.ts` | agentApiRelayLinkOf (non-pure), wireAgentApiRelayLink (non-pure) | - | T-077 |
 | `tests/unit/uf-188-relay-connection-dialog-hands.test.ts` | advanceScreenSession (pure), answerRelayConnection (non-pure), openSurfaceNameIn (pure), relayConnectionOf (non-pure), relayLinkSlotOf (non-pure) | - | 5 rows |
@@ -377,6 +378,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/uf-275-table-window-grid.test.ts` | glyphElement (non-pure), measureDefaultColumnWidths (non-pure), rowsPlaced (non-pure), rowsRewritten (non-pure), searchTableElement (non-pure), statusGlyphSvg (pure), unmeasuredSizing (pure) | - | 5 rows |
 | `tests/unit/uf-276-table-window-reading.test.ts` | redrawInPlace (non-pure), searchTableElement (non-pure), tableWindowPartAt (semi-pure-mutable), unmeasuredSizing (pure) | - | 8 rows |
 | `tests/unit/uf-277-converted-within-range.test.ts` | blankTaskStyle (pure), convertedWithinRange (non-pure), settingsLimitsOf (semi-pure-mutable) | - | FR-341 |
+| `tests/unit/uf-277-reopen-document-into-hold.test.ts` | reopenDocumentIntoHold (non-pure) | - | 2 rows |
 | `tests/unit/uf-277-tell-opened-reading.test.ts` | tellOpenedReading (non-pure) | - | 3 rows |
 | `tests/unit/uf-278-assignee-choice.test.ts` | assigneeDropdownElements (non-pure), fieldMarksOf (pure) | - | 6 rows |
 | `tests/unit/uf-279-two-line-choice.test.ts` | fieldMarksOf (pure), markControl (non-pure), twoLineChoiceElement (non-pure) | - | FR-156, T-376 |
@@ -1516,6 +1518,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/uf-123-session-effects.test.ts` | 10 | FR-088, FR-156, FR-157 | - | T-280, T-286, T-289, T-290, T-292, T-293 | AG-14, DC-9, SD-5, UF-123 | - | - | - | - |
 | `tests/unit/uf-161-an-unmoved-view-hands-back-the-same-settings.test.ts` | 6 | - | - | - | CE-3, OP-10, UF-161 | - | - | - | - |
 | `tests/unit/uf-165-png-or-notice.test.ts` | 6 | FR-025, FR-080 | - | T-233 | IO-4, IO-6, RS-42, RS-43, S-81, S-217, UF-165 | - | - | - | - |
+| `tests/unit/uf-165-tell-unlisted.test.ts` | 4 | - | - | - | RS-15, UF-165 | - | - | - | - |
 | `tests/unit/uf-185-uf-188-relay-page-side.test.ts` | 15 | - | - | T-107 | AG-9a, AG-12, AM-25, ED-2, UF-185, UF-188 | - | - | - | - |
 | `tests/unit/uf-188-agent-api-relay-wiring.test.ts` | 7 | - | - | T-077 | AG-12, AG-14, RS-107, UF-188 | - | - | - | - |
 | `tests/unit/uf-188-relay-connection-dialog-hands.test.ts` | 11 | - | - | - | AG-14, RS-99, RS-100, U-69, UF-188 | - | - | - | - |
@@ -1543,6 +1546,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/uf-275-table-window-grid.test.ts` | 9 | - | - | - | RW-9, SQ-5, SV-18, UF-182, UF-275 | - | - | - | - |
 | `tests/unit/uf-276-table-window-reading.test.ts` | 8 | - | - | - | IC-122, IF-9, SJ-1, SV-5, SV-7, SV-10, SV-18, UF-276 | - | - | - | - |
 | `tests/unit/uf-277-converted-within-range.test.ts` | 3 | FR-341 | - | - | RS-50, UF-277 | - | - | - | - |
+| `tests/unit/uf-277-reopen-document-into-hold.test.ts` | 3 | - | - | - | OP-13, UF-277 | - | - | - | - |
 | `tests/unit/uf-277-tell-opened-reading.test.ts` | 9 | - | - | - | RS-63, RS-110, UF-277 | - | - | - | - |
 | `tests/unit/uf-278-assignee-choice.test.ts` | 7 | - | - | - | AS-1, AS-5, AS-7, AS-10, PR-16, UF-278 | - | - | - | - |
 | `tests/unit/uf-279-two-line-choice.test.ts` | 9 | FR-156 | - | T-376 | AS-5, FO-14, FO-15, MH-1, MH-2, PR-8, UF-106, UF-279 | - | - | - | - |

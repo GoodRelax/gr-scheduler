@@ -24,6 +24,13 @@ export type {
   EmbeddedHtmlReading,
 } from './embedded-html-codec'
 
+export { exportedText, projectIdentityFromText, savedDocumentText, writtenVersions } from './saved-file-encoding'
+export type { ExportedText, WriteMoment } from './saved-file-encoding'
+
+export { decodedDocument, startupChoiceAsRead } from './opened-file-decoding'
+export type { BrokenIntake, DecodedIntake, RefusedIntake, UnreadableMspdi } from './opened-file-decoding'
+export type { UnusableMspdiValue } from './mspdi-xml'
+
 export type ExchangeFormat = 'grsJson' | 'mspdi' | 'singleHtml'
 
 export type FormatMismatch = 'extension' | 'firstCharacter' | 'both'

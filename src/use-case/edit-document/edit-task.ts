@@ -20,6 +20,7 @@ import {
 import type { EditResult, Refusal } from './edit-document'
 import {
   acceptedEdit,
+  editDocument,
   editedRecord,
   hyperlinkRefusals,
   isCommandDateTime,
@@ -32,7 +33,7 @@ import {
   withScheduleData,
 } from './edit-document'
 import { commentBoxesReleasedFrom, NO_DRAWN_TIPS, type DrawnTipLanePercents } from './edit-annotation'
-import { documentWithTableWindowsKept } from './edit-document-settings'
+import { documentWithTableWindowsKept, type SettingsLimits } from './edit-document-settings'
 import { taskGroupsReleasedFrom, tasksRankedByTheTaskGroupTree, wbsSubtreesOf } from './edit-task-group'
 import { repriced } from './percent-complete'
 import { createTask } from './task-create'
@@ -386,4 +387,24 @@ const TABLE_T108_ROWS: Readonly<Record<TaskCommandType, string>> = {
   cycleTaskProgressStatus: 'CM-15',
   moveTaskToTaskGroup: 'CM-19',
   editTaskStyle: 'CM-106',
+}
+
+// Spec: CD-1, IMPS-936, IMPS-2015
+/** @purity pure */
+export function withTaskSubtreesDropped(
+  incoming: Document,
+  droppedSeeds: ReadonlySet<number>,
+  limits: SettingsLimits,
+  defaultTaskGroupName: string,
+): { readonly document: Document; readonly droppedNames: readonly (string | null)[] } {
+  const tasks = listsOf(incoming.scheduleData).tasks
+  const lost = wbsSubtreesOf(tasks, droppedSeeds)
+  const droppedNames = tasks.filter((task) => lost.has(task.uid)).map((task) => task.name ?? null)
+  let document = incoming
+  for (const uid of droppedSeeds) {
+    if (!listsOf(document.scheduleData).tasks.some((one) => one.uid === uid)) continue
+    const result = editDocument(document, { type: 'deleteTask', taskUid: uid }, limits, defaultTaskGroupName)
+    if (result.ok) document = result.document
+  }
+  return { document, droppedNames }
 }

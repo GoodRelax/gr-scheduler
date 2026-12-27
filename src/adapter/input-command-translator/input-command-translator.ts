@@ -91,7 +91,15 @@ import {
   pointerMoveAssignment,
 } from './pointer-commands'
 export { isScrollPositionInForce, isSwallowedSecondPress } from './pointer-commands'
-export { type Armed, armedByEntry, ENTRY, guideCursorModeOfEntry, isTypedIntoSearchWord } from './icon-entry-commands'
+export {
+  type Armed,
+  armedByEntry,
+  changeQuestionRaisedBy,
+  ENTRY,
+  guideCursorModeOfEntry,
+  isTypedIntoSearchWord,
+  NOTICE_REASON_OF_SPENT_ENTRANCE,
+} from './icon-entry-commands'
 export {
   commentAnchorAt,
   dayAnchorAt,

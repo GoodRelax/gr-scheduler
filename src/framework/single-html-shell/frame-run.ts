@@ -38,6 +38,7 @@ import {
   type ScreenValues,
   type SearchPanelSession,
   type SessionEvent,
+  STACK_SAFETY_CAP_REASON,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import { watermarkOpenedByOf } from '../../use-case/show-confidential-schedule/show-confidential-schedule'
 import {
@@ -70,7 +71,6 @@ import { marqueeRect, tentativeDependencyOf } from './held-press-preview'
 import type { ResourceListWindow } from './resource-list-window'
 import { recordFrame } from './interaction-record'
 import { readInstantOfWrite } from './clock-readers'
-import { STACK_SAFETY_CAP_REASON } from './outcome-notices-and-questions'
 import { isSameScreenRegions, isSameSettingsApartFrom, type LentDocumentLayout } from './drawn-picture-hold'
 import { applyHeldZoomNotches } from './input-reception'
 import type { HeldShapes, ShownBeneathPicture } from './beneath-picture-hold'

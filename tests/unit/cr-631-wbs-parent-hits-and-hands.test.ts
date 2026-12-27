@@ -13,6 +13,7 @@ import {
   type InputContext,
   type PointerPress,
   type TranslatedInput,
+  NOTICE_REASON_OF_SPENT_ENTRANCE,
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import { parentTaskResolutionsOf } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection, selectionOfAll, type Selection } from '../../src/entity/document-model/selection/selection'
@@ -22,12 +23,9 @@ import {
   advanceScreenSession,
   emptyScreenSession,
   type ScreenSession,
+  noticeReasonOfRefusals,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { NOTICE_DISPLAY_OF_REASON } from '../../src/use-case/advance-screen-session/notice-values'
-import {
-  NOTICE_REASON_OF_SPENT_ENTRANCE,
-  noticeReasonOfRefusals,
-} from '../../src/framework/single-html-shell/outcome-notices-and-questions'
 import {
   arrowOf,
   barOf,
