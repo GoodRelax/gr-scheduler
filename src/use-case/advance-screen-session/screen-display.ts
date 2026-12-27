@@ -5,8 +5,7 @@
 // @purity    pure
 
 import type { EventOf, ScreenFileTools, ScreenStep, ScreenStepsByEvent, ScreenValues, ScreenValuesEvent, ScreenValuesTableParts } from './screen-values'
-import type { TablePartsFor } from '../step-by-table/step-by-table'
-import { unchanged } from '../step-by-table/session-step'
+import { type TablePartsFor, unchanged } from '../step-by-table/step-by-table'
 
 // Why: the events this file moves onto the shared step; screen-values.ts sends only these to stepByTable (empty until the file's PR).
 export const SCREEN_DISPLAY_TABLE_EVENTS = [] as const satisfies readonly ScreenValuesEvent['type'][]

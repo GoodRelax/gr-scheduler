@@ -5,8 +5,7 @@
 // @purity    pure
 
 import type { DelayDiagnosisDisplayState, EventOf, HelpDisplayShownState, ScreenFileTools, ScreenStep, ScreenStepsByEvent, ScreenValues, ScreenValuesEffect, ScreenValuesEvent, ScreenValuesTableParts, SearchPanelDisplayShownState, ToggleableWindowKey } from './screen-values'
-import type { TablePartsFor } from '../step-by-table/step-by-table'
-import { unchanged } from '../step-by-table/session-step'
+import { type TablePartsFor, unchanged } from '../step-by-table/step-by-table'
 
 type WindowShownKind = SearchPanelDisplayShownState['kind'] & HelpDisplayShownState['kind']
 

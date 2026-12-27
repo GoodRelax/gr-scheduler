@@ -5,8 +5,7 @@
 // @purity    pure
 
 import type { ArmKind, ArmModeArmedState, EventOf, ScreenFileTools, ScreenStep, ScreenStepsByEvent, ScreenValues, ScreenValuesEffect, ScreenValuesEvent, ScreenValuesTableParts } from './screen-values'
-import type { TablePartsFor } from '../step-by-table/step-by-table'
-import { unchanged } from '../step-by-table/session-step'
+import { type TablePartsFor, unchanged } from '../step-by-table/step-by-table'
 
 // Why: the press translation (screen-state-input.ts) carries shapeKind with taskShapeArmed and glyph with
 // milestoneShapeArmed every time; the carried fields are nullable only because the event table is generated whole (RVF-50).
