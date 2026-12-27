@@ -42574,6 +42574,19 @@
    ],
    "xTags": [
     "useCase"
+   ],
+   "renames": [
+    {
+     "from": "ExchangeWithWbsMaster",
+     "version": "CR-936",
+     "reason": {
+      "en": "The component takes the name of use case UC-010 after the use case was split into importing and writing back (CR-936, DFC-3749).",
+      "ja": "ユースケース UC-010 をインポートと書き戻しに分けた後、部品がその名を写した（CR-936、DFC-3749）。"
+     },
+     "basis": [
+      "JDG-4161"
+     ]
+    }
    ]
   },
   {
@@ -42593,6 +42606,19 @@
    ],
    "xTags": [
     "useCase"
+   ],
+   "renames": [
+    {
+     "from": "SaveAndShareDocument",
+     "version": "CR-936",
+     "reason": {
+      "en": "The component takes the name of use case UC-011 (CR-936).",
+      "ja": "部品がユースケース UC-011 の名を写した（CR-936）。"
+     },
+     "basis": [
+      "JDG-4149"
+     ]
+    }
    ]
   },
   {
@@ -42650,6 +42676,19 @@
    ],
    "xTags": [
     "useCase"
+   ],
+   "renames": [
+    {
+     "from": "RunDelayDiagnostics",
+     "version": "CR-936",
+     "reason": {
+      "en": "The component takes the name of use case UC-015, which the owner settled (CR-936).",
+      "ja": "部品が、持ち主の決めたユースケース UC-015 の名を写した（CR-936）。"
+     },
+     "basis": [
+      "JDG-4143"
+     ]
+    }
    ]
   },
   {
