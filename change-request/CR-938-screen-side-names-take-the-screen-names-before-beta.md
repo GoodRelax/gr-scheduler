@@ -254,6 +254,7 @@ window・slope の PR では、`--group` を `window`・`slope` に替える。
 - 新しい行の案: 「MSPDI の読み手の注を `notice` と呼ぶ（`MspdiNotice`・`run.notices`・`unlistedNoticeCount`）。画面の通知とは別の物なので CR-938 は残した。β の後に名を問う」。
 - 新しい行の案: 「表 T-104 の `K-86` の群が『表示の切り替え』で、`mspdiImportCount`（文書の数）に合わない」。
 - 用語集の改名の記録 16 件の根拠に、`JDG-4909`〜`JDG-4911` を書いた。裁定の ID が違えば、道具の `BASIS` を直す。
+- 新しい行の案: 「`closeWindow`（`AM-33`）は 3 つの表の窓の名を受け付けるが、遅延診断レポートだけを閉じる。仕様は遅延診断レポートだけを書く。受け付ける名を 1 つに絞るか、3 つを閉じるように仕様とコードを広げるかを決める」（10.2 節）。
 
 ---
 
@@ -293,3 +294,13 @@ BOSS-Coordinator の指示（2026-12-28）で、3 本の PR に分けず、本 P
 1. PR 283 の頭 `f6d9ef88` を取り込んだ。CR-939 の生成器（`tools/generate_entity_types.py`）が進み具合の並びを刷る先を、window の commit が移した `search-window.ts` に直し、`npm run gen` をかけ直した。
 2. **操作の記録の語を新しい語にそろえた。** わけ: 仕様（表 T-263 の `IR-1`〜`IR-4`）は記録の綴りを決めておらず、記録を読む道具も repo に無い。β の前の今なら、1 つの物を 1 つの語で呼べる。`recordWordOf` と前の語を保つ試験を外し、試験は新しい語を確かめる形にした（`cr-938-the-interaction-record-writes-the-screen-names.contract.test.ts`）。記録を読む試験 3 本（`press-b6-…`・`dfc-732-ir-3-…`・`cr-426-…`）も新しい語を読む。台帳が過去に引いた記録の文は替えない。
 3. `merged-objects.ts` の `mspdiImportCount: mspdiImportCount` を短い書き方（`mspdiImportCount`）にした。
+
+### 10.2 道具が「無い名」「古い名」の例を替えた所を戻した（BOSS-Coordinator の指示、2026-12-28）
+
+`integ/batch-8` の頭 `489296ae` を早送りで取り込んだ上で直した。
+
+- `tests/system/cr-803-run-and-close-the-report-window-from-the-agent-api.test.ts` の `AM-33` の拒否の場面: どの窓でもない名の例 `'searchPanel'` を、道具が本物の窓の名 `'searchWindow'` に替えていた。`'noSuchWindow'` にした。期待（`malformedRequest` で拒む）は変えない。
+- window の commit（`d8e82337`）の試験の差で、消えた文字列 `'searchPanel'`・`'helpModal'` を全部読んだ。ほかは、コードが同じ名を替えた本物の名の使い方だった。  
+`cr-796-s4b-…` の「`'searchWindow'` はこの呼び出しの表ではない（AM-25、1 つの表に 1 つの道）」は本物の名になったが、検索の表は `readSearchRows`（`AM-25`）が読むので、この呼び出しが拒むのは正しい。残した。
+- notice と slope の commit の差も同じ形で読み、前の名を書いた所 2 つを戻した: `cr-766-…` の「表 T-108 に無い型」の例 `setTaskFadeDays`（と `fadeInDays`。α の命令の形）、`cr-776-778-…` の題の「was setTaskFadeInDays」（前の命令の名）。
+- `AM-33`（`closeWindow`）の説明は直さない。`agent-api-members.json` の `AM-33` は、引数の意味も「働き」も遅延診断レポートのウィンドウだけを書く（CR-803、`RW-1`・`IC-52`）。⚠️ コードは 3 つの名（`searchWindow`・`delayDiagnosisReportWindow`・`resourceListWindow`）を受け付けるが、`frame-loop.ts` の `closeWindow` は名を読まずに遅延診断レポートだけを閉じる。`searchWindow` を渡すと受け付けて、検索ウィンドウは閉じない。台帳の候補にする（8 節の末）。

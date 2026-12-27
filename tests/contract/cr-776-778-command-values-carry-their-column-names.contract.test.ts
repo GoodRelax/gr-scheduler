@@ -180,7 +180,7 @@ const SAMPLES: Sample[] = [
   { title: 'editTaskGroup set.name (was setTaskGroupName label) -> AT-53', type: 'editTaskGroup', target: { taskGroupId: 'g1' }, newName: 'name', oldName: 'label', value: 'Renamed group', read: groupName },
   { title: 'editProject set.statusDate (was setStatusDate date) -> AT-13', type: 'editProject', target: {}, newName: 'statusDate', oldName: 'date', value: '2026-04-08T00:00:00', read: (b) => documentOf(b).scheduleData.project.statusDate },
   { title: 'editDocumentSettings set.themeHue (was setThemeHue hue) -> S-73', type: 'editDocumentSettings', target: {}, newName: 'themeHue', oldName: 'hue', value: 'green', read: (b) => documentOf(b).documentSettings.themeHue },
-  { title: 'editTask set.grs.startSlopeCalendarDays (was setTaskStartSlopeDays days) -> AT-40', type: 'editTask', target: { taskUid: 1 }, newName: 'startSlopeCalendarDays', oldName: 'days', value: 2, read: startSlope, setOf: (key, value) => ({ grs: { [key]: value } }) },
+  { title: 'editTask set.grs.startSlopeCalendarDays (was setTaskFadeInDays days) -> AT-40', type: 'editTask', target: { taskUid: 1 }, newName: 'startSlopeCalendarDays', oldName: 'days', value: 2, read: startSlope, setOf: (key, value) => ({ grs: { [key]: value } }) },
   { title: 'editDocumentSettings set.displayScaleRatio (was setDisplayScale scale) -> S-234', type: 'editDocumentSettings', target: {}, newName: 'displayScaleRatio', oldName: 'scale', value: 1.25, read: (b) => documentOf(b).documentSettings.displayScaleRatio },
 ]
 
