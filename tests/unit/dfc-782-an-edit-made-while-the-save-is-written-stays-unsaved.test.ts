@@ -162,6 +162,7 @@ interface WriteSeen {
   readonly road: 'overwriteOpenedFile' | 'writeChosenFile'
   readonly text: string
   finish(): void
+  fail(): void
 }
 
 interface StoreProbe {
@@ -178,6 +179,7 @@ function fileStore(opened: OpenedFileState): StoreProbe {
         road,
         text: new TextDecoder().decode(bytes),
         finish: () => resolve({ ok: true, openedFile: { kind: 'writable', fileName } }),
+        fail: () => resolve({ ok: false, fault: { reason: 'noOpenedFile', what: 'this case fails the write' } }),
       })
     })
   const store: FileStore = {
@@ -211,6 +213,7 @@ interface Stage {
   press(key: KeyInput): Promise<void>
   rename(text: string): Promise<void>
   finishWrite(): Promise<void>
+  failWrite(): Promise<void>
 }
 
 interface Origin {
@@ -259,6 +262,12 @@ async function stage(opened: OpenedFileState, origin: Origin = {}): Promise<Stag
       const write = files.writes[files.writes.length - 1]
       if (write === undefined) throw new Error('the store was asked to write nothing')
       write.finish()
+      await turn()
+    },
+    failWrite: async () => {
+      const write = files.writes[files.writes.length - 1]
+      if (write === undefined) throw new Error('the store was asked to write nothing')
+      write.fail()
       await turn()
     },
   }
@@ -333,6 +342,38 @@ describe('DFC-782 -- the unsaved mark when an edit lands while the save is writt
     expect(built.files.writes[0]?.text).not.toContain(NAME_B)
     expect(firstTaskName(built.loop.document())).toBe(NAME_B)
     expect(built.loop.hasUnsavedEdits()).toBe(true)
+  })
+})
+
+// Spec: FR-100, CS-4, IMPS-979, DFC-782
+describe('DFC-782 -- more roads of an edit during the write', () => {
+  it('FR-100: a failed write keeps the unsaved mark whether or not an edit landed during it', async () => {
+    const built = await stage(OPENED)
+    await built.rename(NAME_A)
+    await built.press(SK_11)
+    await built.rename(NAME_B)
+    await built.failWrite()
+
+    expect(built.loop.hasUnsavedEdits()).toBe(true)
+    expect(firstTaskName(built.loop.document())).toBe(NAME_B)
+  })
+
+  it('CS-4: two edits during the write stay unsaved and only the first name is in the file', async () => {
+    const built = await stage(OPENED)
+    await built.rename(NAME_A)
+    await built.press(SK_11)
+    await built.rename(NAME_B)
+    await built.rename('Second name typed while the save was written')
+    await built.finishWrite()
+
+    expect(built.files.writes[0]?.text).toContain(NAME_A)
+    expect(built.files.writes[0]?.text).not.toContain('Second name')
+    expect(built.loop.hasUnsavedEdits()).toBe(true)
+
+    await built.press(SK_6)
+    await built.press(SK_6)
+    expect(firstTaskName(built.loop.document())).toBe(NAME_A)
+    expect(built.loop.hasUnsavedEdits(), 'undo to the written document clears the mark').toBe(false)
   })
 })
 
