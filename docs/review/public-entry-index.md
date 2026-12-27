@@ -3124,9 +3124,9 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `screenDraftHandlersOf` | file only | function | `src/use-case/advance-screen-session/screen-drafts.ts#screenDraftHandlersOf` | -- | function screenDraftHandlersOf(tools: ScreenFileTools) |
 | `screenDraftsPartsOf` | file only | function | `src/use-case/advance-screen-session/screen-drafts.ts#screenDraftsPartsOf` | -- | function screenDraftsPartsOf(_tools: ScreenFileTools): TablePartsFor<ScreenValuesTableParts, ScreenDraftsTableEvent> |
 | `ScreenDraftsTableEvent` | file only | type | `src/use-case/advance-screen-session/screen-drafts.ts#ScreenDraftsTableEvent` | -- | type ScreenDraftsTableEvent = EventOf<(typeof SCREEN_DRAFTS_TABLE_EVENTS)[number]> |
-| `SCREEN_SURFACES_TABLE_EVENTS` | file only | const | `src/use-case/advance-screen-session/screen-surfaces.ts#SCREEN_SURFACES_TABLE_EVENTS` | -- | const SCREEN_SURFACES_TABLE_EVENTS = [] as const satisfies readonly ScreenValuesEvent['type'][] |
+| `SCREEN_SURFACES_TABLE_EVENTS` | file only | const | `src/use-case/advance-screen-session/screen-surfaces.ts#SCREEN_SURFACES_TABLE_EVENTS` | -- | const SCREEN_SURFACES_TABLE_EVENTS = [ |
 | `screenSurfaceHandlersOf` | file only | function | `src/use-case/advance-screen-session/screen-surfaces.ts#screenSurfaceHandlersOf` | -- | function screenSurfaceHandlersOf(tools: ScreenFileTools) |
-| `screenSurfacesPartsOf` | file only | function | `src/use-case/advance-screen-session/screen-surfaces.ts#screenSurfacesPartsOf` | -- | function screenSurfacesPartsOf(_tools: ScreenFileTools): TablePartsFor<ScreenValuesTableParts, ScreenSurfacesTableEvent> |
+| `screenSurfacesPartsOf` | file only | function | `src/use-case/advance-screen-session/screen-surfaces.ts#screenSurfacesPartsOf` | -- | function screenSurfacesPartsOf(tools: ScreenFileTools): TablePartsFor<ScreenValuesTableParts, ScreenSurfacesTableEvent> |
 | `ScreenSurfacesTableEvent` | file only | type | `src/use-case/advance-screen-session/screen-surfaces.ts#ScreenSurfacesTableEvent` | -- | type ScreenSurfacesTableEvent = EventOf<(typeof SCREEN_SURFACES_TABLE_EVENTS)[number]> |
 | `ArmModeState` | file only | type | `src/use-case/advance-screen-session/screen-values.ts#ArmModeState` | -- | type ArmModeState = \| { readonly kind: 'notArmed' } \| { readonly kind: 'armed'; readonly child: ArmModeArmedState } export type PaletteDisplayState = \| { rea... |
 | `BaseTimeZoneDraftState` | file only | type | `src/use-case/advance-screen-session/screen-values.ts#BaseTimeZoneDraftState` | -- | type BaseTimeZoneDraftState = \| { readonly kind: 'untouched' } \| { readonly kind: 'drafted'; readonly chosenRegion: ScreenValuesStateCarried['chosenRegion'] ... |
@@ -3194,9 +3194,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `SelectionValuesStateCarried` | file only | interface | `src/use-case/advance-screen-session/selection-values.ts#SelectionValuesStateCarried` | -- | interface SelectionValuesStateCarried |
 | `stepSelectionValues` | file only | function | `src/use-case/advance-screen-session/selection-values.ts#stepSelectionValues` | -- | function stepSelectionValues(values: SelectionValues, event: SelectionValuesEvent): SelectionStep |
 | `NO_TABLE_PARTS` | file only | const | `src/use-case/advance-screen-session/text-entry-surfaces.ts#NO_TABLE_PARTS` | -- | const NO_TABLE_PARTS = { carried: {}, effects: {}, root: {} } as const |
-| `TextEntrySurfaceHandlers` | file only | type | `src/use-case/advance-screen-session/text-entry-surfaces.ts#TextEntrySurfaceHandlers` | -- | type TextEntrySurfaceHandlers = |
-| `textEntrySurfaceHandlersOf` | file only | function | `src/use-case/advance-screen-session/text-entry-surfaces.ts#textEntrySurfaceHandlersOf` | -- | function textEntrySurfaceHandlersOf(tools: TextEntrySurfaceTools): TextEntrySurfaceHandlers |
-| `TextEntrySurfaceTools` | file only | interface | `src/use-case/advance-screen-session/text-entry-surfaces.ts#TextEntrySurfaceTools` | -- | interface TextEntrySurfaceTools |
+| `SURFACE_OPENED_BY` | file only | const | `src/use-case/advance-screen-session/text-entry-surfaces.ts#SURFACE_OPENED_BY` | -- | const SURFACE_OPENED_BY: { readonly [T in ScreenValuesEvent['type']]?: string } = |
+| `TEXT_ENTRY_EVENT_TYPES` | file only | const | `src/use-case/advance-screen-session/text-entry-surfaces.ts#TEXT_ENTRY_EVENT_TYPES` | -- | const TEXT_ENTRY_EVENT_TYPES = [ |
 
 ## McpToolTranslator (PI-40, `src/adapter/mcp-tool-translator/mcp-tool-translator.ts`)
 
@@ -3391,4 +3390,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `transitionCellOf` | entry | function | `src/use-case/step-by-table/step-by-table.ts#transitionCellOf` | PI-57 | 1 つのステートマシンの表で、葉から外側の親へ升を探し、立つ升を返す（`SS-7`） |
 | `unchanged` | entry | function | `src/use-case/step-by-table/session-step.ts#unchanged` | PI-57 | 受け取った状態と共有の空の副作用の列を返す（`SS-3`） |
 
-Totals: 1451 name(s) leave through a public entry (793 of them published by table T-064), 1660 more are exported by a file and not by its entry.
+Totals: 1451 name(s) leave through a public entry (793 of them published by table T-064), 1659 more are exported by a file and not by its entry.

@@ -8,7 +8,6 @@ import { SCREEN_DRAFTS_TABLE_EVENTS, screenDraftHandlersOf } from '../../src/use
 import { SCREEN_SURFACES_TABLE_EVENTS, screenSurfaceHandlersOf } from '../../src/use-case/advance-screen-session/screen-surfaces'
 import type { ScreenFileTools } from '../../src/use-case/advance-screen-session/screen-values'
 import { SCREEN_WINDOWS_TABLE_EVENTS, screenWindowHandlersOf } from '../../src/use-case/advance-screen-session/screen-windows'
-import { textEntrySurfaceHandlersOf, type TextEntrySurfaceTools } from '../../src/use-case/advance-screen-session/text-entry-surfaces'
 
 // Why: the five factories only read the tools they are given when a step runs, so an empty object builds the tables.
 const NO_TOOLS = {} as unknown as ScreenFileTools
@@ -20,8 +19,6 @@ const FILES: readonly { readonly name: string; readonly tableEvents: readonly st
   { name: 'screen-arming-and-cursors', tableEvents: SCREEN_ARMING_AND_CURSORS_TABLE_EVENTS, handlerEvents: Object.keys(screenArmingAndCursorHandlersOf(NO_TOOLS)) },
   { name: 'screen-display', tableEvents: SCREEN_DISPLAY_TABLE_EVENTS, handlerEvents: Object.keys(screenDisplayHandlersOf(NO_TOOLS)) },
 ]
-
-const TEXT_ENTRY_EVENTS = Object.keys(textEntrySurfaceHandlersOf({} as unknown as TextEntrySurfaceTools))
 
 describe('UF-86 an event of the screen values is stepped in exactly one place', () => {
   // Spec: SF-12
@@ -38,14 +35,14 @@ describe('UF-86 an event of the screen values is stepped in exactly one place', 
 
   // Spec: SF-12
   it('Given a listed event, When every hand-written table is read, Then no hand-written table of any file keeps a step for it', () => {
-    const handled = new Set([...FILES.flatMap((file) => file.handlerEvents), ...TEXT_ENTRY_EVENTS])
+    const handled = new Set(FILES.flatMap((file) => file.handlerEvents))
     const kept = FILES.flatMap((file) => file.tableEvents.filter((event) => handled.has(event)).map((event) => `${file.name}: ${event}`))
     expect(kept).toEqual([])
   })
 
   // Spec: SF-12
   it('Given the hand-written tables, When they are read together, Then no event has a step in two files', () => {
-    const all = [...FILES.flatMap((file) => file.handlerEvents), ...TEXT_ENTRY_EVENTS]
+    const all = FILES.flatMap((file) => file.handlerEvents)
     expect(all.filter((event, at) => all.indexOf(event) !== at)).toEqual([])
   })
 })
