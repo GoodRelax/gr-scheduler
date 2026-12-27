@@ -192,7 +192,7 @@ const taskGroupLanesOf = (loop: FrameLoop) => {
 const FR_055_MARGIN =
   '`GRS` は、横を、表 T-038 に従って測った実寸の左右に、`Task Group Lanes` の幅に `_assets/tbl-settings.md` の 表 T-206 の `S-332` を掛けた余白を片側ずつ残して収めること'
 // Spec: IMPS-809
-const FR_055_PICTURE = '`GRS` は、横の実寸を、採った段と、採った段が着地する縦の倍率で描いた絵で測ること。'
+const FR_055_PICTURE = '`GRS` は、横の実寸を、採った段と、採った段が行き着く縦の倍率で描いた絵で測ること。'
 // Spec: IMPS-810
 const FR_055_NOT_SNAPPED = '`GRS` は、左端の表示位置を日の境目へ切り捨てないこと。'
 
@@ -211,7 +211,7 @@ const extentOf = (loop: FrameLoop): { left: number; right: number } => {
 }
 
 describe('FR-055 -- the fit leaves a margin on each side', () => {
-  it('FR-055 still says: S-332 を掛けた余白を片側ずつ / 着地する縦の倍率で描いた絵で測る / 日の境目へ切り捨ててはならない', () => {
+  it('FR-055 still says: S-332 を掛けた余白を片側ずつ / 行き着く縦の倍率で描いた絵で測る / 日の境目へ切り捨ててはならない', () => {
     expect(REQUIREMENTS).toContain(FR_055_MARGIN)
     expect(REQUIREMENTS).toContain(FR_055_PICTURE)
     expect(REQUIREMENTS).toContain(FR_055_NOT_SNAPPED)
@@ -241,7 +241,7 @@ describe('FR-055 -- the fit leaves a margin on each side', () => {
     }
   })
 
-  it('FR-055: 着地する縦の倍率で描いた絵で測る -- the margins hold with the OC-2 labels and the markers shown', () => {
+  it('FR-055: 行き着く縦の倍率で描いた絵で測る -- the margins hold with the OC-2 labels and the markers shown', () => {
     // Spec: FR-055, OC-2
     const built = fitted({ isPercentCompleteLabelVisible: true, isProgressStatusMarkVisible: true, isPlanDatesVisible: true })
     const area = taskGroupLanesOf(built.loop)

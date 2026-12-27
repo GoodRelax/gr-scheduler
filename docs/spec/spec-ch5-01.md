@@ -541,7 +541,7 @@ src/
 | UF-29 | `AgentApiEndpoint` | `snapshot-source.ts` | `—` | `SnapshotSource` の宣言（`IF-7`） | — |
 | UF-30 | `InputCommandTranslator` | `input-command-translator.ts` | `pure` | `CP-18` の残り —— 入力の種類と押した所から、答える兄弟を選ぶ（表 T-023a・表 T-109）。<br>兄弟が共有する語彙と補助 —— 出力の型、日とタスクグループの座標、スクロールの錨 —— を持つ。<br>縦軸の上限の字と帯を、コピーせずに `PI-5`・`PI-37` へ問う<br>入口の答えは `UF-259`、ポインターの割当は `UF-260`、錨とスクロールの位置は `UF-261` が組む | `FR-016`（`OW-3`）・`FR-034`（`OW-1`）・`FR-040`（`OW-4`）・`FR-070`（`OW-3`） |
 | UF-259 | `InputCommandTranslator` | `icon-entry-commands.ts` | `pure` | 入口（表 T-109）を押して離したときの答え —— 命令・見えるものの切り替え・構え・文字の大きさの段・担当リストの選び —— を組む | — |
-| UF-260 | `InputCommandTranslator` | `pointer-commands.ts` | `pure` | ポインターの押し・動き・離しを、表 T-023 の割当に従って命令とパンに変える —— チャートの上か、着地点の印を残すか、2 度目の押しを飲むか、パンの追い方 | — |
+| UF-260 | `InputCommandTranslator` | `pointer-commands.ts` | `pure` | ポインターの押し・動き・離しを、表 T-023 の割当に従って命令とパンに変える —— チャートの上か、ジャンプ先の印を残すか、2 度目の押しを飲むか、パンの追い方 | — |
 | UF-261 | `InputCommandTranslator` | `scroll-anchors.ts` | `pure` | 日とタスクグループの座標から、コメントボックスの錨とスクロールの錨と位置（`OP-10a`）を組む。<br>兄弟が共有する | — |
 | UF-90 | `InputCommandTranslator` | `shortcut-keys.ts` | `pure` | 打鍵を、表 T-036 の割当に従って操作へ変える | — |
 | UF-91 | `InputCommandTranslator` | `wheel-input.ts` | `pure` | ホイールの回転を、表 T-023 の `MK-1` 〜 `MK-5` に従ってスクロールかズームへ変える。<br>ホイールのブラウザーの既定動作を止めるかを、命令に翻訳せずに決める（`MK-10`、`NFR-002` の 表 T-743 の `IMPS-2079`） | — |

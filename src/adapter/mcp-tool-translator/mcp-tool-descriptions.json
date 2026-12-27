@@ -203,7 +203,7 @@
   },
   {
    "name": "readDrawnTasks",
-   "description": "The uids of the tasks the schedule draws now, or null when no table filters the schedule, and the names of the tables that do.\nReads only; changes neither the screen nor the document.",
+   "description": "When a table filters the schedule, drawnTaskUids lists the uids of the tasks the schedule draws now; when no table filters the schedule, the answer leaves drawnTaskUids out.\nfilteringTableWindows always lists the table windows that filter the schedule, and is empty when no table filters the schedule.\nReads only; changes neither the screen nor the document.",
    "inputSchema": {
     "type": "object",
     "properties": {}
@@ -334,7 +334,7 @@
   },
   {
    "name": "importDocument",
-   "description": "Imports a document into the open one.\nWhen the person must choose how (replace, add, or overlay as the baseline), the call returns at once with an ask outcome.\nGRS does not send you the result of the person's choice.\nA landed import is written as the person's own edit, and watchChanges reports the edit.\nWhen the person cancels, or GRS refuses the import, GRS writes nothing and watchChanges reports nothing, so do not wait on watchChanges alone.\nTo see whether the import landed, compare the stamp from readStamp with the stamp before the call, and read the document with readDocument.",
+   "description": "Imports a document into the open one.\nWhen the person must choose how (replace, add, or overlay as the baseline), the call returns at once with an ask outcome.\nGRS does not send you the result of the person's choice.\nWhen GRS applies a merge or an overlay, GRS writes the result as the person's own edit, and watchChanges reports the edit.\nWhen GRS applies a replace, the document keeps the stamp of the incoming document, so watchChanges may report nothing for the replace.\nWhen the person cancels, or GRS refuses the import, GRS writes nothing and watchChanges reports nothing, so do not wait on watchChanges alone.\nTo see whether GRS applied the import, compare the stamp from readStamp with the stamp before the call, and read the document with readDocument.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -347,7 +347,7 @@
   },
   {
    "name": "requestOpenFile",
-   "description": "Asks the person to open a file: the page shows a question and the call returns at once.\nIf the person goes on, the person's own file window opens and the person picks the file; the document the person opens reaches you through watchChanges as the person's edit.\nAfter the person picks a file, the page asks the person how to open the file, with the buttons Replace, Merge and Overlay as Baseline. Tell the person to expect the question.\nTo know when the file is in, call watchChanges (or call readStamp until the stamp changes); then read project.title with readDocument to see which document is open.",
+   "description": "Asks the person to open a file: the page shows a question and the call returns at once.\nIf the person goes on, the person's own file window opens and the person picks the file. GRS does not send you the result of the person's choice.\nAfter the person picks a file, the page asks the person how to open the file, with the buttons Replace, Merge and Overlay as Baseline. Tell the person to expect the question.\nWhen the person cancels at either question, or GRS refuses the file, GRS writes nothing and watchChanges reports nothing, so do not wait on watchChanges alone.\nTo see whether a file was opened, compare the stamp from readStamp with the stamp before the call; then read project.title with readDocument to see which document is open.",
    "inputSchema": {
     "type": "object",
     "properties": {}
