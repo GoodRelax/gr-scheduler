@@ -1,4 +1,4 @@
-// File: cr-803-the-agent-runs-and-fixes-the-delay-diagnostics.contract.test: contract cases that the Agent API runs the delay diagnostics and closes its windows
+// File: cr-803-the-agent-runs-and-fixes-the-delay-diagnostics.contract.test: contract cases that the Agent API runs the delay diagnostics, issues the delay fixes (AM-32 issueDelayFixes) and closes its windows
 
 import { describe, expect, it, vi } from 'vitest'
 
