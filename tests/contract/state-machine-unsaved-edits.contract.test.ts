@@ -77,7 +77,8 @@ const OPERATIONS: readonly Loose[] = [
   { kind: 'idle' },
   { kind: 'readingDocumentFile', openRoute: 'reopen' },
   { kind: 'readingDocumentFile', openRoute: 'drop' },
-  { kind: 'awaitingOpenChoice' },
+  // Why: a real awaitingOpenChoice carries the file it asks about; the table keeps that value on a refusing move.
+  { kind: 'awaitingOpenChoice', incomingFile: { fileName: 'plan.xml', byteLength: 2048, documentTitle: 'Plan' } },
   { kind: 'awaitingDiscardAnswer' },
   { kind: 'importingDocument' },
   { kind: 'awaitingMergeMapping', mergeCandidates: CANDIDATES, unreadColumns: ['Cost'] },
