@@ -156,7 +156,7 @@
 - 5 つのファイルは、それぞれ「道具を引数で受けて、自分の出来事の関数の表を返す関数」を 1 つ出す（`textEntrySurfaceHandlersOf({ guards, moved, stayed, surfaceOpenedOver })` と同じ形）。
 - 5 つのファイルが `screen-values.ts` から読んでよいのは型だけ（`import type`）とする。値（ガードの判定の表 `SCREEN_VALUES_GUARDS`・生成した初期値・共有の関数）は引数で受ける。型だけの import は実行の時に読み込まれないので、輪にならない。
 - `screen-values.ts` が 5 つのファイルと `text-entry-surfaces.ts` の 6 つの表を合わせて `HANDLERS` を組む。
-- 共有の関数（S6 まで `screen-values.ts` に残し、引数で渡す）: `moved` ・ `stayed` ・ `surfaceOpenedOver` ・ `windowHidden`（と、`windowHidden` が読む `EXIT_EFFECTS_OF_SHOWN`）。`windowHidden` はウィンドウの段（`searchPanelClosePressed` ほか）と面の段（`onSurfaceCloseAsked`・`windowRungConsumed`）の両方が呼ぶ。`withDocumentSettingsLeft` も S6 まで `screen-values.ts` に残す。
+- 共有の関数（S6 まで `screen-values.ts` に残し、引数で渡す）: `moved` ・ `stayed` ・ `surfaceOpenedOver` ・ `windowHidden`（と、`windowHidden` が読む `EXIT_EFFECTS_OF_SHOWN`）。`windowHidden` はウィンドウの段（`searchPanelClosePressed` ほか）と面の段（`onSurfaceCloseAsked`・`windowRungConsumed`）の両方が呼ぶ。`escapePressed` が呼ぶ `windowRungConsumed`（と、それが読む `isWindowStandingIn`）・`disarmed` ・ `dualCursorCleared`（構えとカーソルの段の `dualCursorEntryPressed` も呼ぶ）・`tooltipDismissed` も、面のファイルが他の組の関数を読まないよう、`screen-values.ts` に残して引数で渡す。`withDocumentSettingsLeft` も S6 まで `screen-values.ts` に残す。
 - 外へ出している読む関数（`isWindowStandingIn`・`isHelpStandingIn` ほか、`screen-values.ts` の `export`）は `screen-values.ts` に残す。外から読む所を変えない。
 
 **表 T-075（`docs/spec/spec-ch5-01.md`）に 5 行**

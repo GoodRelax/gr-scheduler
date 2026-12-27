@@ -19,8 +19,13 @@ import {
   type TableWindowName,
 } from '../edit-document/edit-document'
 import { calendarDraftRefusalsOf, type CalendarDraft, type CalendarDraftRefusal } from './calendar-draft'
+import { screenArmingAndCursorHandlersOf } from './screen-arming-and-cursors'
+import { screenDisplayHandlersOf } from './screen-display'
+import { screenDraftHandlersOf } from './screen-drafts'
+import { screenSurfaceHandlersOf } from './screen-surfaces'
+import { screenWindowHandlersOf } from './screen-windows'
 import { NO_EFFECTS, unchanged, type Step } from './session-step'
-import { textEntrySurfaceHandlersOf } from './text-entry-surfaces'
+import { textEntrySurfaceHandlersOf, type TextEntrySurfaceTools } from './text-entry-surfaces'
 
 export interface PropertiesSubject {
   readonly selection: Selection
@@ -826,6 +831,24 @@ export type ScreenStep = Step<ScreenValues, ScreenValuesEffect>
 
 export type EventOf<T extends ScreenValuesEvent['type']> = Extract<ScreenValuesEvent, { readonly type: T }>
 
+export type ScreenStepsByEvent = {
+  readonly [T in ScreenValuesEvent['type']]: (values: ScreenValues, event: EventOf<T>) => ScreenStep
+}
+
+// Why: what the five step files share; they take it as an argument because this file imports them (no import cycle).
+export interface ScreenFileTools {
+  readonly SCREEN_VALUES_GUARDS: typeof SCREEN_VALUES_GUARDS
+  readonly SCREEN_VALUES_INITIAL_CHILDREN: typeof SCREEN_VALUES_INITIAL_CHILDREN
+  readonly moved: TextEntrySurfaceTools['moved']
+  readonly stayed: TextEntrySurfaceTools['stayed']
+  readonly surfaceOpenedOver: TextEntrySurfaceTools['surfaceOpenedOver']
+  readonly windowHidden: (values: ScreenValues, key: ToggleableWindowKey) => ScreenStep
+  readonly windowRungConsumed: (values: ScreenValues, key: ToggleableWindowKey) => ScreenStep
+  readonly disarmed: (values: ScreenValues) => ScreenStep
+  readonly dualCursorCleared: (values: ScreenValues) => ScreenStep
+  readonly tooltipDismissed: (values: ScreenValues) => ScreenStep
+}
+
 const NO_REMEMBERED_ACTUALS: Readonly<Record<number, RememberedActual>> = Object.freeze({})
 
 export const emptyScreenValues: ScreenValues = {
@@ -853,45 +876,6 @@ function stayed(values: ScreenValues, effects: readonly ScreenValuesEffect[]): S
   return { state: values, effects }
 }
 
-// Spec: IMPS-1843, IMPS-1844
-/** @purity pure */
-function onPaletteToggled(values: ScreenValues): ScreenStep {
-  if (values.currentPaletteDisplayState.kind === 'hidden') {
-    const child = SCREEN_VALUES_INITIAL_CHILDREN['paletteDisplayStateMachine.shown']
-    return moved(values, { currentPaletteDisplayState: { kind: 'shown', child } })
-  }
-  return moved(values, { currentPaletteDisplayState: { kind: 'hidden' } })
-}
-
-// Spec: IMPS-1835, IMPS-1836, IMPS-1837
-/** @purity pure */
-function onPaletteMinimizeToggled(values: ScreenValues): ScreenStep {
-  const palette = values.currentPaletteDisplayState
-  if (palette.kind === 'hidden') return unchanged(values)
-  const kind = palette.child.kind === 'expanded' ? 'minimized' : 'expanded'
-  return moved(values, { currentPaletteDisplayState: { kind: 'shown', child: { kind } } })
-}
-
-// Spec: IMPS-1831, IMPS-1832, IMPS-1833
-/** @purity pure */
-function onMilestoneListToggled(values: ScreenValues): ScreenStep {
-  const kind = values.currentMilestoneListDisplayState.kind === 'closed' ? 'open' : 'closed'
-  return moved(values, { currentMilestoneListDisplayState: { kind } })
-}
-
-/** @purity pure */
-function onFullScreenEntryPressed(values: ScreenValues): ScreenStep {
-  return stayed(values, [{ type: 'askBrowserForFullScreen' }])
-}
-
-/** @purity pure */
-function onFullScreenChanged(values: ScreenValues, event: EventOf<'fullScreenChanged'>): ScreenStep {
-  const isFull = values.currentFullScreenModeState.kind === 'full'
-  const isFullScreen = SCREEN_VALUES_GUARDS.isFullScreen(event)
-  if (isFull === isFullScreen) return unchanged(values)
-  return moved(values, { currentFullScreenModeState: { kind: isFullScreen ? 'full' : 'normal' } })
-}
-
 // Spec: IMPS-1162
 // Why: an entrance pressed over a surface awaiting its answer is told; one raised by the flow is not.
 /** @purity pure */
@@ -905,46 +889,6 @@ function surfaceOpenedOver(values: ScreenValues, surfaceName: string, isPressed:
   return moved(values, { currentOpenSurfaceState: { kind: 'open', surfaceName } }, [
     { type: 'tellFlowSurfaceClosed', surfaceName: surface.surfaceName },
   ])
-}
-
-/** @purity pure */
-function onSurfaceOpened(
-  values: ScreenValues,
-  event: EventOf<'surfaceEntryPressed'> | EventOf<'surfaceRaisedByFlow'>,
-): ScreenStep {
-  const isAnother = SCREEN_VALUES_GUARDS.isAnotherSurface(values, event)
-  return surfaceOpenedOver(values, event.surfaceName, event.type === 'surfaceEntryPressed', isAnother)
-}
-
-// Why: no tellFlowSurfaceClosed; the answer already reached the file-flow region (OP-3, FR-022).
-/** @purity pure */
-function onFlowSurfaceAnswered(values: ScreenValues): ScreenStep {
-  if (values.currentOpenSurfaceState.kind === 'closed') return unchanged(values)
-  return moved(values, { currentOpenSurfaceState: { kind: 'closed' } })
-}
-
-/** @purity pure */
-function surfaceClosed(values: ScreenValues): ScreenStep {
-  const surface = values.currentOpenSurfaceState
-  if (surface.kind === 'closed') return unchanged(values)
-  return moved(values, { currentOpenSurfaceState: { kind: 'closed' } }, [
-    { type: 'tellFlowSurfaceClosed', surfaceName: surface.surfaceName },
-  ])
-}
-
-// Spec: IMPS-97
-/** @purity pure */
-function propertiesPutAway(values: ScreenValues): ScreenStep {
-  if (values.currentPropertiesPanelContentState.kind === 'hidden') return unchanged(values)
-  return moved(values, { currentPropertiesPanelContentState: { kind: 'hidden' } })
-}
-
-/** @purity pure */
-function onSurfaceCloseAsked(values: ScreenValues, event: EventOf<'surfaceCloseAsked'>): ScreenStep {
-  if (SCREEN_VALUES_GUARDS.isHelpTarget(event)) return windowHidden(values, 'currentHelpDisplayState')
-  if (SCREEN_VALUES_GUARDS.isSurfaceTarget(event)) return surfaceClosed(values)
-  if (SCREEN_VALUES_GUARDS.isPanelTarget(event)) return propertiesPutAway(values)
-  return unchanged(values)
 }
 
 /** @purity pure */
@@ -1003,460 +947,13 @@ function windowRungConsumed(values: ScreenValues, key: ToggleableWindowKey): Scr
   return isWindowStandingIn(values, key) ? windowHidden(values, key) : unchanged(values)
 }
 
-// Spec: T-280, IN-4, RG-16, IMPS-1498, IMPS-1867
-/** @purity pure */
-function onEscapePressed(values: ScreenValues, event: EventOf<'escapePressed'>): ScreenStep {
-  if (SCREEN_VALUES_GUARDS.isRungSearchPanel(event)) return windowRungConsumed(values, 'currentSearchPanelDisplayState')
-  if (SCREEN_VALUES_GUARDS.isRungSurface(event)) return surfaceClosed(values)
-  if (SCREEN_VALUES_GUARDS.isRungPropertiesPanel(event)) return propertiesPutAway(values)
-  if (SCREEN_VALUES_GUARDS.isRungHelp(event)) return windowRungConsumed(values, 'currentHelpDisplayState')
-  if (SCREEN_VALUES_GUARDS.isRungDelayDiagnosisReport(event)) return windowRungConsumed(values, 'currentDelayDiagnosisReportWindowDisplayState')
-  if (SCREEN_VALUES_GUARDS.isRungResourceList(event)) return windowRungConsumed(values, 'currentResourceListWindowDisplayState')
-  if (SCREEN_VALUES_GUARDS.isRungArmed(event)) return disarmed(values)
-  if (SCREEN_VALUES_GUARDS.isRungDualCursor(event)) return dualCursorCleared(values)
-  if (SCREEN_VALUES_GUARDS.isRungTooltip(event)) return tooltipDismissed(values)
-  return unchanged(values)
-}
-
-// Why: the press translation (screen-state-input.ts) carries shapeKind with taskShapeArmed and glyph with
-// milestoneShapeArmed every time; the carried fields are nullable only because the event table is generated whole (RVF-50).
-/** @purity pure */
-function required<T>(value: T | null, name: string): T {
-  if (value === null) throw new RangeError(`armEntryPressed carries no ${name}`)
-  return value
-}
-
-const ARMED_BY_KIND: {
-  readonly [K in ArmKind]: (event: EventOf<'armEntryPressed'>) => ArmModeArmedState
-} = {
-  taskShapeArmed: (event) => ({ kind: 'taskShapeArmed', shapeKind: required(event.shapeKind, 'shapeKind') }),
-  milestoneShapeArmed: (event) => ({ kind: 'milestoneShapeArmed', glyph: required(event.glyph, 'glyph') }),
-  dependencyArmed: () => ({ kind: 'dependencyArmed' }),
-  commentBoxArmed: () => ({ kind: 'commentBoxArmed' }),
-  highlightBoxArmed: () => ({ kind: 'highlightBoxArmed' }),
-  parentTaskArmed: () => ({ kind: 'parentTaskArmed' }),
-}
-
-// Spec: IMPS-1497, IMPS-1498, IMPS-1499, IMPS-1500, IMPS-1501, IMPS-1502, IMPS-1890, IMPS-1891, IMPS-1892, SP-1, SP-2, SP-3, SP-4, UN-11, PTL-1, PTL-2, IMPS-1423
-/** @purity pure */
-function onArmEntryPressed(values: ScreenValues, event: EventOf<'armEntryPressed'>): ScreenStep {
-  if (SCREEN_VALUES_GUARDS.isSameArm(values, event)) return moved(values, { currentArmModeState: { kind: 'notArmed' } })
-  return moved(values, { currentArmModeState: { kind: 'armed', child: ARMED_BY_KIND[event.armKind](event) } })
-}
-
 // Spec: UF-246
 const TEXT_ENTRY_SURFACE_HANDLERS = textEntrySurfaceHandlersOf({ guards: SCREEN_VALUES_GUARDS, moved, stayed, surfaceOpenedOver })
-
-// Spec: IMPS-82, IMPS-83, IMPS-84, IMPS-85
-/** @purity pure */
-function onSettingsEntryPressed(values: ScreenValues): ScreenStep {
-  const properties = values.currentPropertiesPanelContentState
-  if (properties.kind === 'documentSettingsDisplayed') {
-    return moved(values, { currentPropertiesPanelContentState: { kind: 'hidden' } })
-  }
-  return moved(values, { currentPropertiesPanelContentState: { kind: 'documentSettingsDisplayed' } })
-}
-
-// Spec: IMPS-94
-/** @purity pure */
-function onPropertiesOfChoiceAsked(
-  values: ScreenValues,
-  event: EventOf<'propertiesOfChoiceAsked'>,
-): ScreenStep {
-  return moved(values, { currentPropertiesPanelContentState: { kind: 'selectionDisplayed', subject: event.subject } })
-}
-
-// Spec: IMPS-96, IMPS-86, IMPS-93, IMPS-95
-/** @purity pure */
-function onSelectionMoved(values: ScreenValues, event: EventOf<'selectionMoved'>): ScreenStep {
-  if (values.currentPropertiesPanelContentState.kind === 'hidden') return unchanged(values)
-  if (!SCREEN_VALUES_GUARDS.hasChoice(event)) return unchanged(values)
-  return moved(values, { currentPropertiesPanelContentState: { kind: 'selectionDisplayed', subject: event.subject } })
-}
-
-// Spec: IMPS-1910, IMPS-1911
-/** @purity pure */
-function onCreatedNameSettled(values: ScreenValues): ScreenStep {
-  const effects: readonly ScreenValuesEffect[] = [{ type: 'clearSelection' }]
-  if (values.currentPropertiesPanelContentState.kind === 'hidden') return stayed(values, effects)
-  return moved(values, { currentPropertiesPanelContentState: { kind: 'hidden' } }, effects)
-}
-
-// Spec: IMPS-1877
-/** @purity pure */
-function onSettleKeyPressed(values: ScreenValues, event: EventOf<'settleKeyPressed'>): ScreenStep {
-  if (values.currentPropertiesPanelContentState.kind === 'hidden') return unchanged(values)
-  if (SCREEN_VALUES_GUARDS.hasSurfaceOrConfirmation(event) || SCREEN_VALUES_GUARDS.hasUnsettledEntry(event)) {
-    return unchanged(values)
-  }
-  return propertiesPutAway(values)
-}
-
-// Spec: IMPS-1503, IMPS-858, IMPS-859
-/** @purity pure */
-function onDualCursorEntryPressed(
-  values: ScreenValues,
-  event: EventOf<'dualCursorEntryPressed'>,
-): ScreenStep {
-  if (values.currentDualCursorModeState.kind === 'on') return dualCursorCleared(values)
-  if (!SCREEN_VALUES_GUARDS.hasDaysToPlace(event)) return unchanged(values)
-  const child = SCREEN_VALUES_INITIAL_CHILDREN['dualCursorModeStateMachine.on']
-  const armed = values.currentArmModeState.kind === 'notArmed' ? values.currentArmModeState : ({ kind: 'notArmed' } as const)
-  // Why: the event carries the one date DC-1 places; cursorADate follows the pointer until DC-2 fixes it.
-  const dualCursor = { cursorADate: event.date, cursorBDate: event.date }
-  return moved(
-    values,
-    { currentDualCursorModeState: { kind: 'on', child }, currentArmModeState: armed, dualCursor, guideCursorMode: 'none' },
-    [{ type: 'storePlacedDualCursorClearingGuide', date: event.date }],
-  )
-}
-
-// Spec: DC-9, FR-048, T-280, IMPS-858, IMPS-859
-/** @purity pure */
-function onGuideCursorEntryPressed(
-  values: ScreenValues,
-  event: EventOf<'guideCursorEntryPressed'>,
-): ScreenStep {
-  const guideCursorMode = values.guideCursorMode === event.guideCursor ? 'none' : event.guideCursor
-  const stored: ScreenValuesEffect = { type: 'storeGuideCursorMode', guideCursorMode }
-  if (values.currentDualCursorModeState.kind === 'off') return moved(values, { guideCursorMode }, [stored])
-  return moved(values, { currentDualCursorModeState: { kind: 'off' }, dualCursor: null, guideCursorMode }, [
-    { type: 'storeClearedDualCursor' },
-    stored,
-  ])
-}
-
-// Spec: DC-2, T-280
-/** @purity pure */
-function onDualCursorPlaced(values: ScreenValues, event: EventOf<'dualCursorPlaced'>): ScreenStep {
-  const mode = values.currentDualCursorModeState
-  if (mode.kind === 'off') return unchanged(values)
-  const held = values.dualCursor ?? { cursorADate: event.date, cursorBDate: event.date }
-  if (mode.child.kind === 'placingCursorA') {
-    const child = { kind: 'placingCursorB' } as const
-    return moved(values, { currentDualCursorModeState: { kind: 'on', child }, dualCursor: { ...held, cursorADate: event.date } }, [
-      { type: 'storeFixedCursorADate', date: event.date },
-    ])
-  }
-  const child = { kind: 'placingCursorA' } as const
-  return moved(values, { currentDualCursorModeState: { kind: 'on', child }, dualCursor: { ...held, cursorBDate: event.date } }, [
-    { type: 'storeFixedCursorBDate', date: event.date },
-  ])
-}
-
-/** @purity pure */
-function onScaleMessageRaised(
-  values: ScreenValues,
-  event: EventOf<'displayScaleStepped'> | EventOf<'verticalZoomEndReached'>,
-): ScreenStep {
-  const timer = values.currentScaleMessageDisplayState.kind === 'hidden' ? 'startScaleMessageTimer' : 'restartScaleMessageTimer'
-  const scaleMessage = { kind: 'shown', percent: event.percent, end: event.end } as const
-  return moved(values, { currentScaleMessageDisplayState: scaleMessage }, [{ type: timer }])
-}
-
-/** @purity pure */
-function onScaleMessageTimeElapsed(values: ScreenValues): ScreenStep {
-  if (values.currentScaleMessageDisplayState.kind === 'hidden') return unchanged(values)
-  return moved(values, { currentScaleMessageDisplayState: { kind: 'hidden' } })
-}
-
-// Spec: IMPS-1186, IMPS-1188, IMPS-1190, UN-10
-/** @purity pure */
-function onScreenLanguageChosen(
-  values: ScreenValues,
-  event: EventOf<'screenLanguageChosen'>,
-): ScreenStep {
-  const screenLanguage = event.screenLanguage
-  return moved(values, { screenLanguage }, [{ type: 'storeScreenLanguage', screenLanguage }])
-}
-
-// Spec: IMPS-1188, IMPS-1190, FR-380
-/** @purity pure */
-function onHelpLanguageChosen(values: ScreenValues, event: EventOf<'helpLanguageChosen'>): ScreenStep {
-  const helpLanguage = event.helpLanguage
-  return moved(values, { helpLanguage }, [{ type: 'writeHelpLanguage', helpLanguage }])
-}
-
-// Spec: IMPS-1204, IMPS-1207, IMPS-145
-/** @purity pure */
-function onThemePreferenceChosen(
-  values: ScreenValues,
-  event: EventOf<'themePreferenceChosen'>,
-): ScreenStep {
-  const themePreference = event.themePreference
-  return moved(values, { themePreference }, [{ type: 'storeThemePreference', themePreference }])
-}
-
-// Spec: IMPS-1787, IMPS-1795, IMPS-1796
-/** @purity pure */
-function onPropertyPanelWidthSettled(
-  values: ScreenValues,
-  event: EventOf<'propertyPanelWidthSettled'>,
-): ScreenStep {
-  const propertyPanelWidth = event.propertyPanelWidth
-  return moved(values, { propertyPanelWidth }, [{ type: 'storePropertyPanelWidth', propertyPanelWidth }])
-}
-
-// Spec: T-280, PV-4, IMPS-1667
-/** @purity pure */
-function onProgressMarkerPressed(
-  values: ScreenValues,
-  event: EventOf<'progressMarkerPressed'>,
-): ScreenStep {
-  const held = values.rememberedActuals
-  const kept = Object.entries(held).filter(([uid]) => Number(uid) !== event.taskUid)
-  const remembered = event.rememberedActual
-  const rememberedActuals =
-    remembered === null ? Object.fromEntries(kept) : { ...held, [event.taskUid]: remembered }
-  return moved(values, { rememberedActuals }, [
-    { type: 'writeProgressStep', taskUid: event.taskUid, writes: event.writes },
-  ])
-}
-
-/** @purity pure */
-function onHintTargetChanged(values: ScreenValues): ScreenStep {
-  if (values.currentTooltipDisplayState.kind === 'allowed') return unchanged(values)
-  return moved(values, { currentTooltipDisplayState: { kind: 'allowed' } })
-}
-
-// Spec: T-280, EL-16
-/** @purity pure */
-function onContinuationMarkClicked(
-  values: ScreenValues,
-  event: EventOf<'continuationMarkClicked'>,
-): ScreenStep {
-  const { landedLink, landedTarget } = event
-  return moved(values, { currentLandingMarkDisplayState: { kind: 'shown', landedBy: 'continuationMark', landedLink, landedTarget, landedRelatedTasks: [] } })
-}
-
-// Spec: T-280, SJ-10
-/** @purity pure */
-function onSearchJumpLanded(values: ScreenValues, event: EventOf<'searchJumpLanded'>): ScreenStep {
-  const { landedTarget, landedRelatedTasks } = event
-  return moved(values, { currentLandingMarkDisplayState: { kind: 'shown', landedBy: 'jump', landedLink: null, landedTarget, landedRelatedTasks } })
-}
-
-// Spec: T-280, EL-17
-/** @purity pure */
-function onLandingMarkClearAsked(values: ScreenValues): ScreenStep {
-  if (values.currentLandingMarkDisplayState.kind === 'hidden') return unchanged(values)
-  return moved(values, { currentLandingMarkDisplayState: { kind: 'hidden' } })
-}
-
-// Spec: T-280, OP-17
-/** @purity pure */
-function onFileDragEntered(values: ScreenValues, event: EventOf<'fileDragEntered'>): ScreenStep {
-  if (!SCREEN_VALUES_GUARDS.isOpenAccepted(event) || values.currentDropCueDisplayState.kind === 'shown') return unchanged(values)
-  return moved(values, { currentDropCueDisplayState: { kind: 'shown' } })
-}
-
-/** @purity pure */
-function onFileDragLeft(values: ScreenValues): ScreenStep {
-  if (values.currentDropCueDisplayState.kind === 'hidden') return unchanged(values)
-  return moved(values, { currentDropCueDisplayState: { kind: 'hidden' } })
-}
-
-type WindowShownKind = SearchPanelDisplayShownState['kind'] & HelpDisplayShownState['kind']
-
-const FOCUS_SEARCH_WORD: readonly ScreenValuesEffect[] = [{ type: 'focusSearchWord' }]
-
-const MINIMIZE_TOGGLED_TO: { readonly [K in WindowShownKind]: WindowShownKind } = {
-  normal: 'minimized',
-  minimized: 'normal',
-  maximized: 'minimized',
-}
-
-const MAXIMIZE_TOGGLED_TO: { readonly [K in WindowShownKind]: WindowShownKind } = {
-  normal: 'maximized',
-  minimized: 'maximized',
-  maximized: 'normal',
-}
-
-// Spec: T-280, SV-2
-/** @purity pure */
-function onSearchEntryPressed(values: ScreenValues): ScreenStep {
-  const panel = values.currentSearchPanelDisplayState
-  if (panel.kind === 'shown' && panel.child.kind !== 'minimized') return stayed(values, FOCUS_SEARCH_WORD)
-  const child = SCREEN_VALUES_INITIAL_CHILDREN['searchPanelDisplayStateMachine.shown']
-  return moved(values, { currentSearchPanelDisplayState: { kind: 'shown', child } }, FOCUS_SEARCH_WORD)
-}
-
-/** @purity pure */
-function windowDisplayToggled(
-  values: ScreenValues,
-  key: ToggleableWindowKey,
-  toggledTo: { readonly [K in WindowShownKind]: WindowShownKind },
-): ScreenStep {
-  const display = values[key]
-  if (display.kind === 'hidden') return unchanged(values)
-  const child = { kind: toggledTo[display.child.kind] }
-  return moved(values, { [key]: { kind: 'shown', child } } as Partial<ScreenValues>)
-}
-
-// Spec: T-280, SJ-3
-/** @purity pure */
-function onSearchHitJumped(values: ScreenValues): ScreenStep {
-  const panel = values.currentSearchPanelDisplayState
-  if (panel.kind === 'hidden' || panel.child.kind !== 'maximized') return unchanged(values)
-  const child = SCREEN_VALUES_INITIAL_CHILDREN['searchPanelDisplayStateMachine.shown']
-  return moved(values, { currentSearchPanelDisplayState: { kind: 'shown', child } })
-}
-
-// Spec: T-280, FR-036, FR-038, WB-1, IMPS-1189, HN-5
-/** @purity pure */
-function onHelpEntryPressed(values: ScreenValues): ScreenStep {
-  const help = values.currentHelpDisplayState
-  const child = SCREEN_VALUES_INITIAL_CHILDREN['helpDisplayStateMachine.shown']
-  if (help.kind === 'hidden') {
-    const seeded = { currentHelpDisplayState: { kind: 'shown', child }, helpLanguage: values.screenLanguage } as const
-    return moved(values, seeded, [{ type: 'seedHelpLanguage' }])
-  }
-  if (help.child.kind !== 'minimized') return unchanged(values)
-  return moved(values, { currentHelpDisplayState: { kind: 'shown', child } })
-}
-
-// Spec: T-280, RW-1, RO-1, IC-62, WC-11, IC-132, WB-5
-/** @purity pure */
-function windowOpened(values: ScreenValues, key: ToggleableWindowKey): ScreenStep {
-  const display = values[key]
-  if (display.kind === 'shown' && display.child.kind !== 'minimized') return unchanged(values)
-  return moved(values, { [key]: { kind: 'shown', child: { kind: 'normal' } } } as Partial<ScreenValues>)
-}
-
-// Spec: T-280, S-445, FR-130, IMPS-612, IMPS-554, IMPS-557
-/** @purity pure */
-function delayDiagnosisShownAs(values: ScreenValues, kind: DelayDiagnosisDisplayState['kind']): ScreenStep {
-  if (values.currentDelayDiagnosisDisplayState.kind === kind) return unchanged(values)
-  return moved(values, { currentDelayDiagnosisDisplayState: { kind } })
-}
-
-// Spec: T-280, S-484, FR-135, IC-141
-/** @purity pure */
-function onParentTaskLinksToggled(values: ScreenValues): ScreenStep {
-  const kind = values.currentParentTaskLinksDisplayState.kind === 'hidden' ? 'shown' : 'hidden'
-  return moved(values, { currentParentTaskLinksDisplayState: { kind } })
-}
-
-// Spec: T-280, FR-156, FO-14
-// Why: choosing the shown base again drops the draft -- the answers show only for another time zone (X-j).
-/** @purity pure */
-function onBaseTimeZoneChosen(values: ScreenValues, event: EventOf<'baseTimeZoneChosen'>): ScreenStep {
-  const held = values.currentBaseTimeZoneDraftState
-  if (!SCREEN_VALUES_GUARDS.isOtherThanShownBase(event)) {
-    return held.kind === 'untouched' ? unchanged(values) : moved(values, { currentBaseTimeZoneDraftState: { kind: 'untouched' } })
-  }
-  if (held.kind === 'drafted' && held.chosenRegion === event.chosenRegion) return unchanged(values)
-  return moved(values, { currentBaseTimeZoneDraftState: { kind: 'drafted', chosenRegion: event.chosenRegion } })
-}
-
-// Spec: T-280, FR-156, FO-14, CM-94, CM-111, IMPS-743
-/** @purity pure */
-function onBaseChangeEntryPressed(values: ScreenValues, event: EventOf<'baseChangeEntryPressed'>): ScreenStep {
-  const held = values.currentBaseTimeZoneDraftState
-  if (held.kind === 'untouched') return unchanged(values)
-  return moved(values, { currentBaseTimeZoneDraftState: { kind: 'untouched' } }, [
-    { type: 'issueBaseChangeCommand', chosenRegion: held.chosenRegion, chosenWay: event.chosenWay },
-  ])
-}
-
-// Spec: T-280, FR-156, FO-14
-/** @purity pure */
-function onBaseChangeCancelPressed(values: ScreenValues): ScreenStep {
-  if (values.currentBaseTimeZoneDraftState.kind === 'untouched') return unchanged(values)
-  return moved(values, { currentBaseTimeZoneDraftState: { kind: 'untouched' } })
-}
-
-// Spec: T-280, FR-157, FO-16
-/** @purity pure */
-function onTimeShiftAmountSettled(values: ScreenValues, event: EventOf<'timeShiftAmountSettled'>): ScreenStep {
-  const held = values.currentTimeShiftDraftState
-  if (SCREEN_VALUES_GUARDS.isShiftZero(event)) return held.kind === 'empty' ? unchanged(values) : moved(values, { currentTimeShiftDraftState: { kind: 'empty' } })
-  if (held.kind === 'amountHeld' && held.shiftMinutes === event.shiftMinutes) return unchanged(values)
-  return moved(values, { currentTimeShiftDraftState: { kind: 'amountHeld', shiftMinutes: event.shiftMinutes } })
-}
-
-// Spec: IMPS-747
-/** @purity pure */
-function onTimeShiftEntryPressed(values: ScreenValues): ScreenStep {
-  const held = values.currentTimeShiftDraftState
-  if (held.kind === 'empty') return unchanged(values)
-  return stayed(values, [{ type: 'raiseTimeShiftQuestion', shiftMinutes: held.shiftMinutes }])
-}
-
-/** @purity pure */
-function onTimeShiftLanded(values: ScreenValues): ScreenStep {
-  if (values.currentTimeShiftDraftState.kind === 'empty') return unchanged(values)
-  return moved(values, { currentTimeShiftDraftState: { kind: 'empty' } })
-}
-
-// Spec: T-280, FR-159, FO-17
-/** @purity pure */
-function onWholeScheduleShiftDateSettled(values: ScreenValues, event: EventOf<'wholeScheduleShiftDateSettled'>): ScreenStep {
-  const held = values.currentWholeScheduleShiftDraftState
-  if (SCREEN_VALUES_GUARDS.isNewStartDateEmpty(event)) return held.kind === 'empty' ? unchanged(values) : moved(values, { currentWholeScheduleShiftDraftState: { kind: 'empty' } })
-  if (held.kind === 'dateHeld' && held.newStartDate === event.newStartDate) return unchanged(values)
-  return moved(values, { currentWholeScheduleShiftDraftState: { kind: 'dateHeld', newStartDate: event.newStartDate } })
-}
-
-// Spec: T-280, FR-159, WH-12, QN-15
-/** @purity pure */
-function onWholeScheduleShiftEntryPressed(values: ScreenValues): ScreenStep {
-  const held = values.currentWholeScheduleShiftDraftState
-  if (held.kind === 'empty') return unchanged(values)
-  return stayed(values, [{ type: 'raiseWholeScheduleShiftQuestion', newStartDate: held.newStartDate }])
-}
-
-/** @purity pure */
-function onWholeScheduleShiftLanded(values: ScreenValues): ScreenStep {
-  if (values.currentWholeScheduleShiftDraftState.kind === 'empty') return unchanged(values)
-  return moved(values, { currentWholeScheduleShiftDraftState: { kind: 'empty' } })
-}
-
-// Spec: IMPS-727
-/** @purity pure */
-function onCalendarDraftEdited(values: ScreenValues, event: EventOf<'calendarDraftEdited'>): ScreenStep {
-  const held = values.currentCalendarDraftState
-  if (held.kind === 'drafted' && held.calendarDraft === event.calendarDraft) return unchanged(values)
-  return moved(values, { currentCalendarDraftState: { kind: 'drafted', calendarDraft: event.calendarDraft } })
-}
-
-// Spec: T-280, FR-088, IC-138, WC-7, WC-10, CM-39, IMPS-727
-/** @purity pure */
-function onCalendarApplyEntryPressed(values: ScreenValues): ScreenStep {
-  const held = values.currentCalendarDraftState
-  if (held.kind === 'untouched' || SCREEN_VALUES_GUARDS.hasCalendarDraftRefusal(values)) return unchanged(values)
-  return moved(values, { currentCalendarDraftState: { kind: 'untouched' } }, [
-    { type: 'issueCalendarCommand', calendarDraft: held.calendarDraft },
-  ])
-}
-
-type DraftAxes = Pick<ScreenValues, 'currentBaseTimeZoneDraftState' | 'currentTimeShiftDraftState' | 'currentWholeScheduleShiftDraftState' | 'currentCalendarDraftState'>
-
-/** @purity pure */
-function settingsDraftsDropped(values: ScreenValues): Partial<DraftAxes> {
-  return {
-    ...(values.currentBaseTimeZoneDraftState.kind === 'untouched' ? {} : { currentBaseTimeZoneDraftState: { kind: 'untouched' } }),
-    ...(values.currentTimeShiftDraftState.kind === 'empty' ? {} : { currentTimeShiftDraftState: { kind: 'empty' } }),
-    ...(values.currentWholeScheduleShiftDraftState.kind === 'empty' ? {} : { currentWholeScheduleShiftDraftState: { kind: 'empty' } }),
-  }
-}
-
-/** @purity pure */
-function calendarDraftDropped(values: ScreenValues): Partial<DraftAxes> {
-  return values.currentCalendarDraftState.kind === 'untouched' ? {} : { currentCalendarDraftState: { kind: 'untouched' } }
-}
 
 // Why: the guard language's calendarDraftRefusals (WC-10); an untouched draft carries none.
 /** @purity pure */
 function calendarDraftRefusals(calendarDraft: CalendarDraft | null): readonly CalendarDraftRefusal[] {
   return calendarDraft === null ? [] : calendarDraftRefusalsOf(calendarDraft)
-}
-
-// Spec: T-280, FR-072, FR-156
-/** @purity pure */
-function onDocumentSettingsLeft(values: ScreenValues): ScreenStep {
-  const patch = settingsDraftsDropped(values)
-  return Object.keys(patch).length === 0 ? unchanged(values) : moved(values, patch)
 }
 
 // Spec: T-280, FR-072, FR-156
@@ -1471,95 +968,35 @@ function withDocumentSettingsLeft(before: ScreenValues, step: ScreenStep): Scree
   return { state: left.state, effects: left.effects.length === 0 ? step.effects : [...step.effects, ...left.effects] }
 }
 
-// Spec: IMPS-727, WC-11, S-639
-// Why: only the window's close drops the draft; another surface or a minimize keeps it.
-/** @purity pure */
-function onHolidaySettingsWindowClosed(values: ScreenValues): ScreenStep {
-  const window = values.currentHolidaySettingsWindowDisplayState.kind === 'hidden' ? {} : { currentHolidaySettingsWindowDisplayState: { kind: 'hidden' } as const }
-  const patch = { ...window, ...calendarDraftDropped(values) }
-  return Object.keys(patch).length === 0 ? unchanged(values) : moved(values, patch)
+// Why: the five files hold the steps of the machines they are named for; the tools are what they share and what the generated region keeps.
+const SCREEN_FILE_TOOLS: ScreenFileTools = {
+  SCREEN_VALUES_GUARDS,
+  SCREEN_VALUES_INITIAL_CHILDREN,
+  moved,
+  stayed,
+  surfaceOpenedOver,
+  windowHidden,
+  windowRungConsumed,
+  disarmed,
+  dualCursorCleared,
+  tooltipDismissed,
 }
 
-/** @purity pure */
-function onDocumentReplacedByOpenOrNew(values: ScreenValues): ScreenStep {
-  const patch = { ...settingsDraftsDropped(values), ...calendarDraftDropped(values) }
-  return Object.keys(patch).length === 0 ? unchanged(values) : moved(values, patch)
-}
+const WINDOW_HANDLERS = screenWindowHandlersOf(SCREEN_FILE_TOOLS)
+const SURFACE_HANDLERS = screenSurfaceHandlersOf(SCREEN_FILE_TOOLS)
+const DRAFT_HANDLERS = screenDraftHandlersOf(SCREEN_FILE_TOOLS)
+const onDocumentSettingsLeft = DRAFT_HANDLERS.documentSettingsLeft
+const ARMING_AND_CURSOR_HANDLERS = screenArmingAndCursorHandlersOf(SCREEN_FILE_TOOLS)
+const DISPLAY_HANDLERS = screenDisplayHandlersOf(SCREEN_FILE_TOOLS)
 
 // Why: a table, not a switch that would cross the size band; the mapped type still refuses a missing event.
-const HANDLERS: {
-  readonly [T in ScreenValuesEvent['type']]: (values: ScreenValues, event: EventOf<T>) => ScreenStep
-} = {
-  paletteToggled: onPaletteToggled,
-  paletteMinimizeToggled: onPaletteMinimizeToggled,
-  milestoneListToggled: onMilestoneListToggled,
-  fullScreenEntryPressed: onFullScreenEntryPressed,
-  fullScreenChanged: onFullScreenChanged,
-  surfaceEntryPressed: onSurfaceOpened,
-  surfaceRaisedByFlow: onSurfaceOpened,
-  flowSurfaceAnswered: onFlowSurfaceAnswered,
-  surfaceCloseAsked: onSurfaceCloseAsked,
-  escapePressed: onEscapePressed,
-  armEntryPressed: onArmEntryPressed,
+const HANDLERS: ScreenStepsByEvent = {
+  ...WINDOW_HANDLERS,
+  ...SURFACE_HANDLERS,
   ...TEXT_ENTRY_SURFACE_HANDLERS,
-  settingsEntryPressed: onSettingsEntryPressed,
-  propertiesOfChoiceAsked: onPropertiesOfChoiceAsked,
-  selectionMoved: onSelectionMoved,
-  documentSettingsLeft: onDocumentSettingsLeft,
-  createdNameSettled: onCreatedNameSettled,
-  settleKeyPressed: onSettleKeyPressed,
-  dualCursorEntryPressed: onDualCursorEntryPressed,
-  guideCursorEntryPressed: onGuideCursorEntryPressed,
-  dualCursorPlaced: onDualCursorPlaced,
-  displayScaleStepped: onScaleMessageRaised,
-  verticalZoomEndReached: onScaleMessageRaised,
-  scaleMessageTimeElapsed: onScaleMessageTimeElapsed,
-  screenLanguageChosen: onScreenLanguageChosen,
-  helpLanguageChosen: onHelpLanguageChosen,
-  themePreferenceChosen: onThemePreferenceChosen,
-  propertyPanelWidthSettled: onPropertyPanelWidthSettled,
-  progressMarkerPressed: onProgressMarkerPressed,
-  hintTargetChanged: onHintTargetChanged,
-  searchEntryPressed: onSearchEntryPressed,
-  searchPanelMinimizeToggled: (values) => windowDisplayToggled(values, 'currentSearchPanelDisplayState', MINIMIZE_TOGGLED_TO),
-  searchPanelMaximizeToggled: (values) => windowDisplayToggled(values, 'currentSearchPanelDisplayState', MAXIMIZE_TOGGLED_TO),
-  searchPanelClosePressed: (values) => windowHidden(values, 'currentSearchPanelDisplayState'),
-  searchHitJumped: onSearchHitJumped,
-  helpEntryPressed: onHelpEntryPressed,
-  helpMinimizeToggled: (values) => windowDisplayToggled(values, 'currentHelpDisplayState', MINIMIZE_TOGGLED_TO),
-  helpMaximizeToggled: (values) => windowDisplayToggled(values, 'currentHelpDisplayState', MAXIMIZE_TOGGLED_TO),
-  continuationMarkClicked: onContinuationMarkClicked,
-  landingMarkClearAsked: onLandingMarkClearAsked,
-  searchJumpLanded: onSearchJumpLanded,
-  fileDragEntered: onFileDragEntered,
-  fileDragLeft: onFileDragLeft,
-  baseTimeZoneChosen: onBaseTimeZoneChosen,
-  baseChangeEntryPressed: onBaseChangeEntryPressed,
-  baseChangeCancelPressed: onBaseChangeCancelPressed,
-  timeShiftAmountSettled: onTimeShiftAmountSettled,
-  timeShiftEntryPressed: onTimeShiftEntryPressed,
-  timeShiftLanded: onTimeShiftLanded,
-  wholeScheduleShiftDateSettled: onWholeScheduleShiftDateSettled,
-  wholeScheduleShiftEntryPressed: onWholeScheduleShiftEntryPressed,
-  wholeScheduleShiftLanded: onWholeScheduleShiftLanded,
-  calendarDraftEdited: onCalendarDraftEdited,
-  calendarApplyEntryPressed: onCalendarApplyEntryPressed,
-  holidaySettingsWindowClosed: onHolidaySettingsWindowClosed,
-  documentReplacedByOpenOrNew: onDocumentReplacedByOpenOrNew,
-  delayDiagnosisRunAsked: (values) => delayDiagnosisShownAs(values, 'shown'),
-  delayDiagnosisEnded: (values) => delayDiagnosisShownAs(values, 'hidden'),
-  delayDiagnosisReportWindowOpened: (values) => windowOpened(values, 'currentDelayDiagnosisReportWindowDisplayState'),
-  delayDiagnosisReportWindowMinimizeToggled: (values) => windowDisplayToggled(values, 'currentDelayDiagnosisReportWindowDisplayState', MINIMIZE_TOGGLED_TO),
-  delayDiagnosisReportWindowMaximizeToggled: (values) => windowDisplayToggled(values, 'currentDelayDiagnosisReportWindowDisplayState', MAXIMIZE_TOGGLED_TO),
-  delayDiagnosisReportWindowClosed: (values) => windowHidden(values, 'currentDelayDiagnosisReportWindowDisplayState'),
-  resourceListWindowOpened: (values) => windowOpened(values, 'currentResourceListWindowDisplayState'),
-  resourceListWindowMinimizeToggled: (values) => windowDisplayToggled(values, 'currentResourceListWindowDisplayState', MINIMIZE_TOGGLED_TO),
-  resourceListWindowMaximizeToggled: (values) => windowDisplayToggled(values, 'currentResourceListWindowDisplayState', MAXIMIZE_TOGGLED_TO),
-  resourceListWindowClosed: (values) => windowHidden(values, 'currentResourceListWindowDisplayState'),
-  holidaySettingsWindowOpened: (values) => windowOpened(values, 'currentHolidaySettingsWindowDisplayState'),
-  holidaySettingsWindowMinimizeToggled: (values) => windowDisplayToggled(values, 'currentHolidaySettingsWindowDisplayState', MINIMIZE_TOGGLED_TO),
-  holidaySettingsWindowMaximizeToggled: (values) => windowDisplayToggled(values, 'currentHolidaySettingsWindowDisplayState', MAXIMIZE_TOGGLED_TO),
-  parentTaskLinksToggled: onParentTaskLinksToggled,
+  ...DRAFT_HANDLERS,
+  ...ARMING_AND_CURSOR_HANDLERS,
+  ...DISPLAY_HANDLERS,
 }
 
 // Spec: SF-2, SF-8, T-280
