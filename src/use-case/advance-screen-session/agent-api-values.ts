@@ -286,8 +286,9 @@ function relayRetryDelayAfter(triesMade: number | null): number | null {
 }
 
 /** @purity pure */
+// Why: only the three retry states carry a count; every other state starts a fresh count at 0 (CR-890).
 function triesMadeOf(link: AgentApiRelayLinkState): number {
-  return 'triesMade' in link ? link.triesMade : 0
+  return link.kind === 'waitingToRetry' || link.kind === 'retrying' || link.kind === 'relinked' ? link.triesMade : 0
 }
 
 const AGENT_API_PARTS: AgentApiValuesTableParts = {
@@ -296,6 +297,7 @@ const AGENT_API_PARTS: AgentApiValuesTableParts = {
     'agentApiRelayLinkStateMachine.retrying': (values) => ({ triesMade: triesMadeOf(values.currentAgentApiRelayLinkState) + 1 }),
   },
   effects: {
+    // Why: the ?? value is never read, because hasRetryLeft stops a row with no delay left; it only gives the type a number.
     startRelayRetryTimer: (_values, _event, after) => ({
       type: 'startRelayRetryTimer',
       delayMs: relayRetryDelayAfter(triesMadeOf(after.currentAgentApiRelayLinkState)) ?? RELAY_RETRY_DELAYS_MS[0],
