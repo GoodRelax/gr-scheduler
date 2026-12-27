@@ -64,8 +64,8 @@ OMPV —— `00:00:00` の値は、時間帯の `toTime` と同じく 24:00 の 
 | 6 | 基準日線を出す操作で、本日を `WT-4` の時刻で書く、を足した | 表 T-420 の `IMPS-515` | `docs/spec/spec-ch4-06.md` |
 | 7 | 未決の問いを閉じて消した | 付録 A.3 の `OPQ-23` | `docs/spec/A-appendix.md` |
 | 8 | `defaultFinishTime` の説明（日本語と英語）を、終了の側の列とマイルストーンが同じ形、に替えた | `AT-155` | `docs/spec/_source/erd.json` |
-| 9 | 画像から日程を作るプロンプトに 1 文足した（英語と日本語） | — | `docs/spec/_source/image-to-grs-json-prompt.en.md`・`.ja.md` |
-| 10 | 案内のページのプロンプトの写しに同じ 1 文を足した（`fr-068` の試験が写しと本文の一致を見る） | — | `docs/guides/schedule-to-grs-json/prompt-en.md`・`prompt-ja.md` |
+| 9 | 画像から日程を作るプロンプトに 1 文足し、マイルストーンの時刻の文に actualStart を足した（英語と日本語） | — | `docs/spec/_source/image-to-grs-json-prompt.en.md`・`.ja.md` |
+| 10 | 案内のページのプロンプトの写しを同じに直した（`fr-068` の試験が写しと本文の一致を見る） | — | `docs/guides/schedule-to-grs-json/prompt-en.md`・`prompt-ja.md` |
 | 11 | `GRS JSON notes`（MCP の `schemaNotes` の元）の日付だけの文に、`00:00:00` の文書の書き方をスキーマの `defaultFinishTime` と同じ文で足し、基準日の日を「基準日が終わる日」に替えた | — | `docs/spec/_source/agent-api-members.json` |
 | 12 | 用語集の `defaultFinishTime` の定義（英語と日本語）に、`00:00:00` の文書の決まりを `AT-155` と同じ中身で足した | — | `docs/spec/_source/glossary.json` |
 
@@ -76,7 +76,7 @@ OMPV —— `00:00:00` の値は、時間帯の `toTime` と同じく 24:00 の 
 
 `IMPS-766` に足した 6 文:
 
-> マイルストーンの開始の側の列（表 T-350 の `WT-5`、`Task.start`・`Task.actualStart`・`Task.resume`）は、終了の側とする —— マイルストーンは、その日の仕事が終わった時の点である。  
+> マイルストーンの開始の側の列（表 T-350 の `WT-5`、`Task.start`・`BaselineTask.start`・`Task.actualStart`・`Task.resume`）は、終了の側とする —— マイルストーンは、その日の仕事が終わった時の点である。  
 > `GRS` は、終了の側の列（表 T-350 の `WT-2`・`WT-4` と、`WT-5` のマイルストーンの開始の側の列）から日を求めるとき、描く・見せる・数える・比べる・動かすのどの所でも、本行の終了の側の日を使い、字面の日付を使わないこと —— 字面の日付は、終わりの `00:00:00`（前の日の 24:00）を 1 日後ろの日と読み、描く日・見せる日・数える日が分かれる（利用者の判断 —— 日程と時刻の考え方は MSPDI に合わせる、BGQA124、2026-12-28）。  
 > ⚠️ MSPDI の値で違うのは 2 つで、どちらも持つ値を変えない。  
 > 日付だけの字の読み方（`IMPS-767`）は、MSPDI の値が持たない字を補う決まりであり、MSPDI の値の違いではない。  
@@ -191,9 +191,9 @@ MPXJ の書き方（翌日の 0 時）と読み方（前の日のもの）は、
 
 R2〜R15 の行の場所を数えると 27 か所である（R2 1・R3 1・R4 1・R5 2・R6 5・R7 1・R9 1・R10 2・R11 1・R12 3・R13 2・R14 6・R15 1）。手本は `schedule-layout.ts` の `edgeOf` と `delay-diagnosis.ts:612` の `dayOnSide`（どちらも決まりどおり）。
 
-### 5.2a マイルストーンの開始の側の列を読む所（17 か所を足す）—— `startSideOf` を通す
+### 5.2a マイルストーンの開始の側の列を読む所（26 か所を足す）—— `startSideOf` を通す
 
-マイルストーンの `start`・`actualStart` は終了の側の列である（`IMPS-766`）。`git grep -nE "dayOf\([^)]*(start|Start)" -- src` の 37 行から、マイルストーンが来うる 20 行を選んだ。うち 3 行（`input-command-translator.ts:779`、`delay-fix-methods.ts:528`・`:547`）は 5.2 節と同じ行なので、新しく足すのは 17 か所で、読む所は合わせて 44 か所になる。  
+マイルストーンの `start`・`actualStart` は終了の側の列である（`IMPS-766`）。`git grep -nE "dayOf\([^)]*(start|Start)" -- src` の 37 行から、マイルストーンが来うる 29 行を選んだ。うち 3 行（`input-command-translator.ts:779`、`delay-fix-methods.ts:528`・`:547`）は 5.2 節と同じ行なので、新しく足すのは 26 か所で、読む所は合わせて 53 か所になる。  
 直し方は `working-calendar.ts:395` の形 —— `startSideOf(task) === 'finish' ? finishSideDayOf(text) : dayOf(text)` —— を通す。
 
 | # | 何をする所 | 場所 |
@@ -202,14 +202,16 @@ R2〜R15 の行の場所を数えると 27 か所である（R2 1・R3 1・R4 1�
 | R17 | 本体を掴んで動かす・マイルストーンの日数（5.3）・スロープの端 | `item-grab.ts:539`・`:575`・`:814` |
 | R18 | 選んだタスクを開始でそろえる・ずらす | `input-command-translator.ts:779`（5.2 の R13 と同じ行）・`:788` |
 | R19 | 実績のダミーの絵 | `task-figures.ts:715` |
-| R20 | 予定と実績の案内線 | `plan-actual-guides.ts:22` |
+| R20 | 予定と実績の案内線 | `plan-actual-guides.ts:22`・`:23` |
 | R21 | 文書の最初の日（注釈の置き場） | `edit-annotation.ts:512` |
 | R22 | 実績を置く・ダミーの終わり・実績を始める・状態を切り替える | `task-plan-actual.ts:372`・`:538`・`:585`・`:607` |
 | R23 | 実績を予定の開始より左に置いたかの判じ | `record-actuals.ts:28` |
 | R24 | スロープの上限（開始の側） | `schedule-invariants.ts:714` |
-| R25 | 遅延診断の直し方の案（開始の側） | `delay-fix-methods.ts:528`・`:547`（5.2 の R14 と同じ行） |
+| R25 | 遅延診断の直し方の案（開始の側） | `delay-fix-methods.ts:502`・`:528`・`:535`・`:547`・`:688`・`:794`・`:859`・`:860`（`:528`・`:547` は 5.2 の R14 と同じ行） |
+| R26 | 実績の長さから実績の終わりを求める（入力欄） | `field-commit.ts:281` |
+| R27 | 実績の長さの字（画面） | `task-fields.ts:104` |
 
-選ばなかった 17 行: 値の有無だけを見る行（`item-grab.ts:193`・`:434`）、丸 1 日の範囲と表示の範囲（`field-commit.ts:704`）、`Project.startDate`（`comment-box.ts:228`・`edit-annotation.ts:511`、マイルストーンではない）、全体をずらす日（`whole-schedule-shift.ts:199`）、ほかは BOSS-Coordinator の確かめの候補に入らなかった行（`field-commit.ts:281`、`task-fields.ts:104`、`plan-actual-guides.ts:23`、`task-appearance.ts:25`、`delay-fix-methods.ts:502`・`:535`・`:688`・`:794`・`:812`・`:859`・`:860`）。後ろの 11 行も、マイルストーンが来うるなら次の席が同じ形で直す。
+選ばなかった 8 行: 値の有無だけを見る行（`item-grab.ts:193`・`:434`）、丸 1 日の範囲と表示の範囲（`field-commit.ts:704`）、`Project.startDate`（`comment-box.ts:228`・`edit-annotation.ts:511`、マイルストーンではない）、全体をずらす日（`whole-schedule-shift.ts:199`）、マイルストーンにスロープは無いのでスロープの暦日（`task-appearance.ts:25`）、5.2 節の R14 にある行（`delay-fix-methods.ts:812`）。
 
 ### 5.3 マイルストーンの移動の日数
 
@@ -319,12 +321,12 @@ Feature: CR-940 a finish is the instant it ends, as MSPDI reads it
 | --- | --- | --- |
 | `GRS JSON` のスキーマの `defaultFinishTime` の説明（英語、AI が読む。`erd.json` の `schemaNote`） | GRS gives defaultFinishTime as the time of day to a finish that GRS sets by the day and to a milestone start, and uses {{S-483}} when the key is absent. When defaultFinishTime is 00:00:00, 00:00:00 means 24:00, the end of the day: write the finish of a task that is not a milestone as 00:00:00 of the day after the last day, and GRS reads the finish as the end of the last day; write the start and finish of a milestone as 00:00:00 of the milestone's day. | GRS gives defaultFinishTime as the time of day to a finish-side date-time that GRS sets by the day (the finish of a Task or a BaselineTask, actualFinish, stop, deadline, statusDate) and to the start, actualStart and finish of a milestone, and uses {{S-483}} when the key is absent. When defaultFinishTime is 00:00:00, 00:00:00 means 24:00, the end of the day: write a finish-side date-time and the start, actualStart and finish of a milestone on day D as 00:00:00 of the day after D, and GRS reads the date-time as the end of day D. |
 | 同じ（日本語、仕様の説明。`erd.json` の `meaning`） | 既定の終了時刻。GRS は、GRS が日単位で決める終了とマイルストーンの開始に、この時刻を付ける。…マイルストーンの開始と終了は、マイルストーンの日の `00:00:00` で書く | 既定の終了時刻。GRS は、GRS が日単位で決める終了の側の日時（タスクとベースラインのタスクの終了・実績の終了・中断の最後の日・期限・基準日）と、マイルストーンの開始・実績の開始・終了に、既定の終了時刻を付ける。キーが無いとき、GRS は 17:00:00 を使う。既定の終了時刻が `00:00:00` の文書では、GRS も書く者も、ある日の終了の側の日時とマイルストーンの開始・実績の開始・終了を、その日の翌日の `00:00:00` で書き（`00:00:00` は 24:00、その日の終わり）、GRS はその日の終わりと読む |
-| `GRS JSON notes` の日付だけの文（英語、AI が読む。`agent-api-members.json` の `text`。MCP の `schemaNotes` の元） | A date alone (YYYY-MM-DD) is not a date-time: always write the time of day too. For example, with the default working hours (08:00 to 17:00), a task that starts on 2026-12-07 has the start 2026-12-07T08:00:00, and a task that finishes on 2026-12-11 has the finish 2026-12-11T17:00:00. | 前の文の後ろに足す: When project.defaultFinishTime is 00:00:00, 00:00:00 means 24:00, the end of the day: write a finish-side date-time and the start, actualStart and finish of a milestone on day D as 00:00:00 of the day after D, and GRS reads the date-time as the end of day D. |
+| `GRS JSON notes` の日付だけの文（英語、AI が読む。`agent-api-members.json` の `text`。MCP の `schemaNotes` の元） | A date alone (YYYY-MM-DD) is not a date-time: always write the time of day too. For example, with the default working hours (08:00 to 17:00), a task that starts on 2026-12-07 has the start 2026-12-07T08:00:00, and a task that finishes on 2026-12-11 has the finish 2026-12-11T17:00:00. | 前の文の後ろに足す: When project.defaultFinishTime is 00:00:00, 00:00:00 means 24:00, the end of the day: write a finish-side date-time (finish, actualFinish, stop, deadline, project.statusDate, and the finish of a baseline task) and the start, actualStart and finish of a milestone on day D as 00:00:00 of the day after D, and GRS reads the date-time as the end of day D. |
 | `GRS JSON notes` の基準日の文（同じ） | … when the document shows days only, GRS draws both lines at the day the status date holds. | … when the document shows days only, GRS draws both lines at the day that the status date ends (00:00:00 ends the day before). |
 | 用語集の `defaultFinishTime` の定義（英語） | … project.statusDate); 17:00:00 when absent. A milestone's start gets this time as well. | … project.statusDate); 17:00:00 when absent. The start and actualStart of a milestone get defaultFinishTime as well. When defaultFinishTime is 00:00:00, 00:00:00 means 24:00, the end of the day: GRS and a writer write a finish-side date-time and the start, actualStart and finish of a milestone on day D as 00:00:00 of the day after D, and GRS reads the date-time as the end of day D. |
 | 同じ（日本語） | …に GRS が与える時刻で、無ければ 17:00:00。マイルストーンの開始にもこの時刻を与える。 | …に GRS が与える時刻で、無ければ 17:00:00。GRS は、マイルストーンの開始と実績の開始にも既定の終了時刻を与える。既定の終了時刻が 00:00:00 の文書では、00:00:00 は 24:00（その日の終わり）であり、GRS も書く者も、ある日 D の終了の側の日時とマイルストーンの開始・実績の開始・終了を D の翌日の 00:00:00 で書き、GRS は D の終わりと読む。 |
-| 画像から日程を作るプロンプト（英語） | （無し） | When project.defaultFinishTime is 00:00:00, 00:00:00 means 24:00, the end of the day: write a finish-side date and the start and finish of a milestone on day D as 00:00:00 of the day after D. |
-| 同じ（日本語） | （無し） | project.defaultFinishTime が 00:00:00 のとき、00:00:00 は 24:00（その日の終わり）であり、ある日 D の終了の側の日付と、マイルストーンの開始と終了は、D の翌日の 00:00:00 で書く。 |
+| 画像から日程を作るプロンプト（英語） | A milestone takes the finish-side time for both start and finish, so that the two are the same instant. | A milestone takes the finish-side time for start, actualStart and finish, so that start and finish are the same instant. When project.defaultFinishTime is 00:00:00, 00:00:00 means 24:00, the end of the day: write a finish-side date and the start, actualStart and finish of a milestone on day D as 00:00:00 of the day after D. |
+| 同じ（日本語） | マイルストーンは start も finish も終了の側の時刻（2 つは同じ瞬間）。 | マイルストーンは start・actualStart・finish とも終了の側の時刻（start と finish は同じ瞬間）。project.defaultFinishTime が 00:00:00 のとき、00:00:00 は 24:00（その日の終わり）であり、ある日 D の終了の側の日付と、マイルストーンの開始・実績の開始・終了は、D の翌日の 00:00:00 で書く。 |
 
 確かめた決まり: 英文に代名詞は 0（`it`・`its`・`this`・`these`・`they`・`them`・`their`・`those` を grep）、受け身は 0。新しい名・キーは 0。CR-932 の 14 節が残した「プロンプトの本文が `IMPS-909` と食い違う」は、本 CR のプロンプトの 1 文で閉じる。
 
