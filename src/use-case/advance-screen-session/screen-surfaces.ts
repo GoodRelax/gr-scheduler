@@ -8,7 +8,7 @@ import type { EventOf, ScreenFileTools, ScreenStep, ScreenStepsByEvent, ScreenVa
 import { type TablePartsFor, unchanged } from '../step-by-table/step-by-table'
 import { SURFACE_OPENED_BY, TEXT_ENTRY_EVENT_TYPES } from './text-entry-surfaces'
 
-// Spec: SF-12, T-280
+// Spec: SF-12, T-280, IMPS-82, IMPS-83, IMPS-84, IMPS-85, IMPS-86, IMPS-93, IMPS-94, IMPS-95, IMPS-96, IMPS-1877, IMPS-1910, IMPS-1911
 // Why: the events this file moves onto the shared step; escapePressed stays hand-written until S6 (CR-928 5.5).
 export const SCREEN_SURFACES_TABLE_EVENTS = [
   'surfaceEntryPressed', 'surfaceRaisedByFlow', 'flowSurfaceAnswered', 'surfaceCloseAsked',
@@ -32,6 +32,7 @@ export function screenSurfacesPartsOf(tools: ScreenFileTools): TablePartsFor<Scr
   const { SCREEN_VALUES_GUARDS } = tools
   return {
     carried: {
+      /** @purity pure */
       'openSurfaceStateMachine.open': (values, event) => {
         const asked = SURFACE_OPENED_BY[event.type] ?? ('surfaceName' in event ? event.surfaceName : null)
         const isKept = asked === null || SCREEN_VALUES_GUARDS.isFlowAwaitingAnswer(values)
@@ -39,6 +40,7 @@ export function screenSurfacesPartsOf(tools: ScreenFileTools): TablePartsFor<Scr
       },
     },
     effects: {
+      /** @purity pure */
       tellFlowSurfaceClosed: (values) => ({ type: 'tellFlowSurfaceClosed', surfaceName: surfaceNameBefore(values) }),
     },
     root: {},
