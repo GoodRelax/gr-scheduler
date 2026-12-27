@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 597 | 7594 | 10 | 0 | 12 | 7 |
+| `contract` | TS-5 | VT-2 | 598 | 7596 | 10 | 0 | 12 | 7 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 218 | 1467 | 2 | 0 | 0 | 1 |
 | `unit` | TS-6 | - | 317 | 5329 | 0 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1159 | 14514 | 12 | 1 | 14 | 9 |
+| **all** | | | 1160 | 14516 | 12 | 1 | 14 | 9 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -917,6 +917,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/mspdi-xsd-local-only.test.ts` | 2 | - | - | - | - | - | - | - | - |
 | `tests/contract/pnd-318-ga-20-resume-without-stop.test.ts` | 3 | - | - | T-245 | GA-20, GO-10, S-63 | - | - | - | - |
 | `tests/contract/rvf-63-64-70-the-relay-logs-by-level-cuts-the-key-and-caps-what-it-holds.contract.test.ts` | 15 | FR-150 | - | - | AG-6, AG-12 | - | - | - | - |
+| `tests/contract/s1-help-entry-seeds-the-help-language-only-when-hidden.contract.test.ts` | 2 | FR-036, FR-038 | - | - | HN-5, S-434 | - | - | - | - |
 | `tests/contract/seams.contract.test.ts` | 6 | - | - | T-062, T-065, T-206 | LR-1, LR-5, S-53, S-96 | - | - | - | - |
 | `tests/contract/spec-table-reads-the-whole-cell.contract.test.ts` | 12 | FR-036 | - | T-036, T-075, T-109 | IC-52, SK-3, SK-7, UF-41 | - | - | - | - |
 | `tests/contract/state-machine-agent-api.contract.test.ts` | 49 | FR-065, FR-365, NFR-010 | VT-2 | T-233, T-296 | AG-12, QN-18, QN-19, RS-20, RS-90, RS-104, RS-105, RS-106, SD-1, SD-3, SD-5, SF-3, SS-5, SS-6 | - | - | - | - |
