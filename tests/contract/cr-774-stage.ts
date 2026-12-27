@@ -128,7 +128,7 @@ function pressOn(heldId: string): PointerPress {
 function contextOf(press: PointerPress): InputContext {
   return {
     document: documentOf(),
-    drawnTaskGroupBoxes: boxesOf(),
+    onScreenTaskGroupBoxes: boxesOf(),
     layout: { taskGroups: boxesOf().map((one) => ({ taskGroupId: one.taskGroupId })) },
     regions: { taskGroupLanes: { x: PANEL_X, y: PANEL_TOP, width: PANEL_WIDTH, height: PANEL_HEIGHT } },
     pressed: press,

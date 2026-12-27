@@ -9,7 +9,7 @@ import type { Document } from '../../src/entity/document-model/document/document
 import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
-import { layoutFromSchedule, type ScheduleLayout } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
+import { layoutFromSchedule, type LayoutInView } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import { regionsFromScreen } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { searchJumpWrites } from '../../src/use-case/edit-document/edit-document'
 import { SCREEN, shell, taskGroupDocument, taskOf, type ShellBench, type TaskGroupSeed } from '../unit/cr-541-stage'
@@ -106,7 +106,7 @@ function documentOf(arranged: Arranged, schedule: Loose = {}): Loose {
 
 const ENVIRONMENT = { ...SCREEN, propertyPanelWidth: 0 }
 
-function layoutOfDocument(doc: Loose, shown: readonly number[] | null = null): ScheduleLayout {
+function layoutOfDocument(doc: Loose, shown: readonly number[] | null = null): LayoutInView {
   const regions = regionsFromScreen(ENVIRONMENT as never, doc.documentSettings, (doc.scheduleData.taskGroups ?? []).length)
   return layoutFromSchedule(doc.scheduleData, doc.documentSettings, regions, undefined, undefined, shown === null ? null : new Set(shown))
 }
@@ -367,7 +367,7 @@ describe('CR-862 decision 5 -- a search jump to a target inside a drawn pinned t
   const TARGET = { kind: 'task', taskUid: TASK_OF['P']! } as const
   const planOf = (arranged: Arranged) => {
     const doc = documentOf(arranged)
-    const reach = { pxPerDay: 10, leftReachPx: 0, drawnTaskGroups: layoutOfDocument(doc).taskGroups, areaWidth: 800, landing: null }
+    const reach = { pxPerDay: 10, leftReachPx: 0, placedTaskGroups: layoutOfDocument(doc).taskGroups, areaWidth: 800, landing: null }
     return searchJumpWrites(doc as unknown as Document, TARGET, true, reach)
   }
 

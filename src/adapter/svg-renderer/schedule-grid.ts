@@ -40,7 +40,7 @@ import {
   tickStrideOf,
   xFromDay,
   xOfInstant,
-  type ScheduleLayout,
+  type LayoutInView,
 } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import {
   rulerFontSizePxOf,
@@ -62,7 +62,7 @@ import {
 export interface GridInput {
   readonly schedule: ScheduleData
   readonly settings: DrawnSettings
-  readonly layout: ScheduleLayout
+  readonly layout: LayoutInView
   readonly area: ScreenRect
   readonly areaBottom: number
   readonly scrollTop: number
@@ -101,7 +101,7 @@ function bandTaskGroupOf(depth: number, position: number): string {
 
 type RulerRow = 'year' | 'yearMonth' | 'month' | 'week' | 'day' | 'weekday' | 'dateWeekday' | 'hour'
 
-const ROWS_OF_TIER: { readonly [tier in ScheduleLayout['tier']]: readonly RulerRow[] } = {
+const ROWS_OF_TIER: { readonly [tier in LayoutInView['tier']]: readonly RulerRow[] } = {
   year: ['year'],
   yearMonth: ['year', 'month'],
   yearMonthWeek: ['yearMonth', 'week'],
@@ -124,7 +124,7 @@ const WIDEST_HOUR_LABEL_STRIDE = 3
 // read at S-8 as the tiers are (thresholdPxPerDayOf), so the label and the gap both grow with the ruler type.
 /** @purity pure */
 function hourStrideOf(pxPerDay: number, settings: DrawnSettings): number {
-  const room = labelWidth('00', SETTINGS_CONSTANTS.fontMin, settings) + SETTINGS_CONSTANTS.rulerLabelGap
+  const room = labelWidth('00', SETTINGS_CONSTANTS.fontMinPx, settings) + SETTINGS_CONSTANTS.rulerLabelGapPx
   const pxPerHour = thresholdPxPerDayOf(pxPerDay, settings) / HOURS_PER_DAY
   return HOUR_LABEL_STRIDES.find((stride) => stride * pxPerHour >= room) ?? WIDEST_HOUR_LABEL_STRIDE
 }
@@ -155,7 +155,7 @@ interface RulerAxis {
 // Spec: IMPS-734
 // Why: the same region, or time of day not shown (bars stand on the data's days, JDG-1715), needs no clock at all.
 /** @purity pure */
-function rulerAxisOf(layout: ScheduleLayout, region: string, dataRegion: string, isTimeShown: boolean): RulerAxis {
+function rulerAxisOf(layout: LayoutInView, region: string, dataRegion: string, isTimeShown: boolean): RulerAxis {
   const dataXOf = (wall: number): number => xOfInstant(layout, wall)
   const dataWallAt = (x: number): number => snappedInstantAtX(layout, x, 1) ?? 0
   if (!isTimeShown || region === dataRegion) {
@@ -173,7 +173,7 @@ function rulerAxisOf(layout: ScheduleLayout, region: string, dataRegion: string,
 
 // Spec: IMPS-734
 /** @purity pure */
-function viewAxisOf(layout: ScheduleLayout, settings: DrawnSettings, dataRegion: string): RulerAxis {
+function viewAxisOf(layout: LayoutInView, settings: DrawnSettings, dataRegion: string): RulerAxis {
   return rulerAxisOf(layout, viewRegionOf(dataRegion, settings.viewTimeZone), dataRegion, isTimeOfDayVisibleOf(settings))
 }
 
@@ -300,7 +300,7 @@ function bandMarkOf(svg: string, key: string): RulerMark {
 /** @purity pure */
 function hourRowMarks(
   axis: RulerAxis,
-  layout: ScheduleLayout,
+  layout: LayoutInView,
   settings: DrawnSettings,
   row: RulerRowBox,
   look: RulerInk,
@@ -340,8 +340,8 @@ const WIDEST_ZONE_DATE = '12/31'
 // Spec: IMPS-714
 // Why: off the hour tier a zone's row prints the zone's own midnight as m/d, as often as the label fits.
 /** @purity pure */
-function zoneDateRowMarks(axis: RulerAxis, layout: ScheduleLayout, settings: DrawnSettings, row: RulerRowBox, look: RulerInk, keyHead: string): readonly RulerMark[] {
-  const room = labelWidth(WIDEST_ZONE_DATE, rulerFontSizePxOf(settings), settings) + settings.rulerLabelGap
+function zoneDateRowMarks(axis: RulerAxis, layout: LayoutInView, settings: DrawnSettings, row: RulerRowBox, look: RulerInk, keyHead: string): readonly RulerMark[] {
+  const room = labelWidth(WIDEST_ZONE_DATE, rulerFontSizePxOf(settings), settings) + settings.rulerLabelGapPx
   const stride = Math.max(1, Math.ceil(room / Math.max(0.001, layout.pxPerDay)))
   const first = Math.floor(serialOf(dayAtX(axis, row.left - row.reach)) / stride) * stride
   return rowStepsOf(row, first, stride, /** @purity pure */ (serial) => axis.xOfWall(serial * MINUTES_PER_CALENDAR_DAY)).map(
@@ -367,7 +367,7 @@ export interface RulerClockRow {
 
 /** @purity pure */
 function rulerBaselineOf(top: number, settings: DrawnSettings): number {
-  return top + settings.rulerLabelPad + rulerFontSizePxOf(settings) - settings.rulerLabelBottomPad
+  return top + settings.rulerLabelPadPx + rulerFontSizePxOf(settings) - settings.rulerLabelBottomPadPx
 }
 
 // Spec: IMPS-714, IMPS-735
@@ -387,7 +387,7 @@ function zoneClockRowsOf(settings: DrawnSettings, band: ScreenRect): readonly Ru
 // the ruler is at the hour tier, every display zone's row while time of day is shown.
 /** @purity pure */
 export function rulerClockRowsOf(
-  tier: ScheduleLayout['tier'],
+  tier: LayoutInView['tier'],
   settings: DrawnSettings,
   band: ScreenRect,
   dataRegion: string,
@@ -405,7 +405,7 @@ export function rulerClockRowsOf(
 // Why: one row per shown zone under the tiers, each the height of one of the band's three rows.
 /** @purity pure */
 function zoneRowMarks(
-  layout: ScheduleLayout, settings: DrawnSettings, band: ScreenRect, dataRegion: string, look: RulerInk, reach: number, firstRow: number,
+  layout: LayoutInView, settings: DrawnSettings, band: ScreenRect, dataRegion: string, look: RulerInk, reach: number, firstRow: number,
 ): readonly RulerMark[] {
   const right = band.x + band.width
   const out: RulerMark[] = []
@@ -441,7 +441,7 @@ function rulerLabelLeftOf(
   if (tickX >= bandLeft) return tickX
   if (nextTickX === null) return bandLeft
   const pulledRight = bandLeft + labelWidth(label, fontSize, settings)
-  return pulledRight > nextTickX - settings.rulerLabelGap ? null : bandLeft
+  return pulledRight > nextTickX - settings.rulerLabelGapPx ? null : bandLeft
 }
 
 // Spec: T-238, IMPS-711
@@ -522,7 +522,7 @@ function rulerRuleMarkOf(band: ScreenRect, y: number, rule: string, key: string)
 // Why: built reach past the band's ends; rulerMarksShownAt picks what a frame shows, so a built ruler moves without a rebuild.
 /** @purity pure */
 export function rulerPlanOf(
-  layout: ScheduleLayout,
+  layout: LayoutInView,
   settings: DrawnSettings,
   band: ScreenRect,
   weekStart: number,
@@ -614,11 +614,11 @@ export function rulerSvg(...inputs: Parameters<typeof rulerPlanOf>): readonly st
 }
 
 // Spec: FR-051, EP-5, IMPS-1771
-// Why: the band runs on through canvasPadding up to the vertical bar's left edge; the export
+// Why: the band runs on through canvasPaddingPx up to the vertical bar's left edge; the export
 // draws it alike, so the two pictures differ only where table T-076 says.
 /** @purity pure */
 export function bandWidthOf(input: Pick<GridInput, 'area' | 'settings'>): number {
-  return input.area.width + input.settings.canvasPadding
+  return input.area.width + input.settings.canvasPaddingPx
 }
 
 const EVERY_WEEKDAY_DAY_TYPES: readonly WeekDay['dayType'][] = [1, 2, 3, 4, 5, 6, 7]
@@ -627,7 +627,7 @@ const EVERY_WEEKDAY_WORKS: readonly WeekDay[] = EVERY_WEEKDAY_DAY_TYPES.map((day
 // Spec: OD-1, OD-2
 // Why: weekdays that all work leave only the days an Exception made non-working.
 /** @purity pure */
-function shadedCalendarOf(schedule: ScheduleData, tier: ScheduleLayout['tier']): WorkingCalendar | null {
+function shadedCalendarOf(schedule: ScheduleData, tier: LayoutInView['tier']): WorkingCalendar | null {
   if (tier === 'year') return null
   const within = workingCalendarOf(schedule)
   const exceptions = within.exceptions.filter(isNonRecurringException)
@@ -780,7 +780,7 @@ function nonWorkingDaysSvg(input: GridInput): string | null {
 function hourGridParts(input: GridInput, axis: RulerAxis): readonly string[] {
   const { settings, layout, area, themed } = input
   const step = isHalfHourGridShown(layout.pxPerDay, settings) ? HALF_HOUR_MINUTES : MINUTES_PER_HOUR
-  const dash = SETTINGS_CONSTANTS.halfHourGridDash
+  const dash = SETTINGS_CONSTANTS.halfHourGridDashPx
   const out: string[] = []
   const { x: reach } = pictureReachOf(input)
   for (let instant = serialOf(dayAtX(axis, area.x - reach)) * MINUTES_PER_CALENDAR_DAY; ; instant += step) {

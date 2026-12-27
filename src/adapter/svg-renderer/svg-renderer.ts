@@ -26,7 +26,7 @@ import {
   type Point,
   type DrawnGeometry,
 } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
-import type { ScheduleLayout } from '../../entity/layout-engine/schedule-layout/schedule-layout'
+import type { LayoutInView } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import {
   drawnSettingsOf,
   type ScreenRect,
@@ -208,10 +208,10 @@ export function achromatic(color: string): string {
 /** @purity pure */
 export function colorOf(specTableRowId: string, hue: number, isDarkTheme: boolean, isMonochrome: boolean): string {
   const named = SCHEDULE_COLORS_SOURCES[specTableRowId]?.[isDarkTheme ? 'dark' : 'light']
-  const drawnTaskGroup = named !== undefined && SCHEDULE_COLORS[named] !== undefined ? named : specTableRowId
-  const row = SCHEDULE_COLORS[drawnTaskGroup]
+  const resolvedColorRowId = named !== undefined && SCHEDULE_COLORS[named] !== undefined ? named : specTableRowId
+  const row = SCHEDULE_COLORS[resolvedColorRowId]
   if (row === undefined) throw new Error(`table T-236 does not reach this unit with ${specTableRowId}`)
-  const written = solvedCellOf(drawnTaskGroup, isDarkTheme ? row.dark : row.light, themeSolveOf(hue, isDarkTheme, isMonochrome), isDarkTheme)
+  const written = solvedCellOf(resolvedColorRowId, isDarkTheme ? row.dark : row.light, themeSolveOf(hue, isDarkTheme, isMonochrome), isDarkTheme)
   const colored = row.isFollowingHue ? written.replace(/\bH\b/g, rounded(hue)) : written
   return isMonochrome ? achromatic(colored) : colored
 }
@@ -687,7 +687,7 @@ function zoLayer(row: string, drawn: readonly string[]): readonly string[] {
 }
 
 // Spec: FR-051, EP-5, IMPS-1772, IMPS-1774, IMPS-1746
-// Why: drawn only on the ground the task group bands paint (no scrollbar band, no canvasPadding under task groups).
+// Why: drawn only on the ground the task group bands paint (no scrollbar band, no canvasPaddingPx under task groups).
 // Trap: one clip per layer; one group around them all, halo mask inside, paints 3-4x slower (DFC-1132).
 /** @purity pure */
 export function groundClipped(
@@ -902,7 +902,7 @@ export function pictureHeadOf(inputs: SvgInputs, drawn: PictureDrawing): string 
 export function svgFromSchedule(
   schedule: ScheduleData,
   storedSettings: DocumentSettings,
-  layout: ScheduleLayout,
+  layout: LayoutInView,
   geometry: DrawnGeometry,
   regions: ScreenRegions,
   selection: Selection,

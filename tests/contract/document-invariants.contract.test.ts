@@ -313,7 +313,7 @@ const EXCEPTION_ONE: Exception = {}
 
 const COMMENT_BOX_ONE: CommentBox = {
   id: uuidOf(11),
-  style: { fill: { color: { type: 'theme' } }, font: { color: { type: 'theme' }, sizePx: SETTINGS_CONSTANTS.fontMin } },
+  style: { fill: { color: { type: 'theme' } }, font: { color: { type: 'theme' }, sizePx: SETTINGS_CONSTANTS.fontMinPx } },
   leaderTarget: { type: 'freePoint', dateTime: TASK_A.start, taskGroupId: GROUP_ONE_ID, taskGroupTopOffsetPercent: 0 },
   bodyOffsetPx: { dx: 0, dy: 0 },
 }

@@ -19,7 +19,7 @@ import {
   commandsOf,
   dayOf,
   dayTextIn,
-  findingRowsOf,
+  findingReasonRowsOf,
   hasSeam,
   lazily,
   heldOf,
@@ -82,7 +82,7 @@ describe('item 1 -- FA-11: a parent whose finish is short of its children gets t
   const rowsOf = lazily(() => proposed(ONE_PARENT()))
 
   it('the document premise: only VC-11 is found', () => {
-    expect(findingRowsOf(ONE_PARENT())).toEqual(['VC-11'])
+    expect(findingReasonRowsOf(ONE_PARENT())).toEqual(['VC-11'])
   })
 
   it('one row for VC-11, the row FA-11 of T-373, on the parent, made by the machine', () => {
@@ -106,7 +106,7 @@ describe('item 1 -- FA-11: a parent whose finish is short of its children gets t
     const next = mended(ONE_PARENT())
     expect(dayOf(taskIn(next, 1)['finish'])).toBe('2027-05-26')
     expect(dayOf(taskIn(next, 1)['start'])).toBe('2027-05-10')
-    expect(findingRowsOf(next)).toEqual([])
+    expect(findingReasonRowsOf(next)).toEqual([])
   })
 })
 
@@ -114,7 +114,7 @@ describe('item 2 -- the chain: a mend that makes the grandparent wrong brings a 
   const mendsOf = lazily(() => rowsOfFix(proposed(CHAIN()), 'FA-11'))
 
   it('the document premise: only the middle parent is found at first', () => {
-    expect(findingRowsOf(CHAIN())).toEqual(['VC-11'])
+    expect(findingReasonRowsOf(CHAIN())).toEqual(['VC-11'])
   })
 
   // Spec: IMPS-645
@@ -145,7 +145,7 @@ describe('item 3 -- children first: three levels end with no VC-11 on a second l
     const next = mended(CHAIN())
     expect(dayOf(taskIn(next, 1)['finish'])).toBe('2027-05-26')
     expect(dayOf(taskIn(next, 10)['finish'])).toBe('2027-05-26')
-    expect(findingRowsOf(next)).not.toContain('VC-11')
+    expect(findingReasonRowsOf(next)).not.toContain('VC-11')
   })
 
   // Spec: IMPS-667, IMPS-679
@@ -174,17 +174,17 @@ describe('the other machine rows -- FA-2, FA-10, FA-12, FA-26 mend the finding t
     ['FA-26', 'VO-5', MILESTONE_DUE],
   ]
 
-  it.each(CASES)('%s: the row for %s is made by the machine and the finding is gone once it is applied', (fixRow, findingRow, make) => {
-    expect(findingRowsOf(make()), 'premise').toContain(findingRow)
-    const row = oneRow(proposed(make()), findingRow)
+  it.each(CASES)('%s: the row for %s is made by the machine and the finding is gone once it is applied', (fixRow, findingReasonRow, make) => {
+    expect(findingReasonRowsOf(make()), 'premise').toContain(findingReasonRow)
+    const row = oneRow(proposed(make()), findingReasonRow)
     expect(row.fixRow).toBe(fixRow)
     expect(row.fixKind).toBe('automatic')
-    expect(findingRowsOf(mended(make()))).not.toContain(findingRow)
+    expect(findingReasonRowsOf(mended(make()))).not.toContain(findingReasonRow)
   })
 
   // Spec: JDG-4786
   it('JDG-4786: VC-8 and FA-8 are struck out, so resumeValid on a finished task raises no finding and no fix row', () => {
-    expect(findingRowsOf(RESUME_AFTER_FINISH())).toEqual([])
+    expect(findingReasonRowsOf(RESUME_AFTER_FINISH())).toEqual([])
     expect(proposed(RESUME_AFTER_FINISH())).toEqual([])
   })
 

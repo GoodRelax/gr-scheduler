@@ -15,7 +15,7 @@ import {
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import type { InputContext } from '../../adapter/input-command-translator/input-command-translator'
 import {
-  drawnTaskGroupBoxesOf,
+  onScreenTaskGroupBoxesOf,
   resourceListListedUidsOf,
   type DelayDiagnosticsReportWindow,
   type HolidaySettingsWindowState,
@@ -69,7 +69,7 @@ export function collectInputContext(
   isNoticeStanding: boolean = standingNoticesIn(parts.readSession()).length > 0,
 ): InputContext {
   drainFieldEditNotices(parts, parts.readValues())
-  const drawnTaskGroupBoxes = drawnTaskGroupBoxesOf(frame.layout, frame.regions)
+  const onScreenTaskGroupBoxes = onScreenTaskGroupBoxesOf(frame.layout, frame.regions)
   const withoutCeiling: InputContext = {
     document: parts.grabCarry.scrolled(parts.readHeld().document),
     layout: frame.layout,
@@ -96,8 +96,8 @@ export function collectInputContext(
     diagnosisMarkedTaskUids: delayDiagnosticsNow(parts)?.markedTaskUids ?? NO_MARKED_TASKS,
     isPropertiesPanelShowing: parts.isPropertiesPanelOnScreen(),
     isNoticeStanding,
-    drawnTaskGroupIds: drawnTaskGroupBoxes.map((one) => one.taskGroupId),
-    drawnTaskGroupBoxes,
+    onScreenTaskGroupIds: onScreenTaskGroupBoxes.map((one) => one.taskGroupId),
+    onScreenTaskGroupBoxes,
     isSurfaceStanding: isAnySurfaceStanding(parts.readSession()),
     dualCursorFollowing: dualCursorFollowingIn(parts.readSession()),
     today: readToday(),

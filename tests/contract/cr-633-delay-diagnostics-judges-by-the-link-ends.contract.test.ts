@@ -8,7 +8,7 @@ import * as scheduleEntry from '../../src/entity/document-model/schedule/schedul
 import type { DelayDiagnosticsReport } from '../../src/entity/document-model/schedule/schedule'
 import { specTable, unbroken } from './spec-table'
 import { taskGroupDocument, taskOf } from '../unit/cr-541-stage'
-import { findingRowOfName, markRowOfName } from './cr-919-rows-of-names'
+import { findingReasonRowOfName, markRowOfName } from './cr-919-rows-of-names'
 
 // Spec: AT-46
 const FF = 0
@@ -68,7 +68,7 @@ function diagnose(document: Document): DelayDiagnosticsReport {
 }
 
 const findingCount = (report: DelayDiagnosticsReport, row: string, uid: number): number =>
-  report.findings.filter((one) => findingRowOfName(one.findingReason) === row && one.taskUid === uid).length
+  report.findings.filter((one) => findingReasonRowOfName(one.findingReason) === row && one.taskUid === uid).length
 const markOf = (report: DelayDiagnosticsReport, uid: number): string | undefined =>
   ((mark) => (mark === undefined ? undefined : markRowOfName(mark)))(report.diagnosisMarks.find((one) => one.taskUid === uid)?.diagnosisMark)
 // Why: CR-710 counts the quantities in working minutes (T-314); these cases read them as working days of S-128 minutes.

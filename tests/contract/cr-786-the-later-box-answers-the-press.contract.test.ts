@@ -39,7 +39,7 @@ const hitAt = (geometry: DrawnGeometry, x: number, y: number): Item | null =>
   itemAtPointer(geometry, x, y, grabSizesOf())?.item ?? null
 
 const comment = (id: string, dx: number = BODY_OFFSET.dx): Record<string, unknown> =>
-  commentRow({ id, anchorDate: FREE_DATE, anchorTaskGroupId: groupOf(SECOND_BAR_UID), bodyOffsetPx: { ...BODY_OFFSET, dx } })
+  commentRow({ id, leaderTargetDay: FREE_DATE, anchorTaskGroupId: groupOf(SECOND_BAR_UID), bodyOffsetPx: { ...BODY_OFFSET, dx } })
 
 const highlight = (id: string): Record<string, unknown> =>
   highlightRow({ id, start: BOX_START, finish: BOX_FINISH, topTaskGroupId: groupOf(MILESTONE_UID), bottomTaskGroupId: groupOf(MILESTONE_UID) })

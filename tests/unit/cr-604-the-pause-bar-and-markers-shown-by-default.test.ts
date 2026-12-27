@@ -175,8 +175,8 @@ describe('FR-013 -- the pause mark PM-3 is one horizontal bar through the center
       )
     })
 
-    it(`${name}: 太さを S-24 に S-328 を掛けた値 -- stroke-width == markerStroke x S-328`, () => {
-      // Why: the ring is drawn at S-24 (markerStroke) as scaled for the screen (FR-094), so the bar is read against it.
+    it(`${name}: 太さを S-24 に S-328 を掛けた値 -- stroke-width == markerStrokePx x S-328`, () => {
+      // Why: the ring is drawn at S-24 (markerStrokePx) as scaled for the screen (FR-094), so the bar is read against it.
       const mark = drawnMarkOf(pausedScene(pause), 1)
       const bar = barOf(mark, 1)
       const ring = numOf(mark.ring, 'stroke-width')

@@ -25,7 +25,7 @@ import type { DisplayLanguage } from '../../adapter/screen-renderer/screen-rende
 import type { FrameLoopParts, FrameValues } from './frame-loop'
 import { writeBrowserStored } from './browser-stored-values'
 import type { CarriedFixBundle } from './document-file-flow'
-import { askTimeShift, askWholeScheduleShift, baseChangeCommandsOf, issueCalendarCommand, noteChoiceMoved } from './field-entry'
+import { askTimeShift, askWholeScheduleShift, baseChangeCommandsOfDraft, issueCalendarCommand, noteChoiceMoved } from './field-entry'
 import { matchWatermarkUnlock } from './watermark-unlock'
 import { BROWSER_STORAGE_REFUSED_REASON, PAGE_VERSION_QUESTION_ASKED, RELAY_VERSION_QUESTION_ASKED } from './outcome-notices-and-questions'
 import { SELECTION_CLEARED, carryOutAction, carryOutOwedAction, repeatHeldEntry } from './action-carry-out'
@@ -327,7 +327,7 @@ export function screenEffectHandsOf(
     raiseSearchPanel: parts.windows.raiseSearchPanel,
     /** @purity non-pure */
     issueBaseChangeCommand: (effect, frame) => {
-      const commands = baseChangeCommandsOf(effect, parts.documentHolder.read().document)
+      const commands = baseChangeCommandsOfDraft(effect, parts.documentHolder.read().document)
       if (frame !== null && commands.length > 0) writeDocument(parts, commands, frame)
     },
     raiseTimeShiftQuestion: (shiftMinutes, frame) => frame !== null && askTimeShift(parts, frame, shiftMinutes),

@@ -52,19 +52,19 @@ export type DiagnosisMark = 'unreliable' | 'bottleneck' | 'bottleneckPath' | 'de
 export type FindingKind = 'contradiction' | 'suspicion' | 'omission'
 
 // Spec: AV-25, AV-30, JDG-3285
-export type FindingReason = keyof typeof FINDING_ROW_OF_REASON
-export type FindingRow = (typeof FINDING_ROW_OF_REASON)[FindingReason]
+export type FindingReason = keyof typeof ROW_OF_FINDING_REASON
+export type FindingReasonRow = (typeof ROW_OF_FINDING_REASON)[FindingReason]
 export type DiagnosisBlockerCause = keyof typeof BLOCKER_ROW_OF_CAUSE
 
 /** @purity pure */
 export function findingReasonsInRowOrder(): readonly FindingReason[] {
-  return Object.keys(FINDING_ROW_OF_REASON) as FindingReason[]
+  return Object.keys(ROW_OF_FINDING_REASON) as FindingReason[]
 }
 
 // Spec: T-310, T-311, T-312, DX-3
 /** @purity pure */
-export function findingRowOf(reason: FindingReason): FindingRow {
-  return FINDING_ROW_OF_REASON[reason]
+export function findingReasonRowOf(reason: FindingReason): FindingReasonRow {
+  return ROW_OF_FINDING_REASON[reason]
 }
 export type FindingValue = string | number | boolean | null | readonly number[]
 // Spec: AV-9, AV-25, AV-26, AV-27, AV-28, AV-29, AV-30, AV-31, AV-32, AV-33
@@ -413,7 +413,7 @@ export function columnsOf(task: Task, names: readonly ScalarColumn[]): Record<st
 /** @purity pure */
 export function findingOf(reason: FindingReason, task: Task, values: Record<string, FindingValue>,
                    suggestedActualFinish: string | null = null): DelayFinding {
-  const row = findingRowOf(reason)
+  const row = findingReasonRowOf(reason)
   const findingType: FindingKind = row.startsWith('VC') ? 'contradiction'
     : row.startsWith('VS') ? 'suspicion' : 'omission'
   const layer = FINDING_LAYERS[row]
@@ -827,7 +827,7 @@ const NOT_STORED_BOTTLENECK_THRESHOLD: {
 }
 
 // Spec: T-310, T-311, T-312, AV-25
-const FINDING_ROW_OF_REASON = {
+const ROW_OF_FINDING_REASON = {
   dependencyCycle: 'VC-1',
   selfDependency: 'VC-2',
   duplicateDependency: 'VC-3',

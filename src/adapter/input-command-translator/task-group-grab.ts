@@ -79,7 +79,7 @@ function heldSubtreeOf(tree: TaskGroupGrabTree): { readonly ids: ReadonlySet<str
 function taskGroupGrabRowsOf(context: InputContext, tree: TaskGroupGrabTree, held: ReadonlySet<string>): readonly TaskGroupGrabRow[] {
   const pinned = new Set(settingsOf(context.document).pinnedTaskGroupIds ?? [])
   const rows: TaskGroupGrabRow[] = []
-  for (const entry of context.drawnTaskGroupBoxes ?? []) {
+  for (const entry of context.onScreenTaskGroupBoxes ?? []) {
     const taskGroup = tree.byId.get(entry.taskGroupId)
     if (taskGroup === undefined || held.has(taskGroup.id) || pinned.has(taskGroup.id)) continue
     rows.push({ taskGroup, depth: taskGroupDepthOf(tree.byId, taskGroup), box: entry.box })
@@ -132,7 +132,7 @@ function droppedShowModeWrites(context: InputContext, heldTaskGroupId: string, l
 // Trap: the DRAWN S-37 (DS-1), or the line falls behind the hand by the display ratio.
 /** @purity pure */
 function drawnTaskGroupIndentOf(context: InputContext): number {
-  return SETTINGS_CONSTANTS.taskGroupTitleIndent * displayRatioOf(settingsOf(context.document))
+  return SETTINGS_CONSTANTS.taskGroupTitleIndentPx * displayRatioOf(settingsOf(context.document))
 }
 
 // Spec: HF-15, S-37, FR-004, HM-3a, IMPS-1973, AT-55

@@ -232,7 +232,7 @@ const groupOf = (id: string, parentId: string | null, order: number, label: stri
 })
 
 // Trap: c-3 keeps no leader date although the beta free point requires one (a premise outside the beta shape).
-const commentOf = (id: string, text: string, anchorTaskGroupId: string, anchorDate: string | null): Loose => ({
+const commentOf = (id: string, text: string, anchorTaskGroupId: string, leaderTargetDay: string | null): Loose => ({
   id,
   text,
   style: {
@@ -242,7 +242,7 @@ const commentOf = (id: string, text: string, anchorTaskGroupId: string, anchorDa
   },
   leaderTarget: {
     type: 'freePoint',
-    ...(anchorDate === null ? {} : { dateTime: D(anchorDate) }),
+    ...(leaderTargetDay === null ? {} : { dateTime: D(leaderTargetDay) }),
     taskGroupId: anchorTaskGroupId,
     taskGroupTopOffsetPercent: 50,
   },

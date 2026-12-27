@@ -59,12 +59,12 @@ export function statedParentUidOf(task: Task, byUid: ReadonlyMap<number, Task>):
 /** @purity pure */
 export function parentRowsOf(schedule: ScheduleData, tasks: readonly Task[]): ReadonlyMap<number, readonly Task[]> {
   const aboveOf = parentTaskGroupIdsOf(schedule)
-  const drawnOn = new Map<string, Task[]>()
-  for (const task of tasks) drawnOn.set(task.grs.taskGroupId, [...(drawnOn.get(task.grs.taskGroupId) ?? []), task])
+  const tasksOnTaskGroup = new Map<string, Task[]>()
+  for (const task of tasks) tasksOnTaskGroup.set(task.grs.taskGroupId, [...(tasksOnTaskGroup.get(task.grs.taskGroupId) ?? []), task])
   const rows = new Map<number, readonly Task[]>()
   for (const task of tasks) {
     const above = aboveOf.get(task.grs.taskGroupId) ?? null
-    const bars = above === null ? NO_TASKS : (drawnOn.get(above) ?? NO_TASKS)
+    const bars = above === null ? NO_TASKS : (tasksOnTaskGroup.get(above) ?? NO_TASKS)
     if (bars.some((bar) => bar.milestone !== true)) rows.set(task.uid, bars)
   }
   return rows

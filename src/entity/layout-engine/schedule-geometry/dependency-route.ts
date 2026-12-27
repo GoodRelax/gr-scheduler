@@ -10,7 +10,7 @@ import {
   isThinLineShape,
   unnamedOutlineWidthOf,
   xFromDay,
-  type ScheduleLayout,
+  type LayoutInView,
   type TaskPlacement,
 } from '../schedule-layout/schedule-layout'
 import { displayRatioOf, type ScreenRect } from '../screen-regions/screen-regions'
@@ -119,7 +119,7 @@ export type StackTiers = readonly ShiftedStackTiers[]
 // Spec: LF-5, LF-2, IMPS-2074
 // Why: its Tasks' own edges, as LF-5 reads an adjacent successor's; an empty Stack Tier is a rectangle laid on its top.
 /** @purity pure */
-export function stackTierIndexesOf(layout: ScheduleLayout, settings: DrawnSettings): { readonly band: StackTierIndex; readonly scrolling: StackTierIndex } {
+export function stackTierIndexesOf(layout: LayoutInView, settings: DrawnSettings): { readonly band: StackTierIndex; readonly scrolling: StackTierIndex } {
   const byStackTier = new Map<string, Omit<StackTierSpan, 'order'>>()
   for (const placed of layout.placements) {
     const key = `${placed.taskGroupId}#${placed.stack}`
@@ -131,7 +131,7 @@ export function stackTierIndexesOf(layout: ScheduleLayout, settings: DrawnSettin
   const scrolling: StackTierSpan[] = []
   for (const taskGroup of layout.taskGroups) {
     taskGroup.stackTops.forEach(/** @purity non-pure */ (stackTierTop, stackTier) => {
-      const top = stackTierTop + settings.planStroke / 2
+      const top = stackTierTop + settings.planStrokePx / 2
       const span = byStackTier.get(`${taskGroup.taskGroupId}#${stackTier}`) ?? { top, bottom: top + layout.rectangleHeight }
       const into = taskGroup.isPinned === true ? band : scrolling
       into.push({ ...span, order: band.length + scrolling.length })
@@ -208,7 +208,7 @@ const SAME_HEIGHT_PX = 0.5
 /** @purity pure */
 function corridorY(from: Anchored, to: Anchored, course: 'sameStackTier' | 'down' | 'up', settings: DrawnSettings,
                    stackTiers: StackTiers): number {
-  const gap = settings.stackGap + settings.dependencyWidth + settings.stackGap
+  const gap = settings.stackGapPx + settings.dependencyWidthPx + settings.stackGapPx
   if (course === 'sameStackTier') return from.drawnBottom + gap / 2
   if (course === 'down') {
     const below = stackTiersDownOf(stackTiers, from.bottom - SAME_HEIGHT_PX, to.top + SAME_HEIGHT_PX)
@@ -244,8 +244,8 @@ function opposedPatternOf(isSameStackTier: boolean, isBelow: boolean, isX2Reachi
 /** @purity pure */
 function sameSideRouteOf(from: Anchored, to: Anchored, x1: number, course: 'sameStackTier' | 'down' | 'up',
                          settings: DrawnSettings, stackTiers: StackTiers): Route {
-  const exitRun = settings.dependencyLeadOut
-  const x2 = to.edge + settings.dependencyLeadIn
+  const exitRun = settings.dependencyLeadOutPx
+  const x2 = to.edge + settings.dependencyLeadInPx
   if (course === 'sameStackTier') {
     const outward = isAtLeastDrawnPx(Math.abs(x1 - x2), exitRun) ? x1 : x2 + exitRun
     const corridor = corridorY(from, to, course, settings, stackTiers)
@@ -277,8 +277,8 @@ function sameSideRouteOf(from: Anchored, to: Anchored, x1: number, course: 'same
 /** @purity pure */
 function routeOf(from: Anchored, to: Anchored, linkType: number, settings: DrawnSettings,
                  stackTiers: StackTiers): Route {
-  const entryRun = settings.dependencyLeadIn
-  const exitRun = settings.dependencyLeadOut
+  const entryRun = settings.dependencyLeadInPx
+  const exitRun = settings.dependencyLeadOutPx
   const x1 = from.edge + exitRun
   const isSameStackTier = Math.abs(from.middle - to.middle) < SAME_HEIGHT_PX
   const below = to.middle > from.middle
@@ -413,7 +413,7 @@ interface OneEndParts {
 /** @purity pure */
 function predecessorOnlyOf(points: Path, isLevel: boolean, exitOutward: number, settings: DrawnSettings): OneEndParts {
   const ratio = displayRatioOf(settings)
-  const line = shortLineOf(points, isLevel, exitOutward, settings.dependencyLeadOut, ratio)
+  const line = shortLineOf(points, isLevel, exitOutward, settings.dependencyLeadOutPx, ratio)
   return { line, ...continuationDotsOf(line, ratio) }
 }
 
@@ -422,14 +422,14 @@ function predecessorOnlyOf(points: Path, isLevel: boolean, exitOutward: number, 
 /** @purity pure */
 function successorOnlyOf(points: Path, isLevel: boolean, entryOutward: number, settings: DrawnSettings): OneEndParts & { readonly head: Path } {
   const ratio = displayRatioOf(settings)
-  const backward = shortLineOf([...points].reverse(), isLevel, entryOutward, settings.dependencyLeadIn, ratio)
+  const backward = shortLineOf([...points].reverse(), isLevel, entryOutward, settings.dependencyLeadInPx, ratio)
   const line = [...backward].reverse()
   return { line, ...continuationDotsOf(backward, ratio), head: headOf(line, settings) }
 }
 
 /** @purity pure */
 function headOf(drawn: Path, settings: DrawnSettings): Path {
-  return arrowHeadOf(drawn, settings.dependencyArrowLength, settings.dependencyArrowWidth)
+  return arrowHeadOf(drawn, settings.dependencyArrowLengthPx, settings.dependencyArrowWidthPx)
 }
 
 // Spec: EL-3, EL-4, EL-5, EL-6, IMPS-316, NG-3
@@ -484,7 +484,7 @@ function courseOf(settings: DrawnSettings, from: LinkEnd, to: LinkEnd, linkType:
 // Spec: SL-8, S-447
 /** @purity pure */
 function strokeWidthOf(inputs: RouteReading, predecessorUid: number, successorUid: number): number {
-  const ownWidth = inputs.settings.dependencyWidth
+  const ownWidth = inputs.settings.dependencyWidthPx
   return inputs.selectedLinks.has(`${predecessorUid}>${successorUid}`) ? ownWidth + NOT_STORED_DEPENDENCY_EMPHASIS_SIZES['S-447'] : ownWidth
 }
 
@@ -545,13 +545,13 @@ export type EndPlace =
 
 // Spec: IMPS-1880
 /** @purity pure */
-export function planSpanWidthOf(layout: ScheduleLayout, x: number, finish: CalendarDay, settings: DrawnSettings): number {
-  return Math.max(xFromDay(layout, finish) + layout.pxPerDay - x, settings.minShapeWidth)
+export function planSpanWidthOf(layout: LayoutInView, x: number, finish: CalendarDay, settings: DrawnSettings): number {
+  return Math.max(xFromDay(layout, finish) + layout.pxPerDay - x, settings.minShapeWidthPx)
 }
 
 // Spec: EL-2, EL-20, IMPS-2074
 /** @purity pure */
-export function linkEndIn(layout: ScheduleLayout, settings: DrawnSettings, taskUid: number, place: EndPlace, floor: number): LinkEnd {
+export function linkEndIn(layout: LayoutInView, settings: DrawnSettings, taskUid: number, place: EndPlace, floor: number): LinkEnd {
   if (place.kind === 'placed') return placedEndOf(layout.placements[place.placementAt]!, settings)
   const under = place.underTaskGroupAt === null ? undefined : layout.taskGroups[place.underTaskGroupAt]
   const x = xFromDay(layout, place.start)
@@ -576,7 +576,7 @@ export function farEndIn(end: LinkEnd, facts: DependencyEndGeometry, area: Scree
     isDownInTaskGroupPlace: overlapOf(end.top, end.bottom, top, bottom) > 0,
     taskGroupId: facts.taskGroupId,
     middleX: (end.x + (end.x + end.width)) / 2,
-    undrawnTaskGroupDepth: facts.undrawnTaskGroupDepth,
+    unplacedTaskGroupDepth: facts.unplacedTaskGroupDepth,
     foldedRowId: facts.foldedRowId,
   }
 }
@@ -603,7 +603,7 @@ function movedPath(path: Path, shiftX: number, shiftY: number): Path {
 // Why: an end's key in the index is its line's place times two, plus one for the successor.
 export interface LineFrame {
   readonly inputs: RouteReading
-  readonly layout: ScheduleLayout
+  readonly layout: LayoutInView
   readonly area: ScreenRect
   readonly floor: number
   readonly shiftX: number

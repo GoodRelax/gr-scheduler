@@ -67,7 +67,7 @@ const T_331_FIELDS: Readonly<Record<string, { readonly table: 'タスク' | 'コ
   'SQ-6': { table: 'タスク', field: 'rowPath' },
   'SQ-7': { table: 'コメントボックス', field: 'text' },
   'SQ-8': { table: 'コメントボックス', field: 'taskGroupName' },
-  'SQ-9': { table: 'コメントボックス', field: 'anchorDate' },
+  'SQ-9': { table: 'コメントボックス', field: 'leaderTargetDay' },
 }
 
 // Why: every task and every comment box sits on a task group: SV-8 does not say where a hit with
@@ -132,7 +132,7 @@ const assignment = (uid: number, taskUid: number, resourceUid: number): Loose =>
   resourceUid,
 })
 
-const commentBox = (id: string, text: string, anchorTaskGroupId: string, anchorDate: string | null): Loose => ({
+const commentBox = (id: string, text: string, anchorTaskGroupId: string, leaderTargetDay: string | null): Loose => ({
   id,
   text,
   style: {
@@ -142,7 +142,7 @@ const commentBox = (id: string, text: string, anchorTaskGroupId: string, anchorD
   },
   leaderTarget: {
     type: 'freePoint',
-    ...(anchorDate === null ? {} : { dateTime: anchorDate }),
+    ...(leaderTargetDay === null ? {} : { dateTime: leaderTargetDay }),
     taskGroupId: anchorTaskGroupId,
     taskGroupTopOffsetPercent: 50,
   },
@@ -364,12 +364,12 @@ describe('T-331 -- the value column of each row, on one task and one comment box
     expect(taskRowOf(203).rowPath).toEqual(['1. Program', 'Design'])
   })
 
-  it('SQ-7 text, SQ-8 the name of the AT-114 task group, SQ-9 anchorDate, and the task group it sits on', () => {
+  it('SQ-7 text, SQ-8 the name of the AT-114 task group, SQ-9 leaderTargetDay, and the task group it sits on', () => {
     const rows = searchRowsOf(SCHEDULE, '').commentBoxRows
     const box = rows.find((row) => row.commentBoxId === 'c-3')
     expect(box?.text).toBe('pm again')
     expect(box?.taskGroupName).toBe('1. Program')
-    expect(box?.anchorDate).toBe(D('2026-04-20'))
+    expect(box?.leaderTargetDay).toBe(D('2026-04-20'))
     expect(box?.taskGroupId).toBe(R1)
     expect(rows.find((row) => row.commentBoxId === 'c-1')?.taskGroupName).toBe('1.5 Steering')
   })

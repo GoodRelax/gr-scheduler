@@ -2844,7 +2844,7 @@ def finding_layers_block():
     walls = [(name, row.id) for row in spec_tables.read(REL_REQUIREMENTS, BLOCKER_NAME_TABLE)
              for name in names_in(BLOCKER_NAME_TABLE, row)]
     out = ['// Spec: T-310, T-311, T-312, AV-25',
-           'const FINDING_ROW_OF_REASON = {']
+           'const ROW_OF_FINDING_REASON = {']
     out += ["  %s: '%s'," % (name, row_id) for name, row_id in named]
     out += ['} as const', '',
             '// Spec: T-316, AV-30',

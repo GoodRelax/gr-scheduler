@@ -73,8 +73,8 @@ function middleXOf(end: LinkEnd): number {
 /** @purity pure */
 function arrowOf(inputs: GeometryInputs, child: LinkEnd, parent: LinkEnd, resolution: ParentTaskResolution,
                  isSelected: boolean): ParentTaskArrowGeometry {
-  const length = inputs.settings.dependencyArrowLength
-  const half = inputs.settings.dependencyArrowWidth / 2
+  const length = inputs.settings.dependencyArrowLengthPx
+  const half = inputs.settings.dependencyArrowWidthPx / 2
   const isAbove = parent.bottom <= child.top
   const fromY = isAbove ? child.top : child.bottom
   const tipY = isAbove ? parent.bottom : parent.top
@@ -110,8 +110,8 @@ function stubOf(inputs: GeometryInputs, seen: LinkEnd, isChildSeen: boolean, chi
   const midX = middleXOf(seen)
   const from = point(midX, isChildSeen ? seen.top : seen.bottom)
   const stub = unseenEndStubOf(from, isChildSeen ? -1 : 1, inputs.settings)
-  const half = inputs.settings.dependencyArrowWidth / 2
-  const length = inputs.settings.dependencyArrowLength
+  const half = inputs.settings.dependencyArrowWidthPx / 2
+  const length = inputs.settings.dependencyArrowLengthPx
   const points: Path = isChildSeen ? stub.line : [...stub.line].reverse()
   const head: Path = isChildSeen ? [] : [from, point(midX + half, from.y + length), point(midX - half, from.y + length)]
   const isStated = resolution.kind === 'stated'

@@ -26,7 +26,7 @@ import {
   START_OF,
   commandsOf,
   dayTextIn,
-  findingRowsOf,
+  findingReasonRowsOf,
   heldOf,
   machineRows,
   oneRow,
@@ -263,7 +263,7 @@ const predecessorsOf = (document: Document, uid: number): number[] =>
 // Spec: VC-15
 describe('T-310 VC-15 -- the scene: two late predecessors raise VC-15 twice on the integration test', () => {
   it('diagnoseDelay finds VC-15 twice', () => {
-    expect(findingRowsOf(TWO_LATE_PREDECESSORS()).filter((one) => one === 'VC-15')).toHaveLength(2)
+    expect(findingReasonRowsOf(TWO_LATE_PREDECESSORS()).filter((one) => one === 'VC-15')).toHaveLength(2)
   })
 
   // Spec: FA-15

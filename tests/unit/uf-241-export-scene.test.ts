@@ -105,7 +105,7 @@ const rigOf = (options: RigOptions = {}): Rig => {
     underPointer: {
       hintHolder: () => null, grab: () => null, pointerAt: () => null, iconUnderPointer: () => null, part: () => null, iconRow: () => null,
     },
-    shownTasks: { followFrame: vi.fn(), appliedTables: () => [], drawnSet: () => null, writeViews: vi.fn() },
+    shownTasks: { followFrame: vi.fn(), appliedTables: () => [], shownSet: () => null, writeViews: vi.fn() },
     grabCarry: { scrolled: (held: Document) => held, readingAt: () => null },
     heldViewPlace: { viewSettingsOnce },
     delayDiagnostics: { isShown: () => false },

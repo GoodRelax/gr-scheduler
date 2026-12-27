@@ -27211,10 +27211,10 @@
    ]
   },
   {
-   "key": "rulerLabelGap",
+   "key": "rulerLabelGapPx",
    "label": {
-    "en": "rulerLabelGap",
-    "ja": "rulerLabelGap"
+    "en": "rulerLabelGapPx",
+    "ja": "rulerLabelGapPx"
    },
    "definition": {
     "en": "The horizontal gap between two labels of the Time Ruler.",
@@ -27228,10 +27228,10 @@
    ]
   },
   {
-   "key": "rulerLabelPad",
+   "key": "rulerLabelPadPx",
    "label": {
-    "en": "rulerLabelPad",
-    "ja": "rulerLabelPad"
+    "en": "rulerLabelPadPx",
+    "ja": "rulerLabelPadPx"
    },
    "definition": {
     "en": "The vertical space between a grid line and a label of the Time Ruler.",
@@ -27245,10 +27245,10 @@
    ]
   },
   {
-   "key": "rulerLabelBottomPad",
+   "key": "rulerLabelBottomPadPx",
    "label": {
-    "en": "rulerLabelBottomPad",
-    "ja": "rulerLabelBottomPad"
+    "en": "rulerLabelBottomPadPx",
+    "ja": "rulerLabelBottomPadPx"
    },
    "definition": {
     "en": "The vertical space under a label of the Time Ruler.",
@@ -27262,10 +27262,10 @@
    ]
   },
   {
-   "key": "basePlanHeight",
+   "key": "basePlanHeightPx",
    "label": {
-    "en": "basePlanHeight",
-    "ja": "basePlanHeight"
+    "en": "basePlanHeightPx",
+    "ja": "basePlanHeightPx"
    },
    "definition": {
     "en": "The height of a Plan Bar at vertical zoom 1.",
@@ -27296,10 +27296,10 @@
    ]
   },
   {
-   "key": "actualMin",
+   "key": "actualMinPx",
    "label": {
-    "en": "actualMin",
-    "ja": "actualMin"
+    "en": "actualMinPx",
+    "ja": "actualMinPx"
    },
    "definition": {
     "en": "The lowest height of an Actual Bar.",
@@ -27330,10 +27330,10 @@
    ]
   },
   {
-   "key": "fontMin",
+   "key": "fontMinPx",
    "label": {
-    "en": "fontMin",
-    "ja": "fontMin"
+    "en": "fontMinPx",
+    "ja": "fontMinPx"
    },
    "definition": {
     "en": "The smallest text size.",
@@ -27364,10 +27364,10 @@
    ]
   },
   {
-   "key": "actualGap",
+   "key": "actualGapPx",
    "label": {
-    "en": "actualGap",
-    "ja": "actualGap"
+    "en": "actualGapPx",
+    "ja": "actualGapPx"
    },
    "definition": {
     "en": "The gap from the plan to the actual when the actual is drawn below the plan.",
@@ -27381,10 +27381,10 @@
    ]
   },
   {
-   "key": "stackGap",
+   "key": "stackGapPx",
    "label": {
-    "en": "stackGap",
-    "ja": "stackGap"
+    "en": "stackGapPx",
+    "ja": "stackGapPx"
    },
    "definition": {
     "en": "The gap between two Stack Tiers.",
@@ -27398,10 +27398,10 @@
    ]
   },
   {
-   "key": "taskGroupGap",
+   "key": "taskGroupGapPx",
    "label": {
-    "en": "taskGroupGap",
-    "ja": "taskGroupGap"
+    "en": "taskGroupGapPx",
+    "ja": "taskGroupGapPx"
    },
    "definition": {
     "en": "The gap between two task groups.",
@@ -27526,10 +27526,10 @@
    ]
   },
   {
-   "key": "dependencyWidth",
+   "key": "dependencyWidthPx",
    "label": {
-    "en": "dependencyWidth",
-    "ja": "dependencyWidth"
+    "en": "dependencyWidthPx",
+    "ja": "dependencyWidthPx"
    },
    "definition": {
     "en": "The thickness of a Dependency Line.",
@@ -27543,10 +27543,10 @@
    ]
   },
   {
-   "key": "dependencyArrowLength",
+   "key": "dependencyArrowLengthPx",
    "label": {
-    "en": "dependencyArrowLength",
-    "ja": "dependencyArrowLength"
+    "en": "dependencyArrowLengthPx",
+    "ja": "dependencyArrowLengthPx"
    },
    "definition": {
     "en": "The length of the arrow triangle of a Dependency Line.",
@@ -27560,10 +27560,10 @@
    ]
   },
   {
-   "key": "dependencyLeadOut",
+   "key": "dependencyLeadOutPx",
    "label": {
-    "en": "dependencyLeadOut",
-    "ja": "dependencyLeadOut"
+    "en": "dependencyLeadOutPx",
+    "ja": "dependencyLeadOutPx"
    },
    "definition": {
     "en": "The straight run of a Dependency Line as it leaves the predecessor.",
@@ -27577,10 +27577,10 @@
    ]
   },
   {
-   "key": "dependencyLeadIn",
+   "key": "dependencyLeadInPx",
    "label": {
-    "en": "dependencyLeadIn",
-    "ja": "dependencyLeadIn"
+    "en": "dependencyLeadInPx",
+    "ja": "dependencyLeadInPx"
    },
    "definition": {
     "en": "The straight run of a Dependency Line as it enters the successor.",
@@ -27594,10 +27594,10 @@
    ]
   },
   {
-   "key": "dependencyArrowWidth",
+   "key": "dependencyArrowWidthPx",
    "label": {
-    "en": "dependencyArrowWidth",
-    "ja": "dependencyArrowWidth"
+    "en": "dependencyArrowWidthPx",
+    "ja": "dependencyArrowWidthPx"
    },
    "definition": {
     "en": "The base width of the arrow triangle of a Dependency Line.",
@@ -27628,10 +27628,10 @@
    ]
   },
   {
-   "key": "markerSize",
+   "key": "markerSizePx",
    "label": {
-    "en": "markerSize",
-    "ja": "markerSize"
+    "en": "markerSizePx",
+    "ja": "markerSizePx"
    },
    "definition": {
     "en": "The diameter of the Progress Mark.",
@@ -27645,10 +27645,10 @@
    ]
   },
   {
-   "key": "markerStroke",
+   "key": "markerStrokePx",
    "label": {
-    "en": "markerStroke",
-    "ja": "markerStroke"
+    "en": "markerStrokePx",
+    "ja": "markerStrokePx"
    },
    "definition": {
     "en": "The line thickness of the circle of the Progress Mark.",
@@ -27713,10 +27713,10 @@
    ]
   },
   {
-   "key": "resumeDashOn",
+   "key": "resumeDashOnPx",
    "label": {
-    "en": "resumeDashOn",
-    "ja": "resumeDashOn"
+    "en": "resumeDashOnPx",
+    "ja": "resumeDashOnPx"
    },
    "definition": {
     "en": "The drawn part of the dash pattern of the Resume Dash Line.",
@@ -27730,10 +27730,10 @@
    ]
   },
   {
-   "key": "resumeDashOff",
+   "key": "resumeDashOffPx",
    "label": {
-    "en": "resumeDashOff",
-    "ja": "resumeDashOff"
+    "en": "resumeDashOffPx",
+    "ja": "resumeDashOffPx"
    },
    "definition": {
     "en": "The gap part of the dash pattern of the Resume Dash Line.",
@@ -27764,10 +27764,10 @@
    ]
   },
   {
-   "key": "resumeDashWidth",
+   "key": "resumeDashWidthPx",
    "label": {
-    "en": "resumeDashWidth",
-    "ja": "resumeDashWidth"
+    "en": "resumeDashWidthPx",
+    "ja": "resumeDashWidthPx"
    },
    "definition": {
     "en": "The thickness of the Resume Dash Line.",
@@ -27798,10 +27798,10 @@
    ]
   },
   {
-   "key": "labelPad",
+   "key": "labelPadPx",
    "label": {
-    "en": "labelPad",
-    "ja": "labelPad"
+    "en": "labelPadPx",
+    "ja": "labelPadPx"
    },
    "definition": {
     "en": "The gap between the start of a task and its name.",
@@ -27815,10 +27815,10 @@
    ]
   },
   {
-   "key": "labelGap",
+   "key": "labelGapPx",
    "label": {
-    "en": "labelGap",
-    "ja": "labelGap"
+    "en": "labelGapPx",
+    "ja": "labelGapPx"
    },
    "definition": {
     "en": "The gap between a task name and the Progress Mark.",
@@ -27832,10 +27832,10 @@
    ]
   },
   {
-   "key": "milestoneNameMarkerGap",
+   "key": "milestoneNameMarkerGapPx",
    "label": {
-    "en": "milestoneNameMarkerGap",
-    "ja": "milestoneNameMarkerGap"
+    "en": "milestoneNameMarkerGapPx",
+    "ja": "milestoneNameMarkerGapPx"
    },
    "definition": {
     "en": "The gap between a milestone name and its mark.",
@@ -27849,10 +27849,10 @@
    ]
   },
   {
-   "key": "assigneeLabelGap",
+   "key": "assigneeLabelGapPx",
    "label": {
-    "en": "assigneeLabelGap",
-    "ja": "assigneeLabelGap"
+    "en": "assigneeLabelGapPx",
+    "ja": "assigneeLabelGapPx"
    },
    "definition": {
     "en": "The gap between the start of a task and its assignee and progress labels.",
@@ -27866,10 +27866,10 @@
    ]
   },
   {
-   "key": "progressMarkerEdgeGap",
+   "key": "progressMarkerEdgeGapPx",
    "label": {
-    "en": "progressMarkerEdgeGap",
-    "ja": "progressMarkerEdgeGap"
+    "en": "progressMarkerEdgeGapPx",
+    "ja": "progressMarkerEdgeGapPx"
    },
    "definition": {
     "en": "The gap between the end of a bar and the Progress Mark.",
@@ -27954,10 +27954,10 @@
    ]
   },
   {
-   "key": "taskGroupTitleFont",
+   "key": "taskGroupTitleFontPx",
    "label": {
-    "en": "taskGroupTitleFont",
-    "ja": "taskGroupTitleFont"
+    "en": "taskGroupTitleFontPx",
+    "ja": "taskGroupTitleFontPx"
    },
    "definition": {
     "en": "The text size of a task group name.",
@@ -27971,10 +27971,10 @@
    ]
   },
   {
-   "key": "taskGroupTitleIndent",
+   "key": "taskGroupTitleIndentPx",
    "label": {
-    "en": "taskGroupTitleIndent",
-    "ja": "taskGroupTitleIndent"
+    "en": "taskGroupTitleIndentPx",
+    "ja": "taskGroupTitleIndentPx"
    },
    "definition": {
     "en": "The indent of a task group name for each level of task group depth.",
@@ -28079,10 +28079,10 @@
    ]
   },
   {
-   "key": "planStroke",
+   "key": "planStrokePx",
    "label": {
-    "en": "planStroke",
-    "ja": "planStroke"
+    "en": "planStrokePx",
+    "ja": "planStrokePx"
    },
    "definition": {
     "en": "The outline of the plan.",
@@ -28147,10 +28147,10 @@
    ]
   },
   {
-   "key": "thinStrokeWidth",
+   "key": "thinStrokeWidthPx",
    "label": {
-    "en": "thinStrokeWidth",
-    "ja": "thinStrokeWidth"
+    "en": "thinStrokeWidthPx",
+    "ja": "thinStrokeWidthPx"
    },
    "definition": {
     "en": "The thickness of the thin line shapes.",
@@ -28164,10 +28164,10 @@
    ]
   },
   {
-   "key": "thinArrowHeadLength",
+   "key": "thinArrowHeadLengthPx",
    "label": {
-    "en": "thinArrowHeadLength",
-    "ja": "thinArrowHeadLength"
+    "en": "thinArrowHeadLengthPx",
+    "ja": "thinArrowHeadLengthPx"
    },
    "definition": {
     "en": "The length of the arrowhead of a thin line shape.",
@@ -28181,10 +28181,10 @@
    ]
   },
   {
-   "key": "thinArrowHeadHeight",
+   "key": "thinArrowHeadHeightPx",
    "label": {
-    "en": "thinArrowHeadHeight",
-    "ja": "thinArrowHeadHeight"
+    "en": "thinArrowHeadHeightPx",
+    "ja": "thinArrowHeadHeightPx"
    },
    "definition": {
     "en": "The height of the arrowhead of a thin line shape.",
@@ -28198,10 +28198,10 @@
    ]
   },
   {
-   "key": "spanDotSize",
+   "key": "spanDotSizePx",
    "label": {
-    "en": "spanDotSize",
-    "ja": "spanDotSize"
+    "en": "spanDotSizePx",
+    "ja": "spanDotSizePx"
    },
    "definition": {
     "en": "The diameter of the dots of an endpoint span.",
@@ -28232,10 +28232,10 @@
    ]
   },
   {
-   "key": "minShapeWidth",
+   "key": "minShapeWidthPx",
    "label": {
-    "en": "minShapeWidth",
-    "ja": "minShapeWidth"
+    "en": "minShapeWidthPx",
+    "ja": "minShapeWidthPx"
    },
    "definition": {
     "en": "The smallest width a shape keeps even when its span is zero.",
@@ -28249,10 +28249,10 @@
    ]
   },
   {
-   "key": "progressLineWidth",
+   "key": "progressLineWidthPx",
    "label": {
-    "en": "progressLineWidth",
-    "ja": "progressLineWidth"
+    "en": "progressLineWidthPx",
+    "ja": "progressLineWidthPx"
    },
    "definition": {
     "en": "The thickness of the Progress Line.",
@@ -28266,10 +28266,10 @@
    ]
   },
   {
-   "key": "progressLineOverhang",
+   "key": "progressLineOverhangPx",
    "label": {
-    "en": "progressLineOverhang",
-    "ja": "progressLineOverhang"
+    "en": "progressLineOverhangPx",
+    "ja": "progressLineOverhangPx"
    },
    "definition": {
     "en": "How far the Progress Line sticks out above and below.",
@@ -28453,10 +28453,10 @@
    ]
   },
   {
-   "key": "canvasPadding",
+   "key": "canvasPaddingPx",
    "label": {
-    "en": "canvasPadding",
-    "ja": "canvasPadding"
+    "en": "canvasPaddingPx",
+    "ja": "canvasPaddingPx"
    },
    "definition": {
     "en": "The margin of the drawing area.",
@@ -28862,10 +28862,10 @@
    ]
   },
   {
-   "key": "actualInitialDuration",
+   "key": "actualInitialWorkingDays",
    "label": {
-    "en": "actualInitialDuration",
-    "ja": "actualInitialDuration"
+    "en": "actualInitialWorkingDays",
+    "ja": "actualInitialWorkingDays"
    },
    "definition": {
     "en": "The length of the actual made when the Actual Dummy is grabbed.",
@@ -28879,10 +28879,10 @@
    ]
   },
   {
-   "key": "milestoneActualDuration",
+   "key": "milestoneActualWorkingDays",
    "label": {
-    "en": "milestoneActualDuration",
-    "ja": "milestoneActualDuration"
+    "en": "milestoneActualWorkingDays",
+    "ja": "milestoneActualWorkingDays"
    },
    "definition": {
     "en": "The length of the actual of a milestone.",
@@ -28913,10 +28913,10 @@
    ]
   },
   {
-   "key": "commentBoxPad",
+   "key": "commentBoxPadPx",
    "label": {
-    "en": "commentBoxPad",
-    "ja": "commentBoxPad"
+    "en": "commentBoxPadPx",
+    "ja": "commentBoxPadPx"
    },
    "definition": {
     "en": "The inner margin of the body box of a Comment Box.",

@@ -81,15 +81,15 @@ export function displayScaleFractionOf(settings: Pick<DocumentSettings, 'display
 
 // Trap: DS-1, DS-3, DS-4 and DS-9 only; S-56 (DS-5), S-11 (DS-10) and every ratio row keep out.
 const SCALED_BY_THE_DISPLAY: readonly (keyof DrawnSettings)[] = [
-  'pxPerDayAt1x', 'rulerLabelGap', 'rulerLabelPad',
-  'rulerLabelBottomPad', 'basePlanHeight', 'actualMin', 'fontMin', 'actualGap',
-  'taskGroupGap', 'dependencyWidth', 'dependencyArrowLength', 'dependencyLeadOut',
-  'dependencyLeadIn', 'dependencyArrowWidth', 'markerSize',
-  'markerStroke', 'resumeDashOn', 'resumeDashOff', 'resumeDashWidth', 'labelPad', 'labelGap',
-  'milestoneNameMarkerGap', 'assigneeLabelGap', 'progressMarkerEdgeGap',
-  'taskGroupTitleFont', 'taskGroupTitleIndent', 'planStroke', 'thinStrokeWidth',
-  'thinArrowHeadLength', 'thinArrowHeadHeight', 'spanDotSize',
-  'minShapeWidth', 'progressLineWidth', 'progressLineOverhang', 'commentBoxPad',
+  'pxPerDayAt1x', 'rulerLabelGapPx', 'rulerLabelPadPx',
+  'rulerLabelBottomPadPx', 'basePlanHeightPx', 'actualMinPx', 'fontMinPx', 'actualGapPx',
+  'taskGroupGapPx', 'dependencyWidthPx', 'dependencyArrowLengthPx', 'dependencyLeadOutPx',
+  'dependencyLeadInPx', 'dependencyArrowWidthPx', 'markerSizePx',
+  'markerStrokePx', 'resumeDashOnPx', 'resumeDashOffPx', 'resumeDashWidthPx', 'labelPadPx', 'labelGapPx',
+  'milestoneNameMarkerGapPx', 'assigneeLabelGapPx', 'progressMarkerEdgeGapPx',
+  'taskGroupTitleFontPx', 'taskGroupTitleIndentPx', 'planStrokePx', 'thinStrokeWidthPx',
+  'thinArrowHeadLengthPx', 'thinArrowHeadHeightPx', 'spanDotSizePx',
+  'minShapeWidthPx', 'progressLineWidthPx', 'progressLineOverhangPx', 'commentBoxPadPx',
 ]
 
 // Spec: FR-017, S-3, S-70, IMPS-1209, IMPS-1210
@@ -111,7 +111,7 @@ function storedRulerFontSizePxOf(settings: Pick<DocumentSettings, 'fontSizePrese
 /** @purity pure */
 function storedRulerHeightPxOf(settings: Pick<DocumentSettings, 'fontSizePreset'>): number {
   const rule = SETTINGS_DERIVED.rulerHeightPx
-  return storedRulerFontSizePxOf(settings) * rule.times + rule.plus + SETTINGS_CONSTANTS.rulerLabelPad * rule.plusTimes
+  return storedRulerFontSizePxOf(settings) * rule.times + rule.plus + SETTINGS_CONSTANTS.rulerLabelPadPx * rule.plusTimes
 }
 
 /** @purity pure */
@@ -153,7 +153,7 @@ export function taskGroupControlLatticeHeightPx(): number {
 
 /** @purity pure */
 function drawnTaskGroupPanelWidthPx(settings: DocumentSettings, ratio: number): number {
-  const indents = SETTINGS_CONSTANTS.taskGroupTitleIndent * ratio * SETTINGS_CONSTANTS.maxGroupDepth
+  const indents = SETTINGS_CONSTANTS.taskGroupTitleIndentPx * ratio * SETTINGS_CONSTANTS.maxGroupDepth
   const grabStrip = NOT_STORED_ENTRANCE_SIZES['S-138'] * NOT_STORED_CHROME_SCALE['S-235']
   const taskGroupControls =
     ROW_CONTROL_COLUMNS * entranceOuterWidthPx() * NOT_STORED_CHROME_SCALE['S-235']
@@ -269,8 +269,8 @@ export function regionsFromScreen(
 
   const taskGroupLanesX = canvas.x + titleWidth
   const taskGroupLanesY = canvas.y + bandHeight
-  const taskGroupLanesWidth = canvas.width - drawn.canvasPadding - titleWidth - propsWidth - bar
-  const taskGroupLanesHeight = canvas.height - bandHeight - drawn.canvasPadding - bar
+  const taskGroupLanesWidth = canvas.width - drawn.canvasPaddingPx - titleWidth - propsWidth - bar
+  const taskGroupLanesHeight = canvas.height - bandHeight - drawn.canvasPaddingPx - bar
 
   return {
     appHeader,
@@ -297,7 +297,7 @@ export function regionsAtDisplayScale(
     height: canvas.y + canvas.height,
     appHeaderHeight: regions.appHeader.height,
     scrollbarThickness:
-      canvas.height - rulerBandHeightOf(drawn) - drawn.canvasPadding - regions.taskGroupLanes.height,
+      canvas.height - rulerBandHeightOf(drawn) - drawn.canvasPaddingPx - regions.taskGroupLanes.height,
     propertyPanelWidth: regions.propertiesPanel.width,
     topBandHeight: canvas.y - regions.appHeader.height,
   }

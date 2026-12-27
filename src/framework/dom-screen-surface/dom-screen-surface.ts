@@ -669,7 +669,7 @@ function screenViewKeysOf(
 }
 
 // Spec: FR-051, HF-19
-// Why: a hanging group may cross canvasPadding but not the horizontal Scrollbars band; no band
+// Why: a hanging group may cross canvasPaddingPx but not the horizontal Scrollbars band; no band
 // lies under the Task Group Panel, so the tree stops where the chart's band starts.
 /** @purity non-pure */
 function markFrame(root: HTMLElement, taskGroupTitleTree: HTMLElement, grabCueLayer: HTMLElement, frame: ScreenFrame): void {

@@ -38,7 +38,7 @@ import {
   xFromDay,
   xOfInstant,
   type TaskGroupPlacement,
-  type ScheduleLayout,
+  type LayoutInView,
   type TaskPlacement,
 } from '../schedule-layout/schedule-layout'
 import { drawnSettingsOf, type ScreenRect, type ScreenRegions } from '../screen-regions/screen-regions'
@@ -210,7 +210,7 @@ export interface FarEndGeometry {
   readonly isDownInTaskGroupPlace: boolean
   readonly taskGroupId: string
   readonly middleX: number
-  readonly undrawnTaskGroupDepth: number | null
+  readonly unplacedTaskGroupDepth: number | null
   readonly foldedRowId: string | null
 }
 
@@ -234,7 +234,7 @@ export interface DependencyEndGeometry {
   readonly place: EndPlace
   readonly taskGroupId: string
   readonly isOwnTaskGroupPinned: boolean
-  readonly undrawnTaskGroupDepth: number | null
+  readonly unplacedTaskGroupDepth: number | null
   readonly foldedRowId: string | null
 }
 
@@ -365,7 +365,7 @@ export function point(x: number, y: number): Point {
 
 export interface GeometryInputs {
   readonly settings: DrawnSettings
-  readonly layout: ScheduleLayout
+  readonly layout: LayoutInView
   readonly within: WorkingCalendar
   readonly taskByUid: ReadonlyMap<number, Task>
   readonly statusDate: CalendarDay | null
@@ -432,7 +432,7 @@ function taskGroupPlacementOf(reading: EndReading, id: string): TaskGroupPlaceme
 
 interface EndFacts {
   readonly taskGroupId: string
-  readonly undrawnTaskGroupDepth: number | null
+  readonly unplacedTaskGroupDepth: number | null
   readonly foldedRowId: string | null
 }
 
@@ -452,7 +452,7 @@ function endOf(reading: EndReading, taskUid: number, place: EndPlace, facts: End
     place,
     taskGroupId: facts.taskGroupId,
     isOwnTaskGroupPinned: taskGroupPlacementOf(reading, facts.taskGroupId)?.isPinned === true,
-    undrawnTaskGroupDepth: facts.undrawnTaskGroupDepth,
+    unplacedTaskGroupDepth: facts.unplacedTaskGroupDepth,
     foldedRowId: facts.foldedRowId,
   }
 }
@@ -518,8 +518,8 @@ function lodEndOf(task: Task, reading: EndReading): DependencyEndGeometry | null
   const taskGroupId = reading.groupOfTask.get(task.uid)
   const own = taskGroupId === undefined ? undefined : reading.groupById.get(taskGroupId)
   if (start === null || finish === null || own === undefined || layout.stackSafetyCapReached !== null) return null
-  const drawnTaskGroup = taskGroupPlacementOf(reading, own.id)
-  if (drawnTaskGroup !== undefined) return filteredEndOf(task, own, drawnTaskGroup, reading)
+  const placedTaskGroup = taskGroupPlacementOf(reading, own.id)
+  if (placedTaskGroup !== undefined) return filteredEndOf(task, own, placedTaskGroup, reading)
   const climb = climbOf(own, reading)
   if (climb === null) return null
   if (climb.taskGroup === null) return unparentedEndOf(task, own, climb, reading)
@@ -527,7 +527,7 @@ function lodEndOf(task: Task, reading: EndReading): DependencyEndGeometry | null
   const place: EndPlace = { kind: 'standing', start, finish, underTaskGroupAt: standingUnderOf(climb.taskGroup, reading) }
   // Why: the own task group lies step + 1 levels below the drawn ancestor it stands under.
   const depth = climb.taskGroup.depth + climb.step + 1
-  return endOf(reading, task.uid, place, { taskGroupId: own.id, undrawnTaskGroupDepth: depth, foldedRowId: climb.isFolded ? own.id : null })
+  return endOf(reading, task.uid, place, { taskGroupId: own.id, unplacedTaskGroupDepth: depth, foldedRowId: climb.isFolded ? own.id : null })
 }
 
 // Spec: EL-20, TV-3, LC-9
@@ -541,7 +541,7 @@ function unparentedEndOf(task: Task, own: TaskGroup, climb: Climb, reading: EndR
   // Why: the root holds no show mode, so a head Collapse Below leaves top-level hiddenUntilZoomIn ends, folded ones here.
   if (!(climb.isFolded || isFiltered) || start === null || finish === null) return null
   const place: EndPlace = { kind: 'standing', start, finish, underTaskGroupAt: unhiddenUnderOf(own, reading) }
-  const facts = { taskGroupId: own.id, undrawnTaskGroupDepth: climb.isFolded ? climb.step + 1 : null, foldedRowId: climb.isFolded ? own.id : null }
+  const facts = { taskGroupId: own.id, unplacedTaskGroupDepth: climb.isFolded ? climb.step + 1 : null, foldedRowId: climb.isFolded ? own.id : null }
   return endOf(reading, task.uid, place, facts)
 }
 
@@ -553,7 +553,7 @@ function filteredEndOf(task: Task, own: TaskGroup, taskGroup: TaskGroupPlacement
   const finish = dayOf(task.finish)
   if (shown === undefined || shown === null || shown.has(task.uid) || start === null || finish === null) return null
   const place: EndPlace = { kind: 'standing', start, finish, underTaskGroupAt: standingUnderOf(taskGroup, reading) }
-  return endOf(reading, task.uid, place, { taskGroupId: own.id, undrawnTaskGroupDepth: null, foldedRowId: null })
+  return endOf(reading, task.uid, place, { taskGroupId: own.id, unplacedTaskGroupDepth: null, foldedRowId: null })
 }
 
 /** @purity pure */
@@ -561,7 +561,7 @@ function sightedEndOf(uid: number, reading: EndReading): DependencyEndGeometry |
   const placementAt = reading.placedAtByUid.get(uid)
   if (placementAt !== undefined) {
     const taskGroupId = reading.inputs.layout.placements[placementAt]!.taskGroupId
-    return endOf(reading, uid, { kind: 'placed', placementAt }, { taskGroupId, undrawnTaskGroupDepth: null, foldedRowId: null })
+    return endOf(reading, uid, { kind: 'placed', placementAt }, { taskGroupId, unplacedTaskGroupDepth: null, foldedRowId: null })
   }
   const task = reading.inputs.taskByUid.get(uid)
   return task === undefined ? null : lodEndOf(task, reading)
@@ -615,7 +615,7 @@ function baselineOutlineOf(baseline: BaselineTask, placed: TaskPlacement, isPinn
   const { top, height } = planExtentOf(placed, inputs.settings)
   const taskUid = baseline.uid
   const isPointInTime = baseline.milestone === true
-  const width = Math.max(right - x, inputs.settings.minShapeWidth)
+  const width = Math.max(right - x, inputs.settings.minShapeWidthPx)
   const bar = baselineBarOf(placed, x, x + width, top, height, isPointInTime, inputs.settings)
   const box = isPointInTime ? { x: x - height / 2, y: top, width: height, height } : { x, y: top, width, height }
   return { taskUid, bar, box, isPinned }
@@ -679,7 +679,7 @@ export interface ViewRemaking {
 export function scheduleGeometryOf(
   schedule: ScheduleData,
   storedSettings: DocumentSettings,
-  layout: ScheduleLayout,
+  layout: LayoutInView,
   regions: ScreenRegions,
   selection: Selection,
   dualCursor: DualCursorDates | null,
@@ -753,7 +753,7 @@ function taskSpanOf(task: TaskGeometry, at: number): TaskSpanIndex['spans'][numb
 }
 
 /** @purity pure */
-function taskOrderOf(tasks: readonly TaskGeometry[], layout: ScheduleLayout): ScheduleGeometry['taskOrder'] {
+function taskOrderOf(tasks: readonly TaskGeometry[], layout: LayoutInView): ScheduleGeometry['taskOrder'] {
   const pinnedIds = pinnedTaskGroupIdsIn(layout)
   const band: TaskSpanIndex['spans'][number][] = []
   const scrolling: TaskSpanIndex['spans'][number][] = []
@@ -771,7 +771,7 @@ function spanIndexOf(unsorted: readonly TaskSpanIndex['spans'][number][]): TaskS
 }
 
 /** @purity pure */
-function pinnedTaskGroupIdsIn(layout: ScheduleLayout): ReadonlySet<string> {
+function pinnedTaskGroupIdsIn(layout: LayoutInView): ReadonlySet<string> {
   return new Set(layout.taskGroups.filter((one) => one.isPinned === true).map((one) => one.taskGroupId))
 }
 
@@ -867,7 +867,7 @@ interface ViewShift {
 // Spec: IMPS-2051, IMPS-2053
 // Why: read off the two layouts, which list the same placements and task groups in the same order.
 /** @purity pure */
-function viewShiftOf(laid: ScheduleLayout, layout: ScheduleLayout): ViewShift {
+function viewShiftOf(laid: LayoutInView, layout: LayoutInView): ViewShift {
   const laidTask = laid.placements[0]
   const viewTask = layout.placements[0]
   const scrollingAt = laid.taskGroups.findIndex((one) => one.isPinned !== true)
@@ -882,7 +882,7 @@ function viewShiftOf(laid: ScheduleLayout, layout: ScheduleLayout): ViewShift {
 // Spec: IMPS-2053, IMPS-2074, PL-1
 // Why: each vertex of the progress line stands on one task group's lane, so it moves as that task group moves.
 /** @purity pure */
-function progressLineInView(line: Path, layout: ScheduleLayout, shift: ViewShift): Path {
+function progressLineInView(line: Path, layout: LayoutInView, shift: ViewShift): Path {
   const groups = layout.taskGroups
   const first = groups[0]
   const last = groups[groups.length - 1]
@@ -896,7 +896,7 @@ function progressLineInView(line: Path, layout: ScheduleLayout, shift: ViewShift
 /** @purity pure */
 export function geometryInView(
   geometry: ScheduleGeometry,
-  layout: ScheduleLayout,
+  layout: LayoutInView,
   regions: ScreenRegions,
   landedLink: { readonly predecessorUid: number; readonly successorUid: number } | null,
   isEveryLine = false,
@@ -952,7 +952,7 @@ function snapsForTips(
 
 // Spec: IMPS-785
 /** @purity pure */
-function pinnedBandOf(layout: ScheduleLayout, regions: ScreenRegions): Pick<ScheduleGeometry, 'pinnedBand'> {
+function pinnedBandOf(layout: LayoutInView, regions: ScreenRegions): Pick<ScheduleGeometry, 'pinnedBand'> {
   const pinnedIds = new Set(layout.taskGroups.filter((taskGroup) => taskGroup.isPinned === true).map((taskGroup) => taskGroup.taskGroupId))
   if (pinnedIds.size === 0) return {}
   const pinnedTaskUids = new Set(

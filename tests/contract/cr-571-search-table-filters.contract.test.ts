@@ -96,11 +96,11 @@ const task = (
     taskGroupId: `g-${taskUid}`,
   }) as TaskSearchRow
 
-const box = (commentBoxId: string, text: string, taskGroupName: string, anchorDate: string | null): CommentBoxSearchRow => ({
+const box = (commentBoxId: string, text: string, taskGroupName: string, leaderTargetDay: string | null): CommentBoxSearchRow => ({
   commentBoxId,
   text,
   taskGroupName,
-  anchorDate,
+  leaderTargetDay,
   taskGroupId: `g-${commentBoxId}`,
 })
 

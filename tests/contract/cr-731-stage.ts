@@ -18,7 +18,7 @@ import { undoEdit } from '../../src/use-case/undo-edit/undo-edit'
 import { redoEdit } from '../../src/use-case/redo-edit/redo-edit'
 import { specTable, unbroken } from './spec-table'
 import { readStateMachineView } from './state-machine-manuscript'
-import { findingRowOfName, fixRowOfName, propertyRowOfName } from './cr-919-rows-of-names'
+import { findingReasonRowOfName, fixRowOfName, propertyRowOfName } from './cr-919-rows-of-names'
 
 export type Loose = Record<string, unknown>
 
@@ -209,8 +209,8 @@ export function diagnosed(document: Document): any {
   return make(document, scheduleEntry.workingCalendarOf(document.scheduleData))
 }
 
-export function findingRowsOf(document: Document): string[] {
-  return (diagnosed(document).findings as readonly { findingReason: string }[]).map((one) => findingRowOfName(one.findingReason))
+export function findingReasonRowsOf(document: Document): string[] {
+  return (diagnosed(document).findings as readonly { findingReason: string }[]).map((one) => findingReasonRowOfName(one.findingReason))
 }
 
 // Spec: AV-34, T-373, JDG-3285
@@ -221,7 +221,7 @@ function withRowsOf(row: Readonly<Record<string, unknown>>): FixRow {
   return {
     ...row,
     fixRow: fixRowOfName(row['findingReason']),
-    findingReasonRow: findingRowOfName(row['findingReason']),
+    findingReasonRow: findingReasonRowOfName(row['findingReason']),
     column: row['propertyField'] === null ? null : propertyRowOfName(row['propertyField']),
     fixKind: row['fixType'],
     chosen: row['chosenChoiceKey'],

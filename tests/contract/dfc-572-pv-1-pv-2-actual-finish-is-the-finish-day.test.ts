@@ -171,8 +171,8 @@ const numberSetting = (key: keyof typeof SETTINGS_CONSTANTS): number => {
   return value
 }
 
-const ACTUAL_INITIAL_DURATION = numberSetting('actualInitialDuration')
-const MILESTONE_ACTUAL_DURATION = numberSetting('milestoneActualDuration')
+const ACTUAL_INITIAL_WORKING_DAYS = numberSetting('actualInitialWorkingDays')
+const MILESTONE_ACTUAL_WORKING_DAYS = numberSetting('milestoneActualWorkingDays')
 
 describe('DFC-572 premises: the clauses and the calendar still read this way', () => {
   it('FR-011 still holds the last-day reading and the milestone exception verbatim', () => {
@@ -193,8 +193,8 @@ describe('DFC-572 premises: the clauses and the calendar still read this way', (
     for (const weekday of ['月', '火', '水', '木', '金']) expect(worked).toContain(weekday)
     for (const weekend of ['土', '日']) expect(worked).not.toContain(weekend)
     expect(S_107?.by['値'] ?? '').toContain('無し')
-    expect(ACTUAL_INITIAL_DURATION).toBe(1)
-    expect(MILESTONE_ACTUAL_DURATION).toBe(0)
+    expect(ACTUAL_INITIAL_WORKING_DAYS).toBe(1)
+    expect(MILESTONE_ACTUAL_WORKING_DAYS).toBe(0)
     expect(isWorkedDay(ymd(9))).toBe(true)
     expect(isWorkedDay(ymd(10))).toBe(false)
   })

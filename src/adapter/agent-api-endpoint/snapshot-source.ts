@@ -6,7 +6,7 @@
 
 import type { Document } from '../../entity/document-model/document/document'
 import type { Selection } from '../../entity/document-model/selection/selection'
-import type { ScheduleLayout } from '../../entity/layout-engine/schedule-layout/schedule-layout'
+import type { LayoutInView } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type { PlanInput, SettingsLimits } from '../../use-case/apply-document-change/apply-document-change'
 import type { searchJumpCommands } from '../../use-case/edit-document/edit-document'
 import type { svgFromSchedule } from '../svg-renderer/svg-renderer'
@@ -17,7 +17,7 @@ type PictureArguments = Parameters<typeof svgFromSchedule>
 type ExportArguments = Parameters<typeof exportSvg>
 
 export interface FrameSnapshot {
-  readonly layout: ScheduleLayout
+  readonly layout: LayoutInView
   readonly geometry: PictureArguments[3]
   readonly regions: PictureArguments[4]
   // Why: optional so a snapshot built by hand need not carry it; absent or null is the stored zoom.

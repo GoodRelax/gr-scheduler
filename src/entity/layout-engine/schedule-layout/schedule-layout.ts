@@ -43,7 +43,7 @@ import {
   type ScreenRegions,
 } from '../screen-regions/screen-regions'
 import { assigneeLabelsOf } from './assignee-label'
-import { drawnGroups } from './drawn-task-groups'
+import { placedTaskGroupsOf } from './placed-task-groups'
 import { groupDepthLimit, keptInViewByShowMode } from './group-level-of-detail'
 import {
   assigneeAnchorOf,
@@ -99,7 +99,7 @@ export {
   zoomYAtRectangleLabelFont,
 } from './shape-cross-sections'
 export { groupDepthLimit, groupDepthThresholdOf, keptInViewByShowMode } from './group-level-of-detail'
-export { allOneLevelPressOf, inTreeOrder, isDroppedByShowMode } from './drawn-task-groups'
+export { allOneLevelPressOf, inTreeOrder, isDroppedByShowMode } from './placed-task-groups'
 export {
   NOT_STORED_SIZES,
   assigneeAnchorOf,
@@ -178,7 +178,7 @@ export interface TaskGroupPlacement {
   readonly isPinned?: boolean
 }
 
-export interface ScheduleLayout {
+export interface LayoutInView {
   readonly pxPerDay: number
   readonly tier: RulerTier
   readonly originDay: CalendarDay | null
@@ -202,7 +202,7 @@ export interface ScheduleLayout {
 // Spec: LC-3, IMPS-2051
 // Trap: laidOut stands at its own origin (documentOriginOf) and no scroll; only layoutInView applies the view place.
 export interface DocumentLayout {
-  readonly laidOut: ScheduleLayout
+  readonly laidOut: LayoutInView
   readonly scrollAreaY: number
   readonly pinnedIdsPlaced: ReadonlySet<string>
 }
@@ -214,7 +214,7 @@ function documentOriginOf(
   regions: ScreenRegions,
   firstEdge: number | null,
   pxPerDay: number,
-): Pick<ScheduleLayout, 'originDay' | 'originX'> & { readonly originSerial: number; readonly undatedX: number } {
+): Pick<LayoutInView, 'originDay' | 'originX'> & { readonly originSerial: number; readonly undatedX: number } {
   const originSerial = firstEdge === null ? 0 : Math.floor(firstEdge)
   const originX = regions.taskGroupLanes.x
   const undatedX = firstEdge === null ? originX : xAtEdge(firstEdge, originSerial, pxPerDay, originX)
@@ -244,7 +244,7 @@ interface EdgeReader {
 // Why: on the day unit (SG-1) the line stands on the day the point is in, as without time of day; finer, on the snapped instant.
 /** @purity pure */
 export function cursorInstantAtX(
-  axis: Pick<ScheduleLayout, 'pxPerDay' | 'originDay' | 'originX'>,
+  axis: Pick<LayoutInView, 'pxPerDay' | 'originDay' | 'originX'>,
   x: number,
   settings: DocumentSettings,
 ): number | null {
@@ -362,14 +362,14 @@ const NO_ASSIGNEE_MARK = '-'
 // Spec: VG-2, VG-5, LF-2, DS-10, IMPS-1902, VG-1, VG-4
 /** @purity pure */
 function verticalGapOf(settings: DrawnSettings): number {
-  return settings.stackGap + settings.dependencyWidth + settings.stackGap
+  return settings.stackGapPx + settings.dependencyWidthPx + settings.stackGapPx
 }
 
 // Spec: FD-6, IV-12, RV-6
 // Why: the fades share the days from start to finish, not the finish day the bar also covers, so FD-6 clips where IV-12 refuses.
 /** @purity pure */
 function fadeRoomOf(span: number, pxPerDay: number, settings: DrawnSettings): number {
-  return Math.max(span - pxPerDay, settings.minShapeWidth)
+  return Math.max(span - pxPerDay, settings.minShapeWidthPx)
 }
 
 // Spec: FD-5, FD-6, FD-6b
@@ -449,7 +449,7 @@ function shapeWidthOf(
   settings: DrawnSettings,
 ): number {
   if (shapeKind === 'milestone') return planHeightOf(shapeKind, settings)
-  return Math.max(spanWidth, settings.minShapeWidth)
+  return Math.max(spanWidth, settings.minShapeWidthPx)
 }
 
 // Spec: IMPS-397, IMPS-395, IMPS-405
@@ -540,7 +540,7 @@ function dummyReachOf(
 // Trap: takes the DRAWN settings; the stored ones would miss the display ratio (FR-039).
 /** @purity pure */
 function bandFloorOf(depth: number, drawn: DrawnSettings): number {
-  return depth === 1 ? drawn.taskGroupTitleFont * drawn.taskGroupTitleTopScale : drawn.taskGroupTitleFont
+  return depth === 1 ? drawn.taskGroupTitleFontPx * drawn.taskGroupTitleTopScale : drawn.taskGroupTitleFontPx
 }
 
 // Spec: DS-13, FR-042, IMPS-1322, IMPS-186, IMPS-187, IMPS-188
@@ -694,7 +694,7 @@ export function documentLayoutOf(
   let capStop: StackSafetyCapStop | null = null
 
   for (const row of rows) {
-    const drawnTasks = (membersByGroup.get(row.id) ?? [])
+    const tasksToPlace = (membersByGroup.get(row.id) ?? [])
       // Why: TV-3 and FR-003 -- a task the filter leaves out is not laid, so the Stack Tiers stack what is drawn.
       .filter((text) => shownTaskUids === null || shownTaskUids.has(text.uid))
       .map(/** @purity pure */ (task) => {
@@ -715,7 +715,7 @@ export function documentLayoutOf(
     const stackTierMaxX1: number[] = []
     const stackTierMinX0: number[] = []
     const stackTierOf: number[] = []
-    const measured = drawnTasks.map(/** @purity pure */ ({ task, kind, glyph, span, oneDay, outline, width }) => {
+    const measured = tasksToPlace.map(/** @purity pure */ ({ task, kind, glyph, span, oneDay, outline, width }) => {
       const from = reader.edge(task.start, 'start', startSideOf(task))
       const foundAt = from === null ? undatedX : xAtEdge(from, originSerial, pxPerDay, originX)
       const x = kind === 'milestone' ? foundAt - width / 2 : foundAt
@@ -745,7 +745,7 @@ export function documentLayoutOf(
       const outsideLabel = shownOutsideLabelOf(task, settings, assigneeLabels)
       const outsideLabelWidth = labelWidth(outsideLabel, font, settings)
       const outsideWidth =
-        outsideLabel === '' ? 0 : settings.assigneeLabelGap + assigneeHaloReachOf(font, settings) + outsideLabelWidth
+        outsideLabel === '' ? 0 : settings.assigneeLabelGapPx + assigneeHaloReachOf(font, settings) + outsideLabelWidth
       const deadlineX = deadlineXOf(task, kind, reader, originSerial, pxPerDay, originX)
       const references = { held: heldReference, planOnly: planOnlyReference }
       const labeledX0 = labeledLeftOf(kind, references, { x, actual, nameX: laid.nameX, outsideWidth })
@@ -839,7 +839,7 @@ export function documentLayoutOf(
       stackCount: stackTiers.length,
       stackTops: tops.length === 0 ? [y] : tops,
     })
-    y += height + settings.taskGroupGap
+    y += height + settings.taskGroupGapPx
   }
 
   const band = pinnedBandOf(taskGroupPlacements, settings, regions)
@@ -874,14 +874,14 @@ export function documentLayoutOf(
 
 // Spec: T-068, LC-3, IMPS-2051
 /** @purity pure */
-export function layoutFromSchedule(...laidFrom: Parameters<typeof documentLayoutOf>): ScheduleLayout {
+export function layoutFromSchedule(...laidFrom: Parameters<typeof documentLayoutOf>): LayoutInView {
   const [, storedSettings, regions] = laidFrom
   return layoutInView(documentLayoutOf(...laidFrom), storedSettings, regions)
 }
 
 // Spec: LC-3, IMPS-2051, IMPS-2053, OP-10a
 /** @purity pure */
-export function layoutInView(documentLayout: DocumentLayout, storedSettings: DocumentSettings, regions: ScreenRegions): ScheduleLayout {
+export function layoutInView(documentLayout: DocumentLayout, storedSettings: DocumentSettings, regions: ScreenRegions): LayoutInView {
   const laid = documentLayout.laidOut
   const axis = timeAxisOf(storedSettings, regions)
   const laidSerial = laid.originDay === null ? 0 : serialOf(laid.originDay)
@@ -920,7 +920,7 @@ function movedAcross(placements: readonly TaskPlacement[], acrossX: number): rea
 }
 
 /** @purity pure */
-export function taskPlacement(layout: ScheduleLayout, taskUid: number): TaskPlacement | null {
+export function taskPlacement(layout: LayoutInView, taskUid: number): TaskPlacement | null {
   return layout.placements.find((part) => part.taskUid === taskUid) ?? null
 }
 
@@ -930,7 +930,7 @@ export type LandedTarget = { readonly kind: 'task'; readonly taskUid: number } |
 // Why: one box for where a jump lands and what its mark circles: the laid-out plan figure, or a comment box's body.
 /** @purity pure */
 export function landedShapeBoxOf(
-  layout: ScheduleLayout,
+  layout: LayoutInView,
   geometry: { readonly commentBoxes: readonly { readonly id: string; readonly body: ScreenRect }[] },
   target: LandedTarget,
 ): ScreenRect | null {
@@ -949,7 +949,7 @@ function taskGroupRowsOf(
 ): readonly (TaskGroup & { depth: number })[] {
   const depthLimit = Math.min(groupDepthCap ?? groupDepthLimit(settings), settings.maxGroupDepth)
   const pinnedIds = new Set(pinnedTaskGroupIdsOf(settings))
-  const unfoldedTaskGroups = drawnGroups(schedule, shownTaskUids, pinnedIds)
+  const unfoldedTaskGroups = placedTaskGroupsOf(schedule, shownTaskUids, pinnedIds)
   const keptOpenIds = keptInViewByShowMode(unfoldedTaskGroups)
   return unfoldedTaskGroups.filter(
     (glyph) => glyph.depth <= depthLimit || pinnedIds.has(glyph.id) || keptOpenIds.has(glyph.id),

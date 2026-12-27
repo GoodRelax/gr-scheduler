@@ -79,13 +79,13 @@ function childrenByTargetOf(taskGroups: readonly TaskGroup[]): ReadonlyMap<AllOn
 /** @purity pure */
 export function allOneLevelTargetsOf(
   taskGroups: readonly TaskGroup[],
-  treeDrawnIds: ReadonlySet<string>,
+  treePlacedIds: ReadonlySet<string>,
   press: AllOneLevelPress,
 ): readonly AllOneLevelTarget[] {
   const childrenByTarget = childrenByTargetOf(taskGroups)
   /** @purity pure */
   const treeChildrenOf = (target: AllOneLevelTarget): readonly TaskGroup[] =>
-    (childrenByTarget.get(target) ?? []).filter((child) => treeDrawnIds.has(child.id))
+    (childrenByTarget.get(target) ?? []).filter((child) => treePlacedIds.has(child.id))
   /** @purity pure */
   const isChosen = (target: AllOneLevelTarget): boolean => {
     const treeChildren = treeChildrenOf(target)
@@ -95,7 +95,7 @@ export function allOneLevelTargetsOf(
   }
   const candidates: readonly AllOneLevelTarget[] = [
     null,
-    ...taskGroups.filter((taskGroup) => treeDrawnIds.has(taskGroup.id)).map((taskGroup) => taskGroup.id),
+    ...taskGroups.filter((taskGroup) => treePlacedIds.has(taskGroup.id)).map((taskGroup) => taskGroup.id),
   ]
   return candidates.filter(isChosen)
 }

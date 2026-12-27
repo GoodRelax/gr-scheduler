@@ -2567,7 +2567,7 @@ const FR_098_SAME_AS_THE_EXPANDER = '置き方・大きさ・濃さと'
 const T_051_HF4_RIGHT_EDGE =
   '`GRS` は、タスクグループ名の長さにかかわらず、`Task Group Buttons` をタスクグループパネルの右端に揃えること。'
 
-const FR_085_INDENT_BY_DEPTH = 'タスクグループの深さぶんのインデント（`taskGroupTitleIndent`、表 T-201 の `S-37`）'
+const FR_085_INDENT_BY_DEPTH = 'タスクグループの深さぶんのインデント（`taskGroupTitleIndentPx`、表 T-201 の `S-37`）'
 
 function settingNumber(table: string, row: string): number {
   const cell = specTable(table).rows.find((one) => one.id === row)?.by['値'] ?? ''

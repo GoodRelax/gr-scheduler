@@ -116,7 +116,7 @@ describe('RW-11 -- three tables, one at a time, the diagnosis first', () => {
     const stage = await opened(ACTUAL_AGAINST_LINK())
     await stage.press('IC-155')
     const container = stage.need(PROPOSALS_ROLE)
-    expect(container.textContent).toContain(fixWord('openFieldHint'))
+    expect(container.textContent).toContain(fixWord('openPropertyRowHint'))
     const boxes = selfAndDescendants(container).filter((one) => one.tagName === 'INPUT' && one.getAttribute('type') === 'checkbox' && one.getAttribute('data-search-shown-all') === null)
     expect(boxes).toHaveLength(0)
   })

@@ -150,7 +150,7 @@ const COMMENT_BOX_TABLE: TableColumns<CommentBoxSearchRow> = {
     'SQ-8': (row) => [row.taskGroupName],
   },
   dates: {
-    'SQ-9': (row) => row.anchorDate,
+    'SQ-9': (row) => row.leaderTargetDay,
   },
 }
 

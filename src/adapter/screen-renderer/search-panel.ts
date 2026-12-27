@@ -240,7 +240,7 @@ function taskCells(row: TaskSearchRow, language: DisplayLanguage, times: ShownDa
 // Spec: SQ-7, SQ-8, SQ-9, SV-17
 /** @purity pure */
 function commentBoxCells(row: CommentBoxSearchRow): readonly string[] {
-  return [searchBodyTextOf(row.text), row.taskGroupName, dateText(row.anchorDate)]
+  return [searchBodyTextOf(row.text), row.taskGroupName, dateText(row.leaderTargetDay)]
 }
 
 // Spec: SV-4, SV-7, SV-8, SJ-1, IMPS-1871

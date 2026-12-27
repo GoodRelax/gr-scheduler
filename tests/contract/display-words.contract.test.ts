@@ -383,7 +383,7 @@ const REGIONS: ScreenRegions = (() => {
   // Why: read off the settings above, since the cut and the settings of one frame must be one screen.
   const titleWidth = SETTINGS.taskGroupPanelWidthPx as number
   const propertiesWidth = PROPERTIES_PANEL_WIDTH
-  const padding = SETTINGS_CONSTANTS.canvasPadding
+  const padding = SETTINGS_CONSTANTS.canvasPaddingPx
   const barThickness = 8
   const canvas = rect(0, headerHeight, width, height - headerHeight)
   const taskGroupLanesWidth = canvas.width - padding - titleWidth - propertiesWidth - barThickness

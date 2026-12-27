@@ -49,7 +49,7 @@ const PARTS = [
   'byHand',
   'suggested',
   'choosePlaceholder',
-  'openFieldHint',
+  'openPropertyRowHint',
   'cascadePrefix',
   'readOnlyReason',
   'fixedNotice',

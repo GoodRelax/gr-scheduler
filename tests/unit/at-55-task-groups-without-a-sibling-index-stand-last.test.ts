@@ -70,7 +70,7 @@ const BOXES = TREE_ORDER.map((taskGroupId, at) => ({
 function contextOf(press: PointerPress | null): InputContext {
   return {
     document: documentOf(STORED),
-    drawnTaskGroupBoxes: BOXES,
+    onScreenTaskGroupBoxes: BOXES,
     layout: { taskGroups: BOXES.map((one) => ({ taskGroupId: one.taskGroupId })) },
     regions: { taskGroupLanes: { x: 20, y: ROW_TOP, width: 300, height: 400 } },
     pressed: press,

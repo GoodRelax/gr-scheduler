@@ -63,7 +63,7 @@ function isShownByReport(taskUid: number, checked: ReadonlySet<number>, reportTa
 
 // Spec: TV-1, TV-2, TV-7, TV-13
 /** @purity pure */
-export function drawnTaskUidsOf(
+export function shownTaskUidsOf(
   schedule: ScheduleData,
   search: TableVisibility,
   report: TableVisibility,

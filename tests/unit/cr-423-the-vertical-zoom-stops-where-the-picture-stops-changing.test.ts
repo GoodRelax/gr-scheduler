@@ -326,7 +326,7 @@ interface Bench {
   zoomX(): number
   zoomY(): number
   depth(): number | undefined
-  drawnTaskGroups(): readonly string[]
+  placedTaskGroups(): readonly string[]
 }
 
 function bench(document: Document): Bench {
@@ -391,7 +391,7 @@ function bench(document: Document): Bench {
     zoomX: () => (loop.document().documentSettings?.dayWidthPx ?? DAY_WIDTH_AT_ZOOM_ONE) / DAY_WIDTH_AT_ZOOM_ONE,
     zoomY: () => loop.document().documentSettings?.verticalZoom?.ratio as number,
     depth: () => loop.document().documentSettings?.verticalZoom?.automaticallyShownDepth,
-    drawnTaskGroups: () => (loop.current()?.layout.taskGroups ?? []).map((one) => one.taskGroupId),
+    placedTaskGroups: () => (loop.current()?.layout.taskGroups ?? []).map((one) => one.taskGroupId),
   }
 }
 
@@ -423,13 +423,13 @@ describe('ZE-1 -- the scenes stand where the manuscript puts the ends', () => {
     expect(AT_THE_LOWER_END, 'CR-851 5.1: the ratio range starts at 1').toBe(1)
     expect(LOWEST_DEPTH, 'JDG-3666: the depth range starts at 1').toBe(1)
     const here = bench(documentOf(DEEP, AT_THE_LOWER_END, LOWEST_DEPTH))
-    expect(here.drawnTaskGroups(), 'premise: FR-018 draws the depth-1 task groups only').toEqual([A, Z])
-    expect(here.drawnTaskGroups(), 'premise: FR-018 drops the depth-2 task group').not.toContain(B)
+    expect(here.placedTaskGroups(), 'premise: FR-018 draws the depth-1 task groups only').toEqual([A, Z])
+    expect(here.placedTaskGroups(), 'premise: FR-018 drops the depth-2 task group').not.toContain(B)
   })
 
   it('the same document at ratio 1, depth 2 still draws its depth-2 task group, so it is not at the end', () => {
     const built = bench(documentOf(DEEP, AT_THE_LOWER_END, 2))
-    expect(built.drawnTaskGroups()).toContain(B)
+    expect(built.placedTaskGroups()).toContain(B)
   })
 
   it('control: off the end, each zoom-out input writes the ratio / S-53 and keeps the depth', () => {
@@ -477,7 +477,7 @@ describe('ZE-2 / ZE-4 -- at the lower end a zoom-out input writes nothing', () =
       press(built)
       expect(built.zoomY(), ZE_2_ENTERING_WRITES_THE_STEP).toBe(S_76_FLOOR)
       expect(built.depth(), 'CR-851 5.1: a ratio step keeps the depth').toBe(LOWEST_DEPTH)
-      expect(built.drawnTaskGroups(), 'FR-018: the depth-2 task group is not drawn').not.toContain(B)
+      expect(built.placedTaskGroups(), 'FR-018: the depth-2 task group is not drawn').not.toContain(B)
       const written = built.zoomY()
       press(built)
       expect(built.zoomY(), ZE_2_NO_WRITE_AT_THE_END).toBe(written)

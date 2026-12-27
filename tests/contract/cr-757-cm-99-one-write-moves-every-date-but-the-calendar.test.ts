@@ -110,7 +110,7 @@ describe('WH-4 / WH-5 / WH-7 -- every column WH-7 names moves by the worked exam
     expect([box['firstDay'], box['lastDay']]).toEqual(['2029-03-30', '2029-03-30'])
   })
 
-  it('CommentBox.anchorDate (rank -2)', () => {
+  it('CommentBox.leaderTargetDay (rank -2)', () => {
     expect(oneOf(after.scheduleData.commentBoxes, 'comment box')['leaderTarget']['dateTime']).toBe('2029-03-01T00:00:00')
   })
 

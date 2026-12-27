@@ -19,7 +19,7 @@ import {
 } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import {
   layoutFromSchedule,
-  type ScheduleLayout,
+  type LayoutInView,
   type TaskPlacement,
 } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import { regionsFromScreen } from '../../src/entity/layout-engine/screen-regions/screen-regions'
@@ -132,7 +132,7 @@ export function settingsOf(over: Readonly<Record<string, unknown>> = {}): Docume
 const SCREEN = { width: 1600, height: 900, appHeaderHeight: 48, scrollbarThickness: 8, propertyPanelWidth: 0 }
 
 export interface Stage {
-  readonly layout: ScheduleLayout
+  readonly layout: LayoutInView
   readonly geometry: DrawnGeometry
   placed(uid: number): TaskPlacement
   drawn(uid: number): TaskGeometry

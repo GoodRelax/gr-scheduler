@@ -843,11 +843,11 @@ const command = (patch: Partial<CommandItem> & { icon: string }): CommandItem =>
   ...patch,
 })
 
-const TASK_GROUP_TITLE_INDENT = SETTINGS_CONSTANTS['taskGroupTitleIndent'] as number
+const TASK_GROUP_TITLE_INDENT_PX = SETTINGS_CONSTANTS['taskGroupTitleIndentPx'] as number
 
 const taskGroupTitle = (patch: Partial<TaskGroupTitle> & { taskGroupId: string }): TaskGroupTitle => ({
   depth: patch.depth ?? 1,
-  indentPx: (patch.depth ?? 1) * TASK_GROUP_TITLE_INDENT,
+  indentPx: (patch.depth ?? 1) * TASK_GROUP_TITLE_INDENT_PX,
   ...taskGroupNameFont(patch.depth ?? 1),
   box: rect(0, 0, 170, 24),
   label: patch.taskGroupId,
@@ -1802,10 +1802,10 @@ describe('SC-1 / SC-4 / SC-5 of 表 T-031 -- what is placed by what', () => {
     const two = chainUpTo(theOneWithText(tree, 'TaskGroupAtTwo'), tree).map(styleOf).join(' ')
     const three = chainUpTo(theOneWithText(tree, 'TaskGroupAtThree'), tree).map(styleOf).join(' ')
 
-    expect(two).toContain(`${2 * TASK_GROUP_TITLE_INDENT}px`)
-    expect(three).toContain(`${3 * TASK_GROUP_TITLE_INDENT}px`)
-    expect(two).not.toContain(`${3 * TASK_GROUP_TITLE_INDENT}px`)
-    expect(three).not.toContain(`${2 * TASK_GROUP_TITLE_INDENT}px`)
+    expect(two).toContain(`${2 * TASK_GROUP_TITLE_INDENT_PX}px`)
+    expect(three).toContain(`${3 * TASK_GROUP_TITLE_INDENT_PX}px`)
+    expect(two).not.toContain(`${3 * TASK_GROUP_TITLE_INDENT_PX}px`)
+    expect(three).not.toContain(`${2 * TASK_GROUP_TITLE_INDENT_PX}px`)
     // Why: an em is the reader's font size and S-37 is px, so an em indent drifts.
     expect(two).not.toContain('1em')
     expect(three).not.toContain('2em')
@@ -1875,7 +1875,7 @@ describe('SC-1 / SC-4 / SC-5 of 表 T-031 -- what is placed by what', () => {
     const style = inlineStyle(row)
 
     expect(style, 'FR-085: the task group is set in by its own `indentPx`').toContain(
-      `padding:0 0 0 ${depth * TASK_GROUP_TITLE_INDENT}px`,
+      `padding:0 0 0 ${depth * TASK_GROUP_TITLE_INDENT_PX}px`,
     )
     expect(style, 'FR-085: `S-218` stands between the grab strip and the name').toContain(
       `gap:${s218()}px`,

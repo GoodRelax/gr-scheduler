@@ -31,7 +31,7 @@ import {
   labelWidth,
   rulerTierOf,
   timeAxisOf,
-  type ScheduleLayout,
+  type LayoutInView,
 } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type { ScreenSession } from '../../use-case/advance-screen-session/advance-screen-session'
 import { GROUP_GRID_LINE_WIDTH_PX, rulerClockRowsOf } from '../svg-renderer/svg-renderer'
@@ -96,7 +96,7 @@ function availableLabelWidthPx(depth: number, settings: DrawnSettings, panelWidt
     NOT_STORED_TASK_GROUP_GRAB_ROOM_SIZES['S-218']
   const available =
     (panelWidthPx ?? settings.taskGroupPanelWidthPx ?? settingDefaultOf<number>('taskGroupPanelWidthPx')) -
-    depth * settings.taskGroupTitleIndent -
+    depth * settings.taskGroupTitleIndentPx -
     roomForControlsPx -
     roomForGrabStripPx
   return Math.max(0, available)
@@ -106,7 +106,7 @@ function availableLabelWidthPx(depth: number, settings: DrawnSettings, panelWidt
 /** @purity pure */
 export function taskGroupTitleFontPxOf(depth: number, settings: DocumentSettings): number {
   const drawn = drawnSettingsOf(settings)
-  return depth === 1 ? drawn.taskGroupTitleFont * drawn.taskGroupTitleTopScale : drawn.taskGroupTitleFont
+  return depth === 1 ? drawn.taskGroupTitleFontPx * drawn.taskGroupTitleTopScale : drawn.taskGroupTitleFontPx
 }
 
 // Spec: IMPS-1967, FR-093, S-652, S-653
@@ -230,7 +230,7 @@ function taskGroupTitleOf(
     taskGroupId: group.id,
     depth,
     box,
-    indentPx: depth * settings.taskGroupTitleIndent,
+    indentPx: depth * settings.taskGroupTitleIndentPx,
     fontPx: fontSizePx,
     label: shownLabel,
     wholeLabel,
@@ -298,10 +298,10 @@ function collapsedIdsOf(
   const collapsed = new Set<string>()
   for (const group of taskGroups) {
     if (placed.has(group.id)) continue
-    const isDrawnByTheTree =
+    const isPlacedByTheTree =
       unhiddenIds.has(group.id) &&
       (taskGroupDepthOf(groupsById, group) <= depthLimit || pinned.has(group.id) || keptByShown.has(group.id))
-    if (!isDrawnByTheTree) collapsed.add(group.id)
+    if (!isPlacedByTheTree) collapsed.add(group.id)
   }
   return collapsed
 }
@@ -638,8 +638,8 @@ const NOT_STORED_CHROME_SCALE: {
 
 // Spec: SC-1, FR-098, IMPS-784
 /** @purity pure */
-export function drawnTaskGroupBoxesOf(
-  layout: ScheduleLayout,
+export function onScreenTaskGroupBoxesOf(
+  layout: LayoutInView,
   regions: ScreenRegions,
 ): readonly { readonly taskGroupId: string; readonly box: ScreenRect }[] {
   const scrollTop = layout.scrollAreaY ?? regions.taskGroupLanes.y

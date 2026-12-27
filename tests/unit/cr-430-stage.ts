@@ -15,7 +15,7 @@ import type { Document } from '../../src/entity/document-model/document/document
 import { blankTaskStyle, dayOf, textOfDay, type Task } from '../../src/entity/document-model/schedule/schedule'
 import { SETTINGS_CONSTANTS, SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
 import type { Point, DrawnGeometry, TaskGeometry } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
-import { dateAtX, type ScheduleLayout } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
+import { dateAtX, type LayoutInView } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import {
   frameLoop,
   type FrameEnvironment,
@@ -255,7 +255,7 @@ export function actualBox(loop: FrameLoop, uid: number): Box {
 }
 
 /** @purity pure */
-function layoutOf(loop: FrameLoop): ScheduleLayout {
+function layoutOf(loop: FrameLoop): LayoutInView {
   const values = loop.current()
   if (values === null) throw new Error('the loop has run no frame')
   return values.layout

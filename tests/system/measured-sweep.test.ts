@@ -2460,7 +2460,7 @@ test('DFC-49: the screen and the picture set a task group in by the same one tie
 
     expect(
       Math.abs(screenStep - DRAWN_TASK_GROUP_INDENT) <= room,
-      `the screen sets a task group in by ${screenStep}px per tier and S-37 (taskGroupTitleIndent) is ` +
+      `the screen sets a task group in by ${screenStep}px per tier and S-37 (taskGroupTitleIndentPx) is ` +
         `${TASK_GROUP_INDENT}px drawn at ${DRAWN_RATIO} -- ${DRAWN_TASK_GROUP_INDENT}px. FR-039 (MUST): ` +
         '「描く比は、`S-234` を 100 で割り、同書の 表 T-206 の `S-236` を掛けた値とすること（MUST）」 ' +
         `-- readings ${JSON.stringify([...onScreen])}`,

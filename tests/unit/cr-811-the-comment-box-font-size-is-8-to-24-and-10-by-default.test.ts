@@ -38,7 +38,7 @@ const RANGE_IS_S_624 =
   '`GRS` は、`AT-168` の範囲を、`_assets/tbl-settings.md` の 表 T-217 の `S-624` とすること。`GRS` は、範囲の外の値を置く命令（`_assets/tbl-document-commands.md` の 表 T-108 の `CM-109`）を拒むこと。`GRS` は、読んだ値を範囲へ寄せて描くこと（`FR-019` の太さと同じ規則）。'
 // Spec: IMPS-1027
 const WIDTH_FROM_ESTIMATE = '`GRS` は、箱の幅を `FR-093` の概算で求めること。`GRS` は、文字の実寸を測らないこと。'
-const BELOW_FONT_MIN = '既定と下限は `fontMin`（表 T-201 の `S-8`）を割る'
+const BELOW_FONT_MIN = '既定と下限は `fontMinPx`（表 T-201 の `S-8`）を割る'
 // Spec: FR-077
 const FLOOR_NOT_APPLIED = '`GRS` は、コメントボックスの文字の大きさに、`FR-077` の可読の下限を当てないこと。'
 const BOX_FONT_NOT_FLOORED = 'コメントボックスの字は本要求の下限に当てない（`FR-097`、利用者が定めた）。'
@@ -337,7 +337,7 @@ describe(`FR-097: ${RANGE_IS_S_624}`, () => {
   })
 
   // Spec: IMPS-803, IMPS-1032
-  it(`${FLOOR_NOT_APPLIED} -- 8, 9 and the default 10 are below fontMin 12 and are still drawn as they stand (${BELOW_FONT_MIN})`, () => {
+  it(`${FLOOR_NOT_APPLIED} -- 8, 9 and the default 10 are below fontMinPx 12 and are still drawn as they stand (${BELOW_FONT_MIN})`, () => {
     for (const step of ['S', 'M', 'L'] as const) {
       for (const size of [8, 9, 10]) {
         expect(drawnNote(stage({ step, notes: [{ fontSizePx: size }] }).loop).fontSize, `step ${step} size ${size}`).toBe(size)

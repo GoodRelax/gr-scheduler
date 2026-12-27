@@ -27,7 +27,7 @@ import { isOnTheDrawnShape, nearTasksOf, verticalDistanceOf, type NearTasks, typ
 
 export { dependencyEndAtPointer, dependencyStartOfHit } from './dependency-end'
 export type { DependencyEnd } from './dependency-end'
-export { isTaskDrawn, selectionWithinDrawn, selectionWithinDrawnTaskGroups } from './drawn-selection'
+export { isTaskDrawn, selectionWithinDrawn, selectionWithinPlacedTaskGroups } from './drawn-selection'
 export { itemsInMarquee } from './marquee'
 
 export type Item =

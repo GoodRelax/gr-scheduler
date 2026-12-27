@@ -339,32 +339,32 @@ export const SETTINGS_BOUNDS: Readonly<Record<string, SettingsBound>> = {
 // Trap: a rule with index instead of from is index[by] * times.
 export const SETTINGS_DERIVED = {
   'rulerFontSizePx': { index: 'fontSizeStepSizes', by: 'fontSizeStep', times: 1.5 },
-  'rulerHeightPx': { from: 'rulerFontSizePx', times: 3, plus: 0, plusFrom: 'rulerLabelPad', plusTimes: 3 },
+  'rulerHeightPx': { from: 'rulerFontSizePx', times: 3, plus: 0, plusFrom: 'rulerLabelPadPx', plusTimes: 3 },
 } as const
 
 // see FR-063, table T-064 PI-2
 // Trap: never read one of these from a document; a file does not carry them.
 export const SETTINGS_CONSTANTS: {
-  readonly actualGap: number
-  readonly actualInitialDuration: number
-  readonly actualMin: number
+  readonly actualGapPx: number
+  readonly actualInitialWorkingDays: number
+  readonly actualMinPx: number
   readonly actualOfPlan: number
   readonly appHeaderMaxHeight: number
   readonly arrowHeadOfSpan: number
-  readonly assigneeLabelGap: number
-  readonly basePlanHeight: number
-  readonly canvasPadding: number
+  readonly assigneeLabelGapPx: number
+  readonly basePlanHeightPx: number
+  readonly canvasPaddingPx: number
   readonly carryMaxDepth: number
   readonly chevronNotchOfHeight: number
   readonly chevronNotchOfWidth: number
-  readonly commentBoxPad: number
+  readonly commentBoxPadPx: number
   readonly commentBoxWrapUnits: number
-  readonly dependencyArrowLength: number
-  readonly dependencyArrowWidth: number
+  readonly dependencyArrowLengthPx: number
+  readonly dependencyArrowWidthPx: number
   readonly dependencyLagDefault: number
-  readonly dependencyLeadIn: number
-  readonly dependencyLeadOut: number
-  readonly dependencyWidth: number
+  readonly dependencyLeadInPx: number
+  readonly dependencyLeadOutPx: number
+  readonly dependencyWidthPx: number
   readonly dummyOpacity: number
   readonly exportCanvas: {
     readonly width: number
@@ -373,7 +373,7 @@ export const SETTINGS_CONSTANTS: {
   readonly exportCanvasHeightCap: number
   readonly fadeHandleHalfPx: number
   readonly fadeHandleStrokePx: number
-  readonly fontMin: number
+  readonly fontMinPx: number
   readonly fontOfActual: number
   readonly fontSizeStepSizes: {
     readonly S: number
@@ -382,7 +382,7 @@ export const SETTINGS_CONSTANTS: {
   }
   readonly groupLevelOfDetailBase: number
   readonly groupLevelOfDetailRatio: number
-  readonly halfHourGridDash: {
+  readonly halfHourGridDashPx: {
     readonly on: number
     readonly off: number
   }
@@ -395,37 +395,37 @@ export const SETTINGS_CONSTANTS: {
   readonly importMinDate: string
   readonly labelBaseline: number
   readonly labelCoef: number
-  readonly labelGap: number
+  readonly labelGapPx: number
   readonly labelHaloOfFont: number
-  readonly labelPad: number
-  readonly markerSize: number
-  readonly markerStroke: number
+  readonly labelPadPx: number
+  readonly markerSizePx: number
+  readonly markerStrokePx: number
   readonly maxGroupDepth: number
-  readonly milestoneActualDuration: number
-  readonly milestoneNameMarkerGap: number
+  readonly milestoneActualWorkingDays: number
+  readonly milestoneNameMarkerGapPx: number
   readonly milestoneNameStartOfWidth: number
-  readonly minShapeWidth: number
+  readonly minShapeWidthPx: number
   readonly pinnedTaskGroupMax: number
   readonly planActualGuidePattern: {
     readonly on: number
     readonly off: number
   }
   readonly planActualGuideWeight: number
-  readonly planStroke: number
-  readonly progressLineOverhang: number
-  readonly progressLineWidth: number
-  readonly progressMarkerEdgeGap: number
+  readonly planStrokePx: number
+  readonly progressLineOverhangPx: number
+  readonly progressLineWidthPx: number
+  readonly progressMarkerEdgeGapPx: number
   readonly pxPerDayAt1x: number
   readonly resumeArmOfMarker: number
-  readonly resumeDashOff: number
-  readonly resumeDashOn: number
-  readonly resumeDashWidth: number
+  readonly resumeDashOffPx: number
+  readonly resumeDashOnPx: number
+  readonly resumeDashWidthPx: number
   readonly resumeHeadOfMarker: number
   readonly resumeOpacityInvalid: number
   readonly resumeScaleInvalid: number
-  readonly rulerLabelBottomPad: number
-  readonly rulerLabelGap: number
-  readonly rulerLabelPad: number
+  readonly rulerLabelBottomPadPx: number
+  readonly rulerLabelGapPx: number
+  readonly rulerLabelPadPx: number
   readonly rulerTierPxPerDayDay: number
   readonly rulerTierPxPerDayHour: number
   readonly rulerTierPxPerDayMonth: number
@@ -437,19 +437,19 @@ export const SETTINGS_CONSTANTS: {
     readonly dumbbell: number
     readonly milestone: number
   }
-  readonly spanDotSize: number
-  readonly stackGap: number
+  readonly spanDotSizePx: number
+  readonly stackGapPx: number
   readonly stackSafetyCap: number
   readonly starInnerOfOuter: number
-  readonly taskGroupGap: number
-  readonly taskGroupTitleFont: number
-  readonly taskGroupTitleIndent: number
+  readonly taskGroupGapPx: number
+  readonly taskGroupTitleFontPx: number
+  readonly taskGroupTitleIndentPx: number
   readonly taskGroupTitleTopScale: number
   readonly taskHintDelayMs: number
-  readonly thinArrowHeadHeight: number
-  readonly thinArrowHeadLength: number
+  readonly thinArrowHeadHeightPx: number
+  readonly thinArrowHeadLengthPx: number
   readonly thinFontScale: number
-  readonly thinStrokeWidth: number
+  readonly thinStrokeWidthPx: number
   readonly truncateUnits: number
   readonly watermarkOpacity: number
   readonly workingTimesPerDayMax: number
@@ -457,26 +457,26 @@ export const SETTINGS_CONSTANTS: {
   readonly zoomMin: number
   readonly zoomStep: number
 } = {
-  actualGap: 2,
-  actualInitialDuration: 1,
-  actualMin: 16,
+  actualGapPx: 2,
+  actualInitialWorkingDays: 1,
+  actualMinPx: 16,
   actualOfPlan: 0.5715,
   appHeaderMaxHeight: 56,
   arrowHeadOfSpan: 0.4,
-  assigneeLabelGap: 14.4,
-  basePlanHeight: 28,
-  canvasPadding: 10,
+  assigneeLabelGapPx: 14.4,
+  basePlanHeightPx: 28,
+  canvasPaddingPx: 10,
   carryMaxDepth: 16,
   chevronNotchOfHeight: 0.45,
   chevronNotchOfWidth: 0.35,
-  commentBoxPad: 3,
+  commentBoxPadPx: 3,
   commentBoxWrapUnits: 128,
-  dependencyArrowLength: 6.4,
-  dependencyArrowWidth: 6.4,
+  dependencyArrowLengthPx: 6.4,
+  dependencyArrowWidthPx: 6.4,
   dependencyLagDefault: 0,
-  dependencyLeadIn: 9.6,
-  dependencyLeadOut: 4.8,
-  dependencyWidth: 2.4,
+  dependencyLeadInPx: 9.6,
+  dependencyLeadOutPx: 4.8,
+  dependencyWidthPx: 2.4,
   dummyOpacity: 0.20,
   exportCanvas: {
     width: 1920,
@@ -485,7 +485,7 @@ export const SETTINGS_CONSTANTS: {
   exportCanvasHeightCap: 4096,
   fadeHandleHalfPx: 2.5,
   fadeHandleStrokePx: 1.0,
-  fontMin: 12,
+  fontMinPx: 12,
   fontOfActual: 0.90,
   fontSizeStepSizes: {
     S: 12,
@@ -494,7 +494,7 @@ export const SETTINGS_CONSTANTS: {
   },
   groupLevelOfDetailBase: 0.32,
   groupLevelOfDetailRatio: 1.5,
-  halfHourGridDash: {
+  halfHourGridDashPx: {
     on: 2,
     off: 3,
   },
@@ -507,37 +507,37 @@ export const SETTINGS_CONSTANTS: {
   importMinDate: '1984-01-01',
   labelBaseline: 0.35,
   labelCoef: 0.62,
-  labelGap: 9.6,
+  labelGapPx: 9.6,
   labelHaloOfFont: 0.3,
-  labelPad: 9.6,
-  markerSize: 22.4,
-  markerStroke: 1.3,
+  labelPadPx: 9.6,
+  markerSizePx: 22.4,
+  markerStrokePx: 1.3,
   maxGroupDepth: 5,
-  milestoneActualDuration: 0,
-  milestoneNameMarkerGap: 9.6,
+  milestoneActualWorkingDays: 0,
+  milestoneNameMarkerGapPx: 9.6,
   milestoneNameStartOfWidth: 0.25,
-  minShapeWidth: 6.4,
+  minShapeWidthPx: 6.4,
   pinnedTaskGroupMax: 5,
   planActualGuidePattern: {
     on: 2,
     off: 2,
   },
   planActualGuideWeight: 1,
-  planStroke: 1,
-  progressLineOverhang: 6,
-  progressLineWidth: 2,
-  progressMarkerEdgeGap: 8,
+  planStrokePx: 1,
+  progressLineOverhangPx: 6,
+  progressLineWidthPx: 2,
+  progressMarkerEdgeGapPx: 8,
   pxPerDayAt1x: 6,
   resumeArmOfMarker: 0.62,
-  resumeDashOff: 2,
-  resumeDashOn: 3,
-  resumeDashWidth: 1.92,
+  resumeDashOffPx: 2,
+  resumeDashOnPx: 3,
+  resumeDashWidthPx: 1.92,
   resumeHeadOfMarker: 0.22,
   resumeOpacityInvalid: 0.55,
   resumeScaleInvalid: 0.7,
-  rulerLabelBottomPad: 3,
-  rulerLabelGap: 2,
-  rulerLabelPad: 2,
+  rulerLabelBottomPadPx: 3,
+  rulerLabelGapPx: 2,
+  rulerLabelPadPx: 2,
   rulerTierPxPerDayDay: 17.5,
   rulerTierPxPerDayHour: 288,
   rulerTierPxPerDayMonth: 0.602857142857143,
@@ -549,19 +549,19 @@ export const SETTINGS_CONSTANTS: {
     dumbbell: 0.5,
     milestone: 1.0,
   },
-  spanDotSize: 6.4,
-  stackGap: 1,
+  spanDotSizePx: 6.4,
+  stackGapPx: 1,
   stackSafetyCap: 255,
   starInnerOfOuter: 0.45,
-  taskGroupGap: 0,
-  taskGroupTitleFont: 19.5,
-  taskGroupTitleIndent: 16,
+  taskGroupGapPx: 0,
+  taskGroupTitleFontPx: 19.5,
+  taskGroupTitleIndentPx: 16,
   taskGroupTitleTopScale: 1.3,
   taskHintDelayMs: 500,
-  thinArrowHeadHeight: 5.6,
-  thinArrowHeadLength: 5.6,
+  thinArrowHeadHeightPx: 5.6,
+  thinArrowHeadLengthPx: 5.6,
   thinFontScale: 0.85,
-  thinStrokeWidth: 2.8,
+  thinStrokeWidthPx: 2.8,
   truncateUnits: 48,
   watermarkOpacity: 0.05,
   workingTimesPerDayMax: 5,
@@ -804,7 +804,7 @@ export function clampedSettings(settings: DocumentSettings): ClampResult {
   const keys = Object.keys(SETTINGS_BOUNDS)
 
   // Why: a floor or ceiling naming another key reads that key after its own clamp; a chain
-  // (fontOfActual -> actualMin -> basePlanHeight) settles within one pass per key at most.
+  // (fontOfActual -> actualMinPx -> basePlanHeightPx) settles within one pass per key at most.
   for (let pass = 0; pass <= keys.length; pass++) {
     let moved = false
     for (const key of keys) {

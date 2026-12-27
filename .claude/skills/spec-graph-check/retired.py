@@ -236,7 +236,7 @@ RETIRED = {'FR-050', 'T-030',
            'DM-13', 'OR-1', 'OR-3',
            # LF-4 held the dependency line's run as one value derived from the
            # arrow head. The run is now two settings rows of its own
-           # (dependencyLeadOut / dependencyLeadIn), so the formula row has
+           # (dependencyLeadOutPx / dependencyLeadInPx), so the formula row has
            # nothing left to compute.
            'LF-4',
            # The settings rows and the saved-format keys the new tables replaced.

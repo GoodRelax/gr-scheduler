@@ -10,7 +10,7 @@ import {
   type Point,
   type DrawnGeometry,
 } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
-import type { ScheduleLayout } from '../../entity/layout-engine/schedule-layout/schedule-layout'
+import type { LayoutInView } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type { ScreenRect, ScreenRegions } from '../../entity/layout-engine/screen-regions/screen-regions'
 import { editDocument } from '../../use-case/edit-document/edit-document'
 import { tentativeDependencyLine } from '../../use-case/link-tasks/link-tasks'
@@ -146,7 +146,7 @@ export function tentativeDependencyOf(
   at: Point | null,
   document: Document,
   settings: DocumentSettings,
-  layout: ScheduleLayout,
+  layout: LayoutInView,
   geometry: DrawnGeometry,
   regions: ScreenRegions,
 ): DrawnGeometry['dependencies'][number] | null {

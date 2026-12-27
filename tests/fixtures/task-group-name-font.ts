@@ -2,17 +2,17 @@
 
 import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
 
-const DEFAULT_TASK_GROUP_TITLE_FONT = SETTINGS_CONSTANTS.taskGroupTitleFont
+const DEFAULT_TASK_GROUP_TITLE_FONT_PX = SETTINGS_CONSTANTS.taskGroupTitleFontPx
 const DEFAULT_TASK_GROUP_TITLE_TOP_SCALE = SETTINGS_CONSTANTS.taskGroupTitleTopScale
 
 // Spec: FR-094, T-201
 /** @purity pure */
 export function taskGroupNameFontPx(
   depth: number,
-  taskGroupTitleFont: number = DEFAULT_TASK_GROUP_TITLE_FONT,
+  taskGroupTitleFontPx: number = DEFAULT_TASK_GROUP_TITLE_FONT_PX,
   taskGroupTitleTopScale: number = DEFAULT_TASK_GROUP_TITLE_TOP_SCALE,
 ): number {
-  return depth === 1 ? taskGroupTitleFont * taskGroupTitleTopScale : taskGroupTitleFont
+  return depth === 1 ? taskGroupTitleFontPx * taskGroupTitleTopScale : taskGroupTitleFontPx
 }
 
 // Spec: FR-094, T-201

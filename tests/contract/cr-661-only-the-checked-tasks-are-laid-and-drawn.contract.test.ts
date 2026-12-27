@@ -12,8 +12,8 @@ import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedul
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { geometryFromLayout, type DrawnGeometry } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import type { ParentTaskFamilies } from '../../src/entity/layout-engine/schedule-geometry/parent-task-arrows'
-import { drawnGroups } from '../../src/entity/layout-engine/schedule-layout/drawn-task-groups'
-import { layoutFromSchedule, type ScheduleLayout } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
+import { placedTaskGroupsOf } from '../../src/entity/layout-engine/schedule-layout/placed-task-groups'
+import { layoutFromSchedule, type LayoutInView } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import { regionsFromScreen, type ScreenEnvironment } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 
 import { unbroken } from './spec-table'
@@ -142,7 +142,7 @@ const ENV: ScreenEnvironment = { width: 1600, height: 900, appHeaderHeight: 56, 
 
 const settingsOf = (document: Document): DocumentSettings => document.documentSettings ?? {}
 
-const layoutOf = (document: Document, shown: readonly number[] | null): ScheduleLayout => {
+const layoutOf = (document: Document, shown: readonly number[] | null): LayoutInView => {
   const settings = settingsOf(document)
   const regions = regionsFromScreen(ENV, settings, 0)
   return layoutFromSchedule(document.scheduleData, settings, regions, undefined, undefined, shown === null ? null : new Set(shown))
@@ -163,7 +163,7 @@ const geometryOf = (document: Document, shown: readonly number[] | null): DrawnG
   return geometryFromLayout(document.scheduleData, settings, layout, regions, emptySelection(), null, undefined, FAMILIES)
 }
 
-const rowOf = (layout: ScheduleLayout, id: string) => layout.taskGroups.find((one) => one.taskGroupId === id)
+const rowOf = (layout: LayoutInView, id: string) => layout.taskGroups.find((one) => one.taskGroupId === id)
 
 describe(`FR-003 (MUST): ${FR_003_LANES}`, () => {
   it('unfiltered, the overlapping Alpha and Bravo stack two lanes in task group C', () => {
@@ -187,7 +187,7 @@ describe(`FR-003 (MUST): ${FR_003_LANES}`, () => {
 describe(`TD-8 (MUST NOT): ${TD_8_KEEPS_TREE_STATE}`, () => {
   it('a task group with no checked task at or below it is not drawn; the ancestor of a checked task is', () => {
     const ids = (shown: readonly number[]): string[] =>
-      drawnGroups(OPEN.scheduleData, new Set(shown)).map((one) => one.id)
+      placedTaskGroupsOf(OPEN.scheduleData, new Set(shown)).map((one) => one.id)
     expect(ids([CHARLIE])).toEqual([TASK_GROUP_Q])
     expect(ids([BRAVO])).toEqual([TASK_GROUP_P, TASK_GROUP_C])
   })
@@ -201,7 +201,7 @@ describe(`TD-8 (MUST NOT): ${TD_8_KEEPS_TREE_STATE}`, () => {
   })
 
   it('a folded ancestor is not opened by the narrowing itself: the other rows of T-329 still apply', () => {
-    const ids = drawnGroups(FOLDED.scheduleData, new Set([ALPHA])).map((one) => one.id)
+    const ids = placedTaskGroupsOf(FOLDED.scheduleData, new Set([ALPHA])).map((one) => one.id)
     expect(ids).toContain(TASK_GROUP_P)
     expect(ids).not.toContain(TASK_GROUP_C)
     expect(FOLDED.scheduleData.taskGroups?.[1]?.showMode).toBe('hiddenUntilZoomIn')

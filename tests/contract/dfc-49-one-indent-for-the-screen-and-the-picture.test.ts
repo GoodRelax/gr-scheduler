@@ -83,7 +83,7 @@ const keyOf = (settings: DocumentSettings, key: string): number =>
 const drawnPanelOf = (settings: DocumentSettings): number =>
   Math.max(
     keyOf(settings, 'taskGroupPanelWidthPx') * DEFAULT_DISPLAY_SCALE,
-    keyOf(settings, 'taskGroupTitleIndent') * DEFAULT_DISPLAY_RATIO * keyOf(settings, 'maxGroupDepth') +
+    keyOf(settings, 'taskGroupTitleIndentPx') * DEFAULT_DISPLAY_RATIO * keyOf(settings, 'maxGroupDepth') +
       S_138 * S_235 +
       26 * S_235 * 4,
   )
@@ -177,7 +177,7 @@ describe('DFC-49 / FR-085 -- the task group panel works the indent out once', ()
   it.each(DEPTHS)(
     'gives a depth %i task group `indentPx` of depth x `S-37`, and no other number',
     (depth) => {
-      const indent = keyOf(PANEL, 'taskGroupTitleIndent')
+      const indent = keyOf(PANEL, 'taskGroupTitleIndentPx')
       expect(
         deepestTitle(depth, 'a task group', PANEL).indentPx,
         'FR-039 の 表 T-252 の DS-1: 描く字下げは S-37 に描く比を掛けた値',
@@ -186,7 +186,7 @@ describe('DFC-49 / FR-085 -- the task group panel works the indent out once', ()
   )
 
   it('sets each tier of a chain exactly one `S-37` further in than its parent', () => {
-    const indent = keyOf(PANEL, 'taskGroupTitleIndent')
+    const indent = keyOf(PANEL, 'taskGroupTitleIndentPx')
     const byDepth = [...titlesOfChain(DEPTHS.length, 'a task group', PANEL)].sort(
       (one, two) => one.depth - two.depth,
     )
@@ -259,7 +259,7 @@ const EXPORT_SCREEN = { width: 1000, height: 800, appHeaderHeight: 56 } as const
 const EXPORT_REGIONS: ScreenRegions = (() => {
   const canvasHeight = EXPORT_SCREEN.height - EXPORT_SCREEN.appHeaderHeight
   const taskGroupLanesWidth =
-    EXPORT_SCREEN.width - SETTINGS_CONSTANTS.canvasPadding - EXPORT_PANEL_WIDTH
+    EXPORT_SCREEN.width - SETTINGS_CONSTANTS.canvasPaddingPx - EXPORT_PANEL_WIDTH
   return {
     appHeader: { x: 0, y: 0, width: EXPORT_SCREEN.width, height: EXPORT_SCREEN.appHeaderHeight },
     scheduleCanvas: {
@@ -290,7 +290,7 @@ const EXPORT_REGIONS: ScreenRegions = (() => {
       x: EXPORT_PANEL_WIDTH,
       y: EXPORT_SCREEN.appHeaderHeight + EXPORT_RULER_HEIGHT,
       width: taskGroupLanesWidth,
-      height: canvasHeight - EXPORT_RULER_HEIGHT - SETTINGS_CONSTANTS.canvasPadding,
+      height: canvasHeight - EXPORT_RULER_HEIGHT - SETTINGS_CONSTANTS.canvasPaddingPx,
     },
   }
 })()

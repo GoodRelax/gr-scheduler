@@ -20,7 +20,7 @@ import {
   type CalendarDay,
 } from '../../document-model/schedule/schedule'
 import { drawnSettingsOf, rulerFontSizePxOf, type ScreenRegions } from '../screen-regions/screen-regions'
-import type { RulerTier, ScheduleLayout } from './schedule-layout'
+import type { RulerTier, LayoutInView } from './schedule-layout'
 
 /** @purity pure */
 export function serialOf(day: CalendarDay): number {
@@ -30,7 +30,7 @@ export function serialOf(day: CalendarDay): number {
 // Spec: FR-017, S-8, T-205, IMPS-706
 /** @purity pure */
 export function thresholdPxPerDayOf(pxPerDay: number, settings: DrawnSettings): number {
-  return pxPerDay / (rulerFontSizePxOf(settings) / SETTINGS_CONSTANTS.fontMin)
+  return pxPerDay / (rulerFontSizePxOf(settings) / SETTINGS_CONSTANTS.fontMinPx)
 }
 
 // Spec: LC-3, FR-017, T-252, DS-1, DS-4, S-8, TM-5, S-577, IMPS-701, IMPS-702, IMPS-704, IMPS-705, IMPS-1211
@@ -62,11 +62,11 @@ export function snapMinutesOf(pxPerDay: number, storedSettings: DocumentSettings
 
 // Spec: LF-1, IMPS-703
 /** @purity pure */
-export function tickStrideOf(layout: ScheduleLayout, _settings: DocumentSettings): number {
+export function tickStrideOf(layout: LayoutInView, _settings: DocumentSettings): number {
   return layout.tier === 'yearMonthWeek' ? DAYS_PER_WEEK : 1
 }
 
-export type TimeAxis = Pick<ScheduleLayout, 'pxPerDay' | 'originDay' | 'originX'>
+export type TimeAxis = Pick<LayoutInView, 'pxPerDay' | 'originDay' | 'originX'>
 
 // Spec: FR-017, DC-3, IMPS-700
 // Why: the axis alone, without laying out a task group, for readers that only turn a pointer into a day.
@@ -127,7 +127,7 @@ export function xOnTimeAxis(originSerial: number, pxPerDay: number, originX: num
 }
 
 /** @purity pure */
-export function xFromDay(layout: ScheduleLayout, day: CalendarDay): number {
+export function xFromDay(layout: LayoutInView, day: CalendarDay): number {
   const origin = layout.originDay
   if (origin === null) return layout.originX
   return xOnTimeAxis(serialOf(origin), layout.pxPerDay, layout.originX, day)

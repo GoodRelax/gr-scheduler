@@ -102,8 +102,8 @@ const dayPart = (value: string | null | undefined): string => {
   return value.slice(0, 10)
 }
 
-const S_129 = SETTINGS_CONSTANTS['actualInitialDuration'] as number
-const S_130 = SETTINGS_CONSTANTS['milestoneActualDuration'] as number
+const S_129 = SETTINGS_CONSTANTS['actualInitialWorkingDays'] as number
+const S_130 = SETTINGS_CONSTANTS['milestoneActualWorkingDays'] as number
 const S_90 = settingNumber('S-250')
 const S_91 = settingNumber('S-257')
 

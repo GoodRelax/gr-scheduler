@@ -107,7 +107,7 @@ export interface RecordedLine {
       readonly isDownInTaskGroupPlace: boolean
       readonly taskGroupId: string
       readonly middleX: number
-      readonly undrawnTaskGroupDepth: number | null
+      readonly unplacedTaskGroupDepth: number | null
       readonly foldedRowId: string | null
     }
   } | null
@@ -125,7 +125,7 @@ export function lineDigestOf(lines: readonly RecordedLine[]): string {
     const mark = line.continuation
     const far = mark === null ? '' : [
       pathText(mark.dots), px(mark.radius), mark.farUid, mark.far.isAcrossInTaskGroupLanes, mark.far.isDownInTaskGroupPlace,
-      mark.far.taskGroupId, px(mark.far.middleX), mark.far.undrawnTaskGroupDepth, mark.far.foldedRowId,
+      mark.far.taskGroupId, px(mark.far.middleX), mark.far.unplacedTaskGroupDepth, mark.far.foldedRowId,
     ].join('|')
     return `${line.predecessorUid}>${line.successorUid} ${line.elision} [${pathText(line.drawnPoints)}] [${pathText(line.head)}] ${far}`
   }).join('\n'))

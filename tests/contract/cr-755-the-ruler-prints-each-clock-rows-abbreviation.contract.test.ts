@@ -16,7 +16,7 @@ import type { ScheduleData } from '../../src/entity/document-model/schedule/sche
 import { instantOf } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
-import { layoutFromSchedule, xOfInstant, type ScheduleLayout } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
+import { layoutFromSchedule, xOfInstant, type LayoutInView } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import { regionsFromScreen, type ScreenRegions } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { fillTaskGroupTitleTree, taskGroupTitleTreeHoldsOf } from '../../src/framework/dom-screen-surface/task-group-panel-drawing'
 import { tooltipAnchorTable } from '../../src/framework/dom-screen-surface/tooltips-drawing'
@@ -78,7 +78,7 @@ interface Scene {
   readonly regions: ScreenRegions
   readonly schedule: ScheduleData
   readonly settings: DocumentSettings
-  readonly layout: ScheduleLayout
+  readonly layout: LayoutInView
   readonly svg: string
 }
 

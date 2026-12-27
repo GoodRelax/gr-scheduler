@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 import {
   findingReasonsInRowOrder,
   blockerRowOf,
-  findingRowOf,
+  findingReasonRowOf,
   markerRowOf,
   type DiagnosisBlockerCause,
   type DiagnosisMark,
@@ -92,7 +92,7 @@ describe('AV-25 findingReason -- each name reads back as its row; VC-8 is struck
   })
 
   it.each(names.map((name, at) => [name, rows[at]]))('%s is %s', (name, row) => {
-    expect(findingRowOf(name as FindingReason)).toBe(row)
+    expect(findingReasonRowOf(name as FindingReason)).toBe(row)
   })
 })
 

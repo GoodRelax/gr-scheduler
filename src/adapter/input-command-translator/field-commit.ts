@@ -765,7 +765,7 @@ function commandsFromShownSpanCopy(context: InputContext): readonly DocumentComm
   return shown === null ? [] : [fixedFitDayRangeWrite(shown.start, shown.finish)]
 }
 
-const TASK_GROUP_TITLE_WIDTH_FLOOR = SETTINGS_CONSTANTS.taskGroupTitleIndent * SETTINGS_CONSTANTS.maxGroupDepth
+const TASK_GROUP_TITLE_WIDTH_FLOOR = SETTINGS_CONSTANTS.taskGroupTitleIndentPx * SETTINGS_CONSTANTS.maxGroupDepth
 
 // Spec: WF-2, CM-111
 // Why: a value below S-79's floor or not whole writes nothing, so the field goes back to the stored width.

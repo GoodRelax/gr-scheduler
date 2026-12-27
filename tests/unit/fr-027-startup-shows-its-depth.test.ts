@@ -14,7 +14,7 @@ import {
   groupDepthLimit,
   layoutFromSchedule,
   xFromDay,
-  type ScheduleLayout,
+  type LayoutInView,
 } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import {
   drawnSettingsOf,
@@ -137,10 +137,10 @@ const bootFrame = (() => {
   return { values, held: loop.document(), painted }
 })()
 
-const deepestDrawn = (layout: ScheduleLayout): number =>
+const deepestDrawn = (layout: LayoutInView): number =>
   layout.taskGroups.reduce((deepest, taskGroup) => Math.max(deepest, taskGroup.depth), 0)
 
-const drawnDepths = (layout: ScheduleLayout): number[] =>
+const drawnDepths = (layout: LayoutInView): number[] =>
   [...new Set(layout.taskGroups.map((taskGroup) => taskGroup.depth))].sort((a, b) => a - b)
 
 // Spec: OP-10
@@ -171,7 +171,7 @@ const headOfTaskGroupTree = (): unknown => {
   return first['id']
 }
 
-const taskGroupsInFirstScreenful = (layout: ScheduleLayout) =>
+const taskGroupsInFirstScreenful = (layout: LayoutInView) =>
   layout.taskGroups.filter(
     (taskGroup) =>
       taskGroup.y < REGIONS.taskGroupLanes.y + REGIONS.taskGroupLanes.height && taskGroup.y + taskGroup.height > REGIONS.taskGroupLanes.y,

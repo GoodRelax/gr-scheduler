@@ -9,11 +9,11 @@ import type { DualCursorSide } from '../../entity/document-model/screen-state/sc
 import type { Selection } from '../../entity/document-model/selection/selection'
 import { textOfDayEnd, textOfDayStart } from '../../entity/document-model/schedule/schedule'
 import { stepCount } from '../../entity/document-model/edit-history/edit-history'
-import { selectionWithinDrawnTaskGroups } from '../../entity/layout-engine/item-hit-area/item-hit-area'
+import { selectionWithinPlacedTaskGroups } from '../../entity/layout-engine/item-hit-area/item-hit-area'
 import {
   groupDepthLimit,
   shownSpanOf,
-  type ScheduleLayout,
+  type LayoutInView,
 } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import {
   drawnSettingsOf,
@@ -49,7 +49,7 @@ import {
 import {
   SEARCH_PANEL_SURFACE,
   displayLanguageOf,
-  drawnTaskGroupBoxesOf,
+  onScreenTaskGroupBoxesOf,
   horizontalWholeOf,
   panelFaceOf,
   raisedNoticesOf,
@@ -94,7 +94,7 @@ type ZoomEntranceEnds = ReturnType<typeof zoomEntranceEndsOf>
 
 interface HeldZoomEnds {
   readonly document: Document
-  readonly layout: ScheduleLayout
+  readonly layout: LayoutInView
   readonly regions: ScreenRegions
   readonly taskGroupControlsHeightPx: number | undefined
   readonly isPictureAtStoredZoom: boolean
@@ -136,7 +136,7 @@ export function zoomEntranceEndsHoldOf() {
 }
 
 /** @purity pure */
-function stackSafetyCapToldAfter(told: string | null, layout: ScheduleLayout): { readonly told: string | null; readonly isNew: boolean } {
+function stackSafetyCapToldAfter(told: string | null, layout: LayoutInView): { readonly told: string | null; readonly isNew: boolean } {
   const capStop = layout.stackSafetyCapReached
   if (capStop === null) return { told: null, isNew: false }
   return { told: capStop.taskGroupId, isNew: told !== capStop.taskGroupId }
@@ -146,7 +146,7 @@ function stackSafetyCapToldAfter(told: string | null, layout: ScheduleLayout): {
 /** @purity non-pure */
 export function toldStackSafetyCapStopHoldOf() {
   let stackSafetyCapToldFor: string | null = null
-  return /** @purity non-pure */ function tellNewCapStop(hands: Pick<FrameLoopHands, 'raiseNotice'>, layout: ScheduleLayout): void {
+  return /** @purity non-pure */ function tellNewCapStop(hands: Pick<FrameLoopHands, 'raiseNotice'>, layout: LayoutInView): void {
     const capTold = stackSafetyCapToldAfter(stackSafetyCapToldFor, layout)
     stackSafetyCapToldFor = capTold.told
     if (capTold.isNew) hands.raiseNotice(STACK_SAFETY_CAP_REASON, null)
@@ -300,7 +300,7 @@ export interface ScreenViewReadingsTaken extends Pick<
 export function screenViewReadingsOf(
   held: Document,
   regions: ScreenRegions,
-  layout: ScheduleLayout,
+  layout: LayoutInView,
   heldWhole: HeldWholes | null,
   taken: ScreenViewReadingsTaken,
 ): ScreenViewReadings {
@@ -308,7 +308,7 @@ export function screenViewReadingsOf(
   return {
     ...carried,
     themeHue: themeHueDegreesOf(settingsOf(held)),
-    taskGroupBoxes: drawnTaskGroupBoxesOf(layout, regions),
+    taskGroupBoxes: onScreenTaskGroupBoxesOf(layout, regions),
     placedTaskGroupIds: layout.taskGroups.map((taskGroup) => taskGroup.taskGroupId),
     placedTaskGroups: layout.taskGroups,
     shownSpan: shownSpanTextsOf(layout, regions),
@@ -324,7 +324,7 @@ export function screenViewReadingsOf(
 
 // Spec: FX-6
 /** @purity pure */
-function shownSpanTextsOf(layout: ScheduleLayout, regions: ScreenRegions): NonNullable<ScreenViewReadings['shownSpan']> | null {
+function shownSpanTextsOf(layout: LayoutInView, regions: ScreenRegions): NonNullable<ScreenViewReadings['shownSpan']> | null {
   const shown = shownSpanOf(layout, regions.taskGroupLanes)
   return shown === null ? null : { start: textOfDayStart(shown.start), finish: textOfDayEnd(shown.finish) }
 }
@@ -436,7 +436,7 @@ function unstoredZoomOf(view: { readonly settings: DocumentSettings; readonly is
 // Trap: the resolved day, not the stored null, or the fit undoes the write.
 /** @purity non-pure */
 function writeOwedSight(hands: Pick<FrameLoopHands, 'writeDocument'>, taskGroupId: string | null, settings: DocumentSettings, frame: FrameValues): boolean {
-  if (taskGroupId === null || drawnTaskGroupBoxesOf(frame.layout, frame.regions).some((one) => one.taskGroupId === taskGroupId)) return false
+  if (taskGroupId === null || onScreenTaskGroupBoxesOf(frame.layout, frame.regions).some((one) => one.taskGroupId === taskGroupId)) return false
   writeScrollPlace(hands, placeWithTop(settings, { topEdgeTaskGroupId: taskGroupId, topEdgeTaskGroupOffsetPercent: 0 }), frame)
   return true
 }
@@ -463,7 +463,7 @@ function layOutFramePicture(
   settings: DocumentSettings,
   regions: ScreenRegions,
   lent: LentDocumentLayout | null,
-): { readonly drawnSettings: DocumentSettings; readonly layout: ScheduleLayout; readonly geometry: FrameValues['geometry']; readonly shapes: HeldShapes } {
+): { readonly drawnSettings: DocumentSettings; readonly layout: LayoutInView; readonly geometry: FrameValues['geometry']; readonly shapes: HeldShapes } {
   const { underPointer, shownTasks } = parts
   const diagnostics = delayDiagnosticsNow(parts)
   // Trap: the drawn settings only; S-63 itself is never written for the diagnosis (DFC-1229).
@@ -477,7 +477,7 @@ function layOutFramePicture(
     dualCursor: dualCursorDatesIn(parts.readSession()),
     delayDiagnostics: diagnostics?.drawing,
     parentTaskFamilies: parts.parentTasks.familiesFor(document.scheduleData, parts.readSession(), familyPointedIn(parts.readSession(), underPointer.hintHolder()), underPointer.grab()),
-    shownTaskUids: shownTasks.drawnSet(document.scheduleData),
+    shownTaskUids: shownTasks.shownSet(document.scheduleData),
     landedLink: landedLinkIn(parts.readSession()) ?? null,
   }, lent)
   return { drawnSettings, layout, geometry, shapes: { documentLayout, scheduleGeometry } }
@@ -515,7 +515,7 @@ function readScreenViewReadingsTaken(parts: FrameLoopParts, values: FrameValues,
     canUndo: stepCount(parts.readHeld().history) > 0,
     canRedo: undoneStepCount(parts.readHeld().history) > 0,
     zoomEntranceEnds: parts.zoomEntranceEndsAt(values, parts.readHeld().document, parts.readEnvironment().taskGroupControlsHeightPx, parts.collectInputContext),
-    ...parts.windows.readings(parts.readSession(), delayDiagnosticsNow(parts), shownTasks.drawnSet(), parts.documentFileFlow),
+    ...parts.windows.readings(parts.readSession(), delayDiagnosticsNow(parts), shownTasks.shownSet(), parts.documentFileFlow),
     ...parts.parentTasks.readings(parts.readSession(), parts.delayDiagnostics.isShown()),
     isDelayDiagnosticsReportOpen: isDelayDiagnosticsReportOpen(parts.delayDiagnostics.isShown(), parts.windows.report()),
     jumpRipple: parts.owedJump.rippleOf(parts.readSession().screen, layout, geometry, regions),
@@ -580,7 +580,7 @@ export function runFrame(parts: FrameLoopParts, lent: LentDocumentLayout | null 
   const settings = view.settings
   const { drawnSettings, layout, geometry, shapes } = layOutFramePicture(parts, document, settings, regions, lent)
   parts.tellNewCapStop(parts, layout)
-  const chosenObjects = pruneChoiceTo(parts, selectionWithinDrawnTaskGroups(selectedObjectsIn(parts.readSession()), geometry, layout, document.scheduleData, drawnSettings, pointerPress.previewDocument() !== null))
+  const chosenObjects = pruneChoiceTo(parts, selectionWithinPlacedTaskGroups(selectedObjectsIn(parts.readSession()), geometry, layout, document.scheduleData, drawnSettings, pointerPress.previewDocument() !== null))
   const values: FrameValues = {
     regions,
     layout,

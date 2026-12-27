@@ -18,7 +18,7 @@ import {
   type InputAction,
 } from '../../adapter/input-command-translator/input-command-translator'
 import { timeShiftQuestionItems, wholeScheduleShiftQuestionItems, type FieldEditNotice } from '../../adapter/screen-renderer/screen-renderer'
-import { baseChangeCommandOf, settingsOf, timeShiftPreviewOf, wholeScheduleShiftPreviewOf, type DocumentCommand } from '../../use-case/edit-document/edit-document'
+import { baseChangeCommandsOf, settingsOf, timeShiftPreviewOf, wholeScheduleShiftPreviewOf, type DocumentCommand } from '../../use-case/edit-document/edit-document'
 import { isWorkingTimeSetUnlikeDay, scheduleDataZoneKeyOf, viewRegionOf } from '../../entity/document-model/schedule/schedule'
 import type { Document } from '../../entity/document-model/document/document'
 import type {
@@ -245,14 +245,14 @@ export function isWholeScheduleShiftWrite(writes: readonly (readonly DocumentCom
 
 // Spec: FR-156, FO-14, CM-94, CM-111, UN-13
 /** @purity pure */
-export function baseChangeCommandsOf(
-  draft: { readonly chosenRegion: string; readonly chosenWay: Parameters<typeof baseChangeCommandOf>[2] },
+export function baseChangeCommandsOfDraft(
+  draft: { readonly chosenRegion: string; readonly chosenWay: Parameters<typeof baseChangeCommandsOf>[2] },
   document: Document,
 ): readonly DocumentCommand[] {
   const scheduleDataTimeZone = scheduleDataZoneKeyOf(document.scheduleData)
   const viewRegion = viewRegionOf(scheduleDataTimeZone, settingsOf(document).viewTimeZone)
   const held = { scheduleDataTimeZone, viewTimeZone: viewRegion === scheduleDataTimeZone ? null : viewRegion }
-  return baseChangeCommandOf(held, draft.chosenRegion, draft.chosenWay)
+  return baseChangeCommandsOf(held, draft.chosenRegion, draft.chosenWay)
 }
 
 type CalendarCommand = Extract<DocumentCommand, { readonly type: 'replaceCalendarRules' }>

@@ -5,7 +5,7 @@
 
 import type { Document } from '../../entity/document-model/document/document'
 import { emptySelection, selectionWith, type ItemRef } from '../../entity/document-model/selection/selection'
-import { hasRoomBelowPinsIn, taskPlacement, type ScheduleLayout } from '../../entity/layout-engine/schedule-layout/schedule-layout'
+import { hasRoomBelowPinsIn, taskPlacement, type LayoutInView } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type { ScreenRegions } from '../../entity/layout-engine/screen-regions/screen-regions'
 import type { DocumentCommand } from '../../use-case/apply-document-change/apply-document-change'
 import { listsOf, searchJumpCommands, searchJumpReachOf, searchJumpWrites } from '../../use-case/edit-document/edit-document'
@@ -85,7 +85,7 @@ interface ReportBeforeJump {
   readonly jumpViewWrites: (taskUid: number) => readonly DocumentCommand[]
   readonly answerReportEntry: (entry: IconId, filterColumn: string | null) => boolean
   readonly oweLanding: JumpLandingHold['owe']
-  readonly openField?: (row: string) => void
+  readonly openPropertyRow?: (row: string) => void
 }
 
 // Spec: T-332, SJ-0, SJ-2, SJ-3, SJ-4, SJ-5, SJ-6, SJ-8, SJ-10, UN-20, IMPS-630, IMPS-632, IMPS-637
@@ -105,7 +105,7 @@ export function jumpToSearchHit(hands: SearchJumpHands, cell: SearchJumpCell | n
   if (writes.length > 0) hands.writeDocument(writes, frame)
   hands.sendToSession({ type: 'objectsPicked', pickedObjects: selectionWith(emptySelection(), hit.item) }, frame)
   noteChoiceMoved(hands, frame)
-  if (cell.kind === 'task' && typeof cell.propertyRowToOpen === 'string') report.openField?.(cell.propertyRowToOpen)
+  if (cell.kind === 'task' && typeof cell.propertyRowToOpen === 'string') report.openPropertyRow?.(cell.propertyRowToOpen)
   if (plan.isBlockedByPinnedTaskGroups) hands.raiseNotice(PINNED_TASK_GROUPS_LEAVE_NO_ROOM_REASON, null)
   else report.oweLanding(cell, reach.landing === null)
 }
@@ -140,7 +140,7 @@ interface JumpLandingHold {
   readonly owe: (target: SearchJumpCell, isPlacedAgain: boolean) => void
   readonly land: (hands: JumpLandingHands, frame: FrameValues) => boolean
   readonly rippleOf: (
-    screen: ScreenSession['screen'], layout: ScheduleLayout, geometry: FrameValues['geometry'], regions: ScreenRegions,
+    screen: ScreenSession['screen'], layout: LayoutInView, geometry: FrameValues['geometry'], regions: ScreenRegions,
   ) => ScreenViewReadings['jumpRipple']
 }
 

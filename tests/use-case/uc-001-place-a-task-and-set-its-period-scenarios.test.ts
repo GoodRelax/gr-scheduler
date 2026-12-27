@@ -8,7 +8,7 @@ test.use({ viewport: VIEWPORT, locale: 'en-US' })
 const NOW = new Date('2027-01-08T10:00:00')
 const DAY = '2027-01-06'
 // Why: S-49 is drawn times the drawing ratio of S-236 at the display scale 1 of the template (FR-039 DS-1).
-const MIN_SHAPE_WIDTH = Number(settingDefault('T-201', 'S-49')) * Number(settingDefault('T-206', 'S-236'))
+const MIN_SHAPE_WIDTH_PX = Number(settingDefault('T-201', 'S-49')) * Number(settingDefault('T-206', 'S-236'))
 
 // Spec: FR-001
 test('SCN-3 UC-001 a drag shorter than one day makes a task whose start and finish are the same day @UC-001.OK', async ({ page }) => {
@@ -39,8 +39,8 @@ test('SCN-3 UC-001 a drag shorter than one day makes a task whose start and fini
   expect([made[0]!.start.slice(0, 10), made[0]!.finish.slice(0, 10)]).toEqual([DAY, DAY])
   const uid = made[0]!.uid as number
   await page.keyboard.press('Escape')
-  for (let i = 0; i < 40 && (await dayAxis(page).then((now) => now.xOf(1) - now.xOf(0))) >= MIN_SHAPE_WIDTH; i++) await press(page, 'IC-12')
+  for (let i = 0; i < 40 && (await dayAxis(page).then((now) => now.xOf(1) - now.xOf(0))) >= MIN_SHAPE_WIDTH_PX; i++) await press(page, 'IC-12')
   const zoomed = await dayAxis(page)
-  expect(zoomed.xOf(1) - zoomed.xOf(0), 'premise: one day is drawn narrower than S-49').toBeLessThan(MIN_SHAPE_WIDTH)
-  expect((await figureBox(page, 'task-' + uid + '-plan'))!.w).toBeGreaterThanOrEqual(MIN_SHAPE_WIDTH - 0.01)
+  expect(zoomed.xOf(1) - zoomed.xOf(0), 'premise: one day is drawn narrower than S-49').toBeLessThan(MIN_SHAPE_WIDTH_PX)
+  expect((await figureBox(page, 'task-' + uid + '-plan'))!.w).toBeGreaterThanOrEqual(MIN_SHAPE_WIDTH_PX - 0.01)
 })

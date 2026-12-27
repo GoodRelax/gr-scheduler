@@ -12,13 +12,13 @@ import type { ScheduleData } from '../../src/entity/document-model/schedule/sche
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { dependencyEndAtPointer, grabSizesOf, itemAtPointer } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
 import { geometryFromLayout, type LabelPull } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
-import { layoutFromSchedule, type ScheduleLayout } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
+import { layoutFromSchedule, type LayoutInView } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import { regionsFromScreen } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import {
   ASSIGNEE_GAP,
   EPS,
   LABEL_GAP,
-  LABEL_PAD,
+  LABEL_PAD_PX,
   MARKER_D,
   SCREEN,
   day,
@@ -88,7 +88,7 @@ const labelOf = (scene: Scene, uid: number): Rect => {
   return label
 }
 
-const laidOf = (scene: Scene, uid: number): ScheduleLayout['placements'][number] => {
+const laidOf = (scene: Scene, uid: number): LayoutInView['placements'][number] => {
   const found = scene.layout.placements.find((one) => one.taskUid === uid)
   if (found === undefined) throw new Error(`task ${uid} was not placed`)
   return found
@@ -180,7 +180,7 @@ describe('CR-887 -- the name of a bar whose start is left of the lanes is pulled
     const nameX = textX(svg, 'task-1-label')
     expect(nameX).not.toBeNull()
     expect(nameX!).toBeGreaterThanOrEqual(EDGE)
-    const position = EDGE + LABEL_PAD + MARKER_D * MARK_OF_DIAMETER + LABEL_GAP
+    const position = EDGE + LABEL_PAD_PX + MARKER_D * MARK_OF_DIAMETER + LABEL_GAP
     expect(nameX!).toBeCloseTo(Math.round((position + pullOf(scene.taskOf(1)).lead) * 100) / 100, 1)
     const laid = labelOf(scene, 1)
     expect(svg).toMatch(new RegExp(`<text x="${nameX}" y="[\\d.]+"[^>]*data-figure="task-1-label"`))
@@ -244,7 +244,7 @@ describe('CR-887 -- the name of a bar whose start is left of the lanes is pulled
     expect(scene.placedOf(1).x).toBeLessThan(EDGE)
     const svg = scene.svg()
     expect(textX(svg, 'task-1-label')!).toBeGreaterThanOrEqual(EDGE)
-    expect(markOf(svg, 1)![0]!.x).toBeCloseTo(EDGE + LABEL_PAD, 1)
+    expect(markOf(svg, 1)![0]!.x).toBeCloseTo(EDGE + LABEL_PAD_PX, 1)
   })
 
   it('Scenario: the pull does not change the rows', () => {
@@ -334,7 +334,7 @@ describe('CR-887 -- the name of a bar whose start is left of the lanes is pulled
     expect(assignee).not.toBeNull()
     const assigneeRight = textX(svg, 'task-1-oc2-label')
     expect(assigneeRight).not.toBeNull()
-    const markRight = EDGE + LABEL_PAD + MARKER_D * MARK_OF_DIAMETER
+    const markRight = EDGE + LABEL_PAD_PX + MARKER_D * MARK_OF_DIAMETER
     const left = assigneeRight! - assignee!.width
     expect(left).toBeCloseTo(markRight + LABEL_GAP, 0)
     expect(markerCx(svg, 1)!).toBeGreaterThan(assigneeRight! + ASSIGNEE_GAP - 0.01)
@@ -356,7 +356,7 @@ describe('CR-887 -- the name of a bar whose start is left of the lanes is pulled
     const svg = svgFromSchedule(schedule, settings, layout, geometry, regions, emptySelection(), 'screen',
       { themePreference: 'light', guideCursorMode: 'none' })
     expect(textX(svg, 'task-1-label')!).toBeGreaterThanOrEqual(regions.taskGroupLanes.x)
-    expect(markOf(svg, 1)![0]!.x).toBeCloseTo(regions.taskGroupLanes.x + LABEL_PAD, 1)
+    expect(markOf(svg, 1)![0]!.x).toBeCloseTo(regions.taskGroupLanes.x + LABEL_PAD_PX, 1)
   })
 
   it('Scenario: an exported picture pulls the name to its own left edge', () => {
@@ -368,7 +368,7 @@ describe('CR-887 -- the name of a bar whose start is left of the lanes is pulled
       'export', { themePreference: 'light', guideCursorMode: 'none' },
     )
     expect(textX(svg, 'task-1-label')!).toBeGreaterThanOrEqual(regions.taskGroupLanes.x)
-    expect(markOf(svg, 1)![0]!.x).toBeCloseTo(regions.taskGroupLanes.x + LABEL_PAD, 1)
+    expect(markOf(svg, 1)![0]!.x).toBeCloseTo(regions.taskGroupLanes.x + LABEL_PAD_PX, 1)
   })
 })
 
@@ -380,7 +380,7 @@ describe('CR-888 -- a pulled name carries a left-pointing mark', () => {
     const mark = markOf(svg, 1)
     expect(mark).not.toBeNull()
     const [tip, top, bottom] = mark!
-    expect(tip!.x).toBeCloseTo(EDGE + LABEL_PAD, 1)
+    expect(tip!.x).toBeCloseTo(EDGE + LABEL_PAD_PX, 1)
     expect(top!.x).toBeGreaterThan(tip!.x)
     expect(bottom!.x).toBeCloseTo(top!.x, 2)
     expect(bottom!.y - top!.y).toBeCloseTo(MARKER_D, 1)

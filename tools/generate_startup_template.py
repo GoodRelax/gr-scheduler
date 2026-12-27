@@ -2327,7 +2327,7 @@ class Builder(object):
         task['resumeValid'] = True
         if span == 0:
             task['actualLength'] = max(
-                1, constant('actualInitialDuration'))
+                1, constant('actualInitialWorkingDays'))
             # FR-012: no division at span 0, and no finish means 0.
             task['percentComplete'] = 0
             return
@@ -4153,9 +4153,9 @@ def check_settings_bounds(settings):
 
     ⛔ The whole of IV-16, which nothing checked before: SETTINGS_BOUNDS holds
     only the literal numbers, and the generated schema already enforces those
-    (`fontMin` carries minimum 12 and maximum 40 there). None of the 25 rows
-    whose bound NAMES another setting were in it, so `markerSize` = 100 with a
-    ceiling of `actualMin` = 16, and `rulerFontSizePx` = 5 with a floor of `fontMin`
+    (`fontMinPx` carries minimum 12 and maximum 40 there). None of the 25 rows
+    whose bound NAMES another setting were in it, so `markerSizePx` = 100 with a
+    ceiling of `actualMinPx` = 16, and `rulerFontSizePx` = 5 with a floor of `fontMinPx`
     = 12, both wrote the file happily.
 
     @purity semi-pure-mutable

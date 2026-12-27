@@ -37,7 +37,7 @@ const SJ_8_STILL = 'もし飛ぶ先のタスクグループを画面に出せな
 // No task group stands in the pinned band unless a case says so (SJ-7), and no picture is read (landing null).
 type SearchJumpReach = Parameters<typeof searchJumpWrites>[3]
 const NO_REACH: SearchJumpReach = {
-  pxPerDay: 10, leftReachPx: 0, drawnTaskGroups: [] as readonly { taskGroupId: string; isPinned?: boolean }[], areaWidth: 800, landing: null,
+  pxPerDay: 10, leftReachPx: 0, placedTaskGroups: [] as readonly { taskGroupId: string; isPinned?: boolean }[], areaWidth: 800, landing: null,
 }
 // Spec: SJ-6
 // Why: a shape wider than the area less two S-428 insets, so SJ-6 keeps its start in sight instead of centering it.
@@ -45,7 +45,7 @@ const WIDE: SearchJumpReach = {
   ...NO_REACH,
   landing: { shapeFromDatePx: 0, shapeWidthPx: 2000, shapeMiddleY: 300, roomTop: 0, roomHeight: 600, scrollingTaskGroups: [] },
 }
-const IN_BAND = (row: string): typeof NO_REACH => ({ ...NO_REACH, drawnTaskGroups: [{ taskGroupId: row, isPinned: true }] })
+const IN_BAND = (row: string): typeof NO_REACH => ({ ...NO_REACH, placedTaskGroups: [{ taskGroupId: row, isPinned: true }] })
 const RS_66_SCENE = '**ピン止めしたタスクグループが多く、検索ウィンドウから飛ぶ先を画面に出せない**'
 
 const TEMPLATE = JSON.parse(
@@ -96,13 +96,13 @@ const BOX_STYLE = {
   stroke: { color: { type: 'theme' }, widthPx: 1 },
   font: { color: { type: 'theme' }, sizePx: 10 },
 }
-const commentBox = (id: string, anchorTaskGroupId: string, anchorDate: string | null): Loose => ({
+const commentBox = (id: string, anchorTaskGroupId: string, leaderTargetDay: string | null): Loose => ({
   id,
   text: id,
   style: BOX_STYLE,
   leaderTarget: {
     type: 'freePoint',
-    ...(anchorDate === null ? {} : { dateTime: anchorDate }),
+    ...(leaderTargetDay === null ? {} : { dateTime: leaderTargetDay }),
     taskGroupId: anchorTaskGroupId,
     taskGroupTopOffsetPercent: 50,
   },

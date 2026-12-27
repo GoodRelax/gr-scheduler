@@ -13,7 +13,7 @@ import {
   type LeaderTarget,
   type ScheduleData,
 } from '../../document-model/schedule/schedule'
-import { charUnits, labelWidth, xOfInstant, type ScheduleLayout } from '../schedule-layout/schedule-layout'
+import { charUnits, labelWidth, xOfInstant, type LayoutInView } from '../schedule-layout/schedule-layout'
 import { drawnAnnotationNumber, opacityOf } from './highlight-box'
 import {
   point,
@@ -162,7 +162,7 @@ export function anchorSnapsOf(
 // Spec: LF-15, IMPS-838
 /** @purity pure */
 export function freeAnchorPointOf(
-  layout: ScheduleLayout,
+  layout: LayoutInView,
   instant: number,
   taskGroupId: string,
   bandFraction: number | null,
@@ -179,7 +179,7 @@ export function freeAnchorPointOf(
 /** @purity pure */
 export function drawnTipLanePercentsOf(
   schedule: ScheduleData,
-  layout: ScheduleLayout,
+  layout: LayoutInView,
   comments: readonly CommentGeometry[],
 ): ReadonlyMap<CommentBox['id'], number> {
   const anchorOf = new Map(comments.map((one) => [one.id, one.anchor]))
@@ -198,7 +198,7 @@ export function drawnTipLanePercentsOf(
 
 export interface AnchorSurroundings {
   readonly schedule: ScheduleData
-  readonly layout: ScheduleLayout
+  readonly layout: LayoutInView
   readonly snaps: readonly AnchorSnap[]
 }
 
@@ -310,7 +310,7 @@ function textWidthOf(lines: readonly string[], fontSize: number, settings: Drawn
 export function commentGeometry(
   schedule: ScheduleData,
   settings: DrawnSettings,
-  layout: ScheduleLayout,
+  layout: LayoutInView,
   snaps: readonly AnchorSnap[],
 ): readonly CommentGeometry[] {
   const out: CommentGeometry[] = []
@@ -321,7 +321,7 @@ export function commentGeometry(
     const lines = wrappedLines(box.text ?? '', settings.commentBoxWrapUnits)
     const offset = box.bodyOffsetPx
     const fontSize = drawnAnnotationNumber(box.style.font.sizePx, 'S-624')
-    const pad = settings.commentBoxPad
+    const pad = settings.commentBoxPadPx
     const width = textWidthOf(lines, fontSize, settings) + 2 * pad
     const height = lines.length * fontSize + 2 * pad
     out.push({

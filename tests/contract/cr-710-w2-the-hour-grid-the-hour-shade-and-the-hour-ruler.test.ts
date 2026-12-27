@@ -15,7 +15,7 @@ import type { ScheduleData as Schedule } from '../../src/entity/document-model/s
 import { instantOf } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
-import { layoutFromSchedule, xOfInstant, type ScheduleLayout } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
+import { layoutFromSchedule, xOfInstant, type LayoutInView } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import {
   drawnSettingsOf,
   regionsFromScreen,
@@ -84,7 +84,7 @@ const FRIDAY = '2026-01-09'
 
 interface Frame {
   readonly svg: string
-  readonly layout: ScheduleLayout
+  readonly layout: LayoutInView
 }
 
 function frameOf(threshold: number, shows: boolean, grid = true, scrollDay = MONDAY): Frame {

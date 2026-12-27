@@ -92,16 +92,16 @@ export function labelLayoutOf(
   settings: DrawnSettings,
   planDiamondRight: number | null = null,
 ): LabelLayout {
-  const edgeGap = settings.progressMarkerEdgeGap
+  const edgeGap = settings.progressMarkerEdgeGapPx
   if (shapeKind === 'milestone') {
     const outerRight = Math.max(reference.x + reference.width, planDiamondRight ?? Number.NEGATIVE_INFINITY)
     const markerLeft = hasShownMarks ? outerRight + edgeGap : null
     const nameX = markerLeft === null
       ? reference.x + reference.width * settings.milestoneNameStartOfWidth
-      : markerLeft + markerDiameter + settings.milestoneNameMarkerGap
+      : markerLeft + markerDiameter + settings.milestoneNameMarkerGapPx
     return { isFitting: true, markerLeft, nameX }
   }
-  const lead = hasShownMarks ? edgeGap + markerDiameter + settings.labelGap : settings.labelPad
+  const lead = hasShownMarks ? edgeGap + markerDiameter + settings.labelGapPx : settings.labelPadPx
   if (isThinLineShape(shapeKind)) {
     return {
       isFitting: true,
