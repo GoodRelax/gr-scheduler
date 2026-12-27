@@ -160,7 +160,7 @@ const specRowLine = (head: string): string => {
 const FR_019_TREE_ORDER = '`GRS` は、3 文目の「下」を、タスクグループの木における順位で判ずること。'
 // Spec: IMPS-842
 const FR_019_WIDTH =
-  '`GRS` は、ハイライトボックスの横を日の列で囲み、箱の左端を `start` の日の列の左端、右端を `finish` の日の列の右端として描くこと。`GRS` は、`start` ＝ `finish` の箱を 1 日の幅で描くこと。'
+  '`GRS` は、ハイライトボックスの横を日の列で囲み、箱の左端を `firstDay` の日の列の左端、右端を `lastDay` の日の列の右端として描くこと。`GRS` は、`firstDay` ＝ `lastDay` の箱を 1 日の幅で描くこと。'
 const FR_019_ZERO_WIDTH = '⚠️ **幅 0 で描くと、本体（表 T-023d の `GR-14`）を掴む所が消える**'
 
 const CM_54_ROW = '| CM-110 | `HighlightBox` | `editHighlightBox` |'
