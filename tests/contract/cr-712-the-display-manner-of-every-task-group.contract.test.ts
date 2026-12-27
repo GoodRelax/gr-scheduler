@@ -7,7 +7,15 @@ import { describe, expect, it } from 'vitest'
 
 import { specTable, unbroken } from './spec-table'
 import { NOTICE_DISPLAY_OF_REASON } from '../../src/use-case/advance-screen-session/advance-screen-session'
-import { QUESTION_DISPLAY_OF_ROW } from '../../src/use-case/advance-screen-session/notice-values'
+import {
+  emptyFileFlowValues,
+  stepFileFlowValues,
+  type FileFlowQuestion,
+  type FileFlowValues,
+  type FileFlowValuesEvent,
+  type FileOperationState,
+  type UnsavedEditsState,
+} from '../../src/use-case/advance-screen-session/file-flow-values'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
 
@@ -46,6 +54,66 @@ interface NoticeRoster {
 }
 
 const ROSTER = JSON.parse(readRepoFile(join(SPEC, '_source', 'notice-reasons.json'), 'utf8')) as NoticeRoster
+
+interface MachineEvent {
+  readonly key: string
+  readonly carries?: readonly { readonly name: string; readonly rows?: readonly string[] }[]
+}
+
+const FILE_FLOW_EVENTS = (
+  JSON.parse(readRepoFile(join(SPEC, '_source', 'state-machines.json'), 'utf8')) as {
+    readonly xRegions: readonly { readonly region: string; readonly events: readonly MachineEvent[] }[]
+  }
+).xRegions.find((one) => one.region === 'fileFlow')?.events ?? []
+
+const INCOMING_FILE = { fileName: 'plan.xml', byteLength: 2048, documentTitle: 'Plan' }
+
+/** @purity pure */
+function questionOf(row: string): FileFlowQuestion {
+  return { manner: 'NT-7', question: row as FileFlowQuestion['question'], items: [{ name: 'Task A', isShownOnAnotherTaskGroup: false }] }
+}
+
+/** @purity pure */
+function askingStep(type: string, question: FileFlowQuestion): { readonly operation: FileOperationState; readonly event: FileFlowValuesEvent } {
+  const idle = emptyFileFlowValues.currentFileOperationState
+  switch (type) {
+    case 'changeQuestionRaised':
+      return { operation: idle, event: { type, question, owedAction: { kind: 'changeDocument', writes: [], created: null } } }
+    case 'openChoiceAnswered':
+      return { operation: { kind: 'awaitingOpenChoice', incomingFile: INCOMING_FILE }, event: { type, openChoice: 'replace', question } }
+    case 'documentFileRead':
+      return { operation: { kind: 'readingDocumentFile', openRoute: 'reopen' }, event: { type, question, incomingFile: INCOMING_FILE } }
+    case 'newDocumentEntryPressed':
+    case 'grsResetEntryPressed':
+    case 'overwriteQuestionRaised':
+      return { operation: idle, event: { type, question } }
+  }
+  throw new Error(`no asking step is written for the file-flow event ${type}`)
+}
+
+/** @purity pure */
+function isAskedBy(type: string, row: string, unsaved: UnsavedEditsState): boolean {
+  const { operation, event } = askingStep(type, questionOf(row))
+  const values: FileFlowValues = { ...emptyFileFlowValues, currentFileOperationState: operation, currentUnsavedEditsState: unsaved }
+  const after = stepFileFlowValues(values, event).state.currentConfirmationState
+  return after.kind === 'questionAsked' && after.question.question === row
+}
+
+// Why: the display a row gets from the table that decides it now (REGION_TABLE), read through each event whose question may be that row.
+/** @purity pure */
+function displaysByTable(): Readonly<Record<string, readonly string[]>> {
+  const unsaved: UnsavedEditsState = { kind: 'editsUnsaved' }
+  const shown: Record<string, string[]> = {}
+  for (const event of FILE_FLOW_EVENTS) {
+    for (const row of event.carries?.find((one) => one.name === 'question')?.rows ?? []) {
+      const whenClean = isAskedBy(event.key, row, emptyFileFlowValues.currentUnsavedEditsState)
+      const whenUnsaved = isAskedBy(event.key, row, unsaved)
+      const display = whenClean && whenUnsaved ? 'ask' : whenUnsaved ? 'askOnlyWithUnsavedEdits' : 'never'
+      shown[row] = [...new Set([...(shown[row] ?? []), display])]
+    }
+  }
+  return shown
+}
 
 interface WordEntry {
   readonly specTableRowId: string
@@ -246,16 +314,24 @@ describe('the generated rosters src reads are the manuscript (PI-39)', () => {
     expect({ ...NOTICE_DISPLAY_OF_REASON }).toEqual(wanted)
   })
 
-  it('QUESTION_DISPLAY_OF_ROW gives every T-234 row its column: ask 16, askOnlyWithUnsavedEdits 1 (QN-5; QN-16 added by CR-774, QN-17 by CR-796, QN-18 by CR-882, QN-19 by CR-905, QN-20 by CR-915)', () => {
+  it('notice-reasons.json gives every T-234 row its column: ask 16, askOnlyWithUnsavedEdits 1 (QN-5; QN-16 added by CR-774, QN-17 by CR-796, QN-18 by CR-882, QN-19 by CR-905, QN-20 by CR-915)', () => {
     const wanted: Record<string, QuestionDisplay> = {}
     for (const one of ROSTER.questions) wanted[one.id] = one.display
-    expect({ ...QUESTION_DISPLAY_OF_ROW }).toEqual(wanted)
     expect(ROSTER.questions).toHaveLength(17)
     expect(ROSTER.questions.filter((one) => one.display === 'ask')).toHaveLength(16)
-    expect(QUESTION_DISPLAY_OF_ROW['QN-5']).toBe('askOnlyWithUnsavedEdits')
+    expect(wanted['QN-5']).toBe('askOnlyWithUnsavedEdits')
   })
 
-  // Why: the applied PI-39 lists NOTICE_DISPLAY_OF_REASON only; QUESTION_DISPLAY_OF_ROW is read inside the use case (file-flow-values.ts), not by the shell.
+  it('REGION_TABLE asks every T-234 row a file-flow event carries by its column: ask 11, askOnlyWithUnsavedEdits 1 (QN-5)', () => {
+    const shown = displaysByTable()
+    const wanted: Record<string, readonly string[]> = {}
+    for (const one of ROSTER.questions) if (one.id in shown) wanted[one.id] = [one.display]
+    expect(shown).toEqual(wanted)
+    expect(Object.keys(shown)).toHaveLength(12)
+    expect(shown['QN-5']).toEqual(['askOnlyWithUnsavedEdits'])
+  })
+
+  // Why: the applied PI-39 lists NOTICE_DISPLAY_OF_REASON only; the display of a question is decided inside the use case (REGION_TABLE of file-flow-values.ts), not by the shell.
   it('PI-39 publishes NOTICE_DISPLAY_OF_REASON', () => {
     const pi39 = PUBLISHED.split('\n').find((line) => line.startsWith('| PI-39 |')) ?? ''
     expect(pi39).toContain('`NOTICE_DISPLAY_OF_REASON`')
