@@ -138,7 +138,7 @@ MS Project はこの形を書かない（材料の report の「根拠」の節�
 
 `IMPS-909` に足した 3 文（13 節で絞った後）:
 
-> `GRS` は、刊行するスキーマの `defaultFinishTime`（`_assets/fig-erd-detail.md` の `AT-155`）の説明で、`Project.defaultFinishTime` が `00:00:00` の文書に `GRS JSON` を書く者（AI）へ、マイルストーンでないタスクの終了（`Task.finish`）を終わる日の翌日の `00:00:00` で書き、マイルストーンの開始と終了をマイルストーンの日の `00:00:00` で書くよう言うこと —— `00:00:00` を 24:00（その日の終わり）と読む約束は、時間帯の `toTime`（`AT-162`）と同じである（利用者の判断）。  
+> `GRS` は、刊行するスキーマの `defaultFinishTime`（`_assets/fig-erd-detail.md` の `AT-155`）の説明で、`Project.defaultFinishTime` が `00:00:00` の文書に `GRS JSON` を書く者（AI）へ、マイルストーンでないタスクの終了（`Task.finish`）を終わる日の翌日の `00:00:00` で書き、マイルストーンの開始と終了をマイルストーンの日の `00:00:00` で書くよう言うこと —— `00:00:00` を 24:00（その日の終わり）と読む約束は、時間帯の `toTime`（`AT-162`）と同じである（タスクの終了は BGQA122 の問 7 の #1 の利用者の判断、マイルストーンの形は BGQA123 の問 7 で確かめている席の判断）。  
 > `GRS` は、書く者が翌日の `00:00:00` で書いたタスクの終了を、`FR-054` の 表 T-606 の `IMPS-766` のとおり終わる日の終わりと読むこと。  
 > `GRS` は、`GRS` が日単位で決める列（人が入れた日・基準日・実績・マイルストーン）に前の 2 文を当てず、本行の 2 文目の既定の終了時刻を今どおり付けること —— `Project.defaultFinishTime` が `00:00:00` の文書で `GRS` が書く終了の形は、まだ決めていない（未決: OPQ-23）。
 
@@ -349,3 +349,8 @@ Feature: CR-932 the texts the AI reads and the spec follow the BGQA122 answers
 | `npx vitest run`（直した試験の写し 3 本と `cr-822`） | `Test Files  4 passed (4)`、`Tests  77 passed (77)` |
 | `npx vitest run`（付録・用語集・設定・スキーマ・プロンプト・既定の終了時刻を読む 59 本） | `Test Files  59 passed (59)`、`Tests  2142 passed (2142)` |
 
+---
+
+## 14. 残りの課題
+
+- 画像から日程を作るプロンプトの本文（`src/adapter/screen-renderer/image-to-grs-json-prompt.json`）は「終了の側の日は `project.defaultFinishTime` を付ける」と言い切るので、`Project.defaultFinishTime` が `00:00:00` の文書では、マイルストーンでないタスクの終了を翌日の `00:00:00` で書くよう言うスキーマの説明（`IMPS-909`）と食い違う —— プロンプトの本文を直す CR を別に起こす（本 CR は触らない）。
