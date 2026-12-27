@@ -359,3 +359,8 @@ Feature: A TimePeriod with an unknown child still gives the exception its dates 
 
 ⚠️ 途中の 1 回で検査 46 が赤になった（`CM-39` の日本語の説明の括弧の中に「。」を書いた）。  
 「。」を「 —— 」に替えて緑に戻した。
+
+⭐ PR 251 の頭が `9988e57f` へ動いたので、本 CR の枝へ取り込んだ（merge、字のぶつかり 0）。  
+取り込んだ後の `check.sh` の最後の行は `FAILURES ABOVE -- red: 25 26b 37 55 58 66 85 107` である。  
+増えた 26b（`drawnTaskGroupPanelWidthOf` が表 T-064 に無い、PR 246 の物）と 107（`bottleneck-detection.ts` の古い名、PR 229 の物）は、土台が取り込んだコードの赤で、本 CR のファイルに無い。  
+`tables=413  figures=33  rows=3873  uids=239` は変わらない。
