@@ -1,4 +1,4 @@
-// File: NotifyChangeWatchers: what one watcher has not been told about yet.
+// File: NotifyChangeWatchers: the registrations the shell holds, and what one watcher has not been told about yet.
 // @unit      UF-25  (docs/spec/05-07-design.md, table T-075)
 // @component NotifyChangeWatchers, layer UseCase (table T-062)
 // @purity    pure
@@ -25,6 +25,29 @@ export interface ChangeNotice {
 export interface WatcherDelivery {
   readonly notice: ChangeNotice
   readonly mark: WatcherMark
+}
+
+export interface ChangeWatcher {
+  readonly watcher: string
+  readonly since: WatcherMark
+  deliver(notice: ChangeNotice): void
+}
+
+interface Registration {
+  readonly subscription: ChangeWatcher
+  readonly mark: WatcherMark
+}
+
+// Why: the shell holds these (CR-530 decision 6); the delivery window sits beside them, not in a
+// flag parameter of its own, which would let a subscriber fake this window's edge (uf-24-25).
+export interface ChangeWatchers {
+  readonly byWatcher: Map<string, Registration>
+  isDelivering: boolean
+}
+
+/** @purity pure */
+export function emptyChangeWatchers(): ChangeWatchers {
+  return { byWatcher: new Map<string, Registration>(), isDelivering: false }
 }
 
 // Spec: AT-128, AT-225
