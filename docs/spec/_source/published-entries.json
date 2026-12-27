@@ -7316,6 +7316,146 @@
        "文は `_source/agent-api-members.json` の `relayNoteTexts` の `pageReconnected` から刷る（`_assets/design-mcp-relay.md` の 3.1）"
       ]
      }
+    },
+    {
+     "name": "initializeResultOf",
+     "note": {
+      "ja": [
+       "MCP の `initialize` の答えの `result` を組む —— 客が求めたプロトコルの版（無ければ既定の版）、道具と資源の能力、取次の名と版、案内（表 T-035 の `AG-12` の ⑧）（`_assets/design-mcp-relay.md` の 3.1）"
+      ]
+     }
+    },
+    {
+     "name": "clientNameOf",
+     "note": {
+      "ja": [
+       "`initialize` の `clientInfo.name` から、ページが書き手の名に使う客の名を読む。",
+       "空の名と、刻印の `Editor` の名の長さを超える名は、名が無いとして扱う（表 T-035 の `AG-12`、`ED-2`）"
+      ]
+     }
+    },
+    {
+     "name": "schemaToolResultOf",
+     "note": {
+      "ja": [
+       "`readSchema`（表 T-107 の `AM-30`）の答えを、取次が持つ 2 つのスキーマの文から組む —— `part` と `defs` と `returnsWholeSchema` と `requestedGrsJsonVersion` の読み、版の照らしと注（`AG-9a`、`IMPS-1012`）（`_assets/design-mcp-relay.md` の 3.1）"
+      ]
+     }
+    },
+    {
+     "name": "resourceReadReplyOf",
+     "note": {
+      "ja": [
+       "MCP の `resources/read` の答えを組む —— 求めたアドレスのスキーマの文、または JSON-RPC の誤りの値（`_assets/design-mcp-relay.md` の 3.1）"
+      ]
+     }
+    },
+    {
+     "name": "relayedAnswerOf",
+     "note": {
+      "ja": [
+       "ページが WebSocket で返した 1 通を、`result` か `error` の運べる答えの形にする（`_assets/design-mcp-relay.md` の 3.2）"
+      ]
+     }
+    },
+    {
+     "name": "recordAt",
+     "note": {
+      "ja": [
+       "値が JSON のオブジェクトで、名の鍵の値も JSON のオブジェクトのときは鍵の値を返し、ほかは空のオブジェクトを返す"
+      ]
+     }
+    },
+    {
+     "name": "INVALID_PARAMS",
+     "note": {
+      "ja": [
+       "JSON-RPC の誤りの番号 -32602（引数の誤り）（`_assets/design-mcp-relay.md` の 3.1）"
+      ]
+     }
+    },
+    {
+     "name": "INTERNAL_ERROR",
+     "note": {
+      "ja": [
+       "JSON-RPC の誤りの番号 -32603（中の誤り）（`_assets/design-mcp-relay.md` の 3.1）"
+      ]
+     }
+    },
+    {
+     "name": "isPlainRecord",
+     "note": {
+      "ja": [
+       "`JSON.parse` が返した値が、配列でない JSON のオブジェクトかを判じる"
+      ]
+     }
+    },
+    {
+     "name": "parsedJsonOf",
+     "note": {
+      "ja": [
+       "文を JSON として読む。",
+       "読めない文は `undefined` を返す"
+      ]
+     }
+    },
+    {
+     "name": "isTakenOrigin",
+     "note": {
+      "ja": [
+       "WebSocket の昇格の求めの origin が、取次が受ける 3 つ（取次の origin・`https://goodrelax.github.io`・`null`）のどれかかを判じる（表 T-035 の `AG-12` の ⑦、`_assets/design-mcp-relay.md` の 3.2）"
+      ]
+     }
+    },
+    {
+     "name": "presentedKeyOf",
+     "note": {
+      "ja": [
+       "ページの最初の文 `relayKeyPresented` から、鍵とページの `Agent API` の版の 3 つとページの組み立ての時刻を読む。",
+       "形の違う文は `null` を返す（表 T-035 の `AG-12` の ⑦、`_assets/design-mcp-relay.md` の 3.2）"
+      ]
+     }
+    },
+    {
+     "name": "pageAdmissionOf",
+     "note": {
+      "ja": [
+       "ページを受けるかを判じる —— 鍵が合ったか（`McpRelayServer` が照らして渡す）を先に、鍵が合ったときだけ `Agent API` の版の両向きの照らし（表 T-107 の `AM-1`、CR-905）を後に見て、受ける・鍵の違い・版の違いのどれかを返す（表 T-035 の `AG-12` の ⑦、`_assets/design-mcp-relay.md` の 3.2）"
+      ]
+     }
+    },
+    {
+     "name": "admissionMemoryAfter",
+     "note": {
+      "ja": [
+       "受けるかの判じの後に取次が覚える値（更新の勧めと、版で断った理由）を返す。",
+       "鍵の違いと、ページを持っている間の判じは、覚える値を変えない（表 T-400 の `AV-23`）"
+      ]
+     }
+    },
+    {
+     "name": "admittedParamsOf",
+     "note": {
+      "ja": [
+       "受けたページへ送る `relayPageAdmitted` の引数を組む —— 取次の `Agent API` の版と組み立ての時刻、更新の勧めの 2 つ、客の名（表 T-035 の `AG-12` の ⑦、`_assets/design-mcp-relay.md` の 3.2）"
+      ]
+     }
+    },
+    {
+     "name": "connectionStatusOf",
+     "note": {
+      "ja": [
+       "`readPageUrl` と `openPageInBrowser` の答え（表 T-400 の `AV-23`・`AV-24`）のうち、繋がりの状態の欄を組む（表 T-107 の `AM-36`・`AM-37`）"
+      ]
+     }
+    },
+    {
+     "name": "FIRST_ADMISSION_MEMORY",
+     "note": {
+      "ja": [
+       "取次が起動したときに覚える値 —— 更新の勧めは無く、版で断った理由も無い"
+      ]
+     }
     }
    ]
   },

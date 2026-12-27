@@ -5,7 +5,7 @@
 // Generated region: RelayedParams and MEMBER_PARAMETERS from docs/spec/_source/agent-api-members.json
 // (table T-107). Do not edit by hand; npm run gen.
 
-import { base64Of, isMemberName, messageOf } from './agent-api-answers'
+import { base64Of, isMemberName, isParameterized, messageOf } from './agent-api-answers'
 import type {
   AgentApi,
   DelayDiagnosisPartName,
@@ -110,11 +110,6 @@ void EVERY_LIST_MATCHES_ITS_SIGNATURE
 const METHOD_NOT_FOUND = -32601
 const INTERNAL_ERROR = -32603
 
-/** @purity pure */
-function isParameterized(member: keyof AgentApi): member is ParameterizedMember {
-  return Object.prototype.hasOwnProperty.call(MEMBER_PARAMETERS, member)
-}
-
 /** @purity non-pure */
 function answerWatch(api: AgentApi, sendNotice: (notice: unknown) => void): RelayedAnswer {
   const watch = api.watchChanges((notice) => sendNotice(notice))
@@ -138,7 +133,7 @@ async function answerMember(
   if (member === 'watchChanges') return answerWatch(api, sendNotice)
   if (member === 'exportPng') return answerPng(api)
   const held = (typeof params === 'object' && params !== null ? params : {}) as Record<string, unknown>
-  const names: readonly string[] = isParameterized(member) ? MEMBER_PARAMETERS[member] : []
+  const names: readonly string[] = isParameterized(MEMBER_PARAMETERS, member) ? MEMBER_PARAMETERS[member] : []
   const argumentsInOrder = names.map((name) => held[name])
   const method = api[member] as (...args: unknown[]) => unknown
   return { result: await method.apply(api, argumentsInOrder) }

@@ -4,8 +4,6 @@
 // @component McpToolTranslator, layer Adapter (table T-062)
 // @purity    pure
 
-import { timingSafeEqual } from 'node:crypto'
-
 import { relayRefusalResult } from './mcp-tool-translator'
 
 const KEY_PRESENTED = 'relayKeyPresented'
@@ -39,7 +37,7 @@ export interface UpdateRecommendation {
   readonly isPageUpdateRecommended: boolean
 }
 
-export type RefusedForVersion = { readonly kind: 'refusedForVersion'; readonly closeCode: number; readonly connectionRefusalReason: ConnectionRefusalReason }
+type RefusedForVersion = { readonly kind: 'refusedForVersion'; readonly closeCode: number; readonly connectionRefusalReason: ConnectionRefusalReason }
 type Taken = { readonly kind: 'taken' } & UpdateRecommendation
 export type PageAdmission = { readonly kind: 'wrongKey' } | RefusedForVersion | Taken
 
@@ -97,8 +95,8 @@ const UNREAD_VERSION: SemverNumbers = [0, 0, 0]
 // Spec: AG-12, AM-1, IMPS-1012
 // Why: the key first (1008 whatever it sends); a page before CR-905 knows only 4000; when both are too old the reason names GRS Relay (AG-12 (7)).
 /** @purity pure */
-export function pageAdmissionOf(expectedKey: string, presented: PresentedKey | null, versions: RelayVersions): PageAdmission {
-  if (presented === null || !isSameKey(expectedKey, presented.key)) return { kind: 'wrongKey' }
+export function pageAdmissionOf(isKeyMatched: boolean, presented: PresentedKey | null, versions: RelayVersions): PageAdmission {
+  if (presented === null || !isKeyMatched) return { kind: 'wrongKey' }
   const page = semverNumbersOf(presented.pageAgentApiVersion)
   const minimumRelay = semverNumbersOf(presented.minimumRelayAgentApiVersion)
   const recommendedRelay = semverNumbersOf(presented.recommendedRelayAgentApiVersion)
@@ -130,7 +128,6 @@ export function admittedParamsOf(admission: Taken, versions: RelayVersions, call
   return { relayAgentApiVersion: versions.relayAgentApiVersion, relayBuiltAt: RELAY_BUILT_AT, isRelayUpdateRecommended, isPageUpdateRecommended, ...caller }
 }
 
-
 // Spec: AM-36, AM-37, AV-23, AV-24
 /** @purity pure */
 export function connectionStatusOf(memory: AdmissionMemory, isPageConnected: boolean): Readonly<Record<string, unknown>> {
@@ -148,13 +145,6 @@ export function isOlder(version: SemverNumbers, bound: SemverNumbers): boolean {
   const [major, minor, patch] = version
   const [boundMajor, boundMinor, boundPatch] = bound
   return (major - boundMajor || minor - boundMinor || patch - boundPatch) < 0
-}
-
-/** @purity pure */
-function isSameKey(expected: string, presented: string): boolean {
-  const want = Buffer.from(expected, 'utf8')
-  const got = Buffer.from(presented, 'utf8')
-  return want.length === got.length && timingSafeEqual(want, got)
 }
 
 // Spec: IMPS-1387, FR-073

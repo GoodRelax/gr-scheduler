@@ -534,3 +534,9 @@ export function base64Of(bytes: Uint8Array): string {
 export function isMemberName(api: AgentApi, member: unknown): member is keyof AgentApi {
   return typeof member === 'string' && Object.prototype.hasOwnProperty.call(api, member)
 }
+
+// Why: the table of the members with arguments is printed into relayed-call.ts, so it is handed in.
+/** @purity pure */
+export function isParameterized<TTable extends object>(table: TTable, member: PropertyKey): member is keyof TTable {
+  return Object.prototype.hasOwnProperty.call(table, member)
+}

@@ -4,34 +4,24 @@
 // @component McpToolTranslator, layer Adapter (table T-062)
 // @purity    pure
 
-import type { McpRelayOptions } from '../../framework/mcp-relay-server/mcp-relay-server'
 import { mcpInstructions, relayRefusalResult, schemaNotes, type mcpToolResultOf, type McpToolResult } from './mcp-tool-translator'
 import { grsJsonVersionOf, isPlainRecord, parsedJsonOf, requestedVersionReading, versionNoteContent } from './relay-page-admission'
 
 type RelayedAnswer = Parameters<typeof mcpToolResultOf>[1]
 
-// Why: an MCP reply has the same JSON-RPC result-or-error shape as a relayed answer.
-type McpReply = RelayedAnswer
+type SchemaTexts = Readonly<Record<SchemaResource['text'], string>>
 
 // Why: passed on in the entry's one line with these answers, which keeps the entry under 100 code lines (ruling 17).
 export {
   admissionMemoryAfter,
   admittedParamsOf,
   connectionStatusOf,
-  grsJsonVersionOf,
   isPlainRecord,
   isTakenOrigin,
   pageAdmissionOf,
   parsedJsonOf,
   presentedKeyOf,
-  requestedVersionReading,
-  versionNoteContent,
   FIRST_ADMISSION_MEMORY,
-  type AdmissionMemory,
-  type PageAdmission,
-  type PresentedKey,
-  type RefusedForVersion,
-  type RelayVersions,
 } from './relay-page-admission'
 
 export const SCHEMA_MIME_TYPE = 'application/schema+json'
@@ -67,7 +57,7 @@ export const SCHEMA_TEXT_OF: Readonly<Record<string, SchemaResource['text']>> = 
 
 // Spec: AG-12
 /** @purity pure */
-export function schemaResourceOf(resource: SchemaResource, options: Readonly<Record<SchemaResource['text'], string>>): Record<string, unknown> {
+export function schemaResourceOf(resource: SchemaResource, options: SchemaTexts): Record<string, unknown> {
   return {
     uri: resource.uri,
     name: resource.name,
@@ -146,7 +136,7 @@ export function recordAt(value: unknown, key: string): Record<string, unknown> {
 
 // Why: the page the relay serves is built with these schemas, so the version printed here is the page's (CR-802).
 /** @purity pure */
-function schemaPartOf(options: McpRelayOptions, part: string, defs: readonly string[] | undefined, note: string | null): string {
+function schemaPartOf(options: SchemaTexts, part: string, defs: readonly string[] | undefined, note: string | null): string {
   const schema = parsedJsonOf(options[SCHEMA_TEXT_OF[part]!])
   const all = recordAt(schema, '$defs')
   const head = { part, grsJsonVersion: grsJsonVersionOf(options.documentSchema), ...(note === null ? {} : { note }) }
@@ -174,7 +164,7 @@ function isStringList(value: unknown): value is readonly string[] {
 }
 
 /** @purity pure */
-export function schemaToolResultOf(options: McpRelayOptions, toolArguments: unknown): McpToolResult {
+export function schemaToolResultOf(options: SchemaTexts, toolArguments: unknown): McpToolResult {
   const given = isPlainRecord(toolArguments) ? toolArguments : {}
   const { part, defs, returnsWholeSchema, requestedGrsJsonVersion } = given
   const isSchema = typeof part === 'string' && Object.hasOwn(SCHEMA_TEXT_OF, part)
@@ -194,7 +184,7 @@ export function schemaToolResultOf(options: McpRelayOptions, toolArguments: unkn
 
 // Spec: AG-12
 /** @purity pure */
-export function resourceReadReplyOf(options: McpRelayOptions, params: unknown): McpReply {
+export function resourceReadReplyOf(options: SchemaTexts, params: unknown): RelayedAnswer {
   const uri = isPlainRecord(params) ? params['uri'] : undefined
   if (typeof uri !== 'string') return { error: { code: INVALID_PARAMS, message: 'resources/read needs a uri' } }
   const resource = SCHEMA_RESOURCES.find((one) => one.uri === uri)

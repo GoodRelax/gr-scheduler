@@ -6,7 +6,7 @@
 // Generated region: the members AG-12 (4) answers, the member and key (5) waits on and the keys (9) saves by, from
 // docs/spec/_source/agent-api-members.json (table T-107). Do not edit by hand; npm run gen.
 
-import { createHash, randomBytes } from 'node:crypto'
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import { lstat, mkdir, realpath, rename, unlink, writeFile } from 'node:fs/promises'
 import { createServer, STATUS_CODES, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
 import type { AddressInfo, Socket } from 'node:net'
@@ -41,11 +41,6 @@ import {
   admissionMemoryAfter,
   admittedParamsOf,
   connectionStatusOf,
-  type AdmissionMemory,
-  type PageAdmission,
-  type PresentedKey,
-  type RefusedForVersion,
-  type RelayVersions,
 } from '../../adapter/mcp-tool-translator/mcp-tool-translator'
 import { openPageResultOf, type DefaultBrowserOptions } from './default-browser'
 import { CLOSE_GOING_AWAY, CLOSE_POLICY_VIOLATION, closeWebSocket, openWebSocket, receiveChunk, sendPing, sendText, type WebSocketLink } from './web-socket-link'
@@ -75,6 +70,12 @@ export interface McpRelay {
 type RelayedAnswer = Parameters<typeof mcpToolResultOf>[1]
 type RelayedCall = NonNullable<ReturnType<typeof relayedCallOf>>
 type McpToolResult = ReturnType<typeof mcpToolResultOf>
+// Why: read off the published members, as the three above are; importing the types by name would cross the folder with
+// names table T-064 does not hold.
+type PageAdmission = ReturnType<typeof pageAdmissionOf>
+type PresentedKey = NonNullable<ReturnType<typeof presentedKeyOf>>
+type RelayVersions = Parameters<typeof pageAdmissionOf>[2]
+type AdmissionMemory = typeof FIRST_ADMISSION_MEMORY
 
 const LOOPBACK = '127.0.0.1'
 const ANY_FREE_PORT = 0
@@ -220,14 +221,22 @@ function handlePageMessage(state: RelayState, text: string): void {
   settle(relayedAnswerOf(message))
 }
 
+/** @purity pure */
+function isSameKey(expected: string, presented: string): boolean {
+  const want = Buffer.from(expected, 'utf8')
+  const got = Buffer.from(presented, 'utf8')
+  return want.length === got.length && timingSafeEqual(want, got)
+}
+
 type TakenAdmission = Extract<PageAdmission, { readonly kind: 'taken' }>
+type RefusedForVersion = Extract<PageAdmission, { readonly kind: 'refusedForVersion' }>
 
 // Spec: AG-12
 /** @purity non-pure */
 function presentKey(state: RelayState, link: WebSocketLink, text: string): void {
   const presented = presentedKeyOf(text)
   const versions = { relayAgentApiVersion: AGENT_API_VERSION, minimumPageAgentApiVersion: MINIMUM_PAGE_AGENT_API_VERSION, recommendedPageAgentApiVersion: RECOMMENDED_PAGE_AGENT_API_VERSION }
-  const admission = pageAdmissionOf(state.key, presented, versions)
+  const admission = pageAdmissionOf(presented !== null && isSameKey(state.key, presented.key), presented, versions)
   if (admission.kind === 'wrongKey' || presented === null) {
     logAt(state, 'warn', 'refused a page link without the right key')
     closeWebSocket(link, CLOSE_POLICY_VIOLATION)

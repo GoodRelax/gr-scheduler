@@ -1198,7 +1198,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 908
+   "count": 922
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1208,7 +1208,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/agent-api-members.json",
-   "count": 67
+   "count": 79
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1809,7 +1809,7 @@
    "TR": 3,
    "TW": 3,
    "UD": 6,
-   "UF": 274,
+   "UF": 273,
    "UT": 22,
    "VM": 31,
    "WS": 7
