@@ -6,7 +6,7 @@
 > 新しい ID: 表 T-024a の `OP-20`、表 T-233 の `RS-115`。`CR-924`・`MG-16`・`RS-115`・`BGQA113` は、当てる直前（2026-12-27 00:08 UTC、木 `8ed2aee0`）に、origin の全部の枝（219 本）の木と、開いている PR の本文で 0 件だった（12 節の命令）。`OP-20` は、2026-12-27 01:35 UTC（木 `f423e25b`）に同じ命令で 0 件だった。`RS-114` は `CR-923`（PR 216・218）が使う。初めの草案の `MG-16` は着地せずに `OP-20` へ移したので、`retired.py` に席を焼いた。
 > 残る問い: 0。BGQA113（`/mnt/project-files/bgqa113/goodrelax-qa-b113-merge-profile-and-settings.md`）は閉じた。
 
-**触ってよいファイル（本 PR。ほかは読むだけ）**: 本 CR、`docs/development-records/changelog.md`（1 行足すだけ）、`docs/spec/spec-ch4-13.md`（表 T-032 の `MG-4`・`MG-12`・`MG-14` と、表の後の注の 1 段落だけ）、`docs/spec/spec-ch4-14.md`（表 T-024a の `OP-20` の 1 行と、`OP-9` の末の前の 1 文だけ）、`docs/spec/spec-ch4-15.md`（`FR-074` の RATIONALE の 1 文だけ）、`.claude/skills/spec-graph-check/retired.py`（`MG-16` と `OPQ-25` の席）、`docs/spec/A-appendix.md`（`OPQ-25` の行だけ）、`docs/spec/_source/notice-reasons.json`（`RS-115` の 1 項）、`docs/spec/_source/display-words.json`（`RS-115` の語の 1 項）、`docs/spec/_source/glossary-tables.json`（`U-62` の 1 文）、`docs/spec/_source/state-machines.json`（`reportedCounts` の注の 1 文）と、それらの生成物（`docs/spec/_assets/tbl-notice-reasons.md`・`tbl-glossary.md`・`tbl-state-machines.md`・`tbl-row-id-prefixes.md`・`docs/spec/_source/source-relations.json`・`src/use-case/advance-screen-session/notice-values.ts` の生成の区・`src/adapter/screen-renderer/display-words.json`）、行の数と逐語を主張する試験 3 本（`tests/contract/t-233-reason-words-tell-the-row.contract.test.ts` の `RS-115` の指紋の 1 項、`tests/contract/cr-712-the-display-manner-of-every-task-group.contract.test.ts` の数と `REPORTED`、`tests/contract/w3-t4-a-merge-tells-no-reason-with-a-zero-count.test.ts` の `MG-14` の逐語の 1 行）と、生成物の `docs/development-records/test-inventory.md`（`npm run gen:tests`）。
+**触ってよいファイル（本 PR。ほかは読むだけ）**: 本 CR、`docs/development-records/changelog.md`（1 行足すだけ）、`docs/spec/spec-ch4-13.md`（表 T-032 の `MG-4`・`MG-12`・`MG-14` と、表の後の注の 1 段落だけ）、`docs/spec/spec-ch4-14.md`（表 T-024a の `OP-20` の 1 行と、`OP-9` の末の前の 1 文だけ）、`docs/spec/spec-ch4-15.md`（`FR-074` の RATIONALE の 1 文だけ）、`.claude/skills/spec-graph-check/retired.py`（`MG-16` と `OPQ-25` の席）、`docs/spec/A-appendix.md`（`OPQ-25` の行だけ）、`docs/spec/_source/notice-reasons.json`（`RS-115` の 1 項）、`docs/spec/_source/display-words.json`（`RS-115` の語の 1 項）、`docs/spec/_source/glossary-tables.json`（`U-62` の 1 文）、`docs/spec/_source/state-machines.json`（`reportedCounts` の注の 1 文）、`docs/spec/_source/published-entries.json`（表 T-064 の `PI-10` と `PI-37` に、波 W1 が外へ出す名 3 つ）と、それらの生成物（`docs/spec/_assets/tbl-notice-reasons.md`・`tbl-published-entries.md`・`tbl-glossary.md`・`tbl-state-machines.md`・`tbl-row-id-prefixes.md`・`docs/spec/_source/source-relations.json`・`src/use-case/advance-screen-session/notice-values.ts` の生成の区・`src/adapter/screen-renderer/display-words.json`）、行の数と逐語を主張する試験 3 本（`tests/contract/t-233-reason-words-tell-the-row.contract.test.ts` の `RS-115` の指紋の 1 項、`tests/contract/cr-712-the-display-manner-of-every-task-group.contract.test.ts` の数と `REPORTED`、`tests/contract/w3-t4-a-merge-tells-no-reason-with-a-zero-count.test.ts` の `MG-14` の逐語の 1 行）と、生成物の `docs/development-records/test-inventory.md`（`npm run gen:tests`）。
 ⛔ **PR 200 が受け持つ所は変えない**: 表 T-606 の `IMPS-764`、表 T-032 の `MG-15`、表 T-233 の `RS-112`・`RS-113`（と、それらの語）。
 
 ---
@@ -326,4 +326,16 @@ gh api "repos/GoodRelax/gr-scheduler/pulls?state=open&per_page=100" --jq '.[].bo
 
 - 残る条件は台帳の 1 欄である: `PND-423` の状態の欄を `裁定済` に改める（11 節。Integrator が同じ取り込みで書く）。
 - 確かめ: PR 226 の頭（本枝の `651c550a` を含む）に本巡の直しを重ね、`PND-423` の欄を `裁定済` に替えた木（commit しない作業の木）で、`check-pending-decisions.py` が `OK       23 open question(s) (OPQ) in docs/spec, and every OPQ mark matches its row` を返した。`PND-423` の欄を替えないと、同じ命令が `PROBLEM  PND-423 says it moved to OPQ-25, but no | OPQ-25 | row of docs/spec holds it` を返す。
+
+## 16. 波 W1 が外へ出す名を表 T-064 に足した巡（2026-12-27）
+
+PR 226（頭 `d72691c6`）の木で、検査 26b が、表 T-064 に無い名がコンポーネントの外へ出ると 3 件告げた。3 つとも `src` の中の境をまたぐ名で、画面の語・`GRS JSON`・`Agent API` には出ない。名の形は表の隣の行と同じ（関数は名詞句、型は大文字で始まる）なので、本 PR の表 T-064 に足した。
+
+| 行 | 名 | 何か | 読む所 |
+|:---|:---|:---|:---|
+| `PI-10` `ImportDocument` | `annotationIdsDroppedByMerge` | 合流で、指す先が文書に入らないので捨てる注記の id の集合（`MG-4`） | `SingleHtmlShell` が `RS-112`・`RS-113` から除く |
+| `PI-10` `ImportDocument` | `calendarContentKey` | カレンダーの `uid` を除いた中身の字（`MG-5` の比べ方） | 同じ |
+| `PI-37` `ScreenRenderer` | `InsertedValues` | `reportedCounts` の `insertedValues` の型（`RS-112` の値か `RS-115` の項目の列） | `SingleHtmlShell` のインポートの路 |
+
+確かめ: PR 226 の頭に本巡までの直しを重ね、台帳の `PND-423` の欄を替えた作業の木で、検査 26b の「crosses out of its folder」は 0 件になった。同じ木で検査 27 が `docs/review/public-entry-index.md` の作り直しを求めた。`src` と表の両方から作る索引なので、PR 225 と 226 を合わせた木で作り直す（Integrator の取り込み。本枝だけの木では差が無い）。
 
