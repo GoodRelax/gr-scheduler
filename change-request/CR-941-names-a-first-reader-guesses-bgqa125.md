@@ -6,8 +6,8 @@
 > 当てる答え: GQA BGQA125（`docs/development-records/owner-qa/goodrelax-qa-b125-words-guessed-by-new-ai.md`。5 問とも a）。裁定の ID は、統合役の知らせで、問 1 = `JDG-4918`、問 2 = `JDG-4919`、問 3 = `JDG-4920`、問 4 = `JDG-4921`、問 5 = `JDG-4922`（rulings.md は 7 回目の束で develop に入る。入ったら突き合わせる。8 節）。  
 > オーナーの添え書き（BGQA125 の最後の回答欄）: 「上記は、GRS JSONのスキーマや、APIの語を変える部分はないと思っているが、　もしあれば、再度問え。」 —— 確かめた結果は **0**（9 節）。再度問うことは無い。  
 > 新しい ID: `CR-941` だけ。2026-12-27 17:01 UTC に、`search/issues` の `repo:GoodRelax/gr-scheduler "CR-941" is:pull-request` と `is:issue` が 0 件、`origin/develop` と本枝の木（`git grep -l CR-941`）が 0 件、リモートの `claude/*` の枝の木にも 0 件だった。  
-> 動きは変えない。識別子・ファイル名・中の文字の値と、仕様の文 3 か所の種類（問 4・問 5・K2）だけを替える。  
-> 残る問い: 0。決めずに進めたことが 6 つある（0 節の ③）。どれも中の名か、答えの字のとおりの文の直しで、外に出る名は増やさない。
+> 動きは変えない。識別子・ファイル名・中の文字の値と、文の直し 4 種類（問 4・問 5・K2、`JDG-4897` の確かめの `readDrawnTasks` の説明。6 節）だけを替える。  
+> 残る問い: 0。決めずに進めたことが 7 つある（0 節の ③）。どれも中の名か、答えの字のとおりの文の直しで、外に出る名は増やさない。
 
 ---
 
@@ -23,7 +23,7 @@
 | 観点 | 当てた所 | 出たこと |
 | --- | --- | --- |
 | R4 命名 | 対応表の 91 行の新しい名と、今の `src/`・`tests/`・`docs/spec/`・`tools/` の名 | 道具の検査 1〜4 で、新しい名が今ある名とぶつかる所を全部数えた（3 節）。本当にぶつかったのは 2 つ: `appHeaderMaxHeightPx`（同じ値をすでに運んでいる欄の名。同じ物なので `same thing as` にした）と、`fr-043-dummy-drawn.test.ts` の中の型 `TaskVisual`（試験が自分で持つ α の形の写し。`TaskStyle` を import しているので、替えると型が 2 つになる。範囲から外した） |
-| 外に出る名（プロジェクトの決め） | GRS JSON のスキーマ・コマンドのスキーマ・Agent API の名の原稿・MCP の説明・画像から GRS JSON への指示・α の変換器・保存する値・アイコン・書き出すファイル名 | 当てた後の試しの木で、これらの原稿と生成物の差は 0 行（9 節）。`display-words.json` の `settings` の英語の札は、名と同じ字なので名と一緒に替わる（画面には出ない。9 節） |
+| 外に出る名（プロジェクトの決め） | GRS JSON のスキーマ・コマンドのスキーマ・Agent API の名の原稿・MCP の説明・画像から GRS JSON への指示・α の変換器・保存する値・アイコン・書き出すファイル名 | 名替えを当てた後の試しの木で、これらの原稿と生成物の名替えによる差は 0 行（9 節）。本 PR が文を直したのは、MCP と Agent API の `readDrawnTasks` の説明 1 文と `AV-8` の注（6.4 節。名は変えない）、画面の `IV-6` の文 1 つ（6.2 節）だけである。`display-words.json` の `settings` の英語の札は、名と同じ字なので名と一緒に替わる（画面には出ない。9 節） |
 | R2 の OKPN（1 つの名前に 1 種類の値） | 本 CR が替えるデータの要素: 設定の行の名（`settings.json` の `S-` 行のうち 12 行、`glossary-tables.json` の `K-` 行）、画面の値の名（`propertyPanelWidth`）、状態機械の名と状態の名（`state-machines.json` の 2 つの機械）、公開エントリの名（`published-entries.json`）、パネルの持ち主の値 `taskVisual`／`TaskVisual` | 名だけが替わり、取る値は同じ。`TaskVisual` → `TaskStyle` は、パネルの持ち主の値と GRS JSON の型の名を 1 つにする（どちらも `task.grs.style` を指す） |
 | R2 の OMPV（1 つの値に 1 つの意味） | 同じ要素 | 反する値は出なかった。`appHeaderMaxHeightPx` は、設定の値とそれを運ぶ欄とで同じ 1 つの値（App Header の高さの上限、px）である |
 | 古い名の使い回し（`JDG-4817`） | 新しい名 91 と、用語集の `renames[].from` | 新しい名のどれも、ほかの用語の前の名ではない（`apply_glossary_renames.py --check` の前と後で、残りの数が変わらない。9 節）。`dumbbell` は `taskShapeDumbbell` の名なので、`endpointSpan` の行は作らなかった（③-4） |
@@ -36,6 +36,7 @@
 4. **`shapeHeightOfEndpointSpan` だけを替え、`endpointSpan` は残す。** `shapeHeightOfEndpointSpan` は用語集と表 T-104 の `K-16` にだけある名で、`shapeHeightOfDumbbell` にする。`endpointSpan` は、試験の写しと `tools/generate_startup_template.py` と α の変換器が持つ α の形の値で、`dumbbell` は GRS JSON の今の値（用語集 `taskShapeDumbbell`）である。替えると α の値が消え、試験の写しが α と β を区別できなくなる。
 5. **用語集の `taskVisual` の項は `taskStyleType` に畳む。** 項の定義は「コードはまだ TaskStyle の前の名前を使っている」で、名替えの後はコードが `TaskStyle` を使う。項を消し、`taskStyleType` の `renames[]` に `TaskVisual` を前の名として残す（道具が行う）。鍵を `taskStyle` に替えると、別の項 `taskStyle`（`grs.style` の欄）とぶつかる。
 6. **ファイル名の古い語も替える。** `tests/unit/uf-48-write-moment.test.ts` → `uf-48-write-readiness.test.ts`、`tests/fixtures/field-edit-notices.ts` → `field-edit-phase-changes.ts`、状態機械の図 2 つ（1.1 節）。`CR-939` が試験のファイル名 `uf-233-delay-diagnostics-hold` を替えたのと同じ扱いにした。
+7. **同じ綴りで別の物を指す名は、名指された方だけを替える。** 確かめの席の指摘で、`WriteMoment` が 2 つの物（今書いてよいか／保存したファイルを書く時点）の名であることが分かった。91 行の旧名のそれぞれについて、`src`・`tests` の宣言（`interface`・`type`・`function`・`const`）を数え、宣言が 2 つ以上のファイルにある名を読み直した。別の物だったのは `WriteMoment`（`document-codec`）と `weekDayOf`（`mspdi-calendars.ts`）の 2 つで、どちらも外した（2 節）。ほかの重なり（`TableVisibility` の試験の写し `cr-723-stage.ts`、`weekDayOf` の試験の写し `cr-710-w1-stage.ts`、`LABEL_COEF`・`FONT_SIZE_STEP_SIZES`・`EXPORT_CANVAS` の試験ごとの定数）は同じ物の写しで、一緒に替える。
 
 ---
 
@@ -46,9 +47,9 @@
 | 組 | 問 | 裁定 | 行 | 当てた数（試しの木） | 主な名 |
 | --- | --- | --- | ---: | ---: | --- |
 | `Q1` | 1 | `JDG-4918` | 59 | 1,036 か所 | `resumeScaleInvalid` → `resumeScaleUndecided`、`TaskVisual` → `TaskStyle`、`openSurfaceStateMachine` → `dialogDisplayStateMachine`、`HorizontalWhole` → `HorizontalScrollExtent`、`propertyPanelWidth` → `propertiesPanelWidthPx`、`truncateUnits` → `truncateWidthInHalfWidthChars`、`viewRegionOf` → `viewTimeZoneInEffectOf`、`PlanRefusal` → `ChangeRefusal`、`baseTimeZoneDraftStateMachine` → `scheduleDataTimeZoneDraftStateMachine`、`serial` → `daySerialOf`、`labelCoef` → `halfWidthCharWidthOfFont`、`groupDepthLimit` → `drawnTaskGroupDepthLimit` ほか |
-| `Q2` | 2 | `JDG-4919` | 32 | 439 か所 | `InstantOnSide` → `ReadInstantOnSide`、`customSideOf` → `customColorForThemeOf`、`isStandardTimeZoneKey` → `isNonDaylightTimeZoneKey`、`parentTaskResolutionsOf` → `statedOrDerivedParentsOf`、`weekDayOf` → `weekDayEntryOf`、`TableVisibility` → `TableRowVisibility`、`WriteMoment` → `WriteReadiness`、`FieldEditNotice` → `FieldEditPhaseChange`、`WindowShown` → `WindowSizeMode`、`isWindowStandingIn` → `isToolWindowOpenIn`、`carryMaxDepth` → `keptUnknownElementMaxDepth`、`taskGroupAnchorIn` → `taskGroupAtHeightIn` |
+| `Q2` | 2 | `JDG-4919` | 32 | 433 か所 | `InstantOnSide` → `ReadInstantOnSide`、`customSideOf` → `customColorForThemeOf`、`isStandardTimeZoneKey` → `isNonDaylightTimeZoneKey`、`parentTaskResolutionsOf` → `statedOrDerivedParentsOf`、`weekDayOf` → `weekDayEntryOf`、`TableVisibility` → `TableRowVisibility`、`WriteMoment` → `WriteReadiness`、`FieldEditNotice` → `FieldEditPhaseChange`、`WindowShown` → `WindowSizeMode`、`isWindowStandingIn` → `isToolWindowOpenIn`、`carryMaxDepth` → `keptUnknownElementMaxDepth`、`taskGroupAnchorIn` → `taskGroupAtHeightIn` |
 
-試しの木の合計は 1,475 か所・317 ファイル（`--apply` の `Total:` の行。本 PR の文の直しを当てた後の木）。用語集では、道具が `renames[]` の記録を 64 件足し、`taskVisual` の項を畳み（記録 2 件）、`armModeStateMachineNotArmed` の札を `notArmed` にした（K17、記録 2 件）。
+試しの木の合計は 1,469 か所・314 ファイル（`--apply` の `Total:` の行。本 PR の文の直しを当てた後の木）。用語集では、道具が `renames[]` の記録を 64 件足し、`taskVisual` の項を畳み（記録 2 件）、`armModeStateMachineNotArmed` の札を `notArmed` にした（K17、記録 2 件）。
 
 ### 1.1 動かすファイル（道具の `--apply` が `git mv` を先に打つ）
 
@@ -82,6 +83,8 @@
 | `StandardTimeZoneKey`・`ParentTaskResolution` | — | 問 2 の表のとおり、型は名を残す |
 | `OpenSurface`・`openSurfaceNameIn`・`openSurfaceOf` ほか | — | 「開いている面」（モーダル）の名で、状態機械 `openSurfaceStateMachine` ではない |
 | `endpointSpan`・`endpointSpanIcon` | — | 0 節の ③-4。`endpointSpanIcon` はアイコンの項の鍵（札はすでに「Dumbbell／ダンベル」） |
+| `DocumentCodec` の型 `WriteMoment`（`saved-file-encoding.ts:25`・`:40`、再輸出 `document-codec.ts:28`）と、その公開エントリ（`published-entries.json` の `DocumentCodec` の `WriteMoment`） | 3 か所と 1 行 | 保存したファイルを書く時点の値（刻印・書いた時刻・書く版）で、問 2 が名指した「今書いてよいか」（`document-change-plan.ts:37`）とは別の物。行の `scope` で `src/adapter/document-codec/` を外した。公開エントリの名の行は `ApplyDocumentChange` の行と字が同じなので、道具の `CONTEXT_KEEPS` が、下の注に `exportedText` を持つ 1 行だけを当てる間よけておく |
+| `mspdi-calendars.ts` の `weekDayOf` | 2 | MSPDI の `WeekDay` の要素を読む、ファイルの中だけの関数。問 2 が名指した、暦の曜日の行を作る `working-calendar.ts` の関数（と試験の写し `cr-710-w1-stage.ts`）とは別の物。`scope` で外した |
 | `SearchWindowShown`（`CR-938` が作る名） | — | 検索ウィンドウが出ているかの真偽で、ウィンドウの大きさの形 `WindowShown` とは別の物 |
 | `fr-043-dummy-drawn.test.ts` の中の `TaskVisual`・`taskVisual` | — | 試験が自分で持つ α の形の写し（1 節の ②） |
 | `press-b5-agent-api-in-page.test.ts` の `defs.TaskVisual`、`w3-t2-screen-clauses.test.ts` の `MAPPING TaskVisual` | 2 行 | α の名が GRS JSON のスキーマに無いことを確かめる行と、α の対応表を指す注（`keep`） |
@@ -148,7 +151,7 @@ PYTHONIOENCODING=utf-8 python tools/rename/cr941_rename.py --survey
 | `docs/spec/spec-ch1-3.md` | 日程管理（ソフト） | スケジュール管理（ソフト） | 9 |
 | `docs/spec/spec-ch1-3.md` | 全体日程（`PLM-4`、`GL-002` の見出しと本文） | スケジュールの全体 | 3 |
 | `docs/spec/spec-ch1-3.md` | 日程要素（`Task` の行） | スケジュールの要素 | 1 |
-| `docs/spec/spec-ch4-06.md` | 詳細日程を開いて | 詳細のスケジュールを開いて | 1 |
+| `docs/spec/spec-ch4-06.md` | 詳細日程を開いて | 詳しいスケジュールを開いて | 1 |
 | `docs/spec/spec-ch4-11.md` | 日程そのものの値 | スケジュールそのものの値 | 1 |
 | `docs/spec/spec-ch4-12.md` | 日程側のタスクグループ、（全体日程を 1 画面で見られる） | スケジュール側の…、（スケジュールの全体を…） | 2 |
 | `docs/spec/spec-ch4-13.md` | MSPDI の日程に効く値（`IMPS-2108` の題）ほか | スケジュールに効く値・スケジュールを使う・スケジュールが変わらない | 6 |
@@ -177,21 +180,37 @@ PYTHONIOENCODING=utf-8 python tools/rename/cr941_rename.py --survey
 
 答えの表は日本語の定義を名指した。英語の定義も同じ誤り（時計をオフセットだけと書く）を持つので、同じ中身に直した。
 
+### 6.4 `readDrawnTasks` と `drawnTaskUids` の説明、用語集の札 2 つ（`JDG-4897` の確かめ。名は変えない）
+
+`JDG-4897` は、Agent API の「drawn」の名の意味を 12-28 中に確かめると決めた。確かめた結果、今の説明「the tasks the schedule draws now」は、画面に映るタスクだけと読み違える。コードで事実を確かめた: `readDrawnTasks` の答え（`shown-tasks-hold.ts:301`）は `shownTaskUidsOf`（`schedule-filter.ts:66`）の集合をそのまま返す。この関数は文書のタスク全部（`taskUidsOf(schedule)`）を、3 つの表のチェック（と、日程抽出の間に作ったタスク）だけで絞る。スクロールの位置もタスクグループの折りたたみも読まない。だから、画面の外のタスクと、折りたたんだタスクグループの中のタスクも入る。
+
+| 所 | 今 | 後 |
+| --- | --- | --- |
+| `agent-api-members.json` の `AM-26`（英語。MCP の道具の説明 `mcp-tool-descriptions.json` に刷られる） | When a table filters the schedule, drawnTaskUids lists the uids of the tasks the schedule draws now; when no table filters the schedule, the answer leaves drawnTaskUids out. | When a table filters the schedule, drawnTaskUids lists the uids of every task the filter lets the schedule draw, including tasks scrolled out of view and tasks on a folded task group; when no table filters the schedule, the answer leaves drawnTaskUids out. |
+| 同じ（日本語。表 T-107 に刷られる） | 日程抽出している表が 1 つでもあるとき、GRS は、いまスケジュールキャンバスに描いているタスクの uid の並び（…の積）を drawnTaskUids に入れて返す。 | 日程抽出している表が 1 つでもあるとき、GRS は、日程抽出がスケジュールキャンバスに描かせるタスク全部の uid の並び（…の積）を drawnTaskUids に入れて返す。スクロールで画面の外にあるタスクと、折りたたんだタスクグループの中のタスクも入る。 |
+| `agent-api-members.json` の `AV-8` の `drawnTaskUids` の注（日本語） | 絵に描いているタスクの `uid` —— 表が日程を絞っているときだけ持ち、空でも書く | 日程抽出が絵に描かせるタスク全部の `uid`（画面の外のタスクと、折りたたんだタスクグループの中のタスクも入る） —— 表が日程を絞っているときだけ持ち、空でも書く |
+| 用語集の `drawnTaskUids` の定義（英語・日本語） | The uids of the tasks the schedule draws now, …／いま日程表に描いているタスクの uid の並び。 | The uids of every task the filter lets the schedule draw, including tasks scrolled out of view and tasks on a folded task group, …／日程抽出がスケジュールキャンバスに描かせるタスク全部の uid の並び。スクロールで画面の外にあるタスクと、折りたたんだタスクグループの中のタスクも入る。 |
+| 用語集の `readShownTasks` の定義（英語・日本語） | `AM-26` の今の文と同じ | `AM-26` の後の文と同じ |
+| 用語集の `readShownTasks` の札 | readShownTasks | readDrawnTasks（鍵は残す。`renames[]` に前の札を英語・日本語の 2 件で記録、根拠 `JDG-4897`） |
+| 用語集の `shownTasks` の札と定義 | ShownTasks ／ The answer of readShownTasks: the tasks drawn now and the tables that filter them.／readShownTasks の答え。いま描いているタスクと、それを日程抽出している表。 | DrawnTasks（鍵は残す。記録 2 件）／ The answer of readDrawnTasks: the tasks the filter lets the schedule draw and the tables that filter them.／readDrawnTasks の答え。日程抽出がスケジュールキャンバスに描かせるタスクと、それを日程抽出している表。 |
+
+生成し直した物: `docs/spec/_assets/tbl-agent-api-members.md`（`npm run gen:members`）、`src/adapter/mcp-tool-translator/mcp-tool-descriptions.json`（`python tools/generate_mcp_tool_descriptions.py`）、用語集の生成物（`npm run glossary`）。⚠️ MCP の道具の説明は GRS Relay の中にも入る（`tools/build_relay_bundle.mjs` が読む）。`dist-relay/` の組み直しは統合役（8 節）。名（`readDrawnTasks`・`DrawnTasks`・`drawnTaskUids`）は 1 字も変えない。
+
 ---
 
 ## 7. 名を残す 2 つの補い（問 2）
 
-### 7.1 `GRS Relay` の説明に MCP を書く（外に出る文。⛔ 本 PR では当てない。案だけ）
+### 7.1 `GRS Relay` の説明に MCP を書く（外に出る文。本 PR では当てず、名を替えるコードの PR で一緒に当てる）
 
-外に出る文なので、本 CR は案を並べるだけにする。当てる PR は Opus 5.5 high が規則 07 の文の決まりと `user-wording.md` に照らして確かめる。用語集の定義（`grsRelay`）と `README.md:24`・`README-ja.md:24`・`docs/download/index.html:544` は、すでに MCP を書いている。
+外に出る文なので、本 PR は文を並べるだけにする。別の席が規則 07 の文の決まりと `user-wording.md` に照らして確かめた後に、名を替えるコードの PR で一緒に当てる（BOSS-Coordinator の決め）。下の「後」は、確かめの指摘（2026-12-27 17:40 UTC）を当てた文である。用語集の定義（`grsRelay`）と `README.md:24`・`README-ja.md:24`・`docs/download/index.html:544` は、すでに MCP を書いている。
 
-| 所 | 今 | 案 |
+| 所 | 今 | 後 |
 | --- | --- | --- |
 | `docs/download/index.html:278`（英語） | GRS Relay: the small program that lets Claude Desktop reach the GRS page in your browser. | GRS Relay: the small MCP server that lets Claude Desktop reach the GRS page in your browser. |
-| `docs/download/index.html:455`（日本語） | GRS Relay（中継）: Claude Desktop からブラウザーの GRS のページへ届くようにする小さなプログラムです。 | GRS Relay（中継）: Claude Desktop からブラウザーの GRS のページへ届くようにする、小さな MCP サーバーです。 |
-| `README.md:12` | `grs-relay.mcpb` -- GRS Relay, which lets an AI assistant work on the schedule you have open (see below). | `grs-relay.mcpb` -- GRS Relay, the MCP server that lets an AI assistant work on the schedule you have open (see below). |
+| `docs/download/index.html:455`（日本語） | GRS Relay（中継）: Claude Desktop からブラウザーの GRS のページへ届くようにする小さなプログラムです。 | GRS Relay: Claude Desktop からブラウザーの GRS のページへ届くようにする、小さな MCP サーバーです。 |
+| `README.md:12` | `grs-relay.mcpb` -- GRS Relay, which lets an AI assistant work on the schedule you have open (see below). | `grs-relay.mcpb` -- GRS Relay, the MCP server that lets an AI app work on the schedule you have open (see below). |
 | `README-ja.md:12` | `grs-relay.mcpb` —— GRS Relay。開いているスケジュールを AI に扱わせるためのものです（下を参照）。 | `grs-relay.mcpb` —— GRS Relay。開いているスケジュールを AI に扱わせる MCP サーバーです（下を参照）。 |
-| `tools/build_relay_bundle.mjs:131`（MCP バンドルの説明。Claude Desktop の拡張機能の画面に出る） | Lets an AI app call the Agent API of a GoodRelax Scheduler page. … | An MCP server that lets an AI app call the Agent API of a GoodRelax Scheduler page. …（後ろの文は今のまま） |
+| `tools/build_relay_bundle.mjs:131`（MCP バンドルの説明。Claude Desktop の拡張機能の画面に出る） | Lets an AI app call the Agent API of a GoodRelax Scheduler page. The relay serves the page on 127.0.0.1 and carries each tool call to it; the page stays the only copy of the document. | An MCP server that lets an AI app call the Agent API of a GoodRelax Scheduler page. GRS Relay serves the page on 127.0.0.1 and carries each tool call to it; the page stays the only copy of the document. |
 
 ### 7.2 `startSideOf` に注を足す（中の注。Implementer がコードの PR で足す）
 
@@ -213,6 +232,7 @@ PYTHONIOENCODING=utf-8 python tools/rename/cr941_rename.py --survey
 - 状態機械の図 3 枚の描き直し（draw.io のある PC で `npm run machines`）: `fig-sm-dialogDisplayStateMachine.svg`・`fig-sm-scheduleDataTimeZoneDraftStateMachine.svg`（名が替わる）、`fig-sm-watermarkDisplayStateMachine.svg`（見張りの条件に `openSurfaceStateMachine.open` の名を持つ。試しの木で `machines:check` が古いと告げた）。
 - 検査の基準線の行（名の綴りを持つ物）: `.claude/skills/spec-graph-check/crossing-names-baseline.txt` の 32 行（`PlanRefusal` → `ChangeRefusal`）・37 行（`WriteMoment` → `WriteReadiness`）、`literal-restatement-baseline.txt` の 48・49 行（`fontSizeStepSizes` → `fontSizeStepSizesPx`）、`comment-rules-tests-baseline.txt`・`old-review-numbers-baseline.txt` の `uf-48-write-moment`（ファイル名が `uf-48-write-readiness` になる）、`tools/name-head-pairs-baseline.tsv` の `task	taskVisual`（1649 行）と `fontSizeStepSizes`・`propertyPanelWidth` の行（当てた後に `tools/name_heads.py` が告げる行）。
 - 版の bump と `dist/` の組み直し（検査 85）。
+- `dist-relay/` の組み直し: 本 PR が MCP の道具の説明（`readDrawnTasks`）を直したので、GRS Relay の中の説明も組み直す（6.4 節）。
 - 検査 37 の基準線（`IV-6` の指紋）: 本 PR が `IV-6` の画面の語を表 T-220 の行に合わせて直した。行と語を読み合わせた上で `--write-baseline` を打つ（土台ですでに `IV-5`・`IV-15`・`IV-18`・`IV-19` と一緒に赤）。
 - `docs/development-records/changelog.md` に 1 行: 「BGQA125 の答えの名替えの対応表と道具を書き、仕様の文 3 種類を直した（`CR-941`、`docs/review/cr-941-rename-map.tsv` 91 行、`tools/rename/cr941_rename.py`）。外に出る名は変えない」。
 - 候補（問いではない。席の勧め）: 範囲の外の「日程管理」（6.1 節の 4 か所）を、外に出る文を直す次の機会に「スケジュール管理」にそろえる。
@@ -233,7 +253,7 @@ PYTHONIOENCODING=utf-8 python tools/rename/cr941_rename.py --survey
 
 | 検査 | 結果 |
 | --- | --- |
-| `cr941_rename.py --apply` | `Moved: 4 files`・`Total: 1475 occurrences in 317 files`・`Glossary renames recorded: 64` |
+| `cr941_rename.py --apply` | `Moved: 4 files`・`Total: 1469 occurrences in 314 files`・`Glossary renames recorded: 64` |
 | `npm run gen` を 1 つずつ | `machines`・`gen:components`・`gen:relations` のほかは全部通った（3 つは draw.io の道具が無い） |
 | `npm run typecheck` | エラー 0 |
 | `npm run build` | `✓ built in 511ms` |
@@ -244,7 +264,7 @@ PYTHONIOENCODING=utf-8 python tools/rename/cr941_rename.py --survey
 ### 9.3 本 PR の木
 
 - `npm run typecheck`: エラー 0。`npm run build`: `✓ built in 461ms`（`dist/` の差は commit しない）。
-- `npm run gen:check`: 全部 OK（`SKIPPED`・`NOT CHECKED` はクラウドに XSD と draw.io の道具が無い物だけ）。用語集の定義を直したので `npm run glossary` を打ち、生成物 `studies/82-anms-ndd-apply-plan/glossary-review/glossary-terms.tsv`・`glossary-review-base.md` が替わった。
-- 試験: `npx vitest run` で、`IV-6` の文を引く `cr-712-the-words-and-the-hidden-rows`・`display-words` と、用語集を読む試験 4 本: `Test Files  6 passed (6)`・`Tests  2864 passed (2864)`。直した仕様の章を読む試験 3 本: `Test Files  3 passed (3)`・`Tests  54 passed (54)`。
+- `npm run gen:check`: 全部 OK（`SKIPPED`・`NOT CHECKED` はクラウドに XSD と draw.io の道具が無い物だけ）。用語集の定義と札を直したので `npm run glossary` を打ち（Agent API の原稿は `npm run gen:members` と `python tools/generate_mcp_tool_descriptions.py`）、生成物 `studies/82-anms-ndd-apply-plan/glossary-review/glossary-terms.tsv`・`glossary-review-base.md` が替わった。
+- 試験: `npx vitest run` で、`IV-6` の文を引く `cr-712-the-words-and-the-hidden-rows`・`display-words` と、用語集を読む試験 4 本: `Test Files  6 passed (6)`・`Tests  2864 passed (2864)`。直した仕様の章を読む試験 3 本: `Test Files  3 passed (3)`・`Tests  54 passed (54)`。Agent API の名の原稿と MCP の説明を読む試験（`agent-api-members`・`mcp-tool-descriptions`・`readDrawnTasks` を名指す 27 本）: `Test Files  27 passed (27)`・`Tests  1035 passed (1035)`。
 - `spec-graph-check`（`bash .claude/skills/spec-graph-check/check.sh`）: 本 PR の前（土台 `8293ec40` の木）も後も `red: 26b 37 58 66 69 85 107` で、赤の組は変わらない。後で中身が変わったのは 2 つ: 検査 37 の `T-220 IV-6: fingerprint changed`（表の行と画面の語を一緒に読み、語が行の言うことだけを言うように直した。基準線の書き直しは統合役。8 節）と、検査 85 の版の時刻（`src/` の画面の語を替えたため。統合役）。検査 22（CR の ①②⑧）は緑。
 - 本 PR の直しは文の字だけで、行の ID・表の番号・名を足しも消しもしない（`impact.py`・`induced.py` は、名を替える当てる PR で、表 T-064・表 T-104・状態機械の行を種にして走らせる）。

@@ -623,13 +623,14 @@
     "returns": "DrawnTasks",
     "carries": {
      "ja": [
-      "日程抽出している表が 1 つでもあるとき、GRS は、いまスケジュールキャンバスに描いているタスクの uid の並び（`01-04-requirements.md` の 表 T-353 の `TV-1` の積）を drawnTaskUids に入れて返す。",
+      "日程抽出している表が 1 つでもあるとき、GRS は、日程抽出がスケジュールキャンバスに描かせるタスク全部の uid の並び（`01-04-requirements.md` の 表 T-353 の `TV-1` の積）を drawnTaskUids に入れて返す。",
+      "スクロールで画面の外にあるタスクと、折りたたんだタスクグループの中のタスクも入る。",
       "日程抽出している表が 1 つも無いとき、GRS は、drawnTaskUids を答えに書かない。",
       "GRS は、日程抽出している表のウィンドウの名（`searchWindow`・`delayDiagnosisReportWindow`・`resourceListWindow`）の並びを、空でも filteringTableWindows に入れて返す。",
       "返すだけで、画面も文書も書かない"
      ],
      "en": [
-      "When a table filters the schedule, drawnTaskUids lists the uids of the tasks the schedule draws now; when no table filters the schedule, the answer leaves drawnTaskUids out.",
+      "When a table filters the schedule, drawnTaskUids lists the uids of every task the filter lets the schedule draw, including tasks scrolled out of view and tasks on a folded task group; when no table filters the schedule, the answer leaves drawnTaskUids out.",
       "filteringTableWindows always lists the table windows that filter the schedule, and is empty when no table filters the schedule.",
       "Reads only; changes neither the screen nor the document."
      ]
@@ -2268,7 +2269,7 @@
       "name": "drawnTaskUids",
       "type": "readonly number[]",
       "meaning": {
-       "ja": "絵に描いているタスクの `uid` —— 表が日程を絞っているときだけ持ち、空でも書く"
+       "ja": "日程抽出が絵に描かせるタスク全部の `uid`（画面の外のタスクと、折りたたんだタスクグループの中のタスクも入る） —— 表が日程を絞っているときだけ持ち、空でも書く"
       },
       "optional": true
      },

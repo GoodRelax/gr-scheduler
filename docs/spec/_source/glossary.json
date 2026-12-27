@@ -29717,8 +29717,8 @@
     "ja": "drawnTaskUids"
    },
    "definition": {
-    "en": "The uids of the tasks the schedule draws now, when a table filters the schedule; the answer leaves drawnTaskUids out when no table filters the schedule.",
-    "ja": "日程抽出している表が 1 つでもあるとき、いま日程表に描いているタスクの uid の並び。日程抽出している表が 1 つも無いとき、GRS は drawnTaskUids を答えに書かない。"
+    "en": "The uids of every task the filter lets the schedule draw, including tasks scrolled out of view and tasks on a folded task group, when a table filters the schedule; the answer leaves drawnTaskUids out when no table filters the schedule.",
+    "ja": "日程抽出している表が 1 つでもあるとき、日程抽出がスケジュールキャンバスに描かせるタスク全部の uid の並び。スクロールで画面の外にあるタスクと、折りたたんだタスクグループの中のタスクも入る。日程抽出している表が 1 つも無いとき、GRS は drawnTaskUids を答えに書かない。"
    },
    "xGroup": "valueTypes",
    "checkedBasis": [
@@ -29772,12 +29772,12 @@
   {
    "key": "shownTasks",
    "label": {
-    "en": "ShownTasks",
-    "ja": "ShownTasks"
+    "en": "DrawnTasks",
+    "ja": "DrawnTasks"
    },
    "definition": {
-    "en": "The answer of readShownTasks: the tasks drawn now and the tables that filter them.",
-    "ja": "readShownTasks の答え。いま描いているタスクと、それを日程抽出している表。"
+    "en": "The answer of readDrawnTasks: the tasks the filter lets the schedule draw and the tables that filter them.",
+    "ja": "readDrawnTasks の答え。日程抽出がスケジュールキャンバスに描かせるタスクと、それを日程抽出している表。"
    },
    "renames": [
     {
@@ -29790,6 +29790,30 @@
      "basis": [
       "JDG-3781"
      ]
+    },
+    {
+     "from": "ShownTasks",
+     "version": "CR-941",
+     "reason": {
+      "en": "The label takes the name the Agent API and MCP already publish (JDG-4897; CR-941).",
+      "ja": "ラベルを、Agent API と MCP がすでに出している名にそろえた（JDG-4897。CR-941）。"
+     },
+     "basis": [
+      "JDG-4897"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "ShownTasks",
+     "version": "CR-941",
+     "reason": {
+      "en": "The label takes the name the Agent API and MCP already publish (JDG-4897; CR-941).",
+      "ja": "ラベルを、Agent API と MCP がすでに出している名にそろえた（JDG-4897。CR-941）。"
+     },
+     "basis": [
+      "JDG-4897"
+     ],
+     "xLanguage": "ja"
     }
    ],
    "xGroup": "valueTypes",
@@ -36096,12 +36120,12 @@
   {
    "key": "readShownTasks",
    "label": {
-    "en": "readShownTasks",
-    "ja": "readShownTasks"
+    "en": "readDrawnTasks",
+    "ja": "readDrawnTasks"
    },
    "definition": {
-    "en": "When a table filters the schedule, drawnTaskUids lists the uids of the tasks the schedule draws now; when no table filters the schedule, the answer leaves drawnTaskUids out. filteringTableWindows always lists the table windows that filter the schedule, and is empty when no table filters the schedule. Reads only; changes neither the screen nor the document.",
-    "ja": "日程抽出している表が 1 つでもあるとき、GRS は、いま日程表に描いているタスクの uid の並びを drawnTaskUids に入れて返す。日程抽出している表が 1 つも無いとき、GRS は、drawnTaskUids を答えに書かない。GRS は、日程抽出している表のウィンドウの名の並びを、空でも filteringTableWindows に入れて返す。読むだけで、画面も文書も変えない。"
+    "en": "When a table filters the schedule, drawnTaskUids lists the uids of every task the filter lets the schedule draw, including tasks scrolled out of view and tasks on a folded task group; when no table filters the schedule, the answer leaves drawnTaskUids out. filteringTableWindows always lists the table windows that filter the schedule, and is empty when no table filters the schedule. Reads only; changes neither the screen nor the document.",
+    "ja": "日程抽出している表が 1 つでもあるとき、GRS は、日程抽出がスケジュールキャンバスに描かせるタスク全部の uid の並びを drawnTaskUids に入れて返す。スクロールで画面の外にあるタスクと、折りたたんだタスクグループの中のタスクも入る。日程抽出している表が 1 つも無いとき、GRS は、drawnTaskUids を答えに書かない。GRS は、日程抽出している表のウィンドウの名の並びを、空でも filteringTableWindows に入れて返す。読むだけで、画面も文書も変えない。"
    },
    "xGroup": "members",
    "checkedBasis": [
@@ -36114,6 +36138,32 @@
     "mcpText",
     "spec",
     "src"
+   ],
+   "renames": [
+    {
+     "from": "readShownTasks",
+     "version": "CR-941",
+     "reason": {
+      "en": "The label takes the name the Agent API and MCP already publish (JDG-4897; CR-941).",
+      "ja": "ラベルを、Agent API と MCP がすでに出している名にそろえた（JDG-4897。CR-941）。"
+     },
+     "basis": [
+      "JDG-4897"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "readShownTasks",
+     "version": "CR-941",
+     "reason": {
+      "en": "The label takes the name the Agent API and MCP already publish (JDG-4897; CR-941).",
+      "ja": "ラベルを、Agent API と MCP がすでに出している名にそろえた（JDG-4897。CR-941）。"
+     },
+     "basis": [
+      "JDG-4897"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {

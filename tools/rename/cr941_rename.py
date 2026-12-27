@@ -23,6 +23,9 @@ identifier is UNDECIDED. This tool changes these things only:
     CR-941 name (CR-941 section 5);
   * a line of glossary.json that records a former name (`"from": "..."`) is
     never changed, whatever the row: the record keeps the old name;
+  * CONTEXT_KEEPS: a line that is word for word the same as a line the row
+    must rename, told apart only by the lines after it (the two published
+    entries named WriteMoment), is hidden from --apply and put back after it;
   * --apply moves the files of cr-941-file-moves.tsv first (git mv, a row
     whose old path is absent is passed over), and afterwards records the
     glossary renames (renames[] of each term whose label the apply changed),
@@ -60,6 +63,16 @@ FORMER_NAME_LINE = r'^\s*"from": "'
 BASIS = {'Q1': 'JDG-4918', 'Q2': 'JDG-4919'}
 QUESTION = {'Q1': 1, 'Q2': 2}
 VERSION = 'CR-941'
+# (path, the whole line, a marker in the next lines, why the line is kept).
+# Two components publish an entry named WriteMoment: ApplyDocumentChange (the
+# write readiness of BGQA125 question 2, renamed) and DocumentCodec (the moment
+# a saved file is written, saved-file-encoding.ts, kept). Only the note under
+# the name tells the two entries apart.
+CONTEXT_KEEPS = (
+    ('docs/spec/_source/published-entries.json', '     "name": "WriteMoment",', 'exportedText',
+     'the DocumentCodec entry: the moment a saved file is written, not the write readiness'),
+)
+CONTEXT_REACH = 8
 
 _all_rows = tool.rows
 _check_930 = tool.check
@@ -205,6 +218,33 @@ def relabel_not_armed():
     raise SystemExit('the glossary has no term armModeStateMachineNotArmed')
 
 
+def hide_context_keeps():
+    """Swap each CONTEXT_KEEPS line for a placeholder; return what put_back needs."""
+    hidden = []
+    for number, (path, line, marker, _why) in enumerate(CONTEXT_KEEPS):
+        full = os.path.join(rc.ROOT, path)
+        raw = io.open(full, 'rb').read().decode('utf-8')
+        lines = raw.split('\n')
+        hits = [at for at, one in enumerate(lines)
+                if one.rstrip('\r') == line and any(marker in later for later in lines[at + 1:at + 1 + CONTEXT_REACH])]
+        if len(hits) != 1:
+            raise SystemExit('refused: %s holds %d lines %r followed by %r (wanted 1)' % (path, len(hits), line, marker))
+        placeholder = '__CR941_CONTEXT_KEEP_%d__' % number
+        original = lines[hits[0]]
+        lines[hits[0]] = placeholder
+        io.open(full, 'wb').write('\n'.join(lines).encode('utf-8'))
+        hidden.append((full, placeholder, original))
+    return hidden
+
+
+def put_back(hidden):
+    for full, placeholder, original in hidden:
+        raw = io.open(full, 'rb').read().decode('utf-8')
+        if raw.count(placeholder) != 1:
+            raise SystemExit('the placeholder %s is lost in %s' % (placeholder, full))
+        io.open(full, 'wb').write(raw.replace(placeholder, original).encode('utf-8'))
+
+
 def apply(group=None):
     _text, undecided = tool.survey()
     if undecided:
@@ -216,7 +256,11 @@ def apply(group=None):
     move_files(group)
     before = [(t['key'], dict(t.get('label') or {})) for t in _load_glossary()['terms']]
     group_of_label = dict((r['old'], r['group']) for r in tool.rows())
-    status = _apply()
+    hidden = hide_context_keeps() if group in (None, 'Q2') else []
+    try:
+        status = _apply()
+    finally:
+        put_back(hidden)
     if status:
         return status
     record_glossary_renames(before, group_of_label)
