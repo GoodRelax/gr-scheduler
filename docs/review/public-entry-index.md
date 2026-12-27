@@ -791,11 +791,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `RuleRefusal` | entry | interface | `src/use-case/edit-document/edit-document.ts#RuleRefusal` | -- | interface RuleRefusal |
 | `ScheduleDataParts` | entry | type | `src/use-case/edit-document/edit-document.ts#ScheduleDataParts` | -- | type ScheduleDataParts = { readonly [K in keyof ScheduleData]?: ScheduleData[K] \| undefined } |
 | `ScheduleLists` | entry | interface | `src/use-case/edit-document/edit-document.ts#ScheduleLists` | -- | interface ScheduleLists |
-| `searchJumpCommands` | entry | function | `src/use-case/edit-document/search-jump.ts#searchJumpCommands` | PI-9 | 飛ぶ書き込み（`searchJumpWrites` の答え）を、1 つの変更として当てる命令の並びにする。 |
-| `SearchJumpPlan` | entry | type | `src/use-case/edit-document/search-jump.ts#SearchJumpPlan` | PI-9 | 型。 |
-| `searchJumpReachOf` | entry | function | `src/use-case/edit-document/search-jump.ts#searchJumpReachOf` | PI-9 | 飛ぶ先の形が描かれた絵から、表 T-332 の `SJ-5`・`SJ-6` が置き場所を決めるのに読む値を読む —— 形の外接矩形と日付の位置、`Task Group Lanes` の幅、ピン止めの帯の下に残る高さ、占有（表 T-038）が日付より左へ出ている幅、1 日の幅。 |
-| `SearchJumpTarget` | entry | type | `src/use-case/edit-document/search-jump.ts#SearchJumpTarget` | PI-9 | 型。 |
-| `searchJumpWrites` | entry | function | `src/use-case/edit-document/search-jump.ts#searchJumpWrites` | PI-9 | 検索の表の行を押して飛ぶときの書き込み —— タスクグループと祖先を展開し、表示を寄せる（`FR-151` の 表 T-332）。 |
 | `SetAndClear` | entry | interface | `src/use-case/edit-document/edit-document.ts#SetAndClear` | -- | interface SetAndClear<S, C extends string> |
 | `SetGroupPointer` | entry | type | `src/use-case/edit-document/edit-document.ts#SetGroupPointer` | -- | type SetGroupPointer<S> = |
 | `setGroupsOf` | entry | function | `src/use-case/edit-document/edit-document.ts#setGroupsOf` | -- | function setGroupsOf<S>() |
@@ -803,7 +798,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `settingsOf` | entry | function | `src/use-case/edit-document/edit-document.ts#settingsOf` | PI-9 | 文書の `documentSettings` を読む |
 | `ShowModeEvent` | entry | type | `src/use-case/edit-document/task-group-folding.ts#ShowModeEvent` | PI-9 | 型。 |
 | `showModeWritesFor` | entry | function | `src/use-case/edit-document/task-group-folding.ts#showModeWritesFor` | PI-9 | 表 T-328 の出来事 1 つが書き換えるタスクグループの `showMode` を求める。 |
-| `shownTasksRevealWrites` | entry | function | `src/use-case/edit-document/search-jump.ts#shownTasksRevealWrites` | PI-9 | 日程抽出しているあいだに表示の列で「表示」にしたタスクのタスクグループと祖先を展開する書き込み（`FR-151` の 表 T-353 の `TV-6`、表 T-332 の `SJ-2`）。 |
 | `TABLE_WINDOW_NAMES` | entry | const | `src/use-case/edit-document/edit-document-settings.ts#TABLE_WINDOW_NAMES` | PI-9 | 表のウィンドウの名（`tableWindows` の鍵）を表 T-353 の順に並べたもの |
 | `TableWindow` | entry | type | `src/use-case/edit-document/edit-document-settings.ts#TableWindow` | PI-9 | 型。 |
 | `tableWindowEditOf` | entry | function | `src/use-case/edit-document/edit-document-settings.ts#tableWindowEditOf` | PI-9 | 表のウィンドウの今の見え方を次の見え方へ変える命令（表 T-108 の `CM-112`）を作る |
@@ -814,7 +808,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `TaskGroupCommand` | entry | type | `src/use-case/edit-document/edit-task-group.ts#TaskGroupCommand` | -- | type TaskGroupCommand = \| |
 | `TaskShape` | entry | type | `src/use-case/edit-document/edit-task.ts#TaskShape` | -- | type TaskShape = NonNullable<TaskStyle['taskShape']> |
 | `timeShiftPreviewOf` | entry | function | `src/use-case/edit-document/edit-project.ts#timeShiftPreviewOf` | PI-9 | タイムシフトの確認（`QN-14`）に出すもの（表 T-377 の `BS-3`）を、書き込む前に数える |
-| `UnstoredZoom` | entry | interface | `src/use-case/edit-document/search-jump.ts#UnstoredZoom` | -- | interface UnstoredZoom |
 | `UnwrittenEditFault` | entry | type | `src/use-case/edit-document/edit-document.ts#UnwrittenEditFault` | -- | type UnwrittenEditFault = 'fieldSetAndCleared' \| 'malformedRequest' |
 | `unwrittenEditRefusal` | entry | function | `src/use-case/edit-document/edit-document.ts#unwrittenEditRefusal` | -- | function unwrittenEditRefusal(command: string, unwritten: { readonly pointer: string; readonly fault: UnwrittenEditFault }): Refusal |
 | `VisibleElement` | entry | type | `src/use-case/edit-document/edit-document-settings.ts#VisibleElement` | PI-9 | 型。 |
@@ -876,8 +869,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `TaskCommandOf` | file only | type | `src/use-case/edit-document/edit-task.ts#TaskCommandOf` | -- | type TaskCommandOf<K extends TaskCommand['type']> = Extract<TaskCommand, { readonly type: K }> |
 | `withTask` | file only | function | `src/use-case/edit-document/edit-task.ts#withTask` | -- | function withTask(document: Document, next: Task): Document |
 | `PercentCompleteRecount` | file only | interface | `src/use-case/edit-document/percent-complete.ts#PercentCompleteRecount` | -- | interface PercentCompleteRecount |
-| `SearchJumpLanding` | file only | interface | `src/use-case/edit-document/search-jump.ts#SearchJumpLanding` | -- | interface SearchJumpLanding |
-| `SearchJumpReach` | file only | interface | `src/use-case/edit-document/search-jump.ts#SearchJumpReach` | -- | interface SearchJumpReach |
 | `editTaskStyle` | file only | function | `src/use-case/edit-document/task-appearance.ts#editTaskStyle` | -- | function editTaskStyle(document: Document, command: TaskCommandOf<'editTaskStyle'>, task: Task): EditResult |
 | `slopeRefusals` | file only | function | `src/use-case/edit-document/task-appearance.ts#slopeRefusals` | -- | function slopeRefusals(row: string, task: Task): readonly Refusal[] |
 | `createTask` | file only | function | `src/use-case/edit-document/task-create.ts#createTask` | -- | function createTask( document: Document, command: TaskCommandOf<'createTask'>, within: WorkingCalendar, ): EditResult |
@@ -1839,7 +1830,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ExportSceneWithCapStop` | file only | type | `src/framework/single-html-shell/export-scene.ts#ExportSceneWithCapStop` | -- | type ExportSceneWithCapStop = ExportScene & { readonly capStopTaskGroupId: string \| null } |
 | `askTimeShift` | file only | function | `src/framework/single-html-shell/field-entry.ts#askTimeShift` | -- | function askTimeShift(hands: Pick<FieldEntryHands, 'readHeld' \| 'readSession' \| 'sendToSession'>, frame: FrameValues, minutes: number): void |
 | `askWholeScheduleShift` | file only | function | `src/framework/single-html-shell/field-entry.ts#askWholeScheduleShift` | -- | function askWholeScheduleShift( hands: Pick<FieldEntryHands, 'readHeld' \| 'readSession' \| 'sendToSession'>, frame: FrameValues, newStartDay: string, ): void |
-| `baseChangeCommandsOfDraft` | file only | function | `src/framework/single-html-shell/field-entry.ts#baseChangeCommandsOfDraft` | -- | function baseChangeCommandsOfDraft( draft: { readonly chosenRegion: string; readonly chosenWay: Parameters<typeof baseChangeCommandsOf>[2] }, document: Docum... |
 | `CHOICE_MOVED` | file only | const | `src/framework/single-html-shell/field-entry.ts#CHOICE_MOVED` | -- | const CHOICE_MOVED: SessionEvent = { type: 'choiceMoved' } |
 | `drainFieldEditNotices` | file only | function | `src/framework/single-html-shell/field-entry.ts#drainFieldEditNotices` | -- | function drainFieldEditNotices(hands: Pick<FieldEntryHands, 'screen' \| 'sendToSession'>, frame: FrameValues \| null): void |
 | `FIELD_FOCUS_WITHDRAWING_KEYS` | file only | const | `src/framework/single-html-shell/field-entry.ts#FIELD_FOCUS_WITHDRAWING_KEYS` | -- | const FIELD_FOCUS_WITHDRAWING_KEYS: ReadonlySet<string> = new Set([KEY.escape, 'Tab']) |
@@ -1852,7 +1842,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `isFieldFocusWanted` | file only | function | `src/framework/single-html-shell/field-entry.ts#isFieldFocusWanted` | -- | function isFieldFocusWanted(hands: FieldEntryHands): boolean |
 | `issueCalendarCommand` | file only | function | `src/framework/single-html-shell/field-entry.ts#issueCalendarCommand` | -- | function issueCalendarCommand(hands: CalendarCommandHands, command: CalendarCommand, frame: FrameValues): void |
 | `isTimeShiftWrite` | file only | function | `src/framework/single-html-shell/field-entry.ts#isTimeShiftWrite` | -- | function isTimeShiftWrite(writes: readonly (readonly DocumentCommand[])[]): boolean |
-| `isWholeScheduleShiftWrite` | file only | function | `src/framework/single-html-shell/field-entry.ts#isWholeScheduleShiftWrite` | -- | function isWholeScheduleShiftWrite(writes: readonly (readonly DocumentCommand[])[]): boolean |
 | `noteChoiceMoved` | file only | function | `src/framework/single-html-shell/field-entry.ts#noteChoiceMoved` | -- | function noteChoiceMoved(hands: Pick<FieldEntryHands, 'sendToSession'>, frame: FrameValues \| null): void |
 | `spendFieldCommit` | file only | function | `src/framework/single-html-shell/field-entry.ts#spendFieldCommit` | -- | function spendFieldCommit(hands: FieldEntryHands, frame: FrameValues): boolean |
 | `tryWantedFieldBeforeInput` | file only | function | `src/framework/single-html-shell/field-entry.ts#tryWantedFieldBeforeInput` | -- | function tryWantedFieldBeforeInput( hands: FieldEntryHands, fieldFocusRetries: Pick<FieldFocusRetries, 'focusWantedField'>, input: HumanInput, ): void |
@@ -2232,8 +2221,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `HorizontalWhole` | entry | interface | `src/adapter/screen-renderer/screen-frame.ts#HorizontalWhole` | PI-37 | interface HorizontalWhole |
 | `horizontalWholeOf` | entry | function | `src/adapter/screen-renderer/screen-frame.ts#horizontalWholeOf` | PI-37 | function horizontalWholeOf(layout: LayoutInView, regions: ScreenRegions): HorizontalWhole |
 | `IconId` | entry | type | `src/adapter/screen-renderer/screen-renderer.ts#IconId` | PI-37 | 型。 |
-| `imageToJsonPromptText` | entry | function | `src/adapter/screen-renderer/app-header-items.ts#imageToJsonPromptText` | PI-37 | `IC-115` がコピーする、画像から `GRS JSON` を作るプロンプトの全文を、画面の言語と版で組む。 |
-| `imageToJsonSchemaFile` | entry | function | `src/adapter/screen-renderer/app-header-items.ts#imageToJsonSchemaFile` | PI-37 | `IC-115` の同じ押下でダウンロードに渡す、`GRS JSON` のスキーマのファイル（表 T-024 の `IO-10`）の名と中身を返す。 |
 | `ImportReportLine` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#ImportReportLine` | -- | interface ImportReportLine extends HeadMarked |
 | `InsertedValues` | entry | type | `src/adapter/screen-renderer/notices.ts#InsertedValues` | PI-37 | 型。 |
 | `isCanvasElementShown` | entry | function | `src/adapter/screen-renderer/screen-renderer.ts#isCanvasElementShown` | -- | function isCanvasElementShown(settings: DocumentSettings, key: CanvasElementKey): boolean |
@@ -3365,7 +3352,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `TaskGroupStandUp` | entry | interface | `src/use-case/arrange-task-groups/arrange-task-groups.ts#TaskGroupStandUp` | -- | interface TaskGroupStandUp |
 | `taskGroupStandUpWrites` | entry | function | `src/use-case/arrange-task-groups/arrange-task-groups.ts#taskGroupStandUpWrites` | PI-43 | 親の下に新しいタスクグループを立てる書き込み（`HF-14`）。 |
-| `taskGroupTreeWrites` | entry | function | `src/use-case/arrange-task-groups/arrange-task-groups.ts#taskGroupTreeWrites` | PI-43 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
 ## EditTaskProperties (PI-44, `src/use-case/edit-task-properties/edit-task-properties.ts`)
 
@@ -3413,18 +3399,17 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `isWatermarkUnlockMatched` | entry | function | `src/use-case/show-confidential-schedule/show-confidential-schedule.ts#isWatermarkUnlockMatched` | PI-50 | 透かし解除の答えのハッシュが、記憶の値（`S-99c`、無ければ `S-101`）と合うか |
 | `watermarkOpenedByOf` | entry | function | `src/use-case/show-confidential-schedule/show-confidential-schedule.ts#watermarkOpenedByOf` | PI-50 | 透かしが名を出す者（`S-99a`） |
 
-## ExchangeWithWbsMaster (PI-51, `src/use-case/exchange-with-wbs-master/exchange-with-wbs-master.ts`)
+## ImportFromWbsMaster (PI-51, `src/use-case/import-from-wbs-master/import-from-wbs-master.ts`)
 
 | name | reach | kind | declared in | T-064 | what it is for / its declaration |
 | --- | --- | --- | --- | --- | --- |
-| `holdsWorkValues` | entry | function | `src/use-case/exchange-with-wbs-master/exchange-with-wbs-master.ts#holdsWorkValues` | PI-51 | 作業量の値を持つ文書か（表 T-033 の `EX-3`） |
-| `taskUidsWithAnUnusableDate` | entry | function | `src/use-case/exchange-with-wbs-master/exchange-with-wbs-master.ts#taskUidsWithAnUnusableDate` | PI-51 | 使えない日付のために落とすタスク（`FR-023`） |
+| `taskUidsWithAnUnusableDate` | entry | function | `src/use-case/import-from-wbs-master/import-from-wbs-master.ts#taskUidsWithAnUnusableDate` | PI-51 | 使えない日付のために落とすタスク（`FR-023`） |
 
-## SaveAndShareDocument (PI-52, `src/use-case/save-and-share-document/save-and-share-document.ts`)
+## SaveDocument (PI-52, `src/use-case/save-document/save-document.ts`)
 
 | name | reach | kind | declared in | T-064 | what it is for / its declaration |
 | --- | --- | --- | --- | --- | --- |
-| `documentStampedAt` | entry | function | `src/use-case/save-and-share-document/save-and-share-document.ts#documentStampedAt` | PI-52 | 保存する文書に、書いた時刻の刻印（表 T-058 の `AT-140`）を押す |
+| `documentStampedAt` | entry | function | `src/use-case/save-document/save-document.ts#documentStampedAt` | PI-52 | 保存する文書に、書いた時刻の刻印（表 T-058 の `AT-140`）を押す |
 
 ## MergeSchedules (PI-53, `src/use-case/merge-schedules/merge-schedules.ts`)
 
@@ -3442,11 +3427,11 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `stepRefusalWhat` | entry | function | `src/use-case/operate-through-agent-api/operate-through-agent-api.ts#stepRefusalWhat` | PI-54 | その拒否を AI エージェントに伝える文 |
 | `WriteRefusalReason` | entry | type | `src/use-case/operate-through-agent-api/operate-through-agent-api.ts#WriteRefusalReason` | -- | type WriteRefusalReason = \| 'staleStamp' \| 'commandRefused' \| 'notOwnEdit' \| 'historyEmpty' \| 'dragInProgress' \| 'inPlaceEditInProgress' \| 'questionInProgres... |
 
-## RunDelayDiagnostics (PI-55, `src/use-case/run-delay-diagnostics/run-delay-diagnostics.ts`)
+## DiagnoseDelay (PI-55, `src/use-case/diagnose-delay/diagnose-delay.ts`)
 
 | name | reach | kind | declared in | T-064 | what it is for / its declaration |
 | --- | --- | --- | --- | --- | --- |
-| `delayDiagnosisOf` | entry | function | `src/use-case/run-delay-diagnostics/run-delay-diagnostics.ts#delayDiagnosisOf` | PI-55 | 文書の暦で求めた遅延診断（`FR-130`） |
+| `delayDiagnosisOf` | entry | function | `src/use-case/diagnose-delay/diagnose-delay.ts#delayDiagnosisOf` | PI-55 | 文書の暦で求めた遅延診断（`FR-130`） |
 
 ## ConsultAiOnSchedule (PI-56, `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts`)
 
@@ -3474,4 +3459,67 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `transitionCellOf` | entry | function | `src/use-case/step-by-table/step-by-table.ts#transitionCellOf` | PI-57 | 1 つのステートマシンの表で、葉から外側の親へ升を探し、立つ升を返す（`SS-7`） |
 | `unchanged` | entry | function | `src/use-case/step-by-table/session-step.ts#unchanged` | PI-57 | 受け取った状態と共有の空の副作用の列を返す（`SS-3`） |
 
-Totals: 1521 name(s) leave through a public entry (974 of them published by table T-064), 1673 more are exported by a file and not by its entry.
+## AdjustDisplay (PI-58, `src/use-case/adjust-display/adjust-display.ts`)
+
+| name | reach | kind | declared in | T-064 | what it is for / its declaration |
+| --- | --- | --- | --- | --- | --- |
+| `colorCommandsOf` | entry | function | `src/use-case/adjust-display/adjust-display.ts#colorCommandsOf` | PI-58 | 色の欄の答えを、色を書く命令か透明にする命令へ変える |
+
+## ShareScheduleImage (PI-59, `src/use-case/share-schedule-image/share-schedule-image.ts`)
+
+| name | reach | kind | declared in | T-064 | what it is for / its declaration |
+| --- | --- | --- | --- | --- | --- |
+| `pictureSessionOf` | entry | function | `src/use-case/share-schedule-image/share-schedule-image.ts#pictureSessionOf` | PI-59 | エクスポートの絵を描くときの画面の値を、画面の言語・ヘルプの言語・テーマだけを残した空の値にする |
+
+## OpenDocument (PI-60, `src/use-case/open-document/open-document.ts`)
+
+| name | reach | kind | declared in | T-064 | what it is for / its declaration |
+| --- | --- | --- | --- | --- | --- |
+| `documentWithIdsRenewed` | entry | function | `src/use-case/open-document/open-document.ts#documentWithIdsRenewed` | PI-60 | 起動の雛形の文書の ID を新しい ID へ替え、ID を指す値を同じ新しい ID へそろえる |
+
+## DefineCalendar (PI-61, `src/use-case/define-calendar/define-calendar.ts`)
+
+| name | reach | kind | declared in | T-064 | what it is for / its declaration |
+| --- | --- | --- | --- | --- | --- |
+| `baseChangeCommandsOfDraft` | entry | function | `src/use-case/define-calendar/define-calendar.ts#baseChangeCommandsOfDraft` | PI-61 | タイムゾーンの下書きから、文書のタイムゾーンを替える命令を作る |
+
+## ShiftWholeSchedule (PI-62, `src/use-case/shift-whole-schedule/shift-whole-schedule.ts`)
+
+| name | reach | kind | declared in | T-064 | what it is for / its declaration |
+| --- | --- | --- | --- | --- | --- |
+| `isWholeScheduleShiftWrite` | entry | function | `src/use-case/shift-whole-schedule/shift-whole-schedule.ts#isWholeScheduleShiftWrite` | PI-62 | 書き込みの束が全体日程シフトかを答える |
+
+## SearchTasks (PI-63, `src/use-case/search-tasks/search-tasks.ts`)
+
+| name | reach | kind | declared in | T-064 | what it is for / its declaration |
+| --- | --- | --- | --- | --- | --- |
+| `searchJumpCommands` | entry | function | `src/use-case/search-tasks/search-tasks.ts#searchJumpCommands` | PI-63 | 飛ぶ書き込み（`searchJumpWrites` の答え）を、1 つの変更として当てる命令の並びにする。 |
+| `SearchJumpLanding` | entry | interface | `src/use-case/search-tasks/search-tasks.ts#SearchJumpLanding` | -- | interface SearchJumpLanding |
+| `SearchJumpPlan` | entry | type | `src/use-case/search-tasks/search-tasks.ts#SearchJumpPlan` | PI-63 | 型。 |
+| `SearchJumpReach` | entry | interface | `src/use-case/search-tasks/search-tasks.ts#SearchJumpReach` | -- | interface SearchJumpReach |
+| `searchJumpReachOf` | entry | function | `src/use-case/search-tasks/search-tasks.ts#searchJumpReachOf` | PI-63 | 飛ぶ先の形が描かれた絵から、表 T-332 の `SJ-5`・`SJ-6` が置き場所を決めるのに読む値を読む —— 形の外接矩形と日付の位置、`Task Group Lanes` の幅、ピン止めの帯の下に残る高さ、占有（表 T-038）が日付より左へ出ている幅、1 日の幅。 |
+| `SearchJumpTarget` | entry | type | `src/use-case/search-tasks/search-tasks.ts#SearchJumpTarget` | PI-63 | 型。 |
+| `searchJumpWrites` | entry | function | `src/use-case/search-tasks/search-tasks.ts#searchJumpWrites` | PI-63 | 検索の表の行を押して飛ぶときの書き込み —— タスクグループと祖先を展開し、表示を寄せる（`FR-151` の 表 T-332）。 |
+| `shownTasksRevealWrites` | entry | function | `src/use-case/search-tasks/search-tasks.ts#shownTasksRevealWrites` | PI-63 | 日程抽出しているあいだに表示の列で「表示」にしたタスクのタスクグループと祖先を展開する書き込み（`FR-151` の 表 T-353 の `TV-6`、表 T-332 の `SJ-2`）。 |
+| `UnstoredZoom` | entry | interface | `src/use-case/search-tasks/search-tasks.ts#UnstoredZoom` | -- | interface UnstoredZoom |
+
+## ImportScheduleFromImage (PI-64, `src/use-case/import-schedule-from-image/import-schedule-from-image.ts`)
+
+| name | reach | kind | declared in | T-064 | what it is for / its declaration |
+| --- | --- | --- | --- | --- | --- |
+| `imageToJsonPromptText` | entry | function | `src/use-case/import-schedule-from-image/import-schedule-from-image.ts#imageToJsonPromptText` | PI-64 | `IC-115` がコピーする、画像から `GRS JSON` を作るプロンプトの全文を、画面の言語と版で組む。 |
+| `imageToJsonSchemaFile` | entry | function | `src/use-case/import-schedule-from-image/import-schedule-from-image.ts#imageToJsonSchemaFile` | PI-64 | `IC-115` の同じ押下でダウンロードに渡す、`GRS JSON` のスキーマのファイル（表 T-024 の `IO-10`）の名と中身を返す。 |
+
+## WriteBackToWbsMaster (PI-65, `src/use-case/write-back-to-wbs-master/write-back-to-wbs-master.ts`)
+
+| name | reach | kind | declared in | T-064 | what it is for / its declaration |
+| --- | --- | --- | --- | --- | --- |
+| `holdsWorkValues` | entry | function | `src/use-case/write-back-to-wbs-master/write-back-to-wbs-master.ts#holdsWorkValues` | PI-65 | 作業量の値を持つ文書か（表 T-033 の `EX-3`） |
+
+## FoldTaskGroups (PI-66, `src/use-case/fold-task-groups/fold-task-groups.ts`)
+
+| name | reach | kind | declared in | T-064 | what it is for / its declaration |
+| --- | --- | --- | --- | --- | --- |
+| `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
+
+Totals: 1528 name(s) leave through a public entry (979 of them published by table T-064), 1669 more are exported by a file and not by its entry.

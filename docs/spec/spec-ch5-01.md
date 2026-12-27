@@ -147,7 +147,7 @@ graph RL
 | CP-40 | `Adapter` | `McpToolTranslator` | MCP の道具と `Agent API` のメンバのあいだで、呼び出しと答えを相互に写す。<br>取次のプロセスに載り、ページには載らない | 表 T-064 の `PI-40` | `FR-150` / 表 T-035 の `AG-12` / 表 T-107 | FR-064, FR-150 |
 | CP-41 | `Framework` | `McpRelayServer` | MCP の客の呼び出しを、自分が配ったページへ運ぶ。<br>運ぶために持つ値（鍵・繋いだページ・待っている呼び出し・溜めた変更の通知）を保持する。<br>取次のプロセスに載り、ページには載らない | 表 T-064 の `PI-41` | `FR-150` / 表 T-035 の `AG-12` | FR-064, FR-150 |
 | CP-42 | `UseCase` | `PlaceTask` | `UC-001` の UseCase。<br>押した点と離した点から、置くタスクの期間を決める | 表 T-064 の `PI-42` | `UC-001` / `FR-001` / `FR-103` | UC-001, FR-001, FR-103 |
-| CP-43 | `UseCase` | `ArrangeTaskGroups` | `UC-002` の UseCase。<br>タスクグループの木の状態の書き込みと、親の下に新しいタスクグループを立てる書き込みを作る | 表 T-064 の `PI-43` | `UC-002` / 表 T-328 | UC-002, FR-004, FR-018 |
+| CP-43 | `UseCase` | `ArrangeTaskGroups` | `UC-002` の UseCase。<br>親の下に新しいタスクグループを立てる書き込みを作る | 表 T-064 の `PI-43` | `UC-002` / 表 T-328 | UC-002, FR-004 |
 | CP-44 | `UseCase` | `EditTaskProperties` | `UC-003` の UseCase。<br>担当を消す前に、割当が解かれるタスクを問うかを決める | 表 T-064 の `PI-44` | `UC-003` / `FR-099` | UC-003, FR-099 |
 | CP-45 | `UseCase` | `LinkTasks` | `UC-004` の UseCase。<br>先行タスクの辺からポインターまで、仮の依存の線を描く | 表 T-064 の `PI-45` | `UC-004` / `FR-009` | UC-004, FR-009 |
 | CP-46 | `UseCase` | `RecordActuals` | `UC-005` の UseCase。<br>進捗ステータスマークを引いて離したとき、実績をどこから始めるかを決める | 表 T-064 の `PI-46` | `UC-005` / 表 T-245 の `GO-9` / 表 T-240 の `DM-2` | UC-005, FR-043, FR-103 |
@@ -155,17 +155,25 @@ graph RL
 | CP-48 | `UseCase` | `ShowRange` | `UC-007` の UseCase。<br>保存した表示の場所が、文書の中の場所をまだ指しているかを決める | 表 T-064 の `PI-48` | `UC-007` / 表 T-024a の `OP-10` | UC-007, FR-087 |
 | CP-49 | `UseCase` | `AnnotateSchedule` | `UC-008` の UseCase。<br>コメントボックスの線先を、タスクグループの上の点に置く | 表 T-064 の `PI-49` | `UC-008` / 表 T-221 の `LF-15` | UC-008, FR-019 |
 | CP-50 | `UseCase` | `ShowConfidentialSchedule` | `UC-009` の UseCase。<br>透かしが名を出す者と、透かし解除の答えが透かしを外すかを決める | 表 T-064 の `PI-50` | `UC-009` / `FR-020` | UC-009, FR-020 |
-| CP-51 | `UseCase` | `ImportFromWbsMaster` | `UC-010` の UseCase。<br>使えない日付のために落とすタスクを選び、作業量の値を持つ文書を見分ける | 表 T-064 の `PI-51` | `UC-010` / `FR-023` / 表 T-033 の `EX-3` | UC-010, FR-023, FR-057, FR-341 |
+| CP-51 | `UseCase` | `ImportFromWbsMaster` | `UC-010` の UseCase。<br>使えない日付のために落とすタスクを選ぶ | 表 T-064 の `PI-51` | `UC-010` / `FR-023` | UC-010, FR-023, FR-341 |
 | CP-52 | `UseCase` | `SaveDocument` | `UC-011` の UseCase。<br>保存する文書に、書いた時刻の刻印を押す | 表 T-064 の `PI-52` | `UC-011` / 表 T-058 の `AT-140` | UC-011, FR-101 |
 | CP-53 | `UseCase` | `MergeSchedules` | `UC-014` の UseCase。<br>同じマスタの前回のインポートから消えたタスクの名を挙げる | 表 T-064 の `PI-53` | `UC-014` / 表 T-032 の `MG-11` | UC-014, FR-056 |
 | CP-54 | `UseCase` | `OperateThroughAgentApi` | `UC-012` の UseCase。<br>書き込みの経路の拒否を、AI エージェントに返す理由と規則の行へ写す | 表 T-064 の `PI-54` | `UC-012` / 表 T-400 の `AV-4` | UC-012, FR-028, FR-064 |
 | CP-55 | `UseCase` | `DiagnoseDelay` | `UC-015` の UseCase。<br>プロジェクトカレンダーで遅延診断を求める | 表 T-064 の `PI-55` | `UC-015` / `FR-130` | UC-015, FR-130 |
 | CP-56 | `UseCase` | `ConsultAiOnSchedule` | `UC-013` の UseCase。<br>作成者の次の「元に戻す」が戻す段が、AI エージェントの適用した変更かを答える | 表 T-064 の `PI-56` | `UC-013` / `FR-031` / 表 T-107 の `AM-9` | UC-013, FR-031 |
 | CP-57 | `UseCase` | `StepByTable` | ステートマシンの領域の遷移表を引いて、1 段を進める共有の手順と、全領域が共有する 1 段の形。<br>領域の意味を知らず、副作用を実行しない | 表 T-064 の `PI-57` | 5.6 の ADR-002 / 表 T-249 の `SF-2` 〜 `SF-4` ・ `SF-12` 〜 `SF-18` / 表 T-284 | NFR-010 |
+| CP-58 | `UseCase` | `AdjustDisplay` | `UC-016` の UseCase。<br>色の欄の答えを、色を書く命令か透明にする命令へ変える | 表 T-064 の `PI-58` | `UC-016` / `FR-007` / `CV-5` | UC-016, FR-007 |
+| CP-59 | `UseCase` | `ShareScheduleImage` | `UC-017` の UseCase。<br>エクスポートの絵を描くときの画面の値を、画面の言語・ヘルプの言語・テーマだけを残した空の値にする | 表 T-064 の `PI-59` | `UC-017` / `FR-080` | UC-017, FR-080 |
+| CP-60 | `UseCase` | `OpenDocument` | `UC-018` の UseCase。<br>起動の雛形の文書の ID を新しい ID へ替え、ID を指す値を同じ新しい ID へそろえる | 表 T-064 の `PI-60` | `UC-018` / `FR-027` / `IMPS-2107` | UC-018, FR-023, FR-027 |
+| CP-61 | `UseCase` | `DefineCalendar` | `UC-019` の UseCase。<br>タイムゾーンの下書きから、文書のタイムゾーンを替える命令を作る | 表 T-064 の `PI-61` | `UC-019` / `FR-156` | UC-019, FR-156 |
+| CP-62 | `UseCase` | `ShiftWholeSchedule` | `UC-020` の UseCase。<br>書き込みの束が全体日程シフトかを答える | 表 T-064 の `PI-62` | `UC-020` / `FR-159` | UC-020, FR-159 |
+| CP-63 | `UseCase` | `SearchTasks` | `UC-021` の UseCase。<br>飛ぶ先のタスクグループと祖先を展開し、表示を寄せる書き込みを、表 T-332 に従って作る | 表 T-064 の `PI-63` | `UC-021` / 表 T-332 / `FR-151` | UC-021, FR-151 |
+| CP-64 | `UseCase` | `ImportScheduleFromImage` | `UC-022` の UseCase。<br>スケジュールの画像から `GRS JSON` を作らせるプロンプトの文と、添えるスキーマのファイルを組む | 表 T-064 の `PI-64` | `UC-022` / `FR-068` | UC-022, FR-068 |
+| CP-65 | `UseCase` | `WriteBackToWbsMaster` | `UC-023` の UseCase。<br>作業量の値を持つ文書を見分ける | 表 T-064 の `PI-65` | `UC-023` / 表 T-033 の `EX-3` | UC-023, FR-057 |
+| CP-66 | `UseCase` | `FoldTaskGroups` | `UC-024` の UseCase。<br>タスクグループの木の状態の書き込みを作る | 表 T-064 の `PI-66` | `UC-024` / 表 T-328 | UC-024, FR-004, FR-018 |
 
-`CP-42`〜`CP-56` は、Chapter 3.2 のユースケースと同じ名の UseCase である（規則 07 の R1c）。  
+`CP-42`〜`CP-56` と `CP-58`〜`CP-66` は、Chapter 3.2 のユースケースと同じ名の UseCase である（規則 07 の R1c）。  
 UseCase の名は見出しの括弧の名を写したものである。  
-⚠️ `CP-51`（`UC-010`）・`CP-52`（`UC-011`）・`CP-55`（`UC-015`）は改名の前の名のままであり、`UC-016`〜`UC-024` は同じ名の UseCase をまだ持たない（仮: OPQ-26）。  
 ⭐ `CP-56`（`UC-013`）の結果は「受け入れた変更を文書に記録する」であり、会話から変更の理由は残さない。  
 作成者は変更を、「元に戻す」（表 T-230 の `RD-1`）で確かめて戻す。  
 ⭐ スケジュールの画像から `GRS JSON` を作らせるプロンプト（`FR-068`）は、`ClipboardGateway`（`CP-24`）がクリップボードへ出す。  
@@ -338,7 +346,7 @@ Vite の入口は `single-html-shell.ts` である —— 表 T-062 の `CP-25` 
 本節は `src/` だけを持つ。
 
 ディレクトリ構成を次に示す。  
-53 のフォルダは 表 T-062 の 53 コンポーネントと 1 対 1 である。
+62 のフォルダは 表 T-062 の 62 コンポーネントと 1 対 1 である。
 
 ```text
 src/
@@ -357,7 +365,11 @@ src/
                       show-confidential-schedule/ · import-from-wbs-master/
                       save-document/ · merge-schedules/
                       operate-through-agent-api/ · diagnose-delay/
-                      consult-ai-on-schedule/
+                      consult-ai-on-schedule/ · adjust-display/
+                      share-schedule-image/ · open-document/
+                      define-calendar/ · shift-whole-schedule/
+                      search-tasks/ · import-schedule-from-image/
+                      write-back-to-wbs-master/ · fold-task-groups/
   adapter/            agent-api-endpoint/ · input-command-translator/ · svg-renderer/
                       document-codec/ · image-exporter/ · file-gateway/
                       clipboard-gateway/ · screen-renderer/ · mcp-tool-translator/
@@ -366,7 +378,7 @@ src/
                       canvas-rasterizer/ · dom-screen-surface/ · mcp-relay-server/
 ```
 
-ユニットを割った理由を 表 T-063 に、ユニットの全数を 表 T-075 に、53 コンポーネントの公開インターフェースを 表 T-064 に、層をまたぐ 8 本を 表 T-065 に示す。
+ユニットを割った理由を 表 T-063 に、ユニットの全数を 表 T-075 に、62 コンポーネントの公開インターフェースを 表 T-064 に、層をまたぐ 8 本を 表 T-065 に示す。
 
 **表 T-063 が持つのは、割った理由だけである。**  
 ⚠️ **層をまたぐインターフェースの 8 ファイルは本表に行を持たない** —— 割った理由が「宣言の置き場」の 1 つしか無く、その規則を 表 T-065 の後で本節が定めるからである。
@@ -376,7 +388,7 @@ src/
 | 行 ID | コンポーネント | ユニット | 割った理由 |
 | --- | --- | --- | --- |
 | UT-1 | `ApplyDocumentChange` | `apply-document-change.ts` ／ `document-change-plan.ts` | **純粋性**（表 T-060 の `LY-3`） |
-| UT-2 | `EditDocument` | `edit-document.ts` と、集約ごとの 8 ファイル ／ `deletion-confirmations.ts` ／ `search-jump.ts` ／ `whole-schedule-shift.ts` | **純粋性ではない** —— 表 T-075 のとおり 12 とも同じである。<br>そのうち 2 つは `UT-9` でさらに割った。<br>**集約ごとに変更の理由が別なので割った** —— タスクの規則が変わってもカレンダーの規則は変わらない<br>`deletion-confirmations.ts` は、削除が負う問い（表 T-050 と 表 T-234 の削除の行）が変わったときに書き直す —— 集約をまたいで数えるので、どの集約のファイルにも置かない。<br>`search-jump.ts` は、検索ウィンドウからの飛び方（`FR-151` の 表 T-332）が変わったときに書き直す —— タスクグループの木と表示の位置をまたいで書くので、どの集約のファイルにも置かない。<br>`whole-schedule-shift.ts` は、全体日程シフトの移し方（`FR-159` の 表 T-379）が変わったときに書き直す —— `Task`・基準計画・`Project`・注記と設定の値（`S-77`・`S-518`・`S-519`）をまたいで 1 回で書くので、どの集約のファイルにも置かない |
+| UT-2 | `EditDocument` | `edit-document.ts` と、集約ごとの 8 ファイル ／ `deletion-confirmations.ts` ／ `whole-schedule-shift.ts` | **純粋性ではない** —— 表 T-075 のとおり 11 とも同じである。<br>そのうち 2 つは `UT-9` でさらに割った。<br>**集約ごとに変更の理由が別なので割った** —— タスクの規則が変わってもカレンダーの規則は変わらない<br>`deletion-confirmations.ts` は、削除が負う問い（表 T-050 と 表 T-234 の削除の行）が変わったときに書き直す —— 集約をまたいで数えるので、どの集約のファイルにも置かない。<br>`whole-schedule-shift.ts` は、全体日程シフトの移し方（`FR-159` の 表 T-379）が変わったときに書き直す —— `Task`・基準計画・`Project`・注記と設定の値（`S-77`・`S-518`・`S-519`）をまたいで 1 回で書くので、どの集約のファイルにも置かない |
 | UT-3 | `NotifyChangeWatchers` | `notify-change-watchers.ts` ／ `change-notice.ts` | **純粋性**（`LY-3`）。<br>⚠️ 選び方の規則は 表 T-035 の `AG-6` にある。<br>値だけで決まる |
 | UT-4 | `AgentApiEndpoint` | `agent-api-endpoint.ts` ／ `agent-api-members.ts` ／ `relayed-call.ts` ／ `agent-api-answers.ts` ／ `selection-answer.ts` ／ `search-answer.ts` ／ `planned-batch.ts` | **一部は純粋性** —— 表 T-075 のとおり、`agent-api-answers.ts` と、中の選択と検索の行を答えの形に写す 2 つ（`selection-answer.ts`・`search-answer.ts`）は `pure`、命令の束を展開する `planned-batch.ts` は `semi-pure-mutable` で、残りの 3 つは `non-pure` である。<br>設置は `FR-065`（既定で公開しない）が、30 メンバは 表 T-107 が、取次が運んだ呼び出しの受け方は 表 T-035 の `AG-12` が縛るので、変更の理由が別である。<br>`agent-api-answers.ts` は答えと断りの形（表 T-400）を負う —— 結線の `agent-api-members.ts` から純粋な側を出した（表 T-276 の `UD-2`、CR-921）。<br>答えの形が変わっても、メンバをどの手へ結ぶかは変わらない。<br>写す 2 つは、画面が使う中の型の名を変えずに `Agent API` の答えの名（表 T-400 の `AV-39`〜`AV-41`）へ写すために割った。<br>`planned-batch.ts` は、`applyCommands` がページで展開する命令（`zoomToFit` と縦ズーム）と、展開した命令ごとの送った命令の位置（`AV-22`）を持つために割った（CR-919） |
 | UT-5 | `DocumentCodec` | `document-codec.ts` ／ `json-codec.ts` ／ `mspdi-codec.ts` ／ `embedded-html-codec.ts` ／ `saved-file-encoding.ts` ／ `opened-file-decoding.ts` | **一部は純粋性** —— `GRS HTML` だけが `AppShellSource` を呼ぶ。<br>**残りは形式ごとに正が別だからである** —— `GRS JSON` は `FR-024`、`MSPDI` は交換相手のスキーマ、`GRS HTML` は `FR-067`<br>`saved-file-encoding.ts` は保存とエクスポートの形ごとの書く字を、`opened-file-decoding.ts` は開いたファイルの字を文書へ解くことを負う（CR-921 でシェルから移した） —— どちらも 3 つの形式をまたいで 1 か所で決めるので、形式ごとのユニットに置かない |
@@ -504,7 +516,6 @@ src/
 | UF-17 | `EditDocument` | `edit-project.ts` | `pure` | `Project` の編集 | `FR-035`（`OW-2`）・`FR-046`（`OW-2`） |
 | UF-18 | `EditDocument` | `edit-document-settings.ts` | `pure` | `DocumentSettings` の編集 | — |
 | UF-162 | `EditDocument` | `deletion-confirmations.ts` | `pure` | 削除が消すもの・解くものを数え、表 T-234 の問い（`QN-1`・`QN-2`・`QN-10`）を立てるかを決める（`FR-032`） —— タスクグループと共に消えるタスクグループとタスクを数える（表 T-050 の `CD-1`・`CD-2`・`CD-6`）。<br>担当の外しで解かれるタスクの問い（`QN-3`・`CD-5`）は `CP-44` が持つ。<br>告げ方（表 T-037 の `NT-7`）は持たない | — |
-| UF-179 | `EditDocument` | `search-jump.ts` | `pure` | 飛ぶ先のタスクグループと祖先を展開し、表示を寄せる書き込みを、表 T-332 に従って作る | — |
 | UF-207 | `EditDocument` | `whole-schedule-shift.ts` | `pure` | 全体日程シフト（`FR-159`）の書き込みと、問い（`QN-15`）に出すものの数えを、表 T-379 の同じ写像で作る | `FR-159`（`OW-2`） |
 | UF-19 | `ImportDocument` | `import-document.ts` | `pure` | `CP-10`<br>物ごとの合わせ方は `UF-281` が負う | `FR-015`（`OW-2`）・`FR-022`（`OW-2`）・`FR-056`（`OW-1`）・`FR-087`（`OW-1`） |
 | UF-281 | `ImportDocument` | `merged-objects.ts` | `pure` | 合流で物ごとに合わせる（`FR-087`） —— 暦・担当・タスクの uid・先行の結び・割当・注記・タスクグループ・設定・プロジェクト、合流が触れなかったタスクの報告 | — |
@@ -531,6 +542,15 @@ src/
 | UF-221 | `DiagnoseDelay` | `diagnose-delay.ts` | `pure` | `CP-55` | — |
 | UF-287 | `DiagnoseDelay` | `held-delay-diagnosis.ts` | `pure` | 保持する遅延診断の結果（`FR-130`・`S-445`）を文書から組み、進捗ステータスマークの操作の後の値へ移し（`RW-19`）、実行の後に出していない修正案を答える（`RW-16`・`FR-155`、CR-921 で `UF-233` から移した）<br>レポートの窓が開いているか・入口の答え・保持から窓の値を組むことは `UF-194` が負う | — |
 | UF-222 | `ConsultAiOnSchedule` | `consult-ai-on-schedule.ts` | `pure` | `CP-56` | — |
+| UF-304 | `AdjustDisplay` | `adjust-display.ts` | `pure` | `CP-58` | — |
+| UF-305 | `ShareScheduleImage` | `share-schedule-image.ts` | `pure` | `CP-59` | — |
+| UF-306 | `OpenDocument` | `open-document.ts` | `pure` | `CP-60` | — |
+| UF-307 | `DefineCalendar` | `define-calendar.ts` | `pure` | `CP-61` | — |
+| UF-308 | `ShiftWholeSchedule` | `shift-whole-schedule.ts` | `pure` | `CP-62` | — |
+| UF-179 | `SearchTasks` | `search-tasks.ts` | `pure` | `CP-63` | — |
+| UF-309 | `ImportScheduleFromImage` | `import-schedule-from-image.ts` | `pure` | `CP-64` | — |
+| UF-310 | `WriteBackToWbsMaster` | `write-back-to-wbs-master.ts` | `pure` | `CP-65` | — |
+| UF-311 | `FoldTaskGroups` | `fold-task-groups.ts` | `pure` | `CP-66` | — |
 | UF-27 | `AgentApiEndpoint` | `agent-api-endpoint.ts` | `non-pure` | 設置と公開点の管理 | `FR-064`（`OW-3`）・`FR-065`（`OW-2`）・`FR-365`（`OW-2`） |
 | UF-28 | `AgentApiEndpoint` | `agent-api-members.ts` | `non-pure` | 表 T-107 の 30 メンバの結線<br>答えと断りの形は `UF-280` が組む | `FR-028`（`OW-2`） |
 | UF-280 | `AgentApiEndpoint` | `agent-api-answers.ts` | `pure` | `Agent API` の各メンバ（表 T-107）が返す答えと断りの形（表 T-400）のうち、選択と検索のほかの答えの形を組む —— 読んだ文書の部分、表の頁、渡す文書の字、書き込みと絵の断りの理由、版の値<br>選択の答えと検索の答えは、2 つの答えのユニット（選択の答え・検索の答え）が負い、本ユニットへ移さない<br>取次が運んだ呼び出しの読み（メンバの名か・引数を取るか）と、画像のバイト列の base64 の字（CR-921 で `UF-185` から移した） | — |

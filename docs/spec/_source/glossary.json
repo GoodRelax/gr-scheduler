@@ -42240,74 +42240,6 @@
    ]
   },
   {
-   "key": "searchJumpCommands",
-   "label": {
-    "en": "searchJumpCommands",
-    "ja": "searchJumpCommands"
-   },
-   "definition": {
-    "en": "The commands that carry out a jump from the Search Window.",
-    "ja": "検索ウィンドウからのジャンプを行う命令。"
-   },
-   "xGroup": "usecaseComponents",
-   "xParent": "editDocumentType",
-   "xUses": [
-    "src",
-    "spec"
-   ]
-  },
-  {
-   "key": "searchJumpReachOf",
-   "label": {
-    "en": "searchJumpReachOf",
-    "ja": "searchJumpReachOf"
-   },
-   "definition": {
-    "en": "How far the view must move for a jump to reach its target.",
-    "ja": "ジャンプが目当てに届くために、ビューがどれだけ動くか。"
-   },
-   "xGroup": "usecaseComponents",
-   "xParent": "editDocumentType",
-   "xUses": [
-    "src",
-    "spec"
-   ]
-  },
-  {
-   "key": "searchJumpWrites",
-   "label": {
-    "en": "searchJumpWrites",
-    "ja": "searchJumpWrites"
-   },
-   "definition": {
-    "en": "Plans the writes a jump needs, such as opening task groups.",
-    "ja": "ジャンプに要る書き込み（タスクグループを開くなど）を決める。"
-   },
-   "xGroup": "usecaseComponents",
-   "xParent": "editDocumentType",
-   "xUses": [
-    "src",
-    "spec"
-   ]
-  },
-  {
-   "key": "shownTasksRevealWrites",
-   "label": {
-    "en": "shownTasksRevealWrites",
-    "ja": "shownTasksRevealWrites"
-   },
-   "definition": {
-    "en": "The writes that make the given tasks visible.",
-    "ja": "与えたタスクを見えるようにする書き込み。"
-   },
-   "xGroup": "usecaseComponents",
-   "xParent": "editDocumentType",
-   "xUses": [
-    "src",
-    "spec"
-   ]
-  },
-  {
    "key": "importDocumentType",
    "label": {
     "en": "ImportDocument",
@@ -42480,8 +42412,8 @@
     "ja": "ArrangeTaskGroups"
    },
    "definition": {
-    "en": "The use case UC-002: makes the writes of the task group tree state and the write that sets up a new task group under a parent (CP-43). (src/use-case/arrange-task-groups)",
-    "ja": "UC-002 のユースケース。タスクグループの木の状態の書き込みと、親の下に新しいタスクグループを立てる書き込みを作る（CP-43）。（src/use-case/arrange-task-groups）"
+    "en": "The use case UC-002: makes the write that sets up a new task group under a parent (CP-43). (src/use-case/arrange-task-groups)",
+    "ja": "UC-002 のユースケース。親の下に新しいタスクグループを立てる書き込みを作る（CP-43）。（src/use-case/arrange-task-groups）"
    },
    "xGroup": "usecaseComponents",
    "xUses": [
@@ -42626,14 +42558,14 @@
    ]
   },
   {
-   "key": "exchangeWithWbsMaster",
+   "key": "importFromWbsMaster",
    "label": {
-    "en": "ExchangeWithWbsMaster",
-    "ja": "ExchangeWithWbsMaster"
+    "en": "ImportFromWbsMaster",
+    "ja": "ImportFromWbsMaster"
    },
    "definition": {
-    "en": "The use case UC-010: chooses the tasks to drop for dates that cannot be used, and tells a document that holds work values (CP-51). (src/use-case/exchange-with-wbs-master)",
-    "ja": "UC-010 のユースケース。使えない日付のために落とすタスクを選び、作業量の値を持つ文書を見分ける（CP-51）。（src/use-case/exchange-with-wbs-master）"
+    "en": "The use case UC-010: chooses the tasks to drop for dates that cannot be used (CP-51). (src/use-case/import-from-wbs-master)",
+    "ja": "UC-010 のユースケース。使えない日付のために落とすタスクを選ぶ（CP-51）。（src/use-case/import-from-wbs-master）"
    },
    "xGroup": "usecaseComponents",
    "xUses": [
@@ -42645,14 +42577,14 @@
    ]
   },
   {
-   "key": "saveAndShareDocument",
+   "key": "saveDocument",
    "label": {
-    "en": "SaveAndShareDocument",
-    "ja": "SaveAndShareDocument"
+    "en": "SaveDocument",
+    "ja": "SaveDocument"
    },
    "definition": {
-    "en": "The use case UC-011: stamps the document to save with the time it was written (CP-52). (src/use-case/save-and-share-document)",
-    "ja": "UC-011 のユースケース。保存する文書に、書いた時刻の刻印を押す（CP-52）。（src/use-case/save-and-share-document）"
+    "en": "The use case UC-011: stamps the document to save with the time it was written (CP-52). (src/use-case/save-document)",
+    "ja": "UC-011 のユースケース。保存する文書に、書いた時刻の刻印を押す（CP-52）。（src/use-case/save-document）"
    },
    "xGroup": "usecaseComponents",
    "xUses": [
@@ -42702,14 +42634,14 @@
    ]
   },
   {
-   "key": "runDelayDiagnostics",
+   "key": "diagnoseDelayType",
    "label": {
-    "en": "RunDelayDiagnostics",
-    "ja": "RunDelayDiagnostics"
+    "en": "DiagnoseDelay",
+    "ja": "DiagnoseDelay"
    },
    "definition": {
-    "en": "The use case UC-015: asks for the delay diagnosis with the project calendar (CP-55). (src/use-case/run-delay-diagnostics)",
-    "ja": "UC-015 のユースケース。プロジェクトカレンダーで遅延診断を求める（CP-55）。（src/use-case/run-delay-diagnostics）"
+    "en": "The use case UC-015: asks for the delay diagnosis with the project calendar (CP-55). (src/use-case/diagnose-delay)",
+    "ja": "UC-015 のユースケース。プロジェクトカレンダーで遅延診断を求める（CP-55）。（src/use-case/diagnose-delay）"
    },
    "xGroup": "usecaseComponents",
    "xUses": [
@@ -42729,6 +42661,245 @@
    "definition": {
     "en": "The use case UC-013: answers whether the step the next undo of the author takes back is a change an AI agent applied (CP-56). (src/use-case/consult-ai-on-schedule)",
     "ja": "UC-013 のユースケース。作成者の次の「元に戻す」が戻す段が、AI エージェントの適用した変更かを答える（CP-56）。（src/use-case/consult-ai-on-schedule）"
+   },
+   "xGroup": "usecaseComponents",
+   "xUses": [
+    "spec",
+    "src"
+   ],
+   "xTags": [
+    "useCase"
+   ]
+  },
+  {
+   "key": "adjustDisplay",
+   "label": {
+    "en": "AdjustDisplay",
+    "ja": "AdjustDisplay"
+   },
+   "definition": {
+    "en": "The use case UC-016: turns the answer of a color field into the command that writes the color or the command that makes it transparent (CP-58). (src/use-case/adjust-display)",
+    "ja": "UC-016 のユースケース。色の欄の答えを、色を書く命令か透明にする命令へ変える（CP-58）。（src/use-case/adjust-display）"
+   },
+   "xGroup": "usecaseComponents",
+   "xUses": [
+    "spec",
+    "src"
+   ],
+   "xTags": [
+    "useCase"
+   ]
+  },
+  {
+   "key": "shareScheduleImage",
+   "label": {
+    "en": "ShareScheduleImage",
+    "ja": "ShareScheduleImage"
+   },
+   "definition": {
+    "en": "The use case UC-017: empties the screen values an export picture is drawn with, keeping only the screen language, the help language and the theme (CP-59). (src/use-case/share-schedule-image)",
+    "ja": "UC-017 のユースケース。エクスポートの絵を描くときの画面の値を、画面の言語・ヘルプの言語・テーマだけを残した空の値にする（CP-59）。（src/use-case/share-schedule-image）"
+   },
+   "xGroup": "usecaseComponents",
+   "xUses": [
+    "spec",
+    "src"
+   ],
+   "xTags": [
+    "useCase"
+   ]
+  },
+  {
+   "key": "openDocument",
+   "label": {
+    "en": "OpenDocument",
+    "ja": "OpenDocument"
+   },
+   "definition": {
+    "en": "The use case UC-018: renews the ids of the startup template document and points every value that names one at the same new id (CP-60). (src/use-case/open-document)",
+    "ja": "UC-018 のユースケース。起動の雛形の文書の ID を新しい ID へ替え、ID を指す値を同じ新しい ID へそろえる（CP-60）。（src/use-case/open-document）"
+   },
+   "xGroup": "usecaseComponents",
+   "xUses": [
+    "spec",
+    "src"
+   ],
+   "xTags": [
+    "useCase"
+   ]
+  },
+  {
+   "key": "defineCalendar",
+   "label": {
+    "en": "DefineCalendar",
+    "ja": "DefineCalendar"
+   },
+   "definition": {
+    "en": "The use case UC-019: makes the commands that change the document's time zone from the time zone draft (CP-61). (src/use-case/define-calendar)",
+    "ja": "UC-019 のユースケース。タイムゾーンの下書きから、文書のタイムゾーンを替える命令を作る（CP-61）。（src/use-case/define-calendar）"
+   },
+   "xGroup": "usecaseComponents",
+   "xUses": [
+    "spec",
+    "src"
+   ],
+   "xTags": [
+    "useCase"
+   ]
+  },
+  {
+   "key": "shiftWholeSchedule",
+   "label": {
+    "en": "ShiftWholeSchedule",
+    "ja": "ShiftWholeSchedule"
+   },
+   "definition": {
+    "en": "The use case UC-020: answers whether a bundle of writes is a whole schedule shift (CP-62). (src/use-case/shift-whole-schedule)",
+    "ja": "UC-020 のユースケース。書き込みの束が全体日程シフトかを答える（CP-62）。（src/use-case/shift-whole-schedule）"
+   },
+   "xGroup": "usecaseComponents",
+   "xUses": [
+    "spec",
+    "src"
+   ],
+   "xTags": [
+    "useCase"
+   ]
+  },
+  {
+   "key": "searchTasks",
+   "label": {
+    "en": "SearchTasks",
+    "ja": "SearchTasks"
+   },
+   "definition": {
+    "en": "The use case UC-021: makes the writes that open the task group of a jump target and its ancestors and bring it into view, as table T-332 says (CP-63). (src/use-case/search-tasks)",
+    "ja": "UC-021 のユースケース。飛ぶ先のタスクグループと祖先を展開し、表示を寄せる書き込みを、表 T-332 に従って作る（CP-63）。（src/use-case/search-tasks）"
+   },
+   "xGroup": "usecaseComponents",
+   "xUses": [
+    "spec",
+    "src"
+   ],
+   "xTags": [
+    "useCase"
+   ]
+  },
+  {
+   "key": "searchJumpCommands",
+   "label": {
+    "en": "searchJumpCommands",
+    "ja": "searchJumpCommands"
+   },
+   "definition": {
+    "en": "The commands that carry out a jump from the Search Window.",
+    "ja": "検索ウィンドウからのジャンプを行う命令。"
+   },
+   "xGroup": "usecaseComponents",
+   "xParent": "searchTasks",
+   "xUses": [
+    "src",
+    "spec"
+   ]
+  },
+  {
+   "key": "searchJumpReachOf",
+   "label": {
+    "en": "searchJumpReachOf",
+    "ja": "searchJumpReachOf"
+   },
+   "definition": {
+    "en": "How far the view must move for a jump to reach its target.",
+    "ja": "ジャンプが目当てに届くために、ビューがどれだけ動くか。"
+   },
+   "xGroup": "usecaseComponents",
+   "xParent": "searchTasks",
+   "xUses": [
+    "src",
+    "spec"
+   ]
+  },
+  {
+   "key": "searchJumpWrites",
+   "label": {
+    "en": "searchJumpWrites",
+    "ja": "searchJumpWrites"
+   },
+   "definition": {
+    "en": "Plans the writes a jump needs, such as opening task groups.",
+    "ja": "ジャンプに要る書き込み（タスクグループを開くなど）を決める。"
+   },
+   "xGroup": "usecaseComponents",
+   "xParent": "searchTasks",
+   "xUses": [
+    "src",
+    "spec"
+   ]
+  },
+  {
+   "key": "shownTasksRevealWrites",
+   "label": {
+    "en": "shownTasksRevealWrites",
+    "ja": "shownTasksRevealWrites"
+   },
+   "definition": {
+    "en": "The writes that make the given tasks visible.",
+    "ja": "与えたタスクを見えるようにする書き込み。"
+   },
+   "xGroup": "usecaseComponents",
+   "xParent": "searchTasks",
+   "xUses": [
+    "src",
+    "spec"
+   ]
+  },
+  {
+   "key": "importScheduleFromImage",
+   "label": {
+    "en": "ImportScheduleFromImage",
+    "ja": "ImportScheduleFromImage"
+   },
+   "definition": {
+    "en": "The use case UC-022: builds the prompt text that has an AI turn a schedule image into GRS JSON, and the schema file sent with it (CP-64). (src/use-case/import-schedule-from-image)",
+    "ja": "UC-022 のユースケース。スケジュールの画像から GRS JSON を作らせるプロンプトの文と、添えるスキーマのファイルを組む（CP-64）。（src/use-case/import-schedule-from-image）"
+   },
+   "xGroup": "usecaseComponents",
+   "xUses": [
+    "spec",
+    "src"
+   ],
+   "xTags": [
+    "useCase"
+   ]
+  },
+  {
+   "key": "writeBackToWbsMaster",
+   "label": {
+    "en": "WriteBackToWbsMaster",
+    "ja": "WriteBackToWbsMaster"
+   },
+   "definition": {
+    "en": "The use case UC-023: tells a document that holds work values (CP-65). (src/use-case/write-back-to-wbs-master)",
+    "ja": "UC-023 のユースケース。作業量の値を持つ文書を見分ける（CP-65）。（src/use-case/write-back-to-wbs-master）"
+   },
+   "xGroup": "usecaseComponents",
+   "xUses": [
+    "spec",
+    "src"
+   ],
+   "xTags": [
+    "useCase"
+   ]
+  },
+  {
+   "key": "foldTaskGroups",
+   "label": {
+    "en": "FoldTaskGroups",
+    "ja": "FoldTaskGroups"
+   },
+   "definition": {
+    "en": "The use case UC-024: makes the writes of the task group tree state (CP-66). (src/use-case/fold-task-groups)",
+    "ja": "UC-024 のユースケース。タスクグループの木の状態の書き込みを作る（CP-66）。（src/use-case/fold-task-groups）"
    },
    "xGroup": "usecaseComponents",
    "xUses": [
