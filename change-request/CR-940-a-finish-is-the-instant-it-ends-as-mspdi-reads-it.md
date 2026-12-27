@@ -49,6 +49,7 @@ OMPV —— `00:00:00` の値は、時間帯の `toTime` と同じく 24:00 の 
 4. ⭐ **マイルストーンの移動の直しを `IMPS-1603` に足した。** オーナーの答えは日程と時刻の考え方の話で、掴みは描き方の話だが、BGQA124 の結論で「普通の文書でもずれる所」の 1 つとして示し、問 1 の a の中身に入れていた。
 5. ⭐ **基準日線のボタンの直しを `IMPS-515` に足した。** 同じく BGQA124 の問 1 の a の中身。
 6. ⭐ **PR 286 の確かめの所見 2 件を採った**（BOSS-Coordinator、2026-12-28）: マイルストーンの開始の側の列を読む所（5.2a 節、`IMPS-766` の 1 文）と、`GRS JSON notes` の 2 文（7 節）。
+7. ⭐ **押した列と同じ列で離したマイルストーンは日を動かさない、を `IMPS-1603` に足した**（BOSS-Coordinator の読み、2026-12-28）。コードの席が、`IMPS-1603` の 2 文目のままだと左半分を掴んで真下へ引いたとき 1 日前へ動き、`PE-6` とぶつかることを見つけた。
 
 ---
 
@@ -95,7 +96,8 @@ OMPV —— `00:00:00` の値は、時間帯の `toTime` と同じく 24:00 の 
 
 `IMPS-1603` に足した文:
 
-> 時刻を表示しない間にマイルストーンの本体を引いたとき、`GRS` は、動かす日の数を、離した位置が落ちる日の列の日から、マイルストーンの日（`FR-054` の 表 T-606 の `IMPS-766` の終了の側の日）を引いた数とすること —— 菱形は日の列の左端（日の境）に立ち、菱形の左半分は前の日の列の上にあるので、掴んだ位置の日から数えると、左半分を掴んだときだけマイルストーンが 1 日後ろへ動く（利用者の判断、BGQA124、2026-12-28）。
+> 時刻を表示しない間にマイルストーンの本体を引いたとき、`GRS` は、動かす日の数を、離した位置が落ちる日の列の日から、マイルストーンの日（`FR-054` の 表 T-606 の `IMPS-766` の終了の側の日）を引いた数とすること —— 菱形は日の列の左端（日の境）に立ち、菱形の左半分は前の日の列の上にあるので、掴んだ位置の日から数えると、左半分を掴んだときだけマイルストーンが 1 日後ろへ動く（利用者の判断、BGQA124、2026-12-28）。  
+> ただし、押した位置と離した位置が同じ日の列に落ちるとき、`GRS` は、マイルストーンの日を動かさないこと —— 菱形の左半分は前の日の列の上にあるので、左半分を掴んで真下へ引いたとき、前の文の数え方では 1 日前へ動き、`FR-107` の 表 T-270 の `PE-6`（日付を変えずに移す）とぶつかる。
 
 `IMPS-515` の新しい文:
 
@@ -215,7 +217,7 @@ R2〜R15 の行の場所を数えると 27 か所である（R2 1・R3 1・R4 1�
 
 ### 5.3 マイルストーンの移動の日数
 
-`item-grab.ts:568` の `bodyDayCount` は、時刻を隠すとき `draggedDayCount`（掴んだ位置の日から離した位置の日まで）を返す。掴んだ物がマイルストーンのとき、離した列の日から、マイルストーンの日（`finishSideDayOf(task.start)`）を引いた数を返す（`IMPS-1603`）。選択の全部は、今と同じく同じ日の数だけ動く。
+`item-grab.ts:568` の `bodyDayCount` は、時刻を隠すとき `draggedDayCount`（掴んだ位置の日から離した位置の日まで）を返す。掴んだ物がマイルストーンのとき、離した列の日から、マイルストーンの日（`finishSideDayOf(task.start)`）を引いた数を返す（`IMPS-1603`）。ただし、押した位置と離した位置が同じ日の列に落ちるときは 0 日を返す（`IMPS-1603` の 3 文目、`PE-6`）。選択の全部は、今と同じく同じ日の数だけ動く。
 
 ### 5.4 試験の直し
 
@@ -298,6 +300,19 @@ Feature: CR-940 a finish is the instant it ends, as MSPDI reads it
       | 17:00:00 | right |
       | 00:00:00 | left  |
       | 00:00:00 | right |
+
+  Scenario Outline: A milestone dragged straight down keeps its day, whichever half of the diamond the person grabs (IMPS-1603, PE-6)
+    Given a document whose Project.defaultFinishTime is <finish> and the time of day is hidden
+    And a milestone on 2027-01-05
+    When the person grabs the <half> half of the diamond and lets go straight below, in the same day column as the press
+    Then the milestone's finish-side day is still 2027-01-05
+    And GRS writes no new start or finish for the milestone
+
+    Examples:
+      | finish   | half  |
+      | 17:00:00 | left  |
+      | 17:00:00 | right |
+      | 00:00:00 | left  |
 
   # 試験 5: 0:00 の文書のマイルストーン
   Scenario: A milestone held as next-day 00:00:00 stands on its day everywhere (IMPS-766, WT-5)
