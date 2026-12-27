@@ -31,7 +31,7 @@ const MINUTE_TEXT = 16
 const MS_PER_MINUTE = 60_000
 const ALL_ROWS = ''
 
-const SQ_9_CELL = '線先が立つ日時（`FR-019`） —— 吸着していれば吸着先のその点の日時、そうでなければ `CommentBox.anchorDate`（`AT-113`）'
+const SQ_9_CELL = '線先が立つ日時（`FR-019`） —— 吸着していれば吸着先のその点の日時、そうでなければ `LeaderTarget.dateTime`（`AT-113`）'
 const SJ_6_CELL = 'コメントボックスは `SQ-9` と同じ線先が立つ日時'
 
 // Spec: LF-15
