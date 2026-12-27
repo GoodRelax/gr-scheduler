@@ -280,7 +280,7 @@ describe('IMPS-2110: the place of the first converted value is told in words the
   })
 })
 
-// Why: RS-112 is a line of the Import Report (NT-5), filled from the values its count carries (insertedValues).
+// Why: RS-112 is a line of the Import Report Dialog (NT-5), filled from the values its count carries (insertedValues).
 /** @purity pure */
 function notice(read: ReturnType<typeof withDateTimesConverted>, language: DisplayLanguage): { readonly text: string; readonly nextSteps: readonly string[] } {
   const words = wordsOf('RS-112')
@@ -396,7 +396,7 @@ async function openThrough(stage: Stage): Promise<void> {
   stage.runFrames()
 }
 
-// Why: RS-112 is an Import Report line (NT-5, U-62) once the file has landed, and a notice before.
+// Why: RS-112 is an Import Report Dialog line (NT-5, U-62) once the file has landed, and a notice before.
 const toldTexts = (view: ScreenView): string => {
   const lines: string[] = view.notices.map((one) => [one.text, ...one.nextSteps].join('\n'))
   const walk = (value: unknown): void => {

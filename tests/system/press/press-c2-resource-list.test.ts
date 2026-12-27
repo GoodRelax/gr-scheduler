@@ -216,8 +216,8 @@ test('DFC-2320: filtering Assigned Task Count to 0, selecting all and deleting r
   const listed = await columnWords(RL, 'RQ-2')
   await pressSelector(`${RL} [data-icon="IC-63"]`)
   await pressSelector(`${RL} [data-icon="IC-66"]`)
-  if ((await page.locator('[data-role="Confirmation"] [data-confirmation-answer="proceed"]').count()) > 0) {
-    await page.click('[data-role="Confirmation"] [data-confirmation-answer="proceed"]')
+  if ((await page.locator('[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]').count()) > 0) {
+    await page.click('[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]')
     await settle(page)
   }
   const after = (await readDocument()).scheduleData.resources ?? []

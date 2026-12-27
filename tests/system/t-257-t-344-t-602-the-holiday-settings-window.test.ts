@@ -177,7 +177,7 @@ test.describe('T-257 / T-344 / T-602 -- the Holiday Settings window on the shipp
     const spans = ((await readDocument(page)).scheduleData['calendars'] as Array<Record<string, any>>)[0]!['weekDays']
     expect(JSON.stringify(spans), 'premise: the 9:00 start was applied').toContain('09:00')
     await expect(page.locator('[data-notice-box~="RS-89"]')).toHaveCount(1)
-    await expect(page.locator('[data-role="Confirmation"]')).toHaveCount(0)
+    await expect(page.locator('[data-role="Confirmation Message"]')).toHaveCount(0)
     expect((await readDocument(page)).scheduleData.project['minutesPerDay']).toBeUndefined()
   })
 })

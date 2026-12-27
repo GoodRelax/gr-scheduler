@@ -133,7 +133,7 @@ export const ROLE = {
   paletteGroups: 'Palette Groups',
   paletteCommands: 'Palette Commands',
   notices: 'Notification Area',
-  confirmation: 'Confirmation',
+  confirmation: 'Confirmation Message',
   tooltips: 'Tooltip',
   dropCue: 'Drop Cue',
   taskGroupDropLine: 'Drop Line',

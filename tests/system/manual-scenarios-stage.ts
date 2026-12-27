@@ -67,7 +67,7 @@ export async function applied(page: Page, commands: unknown[], what: string): Pr
 /** @purity non-pure */
 export async function newDocument(page: Page): Promise<void> {
   await press(page, 'IC-98')
-  if ((await page.locator('[data-role="Confirmation"]').count()) > 0) await answerConfirmation(page, 'proceed')
+  if ((await page.locator('[data-role="Confirmation Message"]').count()) > 0) await answerConfirmation(page, 'proceed')
 }
 
 /** @purity non-pure */

@@ -575,7 +575,7 @@ test.describe('B4 -- the saved stamp, the fix-log TSV and the build version', ()
     await page.mouse.move(VIEWPORT.width / 2, VIEWPORT.height / 2)
     await page.keyboard.press('n')
     await settle(page)
-    if (await page.locator('[data-role="Confirmation"] [data-confirmation-answer="proceed"]').count()) await answerConfirmation(page, 'proceed')
+    if (await page.locator('[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]').count()) await answerConfirmation(page, 'proceed')
     const group = (await readDoc(page)).scheduleData.taskGroups[0]!['id']
     const made = await apply(page, [
       { type: 'createTask', taskShape: 'rectangle', start: '2027-05-10T08:00:00', finish: '2027-05-14T17:00:00', taskGroupId: group },
@@ -595,7 +595,7 @@ test.describe('B4 -- the saved stamp, the fix-log TSV and the build version', ()
     await page.waitForSelector('[data-role="Open As Dialog"]')
     await page.click('[data-role="Open As Dialog"] [data-icon="IC-71"]')
     await settle(page)
-    if (await page.locator('[data-role="Confirmation"] [data-confirmation-answer="proceed"]').count()) await answerConfirmation(page, 'proceed')
+    if (await page.locator('[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]').count()) await answerConfirmation(page, 'proceed')
     await press(page, (await page.$('[data-icon="IC-168"]')) === null ? 'IC-107' : 'IC-168')
     await page.waitForSelector('[data-icon="IC-155"]', { timeout: 8_000 })
     await press(page, 'IC-155')

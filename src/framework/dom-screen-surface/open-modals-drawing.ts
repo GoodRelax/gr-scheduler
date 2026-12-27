@@ -480,7 +480,7 @@ export function modalElement(
   return { element: drawn, watermarkUnlockEntry, relayAddressEntry, helpColumns }
 }
 
-type DifferenceReview = Extract<OpenModal, { readonly surface: 'Difference Review' }>
+type DifferenceReview = Extract<OpenModal, { readonly surface: 'Difference Review Dialog' }>
 
 // Spec: IMPS-901
 /** @purity non-pure */
@@ -748,7 +748,7 @@ function openChooserLine(host: Document, entry: HTMLElement, words: string): HTM
 type ImportReport = Extract<OpenModal, { readonly droppedTaskNames: readonly (string | null)[] }>
 
 // Spec: IMPS-2104
-// Why: a reason's line on the Import Report carries its mark; the broken spots heading of U-61 is no reason and has none.
+// Why: a reason's line on the Import Report Dialog carries its mark; the broken spots heading of U-61 is no reason and has none.
 /** @purity non-pure */
 function reasonLines(
   host: Document,

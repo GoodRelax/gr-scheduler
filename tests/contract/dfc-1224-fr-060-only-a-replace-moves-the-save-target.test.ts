@@ -323,7 +323,7 @@ async function stage(): Promise<Stage> {
     },
     take: async (surfaceName, entry) => {
       await press(surfaceName, entry)
-      if (last().openModal?.surface === 'Import Report') await press('Import Report', null, undefined, true)
+      if (last().openModal?.surface === 'Import Report Dialog') await press('Import Report Dialog', null, undefined, true)
     },
     replace: async () => {
       await press(OPEN_CHOOSER, 'IC-71')

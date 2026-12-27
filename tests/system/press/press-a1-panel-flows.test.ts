@@ -695,7 +695,7 @@ test('DFC-3101: typing "Tony" into the assignee filter opens no question and kee
   await page.keyboard.type('Tony', { delay: 40 })
   await settle(page)
   const typed = await filter.inputValue()
-  const question = await page.locator('[data-role="Confirmation"]').count()
+  const question = await page.locator('[data-role="Confirmation Message"]').count()
   const tasks = (await document_()).scheduleData.tasks.length
   await page.keyboard.press('Escape')
   await ensureHidden()

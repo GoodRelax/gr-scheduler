@@ -79,7 +79,7 @@ test.describe('CR-783: a drag-created task snaps like a grabbed end (FR-103, tab
     await launch(page)
     await enableAgentApi(page)
     await press(page, 'IC-98')
-    if ((await page.locator('[data-role="Confirmation"]').count()) > 0) await answerConfirmation(page, 'proceed')
+    if ((await page.locator('[data-role="Confirmation Message"]').count()) > 0) await answerConfirmation(page, 'proceed')
     await press(page, 'IC-17')
     await page.click('[data-role="Properties Panel"] input[data-field-row="K-146"]')
     await settle(page)
@@ -523,7 +523,7 @@ test.describe('CR-788: the assignee field is a checkbox list and the first check
     await press(page, 'IC-1')
     for (let i = 0; i < 3; i += 1) {
       if ((await page.locator('[data-role="Open As Dialog"] [data-icon="IC-71"]').count()) > 0) await press(page, 'IC-71', '[data-role="Open As Dialog"]')
-      if ((await page.locator('[data-role="Confirmation"] [data-confirmation-answer="proceed"]').count()) > 0) await answerConfirmation(page, 'proceed')
+      if ((await page.locator('[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]').count()) > 0) await answerConfirmation(page, 'proceed')
     }
     await expect(page.locator('[data-role="Opened File Name"]'), 'premise: the written file is open').toHaveText('roundtrip.xml')
     expect(await namesOf(page, 16), 'step 7: the primary is unchanged after MSPDI').toEqual(['Writer A', 'Analyst B'])

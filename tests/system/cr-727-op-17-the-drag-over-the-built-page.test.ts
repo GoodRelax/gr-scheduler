@@ -155,9 +155,9 @@ test('OP-17: after a drop, the next drag starts counting from the window again (
   await fire(page, 'dragenter', HEADER)
   await fire(page, 'drop', HEADER)
   // Why: a dropped GRS JSON opens without U-56 (OP-19); only a question over unsaved edits may stand.
-  await settle(page, () => page.locator('[data-role="Confirmation"]').count())
-  if (await page.locator('[data-role="Confirmation"] [data-confirmation-answer="proceed"]').count()) {
-    await page.click('[data-role="Confirmation"] [data-confirmation-answer="proceed"]')
+  await settle(page, () => page.locator('[data-role="Confirmation Message"]').count())
+  if (await page.locator('[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]').count()) {
+    await page.click('[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]')
     await settle(page)
   }
   await expect(page.locator('[data-role="Open As Dialog"]')).toHaveCount(0)

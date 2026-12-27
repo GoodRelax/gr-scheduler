@@ -38,10 +38,10 @@ const NT_7_DROPPED_AS_RS_27 =
   '問いが立っている間、`GRS` は、画面からの書き込み（「元に戻す」・やり直しを含む）を 表 T-233 の `RS-27` として捨てること —— 同行は出さない行であり、問いが画面に立っているので、受けなかったことは見える。問いが立っている間、`GRS` は、`Agent API` の書き込みを 表 T-035 の `AG-9` のとおり拒むこと'
 
 const NOTIFICATION_AREA = '[data-role="Notification Area"]'
-const IMPORT_REPORT = '[data-role="Import Report"]'
-const DIFFERENCE_REVIEW = '[data-role="Difference Review"]'
+const IMPORT_REPORT = '[data-role="Import Report Dialog"]'
+const DIFFERENCE_REVIEW = '[data-role="Difference Review Dialog"]'
 const OPEN_CHOOSER = '[data-role="Open As Dialog"]'
-const CONFIRMATION = '[data-role="Confirmation"]'
+const CONFIRMATION = '[data-role="Confirmation Message"]'
 const EMBEDDED = /(<script[^>]*id="embedded-document"[^>]*>)([\s\S]*?)(<\/script>)/
 
 const SCHEMA = JSON.parse(readRepoFile(join(SPEC, '_source', 'grs-document.schema.json'), 'utf8')) as {
@@ -222,7 +222,7 @@ test.describe(`FR-076 (MUST): ${FR_076_REPORT_ROWS_GO_TO_U_62.slice(-60)}`, () =
 test.describe(`MG-10 (MUST): ${MG_10_ALWAYS_ON_U_61}`, () => {
   test.setTimeout(120_000)
 
-  test('the Difference Review shows the separate-task note before anything is chosen', async ({ page }) => {
+  test('the Difference Review Dialog shows the separate-task note before anything is chosen', async ({ page }) => {
     const note = WORDS.differenceReview?.find((one) => one.part === 'separateNote')?.text
     expect(note, 'the dictionary holds differenceReview.separateNote').toBeDefined()
     await launch(page)
@@ -235,7 +235,7 @@ test.describe(`MG-10 (MUST): ${MG_10_ALWAYS_ON_U_61}`, () => {
     expect(renamed, 'premise: task 2 differs from the incoming file').toBe(true)
     // Why: a dropped GRS JSON opens as a replace (OP-19), so the merge opens through IC-1.
     await openThroughIc1(page, 'cr-712-incoming.json', taskGroupsDocument({ rows: 3 }), 'IC-72')
-    await expect(page.locator(DIFFERENCE_REVIEW), 'premise: the Difference Review asks about task 2').toHaveCount(1)
+    await expect(page.locator(DIFFERENCE_REVIEW), 'premise: the Difference Review Dialog asks about task 2').toHaveCount(1)
     expect(saysAny(await textOf(page, DIFFERENCE_REVIEW), [note!.ja, note!.en]), MG_10_ALWAYS_ON_U_61).toBe(true)
   })
 })

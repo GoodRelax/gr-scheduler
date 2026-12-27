@@ -53,9 +53,9 @@ const reasonWords = (group: 'reasons' | 'invariants', id: string): Words => {
 const S_81 = { width: 1920, height: 1080 }
 const ERP = 'sample-large-erp-program.ja.xml'
 const NOTICES = '[data-role="Notification Area"]'
-const IMPORT_REPORT = '[data-role="Import Report"]'
+const IMPORT_REPORT = '[data-role="Import Report Dialog"]'
 const OPEN_AS = '[data-role="Open As Dialog"]'
-const CONFIRM = '[data-role="Confirmation"] [data-confirmation-answer="proceed"]'
+const CONFIRM = '[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]'
 const PALETTE = '[data-role="Command Palette"]'
 
 // Why: HOST_STUB keeps written text only; a picture needs its bytes, the chooser's types are part of RW-7, and the
@@ -616,7 +616,7 @@ test.describe('B7 -- opening files and the new-document question', () => {
   })
 
   // Spec: FR-076, T-233, RS-51, U-62, OP-6, IV-10, FR-023, FR-095, QN-5, SK-25, SK-11
-  test('DFC-2166: items 3-5 -- clamped settings give one RS-51 count line in the Import Report, a finish-before-start file is refused with IV-10 and its next step, N asks only after an edit', async () => {
+  test('DFC-2166: items 3-5 -- clamped settings give one RS-51 count line in the Import Report Dialog, a finish-before-start file is refused with IV-10 and its next step, N asks only after an edit', async () => {
     test.setTimeout(150_000)
     const group = String(base.scheduleData.taskGroups[0]!['id'])
     const style = { taskShape: 'rectangle', fill: { color: { type: 'theme' } }, stroke: { color: { type: 'theme' }, widthPx: 1 } }
@@ -681,7 +681,7 @@ test.describe('B7 -- opening files and the new-document question', () => {
     await page.mouse.move(VIEWPORT.width / 2, VIEWPORT.height / 2)
     await page.keyboard.press('n')
     await settle(page)
-    const askedAfterSave = (await page.locator('[data-role="Confirmation"]').count()) > 0
+    const askedAfterSave = (await page.locator('[data-role="Confirmation Message"]').count()) > 0
     if (askedAfterSave) {
       failures.push('item 5: N right after a save asks QN-5')
       await answerConfirmation(page, 'proceed')
@@ -692,7 +692,7 @@ test.describe('B7 -- opening files and the new-document question', () => {
     await page.mouse.move(VIEWPORT.width / 2, VIEWPORT.height / 2)
     await page.keyboard.press('n')
     await settle(page)
-    const askedAfterEdit = (await page.locator('[data-role="Confirmation"]').count()) > 0
+    const askedAfterEdit = (await page.locator('[data-role="Confirmation Message"]').count()) > 0
     if (!askedAfterEdit) failures.push('item 5: N after an edit does not ask QN-5')
     else await answerConfirmation(page, 'cancel')
     if ((await readDoc(page)).scheduleData.project['title'] !== 'Press unsaved edit') failures.push('item 5: the edited document did not stay after cancel')

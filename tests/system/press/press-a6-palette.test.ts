@@ -262,7 +262,7 @@ test('DFC-2260: while the Open As Dialog awaits, IC-41 is faint with the waterma
   const closed = [await attributeOf(`${PALETTE} [data-icon="IC-62"]`, 'data-enabled'), await attributeOf(`${PALETTE} [data-icon="IC-41"]`, 'data-enabled')]
   expect(closed, 'FR-029: nothing open, neither is faint').toEqual(['true', 'true'])
   await pressIn(PALETTE, 'IC-41')
-  test.info().annotations.push({ type: 'measured', description: `U-56 open, watermark shown: IC-41 enabled=${watermark}, pressed: ${JSON.stringify(afterWatermark)}; IC-62 enabled=${resource} (${afterResource}) (T-280 surface entrances today: ${surfaceEntrances.trim()}; the Resource List U-49 is a T-335 window, so the ledger's IC-62 half no longer stands); watermark hidden: IC-41 enabled=${watermarkHidden}; closed: ${closed.join('/')}; notice standing while U-56 waited: ${JSON.stringify(noticeWhileOpen)}; U-56 closed with its own IC-52 (OP-16 row 5). Difference Review (U-61) not pressed` })
+  test.info().annotations.push({ type: 'measured', description: `U-56 open, watermark shown: IC-41 enabled=${watermark}, pressed: ${JSON.stringify(afterWatermark)}; IC-62 enabled=${resource} (${afterResource}) (T-280 surface entrances today: ${surfaceEntrances.trim()}; the Resource List U-49 is a T-335 window, so the ledger's IC-62 half no longer stands); watermark hidden: IC-41 enabled=${watermarkHidden}; closed: ${closed.join('/')}; notice standing while U-56 waited: ${JSON.stringify(noticeWhileOpen)}; U-56 closed with its own IC-52 (OP-16 row 5). Difference Review Dialog (U-61) not pressed` })
 })
 
 // Spec: T-280, S-99g, SK-12, IC-41
@@ -333,13 +333,13 @@ test('DFC-1322: N and IC-98 start an empty document with no task; with nothing u
   await page.mouse.move(VIEWPORT.width / 2, VIEWPORT.height / 2)
   await page.keyboard.press('n')
   await settle(page)
-  const afterKey = { question: await page.locator('[data-role="Confirmation"]').count(), tasks: await tasksDrawn(), groups: await groupRows() }
+  const afterKey = { question: await page.locator('[data-role="Confirmation Message"]').count(), tasks: await tasksDrawn(), groups: await groupRows() }
   expect(afterKey, 'FR-095 / T-342: empty, one task group, IMPS-1054 asks nothing').toEqual({ question: 0, tasks: 0, groups: 1 })
   const name = 'Three-Year Product Plan.json'
   await openByDrop(page, name, readSample(name))
   expect(await tasksDrawn(), 'premise: a document with tasks again').toBeGreaterThan(0)
   await press(page, 'IC-98')
-  const afterEntrance = { question: await page.locator('[data-role="Confirmation"]').count(), tasks: await tasksDrawn(), groups: await groupRows() }
+  const afterEntrance = { question: await page.locator('[data-role="Confirmation Message"]').count(), tasks: await tasksDrawn(), groups: await groupRows() }
   expect(afterEntrance, 'FR-095: IC-98 takes the same road').toEqual({ question: 0, tasks: 0, groups: 1 })
   test.info().annotations.push({ type: 'measured', description: `N: ${JSON.stringify(afterKey)}; IC-98 after reopening the sample: ${JSON.stringify(afterEntrance)}` })
 })

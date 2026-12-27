@@ -81,7 +81,7 @@ test('DFC-1323: deleting every task group leaves one drawn task group with zoom 
   const before = await readDocument(page)
   const groupsBefore = before.scheduleData.taskGroups.length
   await press(page, 'IC-106')
-  const asked = await page.locator('[data-role="Confirmation"]').count()
+  const asked = await page.locator('[data-role="Confirmation Message"]').count()
   if (asked > 0) await answerConfirmation(page, 'proceed')
   const after = await readDocument(page)
   const drawn = await page.locator('[data-role="Task Group Title Tree"] [data-group-id]').evaluateAll((all) => all.map((one) => one.getAttribute('data-group-id')))
@@ -90,7 +90,7 @@ test('DFC-1323: deleting every task group leaves one drawn task group with zoom 
   await settle(page)
   const undone = (await readDocument(page)).scheduleData.taskGroups.length
   await press(page, 'IC-98')
-  if ((await page.locator('[data-role="Confirmation"]').count()) > 0) await answerConfirmation(page, 'proceed')
+  if ((await page.locator('[data-role="Confirmation Message"]').count()) > 0) await answerConfirmation(page, 'proceed')
   const fresh = await readDocument(page)
   const freshDrawn = await page.locator('[data-role="Task Group Title Tree"] [data-group-id]').evaluateAll((all) => all.map((one) => one.getAttribute('data-group-id')))
   test.info().annotations.push({ type: 'measured', description: `IC-106: question ${asked}; task groups ${groupsBefore} -> ${after.scheduleData.taskGroups.length}, drawn ${JSON.stringify(drawn)}; dayWidthPx ${String(before.documentSettings['dayWidthPx'])} -> ${String(after.documentSettings['dayWidthPx'])}, verticalZoom ${JSON.stringify(before.documentSettings['verticalZoom'])} -> ${JSON.stringify(after.documentSettings['verticalZoom'])}; Ctrl+Z -> ${undone} groups; IC-98: ${fresh.scheduleData.taskGroups.length} group, drawn ${JSON.stringify(freshDrawn)}, scrollPosition ${JSON.stringify(fresh.documentSettings['scrollPosition'] ?? null)}` })

@@ -124,10 +124,10 @@ async function openFile(page: Page, name: string, text: string): Promise<void> {
   if ((await page.locator('[data-role="Open As Dialog"]').count()) === 0) return
   await page.click('[data-role="Open As Dialog"] [data-icon="IC-71"]')
   await page.waitForFunction(
-    () => document.querySelector('[data-role="Open As Dialog"]') === null || document.querySelector('[data-role="Confirmation"] [data-confirmation-answer="proceed"]') !== null,
+    () => document.querySelector('[data-role="Open As Dialog"]') === null || document.querySelector('[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]') !== null,
   )
   await nextPaint(page)
-  const proceed = page.locator('[data-role="Confirmation"] [data-confirmation-answer="proceed"]')
+  const proceed = page.locator('[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]')
   if (await proceed.count()) {
     await proceed.click()
   }

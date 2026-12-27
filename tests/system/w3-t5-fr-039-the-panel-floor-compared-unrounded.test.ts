@@ -122,8 +122,8 @@ async function openByDrop(page: Page, text: string): Promise<void> {
     for (const type of ['dragenter', 'dragover', 'drop']) target.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: transfer }))
   }, text)
   // Why: a dropped GRS JSON opens as a replace without U-56 (OP-19); a question over unsaved edits may stand, read once it holds.
-  await settle(page, () => page.locator('[data-role="Confirmation"]').count())
-  if (await page.locator('[data-role="Confirmation"] [data-confirmation-answer="proceed"]').count()) await answerConfirmation(page, 'proceed')
+  await settle(page, () => page.locator('[data-role="Confirmation Message"]').count())
+  if (await page.locator('[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]').count()) await answerConfirmation(page, 'proceed')
   await settle(page)
 }
 

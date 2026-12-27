@@ -239,7 +239,7 @@ const ensureOpened = async (page: Page): Promise<string> => {
   const text = openedText()
   if ((await statusText(page)).name === OPENED_NAME) return text
   await dropFile(page, OPENED_NAME, text)
-  if (await page.locator('[data-role="Confirmation"] [data-confirmation-answer="proceed"]').count()) await answerConfirmation(page, 'proceed')
+  if (await page.locator('[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]').count()) await answerConfirmation(page, 'proceed')
   await expect.poll(async () => (await statusText(page)).name).toBe(OPENED_NAME)
   await settle(page)
   return text

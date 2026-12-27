@@ -92,7 +92,7 @@ async function withDifferenceReview(): Promise<PaletteStage> {
   first.name = 'Renamed by the import'
   await built.open(built.file('same.json', jsonBytes(renamed)))
   await built.press(OPEN_CHOOSER(), MERGE)
-  expect(built.surfaceName(), 'precondition: a matched Task asks first').toBe('Difference Review')
+  expect(built.surfaceName(), 'precondition: a matched Task asks first').toBe('Difference Review Dialog')
   return built
 }
 
@@ -146,7 +146,7 @@ describe('DFC-703 -- T-280 surfaceEntryPressed x open: the road surface that awa
     const built = await withDifferenceReview()
     await built.press(surfaceOfEntrance(EXPORT_ENTRANCE), EXPORT_ENTRANCE)
     expect(toldReasons(built.last())).not.toContain(REFUSAL)
-    expect(built.surfaceName()).toBe('Difference Review')
+    expect(built.surfaceName()).toBe('Difference Review Dialog')
   })
 
   it('U-54 stands: IC-62 opens a window and leaves the surface standing, telling nothing (CR-722 RO-1)', async () => {

@@ -158,7 +158,7 @@ test('DFC-696: a chosen row taken away by undo leaves the row selection, and red
 test('DFC-780: after saving, renaming a task marks the document unsaved, undo back to the saved document lowers the mark, and redo raises it again', async () => {
   test.setTimeout(120_000)
   await press(page, 'IC-98')
-  if ((await page.locator('[data-role="Confirmation"]').count()) > 0) await answerConfirmation(page, 'proceed')
+  if ((await page.locator('[data-role="Confirmation Message"]').count()) > 0) await answerConfirmation(page, 'proceed')
   const group = String((await readDocument(page)).scheduleData.taskGroups[0]?.['id'] ?? '')
   const made = await page.evaluate((group) => {
     const api = (window as any).grSchedulerAgentApi

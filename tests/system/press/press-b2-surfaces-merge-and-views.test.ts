@@ -27,10 +27,10 @@ const CANVAS = '[data-role="Schedule Canvas"]'
 const SAVE_AS = '[data-role="Save As Dialog"]'
 const OPEN_AS = '[data-role="Open As Dialog"]'
 const HELP = '[data-role="Help Window"]'
-const REVIEW = '[data-role="Difference Review"]'
+const REVIEW = '[data-role="Difference Review Dialog"]'
 const NOTICES = '[data-role="Notification Area"]'
-const IMPORT_REPORT = '[data-role="Import Report"]'
-const CONFIRMATION = '[data-role="Confirmation"]'
+const IMPORT_REPORT = '[data-role="Import Report Dialog"]'
+const CONFIRMATION = '[data-role="Confirmation Message"]'
 const TOOLTIP = '[data-role="Tooltip"]'
 
 const SMALL_XML = readSample('sample-small-website-renewal.en.xml')
@@ -332,7 +332,7 @@ test.describe('B2 merges, newer files and constants', () => {
       .filter((one) => one !== '')
 
   // Spec: FR-056, MG-7, MG-11, MG-14, RS-71, RS-72, RS-73, U-62, IC-95
-  test('DFC-1021: a second merge that lacks one task tells RS-71 and RS-72 with counts and names the missing task under RS-73 in the Import Report', async () => {
+  test('DFC-1021: a second merge that lacks one task tells RS-71 and RS-72 with counts and names the missing task under RS-73 in the Import Report Dialog', async () => {
     await openByDrop(page, 'small.json', smallJson)
     const full = JSON.parse(smallJson) as { scheduleData: { tasks: Array<Record<string, any>>; assignments?: Array<Record<string, any>> } }
     const parents = new Set(full.scheduleData.tasks.map((one) => one.parentTaskUid).filter((one) => one !== undefined))
@@ -343,7 +343,7 @@ test.describe('B2 merges, newer files and constants', () => {
     for (const [name, text] of [['first.json', smallJson], ['second.json', JSON.stringify(less)]] as const) {
       await clearNotices(page)
       await openWithIc1(page, name, text, 'IC-72')
-      await expect(page.locator(REVIEW), `premise: the Difference Review asks about ${name}`).toHaveCount(1)
+      await expect(page.locator(REVIEW), `premise: the Difference Review Dialog asks about ${name}`).toHaveCount(1)
       await page.click(icon('IC-95', REVIEW))
       await settle(page)
     }
@@ -354,7 +354,7 @@ test.describe('B2 merges, newer files and constants', () => {
     expect(lines, 'RS-72 is told').toContain(reasonOf('RS-72'))
     expect(countAfter(reasonOf('RS-72')), 'RS-72: one task was kept').toBe('1')
     const report = await page.locator(IMPORT_REPORT).innerText()
-    expect(report, 'MG-14: RS-73 in the Import Report').toContain(reasonOf('RS-73'))
+    expect(report, 'MG-14: RS-73 in the Import Report Dialog').toContain(reasonOf('RS-73'))
     expect(report.slice(report.indexOf(reasonOf('RS-73'))), 'MG-14: the missing task is named under RS-73').toContain(String(missing.name))
     await clearNotices(page)
   })

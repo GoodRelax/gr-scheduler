@@ -17,8 +17,8 @@ const OTHER = '+09:00'
 
 const NOTICES = '[data-role="Notification Area"]'
 const OPEN_AS = '[data-role="Open As Dialog"]'
-const CONFIRM = '[data-role="Confirmation"] [data-confirmation-answer="proceed"]'
-const REVIEW = '[data-role="Difference Review"]'
+const CONFIRM = '[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]'
+const REVIEW = '[data-role="Difference Review Dialog"]'
 
 let page: Page
 

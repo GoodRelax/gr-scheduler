@@ -219,7 +219,7 @@ SURFACE_ROW = re.compile(r'^\| (U-\d+[a-z]?) \|')
 SURFACE_HEADING_HOLDER = u'辞書の `surfaces`'
 
 # CR-915 (BGQA83 question 8, IMPS-2104, IMPS-2105): the head marks of a notice,
-# a line of the Import Report and a question. Table T-747 is the roster and the
+# a line of the Import Report Dialog and a question. Table T-747 is the roster and the
 # rule at once: a reason takes the mark of the topmost row that names the
 # reason or the reason's manner (table T-037), and the row on table T-234 marks
 # every question. ⭐ The dictionary holds only the NAME of each mark (the
@@ -540,7 +540,7 @@ DROP_CUE_PARTS = ('dropToOpen',)
 # KEYS, not words. A section of its own: the hint is a sentence.
 RELAY_CONNECTION_DIALOG_PARTS = ('title', 'addressLabel', 'addressHint',
                                  'connect', 'cancel')
-# CR-712: the note the Difference Review (U-61) always shows while it offers
+# CR-712: the note the Difference Review Dialog (U-61) always shows while it offers
 # "take in as a separate task" (MG-10 of table T-032). No table holds it as a
 # row, so it is HELD HERE, the same move as OPEN_CHOOSER_PARTS. KEYS, not words.
 # DFC-3773: originMatchNote is the line under a candidate that another incoming

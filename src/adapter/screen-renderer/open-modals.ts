@@ -69,7 +69,7 @@ const HELP_BLOCK_NOTES = displayWords.helpBlockNotes
 
 const WATERMARK_UNLOCK = 'Watermark Unlock'
 
-const DIFFERENCE_REVIEW = 'Difference Review'
+const DIFFERENCE_REVIEW = 'Difference Review Dialog'
 
 const RELAY_CONNECTION_DIALOG = 'GRS Relay Connection Dialog'
 
@@ -81,7 +81,7 @@ const RELAY_CONNECTION_ANSWER_PARTS: readonly (readonly [string, string])[] = [
   ['cancel', 'cancel'],
 ]
 
-const IMPORT_REPORT = 'Import Report'
+const IMPORT_REPORT = 'Import Report Dialog'
 
 const SURFACE_OF_ROW: ReadonlyMap<string, string> = new Map([
   ['U-54', EXPORT_CHOOSER],

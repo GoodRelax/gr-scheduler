@@ -32,7 +32,7 @@ THE LAYOUT IS FR-036'S OWN:
   - CR-635 (MUST NOT): the rows of table T-109 whose surfaces are only
     `Search Window`, `Delay Diagnosis Report`, `Properties Panel`,
     `Resource List`, `Holiday Settings`, `Open As Dialog` or
-    `Difference Review` (with or without `Help Window`; CR-665 added the
+    `Difference Review Dialog` (with or without `Help Window`; CR-665 added the
     last two), and IC-52, IC-53, IC-75 and IC-171 (CR-849), are left off the help -- the
     icons any other tool already teaches. CR-637 (MUST): an assignment
     whose entrance item is left off sits in `basics` instead (SK-8, whose
@@ -134,11 +134,11 @@ BLOCKS = (BASICS, BROWSER, TASK_GROUP_PANEL, APP_HEADER, COMMAND_PALETTE,
 SURFACE_BLOCKS = (TASK_GROUP_PANEL, APP_HEADER, COMMAND_PALETTE, PALETTE_CONTINUED)
 # CR-635 (FR-036, MUST NOT): a row of table T-109 whose surfaces are only these
 # (Help Window beside them or not) is left off the help, and so are the three
-# rows named on their own. CR-665 added Open As Dialog and Difference Review:
+# rows named on their own. CR-665 added Open As Dialog and Difference Review Dialog:
 # the user dropped the open detail to fit the help on one screen (JDG-1391).
 LEFT_OUT_SURFACES = ('Search Window', 'Delay Diagnosis Report', 'Properties Panel',
                      'Resource List', 'Holiday Settings',
-                     'Open As Dialog', 'Difference Review')
+                     'Open As Dialog', 'Difference Review Dialog')
 LEFT_OUT_ROWS = ('IC-52', 'IC-53', 'IC-75', 'IC-171')
 
 # FR-036 names these by id: shown, and the rest of table T-023 split into the

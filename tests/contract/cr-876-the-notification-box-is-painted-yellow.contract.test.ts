@@ -70,7 +70,7 @@ describe('CR-876 the notification box is painted yellow', () => {
   })
 
   // Spec: NT-10, U-61, U-62, S-148
-  it('Given Import Report or Difference Review shows a next step, Then its text stays on S-148, not S-643', () => {
+  it('Given Import Report Dialog or Difference Review Dialog shows a next step, Then its text stays on S-148, not S-643', () => {
     expect(STYLE.reportNextStep).toBe(`color:${PAINT.quiet};`)
     const modals = readFileSync(join(process.cwd(), 'src/framework/dom-screen-surface/open-modals-drawing.ts'), 'utf8')
     expect(modals).not.toContain('STYLE.noticeNextStep')

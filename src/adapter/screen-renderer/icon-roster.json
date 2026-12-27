@@ -1533,7 +1533,7 @@
   {
    "specTableRowId": "IC-95",
    "surfaces": [
-    "Difference Review"
+    "Difference Review Dialog"
    ],
    "group": null,
    "entryTo": "重複しているタスクを、開いたファイルの値でインポートする（表 T-032a の `MM-1`）",
@@ -1544,7 +1544,7 @@
   {
    "specTableRowId": "IC-96",
    "surfaces": [
-    "Difference Review"
+    "Difference Review Dialog"
    ],
    "group": null,
    "entryTo": "重複しているタスクを、別のものとして両方とも残す（表 T-032a の `MM-2`）",
@@ -1555,7 +1555,7 @@
   {
    "specTableRowId": "IC-97",
    "surfaces": [
-    "Difference Review"
+    "Difference Review Dialog"
    ],
    "group": null,
    "entryTo": "インポートをやめ、インポート前の状態へ戻す（表 T-032a の `MM-4`）。<br>⭐ バージョンが同じ文書の壊れた所を問うとき（`FR-382`）も、同じ入口でインポートをやめる",
@@ -1566,7 +1566,7 @@
   {
    "specTableRowId": "IC-170",
    "surfaces": [
-    "Difference Review"
+    "Difference Review Dialog"
    ],
    "group": null,
    "entryTo": "バージョンが同じ文書の壊れた所を捨てて、残りを開く（`FR-382`）。<br>⭐ 壊れた所を問うときだけ置き、合流で問うときは置かない —— そのときの面の入口は、この入口と `IC-97` の 2 つである（表 T-660 の `IMPS-2020`）",
@@ -1658,13 +1658,13 @@
   "U-51": "ScreenState",
   "U-53": "Tooltip",
   "U-54": "Save As Dialog",
-  "U-55": "Confirmation",
+  "U-55": "Confirmation Message",
   "U-56": "Open As Dialog",
   "U-58": "Opened File Name",
   "U-59": "File Saved At",
   "U-60": "Watermark Unlock",
-  "U-61": "Difference Review",
-  "U-62": "Import Report",
+  "U-61": "Difference Review Dialog",
+  "U-62": "Import Report Dialog",
   "U-57": "Notification Area",
   "U-63": "Deadline Mark",
   "U-64": "Search Window",

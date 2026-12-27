@@ -123,7 +123,7 @@ test('DFC-555: with two notices standing, pressing the OK of the older one remov
   await page.keyboard.press('Control+c')
   await page.keyboard.press('Delete')
   await settle(page)
-  if ((await page.locator('[data-role="Confirmation"]').count()) > 0) await answerConfirmation(page, 'proceed')
+  if ((await page.locator('[data-role="Confirmation Message"]').count()) > 0) await answerConfirmation(page, 'proceed')
   await page.keyboard.press('Control+v')
   await settle(page)
   const standing = await page.locator(AREA + ' [data-notice-box]').evaluateAll((all) => all.map((one) => one.getAttribute('data-notice-box') ?? ''))

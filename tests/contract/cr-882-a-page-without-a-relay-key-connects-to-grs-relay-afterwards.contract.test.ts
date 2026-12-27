@@ -40,7 +40,7 @@ import { reasonWords, shellStage, surfaceOfEntrance } from './cr-610-file-flow-s
 import { PAGE_AGENT_API_VERSION, RELAY_PAGE_VERSIONS, grsJsonVersionOfSchema } from './relay-page-versions'
 
 const RELAY_CONNECTION_DIALOG = 'GRS Relay Connection Dialog'
-const CONFIRMATION_SURFACE = 'Confirmation'
+const CONFIRMATION_SURFACE = 'Confirmation Message'
 const questionWords = (row: string): string =>
   (displayWords as unknown as { questions: readonly { specTableRowId: string; text: { ja: string } }[] }).questions.find((one) => one.specTableRowId === row)?.text.ja ?? row
 const DOCUMENT_SCHEMA = JSON.stringify({ title: 'test schema', 'x-grsChanges': [{ grsJsonVersion: '1.0.0' }] })

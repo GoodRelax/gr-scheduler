@@ -113,7 +113,7 @@ test('SCN-40 SCN-42 SCN-43 UC-011 save the document and hand it out (FR-096, FR-
     await press(page, 'IC-23')
     expect((await readDocument(page)).scheduleData.tasks.some((t) => t.name === 'Unsaved work')).toBe(true)
     await press(page, 'IC-98')
-    await expect(page.locator('[data-role="Confirmation"]')).toHaveCount(1)
+    await expect(page.locator('[data-role="Confirmation Message"]')).toHaveCount(1)
     await answerConfirmation(page, 'proceed')
     await settle(page)
     const doc = await readDocument(page)

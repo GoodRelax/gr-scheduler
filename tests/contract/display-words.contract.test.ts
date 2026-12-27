@@ -1787,7 +1787,7 @@ for (const entry of GENERATED['differenceReview'] ?? []) {
   drop(
     'differenceReview',
     keyOf('differenceReview', entry),
-    'its place is the separate-task note of the Difference Review (MG-10, U-61), which needs merge candidates no frame here builds',
+    'its place is the separate-task note of the Difference Review Dialog (MG-10, U-61), which needs merge candidates no frame here builds',
   )
 }
 

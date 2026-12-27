@@ -21,7 +21,7 @@ const WORDS = JSON.parse(readRepoFile(resolve('docs', 'spec', '_source', 'displa
 const RS_14_EN = WORDS.reasons.find((one) => one.specTableRowId === 'RS-14')?.text.en ?? ''
 
 const OPEN_CHOOSER = '[data-role="Open As Dialog"]'
-const CONFIRMATION = '[data-role="Confirmation"]'
+const CONFIRMATION = '[data-role="Confirmation Message"]'
 const CANVAS = '[data-role="Schedule Canvas"]'
 const NOTICES = '[data-role="Notification Area"]'
 const MSPDI_SAMPLE = resolve('docs', 'about', 'samples', 'sample-medium-sfa-webapp.en.xml')

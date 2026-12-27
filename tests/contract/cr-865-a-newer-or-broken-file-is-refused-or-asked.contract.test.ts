@@ -244,7 +244,7 @@ describe('FR-382 -- a same-version document with broken spots is read into a rep
   })
 })
 
-const DIFFERENCE_REVIEW = 'Difference Review'
+const DIFFERENCE_REVIEW = 'Difference Review Dialog'
 
 type BrokenSpotsModal = {
   readonly surface?: string
@@ -269,7 +269,7 @@ const modalOf = (built: ShellStage): BrokenSpotsModal | null => built.last().ope
 const taskUidsOf = (built: ShellStage): readonly number[] => (built.loop.document().scheduleData.tasks ?? []).map((one) => one.uid)
 
 // Spec: FR-382, IMPS-2014, IMPS-2015, IMPS-2016, IMPS-2017, IMPS-2020
-describe('FR-382 -- opening a same-version file with broken spots asks first, on the Difference Review', () => {
+describe('FR-382 -- opening a same-version file with broken spots asks first, on the Difference Review Dialog', () => {
   it('Given a broken same-version file When it is opened Then U-61 lists the column and the tasks to leave out before the open choice, with Open Anyway and Cancel Import only', async () => {
     const built = await shellStage()
     const { bytes, parent, child } = brokenFile()

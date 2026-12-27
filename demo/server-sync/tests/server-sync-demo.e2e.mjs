@@ -87,8 +87,8 @@ async function openedFileName(page) {
 
 // The answer GRS's own question gets when one shows (replace the unsaved document, or not).
 async function answerConfirmation(page, answer) {
-  const button = page.locator(`[data-role="Confirmation"] [data-confirmation-answer="${answer}"]`)
-  if (await button.count()) await pressCenter(page, `[data-role="Confirmation"] [data-confirmation-answer="${answer}"]`)
+  const button = page.locator(`[data-role="Confirmation Message"] [data-confirmation-answer="${answer}"]`)
+  if (await button.count()) await pressCenter(page, `[data-role="Confirmation Message"] [data-confirmation-answer="${answer}"]`)
 }
 
 async function pullFromServer(page, name) {
@@ -195,7 +195,7 @@ try {
   await openServerSave(page)
   check('the name box holds the opened file name', (await nameBox.inputValue()) === COPY, await nameBox.inputValue())
   await page.locator('[data-grs-demo="confirm"]').click()
-  check('the same name asks before overwriting, as on the PC', await isShown(page.locator('[data-role="Confirmation"]')))
+  check('the same name asks before overwriting, as on the PC', await isShown(page.locator('[data-role="Confirmation Message"]')))
   await answerConfirmation(page, 'proceed')
   check('Save under the same name updates it', await waitFor(async () => statSync(join(dataDir, COPY)).mtimeMs !== copyTime, 30_000, 'mtime'))
 
@@ -204,7 +204,7 @@ try {
   await openServerSave(page)
   await nameBox.fill(OTHER)
   await page.locator('[data-grs-demo="confirm"]').click()
-  const asked = await isShown(page.locator('[data-role="Confirmation"]'))
+  const asked = await isShown(page.locator('[data-role="Confirmation Message"]'))
   check('another document asks before overwriting', asked)
   await answerConfirmation(page, 'cancel')
   await page.waitForTimeout(1_500)

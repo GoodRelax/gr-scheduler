@@ -222,7 +222,7 @@ async function openTheApp(baseURL: string | undefined, locale?: string): Promise
 }
 
 const WATERMARK = '[data-role="Watermark"]'
-const CONFIRMATION = '[data-role="Confirmation"]'
+const CONFIRMATION = '[data-role="Confirmation Message"]'
 const ANSWER = '[data-confirmation-answer]'
 
 /** @purity non-pure */

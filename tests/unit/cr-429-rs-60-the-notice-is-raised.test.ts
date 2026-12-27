@@ -327,7 +327,7 @@ describe('RS-60 (T-233, MR-3, NT-5): the app raises the notice when an MSPDI imp
     const task = (loop.document().scheduleData.tasks ?? []).find((each) => each.uid === 2)
     expect(task?.name).toBe('Piers')
 
-    expect(rs60NoticeIn(screen.last().notices), 'CR-712: RS-60 is an Import Report line').toBeUndefined()
+    expect(rs60NoticeIn(screen.last().notices), 'CR-712: RS-60 is an Import Report Dialog line').toBeUndefined()
     const line = rs60LineIn(screen.last())
     expect(line?.text).toBe(reasonWordsOf(RS_60).text.ja)
     expect(line?.count).toBe(1)

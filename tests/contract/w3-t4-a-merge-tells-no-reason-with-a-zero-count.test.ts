@@ -68,9 +68,9 @@ describe(`MG-14 -- ${MG_14_NO_ZERO}`, () => {
     await built.open(built.file('same.json', jsonBytes(incoming)))
     await built.press(OPEN_CHOOSER(), 'IC-72')
     expect((built.last().openModal as { surface?: string } | null)?.surface, 'premise: a matched Task asks first (MG-8)').toBe(
-      'Difference Review',
+      'Difference Review Dialog',
     )
-    await built.press('Difference Review', 'IC-95')
+    await built.press('Difference Review Dialog', 'IC-95')
     expect((built.loop.document().scheduleData.tasks ?? []).map((one) => one.name), 'premise: the file value was taken').toEqual([
       'Renamed by the import',
     ])

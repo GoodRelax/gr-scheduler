@@ -55,8 +55,8 @@ test('DFC-1142: IC-4 with no baseline asks for the file and then draws the basel
     ;(window as unknown as { __grsNextOpen: unknown }).__grsNextOpen = { name: 'press-a2-baseline.json', text }
   }, startup)
   await press(page, 'IC-4')
-  if (await page.locator('[data-role="Confirmation"] [data-confirmation-answer="proceed"]').count()) {
-    await page.click('[data-role="Confirmation"] [data-confirmation-answer="proceed"]')
+  if (await page.locator('[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]').count()) {
+    await page.click('[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]')
     await settle(page)
   }
   const shown = await page.locator(OUTLINES).count()

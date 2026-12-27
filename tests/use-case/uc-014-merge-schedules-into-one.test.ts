@@ -6,12 +6,12 @@ test.use({ viewport: VIEWPORT, locale: 'en-US' })
 
 const ERP = 'sample-large-erp-program.ja.xml'
 const EDITED_UID = 2
-const REVIEW = '[data-role="Difference Review"]'
+const REVIEW = '[data-role="Difference Review Dialog"]'
 
 const NOTICES = '[data-role="Notification Area"] > *'
 
 // Spec: UZ-4, NT-8
-// Why: a notice stands in front of Difference Review; the ones a merge told are cleared before the next drop.
+// Why: a notice stands in front of Difference Review Dialog; the ones a merge told are cleared before the next drop.
 const clearNotices = async (page: Page): Promise<void> => {
   for (let i = 0; i < 20 && (await page.locator(NOTICES).count()) > 0; i++) {
     await page.keyboard.press('Escape')
@@ -70,7 +70,7 @@ test('SCN-39 SCN-53 SCN-55 SCN-56 UC-014 merge several schedules into one (FR-02
     expect(doc.scheduleData.tasks.length).toBe(taskCount)
     expect(doc.scheduleData.tasks.find((t) => t.uid === EDITED_UID)!.name).toBe(originalName)
     expect(doc.scheduleData.tasks.find((t) => t.uid === EDITED_UID)?.grs.importOrigin?.sourceTaskUid).toBe(EDITED_UID)
-    await expect.soft(page.locator('[data-role="Import Report"]')).not.toHaveText('')
+    await expect.soft(page.locator('[data-role="Import Report Dialog"]')).not.toHaveText('')
   })
 
   await test.step('SCN-56 UC-014.OK: stopping the import leaves the document exactly as before (IC-97, MM-4)', async () => {

@@ -52,10 +52,10 @@ const invariant = (id: string): Words => {
 }
 
 const NOTICES = '[data-role="Notification Area"]'
-const IMPORT_REPORT = '[data-role="Import Report"]'
+const IMPORT_REPORT = '[data-role="Import Report Dialog"]'
 const OPEN_AS = '[data-role="Open As Dialog"]'
-const CONFIRM = '[data-role="Confirmation"] [data-confirmation-answer="proceed"]'
-const REVIEW = '[data-role="Difference Review"]'
+const CONFIRM = '[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]'
+const REVIEW = '[data-role="Difference Review Dialog"]'
 const HOLIDAYS = '[data-role="Holiday Settings"]'
 
 let page: Page
@@ -66,7 +66,7 @@ let groupId: string
 const RECORDER = `(() => {
   window.__grsSeen = []
   const look = () => {
-    for (const selector of ['[data-role="Notification Area"]', '[data-role="Import Report"]']) {
+    for (const selector of ['[data-role="Notification Area"]', '[data-role="Import Report Dialog"]']) {
       const text = document.querySelector(selector)?.textContent ?? ''
       if (text !== '' && !window.__grsSeen.includes(text)) window.__grsSeen.push(text)
     }
@@ -332,12 +332,12 @@ test('DFC-3772: a file named plan.JSON (upper-case extension) opens as GRS JSON 
 })
 
 // Spec: FR-341, IMPS-934, IMPS-937, RS-50
-test('DFC-1795: a task whose start is an empty string is dropped, the rest is taken in and the Import Report names it', async () => {
+test('DFC-1795: a task whose start is an empty string is dropped, the rest is taken in and the Import Report Dialog names it', async () => {
   const d = documentWith([task(1, 'Empty start', '', '2026-04-10T17:00:00'), task(2, 'Kept task', '2026-04-06T08:00:00', '2026-04-10T17:00:00')])
   await openFile('press-1795.json', JSON.stringify(d))
   expect(await taskNames(), 'FR-341: the document was not taken in without the dropped row').toEqual(['Kept task'])
   const report = await page.locator(IMPORT_REPORT).innerText().catch(() => '')
-  expect(report, `IMPS-937: the Import Report does not tell RS-50; shown: ${report.slice(0, 300)}`).toContain(reason('RS-50').text.en)
+  expect(report, `IMPS-937: the Import Report Dialog does not tell RS-50; shown: ${report.slice(0, 300)}`).toContain(reason('RS-50').text.en)
   expect(report, 'IMPS-937: the dropped task is not named').toContain('Empty start')
 })
 

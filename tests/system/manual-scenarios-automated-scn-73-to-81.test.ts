@@ -117,7 +117,7 @@ test('SCN-77 UC-018 a leader tip pulled and released where it was leaves no unsa
   await page.keyboard.press('Escape')
   await settle(page)
   await press(page, 'IC-98')
-  await expect(page.locator('[data-role="Confirmation"]'), 'no question whether to close the document').toHaveCount(0)
+  await expect(page.locator('[data-role="Confirmation Message"]'), 'no question whether to close the document').toHaveCount(0)
   expect((await readDocument(page)).scheduleData.commentBoxes ?? [], 'the new document is shown').toHaveLength(0)
 })
 

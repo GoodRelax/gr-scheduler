@@ -20,7 +20,7 @@ const FILE_NAME = '[data-role="Opened File Name"]'
 const FILE_SAVED_AT = '[data-role="File Saved At"]'
 const OPEN_AS = '[data-role="Open As Dialog"]'
 const SAVE_AS = '[data-role="Save As Dialog"]'
-const CONFIRMATION = '[data-role="Confirmation"]'
+const CONFIRMATION = '[data-role="Confirmation Message"]'
 const PANEL_DIVIDER = '[data-role="Panel Divider"]'
 
 // Spec: HS-1, HS-2, HS-3
@@ -187,8 +187,8 @@ test.describe('B2 the header file status and the save target', () => {
     const shownBefore = await header(page)
     const asks = (await pickerAsks(page)).length
     await openWithIc1(page, 'merged-in.json', smallJson, 'IC-72')
-    if (await page.locator('[data-role="Difference Review"]').count()) {
-      await page.click(icon('IC-95', '[data-role="Difference Review"]'))
+    if (await page.locator('[data-role="Difference Review Dialog"]').count()) {
+      await page.click(icon('IC-95', '[data-role="Difference Review Dialog"]'))
       await settle(page)
     }
     await page.keyboard.press('Escape')

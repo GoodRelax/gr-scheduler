@@ -555,14 +555,14 @@ export type OpenModal =
   | WatermarkUnlockModal
   | RelayConnectionModal
   | (OpenSurface & {
-      readonly surface: 'Difference Review'
+      readonly surface: 'Difference Review Dialog'
       readonly candidates: readonly DifferenceReviewLine[]
       readonly unreadColumns: readonly string[]
       readonly brokenSpots: BrokenSpotsWords | null
       readonly separateNote: string
     })
   | (OpenSurface & HeadMarked & {
-      readonly surface: 'Import Report'
+      readonly surface: 'Import Report Dialog'
       readonly droppedTaskNames: readonly (string | null)[]
       readonly text: string
       readonly nextStep: string

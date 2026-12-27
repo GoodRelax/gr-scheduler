@@ -8,7 +8,7 @@ import { documentOf, groupId, pressRowEntrance } from './t-258-stage'
 
 test.use({ viewport: VIEWPORT })
 
-const CONFIRMATION = '[data-role="Confirmation"]'
+const CONFIRMATION = '[data-role="Confirmation Message"]'
 // Spec: S-242
 const RULE_PX = Number(/\d+(?:\.\d+)?/.exec(bare(specTable('T-206').rows.find((one) => one.id === 'S-242')?.cells[1] ?? ''))?.[0] ?? NaN)
 // Spec: IC-82

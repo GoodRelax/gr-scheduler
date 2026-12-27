@@ -273,7 +273,7 @@ interface ReportLineShape {
 }
 
 // Spec: IMPS-2110, MG-15, U-62
-// Why: the Import Report line of RS-112 or RS-113 holds its count inside the words, so the count is not drawn again after them.
+// Why: the Import Report Dialog line of RS-112 or RS-113 holds its count inside the words, so the count is not drawn again after them.
 /** @purity pure */
 export function offsetDateLineNamed<T extends ReportLineShape>(
   line: T,

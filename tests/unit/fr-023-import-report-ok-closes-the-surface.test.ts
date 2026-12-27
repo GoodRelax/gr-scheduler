@@ -1,4 +1,4 @@
-// Unit tests: a press on the one Import Report entrance closes its surface.
+// Unit tests: a press on the one Import Report Dialog entrance closes its surface.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
@@ -232,7 +232,7 @@ function readPartAt(
 }
 
 // Spec: FR-023, U-62, RS-50, S-99g, IN-4
-describe('FR-023 -- a press on U-62 `Import Report`\'s one entrance', () => {
+describe('FR-023 -- a press on U-62 `Import Report Dialog`\'s one entrance', () => {
   it("FR-023 (MUST) still sends U-62's sentence to table T-233's RS-50", () => {
     // Why: the cases below rest on RS-50; if the row moved they would assert nothing.
     expect(RS_50, 'table T-233 no longer has row RS-50').not.toBeUndefined()
