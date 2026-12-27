@@ -13,11 +13,13 @@ import {
   type SessionEvent,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import {
+  assertNever,
+  NO_EFFECTS,
   stepByTable,
   transitionCellOf,
+  unchanged,
   type TableParts,
-} from '../../src/use-case/advance-screen-session/step-by-table'
-import { assertNever, NO_EFFECTS, unchanged } from '../../src/use-case/advance-screen-session/session-step'
+} from '../../src/use-case/step-by-table/step-by-table'
 import { bare, specTable, unbroken } from './spec-table'
 import { readStateMachineView } from './state-machine-manuscript'
 

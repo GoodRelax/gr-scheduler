@@ -4,8 +4,7 @@
 // @purity    pure
 // Generated region below the effect type: docs/spec/_source/state-machines.json. Do not edit by hand; npm run gen.
 
-import type { Step } from './session-step'
-import { regionTable, stepByTable, type EffectBuilders } from './step-by-table'
+import { regionTable, stepByTable, type EffectBuilders, type Step } from '../step-by-table/step-by-table'
 
 export type InteractionRecordValuesEffect =
   | { readonly type: Exclude<InteractionRecordValuesEffectName, 'raiseNotice'> }
@@ -47,7 +46,7 @@ const INTERACTION_RECORD_VALUES_INITIAL_AXES: InteractionRecordValuesAxes = {
   currentInteractionRecordingState: interactionRecordingStateMachine.initial,
 }
 
-const REGION_TABLE = regionTable<InteractionRecordValues, InteractionRecordValuesEvent, InteractionRecordValuesEffect, never>({
+const REGION_TABLE = regionTable<InteractionRecordValues, InteractionRecordValuesEvent, InteractionRecordValuesEffect, never, InteractionRecordValuesTableParts>({
   machines: [
     {
       name: 'interactionRecordingStateMachine',

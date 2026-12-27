@@ -4,8 +4,7 @@
 // @purity    pure
 // Generated region below the carried-value types: docs/spec/_source/state-machines.json. Do not edit by hand; npm run gen.
 
-import type { Step } from './session-step'
-import { regionTable, stepByTable, type EffectBuilders } from './step-by-table'
+import { regionTable, stepByTable, type EffectBuilders, type Step } from '../step-by-table/step-by-table'
 
 // Why: the rows asked for focus; an edited field may name any editable row (IF-9), so carried rows are strings.
 export type FieldEntryFieldRow = 'PR-1' | 'AT-53' | 'PR-16' | 'PR-21' | 'PR-22' | 'U-27'
@@ -114,7 +113,7 @@ const FIELD_ENTRY_VALUES_GUARDS = {
     event.fieldRow === 'PR-1',
 }
 
-const REGION_TABLE = regionTable<FieldEntryValues, FieldEntryValuesEvent, FieldEntryValuesEffect, FieldEntryValuesGuardName>({
+const REGION_TABLE = regionTable<FieldEntryValues, FieldEntryValuesEvent, FieldEntryValuesEffect, FieldEntryValuesGuardName, FieldEntryValuesTableParts>({
   machines: [
     {
       name: 'createdTaskNamingStateMachine',
@@ -251,6 +250,7 @@ const FIELD_ENTRY_PARTS: FieldEntryValuesTableParts = {
     'createdTaskNamingStateMachine.namingCreatedTask': (values, event) => {
       const naming = values.currentCreatedTaskNamingState
       if (event.type === 'creationLanded') return { createdTaskUid: (event.created as FieldEntryCreatedTask).uid }
+      // Why: idle never reaches this cell (fieldEditBegan has a row only from createdNameEnded); the 0 only satisfies the type.
       return { createdTaskUid: naming.kind === 'idle' ? 0 : naming.createdTaskUid }
     },
     // Why: a landed creation asks for the name field of what it made; a focus asked names its own row.
