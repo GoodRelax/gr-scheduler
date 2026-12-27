@@ -180,7 +180,7 @@ describe('AM-33 closeWindow -- closes the report window or the properties panel 
     expect(state.document).toBe(held)
   })
 
-  it.each([['somethingElse'], [''], [null], [3]])('a bad which (%j) is malformedRequest and the seam is not called', (which) => {
+  it.each([['somethingElse'], [''], [null], [3], ['searchWindow'], ['resourceListWindow']])('a bad which (%j) is malformedRequest and the seam is not called', (which) => {
     const state = stateOf(ONE_PARENT())
     const close = vi.fn()
 

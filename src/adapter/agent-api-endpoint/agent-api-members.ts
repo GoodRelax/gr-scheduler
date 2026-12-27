@@ -42,7 +42,6 @@ import {
 } from '../../use-case/apply-document-change/apply-document-change'
 import {
   settingsOf,
-  TABLE_WINDOW_NAMES,
   tableWindowOf,
   type CommandRefusal,
   type InvariantRefusal,
@@ -835,14 +834,15 @@ function runDelayDiagnosisThrough(wiring: AgentApiWiring): WriteOutcome {
   return screenActionThrough(wiring, 'runDelayDiagnosis', wiring.runDelayDiagnosis, 'the wiring carries no Delay Diagnosis window')
 }
 
-const CLOSABLE_TABLE_WINDOWS: readonly unknown[] = TABLE_WINDOW_NAMES
+// Why: closeWindow closes the Delay Diagnosis Report window alone (AM-33); the other table window names are not its to close.
+const CLOSABLE_TABLE_WINDOWS: readonly TableWindowName[] = ['delayDiagnosisReportWindow']
 
 // Spec: AM-33, RW-1, IC-52
 /** @purity non-pure */
 function closeWindowThrough(wiring: AgentApiWiring, tableWindow: unknown): WriteOutcome {
-  if (!CLOSABLE_TABLE_WINDOWS.includes(tableWindow)) {
+  if (!CLOSABLE_TABLE_WINDOWS.includes(tableWindow as TableWindowName)) {
     const snapshot = wiring.source.readSnapshot()
-    const message = "tableWindow is 'searchWindow', 'delayDiagnosisReportWindow' or 'resourceListWindow'"
+    const message = "tableWindow is 'delayDiagnosisReportWindow'"
     return { isAccepted: false, refusal: { ...agentRefusal('closeWindow', 'malformedRequest', snapshot, message, []), jsonPointer: '/tableWindow' } }
   }
   const close = wiring.closeWindow
