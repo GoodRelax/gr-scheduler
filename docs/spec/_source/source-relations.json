@@ -212,12 +212,12 @@
    "to": "docs/spec/_source/notice-reasons.json",
    "family": "RS",
    "fields": {
-    "specTableRowId": 94
+    "specTableRowId": 95
    },
    "prefixes": [
     "RS"
    ],
-   "count": 94
+   "count": 95
   },
   {
    "from": "docs/spec/_source/display-words.json",
@@ -280,12 +280,12 @@
    "to": "docs/spec/01-04-requirements.md",
    "family": "rows",
    "fields": {
-    "manner": 100
+    "manner": 101
    },
    "prefixes": [
     "NT"
    ],
-   "count": 100
+   "count": 101
   },
   {
    "from": "docs/spec/_source/notice-reasons.json",
@@ -1021,7 +1021,7 @@
   {
    "from": "docs/spec/_source/glossary-tables.json",
    "to": "docs/spec/_source/notice-reasons.json",
-   "count": 23
+   "count": 25
   },
   {
    "from": "docs/spec/_source/glossary-tables.json",
@@ -1121,7 +1121,7 @@
   {
    "from": "docs/spec/_source/notice-reasons.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 185
+   "count": 196
   },
   {
    "from": "docs/spec/_source/notice-reasons.json",
@@ -1361,7 +1361,7 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 139
+   "count": 142
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1391,7 +1391,7 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/_source/notice-reasons.json",
-   "count": 57
+   "count": 58
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1687,7 +1687,7 @@
    "LM": 26,
    "LP": 8,
    "MC": 14,
-   "MG": 17,
+   "MG": 18,
    "MH": 5,
    "MK": 17,
    "MM": 4,
@@ -1838,7 +1838,7 @@
   },
   "docs/spec/_source/notice-reasons.json": {
    "QN": 17,
-   "RS": 99
+   "RS": 100
   },
   "docs/spec/_source/property-items.json": {
    "PR": 50

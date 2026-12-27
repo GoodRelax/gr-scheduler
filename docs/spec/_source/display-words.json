@@ -3905,6 +3905,17 @@
    }
   },
   {
+   "specTableRowId": "RS-115",
+   "text": {
+    "ja": "取り込んだ文書と値が違っていた {items} は、開いている文書の値のままにしました",
+    "en": "GRS kept the values of the open document for {items}, which held other values in the imported document."
+   },
+   "nextStep": {
+    "ja": "取り込んだ文書の値を使うときは、文書設定の「文書情報」で直してください。取り込んだファイルは変わりません",
+    "en": "To use the values of the imported document, edit the values under Document Information in Document Settings. The imported file does not change."
+   }
+  },
+  {
    "specTableRowId": "RS-74",
    "text": {
     "ja": "確認の問いが答えを待っている最中なので、この変更は適用できません",
