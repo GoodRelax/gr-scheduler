@@ -1,0 +1,46 @@
+old	new	how	ruling	note
+documentOpenLanded	documentOpenApplied	whole	BGQA119-Q1 BGQA119-Q4	sense (1) of CR-930 section 5.1; event of state-machines.json (fileFlow); GRS applied the opened document
+newDocumentLanded	newDocumentApplied	whole	BGQA119-Q1 BGQA119-Q4	sense (1) of CR-930 section 5.1; event (fileFlow)
+documentEditLanded	documentEditApplied	whole	BGQA119-Q1 BGQA119-Q4	sense (1) of CR-930 section 5.1; event (fileFlow / unsavedEdits / agentApi / interactionRecord)
+creationLanded	creationApplied	whole	BGQA119-Q1 BGQA119-Q4	sense (1) of CR-930 section 5.1; event (fieldEntry)
+timeShiftLanded	timeShiftApplied	whole	BGQA119-Q1 BGQA119-Q4	sense (1) of CR-930 section 5.1; event (screenValues)
+wholeScheduleShiftLanded	wholeScheduleShiftApplied	whole	BGQA119-Q1 BGQA119-Q4	sense (1) of CR-930 section 5.1; event (screenValues)
+DOCUMENT_EDIT_LANDED	DOCUMENT_EDIT_APPLIED	whole	BGQA119-Q1 BGQA119-Q4	sense (1) of CR-930 section 5.1; constant of the event
+TIME_SHIFT_LANDED	TIME_SHIFT_APPLIED	whole	BGQA119-Q1 BGQA119-Q4	sense (1) of CR-930 section 5.1; constant of the event
+WHOLE_SCHEDULE_SHIFT_LANDED	WHOLE_SCHEDULE_SHIFT_APPLIED	whole	BGQA119-Q1 BGQA119-Q4	sense (1) of CR-930 section 5.1; constant of the event
+creationLandingOf	creationAppliedOf	whole	BGQA119-Q1 BGQA119-Q4	sense (1) of CR-930 section 5.1; builds the creationApplied event
+startupReadingLanded	startupReadingApplied	whole	BGQA119-Q1 BGQA119-Q4	sense (1) of CR-930 section 5.1; builds documentOpenApplied for the startup reading (OP-14)
+LANDING_OF_REPLACEMENT_ROW	APPLIED_EVENT_OF_REPLACEMENT_ROW	whole	BGQA119-Q1 BGQA119-Q4	sense (1) of CR-930 section 5.1; replacement row -> the applied event
+landingOfReplacement	appliedEventOfReplacement	whole	BGQA119-Q1 BGQA119-Q4	sense (1) of CR-930 section 5.1; replacement row -> the applied event
+ImportLanding	ImportApplied	whole	BGQA119-Q1 BGQA119-Q4	sense (1) of CR-930 section 5.1; true, false or { applied: false, refusals }; the field landed of the object is renamed by hand to applied (agent-api-members.ts:126-128 and its readers)
+importLandingOutcome	importAppliedOutcome	whole	BGQA119-Q1 BGQA119-Q4	sense (1) of CR-930 section 5.1; ImportApplied -> WriteOutcome
+landDelayFixes	applyDelayFixes	whole	BGQA119-Q1 BGQA119-Q4	sense (1) of CR-930 section 5.1; applies the chosen fix proposals to the document (AM-32); no collision with applyFixProposals (Agent API member)
+landImportedDocument	applyImportedDocument	whole	BGQA119-Q1 BGQA119-Q4	sense (1) of CR-930 section 5.1; PR 235 (CR-927)
+landMergedDocument	applyMergedDocument	whole	BGQA119-Q1 BGQA119-Q4	sense (1) of CR-930 section 5.1; PR 235 (CR-927)
+landOpenedDocument	applyOpenedDocument	whole	BGQA119-Q1 BGQA119-Q4	sense (1) of CR-930 section 5.1; 
+landReplacedDocument	applyReplacedDocument	whole	BGQA119-Q1 BGQA119-Q4	sense (1) of CR-930 section 5.1; PR 235 (CR-927)
+LandingReading	ApplyingReading	whole	BGQA119-Q1 BGQA119-Q4	sense (1) of CR-930 section 5.1; PR 219 / PR 243: the reading of the file that rides to the apply
+landingReadingOf	applyingReadingOf	whole	BGQA119-Q1 BGQA119-Q4	sense (1) of CR-930 section 5.1; 
+LandedFixBundle	AppliedFixBundle	whole	BGQA119-Q1 BGQA119-Q4	sense (1) of CR-930 section 5.1; 
+LandedFixRows	AppliedFixRows	whole	BGQA119-Q1 BGQA119-Q4	sense (1) of CR-930 section 5.1; 
+convertedAsLanding	convertedForApplying	whole	BGQA119-Q1 BGQA119-Q4	sense (1) of CR-930 section 5.1; converted once, after the choice, to the document GRS applies the import to
+LandingChoice	ApplyChoice	whole	BGQA119-Q1 BGQA119-Q4	sense (1) of CR-930 section 5.1; replace | merge | baseline
+LandingPlaces	AppliedPlaces	whole	BGQA119-Q1 BGQA119-Q4	sense (1) of CR-930 section 5.1; which date places of the import enter the document
+isEveryPlaceLanding	isEveryPlaceApplied	whole	BGQA119-Q1 BGQA119-Q4	sense (1) of CR-930 section 5.1; 
+landingPlacesOf	appliedPlacesOf	whole	BGQA119-Q1 BGQA119-Q4	sense (1) of CR-930 section 5.1; 
+U_62_ONCE_ON_LANDING	U_62_ONCE_ON_APPLYING	whole	BGQA119-Q1 BGQA119-Q4	sense (1) of CR-930 section 5.1; test constant quoting the U-62 sentence
+historyLanded	historyApplied	whole	BGQA119-Q1 BGQA119-Q4	sense (1) of CR-930 section 5.1; test local (cr-922)
+landedContents	appliedContents	whole	BGQA119-Q1 BGQA119-Q4	sense (1) of CR-930 section 5.1; test local (uf-8-9)
+_landedStamp	_appliedStamp	whole	BGQA119-Q1 BGQA119-Q4	sense (1) of CR-930 section 5.1; test local (uf-8-9)
+PasteLanding	PastePlacement	whole	BGQA119-Q1 BGQA119-Q4	sense (3) of CR-930 section 5.1; type of the placement field of pasteTasks (document-commands.json:98 and :555); the field placement is already the ruled name (JDG-3781)
+TaskGroupGrabLanding	TaskGroupGrabPlacement	whole	BGQA119-Q1 BGQA119-Q4	sense (3) of CR-930 section 5.1; where a grabbed task group is put
+taskGroupGrabLandingAt	taskGroupGrabPlacementAt	whole	BGQA119-Q1 BGQA119-Q4	sense (3) of CR-930 section 5.1; 
+landedCopyOf	placedCopyOf	whole	BGQA119-Q1 BGQA119-Q4	sense (3) of CR-930 section 5.1; 
+landCopyDrag	placeCopyDrag	whole	BGQA119-Q1 BGQA119-Q4	sense (3) of CR-930 section 5.1; 
+landingAt	grabPlacementAt	whole	BGQA119-Q1 BGQA119-Q4	sense (3) of CR-930 section 5.1; test helper of the task group grab (cr-772 / cr-774 / cr-789 stages)
+shallowLanding	shallowPlacement	whole	BGQA119-Q1 BGQA119-Q4	sense (3) of CR-930 section 5.1; test local (cr-789)
+QUARTER_HOUR_LANDING	QUARTER_HOUR_PLACEMENT	whole	BGQA119-Q1 BGQA119-Q4	sense (3) of CR-930 section 5.1; test constant (cr-775)
+MILESTONE_LANDS_ON_THE_PRESSED_POINT	MILESTONE_IS_PLACED_ON_THE_PRESSED_POINT	whole	BGQA119-Q1 BGQA119-Q4	sense (3) of CR-930 section 5.1; test constant (fr-001-fr-083)
+EDIT_PERMISSION_LANDS_ON_CHOSEN_TASK_GROUP	EDIT_PERMISSION_FOLLOWS_THE_CHOSEN_TASK_GROUP	whole	BGQA119-Q1 BGQA119-Q4	sense (3) of CR-930 section 5.1; test constant (e24)
+landedFit	reachedFit	whole	BGQA119-Q1 BGQA119-Q4	sense (4) of CR-930 section 5.1; the fit the search reaches (IMPS-804)
+fitOfLanded	fitOfReached	whole	BGQA119-Q1 BGQA119-Q4	sense (4) of CR-930 section 5.1; 

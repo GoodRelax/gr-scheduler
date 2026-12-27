@@ -98,7 +98,8 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   'RS-22': '8120989cc9156d3d',
   'RS-23': 'b9fa9d67de247443',
   'RS-24': '83f2b05f0b1cb967',
-  'RS-25': '56af1d83fa483679',
+  // Why: CR-930 (BGQA116 Q6 = a) -- the next step names a file that GRS saved, read again with the scene (2026-12-27).
+  'RS-25': 'a5fb832677771260',
   'RS-26': 'f8f13fa97c1a8428',
   'RS-27': '7a4807635a3c5108',
   'RS-28': '410c36cdf0ddf0de',
@@ -165,7 +166,8 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   // re-read with its scene when the scene row moved to IMPS-2022 at integration (CR-866 holds IMPS-2021).
   'RS-96': 'dabf97be40b39762',
   'RS-97': '01a583f5534e7aa0',
-  'RS-98': '3525f342e46f4e4a',
+  // Why: CR-930 (BGQA119 Q3 notice, JDG-4519) -- the Japanese words say inpooto (import) in place of torikomi, read again with the scene (2026-12-27).
+  'RS-98': '9a0c0865c35c915b',
   // Why: CR-882 -- words of BGQA43 Q6 = a (RS-99), BGQA49 Q1-3, BGQA51, BGQA52 and BGQA53 (RS-100, and RS-92 private window), read with their scenes (2026-12-12).
   'RS-99': 'b5c80ed773f2cb79',
   // Why: BGQA57 Q7-1 and Q7-2 = a -- step 1 names the browser's on-screen permission "Apps on device" and the scene names it beside Local Network Access in the ruling's words, read together (2026-12-13).
@@ -182,17 +184,20 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   // Why: CR-920 -- words of BGQA101 Q1 = a (RS-109, an MSPDI value outside the schema set) and Q2 = a (RS-110,
   // the leader lines removed), read with their scenes (2026-12-26).
   // Why: BGQA110 Q1 = a -- RS-109 names the file and the value in place of 3 pronouns, read again (2026-12-27).
-  'RS-109': 'ccbadcd68cc572eb',
+  // Why: CR-930 (BGQA119 Q3 notice, JDG-4519) -- the Japanese words say inpooto (import) in place of torikomi, read again with the scene (2026-12-27).
+  'RS-109': '0ca1a865b84684fb',
   'RS-110': '24214d5f5a29f2c8',
   // Why: CR-923 / BGQA107 question 1 (a): the scene of IMPS-2117 and the words of table B were read together.
   'RS-114': '3598e93cc540915d',
   // Why: CR-920 -- words of BGQA111 Q4 as BGQA112 recommends them (RS-112 tells the date-times whose offset or fraction
   // was removed on any import, RS-113 the times converted from an imported document's time zone), read with their scenes.
   'RS-112': 'd3667f129b937105',
-  'RS-113': '03612f19d3489ece',
+  // Why: CR-930 (BGQA119 Q3 notice, JDG-4519) -- the Japanese words say inpooto (import) in place of torikomi, read again with the scene (2026-12-27).
+  'RS-113': '2b325fb527d5222b',
   // Why: CR-924 -- the words of BGQA113 Q2 = a for RS-115 (the profile items of the open document kept on a merge,
   // MG-4; PF-7 and PF-9 are not told), read with its scene (2026-12-27).
-  'RS-115': '04e5310e28eff551',
+  // Why: CR-930 (BGQA119 Q3 notice, JDG-4519) -- the Japanese words say inpooto (import) in place of torikomi, read again with the scene (2026-12-27).
+  'RS-115': '2ebbcafa81124046',
 }
 
 const fingerprintOf = (specTableRowId: string): string => {
