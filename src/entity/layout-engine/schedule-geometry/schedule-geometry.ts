@@ -28,6 +28,8 @@ import {
   type Task,
   type TaskGroup,
   type WorkingCalendar,
+  startSideDayOf,
+  finishSideDayOf,
 } from '../../document-model/schedule/schedule'
 import { taskUidsIn, type Selection } from '../../document-model/selection/selection'
 import {
@@ -513,8 +515,8 @@ function climbOf(own: TaskGroup, reading: EndReading): Climb | null {
 /** @purity pure */
 function lodEndOf(task: Task, reading: EndReading): DependencyEndGeometry | null {
   const { layout } = reading.inputs
-  const start = dayOf(task.start)
-  const finish = dayOf(task.finish)
+  const start = startSideDayOf(task, task.start)
+  const finish = finishSideDayOf(task.finish)
   const taskGroupId = reading.groupOfTask.get(task.uid)
   const own = taskGroupId === undefined ? undefined : reading.groupById.get(taskGroupId)
   if (start === null || finish === null || own === undefined || layout.stackSafetyCapReached !== null) return null
@@ -536,8 +538,8 @@ function lodEndOf(task: Task, reading: EndReading): DependencyEndGeometry | null
 function unparentedEndOf(task: Task, own: TaskGroup, climb: Climb, reading: EndReading): DependencyEndGeometry | null {
   const shown = reading.inputs.layout.shownTaskUids
   const isFiltered = shown !== undefined && shown !== null && !shown.has(task.uid)
-  const start = dayOf(task.start)
-  const finish = dayOf(task.finish)
+  const start = startSideDayOf(task, task.start)
+  const finish = finishSideDayOf(task.finish)
   // Why: the root holds no show mode, so a head Collapse Below leaves top-level hiddenUntilZoomIn ends, folded ones here.
   if (!(climb.isFolded || isFiltered) || start === null || finish === null) return null
   const place: EndPlace = { kind: 'standing', start, finish, underTaskGroupAt: unhiddenUnderOf(own, reading) }
@@ -549,8 +551,8 @@ function unparentedEndOf(task: Task, own: TaskGroup, climb: Climb, reading: EndR
 /** @purity pure */
 function filteredEndOf(task: Task, own: TaskGroup, taskGroup: TaskGroupPlacement, reading: EndReading): DependencyEndGeometry | null {
   const shown = reading.inputs.layout.shownTaskUids
-  const start = dayOf(task.start)
-  const finish = dayOf(task.finish)
+  const start = startSideDayOf(task, task.start)
+  const finish = finishSideDayOf(task.finish)
   if (shown === undefined || shown === null || shown.has(task.uid) || start === null || finish === null) return null
   const place: EndPlace = { kind: 'standing', start, finish, underTaskGroupAt: standingUnderOf(taskGroup, reading) }
   return endOf(reading, task.uid, place, { taskGroupId: own.id, unplacedTaskGroupDepth: null, foldedRowId: null })
@@ -600,7 +602,7 @@ function planExtentOf(placed: TaskPlacement, settings: DrawnSettings): { readonl
 /** @purity pure */
 function baselineEdgeXOf(text: string | null, side: DateTimeSide, reading: DateTimeSide,
                          inputs: GeometryInputs, onSide: InstantOnSide): number | null {
-  const edge = edgeInstantOf(text, side, () => onSide(text, reading), isTimeOfDayVisibleOf(inputs.settings), dayOf)
+  const edge = edgeInstantOf(text, side, () => onSide(text, reading), isTimeOfDayVisibleOf(inputs.settings), dayOf, reading)
   return edge === null ? null : xOfInstant(inputs.layout, edge)
 }
 
@@ -691,7 +693,7 @@ export function scheduleGeometryOf(
     settings,
     within: workingCalendarOf(schedule),
     taskByUid: new Map((schedule.tasks ?? []).map((one) => [one.uid, one])),
-    statusDate: dayOf(schedule.project?.statusDate),
+    statusDate: finishSideDayOf(schedule.project?.statusDate),
     statusInstant: instantOf(schedule.project?.statusDate),
     isPlanVisible: isCanvasElementVisible(settings, 'isPlanBarVisible'),
     isActualVisible: isCanvasElementVisible(settings, 'isActualBarVisible'),

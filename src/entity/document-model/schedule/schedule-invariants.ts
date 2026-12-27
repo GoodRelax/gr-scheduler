@@ -10,7 +10,7 @@ import {
   type DocumentSettings,
   type SettingsBoundToken,
 } from '../document-settings/document-settings'
-import { compareDays, dayOf, instantOf, serial, type CalendarDay } from './calendar-day'
+import { compareDays, dayOf, instantOf, serial, type CalendarDay, startSideDayOf, finishSideDayOf } from './calendar-day'
 import {
   DATE_COLUMNS,
   ENTITY_ROWS,
@@ -711,8 +711,8 @@ const INVARIANTS: readonly Invariant[] = [
       const { startSlopeCalendarDays, finishSlopeCalendarDays } = task.grs
       if (startSlopeCalendarDays === undefined && finishSlopeCalendarDays === undefined) return null
       const fade = (startSlopeCalendarDays ?? 0) + (finishSlopeCalendarDays ?? 0)
-      const start = dayOf(task.start)
-      const finish = dayOf(task.finish)
+      const start = startSideDayOf(task, task.start)
+      const finish = finishSideDayOf(task.finish)
       if (start === null || finish === null) return null
       const span = serial(finish) - serial(start)
       if (fade > span) {

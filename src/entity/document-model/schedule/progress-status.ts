@@ -3,7 +3,7 @@
 // @component Schedule, layer documentModel (table T-062)
 // @purity    pure
 
-import { compareDays, dayFromSerial, dayOf, serial, type CalendarDay, type StoredText } from './calendar-day'
+import { compareDays, dayFromSerial, dayOnSideOf, serial, startSideOf, type CalendarDay, type DateTimeSide, type StoredText } from './calendar-day'
 import type { Task } from './schedule-entities'
 
 export type ProgressStatus =
@@ -23,16 +23,17 @@ export function progressStatus(task: Task): ProgressStatus {
   return 'inProgress'
 }
 
-// Spec: T-022, RV-1, FR-014, VS-6, IMPS-1439, PL-1, PL-2, PL-3, PL-4
+// Spec: T-022, RV-1, FR-014, VS-6, IMPS-1439, PL-1, PL-2, PL-3, PL-4, IMPS-766
 // Why: the progress line and the VS-6 check read the one day, so the rule of T-022 lives in one place.
 // Trap: the in-progress day is read off stop here, not through actualLastDay, whose unit imports this one.
-// Why: dayAt lets one Delay Diagnosis read each date text once (IMPS-2068); every other caller reads with dayOf.
+// Why: dayAt lets one Delay Diagnosis read each date text once (IMPS-2068); every other caller reads with dayOnSideOf.
+// Why: stop is a finish-side column and a milestone's start and resume are too (WT-5, IMPS-766).
 /** @purity pure */
 export function progressPointDayOf(task: Task, statusDate: CalendarDay,
-                                   dayAt: (text: StoredText) => CalendarDay | null = dayOf): CalendarDay | null {
+                                   dayAt: (text: StoredText, side: DateTimeSide) => CalendarDay | null = dayOnSideOf): CalendarDay | null {
   /** @purity pure */
   const before = (text: string | undefined): CalendarDay | null => {
-    const day = dayAt(text)
+    const day = dayAt(text, startSideOf(task))
     return day === null || compareDays(day, statusDate) >= 0 ? null : day
   }
   switch (progressStatus(task)) {
@@ -45,7 +46,7 @@ export function progressPointDayOf(task: Task, statusDate: CalendarDay,
     case 'notStarted':
       return before(task.start)
     case 'inProgress': {
-      const last = dayAt(task.stop)
+      const last = dayAt(task.stop, 'finish')
       return last === null ? null : dayFromSerial(serial(last) + 1)
     }
   }

@@ -10,6 +10,7 @@ import {
   textOfDayStart,
   textOfInstant,
   type CalendarDay,
+  finishSideDayOf,
 } from './calendar-day'
 import { instantOnSideReader, startSideOf } from './working-calendar'
 import { progressStatus } from './progress-status'
@@ -154,7 +155,7 @@ function taskSearchRowOf(task: Task, assigneeNames: readonly string[],
 // Trap: read through ?.: a schedule built from a part of a document may carry no project, and then no row is late.
 /** @purity pure */
 function statusDayOf(schedule: ScheduleData): CalendarDay | null {
-  return dayOf(schedule.project?.statusDate ?? null)
+  return finishSideDayOf(schedule.project?.statusDate ?? null)
 }
 
 // Spec: AT-218, AT-114, AT-61, AT-119

@@ -20,6 +20,7 @@ import {
   type LeaderTarget,
   type Paint,
   type ScheduleData,
+  startSideDayOf,
 } from '../../entity/document-model/schedule/schedule'
 import type { EditResult, Refusal, ScheduleDataParts, SetAndClear } from './edit-document'
 import {
@@ -509,7 +510,7 @@ function isLostTarget(target: LeaderTarget, lists: ReturnType<typeof listsOf>): 
 /** @purity pure */
 function firstDayOfDocument(data: ScheduleData): CalendarDay | null {
   if (data.project?.startDate !== undefined) return dayOf(data.project.startDate)
-  const days = listsOf(data).tasks.map((task) => dayOf(task.start)).filter((day) => day !== null)
+  const days = listsOf(data).tasks.map((task) => startSideDayOf(task, task.start)).filter((day) => day !== null)
   return days.reduce<CalendarDay | null>((first, day) => (first === null || compareDays(day, first) < 0 ? day : first), null)
 }
 

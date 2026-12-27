@@ -115,6 +115,8 @@ export {
   shownInstantReader,
   sideOfTaskColumn,
   startSideOf,
+  startSideDayOf,
+  dayOnSideOf,
   TENTHS_OF_A_MINUTE,
   textOfFinishSide,
   textOfStartSide,

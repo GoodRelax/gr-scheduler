@@ -9,7 +9,8 @@ import {
 } from '../../entity/document-model/document-settings/document-settings'
 import {
   calendarSpanOf,
-  dayOf,
+  dayOnSideOf,
+  finishSideDayOf,
   dayOfInstant,
   instantOf,
   MINUTES_PER_CALENDAR_DAY,
@@ -191,7 +192,7 @@ function hintDayText(at: HintDay, context: HintContext, language: DisplayLanguag
 /** @purity pure */
 function hintDayOf(stored: string | null | undefined, side: DateTimeSide): HintDay | null {
   const text = stored ?? null
-  const day = dayOf(text)
+  const day = dayOnSideOf(text, side)
   return day === null || text === null ? null : { day, text, side }
 }
 
@@ -556,7 +557,7 @@ function hintShownOf(
   if (task === null) return null
   if (holder.kind === 'deadline') return textOnly(deadlineHint(task, schedule, language, times))
   // Trap: read through ?. and ??: views built from a partial schedule carry no project or no statusDate (FR-046: no line).
-  const statusDate = dayOf(schedule.project?.statusDate ?? null)
+  const statusDate = finishSideDayOf(schedule.project?.statusDate ?? null)
   const stateWord = taskStateWordOf(task, statusDate, diagnosed?.get(task.uid), language)
   const facts = { late: lateRow(task, schedule, statusDate, language), stateWord }
   const rows = taskHintRows(task, hintContextOf(schedule, task.uid, times), language, facts)

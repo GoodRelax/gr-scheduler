@@ -337,7 +337,7 @@ function dayReaderFor(within: WorkingCalendar, isTimeOfDayVisible: boolean, show
   }
   /** @purity pure */
   const edgeOf = (ask: EdgeAsk): number | null => {
-    const instant = edgeInstantOf(ask.text ?? null, ask.side, () => onSide(ask.text, ask.reading), isTimeOfDayVisible, day)
+    const instant = edgeInstantOf(ask.text ?? null, ask.side, () => onSide(ask.text, ask.reading), isTimeOfDayVisible, day, ask.reading)
     return instant === null ? null : instant / MINUTES_PER_CALENDAR_DAY
   }
   const edges = edgesBySlotOf(asks, edgeOf)

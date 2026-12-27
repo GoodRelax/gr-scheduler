@@ -308,7 +308,6 @@ export function sameDay(a: CalendarDay | null, b: CalendarDay | null): boolean {
 
 export interface EndsReader {
   readonly day: (text: StoredText, side: DateTimeSide) => CalendarDay | null
-  readonly startDay: (text: StoredText) => CalendarDay | null
   readonly planned: (task: Task) => Ends
   readonly actual: (task: Task) => Ends
 }
@@ -320,7 +319,6 @@ export function endsReaderOf(day: EndsReader['day']): EndsReader {
   const planned = new Map<Task, Ends>()
   return {
     day,
-    startDay: (text) => day(text, 'start'),
     /** @purity non-pure */
     planned: (task) => {
       const held = planned.get(task) ?? { start: day(task.start, startSideOf(task)), finish: day(task.finish, 'finish') }
@@ -556,7 +554,7 @@ function achievedOn(milestone: Task, links: readonly Link[], structure: Structur
   if (milestone.milestone !== true || milestone.actualFinish !== undefined || links.length === 0) return null
   const predecessors = links.map((link) => structure.byUid.get(link.predecessorUid))
   if (!predecessors.every((task) => task !== undefined && isFinished(task))) return null
-  return extremeText(predecessors.map((task) => task?.actualFinish ?? null), true, structure.ends.startDay)
+  return extremeText(predecessors.map((task) => task?.actualFinish ?? null), true, (text) => structure.ends.day(text, 'finish'))
 }
 
 /** @purity pure */
@@ -730,8 +728,8 @@ function estimatedFinishTextsOf(flows: ReadonlyMap<number, Flow>, undiagnosable:
 function lateDaysOf(facts: Facts): readonly TaskDelay[] {
   return facts.tasks.flatMap(/** @purity pure */ (task): TaskDelay[] => {
     const start = delayStart(task)
-    if (start === null || !isDelayed(task, facts.statusDate, facts.ends.startDay)) return []
-    return [{ taskUid: task.uid, progressStatus: start.progressStatus, delayWorkingDays: delayWorkingDays(facts.calendar, task, facts.statusDate, facts.reader.workingDaysBetween, facts.ends.startDay) }]
+    if (start === null || !isDelayed(task, facts.statusDate, facts.ends.day)) return []
+    return [{ taskUid: task.uid, progressStatus: start.progressStatus, delayWorkingDays: delayWorkingDays(facts.calendar, task, facts.statusDate, facts.reader.workingDaysBetween, facts.ends.day) }]
   })
 }
 

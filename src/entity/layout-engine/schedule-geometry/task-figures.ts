@@ -13,6 +13,7 @@ import {
   type CalendarDay,
   type Task,
   type WorkingDayWalker,
+  startSideDayOf,
 } from '../../document-model/schedule/schedule'
 import {
   DEFAULT_MILESTONE_GLYPH,
@@ -693,7 +694,8 @@ export function dummyEndsByFromOf(inputs: Omit<GeometryInputs, 'dummyEndByFrom'>
   const walker = workingDayWalkerOf(inputs.within)
   for (const placed of inputs.layout.placements) {
     if (placed.actualX !== null || placed.actualPlacement === 'sideways') continue
-    const from = dayOf(inputs.taskByUid.get(placed.taskUid)?.start)
+    const task = inputs.taskByUid.get(placed.taskUid)
+    const from = task === undefined ? null : startSideDayOf(task, task.start)
     if (from !== null && !ends.has(textOfDay(from))) ends.set(textOfDay(from), dummyLastDayOf(inputs, walker, from))
   }
   return ends
@@ -712,7 +714,7 @@ function dummiesOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement,
   // Trap: empties only what is drawn and grabbed; the room stays in the layout's dummyReach (DM-14, FR-049).
   if (!inputs.isActualVisible || placed.actualX !== null) return []
   // Why: the plan start itself, not the working day after it: the mark stands where the actual would start (DM-1).
-  const from = dayOf(task.start)
+  const from = startSideDayOf(task, task.start)
   if (from === null) return []
   const diameter = markerDiameterOf(placed.shapeKind, placed.labelFontSize, inputs.settings)
   const drawn = dummyBandOf(placed.shapeKind, { x: placed.x, width: placed.width }, diameter, dummyAxisOf(inputs))

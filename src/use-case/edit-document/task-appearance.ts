@@ -7,10 +7,11 @@ import type { Document } from '../../entity/document-model/document/document'
 import {
   COLUMN_SHAPES,
   calendarDaysBetween,
-  dayOf,
   type Stroke,
   type Task,
   type TaskStyle,
+  startSideDayOf,
+  finishSideDayOf,
 } from '../../entity/document-model/schedule/schedule'
 import type { EditResult, Refusal } from './edit-document'
 import { acceptedEdit, editedRecord, refusedEdit, reject, unwrittenEditRefusal, setGroupsOf } from './edit-document'
@@ -22,8 +23,8 @@ const NO_REFUSALS: readonly Refusal[] = []
 // Trap: count calendar days; worked days would refuse slopes the handle allowed (FD-7).
 /** @purity pure */
 function slopeSpanOf(task: Task): number | null {
-  const start = dayOf(task.start)
-  const finish = dayOf(task.finish)
+  const start = startSideDayOf(task, task.start)
+  const finish = finishSideDayOf(task.finish)
   if (start === null || finish === null) return null
   return calendarDaysBetween(start, finish)
 }

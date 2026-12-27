@@ -7,10 +7,11 @@
 import type { Document } from '../../entity/document-model/document/document'
 import { isTimeOfDayVisibleOf } from '../../entity/document-model/document-settings/document-settings'
 import {
-  dayOf,
+  finishSideDayOf,
   instantOf,
   instantOnSide,
   serial,
+  startSideDayOf,
   startSideOf,
   workingCalendarOf,
   type Task,
@@ -25,8 +26,8 @@ export interface MarkerPullActual {
 /** @purity pure */
 function isLeftOfPlanStart(document: Document, task: Task, released: string): boolean {
   if (!isTimeOfDayVisibleOf(document.documentSettings ?? {})) {
-    const planStart = dayOf(task.start)
-    const dropped = dayOf(released)
+    const planStart = startSideDayOf(task, task.start)
+    const dropped = finishSideDayOf(released)
     return planStart !== null && dropped !== null && serial(dropped) - serial(planStart) < 0
   }
   const within = workingCalendarOf(document.scheduleData)

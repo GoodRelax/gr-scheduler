@@ -292,7 +292,7 @@ export function markerStatesOf(facts: Facts, unreliable: ReadonlySet<number>, bo
     const mark: DiagnosisMark | null = unreliable.has(task.uid) ? 'unreliable'
       : red.has(task.uid) ? 'bottleneck'
         : pink.has(task.uid) ? 'bottleneckPath'
-          : isDelayed(task, facts.statusDate, facts.ends.startDay) ? 'delay' : null
+          : isDelayed(task, facts.statusDate, facts.ends.day) ? 'delay' : null
     return mark === null ? [] : [{ taskUid: task.uid, diagnosisMark: mark }]
   })
 }

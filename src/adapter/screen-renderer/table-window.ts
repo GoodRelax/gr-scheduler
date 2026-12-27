@@ -6,6 +6,7 @@
 import {
   dayOf,
   dayOfInstant,
+  dayOnSideOf,
   isSearchWordFound,
   shownInstantReader,
   startSideOf,
@@ -239,6 +240,14 @@ export function dateText(stored: string | null | undefined): string {
   return day === null ? '' : dayText(day)
 }
 
+// Spec: FR-054, TX-4, IMPS-766
+// Why: a held column shows the day on its side, so a finish held at 00:00:00 shows the day before (MSPDI).
+/** @purity pure */
+export function dateTextOnSide(stored: string | null | undefined, side: DateTimeSide): string {
+  const day = dayOnSideOf(stored ?? null, side)
+  return day === null ? '' : dayText(day)
+}
+
 // Why: a table cell reads a Task's date-time on its side (WT-5 for a milestone's start) and shows it in the view base.
 export interface ShownDateTimes {
   readonly isTimeOfDayVisible: boolean
@@ -251,18 +260,20 @@ export const DATES_ONLY: ShownDateTimes = { isTimeOfDayVisible: false, instantOf
 // Spec: TX-4, TX-7, FR-156
 /** @purity pure */
 export function shownDateTimesOf(schedule: ScheduleData, settings: Pick<DocumentSettings, 'isTimeOfDayVisible' | 'viewTimeZone'>): ShownDateTimes {
-  if (settings.isTimeOfDayVisible !== true) return DATES_ONLY
   const milestones = new Set((schedule.tasks ?? []).filter((task) => task.milestone === true).map((task) => task.uid))
+  const startSide = (taskUid: number): DateTimeSide => startSideOf({ milestone: milestones.has(taskUid) })
+  // Why: the dates alone still read a milestone's start on the finish side (WT-5), so 00:00:00 shows the day before.
+  if (settings.isTimeOfDayVisible !== true) return { ...DATES_ONLY, startSideOf: startSide }
   return {
     isTimeOfDayVisible: true,
     instantOf: shownInstantReader(schedule, settings.viewTimeZone),
-    startSideOf: (taskUid) => startSideOf({ milestone: milestones.has(taskUid) }),
+    startSideOf: startSide,
   }
 }
 
 /** @purity pure */
 export function dateTimeText(stored: string | null | undefined, times: ShownDateTimes, side: DateTimeSide): string {
-  const date = dateText(stored)
+  const date = dateTextOnSide(stored, side)
   const instant = times.isTimeOfDayVisible && date !== '' ? times.instantOf(stored ?? null, side) : null
   return instant === null ? date : `${dayText(dayOfInstant(instant))} ${clockTextOf(instant)}`
 }

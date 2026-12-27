@@ -3,40 +3,41 @@
 // @component Schedule, layer documentModel (table T-062)
 // @purity    pure
 
-import { compareDays, dayOf, type CalendarDay, type StoredText } from './calendar-day'
+import { compareDays, type CalendarDay, type StoredText } from './calendar-day'
 import { progressStatus } from './progress-status'
 import type { Task } from './schedule-entities'
 
 // Spec: AV-33, DL-1, DL-2, DL-3
 export type DelayedProgressStatus = 'inProgress' | 'notStarted' | 'suspendedWithResumeDate'
-import { workingDaysBetween, type WorkingCalendar } from './working-calendar'
+import { dayOnSideOf, startSideOf, workingDaysBetween, type DateTimeSide, type WorkingCalendar } from './working-calendar'
 
 // Spec: T-021b, DL-1, DL-2, DL-3, AV-33, IMPS-540, IMPS-513
 // Why: progressStatus names the case of table T-021b as the Agent API answers it (DL-1 inProgress, DL-2 notStarted,
 // DL-3 suspendedWithResumeDate); a suspension with no resume date has no resume to pass and is never late by DL-3.
 /** @purity pure */
-export function delayStart(task: Task): { readonly progressStatus: DelayedProgressStatus; readonly from: string | undefined } | null {
+export function delayStart(task: Task): { readonly progressStatus: DelayedProgressStatus; readonly from: string | undefined; readonly side: DateTimeSide } | null {
   switch (progressStatus(task)) {
     case 'inProgress':
-      return { progressStatus: 'inProgress', from: task.finish }
+      return { progressStatus: 'inProgress', from: task.finish, side: 'finish' }
     case 'notStarted':
-      return { progressStatus: 'notStarted', from: task.start }
+      return { progressStatus: 'notStarted', from: task.start, side: startSideOf(task) }
     case 'suspendedWithoutResumeDate':
     case 'suspendedWithResumeDate':
-      return { progressStatus: 'suspendedWithResumeDate', from: task.resume }
+      return { progressStatus: 'suspendedWithResumeDate', from: task.resume, side: startSideOf(task) }
     case 'finished':
       return null
   }
 }
 
-type DayAt = (text: StoredText) => CalendarDay | null
+// Why: the day is read on the side of the column delayStart names (IMPS-766): a finish at 00:00:00 closes the day before.
+type DayAt = (text: StoredText, side: DateTimeSide) => CalendarDay | null
 
-// Spec: IMPS-540, IMPS-544, IMPS-513
+// Spec: IMPS-540, IMPS-544, IMPS-513, IMPS-766
 /** @purity pure */
-export function isDelayed(task: Task, statusDate: CalendarDay | null, dayAt: DayAt = dayOf): boolean {
+export function isDelayed(task: Task, statusDate: CalendarDay | null, dayAt: DayAt = dayOnSideOf): boolean {
   if (statusDate === null) return false
   const start = delayStart(task)
-  const from = dayAt(start?.from ?? null)
+  const from = start === null ? null : dayAt(start.from ?? null, start.side)
   if (from === null) return false
   return compareDays(statusDate, from) > 0
 }
@@ -66,9 +67,10 @@ export function progressMarkerOf(task: Task, statusDate: CalendarDay | null,
 /** @purity pure */
 export function delayWorkingDays(within: WorkingCalendar, task: Task, statusDate: CalendarDay | null,
                                  countDays = (from: CalendarDay, to: CalendarDay): number => workingDaysBetween(within, from, to),
-                                 dayAt: DayAt = dayOf): number {
+                                 dayAt: DayAt = dayOnSideOf): number {
   if (statusDate === null || !isDelayed(task, statusDate, dayAt)) return 0
-  const from = dayAt(delayStart(task)?.from ?? null)
+  const start = delayStart(task)
+  const from = start === null ? null : dayAt(start.from ?? null, start.side)
   if (from === null) return 0
   return countDays(from, statusDate)
 }
