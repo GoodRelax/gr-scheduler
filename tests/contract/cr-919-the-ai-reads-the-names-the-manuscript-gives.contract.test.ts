@@ -184,8 +184,9 @@ describe('the other answers the AI reads carry the manuscript names', () => {
     expect((outcome['refusal'] as Loose)['reason']).toBe('malformedRequest')
   })
 
-  it('the page tells the Agent API version the manuscript gives, 2.0.0', () => {
-    expect(MEMBERS.version).toBe('2.0.0')
+  // Why: CR-919 set 2.0.0; DFC-4099 narrowed closeWindow (AM-33), a major change, so the manuscript now gives 3.0.0.
+  it('the page tells the Agent API version the manuscript gives, 3.0.0', () => {
+    expect(MEMBERS.version).toBe('3.0.0')
     expect((staged().api as unknown as Loose)['pageAgentApiVersion']).toBe(MEMBERS.version)
   })
 })
