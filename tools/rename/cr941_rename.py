@@ -75,6 +75,25 @@ CONTEXT_KEEPS = (
 CONTEXT_REACH = 8
 
 _all_rows = tool.rows
+_hand_files = tool.hand_files
+
+
+def hand_files():
+    """cr933's hand files, less the former-name lines of the glossary.
+
+    Why: --apply never changes a `"from": "..."` line, so --check must not
+    count the old names those records hold (after CR-938 the glossary records
+    FieldEditNotice as the former name of FieldEditNotification, and check 2
+    would read the record as a second old name of FieldEditPhaseChange).
+    """
+    out = _hand_files()
+    if GLOSSARY in out:
+        former = re.compile(FORMER_NAME_LINE)
+        out[GLOSSARY] = '\n'.join(line for line in out[GLOSSARY].split('\n') if not former.search(line))
+    return out
+
+
+tool.hand_files = hand_files
 _check_930 = tool.check
 _apply = tool.apply
 

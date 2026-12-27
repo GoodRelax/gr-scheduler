@@ -1,5 +1,6 @@
 identifier	decision	new	reason
 ACCEPTED_SERIALS	keep		holds the word serial (a day as a running number) as a part of its own name; the rename is of the function serial of calendar-day.ts alone (K13), and the day serial stays the name of the number
+SearchWindowShown	keep		a CR-938 name of the search window: whether the search window is shown (a boolean), not the size mode of a tool window (WindowShown -> WindowSizeMode)
 SpansOfSerial	keep		holds the word serial (a day as a running number) as a part of its own name; the rename is of the function serial of calendar-day.ts alone (K13), and the day serial stays the name of the number
 WEEKDAY_OF_SERIAL_ZERO	keep		holds the word serial (a day as a running number) as a part of its own name; the rename is of the function serial of calendar-day.ts alone (K13), and the day serial stays the name of the number
 acceptedSerialOf	keep		holds the word serial (a day as a running number) as a part of its own name; the rename is of the function serial of calendar-day.ts alone (K13), and the day serial stays the name of the number
@@ -17,6 +18,8 @@ instantOnSide	keep		the function that reads a stored text on a side; the owner r
 instantOnSideAt	keep		the function that reads a stored text on a side; the owner renamed the type InstantOnSide alone (BGQA125 question 2 row 2: the function instantOnSide keeps its name)
 instantOnSideReader	keep		the function that reads a stored text on a side; the owner renamed the type InstantOnSide alone (BGQA125 question 2 row 2: the function instantOnSide keeps its name)
 instantOnSideType	keep		the glossary key of the type; its label InstantOnSide becomes ReadInstantOnSide and renames[] records the old label
+isSearchWindowShown	keep		a CR-938 name of the search window: whether the search window is shown (a boolean), not the size mode of a tool window (WindowShown -> WindowSizeMode)
+isSearchWindowShownBefore	keep		a CR-938 name of the search window: whether the search window is shown (a boolean), not the size mode of a tool window (WindowShown -> WindowSizeMode)
 laidSerial	keep		holds the word serial (a day as a running number) as a part of its own name; the rename is of the function serial of calendar-day.ts alone (K13), and the day serial stays the name of the number
 lastSerial	keep		holds the word serial (a day as a running number) as a part of its own name; the rename is of the function serial of calendar-day.ts alone (K13), and the day serial stays the name of the number
 lastSerialInclusive	keep		holds the word serial (a day as a running number) as a part of its own name; the rename is of the function serial of calendar-day.ts alone (K13), and the day serial stays the name of the number
