@@ -4,7 +4,8 @@
 // @purity    pure
 // Generated region below the carried-value types: docs/spec/_source/state-machines.json. Do not edit by hand; npm run gen.
 
-import { NO_EFFECTS, unchanged, type Step } from './session-step'
+import type { Step } from './session-step'
+import { regionTable, stepByTable, type EffectBuilders } from './step-by-table'
 
 // Why: the rows asked for focus; an edited field may name any editable row (IF-9), so carried rows are strings.
 export type FieldEntryFieldRow = 'PR-1' | 'AT-53' | 'PR-16' | 'PR-21' | 'PR-22' | 'U-27'
@@ -112,129 +113,163 @@ const FIELD_ENTRY_VALUES_GUARDS = {
   isNameField: (event: Extract<FieldEntryValuesEvent, { readonly type: 'fieldEditEnded' }>): boolean =>
     event.fieldRow === 'PR-1',
 }
+
+const REGION_TABLE = regionTable<FieldEntryValues, FieldEntryValuesEvent, FieldEntryValuesEffect, FieldEntryValuesGuardName>({
+  machines: [
+    {
+      name: 'createdTaskNamingStateMachine',
+      holder: 'currentCreatedTaskNamingState',
+      states: {
+        idle: {},
+        namingCreatedTask: { carries: ['createdTaskUid'] },
+        createdNameEnded: { carries: ['createdTaskUid'] },
+      },
+      cells: {
+        creationLanded: {
+          idle: [
+            { guard: [{ name: 'isCreatedTask' }], to: 'namingCreatedTask' },
+          ],
+          namingCreatedTask: [
+            { guard: [{ name: 'isCreatedTask' }], to: 'namingCreatedTask' },
+          ],
+          createdNameEnded: [
+            { guard: [{ name: 'isCreatedTask' }], to: 'namingCreatedTask' },
+          ],
+        },
+        fieldEditEnded: {
+          namingCreatedTask: [
+            { guard: [{ name: 'isNameField' }], to: 'createdNameEnded' },
+          ],
+        },
+        fieldEditBegan: {
+          createdNameEnded: [
+            { to: 'namingCreatedTask' },
+          ],
+        },
+        choiceMoved: {
+          namingCreatedTask: [
+            { to: 'idle' },
+          ],
+          createdNameEnded: [
+            { to: 'idle' },
+          ],
+        },
+      },
+    },
+    {
+      name: 'fieldEditStateMachine',
+      holder: 'currentFieldEditState',
+      states: {
+        idle: {},
+        fieldFocusWanted: { carries: ['fieldRow'] },
+        editingField: { carries: ['fieldRow'] },
+      },
+      cells: {
+        fieldFocusAsked: {
+          idle: [
+            { to: 'fieldFocusWanted' },
+          ],
+          fieldFocusWanted: [
+            { to: 'fieldFocusWanted' },
+          ],
+          editingField: [
+            { guard: [{ name: 'isEditedField', not: true }], to: 'fieldFocusWanted' },
+          ],
+        },
+        creationLanded: {
+          idle: [
+            { to: 'fieldFocusWanted' },
+          ],
+          fieldFocusWanted: [
+            { to: 'fieldFocusWanted' },
+          ],
+          editingField: [
+            { to: 'fieldFocusWanted' },
+          ],
+        },
+        fieldEditBegan: {
+          idle: [
+            { to: 'editingField' },
+          ],
+          fieldFocusWanted: [
+            { to: 'editingField' },
+          ],
+          editingField: [
+            { to: 'editingField' },
+          ],
+        },
+        fieldEditEnded: {
+          editingField: [
+            { guard: [{ name: 'isEditedField' }], to: 'idle' },
+          ],
+        },
+        fieldFocusWithdrawn: {
+          fieldFocusWanted: [
+            { to: 'idle' },
+          ],
+        },
+      },
+    },
+  ],
+  root: {
+    creationLanded: [
+      { guard: [{ name: 'isCreatedTask', not: true }], effect: 'bringCreatedTaskGroupIntoSight' },
+    ],
+  },
+  guards: {
+    isCreatedTask: (_values, event) => FIELD_ENTRY_VALUES_GUARDS.isCreatedTask(event as Extract<FieldEntryValuesEvent, { readonly type: 'creationLanded' }>),
+    isEditedField: (values, event) => FIELD_ENTRY_VALUES_GUARDS.isEditedField(values, event as Extract<FieldEntryValuesEvent, { readonly type: 'fieldFocusAsked' | 'fieldEditEnded' }>),
+    isNameField: (_values, event) => FIELD_ENTRY_VALUES_GUARDS.isNameField(event as Extract<FieldEntryValuesEvent, { readonly type: 'fieldEditEnded' }>),
+  },
+})
+
+type FieldEntryValuesTableParts = {
+  readonly carried: {
+    readonly 'createdTaskNamingStateMachine.namingCreatedTask': (values: FieldEntryValues, event: Extract<FieldEntryValuesEvent, { readonly type: 'creationLanded' | 'fieldEditBegan' }>) => Pick<FieldEntryValuesStateCarried, 'createdTaskUid'>
+    readonly 'fieldEditStateMachine.fieldFocusWanted': (values: FieldEntryValues, event: Extract<FieldEntryValuesEvent, { readonly type: 'fieldFocusAsked' | 'creationLanded' }>) => Pick<FieldEntryValuesStateCarried, 'fieldRow'>
+  }
+  readonly effects: EffectBuilders<FieldEntryValues, FieldEntryValuesEvent, FieldEntryValuesEffect, {
+    readonly bringCreatedTaskGroupIntoSight: 'creationLanded'
+  }>
+  readonly root: Record<never, never>
+}
 // </generated>
 
 type FieldEntryStep = Step<FieldEntryValues, FieldEntryValuesEffect>
 
-type EventOf<T extends FieldEntryValuesEvent['type']> = Extract<FieldEntryValuesEvent, { readonly type: T }>
-
-type Effects = readonly FieldEntryValuesEffect[]
+export const emptyFieldEntryValues: FieldEntryValues = { ...FIELD_ENTRY_VALUES_INITIAL_AXES }
 
 const TASK_NAME_FIELD_ROW: FieldEntryFieldRow = 'PR-1'
 
 const TASK_GROUP_NAME_FIELD_TASK_GROUP: FieldEntryFieldRow = 'AT-53'
 
-export const emptyFieldEntryValues: FieldEntryValues = { ...FIELD_ENTRY_VALUES_INITIAL_AXES }
-
-// Why: an unmoved machine, or a carried value rewritten with itself, keeps its reference (SD-3, SF-3).
-/** @purity pure */
-function combined(
-  values: FieldEntryValues,
-  naming: CreatedTaskNamingState,
-  edit: FieldEditState,
-  effects: Effects,
-): FieldEntryStep {
-  const isKept = naming === values.currentCreatedTaskNamingState && edit === values.currentFieldEditState
-  const state = isKept ? values : { ...values, currentCreatedTaskNamingState: naming, currentFieldEditState: edit }
-  return isKept && effects.length === 0 ? unchanged(values) : { state, effects }
-}
-
-/** @purity pure */
-function wanted(edit: FieldEditState, fieldRow: string): FieldEditState {
-  if (edit.kind === 'fieldFocusWanted' && edit.fieldRow === fieldRow) return edit
-  return { kind: 'fieldFocusWanted', fieldRow }
-}
-
-/** @purity pure */
-function editing(edit: FieldEditState, fieldRow: string): FieldEditState {
-  if (edit.kind === 'editingField' && edit.fieldRow === fieldRow) return edit
-  return { kind: 'editingField', fieldRow }
-}
-
-// Why: an end of the name field, committed or canceled, makes the next Enter the one that settles the name (FR-091).
-/** @purity pure */
-function nameEnded(naming: CreatedTaskNamingState, event: EventOf<'fieldEditEnded'>): CreatedTaskNamingState {
-  if (naming.kind !== 'namingCreatedTask' || !FIELD_ENTRY_VALUES_GUARDS.isNameField(event)) return naming
-  return { kind: 'createdNameEnded', createdTaskUid: naming.createdTaskUid }
-}
-
-// Why: an edit begun again means the end of the name is no longer the last thing that happened (T-292).
-/** @purity pure */
-function nameReopened(naming: CreatedTaskNamingState): CreatedTaskNamingState {
-  if (naming.kind !== 'createdNameEnded') return naming
-  return { kind: 'namingCreatedTask', createdTaskUid: naming.createdTaskUid }
-}
-
-/** @purity pure */
-function named(naming: CreatedTaskNamingState, createdTaskUid: number): CreatedTaskNamingState {
-  if (naming.kind === 'namingCreatedTask' && naming.createdTaskUid === createdTaskUid) return naming
-  return { kind: 'namingCreatedTask', createdTaskUid }
-}
-
-/** @purity pure */
-function onFieldFocusAsked(values: FieldEntryValues, event: EventOf<'fieldFocusAsked'>): FieldEntryStep {
-  if (FIELD_ENTRY_VALUES_GUARDS.isEditedField(values, event)) return unchanged(values)
-  const want = wanted(values.currentFieldEditState, event.fieldRow)
-  return combined(values, values.currentCreatedTaskNamingState, want, NO_EFFECTS)
-}
-
+// Why: the table writes what an event or the source state already holds; these parts write only the values it cannot.
 // Why: an added task group leaves the naming scene as it is, as today's shell does (CR-480 decision 9).
-/** @purity pure */
-function onCreationLanded(values: FieldEntryValues, event: EventOf<'creationLanded'>): FieldEntryStep {
-  const { currentCreatedTaskNamingState: naming, currentFieldEditState: edit } = values
-  if (FIELD_ENTRY_VALUES_GUARDS.isCreatedTask(event)) {
-    const task = event.created as FieldEntryCreatedTask
-    return combined(values, named(naming, task.uid), wanted(edit, TASK_NAME_FIELD_ROW), NO_EFFECTS)
-  }
-  const row = event.created as FieldEntryCreatedRow
-  const effects: Effects = [{ type: 'bringCreatedTaskGroupIntoSight', taskGroupId: row.taskGroupId }]
-  return combined(values, naming, wanted(edit, TASK_GROUP_NAME_FIELD_TASK_GROUP), effects)
+const FIELD_ENTRY_PARTS: FieldEntryValuesTableParts = {
+  carried: {
+    // Why: a landed task names its own uid; an edit begun again keeps the uid of the name that ended.
+    'createdTaskNamingStateMachine.namingCreatedTask': (values, event) => {
+      const naming = values.currentCreatedTaskNamingState
+      if (event.type === 'creationLanded') return { createdTaskUid: (event.created as FieldEntryCreatedTask).uid }
+      return { createdTaskUid: naming.kind === 'idle' ? 0 : naming.createdTaskUid }
+    },
+    // Why: a landed creation asks for the name field of what it made; a focus asked names its own row.
+    'fieldEditStateMachine.fieldFocusWanted': (_values, event) => {
+      if (event.type === 'fieldFocusAsked') return { fieldRow: event.fieldRow }
+      return { fieldRow: event.created.kind === 'task' ? TASK_NAME_FIELD_ROW : TASK_GROUP_NAME_FIELD_TASK_GROUP }
+    },
+  },
+  effects: {
+    bringCreatedTaskGroupIntoSight: (_values, event) => ({
+      type: 'bringCreatedTaskGroupIntoSight',
+      taskGroupId: (event.created as FieldEntryCreatedRow).taskGroupId,
+    }),
+  },
+  root: {},
 }
 
-/** @purity pure */
-function onFieldFocusWithdrawn(values: FieldEntryValues): FieldEntryStep {
-  if (values.currentFieldEditState.kind !== 'fieldFocusWanted') return unchanged(values)
-  const idle = FIELD_ENTRY_VALUES_INITIAL_AXES.currentFieldEditState
-  return combined(values, values.currentCreatedTaskNamingState, idle, NO_EFFECTS)
-}
-
-/** @purity pure */
-function onFieldEditBegan(values: FieldEntryValues, event: EventOf<'fieldEditBegan'>): FieldEntryStep {
-  const edit = editing(values.currentFieldEditState, event.fieldRow)
-  return combined(values, nameReopened(values.currentCreatedTaskNamingState), edit, NO_EFFECTS)
-}
-
-/** @purity pure */
-function onFieldEditEnded(values: FieldEntryValues, event: EventOf<'fieldEditEnded'>): FieldEntryStep {
-  const naming = nameEnded(values.currentCreatedTaskNamingState, event)
-  // Why: a late end of the previous field must not end the next one's edit (CR-500 decision 5).
-  const isEdited = FIELD_ENTRY_VALUES_GUARDS.isEditedField(values, event)
-  const edit = isEdited ? FIELD_ENTRY_VALUES_INITIAL_AXES.currentFieldEditState : values.currentFieldEditState
-  return combined(values, naming, edit, NO_EFFECTS)
-}
-
-/** @purity pure */
-function onChoiceMoved(values: FieldEntryValues): FieldEntryStep {
-  if (values.currentCreatedTaskNamingState.kind === 'idle') return unchanged(values)
-  const idle = FIELD_ENTRY_VALUES_INITIAL_AXES.currentCreatedTaskNamingState
-  return combined(values, idle, values.currentFieldEditState, NO_EFFECTS)
-}
-
-const HANDLERS: {
-  readonly [T in FieldEntryValuesEvent['type']]: (values: FieldEntryValues, event: EventOf<T>) => FieldEntryStep
-} = {
-  fieldFocusAsked: onFieldFocusAsked,
-  creationLanded: onCreationLanded,
-  fieldFocusWithdrawn: onFieldFocusWithdrawn,
-  fieldEditBegan: onFieldEditBegan,
-  fieldEditEnded: onFieldEditEnded,
-  choiceMoved: onChoiceMoved,
-}
-
-// Spec: SF-2, SF-8, T-292
+// Spec: SF-2, SF-8, SF-12, T-292
 /** @purity pure */
 export function stepFieldEntryValues(values: FieldEntryValues, event: FieldEntryValuesEvent): FieldEntryStep {
-  const handler = HANDLERS[event.type] as (values: FieldEntryValues, event: FieldEntryValuesEvent) => FieldEntryStep
-  return handler(values, event)
+  return stepByTable(REGION_TABLE, FIELD_ENTRY_PARTS, values, event)
 }
-
