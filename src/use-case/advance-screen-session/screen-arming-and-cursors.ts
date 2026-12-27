@@ -8,16 +8,16 @@ import type {
   DualCursorModeState,
   EventOf,
   ScreenFileTools,
-  ScreenStep,
-  ScreenStepsByEvent,
   ScreenValues,
   ScreenValuesEvent,
   ScreenValuesTableParts,
 } from './screen-values'
-import { stepByTable, type TablePartsFor } from '../step-by-table/step-by-table'
+import type { TablePartsFor } from '../step-by-table/step-by-table'
 
-// Why: armEntryPressed is stepped by the table too, through its handler, which first refuses an event without its shape.
+// Spec: T-280, IMPS-1497, IMPS-1498, IMPS-1499, IMPS-1500, IMPS-1501, IMPS-1502, IMPS-1890, IMPS-1891, IMPS-1892, SP-1, SP-2, SP-3, SP-4, UN-11, PTL-1, PTL-2, IMPS-1423
+// Why: the events whose parts this file holds; screen-values.ts refuses an armEntryPressed without its shape (armEntryShapeChecked) before the step.
 export const SCREEN_ARMING_AND_CURSORS_TABLE_EVENTS = [
+  'armEntryPressed',
   'dualCursorEntryPressed',
   'guideCursorEntryPressed',
   'dualCursorPlaced',
@@ -76,24 +76,11 @@ export function screenArmingAndCursorsPartsOf(_tools: ScreenFileTools): TablePar
 }
 
 // Why: the press translation always carries the shape or glyph; the fields are nullable only because the event table is generated whole (RVF-50).
+// The two ifs check the event's shape, not a state: the table cannot refuse an event, so the check stays in code.
 /** @purity pure */
-function armEntryCarried(event: EventOf<'armEntryPressed'>): EventOf<'armEntryPressed'> {
+export function armEntryShapeChecked(event: ScreenValuesEvent): ScreenValuesEvent {
+  if (event.type !== 'armEntryPressed') return event
   if (event.armKind === 'taskShapeArmed' && event.shapeKind === null) throw new RangeError('armEntryPressed carries no shapeKind')
   if (event.armKind === 'milestoneShapeArmed' && event.glyph === null) throw new RangeError('armEntryPressed carries no glyph')
   return event
-}
-
-/** @purity pure */
-export function screenArmingAndCursorHandlersOf(tools: ScreenFileTools) {
-  const { REGION_TABLE } = tools
-
-  // Spec: SF-12, T-280, IMPS-1497, IMPS-1498, IMPS-1499, IMPS-1500, IMPS-1501, IMPS-1502, IMPS-1890, IMPS-1891, IMPS-1892, SP-1, SP-2, SP-3, SP-4, UN-11, PTL-1, PTL-2, IMPS-1423
-  /** @purity pure */
-  function onArmEntryPressed(values: ScreenValues, event: EventOf<'armEntryPressed'>): ScreenStep {
-    return stepByTable(REGION_TABLE, ARMING_AND_CURSORS_PARTS, values, armEntryCarried(event))
-  }
-
-  return {
-    armEntryPressed: onArmEntryPressed,
-  } satisfies Partial<Omit<ScreenStepsByEvent, (typeof SCREEN_ARMING_AND_CURSORS_TABLE_EVENTS)[number]>>
 }

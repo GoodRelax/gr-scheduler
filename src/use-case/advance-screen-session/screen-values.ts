@@ -19,12 +19,12 @@ import {
   type TableWindowName,
 } from '../edit-document/edit-document'
 import { calendarDraftRefusalsOf, type CalendarDraft, type CalendarDraftRefusal } from './calendar-draft'
-import { screenArmingAndCursorHandlersOf, screenArmingAndCursorsPartsOf, SCREEN_ARMING_AND_CURSORS_TABLE_EVENTS, type ScreenArmingAndCursorsTableEvent } from './screen-arming-and-cursors'
-import { screenDisplayHandlersOf, screenDisplayPartsOf, SCREEN_DISPLAY_TABLE_EVENTS, type ScreenDisplayTableEvent } from './screen-display'
-import { screenDraftHandlersOf, screenDraftsPartsOf, SCREEN_DRAFTS_TABLE_EVENTS, type ScreenDraftsTableEvent } from './screen-drafts'
-import { screenSurfaceHandlersOf, screenSurfacesPartsOf, SCREEN_SURFACES_TABLE_EVENTS, type ScreenSurfacesTableEvent } from './screen-surfaces'
-import { screenWindowHandlersOf, screenWindowsPartsOf, SCREEN_WINDOWS_TABLE_EVENTS, type ScreenWindowsTableEvent } from './screen-windows'
-import { type EffectBuilders, NO_EFFECTS, regionTable, type RootBranch, type Step, stepByTable, type TablePartsFor, unchanged } from '../step-by-table/step-by-table'
+import { armEntryShapeChecked, screenArmingAndCursorsPartsOf } from './screen-arming-and-cursors'
+import { screenDisplayPartsOf } from './screen-display'
+import { screenDraftsPartsOf } from './screen-drafts'
+import { screenSurfacesPartsOf } from './screen-surfaces'
+import { screenWindowsPartsOf } from './screen-windows'
+import { type EffectBuilders, regionTable, type RootBranch, type Step, stepByTable } from '../step-by-table/step-by-table'
 
 export interface PropertiesSubject {
   readonly selection: Selection
@@ -1852,22 +1852,9 @@ export type ScreenStep = Step<ScreenValues, ScreenValuesEffect>
 
 export type EventOf<T extends ScreenValuesEvent['type']> = Extract<ScreenValuesEvent, { readonly type: T }>
 
-export type ScreenStepsByEvent = {
-  readonly [T in ScreenValuesEvent['type']]: (values: ScreenValues, event: EventOf<T>) => ScreenStep
-}
-
-// Why: what the five step files share; they take it as an argument because this file imports them (no import cycle).
+// Why: what the five part files read; they take it as an argument because this file imports them (no import cycle).
 export interface ScreenFileTools {
-  readonly REGION_TABLE: typeof REGION_TABLE
   readonly SCREEN_VALUES_GUARDS: typeof SCREEN_VALUES_GUARDS
-  readonly SCREEN_VALUES_INITIAL_CHILDREN: typeof SCREEN_VALUES_INITIAL_CHILDREN
-  readonly moved: (values: ScreenValues, patch: Partial<ScreenValues>, effects?: readonly ScreenValuesEffect[]) => ScreenStep
-  readonly stayed: (values: ScreenValues, effects: readonly ScreenValuesEffect[]) => ScreenStep
-  readonly windowHidden: (values: ScreenValues, key: ToggleableWindowKey) => ScreenStep
-  readonly windowRungConsumed: (values: ScreenValues, key: ToggleableWindowKey) => ScreenStep
-  readonly disarmed: (values: ScreenValues) => ScreenStep
-  readonly dualCursorCleared: (values: ScreenValues) => ScreenStep
-  readonly tooltipDismissed: (values: ScreenValues) => ScreenStep
 }
 
 const NO_REMEMBERED_ACTUALS: Readonly<Record<number, RememberedActual>> = Object.freeze({})
@@ -1880,38 +1867,6 @@ export const emptyScreenValues: ScreenValues = {
   themePreference: 'light',
   guideCursorMode: 'none',
   propertyPanelWidth: null,
-}
-
-/** @purity pure */
-function moved(
-  values: ScreenValues,
-  patch: Partial<ScreenValues>,
-  effects: readonly ScreenValuesEffect[] = NO_EFFECTS,
-): ScreenStep {
-  return { state: { ...values, ...patch }, effects }
-}
-
-/** @purity pure */
-function stayed(values: ScreenValues, effects: readonly ScreenValuesEffect[]): ScreenStep {
-  return { state: values, effects }
-}
-
-/** @purity pure */
-function disarmed(values: ScreenValues): ScreenStep {
-  if (values.currentArmModeState.kind === 'notArmed') return unchanged(values)
-  return moved(values, { currentArmModeState: { kind: 'notArmed' } })
-}
-
-/** @purity pure */
-function dualCursorCleared(values: ScreenValues): ScreenStep {
-  if (values.currentDualCursorModeState.kind === 'off') return unchanged(values)
-  return moved(values, { currentDualCursorModeState: { kind: 'off' } }, [{ type: 'storeClearedDualCursor' }])
-}
-
-/** @purity pure */
-function tooltipDismissed(values: ScreenValues): ScreenStep {
-  if (values.currentTooltipDisplayState.kind === 'dismissed') return unchanged(values)
-  return moved(values, { currentTooltipDisplayState: { kind: 'dismissed' } })
 }
 
 export type ToggleableWindowKey =
@@ -1934,105 +1889,31 @@ export function isHelpStandingIn(values: ScreenValues): boolean {
   return isWindowStandingIn(values, 'currentHelpDisplayState')
 }
 
-// Why: the exit of a table window's `shown` lets its Schedule Filter go (TV-8); the other windows have no exit.
-const EXIT_EFFECTS_OF_SHOWN: { readonly [K in ToggleableWindowKey]?: readonly ScreenValuesEffect[] } = {
-  currentDelayDiagnosisReportWindowDisplayState: [{ type: 'letDelayDiagnosisReportScheduleFilterGo' }],
-  currentResourceListWindowDisplayState: [{ type: 'letResourceListScheduleFilterGo' }],
-}
-
-// Spec: T-280, SV-14, RW-1, RO-1, WC-11, TV-8
-/** @purity pure */
-function windowHidden(values: ScreenValues, key: ToggleableWindowKey): ScreenStep {
-  if (values[key].kind === 'hidden') return unchanged(values)
-  return moved(values, { [key]: { kind: 'hidden' } } as Partial<ScreenValues>, EXIT_EFFECTS_OF_SHOWN[key])
-}
-
-/** @purity pure */
-function windowRungConsumed(values: ScreenValues, key: ToggleableWindowKey): ScreenStep {
-  return isWindowStandingIn(values, key) ? windowHidden(values, key) : unchanged(values)
-}
-
 // Why: the guard language's calendarDraftRefusals (WC-10); an untouched draft carries none.
 /** @purity pure */
 function calendarDraftRefusals(calendarDraft: CalendarDraft | null): readonly CalendarDraftRefusal[] {
   return calendarDraft === null ? [] : calendarDraftRefusalsOf(calendarDraft)
 }
 
-// Spec: T-280, FR-072, FR-156
-// Why: the exit of documentSettingsDisplayed raises documentSettingsLeft, taken after the step (rule 07 R4).
-/** @purity pure */
-function withDocumentSettingsLeft(before: ScreenValues, step: ScreenStep): ScreenStep {
-  const isLeft = before.currentPropertiesPanelContentState.kind === 'documentSettingsDisplayed'
-    && step.state.currentPropertiesPanelContentState.kind !== 'documentSettingsDisplayed'
-  if (!isLeft) return step
-  const left = stepOf(step.state, { type: 'documentSettingsLeft' })
-  if (left.state === step.state) return step
-  return { state: left.state, effects: left.effects.length === 0 ? step.effects : [...step.effects, ...left.effects] }
-}
+const SCREEN_FILE_TOOLS: ScreenFileTools = { SCREEN_VALUES_GUARDS }
 
-// Why: the five files hold the steps of the machines they are named for; the tools are what they share and what the generated region keeps.
-const SCREEN_FILE_TOOLS: ScreenFileTools = {
-  REGION_TABLE,
-  SCREEN_VALUES_GUARDS,
-  SCREEN_VALUES_INITIAL_CHILDREN,
-  moved,
-  stayed,
-  windowHidden,
-  windowRungConsumed,
-  disarmed,
-  dualCursorCleared,
-  tooltipDismissed,
-}
-
-const WINDOW_HANDLERS = screenWindowHandlersOf(SCREEN_FILE_TOOLS)
-const SURFACE_HANDLERS = screenSurfaceHandlersOf(SCREEN_FILE_TOOLS)
-const DRAFT_HANDLERS = screenDraftHandlersOf(SCREEN_FILE_TOOLS)
-const ARMING_AND_CURSOR_HANDLERS = screenArmingAndCursorHandlersOf(SCREEN_FILE_TOOLS)
-const DISPLAY_HANDLERS = screenDisplayHandlersOf(SCREEN_FILE_TOOLS)
-
-// Why: a table, not a switch that would cross the size band; the mapped type still refuses a missing event.
-const HANDLERS: Omit<ScreenStepsByEvent, TableEvent['type']> = {
-  ...WINDOW_HANDLERS,
-  ...SURFACE_HANDLERS,
-  ...DRAFT_HANDLERS,
-  ...ARMING_AND_CURSOR_HANDLERS,
-  ...DISPLAY_HANDLERS,
-}
-
-// Why: an event the five files list is stepped by the shared step (REGION_TABLE); every other event keeps its hand-written step in HANDLERS.
-type TableEvent = ScreenWindowsTableEvent | ScreenSurfacesTableEvent | ScreenDraftsTableEvent | ScreenArmingAndCursorsTableEvent | ScreenDisplayTableEvent
-
-const TABLE_EVENT_TYPES: ReadonlySet<string> = new Set<string>([
-  ...SCREEN_WINDOWS_TABLE_EVENTS,
-  ...SCREEN_SURFACES_TABLE_EVENTS,
-  ...SCREEN_DRAFTS_TABLE_EVENTS,
-  ...SCREEN_ARMING_AND_CURSORS_TABLE_EVENTS,
-  ...SCREEN_DISPLAY_TABLE_EVENTS,
-])
-
-const TABLE_PARTS_OF_FILES = [
+const PARTS_OF_FILES = [
   screenWindowsPartsOf(SCREEN_FILE_TOOLS),
   screenSurfacesPartsOf(SCREEN_FILE_TOOLS),
   screenDraftsPartsOf(SCREEN_FILE_TOOLS),
   screenArmingAndCursorsPartsOf(SCREEN_FILE_TOOLS),
   screenDisplayPartsOf(SCREEN_FILE_TOOLS),
-]
+] as const
 
-const TABLE_PARTS = {
-  carried: Object.assign({}, ...TABLE_PARTS_OF_FILES.map((parts) => parts.carried)),
-  effects: Object.assign({}, ...TABLE_PARTS_OF_FILES.map((parts) => parts.effects)),
-  root: Object.assign({}, ...TABLE_PARTS_OF_FILES.map((parts) => parts.root)),
-} as TablePartsFor<ScreenValuesTableParts, TableEvent>
-
-/** @purity pure */
-function stepOf(values: ScreenValues, event: ScreenValuesEvent): ScreenStep {
-  if (TABLE_EVENT_TYPES.has(event.type)) return stepByTable(REGION_TABLE, TABLE_PARTS, values, event as TableEvent)
-  const handler = HANDLERS[event.type as Exclude<ScreenValuesEvent['type'], TableEvent['type']>] as (values: ScreenValues, event: ScreenValuesEvent) => ScreenStep
-  return handler(values, event)
+// Why: each file holds the parts of the events it lists; the five together are the region's parts, and the type refuses a missing one.
+const SCREEN_PARTS: ScreenValuesTableParts = {
+  carried: { ...PARTS_OF_FILES[0].carried, ...PARTS_OF_FILES[1].carried, ...PARTS_OF_FILES[2].carried, ...PARTS_OF_FILES[3].carried, ...PARTS_OF_FILES[4].carried },
+  effects: { ...PARTS_OF_FILES[0].effects, ...PARTS_OF_FILES[1].effects, ...PARTS_OF_FILES[2].effects, ...PARTS_OF_FILES[3].effects, ...PARTS_OF_FILES[4].effects },
+  root: { ...PARTS_OF_FILES[0].root, ...PARTS_OF_FILES[1].root, ...PARTS_OF_FILES[2].root, ...PARTS_OF_FILES[3].root, ...PARTS_OF_FILES[4].root },
 }
 
-// Spec: SF-2, SF-8, T-280
+// Spec: SF-2, SF-8, SF-12, T-280
 /** @purity pure */
 export function stepScreenValues(values: ScreenValues, event: ScreenValuesEvent): ScreenStep {
-  return withDocumentSettingsLeft(values, stepOf(values, event))
+  return stepByTable(REGION_TABLE, SCREEN_PARTS, values, armEntryShapeChecked(event))
 }

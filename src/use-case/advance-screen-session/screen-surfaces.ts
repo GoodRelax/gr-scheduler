@@ -1,17 +1,17 @@
-// AdvanceScreenSession -- the open surface, the watermark and the properties panel: the parts their table steps need, and the Esc step.
+// AdvanceScreenSession -- the open surface, the watermark and the properties panel: the parts their table steps need.
 //
 // @unit      UF-300   (docs/spec/05-07-design.md, table T-075)
 // @component AdvanceScreenSession, layer UseCase (table T-062)
 // @purity    pure
 
-import type { EventOf, ScreenFileTools, ScreenStep, ScreenStepsByEvent, ScreenValues, ScreenValuesEvent, ScreenValuesTableParts } from './screen-values'
-import { type TablePartsFor, unchanged } from '../step-by-table/step-by-table'
+import type { EventOf, ScreenFileTools, ScreenValues, ScreenValuesEvent, ScreenValuesTableParts } from './screen-values'
+import type { TablePartsFor } from '../step-by-table/step-by-table'
 import { SURFACE_OPENED_BY, TEXT_ENTRY_EVENT_TYPES } from './text-entry-surfaces'
 
-// Spec: SF-12, T-280, IMPS-82, IMPS-83, IMPS-84, IMPS-85, IMPS-86, IMPS-93, IMPS-94, IMPS-95, IMPS-96, IMPS-1877, IMPS-1910, IMPS-1911
-// Why: the events this file moves onto the shared step; escapePressed stays hand-written until S6 (CR-928 5.5).
+// Spec: SF-12, T-280, IMPS-82, IMPS-83, IMPS-84, IMPS-85, IMPS-86, IMPS-93, IMPS-94, IMPS-95, IMPS-96, IMPS-97, IMPS-1877, IMPS-1910, IMPS-1911, IN-4, RG-16, IMPS-1498, IMPS-1867
+// Why: the events whose parts this file holds; escapePressed is here because its rungs close the surface and the panel first (T-283).
 export const SCREEN_SURFACES_TABLE_EVENTS = [
-  'surfaceEntryPressed', 'surfaceRaisedByFlow', 'flowSurfaceAnswered', 'surfaceCloseAsked',
+  'surfaceEntryPressed', 'surfaceRaisedByFlow', 'flowSurfaceAnswered', 'surfaceCloseAsked', 'escapePressed',
   'settingsEntryPressed', 'propertiesOfChoiceAsked', 'selectionMoved', 'createdNameSettled', 'settleKeyPressed',
   ...TEXT_ENTRY_EVENT_TYPES,
 ] as const satisfies readonly ScreenValuesEvent['type'][]
@@ -46,44 +46,4 @@ export function screenSurfacesPartsOf(tools: ScreenFileTools): TablePartsFor<Scr
     },
     root: {},
   }
-}
-
-/** @purity pure */
-export function screenSurfaceHandlersOf(tools: ScreenFileTools) {
-  const { SCREEN_VALUES_GUARDS, moved, windowRungConsumed, disarmed, dualCursorCleared, tooltipDismissed } = tools
-
-  /** @purity pure */
-  function surfaceClosed(values: ScreenValues): ScreenStep {
-    const surface = values.currentOpenSurfaceState
-    if (surface.kind === 'closed') return unchanged(values)
-    return moved(values, { currentOpenSurfaceState: { kind: 'closed' } }, [
-      { type: 'tellFlowSurfaceClosed', surfaceName: surface.surfaceName },
-    ])
-  }
-
-  // Spec: IMPS-97
-  /** @purity pure */
-  function propertiesPutAway(values: ScreenValues): ScreenStep {
-    if (values.currentPropertiesPanelContentState.kind === 'hidden') return unchanged(values)
-    return moved(values, { currentPropertiesPanelContentState: { kind: 'hidden' } })
-  }
-
-  // Spec: T-280, IN-4, RG-16, IMPS-1498, IMPS-1867
-  /** @purity pure */
-  function onEscapePressed(values: ScreenValues, event: EventOf<'escapePressed'>): ScreenStep {
-    if (SCREEN_VALUES_GUARDS.isRungSearchPanel(event)) return windowRungConsumed(values, 'currentSearchPanelDisplayState')
-    if (SCREEN_VALUES_GUARDS.isRungSurface(event)) return surfaceClosed(values)
-    if (SCREEN_VALUES_GUARDS.isRungPropertiesPanel(event)) return propertiesPutAway(values)
-    if (SCREEN_VALUES_GUARDS.isRungHelp(event)) return windowRungConsumed(values, 'currentHelpDisplayState')
-    if (SCREEN_VALUES_GUARDS.isRungDelayDiagnosisReport(event)) return windowRungConsumed(values, 'currentDelayDiagnosisReportWindowDisplayState')
-    if (SCREEN_VALUES_GUARDS.isRungResourceList(event)) return windowRungConsumed(values, 'currentResourceListWindowDisplayState')
-    if (SCREEN_VALUES_GUARDS.isRungArmed(event)) return disarmed(values)
-    if (SCREEN_VALUES_GUARDS.isRungDualCursor(event)) return dualCursorCleared(values)
-    if (SCREEN_VALUES_GUARDS.isRungTooltip(event)) return tooltipDismissed(values)
-    return unchanged(values)
-  }
-
-  return {
-    escapePressed: onEscapePressed,
-  } satisfies Partial<Omit<ScreenStepsByEvent, (typeof SCREEN_SURFACES_TABLE_EVENTS)[number]>>
 }

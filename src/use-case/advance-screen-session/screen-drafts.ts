@@ -4,11 +4,11 @@
 // @component AdvanceScreenSession, layer UseCase (table T-062)
 // @purity    pure
 
-import type { EventOf, ScreenFileTools, ScreenStepsByEvent, ScreenValuesEvent, ScreenValuesTableParts } from './screen-values'
+import type { EventOf, ScreenFileTools, ScreenValuesEvent, ScreenValuesTableParts } from './screen-values'
 import type { TablePartsFor } from '../step-by-table/step-by-table'
 
 // Spec: T-280, FR-072, FR-088, FR-156, FR-157, FR-159, FO-14, FO-16, FO-17, WC-7, WC-10, WC-11, IMPS-727, IMPS-743, IMPS-747, S-639
-// Why: the events this file moves onto the shared step; the draft cells drop a draft when the settings panel is left (documentSettingsLeft) or a document replaces it.
+// Why: the events whose parts this file holds; the draft cells drop a draft when the settings panel is left (documentSettingsLeft) or a document replaces it.
 export const SCREEN_DRAFTS_TABLE_EVENTS = [
   'baseTimeZoneChosen', 'baseChangeEntryPressed', 'baseChangeCancelPressed',
   'timeShiftAmountSettled', 'timeShiftEntryPressed', 'timeShiftLanded',
@@ -43,9 +43,4 @@ export function screenDraftsPartsOf(_tools: ScreenFileTools): TablePartsFor<Scre
     },
     root: {},
   }
-}
-
-/** @purity pure */
-export function screenDraftHandlersOf(_tools: ScreenFileTools) {
-  return {} satisfies Partial<Omit<ScreenStepsByEvent, (typeof SCREEN_DRAFTS_TABLE_EVENTS)[number]>>
 }

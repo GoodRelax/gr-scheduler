@@ -4,10 +4,10 @@
 // @component AdvanceScreenSession, layer UseCase (table T-062)
 // @purity    pure
 
-import type { EventOf, ScreenFileTools, ScreenStepsByEvent, ScreenValuesEvent, ScreenValuesTableParts } from './screen-values'
+import type { EventOf, ScreenFileTools, ScreenValuesEvent, ScreenValuesTableParts } from './screen-values'
 import type { TablePartsFor } from '../step-by-table/step-by-table'
 
-// Why: the events screen-values.ts sends to stepByTable.
+// Why: the events whose parts this file holds; the type of the parts reads them.
 export const SCREEN_DISPLAY_TABLE_EVENTS = [
   'paletteToggled',
   'paletteMinimizeToggled',
@@ -55,9 +55,4 @@ export function screenDisplayPartsOf(_tools: ScreenFileTools): TablePartsFor<Scr
       },
     },
   }
-}
-
-/** @purity pure */
-export function screenDisplayHandlersOf(_tools: ScreenFileTools) {
-  return {} satisfies Partial<Omit<ScreenStepsByEvent, (typeof SCREEN_DISPLAY_TABLE_EVENTS)[number]>>
 }
