@@ -108,7 +108,26 @@ function cellControlElement(drawing: HolidayDrawing, cell: HolidaySettingsCell):
   const drawn = surfaceFieldElement(drawing.host, cell.row, cell.control, drawing.marks)
   drawn.setAttribute('style', `${drawn.getAttribute('style') ?? ''}${refusedOutlineStyle(cell.isRefused)}`)
   drawn.setAttribute('data-refused', String(cell.isRefused))
+  if (cell.control.kind === 'date') drawn.setAttribute(SHOWN_DAY_ATTRIBUTE, cell.control.text)
   return drawn
+}
+
+const SHOWN_DAY_ATTRIBUTE = 'data-shown-day'
+
+/** @purity semi-pure-mutable */
+function heldFieldOf(host: Document, fields: HeldSurfaceField): Element | null {
+  return fields.isFieldHeld() ? ((host as Partial<Document>).activeElement ?? null) : null
+}
+
+// Spec: WC-4, RS-87, CE-22
+// Why: a refused day leaves the draft as it was, so CE-22 rebuilds nothing; the field goes back to the day the draft holds.
+/** @purity non-pure */
+function takeBackRefusedDays(host: Document, layer: Element, fields: HeldSurfaceField): void {
+  const typing = fields.isHeldTextUntouched() ? null : heldFieldOf(host, fields)
+  for (const field of layer.querySelectorAll<HTMLInputElement>(`[${SHOWN_DAY_ATTRIBUTE}]`)) {
+    const shown = field.getAttribute(SHOWN_DAY_ATTRIBUTE) ?? ''
+    if (field !== typing && field.value !== shown) field.value = shown
+  }
 }
 
 // Spec: WC-2, WC-4, IC-133, IC-137
@@ -328,7 +347,7 @@ export function holidaySettingsWindowPainter(host: Document, layer: HTMLElement,
 
   /** @purity non-pure */
   function rebuild(view: HolidaySettings, anchorsOf: () => Map<string, HTMLElement>): boolean {
-    const focused = fields.isFieldHeld() ? ((host as Partial<Document>).activeElement ?? null) : null
+    const focused = heldFieldOf(host, fields)
     const isHeldHere = focused !== null && layer.contains(focused)
     if (isHeldHere && !fields.isHeldTextUntouched()) return false
     const fieldPlace = isHeldHere ? surfaceFieldPlaceOf(layer, focused) : -1
@@ -353,6 +372,7 @@ export function holidaySettingsWindowPainter(host: Document, layer: HTMLElement,
   return {
     /** @purity non-pure */
     draw(view: HolidaySettings | null, isChanged: boolean, anchorsOf: () => Map<string, HTMLElement>): boolean {
+      if (view !== null && drawn !== null && (!isChanged || holidayContentKeyOf(view) === drawnKey)) takeBackRefusedDays(host, layer, fields)
       if (!isChanged) return true
       if (view === null) return (forget(), true)
       if (drawn === null || holidayContentKeyOf(view) !== drawnKey) return rebuild(view, anchorsOf)
