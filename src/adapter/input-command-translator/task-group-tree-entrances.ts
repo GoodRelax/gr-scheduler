@@ -12,7 +12,8 @@ import {
 } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import { DEFAULT_TASK_GROUP_NAME } from '../screen-renderer/screen-renderer'
 import { showModeWritesFor, type DocumentCommand } from '../../use-case/edit-document/edit-document'
-import { taskGroupStandUpWrites, taskGroupTreeWrites } from '../../use-case/arrange-task-groups/arrange-task-groups'
+import { taskGroupStandUpWrites } from '../../use-case/arrange-task-groups/arrange-task-groups'
+import { taskGroupTreeWrites } from '../../use-case/fold-task-groups/fold-task-groups'
 import {
   CONSUMED_ELSEWHERE,
   ENTRY,

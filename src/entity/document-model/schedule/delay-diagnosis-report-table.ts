@@ -8,12 +8,12 @@ import {
   estimatedFinishesOf,
   markerRowOf,
   type DiagnosisBlocker,
-  type DelayDiagnosticsReport,
+  type DelayDiagnosisReport,
   type DelayFinding,
   type DelayMarkerRow,
   type DelayQuantities,
   type FindingReason,
-} from './delay-diagnostics'
+} from './delay-diagnosis'
 import { DELAY_FIX_KINDS, type FixLogRow, type FixLogWriter, type FixProposalRow } from './delay-fixes'
 import { propertyRowOf, type DelayFixChoice, type DelayFixKind, type DelayFixLink, type DelayFixValue } from './delay-fix-methods'
 import type { ScheduleData, Task } from './schedule-entities'
@@ -101,7 +101,7 @@ function earlierStatus(held: DelayReportStatus | undefined, status: DelayReportS
 // Spec: DT-1, DK-1, DK-2, DX-8, DX-9, IMPS-631, IMPS-638
 // Why: a T-310 finding counts with the T-311 ones (DK-1); its Task also holds DG-1, which ranks first.
 /** @purity pure */
-function delayReportStatusesOf(report: DelayDiagnosticsReport): ReadonlyMap<number, DelayReportStatus> {
+function delayReportStatusesOf(report: DelayDiagnosisReport): ReadonlyMap<number, DelayReportStatus> {
   const statuses = new Map<number, DelayReportStatus>()
   const note = (uid: number, status: DelayReportStatus): void => void statuses.set(uid, earlierStatus(statuses.get(uid), status))
   for (const one of report.diagnosisMarks) note(one.taskUid, markerRowOf(one.diagnosisMark))
@@ -112,7 +112,7 @@ function delayReportStatusesOf(report: DelayDiagnosticsReport): ReadonlyMap<numb
 
 // Spec: DT-7, DX-4, DX-6
 /** @purity pure */
-function reasonOf(report: DelayDiagnosticsReport, uid: number, status: DelayReportStatus, taskNames: ReadonlyMap<number, string>): DelayReportReason {
+function reasonOf(report: DelayDiagnosisReport, uid: number, status: DelayReportStatus, taskNames: ReadonlyMap<number, string>): DelayReportReason {
   switch (status) {
     case 'DG-1':
     case 'suspicion':
@@ -144,7 +144,7 @@ interface RowFacts {
 }
 
 /** @purity pure */
-function rowOf(task: Task, status: DelayReportStatus, report: DelayDiagnosticsReport, facts: RowFacts): DelayReportRow {
+function rowOf(task: Task, status: DelayReportStatus, report: DelayDiagnosisReport, facts: RowFacts): DelayReportRow {
   return {
     taskUid: task.uid,
     status,
@@ -161,13 +161,13 @@ function rowOf(task: Task, status: DelayReportStatus, report: DelayDiagnosticsRe
   }
 }
 
-interface ReportAsHeld extends DelayDiagnosticsReport {
+interface ReportAsHeld extends DelayDiagnosisReport {
   readonly diagnosedSchedule?: ScheduleData
 }
 
 // Spec: FR-134, T-347, DT-2, IMPS-556, IMPS-638, IMPS-640, TV-10
 /** @purity pure */
-export function delayDiagnosticsReportRows(report: ReportAsHeld, schedule: ScheduleData): readonly DelayReportRow[] {
+export function delayDiagnosisReportRows(report: ReportAsHeld, schedule: ScheduleData): readonly DelayReportRow[] {
   const statuses = delayReportStatusesOf(report)
   const assignees = assigneeNamesByTaskUid(schedule)
   const tasks = new Map(((report.diagnosedSchedule ?? schedule).tasks ?? []).map((task) => [task.uid, task.name ?? '']))
@@ -221,7 +221,7 @@ function tableLines(rows: readonly DelayReportTextRow[], words: DelayReportWords
 // Spec: FR-134, FR-155, RW-4, RW-6, IC-108, IC-140, IMPS-633, IMPS-634
 // Why: the one string IC-108 copies and IC-140 writes, so the two never differ (CR-617 decision 5).
 /** @purity pure */
-export function delayDiagnosticsReportMarkdown(
+export function delayDiagnosisReportMarkdown(
   rows: readonly DelayReportTextRow[],
   filter: DelayReportFilter,
   words: DelayReportWords,

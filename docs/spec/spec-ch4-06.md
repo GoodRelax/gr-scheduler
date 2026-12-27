@@ -683,7 +683,7 @@ MSPDI も `Project/StatusDate` だけを持ち、`Project/CurrentDate` は使わ
 | IMPS-609 | 折りたたんだタスクグループの祖先 | 折りたたんだタスクグループに祖先が描かれている間も、`GRS` は、祖先にボトルネック経路の印を付けること。 | FR-133 |
 | IMPS-610 | `S-63` が偽のとき | 診断を始めたとき、`GRS` は、`S-63` が偽でもマークを描くこと。 | FR-133 |
 | IMPS-611 | `S-63` を書かない | `GRS` は、`IMPS-610` のために `S-63` を書かないこと。 | FR-133 |
-| IMPS-612 | 画面の値 | 診断を始めたとき、`GRS` は、画面の値 `delayDiagnosticsShown`（`_assets/tbl-settings.md` の 表 T-206 の `S-445`）を真にすること。 | FR-133 |
+| IMPS-612 | 画面の値 | 診断を始めたとき、`GRS` は、画面の値 `delayDiagnosisShown`（`_assets/tbl-settings.md` の 表 T-206 の `S-445`）を真にすること。 | FR-133 |
 | IMPS-613 | マークを消す入口 | `GRS` は、人がマークを消す入口を `IC-40`（`FR-049`）とすること。 | FR-133 |
 | IMPS-614 | 色と記号の寸法 | `GRS` は、色と記号の寸法を `_assets/tbl-settings.md` の `S-385` 〜 `S-396`（表 T-236 ・ 表 T-206）に従わせること。 | FR-133 |
 | IMPS-615 | 基準日より後で未着手の `Task` | `GRS` は、予定の開始（`start`）の日が基準日より後で、まだ着手していない（`actualStart` が無い）`Task` に、`DG-1`（`?`）と `DG-2`（炎）を描かないこと。 | FR-133 |

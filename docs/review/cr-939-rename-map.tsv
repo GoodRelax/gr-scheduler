@@ -1,0 +1,66 @@
+old	new	how	scope	keep	group	sense	ruling	note
+DELAY_DIAGNOSTICS_ENTRY	DELAY_DIAGNOSIS_ENTRY	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	-
+DELAY_DIAGNOSTICS_REPORT	DELAY_DIAGNOSIS_REPORT	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	-
+DELAY_DIAGNOSTICS_REPORT_EXTENSION	DELAY_DIAGNOSIS_REPORT_EXTENSION	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	-
+DELAY_DIAGNOSTICS_REPORT_SURFACE	DELAY_DIAGNOSIS_REPORT_SURFACE	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	-
+DelayDiagnosticsDrawing	DelayDiagnosisDrawing	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	-
+DelayDiagnosticsHold	DelayDiagnosisHold	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	-
+DelayDiagnosticsHoldModule	DelayDiagnosisHoldModule	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	-
+DelayDiagnosticsPress	DelayDiagnosisPress	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	-
+DelayDiagnosticsReport	DelayDiagnosisReport	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	same thing as the glossary term documentModelDelayDiagnosisReport (renames.from DelayDiagnosticsReport, JDG-3698). The Agent API value type DelayDiagnosisReport (AV-9) has the same spelling by the glossary; no file of src/ or tests/ names both today (CR-939 section 3), so check 1 is exempt for this row only by this note
+DelayDiagnosticsReportView	DelayDiagnosisReportView	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	-
+DelayDiagnosticsReportWindow	DelayDiagnosisReportWindow	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	-
+EstimatedDelayDiagnosticsReport	EstimatedDelayDiagnosisReport	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	-
+HeldDelayDiagnostics	HeldDelayDiagnosis	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	-
+OPENED_DELAY_DIAGNOSTICS_REPORT	OPENED_DELAY_DIAGNOSIS_REPORT	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	-
+answerDelayDiagnosticsEntry	answerDelayDiagnosisEntry	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	-
+answerDelayDiagnosticsReportEntry	answerDelayDiagnosisReportEntry	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	-
+delay-diagnostics	delay-diagnosis	whole	!.claude/;!docs/spec/_source/glossary.json	REPORT_FILE_WORD|＋ `delay-diagnostics` ＋|`delay-diagnostics` は辞書の語ではない|delay-diagnostics and the status date|studies/28-delay-diagnostics/	D13	S	JDG-3512	-
+delay-diagnostics-hold	delay-diagnosis-hold	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	-
+delay-diagnostics-report	delay-diagnosis-report	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	-
+delay-diagnostics-report-table	delay-diagnosis-report-table	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	-
+delay-diagnostics-report-window	delay-diagnosis-report-window	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	-
+delayDiagnostics	delayDiagnosis	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	-
+delayDiagnosticsHeld	delayDiagnosisHeld	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	-
+delayDiagnosticsHoldOf	delayDiagnosisHoldOf	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	-
+delayDiagnosticsNow	delayDiagnosisNow	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	-
+delayDiagnosticsOf	heldDelayDiagnosisOf	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	the shell function that pairs the report with the fix log; delayDiagnosisOf is already the UseCase function it calls (same file), so the new name says what it returns (HeldDelayDiagnosis)
+delayDiagnosticsReport	delayDiagnosisReport	whole	!.claude/;!docs/spec/_source/glossary.json;!tools/grs-json-converter/;!tests/fixtures/alpha/;!tests/unit/grs-json-converter/;!docs/grs-json-converter/		D13	S	JDG-3512	same thing as the held window record field delayDiagnosisReport (tool-window-arrangement.ts, tool-windows-hold.ts): ScreenView and InputContext field of the same window; the alpha key of tools/grs-json-converter stays (outward, alpha GRS JSON)
+delayDiagnosticsReportAfterEntry	delayDiagnosisReportAfterEntry	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	-
+delayDiagnosticsReportAfterFilterChange	delayDiagnosisReportAfterFilterChange	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	-
+delayDiagnosticsReportFileNameOf	delayDiagnosisReportFileNameOf	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	-
+delayDiagnosticsReportFromWindow	delayDiagnosisReportFromWindow	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	-
+delayDiagnosticsReportMarkdown	delayDiagnosisReportMarkdown	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	-
+delayDiagnosticsReportMarkdownOf	delayDiagnosisReportMarkdownOf	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	-
+delayDiagnosticsReportOf	delayDiagnosisReportOf	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	-
+delayDiagnosticsReportRows	delayDiagnosisReportRows	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	same thing as delayDiagnosisReportRows in the glossary
+delayDiagnosticsReportShowingRow	delayDiagnosisReportShowingRow	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	-
+delayDiagnosticsReportShown	delayDiagnosisReportShown	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	-
+delayDiagnosticsReportWithAdoptAll	delayDiagnosisReportWithAdoptAll	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	-
+delayDiagnosticsReportWithColumnWidth	delayDiagnosisReportWithColumnWidth	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	-
+delayDiagnosticsReportWithFilterClosed	delayDiagnosisReportWithFilterClosed	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	-
+delayDiagnosticsReportWithFixHeading	delayDiagnosisReportWithFixHeading	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	-
+delayDiagnosticsReportWithInput	delayDiagnosisReportWithInput	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	-
+delayDiagnosticsReportWithPick	delayDiagnosisReportWithPick	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	-
+delayDiagnosticsShown	delayDiagnosisShown	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	-
+isDelayDiagnosticsReportInFront	isDelayDiagnosisReportInFront	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	-
+isDelayDiagnosticsReportOpen	isDelayDiagnosisReportOpen	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	-
+isDelayDiagnosticsReportStanding	isDelayDiagnosisReportStanding	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	-
+isDelayDiagnosticsShown	isDelayDiagnosisShown	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	-
+readDelayDiagnostics	readDelayDiagnosis	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	same thing as the Agent API member readDelayDiagnosis (AM-19, JDG-3512): old name left in test titles and comments
+readDelayDiagnosticsOf	readDelayDiagnosisOf	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	-
+runDelayDiagnostics	runDelayDiagnosis	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	same thing as the Agent API member runDelayDiagnosis (AM-31): the AgentApiWiring field that carries it and old test titles
+showDelayDiagnostics	showDelayDiagnosis	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	-
+startDelayDiagnostics	startDelayDiagnosis	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	-
+takeDelayDiagnosticsReportInput	takeDelayDiagnosisReportInput	whole	!.claude/;!docs/spec/_source/glossary.json		D13	S	JDG-3512	-
+planActualState	progressStatus	whole	!.claude/;!docs/spec/_source/glossary.json		P12	S	JDG-3461	same thing as the progressStatus key of the commands and of the Agent API answers (every progressStatus token in these files is an object key; no binding of that name)
+PlanActualState	ProgressStatus	whole	!.claude/;!docs/spec/_source/glossary.json		P12	S	JDG-3461	the type of the five values; task-plan-actual.ts keeps its local alias ProgressStatus of the command (same values after the value rows)
+plan-actual-state	progress-status	whole	!.claude/;!docs/spec/_source/glossary.json		P12	S	JDG-3461	-
+cycleTaskPlanActualState	cycleTaskProgressStatus	whole	!.claude/;!docs/spec/_source/glossary.json		P12	S	JDG-3461	same thing as the command cycleTaskProgressStatus (CM-15; glossary renames.from cycleTaskPlanActualState), as setTaskProgressStatus is the function and the command
+setTaskPlanActualState	setTaskProgressStatus	whole	!.claude/;!docs/spec/_source/glossary.json		P12	S	JDG-3461	same thing as the command setTaskProgressStatus (CM-13): old name in a test title
+plan_actual_state	progress_status	whole	!.claude/;!docs/spec/_source/glossary.json		P12	S	JDG-3461	-
+PLAN_ACTUAL_STATE_ROW	PROGRESS_STATUS_ROW	whole	!.claude/;!docs/spec/_source/glossary.json		P12	S	JDG-3461	-
+PLAN_ACTUAL_STATE_TABLE	PROGRESS_STATUS_TABLE	whole	!.claude/;!docs/spec/_source/glossary.json		P12	S	JDG-3461	-
+planActualStates	progressStatuses	whole	!.claude/;!docs/spec/_source/glossary.json		P12	S	JDG-3461	-
+suspendedResumePlanned	suspendedWithResumeDate	whole	!.claude/;!docs/spec/_source/glossary.json		P12V	V	JDG-3461 JDG-3735 JDG-3285	same thing as the value suspendedWithResumeDate of the commands, the Agent API and hiddenValues (JDG-3735); search-answer.ts and search-table-filters.ts translate it today
+suspendedResumeUnknown	suspendedWithoutResumeDate	whole	!.claude/;!docs/spec/_source/glossary.json		P12V	V	JDG-3461 JDG-3735 JDG-3285	same thing as the value suspendedWithoutResumeDate (JDG-3735); translated today as the row above

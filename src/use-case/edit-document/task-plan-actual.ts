@@ -18,7 +18,7 @@ import {
   instantOnSide,
   lastDayForLength,
   MINUTES_PER_CALENDAR_DAY,
-  planActualState,
+  progressStatus,
   plannedDurationMinutesOf,
   projectOf,
   startSideOf,
@@ -193,7 +193,7 @@ function startedAgain(task: Task, remembered: RememberedActual | null,
 // Spec: PV-5, IMPS-409, IMPS-1669
 /** @purity pure */
 function cycledMilestone(task: Task, remembered: RememberedActual | null,
-                         state: ReturnType<typeof planActualState>, startSide: string | null): CycledPlanActual {
+                         state: ReturnType<typeof progressStatus>, startSide: string | null): CycledPlanActual {
   if (state !== 'notStarted') {
     return { task: actualCleared(task), remembered: actualTakenOff(task) }
   }
@@ -216,12 +216,12 @@ function cycledMilestone(task: Task, remembered: RememberedActual | null,
 // Spec: CM-15, T-021a, IMPS-452, IMPS-490, IMPS-509, IMPS-510, PV-2, PV-3, IMPS-433, IMPS-1663, IMPS-1664, IMPS-1666
 // Trap: `around` left out reads S-129 as 1; hand the floor day in, or PV-1 puts a one-day actual where it is longer.
 /** @purity pure */
-export function cycleTaskPlanActualState(
+export function cycleTaskProgressStatus(
   task: Task,
   remembered: RememberedActual | null,
   around: CycleSurroundings = { startSide: task.start, floorDay: task.start, milestone: task.milestone === true },
 ): CycledPlanActual {
-  const state = planActualState(task)
+  const state = progressStatus(task)
   if (around.milestone) return cycledMilestone(task, remembered, state, around.startSide)
   switch (state) {
     case 'notStarted':
@@ -245,8 +245,8 @@ export function cycleTaskPlanActualState(
         })),
         remembered,
       }
-    case 'suspendedResumeUnknown':
-    case 'suspendedResumePlanned':
+    case 'suspendedWithoutResumeDate':
+    case 'suspendedWithResumeDate':
       return { task: actualCleared(task), remembered: actualTakenOff(task) }
   }
 }
@@ -566,7 +566,7 @@ export function beginTaskActual(
   task: Task,
   within: WorkingCalendar,
 ): EditResult {
-  if (planActualState(task) !== 'notStarted') {
+  if (progressStatus(task) !== 'notStarted') {
     return refusedEdit([reject('CM-14', 'FR-043', 'the task has already been started')])
   }
   const released = command.releasedPlace
@@ -603,7 +603,7 @@ export function cycleTaskProgressStatusInDocument(
   const remembered = command.removedActual ?? null
   const unusable = remembered === null ? [] : rememberedDateRefusals(remembered)
   if (unusable.length > 0) return refusedEdit(unusable)
-  const state = planActualState(task)
+  const state = progressStatus(task)
   const from = dayOf(task.start)
   if (state === 'notStarted' && remembered === null && from === null) {
     return refusedEdit([reject('CM-15', 'FR-012', 'the task does not name both plan dates', 'taskWithoutDates')])
@@ -614,7 +614,7 @@ export function cycleTaskProgressStatusInDocument(
   const frame = dummyActualFrameOf(document, task, within, command.snapMinutes ?? MINUTES_PER_CALENDAR_DAY)
   const startSide = from === null ? null : dummyStartText(task.start, from, frame)
   const floorDay = from === null || startSide === null ? null : dummyLastText(startSide, from, frame)
-  const turned = cycleTaskPlanActualState(task, remembered, { startSide, floorDay, milestone: frame.milestone })
+  const turned = cycleTaskProgressStatus(task, remembered, { startSide, floorDay, milestone: frame.milestone })
   return acceptedEdit(withTask(document, repriced(within, turned.task)))
 }
 

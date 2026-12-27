@@ -15,7 +15,7 @@ import {
   DEFAULT_CALENDAR_VALUES,
   dayOf,
   blankTaskStyle,
-  planActualState,
+  progressStatus,
   type ScheduleData,
   type Task,
   type TaskGroup,
@@ -212,7 +212,7 @@ describe('DFC-572 table T-021a PV-1: not started -> in progress writes the floor
     // Why: the two ends sit on different sides of T-350, so FR-054 compares the day parts.
     expect(dayOf(task.stop), 'FR-011 last day of a 1-day actual is its start').toEqual(dayOf(task.actualStart))
     expect(task.stop, 'MUST NOT: the right end').not.toBe(stored(rightEndOf(ymd(5))))
-    expect(planActualState(task)).toBe('inProgress')
+    expect(progressStatus(task)).toBe('inProgress')
   })
 
   it('PV-1 on a Friday still stops that Friday, not on the Saturday right end nor the next worked day', () => {
@@ -232,7 +232,7 @@ describe('DFC-572 table T-021a PV-1: not started -> in progress writes the floor
     expect(task.stop, 'PV-1: stop stays empty').toBeUndefined()
     expect(task.actualStart, 'T-350 WT-5: a milestone start side takes the finish time').toBe(finishSide(ymd(9)))
     expect(task.actualFinish, 'FR-011: a milestone finishes on its actualStart').toBe(task.actualStart)
-    expect(planActualState(task)).toBe('finished')
+    expect(progressStatus(task)).toBe('finished')
   })
 })
 
@@ -249,7 +249,7 @@ describe('DFC-572 table T-021a PV-2: in progress -> finished moves stop to actua
     expect(task.actualStart).toBe(stored(ymd(5)))
     expect(task.stop, 'PV-2: stop = empty').toBeUndefined()
     expect(task.resumeValid).toBe(false)
-    expect(planActualState(task)).toBe('finished')
+    expect(progressStatus(task)).toBe('finished')
   })
 
   it('PV-2 across a weekend: three worked days from Thursday finish on Monday, not on the Tuesday right end', () => {

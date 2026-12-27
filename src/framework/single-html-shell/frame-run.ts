@@ -76,7 +76,7 @@ import { applyHeldZoomNotches } from './input-reception'
 import type { HeldShapes, ShownBeneathPicture } from './beneath-picture-hold'
 import { heldWholeOf, type HeldWholes } from './pointer-press-hold'
 import { familyPointedIn, rereadPartAfterDraw, type HintHolder } from './under-pointer-hold'
-import { delayDiagnosticsNow, isDelayDiagnosticsReportOpen } from './delay-diagnostics-hold'
+import { delayDiagnosisNow, isDelayDiagnosisReportOpen } from './delay-diagnosis-hold'
 import { SEARCH_WORD_ROW } from './input-context-collection'
 import { placeWithTop, pruneChoiceTo, undoneStepCount, writeScrollPlace } from './document-write-gate'
 import type {
@@ -288,8 +288,8 @@ export interface ScreenViewReadingsTaken extends Pick<
   readonly resourceList?: ResourceListWindow | null
   readonly drawnTaskUids?: ReadonlySet<number> | null
   readonly windowPlaces?: NonNullable<ScreenViewReadings['windowPlaces']>
-  readonly isDelayDiagnosticsShown?: boolean
-  readonly isDelayDiagnosticsReportOpen?: boolean
+  readonly isDelayDiagnosisShown?: boolean
+  readonly isDelayDiagnosisReportOpen?: boolean
   readonly isParentTaskLinksShown?: boolean
   readonly parentTaskChoice?: NonNullable<ScreenViewReadings['parentTaskChoice']> | null
   readonly jumpRipple?: ScreenViewReadings['jumpRipple']
@@ -465,7 +465,7 @@ function layOutFramePicture(
   lent: LentDocumentLayout | null,
 ): { readonly drawnSettings: DocumentSettings; readonly layout: LayoutInView; readonly geometry: FrameValues['geometry']; readonly shapes: HeldShapes } {
   const { underPointer, shownTasks } = parts
-  const diagnostics = delayDiagnosticsNow(parts)
+  const diagnostics = delayDiagnosisNow(parts)
   // Trap: the drawn settings only; S-63 itself is never written for the diagnosis (DFC-1229).
   const drawnSettings = diagnostics === null ? settings : withProgressMarksShown(settings)
   const { layout, geometry, documentLayout, scheduleGeometry } = parts.drawnPictureAt({
@@ -475,7 +475,7 @@ function layOutFramePicture(
     taskGroupControlsHeightPx: parts.readEnvironment().taskGroupControlsHeightPx,
     selection: selectedObjectsIn(parts.readSession()),
     dualCursor: dualCursorDatesIn(parts.readSession()),
-    delayDiagnostics: diagnostics?.drawing,
+    delayDiagnosis: diagnostics?.drawing,
     parentTaskFamilies: parts.parentTasks.familiesFor(document.scheduleData, parts.readSession(), familyPointedIn(parts.readSession(), underPointer.hintHolder()), underPointer.grab()),
     shownTaskUids: shownTasks.shownSet(document.scheduleData),
     landedLink: landedLinkIn(parts.readSession()) ?? null,
@@ -515,9 +515,9 @@ function readScreenViewReadingsTaken(parts: FrameLoopParts, values: FrameValues,
     canUndo: stepCount(parts.readHeld().history) > 0,
     canRedo: undoneStepCount(parts.readHeld().history) > 0,
     zoomEntranceEnds: parts.zoomEntranceEndsAt(values, parts.readHeld().document, parts.readEnvironment().taskGroupControlsHeightPx, parts.collectInputContext),
-    ...parts.windows.readings(parts.readSession(), delayDiagnosticsNow(parts), shownTasks.shownSet(), parts.documentFileFlow),
-    ...parts.parentTasks.readings(parts.readSession(), parts.delayDiagnostics.isShown()),
-    isDelayDiagnosticsReportOpen: isDelayDiagnosticsReportOpen(parts.delayDiagnostics.isShown(), parts.windows.report()),
+    ...parts.windows.readings(parts.readSession(), delayDiagnosisNow(parts), shownTasks.shownSet(), parts.documentFileFlow),
+    ...parts.parentTasks.readings(parts.readSession(), parts.delayDiagnosis.isShown()),
+    isDelayDiagnosisReportOpen: isDelayDiagnosisReportOpen(parts.delayDiagnosis.isShown(), parts.windows.report()),
     jumpRipple: parts.owedJump.rippleOf(parts.readSession().screen, layout, geometry, regions),
     pageVersions: { builtAt: pageBuiltAt(), newestKnownGrsJsonVersion: GREATEST_KNOWN_SCHEMA_VERSION },
   }
@@ -656,7 +656,7 @@ function runAskedFrame(parts: FrameLoopParts): void {
   payOwedPartReread(parts)
   const values = parts.readValues()
   if (values !== null) spendFieldCommit(parts, values)
-  parts.shownTasks.writeViews(parts.windows.takeTypedInput(parts.readSession(), parts.screen, () => parts.windows.fixTablesNow(delayDiagnosticsNow(parts), parts.documentFileFlow)), parts.readValues())
+  parts.shownTasks.writeViews(parts.windows.takeTypedInput(parts.readSession(), parts.screen, () => parts.windows.fixTablesNow(delayDiagnosisNow(parts), parts.documentFileFlow)), parts.readValues())
   // Spec: IMPS-2080, CS-1, CE-1, NC-4, FT-2
   const heldNotchesFrame = parts.readValues()
   runFrame(parts, heldNotchesFrame === null ? null : applyHeldZoomNotches(parts, heldNotchesFrame))

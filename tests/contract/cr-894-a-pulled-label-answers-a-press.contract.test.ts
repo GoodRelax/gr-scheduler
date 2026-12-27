@@ -13,7 +13,7 @@ import type {
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type { ScreenPart, ScreenSurface } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { planActualState, type Task } from '../../src/entity/document-model/schedule/schedule'
+import { progressStatus, type Task } from '../../src/entity/document-model/schedule/schedule'
 import type { Selection } from '../../src/entity/document-model/selection/selection'
 import {
   answersAtPointer,
@@ -275,9 +275,9 @@ describe('CR-894 -- a pulled label answers a press where it is drawn (IMPS-2072)
     const built = stage({ taskShape: 'rectangle' })
     const at = pulledMarker(built)
     expect(hitAt(built, at)).toEqual({ item: { kind: 'task', taskUid: UID }, grab: 'GA-18', isPulled: true })
-    expect(planActualState(built.task())).toBe('notStarted')
+    expect(progressStatus(built.task())).toBe('notStarted')
     click(built, at)
-    expect(planActualState(built.task())).not.toBe('notStarted')
+    expect(progressStatus(built.task())).not.toBe('notStarted')
   })
 
   it('Scenario: dragging a pulled marker does not move the actual end', () => {

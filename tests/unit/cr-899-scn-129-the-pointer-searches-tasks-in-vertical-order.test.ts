@@ -37,7 +37,7 @@ const picturesOf = function* () {
       for (const place of viewPlacesOf(scene).filter((_, at) => at % 12 === 0)) {
         const picture = drawnPictureAt({
           schedule: scene.schedule, settings: place.settings, regions: place.regions, taskGroupControlsHeightPx: undefined, selection,
-          dualCursor: null, delayDiagnostics: undefined, parentTaskFamilies: null, shownTaskUids: scene.shownTaskUids, landedLink: null,
+          dualCursor: null, delayDiagnosis: undefined, parentTaskFamilies: null, shownTaskUids: scene.shownTaskUids, landedLink: null,
         })
         yield { name: `${scene.name} ${place.name} ${String(selection.items.length)}`, geometry: picture.geometry, area: place.regions.taskGroupLanes }
       }

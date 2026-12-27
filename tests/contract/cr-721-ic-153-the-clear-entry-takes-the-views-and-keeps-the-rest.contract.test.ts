@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import { clearEntryOf, tableWithViewsCleared } from '../../src/adapter/screen-renderer/table-window'
 import { searchPanelWithColumnWidth, searchPanelWithTableViewsCleared } from '../../src/adapter/screen-renderer/search-panel'
-import { delayDiagnosticsReportAfterFilterChange, delayDiagnosticsReportWithColumnWidth } from '../../src/adapter/screen-renderer/delay-diagnostics-report'
+import { delayDiagnosisReportAfterFilterChange, delayDiagnosisReportWithColumnWidth } from '../../src/adapter/screen-renderer/delay-diagnosis-report'
 import {
   COMMENT_PANEL,
   NO_VIEW,
@@ -188,7 +188,7 @@ describe('FR-134 T-346 RW-2 -- the report window answers IC-153 the same way', (
     if (menu === null || menu.kind !== 'values') throw new Error('the report status filter lists no values')
     return {
       window: there.window,
-      view: delayDiagnosticsReportAfterFilterChange(there.window, there.view, { kind: 'value', column: 'DT-1', value: menu.values[0]?.value ?? '', isShown: false }),
+      view: delayDiagnosisReportAfterFilterChange(there.window, there.view, { kind: 'value', column: 'DT-1', value: menu.values[0]?.value ?? '', isShown: false }),
     }
   }
 
@@ -199,7 +199,7 @@ describe('FR-134 T-346 RW-2 -- the report window answers IC-153 the same way', (
 
   it('the filter and the sort of the report go, the dragged width stays', () => {
     const marked = filtered()
-    const wide: ReportPane = { ...marked, window: delayDiagnosticsReportWithColumnWidth(marked.window, 'DT-4', 421) }
+    const wide: ReportPane = { ...marked, window: delayDiagnosisReportWithColumnWidth(marked.window, 'DT-4', 421) }
     const sorted = reportAfter(reportAfter(wide, 'IC-122', 'DT-3'), 'IC-123', 'DT-3')
     expect(sorted.view.columnSort, 'premise: a sort is set').not.toBeUndefined()
     const after = reportAfter(sorted, 'IC-153', null)

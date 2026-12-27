@@ -15,7 +15,7 @@ import {
   isRecommendedDelayFix,
   isSearchWordFound,
   propertyRowOf,
-  type DelayDiagnosticsReport,
+  type DelayDiagnosisReport,
   type DelayFixCheck,
   type DelayFixChoice,
   type DelayFixChoiceWord,
@@ -42,18 +42,18 @@ import {
   LINK_TYPE_ABBREVIATIONS,
   MILESTONE_ACHIEVED_REASON,
   REASON_WORDS,
-  delayDiagnosticsReportAfterFilterChange,
+  delayDiagnosisReportAfterFilterChange,
   filled,
   filterConditionText,
   findingText,
   partWordOf,
   rowWordOf,
   shownTimesOf,
-  type DelayDiagnosticsReportView,
-  type DelayDiagnosticsReportWindow,
+  type DelayDiagnosisReportView,
+  type DelayDiagnosisReportWindow,
   type LanguageWord,
   type ShownTimesAndTasks,
-} from './delay-diagnostics-report'
+} from './delay-diagnosis-report'
 import { taskTypeWordOf, taskTypeWordsIn, type SearchRowView } from './search-panel'
 import {
   BLANK_SEARCH_VALUE,
@@ -197,16 +197,16 @@ function pickAfterChange(held: DelayFixCheck | undefined, change: DelayFixPickCh
 
 // Spec: RW-16, FM-1, FM-8
 /** @purity pure */
-export function delayDiagnosticsReportWithPick<W extends DelayFixHoldingWindow>(window: W, change: DelayFixPickChange): W {
+export function delayDiagnosisReportWithPick<W extends DelayFixHoldingWindow>(window: W, change: DelayFixPickChange): W {
   const values = delayFixValuesOf(window)
   return withFixValues(window, { picks: { ...values.picks, [change.key]: pickAfterChange(values.picks[change.key], change) } })
 }
 
 // Spec: RW-18, RW-16, FM-1
 /** @purity pure */
-export function delayDiagnosticsReportWithAdoptAll<W extends DelayFixHoldingWindow>(window: W, tables: DelayFixTables): W {
+export function delayDiagnosisReportWithAdoptAll<W extends DelayFixHoldingWindow>(window: W, tables: DelayFixTables): W {
   return tables.proposals.filter(isAdoptable).reduce(
-    (held, row) => delayDiagnosticsReportWithPick(held, { kind: 'fixPick', column: FIX_CHECK_COLUMN, key: row.key, part: 'check', value: CHECK_MARK }),
+    (held, row) => delayDiagnosisReportWithPick(held, { kind: 'fixPick', column: FIX_CHECK_COLUMN, key: row.key, part: 'check', value: CHECK_MARK }),
     window,
   )
 }
@@ -214,7 +214,7 @@ export function delayDiagnosticsReportWithAdoptAll<W extends DelayFixHoldingWind
 // Spec: FM-1, FR-155
 // Why: empty, it checks every listed row that can take a check; checked, it clears every row, the unlisted ones included.
 /** @purity pure */
-export function delayDiagnosticsReportWithFixHeading<W extends DelayFixHoldingWindow>(
+export function delayDiagnosisReportWithFixHeading<W extends DelayFixHoldingWindow>(
   window: W,
   tables: DelayFixTables,
   heading: { readonly isChecked: boolean; readonly listedKeys: readonly string[] },
@@ -225,7 +225,7 @@ export function delayDiagnosticsReportWithFixHeading<W extends DelayFixHoldingWi
     : tables.proposals.filter((row) => row.isCheckable && row.isChecked)
   const value = heading.isChecked ? CHECK_MARK : ''
   return reached.reduce(
-    (held, row) => delayDiagnosticsReportWithPick(held, { kind: 'fixPick', column: FIX_CHECK_COLUMN, key: row.key, part: 'check', value }),
+    (held, row) => delayDiagnosisReportWithPick(held, { kind: 'fixPick', column: FIX_CHECK_COLUMN, key: row.key, part: 'check', value }),
     window,
   )
 }
@@ -285,7 +285,7 @@ function fixWordOf(part: string, language: DisplayLanguage): string {
 // Spec: FM-4, DT-7, VO-5
 // Why: a row reads as its finding's DT-7 text; a chain row, or a row that fits findings of different texts, reads as its aspect.
 /** @purity pure */
-function fixFindingWordOf(report: DelayDiagnosticsReport | null, row: FixProposalRow | FixLogRow, language: DisplayLanguage, times: ShownTimesAndTasks): string {
+function fixFindingWordOf(report: DelayDiagnosisReport | null, row: FixProposalRow | FixLogRow, language: DisplayLanguage, times: ShownTimesAndTasks): string {
   const [text, ...others] = new Set((report?.findings ?? []).filter((one) => isFindingOfRow(one, row)).map((one) => findingText(one, language, times)))
   if (text !== undefined && others.length === 0) return text
   if (row.findingReason === MILESTONE_ACHIEVED_REASON) return partWordOf(REASON_WORDS, 'milestoneAchieved', language)
@@ -334,7 +334,7 @@ function fixWriterWordOf(writer: Parameters<DelayFixWords['fixedByOf']>[0], lang
 
 // Spec: T-374, FM-3, FM-8, FM-10
 /** @purity pure */
-export function fixWordsOf(schedule: ScheduleData, language: DisplayLanguage, report: DelayDiagnosticsReport | null, times: ShownTimesAndTasks): FixWords {
+export function fixWordsOf(schedule: ScheduleData, language: DisplayLanguage, report: DelayDiagnosisReport | null, times: ShownTimesAndTasks): FixWords {
   const tasks = schedule.tasks ?? []
   const names = new Map([...tasks, ...times.tasks.values()].map((task) => [task.uid, task.name]))
   const nameOf = (taskUid: number): string => names.get(taskUid) ?? String(taskUid)
@@ -447,7 +447,7 @@ export function delayFixTableRows(
   table: FixTable,
   tables: DelayFixTables,
   document: { readonly scheduleData: ScheduleData; readonly documentSettings: DocumentSettings },
-  report: DelayDiagnosticsReport,
+  report: DelayDiagnosisReport,
   look: { readonly word: string; readonly language: DisplayLanguage },
 ): readonly TableRowCells[] {
   const { scheduleData: schedule, documentSettings } = document
@@ -644,11 +644,11 @@ export function delayFixViewOf(values: DelayFixWindowValues, tables: DelayFixTab
 // Spec: T-374, RW-11, RW-13, SV-7, IMPS-643
 /** @purity pure */
 export function fixTableViewOf(
-  window: DelayDiagnosticsReportWindow,
+  window: DelayDiagnosisReportWindow,
   table: FixTable,
   tables: DelayFixTables,
   words: FixWords,
-): Pick<DelayDiagnosticsReportView, 'rows' | 'columns' | 'filterMenu' | 'jumpAt' | 'tableEntries'> {
+): Pick<DelayDiagnosisReportView, 'rows' | 'columns' | 'filterMenu' | 'jumpAt' | 'tableEntries'> {
   const language = words.language
   const values = delayFixValuesOf(window)
   const view = values.views[table]
@@ -666,7 +666,7 @@ export function fixTableViewOf(
 
 // Spec: RW-6, T-374
 /** @purity pure */
-function fixMarkdownSectionOf(table: FixTable, window: DelayDiagnosticsReportWindow, tables: DelayFixTables, words: FixWords): DelayFixMarkdownSection {
+function fixMarkdownSectionOf(table: FixTable, window: DelayDiagnosisReportWindow, tables: DelayFixTables, words: FixWords): DelayFixMarkdownSection {
   const language = words.language
   const view = delayFixValuesOf(window).views[table]
   const found = foundFixRowsOf(shownFixRowsOf(table, tables, words), window.panel.word, view)
@@ -704,8 +704,8 @@ const FIX_LOG_TSV_UID_PARTS = ['tsvTaskUid', 'tsvBeforeUid', 'tsvAfterUid'] as c
 // Why: the rows the Fix Log table shows, in its order and filter, so the file is what the person sees (RW-6).
 /** @purity pure */
 export function delayFixLogTsvOf(
-  window: DelayDiagnosticsReportWindow,
-  report: DelayDiagnosticsReport,
+  window: DelayDiagnosisReportWindow,
+  report: DelayDiagnosisReport,
   schedule: ScheduleData,
   language: DisplayLanguage,
   fixTables: DelayFixTables = NO_DELAY_FIX_TABLES,
@@ -721,7 +721,7 @@ export function delayFixLogTsvOf(
 export function delayFixLogTsvWhole(
   fixTables: DelayFixTables,
   document: { readonly scheduleData: ScheduleData; readonly documentSettings: DocumentSettings },
-  report: DelayDiagnosticsReport,
+  report: DelayDiagnosisReport,
   language: DisplayLanguage,
 ): string {
   const { scheduleData: schedule, documentSettings } = document
@@ -743,20 +743,20 @@ export const DELAY_FIX_LOG_EXTENSION = exportFormats.files.find((one) => one.spe
 
 // Spec: RW-6
 /** @purity pure */
-export function fixMarkdownOf(window: DelayDiagnosticsReportWindow, tables: DelayFixTables, words: FixWords): DelayFixMarkdown {
+export function fixMarkdownOf(window: DelayDiagnosisReportWindow, tables: DelayFixTables, words: FixWords): DelayFixMarkdown {
   const log = tables.log.length === 0 ? null : fixMarkdownSectionOf('log', window, tables, words)
   return { proposals: fixMarkdownSectionOf('proposals', window, tables, words), log }
 }
 
 /** @purity pure */
-export function windowOnTable(window: DelayDiagnosticsReportWindow, table: DelayReportTable): DelayDiagnosticsReportWindow {
+export function windowOnTable(window: DelayDiagnosisReportWindow, table: DelayReportTable): DelayDiagnosisReportWindow {
   if (delayFixValuesOf(window).table === table) return window
   return withFixValues({ ...window, panel: panelWithFilterShut(window.panel) }, { table })
 }
 
 // Spec: RW-14, RW-13
 /** @purity pure */
-function stepAfterWalk(window: DelayDiagnosticsReportWindow, view: TableView, step: number, tables: DelayFixTables, words: FixWords): DelayReportStep | null {
+function stepAfterWalk(window: DelayDiagnosisReportWindow, view: TableView, step: number, tables: DelayFixTables, words: FixWords): DelayReportStep | null {
   const values = delayFixValuesOf(window)
   const { keys, at } = walkPlaceOf(tables, values, words)
   const next = keys[at + step]
@@ -768,7 +768,7 @@ function stepAfterWalk(window: DelayDiagnosticsReportWindow, view: TableView, st
 
 // Spec: RW-12, FR-155, T-290
 /** @purity pure */
-function stepAfterFixWrite(window: DelayDiagnosticsReportWindow, view: TableView, writeForm: DelayFixWriteForm, tables: DelayFixTables): DelayReportStep | null {
+function stepAfterFixWrite(window: DelayDiagnosisReportWindow, view: TableView, writeForm: DelayFixWriteForm, tables: DelayFixTables): DelayReportStep | null {
   const values = delayFixValuesOf(window)
   const fixBundle = delayFixBundleOf(tables.proposals)
   if (values.table !== 'proposals' || fixBundle.length === 0) return null
@@ -777,16 +777,16 @@ function stepAfterFixWrite(window: DelayDiagnosticsReportWindow, view: TableView
 
 // Why: RW-18 writes no document, so no undo step (FR-155); inert with nothing to tick (FR-092); remade once (RW-16).
 /** @purity pure */
-function stepAfterAdoptAll(window: DelayDiagnosticsReportWindow, view: TableView, tables: DelayFixTables): DelayReportStep | null {
+function stepAfterAdoptAll(window: DelayDiagnosisReportWindow, view: TableView, tables: DelayFixTables): DelayReportStep | null {
   if (delayFixValuesOf(window).table !== 'proposals' || !tables.proposals.some(isAdoptable)) return null
-  return { window: delayDiagnosticsReportWithAdoptAll(window, tables), view }
+  return { window: delayDiagnosisReportWithAdoptAll(window, tables), view }
 }
 
 // Spec: RW-11, RW-12, RW-14, IC-154, IC-160
 // Why: null is an entry of no fix; the diagnosis table's own entries go on to windowAfterEntry.
 /** @purity pure */
 export function delayFixStepAfterEntry(
-  window: DelayDiagnosticsReportWindow,
+  window: DelayDiagnosisReportWindow,
   view: TableView,
   entry: IconId,
   tables: DelayFixTables,
@@ -805,7 +805,7 @@ export function delayFixStepAfterEntry(
 // Why: on a fix table the column filters and the sort are the window's, so the document's view comes back untouched (FR-155).
 /** @purity pure */
 export function fixTableStepAfterEntry(
-  window: DelayDiagnosticsReportWindow,
+  window: DelayDiagnosisReportWindow,
   view: TableView,
   entry: IconId,
   filterColumn: string | null,
@@ -822,36 +822,36 @@ export function fixTableStepAfterEntry(
   }, answers.listed)
   if (step === null) return null
   if (step.window === null) return { window: null, view: tableWithScheduleFilterOff(view) }
-  return { window: withFixValues<DelayDiagnosticsReportWindow>(step.window, { views: { ...values.views, [table]: step.view } }), view }
+  return { window: withFixValues<DelayDiagnosisReportWindow>(step.window, { views: { ...values.views, [table]: step.view } }), view }
 }
 
 // Spec: RW-3, RW-8, RW-11, RW-16, SV-7, UN-20
 // Why: one reducer for what the window's host raised: the word, the filter changes of the table shown, and the picks.
 /** @purity pure */
-export function delayDiagnosticsReportWithInput(
-  window: DelayDiagnosticsReportWindow | null,
+export function delayDiagnosisReportWithInput(
+  window: DelayDiagnosisReportWindow | null,
   view: TableView,
   input: { readonly word: string | null; readonly changes: readonly SearchFilterChange[] } | undefined,
   tables?: DelayFixTables,
-): { readonly window: DelayDiagnosticsReportWindow | null; readonly view: TableView } {
+): { readonly window: DelayDiagnosisReportWindow | null; readonly view: TableView } {
   if (window === null || input === undefined) return { window, view }
   const typed = input.word === null ? window : { ...window, panel: { ...window.panel, word: input.word } }
   return input.changes.reduce(/** @purity pure */ (held, change) => {
     if (held.window === null) return held
-    if (change.kind === 'fixPick') return { ...held, window: delayDiagnosticsReportWithPick(held.window, change) }
+    if (change.kind === 'fixPick') return { ...held, window: delayDiagnosisReportWithPick(held.window, change) }
     const values = delayFixValuesOf(held.window)
-    if (values.table === 'diagnosis') return { ...held, view: delayDiagnosticsReportAfterFilterChange(held.window, held.view, change) }
+    if (values.table === 'diagnosis') return { ...held, view: delayDiagnosisReportAfterFilterChange(held.window, held.view, change) }
     if (change.kind === 'shown' && change.isHeading === true && values.table === 'proposals' && tables !== undefined) {
-      return { ...held, window: delayDiagnosticsReportWithFixHeading(held.window, tables, { isChecked: change.isShown, listedKeys: change.fixKeys ?? [] }) }
+      return { ...held, window: delayDiagnosisReportWithFixHeading(held.window, tables, { isChecked: change.isShown, listedKeys: change.fixKeys ?? [] }) }
     }
     const fixView = delayFixAfterFilterChange(held.window, values, change)
     return { ...held, window: withFixValues(held.window, { views: { ...values.views, [values.table]: fixView } }) }
-  }, { window: typed as DelayDiagnosticsReportWindow | null, view })
+  }, { window: typed as DelayDiagnosisReportWindow | null, view })
 }
 
 // Spec: IMPS-656, IMPS-657
 /** @purity pure */
-export function delayFixAfterFilterChange(window: DelayDiagnosticsReportWindow, values: DelayFixWindowValues, change: SearchFilterChange): TableView {
+export function delayFixAfterFilterChange(window: DelayDiagnosisReportWindow, values: DelayFixWindowValues, change: SearchFilterChange): TableView {
   const table = values.table === 'log' ? 'log' : 'proposals'
   const view = values.views[table]
   if (change.kind === 'shown') return view

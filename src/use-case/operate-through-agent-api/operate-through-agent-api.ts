@@ -16,7 +16,6 @@ export type WriteRefusalReason =
   | 'questionInProgress'
   | 'noticeDeliveryInProgress'
 
-// Provisional: OPQ-26
 // Spec: UC-012, AV-4, WS-1, WS-2, WS-3
 /** @purity pure */
 export function reasonOfPlanRefusal(refusal: PlanRefusal): WriteRefusalReason {
@@ -52,7 +51,6 @@ export function planRefusalMessage(refusal: PlanRefusal): string {
   }
 }
 
-// Provisional: OPQ-26
 // Spec: UC-012, AV-4, AG-10
 /** @purity pure */
 export function reasonOfStepRefusal(refusal: ReplacementRefusal): WriteRefusalReason {
@@ -60,7 +58,6 @@ export function reasonOfStepRefusal(refusal: ReplacementRefusal): WriteRefusalRe
   return refusal.reason === 'notOwnStep' ? 'notOwnEdit' : 'historyEmpty'
 }
 
-// Provisional: OPQ-26
 // Spec: UC-012, AG-10, FR-031, AV-3, JDG-3285
 /** @purity pure */
 export function stepRefusalWhat(refusal: ReplacementRefusal): string {

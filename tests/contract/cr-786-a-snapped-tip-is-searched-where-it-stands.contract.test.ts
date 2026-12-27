@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { Document } from '../../src/entity/document-model/document/document'
 import { commentBoxShownDateOf, searchRowsOf, type CommentBox } from '../../src/entity/document-model/schedule/schedule'
-import { searchJumpWrites } from '../../src/use-case/edit-document/edit-document'
+import { searchJumpWrites } from '../../src/use-case/search-tasks/search-tasks'
 import {
   COMMENT_ID,
   HIGHLIGHT_ID,

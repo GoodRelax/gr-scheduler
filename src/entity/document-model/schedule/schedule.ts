@@ -54,8 +54,8 @@ export type {
   WeekDay,
   WorkingTime,
 } from './schedule-entities'
-export { planActualState, progressPointDayOf } from './plan-actual-state'
-export type { PlanActualState } from './plan-actual-state'
+export { progressStatus, progressPointDayOf } from './progress-status'
+export type { ProgressStatus } from './progress-status'
 export {
   calendarDaysBetween,
   calendarSpanOf,
@@ -161,11 +161,11 @@ export {
 export type { SystemTimeZone, StandardTimeZoneKey, TimeZoneRow, ZoneClock } from './time-zone'
 export { delayStart, delayWorkingDays, isDelayed, progressMarkerOf } from './task-delay'
 export type { ProgressMarker } from './task-delay'
-export { blockerRowOf, diagnoseDelay, diagnosedMarkerRowsOf, findingReasonRowOf, parentCandidatesOf, parentTaskResolutionsOf } from './delay-diagnostics'
+export { blockerRowOf, diagnoseDelay, diagnosedMarkerRowsOf, findingReasonRowOf, parentCandidatesOf, parentTaskResolutionsOf } from './delay-diagnosis'
 export type {
   Bottleneck,
   DelayContribution,
-  DelayDiagnosticsReport,
+  DelayDiagnosisReport,
   DelayFinding,
   DelayQuantities,
   DerivedParentTask,
@@ -174,13 +174,13 @@ export type {
   FindingReason,
   TaskDelay,
   TaskDiagnosisMark,
-} from './delay-diagnostics'
+} from './delay-diagnosis'
 export type { ParentTaskResolution } from './implied-parent-derivation'
 export {
   DELAY_REPORT_STATUSES,
   compareDelayFixRows,
-  delayDiagnosticsReportMarkdown,
-  delayDiagnosticsReportRows,
+  delayDiagnosisReportMarkdown,
+  delayDiagnosisReportRows,
   delayFixColumnsOf,
   delayFixLogCells,
   delayFixLogRowsInOrder,
@@ -189,7 +189,7 @@ export {
   delayFixProposalRows,
   delayFixRowsInOrder,
   delayFixValueText,
-} from './delay-diagnostics-report-table'
+} from './delay-diagnosis-report-table'
 export { DELAY_FIX_KINDS, delayFixCommands, delayFixLogRowsOf, isRecommendedDelayFix, proposeDelayFixes } from './delay-fixes'
 export type { DelayFixCheck, FixLogRow, FixLogWriter, DelayFixRefusal, FixProposalRow } from './delay-fixes'
 export type {
@@ -215,7 +215,7 @@ export type {
   DelayReportStatus,
   DelayReportTextRow,
   DelayReportWords,
-} from './delay-diagnostics-report-table'
+} from './delay-diagnosis-report-table'
 export { completedCustomColor, customColorChosen, customSideOf, hslOf, isStoredColor, isTaskGroupColor, oppositeSideHexOf, THEME_COLOR, withCompletedCustomColors } from './stored-color'
 export type { CustomColor, PaletteColor } from './stored-color'
 export { bySiblingIndex, rowsInTreeOrder, scheduleViolations, taskGroupRankById, tasksInTreeOrder, wbsNestingOf } from './schedule-invariants'

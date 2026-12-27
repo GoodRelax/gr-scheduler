@@ -376,7 +376,7 @@ export interface GeometryInputs {
   readonly selectedLinks: ReadonlySet<string>
   // Trap: made once per call and only read after; holding it longer is a cache Chapter 5.6 must first record (R2.20).
   readonly dummyEndByFrom: ReadonlyMap<string, CalendarDay>
-  readonly delayDiagnostics?: {
+  readonly delayDiagnosis?: {
     readonly isShown: boolean
     readonly symbolByUid: ReadonlyMap<number, 'DG-1' | 'DG-2' | 'DG-3'>
   }
@@ -683,7 +683,7 @@ export function scheduleGeometryOf(
   regions: ScreenRegions,
   selection: Selection,
   dualCursor: DualCursorDates | null,
-  delayDiagnostics?: GeometryInputs['delayDiagnostics'],
+  delayDiagnosis?: GeometryInputs['delayDiagnosis'],
   parentTaskFamilies: ParentTaskFamilies | null = null,
 ): ScheduleGeometry {
   const settings = drawnSettingsOf(storedSettings)
@@ -697,7 +697,7 @@ export function scheduleGeometryOf(
     isActualVisible: isCanvasElementVisible(settings, 'isActualBarVisible'),
     selectedTaskUids: new Set(taskUidsIn(selection)),
     selectedLinks: selectedLinksOf(schedule, selection),
-    ...(delayDiagnostics === undefined ? {} : { delayDiagnostics }),
+    ...(delayDiagnosis === undefined ? {} : { delayDiagnosis }),
   }
   const inputs: GeometryInputs = { ...facts, layout, dummyEndByFrom: dummyEndsByFromOf({ ...facts, layout }) }
 

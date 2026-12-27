@@ -22,7 +22,7 @@ import {
   type InputContext,
 } from '../../adapter/input-command-translator/input-command-translator'
 import {
-  DELAY_DIAGNOSTICS_REPORT_SURFACE,
+  DELAY_DIAGNOSIS_REPORT_SURFACE,
   HOLIDAY_SETTINGS_SURFACE,
   PROPERTIES_PANEL_SURFACE,
   displayLanguageOf,
@@ -36,16 +36,16 @@ import {
   type IconId,
   type ScreenPart,
 } from '../../adapter/screen-renderer/screen-renderer'
-import { answerReportEntry } from './delay-diagnostics-report-window'
+import { answerReportEntry } from './delay-diagnosis-report-window'
 import { answerOpenChoice } from './document-open-flow'
 import { answerTableWindowEntry } from './resource-list-window'
 import { GRS_RESET_ENTRY } from './outcome-notices-and-questions'
 import {
-  answerDelayDiagnosticsEntry,
-  delayDiagnosticsNow,
-  isDelayDiagnosticsReportOpen,
-  showDelayDiagnostics,
-} from './delay-diagnostics-hold'
+  answerDelayDiagnosisEntry,
+  delayDiagnosisNow,
+  isDelayDiagnosisReportOpen,
+  showDelayDiagnosis,
+} from './delay-diagnosis-hold'
 import { askToStartNewDocument } from './action-carry-out'
 import type { FrameLoopParts, FrameValues, MergeMapping } from './frame-loop'
 
@@ -232,15 +232,15 @@ export function answerSettledEntry(parts: FrameLoopParts, entry: IconId, surface
     parts.sendToSession(PANEL_CLOSE_ASKED, frame)
     return true
   }
-  const isReportOpen = isDelayDiagnosticsReportOpen(parts.delayDiagnostics.isShown(), parts.windows.report())
-  const diagnosisAnswer = answerDelayDiagnosticsEntry(entry, surface, { isReportOpen, show: (isShown) => showDelayDiagnostics(parts, isShown), closeReport: () => answerReportEntry(parts, CLOSE_SURFACE_ENTRY, null) })
+  const isReportOpen = isDelayDiagnosisReportOpen(parts.delayDiagnosis.isShown(), parts.windows.report())
+  const diagnosisAnswer = answerDelayDiagnosisEntry(entry, surface, { isReportOpen, show: (isShown) => showDelayDiagnosis(parts, isShown), closeReport: () => answerReportEntry(parts, CLOSE_SURFACE_ENTRY, null) })
   if (diagnosisAnswer !== null) return diagnosisAnswer
-  if (surface === DELAY_DIAGNOSTICS_REPORT_SURFACE && answerReportEntry(parts, entry, filterColumn, listed)) return true
+  if (surface === DELAY_DIAGNOSIS_REPORT_SURFACE && answerReportEntry(parts, entry, filterColumn, listed)) return true
   const rows = { schedule: parts.readHeld().document.scheduleData, language: displayLanguageOf(parts.readSession()), chosenResourceUids: parts.readSession().selection.chosenResources, hands: parts, frame }
   const tableWindowAnswer = answerToolWindowEntry({ entry, surface, filterColumn, listed }, parts.windows, parts.shownTasks, rows)
   if (tableWindowAnswer !== null) return tableWindowAnswer
   const searchStep = searchPanelAfterEntry(
-    parts.windows.searchPanel(), parts.shownTasks.views().searchWindow, entry, parts.readSession(), parts.readHeld().document.scheduleData, filterColumn, delayDiagnosticsNow(parts)?.drawing.symbolByUid, listed,
+    parts.windows.searchPanel(), parts.shownTasks.views().searchWindow, entry, parts.readSession(), parts.readHeld().document.scheduleData, filterColumn, delayDiagnosisNow(parts)?.drawing.symbolByUid, listed,
   )
   if (searchStep !== null) {
     parts.shownTasks.holdSearchStep(searchStep, frame)
@@ -248,8 +248,8 @@ export function answerSettledEntry(parts: FrameLoopParts, entry: IconId, surface
   }
   if (parts.parentTasks.toggleIfLinksEntry(entry)) return true
   // Why: spent only when S-63 is already off; otherwise the translator's write turns it off.
-  if (entry === PROGRESS_MARKER_ENTRY && parts.delayDiagnostics.isShown()) {
-    showDelayDiagnostics(parts, false)
+  if (entry === PROGRESS_MARKER_ENTRY && parts.delayDiagnosis.isShown()) {
+    showDelayDiagnosis(parts, false)
     return settingsOf(parts.readHeld().document).scheduleCanvasElements?.isProgressStatusMarkVisible === false
   }
   if (answerShellOwnEntry(parts, entry, frame)) return true

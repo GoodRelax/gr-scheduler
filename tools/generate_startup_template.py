@@ -3218,7 +3218,7 @@ def check_overview(built):
            'A11: the phase task groups are not under the task group that overviews the whole')
 
 
-def plan_actual_state(task):
+def progress_status(task):
     """Table T-019a, read top to bottom, first row that matches.
 
     ⭐ Total by construction (`PS-5` catches the rest), which is what the
@@ -3246,8 +3246,8 @@ def check_dead_data(built, status_at):
            'A12: the status date is outside the project window')
     states = {}
     for task in built.tasks:
-        states[plan_actual_state(task)] = states.get(
-            plan_actual_state(task), 0) + 1
+        states[progress_status(task)] = states.get(
+            progress_status(task), 0) + 1
     for row in ('PS-1', 'PS-2', 'PS-3', 'PS-4', 'PS-5'):
         insist(states.get(row, 0) >= 3,
                'A12: %d task(s) are in the state %s of table T-019a, and a '
@@ -3257,7 +3257,7 @@ def check_dead_data(built, status_at):
            'A12: only %d task(s) are visibly part done at the status date'
            % states['PS-5'])
     suspended = [one for one in built.tasks
-                 if plan_actual_state(one) in ('PS-3', 'PS-4')]
+                 if progress_status(one) in ('PS-3', 'PS-4')]
     insist(not [one for one in suspended
                 if one['resumeValid'] is False and one['resume'] is not None],
            'A12: a task is suspended with resumeValid false AND a resume date, '
@@ -3442,7 +3442,7 @@ def check_progress(built, status_at):
         0, 0, 0, 0, 0, 0, 0)
     for task in built.tasks:
         span = planned_days_of(task)
-        state = plan_actual_state(task)
+        state = progress_status(task)
         if state == 'PS-1':
             insist(task['actualStart'] is None
                    and task['actualFinish'] is None

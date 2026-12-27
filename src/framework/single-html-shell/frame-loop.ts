@@ -40,7 +40,7 @@ import {
   importDocument,
 } from '../../use-case/import-document/import-document'
 import { emptyChangeWatchers } from '../../use-case/notify-change-watchers/notify-change-watchers'
-import { documentStampedAt } from '../../use-case/save-and-share-document/save-and-share-document'
+import { documentStampedAt } from '../../use-case/save-document/save-document'
 import type { installAgentApi } from '../../adapter/agent-api-endpoint/agent-api-endpoint'
 import {
   type AppShellSource,
@@ -89,7 +89,7 @@ import {
   pressedPointerShapeOf,
   type ShowPointerShape,
 } from './pointer-shape'
-import { answerReportEntry } from './delay-diagnostics-report-window'
+import { answerReportEntry } from './delay-diagnosis-report-window'
 import { takeInHandedDocument } from './document-open-flow'
 import { askToOpenDroppedFile, documentFileFlowOf, type DocumentFileFlow } from './document-file-flow'
 import {
@@ -126,12 +126,12 @@ import {
   type UnderPointerHold,
 } from './under-pointer-hold'
 import {
-  delayDiagnosticsHoldOf,
-  delayDiagnosticsNow,
-  isDelayDiagnosticsReportOpen,
-  showDelayDiagnostics,
-  type DelayDiagnosticsHold,
-} from './delay-diagnostics-hold'
+  delayDiagnosisHoldOf,
+  delayDiagnosisNow,
+  isDelayDiagnosisReportOpen,
+  showDelayDiagnosis,
+  type DelayDiagnosisHold,
+} from './delay-diagnosis-hold'
 import { applyHeldZoomNotches, isBrowserDefaultStopped, receiveInput, zoomNotchHoldOf } from './input-reception'
 import { collectInputContext } from './input-context-collection'
 import {
@@ -361,7 +361,7 @@ export interface ScreenWiring {
   readonly takeBackTextEntry?: () => boolean
   // Trap: reading takes the changes, in the order the host raised them.
   readonly takeSearchFilterChanges?: () => readonly SearchFilterChange[]
-  readonly takeDelayDiagnosticsReportInput?: () => {
+  readonly takeDelayDiagnosisReportInput?: () => {
     readonly word: string | null
     readonly changes: readonly SearchFilterChange[]
   }
@@ -402,7 +402,7 @@ export interface FrameLoopHands {
 export interface FrameLoopParts extends FrameLoopHands {
   readonly pointerPress: PointerPressHold
   readonly palettePlace: CommandPalettePlace
-  readonly delayDiagnostics: DelayDiagnosticsHold
+  readonly delayDiagnosis: DelayDiagnosisHold
   readonly windows: ReturnType<typeof heldWindowsOf>
   readonly shownTasks: ShownTasksHold
   readonly documentFileFlow: DocumentFileFlow
@@ -496,7 +496,7 @@ function fileDragEventIn(session: ScreenSession, isOver: boolean): SessionEvent 
 // Why: the holds that read the display machines of the screen region and move them through the link.
 /** @purity non-pure */
 function screenHoldsOf(screenLink: ScreenLink, shownTasks: () => ShownTasksHold) {
-  return { windows: heldWindowsOf(shownTasks, screenLink), delayDiagnostics: delayDiagnosticsHoldOf(screenLink), parentTasks: parentTaskHoldOf(screenLink) }
+  return { windows: heldWindowsOf(shownTasks, screenLink), delayDiagnosis: delayDiagnosisHoldOf(screenLink), parentTasks: parentTaskHoldOf(screenLink) }
 }
 
 /** @purity non-pure */
@@ -566,12 +566,12 @@ function agentApiSeamsOf(parts: FrameLoopParts, snapshotSource: AgentApiSeams['s
       ask(parts)
     },
     /** @purity non-pure */
-    runDelayDiagnostics: () => {
-      showDelayDiagnostics(parts, true)
+    runDelayDiagnosis: () => {
+      showDelayDiagnosis(parts, true)
       ask(parts)
     },
     /** @purity non-pure */
-    closeWindow: () => void (isDelayDiagnosticsReportOpen(parts.delayDiagnostics.isShown(), parts.windows.report()) && answerReportEntry(parts, CLOSE_SURFACE_ENTRY, null), ask(parts)),
+    closeWindow: () => void (isDelayDiagnosisReportOpen(parts.delayDiagnosis.isShown(), parts.windows.report()) && answerReportEntry(parts, CLOSE_SURFACE_ENTRY, null), ask(parts)),
     /** @purity non-pure */
     closePropertiesPanel: () => void (sendToSession(PANEL_CLOSE_ASKED, null), ask(parts)),
   }
@@ -608,7 +608,7 @@ export function frameLoop(
   const palettePlace = commandPalettePlaceOf()
   // Why: sent outside an input, a hold's event takes the last frame run.
   const screenLink: ScreenLink = { read: () => session.screen, send: (event) => sendToSession(event, frameValues.read()) }
-  const { windows, delayDiagnostics, parentTasks } = screenHoldsOf(screenLink, () => shownTasks)
+  const { windows, delayDiagnosis, parentTasks } = screenHoldsOf(screenLink, () => shownTasks)
   const owedOnNextFrame = owedOnNextFrameHoldOf()
   let agentApiEnablingWatch: ((isEnabled: boolean, isPressed: boolean) => void) | null = null
   const relayLinkSlot = relayLinkSlotOf()
@@ -657,7 +657,7 @@ export function frameLoop(
     exportScene: () => exportScene(parts),
   }
   const { pointerShapeAt } = pressedPointerShapeOf(hands)
-  const shownTasks = shownTasksHoldOf(hands, windows, { readReportTaskUids: () => delayDiagnosticsNow(parts)?.reportTaskUids ?? null, startDelayDiagnostics: () => showDelayDiagnostics(parts, true) })
+  const shownTasks = shownTasksHoldOf(hands, windows, { readReportTaskUids: () => delayDiagnosisNow(parts)?.reportTaskUids ?? null, startDelayDiagnosis: () => showDelayDiagnosis(parts, true) })
   const owedJump = owedJumpHolder(() => ask(parts))
   const { bandCeilingFor } = taskGroupBandCeilingCacheOf()
   const zoomEntranceEndsAt = zoomEntranceEndsHoldOf()
@@ -674,7 +674,7 @@ export function frameLoop(
   const { wantFieldFocused } = fieldFocusRetries
   const documentFileFlow = documentFileFlowOf(hands, heldViewPlace)
   const parts: FrameLoopParts = {
-    ...hands, pointerPress, palettePlace, delayDiagnostics, windows, shownTasks, documentFileFlow, owedJump, underPointer, beginHintTargetDwell,
+    ...hands, pointerPress, palettePlace, delayDiagnosis, windows, shownTasks, documentFileFlow, owedJump, underPointer, beginHintTargetDwell,
     parentTasks, grabCarry, bandCeilingFor, zoomNotches, interactionRecorder, fieldFocusRetries, showPointerShape, pointerShapeAt, beginPointerRest, endEntryRepeat,
     isTooltipStanding: shownTooltipAndNotices.isTooltipStanding,
     readShownNotices: shownTooltipAndNotices.notices,

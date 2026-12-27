@@ -4,7 +4,7 @@
 // @purity    pure
 
 import { compareDays, dayOf, type CalendarDay, type StoredText } from './calendar-day'
-import { planActualState } from './plan-actual-state'
+import { progressStatus } from './progress-status'
 import type { Task } from './schedule-entities'
 
 // Spec: AV-33, DL-1, DL-2, DL-3
@@ -16,13 +16,13 @@ import { workingDaysBetween, type WorkingCalendar } from './working-calendar'
 // DL-3 suspendedWithResumeDate); a suspension with no resume date has no resume to pass and is never late by DL-3.
 /** @purity pure */
 export function delayStart(task: Task): { readonly progressStatus: DelayedProgressStatus; readonly from: string | undefined } | null {
-  switch (planActualState(task)) {
+  switch (progressStatus(task)) {
     case 'inProgress':
       return { progressStatus: 'inProgress', from: task.finish }
     case 'notStarted':
       return { progressStatus: 'notStarted', from: task.start }
-    case 'suspendedResumeUnknown':
-    case 'suspendedResumePlanned':
+    case 'suspendedWithoutResumeDate':
+    case 'suspendedWithResumeDate':
       return { progressStatus: 'suspendedWithResumeDate', from: task.resume }
     case 'finished':
       return null
@@ -49,11 +49,11 @@ export function progressMarkerOf(task: Task, statusDate: CalendarDay | null,
                                  diagnosed?: 'DG-1' | 'DG-2' | 'DG-3'): ProgressMarker {
   if (diagnosed !== undefined) return diagnosed
   if (isDelayed(task, statusDate)) return 'PM-4'
-  switch (planActualState(task)) {
+  switch (progressStatus(task)) {
     case 'finished':
       return 'PM-2'
-    case 'suspendedResumeUnknown':
-    case 'suspendedResumePlanned':
+    case 'suspendedWithoutResumeDate':
+    case 'suspendedWithResumeDate':
       return 'PM-3'
     case 'notStarted':
       return 'PM-1a'

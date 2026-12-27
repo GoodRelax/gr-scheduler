@@ -123,7 +123,7 @@ export async function windowStage(document: Document): Promise<WindowStage> {
         asked.push(row)
         return held === null ? null : (held as (row: string) => unknown)(row)
       },
-      takeDelayDiagnosticsReportInput: () => (reportInput === null ? { word: null, changes: [] } : reportInput()),
+      takeDelayDiagnosisReportInput: () => (reportInput === null ? { word: null, changes: [] } : reportInput()),
     } as never,
     fileSystemAccessFileStore(browser.environment),
     undefined,

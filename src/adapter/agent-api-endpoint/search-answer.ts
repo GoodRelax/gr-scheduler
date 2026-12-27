@@ -36,9 +36,9 @@ export interface SearchRows {
 // Spec: AV-40, T-019a
 // Why: the values setTaskProgressStatus takes (JDG-3285): the two suspended states carry their resume date in the name.
 /** @purity pure */
-function progressStatusOf(state: HeldTaskRow['planActualState']): string {
-  if (state === 'suspendedResumeUnknown') return 'suspendedWithoutResumeDate'
-  return state === 'suspendedResumePlanned' ? 'suspendedWithResumeDate' : state
+function progressStatusOf(state: HeldTaskRow['progressStatus']): string {
+  if (state === 'suspendedWithoutResumeDate') return 'suspendedWithoutResumeDate'
+  return state === 'suspendedWithResumeDate' ? 'suspendedWithResumeDate' : state
 }
 
 // Spec: AV-40, T-021, PM-1a, PM-1, PM-2, PM-3, PM-4, JDG-3742, JDG-4398
@@ -65,7 +65,7 @@ function taskSearchRowOf(row: HeldTaskRow): TaskSearchRow {
     percentComplete: row.percentComplete,
     actualStart: row.actualStart,
     actualFinish: row.actualFinish,
-    progressStatus: progressStatusOf(row.planActualState),
+    progressStatus: progressStatusOf(row.progressStatus),
     progressStatusMark: PROGRESS_STATUS_MARK_OF[row.progressMarker],
     milestone: row.milestone,
     taskGroupPath: row.rowPath,

@@ -57,9 +57,9 @@ SOURCE = os.path.join(ROOT, 'docs', 'spec', '_source')
 MANUSCRIPT_NAME = 'image-to-grs-json-prompt.%s.md'
 LANGUAGES = ('ja', 'en')
 SCHEMA = os.path.join(SOURCE, 'grs-document.schema.json')
-OUT = os.path.join(ROOT, 'src', 'adapter', 'screen-renderer',
+OUT = os.path.join(ROOT, 'src', 'use-case', 'import-schedule-from-image',
                    'image-to-grs-json-prompt.json')
-REL_OUT = 'src/adapter/screen-renderer/image-to-grs-json-prompt.json'
+REL_OUT = 'src/use-case/import-schedule-from-image/image-to-grs-json-prompt.json'
 REL_SELF = 'tools/generate_image_to_grs_json_prompt.py'
 
 # The role declaration check 21 looks for on the manuscript's first line.

@@ -5,7 +5,7 @@
 
 import { isCanvasElementVisible } from '../../document-model/document-settings/document-settings'
 import {
-  planActualState,
+  progressStatus,
   progressPointDayOf,
   type CalendarDay,
   type Task,
@@ -19,7 +19,7 @@ import { point, statusLineXOf, type GeometryInputs, type Path, type Point } from
 /** @purity pure */
 function vertexXOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement,
                    statusDate: CalendarDay): number | null {
-  if (planActualState(task) === 'inProgress') {
+  if (progressStatus(task) === 'inProgress') {
     return placed.actualX === null ? null : placed.actualX + placed.actualWidth
   }
   const day = progressPointDayOf(task, statusDate)

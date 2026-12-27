@@ -1195,7 +1195,7 @@ CR-212  05 の 1 文   FR-031 の「保存形」を「詰めた GRS JSON」と�
 | UF-168 | `copy-and-paste.ts` | 内部 | non-pure |  | 🔧 実装済 |
 | UF-123 | `session-effects.ts` | 内部 | non-pure |  | 🔧 実装済 |
 | UF-188 | `agent-api-relay-link.ts` | 内部 | non-pure |  | 🔧 実装済 |
-| UF-195 | `delay-diagnostics-report-window.ts` | 内部 | non-pure |  | 🔧 実装済 |
+| UF-195 | `delay-diagnosis-report-window.ts` | 内部 | non-pure |  | 🔧 実装済 |
 | UF-200 | `resource-list-window.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-722` の波 2） |
 | UF-197 | `parent-task-hold.ts` | 内部 | non-pure |  | 🔧 実装済 |
 | UF-198 | `shown-tasks-hold.ts` | 内部 | non-pure |  | 🔧 実装済 |
@@ -1208,7 +1208,7 @@ CR-212  05 の 1 文   FR-031 の「保存形」を「詰めた GRS JSON」と�
 | UF-230 | `drawn-picture-hold.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W2） |
 | UF-231 | `command-palette-place.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W3） |
 | UF-232 | `pointer-press-hold.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W3） |
-| UF-233 | `delay-diagnostics-hold.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W3） |
+| UF-233 | `delay-diagnosis-hold.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W3） |
 | UF-234 | `under-pointer-hold.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W4） |
 | UF-235 | `input-reception.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W5） |
 | UF-236 | `input-context-collection.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W6） |

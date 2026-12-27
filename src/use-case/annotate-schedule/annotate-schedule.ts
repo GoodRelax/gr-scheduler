@@ -16,7 +16,6 @@ import type { LayoutInView, TaskGroupPlacement } from '../../entity/layout-engin
 const BAND_FRACTION_STEPS = 10_000
 const PERCENT = 100
 
-// Provisional: OPQ-26
 // Spec: UC-008, LF-15, IMPS-1556, IMPS-1557
 /** @purity pure */
 export function freeAnchorAt(layout: LayoutInView, taskGroup: TaskGroupPlacement, x: number, y: number): LeaderTarget {

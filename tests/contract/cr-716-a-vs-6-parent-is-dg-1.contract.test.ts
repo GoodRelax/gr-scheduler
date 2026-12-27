@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { documentFromJson } from '../../src/adapter/document-codec/json-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
 import * as scheduleEntry from '../../src/entity/document-model/schedule/schedule'
-import { delayDiagnosticsReportRows, type DelayDiagnosticsReport } from '../../src/entity/document-model/schedule/schedule'
+import { delayDiagnosisReportRows, type DelayDiagnosisReport } from '../../src/entity/document-model/schedule/schedule'
 import { specTable, unbroken } from './spec-table'
 import { REQUIREMENTS, taskGroupDocument, taskOf } from '../unit/cr-541-stage'
 import { findingReasonRowOfName, markRowOfName } from './cr-919-rows-of-names'
@@ -62,15 +62,15 @@ const familyOf = (parent: Loose, children: readonly Loose[], alone: readonly Loo
   ...alone.map((one, index) => ({ id: `a${index}`, parentId: null, tasks: [one] })),
 ]
 
-function diagnose(document: Document): DelayDiagnosticsReport {
+function diagnose(document: Document): DelayDiagnosisReport {
   return scheduleEntry.diagnoseDelay(document, scheduleEntry.workingCalendarOf(document.scheduleData))
 }
 
-const markOf = (report: DelayDiagnosticsReport, uid: number): string | undefined =>
+const markOf = (report: DelayDiagnosisReport, uid: number): string | undefined =>
   ((mark) => (mark === undefined ? undefined : markRowOfName(mark)))(report.diagnosisMarks.find((one) => one.taskUid === uid)?.diagnosisMark)
-const findingCount = (report: DelayDiagnosticsReport, row: string, uid: number): number =>
+const findingCount = (report: DelayDiagnosisReport, row: string, uid: number): number =>
   report.findings.filter((one) => findingReasonRowOfName(one.findingReason) === row && one.taskUid === uid).length
-const dg1Count = (report: DelayDiagnosticsReport): number => report.diagnosisMarks.filter((one) => one.diagnosisMark === 'unreliable').length
+const dg1Count = (report: DelayDiagnosisReport): number => report.diagnosisMarks.filter((one) => one.diagnosisMark === 'unreliable').length
 
 const inProgress = (uid: number, name: string, start: string, finish: string, stop: string, extra: Loose = {}): Loose =>
   taskOf(uid, { name, start, finish, actualStart: start, stop, percentComplete: 30, resumeValid: true, ...extra })
@@ -265,7 +265,7 @@ describe('CR-716 T-311 -- the other rows of T-311 do not make DG-1', () => {
     ['VS-3', VS_3, 321],
   ] as const)('DT-1 %s: the task is told as suspicion (DK-1), not as DG-1', (_row, make, uid) => {
     const document = make()
-    const rows = delayDiagnosticsReportRows(diagnose(document), document.scheduleData)
+    const rows = delayDiagnosisReportRows(diagnose(document), document.scheduleData)
     expect(rows.find((one) => one.taskUid === uid)?.status).toBe('suspicion')
   })
 })
@@ -309,7 +309,7 @@ describe('CR-716 T-347 DT-1 / DT-7 -- the report row of a VS-6 parent', () => {
     ['late parent', lateParent],
   ] as const)('%s: the parent is a DG-1 row (not suspicion) whose reason carries the VS-6 finding', (_name, make) => {
     const document = make(DEFAULT_TOLERANCE)
-    const rows = delayDiagnosticsReportRows(diagnose(document), document.scheduleData)
+    const rows = delayDiagnosisReportRows(diagnose(document), document.scheduleData)
     const row = rows.find((one) => one.taskUid === G)
     expect(row?.status).toBe('DG-1')
     expect(row?.reason.kind).toBe('unreliable')
@@ -319,21 +319,21 @@ describe('CR-716 T-347 DT-1 / DT-7 -- the report row of a VS-6 parent', () => {
 
   it('the leaves are listed on their own statuses, not as DG-1', () => {
     const document = bottleneckBelow(DEFAULT_TOLERANCE)
-    const rows = delayDiagnosticsReportRows(diagnose(document), document.scheduleData)
+    const rows = delayDiagnosisReportRows(diagnose(document), document.scheduleData)
     expect(rows.filter((one) => one.status === 'DG-1').map((one) => one.taskUid)).toEqual([G])
     expect(rows.find((one) => one.taskUid === C1)?.status).toBe('DG-2')
   })
 
   it('the tolerance widened: the parent is a DG-3 row and no row carries VS-6', () => {
     const document = bottleneckBelow(WIDE_TOLERANCE)
-    const rows = delayDiagnosticsReportRows(diagnose(document), document.scheduleData)
+    const rows = delayDiagnosisReportRows(diagnose(document), document.scheduleData)
     expect(rows.find((one) => one.taskUid === G)?.status).toBe('DG-3')
     expect(rows.filter((one) => one.status === 'DG-1')).toEqual([])
   })
 
   it('the report counts the row once: DT-1 gives a task one row, and the VS-6 parent is not also listed as suspicion', () => {
     const document = bottleneckBelow(DEFAULT_TOLERANCE)
-    const rows = delayDiagnosticsReportRows(diagnose(document), document.scheduleData)
+    const rows = delayDiagnosisReportRows(diagnose(document), document.scheduleData)
     expect(rows.filter((one) => one.taskUid === G)).toHaveLength(1)
   })
 })

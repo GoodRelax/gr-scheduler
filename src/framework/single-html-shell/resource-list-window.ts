@@ -14,7 +14,7 @@ import {
   NOTHING_TO_DO_REASON,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import {
-  DELAY_DIAGNOSTICS_REPORT_SURFACE,
+  DELAY_DIAGNOSIS_REPORT_SURFACE,
   RESOURCE_LIST_SURFACE,
   resourceListAfterEntry,
   type DisplayLanguage,
@@ -116,7 +116,7 @@ export function answerTableWindowEntry(
   const held = surface === RESOURCE_LIST_SURFACE && window !== null ? { ...rows, window, view: shownTasks.views().resourceListWindow } : null
   const outlets = { holdWindow: windows.holdResourceList, writeView: (view: TableView) => shownTasks.writeViews({ resourceListWindow: view }, rows.frame) }
   if (answerResourceListEntry(entry, pressed.filterColumn, held, outlets, pressed.listed)) return true
-  const isOtherTableWindow = surface === RESOURCE_LIST_SURFACE || surface === DELAY_DIAGNOSTICS_REPORT_SURFACE
+  const isOtherTableWindow = surface === RESOURCE_LIST_SURFACE || surface === DELAY_DIAGNOSIS_REPORT_SURFACE
   if (!isOtherTableWindow || entry === TEXT_SIZE_ENTRY) return null
   return false
 }

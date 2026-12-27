@@ -138,7 +138,7 @@ describe(`T-016 ${PLANNED_ROW} -- ${PLANNED_ONE_INPUT}`, () => {
 describe(`T-016 ${ACTUAL_ROW} -- ${ACTUAL_ONE_INPUT}`, () => {
   const DAY = '2026-04-15'
 
-  it('one CM-13 setTaskPlanActualState at PA-5 with actualStart and actualFinish on the typed day', () => {
+  it('one CM-13 setTaskProgressStatus at PA-5 with actualStart and actualFinish on the typed day', () => {
     const commands = committed(OPEN, ACTUAL_ROW, DAY)
     expect(commands.map((one) => recordOf(one)['type'])).toEqual(['setTaskProgressStatus'])
     const command = recordOf(commands[0] as DocumentCommand)

@@ -23,7 +23,6 @@ import { isScheduleFilterAppliedIn } from './table-window'
 import iconRoster from './icon-roster.json'
 import { iconLabel } from './tooltips'
 import displayWords from './display-words.json'
-import imageToJsonPrompt from './image-to-grs-json-prompt.json'
 
 const FILE_STATUS_BY_STATE = new Map(
   displayWords.fileStatus.map((entry) => [entry.state, entry]),
@@ -43,7 +42,7 @@ const DISPLAY_SCALE_DOWN_ENTRY: IconId = 'IC-104'
 const DISPLAY_SCALE_UP_ENTRY: IconId = 'IC-105'
 const DOCUMENT_SETTINGS_ENTRY: IconId = 'IC-17'
 const AGENT_API_ENTRY: IconId = 'IC-20'
-const DELAY_DIAGNOSTICS_ENTRY: IconId = 'IC-107'
+const DELAY_DIAGNOSIS_ENTRY: IconId = 'IC-107'
 const SEARCH_ENTRY: IconId = 'IC-117'
 
 const NO_WORDS = ''
@@ -141,8 +140,8 @@ function commandStateOf(
     case AGENT_API_ENTRY:
       return { isEnabled: true, isPressed: agentApiLinkOf(session, readings) === 'linked' }
 
-    case DELAY_DIAGNOSTICS_ENTRY:
-      return { isEnabled: true, isPressed: readings.isDelayDiagnosticsReportOpen === true }
+    case DELAY_DIAGNOSIS_ENTRY:
+      return { isEnabled: true, isPressed: readings.isDelayDiagnosisReportOpen === true }
 
     default:
       return USABLE_AND_OFF
@@ -180,7 +179,7 @@ function commandItemFor(
 /** @purity pure */
 function scheduleFilterMarkOf(icon: IconId, settings: DocumentSettings): Pick<CommandItem, 'isScheduleFilterApplied'> {
   const isSearchFiltered = icon === SEARCH_ENTRY && isScheduleFilterAppliedIn(settings, 'searchWindow')
-  const isReportFiltered = icon === DELAY_DIAGNOSTICS_ENTRY && isScheduleFilterAppliedIn(settings, 'delayDiagnosisReportWindow')
+  const isReportFiltered = icon === DELAY_DIAGNOSIS_ENTRY && isScheduleFilterAppliedIn(settings, 'delayDiagnosisReportWindow')
   return isSearchFiltered || isReportFiltered ? { isScheduleFilterApplied: true } : {}
 }
 
@@ -266,24 +265,6 @@ export function displayScaleMessageText(
 ): string {
   const word = end === null ? '' : (SCALE_ECHO_BY_END.get(end)?.text[language] ?? '')
   return `${displayScale}${PERCENT_SIGN}${word}`
-}
-
-const JSON_FENCE_OPEN = '```json\n'
-
-const JSON_FENCE_CLOSE = '\n```'
-
-// Spec: FR-068, FR-027, FR-038, IMPS-1078, IMPS-1079, IMPS-1076, IMPS-1077
-/** @purity pure */
-export function imageToJsonPromptText(language: DisplayLanguage, grsJsonVersion: string): string {
-  const versionLine = `grsJsonVersion: ${grsJsonVersion}`
-  const emptyDocument = JSON_FENCE_OPEN + imageToJsonPrompt.emptyDocument + JSON_FENCE_CLOSE
-  return [imageToJsonPrompt[language], versionLine, emptyDocument].join('\n\n') + '\n'
-}
-
-// Spec: FR-068, IO-10, IMPS-1080
-/** @purity pure */
-export function imageToJsonSchemaFile(): { readonly fileName: string; readonly text: string } {
-  return { fileName: imageToJsonPrompt.schemaFileName, text: imageToJsonPrompt.schema + '\n' }
 }
 
 // <generated -- do not edit by hand>

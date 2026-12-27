@@ -251,7 +251,7 @@
   {
    "name": "ArrangeTaskGroups",
    "shape": "component",
-   "description": "Writes the task group tree states and stands a new task group up (UC-002).",
+   "description": "Stands a new task group up under its parent (UC-002).",
    "remark": "UC-002"
   },
   {
@@ -297,13 +297,13 @@
    "remark": "UC-009"
   },
   {
-   "name": "ExchangeWithWbsMaster",
+   "name": "ImportFromWbsMaster",
    "shape": "component",
-   "description": "Picks the tasks dropped for an unusable date and tells work values apart (UC-010).",
+   "description": "Picks the tasks dropped for an unusable date (UC-010).",
    "remark": "UC-010"
   },
   {
-   "name": "SaveAndShareDocument",
+   "name": "SaveDocument",
    "shape": "component",
    "description": "Stamps the saved document with the time it is written (UC-011).",
    "remark": "UC-011"
@@ -321,7 +321,7 @@
    "remark": "UC-012"
   },
   {
-   "name": "RunDelayDiagnostics",
+   "name": "DiagnoseDelay",
    "shape": "component",
    "description": "Computes the delay diagnosis by the Project Calendar (UC-015).",
    "remark": "UC-015"
@@ -331,6 +331,60 @@
    "shape": "component",
    "description": "Names the change an AI agent applied that the next undo takes back (UC-013).",
    "remark": "UC-013"
+  },
+  {
+   "name": "AdjustDisplay",
+   "shape": "component",
+   "description": "Turns the answer of a color field into the command that writes the color or makes it transparent (UC-016).",
+   "remark": "UC-016"
+  },
+  {
+   "name": "ShareScheduleImage",
+   "shape": "component",
+   "description": "Empties the screen values an export picture is drawn with, keeping only the languages and the theme (UC-017).",
+   "remark": "UC-017"
+  },
+  {
+   "name": "OpenDocument",
+   "shape": "component",
+   "description": "Renews the ids of the startup template document and points every value that names one at the same new id (UC-018).",
+   "remark": "UC-018"
+  },
+  {
+   "name": "DefineCalendar",
+   "shape": "component",
+   "description": "Makes the commands that change the document's time zone from the time zone draft (UC-019).",
+   "remark": "UC-019"
+  },
+  {
+   "name": "ShiftWholeSchedule",
+   "shape": "component",
+   "description": "Tells whether a bundle of writes is a whole schedule shift (UC-020).",
+   "remark": "UC-020"
+  },
+  {
+   "name": "SearchTasks",
+   "shape": "component",
+   "description": "Makes the writes that open the task group of a jump target and its ancestors and bring it into view (UC-021).",
+   "remark": "UC-021"
+  },
+  {
+   "name": "ImportScheduleFromImage",
+   "shape": "component",
+   "description": "Builds the prompt that has an AI turn a schedule image into GRS JSON, and the schema file sent with it (UC-022).",
+   "remark": "UC-022"
+  },
+  {
+   "name": "WriteBackToWbsMaster",
+   "shape": "component",
+   "description": "Tells a document that holds work values apart (UC-023).",
+   "remark": "UC-023"
+  },
+  {
+   "name": "FoldTaskGroups",
+   "shape": "component",
+   "description": "Names EditDocument's table T-328 judgment as the entry that opens and closes the task group tree (UC-024).",
+   "remark": "UC-024"
   }
  ],
  "edges": [
@@ -1407,6 +1461,27 @@
    "description": "names its table windows by the keys of the three table views (T-353), so the two lists cannot drift"
   },
   {
+   "source": "AdjustDisplay",
+   "target": "EditDocument",
+   "arrow": "dependency",
+   "label": "calls",
+   "description": "AdjustDisplay calls what EditDocument publishes"
+  },
+  {
+   "source": "AdjustDisplay",
+   "target": "Schedule",
+   "arrow": "dependency",
+   "label": "calls",
+   "description": "AdjustDisplay calls what Schedule publishes"
+  },
+  {
+   "source": "AdvanceScreenSession",
+   "target": "SearchTasks",
+   "arrow": "dependency",
+   "label": "calls",
+   "description": "AdvanceScreenSession calls what SearchTasks publishes"
+  },
+  {
    "source": "AgentApiEndpoint",
    "target": "OperateThroughAgentApi",
    "arrow": "dependency",
@@ -1415,10 +1490,17 @@
   },
   {
    "source": "AgentApiEndpoint",
-   "target": "RunDelayDiagnostics",
+   "target": "DiagnoseDelay",
    "arrow": "dependency",
    "label": "calls",
-   "description": "AgentApiEndpoint calls what RunDelayDiagnostics publishes"
+   "description": "AgentApiEndpoint calls what DiagnoseDelay publishes"
+  },
+  {
+   "source": "AgentApiEndpoint",
+   "target": "SearchTasks",
+   "arrow": "dependency",
+   "label": "calls",
+   "description": "AgentApiEndpoint calls what SearchTasks publishes"
   },
   {
    "source": "AnnotateSchedule",
@@ -1457,10 +1539,38 @@
   },
   {
    "source": "ArrangeTaskGroups",
+   "target": "FoldTaskGroups",
+   "arrow": "dependency",
+   "label": "calls",
+   "description": "ArrangeTaskGroups calls what FoldTaskGroups publishes"
+  },
+  {
+   "source": "ArrangeTaskGroups",
    "target": "Schedule",
    "arrow": "dependency",
    "label": "calls",
    "description": "ArrangeTaskGroups calls what Schedule publishes"
+  },
+  {
+   "source": "DefineCalendar",
+   "target": "Document",
+   "arrow": "dependency",
+   "label": "calls",
+   "description": "DefineCalendar calls what Document publishes"
+  },
+  {
+   "source": "DefineCalendar",
+   "target": "EditDocument",
+   "arrow": "dependency",
+   "label": "calls",
+   "description": "DefineCalendar calls what EditDocument publishes"
+  },
+  {
+   "source": "DefineCalendar",
+   "target": "Schedule",
+   "arrow": "dependency",
+   "label": "calls",
+   "description": "DefineCalendar calls what Schedule publishes"
   },
   {
    "source": "EditTaskProperties",
@@ -1477,18 +1587,25 @@
    "description": "EditTaskProperties calls what EditDocument publishes"
   },
   {
-   "source": "ExchangeWithWbsMaster",
+   "source": "FoldTaskGroups",
    "target": "Document",
    "arrow": "dependency",
    "label": "calls",
-   "description": "ExchangeWithWbsMaster calls what Document publishes"
+   "description": "FoldTaskGroups calls what Document publishes"
   },
   {
-   "source": "ExchangeWithWbsMaster",
+   "source": "FoldTaskGroups",
+   "target": "EditDocument",
+   "arrow": "dependency",
+   "label": "calls",
+   "description": "FoldTaskGroups calls what EditDocument publishes"
+  },
+  {
+   "source": "ImportFromWbsMaster",
    "target": "Schedule",
    "arrow": "dependency",
    "label": "calls",
-   "description": "ExchangeWithWbsMaster calls what Schedule publishes"
+   "description": "ImportFromWbsMaster calls what Schedule publishes"
   },
   {
    "source": "FindDelays",
@@ -1496,6 +1613,13 @@
    "arrow": "dependency",
    "label": "calls",
    "description": "FindDelays calls what Schedule publishes"
+  },
+  {
+   "source": "InputCommandTranslator",
+   "target": "AdjustDisplay",
+   "arrow": "dependency",
+   "label": "calls",
+   "description": "InputCommandTranslator calls what AdjustDisplay publishes"
   },
   {
    "source": "InputCommandTranslator",
@@ -1510,6 +1634,13 @@
    "arrow": "dependency",
    "label": "calls",
    "description": "InputCommandTranslator calls what ArrangeTaskGroups publishes"
+  },
+  {
+   "source": "InputCommandTranslator",
+   "target": "FoldTaskGroups",
+   "arrow": "dependency",
+   "label": "calls",
+   "description": "InputCommandTranslator calls what FoldTaskGroups publishes"
   },
   {
    "source": "InputCommandTranslator",
@@ -1610,6 +1741,27 @@
    "description": "MergeSchedules calls what ImportDocument publishes"
   },
   {
+   "source": "OpenDocument",
+   "target": "Document",
+   "arrow": "dependency",
+   "label": "calls",
+   "description": "OpenDocument calls what Document publishes"
+  },
+  {
+   "source": "OpenDocument",
+   "target": "DocumentSettings",
+   "arrow": "dependency",
+   "label": "calls",
+   "description": "OpenDocument calls what DocumentSettings publishes"
+  },
+  {
+   "source": "OpenDocument",
+   "target": "Schedule",
+   "arrow": "dependency",
+   "label": "calls",
+   "description": "OpenDocument calls what Schedule publishes"
+  },
+  {
    "source": "OperateThroughAgentApi",
    "target": "ApplyDocumentChange",
    "arrow": "dependency",
@@ -1652,25 +1804,25 @@
    "description": "RecordActuals calls what Schedule publishes"
   },
   {
-   "source": "RunDelayDiagnostics",
+   "source": "DiagnoseDelay",
    "target": "Document",
    "arrow": "dependency",
    "label": "calls",
-   "description": "RunDelayDiagnostics calls what Document publishes"
+   "description": "DiagnoseDelay calls what Document publishes"
   },
   {
-   "source": "RunDelayDiagnostics",
+   "source": "DiagnoseDelay",
    "target": "Schedule",
    "arrow": "dependency",
    "label": "calls",
-   "description": "RunDelayDiagnostics calls what Schedule publishes"
+   "description": "DiagnoseDelay calls what Schedule publishes"
   },
   {
-   "source": "SaveAndShareDocument",
+   "source": "SaveDocument",
    "target": "Document",
    "arrow": "dependency",
    "label": "calls",
-   "description": "SaveAndShareDocument calls what Document publishes"
+   "description": "SaveDocument calls what Document publishes"
   },
   {
    "source": "ScreenRenderer",
@@ -1678,6 +1830,62 @@
    "arrow": "dependency",
    "label": "calls",
    "description": "ScreenRenderer calls what FindDelays publishes"
+  },
+  {
+   "source": "SearchTasks",
+   "target": "Document",
+   "arrow": "dependency",
+   "label": "calls",
+   "description": "SearchTasks calls what Document publishes"
+  },
+  {
+   "source": "SearchTasks",
+   "target": "DocumentSettings",
+   "arrow": "dependency",
+   "label": "calls",
+   "description": "SearchTasks calls what DocumentSettings publishes"
+  },
+  {
+   "source": "SearchTasks",
+   "target": "EditDocument",
+   "arrow": "dependency",
+   "label": "calls",
+   "description": "SearchTasks calls what EditDocument publishes"
+  },
+  {
+   "source": "SearchTasks",
+   "target": "Schedule",
+   "arrow": "dependency",
+   "label": "calls",
+   "description": "SearchTasks calls what Schedule publishes"
+  },
+  {
+   "source": "SearchTasks",
+   "target": "ScheduleLayout",
+   "arrow": "dependency",
+   "label": "calls",
+   "description": "SearchTasks calls what ScheduleLayout publishes"
+  },
+  {
+   "source": "SearchTasks",
+   "target": "ScreenRegions",
+   "arrow": "dependency",
+   "label": "calls",
+   "description": "SearchTasks calls what ScreenRegions publishes"
+  },
+  {
+   "source": "ShareScheduleImage",
+   "target": "AdvanceScreenSession",
+   "arrow": "dependency",
+   "label": "calls",
+   "description": "ShareScheduleImage calls what AdvanceScreenSession publishes"
+  },
+  {
+   "source": "ShiftWholeSchedule",
+   "target": "EditDocument",
+   "arrow": "dependency",
+   "label": "calls",
+   "description": "ShiftWholeSchedule calls what EditDocument publishes"
   },
   {
    "source": "ShowRange",
@@ -1688,6 +1896,13 @@
   },
   {
    "source": "SingleHtmlShell",
+   "target": "DefineCalendar",
+   "arrow": "dependency",
+   "label": "calls",
+   "description": "SingleHtmlShell calls what DefineCalendar publishes"
+  },
+  {
+   "source": "SingleHtmlShell",
    "target": "EditTaskProperties",
    "arrow": "dependency",
    "label": "calls",
@@ -1695,10 +1910,17 @@
   },
   {
    "source": "SingleHtmlShell",
-   "target": "ExchangeWithWbsMaster",
+   "target": "ImportFromWbsMaster",
    "arrow": "dependency",
    "label": "calls",
-   "description": "SingleHtmlShell calls what ExchangeWithWbsMaster publishes"
+   "description": "SingleHtmlShell calls what ImportFromWbsMaster publishes"
+  },
+  {
+   "source": "SingleHtmlShell",
+   "target": "ImportScheduleFromImage",
+   "arrow": "dependency",
+   "label": "calls",
+   "description": "SingleHtmlShell calls what ImportScheduleFromImage publishes"
   },
   {
    "source": "SingleHtmlShell",
@@ -1716,17 +1938,45 @@
   },
   {
    "source": "SingleHtmlShell",
-   "target": "RunDelayDiagnostics",
+   "target": "DiagnoseDelay",
    "arrow": "dependency",
    "label": "calls",
-   "description": "SingleHtmlShell calls what RunDelayDiagnostics publishes"
+   "description": "SingleHtmlShell calls what DiagnoseDelay publishes"
   },
   {
    "source": "SingleHtmlShell",
-   "target": "SaveAndShareDocument",
+   "target": "OpenDocument",
    "arrow": "dependency",
    "label": "calls",
-   "description": "SingleHtmlShell calls what SaveAndShareDocument publishes"
+   "description": "SingleHtmlShell calls what OpenDocument publishes"
+  },
+  {
+   "source": "SingleHtmlShell",
+   "target": "SaveDocument",
+   "arrow": "dependency",
+   "label": "calls",
+   "description": "SingleHtmlShell calls what SaveDocument publishes"
+  },
+  {
+   "source": "SingleHtmlShell",
+   "target": "SearchTasks",
+   "arrow": "dependency",
+   "label": "calls",
+   "description": "SingleHtmlShell calls what SearchTasks publishes"
+  },
+  {
+   "source": "SingleHtmlShell",
+   "target": "ShareScheduleImage",
+   "arrow": "dependency",
+   "label": "calls",
+   "description": "SingleHtmlShell calls what ShareScheduleImage publishes"
+  },
+  {
+   "source": "SingleHtmlShell",
+   "target": "ShiftWholeSchedule",
+   "arrow": "dependency",
+   "label": "calls",
+   "description": "SingleHtmlShell calls what ShiftWholeSchedule publishes"
   },
   {
    "source": "SingleHtmlShell",
@@ -1755,6 +2005,20 @@
    "arrow": "dependency",
    "label": "calls",
    "description": "SingleHtmlShell calls what ConsultAiOnSchedule publishes"
+  },
+  {
+   "source": "SingleHtmlShell",
+   "target": "WriteBackToWbsMaster",
+   "arrow": "dependency",
+   "label": "calls",
+   "description": "SingleHtmlShell calls what WriteBackToWbsMaster publishes"
+  },
+  {
+   "source": "WriteBackToWbsMaster",
+   "target": "Document",
+   "arrow": "dependency",
+   "label": "calls",
+   "description": "WriteBackToWbsMaster calls what Document publishes"
   }
  ],
  "layout": {
@@ -1828,12 +2092,21 @@
      "ShowRange",
      "AnnotateSchedule",
      "ShowConfidentialSchedule",
-     "ExchangeWithWbsMaster",
-     "SaveAndShareDocument",
+     "ImportFromWbsMaster",
+     "SaveDocument",
      "MergeSchedules",
      "OperateThroughAgentApi",
-     "RunDelayDiagnostics",
-     "ConsultAiOnSchedule"
+     "DiagnoseDelay",
+     "ConsultAiOnSchedule",
+     "AdjustDisplay",
+     "ShareScheduleImage",
+     "OpenDocument",
+     "DefineCalendar",
+     "ShiftWholeSchedule",
+     "SearchTasks",
+     "ImportScheduleFromImage",
+     "WriteBackToWbsMaster",
+     "FoldTaskGroups"
     ]
    },
    {

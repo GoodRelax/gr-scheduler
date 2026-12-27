@@ -15,20 +15,20 @@ import {
   type SearchFilterChange,
 } from '../../src/adapter/screen-renderer/search-panel'
 import {
-  OPENED_DELAY_DIAGNOSTICS_REPORT,
-  delayDiagnosticsReportAfterEntry,
-  delayDiagnosticsReportAfterFilterChange,
-  delayDiagnosticsReportFromWindow,
-  type DelayDiagnosticsReportView,
-  type DelayDiagnosticsReportWindow,
-} from '../../src/adapter/screen-renderer/delay-diagnostics-report'
+  OPENED_DELAY_DIAGNOSIS_REPORT,
+  delayDiagnosisReportAfterEntry,
+  delayDiagnosisReportAfterFilterChange,
+  delayDiagnosisReportFromWindow,
+  type DelayDiagnosisReportView,
+  type DelayDiagnosisReportWindow,
+} from '../../src/adapter/screen-renderer/delay-diagnosis-report'
 import {
   OPENED_RESOURCE_LIST,
   resourceListAfterEntry,
   resourceListAfterFilterChange,
   resourceListFromWindow,
 } from '../../src/adapter/screen-renderer/resource-list'
-import type { DelayDiagnosticsReport, ScheduleData } from '../../src/entity/document-model/schedule/schedule'
+import type { DelayDiagnosisReport, ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import {
   emptySearchPanelSession,
   type ScreenSession,
@@ -114,7 +114,7 @@ const groupRow = (id: string, siblingIndex: number, name: string): Loose => ({ i
 const resourceRow = (uid: number, name: string): Loose => ({ uid, ...named(name), type: 1, isCostResource: false })
 
 // Spec: T-019a, SV-8
-const STATUS_ASCENDING: readonly string[] = ['PS-1', 'PS-5', 'PS-2', 'PS-4', 'PS-3'].map((row) => wordOf('planActualStates', row))
+const STATUS_ASCENDING: readonly string[] = ['PS-1', 'PS-5', 'PS-2', 'PS-4', 'PS-3'].map((row) => wordOf('progressStatuses', row))
 
 const ANN = 101
 const BOB = 102
@@ -438,7 +438,7 @@ const REPORT_SCHEDULE = {
 
 const QUANTITIES = { dependencyDelayMinutes: 480, internalDelayMinutes: 960, delayContributionMinutes: 2400, reachedEndTaskCount: 2 }
 
-const REPORT: DelayDiagnosticsReport = {
+const REPORT: DelayDiagnosisReport = {
   isDiagnosed: true,
   statusDate: '2026-01-02T00:00:00',
   findings: [
@@ -458,22 +458,22 @@ const REPORT: DelayDiagnosticsReport = {
   finishedDelayContributions: [{ taskUid: 5, taskName: 'Echo', ...QUANTITIES }],
   derivedParentTasks: [],
   delays: [],
-} as unknown as DelayDiagnosticsReport
+} as unknown as DelayDiagnosisReport
 
 // Spec: DT-1
 // Why: the list holds the values the rows hold; no Task of REPORT is an omission (DK-2) alone.
 const REPORT_STATUS_ASCENDING: readonly string[] = ['DG-1', 'DK-1', 'DG-2', 'DG-3', 'DG-4', 'DX-9'].map((row) => wordOf('delayReportStatuses', row))
 
 interface ReportPane {
-  readonly window: DelayDiagnosticsReportWindow
+  readonly window: DelayDiagnosisReportWindow
   readonly view: TableView
 }
 
-const OPENED_REPORT: ReportPane = { window: OPENED_DELAY_DIAGNOSTICS_REPORT, view: NO_VIEW }
+const OPENED_REPORT: ReportPane = { window: OPENED_DELAY_DIAGNOSIS_REPORT, view: NO_VIEW }
 
-const reportViewOf = (pane: ReportPane, language: DisplayLanguage = 'ja'): DelayDiagnosticsReportView =>
+const reportViewOf = (pane: ReportPane, language: DisplayLanguage = 'ja'): DelayDiagnosisReportView =>
   found(
-    delayDiagnosticsReportFromWindow({ screen: { screenLanguage: language } } as unknown as ScreenSession, pane.window, pane.view, REPORT, REPORT_SCHEDULE, {
+    delayDiagnosisReportFromWindow({ screen: { screenLanguage: language } } as unknown as ScreenSession, pane.window, pane.view, REPORT, REPORT_SCHEDULE, {
       canvas: CANVAS,
       textSizeStep: 1,
     }),
@@ -482,7 +482,7 @@ const reportViewOf = (pane: ReportPane, language: DisplayLanguage = 'ja'): Delay
 
 function reportAfter(pane: ReportPane, entry: string, column: string | null, language: DisplayLanguage = 'ja'): ReportPane {
   const after = found(
-    delayDiagnosticsReportAfterEntry(pane.window, pane.view, entry as never, column, { report: REPORT, schedule: REPORT_SCHEDULE, language }),
+    delayDiagnosisReportAfterEntry(pane.window, pane.view, entry as never, column, { report: REPORT, schedule: REPORT_SCHEDULE, language }),
     `the report after ${entry}`,
   )
   return { window: found(after.window, `the report window after ${entry}`), view: after.view }
@@ -502,7 +502,7 @@ const reportSorted = (column: string, direction: 'IC-123' | 'IC-124', pane: Repo
 function reportValue(column: string, label: string, isShown: boolean, pane: ReportPane): ReportPane {
   const there = reportOpened(column, pane)
   const item = found(itemsOf(reportViewOf(there).filterMenu, column).find((one) => one.label === label), `${label} in ${column}`)
-  return { window: there.window, view: delayDiagnosticsReportAfterFilterChange(there.window, there.view, { kind: 'value', column, value: item.value, isShown } as never) as TableView }
+  return { window: there.window, view: delayDiagnosisReportAfterFilterChange(there.window, there.view, { kind: 'value', column, value: item.value, isShown } as never) as TableView }
 }
 
 const reportUids = (pane: ReportPane): readonly number[] => reportViewOf(pane).rows.map((row) => (row.target.kind === 'task' ? row.target.taskUid : -1))
@@ -779,7 +779,7 @@ describe('SV-7 source -- Resource List, the scene of CR-761 Q1 (answer A)', () =
 // Why: the fake browser raises no change event on a host check box, so one value is not unchecked here;
 // the drawn IC-126 / IC-125 buttons stand in, and the system test unchecks one value.
 const fixView = (stage: WindowStage): { columns: readonly { column: string }[]; rows: readonly { cells: readonly string[] }[]; filterMenu: unknown } =>
-  found(stage.last().delayDiagnosticsReport, 'the report window view') as never
+  found(stage.last().delayDiagnosisReport, 'the report window view') as never
 
 // Why: the drawn window swaps a table in place with the DOM's replaceWith, which the fake browser does not carry.
 const fakePrototype = FakeElement.prototype as unknown as { replaceWith?: (this: FakeElement, ...nodes: FakeElement[]) => void }

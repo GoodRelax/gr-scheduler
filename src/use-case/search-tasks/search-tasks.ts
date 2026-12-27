@@ -1,7 +1,8 @@
-// File: EditDocument: the writes that open a search hit's task group and its ancestors and bring it into view.
+// File: SearchTasks: the writes of use case UC-021 that open a search hit's task group and its ancestors and bring it into view.
 // @unit      UF-179  (docs/spec/05-07-design.md, table T-075)
-// @component EditDocument, layer UseCase (table T-062)
+// @component SearchTasks, layer UseCase (table T-062)
 // @purity    pure
+// @publishes table T-064 row PI-63
 
 import type { Document } from '../../entity/document-model/document/document'
 import {
@@ -23,15 +24,17 @@ import {
   type LayoutInView,
 } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type { ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
-import type { DocumentCommand } from './edit-document'
-import { listsOf, settingsOf } from './edit-document'
-import type { DocumentSettingsCommand } from './edit-document-settings'
-import type { ShowModeEvent } from './task-group-folding'
-import { showModeWritesFor } from './task-group-folding'
+import {
+  listsOf,
+  settingsOf,
+  showModeWritesFor,
+  type DocumentCommand,
+  type ShowModeEvent,
+} from '../edit-document/edit-document'
 
 export type SearchJumpTarget = LandedTarget
 
-type SettingsEdit = Extract<DocumentSettingsCommand, { readonly type: 'editDocumentSettings' }>
+type SettingsEdit = Extract<DocumentCommand, { readonly type: 'editDocumentSettings' }>
 
 export type SearchJumpPlan = {
   readonly showModeWrites: readonly DocumentCommand[]
@@ -266,7 +269,7 @@ function scrollWriteTo(document: Document, place: JumpPlace, reach: SearchJumpRe
   return { type: 'editDocumentSettings', set: { scrollPosition: scrollPositionOf(next) } }
 }
 
-// Spec: T-332, IMPS-1859
+// Spec: CP-63, T-332, IMPS-1859
 /** @purity pure */
 export function searchJumpWrites(
   document: Document,

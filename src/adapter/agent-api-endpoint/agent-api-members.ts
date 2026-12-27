@@ -41,19 +41,16 @@ import {
   type ReplacementCall,
 } from '../../use-case/apply-document-change/apply-document-change'
 import {
-  searchJumpReachOf,
-  searchJumpWrites,
-  searchJumpCommands,
   settingsOf,
-  shownTasksRevealWrites,
   TABLE_WINDOW_NAMES,
   tableWindowOf,
   type CommandRefusal,
   type InvariantRefusal,
   type TableWindowName,
 } from '../../use-case/edit-document/edit-document'
+import { searchJumpCommands, searchJumpReachOf, searchJumpWrites, shownTasksRevealWrites } from '../../use-case/search-tasks/search-tasks'
 import * as NotifyChangeWatchers from '../../use-case/notify-change-watchers/notify-change-watchers'
-import { delayDiagnosisOf } from '../../use-case/run-delay-diagnostics/run-delay-diagnostics'
+import { delayDiagnosisOf } from '../../use-case/diagnose-delay/diagnose-delay'
 import {
   planRefusalMessage,
   reasonOfPlanRefusal,
@@ -550,7 +547,7 @@ export interface AgentApiWiring {
   readonly converterUrl?: string | undefined
   readonly pageFitWrites?: PageExpansions['pageFitWrites']
   readonly pageVerticalZoomWrites?: PageExpansions['pageVerticalZoomWrites']
-  readonly runDelayDiagnostics?: (() => void) | undefined
+  readonly runDelayDiagnosis?: (() => void) | undefined
   // Spec: AM-33, AM-35
   readonly closeWindow?: ((tableWindow: TableWindowName) => void) | undefined
   readonly closePropertiesPanel?: (() => void) | undefined
@@ -835,7 +832,7 @@ function screenActionThrough(wiring: AgentApiWiring, member: keyof AgentApi, act
 // Spec: IMPS-557, IMPS-558, IMPS-559
 /** @purity non-pure */
 function runDelayDiagnosisThrough(wiring: AgentApiWiring): WriteOutcome {
-  return screenActionThrough(wiring, 'runDelayDiagnosis', wiring.runDelayDiagnostics, 'the wiring carries no Delay Diagnosis window')
+  return screenActionThrough(wiring, 'runDelayDiagnosis', wiring.runDelayDiagnosis, 'the wiring carries no Delay Diagnosis window')
 }
 
 const CLOSABLE_TABLE_WINDOWS: readonly unknown[] = TABLE_WINDOW_NAMES

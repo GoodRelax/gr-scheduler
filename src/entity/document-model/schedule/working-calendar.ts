@@ -9,7 +9,7 @@ import {
   type CalendarDay, type StoredText,
 } from './calendar-day'
 import { SETTINGS_CONSTANTS } from '../document-settings/document-settings'
-import { planActualState } from './plan-actual-state'
+import { progressStatus } from './progress-status'
 import { standardTimeZoneKeyOf, viewRegionOf, viewWallOfDataWall, zoneClockOf } from './time-zone'
 import {
   DEFAULT_CALENDAR_VALUES, type Calendar, type Exception, type PredecessorLink, type Project, type ScheduleData, type Task,
@@ -401,7 +401,7 @@ export function earliestPlanStartDayOf(tasks: readonly Pick<Task, 'start' | 'mil
 // Spec: FR-011, T-019, IMPS-408
 /** @purity pure */
 export function actualLastDay(task: Task): CalendarDay | null {
-  if (planActualState(task) === 'notStarted') return null
+  if (progressStatus(task) === 'notStarted') return null
   return dayOf(task.actualFinish ?? task.stop ?? null)
 }
 
@@ -870,7 +870,7 @@ export function reversedActualMinutesOf(within: WorkingCalendar, task: Task): nu
 // Spec: FR-011, T-019, IMPS-395
 /** @purity pure */
 export function actualEndOf(task: Task): string | null {
-  if (planActualState(task) === 'notStarted') return null
+  if (progressStatus(task) === 'notStarted') return null
   return task.actualFinish ?? task.stop ?? null
 }
 

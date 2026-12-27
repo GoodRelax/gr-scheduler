@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { delayDiagnosticsReportAfterFilterChange } from '../../src/adapter/screen-renderer/delay-diagnostics-report'
+import { delayDiagnosisReportAfterFilterChange } from '../../src/adapter/screen-renderer/delay-diagnosis-report'
 import { searchPanelAfterFilterChange, searchPanelAfterFilterEntry, searchPanelWithFilterOpened } from '../../src/adapter/screen-renderer/search-panel'
 import {
   OPENED_REPORT,
@@ -269,7 +269,7 @@ describe('FR-134 T-346 RW-2 -- the report window marks a filtered heading the sa
     if (menu === null || menu.kind !== 'values') throw new Error('the report status filter lists no values')
     const filtered: ReportPane = {
       window: there.window,
-      view: delayDiagnosticsReportAfterFilterChange(there.window, there.view, { kind: 'value', column: 'DT-1', value: menu.values[0]?.value ?? '', isShown: false }),
+      view: delayDiagnosisReportAfterFilterChange(there.window, there.view, { kind: 'value', column: 'DT-1', value: menu.values[0]?.value ?? '', isShown: false }),
     }
     const marked = (pane: ReportPane): readonly string[] =>
       reportViewOf({ ...pane, window: { ...pane.window, panel: { ...pane.window.panel, filters: { ...pane.window.panel.filters, open: null } } } }).columns.filter((one) => one.isFiltered).map((one) => one.column)

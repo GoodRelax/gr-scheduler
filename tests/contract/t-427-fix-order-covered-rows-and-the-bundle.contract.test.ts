@@ -9,7 +9,7 @@ import {
   delayFixProposalRows,
   delayFixRowsInOrder,
   type DelayFixWords,
-} from '../../src/entity/document-model/schedule/delay-diagnostics-report-table'
+} from '../../src/entity/document-model/schedule/delay-diagnosis-report-table'
 import type { FixProposalRow } from '../../src/entity/document-model/schedule/delay-fixes'
 import { FINISHED_CHILDREN, ONE_PARENT, READ_ONLY_PARENT } from './cr-731-documents'
 import {

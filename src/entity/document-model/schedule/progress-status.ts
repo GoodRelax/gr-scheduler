@@ -6,20 +6,20 @@
 import { compareDays, dayFromSerial, dayOf, serial, type CalendarDay, type StoredText } from './calendar-day'
 import type { Task } from './schedule-entities'
 
-export type PlanActualState =
+export type ProgressStatus =
   | 'notStarted'
   | 'finished'
-  | 'suspendedResumeUnknown'
-  | 'suspendedResumePlanned'
+  | 'suspendedWithoutResumeDate'
+  | 'suspendedWithResumeDate'
   | 'inProgress'
 
 // Spec: T-019a, IMPS-390, IMPS-391, IMPS-392, IMPS-565, IMPS-454, IMPS-389
 /** @purity pure */
-export function planActualState(task: Task): PlanActualState {
+export function progressStatus(task: Task): ProgressStatus {
   if (task.actualStart === undefined) return 'notStarted'
   if (task.actualFinish !== undefined) return 'finished'
-  if (task.resumeValid === false) return 'suspendedResumeUnknown'
-  if (task.resume !== undefined) return 'suspendedResumePlanned'
+  if (task.resumeValid === false) return 'suspendedWithoutResumeDate'
+  if (task.resume !== undefined) return 'suspendedWithResumeDate'
   return 'inProgress'
 }
 
@@ -35,12 +35,12 @@ export function progressPointDayOf(task: Task, statusDate: CalendarDay,
     const day = dayAt(text)
     return day === null || compareDays(day, statusDate) >= 0 ? null : day
   }
-  switch (planActualState(task)) {
+  switch (progressStatus(task)) {
     case 'finished':
       return null
-    case 'suspendedResumeUnknown':
+    case 'suspendedWithoutResumeDate':
       return null
-    case 'suspendedResumePlanned':
+    case 'suspendedWithResumeDate':
       return before(task.resume)
     case 'notStarted':
       return before(task.start)

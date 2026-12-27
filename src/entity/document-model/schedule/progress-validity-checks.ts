@@ -24,8 +24,8 @@ import {
   type DelayFinding,
   type EndsReader,
   type Facts,
-} from './delay-diagnostics'
-import { progressPointDayOf } from './plan-actual-state'
+} from './delay-diagnosis'
+import { progressPointDayOf } from './progress-status'
 import type { Task } from './schedule'
 
 // Spec: VC-1, VC-2, VC-3

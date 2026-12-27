@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { InputAction, TranslatedInput } from '../../src/adapter/input-command-translator/input-command-translator'
-import type { DelayDiagnosticsReportWindow } from '../../src/adapter/screen-renderer/screen-renderer'
+import type { DelayDiagnosisReportWindow } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { emptySelection, selectionWith } from '../../src/entity/document-model/selection/selection'
 import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
@@ -117,7 +117,7 @@ const reportSpy = (shown: 'normal' | 'maximized' | null, views: readonly Documen
   const entries: [string, string | null][] = []
   const owed: [Cell, boolean][] = []
   const opened: string[] = []
-  const window = shown === null ? null : ({ shown } as unknown as DelayDiagnosticsReportWindow)
+  const window = shown === null ? null : ({ shown } as unknown as DelayDiagnosisReportWindow)
   const report = {
     windows: { report: () => window },
     jumpViewWrites: (uid: number) => (viewAsks.push(uid), views),

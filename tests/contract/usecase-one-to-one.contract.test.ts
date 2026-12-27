@@ -39,13 +39,6 @@ function specUseCasesOf(text: string): readonly SpecUseCase[] {
 }
 
 const USE_CASES = specUseCasesOf(readSpecDocument(REQUIREMENTS))
-// Provisional: OPQ-26
-const AWAITING_RENAMED_OR_NEW: ReadonlySet<string> = new Set([
-  'UC-010', 'UC-011', 'UC-015', 'UC-016', 'UC-017', 'UC-018', 'UC-019', 'UC-020', 'UC-021', 'UC-022',
-  'UC-023', 'UC-024',
-])
-const isAwaiting = (uid: string): boolean => AWAITING_RENAMED_OR_NEW.has(uid)
-const caseOf = (useCase: SpecUseCase) => (isAwaiting(useCase.uid) ? it.fails : it)
 const USE_CASE_COMPONENTS = specTable('T-062')
   .rows.filter((row) => bare(row.by['層'] ?? '') === USE_CASE_LAYER)
   .map((row) => ({ id: row.id, component: bare(row.by['コンポーネント'] ?? '') }))
@@ -61,11 +54,11 @@ describe('each use case of Chapter 3.2 has one UseCase component of the same nam
   })
 
   for (const useCase of USE_CASES) {
-    caseOf(useCase)(`${useCase.uid} names exactly one UseCase row of table T-062`, () => {
+    it(`${useCase.uid} names exactly one UseCase row of table T-062`, () => {
       expect(componentsNamedAfter(useCase).map((row) => row.component)).toEqual([useCase.name])
     })
 
-    caseOf(useCase)(`${useCase.uid} has its folder and public entry in src/use-case`, () => {
+    it(`${useCase.uid} has its folder and public entry in src/use-case`, () => {
       const folder = kebab(useCase.name)
       const entry = join(USE_CASE_FOLDER, folder, `${folder}.ts`)
       expect(existsSync(entry)).toBe(true)

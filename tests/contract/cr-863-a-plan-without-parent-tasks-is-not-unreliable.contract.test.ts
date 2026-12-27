@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 import { documentFromJson } from '../../src/adapter/document-codec/json-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
 import * as scheduleEntry from '../../src/entity/document-model/schedule/schedule'
-import type { DelayDiagnosticsReport } from '../../src/entity/document-model/schedule/schedule'
+import type { DelayDiagnosisReport } from '../../src/entity/document-model/schedule/schedule'
 import { readRepoFile } from '../spec-files'
 import { specTable, unbroken } from './spec-table'
 import { taskGroupDocument, taskOf } from '../unit/cr-541-stage'
@@ -117,7 +117,7 @@ function documentOf(statusDate: string, rows: readonly Row[]): Document {
 
 type Diagnosed = Parameters<typeof scheduleEntry.diagnoseDelay>[0]
 
-function diagnose(document: Document): DelayDiagnosticsReport {
+function diagnose(document: Document): DelayDiagnosisReport {
   return scheduleEntry.diagnoseDelay(document as unknown as Diagnosed, scheduleEntry.workingCalendarOf(document.scheduleData))
 }
 
@@ -126,11 +126,11 @@ const resolutionsOf = (document: Document) =>
 const candidatesOf = (document: Document, uid: number): readonly number[] =>
   scheduleEntry.parentCandidatesOf(document as unknown as Parameters<typeof scheduleEntry.parentCandidatesOf>[0], uid)
 
-const findingUids = (report: DelayDiagnosticsReport, row: string): readonly number[] =>
+const findingUids = (report: DelayDiagnosisReport, row: string): readonly number[] =>
   report.findings.filter((one) => findingReasonRowOfName(one.findingReason) === row).map((one) => one.taskUid)
-const markOf = (report: DelayDiagnosticsReport, uid: number): string | undefined =>
+const markOf = (report: DelayDiagnosisReport, uid: number): string | undefined =>
   ((mark) => (mark === undefined ? undefined : markRowOfName(mark)))(report.diagnosisMarks.find((one) => one.taskUid === uid)?.diagnosisMark)
-const dw2WallsOf = (report: DelayDiagnosticsReport) => report.diagnosisBlockers.filter((one) => one.causeType === 'derivedParentUndetermined')
+const dw2WallsOf = (report: DelayDiagnosisReport) => report.diagnosisBlockers.filter((one) => one.causeType === 'derivedParentUndetermined')
 const sorted = (uids: readonly number[]): number[] => [...uids].sort((a, b) => a - b)
 
 const done = (from: number, to: number): Loose => ({

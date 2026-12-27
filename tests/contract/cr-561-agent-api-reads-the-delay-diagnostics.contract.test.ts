@@ -1,4 +1,4 @@
-// CR-561 spec-only tests: table T-107 AM-19 readDelayDiagnostics (seam S-6) through installAgentApi (PI-17).
+// CR-561 spec-only tests: table T-107 AM-19 readDelayDiagnosis (seam S-6) through installAgentApi (PI-17).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
@@ -179,7 +179,7 @@ afterEach(() => {
 })
 
 /** @purity semi-pure-mutable */
-function readDelayDiagnosticsOf(api: AgentApi): unknown {
+function readDelayDiagnosisOf(api: AgentApi): unknown {
   const member = (api as unknown as { readDelayDiagnosis?: () => unknown }).readDelayDiagnosis
   if (typeof member !== 'function') throw new Error('AM-19: the Agent API has no member readDelayDiagnosis')
   return member.call(api)
@@ -212,7 +212,7 @@ function reachable(value: unknown, seen = new Set<unknown>()): readonly object[]
 }
 
 describe('table T-107 AM-19 -- the clauses these cases are driven by', () => {
-  it('AM-19 is readDelayDiagnostics, and still says what it returns and what it leaves alone', () => {
+  it('AM-19 is readDelayDiagnosis, and still says what it returns and what it leaves alone', () => {
     expect(cellOf('T-107', 'AM-19', '確定名')).toBe('`readDelayDiagnosis`')
     expect(cellOf('T-107', 'AM-19', '何を担うか')).toContain(AM_19_RETURNS)
     expect(cellOf('T-107', 'AM-19', '何を担うか')).toContain(AM_19_NO_WRITE)
@@ -223,26 +223,26 @@ describe('table T-107 AM-19 -- the clauses these cases are driven by', () => {
   })
 })
 
-describe(`AM-19 readDelayDiagnostics -- ${AM_19_RETURNS}`, () => {
+describe(`AM-19 readDelayDiagnosis -- ${AM_19_RETURNS}`, () => {
   it(`${FR_134_TWO_READERS} -- the value is the report diagnoseDelay makes of the open document`, () => {
     const one = bench(F(15))
-    expect(reportPartOf(readDelayDiagnosticsOf(one.api))).toEqual(diagnosed(one.state.document))
+    expect(reportPartOf(readDelayDiagnosisOf(one.api))).toEqual(diagnosed(one.state.document))
   })
 
   // Spec: AM-19, AV-9, T-751
   it('a finding answers its values under the Agent API names and in the stored spelling, never in screen words', () => {
-    const read = readDelayDiagnosticsOf(bench(F(15)).api) as { readonly findings: readonly Loose[] }
+    const read = readDelayDiagnosisOf(bench(F(15)).api) as { readonly findings: readonly Loose[] }
     const finding = read.findings.find((one) => one['findingReason'] === 'finishPassedWithoutActualFinishOrStop' && one['taskUid'] === 101)
     expect(finding?.['values']).toEqual({ finish: F(8), actualStart: S(6), actualFinish: null, stop: null })
   })
 
   it('with no status date it still answers the report (FR-130 DX-1), not a throw', () => {
     const one = bench(null)
-    expect(reportPartOf(readDelayDiagnosticsOf(one.api))).toEqual(diagnosed(one.state.document))
+    expect(reportPartOf(readDelayDiagnosisOf(one.api))).toEqual(diagnosed(one.state.document))
   })
 
   it(`${AG_4_COPY} -- frozen all the way down`, () => {
-    const read = readDelayDiagnosticsOf(bench(F(15)).api)
+    const read = readDelayDiagnosisOf(bench(F(15)).api)
     expect(reachable(read).length).toBeGreaterThan(0)
     expect(reachable(read).every((one) => Object.isFrozen(one))).toBe(true)
   })
@@ -250,26 +250,26 @@ describe(`AM-19 readDelayDiagnostics -- ${AM_19_RETURNS}`, () => {
   it(`${AG_4_COPY} -- shares no object with the running document`, () => {
     const one = bench(F(15))
     const theirs = new Set<object>(reachable(one.state.document))
-    expect(reachable(readDelayDiagnosticsOf(one.api)).filter((part) => theirs.has(part))).toEqual([])
+    expect(reachable(readDelayDiagnosisOf(one.api)).filter((part) => theirs.has(part))).toEqual([])
   })
 
   it(`${AG_4_UNCHANGED} -- a write to the answer throws and the next read is as before`, () => {
     const one = bench(F(15))
-    const first = readDelayDiagnosticsOf(one.api) as Loose
+    const first = readDelayDiagnosisOf(one.api) as Loose
     expect(() => {
       first['tampered'] = true
     }).toThrow()
-    expect(reportPartOf(readDelayDiagnosticsOf(one.api))).toEqual(diagnosed(one.state.document))
+    expect(reportPartOf(readDelayDiagnosisOf(one.api))).toEqual(diagnosed(one.state.document))
   })
 })
 
-describe(`AM-19 readDelayDiagnostics -- ${AM_19_NO_WRITE}`, () => {
+describe(`AM-19 readDelayDiagnosis -- ${AM_19_NO_WRITE}`, () => {
   it('the document, the undo history and the selection stay as they were', () => {
     const one = bench(F(15))
     const document = one.state.document
     const before = structuredClone(document)
     const selection = one.state.selection
-    readDelayDiagnosticsOf(one.api)
+    readDelayDiagnosisOf(one.api)
     expect(one.state.document).toBe(document)
     expect(one.state.document).toEqual(before)
     expect(one.state.history.done).toHaveLength(0)
@@ -279,7 +279,7 @@ describe(`AM-19 readDelayDiagnostics -- ${AM_19_NO_WRITE}`, () => {
   it(`${FR_133_NO_S_63} -- S-63 (isProgressStatusMarkVisible) is not written`, () => {
     const one = bench(F(15))
     const shown = one.state.document.documentSettings?.scheduleCanvasElements?.isProgressStatusMarkVisible
-    readDelayDiagnosticsOf(one.api)
+    readDelayDiagnosisOf(one.api)
     expect(one.state.document.documentSettings?.scheduleCanvasElements?.isProgressStatusMarkVisible).toBe(shown)
   })
 })

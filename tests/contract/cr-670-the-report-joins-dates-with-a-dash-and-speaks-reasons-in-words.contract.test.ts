@@ -7,12 +7,12 @@ import { describe, expect, it } from 'vitest'
 
 import { documentFromJson } from '../../src/adapter/document-codec/json-codec'
 import {
-  OPENED_DELAY_DIAGNOSTICS_REPORT,
-  delayDiagnosticsReportFromWindow,
-} from '../../src/adapter/screen-renderer/delay-diagnostics-report'
+  OPENED_DELAY_DIAGNOSIS_REPORT,
+  delayDiagnosisReportFromWindow,
+} from '../../src/adapter/screen-renderer/delay-diagnosis-report'
 import type { Document } from '../../src/entity/document-model/document/document'
 import * as scheduleEntry from '../../src/entity/document-model/schedule/schedule'
-import type { DelayDiagnosticsReport, ScheduleData } from '../../src/entity/document-model/schedule/schedule'
+import type { DelayDiagnosisReport, ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { searchPanelBoxOf, searchPanelElement } from '../../src/framework/dom-screen-surface/search-panel-drawing'
 import {
   NO_ROW_CHECKED,
@@ -22,7 +22,7 @@ import {
 import { descendants, stage, styleMap, type FakeElement } from '../fixtures/fake-browser'
 import { taskGroupDocument, taskOf } from '../unit/cr-541-stage'
 import { bare, specTable, unbroken } from './spec-table'
-import { findingReasonsInRowOrder, findingReasonRowOf } from '../../src/entity/document-model/schedule/delay-diagnostics'
+import { findingReasonsInRowOrder, findingReasonRowOf } from '../../src/entity/document-model/schedule/delay-diagnosis'
 
 const rowOf = (table: string, id: string) => {
   const found = specTable(table).rows.find((one) => one.id === id)
@@ -89,8 +89,8 @@ const NO_VIEW: TableView = NO_ROW_CHECKED
 
 const sessionIn = (language: Language) => ({ screen: { screenLanguage: language } }) as unknown as ScreenSession
 
-const viewOf = (report: DelayDiagnosticsReport, schedule: ScheduleData, language: Language) => {
-  const view = delayDiagnosticsReportFromWindow(sessionIn(language), OPENED_DELAY_DIAGNOSTICS_REPORT, NO_VIEW, report, schedule, {
+const viewOf = (report: DelayDiagnosisReport, schedule: ScheduleData, language: Language) => {
+  const view = delayDiagnosisReportFromWindow(sessionIn(language), OPENED_DELAY_DIAGNOSIS_REPORT, NO_VIEW, report, schedule, {
     canvas: { x: 0, y: 40, width: 1000, height: 600 },
     textSizeStep: 0,
   })
@@ -106,7 +106,7 @@ const cellFor = (view: ReturnType<typeof viewOf>, uid: number, column: string): 
   return found.cells[columnAt(column)] ?? ''
 }
 
-const EMPTY_REPORT: DelayDiagnosticsReport = {
+const EMPTY_REPORT: DelayDiagnosisReport = {
   isDiagnosed: true,
   statusDate: '2027-06-04T00:00:00',
   findings: [],
@@ -145,7 +145,7 @@ describe(`CR-670 DT-5 / DT-6 "${DT_5_JOIN}"`, () => {
     plainTask(3, 'Going', { actualStart: '2027-05-03T08:00:00', percentComplete: 40 }),
     plainTask(4, 'Done', { actualStart: '2027-05-03T08:00:00', actualFinish: '2027-05-06T17:00:00', percentComplete: 100 }),
   ]
-  const report: DelayDiagnosticsReport = {
+  const report: DelayDiagnosisReport = {
     ...EMPTY_REPORT,
     diagnosisMarks: tasks.map((one) => ({ taskUid: one.uid, diagnosisMark: 'delay' as const })),
   }
@@ -183,7 +183,7 @@ describe(`CR-670 DT-7 "${DT_7_ASPECT}"`, () => {
   })
 
   const tasks = ASPECT_REASONS.map((reason, index) => plainTask(100 + index, `Task ${reason}`))
-  const findings: DelayDiagnosticsReport['findings'] = ASPECT_REASONS.map((reason, index) => ({
+  const findings: DelayDiagnosisReport['findings'] = ASPECT_REASONS.map((reason, index) => ({
     findingReason: reason,
     findingType: findingReasonRowOf(reason).startsWith('VC') ? 'contradiction' : 'suspicion',
     fixStageIndex: 0,
@@ -192,7 +192,7 @@ describe(`CR-670 DT-7 "${DT_7_ASPECT}"`, () => {
     values: {},
     suggestedActualFinish: null,
   }))
-  const report: DelayDiagnosticsReport = {
+  const report: DelayDiagnosisReport = {
     ...EMPTY_REPORT,
     findings,
     diagnosisMarks: findings.filter((one) => one.findingType === 'contradiction').map((one) => ({ taskUid: one.taskUid, diagnosisMark: 'unreliable' as const })),
@@ -237,7 +237,7 @@ function flatDocument(statusDate: string, tasks: readonly Record<string, unknown
   return decoded.document
 }
 
-const diagnose = (document: Document): DelayDiagnosticsReport =>
+const diagnose = (document: Document): DelayDiagnosisReport =>
   scheduleEntry.diagnoseDelay(document, scheduleEntry.workingCalendarOf(document.scheduleData))
 
 const STATUS = F(5, 21)
@@ -302,7 +302,7 @@ describe(`CR-670 DX-10 "${DX_10_DAYS}"`, () => {
 
   for (const language of LANGUAGES) {
     it(`${language}: a DG-4 row tells its days through the dictionary's late pattern`, () => {
-      const handed: DelayDiagnosticsReport = {
+      const handed: DelayDiagnosisReport = {
         ...EMPTY_REPORT,
         diagnosisMarks: [{ taskUid: EARLY, diagnosisMark: 'delay' }],
         delays: [{ taskUid: EARLY, progressStatus: 'notStarted', delayWorkingDays: 7 }],
@@ -316,7 +316,7 @@ describe(`CR-670 DX-10 "${DX_10_DAYS}"`, () => {
 
 describe(`CR-670 RW-4 "${RW_4_BLANK}"`, () => {
   const tasks = [plainTask(1, 'One')]
-  const report: DelayDiagnosticsReport = { ...EMPTY_REPORT, diagnosisMarks: [{ taskUid: 1, diagnosisMark: 'delay' }] }
+  const report: DelayDiagnosisReport = { ...EMPTY_REPORT, diagnosisMarks: [{ taskUid: 1, diagnosisMark: 'delay' }] }
 
   it('the status items carry a picture slot (blank for suspicion, omission and the settled); the base date and not-analyzed items carry none', () => {
     const summary = viewOf(report, scheduleOf(tasks), 'ja').summary

@@ -70,7 +70,7 @@ describe('R4 -- a settings record remade with the same values', () => {
     taskGroupControlsHeightPx: undefined,
     selection: emptySelection(),
     dualCursor: null,
-    delayDiagnostics: undefined,
+    delayDiagnosis: undefined,
     parentTaskFamilies: null,
     shownTaskUids: null,
   })

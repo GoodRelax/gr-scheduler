@@ -28,7 +28,7 @@ import {
   type CommandRefusal,
   type InvariantRefusal,
 } from '../../use-case/edit-document/edit-document'
-import { delayDiagnosisOf } from '../../use-case/run-delay-diagnostics/run-delay-diagnostics'
+import { delayDiagnosisOf } from '../../use-case/diagnose-delay/diagnose-delay'
 import * as DocumentCodec from '../document-codec/document-codec'
 import { jsonFromDocument, mspdiFromDocument, type WrittenVersions } from '../document-codec/document-codec'
 import {
@@ -492,7 +492,7 @@ export function unchangedOutcomeOf(snapshot: AgentSnapshot): WriteOutcome {
 }
 
 // Spec: IMPS-659
-// Why: the rows are rebuilt from the document as readDelayDiagnostics lists them, so a key the caller read names the same row.
+// Why: the rows are rebuilt from the document as readDelayDiagnosis lists them, so a key the caller read names the same row.
 /** @purity pure */
 export function issuedFixRowsOf(document: Document, fixKeys: readonly string[]): { rows: readonly FixProposalRow[]; unknown: readonly string[] } {
   const report = delayDiagnosisOf(document)

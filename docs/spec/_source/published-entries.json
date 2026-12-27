@@ -137,7 +137,7 @@
      }
     },
     {
-     "name": "planActualState",
+     "name": "progressStatus",
      "note": {
       "ja": [
        "表 T-019a の判別"
@@ -202,7 +202,7 @@
      }
     },
     {
-     "name": "DelayDiagnosticsReport",
+     "name": "DelayDiagnosisReport",
      "note": {
       "ja": [
        "型。",
@@ -211,7 +211,7 @@
      }
     },
     {
-     "name": "delayDiagnosticsReportRows",
+     "name": "delayDiagnosisReportRows",
      "note": {
       "ja": [
        "遅延診断レポートの表（表 T-347）の行を、`AM-19` と同じレポートから、`DT-1` の順・`Task.start`・`Task.uid` の既定の並びで作る（`FR-134`）。",
@@ -220,7 +220,7 @@
      }
     },
     {
-     "name": "delayDiagnosticsReportMarkdown",
+     "name": "delayDiagnosisReportMarkdown",
      "note": {
       "ja": [
        "遅延診断レポートを Markdown の文字列 1 つにする（表 T-346 の `RW-6`）。",
@@ -275,7 +275,7 @@
      "name": "DelayReportWords",
      "note": {
       "ja": [
-       "`delayDiagnosticsReportMarkdown` に渡す語の型（表 T-346 の `RW-6`）"
+       "`delayDiagnosisReportMarkdown` に渡す語の型（表 T-346 の `RW-6`）"
       ]
      }
     },
@@ -618,7 +618,7 @@
      "note": {
       "ja": [
        "型。",
-       "`delayDiagnosticsReportMarkdown` に渡す、修正案と修正の記録の節（表 T-346 の `RW-6`）"
+       "`delayDiagnosisReportMarkdown` に渡す、修正案と修正の記録の節（表 T-346 の `RW-6`）"
       ]
      }
     },
@@ -3846,7 +3846,7 @@
      }
     },
     {
-     "name": "cycleTaskPlanActualState",
+     "name": "cycleTaskProgressStatus",
      "note": {
       "ja": [
        "表 T-108 の `CM-15` の効果を求める。",
@@ -3909,60 +3909,6 @@
        "型。",
        "`CM-46`・`CM-109` の値の形 `AnnotationAnchor`（`_assets/tbl-document-commands.md`）。",
        "⭐ `InputCommandTranslator` が離した点・押した点から線先を組むために公開した（`01-04-requirements.md` の 表 T-023d の結び）"
-      ]
-     }
-    },
-    {
-     "name": "searchJumpWrites",
-     "note": {
-      "ja": [
-       "検索の表の行を押して飛ぶときの書き込み —— タスクグループと祖先を展開し、表示を寄せる（`FR-151` の 表 T-332）。",
-       "`SingleHtmlShell` と `Agent API` の `focusTask` が同じ 1 本を読む"
-      ]
-     }
-    },
-    {
-     "name": "SearchJumpTarget",
-     "note": {
-      "ja": [
-       "型。",
-       "飛ぶ先のタスクかコメントボックス"
-      ]
-     }
-    },
-    {
-     "name": "SearchJumpPlan",
-     "note": {
-      "ja": [
-       "型。",
-       "展開する書き込み・寄せる書き込みと、ピン止めのタスクグループのために寄せなかったか（`SJ-8`）"
-      ]
-     }
-    },
-    {
-     "name": "searchJumpCommands",
-     "note": {
-      "ja": [
-       "飛ぶ書き込み（`searchJumpWrites` の答え）を、1 つの変更として当てる命令の並びにする。",
-       "表 T-332 の `SJ-2` —— `Agent API` の `focusTask`（`AM-16`）と検索ウィンドウの飛び先が同じ並びを当てる"
-      ]
-     }
-    },
-    {
-     "name": "searchJumpReachOf",
-     "note": {
-      "ja": [
-       "飛ぶ先の形が描かれた絵から、表 T-332 の `SJ-5`・`SJ-6` が置き場所を決めるのに読む値を読む —— 形の外接矩形と日付の位置、`Task Group Lanes` の幅、ピン止めの帯の下に残る高さ、占有（表 T-038）が日付より左へ出ている幅、1 日の幅。",
-       "`SingleHtmlShell` と `AgentApiEndpoint`（`AM-16`、`SJ-9`）が同じ値を `searchJumpWrites` へ渡すために使う"
-      ]
-     }
-    },
-    {
-     "name": "shownTasksRevealWrites",
-     "note": {
-      "ja": [
-       "日程抽出しているあいだに表示の列で「表示」にしたタスクのタスクグループと祖先を展開する書き込み（`FR-151` の 表 T-353 の `TV-6`、表 T-332 の `SJ-2`）。",
-       "`SingleHtmlShell` と `Agent API` の `showOnlyTasks`（`AM-27`）が同じ 1 本を読む"
       ]
      }
     },
@@ -6638,7 +6584,7 @@
      }
     },
     {
-     "name": "OPENED_DELAY_DIAGNOSTICS_REPORT",
+     "name": "OPENED_DELAY_DIAGNOSIS_REPORT",
      "note": {
       "ja": [
        "開いたばかりの遅延診断レポートの窓の値（表 T-346 の `RW-1`、`S-451`）。",
@@ -6647,7 +6593,7 @@
      }
     },
     {
-     "name": "DelayDiagnosticsReportWindow",
+     "name": "DelayDiagnosisReportWindow",
      "note": {
       "ja": [
        "遅延診断レポートの窓の値の型 —— 表示の状態・語・フィルター・並べ替え・位置・大きさ・列の幅・前後（`RW-5`） —— 保存しない（`FR-134`）"
@@ -6655,7 +6601,7 @@
      }
     },
     {
-     "name": "delayDiagnosticsReportAfterEntry",
+     "name": "delayDiagnosisReportAfterEntry",
      "note": {
       "ja": [
        "遅延診断レポートの窓の入口（表 T-346 の `RW-2`・表 T-330 の `SV-7`・`SV-8`、表 T-335 の `WB-2`・`WB-3`）を押した後の窓の値を答える。",
@@ -6664,7 +6610,7 @@
      }
     },
     {
-     "name": "delayDiagnosticsReportAfterFilterChange",
+     "name": "delayDiagnosisReportAfterFilterChange",
      "note": {
       "ja": [
        "列のフィルターの変化（表 T-330 の `SV-7`）を遅延診断レポートの窓の値へ当てる。",
@@ -6673,7 +6619,7 @@
      }
     },
     {
-     "name": "delayDiagnosticsReportWithFilterClosed",
+     "name": "delayDiagnosisReportWithFilterClosed",
      "note": {
       "ja": [
        "開いている列のフィルターを閉じた窓の値を答える（表 T-330 の `SV-14`）。",
@@ -6682,7 +6628,7 @@
      }
     },
     {
-     "name": "delayDiagnosticsReportWithColumnWidth",
+     "name": "delayDiagnosisReportWithColumnWidth",
      "note": {
       "ja": [
        "列の境目（表 T-023d の `GR-28`）を引いた後の列の幅を、窓の値へ当てる（表 T-346 の `RW-9`）。",
@@ -6691,7 +6637,7 @@
      }
     },
     {
-     "name": "delayDiagnosticsReportWithInput",
+     "name": "delayDiagnosisReportWithInput",
      "note": {
       "ja": [
        "窓の入力欄の語・出している表の列のフィルターの変化・修正案のチェックと択と日付（表 T-346 の `RW-3`・`RW-11`・`RW-16`）を、窓の値と診断結果の表の見え方へ当てる。",
@@ -6700,7 +6646,7 @@
      }
     },
     {
-     "name": "delayDiagnosticsReportShowingRow",
+     "name": "delayDiagnosisReportShowingRow",
      "note": {
       "ja": [
        "診断結果の表を出し、押したマーカーの `Task` の行を隠している語と列のフィルターの条件だけを外し、その行にいまの行の印を付けた窓の値と見え方を答える（表 T-346 の `RW-19`）。",
@@ -6710,7 +6656,7 @@
      }
     },
     {
-     "name": "delayDiagnosticsReportMarkdownOf",
+     "name": "delayDiagnosisReportMarkdownOf",
      "note": {
       "ja": [
        "窓のいまの並べ替えとフィルターで、コピーとエクスポートの Markdown の文字列を作る（表 T-346 の `RW-6`）。",
@@ -6719,7 +6665,7 @@
      }
     },
     {
-     "name": "delayDiagnosticsReportFileNameOf",
+     "name": "delayDiagnosisReportFileNameOf",
      "note": {
       "ja": [
        "エクスポートするファイルの提案の名を作る（表 T-346 の `RW-7`）。",
@@ -6729,7 +6675,7 @@
      }
     },
     {
-     "name": "DELAY_DIAGNOSTICS_REPORT_EXTENSION",
+     "name": "DELAY_DIAGNOSIS_REPORT_EXTENSION",
      "note": {
       "ja": [
        "エクスポートするファイルの拡張子（表 T-024 の `IO-8`、表 T-346 の `RW-7`）。",
@@ -7207,24 +7153,6 @@
      }
     },
     {
-     "name": "imageToJsonPromptText",
-     "note": {
-      "ja": [
-       "`IC-115` がコピーする、画像から `GRS JSON` を作るプロンプトの全文を、画面の言語と版で組む。",
-       "`FR-068` —— `SingleHtmlShell` が押しの呼び出しの中でコピーするために公開した"
-      ]
-     }
-    },
-    {
-     "name": "imageToJsonSchemaFile",
-     "note": {
-      "ja": [
-       "`IC-115` の同じ押下でダウンロードに渡す、`GRS JSON` のスキーマのファイル（表 T-024 の `IO-10`）の名と中身を返す。",
-       "`FR-068` —— `SingleHtmlShell` が押しの呼び出しの中でダウンロードに渡すために公開した"
-      ]
-     }
-    },
-    {
      "name": "DISPLAY_TIME_ZONE_SLOT_SEPARATOR",
      "note": {
       "ja": [
@@ -7408,7 +7336,7 @@
      }
     },
     {
-     "name": "DELAY_DIAGNOSTICS_REPORT_SURFACE",
+     "name": "DELAY_DIAGNOSIS_REPORT_SURFACE",
      "note": {
       "ja": [
        "遅延診断レポートの窓の面の名",
@@ -9413,14 +9341,6 @@
    "component": "ArrangeTaskGroups",
    "members": [
     {
-     "name": "taskGroupTreeWrites",
-     "note": {
-      "ja": [
-       "表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値"
-      ]
-     }
-    },
-    {
      "name": "taskGroupStandUpWrites",
      "note": {
       "ja": [
@@ -9548,7 +9468,7 @@
   {
    "id": "PI-51",
    "layer": "UseCase",
-   "component": "ExchangeWithWbsMaster",
+   "component": "ImportFromWbsMaster",
    "members": [
     {
      "name": "taskUidsWithAnUnusableDate",
@@ -9557,21 +9477,13 @@
        "使えない日付のために落とすタスク（`FR-023`）"
       ]
      }
-    },
-    {
-     "name": "holdsWorkValues",
-     "note": {
-      "ja": [
-       "作業量の値を持つ文書か（表 T-033 の `EX-3`）"
-      ]
-     }
     }
    ]
   },
   {
    "id": "PI-52",
    "layer": "UseCase",
-   "component": "SaveAndShareDocument",
+   "component": "SaveDocument",
    "members": [
     {
      "name": "documentStampedAt",
@@ -9640,7 +9552,7 @@
   {
    "id": "PI-55",
    "layer": "UseCase",
-   "component": "RunDelayDiagnostics",
+   "component": "DiagnoseDelay",
    "members": [
     {
      "name": "delayDiagnosisOf",
@@ -9789,6 +9701,197 @@
      "note": {
       "ja": [
        "出来事の型の漏れを型の検査で止める（`SS-4`）"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "PI-58",
+   "layer": "UseCase",
+   "component": "AdjustDisplay",
+   "members": [
+    {
+     "name": "colorCommandsOf",
+     "note": {
+      "ja": [
+       "色の欄の答えを、色を書く命令か透明にする命令へ変える"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "PI-59",
+   "layer": "UseCase",
+   "component": "ShareScheduleImage",
+   "members": [
+    {
+     "name": "pictureSessionOf",
+     "note": {
+      "ja": [
+       "エクスポートの絵を描くときの画面の値を、画面の言語・ヘルプの言語・テーマだけを残した空の値にする"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "PI-60",
+   "layer": "UseCase",
+   "component": "OpenDocument",
+   "members": [
+    {
+     "name": "documentWithIdsRenewed",
+     "note": {
+      "ja": [
+       "起動の雛形の文書の ID を新しい ID へ替え、ID を指す値を同じ新しい ID へそろえる"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "PI-61",
+   "layer": "UseCase",
+   "component": "DefineCalendar",
+   "members": [
+    {
+     "name": "baseChangeCommandsOfDraft",
+     "note": {
+      "ja": [
+       "タイムゾーンの下書きから、文書のタイムゾーンを替える命令を作る"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "PI-62",
+   "layer": "UseCase",
+   "component": "ShiftWholeSchedule",
+   "members": [
+    {
+     "name": "isWholeScheduleShiftWrite",
+     "note": {
+      "ja": [
+       "書き込みの束が全体日程シフトかを答える"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "PI-63",
+   "layer": "UseCase",
+   "component": "SearchTasks",
+   "members": [
+    {
+     "name": "searchJumpWrites",
+     "note": {
+      "ja": [
+       "検索の表の行を押して飛ぶときの書き込み —— タスクグループと祖先を展開し、表示を寄せる（`FR-151` の 表 T-332）。",
+       "`SingleHtmlShell` と `Agent API` の `focusTask` が同じ 1 本を読む"
+      ]
+     }
+    },
+    {
+     "name": "SearchJumpTarget",
+     "note": {
+      "ja": [
+       "型。",
+       "飛ぶ先のタスクかコメントボックス"
+      ]
+     }
+    },
+    {
+     "name": "SearchJumpPlan",
+     "note": {
+      "ja": [
+       "型。",
+       "展開する書き込み・寄せる書き込みと、ピン止めのタスクグループのために寄せなかったか（`SJ-8`）"
+      ]
+     }
+    },
+    {
+     "name": "searchJumpCommands",
+     "note": {
+      "ja": [
+       "飛ぶ書き込み（`searchJumpWrites` の答え）を、1 つの変更として当てる命令の並びにする。",
+       "表 T-332 の `SJ-2` —— `Agent API` の `focusTask`（`AM-16`）と検索ウィンドウの飛び先が同じ並びを当てる"
+      ]
+     }
+    },
+    {
+     "name": "searchJumpReachOf",
+     "note": {
+      "ja": [
+       "飛ぶ先の形が描かれた絵から、表 T-332 の `SJ-5`・`SJ-6` が置き場所を決めるのに読む値を読む —— 形の外接矩形と日付の位置、`Task Group Lanes` の幅、ピン止めの帯の下に残る高さ、占有（表 T-038）が日付より左へ出ている幅、1 日の幅。",
+       "`SingleHtmlShell` と `AgentApiEndpoint`（`AM-16`、`SJ-9`）が同じ値を `searchJumpWrites` へ渡すために使う"
+      ]
+     }
+    },
+    {
+     "name": "shownTasksRevealWrites",
+     "note": {
+      "ja": [
+       "日程抽出しているあいだに表示の列で「表示」にしたタスクのタスクグループと祖先を展開する書き込み（`FR-151` の 表 T-353 の `TV-6`、表 T-332 の `SJ-2`）。",
+       "`SingleHtmlShell` と `Agent API` の `showOnlyTasks`（`AM-27`）が同じ 1 本を読む"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "PI-64",
+   "layer": "UseCase",
+   "component": "ImportScheduleFromImage",
+   "members": [
+    {
+     "name": "imageToJsonPromptText",
+     "note": {
+      "ja": [
+       "`IC-115` がコピーする、画像から `GRS JSON` を作るプロンプトの全文を、画面の言語と版で組む。",
+       "`FR-068` —— `SingleHtmlShell` が押しの呼び出しの中でコピーするために公開した"
+      ]
+     }
+    },
+    {
+     "name": "imageToJsonSchemaFile",
+     "note": {
+      "ja": [
+       "`IC-115` の同じ押下でダウンロードに渡す、`GRS JSON` のスキーマのファイル（表 T-024 の `IO-10`）の名と中身を返す。",
+       "`FR-068` —— `SingleHtmlShell` が押しの呼び出しの中でダウンロードに渡すために公開した"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "PI-65",
+   "layer": "UseCase",
+   "component": "WriteBackToWbsMaster",
+   "members": [
+    {
+     "name": "holdsWorkValues",
+     "note": {
+      "ja": [
+       "作業量の値を持つ文書か（表 T-033 の `EX-3`）"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "PI-66",
+   "layer": "UseCase",
+   "component": "FoldTaskGroups",
+   "members": [
+    {
+     "name": "taskGroupTreeWrites",
+     "note": {
+      "ja": [
+       "表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値"
       ]
      }
     }

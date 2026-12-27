@@ -147,7 +147,7 @@ const STAGE: Stage = (() => {
 
 type Diagnostics = { readonly isShown: boolean; readonly symbolByUid: ReadonlyMap<number, 'DG-1' | 'DG-2' | 'DG-3'> }
 
-// Why: taskGeometryOf is the one exported reader of GeometryInputs, the seam that carries delayDiagnostics.
+// Why: taskGeometryOf is the one exported reader of GeometryInputs, the seam that carries delayDiagnosis.
 function inputsOf(diagnostics: Diagnostics | undefined): GeometryInputs {
   const drawn = drawnSettingsOf(STAGE.settings)
   const base = {
@@ -162,7 +162,7 @@ function inputsOf(diagnostics: Diagnostics | undefined): GeometryInputs {
     selectedLinks: new Set<string>(),
     dummyEndByFrom: new Map(),
   }
-  return (diagnostics === undefined ? base : { ...base, delayDiagnostics: diagnostics }) as unknown as GeometryInputs
+  return (diagnostics === undefined ? base : { ...base, delayDiagnosis: diagnostics }) as unknown as GeometryInputs
 }
 
 function taskFigureOf(uid: number, diagnostics: Diagnostics | undefined): TaskGeometry {
@@ -492,7 +492,7 @@ describe('FR-133 / T-315 -- the mark takes the DG state while the diagnostics ar
     }
   })
 
-  it(`${T_315_ONLY_SHOWN} -- no delayDiagnostics on the inputs keeps the mark of today (control)`, () => {
+  it(`${T_315_ONLY_SHOWN} -- no delayDiagnosis on the inputs keeps the mark of today (control)`, () => {
     for (const uid of [LATE, GOING, LATER]) expect(taskFigureOf(uid, undefined).marker, `task ${uid}`).toEqual(todayOf(uid).marker)
   })
 

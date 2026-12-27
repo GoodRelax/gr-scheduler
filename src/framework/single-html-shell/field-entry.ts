@@ -18,8 +18,8 @@ import {
   type InputAction,
 } from '../../adapter/input-command-translator/input-command-translator'
 import { timeShiftQuestionItems, wholeScheduleShiftQuestionItems, type FieldEditNotice } from '../../adapter/screen-renderer/screen-renderer'
-import { baseChangeCommandsOf, settingsOf, timeShiftPreviewOf, wholeScheduleShiftPreviewOf, type DocumentCommand } from '../../use-case/edit-document/edit-document'
-import { isWorkingTimeSetUnlikeDay, scheduleDataZoneKeyOf, viewRegionOf } from '../../entity/document-model/schedule/schedule'
+import { timeShiftPreviewOf, wholeScheduleShiftPreviewOf, type DocumentCommand } from '../../use-case/edit-document/edit-document'
+import { isWorkingTimeSetUnlikeDay } from '../../entity/document-model/schedule/schedule'
 import type { Document } from '../../entity/document-model/document/document'
 import type {
   FrameLoopHands,
@@ -236,23 +236,6 @@ export function askWholeScheduleShift(
   newStartDay: string,
 ): void {
   wholeScheduleShiftQuestionsOf(hands.readHeld().document, hands.readSession(), newStartDay).forEach((event) => hands.sendToSession(event, frame))
-}
-
-/** @purity pure */
-export function isWholeScheduleShiftWrite(writes: readonly (readonly DocumentCommand[])[]): boolean {
-  return writes.some((bundle) => bundle.some((command) => command.type === 'shiftScheduleToStartDay'))
-}
-
-// Spec: FR-156, FO-14, CM-94, CM-111, UN-13
-/** @purity pure */
-export function baseChangeCommandsOfDraft(
-  draft: { readonly chosenRegion: string; readonly chosenWay: Parameters<typeof baseChangeCommandsOf>[2] },
-  document: Document,
-): readonly DocumentCommand[] {
-  const scheduleDataTimeZone = scheduleDataZoneKeyOf(document.scheduleData)
-  const viewRegion = viewRegionOf(scheduleDataTimeZone, settingsOf(document).viewTimeZone)
-  const held = { scheduleDataTimeZone, viewTimeZone: viewRegion === scheduleDataTimeZone ? null : viewRegion }
-  return baseChangeCommandsOf(held, draft.chosenRegion, draft.chosenWay)
 }
 
 type CalendarCommand = Extract<DocumentCommand, { readonly type: 'replaceCalendarRules' }>

@@ -187,7 +187,7 @@ const READ_ONLY_GROUPS: readonly ReadOnlyGroupRows[] = [
   {
     group: 'groupTableViews',
     section: 'Delay Diagnosis Report',
-    rows: tableViewRows('delayDiagnosticsReport', 'delayDiagnosisReportWindow', [shownTasks('delayDiagnosisReportWindow')]),
+    rows: tableViewRows('delayDiagnosisReport', 'delayDiagnosisReportWindow', [shownTasks('delayDiagnosisReportWindow')]),
   },
 ]
 

@@ -6,7 +6,7 @@
 import { isCanvasElementVisible, isTimeOfDayVisibleOf, type DrawnSettings } from '../../document-model/document-settings/document-settings'
 import {
   dayOf,
-  planActualState,
+  progressStatus,
   progressMarkerOf,
   textOfDay,
   workingDayWalkerOf,
@@ -479,8 +479,8 @@ function lineBar(kind: ShapeKind, x0: number, x1: number, middle: number,
 // Why: a head or an end dot says "it ended here"; a suspended Task's actual line stops flat on the stop day.
 /** @purity pure */
 function stoppedWhileSuspended(task: Task, bar: BarGeometry): BarGeometry {
-  const state = planActualState(task)
-  if (bar.form !== 'line' || (state !== 'suspendedResumePlanned' && state !== 'suspendedResumeUnknown')) return bar
+  const state = progressStatus(task)
+  if (bar.form !== 'line' || (state !== 'suspendedWithResumeDate' && state !== 'suspendedWithoutResumeDate')) return bar
   const end = bar.head?.[0] ?? bar.dots[bar.dots.length - 1]?.at ?? bar.to
   return { ...bar, to: end, head: null, dots: bar.dots.slice(0, -1) }
 }
@@ -543,7 +543,7 @@ export function baselineBarOf(placed: TaskPlacement, x0: number, x1: number, top
 // Spec: IMPS-604, IMPS-624, IMPS-609
 /** @purity pure */
 function diagnosedSymbolOf(inputs: GeometryInputs, taskUid: number): 'DG-1' | 'DG-2' | 'DG-3' | undefined {
-  const diagnostics = inputs.delayDiagnostics
+  const diagnostics = inputs.delayDiagnosis
   if (diagnostics === undefined || !diagnostics.isShown) return undefined
   return diagnostics.symbolByUid.get(taskUid)
 }
@@ -874,8 +874,8 @@ export function taskGeometryOf(inputs: GeometryInputs, task: Task, placed: TaskP
   const dummies = dummiesOf(inputs, task, placed, actualHeight)
   const marker = markerOf(inputs, task, placed)
   const assigneeLabel = outsideLabelBoxOf(inputs, placed)
-  const state = planActualState(task)
-  const suspended = state === 'suspendedResumePlanned' || state === 'suspendedResumeUnknown'
+  const state = progressStatus(task)
+  const suspended = state === 'suspendedWithResumeDate' || state === 'suspendedWithoutResumeDate'
 
   return {
     taskUid: placed.taskUid,

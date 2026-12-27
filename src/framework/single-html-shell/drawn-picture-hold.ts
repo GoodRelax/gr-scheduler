@@ -21,7 +21,7 @@ import {
 } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type { ScreenRegions } from '../../entity/layout-engine/screen-regions/screen-regions'
 import { screenPulledGeometryOf } from '../../adapter/svg-renderer/svg-renderer'
-import type { DelayDiagnosticsDrawing } from './delay-diagnostics-hold'
+import type { DelayDiagnosisDrawing } from './delay-diagnosis-hold'
 
 type GeometryArguments = Parameters<typeof scheduleGeometryOf>
 
@@ -34,7 +34,7 @@ export interface PictureInputs {
   readonly taskGroupControlsHeightPx: number | undefined
   readonly selection: Selection
   readonly dualCursor: GeometryArguments[5]
-  readonly delayDiagnostics: DelayDiagnosticsDrawing | undefined
+  readonly delayDiagnosis: DelayDiagnosisDrawing | undefined
   readonly parentTaskFamilies: ParentTaskFamilies | null
   readonly shownTaskUids: ReadonlySet<number> | null
   // Why: optional, read as none when absent; the line the continuation mark landed on is drawn whole (EL-19).
@@ -130,7 +130,7 @@ function isSameShapeInputs(a: PictureInputs, b: PictureInputs): boolean {
     a.schedule === b.schedule &&
     a.selection === b.selection &&
     a.dualCursor === b.dualCursor &&
-    a.delayDiagnostics === b.delayDiagnostics &&
+    a.delayDiagnosis === b.delayDiagnosis &&
     a.parentTaskFamilies === b.parentTaskFamilies &&
     isSameDocumentLayoutInputs(a, b)
   )
@@ -166,7 +166,7 @@ function drawnPictureOf(held: DrawnPicture | null, inputs: PictureInputs, lent: 
   const scheduleGeometry = isDocumentKept && isSameShapeInputs(held.inputs, inputs)
     ? held.scheduleGeometry
     : scheduleGeometryOf(
-      schedule, settings, documentLayout.laidOut, regions, inputs.selection, inputs.dualCursor, inputs.delayDiagnostics,
+      schedule, settings, documentLayout.laidOut, regions, inputs.selection, inputs.dualCursor, inputs.delayDiagnosis,
       inputs.parentTaskFamilies,
     )
   const geometry = screenPulledGeometryOf(geometryInView(scheduleGeometry, layout, regions, inputs.landedLink ?? null), layout, regions)

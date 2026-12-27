@@ -34,7 +34,7 @@ const ERD = JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source
 const BASE_DOCUMENT = JSON.parse(
   (
     JSON.parse(
-      readRepoFile(join(process.cwd(), 'src', 'adapter', 'screen-renderer', 'image-to-grs-json-prompt.json'), 'utf8'),
+      readRepoFile(join(process.cwd(), 'src', 'use-case', 'import-schedule-from-image', 'image-to-grs-json-prompt.json'), 'utf8'),
     ) as { emptyDocument: string }
   ).emptyDocument,
 ) as Record<string, any>

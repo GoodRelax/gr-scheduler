@@ -3,15 +3,15 @@
 import { describe, expect, it } from 'vitest'
 
 import {
-  OPENED_DELAY_DIAGNOSTICS_REPORT,
-  delayDiagnosticsReportFromWindow,
-  delayDiagnosticsReportMarkdownOf,
+  OPENED_DELAY_DIAGNOSIS_REPORT,
+  delayDiagnosisReportFromWindow,
+  delayDiagnosisReportMarkdownOf,
   delayFixLogTsvOf,
-} from '../../src/adapter/screen-renderer/delay-diagnostics-report'
+} from '../../src/adapter/screen-renderer/delay-diagnosis-report'
 import { NO_DELAY_FIX_VALUES, type DelayFixTables } from '../../src/adapter/screen-renderer/delay-fix-tables'
 import displayWords from '../../src/adapter/screen-renderer/display-words.json'
-import { findingReasonsInRowOrder, findingReasonRowOf, type FindingReason, type FindingValues } from '../../src/entity/document-model/schedule/delay-diagnostics'
-import { diagnoseDelay, proposeDelayFixes, workingCalendarOf, type DelayDiagnosticsReport, type ScheduleData } from '../../src/entity/document-model/schedule/schedule'
+import { findingReasonsInRowOrder, findingReasonRowOf, type FindingReason, type FindingValues } from '../../src/entity/document-model/schedule/delay-diagnosis'
+import { diagnoseDelay, proposeDelayFixes, workingCalendarOf, type DelayDiagnosisReport, type ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { NO_ROW_CHECKED, type ScreenSession, type TableView } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { SEEDS, seededDocument } from '../fixtures/delay-diagnosis-documents'
 import { FINISH_OF, FS, START_OF, diagnosed, documentOf } from './cr-731-stage'
@@ -212,7 +212,7 @@ function scheduleIn(language: Language, link = lagLink(TWO_DAYS, 7), renamed: Re
   } as unknown as ScheduleData
 }
 
-const reportOf = (one: Pick<Told, 'findingReason' | 'values'>): DelayDiagnosticsReport => ({
+const reportOf = (one: Pick<Told, 'findingReason' | 'values'>): DelayDiagnosisReport => ({
   isDiagnosed: true,
   statusDate: F('03-31'),
   findings: [{ ...one, findingType: findingReasonRowOf(one.findingReason).startsWith('VO') ? 'omission' : 'suspicion', fixStageIndex: 0, taskUid: SUBJECT, taskName: '', suggestedActualFinish: null }],
@@ -226,9 +226,9 @@ const reportOf = (one: Pick<Told, 'findingReason' | 'values'>): DelayDiagnostics
   delays: [],
 })
 
-function reasonsOf(language: Language, report: DelayDiagnosticsReport, schedule: ScheduleData, isTimeOfDayVisible = false): readonly string[] {
-  const view = delayDiagnosticsReportFromWindow(
-    sessionIn(language), OPENED_DELAY_DIAGNOSTICS_REPORT, NO_VIEW, report, schedule, LAYOUT, undefined, isTimeOfDayVisible,
+function reasonsOf(language: Language, report: DelayDiagnosisReport, schedule: ScheduleData, isTimeOfDayVisible = false): readonly string[] {
+  const view = delayDiagnosisReportFromWindow(
+    sessionIn(language), OPENED_DELAY_DIAGNOSIS_REPORT, NO_VIEW, report, schedule, LAYOUT, undefined, isTimeOfDayVisible,
   )
   return (view?.rows ?? []).map((row) => row.cells[REASON_AT] ?? '')
 }
@@ -405,15 +405,15 @@ describe('T-751 -- the four places read the same sentence', () => {
       telling: { kind: 'refused', row, reason: 'RS-1' },
     }
     const sentence = SENTENCE[language]
-    const windowOn = (table: 'proposals' | 'log') => ({ ...OPENED_DELAY_DIAGNOSTICS_REPORT, fixes: { ...NO_DELAY_FIX_VALUES, table } })
+    const windowOn = (table: 'proposals' | 'log') => ({ ...OPENED_DELAY_DIAGNOSIS_REPORT, fixes: { ...NO_DELAY_FIX_VALUES, table } })
     const viewOn = (table: 'proposals' | 'log') =>
-      delayDiagnosticsReportFromWindow(sessionIn(language), windowOn(table), NO_VIEW, report, schedule, LAYOUT, tables)
+      delayDiagnosisReportFromWindow(sessionIn(language), windowOn(table), NO_VIEW, report, schedule, LAYOUT, tables)
 
     expect(reasonsOf(language, report, schedule).some((cell) => cell.includes(sentence)), 'the reason').toBe(true)
     expect(viewOn('proposals')?.rows.some((one) => one.cells.includes(sentence)), 'the fix proposal').toBe(true)
     expect(viewOn('log')?.rows.some((one) => one.cells.includes(sentence)), 'the fix log').toBe(true)
     expect(JSON.stringify(viewOn('proposals')), 'the refusal notice').toContain(`${sentence} / P`)
-    const markdown = delayDiagnosticsReportMarkdownOf(windowOn('proposals'), NO_VIEW, report, schedule, language, { documentName: 'D', madeAt: '' }, tables)
+    const markdown = delayDiagnosisReportMarkdownOf(windowOn('proposals'), NO_VIEW, report, schedule, language, { documentName: 'D', madeAt: '' }, tables)
     expect(markdown.split(sentence).length - 1, 'the copy and the export: the reason and the two fix tables').toBe(3)
     expect(delayFixLogTsvOf(windowOn('log'), report, schedule, language, tables), 'the .tsv').toContain(sentence)
   })

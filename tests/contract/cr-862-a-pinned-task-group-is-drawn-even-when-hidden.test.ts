@@ -11,7 +11,7 @@ import { emptySelection } from '../../src/entity/document-model/selection/select
 import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { layoutFromSchedule, type LayoutInView } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import { regionsFromScreen } from '../../src/entity/layout-engine/screen-regions/screen-regions'
-import { searchJumpWrites } from '../../src/use-case/edit-document/edit-document'
+import { searchJumpWrites } from '../../src/use-case/search-tasks/search-tasks'
 import { SCREEN, shell, taskGroupDocument, taskOf, type ShellBench, type TaskGroupSeed } from '../unit/cr-541-stage'
 import { specTable } from './spec-table'
 
