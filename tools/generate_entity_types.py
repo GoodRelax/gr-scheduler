@@ -2125,7 +2125,7 @@ NOT_STORED_TARGETS = {
     # CR-905 (JDG-4703, AV-3): GRS Relay's readSchema refuses an older major with
     # grsJsonVersionTooOld and adds the converter's place, the same value RS-91
     # fills. The relay bundle imports nothing of the page's units, so the row
-    # stands again in a relay unit, page-admission.ts.
+    # stands again in a relay unit, relay-page-admission.ts (CR-921).
     'NOT_STORED_RELAY_CONVERTER_ADDRESS': (['S-638'], READ_WHERE_IT_STANDS),
     # CR-922 (IMPS-2114): how long GRS Relay waits for the page's answer. Only
     # the relay waits, and the document does not hold the relay's clocks.
@@ -2268,8 +2268,9 @@ NOT_STORED_TARGETS = {
     'NOT_STORED_ROW_BAND_CEILING_SEARCH': (['S-238', 'S-239'], DERIVED_WHERE_IT_STANDS),
     # CR-707: S-534 (OP-10's margin at the startup template's left edge) holds
     # no number of its own: its value is S-134 / 2 + S-268 / 2. Both ends of
-    # that derivation stand in view-place.ts, the one unit that seats the
-    # startup place, and the row's note forbids typing the sum into src/.
+    # that derivation stand in view-place-choice.ts, the one unit that seats
+    # the startup place (CR-921 wave 2b moved it out of view-place.ts), and
+    # the row's note forbids typing the sum into src/.
     'NOT_STORED_STARTUP_MARGIN_TERMS': (['S-134', 'S-268'], DERIVED_WHERE_IT_STANDS),
     'NOT_STORED_ZOOM_BOUNDS': (['S-97', 'S-98'], ARRIVES_AS_ARGUMENT_ZOOM),
     # ⭐ THE ONE TYPEFACE LIST EVERY TEXT IS DRAWN IN (CR-419). FR-039 (MUST)
@@ -3883,7 +3884,7 @@ TARGETS = [
      lambda _erd: not_stored_block('NOT_STORED_DOWNLOAD_ADDRESS'),
      ['docs/spec/_source/settings.json (table T-206)']),
     # CR-905: the converter's place stands in the relay unit that reads readSchema's requested version.
-    (os.path.join(FRAMEWORK, 'mcp-relay-server', 'page-admission.ts'),
+    (os.path.join(ADAPTER, 'mcp-tool-translator', 'relay-page-admission.ts'),
      lambda _erd: not_stored_block('NOT_STORED_RELAY_CONVERTER_ADDRESS'),
      ['docs/spec/_source/settings.json (table T-206)']),
     # CR-922: the call deadline stands in the relay unit that waits for the page.
@@ -4023,8 +4024,8 @@ TARGETS = [
      ['docs/spec/_assets/tbl-glossary.md (table T-109)',
       'docs/spec/_source/settings.json (table T-202)']),
     # CR-707: the two terms of S-534 stand in the unit that seats OP-10's
-    # startup place and writes it into a saved copy.
-    (os.path.join(FRAMEWORK, 'single-html-shell', 'view-place.ts'),
+    # startup place and writes it into a saved copy (CR-921 wave 2b: UF-286).
+    (os.path.join(ADAPTER, 'input-command-translator', 'view-place-choice.ts'),
      lambda _erd: not_stored_block('NOT_STORED_STARTUP_MARGIN_TERMS'),
      ['docs/spec/_source/settings.json (table T-206)']),
     # DFC-1770: the jump's inset stands in the unit that places the jump (SJ-6).

@@ -6,8 +6,7 @@ import { PassThrough } from 'node:stream'
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { startMcpRelay, type McpRelay, type McpRelayOptions } from '../../src/framework/mcp-relay-server/mcp-relay-server'
-import { localIsoTimeOf } from '../../src/framework/mcp-relay-server/page-admission'
+import { localIsoTimeOf, startMcpRelay, type McpRelay, type McpRelayOptions } from '../../src/framework/mcp-relay-server/mcp-relay-server'
 import {
   relayConnectionOf,
   relayLinkSlotOf,

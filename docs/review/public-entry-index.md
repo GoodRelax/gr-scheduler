@@ -995,11 +995,11 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | name | reach | kind | declared in | T-064 | what it is for / its declaration |
 | --- | --- | --- | --- | --- | --- |
 | `ChangeNotice` | entry | interface | `src/use-case/notify-change-watchers/change-notice.ts#ChangeNotice` | -- | interface ChangeNotice |
-| `ChangeWatcher` | entry | interface | `src/use-case/notify-change-watchers/notify-change-watchers.ts#ChangeWatcher` | -- | interface ChangeWatcher |
-| `ChangeWatchers` | entry | interface | `src/use-case/notify-change-watchers/notify-change-watchers.ts#ChangeWatchers` | -- | interface ChangeWatchers |
+| `ChangeWatcher` | entry | interface | `src/use-case/notify-change-watchers/change-notice.ts#ChangeWatcher` | -- | interface ChangeWatcher |
+| `ChangeWatchers` | entry | interface | `src/use-case/notify-change-watchers/change-notice.ts#ChangeWatchers` | -- | interface ChangeWatchers |
 | `ConfirmedChange` | entry | interface | `src/use-case/notify-change-watchers/change-notice.ts#ConfirmedChange` | -- | interface ConfirmedChange |
 | `DeliveryFailure` | entry | interface | `src/use-case/notify-change-watchers/notify-change-watchers.ts#DeliveryFailure` | -- | interface DeliveryFailure |
-| `emptyChangeWatchers` | entry | function | `src/use-case/notify-change-watchers/notify-change-watchers.ts#emptyChangeWatchers` | PI-15 | 空の監視の登録。 |
+| `emptyChangeWatchers` | entry | function | `src/use-case/notify-change-watchers/change-notice.ts#emptyChangeWatchers` | PI-15 | 空の監視の登録。 |
 | `isDeliveringNotices` | entry | function | `src/use-case/notify-change-watchers/notify-change-watchers.ts#isDeliveringNotices` | -- | function isDeliveringNotices(watchers: ChangeWatchers): boolean |
 | `notifyChangeWatchers` | entry | function | `src/use-case/notify-change-watchers/notify-change-watchers.ts#notifyChangeWatchers` | PI-15 | `non-pure` |
 | `NotifyOutcome` | entry | interface | `src/use-case/notify-change-watchers/notify-change-watchers.ts#NotifyOutcome` | -- | interface NotifyOutcome |
@@ -1035,6 +1035,47 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `WatchOutcome` | entry | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#WatchOutcome` | -- | interface WatchOutcome |
 | `WriteOutcome` | entry | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#WriteOutcome` | -- | type WriteOutcome = \| |
 | `WriteRequest` | entry | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#WriteRequest` | -- | interface WriteRequest |
+| `agentFixWriterOf` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#agentFixWriterOf` | -- | function agentFixWriterOf(wiring: AgentApiWiring): FixLogWriter |
+| `agentRefusal` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#agentRefusal` | -- | function agentRefusal( member: keyof AgentApi, reason: RefusalReason, snapshot: AgentSnapshot, message: string, commandRefusals: readonly CommandRefusal[], )... |
+| `agentRowOf` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#agentRowOf` | -- | function agentRowOf(row: { readonly key: number \| string; readonly cells: readonly { readonly column: string; readonly text: string }[] }): TableRow |
+| `AgentTable` | file only | type | `src/adapter/agent-api-endpoint/agent-api-answers.ts#AgentTable` | -- | type AgentTable = Parameters<AgentApi['readTableRows']>[0] |
+| `answeredDiagnosisOf` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#answeredDiagnosisOf` | -- | function answeredDiagnosisOf(diagnosis: DelayDiagnosisReport): DelayDiagnosisReport |
+| `base64Of` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#base64Of` | -- | function base64Of(bytes: Uint8Array): string |
+| `busyRefusalOf` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#busyRefusalOf` | -- | function busyRefusalOf(member: keyof AgentApi, snapshot: AgentSnapshot): Refusal \| null |
+| `commandRefusalsOf` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#commandRefusalsOf` | -- | function commandRefusalsOf(refusals: readonly BatchRefusal[], batch: PlannedBatch): readonly CommandRefusal[] |
+| `createdUidsOf` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#createdUidsOf` | -- | function createdUidsOf(before: Document, after: Document): readonly number[] |
+| `diagnosticsPartsOf` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#diagnosticsPartsOf` | -- | function diagnosticsPartsOf(diagnostics: DelayDiagnosisReport, parts: unknown, limit: unknown): DelayDiagnosisReport |
+| `documentAsRead` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#documentAsRead` | -- | function documentAsRead(document: Document, includesPassthrough: unknown, taskUids: unknown): Document |
+| `documentFaultOf` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#documentFaultOf` | -- | function documentFaultOf(refusal: InvariantRefusal): NonNullable<Refusal['documentFaults']>[number] |
+| `documentPartsOf` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#documentPartsOf` | -- | function documentPartsOf(document: Document, parts: unknown): Document |
+| `drawnTipsOf` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#drawnTipsOf` | -- | function drawnTipsOf(snapshot: AgentSnapshot): Pick<Parameters<typeof applyDocumentChange>[0], 'drawnTipLanePercents'> |
+| `frozenCopy` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#frozenCopy` | -- | function frozenCopy<TValue>(value: TValue, dropped: ReadonlySet<string> = NO_DROPPED_KEYS): TValue |
+| `handedDocument` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#handedDocument` | -- | function handedDocument( handed: ImportSource, greatestKnownSchemaVersion: string, ): HandedReading |
+| `HandedFormatReading` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-answers.ts#HandedFormatReading` | -- | interface HandedFormatReading |
+| `isAgentTable` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#isAgentTable` | -- | function isAgentTable(table: unknown): table is AgentTable |
+| `isMemberName` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#isMemberName` | -- | function isMemberName(api: AgentApi, member: unknown): member is keyof AgentApi |
+| `isParameterized` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#isParameterized` | -- | function isParameterized<TTable extends object>(table: TTable, member: PropertyKey): member is keyof TTable |
+| `issuedFixRowsOf` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#issuedFixRowsOf` | -- | function issuedFixRowsOf(document: Document, fixKeys: readonly string[]): { rows: readonly FixProposalRow[]; unknown: readonly string[] } |
+| `malformedWriteRequestWhat` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#malformedWriteRequestWhat` | -- | function malformedWriteRequestWhat(request: WriteRequest): string \| null |
+| `messageOf` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#messageOf` | -- | function messageOf(thrown: unknown): string |
+| `mspdiOfSnapshot` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#mspdiOfSnapshot` | -- | function mspdiOfSnapshot(snapshot: AgentSnapshot): string |
+| `NO_CHOSEN_RESOURCES` | file only | const | `src/adapter/agent-api-endpoint/agent-api-answers.ts#NO_CHOSEN_RESOURCES` | -- | const NO_CHOSEN_RESOURCES: readonly number[] = [] |
+| `notImplemented` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#notImplemented` | -- | function notImplemented(member: keyof AgentApi, snapshot: AgentSnapshot, missing: string): Refusal |
+| `pageBoundsOf` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#pageBoundsOf` | -- | function pageBoundsOf(offset: unknown, limit: unknown): { readonly start: number; readonly end: number } |
+| `pictureBusyRefusalOf` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#pictureBusyRefusalOf` | -- | function pictureBusyRefusalOf(member: keyof AgentApi, snapshot: AgentSnapshot): Refusal \| null |
+| `searchPageOf` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#searchPageOf` | -- | function searchPageOf(document: Document, word: string, followsScreenFiltersAndSort: unknown, offset: unknown, limit: unknown): SearchWindowPage |
+| `searchTableWindowWrite` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#searchTableWindowWrite` | -- | function searchTableWindowWrite(held: SearchTableWindow, checkedTaskUids: readonly number[], isScheduleFilteredByChecks: boolean): DocumentCommand |
+| `shownTasksRefusalOf` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#shownTasksRefusalOf` | -- | function shownTasksRefusalOf(snapshot: AgentSnapshot, taskUids: unknown): Refusal \| null |
+| `stampHandedOut` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#stampHandedOut` | -- | function stampHandedOut(stamp: DocumentStamp, snapshot: AgentSnapshot): DocumentStamp |
+| `stampOf` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#stampOf` | -- | function stampOf(document: Document): DocumentStamp |
+| `TABLE_CELL_LANGUAGE` | file only | const | `src/adapter/agent-api-endpoint/agent-api-answers.ts#TABLE_CELL_LANGUAGE` | -- | const TABLE_CELL_LANGUAGE = 'en' |
+| `TABLE_COLUMNS` | file only | const | `src/adapter/agent-api-endpoint/agent-api-answers.ts#TABLE_COLUMNS` | -- | const TABLE_COLUMNS: Readonly<Record<AgentTable, readonly TableColumn[]>> = |
+| `tasksOf` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#tasksOf` | -- | function tasksOf(document: Document): NonNullable<ScheduleData['tasks']> |
+| `unchangedOutcomeOf` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#unchangedOutcomeOf` | -- | function unchangedOutcomeOf(snapshot: AgentSnapshot): WriteOutcome |
+| `undrawnVerticalZoomRefusal` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#undrawnVerticalZoomRefusal` | -- | function undrawnVerticalZoomRefusal(snapshot: AgentSnapshot, commands: readonly DocumentCommand[], at: number): Refusal |
+| `withVersionValues` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#withVersionValues` | -- | function withVersionValues(refusal: Refusal, faults: readonly DocumentCodec.JsonFault[], wiring: Pick<AgentApiWiring, 'converterUrl' \| 'schemaVersion'>): Ref... |
+| `writeMomentOf` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#writeMomentOf` | -- | function writeMomentOf(snapshot: AgentSnapshot): WriteMoment |
+| `writtenVersionsOf` | file only | function | `src/adapter/agent-api-endpoint/agent-api-answers.ts#writtenVersionsOf` | -- | function writtenVersionsOf(wiring: Pick<AgentApiWiring, 'schemaVersion' \| 'buildVersion'>): WrittenVersions |
 | `agentApiMembers` | file only | function | `src/adapter/agent-api-endpoint/agent-api-members.ts#agentApiMembers` | -- | function agentApiMembers(wiring: AgentApiWiring): AgentApi |
 | `AskedSurface` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#AskedSurface` | -- | type AskedSurface = 'U-61' |
 | `DelayDiagnosisPartName` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#DelayDiagnosisPartName` | -- | type DelayDiagnosisPartName = \| 'findings' \| 'bottlenecks' \| 'endTaskDelays' \| 'diagnosisBlockers' \| 'diagnosisMarks' \| 'finishedDelayContributions' \| 'deriv... |
@@ -1044,7 +1085,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `HistoryStepper` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#HistoryStepper` | -- | interface HistoryStepper |
 | `ImportLanding` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#ImportLanding` | -- | type ImportLanding = \| boolean \| { readonly landed: false; readonly refusals: readonly InvariantRefusal[] } // <generated -- do not edit by hand> // From doc... |
 | `ImportOutcome` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#ImportOutcome` | -- | type ImportOutcome = \| |
-| `messageOf` | file only | function | `src/adapter/agent-api-endpoint/agent-api-members.ts#messageOf` | -- | function messageOf(thrown: unknown): string |
 | `PageConnection` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#PageConnection` | -- | interface PageConnection |
 | `PageOpeningOutcome` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#PageOpeningOutcome` | -- | type PageOpeningOutcome = \| |
 | `SavedFile` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#SavedFile` | -- | interface SavedFile |
@@ -1103,6 +1143,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ENTRY` | entry | const | `src/adapter/input-command-translator/icon-entry-commands.ts#ENTRY` | -- | const ENTRY = |
 | `escapeContextOf` | entry | function | `src/adapter/input-command-translator/shortcut-keys.ts#escapeContextOf` | PI-18 | 入力の文脈から `EscapeContext` を詰める（表 T-028 の `IN-4`、表 T-283）。 |
 | `FIELD_CTRL_KEYS` | entry | const | `src/adapter/input-command-translator/input-command-translator.ts#FIELD_CTRL_KEYS` | -- | const FIELD_CTRL_KEYS: ReadonlySet<string> = new Set([KEY.c, KEY.v, KEY.a]) |
+| `firstRowIdOf` | entry | function | `src/adapter/input-command-translator/view-place-choice.ts#firstRowIdOf` | PI-18 | 文書の最初のタスクグループ（並びの 0 番）の ID を答える。 |
+| `fitDepthOf` | entry | function | `src/adapter/input-command-translator/view-place-choice.ts#fitDepthOf` | PI-18 | 全体表示（`FR-055`）が選ぶ深さを答える。 |
 | `fitWrites` | entry | function | `src/adapter/input-command-translator/zoom-and-fit.ts#fitWrites` | PI-18 | 全体表示（`IC-10`、`FR-055`）の 2 つの書き込みを、`FR-031` の順に答える。 |
 | `foldsOrNothing` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#foldsOrNothing` | -- | function foldsOrNothing( commands: readonly DocumentCommand[], situation: SpentEntranceSituation \| null, ): TranslatedInput |
 | `followingTravel` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#followingTravel` | -- | function followingTravel( at: PointerInput, press: PointerPress, ): { readonly dx: number; readonly dy: number } |
@@ -1152,6 +1194,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `parentIdOf` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#parentIdOf` | -- | function parentIdOf(taskGroup: TaskGroup): string \| null |
 | `PlacedCommentAnchor` | entry | interface | `src/adapter/input-command-translator/scroll-anchors.ts#PlacedCommentAnchor` | -- | interface PlacedCommentAnchor |
 | `PlacedPlanActual` | entry | type | `src/adapter/input-command-translator/input-command-translator.ts#PlacedPlanActual` | -- | type PlacedPlanActual = Omit<Extract<DocumentCommand, { type: 'setTaskProgressStatus' }>, 'type' \| 'taskUid'> |
+| `placedSettingsOf` | entry | function | `src/adapter/input-command-translator/view-place-choice.ts#placedSettingsOf` | PI-18 | 保存された設定に、解いた表示の場所を重ねた設定を答える。 |
 | `placementAt` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#placementAt` | -- | function placementAt(task: Task): PlacedPlanActual \| null |
 | `pointerAssignment` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#pointerAssignment` | -- | function pointerAssignment(input: PointerInput, context: InputContext): TranslatedInput |
 | `PointerButton` | entry | type | `src/adapter/input-command-translator/input-source.ts#PointerButton` | -- | type PointerButton = 'left' \| 'middle' \| 'right' |
@@ -1170,6 +1213,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ScrollbarAxis` | entry | type | `src/adapter/input-command-translator/input-command-translator.ts#ScrollbarAxis` | -- | type ScrollbarAxis = NonNullable<ScreenPart['scrollbarAxis']> |
 | `scrolledAnchor` | entry | function | `src/adapter/input-command-translator/scroll-anchors.ts#scrolledAnchor` | -- | function scrolledAnchor(context: InputContext, dx: number, dy: number): ScrollAnchor |
 | `scrollingTaskGroupsOf` | entry | function | `src/adapter/input-command-translator/scroll-anchors.ts#scrollingTaskGroupsOf` | -- | function scrollingTaskGroupsOf(layout: ScheduleLayout): readonly TaskGroupPlacement[] |
+| `ScrollPlace` | entry | type | `src/adapter/input-command-translator/view-place-choice.ts#ScrollPlace` | PI-18 | 型。 |
+| `scrollPlaceOf` | entry | function | `src/adapter/input-command-translator/view-place-choice.ts#scrollPlaceOf` | PI-18 | 文書設定の表示位置が場所を名指す形（`fixed`）なら、その位置を答える。 |
 | `ScrollPosition` | entry | type | `src/adapter/input-command-translator/scroll-anchors.ts#ScrollPosition` | -- | type ScrollPosition = NonNullable<DocumentSettings['scrollPosition']> |
 | `scrollPositionOf` | entry | function | `src/adapter/input-command-translator/scroll-anchors.ts#scrollPositionOf` | -- | function scrollPositionOf(anchor: ScrollAnchor): ScrollPosition |
 | `scrollPositionWrite` | entry | function | `src/adapter/input-command-translator/scroll-anchors.ts#scrollPositionWrite` | -- | function scrollPositionWrite(anchor: ScrollAnchor): DocumentCommand |
@@ -1180,6 +1225,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `settingsOf` | entry | function | `src/use-case/edit-document/edit-document.ts#settingsOf` | -- | function settingsOf(document: Document): DocumentSettings |
 | `snapMinutesOfView` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#snapMinutesOfView` | -- | function snapMinutesOfView(context: InputContext): number |
 | `SpentEntranceSituation` | entry | type | `src/adapter/input-command-translator/input-command-translator.ts#SpentEntranceSituation` | PI-18 | 型。 |
+| `storedNamesAPlace` | entry | function | `src/adapter/input-command-translator/view-place-choice.ts#storedNamesAPlace` | PI-18 | 保存された表示位置が、文書にある日とタスクグループを名指すかを答える（`OP-10`）。 |
 | `taskGroupAtY` | entry | function | `src/adapter/input-command-translator/scroll-anchors.ts#taskGroupAtY` | -- | function taskGroupAtY(layout: ScheduleLayout, y: number): TaskGroupPlacement \| null |
 | `taskGroupBandCeilingOf` | entry | function | `src/adapter/input-command-translator/zoom-and-fit.ts#taskGroupBandCeilingOf` | PI-18 | `FR-016` の縦軸の上限のうち、いちばん高いタスクグループの帯の高さが初めて `Task Group Lanes` の高さ以上になった倍率を、表 T-253 の手順で探した答え。 |
 | `taskGroupDepthOfGroup` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#taskGroupDepthOfGroup` | -- | function taskGroupDepthOfGroup(context: InputContext, taskGroupId: string): number |
@@ -1192,9 +1238,17 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `taskShapeKindOf` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#taskShapeKindOf` | -- | function taskShapeKindOf(name: string): TaskShapeKind \| null |
 | `TranslatedInput` | entry | interface | `src/adapter/input-command-translator/input-command-translator.ts#TranslatedInput` | -- | interface TranslatedInput |
 | `UNASSIGNED` | entry | const | `src/adapter/input-command-translator/input-command-translator.ts#UNASSIGNED` | -- | const UNASSIGNED: TranslatedInput = { action: null, isBrowserDefaultStopped: false } |
+| `ViewPlace` | entry | type | `src/adapter/input-command-translator/view-place-choice.ts#ViewPlace` | PI-18 | 型。 |
+| `viewPlaceOf` | entry | function | `src/adapter/input-command-translator/view-place-choice.ts#viewPlaceOf` | PI-18 | 文書設定から表示の場所を成す 3 つの値だけを取り出す（`OP-10`、`IMPS-954`）。 |
+| `ViewSettings` | entry | interface | `src/adapter/input-command-translator/view-place-choice.ts#ViewSettings` | PI-18 | 型。 |
+| `viewSettings` | entry | function | `src/adapter/input-command-translator/view-place-choice.ts#viewSettings` | PI-18 | 保存された場所・起動見本の場所・全体表示（`FR-055`）の順に、表示の場所を決めた設定を答える（`OP-10`）。 |
 | `WheelInput` | entry | interface | `src/adapter/input-command-translator/input-source.ts#WheelInput` | -- | interface WheelInput |
 | `wheelZoomNotchesAnswer` | entry | function | `src/adapter/input-command-translator/zoom-and-fit.ts#wheelZoomNotchesAnswer` | PI-18 | フレームの先頭で持っていたホイールのズームの刻みを届いた順に当て、倍率と深さと、ズームの中心の下を留める表示位置を書く命令（1 回の書き込みのぶん）と、求めた倍率と深さで 1 度だけ作った `DocumentLayout`（表 T-064 の `PI-5`）を答える（`01-04-requirements.md`... |
+| `withDepthUnderStored` | entry | function | `src/adapter/input-command-translator/view-place-choice.ts#withDepthUnderStored` | PI-18 | 深さを持たない設定に、与えた深さを置いた設定を答える。 |
+| `withShownDepth` | entry | function | `src/adapter/input-command-translator/view-place-choice.ts#withShownDepth` | PI-18 | 深さを持たない文書に、描いた深さを置いた文書を答える。 |
+| `writtenDocumentOf` | entry | function | `src/adapter/input-command-translator/view-place-choice.ts#writtenDocumentOf` | PI-18 | 起動見本から始めて保存された場所が無いあいだ、書き出す文書だけに起動見本の場所を載せて答える（`OP-10`）。 |
 | `zoomEntranceEndsOf` | entry | function | `src/adapter/input-command-translator/zoom-and-fit.ts#zoomEntranceEndsOf` | PI-18 | 倍率の 4 つの入口（`IC-12`〜`IC-15`）のそれぞれについて、いま押しても倍率が 1 段も動かない端に在るかを答える（時間の軸は `_assets/tbl-settings.md` の `S-75` の範囲と `S-229`、縦軸は 表 T-262 の `ZE-1`・`ZE-3`）。 |
+| `zoomStepAndBounds` | entry | function | `src/adapter/input-command-translator/view-place-choice.ts#zoomStepAndBounds` | PI-18 | ズームの段（`S-96`）と上下限（`S-97`・`S-98`）を 1 か所で組んで答える。 |
 | `zoomYCeiling` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#zoomYCeiling` | -- | function zoomYCeiling(context: InputContext): number \| null |
 | `actualEndCommand` | file only | function | `src/adapter/input-command-translator/actual-end-grab.ts#actualEndCommand` | -- | function actualEndCommand( context: InputContext, uid: number, task: Task, grab: ActualEndHold, released: { readonly start: string; readonly finish: string }... |
 | `commentBoxMoveWrite` | file only | function | `src/adapter/input-command-translator/annotation-grab.ts#commentBoxMoveWrite` | -- | function commentBoxMoveWrite( context: InputContext, press: PointerPress, release: PointerInput, id: string, isAnchor: boolean, ): TranslatedInput |
@@ -1568,7 +1622,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `DocumentFileFaultReason` | entry | type | `src/adapter/file-gateway/file-gateway.ts#DocumentFileFaultReason` | -- | type DocumentFileFaultReason = \| FileStoreFaultReason \| 'notUtf8' \| 'notAnOverwriteTarget' export interface DocumentFileFault |
 | `DocumentFileOpening` | entry | type | `src/adapter/file-gateway/file-gateway.ts#DocumentFileOpening` | -- | type DocumentFileOpening = \| |
 | `DocumentFileSaveRequest` | entry | type | `src/adapter/file-gateway/file-gateway.ts#DocumentFileSaveRequest` | -- | type DocumentFileSaveRequest = \| |
-| `DocumentFileSaving` | entry | type | `src/adapter/file-gateway/file-gateway.ts#DocumentFileSaving` | -- | type DocumentFileSaving = \| { readonly ok: true; readonly openedFile: OpenedFileState } \| { readonly ok: false; readonly fault: DocumentFileFault } const ROU... |
+| `DocumentFileSaving` | entry | type | `src/adapter/file-gateway/file-gateway.ts#DocumentFileSaving` | -- | type DocumentFileSaving = \| { readonly ok: true; readonly openedFile: OpenedFileState } \| { readonly ok: false; readonly fault: DocumentFileFault } // Spec: ... |
 | `DocumentIdentity` | entry | interface | `src/adapter/file-gateway/file-gateway.ts#DocumentIdentity` | -- | interface DocumentIdentity extends ProjectIdentity |
 | `FileReading` | entry | type | `src/adapter/file-gateway/file-store.ts#FileReading` | -- | type FileReading = \| |
 | `FileStore` | entry | interface | `src/adapter/file-gateway/file-store.ts#FileStore` | PI-22 | 表 T-065 |
@@ -1584,6 +1638,16 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `saveDocumentFile` | entry | function | `src/adapter/file-gateway/file-gateway.ts#saveDocumentFile` | PI-22 | `non-pure` |
 | `SaveFileContent` | entry | type | `src/adapter/file-gateway/file-gateway.ts#SaveFileContent` | -- | type SaveFileContent = \| { readonly text: string } \| { readonly bytes: Uint8Array } export interface ProjectIdentity |
 | `SaveFileForm` | entry | type | `src/adapter/file-gateway/file-gateway.ts#SaveFileForm` | -- | type SaveFileForm = 'IO-2' \| 'IO-1' \| 'IO-7' \| 'IO-3' \| 'IO-4' |
+| `bytesOfContent` | file only | function | `src/adapter/file-gateway/file-gateway-results.ts#bytesOfContent` | -- | function bytesOfContent(content: SaveFileContent): Uint8Array |
+| `destinationIdentity` | file only | function | `src/adapter/file-gateway/file-gateway-results.ts#destinationIdentity` | -- | function destinationIdentity( destination: ChosenWriteDestination, projectIdentityFromText: (text: string) => ProjectIdentity \| null, ): DocumentIdentity \| null |
+| `fault` | file only | function | `src/adapter/file-gateway/file-gateway-results.ts#fault` | -- | function fault(reason: DocumentFileFaultReason, what: string): DocumentFileFault |
+| `faultOfStore` | file only | function | `src/adapter/file-gateway/file-gateway-results.ts#faultOfStore` | -- | function faultOfStore(storeFault: FileStoreFault): DocumentFileFault |
+| `isDestinationAlreadyThere` | file only | function | `src/adapter/file-gateway/file-gateway-results.ts#isDestinationAlreadyThere` | -- | function isDestinationAlreadyThere(destination: ChosenWriteDestination): boolean |
+| `isRoundTripForm` | file only | function | `src/adapter/file-gateway/file-gateway-results.ts#isRoundTripForm` | -- | function isRoundTripForm(form: SaveFileForm): boolean |
+| `isSameDocument` | file only | function | `src/adapter/file-gateway/file-gateway-results.ts#isSameDocument` | -- | function isSameDocument(here: DocumentIdentity, there: DocumentIdentity): boolean |
+| `openedOf` | file only | function | `src/adapter/file-gateway/file-gateway-results.ts#openedOf` | -- | function openedOf(file: OpenedFileContent, text: string): OpenedDocumentFile |
+| `savingOfWriting` | file only | function | `src/adapter/file-gateway/file-gateway-results.ts#savingOfWriting` | -- | function savingOfWriting(writing: FileWriting): DocumentFileSaving |
+| `textOfBytes` | file only | function | `src/adapter/file-gateway/file-gateway-results.ts#textOfBytes` | -- | function textOfBytes( bytes: Uint8Array, ): { readonly ok: true; readonly text: string } \| { readonly ok: false; readonly what: string } |
 
 ## ClipboardGateway (PI-24, `src/adapter/clipboard-gateway/clipboard-gateway.ts`)
 
@@ -1957,14 +2021,13 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `rereadPartAfterDraw` | file only | function | `src/framework/single-html-shell/under-pointer-hold.ts#rereadPartAfterDraw` | -- | function rereadPartAfterDraw( parts: Pick<FrameLoopParts, 'underPointer' \| 'pointerPress' \| 'screen' \| 'beginHintTargetDwell' \| 'sendToSession'>, frame: Fram... |
 | `UnderPointerHold` | file only | type | `src/framework/single-html-shell/under-pointer-hold.ts#UnderPointerHold` | -- | type UnderPointerHold = ReturnType<typeof underPointerHoldOf> |
 | `underPointerHoldOf` | file only | function | `src/framework/single-html-shell/under-pointer-hold.ts#underPointerHoldOf` | -- | function underPointerHoldOf() |
-| `firstRowIdOf` | file only | function | `src/framework/single-html-shell/view-place.ts#firstRowIdOf` | -- | function firstRowIdOf(held: Document): string \| null |
+| `firstRowIdOf` | file only | function | `src/adapter/input-command-translator/view-place-choice.ts#firstRowIdOf` | -- | function firstRowIdOf(held: Document): string \| null |
 | `HeldViewPlace` | file only | type | `src/framework/single-html-shell/view-place.ts#HeldViewPlace` | -- | type HeldViewPlace = ReturnType<typeof heldViewPlaceOf> |
 | `heldViewPlaceOf` | file only | function | `src/framework/single-html-shell/view-place.ts#heldViewPlaceOf` | -- | function heldViewPlaceOf( hands: ViewPlaceHands, isStartedFromTemplate: boolean \| undefined, ) |
-| `ScrollPlace` | file only | type | `src/framework/single-html-shell/view-place.ts#ScrollPlace` | -- | type ScrollPlace = Extract<NonNullable<DocumentSettings['scrollPosition']>, { readonly type: 'fixed' }> |
-| `scrollPlaceOf` | file only | function | `src/framework/single-html-shell/view-place.ts#scrollPlaceOf` | -- | function scrollPlaceOf(settings: Pick<DocumentSettings, 'scrollPosition'>): ScrollPlace \| null |
+| `ScrollPlace` | file only | type | `src/adapter/input-command-translator/view-place-choice.ts#ScrollPlace` | -- | type ScrollPlace = Extract<NonNullable<DocumentSettings['scrollPosition']>, { readonly type: 'fixed' }> |
+| `scrollPlaceOf` | file only | function | `src/adapter/input-command-translator/view-place-choice.ts#scrollPlaceOf` | -- | function scrollPlaceOf(settings: Pick<DocumentSettings, 'scrollPosition'>): ScrollPlace \| null |
 | `ViewPlaceHands` | file only | type | `src/framework/single-html-shell/view-place.ts#ViewPlaceHands` | -- | type ViewPlaceHands = Pick<FrameLoopHands, 'readEnvironment'> |
-| `withShownDepth` | file only | function | `src/framework/single-html-shell/view-place.ts#withShownDepth` | -- | function withShownDepth(document: Document, depth: number \| null): Document |
-| `zoomStepAndBounds` | file only | function | `src/framework/single-html-shell/view-place.ts#zoomStepAndBounds` | -- | function zoomStepAndBounds(): Pick<InputContext, 'zoomStep' \| 'zoomMin' \| 'zoomMax'> |
+| `zoomStepAndBounds` | file only | function | `src/adapter/input-command-translator/view-place-choice.ts#zoomStepAndBounds` | -- | function zoomStepAndBounds(): Pick<InputContext, 'zoomStep' \| 'zoomMin' \| 'zoomMax'> |
 | `answerWatermarkUnlock` | file only | function | `src/framework/single-html-shell/watermark-unlock.ts#answerWatermarkUnlock` | -- | function answerWatermarkUnlock(hands: WatermarkUnlockHands, isProceeding: boolean): boolean |
 | `matchWatermarkUnlock` | file only | function | `src/framework/single-html-shell/watermark-unlock.ts#matchWatermarkUnlock` | -- | async function matchWatermarkUnlock(hands: WatermarkUnlockHands, answer: string): Promise<void> |
 | `WATERMARK_DIGEST_UNAVAILABLE_REASON` | file only | const | `src/framework/single-html-shell/watermark-unlock.ts#WATERMARK_DIGEST_UNAVAILABLE_REASON` | -- | const WATERMARK_DIGEST_UNAVAILABLE_REASON: NoticeReason = 'RS-15' |
@@ -3182,29 +3245,62 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 
 | name | reach | kind | declared in | T-064 | what it is for / its declaration |
 | --- | --- | --- | --- | --- | --- |
+| `admissionMemoryAfter` | entry | function | `src/adapter/mcp-tool-translator/relay-page-admission.ts#admissionMemoryAfter` | PI-40 | 受けるかの判じの後に取次が覚える値（更新の勧めと、版で断った理由）を返す。 |
+| `admittedParamsOf` | entry | function | `src/adapter/mcp-tool-translator/relay-page-admission.ts#admittedParamsOf` | PI-40 | 受けたページへ送る `relayPageAdmitted` の引数を組む —— 取次の `Agent API` の版と組み立ての時刻、更新の勧めの 2 つ、客の名（表 T-035 の `AG-12` の ⑦、`_assets/design-mcp-relay.md` の 3.2） |
 | `backupNotRestoredMessage` | entry | function | `src/adapter/mcp-tool-translator/mcp-tool-translator.ts#backupNotRestoredMessage` | PI-40 | 取次が上書きに失敗し、`<名>.bak` を元の名へ戻すことにも失敗したときの断りの文。 |
 | `browserNotOpenedResult` | entry | function | `src/adapter/mcp-tool-translator/mcp-tool-translator.ts#browserNotOpenedResult` | PI-40 | 取次が既定のブラウザーを起動できなかったときの答え。 |
+| `clientNameOf` | entry | function | `src/adapter/mcp-tool-translator/mcp-protocol-answers.ts#clientNameOf` | PI-40 | `initialize` の `clientInfo.name` から、ページが書き手の名に使う客の名を読む。 |
+| `connectionStatusOf` | entry | function | `src/adapter/mcp-tool-translator/relay-page-admission.ts#connectionStatusOf` | PI-40 | `readPageUrl` と `openPageInBrowser` の答え（表 T-400 の `AV-23`・`AV-24`）のうち、繋がりの状態の欄を組む（表 T-107 の `AM-36`・`AM-37`） |
+| `FIRST_ADMISSION_MEMORY` | entry | const | `src/adapter/mcp-tool-translator/relay-page-admission.ts#FIRST_ADMISSION_MEMORY` | PI-40 | 取次が起動したときに覚える値 —— 更新の勧めは無く、版で断った理由も無い |
+| `initializeResultOf` | entry | function | `src/adapter/mcp-tool-translator/mcp-protocol-answers.ts#initializeResultOf` | PI-40 | MCP の `initialize` の答えの `result` を組む —— 客が求めたプロトコルの版（無ければ既定の版）、道具と資源の能力、取次の名と版、案内（表 T-035 の `AG-12` の ⑧）（`_assets/design-mcp-relay.md` の 3.1） |
+| `INTERNAL_ERROR` | entry | const | `src/adapter/mcp-tool-translator/mcp-protocol-answers.ts#INTERNAL_ERROR` | PI-40 | JSON-RPC の誤りの番号 -32603（中の誤り）（`_assets/design-mcp-relay.md` の 3.1） |
+| `INVALID_PARAMS` | entry | const | `src/adapter/mcp-tool-translator/mcp-protocol-answers.ts#INVALID_PARAMS` | PI-40 | JSON-RPC の誤りの番号 -32602（引数の誤り）（`_assets/design-mcp-relay.md` の 3.1） |
+| `isPlainRecord` | entry | function | `src/adapter/mcp-tool-translator/relay-page-admission.ts#isPlainRecord` | PI-40 | `JSON.parse` が返した値が、配列でない JSON のオブジェクトかを判じる |
+| `isTakenOrigin` | entry | function | `src/adapter/mcp-tool-translator/relay-page-admission.ts#isTakenOrigin` | PI-40 | WebSocket の昇格の求めの origin が、取次が受ける 3 つ（取次の origin・`https://goodrelax.github.io`・`null`）のどれかかを判じる（表 T-035 の `AG-12` の ⑦、`_assets/design-mcp-relay.md` の 3.2） |
 | `mcpInstructions` | entry | function | `src/adapter/mcp-tool-translator/mcp-tool-translator.ts#mcpInstructions` | PI-40 | MCP の初期化の答えに載せる案内（表 T-035 の `AG-12` の ⑧）。 |
 | `McpTool` | entry | interface | `src/adapter/mcp-tool-translator/mcp-tool-translator.ts#McpTool` | -- | interface McpTool |
 | `mcpToolList` | entry | function | `src/adapter/mcp-tool-translator/mcp-tool-translator.ts#mcpToolList` | PI-40 | MCP の道具の一覧。 |
 | `McpToolResult` | entry | interface | `src/adapter/mcp-tool-translator/mcp-tool-translator.ts#McpToolResult` | -- | interface McpToolResult |
 | `mcpToolResultOf` | entry | function | `src/adapter/mcp-tool-translator/mcp-tool-translator.ts#mcpToolResultOf` | PI-40 | ページの答えを MCP の道具の答えに写す。 |
+| `pageAdmissionOf` | entry | function | `src/adapter/mcp-tool-translator/relay-page-admission.ts#pageAdmissionOf` | PI-40 | ページを受けるかを判じる —— 鍵が合ったか（`McpRelayServer` が照らして渡す）を先に、鍵が合ったときだけ `Agent API` の版の両向きの照らし（表 T-107 の `AM-1`、CR-905）を後に見て、受ける・鍵の違い・版の違いのどれかを返す（表 T-035 の `AG-12` の ⑦... |
 | `pageNotConnectedResult` | entry | function | `src/adapter/mcp-tool-translator/mcp-tool-translator.ts#pageNotConnectedResult` | PI-40 | ページが繋がっていないときの答え。 |
 | `pageReconnectedNote` | entry | function | `src/adapter/mcp-tool-translator/mcp-tool-translator.ts#pageReconnectedNote` | PI-40 | 取次が同じ起動のあいだにページを受け入れ直した後、次の道具の答えに 1 度だけ添える英語の注（表 T-035 の `AG-12` の ②、CR-916）。 |
+| `parsedJsonOf` | entry | function | `src/adapter/mcp-tool-translator/relay-page-admission.ts#parsedJsonOf` | PI-40 | 文を JSON として読む。 |
+| `presentedKeyOf` | entry | function | `src/adapter/mcp-tool-translator/relay-page-admission.ts#presentedKeyOf` | PI-40 | ページの最初の文 `relayKeyPresented` から、鍵とページの `Agent API` の版の 3 つとページの組み立ての時刻を読む。 |
+| `recordAt` | entry | function | `src/adapter/mcp-tool-translator/mcp-protocol-answers.ts#recordAt` | PI-40 | 値が JSON のオブジェクトで、名の鍵の値も JSON のオブジェクトのときは鍵の値を返し、ほかは空のオブジェクトを返す |
+| `relayedAnswerOf` | entry | function | `src/adapter/mcp-tool-translator/mcp-protocol-answers.ts#relayedAnswerOf` | PI-40 | ページが WebSocket で返した 1 通を、`result` か `error` の運べる答えの形にする（`_assets/design-mcp-relay.md` の 3.2） |
 | `relayedCallOf` | entry | function | `src/adapter/mcp-tool-translator/mcp-tool-translator.ts#relayedCallOf` | PI-40 | MCP の道具の呼び出しを、ページへ運ぶ呼び出しに写す |
 | `relayRefusalResult` | entry | function | `src/adapter/mcp-tool-translator/mcp-tool-translator.ts#relayRefusalResult` | PI-40 | 取次が自ら返す拒否の値（刻印を持たない）。 |
 | `relayTimedOutResult` | entry | function | `src/adapter/mcp-tool-translator/mcp-tool-translator.ts#relayTimedOutResult` | PI-40 | 取次の締め切りを過ぎた呼び出しの答え。 |
+| `resourceReadReplyOf` | entry | function | `src/adapter/mcp-tool-translator/mcp-protocol-answers.ts#resourceReadReplyOf` | PI-40 | MCP の `resources/read` の答えを組む —— 求めたアドレスのスキーマの文、または JSON-RPC の誤りの値（`_assets/design-mcp-relay.md` の 3.1） |
 | `SCHEMA_MIME_TYPE` | entry | const | `src/adapter/mcp-tool-translator/mcp-protocol-answers.ts#SCHEMA_MIME_TYPE` | PI-40 | スキーマの資源に付ける MIME の型の名（`_assets/design-mcp-relay.md` の 3.1） |
 | `SCHEMA_RESOURCES` | entry | const | `src/adapter/mcp-tool-translator/mcp-protocol-answers.ts#SCHEMA_RESOURCES` | PI-40 | 取次が MCP の資源として出す 2 つのスキーマの、アドレス・名・題・説明の表（`_assets/design-mcp-relay.md` の 3.1） |
 | `SCHEMA_TEXT_OF` | entry | const | `src/adapter/mcp-tool-translator/mcp-protocol-answers.ts#SCHEMA_TEXT_OF` | PI-40 | `readSchema` の `part` の値から、返すスキーマの文を引く表（`_assets/design-mcp-relay.md` の 3.1） |
 | `schemaNotes` | entry | function | `src/adapter/mcp-tool-translator/mcp-tool-translator.ts#schemaNotes` | PI-40 | `readSchema` が `notes` で返す、書く前に読む短い注意（CR-802）。 |
 | `schemaResourceOf` | entry | function | `src/adapter/mcp-tool-translator/mcp-protocol-answers.ts#schemaResourceOf` | PI-40 | スキーマの資源 1 つを、`resources/list` の答えの 1 行の形に組む（`_assets/design-mcp-relay.md` の 3.1） |
+| `schemaToolResultOf` | entry | function | `src/adapter/mcp-tool-translator/mcp-protocol-answers.ts#schemaToolResultOf` | PI-40 | `readSchema`（表 T-107 の `AM-30`）の答えを、取次が持つ 2 つのスキーマの文から組む —— `part` と `defs` と `returnsWholeSchema` と `requestedGrsJsonVersion` の読み、版の照らしと注（`AG-9a`、`IMPS-1012...` |
 | `SchemaResource` | file only | interface | `src/adapter/mcp-tool-translator/mcp-protocol-answers.ts#SchemaResource` | -- | interface SchemaResource |
+| `AdmissionMemory` | file only | interface | `src/adapter/mcp-tool-translator/relay-page-admission.ts#AdmissionMemory` | -- | interface AdmissionMemory |
+| `CLOSE_REFUSED_FOR_PAGE_VERSION` | file only | const | `src/adapter/mcp-tool-translator/relay-page-admission.ts#CLOSE_REFUSED_FOR_PAGE_VERSION` | -- | const CLOSE_REFUSED_FOR_PAGE_VERSION = 4001 |
+| `CLOSE_REFUSED_FOR_RELAY_VERSION` | file only | const | `src/adapter/mcp-tool-translator/relay-page-admission.ts#CLOSE_REFUSED_FOR_RELAY_VERSION` | -- | const CLOSE_REFUSED_FOR_RELAY_VERSION = 4000 |
+| `ConnectionRefusalReason` | file only | type | `src/adapter/mcp-tool-translator/relay-page-admission.ts#ConnectionRefusalReason` | -- | type ConnectionRefusalReason = 'relayAgentApiVersionTooOld' \| 'pageAgentApiVersionTooOld' |
+| `grsJsonVersionOf` | file only | function | `src/adapter/mcp-tool-translator/relay-page-admission.ts#grsJsonVersionOf` | -- | function grsJsonVersionOf(documentSchema: string): unknown |
+| `isOlder` | file only | function | `src/adapter/mcp-tool-translator/relay-page-admission.ts#isOlder` | -- | function isOlder(version: SemverNumbers, bound: SemverNumbers): boolean |
+| `PageAdmission` | file only | type | `src/adapter/mcp-tool-translator/relay-page-admission.ts#PageAdmission` | -- | type PageAdmission = { readonly kind: 'wrongKey' } \| RefusedForVersion \| Taken |
+| `PresentedKey` | file only | interface | `src/adapter/mcp-tool-translator/relay-page-admission.ts#PresentedKey` | -- | interface PresentedKey |
+| `RelayVersions` | file only | interface | `src/adapter/mcp-tool-translator/relay-page-admission.ts#RelayVersions` | -- | interface RelayVersions |
+| `RequestedVersionReading` | file only | type | `src/adapter/mcp-tool-translator/relay-page-admission.ts#RequestedVersionReading` | -- | type RequestedVersionReading = \| { readonly kind: 'refused'; readonly result: ReturnType<typeof relayRefusalResult> } \| { readonly kind: 'read'; readonly not... |
+| `requestedVersionReading` | file only | function | `src/adapter/mcp-tool-translator/relay-page-admission.ts#requestedVersionReading` | -- | function requestedVersionReading(held: unknown, requested: unknown): RequestedVersionReading |
+| `SemverNumbers` | file only | type | `src/adapter/mcp-tool-translator/relay-page-admission.ts#SemverNumbers` | -- | type SemverNumbers = readonly [number, number, number] |
+| `semverNumbersOf` | file only | function | `src/adapter/mcp-tool-translator/relay-page-admission.ts#semverNumbersOf` | -- | function semverNumbersOf(version: unknown): SemverNumbers \| null |
+| `UpdateRecommendation` | file only | interface | `src/adapter/mcp-tool-translator/relay-page-admission.ts#UpdateRecommendation` | -- | interface UpdateRecommendation |
+| `versionNoteContent` | file only | function | `src/adapter/mcp-tool-translator/relay-page-admission.ts#versionNoteContent` | -- | function versionNoteContent(note: string \| null): readonly { readonly type: 'text'; readonly text: string }[] |
 
 ## McpRelayServer (PI-41, `src/framework/mcp-relay-server/mcp-relay-server.ts`)
 
 | name | reach | kind | declared in | T-064 | what it is for / its declaration |
 | --- | --- | --- | --- | --- | --- |
+| `localIsoTimeOf` | entry | function | `src/framework/mcp-relay-server/mcp-relay-server.ts#localIsoTimeOf` | -- | function localIsoTimeOf(time: Date): string |
 | `McpRelay` | entry | interface | `src/framework/mcp-relay-server/mcp-relay-server.ts#McpRelay` | -- | interface McpRelay |
 | `McpRelayOptions` | entry | interface | `src/framework/mcp-relay-server/mcp-relay-server.ts#McpRelayOptions` | -- | interface McpRelayOptions extends DefaultBrowserOptions |
 | `startMcpRelay` | entry | function | `src/framework/mcp-relay-server/mcp-relay-server.ts#startMcpRelay` | PI-41 | `non-pure`。 |
@@ -3213,32 +3309,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `DefaultBrowserOptions` | file only | interface | `src/framework/mcp-relay-server/default-browser.ts#DefaultBrowserOptions` | -- | interface DefaultBrowserOptions |
 | `openPageResultOf` | file only | function | `src/framework/mcp-relay-server/default-browser.ts#openPageResultOf` | -- | async function openPageResultOf( opening: PageOpening, member: string, connectionStatus: () => Readonly<Record<string, unknown>>, ): Promise<McpToolResult> |
 | `PageOpening` | file only | interface | `src/framework/mcp-relay-server/default-browser.ts#PageOpening` | -- | interface PageOpening |
-| `AdmissionMemory` | file only | interface | `src/framework/mcp-relay-server/page-admission.ts#AdmissionMemory` | -- | interface AdmissionMemory |
-| `admissionMemoryAfter` | file only | function | `src/framework/mcp-relay-server/page-admission.ts#admissionMemoryAfter` | -- | function admissionMemoryAfter(memory: AdmissionMemory, admission: PageAdmission, isPageHeld: boolean): AdmissionMemory |
-| `admittedParamsOf` | file only | function | `src/framework/mcp-relay-server/page-admission.ts#admittedParamsOf` | -- | function admittedParamsOf(admission: Taken, versions: RelayVersions, callerName: string \| null = null): Readonly<Record<string, unknown>> |
-| `CLOSE_REFUSED_FOR_PAGE_VERSION` | file only | const | `src/framework/mcp-relay-server/page-admission.ts#CLOSE_REFUSED_FOR_PAGE_VERSION` | -- | const CLOSE_REFUSED_FOR_PAGE_VERSION = 4001 |
-| `CLOSE_REFUSED_FOR_RELAY_VERSION` | file only | const | `src/framework/mcp-relay-server/page-admission.ts#CLOSE_REFUSED_FOR_RELAY_VERSION` | -- | const CLOSE_REFUSED_FOR_RELAY_VERSION = 4000 |
-| `ConnectionRefusalReason` | file only | type | `src/framework/mcp-relay-server/page-admission.ts#ConnectionRefusalReason` | -- | type ConnectionRefusalReason = 'relayAgentApiVersionTooOld' \| 'pageAgentApiVersionTooOld' |
-| `connectionStatusOf` | file only | function | `src/framework/mcp-relay-server/page-admission.ts#connectionStatusOf` | -- | function connectionStatusOf(memory: AdmissionMemory, isPageConnected: boolean): Readonly<Record<string, unknown>> |
-| `FIRST_ADMISSION_MEMORY` | file only | const | `src/framework/mcp-relay-server/page-admission.ts#FIRST_ADMISSION_MEMORY` | -- | const FIRST_ADMISSION_MEMORY: AdmissionMemory = |
-| `grsJsonVersionOf` | file only | function | `src/framework/mcp-relay-server/page-admission.ts#grsJsonVersionOf` | -- | function grsJsonVersionOf(documentSchema: string): unknown |
-| `isOlder` | file only | function | `src/framework/mcp-relay-server/page-admission.ts#isOlder` | -- | function isOlder(version: SemverNumbers, bound: SemverNumbers): boolean |
-| `isPlainRecord` | file only | function | `src/framework/mcp-relay-server/page-admission.ts#isPlainRecord` | -- | function isPlainRecord(value: unknown): value is Record<string, unknown> |
-| `isTakenOrigin` | file only | function | `src/framework/mcp-relay-server/page-admission.ts#isTakenOrigin` | -- | function isTakenOrigin(relayOrigin: string, origin: string \| undefined): boolean |
-| `localIsoTimeOf` | file only | function | `src/framework/mcp-relay-server/page-admission.ts#localIsoTimeOf` | -- | function localIsoTimeOf(time: Date): string |
-| `PageAdmission` | file only | type | `src/framework/mcp-relay-server/page-admission.ts#PageAdmission` | -- | type PageAdmission = { readonly kind: 'wrongKey' } \| RefusedForVersion \| Taken |
-| `pageAdmissionOf` | file only | function | `src/framework/mcp-relay-server/page-admission.ts#pageAdmissionOf` | -- | function pageAdmissionOf(expectedKey: string, presented: PresentedKey \| null, versions: RelayVersions): PageAdmission |
-| `parsedJsonOf` | file only | function | `src/framework/mcp-relay-server/page-admission.ts#parsedJsonOf` | -- | function parsedJsonOf(text: string): unknown |
-| `PresentedKey` | file only | interface | `src/framework/mcp-relay-server/page-admission.ts#PresentedKey` | -- | interface PresentedKey |
-| `presentedKeyOf` | file only | function | `src/framework/mcp-relay-server/page-admission.ts#presentedKeyOf` | -- | function presentedKeyOf(text: string): PresentedKey \| null |
-| `refusalLogLineOf` | file only | function | `src/framework/mcp-relay-server/page-admission.ts#refusalLogLineOf` | -- | function refusalLogLineOf(admission: RefusedForVersion, presented: PresentedKey, versions: RelayVersions): string |
-| `RelayVersions` | file only | interface | `src/framework/mcp-relay-server/page-admission.ts#RelayVersions` | -- | interface RelayVersions |
-| `RequestedVersionReading` | file only | type | `src/framework/mcp-relay-server/page-admission.ts#RequestedVersionReading` | -- | type RequestedVersionReading = \| { readonly kind: 'refused'; readonly result: ReturnType<typeof relayRefusalResult> } \| { readonly kind: 'read'; readonly not... |
-| `requestedVersionReading` | file only | function | `src/framework/mcp-relay-server/page-admission.ts#requestedVersionReading` | -- | function requestedVersionReading(held: unknown, requested: unknown): RequestedVersionReading |
-| `SemverNumbers` | file only | type | `src/framework/mcp-relay-server/page-admission.ts#SemverNumbers` | -- | type SemverNumbers = readonly [number, number, number] |
-| `semverNumbersOf` | file only | function | `src/framework/mcp-relay-server/page-admission.ts#semverNumbersOf` | -- | function semverNumbersOf(version: unknown): SemverNumbers \| null |
-| `UpdateRecommendation` | file only | interface | `src/framework/mcp-relay-server/page-admission.ts#UpdateRecommendation` | -- | interface UpdateRecommendation |
-| `versionNoteContent` | file only | function | `src/framework/mcp-relay-server/page-admission.ts#versionNoteContent` | -- | function versionNoteContent(note: string \| null): readonly { readonly type: 'text'; readonly text: string }[] |
 | `CLOSE_GOING_AWAY` | file only | const | `src/framework/mcp-relay-server/web-socket-link.ts#CLOSE_GOING_AWAY` | -- | const CLOSE_GOING_AWAY = 1001 |
 | `CLOSE_POLICY_VIOLATION` | file only | const | `src/framework/mcp-relay-server/web-socket-link.ts#CLOSE_POLICY_VIOLATION` | -- | const CLOSE_POLICY_VIOLATION = 1008 |
 | `closeWebSocket` | file only | function | `src/framework/mcp-relay-server/web-socket-link.ts#closeWebSocket` | -- | function closeWebSocket(link: WebSocketLink, code: number): void |
@@ -3352,4 +3422,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の「元に戻す」が戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1437 name(s) leave through a public entry (779 of them published by table T-064), 1640 more are exported by a file and not by its entry.
+Totals: 1469 name(s) leave through a public entry (810 of them published by table T-064), 1678 more are exported by a file and not by its entry.
