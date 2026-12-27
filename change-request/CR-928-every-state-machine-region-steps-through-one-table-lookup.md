@@ -530,3 +530,4 @@ npm run test
 | L12 `helpEntryPressed` の確かめ | 5.5 節に、S1 の比べに `helpLanguage` と `screenLanguage` が違う組を入れる、と書いた |
 | L13 同じ参照 | 5.5 節の `dualCursorDatesIn` に「写さず同じ参照で返す」と理由を書いた |
 | L14 EARS の 2 つの要求 | 4 節の `SF-15` と `SF-17` を、それぞれ 2 つの文に分けた |
+| F1 で見つかった原稿の抜け（2026-12-27） | 壊れた所を捨てて開く途中（`fileOperationStateMachine.leavingOutBrokenSpots`）に `documentFileRead` が来て、落とすか読み直しの道で保存していない編集があるとき、手書きは `QN-5` を問うが、`confirmationStateMachine` の升は `readingDocumentFile` しか見ていなかった。手書きが正しい（`IMPS-2015` の「開く手順の残り」に `OP-4` の確認が入り、ファイル操作の升は既に `awaitingDiscardAnswer` へ移る）。`in fileOperationStateMachine.leavingOutBrokenSpots` をガードに持つ升を 2 本足した（F1 の枝 `claude/project-thread-63tcjn` の `9ab0304f`）。同じ形の抜け（一方のステートマシンだけが状態を見る所）を、`in` の項を持つ升の全部で探し、ほかに無いことを確かめた |
