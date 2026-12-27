@@ -984,7 +984,7 @@
 | `fileFlow/newDocumentEntryPressed` | → `questionAsked` [`unsavedEditsStateMachine.editsUnsaved` にいる]<br>→ 自己 [`unsavedEditsStateMachine.nothingUnsaved` にいる] / `carryOutOwedAction`（保存していない編集が無いので問わずに新しく始める（表 T-234 の `QN-5` の問うか）） | → 自己 / `raiseNotice`（`RS-27`） |
 | `fileFlow/grsResetEntryPressed` | → `questionAsked` | → 自己 / `raiseNotice`（`RS-27`） |
 | `fileFlow/openChoiceAnswered` | → `questionAsked` [`isReplaceChoice`（`event.openChoice == 'replace'`） & `fileOperationStateMachine.awaitingOpenChoice` にいる & `unsavedEditsStateMachine.editsUnsaved` にいる]<br>それ以外 → — | → 自己 [`isReplaceChoice`（`event.openChoice == 'replace'`） & `fileOperationStateMachine.awaitingOpenChoice` にいる & `unsavedEditsStateMachine.editsUnsaved` にいる]<br>それ以外 → — |
-| `fileFlow/documentFileRead` | → `questionAsked` [`isReplaceWithoutChooser`（<code>fileOperationStateMachine.openRoute == 'reopen' &#124;&#124; fileOperationStateMachine.openRoute == 'drop'</code>） & `fileOperationStateMachine.readingDocumentFile` にいる & `unsavedEditsStateMachine.editsUnsaved` にいる]<br>それ以外 → — | → 自己 [`isReplaceWithoutChooser`（<code>fileOperationStateMachine.openRoute == 'reopen' &#124;&#124; fileOperationStateMachine.openRoute == 'drop'</code>） & `fileOperationStateMachine.readingDocumentFile` にいる & `unsavedEditsStateMachine.editsUnsaved` にいる]<br>それ以外 → — |
+| `fileFlow/documentFileRead` | → `questionAsked` [`isReplaceWithoutChooser`（<code>fileOperationStateMachine.openRoute == 'reopen' &#124;&#124; fileOperationStateMachine.openRoute == 'drop'</code>） & `fileOperationStateMachine.readingDocumentFile` にいる & `unsavedEditsStateMachine.editsUnsaved` にいる]<br>→ `questionAsked` [`isReplaceWithoutChooser`（<code>fileOperationStateMachine.openRoute == 'reopen' &#124;&#124; fileOperationStateMachine.openRoute == 'drop'</code>） & `fileOperationStateMachine.leavingOutBrokenSpots` にいる & `unsavedEditsStateMachine.editsUnsaved` にいる]（壊れた所を捨てて開く手順の残り（`FR-382`）でも、置き換える前に `QN-5` を問う —— `fileOperationStateMachine` の `leavingOutBrokenSpots` から `awaitingDiscardAnswer` へ移る行と対になる）<br>それ以外 → — | → 自己 [`isReplaceWithoutChooser`（<code>fileOperationStateMachine.openRoute == 'reopen' &#124;&#124; fileOperationStateMachine.openRoute == 'drop'</code>） & `fileOperationStateMachine.readingDocumentFile` にいる & `unsavedEditsStateMachine.editsUnsaved` にいる]<br>→ 自己 [`isReplaceWithoutChooser`（<code>fileOperationStateMachine.openRoute == 'reopen' &#124;&#124; fileOperationStateMachine.openRoute == 'drop'</code>） & `fileOperationStateMachine.leavingOutBrokenSpots` にいる & `unsavedEditsStateMachine.editsUnsaved` にいる]<br>それ以外 → — |
 | `fileFlow/overwriteQuestionRaised` | → `questionAsked` | → 自己 |
 | `fileFlow/confirmationAnswered` | — | → `notAsked` [`isProceeding`（`event.isProceeding`） & not `isFileOperationQuestion`（`confirmationStateMachine.owedAction == null`）] / `carryOutOwedAction`<br>→ `notAsked` [`isProceeding`（`event.isProceeding`） & `isFileOperationQuestion`（`confirmationStateMachine.owedAction == null`）]<br>→ `notAsked` [not `isProceeding`（`event.isProceeding`）] |
 
@@ -993,7 +993,7 @@
 
 表に無い出来事は `confirmationStateMachine` を変えない（同じ参照）。
 
-試験の数の見積もり: 交点 14（葉の状態 2 × 出来事 7）、ガードの枝ごとに数えて 21。
+試験の数の見積もり: 交点 14（葉の状態 2 × 出来事 7）、ガードの枝ごとに数えて 23。
 
 ### ステートマシン `unsavedEditsStateMachine`
 

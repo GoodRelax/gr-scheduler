@@ -5,7 +5,7 @@
 // Generated region below the carried-value types: docs/spec/_source/state-machines.json. Do not edit by hand; npm run gen.
 // Generated region after it: the notice roster from docs/spec/_source/notice-reasons.json (tables T-233, T-234). Do not edit by hand; npm run gen.
 
-import { NO_EFFECTS, unchanged, type Step } from './session-step'
+import { NO_EFFECTS, unchanged, type Step } from '../step-by-table/step-by-table'
 
 export interface StandingNotice {
   readonly reason: string
@@ -680,27 +680,6 @@ export const NOTICE_WORDS_ROW_OF_REASON: Readonly<Record<NoticeReason, NoticeRea
   'IV-22': 'IV-22',
   'IV-24': 'IV-24',
   'IV-25': 'IV-25',
-}
-
-// Spec: T-234, FR-076
-export const QUESTION_DISPLAY_OF_ROW: Readonly<Record<QuestionRow, 'ask' | 'askOnlyWithUnsavedEdits'>> = {
-  'QN-1': 'ask',
-  'QN-2': 'ask',
-  'QN-3': 'ask',
-  'QN-4': 'ask',
-  'QN-5': 'askOnlyWithUnsavedEdits',
-  'QN-9': 'ask',
-  'QN-10': 'ask',
-  'QN-11': 'ask',
-  'QN-12': 'ask',
-  'QN-14': 'ask',
-  'QN-15': 'ask',
-  'QN-16': 'ask',
-  'QN-17': 'ask',
-  'QN-18': 'ask',
-  'QN-19': 'ask',
-  'QN-20': 'ask',
-  'QN-8': 'ask',
 }
 // </generated>
 

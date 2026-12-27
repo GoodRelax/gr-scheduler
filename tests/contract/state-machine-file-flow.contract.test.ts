@@ -9,7 +9,7 @@ import {
   type ScreenSession,
   type SessionEvent,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
-import { NO_EFFECTS } from '../../src/use-case/advance-screen-session/session-step'
+import { NO_EFFECTS } from '../../src/use-case/step-by-table/step-by-table'
 import { branchHolds } from './guard-language'
 import { currentStateFieldOf, readStateMachineView } from './state-machine-manuscript'
 
@@ -105,7 +105,7 @@ const FILE_OPERATION_VALUES: Readonly<Record<string, readonly Loose[]>> = {
   idle: [{}],
   // Spec: OP-15, OP-2
   readingDocumentFile: ['chooser', 'drop', 'reopen', 'baseline', 'handed'].map((openRoute) => ({ openRoute })),
-  awaitingOpenChoice: [{}],
+  awaitingOpenChoice: [{ incomingFile: { fileName: 'next.json', byteLength: 120, documentTitle: null } }],
   awaitingDiscardAnswer: [{}],
   importingDocument: [{}],
   awaitingMergeMapping: [{ mergeCandidates: CANDIDATES, unreadColumns: ['Cost'] }],
@@ -486,7 +486,7 @@ describe('SS-5: screen, notices and gesture events leave the fileFlow region at 
     openedFileName: 'plan.xml',
     droppedTaskNames: ['Task B'],
     missingTaskNames: ['Task M'],
-    currentFileOperationState: { kind: 'awaitingOpenChoice' },
+    currentFileOperationState: { kind: 'awaitingOpenChoice', incomingFile: { fileName: 'next.json', byteLength: 120, documentTitle: null } },
     currentConfirmationState: { kind: 'questionAsked', question: question('QN-5'), owedAction: null },
   })
   const cases = OTHER_REGIONS.flatMap((name) =>
