@@ -877,9 +877,9 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | name | reach | kind | declared in | T-064 | what it is for / its declaration |
 | --- | --- | --- | --- | --- | --- |
 | `AddedAsDifferent` | entry | interface | `src/use-case/import-document/import-document.ts#AddedAsDifferent` | -- | interface AddedAsDifferent |
+| `annotationIdsDroppedByMerge` | entry | function | `src/use-case/import-document/import-document.ts#annotationIdsDroppedByMerge` | PI-10 | 合流で文書に入らない注記（指す先のタスクグループかタスクが文書に入らないので捨てるハイライトボックスとコメントボックス）の id の集合を答える（表 T-032 の `MG-4`）。 |
 | `assignmentKey` | entry | function | `src/use-case/import-document/import-document.ts#assignmentKey` | -- | function assignmentKey(taskUid: number \| undefined, resourceUid: number \| undefined): string |
 | `calendarContentKey` | entry | function | `src/use-case/import-document/import-document.ts#calendarContentKey` | PI-10 | カレンダーの `uid` を除いた中身を表す字を答える —— 表 T-032 の `MG-5` が内容が同じとみなす比べ方である。 |
-| `ConflictChoice` | entry | type | `src/use-case/import-document/import-document.ts#ConflictChoice` | -- | type ConflictChoice = 'overwrite' \| 'keepExisting' \| 'cancelImport' |
 | `CurrentIndex` | entry | interface | `src/use-case/import-document/import-document.ts#CurrentIndex` | -- | interface CurrentIndex |
 | `DroppedReference` | entry | interface | `src/use-case/import-document/import-document.ts#DroppedReference` | -- | interface DroppedReference |
 | `highWaterOf` | entry | function | `src/use-case/import-document/import-document.ts#highWaterOf` | -- | function highWaterOf(current: ScheduleData, incoming: ScheduleData): number |
@@ -901,7 +901,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `NO_SETTINGS` | entry | const | `src/use-case/import-document/import-document.ts#NO_SETTINGS` | -- | const NO_SETTINGS: DocumentSettings = {} |
 | `OpenChoice` | entry | type | `src/use-case/import-document/import-document.ts#OpenChoice` | -- | type OpenChoice = 'replace' \| 'merge' \| 'baseline' |
 | `OriginMatch` | entry | interface | `src/use-case/import-document/import-document.ts#OriginMatch` | -- | interface OriginMatch |
-| `PROFILE_COLUMNS` | entry | const | `src/use-case/import-document/import-document.ts#PROFILE_COLUMNS` | -- | const PROFILE_COLUMNS: readonly { readonly row: string; readonly key: keyof Project }[] = [ |
+| `PROFILE_COLUMNS` | entry | const | `src/use-case/import-document/import-document.ts#PROFILE_COLUMNS` | -- | const PROFILE_COLUMNS: readonly { readonly row: string; readonly key: keyof Project; readonly isTold: boolean }[] = [ |
 | `SourceJudgment` | entry | type | `src/use-case/import-document/import-document.ts#SourceJudgment` | -- | type SourceJudgment = 'sameMaster' \| 'differentMaster' \| 'undecidable' \| 'notJudged' |
 | `TaskMapping` | entry | type | `src/use-case/import-document/import-document.ts#TaskMapping` | -- | type TaskMapping = 'same' \| 'different' |
 | `TaskMappingDecision` | entry | interface | `src/use-case/import-document/import-document.ts#TaskMappingDecision` | -- | interface TaskMappingDecision |
@@ -909,8 +909,11 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `UndoDisposition` | entry | type | `src/use-case/import-document/import-document.ts#UndoDisposition` | -- | type UndoDisposition = 'oneStep' \| 'notUndoable' |
 | `emptyReport` | file only | function | `src/use-case/import-document/import-report.ts#emptyReport` | -- | function emptyReport(choice: OpenChoice, importSequence: number): ImportReport |
 | `isFitToScreenRequired` | file only | function | `src/use-case/import-document/import-report.ts#isFitToScreenRequired` | -- | function isFitToScreenRequired(document: Document): boolean |
-| `mergeReportOf` | file only | function | `src/use-case/import-document/import-report.ts#mergeReportOf` | -- | function mergeReportOf( judged: Pick<ImportReport, 'source' \| 'candidates'>, document: Document, importSequence: number, uids: |
+| `mergeReportOf` | file only | function | `src/use-case/import-document/import-report.ts#mergeReportOf` | -- | function mergeReportOf( judged: Pick<ImportReport, 'source' \| 'candidates' \| 'keptProfileRows'>, document: Document, importSequence: number, uids: |
 | `builtMerge` | file only | function | `src/use-case/import-document/merged-objects.ts#builtMerge` | -- | function builtMerge(input: MergeInput): ImportOutcome |
+| `mergedAnnotations` | file only | function | `src/use-case/import-document/merged-objects.ts#mergedAnnotations` | -- | function mergedAnnotations( current: MergeLists, incoming: MergeLists, taskGroupIds: ReadonlySet<string>, context: { readonly index: CurrentIndex; readonly m... |
+| `mergedTaskGroups` | file only | function | `src/use-case/import-document/merged-objects.ts#mergedTaskGroups` | -- | function mergedTaskGroups(current: MergeLists, incoming: MergeLists): readonly TaskGroup[] |
+| `MergeTally` | file only | interface | `src/use-case/import-document/merged-objects.ts#MergeTally` | -- | interface MergeTally |
 
 ## UndoEdit (PI-11, `src/use-case/undo-edit/undo-edit.ts`)
 
@@ -1670,12 +1673,15 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ConvertedDateTimes` | file only | interface | `src/framework/single-html-shell/document-intake.ts#ConvertedDateTimes` | -- | interface ConvertedDateTimes |
 | `decodedDocument` | file only | function | `src/framework/single-html-shell/document-intake.ts#decodedDocument` | -- | function decodedDocument( format: ExchangeFormat, text: string, current: Document, known: { readonly greatestKnownVersion: string; readonly containerOrder: r... |
 | `DecodedIntake` | file only | interface | `src/framework/single-html-shell/document-intake.ts#DecodedIntake` | -- | interface DecodedIntake |
+| `LandingChoice` | file only | type | `src/framework/single-html-shell/document-intake.ts#LandingChoice` | -- | type LandingChoice = 'replace' \| 'merge' \| 'baseline' |
+| `LandingPlaces` | file only | type | `src/framework/single-html-shell/document-intake.ts#LandingPlaces` | -- | type LandingPlaces = (place: DatePlace, converted: ScheduleData) => boolean |
+| `landingPlacesOf` | file only | function | `src/framework/single-html-shell/document-intake.ts#landingPlacesOf` | -- | function landingPlacesOf(current: ScheduleData, choice: LandingChoice): LandingPlaces |
 | `NOT_OPENABLE_HTML_REASON` | file only | const | `src/framework/single-html-shell/document-intake.ts#NOT_OPENABLE_HTML_REASON` | -- | const NOT_OPENABLE_HTML_REASON: Extract<NoticeReason, 'RS-67'> = 'RS-67' |
 | `RefusedIntake` | file only | interface | `src/framework/single-html-shell/document-intake.ts#RefusedIntake` | -- | interface RefusedIntake |
 | `startupChoiceAsRead` | file only | function | `src/framework/single-html-shell/document-intake.ts#startupChoiceAsRead` | -- | function startupChoiceAsRead<T extends { readonly document: Document }>(choice: T): T |
 | `UnreadableMspdi` | file only | interface | `src/framework/single-html-shell/document-intake.ts#UnreadableMspdi` | -- | interface UnreadableMspdi |
 | `UnusableMspdiValue` | file only | type | `src/framework/single-html-shell/document-intake.ts#UnusableMspdiValue` | -- | type UnusableMspdiValue = NonNullable<Extract<ReturnType<typeof documentFromMspdi>, { readonly ok: false }>['unusableValue']> |
-| `withDateTimesConverted` | file only | function | `src/framework/single-html-shell/document-intake.ts#withDateTimesConverted` | -- | function withDateTimesConverted(incoming: Document, toZone: string, fromMinutes: number): ConvertedDateTimes |
+| `withDateTimesConverted` | file only | function | `src/framework/single-html-shell/document-intake.ts#withDateTimesConverted` | -- | function withDateTimesConverted( incoming: Document, toZone: string, fromMinutes: number, isLanding: LandingPlaces = isEveryPlaceLanding, |
 | `withRunningHyperlinksDropped` | file only | function | `src/framework/single-html-shell/document-intake.ts#withRunningHyperlinksDropped` | -- | function withRunningHyperlinksDropped(scheduleData: ScheduleData): |
 | `withTaskSubtreesDropped` | file only | function | `src/framework/single-html-shell/document-intake.ts#withTaskSubtreesDropped` | -- | function withTaskSubtreesDropped( hands: SettingsLimitsHands, incoming: Document, droppedSeeds: ReadonlySet<number>, ): { readonly document: Document; readon... |
 | `withUnusableDatesDropped` | file only | function | `src/framework/single-html-shell/document-intake.ts#withUnusableDatesDropped` | -- | function withUnusableDatesDropped( hands: SettingsLimitsHands, incoming: Document, verdict: ReturnType<typeof validateImportedDocument>, ): { readonly docume... |
@@ -1687,8 +1693,9 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `OpenedReading` | file only | interface | `src/framework/single-html-shell/document-open-flow.ts#OpenedReading` | -- | interface OpenedReading |
 | `ReadingTally` | file only | interface | `src/framework/single-html-shell/document-open-flow.ts#ReadingTally` | -- | interface ReadingTally |
 | `readingTallyOf` | file only | function | `src/framework/single-html-shell/document-open-flow.ts#readingTallyOf` | -- | function readingTallyOf(outer: DocumentFileFlowHands): ReadingTally |
-| `ReportedCount` | file only | type | `src/framework/single-html-shell/document-open-flow.ts#ReportedCount` | -- | type ReportedCount = ReportedLines['reportedCounts'][number] & { readonly insertedValues?: OffsetDateValueTold } |
+| `ReportedCount` | file only | type | `src/framework/single-html-shell/document-open-flow.ts#ReportedCount` | -- | type ReportedCount = ReportedLines['reportedCounts'][number] & { readonly insertedValues?: InsertedValues } |
 | `ReportedLines` | file only | type | `src/framework/single-html-shell/document-open-flow.ts#ReportedLines` | -- | type ReportedLines = Omit<Extract<SessionEvent, { readonly type: 'documentOpenLanded' }>, 'type' \| 'openedFileName' \| 'openChoice'> |
+| `tellImportReport` | file only | function | `src/framework/single-html-shell/document-open-flow.ts#tellImportReport` | -- | function tellImportReport({ hands, insertValues }: Pick<ReadingTally, 'hands' \| 'insertValues'>, report: ImportReport): void |
 | `tellOpenedReading` | file only | function | `src/framework/single-html-shell/document-open-flow.ts#tellOpenedReading` | -- | function tellOpenedReading(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, reading: OpenedReading, openChoice: OpenChoice): void |
 | `unusableMspdiValueHoldOf` | file only | function | `src/framework/single-html-shell/document-open-flow.ts#unusableMspdiValueHoldOf` | -- | function unusableMspdiValueHoldOf() |
 | `agentHolderOf` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#agentHolderOf` | -- | function agentHolderOf(holder: DocumentHolder, landed: () => void): DocumentHolder |
@@ -1839,6 +1846,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `PAGE_VERSION_QUESTION_ASKED` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#PAGE_VERSION_QUESTION_ASKED` | -- | const PAGE_VERSION_QUESTION_ASKED: SessionEvent = |
 | `PICTURE_COPIED_REASON` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#PICTURE_COPIED_REASON` | -- | const PICTURE_COPIED_REASON: NoticeReason = 'RS-68' |
 | `PROMPT_COPIED_REASON` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#PROMPT_COPIED_REASON` | -- | const PROMPT_COPIED_REASON: NoticeReason = 'RS-65' |
+| `reasonOfImportRefusal` | file only | function | `src/framework/single-html-shell/outcome-notices-and-questions.ts#reasonOfImportRefusal` | -- | function reasonOfImportRefusal(refusal: ImportRefusal): NoticeReason \| null |
 | `reasonOfWriteRefusal` | file only | function | `src/framework/single-html-shell/outcome-notices-and-questions.ts#reasonOfWriteRefusal` | -- | function reasonOfWriteRefusal(refusal: PlanRefusal \| ReplacementRefusal): NoticeReason \| null |
 | `RECOUNTED_PERCENT_COMPLETE_REASON` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#RECOUNTED_PERCENT_COMPLETE_REASON` | -- | const RECOUNTED_PERCENT_COMPLETE_REASON: NoticeReason = 'RS-52' |
 | `RELAY_VERSION_QUESTION_ASKED` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#RELAY_VERSION_QUESTION_ASKED` | -- | const RELAY_VERSION_QUESTION_ASKED: SessionEvent = |
@@ -2130,6 +2138,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `imageToJsonPromptText` | entry | function | `src/adapter/screen-renderer/app-header-items.ts#imageToJsonPromptText` | PI-37 | `IC-115` がコピーする、画像から `GRS JSON` を作るプロンプトの全文を、画面の言語と版で組む。 |
 | `imageToJsonSchemaFile` | entry | function | `src/adapter/screen-renderer/app-header-items.ts#imageToJsonSchemaFile` | PI-37 | `IC-115` の同じ押下でダウンロードに渡す、`GRS JSON` のスキーマのファイル（表 T-024 の `IO-10`）の名と中身を返す。 |
 | `ImportReportLine` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#ImportReportLine` | -- | interface ImportReportLine extends HeadMarked |
+| `InsertedValues` | entry | type | `src/adapter/screen-renderer/notices.ts#InsertedValues` | PI-37 | 型。 |
 | `isCanvasElementShown` | entry | function | `src/adapter/screen-renderer/screen-renderer.ts#isCanvasElementShown` | -- | function isCanvasElementShown(settings: DocumentSettings, key: CanvasElementKey): boolean |
 | `isFilterValueListed` | entry | function | `src/adapter/screen-renderer/table-window.ts#isFilterValueListed` | PI-37 | 列のフィルターの中の検索欄の語が、その項目の語に当たるか（`FR-151` の 表 T-330 の `SV-7`、比べ方は `SV-4`）。 |
 | `isScheduleColorRow` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#isScheduleColorRow` | PI-37 | `SvgRenderer` の `isScheduleColorRow` を、`DomScreenSurface` へ渡すためにコピーせずに公開し直したもの。 |
@@ -2156,6 +2165,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ParentTaskChoice` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#ParentTaskChoice` | -- | interface ParentTaskChoice |
 | `placeOf` | entry | function | `src/adapter/screen-renderer/tool-window-arrangement.ts#placeOf` | PI-37 | 窓から表示を除いた置き場 ⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した） |
 | `placesOf` | entry | function | `src/adapter/screen-renderer/tool-window-arrangement.ts#placesOf` | PI-37 | 次の窓の置き場から、保つ置き場を作る。 |
+| `ProfileItemsTold` | entry | interface | `src/adapter/screen-renderer/notices.ts#ProfileItemsTold` | -- | interface ProfileItemsTold |
 | `PROPERTIES_PANEL_SURFACE` | entry | const | `src/adapter/screen-renderer/tool-window-arrangement.ts#PROPERTIES_PANEL_SURFACE` | PI-37 | プロパティパネルの面の名 ⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した） |
 | `PropertiesPanel` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#PropertiesPanel` | -- | interface PropertiesPanel |
 | `PropertyBadge` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#PropertyBadge` | -- | interface PropertyBadge |
@@ -2325,13 +2335,14 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `linkedWordsOf` | file only | function | `src/adapter/screen-renderer/notices.ts#linkedWordsOf` | -- | function linkedWordsOf(word: string, relayPageAddress: string \| null = null): LinkedWords \| null |
 | `NoticeCallerName` | file only | interface | `src/adapter/screen-renderer/notices.ts#NoticeCallerName` | -- | interface NoticeCallerName |
 | `noticesFromSession` | file only | function | `src/adapter/screen-renderer/notices.ts#noticesFromSession` | -- | function noticesFromSession(session: ScreenSession, readings: ScreenViewReadings): readonly Notice[] |
-| `offsetDateLineNamed` | file only | function | `src/adapter/screen-renderer/notices.ts#offsetDateLineNamed` | -- | function offsetDateLineNamed<T extends { readonly reason: string; readonly count: number \| null; readonly text: string }>( line: T, told: OffsetDateValueTold... |
+| `offsetDateLineNamed` | file only | function | `src/adapter/screen-renderer/notices.ts#offsetDateLineNamed` | -- | function offsetDateLineNamed<T extends ReportLineShape>( line: T, told: OffsetDateValueTold \| null \| undefined, language: DisplayLanguage, ): T |
 | `questionCell` | file only | function | `src/adapter/screen-renderer/notices.ts#questionCell` | -- | function questionCell(row: string, language: DisplayLanguage): string \| undefined |
 | `questionHeadMark` | file only | function | `src/adapter/screen-renderer/notices.ts#questionHeadMark` | -- | function questionHeadMark(language: DisplayLanguage): HeadMarked |
 | `reasonHeadMark` | file only | function | `src/adapter/screen-renderer/notices.ts#reasonHeadMark` | -- | function reasonHeadMark(reason: string, language: DisplayLanguage): HeadMarked |
 | `reasonNextStepLink` | file only | function | `src/adapter/screen-renderer/notices.ts#reasonNextStepLink` | -- | function reasonNextStepLink(reason: string, language: DisplayLanguage, relayPageAddress: string \| null = null): LinkedWords \| null |
 | `reasonsHeadMark` | file only | function | `src/adapter/screen-renderer/notices.ts#reasonsHeadMark` | -- | function reasonsHeadMark(reasons: readonly MarkedReason[], language: DisplayLanguage): HeadMarked |
 | `reasonSurfaceWords` | file only | function | `src/adapter/screen-renderer/notices.ts#reasonSurfaceWords` | -- | function reasonSurfaceWords( reason: string, language: DisplayLanguage, ): { readonly text: string; readonly nextStep: string; readonly dismissText: string } |
+| `reportLineNamed` | file only | function | `src/adapter/screen-renderer/notices.ts#reportLineNamed` | -- | function reportLineNamed<T extends ReportLineShape>( line: T, values: InsertedValues \| null \| undefined, language: DisplayLanguage, ): T |
 | `shownDateTimeOf` | file only | function | `src/adapter/screen-renderer/notices.ts#shownDateTimeOf` | -- | function shownDateTimeOf(stored: string): string |
 | `timeZoneAbbreviationOf` | file only | function | `src/adapter/screen-renderer/notices.ts#timeZoneAbbreviationOf` | -- | function timeZoneAbbreviationOf(key: string, language: DisplayLanguage): string |
 | `timeZoneFieldWord` | file only | function | `src/adapter/screen-renderer/notices.ts#timeZoneFieldWord` | -- | function timeZoneFieldWord(part: string, language: DisplayLanguage): string |
@@ -3281,4 +3292,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の「元に戻す」が戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1433 name(s) leave through a public entry (776 of them published by table T-064), 1573 more are exported by a file and not by its entry.
+Totals: 1435 name(s) leave through a public entry (778 of them published by table T-064), 1582 more are exported by a file and not by its entry.

@@ -7,6 +7,7 @@ import type { Document } from '../../entity/document-model/document/document'
 import { scheduleViolations, withCompletedCustomColors, type ScheduleData } from '../../entity/document-model/schedule/schedule'
 import { editDocument, listsOf, wbsSubtreesOf, withLostLeaderLinesRemoved } from '../../use-case/edit-document/edit-document'
 import { taskUidsWithAnUnusableDate } from '../../use-case/exchange-with-wbs-master/exchange-with-wbs-master'
+import { annotationIdsDroppedByMerge, calendarContentKey } from '../../use-case/import-document/import-document'
 import type { NoticeReason } from '../../use-case/advance-screen-session/advance-screen-session'
 import type { validateImportedDocument } from '../../use-case/validate-imported-document/validate-imported-document'
 import {
@@ -276,16 +277,76 @@ function convertedDatesOf(schedule: ScheduleData, toMinutes: number, fromMinutes
 // Why: each value is converted once, to the time zone of the document it lands in (toZone), from its own offset or else
 // from fromMinutes; a value no conversion reads is left for IV-14 (FR-341). The first told value is the input's first.
 /** @purity pure */
-export function withDateTimesConverted(incoming: Document, toZone: string, fromMinutes: number): ConvertedDateTimes {
+export function withDateTimesConverted(
+  incoming: Document, toZone: string, fromMinutes: number, isLanding: LandingPlaces = isEveryPlaceLanding,
+): ConvertedDateTimes {
   const toMinutes = zoneClockOf(toZone).offsetMinutes
   const found = convertedDatesOf(incoming.scheduleData, toMinutes, fromMinutes)
   if (found.length === 0) return { document: incoming, count: 0, told: null, zoneConverted: 0 }
   const scheduleData = structuredClone(incoming.scheduleData)
   for (const one of convertedDatesOf(scheduleData, toMinutes, fromMinutes)) (one.row as Record<string, unknown>)[one.place.column] = one.converted
-  const told = found.filter((one) => one.isTold)
+  const entering = found.filter((one) => isLanding(one.place, scheduleData))
+  const told = entering.filter((one) => one.isTold)
   const first = told[0]
   const value = first === undefined ? null : { place: first.place, value: first.value, converted: first.converted, zone: toZone, fromZone: null }
-  return { document: { ...incoming, scheduleData }, count: told.length, told: value, zoneConverted: found.length - told.length }
+  return { document: { ...incoming, scheduleData }, count: told.length, told: value, zoneConverted: entering.length - told.length }
+}
+
+/** @purity pure */
+function isEveryPlaceLanding(): boolean {
+  return true
+}
+
+export type LandingChoice = 'replace' | 'merge' | 'baseline'
+
+// Why: asked with the converted schedule data, as the import compares a calendar by its converted content (MG-5).
+export type LandingPlaces = (place: DatePlace, converted: ScheduleData) => boolean
+
+const PROFILE_DATE_COLUMNS: ReadonlySet<string> = new Set(['creationDate', 'startDate'])
+
+const BASELINE_DATE_COLUMNS: ReadonlySet<string> = new Set(DATE_COLUMNS.BaselineTask)
+
+const ANNOTATION_AT = /^\/scheduleData\/(commentBoxes|highlightBoxes)\/(\d+)\//
+
+const CALENDAR_AT = /^\/scheduleData\/calendars\/(\d+)\//
+
+// Spec: RS-112, RS-113, MG-4, MG-5, MG-12, OP-9, FR-015
+// Why: RS-112 and RS-113 count, and RS-112 names, only a value that enters the document; a merge keeps the open project's dates, statusDate,
+// baseline, annotations of a shared id or of no place and a calendar of held content; an overlay takes only a held task's start and finish.
+/** @purity pure */
+export function landingPlacesOf(current: ScheduleData, choice: LandingChoice): LandingPlaces {
+  if (choice === 'replace') return isEveryPlaceLanding
+  const taskUids = new Set((current.tasks ?? []).map((task) => task.uid))
+  const project: Readonly<Record<string, unknown>> = { ...current.project }
+  const heldIds = {
+    commentBoxes: new Set((current.commentBoxes ?? []).map((box) => box.id)),
+    highlightBoxes: new Set((current.highlightBoxes ?? []).map((box) => box.id)),
+  }
+  const calendarKeys = new Set((current.calendars ?? []).map(calendarContentKey))
+  const droppedOf = new WeakMap<ScheduleData, ReadonlySet<string>>()
+  /** @purity pure */
+  const isDropped = (id: string, converted: ScheduleData): boolean => {
+    const known = droppedOf.get(converted) ?? annotationIdsDroppedByMerge(current, converted)
+    droppedOf.set(converted, known)
+    return known.has(id)
+  }
+  /** @purity pure */
+  const isTaskPlace = (place: DatePlace): boolean => place.entity === 'task' || place.entity === 'milestone'
+  /** @purity pure */
+  const isOverlaid = (place: DatePlace): boolean => isTaskPlace(place) && taskUids.has(place.uid ?? Number.NaN) && BASELINE_DATE_COLUMNS.has(place.column)
+  return /** @purity pure */ (place, converted) => {
+    if (choice === 'baseline') return isOverlaid(place)
+    if (place.entity === 'baselineTask') return false
+    if (place.entity === 'project') return PROFILE_DATE_COLUMNS.has(place.column) && (project[place.column] ?? '') === ''
+    const calendar = CALENDAR_AT.exec(place.at)
+    const held = calendar === null ? undefined : converted.calendars?.[Number(calendar[1])]
+    if (held !== undefined) return !calendarKeys.has(calendarContentKey(held))
+    const listed = ANNOTATION_AT.exec(place.at)
+    if (listed === null) return true
+    const list = listed[1] as keyof typeof heldIds
+    const box = converted[list]?.[Number(listed[2])]
+    return box === undefined || !(heldIds[list].has(box.id) || isDropped(box.id, converted))
+  }
 }
 
 // Spec: IMPS-764, IMPS-2110, BT-1

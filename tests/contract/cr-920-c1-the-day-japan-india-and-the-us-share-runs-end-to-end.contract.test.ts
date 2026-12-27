@@ -160,16 +160,16 @@ describe('IMPS-764: the same moment through every entrance gives the one value',
   })
 })
 
-// Why: a merged file leaves out the project startDate and creationDate, which are not its real shape: a profile that differs
-// asks the question of MG-4, and the shell drops such a merge silently until OPQ-25 is designed; give them back then.
+// Why: a document made apart, in its real shape: its own project name and creation, and the start date the template writes.
+// Since CR-924 a merge keeps the open document's profile (MG-4) and tells the name with RS-115.
 /** @purity pure */
-function profileless(document: Document): Document {
-  const { startDate: _start, creationDate: _created, ...project } = document.scheduleData.project ?? {}
+function madeApart(document: Document, name: string): Document {
+  const project = { ...document.scheduleData.project, name, creationDate: '2026-12-20T08:00:00' }
   return { ...document, scheduleData: { ...document.scheduleData, project } }
 }
 
 // Why: the US team writes its results in its own time (UTC-08:00), with no offset on any value.
-const usFile = (tasks: readonly Partial<Task>[]): Document => profileless(documentIn('-08:00', 'US results', tasks, THERE_TASK_GROUP))
+const usFile = (tasks: readonly Partial<Task>[]): Document => madeApart(documentIn('-08:00', 'US results', tasks, THERE_TASK_GROUP), 'US results')
 
 const usResults = (): Document => usFile([
   { uid: 11, name: 'Integration Test', start: '2027-01-12T09:00:00', finish: '2027-01-12T17:00:00' },
@@ -177,6 +177,7 @@ const usResults = (): Document => usFile([
 ])
 
 const RS_113_JA = '取り込んだ文書の時刻を、UTC-08:00 から、開いている文書のタイムゾーン（UTC+09:00）の時刻に直しました'
+const RS_115_NAME_JA = '取り込んだ文書と値が違っていた プロジェクト名 は、開いている文書の値のままにしました'
 const UNDO = keyOfRow('SK-6')
 
 describe('MG-15 end to end: the US results merged into the Japan plan land in Japan time', () => {
@@ -189,6 +190,8 @@ describe('MG-15 end to end: the US results merged into the Japan plan land in Ja
     expect(taskNamed(built, 'Fix')?.start, 'the current document is not converted').toBe('2027-01-13T09:00:00')
     expect(told).toContain(RS_113_JA)
     expect(told, 'no value had an offset or a fraction, so RS-112 counts none').not.toContain('時差か小数秒の付いた日時')
+    expect(built.loop.document().scheduleData.project?.name, 'MG-4: the open document keeps its name').toBe(japan().scheduleData.project?.name)
+    expect(told, 'MG-4: the name differed, the start date was the same day and the creation is not told').toContain(RS_115_NAME_JA)
   })
 
   it('Undo takes the merge back, converted values and all, in one step', async () => {
@@ -239,15 +242,14 @@ describe('MG-15 for MSPDI: a merged MSPDI holds no time zone, so its values read
     vi.spyOn(Date.prototype, 'getTimezoneOffset').mockReturnValue(-540)
     try {
       const built = await shellStage({ document: documentIn('+05:30', 'India plan', [{ name: 'Fix', start: '2027-01-13T09:00:00', finish: '2027-01-15T18:00:00' }]) })
-      // Why: the Name and StartDate are left out, which is not the real shape: a profile that differs asks the question of MG-4,
-      // and the shell drops such a merge silently until OPQ-25 is designed; give them back then.
+      // Why: the MSPDI keeps its own Name and StartDate; since CR-924 the merge lands keeping the open document's (MG-4).
       const xml = mspdiText({ tasks: mspdiTask(31, '2027-01-04T09:00:00', '2027-01-04T17:00:00') + mspdiTask(32, '2027-01-04T09:00:00+09:00', '2027-01-04T17:00:00') })
-        .replace('<Name>Side times</Name>', '').replace('<StartDate>2026-04-06T08:00:00</StartDate>', '')
       const told = await takenIn(built, 'master.xml', new TextEncoder().encode(xml), 'IC-72')
       const startOf = (uid: number) => built.loop.document().scheduleData.tasks?.find((one) => one.name === `M${uid}`)?.start
       expect([startOf(31), startOf(32)]).toEqual(['2027-01-04T09:00:00', '2027-01-04T05:30:00'])
       expect(told).toContain('時差か小数秒の付いた日時 1 個を、文書のタイムゾーン（UTC+05:30）の時刻に直しました')
       expect(told).not.toContain('取り込んだ文書の時刻を')
+      expect(told, 'MG-4: the MSPDI Name and StartDate differ, and the open document keeps its own').toMatch(/取り込んだ文書と値が違っていた プロジェクト名、プロジェクト開始 は/)
     } finally {
       vi.restoreAllMocks()
     }
@@ -340,6 +342,7 @@ describe('IMPS-764: a settings day and a Column Filter day with an offset open w
 })
 
 describe('MG-15: a merge whose values all carry offsets converts them from their offsets and tells no RS-113', () => {
+  // Why: the US project dates convert too, but the open document keeps its own, so RS-112 and RS-113 count none of them (CR-924).
   it('Probe +05:30 runs 12:30 to 20:30 in Japan, RS-112 counts 2 and RS-113 is not listed', async () => {
     const built = await shellStage({ document: japan() })
     const file = usFile([{ uid: 11, name: 'Probe', start: '2027-01-12T09:00:00+05:30', finish: '2027-01-12T17:00:00+05:30' }])
@@ -414,7 +417,7 @@ describe('IMPS-764 with FR-341: a converted value is judged where it lands', () 
 
 describe('IMPS-764 with RS-50: a value the merge pushes out of the range by the second time zone drops its task', () => {
   const pacific = (): Document => documentIn('+13:00', 'Pacific plan', [{ name: 'Fix', start: '2027-01-13T09:00:00', finish: '2027-01-15T18:00:00' }])
-  const farFile = (tasks: readonly Partial<Task>[]): Document => profileless(documentIn('-12:00', 'Far plan', tasks, THERE_TASK_GROUP))
+  const farFile = (tasks: readonly Partial<Task>[]): Document => madeApart(documentIn('-12:00', 'Far plan', tasks, THERE_TASK_GROUP), 'Far plan')
 
   it('Late, finishing 2149-12-31 20:00 at UTC-12:00, would end 2150-01-01 21:00 at UTC+13:00, so Late drops and Near lands', async () => {
     const built = await shellStage({ document: pacific() })

@@ -296,7 +296,7 @@ describe(`FR-019: ${MERGE_MAPS}`, () => {
     isValidationPassed: true,
     isAnotherOpenInProgress: false,
     isUnsavedEditsDiscardConfirmed: true,
-    merge: { mapping: { kind: mapping }, profileConflict: 'keepExisting', settingsConflict: 'keepExisting' },
+    merge: { mapping: { kind: mapping } },
     defaultSettings: structuredClone(DEFAULTS) as never,
     importSessionId: 'cr-777-session',
   })

@@ -104,7 +104,7 @@ import {
 import { NOT_NEWER, tellOpenedReading, unusableMspdiValueHoldOf, type OpenedReading } from './document-open-flow'
 import type { HeldViewPlace } from './view-place'
 import { writePageLog } from './page-log'
-import { convertedAsLanding, convertedWithinRange, readingTallyOf, type ReadingTally, type ReportedLines } from './document-open-flow'
+import { convertedAsLanding, convertedWithinRange, readingTallyOf, tellImportReport, type ReadingTally, type ReportedLines } from './document-open-flow'
 import startupTemplateManifest from './startup-template-manifest.json'
 
 export const EMBEDDED_DOCUMENT_ELEMENT_ID = 'embedded-document'
@@ -140,12 +140,6 @@ const SETTINGS_CLAMPED_REASON: NoticeReason = 'RS-51'
 const PERCENT_COMPLETE_RECOUNTED_REASON: NoticeReason = 'RS-52'
 
 const DUPLICATE_LEAVES_REASON: NoticeReason = 'RS-60'
-
-const OVERLAY_NOT_DRAWN_REASON: NoticeReason = 'RS-16'
-
-const MERGE_OVERWROTE_REASON: NoticeReason = 'RS-71'
-
-const MERGE_KEPT_REASON: NoticeReason = 'RS-72'
 
 const READING_BROKE_REASON: NoticeReason = 'RS-75'
 
@@ -655,8 +649,6 @@ function handedReadingOf(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, hand
   }
 }
 
-type ImportReport = Extract<ReturnType<typeof importDocument>, { readonly ok: true }>['report']
-
 /** @purity non-pure */
 function landOpenedDocument(
   hands: DocumentFileFlowHands,
@@ -667,19 +659,6 @@ function landOpenedDocument(
 ): void {
   hands.sendFromFlow({ type: 'documentOpenLanded', ...names, openedFileName, openChoice })
   tellOpenedReading(hands, newer, openChoice)
-}
-
-// Spec: MG-14, RS-71, RS-72, OP-15, RS-16, IMPS-1457
-// Why: a zero count tells nothing (MG-14); an overlay or a replacement is no merge.
-/** @purity non-pure */
-function tellImportReport(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, report: ImportReport): void {
-  const notDrawn = report.baselineTaskUidsNotDrawn.length
-  if (report.choice === 'baseline' && notDrawn > 0) hands.raiseNotice(OVERLAY_NOT_DRAWN_REASON, notDrawn)
-  if (report.choice !== 'merge') return
-  const overwritten = report.overwrittenTaskUids.length
-  if (overwritten > 0) hands.raiseNotice(MERGE_OVERWROTE_REASON, overwritten)
-  const kept = report.taskUidsOnlyInCurrent.length
-  if (kept > 0) hands.raiseNotice(MERGE_KEPT_REASON, kept)
 }
 
 // Spec: MG-14, OP-15, T-290
@@ -693,7 +672,7 @@ function landImportedDocument(
 ): void {
   const outcome = importDocument(request)
   const report = outcome.ok ? outcome.report : null
-  if (report !== null) tellImportReport(reading.hands, report)
+  if (report !== null) tellImportReport(reading, report)
   const missingTaskNames = missingTaskNamesOf(request.current, report)
   const lines = { droppedTaskNames, missingTaskNames, exceptionDaysWithUnreadTimes: [], reportedCounts: reading.counted() }
   landOpenedDocument(reading.hands, lines, request.choice, newer)
@@ -815,7 +794,7 @@ export async function openDocumentIntoHold(
     if (replaced) tellOpenedCalendar(hands, converted)
     return replaced
   }
-  // Unimplemented: OPQ-25
+  // Spec: MG-4, MG-12
   let mergeAnswers: MergeChoices | null = null
   const asked =
     choice === 'merge' ? importDocument({ ...importing, choice, current: hands.readHeld().document }) : null
@@ -823,7 +802,7 @@ export async function openDocumentIntoHold(
     const mapping = await flow.askWhichFileToTakeFrom(asked.refusal.candidates.map(mergeCandidateLineOf))
     if (mapping === null) return false
     if (mapping.kind === 'cancelImport') return false
-    mergeAnswers = { mapping, profileConflict: null, settingsConflict: null }
+    mergeAnswers = { mapping }
   }
 
   // Trap: read again here, not current, which predates the waits.
@@ -851,7 +830,8 @@ function landMergedDocument(
     tellImportRefusals(outer, within.refusals)
     return false
   }
-  const request = { ...asked, incoming: within.document }
+  const incomingStartDateAsWritten = asked.incoming.scheduleData.project?.startDate
+  const request = { ...asked, incoming: within.document, ...(incomingStartDateAsWritten === undefined ? {} : { incomingStartDateAsWritten }) }
   const { current: _current, ...importing } = request
   const landed = reading.hands.replaceHeldDocument({
     row: 'RD-3',

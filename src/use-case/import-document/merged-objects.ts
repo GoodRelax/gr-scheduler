@@ -66,12 +66,11 @@ interface MergeInput {
   readonly plans: ReadonlyMap<number, IncomingPlan>
   readonly candidates: readonly MergeCandidate[]
   readonly decided: ReadonlyMap<number, TaskMapping>
-  readonly profileRows: readonly string[]
-  readonly isSettingsConflicted: boolean
+  readonly keptProfileRows: readonly string[]
 }
 
 // Why: one high-water mark moves through every step of a merge, so each step hands it on.
-interface MergeTally {
+export interface MergeTally {
   highWater: number
   readonly dropped: DroppedReference[]
 }
@@ -309,7 +308,7 @@ function mergedLeaderTarget(
 
 // Spec: T-032, FR-019, IV-2
 /** @purity pure */
-function mergedAnnotations(
+export function mergedAnnotations(
   current: MergeLists,
   incoming: MergeLists,
   taskGroupIds: ReadonlySet<string>,
@@ -341,7 +340,7 @@ function mergedAnnotations(
 }
 
 /** @purity pure */
-function mergedTaskGroups(current: MergeLists, incoming: MergeLists): readonly TaskGroup[] {
+export function mergedTaskGroups(current: MergeLists, incoming: MergeLists): readonly TaskGroup[] {
   const taskGroups: TaskGroup[] = [...current.taskGroups]
   const taskGroupIds = new Set(current.taskGroups.map((group) => group.id))
   for (const group of incoming.taskGroups) {
@@ -376,11 +375,7 @@ function untouchedTaskReport(
 // Spec: MG-12
 /** @purity pure */
 function mergedDocumentSettingsOf(input: MergeInput): DocumentSettings {
-  const { request, answers } = input
-  const settings = request.current.documentSettings ?? NO_SETTINGS
-  return input.isSettingsConflicted && answers.settingsConflict === 'overwrite'
-    ? { ...settings, ...request.incoming.documentSettings }
-    : settings
+  return input.request.current.documentSettings ?? NO_SETTINGS
 }
 
 // Spec: T-032, MG-5, MG-8, MG-13, MG-8a, IMPS-902
@@ -412,7 +407,7 @@ export function builtMerge(input: MergeInput): ImportOutcome {
   const documentSettings = mergedDocumentSettingsOf(input)
 
   const parts: Partial<ScheduleData> = {
-    project: mergedProject(input, current.project, incoming.project),
+    project: mergedProject(current.project, incoming.project),
     calendars,
     tasks: [...tasks.values()],
     resources,
@@ -443,17 +438,17 @@ function withoutEmptyLists(data: ScheduleData): ScheduleData {
 
 // Spec: MG-4, MG-9, MG-13, T-224
 /** @purity pure */
-function mergedProject(input: MergeInput, current: Project, incoming: Project): Project {
-  const conflicting = new Set(input.profileRows)
-  const overwrite = input.answers.profileConflict === 'overwrite'
-
+function mergedProject(current: Project, incoming: Project): Project {
   const held: Record<string, unknown> = { ...current }
   for (const column of PROFILE_COLUMNS) {
-    const mine = current[column.key]
-    const theirs = incoming[column.key]
-    const value = conflicting.has(column.row) ? (overwrite ? theirs : mine) : (mine ?? theirs)
+    const value = heldValue(current[column.key]) ?? heldValue(incoming[column.key]) ?? current[column.key]
     if (value === undefined) delete held[column.key]
     else held[column.key] = value
   }
   return held as Project
+}
+
+/** @purity pure */
+function heldValue<T>(value: T | undefined): T | undefined {
+  return value === '' ? undefined : value
 }
