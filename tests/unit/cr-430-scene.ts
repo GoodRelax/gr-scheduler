@@ -106,7 +106,7 @@ type Settings = Parameters<typeof layoutFromSchedule>[1]
 type Schedule = Parameters<typeof layoutFromSchedule>[0]
 type Environment = Parameters<typeof regionsFromScreen>[0]
 
-export const ENVIRONMENT = { width: 2400, height: 900, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 } as Environment
+export const ENVIRONMENT = { width: 2400, height: 900, appHeaderHeight: 56, scrollbarThickness: 8, propertiesPanelWidthPx: 0 } as Environment
 
 const isPlainObject = (value: unknown): value is Loose =>
   value !== null && typeof value === 'object' && !Array.isArray(value)

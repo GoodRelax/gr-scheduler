@@ -44,8 +44,8 @@ export function paletteFollow(input: PointerInput, context: InputContext): Trans
 function scrollGearing(context: InputContext, axis: ScrollbarAxis): number {
   const area = context.regions.taskGroupLanes
   const scrollTrack = axis === 'horizontal' ? area.width : area.height
-  const heldWidth = context.pressed?.horizontalWholeAtPress?.width ?? context.layout.contentWidth
-  const heldHeight = context.pressed?.verticalWholeAtPress?.height ?? context.layout.contentHeight
+  const heldWidth = context.pressed?.horizontalScrollExtentAtPress?.width ?? context.layout.contentWidth
+  const heldHeight = context.pressed?.verticalScrollExtentAtPress?.height ?? context.layout.contentHeight
   const whole = axis === 'horizontal' ? heldWidth : heldHeight
   if (!(scrollTrack > 0) || !(whole > scrollTrack)) return 0
   return whole / scrollTrack
@@ -74,7 +74,7 @@ function travelInside(offset: number, room: number, travel: number): number {
 /** @purity pure */
 function travelInsideHeldWidth(context: InputContext, dx: number): number {
   const area = context.regions.taskGroupLanes
-  const whole = context.pressed?.horizontalWholeAtPress
+  const whole = context.pressed?.horizontalScrollExtentAtPress
   const contentX0 = context.layout.contentX0
   if (whole === undefined || contentX0 === null) return dx
   return travelInside(area.x - (contentX0 - whole.fromContentX0), whole.width - area.width, dx)
@@ -84,7 +84,7 @@ function travelInsideHeldWidth(context: InputContext, dx: number): number {
 /** @purity pure */
 function travelInsideHeldHeight(context: InputContext, dy: number): number {
   const area = context.regions.taskGroupLanes
-  const whole = context.pressed?.verticalWholeAtPress
+  const whole = context.pressed?.verticalScrollExtentAtPress
   const scrollTop = context.layout.scrollAreaY ?? area.y
   const first = context.layout.taskGroups.find((taskGroup) => taskGroup.isPinned !== true)
   if (whole === undefined || first === undefined) return dy
@@ -132,9 +132,9 @@ export function screenEventFromPanelDivider(
 ): ScreenValuesEvent | null {
   const traveled = release.x - press.at.x
   if (traveled === 0) return null
-  const drawnAtPress = press.propertyPanelWidthAtPress ?? context.regions.propertiesPanel.width
-  const propertyPanelWidth = Math.max(NOT_STORED_PROPERTIES_PANEL_FLOOR['S-248'], drawnAtPress - traveled)
-  return { type: 'propertyPanelWidthSettled', propertyPanelWidth }
+  const drawnAtPress = press.propertiesPanelWidthPxAtPress ?? context.regions.propertiesPanel.width
+  const propertiesPanelWidthPx = Math.max(NOT_STORED_PROPERTIES_PANEL_FLOOR['S-248'], drawnAtPress - traveled)
+  return { type: 'propertiesPanelWidthPxSettled', propertiesPanelWidthPx }
 }
 
 /** @purity pure */

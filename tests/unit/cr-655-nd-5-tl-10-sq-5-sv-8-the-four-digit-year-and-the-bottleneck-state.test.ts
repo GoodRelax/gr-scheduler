@@ -63,7 +63,7 @@ const READER: DayReader = {
     throw new Error('these labels are drawn without time of day')
   },
 }
-const SETTINGS = { truncateUnits: 200 } as unknown as DrawnSettings
+const SETTINGS = { truncateWidthInHalfWidthChars: 200 } as unknown as DrawnSettings
 
 const at = (day: string): string => `${day}T08:00:00`
 const until = (day: string): string => `${day}T17:00:00`

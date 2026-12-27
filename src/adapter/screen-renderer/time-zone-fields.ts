@@ -16,8 +16,8 @@ import {
   standardTimeZoneKeyOf,
   timeZoneKeyOf,
   utcOffsetOfKey,
-  viewRegionOf,
-  type InstantOnSide,
+  viewTimeZoneInEffectOf,
+  type ReadInstantOnSide,
   type ScheduleData,
 } from '../../entity/document-model/schedule/schedule'
 import { clockTextOf, planDateText } from '../../entity/layout-engine/schedule-layout/schedule-layout'
@@ -57,7 +57,7 @@ const TIME_SHIFT_ENTRY_KEY = { holder: 'timeShift', column: 'entry' } as const
 // Why: the read-out is drawn pre-line (MH-3), so a line break starts the example on its own line.
 export const READOUT_LINE_BREAK = '\n'
 
-const CHOSEN_REGION_KEY = { holder: 'baseTimeZoneDraft', column: 'chosenRegion' } as const
+const CHOSEN_REGION_KEY = { holder: 'scheduleDataTimeZoneDraft', column: 'chosenRegion' } as const
 
 type BaseChangeWay = 'keepGlobalTime' | 'keepLocalTime'
 
@@ -68,7 +68,7 @@ const BASE_CHANGE_HINTS: Readonly<Record<BaseChangeWay, string>> = {
 
 const BASE_CHANGE_WAYS: readonly BaseChangeWay[] = ['keepGlobalTime', 'keepLocalTime']
 
-const BASE_CHANGE_CANCEL_KEY = { holder: 'baseTimeZoneDraft', column: 'cancel' } as const
+const BASE_CHANGE_CANCEL_KEY = { holder: 'scheduleDataTimeZoneDraft', column: 'cancel' } as const
 
 const DISPLAY_TIME_ZONE_SLOTS = [0, 1, 2, 3] as const
 
@@ -93,14 +93,14 @@ function twoLineChoice(lines: readonly (readonly [string, string])[], leading: r
   return {
     choices: choiceLines.map(([head, place]) => (place === '' ? head : `${head} ${place}`)),
     choiceLines,
-    widthInFontSizes: widthOf('', choiceLines.map(([head]) => head), SETTINGS_CONSTANTS.labelCoef),
+    widthInFontSizes: widthOf('', choiceLines.map(([head]) => head), SETTINGS_CONSTANTS.halfWidthCharWidthOfFont),
   }
 }
 
 // Spec: FO-14, FR-156, T-280
 /** @purity pure */
 function draftedBaseOf(screen: ScreenSession['screen']): string | null {
-  const state = screen.currentBaseTimeZoneDraftState
+  const state = screen.currentScheduleDataTimeZoneDraftState
   return state.kind === 'drafted' ? state.chosenRegion : null
 }
 
@@ -112,7 +112,7 @@ function changeDateTimeOf(instant: number, key: string, language: DisplayLanguag
 }
 
 /** @purity pure */
-function answeredReaderOf(schedule: ScheduleData, chosen: string, way: BaseChangeWay): InstantOnSide {
+function answeredReaderOf(schedule: ScheduleData, chosen: string, way: BaseChangeWay): ReadInstantOnSide {
   if (way === 'keepGlobalTime') return shownInstantReader(schedule, fixedViewOf(chosen))
   const utcOffset = utcOffsetOfKey(chosen)
   const moved: ScheduleData = utcOffset === null ? schedule : { ...schedule, scheduleDataTimeZone: { utcOffset } }
@@ -165,7 +165,7 @@ function wordsLine(words: string): PropertyControl {
 /** @purity pure */
 function answerControl(key: PropertyFieldKey, word: string, hint: string | null): PropertyControl {
   return {
-    ...settingsControl(key, 'text', '', widthOf(word, null, SETTINGS_CONSTANTS.labelCoef)),
+    ...settingsControl(key, 'text', '', widthOf(word, null, SETTINGS_CONSTANTS.halfWidthCharWidthOfFont)),
     press: word,
     isOwnLine: true,
     ...(hint === null ? {} : { hint }),
@@ -178,7 +178,7 @@ function answerControl(key: PropertyFieldKey, word: string, hint: string | null)
 function baseChangeAnswers(schedule: ScheduleData, shownBase: string, chosen: string, language: DisplayLanguage): readonly PropertyControl[] {
   const answers = BASE_CHANGE_WAYS.flatMap(/** @purity semi-pure-immutable */ (way) => {
     const lines = beforeAfterLines(schedule, shownBase, chosen, way, language)
-    const key = { holder: 'baseTimeZoneDraft', column: way } as const
+    const key = { holder: 'scheduleDataTimeZoneDraft', column: way } as const
     const answer = answerControl(key, timeZoneFieldWord(way, language), timeZoneFieldWord(BASE_CHANGE_HINTS[way], language))
     return lines === '' ? [answer] : [answer, wordsLine(lines)]
   })
@@ -198,7 +198,7 @@ export function baseTimeZoneField(
   language: DisplayLanguage,
 ): PropertyField {
   const column = VIEW_TIME_ZONE_KEY.column
-  const shownBase = viewRegionOf(dataZoneKeyOf(schedule), settings.viewTimeZone)
+  const shownBase = viewTimeZoneInEffectOf(dataZoneKeyOf(schedule), settings.viewTimeZone)
   const drafted = draftedBaseOf(screen)
   const listed = twoLineChoice(timeZoneChoiceLines(STANDARD_TIME_ZONE_KEYS, language), [])
   const chooser = {
@@ -259,9 +259,9 @@ export function timeShiftField(screen: ScreenSession['screen'], language: Displa
     isEditable: true,
     unit,
     controls: [
-      { ...settingsControl(TIME_SHIFT_KEY, 'text', amount, widthOf(unit, null, SETTINGS_CONSTANTS.labelCoef)), hint: iconHint(TIME_SHIFT_ENTRY, language) },
+      { ...settingsControl(TIME_SHIFT_KEY, 'text', amount, widthOf(unit, null, SETTINGS_CONSTANTS.halfWidthCharWidthOfFont)), hint: iconHint(TIME_SHIFT_ENTRY, language) },
       {
-        ...settingsControl(TIME_SHIFT_ENTRY_KEY, 'text', '', widthOf(entryWord, null, SETTINGS_CONSTANTS.labelCoef)),
+        ...settingsControl(TIME_SHIFT_ENTRY_KEY, 'text', '', widthOf(entryWord, null, SETTINGS_CONSTANTS.halfWidthCharWidthOfFont)),
         press: entryWord,
         hint: iconHint(TIME_SHIFT_ENTRY, language),
         ...(held.kind === 'amountHeld' ? {} : DISABLED_ENTRY),

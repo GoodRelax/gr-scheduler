@@ -289,7 +289,7 @@ function bench(): Bench {
     },
     view,
     width: () => loop.current()?.regions.propertiesPanel.width ?? Number.NaN,
-    isWidthStored: () => Object.prototype.hasOwnProperty.call(loop.document().documentSettings, 'propertyPanelWidth'),
+    isWidthStored: () => Object.prototype.hasOwnProperty.call(loop.document().documentSettings, 'propertiesPanelWidthPx'),
   }
 }
 

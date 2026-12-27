@@ -14,9 +14,9 @@ import {
   minutesPerWorkingDayOf,
   sideOfTaskColumn,
   taskByUid,
-  parentTaskResolutionsOf,
+  statedOrDerivedParentsOf,
   workingCalendarOf,
-  type InstantOnSide,
+  type ReadInstantOnSide,
   type ScheduleData,
   type Task,
 } from '../../entity/document-model/schedule/schedule'
@@ -87,9 +87,9 @@ function linkedEndsText(schedule: ScheduleData, task: Task, column: string, lang
     .join(LINE_BREAK)
 }
 
-// Trap: assumes TaskVisual has no date column; textOfItem would write a new one raw.
+// Trap: assumes TaskStyle has no date column; textOfItem would write a new one raw.
 /** @purity pure */
-function textOfTaskColumn(schedule: ScheduleData, task: Task, column: string, inTime: InstantOnSide | null): string {
+function textOfTaskColumn(schedule: ScheduleData, task: Task, column: string, inTime: ReadInstantOnSide | null): string {
   if (column === ACTUAL_LENGTH_ITEM) return textOfActualLength(schedule, task, inTime)
   const dateColumn = DATE_COLUMNS.Task.find((one) => one === column)
   if (dateColumn === undefined) return textOfValue(panelValueOf('Task', column, task))
@@ -99,7 +99,7 @@ function textOfTaskColumn(schedule: ScheduleData, task: Task, column: string, in
 
 // Spec: PR-5
 /** @purity pure */
-function textOfActualLength(schedule: ScheduleData, task: Task, inTime: InstantOnSide | null): string {
+function textOfActualLength(schedule: ScheduleData, task: Task, inTime: ReadInstantOnSide | null): string {
   if (inTime !== null) return actualLengthTextInTime(schedule, task)
   const start = startSideDayOf(task, task.actualStart)
   const lastDay = actualLastDay(task)
@@ -181,7 +181,7 @@ interface ParentShown {
 function parentShownOf(schedule: ScheduleData, task: Task, language: DisplayLanguage): ParentShown {
   const stated = task.parentTaskUid === undefined ? null : taskByUid(schedule, task.parentTaskUid)
   if (stated !== null) return { text: linkedNameOf(stated), link: { taskUid: stated.uid, canUnlink: true } }
-  const resolution = parentTaskResolutionsOf({ scheduleData: schedule }, task.uid).get(task.uid)
+  const resolution = statedOrDerivedParentsOf({ scheduleData: schedule }, task.uid).get(task.uid)
   const word = (part: string): string | null => PROPERTY_FIELD_WORDS.get(part)?.[language] ?? null
   const derived = resolution?.kind === 'derived' ? taskByUid(schedule, resolution.parentUid) : null
   if (derived !== null) {
@@ -305,25 +305,25 @@ function controlsOfItem(
   schedule: ScheduleData,
   task: Task,
   item: TaskPropertyItem,
-  labelCoef: number,
+  halfWidthCharWidthOfFont: number,
   language: DisplayLanguage,
-  inTime: InstantOnSide | null,
+  inTime: ReadInstantOnSide | null,
 ): readonly PropertyControl[] {
   if (READ_ONLY_ROWS.includes(item.row) || item.heldBy === 'derived') return []
   if (item.heldBy === 'assignment') return assigneeControls(schedule, task.uid, language)
 
-  const entity: PanelEntity = item.heldBy === 'task' ? 'Task' : 'TaskVisual'
+  const entity: PanelEntity = item.heldBy === 'task' ? 'Task' : 'TaskStyle'
 
   return drawnColumnsOf<string>(item).map(/** @purity pure */ (column) => {
     const key: PropertyFieldKey =
       item.heldBy === 'task'
         ? { holder: 'task', uid: task.uid, column }
-        : { holder: 'taskVisual', uid: task.uid, column }
+        : { holder: 'taskStyle', uid: task.uid, column }
     const text =
       item.heldBy === 'task'
         ? textOfTaskColumn(schedule, task, column, inTime)
-        : textOfValue(panelValueOf('TaskVisual', column, task))
-    const control = controlOf(key, entity, column, text, labelCoef)
+        : textOfValue(panelValueOf('TaskStyle', column, task))
+    const control = controlOf(key, entity, column, text, halfWidthCharWidthOfFont)
     return inTime !== null ? controlInTime(control, column) : control
   })
 }
@@ -334,13 +334,13 @@ function textOfItem(
   task: Task,
   item: TaskPropertyItem,
   language: DisplayLanguage,
-  inTime: InstantOnSide | null,
+  inTime: ReadInstantOnSide | null,
 ): string {
   switch (item.heldBy) {
     case 'task':
       return drawnColumnsOf(item).map((column) => textOfTaskColumn(schedule, task, column, inTime)).join(PART_SEPARATOR)
-    case 'taskVisual':
-      return item.columns.map((column) => textOfValue(panelValueOf('TaskVisual', column, task))).join(PART_SEPARATOR)
+    case 'taskStyle':
+      return item.columns.map((column) => textOfValue(panelValueOf('TaskStyle', column, task))).join(PART_SEPARATOR)
     case 'assignment':
       return assigneeText(schedule, task.uid)
     case 'derived':
@@ -353,9 +353,9 @@ function textOfItem(
 export function taskFields(
   schedule: ScheduleData,
   task: Task,
-  labelCoef: number,
+  halfWidthCharWidthOfFont: number,
   language: DisplayLanguage,
-  inTime: InstantOnSide | null,
+  inTime: ReadInstantOnSide | null,
 ): readonly PropertyField[] {
   const isMilestone = task.milestone === true
   return TASK_ITEMS.filter((item) => isShownFor(item, task)).map((item) => item.columns[0] === PARENT_COLUMN ? parentField(schedule, task, item, language) : ({
@@ -365,6 +365,6 @@ export function taskFields(
     isEditable: !READ_ONLY_ROWS.includes(item.row) && item.heldBy !== 'derived',
     controls: item.heldBy === 'derived'
       ? linkedEndControls(schedule, task, item.columns[0] ?? '', language, inTime)
-      : controlsOfItem(schedule, task, item, labelCoef, language, inTime),
+      : controlsOfItem(schedule, task, item, halfWidthCharWidthOfFont, language, inTime),
   }))
 }

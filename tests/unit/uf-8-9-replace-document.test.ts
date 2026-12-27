@@ -31,7 +31,7 @@ import {
   type ImportCall,
   type ReplacementCall,
   type ReplaceOutcome,
-  type WriteMoment,
+  type WriteReadiness,
 } from '../../src/use-case/apply-document-change/apply-document-change'
 import {
   importDocument,
@@ -225,7 +225,7 @@ const heldWithOneSettingsStep = (): HeldDocument => ({
   history: oneStepOf(ONE_STEP_BACK_SAME_SCHEDULE, ['editDocumentSettings']),
 })
 
-const CALM: WriteMoment = {
+const CALM: WriteReadiness = {
   isGestureInFlight: false,
   isEditingInPlace: false,
   isQuestionAsked: false,
@@ -277,7 +277,7 @@ interface Delivery {
 
 interface RunPart {
   readonly expectedStamp: DocumentStamp | null
-  readonly moment: WriteMoment
+  readonly moment: WriteReadiness
 }
 
 interface Bench {
@@ -559,7 +559,7 @@ describe('WS-1 -- 照合するのは申告された刻印と現在の文書で�
 
 // Spec: WS-2, AG-9
 describe('WS-2 -- 書ける時機かを見る、三つの moment', () => {
-  const MOMENTS: readonly (readonly [keyof WriteMoment, string])[] = [
+  const MOMENTS: readonly (readonly [keyof WriteReadiness, string])[] = [
     ['isGestureInFlight', 'dragInProgress'],
     ['isEditingInPlace', 'inPlaceEditInProgress'],
     ['isDeliveringNotices', 'noticeDeliveryInProgress'],

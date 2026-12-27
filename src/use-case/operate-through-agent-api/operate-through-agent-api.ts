@@ -4,7 +4,7 @@
 // @purity    pure
 // @publishes table T-064 row PI-54
 
-import type { PlanRefusal, ReplacementRefusal } from '../apply-document-change/apply-document-change'
+import type { ChangeRefusal, ReplacementRefusal } from '../apply-document-change/apply-document-change'
 
 export type WriteRefusalReason =
   | 'staleStamp'
@@ -18,7 +18,7 @@ export type WriteRefusalReason =
 
 // Spec: UC-012, AV-4, WS-1, WS-2, WS-3
 /** @purity pure */
-export function reasonOfPlanRefusal(refusal: PlanRefusal): WriteRefusalReason {
+export function reasonOfChangeRefusal(refusal: ChangeRefusal): WriteRefusalReason {
   switch (refusal.step) {
     case 'WS-1':
       return 'staleStamp'
@@ -30,7 +30,7 @@ export function reasonOfPlanRefusal(refusal: PlanRefusal): WriteRefusalReason {
 }
 
 // Spec: AV-4, AG-9
-const MOMENT_REFUSAL_MESSAGES: Readonly<Record<Extract<PlanRefusal, { readonly step: 'WS-2' }>['reason'], string>> = {
+const MOMENT_REFUSAL_MESSAGES: Readonly<Record<Extract<ChangeRefusal, { readonly step: 'WS-2' }>['reason'], string>> = {
   dragInProgress: 'A person is dragging on the page; try again shortly.',
   inPlaceEditInProgress: 'A person has not finished typing in place on the page; try again shortly.',
   questionInProgress: 'The page is asking the person a question; try again shortly.',
@@ -40,7 +40,7 @@ const MOMENT_REFUSAL_MESSAGES: Readonly<Record<Extract<PlanRefusal, { readonly s
 // Spec: UC-012, AG-2, AG-3, AG-9, AV-3, JDG-3285
 // Why: the message is read by the agent, so it names no row of the specification.
 /** @purity pure */
-export function planRefusalMessage(refusal: PlanRefusal): string {
+export function changeRefusalMessage(refusal: ChangeRefusal): string {
   switch (refusal.step) {
     case 'WS-1':
       return 'The stamp you passed is not the current one; read again and retry.'
@@ -54,14 +54,14 @@ export function planRefusalMessage(refusal: PlanRefusal): string {
 // Spec: UC-012, AV-4, AG-10
 /** @purity pure */
 export function reasonOfStepRefusal(refusal: ReplacementRefusal): WriteRefusalReason {
-  if (refusal.step !== 'WS-3') return reasonOfPlanRefusal(refusal)
+  if (refusal.step !== 'WS-3') return reasonOfChangeRefusal(refusal)
   return refusal.reason === 'notOwnStep' ? 'notOwnEdit' : 'historyEmpty'
 }
 
 // Spec: UC-012, AG-10, FR-031, AV-3, JDG-3285
 /** @purity pure */
 export function stepRefusalWhat(refusal: ReplacementRefusal): string {
-  if (refusal.step !== 'WS-3') return planRefusalMessage(refusal)
+  if (refusal.step !== 'WS-3') return changeRefusalMessage(refusal)
   if (refusal.reason === 'notOwnStep') return 'The step was written by another writer, not by you.'
   return 'The history holds no step to move.'
 }

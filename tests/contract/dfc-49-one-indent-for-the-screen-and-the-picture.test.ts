@@ -89,7 +89,7 @@ const drawnPanelOf = (settings: DocumentSettings): number =>
   )
 
 // Spec: FR-093, FR-039, IMPS-1967, S-652
-// Why: the panel estimates a half-width character by S-652, not by labelCoef (S-30), since CR-911.
+// Why: the panel estimates a half-width character by S-652, not by halfWidthCharWidthOfFont (S-30), since CR-911.
 const drawnPerCharacterOf = (depth: number): number =>
   taskGroupNameFontPx(depth) * S_652 * DEFAULT_DISPLAY_RATIO
 
@@ -370,7 +370,7 @@ const pictureOf = (scene: ExportScene): string => {
 }
 
 describe('DFC-49 -- the picture sets a task group in by the `indentPx` it was handed', () => {
-  const PICTURE_SCALE = SETTINGS_CONSTANTS.exportCanvas.width / EXPORT_SCREEN.width
+  const PICTURE_SCALE = SETTINGS_CONSTANTS.exportCanvasSizePx.width / EXPORT_SCREEN.width
 
   it.each([8, 40])('moves the drawn name by the `indentPx` it is given (+%i)', (extra) => {
     const base = nameDrawnAt(pictureOf(sceneIndentedBy(0)))

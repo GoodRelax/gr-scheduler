@@ -1,4 +1,4 @@
-// DFC-721 spec-only stage: the U rows table T-280 lets openSurfaceStateMachine.open carry, read from the manuscript, and a screen view drawn with S-99g open on any value.
+// DFC-721 spec-only stage: the U rows table T-280 lets dialogDisplayStateMachine.open carry, read from the manuscript, and a screen view drawn with S-99g open on any value.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
@@ -34,10 +34,10 @@ export const OPEN_SURFACE_ROWS: readonly string[] = (() => {
   }).regions
   const rows = regions
     .flatMap((region) => region.machines ?? [])
-    .find((machine) => machine.name === 'openSurfaceStateMachine')
+    .find((machine) => machine.name === 'dialogDisplayStateMachine')
     ?.states.find((state) => state.key === 'open')
     ?.carries.find((carried) => carried.name === 'surfaceName')?.rows
-  if (rows === undefined || rows.length === 0) throw new Error('T-280 openSurfaceStateMachine.open carries no surfaceName rows')
+  if (rows === undefined || rows.length === 0) throw new Error('T-280 dialogDisplayStateMachine.open carries no surfaceName rows')
   return rows
 })()
 
@@ -107,7 +107,7 @@ export const sessionWith = (language: DisplayLanguage, screen: Readonly<Record<s
 // Spec: S-99g
 // Why: the screen with the open surface state open on `surfaceName`
 export const sessionOpenOn = (surfaceName: string, language: DisplayLanguage): ScreenSession =>
-  sessionWith(language, { currentOpenSurfaceState: { kind: 'open', surfaceName } })
+  sessionWith(language, { currentDialogDisplayState: { kind: 'open', surfaceName } })
 
 export const viewOf = (session: ScreenSession, readings: Partial<Record<string, unknown>> = {}): ScreenView =>
   screenViewFromRegions(REGIONS, SCHEDULE, SETTINGS_WITH_VIEWS, emptySelection(), session, {

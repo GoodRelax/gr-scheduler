@@ -29,7 +29,7 @@ const COLOR_NAMES: readonly string[] = SCHEMA['$defs']['Color']['properties']['n
 const DOCUMENT_SETTINGS_KEYS: readonly string[] = Object.keys(SCHEMA['properties']['documentSettings']['properties'])
 const RULINGS = unbroken(readRepoFile(join(ROOT, 'docs', 'development-records', 'rulings.md'), 'utf8'))
 
-const ENVIRONMENT = { width: 1400, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 }
+const ENVIRONMENT = { width: 1400, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertiesPanelWidthPx: 0 }
 const uuidOf = (n: number): string => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
 const HEX = /^#[0-9a-f]{6}$/i
 

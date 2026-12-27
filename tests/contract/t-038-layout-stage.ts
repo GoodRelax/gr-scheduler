@@ -129,7 +129,7 @@ export function settingsOf(over: Readonly<Record<string, unknown>> = {}): Docume
   return out as unknown as DocumentSettings
 }
 
-const SCREEN = { width: 1600, height: 900, appHeaderHeight: 48, scrollbarThickness: 8, propertyPanelWidth: 0 }
+const SCREEN = { width: 1600, height: 900, appHeaderHeight: 48, scrollbarThickness: 8, propertiesPanelWidthPx: 0 }
 
 export interface Stage {
   readonly layout: LayoutInView

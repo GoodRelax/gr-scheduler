@@ -175,5 +175,5 @@ export function resumeSvg(
     `<polygon points="${pointsOf(resume.head)}" fill="${ink}"${named}/>`
   // Trap: one group opacity, not one per shape: the arrow head overlaps the arm and would darken where they meet.
   if (resume.isValid && !resume.isUndecided) return drawn
-  return `<g opacity="${rounded(settings.resumeOpacityInvalid)}"${named}>${drawn}</g>`
+  return `<g opacity="${rounded(settings.resumeOpacityUndecided)}"${named}>${drawn}</g>`
 }

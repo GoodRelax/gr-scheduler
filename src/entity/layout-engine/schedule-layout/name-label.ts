@@ -139,7 +139,7 @@ interface NameLabel {
 /** @purity pure */
 export function nameLabelOf(task: Task, reader: DayReader, isYearShownInDates: boolean | null,
                      settings: DrawnSettings): NameLabel {
-  const name = truncate(task.name ?? '', settings.truncateUnits)
+  const name = truncate(task.name ?? '', settings.truncateWidthInHalfWidthChars)
   const dates = isYearShownInDates === null ? '' : planDatesOf(task, reader, isYearShownInDates, isTimeOfDayVisibleOf(settings))
   if (dates === '') return { name, labelDates: '' }
   return { name, labelDates: name === '' ? dates : ` ${dates}` }

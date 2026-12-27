@@ -16,12 +16,12 @@ import {
   isNonRecurringException,
   isWorkingDay,
   MINUTES_PER_CALENDAR_DAY,
-  serial as serialOf,
-  weekDayOf,
+  daySerialOf as serialOf,
+  weekDayEntryOf,
   workingCalendarOf,
   workingSpansReader,
   dataWallOfViewWall,
-  viewRegionOf,
+  viewTimeZoneInEffectOf,
   viewWallOfDataWall,
   zoneClockOf,
   type CalendarDay,
@@ -174,7 +174,7 @@ function rulerAxisOf(layout: LayoutInView, region: string, dataRegion: string, i
 // Spec: IMPS-734
 /** @purity pure */
 function viewAxisOf(layout: LayoutInView, settings: DrawnSettings, dataRegion: string): RulerAxis {
-  return rulerAxisOf(layout, viewRegionOf(dataRegion, settings.viewTimeZone), dataRegion, isTimeOfDayVisibleOf(settings))
+  return rulerAxisOf(layout, viewTimeZoneInEffectOf(dataRegion, settings.viewTimeZone), dataRegion, isTimeOfDayVisibleOf(settings))
 }
 
 /** @purity pure */
@@ -397,7 +397,7 @@ export function rulerClockRowsOf(
   const rows = ROWS_OF_TIER[tier]
   const height = (band.height - zones.length * rulerZoneRowHeightOf(settings)) / rows.length
   const top = band.y + rows.indexOf('hour') * height
-  const base = { zoneKey: viewRegionOf(dataRegion, settings.viewTimeZone), top, height, baseline: rulerBaselineOf(top, settings) }
+  const base = { zoneKey: viewTimeZoneInEffectOf(dataRegion, settings.viewTimeZone), top, height, baseline: rulerBaselineOf(top, settings) }
   return [base, ...zones]
 }
 
@@ -622,7 +622,7 @@ export function bandWidthOf(input: Pick<GridInput, 'area' | 'settings'>): number
 }
 
 const EVERY_WEEKDAY_DAY_TYPES: readonly WeekDay['dayType'][] = [1, 2, 3, 4, 5, 6, 7]
-const EVERY_WEEKDAY_WORKS: readonly WeekDay[] = EVERY_WEEKDAY_DAY_TYPES.map((dayType) => weekDayOf(dayType, true))
+const EVERY_WEEKDAY_WORKS: readonly WeekDay[] = EVERY_WEEKDAY_DAY_TYPES.map((dayType) => weekDayEntryOf(dayType, true))
 
 // Spec: OD-1, OD-2
 // Why: weekdays that all work leave only the days an Exception made non-working.

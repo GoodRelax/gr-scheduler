@@ -6,7 +6,7 @@
 import type { ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
 import type {
   EscapeTarget,
-  isWindowStandingIn,
+  isToolWindowOpenIn,
   ScreenSession,
   ScreenValues,
   ScreenValuesEvent,
@@ -27,7 +27,7 @@ import type { IconId } from './screen-renderer'
 import type { ScreenPart, WindowGrab } from './screen-surface'
 import { searchWindowWithColumnWidth, searchWindowWithFilterClosed } from './search-window'
 import type { TableWindowState } from './table-window'
-import { DEFAULT_WINDOW_PLACE, windowBoxAfterGrab, windowPlaceOf, type WindowPlace, type WindowShown } from './window-box'
+import { DEFAULT_WINDOW_PLACE, windowBoxAfterGrab, windowPlaceOf, type WindowPlace, type WindowSizeMode } from './window-box'
 
 export const DELAY_DIAGNOSIS_REPORT_SURFACE = 'Delay Diagnosis Report'
 
@@ -37,7 +37,7 @@ export const PROPERTIES_PANEL_SURFACE = 'Properties Panel'
 
 export const SEARCH_WINDOW_SURFACE = 'Search Window'
 
-type DisplayKey = Parameters<typeof isWindowStandingIn>[1]
+type DisplayKey = Parameters<typeof isToolWindowOpenIn>[1]
 
 /** @purity pure */
 function windowDisplayKeyOf(window: WindowName): DisplayKey | null {
@@ -46,7 +46,7 @@ function windowDisplayKeyOf(window: WindowName): DisplayKey | null {
 }
 
 /** @purity pure */
-function windowShownIn(session: ScreenSession, window: WindowName): WindowShown | null {
+function windowSizeModeIn(session: ScreenSession, window: WindowName): WindowSizeMode | null {
   const display = windowDisplayKeyOf(window)
   const shown = display === null ? null : session.screen[display]
   return shown === null || shown.kind === 'hidden' ? null : shown.child.kind
@@ -55,7 +55,7 @@ function windowShownIn(session: ScreenSession, window: WindowName): WindowShown 
 // Spec: WB-8, WB-9, GR-24, GR-25, GR-28, SV-18
 // Why: a maximized window neither moves nor resizes, and a minimized one only moves; its restore box moves with it.
 /** @purity pure */
-export function grabbedWindowBox(grab: WindowGrab, shown: WindowShown | null, travel: { readonly dx: number; readonly dy: number }): ScreenRect | null {
+export function grabbedWindowBox(grab: WindowGrab, shown: WindowSizeMode | null, travel: { readonly dx: number; readonly dy: number }): ScreenRect | null {
   if (grab.region === 'columnBorder' || shown === null || shown === 'maximized') return null
   if (grab.region !== 'titleBand' && shown !== 'normal') return null
   return windowBoxAfterGrab(grab.region, grab.windowBox, travel, grab.range, grab.floor)
@@ -87,7 +87,7 @@ export type HeldPlaces = Omit<WindowPlaces, DisplayedWindow> & {
 }
 
 /** @purity pure */
-export function placeOf<W extends { readonly shown: WindowShown }>(window: W): Placed<W> {
+export function placeOf<W extends { readonly shown: WindowSizeMode }>(window: W): Placed<W> {
   const { shown: _shown, ...place } = window
   return place
 }
@@ -132,7 +132,7 @@ export const DISPLAY_OF: { readonly [W in DisplayedWindow]: { readonly key: Disp
 export const DISPLAYED_WINDOWS: readonly DisplayedWindow[] = ['delayDiagnosisReport', 'resourceList', 'holidaySettings']
 
 /** @purity pure */
-export function shownOf(screen: ScreenValues, key: DisplayKey): WindowShown | null {
+export function shownOf(screen: ScreenValues, key: DisplayKey): WindowSizeMode | null {
   const display = screen[key]
   return display.kind === 'hidden' ? null : display.child.kind
 }
@@ -140,7 +140,7 @@ export function shownOf(screen: ScreenValues, key: DisplayKey): WindowShown | nu
 // Spec: T-280, WB-2, WB-3, WB-5, IC-52
 // Why: the events that take the machine from the display it is in to the one asked for; a toggle reaches every pair.
 /** @purity pure */
-export function displayEventsBetween(now: WindowShown | null, wanted: WindowShown | null, events: DisplayEvents): readonly ScreenValuesEvent[] {
+export function displayEventsBetween(now: WindowSizeMode | null, wanted: WindowSizeMode | null, events: DisplayEvents): readonly ScreenValuesEvent[] {
   if (now === wanted) return []
   if (wanted === null) return [events.closed]
   if (now === null) return [events.opened, ...displayEventsBetween('normal', wanted, events)]
@@ -155,7 +155,7 @@ export interface Handed {
 
 // Why: the window handed out last is handed again while its place and display stand, so the drawing keeps its identity.
 /** @purity pure */
-function windowNow<W extends { readonly shown: WindowShown }>(place: Placed<W>, shown: WindowShown | null, handed: W | null | undefined, handedPlace: Placed<W> | undefined): W | null {
+function windowNow<W extends { readonly shown: WindowSizeMode }>(place: Placed<W>, shown: WindowSizeMode | null, handed: W | null | undefined, handedPlace: Placed<W> | undefined): W | null {
   if (shown === null) return null
   return handed != null && handed.shown === shown && handedPlace === place ? handed : ({ ...place, shown } as W)
 }
@@ -163,7 +163,7 @@ function windowNow<W extends { readonly shown: WindowShown }>(place: Placed<W>, 
 // Spec: S-451, S-545, S-639, T-280
 /** @purity pure */
 export function windowsNow(held: HeldPlaces, screen: ScreenValues, handed: Handed | null): WindowPlaces {
-  const shown = (window: DisplayedWindow): WindowShown | null => shownOf(screen, DISPLAY_OF[window].key)
+  const shown = (window: DisplayedWindow): WindowSizeMode | null => shownOf(screen, DISPLAY_OF[window].key)
   return {
     ...held,
     delayDiagnosisReport: windowNow(held.delayDiagnosisReport, shown('delayDiagnosisReport'), handed?.now.delayDiagnosisReport, handed?.from.delayDiagnosisReport),
@@ -173,7 +173,7 @@ export function windowsNow(held: HeldPlaces, screen: ScreenValues, handed: Hande
 }
 
 /** @purity pure */
-function placeKept<W extends { readonly shown: WindowShown }>(held: Placed<W>, window: W | null, handed: W | null | undefined, handedPlace: Placed<W> | undefined): Placed<W> {
+function placeKept<W extends { readonly shown: WindowSizeMode }>(held: Placed<W>, window: W | null, handed: W | null | undefined, handedPlace: Placed<W> | undefined): Placed<W> {
   if (window === null) return held
   return window === handed && handedPlace !== undefined ? handedPlace : placeOf(window)
 }
@@ -192,7 +192,7 @@ export function placesOf(held: HeldPlaces, next: WindowPlaces, handed: Handed | 
 
 // Spec: WB-6, RO-1, RW-1, WC-11
 /** @purity pure */
-export function rememberedOf<W extends { readonly shown: WindowShown }>(place: Placed<W>): W {
+export function rememberedOf<W extends { readonly shown: WindowSizeMode }>(place: Placed<W>): W {
   return { ...place, shown: 'normal' } as W
 }
 
@@ -306,7 +306,7 @@ export function windowPlacesAfterColumnDrag(held: WindowPlaces, grab: Extract<Wi
 /** @purity pure */
 export function windowPlacesAfterClosing(held: WindowPlaces, session: ScreenSession): WindowPlaces {
   const isHelpHidden = session.screen.currentHelpDisplayState.kind === 'hidden'
-  const isSurfaceClosed = session.screen.currentOpenSurfaceState.kind === 'closed'
+  const isSurfaceClosed = session.screen.currentDialogDisplayState.kind === 'closed'
   if (!isHelpHidden && !isSurfaceClosed) return held
   return {
     ...held,
@@ -316,12 +316,12 @@ export function windowPlacesAfterClosing(held: WindowPlaces, session: ScreenSess
 }
 
 /** @purity pure */
-export function grabbedShown(session: ScreenSession, held: WindowPlaces, window: WindowGrab['window']): WindowShown | null {
+export function grabbedShown(session: ScreenSession, held: WindowPlaces, window: WindowGrab['window']): WindowSizeMode | null {
   if (window === 'closeOnlyTitledSurface') return 'normal'
   if (window === 'delayDiagnosisReport') return held.delayDiagnosisReport?.shown ?? null
   if (window === 'resourceList') return held.resourceList?.shown ?? null
   if (window === 'holidaySettings') return held.holidaySettings?.shown ?? null
-  return windowShownIn(session, window)
+  return windowSizeModeIn(session, window)
 }
 
 // Spec: IN-4, SV-14, RG-16, RW-1, RO-1

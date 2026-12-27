@@ -318,7 +318,7 @@ export function commentGeometry(
   for (const box of schedule.commentBoxes ?? []) {
     const anchor = commentAnchorPointOf(around, box)
     if (anchor === null) continue
-    const lines = wrappedLines(box.text ?? '', settings.commentBoxWrapUnits)
+    const lines = wrappedLines(box.text ?? '', settings.commentBoxWrapWidthInHalfWidthChars)
     const offset = box.bodyOffsetPx
     const fontSize = drawnAnnotationNumber(box.style.font.sizePx, 'S-624')
     const pad = settings.commentBoxPadPx

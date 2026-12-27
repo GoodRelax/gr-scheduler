@@ -15,7 +15,7 @@ import type { AnchorSnap, DrawnGeometry, Point } from '../../entity/layout-engin
 import {
   dateAtX,
   type LayoutInView,
-  taskGroupAnchorIn,
+  taskGroupAtHeightIn,
   type TaskGroupPlacement,
   xFromDay,
 } from '../../entity/layout-engine/schedule-layout/schedule-layout'
@@ -211,7 +211,7 @@ function taskGroupAnchorAt(
   y: number,
 ): Pick<ScrollAnchor, 'scrollTaskGroupId' | 'scrollTaskGroupFraction'> {
   const held = heldScrollAnchorOf(settingsOf(context.document))
-  return taskGroupAnchorIn(scrollingTaskGroupsOf(context.layout), y, {
+  return taskGroupAtHeightIn(scrollingTaskGroupsOf(context.layout), y, {
     scrollTaskGroupId: held.scrollTaskGroupId,
     scrollTaskGroupFraction: held.scrollTaskGroupFraction,
   })

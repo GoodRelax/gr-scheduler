@@ -200,7 +200,7 @@ const frameOf = (loop: FrameLoop) => {
 }
 
 const isWidthStored = (loop: FrameLoop): boolean =>
-  Object.prototype.hasOwnProperty.call(loop.document().documentSettings, 'propertyPanelWidth')
+  Object.prototype.hasOwnProperty.call(loop.document().documentSettings, 'propertiesPanelWidthPx')
 
 const drawnWidth = (loop: FrameLoop): number => frameOf(loop).regions.propertiesPanel.width
 

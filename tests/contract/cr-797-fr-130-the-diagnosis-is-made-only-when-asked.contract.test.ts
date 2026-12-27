@@ -374,7 +374,7 @@ describe(`RW-16 (g) -- ${RW_16_ISSUED_LEAVE}`, () => {
   })
 })
 
-const ENV: ScreenEnvironment = { width: 1000, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 }
+const ENV: ScreenEnvironment = { width: 1000, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertiesPanelWidthPx: 0 }
 const MODS = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 const PRESS_AT = { kind: 'pointer', phase: 'down', button: 'left', x: 200, y: 120, modifiers: MODS, clickCount: 1 }
 const releaseAt = (x: number, y: number): HumanInput => ({ ...PRESS_AT, phase: 'up', x, y }) as unknown as HumanInput

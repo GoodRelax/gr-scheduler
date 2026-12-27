@@ -98,7 +98,7 @@ type Tier = 'year' | 'yearMonth' | 'yearMonthWeek' | 'yearMonthDayWeekday'
 
 // Why: FR-017 compares pxPerDay against the threshold scaled by the ruler font over S-8; mid-band samples keep the tier unambiguous.
 // Why: the ruler font is no stored setting now; it is derived from the medium step of the font sizes.
-const RULER_FONT_PX = SETTINGS_CONSTANTS.fontSizeStepSizes['M'] * SETTINGS_DERIVED.rulerFontSizePx.times
+const RULER_FONT_PX = SETTINGS_CONSTANTS.fontSizeStepSizesPx['M'] * SETTINGS_DERIVED.rulerFontSizePx.times
 const PX_SCALE = (RULER_FONT_PX * RATIO) / SETTINGS_CONSTANTS.fontMinPx
 const PX_PER_DAY_OF: Readonly<Record<Tier, number>> = {
   year: S_83 * 0.3 * PX_SCALE,

@@ -138,7 +138,7 @@ describe('FR-017: rulerTierOf names the hour tier (TM-5) only while the time of 
   // Spec: IMPS-1211, IMPS-706
   it('divides the width by the font the ruler is drawn with over S-8: a larger ruler font moves the boundary out', () => {
     const big = withTime(true, { fontSizePreset: 'large' })
-    const { M, L } = SETTINGS_CONSTANTS.fontSizeStepSizes
+    const { M, L } = SETTINGS_CONSTANTS.fontSizeStepSizesPx
     expect(rulerTierOf(px(S_577 + 1), big)).toBe('yearMonthDayWeekday')
     expect(rulerTierOf(px((S_577 + 1) * (L / M)), big)).toBe('dayHour')
   })

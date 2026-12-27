@@ -2174,11 +2174,11 @@
   {
    "specTableRowId": "K-25",
    "keys": [
-    "resumeScaleInvalid"
+    "resumeScaleUndecided"
    ],
    "label": {
     "ja": "再開日未定のときの縮小率",
-    "en": "resumeScaleInvalid"
+    "en": "resumeScaleUndecided"
    }
   },
   {
@@ -2224,11 +2224,11 @@
   {
    "specTableRowId": "K-129",
    "keys": [
-    "resumeOpacityInvalid"
+    "resumeOpacityUndecided"
    ],
    "label": {
     "ja": "再開日未定のときの濃さ",
-    "en": "resumeOpacityInvalid"
+    "en": "resumeOpacityUndecided"
    }
   },
   {
@@ -2244,11 +2244,11 @@
   {
    "specTableRowId": "K-30",
    "keys": [
-    "labelCoef"
+    "halfWidthCharWidthOfFont"
    ],
    "label": {
     "ja": "幅の概算係数",
-    "en": "labelCoef"
+    "en": "halfWidthCharWidthOfFont"
    }
   },
   {
@@ -2314,11 +2314,11 @@
   {
    "specTableRowId": "K-33",
    "keys": [
-    "labelBaseline"
+    "labelTextBaselineShift"
    ],
    "label": {
     "ja": "ベースライン補正",
-    "en": "labelBaseline"
+    "en": "labelTextBaselineShift"
    }
   },
   {
@@ -2334,11 +2334,11 @@
   {
    "specTableRowId": "K-35",
    "keys": [
-    "truncateUnits"
+    "truncateWidthInHalfWidthChars"
    ],
    "label": {
     "ja": "打ち切り幅（半角換算）",
-    "en": "truncateUnits"
+    "en": "truncateWidthInHalfWidthChars"
    }
   },
   {
@@ -2734,11 +2734,11 @@
   {
    "specTableRowId": "K-72",
    "keys": [
-    "propertyPanelWidth"
+    "propertiesPanelWidthPx"
    ],
    "label": {
     "ja": "Properties Panel の幅",
-    "en": "propertyPanelWidth"
+    "en": "propertiesPanelWidthPx"
    }
   },
   {
@@ -2972,11 +2972,11 @@
   {
    "specTableRowId": "K-87",
    "keys": [
-    "exportCanvas"
+    "exportCanvasSizePx"
    ],
    "label": {
     "ja": "SVG / PNG の出力サイズ",
-    "en": "exportCanvas"
+    "en": "exportCanvasSizePx"
    }
   },
   {
@@ -3145,11 +3145,11 @@
   {
    "specTableRowId": "K-100",
    "keys": [
-    "appHeaderMaxHeight"
+    "appHeaderMaxHeightPx"
    ],
    "label": {
     "ja": "App Header の高さの上限",
-    "en": "appHeaderMaxHeight"
+    "en": "appHeaderMaxHeightPx"
    }
   },
   {
@@ -3196,13 +3196,13 @@
   {
    "specTableRowId": "K-105",
    "keys": [
-    "fontSizeStepSizes.S",
-    "fontSizeStepSizes.M",
-    "fontSizeStepSizes.L"
+    "fontSizeStepSizesPx.S",
+    "fontSizeStepSizesPx.M",
+    "fontSizeStepSizesPx.L"
    ],
    "label": {
     "ja": "文字サイズの段（S / M / L）の px",
-    "en": "fontSizeStepSizes.S / fontSizeStepSizes.M / fontSizeStepSizes.L"
+    "en": "fontSizeStepSizesPx.S / fontSizeStepSizesPx.M / fontSizeStepSizesPx.L"
    }
   },
   {
@@ -3258,31 +3258,31 @@
   {
    "specTableRowId": "K-116",
    "keys": [
-    "commentBoxWrapUnits"
+    "commentBoxWrapWidthInHalfWidthChars"
    ],
    "label": {
     "ja": "コメントボックスの本文を折り返す単位数",
-    "en": "commentBoxWrapUnits"
+    "en": "commentBoxWrapWidthInHalfWidthChars"
    }
   },
   {
    "specTableRowId": "K-118",
    "keys": [
-    "carryMaxDepth"
+    "keptUnknownElementMaxDepth"
    ],
    "label": {
     "ja": "解釈しない要素の入れ子の深さの上限",
-    "en": "carryMaxDepth"
+    "en": "keptUnknownElementMaxDepth"
    }
   },
   {
    "specTableRowId": "K-119",
    "keys": [
-    "exportCanvasHeightCap"
+    "exportCanvasHeightCapPx"
    ],
    "label": {
     "ja": "エクスポートする絵の高さの上限",
-    "en": "exportCanvasHeightCap"
+    "en": "exportCanvasHeightCapPx"
    }
   },
   {

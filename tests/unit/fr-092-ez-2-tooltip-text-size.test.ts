@@ -59,7 +59,7 @@ const S_204 = numberOf('S-204')
 
 const S_203 = numberOf('S-203')
 
-const FONT_SIZE_STEP_SIZES = ((): readonly number[] => {
+const FONT_SIZE_STEP_SIZES_PX = ((): readonly number[] => {
   const table = specTable('T-215')
   return ['S-121', 'S-122', 'S-123'].map((id) => {
     const row = table.rows.find((one) => one.id === id)
@@ -336,14 +336,14 @@ describe('EZ-2 (MUST) -- the tooltip’s text is S-204 of the base the host give
     // Why: the base is none of table T-215's numbers, so a tooltip that multiplied
     // the wrong thing cannot come out right by accident.
     const base = 20
-    expect(FONT_SIZE_STEP_SIZES, 'the base this case drives with is not one of them').not.toContain(base)
+    expect(FONT_SIZE_STEP_SIZES_PX, 'the base this case drives with is not one of them').not.toContain(base)
 
     const { built, tooltip } = drawn([iconTooltip('IC-20', EXPLANATION, ASSIGNMENT)])
     const size = sizeOf(built, theCellShowing(tooltip, EXPLANATION), base)
 
     expect(size).toBeCloseTo(S_204 * base, 9)
-    for (const wrong of FONT_SIZE_STEP_SIZES) {
-      expect(size, `S-204 x fontSizeStepSizes = ${S_204 * wrong}`).not.toBeCloseTo(S_204 * wrong, 9)
+    for (const wrong of FONT_SIZE_STEP_SIZES_PX) {
+      expect(size, `S-204 x fontSizeStepSizesPx = ${S_204 * wrong}`).not.toBeCloseTo(S_204 * wrong, 9)
     }
   })
 })

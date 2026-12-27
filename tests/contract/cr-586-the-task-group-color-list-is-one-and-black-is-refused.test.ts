@@ -108,8 +108,8 @@ const PALETTE_SHAPE: readonly string[] = (COLUMN_SHAPES.Color['name']?.choices ?
 type StyleShape = keyof typeof COLUMN_SHAPES
 const BETA_PART_OF_FIELD: Readonly<Record<string, readonly [StyleShape, string]>> = {
   'taskGroup.style.color': ['TaskGroup', 'style'],
-  'taskVisual.grs.style.fill.color': ['TaskStyle', 'fill'],
-  'taskVisual.grs.style.stroke.color': ['TaskStyle', 'stroke'],
+  'taskStyle.grs.style.fill.color': ['TaskStyle', 'fill'],
+  'taskStyle.grs.style.stroke.color': ['TaskStyle', 'stroke'],
   'highlightBox.style.fill.color': ['HighlightBoxStyle', 'fill'],
   'highlightBox.style.stroke.color': ['HighlightBoxStyle', 'stroke'],
   'commentBox.style.fill.color': ['CommentBoxStyle', 'fill'],
@@ -332,7 +332,7 @@ function choicesFor(control: PropertyControl): readonly string[] {
 
 const SCENES: readonly (readonly [string, ItemRef | null, readonly string[], string])[] = [
   ['a task group', null, [ROW_ID], 'taskGroup'],
-  ['a task', { kind: 'task', uid: 1 }, [], 'taskVisual'],
+  ['a task', { kind: 'task', uid: 1 }, [], 'taskStyle'],
   ['a highlight box', { kind: 'highlightBox', id: HIGHLIGHT_ID }, [], 'highlightBox'],
   ['a comment box', { kind: 'commentBox', id: COMMENT_ID }, [], 'commentBox'],
 ]

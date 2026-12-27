@@ -32,7 +32,7 @@ const REGIONS: ScreenRegions = {
   },
 }
 
-const PICTURE_SCALE = SETTINGS_CONSTANTS.exportCanvas.width / SCREEN.width
+const PICTURE_SCALE = SETTINGS_CONSTANTS.exportCanvasSizePx.width / SCREEN.width
 
 interface Placed {
   readonly top: number

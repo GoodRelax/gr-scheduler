@@ -1,4 +1,4 @@
-// DFC-721 spec-only cases: T-280 -- every U row openSurfaceStateMachine.open carries as surfaceName opens the surface table T-103 names for that row, headed by the FR-038 dictionary word, and FR-074 / FR-088 are no surface names; U-65 is a tool window, no open surface (IMPS-726, UZ-13).
+// DFC-721 spec-only cases: T-280 -- every U row dialogDisplayStateMachine.open carries as surfaceName opens the surface table T-103 names for that row, headed by the FR-038 dictionary word, and FR-074 / FR-088 are no surface names; U-65 is a tool window, no open surface (IMPS-726, UZ-13).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
@@ -16,7 +16,7 @@ import {
   viewOf,
 } from './dfc-721-open-surface-stage'
 
-const T_280_OPEN_CARRIES = '`openSurfaceStateMachine.open` —— 運ぶ値 `surfaceName`'
+const T_280_OPEN_CARRIES = '`dialogDisplayStateMachine.open` —— 運ぶ値 `surfaceName`'
 const S_99G_ONE_AT_A_TIME = '⭐ 面は一度に 1 つだけ開いている。'
 const DICTIONARY_HOLDS_HEADINGS = 'the headings of the surfaces table T-103 has named'
 
@@ -51,7 +51,7 @@ describe('DFC-721 -- the manuscript these cases are driven by', () => {
   })
 })
 
-describe('DFC-721 -- T-280 openSurfaceStateMachine.open x T-103: each carried row draws its own surface', () => {
+describe('DFC-721 -- T-280 dialogDisplayStateMachine.open x T-103: each carried row draws its own surface', () => {
   it('every T-280 surfaceName row opens the surface named by its T-103 row, in both display languages', () => {
     for (const row of OPEN_SURFACE_ROWS) {
       for (const language of LANGUAGES) {

@@ -4,11 +4,11 @@ import { describe, expect, it } from 'vitest'
 
 import type { Document } from '../../src/entity/document-model/document/document'
 import { planDocumentChange } from '../../src/use-case/apply-document-change/document-change-plan'
-import type { DocumentCommand, SettingsLimits, WriteMoment } from '../../src/use-case/apply-document-change/apply-document-change'
+import type { DocumentCommand, SettingsLimits, WriteReadiness } from '../../src/use-case/apply-document-change/apply-document-change'
 import { asDocument, rowIdOf, taskRow } from '../unit/cr-646-stage'
 
 const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupLanesWidthWithoutTaskGroupPanel: 982 }
-const CALM: WriteMoment = { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false }
+const CALM: WriteReadiness = { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false }
 const UID = 1
 const GROUP = rowIdOf(0)
 

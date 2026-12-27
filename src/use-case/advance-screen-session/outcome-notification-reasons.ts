@@ -3,7 +3,7 @@
 // @component AdvanceScreenSession, layer UseCase (table T-062)
 // @purity    pure
 
-import type { PlanRefusal, ReplacementRefusal } from '../apply-document-change/apply-document-change'
+import type { ChangeRefusal, ReplacementRefusal } from '../apply-document-change/apply-document-change'
 import type { Refusal } from '../edit-document/edit-document'
 import type { ScreenSession, SessionEvent } from './advance-screen-session'
 import type { FileFlowQuestion } from './file-flow-values'
@@ -25,7 +25,7 @@ const DISCARD_QUESTION: ConfirmationQuestion = 'QN-5'
 const GRS_RESET_QUESTION: ConfirmationQuestion = 'QN-11'
 
 const NOTIFICATION_REASON_OF_WRITE_REFUSAL: Readonly<
-  Record<PlanRefusal['reason'] | ReplacementRefusal['reason'], NotificationReason | null>
+  Record<ChangeRefusal['reason'] | ReplacementRefusal['reason'], NotificationReason | null>
 > = {
   staleStamp: 'RS-6',
   dragInProgress: 'RS-7',
@@ -86,7 +86,7 @@ export function notificationReasonOfRefusals(refusals: readonly Refusal[]): Noti
 }
 
 /** @purity pure */
-export function reasonOfWriteRefusal(refusal: PlanRefusal | ReplacementRefusal): NotificationReason | null {
+export function reasonOfWriteRefusal(refusal: ChangeRefusal | ReplacementRefusal): NotificationReason | null {
   if (refusal.step === 'WS-3' && refusal.reason === 'refused') return notificationReasonOfRefusals(refusal.refusals)
   if (refusal.step === 'WS-3' && refusal.reason === 'importRefused') return reasonOfImportRefusal(refusal.refusal)
   return NOTIFICATION_REASON_OF_WRITE_REFUSAL[refusal.reason]

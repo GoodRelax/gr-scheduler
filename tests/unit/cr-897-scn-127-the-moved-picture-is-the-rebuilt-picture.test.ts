@@ -23,7 +23,7 @@ import { specTable, unbroken } from '../contract/spec-table'
 const MEASURING = JSON.parse(readFileSync('tests/fixtures/measuring-document.json', 'utf8')) as Document
 const SCHEDULE = MEASURING.scheduleData
 const TASK_GROUP_IDS = (SCHEDULE.taskGroups ?? []).map((one) => one.id)
-const FULL_HD = { width: 1920, height: 1080, appHeaderHeight: 56, scrollbarThickness: 17, propertyPanelWidth: 0 }
+const FULL_HD = { width: 1920, height: 1080, appHeaderHeight: 56, scrollbarThickness: 17, propertiesPanelWidthPx: 0 }
 const BASE_DAY = Date.parse('2026-04-01T00:00:00Z')
 const DAY_MS = 86_400_000
 const DAY_WIDTH_PX = MEASURING.documentSettings?.dayWidthPx ?? 4

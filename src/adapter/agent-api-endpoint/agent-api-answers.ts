@@ -19,7 +19,7 @@ import {
   type applyDocumentChange,
   type BatchRefusal,
   type DocumentCommand,
-  type WriteMoment,
+  type WriteReadiness,
 } from '../../use-case/apply-document-change/apply-document-change'
 import {
   commandRefusalOf,
@@ -450,7 +450,7 @@ export function messageOf(thrown: unknown): string {
 }
 
 /** @purity pure */
-export function writeMomentOf(snapshot: AgentSnapshot): WriteMoment {
+export function writeReadinessOf(snapshot: AgentSnapshot): WriteReadiness {
   return {
     isGestureInFlight: snapshot.isGestureInFlight,
     isEditingInPlace: snapshot.isEditingInPlace,

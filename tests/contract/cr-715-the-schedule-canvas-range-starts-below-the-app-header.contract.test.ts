@@ -32,7 +32,7 @@ function emptySettings(): Parameters<typeof regionsFromScreen>[1] {
   return decoded.document.documentSettings ?? {}
 }
 
-const SCREEN: ScreenEnvironment = { ...LOW_SCREEN, appHeaderHeight: HEADER_PX, scrollbarThickness: 8, propertyPanelWidth: 0 }
+const SCREEN: ScreenEnvironment = { ...LOW_SCREEN, appHeaderHeight: HEADER_PX, scrollbarThickness: 8, propertiesPanelWidthPx: 0 }
 
 describe('CR-715 -- the manuscript these cases are driven by', () => {
   it.each([

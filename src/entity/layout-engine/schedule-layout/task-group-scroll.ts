@@ -80,7 +80,7 @@ export function taskGroupIndexAtTopEdge(taskGroups: readonly SlabOf[], y: number
 // Spec: OP-10a, S-78, S-176, IMPS-790, IMPS-955
 // Why: the inverse of scrollOffsetOf, beside it: the wheel, the zoom and the jump (SJ-5) all turn a top edge into an anchor.
 /** @purity pure */
-export function taskGroupAnchorIn(
+export function taskGroupAtHeightIn(
   taskGroups: readonly SlabOf[],
   y: number,
   held: TaskGroupAnchor,

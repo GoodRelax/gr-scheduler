@@ -280,7 +280,7 @@ const SCREENS = [
 const sceneOn = (screen: (typeof SCREENS)[number], preference: 'light' | 'dark' = 'light'): ExportScene => ({
   svg: '<svg xmlns="http://www.w3.org/2000/svg"></svg>',
   regions: regionsFromScreen(
-    { ...screen, scrollbarThickness: 8, propertyPanelWidth: 0 },
+    { ...screen, scrollbarThickness: 8, propertiesPanelWidthPx: 0 },
     SETTINGS, 0,
   ),
   screenView: VIEW,

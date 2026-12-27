@@ -99,10 +99,10 @@ describe('FR-156 / FO-14 / FO-15 -- the manuscript these cases are built from st
 })
 
 const BASE_ROW = 'K-144'
-const CHOSEN = { holder: 'baseTimeZoneDraft', column: 'chosenRegion' } as const
-const APPLY = { holder: 'baseTimeZoneDraft', column: 'keepGlobalTime' } as const
-const DONT_CONVERT = { holder: 'baseTimeZoneDraft', column: 'keepLocalTime' } as const
-const CANCEL = { holder: 'baseTimeZoneDraft', column: 'cancel' } as const
+const CHOSEN = { holder: 'scheduleDataTimeZoneDraft', column: 'chosenRegion' } as const
+const APPLY = { holder: 'scheduleDataTimeZoneDraft', column: 'keepGlobalTime' } as const
+const DONT_CONVERT = { holder: 'scheduleDataTimeZoneDraft', column: 'keepLocalTime' } as const
+const CANCEL = { holder: 'scheduleDataTimeZoneDraft', column: 'cancel' } as const
 const UNDO = keyOf('SK-6')
 
 const TASKS: readonly TaskSpec[] = [

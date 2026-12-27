@@ -8,12 +8,12 @@ import {
   documentLayoutOf,
   fitZoom,
   fixedFitSpanOf,
-  groupDepthLimit,
+  drawnTaskGroupDepthLimit,
   heightToNextTaskGroupOf,
   layoutInView,
   mayReachStackSafetyCap,
   taskGroupIdsAtZoomY,
-  taskGroupAnchorIn,
+  taskGroupAtHeightIn,
   xFromDay,
   type DocumentLayout,
   type TaskGroupPlacement,
@@ -204,7 +204,7 @@ function verticalAxisReadingOf(
   const drawn = drawnSettingsOf(settingsAtZoom(measuredWith, null, zoomY))
   return {
     planHeight: Math.max(drawn.actualMinPx / drawn.actualOfPlan, drawn.basePlanHeightPx * zoomY),
-    depthLimit: groupDepthLimit(drawn),
+    depthLimit: drawnTaskGroupDepthLimit(drawn),
   }
 }
 
@@ -621,7 +621,7 @@ function taskGroupHeldStill(
   const willBe = verticalRatioWithinBounds(context, vertical.ratio)
   if (!(willBe > 0) || (willBe === on.y && vertical.depth === on.depth)) return NO_TASK_GROUP_HELD
   const seat = scrolledAnchor(context, 0, 0)
-  const held = taskGroupAnchorIn(scrollingTaskGroupsOf(context.layout), centerY, seat)
+  const held = taskGroupAtHeightIn(scrollingTaskGroupsOf(context.layout), centerY, seat)
   // Trap: lay the candidate out at the new zoomX too: Stack Tiers follow horizontal overlap (ST-2, ST-3).
   const laid = laidAtZoomOf(
     context,
@@ -635,7 +635,7 @@ function taskGroupHeldStill(
   const reachedY = taskGroupPointIn(after, held)
   const topEdge = topEdgeIn(after, seat)
   if (reachedY === null || topEdge === null) return { anchor: null, laid }
-  return { anchor: taskGroupAnchorIn(after, topEdge + (reachedY - centerY), seat), laid }
+  return { anchor: taskGroupAtHeightIn(after, topEdge + (reachedY - centerY), seat), laid }
 }
 
 interface ZoomWritesLaid {
@@ -809,7 +809,7 @@ function shownDepthIn(context: InputContext, fittedDepth: number | null = null):
   if (context.shownDepth !== undefined) return context.shownDepth
   const settings = settingsOf(context.document)
   if (fittedDepth !== null && automaticallyShownDepthOf(settings) === null) return fittedDepth
-  return groupDepthLimit(drawnSettingsOf(settings))
+  return drawnTaskGroupDepthLimit(drawnSettingsOf(settings))
 }
 
 // Trap: keep the folds as viewSettings in view-place.ts drew them; only the asked fit discards (HF-8).

@@ -645,7 +645,7 @@ function resumeOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement,
   const diameter = markerDiameterOf(placed.shapeKind, placed.labelFontSize, settings)
   const resumeDay = startSideDayOf(task, task.resume)
   const undecided = resumeDay === null
-  const side = diameter * (valid && !undecided ? 1 : settings.resumeScaleInvalid)
+  const side = diameter * (valid && !undecided ? 1 : settings.resumeScaleUndecided)
   const stopX = placed.actualX === null ? placed.x : placed.actualX + placed.actualWidth
   const x = resumeDay === null ? stopX : xFromDay(inputs.layout, resumeDay)
   const middle = isThinLineShape(placed.shapeKind)

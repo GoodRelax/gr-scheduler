@@ -129,7 +129,7 @@ describe('T-458 IMPS-1922 .. IMPS-1924 -- the whole name of a cut label is read 
 
 describe('T-459 IMPS-1939 / IMPS-2103 -- the label width is the FR-093 estimate, never a measured glyph width', () => {
   // Spec: IMPS-1939, FR-093, IMPS-2103
-  it('IMPS-1939: narrow and wide letters of one count give one width, half-width count x font size x labelCoef', () => {
+  it('IMPS-1939: narrow and wide letters of one count give one width, half-width count x font size x halfWidthCharWidthOfFont', () => {
     const narrow = stageOf(scheduleOf([{ uid: 1, start: 5, finish: 30, name: 'iiiiiiii' }])).placed(1)
     const wide = stageOf(scheduleOf([{ uid: 1, start: 5, finish: 30, name: 'WWWWWWWW' }])).placed(1)
     expect(narrow.labelTextWidth).toBeCloseTo(8 * narrow.labelFontSize * S_30, 6)
@@ -137,7 +137,7 @@ describe('T-459 IMPS-1939 / IMPS-2103 -- the label width is the FR-093 estimate,
   })
 
   // Spec: FR-093, IMPS-2103, S-650
-  it('FR-093: a full-width letter takes S-650 of the font size, never twice labelCoef', () => {
+  it('FR-093: a full-width letter takes S-650 of the font size, never twice halfWidthCharWidthOfFont', () => {
     const kanji = stageOf(scheduleOf([{ uid: 1, start: 5, finish: 30, name: '設計設計' }])).placed(1)
     const mixed = stageOf(scheduleOf([{ uid: 1, start: 5, finish: 30, name: 'UAT 設計' }])).placed(1)
     expect(kanji.labelTextWidth, 'four full-width letters').toBeCloseTo(4 * kanji.labelFontSize * S_650, 6)

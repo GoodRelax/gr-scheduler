@@ -121,13 +121,13 @@ export function previewOfHeldPress(
 
 // Spec: FR-052, U-50, IMPS-1780, IMPS-1781, IMPS-1782
 /** @purity pure */
-export function isLeavingTaskGroupLanes(propertyPanelWidth: number, regions: ScreenRegions): boolean {
-  return regions.taskGroupLanes.width + regions.propertiesPanel.width - propertyPanelWidth > 0
+export function isLeavingTaskGroupLanes(propertiesPanelWidthPx: number, regions: ScreenRegions): boolean {
+  return regions.taskGroupLanes.width + regions.propertiesPanel.width - propertiesPanelWidthPx > 0
 }
 
 // Spec: FR-052, S-248, T-280, IMPS-1784
 /** @purity pure */
-export function heldPropertyPanelWidthOf(
+export function heldPropertiesPanelWidthPxOf(
   press: PointerPress | null,
   at: Point | null,
   context: InputContext,
@@ -135,8 +135,8 @@ export function heldPropertyPanelWidthOf(
   if (press === null || at === null || press.on?.dividerPanel !== 'propertiesPanel') return null
   const release = releaseInputOf(press, at)
   const settled = screenEventFromInput(release, context)
-  if (settled?.type !== 'propertyPanelWidthSettled') return null
-  return isLeavingTaskGroupLanes(settled.propertyPanelWidth, context.regions) ? settled.propertyPanelWidth : null
+  if (settled?.type !== 'propertiesPanelWidthPxSettled') return null
+  return isLeavingTaskGroupLanes(settled.propertiesPanelWidthPx, context.regions) ? settled.propertiesPanelWidthPx : null
 }
 
 // Spec: FR-009, PTD-3, T-018, T-018a, IMPS-329, IMPS-330, IMPS-331, IMPS-332, IMPS-333, IMPS-334, IMPS-336, IMPS-335, IMPS-339

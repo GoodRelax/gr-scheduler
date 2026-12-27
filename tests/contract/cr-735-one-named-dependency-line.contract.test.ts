@@ -456,7 +456,7 @@ describe('T-310 VC-9 to VC-12 -- raised for the pair of a stated parent (parentT
     for (const [, pair] of VIEWPOINTS) {
       const document = pairOf(false, pair)
       expect(taskIn(document, 2)['parentTaskUid']).toBeUndefined()
-      expect(scheduleEntry.parentTaskResolutionsOf(document as never).get(2)).toEqual({ kind: 'derived', parentUid: 1 })
+      expect(scheduleEntry.statedOrDerivedParentsOf(document as never).get(2)).toEqual({ kind: 'derived', parentUid: 1 })
     }
   })
 
@@ -474,7 +474,7 @@ describe('T-310 VC-9 to VC-12 -- raised for the pair of a stated parent (parentT
       [span(10, '05-10', '05-28'), span(1, '05-10', '05-28', { derivedUnder: 10 }), span(2, '05-12', '05-14', { parent: 1 })],
       { statusDate: BEFORE_ALL },
     )
-    expect(scheduleEntry.parentTaskResolutionsOf(document as never).get(2)).toEqual({ kind: 'stated', parentUid: 1 })
+    expect(scheduleEntry.statedOrDerivedParentsOf(document as never).get(2)).toEqual({ kind: 'stated', parentUid: 1 })
     expect(findingReasonRowsOf(document)).toContain('VC-11')
   })
 })

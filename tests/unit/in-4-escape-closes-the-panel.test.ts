@@ -358,7 +358,7 @@ describe('the manuscript still says what these cases read', () => {
   })
 
   it('S-171 holds the width a shown panel starts at, and S-99h keeps being shown apart from it', () => {
-    expect(rowOf('T-206', 'S-171').cells.join(' ')).toContain('`propertyPanelWidth`')
+    expect(rowOf('T-206', 'S-171').cells.join(' ')).toContain('`propertiesPanelWidthPx`')
     expect(rowOf('T-206', 'S-99h').cells.join(' ')).toContain('幅（画面の値、初期値は')
     expect(rowOf('T-206', 'S-99h').cells.join(' ')).toContain('とは別に持つこと')
     expect(S_171, 'S-171 is the width the panel OPENS to').toBeGreaterThan(CLOSED_WIDTH)
@@ -369,7 +369,7 @@ describe('the manuscript still says what these cases read', () => {
     const report = validateDocument(made)
     expect(report.errors).toEqual([])
     expect(report.valid).toBe(true)
-    expect((made as any).documentSettings).not.toHaveProperty('propertyPanelWidth')
+    expect((made as any).documentSettings).not.toHaveProperty('propertiesPanelWidthPx')
   })
 
   it('FR-052: the width chosen leaves the `Task Group Lanes` wider than zero', () => {

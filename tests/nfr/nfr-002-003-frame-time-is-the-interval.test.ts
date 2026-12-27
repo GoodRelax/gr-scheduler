@@ -74,7 +74,7 @@ function generalThenPanIn(
   return { general: Number(general[1]), pan: Number(pan[1]) }
 }
 
-const EXPORT_CANVAS = sizeOf(rowOf(T204, 'S-81'))
+const EXPORT_CANVAS_SIZE_PX = sizeOf(rowOf(T204, 'S-81'))
 
 const EXPORT_HEIGHT_CAP = numberIn(rowOf(T204, 'S-217').by['既定値'] ?? '')
 
@@ -1531,16 +1531,16 @@ test('NFR-002 / NFR-003 / FR-025 / FR-067 / FR-021 / FR-029 -- the gates and the
       )
       continue
     }
-    if (attempt.width !== EXPORT_CANVAS.width) {
+    if (attempt.width !== EXPORT_CANVAS_SIZE_PX.width) {
       unmet.push(
         `FR-025: the picture is ${String(attempt.width)}px wide, not S-81's fixed width of ` +
-          `${String(EXPORT_CANVAS.width)}`,
+          `${String(EXPORT_CANVAS_SIZE_PX.width)}`,
       )
     }
-    if (attempt.height < EXPORT_CANVAS.height) {
+    if (attempt.height < EXPORT_CANVAS_SIZE_PX.height) {
       unmet.push(
         `FR-025: the picture is ${String(attempt.height)}px high, below S-81's height of ` +
-          `${String(EXPORT_CANVAS.height)} -- the height is stretched from there, never cut below it`,
+          `${String(EXPORT_CANVAS_SIZE_PX.height)} -- the height is stretched from there, never cut below it`,
       )
     }
     if (attempt.height > EXPORT_HEIGHT_CAP) {

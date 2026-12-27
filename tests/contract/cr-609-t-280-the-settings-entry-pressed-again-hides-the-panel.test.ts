@@ -124,7 +124,7 @@ describe('CR-609 -- the premises read from table T-280', () => {
     const exit = (MACHINE.states.find((one) => one.key === SETTINGS_DISPLAYED) as { readonly exit?: { readonly raises?: string } } | undefined)?.exit
     expect(exit?.raises, `${SETTINGS_DISPLAYED} exit`).toBe(SETTINGS_LEFT)
     const leftTakers = REGION.machines.filter((one) => SETTINGS_LEFT in one.transitions).map((one) => one.name)
-    expect(leftTakers).toEqual(['baseTimeZoneDraftStateMachine', 'timeShiftDraftStateMachine', 'wholeScheduleShiftDraftStateMachine'])
+    expect(leftTakers).toEqual(['scheduleDataTimeZoneDraftStateMachine', 'timeShiftDraftStateMachine', 'wholeScheduleShiftDraftStateMachine'])
     for (const draft of REGION.machines.filter((one) => SETTINGS_LEFT in one.transitions)) {
       const cells = Object.values(draft.transitions[SETTINGS_LEFT] ?? {}) as readonly { readonly guard?: readonly unknown[] }[]
       expect(cells.map((cell) => cell.guard), draft.name).toEqual([undefined])

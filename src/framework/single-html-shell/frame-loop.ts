@@ -93,7 +93,7 @@ import { answerReportEntry } from './delay-diagnosis-report-window'
 import { takeInHandedDocument } from './document-open-flow'
 import { askToOpenDroppedFile, documentFileFlowOf, type DocumentFileFlow } from './document-file-flow'
 import {
-  drainFieldEditNotifications,
+  drainFieldEditPhaseChanges,
   fieldFocusRetriesOf,
   type FieldFocusRetries,
 } from './field-entry'
@@ -505,7 +505,7 @@ function snapshotSourceOf(parts: FrameLoopParts): AgentApiSeams['source'] {
   return {
     /** @purity non-pure */
     readSnapshot() {
-      drainFieldEditNotifications(parts, frameValues.read())
+      drainFieldEditPhaseChanges(parts, frameValues.read())
       // Why: notches held before an Agent API call land first, so its stamp and writes follow them (IMPS-2080).
       const heldNotchesFrame = frameValues.read()
       if (heldNotchesFrame !== null) applyHeldZoomNotches(parts, heldNotchesFrame)

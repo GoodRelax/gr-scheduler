@@ -7,7 +7,7 @@ import {
   windowEdgeAt,
   type CommandItem,
   type ScreenPart,
-  type WindowShown,
+  type WindowSizeMode,
 } from '../../adapter/screen-renderer/screen-renderer'
 import type { SearchFilterChange, WindowName } from '../../adapter/screen-renderer/screen-renderer'
 import type { ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
@@ -32,7 +32,7 @@ type WindowGrab = NonNullable<ScreenPart['windowGrab']>
 
 export interface PlacedWindow {
   readonly window: WindowName
-  readonly shown: WindowShown
+  readonly shown: WindowSizeMode
   readonly place: ScreenRect
   readonly box: ScreenRect
   readonly range: ScreenRect

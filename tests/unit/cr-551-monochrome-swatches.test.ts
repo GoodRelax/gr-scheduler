@@ -89,7 +89,7 @@ function bench(document: Record<string, unknown>, side: Side): Bench {
       drawn.showScreenView(view)
     },
     readFieldCommit: () => drawn.readFieldCommit(),
-    readFieldEditNotifications: () => (drawn as unknown as { readFieldEditNotifications?: () => unknown[] }).readFieldEditNotifications?.() ?? [],
+    readFieldEditPhaseChanges: () => (drawn as unknown as { readFieldEditPhaseChanges?: () => unknown[] }).readFieldEditPhaseChanges?.() ?? [],
     readScreenPartAt: () => aimed,
   } as unknown as ScreenSurface
   // Why: S-72 is a screen value, so the side is the one the browser hands the start.

@@ -385,18 +385,18 @@ const GUARD_CASES: readonly GuardCase[] = [
       sc('a surface or confirmation', SELECTION_SHOWN, { type: 'settleKeyPressed', hasSurfaceOrConfirmation: true, hasUnsettledEntry: false }),
       sc('an unsettled entry', SELECTION_SHOWN, { type: 'settleKeyPressed', hasSurfaceOrConfirmation: false, hasUnsettledEntry: true }),
     ] })),
-  { region: SCREEN, guard: 'isAnotherSurface', machine: 'openSurfaceStateMachine', state: 'open', scenes: [
-    sc('the same surface pressed', { currentOpenSurfaceState: open('U-30') }, { type: 'surfaceEntryPressed', surfaceName: 'U-30' }),
-    sc('another surface pressed', { currentOpenSurfaceState: open('U-30') }, { type: 'surfaceEntryPressed', surfaceName: 'U-54' }),
-    sc('another surface raised by a flow', { currentOpenSurfaceState: open('U-30') }, { type: 'surfaceRaisedByFlow', surfaceName: 'U-56' }),
-    sc('the same surface raised by a flow', { currentOpenSurfaceState: open('U-56') }, { type: 'surfaceRaisedByFlow', surfaceName: 'U-56' }),
+  { region: SCREEN, guard: 'isAnotherSurface', machine: 'dialogDisplayStateMachine', state: 'open', scenes: [
+    sc('the same surface pressed', { currentDialogDisplayState: open('U-30') }, { type: 'surfaceEntryPressed', surfaceName: 'U-30' }),
+    sc('another surface pressed', { currentDialogDisplayState: open('U-30') }, { type: 'surfaceEntryPressed', surfaceName: 'U-54' }),
+    sc('another surface raised by a flow', { currentDialogDisplayState: open('U-30') }, { type: 'surfaceRaisedByFlow', surfaceName: 'U-56' }),
+    sc('the same surface raised by a flow', { currentDialogDisplayState: open('U-56') }, { type: 'surfaceRaisedByFlow', surfaceName: 'U-56' }),
   ] },
-  { region: SCREEN, guard: 'isFlowAwaitingAnswer', machine: 'openSurfaceStateMachine', state: 'open', scenes: [
-    sc('U-56 awaits, another pressed', { currentOpenSurfaceState: open('U-56') }, { type: 'surfaceEntryPressed', surfaceName: 'U-30' }),
-    sc('U-61 awaits, another pressed', { currentOpenSurfaceState: open('U-61') }, { type: 'surfaceEntryPressed', surfaceName: 'U-30' }),
-    sc('U-30 open, another pressed', { currentOpenSurfaceState: open('U-30') }, { type: 'surfaceEntryPressed', surfaceName: 'U-54' }),
-    sc('U-56 awaits, the watermark pressed', { currentOpenSurfaceState: open('U-56'), currentWatermarkDisplayState: { kind: 'shown' } }, { type: 'watermarkEntryPressed' }),
-    sc('U-30 open, the watermark pressed', { currentOpenSurfaceState: open('U-30'), currentWatermarkDisplayState: { kind: 'shown' } }, { type: 'watermarkEntryPressed' }),
+  { region: SCREEN, guard: 'isFlowAwaitingAnswer', machine: 'dialogDisplayStateMachine', state: 'open', scenes: [
+    sc('U-56 awaits, another pressed', { currentDialogDisplayState: open('U-56') }, { type: 'surfaceEntryPressed', surfaceName: 'U-30' }),
+    sc('U-61 awaits, another pressed', { currentDialogDisplayState: open('U-61') }, { type: 'surfaceEntryPressed', surfaceName: 'U-30' }),
+    sc('U-30 open, another pressed', { currentDialogDisplayState: open('U-30') }, { type: 'surfaceEntryPressed', surfaceName: 'U-54' }),
+    sc('U-56 awaits, the watermark pressed', { currentDialogDisplayState: open('U-56'), currentWatermarkDisplayState: { kind: 'shown' } }, { type: 'watermarkEntryPressed' }),
+    sc('U-30 open, the watermark pressed', { currentDialogDisplayState: open('U-30'), currentWatermarkDisplayState: { kind: 'shown' } }, { type: 'watermarkEntryPressed' }),
   ] },
   { region: SCREEN, guard: 'isFullScreen', machine: 'fullScreenModeStateMachine', state: 'normal', scenes: [
     sc('entered', {}, { type: 'fullScreenChanged', isFullScreen: true }),
@@ -422,17 +422,17 @@ const GUARD_CASES: readonly GuardCase[] = [
     sc('a file that opens', {}, { type: 'fileDragEntered', isOpenAccepted: true }),
     sc('a file that does not open', {}, { type: 'fileDragEntered', isOpenAccepted: false }),
   ] },
-  { region: SCREEN, guard: 'isOtherThanShownBase', machine: 'baseTimeZoneDraftStateMachine', state: 'drafted', scenes: [
-    sc('another zone', { currentBaseTimeZoneDraftState: { kind: 'drafted', chosenRegion: 'UTC+09:00' } }, { type: 'baseTimeZoneChosen', chosenRegion: 'UTC+01:00', isOtherThanShownBase: true }),
-    sc('the shown base again', { currentBaseTimeZoneDraftState: { kind: 'drafted', chosenRegion: 'UTC+09:00' } }, { type: 'baseTimeZoneChosen', chosenRegion: 'UTC+00:00', isOtherThanShownBase: false }),
+  { region: SCREEN, guard: 'isOtherThanShownBase', machine: 'scheduleDataTimeZoneDraftStateMachine', state: 'drafted', scenes: [
+    sc('another zone', { currentScheduleDataTimeZoneDraftState: { kind: 'drafted', chosenRegion: 'UTC+09:00' } }, { type: 'baseTimeZoneChosen', chosenRegion: 'UTC+01:00', isOtherThanShownBase: true }),
+    sc('the shown base again', { currentScheduleDataTimeZoneDraftState: { kind: 'drafted', chosenRegion: 'UTC+09:00' } }, { type: 'baseTimeZoneChosen', chosenRegion: 'UTC+00:00', isOtherThanShownBase: false }),
   ] },
   { region: SCREEN, guard: 'isPanelTarget', machine: 'propertiesPanelContentStateMachine', state: 'selectionDisplayed', scenes: [
     sc('the panel is the target', SELECTION_SHOWN, closeAsked('panel')),
     sc('the help is the target', SELECTION_SHOWN, closeAsked('helpWindow')),
   ] },
-  { region: SCREEN, guard: 'isProceeding', machine: 'openSurfaceStateMachine', state: 'open', scenes: [
-    sc('U-60 answered: proceed', { currentOpenSurfaceState: open('U-60') }, { type: 'watermarkUnlockAnswered', isProceeding: true }),
-    sc('U-60 answered: cancel', { currentOpenSurfaceState: open('U-60') }, { type: 'watermarkUnlockAnswered', isProceeding: false }),
+  { region: SCREEN, guard: 'isProceeding', machine: 'dialogDisplayStateMachine', state: 'open', scenes: [
+    sc('U-60 answered: proceed', { currentDialogDisplayState: open('U-60') }, { type: 'watermarkUnlockAnswered', isProceeding: true }),
+    sc('U-60 answered: cancel', { currentDialogDisplayState: open('U-60') }, { type: 'watermarkUnlockAnswered', isProceeding: false }),
   ] },
   ...(
     [
@@ -443,7 +443,7 @@ const GUARD_CASES: readonly GuardCase[] = [
       ['isRungPropertiesPanel', 'propertiesPanelContentStateMachine', 'selectionDisplayed', SELECTION_SHOWN, 'propertiesPanel'],
       ['isRungResourceList', 'resourceListWindowDisplayStateMachine', 'shown.maximized', { currentResourceListWindowDisplayState: { kind: 'shown', child: { kind: 'maximized' } } }, 'resourceList'],
       ['isRungSearchWindow', 'searchWindowDisplayStateMachine', 'shown.maximized', { currentSearchWindowDisplayState: { kind: 'shown', child: { kind: 'maximized' } } }, 'searchWindow'],
-      ['isRungSurface', 'openSurfaceStateMachine', 'open', { currentOpenSurfaceState: open('U-30') }, 'surface'],
+      ['isRungSurface', 'dialogDisplayStateMachine', 'open', { currentDialogDisplayState: open('U-30') }, 'surface'],
       ['isRungTooltip', 'tooltipDisplayStateMachine', 'allowed', {}, 'tooltip'],
     ] as const
   ).map(([guard, machine, state, values, rung]) => ({
@@ -468,21 +468,21 @@ const GUARD_CASES: readonly GuardCase[] = [
     sc('0 minutes on empty', {}, { type: 'timeShiftAmountSettled', shiftMinutes: 0 }),
     sc('1 minute on empty', {}, { type: 'timeShiftAmountSettled', shiftMinutes: 1 }),
   ] },
-  { region: SCREEN, guard: 'isSurfaceTarget', machine: 'openSurfaceStateMachine', state: 'open', scenes: [
-    sc('the surface is the target', { currentOpenSurfaceState: open('U-30') }, closeAsked('surface')),
-    sc('the panel is the target', { currentOpenSurfaceState: open('U-30') }, closeAsked('panel')),
+  { region: SCREEN, guard: 'isSurfaceTarget', machine: 'dialogDisplayStateMachine', state: 'open', scenes: [
+    sc('the surface is the target', { currentDialogDisplayState: open('U-30') }, closeAsked('surface')),
+    sc('the panel is the target', { currentDialogDisplayState: open('U-30') }, closeAsked('panel')),
   ] },
-  { region: SCREEN, guard: 'isWatermarkUnlockSurface', machine: 'openSurfaceStateMachine', state: 'open', scenes: [
-    sc('U-60 open, a mismatch', { currentOpenSurfaceState: open('U-60') }, { type: 'watermarkUnlockMismatched' }),
-    sc('U-30 open, a mismatch', { currentOpenSurfaceState: open('U-30') }, { type: 'watermarkUnlockMismatched' }),
+  { region: SCREEN, guard: 'isWatermarkUnlockSurface', machine: 'dialogDisplayStateMachine', state: 'open', scenes: [
+    sc('U-60 open, a mismatch', { currentDialogDisplayState: open('U-60') }, { type: 'watermarkUnlockMismatched' }),
+    sc('U-30 open, a mismatch', { currentDialogDisplayState: open('U-30') }, { type: 'watermarkUnlockMismatched' }),
   ] },
-  { region: SCREEN, guard: 'isRelayConnectionSurface', machine: 'openSurfaceStateMachine', state: 'open', scenes: [
-    sc('U-69 open, a mismatch', { currentOpenSurfaceState: open('U-69') }, { type: 'relayAddressMismatched' }),
-    sc('U-30 open, a mismatch', { currentOpenSurfaceState: open('U-30') }, { type: 'relayAddressMismatched' }),
+  { region: SCREEN, guard: 'isRelayConnectionSurface', machine: 'dialogDisplayStateMachine', state: 'open', scenes: [
+    sc('U-69 open, a mismatch', { currentDialogDisplayState: open('U-69') }, { type: 'relayAddressMismatched' }),
+    sc('U-30 open, a mismatch', { currentDialogDisplayState: open('U-30') }, { type: 'relayAddressMismatched' }),
   ] },
   { region: SCREEN, guard: 'isWatermarkUnlockSurface', machine: 'watermarkDisplayStateMachine', state: 'shown', scenes: [
-    sc('U-60 open, matched', { currentOpenSurfaceState: open('U-60') }, { type: 'watermarkUnlockMatched' }),
-    sc('U-30 open, matched', { currentOpenSurfaceState: open('U-30') }, { type: 'watermarkUnlockMatched' }),
+    sc('U-60 open, matched', { currentDialogDisplayState: open('U-60') }, { type: 'watermarkUnlockMatched' }),
+    sc('U-30 open, matched', { currentDialogDisplayState: open('U-30') }, { type: 'watermarkUnlockMatched' }),
   ] },
 
   { region: 'notifications', guard: 'hasSilentWatcher', machine: 'changeDeliveryStateMachine', state: 'delivering', scenes: [
@@ -740,7 +740,7 @@ const SETTINGS_LEFT = 'documentSettingsLeft'
 const DROPPED_GUARD = 'isLeavingDocumentSettings'
 const LEAVING_EVENTS = ['surfaceCloseAsked', 'escapePressed', 'settingsEntryPressed', 'propertiesOfChoiceAsked', 'selectionMoved', 'createdNameSettled', 'settleKeyPressed']
 const HELD_DRAFTS = [
-  ['baseTimeZoneDraftStateMachine', 'drafted', { currentBaseTimeZoneDraftState: { kind: 'drafted', chosenRegion: 'UTC+09:00' } }],
+  ['scheduleDataTimeZoneDraftStateMachine', 'drafted', { currentScheduleDataTimeZoneDraftState: { kind: 'drafted', chosenRegion: 'UTC+09:00' } }],
   ['timeShiftDraftStateMachine', 'amountHeld', { currentTimeShiftDraftState: { kind: 'amountHeld', shiftMinutes: 90 } }],
   ['wholeScheduleShiftDraftStateMachine', 'dateHeld', { currentWholeScheduleShiftDraftState: { kind: 'dateHeld', newStartDate: '2029-03-05' } }],
 ] as const

@@ -9,7 +9,7 @@ import type {
   ChangeStep,
   DocumentCommand,
   SettingsLimits,
-  WriteMoment,
+  WriteReadiness,
 } from '../../src/use-case/apply-document-change/apply-document-change'
 import { planDocumentChange } from '../../src/use-case/apply-document-change/document-change-plan'
 import startupTemplate from '../../src/framework/single-html-shell/startup-template.json'
@@ -40,7 +40,7 @@ const FIRST_TASK = DOCUMENT.scheduleData.tasks?.[0]
 const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupLanesWidthWithoutTaskGroupPanel: 982 }
 const HISTORY_LIMITS = { maxSteps: 50, maxTotalSizeBytes: 64 * 1024 * 1024 }
 const EMPTY_HISTORY: EditHistory<ChangeStep> = { done: [], undone: [] }
-const CALM: WriteMoment = { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false }
+const CALM: WriteReadiness = { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false }
 
 const WRITER = 'cr-807-tester'
 // Why: a writer name other than the person's signs the stamp as an agent (AT-224, ED-2).

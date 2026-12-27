@@ -4,7 +4,7 @@
 // @purity    pure
 
 import {
-  compareDays, dayFromSerial, dayOf, dayOnSideOf, finishSideDayOf, isSameDay, serial, startSideDayOf, textOfDay, textOfInstant,
+  compareDays, dayFromSerial, dayOf, dayOnSideOf, finishSideDayOf, isSameDay, daySerialOf, startSideDayOf, textOfDay, textOfInstant,
   type CalendarDay, type DateTimeSide,
 } from './calendar-day'
 import {
@@ -229,7 +229,7 @@ function onDay(held: string | null | undefined, day: CalendarDay, fallback: stri
   const heldDay = dayOf(held)
   if (held === null || held === undefined || heldDay === null) return fallback
   const sideDay = dayOnSideOf(held, side)
-  const at = sideDay === null ? day : dayFromSerial(serial(day) + serial(heldDay) - serial(sideDay))
+  const at = sideDay === null ? day : dayFromSerial(daySerialOf(day) + daySerialOf(heldDay) - daySerialOf(sideDay))
   return `${textOfDay(at).slice(0, DATE_LENGTH)}${held.slice(DATE_LENGTH)}`
 }
 

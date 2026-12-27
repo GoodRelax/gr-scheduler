@@ -10,7 +10,7 @@ import {
   dayOf,
   instantOf,
   instantOnSideReader,
-  isStandardTimeZoneKey,
+  isNonDaylightTimeZoneKey,
   MINUTES_PER_CALENDAR_DAY,
   sideOfTaskColumn,
   standardTimeZoneKeyOf,
@@ -21,7 +21,7 @@ import {
   type BaselineTask,
   type CalendarDay,
   type DateTimeSide,
-  type InstantOnSide,
+  type ReadInstantOnSide,
   type Project,
   type ScheduleData,
   type StandardUtcOffset,
@@ -147,7 +147,7 @@ function projectEdited(document: Document, command: Extract<ProjectCommand, { re
 /** @purity pure */
 function withScheduleDataTimeZone(document: Document, timeZone: ScheduleData['scheduleDataTimeZone']): EditResult {
   const offset: unknown = (timeZone as { readonly utcOffset?: unknown } | null)?.utcOffset
-  if (typeof offset !== 'string' || !isStandardTimeZoneKey(standardTimeZoneKeyOf(offset as StandardUtcOffset))) {
+  if (typeof offset !== 'string' || !isNonDaylightTimeZoneKey(standardTimeZoneKeyOf(offset as StandardUtcOffset))) {
     return refusedEdit([reject('CM-94', 'FR-156', `not a standard-time offset: ${String(offset)}`)])
   }
   if (document.scheduleData.scheduleDataTimeZone.utcOffset === offset) return acceptedEdit(document)
@@ -181,7 +181,7 @@ function shiftedRow<TRow extends object>(
   row: TRow,
   columns: readonly (keyof TRow & string)[],
   minutes: number,
-  at: { readonly onSide: InstantOnSide; readonly sideOf: (column: string) => DateTimeSide },
+  at: { readonly onSide: ReadInstantOnSide; readonly sideOf: (column: string) => DateTimeSide },
 ): ShiftedRow<TRow> {
   let held = row
   const outside: string[] = []
@@ -243,7 +243,7 @@ export function isInsideWorkingTime(spansOf: SpansOfSerial, instant: number, sid
 }
 
 /** @purity pure */
-function shiftExampleOf(tasks: readonly Task[], minutes: number, onSide: InstantOnSide) {
+function shiftExampleOf(tasks: readonly Task[], minutes: number, onSide: ReadInstantOnSide) {
   const task = tasks.find((one) => onSide(one.start, startSideOf(one)) !== null)
   const start = task === undefined ? null : onSide(task.start, startSideOf(task))
   if (task === undefined || start === null) return null

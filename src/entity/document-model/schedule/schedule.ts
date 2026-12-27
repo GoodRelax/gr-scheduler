@@ -73,7 +73,7 @@ export {
   convertedDateTimeOf,
   DAY_END_TIME,
   DAY_START_TIME,
-  serial,
+  daySerialOf,
   textOfDay,
   textOfDayEnd,
   textOfDayStart,
@@ -123,7 +123,7 @@ export {
   textOfStartSide,
   viewWallReader,
   WORKING_DAY_LAG_FORMAT,
-  weekDayOf,
+  weekDayEntryOf,
   workingCalendarOf,
   workingDayShiftOf,
   workingDayWalkerOf,
@@ -138,7 +138,7 @@ export {
 } from './working-calendar'
 export type {
   DateTimeSide,
-  InstantOnSide,
+  ReadInstantOnSide,
   MovedDay,
   WorkingCalendar,
   WorkingDayShift,
@@ -148,7 +148,7 @@ export type {
 } from './working-calendar'
 export {
   dataWallOfViewWall,
-  isStandardTimeZoneKey,
+  isNonDaylightTimeZoneKey,
   isTimeZoneKey,
   PRINTED_TIME_ZONE,
   standardTimeZoneKeyForSystem,
@@ -157,14 +157,14 @@ export {
   utcOffsetOfKey,
   TIME_ZONE_ROWS,
   timeZoneRowOf,
-  viewRegionOf,
+  viewTimeZoneInEffectOf,
   viewWallOfDataWall,
   zoneClockOf,
 } from './time-zone'
 export type { SystemTimeZone, StandardTimeZoneKey, TimeZoneRow, ZoneClock } from './time-zone'
 export { delayStart, delayWorkingDays, isDelayed, progressMarkerOf } from './task-delay'
 export type { ProgressMarker } from './task-delay'
-export { blockerRowOf, diagnoseDelay, diagnosedMarkerRowsOf, findingReasonRowOf, parentCandidatesOf, parentTaskResolutionsOf } from './delay-diagnosis'
+export { blockerRowOf, diagnoseDelay, diagnosedMarkerRowsOf, findingReasonRowOf, parentCandidatesOf, statedOrDerivedParentsOf } from './delay-diagnosis'
 export type {
   Bottleneck,
   DelayContribution,
@@ -219,7 +219,7 @@ export type {
   DelayReportTextRow,
   DelayReportWords,
 } from './delay-diagnosis-report-table'
-export { completedCustomColor, customColorChosen, customSideOf, hslOf, isStoredColor, isTaskGroupColor, oppositeSideHexOf, THEME_COLOR, withCompletedCustomColors } from './stored-color'
+export { completedCustomColor, customColorChosen, customColorForThemeOf, hslOf, isStoredColor, isTaskGroupColor, oppositeSideHexOf, THEME_COLOR, withCompletedCustomColors } from './stored-color'
 export type { CustomColor, PaletteColor } from './stored-color'
 export { bySiblingIndex, rowsInTreeOrder, scheduleViolations, taskGroupRankById, tasksInTreeOrder, wbsNestingOf } from './schedule-invariants'
 export type { InvariantKind, ScheduleViolation } from './schedule-invariants'

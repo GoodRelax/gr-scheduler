@@ -4,7 +4,7 @@
 // @purity    non-pure
 
 import {
-  parentTaskResolutionsOf,
+  statedOrDerivedParentsOf,
   type ScheduleData,
   type ParentTaskResolution,
 } from '../../entity/document-model/schedule/schedule'
@@ -127,7 +127,7 @@ function parentTaskViewOf(screen: ScreenLink) {
         anchorUids = []
         return null
       }
-      if (held?.of !== schedule) held = { of: schedule, resolutions: parentTaskResolutionsOf({ scheduleData: schedule }) }
+      if (held?.of !== schedule) held = { of: schedule, resolutions: statedOrDerivedParentsOf({ scheduleData: schedule }) }
       const state = session.selection.currentSelectionState
       const chosen = state.kind === 'objectsSelected' ? state.selectedObjects : NOTHING_PICKED
       // Why: a pointer moved from a task onto one of its arrows still points at that family, or no arrow could be pressed.

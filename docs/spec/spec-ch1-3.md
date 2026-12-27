@@ -536,8 +536,8 @@ camelCase に落ちた瞬間に意味が消えるためである。
 | A-4 | 深さ | WBS（親タスクと子タスクの木）かタスクグループかを必ず併記する |
 | A-5 | マーク | タスク図形と依存線の上の小さな印は、どれもマークである。<br>単独で書かず、進捗ステータスマーク（`Progress Status Mark`）・再開マーク（`Resume Mark`）・期限マーク（`Deadline Mark`）・マイルストーンマーク（`Milestone Mark`）・続きマーク（`Continuation Mark`）のどれかを名で書く。<br>マイルストーンの図形は「マイルストーン形状（`milestoneGlyph`）」と書く。<br>「マーカー」と書かない |
 | A-6 | 進捗 | **3 つが別物。<br>** `Progress Status Mark`（状態の記号）／ `Progress Line`（イナズマ線）／ 完了率（`percentComplete`）。<br>ラベルを指すなら「完了率ラベル」 |
-| A-7 | ベースライン | **2 義ある。<br>** ①前回予定（`isBaselineVisible`）②文字のベースライン（`labelBaseline`）。<br>前者は「前回予定」と書く |
-| A-8 | キャンバス | `Schedule Canvas`（UI 領域）／ 出力サイズ（`exportCanvas`）／ 余白（`canvasPaddingPx`）を区別する |
+| A-7 | ベースライン | **2 義ある。<br>** ①前回予定（`isBaselineVisible`）②文字のベースライン（`labelTextBaselineShift`）。<br>前者は「前回予定」と書く |
+| A-8 | キャンバス | `Schedule Canvas`（UI 領域）／ 出力サイズ（`exportCanvasSizePx`）／ 余白（`canvasPaddingPx`）を区別する |
 | A-9 | 基準線 | 前回予定の訳語に限る。<br>性能の実測値は「基準値」と書く |
 | A-10 | 太さ | 英語は用途で分かれる。<br>`Width` は寸法（幅）に使い、太さには使わない。<br>日本語で「幅」と「太さ」を取り違えない |
 | A-11 | 幅 | 「日付の幅」と「占有幅」（ラベル込み）を区別する |

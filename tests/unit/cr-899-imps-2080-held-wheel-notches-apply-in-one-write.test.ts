@@ -11,13 +11,13 @@ import {
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type { Document } from '../../src/entity/document-model/document/document'
 import type { DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
-import { serial } from '../../src/entity/document-model/schedule/schedule'
+import { daySerialOf } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import {
   layoutFromSchedule,
   layoutInView,
-  taskGroupAnchorIn,
+  taskGroupAtHeightIn,
   type LayoutInView,
 } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import { regionsFromScreen } from '../../src/entity/layout-engine/screen-regions/screen-regions'
@@ -26,7 +26,7 @@ import { emptyScreenSession } from '../../src/use-case/advance-screen-session/ad
 import { isSameDocumentLayoutInputs } from '../../src/framework/single-html-shell/drawn-picture-hold'
 
 const MEASURING = JSON.parse(readFileSync('tests/fixtures/measuring-document.json', 'utf8')) as Document
-const FULL_HD = { width: 1920, height: 1080, appHeaderHeight: 56, scrollbarThickness: 17, propertyPanelWidth: 0 }
+const FULL_HD = { width: 1920, height: 1080, appHeaderHeight: 56, scrollbarThickness: 17, propertiesPanelWidthPx: 0 }
 const SPEC = readFileSync('docs/spec/spec-ch4-17.md', 'utf8')
 const LIMITS: SettingsLimits = { zoomMin: NOT_STORED_ZOOM_BOUNDS['S-97'], zoomMax: NOT_STORED_ZOOM_BOUNDS['S-98'], taskGroupLanesWidthWithoutTaskGroupPanel: 982 }
 
@@ -80,8 +80,8 @@ const written = (document: Document, writes: readonly (readonly DocumentCommand[
     return result.document
   }, document)
 
-const dayAt = (layout: LayoutInView, x: number): number => serial(layout.originDay ?? { year: 2026, month: 1, day: 1 }) + (x - layout.originX) / layout.pxPerDay
-const rowAt = (layout: LayoutInView, y: number) => taskGroupAnchorIn(layout.taskGroups.filter((one) => one.isPinned !== true), y, { scrollTaskGroupId: '', scrollTaskGroupFraction: 0 })
+const dayAt = (layout: LayoutInView, x: number): number => daySerialOf(layout.originDay ?? { year: 2026, month: 1, day: 1 }) + (x - layout.originX) / layout.pxPerDay
+const rowAt = (layout: LayoutInView, y: number) => taskGroupAtHeightIn(layout.taskGroups.filter((one) => one.isPinned !== true), y, { scrollTaskGroupId: '', scrollTaskGroupFraction: 0 })
 
 // Spec: IMPS-2080, IMPS-2057, SCN-128, MK-2, MK-3, MK-4
 describe('CR-899 / IMPS-2080 -- held wheel zoom notches land as one write at the frame start', () => {

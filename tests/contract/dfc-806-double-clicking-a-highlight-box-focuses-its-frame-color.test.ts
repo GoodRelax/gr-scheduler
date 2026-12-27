@@ -164,7 +164,7 @@ function bench(options: BenchOptions = {}): Bench {
       drawn.showScreenView(view)
     },
     readFieldCommit: () => drawn.readFieldCommit(),
-    readFieldEditNotifications: () => (drawn as unknown as { readFieldEditNotifications?: () => unknown[] }).readFieldEditNotifications?.() ?? [],
+    readFieldEditPhaseChanges: () => (drawn as unknown as { readFieldEditPhaseChanges?: () => unknown[] }).readFieldEditPhaseChanges?.() ?? [],
     readScreenPartAt: () => aimed,
   } as unknown as ScreenSurface
   const loop = frameLoop({ showBeneathPicture: () => undefined } as never, documentOf(options.strokeColor ?? null) as never, SCREEN, {

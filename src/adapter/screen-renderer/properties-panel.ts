@@ -18,7 +18,7 @@ import {
   textOfInstant,
   type DateTimeSide,
   type Color,
-  type InstantOnSide,
+  type ReadInstantOnSide,
   type PredecessorLink,
   type Project,
   type ScheduleData,
@@ -183,7 +183,7 @@ export type PropertyItem = {
   readonly hasOneInput: boolean
 } & (
   | { readonly heldBy: 'task'; readonly columns: readonly string[] }
-  | { readonly heldBy: 'taskVisual'; readonly columns: readonly string[] }
+  | { readonly heldBy: 'taskStyle'; readonly columns: readonly string[] }
   | { readonly heldBy: 'assignment'; readonly columns: readonly ['assignee'] }
   | { readonly heldBy: 'derived'; readonly columns: readonly string[] }
   | { readonly heldBy: 'taskGroup'; readonly columns: readonly string[] }
@@ -192,7 +192,7 @@ export type PropertyItem = {
   | { readonly heldBy: 'dependency'; readonly columns: readonly string[] }
 )
 
-export type TaskPropertyItem = Extract<PropertyItem, { heldBy: 'task' | 'taskVisual' | 'assignment' | 'derived' }>
+export type TaskPropertyItem = Extract<PropertyItem, { heldBy: 'task' | 'taskStyle' | 'assignment' | 'derived' }>
 type GroupPropertyItem = Extract<PropertyItem, { heldBy: 'taskGroup' }>
 type CommentBoxPropertyItem = Extract<PropertyItem, { heldBy: 'commentBox' }>
 type HighlightBoxPropertyItem = Extract<PropertyItem, { heldBy: 'highlightBox' }>
@@ -222,18 +222,18 @@ const HELD_BY_ON_A_TASK: Readonly<Record<TaskPropertyItemRow, PropertyItem['held
   'PR-8': 'task',
   'PR-9': 'task',
   'PR-10': 'task',
-  'PR-12': 'taskVisual',
+  'PR-12': 'taskStyle',
   'PR-14': 'task',
   'PR-15': 'task',
   'PR-16': 'assignment',
-  'PR-17': 'taskVisual',
+  'PR-17': 'taskStyle',
   'PR-34': 'task',
   'PR-35': 'task',
   'PR-36': 'task',
   'PR-37': 'derived',
   'PR-38': 'derived',
-  'PR-39': 'taskVisual',
-  'PR-40': 'taskVisual',
+  'PR-39': 'taskStyle',
+  'PR-40': 'taskStyle',
   'PR-47': 'task',
   'PR-51': 'task',
   'PR-52': 'task',
@@ -336,7 +336,7 @@ export function textOfDateColumn(stored: unknown, side: DateTimeSide): string {
 // Spec: TX-3, FR-158, FR-054, FR-156
 // Why: the host's `yyyy-mm-ddThh:mm` entry (the minute is the stored unit), read on its side in the view base (field-commit reads it back).
 /** @purity pure */
-export function textOfDateTimeColumn(stored: unknown, side: DateTimeSide, inTime: InstantOnSide): string {
+export function textOfDateTimeColumn(stored: unknown, side: DateTimeSide, inTime: ReadInstantOnSide): string {
   const instant = typeof stored === 'string' ? inTime(stored, side) : null
   return instant === null ? '' : textOfInstant(instant).slice(0, DATE_TIME_ENTRY_LENGTH)
 }
@@ -350,8 +350,8 @@ const MULTILINE_COLUMNS: readonly string[] = ['notes', 'text']
 
 type ShapedEntity = keyof typeof COLUMN_SHAPES
 
-// Why: TaskVisual is the panel's holder only; beta keeps it as task.grs.style.
-export type PanelEntity = AppliesTo | 'TaskVisual'
+// Why: TaskStyle is the panel's holder only; beta keeps it as task.grs.style.
+export type PanelEntity = AppliesTo | 'TaskStyle'
 
 interface BetaPlace {
   readonly shape: ShapedEntity
@@ -385,7 +385,7 @@ const TASK_GROUP_COLOR: PlaceMarks = { ...TRANSPARENT_OFFERED_COLOR, isTaskGroup
 // Why: a table T-016 column is its beta path from the entity (CR-851), so the path is the column split at its dots;
 // a nested place names the shape holding its last step and the marks of its value (unlisted: the entity's own column).
 const BETA_PLACES: { readonly [E in PanelEntity]?: Readonly<Record<string, ShapePlace>> } = {
-  TaskVisual: {
+  TaskStyle: {
     'grs.style.milestoneShape': placeAt('TaskStyle', 'milestoneShape'),
     'grs.style.stroke.widthPx': placeAt('Stroke', 'widthPx'),
     'grs.style.stroke.color': placeAt('Stroke', 'color', TRANSPARENT_OFFERED_COLOR),
@@ -411,12 +411,12 @@ const BETA_PLACES: { readonly [E in PanelEntity]?: Readonly<Record<string, Shape
   },
 }
 
-const TASK_VISUAL_SHAPE: ShapedEntity = 'TaskStyle'
+const TASK_STYLE_SHAPE: ShapedEntity = 'TaskStyle'
 
 // Why: every other holder is read by the shape of its own name.
 /** @purity pure */
 function ownShapeOf(entity: PanelEntity): ShapedEntity {
-  return entity === 'TaskVisual' ? TASK_VISUAL_SHAPE : entity
+  return entity === 'TaskStyle' ? TASK_STYLE_SHAPE : entity
 }
 
 /** @purity pure */
@@ -485,7 +485,7 @@ export function controlOf(
   entity: PanelEntity,
   column: string,
   text: string,
-  labelCoef: number,
+  halfWidthCharWidthOfFont: number,
 ): PropertyControl {
   const kind = controlKindOf(entity, column)
   const shape = shapeOfPlace(betaPlaceOf(entity, column))
@@ -497,7 +497,7 @@ export function controlOf(
     choices,
     min: kind === 'number' ? (shape?.min ?? annotationBoundsOf(entity, column)?.min ?? null) : null,
     max: kind === 'number' ? (shape?.max ?? annotationBoundsOf(entity, column)?.max ?? null) : null,
-    widthInFontSizes: kind === 'date' ? dateEntryWidthOf(false) : widthOf(text, choices, labelCoef),
+    widthInFontSizes: kind === 'date' ? dateEntryWidthOf(false) : widthOf(text, choices, halfWidthCharWidthOfFont),
   }
 }
 
@@ -534,8 +534,8 @@ export function dateEntryWidthOf(isDateTime: boolean): number {
 
 // Spec: FR-006, FR-093, S-199, IMPS-41, IMPS-42, IMPS-51
 /** @purity pure */
-export function widthOf(text: string, choices: readonly string[] | null, labelCoef: number): number {
-  const widest = (choices ?? []).reduce((most, one) => Math.max(most, labelWidth(one, 1, { labelCoef })), labelWidth(text, 1, { labelCoef }))
+export function widthOf(text: string, choices: readonly string[] | null, halfWidthCharWidthOfFont: number): number {
+  const widest = (choices ?? []).reduce((most, one) => Math.max(most, labelWidth(one, 1, { halfWidthCharWidthOfFont })), labelWidth(text, 1, { halfWidthCharWidthOfFont }))
   return widest + NOT_STORED_PROPERTY_CONTROL_SIZES['S-199']
 }
 
@@ -562,7 +562,7 @@ export function linkedEndControls(
   task: Task,
   column: string,
   language: DisplayLanguage,
-  inTime: InstantOnSide | null,
+  inTime: ReadInstantOnSide | null,
 ): readonly PropertyControl[] {
   return linkedEndsOf(schedule, task, column).map(/** @purity semi-pure-immutable */ (end) => {
     const linked = taskByUid(schedule, end.uid)
@@ -630,26 +630,26 @@ function subjectOf(selection: Selection): ItemRef | null {
 function fieldsOfItem(
   schedule: ScheduleData,
   subject: ItemRef,
-  labelCoef: number,
+  halfWidthCharWidthOfFont: number,
   language: DisplayLanguage,
-  inTime: InstantOnSide | null,
+  inTime: ReadInstantOnSide | null,
 ): readonly PropertyField[] | null {
   switch (subject.kind) {
     case 'task': {
       const task = taskByUid(schedule, subject.uid)
-      return task === null ? null : taskFields(schedule, task, labelCoef, language, inTime)
+      return task === null ? null : taskFields(schedule, task, halfWidthCharWidthOfFont, language, inTime)
     }
     case 'dependency': {
       const successor = taskByUid(schedule, subject.successorUid)
       const dependency = successor?.predecessorLinks?.[subject.ordinal]
       if (successor === null || dependency === undefined) return null
-      return dependencyFields(schedule, dependency, successor.uid, subject.ordinal, labelCoef, language, inTime)
+      return dependencyFields(schedule, dependency, successor.uid, subject.ordinal, halfWidthCharWidthOfFont, language, inTime)
     }
     case 'commentBox':
-      return fieldsOfFound((schedule.commentBoxes ?? []).find(withId(subject.id)), commentBoxRows, labelCoef, language)
+      return fieldsOfFound((schedule.commentBoxes ?? []).find(withId(subject.id)), commentBoxRows, halfWidthCharWidthOfFont, language)
     case 'highlightBox': {
       const box = (schedule.highlightBoxes ?? []).find(withId(subject.id))
-      return fieldsOfFound(box, highlightBoxRows, labelCoef, language)
+      return fieldsOfFound(box, highlightBoxRows, halfWidthCharWidthOfFont, language)
     }
     case 'statusLine':
     case 'parentTaskLink':
@@ -666,10 +666,10 @@ function withId(id: string): (one: { readonly id: string }) => boolean {
 function fieldsOfFound<Held extends object>(
   found: Held | undefined,
   rowsOf: (held: Held) => ObjectRows<Held>,
-  labelCoef: number,
+  halfWidthCharWidthOfFont: number,
   language: DisplayLanguage,
 ): readonly PropertyField[] | null {
-  return found === undefined ? null : objectFields(rowsOf(found), labelCoef, language)
+  return found === undefined ? null : objectFields(rowsOf(found), halfWidthCharWidthOfFont, language)
 }
 
 /** @purity pure */
@@ -704,13 +704,13 @@ interface ObjectRows<Held extends object> {
 /** @purity pure */
 function objectFields<Held extends object>(
   rows: ObjectRows<Held>,
-  labelCoef: number,
+  halfWidthCharWidthOfFont: number,
   language: DisplayLanguage,
 ): readonly PropertyField[] {
   const { items, held, keyOf, entity } = rows
   return items.map(/** @purity semi-pure-immutable */ (item) => {
     const [first] = item.columns
-    if (first !== undefined && first === COMMAND_COLUMN) return commandField(item.row, keyOf(first), entity, labelCoef, language)
+    if (first !== undefined && first === COMMAND_COLUMN) return commandField(item.row, keyOf(first), entity, halfWidthCharWidthOfFont, language)
     return {
       row: rows.rowOf?.(item) ?? item.row,
       name: itemName(item.row, language),
@@ -719,7 +719,7 @@ function objectFields<Held extends object>(
       controls: READ_ONLY_ROWS.includes(item.row)
         ? []
         : item.columns.map((column) =>
-          controlOf(keyOf(column), entity, column, textOfValue(shownValueOf(entity, column, panelValueOf(entity, column, held))), labelCoef)),
+          controlOf(keyOf(column), entity, column, textOfValue(shownValueOf(entity, column, panelValueOf(entity, column, held))), halfWidthCharWidthOfFont)),
     }
   })
 }
@@ -736,12 +736,12 @@ function commandField(
   row: string,
   key: PropertyFieldKey,
   entity: PanelEntity,
-  labelCoef: number,
+  halfWidthCharWidthOfFont: number,
   language: DisplayLanguage,
 ): PropertyField {
   const word = itemName(row, language)
-  const control = controlOf(key, entity, COMMAND_COLUMN, COMMAND_PRESS_TEXT, labelCoef)
-  return { row, name: '', text: '', isEditable: true, controls: [{ ...control, press: word, widthInFontSizes: widthOf(word, null, labelCoef) }] }
+  const control = controlOf(key, entity, COMMAND_COLUMN, COMMAND_PRESS_TEXT, halfWidthCharWidthOfFont)
+  return { row, name: '', text: '', isEditable: true, controls: [{ ...control, press: word, widthInFontSizes: widthOf(word, null, halfWidthCharWidthOfFont) }] }
 }
 
 type TaskGroup = NonNullable<ScheduleData['taskGroups']>[number]
@@ -806,7 +806,7 @@ const MIN_HEIGHT_READOUT_TASK_GROUP = 'MH-3'
 function groupFields(
   schedule: ScheduleData,
   group: TaskGroup,
-  labelCoef: number,
+  halfWidthCharWidthOfFont: number,
   language: DisplayLanguage,
   placedTaskGroups: readonly TaskGroupPlacement[],
 ): readonly PropertyField[] {
@@ -817,7 +817,7 @@ function groupFields(
   })
   const held = { ...group, name: taskGroupNameOf(schedule, group.id) }
   const rows = { items: GROUP_ITEMS, held, keyOf, entity: 'TaskGroup', rowOf: declaredRowOf } as const
-  return objectFields(rows, labelCoef, language).flatMap((field) =>
+  return objectFields(rows, halfWidthCharWidthOfFont, language).flatMap((field) =>
     minHeightFields(field, group.id, placedTaskGroups, language),
   )
 }
@@ -835,20 +835,20 @@ function onlyTaskGroupId(taskGroupIds: readonly string[]): string | null {
 function fieldsOfSubject(
   schedule: ScheduleData,
   subject: PropertiesSubject,
-  labelCoef: number,
+  halfWidthCharWidthOfFont: number,
   language: DisplayLanguage,
   placedTaskGroups: readonly TaskGroupPlacement[],
-  inTime: InstantOnSide | null,
+  inTime: ReadInstantOnSide | null,
 ): readonly PropertyField[] | null {
   const item = subjectOf(subject.selection)
-  if (item !== null) return fieldsOfItem(schedule, item, labelCoef, language, inTime)
+  if (item !== null) return fieldsOfItem(schedule, item, halfWidthCharWidthOfFont, language, inTime)
 
   const taskGroupId = onlyTaskGroupId(subject.taskGroupIds)
   if (taskGroupId === null) return []
 
   const group = (schedule.taskGroups ?? []).find((held) => held.id === taskGroupId)
   if (group === undefined) return null
-  return groupFields(schedule, group, labelCoef, language, placedTaskGroups)
+  return groupFields(schedule, group, halfWidthCharWidthOfFont, language, placedTaskGroups)
 }
 
 // Trap: repeats the private reach() walk of clampedSettings; change both together.
@@ -984,7 +984,7 @@ export function propertiesPanelFromSelection(
   // Why: readings with no layout place no task group, so the task group reads as not drawn (MH-6), never as 0 px.
   const placedTaskGroups = readings.placedTaskGroups ?? []
   const inTime = shownInTimeOf(schedule, settings)
-  const described = fieldsOfSubject(schedule, subject, SETTINGS_CONSTANTS.labelCoef, language, placedTaskGroups, inTime)
+  const described = fieldsOfSubject(schedule, subject, SETTINGS_CONSTANTS.halfWidthCharWidthOfFont, language, placedTaskGroups, inTime)
   const look = {
     hue: themeHueDegreesOf(settings),
     isDarkTheme: dark,

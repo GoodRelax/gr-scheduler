@@ -92,7 +92,7 @@ test('SCN-40 SCN-42 SCN-43 SCN-188 UC-011 save the document and hand it out (FR-
 
   await test.step('SCN-40 UC-011.OK: the output size is a constant of the tool, the font size lives in the document, and the same document gives the same output (S-81, S-70, NS-5)', async () => {
     const settings = (await readDocument(page)).documentSettings
-    const size = SETTINGS_CONSTANTS.exportCanvas
+    const size = SETTINGS_CONSTANTS.exportCanvasSizePx
     const first = await saveAs(page, 'IO-3')
     const second = await saveAs(page, 'IO-3')
     expect(normalizedSvg(second.text)).toBe(normalizedSvg(first.text))
@@ -100,7 +100,7 @@ test('SCN-40 SCN-42 SCN-43 SCN-188 UC-011 save the document and hand it out (FR-
     expect(first.text).toContain('height="' + size.height + '"')
     expect(settings.fontSizePreset).toBeTruthy()
     const reopened = JSON.parse(saved.text)
-    expect(Object.keys(reopened.documentSettings)).not.toContain('exportCanvas')
+    expect(Object.keys(reopened.documentSettings)).not.toContain('exportCanvasSizePx')
     expect(reopened.documentSettings.fontSizePreset).toBe(settings.fontSizePreset)
   })
 

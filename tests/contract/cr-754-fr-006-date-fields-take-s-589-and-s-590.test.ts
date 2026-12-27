@@ -34,10 +34,10 @@ const DATE_TIME_ROOM = settingValue('S-590')
 
 // Spec: S-30, S-199
 // Why: the estimate FR-093 gives the ten half-width characters of yyyy/mm/dd, with S-199 on top -- what the clause forbids.
-const LABEL_COEF = Number(/\d+(?:\.\d+)?/.exec(bare(specTable('T-201').rows.find((one) => one.id === 'S-30')?.by['既定値'] ?? ''))?.[0])
+const HALF_WIDTH_CHAR_WIDTH_OF_FONT = Number(/\d+(?:\.\d+)?/.exec(bare(specTable('T-201').rows.find((one) => one.id === 'S-30')?.by['既定値'] ?? ''))?.[0])
 const FIELD_ROOM = settingValue('S-199')
 const HALF_WIDTH_DATE_CHARACTERS = 10
-const ESTIMATE_OF_A_DATE = HALF_WIDTH_DATE_CHARACTERS * LABEL_COEF + FIELD_ROOM
+const ESTIMATE_OF_A_DATE = HALF_WIDTH_DATE_CHARACTERS * HALF_WIDTH_CHAR_WIDTH_OF_FONT + FIELD_ROOM
 
 // Spec: T-016
 const TASK_DATE_ROWS = ['PR-3', 'PR-47', 'PR-4', 'PR-6', 'PR-7', 'PR-10']

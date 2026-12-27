@@ -4,7 +4,7 @@
 // @purity    pure
 
 import { SETTINGS_CONSTANTS } from '../document-settings/document-settings'
-import { MINUTES_PER_CALENDAR_DAY, serial, type CalendarDay } from './calendar-day'
+import { MINUTES_PER_CALENDAR_DAY, daySerialOf, type CalendarDay } from './calendar-day'
 import {
   FINISH_TO_FINISH,
   FINISH_TO_START,
@@ -178,7 +178,7 @@ function estimatedFinishOf(facts: Facts, task: Task, children: readonly Flow[],
   const actualStart = facts.onSide(task.actualStart, startSideOf(task))
   if (actualStart !== null) return startedFinishOf(facts, task, actualStart, finish, length)
   // Why: a task not started may start on the status date's own day (00:00), whose work is not in any actual yet.
-  const statusDayStart = serial(facts.statusDate) * MINUTES_PER_CALENDAR_DAY
+  const statusDayStart = daySerialOf(facts.statusDate) * MINUTES_PER_CALENDAR_DAY
   return facts.walk(laterInstant(earliestStart, statusDayStart), length)
 }
 

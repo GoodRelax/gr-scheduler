@@ -18,7 +18,7 @@ import {
   planDocumentChange,
   planDocumentReplacement,
   type ReplacementCall,
-  type WriteMoment,
+  type WriteReadiness,
 } from '../../src/use-case/apply-document-change/document-change-plan'
 import type { ChangeStep } from '../../src/use-case/apply-document-change/apply-document-change'
 import { surfaceOf, wire } from '../fixtures/fake-browser'
@@ -122,8 +122,8 @@ function bench(document: Record<string, unknown>): Bench {
   const surface = {
     showScreenView: (view: never) => drawn.showScreenView(view),
     readFieldCommit: () => drawn.readFieldCommit(),
-    readFieldEditNotifications: () =>
-      (drawn as unknown as { readFieldEditNotifications?: () => unknown[] }).readFieldEditNotifications?.() ?? [],
+    readFieldEditPhaseChanges: () =>
+      (drawn as unknown as { readFieldEditPhaseChanges?: () => unknown[] }).readFieldEditPhaseChanges?.() ?? [],
     readScreenPartAt: () => aimed,
   } as unknown as ScreenSurface
   const loop = frameLoop({ showBeneathPicture: () => undefined } as never, document as never, SCREEN, { surface, language: 'ja' })
@@ -268,7 +268,7 @@ const documentOf = (taskGroups: readonly TaskGroup[]): Document =>
 const EMPTY_OF_TASK_GROUPS = documentOf([])
 const ONE_TASK_GROUP = documentOf([groupOf('g1', 'automatic')])
 
-const CALM: WriteMoment = { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false }
+const CALM: WriteReadiness = { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false }
 const EMPTY_HISTORY: EditHistory<ChangeStep> = { done: [], undone: [] }
 const TASK_GROUP_WORD = (() => {
   const found = displayWords.defaultNames.find((one) => one.use === 'taskGroup')

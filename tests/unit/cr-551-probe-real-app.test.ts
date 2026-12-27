@@ -66,7 +66,7 @@ function probeBench(
   const surface = {
     showScreenView: (view: ScreenView) => views.push(view),
     readFieldCommit: () => null,
-    readFieldEditNotifications: () => [],
+    readFieldEditPhaseChanges: () => [],
     readScreenPartAt: () => aimed,
     ...options.surface,
   } as unknown as ScreenSurface
@@ -302,8 +302,8 @@ function panelBench(document: Record<string, unknown>): PanelBench {
       drawn.showScreenView(view)
     },
     readFieldCommit: () => drawn.readFieldCommit(),
-    readFieldEditNotifications: () =>
-      (drawn as unknown as { readFieldEditNotifications?: () => unknown[] }).readFieldEditNotifications?.() ?? [],
+    readFieldEditPhaseChanges: () =>
+      (drawn as unknown as { readFieldEditPhaseChanges?: () => unknown[] }).readFieldEditPhaseChanges?.() ?? [],
     readScreenPartAt: () => aimed,
     ...(typeof (drawn as unknown as Record<string, unknown>)['watchFieldCommits'] === 'function'
       ? { watchFieldCommits: (drawn as unknown as Record<string, (wake: () => void) => void>)['watchFieldCommits'] }

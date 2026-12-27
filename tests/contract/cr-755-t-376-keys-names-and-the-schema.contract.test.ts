@@ -10,7 +10,7 @@ import { timeZoneAbbreviationOf, timeZoneLinesOf, zoneOffsetTextOf } from '../..
 import {
   PRINTED_TIME_ZONE,
   TIME_ZONE_ROWS,
-  isStandardTimeZoneKey,
+  isNonDaylightTimeZoneKey,
   isTimeZoneKey,
   standardTimeZoneKeyForSystem,
   timeZoneRowOf,
@@ -137,13 +137,13 @@ describe(`T-376 -- ${FR_156_FIXED_OFFSET}`, () => {
     for (const row of T_376_ROWS) expect(timeZoneRowOf(row.key)?.specTableRowId, row.key).toBe(row.id)
   })
 
-  it(`${FR_156_STANDARD_BASE} -- isTimeZoneKey takes every key; isStandardTimeZoneKey only the standard ones`, () => {
+  it(`${FR_156_STANDARD_BASE} -- isTimeZoneKey takes every key; isNonDaylightTimeZoneKey only the standard ones`, () => {
     for (const key of ALL_KEYS) expect(isTimeZoneKey(key), key).toBe(true)
-    for (const key of STANDARD_KEYS) expect(isStandardTimeZoneKey(key), key).toBe(true)
-    for (const key of DAYLIGHT_KEYS) expect(isStandardTimeZoneKey(key), key).toBe(false)
+    for (const key of STANDARD_KEYS) expect(isNonDaylightTimeZoneKey(key), key).toBe(true)
+    for (const key of DAYLIGHT_KEYS) expect(isNonDaylightTimeZoneKey(key), key).toBe(false)
     for (const value of ['Asia/Tokyo', 'UTC', 'JST', 'PDT', 'UTC+9:00', 'UTC+09:00 dst', '', null]) {
       expect(isTimeZoneKey(value), String(value)).toBe(false)
-      expect(isStandardTimeZoneKey(value), String(value)).toBe(false)
+      expect(isNonDaylightTimeZoneKey(value), String(value)).toBe(false)
     }
   })
 
@@ -241,7 +241,7 @@ describe(`FR-156 -- ${FR_156_PC_STANDARD}`, () => {
 
   it('the reading on this PC is the standard row of the smaller of its January 1 and July 1 offsets', () => {
     const read = readSystemStandardTimeZone()
-    expect(isStandardTimeZoneKey(read)).toBe(true)
+    expect(isNonDaylightTimeZoneKey(read)).toBe(true)
     expect(read).toBe(standardTimeZoneKeyForSystem({ januaryOffsetMinutes: offsetOn(0), julyOffsetMinutes: offsetOn(6) }))
   })
 

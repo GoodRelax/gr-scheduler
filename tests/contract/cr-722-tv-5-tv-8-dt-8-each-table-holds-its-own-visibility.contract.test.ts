@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { tableAfterVisibilityChange, tableWithScheduleFilterToggled } from '../../src/adapter/screen-renderer/table-window'
 import { tableViewOf, type TableView } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import type { TaskTableWindow } from '../../src/entity/document-model/document-settings/document-settings'
-import { NONE_CHECKED, ALPHA, BRAVO, CHARLIE, type TableVisibility } from './cr-722-stage'
+import { NONE_CHECKED, ALPHA, BRAVO, CHARLIE, type TableRowVisibility } from './cr-722-stage'
 import { OPENED_REPORT, TASK_PANEL, reportViewOf, viewOf, type Pane } from './cr-721-stage'
 import { documentText, openedFrom } from './cr-723-stage'
 import { specTable, unbroken } from './spec-table'
@@ -35,7 +35,7 @@ describe('CR-722 the manuscript these cases are driven by', () => {
 
 // Spec: FR-151
 // Why: the view IS the table window, and an absent key reads false or no row.
-const visibilityOf = (view: TableView): TableVisibility => view
+const visibilityOf = (view: TableView): TableRowVisibility => view
 const checkedOf = (view: TableView): readonly number[] => [...((visibilityOf(view) as TaskTableWindow).checkedTaskUids ?? [])].sort((a, b) => a - b)
 const startingViewOf = (table: 'searchWindow' | 'delayDiagnosisReportWindow'): TableView => tableViewOf(openedFrom(documentText()).documentSettings ?? {}, table)
 const withView = (pane: Pane, view: TableView): Pane => ({ ...pane, view })

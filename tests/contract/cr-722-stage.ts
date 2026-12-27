@@ -5,12 +5,12 @@ import { join } from 'node:path'
 
 import type { DisplayLanguage } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
-import type { TableVisibility, VisibilityTable } from '../../src/use-case/advance-screen-session/screen-values'
+import type { TableRowVisibility, VisibilityTable } from '../../src/use-case/advance-screen-session/screen-values'
 import { shownTaskUidsOf } from '../../src/use-case/advance-screen-session/advance-screen-session'
 
 import { unbroken } from './spec-table'
 
-export type { TableVisibility, VisibilityTable }
+export type { TableRowVisibility, VisibilityTable }
 
 export const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
@@ -81,15 +81,15 @@ export const SCHEDULE = scheduleWith()
 export const ALL_TASKS: readonly number[] = TASKS.map((one) => one.uid)
 
 // Spec: TV-2
-export const NONE_CHECKED: TableVisibility = {}
+export const NONE_CHECKED: TableRowVisibility = {}
 
-export const visibility = (part: Partial<TableVisibility>): TableVisibility => ({ ...NONE_CHECKED, ...part })
+export const visibility = (part: Partial<TableRowVisibility>): TableRowVisibility => ({ ...NONE_CHECKED, ...part })
 
 export interface Tables {
-  readonly search?: TableVisibility
-  readonly report?: TableVisibility
+  readonly search?: TableRowVisibility
+  readonly report?: TableRowVisibility
   readonly reportTaskUids?: readonly number[] | null
-  readonly resourceList?: TableVisibility
+  readonly resourceList?: TableRowVisibility
   readonly created?: readonly number[]
 }
 

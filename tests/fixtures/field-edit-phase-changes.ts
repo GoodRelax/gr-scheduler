@@ -8,7 +8,7 @@ const OPEN_ROWS = new WeakMap<ScreenSurface, Set<string>>()
 // Why: reading the notifications takes them, so the rows still open are kept per surface.
 export function textEntryStandsOpen(surface: ScreenSurface): boolean {
   const open = OPEN_ROWS.get(surface) ?? new Set<string>()
-  for (const notification of surface.readFieldEditNotifications?.() ?? []) {
+  for (const notification of surface.readFieldEditPhaseChanges?.() ?? []) {
     if (notification.kind === 'began') open.add(notification.row)
     else open.delete(notification.row)
   }

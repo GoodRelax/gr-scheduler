@@ -4,7 +4,7 @@
 // @purity    pure
 
 import { isInsideRect } from '../../entity/layout-engine/item-hit-area/item-hit-area'
-import { taskGroupAnchorIn, taskGroupIndexAtTopEdge } from '../../entity/layout-engine/schedule-layout/schedule-layout'
+import { taskGroupAtHeightIn, taskGroupIndexAtTopEdge } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import { regionAtPointer, type ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
 import type { WheelInput } from './input-source'
 import {
@@ -62,7 +62,7 @@ export function taskGroupTurnedTo(context: InputContext, dy: number): TaskGroupA
     const first = taskGroups[0]
     return dy < 0 && first !== undefined ? { scrollTaskGroupId: first.taskGroupId, scrollTaskGroupFraction: 0 } : held
   }
-  return taskGroupAnchorIn(taskGroups, areaTop + dy, held)
+  return taskGroupAtHeightIn(taskGroups, areaTop + dy, held)
 }
 
 /** @purity pure */

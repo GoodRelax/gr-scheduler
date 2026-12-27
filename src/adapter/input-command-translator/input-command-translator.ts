@@ -18,7 +18,7 @@ import {
   planDaysOf,
   progressStatus,
   projectOf,
-  serial,
+  daySerialOf,
   startSideDayOf,
   taskByUid,
   taskGroupDepthOf,
@@ -49,9 +49,9 @@ import {
 import { type DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import {
   taskGroupTitleFontPxOf,
-  type HorizontalWhole,
+  type HorizontalScrollExtent,
   type ScreenPart,
-  type VerticalWhole,
+  type VerticalScrollExtent,
 } from '../screen-renderer/screen-renderer'
 import { settingsOf, type DocumentCommand } from '../../use-case/edit-document/edit-document'
 import {
@@ -171,15 +171,15 @@ export interface PointerPress {
   readonly isTaskGroupGrabCarried?: boolean
   // Trap: the width DRAWN when the press began, taken then: the context's regions follow the held
   // picture, so reading them at release counts the travel twice.
-  readonly propertyPanelWidthAtPress?: number
+  readonly propertiesPanelWidthPxAtPress?: number
   // Trap: the task groups DRAWN when the press began: a held copy drag draws its copies stacked into the source task groups,
   // so task groups read at release are taller and a release one task group down lands in the source task group.
   readonly layoutRowsAtPress?: LayoutInView['taskGroups']
   // Trap: the whole the horizontal bar measures against, taken at the press: measured again during the
   // drag, a view past the content's edge shrinks it and the grip falls behind the pointer.
-  readonly horizontalWholeAtPress?: HorizontalWhole
+  readonly horizontalScrollExtentAtPress?: HorizontalScrollExtent
   // Trap: the vertical twin, for the same reason: the last task group scrolled to the top runs past the content.
-  readonly verticalWholeAtPress?: VerticalWhole
+  readonly verticalScrollExtentAtPress?: VerticalScrollExtent
   // Trap: the picture DRAWN when the press began; the context's geometry follows the held picture (PE-8, DFC-2980).
   readonly geometryAtPress?: DrawnGeometry
 }
@@ -476,7 +476,7 @@ export function isSingleCharacterKey(key: string): boolean {
 
 /** @purity pure */
 export function serialOfDay(day: CalendarDay): number {
-  return serial(day)
+  return daySerialOf(day)
 }
 
 /** @purity pure */

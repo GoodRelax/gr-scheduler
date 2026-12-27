@@ -213,7 +213,7 @@ const SCREEN: ScreenEnvironment = {
   height: 700,
   appHeaderHeight: 56,
   scrollbarThickness: 8,
-  propertyPanelWidth: 0,
+  propertiesPanelWidthPx: 0,
 }
 
 // Why: CS-1 keeps the clock on the Framework's side, so it arrives as a value.
@@ -1373,17 +1373,17 @@ function rootSizeOf(svg: string): { readonly width: number; readonly height: num
 }
 
 describe('AM-13 exportSvg -- the picture is the EXPORT (IO-3 of table T-024, S-81)', () => {
-  it('GIVEN a settled frame WHEN AM-13 answers THEN the picture is exportCanvas wide and tall (IO-3, S-81 of table T-204)', () => {
+  it('GIVEN a settled frame WHEN AM-13 answers THEN the picture is exportCanvasSizePx wide and tall (IO-3, S-81 of table T-204)', () => {
     const one = bench()
     const svg = exported(one.api.exportSvg())
-    const canvas = SETTINGS_CONSTANTS.exportCanvas
+    const canvas = SETTINGS_CONSTANTS.exportCanvasSizePx
 
     expect(T_024_IO_3.sizeRow).toBe('S-81')
     // Spec: FR-025, S-217
     const size = rootSizeOf(svg)
     expect(size.width).toBe(canvas.width)
     expect(size.height).toBeGreaterThanOrEqual(canvas.height)
-    expect(size.height).toBeLessThanOrEqual(SETTINGS_CONSTANTS.exportCanvasHeightCap)
+    expect(size.height).toBeLessThanOrEqual(SETTINGS_CONSTANTS.exportCanvasHeightCapPx)
   })
 
   it('GIVEN a settled frame WHEN AM-13 answers THEN what comes back is one SVG document, not a fragment', () => {
@@ -1409,12 +1409,12 @@ describe('AM-13 exportSvg -- the picture is the EXPORT (IO-3 of table T-024, S-8
 
     expect(answer.isAccepted).toBe(true)
     if (!answer.isAccepted) return
-    const canvas = SETTINGS_CONSTANTS.exportCanvas
+    const canvas = SETTINGS_CONSTANTS.exportCanvasSizePx
     // Spec: FR-025, S-217
     const size = rootSizeOf(answer.exportedContent)
     expect(size.width).toBe(canvas.width)
     expect(size.height).toBeGreaterThanOrEqual(canvas.height)
-    expect(size.height).toBeLessThanOrEqual(SETTINGS_CONSTANTS.exportCanvasHeightCap)
+    expect(size.height).toBeLessThanOrEqual(SETTINGS_CONSTANTS.exportCanvasHeightCapPx)
   })
 
   it('GIVEN no frame has settled WHEN AM-13 answers THEN the refusal is a value naming its own row (FR-028, AG-9a)', () => {

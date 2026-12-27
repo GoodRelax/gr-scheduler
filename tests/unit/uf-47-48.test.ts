@@ -598,7 +598,7 @@ describe('ADR-001 and table T-071 -- computed once at the head of a frame', () =
 })
 
 // Trap: S-116 is copied from table T-212, not read from it; a change to that row must be made here too.
-const APP_HEADER_MAX_HEIGHT = 56
+const APP_HEADER_MAX_HEIGHT_PX = 56
 
 interface ScreenPane {
   readonly views: ScreenView[]
@@ -1009,9 +1009,9 @@ describe('CA-4 and FR-051 -- one frame of screen, at the size that frame settled
     )
     const regions = loop.current()!.regions
 
-    expect(regions.appHeader.height).toBe(APP_HEADER_MAX_HEIGHT)
-    expect(regions.scheduleCanvas.y).toBe(APP_HEADER_MAX_HEIGHT)
-    expect(regions.scheduleCanvas.height).toBe(SCREEN.height - APP_HEADER_MAX_HEIGHT)
+    expect(regions.appHeader.height).toBe(APP_HEADER_MAX_HEIGHT_PX)
+    expect(regions.scheduleCanvas.y).toBe(APP_HEADER_MAX_HEIGHT_PX)
+    expect(regions.scheduleCanvas.height).toBe(SCREEN.height - APP_HEADER_MAX_HEIGHT_PX)
   })
 
   it('FR-051: GIVEN a header of exactly S-116 THEN it is used whole (the boundary)', () => {
@@ -1020,11 +1020,11 @@ describe('CA-4 and FR-051 -- one frame of screen, at the size that frame settled
     const loop = frameLoop(
       pane.surface,
       twoTaskGroupDocument(),
-      { ...SCREEN, appHeaderHeight: APP_HEADER_MAX_HEIGHT },
+      { ...SCREEN, appHeaderHeight: APP_HEADER_MAX_HEIGHT_PX },
       screen.wiring,
     )
 
-    expect(loop.current()!.regions.appHeader.height).toBe(APP_HEADER_MAX_HEIGHT)
+    expect(loop.current()!.regions.appHeader.height).toBe(APP_HEADER_MAX_HEIGHT_PX)
   })
 })
 

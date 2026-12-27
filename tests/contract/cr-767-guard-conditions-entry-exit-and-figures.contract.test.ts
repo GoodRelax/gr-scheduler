@@ -268,7 +268,7 @@ const operation = (kind: string, carried: Loose = {}): Loose => ({ currentFileOp
 // Spec: FR-072, FR-156, FR-157, FR-159
 // Why: the drafts that take the event the settings' exit raises are held, so the raise shows on the screen.
 const DRAFTS_HELD = {
-  currentBaseTimeZoneDraftState: { kind: 'drafted', chosenRegion: 'UTC+09:00' },
+  currentScheduleDataTimeZoneDraftState: { kind: 'drafted', chosenRegion: 'UTC+09:00' },
   currentTimeShiftDraftState: { kind: 'amountHeld', shiftMinutes: 90 },
   currentWholeScheduleShiftDraftState: { kind: 'dateHeld', newStartDate: '2029-03-05' },
 }
@@ -296,10 +296,10 @@ type Sample = {
 
 // Spec: S-451, S-545, TV-8
 // Why: the report and resource list windows hold the same cells; each takes its own events and Esc rung.
-const windowShownIn = (field: string, child: string | null): ScreenSession =>
+const windowSizeModeIn = (field: string, child: string | null): ScreenSession =>
   screenWith({ [field]: child === null ? { kind: 'hidden' } : { kind: 'shown', child: { kind: child } } })
 const windowSamplesOf = (stem: string, field: string, rung: string): Readonly<Record<string, Sample>> => {
-  const one = (from: string | null, event: Loose, lands: readonly string[]): Sample => ({ region: 'screen', field, session: windowShownIn(field, from), event, lands })
+  const one = (from: string | null, event: Loose, lands: readonly string[]): Sample => ({ region: 'screen', field, session: windowSizeModeIn(field, from), event, lands })
   return {
     [`${stem}Opened @ hidden #0`]: one(null, { type: `${stem}Opened` }, ['shown', 'normal']),
     [`${stem}Opened @ shown.minimized #0`]: one('minimized', { type: `${stem}Opened` }, ['shown', 'normal']),

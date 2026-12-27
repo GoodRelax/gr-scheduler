@@ -11,7 +11,7 @@ import { textOfDayEnd, textOfDayStart } from '../../entity/document-model/schedu
 import { stepCount } from '../../entity/document-model/edit-history/edit-history'
 import { selectionWithinPlacedTaskGroups } from '../../entity/layout-engine/item-hit-area/item-hit-area'
 import {
-  groupDepthLimit,
+  drawnTaskGroupDepthLimit,
   shownSpanOf,
   type LayoutInView,
 } from '../../entity/layout-engine/schedule-layout/schedule-layout'
@@ -50,13 +50,13 @@ import {
   SEARCH_WINDOW_SURFACE,
   displayLanguageOf,
   onScreenTaskGroupBoxesOf,
-  horizontalWholeOf,
+  horizontalScrollExtentOf,
   panelFaceOf,
   raisedNotificationsOf,
   rulerWeekdayWords,
   screenViewFromRegions,
   scrollExtentOf,
-  verticalWholeOf,
+  verticalScrollExtentOf,
   type PanelFace,
   type RaisedConfirmation,
   type RaisedNotification,
@@ -66,7 +66,7 @@ import {
 import { marqueeOverlaySvg, themeHueDegreesOf, type SvgSurface } from '../../adapter/svg-renderer/svg-renderer'
 import { readBrowserStored } from './browser-stored-values'
 import { GREATEST_KNOWN_SCHEMA_VERSION, pageBuiltAt } from './document-file-flow'
-import { drainFieldEditNotifications, spendFieldCommit } from './field-entry'
+import { drainFieldEditPhaseChanges, spendFieldCommit } from './field-entry'
 import { marqueeRect, tentativeDependencyOf } from './held-press-preview'
 import type { ResourceListWindow } from './resource-list-window'
 import { recordFrame } from './interaction-record'
@@ -314,8 +314,8 @@ export function screenViewReadingsOf(
     shownSpan: shownSpanTextsOf(layout, regions),
     taskGroupPanelDrawnWidth: regions.taskGroupPanel.width,
     scrollExtent: scrollExtentOf(layout, regions, {
-      horizontal: heldWhole?.horizontal ?? horizontalWholeOf(layout, regions),
-      vertical: heldWhole?.vertical ?? verticalWholeOf(layout, regions),
+      horizontal: heldWhole?.horizontal ?? horizontalScrollExtentOf(layout, regions),
+      vertical: heldWhole?.vertical ?? verticalScrollExtentOf(layout, regions),
     }),
     ...(canUndo === undefined ? {} : { canUndo }),
     ...(canRedo === undefined ? {} : { canRedo }),
@@ -340,10 +340,10 @@ function dualCursorDrawnOf(
 
 // Spec: FR-051, TV-11, S-497, IMPS-1760
 /** @purity pure */
-export function environmentForRegionsOf(environment: FrameEnvironment, propertyPanelWidth: number, isScheduleFiltered: boolean): ScreenEnvironment {
+export function environmentForRegionsOf(environment: FrameEnvironment, propertiesPanelWidthPx: number, isScheduleFiltered: boolean): ScreenEnvironment {
   const { width, height, appHeaderHeight, scrollbarThickness } = environment
   const topBandHeight = isScheduleFiltered ? NOT_STORED_SCHEDULE_FILTER_BAR_SIZES['S-497'] : 0
-  return { width, height, appHeaderHeight, scrollbarThickness, propertyPanelWidth, topBandHeight }
+  return { width, height, appHeaderHeight, scrollbarThickness, propertiesPanelWidthPx, topBandHeight }
 }
 
 // Spec: IMPS-1788, IMPS-1789, IMPS-1794
@@ -351,7 +351,7 @@ export function environmentForRegionsOf(environment: FrameEnvironment, propertyP
 /** @purity pure */
 function propertiesPanelWidthOf(session: ScreenSession, held: number | null): number {
   if (panelShowingIn(session) === null) return 0
-  const width = held ?? session.screen.propertyPanelWidth ?? defaultPanelWidthOf(panelFaceIn(session) ?? 'task')
+  const width = held ?? session.screen.propertiesPanelWidthPx ?? defaultPanelWidthOf(panelFaceIn(session) ?? 'task')
   return Math.max(NOT_STORED_PROPERTIES_PANEL_FLOOR['S-248'], width)
 }
 
@@ -381,7 +381,7 @@ function panelFaceIn(session: ScreenSession): PanelFace | null {
 function panelFaceWidthEventOf(session: ScreenSession, lastFace: PanelFace | null): SessionEvent | null {
   const face = panelFaceIn(session)
   if (face === null || face === lastFace) return null
-  return { type: 'propertyPanelWidthSettled', propertyPanelWidth: defaultPanelWidthOf(face) }
+  return { type: 'propertiesPanelWidthPxSettled', propertiesPanelWidthPx: defaultPanelWidthOf(face) }
 }
 
 /** @purity non-pure */
@@ -420,7 +420,7 @@ export function isSizeSettled(env: FrameEnvironment): boolean {
 function viewZoomValuesOf(
   view: { readonly settings: DocumentSettings; readonly isAtStoredZoom: boolean },
 ): Pick<FrameValues, 'isPictureAtStoredZoom' | 'unstoredZoom' | 'shownDepth'> {
-  const shownDepth = groupDepthLimit(drawnSettingsOf(view.settings))
+  const shownDepth = drawnTaskGroupDepthLimit(drawnSettingsOf(view.settings))
   return { isPictureAtStoredZoom: view.isAtStoredZoom, unstoredZoom: unstoredZoomOf(view), shownDepth }
 }
 
@@ -559,7 +559,7 @@ function showScreenViewAndPlaceFocus(parts: FrameLoopParts, screen: ScreenWiring
   // Trap: only after showScreenView; the field it focuses does not exist before the draw.
   parts.fieldFocusRetries.focusWantedField(screen.focusPropertyField)
   if (parts.owedOnNextFrame.takeSearchWordFocus()) screen.focusPropertyField?.(SEARCH_WORD_ROW)
-  drainFieldEditNotifications(parts, parts.readValues())
+  drainFieldEditPhaseChanges(parts, parts.readValues())
 }
 
 // Spec: IMPS-610, IMPS-611, IMPS-864
@@ -573,7 +573,7 @@ export function runFrame(parts: FrameLoopParts, lent: LentDocumentLayout | null 
   const stored = settingsOf(document)
   shownTasks.followFrame()
   parts.followPanelFace(parts)
-  const panelWidth = propertiesPanelWidthOf(parts.readSession(), pointerPress.heldPropertyPanelWidth())
+  const panelWidth = propertiesPanelWidthOf(parts.readSession(), pointerPress.heldPropertiesPanelWidthPx())
   const regions = regionsFromScreen(environmentForRegionsOf(parts.readEnvironment(), panelWidth, shownTasks.appliedTables().length > 0), stored, (document.scheduleData.taskGroups ?? []).length)
   // Trap: not the preview; a longer bar would refit and shrink the axis under the drag.
   const view = parts.heldViewPlace.viewSettingsOnce(parts.readHeld().document, stored, regions)

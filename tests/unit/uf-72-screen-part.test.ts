@@ -1322,7 +1322,7 @@ describe('IF-9 of 表 T-065 -- one member per supply the cell names', () => {
     expect(Object.keys(surface).sort()).toEqual([
       'readFieldCommit',
       // Why: IF-9's begin/end notifications (CR-500 wave B) replaced the boolean member (DFC-1876).
-      'readFieldEditNotifications',
+      'readFieldEditPhaseChanges',
       'readScreenPartAt',
       'showScreenView',
       'takeSearchWord',

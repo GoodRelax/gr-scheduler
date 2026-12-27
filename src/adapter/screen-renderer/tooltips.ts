@@ -14,7 +14,7 @@ import {
   dayOfInstant,
   instantOf,
   MINUTES_PER_CALENDAR_DAY,
-  serial,
+  daySerialOf,
   shownInstantReader,
   startSideOf,
   taskByUid,
@@ -22,7 +22,7 @@ import {
   type BaselineTask,
   type CalendarDay,
   type DateTimeSide,
-  type InstantOnSide,
+  type ReadInstantOnSide,
   type ScheduleData,
   type Task,
 } from '../../entity/document-model/schedule/schedule'
@@ -135,7 +135,7 @@ const WEEKDAY_OF_SERIAL_ZERO = 4
 // Spec: TL-11, CU-3
 /** @purity pure */
 function weekdayWordOf(day: CalendarDay, language: DisplayLanguage): string {
-  const weekday = (((serial(day) + WEEKDAY_OF_SERIAL_ZERO) % DAYS_PER_WEEK) + DAYS_PER_WEEK) % DAYS_PER_WEEK
+  const weekday = (((daySerialOf(day) + WEEKDAY_OF_SERIAL_ZERO) % DAYS_PER_WEEK) + DAYS_PER_WEEK) % DAYS_PER_WEEK
   return rulerWeekdayWords(language)[weekday] ?? ''
 }
 
@@ -166,7 +166,7 @@ export function cursorDateText(day: CalendarDay, language: DisplayLanguage): str
 
 interface HintContext {
   readonly assigneeNames: readonly string[]
-  readonly shown: InstantOnSide | null
+  readonly shown: ReadInstantOnSide | null
 }
 
 interface HintDay {

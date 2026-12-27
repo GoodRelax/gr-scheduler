@@ -78,7 +78,7 @@ const scheduleOf = (tasks: readonly Task[], styles: readonly Partial<TaskStyle>[
     taskGroups: [taskGroup('g1', 0)],
   }) as unknown as ScheduleData
 
-const SCREEN = { width: 1280, height: 800, appHeaderHeight: 48, scrollbarThickness: 8, propertyPanelWidth: 0 }
+const SCREEN = { width: 1280, height: 800, appHeaderHeight: 48, scrollbarThickness: 8, propertiesPanelWidthPx: 0 }
 
 const day = (d: number): string => `2026-03-${String(d).padStart(2, '0')}T00:00:00`
 

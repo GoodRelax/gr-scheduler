@@ -20,7 +20,7 @@ import { NOT_STORED_ZOOM_BOUNDS } from '../../src/use-case/edit-document/edit-do
 import { emptyScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 
 const MEASURING = JSON.parse(readFileSync('tests/fixtures/measuring-document.json', 'utf8')) as Document
-const FULL_HD = { width: 1920, height: 1080, appHeaderHeight: 56, scrollbarThickness: 17, propertyPanelWidth: 0 }
+const FULL_HD = { width: 1920, height: 1080, appHeaderHeight: 56, scrollbarThickness: 17, propertiesPanelWidthPx: 0 }
 const SPEC = readFileSync('docs/spec/spec-ch4-17.md', 'utf8')
 
 const SETTINGS: DocumentSettings = {

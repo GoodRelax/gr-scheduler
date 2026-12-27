@@ -10,7 +10,7 @@ import {
   finishSideDayOf,
   instantOf,
   instantOnSide,
-  serial,
+  daySerialOf,
   startSideDayOf,
   startSideOf,
   workingCalendarOf,
@@ -28,7 +28,7 @@ function isLeftOfPlanStart(document: Document, task: Task, released: string): bo
   if (!isTimeOfDayVisibleOf(document.documentSettings ?? {})) {
     const planStart = startSideDayOf(task, task.start)
     const dropped = finishSideDayOf(released)
-    return planStart !== null && dropped !== null && serial(dropped) - serial(planStart) < 0
+    return planStart !== null && dropped !== null && daySerialOf(dropped) - daySerialOf(planStart) < 0
   }
   const within = workingCalendarOf(document.scheduleData)
   const planStart = instantOnSide(within, task.start, startSideOf(task))

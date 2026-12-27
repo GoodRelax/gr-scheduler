@@ -17,7 +17,7 @@ import {
   type HumanInput,
   type InputAction,
 } from '../../adapter/input-command-translator/input-command-translator'
-import { timeShiftQuestionItems, wholeScheduleShiftQuestionItems, type FieldEditNotification } from '../../adapter/screen-renderer/screen-renderer'
+import { timeShiftQuestionItems, wholeScheduleShiftQuestionItems, type FieldEditPhaseChange } from '../../adapter/screen-renderer/screen-renderer'
 import { timeShiftPreviewOf, wholeScheduleShiftPreviewOf, type DocumentCommand } from '../../use-case/edit-document/edit-document'
 import { isWorkingTimeSetUnlikeDay } from '../../entity/document-model/schedule/schedule'
 import type { Document } from '../../entity/document-model/document/document'
@@ -66,7 +66,7 @@ export function isCreatedNameEndedIn(session: ScreenSession): boolean {
 }
 
 /** @purity pure */
-function fieldEditEventOf(notification: FieldEditNotification): SessionEvent {
+function fieldEditEventOf(notification: FieldEditPhaseChange): SessionEvent {
   const type = notification.kind === 'began' ? 'fieldEditBegan' : 'fieldEditEnded'
   return { type, fieldRow: notification.row }
 }
@@ -104,7 +104,7 @@ export function fieldFocusRetriesOf(hands: FieldEntryHands) {
       hands.ask()
       return
     }
-    drainFieldEditNotifications(hands, hands.readValues())
+    drainFieldEditPhaseChanges(hands, hands.readValues())
     if (fieldFocusWantedIn(hands.readSession()) !== null) hands.sendToSession(FIELD_FOCUS_WITHDRAWN, hands.readValues())
   }
 
@@ -153,9 +153,9 @@ export function isFieldFocusWanted(hands: FieldEntryHands): boolean {
 
 // Spec: IF-9, T-292
 /** @purity non-pure */
-export function drainFieldEditNotifications(hands: Pick<FieldEntryHands, 'screen' | 'sendToSession'>, frame: FrameValues | null): void {
+export function drainFieldEditPhaseChanges(hands: Pick<FieldEntryHands, 'screen' | 'sendToSession'>, frame: FrameValues | null): void {
   if (hands.screen === undefined) return
-  for (const notification of hands.screen.surface.readFieldEditNotifications?.() ?? []) {
+  for (const notification of hands.screen.surface.readFieldEditPhaseChanges?.() ?? []) {
     hands.sendToSession(fieldEditEventOf(notification), frame)
   }
 }

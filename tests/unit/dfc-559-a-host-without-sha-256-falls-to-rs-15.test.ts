@@ -30,7 +30,7 @@ function recordedHands(openSurface: string | null): Recorded {
   const raised: NotificationReason[] = []
   const asked: number[] = []
   const session = {
-    screen: { currentOpenSurfaceState: openSurface === null ? { kind: 'closed' } : { kind: 'open', surfaceName: openSurface } },
+    screen: { currentDialogDisplayState: openSurface === null ? { kind: 'closed' } : { kind: 'open', surfaceName: openSurface } },
   }
   const hands = {
     readSession: () => session,

@@ -9,7 +9,7 @@ import {
   MINUTES_PER_CALENDAR_DAY,
   compareDays,
   dayOf,
-  serial,
+  daySerialOf,
   textOfInstant,
   type CalendarDay,
   type StoredText,
@@ -40,7 +40,7 @@ import {
   workingCalendarReaderOf,
   workingSpansReader,
   type DateTimeSide,
-  type InstantOnSide,
+  type ReadInstantOnSide,
   type MinuteSpan,
   type WorkingCalendar,
   type WorkingCalendarReader,
@@ -227,7 +227,7 @@ export type WorkingTimeWalk = (from: number, minutes: number) => number
 export interface Facts extends Structure {
   readonly calendar: WorkingCalendar
   readonly reader: WorkingCalendarReader
-  readonly onSide: InstantOnSide
+  readonly onSide: ReadInstantOnSide
   readonly walk: WorkingTimeWalk
   readonly minutesPerDay: number
   // Why: the status date is a finish-side column (WT-4, IMPS-766), read as the day it ends, as the hint and the search read it.
@@ -496,7 +496,7 @@ export function lagMinutesOf(dependency: PredecessorLink): number | null {
 function acceptedSerialOf(text: string): number {
   const day = dayOf(text)
   if (day === null) throw new Error(`table T-214: ${text} is not a day`)
-  return serial(day)
+  return daySerialOf(day)
 }
 
 const ACCEPTED_SERIALS = {
@@ -605,7 +605,7 @@ function factsOf(schedule: ScheduleData, calendar: WorkingCalendar, reader: Work
   const project = projectOf(schedule)
   const minutesPerDay = minutesPerWorkingDayOf(project)
   // Why: the status date is a finish-side column (WT-4); one whose time cannot be read is read at the start of its day.
-  const statusInstant = reader.onSide(project.statusDate, 'finish') ?? serial(statusDate) * MINUTES_PER_CALENDAR_DAY
+  const statusInstant = reader.onSide(project.statusDate, 'finish') ?? daySerialOf(statusDate) * MINUTES_PER_CALENDAR_DAY
   const { tasks, byUid, parentOf } = structure
   const explicitChildrenOf = groupBy(tasks, (task) => task.parentTaskUid ?? undefined)
   const childrenOf = groupBy(tasks, (task) => parentOf.get(task.uid))
@@ -800,7 +800,7 @@ export function parentCandidatesOf(document: DiagnosedDocument, taskUid: number)
 // Why: read off the same derivation the report uses, so the arrows and the diagnosis never disagree on a parent.
 // Why: onlyTaskUid answers one Task (PTL-15), so a panel showing one child does not order every undecided child's candidates.
 /** @purity pure */
-export function parentTaskResolutionsOf(document: DiagnosedDocument, onlyTaskUid?: number): ReadonlyMap<number, ParentTaskResolution> {
+export function statedOrDerivedParentsOf(document: DiagnosedDocument, onlyTaskUid?: number): ReadonlyMap<number, ParentTaskResolution> {
   const { tasks, byUid, derivations } = structureOf(document.scheduleData)
   const resolutions = new Map<number, ParentTaskResolution>()
   for (const task of onlyTaskUid === undefined ? tasks : tasks.filter((one) => one.uid === onlyTaskUid)) {

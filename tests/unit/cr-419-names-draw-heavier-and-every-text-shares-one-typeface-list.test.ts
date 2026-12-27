@@ -110,7 +110,7 @@ const settingsOf = (): DocumentSettings => {
   } as unknown as DocumentSettings
 }
 
-const ENV: ScreenEnvironment = { width: 1600, height: 900, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 }
+const ENV: ScreenEnvironment = { width: 1600, height: 900, appHeaderHeight: 56, scrollbarThickness: 8, propertiesPanelWidthPx: 0 }
 
 // Why: each Task stands in a task group of its own (g1..g5) and takes the shape SHAPES names for it.
 const taskOf = (uid: number, name: string, start: string, finish: string, style: TaskStyle, milestone: boolean): Task => ({

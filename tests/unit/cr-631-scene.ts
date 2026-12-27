@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import type { InputContext, PointerInput, PointerPress } from '../../src/adapter/input-command-translator/input-command-translator'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
-import { blankTaskStyle, parentTaskResolutionsOf } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, statedOrDerivedParentsOf } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection, type Selection } from '../../src/entity/document-model/selection/selection'
 import { grabSizesOf, itemAtPointer } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
 import {
@@ -148,7 +148,7 @@ export const scheduleOf = (spec: SceneSpec, statusDate: string | null = null): S
     commentBoxes: [],
   }) as unknown as Schedule
 
-const ENVIRONMENT = { width: 1600, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 }
+const ENVIRONMENT = { width: 1600, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertiesPanelWidthPx: 0 }
 
 export interface Scene {
   readonly schedule: Schedule
@@ -165,7 +165,7 @@ export interface FamiliesSpec {
 }
 
 export const familiesOf = (schedule: Schedule, spec: FamiliesSpec): ParentTaskFamilies => ({
-  resolutions: parentTaskResolutionsOf({ scheduleData: schedule } as unknown as Parameters<typeof parentTaskResolutionsOf>[0]),
+  resolutions: statedOrDerivedParentsOf({ scheduleData: schedule } as unknown as Parameters<typeof statedOrDerivedParentsOf>[0]),
   ownerUids: [...spec.ownerUids],
   pointedUid: spec.pointedUid ?? null,
   selectedLinkChildUids: new Set(spec.selectedLinkChildUids ?? []),

@@ -12,7 +12,7 @@ import {
   isWorkingDay,
   lastDayForLength,
   nextWorkingDay,
-  serial,
+  daySerialOf,
   workingCalendarOf,
   workingDayShiftOf,
   workingDayWalkerOf,
@@ -46,7 +46,7 @@ const closed: WorkingCalendar = {
 const lastDayBefore = (within: WorkingCalendar, start: CalendarDay, length: number): CalendarDay => {
   if (length === 0) return start
   if (length < 0) return dateFromWorkingDays(within, start, length)
-  let at = serial(start)
+  let at = daySerialOf(start)
   for (let remaining = length - 1; remaining > 0;) {
     at += 1
     if (isWorkingDay(within, dayFromSerial(at))) remaining -= 1
@@ -59,7 +59,7 @@ describe('FR-011 -- the last day of a length is the day it was before the walks 
   it('Given starts on working and non-working days and lengths from -12 to 12 When the last day is walked Then it is the day the old loop found', () => {
     const walker = workingDayWalkerOf(withHolidays)
     for (let offset = 0; offset < 21; offset += 1) {
-      const start = dayFromSerial(serial(day(2026, 8, 14)) + offset)
+      const start = dayFromSerial(daySerialOf(day(2026, 8, 14)) + offset)
       for (let length = -12; length <= 12; length += 1) {
         const expected = lastDayBefore(withHolidays, start, length)
         expect(walker.lastDayForLength(start, length)).toEqual(expected)
@@ -80,7 +80,7 @@ describe('T-214 -- a published reader stops on a walk failure with the type and 
     ['lastDayForLength backward', () => lastDayForLength(closed, day(2026, 1, 1), -2)],
     ['nextWorkingDay', () => nextWorkingDay(closed, day(2026, 1, 1))],
     // Why: the start's own day counts by the working set (FR-011), so the walk asks for a whole day to reach past it.
-    ['instantAfterWorkingMinutes', () => instantAfterWorkingMinutes(closed, serial(day(2026, 1, 1)) * 1440, 1440)],
+    ['instantAfterWorkingMinutes', () => instantAfterWorkingMinutes(closed, daySerialOf(day(2026, 1, 1)) * 1440, 1440)],
     ['workingDayShiftOf', () => workingDayShiftOf(closed, day(2026, 1, 1), day(2026, 2, 1))],
   ])('Given a calendar that works no day When %s walks Then NoWorkingDayReached stops it', (_name, walk) => {
     expect(walk).toThrow(NoWorkingDayReached)
@@ -93,18 +93,18 @@ describe('T-214 -- a published reader stops on a walk failure with the type and 
   })
 
   it.each([
-    ['workingMinutesBetween', () => workingMinutesBetween(withHolidays, serial(day(1500, 1, 1)) * 1440, serial(day(2026, 8, 17)) * 1440)],
-    ['workingMinutesBetween backward', () => workingMinutesBetween(withHolidays, serial(day(2026, 8, 17)) * 1440, serial(day(1500, 1, 1)) * 1440)],
-    ['actualMinutesOf', () => actualMinutesOf(withHolidays, serial(day(1500, 1, 1)) * 1440, serial(day(2026, 8, 17)) * 1440)],
-    ['actualMinutesOf backward', () => actualMinutesOf(withHolidays, serial(day(2026, 8, 17)) * 1440, serial(day(1500, 1, 1)) * 1440)],
+    ['workingMinutesBetween', () => workingMinutesBetween(withHolidays, daySerialOf(day(1500, 1, 1)) * 1440, daySerialOf(day(2026, 8, 17)) * 1440)],
+    ['workingMinutesBetween backward', () => workingMinutesBetween(withHolidays, daySerialOf(day(2026, 8, 17)) * 1440, daySerialOf(day(1500, 1, 1)) * 1440)],
+    ['actualMinutesOf', () => actualMinutesOf(withHolidays, daySerialOf(day(1500, 1, 1)) * 1440, daySerialOf(day(2026, 8, 17)) * 1440)],
+    ['actualMinutesOf backward', () => actualMinutesOf(withHolidays, daySerialOf(day(2026, 8, 17)) * 1440, daySerialOf(day(1500, 1, 1)) * 1440)],
   ])('Given a span wider than table T-214 When %s counts it Then DaySpanTooWide stops it', (_name, count) => {
     expect(count).toThrow(DaySpanTooWide)
     expect(count).toThrow(/^table T-214: .* is wider than the \d+ days the accepted range holds$/)
   })
 
   it('Given a span inside table T-214 counted both ways When the minutes are counted Then the backward count is the forward count negated', () => {
-    const from = serial(day(2026, 8, 17)) * 1440
-    const to = serial(day(2026, 9, 2)) * 1440
+    const from = daySerialOf(day(2026, 8, 17)) * 1440
+    const to = daySerialOf(day(2026, 9, 2)) * 1440
     expect(workingMinutesBetween(withHolidays, to, from)).toBe(-workingMinutesBetween(withHolidays, from, to))
     expect(actualMinutesOf(withHolidays, to, from)).toBe(-actualMinutesOf(withHolidays, from, to))
   })

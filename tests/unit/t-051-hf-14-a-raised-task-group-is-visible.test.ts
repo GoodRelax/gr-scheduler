@@ -25,7 +25,7 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import { groupDepthLimit } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
+import { drawnTaskGroupDepthLimit } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import { drawnSettingsOf } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import {
   frameLoop,
@@ -317,7 +317,7 @@ describe('the manuscript still says what these cases read', () => {
     expect(says('T-205', 'S-87')).toContain('threshold(d) = base × ratio^(d − 2)')
     const stored = TEMPLATE['documentSettings'] as Record<string, unknown>
     const settings = { ...stored, verticalZoom: { ratio: GROUP_LOD_BASE } } as unknown as DocumentSettings
-    expect(groupDepthLimit(drawnSettingsOf(settings))).toBe(2)
+    expect(drawnTaskGroupDepthLimit(drawnSettingsOf(settings))).toBe(2)
   })
 
   it('⛔ written down, not asserted: HR-1a makes a literal collapsed ANCESTOR unreachable here', () => {
@@ -342,7 +342,7 @@ describe('the manuscript still says what these cases read', () => {
   })
 })
 
-// Why: groupDepthLimit only proves the raised task group lies past the drawn tier;
+// Why: drawnTaskGroupDepthLimit only proves the raised task group lies past the drawn tier;
 // HF-14 shows it by tree state alone (AT-153, T-328, TD-6, TD-7).
 // Spec: HF-14, FR-018
 describe('表 T-051 HF-14 (MUST): a task group raised past the drawn tier is drawn at the same zoom', () => {
@@ -360,7 +360,7 @@ describe('表 T-051 HF-14 (MUST): a task group raised past the drawn tier is dra
 
     // Why: the control that makes this a test: without HF-14, a depth-3 child of
     // pressed would not clear this tier.
-    expect(groupDepthLimit(drawnSettingsOf(before.documentSettings ?? {})), 'the fixture must start below depth 3').toBe(2)
+    expect(drawnTaskGroupDepthLimit(drawnSettingsOf(before.documentSettings ?? {})), 'the fixture must start below depth 3').toBe(2)
 
     const built = stage(before)
     expect(built.titleFor(pressed), 'the pressed task group itself must be drawn to be pressed').not.toBeUndefined()
@@ -393,7 +393,7 @@ describe('表 T-051 HF-14 (MUST): a task group raised past the drawn tier is dra
       [{ id: root, parentId: null, name: 'depth 1', treeState: 'auto' }],
       GROUP_LOD_BASE,
     )
-    expect(groupDepthLimit(drawnSettingsOf(before.documentSettings ?? {}))).toBe(2)
+    expect(drawnTaskGroupDepthLimit(drawnSettingsOf(before.documentSettings ?? {}))).toBe(2)
 
     const built = stage(before)
     built.press(ADD_CHILD_TASK_GROUP, root)
@@ -426,7 +426,7 @@ describe('表 T-051 HF-14 half 2 (折りたたみ, MUST / MUST NOT): only the on
       // Why: the default zoomY puts no LOD obstacle in this half.
       SETTINGS_DEFAULTS['verticalZoom.ratio'] as number,
     )
-    expect(groupDepthLimit(drawnSettingsOf(before.documentSettings ?? {})), 'depth 3 must clear the tier in this half').toBeGreaterThanOrEqual(
+    expect(drawnTaskGroupDepthLimit(drawnSettingsOf(before.documentSettings ?? {})), 'depth 3 must clear the tier in this half').toBeGreaterThanOrEqual(
       3,
     )
     expect(groupIn(before, pressedKid).treeState, 'fixture sanity: the pressed task group starts folded').toBe('hiddenUntilZoomIn')
@@ -472,7 +472,7 @@ describe('表 T-051 HF-14: both obstacles together still end with the task group
       ],
       GROUP_LOD_BASE,
     )
-    expect(groupDepthLimit(drawnSettingsOf(before.documentSettings ?? {}))).toBe(2)
+    expect(drawnTaskGroupDepthLimit(drawnSettingsOf(before.documentSettings ?? {}))).toBe(2)
     expect(groupIn(before, pressedKid).treeState).toBe('hiddenUntilZoomIn')
 
     const built = stage(before)

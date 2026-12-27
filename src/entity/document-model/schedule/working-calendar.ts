@@ -5,12 +5,12 @@
 
 import {
   MINUTES_PER_CALENDAR_DAY, compareDays, dayFromSerial, utcWeekdayIndexOfSerial, dayOf, dayOnSideOf, finishSideDayOf,
-  instantOf, isDateWithoutTime, minuteOfClockText, planDaysOf, serial, startSideDayOf, startSideOf, textOfDay, textOfDayAt,
+  instantOf, isDateWithoutTime, minuteOfClockText, planDaysOf, daySerialOf, startSideDayOf, startSideOf, textOfDay, textOfDayAt,
   type CalendarDay, type DateTimeSide, type StoredText,
 } from './calendar-day'
 import { SETTINGS_CONSTANTS } from '../document-settings/document-settings'
 import { progressStatus } from './progress-status'
-import { standardTimeZoneKeyOf, viewRegionOf, viewWallOfDataWall, zoneClockOf } from './time-zone'
+import { standardTimeZoneKeyOf, viewTimeZoneInEffectOf, viewWallOfDataWall, zoneClockOf } from './time-zone'
 import {
   DEFAULT_CALENDAR_VALUES, type Calendar, type Exception, type PredecessorLink, type Project, type ScheduleData, type Task,
   type WeekDay, type WorkingTime,
@@ -69,8 +69,8 @@ function indexOfCalendar(within: WorkingCalendar): CalendarIndex {
     const toInclusive = dayOf(exception.toDate ?? null) ?? from
     exceptionSpans.push({
       place,
-      from: serial(from),
-      toInclusive: serial(toInclusive),
+      from: daySerialOf(from),
+      toInclusive: daySerialOf(toInclusive),
       isWorking: exception.dayWorking === true,
     })
   }
@@ -100,18 +100,18 @@ function dayTypeAt(atSerial: number): number {
 
 /** @purity pure */
 export function isWorkingDay(within: WorkingCalendar, day: CalendarDay): boolean {
-  return isWorkingDayAt(indexOfCalendar(within), serial(day))
+  return isWorkingDayAt(indexOfCalendar(within), daySerialOf(day))
 }
 
 // Spec: AT-73, AT-74, AT-158
 /** @purity pure */
-export function weekDayOf(dayType: WeekDay['dayType'], dayWorking: boolean): WeekDay {
+export function weekDayEntryOf(dayType: WeekDay['dayType'], dayWorking: boolean): WeekDay {
   return { dayType, dayWorking }
 }
 
 // Trap: S-106 is in dayType numbering (1 = Sunday), not weekStartDay's (0 = Sunday).
 const DEFAULT_WEEK_DAYS: readonly WeekDay[] = ([1, 2, 3, 4, 5, 6, 7] as const).map((dayType) =>
-  weekDayOf(dayType, DEFAULT_CALENDAR_VALUES['S-106'].includes(dayType)))
+  weekDayEntryOf(dayType, DEFAULT_CALENDAR_VALUES['S-106'].includes(dayType)))
 
 // Trap: uid 0 is no stored Uid (1 or more): this calendar is never written, only read when none is held.
 const DEFAULT_CALENDAR: Calendar = {
@@ -156,7 +156,7 @@ function daySpanOf(fromText: string, toText: string): number {
   if (from === null || to === null) {
     throw new Error(`S-119 / S-120: ${fromText} to ${toText} is not a pair of days`)
   }
-  return serial(to) - serial(from)
+  return daySerialOf(to) - daySerialOf(from)
 }
 
 export class NoWorkingDayReached extends Error {
@@ -195,8 +195,8 @@ export function workingDaysBetween(within: WorkingCalendar, from: CalendarDay, t
 
 /** @purity pure */
 function workingDaysAt(index: CalendarIndex, from: CalendarDay, to: CalendarDay): number | DaySpanTooWide {
-  const start = serial(from)
-  const stop = serial(to)
+  const start = daySerialOf(from)
+  const stop = daySerialOf(to)
   if (Math.abs(stop - start) > ACCEPTED_DAY_SPAN) return new DaySpanTooWide(from, to)
   const step = stop < start ? -1 : 1
   let counted = 0
@@ -216,7 +216,7 @@ export function dateFromWorkingDays(within: WorkingCalendar, from: CalendarDay, 
 /** @purity pure */
 export function nextWorkingDay(within: WorkingCalendar, from: CalendarDay): CalendarDay {
   const index = indexOfCalendar(within)
-  return dayFromSerial(walkedOrStopped(nearestWorkingSerial(index, serial(from), 1, within.calendar.uid)))
+  return dayFromSerial(walkedOrStopped(nearestWorkingSerial(index, daySerialOf(from), 1, within.calendar.uid)))
 }
 
 /** @purity pure */
@@ -232,7 +232,7 @@ function nearestWorkingSerial(index: CalendarIndex, fromSerial: number, step: 1 
 
 /** @purity pure */
 function rankZeroSerial(index: CalendarIndex, day: CalendarDay, calendarUid: number): number | NoWorkingDayReached {
-  const at = serial(day)
+  const at = daySerialOf(day)
   return isWorkingDayAt(index, at) ? at : nearestWorkingSerial(index, at, -1, calendarUid)
 }
 
@@ -258,13 +258,13 @@ export function workingDayShiftOf(within: WorkingCalendar, currentStart: Calenda
   const uid = within.calendar.uid
   const fromZero = walkedOrStopped(rankZeroSerial(index, currentStart, uid))
   const toZero = walkedOrStopped(rankZeroSerial(index, newStart, uid))
-  const reach = serialReachOf([fromZero, toZero, ...daysToMove.map(serial)])
+  const reach = serialReachOf([fromZero, toZero, ...daysToMove.map(daySerialOf)])
   const counts = rankCountsOf(index, fromZero, reach.last - fromZero, fromZero - reach.first + 1)
   const walk = rankWalkOf(index, toZero, uid, lastOf(counts.ahead), lastOf(counts.behind))
   return {
     fromZero: dayFromSerial(fromZero),
     toZero: dayFromSerial(toZero),
-    isNewStartNonWorking: toZero !== serial(newStart),
+    isNewStartNonWorking: toZero !== daySerialOf(newStart),
     workingDays: walkedOrStopped(rankAt(index, counts, toZero)),
     /** @purity pure */
     moveDay: (day) => walkedOrStopped(movedDayOf(index, counts, walk, day)),
@@ -273,7 +273,7 @@ export function workingDayShiftOf(within: WorkingCalendar, currentStart: Calenda
 
 /** @purity pure */
 function movedDayOf(index: CalendarIndex, counts: RankCounts, walk: RankWalk, day: CalendarDay): MovedDay | CalendarWalkFailure {
-  const at = serial(day)
+  const at = daySerialOf(day)
   const isPulled = !isWorkingDayAt(index, at)
   const source = isPulled ? nearestWorkingSerial(index, at, -1, walk.calendarUid) : at
   const rank = isWalkFailure(source) ? source : rankAt(index, counts, source)
@@ -411,7 +411,7 @@ export function actualLengthOf(within: WorkingCalendar, start: CalendarDay, last
   const order = compareDays(lastDay, start)
   if (order < 0) return -workingDaysBetween(within, lastDay, start)
   if (order === 0) return 1
-  const between = workingDaysBetween(within, dayFromSerial(serial(start) + 1), lastDay)
+  const between = workingDaysBetween(within, dayFromSerial(daySerialOf(start) + 1), lastDay)
   return between + 2
 }
 
@@ -429,12 +429,12 @@ export function sideOfTaskColumn(task: MilestoneMark, column: string): DateTimeS
   return START_SIDE_COLUMNS.has(column) ? startSideOf(task) : 'finish'
 }
 
-export type InstantOnSide = (text: StoredText, side: DateTimeSide) => number | null
+export type ReadInstantOnSide = (text: StoredText, side: DateTimeSide) => number | null
 
 // Spec: FR-054, WC-8
 // Why: one calendar index per reader (hold it for one pass), built once when the reader is made (RVF-46).
 /** @purity pure */
-export function instantOnSideReader(within: WorkingCalendar | ScheduleData): InstantOnSide {
+export function instantOnSideReader(within: WorkingCalendar | ScheduleData): ReadInstantOnSide {
   const index = timeIndexOf('calendar' in within ? within : workingCalendarOf(within))
   return /** @purity pure */ (text, side) => instantOnSideAt(index, text, side)
 }
@@ -453,10 +453,10 @@ function dayWithoutTimeOf(text: StoredText): CalendarDay | null {
 
 /** @purity pure */
 function instantOfDayOnSide(index: TimeIndex, day: CalendarDay, side: DateTimeSide): number {
-  const own = spansAt(index, serial(day))
+  const own = spansAt(index, daySerialOf(day))
   const spans = own.length > 0 ? own : index.workingSet
   const edge = side === 'start' ? spans[0]?.from ?? 0 : spans[spans.length - 1]?.to ?? MINUTES_PER_CALENDAR_DAY
-  return serial(day) * MINUTES_PER_CALENDAR_DAY + edge
+  return daySerialOf(day) * MINUTES_PER_CALENDAR_DAY + edge
 }
 
 // Spec: FR-054, WC-8
@@ -469,7 +469,7 @@ export function instantOnSide(within: WorkingCalendar, text: StoredText, side: D
 // Spec: FR-156, S-574, T-375
 /** @purity pure */
 export function viewWallReader(dataRegion: string, viewTimeZone: unknown): (dataWall: number) => number {
-  const viewRegion = viewRegionOf(dataRegion, viewTimeZone)
+  const viewRegion = viewTimeZoneInEffectOf(dataRegion, viewTimeZone)
   if (viewRegion === dataRegion) return (dataWall) => dataWall
   const dataClock = zoneClockOf(dataRegion)
   const viewClock = zoneClockOf(viewRegion)
@@ -478,7 +478,7 @@ export function viewWallReader(dataRegion: string, viewTimeZone: unknown): (data
 
 // Spec: FR-054, FR-156, FR-158, T-375
 /** @purity pure */
-export function shownInstantReader(schedule: ScheduleData, viewTimeZone: unknown): InstantOnSide {
+export function shownInstantReader(schedule: ScheduleData, viewTimeZone: unknown): ReadInstantOnSide {
   const read = instantOnSideReader(schedule)
   const toView = viewWallReader(scheduleDataZoneKeyOf(schedule), viewTimeZone)
   return /** @purity pure */ (text, side) => {
@@ -493,7 +493,7 @@ export function plannedInstantsOf(within: WorkingCalendar, task: PlannedEnds): r
 }
 
 /** @purity pure */
-function plannedInstantsBy(onSide: InstantOnSide, task: PlannedEnds): readonly [number, number] | null {
+function plannedInstantsBy(onSide: ReadInstantOnSide, task: PlannedEnds): readonly [number, number] | null {
   const start = onSide(task.start, startSideOf(task))
   const finish = onSide(task.finish, 'finish')
   return start === null || finish === null ? null : [start, finish]
@@ -506,7 +506,7 @@ export function actualInstantsOf(within: WorkingCalendar, task: Task): readonly 
 }
 
 /** @purity pure */
-function actualInstantsBy(onSide: InstantOnSide, task: Task): readonly [number, number] | null {
+function actualInstantsBy(onSide: ReadInstantOnSide, task: Task): readonly [number, number] | null {
   const start = onSide(task.actualStart, startSideOf(task))
   const end = onSide(actualEndOf(task), 'finish')
   return start === null || end === null ? null : [start, end]
@@ -566,14 +566,14 @@ export function workingDayWalkerOf(within: WorkingCalendar): WorkingDayWalker {
   return {
     /** @purity pure */
     dateFromWorkingDays: (from, workingDays) => {
-      const end = serialFromWorkingDays(index, uid, serial(from), workingDays)
+      const end = serialFromWorkingDays(index, uid, daySerialOf(from), workingDays)
       return dayFromSerial(walkedOrStopped(end))
     },
     /** @purity pure */
     lastDayForLength: (start, length) => {
       if (length === 0) return start
       const isAhead = length > 0
-      const end = serialFromWorkingDays(index, uid, serial(start) + (isAhead ? 1 : 0), isAhead ? length - 1 : length)
+      const end = serialFromWorkingDays(index, uid, daySerialOf(start) + (isAhead ? 1 : 0), isAhead ? length - 1 : length)
       return dayFromSerial(walkedOrStopped(end) - (isAhead ? 1 : 0))
     },
   }
@@ -785,7 +785,7 @@ export interface WorkingTimeCounter {
 /** @purity pure */
 export function workingTimeCounterOf(within: WorkingCalendar): WorkingTimeCounter {
   const index = timeIndexOf(within)
-  const onSide: InstantOnSide = (text, side) => instantOnSideAt(index, text, side)
+  const onSide: ReadInstantOnSide = (text, side) => instantOnSideAt(index, text, side)
   return {
     plannedLengthMinutes: (task) => walkedOrStopped(plannedLengthBy(index, onSide, task)),
     actualLengthMinutes: (task) => walkedOrStopped(lengthBetween(index, actualInstantsBy(onSide, task))),
@@ -799,13 +799,13 @@ function lengthBetween(index: TimeIndex, ends: readonly [number, number] | null)
 
 // Spec: FR-012, FR-011
 /** @purity pure */
-function plannedLengthBy(index: TimeIndex, onSide: InstantOnSide, task: Task): number | null | DaySpanTooWide {
+function plannedLengthBy(index: TimeIndex, onSide: ReadInstantOnSide, task: Task): number | null | DaySpanTooWide {
   const plan = plannedInstantsBy(onSide, task)
   return plan !== null && task.milestone === true ? 0 : lengthBetween(index, plan)
 }
 
 export interface WorkingCalendarReader {
-  readonly onSide: InstantOnSide
+  readonly onSide: ReadInstantOnSide
   readonly dayOnSide: (text: StoredText, side: DateTimeSide) => CalendarDay | null
   readonly spansAt: (atSerial: number) => readonly MinuteSpan[]
   readonly minutesBetween: (from: number, to: number) => number
@@ -974,7 +974,7 @@ export function textOfStartSide(day: CalendarDay, project: Project, milestone: b
 export function textOfFinishSide(day: CalendarDay, project: Project): string {
   const time = defaultFinishTimeOf(project)
   const isTwentyFourHundred = minuteOfClockText(time) === 0
-  return textOfDayAt(isTwentyFourHundred ? dayFromSerial(serial(day) + 1) : day, time)
+  return textOfDayAt(isTwentyFourHundred ? dayFromSerial(daySerialOf(day) + 1) : day, time)
 }
 
 // Spec: FR-009, AT-47, AT-48, IMPS-359, IMPS-360

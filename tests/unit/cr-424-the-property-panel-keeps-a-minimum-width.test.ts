@@ -234,7 +234,7 @@ function bench(): Bench {
     },
     panel: () => view().propertiesPanel,
     isIc17Pressed: () => view().appHeaderItems.commands.find((one) => one.icon === IC_17)?.isPressed,
-    isWidthStored: () => Object.prototype.hasOwnProperty.call(loop.document().documentSettings, 'propertyPanelWidth'),
+    isWidthStored: () => Object.prototype.hasOwnProperty.call(loop.document().documentSettings, 'propertiesPanelWidthPx'),
     drawnWidth: () => frame().regions.propertiesPanel.width,
   }
 }

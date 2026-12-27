@@ -87,7 +87,7 @@ const TEMPLATE_READ = documentFromJson(TEMPLATE_TEXT)
 const TEMPLATE_TASK_GROUPS = TEMPLATE_READ.ok ? (TEMPLATE_READ.document.scheduleData.taskGroups ?? []).length : 0
 
 // Why: wide enough that the Task Group Lanes bound of FR-052 never binds.
-const ENV: ScreenEnvironment = { width: 3000, height: 1200, appHeaderHeight: 40, scrollbarThickness: 8, propertyPanelWidth: 0 }
+const ENV: ScreenEnvironment = { width: 3000, height: 1200, appHeaderHeight: 40, scrollbarThickness: 8, propertiesPanelWidthPx: 0 }
 
 // Why: half a hundredth of a px is float noise, not a different rule.
 const CLOSE = 2

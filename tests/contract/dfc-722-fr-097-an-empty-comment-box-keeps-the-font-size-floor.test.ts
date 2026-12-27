@@ -53,11 +53,11 @@ describe('DFC-722: an empty or null body is no smaller than the font size (FR-09
   }
 
   for (const coefficient of [0.3, 1]) {
-    it(`FR-097 the floor does not move with S-30 labelCoef ${coefficient} (MUST NOT use a full-width character)`, () => {
+    it(`FR-097 the floor does not move with S-30 halfWidthCharWidthOfFont ${coefficient} (MUST NOT use a full-width character)`, () => {
       const scene = sceneOf({
         tasks: [taskOf({ uid: 1, name: 'only', start: day(2), finish: day(8) })],
         commentBoxes: [box('')],
-        settings: { labelCoef: coefficient },
+        settings: { halfWidthCharWidthOfFont: coefficient },
       })
       const found = (scene.geometry as unknown as { commentBoxes: readonly { body: Body }[] }).commentBoxes[0]
       expect(found?.body.width).toBeGreaterThanOrEqual(floorOf('M'))

@@ -558,7 +558,7 @@ const assembledOf = (result: Picture, scene: ExportScene): Assembled => {
   return {
     result,
     scene,
-    ratio: SETTINGS_CONSTANTS.exportCanvas.width / screenWidth,
+    ratio: SETTINGS_CONSTANTS.exportCanvasSizePx.width / screenWidth,
     pictureCount: parts.length - 1,
     own,
     rects: allRects.filter((_drawn, index) => index !== groundAt),
@@ -621,9 +621,9 @@ const hasRect = (assembled: Assembled, screenRect: ScreenRect): boolean =>
 const saysAnyOf = (assembled: Assembled, words: readonly string[]): boolean =>
   words.some((word) => assembled.result.svg.includes(word))
 
-const RATIO = SETTINGS_CONSTANTS.exportCanvas.width / SCREEN.width
+const RATIO = SETTINGS_CONSTANTS.exportCanvasSizePx.width / SCREEN.width
 
-const GROWN_HEIGHT = Math.max(SETTINGS_CONSTANTS.exportCanvas.height, SCREEN.height * RATIO)
+const GROWN_HEIGHT = Math.max(SETTINGS_CONSTANTS.exportCanvasSizePx.height, SCREEN.height * RATIO)
 
 const TALL_TASK_GROUPS: readonly TaskGroupTitle[] = [
   rowOf('g1', 1, { x: 0, y: 100, width: taskGroupPanelWidthPxOf(SETTINGS), height: 100 }),
@@ -642,10 +642,10 @@ describe('FR-080 -- one ratio, both axes, over the whole screen', () => {
   it('sizes the output at S-81\'s width and starts it at the screen\'s own origin', async () => {
     const assembled = await exportedOf(TALL_SCENE)
     expect(assembled.root.tag).toBe('svg')
-    expect(num(assembled.root.attrs, 'width')).toBe(SETTINGS_CONSTANTS.exportCanvas.width)
+    expect(num(assembled.root.attrs, 'width')).toBe(SETTINGS_CONSTANTS.exportCanvasSizePx.width)
     expect(num(assembled.root.attrs, 'height')).toBeCloseTo(GROWN_HEIGHT, 6)
     expect(assembled.root.attrs['viewBox']).toBe(
-      `0 0 ${SETTINGS_CONSTANTS.exportCanvas.width} ${GROWN_HEIGHT}`,
+      `0 0 ${SETTINGS_CONSTANTS.exportCanvasSizePx.width} ${GROWN_HEIGHT}`,
     )
   })
 
@@ -674,10 +674,10 @@ describe('FR-080 -- one ratio, both axes, over the whole screen', () => {
     const assembled = await exportedOf(TALL_SCENE)
     const screenWidth = REGIONS.scheduleCanvas.x + REGIONS.scheduleCanvas.width
     expect(screenWidth).toBe(SCREEN.width)
-    expect(assembled.ratio).toBeCloseTo(SETTINGS_CONSTANTS.exportCanvas.width / screenWidth, 6)
+    expect(assembled.ratio).toBeCloseTo(SETTINGS_CONSTANTS.exportCanvasSizePx.width / screenWidth, 6)
     const band = assembled.rects.find((drawn) => near(rectOf(drawn).x, 0) && near(rectOf(drawn).y, 0))
     expect(band, 'the band starts at the screen origin').toBeDefined()
-    expect(num((band as Drawn).attrs, 'width')).toBeCloseTo(SETTINGS_CONSTANTS.exportCanvas.width, 1)
+    expect(num((band as Drawn).attrs, 'width')).toBeCloseTo(SETTINGS_CONSTANTS.exportCanvasSizePx.width, 1)
   })
 })
 
@@ -1084,8 +1084,8 @@ describe('FR-025 -- the frame the picture is written into', () => {
       sceneOf(viewOf(rows, { frame: frameOf(shortRegions) }), {}, shortRegions),
     )
     const screenBottom = shortScreen.height * RATIO
-    expect(screenBottom).toBeLessThan(SETTINGS_CONSTANTS.exportCanvas.height)
-    expect(assembled.result.heightPx).toBe(SETTINGS_CONSTANTS.exportCanvas.height)
+    expect(screenBottom).toBeLessThan(SETTINGS_CONSTANTS.exportCanvasSizePx.height)
+    expect(assembled.result.heightPx).toBe(SETTINGS_CONSTANTS.exportCanvasSizePx.height)
     expect(
       assembled.ground,
       'IX-10 (MUST) "paint the blanks in S-146" and (MUST NOT) "leave them transparent": the remainder is painted by one rect 0 0 width height, and it is the only full-canvas rect',
@@ -1124,11 +1124,11 @@ describe('table T-024 -- the SVG and the PNG come out of one assembly', () => {
     const scene = sceneOf(viewOf(TALL_TASK_GROUPS), { settings: SETTINGS })
     const result = await pngOf(rasterizer, scene)
     expect(calls[0]?.sizePx).toEqual({
-      widthPx: SETTINGS_CONSTANTS.exportCanvas.width,
+      widthPx: SETTINGS_CONSTANTS.exportCanvasSizePx.width,
       heightPx: GROWN_HEIGHT,
     })
     const root = assembledOf(result, scene).root
-    expect(num(root.attrs, 'width')).toBe(SETTINGS_CONSTANTS.exportCanvas.width)
+    expect(num(root.attrs, 'width')).toBe(SETTINGS_CONSTANTS.exportCanvasSizePx.width)
     expect(num(root.attrs, 'height')).toBeCloseTo(GROWN_HEIGHT, 6)
   })
 
@@ -1377,10 +1377,10 @@ describe('PI-21 exportSvg -- IO-3 and IO-4 are one assembly (WY-2 of table T-041
   it('GIVEN a scene WHEN exportSvg runs THEN the output is S-81 wide and as tall as the picture grew (IO-3 of table T-024, S-81)', () => {
     const assembled = svgOnlyOf(TALL_SCENE)
     expect(assembled.root.tag).toBe('svg')
-    expect(num(assembled.root.attrs, 'width')).toBe(SETTINGS_CONSTANTS.exportCanvas.width)
+    expect(num(assembled.root.attrs, 'width')).toBe(SETTINGS_CONSTANTS.exportCanvasSizePx.width)
     expect(num(assembled.root.attrs, 'height')).toBeCloseTo(GROWN_HEIGHT, 6)
     expect(assembled.root.attrs['viewBox']).toBe(
-      `0 0 ${SETTINGS_CONSTANTS.exportCanvas.width} ${GROWN_HEIGHT}`,
+      `0 0 ${SETTINGS_CONSTANTS.exportCanvasSizePx.width} ${GROWN_HEIGHT}`,
     )
   })
 
@@ -1537,12 +1537,12 @@ describe('FR-025 -- the height grows to fit and stops at S-217', () => {
   it('grows the height to the shrunken screen when that is taller than S-81 (MUST)', () => {
     const picture = fitOrThrow(grownFor(800))
     expect(picture.heightPx).toBeCloseTo(800 * RATIO, 6)
-    expect(picture.heightPx).toBeGreaterThan(SETTINGS_CONSTANTS.exportCanvas.height)
+    expect(picture.heightPx).toBeGreaterThan(SETTINGS_CONSTANTS.exportCanvasSizePx.height)
     const root = elementsOf(picture.svg.split(PICTURE).join(''))[0]
-    expect(num((root as Drawn).attrs, 'width')).toBe(SETTINGS_CONSTANTS.exportCanvas.width)
+    expect(num((root as Drawn).attrs, 'width')).toBe(SETTINGS_CONSTANTS.exportCanvasSizePx.width)
     expect(num((root as Drawn).attrs, 'height')).toBeCloseTo(picture.heightPx, 6)
     expect((root as Drawn).attrs['viewBox']).toBe(
-      `0 0 ${SETTINGS_CONSTANTS.exportCanvas.width} ${picture.heightPx}`,
+      `0 0 ${SETTINGS_CONSTANTS.exportCanvasSizePx.width} ${picture.heightPx}`,
     )
   })
 
@@ -1551,7 +1551,7 @@ describe('FR-025 -- the height grows to fit and stops at S-217', () => {
       const picture = fitOrThrow(grownFor(height))
       const root = elementsOf(picture.svg.split(PICTURE).join(''))[0]
       expect(num((root as Drawn).attrs, 'width'), `screen ${height} tall`).toBe(
-        SETTINGS_CONSTANTS.exportCanvas.width,
+        SETTINGS_CONSTANTS.exportCanvasSizePx.width,
       )
     }
   })
@@ -1560,15 +1560,15 @@ describe('FR-025 -- the height grows to fit and stops at S-217', () => {
     // Why: only the task groups that fit on a screen 400 tall; one drawn below
     // its bottom edge would make this a case about something else.
     const picture = fitOrThrow(grownFor(400, TALL_TASK_GROUPS.slice(0, 3)))
-    expect(400 * RATIO).toBeLessThan(SETTINGS_CONSTANTS.exportCanvas.height)
-    expect(picture.heightPx).toBe(SETTINGS_CONSTANTS.exportCanvas.height)
+    expect(400 * RATIO).toBeLessThan(SETTINGS_CONSTANTS.exportCanvasSizePx.height)
+    expect(picture.heightPx).toBe(SETTINGS_CONSTANTS.exportCanvasSizePx.height)
   })
 
   it('writes the whole scene while the picture still fits under the ceiling (MUST)', () => {
     const answer = grownFor(800)
     expect(answer.ok).toBe(true)
     const picture = fitOrThrow(answer)
-    expect(picture.heightPx).toBeLessThanOrEqual(SETTINGS_CONSTANTS.exportCanvasHeightCap)
+    expect(picture.heightPx).toBeLessThanOrEqual(SETTINGS_CONSTANTS.exportCanvasHeightCapPx)
     for (const id of DRAWN_ROW_IDS) {
       expect(picture.svg, id).toContain(`name of ${id}`)
     }
@@ -1580,10 +1580,10 @@ describe('FR-025 -- the height grows to fit and stops at S-217', () => {
     const result = await pngOf(rasterizer, scene)
     expect(calls).toHaveLength(1)
     expect(calls[0]?.sizePx).toEqual({
-      widthPx: SETTINGS_CONSTANTS.exportCanvas.width,
+      widthPx: SETTINGS_CONSTANTS.exportCanvasSizePx.width,
       heightPx: result.heightPx,
     })
-    expect(result.heightPx).toBeGreaterThan(SETTINGS_CONSTANTS.exportCanvas.height)
+    expect(result.heightPx).toBeGreaterThan(SETTINGS_CONSTANTS.exportCanvasSizePx.height)
   })
 })
 
@@ -1596,12 +1596,12 @@ describe('FR-025 -- a scene that will not fit is refused outright (CR-337)', () 
   const answerFor = (height: number, settings: DocumentSettings = SETTINGS): ExportScene =>
     sceneOf(viewOf(TALL_TASK_GROUPS), { settings }, regionsOf(screenOf(height), settings))
 
-  const SCREEN_AT_CEILING = SETTINGS_CONSTANTS.exportCanvasHeightCap / RATIO
+  const SCREEN_AT_CEILING = SETTINGS_CONSTANTS.exportCanvasHeightCapPx / RATIO
   const SCREEN_OVER_CEILING = SCREEN_AT_CEILING + 1
 
   it('refuses IO-3 and writes nothing when the grown picture passes S-217 (MUST NOT: draw part of it)', () => {
     expect(SCREEN_OVER_CEILING * RATIO, 'the fixture is past the ceiling').toBeGreaterThan(
-      SETTINGS_CONSTANTS.exportCanvasHeightCap,
+      SETTINGS_CONSTANTS.exportCanvasHeightCapPx,
     )
     const answer = exportSvg(answerFor(SCREEN_OVER_CEILING))
     expect(answer.ok).toBe(false)
@@ -1641,7 +1641,7 @@ describe('FR-025 -- a scene that will not fit is refused outright (CR-337)', () 
     const answer = exportSvg(answerFor(SCREEN_AT_CEILING - 1))
     expect(answer.ok).toBe(true)
     if (!answer.ok) return
-    expect(answer.heightPx).toBeLessThanOrEqual(SETTINGS_CONSTANTS.exportCanvasHeightCap)
+    expect(answer.heightPx).toBeLessThanOrEqual(SETTINGS_CONSTANTS.exportCanvasHeightCapPx)
     for (const id of DRAWN_ROW_IDS) {
       expect(answer.svg, id).toContain(`name of ${id}`)
     }
@@ -1650,11 +1650,11 @@ describe('FR-025 -- a scene that will not fit is refused outright (CR-337)', () 
   it('writes the picture whose grown height is EXACTLY S-217 (MUST: 伸ばしてよいのはその S-217 まで)', () => {
     // Why: the spec states no comparison operator; FR-025's 'up to S-217'
     // includes its bound, so the exact edge is written. Overturn this if not.
-    expect(SCREEN_AT_CEILING * RATIO).toBe(SETTINGS_CONSTANTS.exportCanvasHeightCap)
+    expect(SCREEN_AT_CEILING * RATIO).toBe(SETTINGS_CONSTANTS.exportCanvasHeightCapPx)
     const answer = exportSvg(answerFor(SCREEN_AT_CEILING))
     expect(answer.ok).toBe(true)
     if (!answer.ok) return
-    expect(answer.heightPx).toBe(SETTINGS_CONSTANTS.exportCanvasHeightCap)
+    expect(answer.heightPx).toBe(SETTINGS_CONSTANTS.exportCanvasHeightCapPx)
   })
 
   it('refuses on the SAME scene through both entries (WY-2 of table T-041)', async () => {

@@ -217,23 +217,23 @@
 | K-128 | 依存線 | `dependencyArrowWidthPx` | 矢印の三角形の底辺 |
 | K-22 | 進捗ステータスマーク | `markerSizePx` | マーク径 |
 | K-24 | 進捗ステータスマーク | `markerStrokePx` | 円の線の太さ |
-| K-25 | 進捗ステータスマーク | `resumeScaleInvalid` | 再開日未定のときの縮小率 |
+| K-25 | 進捗ステータスマーク | `resumeScaleUndecided` | 再開日未定のときの縮小率 |
 | K-26 | 進捗ステータスマーク | `resumeArmOfMarker` | 再開マークの腕の長さ ÷ マーク |
 | K-27 | 進捗ステータスマーク | `resumeHeadOfMarker` | 再開マークの矢じり ÷ マーク |
 | K-28 | 進捗ステータスマーク | `resumeDashOnPx` | 再開マークへ繋ぐ破線の実部 |
 | K-29 | 進捗ステータスマーク | `resumeDashOffPx` | 再開マークへ繋ぐ破線の空部 |
-| K-129 | 進捗ステータスマーク | `resumeOpacityInvalid` | 再開日未定のときの濃さ |
+| K-129 | 進捗ステータスマーク | `resumeOpacityUndecided` | 再開日未定のときの濃さ |
 | K-130 | 進捗ステータスマーク | `resumeDashWidthPx` | 再開マークへ繋ぐ破線の太さ |
-| K-30 | ラベル | `labelCoef` | 幅の概算係数 |
+| K-30 | ラベル | `halfWidthCharWidthOfFont` | 幅の概算係数 |
 | K-31 | ラベル | `labelPadPx` | タスク名を開始から離す隙間 |
 | K-32 | ラベル | `labelGapPx` | タスク名をマークから離す隙間 |
 | K-131 | ラベル | `milestoneNameMarkerGapPx` | マイルストーン名をマークから離す隙間 |
 | K-132 | ラベル | `assigneeLabelGapPx` | 担当と進捗のラベルを開始から離す隙間 |
 | K-147 | ラベル | `progressMarkerEdgeGapPx` | 進捗ステータスマークを棒の端から離す隙間 |
 | K-133 | ラベル | `milestoneNameStartOfWidth` | マイルストーン名の書き始め ÷ 菱形の幅 |
-| K-33 | ラベル | `labelBaseline` | ベースライン補正 |
+| K-33 | ラベル | `labelTextBaselineShift` | ベースライン補正 |
 | K-34 | ラベル | `labelHaloOfFont` | 縁取りの太さ ÷ フォント |
-| K-35 | ラベル | `truncateUnits` | 打ち切り幅（半角換算） |
+| K-35 | ラベル | `truncateWidthInHalfWidthChars` | 打ち切り幅（半角換算） |
 | K-36 | ラベル | `taskGroupTitleFontPx` | タスクグループ名の文字 |
 | K-37 | ラベル | `taskGroupTitleIndentPx` | タスクグループ名の `TaskGroup` の深さ 1 段ぶんのインデント |
 | K-38 | ラベル | `taskGroupTitleTopScale` | `TaskGroup` 深さ 1 のタスクグループ名の倍率 |
@@ -268,7 +268,7 @@
 | K-70 | 画面の状態 | `topEdgeTaskGroupId` | 表示の上端が指すタスクグループ |
 | K-71 | 画面の状態 | `taskGroupPanelWidthPx` | タスクグループパネルの幅 |
 | K-143 | 画面の状態 | `isTaskGroupPanelWidthFixed` | タスクグループパネルの幅を固定する |
-| K-72 | 画面の状態 | `propertyPanelWidth` ⛔ | `Properties Panel` の幅 |
+| K-72 | 画面の状態 | `propertiesPanelWidthPx` ⛔ | `Properties Panel` の幅 |
 | K-110 | 画面の状態 | `pinnedTaskGroupIds` | ピン止めしたタスクグループ |
 | K-111 | 画面の状態 | `pinnedTaskGroupMax` | ピン止めの件数の上限 |
 | K-73 | 表示の切り替え | `stackDirection` | タスク配置方向 |
@@ -288,7 +288,7 @@
 | K-85 | 表示の切り替え | `fontSizeStep` | 文字サイズ |
 | K-125 | 表示の切り替え | `displayScale` | 表示の倍率 |
 | K-86 | 表示の切り替え | `mspdiImportCount` | MSPDI のインポート回数 |
-| K-87 | 出力 | `exportCanvas` | SVG / PNG の出力サイズ |
+| K-87 | 出力 | `exportCanvasSizePx` | SVG / PNG の出力サイズ |
 | K-141 | 表示の切り替え | `fitSpanStart` / `fitSpanFinish` | 全体表示期間（開始日 / 終了日） |
 | K-142 | 画面の状態 | `isFitSpanFixed` | 全体表示期間を固定する |
 | K-144 | 表示の切り替え | `viewTimeZone` | 表示の基準タイムゾーン |
@@ -302,20 +302,20 @@
 | K-97 | 保存と上限 | `importMaxBytes` | インポートするファイルの上限 |
 | K-98 | 保存と上限 | `importMaxItems` | インポートする `Task` の件数の上限 |
 | K-99 | 保存と上限 | `importMaxDepth` | 親タスクの入れ子の深さの上限 |
-| K-100 | 画面の寸法 | `appHeaderMaxHeight` | `App Header` の高さの上限 |
+| K-100 | 画面の寸法 | `appHeaderMaxHeightPx` | `App Header` の高さの上限 |
 | K-101 | 透かし | `watermarkOpacity` | 透かしの濃さ |
 | K-102 | 構造の上限 | `maxGroupDepth` | `TaskGroup` の深さの上限 |
 | K-103 | 保存と上限 | `importMinDate` / `importMaxDate` | 受け入れる日付の範囲 |
 | K-104 | 依存線 | `dependencyLagDefault` | 依存を作ったときに置くラグ |
-| K-105 | 文字サイズ | `fontSizeStepSizes.S` / `fontSizeStepSizes.M` / `fontSizeStepSizes.L` | 文字サイズの段（S / M / L）の px |
+| K-105 | 文字サイズ | `fontSizeStepSizesPx.S` / `fontSizeStepSizesPx.M` / `fontSizeStepSizesPx.L` | 文字サイズの段（S / M / L）の px |
 | K-106 | 画面の寸法 | `iconHintDelayMs` | アイコンの説明を出すまでの待ち時間 |
 | K-107 | 予実 | `actualInitialWorkingDays` | ドラッグしたときの実績期間 |
 | K-108 | 予実 | `milestoneActualWorkingDays` | マイルストーンの実績期間 |
 | K-109 | 予実 | `dummyOpacity` | ダミーの濃さ |
 | K-115 | 注記 | `commentBoxPadPx` | コメントボックスの本文の箱の内側の余白 |
-| K-116 | 注記 | `commentBoxWrapUnits` | コメントボックスの本文を折り返す単位数 |
-| K-118 | 保存と上限 | `carryMaxDepth` | 解釈しない要素の入れ子の深さの上限 |
-| K-119 | 出力 | `exportCanvasHeightCap` | エクスポートする絵の高さの上限 |
+| K-116 | 注記 | `commentBoxWrapWidthInHalfWidthChars` | コメントボックスの本文を折り返す単位数 |
+| K-118 | 保存と上限 | `keptUnknownElementMaxDepth` | 解釈しない要素の入れ子の深さの上限 |
+| K-119 | 出力 | `exportCanvasHeightCapPx` | エクスポートする絵の高さの上限 |
 | K-120 | 画面の状態 | `topEdgeTaskGroupOffsetPercent` | 表示の上端が指すタスクグループのどこにあるか |
 | K-121 | 画面の状態 | `leftEdgeDayOffsetPercent` | 表示の左端が指す日のどこにあるか |
 | K-140 | 遅延診断 | `parentTaskProgressToleranceWorkingDays` | 遅延診断時に親タスクの進捗の疑義を許す日数（稼働日） |

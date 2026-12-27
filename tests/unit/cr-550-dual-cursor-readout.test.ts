@@ -136,7 +136,7 @@ const settingsOf = (part: Record<string, unknown> = {}): DocumentSettings =>
     ...part,
   }) as unknown as DocumentSettings
 
-const ENV: ScreenEnvironment = { width: 1000, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 }
+const ENV: ScreenEnvironment = { width: 1000, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertiesPanelWidthPx: 0 }
 
 const TASK: Task = {
   uid: 1,

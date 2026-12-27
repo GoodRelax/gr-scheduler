@@ -18,7 +18,7 @@ const TEMPLATE = JSON.parse(
   readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Loose
 
-const ENVIRONMENT: ScreenEnvironment = { width: 1600, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 }
+const ENVIRONMENT: ScreenEnvironment = { width: 1600, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertiesPanelWidthPx: 0 }
 
 const FRAME_ENVIRONMENT: FrameEnvironment = { width: 1600, height: 700, appHeaderHeight: 56, scrollbarThickness: 8 }
 

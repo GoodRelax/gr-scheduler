@@ -20,7 +20,7 @@ type PanelShowing = 'selection' | 'documentSettings' | null
 
 /** @purity pure */
 export function openSurfaceNameIn(session: ScreenSession): string | null {
-  const open = session.screen.currentOpenSurfaceState
+  const open = session.screen.currentDialogDisplayState
   return open.kind === 'open' ? open.surfaceName : null
 }
 

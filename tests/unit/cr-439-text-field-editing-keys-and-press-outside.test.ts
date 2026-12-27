@@ -22,7 +22,7 @@ import {
   type FakeEvent,
   type Stage,
 } from '../fixtures/fake-browser'
-import { textEntryStandsOpen } from '../fixtures/field-edit-notifications'
+import { textEntryStandsOpen } from '../fixtures/field-edit-phase-changes'
 import { bare, specTable, unbroken } from '../contract/spec-table'
 
 function rowOf(table: string, id: string) {

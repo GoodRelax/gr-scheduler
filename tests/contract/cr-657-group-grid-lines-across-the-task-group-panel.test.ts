@@ -236,7 +236,7 @@ function nestedFrom(flat: Readonly<Record<string, unknown>>): Record<string, unk
   return built
 }
 
-// Why: a screen narrower than exportCanvas makes the ratio not 1, so an unscaled line cannot pass.
+// Why: a screen narrower than exportCanvasSizePx makes the ratio not 1, so an unscaled line cannot pass.
 const EXPORT_SCREEN = { width: 1000, height: 800, appHeaderHeight: 56 } as const
 
 const exportSettingsOf = (visible: boolean): DocumentSettings => settingsOf(visible)
@@ -260,7 +260,7 @@ const EXPORT_REGIONS: ScreenRegions = (() => {
   }
 })()
 
-const RATIO = SETTINGS_CONSTANTS.exportCanvas.width / EXPORT_SCREEN.width
+const RATIO = SETTINGS_CONSTANTS.exportCanvasSizePx.width / EXPORT_SCREEN.width
 
 const sceneOf = (settings: DocumentSettings, panel: TaskGroupPanel): ExportScene => {
   const view: ScreenView = {

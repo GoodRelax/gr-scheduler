@@ -55,7 +55,7 @@ function minuteOfTimeText(text: string, tail: RegExp): number | null {
 /** @purity pure */
 export function instantOf(text: StoredText): number | null {
   const read = dayWithTimeOf(dayOf(text), text)
-  return read === null ? null : serial(read.day) * MINUTES_PER_CALENDAR_DAY + (read.minute ?? 0)
+  return read === null ? null : daySerialOf(read.day) * MINUTES_PER_CALENDAR_DAY + (read.minute ?? 0)
 }
 
 interface DayWithTime {
@@ -163,7 +163,7 @@ export function finishSideDayOf(text: StoredText): CalendarDay | null {
 export function finishSideDayFrom(day: CalendarDay | null, text: StoredText): CalendarDay | null {
   const read = dayWithTimeOf(day, text)
   if (read === null || read.minute === undefined) return read?.day ?? null
-  return dayFromSerial(serial(read.day) - (read.minute > 0 ? 0 : 1))
+  return dayFromSerial(daySerialOf(read.day) - (read.minute > 0 ? 0 : 1))
 }
 
 // Why: a milestone's start side is a finish-side date-time (T-350 WT-5), so 00:00:00 closes the day before (IMPS-766).
@@ -201,16 +201,16 @@ export function edgeInstantOf(text: StoredText, side: 'start' | 'finish', instan
   if (isTimeOfDayVisible) return instantAt()
   if (side === 'start') {
     const day = reading === 'finish' ? finishSideDayFrom(dayAt(text), text) : dayAt(text)
-    return day === null ? null : serial(day) * MINUTES_PER_CALENDAR_DAY
+    return day === null ? null : daySerialOf(day) * MINUTES_PER_CALENDAR_DAY
   }
   const last = finishSideDayFrom(dayAt(text), text)
-  return last === null ? null : (serial(last) + 1) * MINUTES_PER_CALENDAR_DAY
+  return last === null ? null : (daySerialOf(last) + 1) * MINUTES_PER_CALENDAR_DAY
 }
 
 /** @purity pure */
 export function textOfInstant(instant: number): string {
   const day = dayOfInstant(instant)
-  const minute = instant - serial(day) * MINUTES_PER_CALENDAR_DAY
+  const minute = instant - daySerialOf(day) * MINUTES_PER_CALENDAR_DAY
   const pad = (n: number): string => String(n).padStart(2, '0')
   return textOfDayAt(day, `${pad(Math.floor(minute / MINUTES_PER_HOUR))}:${pad(minute % MINUTES_PER_HOUR)}:00`)
 }
@@ -278,13 +278,13 @@ function utcMillisecondsOf(year: number, monthIndex: number, day: number): numbe
 const MILLISECONDS_PER_UTC_DAY = 86_400_000
 
 /** @purity pure */
-export function serial(day: CalendarDay): number {
+export function daySerialOf(day: CalendarDay): number {
   return utcMillisecondsOf(day.year, day.month - 1, day.day) / MILLISECONDS_PER_UTC_DAY
 }
 
 /** @purity pure */
 export function calendarDaysBetween(from: CalendarDay, to: CalendarDay): number {
-  return serial(to) - serial(from)
+  return daySerialOf(to) - daySerialOf(from)
 }
 
 export interface CalendarSpan {

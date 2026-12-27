@@ -6,7 +6,7 @@
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import type { ScheduleData } from '../../entity/document-model/schedule/schedule'
 import { listsOf, tableWindowEditOf, tableWindowOf, type DocumentCommand } from '../edit-document/edit-document'
-import { VISIBILITY_TABLES, type TableView, type TableVisibility, type VisibilityTable } from './screen-values'
+import { VISIBILITY_TABLES, type TableView, type TableRowVisibility, type VisibilityTable } from './screen-values'
 
 export type TableViewsHeld = { readonly [T in VisibilityTable]: TableView }
 
@@ -15,12 +15,12 @@ export type TableViewChanges = { readonly [T in VisibilityTable]?: TableView }
 const NO_UIDS: readonly number[] = []
 
 /** @purity pure */
-export function isFilteredByChecks(window: TableVisibility): boolean {
+export function isFilteredByChecks(window: TableRowVisibility): boolean {
   return window.isScheduleFilteredByChecks === true
 }
 
 /** @purity pure */
-function isUnassignedCheckedIn(window: TableVisibility): boolean {
+function isUnassignedCheckedIn(window: TableRowVisibility): boolean {
   return 'isUnassignedChecked' in window && window.isUnassignedChecked === true
 }
 
@@ -28,7 +28,7 @@ type CheckedRows = 'checkedTaskUids' | 'checkedResourceUids'
 
 // Spec: TV-2, TV-13, T-372
 /** @purity pure */
-function checkedUidsOf(window: TableVisibility, rows: CheckedRows): readonly number[] {
+function checkedUidsOf(window: TableRowVisibility, rows: CheckedRows): readonly number[] {
   const lists: { readonly [R in CheckedRows]?: readonly number[] } = window
   return lists[rows] ?? NO_UIDS
 }
@@ -49,7 +49,7 @@ function resourceUidsByTask(schedule: ScheduleData): ReadonlyMap<number, readonl
 }
 
 /** @purity pure */
-function isShownByResourceList(resourceUids: readonly number[] | undefined, checked: ReadonlySet<number>, list: TableVisibility, isCreated: boolean): boolean {
+function isShownByResourceList(resourceUids: readonly number[] | undefined, checked: ReadonlySet<number>, list: TableRowVisibility, isCreated: boolean): boolean {
   if (resourceUids === undefined || resourceUids.length === 0) return isCreated || isUnassignedCheckedIn(list)
   return resourceUids.some((uid) => checked.has(uid))
 }
@@ -65,10 +65,10 @@ function isShownByReport(taskUid: number, checked: ReadonlySet<number>, reportTa
 /** @purity pure */
 export function shownTaskUidsOf(
   schedule: ScheduleData,
-  search: TableVisibility,
-  report: TableVisibility,
+  search: TableRowVisibility,
+  report: TableRowVisibility,
   reportTaskUids: ReadonlySet<number> | null,
-  resourceList: TableVisibility,
+  resourceList: TableRowVisibility,
   createdWhileFiltered: ReadonlySet<number>,
 ): ReadonlySet<number> | null {
   const [isSearchOn, isReportOn, isListOn] = [isFilteredByChecks(search), isFilteredByChecks(report), isFilteredByChecks(resourceList)]
@@ -95,8 +95,8 @@ export function appliedTablesOf(tables: TableViewsHeld): readonly VisibilityTabl
 // Spec: TV-6
 /** @purity pure */
 function keysShownAgain(
-  before: TableVisibility,
-  after: TableVisibility,
+  before: TableRowVisibility,
+  after: TableRowVisibility,
   rows: CheckedRows,
 ): { readonly keys: readonly number[]; readonly isUnassigned: boolean } {
   if (!isFilteredByChecks(before) || !isFilteredByChecks(after) || before === after) return { keys: [], isUnassigned: false }

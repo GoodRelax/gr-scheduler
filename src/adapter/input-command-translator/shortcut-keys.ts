@@ -4,7 +4,7 @@
 // @purity    pure
 
 import { escapeTarget, type EscapeContext } from '../../entity/document-model/screen-state/screen-state'
-import { isWindowStandingIn } from '../../use-case/advance-screen-session/advance-screen-session'
+import { isToolWindowOpenIn } from '../../use-case/advance-screen-session/advance-screen-session'
 import { taskByUid } from '../../entity/document-model/schedule/schedule'
 import type { DocumentCommand } from '../../use-case/edit-document/edit-document'
 import type { InputModifiers, KeyInput } from './input-source'
@@ -229,10 +229,10 @@ export function escapeContextOf(context: InputContext): EscapeContext {
   return {
     isNotificationStanding: context.isNotificationStanding === true,
     isTextEntryUnsettled: isTextEntryRungOf(context),
-    isSurfaceOpen: context.screen.currentOpenSurfaceState.kind === 'open',
+    isSurfaceOpen: context.screen.currentDialogDisplayState.kind === 'open',
     isDragInProgress: context.pressed !== null,
-    isSearchWindowStanding: isWindowStandingIn(context.screen, 'currentSearchWindowDisplayState'),
-    isHelpStanding: isWindowStandingIn(context.screen, 'currentHelpDisplayState'),
+    isSearchWindowStanding: isToolWindowOpenIn(context.screen, 'currentSearchWindowDisplayState'),
+    isHelpStanding: isToolWindowOpenIn(context.screen, 'currentHelpDisplayState'),
     isDelayDiagnosisReportStanding: report !== null && report.shown !== 'minimized',
     focusedWindow: context.focusedWindow ?? null,
     isDelayDiagnosisReportInFront: report?.isInFront === true,

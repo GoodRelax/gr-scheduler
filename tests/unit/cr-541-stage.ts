@@ -8,7 +8,7 @@ import type {
   InputModifiers,
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type {
-  FieldEditNotification,
+  FieldEditPhaseChange,
   ScreenPart,
   ScreenSurface,
   ScreenView,
@@ -169,14 +169,14 @@ export function shell(
   // Spec: IF-9, T-292, T-016
   // Why: an unsettled text entry is told to the shell as a begin notification (CR-500
   // wave B), kept as `editingField`; PR-1 is the row the name field names.
-  const pendingEdits: FieldEditNotification[] =
+  const pendingEdits: FieldEditPhaseChange[] =
     options.unsettledText === true ? [{ kind: 'began', row: 'PR-1' }] : []
   const surface: ScreenSurface = {
     showScreenView: (view) => {
       views.push(view)
     },
     readFieldCommit: () => null,
-    readFieldEditNotifications: () => pendingEdits.splice(0, pendingEdits.length),
+    readFieldEditPhaseChanges: () => pendingEdits.splice(0, pendingEdits.length),
     readScreenPartAt: () => part,
   } as ScreenSurface
   const loop = frameLoop({ showBeneathPicture: () => undefined, showMarqueeOverlaySvg: () => undefined } as never, document as never, SCREEN, {

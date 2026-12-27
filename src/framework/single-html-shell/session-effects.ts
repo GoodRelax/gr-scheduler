@@ -194,7 +194,7 @@ export function effectRunnersOf(hands: ScreenEffectHands): EffectRunners<Session
     writeHelpLanguage: () => undefined,
     storeThemePreference: () => undefined,
     storeGuideCursorMode: () => undefined,
-    storePropertyPanelWidth: () => undefined,
+    storePropertiesPanelWidthPx: () => undefined,
     storePlacedDualCursorClearingGuide: () => undefined,
     storeFixedCursorADate: () => undefined,
     storeFixedCursorBDate: () => undefined,

@@ -44,7 +44,7 @@ function colorChoicesOf(key: PropertyFieldKey): readonly string[] | null {
 }
 
 const COLOR_HOLDER_ENTITIES: Readonly<Partial<Record<PropertyFieldKey['holder'], PanelEntity>>> = {
-  taskVisual: 'TaskVisual',
+  taskStyle: 'TaskStyle',
   taskGroup: 'TaskGroup',
   commentBox: 'CommentBox',
   highlightBox: 'HighlightBox',
@@ -84,8 +84,8 @@ type ColorForm = Parameters<typeof swatchOf>[1]
 
 // Why: the T-236 row each field's null draws; its hue column names the null theme or default.
 const NULL_ROW_OF_FIELD: Readonly<Record<string, string>> = {
-  'taskVisual.grs.style.fill.color': 'S-155',
-  'taskVisual.grs.style.stroke.color': 'S-156',
+  'taskStyle.grs.style.fill.color': 'S-155',
+  'taskStyle.grs.style.stroke.color': 'S-156',
   'taskGroup.style.color': 'S-164',
   'commentBox.style.stroke.color': 'S-312',
   'commentBox.style.fill.color': 'S-146',

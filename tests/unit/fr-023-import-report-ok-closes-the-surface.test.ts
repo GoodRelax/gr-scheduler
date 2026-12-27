@@ -92,8 +92,8 @@ const SCHEDULE = scheduleOf()
 
 // Why: SETTINGS_DEFAULTS carries these four keys under dotted names; the layout reads objects.
 const NESTED = {
-  exportCanvas: { width: 1600, height: 900 },
-  fontSizeStepSizes: { L: 16, M: 14, S: 12 },
+  exportCanvasSizePx: { width: 1600, height: 900 },
+  fontSizeStepSizesPx: { L: 16, M: 14, S: 12 },
   planActualGuidePattern: { off: 2, on: 2 },
   shapeHeightOf: { arrow: 0.5, chevron: 1, endpointSpan: 0.5, milestone: 1.5, rectangle: 1 },
 }
@@ -105,7 +105,7 @@ const ENV: ScreenEnvironment = {
   height: 700,
   appHeaderHeight: 56,
   scrollbarThickness: 8,
-  propertyPanelWidth: 0,
+  propertiesPanelWidthPx: 0,
 }
 
 const REGIONS = regionsFromScreen(ENV, SETTINGS, 0)
@@ -132,7 +132,7 @@ const rootOn = (surface: string | null, language: DisplayLanguage = 'ja'): Scree
     ...emptyScreenSession.screen,
     screenLanguage: language,
     helpLanguage: language,
-    currentOpenSurfaceState: surface === null ? { kind: 'closed' } : { kind: 'open', surfaceName: surface },
+    currentDialogDisplayState: surface === null ? { kind: 'closed' } : { kind: 'open', surfaceName: surface },
   },
 })
 
@@ -312,7 +312,7 @@ describe('FR-023 -- a press on U-62 `Import Report Dialog`\'s one entrance', () 
       { ...emptyScreenSession, screen: baseContext.screen },
       eventOnDismiss as NonNullable<typeof eventOnDismiss>,
     ).state.screen
-    expect(afterDismiss.currentOpenSurfaceState.kind, 'S-99g is put away').toBe('closed')
+    expect(afterDismiss.currentDialogDisplayState.kind, 'S-99g is put away').toBe('closed')
 
     const { isImportReportDismiss: _unused, ...onElsewhereRest } = onDismiss
     const onElsewhere: ScreenPart = onElsewhereRest

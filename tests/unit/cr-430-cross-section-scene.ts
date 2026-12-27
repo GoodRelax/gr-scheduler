@@ -341,7 +341,7 @@ export const scheduleOf = (wish: SceneWish): ScheduleData => {
   } as unknown as ScheduleData
 }
 
-export const SCREEN = { width: 2400, height: 900, appHeaderHeight: 48, scrollbarThickness: 8, propertyPanelWidth: 0 }
+export const SCREEN = { width: 2400, height: 900, appHeaderHeight: 48, scrollbarThickness: 8, propertiesPanelWidthPx: 0 }
 
 export interface DrawWish {
   readonly pointer?: Pt | null

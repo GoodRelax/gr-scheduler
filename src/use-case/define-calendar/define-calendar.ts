@@ -5,7 +5,7 @@
 // @publishes table T-064 row PI-61
 
 import type { Document } from '../../entity/document-model/document/document'
-import { scheduleDataZoneKeyOf, viewRegionOf } from '../../entity/document-model/schedule/schedule'
+import { scheduleDataZoneKeyOf, viewTimeZoneInEffectOf } from '../../entity/document-model/schedule/schedule'
 import { baseChangeCommandsOf, settingsOf, type DocumentCommand } from '../edit-document/edit-document'
 
 // Spec: CP-61, FR-156, FO-14, CM-94, CM-111, UN-13
@@ -15,7 +15,7 @@ export function baseChangeCommandsOfDraft(
   document: Document,
 ): readonly DocumentCommand[] {
   const scheduleDataTimeZone = scheduleDataZoneKeyOf(document.scheduleData)
-  const viewRegion = viewRegionOf(scheduleDataTimeZone, settingsOf(document).viewTimeZone)
+  const viewRegion = viewTimeZoneInEffectOf(scheduleDataTimeZone, settingsOf(document).viewTimeZone)
   const held = { scheduleDataTimeZone, viewTimeZone: viewRegion === scheduleDataTimeZone ? null : viewRegion }
   return baseChangeCommandsOf(held, draft.chosenRegion, draft.chosenWay)
 }

@@ -30,7 +30,7 @@ function sessionOn(language: Language, surface: string | null): ScreenSession {
       ...emptyScreenSession.screen,
       screenLanguage: language,
       helpLanguage: language,
-      currentOpenSurfaceState: surface === null ? { kind: 'closed' } : { kind: 'open', surfaceName: surface },
+      currentDialogDisplayState: surface === null ? { kind: 'closed' } : { kind: 'open', surfaceName: surface },
     },
   } as ScreenSession
 }

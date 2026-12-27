@@ -1004,7 +1004,7 @@ describe('IF-9 / PI-38 -- the seam is realized and not widened', () => {
   // and keys read off the surface under test agree with any surface.
   const IF_9_MEMBERS = [
     'readFieldCommit',
-    'readFieldEditNotifications',
+    'readFieldEditPhaseChanges',
     'readScreenPartAt',
     'showScreenView',
     'takeSearchWord',
@@ -1109,7 +1109,7 @@ describe('FR-051 (MUST / MUST NOT) -- the App Header height is measured, not hel
     expect(large.reportedHeights).toEqual([90])
   })
 
-  it('⛔ never substitutes appHeaderMaxHeight for the measurement (MUST NOT)', () => {
+  it('⛔ never substitutes appHeaderMaxHeightPx for the measurement (MUST NOT)', () => {
     const measured = S_116.min + 5
     expect(measured).not.toBe(S_116.value)
 

@@ -66,7 +66,7 @@ function bench() {
       drawn.showScreenView(view)
     },
     readFieldCommit: () => null,
-    readFieldEditNotifications: () => [],
+    readFieldEditPhaseChanges: () => [],
     readScreenPartAt: () => aimed,
   } as unknown as ScreenSurface
   const document = taskGroupDocument([{ id: 'g1', parentId: null }])

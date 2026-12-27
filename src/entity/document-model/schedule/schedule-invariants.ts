@@ -10,7 +10,7 @@ import {
   type DocumentSettings,
   type SettingsBoundToken,
 } from '../document-settings/document-settings'
-import { compareDays, dayOf, instantOf, planDaysOf, serial, type CalendarDay } from './calendar-day'
+import { compareDays, dayOf, instantOf, planDaysOf, daySerialOf, type CalendarDay } from './calendar-day'
 import {
   DATE_COLUMNS,
   ENTITY_ROWS,
@@ -713,7 +713,7 @@ const INVARIANTS: readonly Invariant[] = [
       const slopeDays = (startSlopeCalendarDays ?? 0) + (finishSlopeCalendarDays ?? 0)
       const days = planDaysOf(task)
       if (days === null) return null
-      const span = serial(days.finish) - serial(days.start)
+      const span = daySerialOf(days.finish) - daySerialOf(days.start)
       if (slopeDays > span) {
         return { at: `/scheduleData/tasks/${index}`, what: `Task uid ${task.uid} fades ${slopeDays} days over a span of ${span}` }
       }

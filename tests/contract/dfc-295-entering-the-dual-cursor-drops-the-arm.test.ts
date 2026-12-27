@@ -64,8 +64,8 @@ const armRowOfEntry = (entry: string): string => {
 // Why: inert numbers, not the manuscript's: the layout exists only because InputContext
 // needs ADR-001's three values, and the member under test reads none of them.
 const NESTED = {
-  exportCanvas: { width: 1600, height: 900 },
-  fontSizeStepSizes: { L: 16, M: 14, S: 12 },
+  exportCanvasSizePx: { width: 1600, height: 900 },
+  fontSizeStepSizesPx: { L: 16, M: 14, S: 12 },
   planActualGuidePattern: { off: 2, on: 2 },
   shapeHeightOf: { arrow: 0.5, chevron: 1, endpointSpan: 0.5, milestone: 1.5, rectangle: 1 },
 }
@@ -100,7 +100,7 @@ const ENV: ScreenEnvironment = {
   height: 700,
   appHeaderHeight: 56,
   scrollbarThickness: 8,
-  propertyPanelWidth: 0,
+  propertiesPanelWidthPx: 0,
 }
 
 const REGIONS = regionsFromScreen(ENV, SETTINGS, 0)
@@ -266,7 +266,7 @@ describe('T-023b closing paragraph (MUST) -- entering the Dual Cursor drops the 
       currentArmModeState: armState({ kind: 'dependencyArmed' }),
       currentPaletteDisplayState: { kind: 'hidden' },
       currentFullScreenModeState: { kind: 'full' },
-      currentOpenSurfaceState: { kind: 'open', surfaceName: 'U-53' },
+      currentDialogDisplayState: { kind: 'open', surfaceName: 'U-53' },
     }
     const after = pressing(IC_45, before, null)
     expect(after.currentArmModeState).toEqual({ kind: 'notArmed' })

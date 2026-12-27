@@ -36,7 +36,7 @@ import { HOLIDAY_SETTINGS_SURFACE, PROPERTIES_PANEL_SURFACE, type ScreenPart, ty
 import { windowGrabPointerOf, type Grabbed } from './pointer-shape'
 import { reportBeforeJumpOf } from './delay-diagnosis-report-window'
 import { answerSettledFormat } from './document-file-flow'
-import { drainFieldEditNotifications, noteChoiceMoved, spendFieldCommit, tryWantedFieldBeforeInput } from './field-entry'
+import { drainFieldEditPhaseChanges, noteChoiceMoved, spendFieldCommit, tryWantedFieldBeforeInput } from './field-entry'
 import { isLeavingTaskGroupLanes } from './held-press-preview'
 import { recordHappening, recordLine } from './interaction-record'
 import { answerWatermarkUnlock } from './watermark-unlock'
@@ -138,7 +138,7 @@ function continuationMarkClickedOf(landed: NonNullable<ReturnType<typeof command
 
 /** @purity pure */
 function isRefusedPanelWidth(event: ScreenValuesEvent, frame: FrameValues): boolean {
-  return event.type === 'propertyPanelWidthSettled' && !isLeavingTaskGroupLanes(event.propertyPanelWidth, frame.regions)
+  return event.type === 'propertiesPanelWidthPxSettled' && !isLeavingTaskGroupLanes(event.propertiesPanelWidthPx, frame.regions)
 }
 
 // Why: the progress step and IC-138 (T-280) wait for the press to drop; their effects write, and WS-2 refuses a write mid-gesture.
@@ -399,7 +399,7 @@ interface InputOutcome {
 function receiveArrival(parts: FrameLoopParts, input: HumanInput): FrameValues | null {
   recordHappening(parts, parts.interactionRecorder, input)
   tryWantedFieldBeforeInput(parts, parts.fieldFocusRetries, input)
-  drainFieldEditNotifications(parts, parts.readValues())
+  drainFieldEditPhaseChanges(parts, parts.readValues())
   const frame = parts.readValues()
   if (frame === null) recordLine(parts, parts.interactionRecorder, 'dropped', 'reason=noFrameHasRunYet')
   return frame

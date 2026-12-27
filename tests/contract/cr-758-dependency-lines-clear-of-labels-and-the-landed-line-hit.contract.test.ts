@@ -223,7 +223,7 @@ const NO_OUTSIDE_LABEL: Loose = {
   'scheduleCanvasElements.isPercentCompleteLabelVisible': false,
 }
 
-const SCREEN = { width: 2400, height: 1400, appHeaderHeight: 48, scrollbarThickness: 8, propertyPanelWidth: 0 }
+const SCREEN = { width: 2400, height: 1400, appHeaderHeight: 48, scrollbarThickness: 8, propertiesPanelWidthPx: 0 }
 
 const BASE_DAY = Date.UTC(2026, 2, 1)
 const dateOf = (n: number, close: boolean): string =>

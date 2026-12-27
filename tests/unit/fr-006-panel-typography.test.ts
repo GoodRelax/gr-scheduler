@@ -52,7 +52,7 @@ const S_189_CELL = cellOf('S-189')
 
 // Spec: S-121, S-122, S-123
 const T_215 = specTable('T-215')
-const FONT_SIZE_STEP_SIZES = ['S-121', 'S-122', 'S-123'].map((id) => {
+const FONT_SIZE_STEP_SIZES_PX = ['S-121', 'S-122', 'S-123'].map((id) => {
   const row = T_215.rows.find((one) => one.id === id)
   if (row === undefined) throw new Error(`table T-215 no longer has row ${id}`)
   return Number.parseFloat(bare(row.by['値'] ?? ''))
@@ -863,7 +863,7 @@ const EDITABLE_FIELDS: readonly PropertyField[] = [
     isEditable: true,
     controls: [
       controlOf({
-        key: { holder: 'taskVisual', uid: 1, column: 'grs.style.milestoneShape' },
+        key: { holder: 'taskStyle', uid: 1, column: 'grs.style.milestoneShape' },
         kind: 'choice',
         text: 'GlyphChoiceOne',
         choices: ['GlyphChoiceOne', 'GlyphChoiceTwo'],
@@ -877,7 +877,7 @@ const EDITABLE_FIELDS: readonly PropertyField[] = [
     isEditable: true,
     controls: [
       controlOf({
-        key: { holder: 'taskVisual', uid: 1, column: 'grs.style.stroke.color' },
+        key: { holder: 'taskStyle', uid: 1, column: 'grs.style.stroke.color' },
         kind: 'color',
         text: 'ColorTextHere',
       }),
@@ -918,7 +918,7 @@ describe('the manuscript still says what these cases read', () => {
     expect(S_198).toBeGreaterThan(0)
     expect(S_198).toBeLessThan(1)
     expect(S_197, 'S-197 and S-198 are two different ratios').not.toBe(S_198)
-    expect(FONT_SIZE_STEP_SIZES.every((one) => one > 0)).toBe(true)
+    expect(FONT_SIZE_STEP_SIZES_PX.every((one) => one > 0)).toBe(true)
     expect(U_25).toBe('Properties Panel')
   })
 
@@ -958,17 +958,17 @@ describe("FR-006 (MUST) -- the panel's text is S-197 of the base the host gives"
   })
 
   // Spec: IMPS-74
-  it('⛔ MUST NOT: it is not `fontSizeStepSizes[fontSizeStep]` that is multiplied', () => {
+  it('⛔ MUST NOT: it is not `fontSizeStepSizesPx[fontSizeStep]` that is multiplied', () => {
     // Why: the base is none of T-215's own numbers, so a panel that multiplied the wrong thing cannot pass by accident.
     const base = 20
-    expect(FONT_SIZE_STEP_SIZES, 'the base this case drives with is not one of them').not.toContain(base)
+    expect(FONT_SIZE_STEP_SIZES_PX, 'the base this case drives with is not one of them').not.toContain(base)
 
     const { built, panel } = drawPanel([READ_ONLY_FIELD])
     const size = sizeOf(built, panel, base)
 
     expect(size).toBeCloseTo(S_197 * base, 9)
-    for (const wrong of FONT_SIZE_STEP_SIZES) {
-      expect(size, `S-197 x fontSizeStepSizes = ${S_197 * wrong}`).not.toBeCloseTo(S_197 * wrong, 9)
+    for (const wrong of FONT_SIZE_STEP_SIZES_PX) {
+      expect(size, `S-197 x fontSizeStepSizesPx = ${S_197 * wrong}`).not.toBeCloseTo(S_197 * wrong, 9)
     }
   })
 })

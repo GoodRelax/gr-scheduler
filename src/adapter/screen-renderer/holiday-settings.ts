@@ -20,8 +20,8 @@ import type { ScreenRect } from '../../entity/layout-engine/screen-regions/scree
 import type { CommandItem, DisplayLanguage, IconId, PropertyControl, PropertyFieldKey } from './screen-renderer'
 import { displayLanguageOf } from './screen-renderer'
 import { dateEntryWidthOf, widthOf } from './properties-panel'
-import { dateText, windowShownAfterEntry, windowTitleEntriesOf, wordOf } from './table-window'
-import { DEFAULT_WINDOW_PLACE, windowPlaceInRange, type WindowPlace, type WindowShown } from './window-box'
+import { dateText, windowSizeModeAfterEntry, windowTitleEntriesOf, wordOf } from './table-window'
+import { DEFAULT_WINDOW_PLACE, windowPlaceInRange, type WindowPlace, type WindowSizeMode } from './window-box'
 import { iconHint, iconLabel } from './tooltips'
 import displayWords from './display-words.json'
 
@@ -103,7 +103,7 @@ export interface HolidaySettingsBody {
 // Spec: S-639, WB-6
 // Why: never saved; the shell holds the place and reads shown from holidaySettingsWindowDisplayStateMachine, null is hidden.
 export interface HolidaySettingsWindowState {
-  readonly shown: WindowShown
+  readonly shown: WindowSizeMode
   readonly isInFront: boolean
   readonly place: WindowPlace
 }
@@ -129,7 +129,7 @@ export function holidaySettingsAfterEntry(
     return { ...held, shown: held.shown === 'minimized' ? 'normal' : held.shown, isInFront: true }
   }
   if (held === null || !isOnWindow) return undefined
-  const shown = windowShownAfterEntry(held.shown, entry)
+  const shown = windowSizeModeAfterEntry(held.shown, entry)
   if (shown === undefined) return undefined
   return shown === null ? null : { ...held, shown, isInFront: true }
 }
@@ -139,7 +139,7 @@ export interface HolidaySettings {
   readonly surface: 'Holiday Settings'
   readonly heading: string
   readonly titleEntries: readonly CommandItem[]
-  readonly shown: WindowShown
+  readonly shown: WindowSizeMode
   readonly isInFront: boolean
   readonly canvas: ScreenRect
   readonly place: WindowPlace
@@ -196,7 +196,7 @@ function cellOf(
   text: string,
   flags: { readonly isRefused: boolean; readonly hint: string; readonly isDisabled?: boolean },
 ): HolidaySettingsCell {
-  const width = kind === 'date' ? dateEntryWidthOf(false) : widthOf(text, null, SETTINGS_CONSTANTS.labelCoef)
+  const width = kind === 'date' ? dateEntryWidthOf(false) : widthOf(text, null, SETTINGS_CONSTANTS.halfWidthCharWidthOfFont)
   const control: PropertyControl = {
     key, kind, text, choices: null, min: null, max: null, widthInFontSizes: width, hint: flags.hint,
     ...(flags.isDisabled === true ? { isDisabled: true } : {}),
@@ -226,7 +226,7 @@ function weekStartCellOf(draft: CalendarDraft, language: DisplayLanguage): Holid
       ...cell.control,
       choices: words,
       choiceValues: words.map((_, weekStartDay) => String(weekStartDay)),
-      widthInFontSizes: widthOf('', words, SETTINGS_CONSTANTS.labelCoef),
+      widthInFontSizes: widthOf('', words, SETTINGS_CONSTANTS.halfWidthCharWidthOfFont),
     },
   }
 }

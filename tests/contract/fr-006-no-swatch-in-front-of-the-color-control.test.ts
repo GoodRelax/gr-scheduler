@@ -91,7 +91,7 @@ const EMPTY_VIEW: ScreenView = {
 // Why: the holder is made up on purpose: which holder owns a color item is UF-64's
 // business, and the drawing side reads no meaning from the key.
 const COLOR_CONTROL: PropertyControl = {
-  key: { holder: 'taskVisual', uid: 1, column: COLOR_ITEM.column } as unknown as
+  key: { holder: 'taskStyle', uid: 1, column: COLOR_ITEM.column } as unknown as
     PropertyControl['key'],
   kind: 'color',
   text: THE_COLOR,

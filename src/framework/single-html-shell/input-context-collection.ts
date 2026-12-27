@@ -21,7 +21,7 @@ import {
   type HolidaySettingsWindowState,
 } from '../../adapter/screen-renderer/screen-renderer'
 import { readToday } from './clock-readers'
-import { drainFieldEditNotifications, isFieldFocusWanted } from './field-entry'
+import { drainFieldEditPhaseChanges, isFieldFocusWanted } from './field-entry'
 import { delayDiagnosisNow } from './delay-diagnosis-hold'
 import type { ResourceListWindow } from './resource-list-window'
 import { zoomStepAndBounds } from './view-place'
@@ -68,7 +68,7 @@ export function collectInputContext(
   frame: FrameValues,
   isNotificationStanding: boolean = standingNotificationsIn(parts.readSession()).length > 0,
 ): InputContext {
-  drainFieldEditNotifications(parts, parts.readValues())
+  drainFieldEditPhaseChanges(parts, parts.readValues())
   const onScreenTaskGroupBoxes = onScreenTaskGroupBoxesOf(frame.layout, frame.regions)
   const withoutCeiling: InputContext = {
     document: parts.grabCarry.scrolled(parts.readHeld().document),

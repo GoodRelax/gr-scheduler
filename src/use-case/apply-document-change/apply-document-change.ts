@@ -11,7 +11,7 @@ import {
   planDocumentReplacement,
   type ChangePlan,
   type PlanInput,
-  type PlanRefusal,
+  type ChangeRefusal,
   type ReplacementInput,
   type ReplacementPlan,
   type ReplacementRefusal,
@@ -28,11 +28,11 @@ export type {
   BatchRefusal,
   ImportCall,
   PlanInput,
-  PlanRefusal,
+  ChangeRefusal,
   ReplacementCall,
   ReplacementInput,
   ReplacementRefusal,
-  WriteMoment,
+  WriteReadiness,
 } from './document-change-plan'
 
 export interface DocumentHolder {
@@ -48,7 +48,7 @@ export interface ChangeAudience {
 }
 
 export type ApplyOutcome =
-  | { readonly ok: false; readonly refusal: PlanRefusal }
+  | { readonly ok: false; readonly refusal: ChangeRefusal }
   | {
       readonly ok: true
       readonly document: Document
@@ -65,7 +65,7 @@ export type ReplaceOutcome =
     }
 
 // Why: the delivery window is the caller's session state (changeDeliveryStateMachine.delivering),
-// handed in on WriteMoment (CR-440).
+// handed in on WriteReadiness (CR-440).
 /** @purity non-pure */
 function replaceThenTell(
   next: HeldDocument,

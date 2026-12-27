@@ -268,7 +268,7 @@ const EVENT_CARRIED_VARIANTS: Record<string, readonly unknown[]> = {
   screenLanguage: ['en'],
   helpLanguage: ['en'],
   themePreference: ['dark'],
-  propertyPanelWidth: [320],
+  propertiesPanelWidthPx: [320],
   taskUid: [1],
   rememberedActual: [null],
   isFullScreen: [true, false],
@@ -536,44 +536,44 @@ describe('SD-3 (T-280): every kind x every event lands where the table cells say
 
 describe('SD-3 guards on another machine: watermarkEntryPressed and watermarkUnlockMatched with the combination built', () => {
   const unlockOpen = (): ScreenSession =>
-    withAxes(emptyScreenSession, { currentOpenSurfaceState: { kind: 'open', surfaceName: UNLOCK_SURFACE } })
+    withAxes(emptyScreenSession, { currentDialogDisplayState: { kind: 'open', surfaceName: UNLOCK_SURFACE } })
 
-  it('openSurfaceStateMachine.closed x watermarkEntryPressed [in watermarkDisplayStateMachine.shown] opens the U-60 surface', () => {
-    const session = sessionIn('watermarkDisplayStateMachine.shown', 'openSurfaceStateMachine.closed')
+  it('dialogDisplayStateMachine.closed x watermarkEntryPressed [in watermarkDisplayStateMachine.shown] opens the U-60 surface', () => {
+    const session = sessionIn('watermarkDisplayStateMachine.shown', 'dialogDisplayStateMachine.closed')
     expectStepMatchesManuscript(session, { type: 'watermarkEntryPressed' })
-    const surface = screenOf(step(session, { type: 'watermarkEntryPressed' }).state)['currentOpenSurfaceState'] as Loose
+    const surface = screenOf(step(session, { type: 'watermarkEntryPressed' }).state)['currentDialogDisplayState'] as Loose
     expect(surface['surfaceName']).toBe(UNLOCK_SURFACE)
   })
 
-  it('unmet: watermarkDisplayStateMachine.shown & openSurfaceStateMachine.open x watermarkEntryPressed returns the same reference', () => {
-    expectStepMatchesManuscript(sessionIn('watermarkDisplayStateMachine.shown', 'openSurfaceStateMachine.open'), {
+  it('unmet: watermarkDisplayStateMachine.shown & dialogDisplayStateMachine.open x watermarkEntryPressed returns the same reference', () => {
+    expectStepMatchesManuscript(sessionIn('watermarkDisplayStateMachine.shown', 'dialogDisplayStateMachine.open'), {
       type: 'watermarkEntryPressed',
     })
   })
 
-  it('watermarkDisplayStateMachine.hidden & openSurfaceStateMachine.closed x watermarkEntryPressed opens nothing', () => {
-    const session = sessionIn('watermarkDisplayStateMachine.hidden', 'openSurfaceStateMachine.closed')
+  it('watermarkDisplayStateMachine.hidden & dialogDisplayStateMachine.closed x watermarkEntryPressed opens nothing', () => {
+    const session = sessionIn('watermarkDisplayStateMachine.hidden', 'dialogDisplayStateMachine.closed')
     expectStepMatchesManuscript(session, { type: 'watermarkEntryPressed' })
-    expect(kindPath(screenOf(step(session, { type: 'watermarkEntryPressed' }).state)['currentOpenSurfaceState'])).toEqual(['closed'])
+    expect(kindPath(screenOf(step(session, { type: 'watermarkEntryPressed' }).state)['currentDialogDisplayState'])).toEqual(['closed'])
   })
 
-  it('watermarkDisplayStateMachine.shown & openSurfaceStateMachine.open(U-60) x watermarkUnlockMatched hides and closes', () => {
+  it('watermarkDisplayStateMachine.shown & dialogDisplayStateMachine.open(U-60) x watermarkUnlockMatched hides and closes', () => {
     const result = step(unlockOpen(), { type: 'watermarkUnlockMatched' })
     expect(kindPath(screenOf(result.state)['currentWatermarkDisplayState'])).toEqual(['hidden'])
-    expect(kindPath(screenOf(result.state)['currentOpenSurfaceState'])).toEqual(['closed'])
+    expect(kindPath(screenOf(result.state)['currentDialogDisplayState'])).toEqual(['closed'])
     expectStepMatchesManuscript(unlockOpen(), { type: 'watermarkUnlockMatched' })
   })
 
-  it('unmet: watermarkDisplayStateMachine.hidden & openSurfaceStateMachine.open(U-60) x watermarkUnlockMatched returns the same reference', () => {
+  it('unmet: watermarkDisplayStateMachine.hidden & dialogDisplayStateMachine.open(U-60) x watermarkUnlockMatched returns the same reference', () => {
     const session = withAxes(unlockOpen(), { currentWatermarkDisplayState: valueFor('watermarkDisplayStateMachine.hidden') })
     expectStepMatchesManuscript(session, { type: 'watermarkUnlockMatched' })
   })
 })
 
-describe('SD-3 guards across two machines: currentOpenSurfaceState and currentPropertiesPanelContentState on escapePressed and surfaceCloseAsked', () => {
+describe('SD-3 guards across two machines: currentDialogDisplayState and currentPropertiesPanelContentState on escapePressed and surfaceCloseAsked', () => {
   const surfaceAndPanel = [
-    ['selectionDisplayed', sessionIn('openSurfaceStateMachine.open', 'propertiesPanelContentStateMachine.selectionDisplayed')],
-    ['documentSettingsDisplayed', sessionIn('openSurfaceStateMachine.open', 'propertiesPanelContentStateMachine.documentSettingsDisplayed')],
+    ['selectionDisplayed', sessionIn('dialogDisplayStateMachine.open', 'propertiesPanelContentStateMachine.selectionDisplayed')],
+    ['documentSettingsDisplayed', sessionIn('dialogDisplayStateMachine.open', 'propertiesPanelContentStateMachine.documentSettingsDisplayed')],
   ] as const
 
   it.each(surfaceAndPanel.flatMap(([p, s]) => RUNGS.map((rung) => [`surface.open & properties.${p} x rung=${rung}`, s, rung] as const)))(
@@ -607,7 +607,7 @@ describe('DFC-3742 (T-280, rule 07 R4): leaving documentSettingsDisplayed raises
     expect(SETTINGS_LEFT).toBe('documentSettingsLeft')
     expect(stateRow(SETTINGS_SHOWN_KEY)?.exit?.effect, 'a raised event is not an effect').toBeUndefined()
     expect(HELD_DRAFTS.map((key) => key.split('.')[0]).sort()).toEqual([
-      'baseTimeZoneDraftStateMachine',
+      'scheduleDataTimeZoneDraftStateMachine',
       'timeShiftDraftStateMachine',
       'wholeScheduleShiftDraftStateMachine',
     ])
@@ -636,7 +636,7 @@ describe('DFC-3742 (T-280, rule 07 R4): leaving documentSettingsDisplayed raises
 describe('IMPS-727 (CR-856): only the window closed and a replaced document drop the calendar draft; other surfaces keep it', () => {
   const draftedWith = (...more: string[]): ScreenSession =>
     withAxes(sessionIn('calendarDraftStateMachine.drafted', ...more), {
-      currentOpenSurfaceState: { kind: 'open', surfaceName: 'U-54' },
+      currentDialogDisplayState: { kind: 'open', surfaceName: 'U-54' },
     })
   const cases: readonly (readonly [string, readonly string[], Loose, boolean])[] = [
     ['another surface by surfaceEntryPressed(U-30)', [], { type: 'surfaceEntryPressed', surfaceName: 'U-30' }, false],
@@ -784,26 +784,26 @@ describe('HN-4 and RG-3 (T-280, T-283): the help and another surface stand toget
   )
 
   it.each(cases)('HN-4: %s opens the surface and keeps the help', (_, help, more, event) => {
-    const session = sessionIn(help, 'openSurfaceStateMachine.closed', ...more)
+    const session = sessionIn(help, 'dialogDisplayStateMachine.closed', ...more)
     expectStepMatchesManuscript(session, event)
     const after = screenOf(step(session, event).state)
-    expect(kindPath(after['currentOpenSurfaceState'])).toEqual(['open'])
+    expect(kindPath(after['currentDialogDisplayState'])).toEqual(['open'])
     expect(after[HELP_AXIS]).toBe(screenOf(session)[HELP_AXIS])
   })
 
   const standing = [`${HELP}.shown.normal`, `${HELP}.shown.maximized`]
 
   it.each(standing)('IN-4, RG-3: surface open & %s x escapePressed(rung=surface) closes the surface first, keeps the help', (help) => {
-    const session = sessionIn('openSurfaceStateMachine.open', help)
+    const session = sessionIn('dialogDisplayStateMachine.open', help)
     const event = { type: 'escapePressed', rung: 'surface' }
     expectStepMatchesManuscript(session, event)
     const after = screenOf(step(session, event).state)
-    expect(kindPath(after['currentOpenSurfaceState'])).toEqual(['closed'])
+    expect(kindPath(after['currentDialogDisplayState'])).toEqual(['closed'])
     expect(after[HELP_AXIS]).toBe(screenOf(session)[HELP_AXIS])
   })
 
   it.each(standing)('IC-52: surface open & %s x surfaceCloseAsked(target=surface) closes the surface only', (help) => {
-    const session = sessionIn('openSurfaceStateMachine.open', help)
+    const session = sessionIn('dialogDisplayStateMachine.open', help)
     const event = { type: 'surfaceCloseAsked', target: 'surface' }
     expectStepMatchesManuscript(session, event)
     expect(screenOf(step(session, event).state)[HELP_AXIS]).toBe(screenOf(session)[HELP_AXIS])
@@ -840,11 +840,11 @@ describe('CR-571 (T-280, T-330, T-332): searchWindowDisplayStateMachine cells', 
 
 describe('SD-3 (T-280): branches the generated sweep does not reach (the safety net before the hand-written ifs move into a table)', () => {
   // Spec: T-280, IC-52
-  // Why: the row is openSurfaceStateMachine / propertiesPanelContentStateMachine / helpDisplayStateMachine x surfaceCloseAsked (IC-52)
+  // Why: the row is dialogDisplayStateMachine / propertiesPanelContentStateMachine / helpDisplayStateMachine x surfaceCloseAsked (IC-52)
   // Why: each row of the table is guarded by one target (isSurfaceTarget, isPanelTarget, isHelpTarget); a target that names none of them has no row.
   it('IC-52: surfaceCloseAsked naming no surface, panel or help window changes nothing and returns the same reference', () => {
     const session = sessionIn(
-      'openSurfaceStateMachine.open',
+      'dialogDisplayStateMachine.open',
       'propertiesPanelContentStateMachine.selectionDisplayed',
       'helpDisplayStateMachine.shown.normal',
     )
@@ -856,11 +856,11 @@ describe('SD-3 (T-280): branches the generated sweep does not reach (the safety 
   })
 
   // Spec: T-280, FO-14, FR-156
-  // Why: the row is baseTimeZoneDraftStateMachine drafted x baseTimeZoneChosen [isOtherThanShownBase] (FO-14, FR-156; the row rewrites chosenRegion)
+  // Why: the row is scheduleDataTimeZoneDraftStateMachine drafted x baseTimeZoneChosen [isOtherThanShownBase] (FO-14, FR-156; the row rewrites chosenRegion)
   // Why: choosing again the region the draft already holds rewrites chosenRegion with the same value, so the session is the same reference (SD-3).
   it('FO-14: drafted(UTC+09:00) x baseTimeZoneChosen(UTC+09:00, other than the shown base) returns the same reference', () => {
-    const session = sessionIn('baseTimeZoneDraftStateMachine.drafted')
-    const held = screenOf(session)['currentBaseTimeZoneDraftState'] as Loose
+    const session = sessionIn('scheduleDataTimeZoneDraftStateMachine.drafted')
+    const held = screenOf(session)['currentScheduleDataTimeZoneDraftState'] as Loose
     expect(held['chosenRegion']).toBe('UTC+09:00')
     const event = { type: 'baseTimeZoneChosen', chosenRegion: 'UTC+09:00', isOtherThanShownBase: true }
     expectStepMatchesManuscript(session, event)
@@ -870,10 +870,10 @@ describe('SD-3 (T-280): branches the generated sweep does not reach (the safety 
   })
 
   it('FO-14: drafted(UTC+09:00) x baseTimeZoneChosen(UTC+01:00, other than the shown base) rewrites chosenRegion', () => {
-    const session = sessionIn('baseTimeZoneDraftStateMachine.drafted')
+    const session = sessionIn('scheduleDataTimeZoneDraftStateMachine.drafted')
     const event = { type: 'baseTimeZoneChosen', chosenRegion: 'UTC+01:00', isOtherThanShownBase: true }
     expectStepMatchesManuscript(session, event)
-    const after = screenOf(step(session, event).state)['currentBaseTimeZoneDraftState'] as Loose
+    const after = screenOf(step(session, event).state)['currentScheduleDataTimeZoneDraftState'] as Loose
     expect(after).toEqual({ kind: 'drafted', chosenRegion: 'UTC+01:00' })
   })
 
@@ -889,19 +889,19 @@ describe('SD-3 (T-280): branches the generated sweep does not reach (the safety 
   })
 
   // Spec: T-280, S-99g, OP-3
-  // Why: the row is openSurfaceStateMachine open x surfaceEntryPressed [isAnotherSurface & isFlowAwaitingAnswer] -> raiseNotification RS-27 (S-99g, OP-3)
+  // Why: the row is dialogDisplayStateMachine open x surfaceEntryPressed [isAnotherSurface & isFlowAwaitingAnswer] -> raiseNotification RS-27 (S-99g, OP-3)
   // Why: U-56 and U-61 are the surfaces that wait for the open flow's answer; another entrance pressed over them is told (RS-27) and does not replace them.
   it.each(['U-56', 'U-61'])('OP-3: %s awaiting the flow answer x surfaceEntryPressed(U-30) raises RS-27 and keeps the surface', (waiting) => {
-    const session = withAxes(emptyScreenSession, { currentOpenSurfaceState: { kind: 'open', surfaceName: waiting } })
+    const session = withAxes(emptyScreenSession, { currentDialogDisplayState: { kind: 'open', surfaceName: waiting } })
     const event = { type: 'surfaceEntryPressed', surfaceName: 'U-30' }
     expectStepMatchesManuscript(session, event)
     const result = step(session, event)
     expect(result.effects).toEqual([{ type: 'raiseNotification', reason: 'RS-27' }])
-    expect(screenOf(result.state)['currentOpenSurfaceState']).toBe(screenOf(session)['currentOpenSurfaceState'])
+    expect(screenOf(result.state)['currentDialogDisplayState']).toBe(screenOf(session)['currentDialogDisplayState'])
   })
 
   it('OP-3: U-56 awaiting the flow answer x surfaceRaisedByFlow(U-30) raises no notification (only a pressed entrance is told)', () => {
-    const session = withAxes(emptyScreenSession, { currentOpenSurfaceState: { kind: 'open', surfaceName: 'U-56' } })
+    const session = withAxes(emptyScreenSession, { currentDialogDisplayState: { kind: 'open', surfaceName: 'U-56' } })
     const event = { type: 'surfaceRaisedByFlow', surfaceName: 'U-30' }
     expectStepMatchesManuscript(session, event)
     expect(step(session, event).effects.some((e) => (e as unknown as Loose)['type'] === 'raiseNotification')).toBe(false)

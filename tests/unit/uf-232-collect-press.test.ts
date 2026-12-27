@@ -63,11 +63,11 @@ describe('collectPress: the press a pointer-down hands to the gesture (CS-2, tab
 
   it('CS-2: the press measures the frame of the moment of the press (panel width, task group rows, geometry, scrollbar wholes)', () => {
     const press = collectPress(readingsOf(), pressAt(BAR.x, BAR.y), FRAME, null)
-    expect(press.propertyPanelWidthAtPress).toBe(SCENE.context.regions.propertiesPanel.width)
+    expect(press.propertiesPanelWidthPxAtPress).toBe(SCENE.context.regions.propertiesPanel.width)
     expect(press.layoutRowsAtPress).toBe(SCENE.context.layout.taskGroups)
     expect(press.geometryAtPress).toBe(SCENE.geometry)
-    expect(press.horizontalWholeAtPress).toBeDefined()
-    expect(press.verticalWholeAtPress).toBeDefined()
+    expect(press.horizontalScrollExtentAtPress).toBeDefined()
+    expect(press.verticalScrollExtentAtPress).toBeDefined()
   })
 
   it('PTD-3: a press on a task bar in the Task Group Lanes hits that task and takes press row PTD-3', () => {

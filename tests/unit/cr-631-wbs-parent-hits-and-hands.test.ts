@@ -15,7 +15,7 @@ import {
   type TranslatedInput,
   NOTIFICATION_REASON_OF_SPENT_ENTRANCE,
 } from '../../src/adapter/input-command-translator/input-command-translator'
-import { parentTaskResolutionsOf } from '../../src/entity/document-model/schedule/schedule'
+import { statedOrDerivedParentsOf } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection, selectionOfAll, type Selection } from '../../src/entity/document-model/selection/selection'
 import { grabSizesOf, itemAtPointer } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
 import { itemsInMarquee } from '../../src/entity/layout-engine/item-hit-area/marquee'
@@ -224,7 +224,7 @@ describe('PTL-11 -- Delete on picked arrows unlinks their children', () => {
   it('PTL-11 / IP-2: an unlinked child that derives a parent keeps a dashed arrow', () => {
     const tasks = FAMILY.tasks.map(([one, row]) => [one['uid'] === P ? withoutParent(one) : one, row] as const)
     const spec = { groups: FAMILY.groups, tasks }
-    const resolutions = parentTaskResolutionsOf({ scheduleData: scheduleOf(spec) } as unknown as Parameters<typeof parentTaskResolutionsOf>[0])
+    const resolutions = statedOrDerivedParentsOf({ scheduleData: scheduleOf(spec) } as unknown as Parameters<typeof statedOrDerivedParentsOf>[0])
     expect(resolutions.get(P)).toEqual({ kind: 'derived', parentUid: G })
     const arrow = arrowOf(sceneOf({ ownerUids: [P] }, emptySelection(), false, spec), P)
     expect(arrow.isStated).toBe(false)

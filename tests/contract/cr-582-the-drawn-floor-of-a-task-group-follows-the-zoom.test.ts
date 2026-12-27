@@ -135,7 +135,7 @@ function documentOf(minHeight: number | null): Document {
   return read.document
 }
 
-const ENV: ScreenEnvironment = { width: 1400, height: 4000, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 }
+const ENV: ScreenEnvironment = { width: 1400, height: 4000, appHeaderHeight: 56, scrollbarThickness: 8, propertiesPanelWidthPx: 0 }
 
 // Spec: LF-2, LF-3, MH-3
 // Why: the band height of the task group, without taskGroupGapPx.

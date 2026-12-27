@@ -62,7 +62,7 @@ function numberOf(id: string): number {
 
 const S_203 = numberOf('S-203')
 
-const FONT_SIZE_STEP_SIZES = ((): readonly number[] => {
+const FONT_SIZE_STEP_SIZES_PX = ((): readonly number[] => {
   const table = specTable('T-215')
   return ['S-121', 'S-122', 'S-123'].map((id) => {
     const row = table.rows.find((one) => one.id === id)
@@ -397,7 +397,7 @@ describe('the manuscript still says what these cases read', () => {
     expect(cellOf('S-205')).toContain('px')
     expect(S_203).toBeGreaterThan(0)
     expect(S_203).toBeLessThan(1)
-    expect(FONT_SIZE_STEP_SIZES.every((one) => one > 0)).toBe(true)
+    expect(FONT_SIZE_STEP_SIZES_PX.every((one) => one > 0)).toBe(true)
     expect(U_30_HELP).toBe('Help Window')
   })
 })
@@ -525,18 +525,18 @@ describe('FR-036 (MUST) -- the list’s text is S-203 of the base the host gives
     expect(large / small, 'the help follows the reader, rather than a constant').toBeCloseTo(2, 9)
   })
 
-  it('⛔ MUST NOT: it is not `fontSizeStepSizes[fontSizeStep]` that is multiplied', () => {
+  it('⛔ MUST NOT: it is not `fontSizeStepSizesPx[fontSizeStep]` that is multiplied', () => {
     // Why: the base is none of table T-215's numbers, so a help that multiplied the
     // wrong thing cannot come out right by accident.
     const base = 20
-    expect(FONT_SIZE_STEP_SIZES, 'the base this case drives with is not one of them').not.toContain(base)
+    expect(FONT_SIZE_STEP_SIZES_PX, 'the base this case drives with is not one of them').not.toContain(base)
 
     const { built, help } = drawn([entry({ keys: KEYS })])
     const size = sizeOf(built, theCellShowing(help, EXPLANATION), base)
 
     expect(size).toBeCloseTo(S_203 * base, 9)
-    for (const wrong of FONT_SIZE_STEP_SIZES) {
-      expect(size, `S-203 x fontSizeStepSizes = ${S_203 * wrong}`).not.toBeCloseTo(S_203 * wrong, 9)
+    for (const wrong of FONT_SIZE_STEP_SIZES_PX) {
+      expect(size, `S-203 x fontSizeStepSizesPx = ${S_203 * wrong}`).not.toBeCloseTo(S_203 * wrong, 9)
     }
   })
 })

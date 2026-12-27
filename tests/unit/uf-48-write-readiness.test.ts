@@ -1134,7 +1134,7 @@ describe('IC-16 -- the theme entrance flips the screen value and writes nothing 
 })
 
 const FONT_SIZE_STEPS: readonly string[] = specTable('T-215').rows.map((row) =>
-  bare(row.cells[SETTING_KEY] ?? '').replace('fontSizeStepSizes.', ''),
+  bare(row.cells[SETTING_KEY] ?? '').replace('fontSizeStepSizesPx.', ''),
 )
 const STACK_VALUES = enumeratedValues(cellAt('T-202', 'S-58', SETTING_TYPE))
 const FONT_SIZE_PRESETS = enumeratedValues(cellAt('T-202', 'S-70', SETTING_TYPE))

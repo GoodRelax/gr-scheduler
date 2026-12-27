@@ -22,7 +22,7 @@ import {
   type CalendarDay,
   type Color,
   type DateTimeSide,
-  type InstantOnSide,
+  type ReadInstantOnSide,
   type progressMarkerOf,
   type ScheduleData,
   type Task,
@@ -598,7 +598,7 @@ function planExtentOf(placed: TaskPlacement, settings: DrawnSettings): { readonl
 // Spec: BL-2
 /** @purity pure */
 function baselineEdgeXOf(text: string | null, side: DateTimeSide, reading: DateTimeSide,
-                         inputs: GeometryInputs, onSide: InstantOnSide): number | null {
+                         inputs: GeometryInputs, onSide: ReadInstantOnSide): number | null {
   const edge = edgeInstantOf(text, side, () => onSide(text, reading), isTimeOfDayVisibleOf(inputs.settings), dayOf, reading)
   return edge === null ? null : xOfInstant(inputs.layout, edge)
 }
@@ -606,7 +606,7 @@ function baselineEdgeXOf(text: string | null, side: DateTimeSide, reading: DateT
 // Spec: BL-1, BL-2
 /** @purity pure */
 function baselineOutlineOf(baseline: BaselineTask, placed: TaskPlacement, isPinned: boolean,
-                           inputs: GeometryInputs, onSide: InstantOnSide): BaselineOutline | null {
+                           inputs: GeometryInputs, onSide: ReadInstantOnSide): BaselineOutline | null {
   const reading = startSideOf({ milestone: baseline.milestone === true })
   const x = baselineEdgeXOf(baseline.start, 'start', reading, inputs, onSide)
   const right = baselineEdgeXOf(baseline.finish, 'finish', 'finish', inputs, onSide)

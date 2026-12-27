@@ -28,7 +28,7 @@ import {
   type FakeEvent,
   type Stage,
 } from '../fixtures/fake-browser'
-import { textEntryStandsOpen } from '../fixtures/field-edit-notifications'
+import { textEntryStandsOpen } from '../fixtures/field-edit-phase-changes'
 
 const T_016: SpecTable = specTable('T-016')
 const T_028: SpecTable = specTable('T-028')

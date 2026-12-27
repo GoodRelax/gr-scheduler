@@ -7,7 +7,7 @@ import {
   lagWorkingDaysOf,
   minutesPerWorkingDayOf,
   TENTHS_OF_A_MINUTE,
-  type InstantOnSide,
+  type ReadInstantOnSide,
   type PredecessorLink,
   type Project,
   type ScheduleData,
@@ -77,7 +77,7 @@ const PLUS_SIGN = '+'
 // Spec: IMPS-350
 // Why: read in working days whatever unit it was taken in; a lag no day count settles is read through the day's minutes.
 /** @purity pure */
-export function lagWordOf(project: Project, dependency: PredecessorLink, language: DisplayLanguage, inTime: InstantOnSide | null): string {
+export function lagWordOf(project: Project, dependency: PredecessorLink, language: DisplayLanguage, inTime: ReadInstantOnSide | null): string {
   if (dependency.linkLag === undefined || dependency.linkLag === 0) return ''
   const typed = typedLagTextOf(project, dependency, inTime)
   if (typed !== null) return `${dependency.linkLag > 0 ? PLUS_SIGN : ''}${typed}`
@@ -123,7 +123,7 @@ function minutesOfUnit(project: Project, length: LagUnitLength): number | null {
 
 // Spec: IMPS-350, IMPS-359, IMPS-361, IMPS-364
 /** @purity pure */
-export function lagText(project: Project, dependency: PredecessorLink, inTime: InstantOnSide | null): string {
+export function lagText(project: Project, dependency: PredecessorLink, inTime: ReadInstantOnSide | null): string {
   if (dependency.linkLag === undefined) return ''
   const spelled = typedLagTextOf(project, dependency, inTime)
   if (spelled !== null) return spelled
@@ -141,7 +141,7 @@ export function lagText(project: Project, dependency: PredecessorLink, inTime: I
 // Spec: FR-009, TX-3, TX-10, AT-48, IMPS-352
 // Why: null is no time of day, or a format not typed in d / h / m; that lag keeps the spelling of FR-009.
 /** @purity pure */
-function typedLagTextOf(project: Project, dependency: PredecessorLink, inTime: InstantOnSide | null): string | null {
+function typedLagTextOf(project: Project, dependency: PredecessorLink, inTime: ReadInstantOnSide | null): string | null {
   const lag = dependency.linkLag ?? 0
   if (inTime === null) return null
   if (lag !== 0 && !TYPED_LAG_FORMATS.includes(dependency.lagFormat ?? 0)) return null
@@ -158,7 +158,7 @@ function dependencyText(
   successorUid: number,
   column: string,
   language: DisplayLanguage,
-  inTime: InstantOnSide | null,
+  inTime: ReadInstantOnSide | null,
 ): string {
   if (column === 'predecessorUid') return dependencyEndText(schedule, dependency.predecessorUid, language)
   if (column === 'successorUid') return dependencyEndText(schedule, successorUid, language)
@@ -176,16 +176,16 @@ export function dependencyFields(
   dependency: PredecessorLink,
   successorUid: number,
   ordinal: number,
-  labelCoef: number,
+  halfWidthCharWidthOfFont: number,
   language: DisplayLanguage,
-  inTime: InstantOnSide | null,
+  inTime: ReadInstantOnSide | null,
 ): readonly PropertyField[] {
   return DEPENDENCY_ITEMS.map(/** @purity semi-pure-immutable */ (item) => {
     const column = item.columns[0] ?? ''
     const isEditable = !READ_ONLY_ROWS.includes(item.row)
     const key: PropertyFieldKey = { holder: 'dependency', successorUid, ordinal, column }
     const text = dependencyText(schedule, dependency, successorUid, column, language, inTime)
-    const control = controlOf(key, 'PredecessorLink', column, text, labelCoef)
+    const control = controlOf(key, 'PredecessorLink', column, text, halfWidthCharWidthOfFont)
     const isSpelledLength = inTime !== null || !Number.isFinite(Number(text))
     return {
       row: item.row,

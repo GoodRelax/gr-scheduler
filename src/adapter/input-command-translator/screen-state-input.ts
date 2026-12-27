@@ -12,7 +12,7 @@ import {
   taskByUid,
   textOfDay,
   textOfInstant,
-  viewRegionOf,
+  viewTimeZoneInEffectOf,
   scheduleDataZoneKeyOf,
   type CalendarDay,
 } from '../../entity/document-model/schedule/schedule'
@@ -405,15 +405,15 @@ type DraftKey<Holder extends string> = Extract<FieldCommit['key'], { readonly ho
 // Spec: FO-14, FR-156, S-574, AT-157, T-280, IMPS-743
 // Why: the guard isOtherThanShownBase reads the shown base (S-574, else AT-157) here, where the document is at hand.
 /** @purity pure */
-function baseTimeZoneDraftEventOf(
-  column: DraftKey<'baseTimeZoneDraft'>['column'],
+function scheduleDataTimeZoneDraftEventOf(
+  column: DraftKey<'scheduleDataTimeZoneDraft'>['column'],
   text: string,
   context: InputContext,
 ): ScreenValuesEvent | null {
   if (column === 'cancel') return BASE_CHANGE_CANCEL_PRESSED
   if (column === 'keepGlobalTime' || column === 'keepLocalTime') return { type: 'baseChangeEntryPressed', chosenWay: column }
   if (text === '') return null
-  const shownBase = viewRegionOf(
+  const shownBase = viewTimeZoneInEffectOf(
     scheduleDataZoneKeyOf(scheduleDataOf(context)),
     settingsOf(context.document).viewTimeZone,
   )
@@ -484,7 +484,7 @@ function calendarDraftFieldEventOf(key: DraftKey<'calendarDraft'>, text: string,
 /** @purity pure */
 export function screenEventFromFieldCommit(commit: FieldCommit, context: InputContext): SessionEvent | null {
   const key = commit.key
-  if (key.holder === 'baseTimeZoneDraft') return baseTimeZoneDraftEventOf(key.column, commit.text, context)
+  if (key.holder === 'scheduleDataTimeZoneDraft') return scheduleDataTimeZoneDraftEventOf(key.column, commit.text, context)
   if (key.holder === 'timeShift') return timeShiftDraftEventOf(key.column, commit.text)
   if (key.holder === 'wholeScheduleShift') return wholeScheduleShiftDraftEventOf(key.column, commit.text)
   if (key.holder === 'calendarDraft') return calendarDraftFieldEventOf(key, commit.text, context)

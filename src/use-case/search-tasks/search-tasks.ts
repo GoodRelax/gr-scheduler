@@ -12,11 +12,11 @@ import {
   type StoredViewPlace,
 } from '../../entity/document-model/document-settings/document-settings'
 import type { ScheduleData } from '../../entity/document-model/schedule/schedule'
-import { commentBoxShownDateOf, dateTextOf, dayFromSerial, dayOf, serial } from '../../entity/document-model/schedule/schedule'
+import { commentBoxShownDateOf, dateTextOf, dayFromSerial, dayOf, daySerialOf } from '../../entity/document-model/schedule/schedule'
 import {
   dateAtX,
   landedShapeBoxOf,
-  taskGroupAnchorIn,
+  taskGroupAtHeightIn,
   taskPlacement,
   type LandedTarget,
   type TaskGroupPlacement,
@@ -216,7 +216,7 @@ function acrossOf(held: StoredViewPlace, date: string | null, reach: SearchJumpR
   const leftPx = isCentered
     ? reach.areaWidth / 2 - landing.shapeFromDatePx - landing.shapeWidthPx / 2
     : reach.leftReachPx + inset
-  const left = serial(day) - leftPx / reach.pxPerDay
+  const left = daySerialOf(day) - leftPx / reach.pxPerDay
   const leftDay = Math.floor(left)
   return { leftEdgeDay: dateTextOf(dayFromSerial(leftDay)), leftEdgeDayFraction: left - leftDay }
 }
@@ -231,7 +231,7 @@ function downOf(row: string, reach: SearchJumpReach): DownPlace {
   const topEdge = landing.shapeMiddleY - landing.roomHeight * NOT_STORED_SEARCH_JUMP_HEIGHT_SHARE['S-554']
   const first = landing.scrollingTaskGroups[0]
   if (first !== undefined && topEdge <= first.y) return { topEdgeTaskGroupId: first.taskGroupId, topEdgeTaskGroupFraction: 0 }
-  const anchor = taskGroupAnchorIn(landing.scrollingTaskGroups, topEdge, { scrollTaskGroupId: row, scrollTaskGroupFraction: 0 })
+  const anchor = taskGroupAtHeightIn(landing.scrollingTaskGroups, topEdge, { scrollTaskGroupId: row, scrollTaskGroupFraction: 0 })
   return { topEdgeTaskGroupId: anchor.scrollTaskGroupId, topEdgeTaskGroupFraction: anchor.scrollTaskGroupFraction }
 }
 
@@ -242,7 +242,7 @@ function heldOrDrawnTopOf(held: StoredViewPlace, reach: SearchJumpReach): DownPl
   const landing = reach.landing
   const first = landing?.scrollingTaskGroups[0]
   if (held.topEdgeTaskGroupId !== null || landing === null || first === undefined) return held
-  const anchor = taskGroupAnchorIn(landing.scrollingTaskGroups, landing.roomTop, { scrollTaskGroupId: first.taskGroupId, scrollTaskGroupFraction: 0 })
+  const anchor = taskGroupAtHeightIn(landing.scrollingTaskGroups, landing.roomTop, { scrollTaskGroupId: first.taskGroupId, scrollTaskGroupFraction: 0 })
   return { topEdgeTaskGroupId: anchor.scrollTaskGroupId, topEdgeTaskGroupFraction: anchor.scrollTaskGroupFraction }
 }
 

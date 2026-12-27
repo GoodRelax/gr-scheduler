@@ -960,7 +960,7 @@ describe('FR-052: while the boundary is held the widths are DRAWN and not WRITTE
     expect(
       settingsOf(built.loop),
       'FR-052: ⛔ プロパティパネルの幅を、文書にもブラウザーの保管庫にも書いてはならない（MUST NOT）',
-    ).not.toHaveProperty('propertyPanelWidth')
+    ).not.toHaveProperty('propertiesPanelWidthPx')
   })
 
   it('abandons the drag when the pointer is lost (IN-1a)', () => {

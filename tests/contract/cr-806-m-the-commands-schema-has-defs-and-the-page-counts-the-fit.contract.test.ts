@@ -409,7 +409,7 @@ describe('AM-7 applyCommands replaces CM-102 with the page own CM-111 write', ()
 })
 
 // Spec: FR-055, IC-10, FR-031
-const ENV: ScreenEnvironment = { width: 1000, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 }
+const ENV: ScreenEnvironment = { width: 1000, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertiesPanelWidthPx: 0 }
 
 function inputContextOf(document: Document): InputContext {
   const settings = document.documentSettings ?? {}

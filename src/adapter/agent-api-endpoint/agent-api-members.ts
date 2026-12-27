@@ -52,8 +52,8 @@ import { searchJumpCommands, searchJumpReachOf, searchJumpWrites, shownTasksReve
 import * as NotifyChangeWatchers from '../../use-case/notify-change-watchers/notify-change-watchers'
 import { delayDiagnosisOf } from '../../use-case/diagnose-delay/diagnose-delay'
 import {
-  planRefusalMessage,
-  reasonOfPlanRefusal,
+  changeRefusalMessage,
+  reasonOfChangeRefusal,
   reasonOfStepRefusal,
   stepRefusalWhat,
 } from '../../use-case/operate-through-agent-api/operate-through-agent-api'
@@ -100,7 +100,7 @@ import {
   undrawnVerticalZoomRefusal,
   unchangedOutcomeOf,
   withVersionValues,
-  writeMomentOf,
+  writeReadinessOf,
   writtenVersionsOf,
   NO_CHOSEN_RESOURCES,
   TABLE_CELL_LANGUAGE,
@@ -681,9 +681,9 @@ function writeThroughTheOnePath(
       isAccepted: false,
       refusal: agentRefusal(
         member,
-        reasonOfPlanRefusal(refusal),
+        reasonOfChangeRefusal(refusal),
         snapshot,
-        planRefusalMessage(refusal),
+        changeRefusalMessage(refusal),
         refusal.step === 'WS-3' ? commandRefusalsOf(refusal.refusals, batch) : [],
       ),
     }
@@ -702,7 +702,7 @@ function historyStepsOnHolder(wiring: AgentApiWiring): HistoryStepper {
   /** @purity non-pure */
   const replaceAt = (call: ReplacementCall, expectedStamp: DocumentStamp): ReplaceOutcome => {
     const snapshot = wiring.source.readSnapshot()
-    return replaceDocument({ expectedStamp, moment: writeMomentOf(snapshot), call, defaultTaskGroupName: snapshot.defaultTaskGroupName, newTaskGroupId: wiring.readNewTaskGroupId() }, wiring.holder, wiring.audience)
+    return replaceDocument({ expectedStamp, moment: writeReadinessOf(snapshot), call, defaultTaskGroupName: snapshot.defaultTaskGroupName, newTaskGroupId: wiring.readNewTaskGroupId() }, wiring.holder, wiring.audience)
   }
   return {
     /** @purity non-pure */
@@ -738,7 +738,7 @@ function planAndApply(
     {
       expectedStamp,
       commands,
-      moment: writeMomentOf(snapshot),
+      moment: writeReadinessOf(snapshot),
       historyLimits: snapshot.historyLimits,
       settingsLimits: snapshot.settingsLimits,
       defaultTaskGroupName: snapshot.defaultTaskGroupName,

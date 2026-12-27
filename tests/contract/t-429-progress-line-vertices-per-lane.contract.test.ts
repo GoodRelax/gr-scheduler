@@ -13,7 +13,7 @@ import { taskGroupDocument, taskOf } from '../unit/cr-541-stage'
 type Loose = Record<string, unknown>
 
 const GROUP = 'a4290000-0000-4000-8000-000000000001'
-const SCREEN: ScreenEnvironment = { width: 1400, height: 800, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 }
+const SCREEN: ScreenEnvironment = { width: 1400, height: 800, appHeaderHeight: 56, scrollbarThickness: 8, propertiesPanelWidthPx: 0 }
 const S = (day: string): string => `2027-05-${day}T08:00:00`
 const F = (day: string): string => `2027-05-${day}T17:00:00`
 

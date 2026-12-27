@@ -356,10 +356,10 @@ const S_235_TWO_THIRDS = settingsRowValue('S-235')
 const TITLE = 'DFC-355 fixture title'
 
 // Spec: S-81
-// Why: a screen exactly as wide as exportCanvas makes the export's ratio 1, so the numbers
+// Why: a screen exactly as wide as exportCanvasSizePx makes the export's ratio 1, so the numbers
 // drawn are the two rows' numbers.
 function regionsOf(appHeaderHeight: number): ScreenRegions {
-  const width = SETTINGS_CONSTANTS.exportCanvas.width
+  const width = SETTINGS_CONSTANTS.exportCanvasSizePx.width
   // Why: FR-080 draws the export with the properties panel closed, and the panel width is not
   // a document value.
   const panelWidth = 0
@@ -528,7 +528,7 @@ const rootOn = (surface: string, language: DisplayLanguage): ScreenSession => ({
     ...emptyScreenSession.screen,
     screenLanguage: language,
     helpLanguage: language,
-    currentOpenSurfaceState: { kind: 'open', surfaceName: surface },
+    currentDialogDisplayState: { kind: 'open', surfaceName: surface },
   },
 })
 

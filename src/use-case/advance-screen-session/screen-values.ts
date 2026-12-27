@@ -75,11 +75,11 @@ export { tableWindowOf, tableWindowOf as tableViewOf }
 export type { TableWindow }
 export type TableView = TableWindow
 
-export type TableVisibility = TableWindow
+export type TableRowVisibility = TableWindow
 
 export type VisibilityTable = TableWindowName
 
-export const NO_ROW_CHECKED: TableVisibility = {}
+export const NO_ROW_CHECKED: TableRowVisibility = {}
 
 export const VISIBILITY_TABLES: readonly VisibilityTable[] = TABLE_WINDOW_NAMES
 
@@ -120,7 +120,7 @@ export interface ScreenValuesStateCarried {
   readonly guideCursorMode: GuideCursorMode
   readonly dualCursor: DualCursorDates
   // Why: null until the shell seats S-171 at startup, as it seats the language; the value is generated there.
-  readonly propertyPanelWidth: number | null
+  readonly propertiesPanelWidthPx: number | null
   readonly shapeKind: string
   readonly glyph: string
   readonly surfaceName: string
@@ -158,7 +158,7 @@ export interface ScreenValuesEventCarried {
   readonly screenLanguage: DisplayLanguage
   readonly helpLanguage: DisplayLanguage
   readonly themePreference: ThemePreference
-  readonly propertyPanelWidth: number
+  readonly propertiesPanelWidthPx: number
   readonly taskUid: number
   readonly rememberedActual: RememberedActual | null
   readonly writes: readonly DocumentCommand[]
@@ -191,7 +191,7 @@ interface ScreenValuesEffectPayloads {
   readonly storeClearedDualCursor: NoPayload
   readonly storeGuideCursorMode: { readonly guideCursorMode: GuideCursorMode }
   readonly storeThemePreference: { readonly themePreference: ThemePreference }
-  readonly storePropertyPanelWidth: { readonly propertyPanelWidth: number }
+  readonly storePropertiesPanelWidthPx: { readonly propertiesPanelWidthPx: number }
   readonly startScaleMessageTimer: NoPayload
   readonly restartScaleMessageTimer: NoPayload
   readonly storeScreenLanguage: { readonly screenLanguage: DisplayLanguage }
@@ -233,8 +233,8 @@ export type ScreenValuesKey =
   | 'milestoneListDisplayStateMachine.open'
   | 'fullScreenModeStateMachine.normal'
   | 'fullScreenModeStateMachine.full'
-  | 'openSurfaceStateMachine.closed'
-  | 'openSurfaceStateMachine.open'
+  | 'dialogDisplayStateMachine.closed'
+  | 'dialogDisplayStateMachine.open'
   | 'watermarkDisplayStateMachine.shown'
   | 'watermarkDisplayStateMachine.hidden'
   | 'propertiesPanelContentStateMachine.hidden'
@@ -262,8 +262,8 @@ export type ScreenValuesKey =
   | 'landingMarkDisplayStateMachine.shown'
   | 'dropCueDisplayStateMachine.hidden'
   | 'dropCueDisplayStateMachine.shown'
-  | 'baseTimeZoneDraftStateMachine.untouched'
-  | 'baseTimeZoneDraftStateMachine.drafted'
+  | 'scheduleDataTimeZoneDraftStateMachine.untouched'
+  | 'scheduleDataTimeZoneDraftStateMachine.drafted'
   | 'timeShiftDraftStateMachine.empty'
   | 'timeShiftDraftStateMachine.amountHeld'
   | 'wholeScheduleShiftDraftStateMachine.empty'
@@ -347,7 +347,7 @@ export type FullScreenModeState =
   | { readonly kind: 'normal' }
   | { readonly kind: 'full' }
 
-export type OpenSurfaceState =
+export type DialogDisplayState =
   | { readonly kind: 'closed' }
   | { readonly kind: 'open'; readonly surfaceName: ScreenValuesStateCarried['surfaceName'] }
 
@@ -388,7 +388,7 @@ export type DropCueDisplayState =
   | { readonly kind: 'hidden' }
   | { readonly kind: 'shown' }
 
-export type BaseTimeZoneDraftState =
+export type ScheduleDataTimeZoneDraftState =
   | { readonly kind: 'untouched' }
   | { readonly kind: 'drafted'; readonly chosenRegion: ScreenValuesStateCarried['chosenRegion'] }
 
@@ -430,12 +430,12 @@ export interface ScreenValues {
   readonly rememberedActuals: ScreenValuesStateCarried['rememberedActuals']
   readonly themePreference: ScreenValuesStateCarried['themePreference']
   readonly guideCursorMode: ScreenValuesStateCarried['guideCursorMode']
-  readonly propertyPanelWidth: ScreenValuesStateCarried['propertyPanelWidth']
+  readonly propertiesPanelWidthPx: ScreenValuesStateCarried['propertiesPanelWidthPx']
   readonly currentArmModeState: ArmModeState
   readonly currentPaletteDisplayState: PaletteDisplayState
   readonly currentMilestoneListDisplayState: MilestoneListDisplayState
   readonly currentFullScreenModeState: FullScreenModeState
-  readonly currentOpenSurfaceState: OpenSurfaceState
+  readonly currentDialogDisplayState: DialogDisplayState
   readonly currentWatermarkDisplayState: WatermarkDisplayState
   readonly currentPropertiesPanelContentState: PropertiesPanelContentState
   readonly currentDualCursorModeState: DualCursorModeState
@@ -445,7 +445,7 @@ export interface ScreenValues {
   readonly currentHelpDisplayState: HelpDisplayState
   readonly currentLandingMarkDisplayState: LandingMarkDisplayState
   readonly currentDropCueDisplayState: DropCueDisplayState
-  readonly currentBaseTimeZoneDraftState: BaseTimeZoneDraftState
+  readonly currentScheduleDataTimeZoneDraftState: ScheduleDataTimeZoneDraftState
   readonly currentTimeShiftDraftState: TimeShiftDraftState
   readonly currentWholeScheduleShiftDraftState: WholeScheduleShiftDraftState
   readonly currentCalendarDraftState: CalendarDraftState
@@ -456,7 +456,7 @@ export interface ScreenValues {
   readonly currentParentTaskLinksDisplayState: ParentTaskLinksDisplayState
 }
 
-export type ScreenValuesAxes = Omit<ScreenValues, 'screenLanguage' | 'helpLanguage' | 'rememberedActuals' | 'themePreference' | 'guideCursorMode' | 'propertyPanelWidth'>
+export type ScreenValuesAxes = Omit<ScreenValues, 'screenLanguage' | 'helpLanguage' | 'rememberedActuals' | 'themePreference' | 'guideCursorMode' | 'propertiesPanelWidthPx'>
 
 export type ScreenValuesEvent =
   | { readonly type: 'paletteToggled' }
@@ -494,7 +494,7 @@ export type ScreenValuesEvent =
   | { readonly type: 'screenLanguageChosen'; readonly screenLanguage: ScreenValuesEventCarried['screenLanguage'] }
   | { readonly type: 'helpLanguageChosen'; readonly helpLanguage: ScreenValuesEventCarried['helpLanguage'] }
   | { readonly type: 'themePreferenceChosen'; readonly themePreference: ScreenValuesEventCarried['themePreference'] }
-  | { readonly type: 'propertyPanelWidthSettled'; readonly propertyPanelWidth: ScreenValuesEventCarried['propertyPanelWidth'] }
+  | { readonly type: 'propertiesPanelWidthPxSettled'; readonly propertiesPanelWidthPx: ScreenValuesEventCarried['propertiesPanelWidthPx'] }
   | { readonly type: 'progressMarkerPressed'; readonly taskUid: ScreenValuesEventCarried['taskUid']; readonly rememberedActual: ScreenValuesEventCarried['rememberedActual']; readonly writes: ScreenValuesEventCarried['writes'] }
   | { readonly type: 'hintTargetChanged' }
   | { readonly type: 'searchEntryPressed' }
@@ -544,7 +544,7 @@ export type ScreenValuesEffectName =
   | 'writeProgressStep'
   | 'storeThemePreference'
   | 'storeGuideCursorMode'
-  | 'storePropertyPanelWidth'
+  | 'storePropertiesPanelWidthPx'
   | 'askBrowserForFullScreen'
   | 'tellFlowSurfaceClosed'
   | 'raiseNotification'
@@ -630,7 +630,7 @@ const fullScreenModeStateMachine: { readonly initial: FullScreenModeState } = {
   initial: { kind: 'normal' },
 }
 
-const openSurfaceStateMachine: { readonly initial: OpenSurfaceState } = {
+const dialogDisplayStateMachine: { readonly initial: DialogDisplayState } = {
   initial: { kind: 'closed' },
 }
 
@@ -670,7 +670,7 @@ const dropCueDisplayStateMachine: { readonly initial: DropCueDisplayState } = {
   initial: { kind: 'hidden' },
 }
 
-const baseTimeZoneDraftStateMachine: { readonly initial: BaseTimeZoneDraftState } = {
+const scheduleDataTimeZoneDraftStateMachine: { readonly initial: ScheduleDataTimeZoneDraftState } = {
   initial: { kind: 'untouched' },
 }
 
@@ -711,7 +711,7 @@ const SCREEN_VALUES_INITIAL_AXES: ScreenValuesAxes = {
   currentPaletteDisplayState: paletteDisplayStateMachine.initial,
   currentMilestoneListDisplayState: milestoneListDisplayStateMachine.initial,
   currentFullScreenModeState: fullScreenModeStateMachine.initial,
-  currentOpenSurfaceState: openSurfaceStateMachine.initial,
+  currentDialogDisplayState: dialogDisplayStateMachine.initial,
   currentWatermarkDisplayState: watermarkDisplayStateMachine.initial,
   currentPropertiesPanelContentState: propertiesPanelContentStateMachine.initial,
   currentDualCursorModeState: dualCursorModeStateMachine.initial,
@@ -721,7 +721,7 @@ const SCREEN_VALUES_INITIAL_AXES: ScreenValuesAxes = {
   currentHelpDisplayState: helpDisplayStateMachine.initial,
   currentLandingMarkDisplayState: landingMarkDisplayStateMachine.initial,
   currentDropCueDisplayState: dropCueDisplayStateMachine.initial,
-  currentBaseTimeZoneDraftState: baseTimeZoneDraftStateMachine.initial,
+  currentScheduleDataTimeZoneDraftState: scheduleDataTimeZoneDraftStateMachine.initial,
   currentTimeShiftDraftState: timeShiftDraftStateMachine.initial,
   currentWholeScheduleShiftDraftState: wholeScheduleShiftDraftStateMachine.initial,
   currentCalendarDraftState: calendarDraftStateMachine.initial,
@@ -749,16 +749,16 @@ const SCREEN_VALUES_GUARDS = {
   hasUnsettledEntry: (event: Extract<ScreenValuesEvent, { readonly type: 'settleKeyPressed' }>): boolean =>
     event.hasUnsettledEntry,
   isAnotherSurface: (values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'surfaceEntryPressed' | 'surfaceRaisedByFlow' }>): boolean => {
-    const openSurfaceSurfaceName =
-      values.currentOpenSurfaceState.kind === 'open' ? values.currentOpenSurfaceState.surfaceName
+    const dialogDisplaySurfaceName =
+      values.currentDialogDisplayState.kind === 'open' ? values.currentDialogDisplayState.surfaceName
       : null
-    return (values.currentOpenSurfaceState.kind === 'open') && (openSurfaceSurfaceName !== event.surfaceName)
+    return (values.currentDialogDisplayState.kind === 'open') && (dialogDisplaySurfaceName !== event.surfaceName)
   },
   isFlowAwaitingAnswer: (values: ScreenValues): boolean => {
-    const openSurfaceSurfaceName =
-      values.currentOpenSurfaceState.kind === 'open' ? values.currentOpenSurfaceState.surfaceName
+    const dialogDisplaySurfaceName =
+      values.currentDialogDisplayState.kind === 'open' ? values.currentDialogDisplayState.surfaceName
       : null
-    return (['U-56', 'U-61'] as readonly unknown[]).includes(openSurfaceSurfaceName)
+    return (['U-56', 'U-61'] as readonly unknown[]).includes(dialogDisplaySurfaceName)
   },
   isFullScreen: (event: Extract<ScreenValuesEvent, { readonly type: 'fullScreenChanged' }>): boolean =>
     event.isFullScreen,
@@ -811,16 +811,16 @@ const SCREEN_VALUES_GUARDS = {
   isSurfaceTarget: (event: Extract<ScreenValuesEvent, { readonly type: 'surfaceCloseAsked' }>): boolean =>
     event.target === 'surface',
   isWatermarkUnlockSurface: (values: ScreenValues): boolean => {
-    const openSurfaceSurfaceName =
-      values.currentOpenSurfaceState.kind === 'open' ? values.currentOpenSurfaceState.surfaceName
+    const dialogDisplaySurfaceName =
+      values.currentDialogDisplayState.kind === 'open' ? values.currentDialogDisplayState.surfaceName
       : null
-    return openSurfaceSurfaceName === 'U-60'
+    return dialogDisplaySurfaceName === 'U-60'
   },
   isRelayConnectionSurface: (values: ScreenValues): boolean => {
-    const openSurfaceSurfaceName =
-      values.currentOpenSurfaceState.kind === 'open' ? values.currentOpenSurfaceState.surfaceName
+    const dialogDisplaySurfaceName =
+      values.currentDialogDisplayState.kind === 'open' ? values.currentDialogDisplayState.surfaceName
       : null
-    return openSurfaceSurfaceName === 'U-69'
+    return dialogDisplaySurfaceName === 'U-69'
   },
 }
 
@@ -934,8 +934,8 @@ const REGION_TABLE = regionTable<ScreenValues, ScreenValuesEvent, ScreenValuesEf
       },
     },
     {
-      name: 'openSurfaceStateMachine',
-      holder: 'currentOpenSurfaceState',
+      name: 'dialogDisplayStateMachine',
+      holder: 'currentDialogDisplayState',
       states: {
         closed: {},
         open: { carries: ['surfaceName'] },
@@ -1045,7 +1045,7 @@ const REGION_TABLE = regionTable<ScreenValues, ScreenValuesEvent, ScreenValuesEf
         },
         watermarkUnlockMatched: {
           shown: [
-            { guard: [{ in: 'openSurfaceStateMachine.open' }, { name: 'isWatermarkUnlockSurface' }], to: 'hidden' },
+            { guard: [{ in: 'dialogDisplayStateMachine.open' }, { name: 'isWatermarkUnlockSurface' }], to: 'hidden' },
           ],
         },
       },
@@ -1390,8 +1390,8 @@ const REGION_TABLE = regionTable<ScreenValues, ScreenValuesEvent, ScreenValuesEf
       },
     },
     {
-      name: 'baseTimeZoneDraftStateMachine',
-      holder: 'currentBaseTimeZoneDraftState',
+      name: 'scheduleDataTimeZoneDraftStateMachine',
+      holder: 'currentScheduleDataTimeZoneDraftState',
       states: {
         untouched: {},
         drafted: { carries: ['chosenRegion'] },
@@ -1757,8 +1757,8 @@ const REGION_TABLE = regionTable<ScreenValues, ScreenValuesEvent, ScreenValuesEf
     guideCursorEntryPressed: [
       { effect: 'storeGuideCursorMode' },
     ],
-    propertyPanelWidthSettled: [
-      { effect: 'storePropertyPanelWidth' },
+    propertiesPanelWidthPxSettled: [
+      { effect: 'storePropertiesPanelWidthPx' },
     ],
     helpEntryPressed: [
       { guard: [{ in: 'helpDisplayStateMachine.hidden' }] },
@@ -1801,7 +1801,7 @@ const REGION_TABLE = regionTable<ScreenValues, ScreenValuesEvent, ScreenValuesEf
 
 type ScreenValuesTableParts = {
   readonly carried: {
-    readonly 'openSurfaceStateMachine.open': (values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'surfaceEntryPressed' | 'surfaceRaisedByFlow' | 'watermarkEntryPressed' | 'watermarkUnlockAnswered' | 'watermarkUnlockMismatched' | 'relayConnectionAsked' | 'relayConnectionAnswered' | 'relayAddressMismatched' }>) => Pick<ScreenValuesStateCarried, 'surfaceName'>
+    readonly 'dialogDisplayStateMachine.open': (values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'surfaceEntryPressed' | 'surfaceRaisedByFlow' | 'watermarkEntryPressed' | 'watermarkUnlockAnswered' | 'watermarkUnlockMismatched' | 'relayConnectionAsked' | 'relayConnectionAnswered' | 'relayAddressMismatched' }>) => Pick<ScreenValuesStateCarried, 'surfaceName'>
     readonly 'dualCursorModeStateMachine.on': (values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'dualCursorEntryPressed' | 'dualCursorPlaced' }>) => Pick<ScreenValuesStateCarried, 'dualCursor'>
     readonly 'landingMarkDisplayStateMachine.shown': (values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'continuationMarkClicked' | 'searchJumpLanded' }>) => Pick<ScreenValuesStateCarried, 'landedBy' | 'landedRelatedTasks' | 'landedLink'> & Partial<Pick<ScreenValuesStateCarried, 'landedTarget'>>
   }
@@ -1811,7 +1811,7 @@ type ScreenValuesTableParts = {
     readonly writeProgressStep: 'progressMarkerPressed'
     readonly storeThemePreference: 'themePreferenceChosen'
     readonly storeGuideCursorMode: 'guideCursorEntryPressed'
-    readonly storePropertyPanelWidth: 'propertyPanelWidthSettled'
+    readonly storePropertiesPanelWidthPx: 'propertiesPanelWidthPxSettled'
     readonly askBrowserForFullScreen: 'fullScreenEntryPressed'
     readonly tellFlowSurfaceClosed: 'surfaceEntryPressed' | 'surfaceRaisedByFlow' | 'surfaceCloseAsked' | 'escapePressed' | 'watermarkEntryPressed' | 'relayConnectionAsked'
     readonly matchWatermarkUnlock: 'watermarkUnlockAnswered'
@@ -1833,14 +1833,14 @@ type ScreenValuesTableParts = {
     readonly letResourceListScheduleFilterGo: 'resourceListWindowClosed' | 'escapePressed'
   }>
   readonly root: {
-    readonly screenLanguageChosen: (branch: RootBranch<ScreenValuesGuardName, ScreenValuesEffect>, values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'screenLanguageChosen' }>, after: ScreenValues) => Partial<Pick<ScreenValues, 'screenLanguage' | 'helpLanguage' | 'rememberedActuals' | 'themePreference' | 'guideCursorMode' | 'propertyPanelWidth'>>
-    readonly helpLanguageChosen: (branch: RootBranch<ScreenValuesGuardName, ScreenValuesEffect>, values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'helpLanguageChosen' }>, after: ScreenValues) => Partial<Pick<ScreenValues, 'screenLanguage' | 'helpLanguage' | 'rememberedActuals' | 'themePreference' | 'guideCursorMode' | 'propertyPanelWidth'>>
-    readonly progressMarkerPressed: (branch: RootBranch<ScreenValuesGuardName, ScreenValuesEffect>, values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'progressMarkerPressed' }>, after: ScreenValues) => Partial<Pick<ScreenValues, 'screenLanguage' | 'helpLanguage' | 'rememberedActuals' | 'themePreference' | 'guideCursorMode' | 'propertyPanelWidth'>>
-    readonly themePreferenceChosen: (branch: RootBranch<ScreenValuesGuardName, ScreenValuesEffect>, values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'themePreferenceChosen' }>, after: ScreenValues) => Partial<Pick<ScreenValues, 'screenLanguage' | 'helpLanguage' | 'rememberedActuals' | 'themePreference' | 'guideCursorMode' | 'propertyPanelWidth'>>
-    readonly guideCursorEntryPressed: (branch: RootBranch<ScreenValuesGuardName, ScreenValuesEffect>, values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'guideCursorEntryPressed' }>, after: ScreenValues) => Partial<Pick<ScreenValues, 'screenLanguage' | 'helpLanguage' | 'rememberedActuals' | 'themePreference' | 'guideCursorMode' | 'propertyPanelWidth'>>
-    readonly propertyPanelWidthSettled: (branch: RootBranch<ScreenValuesGuardName, ScreenValuesEffect>, values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'propertyPanelWidthSettled' }>, after: ScreenValues) => Partial<Pick<ScreenValues, 'screenLanguage' | 'helpLanguage' | 'rememberedActuals' | 'themePreference' | 'guideCursorMode' | 'propertyPanelWidth'>>
-    readonly helpEntryPressed: (branch: RootBranch<ScreenValuesGuardName, ScreenValuesEffect>, values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'helpEntryPressed' }>, after: ScreenValues) => Partial<Pick<ScreenValues, 'screenLanguage' | 'helpLanguage' | 'rememberedActuals' | 'themePreference' | 'guideCursorMode' | 'propertyPanelWidth'>>
-    readonly dualCursorEntryPressed: (branch: RootBranch<ScreenValuesGuardName, ScreenValuesEffect>, values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'dualCursorEntryPressed' }>, after: ScreenValues) => Partial<Pick<ScreenValues, 'screenLanguage' | 'helpLanguage' | 'rememberedActuals' | 'themePreference' | 'guideCursorMode' | 'propertyPanelWidth'>>
+    readonly screenLanguageChosen: (branch: RootBranch<ScreenValuesGuardName, ScreenValuesEffect>, values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'screenLanguageChosen' }>, after: ScreenValues) => Partial<Pick<ScreenValues, 'screenLanguage' | 'helpLanguage' | 'rememberedActuals' | 'themePreference' | 'guideCursorMode' | 'propertiesPanelWidthPx'>>
+    readonly helpLanguageChosen: (branch: RootBranch<ScreenValuesGuardName, ScreenValuesEffect>, values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'helpLanguageChosen' }>, after: ScreenValues) => Partial<Pick<ScreenValues, 'screenLanguage' | 'helpLanguage' | 'rememberedActuals' | 'themePreference' | 'guideCursorMode' | 'propertiesPanelWidthPx'>>
+    readonly progressMarkerPressed: (branch: RootBranch<ScreenValuesGuardName, ScreenValuesEffect>, values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'progressMarkerPressed' }>, after: ScreenValues) => Partial<Pick<ScreenValues, 'screenLanguage' | 'helpLanguage' | 'rememberedActuals' | 'themePreference' | 'guideCursorMode' | 'propertiesPanelWidthPx'>>
+    readonly themePreferenceChosen: (branch: RootBranch<ScreenValuesGuardName, ScreenValuesEffect>, values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'themePreferenceChosen' }>, after: ScreenValues) => Partial<Pick<ScreenValues, 'screenLanguage' | 'helpLanguage' | 'rememberedActuals' | 'themePreference' | 'guideCursorMode' | 'propertiesPanelWidthPx'>>
+    readonly guideCursorEntryPressed: (branch: RootBranch<ScreenValuesGuardName, ScreenValuesEffect>, values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'guideCursorEntryPressed' }>, after: ScreenValues) => Partial<Pick<ScreenValues, 'screenLanguage' | 'helpLanguage' | 'rememberedActuals' | 'themePreference' | 'guideCursorMode' | 'propertiesPanelWidthPx'>>
+    readonly propertiesPanelWidthPxSettled: (branch: RootBranch<ScreenValuesGuardName, ScreenValuesEffect>, values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'propertiesPanelWidthPxSettled' }>, after: ScreenValues) => Partial<Pick<ScreenValues, 'screenLanguage' | 'helpLanguage' | 'rememberedActuals' | 'themePreference' | 'guideCursorMode' | 'propertiesPanelWidthPx'>>
+    readonly helpEntryPressed: (branch: RootBranch<ScreenValuesGuardName, ScreenValuesEffect>, values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'helpEntryPressed' }>, after: ScreenValues) => Partial<Pick<ScreenValues, 'screenLanguage' | 'helpLanguage' | 'rememberedActuals' | 'themePreference' | 'guideCursorMode' | 'propertiesPanelWidthPx'>>
+    readonly dualCursorEntryPressed: (branch: RootBranch<ScreenValuesGuardName, ScreenValuesEffect>, values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'dualCursorEntryPressed' }>, after: ScreenValues) => Partial<Pick<ScreenValues, 'screenLanguage' | 'helpLanguage' | 'rememberedActuals' | 'themePreference' | 'guideCursorMode' | 'propertiesPanelWidthPx'>>
   }
 }
 // </generated>
@@ -1866,7 +1866,7 @@ export const emptyScreenValues: ScreenValues = {
   rememberedActuals: NO_REMEMBERED_ACTUALS,
   themePreference: 'light',
   guideCursorMode: 'none',
-  propertyPanelWidth: null,
+  propertiesPanelWidthPx: null,
 }
 
 export type ToggleableWindowKey =
@@ -1878,7 +1878,7 @@ export type ToggleableWindowKey =
 
 // Spec: RG-16, HN-2, T-335
 /** @purity pure */
-export function isWindowStandingIn(values: ScreenValues, key: ToggleableWindowKey): boolean {
+export function isToolWindowOpenIn(values: ScreenValues, key: ToggleableWindowKey): boolean {
   const display = values[key]
   return display.kind === 'shown' && display.child.kind !== 'minimized'
 }
@@ -1886,7 +1886,7 @@ export function isWindowStandingIn(values: ScreenValues, key: ToggleableWindowKe
 // Spec: S-99g, HN-1, HN-2, HN-3
 /** @purity pure */
 export function isHelpStandingIn(values: ScreenValues): boolean {
-  return isWindowStandingIn(values, 'currentHelpDisplayState')
+  return isToolWindowOpenIn(values, 'currentHelpDisplayState')
 }
 
 // Why: the guard language's calendarDraftRefusals (WC-10); an untouched draft carries none.

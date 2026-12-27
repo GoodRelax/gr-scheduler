@@ -3,7 +3,7 @@
 // @component Schedule, layer documentModel (table T-062)
 // @purity    pure
 
-import { compareDays, dayFromSerial, dayOnSideOf, serial, startSideOf, type CalendarDay, type DateTimeSide, type StoredText } from './calendar-day'
+import { compareDays, dayFromSerial, dayOnSideOf, daySerialOf, startSideOf, type CalendarDay, type DateTimeSide, type StoredText } from './calendar-day'
 import type { Task } from './schedule-entities'
 
 // <generated -- do not edit by hand>
@@ -53,7 +53,7 @@ export function progressPointDayOf(task: Task, statusDate: CalendarDay,
       return before(task.start)
     case 'inProgress': {
       const last = dayAt(task.stop, 'finish')
-      return last === null ? null : dayFromSerial(serial(last) + 1)
+      return last === null ? null : dayFromSerial(daySerialOf(last) + 1)
     }
   }
 }

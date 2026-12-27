@@ -23,7 +23,7 @@ import {
   planDocumentReplacement,
   type ChangePlan,
   type ReplacementPlan,
-  type WriteMoment,
+  type WriteReadiness,
 } from '../../src/use-case/apply-document-change/document-change-plan'
 import type {
   ChangeStep,
@@ -147,7 +147,7 @@ const ONE_TASK_GROUP = documentOf({
   tasks: [taskOf(1, 'on the only row', 'g1')],
 })
 
-const CALM: WriteMoment = { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false }
+const CALM: WriteReadiness = { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false }
 const EMPTY_HISTORY: EditHistory<ChangeStep> = { done: [], undone: [] }
 const HISTORY_LIMITS = { maxSteps: 50, maxTotalSizeBytes: 64 * 1024 * 1024 }
 const LIMITS = { zoomMin: 0.02, zoomMax: 64, taskGroupLanesWidthWithoutTaskGroupPanel: 982 }

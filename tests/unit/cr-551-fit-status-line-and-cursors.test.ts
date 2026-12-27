@@ -59,7 +59,7 @@ const S_163 = lightOf('S-163')
 const S_195 = lightOf('S-195')
 const S_183 = lightOf('S-183')
 // Spec: S-30, LC-5
-const LABEL_COEF = numberOf(verticalIn('T-201', 'S-30').by['既定値'] ?? '')
+const HALF_WIDTH_CHAR_WIDTH_OF_FONT = numberOf(verticalIn('T-201', 'S-30').by['既定値'] ?? '')
 // Spec: S-66
 const GUIDE_VALUES = [...(verticalIn('T-206', 'S-66').by['値'] ?? '').matchAll(/'([a-z-]+)'/g)].map((one) => one[1] as string)
 const [GUIDE_NONE, GUIDE_CROSSHAIR, GUIDE_SINGLE] = GUIDE_VALUES as [string, string, string]
@@ -104,7 +104,7 @@ function bench(document: Record<string, unknown>): Bench {
       drawn.showScreenView(view)
     },
     readFieldCommit: () => null,
-    readFieldEditNotifications: () => [],
+    readFieldEditPhaseChanges: () => [],
     readScreenPartAt: () => aimed,
   } as unknown as ScreenSurface
   const loop = frameLoop(
@@ -236,7 +236,7 @@ describe('FR-055 -- the fit leaves a margin on each side', () => {
       const attributes = found[1] ?? ''
       const x = Number(/\bx="([^"]+)"/.exec(attributes)?.[1])
       const size = Number(/\bfont-size="([^"]+)"/.exec(attributes)?.[1])
-      const width = [...(found[2] ?? '')].length * size * LABEL_COEF
+      const width = [...(found[2] ?? '')].length * size * HALF_WIDTH_CHAR_WIDTH_OF_FONT
       expect(x + width, `label ${found[2]}`).toBeLessThanOrEqual(area.x + area.width + 0.5)
     }
   })

@@ -168,7 +168,7 @@ describe('CU-3 / DC-9 -- the guide label stands down in the frame an EZ-6 tip sh
     const scrollPosition = { type: 'fixed', leftEdgeDay: '2026-03-25', leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId: 'g1', topEdgeTaskGroupOffsetPercent: 0 }
     const settings = { ...nested(SETTINGS_DEFAULTS), scrollPosition } as unknown as DocumentSettings
     const regions = regionsFromScreen(
-      { width: 1000, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 },
+      { width: 1000, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertiesPanelWidthPx: 0 },
       settings, 0,
     )
     const middle = { x: regions.taskGroupLanes.x + regions.taskGroupLanes.width / 2, y: regions.taskGroupLanes.y + regions.taskGroupLanes.height / 2 }

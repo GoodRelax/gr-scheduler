@@ -76,7 +76,7 @@
       "in": "confirmationStateMachine.questionAsked"
      },
      {
-      "in": "openSurfaceStateMachine.open"
+      "in": "dialogDisplayStateMachine.open"
      }
     ],
     "evidence": [
@@ -608,7 +608,7 @@
       "name": "guideCursorMode"
      },
      {
-      "name": "propertyPanelWidth"
+      "name": "propertiesPanelWidthPx"
      }
     ],
     "evidence": [
@@ -674,14 +674,14 @@
        "ja": "`guideCursorMode` を書き換える"
       }
      },
-     "propertyPanelWidthSettled": {
-      "effect": "storePropertyPanelWidth",
+     "propertiesPanelWidthPxSettled": {
+      "effect": "storePropertiesPanelWidthPx",
       "evidence": [
        "S-171",
        "FR-052"
       ],
       "note": {
-       "ja": "`propertyPanelWidth` を書き換える"
+       "ja": "`propertiesPanelWidthPx` を書き換える"
       }
      },
      "helpEntryPressed": {
@@ -1293,7 +1293,7 @@
      ]
     },
     {
-     "key": "propertyPanelWidthSettled",
+     "key": "propertiesPanelWidthPxSettled",
      "source": {
       "kind": "input",
       "rows": [
@@ -1307,7 +1307,7 @@
      },
      "carries": [
       {
-       "name": "propertyPanelWidth"
+       "name": "propertiesPanelWidthPx"
       }
      ]
     },
@@ -2033,14 +2033,14 @@
     },
     {
      "name": "isAnotherSurface",
-     "condition": "in(openSurfaceStateMachine.open) && openSurfaceStateMachine.surfaceName != event.surfaceName",
+     "condition": "in(dialogDisplayStateMachine.open) && dialogDisplayStateMachine.surfaceName != event.surfaceName",
      "evidence": [
       "S-99g"
      ]
     },
     {
      "name": "isFlowAwaitingAnswer",
-     "condition": "openSurfaceStateMachine.surfaceName in ['U-56', 'U-61']",
+     "condition": "dialogDisplayStateMachine.surfaceName in ['U-56', 'U-61']",
      "evidence": [
       "OP-3",
       "U-56",
@@ -2207,7 +2207,7 @@
     },
     {
      "name": "isWatermarkUnlockSurface",
-     "condition": "openSurfaceStateMachine.surfaceName == 'U-60'",
+     "condition": "dialogDisplayStateMachine.surfaceName == 'U-60'",
      "evidence": [
       "U-60",
       "WM-6"
@@ -2215,7 +2215,7 @@
     },
     {
      "name": "isRelayConnectionSurface",
-     "condition": "openSurfaceStateMachine.surfaceName == 'U-69'",
+     "condition": "dialogDisplayStateMachine.surfaceName == 'U-69'",
      "evidence": [
       "U-69",
       "AG-14"
@@ -5160,7 +5160,7 @@
    ]
   },
   {
-   "name": "openSurfaceStateMachine",
+   "name": "dialogDisplayStateMachine",
    "xRegion": "screen",
    "states": [
     "closed",
@@ -5715,7 +5715,7 @@
      "trigger": "watermarkUnlockMatched",
      "guard": [
       {
-       "in": "openSurfaceStateMachine.open"
+       "in": "dialogDisplayStateMachine.open"
       },
       {
        "name": "isWatermarkUnlockSurface"
@@ -6977,7 +6977,7 @@
    ]
   },
   {
-   "name": "baseTimeZoneDraftStateMachine",
+   "name": "scheduleDataTimeZoneDraftStateMachine",
    "xRegion": "screen",
    "states": [
     "untouched",

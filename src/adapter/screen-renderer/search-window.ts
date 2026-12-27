@@ -24,7 +24,7 @@ import {
 import type { CommandItem, DisplayLanguage, IconId } from './screen-renderer'
 import { displayLanguageOf } from './screen-renderer'
 import displayWords from './display-words.json'
-import { windowPlaceInRange, type WindowShown } from './window-box'
+import { windowPlaceInRange, type WindowSizeMode } from './window-box'
 import {
   ASSIGNEE_SEPARATOR,
   BLANK_SEARCH_VALUE,
@@ -153,7 +153,7 @@ const TASK_TYPE_WORDS = new Map(displayWords.taskTypes.map((entry) => [entry.par
 const PANEL_WORDS = new Map(displayWords.searchWindow.map((entry) => [entry.part, entry]))
 const PANEL_HEADING = displayWords.surfaces.find((entry) => entry.name === SEARCH_WINDOW)?.heading
 
-export type SearchWindowShown = WindowShown
+export type SearchWindowShown = WindowSizeMode
 
 export interface SearchRowView {
   readonly cells: readonly string[]

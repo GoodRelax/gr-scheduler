@@ -95,14 +95,14 @@ function spanExportViewOf(
   const regionsAt = (height: number): ScreenRegions =>
     regionsFromScreen(
       environmentForRegionsOf(
-        { width: SETTINGS_CONSTANTS.exportCanvas.width, height, appHeaderHeight: sizes['S-655'], scrollbarThickness: sizes['S-656'] },
+        { width: SETTINGS_CONSTANTS.exportCanvasSizePx.width, height, appHeaderHeight: sizes['S-655'], scrollbarThickness: sizes['S-656'] },
         0,
         false,
       ),
       stored,
       (document.scheduleData.taskGroups ?? []).length,
     )
-  const reach = regionsAt(SETTINGS_CONSTANTS.exportCanvasHeightCap)
+  const reach = regionsAt(SETTINGS_CONSTANTS.exportCanvasHeightCapPx)
   const top = { leftEdgeDay: dateTextOf(span.start), topEdgeTaskGroupId: firstRowIdOf(document) ?? '' }
   const settings: DocumentSettings = {
     ...stored,

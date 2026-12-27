@@ -3,7 +3,7 @@
 // @component Schedule, layer documentModel (table T-062)
 // @purity    pure
 
-import { MINUTES_PER_CALENDAR_DAY, compareDays, serial, textOfDay, type CalendarDay } from './calendar-day'
+import { MINUTES_PER_CALENDAR_DAY, compareDays, daySerialOf, textOfDay, type CalendarDay } from './calendar-day'
 import {
   NO_ROWS,
   actualInstants,
@@ -228,7 +228,7 @@ function progressSpreadSuspicion(facts: Facts, parent: Task, toleranceDays: numb
   }
   if (leftmost === null || rightmost === null) return []
   // Why: a progress point is a day (RV-1's day), so the minutes run from the start of one day to the start of the other.
-  const minutesBetween = (from: CalendarDay, to: CalendarDay): number => facts.reader.minutesBetween(serial(from) * MINUTES_PER_CALENDAR_DAY, serial(to) * MINUTES_PER_CALENDAR_DAY)
+  const minutesBetween = (from: CalendarDay, to: CalendarDay): number => facts.reader.minutesBetween(daySerialOf(from) * MINUTES_PER_CALENDAR_DAY, daySerialOf(to) * MINUTES_PER_CALENDAR_DAY)
   const left = minutesBetween(parentPoint, leftmost.day)
   const right = minutesBetween(rightmost.day, parentPoint)
   const tolerance = toleranceDays * facts.minutesPerDay
