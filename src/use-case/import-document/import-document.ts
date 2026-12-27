@@ -497,7 +497,7 @@ const START_DATE_KEY: keyof Project = 'startDate'
 // Spec: MG-4, IMPS-2010
 // Why: an empty text holds no value, as clearing the field on the profile surface removes the column.
 /** @purity pure */
-function heldValue<T>(value: T | undefined): T | undefined {
+export function heldValue<T>(value: T | undefined): T | undefined {
   return value === '' ? undefined : value
 }
 

@@ -289,6 +289,7 @@ export function replaceHeldDocumentAt(
 ): ReplaceOutcome {
   const holder: DocumentHolder = onReplaced === undefined ? parts.documentHolder : {
     read: () => parts.documentHolder.read(),
+    /** @purity non-pure */
     replace: (next) => {
       parts.documentHolder.replace(next)
       onReplaced()

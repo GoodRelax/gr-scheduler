@@ -29,6 +29,7 @@ import {
   calendarContentKey,
   type CurrentIndex,
   type DroppedReference,
+  heldValue,
   highWaterOf,
   type ImportOutcome,
   type ImportRequest,
@@ -446,9 +447,4 @@ function mergedProject(current: Project, incoming: Project): Project {
     else held[column.key] = value
   }
   return held as Project
-}
-
-/** @purity pure */
-function heldValue<T>(value: T | undefined): T | undefined {
-  return value === '' ? undefined : value
 }
