@@ -3,7 +3,7 @@
 > 状態: ⭐ **仕様を当てた（コードは変えない）** —— 2026-12-27、Projects の Designer のスレッド「状態の動きを表で動かす全体設計をする」（枝 `claude/project-thread-ai8tuk`、`integ/batch-4` の頭 `b3e30d29` から）。
 > 設計の案: `/mnt/project-files/b-beta-plan/state-table-design.md`（段 1。BOSS-Coordinator が 2026-12-27 に見て、問 1・3・4 を推奨どおりに決めた）。診断: `/mnt/project-files/b-beta-plan/state-areas-diagnosis.md`。
 > 新しい ID: 表 T-249 の行 `SF-12`〜`SF-18`。当てる直前（2026-12-27、木 `b3e30d29` と、GitHub の全部の枝の頭）に、`SF-12`〜`SF-19` をどの枝の `docs/`・`change-request/` も使っていないことを測った（13 節の命令）。CR の番号 `CR-928` も同じ時に測った（`CR-927` まで使われている）。
-> 本 CR は 3 本に分けた CR の 1 本目である。続きは、ファイルの流れの「問うか」の判定の型を狭める CR と、画面の値の手書きを 5 つのファイルに分ける CR（どちらも番号は当てる時に取る）。
+> 段 1 の案は CR を 3 本に分けると書いたが、1 本にまとめた。ファイルの流れの「問うか」は、原稿が既に `QN-5` に狭めていて仕様の直しが要らない（5.1 の違い 3）。画面の値の 5 つのファイルは、表 T-075 の行をファイルと同じコミットで足す（表 T-285 の `RA-3`）ので、本 CR は S0 が足す文を 5.3 節に置くだけになる。
 
 ---
 
@@ -33,7 +33,7 @@
 
 出たこと（今のコードとの違い）: 2 つ。どれも 5 節に書いた。
 
-1. ⚠️ ファイルの流れの `isAskedNow`（`file-flow-values.ts:346`）は、原稿の表に無い「問いの行の表示が `ask` なら問う」の枝を持つ。今の呼び手は `QN-5`（表示は `askOnlyWithUnsavedEdits`）しか渡さないので、利用者に見える動きは表と同じである。直すのは本 CR の次の CR。
+1. ⚠️ ファイルの流れの `isAskedNow`（`file-flow-values.ts:346`）は、原稿の表に無い「問いの行の表示が `ask` なら問う」の枝を持つ。原稿は 3 つの出来事の運ぶ値 `question` を `QN-5`（表示は `askOnlyWithUnsavedEdits`）に狭めていて、今の呼び手も `QN-5` しか渡さない（`outcome-notices-and-questions.ts:36` の `DISCARD_QUESTION`）。利用者に見える動きは表と同じで、仕様は直さない。F1 がコードの枝を消す（5.1 の違い 3）。
 2. ⚠️ 今の契約試験は副作用の名を並べ替えてから比べる（`state-machine-gesture.contract.test.ts:221`）ので、副作用の並びのずれを止めない。`SF-16` が並びを 1 つに決めたので、各 PR は前と後を比べる試験で並びも確かめる（7 節）。
 
 出たこと（外に出る名）: 画面の語・`GRS JSON` のキーと値・スキーマの説明・`Agent API`・MCP の名を作らず、変えない。足した名は表 T-249 の行 ID だけである。状態の形・出来事の形・領域の `step` の形も変えない。
@@ -116,7 +116,7 @@
 | --- | --- | --- |
 | 1 | 8 領域の `step` が遷移を手で分岐している（`SF-12`） | 設計の案の 10.1 節の P1・A1〜A4・F1・S0〜S6 |
 | 2 | 共有の関数が無い（`SF-12`〜`SF-18`） | P1 |
-| 3 | ファイルの流れの `isAskedNow` の `ask` の枝（② の 1） | 次の CR と F1 |
+| 3 | ファイルの流れの `isAskedNow` の `ask` の枝（② の 1）。⭐ 原稿は既に 3 つの出来事（`documentFileRead`・`openChoiceAnswered`・`newDocumentEntryPressed`）の運ぶ値 `question` を `rows: ["QN-5"]` に狭めている。違いはコードの共有の型 `FileFlowQuestion`（14 行を許す）と、表に無い `ask` の枝だけである。仕様は直さない | F1（`isAskedNow` と `QUESTION_DISPLAY_OF_ROW` の import を消す。表どおりの動きになり、今の呼び手 `QN-5` での動きは変わらない） |
 | 4 | 副作用の並びを試験が確かめない（② の 2） | 各 PR の前と後を比べる試験（7 節） |
 
 ### 5.2 P1 が同じコミットで足す仕様の文（字のまま）
@@ -141,7 +141,37 @@
 
 **原稿 `docs/spec/_source/state-machines.json` の頭の注**: 「today task-group-folding.ts alone (TREE_STATE_TRANSITIONS, table T-328); CR-573 removed the tests that were the only readers of the others」を、生成器の名簿が実際に名指すユニットの並びに合わせて書き直す。P1 の後の各 PR が名簿に領域を足すときも、同じ注を直す。
 
-### 5.3 P1 が決めてよいこと（仕様は縛らない）
+### 5.3 S0 が同じコミットで足す仕様の文（画面の値の手書きを 5 つのファイルに分ける）
+
+画面の値の領域は割らない（BOSS-Coordinator、段 1 の問 1）。原稿・状態の形・出来事・`stepScreenValues` は変えない。S0 は手書きの関数を中身を変えずに動かし、各ファイルが自分の出来事の関数の表を出し、`screen-values.ts` がそれを合わせて引く。`UF-<次>` は S0 が当てる直前に測って取る。
+
+**表 T-075（`docs/spec/spec-ch5-01.md`）に 5 行**
+
+```
+| UF-<次> | `AdvanceScreenSession` | `screen-windows.ts` | `pure` | 画面の値の領域（表 T-280）のうち、ウィンドウの 6 つのステートマシン（`searchPanelDisplayStateMachine` ・ `helpDisplayStateMachine` ・ `delayDiagnosisDisplayStateMachine` ・ `delayDiagnosisReportWindowDisplayStateMachine` ・ `resourceListWindowDisplayStateMachine` ・ `holidaySettingsWindowDisplayStateMachine`）が受ける出来事の段 | — |
+| UF-<次+1> | `AdvanceScreenSession` | `screen-surfaces.ts` | `pure` | 画面の値の領域（表 T-280）のうち、面・透かし・プロパティパネルの 3 つのステートマシン（`openSurfaceStateMachine` ・ `watermarkDisplayStateMachine` ・ `propertiesPanelContentStateMachine`）が受ける出来事の段と、`escapePressed` ・ `surfaceCloseAsked` の段。<br>文字を照らす 2 つの面の段は `text-entry-surfaces.ts` が持つ | — |
+| UF-<次+2> | `AdvanceScreenSession` | `screen-drafts.ts` | `pure` | 画面の値の領域（表 T-280）のうち、4 つの下書きのステートマシン（`baseTimeZoneDraftStateMachine` ・ `timeShiftDraftStateMachine` ・ `wholeScheduleShiftDraftStateMachine` ・ `calendarDraftStateMachine`）が受ける出来事の段と、`holidaySettingsWindowClosed` の段 | — |
+| UF-<次+3> | `AdvanceScreenSession` | `screen-arming-and-cursors.ts` | `pure` | 画面の値の領域（表 T-280）のうち、構えと二重カーソルの 2 つのステートマシン（`armModeStateMachine` ・ `dualCursorModeStateMachine`）が受ける出来事の段と、根の値 `dualCursor` ・ `guideCursorMode` を書く段 | — |
+| UF-<次+4> | `AdvanceScreenSession` | `screen-display.ts` | `pure` | 画面の値の領域（表 T-280）のうち、表示の 8 つのステートマシン（`paletteDisplayStateMachine` ・ `milestoneListDisplayStateMachine` ・ `fullScreenModeStateMachine` ・ `scaleMessageDisplayStateMachine` ・ `tooltipDisplayStateMachine` ・ `landingMarkDisplayStateMachine` ・ `dropCueDisplayStateMachine` ・ `parentTaskLinksDisplayStateMachine`）が受ける出来事の段と、根の値 `screenLanguage` ・ `helpLanguage` ・ `themePreference` ・ `propertyPanelWidth` ・ `rememberedActuals` を書く段 | — |
+```
+
+**表 T-075 の `UF-86`（`screen-values.ts`）の説明の欄**: 「画面の値の領域の遷移（表 T-280）と、そこから生成した型と初期値の区画」を「画面の値の領域の入口 `stepScreenValues`（5 つのファイルの段を合わせて引く）と、表 T-280 から生成した型と初期値と遷移表の定数の区画」にする。
+
+**表 T-063 の `UT-11` のユニットの欄**: 「画面の値の下書きの規則（いまは `calendar-draft.ts`）」の前に「画面の値の段を分けたファイル（いまは `screen-windows.ts` ／ `screen-surfaces.ts` ／ `screen-drafts.ts` ／ `screen-arming-and-cursors.ts` ／ `screen-display.ts`）」を足す。理由の欄の「文字を照らす面の段のファイルは」の文の後に「画面の値の段を分けたファイルは、画面の値のファイルと変更の理由が同じであり、遷移を表で引いた後も手で書く 3 つの表（表 T-249 の `SF-12`）を、ステートマシンの組ごとに置く（`CR-928`）」を足す。
+
+**出来事の受け持ち**（原稿の画面の値の出来事 78 個。どの出来事も 1 つのファイルだけが持つ）
+
+| ファイル | 出来事の数 | 決め方 |
+| --- | ---: | --- |
+| `screen-windows.ts` | 21 | 行を持つステートマシンがウィンドウの 6 つだけの出来事 |
+| `screen-surfaces.ts` | 19 | 行を持つステートマシンが面・透かし・パネルだけの 17 と、ほかの組にも行を持つ `escapePressed`（9 つのステートマシン）・`surfaceCloseAsked`（3 つ） |
+| `screen-drafts.ts` | 14 | 行を持つステートマシンが下書きだけの 13 と、`holidaySettingsWindowClosed`（ウィンドウと暦の下書き） |
+| `screen-arming-and-cursors.ts` | 4 | 行を持つステートマシンが構えと二重カーソルだけの出来事（`guideCursorEntryPressed` は根の升も持つ） |
+| `screen-display.ts` | 20 | 行を持つステートマシンが表示の 8 つだけの 15 と、根の升だけを持つ 5（`screenLanguageChosen` ・ `helpLanguageChosen` ・ `themePreferenceChosen` ・ `propertyPanelWidthSettled` ・ `progressMarkerPressed`） |
+
+数は 13 節の命令で数えた。`withDocumentSettingsLeft` と、5 つのファイルが共有する小さい関数（`moved` ・ `stayed` ・ `surfaceOpenedOver`）は、S6 まで `screen-values.ts` に残す。
+
+### 5.4 P1 が決めてよいこと（仕様は縛らない）
 
 - 遷移表の定数の形（配列か、出来事 → ステートマシン → 升の索引か）と、生成器の名簿 `TRANSITIONS_READ` の持ち方。`JDG-139` を守る限り、名簿を手で書かずに「ユニットの手書きの部分が定数の名を読むか」で決めてもよい。後の PR が名簿の同じ行の並びを直さずに済む形を勧める（並べて走る PR のぶつかりを減らす）。
 - ガードの判定の呼び方のそろえ方（設計の案は、今の判定の表を変えずに `(values, event)` で呼ぶ包みを足す形を勧める）。
@@ -153,11 +183,11 @@
 | 段 | PR | 待つ物 | モデル |
 | --- | --- | --- | --- |
 | 1 | P1（共有の関数・生成器・身振りの領域を見本に） | 本 CR の draft | Opus |
-| 1 と並べる | S0（画面の値の手書きを 5 つのファイルへ動かす） | 画面の値のファイルの CR | Sonnet |
+| 1 と並べる | S0（画面の値の手書きを 5 つのファイルへ動かす。5.3 節の文を足す） | 本 CR の draft | Sonnet |
 | 2（P1 の枝の上に積む） | T1（木）・A1（選択）・A2（操作の記録と欄の編集）・A3（AI の接続）・S1（窓）・S3（下書き）・S5（表示と好み） | P1（S1〜S5 は S0 も） | Sonnet |
 | 2 | S2（面とパネル）・S4（構えとカーソル） | P1・S0 | Opus |
 | 3 | S6（画面の値の仕上げ） | S1〜S5 | Opus |
-| 5 回目の積みの後 | A4（通知）・F1（ファイルの流れ） | P1、PR 218、「問うか」の CR | A4 Sonnet・F1 Opus |
+| 5 回目の積みの後 | A4（通知）・F1（ファイルの流れ） | P1、PR 218 | A4 Sonnet・F1 Opus |
 
 ---
 
@@ -246,8 +276,7 @@ check.sh と `npm run test` の要約の行は PR の本文に貼る。
 ## 12. 本 CR の持ち物でない物
 
 - コード（P1 ほか）。
-- ファイルの流れの「問うか」の型を狭める仕様（次の CR）。
-- 画面の値の 5 つのファイルの表 T-075 の行と、出来事の受け持ちの表（その次の CR）。
+- 画面の値の 5 つのファイルの表 T-075 の行（S0 が 5.3 節の文を同じコミットで足す）。
 - 169〜176 行の ⚠️ の 1 文を消すこと（全部の領域が移った後の CR）。
 - `escapeTarget`（`src/entity/document-model/screen-state/screen-state.ts:109`）が表 T-283 の段を手で書き写していること（設計の案の 7 節。β の後の候補）。
 
@@ -263,6 +292,13 @@ for b in $(git branch -r | grep -v HEAD); do git grep -lE "\bSF-1[2-9]\b" $b -- 
 
 # unhandled の扱い（260 件が全部 ignore）
 python3 -c "import json;from collections import Counter;d=json.load(open('docs/spec/_source/state-machines.json'));print(Counter(u.get('handling') for m in d['stateMachines'] for u in m.get('unhandled',[])))"
+
+# 画面の値の出来事の受け持ち（5.3 節。21・19・14・4・20）
+#   原稿の screen の stateMachines を 5 つの組に分け、出来事ごとに行を持つ組の集合を数えた（state-table-design.md の 3.2 節の組）
+
+# 3 つの出来事が運ぶ question の行（QN-5）と呼び手
+python3 -c "import json;d=json.load(open('docs/spec/_source/state-machines.json'));r=[x for x in d['xRegions'] if x['region']=='fileFlow'][0];print([(e['key'],[c['rows'] for c in e['carries'] if c['name']=='question']) for e in r['events'] if e['key'] in ('documentFileRead','openChoiceAnswered','newDocumentEntryPressed')])"
+grep -n "DISCARD_QUESTION" src/framework/single-html-shell/outcome-notices-and-questions.ts
 
 # 影響
 PYTHONIOENCODING=utf-8 python .claude/skills/spec-graph-check/impact.py T-249
