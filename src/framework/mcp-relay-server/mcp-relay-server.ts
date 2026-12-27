@@ -15,7 +15,6 @@ import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'nod
 
 import {
   backupNotRestoredMessage,
-  mcpInstructions,
   mcpToolList,
   mcpToolResultOf,
   pageNotConnectedResult,
@@ -23,19 +22,21 @@ import {
   relayedCallOf,
   relayRefusalResult,
   relayTimedOutResult,
-  schemaNotes,
   schemaResourceOf,
-  SCHEMA_MIME_TYPE,
   SCHEMA_RESOURCES,
-  SCHEMA_TEXT_OF,
+  clientNameOf,
+  initializeResultOf,
+  recordAt,
+  relayedAnswerOf,
+  resourceReadReplyOf,
+  schemaToolResultOf,
+  INTERNAL_ERROR,
+  INVALID_PARAMS,
   isPlainRecord,
   isTakenOrigin,
   pageAdmissionOf,
   parsedJsonOf,
   presentedKeyOf,
-  grsJsonVersionOf,
-  requestedVersionReading,
-  versionNoteContent,
   FIRST_ADMISSION_MEMORY,
   admissionMemoryAfter,
   admittedParamsOf,
@@ -75,13 +76,6 @@ type RelayedAnswer = Parameters<typeof mcpToolResultOf>[1]
 type RelayedCall = NonNullable<ReturnType<typeof relayedCallOf>>
 type McpToolResult = ReturnType<typeof mcpToolResultOf>
 
-// Why: the version is grsRelay's in tools/artifact-versions.json, defined by the relay build (vite.relay.config.ts);
-// a run from source (a test) has no build, so it says so instead.
-declare const __GRS_RELAY_VERSION__: string
-const RELAY_VERSION =
-  typeof __GRS_RELAY_VERSION__ === 'string' ? __GRS_RELAY_VERSION__ : 'unbuilt'
-
-const RELAY_NAME = 'grs-relay'
 const LOOPBACK = '127.0.0.1'
 const ANY_FREE_PORT = 0
 const KEY_BYTES = 32
@@ -95,17 +89,9 @@ const HTTP_NOT_FOUND = 404
 const HTTP_METHOD_NOT_ALLOWED = 405
 
 const JSON_RPC_VERSION = '2.0'
-const DEFAULT_PROTOCOL_VERSION = '2025-06-18'
-// Why: maxLength of name in the Editor of grs-document.schema.json; a longer name could not be stamped (ED-2).
-const CALLER_NAME_MAX_LENGTH = 512
 const PARSE_ERROR = -32700
 const INVALID_REQUEST = -32600
 const METHOD_NOT_FOUND = -32601
-const INVALID_PARAMS = -32602
-const INTERNAL_ERROR = -32603
-const RESOURCE_NOT_FOUND = -32002
-const NOTES = 'notes'
-const DEF_REFERENCE = /"#\/\$defs\/([^"/]+)"/g
 const CHANGE_NOTICED = 'changeNoticed'
 // Why: the page shows the pressed Agent API entry only after this word (AG-12 (2), CR-890).
 const PAGE_ADMITTED = 'relayPageAdmitted'
@@ -200,18 +186,6 @@ function logAt(state: RelayState, level: RelayLogLevel, text: string): void {
 /** @purity non-pure */
 function writeMcp(state: RelayState, message: Record<string, unknown>): void {
   state.options.output.write(`${JSON.stringify({ jsonrpc: JSON_RPC_VERSION, ...message })}\n`)
-}
-
-/** @purity pure */
-function relayedAnswerOf(message: Record<string, unknown>): RelayedAnswer {
-  const { error } = message
-  if (!isPlainRecord(error)) return { result: message['result'] }
-  return {
-    error: {
-      code: typeof error['code'] === 'number' ? error['code'] : INTERNAL_ERROR,
-      message: typeof error['message'] === 'string' ? error['message'] : '',
-    },
-  }
 }
 
 /** @purity non-pure */
@@ -762,101 +736,6 @@ async function toolCallReplyOf(state: RelayState, id: unknown, params: unknown):
   } finally {
     state.mcpCancels.delete(cancelKey)
   }
-}
-
-// Spec: ED-2, AG-12
-// Why: the writer name the AI gave when it connected; a blank name, or one longer than the stamp's Editor name may
-// be, is no name, so the page writes as the unnamed agent writer.
-/** @purity pure */
-function clientNameOf(params: unknown): string | null {
-  const info = isPlainRecord(params) ? params['clientInfo'] : undefined
-  const name = isPlainRecord(info) ? info['name'] : undefined
-  if (typeof name !== 'string') return null
-  const trimmed = name.trim()
-  return trimmed === '' || trimmed.length > CALLER_NAME_MAX_LENGTH ? null : trimmed
-}
-
-/** @purity pure */
-function initializeResultOf(params: unknown): Record<string, unknown> {
-  const requested = isPlainRecord(params) ? params['protocolVersion'] : undefined
-  return {
-    protocolVersion: typeof requested === 'string' ? requested : DEFAULT_PROTOCOL_VERSION,
-    capabilities: { tools: {}, resources: {} },
-    serverInfo: { name: RELAY_NAME, version: RELAY_VERSION },
-    instructions: mcpInstructions(),
-  }
-}
-
-// Why: one line per definition is enough to choose from; the whole description stays in the definition.
-/** @purity pure */
-function aboutOf(definition: unknown): string {
-  const text = isPlainRecord(definition) && typeof definition['description'] === 'string' ? definition['description'] : ''
-  const end = text.search(/\.(\s|$)/)
-  return end < 0 ? text : text.slice(0, end + 1)
-}
-
-/** @purity pure */
-function recordAt(value: unknown, key: string): Record<string, unknown> {
-  const held = isPlainRecord(value) ? value[key] : undefined
-  return isPlainRecord(held) ? held : {}
-}
-
-// Why: the page the relay serves is built with these schemas, so the version printed here is the page's (CR-802).
-/** @purity pure */
-function schemaPartOf(options: McpRelayOptions, part: string, defs: readonly string[] | undefined, note: string | null): string {
-  const schema = parsedJsonOf(options[SCHEMA_TEXT_OF[part]!])
-  const all = recordAt(schema, '$defs')
-  const head = { part, grsJsonVersion: grsJsonVersionOf(options.documentSchema), ...(note === null ? {} : { note }) }
-  if (defs === undefined) {
-    return JSON.stringify({
-      ...head,
-      topLevelKeys: Object.keys(recordAt(schema, 'properties')),
-      defs: Object.entries(all).map(([name, definition]) => ({ name, about: aboutOf(definition) })),
-      next: 'Call readSchema again with defs naming the definitions you need, or with returnsWholeSchema true for the whole text.',
-    })
-  }
-  const picked = Object.fromEntries(defs.filter((name) => Object.hasOwn(all, name)).map((name) => [name, all[name]]))
-  const named = new Set(Array.from(JSON.stringify(picked).matchAll(DEF_REFERENCE), (found) => found[1]!))
-  return JSON.stringify({
-    ...head,
-    defs: picked,
-    refersTo: [...named].filter((name) => !Object.hasOwn(picked, name)),
-    unknown: defs.filter((name) => !Object.hasOwn(all, name)),
-  })
-}
-
-/** @purity pure */
-function isStringList(value: unknown): value is readonly string[] {
-  return Array.isArray(value) && value.every((one) => typeof one === 'string')
-}
-
-/** @purity pure */
-function schemaToolResultOf(options: McpRelayOptions, toolArguments: unknown): McpToolResult {
-  const given = isPlainRecord(toolArguments) ? toolArguments : {}
-  const { part, defs, returnsWholeSchema, requestedGrsJsonVersion } = given
-  const isSchema = typeof part === 'string' && Object.hasOwn(SCHEMA_TEXT_OF, part)
-  if (!isSchema && part !== NOTES) {
-    return relayRefusalResult('malformedRequest', "readSchema takes part: 'document', 'commands' or 'notes'")
-  }
-  if ((defs !== undefined && !isStringList(defs)) || (returnsWholeSchema !== undefined && typeof returnsWholeSchema !== 'boolean')) {
-    return relayRefusalResult('malformedRequest', 'readSchema takes defs as a list of names and returnsWholeSchema as true or false')
-  }
-  const requested = requestedVersionReading(grsJsonVersionOf(options.documentSchema), requestedGrsJsonVersion)
-  if (requested.kind === 'refused') return requested.result
-  const noted = versionNoteContent(requested.note)
-  if (!isSchema) return { content: [{ type: 'text', text: schemaNotes() }, ...noted] }
-  if (returnsWholeSchema === true) return { content: [{ type: 'text', text: options[SCHEMA_TEXT_OF[part]!] }, ...noted] }
-  return { content: [{ type: 'text', text: schemaPartOf(options, part, defs, requested.note) }] }
-}
-
-// Spec: AG-12
-/** @purity pure */
-function resourceReadReplyOf(options: McpRelayOptions, params: unknown): McpReply {
-  const uri = isPlainRecord(params) ? params['uri'] : undefined
-  if (typeof uri !== 'string') return { error: { code: INVALID_PARAMS, message: 'resources/read needs a uri' } }
-  const resource = SCHEMA_RESOURCES.find((one) => one.uri === uri)
-  if (resource === undefined) return { error: { code: RESOURCE_NOT_FOUND, message: `Resource not found: ${uri}` } }
-  return { result: { contents: [{ uri, mimeType: SCHEMA_MIME_TYPE, text: options[resource.text] }] } }
 }
 
 /** @purity non-pure */
