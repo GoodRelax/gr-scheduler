@@ -107,9 +107,11 @@
 - **SF-12（根の値）** —— When an event has no root cell that stands, the shared table-step function shall leave every root value unchanged.
 - **SF-13** —— When an event arrives, the shared table-step function shall select the cell of every state machine of the region and the root cell from the state before the event, in manuscript order, taking the first standing cell in manuscript order.
 - **SF-14** —— When a cell's guard names another state machine's state, the shared table-step function shall hold the term true if that state machine was in that state or a state below it before the event.
-- **SF-15** —— When a cell moves a state machine to a state that carries values, the shared table-step function shall copy each carried value from the event's value of the same name, and otherwise from the source state, and shall pass the state before the event and the event to a carried-value builder for any value it cannot copy; the shared table-step function shall build the carried values of every state on the path to the target leaf by the same rule, including a parent the transition does not leave.
+- **SF-15** —— When a cell moves a state machine to a state that carries values, the shared table-step function shall copy each carried value from the event's value of the same name, and otherwise from the source state, and shall pass the state before the event and the event to a carried-value builder for any value it cannot copy.
+- **SF-15（親の運ぶ値）** —— When a cell moves a state machine to a leaf below a state that carries values, the shared table-step function shall build the carried values of every state on the path to that leaf by the same rule, including a parent the transition does not leave.
 - **SF-16** —— The shared table-step function shall order the effects of one step as the root cell's effect, then by state machine in manuscript order (exit, cell effect, entry), then the effects of events raised by an exit or an entry, and shall pass the state before the event, the event and the state after the state machines moved to an effect-argument builder.
-- **SF-17** —— When a cell moves a state machine to a state that has children, the shared table-step function shall descend to the child the initial transition names and apply the entries along that path; when an exit or an entry raises an event of the same region, the shared table-step function shall apply that event within the same step to the state after every state machine has moved.
+- **SF-17** —— When a cell moves a state machine to a state that has children, the shared table-step function shall descend to the child the initial transition names and apply the entries along that path.
+- **SF-17（続けて当てる出来事）** —— When an exit or an entry raises an event of the same region, the shared table-step function shall apply that event within the same step to the state after every state machine has moved.
 - **SF-18** —— When no state machine, carried value or root value changes and no effect is produced, the shared table-step function shall return the received state and the shared empty effect list.
 
 ---
@@ -203,8 +205,13 @@
 | --- | --- | --- | --- |
 | `dualCursorEntryPressed` | `dualCursor`（置く日付を 2 つ）・`guideCursorMode`（`'none'`）。`on` で押せば `dualCursor` を `null` | `dualCursor` は運ぶ値へ移す（下の 1）。`guideCursorMode` は根の升を足す（下の 2） | S4 |
 | `dualCursorPlaced` | `dualCursor` の A か B の日付 | 運ぶ値へ移す（下の 1） | S4 |
-| `escapePressed`（`on` の exit） | `dualCursor` を `null` | 運ぶ値へ移すと、`on` を出れば値が消える。手書きは要らない | S4 |
+| `escapePressed`（`on` の exit） | `dualCursor` を `null` | 運ぶ値へ移すと、`on` を出れば値が消える。手書きは要らない | 原稿は S4。`escapePressed` を表で動かすのは S6（下の「順の決め」） |
 | `helpEntryPressed`（`hidden` から） | `helpLanguage` に `screenLanguage` を写す（`onHelpEntryPressed`、`screen-values.ts:1311`） | 根の升を足す（下の 3） | S1 |
+
+⛔ **順の決め（Reviewer の H3）**: `on` を出る出来事（`escapePressed`・`dualCursorEntryPressed`・`guideCursorEntryPressed`）を表で動かす PR は、下の原稿の直し 1 と読む所の付け替えと同じ PR か、その後に入る。直し 1 より先に `escapePressed` だけを表で動かすと、根に残った `dualCursor` を消す升が無く、モードを出た後も 2 本のカーソルと読み出しが描かれ続ける（`DC-7` に反する）。
+- `dualCursorEntryPressed` と `guideCursorEntryPressed` は構えとカーソルの組なので、S4 が直し 1 と同じ PR で動かす。
+- ⭐ **`escapePressed` は、S0 が置くファイル（`screen-surfaces.ts`）はそのままに、表で動かす持ち分を S2 から S6 へ移す。** S6 は S1〜S5 の後に入るので、S4 の直し 1 の後になる。S2 と S4 は順を気にせず並べて進められる。S2 の間、`escapePressed` は手書きのまま残り、動きは今と同じである。S6 の重さは出来事 1 つ分増える（`escapePressed` は 9 つのステートマシンに升と exit を持つ、段の出来事である）。
+- 取らなかった案: S4 に `escapePressed` を持たせる案は、S4 が S2 のファイル（`screen-surfaces.ts`）を直すことになり、並べた 2 本がぶつかる。直し 1 だけを小さい PR で先に出す案は、直し 1 が生成した型を変えて手書きの 4 つの関数と読む所を同時に直させるので、S4 の半分を前へ出すことになり、PR が 1 本増える。
 
 ⭐ `guideCursorEntryPressed` は既に根の升を持つ。今の手書きは `on` のときに `dualCursor` も `null` にするが、下の 1 の後は `on` を出れば値が消えるので、根の値を書く関数は `guideCursorMode` だけを書く。
 
@@ -221,23 +228,28 @@
 **手で書く物（S4）**:
 
 - 運ぶ値を組む関数 `dualCursorModeStateMachine.on` —— 前の状態と出来事を受け、`dualCursorEntryPressed` では `{ cursorADate: date, cursorBDate: date }`、`dualCursorPlaced` では前の状態の `on` が運ぶ `dualCursor` の、前の子が `placingCursorA` なら `cursorADate`、`placingCursorB` なら `cursorBDate` を、出来事の `date` に替えた値を返す。今の `values.dualCursor ?? { … }` の逃げ道は要らない —— `on` は必ず `dualCursor` を運ぶ。
+- 手で書いた型 `ScreenValuesStateCarried` の `dualCursor`（`screen-values.ts:117`、今は `DualCursorDates | null`）を `DualCursorDates` に狭める（Reviewer の M12）。狭めて初めて、`on` が `dualCursor: null` を運ぶ形が型の上で作れなくなる。
 - 根の値を書く関数 `dualCursorEntryPressed` —— `{ guideCursorMode: 'none' }` を返す。`guideCursorEntryPressed` の関数は `dualCursor` を書かない。
-- `session-readings.ts`（`UF-292`。責務の欄が既に「デュアルカーソル」を持つので、仕様の行は直さない）に `dualCursorDatesIn(session): DualCursorDates | null` を足す。`currentDualCursorModeState` が `on` なら運ぶ `dualCursor`、`off` なら `null` を返す。`dualCursorFollowingIn` の隣に置く。
+- `session-readings.ts`（`UF-292`。責務の欄が既に「デュアルカーソル」を持つので、仕様の行は直さない）に `dualCursorDatesIn(session): DualCursorDates | null` を足す。`currentDualCursorModeState` が `on` なら運ぶ `dualCursor` を写さず同じ参照で、`off` なら `null` を返す —— `drawn-picture-hold.ts:132` が `a.dualCursor === b.dualCursor` で絵を使い回すかを決めるので、写しを返すと毎回描き直す（Reviewer の L13）。`dualCursorFollowingIn` の隣に置く。
 
 **表 T-064 の `PI-39`（`docs/spec/_source/published-entries.json`。S4 が同じコミットで直す）**:
 - `ScreenSession` の注「⭐ 画面の値の領域の根は、文書に保存しない読む人の 4 つの値 —— `themePreference` ・ `guideCursorMode` ・ `dualCursor` ・ `propertyPanelWidth` —— を運ぶ（…）」を、「⭐ 画面の値の領域は、文書に保存しない読む人の 4 つの値 —— `themePreference` ・ `guideCursorMode` ・ `dualCursor` ・ `propertyPanelWidth` —— を運ぶ（`dualCursor` は `dualCursorModeStateMachine.on` が運び、ほかの 3 つは根が運ぶ。…以下今のまま）」にする。⛔ の文（4 つとも書かない）は変えない。
 - `dualCursorFollowingIn` の後に、名 `dualCursorDatesIn`、注「デュアルカーソルが置いた 2 つの日付（`_assets/tbl-settings.md` の `S-65`）、切っていれば `null`」「⭐ `SingleHtmlShell` と `ScreenRenderer` が読むために公開した（CR-928）」を足す。
 
-**外の部品が読む所（S4 が同じコミットで `dualCursorDatesIn` に替える）**: コードは 3 か所 —— `src/framework/single-html-shell/export-scene.ts:146`、`src/framework/single-html-shell/frame-run.ts:475`、`src/adapter/screen-renderer/tooltips.ts:670`。型の参照は `export-scene.ts:58`・`:68` の 2 つ（`ScreenSession['screen']['dualCursor']` を `DualCursorDates | null` にする）。試験は 3 ファイル 6 か所 —— `tests/contract/dfc-295-entering-the-dual-cursor-drops-the-arm.test.ts:201`・`:270`・`:375`、`tests/integration/cr-572-viewer-values-stay-off-the-document.test.ts:553`・`:562`、`tests/unit/uf-241-export-scene.test.ts:56`。期待する値は変えず、値の置き場所だけを替える。
+**外の部品が読む所（S4 が同じコミットで `dualCursorDatesIn` に替える）**: コードは 3 か所 —— `src/framework/single-html-shell/export-scene.ts:146`、`src/framework/single-html-shell/frame-run.ts:475`、`src/adapter/screen-renderer/tooltips.ts:670`。型の参照は `export-scene.ts:58`・`:68` の 2 つ（`ScreenSession['screen']['dualCursor']` を `DualCursorDates | null` にする）。試験は 7 ファイル 10 か所 —— `tests/contract/dfc-295-entering-the-dual-cursor-drops-the-arm.test.ts:201`・`:270`・`:375`、`tests/integration/cr-572-viewer-values-stay-off-the-document.test.ts:553`・`:562`、`tests/unit/uf-241-export-scene.test.ts:56`、`tests/unit/cr-550-dual-cursor-readout.test.ts:169`〜`:170`、`tests/unit/cr-850-stage.ts:447`〜`:448`（この 2 つは日付を `on` の運ぶ値へ移す）、`tests/unit/uf-235-input-reception.test.ts:66`、`tests/unit/uf-236-input-context-collection.test.ts:63`（この 2 つは `{ kind: 'on', child }` に `dualCursor` を足す。`Loose` の型なので型の検査は止めない）（Reviewer の M11）。期待する値は変えず、値の置き場所だけを替える。
 ⭐ 文書に保存しない値の試験（`cr-572-the-file-holds-tables-t-202-and-t-203-only` の 98 行、`cr-572-viewer-values-stay-off-the-document` の 354 行・577 行）は、ファイルに `dualCursor` の鍵が無いことを見ており、直さない。表 T-206 の `S-65`（`_assets/tbl-settings.md`）と `DC-7` の文「`dualCursor` を `null` へ戻す」も直さない —— `<machine>.<carry>` は運ばない状態で `null` を読む（原稿の `xGuardLanguage`）ので、値の意味は同じである。
 
 **選んだ理由**: 根の升を足して升の動きを写す案は、根の升が 5 つ（`dualCursorEntryPressed` の 2 つ、`dualCursorPlaced` の 2 つ、`escapePressed` の 1 つ）と、`guideCursorEntryPressed` の書き足しが要り、`on` を出る 3 つの道（`DC-7` の「どの出方でも」）を根の側にもう一度書くことになる（`R4`）。運ぶ値へ移す案は、外の部品の読む所 3 か所と試験 6 か所を替えるが、「`on` なのに `dualCursor` が無い」「`off` なのに日付が残る」形が型の上で作れなくなり、P1 の比べで食い違った 128 件（`dualCursorEntryPressed` 126 件・`dualCursorPlaced` 2 件）の元が消える。動きと、保存するデータの形は変わらない —— `dualCursor` は今も文書にも保存の場所にも書かない（`session-effects.ts:197`〜`:200` の 4 つの手は何もしない）。
+
+**契約試験の見本（Reviewer の M9）**: 直し 1 の後、`tests/contract/state-machine-screen-values.contract.test.ts` は `STATE_CARRIED_VARIANTS`（179 行）に `dualCursor` の見本が無いので、読み込みで落ちる（`no sample for carried value dualCursor`）。表 T-285 の `RA-6` に従い、見本は S4 を書かない席（S4 の Verifier か、コーディネーターが割る別の席）が、仕様（表 T-206 の `S-65`）だけを読んで足す。足すのは S4 の枝の、直し 1 より前の commit とし、見本だけを先に足しても今の試験が通ることを、足す席が走らせて確かめる。見本の例: `dualCursor: [{ cursorADate: '2026-03-02', cursorBDate: '2026-03-05' }]`。
+
+**`helpEntryPressed` の確かめ（S1。Reviewer の L12）**: 今の試験はどれも `helpLanguage` と `screenLanguage` が同じ値で始まるので、根の升を足しても足さなくても答えが同じになる。S1 の前と後を比べる試験の状態に、`helpLanguage` と `screenLanguage` が違い、ヘルプが `hidden` の組を入れる。
 
 **前と後を比べる試験（S4）**: 手書きの `values.dualCursor` と、表の `dualCursorDatesIn` を突き合わせて比べる。`dualCursorPlaced` の 2 件は、手書きが `on` で `dualCursor` が `null` の形（今の型では作れるが、どの出来事の列でも届かない）から来る。比べる状態の組からその形を外してよい —— 外した組の数を試験の名に書く。
 
 ### 5.4 P1 が決めてよいこと（仕様は縛らない）
 
-- 移す途中（S1〜S5 のあいだと、A1〜A4・F1 が 1 つずつ移るあいだ）は、`SF-12` の「要る名に関数が無ければ型の検査で止める」を、表で動かす出来事が要る名だけに当ててよい。1 つの出来事を表で動かすと、その出来事が升を持つ全部のステートマシンが表で動く（例: S2 が `escapePressed` を移すと、ウィンドウの exit の `letDelayDiagnosisReportScheduleFilterGo` も表が出す）。その出来事が要る関数は、出来事を受け持つ PR が書く。S6 と各領域の最後の PR で、型の検査を領域の全部に当てる。
+- 移す途中（S1〜S5 のあいだと、A1〜A4・F1 が 1 つずつ移るあいだ）は、`SF-12` の「要る名に関数が無ければ型の検査で止める」を、表で動かす出来事が要る名だけに当ててよい。1 つの出来事を表で動かすと、その出来事が升を持つ全部のステートマシンが表で動く（例: S6 が `escapePressed` を移すと、ウィンドウの exit の `letDelayDiagnosisReportScheduleFilterGo` も表が出す。`escapePressed` を S6 が持つ理由は 5.5 節の「順の決め」）。その出来事が要る関数は、出来事を受け持つ PR が書く。S6 と各領域の最後の PR で、型の検査を領域の全部に当てる。
 
 - 遷移表の定数の形（配列か、出来事 → ステートマシン → 升の索引か）と、生成器の名簿 `TRANSITIONS_READ` の持ち方。`JDG-139` を守る限り、名簿を手で書かずに「ユニットの手書きの部分が定数の名を読むか」で決めてもよい。後の PR が名簿の同じ行の並びを直さずに済む形を勧める（並べて走る PR のぶつかりを減らす）。
 - ガードの判定の呼び方のそろえ方（設計の案は、今の判定の表を変えずに `(values, event)` で呼ぶ包みを足す形を勧める）。
@@ -285,8 +297,8 @@
 | 1 と並べる | S0（画面の値の手書きを 5 つのファイルへ動かす。5.3 節の文を足す） | 本 CR の draft | Sonnet |
 | 1 の続き | P1 が 5.6 節（共通の関数を `StepByTable` へ移す）を当てる。T1・A1〜A4・S0 は、その後の頭に積み直す | — | — |
 | 2（P1 の枝の上に積む） | T1（木）・A1（選択）・A2（操作の記録と欄の編集）・A3（AI の接続）・S1（窓）・S3（下書き）・S5（表示と好み） | P1（S1〜S5 は S0 も） | Sonnet |
-| 2 | S2（面とパネル）・S4（構えとカーソル） | P1・S0 | Opus |
-| 3 | S6（画面の値の仕上げ） | S1〜S5 | Opus |
+| 2 | S2（面とパネル。`escapePressed` は S6 へ）・S4（構えとカーソル） | P1・S0 | Opus |
+| 3 | S6（画面の値の仕上げと `escapePressed`） | S1〜S5 | Opus |
 | 5 回目の積みの後 | A4（通知）・F1（ファイルの流れ） | P1、PR 218 | A4 Sonnet・F1 Opus |
 
 ---
@@ -509,4 +521,11 @@ npm run test
 | L5 ADR の前の決め・「束」・`RA-8` | ADR の文に前の決めと「束」の中身（`develop` への 1 回の push、GT-2 を 1 回通す単位）を書き、`RA-8` に足すときと移すときの違いを書いた |
 | L6 EARS の形 | 4 節の `SF-14` を `When`、`SF-18` を `When` にした |
 | L7 `cellOf` | `transitionCellOf` にした（5.2） |
-
+| H3（3 回目）`escapePressed` と直し 1 の順 | 5.5 節に「順の決め」を書いた。`escapePressed` を表で動かす持ち分を S2 から S6 へ移し、S2 と S4 を並べて進められるようにした |
+| M9 契約試験の見本 | 5.5 節に、`RA-6` に従って S4 を書かない席が、直し 1 より前の commit で見本を足す、と書いた |
+| M10 `ScreenSession` の注の「根の 4 つの値」 | 5.5 節の「表 T-064 の `PI-39`」に、直す文を字のまま置いた |
+| M11 直す試験 | 5.5 節の並べを 7 ファイル 10 か所にした |
+| M12 手で書いた型 | 5.5 節の手で書く物に、`screen-values.ts:117` を `DualCursorDates` に狭める、を足した |
+| L12 `helpEntryPressed` の確かめ | 5.5 節に、S1 の比べに `helpLanguage` と `screenLanguage` が違う組を入れる、と書いた |
+| L13 同じ参照 | 5.5 節の `dualCursorDatesIn` に「写さず同じ参照で返す」と理由を書いた |
+| L14 EARS の 2 つの要求 | 4 節の `SF-15` と `SF-17` を、それぞれ 2 つの文に分けた |
