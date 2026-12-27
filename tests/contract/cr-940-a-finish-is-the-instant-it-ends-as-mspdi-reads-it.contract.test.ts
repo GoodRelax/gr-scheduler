@@ -13,17 +13,19 @@ import type { FieldCommit, ScreenView, ScreenViewReadings } from '../../src/adap
 import { dateTimeText, shownDateTimesOf } from '../../src/adapter/screen-renderer/table-window'
 import { taskFields } from '../../src/adapter/screen-renderer/task-fields'
 import { tooltipsFromScreenView } from '../../src/adapter/screen-renderer/tooltips'
+import { delayDiagnosisReportFileNameOf, delayReportTableRows } from '../../src/adapter/screen-renderer/delay-diagnosis-report'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { SETTINGS_CONSTANTS, SETTINGS_DEFAULTS, type DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
 import { dateTextOf, dayOf, finishSideDayOf } from '../../src/entity/document-model/schedule/calendar-day'
-import type { ScheduleData, Task } from '../../src/entity/document-model/schedule/schedule'
+import { diagnoseDelay, searchRowsOf, workingCalendarOf, type ScheduleData, type Task } from '../../src/entity/document-model/schedule/schedule'
+import { itemAtPointer } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
 import { actualLastDay } from '../../src/entity/document-model/schedule/working-calendar'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { emptyScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { editDocument, type DocumentCommand, type SettingsLimits } from '../../src/use-case/edit-document/edit-document'
-import { pointAnswering, scanGrabAreas } from '../unit/cr-430-bench'
+import { pointAnswering, scanGrabAreas, sizesOrSeam } from '../unit/cr-430-bench'
 import { actualBox, dayUnder, drawnTask, frameOf, planBox, xOfDay } from '../unit/cr-430-stage'
-import { asDocument, restoreAnimationFrames, stage, taskRow, type Stage } from '../unit/cr-646-stage'
+import { asDocument, documentObject, restoreAnimationFrames, rowIdOf, stage, taskRow, type Stage } from '../unit/cr-646-stage'
 
 afterEach(() => restoreAnimationFrames())
 
@@ -36,6 +38,7 @@ const ENTERED = '2027-01-08'
 const DESIGN = 1
 const BUILD = 2
 const SHIP = 3
+const KICKOFF = 5
 
 // Why: the three documents of the Examples table: a normal one, and two that hold the day's end as 00:00:00.
 interface Kind {
@@ -286,6 +289,7 @@ function heldMidnightDocument(): Document {
     tasks: [
       taskRow(DESIGN, { name: 'Design', start: '2027-01-04T00:00:00', finish: '2027-01-09T00:00:00' }),
       taskRow(BUILD, { name: 'Build', start: '2027-01-04T00:00:00', finish: '2027-01-12T00:00:00', actualStart: '2027-01-04T00:00:00', actualFinish: '2027-01-09T00:00:00' }),
+      taskRow(KICKOFF, { name: 'Kickoff', start: '2027-01-08T08:00:00', finish: '2027-01-08T17:00:00' }),
     ],
     project: { startDate: '2027-01-01T00:00:00', defaultStartTime: '08:00:00', defaultFinishTime: '17:00:00', statusDate: '2027-01-09T00:00:00' },
     scheduleData: { scheduleDataTimeZone: { utcOffset: '+09:00' } },
@@ -339,11 +343,37 @@ describe('Scenario: Every reader answers the last day of a finish held as next-d
     expect(panelStatusDate(heldMidnightDocument())).toBe(ENTERED)
   })
 
-  it('a slope of 3 plus 2 calendar days on "Design" is refused, as on a task from 2027-01-04T08:00:00 to 2027-01-08T17:00:00', () => {
-    const slope: DocumentCommand = { type: 'editTask', taskUid: DESIGN, set: { grs: { startSlopeCalendarDays: 3, finishSlopeCalendarDays: 2 } } } as DocumentCommand
+  // Why: "Build" is finished with no finding, so the report holds no row of "Build"; the row of "Design" shows the same reading.
+  it('the delay diagnosis report shows 2027-01-08 as the status date and as the last day of "Design"; the Search Window shows 2027-01-08 as the actual finish of "Build"', () => {
+    const document = heldMidnightDocument()
+    const report = diagnoseDelay(document, workingCalendarOf(document.scheduleData))
+    expect(delayDiagnosisReportFileNameOf('plan', report.statusDate)).toContain('2027-01-08')
+    const rows = delayReportTableRows(report, document.scheduleData, document.documentSettings as DocumentSettings, { word: '', isAsShown: false, language: 'en' })
+    const design = rows.find((one) => one.key === DESIGN)
+    if (design === undefined) throw new Error('premise: the report holds a row of "Design"')
+    const texts = design.cells.map((one) => one.text).join(' ')
+    expect(texts).toContain('2027/01/04 - 2027/01/08')
+    expect(texts).not.toContain('2027/01/09')
+    const build = searchRowsOf(document.scheduleData, '').taskRows.find((one) => one.taskUid === BUILD)
+    expect(dateTimeText(build?.actualFinish, shownDateTimesOf(document.scheduleData, TOOLTIP_SETTINGS), 'finish')).toBe('2027/01/08')
+  })
+
+  it('the delay search reads the status date as 2027-01-08: "Kickoff", which starts on 2027-01-08, is not late', () => {
+    const kickoff = searchRowsOf(heldMidnightDocument().scheduleData, '').taskRows.find((one) => one.taskUid === KICKOFF)
+    expect(kickoff?.progressMarker).toBe('PM-1a')
+  })
+
+  it('the calendar-day span that IV-12 measures for "Design" is 4 days: 3 plus 2 is refused, 2 plus 2 is accepted, as on 08:00 to 17:00', () => {
+    const slopes = (start: number, finish: number): DocumentCommand =>
+      ({ type: 'editTask', taskUid: DESIGN, set: { grs: { startSlopeCalendarDays: start, finishSlopeCalendarDays: finish } } }) as DocumentCommand
     const normal = applied(heldMidnightDocument(), [{ type: 'editTask', taskUid: DESIGN, set: { start: '2027-01-04T08:00:00', finish: '2027-01-08T17:00:00' } } as DocumentCommand])
-    expect(editDocument(normal, slope, LIMITS, 'Task group').ok, 'premise: the same slope on 08:00 to 17:00 is refused').toBe(false)
-    expect(editDocument(heldMidnightDocument(), slope, LIMITS, 'Task group').ok).toBe(false)
+    expect(editDocument(normal, slopes(3, 2), LIMITS, 'Task group').ok, 'premise: 3 plus 2 on 08:00 to 17:00 is refused').toBe(false)
+    expect(editDocument(normal, slopes(2, 2), LIMITS, 'Task group').ok, 'premise: 2 plus 2 on 08:00 to 17:00 is accepted').toBe(true)
+    const refused = editDocument(heldMidnightDocument(), slopes(3, 2), LIMITS, 'Task group')
+    expect(refused.ok).toBe(false)
+    expect(JSON.stringify(refused)).toContain('IV-12')
+    expect(JSON.stringify(refused)).toContain('a plan of 4')
+    expect(editDocument(heldMidnightDocument(), slopes(2, 2), LIMITS, 'Task group').ok).toBe(true)
   })
 
   it('the person drags the body of "Design" by 2 days: "Design" ends on the column of 2027-01-10 and keeps 5 days', () => {
@@ -359,60 +389,106 @@ describe('Scenario: Every reader answers the last day of a finish held as next-d
 })
 
 // Why: the start-side columns of a milestone are read on the finish side (WT-5), so a milestone held as next-day
-// 00:00:00 in a 00:00:00 document stands on its day wherever GRS reads it (CR-940, the review of 2026-12-27).
+// 00:00:00 in a 00:00:00 document stands on its day wherever GRS reads it.
+const GATE = 3
+const TEST = 4
+
 /** @purity pure */
-function midnightMilestoneDocument(): Document {
-  return asDocument({
+function gateDocument(isGateHidden = false): Document {
+  const held = documentObject({
     tasks: [
-      taskRow(DESIGN, { name: 'Design', start: '2027-01-04T00:00:00', finish: '2027-01-07T00:00:00' }),
-      taskRow(SHIP, { name: 'Ship', start: '2027-01-09T00:00:00', finish: '2027-01-09T00:00:00', milestone: true }),
+      taskRow(BUILD, { name: 'Build', start: '2027-01-04T00:00:00', finish: '2027-01-07T00:00:00' }),
+      taskRow(GATE, { name: 'Gate', start: '2027-01-09T00:00:00', finish: '2027-01-09T00:00:00', milestone: true }),
+      taskRow(TEST, { name: 'Test', start: '2027-01-11T00:00:00', finish: '2027-01-13T00:00:00', predecessorLinks: [{ predecessorUid: GATE, type: 1 }] }),
     ],
     project: { startDate: '2027-01-01T00:00:00', defaultStartTime: '00:00:00', defaultFinishTime: '00:00:00' },
     scheduleData: { scheduleDataTimeZone: { utcOffset: '+09:00' } },
-    settings: { isTimeOfDayVisible: false, scrollPosition: JANUARY_SCROLL },
+    settings: { isTimeOfDayVisible: false, scrollPosition: { ...JANUARY_SCROLL, topEdgeTaskGroupId: rowIdOf(0) } },
   })
+  // Why: the task group of "Gate" under the one of "Build", hidden, so the line from "Gate" ends at its far end (EL-20).
+  if (isGateHidden) held['scheduleData'].taskGroups[1] = { ...held['scheduleData'].taskGroups[1], parentTaskGroupId: rowIdOf(0), siblingIndex: 0, showMode: 'hidden' }
+  return held as unknown as Document
 }
 
-describe('Scenario: A milestone held as next-day 00:00:00 stands on its day in a 00:00:00 document (WT-5, IMPS-766)', () => {
-  it('the diamond of "Ship" (2027-01-09T00:00:00) stands at the left edge of 2027-01-08 and the panel shows 2027-01-08', () => {
-    const document = midnightMilestoneDocument()
-    const built = stage(document)
-    expect(daysAround(built, markerX(built, SHIP))).toEqual(LEFT_EDGE_OF_ENTERED)
-    expect(panelText(document, SHIP, 'start')).toBe(ENTERED)
+/** @purity non-pure */
+function lineFromGate(built: Stage) {
+  const line = frameOf(built.loop).geometry.dependencies.find((one) => one.predecessorUid === GATE && one.successorUid === TEST)
+  if (line === undefined) throw new Error('premise: the line from "Gate" to "Test" is drawn')
+  return line
+}
+
+describe('Scenario: A milestone held as next-day 00:00:00 stands on its day everywhere (IMPS-766, WT-5)', () => {
+  it('the diamond of "Gate" stands at the left edge of 2027-01-08', () => {
+    const built = stage(gateDocument())
+    expect(daysAround(built, markerX(built, GATE))).toEqual(LEFT_EDGE_OF_ENTERED)
   })
 
-  it('aligning "Design" by its start to "Ship" starts "Design" on 2027-01-08 (SL-7b)', () => {
-    const built = stage(midnightMilestoneDocument())
-    const after = applied(built.loop.document(), alignWrites(contextOf(built, undefined, [DESIGN, SHIP]), true))
-    const design = taskIn(after, DESIGN)
-    expect(design.start).toBe('2027-01-08T00:00:00')
-    expect(shownDay(design.finish, finishSideDayOf)).toBe('2027-01-10')
+  // Why: the panel holds one date entrance for a milestone, on its start column (CR-606); the finish is the same instant.
+  it('the Properties Panel shows 2027-01-08 as the day of "Gate", which is its start and its finish', () => {
+    expect(panelText(gateDocument(), GATE, 'start')).toBe(ENTERED)
+    expect(shownDay(taskIn(gateDocument(), GATE).finish, finishSideDayOf)).toBe(ENTERED)
   })
 
-  it('aligning "Design" by its finish to "Ship" ends "Design" on 2027-01-08 (SL-7b)', () => {
-    const built = stage(midnightMilestoneDocument())
-    const after = applied(built.loop.document(), alignWrites(contextOf(built, undefined, [DESIGN, SHIP]), false))
-    const design = taskIn(after, DESIGN)
-    expect(design.finish).toBe('2027-01-09T00:00:00')
-    expect(design.start).toBe('2027-01-06T00:00:00')
+  it('the dependency line from "Gate" leaves at the day of 2027-01-08', () => {
+    const built = stage(gateDocument())
+    const leaving = lineFromGate(built).points[0]
+    if (leaving === undefined) throw new Error('premise: the line has points')
+    expect(dayUnder(built.loop, leaving.x)).toBe(ENTERED)
   })
 
-  it('the person drags the body of "Ship" by 2 days with the time of day shown: "Ship" lands on 2027-01-10 (IMPS-1653)', () => {
-    const shown = asDocument({
-      ...{ tasks: [taskRow(SHIP, { name: 'Ship', start: '2027-01-09T00:00:00', finish: '2027-01-09T00:00:00', milestone: true })] },
-      project: { startDate: '2027-01-01T00:00:00', defaultStartTime: '00:00:00', defaultFinishTime: '00:00:00' },
-      scheduleData: { scheduleDataTimeZone: { utcOffset: '+09:00' } },
-      settings: { isTimeOfDayVisible: true, scrollPosition: JANUARY_SCROLL },
-    })
-    const built = stage(shown)
-    const x = markerX(built, SHIP)
-    const frame = frameOf(built.loop)
-    const from = pointAnswering(scanGrabAreas(frame.geometry, SHIP, frame.taskGroupLanes), 'GA-15')
-    built.drag(x, from.y, x + 2 * frame.pxPerDay, from.y)
-    const ship = taskIn(built.loop.document(), SHIP)
-    expect([ship.start, ship.finish]).toEqual(['2027-01-11T00:00:00', '2027-01-11T00:00:00'])
+  it('the dependency line from "Gate" ends at the day of 2027-01-08 also while the task group of "Gate" is hidden under its parent (EL-20)', () => {
+    const built = stage(gateDocument(true))
+    const far = lineFromGate(built).continuation?.far
+    if (far === undefined) throw new Error('premise: the line from the hidden "Gate" has a far end')
+    expect(dayUnder(built.loop, far.middleX)).toBe(ENTERED)
+  })
+
+  it('the person aligns "Build" to "Gate" by start: "Build" starts on 2027-01-08 (SL-7b)', () => {
+    const built = stage(gateDocument())
+    const after = applied(built.loop.document(), alignWrites(contextOf(built, undefined, [BUILD, GATE]), true))
+    const build = taskIn(after, BUILD)
+    expect(build.start).toBe('2027-01-08T00:00:00')
+    expect(shownDay(build.finish, finishSideDayOf)).toBe('2027-01-10')
+  })
+
+  it('the person aligns "Build" to "Gate" by finish: "Build" ends on 2027-01-08 (SL-7b)', () => {
+    const built = stage(gateDocument())
+    const after = applied(built.loop.document(), alignWrites(contextOf(built, undefined, [BUILD, GATE]), false))
+    const build = taskIn(after, BUILD)
+    expect([build.start, build.finish]).toEqual(['2027-01-06T00:00:00', '2027-01-09T00:00:00'])
+  })
+
+  it('the person drags the body of "Gate" by 2 days with the time of day shown: "Gate" lands on 2027-01-10 (IMPS-1653)', () => {
+    const shown = gateDocument() as unknown as { documentSettings: Record<string, unknown> }
+    shown.documentSettings = { ...shown.documentSettings, isTimeOfDayVisible: true }
+    const built = stage(shown as unknown as Document)
+    const grab = grabPointOnHalf(built, GATE, 'right')
+    built.drag(grab.x, grab.y, grab.x + 2 * frameOf(built.loop).pxPerDay, grab.y)
+    const gate = taskIn(built.loop.document(), GATE)
+    expect([gate.start, gate.finish]).toEqual(['2027-01-11T00:00:00', '2027-01-11T00:00:00'])
   })
 })
+
+// Why: the body grab (GA-15) of a milestone, on the left or the right half of its diamond, middlemost on that half.
+/** @purity non-pure */
+function grabPointOnHalf(built: Stage, uid: number, half: 'left' | 'right'): { readonly x: number; readonly y: number } {
+  const center = markerX(built, uid)
+  const geometry = frameOf(built.loop).geometry
+  const figure = drawnTask(built.loop, uid).milestoneFigure
+  const ys = figure !== null && 'points' in figure ? figure.points.map((one) => one.y) : []
+  const middleY = (Math.min(...ys) + Math.max(...ys)) / 2
+  const hits: { x: number; y: number }[] = []
+  for (let y = Math.min(...ys); y <= Math.max(...ys); y += 0.5) {
+    for (let x = center - 20; x <= center + 20; x += 0.5) {
+      if ((half === 'left' ? x >= center : x <= center)) continue
+      const hit = itemAtPointer(geometry, x, y, sizesOrSeam())
+      if (hit !== null && hit.grab === 'GA-15' && hit.item.kind === 'task' && hit.item.taskUid === uid) hits.push({ x, y })
+    }
+  }
+  if (hits.length === 0) throw new Error(`premise: the ${half} half of the diamond answers with GA-15`)
+  const mx = hits.reduce((sum, one) => sum + one.x, 0) / hits.length
+  return hits.reduce((best, one) => ((one.x - mx) ** 2 + (one.y - middleY) ** 2 < (best.x - mx) ** 2 + (best.y - middleY) ** 2 ? one : best))
+}
 
 // Why: the source lines that turn a column into a day by its date text (dayOf) or show its date (dateText).
 // A finish-side column (WT-2, WT-4) and a start-side column of a milestone (WT-5) are read with dayOnSideOf,
@@ -509,11 +585,8 @@ describe('Scenario Outline: A milestone dragged into a day column lands on that 
     for (const half of ['left', 'right'] as const) {
       it(`defaultFinishTime ${kind.finishTime}, the ${half} half grabbed, let go in the column of 2027-01-08: the milestone's day is 2027-01-08`, () => {
         const built = stage(documentOf(kind))
-        const center = markerX(built, SHIP)
-        const frame = frameOf(built.loop)
-        const from = pointAnswering(scanGrabAreas(frame.geometry, SHIP, frame.taskGroupLanes), 'GA-15')
-        const grabX = half === 'left' ? center - 3 : center + 3
-        built.drag(grabX, from.y, xOfDay(built.loop, ENTERED), from.y)
+        const grab = grabPointOnHalf(built, SHIP, half)
+        built.drag(grab.x, grab.y, xOfDay(built.loop, ENTERED), grab.y)
         const ship = taskIn(built.loop.document(), SHIP)
         expect([ship.start, ship.finish]).toEqual([kind.written, kind.written])
         expect(shownDay(ship.start, finishSideDayOf)).toBe(ENTERED)
