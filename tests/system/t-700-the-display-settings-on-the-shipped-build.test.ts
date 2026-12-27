@@ -110,13 +110,16 @@ test('IMPS-1224: doubling the display scale doubles the T-252 dimensions it name
 test('IMPS-1225: pressing IC-105 and IC-104 rewrites no stored dimension and no S-76', async ({ page }) => {
   await opened(page)
   await documentWithTask(page, 'Basic design')
-  await setDisplay(page, { verticalZoom: { ratio: 1.3, automaticallyShownDepth: 1 } })
+  // Why: Agent API 2.0.0 moves the vertical ratio by verticalZoomTo (CM-119), not by editDocumentSettings.
+  await applied(page, [{ type: 'verticalZoomTo', targetRatio: 1.3 }], 'the vertical ratio is 1.3')
+  await settle(page)
   const stored = (settings: Record<string, any>) => ({
     dayWidthPx: settings['dayWidthPx'],
     verticalZoom: settings['verticalZoom']?.['ratio'],
     taskGroupPanelWidthPx: settings['taskGroupPanelWidthPx'],
   })
   const before = (await readDocument(page)).documentSettings
+  expect(before['verticalZoom']?.['ratio'], 'premise: S-76 is not the default').toBe(1.3)
   await press(page, 'IC-105')
   await press(page, 'IC-105')
   const raised = (await readDocument(page)).documentSettings

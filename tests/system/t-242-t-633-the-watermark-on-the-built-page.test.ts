@@ -22,9 +22,12 @@ const markTexts = (page: Page): Promise<readonly string[]> =>
 const exportedSvg = (page: Page): Promise<string> =>
   page.evaluate(async () => {
     const api = (window as unknown as { grSchedulerAgentApi: { exportSvg(): unknown } }).grSchedulerAgentApi
-    const made = (await api.exportSvg()) as Record<string, unknown>
-    return String(made['value'] ?? made['svg'] ?? made['text'] ?? '')
+    const made = (await api.exportSvg()) as { isAccepted: boolean; exportedContent?: string }
+    return made.isAccepted ? String(made.exportedContent ?? '') : ''
   })
+
+// Why: IX-18 writes the build time into the picture's <metadata>, a UTC stamp that is not the watermark, so the watermark is looked for outside it.
+const withoutBuildTime = (svg: string): string => svg.replace(/<metadata>[\s\S]*?<\/metadata>/, '')
 
 const unlockWith = async (page: Page, password: string): Promise<void> => {
   await press(page, 'IC-41')
@@ -73,11 +76,12 @@ test('WM-2: the exported picture carries the watermark while it is shown, and no
   const stamp = (await markTexts(page))[0] ?? ''
   expect(STAMP.test(stamp), 'premise: the screen shows the stamp').toBe(true)
   expect(shown).toContain(DEFAULT_NAME + ' ')
-  expect(shown).toMatch(/data-role="Watermark"|\d{4}-\d\d-\d\dT\d{2}:\d{2}:\d{2}Z/)
+  expect(withoutBuildTime(shown)).toMatch(/data-role="Watermark"|\d{4}-\d\d-\d\dT\d{2}:\d{2}:\d{2}Z/)
   await unlockWith(page, DEFAULT_PASSWORD)
   const hidden = await exportedSvg(page)
   expect(hidden.length, 'premise: the picture is exported').toBeGreaterThan(0)
-  expect(hidden).not.toMatch(/\d{4}-\d\d-\d\dT\d{2}:\d{2}:\d{2}Z/)
+  expect(hidden, 'premise: IX-18 writes the build time').toContain('grs-built-at')
+  expect(withoutBuildTime(hidden)).not.toMatch(/\d{4}-\d\d-\d\dT\d{2}:\d{2}:\d{2}Z/)
   expect(hidden).not.toContain('data-role="Watermark"')
 })
 

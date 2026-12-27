@@ -312,7 +312,7 @@ test(`CF-1: ${SOLVE_BEFORE_DRAWING}`, async ({ page }) => {
   expect(onHue.length, 'precondition: plan bars were drawn in the new hue').toBeGreaterThan(0)
   for (const rgb of onHue) expect(farthestChannel(rgb, solved), `a frame drew S-155 as ${rgb.join(',')} instead of the solved color`).toBeLessThanOrEqual(0.75)
   // Step: CF-1 -- the exported picture uses the same solve
-  const svg: string = await page.evaluate(() => (window as any).grSchedulerAgentApi.exportSvg().value)
+  const svg: string = await page.evaluate(() => (window as any).grSchedulerAgentApi.exportSvg().exportedContent)
   const exported = ofThemeRow(
     [...svg.matchAll(/<[a-z]+ [^>]*data-figure="(task-\d+-plan)"[^>]*>/g)].map((m) => [m[1] ?? '', /fill="([^"]+)"/.exec(m[0])?.[1] ?? ''] as [string, string]),
   ).filter((fill) => fill.startsWith('hsl') || fill.startsWith('#'))

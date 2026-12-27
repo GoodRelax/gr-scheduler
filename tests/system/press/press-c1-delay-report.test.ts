@@ -451,7 +451,7 @@ test('DFC-1481: the report is a window with the summary over the task table, and
   if (target !== '') await jumpTo(target)
   const after = await boxOf(`[data-figure="task-${target}-plan"], [data-figure="task-${target}-marker"]`)
   const ring = await boxOf('[data-role="Jump Landing Ring"]')
-  const chosen = await page.evaluate(() => JSON.stringify(((window as any).grSchedulerAgentApi?.readSelection()?.items ?? []).map((one: Record<string, unknown>) => one['uid'])))
+  const chosen = await page.evaluate(() => JSON.stringify(((window as any).grSchedulerAgentApi?.readSelection()?.selectedItems ?? []).map((one: Record<string, unknown>) => one['taskUid'])))
   measured(`table ${layout.table}; summary above the table ${layout.summaryAbove} ("${layout.summaryText}"); IC-108 ${layout.copy}, IC-140 ${layout.write}; jumped to the last row's uid ${target}: drawn before ${before !== null}, after ${after !== null}; ring ${ring !== null}; selection ${chosen}`)
   expect(layout.table).toBe(true)
   expect(layout.summaryAbove).toBe(true)

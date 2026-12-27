@@ -242,7 +242,7 @@ test.describe('CR-786: overlapping boxes come to the front, and a snapped tip is
   }
 
   const selectedIds = async (page: Page): Promise<string[]> =>
-    page.evaluate(() => (window as any).grSchedulerAgentApi.readSelection().items.map((one: { id: string }) => one.id))
+    page.evaluate(() => (window as any).grSchedulerAgentApi.readSelection().selectedItems.map((one: { commentBoxId?: string; highlightBoxId?: string }) => one.commentBoxId ?? one.highlightBoxId))
 
   test('CR-786 #2: [Bring to Front] (PR-48 / PR-49) moves the box last, and a press on the overlap takes it', async ({ page }) => {
     await launch(page)
@@ -519,7 +519,7 @@ test.describe('CR-788: the assignee field is a checkbox list and the first check
     expect(written.isAccepted, 'premise: MSPDI is written').toBe(true)
     await page.evaluate((text) => {
       ;(window as unknown as { __grsNextOpen: unknown }).__grsNextOpen = { name: 'roundtrip.xml', text }
-    }, written.value as string)
+    }, written.exportedContent as string)
     await press(page, 'IC-1')
     for (let i = 0; i < 3; i += 1) {
       if ((await page.locator('[data-role="Open As Dialog"] [data-icon="IC-71"]').count()) > 0) await press(page, 'IC-71', '[data-role="Open As Dialog"]')

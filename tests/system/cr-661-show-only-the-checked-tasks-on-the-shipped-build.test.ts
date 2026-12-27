@@ -382,9 +382,9 @@ test.describe('FR-151 / T-353 on the shipped build', () => {
       const { page } = stage
       await enter(page)
       const svg = await page.evaluate(() => {
-        const api = (window as unknown as { grSchedulerAgentApi: { exportSvg(): { ok: boolean; value?: string; svg?: string } } }).grSchedulerAgentApi
-        const made = api.exportSvg() as unknown as Record<string, unknown>
-        return String(made['value'] ?? made['svg'] ?? made['text'] ?? '')
+        const api = (window as unknown as { grSchedulerAgentApi: { exportSvg(): { isAccepted: boolean; exportedContent?: string } } }).grSchedulerAgentApi
+        const made = api.exportSvg()
+        return made.isAccepted ? String(made.exportedContent ?? '') : ''
       })
       expect(svg.length).toBeGreaterThan(0)
       expect(/4 件中 2 件|2 of 4/.test(svg), 'no line of the band is written into the picture').toBe(false)
