@@ -1,0 +1,154 @@
+identifier	count in src	sense	decision	new	reason
+DrawnSettings	132	D-value	keep		the value the drawing uses (display ratio, clamps): drawn = as painted
+DrawnGeometry	79	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+drawnSettingsOf	41	D-value	keep		the value the drawing uses (display ratio, clamps): drawn = as painted
+drawnTips	24	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+drawnZoomX	22	D-value	keep		the value the drawing uses (display ratio, clamps): drawn = as painted
+DrawnDependency	22	D-extent	keep		the painted extent of a shape (stroke, overhang, ends): drawn = as painted
+isOperationStateDrawn	20	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+undrawnTaskGroupDepth	19	P	rename	unplacedTaskGroupDepth	the depth of a far-end task group the picture does not place (TD-4); the zoom that places it
+drawnTaskUids	18	S	rename	onScreenTaskUids	only in these two files: the tasks on task groups on the screen now; the Agent API field drawnTaskUids (agent-api-members.ts, shown-tasks-hold.ts, the spec, the tests that read the field) and the local in drawn-selection.ts keep the name (scope: src/adapter/input-command-translator/input-command-translator.ts;src/adapter/screen-renderer/command-palette.ts)
+drawnTaskUids	18	EXT	keep		Agent API field (AV-8); same sense as T-353 TV-1, scroll-free (CR-933 section 6); also the local in drawn-selection.ts (tasks with a figure, D)
+DrawnTipLanePercents	16	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+drawnModal	15	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+drawnPoints	14	D-extent	keep		the painted extent of a shape (stroke, overhang, ends): drawn = as painted
+DrawnTable	13	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+drawnTasks	12	S	rename	onScreenTasks	only in command-palette.ts: the palette target set built by onScreenTaskUids (study 84 P8) (scope: src/adapter/screen-renderer/command-palette.ts)
+drawnTasks	12	P	rename	tasksToPlace	only in schedule-layout.ts: the tasks of one task group the layout is about to place (scope: src/entity/layout-engine/schedule-layout/schedule-layout.ts)
+drawnSettings	11	D-value	keep		the value the drawing uses (display ratio, clamps): drawn = as painted
+drawnBox	11	D-extent	keep		the painted extent of a shape (stroke, overhang, ends): drawn = as painted
+drawnTipLanePercents	10	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+DrawnPointer	10	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+drawnSet	9	F	rename	shownSet	
+notDrawnYet	8	EXT	keep		Agent API refusal reason: the page has not drawn its screen yet
+drawnTaskGroupBoxesOf	8	S	rename	onScreenTaskGroupBoxesOf	clips each placed task group to the Task Group Lanes and drops the ones scrolled out (study 84 P8)
+drawnKeys	8	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+NO_DRAWN_TIPS	8	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+DRAWN	8	D-value	keep		the value the drawing uses (display ratio, clamps): drawn = as painted
+isAtLeastDrawnPx	7	D-extent	keep		the painted extent of a shape (stroke, overhang, ends): drawn = as painted
+drawnBottom	7	D-extent	keep		the painted extent of a shape (stroke, overhang, ends): drawn = as painted
+DrawnRow	7	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+notDrawn	6	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+isTaskDrawn	6	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+floorDrawn	6	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+drawnZoom	6	D-value	keep		the value the drawing uses (display ratio, clamps): drawn = as painted
+drawnTo	6	D-extent	keep		the painted extent of a shape (stroke, overhang, ends): drawn = as painted
+drawnTipLanePercentsOf	6	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+drawnTaskGroupsOf	6	P	rename	placedTaskGroupsByY	layout.taskGroups (every placed task group, scrolled out or not) sorted by y
+drawnTaskGroupsCrossed	6	P	rename	placedTaskGroupsCrossed	
+drawnTaskGroups	6	P	rename	placedTaskGroups	the local in placedTaskGroupsOf, the SearchJumpReach field filled from layout.taskGroups, and the tests that fill that field or read layout.taskGroups; the other tests with a helper of this name read the panel titles on the screen (stage-2 list) (scope: src/;tests/contract/cr-571-search-jump.contract.test.ts;tests/contract/cr-786-a-snapped-tip-is-searched-where-it-stands.contract.test.ts;tests/contract/cr-862-a-pinned-task-group-is-drawn-even-when-hidden.test.ts;tests/contract/dfc-1282-sj-7-sj-8-a-pinned-task-group-drawn-in-the-band-is-never-told-as-no-room.test.ts;tests/contract/dfc-2968-a-snapped-tip-is-searched-and-jumped-to-where-it-is-drawn.test.ts;tests/contract/cr-577-a-vertical-zoom-in-below-the-floor-always-changes-the-picture.test.ts;tests/unit/cr-423-the-vertical-zoom-stops-where-the-picture-stops-changing.test.ts)
+drawnTaskGroup	6	P	rename	placedTaskGroup	only in schedule-geometry.ts and dfc-568 (a helper returning the layout placement): the placement of the task group a task sits on (scope: src/entity/layout-engine/schedule-geometry/schedule-geometry.ts;tests/contract/dfc-568-gr-14-corners-anchor-and-body.test.ts)
+drawnTaskGroup	6	M	rename	resolvedColorRowId	only in svg-renderer.ts (colorOf): the T-236 row a color cell resolves to; it was never a task group (scope: src/adapter/svg-renderer/svg-renderer.ts)
+drawnRightOf	6	D-extent	keep		the painted extent of a shape (stroke, overhang, ends): drawn = as painted
+drawnPanel	6	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+drawnLeftOf	6	D-extent	keep		the painted extent of a shape (stroke, overhang, ends): drawn = as painted
+drawnFrom	6	D-extent	keep		the painted extent of a shape (stroke, overhang, ends): drawn = as painted
+drawnAnnotationNumber	6	D-value	keep		the value the drawing uses (display ratio, clamps): drawn = as painted
+DrawnTasks	6	EXT	keep		Agent API type (AV-8)
+isOnTheDrawnShape	5	D-extent	keep		the painted extent of a shape (stroke, overhang, ends): drawn = as painted
+drawnTaskGroupIndexOf	5	P	rename	placedTaskGroupIndexOf	
+drawnTaskGroupIds	5	S	rename	onScreenTaskGroupIds	InputContext field (study 84 P8) and the command palette local built from the same boxes
+drawnTaskGroupBoxes	5	S	rename	onScreenTaskGroupBoxes	InputContext field and its source: the boxes onScreenTaskGroupBoxesOf returns
+drawnPictureAt	5	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+drawnOfBar	5	D-extent	keep		the painted extent of a shape (stroke, overhang, ends): drawn = as painted
+drawnGroups	5	P	rename	placedTaskGroupsOf	UF-138: the task groups the layout places (T-329 TD-1..TD-8), before the scroll
+drawnFor	5	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+drawnExtentOf	5	D-extent	keep		the painted extent of a shape (stroke, overhang, ends): drawn = as painted
+drawnEnd	5	D-extent	keep		the painted extent of a shape (stroke, overhang, ends): drawn = as painted
+drawnEdgeOverhangOf	5	D-extent	keep		the painted extent of a shape (stroke, overhang, ends): drawn = as painted
+drawnCount	5	F	rename	shownTaskCount	the Schedule Filter Bar count of the tasks the filter lets through
+drawnAtPress	5	D-value	keep		the value the drawing uses (display ratio, clamps): drawn = as painted
+HelpColumnsDrawn	5	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+DrawnPicture	5	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+selectionWithinDrawnTaskGroups	4	P	rename	selectionWithinPlacedTaskGroups	T-023c: drops the chosen items on task groups the layout did not place (pins the band cannot hold, past the stack safety cap)
+readDrawnTasks	4	EXT	keep		Agent API member
+paletteDrawn	4	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+isDrawnByTheTree	4	P	rename	isPlacedByTheTree	IMPS-1979: folds, pins and depth, without the filter and the scroll
+frameDrawn	4	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+drawnTaskUidsOf	4	F	rename	shownTaskUidsOf	TV-1: the tasks the schedule filter lets through, the same set as LayoutInView.shownTaskUids
+drawnTaskGroupPanelWidthOf	4	D-value	keep		the value the drawing uses (display ratio, clamps): drawn = as painted
+drawnTable	4	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+drawnReferenceOf	4	D-extent	keep		the painted extent of a shape (stroke, overhang, ends): drawn = as painted
+drawnReference	4	D-extent	keep		the painted extent of a shape (stroke, overhang, ends): drawn = as painted
+drawnPictureHoldOf	4	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+drawnPicture	4	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+drawnOn	4	M	rename	tasksOnTaskGroup	implied-parent-derivation.ts: task group id -> the tasks on it; nothing is drawn there
+drawnOfRect	4	D-extent	keep		the painted extent of a shape (stroke, overhang, ends): drawn = as painted
+drawnLabelLayoutOf	4	D-extent	keep		the painted extent of a shape (stroke, overhang, ends): drawn = as painted
+drawnKey	4	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+drawnBoundsOf	4	D-extent	keep		the painted extent of a shape (stroke, overhang, ends): drawn = as painted
+baselineTaskUidsNotDrawn	4	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+DrawnTaskGroupsInTree	4	P	rename	PlacedTaskGroupsInTree	
+DrawnPlaces	4	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+DrawnHyperlink	4	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+undrawnIndex	3	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+treeDrawnIds	3	P	rename	treePlacedIds	
+taskGroupPanelDrawnWidth	3	D-value	keep		the value the drawing uses (display ratio, clamps): drawn = as painted
+tableDrawn	3	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+selectionWithinDrawn	3	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+rowsDrawnAt	3	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+placeDrawnPanel	3	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+isTableDrawn	3	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+isStatusDateDrawn	3	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+isOnADrawnPin	3	P	rename	isOnAPlacedPin	reads SearchJumpReach.placedTaskGroups
+isNoticeDrawn	3	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+fittedAsDrawn	3	D-value	keep		the value the drawing uses (display ratio, clamps): drawn = as painted
+drawnWithRowRevealed	3	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+drawnWidthOf	3	D-value	keep		the value the drawing uses (display ratio, clamps): drawn = as painted
+drawnWidthField	3	D-value	keep		the value the drawing uses (display ratio, clamps): drawn = as painted
+drawnNumberOf	3	D-value	keep		the value the drawing uses (display ratio, clamps): drawn = as painted
+drawnNotYet	3	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+drawnMenu	3	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+drawnLayout	3	D-value	keep		the value the drawing uses (display ratio, clamps): drawn = as painted
+drawnKeyedBySurface	3	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+drawnIds	3	S	rename	onScreenIds	local of chosenOnScreenTaskCount, read from onScreenTaskGroupIds
+drawnHyperlinksOf	3	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+drawnDummyOf	3	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+drawnDependenciesOf	3	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+drawnColumnsOf	3	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+chosenDrawnTaskCount	3	S	rename	chosenOnScreenTaskCount	IMPS-1109: counts the chosen tasks on task groups on the screen now; which sense IMPS-1109 wants is study 84 Q-c, a separate question (no behavior change here)
+NOT_DRAWN	3	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+DrawnWatermarkUnlockModal	3	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+DrawnCommentBoxes	3	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+DRAWN_AT_RATIO	3	D-value	keep		the value the drawing uses (display ratio, clamps): drawn = as painted
+undrawnVerticalZoomRefusal	2	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+treeDrawnTaskGroupIdsOf	2	P	rename	treePlacedTaskGroupIdsOf	
+resourceListDrawnOf	2	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+nearestDrawnTaskGroupBoundary	2	P	rename	nearestPlacedTaskGroupBoundary	
+isHolidayDrawn	2	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+isDrawn	2	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+heldOrDrawnTopOf	2	D-value	keep		the value the drawing uses (display ratio, clamps): drawn = as painted
+dualCursorDrawnOf	2	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+drawnWidthPx	2	D-value	keep		the value the drawing uses (display ratio, clamps): drawn = as painted
+drawnWidth	2	D-value	keep		the value the drawing uses (display ratio, clamps): drawn = as painted
+drawnTravel	2	D-value	keep		the value the drawing uses (display ratio, clamps): drawn = as painted
+drawnTipsOf	2	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+drawnTaskGroupsInTreeOf	2	P	rename	placedTaskGroupsInTreeOf	
+drawnTaskGroupPanelWidthPx	2	D-value	keep		the value the drawing uses (display ratio, clamps): drawn = as painted
+drawnTaskGroupIndentOf	2	D-value	keep		the value the drawing uses (display ratio, clamps): drawn = as painted
+drawnSvg	2	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+drawnStartX	2	D-extent	keep		the painted extent of a shape (stroke, overhang, ends): drawn = as painted
+drawnStart	2	D-extent	keep		the painted extent of a shape (stroke, overhang, ends): drawn = as painted
+drawnShapeEndOf	2	D-extent	keep		the painted extent of a shape (stroke, overhang, ends): drawn = as painted
+drawnSetOf	2	F	rename	shownSetOf	
+drawnSetKeeper	2	F	rename	shownSetKeeper	
+drawnPictureOf	2	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+drawnParts	2	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+drawnOverhangOf	2	D-extent	keep		the painted extent of a shape (stroke, overhang, ends): drawn = as painted
+drawnMinHeightPxOf	2	D-value	keep		the value the drawing uses (display ratio, clamps): drawn = as painted
+drawnKeepingFocus	2	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+drawnItem	2	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+drawnHere	2	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+drawnFreeInstantOf	2	D-extent	keep		the painted extent of a shape (stroke, overhang, ends): drawn = as painted
+drawnEndsOf	2	P	rename	placedEndsOf	the highlight box ends among the placed task groups
+drawnDependencyOf	2	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+drawnChoice	2	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+drawnAnew	2	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+deepestDrawnDepth	2	P	rename	deepestPlacedDepth	
+RowsDrawn	2	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+PulledLabelDrawn	2	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+OVERLAY_NOT_DRAWN_REASON	2	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+DrawnModal	2	D	keep		the act or the product of painting (picture, geometry of a frame, DOM element drawn, figure present): drawn = painted
+DRAWN_WIDTH_TASK_GROUP	2	D-value	keep		the value the drawing uses (display ratio, clamps): drawn = as painted
+DRAWN_PX_ROUNDING	2	D-extent	keep		the painted extent of a shape (stroke, overhang, ends): drawn = as painted
+__drawnAtDisplayRatio	1	D-value	keep		the value the drawing uses (display ratio, clamps): drawn = as painted
