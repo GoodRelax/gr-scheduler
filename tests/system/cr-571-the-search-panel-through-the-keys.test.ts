@@ -5,6 +5,7 @@ import { bare, specTable, unbroken } from '../contract/spec-table'
 import { CLEARING_UP_MS, launchReferenceBrowser } from './live-app'
 import { REQUIREMENTS, keyOf, openStage, settle, type Stage } from './cr-570-tree-state-stage'
 import { rowOf } from './sws-case'
+import { readDocumentOf } from './w3-t1-stage'
 
 const SK_24_DOES = '検索ウィンドウを出し、入力欄に焦点を置く（`FR-151`）'
 const MK_10_CTRL_F =
@@ -86,6 +87,14 @@ async function exportedSvg(page: Page): Promise<string> {
     if (!answer.isAccepted) throw new Error('AM-13 refused')
     return String(answer.exportedContent)
   })
+}
+
+// Why: two empty answers are equal too, so EP-23 first asks that the picture is an SVG that draws tasks of the open document.
+/** @purity semi-pure-mutable */
+async function expectDrawsTasks(page: Page, svg: string): Promise<void> {
+  const names = ((await readDocumentOf(page)).scheduleData.tasks as { name: string }[]).map((one) => one.name)
+  expect(svg.startsWith('<svg'), 'premise: AM-13 answers an SVG picture').toBe(true)
+  expect(names.filter((name) => svg.includes(name)).length, 'premise: the exported picture draws tasks of the open document').toBeGreaterThan(0)
 }
 
 test.describe('CR-571 -- the clauses these cases are driven by', () => {
@@ -219,6 +228,7 @@ test.describe(`EP-23 -- ${EP_23_NOT_DRAWN} ${EP_23_NO_ROOM}`, () => {
     const one = await stage()
     try {
       const closed = await exportedSvg(one.page)
+      await expectDrawsTasks(one.page, closed)
       await one.page.keyboard.press(SK_24_KEY)
       await settle(one.page)
       expect(await isPanelShown(one.page)).toBe(true)

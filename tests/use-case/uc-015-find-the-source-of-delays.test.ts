@@ -73,8 +73,7 @@ type Report = {
 }
 // Spec: AM-19
 const readReport = async (page: Page): Promise<Report> => {
-  const answer = (await page.evaluate(() => (window as any).grSchedulerAgentApi.readDelayDiagnosis())) as { value?: Report } & Report
-  return answer.value ?? answer
+  return (await page.evaluate(() => (window as any).grSchedulerAgentApi.readDelayDiagnosis())) as Report
 }
 
 const reportColumn = async (page: Page, heading: Words, name: string): Promise<string | null> =>
