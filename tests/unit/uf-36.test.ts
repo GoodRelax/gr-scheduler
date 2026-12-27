@@ -20,7 +20,7 @@ import { GRS_NOTE_KEYS } from '../../src/adapter/document-codec/mspdi-child-plac
 import type { Document } from '../../src/entity/document-model/document/document'
 import { DEFAULT_CALENDAR_VALUES, blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 import { validateDocument } from '../fixtures/grs-document'
-import { convertedAsOpened } from '../../src/framework/single-html-shell/document-intake'
+import { convertedAsOpened } from '../../src/framework/single-html-shell/document-open-flow'
 
 const LAST_SAVED_AT = '2026-10-03T09:00:00'
 

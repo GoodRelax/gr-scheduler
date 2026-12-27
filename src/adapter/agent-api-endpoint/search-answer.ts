@@ -24,14 +24,9 @@ export type TaskSearchRow = Pick<HeldTaskRow, 'taskUid' | 'percentComplete' | 'a
 }
 
 // Spec: AV-41, T-331
-// Why: leaderTargetDay and taskGroupId are null where the screen's row holds none (a tip whose target is gone).
-export interface CommentBoxSearchRow {
-  readonly commentBoxId: string
-  readonly text: string
-  readonly taskGroupName: string
-  readonly leaderTargetDay: string | null
-  readonly taskGroupId: string | null
-}
+// Why: the answer's comment box row is the screen's own row: the same five fields under the same names (DFC-3861);
+// leaderTargetDay and taskGroupId are null where the screen's row holds none (a tip whose target is gone).
+export type CommentBoxSearchRow = HeldCommentBoxRow
 
 export interface SearchRows {
   readonly taskRows: readonly TaskSearchRow[]
