@@ -20,6 +20,7 @@ import { dateTextOf, dayOf, finishSideDayOf } from '../../src/entity/document-mo
 import { diagnoseDelay, isDelayed, progressPointDayOf, proposeDelayFixes, searchRowsOf, workingCalendarOf, type ScheduleData, type Task } from '../../src/entity/document-model/schedule/schedule'
 import { itemAtPointer } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
 import { actualLastDay } from '../../src/entity/document-model/schedule/working-calendar'
+import { estimatedFinishesOf } from '../../src/entity/document-model/schedule/delay-diagnosis'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { emptyScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { lateWorkingDaysOf } from '../../src/use-case/find-delays/find-delays'
@@ -692,6 +693,45 @@ describe('Scenario: The late check and the progress line read a held 00:00:00 as
       expect(dayText(progressPointDayOf(milestone, statusDay))).toBe('2027-01-05')
     })
   }
+})
+
+const PAUSED = 10
+
+/** @purity pure */
+function pausedMilestoneDocument(resume: string): Document {
+  return asDocument({
+    tasks: [taskRow(PAUSED, { name: 'Paused', start: '2027-01-11T17:00:00', finish: '2027-01-11T17:00:00', milestone: true,
+      actualStart: '2027-01-05T17:00:00', stop: '2027-01-06T17:00:00', resume, resumeValid: true })],
+    project: { startDate: '2027-01-01T08:00:00', defaultStartTime: '08:00:00', defaultFinishTime: '17:00:00', statusDate: `${ENTERED}T17:00:00` },
+    scheduleData: { scheduleDataTimeZone: { utcOffset: '+09:00' } },
+    settings: { isTimeOfDayVisible: false, scrollPosition: JANUARY_SCROLL },
+  })
+}
+
+// Spec: WT-5, IMPS-766, BD-1
+describe('Scenario: A paused milestone reads its resume on the finish side (WT-5)', () => {
+  const pausedTask = (part: Record<string, unknown>): Task => taskRow(9, { milestone: true, resumeValid: true, ...part }) as unknown as Task
+  for (const kind of [NORMAL, MIDNIGHT_8]) {
+    it(`defaultFinishTime ${kind.finishTime}: a milestone paused to resume on 2027-01-07 is late on 2027-01-08, and its progress point stands on 2027-01-07`, () => {
+      const paused = pausedTask({ start: endOf(kind, '2027-01-11'), finish: endOf(kind, '2027-01-11'), actualStart: endOf(kind, '2027-01-05'),
+        stop: endOf(kind, '2027-01-06'), resume: endOf(kind, '2027-01-07') })
+      const statusDay = finishSideDayOf(endOf(kind, ENTERED))
+      if (statusDay === null) throw new Error('premise: the status date reads')
+      expect(isDelayed(paused, statusDay)).toBe(true)
+      const point = progressPointDayOf(paused, statusDay)
+      expect(point === null ? null : dateTextOf(point)).toBe('2027-01-07')
+    })
+  }
+
+  it('the estimated finish of a milestone resumed on 2027-01-12 is the same whether the resume is the day alone or the day at the finish time', () => {
+    const estimateOf = (resume: string): string | undefined => {
+      const document = pausedMilestoneDocument(resume)
+      return estimatedFinishesOf(diagnoseDelay(document, workingCalendarOf(document.scheduleData))).get(PAUSED)
+    }
+    const atFinishTime = estimateOf('2027-01-12T17:00:00')
+    expect(atFinishTime, 'premise: the milestone has an estimate').toBeDefined()
+    expect(estimateOf('2027-01-12')).toBe(atFinishTime)
+  })
 })
 
 // Why: a release in the column of the press crosses no day, so the milestone keeps its day on either half (PE-6).

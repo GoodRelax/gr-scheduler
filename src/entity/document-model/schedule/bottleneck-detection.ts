@@ -153,13 +153,13 @@ function remainingMinutesOf(facts: Facts, task: Task, actualStart: number, lengt
   return Math.max(facts.minutesPerDay, length - actualLength)
 }
 
-// Spec: BD-1, PS-4
+// Spec: BD-1, PS-4, WT-5
 // Why: the work up to the status date's instant is already in the actual, so the remaining minutes run from it.
 /** @purity pure */
 function startedFinishOf(facts: Facts, task: Task, actualStart: number, finish: number, length: number): number {
   const remaining = remainingMinutesOf(facts, task, actualStart, length)
   const projected = facts.walk(facts.statusInstant, remaining)
-  const resume = progressStatus(task) === 'suspendedWithResumeDate' ? facts.onSide(task.resume, 'start') : null
+  const resume = progressStatus(task) === 'suspendedWithResumeDate' ? facts.onSide(task.resume, startSideOf(task)) : null
   const resumed = resume !== null && resume > facts.statusInstant
     ? laterInstant(projected, facts.walk(resume, remaining)) : projected
   return laterInstant(finish, resumed)
