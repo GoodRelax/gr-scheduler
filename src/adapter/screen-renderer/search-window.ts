@@ -129,6 +129,11 @@ const STATE_GLYPHS: { readonly [S in SearchTaskState]: MarkGlyph } = {
 const MARKER_WORD_ROWS: { readonly [S in SearchTaskState]?: string } = { 'DG-1': 'DG-1', 'DG-2': 'DG-2', 'DG-3': 'DG-3', 'PM-4': 'DG-4' }
 
 // Trap: the PS rows top down, which is the order of their words; a state out of that order shows another's words.
+// <generated -- do not edit by hand>
+// Single source of truth:
+//   docs/spec/_source/glossary.json (the terms under progressStatus, table T-019a)
+// Rebuild: npm run gen   ||   npm run gen:check fails on drift.
+// Spec: T-019a, JDG-3735
 const STATES_IN_TABLE_ORDER: readonly ProgressStatus[] = [
   'notStarted',
   'finished',
@@ -136,6 +141,7 @@ const STATES_IN_TABLE_ORDER: readonly ProgressStatus[] = [
   'suspendedWithResumeDate',
   'inProgress',
 ]
+// </generated>
 
 const SEARCH_TASK_STATES = Object.keys(STATE_GLYPHS) as readonly SearchTaskState[]
 
