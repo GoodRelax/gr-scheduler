@@ -321,22 +321,28 @@ interface VersionReading {
 
 // Why: names the version key the document holds instead, so the reason says which old shape it is.
 /** @purity pure */
-function missingVersionFault(parsed: Readonly<Record<string, unknown>>): JsonFault {
+function missingVersionFault(parsed: Readonly<Record<string, unknown>>): JsonFault | null {
   if (Object.hasOwn(parsed, ALPHA_VERSION_KEY)) {
     return jsonFault(`/${ALPHA_VERSION_KEY}`, 'is the version key of an alpha document; convert the file first')
   }
   if (Object.hasOwn(parsed, PRE_RELEASE_VERSION_KEY)) {
     return jsonFault(`/${PRE_RELEASE_VERSION_KEY}`, `is the version key of a document before GRS JSON 1.0.0; convert the file first`)
   }
-  return jsonFault('', `has no ${VERSION_KEY}; convert the file first`)
+  return null
 }
+
+// Why: a file with none of the three version marks is no GRS JSON of any age (IMPS-2096); the converter refuses it too.
+const UNMARKED_FAULT = jsonFault('', `has none of ${VERSION_KEY}, ${PRE_RELEASE_VERSION_KEY} or ${ALPHA_VERSION_KEY}`)
 
 // Spec: FR-073, IMPS-1001, IMPS-2094, IMPS-2095, IMPS-2096, IMPS-2097
 // Why: the version is judged before the contents; an older minor of the same major reads as known.
 /** @purity pure */
 function versionReading(parsed: unknown, greatestKnownSchemaVersion: string | undefined): VersionReading {
   if (!isObject(parsed)) return { refusal: null, formatVersion: 'notCompared' }
-  if (!Object.hasOwn(parsed, VERSION_KEY)) return { refusal: refusal([missingVersionFault(parsed)], OLDER_FORMAT_REFUSAL_REASON), formatVersion: 'notCompared' }
+  if (!Object.hasOwn(parsed, VERSION_KEY)) {
+    const older = missingVersionFault(parsed)
+    return { refusal: older === null ? refusal([UNMARKED_FAULT]) : refusal([older], OLDER_FORMAT_REFUSAL_REASON), formatVersion: 'notCompared' }
+  }
   const declared = grsJsonVersionPartsOf(parsed[VERSION_KEY])
   if (declared === null) {
     const fault = jsonFault(`/${VERSION_KEY}`, 'is not a semver MAJOR.MINOR.PATCH such as 1.0.0')

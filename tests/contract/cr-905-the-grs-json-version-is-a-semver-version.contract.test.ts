@@ -96,11 +96,16 @@ describe('FR-073 the version is judged before the contents', () => {
     if (!decoded.ok) expect(decoded.reason).toBe('RS-91')
   })
 
-  it('a document with no version key at all is refused with RS-91', () => {
+  it.each([
+    ['a document with none of the three version marks', (rest: Record<string, unknown>) => rest],
+    ['an off-shape JSON {"x":1}', () => ({ x: 1 })],
+  ])('IMPS-2096: %s is refused with RS-25, not sent to the converter', (_scene, made) => {
     const { grsJsonVersion: _dropped, ...rest } = rootAt(KNOWN)
-    const decoded = read(rest)
+    const decoded = read(made(rest))
     expect(decoded.ok).toBe(false)
-    if (!decoded.ok) expect(decoded.reason).toBe('RS-91')
+    if (decoded.ok) return
+    expect(decoded.reason).toBe('RS-25')
+    expect(decoded.faults.map((fault) => fault.at)).toEqual([''])
   })
 
   it('IMPS-2095: a smaller major is refused with RS-91 and names the oldest version the build reads', () => {
