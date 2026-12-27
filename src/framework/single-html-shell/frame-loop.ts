@@ -143,7 +143,7 @@ import {
 } from './action-carry-out'
 import { CLOSE_SURFACE_ENTRY, PANEL_CLOSE_ASKED, answerSettledEntry } from './shell-answers-on-entry-release'
 import {
-  DOCUMENT_EDIT_LANDED,
+  DOCUMENT_EDIT_APPLIED,
   HISTORY_LIMITS,
   agentHolderOf,
   changeAudienceOf,
@@ -455,9 +455,9 @@ export interface FrameLoopParts extends FrameLoopHands {
 // Spec: FR-076, U-62, OP-14, T-290
 // Why: the start-up reading lands with what it counted, as an opened file does; no name, no choice of its own.
 /** @purity pure */
-function startupReadingLanded(reason: NoticeReason, count: number | null, insertedValues?: OffsetDateValueTold): SessionEvent {
+function startupReadingApplied(reason: NoticeReason, count: number | null, insertedValues?: OffsetDateValueTold): SessionEvent {
   const reportedCounts = [{ reason, count: count ?? 1, ...(insertedValues === undefined ? {} : { insertedValues }) }]
-  return { type: 'documentOpenLanded', droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts, openedFileName: null, openChoice: 'replace' }
+  return { type: 'documentOpenApplied', droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts, openedFileName: null, openChoice: 'replace' }
 }
 
 const FULL_SCREEN_REFUSED_REASON: NoticeReason = 'RS-59'
@@ -534,7 +534,7 @@ function agentApiSeamsOf(parts: FrameLoopParts, snapshotSource: AgentApiSeams['s
   const { sendToSession, documentFileFlow, frameValues } = parts
   return {
     source: snapshotSource,
-    holder: agentHolderOf(parts.documentHolder, () => sendToSession(DOCUMENT_EDIT_LANDED, null)),
+    holder: agentHolderOf(parts.documentHolder, () => sendToSession(DOCUMENT_EDIT_APPLIED, null)),
     audience: parts.changeAudience,
     rasterizer: parts.rasterizer,
     appShell: parts.appShell,
@@ -810,7 +810,7 @@ export function frameLoop(
     /** @purity non-pure */
     raiseStartupNotice(reason: StartupNoticeReason, affectedCount: number | null = null, insertedValues?: OffsetDateValueTold): void {
       if (NOTICE_DISPLAY_OF_REASON[reason] !== 'report') return raiseNotice(reason, affectedCount)
-      sendFromFlow(startupReadingLanded(reason, affectedCount, insertedValues))
+      sendFromFlow(startupReadingApplied(reason, affectedCount, insertedValues))
     },
     // Spec: IMPS-815
     /** @purity non-pure */

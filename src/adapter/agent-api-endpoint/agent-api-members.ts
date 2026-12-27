@@ -111,7 +111,7 @@ export interface DelayFixLogSource {
   /** @purity semi-pure-mutable */
   readDelayFixLog(): readonly FixLogRow[]
   /** @purity non-pure */
-  landDelayFixes?(rows: readonly FixProposalRow[], before: Document, after: Document, fixedBy: FixLogWriter): void
+  applyDelayFixes?(rows: readonly FixProposalRow[], before: Document, after: Document, fixedBy: FixLogWriter): void
 }
 
 export type AskedSurface = 'U-61'
@@ -123,7 +123,7 @@ export interface HistoryStepper {
   redoStep(expectedStamp: DocumentStamp, writer: string): ReplaceOutcome
 }
 
-export type ImportLanding =
+export type ImportApplied =
   | boolean
   | { readonly landed: false; readonly refusals: readonly InvariantRefusal[] }
 
@@ -512,7 +512,7 @@ export interface AgentApiWiring {
   readonly rasterizer: ImageExporter.Rasterizer | undefined
   readonly appShell: DocumentCodec.AppShellSource | undefined
   readonly takeInDocument:
-    | ((incoming: Document, reading: HandedFormatReading, onAsked: (asked: AskedSurface) => void) => Promise<ImportLanding>)
+    | ((incoming: Document, reading: HandedFormatReading, onAsked: (asked: AskedSurface) => void) => Promise<ImportApplied>)
     | undefined
   readonly shownTasks: ShownTasksHolder | undefined
   readonly readNewTaskGroupId: () => string
@@ -1144,7 +1144,7 @@ function documentFaultOf(refusal: InvariantRefusal): NonNullable<Refusal['docume
 }
 
 /** @purity semi-pure-mutable */
-function importLandingOutcome(landing: ImportLanding, after: AgentSnapshot): WriteOutcome {
+function importAppliedOutcome(landing: ImportApplied, after: AgentSnapshot): WriteOutcome {
   // Trap: `!landing` compiles but takes a refusal object for a landed import.
   if (landing === true) {
     return { isAccepted: true, stamp: frozenCopy(stampOf(after.documentAsWritten)), isScheduleDataUpdated: true, createdUids: [] }
@@ -1181,7 +1181,7 @@ async function importHandedDocument(
     answerAsked({ isAccepted: true, pendingQuestion: surface, stamp: frozenCopy(stampOf(source.readSnapshot().documentAsWritten)) })
   // Trap: a person answers U-61 during this await; take a fresh snapshot after it.
   const settled = road(incoming.document, incoming, onAsked).then((landing) =>
-    importLandingOutcome(landing, source.readSnapshot()))
+    importAppliedOutcome(landing, source.readSnapshot()))
   return Promise.race([asked, settled])
 }
 
@@ -1288,7 +1288,7 @@ function applyFixProposalsThrough(wiring: AgentApiWiring, expectedStamp: Documen
   }
   const before = wiring.holder.read().document
   const outcome = writeThroughTheOnePath(wiring, snapshot, 'applyFixProposals', expectedStamp, delayFixCommands(rows))
-  if (outcome.isAccepted) wiring.delayFixLog?.landDelayFixes?.(rows, before, wiring.holder.read().document, agentFixWriterOf(wiring))
+  if (outcome.isAccepted) wiring.delayFixLog?.applyDelayFixes?.(rows, before, wiring.holder.read().document, agentFixWriterOf(wiring))
   return outcome
 }
 

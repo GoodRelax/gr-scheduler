@@ -29,7 +29,7 @@ const QUESTION = { manner: 'NT-7', question: 'QN-5', items: [] } as const
 
 const INCOMING = { fileName: 'incoming.json', byteLength: 2, documentTitle: null } as const
 
-const EDITED: readonly SessionEvent[] = [{ type: 'documentEditLanded', isBackToSavedDocument: false }]
+const EDITED: readonly SessionEvent[] = [{ type: 'documentEditApplied', isBackToSavedDocument: false }]
 
 /** @purity pure */
 function stepped(session: ScreenSession, events: readonly SessionEvent[]): ScreenSession {

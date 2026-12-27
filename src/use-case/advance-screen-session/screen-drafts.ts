@@ -11,8 +11,8 @@ import type { TablePartsFor } from '../step-by-table/step-by-table'
 // Why: the events whose parts this file holds; the draft cells drop a draft when the settings panel is left (documentSettingsLeft) or a document replaces it.
 export const SCREEN_DRAFTS_TABLE_EVENTS = [
   'baseTimeZoneChosen', 'baseChangeEntryPressed', 'baseChangeCancelPressed',
-  'timeShiftAmountSettled', 'timeShiftEntryPressed', 'timeShiftLanded',
-  'wholeScheduleShiftDateSettled', 'wholeScheduleShiftEntryPressed', 'wholeScheduleShiftLanded',
+  'timeShiftAmountSettled', 'timeShiftEntryPressed', 'timeShiftApplied',
+  'wholeScheduleShiftDateSettled', 'wholeScheduleShiftEntryPressed', 'wholeScheduleShiftApplied',
   'calendarDraftEdited', 'calendarApplyEntryPressed',
   'documentSettingsLeft', 'holidaySettingsWindowClosed', 'documentReplacedByOpenOrNew',
 ] as const satisfies readonly ScreenValuesEvent['type'][]

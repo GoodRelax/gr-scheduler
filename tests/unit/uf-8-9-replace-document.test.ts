@@ -1031,9 +1031,9 @@ describe('表 T-230 RD-7 -- 扱いは `RD-4` と同じであり、選んだの�
     const drive = driveOf('RD-7')
     const one = bench(drive.start)
     const landed = accepted(one.run(drive.call)).document
-    const { documentStamp: _landedStamp, ...landedContents } = landed
+    const { documentStamp: _appliedStamp, ...appliedContents } = landed
     const { documentStamp: _broughtStamp, ...broughtContents } = THE_BUNDLED_TEMPLATE
-    expect(landedContents).toEqual(broughtContents)
+    expect(appliedContents).toEqual(broughtContents)
     expect(landed).not.toEqual(OUT_OF_A_FILE)
     expect(one.order).toEqual(['WS-6', 'WS-7'])
     expect(one.swapped).toHaveLength(1)

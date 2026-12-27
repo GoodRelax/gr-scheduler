@@ -14,7 +14,7 @@ import {
 import { emptyScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { descendants, stage, type FakeElement } from '../fixtures/fake-browser'
 import { numberIn, rowOf } from '../unit/cr-541-stage'
-import { REQUIREMENTS, S_213, boxesOf, documentOf, landingAt, under } from './cr-772-stage'
+import { REQUIREMENTS, S_213, boxesOf, documentOf, grabPlacementAt, under } from './cr-772-stage'
 
 const S_620 = numberIn(rowOf('T-206', 'S-620').by['既定'] ?? '')
 const LINE_ROLE = 'Drop Line'
@@ -78,7 +78,7 @@ const READINGS = {
   scrollExtent: { contentWidth: 0, contentHeight: 0, visibleHeight: 0 },
 } as unknown as ScreenViewReadings
 
-type Landing = ReturnType<typeof landingAt>
+type Landing = ReturnType<typeof grabPlacementAt>
 
 function panelFor(heldId: string | null, landing: Landing, pinned: readonly string[] = []): TaskGroupPanel {
   const document = documentOf({ pinned })
@@ -129,7 +129,7 @@ function ringGeometry(ring: FakeElement): { outer: number; stroke: number; cente
 
 // Spec: HF-15, S-620, S-213, S-151, S-150
 describe('HF-15 -- the ring at the left end of the drop line', () => {
-  const landing = landingAt('B', 2, under('A2a'))
+  const landing = grabPlacementAt('B', 2, under('A2a'))
   const panel = panelFor('B', landing)
   const { layer } = draw(panel)
   const line = roleIn(layer, LINE_ROLE)[0] as FakeElement
@@ -166,14 +166,14 @@ describe('HF-15 -- the ring at the left end of the drop line', () => {
   })
 
   it('moves the line, and with it the ring, when the depth changes', () => {
-    const deepLanding = landingAt('B', 3, under('A2a'))
-    const shallowLanding = landingAt('B', 0, under('A2a'))
+    const deepLanding = grabPlacementAt('B', 3, under('A2a'))
+    const shallowPlacement = grabPlacementAt('B', 0, under('A2a'))
     const deeper = draw(panelFor('B', deepLanding))
-    const shallower = draw(panelFor('B', shallowLanding))
+    const shallower = draw(panelFor('B', shallowPlacement))
     const leftOf = (drawn: Drawn): number => px(styleOf(roleIn(drawn.layer, LINE_ROLE)[0] as FakeElement), 'left')
     expect(ringsIn(deeper.layer)).toHaveLength(1)
     expect(ringsIn(shallower.layer)).toHaveLength(1)
-    expect(leftOf(deeper) - leftOf(shallower)).toBeCloseTo((deepLanding?.lineIndentPx ?? NaN) - (shallowLanding?.lineIndentPx ?? NaN), 6)
+    expect(leftOf(deeper) - leftOf(shallower)).toBeCloseTo((deepLanding?.lineIndentPx ?? NaN) - (shallowPlacement?.lineIndentPx ?? NaN), 6)
   })
 
   it('stands the ring on the dashed line of a depth past the cap, still a solid ring of the same size', () => {
@@ -199,10 +199,10 @@ describe('HF-15 -- the ring at the left end of the drop line', () => {
 // Spec: HF-15
 describe('HF-15 -- no task group is framed to show the drop', () => {
   const scenes: readonly [string, Landing][] = [
-    ['an open parent (B1 under B)', landingAt('A2', 1, under('B'))],
-    ['an open parent at depth 3 (under A1x)', landingAt('B', 3, under('A1x'))],
-    ['a folded parent (the gap under C, one deeper)', landingAt('A2', 1, under('C'))],
-    ['the top depth (depth 1)', landingAt('A2', -5, under('A2a'))],
+    ['an open parent (B1 under B)', grabPlacementAt('A2', 1, under('B'))],
+    ['an open parent at depth 3 (under A1x)', grabPlacementAt('B', 3, under('A1x'))],
+    ['a folded parent (the gap under C, one deeper)', grabPlacementAt('A2', 1, under('C'))],
+    ['the top depth (depth 1)', grabPlacementAt('A2', -5, under('A2a'))],
   ]
 
   it.each(scenes)('draws no frame for %s', (_name, landing) => {
@@ -217,7 +217,7 @@ describe('HF-15 -- no task group is framed to show the drop', () => {
 
   it('draws no frame around a pinned parent either', () => {
     const scene = { pinned: ['B'] }
-    const drawn = draw(panelFor('A2', landingAt('A2', 1, under('B', scene), scene), ['B']))
+    const drawn = draw(panelFor('A2', grabPlacementAt('A2', 1, under('B', scene), scene), ['B']))
     for (const one of [...descendants(drawn.tree), ...descendants(drawn.layer)]) {
       expect(one.hasAttribute('data-drop-parent')).toBe(false)
       expect(styleOf(one)).not.toContain('outline')
@@ -227,7 +227,7 @@ describe('HF-15 -- no task group is framed to show the drop', () => {
 
 // Spec: HF-15
 describe('HF-15 -- the line and the copy are drawn into the cue layer, not into the rows', () => {
-  const landing = landingAt('B', 2, under('A2a'))
+  const landing = grabPlacementAt('B', 2, under('A2a'))
 
   it('keeps the line, the ring and the copy out of the rows', () => {
     const built = stage()

@@ -95,7 +95,7 @@
  },
  "shapes": [
   {
-   "name": "PasteLanding",
+   "name": "PastePlacement",
    "fields": [
     {
      "name": "shiftMinutes",
@@ -552,7 +552,7 @@
     },
     {
      "name": "placement",
-     "type": "PasteLanding",
+     "type": "PastePlacement",
      "optional": true,
      "meaning": {
       "ja": "`Ctrl` ドラッグのコピーだけが運ぶ載せ方（`FR-033` の 表 T-308 の `CY-5` ・ `CY-6`）"

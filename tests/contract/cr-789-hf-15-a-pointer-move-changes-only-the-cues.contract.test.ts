@@ -14,7 +14,7 @@ import { emptySelection } from '../../src/entity/document-model/selection/select
 import { taskGroupGrabCuesOf, taskGroupRowsOf } from '../../src/framework/dom-screen-surface/task-group-panel-drawing'
 import { emptyScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { byRole, selfAndDescendants, surfaceOf, wire, styleMap, type FakeElement } from '../fixtures/fake-browser'
-import { REQUIREMENTS, boxesOf, documentOf, landingAt, under } from './cr-772-stage'
+import { REQUIREMENTS, boxesOf, documentOf, grabPlacementAt, under } from './cr-772-stage'
 
 const TREE_ROLE = 'Task Group Title Tree'
 const LAYER_ROLE = 'Interaction Cues'
@@ -41,7 +41,7 @@ const readingsAt = (x: number, y: number): ScreenViewReadings =>
     scrollExtent: { contentWidth: 0, contentHeight: 0, visibleHeight: 0 },
   }) as unknown as ScreenViewReadings
 
-type Landing = ReturnType<typeof landingAt>
+type Landing = ReturnType<typeof grabPlacementAt>
 
 function panelAt(heldId: string | null, landing: Landing, x: number, y: number): TaskGroupPanel {
   const document = documentOf()
@@ -65,7 +65,7 @@ describe('CR-789 -- the manuscript these cases are driven by', () => {
 
 // Spec: HF-15
 describe('HF-15 -- the two keys: the rows and the cues', () => {
-  const landing = landingAt('B', 2, under('A2a'))
+  const landing = grabPlacementAt('B', 2, under('A2a'))
   const here = panelAt('B', landing, 250, 180)
   const moved = panelAt('B', landing, 262, 197)
 
@@ -92,7 +92,7 @@ describe('HF-15 -- the two keys: the rows and the cues', () => {
   })
 
   it('reads the cues as different when the landing moves, and still the rows as equal', () => {
-    const other = panelAt('B', landingAt('B', 0, under('A')), 250, 180)
+    const other = panelAt('B', grabPlacementAt('B', 0, under('A')), 250, 180)
     expect(JSON.stringify(taskGroupGrabCuesOf(other))).not.toBe(JSON.stringify(taskGroupGrabCuesOf(here)))
     expect(JSON.stringify(taskGroupRowsOf(other))).toBe(JSON.stringify(taskGroupRowsOf(here)))
   })
@@ -156,7 +156,7 @@ const one = (root: FakeElement, role: string): FakeElement => {
 
 // Spec: HF-15, UZ-11
 describe('HF-15 / UZ-11 -- the cue layer sits in front of the rows', () => {
-  const landing = landingAt('B', 2, under('A2a'))
+  const landing = grabPlacementAt('B', 2, under('A2a'))
 
   it('is a later sibling of the tree, with the same z-index', () => {
     const rig = bench()

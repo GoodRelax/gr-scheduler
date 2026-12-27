@@ -146,9 +146,9 @@ const pointerAt = (steps: number, y: number, phase: 'move' | 'up') => ({
 })
 
 // Why: steps counts indents to the right of the press point, y is the pointer height.
-export function landingAt(heldId: string, steps: number, y: number): PastCapLanding | null {
+export function grabPlacementAt(heldId: string, steps: number, y: number): PastCapLanding | null {
   const press = pressOn(heldId)
-  return grab.taskGroupGrabLandingAt(contextOf(press), heldId, pointerAt(steps, y, 'move'), press) as PastCapLanding | null
+  return grab.taskGroupGrabPlacementAt(contextOf(press), heldId, pointerAt(steps, y, 'move'), press) as PastCapLanding | null
 }
 
 export function releaseAt(heldId: string, steps: number, y: number): TranslatedInput {

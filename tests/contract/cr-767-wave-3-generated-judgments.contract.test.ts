@@ -332,7 +332,7 @@ const asked = (row: string, owedAction: unknown): Loose => ({ currentConfirmatio
 const reading = (openRoute: string): Loose => ({ currentFileOperationState: { kind: 'readingDocumentFile', openRoute } })
 const fileRead = (): Loose => ({ type: 'documentFileRead', question: question('QN-5'), incomingFile: INCOMING })
 const landed = (dropped: readonly unknown[], missing: readonly unknown[], counts: readonly unknown[], openChoice = 'merge', days: readonly unknown[] = []): Loose => ({
-  type: 'documentOpenLanded',
+  type: 'documentOpenApplied',
   droppedTaskNames: dropped,
   missingTaskNames: missing,
   exceptionDaysWithUnreadTimes: days,
@@ -554,8 +554,8 @@ const GUARD_CASES: readonly GuardCase[] = [
     sc('1 exception day (RS-114)', {}, landed([], [], [], 'replace', [{ fromDate: '2027-01-11T00:00:00', name: null }])),
   ] },
   { region: 'fileFlow', guard: 'isBackToSavedDocument', machine: 'unsavedEditsStateMachine', state: 'editsUnsaved', scenes: [
-    sc('back to the saved document', UNSAVED, { type: 'documentEditLanded', isBackToSavedDocument: true }),
-    sc('another edit', UNSAVED, { type: 'documentEditLanded', isBackToSavedDocument: false }),
+    sc('back to the saved document', UNSAVED, { type: 'documentEditApplied', isBackToSavedDocument: true }),
+    sc('another edit', UNSAVED, { type: 'documentEditApplied', isBackToSavedDocument: false }),
   ] },
   ...(['isBaselineRoute', 'isReplaceWithoutChooser'] as const).map((guard) => ({
     region: 'fileFlow', guard, machine: 'fileOperationStateMachine', state: 'readingDocumentFile', scenes: [
@@ -613,12 +613,12 @@ const GUARD_CASES: readonly GuardCase[] = [
   ] },
 
   { region: 'fieldEntry', guard: 'isCreatedTask', machine: 'createdTaskNamingStateMachine', state: 'idle', scenes: [
-    sc('a task created', {}, { type: 'creationLanded', created: { kind: 'task', uid: 7 } }),
-    sc('a task group created', {}, { type: 'creationLanded', created: { kind: 'taskGroup', taskGroupId: 'group1' } }),
+    sc('a task created', {}, { type: 'creationApplied', created: { kind: 'task', uid: 7 } }),
+    sc('a task group created', {}, { type: 'creationApplied', created: { kind: 'taskGroup', taskGroupId: 'group1' } }),
   ] },
   { region: 'fieldEntry', guard: 'isCreatedTask', machine: null, state: null, scenes: [
-    sc('a task created', {}, { type: 'creationLanded', created: { kind: 'task', uid: 7 } }),
-    sc('a task group created', {}, { type: 'creationLanded', created: { kind: 'taskGroup', taskGroupId: 'group1' } }),
+    sc('a task created', {}, { type: 'creationApplied', created: { kind: 'task', uid: 7 } }),
+    sc('a task group created', {}, { type: 'creationApplied', created: { kind: 'taskGroup', taskGroupId: 'group1' } }),
   ] },
   { region: 'fieldEntry', guard: 'isEditedField', machine: 'fieldEditStateMachine', state: 'editingField', scenes: [
     sc('the edited field ended', { currentFieldEditState: { kind: 'editingField', fieldRow: 'PR-1' } }, { type: 'fieldEditEnded', fieldRow: 'PR-1' }),

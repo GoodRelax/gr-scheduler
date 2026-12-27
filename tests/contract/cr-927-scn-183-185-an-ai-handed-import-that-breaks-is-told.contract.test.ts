@@ -112,7 +112,7 @@ vi.mock('../../src/framework/single-html-shell/pointer-press-hold', async (impor
   }
 })
 
-// Why: called by landImportedDocument after the merge replaced the held document (RD-3).
+// Why: called by applyImportedDocument after the merge replaced the held document (RD-3).
 vi.mock('../../src/use-case/merge-schedules/merge-schedules', async (importOriginal) => {
   const actual = await importOriginal<typeof MergeSchedulesModule>()
   return {
@@ -252,8 +252,8 @@ describe('Scenario: SCN-185 a take-in that breaks after the replace tells no RS-
     ['replace, at the first step after replaceDocument answered ok (RD-4)', 'IC-71', 'replaceHead'],
     ['merge, at the first step after replaceDocument answered ok (RD-3)', 'IC-72', 'replaceHead'],
     ['replace, inside the tail of replaceHeldDocumentAt (RD-4)', 'IC-71', 'replaceTail'],
-    ['merge, inside landImportedDocument (RD-3)', 'IC-72', 'mergeTail'],
-    ['overlay, inside landImportedDocument (RD-3)', 'IC-73', 'mergeTail'],
+    ['merge, inside applyImportedDocument (RD-3)', 'IC-72', 'mergeTail'],
+    ['overlay, inside applyImportedDocument (RD-3)', 'IC-73', 'mergeTail'],
   ] as const)('a %s lands the document and tells neither RS-15 nor RS-75', async (_way, control, at) => {
     const built = await shellStage()
     const before = built.loop.document()

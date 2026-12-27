@@ -515,10 +515,10 @@ export type ScreenValuesEvent =
   | { readonly type: 'baseChangeCancelPressed' }
   | { readonly type: 'timeShiftAmountSettled'; readonly shiftMinutes: ScreenValuesEventCarried['shiftMinutes'] }
   | { readonly type: 'timeShiftEntryPressed' }
-  | { readonly type: 'timeShiftLanded' }
+  | { readonly type: 'timeShiftApplied' }
   | { readonly type: 'wholeScheduleShiftDateSettled'; readonly newStartDate: ScreenValuesEventCarried['newStartDate'] }
   | { readonly type: 'wholeScheduleShiftEntryPressed' }
-  | { readonly type: 'wholeScheduleShiftLanded' }
+  | { readonly type: 'wholeScheduleShiftApplied' }
   | { readonly type: 'calendarDraftEdited'; readonly calendarDraft: ScreenValuesEventCarried['calendarDraft'] }
   | { readonly type: 'calendarApplyEntryPressed' }
   | { readonly type: 'holidaySettingsWindowClosed' }
@@ -1450,7 +1450,7 @@ const REGION_TABLE = regionTable<ScreenValues, ScreenValuesEvent, ScreenValuesEf
             { to: 'amountHeld', effect: 'raiseTimeShiftQuestion' },
           ],
         },
-        timeShiftLanded: {
+        timeShiftApplied: {
           amountHeld: [
             { to: 'empty' },
           ],
@@ -1489,7 +1489,7 @@ const REGION_TABLE = regionTable<ScreenValues, ScreenValuesEvent, ScreenValuesEf
             { to: 'dateHeld', effect: 'raiseWholeScheduleShiftQuestion' },
           ],
         },
-        wholeScheduleShiftLanded: {
+        wholeScheduleShiftApplied: {
           dateHeld: [
             { to: 'empty' },
           ],

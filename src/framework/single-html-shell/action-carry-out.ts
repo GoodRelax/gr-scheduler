@@ -39,7 +39,7 @@ import {
 } from '../../adapter/screen-renderer/screen-renderer'
 import { writeClipboard, type Clipboard } from '../../adapter/clipboard-gateway/clipboard-gateway'
 import { clearBrowserStoredForReset } from './browser-stored-values'
-import { copyForPaste, landCopyDrag, pasteWhatWasCopied } from './copy-and-paste'
+import { copyForPaste, placeCopyDrag, pasteWhatWasCopied } from './copy-and-paste'
 import {
   GREATEST_KNOWN_SCHEMA_VERSION,
   OPEN_ROUTE_FROM_CHOOSER,
@@ -71,8 +71,8 @@ import { downloadPageAddress } from '../../adapter/screen-renderer/screen-render
 import { relayPageAddressOf } from './agent-api-relay-link'
 import { EDITED_BY_SCREEN, undoneStepCount } from './document-write-gate'
 
-const TIME_SHIFT_LANDED: SessionEvent = { type: 'timeShiftLanded' }
-const WHOLE_SCHEDULE_SHIFT_LANDED: SessionEvent = { type: 'wholeScheduleShiftLanded' }
+const TIME_SHIFT_APPLIED: SessionEvent = { type: 'timeShiftApplied' }
+const WHOLE_SCHEDULE_SHIFT_APPLIED: SessionEvent = { type: 'wholeScheduleShiftApplied' }
 const TASK_GROUP_GRAB_TRAVEL_PASSED: SessionEvent = { type: 'taskGroupGrabTravelPassed' }
 export const SELECTION_CLEARED: SessionEvent = { type: 'selectionCleared' }
 const AGENT_API_ENTRY_PRESSED: SessionEvent = { type: 'agentApiEntryPressed' }
@@ -132,7 +132,7 @@ export function startedDocumentOf(emptyDocument: Document, created: string, sche
 
 // Spec: FR-091, HF-14, FR-019, AR-5, IMPS-829
 /** @purity pure */
-function creationLandingOf(
+function creationAppliedOf(
   schedule: ScheduleData,
   created: CreatedSubject,
 ): { readonly chosen: SessionEvent; readonly panel: PanelSubjectPick } | null {
@@ -218,8 +218,8 @@ export function carryOutOwedAction(parts: FrameLoopParts, owedAction: FileFlowOw
   if (frame === null) return
   const before = parts.readHeld().document
   for (const bundle of owedAction.writes) parts.writeDocument(bundle, frame)
-  if (parts.readHeld().document !== before && isTimeShiftWrite(owedAction.writes)) parts.sendToSession(TIME_SHIFT_LANDED, frame)
-  if (parts.readHeld().document !== before && isWholeScheduleShiftWrite(owedAction.writes)) parts.sendToSession(WHOLE_SCHEDULE_SHIFT_LANDED, frame)
+  if (parts.readHeld().document !== before && isTimeShiftWrite(owedAction.writes)) parts.sendToSession(TIME_SHIFT_APPLIED, frame)
+  if (parts.readHeld().document !== before && isWholeScheduleShiftWrite(owedAction.writes)) parts.sendToSession(WHOLE_SCHEDULE_SHIFT_APPLIED, frame)
   if (owedAction.created !== null) standOnWhatWasCreated(parts, owedAction.created)
 }
 
@@ -329,7 +329,7 @@ function carryOutDocumentChange(parts: FrameLoopParts, action: Extract<InputActi
   // Why: a standing question is WS-2's to refuse (UN-8 passes); a second question is never raised.
   const raised = isQuestionAskedIn(parts.readSession()) ? null : changeQuestionRaisedBy(action, parts.readHeld().document)
   if (raised !== null) return parts.sendToSession(raised, frame)
-  if (action.picked !== undefined) return landCopyDrag(parts, action.writes.flat(), action.picked, frame)
+  if (action.picked !== undefined) return placeCopyDrag(parts, action.writes.flat(), action.picked, frame)
   for (const bundle of action.writes) parts.writeDocument(bundle, frame)
   if (action.created !== undefined) standOnWhatWasCreated(parts, action.created)
 }
@@ -396,13 +396,13 @@ export function showPropertiesOfChoice(parts: FrameLoopParts, pick: PanelSubject
 // Spec: FR-091, HF-14, HF-17, IMPS-1914, IMPS-829
 /** @purity non-pure */
 function standOnWhatWasCreated(parts: FrameLoopParts, created: CreatedSubject): void {
-  const landing = creationLandingOf(parts.readHeld().document.scheduleData, created)
+  const landing = creationAppliedOf(parts.readHeld().document.scheduleData, created)
   if (landing === null) return
   parts.sendToSession(landing.chosen, parts.readValues())
   showPropertiesOfChoice(parts, landing.panel)
   parts.fieldFocusRetries.resetFieldFocusRetries()
   if (created.kind === 'commentBox') parts.fieldFocusRetries.wantFieldFocused(FIELD_ROW_OF_IN_PLACE_TARGET.commentBoxText)
-  else parts.sendToSession({ type: 'creationLanded', created }, parts.readValues())
+  else parts.sendToSession({ type: 'creationApplied', created }, parts.readValues())
 }
 
 // Spec: IO-6, RS-3, FR-025, IMPS-966

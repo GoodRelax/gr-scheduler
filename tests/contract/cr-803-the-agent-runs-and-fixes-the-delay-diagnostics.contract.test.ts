@@ -32,7 +32,7 @@ interface Seams {
   runDelayDiagnostics?: () => void
   closeWindow?: (tableWindow: 'delayDiagnosisReportWindow') => void
   closePropertiesPanel?: () => void
-  landDelayFixes?: (rows: readonly unknown[], before: Document, after: Document) => void
+  applyDelayFixes?: (rows: readonly unknown[], before: Document, after: Document) => void
 }
 
 interface WideApi {
@@ -74,7 +74,7 @@ function wiringFor(state: State, busy: Busy = {}, seams: Seams = {}): AgentApiWi
     readAt: '2026-10-19T08:30:00Z',
     localReadAt: '2026-10-19T09:00:00',
   })
-  const { landDelayFixes, ...windowSeams } = seams
+  const { applyDelayFixes, ...windowSeams } = seams
   return {
     changeWatchers: CHANGE_WATCHERS,
     source: { readSnapshot },
@@ -93,7 +93,7 @@ function wiringFor(state: State, busy: Busy = {}, seams: Seams = {}): AgentApiWi
     shownTasks: undefined,
     readNewTaskGroupId: () => crypto.randomUUID(),
     appShell: undefined,
-    ...(landDelayFixes === undefined ? {} : { delayFixLog: { readDelayFixLog: () => [], landDelayFixes } }),
+    ...(applyDelayFixes === undefined ? {} : { delayFixLog: { readDelayFixLog: () => [], applyDelayFixes } }),
     ...windowSeams,
     writerName: WRITER,
     schemaVersion: String(TEMPLATE['grsJsonVersion']),
@@ -208,7 +208,7 @@ describe('AM-32 issueDelayFixes -- the proposals land as one bundle, one undo st
   it('issuing [] writes the recommended rows in one write: ok, a new stamp, the document changed, the log seam fed', () => {
     const state = stateOf(ONE_PARENT())
     const land = vi.fn()
-    const api = apiOf(state, {}, { landDelayFixes: land })
+    const api = apiOf(state, {}, { applyDelayFixes: land })
     const before = structuredClone(api.readStamp())
     expect(taskOf(state.document, TASK_UID)['finish']).toContain(OLD_FINISH_DAY)
 
@@ -254,7 +254,7 @@ describe('AM-32 issueDelayFixes -- the proposals land as one bundle, one undo st
   it('an unknown key is malformedRequest naming it, and nothing changes', () => {
     const state = stateOf(ONE_PARENT())
     const land = vi.fn()
-    const api = apiOf(state, {}, { landDelayFixes: land })
+    const api = apiOf(state, {}, { applyDelayFixes: land })
     const held = state.document
 
     const refusal = refusalOf(api.applyFixProposals(api.readStamp(), ['no-such-key-803']))

@@ -140,7 +140,7 @@ function otherEvents(): (readonly [string, Loose])[] {
 function busySession(): ScreenSession {
   const moves: Loose[] = [
     { type: 'paletteToggled' },
-    { type: 'documentEditLanded' },
+    { type: 'documentEditApplied' },
     { type: 'objectsPicked', pickedObjects: PICKED },
     { type: 'taskGroupsPicked', chosenTaskGroups: ['group1'] },
   ]

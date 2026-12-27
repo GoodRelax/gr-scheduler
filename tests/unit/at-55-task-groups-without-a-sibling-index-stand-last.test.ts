@@ -8,10 +8,10 @@ import { describe, expect, it } from 'vitest'
 import type {
   InputContext,
   PointerPress,
-  TaskGroupGrabLanding,
+  TaskGroupGrabPlacement,
   TranslatedInput,
 } from '../../src/adapter/input-command-translator/input-command-translator'
-import { commandFromRowGrab, taskGroupGrabLandingAt } from '../../src/adapter/input-command-translator/task-group-grab'
+import { commandFromRowGrab, taskGroupGrabPlacementAt } from '../../src/adapter/input-command-translator/task-group-grab'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { bySiblingIndex, taskGroupRankById, type TaskGroup } from '../../src/entity/document-model/schedule/schedule'
 import { firstRowIdOf } from '../../src/framework/single-html-shell/view-place'
@@ -106,10 +106,10 @@ function justUnder(rowId: string): number {
 }
 
 /** @purity pure */
-function landingOf(heldId: string, underRowId: string): TaskGroupGrabLanding | null {
+function landingOf(heldId: string, underRowId: string): TaskGroupGrabPlacement | null {
   const press = pressOn(heldId)
   const at = { x: PRESS_X, y: justUnder(underRowId) }
-  return taskGroupGrabLandingAt(contextOf(press), heldId, at, press)
+  return taskGroupGrabPlacementAt(contextOf(press), heldId, at, press)
 }
 
 /** @purity pure */

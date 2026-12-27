@@ -631,12 +631,12 @@ const SAMPLES: Readonly<Record<string, Readonly<Record<string, Sample>>>> = {
       event: { type: 'mergeMappingAnswered', mergeMapping: { kind: 'allSame' } },
       lands: ['importingDocument'],
     },
-    'documentOpenLanded @ importingDocument #0': {
+    'documentOpenApplied @ importingDocument #0': {
       region: 'fileFlow',
       field: 'currentFileOperationState',
       session: flowWith(operation('importingDocument')),
       event: {
-        type: 'documentOpenLanded',
+        type: 'documentOpenApplied',
         droppedTaskNames: [],
         missingTaskNames: [],
         reportedCounts: [],

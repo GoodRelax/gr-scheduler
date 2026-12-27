@@ -146,7 +146,7 @@ export type PressRow = 'PTD-7' | 'PTD-1' | 'PTD-2' | 'PTD-3' | 'PTD-4' | 'PTD-4a
 
 export type ScrollbarAxis = NonNullable<ScreenPart['scrollbarAxis']>
 
-export interface TaskGroupGrabLanding {
+export interface TaskGroupGrabPlacement {
   readonly parentId: string | null
   readonly order: number
   readonly isIntoFoldedParent: boolean
@@ -294,7 +294,7 @@ export type InputAction =
   | {
       readonly kind: 'followTaskGroupGrab'
       readonly taskGroupId: string
-      readonly landing: TaskGroupGrabLanding | null
+      readonly landing: TaskGroupGrabPlacement | null
       readonly scrollSpeed: number
     }
   | { readonly kind: 'scrollTaskGroupGrab'; readonly to: TaskGroupGrabScroll }

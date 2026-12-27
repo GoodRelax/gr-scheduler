@@ -46,8 +46,8 @@ const UNSAVED = FLOW.machines.find((m) => m.name === 'unsavedEditsStateMachine')
 if (UNSAVED === undefined) throw new Error('T-290 lost unsavedEditsStateMachine')
 const MACHINE: RawMachine = UNSAVED
 
-const UNSAVED_ONLY = ['documentEditLanded', 'newDocumentLanded', 'startupDocumentHeld'] as const
-const SHARED = ['documentOpenLanded', 'documentFileSaved'] as const
+const UNSAVED_ONLY = ['documentEditApplied', 'newDocumentApplied', 'startupDocumentHeld'] as const
+const SHARED = ['documentOpenApplied', 'documentFileSaved'] as const
 
 function flowOf(session: ScreenSession): Loose {
   return (session as unknown as Loose)['fileFlow'] as Loose
@@ -119,7 +119,7 @@ const EVENT_VARIANTS: Readonly<Record<string, readonly Loose[]>> = {
   mergeMappingAsked: [{ mergeCandidates: CANDIDATES, unreadColumns: ['Notes'] }],
   brokenSpotsAsked: [{ unreadColumns: ['colour'], leftOutTaskNames: ['Design'] }],
   brokenSpotsAccepted: [{}],
-  documentOpenLanded: [
+  documentOpenApplied: [
     { droppedTaskNames: [], missingTaskNames: [], reportedCounts: [], openedFileName: 'next.xml', openChoice: 'replace' },
     { droppedTaskNames: ['Task C'], missingTaskNames: [], reportedCounts: [], openedFileName: null, openChoice: 'replace' },
     { droppedTaskNames: [], missingTaskNames: [], reportedCounts: [], openedFileName: null, openChoice: 'merge' },
@@ -129,8 +129,8 @@ const EVENT_VARIANTS: Readonly<Record<string, readonly Loose[]>> = {
   documentFileSaved: [{ openedFileName: 'saved.xml' }, { openedFileName: null }],
   diagnosticFixBackupSaved: [{}],
   documentFileWriteEnded: [{}],
-  documentEditLanded: [{ isBackToSavedDocument: false }, { isBackToSavedDocument: true }],
-  newDocumentLanded: [{}],
+  documentEditApplied: [{ isBackToSavedDocument: false }, { isBackToSavedDocument: true }],
+  newDocumentApplied: [{}],
   startupDocumentHeld: [{}],
 }
 
@@ -204,18 +204,18 @@ describe('T-290 manuscript: unsavedEditsStateMachine holds the two states and fi
       )
     }
     expect(Object.keys(MACHINE.transitions).sort()).toEqual([...SHARED, ...UNSAVED_ONLY].sort())
-    expect(table['documentEditLanded']).toEqual({ nothingUnsaved: 'editsUnsaved', editsUnsaved: '—|nothingUnsaved' })
-    expect(table['documentOpenLanded']).toEqual({
+    expect(table['documentEditApplied']).toEqual({ nothingUnsaved: 'editsUnsaved', editsUnsaved: '—|nothingUnsaved' })
+    expect(table['documentOpenApplied']).toEqual({
       nothingUnsaved: '—|editsUnsaved',
       editsUnsaved: 'nothingUnsaved|—',
     })
-    for (const key of ['documentFileSaved', 'newDocumentLanded', 'startupDocumentHeld']) {
+    for (const key of ['documentFileSaved', 'newDocumentApplied', 'startupDocumentHeld']) {
       expect(table[key], key).toEqual({ nothingUnsaved: '—', editsUnsaved: 'nothingUnsaved' })
     }
     for (const ev of FLOW.events.filter((e) => !(e.key in MACHINE.transitions))) {
       expect(table[ev.key], ev.key).toEqual({ nothingUnsaved: '—', editsUnsaved: '—' })
     }
-    expect(FLOW.events.find((e) => e.key === 'documentOpenLanded')?.carries.map((c) => c.name)).toContain('openChoice')
+    expect(FLOW.events.find((e) => e.key === 'documentOpenApplied')?.carries.map((c) => c.name)).toContain('openChoice')
   })
 })
 
@@ -246,7 +246,7 @@ describe('SD-3 (T-290): every unsavedEditsStateMachine state x every fileFlow ev
 })
 
 describe('OP-3: the choice is read from the landing, both ways of the guarded pair', () => {
-  const landed = (openChoice: string): Loose => ({ type: 'documentOpenLanded', droppedTaskNames: [], missingTaskNames: [], reportedCounts: [], openedFileName: null, openChoice })
+  const landed = (openChoice: string): Loose => ({ type: 'documentOpenApplied', droppedTaskNames: [], missingTaskNames: [], reportedCounts: [], openedFileName: null, openChoice })
   const importing = (kind: string): ScreenSession =>
     withFlow({ currentFileOperationState: { kind: 'importingDocument' }, currentUnsavedEditsState: { kind } })
 
@@ -274,12 +274,12 @@ describe('FR-100: the machine is what says whether unsaved edits exist', () => {
   it('`GRS` は、**離れる前に宿主の警告が出るようにすること（MUST）', () => {
     expect(
       run([
-        { type: 'documentEditLanded', isBackToSavedDocument: false },
-        { type: 'documentEditLanded', isBackToSavedDocument: false },
+        { type: 'documentEditApplied', isBackToSavedDocument: false },
+        { type: 'documentEditApplied', isBackToSavedDocument: false },
         { type: 'documentFileSaved', openedFileName: 'a.xml' },
-        { type: 'documentEditLanded', isBackToSavedDocument: false },
-        { type: 'newDocumentLanded' },
-        { type: 'documentEditLanded', isBackToSavedDocument: false },
+        { type: 'documentEditApplied', isBackToSavedDocument: false },
+        { type: 'newDocumentApplied' },
+        { type: 'documentEditApplied', isBackToSavedDocument: false },
         { type: 'startupDocumentHeld' },
       ]),
     ).toEqual(['editsUnsaved', 'editsUnsaved', 'nothingUnsaved', 'editsUnsaved', 'nothingUnsaved', 'editsUnsaved', 'nothingUnsaved'])
@@ -287,7 +287,7 @@ describe('FR-100: the machine is what says whether unsaved edits exist', () => {
 
   // Spec: IMPS-977
   it('未保存の編集が無いときに出させてはならない（MUST NOT）', () => {
-    const quiet = flowEvents().filter((e) => e['type'] !== 'documentEditLanded' && !(e['type'] === 'documentOpenLanded' && e['openChoice'] !== 'replace'))
+    const quiet = flowEvents().filter((e) => e['type'] !== 'documentEditApplied' && !(e['type'] === 'documentOpenApplied' && e['openChoice'] !== 'replace'))
     for (const event of quiet) {
       expect(unsavedOf(step(emptyScreenSession, event).state), describeEvent(event)).toBe(unsavedOf(emptyScreenSession))
     }
@@ -330,15 +330,15 @@ describe('orthogonality: unsavedEditsStateMachine and the other two fileFlow mac
 
   it.each(ownCases)('%s: currentFileOperationState, currentConfirmationState and root stay the same reference; no effect', (_, kind, fields, type) => {
     const session = withFlow({ ...fields, currentUnsavedEditsState: { kind } })
-    // Why: documentEditLanded carries isBackToSavedDocument (T-290); false is the reading of a landing that is no undo back.
-    const event: Loose = type === 'documentEditLanded' ? { type, isBackToSavedDocument: false } : { type }
+    // Why: documentEditApplied carries isBackToSavedDocument (T-290); false is the reading of a landing that is no undo back.
+    const event: Loose = type === 'documentEditApplied' ? { type, isBackToSavedDocument: false } : { type }
     const result = step(session, event)
     const before = flowOf(session)
     const after = flowOf(result.state)
     // Spec: T-290, FR-095
-    const rootMoves = type === 'newDocumentLanded' && before['openedFileName'] !== null
+    const rootMoves = type === 'newDocumentApplied' && before['openedFileName'] !== null
     for (const key of ['currentFileOperationState', 'currentConfirmationState', 'openedFileName', 'droppedTaskNames', 'missingTaskNames']) {
-      if (key === 'openedFileName' && type === 'newDocumentLanded') expect(after[key], key).toBeNull()
+      if (key === 'openedFileName' && type === 'newDocumentApplied') expect(after[key], key).toBeNull()
       else expect(after[key], key).toBe(before[key])
     }
     expect(result.effects).toBe(NO_EFFECTS)
@@ -347,8 +347,8 @@ describe('orthogonality: unsavedEditsStateMachine and the other two fileFlow mac
 
   it('a — cell of this machine on a shared event with nothing else moving returns the same session and NO_EFFECTS', () => {
     const cases: [string, Loose][] = [
-      ['nothingUnsaved', { type: 'documentOpenLanded', droppedTaskNames: [], missingTaskNames: [], reportedCounts: [], openedFileName: null, openChoice: 'replace' }],
-      ['editsUnsaved', { type: 'documentOpenLanded', droppedTaskNames: [], missingTaskNames: [], reportedCounts: [], openedFileName: null, openChoice: 'merge' }],
+      ['nothingUnsaved', { type: 'documentOpenApplied', droppedTaskNames: [], missingTaskNames: [], reportedCounts: [], openedFileName: null, openChoice: 'replace' }],
+      ['editsUnsaved', { type: 'documentOpenApplied', droppedTaskNames: [], missingTaskNames: [], reportedCounts: [], openedFileName: null, openChoice: 'merge' }],
       ['nothingUnsaved', { type: 'documentFileSaved', openedFileName: null }],
     ]
     for (const [kind, event] of cases) {

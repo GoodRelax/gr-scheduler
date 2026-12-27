@@ -45,7 +45,7 @@ const RETIRED_SENTENCES = ['引数・戻り値は `src/` の公開エントリ�
 const RETIRED_IDS = (
   JSON.parse(readRepoFile(join(SPEC, '_source', 'document-commands.json'), 'utf8')) as { retired: string[] }
 ).retired
-const SHAPES = ['Lag', 'PasteLanding', 'PressedTarget', 'ReleasedPlace', 'RememberedActual']
+const SHAPES = ['Lag', 'PastePlacement', 'PressedTarget', 'ReleasedPlace', 'RememberedActual']
 
 const every = (values: readonly PrintedValue[]): PrintedValue[] =>
   values.flatMap((value) => [value, ...every(value.fields), ...value.variants.flatMap((variant) => every(variant.fields))])
