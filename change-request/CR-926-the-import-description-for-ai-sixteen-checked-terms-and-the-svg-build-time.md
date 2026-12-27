@@ -39,7 +39,7 @@
 
 出たこと（OKPN・OMPV、規則 07 の NDD）: 本 CR はデータの要素を足さない。`data-grs-built-at` は SVG の 1 つの属性で、ビルドの時刻の字 1 種類だけを取る（`writerBuiltAt`・PNG の `grs-built-at` と同じ字。OKPN）。欄の名 `grs-built-at` の意味（ページのビルドの時刻）は変わらない（OMPV）。
 
-出たこと（文の決まり、規則 07）: 足した英文は代名詞を使わない（BGQA114 の問 1 の案の文の確かめのとおり）。`reasonInternalFault` の英語は `this refusal` を `an internalFault refusal` に替えた。`design-mcp-relay.md` に足した 1 文は主語（`GRS`・`watchChanges`）と動詞を持ち、代名詞を使わない。
+出たこと（文の決まり、規則 07）: 足した英文は代名詞を使わない（BGQA114 の問 1 の案の文の確かめのとおり）。`reasonInternalFault` の英語は `this refusal` を `an internalFault refusal` に替えた。`design-mcp-relay.md` に足した 1 文は主語（`GRS`・`watchChanges`・呼んだ側）と動詞を持ち、代名詞を使わない。
 
 出たこと（外に出る名）: 新しい外の名を作らない。`Agent API` の名・型は変えない。変わるのは `importDocument` の英語の説明（MCP の道具の説明に出る）と、用語集の 2 つの意味の文である。`agent-api-revisions.json` の版は動かしていない —— 説明だけの変更で、名も形も変わらない。版を上げるかとリリースノートに載せるかは規則 10 に従い、Integrator に渡す。
 
@@ -47,7 +47,7 @@
 
 1. ⭐ **`AM-8` の `carries.ja` の 5 文目を 2 項に分けた**（1 文 1 行の決まり。字は変えていない）。
 2. ⭐ **`AM-8` の `carries.ja` では、名（`GRS`・`watchChanges`・`readStamp`・`readDocument`）を案の文のとおり逆引用符なしで書いた**（オーナーが認めた字のまま）。
-3. ⭐ **`design-mcp-relay.md` の「合流の 3 択」の段に、案の文の日本語の訳から 2 つの文を写した**（人が読む設計の説明が、`AM-8` と同じことを言うため）。
+3. ⭐ **`design-mcp-relay.md` の「合流の 3 択」の段に、案の文の日本語の訳をもとに 1 文を足した**（人が読む設計の説明が、`AM-8` と同じことを言うため）。設計の説明は作り手の文なので、後半に主語「呼んだ側は」を足した（PR 232 のレビューの L-6）。
 4. ⭐ **仕様の本文（`IX-18`・`design-mcp-relay.md`）は、裁定を `JDG-` の番号でなく「BGQA114 の問 4」「BGQA114 の問 1」で引いた。** `JDG-4864`・`JDG-4868` はまだ `rulings.md` に無く、検査 7 が無い行への参照として赤にする。Integrator が台帳に書いた後、`JDG-` の番号に替えてよい。用語集の `checkedBasis` は今までどおり `JDG-` の番号で書いた（検査は赤にしない）。
 5. ⭐ **`CR-920` の他の行（26 行の表、258 行の英語の要約、287 行の波 C2 の持ち場）は直さなかった。** 指示が直すと言ったのは場面の 1 行だけで、ほかの行は `CR-920` を書いた時点の記録である。258 行の「SVG `<metadata>`」は今も正しい。
 
@@ -128,7 +128,7 @@ MCP の道具の説明: importDocument の 1 つだけ変わる（英語の 6 �
 
 ## 4. 数（実測）
 
-- 予測: 表 +0、行 +0、UID +0、図 +0。書き換える表の行 1（`IX-18`）、原稿の `AM-8` の `carries` 2 項 → 11 項、用語集の語 17（`importDocument` と 16 語）、意味の文 4（`importDocument` の英日・`findingItemStopDate` の日・`reasonInternalFault` の英）。
+- 予測: 表 +0、行 +0、UID +0、図 +0。書き換える表の行 1（`IX-18`）、原稿の `AM-8` の `carries` は ja 2 項 → 7 項、en 2 項 → 6 項（合わせて 4 → 13。命令: `python3` で `agent-api-members.json` の `AM-8` の `carries.ja` と `carries.en` の長さを、`git show b3e30d29:` と作業木の両方で数えた）、用語集の語 17（`importDocument` と 16 語）、意味の文 4（`importDocument` の英日・`findingItemStopDate` の日・`reasonInternalFault` の英）。
 - 16 語の数え直し（命令: `python3 -c` で `glossary.json` の `terms` のうち、`xUses` が `screen`・`grsJsonSchema`・`agentApi`・`commandSchema`・`mcpText` のどれかを持ち、`checkedBasis` を持たない語を数える）: 直す前 16 → 直した後 0。生成した `glossary-review-base.md` の「確かめ済み（拠り所あり）」は 1270 → 1286。
 - 検査 5〜10 の数: `tables=413  figures=33  rows=3862  uids=239` —— 前後で同じ（6 節に貼る）。
 - 6 節に、検査の要約の行を貼る。
@@ -147,6 +147,7 @@ MCP の道具の説明: importDocument の 1 つだけ変わる（英語の 6 �
 | `tests/system/ix-18-the-saved-picture-names-the-build.test.ts:144-149` | 試験の名と、148 行の `<metadata>[\s\S]*?<\/metadata>` を自己終了の形に合わせる |
 | `tests/system/ix-18-the-saved-picture-names-the-build.test.ts`（足す 1 件） | 1.2 節の新しい場面: chromium で `div.innerHTML = svg` とした後、描いた要素が svg の中に残ることを確かめる（BGQA114 の問 4 の確かめでは、今の形は四角が svg の中に 0 個、直した形は 1 個） |
 | `tests/system/t-242-t-633-the-watermark-on-the-built-page.test.ts:29-30` | `withoutBuildTime` の `<metadata>[\s\S]*?<\/metadata>` を自己終了の形に合わせる（合わせないと、ビルドの時刻の字が透かしを探す字に残る） |
+| `docs/development-records/test-inventory.md`（生成物） | 上の試験の名（`describe`・`it`・`test` の名）を変えた後、`npm run gen:tests` で作り直す（作り直さないと `npm run gen:check` の `gen:tests:check` が赤になる。PR 227 は同じ IX-18 の試験の名のために `fa60a88d` を足した） |
 | 当たらない試験 | `tests/system/ix-18-the-saved-picture-names-the-build.test.ts:11`・`tests/system/press/press-b4-picture-and-file-exports.test.ts`・`tests/unit/at-171-a-written-file-carries-the-build-version.test.ts`・`tests/unit/cr-884-the-help-version-line.test.ts`・`tests/contract/dfc-3737-…` は、ページの頭の `meta` を読むだけなので変えない |
 | 問 1・問 3 | コードの手書きの直しは無い。`mcp-tool-descriptions.json` は本 CR が作り直した。説明文の逐語を主張する試験は 0 件（`git grep -n "watchChanges reports the choice\|get past this refusal\|タスクの stop" tests` が 0 件、2026-12-27 `b3e30d29`） |
 
