@@ -451,3 +451,6 @@ Feature: A TimePeriod with an unknown child still gives the exception its dates 
 | `npm run gen:check` | 図の段と MSPDI の XSD を除き OK |
 | `npm run typecheck` | 0 で終わった |
 | `npx vitest run` の `cr-649`・`fr-021-a-carried-leaf…`・`cr-923-every-exception-day…`・`cr-605-cm-39…` | `Test Files  4 passed (4)`、`Tests  147 passed (147)` |
+
+⭐ Verifier の確かめ（頭 `63e1f079`、20 の場面）の後、`IMPS-910` の注に ⚠️ を 2 つ足した —— 元の字が時刻を持たない文書では、日を打った列の字が消した元の行の字と同じになり、2 回目で消した元の行と引き合う。  
+2 つの行の日を入れ替えたとき、または消した元の行の日へ別の行の両方の日を動かしたときは、相手の元の行と引き合い、日の同じ列は相手の元の行の時刻になる（12.1 節の表の「分け合う」の場合）。
