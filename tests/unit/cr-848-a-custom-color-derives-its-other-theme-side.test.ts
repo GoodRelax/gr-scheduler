@@ -5,7 +5,7 @@ import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { documentFromJson, jsonFromDocument } from '../../src/adapter/document-codec/document-codec'
+import { documentFromJson, jsonFromDocument, startupChoiceAsRead } from '../../src/adapter/document-codec/document-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
 import type { EditHistory } from '../../src/entity/document-model/edit-history/edit-history'
 import {
@@ -25,7 +25,6 @@ import {
   type SessionEvent,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { chooseStartupDocument } from '../../src/use-case/choose-startup-document/choose-startup-document'
-import { startupChoiceAsRead } from '../../src/framework/single-html-shell/document-intake'
 
 const TEMPLATE_TEXT = readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8')
 const MARK = 'isCalculatedFromOppositeColorScheme'

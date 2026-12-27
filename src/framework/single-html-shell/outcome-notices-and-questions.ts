@@ -1,35 +1,26 @@
-// File: SingleHtmlShell frame loop: picks the reason the shell tells (table T-233) and the question it asks (NT-7) from what happened.
+// File: SingleHtmlShell frame loop: the questions and notices its siblings share, and the hands that ask whether to write over a file.
 // @unit      UF-225  (docs/spec/05-07-design.md, table T-075)
 // @component SingleHtmlShell, layer Framework (table T-062)
-// @purity    pure
+// @purity    non-pure
 
-import type { Document } from '../../entity/document-model/document/document'
-import type {
-  PlanRefusal,
-  Refusal,
-  ReplacementRefusal,
-} from '../../use-case/apply-document-change/apply-document-change'
-import { confirmationOwedBy } from '../../use-case/edit-document/edit-document'
-import { hasNoWorkingWeekday } from '../../use-case/validate-imported-document/validate-imported-document'
-import type {
-  FileFlowOwedAction,
-  FileFlowQuestion,
-  NoticeReason,
-  ScreenSession,
-  SessionEvent,
+import {
+  CONFIRMATION_MANNER,
+  type ConfirmationQuestion,
+  type FileFlowQuestion,
+  type NoticeReason,
+  type SessionEvent,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import type { ChosenWriteDestination, DocumentFileFaultReason } from '../../adapter/file-gateway/file-gateway'
 import type { RasterFaultReason } from '../../adapter/image-exporter/image-exporter'
-import type { InputAction, SpentEntranceSituation } from '../../adapter/input-command-translator/input-command-translator'
 import type { IconId } from '../../adapter/screen-renderer/screen-renderer'
 import type { importDocument } from '../../use-case/import-document/import-document'
-import { NOTICE_DISPLAY_OF_REASON } from '../../use-case/advance-screen-session/advance-screen-session'
 import type { DocumentFileFlowHands } from './document-file-flow'
-import type { ImportRefusalRow, MergeCandidateLine, StartupNoticeReason } from './frame-loop'
+import type { MergeCandidateLine } from './frame-loop'
 
 export const BROWSER_STORAGE_REFUSED_REASON: NoticeReason = 'RS-92'
 
 export const GRS_RESET_ENTRY: IconId = 'IC-139'
+
 export const AGENT_OPEN_FILE_ASKED: SessionEvent = {
   type: 'changeQuestionRaised',
   question: { manner: CONFIRMATION_MANNER, question: 'QN-17', items: [] },

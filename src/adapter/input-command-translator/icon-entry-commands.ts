@@ -3,10 +3,18 @@
 // @component InputCommandTranslator, layer Adapter (table T-062)
 // @purity    pure
 
+import type { Document } from '../../entity/document-model/document/document'
 import type { ScheduleData } from '../../entity/document-model/schedule/schedule'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
-import { type DocumentCommand, settingsOf, type VisibleElement } from '../../use-case/edit-document/edit-document'
-import type { ArmModeArmedState, ScreenValues } from '../../use-case/advance-screen-session/advance-screen-session'
+import { confirmationOwedBy, type DocumentCommand, settingsOf, type VisibleElement } from '../../use-case/edit-document/edit-document'
+import {
+  CONFIRMATION_MANNER,
+  type ArmModeArmedState,
+  type FileFlowOwedAction,
+  type NoticeReason,
+  type ScreenValues,
+  type SessionEvent,
+} from '../../use-case/advance-screen-session/advance-screen-session'
 import type { HumanInput, PointerInput } from './input-source'
 import { commandFromArmingEntry } from './armed-placement'
 import { displayScaleStep } from './display-scale-steps'
@@ -26,6 +34,7 @@ import {
   DOCUMENT_TITLE_PART,
   FIELD_CTRL_KEYS,
   followingTravel,
+  type InputAction,
   type InputContext,
   isCombo,
   isSingleCharacterKey,
@@ -33,6 +42,7 @@ import {
   nothingToDo,
   type PointerPress,
   scheduleDataOf,
+  type SpentEntranceSituation,
   type TranslatedInput,
   UNASSIGNED,
 } from './input-command-translator'

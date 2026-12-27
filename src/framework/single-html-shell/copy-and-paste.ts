@@ -8,13 +8,17 @@ import { taskByUid, type ScheduleData, type TaskGroup } from '../../entity/docum
 import { layoutFromSchedule } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type { DocumentCommand } from '../../use-case/apply-document-change/apply-document-change'
 import { editDocument, listsOf } from '../../use-case/edit-document/edit-document'
-import { selectedObjectsIn, type ScreenSession } from '../../use-case/advance-screen-session/advance-screen-session'
+import {
+  selectedObjectsIn,
+  type ScreenSession,
+  NOTHING_TO_DO_REASON,
+  STACK_SAFETY_CAP_REASON,
+} from '../../use-case/advance-screen-session/advance-screen-session'
 import { DEFAULT_TASK_GROUP_NAME } from '../../adapter/screen-renderer/screen-renderer'
 import type {
   FrameLoopHands,
   FrameValues,
 } from './frame-loop'
-import { NOTHING_TO_DO_REASON, STACK_SAFETY_CAP_REASON } from './outcome-notices-and-questions'
 
 type SelectionCopied = NonNullable<ScreenSession['selection']['copiedForPaste']>
 

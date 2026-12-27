@@ -34,6 +34,7 @@ import {
   type ScreenValues,
   type ScreenValuesEvent,
   type SessionEvent,
+  type StartupNoticeReason,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import {
   importDocument,
@@ -89,12 +90,8 @@ import {
   type ShowPointerShape,
 } from './pointer-shape'
 import { answerReportEntry } from './delay-diagnostics-report-window'
-import {
-  askToOpenDroppedFile,
-  documentFileFlowOf,
-  takeInHandedDocument,
-  type DocumentFileFlow,
-} from './document-file-flow'
+import { takeInHandedDocument } from './document-open-flow'
+import { askToOpenDroppedFile, documentFileFlowOf, type DocumentFileFlow } from './document-file-flow'
 import {
   drainFieldEditNotices,
   fieldFocusRetriesOf,
@@ -192,18 +189,18 @@ export { CHOICE_MOVED, FIELD_FOCUS_WITHDRAWING_KEYS, FIELD_FOCUS_WITHDRAWN } fro
 export { ENTRY_REPEAT_TIME_ELAPSED } from './frame-clock-wakes'
 export { WATERMARK_UNLOCK_ROW } from './watermark-unlock'
 export { readInstantOfWrite, readLocalMoment, readMonotonicMs, readSystemStandardTimeZone, readToday } from './clock-readers'
+export { NOTICE_REASON_OF_RASTER_FAULT } from './outcome-notices-and-questions'
 export {
   CONFIRMATION_MANNER,
   HEIGHT_CEILING_REASON,
   NOTHING_TO_DO_REASON,
-  NOTICE_REASON_OF_RASTER_FAULT,
   SEAM_ABSENT_REASON,
   STACK_SAFETY_CAP_REASON,
   discardQuestionOf,
   noWorkingWeekdayReason,
   noticeReasonOfRefusals,
-} from './outcome-notices-and-questions'
-export type { ConfirmationQuestion } from './outcome-notices-and-questions'
+} from '../../use-case/advance-screen-session/advance-screen-session'
+export type { ConfirmationQuestion } from '../../use-case/advance-screen-session/advance-screen-session'
 export {
   OPEN_CHOOSER_ROW,
   dualCursorFollowingIn,

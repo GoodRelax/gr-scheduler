@@ -6,7 +6,13 @@
 import type { ScheduleData } from '../../entity/document-model/schedule/schedule'
 import type { DocumentCommand } from '../../use-case/apply-document-change/apply-document-change'
 import { confirmationOwedByResourceDeletion } from '../../use-case/edit-task-properties/edit-task-properties'
-import { isQuestionAskedIn, type FileFlowOwedAction, type TableView } from '../../use-case/advance-screen-session/advance-screen-session'
+import {
+  isQuestionAskedIn,
+  type FileFlowOwedAction,
+  type TableView,
+  CONFIRMATION_MANNER,
+  NOTHING_TO_DO_REASON,
+} from '../../use-case/advance-screen-session/advance-screen-session'
 import {
   DELAY_DIAGNOSTICS_REPORT_SURFACE,
   RESOURCE_LIST_SURFACE,
@@ -17,7 +23,6 @@ import {
 } from '../../adapter/screen-renderer/screen-renderer'
 import type { HeldTableWindows, ShownTasksHold } from './shown-tasks-hold'
 import type { FrameLoopHands, FrameValues } from './frame-loop'
-import { CONFIRMATION_MANNER, NOTHING_TO_DO_REASON } from './outcome-notices-and-questions'
 
 type ResourceDeletionHands = Pick<FrameLoopHands, 'readSession' | 'readHeld' | 'writeDocument' | 'sendToSession' | 'raiseNotice'>
 

@@ -4,7 +4,7 @@ import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { documentFromMspdi } from '../../src/adapter/document-codec/document-codec'
+import { documentFromMspdi, decodedDocument } from '../../src/adapter/document-codec/document-codec'
 import {
   OPENED_DELAY_DIAGNOSTICS_REPORT,
   delayDiagnosticsReportFromWindow,
@@ -13,7 +13,6 @@ import {
 import type { DelayDiagnosticsReport, ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { belowReadoutPlace, showPointTip, tooltipElement, tooltipMarksOf } from '../../src/framework/dom-screen-surface/tooltips-drawing'
 import { NOT_STORED_HELP_SIZES } from '../../src/framework/dom-screen-surface/dom-screen-surface'
-import { decodedDocument } from '../../src/framework/single-html-shell/document-intake'
 import { pressedPointerShapeOf } from '../../src/framework/single-html-shell/pointer-shape'
 import { answersAtPointerOf, familyPointedIn, underPointerHoldOf } from '../../src/framework/single-html-shell/under-pointer-hold'
 import type { FrameLoopParts, FrameValues } from '../../src/framework/single-html-shell/frame-loop'

@@ -854,4 +854,4 @@ function defaultDocumentSettings(): DocumentSettings {
   return built as DocumentSettings
 }
 
-const DEFAULT_DOCUMENT_SETTINGS: DocumentSettings = defaultDocumentSettings()
+export const DEFAULT_DOCUMENT_SETTINGS: DocumentSettings = defaultDocumentSettings()

@@ -23,6 +23,7 @@ import { installAgentApi } from '../../adapter/agent-api-endpoint/agent-api-endp
 import {
   documentFromEmbeddedHtml,
   documentFromJson,
+  startupChoiceAsRead,
   type AppShellSource,
 } from '../../adapter/document-codec/document-codec'
 import {
@@ -60,11 +61,15 @@ import {
   type FullScreenHost,
   type PointerShape,
   type ShowPointerShape,
-  type StartupNoticeReason,
 } from './frame-loop'
 import { readLocalMoment, readSystemStandardTimeZone } from './clock-readers'
-import { noWorkingWeekdayReason, noticeCountsOfImportRefusals } from './outcome-notices-and-questions'
-import { convertedAsOpened, startupChoiceAsRead } from './document-intake'
+import {
+  noWorkingWeekdayReason,
+  noticeCountsOfImportRefusals,
+  type StartupNoticeReason,
+} from '../../use-case/advance-screen-session/advance-screen-session'
+import { hasNoWorkingWeekday } from '../../use-case/validate-imported-document/validate-imported-document'
+import { convertedAsOpened } from './document-open-flow'
 import {
   EMBEDDED_DOCUMENT_ELEMENT_ID,
   GREATEST_KNOWN_SCHEMA_VERSION,
@@ -485,7 +490,7 @@ function embeddedStartupDocument(): StartupReadings & {
   // Why: the embedded document opens as a file opens, its values converted once to its own time zone (IMPS-2110).
   const converted = convertedAsOpened(read.document)
   const readings = { ...startupReadingsOf(read), converted }
-  const refusal = noWorkingWeekdayReason(converted.document)
+  const refusal = noWorkingWeekdayReason(hasNoWorkingWeekday(converted.document))
   if (refusal !== null) {
     return { candidate: { kind: 'none' }, refusal, ...readings }
   }

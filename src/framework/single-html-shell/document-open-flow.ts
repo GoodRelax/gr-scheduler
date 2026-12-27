@@ -1,23 +1,83 @@
-// File: SingleHtmlShell: what an opening keeps and tells beside the document itself: the MSPDI value it refused, the notices of a landed reading, the date-times converted as it lands, and the tally of reported counts.
-// @unit      UF-277   (docs/spec/05-07-design.md, table T-075)
+// File: SingleHtmlShell: opens a document file (table T-290) -- reads a chosen, dropped or handed file, converts its date-times as it lands, tells the refusals and the report, and hands the opened, imported or replaced document on.
+// @unit      UF-277  (docs/spec/05-07-design.md, table T-075)
 // @component SingleHtmlShell, layer Framework (table T-062)
 // @purity    non-pure
 
 import type { Document } from '../../entity/document-model/document/document'
-import { scheduleDataZoneKeyOf, zoneClockOf } from '../../entity/document-model/schedule/schedule'
-import type { InsertedValues, OffsetDateValueTold } from '../../adapter/screen-renderer/screen-renderer'
-import type { NoticeReason } from '../../use-case/advance-screen-session/advance-screen-session'
-import type { ImportReport, ImportRequest, OpenChoice } from '../../use-case/import-document/import-document'
+import { DEFAULT_DOCUMENT_SETTINGS } from '../../entity/document-model/document-settings/document-settings'
+import {
+  DATE_COLUMNS,
+  convertedDateTimeOf,
+  dayOf,
+  isWorkingDayUnlikeMinutesPerDay,
+  scheduleDataZoneKeyOf,
+  utcOffsetOfKey,
+  zoneClockOf,
+  type ScheduleData,
+} from '../../entity/document-model/schedule/schedule'
 import {
   NOTICE_DISPLAY_OF_REASON,
   NOTICE_WORDS_ROW_OF_REASON,
+  OPEN_CHOOSER_ROW,
+  WORKING_TIMES_UNLIKE_DAY_REASON,
+  discardQuestionOf,
+  noWorkingWeekdayReason,
+  noticeCountsOfImportRefusals,
+  type NoticeReason,
   type SessionEvent,
 } from '../../use-case/advance-screen-session/advance-screen-session'
-import { listsOf } from '../../use-case/edit-document/edit-document'
+import { listsOf, settingsOf, withTaskSubtreesDropped } from '../../use-case/edit-document/edit-document'
 import { taskUidsWithAnUnusableDate } from '../../use-case/exchange-with-wbs-master/exchange-with-wbs-master'
-import { validateImportedDocument } from '../../use-case/validate-imported-document/validate-imported-document'
-import { landingPlacesOf, withDateTimesConverted, withTaskSubtreesDropped, type UnusableMspdiValue } from './document-intake'
-import type { DocumentFileFlowHands } from './document-file-flow'
+import {
+  annotationIdsDroppedByMerge,
+  calendarContentKey,
+  importDocument,
+  type ImportReport,
+  type ImportRequest,
+  type OpenChoice,
+} from '../../use-case/import-document/import-document'
+import { missingTaskNamesOf } from '../../use-case/merge-schedules/merge-schedules'
+import { hasNoWorkingWeekday, validateImportedDocument } from '../../use-case/validate-imported-document/validate-imported-document'
+import {
+  decodedDocument,
+  documentFromJson,
+  formatFromFile,
+  jsonFromDocument,
+  type BrokenIntake,
+  type DecodedIntake,
+  type ExchangeFormat,
+  type FormatMismatch,
+  type RefusedIntake,
+  type UnreadableMspdi,
+  type UnusableMspdiValue,
+} from '../../adapter/document-codec/document-codec'
+import { openDocumentFile, type FileStore, type OpenRoute } from '../../adapter/file-gateway/file-gateway'
+import {
+  DEFAULT_TASK_GROUP_NAME,
+  tableViewsOnTheirColumns,
+  type DatePlace,
+  type DatePlaceEntity,
+  type InsertedValues,
+  type OffsetDateValueTold,
+} from '../../adapter/screen-renderer/screen-renderer'
+import type { FrameValues, HandedImport, MergeChoices } from './frame-loop'
+import { EDITED_BY_SCREEN, HISTORY_LIMITS } from './document-write-gate'
+import { readInstantOfWrite, readSystemStandardTimeZone } from './clock-readers'
+import { mergeCandidateLineOf } from './outcome-notices-and-questions'
+import { writePageLog } from './page-log'
+import {
+  AGENT_DOCUMENT_HANDED,
+  DOCUMENT_OPEN_FAILED,
+  GREATEST_KNOWN_SCHEMA_VERSION,
+  OPEN_ROUTE_FROM_CHOOSER,
+  OPEN_ROUTE_REOPEN,
+  OPENED_FILE_KNOWN,
+  UNLISTED_REASON,
+  tellUnlisted,
+  type DocumentFileFlow,
+  type DocumentFileFlowHands,
+  type IncomingFile,
+} from './document-file-flow'
 
 export interface OpenedReading {
   readonly isNewerFormat: boolean
@@ -99,7 +159,7 @@ export function convertedWithinRange(
   const probe = convertedAsLanding(UNTOLD, incoming, landing)
   const checked = validateImportedDocument({ document: probe, byteLength: landing.byteLength, emptyRowTaskUids: [] })
   const seeds = checked.ok ? new Set<number>() : taskUidsWithAnUnusableDate(checked.refusals, listsOf(probe.scheduleData).tasks)
-  const kept = withTaskSubtreesDropped(hands, incoming, seeds)
+  const kept = withTaskSubtreesDropped(incoming, seeds, hands.settingsLimitsOf(null), DEFAULT_TASK_GROUP_NAME)
   const document = convertedAsLanding(telling, kept.document, landing)
   const after = validateImportedDocument({ document, byteLength: landing.byteLength, emptyRowTaskUids: [] })
   return { document, droppedNames: kept.droppedNames, refusals: after.ok ? null : after.refusals }
@@ -216,7 +276,7 @@ function incomingFileOf(readIn: ReadInFile, incoming: Document): IncomingFile {
 /** @purity non-pure */
 export function answerOpenChoice(hands: DocumentFileFlowHands, openChoice: OpenChoice, frame: FrameValues | null): void {
   hands.sendToSession({ type: 'flowSurfaceAnswered', surfaceName: OPEN_CHOOSER_ROW }, frame)
-  hands.sendToSession({ type: 'openChoiceAnswered', openChoice, question: discardQuestionOf(hands.readHeld().document) }, frame)
+  hands.sendToSession({ type: 'openChoiceAnswered', openChoice, question: discardQuestionOf(hands.readHeld().document.scheduleData.project?.title ?? null) }, frame)
 }
 
 // Why: RS-114 lists the exception days of a replace only, so they ride with the reading of the file.
@@ -369,7 +429,7 @@ export async function openDocumentIntoHold(
   }
 
   // Trap: refuse before the input becomes current; drawing such a calendar throws.
-  const noWorkingWeekday = noWorkingWeekdayReason(incoming)
+  const noWorkingWeekday = noWorkingWeekdayReason(hasNoWorkingWeekday(incoming))
   if (noWorkingWeekday !== null) return refusedWith(hands, noWorkingWeekday)
 
   const choice = await flow.askHowToOpen(current, incomingFileOf(readIn, incoming))
@@ -454,7 +514,7 @@ async function brokenSpotsLeftOut(
 ): Promise<DecodedIntake | null> {
   if (broken === null || !('repaired' in broken)) return broken
   const seeds = new Set(broken.brokenTaskUids)
-  const dropping = withTaskSubtreesDropped(hands, broken.repaired.document, seeds)
+  const dropping = withTaskSubtreesDropped(broken.repaired.document, seeds, hands.settingsLimitsOf(null), DEFAULT_TASK_GROUP_NAME)
   const isLeftOut = await flow.askWhetherToLeaveOutBrokenSpots(broken.unreadColumns, dropping.droppedNames)
   return isLeftOut ? { ...broken.repaired, document: dropping.document } : null
 }
@@ -467,7 +527,7 @@ function refusedWith(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, reason: 
 
 // Spec: OP-13
 /** @purity non-pure */
-async function reopenDocumentIntoHold(
+export async function reopenDocumentIntoHold(
   hands: DocumentFileFlowHands,
   flow: OpeningFlow,
   store: FileStore,
@@ -581,7 +641,7 @@ export function withUnusableDatesDropped(
 ): { readonly document: Document; readonly droppedNames: readonly (string | null)[] } {
   const tasks = listsOf(incoming.scheduleData).tasks
   const droppedSeeds = verdict.ok ? NO_DROPPED_SEEDS : taskUidsWithAnUnusableDate(verdict.refusals, tasks)
-  return withTaskSubtreesDropped(hands, incoming, droppedSeeds)
+  return withTaskSubtreesDropped(incoming, droppedSeeds, hands.settingsLimitsOf(null), DEFAULT_TASK_GROUP_NAME)
 }
 
 // Why: a name-less entity is told by the head of its text, this many characters long (IMPS-2110).

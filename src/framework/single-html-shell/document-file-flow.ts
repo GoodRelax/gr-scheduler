@@ -4,56 +4,49 @@
 // @purity    non-pure
 
 import type { Document } from '../../entity/document-model/document/document'
+import { isFixBundleStanding } from '../../entity/document-model/edit-history/edit-history'
 import {
-  SETTINGS_DEFAULTS,
-  type DocumentSettings,
-} from '../../entity/document-model/document-settings/document-settings'
-import {
-  dayOf,
   delayFixCommands,
   delayFixLogRowsOf,
-  isWorkingDayUnlikeMinutesPerDay,
   type FixLogRow,
   type FixProposalRow,
   type Project,
-  utcOffsetOfKey,
 } from '../../entity/document-model/schedule/schedule'
-import { editDocument, settingsOf } from '../../use-case/edit-document/edit-document'
+import { editDocument } from '../../use-case/edit-document/edit-document'
 import { holdsWorkValues } from '../../use-case/exchange-with-wbs-master/exchange-with-wbs-master'
 import { documentStampedAt } from '../../use-case/save-and-share-document/save-and-share-document'
-import { missingTaskNamesOf } from '../../use-case/merge-schedules/merge-schedules'
-import type {
-  FileFlowImportAnswer,
-  FileFlowOpenRoute,
-  FileFlowWriteForm,
-  FileOperationState,
-  NoticeReason,
-  SessionEffect,
-  SessionEvent,
-} from '../../use-case/advance-screen-session/advance-screen-session'
-import { OPEN_CHOOSER_ROW } from '../../use-case/advance-screen-session/advance-screen-session'
-import { importDocument, type ImportRequest, type OpenChoice } from '../../use-case/import-document/import-document'
-import { validateImportedDocument } from '../../use-case/validate-imported-document/validate-imported-document'
+import type { OpenChoice } from '../../use-case/import-document/import-document'
 import {
-  documentFromJson,
+  HEIGHT_CEILING_REASON,
+  SEAM_ABSENT_REASON,
+  STACK_SAFETY_CAP_REASON,
+  discardQuestionOf,
+  noticeReasonOfRefusals,
+  type FileFlowImportAnswer,
+  type FileFlowOpenRoute,
+  type FileFlowWriteForm,
+  type FileOperationState,
+  type NoticeReason,
+  type SessionEffect,
+  type SessionEvent,
+} from '../../use-case/advance-screen-session/advance-screen-session'
+import {
   exportEmbeddedHtml,
+  exportedText,
   extensionOfFormat,
-  formatFromFile,
-  jsonFromDocument,
-  mspdiFromDocument,
-  type ExchangeFormat,
-  type FormatMismatch,
+  projectIdentityFromText,
+  savedDocumentText,
+  writtenVersions,
+  type ExportedText,
   type WrittenVersions,
 } from '../../adapter/document-codec/document-codec'
 import {
-  openDocumentFile,
   saveDocumentFile,
   type ChosenFileSaveRequest,
   type DocumentFileSaving,
   type FileStore,
   type OpenedFileState,
   type OpenRoute,
-  type ProjectIdentity,
   type SaveFileForm,
 } from '../../adapter/file-gateway/file-gateway'
 import { exportPng, exportSvg, type ExportScene, type Rasterizer } from '../../adapter/image-exporter/image-exporter'
@@ -63,48 +56,22 @@ import {
   DELAY_FIX_LOG_EXTENSION,
   delayFixBackupFileNameOf,
   exportFileNameOf,
-  tableViewsOnTheirColumns,
   type DelayFixTelling,
   type ExportFormatId,
 } from '../../adapter/screen-renderer/screen-renderer'
 import type {
   FrameLoopHands,
   FrameValues,
-  HandedImport,
   MergeCandidateLine,
-  MergeChoices,
   MergeMapping,
 } from './frame-loop'
 import { isSizeSettled } from './frame-run'
-import { DOCUMENT_EDIT_LANDED, EDITED_BY_SCREEN, HISTORY_LIMITS } from './document-write-gate'
-import { readInstantOfWrite, readLocalMoment, readSystemStandardTimeZone } from './clock-readers'
-import {
-  HEIGHT_CEILING_REASON,
-  NOTICE_REASON_OF_RASTER_FAULT,
-  SEAM_ABSENT_REASON,
-  STACK_SAFETY_CAP_REASON,
-  WORKING_TIMES_UNLIKE_DAY_REASON,
-  discardQuestionOf,
-  mergeCandidateLineOf,
-  noWorkingWeekdayReason,
-  noticeCountsOfImportRefusals,
-  noticeReasonOfRefusals,
-  overwriteQuestionAskersOf,
-} from './outcome-notices-and-questions'
-import {
-  decodedDocument,
-  withTaskSubtreesDropped,
-  withUnusableDatesDropped,
-  type BrokenIntake,
-  type DecodedIntake,
-  type RefusedIntake,
-  type UnreadableMspdi,
-  asOpenedForTheCheck,
-} from './document-intake'
-import { NOT_NEWER, tellOpenedReading, unusableMspdiValueHoldOf, type OpenedReading } from './document-open-flow'
+import { DOCUMENT_EDIT_LANDED, EDITED_BY_SCREEN } from './document-write-gate'
+import { readInstantOfWrite, readLocalMoment } from './clock-readers'
+import { NOTICE_REASON_OF_RASTER_FAULT, overwriteQuestionAskersOf } from './outcome-notices-and-questions'
+import { openDocumentIntoHold, reopenDocumentIntoHold, unusableMspdiValueHoldOf } from './document-open-flow'
 import type { HeldViewPlace } from './view-place'
 import { writePageLog } from './page-log'
-import { convertedAsLanding, convertedWithinRange, readingTallyOf, tellImportReport, type ReadingTally, type ReportedLines } from './document-open-flow'
 import startupTemplateManifest from './startup-template-manifest.json'
 
 export const EMBEDDED_DOCUMENT_ELEMENT_ID = 'embedded-document'
@@ -113,7 +80,7 @@ export const STARTUP_TEMPLATE_ELEMENT_ID: string = startupTemplateManifest.conta
 
 export const GREATEST_KNOWN_SCHEMA_VERSION: string = startupTemplateManifest.grsJsonVersion
 
-const OPENED_FILE_KNOWN = {
+export const OPENED_FILE_KNOWN = {
   greatestKnownVersion: GREATEST_KNOWN_SCHEMA_VERSION,
   containerOrder: [EMBEDDED_DOCUMENT_ELEMENT_ID, STARTUP_TEMPLATE_ELEMENT_ID],
 }
@@ -125,7 +92,7 @@ export const DOCUMENT_FILE_WRITE_ENDED: SessionEvent = { type: 'documentFileWrit
 
 export const EXPORT_CHOOSER_ROW = 'U-54'
 
-type IncomingFile = Extract<FileOperationState, { readonly kind: 'awaitingOpenChoice' }>['incomingFile']
+export type IncomingFile = Extract<FileOperationState, { readonly kind: 'awaitingOpenChoice' }>['incomingFile']
 
 const READING_BROKE_REASON: NoticeReason = 'RS-75'
 
@@ -133,7 +100,7 @@ const WRITING_BROKE_REASON: NoticeReason = 'RS-76'
 
 const WORK_NOT_REWRITTEN_REASON: NoticeReason = 'RS-77'
 
-const UNLISTED_REASON: NoticeReason = 'RS-15'
+export const UNLISTED_REASON: NoticeReason = 'RS-15'
 
 type EmbeddedHtmlFaultReason = Exclude<
   Awaited<ReturnType<typeof exportEmbeddedHtml>>,
@@ -176,8 +143,7 @@ const BUILD_VERSION_META = 'meta[name="grs-built-at"]'
 const UTC_SECOND = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/
 
 // Spec: DR-4, AT-171
-// Why: the build writes its version into the page head (vite.config.ts); a page without it -- a test harness --
-// writes no writerBuiltAt, which AT-171 allows, rather than a value that is not the build's.
+// Why: the build writes its version into the page head (vite.config.ts); a page without it, a test harness, writes no writerBuiltAt (AT-171).
 /** @purity semi-pure-mutable */
 export function readPageBuiltAt(): string | null {
   const content = globalThis.document?.querySelector?.(BUILD_VERSION_META)?.getAttribute('content') ?? null
@@ -193,10 +159,15 @@ export function pageBuiltAt(): string | null {
   return PAGE_BUILT_AT
 }
 
+/** @purity pure */
+function pageWrittenVersions(): WrittenVersions {
+  return writtenVersions(GREATEST_KNOWN_SCHEMA_VERSION, PAGE_BUILT_AT)
+}
+
 // Spec: IMPS-1126
 // Why: the MSPDI codec words its notices for a reader, not by a row of table T-220, so they share RS-15.
 /** @purity non-pure */
-function tellUnlisted(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, count: number): void {
+export function tellUnlisted(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, count: number): void {
   if (count > 0) hands.raiseNotice(UNLISTED_REASON, count > 1 ? count : null)
 }
 
@@ -284,8 +255,6 @@ interface LandedFixBundle {
   readonly after: Document
 }
 
-type HeldNow = ReturnType<DocumentFileFlowHands['readHeld']>
-
 // Spec: IMPS-650
 // Why: the write path refuses a bundle whole and names no row, so the rows are replayed one by one to name it.
 /** @purity pure */
@@ -328,7 +297,7 @@ function delayFixBundleHoldOf(hands: DocumentFileFlowHands) {
     /** @purity semi-pure-mutable */
     readDelayFixLog(): readonly FixLogRow[] {
       const held = hands.readHeld()
-      return landed.filter((one) => isFixBundleStanding(held, one)).flatMap((one) => one.logRows)
+      return landed.filter((one) => isFixBundleStanding(held.history, held.document, one, (step) => step.document)).flatMap((one) => one.logRows)
     },
     /** @purity semi-pure-mutable */
     readDelayFixTelling: (): DelayFixTelling | null => telling,
@@ -337,8 +306,7 @@ function delayFixBundleHoldOf(hands: DocumentFileFlowHands) {
       landed = []
       telling = null
     },
-    // Why: the Agent API writes the bundle itself (its own step, no save first); only the log is kept here, with the
-    // writer the Agent API names (FM-10).
+    // Why: the Agent API writes the bundle itself (its own step, no save first); the log kept here names the Agent API's writer (FM-10).
     /** @purity non-pure */
     landDelayFixes(rows: LandedFixRows, before: Document, after: Document, fixedBy: FixLogWriter): void {
       if (rows.length === 0 || after === before) return
@@ -356,13 +324,12 @@ function incomingDocumentQuestionAskersOf(hands: DocumentFileFlowHands) {
   const brokenSpots = brokenSpotsAskerOf(hands)
 
   // Spec: OP-3, OP-4, OP-13, FR-022, T-290
-  // Why: replace only once the discard is confirmed, null when discarded or closed; effects settle it.
-  // A handed document is asked the same way: the person answers, never the caller (JDG-130).
+  // Why: replace only once the discard is confirmed, else null; a handed document is asked the same way, the person answers (JDG-130).
   /** @purity non-pure */
   function askHowToOpen(discarded: Document, incomingFile: IncomingFile) {
     return new Promise<OpenChoice | null>(/** @purity non-pure */ (answer) => {
       settleOpenChoice = answer
-      hands.sendFromFlow({ type: 'documentFileRead', question: discardQuestionOf(discarded), incomingFile })
+      hands.sendFromFlow({ type: 'documentFileRead', question: discardQuestionOf(discarded.scheduleData.project?.title ?? null), incomingFile })
     })
   }
 
@@ -474,8 +441,7 @@ export function documentFileFlowOf(
 export type DocumentFileFlow = ReturnType<typeof documentFileFlowOf>
 
 // Spec: FR-096, FR-060, SX-1, IMPS-971, DI-5, IMPS-1048
-// Why: a file opened as MSPDI or as a single .html is not written over with GRS JSON; its first save
-// asks for a file. OP-12 opens a file only when its extension names its format, so the extension tells.
+// Why: a file opened as MSPDI or as a single .html is not written over with GRS JSON; OP-12 lets its extension tell the format.
 /** @purity pure */
 function isOverwritableOpenedFile(openedFile: OpenedFileState, isOpenedFileSaved: boolean): boolean {
   if (openedFile.kind === 'none') return false
@@ -509,7 +475,7 @@ async function saveHeldDocumentToFile(
   { asked: saved, began }: AskedWrite,
 ): Promise<void> {
   const savedAt = readInstantOfWrite()
-  const text = savedDocumentText(saved, savedAt)
+  const text = savedDocumentText(documentStampedAt(saved, savedAt), pageWrittenVersions())
   const openedFile = await store.readOpenedFileState()
   const request: SaveRequest = !isOverwritableOpenedFile(openedFile, flow.isOpenedFileSaved())
     ? chosenFileSave(flow, { text }, saved.scheduleData.project ?? {}, SAVE_FORM)
@@ -528,7 +494,7 @@ async function backupHeldDocumentToFile(
 ): Promise<void> {
   const extension = extensionOfForm(SAVE_FORM)
   const writing = await store.writeChosenFile({
-    bytes: new TextEncoder().encode(savedDocumentText(saved, readInstantOfWrite())),
+    bytes: new TextEncoder().encode(savedDocumentText(documentStampedAt(saved, readInstantOfWrite()), pageWrittenVersions())),
     suggestedFileName: delayFixBackupFileNameOf(saved.scheduleData.project?.title ?? '', readLocalMoment(), extension),
     extension,
     isBecomingOpenedFile: false,
@@ -602,7 +568,7 @@ async function exportHeldDocumentToFile(
   const form = saveFormOfExportFormat(format)
   if (form === null) return
   const savedAt = readInstantOfWrite()
-  const exported = exportedText(form, written, { savedAt, savedLocalAt: readLocalMoment() })
+  const exported = exportedText(form, written, { stamped: documentStampedAt(written, savedAt), savedLocalAt: readLocalMoment(), versions: pageWrittenVersions() })
   const text = exported?.text ?? null
   const project = written.scheduleData.project ?? {}
   if (form === SAVE_FORM && text !== null) return writeGrsJson(hands, flow, { store, request: chosenFileSave(flow, { text }, project, form) }, { began, text, savedAt })
@@ -712,7 +678,7 @@ async function embeddedHtmlContent(
 ): Promise<ChosenFileSaveRequest['content'] | null> {
   const seam = requireSeam(hands, hands.appShell)
   if (seam === null) return null
-  const made = await exportEmbeddedHtml(seam, written, writtenVersions())
+  const made = await exportEmbeddedHtml(seam, written, pageWrittenVersions())
   if (!made.ok) {
     hands.raiseNotice(NOTICE_REASON_OF_EMBEDDED_HTML_FAULT[made.fault.reason], null)
     return null
@@ -734,10 +700,9 @@ function chosenFileSave(
     form,
     suggestedFileName: suggestedFileNameOf(project, form),
     extension: extensionOfForm(form),
-    // Why: fileName is null rather than asked of the store, which would be a second outside read
-    // (R7.4); a null name matches no destination, so DI-4 asks before every existing file.
+    // Why: fileName is null, not asked of the store (a second outside read, R7.4), so DI-4 asks before every existing file.
     identity: { fileName: null, projectName: project.name ?? null, projectId: project.uid ?? null },
-    projectIdentityFromText,
+    projectIdentityFromText: /** @purity pure */ (text) => projectIdentityFromText(text, GREATEST_KNOWN_SCHEMA_VERSION),
     confirmOverwrite: flow.askToWriteOverDestination,
   }
 }
@@ -745,8 +710,7 @@ function chosenFileSave(
 // Spec: FR-096, SK-12
 /** @purity non-pure */
 export function answerSettledFormat(hands: DocumentFileFlowHands, format: ExportFormatId): boolean {
-  // Trap: taken down before both gates, so each gate must raise a notice; a silent return
-  // closes the chooser with nothing written and nothing said (FR-029).
+  // Trap: taken down before both gates, so each gate must raise a notice, or the chooser closes with nothing said (FR-029).
   hands.sendToSession({ type: 'flowSurfaceAnswered', surfaceName: EXPORT_CHOOSER_ROW }, hands.readValues())
   if (requireSeam(hands, hands.files) === null) return true
   hands.sendToSession({ type: 'documentFileWriteAsked', writeForm: { kind: 'export', format }, fixBundle: null }, hands.readValues())

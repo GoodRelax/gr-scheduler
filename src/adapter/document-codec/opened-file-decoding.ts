@@ -1,18 +1,22 @@
-// DocumentCodec -- internal unit of the component.
-//
-// @unit      UF-293   (docs/spec/05-07-design.md, table T-075)
+// File: DocumentCodec: decodes an opened file's text into a document by its format -- names why it was refused, reads a broken same-version GRS JSON into a repair, drops a running hyperlink from an MSPDI and completes the custom colors of a startup document.
+// @unit      UF-293  (docs/spec/05-07-design.md, table T-075)
 // @component DocumentCodec, layer Adapter (table T-062)
 // @purity    pure
 
-export const NOT_OPENABLE_HTML_REASON: Extract<NoticeReason, 'RS-67'> = 'RS-67'
+import type { Document } from '../../entity/document-model/document/document'
+import { scheduleViolations, withCompletedCustomColors, type ScheduleData } from '../../entity/document-model/schedule/schedule'
+import { withLostLeaderLinesRemoved } from '../../use-case/edit-document/edit-document'
+import type { ExchangeFormat } from './document-codec'
+import { documentFromEmbeddedHtml } from './embedded-html-codec'
+import { documentFromJson, type JsonRefusalReason } from './json-codec'
+import { documentFromMspdi } from './mspdi-codec'
+import type { UnusableMspdiValue } from './mspdi-xml'
 
-const NOT_MSPDI_SCHEMA_REASON: Extract<NoticeReason, 'RS-96'> = 'RS-96'
+const NOT_OPENABLE_HTML_REASON: 'RS-67' = 'RS-67'
 
-const UNUSABLE_MSPDI_VALUE_REASON: Extract<NoticeReason, 'RS-109'> = 'RS-109'
+const NOT_MSPDI_SCHEMA_REASON: 'RS-96' = 'RS-96'
 
-export type UnusableMspdiValue = NonNullable<Extract<ReturnType<typeof documentFromMspdi>, { readonly ok: false }>['unusableValue']>
-
-type JsonRefusalReason = Extract<ReturnType<typeof documentFromJson>, { readonly ok: false }>['reason']
+const UNUSABLE_MSPDI_VALUE_REASON: 'RS-109' = 'RS-109'
 
 export interface DecodedIntake {
   readonly document: Document
@@ -61,7 +65,7 @@ function decodedJsonIntake(read: Extract<ReturnType<typeof documentFromJson>, { 
   }
 }
 
-// Spec: OP-12, FR-073, IMPS-1074, IMPS-1075, IMPS-469, IMPS-1071, IMPS-2022, IMPS-2033, IMPS-2108
+// Spec: OP-12, FR-073, IMPS-1074, IMPS-1075, IMPS-469, IMPS-1071, IMPS-2022, IMPS-2033, IMPS-2108, FR-012, FR-021
 /** @purity pure */
 export function decodedDocument(
   format: ExchangeFormat,
@@ -91,7 +95,6 @@ export function decodedDocument(
     droppedHyperlinks: dropped.droppedHyperlinks,
     removedLeaderLines: 0,
     clampedCount: 0,
-    // Why: an MSPDI keeps the percent complete it carried (FR-012, FR-021).
     recountedCount: 0,
     duplicateLeaves: read.duplicateLeaves,
     unlistedNoticeCount: read.notices.length,

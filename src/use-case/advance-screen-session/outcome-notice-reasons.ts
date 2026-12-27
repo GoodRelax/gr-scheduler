@@ -1,10 +1,13 @@
-// AdvanceScreenSession -- internal unit of the component.
-//
-// @unit      UF-288   (docs/spec/05-07-design.md, table T-075)
+// File: AdvanceScreenSession: picks the reason the shell tells (table T-233) and the question it asks (NT-7) from what happened.
+// @unit      UF-288  (docs/spec/05-07-design.md, table T-075)
 // @component AdvanceScreenSession, layer UseCase (table T-062)
 // @purity    pure
 
-// Spec: IMPS-1134
+import type { PlanRefusal, Refusal, ReplacementRefusal } from '../apply-document-change/apply-document-change'
+import type { ScreenSession, SessionEvent } from './advance-screen-session'
+import type { FileFlowQuestion } from './file-flow-values'
+import { NOTICE_DISPLAY_OF_REASON, type NoticeReason } from './notice-values'
+
 // Why: what the FR-023 check refuses is told by the refusing row (table T-220, or a limit row of table T-233).
 export type ImportRefusalRow = Extract<NoticeReason, `IV-${string}` | 'RS-15' | 'RS-78' | 'RS-79' | 'RS-80' | 'RS-81'>
 
@@ -29,7 +32,6 @@ const NOTICE_REASON_OF_WRITE_REFUSAL: Readonly<
   questionInProgress: 'RS-27',
   noticeDeliveryInProgress: 'RS-9',
   refused: 'RS-10',
-  // Why: read from the import's own refusal (OP-20), in reasonOfImportRefusal.
   importRefused: null,
   // Why: only the Agent API names a writer on RD-1 / RD-2 (AM-9, AM-10); its refusal goes back to the caller.
   noStepToMove: null,
@@ -94,7 +96,6 @@ type ImportRefusal = Extract<ReplacementRefusal, { readonly reason: 'importRefus
 const IMPORT_CANCELED_RULE: ImportRefusal['rule'] = 'MG-6'
 
 // Spec: OP-20, MG-6, RS-15, IMPS-1134
-// Why: an import the person chose and GRS refused is told, by its own row or else RS-15; one the person stopped is not.
 /** @purity pure */
 export function reasonOfImportRefusal(refusal: ImportRefusal): NoticeReason | null {
   if (refusal.rule === IMPORT_CANCELED_RULE) return null
@@ -124,7 +125,6 @@ export const WORKING_TIMES_UNLIKE_DAY_REASON: NoticeReason = 'RS-89'
 const UNLISTED_IMPORT_REFUSAL_ROW: ImportRefusalRow = 'RS-15'
 
 // Spec: IMPS-1134, FR-076
-// Why: one notice per refusing row, counted; a rule with no row of its own falls to RS-15.
 /** @purity pure */
 export function noticeCountsOfImportRefusals(
   refusals: readonly { readonly rule: string }[],
@@ -139,24 +139,24 @@ export function noticeCountsOfImportRefusals(
 
 // Spec: FR-088, IV-17
 /** @purity pure */
-export function noWorkingWeekdayReason(document: Document): StartupNoticeReason | null {
-  return hasNoWorkingWeekday(document) ? NO_WORKING_WEEKDAY_REASON : null
+export function noWorkingWeekdayReason(hasNoWorkingWeekday: boolean): StartupNoticeReason | null {
+  return hasNoWorkingWeekday ? NO_WORKING_WEEKDAY_REASON : null
 }
 
 // Spec: IMPS-986, WP-8
 // Why: asked even with no unsaved edits; the document is named only when it has some.
 /** @purity pure */
-export function grsResetEntryPressedOf(document: Document, session: ScreenSession): SessionEvent {
+export function grsResetEntryPressedOf(projectTitle: string | null, session: ScreenSession): SessionEvent {
   const isUnsaved = session.fileFlow.currentUnsavedEditsState.kind === 'editsUnsaved'
-  const items = isUnsaved ? discardQuestionOf(document).items : []
+  const items = isUnsaved ? discardQuestionOf(projectTitle).items : []
   return { type: 'grsResetEntryPressed', question: { manner: CONFIRMATION_MANNER, question: GRS_RESET_QUESTION, items } }
 }
 
 /** @purity pure */
-export function discardQuestionOf(discarded: Document): FileFlowQuestion {
+export function discardQuestionOf(projectTitle: string | null): FileFlowQuestion {
   return {
     manner: CONFIRMATION_MANNER,
     question: DISCARD_QUESTION,
-    items: [{ name: discarded.scheduleData.project?.title ?? null, isShownOnAnotherTaskGroup: false }],
+    items: [{ name: projectTitle, isShownOnAnotherTaskGroup: false }],
   }
 }
