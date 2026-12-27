@@ -631,28 +631,28 @@ async function sweep(): Promise<Measured> {
     const beforeDeep = await shot()
     const drawnBeforeDeep = await drawnRowIds(page)
     const deepPair = drawnBeforeDeep
-      .flatMap((source) => drawnBeforeDeep.map((landing) => ({ source, landing })))
+      .flatMap((source) => drawnBeforeDeep.map((targetTaskGroup) => ({ source, targetTaskGroup })))
       .find(
-        ({ source, landing }) =>
-          !isWithin(beforeDeep.groups, landing, source) &&
-          depthOf(beforeDeep.groups, landing) + spanOf(beforeDeep.groups, source) > MAX_GROUP_DEPTH,
+        ({ source, targetTaskGroup }) =>
+          !isWithin(beforeDeep.groups, targetTaskGroup, source) &&
+          depthOf(beforeDeep.groups, targetTaskGroup) + spanOf(beforeDeep.groups, source) > MAX_GROUP_DEPTH,
       )
     if (deepPair === undefined) {
       throw new Error(
-        `the panel is drawing no task group whose landing under another would pass ${String(MAX_GROUP_DEPTH)}`,
+        `the panel is drawing no task group whose targetTaskGroup under another would pass ${String(MAX_GROUP_DEPTH)}`,
       )
     }
     const depthThatWasRefused =
-      depthOf(beforeDeep.groups, deepPair.landing) + spanOf(beforeDeep.groups, deepPair.source)
+      depthOf(beforeDeep.groups, deepPair.targetTaskGroup) + spanOf(beforeDeep.groups, deepPair.source)
     await chooseTaskGroup(page, deepPair.source, false)
     await page.keyboard.press(COPY_KEY)
     await afterPaint(page)
-    await chooseTaskGroup(page, deepPair.landing, false)
+    await chooseTaskGroup(page, deepPair.targetTaskGroup, false)
     await page.keyboard.press(PASTE_KEY)
     await settledShape(page)
     const pastTheDepthCeiling: TaskGroupPaste = {
       sourceId: deepPair.source,
-      chosenIds: [deepPair.landing],
+      chosenIds: [deepPair.targetTaskGroup],
       before: beforeDeep,
       after: await shot(),
     }
@@ -668,21 +668,21 @@ async function sweep(): Promise<Measured> {
     if (leafWithTasks === undefined) {
       throw new Error('the panel is drawing no childless task group that carries a Task')
     }
-    const landingRow = (await drawnRowIds(page)).find(
+    const placementRow = (await drawnRowIds(page)).find(
       (id) => id !== leafWithTasks && depthOf(beforeIntoChosen.groups, id) < MAX_GROUP_DEPTH,
     )
-    if (landingRow === undefined) {
+    if (placementRow === undefined) {
       throw new Error('the panel is drawing no other task group with room for one more depth')
     }
     await chooseTaskGroup(page, leafWithTasks, false)
     await page.keyboard.press(COPY_KEY)
     await afterPaint(page)
-    await chooseTaskGroup(page, landingRow, false)
+    await chooseTaskGroup(page, placementRow, false)
     await page.keyboard.press(PASTE_KEY)
     await settledShape(page)
     const intoChosenTaskGroup: TaskGroupPaste = {
       sourceId: leafWithTasks,
-      chosenIds: [landingRow],
+      chosenIds: [placementRow],
       before: beforeIntoChosen,
       after: await shot(),
     }
@@ -837,8 +837,8 @@ test.describe(`FR-033, driven by ${COPY_KEY} and ${PASTE_KEY} of table T-036`, (
       (one) => !seen.beforeTaskPaste.taskUids.includes(one),
     )
     expect(added, 'the sweep recorded no pasted Task to judge').toHaveLength(1)
-    const landedOn = seen.afterTaskPaste.members.find((one) => one.taskUid === added[0])?.taskGroupId
-    expect(landedOn, 'FR-033 (MUST) puts the duplicate on the same task group as its source').toBe(
+    const placedOn = seen.afterTaskPaste.members.find((one) => one.taskUid === added[0])?.taskGroupId
+    expect(placedOn, 'FR-033 (MUST) puts the duplicate on the same task group as its source').toBe(
       seen.pickedTaskRowId,
     )
     expect(
@@ -894,12 +894,12 @@ test.describe(`FR-033, driven by ${COPY_KEY} and ${PASTE_KEY} of table T-036`, (
       stoodOnTheSource,
     )
     const addedTaskGroups = taskGroupsAdded(seen.intoChosenTaskGroup).map((one) => one.id)
-    const landedElsewhere = added.filter((uid) => {
+    const placedElsewhere = added.filter((uid) => {
       const on = seen.intoChosenTaskGroup.after.members.find((one) => one.taskUid === uid)?.taskGroupId ?? ''
       return !addedTaskGroups.includes(on)
     })
     expect(
-      landedElsewhere,
+      placedElsewhere,
       'DU-2 puts the copied Tasks on the copied task groups, not on the task groups they came from',
     ).toHaveLength(0)
   })

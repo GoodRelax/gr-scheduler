@@ -106,7 +106,7 @@ function justUnder(rowId: string): number {
 }
 
 /** @purity pure */
-function landingOf(heldId: string, underRowId: string): TaskGroupGrabPlacement | null {
+function placementOf(heldId: string, underRowId: string): TaskGroupGrabPlacement | null {
   const press = pressOn(heldId)
   const at = { x: PRESS_X, y: justUnder(underRowId) }
   return taskGroupGrabPlacementAt(contextOf(press), heldId, at, press)
@@ -147,20 +147,20 @@ describe('AT-55: the rows the specification states', () => {
 describe('AT-55 / HF-15: the task group grab reads siblings without siblingIndex after the ones with it', () => {
   it('a top-level task group dropped after one without an index lands after it (order counts the indexed ones first)', () => {
     // Why: rows without the held P: R, R0, R1, Q, S. Under Q the new siblings read R, Q, P, S, so P takes rank 2.
-    expect(landingOf('P', 'Q')).toMatchObject({ parentId: null, order: 2, depth: 1 })
+    expect(placementOf('P', 'Q')).toMatchObject({ parentId: null, order: 2, depth: 1 })
     expect(movesOf(releaseOf('P', 'Q'))).toEqual([{ type: 'moveTaskGroup', taskGroupId: 'P', siblingIndex: 2 }])
   })
 
   it('a task group dropped between a nested indexed one and a nested one without an index lands between them', () => {
     // Why: under R0 and above R1: the parent is R and the new siblings read R0, S, R1.
-    expect(landingOf('S', 'R0')).toMatchObject({ parentId: 'R', order: 1, depth: 2 })
+    expect(placementOf('S', 'R0')).toMatchObject({ parentId: 'R', order: 1, depth: 2 })
     const moves = movesOf(releaseOf('S', 'R0'))
     expect(moves).toEqual([{ type: 'moveTaskGroup', taskGroupId: 'S', parentTaskGroupId: 'R', siblingIndex: 1 }])
   })
 
   it('a top-level task group without an index released where it stands writes nothing', () => {
     // Why: S stands last (P, R, Q, S); under Q is its own place.
-    expect(landingOf('S', 'Q')).toMatchObject({ parentId: null, order: 3 })
+    expect(placementOf('S', 'Q')).toMatchObject({ parentId: null, order: 3 })
     const result = releaseOf('S', 'Q')
     expect(result.action).toBeNull()
     expect(movesOf(result)).toEqual([])
@@ -168,7 +168,7 @@ describe('AT-55 / HF-15: the task group grab reads siblings without siblingIndex
 
   it('a nested task group without an index released where it stands writes nothing', () => {
     // Why: R1 stands after R0 under R; under R0 at R1's own depth is its own place.
-    expect(landingOf('R1', 'R0')).toMatchObject({ parentId: 'R', order: 1, depth: 2 })
+    expect(placementOf('R1', 'R0')).toMatchObject({ parentId: 'R', order: 1, depth: 2 })
     const result = releaseOf('R1', 'R0')
     expect(result.action).toBeNull()
     expect(movesOf(result)).toEqual([])

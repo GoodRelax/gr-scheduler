@@ -56,8 +56,8 @@ export interface Box {
   readonly height: number
 }
 
-// Why: a structural reading of the landing; the new member is added by CR-774, so no type name is imported for it.
-export interface PastCapLanding {
+// Why: a structural reading of the placement; the new member is added by CR-774, so no type name is imported for it.
+export interface PastCapPlacement {
   readonly parentId: string | null
   readonly order: number
   readonly depth: number
@@ -146,9 +146,9 @@ const pointerAt = (steps: number, y: number, phase: 'move' | 'up') => ({
 })
 
 // Why: steps counts indents to the right of the press point, y is the pointer height.
-export function grabPlacementAt(heldId: string, steps: number, y: number): PastCapLanding | null {
+export function grabPlacementAt(heldId: string, steps: number, y: number): PastCapPlacement | null {
   const press = pressOn(heldId)
-  return grab.taskGroupGrabPlacementAt(contextOf(press), heldId, pointerAt(steps, y, 'move'), press) as PastCapLanding | null
+  return grab.taskGroupGrabPlacementAt(contextOf(press), heldId, pointerAt(steps, y, 'move'), press) as PastCapPlacement | null
 }
 
 export function releaseAt(heldId: string, steps: number, y: number): TranslatedInput {
@@ -173,13 +173,13 @@ const storedGroupsOf = (document: Document): readonly { id: string; parentTaskGr
 export const groupsOf = (document: Document = documentOf()): readonly TaskGroupRow[] =>
   storedGroupsOf(document).map((one) => ({ id: one.id, parentId: one.parentTaskGroupId ?? null, order: one.siblingIndex ?? 0 }))
 
-type LiftMovesAfter = (taskGroups: readonly unknown[], heldGroupId: string, landing: unknown) => readonly MoveCommand[]
+type LiftMovesAfter = (taskGroups: readonly unknown[], heldGroupId: string, placement: unknown) => readonly MoveCommand[]
 
 // Why: the seam CR-774 adds; looked up, so a missing one is one named failure rather than a compile error in every case.
-export function liftMovesAfter(heldId: string, landing: PastCapLanding): readonly MoveCommand[] {
+export function liftMovesAfter(heldId: string, placement: PastCapPlacement): readonly MoveCommand[] {
   const found = (grab as unknown as { taskGroupLiftMovesAfter?: LiftMovesAfter }).taskGroupLiftMovesAfter
   if (found === undefined) throw new Error('premise: task-group-grab.ts exports taskGroupLiftMovesAfter (CR-774 section 5.1)')
-  return found(storedGroupsOf(documentOf()), heldId, landing)
+  return found(storedGroupsOf(documentOf()), heldId, placement)
 }
 
 // Why: the CM-73 reading of a move: order is the index among the new parent's children with the moved one taken out.

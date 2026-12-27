@@ -669,11 +669,11 @@ export function scheduleFilterBarOf(
 export function scheduleFilterBarIn(
   schedule: ScheduleData,
   settings: DocumentSettings,
-  drawn: ReadonlySet<number> | null,
+  shown: ReadonlySet<number> | null,
   language: DisplayLanguage,
 ): ScheduleFilterBarView | null {
   const tasks = schedule.tasks ?? []
-  const shownTaskCount = drawn === null ? tasks.length : tasks.filter((task) => drawn.has(task.uid)).length
+  const shownTaskCount = shown === null ? tasks.length : tasks.filter((task) => shown.has(task.uid)).length
   const tables = VISIBILITY_TABLES.filter((table) => isScheduleFilterAppliedIn(settings, table))
   return scheduleFilterBarOf(tables, schedule, shownTaskCount, language)
 }

@@ -41316,6 +41316,23 @@
    ]
   },
   {
+   "key": "layoutInView",
+   "label": {
+    "en": "LayoutInView",
+    "ja": "LayoutInView"
+   },
+   "definition": {
+    "en": "The layout of the document moved to the view place of one frame, made by layoutInView from the DocumentLayout: the pixels per day, the ruler tier, the origin, and the placement of the task groups and the tasks (PI-5, NC-2).",
+    "ja": "表示位置に置いた割り付け。layoutInView が DocumentLayout をそのフレームの表示位置へ動かして作る。1 日のピクセル数、目盛の段、原点、タスクグループとタスクの置き場を持つ（PI-5、NC-2）。"
+   },
+   "xGroup": "entityComponents",
+   "xParent": "layoutEngine",
+   "xUses": [
+    "src",
+    "spec"
+   ]
+  },
+  {
    "key": "screenRect",
    "label": {
     "en": "ScreenRect",

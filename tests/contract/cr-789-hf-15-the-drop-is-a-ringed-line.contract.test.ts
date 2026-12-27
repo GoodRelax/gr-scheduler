@@ -78,14 +78,14 @@ const READINGS = {
   scrollExtent: { contentWidth: 0, contentHeight: 0, visibleHeight: 0 },
 } as unknown as ScreenViewReadings
 
-type Landing = ReturnType<typeof grabPlacementAt>
+type Placement = ReturnType<typeof grabPlacementAt>
 
-function panelFor(heldId: string | null, landing: Landing, pinned: readonly string[] = []): TaskGroupPanel {
+function panelFor(heldId: string | null, placement: Placement, pinned: readonly string[] = []): TaskGroupPanel {
   const document = documentOf({ pinned })
   const readings = {
     ...READINGS,
     taskGroupBoxes: boxesOf({ pinned }),
-    taskGroupGrabbedAt: heldId === null ? null : { taskGroupId: heldId, landing },
+    taskGroupGrabbedAt: heldId === null ? null : { taskGroupId: heldId, placement },
   } as unknown as ScreenViewReadings
   return taskGroupPanelFromSchedule(document.scheduleData, document.documentSettings ?? {}, emptySelection(), emptyScreenSession, readings)
 }
@@ -129,8 +129,8 @@ function ringGeometry(ring: FakeElement): { outer: number; stroke: number; cente
 
 // Spec: HF-15, S-620, S-213, S-151, S-150
 describe('HF-15 -- the ring at the left end of the drop line', () => {
-  const landing = grabPlacementAt('B', 2, under('A2a'))
-  const panel = panelFor('B', landing)
+  const placement = grabPlacementAt('B', 2, under('A2a'))
+  const panel = panelFor('B', placement)
   const { layer } = draw(panel)
   const line = roleIn(layer, LINE_ROLE)[0] as FakeElement
   const ring = ringsIn(layer)[0] as FakeElement
@@ -198,16 +198,16 @@ describe('HF-15 -- the ring at the left end of the drop line', () => {
 
 // Spec: HF-15
 describe('HF-15 -- no task group is framed to show the drop', () => {
-  const scenes: readonly [string, Landing][] = [
+  const scenes: readonly [string, Placement][] = [
     ['an open parent (B1 under B)', grabPlacementAt('A2', 1, under('B'))],
     ['an open parent at depth 3 (under A1x)', grabPlacementAt('B', 3, under('A1x'))],
     ['a folded parent (the gap under C, one deeper)', grabPlacementAt('A2', 1, under('C'))],
     ['the top depth (depth 1)', grabPlacementAt('A2', -5, under('A2a'))],
   ]
 
-  it.each(scenes)('draws no frame for %s', (_name, landing) => {
-    expect(landing).not.toBeNull()
-    const drawn = draw(panelFor('A2', landing))
+  it.each(scenes)('draws no frame for %s', (_name, placement) => {
+    expect(placement).not.toBeNull()
+    const drawn = draw(panelFor('A2', placement))
     for (const one of [...descendants(drawn.tree), ...descendants(drawn.layer)]) {
       expect(one.hasAttribute('data-drop-parent')).toBe(false)
       expect(styleOf(one)).not.toContain('outline')
@@ -227,12 +227,12 @@ describe('HF-15 -- no task group is framed to show the drop', () => {
 
 // Spec: HF-15
 describe('HF-15 -- the line and the copy are drawn into the cue layer, not into the rows', () => {
-  const landing = grabPlacementAt('B', 2, under('A2a'))
+  const placement = grabPlacementAt('B', 2, under('A2a'))
 
   it('keeps the line, the ring and the copy out of the rows', () => {
     const built = stage()
     const tree = built.host.createElement('div') as unknown as FakeElement
-    fillTaskGroupTitleTree(built.host, tree as unknown as HTMLElement, panelFor('B', landing), new Map<string, HTMLElement>(), taskGroupTitleTreeHoldsOf())
+    fillTaskGroupTitleTree(built.host, tree as unknown as HTMLElement, panelFor('B', placement), new Map<string, HTMLElement>(), taskGroupTitleTreeHoldsOf())
     expect(roleIn(tree, LINE_ROLE)).toEqual([])
     expect(roleIn(tree, COPY_ROLE)).toEqual([])
     expect(ringsIn(tree)).toEqual([])
@@ -240,19 +240,19 @@ describe('HF-15 -- the line and the copy are drawn into the cue layer, not into 
   })
 
   it('makes the layer hold only the line (with its ring) and the copy', () => {
-    const { layer } = draw(panelFor('B', landing))
+    const { layer } = draw(panelFor('B', placement))
     expect(layer.children.map((one) => one.getAttribute('data-role')).sort()).toEqual([LINE_ROLE, COPY_ROLE].sort())
     expect(descendants(layer)).toHaveLength(3)
   })
 
-  it('holds only the copy in the layer when there is no landing, and marks the tree carried', () => {
+  it('holds only the copy in the layer when there is no placement, and marks the tree carried', () => {
     const { layer, tree } = draw(panelFor('A', null))
     expect(layer.children.map((one) => one.getAttribute('data-role'))).toEqual([COPY_ROLE])
     expect(tree.getAttribute(TASK_GROUP_CARRIED_MARK)).toBe('true')
   })
 
   it('marks the tree carried while a line and a copy exist', () => {
-    expect(draw(panelFor('B', landing)).tree.getAttribute(TASK_GROUP_CARRIED_MARK)).toBe('true')
+    expect(draw(panelFor('B', placement)).tree.getAttribute(TASK_GROUP_CARRIED_MARK)).toBe('true')
   })
 
   it('empties the layer and marks the tree not carried when nothing is carried', () => {
@@ -262,7 +262,7 @@ describe('HF-15 -- the line and the copy are drawn into the cue layer, not into 
   })
 
   it('replaces what the layer held when it is filled again (no stale line survives the drop)', () => {
-    const drawn = draw(panelFor('B', landing))
+    const drawn = draw(panelFor('B', placement))
     fillTaskGroupGrabCues(drawn.host, drawn.layer as unknown as HTMLElement, drawn.tree as unknown as HTMLElement, panelFor(null, null))
     expect(drawn.layer.children).toEqual([])
     expect(drawn.tree.getAttribute(TASK_GROUP_CARRIED_MARK)).toBe('false')

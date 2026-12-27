@@ -295,9 +295,9 @@ function agentShownTasksHolderOf(
   return {
     /** @purity non-pure */
     readShownTasks: () => {
-      const drawn = hold.shownSet()
+      const shown = hold.shownSet()
       const filteringTableWindows = appliedTablesOf(visibilities())
-      return drawn === null ? { filteringTableWindows } : { drawnTaskUids: [...drawn], filteringTableWindows }
+      return shown === null ? { filteringTableWindows } : { drawnTaskUids: [...shown], filteringTableWindows }
     },
     jumpViewWrites: hold.jumpViewWrites,
     holdJumpTarget: () => undefined,

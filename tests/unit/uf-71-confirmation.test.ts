@@ -738,7 +738,7 @@ const ask = (built: Stage, at: { readonly x: number; readonly y: number }): Scre
 
 // Why: the host's own answer, so a case can ask what the unit did with it without
 // re-deciding where the point fell.
-const hostLanding = (
+const hostElementAtPoint = (
   built: Stage,
   at: { readonly x: number; readonly y: number },
 ): FakeElement | null =>
@@ -1639,11 +1639,11 @@ describe('table T-065 IF-9 -- which UI part and which answer the point is on', (
     ]
 
     for (const point of points) {
-      const landedOn = hostLanding(built, point)
+      const elementAtPoint = hostElementAtPoint(built, point)
       const where = `${point.x},${point.y}`
-      expect(landedOn, `${where}: the host landed on nothing at all`).not.toBeNull()
-      const inside = confirmationPartOf(built).contains(landedOn as FakeElement)
-      const pressed = (landedOn as FakeElement).closest('[data-confirmation-answer]')
+      expect(elementAtPoint, `${where}: the host landed on nothing at all`).not.toBeNull()
+      const inside = confirmationPartOf(built).contains(elementAtPoint as FakeElement)
+      const pressed = (elementAtPoint as FakeElement).closest('[data-confirmation-answer]')
 
       const answer = ask(built, point)
 

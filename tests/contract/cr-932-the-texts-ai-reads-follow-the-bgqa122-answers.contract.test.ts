@@ -139,7 +139,7 @@ describe('the import check refusing the document keeps its own reason and words 
   it('a road that refuses with check findings answers documentInvalid, never importNotApplied', async () => {
     const built = await shellStage()
     const finding = { rule: 'IV-14', what: 'a stand-in finding' }
-    const api = apiWithRoad(built, async () => ({ landed: false, refusals: [finding as never] }))
+    const api = apiWithRoad(built, async () => ({ applied: false, refusals: [finding as never] }))
     const answer = (await api.importDocument({ grsJsonText: new TextDecoder().decode(jsonBytes(there())) } as never)) as AgentAnswer
     expect(answer.isAccepted).toBe(false)
     expect(answer.refusal?.reason).toBe('documentInvalid')

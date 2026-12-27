@@ -119,7 +119,8 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   'RS-64': 'a003e11b7801f478',
   'RS-49': 'bc8994edd6fe60b0',
   'RS-50': '9c533ceeee152bc5',
-  'RS-51': 'b0e60615a251c9ce',
+  // Why: CR-933 (BGQA122 Q1) -- the scene names the key taskGroupGapPx, read again with the words (2026-12-27).
+  'RS-51': '868c16f2e11f9724',
   'RS-52': 'cfa96b241d18c1d1',
   'RS-53': '2f557c98d990dee4',
   'RS-15': '7fda468e873e24ab',

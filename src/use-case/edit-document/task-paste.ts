@@ -75,11 +75,11 @@ export function withInferredCopyParents(
   sources.forEach(/** @purity non-pure */ (source, at) => {
     if (source.parentTaskUid !== undefined && uidOf.has(source.parentTaskUid)) return
     const copy = settled[at] as Task
-    const landing = byId.get(copy.grs.taskGroupId) ?? null
-    const own = landing?.representativeTaskUid === copy.uid || landing?.representativeTaskUid === source.uid
-    const parentId = landing?.parentTaskGroupId
+    const targetTaskGroup = byId.get(copy.grs.taskGroupId) ?? null
+    const own = targetTaskGroup?.representativeTaskUid === copy.uid || targetTaskGroup?.representativeTaskUid === source.uid
+    const parentId = targetTaskGroup?.parentTaskGroupId
     const above = parentId === undefined ? null : (byId.get(parentId) ?? null)
-    const start = own ? above : landing
+    const start = own ? above : targetTaskGroup
     const below = (uid: number): boolean => copyUids.has(uid) && wbsSubtreesOf(settled, [copy.uid]).has(uid)
     settled[at] = withOptional(copy, 'parentTaskUid', nearestDerivedTaskUid(after, byId, start, below))
   })

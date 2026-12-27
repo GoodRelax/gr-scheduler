@@ -33,10 +33,10 @@ export function scrollOffsetOf(
   if (anchoredAt < 0) return 0
   const held = Number.isFinite(place.topEdgeTaskGroupFraction) ? place.topEdgeTaskGroupFraction : 0
   const carriedRows = Math.floor(held)
-  const landedAt = Math.min(taskGroups.length - 1, Math.max(0, anchoredAt + carriedRows))
-  const taskGroup = taskGroups[landedAt]
+  const reachedAt = Math.min(taskGroups.length - 1, Math.max(0, anchoredAt + carriedRows))
+  const taskGroup = taskGroups[reachedAt]
   if (taskGroup === undefined) return 0
-  return taskGroup.y + (held - carriedRows) * heightToNextTaskGroupOf(taskGroup, taskGroups[landedAt + 1]) - taskGroupLanesY
+  return taskGroup.y + (held - carriedRows) * heightToNextTaskGroupOf(taskGroup, taskGroups[reachedAt + 1]) - taskGroupLanesY
 }
 
 /** @purity pure */

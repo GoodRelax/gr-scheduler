@@ -102,7 +102,7 @@ export function taskGroupGrabCarryOf(hands: TaskGroupGrabCarryHands) {
     const follow = commandFromInput({ ...press.at, phase: 'move', x: pointer.x, y: pointer.y }, context).action
     if (follow?.kind !== 'followTaskGroupGrab') return null
     edgeScroll(context, pointer, follow.scrollSpeed)
-    return { taskGroupId: follow.taskGroupId, landing: follow.landing }
+    return { taskGroupId: follow.taskGroupId, placement: follow.placement }
   }
 
   /** @purity non-pure */

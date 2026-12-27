@@ -396,10 +396,10 @@ export function showPropertiesOfChoice(parts: FrameLoopParts, pick: PanelSubject
 // Spec: FR-091, HF-14, HF-17, IMPS-1914, IMPS-829
 /** @purity non-pure */
 function standOnWhatWasCreated(parts: FrameLoopParts, created: CreatedSubject): void {
-  const landing = creationAppliedOf(parts.readHeld().document.scheduleData, created)
-  if (landing === null) return
-  parts.sendToSession(landing.chosen, parts.readValues())
-  showPropertiesOfChoice(parts, landing.panel)
+  const applied = creationAppliedOf(parts.readHeld().document.scheduleData, created)
+  if (applied === null) return
+  parts.sendToSession(applied.chosen, parts.readValues())
+  showPropertiesOfChoice(parts, applied.panel)
   parts.fieldFocusRetries.resetFieldFocusRetries()
   if (created.kind === 'commentBox') parts.fieldFocusRetries.wantFieldFocused(FIELD_ROW_OF_IN_PLACE_TARGET.commentBoxText)
   else parts.sendToSession({ type: 'creationApplied', created }, parts.readValues())

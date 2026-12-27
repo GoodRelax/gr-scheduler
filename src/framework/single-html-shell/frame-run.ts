@@ -268,7 +268,7 @@ export interface ScreenViewReadingsTaken extends Pick<
   readonly hintHolderUnderPointer: HintHolder | null
   readonly iconRowUnderPointer?: string | null
   readonly commandPaletteAt: ScreenViewReadings['commandPaletteAt']
-  readonly taskGroupGrabbedAt: Pick<Extract<InputAction, { readonly kind: 'followTaskGroupGrab' }>, 'taskGroupId' | 'landing'> | null
+  readonly taskGroupGrabbedAt: Pick<Extract<InputAction, { readonly kind: 'followTaskGroupGrab' }>, 'taskGroupId' | 'placement'> | null
   readonly isRecordingInteractions: boolean
   readonly selectedTaskGroupIds: readonly string[]
   readonly selectedResourceUids: readonly number[]

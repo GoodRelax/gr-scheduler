@@ -277,7 +277,7 @@ function firstRefusedFixRow(
 // Why: issued as one write, so the bundle lands whole as one undo step (UN-21) or not at all.
 /** @purity non-pure */
 function delayFixBundleHoldOf(hands: DocumentFileFlowHands) {
-  let landed: readonly AppliedFixBundle[] = []
+  let applied: readonly AppliedFixBundle[] = []
   let telling: DelayFixTelling | null = null
   return {
     // Spec: IMPS-647, IMPS-649, IMPS-651, IMPS-652, FM-10
@@ -291,26 +291,26 @@ function delayFixBundleHoldOf(hands: DocumentFileFlowHands) {
       hands.writeDocument(delayFixCommands(fixBundle), frame)
       const after = hands.readHeld().document
       if (after === before) return
-      landed = [...landed, { logRows: delayFixLogRowsOf(fixBundle, readLocalMoment(), screenFixWriter()), before, after }]
+      applied = [...applied, { logRows: delayFixLogRowsOf(fixBundle, readLocalMoment(), screenFixWriter()), before, after }]
       telling = { kind: 'fixed', count: fixBundle.length }
     },
     /** @purity semi-pure-mutable */
     readDelayFixLog(): readonly FixLogRow[] {
       const held = hands.readHeld()
-      return landed.filter((one) => isFixBundleStanding(held.history, held.document, one, (step) => step.document)).flatMap((one) => one.logRows)
+      return applied.filter((one) => isFixBundleStanding(held.history, held.document, one, (step) => step.document)).flatMap((one) => one.logRows)
     },
     /** @purity semi-pure-mutable */
     readDelayFixTelling: (): DelayFixTelling | null => telling,
     /** @purity non-pure */
     forgetDelayFixLog(): void {
-      landed = []
+      applied = []
       telling = null
     },
     // Why: the Agent API writes the bundle itself (its own step, no save first); the log kept here names the Agent API's writer (FM-10).
     /** @purity non-pure */
     applyDelayFixes(rows: AppliedFixRows, before: Document, after: Document, fixedBy: FixLogWriter): void {
       if (rows.length === 0 || after === before) return
-      landed = [...landed, { logRows: delayFixLogRowsOf(rows, readLocalMoment(), fixedBy), before, after }]
+      applied = [...applied, { logRows: delayFixLogRowsOf(rows, readLocalMoment(), fixedBy), before, after }]
       telling = { kind: 'fixed', count: rows.length }
     },
   }
