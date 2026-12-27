@@ -36568,12 +36568,12 @@
   {
    "key": "filters",
    "label": {
-    "en": "filters",
-    "ja": "filters"
+    "en": "followsScreenFiltersAndSort",
+    "ja": "followsScreenFiltersAndSort"
    },
    "definition": {
-    "en": "'asShown' (the default) applies the column filters and sort the person has set on the Search Window task table; 'none' applies neither",
-    "ja": "'asShown'（既定）は、人が検索ウィンドウのタスクの表に掛けている列のフィルタと並べ替えを当てる。'none' はどちらも当てない。"
+    "en": "true (the default) follows the column filters and sort the person has set on the Search Window task table; false follows neither",
+    "ja": "真（既定）なら、人が検索ウィンドウのタスクの表に掛けている列のフィルタと並べ替えに従う。偽ならどちらにも従わない。"
    },
    "xGroup": "members",
    "xParent": "readSearchRows",
@@ -36587,6 +36587,34 @@
     "mcpText",
     "spec",
     "src"
+   ],
+   "renames": [
+    {
+     "from": "filters",
+     "version": "CR-941",
+     "reason": {
+      "en": "The label takes the argument name the Agent API and MCP already publish: filters became followScreenFiltersAndSort (JDG-4392), then followsScreenFiltersAndSort (JDG-4482; CR-941).",
+      "ja": "ラベルを、Agent API と MCP がすでに出している引数の名にそろえた。filters は followScreenFiltersAndSort になり（JDG-4392）、さらに followsScreenFiltersAndSort になった（JDG-4482。CR-941）。"
+     },
+     "basis": [
+      "JDG-4392",
+      "JDG-4482"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "filters",
+     "version": "CR-941",
+     "reason": {
+      "en": "The label takes the argument name the Agent API and MCP already publish: filters became followScreenFiltersAndSort (JDG-4392), then followsScreenFiltersAndSort (JDG-4482; CR-941).",
+      "ja": "ラベルを、Agent API と MCP がすでに出している引数の名にそろえた。filters は followScreenFiltersAndSort になり（JDG-4392）、さらに followsScreenFiltersAndSort になった（JDG-4482。CR-941）。"
+     },
+     "basis": [
+      "JDG-4392",
+      "JDG-4482"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
@@ -37297,8 +37325,8 @@
   {
    "key": "closeWindowWindow",
    "label": {
-    "en": "window",
-    "ja": "window"
+    "en": "tableWindow",
+    "ja": "tableWindow"
    },
    "definition": {
     "en": "What to close: the Delay Diagnosis Report window (delayDiagnosisReportWindow)",
@@ -37315,6 +37343,30 @@
      "basis": [
       "JDG-3781"
      ]
+    },
+    {
+     "from": "window",
+     "version": "CR-941",
+     "reason": {
+      "en": "The label takes the argument name the Agent API and MCP already publish, closeWindow.tableWindow (JDG-4476; CR-941).",
+      "ja": "ラベルを、Agent API と MCP がすでに出している引数の名 closeWindow.tableWindow にそろえた（JDG-4476。CR-941）。"
+     },
+     "basis": [
+      "JDG-4476"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "window",
+     "version": "CR-941",
+     "reason": {
+      "en": "The label takes the argument name the Agent API and MCP already publish, closeWindow.tableWindow (JDG-4476; CR-941).",
+      "ja": "ラベルを、Agent API と MCP がすでに出している引数の名 closeWindow.tableWindow にそろえた（JDG-4476。CR-941）。"
+     },
+     "basis": [
+      "JDG-4476"
+     ],
+     "xLanguage": "ja"
     }
    ],
    "xGroup": "members",
