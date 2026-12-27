@@ -28,7 +28,7 @@ import {
 } from './implied-parent-derivation'
 import { contradictionsOf, omissionsOf, suspicionsOf } from './progress-validity-checks'
 import { flowsOf, markerStatesOf, pushOutsOf, wallsOf } from './bottleneck-detection'
-export { diagnosedMarkerRowsOf } from './bottleneck-detection'
+export { diagnosedMarkerRowsOf, markerRowOf } from './bottleneck-detection'
 import { delayStart, delayWorkingDays, isDelayed, type DelayedProgressStatus } from './task-delay'
 import {
   NoWorkingDayReached,
@@ -701,20 +701,6 @@ export function ringMembersOf(tasks: readonly Task[], successorsOf: ReadonlyMap<
 /** @purity pure */
 export function blockerRowOf(cause: DiagnosisBlockerCause): (typeof BLOCKER_ROW_OF_CAUSE)[DiagnosisBlockerCause] {
   return BLOCKER_ROW_OF_CAUSE[cause]
-}
-
-const MARKER_ROW_OF_MARK: Readonly<Record<DiagnosisMark, DelayMarkerRow>> = {
-  unreliable: 'DG-1',
-  bottleneck: 'DG-2',
-  bottleneckPath: 'DG-3',
-  delay: 'DG-4',
-}
-
-// Spec: T-315, DG-1, DG-2, DG-3, DG-4, AV-31
-// Why: the screen draws and words a mark by its row of table T-315; the Agent API answers with the name (JDG-4398).
-/** @purity pure */
-export function markerRowOf(mark: DiagnosisMark): DelayMarkerRow {
-  return MARKER_ROW_OF_MARK[mark]
 }
 
 // Spec: VO-3, VO-5, VS-6, DG-1, IMPS-1436, IMPS-579, IMPS-582
