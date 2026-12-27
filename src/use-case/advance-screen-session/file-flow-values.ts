@@ -765,6 +765,34 @@ function owedActionOf(values: FileFlowValues, event: Parameters<FileFlowValuesTa
   return owedAction
 }
 
+// Why: only a write before a fix carries the bundle on (FR-155); any other carries null.
+/** @purity pure */
+function writtenFixBundleOf(
+  values: FileFlowValues,
+  event: Parameters<FileFlowValuesTableParts['carried']['fileOperationStateMachine.writingDocumentFile']>[1],
+): Pick<FileFlowValuesStateCarried, 'fixBundle'> {
+  const held = writingHeld(values.currentFileOperationState)
+  if (held !== null) return { fixBundle: held.fixBundle }
+  return { fixBundle: event.type === 'documentFileWriteAsked' && isWriteBeforeFix(event.writeForm) ? event.fixBundle : null }
+}
+
+// Why: a landing that carries no name keeps the one shown, as today's open road does (DFC-574).
+/** @purity pure */
+function landedRootOf(
+  values: FileFlowValues,
+  event: Parameters<FileFlowValuesTableParts['root']['documentOpenLanded']>[2],
+): Partial<FileFlowValues> {
+  const openedFileName = event.openedFileName ?? values.openedFileName
+  if (!FILE_FLOW_VALUES_GUARDS.hasAnythingToReport(event)) return { openedFileName }
+  return {
+    openedFileName,
+    droppedTaskNames: event.droppedTaskNames,
+    missingTaskNames: event.missingTaskNames,
+    exceptionDaysWithUnreadTimes: event.exceptionDaysWithUnreadTimes,
+    reportedCounts: event.reportedCounts,
+  }
+}
+
 // Spec: T-290, SF-12, SF-15, SF-16, IC-52, IN-4, IMPS-647, IMPS-648, IMPS-980, IMPS-981, IMPS-471, IMPS-472, IMPS-1133, IMPS-1056
 const FILE_FLOW_PARTS: FileFlowValuesTableParts = {
   carried: {
@@ -773,12 +801,7 @@ const FILE_FLOW_PARTS: FileFlowValuesTableParts = {
     }),
     'fileOperationStateMachine.awaitingBrokenSpotsAnswer': (values) => ({ openRoute: heldOpenRouteOf(values) }),
     'fileOperationStateMachine.leavingOutBrokenSpots': (values) => ({ openRoute: heldOpenRouteOf(values) }),
-    // Why: only a write before a fix carries the bundle on (FR-155); any other carries null.
-    'fileOperationStateMachine.writingDocumentFile': (values, event) => {
-      const held = writingHeld(values.currentFileOperationState)
-      if (held !== null) return { fixBundle: held.fixBundle }
-      return { fixBundle: event.type === 'documentFileWriteAsked' && isWriteBeforeFix(event.writeForm) ? event.fixBundle : null }
-    },
+    'fileOperationStateMachine.writingDocumentFile': writtenFixBundleOf,
     'confirmationStateMachine.questionAsked': askedQuestionOf,
   },
   effects: {
@@ -790,19 +813,9 @@ const FILE_FLOW_PARTS: FileFlowValuesTableParts = {
     carryOutOwedAction: (values, event) => ({ type: 'carryOutOwedAction', owedAction: owedActionOf(values, event) }),
   },
   root: {
-    // Why: a save or a landing that carries no name keeps the one shown, as today's open road does (DFC-574).
+    // Why: a save that carries no name keeps the one shown (DFC-574).
     documentFileSaved: (_branch, values, event) => ({ openedFileName: event.openedFileName ?? values.openedFileName }),
-    documentOpenLanded: (_branch, values, event) => {
-      const openedFileName = event.openedFileName ?? values.openedFileName
-      if (!FILE_FLOW_VALUES_GUARDS.hasAnythingToReport(event)) return { openedFileName }
-      return {
-        openedFileName,
-        droppedTaskNames: event.droppedTaskNames,
-        missingTaskNames: event.missingTaskNames,
-        exceptionDaysWithUnreadTimes: event.exceptionDaysWithUnreadTimes,
-        reportedCounts: event.reportedCounts,
-      }
-    },
+    documentOpenLanded: (_branch, values, event) => landedRootOf(values, event),
     flowSurfaceClosed: (_branch, values) => ({
       droppedTaskNames: emptied(values.droppedTaskNames, NO_TASK_NAMES),
       missingTaskNames: emptied(values.missingTaskNames, NO_TASK_NAMES),
