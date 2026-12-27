@@ -1183,7 +1183,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/system/t-399-t-420-the-marker-and-the-status-line-on-the-shipped-build.test.ts` | 5 | - | - | T-021, T-399, T-420 | S-131 | - | - | - | - |
 | `tests/system/t-421-the-delay-days-take-no-width.test.ts` | 1 | - | - | T-421 | DL-2, OC-1, OC-8, S-651 | - | - | - | - |
 | `tests/system/t-422-the-diagnosis-runs-any-time-and-through-am-31.test.ts` | 3 | - | - | T-422 | AM-31, DL-2, IC-107, IC-168 | - | - | - | - |
-| `tests/system/t-425-the-diagnosis-marks-a-folded-ancestor-and-the-search-reads-the-drawn-mark.test.ts` | 2 | - | - | T-425 | DG-1, DG-3, DW-1, VC-6 | - | - | - | - |
+| `tests/system/t-425-the-diagnosis-marks-a-folded-ancestor-and-the-search-reads-the-drawn-mark.test.ts` | 2 | - | - | T-315, T-425 | DG-1, DG-3, DW-1, IC-117, SQ-1, SQ-5, U-64, VC-6 | - | - | - | - |
 | `tests/system/t-427-the-fix-proposal-columns-on-the-shipped-build.test.ts` | 5 | - | - | T-206, T-427 | FM-1, FM-4, FM-5, RW-9, RW-10, S-425, S-478, S-481 | - | - | - | - |
 | `tests/system/t-428-binding-parents-on-the-shipped-build.test.ts` | 3 | - | - | T-428 | HM-4, NT-1, PK-17, RS-95 | - | - | - | - |
 | `tests/system/t-430-the-task-group-under-the-pointer-stays-on-a-zoom.test.ts` | 1 | FR-016 | - | T-430 | - | - | - | - | - |
