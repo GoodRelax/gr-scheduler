@@ -4,6 +4,28 @@
 // @component McpToolTranslator, layer Adapter (table T-062)
 // @purity    pure
 
+// Why: the entry passes the page admission on in its one line with these answers; a second line would put
+// the entry past 100 code lines and under the comment density of ruling 17.
+export {
+  admissionMemoryAfter,
+  admittedParamsOf,
+  connectionStatusOf,
+  grsJsonVersionOf,
+  isPlainRecord,
+  isTakenOrigin,
+  pageAdmissionOf,
+  parsedJsonOf,
+  presentedKeyOf,
+  requestedVersionReading,
+  versionNoteContent,
+  FIRST_ADMISSION_MEMORY,
+  type AdmissionMemory,
+  type PageAdmission,
+  type PresentedKey,
+  type RefusedForVersion,
+  type RelayVersions,
+} from './relay-page-admission'
+
 export const SCHEMA_MIME_TYPE = 'application/schema+json'
 
 // Why: the two resources of design-mcp-relay.md 3.1, the document's first; `text` names the option holding the bytes.

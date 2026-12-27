@@ -1,4 +1,4 @@
-// UF-245 page-admission: whether GRS Relay takes a page that connects (AG-12 (7), design-mcp-relay.md 3.2).
+// UF-290 relay-page-admission: whether GRS Relay takes a page that connects (AG-12 (7), design-mcp-relay.md 3.2).
 
 import { describe, expect, it } from 'vitest'
 
@@ -10,7 +10,7 @@ import {
   parsedJsonOf,
   presentedKeyOf,
   semverNumbersOf,
-} from '../../src/framework/mcp-relay-server/page-admission'
+} from '../../src/adapter/mcp-tool-translator/relay-page-admission'
 
 const KEY = 'AbCdEfGhIjKlMnOpQrStUvWxYz0123456789-_AbCdE'
 const PAGE = {

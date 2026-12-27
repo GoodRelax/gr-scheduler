@@ -7,7 +7,7 @@
 import type { answerRelayedCall } from '../agent-api-endpoint/agent-api-endpoint'
 import toolDescriptions from './mcp-tool-descriptions.json'
 
-export { schemaResourceOf, SCHEMA_MIME_TYPE, SCHEMA_RESOURCES, SCHEMA_TEXT_OF } from './mcp-protocol-answers'
+export { schemaResourceOf, SCHEMA_MIME_TYPE, SCHEMA_RESOURCES, SCHEMA_TEXT_OF, admissionMemoryAfter, admittedParamsOf, connectionStatusOf, grsJsonVersionOf, isPlainRecord, isTakenOrigin, pageAdmissionOf, parsedJsonOf, presentedKeyOf, requestedVersionReading, versionNoteContent, FIRST_ADMISSION_MEMORY, type AdmissionMemory, type PageAdmission, type PresentedKey, type RefusedForVersion, type RelayVersions } from './mcp-protocol-answers'
 
 // Why: read off answerRelayedCall, the name table T-064 PI-17 lists; importing the
 // types by name would cross the folder with names the table does not hold.

@@ -28,10 +28,26 @@ import {
   SCHEMA_MIME_TYPE,
   SCHEMA_RESOURCES,
   SCHEMA_TEXT_OF,
+  isPlainRecord,
+  isTakenOrigin,
+  pageAdmissionOf,
+  parsedJsonOf,
+  presentedKeyOf,
+  grsJsonVersionOf,
+  requestedVersionReading,
+  versionNoteContent,
+  FIRST_ADMISSION_MEMORY,
+  admissionMemoryAfter,
+  admittedParamsOf,
+  connectionStatusOf,
+  type AdmissionMemory,
+  type PageAdmission,
+  type PresentedKey,
+  type RefusedForVersion,
+  type RelayVersions,
 } from '../../adapter/mcp-tool-translator/mcp-tool-translator'
 import { openPageResultOf, type DefaultBrowserOptions } from './default-browser'
 import { CLOSE_GOING_AWAY, CLOSE_POLICY_VIOLATION, closeWebSocket, openWebSocket, receiveChunk, sendPing, sendText, type WebSocketLink } from './web-socket-link'
-import { isPlainRecord, isTakenOrigin, pageAdmissionOf, parsedJsonOf, presentedKeyOf, grsJsonVersionOf, requestedVersionReading, versionNoteContent, FIRST_ADMISSION_MEMORY, admissionMemoryAfter, admittedParamsOf, connectionStatusOf, localIsoTimeOf, refusalLogLineOf, type AdmissionMemory, type PageAdmission, type PresentedKey, type RelayVersions } from './page-admission'
 
 export interface McpRelayOptions extends DefaultBrowserOptions {
   readonly input: NodeJS.ReadableStream
@@ -1004,6 +1020,33 @@ export async function startMcpRelay(options: McpRelayOptions): Promise<McpRelay>
   // Why: an MCP host keeps a server's stderr in its log files, so the key is cut here; readPageUrl hands the whole address (RVF-64).
   logAt(state, 'info', `open http://${host}/#... (readPageUrl answers the whole address)`)
   return { port, pageUrl: state.pageUrl, close: () => closeRelay(state, server, stopReading) }
+}
+
+const TWO_DIGITS = 2
+const MINUTES_PER_HOUR = 60
+
+/** @purity pure */
+function twoDigits(value: number): string {
+  return String(value).padStart(TWO_DIGITS, '0')
+}
+
+// Why: the wall clock of the relay's PC with its offset, e.g. 2026-12-26T05:00:12+09:00 (design-mcp-relay.md 3.1).
+/** @purity pure */
+export function localIsoTimeOf(time: Date): string {
+  const offset = -time.getTimezoneOffset()
+  const sign = offset < 0 ? '-' : '+'
+  const away = Math.abs(offset)
+  const day = `${String(time.getFullYear())}-${twoDigits(time.getMonth() + 1)}-${twoDigits(time.getDate())}`
+  const clock = `${twoDigits(time.getHours())}:${twoDigits(time.getMinutes())}:${twoDigits(time.getSeconds())}`
+  return `${day}T${clock}${sign}${twoDigits(Math.floor(away / MINUTES_PER_HOUR))}:${twoDigits(away % MINUTES_PER_HOUR)}`
+}
+
+// Why: the versions may be logged; the key never is (design-mcp-relay.md 4).
+/** @purity pure */
+function refusalLogLineOf(admission: RefusedForVersion, presented: PresentedKey, versions: RelayVersions): string {
+  return `refused a page for its version (${admission.connectionRefusalReason}; pageAgentApiVersion ` +
+    `${String(presented.pageAgentApiVersion)}, minimumRelayAgentApiVersion ${String(presented.minimumRelayAgentApiVersion)}; ` +
+    `the relay holds ${versions.relayAgentApiVersion} and takes pages from ${versions.minimumPageAgentApiVersion})`
 }
 
 // <generated -- do not edit by hand>
