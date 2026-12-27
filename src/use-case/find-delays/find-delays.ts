@@ -13,7 +13,6 @@ import {
   type Task,
 } from '../../entity/document-model/schedule/schedule'
 
-// Provisional: OPQ-26
 // Spec: UC-006, FR-047
 /** @purity pure */
 export function lateWorkingDaysOf(task: Task, schedule: ScheduleData, statusDate: CalendarDay | null): number | null {

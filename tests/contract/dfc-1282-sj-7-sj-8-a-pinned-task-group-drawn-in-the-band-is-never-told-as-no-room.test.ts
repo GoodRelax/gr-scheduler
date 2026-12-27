@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import type { Document } from '../../src/entity/document-model/document/document'
-import { searchJumpWrites, type SearchJumpPlan, type SearchJumpTarget } from '../../src/use-case/edit-document/edit-document'
+import { searchJumpWrites, type SearchJumpPlan, type SearchJumpTarget } from '../../src/use-case/search-tasks/search-tasks'
 import { specTable, unbroken } from './spec-table'
 
 const cellOf = (id: string): string => {

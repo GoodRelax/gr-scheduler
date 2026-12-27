@@ -6,7 +6,8 @@
 import type { Document } from '../../entity/document-model/document/document'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import type { DocumentCommand } from '../../use-case/apply-document-change/apply-document-change'
-import { listsOf, settingsOf, shownTasksRevealWrites } from '../../use-case/edit-document/edit-document'
+import { listsOf, settingsOf } from '../../use-case/edit-document/edit-document'
+import { shownTasksRevealWrites } from '../../use-case/search-tasks/search-tasks'
 import {
   VISIBILITY_TABLES,
   appliedTablesOf,

@@ -37,7 +37,7 @@ single-word key written in prose without quotes (it is only caught when it
 displaces a required key, as `height` for minHeight would); whether ja and
 en say the same thing; the document invariants outside the schema (the IV-
 rows of 05-07-design.md section 6.1); the in-app prompt
-src/adapter/screen-renderer/image-to-grs-json-prompt.json, which
+src/use-case/import-schedule-from-image/image-to-grs-json-prompt.json, which
 `npm run gen:check` guards.
 
 Usage:

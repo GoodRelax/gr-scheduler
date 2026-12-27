@@ -28,7 +28,7 @@ import {
   type CommandRefusal,
   type InvariantRefusal,
 } from '../../use-case/edit-document/edit-document'
-import { delayDiagnosisOf } from '../../use-case/run-delay-diagnostics/run-delay-diagnostics'
+import { delayDiagnosisOf } from '../../use-case/diagnose-delay/diagnose-delay'
 import * as DocumentCodec from '../document-codec/document-codec'
 import { jsonFromDocument, mspdiFromDocument, type WrittenVersions } from '../document-codec/document-codec'
 import {

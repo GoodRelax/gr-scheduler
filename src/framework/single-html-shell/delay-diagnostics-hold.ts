@@ -13,7 +13,7 @@ import {
 import type { geometryFromLayout } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
 import { settingsOf } from '../../use-case/edit-document/edit-document'
 import { tableViewOf, type ScreenValuesEvent } from '../../use-case/advance-screen-session/advance-screen-session'
-import { delayDiagnosisOf } from '../../use-case/run-delay-diagnostics/run-delay-diagnostics'
+import { delayDiagnosisOf } from '../../use-case/diagnose-delay/diagnose-delay'
 import {
   DELAY_DIAGNOSTICS_REPORT_SURFACE,
   delayDiagnosticsReportShowingRow,

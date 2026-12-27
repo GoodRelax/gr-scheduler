@@ -30,7 +30,7 @@ import {
   searchJumpWrites,
   type SearchJumpPlan,
   type SearchJumpTarget,
-} from '../../src/use-case/edit-document/edit-document'
+} from '../../src/use-case/search-tasks/search-tasks'
 import { specTable, unbroken } from './spec-table'
 import { shownAsSvg } from '../beneath-picture-svg'
 

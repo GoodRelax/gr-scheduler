@@ -10,7 +10,7 @@ import { validateImportedDocument } from '../../src/use-case/validate-imported-d
 
 const GUIDE = join(process.cwd(), 'docs', 'guides', 'schedule-to-grs-json')
 const SCHEMA = join(process.cwd(), 'docs', 'spec', '_source', 'grs-document.schema.json')
-const IN_APP_PROMPT = join(process.cwd(), 'src', 'adapter', 'screen-renderer', 'image-to-grs-json-prompt.json')
+const IN_APP_PROMPT = join(process.cwd(), 'src', 'use-case', 'import-schedule-from-image', 'image-to-grs-json-prompt.json')
 const LANGUAGES = ['ja', 'en'] as const
 const EXAMPLE_HEADINGS = { ja: '## 形の例', en: '## A worked example' } as const
 

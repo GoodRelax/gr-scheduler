@@ -21,12 +21,8 @@ import {
   type ScreenRegions,
 } from '../../entity/layout-engine/screen-regions/screen-regions'
 import { settingsOf } from '../../use-case/edit-document/edit-document'
-import {
-  dualCursorDatesIn,
-  emptyScreenSession,
-  type ScreenSession,
-  type ScreenValues,
-} from '../../use-case/advance-screen-session/advance-screen-session'
+import { dualCursorDatesIn } from '../../use-case/advance-screen-session/advance-screen-session'
+import { pictureSessionOf } from '../../use-case/share-schedule-image/share-schedule-image'
 import type { ExportScene } from '../../adapter/image-exporter/image-exporter'
 import { displayLanguageOf, rulerWeekdayWords, screenViewFromRegions } from '../../adapter/screen-renderer/screen-renderer'
 import { svgFromSchedule, themeHueDegreesOf } from '../../adapter/svg-renderer/svg-renderer'
@@ -35,20 +31,6 @@ import { firstRowIdOf } from './view-place'
 import { paletteCornerOf } from './command-palette-place'
 import { environmentForRegionsOf, screenViewReadingsOf, type ScreenViewReadingsTaken } from './frame-run'
 import type { FrameEnvironment, FrameLoopParts } from './frame-loop'
-
-// Spec: FR-080, EP-11, EP-12, EP-15, EP-16, EP-17, EP-18, EP-19, EP-20, EP-21, EP-22, EP-23, EP-25, IMPS-958
-/** @purity pure */
-function pictureSessionOf(session: ScreenSession): ScreenSession {
-  const now = session.screen
-  const screen: ScreenValues = {
-    ...emptyScreenSession.screen,
-    screenLanguage: now.screenLanguage,
-    helpLanguage: now.helpLanguage,
-    themePreference: now.themePreference,
-    currentPaletteDisplayState: { kind: 'hidden' },
-  }
-  return { ...emptyScreenSession, screen }
-}
 
 export type ExportSceneWithCapStop = ExportScene & { readonly capStopTaskGroupId: string | null }
 

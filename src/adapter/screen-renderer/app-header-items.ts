@@ -23,7 +23,6 @@ import { isScheduleFilterAppliedIn } from './table-window'
 import iconRoster from './icon-roster.json'
 import { iconLabel } from './tooltips'
 import displayWords from './display-words.json'
-import imageToJsonPrompt from './image-to-grs-json-prompt.json'
 
 const FILE_STATUS_BY_STATE = new Map(
   displayWords.fileStatus.map((entry) => [entry.state, entry]),
@@ -266,24 +265,6 @@ export function displayScaleMessageText(
 ): string {
   const word = end === null ? '' : (SCALE_ECHO_BY_END.get(end)?.text[language] ?? '')
   return `${displayScale}${PERCENT_SIGN}${word}`
-}
-
-const JSON_FENCE_OPEN = '```json\n'
-
-const JSON_FENCE_CLOSE = '\n```'
-
-// Spec: FR-068, FR-027, FR-038, IMPS-1078, IMPS-1079, IMPS-1076, IMPS-1077
-/** @purity pure */
-export function imageToJsonPromptText(language: DisplayLanguage, grsJsonVersion: string): string {
-  const versionLine = `grsJsonVersion: ${grsJsonVersion}`
-  const emptyDocument = JSON_FENCE_OPEN + imageToJsonPrompt.emptyDocument + JSON_FENCE_CLOSE
-  return [imageToJsonPrompt[language], versionLine, emptyDocument].join('\n\n') + '\n'
-}
-
-// Spec: FR-068, IO-10, IMPS-1080
-/** @purity pure */
-export function imageToJsonSchemaFile(): { readonly fileName: string; readonly text: string } {
-  return { fileName: imageToJsonPrompt.schemaFileName, text: imageToJsonPrompt.schema + '\n' }
 }
 
 // <generated -- do not edit by hand>

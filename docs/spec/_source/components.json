@@ -297,13 +297,13 @@
    "remark": "UC-009"
   },
   {
-   "name": "ExchangeWithWbsMaster",
+   "name": "ImportFromWbsMaster",
    "shape": "component",
    "description": "Picks the tasks dropped for an unusable date and tells work values apart (UC-010).",
    "remark": "UC-010"
   },
   {
-   "name": "SaveAndShareDocument",
+   "name": "SaveDocument",
    "shape": "component",
    "description": "Stamps the saved document with the time it is written (UC-011).",
    "remark": "UC-011"
@@ -321,7 +321,7 @@
    "remark": "UC-012"
   },
   {
-   "name": "RunDelayDiagnostics",
+   "name": "DiagnoseDelay",
    "shape": "component",
    "description": "Computes the delay diagnosis by the Project Calendar (UC-015).",
    "remark": "UC-015"
@@ -1415,10 +1415,10 @@
   },
   {
    "source": "AgentApiEndpoint",
-   "target": "RunDelayDiagnostics",
+   "target": "DiagnoseDelay",
    "arrow": "dependency",
    "label": "calls",
-   "description": "AgentApiEndpoint calls what RunDelayDiagnostics publishes"
+   "description": "AgentApiEndpoint calls what DiagnoseDelay publishes"
   },
   {
    "source": "AnnotateSchedule",
@@ -1477,18 +1477,18 @@
    "description": "EditTaskProperties calls what EditDocument publishes"
   },
   {
-   "source": "ExchangeWithWbsMaster",
+   "source": "ImportFromWbsMaster",
    "target": "Document",
    "arrow": "dependency",
    "label": "calls",
-   "description": "ExchangeWithWbsMaster calls what Document publishes"
+   "description": "ImportFromWbsMaster calls what Document publishes"
   },
   {
-   "source": "ExchangeWithWbsMaster",
+   "source": "ImportFromWbsMaster",
    "target": "Schedule",
    "arrow": "dependency",
    "label": "calls",
-   "description": "ExchangeWithWbsMaster calls what Schedule publishes"
+   "description": "ImportFromWbsMaster calls what Schedule publishes"
   },
   {
    "source": "FindDelays",
@@ -1652,25 +1652,25 @@
    "description": "RecordActuals calls what Schedule publishes"
   },
   {
-   "source": "RunDelayDiagnostics",
+   "source": "DiagnoseDelay",
    "target": "Document",
    "arrow": "dependency",
    "label": "calls",
-   "description": "RunDelayDiagnostics calls what Document publishes"
+   "description": "DiagnoseDelay calls what Document publishes"
   },
   {
-   "source": "RunDelayDiagnostics",
+   "source": "DiagnoseDelay",
    "target": "Schedule",
    "arrow": "dependency",
    "label": "calls",
-   "description": "RunDelayDiagnostics calls what Schedule publishes"
+   "description": "DiagnoseDelay calls what Schedule publishes"
   },
   {
-   "source": "SaveAndShareDocument",
+   "source": "SaveDocument",
    "target": "Document",
    "arrow": "dependency",
    "label": "calls",
-   "description": "SaveAndShareDocument calls what Document publishes"
+   "description": "SaveDocument calls what Document publishes"
   },
   {
    "source": "ScreenRenderer",
@@ -1695,10 +1695,10 @@
   },
   {
    "source": "SingleHtmlShell",
-   "target": "ExchangeWithWbsMaster",
+   "target": "ImportFromWbsMaster",
    "arrow": "dependency",
    "label": "calls",
-   "description": "SingleHtmlShell calls what ExchangeWithWbsMaster publishes"
+   "description": "SingleHtmlShell calls what ImportFromWbsMaster publishes"
   },
   {
    "source": "SingleHtmlShell",
@@ -1716,17 +1716,17 @@
   },
   {
    "source": "SingleHtmlShell",
-   "target": "RunDelayDiagnostics",
+   "target": "DiagnoseDelay",
    "arrow": "dependency",
    "label": "calls",
-   "description": "SingleHtmlShell calls what RunDelayDiagnostics publishes"
+   "description": "SingleHtmlShell calls what DiagnoseDelay publishes"
   },
   {
    "source": "SingleHtmlShell",
-   "target": "SaveAndShareDocument",
+   "target": "SaveDocument",
    "arrow": "dependency",
    "label": "calls",
-   "description": "SingleHtmlShell calls what SaveAndShareDocument publishes"
+   "description": "SingleHtmlShell calls what SaveDocument publishes"
   },
   {
    "source": "SingleHtmlShell",
@@ -1828,11 +1828,11 @@
      "ShowRange",
      "AnnotateSchedule",
      "ShowConfidentialSchedule",
-     "ExchangeWithWbsMaster",
-     "SaveAndShareDocument",
+     "ImportFromWbsMaster",
+     "SaveDocument",
      "MergeSchedules",
      "OperateThroughAgentApi",
-     "RunDelayDiagnostics",
+     "DiagnoseDelay",
      "ConsultAiOnSchedule"
     ]
    },

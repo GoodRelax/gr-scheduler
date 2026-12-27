@@ -40,7 +40,7 @@ import {
   importDocument,
 } from '../../use-case/import-document/import-document'
 import { emptyChangeWatchers } from '../../use-case/notify-change-watchers/notify-change-watchers'
-import { documentStampedAt } from '../../use-case/save-and-share-document/save-and-share-document'
+import { documentStampedAt } from '../../use-case/save-document/save-document'
 import type { installAgentApi } from '../../adapter/agent-api-endpoint/agent-api-endpoint'
 import {
   type AppShellSource,

@@ -84,7 +84,7 @@ interface PromptParts {
 
 // Why: the generated seam file CR-562 section 5 names; it is a spec artifact, not a body.
 const PROMPT = JSON.parse(
-  readRepoFile(join(ROOT, 'src', 'adapter', 'screen-renderer', 'image-to-grs-json-prompt.json'), 'utf8'),
+  readRepoFile(join(ROOT, 'src', 'use-case', 'import-schedule-from-image', 'image-to-grs-json-prompt.json'), 'utf8'),
 ) as PromptParts
 
 const TEMPLATE = JSON.parse(

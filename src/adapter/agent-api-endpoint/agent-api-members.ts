@@ -41,19 +41,16 @@ import {
   type ReplacementCall,
 } from '../../use-case/apply-document-change/apply-document-change'
 import {
-  searchJumpReachOf,
-  searchJumpWrites,
-  searchJumpCommands,
   settingsOf,
-  shownTasksRevealWrites,
   TABLE_WINDOW_NAMES,
   tableWindowOf,
   type CommandRefusal,
   type InvariantRefusal,
   type TableWindowName,
 } from '../../use-case/edit-document/edit-document'
+import { searchJumpCommands, searchJumpReachOf, searchJumpWrites, shownTasksRevealWrites } from '../../use-case/search-tasks/search-tasks'
 import * as NotifyChangeWatchers from '../../use-case/notify-change-watchers/notify-change-watchers'
-import { delayDiagnosisOf } from '../../use-case/run-delay-diagnostics/run-delay-diagnostics'
+import { delayDiagnosisOf } from '../../use-case/diagnose-delay/diagnose-delay'
 import {
   planRefusalMessage,
   reasonOfPlanRefusal,

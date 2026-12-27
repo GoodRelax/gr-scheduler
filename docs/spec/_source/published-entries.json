@@ -9548,7 +9548,7 @@
   {
    "id": "PI-51",
    "layer": "UseCase",
-   "component": "ExchangeWithWbsMaster",
+   "component": "ImportFromWbsMaster",
    "members": [
     {
      "name": "taskUidsWithAnUnusableDate",
@@ -9571,7 +9571,7 @@
   {
    "id": "PI-52",
    "layer": "UseCase",
-   "component": "SaveAndShareDocument",
+   "component": "SaveDocument",
    "members": [
     {
      "name": "documentStampedAt",
@@ -9640,7 +9640,7 @@
   {
    "id": "PI-55",
    "layer": "UseCase",
-   "component": "RunDelayDiagnostics",
+   "component": "DiagnoseDelay",
    "members": [
     {
      "name": "delayDiagnosisOf",

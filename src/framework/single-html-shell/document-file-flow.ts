@@ -13,8 +13,8 @@ import {
   type Project,
 } from '../../entity/document-model/schedule/schedule'
 import { editDocument } from '../../use-case/edit-document/edit-document'
-import { holdsWorkValues } from '../../use-case/exchange-with-wbs-master/exchange-with-wbs-master'
-import { documentStampedAt } from '../../use-case/save-and-share-document/save-and-share-document'
+import { holdsWorkValues } from '../../use-case/write-back-to-wbs-master/write-back-to-wbs-master'
+import { documentStampedAt } from '../../use-case/save-document/save-document'
 import type { OpenChoice } from '../../use-case/import-document/import-document'
 import {
   HEIGHT_CEILING_REASON,

@@ -1878,7 +1878,7 @@ NOT_STORED_TARGETS = {
     # the default widths of SQ-1 .. SQ-9 of table T-331. S-423 / S-424 / S-426
     # went to NOT_STORED_HELP_SIZES with the rest of table T-335 (CR-621).
     # S-427 still holds no value and S-428 is read by the use case that jumps
-    # (search-jump.ts), so neither is here -- S-428 has its own constant below.
+    # (search-tasks.ts), so neither is here -- S-428 has its own constant below.
     # CR-639: S-475 .. S-481, the default widths of the Delay Diagnosis
     # Report's table columns DT-1 .. DT-7 (RW-9 of table T-346, SV-18 as for
     # the search panel). The window is drawn as the search panel's sibling
@@ -1888,7 +1888,7 @@ NOT_STORED_TARGETS = {
     # Provisional: OPQ-14
     # DFC-1770: S-428, the room SJ-6 of table T-332 leaves between the view's
     # left edge and where a jump lands. One constant per consuming SUBJECT:
-    # the jump is decided by search-jump.ts, which reads it where it stands.
+    # the jump is decided by search-tasks.ts, which reads it where it stands.
     'NOT_STORED_SEARCH_JUMP_INSET': (['S-428'], READ_WHERE_IT_STANDS),
     # CR-728: S-554, how far down the room below the pins SJ-5 of table T-332
     # puts the landed shape's middle. Its own constant, not folded into the
@@ -4040,7 +4040,7 @@ TARGETS = [
      lambda _erd: not_stored_block('NOT_STORED_STARTUP_MARGIN_TERMS'),
      ['docs/spec/_source/settings.json (table T-206)']),
     # DFC-1770: the jump's inset stands in the unit that places the jump (SJ-6).
-    (os.path.join(USECASE, 'edit-document', 'search-jump.ts'),
+    (os.path.join(USECASE, 'search-tasks', 'search-tasks.ts'),
      lambda _erd: not_stored_block('NOT_STORED_SEARCH_JUMP_INSET') + NEWLINE * 2
      # CR-728: SJ-5's share of the room below the pins.
      + not_stored_block('NOT_STORED_SEARCH_JUMP_HEIGHT_SHARE'),

@@ -11,7 +11,7 @@ import { SETTINGS_BOUNDS } from '../../src/entity/document-model/document-settin
 import type { ChangeStep, DocumentCommand, SettingsLimits } from '../../src/use-case/apply-document-change/apply-document-change'
 import { planDocumentChange } from '../../src/use-case/apply-document-change/document-change-plan'
 import type { EditHistory } from '../../src/entity/document-model/edit-history/edit-history'
-import { searchJumpCommands } from '../../src/use-case/edit-document/search-jump'
+import { searchJumpCommands } from '../../src/use-case/search-tasks/search-tasks'
 import { taskGroupDocument, TEMPLATE, type TaskGroupSeed } from '../unit/cr-541-stage'
 import { exportStage, restoreAnimationFrames, type ExportStage } from './w3-t3-frame-stage'
 

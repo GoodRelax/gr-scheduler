@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import type { DisplayLanguage, PropertyControl, PropertyField } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { baseChangeCommandsOfDraft } from '../../src/framework/single-html-shell/field-entry'
+import { baseChangeCommandsOfDraft } from '../../src/use-case/define-calendar/define-calendar'
 import type { DocumentCommand } from '../../src/use-case/apply-document-change/apply-document-change'
 import { baseChangeCommandsOf, baseTimeZonesAfterChange } from '../../src/use-case/edit-document/edit-document-settings'
 import {

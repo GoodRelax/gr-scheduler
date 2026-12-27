@@ -7,9 +7,7 @@ import {
   DATE_COLUMNS,
   THEME_COLOR,
   blankTaskStyle,
-  customColorChosen,
   dataWallOfViewWall,
-  isStoredColor,
   isTimeZoneKey,
   timeZoneKeyOf,
   timeZoneRowOf,
@@ -59,6 +57,7 @@ import {
   type FieldCommit,
 } from '../screen-renderer/screen-renderer'
 import type { DocumentCommand } from '../../use-case/edit-document/edit-document'
+import { colorCommandsOf } from '../../use-case/adjust-display/adjust-display'
 import {
   dayTextOf,
   milestoneGlyphOf,
@@ -190,37 +189,6 @@ function settledDay(text: string, sideText: SideText): string | null | undefined
   if (instant !== null) return textOfInstant(instant)
   const day = dayOf(held)
   return day === null ? undefined : sideText(day)
-}
-
-// Spec: CV-4, CV-5, ET-34
-// Why: the color field commits a palette name, an empty text (back to the theme) or one #rrggbb
-// from its custom entrance; only the last is folded into the side of the theme being drawn.
-/** @purity pure */
-function settledColor(text: string, previous: Color | undefined, isDarkTheme: boolean): Color | undefined {
-  const held = settledText(text)
-  if (held === null) return THEME_COLOR
-  const custom = customColorChosen(previous, held, isDarkTheme)
-  if (custom !== null) return custom
-  const palette = { type: 'palette', name: held }
-  return isStoredColor(palette) ? palette : undefined
-}
-
-const TRANSPARENT_NAME = 'transparent'
-
-// Spec: CV-5, CV-9, IV-9, FR-023, JDG-3276
-// Why: beta stores no transparent color (CR-851): a fill or line leaves its key out, a box fill sets opacity 0;
-// a field that offers transparent hands that command here, one that does not (null) reads the text as a color.
-/** @purity pure */
-function colorCommandsOf(
-  text: string,
-  previous: Color | undefined,
-  isDarkTheme: boolean,
-  written: (color: Color) => DocumentCommand,
-  madeTransparent: DocumentCommand | null,
-): readonly DocumentCommand[] {
-  if (madeTransparent !== null && settledText(text) === TRANSPARENT_NAME) return [madeTransparent]
-  const color = settledColor(text, previous, isDarkTheme)
-  return color === undefined ? [] : [written(color)]
 }
 
 /** @purity pure */
@@ -421,7 +389,7 @@ function commandsFromStyleColor(
     ? { type: 'editTaskStyle', taskUid: uid, set: { stroke: strokeWith(style.stroke, { color }) } }
     : { type: 'editTaskStyle', taskUid: uid, set: { fill: paintWithColor(style.fill, color) } }
   const cleared: DocumentCommand = { type: 'editTaskStyle', taskUid: uid, clear: [isStroke ? '/stroke' : '/fill'] }
-  return colorCommandsOf(text, (isStroke ? style.stroke : style.fill)?.color, isDarkTheme, written, cleared)
+  return colorCommandsOf(settledText(text), (isStroke ? style.stroke : style.fill)?.color, isDarkTheme, written, cleared)
 }
 
 /** @purity pure */
@@ -473,7 +441,7 @@ function commandFromGroupColumn(
       ]
     }
     case 'style.color':
-      return colorCommandsOf(text, group.style?.color, isDarkTheme, (color) => ({ type: 'editTaskGroup', taskGroupId, set: { style: { color } } }), {
+      return colorCommandsOf(settledText(text), group.style?.color, isDarkTheme, (color) => ({ type: 'editTaskGroup', taskGroupId, set: { style: { color } } }), {
         type: 'editTaskGroup',
         taskGroupId,
         clear: ['/style'],
@@ -523,13 +491,13 @@ function commandFromHighlightBoxColumn(
     case 'id':
       return [{ type: 'bringHighlightBoxToFront', highlightBoxId: id }]
     case 'style.stroke.color':
-      return colorCommandsOf(text, stroke?.color, isDarkTheme, (color) => edit({ stroke: strokeWith(stroke, { color }) }), {
+      return colorCommandsOf(settledText(text), stroke?.color, isDarkTheme, (color) => edit({ stroke: strokeWith(stroke, { color }) }), {
         type: 'editHighlightBox',
         highlightBoxId: id,
         clear: ['/style/stroke'],
       })
     case 'style.fill.color':
-      return colorCommandsOf(text, fill.color, isDarkTheme, (color) => edit({ fill: paintWithColor(fill, color, 'S-371') }), edit({ fill: paintWithOpacity(fill, 0) }))
+      return colorCommandsOf(settledText(text), fill.color, isDarkTheme, (color) => edit({ fill: paintWithColor(fill, color, 'S-371') }), edit({ fill: paintWithOpacity(fill, 0) }))
     case 'style.stroke.widthPx':
       return number === undefined ? [] : [edit({ stroke: strokeWith(stroke, { widthPx: number }) })]
     case 'style.fill.opacityPercent':
@@ -582,11 +550,11 @@ function commandFromCommentBoxStyle(
   const { text, number, isDarkTheme } = typed
   switch (column) {
     case 'style.stroke.color':
-      return colorCommandsOf(text, style.stroke?.color, isDarkTheme, (color) => edit({ stroke: strokeWith(style.stroke, { color }) }), null)
+      return colorCommandsOf(settledText(text), style.stroke?.color, isDarkTheme, (color) => edit({ stroke: strokeWith(style.stroke, { color }) }), null)
     case 'style.fill.color':
-      return colorCommandsOf(text, style.fill.color, isDarkTheme, (color) => edit({ fill: paintWithColor(style.fill, color, 'S-375') }), edit({ fill: paintWithOpacity(style.fill, 0) }))
+      return colorCommandsOf(settledText(text), style.fill.color, isDarkTheme, (color) => edit({ fill: paintWithColor(style.fill, color, 'S-375') }), edit({ fill: paintWithOpacity(style.fill, 0) }))
     case 'style.font.color':
-      return colorCommandsOf(text, style.font.color, isDarkTheme, (color) => edit({ font: { color } }), null)
+      return colorCommandsOf(settledText(text), style.font.color, isDarkTheme, (color) => edit({ font: { color } }), null)
     case 'style.stroke.widthPx':
       return number === undefined ? [] : [edit({ stroke: strokeWith(style.stroke, { widthPx: number }) })]
     case 'style.fill.opacityPercent':

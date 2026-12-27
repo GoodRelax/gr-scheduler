@@ -10,7 +10,7 @@ import {
   searchJumpWrites,
   type SearchJumpPlan,
   type SearchJumpTarget,
-} from '../../src/use-case/edit-document/edit-document'
+} from '../../src/use-case/search-tasks/search-tasks'
 import { specTable, unbroken, type SpecRow } from './spec-table'
 
 function rowOf(table: string, id: string): SpecRow {

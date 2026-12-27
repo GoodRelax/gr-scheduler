@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { installAgentApi } from '../../src/adapter/agent-api-endpoint/agent-api-endpoint'
 import type { DisplayLanguage, PropertyField } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { isWholeScheduleShiftWrite } from '../../src/framework/single-html-shell/field-entry'
+import { isWholeScheduleShiftWrite } from '../../src/use-case/shift-whole-schedule/shift-whole-schedule'
 import {
   FO_17,
   NEW_START,

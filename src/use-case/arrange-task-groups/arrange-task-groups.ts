@@ -1,4 +1,4 @@
-// File: ArrangeTaskGroups: writes the show modes of use case UC-002 and stands a new task group up under its parent.
+// File: ArrangeTaskGroups: stands a new task group of use case UC-002 up under its parent.
 // @unit      UF-209  (docs/spec/05-07-design.md, table T-075)
 // @component ArrangeTaskGroups, layer UseCase (table T-062)
 // @purity    pure
@@ -6,14 +6,8 @@
 
 import type { Document } from '../../entity/document-model/document/document'
 import type { ScheduleData } from '../../entity/document-model/schedule/schedule'
-import { showModeWritesFor, type DocumentCommand, type ShowModeEvent } from '../edit-document/edit-document'
-
-// Provisional: OPQ-26
-// Spec: UC-002, T-328
-/** @purity pure */
-export function taskGroupTreeWrites(document: Document, event: ShowModeEvent): readonly DocumentCommand[] {
-  return showModeWritesFor(document.scheduleData, event)
-}
+import type { DocumentCommand } from '../edit-document/edit-document'
+import { taskGroupTreeWrites } from '../fold-task-groups/fold-task-groups'
 
 // Spec: IC-93, HF-17
 // Why: the head's add presses the root, which is no task group (table T-328 never names it by null).
@@ -37,7 +31,6 @@ export interface TaskGroupStandUp {
   readonly defaultTaskGroupName: string
 }
 
-// Provisional: OPQ-26
 // Spec: UC-002, HF-14, HF-17, T-328, AT-153, CM-26, FR-098
 // Why: the new task group is shown by its own show mode (CM-26), never by a zoom write (HF-14), and its siblings keep
 // theirs; a hide on the pressed pin's path is lifted by table T-328 first, so the new task group is drawn (CR-862).

@@ -40,7 +40,7 @@ import {
   reasonOfWriteRefusal,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import { notifyChangeWatchers } from '../../use-case/notify-change-watchers/notify-change-watchers'
-import { documentStampedAt } from '../../use-case/save-and-share-document/save-and-share-document'
+import { documentStampedAt } from '../../use-case/save-document/save-document'
 import { DEFAULT_TASK_GROUP_NAME } from '../../adapter/screen-renderer/screen-renderer'
 import { drainFieldEditNotices, noteChoiceMoved } from './field-entry'
 import { readInstantOfWrite } from './clock-readers'
