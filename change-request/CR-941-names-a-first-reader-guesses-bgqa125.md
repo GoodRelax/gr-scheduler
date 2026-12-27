@@ -233,6 +233,8 @@ PYTHONIOENCODING=utf-8 python tools/rename/cr941_rename.py --survey
 - 検査の基準線の行（名の綴りを持つ物）: `.claude/skills/spec-graph-check/crossing-names-baseline.txt` の 32 行（`PlanRefusal` → `ChangeRefusal`）・37 行（`WriteMoment` → `WriteReadiness`）、`literal-restatement-baseline.txt` の 48・49 行（`fontSizeStepSizes` → `fontSizeStepSizesPx`）、`comment-rules-tests-baseline.txt`・`old-review-numbers-baseline.txt` の `uf-48-write-moment`（ファイル名が `uf-48-write-readiness` になる）、`tools/name-head-pairs-baseline.tsv` の `task	taskVisual`（1649 行）と `fontSizeStepSizes`・`propertyPanelWidth` の行（当てた後に `tools/name_heads.py` が告げる行）。
 - 版の bump と `dist/` の組み直し（検査 85）。
 - `dist-relay/` の組み直し: 本 PR が MCP の道具の説明（`readDrawnTasks`）を直したので、GRS Relay の中の説明も組み直す（6.4 節）。
+- 検査 37 の基準線（表 T-104 の `K-25`・`K-30`・`K-33`・`K-35`・`K-72`・`K-87`・`K-100`・`K-105`・`K-116`・`K-118`・`K-119`・`K-129` の指紋）: 名替えで、行の名と画面の語（英語の札は名と同じ字）が一緒に替わった。行と語を読み合わせ、語が行の名と同じであることを確かめた上で `--write-baseline` を打つ。
+- 検査 23 の数（`glossary.json` の `/terms[]/renames[]/from` の免除 116 → 117）: K17 が、前の札 `None (Default)`・`なし（既定）` を `renames[].from` に記録した（前の名の記録で、文ではない）。数を 1 上げ、理由に K17 と書く。
 - 検査 37 の基準線（`IV-6` の指紋）: 本 PR が `IV-6` の画面の語を表 T-220 の行に合わせて直した。行と語を読み合わせた上で `--write-baseline` を打つ（土台ですでに `IV-5`・`IV-15`・`IV-18`・`IV-19` と一緒に赤）。
 - `docs/development-records/changelog.md` に 1 行: 「BGQA125 の答えの名替えの対応表と道具を書き、仕様の文 3 種類を直した（`CR-941`、`docs/review/cr-941-rename-map.tsv` 91 行、`tools/rename/cr941_rename.py`）。外に出る名は変えない」。
 - 候補（問いではない。席の勧め）: 範囲の外の「日程管理」（6.1 節の 4 か所）を、外に出る文を直す次の機会に「スケジュール管理」にそろえる。
@@ -268,3 +270,24 @@ PYTHONIOENCODING=utf-8 python tools/rename/cr941_rename.py --survey
 - 試験: `npx vitest run` で、`IV-6` の文を引く `cr-712-the-words-and-the-hidden-rows`・`display-words` と、用語集を読む試験 4 本: `Test Files  6 passed (6)`・`Tests  2864 passed (2864)`。直した仕様の章を読む試験 3 本: `Test Files  3 passed (3)`・`Tests  54 passed (54)`。Agent API の名の原稿と MCP の説明を読む試験（`agent-api-members`・`mcp-tool-descriptions`・`readDrawnTasks` を名指す 27 本）: `Test Files  27 passed (27)`・`Tests  1035 passed (1035)`。
 - `spec-graph-check`（`bash .claude/skills/spec-graph-check/check.sh`）: 本 PR の前（土台 `8293ec40` の木）も後も `red: 26b 37 58 66 69 85 107` で、赤の組は変わらない。後で中身が変わったのは 2 つ: 検査 37 の `T-220 IV-6: fingerprint changed`（表の行と画面の語を一緒に読み、語が行の言うことだけを言うように直した。基準線の書き直しは統合役。8 節）と、検査 85 の版の時刻（`src/` の画面の語を替えたため。統合役）。検査 22（CR の ①②⑧）は緑。
 - 本 PR の直しは文の字だけで、行の ID・表の番号・名を足しも消しもしない（`impact.py`・`induced.py` は、名を替える当てる PR で、表 T-064・表 T-104・状態機械の行を種にして走らせる）。
+
+---
+
+## 10. コードを当てた（2026-12-27、本枝）
+
+BOSS-Coordinator の頼みで、本 CR の席がコードも当てた。土台は `origin/integ/batch-8`（`75e82966d`、PR 285・289 と台帳を含む）に PR 288 の頭 `a5cfcfec`（`CR-940` のコード、PR 286 を含む）を merge した木（merge `c4a35936`、親 `75e82966d` と `a5cfcfec`）。そこへ本 CR の紙（PR 287 の頭 `0761e413`）を merge した（`96af5f8d`）。どちらの merge もぶつからなかった。
+
+| commit | 中身 |
+| --- | --- |
+| `82372284` | 道具: `CR-938` の後の木では、用語集が `FieldEditNotice` を `FieldEditNotification` の前の名として記録する。`--apply` は前の名の行を替えないので、`--check` もその行を数えない（数えると検査 2 が `FieldEditPhaseChange <- FieldEditNotice, FieldEditNotification` と誤って告げた）。`CR-938` が作った検索ウィンドウの 3 つの名（`SearchWindowShown`・`isSearchWindowShown`・`isSearchWindowShownBefore`）を残す名に足した |
+| `fccd164a` | 名の替え（問 1・問 2）。`--check` は `Rows: 91. Problems: 0`（`CR-938` の表に対しても 0）、`--survey` は `Undecided: 0`。`--apply`: `Moved: 4 files`・`Total: 1474 occurrences in 315 files`・`Glossary renames recorded: 64`。`FieldEditNotice` の仲間は `CR-938` の後の名（`FieldEditNotification` ほか）から替わった。続けて `npm run gen` の各段（`machines`・`gen:components`・`gen:relations` のほか）と `python tools/generate_mcp_tool_descriptions.py` を打った |
+| 文の commit | 7.1 節の GRS Relay の説明 5 か所と、7.2 節の `startSideOf` の注 |
+
+確かめ（本枝の頭）:
+
+- `npm run typecheck`: エラー 0。`npm run build`: `✓ built in 459ms`（`dist/` の差は commit しない）。
+- `npx vitest run`: `Test Files  934 passed (934)`・`Tests  72444 passed | 28 expected fail | 24 skipped | 10 todo (72506)`。
+- `npm run gen:check`: 状態機械の図 3 枚が古い（8 節。draw.io の PC で描き直す）のほかは OK。
+- 外に出る名と文の差（`git diff 82372284 fccd164a`）: GRS JSON のスキーマ・コマンドのスキーマ・`document-commands.json`・Agent API の原稿と表・`grs-json-schema.ts`・MCP の説明・MCP の中継・画像から GRS JSON への指示・α の変換器・保存する値・アイコン・download のページ・README は、どれも 0 行。画面の語 `display-words.json` は、名と同じ字の `settings` の英語の札 12 行だけ（9.1 節）。Agent API と MCP の `readDrawnTasks` の説明（6.4 節）と画面の `IV-6` の文（6.2 節）は、紙の commit で替わった分である。
+- `spec-graph-check`: 土台 `c4a35936` は `red: 11 25 26b 58 66 85`、本枝の頭は `red: 11 23 25 27 26b 37 58 66 69 85`。新しい赤 4 つは全部、統合役の基準線と図の仕事（8 節）: 23（`renames[].from` の免除の数）、27（図 3 枚）、37（`K-` 行 12 と `IV-6` の指紋）、69（`literal-restatement-baseline.txt` の `fontSizeStepSizes` → `fontSizeStepSizesPx`）。
+
