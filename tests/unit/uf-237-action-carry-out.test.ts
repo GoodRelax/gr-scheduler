@@ -55,7 +55,7 @@ interface Standing {
 const sessionOf = (on: Standing): ScreenSession => {
   const empty = emptyScreenSession as unknown as Loose & { screen: Loose; selection: Loose; fileFlow: Loose; fieldEntry: Loose }
   const screen: Loose = { ...empty.screen }
-  if (on.surface === true) screen['currentOpenSurfaceState'] = { kind: 'open', surfaceName: 'Document Settings' }
+  if (on.surface === true) screen['currentDialogDisplayState'] = { kind: 'open', surfaceName: 'Document Settings' }
   if (on.language !== undefined) screen['screenLanguage'] = on.language
   if (on.panelTaskGroups !== undefined) {
     screen['currentPropertiesPanelContentState'] = { kind: 'selectionDisplayed', subject: { selection: emptySelection(), taskGroupIds: on.panelTaskGroups } }

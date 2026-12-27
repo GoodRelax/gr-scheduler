@@ -103,7 +103,7 @@ export async function windowStage(document: Document): Promise<WindowStage> {
       drawn.showScreenView(view)
     },
     readFieldCommit: () => drawn.readFieldCommit(),
-    readFieldEditNotifications: () => (drawn as unknown as { readFieldEditNotifications?: () => unknown[] }).readFieldEditNotifications?.() ?? [],
+    readFieldEditPhaseChanges: () => (drawn as unknown as { readFieldEditPhaseChanges?: () => unknown[] }).readFieldEditPhaseChanges?.() ?? [],
     readScreenPartAt: (x: number, y: number): ScreenPart | null => fakePart ?? drawn.readScreenPartAt(x, y),
   } as unknown as ScreenSurface
   let shown = ''

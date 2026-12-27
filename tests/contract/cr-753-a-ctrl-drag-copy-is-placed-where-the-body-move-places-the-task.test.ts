@@ -140,7 +140,7 @@ const TEMPLATE = JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Record<string, Record<string, unknown>>
 
-const RULER_FONT = SETTINGS_CONSTANTS.fontSizeStepSizes.M * SETTINGS_DERIVED.rulerFontSizePx.times
+const RULER_FONT = SETTINGS_CONSTANTS.fontSizeStepSizesPx.M * SETTINGS_DERIVED.rulerFontSizePx.times
 
 // Why: FR-017 judges pxPerDay / (rulerFontSizePx * ratio / S-8) and pxPerDay = S-1 * ratio * zoomX, so the ratio cancels:
 // a zoomX for a wanted judged width is judged * rulerFontSizePx / (S-1 * S-8).

@@ -8,7 +8,7 @@ import {
   dayOf,
   instantOnSide,
   instantOnSideReader,
-  serial,
+  daySerialOf,
   standardTimeZoneKeyOf,
   viewWallReader,
   workingCalendarOf,
@@ -33,7 +33,7 @@ const day = (text: string): CalendarDay => {
 }
 
 const daysFrom = (first: string, count: number): readonly CalendarDay[] =>
-  Array.from({ length: count }, (_unused, at) => dayFromSerial(serial(day(first)) + at))
+  Array.from({ length: count }, (_unused, at) => dayFromSerial(daySerialOf(day(first)) + at))
 
 const WORKED_CALENDAR = workingCalendarOf(WORKED().scheduleData)
 const SPAN = daysFrom('2028-03-01', 500)

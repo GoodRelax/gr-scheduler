@@ -33,7 +33,7 @@ export function screenDraftsPartsOf(_tools: ScreenFileTools): TablePartsFor<Scre
     carried: {},
     effects: {
       /** @purity pure */
-      issueBaseChangeCommand: (before, event) => ({ type: 'issueBaseChangeCommand', chosenRegion: heldAs(before.currentBaseTimeZoneDraftState, 'drafted').chosenRegion, chosenWay: event.chosenWay }),
+      issueBaseChangeCommand: (before, event) => ({ type: 'issueBaseChangeCommand', chosenRegion: heldAs(before.currentScheduleDataTimeZoneDraftState, 'drafted').chosenRegion, chosenWay: event.chosenWay }),
       /** @purity pure */
       raiseTimeShiftQuestion: (before) => ({ type: 'raiseTimeShiftQuestion', shiftMinutes: heldAs(before.currentTimeShiftDraftState, 'amountHeld').shiftMinutes }),
       /** @purity pure */

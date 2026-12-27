@@ -14,7 +14,7 @@ import { parentTaskHoldOf } from '../../src/framework/single-html-shell/parent-t
 import { pointerPressHoldOf } from '../../src/framework/single-html-shell/pointer-press-hold'
 import { pressedPointerShapeOf } from '../../src/framework/single-html-shell/pointer-shape'
 import type { HumanInput } from '../../src/adapter/input-command-translator/input-command-translator'
-import type { FieldCommit, FieldEditNotification, ScreenPart } from '../../src/adapter/screen-renderer/screen-renderer'
+import type { FieldCommit, FieldEditPhaseChange, ScreenPart } from '../../src/adapter/screen-renderer/screen-renderer'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import {
   advanceScreenSession,
@@ -84,7 +84,7 @@ interface RigOptions {
   readonly isFrameOwed?: boolean
   readonly partAt?: ScreenPart | null
   readonly fieldCommits?: FieldCommit[]
-  readonly fieldEditNotifications?: FieldEditNotification[]
+  readonly fieldEditPhaseChanges?: FieldEditPhaseChange[]
   readonly shownNotifications?: readonly Loose[]
   // Why: what the held document's write does to the session beyond this unit (a telling the commit raises).
   readonly onWrite?: (send: (event: SessionEvent) => void) => void
@@ -133,11 +133,11 @@ const rigOf = (options: RigOptions = {}): Rig => {
     options.onWrite?.(send)
   })
   const commits = [...(options.fieldCommits ?? [])]
-  const editNotifications = [...(options.fieldEditNotifications ?? [])]
+  const editNotifications = [...(options.fieldEditPhaseChanges ?? [])]
   const surface = {
     readScreenPartAt: () => options.partAt ?? null,
     readFieldCommit: () => commits.shift() ?? null,
-    readFieldEditNotifications: () => editNotifications.splice(0),
+    readFieldEditPhaseChanges: () => editNotifications.splice(0),
   }
   const collectInputContext = vi.fn((_frame: FrameValues, isNotificationStanding?: boolean) => ({
     ...SCENE.context,
@@ -273,7 +273,7 @@ describe('DFC-3859 (2): the wanted field is tried before the frame values are re
 // Spec: IF-9, NFR-010, IMPS-857
 describe('DFC-3859 (3): field-edit notifications are drained before the session is read for the frame, so they owe no frame on their own', () => {
   it('a Shift arriving with a field-edit-began notification: the notification reaches the session and no frame is owed', () => {
-    const rig = rigOf({ fieldEditNotifications: [{ kind: 'began', row: 'PR-1' }] })
+    const rig = rigOf({ fieldEditPhaseChanges: [{ kind: 'began', row: 'PR-1' }] })
     const before = rig.session()
     receiveInput(rig.parts, keyOf('Shift', { isShiftPressed: true }))
     expect(rig.sent).toEqual([{ type: 'fieldEditBegan', fieldRow: 'PR-1' }])

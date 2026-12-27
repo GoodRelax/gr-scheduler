@@ -15,7 +15,7 @@ function sessionOnScreen(): ScreenSession {
     screenLanguage: 'ja',
     helpLanguage: 'en',
     themePreference: 'dark',
-    propertyPanelWidth: WIDE_PANEL,
+    propertiesPanelWidthPx: WIDE_PANEL,
     currentPaletteDisplayState: OPEN_PALETTE,
   }
   return { ...emptyScreenSession, screen } as unknown as ScreenSession
@@ -31,7 +31,7 @@ describe('UF-305 -- an export picture is drawn from empty screen values that kee
   it('draws no palette and takes no other screen value from the session', () => {
     const picture = pictureSessionOf(sessionOnScreen())
     expect(picture.screen.currentPaletteDisplayState).toEqual({ kind: 'hidden' })
-    expect(picture.screen.propertyPanelWidth).toBe(emptyScreenSession.screen.propertyPanelWidth)
+    expect(picture.screen.propertiesPanelWidthPx).toBe(emptyScreenSession.screen.propertiesPanelWidthPx)
   })
 
   it('takes every other region from the empty session, so the same document draws the same picture', () => {
@@ -43,6 +43,6 @@ describe('UF-305 -- an export picture is drawn from empty screen values that kee
   it('leaves the session it reads as it was', () => {
     const session = sessionOnScreen()
     pictureSessionOf(session)
-    expect(session.screen.propertyPanelWidth).toBe(WIDE_PANEL)
+    expect(session.screen.propertiesPanelWidthPx).toBe(WIDE_PANEL)
   })
 })

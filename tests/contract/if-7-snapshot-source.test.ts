@@ -39,7 +39,7 @@ const S_81 = rowOf('T-204', 'S-81')
 const numbersOf = (cell: string): number[] => (cell.match(/\d+(?:\.\d+)?/g) ?? []).map(Number)
 
 // Spec: S-81
-const EXPORT_CANVAS = ((): { readonly width: number; readonly height: number } => {
+const EXPORT_CANVAS_SIZE_PX = ((): { readonly width: number; readonly height: number } => {
   const pair = numbersOf(S_81['既定'] ?? '')
   const [width, height] = pair
   if (pair.length !== 2 || width === undefined || height === undefined) {
@@ -193,27 +193,27 @@ describe(`IF-7 ${bare(IF_7['インターフェース'] ?? '')} -- the picture th
     expect(bare(IF_7['宣言するコンポーネント'] ?? '')).toBe('AgentApiEndpoint')
     expect(bare(IF_7['実装するコンポーネント'] ?? '')).toBe('SingleHtmlShell')
     expect(IO_3['備考']).toContain('S-81')
-    expect(bare(S_81['キー'] ?? '')).toBe('exportCanvas')
+    expect(bare(S_81['キー'] ?? '')).toBe('exportCanvasSizePx')
 
     const one = endpoint()
     const svg = exported(one.api.exportSvg())
     // Spec: FR-025, S-217
     const size = rootSizeOf(svg)
-    expect(size.width).toBe(EXPORT_CANVAS.width)
-    expect(size.height).toBeGreaterThanOrEqual(EXPORT_CANVAS.height)
-    expect(size.height).toBeLessThanOrEqual(SETTINGS_CONSTANTS.exportCanvasHeightCap)
+    expect(size.width).toBe(EXPORT_CANVAS_SIZE_PX.width)
+    expect(size.height).toBeGreaterThanOrEqual(EXPORT_CANVAS_SIZE_PX.height)
+    expect(size.height).toBeLessThanOrEqual(SETTINGS_CONSTANTS.exportCanvasHeightCapPx)
   })
 
   it('the size it takes is the tool constant S-81, not one chosen at the call', () => {
     // Spec: FR-025, S-81
     const one = endpoint()
-    expect(SETTINGS_CONSTANTS.exportCanvas).toEqual(EXPORT_CANVAS)
-    expect(one.shell.loop.document().documentSettings).not.toHaveProperty('exportCanvas')
+    expect(SETTINGS_CONSTANTS.exportCanvasSizePx).toEqual(EXPORT_CANVAS_SIZE_PX)
+    expect(one.shell.loop.document().documentSettings).not.toHaveProperty('exportCanvasSizePx')
     // Spec: FR-025, S-217
     const size = rootSizeOf(exported(one.api.exportSvg()))
-    expect(size.width).toBe(EXPORT_CANVAS.width)
-    expect(size.height).toBeGreaterThanOrEqual(EXPORT_CANVAS.height)
-    expect(size.height).toBeLessThanOrEqual(SETTINGS_CONSTANTS.exportCanvasHeightCap)
+    expect(size.width).toBe(EXPORT_CANVAS_SIZE_PX.width)
+    expect(size.height).toBeGreaterThanOrEqual(EXPORT_CANVAS_SIZE_PX.height)
+    expect(size.height).toBeLessThanOrEqual(SETTINGS_CONSTANTS.exportCanvasHeightCapPx)
   })
 
   it('what comes back is one SVG document, not a fragment', () => {

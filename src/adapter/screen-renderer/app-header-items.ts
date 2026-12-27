@@ -235,7 +235,7 @@ export function appHeaderItemsFromDocument(
   return {
     brandingText: BRANDING_LOGO?.text[displayLanguageOf(session)] ?? NO_WORDS,
     ...brandingPlaceOf(),
-    appHeaderMaxHeightPx: SETTINGS_CONSTANTS.appHeaderMaxHeight,
+    appHeaderMaxHeightPx: SETTINGS_CONSTANTS.appHeaderMaxHeightPx,
     documentTitle: schedule.project?.title ?? null,
 
     openedFileName: readings.openedFileName,

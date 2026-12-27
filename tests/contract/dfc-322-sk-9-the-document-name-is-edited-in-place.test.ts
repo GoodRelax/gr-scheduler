@@ -67,8 +67,8 @@ const SK_9_KEY = ((): string => {
 })()
 
 const NESTED = {
-  exportCanvas: { width: 1600, height: 900 },
-  fontSizeStepSizes: { L: 16, M: 14, S: 12 },
+  exportCanvasSizePx: { width: 1600, height: 900 },
+  fontSizeStepSizesPx: { L: 16, M: 14, S: 12 },
   planActualGuidePattern: { off: 2, on: 2 },
   shapeHeightOf: { arrow: 0.5, chevron: 1, dumbbell: 0.5, milestone: 1.5, rectangle: 1 },
 }
@@ -118,7 +118,7 @@ const ENV: ScreenEnvironment = {
   height: 700,
   appHeaderHeight: 56,
   scrollbarThickness: 8,
-  propertyPanelWidth: 0,
+  propertiesPanelWidthPx: 0,
 }
 
 const REGIONS = regionsFromScreen(ENV, SETTINGS, 0)

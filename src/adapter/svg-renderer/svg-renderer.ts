@@ -12,7 +12,7 @@ import {
 import {
   DEFAULT_CALENDAR_VALUES,
   PRINTED_TIME_ZONE,
-  customSideOf,
+  customColorForThemeOf,
   hslOf,
   standardTimeZoneKeyOf,
   type Color,
@@ -180,7 +180,7 @@ export function selectedLineWidth(own: number, isSelected: boolean): number {
 // Spec: EP-1, ZO-5
 /** @purity pure */
 export function bandBaselineYOf(band: ScreenRect, fontPx: number): number {
-  return band.y + band.height / 2 + fontPx * SETTINGS_CONSTANTS.labelBaseline
+  return band.y + band.height / 2 + fontPx * SETTINGS_CONSTANTS.labelTextBaselineShift
 }
 
 // Spec: CF-1
@@ -434,7 +434,7 @@ export function colorTextOf(color: Color | undefined, isDarkTheme: boolean): str
   if (color === undefined) return TRANSPARENT_SPELLING
   if (color.type === 'theme') return null
   if (color.type === 'palette') return color.name
-  return customSideOf(color, isDarkTheme)
+  return customColorForThemeOf(color, isDarkTheme)
 }
 
 const TRANSPARENT_SPELLING = 'transparent'

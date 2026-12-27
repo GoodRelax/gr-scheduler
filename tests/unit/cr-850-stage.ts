@@ -398,7 +398,7 @@ export const oneFieldOf = (panel: PropertiesPanel, row: string): PropertyField =
   return found[0] as PropertyField
 }
 
-const CURSOR_SCREEN: ScreenEnvironment = { width: 1000, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 }
+const CURSOR_SCREEN: ScreenEnvironment = { width: 1000, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertiesPanelWidthPx: 0 }
 
 const readingsAt = (at: Point | null): ScreenViewReadings =>
   ({

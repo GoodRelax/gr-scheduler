@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { documentFromJson, jsonFromDocument, mspdiFromDocument } from '../../src/adapter/document-codec/document-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
 import type { Exception } from '../../src/entity/document-model/schedule/schedule'
-import { dayOf, isWorkingDay, serial, workingCalendarOf, workingSpansReader } from '../../src/entity/document-model/schedule/schedule'
+import { dayOf, isWorkingDay, daySerialOf, workingCalendarOf, workingSpansReader } from '../../src/entity/document-model/schedule/schedule'
 import {
   calendarCommandOf,
   calendarDraftOf,
@@ -95,7 +95,7 @@ const isWorkingOn = (document: Document, day: string): boolean => isWorkingDay(w
 
 /** @purity pure */
 function spansOn(document: Document, day: string): readonly { readonly from: number; readonly to: number }[] {
-  return workingSpansReader(workingCalendarOf(document.scheduleData))(serial(dayAt(day))).map(({ from, to }) => ({ from, to }))
+  return workingSpansReader(workingCalendarOf(document.scheduleData))(daySerialOf(dayAt(day))).map(({ from, to }) => ({ from, to }))
 }
 
 const exceptionsOf = (document: Document): readonly Exception[] => document.scheduleData.calendars?.[0]?.exceptions ?? []

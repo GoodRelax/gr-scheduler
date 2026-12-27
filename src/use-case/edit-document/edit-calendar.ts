@@ -13,7 +13,7 @@ import {
   nextIssuedUid,
   textOfDayEnd,
   textOfDayStart,
-  weekDayOf,
+  weekDayEntryOf,
   workingCalendarOf,
   workingTimeSetOf,
   workingTimesBreach,
@@ -175,7 +175,7 @@ function withWorkingDayTypes(calendar: Calendar, workingDayTypes: readonly numbe
   })
   for (const dayType of DAY_TYPES) {
     if (!worked.has(dayType) || held.some((one) => one.dayType === dayType)) continue
-    held.push(weekDayOf(dayType, true))
+    held.push(weekDayEntryOf(dayType, true))
     changed = true
   }
   return changed ? { ...calendar, weekDays: held } : calendar

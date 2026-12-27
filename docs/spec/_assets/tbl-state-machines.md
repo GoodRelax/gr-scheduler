@@ -75,7 +75,7 @@
 | --- | --- | --- | --- | --- | --- |
 | RG-1 | `Esc` | 出ている通知 | `notificationDisplayStateMachine.shown` | `IN-4` ・ `NT-8` | 消すものが無いときは消費しない（`NT-8`） |
 | RG-2 | `Esc` | 確定していないその場の編集 | フレームの値（焦点が文字入力を受ける欄の中にあるか —— `IF-9`） | `IN-4` ・ `IF-9` | 段が当て、面は欄を戻して焦点を入れ物へ移す（`IF-9`） |
-| RG-3 | `Esc` | 開いている面 | `confirmationStateMachine.questionAsked` ／ `openSurfaceStateMachine.open` | `IN-4` ・ `FR-070` | 同じ段の中は、問い → 面の順。問いか面が立っているあいだは `SK-19` の 2 段目を当てない（`FR-070`）。ヘルプはこの段に立たない —— 開いているウィンドウの段に立つ（`IN-4`） |
+| RG-3 | `Esc` | 開いている面 | `confirmationStateMachine.questionAsked` ／ `dialogDisplayStateMachine.open` | `IN-4` ・ `FR-070` | 同じ段の中は、問い → 面の順。問いか面が立っているあいだは `SK-19` の 2 段目を当てない（`FR-070`）。ヘルプはこの段に立たない —— 開いているウィンドウの段に立つ（`IN-4`） |
 | RG-4 | `Esc` | 進行中のドラッグ・引きかけの矢印 | `pointerPressStateMachine.changingDocument` ／ `pointerPressStateMachine.viewingDocument` | `IN-4` | — |
 | RG-16 | `Esc` | 開いているウィンドウ | `searchWindowDisplayStateMachine.shown.normal` ／ `searchWindowDisplayStateMachine.shown.maximized` ／ `helpDisplayStateMachine.shown.normal` ／ `helpDisplayStateMachine.shown.maximized` と、フレームの値（焦点がどのウィンドウの中にあるか、焦点がプロパティパネルの中にあるか）。遅延診断レポートの窓は `delayDiagnosisReportWindowDisplayStateMachine` の `shown.normal` か `shown.maximized`（`S-451`）のときに立つ。担当リストのウィンドウは `resourceListWindowDisplayStateMachine`（`S-545`）、休日設定ウィンドウは `holidaySettingsWindowDisplayStateMachine`（`S-639`）の同じ状態のときに立つ | `IN-4` ・ `SV-14` ・ `HN-2` ・ `FR-152` ・ `RW-1` ・ `RO-1` ・ `WC-11` | 1 度の `Esc` で 1 つだけ閉じる。焦点がその中にあるウィンドウが先、ほかは 表 T-337 の手前から（`IN-4`）。焦点がプロパティパネルの中にあるあいだは立たない —— `RG-14` が先に受ける（`IN-4`）。最小化したウィンドウは立たない。検索ウィンドウは、列のフィルターが開いていればフィルターだけを閉じる（`SV-14`）。遅延診断レポートの窓は窓だけを閉じ、診断の表示は終えない（`RW-1`）。担当リストのウィンドウを閉じると担当リストの表の日程抽出を解除する（`RO-1`）。`escapePressed` の `rung` の語は `searchWindow` ・ `helpWindow` ・ `delayDiagnosisReport` ・ `resourceList` ・ `holidaySettings`。休日設定ウィンドウを閉じると下書きを捨てる（`holidaySettingsWindowClosed`） |
 | RG-14 | `Esc` | プロパティパネル | `propertiesPanelContentStateMachine`（`hidden` 以外） | `IN-4` | 面ではない（`S-99g`、`S-99h`）。進行中のドラッグと開いているウィンドウの後に置く（`IN-4`）。番号は最後の次を採り、並びは表の上下が持つ。`escapePressed` の `rung` の語は `propertiesPanel` —— 開いている面（`RG-3`）の `surface` とは別の語 |
@@ -111,25 +111,25 @@
 | `screen/milestoneListToggled` | 入力: `IC-50` | — | `milestoneListDisplayStateMachine` |
 | `screen/fullScreenEntryPressed` | 入力: `IC-11` ・ `SK-15` | — | `fullScreenModeStateMachine` |
 | `screen/fullScreenChanged` | 副作用の結果（ブラウザーの `fullscreenchange`）: `FR-071` | `isFullScreen` | `fullScreenModeStateMachine` |
-| `screen/surfaceEntryPressed` | 入力: `IC-2` ・ `SK-12` | `surfaceName` | `openSurfaceStateMachine` |
-| `screen/surfaceRaisedByFlow` | 副作用の結果（ファイルの領域が面を立てる）: `OP-3` ・ `U-56` ・ `U-61` ・ `U-62` | `surfaceName` | `openSurfaceStateMachine` |
-| `screen/flowSurfaceAnswered` | 入力（`U-56` ・ `U-61` の答えの入口。呼び手は同じ入力から領域 `fileFlow` の答えの出来事も作る）: `IC-71` ・ `IC-72` ・ `IC-73` ・ `IC-95` ・ `IC-96` ・ `IC-97` ・ `IC-170` ・ `OP-3` ・ `FR-022` | `surfaceName` | `openSurfaceStateMachine` |
-| `screen/surfaceCloseAsked` | 入力: `IC-52` | `target`（閉じる対象。語は `surface`（開いている面、`S-99g`）・`panel`（プロパティパネル、`S-99h`）・`helpWindow`（ヘルプ、`U-30`）の 3 つ） | `openSurfaceStateMachine` ・ `propertiesPanelContentStateMachine` ・ `helpDisplayStateMachine` |
-| `screen/escapePressed` | 入力（`Esc`）: `IN-4` | `rung`（消費する `IN-4` の段の語。呼び手が詰める） | `armModeStateMachine` ・ `openSurfaceStateMachine` ・ `propertiesPanelContentStateMachine` ・ `dualCursorModeStateMachine` ・ `tooltipDisplayStateMachine` ・ `searchWindowDisplayStateMachine` ・ `helpDisplayStateMachine` ・ `delayDiagnosisReportWindowDisplayStateMachine` ・ `resourceListWindowDisplayStateMachine` |
+| `screen/surfaceEntryPressed` | 入力: `IC-2` ・ `SK-12` | `surfaceName` | `dialogDisplayStateMachine` |
+| `screen/surfaceRaisedByFlow` | 副作用の結果（ファイルの領域が面を立てる）: `OP-3` ・ `U-56` ・ `U-61` ・ `U-62` | `surfaceName` | `dialogDisplayStateMachine` |
+| `screen/flowSurfaceAnswered` | 入力（`U-56` ・ `U-61` の答えの入口。呼び手は同じ入力から領域 `fileFlow` の答えの出来事も作る）: `IC-71` ・ `IC-72` ・ `IC-73` ・ `IC-95` ・ `IC-96` ・ `IC-97` ・ `IC-170` ・ `OP-3` ・ `FR-022` | `surfaceName` | `dialogDisplayStateMachine` |
+| `screen/surfaceCloseAsked` | 入力: `IC-52` | `target`（閉じる対象。語は `surface`（開いている面、`S-99g`）・`panel`（プロパティパネル、`S-99h`）・`helpWindow`（ヘルプ、`U-30`）の 3 つ） | `dialogDisplayStateMachine` ・ `propertiesPanelContentStateMachine` ・ `helpDisplayStateMachine` |
+| `screen/escapePressed` | 入力（`Esc`）: `IN-4` | `rung`（消費する `IN-4` の段の語。呼び手が詰める） | `armModeStateMachine` ・ `dialogDisplayStateMachine` ・ `propertiesPanelContentStateMachine` ・ `dualCursorModeStateMachine` ・ `tooltipDisplayStateMachine` ・ `searchWindowDisplayStateMachine` ・ `helpDisplayStateMachine` ・ `delayDiagnosisReportWindowDisplayStateMachine` ・ `resourceListWindowDisplayStateMachine` |
 | `screen/armEntryPressed` | 入力: `IC-23` ・ `IC-24` ・ `IC-25` ・ `IC-26` ・ `IC-27` ・ `IC-61` ・ `IC-35` ・ `IC-36` ・ `IC-142` ・ `FR-016` | `armKind` ／ `shapeKind` ／ `glyph` | `armModeStateMachine` |
-| `screen/watermarkEntryPressed` | 入力: `IC-41` ・ `WM-10` | — | `openSurfaceStateMachine` ・ `watermarkDisplayStateMachine` |
-| `screen/watermarkUnlockAnswered` | 入力（`U-60` の答え）: `U-60` ・ `WM-6` ・ `WM-7` | `isProceeding` | `openSurfaceStateMachine` |
-| `screen/watermarkUnlockMatched` | 副作用の結果（照合）: `WM-6` ・ `WM-8` | — | `openSurfaceStateMachine` ・ `watermarkDisplayStateMachine` |
-| `screen/watermarkUnlockMismatched` | 副作用の結果（照合）: `WM-8` | — | `openSurfaceStateMachine` |
-| `screen/relayConnectionAsked` | 副作用の結果（`storeAgentApiEnabling` の後、`IC-20` の押しで `Agent API` が有効になり、ページの URL が断片に鍵を持たないか口を持たない。シェルが送る（CR-882））: `AG-14` ・ `IC-20` | — | `openSurfaceStateMachine` |
-| `screen/relayConnectionAnswered` | 入力（`U-69` の答え（接続する・キャンセル））: `U-69` ・ `AG-14` | `isProceeding` | `openSurfaceStateMachine` |
-| `screen/relayAddressMatched` | 副作用の結果（照合。シェルは送る前に、取次の宛先を窓のアドレスに据える）: `AG-14` | — | `openSurfaceStateMachine` |
-| `screen/relayAddressMismatched` | 副作用の結果（照合）: `AG-14` ・ `RS-99` | — | `openSurfaceStateMachine` |
-| `screen/relayConnectionWithdrawn` | 副作用の結果（Agent API が有効から無効に変わったとき、シェルが送る）: `AG-14` | — | `openSurfaceStateMachine` |
+| `screen/watermarkEntryPressed` | 入力: `IC-41` ・ `WM-10` | — | `dialogDisplayStateMachine` ・ `watermarkDisplayStateMachine` |
+| `screen/watermarkUnlockAnswered` | 入力（`U-60` の答え）: `U-60` ・ `WM-6` ・ `WM-7` | `isProceeding` | `dialogDisplayStateMachine` |
+| `screen/watermarkUnlockMatched` | 副作用の結果（照合）: `WM-6` ・ `WM-8` | — | `dialogDisplayStateMachine` ・ `watermarkDisplayStateMachine` |
+| `screen/watermarkUnlockMismatched` | 副作用の結果（照合）: `WM-8` | — | `dialogDisplayStateMachine` |
+| `screen/relayConnectionAsked` | 副作用の結果（`storeAgentApiEnabling` の後、`IC-20` の押しで `Agent API` が有効になり、ページの URL が断片に鍵を持たないか口を持たない。シェルが送る（CR-882））: `AG-14` ・ `IC-20` | — | `dialogDisplayStateMachine` |
+| `screen/relayConnectionAnswered` | 入力（`U-69` の答え（接続する・キャンセル））: `U-69` ・ `AG-14` | `isProceeding` | `dialogDisplayStateMachine` |
+| `screen/relayAddressMatched` | 副作用の結果（照合。シェルは送る前に、取次の宛先を窓のアドレスに据える）: `AG-14` | — | `dialogDisplayStateMachine` |
+| `screen/relayAddressMismatched` | 副作用の結果（照合）: `AG-14` ・ `RS-99` | — | `dialogDisplayStateMachine` |
+| `screen/relayConnectionWithdrawn` | 副作用の結果（Agent API が有効から無効に変わったとき、シェルが送る）: `AG-14` | — | `dialogDisplayStateMachine` |
 | `screen/settingsEntryPressed` | 入力: `IC-17` ・ `FR-072` | — | `propertiesPanelContentStateMachine` |
 | `screen/propertiesOfChoiceAsked` | 入力（パネルを出すことを要求が名指した押下。員数は各要求が持つ）: `FR-072` | `subject` | `propertiesPanelContentStateMachine` |
 | `screen/selectionMoved` | ほかの領域の結果（選択）: `FR-072` | `subject`（空もありうる） | `propertiesPanelContentStateMachine` |
-| `screen/documentSettingsLeft` | 同じ領域の状態の出入り（プロパティパネルが文書設定を出さなくなった（`propertiesPanelContentStateMachine` が `documentSettingsDisplayed` を出た。その状態の exit が起こす））: `FR-072` ・ `FR-156` | — | `baseTimeZoneDraftStateMachine` ・ `timeShiftDraftStateMachine` ・ `wholeScheduleShiftDraftStateMachine` |
+| `screen/documentSettingsLeft` | 同じ領域の状態の出入り（プロパティパネルが文書設定を出さなくなった（`propertiesPanelContentStateMachine` が `documentSettingsDisplayed` を出た。その状態の exit が起こす））: `FR-072` ・ `FR-156` | — | `scheduleDataTimeZoneDraftStateMachine` ・ `timeShiftDraftStateMachine` ・ `wholeScheduleShiftDraftStateMachine` |
 | `screen/createdNameSettled` | 入力（作った直後の名前の欄の編集が終わった後の `Enter` —— 表 T-292 の `createdTaskNamingStateMachine` が `createdNameEnded` に居るとき（表 T-283 の `RG-10`）。名前付けのあいだでも、ほかの欄の編集を終えた `Enter` では送らない）: `FR-091` ・ `SK-19` | — | `propertiesPanelContentStateMachine` |
 | `screen/settleKeyPressed` | 入力（`SK-19` の 2 段目）: `SK-19` ・ `FR-070` | `hasSurfaceOrConfirmation` ／ `hasUnsettledEntry` | `propertiesPanelContentStateMachine` |
 | `screen/dualCursorEntryPressed` | 入力: `IC-45` ・ `DC-1` ・ `DC-4` | `date`（置く日付） ／ `hasDaysToPlace` | 根 ・ `armModeStateMachine` ・ `dualCursorModeStateMachine` |
@@ -141,7 +141,7 @@
 | `screen/screenLanguageChosen` | 入力: `IC-21` ・ `FR-038` | `screenLanguage` | 根 |
 | `screen/helpLanguageChosen` | 入力: `IC-128` ・ `FR-038` | `helpLanguage` | 根 |
 | `screen/themePreferenceChosen` | 入力: `IC-16` ・ `FR-039` | `themePreference` | 根 |
-| `screen/propertyPanelWidthSettled` | 入力（プロパティパネルの境界を離した）: `GR-22` ・ `IN-1` ・ `FR-052` | `propertyPanelWidth` | 根 |
+| `screen/propertiesPanelWidthPxSettled` | 入力（プロパティパネルの境界を離した）: `GR-22` ・ `IN-1` ・ `FR-052` | `propertiesPanelWidthPx` | 根 |
 | `screen/progressMarkerPressed` | 入力（進捗ステータスマークの押下が離れた（`GA-18`）。押下の最中には送らない —— 副作用の書き込みが `WS-2` に拒まれる）: `GA-18` ・ `FR-107` ・ `PV-4` | `taskUid` ／ `rememberedActual`（覚える実績） ／ `writes`（文書に書く命令。入力の翻訳係が作る。書くものが無ければ空） | 根 |
 | `screen/hintTargetChanged` | 入力: `EZ-2` ・ `EZ-6` ・ `FR-037` ・ `IN-3` | — | `tooltipDisplayStateMachine` |
 | `screen/searchEntryPressed` | 入力: `IC-117` ・ `SK-24` | — | `searchWindowDisplayStateMachine` |
@@ -157,9 +157,9 @@
 | `screen/searchJumpLanded` | 入力（押して飛ぶ入口（SJ-1 のセル・FR-134 の行・RW-13 の修正案の行・PTL-16 の親の名・PR-37 / PR-38 の名）を押して離し、飛んで画面に出した。AM-16 が寄せたときも送る。SJ-8 で出せなかったときは送らない）: `SJ-10` ・ `AM-16` ・ `RW-13` | `landedTarget` ／ `landedRelatedTasks` | `landingMarkDisplayStateMachine` |
 | `screen/fileDragEntered` | 入力（ファイルを持つドラッグ（`dataTransfer.types` に `Files`）がウィンドウに入った。ウィンドウの中の UI パーツから UI パーツへ移るだけのものは送らない）: `OP-17` | `isOpenAccepted` | `dropCueDisplayStateMachine` |
 | `screen/fileDragLeft` | 入力（ファイルを持つドラッグがウィンドウの外へ出た、またはドロップした）: `OP-17` | — | `dropCueDisplayStateMachine` |
-| `screen/baseTimeZoneChosen` | 入力（表示の基準タイムゾーンの選ぶ欄でタイムゾーンを選んだ。選んだだけでは当てない）: `FO-14` ・ `FR-156` | `chosenRegion`（`FR-156`。表 T-376 の種が標準時の行の鍵） ／ `isOtherThanShownBase`（`FR-156` ・ `S-574`。選んだタイムゾーンが、いまの見せる基準（`S-574`、空なら `AT-157`）と違うか） | `baseTimeZoneDraftStateMachine` |
-| `screen/baseChangeEntryPressed` | 入力（答え 換算して適用する ／ 換算しない の 1 つを押した）: `FO-14` ・ `FR-156` | `chosenWay`（`keepGlobalTime`（換算して適用する）／ `keepLocalTime`（換算しない）） | `baseTimeZoneDraftStateMachine` |
-| `screen/baseChangeCancelPressed` | 入力（答え キャンセル を押した）: `FO-14` ・ `FR-156` | — | `baseTimeZoneDraftStateMachine` |
+| `screen/baseTimeZoneChosen` | 入力（表示の基準タイムゾーンの選ぶ欄でタイムゾーンを選んだ。選んだだけでは当てない）: `FO-14` ・ `FR-156` | `chosenRegion`（`FR-156`。表 T-376 の種が標準時の行の鍵） ／ `isOtherThanShownBase`（`FR-156` ・ `S-574`。選んだタイムゾーンが、いまの見せる基準（`S-574`、空なら `AT-157`）と違うか） | `scheduleDataTimeZoneDraftStateMachine` |
+| `screen/baseChangeEntryPressed` | 入力（答え 換算して適用する ／ 換算しない の 1 つを押した）: `FO-14` ・ `FR-156` | `chosenWay`（`keepGlobalTime`（換算して適用する）／ `keepLocalTime`（換算しない）） | `scheduleDataTimeZoneDraftStateMachine` |
+| `screen/baseChangeCancelPressed` | 入力（答え キャンセル を押した）: `FO-14` ・ `FR-156` | — | `scheduleDataTimeZoneDraftStateMachine` |
 | `screen/timeShiftAmountSettled` | 入力（タイムシフトの量の欄を確定した（`Enter` か欄を離れる）。確定しただけでは問わない）: `FO-16` ・ `IN-6` ・ `SK-19` | `shiftMinutes`（`FR-157`。正負の分） | `timeShiftDraftStateMachine` |
 | `screen/timeShiftEntryPressed` | 入力: `IC-162` ・ `FR-157` | — | `timeShiftDraftStateMachine` |
 | `screen/timeShiftApplied` | 副作用の結果（タイムシフトの書き込み（`CM-98`）が受け入れられた）: `FR-157` ・ `CM-98` | — | `timeShiftDraftStateMachine` |
@@ -169,7 +169,7 @@
 | `screen/calendarDraftEdited` | 入力（休日設定の入口を押した、または欄を確定した（`IN-6`）。呼び手が、直した後の下書きの全部を詰める —— `untouched` からはプロジェクトカレンダーから組んだ下書きに直しを当てたもの）: `IC-133` ・ `IC-134` ・ `IC-135` ・ `IC-136` ・ `IC-137` ・ `IC-163` ・ `IC-164` ・ `IC-165` ・ `WC-4` | `calendarDraft`（`WC-2` ・ `WC-3` ・ `WC-4` ・ `WC-8`。直した後の下書きの全部） | `calendarDraftStateMachine` |
 | `screen/calendarApplyEntryPressed` | 入力: `IC-138` ・ `WC-7` | — | `calendarDraftStateMachine` |
 | `screen/holidaySettingsWindowClosed` | 入力（休日設定ウィンドウを閉じた —— タイトルバーの `IC-52` か、`Esc` が `IN-4` の開いているウィンドウの段（`RG-16`）で休日設定ウィンドウを閉じた）: `IC-52` ・ `IN-4` | — | `calendarDraftStateMachine` ・ `holidaySettingsWindowDisplayStateMachine` |
-| `screen/documentReplacedByOpenOrNew` | 副作用の結果（文書を置き換えて開いた（`RD-4`）か、新しく始めた（`RD-7`）差し替えが受け入れられた。「元に戻す」・やり直し・合流と重ね・画面と `Agent API` の書き込みでは送らない —— 領域 `notifications` の同じ鍵（書き込みの毎巡）とは別の出来事である）: `RD-4` ・ `RD-7` | — | `baseTimeZoneDraftStateMachine` ・ `timeShiftDraftStateMachine` ・ `wholeScheduleShiftDraftStateMachine` ・ `calendarDraftStateMachine` |
+| `screen/documentReplacedByOpenOrNew` | 副作用の結果（文書を置き換えて開いた（`RD-4`）か、新しく始めた（`RD-7`）差し替えが受け入れられた。「元に戻す」・やり直し・合流と重ね・画面と `Agent API` の書き込みでは送らない —— 領域 `notifications` の同じ鍵（書き込みの毎巡）とは別の出来事である）: `RD-4` ・ `RD-7` | — | `scheduleDataTimeZoneDraftStateMachine` ・ `timeShiftDraftStateMachine` ・ `wholeScheduleShiftDraftStateMachine` ・ `calendarDraftStateMachine` |
 | `screen/delayDiagnosisRunAsked` | 入力（診断を始める、またはやり直す —— 窓が閉じているときの `IC-107`、窓の `IC-168`、AI の `AM-31`、遅延診断レポートの表で日程抽出している文書が開いたとき（`OP-18`）。シェルが送る）: `IC-107` ・ `IC-168` ・ `AM-31` ・ `OP-18` | — | `delayDiagnosisDisplayStateMachine` |
 | `screen/delayDiagnosisEnded` | 入力（診断の表示を終える —— 診断を出している間の `IC-40`と、遅延診断レポートの表で日程抽出していない文書に差し替えたとき（`OP-18`）。シェルが送る）: `IC-40` ・ `OP-18` | — | `delayDiagnosisDisplayStateMachine` |
 | `screen/delayDiagnosisReportWindowOpened` | 入力（遅延診断レポートの窓を開く —— 診断を始めた・やり直したとき、出している診断のマークを押して行へ送ったとき（`RW-19`）。シェルが送る）: `IC-107` ・ `IC-168` ・ `RW-19` ・ `AM-31` ・ `OP-18` | — | `delayDiagnosisReportWindowDisplayStateMachine` |
@@ -196,8 +196,8 @@
 | `hasDaysToPlace` | `event.hasDaysToPlace`（画面の中央（`Task Group Lanes` の横の中点）に置く日付があるかは、呼び手が判じて運ぶ） | `DC-1` |
 | `hasSurfaceOrConfirmation` | `event.hasSurfaceOrConfirmation`（`Enter` の時点で面か問いが立っているかは、呼び手が判じて運ぶ） | `SK-19` ・ `FR-070` |
 | `hasUnsettledEntry` | `event.hasUnsettledEntry`（`Enter` の時点で確定していないその場の編集があるかは、呼び手が判じて運ぶ） | `SK-19` |
-| `isAnotherSurface` | `in(openSurfaceStateMachine.open) && openSurfaceStateMachine.surfaceName != event.surfaceName` | `S-99g` |
-| `isFlowAwaitingAnswer` | `openSurfaceStateMachine.surfaceName in ['U-56', 'U-61']` | `OP-3` ・ `U-56` ・ `U-61` ・ `RS-27` |
+| `isAnotherSurface` | `in(dialogDisplayStateMachine.open) && dialogDisplayStateMachine.surfaceName != event.surfaceName` | `S-99g` |
+| `isFlowAwaitingAnswer` | `dialogDisplayStateMachine.surfaceName in ['U-56', 'U-61']` | `OP-3` ・ `U-56` ・ `U-61` ・ `RS-27` |
 | `isFullScreen` | `event.isFullScreen` | `FR-071` |
 | `isHelpTarget` | `event.target == 'helpWindow'` | `IC-52` ・ `FR-036` |
 | `isNewStartDateEmpty` | `event.newStartDate == ''` | `FO-17` ・ `WH-12` |
@@ -217,12 +217,12 @@
 | `isSameArm` | <code>event.armKind == 'taskShapeArmed' &amp;&amp; in(armModeStateMachine.armed.taskShapeArmed) &amp;&amp; event.shapeKind == armModeStateMachine.shapeKind &#124;&#124; event.armKind == 'milestoneShapeArmed' &amp;&amp; in(armModeStateMachine.armed.milestoneShapeArmed) &amp;&amp; event.glyph == armModeStateMachine.glyph &#124;&#124; event.armKind == 'dependencyArmed' &amp;&amp; in(armModeStateMachine.armed.dependencyArmed) &#124;&#124; event.armKind == 'commentBoxArmed' &amp;&amp; in(armModeStateMachine.armed.commentBoxArmed) &#124;&#124; event.armKind == 'highlightBoxArmed' &amp;&amp; in(armModeStateMachine.armed.highlightBoxArmed) &#124;&#124; event.armKind == 'parentTaskArmed' &amp;&amp; in(armModeStateMachine.armed.parentTaskArmed)</code>（押した入口が、いま構えている入口そのもの —— 種類が同じで、形（`shapeKind`）・記号（`glyph`）を運ぶ種類ではそれも同じ） | `SP-4` ・ `FR-016` ・ `PTL-2` |
 | `isShiftZero` | `event.shiftMinutes == 0` | `FO-16` ・ `FR-157` |
 | `isSurfaceTarget` | `event.target == 'surface'` | `IC-52` |
-| `isWatermarkUnlockSurface` | `openSurfaceStateMachine.surfaceName == 'U-60'` | `U-60` ・ `WM-6` |
-| `isRelayConnectionSurface` | `openSurfaceStateMachine.surfaceName == 'U-69'` | `U-69` ・ `AG-14` |
+| `isWatermarkUnlockSurface` | `dialogDisplayStateMachine.surfaceName == 'U-60'` | `U-60` ・ `WM-6` |
+| `isRelayConnectionSurface` | `dialogDisplayStateMachine.surfaceName == 'U-69'` | `U-69` ・ `AG-14` |
 
 ### 根 `screen` の値
 
-運ぶ値: `screenLanguage` ／ `helpLanguage` ／ `rememberedActuals` ／ `themePreference` ／ `guideCursorMode` ／ `propertyPanelWidth`。  
+運ぶ値: `screenLanguage` ／ `helpLanguage` ／ `rememberedActuals` ／ `themePreference` ／ `guideCursorMode` ／ `propertiesPanelWidthPx`。  
 根拠: `CP-36` ・ `S-99` ・ `S-434` ・ `PV-4` ・ `S-72` ・ `S-66` ・ `S-171`。
 
 | 出来事 | `screen` |
@@ -232,7 +232,7 @@
 | `screen/progressMarkerPressed` | → 自己 / `writeProgressStep`（`rememberedActuals` を書き換え、運ぶ `writes` を文書に書く） |
 | `screen/themePreferenceChosen` | → 自己 / `storeThemePreference`（`themePreference` を書き換える） |
 | `screen/guideCursorEntryPressed` | → 自己 / `storeGuideCursorMode`（`guideCursorMode` を書き換える） |
-| `screen/propertyPanelWidthSettled` | → 自己 / `storePropertyPanelWidth`（`propertyPanelWidth` を書き換える） |
+| `screen/propertiesPanelWidthPxSettled` | → 自己 / `storePropertiesPanelWidthPx`（`propertiesPanelWidthPx` を書き換える） |
 | `screen/helpEntryPressed` | → 自己 [`helpDisplayStateMachine.hidden` にいる]（`helpLanguage` に `screenLanguage` を写す —— ヘルプを開くたびに、画面の言語から始める。残すのは升の副作用 `seedHelpLanguage`）<br>それ以外 → — |
 | `screen/dualCursorEntryPressed` | → 自己 [`dualCursorModeStateMachine.off` にいる & `hasDaysToPlace`（`event.hasDaysToPlace`）]（`guideCursorMode` を `'none'` に書き換える —— 本モードに入るとき、ガイドカーソルを消す。残すのは升の副作用 `storePlacedDualCursorClearingGuide`）<br>それ以外 → — |
 
@@ -315,31 +315,31 @@
 
 試験の数の見積もり: 交点 4（葉の状態 2 × 出来事 2）、ガードの枝ごとに数えて 6。
 
-### ステートマシン `openSurfaceStateMachine`
+### ステートマシン `dialogDisplayStateMachine`
 
-[![openSurfaceStateMachine](fig-sm-openSurfaceStateMachine.svg)](fig-sm-openSurfaceStateMachine.svg)
+[![dialogDisplayStateMachine](fig-sm-dialogDisplayStateMachine.svg)](fig-sm-dialogDisplayStateMachine.svg)
 
 | 出来事 | `closed` | `open` |
 | --- | --- | --- |
-| `screen/surfaceEntryPressed` | → `open` | → 自己 [`isAnotherSurface`（`in(openSurfaceStateMachine.open) && openSurfaceStateMachine.surfaceName != event.surfaceName`） & not `isFlowAwaitingAnswer`（`openSurfaceStateMachine.surfaceName in ['U-56', 'U-61']`）] / `tellFlowSurfaceClosed`（開いている面を閉じて、押した入口の面に差し替える。`surfaceName` を書き換える）<br>→ 自己 [`isAnotherSurface`（`in(openSurfaceStateMachine.open) && openSurfaceStateMachine.surfaceName != event.surfaceName`） & `isFlowAwaitingAnswer`（`openSurfaceStateMachine.surfaceName in ['U-56', 'U-61']`）] / `raiseNotification`（`RS-27`）（開く道の答えを待つ面（`flowSurfaceAnswered` で答える `U-56`・`U-61`）は差し替えない。押した入口が効かない理由として運ぶ）<br>それ以外 → — |
-| `screen/surfaceRaisedByFlow` | → `open` | → 自己 [`isAnotherSurface`（`in(openSurfaceStateMachine.open) && openSurfaceStateMachine.surfaceName != event.surfaceName`） & not `isFlowAwaitingAnswer`（`openSurfaceStateMachine.surfaceName in ['U-56', 'U-61']`）] / `tellFlowSurfaceClosed`（開く道が立てる面も、開いている面を差し替える。答えを待つ面が開いているあいだ、開く道は次の面を立てない）<br>それ以外 → — |
+| `screen/surfaceEntryPressed` | → `open` | → 自己 [`isAnotherSurface`（`in(dialogDisplayStateMachine.open) && dialogDisplayStateMachine.surfaceName != event.surfaceName`） & not `isFlowAwaitingAnswer`（`dialogDisplayStateMachine.surfaceName in ['U-56', 'U-61']`）] / `tellFlowSurfaceClosed`（開いている面を閉じて、押した入口の面に差し替える。`surfaceName` を書き換える）<br>→ 自己 [`isAnotherSurface`（`in(dialogDisplayStateMachine.open) && dialogDisplayStateMachine.surfaceName != event.surfaceName`） & `isFlowAwaitingAnswer`（`dialogDisplayStateMachine.surfaceName in ['U-56', 'U-61']`）] / `raiseNotification`（`RS-27`）（開く道の答えを待つ面（`flowSurfaceAnswered` で答える `U-56`・`U-61`）は差し替えない。押した入口が効かない理由として運ぶ）<br>それ以外 → — |
+| `screen/surfaceRaisedByFlow` | → `open` | → 自己 [`isAnotherSurface`（`in(dialogDisplayStateMachine.open) && dialogDisplayStateMachine.surfaceName != event.surfaceName`） & not `isFlowAwaitingAnswer`（`dialogDisplayStateMachine.surfaceName in ['U-56', 'U-61']`）] / `tellFlowSurfaceClosed`（開く道が立てる面も、開いている面を差し替える。答えを待つ面が開いているあいだ、開く道は次の面を立てない）<br>それ以外 → — |
 | `screen/flowSurfaceAnswered` | — | → `closed`（`tellFlowSurfaceClosed` を返さない —— 答えた後に「閉じた」が戻らない） |
 | `screen/surfaceCloseAsked` | — | → `closed` [`isSurfaceTarget`（`event.target == 'surface'`）] / `tellFlowSurfaceClosed`<br>それ以外 → — |
 | `screen/escapePressed` | — | → `closed` [`isRungSurface`（`event.rung == 'surface'`）] / `tellFlowSurfaceClosed`<br>それ以外 → — |
-| `screen/watermarkEntryPressed` | → `open` [`watermarkDisplayStateMachine.shown` にいる]（`surfaceName` は `U-60`）<br>それ以外 → — | → 自己 [`watermarkDisplayStateMachine.shown` にいる & not `isWatermarkUnlockSurface`（`openSurfaceStateMachine.surfaceName == 'U-60'`） & not `isFlowAwaitingAnswer`（`openSurfaceStateMachine.surfaceName in ['U-56', 'U-61']`）] / `tellFlowSurfaceClosed`（開いている面を閉じて、押した入口の面に差し替える。`surfaceName` を書き換える（`U-60`））<br>→ 自己 [`watermarkDisplayStateMachine.shown` にいる & not `isWatermarkUnlockSurface`（`openSurfaceStateMachine.surfaceName == 'U-60'`） & `isFlowAwaitingAnswer`（`openSurfaceStateMachine.surfaceName in ['U-56', 'U-61']`）] / `raiseNotification`（`RS-27`）（開く道の答えを待つ面（`flowSurfaceAnswered` で答える `U-56`・`U-61`）は差し替えない。押した入口が効かない理由として運ぶ）<br>それ以外 → — |
-| `screen/watermarkUnlockAnswered` | — | → 自己 [`isWatermarkUnlockSurface`（`openSurfaceStateMachine.surfaceName == 'U-60'`） & `isProceeding`（`event.isProceeding`）] / `matchWatermarkUnlock`<br>→ `closed` [`isWatermarkUnlockSurface`（`openSurfaceStateMachine.surfaceName == 'U-60'`） & not `isProceeding`（`event.isProceeding`）]<br>それ以外 → — |
-| `screen/watermarkUnlockMatched` | — | → `closed` [`watermarkDisplayStateMachine.shown` にいる & `isWatermarkUnlockSurface`（`openSurfaceStateMachine.surfaceName == 'U-60'`）]<br>それ以外 → — |
-| `screen/watermarkUnlockMismatched` | — | → 自己 [`isWatermarkUnlockSurface`（`openSurfaceStateMachine.surfaceName == 'U-60'`）] / `raiseNotification`（`RS-41`）（面を閉じない）<br>それ以外 → — |
-| `screen/relayConnectionAsked` | → `open`（`surfaceName` は `U-69`） | → 自己 [not `isRelayConnectionSurface`（`openSurfaceStateMachine.surfaceName == 'U-69'`） & not `isFlowAwaitingAnswer`（`openSurfaceStateMachine.surfaceName in ['U-56', 'U-61']`）] / `tellFlowSurfaceClosed`（開いている面を閉じて、窓に差し替える。`surfaceName` を書き換える（`U-69`））<br>→ 自己 [not `isRelayConnectionSurface`（`openSurfaceStateMachine.surfaceName == 'U-69'`） & `isFlowAwaitingAnswer`（`openSurfaceStateMachine.surfaceName in ['U-56', 'U-61']`）] / `raiseNotification`（`RS-27`）（開く道の答えを待つ面（`U-56`・`U-61`）は差し替えない。`Agent API` は有効のまま）<br>それ以外 → — |
-| `screen/relayConnectionAnswered` | — | → 自己 [`isRelayConnectionSurface`（`openSurfaceStateMachine.surfaceName == 'U-69'`） & `isProceeding`（`event.isProceeding`）] / `checkRelayAddress`（シェルが入力欄の文字を取次のアドレスの形と照らす）<br>→ `closed` [`isRelayConnectionSurface`（`openSurfaceStateMachine.surfaceName == 'U-69'`） & not `isProceeding`（`event.isProceeding`）]（キャンセル。`Agent API` は有効のまま、取次へ繋がない）<br>それ以外 → — |
-| `screen/relayAddressMatched` | — | → `closed` [`isRelayConnectionSurface`（`openSurfaceStateMachine.surfaceName == 'U-69'`）]（シェルが `relayLinkCloseAsked` と、`isAimedByDialog` を真にした `relayLinkOpenAsked` を送る）<br>それ以外 → — |
-| `screen/relayAddressMismatched` | — | → 自己 [`isRelayConnectionSurface`（`openSurfaceStateMachine.surfaceName == 'U-69'`）] / `raiseNotification`（`RS-99`）（窓を閉じない）<br>それ以外 → — |
-| `screen/relayConnectionWithdrawn` | — | → `closed` [`isRelayConnectionSurface`（`openSurfaceStateMachine.surfaceName == 'U-69'`）]（ほかの面が開いているときは受け流す。ほかの面を閉じない）<br>それ以外 → — |
+| `screen/watermarkEntryPressed` | → `open` [`watermarkDisplayStateMachine.shown` にいる]（`surfaceName` は `U-60`）<br>それ以外 → — | → 自己 [`watermarkDisplayStateMachine.shown` にいる & not `isWatermarkUnlockSurface`（`dialogDisplayStateMachine.surfaceName == 'U-60'`） & not `isFlowAwaitingAnswer`（`dialogDisplayStateMachine.surfaceName in ['U-56', 'U-61']`）] / `tellFlowSurfaceClosed`（開いている面を閉じて、押した入口の面に差し替える。`surfaceName` を書き換える（`U-60`））<br>→ 自己 [`watermarkDisplayStateMachine.shown` にいる & not `isWatermarkUnlockSurface`（`dialogDisplayStateMachine.surfaceName == 'U-60'`） & `isFlowAwaitingAnswer`（`dialogDisplayStateMachine.surfaceName in ['U-56', 'U-61']`）] / `raiseNotification`（`RS-27`）（開く道の答えを待つ面（`flowSurfaceAnswered` で答える `U-56`・`U-61`）は差し替えない。押した入口が効かない理由として運ぶ）<br>それ以外 → — |
+| `screen/watermarkUnlockAnswered` | — | → 自己 [`isWatermarkUnlockSurface`（`dialogDisplayStateMachine.surfaceName == 'U-60'`） & `isProceeding`（`event.isProceeding`）] / `matchWatermarkUnlock`<br>→ `closed` [`isWatermarkUnlockSurface`（`dialogDisplayStateMachine.surfaceName == 'U-60'`） & not `isProceeding`（`event.isProceeding`）]<br>それ以外 → — |
+| `screen/watermarkUnlockMatched` | — | → `closed` [`watermarkDisplayStateMachine.shown` にいる & `isWatermarkUnlockSurface`（`dialogDisplayStateMachine.surfaceName == 'U-60'`）]<br>それ以外 → — |
+| `screen/watermarkUnlockMismatched` | — | → 自己 [`isWatermarkUnlockSurface`（`dialogDisplayStateMachine.surfaceName == 'U-60'`）] / `raiseNotification`（`RS-41`）（面を閉じない）<br>それ以外 → — |
+| `screen/relayConnectionAsked` | → `open`（`surfaceName` は `U-69`） | → 自己 [not `isRelayConnectionSurface`（`dialogDisplayStateMachine.surfaceName == 'U-69'`） & not `isFlowAwaitingAnswer`（`dialogDisplayStateMachine.surfaceName in ['U-56', 'U-61']`）] / `tellFlowSurfaceClosed`（開いている面を閉じて、窓に差し替える。`surfaceName` を書き換える（`U-69`））<br>→ 自己 [not `isRelayConnectionSurface`（`dialogDisplayStateMachine.surfaceName == 'U-69'`） & `isFlowAwaitingAnswer`（`dialogDisplayStateMachine.surfaceName in ['U-56', 'U-61']`）] / `raiseNotification`（`RS-27`）（開く道の答えを待つ面（`U-56`・`U-61`）は差し替えない。`Agent API` は有効のまま）<br>それ以外 → — |
+| `screen/relayConnectionAnswered` | — | → 自己 [`isRelayConnectionSurface`（`dialogDisplayStateMachine.surfaceName == 'U-69'`） & `isProceeding`（`event.isProceeding`）] / `checkRelayAddress`（シェルが入力欄の文字を取次のアドレスの形と照らす）<br>→ `closed` [`isRelayConnectionSurface`（`dialogDisplayStateMachine.surfaceName == 'U-69'`） & not `isProceeding`（`event.isProceeding`）]（キャンセル。`Agent API` は有効のまま、取次へ繋がない）<br>それ以外 → — |
+| `screen/relayAddressMatched` | — | → `closed` [`isRelayConnectionSurface`（`dialogDisplayStateMachine.surfaceName == 'U-69'`）]（シェルが `relayLinkCloseAsked` と、`isAimedByDialog` を真にした `relayLinkOpenAsked` を送る）<br>それ以外 → — |
+| `screen/relayAddressMismatched` | — | → 自己 [`isRelayConnectionSurface`（`dialogDisplayStateMachine.surfaceName == 'U-69'`）] / `raiseNotification`（`RS-99`）（窓を閉じない）<br>それ以外 → — |
+| `screen/relayConnectionWithdrawn` | — | → `closed` [`isRelayConnectionSurface`（`dialogDisplayStateMachine.surfaceName == 'U-69'`）]（ほかの面が開いているときは受け流す。ほかの面を閉じない）<br>それ以外 → — |
 
-- `openSurfaceStateMachine.closed` —— 初期。根拠 `S-99g`
-- `openSurfaceStateMachine.open` —— 運ぶ値 `surfaceName`（`U-54` ・ `U-56` ・ `U-60` ・ `U-61` ・ `U-62` ・ `U-69`）。根拠 `S-99g` ・ `IC-52`
+- `dialogDisplayStateMachine.closed` —— 初期。根拠 `S-99g`
+- `dialogDisplayStateMachine.open` —— 運ぶ値 `surfaceName`（`U-54` ・ `U-56` ・ `U-60` ・ `U-61` ・ `U-62` ・ `U-69`）。根拠 `S-99g` ・ `IC-52`
 
-表に無い出来事は `openSurfaceStateMachine` を変えない（同じ参照）。
+表に無い出来事は `dialogDisplayStateMachine` を変えない（同じ参照）。
 
 試験の数の見積もり: 交点 28（葉の状態 2 × 出来事 14）、ガードの枝ごとに数えて 47。
 
@@ -350,7 +350,7 @@
 | 出来事 | `shown` | `hidden` |
 | --- | --- | --- |
 | `screen/watermarkEntryPressed` | — | → `shown` |
-| `screen/watermarkUnlockMatched` | → `hidden` [`openSurfaceStateMachine.open` にいる & `isWatermarkUnlockSurface`（`openSurfaceStateMachine.surfaceName == 'U-60'`）]<br>それ以外 → — | — |
+| `screen/watermarkUnlockMatched` | → `hidden` [`dialogDisplayStateMachine.open` にいる & `isWatermarkUnlockSurface`（`dialogDisplayStateMachine.surfaceName == 'U-60'`）]<br>それ以外 → — | — |
 
 - `watermarkDisplayStateMachine.shown` —— 初期。根拠 `S-144`
 - `watermarkDisplayStateMachine.hidden` —— 根拠 `WM-8`
@@ -515,9 +515,9 @@
 
 試験の数の見積もり: 交点 4（葉の状態 2 × 出来事 2）、ガードの枝ごとに数えて 5。
 
-### ステートマシン `baseTimeZoneDraftStateMachine`
+### ステートマシン `scheduleDataTimeZoneDraftStateMachine`
 
-[![baseTimeZoneDraftStateMachine](fig-sm-baseTimeZoneDraftStateMachine.svg)](fig-sm-baseTimeZoneDraftStateMachine.svg)
+[![scheduleDataTimeZoneDraftStateMachine](fig-sm-scheduleDataTimeZoneDraftStateMachine.svg)](fig-sm-scheduleDataTimeZoneDraftStateMachine.svg)
 
 | 出来事 | `untouched` | `drafted` |
 | --- | --- | --- |
@@ -527,10 +527,10 @@
 | `screen/documentSettingsLeft` | — | → `untouched`（プロパティパネルが文書設定を出さなくなったので、下書きを捨てる） |
 | `screen/documentReplacedByOpenOrNew` | — | → `untouched` |
 
-- `baseTimeZoneDraftStateMachine.untouched` —— 初期。根拠 `FO-14` ・ `FR-156`
-- `baseTimeZoneDraftStateMachine.drafted` —— 運ぶ値 `chosenRegion`（`FR-156`。表 T-376 の種が標準時の行の鍵。いまの見せる基準と違う）。根拠 `FR-156` ・ `FO-14`
+- `scheduleDataTimeZoneDraftStateMachine.untouched` —— 初期。根拠 `FO-14` ・ `FR-156`
+- `scheduleDataTimeZoneDraftStateMachine.drafted` —— 運ぶ値 `chosenRegion`（`FR-156`。表 T-376 の種が標準時の行の鍵。いまの見せる基準と違う）。根拠 `FR-156` ・ `FO-14`
 
-表に無い出来事は `baseTimeZoneDraftStateMachine` を変えない（同じ参照）。
+表に無い出来事は `scheduleDataTimeZoneDraftStateMachine` を変えない（同じ参照）。
 
 試験の数の見積もり: 交点 10（葉の状態 2 × 出来事 5）、ガードの枝ごとに数えて 12。
 

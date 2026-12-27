@@ -11,7 +11,7 @@ import { dayOf, type ScheduleData } from '../../src/entity/document-model/schedu
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import {
-  groupDepthLimit,
+  drawnTaskGroupDepthLimit,
   layoutFromSchedule,
   xFromDay,
   type LayoutInView,
@@ -113,7 +113,7 @@ const SCREEN: ScreenEnvironment = {
   height: 1080,
   appHeaderHeight: 48,
   scrollbarThickness: 8,
-  propertyPanelWidth: 0,
+  propertiesPanelWidthPx: 0,
 }
 
 const REGIONS: ScreenRegions = regionsFromScreen(SCREEN, SETTINGS, 0)
@@ -228,11 +228,11 @@ const fixedPlaceOf = (settings: DocumentSettings) =>
 function rungOf(depth: number, settings: DocumentSettings): number {
   let below = NOT_STORED_ZOOM_BOUNDS['S-97']
   let above = NOT_STORED_ZOOM_BOUNDS['S-98']
-  expect(groupDepthLimit(drawnSettingsOf(withVerticalRatio(settings, above))), 'S-98 must admit the depth').toBeGreaterThanOrEqual(depth)
-  expect(groupDepthLimit(drawnSettingsOf(withVerticalRatio(settings, below))), 'S-97 must not').toBeLessThan(depth)
+  expect(drawnTaskGroupDepthLimit(drawnSettingsOf(withVerticalRatio(settings, above))), 'S-98 must admit the depth').toBeGreaterThanOrEqual(depth)
+  expect(drawnTaskGroupDepthLimit(drawnSettingsOf(withVerticalRatio(settings, below))), 'S-97 must not').toBeLessThan(depth)
   for (let step = 0; step < 60; step++) {
     const middle = (below + above) / 2
-    if (groupDepthLimit(drawnSettingsOf(withVerticalRatio(settings, middle))) >= depth) above = middle
+    if (drawnTaskGroupDepthLimit(drawnSettingsOf(withVerticalRatio(settings, middle))) >= depth) above = middle
     else below = middle
   }
   return above
@@ -321,7 +321,7 @@ describe('FR-018 -- the depths the first frame of the shipped template draws', (
   })
 
   it('draws exactly the depths the ladder admits at the stored zoomY, and none deeper', () => {
-    const admitted = groupDepthLimit(drawnSettingsOf(SETTINGS))
+    const admitted = drawnTaskGroupDepthLimit(drawnSettingsOf(SETTINGS))
     expect(admitted, 'the ladder admits more than the first level at the stored zoom').toBeGreaterThan(1)
 
     const owed: number[] = []

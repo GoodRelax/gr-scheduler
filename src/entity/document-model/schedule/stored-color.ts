@@ -20,7 +20,7 @@ const PALETTE_NAMES: readonly unknown[] = COLUMN_SHAPES.Color['name']?.choices ?
 
 // Spec: CV-3, AT-235, AT-236, IMPS-122
 /** @purity pure */
-export function customSideOf(color: CustomColor, isDarkTheme: boolean): string {
+export function customColorForThemeOf(color: CustomColor, isDarkTheme: boolean): string {
   const drawn = isDarkTheme ? color.dark : color.light
   return drawn?.hexColor.toLowerCase() ?? ''
 }

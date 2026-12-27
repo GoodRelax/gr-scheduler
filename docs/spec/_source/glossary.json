@@ -2434,7 +2434,7 @@
    },
    "definition": {
     "en": "One Page: the quality of GRS that lets a reader read the whole plan on one sheet. GRS puts several tasks on one row and fits the whole schedule on one screen.",
-    "ja": "ペライチ: 計画の全体を 1 枚で読めるという、GRS の特長。GRS は 1 つの行に複数のタスクを置き、全体日程を 1 画面に収める。"
+    "ja": "ペライチ: 計画の全体を 1 枚で読めるという、GRS の特長。GRS は 1 つの行に複数のタスクを置き、スケジュールの全体を 1 画面に収める。"
    },
    "xGroup": "values",
    "checkedBasis": [
@@ -6735,8 +6735,8 @@
     "ja": "defaultFinishTime"
    },
    "definition": {
-    "en": "Same as MSPDI Project/DefaultFinishTime: the time of day GRS gives a finish that has a date and no time (the finish of a Task or a BaselineTask, actualFinish, stop, deadline, project.statusDate); 17:00:00 when absent. A milestone's start gets this time as well.",
-    "ja": "MSPDI の Project/DefaultFinishTime と同じ。日付だけで時刻の無い終了（Task や BaselineTask の finish、actualFinish、stop、deadline、project.statusDate）に GRS が与える時刻で、無ければ 17:00:00。マイルストーンの開始にもこの時刻を与える。"
+    "en": "Same as MSPDI Project/DefaultFinishTime: the time of day GRS gives a finish that has a date and no time (the finish of a Task or a BaselineTask, actualFinish, stop, deadline, project.statusDate); 17:00:00 when absent. The start, actualStart and resume of a milestone get defaultFinishTime as well. When defaultFinishTime is 00:00:00, 00:00:00 means 24:00, the end of the day: GRS and a writer write a finish-side date-time and the start, actualStart, resume and finish of a milestone on day D as 00:00:00 of the day after D, and GRS reads the date-time as the end of day D.",
+    "ja": "MSPDI の Project/DefaultFinishTime と同じ。日付だけで時刻の無い終了（Task や BaselineTask の finish、actualFinish、stop、deadline、project.statusDate）に GRS が与える時刻で、無ければ 17:00:00。GRS は、マイルストーンの開始・実績の開始・再開にも既定の終了時刻を与える。既定の終了時刻が 00:00:00 の文書では、00:00:00 は 24:00（その日の終わり）であり、GRS も書く者も、ある日 D の終了の側の日時とマイルストーンの開始・実績の開始・再開・終了を D の翌日の 00:00:00 で書き、GRS は D の終わりと読む。"
    },
    "xGroup": "project",
    "checkedBasis": [
@@ -8389,6 +8389,30 @@
      "basis": [
       "JDG-3699"
      ]
+    },
+    {
+     "from": "TaskVisual",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 1; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 1。CR-941）。"
+     },
+     "basis": [
+      "JDG-4918"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "TaskVisual",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 1; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 1。CR-941）。"
+     },
+     "basis": [
+      "JDG-4918"
+     ],
+     "xLanguage": "ja"
     }
    ],
    "xGroup": "graphicStyleAndOrigin",
@@ -25007,8 +25031,8 @@
   {
    "key": "armModeStateMachineNotArmed",
    "label": {
-    "en": "None (Default)",
-    "ja": "なし（既定）"
+    "en": "notArmed",
+    "ja": "notArmed"
    },
    "definition": {
     "en": "No tool is armed; a drag selects.",
@@ -25022,6 +25046,32 @@
    "xUses": [
     "spec",
     "src"
+   ],
+   "renames": [
+    {
+     "from": "None (Default)",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 1; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 1。CR-941）。"
+     },
+     "basis": [
+      "JDG-4918"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "なし（既定）",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 1; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 1。CR-941）。"
+     },
+     "basis": [
+      "JDG-4918"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
@@ -25374,10 +25424,10 @@
    ]
   },
   {
-   "key": "openSurfaceStateMachine",
+   "key": "dialogDisplayStateMachine",
    "label": {
-    "en": "openSurfaceStateMachine",
-    "ja": "openSurfaceStateMachine"
+    "en": "dialogDisplayStateMachine",
+    "ja": "dialogDisplayStateMachine"
    },
    "definition": {
     "en": "Whether a dialog is open, and which.",
@@ -25387,10 +25437,36 @@
    "xUses": [
     "spec",
     "src"
+   ],
+   "renames": [
+    {
+     "from": "openSurfaceStateMachine",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 1; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 1。CR-941）。"
+     },
+     "basis": [
+      "JDG-4918"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "openSurfaceStateMachine",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 1; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 1。CR-941）。"
+     },
+     "basis": [
+      "JDG-4918"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
-   "key": "openSurfaceStateMachineClosed",
+   "key": "dialogDisplayStateMachineClosed",
    "label": {
     "en": "closed",
     "ja": "closed"
@@ -25400,15 +25476,15 @@
     "ja": "ダイアログは開いていない。"
    },
    "xGroup": "stateMachines",
-   "xParent": "openSurfaceStateMachine",
-   "xOwner": "openSurfaceStateMachine",
+   "xParent": "dialogDisplayStateMachine",
+   "xOwner": "dialogDisplayStateMachine",
    "xUses": [
     "spec",
     "src"
    ]
   },
   {
-   "key": "openSurfaceStateMachineOpen",
+   "key": "dialogDisplayStateMachineOpen",
    "label": {
     "en": "open",
     "ja": "open"
@@ -25418,8 +25494,8 @@
     "ja": "ダイアログが開いている。"
    },
    "xGroup": "stateMachines",
-   "xParent": "openSurfaceStateMachine",
-   "xOwner": "openSurfaceStateMachine",
+   "xParent": "dialogDisplayStateMachine",
+   "xOwner": "dialogDisplayStateMachine",
    "xUses": [
     "spec",
     "src"
@@ -26082,10 +26158,10 @@
    ]
   },
   {
-   "key": "baseTimeZoneDraftStateMachine",
+   "key": "scheduleDataTimeZoneDraftStateMachine",
    "label": {
-    "en": "baseTimeZoneDraftStateMachine",
-    "ja": "baseTimeZoneDraftStateMachine"
+    "en": "scheduleDataTimeZoneDraftStateMachine",
+    "ja": "scheduleDataTimeZoneDraftStateMachine"
    },
    "definition": {
     "en": "Whether a new Schedule Data time zone has been drafted but not applied.",
@@ -26095,10 +26171,36 @@
    "xUses": [
     "spec",
     "src"
+   ],
+   "renames": [
+    {
+     "from": "baseTimeZoneDraftStateMachine",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 1; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 1。CR-941）。"
+     },
+     "basis": [
+      "JDG-4918"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "baseTimeZoneDraftStateMachine",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 1; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 1。CR-941）。"
+     },
+     "basis": [
+      "JDG-4918"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
-   "key": "baseTimeZoneDraftStateMachineUntouched",
+   "key": "scheduleDataTimeZoneDraftStateMachineUntouched",
    "label": {
     "en": "untouched",
     "ja": "untouched"
@@ -26108,15 +26210,15 @@
     "ja": "何も下書きしていない。"
    },
    "xGroup": "stateMachines",
-   "xParent": "baseTimeZoneDraftStateMachine",
-   "xOwner": "baseTimeZoneDraftStateMachine",
+   "xParent": "scheduleDataTimeZoneDraftStateMachine",
+   "xOwner": "scheduleDataTimeZoneDraftStateMachine",
    "xUses": [
     "spec",
     "src"
    ]
   },
   {
-   "key": "baseTimeZoneDraftStateMachineDrafted",
+   "key": "scheduleDataTimeZoneDraftStateMachineDrafted",
    "label": {
     "en": "drafted",
     "ja": "drafted"
@@ -26126,8 +26228,8 @@
     "ja": "タイムゾーンを下書きして、当てるのを待っている。"
    },
    "xGroup": "stateMachines",
-   "xParent": "baseTimeZoneDraftStateMachine",
-   "xOwner": "baseTimeZoneDraftStateMachine",
+   "xParent": "scheduleDataTimeZoneDraftStateMachine",
+   "xOwner": "scheduleDataTimeZoneDraftStateMachine",
    "xUses": [
     "spec",
     "src"
@@ -27534,7 +27636,7 @@
    ]
   },
   {
-   "key": "shapeHeightOfEndpointSpan",
+   "key": "shapeHeightOfDumbbell",
    "label": {
     "en": "dumbbell",
     "ja": "dumbbell"
@@ -27708,10 +27810,10 @@
    ]
   },
   {
-   "key": "resumeScaleInvalid",
+   "key": "resumeScaleUndecided",
    "label": {
-    "en": "resumeScaleInvalid",
-    "ja": "resumeScaleInvalid"
+    "en": "resumeScaleUndecided",
+    "ja": "resumeScaleUndecided"
    },
    "definition": {
     "en": "The shrink factor of the Resume Mark when the resume date is not decided.",
@@ -27722,6 +27824,32 @@
    "xUses": [
     "spec",
     "src"
+   ],
+   "renames": [
+    {
+     "from": "resumeScaleInvalid",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 1; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 1。CR-941）。"
+     },
+     "basis": [
+      "JDG-4918"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "resumeScaleInvalid",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 1; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 1。CR-941）。"
+     },
+     "basis": [
+      "JDG-4918"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
@@ -27793,10 +27921,10 @@
    ]
   },
   {
-   "key": "resumeOpacityInvalid",
+   "key": "resumeOpacityUndecided",
    "label": {
-    "en": "resumeOpacityInvalid",
-    "ja": "resumeOpacityInvalid"
+    "en": "resumeOpacityUndecided",
+    "ja": "resumeOpacityUndecided"
    },
    "definition": {
     "en": "The opacity of the Resume Mark when the resume date is not decided.",
@@ -27807,6 +27935,32 @@
    "xUses": [
     "spec",
     "src"
+   ],
+   "renames": [
+    {
+     "from": "resumeOpacityInvalid",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 1; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 1。CR-941）。"
+     },
+     "basis": [
+      "JDG-4918"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "resumeOpacityInvalid",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 1; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 1。CR-941）。"
+     },
+     "basis": [
+      "JDG-4918"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
@@ -27827,10 +27981,10 @@
    ]
   },
   {
-   "key": "labelCoef",
+   "key": "halfWidthCharWidthOfFont",
    "label": {
-    "en": "labelCoef",
-    "ja": "labelCoef"
+    "en": "halfWidthCharWidthOfFont",
+    "ja": "halfWidthCharWidthOfFont"
    },
    "definition": {
     "en": "The factor that estimates the width of a label from its text.",
@@ -27841,6 +27995,32 @@
    "xUses": [
     "spec",
     "src"
+   ],
+   "renames": [
+    {
+     "from": "labelCoef",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 1; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 1。CR-941）。"
+     },
+     "basis": [
+      "JDG-4918"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "labelCoef",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 1; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 1。CR-941）。"
+     },
+     "basis": [
+      "JDG-4918"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
@@ -27949,10 +28129,10 @@
    ]
   },
   {
-   "key": "labelBaseline",
+   "key": "labelTextBaselineShift",
    "label": {
-    "en": "labelBaseline",
-    "ja": "labelBaseline"
+    "en": "labelTextBaselineShift",
+    "ja": "labelTextBaselineShift"
    },
    "definition": {
     "en": "The correction of the text baseline of labels (the line letters sit on, not the earlier plan).",
@@ -27963,6 +28143,32 @@
    "xUses": [
     "spec",
     "src"
+   ],
+   "renames": [
+    {
+     "from": "labelBaseline",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 1; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 1。CR-941）。"
+     },
+     "basis": [
+      "JDG-4918"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "labelBaseline",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 1; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 1。CR-941）。"
+     },
+     "basis": [
+      "JDG-4918"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
@@ -27983,10 +28189,10 @@
    ]
   },
   {
-   "key": "truncateUnits",
+   "key": "truncateWidthInHalfWidthChars",
    "label": {
-    "en": "truncateUnits",
-    "ja": "truncateUnits"
+    "en": "truncateWidthInHalfWidthChars",
+    "ja": "truncateWidthInHalfWidthChars"
    },
    "definition": {
     "en": "The width at which a label is cut, counted in half-width characters.",
@@ -27997,6 +28203,32 @@
    "xUses": [
     "spec",
     "src"
+   ],
+   "renames": [
+    {
+     "from": "truncateUnits",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 1; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 1。CR-941）。"
+     },
+     "basis": [
+      "JDG-4918"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "truncateUnits",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 1; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 1。CR-941）。"
+     },
+     "basis": [
+      "JDG-4918"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
@@ -28051,10 +28283,10 @@
    ]
   },
   {
-   "key": "fontSizeStepSizes",
+   "key": "fontSizeStepSizesPx",
    "label": {
-    "en": "fontSizeStepSizes",
-    "ja": "fontSizeStepSizes"
+    "en": "fontSizeStepSizesPx",
+    "ja": "fontSizeStepSizesPx"
    },
    "definition": {
     "en": "The text size in pixels of each text size step (S, M, L).",
@@ -28065,10 +28297,36 @@
    "xUses": [
     "spec",
     "src"
+   ],
+   "renames": [
+    {
+     "from": "fontSizeStepSizes",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 1; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 1。CR-941）。"
+     },
+     "basis": [
+      "JDG-4918"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "fontSizeStepSizes",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 1; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 1。CR-941）。"
+     },
+     "basis": [
+      "JDG-4918"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
-   "key": "fontSizeStepSizesS",
+   "key": "fontSizeStepSizesPxS",
    "label": {
     "en": "S",
     "ja": "S"
@@ -28078,8 +28336,8 @@
     "ja": "S の段の文字の大きさ。"
    },
    "xGroup": "labels",
-   "xParent": "fontSizeStepSizes",
-   "xOwner": "fontSizeStepSizes",
+   "xParent": "fontSizeStepSizesPx",
+   "xOwner": "fontSizeStepSizesPx",
    "xSpecTableRowId": "K-105",
    "xUses": [
     "spec",
@@ -28087,7 +28345,7 @@
    ]
   },
   {
-   "key": "fontSizeStepSizesM",
+   "key": "fontSizeStepSizesPxM",
    "label": {
     "en": "M",
     "ja": "M"
@@ -28097,8 +28355,8 @@
     "ja": "M の段の文字の大きさ。"
    },
    "xGroup": "labels",
-   "xParent": "fontSizeStepSizes",
-   "xOwner": "fontSizeStepSizes",
+   "xParent": "fontSizeStepSizesPx",
+   "xOwner": "fontSizeStepSizesPx",
    "xSpecTableRowId": "K-105",
    "xUses": [
     "spec",
@@ -28106,7 +28364,7 @@
    ]
   },
   {
-   "key": "fontSizeStepSizesL",
+   "key": "fontSizeStepSizesPxL",
    "label": {
     "en": "L",
     "ja": "L"
@@ -28116,8 +28374,8 @@
     "ja": "L の段の文字の大きさ。"
    },
    "xGroup": "labels",
-   "xParent": "fontSizeStepSizes",
-   "xOwner": "fontSizeStepSizes",
+   "xParent": "fontSizeStepSizesPx",
+   "xOwner": "fontSizeStepSizesPx",
    "xSpecTableRowId": "K-105",
    "xUses": [
     "spec",
@@ -28516,10 +28774,10 @@
    ]
   },
   {
-   "key": "propertyPanelWidth",
+   "key": "propertiesPanelWidthPx",
    "label": {
-    "en": "propertyPanelWidth",
-    "ja": "propertyPanelWidth"
+    "en": "propertiesPanelWidthPx",
+    "ja": "propertiesPanelWidthPx"
    },
    "definition": {
     "en": "The width of the Properties Panel. Not saved in the document.",
@@ -28530,6 +28788,32 @@
    "xUses": [
     "spec",
     "src"
+   ],
+   "renames": [
+    {
+     "from": "propertyPanelWidth",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 1; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 1。CR-941）。"
+     },
+     "basis": [
+      "JDG-4918"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "propertyPanelWidth",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 1; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 1。CR-941）。"
+     },
+     "basis": [
+      "JDG-4918"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
@@ -28619,10 +28903,10 @@
    ]
   },
   {
-   "key": "exportCanvas",
+   "key": "exportCanvasSizePx",
    "label": {
-    "en": "exportCanvas",
-    "ja": "exportCanvas"
+    "en": "exportCanvasSizePx",
+    "ja": "exportCanvasSizePx"
    },
    "definition": {
     "en": "The size of the SVG and PNG pictures that are exported.",
@@ -28633,13 +28917,39 @@
    "xUses": [
     "spec",
     "src"
+   ],
+   "renames": [
+    {
+     "from": "exportCanvas",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 1; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 1。CR-941）。"
+     },
+     "basis": [
+      "JDG-4918"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "exportCanvas",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 1; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 1。CR-941）。"
+     },
+     "basis": [
+      "JDG-4918"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
-   "key": "exportCanvasHeightCap",
+   "key": "exportCanvasHeightCapPx",
    "label": {
-    "en": "exportCanvasHeightCap",
-    "ja": "exportCanvasHeightCap"
+    "en": "exportCanvasHeightCapPx",
+    "ja": "exportCanvasHeightCapPx"
    },
    "definition": {
     "en": "The largest height of an exported picture.",
@@ -28650,6 +28960,32 @@
    "xUses": [
     "spec",
     "src"
+   ],
+   "renames": [
+    {
+     "from": "exportCanvasHeightCap",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 1; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 1。CR-941）。"
+     },
+     "basis": [
+      "JDG-4918"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "exportCanvasHeightCap",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 1; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 1。CR-941）。"
+     },
+     "basis": [
+      "JDG-4918"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
@@ -28738,10 +29074,10 @@
    ]
   },
   {
-   "key": "carryMaxDepth",
+   "key": "keptUnknownElementMaxDepth",
    "label": {
-    "en": "carryMaxDepth",
-    "ja": "carryMaxDepth"
+    "en": "keptUnknownElementMaxDepth",
+    "ja": "keptUnknownElementMaxDepth"
    },
    "definition": {
     "en": "The deepest nesting of pass-through elements that is kept.",
@@ -28752,6 +29088,32 @@
    "xUses": [
     "spec",
     "src"
+   ],
+   "renames": [
+    {
+     "from": "carryMaxDepth",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 2; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 2。CR-941）。"
+     },
+     "basis": [
+      "JDG-4919"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "carryMaxDepth",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 2; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 2。CR-941）。"
+     },
+     "basis": [
+      "JDG-4919"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
@@ -28909,10 +29271,10 @@
    ]
   },
   {
-   "key": "appHeaderMaxHeight",
+   "key": "appHeaderMaxHeightPx",
    "label": {
-    "en": "appHeaderMaxHeight",
-    "ja": "appHeaderMaxHeight"
+    "en": "appHeaderMaxHeightPx",
+    "ja": "appHeaderMaxHeightPx"
    },
    "definition": {
     "en": "The largest height of the App Header.",
@@ -28923,6 +29285,32 @@
    "xUses": [
     "spec",
     "src"
+   ],
+   "renames": [
+    {
+     "from": "appHeaderMaxHeight",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 1; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 1。CR-941）。"
+     },
+     "basis": [
+      "JDG-4918"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "appHeaderMaxHeight",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 1; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 1。CR-941）。"
+     },
+     "basis": [
+      "JDG-4918"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
@@ -29028,10 +29416,10 @@
    ]
   },
   {
-   "key": "commentBoxWrapUnits",
+   "key": "commentBoxWrapWidthInHalfWidthChars",
    "label": {
-    "en": "commentBoxWrapUnits",
-    "ja": "commentBoxWrapUnits"
+    "en": "commentBoxWrapWidthInHalfWidthChars",
+    "ja": "commentBoxWrapWidthInHalfWidthChars"
    },
    "definition": {
     "en": "The number of units after which the text of a Comment Box wraps.",
@@ -29042,6 +29430,32 @@
    "xUses": [
     "spec",
     "src"
+   ],
+   "renames": [
+    {
+     "from": "commentBoxWrapUnits",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 1; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 1。CR-941）。"
+     },
+     "basis": [
+      "JDG-4918"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "commentBoxWrapUnits",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 1; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 1。CR-941）。"
+     },
+     "basis": [
+      "JDG-4918"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
@@ -29821,8 +30235,8 @@
     "ja": "drawnTaskUids"
    },
    "definition": {
-    "en": "The uids of the tasks the schedule draws now, when a table filters the schedule; the answer leaves drawnTaskUids out when no table filters the schedule.",
-    "ja": "日程抽出している表が 1 つでもあるとき、いま日程表に描いているタスクの uid の並び。日程抽出している表が 1 つも無いとき、GRS は drawnTaskUids を答えに書かない。"
+    "en": "The uids of every task the filter lets the schedule draw, including tasks scrolled out of view and tasks in a folded task group, when a table filters the schedule; the answer leaves drawnTaskUids out when no table filters the schedule.",
+    "ja": "日程抽出している表が 1 つでもあるとき、日程抽出がスケジュールキャンバスに描かせるタスク全部の uid の並び。スクロールで画面の外にあるタスクと、折りたたんだタスクグループの中のタスクも入る。日程抽出している表が 1 つも無いとき、GRS は drawnTaskUids を答えに書かない。"
    },
    "xGroup": "valueTypes",
    "checkedBasis": [
@@ -29876,12 +30290,12 @@
   {
    "key": "shownTasks",
    "label": {
-    "en": "ShownTasks",
-    "ja": "ShownTasks"
+    "en": "DrawnTasks",
+    "ja": "DrawnTasks"
    },
    "definition": {
-    "en": "The answer of readShownTasks: the tasks drawn now and the tables that filter them.",
-    "ja": "readShownTasks の答え。いま描いているタスクと、それを日程抽出している表。"
+    "en": "The answer of readDrawnTasks: the tasks the filter lets the schedule draw and the tables that filter them.",
+    "ja": "readDrawnTasks の答え。日程抽出がスケジュールキャンバスに描かせるタスクと、それを日程抽出している表。"
    },
    "renames": [
     {
@@ -29894,6 +30308,30 @@
      "basis": [
       "JDG-3781"
      ]
+    },
+    {
+     "from": "ShownTasks",
+     "version": "CR-941",
+     "reason": {
+      "en": "The label takes the name the Agent API and MCP already publish (JDG-4897; CR-941).",
+      "ja": "ラベルを、Agent API と MCP がすでに出している名にそろえた（JDG-4897。CR-941）。"
+     },
+     "basis": [
+      "JDG-4897"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "ShownTasks",
+     "version": "CR-941",
+     "reason": {
+      "en": "The label takes the name the Agent API and MCP already publish (JDG-4897; CR-941).",
+      "ja": "ラベルを、Agent API と MCP がすでに出している名にそろえた（JDG-4897。CR-941）。"
+     },
+     "basis": [
+      "JDG-4897"
+     ],
+     "xLanguage": "ja"
     }
    ],
    "xGroup": "valueTypes",
@@ -36200,12 +36638,12 @@
   {
    "key": "readShownTasks",
    "label": {
-    "en": "readShownTasks",
-    "ja": "readShownTasks"
+    "en": "readDrawnTasks",
+    "ja": "readDrawnTasks"
    },
    "definition": {
-    "en": "When a table filters the schedule, drawnTaskUids lists the uids of the tasks the schedule draws now; when no table filters the schedule, the answer leaves drawnTaskUids out. filteringTableWindows always lists the table windows that filter the schedule, and is empty when no table filters the schedule. Reads only; changes neither the screen nor the document.",
-    "ja": "日程抽出している表が 1 つでもあるとき、GRS は、いま日程表に描いているタスクの uid の並びを drawnTaskUids に入れて返す。日程抽出している表が 1 つも無いとき、GRS は、drawnTaskUids を答えに書かない。GRS は、日程抽出している表のウィンドウの名の並びを、空でも filteringTableWindows に入れて返す。読むだけで、画面も文書も変えない。"
+    "en": "When a table filters the schedule, drawnTaskUids lists the uids of every task the filter lets the schedule draw, including tasks scrolled out of view and tasks in a folded task group; when no table filters the schedule, the answer leaves drawnTaskUids out. filteringTableWindows always lists the table windows that filter the schedule, and is empty when no table filters the schedule. Reads only; changes neither the screen nor the document.",
+    "ja": "日程抽出している表が 1 つでもあるとき、GRS は、日程抽出がスケジュールキャンバスに描かせるタスク全部の uid の並びを drawnTaskUids に入れて返す。スクロールで画面の外にあるタスクと、折りたたんだタスクグループの中のタスクも入る。日程抽出している表が 1 つも無いとき、GRS は、drawnTaskUids を答えに書かない。GRS は、日程抽出している表のウィンドウの名の並びを、空でも filteringTableWindows に入れて返す。読むだけで、画面も文書も変えない。"
    },
    "xGroup": "members",
    "checkedBasis": [
@@ -36218,6 +36656,32 @@
     "mcpText",
     "spec",
     "src"
+   ],
+   "renames": [
+    {
+     "from": "readShownTasks",
+     "version": "CR-941",
+     "reason": {
+      "en": "The label takes the name the Agent API and MCP already publish (JDG-4897; CR-941).",
+      "ja": "ラベルを、Agent API と MCP がすでに出している名にそろえた（JDG-4897。CR-941）。"
+     },
+     "basis": [
+      "JDG-4897"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "readShownTasks",
+     "version": "CR-941",
+     "reason": {
+      "en": "The label takes the name the Agent API and MCP already publish (JDG-4897; CR-941).",
+      "ja": "ラベルを、Agent API と MCP がすでに出している名にそろえた（JDG-4897。CR-941）。"
+     },
+     "basis": [
+      "JDG-4897"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
@@ -40071,8 +40535,8 @@
   {
    "key": "instantOnSideType",
    "label": {
-    "en": "InstantOnSide",
-    "ja": "InstantOnSide"
+    "en": "ReadInstantOnSide",
+    "ja": "ReadInstantOnSide"
    },
    "definition": {
     "en": "A reader that turns a stored date-time text into an instant, on the start side or the finish side.",
@@ -40083,6 +40547,32 @@
    "xUses": [
     "src",
     "spec"
+   ],
+   "renames": [
+    {
+     "from": "InstantOnSide",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 2; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 2。CR-941）。"
+     },
+     "basis": [
+      "JDG-4919"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "InstantOnSide",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 2; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 2。CR-941）。"
+     },
+     "basis": [
+      "JDG-4919"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
@@ -40177,26 +40667,6 @@
    ],
    "xTags": [
     "scheduleData"
-   ]
-  },
-  {
-   "key": "taskVisual",
-   "label": {
-    "en": "TaskVisual",
-    "ja": "TaskVisual"
-   },
-   "definition": {
-    "en": "The code type that holds how a task is drawn; the code still uses this earlier name of TaskStyle.",
-    "ja": "タスクの描き方を持つコードの型。コードはまだ TaskStyle の前の名前を使っている。"
-   },
-   "xGroup": "entityComponents",
-   "xParent": "documentModel",
-   "xUses": [
-    "src",
-    "spec"
-   ],
-   "xTags": [
-    "taskStyleType"
    ]
   },
   {
@@ -40305,10 +40775,10 @@
    ]
   },
   {
-   "key": "blankTaskVisual",
+   "key": "blankTaskStyle",
    "label": {
-    "en": "blankTaskVisual",
-    "ja": "blankTaskVisual"
+    "en": "blankTaskStyle",
+    "ja": "blankTaskStyle"
    },
    "definition": {
     "en": "The drawing style a task gets when nobody has chosen its shape or color.",
@@ -40319,6 +40789,32 @@
    "xUses": [
     "src",
     "spec"
+   ],
+   "renames": [
+    {
+     "from": "blankTaskVisual",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 1; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 1。CR-941）。"
+     },
+     "basis": [
+      "JDG-4918"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "blankTaskVisual",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 1; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 1。CR-941）。"
+     },
+     "basis": [
+      "JDG-4918"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
@@ -40373,10 +40869,10 @@
    ]
   },
   {
-   "key": "customSideOf",
+   "key": "customColorForThemeOf",
    "label": {
-    "en": "customSideOf",
-    "ja": "customSideOf"
+    "en": "customColorForThemeOf",
+    "ja": "customColorForThemeOf"
    },
    "definition": {
     "en": "The light or the dark side of a custom color.",
@@ -40387,6 +40883,32 @@
    "xUses": [
     "src",
     "spec"
+   ],
+   "renames": [
+    {
+     "from": "customSideOf",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 2; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 2。CR-941）。"
+     },
+     "basis": [
+      "JDG-4919"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "customSideOf",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 2; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 2。CR-941）。"
+     },
+     "basis": [
+      "JDG-4919"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
@@ -40731,10 +41253,10 @@
    ]
   },
   {
-   "key": "isStandardTimeZoneKey",
+   "key": "isNonDaylightTimeZoneKey",
    "label": {
-    "en": "isStandardTimeZoneKey",
-    "ja": "isStandardTimeZoneKey"
+    "en": "isNonDaylightTimeZoneKey",
+    "ja": "isNonDaylightTimeZoneKey"
    },
    "definition": {
     "en": "Whether a value names a standard-time zone, which alone may be the Schedule Data time zone.",
@@ -40745,6 +41267,32 @@
    "xUses": [
     "src",
     "spec"
+   ],
+   "renames": [
+    {
+     "from": "isStandardTimeZoneKey",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 2; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 2。CR-941）。"
+     },
+     "basis": [
+      "JDG-4919"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "isStandardTimeZoneKey",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 2; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 2。CR-941）。"
+     },
+     "basis": [
+      "JDG-4919"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
@@ -40782,10 +41330,10 @@
    ]
   },
   {
-   "key": "parentTaskResolutionsOf",
+   "key": "statedOrDerivedParentsOf",
    "label": {
-    "en": "parentTaskResolutionsOf",
-    "ja": "parentTaskResolutionsOf"
+    "en": "statedOrDerivedParentsOf",
+    "ja": "statedOrDerivedParentsOf"
    },
    "definition": {
     "en": "How the parent of each task is found, stated or derived, for the Delay Diagnosis and the parent arrows.",
@@ -40796,6 +41344,32 @@
    "xUses": [
     "src",
     "spec"
+   ],
+   "renames": [
+    {
+     "from": "parentTaskResolutionsOf",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 2; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 2。CR-941）。"
+     },
+     "basis": [
+      "JDG-4919"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "parentTaskResolutionsOf",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 2; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 2。CR-941）。"
+     },
+     "basis": [
+      "JDG-4919"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
@@ -40936,10 +41510,10 @@
    ]
   },
   {
-   "key": "serial",
+   "key": "daySerialOf",
    "label": {
-    "en": "serial",
-    "ja": "serial"
+    "en": "daySerialOf",
+    "ja": "daySerialOf"
    },
    "definition": {
     "en": "A day as a running number, for arithmetic on days.",
@@ -40950,6 +41524,32 @@
    "xUses": [
     "src",
     "spec"
+   ],
+   "renames": [
+    {
+     "from": "serial",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 1; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 1。CR-941）。"
+     },
+     "basis": [
+      "JDG-4918"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "serial",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 1; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 1。CR-941）。"
+     },
+     "basis": [
+      "JDG-4918"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
@@ -41140,10 +41740,10 @@
    ]
   },
   {
-   "key": "viewRegionOf",
+   "key": "viewTimeZoneInEffectOf",
    "label": {
-    "en": "viewRegionOf",
-    "ja": "viewRegionOf"
+    "en": "viewTimeZoneInEffectOf",
+    "ja": "viewTimeZoneInEffectOf"
    },
    "definition": {
     "en": "The time zone the screen is shown in, from the Schedule Data time zone and the view time zone.",
@@ -41154,13 +41754,39 @@
    "xUses": [
     "src",
     "spec"
+   ],
+   "renames": [
+    {
+     "from": "viewRegionOf",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 1; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 1。CR-941）。"
+     },
+     "basis": [
+      "JDG-4918"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "viewRegionOf",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 1; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 1。CR-941）。"
+     },
+     "basis": [
+      "JDG-4918"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
-   "key": "weekDayOf",
+   "key": "weekDayEntryOf",
    "label": {
-    "en": "weekDayOf",
-    "ja": "weekDayOf"
+    "en": "weekDayEntryOf",
+    "ja": "weekDayEntryOf"
    },
    "definition": {
     "en": "Builds a weekday of a calendar.",
@@ -41171,6 +41797,32 @@
    "xUses": [
     "src",
     "spec"
+   ],
+   "renames": [
+    {
+     "from": "weekDayOf",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 2; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 2。CR-941）。"
+     },
+     "basis": [
+      "JDG-4919"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "weekDayOf",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 2; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 2。CR-941）。"
+     },
+     "basis": [
+      "JDG-4919"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
@@ -41265,8 +41917,8 @@
     "ja": "zoneClockOf"
    },
    "definition": {
-    "en": "The clock (the offset) of a time zone key.",
-    "ja": "タイムゾーンの鍵の時計（オフセット）。"
+    "en": "The clock of a time zone key (ZoneClock): its offset, and two functions that turn an instant into the wall-clock minutes and back.",
+    "ja": "タイムゾーンのキーの時計（ZoneClock）。時計は、オフセットと、瞬間と壁時計の分を互いに変える 2 つの関数を持つ。"
    },
    "xGroup": "entityComponents",
    "xParent": "documentModel",
@@ -41652,10 +42304,10 @@
    ]
   },
   {
-   "key": "groupDepthLimit",
+   "key": "drawnTaskGroupDepthLimit",
    "label": {
-    "en": "groupDepthLimit",
-    "ja": "groupDepthLimit"
+    "en": "drawnTaskGroupDepthLimit",
+    "ja": "drawnTaskGroupDepthLimit"
    },
    "definition": {
     "en": "How deep task groups are drawn at the current vertical size.",
@@ -41666,6 +42318,32 @@
    "xUses": [
     "src",
     "spec"
+   ],
+   "renames": [
+    {
+     "from": "groupDepthLimit",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 1; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 1。CR-941）。"
+     },
+     "basis": [
+      "JDG-4918"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "groupDepthLimit",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 1; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 1。CR-941）。"
+     },
+     "basis": [
+      "JDG-4918"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
@@ -41788,10 +42466,10 @@
    ]
   },
   {
-   "key": "taskGroupAnchorIn",
+   "key": "taskGroupAtHeightIn",
    "label": {
-    "en": "taskGroupAnchorIn",
-    "ja": "taskGroupAnchorIn"
+    "en": "taskGroupAtHeightIn",
+    "ja": "taskGroupAtHeightIn"
    },
    "definition": {
     "en": "Which task group, and where in it, stands at a given height.",
@@ -41802,6 +42480,32 @@
    "xUses": [
     "src",
     "spec"
+   ],
+   "renames": [
+    {
+     "from": "taskGroupAnchorIn",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 2; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 2。CR-941）。"
+     },
+     "basis": [
+      "JDG-4919"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "taskGroupAnchorIn",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 2; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 2。CR-941）。"
+     },
+     "basis": [
+      "JDG-4919"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
@@ -42064,10 +42768,10 @@
    ]
   },
   {
-   "key": "tableVisibility",
+   "key": "tableRowVisibility",
    "label": {
-    "en": "TableVisibility",
-    "ja": "TableVisibility"
+    "en": "TableRowVisibility",
+    "ja": "TableRowVisibility"
    },
    "definition": {
     "en": "The visibility column of a table: the shown tasks, the shown resources, the unassigned row and whether the Schedule Filter is on.",
@@ -42078,6 +42782,32 @@
    "xUses": [
     "src",
     "spec"
+   ],
+   "renames": [
+    {
+     "from": "TableVisibility",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 2; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 2。CR-941）。"
+     },
+     "basis": [
+      "JDG-4919"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "TableVisibility",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 2; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 2。CR-941）。"
+     },
+     "basis": [
+      "JDG-4919"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
@@ -42141,10 +42871,10 @@
    ]
   },
   {
-   "key": "isWindowStandingIn",
+   "key": "isToolWindowOpenIn",
    "label": {
-    "en": "isWindowStandingIn",
-    "ja": "isWindowStandingIn"
+    "en": "isToolWindowOpenIn",
+    "ja": "isToolWindowOpenIn"
    },
    "definition": {
     "en": "Whether a Tool Window is open in the screen values.",
@@ -42155,6 +42885,32 @@
    "xUses": [
     "src",
     "spec"
+   ],
+   "renames": [
+    {
+     "from": "isWindowStandingIn",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 2; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 2。CR-941）。"
+     },
+     "basis": [
+      "JDG-4919"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "isWindowStandingIn",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 2; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 2。CR-941）。"
+     },
+     "basis": [
+      "JDG-4919"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
@@ -42230,10 +42986,10 @@
    ]
   },
   {
-   "key": "planRefusal",
+   "key": "changeRefusal",
    "label": {
-    "en": "PlanRefusal",
-    "ja": "PlanRefusal"
+    "en": "ChangeRefusal",
+    "ja": "ChangeRefusal"
    },
    "definition": {
     "en": "Why a change was refused before it was applied: the stamp, the moment, or refused commands.",
@@ -42244,6 +43000,32 @@
    "xUses": [
     "src",
     "spec"
+   ],
+   "renames": [
+    {
+     "from": "PlanRefusal",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 1; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 1。CR-941）。"
+     },
+     "basis": [
+      "JDG-4918"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "PlanRefusal",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 1; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 1。CR-941）。"
+     },
+     "basis": [
+      "JDG-4918"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
@@ -42298,10 +43080,10 @@
    ]
   },
   {
-   "key": "writeMoment",
+   "key": "writeReadiness",
    "label": {
-    "en": "WriteMoment",
-    "ja": "WriteMoment"
+    "en": "WriteReadiness",
+    "ja": "WriteReadiness"
    },
    "definition": {
     "en": "Whether the moment allows a write: a gesture in flight, editing in place, a question asked, or notices being delivered.",
@@ -42312,6 +43094,32 @@
    "xUses": [
     "src",
     "spec"
+   ],
+   "renames": [
+    {
+     "from": "WriteMoment",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 2; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 2。CR-941）。"
+     },
+     "basis": [
+      "JDG-4919"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "WriteMoment",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 2; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 2。CR-941）。"
+     },
+     "basis": [
+      "JDG-4919"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
@@ -43568,10 +44376,10 @@
    ]
   },
   {
-   "key": "fieldEditNotification",
+   "key": "fieldEditPhaseChange",
    "label": {
-    "en": "FieldEditNotification",
-    "ja": "FieldEditNotification"
+    "en": "FieldEditPhaseChange",
+    "ja": "FieldEditPhaseChange"
    },
    "definition": {
     "en": "A notification that the editing of a field began or ended.",
@@ -43607,14 +44415,38 @@
       "JDG-4911"
      ],
      "xLanguage": "ja"
+    },
+    {
+     "from": "FieldEditNotification",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 2; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 2。CR-941）。"
+     },
+     "basis": [
+      "JDG-4919"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "FieldEditNotification",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 2; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 2。CR-941）。"
+     },
+     "basis": [
+      "JDG-4919"
+     ],
+     "xLanguage": "ja"
     }
    ]
   },
   {
-   "key": "horizontalWhole",
+   "key": "horizontalScrollExtent",
    "label": {
-    "en": "HorizontalWhole",
-    "ja": "HorizontalWhole"
+    "en": "HorizontalScrollExtent",
+    "ja": "HorizontalScrollExtent"
    },
    "definition": {
     "en": "The horizontal extent of the content and the view together, used by the scrollbars.",
@@ -43625,6 +44457,32 @@
    "xUses": [
     "src",
     "spec"
+   ],
+   "renames": [
+    {
+     "from": "HorizontalWhole",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 1; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 1。CR-941）。"
+     },
+     "basis": [
+      "JDG-4918"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "HorizontalWhole",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 1; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 1。CR-941）。"
+     },
+     "basis": [
+      "JDG-4918"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
@@ -43716,10 +44574,10 @@
    ]
   },
   {
-   "key": "verticalWhole",
+   "key": "verticalScrollExtent",
    "label": {
-    "en": "VerticalWhole",
-    "ja": "VerticalWhole"
+    "en": "VerticalScrollExtent",
+    "ja": "VerticalScrollExtent"
    },
    "definition": {
     "en": "The vertical extent of the content and the view together, used by the scrollbars.",
@@ -43730,13 +44588,39 @@
    "xUses": [
     "src",
     "spec"
+   ],
+   "renames": [
+    {
+     "from": "VerticalWhole",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 1; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 1。CR-941）。"
+     },
+     "basis": [
+      "JDG-4918"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "VerticalWhole",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 1; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 1。CR-941）。"
+     },
+     "basis": [
+      "JDG-4918"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
-   "key": "windowShown",
+   "key": "windowSizeMode",
    "label": {
-    "en": "WindowShown",
-    "ja": "WindowShown"
+    "en": "WindowSizeMode",
+    "ja": "WindowSizeMode"
    },
    "definition": {
     "en": "How a Tool Window is shown: normal, minimized or maximized.",
@@ -43747,6 +44631,32 @@
    "xUses": [
     "src",
     "spec"
+   ],
+   "renames": [
+    {
+     "from": "WindowShown",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 2; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 2。CR-941）。"
+     },
+     "basis": [
+      "JDG-4919"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "WindowShown",
+     "version": "CR-941",
+     "reason": {
+      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 2; CR-941).",
+      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 2。CR-941）。"
+     },
+     "basis": [
+      "JDG-4919"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {

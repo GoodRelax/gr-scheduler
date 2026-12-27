@@ -14,10 +14,12 @@ import type {
 } from '../../entity/document-model/screen-state/screen-state'
 import {
   dayFromSerial as dayFromCalendarSerial,
-  dayOf,
+  finishSideDayOf,
+  planDaysOf,
   progressStatus,
   projectOf,
-  serial,
+  daySerialOf,
+  startSideDayOf,
   taskByUid,
   taskGroupDepthOf,
   taskGroupRankById,
@@ -47,9 +49,9 @@ import {
 import { type DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import {
   taskGroupTitleFontPxOf,
-  type HorizontalWhole,
+  type HorizontalScrollExtent,
   type ScreenPart,
-  type VerticalWhole,
+  type VerticalScrollExtent,
 } from '../screen-renderer/screen-renderer'
 import { settingsOf, type DocumentCommand } from '../../use-case/edit-document/edit-document'
 import {
@@ -169,15 +171,15 @@ export interface PointerPress {
   readonly isTaskGroupGrabCarried?: boolean
   // Trap: the width DRAWN when the press began, taken then: the context's regions follow the held
   // picture, so reading them at release counts the travel twice.
-  readonly propertyPanelWidthAtPress?: number
+  readonly propertiesPanelWidthPxAtPress?: number
   // Trap: the task groups DRAWN when the press began: a held copy drag draws its copies stacked into the source task groups,
   // so task groups read at release are taller and a release one task group down lands in the source task group.
   readonly layoutRowsAtPress?: LayoutInView['taskGroups']
   // Trap: the whole the horizontal bar measures against, taken at the press: measured again during the
   // drag, a view past the content's edge shrinks it and the grip falls behind the pointer.
-  readonly horizontalWholeAtPress?: HorizontalWhole
+  readonly horizontalScrollExtentAtPress?: HorizontalScrollExtent
   // Trap: the vertical twin, for the same reason: the last task group scrolled to the top runs past the content.
-  readonly verticalWholeAtPress?: VerticalWhole
+  readonly verticalScrollExtentAtPress?: VerticalScrollExtent
   // Trap: the picture DRAWN when the press began; the context's geometry follows the held picture (PE-8, DFC-2980).
   readonly geometryAtPress?: DrawnGeometry
 }
@@ -474,7 +476,7 @@ export function isSingleCharacterKey(key: string): boolean {
 
 /** @purity pure */
 export function serialOfDay(day: CalendarDay): number {
-  return serial(day)
+  return daySerialOf(day)
 }
 
 /** @purity pure */
@@ -769,14 +771,14 @@ export function chosenOnScreenTaskCount(context: InputContext): number {
   return chosen.filter((one) => one.kind === 'task' && onScreenTaskUids.has(one.uid)).length
 }
 
-// Spec: FR-034, SL-7b, IMPS-310
+// Spec: FR-034, SL-7b, IMPS-310, IMPS-766, WT-5
 /** @purity pure */
 export function alignWrites(context: InputContext, isAlignedByStart: boolean): readonly DocumentCommand[] {
   const chosen = context.selection.items.filter((one) => one.kind === 'task')
   const anchorRef = chosen[chosen.length - 1]
   if (anchorRef === undefined || anchorRef.kind !== 'task') return []
   const anchor = taskByUid(scheduleDataOf(context), anchorRef.uid)
-  const anchorDay = anchor === null ? null : dayOf(isAlignedByStart ? anchor.start : anchor.finish)
+  const anchorDay = anchor === null ? null : isAlignedByStart ? startSideDayOf(anchor, anchor.start) : finishSideDayOf(anchor.finish)
   if (anchorDay === null) return []
 
   const commands: DocumentCommand[] = []
@@ -785,17 +787,16 @@ export function alignWrites(context: InputContext, isAlignedByStart: boolean): r
     if (one.kind !== 'task' || one.uid === anchorRef.uid) continue
     const task = taskByUid(scheduleDataOf(context), one.uid)
     if (task === null) continue
-    const start = dayOf(task.start)
-    const finish = dayOf(task.finish)
-    if (start === null || finish === null) continue
-    const shift = serialOfDay(anchorDay) - serialOfDay(isAlignedByStart ? start : finish)
+    const days = planDaysOf(task)
+    if (days === null) continue
+    const shift = serialOfDay(anchorDay) - serialOfDay(isAlignedByStart ? days.start : days.finish)
     if (shift === 0) continue
     commands.push({
       type: 'editTask',
       taskUid: one.uid,
       set: {
-        start: textOfStartSide(dayShifted(start, shift), project, task.milestone === true),
-        finish: textOfFinishSide(dayShifted(finish, shift), project),
+        start: textOfStartSide(dayShifted(days.start, shift), project, task.milestone === true),
+        finish: textOfFinishSide(dayShifted(days.finish, shift), project),
       },
     })
   }

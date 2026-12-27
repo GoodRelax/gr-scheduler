@@ -95,7 +95,7 @@ describe('CR-572 -- the manuscript these cases are driven by', () => {
       expect(NOT_STORED_TABLES, id).toContain(id)
     }
     expect(STORED_KEYS.length).toBeGreaterThan(0)
-    for (const key of ['iconHintDelayMs', 'basePlanHeightPx', 'themePreference', 'guideCursorMode', 'dualCursor', 'propertyPanelWidth']) {
+    for (const key of ['iconHintDelayMs', 'basePlanHeightPx', 'themePreference', 'guideCursorMode', 'dualCursor', 'propertiesPanelWidthPx']) {
       expect(NOT_STORED_KEYS.has(key), key).toBe(true)
     }
   })

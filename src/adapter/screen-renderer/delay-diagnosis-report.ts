@@ -96,6 +96,7 @@ import {
 import {
   clearEntryOf,
   dateText,
+  dateTextOnSide,
   dateTimeText,
   shownDateTimesOf,
   entryOf,
@@ -486,7 +487,7 @@ export function findingText(
   times: ShownTimesAndTasks,
 ): string {
   const word = partWordsIn(REASON_WORDS, language)
-  const proposal = one.suggestedActualFinish === null ? '' : filled(word('proposal'), { date: dateText(one.suggestedActualFinish) })
+  const proposal = one.suggestedActualFinish === null ? '' : filled(word('proposal'), { date: dateTextOnSide(one.suggestedActualFinish, 'finish') })
   if (one.findingReason === MILESTONE_ACHIEVED_REASON) return `${word('milestoneAchieved')}${proposal}`
   if (one.findingReason === PARENT_PROGRESS_OUTSIDE_REASON) {
     return `${filled(word(quantityWordOf(PARENT_PROGRESS_OUTSIDE_PART, times).part), parentProgressSlotsOf(one.values, times))}${proposal}`
@@ -677,7 +678,7 @@ function summaryOf(
     text: filled(word('count'), { status: statusTextIn(status, language, isWindow), count: rows.filter((row) => row.status === status).length }),
   }))
   return [
-    { status: null, text: filled(word('statusDate'), { date: dateText(report.statusDate) }) },
+    { status: null, text: filled(word('statusDate'), { date: dateTextOnSide(report.statusDate, 'finish') }) },
     ...counts,
     { status: null, text: filled(word('unreliable'), { count: report.unreliableTaskCount }) },
   ]
@@ -979,7 +980,7 @@ export function delayDiagnosisReportMarkdownOf(
   }))
   const dates = {
     documentName: stamp.documentName,
-    statusDateLine: !report.isDiagnosed ? null : filled(partWordsIn(SUMMARY_WORDS, language)('statusDate'), { date: dateText(report.statusDate) }),
+    statusDateLine: !report.isDiagnosed ? null : filled(partWordsIn(SUMMARY_WORDS, language)('statusDate'), { date: dateTextOnSide(report.statusDate, 'finish') }),
     madeAt: stamp.madeAt,
     summaryLine: summaryLineOf(summaryOf(report, all, language, false), language),
   }
@@ -991,6 +992,6 @@ export function delayDiagnosisReportMarkdownOf(
 /** @purity pure */
 export function delayDiagnosisReportFileNameOf(documentName: string, statusDate: string | null): string {
   const body = exportNameBodyOf(documentName)
-  const day = dateText(statusDate).replace(/\//g, '-')
+  const day = dateTextOnSide(statusDate, 'finish').replace(/\//g, '-')
   return [...(body === '' ? [] : [body]), REPORT_FILE_WORD, day].join(FILE_NAME_JOIN) + DELAY_DIAGNOSIS_REPORT_EXTENSION
 }

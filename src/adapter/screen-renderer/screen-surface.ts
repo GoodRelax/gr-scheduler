@@ -76,7 +76,7 @@ export interface FieldCommit {
 }
 
 // Why: the row the field names, not which control: the field-edit machine carries rows (T-292).
-export interface FieldEditNotification {
+export interface FieldEditPhaseChange {
   readonly kind: 'began' | 'ended'
   readonly row: string
 }
@@ -95,7 +95,7 @@ export interface ScreenSurface {
   // Trap: reading takes the notifications, in the order the host raised them; a surface without this
   // seam reports no edit, so the shell reads no field as being edited.
   /** @purity semi-pure-mutable */
-  readFieldEditNotifications?(): readonly FieldEditNotification[]
+  readFieldEditPhaseChanges?(): readonly FieldEditPhaseChange[]
 
   // Trap: reading takes the change; null when the word has not changed since the last read.
   /** @purity non-pure */

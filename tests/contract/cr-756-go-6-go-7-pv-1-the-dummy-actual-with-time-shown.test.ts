@@ -147,7 +147,8 @@ describe(`T-245 GO-7 (beginTaskActual, GA-6): ${GO_7_THE_PLAN_START_INSTANT}`, (
   })
 
   it('time hidden: the plan start day at its default start time (JDG-2059)', () => {
-    const task = begun(false, 'barDummyFinish', '2026-04-08T00:00:00', DAY_UNIT)
+    // Why: hidden, the release writes the finish-side text of the day (releasedText, textOfFinishSide); 00:00:00 would close 04-07.
+    const task = begun(false, 'barDummyFinish', '2026-04-08T17:00:00', DAY_UNIT)
     expect(written(task), GO_7_THE_PLAN_START_INSTANT).toEqual({ actualStart: '2026-04-06T08:00', last: '2026-04-08T17:00' })
   })
 })

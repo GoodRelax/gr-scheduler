@@ -574,7 +574,7 @@ function relayConnectionDialogOf(commands: readonly CommandItem[], language: Dis
 // Why: the session names a surface by its U row; the drawing names it by the glossary word of that row.
 /** @purity pure */
 function openSurfaceNameOf(session: ScreenSession): string | null {
-  const open = session.screen.currentOpenSurfaceState
+  const open = session.screen.currentDialogDisplayState
   if (open.kind === 'closed') return null
   return SURFACE_OF_ROW.get(open.surfaceName) ?? null
 }

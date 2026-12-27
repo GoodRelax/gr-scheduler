@@ -574,7 +574,7 @@ describe('IO-6 of table T-024 -- the picture on this route is IO-3\'s own', () =
     expect(sent?.kind === 'picture' ? sent.pngBytes : null).toBe(pngBytes)
   })
 
-  it('GIVEN IO-6 payload WHEN its painted size is read THEN it is exportCanvas wide and tall, as IO-3 is (S-81 of table T-204)', async () => {
+  it('GIVEN IO-6 payload WHEN its painted size is read THEN it is exportCanvasSizePx wide and tall, as IO-3 is (S-81 of table T-204)', async () => {
     const asked: PaintedSize[] = []
     const pngBytes = pngOrThrow(await exportPng(sizeRecordingRasterizer(asked), EXPORT_SCENE))
     const { clipboard, received } = answeringClipboard({ ok: true })
@@ -585,9 +585,9 @@ describe('IO-6 of table T-024 -- the picture on this route is IO-3\'s own', () =
     expect(asked).toHaveLength(1)
     const size = { width: asked[0]?.widthPx ?? Number.NaN, height: asked[0]?.heightPx ?? Number.NaN }
     expect(size.width).toBe(rootSizeOf(fitOrThrow(exportSvg(EXPORT_SCENE)).svg).width)
-    expect(size.width).toBe(SETTINGS_CONSTANTS.exportCanvas.width)
-    expect(size.height).toBeGreaterThanOrEqual(SETTINGS_CONSTANTS.exportCanvas.height)
-    expect(size.height).toBeLessThanOrEqual(SETTINGS_CONSTANTS.exportCanvasHeightCap)
+    expect(size.width).toBe(SETTINGS_CONSTANTS.exportCanvasSizePx.width)
+    expect(size.height).toBeGreaterThanOrEqual(SETTINGS_CONSTANTS.exportCanvasSizePx.height)
+    expect(size.height).toBeLessThanOrEqual(SETTINGS_CONSTANTS.exportCanvasHeightCapPx)
   })
 
   it('GIVEN one state WHEN IO-3, IO-4 and IO-6 each take their picture THEN all three carry one drawing (WY-2 of table T-041)', async () => {
@@ -604,10 +604,10 @@ describe('IO-6 of table T-024 -- the picture on this route is IO-3\'s own', () =
   })
 
   it('GIVEN a scene too tall for S-217 WHEN IO-6 is taken THEN nothing reaches the clipboard (FR-025 MUST, CR-337)', async () => {
-    const ratio = SETTINGS_CONSTANTS.exportCanvas.width / EXPORT_SCREEN.width
-    const overCeiling = SETTINGS_CONSTANTS.exportCanvasHeightCap / ratio + 1
+    const ratio = SETTINGS_CONSTANTS.exportCanvasSizePx.width / EXPORT_SCREEN.width
+    const overCeiling = SETTINGS_CONSTANTS.exportCanvasHeightCapPx / ratio + 1
     expect(overCeiling * ratio, 'the fixture is past S-217').toBeGreaterThan(
-      SETTINGS_CONSTANTS.exportCanvasHeightCap,
+      SETTINGS_CONSTANTS.exportCanvasHeightCapPx,
     )
 
     const sentFor = async (screenHeight: number): Promise<readonly ClipboardContent[]> => {

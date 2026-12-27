@@ -143,7 +143,7 @@ export function exportStage(
       nextCommit = null
       return held
     },
-    readFieldEditNotifications: () => editNotifications.splice(0, editNotifications.length),
+    readFieldEditPhaseChanges: () => editNotifications.splice(0, editNotifications.length),
     readScreenPartAt: () => drawnPart,
   } as unknown as ScreenSurface
   const written: ChosenFileWrite[] = []

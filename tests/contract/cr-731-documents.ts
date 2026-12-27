@@ -134,7 +134,8 @@ export const MIXED = (): Document =>
       span(5, '04-05', '04-09', { actualStart: START_OF('2027-04-05'), percentComplete: 50 }),
       span(6, '04-12', '04-16', { actualStart: START_OF('2027-04-14'), percentComplete: 30, after: [[5, FS]] }),
     ],
-    { statusDate: '2027-05-01T00:00:00' },
+    // Why: the status date is a finish-side column (WT-2, CR-940); 00:00:00 would close 04-30, so it closes 05-01.
+    { statusDate: '2027-05-01T17:00:00' },
   )
 
 export const ACTUAL_AGAINST_LINK = (): Document =>

@@ -13,7 +13,7 @@ import type {
   ChangeStep,
   DocumentCommand,
   SettingsLimits,
-  WriteMoment,
+  WriteReadiness,
 } from '../../src/use-case/apply-document-change/apply-document-change'
 import { planDocumentChange } from '../../src/use-case/apply-document-change/document-change-plan'
 import startupTemplate from '../../src/framework/single-html-shell/startup-template.json'
@@ -103,12 +103,12 @@ const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupLanesWidth
 const HISTORY_LIMITS = { maxSteps: 50, maxTotalSizeBytes: 64 * 1024 * 1024 }
 const EMPTY_HISTORY: EditHistory<ChangeStep> = { done: [], undone: [] }
 
-const CALM: WriteMoment = { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false }
-const EDITING: WriteMoment = { ...CALM, isEditingInPlace: true }
-const GESTURE: WriteMoment = { ...CALM, isGestureInFlight: true }
-const DELIVERING: WriteMoment = { ...CALM, isDeliveringNotices: true }
+const CALM: WriteReadiness = { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false }
+const EDITING: WriteReadiness = { ...CALM, isEditingInPlace: true }
+const GESTURE: WriteReadiness = { ...CALM, isGestureInFlight: true }
+const DELIVERING: WriteReadiness = { ...CALM, isDeliveringNotices: true }
 
-const planOf = (commands: readonly DocumentCommand[], moment: WriteMoment) =>
+const planOf = (commands: readonly DocumentCommand[], moment: WriteReadiness) =>
   planDocumentChange({
     defaultTaskGroupName: 'cr-593 default task group name',
     newTaskGroupId: '00000000-0000-4000-8000-0000000000f1',

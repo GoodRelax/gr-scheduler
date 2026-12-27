@@ -34,7 +34,7 @@ import { importDocument, type ImportRefusal, type ImportRequest } from '../impor
 import { redoEdit } from '../redo-edit/redo-edit'
 import { undoEdit, type ChangeStep, type HeldDocument } from '../undo-edit/undo-edit'
 
-export interface WriteMoment {
+export interface WriteReadiness {
   readonly isGestureInFlight: boolean
   readonly isEditingInPlace: boolean
   readonly isQuestionAsked: boolean
@@ -45,7 +45,7 @@ export interface PlanInput {
   readonly document: Document
   readonly expectedStamp: DocumentStamp | undefined
   readonly commands: readonly DocumentCommand[]
-  readonly moment: WriteMoment
+  readonly moment: WriteReadiness
   readonly history: EditHistory<ChangeStep>
   readonly historyLimits: HistoryLimits
   readonly settingsLimits: SettingsLimits
@@ -65,7 +65,7 @@ export type MomentRefusal = {
   readonly reason: 'dragInProgress' | 'inPlaceEditInProgress' | 'questionInProgress' | 'noticeDeliveryInProgress'
 }
 
-export type PlanRefusal =
+export type ChangeRefusal =
   | StampRefusal
   | MomentRefusal
   | { readonly step: 'WS-3'; readonly reason: 'refused'; readonly refusals: readonly BatchRefusal[] }
@@ -75,7 +75,7 @@ export type PlanRefusal =
 export type BatchRefusal = Refusal & { readonly commandIndex: number }
 
 export type ChangePlan =
-  | { readonly ok: false; readonly refusal: PlanRefusal }
+  | { readonly ok: false; readonly refusal: ChangeRefusal }
   | {
       readonly ok: true
       readonly document: Document
@@ -223,7 +223,7 @@ function isViewOnly(commands: readonly DocumentCommand[]): boolean {
 
 // Spec: AG-9, WS-2, NT-7, RS-74
 /** @purity pure */
-function refusalOfMoment(moment: WriteMoment, commands: readonly DocumentCommand[] = []): MomentRefusal | null {
+function refusalOfMoment(moment: WriteReadiness, commands: readonly DocumentCommand[] = []): MomentRefusal | null {
   if (moment.isGestureInFlight) return { step: 'WS-2', reason: 'dragInProgress' }
   const isViewOnlyWrite = isViewOnly(commands)
   if (moment.isEditingInPlace && !isViewOnlyWrite) return { step: 'WS-2', reason: 'inPlaceEditInProgress' }
@@ -384,7 +384,7 @@ export type ReplacementCall =
 export interface ReplacementInput {
   readonly held: HeldDocument
   readonly expectedStamp: DocumentStamp | null | undefined
-  readonly moment: WriteMoment
+  readonly moment: WriteReadiness
   readonly call: ReplacementCall
   readonly defaultTaskGroupName: string
   readonly newTaskGroupId: string

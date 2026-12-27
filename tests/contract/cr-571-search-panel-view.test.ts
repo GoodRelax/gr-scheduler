@@ -177,8 +177,9 @@ const SCHEDULE = {
   ...TEMPLATE.scheduleData,
   project: PROJECT,
   tasks: [
-    task(NAMED_UID, NAMED, '2026-01-01T00:00:00', '2026-01-09T00:00:00', INNER),
-    task(NAMELESS_UID, '', '2026-02-01T00:00:00', '2026-02-03T00:00:00', TOP),
+    // Why: a finish is the instant it ends (FR-054, CR-940): 01-09T00:00:00 would close 01-08, so the finish closes 01-09.
+    task(NAMED_UID, NAMED, '2026-01-01T00:00:00', '2026-01-09T17:00:00', INNER),
+    task(NAMELESS_UID, '', '2026-02-01T00:00:00', '2026-02-03T17:00:00', TOP),
   ],
   taskGroups: [row(TOP, null, TOP_NAME), row(INNER, TOP, INNER_NAME)],
   resources: [

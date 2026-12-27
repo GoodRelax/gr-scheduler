@@ -122,7 +122,7 @@ function diagnose(document: Document): DelayDiagnosisReport {
 }
 
 const resolutionsOf = (document: Document) =>
-  scheduleEntry.parentTaskResolutionsOf(document as unknown as Parameters<typeof scheduleEntry.parentTaskResolutionsOf>[0])
+  scheduleEntry.statedOrDerivedParentsOf(document as unknown as Parameters<typeof scheduleEntry.statedOrDerivedParentsOf>[0])
 const candidatesOf = (document: Document, uid: number): readonly number[] =>
   scheduleEntry.parentCandidatesOf(document as unknown as Parameters<typeof scheduleEntry.parentCandidatesOf>[0], uid)
 

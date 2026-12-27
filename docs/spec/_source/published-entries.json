@@ -641,7 +641,7 @@
      }
     },
     {
-     "name": "parentTaskResolutionsOf",
+     "name": "statedOrDerivedParentsOf",
      "note": {
       "ja": [
        "どの `Task` の親タスクも、明記・導いた親タスク（表 T-318 の `IP-2`）・決まらない（`VO-4`、候補は `IP-4` の並び）・根（`IP-5`）のどれかで答える。",
@@ -654,7 +654,7 @@
      "note": {
       "ja": [
        "型。",
-       "`parentTaskResolutionsOf` が 1 つの `Task` について答える値"
+       "`statedOrDerivedParentsOf` が 1 つの `Task` について答える値"
       ]
      }
     },
@@ -677,7 +677,7 @@
      }
     },
     {
-     "name": "serial",
+     "name": "daySerialOf",
      "note": {
       "ja": [
        "日付の通し番号（暦日）。",
@@ -689,7 +689,7 @@
      "name": "dayFromSerial",
      "note": {
       "ja": [
-       "通し番号から日付へ —— `serial` の逆。",
+       "通し番号から日付へ —— `daySerialOf` の逆。",
        "⭐ 同じ理由で公開した —— 日付の足し算をコピーで書かない"
       ]
      }
@@ -1156,7 +1156,7 @@
      }
     },
     {
-     "name": "InstantOnSide",
+     "name": "ReadInstantOnSide",
      "note": {
       "ja": [
        "型。",
@@ -1222,7 +1222,7 @@
      }
     },
     {
-     "name": "weekDayOf",
+     "name": "weekDayEntryOf",
      "note": {
       "ja": [
        "時間帯も持ち回りも持たない曜日の行。",
@@ -1335,7 +1335,7 @@
      }
     },
     {
-     "name": "customSideOf",
+     "name": "customColorForThemeOf",
      "note": {
       "ja": [
        "いま描いている明暗の側の値を返す（未定義の側は `CV-3` で読み込むときに導いてある）。",
@@ -1456,7 +1456,7 @@
      }
     },
     {
-     "name": "isStandardTimeZoneKey",
+     "name": "isNonDaylightTimeZoneKey",
      "note": {
       "ja": [
        "値が 表 T-376 の種が標準時の行の鍵か（`FR-156`、`AT-157`・`S-574`）"
@@ -1500,7 +1500,7 @@
      }
     },
     {
-     "name": "viewRegionOf",
+     "name": "viewTimeZoneInEffectOf",
      "note": {
       "ja": [
        "見せる基準の鍵（`S-574`、空か標準時の行の鍵でなければスケジュールデータのタイムゾーン `AT-157`）"
@@ -2631,7 +2631,7 @@
      }
     },
     {
-     "name": "groupDepthLimit",
+     "name": "drawnTaskGroupDepthLimit",
      "note": {
       "ja": [
        "いまの詳しさの段が描く最も深い段。",
@@ -3012,7 +3012,7 @@
      }
     },
     {
-     "name": "taskGroupAnchorIn",
+     "name": "taskGroupAtHeightIn",
      "note": {
       "ja": [
        "表示の上端の y を、`S-78` と `S-176` の組に直す —— 本コンポーネントの縦のスクロールの読み方の逆である。",
@@ -3657,7 +3657,7 @@
      }
     },
     {
-     "name": "WriteMoment",
+     "name": "WriteReadiness",
      "note": {
       "ja": [
        "型。",
@@ -3686,7 +3686,7 @@
      }
     },
     {
-     "name": "PlanRefusal",
+     "name": "ChangeRefusal",
      "note": {
       "ja": [
        "型。",
@@ -4496,7 +4496,7 @@
      "name": "screenEventFromFieldCommit",
      "note": {
       "ja": [
-       "確定した欄のうち、画面の値の下書き（表 T-280 の `baseTimeZoneDraftStateMachine`・`timeShiftDraftStateMachine`・`calendarDraftStateMachine`）へ行くものの出来事 —— `FO-14`・`FO-16`・表 T-344 の `WC-3`・`WC-4`・`WC-8`。",
+       "確定した欄のうち、画面の値の下書き（表 T-280 の `scheduleDataTimeZoneDraftStateMachine`・`timeShiftDraftStateMachine`・`calendarDraftStateMachine`）へ行くものの出来事 —— `FO-14`・`FO-16`・表 T-344 の `WC-3`・`WC-4`・`WC-8`。",
        "読めない例外日の日付は 表 T-233 の `RS-87` を告げる出来事"
       ]
      }
@@ -6472,7 +6472,7 @@
      }
     },
     {
-     "name": "FieldEditNotification",
+     "name": "FieldEditPhaseChange",
      "note": {
       "ja": [
        "型。",
@@ -6481,10 +6481,10 @@
      }
     },
     {
-     "name": "horizontalWholeOf"
+     "name": "horizontalScrollExtentOf"
     },
     {
-     "name": "verticalWholeOf",
+     "name": "verticalScrollExtentOf",
      "note": {
       "ja": [
        "スクロールつまみが表す全体を配置と各部の矩形から測る —— `GR-21` の「内容の範囲といま見えている範囲の和」。",
@@ -6494,10 +6494,10 @@
      }
     },
     {
-     "name": "HorizontalWhole"
+     "name": "HorizontalScrollExtent"
     },
     {
-     "name": "VerticalWhole",
+     "name": "VerticalScrollExtent",
      "note": {
       "ja": [
        "型。",
@@ -7052,7 +7052,7 @@
      }
     },
     {
-     "name": "WindowShown",
+     "name": "WindowSizeMode",
      "note": {
       "ja": [
        "型。",
@@ -8012,7 +8012,7 @@
        "型。",
        "根の状態。",
        "領域の合成（`SF-8`）で、いまは画面の値・通知・身振り・ファイル操作と問い・名前付けと入力欄・選択・操作の記録・`Agent API` の 8 領域。",
-       "⭐ 画面の値の領域は、文書に保存しない読む人の 4 つの値 —— `themePreference` ・ `guideCursorMode` ・ `dualCursor` ・ `propertyPanelWidth` —— を運ぶ（`_assets/tbl-settings.md` の 表 T-206 の `S-72` ・ `S-66` ・ `S-65` ・ `S-171`、表 T-280）。",
+       "⭐ 画面の値の領域は、文書に保存しない読む人の 4 つの値 —— `themePreference` ・ `guideCursorMode` ・ `dualCursor` ・ `propertiesPanelWidthPx` —— を運ぶ（`_assets/tbl-settings.md` の 表 T-206 の `S-72` ・ `S-66` ・ `S-65` ・ `S-171`、表 T-280）。",
        "`dualCursor` は `dualCursorModeStateMachine.on` が運び、ほかの 3 つは根が運ぶ（CR-928）。",
        "⛔ 4 つとも、ファイルにも `localStorage` にも「元に戻す」の履歴にも書いてはならず、未保存の印と刻印を動かしてはならない（MUST NOT）"
       ]
@@ -8409,7 +8409,7 @@
      }
     },
     {
-     "name": "TableVisibility",
+     "name": "TableRowVisibility",
      "note": {
       "ja": [
        "型。",
@@ -8431,7 +8431,7 @@
      "name": "NO_ROW_CHECKED",
      "note": {
       "ja": [
-       "`TableVisibility` の初めの値 —— どの行もチェックが外れ（「非表示」）、日程抽出していない（表 T-353 の `TV-2`）"
+       "`TableRowVisibility` の初めの値 —— どの行もチェックが外れ（「非表示」）、日程抽出していない（表 T-353 の `TV-2`）"
       ]
      }
     },
@@ -8489,7 +8489,7 @@
      }
     },
     {
-     "name": "isWindowStandingIn",
+     "name": "isToolWindowOpenIn",
      "note": {
       "ja": [
        "ウィンドウ（`FR-036` の 表 T-335）が立っているか —— 表示のステートマシンが `shown.normal` か `shown.maximized`。",
@@ -9516,7 +9516,7 @@
    "component": "OperateThroughAgentApi",
    "members": [
     {
-     "name": "reasonOfPlanRefusal",
+     "name": "reasonOfChangeRefusal",
      "note": {
       "ja": [
        "書き込みの経路の拒否を、表 T-400 の `AV-4` の理由へ写す"
@@ -9524,7 +9524,7 @@
      }
     },
     {
-     "name": "planRefusalMessage",
+     "name": "changeRefusalMessage",
      "note": {
       "ja": [
        "その拒否を AI エージェントに伝える文（仕様の行 ID を含まない）"

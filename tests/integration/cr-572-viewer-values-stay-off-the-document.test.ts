@@ -140,7 +140,7 @@ function rulerAtScaleOne(settings: Readonly<Record<string, unknown>>): { readonl
 }
 
 const SCALE_ORDER: readonly string[] = specTable('T-215').rows.map((row) => {
-  const found = /fontSizeStepSizes\.([SML])/.exec(row.by['名前'] ?? '')
+  const found = /fontSizeStepSizesPx\.([SML])/.exec(row.by['名前'] ?? '')
   if (found === null) throw new Error(`table T-215 row ${row.id} names no step`)
   return found[1] as string
 })
@@ -352,7 +352,7 @@ function keysAnywhere(text: string, keys: readonly string[]): string[] {
   return found
 }
 
-const VIEWER_KEYS = ['themePreference', 'guideCursorMode', 'dualCursor', 'propertyPanelWidth']
+const VIEWER_KEYS = ['themePreference', 'guideCursorMode', 'dualCursor', 'propertiesPanelWidthPx']
 
 describe('CR-572 -- the manuscript these cases are driven by', () => {
   it('FR-039, FR-041, FR-052, FR-063, FR-080, DC-6, DC-7 and table T-108 still say it word for word', () => {
@@ -524,7 +524,7 @@ describe('CR-572 item 6 -- the guide cursor and the property panel width are scr
     expect(built.loop.hasUnsavedEdits(), FR_052_WRITES_NOWHERE).toBe(false)
     built.press('IC-100')
     const text = await built.save()
-    expect(keysAnywhere(text, ['propertyPanelWidth'])).toEqual([])
+    expect(keysAnywhere(text, ['propertiesPanelWidthPx'])).toEqual([])
     const reloaded = bench(reopened(text))
     reloaded.press('IC-17')
     expect(reloaded.drawnPanelWidth()).toBeCloseTo(S_171, 6)

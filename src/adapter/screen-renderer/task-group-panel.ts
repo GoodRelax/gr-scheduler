@@ -25,7 +25,7 @@ import {
 } from '../../entity/layout-engine/screen-regions/screen-regions'
 import {
   allOneLevelPressOf,
-  groupDepthLimit,
+  drawnTaskGroupDepthLimit,
   isDroppedByShowMode,
   keptInViewByShowMode,
   labelWidth,
@@ -115,7 +115,7 @@ function taskGroupNameWidth(text: string, fontSizePx: number): number {
   return labelWidth(
     text,
     fontSizePx,
-    { labelCoef: NOT_STORED_TASK_GROUP_NAME_SIZES['S-652'] },
+    { halfWidthCharWidthOfFont: NOT_STORED_TASK_GROUP_NAME_SIZES['S-652'] },
     NOT_STORED_TASK_GROUP_NAME_SIZES['S-653'],
   )
 }
@@ -294,7 +294,7 @@ function collapsedIdsOf(
   const unhidden = taskGroups.filter(/** @purity pure */ (group) => !isDroppedByShowMode(group, groupsById, pinned))
   const unhiddenIds = new Set(unhidden.map((group) => group.id))
   const keptByShown = keptInViewByShowMode(unhidden)
-  const depthLimit = groupDepthLimit(settings)
+  const depthLimit = drawnTaskGroupDepthLimit(settings)
   const collapsed = new Set<string>()
   for (const group of taskGroups) {
     if (placed.has(group.id)) continue
@@ -330,7 +330,7 @@ function isAllOneLevelArmedIn(
   press: Parameters<typeof allOneLevelPressOf>[4],
 ): boolean {
   const pinned = new Set(settings.pinnedTaskGroupIds ?? [])
-  return allOneLevelPressOf(taskGroups, groupDepthLimit(settings), collapsedIds, pinned, press).isArmed
+  return allOneLevelPressOf(taskGroups, drawnTaskGroupDepthLimit(settings), collapsedIds, pinned, press).isArmed
 }
 
 // Spec: HF-2, HF-10, HF-11, HF-12, HF-13, HF-16, HF-22, HF-23, RS-28, RS-29, RS-30, RS-31, IMPS-1979, IMPS-1981

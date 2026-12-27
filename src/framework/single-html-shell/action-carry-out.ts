@@ -49,7 +49,7 @@ import {
   pngOrNotification,
 } from './document-file-flow'
 import {
-  drainFieldEditNotifications,
+  drainFieldEditPhaseChanges,
   isCreatedNameEndedIn,
   isTimeShiftWrite,
   FIELD_FOCUS_WITHDRAWN,
@@ -358,7 +358,7 @@ function resourcesToggledWith(chosen: readonly number[], uid: number): readonly 
 /** @purity non-pure */
 function settleOnScreen(parts: FrameLoopParts, frame: FrameValues, hasSettledFieldEntry: boolean): void {
   if (isAnySurfaceStanding(parts.readSession())) return
-  drainFieldEditNotifications(parts, parts.readValues())
+  drainFieldEditPhaseChanges(parts, parts.readValues())
   const isNameEnded = isCreatedNameEndedIn(parts.readSession())
   // Trap: the naming answer first; the guard after it would leave the panel up (FR-091).
   const hasUnsettledEntry = !isNameEnded && (hasSettledFieldEntry || isEditingFieldIn(parts.readSession()))

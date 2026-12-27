@@ -114,7 +114,7 @@ const settingsOf = (part: Record<string, unknown> = {}): DocumentSettings =>
     ...part,
   }) as unknown as DocumentSettings
 
-const ENV: ScreenEnvironment = { width: 1600, height: 900, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 }
+const ENV: ScreenEnvironment = { width: 1600, height: 900, appHeaderHeight: 56, scrollbarThickness: 8, propertiesPanelWidthPx: 0 }
 
 const ONE_TASK: ScheduleData = {
   scheduleDataTimeZone: { utcOffset: '+00:00' },

@@ -1,4 +1,4 @@
-// CR-646 X-8..X-13: the GRS JSON shape -- the time pattern, one TaskVisual per Task, no stackOrder / lastSaved, created, the schema words.
+// CR-646 X-8..X-13: the GRS JSON shape -- the time pattern, one TaskStyle per Task, no stackOrder / lastSaved, created, the schema words.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -108,7 +108,7 @@ describe('X-8 Chapter 6.1 / AT-154: a malformed default time refuses the whole G
   })
 })
 
-describe('X-9 IV-23: exactly one TaskVisual per Task', () => {
+describe('X-9 IV-23: exactly one TaskStyle per Task', () => {
   /** @purity pure */
   function missingOne(): Record<string, any> {
     const document = twoTasks()
@@ -116,7 +116,7 @@ describe('X-9 IV-23: exactly one TaskVisual per Task', () => {
     return document
   }
 
-  it('IV-23: scheduleViolations names IV-23 for a Task no TaskVisual points at', () => {
+  it('IV-23: scheduleViolations names IV-23 for a Task no TaskStyle points at', () => {
     const document = missingOne() as unknown as Document
     const rows = scheduleViolations(document.scheduleData, document.documentSettings as DocumentSettings).map((one) => one.row)
     expect(rows).toContain('IV-23')
@@ -136,7 +136,7 @@ describe('X-9 IV-23: exactly one TaskVisual per Task', () => {
     expect(read.faults.map((one) => one.at).join(' ')).toContain('/scheduleData/tasks/1/grs')
   })
 
-  it('IV-23 / OP-5: opening a GRS JSON whose Task lacks a TaskVisual is refused by PI-13 with reason IV-23 (NT-1)', () => {
+  it('IV-23 / OP-5: opening a GRS JSON whose Task lacks a TaskStyle is refused by PI-13 with reason IV-23 (NT-1)', () => {
     const told = validateImportedDocument({ document: missingOne() as unknown as Document, byteLength: textOf(missingOne()).length, emptyRowTaskUids: [] })
     expect(told.ok).toBe(false)
     if (!told.ok) {
@@ -148,7 +148,7 @@ describe('X-9 IV-23: exactly one TaskVisual per Task', () => {
 
   const MAPPINGS: readonly MergeMapping[] = [{ kind: 'allSame' }, { kind: 'allDifferent' }]
 
-  it.each(MAPPINGS)('IV-23 / FR-022: after a merge ($kind) every Task still has exactly one TaskVisual', (mapping) => {
+  it.each(MAPPINGS)('IV-23 / FR-022: after a merge ($kind) every Task still has exactly one TaskStyle', (mapping) => {
     const current = asDocument({ tasks: [taskRow(1), taskRow(2)] })
     const incoming = asDocument({ tasks: [taskRow(1, { name: 'T1 again' }), taskRow(3)] })
     const outcome = importDocument({

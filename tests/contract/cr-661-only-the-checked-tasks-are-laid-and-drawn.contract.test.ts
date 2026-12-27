@@ -138,7 +138,7 @@ function readDocument(childShowMode: string): Document {
 const OPEN = readDocument('shown')
 const FOLDED = readDocument('hiddenUntilZoomIn')
 
-const ENV: ScreenEnvironment = { width: 1600, height: 900, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 }
+const ENV: ScreenEnvironment = { width: 1600, height: 900, appHeaderHeight: 56, scrollbarThickness: 8, propertiesPanelWidthPx: 0 }
 
 const settingsOf = (document: Document): DocumentSettings => document.documentSettings ?? {}
 

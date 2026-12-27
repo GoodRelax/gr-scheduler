@@ -1,4 +1,4 @@
-// DFC-2280 spec-only cases: T-280 -- S-99g open on a value that is no U row openSurfaceStateMachine.open carries draws no open surface, and the Search Window, the Delay Diagnosis Report and the Properties Panel reach the screen through their own views, never as the open surface.
+// DFC-2280 spec-only cases: T-280 -- S-99g open on a value that is no U row dialogDisplayStateMachine.open carries draws no open surface, and the Search Window, the Delay Diagnosis Report and the Properties Panel reach the screen through their own views, never as the open surface.
 
 import { describe, expect, it } from 'vitest'
 
@@ -17,7 +17,7 @@ import {
   viewOf,
 } from './dfc-721-open-surface-stage'
 
-const T_280_OPEN_CARRIES = '`openSurfaceStateMachine.open` —— 運ぶ値 `surfaceName`'
+const T_280_OPEN_CARRIES = '`dialogDisplayStateMachine.open` —— 運ぶ値 `surfaceName`'
 const S_99G_PANEL_IS_NO_SURFACE = '⚠️ プロパティパネルは面ではない'
 const S_99G_HELP_IS_NO_SURFACE = '⭐ **ヘルプ（`U-30` の `Help Window`）は面ではない**'
 const FR_072_NO_TITLE_BAR = '`GRS` は、プロパティパネルの先頭にタイトルバーを置かないこと。'
@@ -69,7 +69,7 @@ describe('DFC-2280 -- the manuscript these cases are driven by', () => {
   })
 })
 
-describe('DFC-2280 -- T-280 openSurfaceStateMachine.open: a value that is no carried row draws nothing', () => {
+describe('DFC-2280 -- T-280 dialogDisplayStateMachine.open: a value that is no carried row draws nothing', () => {
   it('S-99g open on every value outside the T-280 rows (FR-074, FR-088, Search Window, U-30, ...) draws no open surface', () => {
     for (const value of NON_ROWS) {
       for (const language of LANGUAGES) {

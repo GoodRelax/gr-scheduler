@@ -62,7 +62,7 @@ function branchesOf(cell: RawCell | undefined): readonly RawBranch[] {
 const ARM = machineNamed('screen', 'armModeStateMachine')
 const GRAB = machineNamed('gesture', 'taskGroupGrabStateMachine')
 const PANEL = machineNamed('screen', 'propertiesPanelContentStateMachine')
-const SURFACE = machineNamed('screen', 'openSurfaceStateMachine')
+const SURFACE = machineNamed('screen', 'dialogDisplayStateMachine')
 
 const ARM_CHILDREN = ARM.states.filter((s) => s.parent === 'armed').map((s) => s.key.replace(/^armed\./, ''))
 
@@ -285,7 +285,7 @@ describe('T-283 RG-14, DFC-2720: the properties panel has its own escapePressed 
     }
   })
 
-  it('isRungSurface stays on openSurfaceStateMachine.open only', () => {
+  it('isRungSurface stays on dialogDisplayStateMachine.open only', () => {
     const named: string[] = []
     for (const machine of regionNamed('screen').machines) {
       for (const [event, row] of Object.entries(machine.transitions)) {
@@ -296,7 +296,7 @@ describe('T-283 RG-14, DFC-2720: the properties panel has its own escapePressed 
         }
       }
     }
-    expect(named).toEqual(['openSurfaceStateMachine.open x escapePressed'])
+    expect(named).toEqual(['dialogDisplayStateMachine.open x escapePressed'])
     expect(branchesOf(SURFACE.transitions['escapePressed']?.['open']).map((b) => b.to)).toEqual(['closed'])
   })
 })
@@ -309,28 +309,28 @@ describe('T-283 RG-14, DFC-2720 (T-280): escapePressed against advanceScreenSess
   ]
   const OPEN = { kind: 'open', surfaceName: 'U-30' }
   const panelOf = (session: ScreenSession): unknown => screenOf(session)['currentPropertiesPanelContentState']
-  const surfaceOf = (session: ScreenSession): unknown => screenOf(session)['currentOpenSurfaceState']
+  const surfaceOf = (session: ScreenSession): unknown => screenOf(session)['currentDialogDisplayState']
 
   it.each(PANELS)("%s x escapePressed(rung='propertiesPanel') [isRungPropertiesPanel] -> hidden", (_, panel) => {
     const after = step(withScreen({ currentPropertiesPanelContentState: panel }), { type: 'escapePressed', rung: 'propertiesPanel' }).state
     expect(panelOf(after)).toEqual({ kind: 'hidden' })
   })
 
-  it.each(PANELS)("%s & openSurfaceStateMachine.open x escapePressed(rung='propertiesPanel'): the panel hides, the surface stays open", (_, panel) => {
-    const session = withScreen({ currentPropertiesPanelContentState: panel, currentOpenSurfaceState: OPEN })
+  it.each(PANELS)("%s & dialogDisplayStateMachine.open x escapePressed(rung='propertiesPanel'): the panel hides, the surface stays open", (_, panel) => {
+    const session = withScreen({ currentPropertiesPanelContentState: panel, currentDialogDisplayState: OPEN })
     const after = step(session, { type: 'escapePressed', rung: 'propertiesPanel' }).state
     expect(panelOf(after)).toEqual({ kind: 'hidden' })
     expect(surfaceOf(after)).toBe(surfaceOf(session))
   })
 
-  it.each(PANELS)("%s & openSurfaceStateMachine.open x escapePressed(rung='surface') [isRungSurface]: the surface closes, the panel stays", (_, panel) => {
-    const session = withScreen({ currentPropertiesPanelContentState: panel, currentOpenSurfaceState: OPEN })
+  it.each(PANELS)("%s & dialogDisplayStateMachine.open x escapePressed(rung='surface') [isRungSurface]: the surface closes, the panel stays", (_, panel) => {
+    const session = withScreen({ currentPropertiesPanelContentState: panel, currentDialogDisplayState: OPEN })
     const after = step(session, { type: 'escapePressed', rung: 'surface' }).state
     expect(surfaceOf(after)).toEqual({ kind: 'closed' })
     expect(panelOf(after)).toBe(panelOf(session))
   })
 
-  it.each(PANELS)("%s & openSurfaceStateMachine.closed x escapePressed(rung='surface'): the panel is not hidden", (_, panel) => {
+  it.each(PANELS)("%s & dialogDisplayStateMachine.closed x escapePressed(rung='surface'): the panel is not hidden", (_, panel) => {
     const session = withScreen({ currentPropertiesPanelContentState: panel })
     expect(panelOf(step(session, { type: 'escapePressed', rung: 'surface' }).state)).toBe(panelOf(session))
   })

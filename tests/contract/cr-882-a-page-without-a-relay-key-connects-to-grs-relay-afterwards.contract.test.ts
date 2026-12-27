@@ -108,10 +108,10 @@ function stepped(session: ScreenSession, ...events: readonly SessionEvent[]): { 
 }
 
 const openSurfaceOf = (session: ScreenSession): string | null =>
-  session.screen.currentOpenSurfaceState.kind === 'open' ? session.screen.currentOpenSurfaceState.surfaceName : null
+  session.screen.currentDialogDisplayState.kind === 'open' ? session.screen.currentDialogDisplayState.surfaceName : null
 
 // Spec: AG-14, U-69, S-99g
-describe('AG-14 (1)-(4) / T-280: openSurfaceStateMachine raises and closes the GRS Relay Connection Dialog (U-69)', () => {
+describe('AG-14 (1)-(4) / T-280: dialogDisplayStateMachine raises and closes the GRS Relay Connection Dialog (U-69)', () => {
   it('relayConnectionAsked raises U-69 on a closed surface', () => {
     expect(openSurfaceOf(stepped(emptyScreenSession, { type: 'relayConnectionAsked' }).session)).toBe('U-69')
   })

@@ -79,7 +79,7 @@ export type {
   SearchTable,
   TableView,
   TableWindow,
-  TableVisibility,
+  TableRowVisibility,
   VisibilityTable,
 } from './screen-values'
 export type { EscapeTarget, WindowName } from '../../entity/document-model/screen-state/screen-state'
@@ -113,7 +113,7 @@ export {
   armedOf,
   emptySearchWindowSession,
   isHelpStandingIn,
-  isWindowStandingIn,
+  isToolWindowOpenIn,
   tableViewOf,
   tableWindowOf,
 } from './screen-values'

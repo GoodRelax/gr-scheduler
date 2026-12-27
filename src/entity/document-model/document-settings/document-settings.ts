@@ -338,7 +338,7 @@ export const SETTINGS_BOUNDS: Readonly<Record<string, SettingsBound>> = {
 // plusFrom is null when the rule names no second key.
 // Trap: a rule with index instead of from is index[by] * times.
 export const SETTINGS_DERIVED = {
-  'rulerFontSizePx': { index: 'fontSizeStepSizes', by: 'fontSizeStep', times: 1.5 },
+  'rulerFontSizePx': { index: 'fontSizeStepSizesPx', by: 'fontSizeStep', times: 1.5 },
   'rulerHeightPx': { from: 'rulerFontSizePx', times: 3, plus: 0, plusFrom: 'rulerLabelPadPx', plusTimes: 3 },
 } as const
 
@@ -349,16 +349,15 @@ export const SETTINGS_CONSTANTS: {
   readonly actualInitialWorkingDays: number
   readonly actualMinPx: number
   readonly actualOfPlan: number
-  readonly appHeaderMaxHeight: number
+  readonly appHeaderMaxHeightPx: number
   readonly arrowHeadOfSpan: number
   readonly assigneeLabelGapPx: number
   readonly basePlanHeightPx: number
   readonly canvasPaddingPx: number
-  readonly carryMaxDepth: number
   readonly chevronNotchOfHeight: number
   readonly chevronNotchOfWidth: number
   readonly commentBoxPadPx: number
-  readonly commentBoxWrapUnits: number
+  readonly commentBoxWrapWidthInHalfWidthChars: number
   readonly dependencyArrowLengthPx: number
   readonly dependencyArrowWidthPx: number
   readonly dependencyLagDefault: number
@@ -366,14 +365,14 @@ export const SETTINGS_CONSTANTS: {
   readonly dependencyLeadOutPx: number
   readonly dependencyWidthPx: number
   readonly dummyOpacity: number
-  readonly exportCanvas: {
+  readonly exportCanvasHeightCapPx: number
+  readonly exportCanvasSizePx: {
     readonly width: number
     readonly height: number
   }
-  readonly exportCanvasHeightCap: number
   readonly fontMinPx: number
   readonly fontOfActual: number
-  readonly fontSizeStepSizes: {
+  readonly fontSizeStepSizesPx: {
     readonly S: number
     readonly M: number
     readonly L: number
@@ -385,17 +384,18 @@ export const SETTINGS_CONSTANTS: {
     readonly off: number
   }
   readonly halfHourGridPxPerDay: number
+  readonly halfWidthCharWidthOfFont: number
   readonly iconHintDelayMs: number
   readonly importMaxBytes: number
   readonly importMaxDate: string
   readonly importMaxDepth: number
   readonly importMaxItems: number
   readonly importMinDate: string
-  readonly labelBaseline: number
-  readonly labelCoef: number
+  readonly keptUnknownElementMaxDepth: number
   readonly labelGapPx: number
   readonly labelHaloOfFont: number
   readonly labelPadPx: number
+  readonly labelTextBaselineShift: number
   readonly markerSizePx: number
   readonly markerStrokePx: number
   readonly maxGroupDepth: number
@@ -419,8 +419,8 @@ export const SETTINGS_CONSTANTS: {
   readonly resumeDashOnPx: number
   readonly resumeDashWidthPx: number
   readonly resumeHeadOfMarker: number
-  readonly resumeOpacityInvalid: number
-  readonly resumeScaleInvalid: number
+  readonly resumeOpacityUndecided: number
+  readonly resumeScaleUndecided: number
   readonly rulerLabelBottomPadPx: number
   readonly rulerLabelGapPx: number
   readonly rulerLabelPadPx: number
@@ -450,7 +450,7 @@ export const SETTINGS_CONSTANTS: {
   readonly thinArrowHeadLengthPx: number
   readonly thinFontScale: number
   readonly thinStrokeWidthPx: number
-  readonly truncateUnits: number
+  readonly truncateWidthInHalfWidthChars: number
   readonly watermarkOpacity: number
   readonly workingTimesPerDayMax: number
   readonly zoomMax: number
@@ -461,16 +461,15 @@ export const SETTINGS_CONSTANTS: {
   actualInitialWorkingDays: 1,
   actualMinPx: 16,
   actualOfPlan: 0.5715,
-  appHeaderMaxHeight: 56,
+  appHeaderMaxHeightPx: 56,
   arrowHeadOfSpan: 0.4,
   assigneeLabelGapPx: 14.4,
   basePlanHeightPx: 28,
   canvasPaddingPx: 10,
-  carryMaxDepth: 16,
   chevronNotchOfHeight: 0.45,
   chevronNotchOfWidth: 0.35,
   commentBoxPadPx: 3,
-  commentBoxWrapUnits: 128,
+  commentBoxWrapWidthInHalfWidthChars: 128,
   dependencyArrowLengthPx: 6.4,
   dependencyArrowWidthPx: 6.4,
   dependencyLagDefault: 0,
@@ -478,14 +477,14 @@ export const SETTINGS_CONSTANTS: {
   dependencyLeadOutPx: 4.8,
   dependencyWidthPx: 2.4,
   dummyOpacity: 0.20,
-  exportCanvas: {
+  exportCanvasHeightCapPx: 4096,
+  exportCanvasSizePx: {
     width: 1920,
     height: 1080,
   },
-  exportCanvasHeightCap: 4096,
   fontMinPx: 12,
   fontOfActual: 0.90,
-  fontSizeStepSizes: {
+  fontSizeStepSizesPx: {
     S: 12,
     M: 14,
     L: 16,
@@ -497,17 +496,18 @@ export const SETTINGS_CONSTANTS: {
     off: 3,
   },
   halfHourGridPxPerDay: 576,
+  halfWidthCharWidthOfFont: 0.62,
   iconHintDelayMs: 300,
   importMaxBytes: 32,
   importMaxDate: '2149-12-31',
   importMaxDepth: 64,
   importMaxItems: 20000,
   importMinDate: '1984-01-01',
-  labelBaseline: 0.35,
-  labelCoef: 0.62,
+  keptUnknownElementMaxDepth: 16,
   labelGapPx: 9.6,
   labelHaloOfFont: 0.3,
   labelPadPx: 9.6,
+  labelTextBaselineShift: 0.35,
   markerSizePx: 22.4,
   markerStrokePx: 1.3,
   maxGroupDepth: 5,
@@ -531,8 +531,8 @@ export const SETTINGS_CONSTANTS: {
   resumeDashOnPx: 3,
   resumeDashWidthPx: 1.92,
   resumeHeadOfMarker: 0.22,
-  resumeOpacityInvalid: 0.55,
-  resumeScaleInvalid: 0.7,
+  resumeOpacityUndecided: 0.55,
+  resumeScaleUndecided: 0.7,
   rulerLabelBottomPadPx: 3,
   rulerLabelGapPx: 2,
   rulerLabelPadPx: 2,
@@ -562,7 +562,7 @@ export const SETTINGS_CONSTANTS: {
   thinArrowHeadLengthPx: 5.6,
   thinFontScale: 0.85,
   thinStrokeWidthPx: 2.8,
-  truncateUnits: 48,
+  truncateWidthInHalfWidthChars: 48,
   watermarkOpacity: 0.05,
   workingTimesPerDayMax: 5,
   zoomMax: 240,

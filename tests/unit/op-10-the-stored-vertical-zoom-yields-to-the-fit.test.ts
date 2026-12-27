@@ -31,7 +31,7 @@ const ENVIRONMENT: ScreenEnvironment = {
   height: 700,
   appHeaderHeight: 56,
   scrollbarThickness: 8,
-  propertyPanelWidth: 0,
+  propertiesPanelWidthPx: 0,
 }
 
 const FRAME_ENVIRONMENT: FrameEnvironment = {

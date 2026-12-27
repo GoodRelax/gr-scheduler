@@ -163,7 +163,7 @@ describe(`UF-123 -- ${UF_123_EVERY_KIND}`, () => {
       storeGuideCursorMode: true,
       // Spec: DC-9
       storePlacedDualCursorClearingGuide: true,
-      storePropertyPanelWidth: true,
+      storePropertiesPanelWidthPx: true,
       storeScreenLanguage: true,
       storeThemePreference: true,
       tellFlowSurfaceClosed: true,

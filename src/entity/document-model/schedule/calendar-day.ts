@@ -55,7 +55,7 @@ function minuteOfTimeText(text: string, tail: RegExp): number | null {
 /** @purity pure */
 export function instantOf(text: StoredText): number | null {
   const read = dayWithTimeOf(dayOf(text), text)
-  return read === null ? null : serial(read.day) * MINUTES_PER_CALENDAR_DAY + (read.minute ?? 0)
+  return read === null ? null : daySerialOf(read.day) * MINUTES_PER_CALENDAR_DAY + (read.minute ?? 0)
 }
 
 interface DayWithTime {
@@ -163,26 +163,54 @@ export function finishSideDayOf(text: StoredText): CalendarDay | null {
 export function finishSideDayFrom(day: CalendarDay | null, text: StoredText): CalendarDay | null {
   const read = dayWithTimeOf(day, text)
   if (read === null || read.minute === undefined) return read?.day ?? null
-  return dayFromSerial(serial(read.day) - (read.minute > 0 ? 0 : 1))
+  return dayFromSerial(daySerialOf(read.day) - (read.minute > 0 ? 0 : 1))
 }
 
-// Spec: RV-1, RV-6, BL-2, FR-054, FR-158, IMPS-396, IMPS-397, IMPS-721
+// Why: startSideOf is the side a task's start text is read on, not where a bar or a line starts; a milestone's start side is a finish-side date-time (T-350 WT-5), so 00:00:00 closes the day before (IMPS-766).
+export type DateTimeSide = 'start' | 'finish'
+
+/** @purity pure */
+export function startSideOf(task: { readonly milestone?: boolean }): DateTimeSide {
+  return task.milestone === true ? 'finish' : 'start'
+}
+
+/** @purity pure */
+export function dayOnSideOf(text: StoredText, side: DateTimeSide): CalendarDay | null {
+  return side === 'start' ? dayOf(text) : finishSideDayOf(text)
+}
+
+/** @purity pure */
+export function startSideDayOf(task: { readonly milestone?: boolean }, text: StoredText): CalendarDay | null {
+  return dayOnSideOf(text, startSideOf(task))
+}
+
+// Spec: FR-054, IMPS-766
+/** @purity pure */
+export function planDaysOf(task: { readonly milestone?: boolean; readonly start?: StoredText; readonly finish?: StoredText }):
+  { readonly start: CalendarDay; readonly finish: CalendarDay } | null {
+  const start = startSideDayOf(task, task.start)
+  const finish = finishSideDayOf(task.finish)
+  return start === null || finish === null ? null : { start, finish }
+}
+
+// Spec: RV-1, RV-6, BL-2, FR-054, FR-158, IMPS-396, IMPS-397, IMPS-721, IMPS-766, WT-5
 /** @purity pure */
 export function edgeInstantOf(text: StoredText, side: 'start' | 'finish', instantAt: () => number | null,
-                              isTimeOfDayVisible: boolean, dayAt: (text: StoredText) => CalendarDay | null): number | null {
+                              isTimeOfDayVisible: boolean, dayAt: (text: StoredText) => CalendarDay | null,
+                              reading: DateTimeSide = side): number | null {
   if (isTimeOfDayVisible) return instantAt()
   if (side === 'start') {
-    const day = dayAt(text)
-    return day === null ? null : serial(day) * MINUTES_PER_CALENDAR_DAY
+    const day = reading === 'finish' ? finishSideDayFrom(dayAt(text), text) : dayAt(text)
+    return day === null ? null : daySerialOf(day) * MINUTES_PER_CALENDAR_DAY
   }
   const last = finishSideDayFrom(dayAt(text), text)
-  return last === null ? null : (serial(last) + 1) * MINUTES_PER_CALENDAR_DAY
+  return last === null ? null : (daySerialOf(last) + 1) * MINUTES_PER_CALENDAR_DAY
 }
 
 /** @purity pure */
 export function textOfInstant(instant: number): string {
   const day = dayOfInstant(instant)
-  const minute = instant - serial(day) * MINUTES_PER_CALENDAR_DAY
+  const minute = instant - daySerialOf(day) * MINUTES_PER_CALENDAR_DAY
   const pad = (n: number): string => String(n).padStart(2, '0')
   return textOfDayAt(day, `${pad(Math.floor(minute / MINUTES_PER_HOUR))}:${pad(minute % MINUTES_PER_HOUR)}:00`)
 }
@@ -250,13 +278,13 @@ function utcMillisecondsOf(year: number, monthIndex: number, day: number): numbe
 const MILLISECONDS_PER_UTC_DAY = 86_400_000
 
 /** @purity pure */
-export function serial(day: CalendarDay): number {
+export function daySerialOf(day: CalendarDay): number {
   return utcMillisecondsOf(day.year, day.month - 1, day.day) / MILLISECONDS_PER_UTC_DAY
 }
 
 /** @purity pure */
 export function calendarDaysBetween(from: CalendarDay, to: CalendarDay): number {
-  return serial(to) - serial(from)
+  return daySerialOf(to) - daySerialOf(from)
 }
 
 export interface CalendarSpan {

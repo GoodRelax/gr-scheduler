@@ -19,7 +19,7 @@ import { drawnPictureHoldOf, type PictureInputs } from '../../src/framework/sing
 const MEASURING = JSON.parse(readFileSync('tests/fixtures/measuring-document.json', 'utf8')) as Document
 const SCHEDULE = MEASURING.scheduleData
 const TASK_GROUP_IDS = (SCHEDULE.taskGroups ?? []).map((one) => one.id)
-const FULL_HD = { width: 1920, height: 1080, appHeaderHeight: 56, scrollbarThickness: 17, propertyPanelWidth: 0 }
+const FULL_HD = { width: 1920, height: 1080, appHeaderHeight: 56, scrollbarThickness: 17, propertiesPanelWidthPx: 0 }
 
 const placedAt = (leftEdgeDay: string, leftEdgeDayOffsetPercent: number, topAt: number, topEdgeTaskGroupOffsetPercent: number): DocumentSettings => ({
   ...MEASURING.documentSettings,

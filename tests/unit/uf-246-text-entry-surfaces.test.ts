@@ -24,7 +24,7 @@ function stepped(session: ScreenSession, ...events: readonly SessionEvent[]): { 
 }
 
 const surfaceOf = (session: ScreenSession): string | null =>
-  session.screen.currentOpenSurfaceState.kind === 'open' ? session.screen.currentOpenSurfaceState.surfaceName : null
+  session.screen.currentDialogDisplayState.kind === 'open' ? session.screen.currentDialogDisplayState.surfaceName : null
 
 const ev = (event: Record<string, unknown>): SessionEvent => event as unknown as SessionEvent
 

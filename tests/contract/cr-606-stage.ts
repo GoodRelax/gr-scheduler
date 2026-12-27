@@ -237,7 +237,7 @@ export const taskItem = (uid: number): ItemRef => ({ kind: 'task', uid })
 export const controlsOf = (panel: PropertiesPanel): readonly PropertyControl[] =>
   panel.fields.flatMap((field) => field.controls)
 
-const ENV: ScreenEnvironment = { width: 1000, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 }
+const ENV: ScreenEnvironment = { width: 1000, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertiesPanelWidthPx: 0 }
 
 export function contextOf(document: Document): InputContext {
   const settings = document.documentSettings as DocumentSettings

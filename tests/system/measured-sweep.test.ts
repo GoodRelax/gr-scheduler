@@ -633,7 +633,7 @@ async function readNotifications(page: Page): Promise<string[]> {
   )
 }
 
-// Why: the host's ground text, not fontSizeStepSizes, is what S-197, S-203, S-204 and S-210
+// Why: the host's ground text, not fontSizeStepSizesPx, is what S-197, S-203, S-204 and S-210
 // multiply; it is read off the root so a rule on body cannot become the baseline.
 /** @purity semi-pure-mutable */
 async function groundTextPx(page: Page): Promise<number> {

@@ -59,7 +59,7 @@ interface Standing {
 const sessionOf = (on: Standing): ScreenSession => {
   const empty = emptyScreenSession as unknown as Loose & { screen: Loose; notifications: Loose; selection: Loose; fieldEntry: Loose }
   const screen: Loose = { ...empty.screen }
-  if (on.surface === true) screen['currentOpenSurfaceState'] = { kind: 'open', surfaceName: 'Document Settings' }
+  if (on.surface === true) screen['currentDialogDisplayState'] = { kind: 'open', surfaceName: 'Document Settings' }
   if (on.dualCursor !== undefined) screen['currentDualCursorModeState'] = { kind: 'on', dualCursor: { cursorADate: '2026-03-02', cursorBDate: '2026-03-02' }, child: { kind: on.dualCursor } }
   const notifications = on.notification === true
     ? { ...empty.notifications, currentNotificationDisplayState: { kind: 'shown', standing: [{ reason: 'RS-15', affectedCount: null }] } }
@@ -134,7 +134,7 @@ const contextOf = (on: Standing = {}, options: RigOptions = {}) => {
 }
 
 const screenWith = (wiring: Loose): Loose => ({
-  surface: { readScreenPartAt: () => null, readFieldCommit: () => null, readFieldEditNotifications: () => [] },
+  surface: { readScreenPartAt: () => null, readFieldCommit: () => null, readFieldEditPhaseChanges: () => [] },
   language: 'en',
   ...wiring,
 })
@@ -299,7 +299,7 @@ describe('UF-236 the field and search-field focus', () => {
   it('IF-9: field edit notifications waiting on the screen are sent to the session before the context is gathered', () => {
     const notifications = [{ kind: 'began', row: 'PR-1' }, { kind: 'ended', row: 'PR-1' }]
     const screen = screenWith({
-      surface: { readScreenPartAt: () => null, readFieldCommit: () => null, readFieldEditNotifications: () => notifications },
+      surface: { readScreenPartAt: () => null, readFieldCommit: () => null, readFieldEditPhaseChanges: () => notifications },
     })
     const rig = rigOf({}, { screen })
 

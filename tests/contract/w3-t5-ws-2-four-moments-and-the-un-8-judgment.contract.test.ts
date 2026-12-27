@@ -15,7 +15,7 @@ import {
   type DocumentCommand,
   type HeldDocument,
   type SettingsLimits,
-  type WriteMoment,
+  type WriteReadiness,
 } from '../../src/use-case/apply-document-change/apply-document-change'
 import { SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
 import startupTemplate from '../../src/framework/single-html-shell/startup-template.json'
@@ -32,7 +32,7 @@ const WS_2_ONLY_THIS_ROW_JUDGES =
 const WS_2_UN_8_DURING_A_QUESTION = '上の `UN-8` だけから成る書き込みは、問いが立っている間も拒否しない'
 
 const ORDER: readonly {
-  readonly key: keyof WriteMoment
+  readonly key: keyof WriteReadiness
   readonly reason: string
   readonly rs: string
   readonly word: string
@@ -73,10 +73,10 @@ const RENAME = { type: kindOf('CM-105'), taskUid: FIRST_TASK_UID, set: { name: '
 
 const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupLanesWidthWithoutTaskGroupPanel: 982 }
 const HISTORY_LIMITS = { maxSteps: 50, maxTotalSizeBytes: 64 * 1024 * 1024 }
-const CALM: WriteMoment = { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false }
+const CALM: WriteReadiness = { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false }
 
 /** @purity non-pure */
-function write(commands: readonly DocumentCommand[], moment: WriteMoment): ApplyOutcome {
+function write(commands: readonly DocumentCommand[], moment: WriteReadiness): ApplyOutcome {
   let held: HeldDocument = { document: START, history: emptyHistory<ChangeStep>() }
   return applyDocumentChange(
     {
@@ -106,8 +106,8 @@ function refusalOf(outcome: ApplyOutcome): unknown {
 }
 
 /** @purity pure */
-function everyMoment(): readonly WriteMoment[] {
-  const all: WriteMoment[] = []
+function everyMoment(): readonly WriteReadiness[] {
+  const all: WriteReadiness[] = []
   for (let bits = 0; bits < 16; bits += 1) {
     all.push({
       isGestureInFlight: (bits & 1) !== 0,
@@ -120,7 +120,7 @@ function everyMoment(): readonly WriteMoment[] {
 }
 
 /** @purity pure */
-function describeMoment(moment: WriteMoment): string {
+function describeMoment(moment: WriteReadiness): string {
   const on = ORDER.filter((one) => moment[one.key]).map((one) => one.key)
   return on.length === 0 ? 'nothing standing' : on.join(' + ')
 }

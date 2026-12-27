@@ -16,7 +16,7 @@ import {
   dayFromSerial,
   dayOf,
   MINUTES_PER_CALENDAR_DAY,
-  serial,
+  daySerialOf,
   type CalendarDay,
 } from '../../document-model/schedule/schedule'
 import { drawnSettingsOf, rulerFontSizePxOf, type ScreenRegions } from '../screen-regions/screen-regions'
@@ -24,7 +24,7 @@ import type { RulerTier, LayoutInView } from './schedule-layout'
 
 /** @purity pure */
 export function serialOf(day: CalendarDay): number {
-  return serial(day)
+  return daySerialOf(day)
 }
 
 // Spec: FR-017, S-8, T-205, IMPS-706

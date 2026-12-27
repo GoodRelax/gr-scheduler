@@ -115,7 +115,7 @@ interface Line {
   readonly continuation?: { readonly dots: readonly Pt[]; readonly farUid: number } | null
 }
 
-const ENVIRONMENT = { width: 1600, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 }
+const ENVIRONMENT = { width: 1600, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertiesPanelWidthPx: 0 }
 const FRAME_ENVIRONMENT: FrameEnvironment = {
   width: ENVIRONMENT.width,
   height: ENVIRONMENT.height,

@@ -197,7 +197,7 @@ const sceneOn = (screen: Screen, themePreference: ExportScene['themePreference']
     height: screen.height,
     appHeaderHeight: screen.appHeaderHeight,
     scrollbarThickness: 8,
-    propertyPanelWidth: 0,
+    propertiesPanelWidthPx: 0,
   }
   return {
     svg: '<svg xmlns="http://www.w3.org/2000/svg"></svg>',

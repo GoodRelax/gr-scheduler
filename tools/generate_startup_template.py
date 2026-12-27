@@ -1144,7 +1144,7 @@ def settings_defaults():
     """
     flat = generated_object(SETTINGS_TS, 'SETTINGS_DEFAULTS')
     # ⚠️ SETTINGS_DEFAULTS is flat and spells a nested value with a dot
-    # ("fontSizeStepSizes.L"), while the GRS JSON schema wants the object. The
+    # ("fontSizeStepSizesPx.L"), while the GRS JSON schema wants the object. The
     # dot is the manuscript's own notation for one key inside another, so
     # rebuilding the nesting here is reading it, not reinterpreting it.
     # CR-723: a dotted key can nest more than once (tableViews.searchPanel.sort).
@@ -1181,7 +1181,7 @@ def ladder_depth(ratio):
     """TP-9: the deepest depth whose S-87/S-88 threshold the vertical ratio reaches (FR-018).
 
     Why: the same ladder schedule-layout reads (group-level-of-detail.ts,
-    groupDepthLimit): threshold(d) = base x ratio^(d - 2), from depth 2 up to
+    drawnTaskGroupDepthLimit): threshold(d) = base x ratio^(d - 2), from depth 2 up to
     the cap, and depth 1 is always drawn.
 
     @purity semi-pure-mutable

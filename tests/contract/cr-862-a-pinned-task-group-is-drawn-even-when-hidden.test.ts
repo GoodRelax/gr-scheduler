@@ -104,7 +104,7 @@ function documentOf(arranged: Arranged, schedule: Loose = {}): Loose {
   )
 }
 
-const ENVIRONMENT = { ...SCREEN, propertyPanelWidth: 0 }
+const ENVIRONMENT = { ...SCREEN, propertiesPanelWidthPx: 0 }
 
 function layoutOfDocument(doc: Loose, shown: readonly number[] | null = null): LayoutInView {
   const regions = regionsFromScreen(ENVIRONMENT as never, doc.documentSettings, (doc.scheduleData.taskGroups ?? []).length)

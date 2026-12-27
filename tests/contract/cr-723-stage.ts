@@ -14,7 +14,7 @@ import type {
 } from '../../src/entity/document-model/document-settings/document-settings'
 import type { EditHistory } from '../../src/entity/document-model/edit-history/edit-history'
 import { planDocumentChange } from '../../src/use-case/apply-document-change/document-change-plan'
-import type { ChangeStep, DocumentCommand, SettingsLimits, WriteMoment } from '../../src/use-case/apply-document-change/apply-document-change'
+import type { ChangeStep, DocumentCommand, SettingsLimits, WriteReadiness } from '../../src/use-case/apply-document-change/apply-document-change'
 import { undoEdit } from '../../src/use-case/undo-edit/undo-edit'
 import { redoEdit } from '../../src/use-case/redo-edit/redo-edit'
 import * as screenValues from '../../src/use-case/advance-screen-session/screen-values'
@@ -103,7 +103,7 @@ export const KEYS_OF: Readonly<Record<VisibilityTable, readonly string[]>> = {
   resourceListWindow: ['checkedResourceUids', 'columnFilters', 'columnSort', 'isScheduleFilteredByChecks', 'isUnassignedChecked'],
 }
 
-export interface TableVisibility {
+export interface TableRowVisibility {
   readonly isScheduleFilteredByChecks: boolean
   readonly checkedTaskUids: readonly number[]
   readonly checkedResourceUids: readonly number[]
@@ -111,18 +111,18 @@ export interface TableVisibility {
 }
 
 export interface TableView {
-  readonly visibility: TableVisibility
+  readonly visibility: TableRowVisibility
   readonly columnFilters: readonly ColumnFilter[]
   readonly columnSort: ColumnSort | null
 }
 
 // Spec: TV-2
-export const NONE_CHECKED: TableVisibility = { isScheduleFilteredByChecks: false, checkedTaskUids: [], checkedResourceUids: [], isUnassignedChecked: false }
+export const NONE_CHECKED: TableRowVisibility = { isScheduleFilteredByChecks: false, checkedTaskUids: [], checkedResourceUids: [], isUnassignedChecked: false }
 export const DEFAULT_VIEW: TableView = { visibility: NONE_CHECKED, columnFilters: [], columnSort: null }
 
 export const view = (part: Partial<TableView> = {}): TableView => ({ ...DEFAULT_VIEW, ...part })
 
-export const checked = (part: Partial<TableVisibility>): TableVisibility => ({ ...NONE_CHECKED, ...part })
+export const checked = (part: Partial<TableRowVisibility>): TableRowVisibility => ({ ...NONE_CHECKED, ...part })
 
 // Why: T-372 names a date filter's ends firstDay and lastDay (days), and a status column hides status keys.
 export const STATUS_FILTER: ColumnFilter = { type: 'values', column: 'progressStatus', hiddenValues: ['finished'], isBlankHidden: false }
@@ -239,7 +239,7 @@ export function viewsOf(document: Document): Readonly<Record<VisibilityTable, Ta
 }
 
 const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupLanesWidthWithoutTaskGroupPanel: 982 }
-export const CALM: WriteMoment = { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false }
+export const CALM: WriteReadiness = { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false }
 const HISTORY_LIMITS = { maxSteps: 50, maxTotalSizeBytes: 64 * 1024 * 1024 }
 export const EMPTY_HISTORY: EditHistory<ChangeStep> = { done: [], undone: [] }
 

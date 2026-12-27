@@ -555,7 +555,7 @@ describe(`CR-673 IF-9 "${IF_9_NOTIFICATIONS}"`, () => {
     const built = wire({ preference: 'light', hue: S_73_DEFAULT }, HEADER_HEIGHT)
     const surface = surfaceOf(built)
     expect('hasUnsettledTextEntry' in surface, 'the retired seam is gone').toBe(false)
-    expect(typeof surface.readFieldEditNotifications).toBe('function')
+    expect(typeof surface.readFieldEditPhaseChanges).toBe('function')
   })
 
   it('entering a field tells began with its row, leaving it tells ended with its row', () => {
@@ -563,7 +563,7 @@ describe(`CR-673 IF-9 "${IF_9_NOTIFICATIONS}"`, () => {
     const surface = surfaceOf(built)
     surface.showScreenView({ ...EMPTY_VIEW, propertiesPanel: PANEL })
     const read = (): readonly { kind: string; row: string }[] =>
-      (surface.readFieldEditNotifications?.() ?? []).map((one) => ({ kind: one.kind, row: one.row }))
+      (surface.readFieldEditPhaseChanges?.() ?? []).map((one) => ({ kind: one.kind, row: one.row }))
     expect(read(), 'nothing open yet').toEqual([])
     const control = descendants(oneByRole(built.root(), U_25)).find(
       (one) => (one.tagName === 'INPUT' || one.tagName === 'TEXTAREA') && one.getAttribute('data-field-row') === TYPED_ROW,

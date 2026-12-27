@@ -81,7 +81,7 @@ test('SCN-1 SCN-5 UC-001 place a task and set its period (FR-001 TC-6 TC-9, FR-0
     expect(shallowIsHigher).toBe(doc.documentSettings.taskPlacementDirection === 'topToBottom')
   })
 
-  await test.step('SCN-5 UC-001.OK: a name wider than truncateUnits is cut on screen only (FR-002, S-35)', async () => {
+  await test.step('SCN-5 UC-001.OK: a name wider than truncateWidthInHalfWidthChars is cut on screen only (FR-002, S-35)', async () => {
     const longName = 'An intentionally long task name that runs well past the forty-eight unit cap'
     await page.locator('[data-figure="task-' + firstUid + '-label"]').dblclick()
     await settle(page)

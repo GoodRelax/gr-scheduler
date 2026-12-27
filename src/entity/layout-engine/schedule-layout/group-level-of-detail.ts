@@ -32,7 +32,7 @@ export function keptInViewByShowMode(unfoldedTaskGroups: readonly TaskGroup[]): 
 // store the one Zoom to Fit picks (view-place.ts, fitZoom).
 // Why: with none stored, the depth the ratio reaches by the S-87/S-88 thresholds stands in; the frame draws a chosen one.
 /** @purity pure */
-export function groupDepthLimit(settings: DrawnSettings): number {
+export function drawnTaskGroupDepthLimit(settings: DrawnSettings): number {
   const stored = automaticallyShownDepthOf(settings)
   if (stored !== null) return Math.min(Math.max(1, Math.floor(stored)), settings.maxGroupDepth)
   const ratio = verticalZoomRatioOf(settings)

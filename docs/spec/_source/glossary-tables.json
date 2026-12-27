@@ -1182,7 +1182,7 @@
      "group": {
       "ja": "形状の縦幅"
      },
-     "name": "`{owned:shapeHeightOfEndpointSpan}`",
+     "name": "`{owned:shapeHeightOfDumbbell}`",
      "japanese": {
       "ja": "ダンベル"
      }
@@ -1272,7 +1272,7 @@
      "group": {
       "ja": "進捗ステータスマーク"
      },
-     "name": "`{written:resumeScaleInvalid}`",
+     "name": "`{written:resumeScaleUndecided}`",
      "japanese": {
       "ja": "再開日未定のときの縮小率"
      }
@@ -1322,7 +1322,7 @@
      "group": {
       "ja": "進捗ステータスマーク"
      },
-     "name": "`{written:resumeOpacityInvalid}`",
+     "name": "`{written:resumeOpacityUndecided}`",
      "japanese": {
       "ja": "再開日未定のときの濃さ"
      }
@@ -1342,7 +1342,7 @@
      "group": {
       "ja": "ラベル"
      },
-     "name": "`{written:labelCoef}`",
+     "name": "`{written:halfWidthCharWidthOfFont}`",
      "japanese": {
       "ja": "幅の概算係数"
      }
@@ -1412,7 +1412,7 @@
      "group": {
       "ja": "ラベル"
      },
-     "name": "`{written:labelBaseline}`",
+     "name": "`{written:labelTextBaselineShift}`",
      "japanese": {
       "ja": "ベースライン補正"
      }
@@ -1432,7 +1432,7 @@
      "group": {
       "ja": "ラベル"
      },
-     "name": "`{written:truncateUnits}`",
+     "name": "`{written:truncateWidthInHalfWidthChars}`",
      "japanese": {
       "ja": "打ち切り幅（半角換算）"
      }
@@ -1782,7 +1782,7 @@
      "group": {
       "ja": "画面の状態"
      },
-     "name": "`{written:propertyPanelWidth}` ⛔",
+     "name": "`{written:propertiesPanelWidthPx}` ⛔",
      "japanese": {
       "ja": "`Properties Panel` の幅"
      }
@@ -1982,7 +1982,7 @@
      "group": {
       "ja": "出力"
      },
-     "name": "`{written:exportCanvas}`",
+     "name": "`{written:exportCanvasSizePx}`",
      "japanese": {
       "ja": "SVG / PNG の出力サイズ"
      }
@@ -2122,7 +2122,7 @@
      "group": {
       "ja": "画面の寸法"
      },
-     "name": "`{written:appHeaderMaxHeight}`",
+     "name": "`{written:appHeaderMaxHeightPx}`",
      "japanese": {
       "ja": "`App Header` の高さの上限"
      }
@@ -2172,7 +2172,7 @@
      "group": {
       "ja": "文字サイズ"
      },
-     "name": "`{owned:fontSizeStepSizesS}` / `{owned:fontSizeStepSizesM}` / `{owned:fontSizeStepSizesL}`",
+     "name": "`{owned:fontSizeStepSizesPxS}` / `{owned:fontSizeStepSizesPxM}` / `{owned:fontSizeStepSizesPxL}`",
      "japanese": {
       "ja": "文字サイズの段（S / M / L）の px"
      }
@@ -2232,7 +2232,7 @@
      "group": {
       "ja": "注記"
      },
-     "name": "`{written:commentBoxWrapUnits}`",
+     "name": "`{written:commentBoxWrapWidthInHalfWidthChars}`",
      "japanese": {
       "ja": "コメントボックスの本文を折り返す単位数"
      }
@@ -2242,7 +2242,7 @@
      "group": {
       "ja": "保存と上限"
      },
-     "name": "`{written:carryMaxDepth}`",
+     "name": "`{written:keptUnknownElementMaxDepth}`",
      "japanese": {
       "ja": "解釈しない要素の入れ子の深さの上限"
      }
@@ -2252,7 +2252,7 @@
      "group": {
       "ja": "出力"
      },
-     "name": "`{written:exportCanvasHeightCap}`",
+     "name": "`{written:exportCanvasHeightCapPx}`",
      "japanese": {
       "ja": "エクスポートする絵の高さの上限"
      }

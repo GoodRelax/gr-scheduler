@@ -7,7 +7,7 @@ import type { ScreenRect } from '../../entity/layout-engine/screen-regions/scree
 import type { ScreenValues, SearchWindowSession } from '../../use-case/advance-screen-session/advance-screen-session'
 
 // Why: the kinds a shown window has are the generated ones of the search panel (the six windows share them), not a second list.
-export type WindowShown = Extract<ScreenValues['currentSearchWindowDisplayState'], { readonly kind: 'shown' }>['child']['kind']
+export type WindowSizeMode = Extract<ScreenValues['currentSearchWindowDisplayState'], { readonly kind: 'shown' }>['child']['kind']
 
 export type WindowPlace = Pick<SearchWindowSession, 'at' | 'size'>
 
@@ -120,7 +120,7 @@ export function windowPlaceOf(box: ScreenRect): WindowPlace {
 // Spec: WB-1, WB-2, WB-3
 /** @purity pure */
 export function windowBoxOf(
-  shown: WindowShown,
+  shown: WindowSizeMode,
   normalBox: ScreenRect,
   range: ScreenRect,
   titleHeight: number,

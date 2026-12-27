@@ -212,7 +212,7 @@ NOT_STORED_NAME_LABEL_WEIGHT         タスクとマイルストーンの名称�
 agentApiEnablingStateMachine         ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-296。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
 agentApiRelayLinkStateMachine        ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-296。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
 armModeStateMachine                  ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-280。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
-baseTimeZoneDraftStateMachine        ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-280。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
+scheduleDataTimeZoneDraftStateMachine        ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-280。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
 calendarDraftStateMachine            ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-280。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
 changeDeliveryStateMachine           ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-286。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
 confirmationStateMachine             ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-290。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
@@ -230,7 +230,7 @@ interactionRecordingStateMachine     ステートマシン（定義）の値。�
 landingMarkDisplayStateMachine       ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-280。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
 milestoneListDisplayStateMachine     ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-280。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
 notificationDisplayStateMachine            ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-286。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
-openSurfaceStateMachine              ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-280。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
+dialogDisplayStateMachine              ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-280。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
 paletteDisplayStateMachine           ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-280。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
 parentTaskLinksDisplayStateMachine   ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-280。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
 pointerPressStateMachine             ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-289。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）

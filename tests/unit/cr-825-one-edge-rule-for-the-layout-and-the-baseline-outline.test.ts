@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { dayOf, edgeInstantOf, MINUTES_PER_CALENDAR_DAY, serial } from '../../src/entity/document-model/schedule/schedule'
+import { dayOf, edgeInstantOf, MINUTES_PER_CALENDAR_DAY, daySerialOf } from '../../src/entity/document-model/schedule/schedule'
 
 const NOTE_HIDDEN =
   '表示しないときは丸 1 日の列で、開始の側はその日の始まり、終了の側は `finishSideDayFrom` の日の翌暦日の始まり —— `00:00` の終わりは前の日を閉じる（`FR-054`、`05-07-design.md` の 表 T-069 の `RV-1`・`RV-6`）。'
@@ -28,7 +28,7 @@ const HIDDEN_ROWS: ReadonlyArray<readonly [string, 'start' | 'finish', string, n
 function dayStartOf(text: string, calendarDaysAfter: number): number {
   const day = dayOf(text)
   if (day === null) throw new Error('fixed data must be readable: ' + text)
-  return serial(day) * MINUTES_PER_CALENDAR_DAY + calendarDaysAfter * MINUTES_PER_CALENDAR_DAY
+  return daySerialOf(day) * MINUTES_PER_CALENDAR_DAY + calendarDaysAfter * MINUTES_PER_CALENDAR_DAY
 }
 
 const neverCalled = (): number | null => {

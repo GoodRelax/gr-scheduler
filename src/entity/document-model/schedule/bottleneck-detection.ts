@@ -4,7 +4,7 @@
 // @purity    pure
 
 import { SETTINGS_CONSTANTS } from '../document-settings/document-settings'
-import { MINUTES_PER_CALENDAR_DAY, serial, type CalendarDay } from './calendar-day'
+import { MINUTES_PER_CALENDAR_DAY, daySerialOf, type CalendarDay } from './calendar-day'
 import {
   FINISH_TO_FINISH,
   FINISH_TO_START,
@@ -153,13 +153,13 @@ function remainingMinutesOf(facts: Facts, task: Task, actualStart: number, lengt
   return Math.max(facts.minutesPerDay, length - actualLength)
 }
 
-// Spec: BD-1, PS-4
+// Spec: BD-1, PS-4, WT-5
 // Why: the work up to the status date's instant is already in the actual, so the remaining minutes run from it.
 /** @purity pure */
 function startedFinishOf(facts: Facts, task: Task, actualStart: number, finish: number, length: number): number {
   const remaining = remainingMinutesOf(facts, task, actualStart, length)
   const projected = facts.walk(facts.statusInstant, remaining)
-  const resume = progressStatus(task) === 'suspendedWithResumeDate' ? facts.onSide(task.resume, 'start') : null
+  const resume = progressStatus(task) === 'suspendedWithResumeDate' ? facts.onSide(task.resume, startSideOf(task)) : null
   const resumed = resume !== null && resume > facts.statusInstant
     ? laterInstant(projected, facts.walk(resume, remaining)) : projected
   return laterInstant(finish, resumed)
@@ -178,7 +178,7 @@ function estimatedFinishOf(facts: Facts, task: Task, children: readonly Flow[],
   const actualStart = facts.onSide(task.actualStart, startSideOf(task))
   if (actualStart !== null) return startedFinishOf(facts, task, actualStart, finish, length)
   // Why: a task not started may start on the status date's own day (00:00), whose work is not in any actual yet.
-  const statusDayStart = serial(facts.statusDate) * MINUTES_PER_CALENDAR_DAY
+  const statusDayStart = daySerialOf(facts.statusDate) * MINUTES_PER_CALENDAR_DAY
   return facts.walk(laterInstant(earliestStart, statusDayStart), length)
 }
 
@@ -292,7 +292,7 @@ export function markerStatesOf(facts: Facts, unreliable: ReadonlySet<number>, bo
     const mark: DiagnosisMark | null = unreliable.has(task.uid) ? 'unreliable'
       : red.has(task.uid) ? 'bottleneck'
         : pink.has(task.uid) ? 'bottleneckPath'
-          : isDelayed(task, facts.statusDate, facts.ends.startDay) ? 'delay' : null
+          : isDelayed(task, facts.statusDate, facts.ends.day) ? 'delay' : null
     return mark === null ? [] : [{ taskUid: task.uid, diagnosisMark: mark }]
   })
 }

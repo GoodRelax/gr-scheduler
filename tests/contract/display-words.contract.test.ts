@@ -494,7 +494,7 @@ const surfaceRowOf = (surface: string): string => {
 
 const rootWithSurface = (surface: string | null): ScreenSession =>
   rootWith({
-    currentOpenSurfaceState: surface === null ? { kind: 'closed' } : { kind: 'open', surfaceName: surfaceRowOf(surface) },
+    currentDialogDisplayState: surface === null ? { kind: 'closed' } : { kind: 'open', surfaceName: surfaceRowOf(surface) },
   })
 
 interface Frame {
@@ -1351,7 +1351,7 @@ const T104 = specTable('T-104').rows.map((row) => ({
 }))
 
 // Why: the longest spelling the table holds wins: keys are dotted, and T-104 names some leaves
-// (`fontSizeStepSizes.S` is K-105) and some groups (`exportCanvas` is K-87).
+// (`fontSizeStepSizesPx.S` is K-105) and some groups (`exportCanvasSizePx` is K-87).
 const rowOfSettingsKey = (key: string): string | undefined => {
   const parts = key.split('.')
   for (let take = parts.length; take > 0; take -= 1) {
@@ -2268,7 +2268,7 @@ const colorControlOf = (view: ScreenView, holder: string, column: string) =>
 const BOX_FILL = (view: ScreenView) => colorControlOf(view, 'highlightBox', 'style.fill.color')
 const BOX_FRAME = (view: ScreenView) => colorControlOf(view, 'highlightBox', 'style.stroke.color')
 // Why: SCHEDULE's task holds a custom fill, so the custom entrance's tooltip names its value (CV-9).
-const TASK_FILL = (view: ScreenView) => colorControlOf(view, 'taskVisual', 'grs.style.fill.color')
+const TASK_FILL = (view: ScreenView) => colorControlOf(view, 'taskStyle', 'grs.style.fill.color')
 const CUSTOM_VALUE_SLOT = '{value}'
 const BETA_PALETTE_NAME: Readonly<Record<string, string>> = { dimgray: 'dimGray', lightgray: 'lightGray' }
 const TRANSPARENT_SPELLING = 'transparent'

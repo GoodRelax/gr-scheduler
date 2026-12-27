@@ -140,12 +140,12 @@ export function screenFrameFromRegions(
   }
 }
 
-export interface HorizontalWhole {
+export interface HorizontalScrollExtent {
   readonly fromContentX0: number
   readonly width: number
 }
 
-export interface VerticalWhole {
+export interface VerticalScrollExtent {
   readonly fromContentY0: number
   readonly height: number
 }
@@ -153,7 +153,7 @@ export interface VerticalWhole {
 // Spec: GR-21, FR-051
 // Why: the content and the view together: after a fit the view runs past the content by the margin (S-332).
 /** @purity pure */
-export function horizontalWholeOf(layout: LayoutInView, regions: ScreenRegions): HorizontalWhole {
+export function horizontalScrollExtentOf(layout: LayoutInView, regions: ScreenRegions): HorizontalScrollExtent {
   const area = regions.taskGroupLanes
   const contentX0 = layout.contentX0 ?? area.x
   const left = Math.min(contentX0, area.x)
@@ -164,7 +164,7 @@ export function horizontalWholeOf(layout: LayoutInView, regions: ScreenRegions):
 // Spec: GR-21, FR-051
 // Why: the same union as the horizontal whole: a view scrolled down to the last task group runs past the content.
 /** @purity pure */
-export function verticalWholeOf(layout: LayoutInView, regions: ScreenRegions): VerticalWhole {
+export function verticalScrollExtentOf(layout: LayoutInView, regions: ScreenRegions): VerticalScrollExtent {
   const { scrollTop, contentY0 } = scrollAreaAndContentTopsOf(layout, regions)
   const top = Math.min(contentY0, scrollTop)
   const bottom = Math.max(contentY0 + layout.contentHeight, scrollTop + visibleHeightOf(layout, regions))
@@ -188,7 +188,7 @@ function visibleHeightOf(layout: LayoutInView, regions: ScreenRegions): number {
 export function scrollExtentOf(
   layout: LayoutInView,
   regions: ScreenRegions,
-  whole: { readonly horizontal: HorizontalWhole; readonly vertical: VerticalWhole },
+  whole: { readonly horizontal: HorizontalScrollExtent; readonly vertical: VerticalScrollExtent },
 ): ScreenViewReadings['scrollExtent'] {
   const contentX0 = layout.contentX0 ?? regions.taskGroupLanes.x
   const { scrollTop, contentY0 } = scrollAreaAndContentTopsOf(layout, regions)

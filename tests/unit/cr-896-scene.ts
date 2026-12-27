@@ -10,7 +10,7 @@ import { regionsFromScreen, type ScreenRegions } from '../../src/entity/layout-e
 import { documentLayoutOf } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 
 const MEASURING = JSON.parse(readFileSync('tests/fixtures/measuring-document.json', 'utf8')) as Document
-export const FULL_HD = { width: 1920, height: 1080, appHeaderHeight: 56, scrollbarThickness: 17, propertyPanelWidth: 0 }
+export const FULL_HD = { width: 1920, height: 1080, appHeaderHeight: 56, scrollbarThickness: 17, propertiesPanelWidthPx: 0 }
 
 const groupIdAt = (at: number): string => MEASURING.scheduleData.taskGroups?.[at]?.id ?? ''
 

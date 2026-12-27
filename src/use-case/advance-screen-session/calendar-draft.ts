@@ -12,7 +12,7 @@ import {
   isNonRecurringException,
   isSameDay,
   isSameWorkingTimeSet,
-  serial,
+  daySerialOf,
   textOfDay,
   workingCalendarOf,
   workingTimeSetOf,
@@ -324,7 +324,7 @@ function exceptionDaysOf(exception: Exception, ordinal: number): ExceptionDays |
   const from = dayOf(exception.fromDate)
   if (from === null || !isNonRecurringException(exception)) return null
   const to = dayOf(exception.toDate) ?? from
-  return { ordinal, from: serial(from), to: serial(to) }
+  return { ordinal, from: daySerialOf(from), to: daySerialOf(to) }
 }
 
 // Spec: WC-10

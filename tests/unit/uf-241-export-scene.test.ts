@@ -102,7 +102,7 @@ const rigOf = (options: RigOptions = {}): Rig => {
     frameValues,
     owedOnNextFrame: owedOnNextFrameHoldOf(),
     shownTooltipAndNotifications: shownTooltipAndNotificationsHoldOf(),
-    pointerPress: { previewDocument: () => null, heldPropertyPanelWidth: () => null, pressed: () => null },
+    pointerPress: { previewDocument: () => null, heldPropertiesPanelWidthPx: () => null, pressed: () => null },
     underPointer: {
       hintHolder: () => null, grab: () => null, pointerAt: () => null, iconUnderPointer: () => null, part: () => null, iconRow: () => null,
     },
@@ -227,7 +227,7 @@ describe('exportScene: the stack safety cap stop is told by value', () => {
 describe('exportScene with a fixed span: the span picture no window, zoom or screen state changes', () => {
   it('IX-13: the span picture is laid out at the S-81 width, not the width of the window', () => {
     const regions: ScreenRegions = sceneOfRig(rigOf({ document: FIXED_SPAN_DOCUMENT })).regions
-    expect(regions.appHeader.width).toBe(SETTINGS_CONSTANTS.exportCanvas.width)
+    expect(regions.appHeader.width).toBe(SETTINGS_CONSTANTS.exportCanvasSizePx.width)
   })
 
   it('IX-12: the same document gives the same span picture in another window size and at another held zoom', () => {
@@ -293,7 +293,7 @@ describe('exportScene with a fixed span: no reading of the screen enters the spa
   it('CR-929 case 1, S-656: the Task Group Lanes end S-56 and the S-656 strip short of the S-81 width, whatever bar the screen measured', () => {
     for (const scrollbarThickness of MEASURED_BARS) {
       const lanes = sceneOfRig(rigOf({ document: FIXED_SPAN_DOCUMENT, environment: { ...SETTLED, scrollbarThickness } })).regions.taskGroupLanes
-      expect(lanes.x + lanes.width).toBe(SETTINGS_CONSTANTS.exportCanvas.width - S_56 - S_656)
+      expect(lanes.x + lanes.width).toBe(SETTINGS_CONSTANTS.exportCanvasSizePx.width - S_56 - S_656)
     }
   })
 

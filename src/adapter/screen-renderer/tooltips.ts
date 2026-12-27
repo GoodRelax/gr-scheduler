@@ -9,11 +9,12 @@ import {
 } from '../../entity/document-model/document-settings/document-settings'
 import {
   calendarSpanOf,
-  dayOf,
+  dayOnSideOf,
+  finishSideDayOf,
   dayOfInstant,
   instantOf,
   MINUTES_PER_CALENDAR_DAY,
-  serial,
+  daySerialOf,
   shownInstantReader,
   startSideOf,
   taskByUid,
@@ -21,7 +22,7 @@ import {
   type BaselineTask,
   type CalendarDay,
   type DateTimeSide,
-  type InstantOnSide,
+  type ReadInstantOnSide,
   type ScheduleData,
   type Task,
 } from '../../entity/document-model/schedule/schedule'
@@ -134,7 +135,7 @@ const WEEKDAY_OF_SERIAL_ZERO = 4
 // Spec: TL-11, CU-3
 /** @purity pure */
 function weekdayWordOf(day: CalendarDay, language: DisplayLanguage): string {
-  const weekday = (((serial(day) + WEEKDAY_OF_SERIAL_ZERO) % DAYS_PER_WEEK) + DAYS_PER_WEEK) % DAYS_PER_WEEK
+  const weekday = (((daySerialOf(day) + WEEKDAY_OF_SERIAL_ZERO) % DAYS_PER_WEEK) + DAYS_PER_WEEK) % DAYS_PER_WEEK
   return rulerWeekdayWords(language)[weekday] ?? ''
 }
 
@@ -165,7 +166,7 @@ export function cursorDateText(day: CalendarDay, language: DisplayLanguage): str
 
 interface HintContext {
   readonly assigneeNames: readonly string[]
-  readonly shown: InstantOnSide | null
+  readonly shown: ReadInstantOnSide | null
 }
 
 interface HintDay {
@@ -191,7 +192,7 @@ function hintDayText(at: HintDay, context: HintContext, language: DisplayLanguag
 /** @purity pure */
 function hintDayOf(stored: string | null | undefined, side: DateTimeSide): HintDay | null {
   const text = stored ?? null
-  const day = dayOf(text)
+  const day = dayOnSideOf(text, side)
   return day === null || text === null ? null : { day, text, side }
 }
 
@@ -556,7 +557,7 @@ function hintShownOf(
   if (task === null) return null
   if (holder.kind === 'deadline') return textOnly(deadlineHint(task, schedule, language, times))
   // Trap: read through ?. and ??: views built from a partial schedule carry no project or no statusDate (FR-046: no line).
-  const statusDate = dayOf(schedule.project?.statusDate ?? null)
+  const statusDate = finishSideDayOf(schedule.project?.statusDate ?? null)
   const stateWord = taskStateWordOf(task, statusDate, diagnosed?.get(task.uid), language)
   const facts = { late: lateRow(task, schedule, statusDate, language), stateWord }
   const rows = taskHintRows(task, hintContextOf(schedule, task.uid, times), language, facts)

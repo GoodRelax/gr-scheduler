@@ -85,7 +85,7 @@ export {
   searchWindowWithTableViewsCleared,
 } from './search-window'
 export { DEFAULT_WINDOW_PLACE, windowBoxAfterGrab, windowBoxOf, windowEdgeAt, windowNormalBoxOf, windowPlaceOf } from './window-box'
-export type { WindowPlace, WindowShown } from './window-box'
+export type { WindowPlace, WindowSizeMode } from './window-box'
 export { delayFixBackupFileNameOf, delayFixLogFileNameOf, exportFileNameOf, UNTITLED_DOCUMENT_TITLE } from './open-modals'
 export type { SearchFilterChange, SearchWindowShown, SearchWindowView } from './search-window'
 export { filteredSearchRows, storedColumnOf, taskSearchColumnHeadings } from './search-table-filters'
@@ -139,8 +139,8 @@ export type { DelayFixTelling } from './delay-fix-tables'
 
 export { onScreenTaskGroupBoxesOf, taskGroupTitleFontPxOf }
 import { screenFrameFromRegions } from './screen-frame'
-export { horizontalWholeOf, scrollExtentOf, verticalWholeOf } from './screen-frame'
-export type { HorizontalWhole, VerticalWhole } from './screen-frame'
+export { horizontalScrollExtentOf, scrollExtentOf, verticalScrollExtentOf } from './screen-frame'
+export type { HorizontalScrollExtent, VerticalScrollExtent } from './screen-frame'
 export { achromatic, colorOf, isScheduleColorRow } from '../svg-renderer/svg-renderer'
 import { dualCursorReadoutOf, guideCursorLabelOf, tooltipsFromScreenView } from './tooltips'
 export { DELAY_DIAGNOSIS_REPORT_SURFACE, DISPLAYED_WINDOWS, DISPLAY_OF, PROPERTIES_PANEL_SURFACE, RESOURCE_LIST_SURFACE, SEARCH_WINDOW_SURFACE, displayEventsBetween, grabbedShown, grabbedWindowBox,
@@ -148,7 +148,7 @@ export { DELAY_DIAGNOSIS_REPORT_SURFACE, DISPLAYED_WINDOWS, DISPLAY_OF, PROPERTI
  withFrontTableWindowSettled, withHolidaySettings, withTableWindowRaised, withTableWindows } from './tool-window-arrangement'
 export type { Handed, HeldPlaces, ToolWindow, WindowPlaces } from './tool-window-arrangement'
 
-export type { FieldCommit, FieldEditNotification, ScreenPart, ScreenSurface } from './screen-surface'
+export type { FieldCommit, FieldEditPhaseChange, ScreenPart, ScreenSurface } from './screen-surface'
 export type { WindowName } from '../../use-case/advance-screen-session/advance-screen-session'
 
 export type IconId = string
@@ -400,7 +400,7 @@ export type PropertyFieldKey =
       readonly column: PropertyFieldColumn
     }
   | {
-      readonly holder: 'taskVisual'
+      readonly holder: 'taskStyle'
       readonly uid: number
       readonly column: PropertyFieldColumn
     }
@@ -448,7 +448,7 @@ export type PropertyFieldKey =
       readonly column: 'newStartDate' | 'entry'
     }
   | {
-      readonly holder: 'baseTimeZoneDraft'
+      readonly holder: 'scheduleDataTimeZoneDraft'
       readonly column: 'chosenRegion' | 'keepGlobalTime' | 'keepLocalTime' | 'cancel'
     }
   | {

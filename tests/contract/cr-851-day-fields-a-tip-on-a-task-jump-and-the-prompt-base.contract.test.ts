@@ -97,7 +97,7 @@ function stageOf(document: Document, screen: FrameEnvironment = SMALL_SCREEN): S
   const surface = {
     showScreenView: () => undefined,
     readFieldCommit: () => null,
-    readFieldEditNotifications: () => [],
+    readFieldEditPhaseChanges: () => [],
     readScreenPartAt: () => drawnPart,
   } as unknown as ScreenSurface
   const store = {

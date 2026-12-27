@@ -176,11 +176,11 @@ const s236 = (id: string, theme: '明るいテーマ' | '暗いテーマ', hue: 
 const SETTINGS = { ...SETTINGS_DEFAULTS } as unknown as DocumentSettings
 
 const ENV: ScreenEnvironment = {
-  width: SETTINGS_CONSTANTS.exportCanvas.width,
+  width: SETTINGS_CONSTANTS.exportCanvasSizePx.width,
   height: 800,
   appHeaderHeight: 56,
   scrollbarThickness: 8,
-  propertyPanelWidth: 0,
+  propertiesPanelWidthPx: 0,
 }
 
 const REGIONS = regionsFromScreen(ENV, SETTINGS, 0)

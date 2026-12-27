@@ -9,7 +9,7 @@ import {
   MINUTES_PER_CALENDAR_DAY,
   compareDays,
   dayOf,
-  serial,
+  daySerialOf,
   textOfInstant,
   type CalendarDay,
   type StoredText,
@@ -40,7 +40,7 @@ import {
   workingCalendarReaderOf,
   workingSpansReader,
   type DateTimeSide,
-  type InstantOnSide,
+  type ReadInstantOnSide,
   type MinuteSpan,
   type WorkingCalendar,
   type WorkingCalendarReader,
@@ -227,12 +227,11 @@ export type WorkingTimeWalk = (from: number, minutes: number) => number
 export interface Facts extends Structure {
   readonly calendar: WorkingCalendar
   readonly reader: WorkingCalendarReader
-  readonly onSide: InstantOnSide
+  readonly onSide: ReadInstantOnSide
   readonly walk: WorkingTimeWalk
   readonly minutesPerDay: number
+  // Why: the status date is a finish-side column (WT-4, IMPS-766), read as the day it ends, as the hint and the search read it.
   readonly statusDate: CalendarDay
-  // Why: the day VS-5, VO-1 and VO-2 compare by (FR-054, WT-4); the delay days still count from statusDate.
-  readonly statusDayOnSide: CalendarDay
   readonly statusInstant: number
   readonly explicitChildrenOf: ReadonlyMap<number, readonly Task[]>
   readonly childrenOf: ReadonlyMap<number, readonly Task[]>
@@ -308,7 +307,6 @@ export function sameDay(a: CalendarDay | null, b: CalendarDay | null): boolean {
 
 export interface EndsReader {
   readonly day: (text: StoredText, side: DateTimeSide) => CalendarDay | null
-  readonly startDay: (text: StoredText) => CalendarDay | null
   readonly planned: (task: Task) => Ends
   readonly actual: (task: Task) => Ends
 }
@@ -320,7 +318,6 @@ export function endsReaderOf(day: EndsReader['day']): EndsReader {
   const planned = new Map<Task, Ends>()
   return {
     day,
-    startDay: (text) => day(text, 'start'),
     /** @purity non-pure */
     planned: (task) => {
       const held = planned.get(task) ?? { start: day(task.start, startSideOf(task)), finish: day(task.finish, 'finish') }
@@ -499,7 +496,7 @@ export function lagMinutesOf(dependency: PredecessorLink): number | null {
 function acceptedSerialOf(text: string): number {
   const day = dayOf(text)
   if (day === null) throw new Error(`table T-214: ${text} is not a day`)
-  return serial(day)
+  return daySerialOf(day)
 }
 
 const ACCEPTED_SERIALS = {
@@ -556,7 +553,7 @@ function achievedOn(milestone: Task, links: readonly Link[], structure: Structur
   if (milestone.milestone !== true || milestone.actualFinish !== undefined || links.length === 0) return null
   const predecessors = links.map((link) => structure.byUid.get(link.predecessorUid))
   if (!predecessors.every((task) => task !== undefined && isFinished(task))) return null
-  return extremeText(predecessors.map((task) => task?.actualFinish ?? null), true, structure.ends.startDay)
+  return extremeText(predecessors.map((task) => task?.actualFinish ?? null), true, (text) => structure.ends.day(text, 'finish'))
 }
 
 /** @purity pure */
@@ -608,8 +605,7 @@ function factsOf(schedule: ScheduleData, calendar: WorkingCalendar, reader: Work
   const project = projectOf(schedule)
   const minutesPerDay = minutesPerWorkingDayOf(project)
   // Why: the status date is a finish-side column (WT-4); one whose time cannot be read is read at the start of its day.
-  const statusInstant = reader.onSide(project.statusDate, 'finish') ?? serial(statusDate) * MINUTES_PER_CALENDAR_DAY
-  const statusDayOnSide = reader.dayOnSide(project.statusDate, 'finish') ?? statusDate
+  const statusInstant = reader.onSide(project.statusDate, 'finish') ?? daySerialOf(statusDate) * MINUTES_PER_CALENDAR_DAY
   const { tasks, byUid, parentOf } = structure
   const explicitChildrenOf = groupBy(tasks, (task) => task.parentTaskUid ?? undefined)
   const childrenOf = groupBy(tasks, (task) => parentOf.get(task.uid))
@@ -628,7 +624,7 @@ function factsOf(schedule: ScheduleData, calendar: WorkingCalendar, reader: Work
   const successorsOf = successorMapOf(tasks.flatMap((task) => (linksOf.get(task.uid) ?? [])
     .map((link) => ({ from: link.predecessorUid, to: task.uid }))))
   return {
-    ...structure, calendar, reader, onSide: reader.onSide, walk: workingTimeWalkOf(calendar, reader.spansAt), minutesPerDay, statusDate, statusDayOnSide,
+    ...structure, calendar, reader, onSide: reader.onSide, walk: workingTimeWalkOf(calendar, reader.spansAt), minutesPerDay, statusDate,
     statusInstant, explicitChildrenOf, childrenOf, linksOf, successorsOf, finishToStartPredecessorsOf, achievedOnOf,
     originUids: originUidsOf(schedule, structure, linksOf),
   }
@@ -730,8 +726,8 @@ function estimatedFinishTextsOf(flows: ReadonlyMap<number, Flow>, undiagnosable:
 function lateDaysOf(facts: Facts): readonly TaskDelay[] {
   return facts.tasks.flatMap(/** @purity pure */ (task): TaskDelay[] => {
     const start = delayStart(task)
-    if (start === null || !isDelayed(task, facts.statusDate, facts.ends.startDay)) return []
-    return [{ taskUid: task.uid, progressStatus: start.progressStatus, delayWorkingDays: delayWorkingDays(facts.calendar, task, facts.statusDate, facts.reader.workingDaysBetween, facts.ends.startDay) }]
+    if (start === null || !isDelayed(task, facts.statusDate, facts.ends.day)) return []
+    return [{ taskUid: task.uid, progressStatus: start.progressStatus, delayWorkingDays: delayWorkingDays(facts.calendar, task, facts.statusDate, facts.reader.workingDaysBetween, facts.ends.day) }]
   })
 }
 
@@ -750,7 +746,7 @@ export function diagnoseDelay(document: DiagnosedDocument, calendar: WorkingCale
   const project = projectOf(document.scheduleData)
   // Why: one reader per diagnosis, never held between two (IMPS-2071): a document replaced in between reads afresh.
   const reader = workingCalendarReaderOf(calendar)
-  const statusDate = reader.dayOnSide(project.statusDate, 'start')
+  const statusDate = reader.dayOnSide(project.statusDate, 'finish')
   if (statusDate === null) return emptyReport(project.statusDate ?? null)
   const facts = factsOf(document.scheduleData, calendar, reader, statusDate)
   const contradictions = contradictionsOf(facts)
@@ -804,7 +800,7 @@ export function parentCandidatesOf(document: DiagnosedDocument, taskUid: number)
 // Why: read off the same derivation the report uses, so the arrows and the diagnosis never disagree on a parent.
 // Why: onlyTaskUid answers one Task (PTL-15), so a panel showing one child does not order every undecided child's candidates.
 /** @purity pure */
-export function parentTaskResolutionsOf(document: DiagnosedDocument, onlyTaskUid?: number): ReadonlyMap<number, ParentTaskResolution> {
+export function statedOrDerivedParentsOf(document: DiagnosedDocument, onlyTaskUid?: number): ReadonlyMap<number, ParentTaskResolution> {
   const { tasks, byUid, derivations } = structureOf(document.scheduleData)
   const resolutions = new Map<number, ParentTaskResolution>()
   for (const task of onlyTaskUid === undefined ? tasks : tasks.filter((one) => one.uid === onlyTaskUid)) {

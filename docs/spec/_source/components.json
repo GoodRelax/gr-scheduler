@@ -1283,7 +1283,7 @@
    "target": "ApplyDocumentChange",
    "arrow": "dependency",
    "label": "one write",
-   "description": "hands over each operation, replaces the whole document, and reads the refusal and write-moment types it answers with"
+   "description": "hands over each operation, replaces the whole document, and reads the refusal and write-readiness types it answers with"
   },
   {
    "source": "SingleHtmlShell",

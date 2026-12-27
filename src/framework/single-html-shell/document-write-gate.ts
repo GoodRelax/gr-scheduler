@@ -20,11 +20,11 @@ import {
   type DocumentCommand,
   type DocumentHolder,
   type HeldDocument,
-  type PlanRefusal,
+  type ChangeRefusal,
   type ReplacementCall,
   type ReplacementRefusal,
   type ReplaceOutcome,
-  type WriteMoment,
+  type WriteReadiness,
 } from '../../use-case/apply-document-change/apply-document-change'
 import { listsOf, type SettingsLimits } from '../../use-case/edit-document/edit-document'
 import {
@@ -42,7 +42,7 @@ import {
 import { notifyChangeWatchers } from '../../use-case/notify-change-watchers/notify-change-watchers'
 import { documentStampedAt } from '../../use-case/save-document/save-document'
 import { DEFAULT_TASK_GROUP_NAME } from '../../adapter/screen-renderer/screen-renderer'
-import { drainFieldEditNotifications, noteChoiceMoved } from './field-entry'
+import { drainFieldEditPhaseChanges, noteChoiceMoved } from './field-entry'
 import { readInstantOfWrite } from './clock-readers'
 import { showDelayDiagnosis } from './delay-diagnosis-hold'
 import { scrollPlaceOf, zoomStepAndBounds, type ScrollPlace } from './view-place'
@@ -191,7 +191,7 @@ export function changeAudienceOf(partsOf: () => FrameLoopParts, changeWatchers: 
 }
 
 /** @purity non-pure */
-function raiseWriteRefusal(hands: Pick<FrameLoopHands, 'raiseNotification'>, refusal: PlanRefusal | ReplacementRefusal): void {
+function raiseWriteRefusal(hands: Pick<FrameLoopHands, 'raiseNotification'>, refusal: ChangeRefusal | ReplacementRefusal): void {
   const reason = reasonOfWriteRefusal(refusal)
   if (reason === null) return
   hands.raiseNotification(reason, null)
@@ -225,8 +225,8 @@ export function pruneChoiceTo(hands: Pick<FrameLoopHands, 'readSession' | 'sendT
 
 // Spec: WS-2, AG-9
 /** @purity non-pure */
-function collectWriteMoment(hands: Pick<FrameLoopHands, 'readSession' | 'readValues' | 'screen' | 'sendToSession'>, isSettlingFieldCommit = false): WriteMoment {
-  if (!isSettlingFieldCommit) drainFieldEditNotifications(hands, hands.readValues())
+function collectWriteReadiness(hands: Pick<FrameLoopHands, 'readSession' | 'readValues' | 'screen' | 'sendToSession'>, isSettlingFieldCommit = false): WriteReadiness {
+  if (!isSettlingFieldCommit) drainFieldEditPhaseChanges(hands, hands.readValues())
   const session = hands.readSession()
   return {
     isGestureInFlight: isChangingDocumentIn(session),
@@ -250,7 +250,7 @@ export function writeDocument(
     {
       commands,
       expectedStamp: parts.readHeld().document.documentStamp,
-      moment: collectWriteMoment(parts, isSettlingFieldCommit),
+      moment: collectWriteReadiness(parts, isSettlingFieldCommit),
       historyLimits: HISTORY_LIMITS,
       settingsLimits,
       defaultTaskGroupName: DEFAULT_TASK_GROUP_NAME,
@@ -299,7 +299,7 @@ export function replaceHeldDocumentAt(
   const outcome = replaceDocument(
     {
       expectedStamp,
-      moment: collectWriteMoment(parts),
+      moment: collectWriteReadiness(parts),
       call,
       defaultTaskGroupName: DEFAULT_TASK_GROUP_NAME,
       newTaskGroupId: crypto.randomUUID(),

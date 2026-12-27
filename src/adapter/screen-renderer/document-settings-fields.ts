@@ -18,7 +18,7 @@ import {
   workingCalendarOf,
   workingDayShiftOf,
   type CalendarDay,
-  type InstantOnSide,
+  type ReadInstantOnSide,
   type ScheduleData,
 } from '../../entity/document-model/schedule/schedule'
 import type { ScreenSession } from '../../use-case/advance-screen-session/advance-screen-session'
@@ -95,7 +95,7 @@ export function themeHueField(hue: ThemeHueName, isDarkTheme: boolean, isMonochr
         swatches: themeHueRoster.map((one) => colorOf(THEME_HUE_SWATCH_ROW, one.hue, isDarkTheme, isMonochrome)),
         min: null,
         max: null,
-        widthInFontSizes: widthOf(text, words, SETTINGS_CONSTANTS.labelCoef),
+        widthInFontSizes: widthOf(text, words, SETTINGS_CONSTANTS.halfWidthCharWidthOfFont),
       },
     ],
   }
@@ -124,7 +124,7 @@ export function parentTaskProgressToleranceField(workingDays: number, language: 
     text,
     isEditable: true,
     unit: PROPERTY_FIELD_WORDS.get(WORKING_DAYS_UNIT_PART)?.[language] ?? NO_ENTRY_WORDS,
-    controls: [settingsControl(PARENT_TASK_PROGRESS_TOLERANCE_KEY, 'number', text, widthOf(text, null, SETTINGS_CONSTANTS.labelCoef))],
+    controls: [settingsControl(PARENT_TASK_PROGRESS_TOLERANCE_KEY, 'number', text, widthOf(text, null, SETTINGS_CONSTANTS.halfWidthCharWidthOfFont))],
   }
 }
 
@@ -139,7 +139,7 @@ export function fitSpanField(settings: DocumentSettings, language: DisplayLangua
   const [startColumn] = FIT_SPAN_COLUMNS
   const range = settings.fitDayRange
   const days = range?.type === 'fixed' ? [range.firstDay, range.lastDay] : []
-  const texts = FIT_SPAN_COLUMNS.map((_column, at) => textOfDateColumn(days[at]))
+  const texts = FIT_SPAN_COLUMNS.map((_column, at) => textOfDateColumn(days[at], 'start'))
   return {
     row: settingsWordOf(startColumn)?.specTableRowId ?? startColumn,
     ...settingsNamed(startColumn, language),
@@ -221,7 +221,7 @@ export function shownSpanField(settings: DocumentSettings, readings: ScreenViewR
     readout: shownSpanReadoutOf(readings, language),
     controls: [
       {
-        ...settingsControl({ holder: 'documentSettings', column: 'fitSpanStart' }, 'text', FIT_SPAN_COPY_TEXT, widthOf(word, null, SETTINGS_CONSTANTS.labelCoef)),
+        ...settingsControl({ holder: 'documentSettings', column: 'fitSpanStart' }, 'text', FIT_SPAN_COPY_TEXT, widthOf(word, null, SETTINGS_CONSTANTS.halfWidthCharWidthOfFont)),
         press: word,
         ...(isFitSpanFixedIn(settings) ? {} : DISABLED_UNLESS_FIXED),
       },
@@ -242,7 +242,7 @@ export function taskGroupPanelWidthField(settings: DocumentSettings, language: D
     unit: fieldWord(TASK_GROUP_TITLE_WIDTH_WORDS, 'unit', language),
     controls: [
       {
-        ...settingsControl({ holder: 'documentSettings', column }, 'number', text, widthOf(text, null, SETTINGS_CONSTANTS.labelCoef)),
+        ...settingsControl({ holder: 'documentSettings', column }, 'number', text, widthOf(text, null, SETTINGS_CONSTANTS.halfWidthCharWidthOfFont)),
         ...(settings.isTaskGroupPanelWidthFixed ? {} : DISABLED_UNLESS_FIXED),
       },
     ],
@@ -275,8 +275,8 @@ const STATUS_DATE_ENTRY: IconId = 'IC-44'
 // Why: named by IC-44's own words (FR-046), so the field and the palette entry say the same thing.
 // With time of day shown it is a date-and-time entry like a Task's (TX-3), read on the finish side (WT-4).
 /** @purity pure */
-export function statusDateField(statusDate: string | undefined, language: DisplayLanguage, inTime: InstantOnSide | null): PropertyField {
-  const text = inTime === null ? textOfDateColumn(statusDate) : textOfDateTimeColumn(statusDate, 'finish', inTime)
+export function statusDateField(statusDate: string | undefined, language: DisplayLanguage, inTime: ReadInstantOnSide | null): PropertyField {
+  const text = inTime === null ? textOfDateColumn(statusDate, 'finish') : textOfDateTimeColumn(statusDate, 'finish', inTime)
   const control = settingsControl(STATUS_DATE_KEY, 'date', text, dateEntryWidthOf(false))
   return {
     row: STATUS_DATE_ENTRY,
@@ -309,8 +309,8 @@ function documentInfoNamed(row: string, language: DisplayLanguage): NamedField {
 
 // Spec: IMPS-2010, PF-8, FO-8
 /** @purity pure */
-function documentInfoDateText(stored: string | undefined, inTime: InstantOnSide | null): string {
-  return inTime === null ? textOfDateColumn(stored) : textOfDateTimeColumn(stored, 'start', inTime)
+function documentInfoDateText(stored: string | undefined, inTime: ReadInstantOnSide | null): string {
+  return inTime === null ? textOfDateColumn(stored, 'start') : textOfDateTimeColumn(stored, 'start', inTime)
 }
 
 // Spec: IMPS-2009, IMPS-2010, T-224, PF-1, PF-2, PF-3, PF-4, PF-5, PF-6, PF-7, PF-8, PF-9
@@ -319,11 +319,11 @@ function documentInfoField(
   entry: (typeof DOCUMENT_INFO_ROWS)[number],
   project: ScheduleData['project'],
   language: DisplayLanguage,
-  inTime: InstantOnSide | null,
+  inTime: ReadInstantOnSide | null,
 ): PropertyField {
   const named = { row: entry.row, ...documentInfoNamed(entry.row, language) }
   if (entry.column === 'creationDate') {
-    return { ...named, text: textOfDateColumn(project?.creationDate), isEditable: false, controls: [] }
+    return { ...named, text: textOfDateColumn(project?.creationDate, 'start'), isEditable: false, controls: [] }
   }
   const key = { holder: 'project', column: entry.column } as const
   if (entry.column === 'startDate') {
@@ -332,12 +332,12 @@ function documentInfoField(
     return { ...named, text, isEditable: true, controls: [inTime === null ? control : controlInTime(control, entry.column)] }
   }
   const text = textOfValue(project?.[entry.column])
-  return { ...named, text, isEditable: true, controls: [settingsControl(key, 'text', text, widthOf(text, null, SETTINGS_CONSTANTS.labelCoef))] }
+  return { ...named, text, isEditable: true, controls: [settingsControl(key, 'text', text, widthOf(text, null, SETTINGS_CONSTANTS.halfWidthCharWidthOfFont))] }
 }
 
 // Spec: IMPS-2009, FO-18, T-224
 /** @purity pure */
-export function documentInfoFields(project: ScheduleData['project'], language: DisplayLanguage, inTime: InstantOnSide | null): readonly PropertyField[] {
+export function documentInfoFields(project: ScheduleData['project'], language: DisplayLanguage, inTime: ReadInstantOnSide | null): readonly PropertyField[] {
   return DOCUMENT_INFO_ROWS.map((entry) => documentInfoField(entry, project, language, inTime))
 }
 
@@ -352,7 +352,7 @@ export function documentInfoGroupOf(language: DisplayLanguage): NonNullable<Prop
 // Spec: TX-3, FR-158
 // Why: the one reader of the time of day the panel's date fields share, or null while time of day is hidden.
 /** @purity pure */
-export function shownInTimeOf(schedule: ScheduleData, settings: DocumentSettings): InstantOnSide | null {
+export function shownInTimeOf(schedule: ScheduleData, settings: DocumentSettings): ReadInstantOnSide | null {
   return settings.isTimeOfDayVisible === true ? shownInstantReader(schedule, settings.viewTimeZone) : null
 }
 
@@ -388,7 +388,7 @@ export function steppedSettingField(settings: DocumentSettings, column: SteppedS
         choices: steps,
         min: null,
         max: null,
-        widthInFontSizes: widthOf(text, steps, SETTINGS_CONSTANTS.labelCoef),
+        widthInFontSizes: widthOf(text, steps, SETTINGS_CONSTANTS.halfWidthCharWidthOfFont),
       },
     ],
   }
@@ -446,7 +446,7 @@ export function wholeScheduleShiftField(schedule: ScheduleData, screen: ScreenSe
     controls: [
       settingsControl(WHOLE_SCHEDULE_SHIFT_DATE_KEY, 'date', typed, dateEntryWidthOf(false)),
       {
-        ...settingsControl(WHOLE_SCHEDULE_SHIFT_ENTRY_KEY, 'text', '', widthOf(apply, null, SETTINGS_CONSTANTS.labelCoef)),
+        ...settingsControl(WHOLE_SCHEDULE_SHIFT_ENTRY_KEY, 'text', '', widthOf(apply, null, SETTINGS_CONSTANTS.halfWidthCharWidthOfFont)),
         press: apply,
         ...(readout.isIdle ? DISABLED_ENTRY : {}),
       },

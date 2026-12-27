@@ -6,14 +6,14 @@ import { documentFromJson, jsonFromDocument } from '../../src/adapter/document-c
 import type { Document } from '../../src/entity/document-model/document/document'
 import type { Task } from '../../src/entity/document-model/schedule/schedule'
 import { planDocumentChange } from '../../src/use-case/apply-document-change/document-change-plan'
-import type { DocumentCommand, SettingsLimits, WriteMoment } from '../../src/use-case/apply-document-change/apply-document-change'
+import type { DocumentCommand, SettingsLimits, WriteReadiness } from '../../src/use-case/apply-document-change/apply-document-change'
 import { commandRefusalOf, isCommandDateTime, isCommandDay, type Refusal } from '../../src/use-case/edit-document/edit-document'
 import { validateImportedDocument } from '../../src/use-case/validate-imported-document/validate-imported-document'
 import { asDocument, mspdiTask, mspdiText, restoreAnimationFrames, rowIdOf, stage, taskRow } from '../unit/cr-646-stage'
 import { OPEN_CHOOSER, UTF8, here, jsonBytes, shellStage } from './cr-610-file-flow-stage'
 
 const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupLanesWidthWithoutTaskGroupPanel: 982 }
-const CALM: WriteMoment = { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false }
+const CALM: WriteReadiness = { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false }
 const UID = 1
 const GROUP = rowIdOf(0)
 const COMMENT = 'a3261000-0000-4000-8000-000000000001'

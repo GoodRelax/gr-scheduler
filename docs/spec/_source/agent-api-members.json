@@ -59,8 +59,8 @@
    "en": [
     "GRS JSON notes: the points that are easy to get wrong. The schema descriptions say the same at more length; when the notes and the schema descriptions differ, the schema wins.",
     "Times. Every date-time is a wall clock in scheduleData.scheduleDataTimeZone (for example UTC+09:00), written YYYY-MM-DDTHH:MM:SS to the minute, and GRS writes no Z and no offset. When a file or a command gives a date-time with Z or an offset, GRS converts the date-time to the same moment in scheduleData.scheduleDataTimeZone (2027-01-04T09:00:00+05:30 becomes 2027-01-04T12:30:00 in a UTC+09:00 document). GRS drops fractional seconds from every date-time GRS reads. A calendar day (the fromDate and toDate of an exception, a day of a Highlight Box or of a column filter) keeps the written date and time and only loses the offset. Read the document back to see the stored value.",
-    "A date alone (YYYY-MM-DD) is not a date-time: always write the time of day too. For example, with the default working hours (08:00 to 17:00), a task that starts on 2026-12-07 has the start 2026-12-07T08:00:00, and a task that finishes on 2026-12-11 has the finish 2026-12-11T17:00:00.",
-    "project.statusDate is a date-time like the other date-times. When the document shows the time of day, GRS draws the status line and the progress line at the time the status date holds; when the document shows days only, GRS draws both lines at the day the status date holds.",
+    "A date alone (YYYY-MM-DD) is not a date-time: always write the time of day too. For example, with the default working hours (08:00 to 17:00), a task that starts on 2026-12-07 has the start 2026-12-07T08:00:00, and a task that finishes on 2026-12-11 has the finish 2026-12-11T17:00:00. When project.defaultFinishTime is 00:00:00, 00:00:00 means 24:00, the end of the day: write a finish-side date-time (finish, actualFinish, stop, deadline, project.statusDate, and the finish of a baseline task) and the start, actualStart, resume and finish of a milestone on day D as 00:00:00 of the day after D, and GRS reads the date-time as the end of day D.",
+    "project.statusDate is a date-time like the other date-times. When the document shows the time of day, GRS draws the status line and the progress line at the time the status date holds; when the document shows days only, GRS draws both lines at the day that the status date ends (00:00:00 ends the day before).",
     "Lengths. Durations and lags count working minutes of the document calendar; one working day is project.minutesPerDay minutes, 480 when project.minutesPerDay is absent.",
     "Dependencies. A dependency sits in the predecessorLinks list of the later task and names the earlier task by predecessorUid.",
     "PredecessorLink.type is a number: 0 finish-to-finish, 1 finish-to-start, 2 start-to-finish, 3 start-to-start.",
@@ -623,13 +623,14 @@
     "returns": "DrawnTasks",
     "carries": {
      "ja": [
-      "日程抽出している表が 1 つでもあるとき、GRS は、いまスケジュールキャンバスに描いているタスクの uid の並び（`01-04-requirements.md` の 表 T-353 の `TV-1` の積）を drawnTaskUids に入れて返す。",
+      "日程抽出している表が 1 つでもあるとき、GRS は、日程抽出がスケジュールキャンバスに描かせるタスク全部の uid の並び（`01-04-requirements.md` の 表 T-353 の `TV-1` の積）を drawnTaskUids に入れて返す。",
+      "スクロールで画面の外にあるタスクと、折りたたんだタスクグループの中のタスクも入る。",
       "日程抽出している表が 1 つも無いとき、GRS は、drawnTaskUids を答えに書かない。",
       "GRS は、日程抽出している表のウィンドウの名（`searchWindow`・`delayDiagnosisReportWindow`・`resourceListWindow`）の並びを、空でも filteringTableWindows に入れて返す。",
       "返すだけで、画面も文書も書かない"
      ],
      "en": [
-      "When a table filters the schedule, drawnTaskUids lists the uids of the tasks the schedule draws now; when no table filters the schedule, the answer leaves drawnTaskUids out.",
+      "When a table filters the schedule, drawnTaskUids lists the uids of every task the filter lets the schedule draw, including tasks scrolled out of view and tasks in a folded task group; when no table filters the schedule, the answer leaves drawnTaskUids out.",
       "filteringTableWindows always lists the table windows that filter the schedule, and is empty when no table filters the schedule.",
       "Reads only; changes neither the screen nor the document."
      ]
@@ -2268,7 +2269,7 @@
       "name": "drawnTaskUids",
       "type": "readonly number[]",
       "meaning": {
-       "ja": "絵に描いているタスクの `uid` —— 表が日程を絞っているときだけ持ち、空でも書く"
+       "ja": "日程抽出が絵に描かせるタスク全部の `uid`（画面の外のタスクと、折りたたんだタスクグループの中のタスクも入る） —— 表が日程を絞っているときだけ持ち、空でも書く"
       },
       "optional": true
      },

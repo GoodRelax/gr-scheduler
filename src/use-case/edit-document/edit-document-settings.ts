@@ -19,7 +19,7 @@ import {
 import {
   compareDays,
   dayOf,
-  isStandardTimeZoneKey,
+  isNonDaylightTimeZoneKey,
   isTimeZoneKey,
   standardTimeZoneKeyOf,
   timeZoneKeyOf,
@@ -470,7 +470,7 @@ const MOST_ADDITIONAL_TIME_ZONES = 4
 
 /** @purity pure */
 function isStandardOffset(value: unknown): boolean {
-  return typeof value === 'string' && isStandardTimeZoneKey(standardTimeZoneKeyOf(value as StandardUtcOffset))
+  return typeof value === 'string' && isNonDaylightTimeZoneKey(standardTimeZoneKeyOf(value as StandardUtcOffset))
 }
 
 // Spec: IMPS-737

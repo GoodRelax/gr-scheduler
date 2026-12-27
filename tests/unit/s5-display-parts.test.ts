@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import { emptyScreenValues, stepScreenValues, type ScreenValues, type ScreenValuesEvent } from '../../src/use-case/advance-screen-session/screen-values'
 
-const FILLED = { ...emptyScreenValues, screenLanguage: 'ja', helpLanguage: 'ja', themePreference: 'light', propertyPanelWidth: 320 } as ScreenValues
+const FILLED = { ...emptyScreenValues, screenLanguage: 'ja', helpLanguage: 'ja', themePreference: 'light', propertiesPanelWidthPx: 320 } as ScreenValues
 const stepped = (values: ScreenValues, event: object) => stepScreenValues(values, event as ScreenValuesEvent)
 
 // Spec: IMPS-1186, IMPS-1188, FR-380, IMPS-1204, IMPS-1787, T-280
@@ -27,9 +27,9 @@ describe('a chosen preference is stored and handed to the shell', () => {
     expect(step.effects).toEqual([{ type: 'storeThemePreference', themePreference: 'dark' }])
   })
   it('stores the panel width settled', () => {
-    const step = stepped(FILLED, { type: 'propertyPanelWidthSettled', propertyPanelWidth: 411 })
-    expect(step.state.propertyPanelWidth).toBe(411)
-    expect(step.effects).toEqual([{ type: 'storePropertyPanelWidth', propertyPanelWidth: 411 }])
+    const step = stepped(FILLED, { type: 'propertiesPanelWidthPxSettled', propertiesPanelWidthPx: 411 })
+    expect(step.state.propertiesPanelWidthPx).toBe(411)
+    expect(step.effects).toEqual([{ type: 'storePropertiesPanelWidthPx', propertiesPanelWidthPx: 411 }])
   })
 })
 

@@ -56,7 +56,7 @@ const CARRIED_OVER: Readonly<Record<string, unknown>> = {
   themePreference: 'dark',
   guideCursorMode: 'crosshair',
   dualCursor: { cursorADate: '2026-01-05', cursorBDate: '2026-01-09' },
-  propertyPanelWidth: 500,
+  propertiesPanelWidthPx: 500,
 }
 
 /** @purity pure */

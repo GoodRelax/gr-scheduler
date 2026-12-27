@@ -91,7 +91,7 @@ const OLDER = majorBefore(THIS_BUILD)
 const UNKNOWN_KEY = 'keyFromALaterVersion'
 const UNKNOWN_COLUMN = 'aColumnNoBuildOfThisToolCanRead'
 // Why: a nested item the document held until CR-572 made it a tool constant (S-81); no stored item is nested now.
-const RETIRED_NESTED_KEY = 'exportCanvas'
+const RETIRED_NESTED_KEY = 'exportCanvasSizePx'
 
 const templateCopy = (): Group => structuredClone(startupTemplate) as unknown as Group
 const settingsOf = (root: Group): Group => root['documentSettings'] as Group

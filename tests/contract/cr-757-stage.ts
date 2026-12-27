@@ -26,7 +26,7 @@ import type {
   ChangeStep,
   DocumentCommand,
   SettingsLimits,
-  WriteMoment,
+  WriteReadiness,
 } from '../../src/use-case/apply-document-change/apply-document-change'
 import { redoEdit } from '../../src/use-case/redo-edit/redo-edit'
 import { undoEdit } from '../../src/use-case/undo-edit/undo-edit'
@@ -347,7 +347,7 @@ export const WORKED = (): Document =>
 export const NEW_START = '2029-03-05'
 
 const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupLanesWidthWithoutTaskGroupPanel: 982 }
-const CALM: WriteMoment = { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false }
+const CALM: WriteReadiness = { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false }
 const HISTORY_LIMITS = { maxSteps: 50, maxTotalSizeBytes: 64 * 1024 * 1024 }
 const EMPTY_HISTORY: EditHistory<ChangeStep> = { done: [], undone: [] }
 
@@ -474,7 +474,7 @@ export async function shiftStage(document: Document, language: DisplayLanguage =
       nextCommit = null
       return held
     },
-    readFieldEditNotifications: () => [],
+    readFieldEditPhaseChanges: () => [],
     readScreenPartAt: () => drawnPart,
   } as unknown as ScreenSurface
   const loop = frameLoop(

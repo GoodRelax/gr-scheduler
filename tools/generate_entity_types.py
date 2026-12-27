@@ -1175,7 +1175,7 @@ def derived_defaults(manuscript, direct):
     reached, and the caller reports them as unstated rather than guessing.
 
     ⭐ `times` IS READ ON THE `index` BRANCH TOO (CR-418 decision 1). S-3's
-    cell became `index: [fontSizeStepSizes, fontSizeStep], times: 1.5` -- the ruler
+    cell became `index: [fontSizeStepSizesPx, fontSizeStep], times: 1.5` -- the ruler
     font is the font-size step times 1.5 -- and CR-417 section 6.3 names this
     function: before it read `times`, the branch ignored the key and the
     generated default stayed at the bare step (14), which the manuscript no
@@ -2066,7 +2066,7 @@ NOT_STORED_TARGETS = {
     # coefficients its typography is drawn at. ⚠️ THE LAST TWO ARE NOT
     # LENGTHS: S-197 is the panel's text size as a fraction of the host's own
     # base, and S-198 is the item name's as a fraction of THAT -- FR-006 (MUST)
-    # states both multiplicands, and neither multiplies fontSizeStepSizes.
+    # states both multiplicands, and neither multiplies fontSizeStepSizesPx.
     # ⛔ NOT folded into
     # NOT_STORED_ICON_SIZES though both land in dom-screen-surface.ts: one
     # constant per consuming SUBJECT, which is the split the note under
@@ -3294,7 +3294,7 @@ def derived_rules(manuscript):
     generated file never has to know which ones may be left off.
 
     ⭐ AN `index` RULE IS PRINTED TOO, AND CR-418 IS WHY. Until S-3 carried
-    `times: 1.5` the rule was the bare step -- `fontSizeStepSizes[fontSizeStep]` --
+    `times: 1.5` the rule was the bare step -- `fontSizeStepSizesPx[fontSizeStep]` --
     and the use-case that rewrites the ruler font on a font-size change
     (FR-039: 「タイムルーラーの文字サイズと高さがこれに追随し、その保存値が書き換わる」)
     could index the table itself. ⛔ With the factor in the manuscript, that
@@ -4300,7 +4300,7 @@ TARGETS = [
      ['docs/spec/_source/settings.json (table T-207)']),
     # ⭐ FR-006's room, resolved on the side that can resolve it. S-199 is a
     # MULTIPLE of the control's own font size rather than a px, so what it is
-    # multiplied by is not known here -- what IS known here is `labelCoef`
+    # multiplied by is not known here -- what IS known here is `halfWidthCharWidthOfFont`
     # (S-30), which FR-093's estimate needs and which does not cross IF-9.
     # CR-558 S-8: the number fields of the two annotation boxes take their
     # min / max from table T-217, which the column shapes do not carry.

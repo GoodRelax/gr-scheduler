@@ -26,7 +26,7 @@ type Environment = Parameters<typeof regionsFromScreen>[0]
 type Cell = NonNullable<Parameters<typeof jumpToSearchHit>[1]>
 type ShownTasks = NonNullable<Parameters<typeof landingAgentHolder>[0]>
 
-const ENVIRONMENT = { width: 1600, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 }
+const ENVIRONMENT = { width: 1600, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertiesPanelWidthPx: 0 }
 
 const DRAWN_UID = 1
 const DEEP_UID = 2

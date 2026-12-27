@@ -202,7 +202,7 @@ const scheduleOf = (
 }
 
 // Spec: BO-1
-const SCREEN = { width: 1280, height: 800, appHeaderHeight: 48, scrollbarThickness: 8, propertyPanelWidth: 0 }
+const SCREEN = { width: 1280, height: 800, appHeaderHeight: 48, scrollbarThickness: 8, propertiesPanelWidthPx: 0 }
 
 const day = (d: number): string => `2026-03-${String(d).padStart(2, '0')}T00:00:00`
 
@@ -991,7 +991,7 @@ const shellPictures = (schedule: ScheduleData): TwoPictures => {
     exportInner: scene.svg,
     exportWhole: whole.svg,
     geometry: frame.geometry,
-    ratio: SETTINGS_CONSTANTS.exportCanvas.width / SCREEN.width,
+    ratio: SETTINGS_CONSTANTS.exportCanvasSizePx.width / SCREEN.width,
     lanes: {
       x0: frame.regions.taskGroupLanes.x,
       y0: frame.regions.taskGroupLanes.y,

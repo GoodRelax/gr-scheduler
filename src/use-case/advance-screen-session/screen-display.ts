@@ -20,7 +20,7 @@ export const SCREEN_DISPLAY_TABLE_EVENTS = [
   'screenLanguageChosen',
   'helpLanguageChosen',
   'themePreferenceChosen',
-  'propertyPanelWidthSettled',
+  'propertiesPanelWidthPxSettled',
   'progressMarkerPressed',
   'hintTargetChanged',
   'parentTaskLinksToggled',
@@ -38,14 +38,14 @@ export function screenDisplayPartsOf(_tools: ScreenFileTools): TablePartsFor<Scr
       storeScreenLanguage: (_before, event) => ({ type: 'storeScreenLanguage', screenLanguage: event.screenLanguage }),
       writeHelpLanguage: (_before, event) => ({ type: 'writeHelpLanguage', helpLanguage: event.helpLanguage }),
       storeThemePreference: (_before, event) => ({ type: 'storeThemePreference', themePreference: event.themePreference }),
-      storePropertyPanelWidth: (_before, event) => ({ type: 'storePropertyPanelWidth', propertyPanelWidth: event.propertyPanelWidth }),
+      storePropertiesPanelWidthPx: (_before, event) => ({ type: 'storePropertiesPanelWidthPx', propertiesPanelWidthPx: event.propertiesPanelWidthPx }),
       writeProgressStep: (_before, event) => ({ type: 'writeProgressStep', taskUid: event.taskUid, writes: event.writes }),
     },
     root: {
       screenLanguageChosen: (_branch, _before, event) => ({ screenLanguage: event.screenLanguage }),
       helpLanguageChosen: (_branch, _before, event) => ({ helpLanguage: event.helpLanguage }),
       themePreferenceChosen: (_branch, _before, event) => ({ themePreference: event.themePreference }),
-      propertyPanelWidthSettled: (_branch, _before, event) => ({ propertyPanelWidth: event.propertyPanelWidth }),
+      propertiesPanelWidthPxSettled: (_branch, _before, event) => ({ propertiesPanelWidthPx: event.propertiesPanelWidthPx }),
       /** @purity pure */
       progressMarkerPressed: (_branch, before, event) => {
         const kept = Object.entries(before.rememberedActuals).filter(([uid]) => Number(uid) !== event.taskUid)

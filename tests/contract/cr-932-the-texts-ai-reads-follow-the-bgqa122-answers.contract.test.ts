@@ -241,8 +241,8 @@ describe('Scenario: a task finish the AI writes as next-day 00:00:00 ends at the
   })
 })
 
-// Why: the entries CR-932 section 5 #4 names: the field commit (finish, status date, actual finish), the placing pull,
-// the grab of a milestone and the grab of the dummy actual. Each shown day is what GRS draws today (OPQ-23 keeps it).
+// Why: the entries CR-932 section 5 #4 names: the field commit, the placing pull, the milestone grab and the dummy actual grab.
+// Why: CR-940 (MSPDI) replaced the values CR-932 froze: a finish-side day is written as the next day's 00:00:00 and reads back.
 const ENTERED_DAY = '2027-01-08'
 const DESIGN_UID = 1
 const BUILD_UID = 2
@@ -306,68 +306,69 @@ function daysOfBox(built: Stage, box: { readonly x0: number; readonly x1: number
   return [dayUnder(built.loop, box.x0 + 0.5), dayUnder(built.loop, box.x1 - 0.5)]
 }
 
-describe('Scenario Outline: days GRS writes by the day do not move in a document whose default finish time is 00:00:00 (IMPS-909, OPQ-23)', () => {
-  it('the finish of a task typed in the Properties Panel: Task.finish "2027-01-08T00:00:00", the Plan Bar ends on 2027-01-07 as before', () => {
+// Spec: IMPS-909, IMPS-766, WT-2, WT-4, WT-5, IMPS-1603
+describe('Scenario Outline: a day GRS writes by the day reads back as the same last day in a document whose default finish time is 00:00:00 (IMPS-909, CR-940)', () => {
+  it('the finish of a task typed in the Properties Panel: Task.finish "2027-01-09T00:00:00", the Plan Bar ends on 2027-01-08', () => {
     const after = typedInto('task', DESIGN_UID, 'finish')
-    expect(taskIn(after, DESIGN_UID)?.finish).toBe('2027-01-08T00:00:00')
+    expect(taskIn(after, DESIGN_UID)?.finish).toBe('2027-01-09T00:00:00')
     const drawn = stage(after)
-    expect(daysOfBox(drawn, planBox(drawn.loop, DESIGN_UID))).toEqual(['2027-01-04', '2027-01-07'])
+    expect(daysOfBox(drawn, planBox(drawn.loop, DESIGN_UID))).toEqual(['2027-01-04', '2027-01-08'])
   })
 
-  it('the status date typed in the Properties Panel: Project.statusDate "2027-01-08T00:00:00", the Status Line stands at the start of 2027-01-08 as before', () => {
+  it('the status date typed in the Properties Panel: Project.statusDate "2027-01-09T00:00:00", the Status Line stands at the left edge of 2027-01-08', () => {
     const after = typedInto('project', 0, 'statusDate')
-    expect(after.scheduleData.project?.statusDate).toBe('2027-01-08T00:00:00')
+    expect(after.scheduleData.project?.statusDate).toBe('2027-01-09T00:00:00')
     const drawn = stage(after)
     const line = frameOf(drawn.loop).geometry.statusLine
     if (line === null) throw new Error('premise: the Status Line is drawn')
     expect([dayUnder(drawn.loop, line.x - 0.5), dayUnder(drawn.loop, line.x + 0.5)]).toEqual(['2027-01-07', '2027-01-08'])
   })
 
-  it('the actual finish typed in the Properties Panel: Task.actualFinish "2027-01-08T00:00:00", the Actual Bar ends on 2027-01-07 as before', () => {
+  it('the actual finish typed in the Properties Panel: Task.actualFinish "2027-01-09T00:00:00", the Actual Bar ends on 2027-01-08', () => {
     const after = typedInto('task', BUILD_UID, 'actualFinish')
-    expect(taskIn(after, BUILD_UID)?.actualFinish).toBe('2027-01-08T00:00:00')
+    expect(taskIn(after, BUILD_UID)?.actualFinish).toBe('2027-01-09T00:00:00')
     const drawn = stage(after)
-    expect(daysOfBox(drawn, actualBox(drawn.loop, BUILD_UID))).toEqual(['2027-01-04', '2027-01-07'])
+    expect(daysOfBox(drawn, actualBox(drawn.loop, BUILD_UID))).toEqual(['2027-01-04', '2027-01-08'])
   })
 
-  it('a milestone day typed in the Properties Panel: Task.start and Task.finish "2027-01-08T00:00:00", the marker stands at the start of 2027-01-08 as before', () => {
+  it('a milestone day typed in the Properties Panel: Task.start and Task.finish "2027-01-09T00:00:00", the marker stands at the left edge of 2027-01-08', () => {
     const after = typedInto('task', SHIP_UID, 'start')
-    expect([taskIn(after, SHIP_UID)?.start, taskIn(after, SHIP_UID)?.finish]).toEqual(['2027-01-08T00:00:00', '2027-01-08T00:00:00'])
+    expect([taskIn(after, SHIP_UID)?.start, taskIn(after, SHIP_UID)?.finish]).toEqual(['2027-01-09T00:00:00', '2027-01-09T00:00:00'])
     const drawn = stage(after)
     const tip = markerTipX(drawn, SHIP_UID)
     if (tip === undefined) throw new Error('premise: the milestone marker is drawn')
     expect([dayUnder(drawn.loop, tip - 0.5), dayUnder(drawn.loop, tip + 0.5)]).toEqual(['2027-01-07', '2027-01-08'])
   })
 
-  it('a task placed by a pull from 2027-01-07 to 2027-01-08 (place-task): Task.finish "2027-01-08T00:00:00", the Plan Bar ends on 2027-01-07 as before', () => {
+  it('a task placed by a pull from 2027-01-07 to 2027-01-08 (place-task): Task.finish "2027-01-09T00:00:00", the Plan Bar ends on 2027-01-08', () => {
     const built = stage(midnightDocument())
     const lane = planBox(built.loop, DESIGN_UID)
     const y = (lane.y0 + lane.y1) / 2
     built.pressEntry('Command Palette', 'IC-23')
     built.drag(xOfDay(built.loop, '2027-01-07'), y, xOfDay(built.loop, ENTERED_DAY), y)
     const made = (built.loop.document().scheduleData.tasks ?? []).filter((one) => (one.uid ?? 0) > SHIP_UID)
-    expect(made.map((one) => [one.start, one.finish])).toEqual([['2027-01-07T00:00:00', '2027-01-08T00:00:00']])
-    expect(daysOfBox(built, planBox(built.loop, made[0]?.uid ?? 0))).toEqual(['2027-01-07', '2027-01-07'])
+    expect(made.map((one) => [one.start, one.finish])).toEqual([['2027-01-07T00:00:00', '2027-01-09T00:00:00']])
+    expect(daysOfBox(built, planBox(built.loop, made[0]?.uid ?? 0))).toEqual(['2027-01-07', '2027-01-08'])
   })
 
-  it('the dummy actual end let go on 2027-01-08 (GA-6): stop "2027-01-08T00:00:00", the Actual Bar ends on 2027-01-07 as before', () => {
+  it('the dummy actual end let go on 2027-01-08 (GA-6): stop "2027-01-09T00:00:00", the Actual Bar ends on 2027-01-08', () => {
     const built = grabbedTo(DESIGN_UID, 'GA-6')
-    expect(taskIn(built.loop.document(), DESIGN_UID)?.stop).toBe('2027-01-08T00:00:00')
-    expect(daysOfBox(built, actualBox(built.loop, DESIGN_UID))).toEqual(['2027-01-04', '2027-01-07'])
+    expect(taskIn(built.loop.document(), DESIGN_UID)?.stop).toBe('2027-01-09T00:00:00')
+    expect(daysOfBox(built, actualBox(built.loop, DESIGN_UID))).toEqual(['2027-01-04', '2027-01-08'])
   })
 
-  // Why: the drawn days of these two grabs are reported to the owner (OPQ-23), so only the written values are held here.
-  it('the dummy actual start let go on 2027-01-08 (GA-5, task-plan-actual): actualStart and stop "2027-01-08T00:00:00" as before', () => {
+  it('the dummy actual start let go on 2027-01-08 (GA-5, task-plan-actual): actualStart "2027-01-08T00:00:00" and stop "2027-01-09T00:00:00", the Actual Bar stands on 2027-01-08 alone', () => {
     const built = grabbedTo(DESIGN_UID, 'GA-5')
     const task = taskIn(built.loop.document(), DESIGN_UID)
-    expect([task?.actualStart, task?.stop]).toEqual(['2027-01-08T00:00:00', '2027-01-08T00:00:00'])
+    expect([task?.actualStart, task?.stop]).toEqual(['2027-01-08T00:00:00', '2027-01-09T00:00:00'])
+    expect(daysOfBox(built, actualBox(built.loop, DESIGN_UID))).toEqual(['2027-01-08', '2027-01-08'])
   })
 
-  it('a milestone let go on the column of 2027-01-08 (GA-15, item-grab): the marker stands at the end of 2027-01-08 as before', () => {
+  it('a milestone let go on the column of 2027-01-08 (GA-15, item-grab): Task.start "2027-01-09T00:00:00", the marker stands at the left edge of 2027-01-08', () => {
     const built = grabbedTo(SHIP_UID, 'GA-15')
     const tip = markerTipX(built, SHIP_UID)
     if (tip === undefined) throw new Error('premise: the milestone marker is drawn')
-    expect([dayUnder(built.loop, tip - 0.5), dayUnder(built.loop, tip + 0.5)]).toEqual(['2027-01-08', '2027-01-09'])
+    expect([dayUnder(built.loop, tip - 0.5), dayUnder(built.loop, tip + 0.5)]).toEqual(['2027-01-07', '2027-01-08'])
     expect(taskIn(built.loop.document(), SHIP_UID)?.start).toBe('2027-01-09T00:00:00')
   })
 })

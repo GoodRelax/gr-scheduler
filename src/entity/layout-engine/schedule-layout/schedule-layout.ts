@@ -20,14 +20,14 @@ import {
   edgeInstantOf,
   instantOnSideReader,
   MINUTES_PER_CALENDAR_DAY,
-  serial,
+  daySerialOf,
   shownInstantReader,
   startSideOf,
   workingCalendarOf,
   workingDayWalkerOf,
   type CalendarDay,
   type DateTimeSide,
-  type InstantOnSide,
+  type ReadInstantOnSide,
   type ScheduleData,
   type StoredText,
   type Task,
@@ -44,7 +44,7 @@ import {
 } from '../screen-regions/screen-regions'
 import { assigneeLabelsOf } from './assignee-label'
 import { placedTaskGroupsOf } from './placed-task-groups'
-import { groupDepthLimit, keptInViewByShowMode } from './group-level-of-detail'
+import { drawnTaskGroupDepthLimit, keptInViewByShowMode } from './group-level-of-detail'
 import {
   assigneeAnchorOf,
   assigneeHaloReachOf,
@@ -98,7 +98,7 @@ export {
   unnamedOutlineWidthOf,
   zoomYAtRectangleLabelFont,
 } from './shape-cross-sections'
-export { groupDepthLimit, groupDepthThresholdOf, keptInViewByShowMode } from './group-level-of-detail'
+export { drawnTaskGroupDepthLimit, groupDepthThresholdOf, keptInViewByShowMode } from './group-level-of-detail'
 export { allOneLevelPressOf, inTreeOrder, isDroppedByShowMode } from './placed-task-groups'
 export {
   NOT_STORED_SIZES,
@@ -112,7 +112,7 @@ export {
 export type { LabelLayout, LabelReference } from './label-placement'
 export { fitZoom } from './fit-zoom'
 export { hasRoomBelowPinsIn } from './pinned-band'
-export { heightToNextTaskGroupOf, taskGroupAnchorIn, taskGroupIndexAtTopEdge } from './task-group-scroll'
+export { heightToNextTaskGroupOf, taskGroupAtHeightIn, taskGroupIndexAtTopEdge } from './task-group-scroll'
 export { clockTextOf, lengthTextOf, isPlanSpanningYears, planDateText } from './name-label'
 export type { FitToScreen, NotStoredZoom } from './fit-zoom'
 
@@ -251,7 +251,7 @@ export function cursorInstantAtX(
   const snap = snapMinutesOf(axis.pxPerDay, settings)
   if (snap < MINUTES_PER_CALENDAR_DAY) return snappedInstantAtX(axis, x, snap)
   const day = dateAtX(axis, x)
-  return day === null ? null : serial(day) * MINUTES_PER_CALENDAR_DAY
+  return day === null ? null : daySerialOf(day) * MINUTES_PER_CALENDAR_DAY
 }
 
 /** @purity pure */
@@ -324,7 +324,7 @@ function laidTasksOf(rows: readonly { readonly id: string }[], membersByGroup: R
 // Why: every day and edge the laid Tasks read is made once, before the first Task is laid (RVF-46, BGQA16 question 4
 // answer a, IMPS-2081), so the reader only looks them up; a text no laid Task holds is read afresh and answers the same.
 /** @purity pure */
-function dayReaderFor(within: WorkingCalendar, isTimeOfDayVisible: boolean, shown: InstantOnSide,
+function dayReaderFor(within: WorkingCalendar, isTimeOfDayVisible: boolean, shown: ReadInstantOnSide,
                       laidTasks: readonly Task[]): DayReader & EdgeReader {
   const onSide = instantOnSideReader(within)
   const walker = workingDayWalkerOf(within)
@@ -337,7 +337,7 @@ function dayReaderFor(within: WorkingCalendar, isTimeOfDayVisible: boolean, show
   }
   /** @purity pure */
   const edgeOf = (ask: EdgeAsk): number | null => {
-    const instant = edgeInstantOf(ask.text ?? null, ask.side, () => onSide(ask.text, ask.reading), isTimeOfDayVisible, day)
+    const instant = edgeInstantOf(ask.text ?? null, ask.side, () => onSide(ask.text, ask.reading), isTimeOfDayVisible, day, ask.reading)
     return instant === null ? null : instant / MINUTES_PER_CALENDAR_DAY
   }
   const edges = edgesBySlotOf(asks, edgeOf)
@@ -947,7 +947,7 @@ function taskGroupRowsOf(
   groupDepthCap: number | undefined,
   shownTaskUids: ReadonlySet<number> | null,
 ): readonly (TaskGroup & { depth: number })[] {
-  const depthLimit = Math.min(groupDepthCap ?? groupDepthLimit(settings), settings.maxGroupDepth)
+  const depthLimit = Math.min(groupDepthCap ?? drawnTaskGroupDepthLimit(settings), settings.maxGroupDepth)
   const pinnedIds = new Set(pinnedTaskGroupIdsOf(settings))
   const unfoldedTaskGroups = placedTaskGroupsOf(schedule, shownTaskUids, pinnedIds)
   const keptOpenIds = keptInViewByShowMode(unfoldedTaskGroups)

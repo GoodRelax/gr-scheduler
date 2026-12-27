@@ -29,7 +29,7 @@ const OPEN_SURFACE_ROWS: string[] = (() => {
   return (
     regions
       .flatMap((region) => region.machines ?? [])
-      .find((machine) => machine.name === 'openSurfaceStateMachine')
+      .find((machine) => machine.name === 'dialogDisplayStateMachine')
       ?.states.find((state) => state.key === 'open')
       ?.carries.find((carried) => carried.name === 'surfaceName')?.rows ?? []
   )

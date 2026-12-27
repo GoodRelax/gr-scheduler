@@ -249,15 +249,15 @@ describe('FR-025 (MUST NOT) -- exportPng carries no scale', () => {
     expect(lowPicture.heightPx).toBe(highPicture.heightPx)
   })
 
-  it('⭐ the width painted is always S-81 (exportCanvas.width), never a multiple of it', async () => {
+  it('⭐ the width painted is always S-81 (exportCanvasSizePx.width), never a multiple of it', async () => {
     const watched = watchedRasterizer()
     await exportPng(watched.rasterizer, sceneOf({ ...SETTINGS, exportPngScale: 4 } as unknown as DocumentSettings))
 
     expect(
       watched.calls[0]?.sizePx.widthPx,
       'FR-025 (MUST): 幅は S-81 の幅に固定すること -- a scale field could only ' +
-        'show up here as a width that is not exportCanvas.width',
-    ).toBe(SETTINGS_CONSTANTS.exportCanvas.width)
+        'show up here as a width that is not exportCanvasSizePx.width',
+    ).toBe(SETTINGS_CONSTANTS.exportCanvasSizePx.width)
   })
 })
 

@@ -86,7 +86,7 @@ function bench(under: ScreenPart | null) {
   const surface = {
     showScreenView: () => undefined,
     readFieldCommit: () => null,
-    readFieldEditNotifications: () => [],
+    readFieldEditPhaseChanges: () => [],
     readScreenPartAt: () => under,
   } as unknown as ScreenSurface
   const document = taskGroupDocument([{ id: 'g1', parentId: null }])

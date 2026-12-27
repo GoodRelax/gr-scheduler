@@ -26,7 +26,7 @@ import type {
   ScreenSurface,
   ScreenView,
 } from '../../src/adapter/screen-renderer/screen-renderer'
-import type { FieldEditNotification } from '../../src/adapter/screen-renderer/screen-surface'
+import type { FieldEditPhaseChange } from '../../src/adapter/screen-renderer/screen-surface'
 import displayWords from '../../src/adapter/screen-renderer/display-words.json'
 import type { Document } from '../../src/entity/document-model/document/document'
 import {
@@ -273,8 +273,8 @@ describe('the rows these cases are driven by are still in the manuscript', () =>
 })
 
 const NESTED = {
-  exportCanvas: { width: 1600, height: 900 },
-  fontSizeStepSizes: { L: 16, M: 14, S: 12 },
+  exportCanvasSizePx: { width: 1600, height: 900 },
+  fontSizeStepSizesPx: { L: 16, M: 14, S: 12 },
   planActualGuidePattern: { off: 2, on: 2 },
   shapeHeightOf: { arrow: 0.5, chevron: 1, endpointSpan: 0.5, milestone: 1.5, rectangle: 1 },
 }
@@ -298,7 +298,7 @@ const ENV: ScreenEnvironment = {
   height: 800,
   appHeaderHeight: 56,
   scrollbarThickness: 8,
-  propertyPanelWidth: 0,
+  propertiesPanelWidthPx: 0,
 }
 
 const SCHEDULE = {
@@ -626,13 +626,13 @@ function screenPane(language: DisplayLanguage): ScreenPane {
   let part: ScreenPart | null = null
   let textEntryStanding = false
   // Why: IF-9's notifications raised since the shell last read them, in order.
-  const pending: FieldEditNotification[] = []
+  const pending: FieldEditPhaseChange[] = []
   const surface: ScreenSurface = {
     showScreenView: (view) => {
       views.push(view)
     },
     readFieldCommit: () => null,
-    readFieldEditNotifications: () => pending.splice(0, pending.length),
+    readFieldEditPhaseChanges: () => pending.splice(0, pending.length),
     readScreenPartAt: () => part,
   }
   return {

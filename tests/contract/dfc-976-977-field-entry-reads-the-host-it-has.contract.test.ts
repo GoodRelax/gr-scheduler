@@ -12,7 +12,7 @@ import type {
   PointerInput,
   PointerPhase,
 } from '../../src/adapter/input-command-translator/input-command-translator'
-import type { FieldEditNotification, ScreenSurface, ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
+import type { FieldEditPhaseChange, ScreenSurface, ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { blankTaskStyle, type Task } from '../../src/entity/document-model/schedule/schedule'
 import { SETTINGS_CONSTANTS, SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
@@ -87,7 +87,7 @@ const pointer = (phase: PointerPhase, at: Point, clickCount = 1): PointerInput =
 
 interface Bench {
   readonly loop: FrameLoop
-  readonly notifications: FieldEditNotification[]
+  readonly notifications: FieldEditPhaseChange[]
   send(input: HumanInput): void
   last(): ScreenView
 }
@@ -102,12 +102,12 @@ const bench = (focusPropertyField?: ScreenWiring['focusPropertyField']): Bench =
     }
   }
   const views: ScreenView[] = []
-  const notifications: FieldEditNotification[] = []
+  const notifications: FieldEditPhaseChange[] = []
   const surface: ScreenSurface = {
     showScreenView: (view) => void views.push(view),
     readFieldCommit: () => null,
     readScreenPartAt: () => null,
-    readFieldEditNotifications: () => notifications.splice(0, notifications.length),
+    readFieldEditPhaseChanges: () => notifications.splice(0, notifications.length),
   }
   const wiring: ScreenWiring = focusPropertyField === undefined
     ? { surface, language: 'en' }

@@ -58,7 +58,7 @@ export function pairsOf(workingTimes: readonly WorkingTime[]): readonly (readonl
 
 // Spec: AT-73, AT-74, AT-158
 /** @purity pure */
-export function weekDayOf(dayType: number, working: boolean, workingTimes: readonly WorkingTime[] = []): WeekDay {
+export function weekDayEntryOf(dayType: number, working: boolean, workingTimes: readonly WorkingTime[] = []): WeekDay {
   return {
     dayType: dayType as WeekDay['dayType'],
     dayWorking: working,
@@ -113,7 +113,7 @@ export const MONDAY_TO_FRIDAY_WITH_SPANS: WorkingByDayType = {
 export function weekDaysOf(working: WorkingByDayType): readonly WeekDay[] {
   return [SUNDAY, MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY].map((dayType) => {
     const spans = working[dayType]
-    return weekDayOf(dayType, spans !== undefined, spans ?? [])
+    return weekDayEntryOf(dayType, spans !== undefined, spans ?? [])
   })
 }
 

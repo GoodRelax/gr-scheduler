@@ -10,9 +10,9 @@ import type { Document } from '../../src/entity/document-model/document/document
 import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import {
   TIME_ZONE_ROWS,
-  isStandardTimeZoneKey,
+  isNonDaylightTimeZoneKey,
   isTimeZoneKey,
-  viewRegionOf,
+  viewTimeZoneInEffectOf,
   zoneClockOf,
 } from '../../src/entity/document-model/schedule/time-zone'
 import { isWorkingDayUnlikeMinutesPerDay } from '../../src/entity/document-model/schedule/working-calendar'
@@ -115,13 +115,13 @@ describe('FR-156 / T-376: the roster the code holds is the table', () => {
     )
   })
 
-  it('isTimeZoneKey is true for every T-376 key; isStandardTimeZoneKey only for the standard-time ones; both false outside', () => {
+  it('isTimeZoneKey is true for every T-376 key; isNonDaylightTimeZoneKey only for the standard-time ones; both false outside', () => {
     for (const key of REGIONS) expect(isTimeZoneKey(key), key).toBe(true)
-    for (const key of STANDARD_KEYS) expect(isStandardTimeZoneKey(key), key).toBe(true)
-    for (const key of DAYLIGHT_KEYS) expect(isStandardTimeZoneKey(key), key).toBe(false)
+    for (const key of STANDARD_KEYS) expect(isNonDaylightTimeZoneKey(key), key).toBe(true)
+    for (const key of DAYLIGHT_KEYS) expect(isNonDaylightTimeZoneKey(key), key).toBe(false)
     for (const value of [...OUTSIDE, null, undefined, 9]) {
       expect(isTimeZoneKey(value), JSON.stringify(value)).toBe(false)
-      expect(isStandardTimeZoneKey(value), JSON.stringify(value)).toBe(false)
+      expect(isNonDaylightTimeZoneKey(value), JSON.stringify(value)).toBe(false)
     }
   })
 
@@ -137,11 +137,11 @@ describe('FR-156 / T-376: the roster the code holds is the table', () => {
     }
   })
 
-  it('viewRegionOf: null (S-574), a daylight key and an OUTSIDE value (OP-6 default) show the schedule data zone; a standard key shows itself', () => {
-    expect(viewRegionOf('UTC+09:00', { type: 'sameAsScheduleData' })).toBe('UTC+09:00')
-    expect(viewRegionOf('UTC+09:00', { type: 'fixed', ...baseOfKey('UTC+01:00') })).toBe('UTC+01:00')
+  it('viewTimeZoneInEffectOf: null (S-574), a daylight key and an OUTSIDE value (OP-6 default) show the schedule data zone; a standard key shows itself', () => {
+    expect(viewTimeZoneInEffectOf('UTC+09:00', { type: 'sameAsScheduleData' })).toBe('UTC+09:00')
+    expect(viewTimeZoneInEffectOf('UTC+09:00', { type: 'fixed', ...baseOfKey('UTC+01:00') })).toBe('UTC+01:00')
     for (const value of OUTSIDE) {
-      expect(viewRegionOf('UTC+09:00', { type: 'fixed', ...baseOfKey(value) }), JSON.stringify(value)).toBe('UTC+09:00')
+      expect(viewTimeZoneInEffectOf('UTC+09:00', { type: 'fixed', ...baseOfKey(value) }), JSON.stringify(value)).toBe('UTC+09:00')
     }
   })
 })

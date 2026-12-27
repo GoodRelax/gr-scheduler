@@ -139,8 +139,8 @@ const THEME_HUE = S_73_HUE
 
 const SETTINGS = {
   ...SETTINGS_DEFAULTS,
-  exportCanvas: { width: 1600, height: 900 },
-  fontSizeStepSizes: { L: 16, M: 14, S: 12 },
+  exportCanvasSizePx: { width: 1600, height: 900 },
+  fontSizeStepSizesPx: { L: 16, M: 14, S: 12 },
   planActualGuidePattern: { off: 2, on: 2 },
   shapeHeightOf: { arrow: 0.5, chevron: 1, endpointSpan: 0.5, milestone: 1.5, rectangle: 1 },
   scrollPosition: {
@@ -154,7 +154,7 @@ const SETTINGS = {
   scheduleCanvasElements: { isAssigneeLabelVisible: true, isPercentCompleteLabelVisible: false },
 } as unknown as DocumentSettings
 
-const ENV: ScreenEnvironment = { width: 1000, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 }
+const ENV: ScreenEnvironment = { width: 1000, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertiesPanelWidthPx: 0 }
 const ZOOM_STEP = 3
 const TODAY = '2026-03-01T00:00:00'
 

@@ -942,7 +942,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
     showScreenView,
     readFieldCommit: fieldEditing.readFieldCommit,
     readScreenPartAt,
-    readFieldEditNotifications: fieldEditing.readFieldEditNotifications,
+    readFieldEditPhaseChanges: fieldEditing.readFieldEditPhaseChanges,
     takeSearchWord: searchWindow.takeWord,
   }
 }

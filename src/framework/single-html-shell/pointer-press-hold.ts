@@ -23,14 +23,14 @@ import {
   type PointerPress,
 } from '../../adapter/input-command-translator/input-command-translator'
 import {
-  horizontalWholeOf,
-  verticalWholeOf,
-  type HorizontalWhole,
+  horizontalScrollExtentOf,
+  verticalScrollExtentOf,
+  type HorizontalScrollExtent,
   type ScreenPart,
-  type VerticalWhole,
+  type VerticalScrollExtent,
 } from '../../adapter/screen-renderer/screen-renderer'
 import { PALETTE_GRAB_BAND_ENTRY } from './command-palette-place'
-import { heldPropertyPanelWidthOf, previewOfHeldPress } from './held-press-preview'
+import { heldPropertiesPanelWidthPxOf, previewOfHeldPress } from './held-press-preview'
 import type { FrameLoopParts, FrameValues } from './frame-loop'
 import { itemKeyOf } from './under-pointer-hold'
 
@@ -46,8 +46,8 @@ function followedPressOf(press: PointerPress | null, input: HumanInput, isFollow
 }
 
 export interface HeldWholes {
-  readonly horizontal: HorizontalWhole | null
-  readonly vertical: VerticalWhole | null
+  readonly horizontal: HorizontalScrollExtent | null
+  readonly vertical: VerticalScrollExtent | null
 }
 
 // Spec: FR-052, GR-21, PE-8
@@ -56,14 +56,14 @@ function measuredAtPress(
   frame: FrameValues,
 ): Pick<
   PointerPress,
-  'propertyPanelWidthAtPress' | 'horizontalWholeAtPress' | 'verticalWholeAtPress' | 'layoutRowsAtPress' | 'geometryAtPress'
+  'propertiesPanelWidthPxAtPress' | 'horizontalScrollExtentAtPress' | 'verticalScrollExtentAtPress' | 'layoutRowsAtPress' | 'geometryAtPress'
 > {
   return {
-    propertyPanelWidthAtPress: frame.regions.propertiesPanel.width,
+    propertiesPanelWidthPxAtPress: frame.regions.propertiesPanel.width,
     layoutRowsAtPress: frame.layout.taskGroups,
     geometryAtPress: frame.geometry,
-    horizontalWholeAtPress: horizontalWholeOf(frame.layout, frame.regions),
-    verticalWholeAtPress: verticalWholeOf(frame.layout, frame.regions),
+    horizontalScrollExtentAtPress: horizontalScrollExtentOf(frame.layout, frame.regions),
+    verticalScrollExtentAtPress: verticalScrollExtentOf(frame.layout, frame.regions),
   }
 }
 
@@ -73,8 +73,8 @@ export function heldWholeOf(press: PointerPress | null): HeldWholes | null {
   if (!isScrollbarThumbPress(press)) return null
   const axis = press.on.scrollbarAxis
   return {
-    horizontal: axis === 'horizontal' ? press.horizontalWholeAtPress ?? null : null,
-    vertical: axis === 'vertical' ? press.verticalWholeAtPress ?? null : null,
+    horizontal: axis === 'horizontal' ? press.horizontalScrollExtentAtPress ?? null : null,
+    vertical: axis === 'vertical' ? press.verticalScrollExtentAtPress ?? null : null,
   }
 }
 
@@ -121,14 +121,14 @@ export function collectPress(parts: Pick<FrameLoopParts, 'readSession'>, at: Poi
 export function pointerPressHoldOf() {
   let pressed: PointerPress | null = null
   let previewDocument: Document | null = null
-  let heldPropertyPanelWidth: number | null = null
+  let heldPropertiesPanelWidthPx: number | null = null
   return {
     /** @purity semi-pure-mutable */
     pressed: (): PointerPress | null => pressed,
     /** @purity semi-pure-mutable */
     previewDocument: (): Document | null => previewDocument,
     /** @purity semi-pure-mutable */
-    heldPropertyPanelWidth: (): number | null => heldPropertyPanelWidth,
+    heldPropertiesPanelWidthPx: (): number | null => heldPropertiesPanelWidthPx,
     /** @purity non-pure */
     hold(press: PointerPress): void {
       pressed = press
@@ -155,12 +155,12 @@ export function pointerPressHoldOf() {
     /** @purity non-pure */
     holdPreview(hands: Parameters<typeof previewOfHeldPress>[0], pointerAt: { readonly x: number; readonly y: number } | null, context: InputContext, frame: FrameValues): void {
       previewDocument = previewOfHeldPress(hands, pressed, pointerAt, context, frame)
-      heldPropertyPanelWidth = heldPropertyPanelWidthOf(pressed, pointerAt, context)
+      heldPropertiesPanelWidthPx = heldPropertiesPanelWidthPxOf(pressed, pointerAt, context)
     },
     /** @purity non-pure */
     forgetPreview(): void {
       previewDocument = null
-      heldPropertyPanelWidth = null
+      heldPropertiesPanelWidthPx = null
     },
   }
 }

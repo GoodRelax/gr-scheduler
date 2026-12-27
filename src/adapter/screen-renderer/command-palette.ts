@@ -153,13 +153,13 @@ function entranceFactsOf(
     isStatusDateDrawn: schedule?.project?.statusDate !== undefined,
     isParentTaskLinksShown: readings.isParentTaskLinksShown === true,
     isWatermarkShown: session.screen.currentWatermarkDisplayState.kind === 'shown',
-    isFlowAwaitingAnswer: isFlowSurfaceOpen(session.screen.currentOpenSurfaceState),
+    isFlowAwaitingAnswer: isFlowSurfaceOpen(session.screen.currentDialogDisplayState),
     isResourceListFiltered: isScheduleFilterAppliedIn(settings, 'resourceListWindow'),
   }
 }
 
 /** @purity pure */
-function isFlowSurfaceOpen(open: ScreenValues['currentOpenSurfaceState']): boolean {
+function isFlowSurfaceOpen(open: ScreenValues['currentDialogDisplayState']): boolean {
   return open.kind === 'open' && FLOW_SURFACES_AWAITING_ANSWER.has(open.surfaceName)
 }
 

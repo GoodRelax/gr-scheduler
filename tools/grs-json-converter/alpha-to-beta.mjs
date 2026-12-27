@@ -25,6 +25,7 @@ const UTC_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/
  * @typedef {{ ok: true, beta: Record<string, unknown>, notes: string[] }} Converted
  * @typedef {{ ok: false, reason: 'notAnObject' | 'notAlphaDocument' | 'invalidAlphaDocument' | 'unconvertibleValue', message: string }} Refused
  * @typedef {Record<string, any>} Obj
+ * @typedef {'start' | 'finish' | 'dateDay' | 'dayEnd'} Side how a date-time is written (sideTextOf)
  */
 
 class Refusal extends Error {
@@ -181,18 +182,72 @@ function alphaDateTimeOf(value) {
   return { day: `${hit[1]}-${hit[2]}-${hit[3]}`, time: `${hit[4]}:${hit[5]}:${hit[6] ?? '00'}` }
 }
 
+// The finish time the GRS writes when a document holds none (S-483, IMPS-909).
+const DEFAULT_FINISH_TIME = '17:00:00'
+
+/**
+ * The time a finish is written at (IMPS-909): project.defaultFinishTime, else S-483.
+ * @param {Obj | undefined} project @returns {string}
+ */
+function finishTimeOf(project) {
+  const held = project?.defaultFinishTime
+  return typeof held === 'string' && TIME.test(held) ? held.slice(0, 8) : DEFAULT_FINISH_TIME
+}
+
+/** @param {string} day @param {number} days @returns {string} */
+function dayShiftedBy(day, days) {
+  const at = new Date(`${day}T00:00:00Z`)
+  at.setUTCDate(at.getUTCDate() + days)
+  return at.toISOString().slice(0, 10)
+}
+
+/**
+ * A finish on day D as the GRS writes it (textOfFinishSide, IMPS-909): at the finish time, or 00:00:00 of the
+ * day after D when the finish time is 00:00:00, which is 24:00 of D (IMPS-766).
+ * @param {string} day @param {string} finishTime @returns {string}
+ */
+function finishSideTextOf(day, finishTime) {
+  return finishTime.startsWith('00:00:') ? `${dayShiftedBy(day, 1)}T00:00:00` : `${day}T${finishTime}`
+}
+
+/**
+ * The beta text of a read alpha date-time on its side (CR-940, MAPPING.md R3), so that the beta GRS shows the day
+ * the alpha GRS showed. A start side takes 00:00:00 for a date alone. 'finish' is a column the alpha GRS read on
+ * the finish side (a task's finish, actualFinish and stop): a date alone is that day, 00:00:00 the end of the day
+ * before (IMPS-766). 'dateDay' is a finish-side column the alpha GRS read by its date part (dayOf): the status
+ * date, a deadline and a milestone's dates; a date alone and 00:00:00 are both that day. Either is written as the
+ * GRS writes a finish on that day. An exception toDate ('dayEnd') keeps 23:59:00 (textOfDayEnd, JDG-3342).
+ * @param {{ day: string, time: string | undefined }} read @param {Side} side
+ * @param {string} finishTime @returns {string}
+ */
+function sideTextOf(read, side, finishTime) {
+  if (side === 'start') return `${read.day}T${read.time ?? '00:00:00'}`
+  if (side === 'dayEnd') return `${read.day}T${read.time ?? '23:59:00'}`
+  if (read.time === undefined) return finishSideTextOf(read.day, finishTime)
+  if (!read.time.startsWith('00:00:')) return `${read.day}T${read.time}`
+  return finishSideTextOf(side === 'dateDay' ? read.day : dayShiftedBy(read.day, -1), finishTime)
+}
+
 /**
  * R3: a schedule date-time to YYYY-MM-DDTHH:MM:SS, read as the alpha GRS read it; fraction and zone are cut, never
- * applied. A date without a time of day, which the alpha GRS read as the whole day (dayOf, finishSideDayOf),
- * takes 00:00:00 on a start side and 23:59:00 on a finish side, the time the GRS writes for the end of a day
- * (textOfDayEnd) (DFC-4029).
- * @param {unknown} value @param {string} where @param {'start' | 'finish'} [side] @returns {string | undefined}
+ * applied; the side decides the time a date alone takes and how a finish at 00:00:00 is written (sideTextOf).
+ * @param {unknown} value @param {string} where @param {Side} [side]
+ * @param {string} [finishTime] @returns {string | undefined}
  */
-function dateTime(value, where, side = 'start') {
+function dateTime(value, where, side = 'start', finishTime = DEFAULT_FINISH_TIME) {
   if (value === null || value === undefined) return undefined
   const read = alphaDateTimeOf(value)
-  if (read !== null) return `${read.day}T${read.time ?? (side === 'finish' ? '23:59:00' : '00:00:00')}`
+  if (read !== null) return sideTextOf(read, side, finishTime)
   throw new Refusal('unconvertibleValue', `${where} holds the date-time ${JSON.stringify(value)}, which the GRS JSON 1.0.0 shape cannot hold (the GRS JSON 1.0.0 shape needs YYYY-MM-DDTHH:MM:SS with a four-digit year).`)
+}
+
+/**
+ * A milestone's dates are finish-side (WT-5, CR-940), and the alpha GRS drew a milestone on the date part of its
+ * start (dayOf), so its plan and actual dates and its resume are 'dateDay'; a task keeps the side given.
+ * @param {Obj} task @param {'start' | 'finish'} side @returns {Side}
+ */
+function sideOfAlpha(task, side) {
+  return task.milestone === true ? 'dateDay' : side
 }
 
 /**
@@ -200,13 +255,13 @@ function dateTime(value, where, side = 'start') {
  * (document-file-flow.ts, taskUidsWithAnUnusableDate), and opened the rest. The converter keeps the task and
  * drops only the value it cannot read, with a DATA LOSS note (DFC-4029); a missing planned end is then filled
  * as F2 fills it.
- * @param {unknown} value @param {string} where @param {Notes} notes @param {'start' | 'finish'} [side]
- * @returns {string | undefined}
+ * @param {unknown} value @param {string} where @param {Notes} notes @param {Side} [side]
+ * @param {string} [finishTime] @returns {string | undefined}
  */
-function taskDateTime(value, where, notes, side = 'start') {
+function taskDateTime(value, where, notes, side = 'start', finishTime = DEFAULT_FINISH_TIME) {
   if (value === null || value === undefined) return undefined
   const read = alphaDateTimeOf(value)
-  if (read !== null) return `${read.day}T${read.time ?? (side === 'finish' ? '23:59:00' : '00:00:00')}`
+  if (read !== null) return sideTextOf(read, side, finishTime)
   notes.add(`DATA LOSS: ${where} held ${JSON.stringify(value)}, which is not a date-time; the value was dropped (the alpha GRS dropped the whole task and the tasks under the task)`)
   return undefined
 }
@@ -1260,7 +1315,7 @@ function convertScheduleData(schedule, groups, sessionIdOf, notes) {
   put(out, 'passthroughAssignments', passthroughList(writtenAssignments, carriedOf('Assignment'), 'precedingAssignmentUid'))
 
   put(out, 'taskGroups', groups.list)
-  put(out, 'baselineTasks', convertBaselineTasks(schedule.baselineTasks, notes))
+  put(out, 'baselineTasks', convertBaselineTasks(schedule.baselineTasks, notes, finishTimeOf(schedule.project)))
   const highlightBoxes = convertHighlightBoxes(schedule.highlightBoxes, groups, notes)
   put(out, 'highlightBoxes', highlightBoxes)
   const targets = { tasks: new Map(tasks.list.map((task) => [task.uid, task])), highlightBoxIds: new Set(highlightBoxes.map((box) => box.id)) }
@@ -1291,7 +1346,7 @@ function convertProject(project, elements, notes) {
   put(out, 'defaultFinishTime', timeOfDay(project.defaultFinishTime, 'project.defaultFinishTime'))
   for (const key of ['minutesPerDay', 'minutesPerWeek', 'daysPerMonth']) if (isInteger(project[key])) out[key] = project[key]
   if (isInteger(project.weekStartDay)) out.weekStartDay = project.weekStartDay
-  put(out, 'statusDate', dateTime(project.statusDate, 'project.statusDate'))
+  put(out, 'statusDate', dateTime(project.statusDate, 'project.statusDate', 'dateDay', finishTimeOf(project)))
   put(out, 'grs', grsOf(passthroughOf({ carry: project.carry, carryElements: elements }, notes, 'project', extra)))
   return out
 }
@@ -1365,7 +1420,7 @@ function convertException(row, calendarUid, notes) {
   const out = {}
   put(out, 'name', text(row.name, 512, `${where} name`, notes))
   put(out, 'fromDate', dateTime(row.fromDate, `${where} fromDate`))
-  put(out, 'toDate', dateTime(row.toDate, `${where} toDate`, 'finish'))
+  put(out, 'toDate', dateTime(row.toDate, `${where} toDate`, 'dayEnd'))
   if (typeof row.dayWorking === 'boolean') out.dayWorking = row.dayWorking
   if (isInteger(row.recurrenceKind) && row.recurrenceKind >= 1 && row.recurrenceKind <= 9) out.type = row.recurrenceKind
   const carry = isObject(row.carry) ? row.carry : {}
@@ -1494,6 +1549,7 @@ function convertTasks(schedule, groups, sessionIdOf, notes) {
     siblingIndex: /** @type {number} */ (siblingIndexOf.get(task.uid)),
     plan: /** @type {{ start: string, finish: string }} */ (plans.get(task.uid)),
     sessionIdOf,
+    finishTime: finishTimeOf(schedule.project),
   }, notes))
   return { list, writeOrder }
 }
@@ -1512,10 +1568,11 @@ function plannedDatesOf(tasks, project, notes) {
   const copied = []
   /** @type {unknown[]} */
   const placed = []
+  const finishTime = finishTimeOf(project)
   const ends = tasks.map((task) => ({
     task,
-    start: taskDateTime(task.start, `The start of task ${task.uid}`, notes),
-    finish: taskDateTime(task.finish, `The finish of task ${task.uid}`, notes, 'finish'),
+    start: taskDateTime(task.start, `The start of task ${task.uid}`, notes, sideOfAlpha(task, 'start'), finishTime),
+    finish: taskDateTime(task.finish, `The finish of task ${task.uid}`, notes, sideOfAlpha(task, 'finish'), finishTime),
   }))
   /** @type {{ value: string, source: string } | undefined} */
   let fallback
@@ -1555,7 +1612,7 @@ function planFallbackOf(ends, project, uid) {
 /**
  * @typedef {{
  *   groupId: string | undefined, visual: Obj, origin: Obj | undefined, siblingIndex: number,
- *   plan: { start: string, finish: string }, sessionIdOf: (sourceProjectId: unknown) => string,
+ *   plan: { start: string, finish: string }, sessionIdOf: (sourceProjectId: unknown) => string, finishTime: string,
  * }} TaskJoin
  */
 
@@ -1620,18 +1677,19 @@ function convertTask(task, joined, notes) {
   put(out, 'name', text(task.name, 512, `The name of ${where}`, notes))
   out.start = joined.plan.start
   out.finish = joined.plan.finish
-  put(out, 'stop', taskDateTime(task.stop, `The stop of ${where}`, notes, 'finish'))
-  put(out, 'resume', taskDateTime(task.resume, `The resume of ${where}`, notes))
+  const { finishTime } = joined
+  put(out, 'stop', taskDateTime(task.stop, `The stop of ${where}`, notes, 'finish', finishTime))
+  put(out, 'resume', taskDateTime(task.resume, `The resume of ${where}`, notes, sideOfAlpha(task, 'start'), finishTime))
   if (typeof task.resumeValid === 'boolean') out.resumeValid = task.resumeValid
   if (typeof task.milestone === 'boolean') out.milestone = task.milestone
   if (isInteger(task.percentComplete) && task.percentComplete >= 0) out.percentComplete = task.percentComplete
-  put(out, 'actualStart', taskDateTime(task.actualStart, `The actual start of ${where}`, notes))
-  put(out, 'actualFinish', taskDateTime(task.actualFinish, `The actual finish of ${where}`, notes, 'finish'))
+  put(out, 'actualStart', taskDateTime(task.actualStart, `The actual start of ${where}`, notes, sideOfAlpha(task, 'start'), finishTime))
+  put(out, 'actualFinish', taskDateTime(task.actualFinish, `The actual finish of ${where}`, notes, sideOfAlpha(task, 'finish'), finishTime))
   if (task.calendarUid !== null && task.calendarUid !== undefined) {
     if (isUid(task.calendarUid)) out.calendarUid = task.calendarUid
     else notes.add('A task calendar uid outside 1..2147483647 (MSPDI -1 = the project calendar) was dropped', task.uid)
   }
-  put(out, 'deadline', taskDateTime(task.deadline, `The deadline of ${where}`, notes))
+  put(out, 'deadline', taskDateTime(task.deadline, `The deadline of ${where}`, notes, 'dateDay', finishTime))
   put(out, 'hyperlink', hyperlink)
   put(out, 'hyperlinkAddress', hyperlinkAddress)
   put(out, 'notes', text(notesWithFullName(task), 65535, `The notes of ${where}`, notes))
@@ -1765,13 +1823,13 @@ function convertOrigin(origin, taskUid, sessionIdOf, notes) {
   return out
 }
 
-/** @param {unknown} rows @param {Notes} notes */
-function convertBaselineTasks(rows, notes) {
+/** @param {unknown} rows @param {Notes} notes @param {string} finishTime */
+function convertBaselineTasks(rows, notes, finishTime) {
   /** @type {Obj[]} */
   const out = []
   for (const row of arrayOf(rows)) {
-    const start = dateTime(row.start, `The baseline start of task ${row.uid}`)
-    const finish = dateTime(row.finish, `The baseline finish of task ${row.uid}`, 'finish')
+    const start = dateTime(row.start, `The baseline start of task ${row.uid}`, sideOfAlpha(row, 'start'), finishTime)
+    const finish = dateTime(row.finish, `The baseline finish of task ${row.uid}`, sideOfAlpha(row, 'finish'), finishTime)
     if (!isUid(row.uid) || start === undefined || finish === undefined) {
       notes.add('DATA LOSS: a baseline task with a uid outside 1..2147483647 or without start or finish was dropped', row.uid)
       continue

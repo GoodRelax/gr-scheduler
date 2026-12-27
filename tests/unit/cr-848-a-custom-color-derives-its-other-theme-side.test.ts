@@ -11,7 +11,7 @@ import type { EditHistory } from '../../src/entity/document-model/edit-history/e
 import {
   completedCustomColor,
   customColorChosen,
-  customSideOf,
+  customColorForThemeOf,
   oppositeSideHexOf,
   withCompletedCustomColors,
 } from '../../src/entity/document-model/schedule/schedule'
@@ -335,18 +335,18 @@ describe('the drawn value of a whole custom color is the side of the theme now d
 
   // Spec: CV-3
   it('the light theme draws the light side', () => {
-    expect(customSideOf(whole as never, false)).toBe('#c0504d')
+    expect(customColorForThemeOf(whole as never, false)).toBe('#c0504d')
   })
 
   // Spec: CV-3
   it('the dark theme draws the dark side', () => {
-    expect(customSideOf(whole as never, true)).toBe('#e08080')
+    expect(customColorForThemeOf(whole as never, true)).toBe('#e08080')
   })
 
   // Spec: CV-3
   it('a calculated side is drawn as the value it holds, not worked out again', () => {
     const made = { type: 'custom', light: { hexColor: '#c0504d' }, dark: { hexColor: '#010203', [MARK]: true } }
-    expect(customSideOf(made as never, true)).toBe('#010203')
+    expect(customColorForThemeOf(made as never, true)).toBe('#010203')
   })
 })
 

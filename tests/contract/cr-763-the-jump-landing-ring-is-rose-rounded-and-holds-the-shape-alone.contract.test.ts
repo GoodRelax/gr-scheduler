@@ -169,7 +169,7 @@ const TEMPLATE = JSON.parse(
 const GROUP_IDS = Array.from({ length: 8 }, (_, at) => `g${String(at)}`)
 const TARGET = 4
 
-const ENVIRONMENT = { width: 1600, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 }
+const ENVIRONMENT = { width: 1600, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertiesPanelWidthPx: 0 }
 const iso = (day: number): string => new Date(Date.UTC(2026, 1, 2) + day * 86400000).toISOString().slice(0, 10)
 const HOME = iso(-7)
 const HALF_PIXEL = 0.5

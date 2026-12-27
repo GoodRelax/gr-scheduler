@@ -12,7 +12,7 @@ import {
   type DocumentHolder,
   type HeldDocument,
   type SettingsLimits,
-  type WriteMoment,
+  type WriteReadiness,
 } from '../../src/use-case/apply-document-change/apply-document-change'
 import { planDocumentChange } from '../../src/use-case/apply-document-change/document-change-plan'
 import { editDocumentSettings, editProject } from '../../src/use-case/edit-document/edit-document'
@@ -34,7 +34,7 @@ import { taskGroupDocument, shell, TEMPLATE } from './cr-541-stage'
 // Spec: S-3, T-201
 const RULER_FONT_FACTOR = ((): number => {
   const cell = specTable('T-201').rows.find((one) => one.id === 'S-3')?.by['既定値'] ?? ''
-  const found = /`fontSizeStepSizes\[fontSizeStep\]`\s*×\s*(\d+(?:\.\d+)?)/.exec(cell)
+  const found = /`fontSizeStepSizesPx\[fontSizeStep\]`\s*×\s*(\d+(?:\.\d+)?)/.exec(cell)
   if (found === null) throw new Error(`S-3 states no factor on the text size: ${cell}`)
   return Number(found[1])
 })()
@@ -90,7 +90,7 @@ const COLLAPSED_G1 = [
 ]
 
 const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupLanesWidthWithoutTaskGroupPanel: 982 }
-const CALM: WriteMoment = { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false }
+const CALM: WriteReadiness = { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false }
 const HISTORY_LIMITS = { maxSteps: 50, maxTotalSizeBytes: 64 * 1024 * 1024 }
 const EMPTY_HISTORY: EditHistory<ChangeStep> = { done: [], undone: [] }
 
@@ -285,9 +285,9 @@ describe('EditDocument (PI-9) -- the presentation aggregate', () => {
   it('FR-039 drags the ruler type and band along with the font scale', () => {
     // Why: FR-039 (S-2, S-3) has the font scale carry ruler type and band
     // height with it; only the two 3s are literal, every size is read.
-    // Why: CR-418 section 7.2 -- S-3 is fontSizeStepSizes[fontSizeStep] x the T-201 factor, so L writes 16 x 1.5.
+    // Why: CR-418 section 7.2 -- S-3 is fontSizeStepSizesPx[fontSizeStep] x the T-201 factor, so L writes 16 x 1.5.
     // Why: S-121..S-123 and S-136 are constants (CR-572); a document can no longer move them.
-    const sizeL = SETTINGS_CONSTANTS.fontSizeStepSizes.L * RULER_FONT_FACTOR
+    const sizeL = SETTINGS_CONSTANTS.fontSizeStepSizesPx.L * RULER_FONT_FACTOR
     const pad = SETTINGS_CONSTANTS.rulerLabelPadPx
     const result = editDocumentSettings(documentOf(), { type: 'editDocumentSettings', set: { fontSizePreset: 'large' } }, LIMITS)
     expect(result.ok).toBe(true)

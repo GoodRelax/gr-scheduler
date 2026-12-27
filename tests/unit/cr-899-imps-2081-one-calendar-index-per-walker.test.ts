@@ -8,7 +8,7 @@ import {
   dateFromWorkingDays,
   dayFromSerial,
   lastDayForLength,
-  serial,
+  daySerialOf,
   workingCalendarOf,
   workingDayWalkerOf,
   type CalendarDay,
@@ -33,7 +33,7 @@ const withIndexBuildsCounted = (within: WorkingCalendar): { readonly within: Wor
 
 const seededDays = (count: number): readonly CalendarDay[] => {
   let seed = 2081
-  const first = serial({ year: 2026, month: 1, day: 1 })
+  const first = daySerialOf({ year: 2026, month: 1, day: 1 })
   return Array.from({ length: count }, () => {
     seed = (seed * 1103515245 + 12345) % 2147483648
     return dayFromSerial(first + (seed % 730))

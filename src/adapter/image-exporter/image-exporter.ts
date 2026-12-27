@@ -245,13 +245,13 @@ function withBuiltAtText(pngBytes: Uint8Array, builtAt: string | null | undefine
 export function exportSvg(scene: ExportScene): SvgExport {
   const { regions, screenView, settings } = scene
   const screenWidth = Math.max(1, regions.scheduleCanvas.x + regions.scheduleCanvas.width)
-  const canvas = SETTINGS_CONSTANTS.exportCanvas
+  const canvas = SETTINGS_CONSTANTS.exportCanvasSizePx
   const ratio = canvas.width / screenWidth
   const screenHeight = Math.max(1, regions.scheduleCanvas.y + regions.scheduleCanvas.height)
   // Trap: ceil the 0.01-rounded height; a raw ceil turns float noise into one more pixel row.
   const grownHeight = Math.ceil(Number(rounded(screenHeight * ratio)))
   const height = Math.max(canvas.height, grownHeight)
-  if (height > SETTINGS_CONSTANTS.exportCanvasHeightCap) {
+  if (height > SETTINGS_CONSTANTS.exportCanvasHeightCapPx) {
     return { ok: false, fault: { reason: 'tooTall' } }
   }
 
@@ -296,7 +296,7 @@ export async function exportPng(
   if (!picture.ok) return picture
   // Trap: paint at the picture's own height, not the export canvas setting's.
   const sizePx = {
-    widthPx: SETTINGS_CONSTANTS.exportCanvas.width,
+    widthPx: SETTINGS_CONSTANTS.exportCanvasSizePx.width,
     heightPx: picture.heightPx,
   }
   try {

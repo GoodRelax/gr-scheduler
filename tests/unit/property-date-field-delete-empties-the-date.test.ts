@@ -228,7 +228,7 @@ const SETTINGS = {
     topEdgeTaskGroupOffsetPercent: 0,
   },
 } as unknown as DocumentSettings
-const ENV: ScreenEnvironment = { width: 1000, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 }
+const ENV: ScreenEnvironment = { width: 1000, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertiesPanelWidthPx: 0 }
 const THE_TASK = 1
 
 const taskOf = (part: Record<string, unknown>): Task =>

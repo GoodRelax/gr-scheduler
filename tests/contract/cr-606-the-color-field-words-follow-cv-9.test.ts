@@ -144,7 +144,7 @@ const t236Color = (id: string, column: string): string => {
 }
 
 const SCENES: Readonly<Record<string, readonly [ItemRef | null, readonly string[]]>> = {
-  taskVisual: [taskItem(PLAIN), []],
+  taskStyle: [taskItem(PLAIN), []],
   taskGroup: [null, [GROUP_ID]],
   highlightBox: [{ kind: 'highlightBox', id: BOX }, []],
   commentBox: [{ kind: 'commentBox', id: NOTE }, []],
@@ -167,8 +167,8 @@ const colorOf = (control: PropertyControl): ColorField => {
 
 // Why: what each field's transparent entry says (CV-9 (4)); null where CV-9 leaves the slot empty.
 const FIELDS: readonly (readonly [string, string, 'noFill' | 'noLine' | null])[] = [
-  ['taskVisual', 'grs.style.fill.color', 'noFill'],
-  ['taskVisual', 'grs.style.stroke.color', 'noLine'],
+  ['taskStyle', 'grs.style.fill.color', 'noFill'],
+  ['taskStyle', 'grs.style.stroke.color', 'noLine'],
   ['taskGroup', 'style.color', 'noFill'],
   ['highlightBox', 'style.fill.color', 'noFill'],
   ['highlightBox', 'style.stroke.color', 'noLine'],
@@ -222,8 +222,8 @@ describe(`CV-9 (2) -- ${CV_9_THEME_OR_DEFAULT}`, () => {
   })
 
   it.each([
-    ['taskVisual', 'grs.style.fill.color'],
-    ['taskVisual', 'grs.style.stroke.color'],
+    ['taskStyle', 'grs.style.fill.color'],
+    ['taskStyle', 'grs.style.stroke.color'],
     ['taskGroup', 'style.color'],
   ] as const)(`${CV_9_THEME_ENTRY_IS_NULL} -- %s.%s follows the theme, so the tooltip reads colorField.themeHint`, (holder, column) => {
     expect(colorOf(colorControlOf(holder, column)).theme.hint).toBe(colorWordOf('themeHint'))
@@ -250,7 +250,7 @@ describe(`CV-9 -- ${CV_9_GLYPHS}`, () => {
 
 describe(`CV-9 -- ${CV_9_CUSTOM_VALUE}`, () => {
   it('a task filled with a custom color: the custom entrance is painted with it and its tooltip names it', () => {
-    const custom = colorOf(colorControlOf('taskVisual', 'grs.style.fill.color', taskItem(CUSTOM))).custom
+    const custom = colorOf(colorControlOf('taskStyle', 'grs.style.fill.color', taskItem(CUSTOM))).custom
     expect(sameColor(custom.paint ?? undefined, CUSTOM_LIGHT), `${String(custom.paint)} vs ${CUSTOM_LIGHT}`).toBe(true)
     expect(custom.hint).toBe(colorWordOf('customValue').replace('{value}', CUSTOM_LIGHT.toUpperCase()))
   })
@@ -259,7 +259,7 @@ describe(`CV-9 -- ${CV_9_CUSTOM_VALUE}`, () => {
     ['a palette name', FILLED],
     ['null', PLAIN],
   ] as const)('a task whose fill is %s: the custom entrance is unpainted and names only the entrance', (_what, uid) => {
-    const custom = colorOf(colorControlOf('taskVisual', 'grs.style.fill.color', taskItem(uid))).custom
+    const custom = colorOf(colorControlOf('taskStyle', 'grs.style.fill.color', taskItem(uid))).custom
     expect(custom.paint).toBeNull()
     expect(custom.hint).toBe(colorWordOf('custom'))
   })

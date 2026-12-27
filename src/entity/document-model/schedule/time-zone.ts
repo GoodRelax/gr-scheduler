@@ -41,7 +41,7 @@ export function timeZoneKeyOf(zone: { readonly utcOffset: string; readonly zoneN
 // Why: null for a key that is no standard-time row: the stored offset carries no daylight zone.
 /** @purity pure */
 export function utcOffsetOfKey(key: string): StandardUtcOffset | null {
-  return isStandardTimeZoneKey(key) ? (key.slice(KEY_PREFIX.length) as StandardUtcOffset) : null
+  return isNonDaylightTimeZoneKey(key) ? (key.slice(KEY_PREFIX.length) as StandardUtcOffset) : null
 }
 
 // Why: the zone a printed document carries (BK-4), and the clock an unknown key falls to.
@@ -64,7 +64,7 @@ export function isTimeZoneKey(value: unknown): value is string {
 // Spec: FR-156, T-376, AT-157, S-574
 // Why: the base time zone may be a standard-time row only; a daylight-time row is a display zone (S-575).
 /** @purity pure */
-export function isStandardTimeZoneKey(value: unknown): value is StandardTimeZoneKey {
+export function isNonDaylightTimeZoneKey(value: unknown): value is StandardTimeZoneKey {
   const row = timeZoneRowOf(value)
   return row !== null && !row.isDaylight
 }
@@ -111,12 +111,12 @@ export function dataWallOfViewWall(data: ZoneClock, view: ZoneClock, viewWallMin
 // Why: sameAsScheduleData, none, or an offset that is no standard-time row (OP-6) is the schedule data's own zone,
 // so the two readers never disagree on it.
 /** @purity pure */
-export function viewRegionOf(scheduleDataTimeZone: string, viewTimeZone: unknown): string {
+export function viewTimeZoneInEffectOf(scheduleDataTimeZone: string, viewTimeZone: unknown): string {
   if (viewTimeZone === null || typeof viewTimeZone !== 'object') return scheduleDataTimeZone
   const view = viewTimeZone as { readonly type?: unknown; readonly utcOffset?: unknown }
   if (view.type !== 'fixed' || typeof view.utcOffset !== 'string') return scheduleDataTimeZone
   const key = `${KEY_PREFIX}${view.utcOffset}`
-  return isStandardTimeZoneKey(key) ? key : scheduleDataTimeZone
+  return isNonDaylightTimeZoneKey(key) ? key : scheduleDataTimeZone
 }
 
 // Why: two readings of the system offset, on January 1 and July 1: daylight saving only ever adds to the offset,
@@ -135,7 +135,7 @@ export function standardTimeZoneKeyForSystem(system: SystemTimeZone): StandardTi
   let best: StandardTimeZoneKey = PRINTED_TIME_ZONE
   let bestGap = Number.POSITIVE_INFINITY
   for (const row of TIME_ZONE_ROWS) {
-    if (!isStandardTimeZoneKey(row.key)) continue
+    if (!isNonDaylightTimeZoneKey(row.key)) continue
     const gap = Math.abs(row.offsetMinutes - standardOffset)
     if (gap < bestGap) {
       best = row.key

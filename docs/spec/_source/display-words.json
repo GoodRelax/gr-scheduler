@@ -2110,7 +2110,7 @@
    "specTableRowId": "K-25",
    "label": {
     "ja": "再開日未定のときの縮小率",
-    "en": "resumeScaleInvalid"
+    "en": "resumeScaleUndecided"
    }
   },
   {
@@ -2145,7 +2145,7 @@
    "specTableRowId": "K-129",
    "label": {
     "ja": "再開日未定のときの濃さ",
-    "en": "resumeOpacityInvalid"
+    "en": "resumeOpacityUndecided"
    }
   },
   {
@@ -2159,7 +2159,7 @@
    "specTableRowId": "K-30",
    "label": {
     "ja": "幅の概算係数",
-    "en": "labelCoef"
+    "en": "halfWidthCharWidthOfFont"
    }
   },
   {
@@ -2208,7 +2208,7 @@
    "specTableRowId": "K-33",
    "label": {
     "ja": "ベースライン補正",
-    "en": "labelBaseline"
+    "en": "labelTextBaselineShift"
    }
   },
   {
@@ -2222,7 +2222,7 @@
    "specTableRowId": "K-35",
    "label": {
     "ja": "打ち切り幅（半角換算）",
-    "en": "truncateUnits"
+    "en": "truncateWidthInHalfWidthChars"
    }
   },
   {
@@ -2467,7 +2467,7 @@
    "specTableRowId": "K-72",
    "label": {
     "ja": "Properties Panel の幅",
-    "en": "propertyPanelWidth"
+    "en": "propertiesPanelWidthPx"
    }
   },
   {
@@ -2607,7 +2607,7 @@
    "specTableRowId": "K-87",
    "label": {
     "ja": "SVG / PNG の出力サイズ",
-    "en": "exportCanvas"
+    "en": "exportCanvasSizePx"
    }
   },
   {
@@ -2705,7 +2705,7 @@
    "specTableRowId": "K-100",
    "label": {
     "ja": "App Header の高さの上限",
-    "en": "appHeaderMaxHeight"
+    "en": "appHeaderMaxHeightPx"
    }
   },
   {
@@ -2740,7 +2740,7 @@
    "specTableRowId": "K-105",
    "label": {
     "ja": "文字サイズの段（S / M / L）の px",
-    "en": "fontSizeStepSizes.S / fontSizeStepSizes.M / fontSizeStepSizes.L"
+    "en": "fontSizeStepSizesPx.S / fontSizeStepSizesPx.M / fontSizeStepSizesPx.L"
    }
   },
   {
@@ -2782,21 +2782,21 @@
    "specTableRowId": "K-116",
    "label": {
     "ja": "コメントボックスの本文を折り返す単位数",
-    "en": "commentBoxWrapUnits"
+    "en": "commentBoxWrapWidthInHalfWidthChars"
    }
   },
   {
    "specTableRowId": "K-118",
    "label": {
     "ja": "解釈しない要素の入れ子の深さの上限",
-    "en": "carryMaxDepth"
+    "en": "keptUnknownElementMaxDepth"
    }
   },
   {
    "specTableRowId": "K-119",
    "label": {
     "ja": "エクスポートする絵の高さの上限",
-    "en": "exportCanvasHeightCap"
+    "en": "exportCanvasHeightCapPx"
    }
   },
   {
@@ -4261,8 +4261,8 @@
   {
    "specTableRowId": "IV-6",
    "text": {
-    "ja": "どのタスクグループにも載っていない（または 2 つ以上に載っている）タスクがあるので、このファイルは開けません",
-    "en": "A task sits on no task group (or on more than one), so GRS cannot open the file."
+    "ja": "どのタスクグループにも載っていないタスクがあるので、このファイルは開けません",
+    "en": "A task sits on no task group, so GRS cannot open the file."
    },
    "nextStep": {
     "ja": "保存したときのファイルをそのまま開いてください",

@@ -62,7 +62,7 @@ const scheduleOf = (one: Task): ScheduleData =>
     taskGroups: [{ id: 'g1', name: 'g1', siblingIndex: 0, style: { color: { type: 'theme' } } }],
   }) as unknown as ScheduleData
 
-const SCREEN = { width: 1280, height: 800, appHeaderHeight: 48, scrollbarThickness: 8, propertyPanelWidth: 0 }
+const SCREEN = { width: 1280, height: 800, appHeaderHeight: 48, scrollbarThickness: 8, propertiesPanelWidthPx: 0 }
 
 const day = (d: number): string => `2026-03-${String(d).padStart(2, '0')}T00:00:00`
 

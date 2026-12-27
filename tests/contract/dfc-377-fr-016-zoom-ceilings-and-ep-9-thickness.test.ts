@@ -102,11 +102,11 @@ const settingsOf = (part: Record<string, unknown> = {}): DocumentSettings =>
   }) as unknown as DocumentSettings
 
 const ENV: ScreenEnvironment = {
-  width: SETTINGS_CONSTANTS.exportCanvas.width, // Why: S-81's width, so the export ratio is 1
+  width: SETTINGS_CONSTANTS.exportCanvasSizePx.width, // Why: S-81's width, so the export ratio is 1
   height: 800,
   appHeaderHeight: 56,
   scrollbarThickness: 8,
-  propertyPanelWidth: 0,
+  propertiesPanelWidthPx: 0,
 }
 
 const SETTINGS = settingsOf()
@@ -273,7 +273,7 @@ const LAYOUT_SETTINGS: DocumentSettings = settingsOf({
 })
 
 const LAYOUT_REGIONS: ScreenRegions = regionsFromScreen(
-  { width: 1200, height: 4000, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 },
+  { width: 1200, height: 4000, appHeaderHeight: 56, scrollbarThickness: 8, propertiesPanelWidthPx: 0 },
   LAYOUT_SETTINGS, 0,
 )
 

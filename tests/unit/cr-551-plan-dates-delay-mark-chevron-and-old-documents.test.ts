@@ -36,7 +36,7 @@ const hexOf = (cell: string): string => {
 // Spec: S-325
 const S_325 = numberOf(verticalIn('T-206', 'S-325').by['既定'] ?? '')
 // Spec: S-30, LC-5
-const LABEL_COEF = numberOf(verticalIn('T-201', 'S-30').by['既定値'] ?? '')
+const HALF_WIDTH_CHAR_WIDTH_OF_FONT = numberOf(verticalIn('T-201', 'S-30').by['既定値'] ?? '')
 // Spec: S-24
 const S_24 = numberOf(verticalIn('T-201', 'S-24').by['既定値'] ?? '')
 // Spec: S-326, S-327
@@ -51,7 +51,7 @@ const S_331 = numberOf(verticalIn('T-206', 'S-331').by['既定'] ?? '')
 // Spec: FR-093
 const units = (text: string): number => [...text].length
 // Spec: LC-5
-const lc5 = (text: string, font: number): number => units(text) * font * LABEL_COEF
+const lc5 = (text: string, font: number): number => units(text) * font * HALF_WIDTH_CHAR_WIDTH_OF_FONT
 
 
 const GLOBAL = globalThis as unknown as Record<string, unknown>
@@ -78,7 +78,7 @@ function bench(document: Record<string, unknown>): Bench {
   const surface = {
     showScreenView: (view: ScreenView) => views.push(view),
     readFieldCommit: () => null,
-    readFieldEditNotifications: () => [],
+    readFieldEditPhaseChanges: () => [],
     readScreenPartAt: () => null,
   } as unknown as ScreenSurface
   const loop = frameLoop({ showBeneathPicture: shownAsSvg((svg: string) => svgs.push(svg)) } as never, document as never, SCREEN, {

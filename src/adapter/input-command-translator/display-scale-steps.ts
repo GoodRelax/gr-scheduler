@@ -3,7 +3,7 @@
 // @component InputCommandTranslator, layer Adapter (table T-062)
 // @purity    pure
 
-import { taskGroupAnchorIn, taskGroupPlacesAtZoomY } from '../../entity/layout-engine/schedule-layout/schedule-layout'
+import { taskGroupAtHeightIn, taskGroupPlacesAtZoomY } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import {
   displayRatioOf,
   regionsAtDisplayScale,
@@ -91,7 +91,7 @@ function displayScaleWrites(
   const seat = scrolledAnchor(context, 0, 0)
   const afterRegions = regionsAtDisplayScale(context.regions, settings, next, (scheduleDataOf(context).taskGroups ?? []).length)
   const day = dayAnchorAt(context, centerX - taskGroupLanesWidthAt(context, afterRegions) / 2 / (after / before))
-  const held = taskGroupAnchorIn(scrollingTaskGroupsOf(context.layout), centerY, seat)
+  const held = taskGroupAtHeightIn(scrollingTaskGroupsOf(context.layout), centerY, seat)
   // Trap: ask PI-5 at the new ratio; the band is not linear in it, so no arithmetic answers.
   const on = zoomOnScreen(context)
   const afterTaskGroups = taskGroupPlacesAtZoomY(
@@ -106,7 +106,7 @@ function displayScaleWrites(
   const row =
     reachedY === null || topEdge === null
       ? null
-      : taskGroupAnchorIn(afterTaskGroups, topEdge + (reachedY - centerOf(afterRegions.taskGroupLanes).y), seat)
+      : taskGroupAtHeightIn(afterTaskGroups, topEdge + (reachedY - centerOf(afterRegions.taskGroupLanes).y), seat)
   return [
     scale,
     ...unstoredZoomWrites(context),

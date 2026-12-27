@@ -29,7 +29,7 @@ export interface ScreenEnvironment {
   readonly height: number
   readonly appHeaderHeight: number
   readonly scrollbarThickness: number
-  readonly propertyPanelWidth: number
+  readonly propertiesPanelWidthPx: number
   readonly topBandHeight?: number
 }
 
@@ -93,7 +93,7 @@ const SCALED_BY_THE_DISPLAY: readonly (keyof DrawnSettings)[] = [
 ]
 
 // Spec: FR-017, S-3, S-70, IMPS-1209, IMPS-1210
-const PRESET_STEP: Readonly<Record<NonNullable<DocumentSettings['fontSizePreset']>, keyof typeof SETTINGS_CONSTANTS.fontSizeStepSizes>> = {
+const PRESET_STEP: Readonly<Record<NonNullable<DocumentSettings['fontSizePreset']>, keyof typeof SETTINGS_CONSTANTS.fontSizeStepSizesPx>> = {
   small: 'S',
   medium: 'M',
   large: 'L',
@@ -105,7 +105,7 @@ const RULER_HEIGHT_KEY = 'rulerHeightPx'
 /** @purity pure */
 function storedRulerFontSizePxOf(settings: Pick<DocumentSettings, 'fontSizePreset'>): number {
   const rule = SETTINGS_DERIVED.rulerFontSizePx
-  return SETTINGS_CONSTANTS.fontSizeStepSizes[PRESET_STEP[settings.fontSizePreset ?? 'medium']] * rule.times
+  return SETTINGS_CONSTANTS.fontSizeStepSizesPx[PRESET_STEP[settings.fontSizePreset ?? 'medium']] * rule.times
 }
 
 /** @purity pure */
@@ -248,14 +248,14 @@ export function regionsFromScreen(
   taskGroupCount: number,
 ): ScreenRegions {
   const drawn = drawnSettingsOf(settings)
-  const headerHeight = Math.min(env.appHeaderHeight, drawn.appHeaderMaxHeight)
+  const headerHeight = Math.min(env.appHeaderHeight, drawn.appHeaderMaxHeightPx)
 
   const appHeader = rect(0, 0, env.width, headerHeight)
   const canvasTop = headerHeight + (env.topBandHeight ?? 0)
   const canvas = rect(0, canvasTop, env.width, env.height - canvasTop)
 
   const titleWidth = drawnTaskGroupPanelWidthOf(settings, taskGroupCount)
-  const propsWidth = env.propertyPanelWidth
+  const propsWidth = env.propertiesPanelWidthPx
   const bandHeight = rulerBandHeightOf(drawn)
   const bar = env.scrollbarThickness
 
@@ -298,7 +298,7 @@ export function regionsAtDisplayScale(
     appHeaderHeight: regions.appHeader.height,
     scrollbarThickness:
       canvas.height - rulerBandHeightOf(drawn) - drawn.canvasPaddingPx - regions.taskGroupLanes.height,
-    propertyPanelWidth: regions.propertiesPanel.width,
+    propertiesPanelWidthPx: regions.propertiesPanel.width,
     topBandHeight: canvas.y - regions.appHeader.height,
   }
   return regionsFromScreen(env, { ...settings, displayScaleRatio }, taskGroupCount)

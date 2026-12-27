@@ -12,7 +12,7 @@ import type {
   ChangeStep,
   DocumentCommand,
   SettingsLimits,
-  WriteMoment,
+  WriteReadiness,
 } from '../../src/use-case/apply-document-change/apply-document-change'
 import { undoEdit } from '../../src/use-case/undo-edit/undo-edit'
 import { redoEdit } from '../../src/use-case/redo-edit/redo-edit'
@@ -292,7 +292,7 @@ export function commandsOf(rows: readonly FixRow[]): readonly DocumentCommand[] 
 
 
 const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupLanesWidthWithoutTaskGroupPanel: 982 }
-export const CALM: WriteMoment = { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false }
+export const CALM: WriteReadiness = { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false }
 const HISTORY_LIMITS = { maxSteps: 50, maxTotalSizeBytes: 64 * 1024 * 1024 }
 export const EMPTY_HISTORY: EditHistory<ChangeStep> = { done: [], undone: [] }
 

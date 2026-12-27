@@ -224,7 +224,7 @@ const scrolledTo = (dayText: string, topTaskGroupId = 'g1') => ({
 })
 
 // Spec: T-077, BO-1
-const SCREEN = { width: 1280, height: 800, appHeaderHeight: 48, scrollbarThickness: 8, propertyPanelWidth: 0 }
+const SCREEN = { width: 1280, height: 800, appHeaderHeight: 48, scrollbarThickness: 8, propertiesPanelWidthPx: 0 }
 
 // Spec: FR-039, FR-048
 const LIGHT_VIEWER = { themePreference: 'light', guideCursorMode: 'none' } as const
@@ -1332,10 +1332,11 @@ describe('SWS-4 -- make the vertices of what is drawn (FR-094)', () => {
           task({
             uid: 1,
             name: 'm',
-            start: day(5),
+            // Why: a milestone's start and actual start are finish-side date-times (WT-5, CR-940), held at the day's close.
+            start: endOfDay(5),
             finish: endOfDay(5),
             milestone: true,
-            actualStart: day(8),
+            actualStart: endOfDay(8),
             stop: endOfDay(8),
           }),
         ],
@@ -1489,7 +1490,7 @@ describe('SWS-4 -- make the vertices of what is drawn (FR-094)', () => {
       then: 'the L sits markerGap past the marker, its arm and head scale off the marker, and a false resumeValid shrinks the side',
     }),
     () => {
-      mentions(T221, 'LF-13', 'resumeArmOfMarker', 'resumeHeadOfMarker', 'resumeScaleInvalid')
+      mentions(T221, 'LF-13', 'resumeArmOfMarker', 'resumeHeadOfMarker', 'resumeScaleUndecided')
       for (const resumeValid of [true, false]) {
         const drawn = draw(
           [
@@ -1518,7 +1519,7 @@ describe('SWS-4 -- make the vertices of what is drawn (FR-094)', () => {
         expect(resume.isValid).toBe(resumeValid)
         const side = resumeValid
           ? SETTINGS_CONSTANTS.markerSizePx * DISPLAY_RATIO
-          : SETTINGS_CONSTANTS.markerSizePx * DISPLAY_RATIO * SETTINGS_CONSTANTS.resumeScaleInvalid
+          : SETTINGS_CONSTANTS.markerSizePx * DISPLAY_RATIO * SETTINGS_CONSTANTS.resumeScaleUndecided
 
         const foot = resume.arm[0]
         const corner = resume.arm[1]
@@ -1533,7 +1534,7 @@ describe('SWS-4 -- make the vertices of what is drawn (FR-094)', () => {
           6,
         )
         // Why: XS-10 centers the icon's box on the actual band's center line, and
-        // resumeScaleInvalid shrinks only what is drawn, so the foot follows the side.
+        // resumeScaleUndecided shrinks only what is drawn, so the foot follows the side.
         expect(foot.y, 'its foot on the bottom of the drawn figure').toBeCloseTo(
           marker.center.y + side / 2,
           6,
@@ -1654,7 +1655,8 @@ const progressDocument = (over: Readonly<Record<string, unknown>> = {}): Drawn =
     ['g1', 'g1', 'g2'],
     [taskStyle(1), taskStyle(2), taskStyle(3)],
     { 'scheduleCanvasElements.isProgressLineVisible': true, ...over },
-    day(10),
+    // Why: the status date is a finish-side date-time (WT-2, CR-940), so day 10 is held at its close.
+    endOfDay(10),
   )
 
 describe('SWS-5 -- put the vertices of the progress line (FR-014)', () => {
@@ -1865,7 +1867,7 @@ describe('SWS-4 -- choose the corner the comment box leader leaves from (LF-17)'
   )
 })
 
-const LABEL_COEF = settingNumber('S-30')
+const HALF_WIDTH_CHAR_WIDTH_OF_FONT = settingNumber('S-30')
 const LABEL_GAP = settingNumber('S-135') * DISPLAY_RATIO
 
 interface RulerLabel {
@@ -1892,7 +1894,7 @@ const unitsOf = (text: string): number =>
   [...text].reduce((sum, ch) => sum + ((ch.codePointAt(0) ?? 0) > 0x7f ? 2 : 1), 0)
 
 const estimateOf = (text: string): number =>
-  unitsOf(text) * RULER_FONT * DISPLAY_RATIO * LABEL_COEF
+  unitsOf(text) * RULER_FONT * DISPLAY_RATIO * HALF_WIDTH_CHAR_WIDTH_OF_FONT
 
 const isoOf = (at: CalendarDay): string =>
   `${at.year}-${String(at.month).padStart(2, '0')}-${String(at.day).padStart(2, '0')}T00:00:00`

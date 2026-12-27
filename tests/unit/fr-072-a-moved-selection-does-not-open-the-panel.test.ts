@@ -15,7 +15,7 @@ import type {
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type {
   DisplayLanguage,
-  FieldEditNotification,
+  FieldEditPhaseChange,
   PropertiesPanel,
   ScreenPart,
   ScreenSurface,
@@ -186,13 +186,13 @@ function screenPane(language: DisplayLanguage = 'ja'): ScreenPane {
   let part: ScreenPart | null = null
   let unsettled = false
   // Why: IF-9's notifications raised since the shell last read them, in order.
-  const pending: FieldEditNotification[] = []
+  const pending: FieldEditPhaseChange[] = []
   const surface: ScreenSurface = {
     showScreenView: (view) => {
       views.push(view)
     },
     readFieldCommit: () => null,
-    readFieldEditNotifications: () => pending.splice(0, pending.length),
+    readFieldEditPhaseChanges: () => pending.splice(0, pending.length),
     readScreenPartAt: () => part,
   }
   return {
@@ -361,7 +361,7 @@ function subjectUidsOf(panel: PropertiesPanel): readonly number[] {
   for (const field of panel.fields) {
     for (const control of field.controls) {
       const holder = control.key as { readonly holder: string; readonly uid?: number }
-      if ((holder.holder === 'task' || holder.holder === 'taskVisual') && holder.uid !== undefined) {
+      if ((holder.holder === 'task' || holder.holder === 'taskStyle') && holder.uid !== undefined) {
         uids.add(holder.uid)
       }
     }

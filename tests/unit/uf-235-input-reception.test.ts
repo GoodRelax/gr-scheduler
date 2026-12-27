@@ -60,7 +60,7 @@ interface Standing {
 const sessionOf = (on: Standing): ScreenSession => {
   const empty = emptyScreenSession as unknown as Loose & { screen: Loose; notifications: Loose; fileFlow: Loose }
   const screen: Loose = { ...empty.screen }
-  if (on.surface === true) screen['currentOpenSurfaceState'] = { kind: 'open', surfaceName: 'Document Settings' }
+  if (on.surface === true) screen['currentDialogDisplayState'] = { kind: 'open', surfaceName: 'Document Settings' }
   if (on.searchWindow === true) screen['currentSearchWindowDisplayState'] = { kind: 'shown', child: { kind: 'normal' } }
   if (on.armed === true) screen['currentArmModeState'] = { kind: 'armed', child: { kind: 'parentTaskArmed' } }
   if (on.dualCursor === true) screen['currentDualCursorModeState'] = { kind: 'on', dualCursor: { cursorADate: '2026-03-02', cursorBDate: '2026-03-02' }, child: { kind: 'placingCursorA' } }
@@ -101,7 +101,7 @@ const rigOf = (on: Standing = {}, options: RigOptions = {}): Rig => {
   const frame = options.frame === undefined ? FRAME : options.frame
   const surface = options.partAt === undefined
     ? undefined
-    : { readScreenPartAt: () => options.partAt, readFieldCommit: () => null, readFieldEditNotifications: () => [] }
+    : { readScreenPartAt: () => options.partAt, readFieldCommit: () => null, readFieldEditPhaseChanges: () => [] }
   const parts = {
     readSession: () => session,
     readValues: () => frame,

@@ -133,7 +133,7 @@ describe('IMPS-1967 second sentence -- the panel does not read the name label co
     const settings = drawnSettingsOf(settingsOf())
     const halfCoef = settingNumber('T-201', 'S-30')
     const fullCoef = settingNumber('T-206', 'S-650')
-    expect(settings.labelCoef).toBe(halfCoef)
+    expect(settings.halfWidthCharWidthOfFont).toBe(halfCoef)
 
     const zetaFont = taskGroupTitleFontPxOf(1, settingsOf())
     expect(labelWidth(ZETA, zetaFont, settings)).toBeCloseTo(ZETA.length * zetaFont * halfCoef, 9)
@@ -151,24 +151,24 @@ describe('IMPS-1967 second sentence -- the panel does not read the name label co
   })
 })
 
-describe('FR-085 RATIONALE -- a changed labelCoef (S-30) does not move where the panel cuts a name (CR-911)', () => {
-  // Why: the document cannot carry labelCoef (drawnSettingsOf puts the constant last), so the change is made on drawn settings.
-  const drawnWithLabelCoef = (labelCoef: number): DocumentSettings => {
+describe('FR-085 RATIONALE -- a changed halfWidthCharWidthOfFont (S-30) does not move where the panel cuts a name (CR-911)', () => {
+  // Why: the document cannot carry halfWidthCharWidthOfFont (drawnSettingsOf puts the constant last), so the change is made on drawn settings.
+  const drawnWithHalfWidthCharWidthOfFont = (halfWidthCharWidthOfFont: number): DocumentSettings => {
     const drawn = drawnSettingsOf(settingsOf())
     const changed = Object.create(Object.getPrototypeOf(drawn), Object.getOwnPropertyDescriptors(drawn)) as Record<string, unknown>
-    changed['labelCoef'] = labelCoef
+    changed['halfWidthCharWidthOfFont'] = halfWidthCharWidthOfFont
     return changed as unknown as DocumentSettings
   }
   const shownOf = (settings: DocumentSettings): readonly (string | null)[] =>
     [...titlesOf(settings).values()].map((title) => title.label)
 
   // Spec: IMPS-1967, FR-085, S-30, S-652, S-653
-  it.each([0.3, 0.5, 0.9])('IMPS-1967: at labelCoef %f the panel shows every name as it does at the default', (labelCoef) => {
-    const changed = drawnWithLabelCoef(labelCoef)
+  it.each([0.3, 0.5, 0.9])('IMPS-1967: at halfWidthCharWidthOfFont %f the panel shows every name as it does at the default', (halfWidthCharWidthOfFont) => {
+    const changed = drawnWithHalfWidthCharWidthOfFont(halfWidthCharWidthOfFont)
     const fontPx = taskGroupTitleFontPxOf(1, settingsOf())
     // Why: the premise -- the changed value reaches the drawn settings the panel reads, so the name label estimate moves.
-    expect(drawnSettingsOf(changed).labelCoef).toBe(labelCoef)
-    expect(labelWidth(ZETA, fontPx, drawnSettingsOf(changed))).toBeCloseTo(ZETA.length * fontPx * labelCoef, 9)
+    expect(drawnSettingsOf(changed).halfWidthCharWidthOfFont).toBe(halfWidthCharWidthOfFont)
+    expect(labelWidth(ZETA, fontPx, drawnSettingsOf(changed))).toBeCloseTo(ZETA.length * fontPx * halfWidthCharWidthOfFont, 9)
     expect(shownOf(changed)).toEqual(shownOf(settingsOf()))
     expect(titlesOf(changed).get(ZETA_ID)?.label).toBe(ZETA)
     expect(titlesOf(changed).get(LONG_ID)?.label).toBe(titlesOf().get(LONG_ID)?.label)

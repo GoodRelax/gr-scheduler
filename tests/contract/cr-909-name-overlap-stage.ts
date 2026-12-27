@@ -18,7 +18,7 @@ import { settingNumber } from './t-038-layout-stage'
 
 export * from './cr-909-scenes'
 
-const SCREEN = { width: 1600, height: 900, appHeaderHeight: 48, scrollbarThickness: 8, propertyPanelWidth: 0 }
+const SCREEN = { width: 1600, height: 900, appHeaderHeight: 48, scrollbarThickness: 8, propertiesPanelWidthPx: 0 }
 const S_651 = settingNumber('T-206', 'S-651')
 
 export interface Drawn {

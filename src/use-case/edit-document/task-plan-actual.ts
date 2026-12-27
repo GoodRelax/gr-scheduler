@@ -11,7 +11,6 @@ import {
   actualMinutesOf,
   compareDays,
   DATE_COLUMNS,
-  dayOf,
   isoDurationTextOfMinutes,
   instantAfterWorkingMinutes,
   instantOf,
@@ -34,6 +33,8 @@ import {
   type Task,
   type WorkingCalendar,
   workingCalendarOf,
+  startSideDayOf,
+  finishSideDayOf,
 } from '../../entity/document-model/schedule/schedule'
 import type { EditResult, Refusal } from './edit-document'
 import { acceptedEdit, isCommandDay, refusedEdit, reject, settingsOf, withOptional } from './edit-document'
@@ -369,8 +370,8 @@ function minuteCheckedLastText(within: WorkingCalendar, task: Task, actualStart:
 /** @purity pure */
 function placedLastDayText(document: Document, task: Task, within: WorkingCalendar,
                            actualStart: string, askedText: string): LastDayText {
-  const from = dayOf(actualStart) as CalendarDay
-  const asked = dayOf(askedText) as CalendarDay
+  const from = startSideDayOf(task, actualStart) as CalendarDay
+  const asked = finishSideDayOf(askedText) as CalendarDay
   const milestone = isMilestone(task)
   const settled = settledLastDay(within, from, asked, floorDayOf(within, from, milestone))
   if (!settled.ok) return reversedActual(`${settled.length} worked days`)
@@ -535,14 +536,14 @@ function dummyFinishText(actualStart: string, released: string, lastDay: Calenda
 /** @purity pure */
 function dummyFinishWrite(document: Document, task: Task, released: string,
                           frame: DummyActualFrame): EditResult {
-  const planStart = dayOf(task.start)
+  const planStart = startSideDayOf(task, task.start)
   if (planStart === null) {
     return refusedEdit([
       reject('CM-14', 'FR-043', 'the task names no plan start for the finish handle to fix its start by', 'taskWithoutDates'),
     ])
   }
   const settled = settledLastDay(
-    frame.within, planStart, dayOf(released) as CalendarDay, floorDayOf(frame.within, planStart, frame.milestone),
+    frame.within, planStart, finishSideDayOf(released) as CalendarDay, floorDayOf(frame.within, planStart, frame.milestone),
   )
   if (!settled.ok) {
     return refusedEdit([
@@ -582,7 +583,7 @@ export function beginTaskActual(
   if (DUMMY_FINISH_HOLDS.includes(command.grabbedPoint)) {
     return dummyFinishWrite(document, task, released.finish, frame)
   }
-  const startDay = dayOf(released.start) as CalendarDay
+  const startDay = startSideDayOf(task, released.start) as CalendarDay
   const actualStart = dummyStartText(released.start, startDay, frame)
   const begun = withActualColumns(task, {
     actualStart,
@@ -604,7 +605,7 @@ export function cycleTaskProgressStatusInDocument(
   const unusable = remembered === null ? [] : rememberedDateRefusals(remembered)
   if (unusable.length > 0) return refusedEdit(unusable)
   const state = progressStatus(task)
-  const from = dayOf(task.start)
+  const from = startSideDayOf(task, task.start)
   if (state === 'notStarted' && remembered === null && from === null) {
     return refusedEdit([reject('CM-15', 'FR-012', 'the task does not name both plan dates', 'taskWithoutDates')])
   }

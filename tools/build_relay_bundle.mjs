@@ -130,7 +130,7 @@ function manifestOf() {
     version,
     description:
       `Built ${builtAt}. ` +
-      'Lets an AI app call the Agent API of a GoodRelax Scheduler page. The relay serves the ' +
+      'An MCP server that lets an AI app call the Agent API of a GoodRelax Scheduler page. GRS Relay serves the ' +
       'page on 127.0.0.1 and carries each tool call to it; the page stays the only copy of the document.',
     author: { name: 'gr-scheduler contributors' },
     server: {

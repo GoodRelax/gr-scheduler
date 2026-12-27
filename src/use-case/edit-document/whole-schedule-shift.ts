@@ -14,7 +14,7 @@ import {
   finishSideDayOf,
   instantOf,
   instantOnSideReader,
-  serial,
+  daySerialOf,
   sideOfTaskColumn,
   startSideOf,
   textOfDay,
@@ -69,7 +69,7 @@ function movedText(text: string | undefined, side: DateTimeSide, shift: WorkingD
   const read = side === 'finish' ? finishSideDayOf(text) : written
   if (written === null || read === null) return null
   const moved = shift.moveDay(read)
-  const day = compareDays(read, written) === 0 ? moved.day : dayFromSerial(serial(moved.day) + 1)
+  const day = compareDays(read, written) === 0 ? moved.day : dayFromSerial(daySerialOf(moved.day) + 1)
   return { text: text.replace(DATE_PART, `$1${textOfDay(day).slice(0, DATE_PART_LENGTH)}`), isPulled: moved.isPulled, isAccepted: isAcceptedDay(day) }
 }
 

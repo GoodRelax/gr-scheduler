@@ -7,9 +7,12 @@ import {
   actualLastDay,
   dayOf,
   dayOfInstant,
+  finishSideDayOf,
+  planDaysOf,
   plannedInstantsOf,
   MINUTES_PER_CALENDAR_DAY,
   progressStatus,
+  startSideDayOf,
   taskByUid,
   textOfFinishSide,
   textOfInstant,
@@ -529,18 +532,17 @@ interface DragSpan {
   readonly dayCount: number
 }
 
-// Spec: PE-1, T-378, FR-103, IMPS-425, IMPS-426
+// Spec: PE-1, T-378, FR-103, IMPS-425, IMPS-426, IMPS-766
 // Why: both ends move by the same elapsed time; the snap lands on the start, so the length in minutes is kept.
 /** @purity pure */
 function planMoveWrite(context: InputContext, task: Task, drag: DragSpan): DocumentCommand | null {
   const project = projectOf(scheduleDataOf(context))
   const snap = snapMinutesOfView(context)
   if (snap === MINUTES_PER_CALENDAR_DAY) {
-    const start = dayOf(task.start)
-    const finish = dayOf(task.finish)
-    if (start === null || finish === null || drag.dayCount === 0) return null
-    const movedStart = textOfStartSide(dayShifted(start, drag.dayCount), project, task.milestone === true)
-    const movedFinish = textOfFinishSide(dayShifted(finish, drag.dayCount), project)
+    const days = planDaysOf(task)
+    if (days === null || drag.dayCount === 0) return null
+    const movedStart = textOfStartSide(dayShifted(days.start, drag.dayCount), project, task.milestone === true)
+    const movedFinish = textOfFinishSide(dayShifted(days.finish, drag.dayCount), project)
     return { type: 'editTask', taskUid: task.uid, set: { start: movedStart, finish: movedFinish } }
   }
   if (isDateKeepingDrag(drag.press)) return null
@@ -562,21 +564,32 @@ function pulledMinutesOf(context: InputContext, press: PointerPress, release: Po
   return ((release.x - press.at.x) / context.layout.pxPerDay) * MINUTES_PER_CALENDAR_DAY
 }
 
-// Spec: IMPS-1653
+// Spec: IMPS-1653, IMPS-1603
 // Why: the grabbed Task's start lands on the nearest day boundary (FR-103); every moved item takes that one count.
+// Why: hidden, a milestone's diamond straddles two day columns, so its count runs from its own day, not the grabbed column.
+// Why: a release in the pressed column crosses no day, so the dates stay (PE-6 downwards), even on the diamond's left half.
 /** @purity pure */
 function bodyDayCount(context: InputContext, press: PointerPress, release: PointerInput, uid: number): number {
   const dragged = draggedDayCount(context, press, release)
   const snap = snapMinutesOfView(context)
   const task = taskInContext(context, uid)
   if (isDateKeepingDrag(press)) return 0
-  if (snap !== MINUTES_PER_CALENDAR_DAY || !settingOr(settingsOf(context.document), 'isTimeOfDayVisible') || task === null) return dragged
+  if (snap !== MINUTES_PER_CALENDAR_DAY || task === null) return dragged
+  if (!settingOr(settingsOf(context.document), 'isTimeOfDayVisible')) return task.milestone === true && dragged !== 0 ? milestoneDayCount(context, release, task) ?? dragged : dragged
   const plan = plannedInstantsOf(workingCalendarOf(scheduleDataOf(context)), task)
-  const startDay = dayOf(task.start)
+  const startDay = startSideDayOf(task, task.start)
   if (plan === null || startDay === null) return dragged
   const pulled = plan[0] + pulledMinutesOf(context, press, release)
   const boundary = Math.round(pulled / MINUTES_PER_CALENDAR_DAY) * MINUTES_PER_CALENDAR_DAY
   return serialOfDay(dayOfBoundary(boundary, 'start', task.milestone === true)) - serialOfDay(startDay)
+}
+
+// Spec: IMPS-1603
+/** @purity pure */
+function milestoneDayCount(context: InputContext, release: PointerInput, milestone: Task): number | null {
+  const released = dayAtX(context.layout, release.x)
+  const day = startSideDayOf(milestone, milestone.start)
+  return released === null || day === null ? null : serialOfDay(released) - serialOfDay(day)
 }
 
 /** @purity pure */
@@ -811,8 +824,8 @@ function isSameLeaderTarget(held: LeaderTarget, placed: LeaderTarget): boolean {
 /** @purity pure */
 function slopeEndWrite(context: InputContext, release: PointerInput, uid: number, grab: 'GA-7' | 'GA-8'): TranslatedInput {
   const task = taskInContext(context, uid)
-  const start = dayOf(task === null ? null : task.start)
-  const finish = dayOf(task === null ? null : task.finish)
+  const start = task === null ? null : startSideDayOf(task, task.start)
+  const finish = finishSideDayOf(task === null ? null : task.finish)
   const atPointer = pointerDaySerial(context.layout, release.x)
   if (task === null || start === null || finish === null || atPointer === null) return CONSUMED_ELSEWHERE
   const pulled =

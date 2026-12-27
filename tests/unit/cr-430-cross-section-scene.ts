@@ -259,16 +259,22 @@ const EVERY_DAY_WORKED = {
   weekDays: ([1, 2, 3, 4, 5, 6, 7] as const).map((dayType) => ({ dayType, dayWorking: true })),
 } as Calendar
 
-// Spec: WT-2, WT-4, FR-054, RV-1, RV-6
+// Spec: WT-2, WT-4, WT-5, FR-054, RV-1, RV-6
 // Why: day(n) is the day's 00:00, which FR-054 reads as the END of the day before when it stands on a finish side;
 // GRS writes an end at the day's close, so the scene does too and an end named day(n) is drawn on day n.
-const FINISH_SIDE_COLUMNS: readonly string[] = ['finish', 'actualFinish', 'stop']
+// Why: the deadline is a finish-side column (WT-2), and a milestone's start side is its finish side (WT-5, CR-940).
+const FINISH_SIDE_COLUMNS: readonly string[] = ['finish', 'actualFinish', 'stop', 'deadline', 'statusDate']
+const MILESTONE_FINISH_SIDE_COLUMNS: readonly string[] = ['start', 'actualStart', 'resume']
 const DAY_OPEN = 'T00:00:00'
 const DAY_CLOSE = 'T17:00:00'
 
+/** @purity pure */
+const isFinishSideColumn = (column: string, milestone: boolean): boolean =>
+  FINISH_SIDE_COLUMNS.includes(column) || (milestone && MILESTONE_FINISH_SIDE_COLUMNS.includes(column))
+
 const closedEnds = (over: Readonly<Record<string, unknown>>): Readonly<Record<string, unknown>> =>
   Object.fromEntries(Object.entries(over).map(([column, value]) =>
-    FINISH_SIDE_COLUMNS.includes(column) && typeof value === 'string' && value.endsWith(DAY_OPEN)
+    isFinishSideColumn(column, over['milestone'] === true) && typeof value === 'string' && value.endsWith(DAY_OPEN)
       ? [column, `${value.slice(0, -DAY_OPEN.length)}${DAY_CLOSE}`]
       : [column, value]))
 
@@ -310,7 +316,8 @@ export const scheduleOf = (wish: SceneWish): ScheduleData => {
     highestIssuedUid: 1000,
     project: {
       startDate: day(1),
-      ...(wish.statusDate == null ? {} : { statusDate: wish.statusDate }),
+      // Why: the status date is a finish-side column too (WT-2), so day(n) closes as an end does.
+      ...(wish.statusDate == null ? {} : closedEnds({ statusDate: wish.statusDate })),
       calendarUid: EVERY_DAY_WORKED.uid,
     },
     calendars: [EVERY_DAY_WORKED],
@@ -334,7 +341,7 @@ export const scheduleOf = (wish: SceneWish): ScheduleData => {
   } as unknown as ScheduleData
 }
 
-export const SCREEN = { width: 2400, height: 900, appHeaderHeight: 48, scrollbarThickness: 8, propertyPanelWidth: 0 }
+export const SCREEN = { width: 2400, height: 900, appHeaderHeight: 48, scrollbarThickness: 8, propertiesPanelWidthPx: 0 }
 
 export interface DrawWish {
   readonly pointer?: Pt | null

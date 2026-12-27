@@ -17,7 +17,7 @@ import {
   instantOnSide,
   sideOfTaskColumn,
   startSideOf,
-  viewRegionOf,
+  viewTimeZoneInEffectOf,
   zoneClockOf,
   lastDayForLength,
   minutesPerWorkingDayOf,
@@ -41,6 +41,7 @@ import {
   type Task,
   type TaskGroup,
   type TaskStyle,
+  startSideDayOf,
 } from '../../entity/document-model/schedule/schedule'
 import {
   DISPLAY_SCALE_STEPS,
@@ -278,7 +279,7 @@ function actualEndForLength(schedule: ScheduleData, task: Task, text: string, is
     return textOfInstant(instantAfterWorkingMinutes(within, from, typed.minutes))
   }
   const days = settledNumber(text)
-  const from = dayOf(task.actualStart)
+  const from = startSideDayOf(task, task.actualStart)
   if (days === undefined || days === null || from === null) return null
   return sideTextOf(projectOf(schedule), task, 'stop')(lastDayForLength(workingCalendarOf(schedule), from, days))
 }
@@ -912,7 +913,7 @@ export function commandFromFieldCommit(
     case 'task':
       return commandFromTaskField(schedule, key.uid, key.column, dataWallTextOf(commit.text, key.column, context),
         settingOr(settingsOf(context.document), 'isTimeOfDayVisible'))
-    case 'taskVisual': {
+    case 'taskStyle': {
       const task = taskByUid(schedule, key.uid)
       return task === null ? [] : commandFromVisualColumn(task, key.column, commit.text, dark)
     }
@@ -952,7 +953,7 @@ function typedDataWallTextOf(text: string, context: InputContext): string {
   const settings = settingsOf(context.document)
   const instant = settingOr(settings, 'isTimeOfDayVisible') ? typedInstantOf(text.trim()) : null
   const data = scheduleDataZoneKeyOf(scheduleDataOf(context))
-  const view = viewRegionOf(data, settings.viewTimeZone)
+  const view = viewTimeZoneInEffectOf(data, settings.viewTimeZone)
   if (instant === null || view === data) return text
   return textOfInstant(dataWallOfViewWall(zoneClockOf(data), zoneClockOf(view), instant))
 }

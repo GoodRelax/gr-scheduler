@@ -155,7 +155,7 @@ describe(`table T-283, Esc (RG-1..RG-8, RG-14, RG-16 and RG-17) -- IN-4 (MUST): 
     const rg3 = RUNGS.find((r) => r.id === 'RG-3')
     expect(rg3?.states).toEqual([
       { in: 'confirmationStateMachine.questionAsked' },
-      { in: 'openSurfaceStateMachine.open' },
+      { in: 'dialogDisplayStateMachine.open' },
     ])
   })
 

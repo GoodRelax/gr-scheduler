@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   diagnoseDelay,
-  parentTaskResolutionsOf,
+  statedOrDerivedParentsOf,
   workingCalendarOf,
 } from '../../src/entity/document-model/schedule/schedule'
 import { selectionWith, emptySelection } from '../../src/entity/document-model/selection/selection'
@@ -71,10 +71,10 @@ describe('CR-631 -- the manuscript these cases are driven by', () => {
   })
 })
 
-type Resolutions = ReturnType<typeof parentTaskResolutionsOf>
+type Resolutions = ReturnType<typeof statedOrDerivedParentsOf>
 
 const resolutionsOf = (spec: SceneSpec = FAMILY): Resolutions =>
-  parentTaskResolutionsOf({ scheduleData: scheduleOf(spec) } as unknown as Parameters<typeof parentTaskResolutionsOf>[0])
+  statedOrDerivedParentsOf({ scheduleData: scheduleOf(spec) } as unknown as Parameters<typeof statedOrDerivedParentsOf>[0])
 
 describe('T-318 -- how a parent not written down is resolved', () => {
   it('IP-5: a task on a top task group with parentTaskUid null is a root, and asks for no candidates', () => {

@@ -157,7 +157,9 @@ const releasedFromGr17 = (droppedIso: string): EditResult =>
       type: 'beginTaskActual',
       taskUid: 1,
       grabbedPoint: 'barDummyFinish',
-      releasedPlace: { start: stored(droppedIso), finish: stored(droppedIso) },
+      // Why: the release writes each end on its own side, as releasedText does (textOfStartSide, textOfFinishSide);
+      // a finish at 00:00:00 would be the end of the day before (FR-054, CR-940).
+      releasedPlace: { start: startSide(droppedIso), finish: finishSide(droppedIso) },
       snapMinutes: MINUTES_PER_CALENDAR_DAY,
     },
     DEFAULT_TASK_GROUP_NAME_FIXTURE,

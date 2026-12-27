@@ -21,7 +21,7 @@ export type ScreenSurfacesTableEvent = EventOf<(typeof SCREEN_SURFACES_TABLE_EVE
 // Why: every cell that reads it leaves or stays in `open`, so the closed answer is never used.
 /** @purity pure */
 function surfaceNameBefore(values: ScreenValues): string {
-  const surface = values.currentOpenSurfaceState
+  const surface = values.currentDialogDisplayState
   return surface.kind === 'open' ? surface.surfaceName : ''
 }
 
@@ -33,7 +33,7 @@ export function screenSurfacesPartsOf(tools: ScreenFileTools): TablePartsFor<Scr
   return {
     carried: {
       /** @purity pure */
-      'openSurfaceStateMachine.open': (values, event) => {
+      'dialogDisplayStateMachine.open': (values, event) => {
         const asked = SURFACE_OPENED_BY[event.type] ?? ('surfaceName' in event ? event.surfaceName : null)
         // Why: isFlowAwaitingAnswer is the guard of the open -> open rows that raise RS-27 (surfaceEntryPressed, watermarkEntryPressed, relayConnectionAsked).
         const isKept = asked === null || SCREEN_VALUES_GUARDS.isFlowAwaitingAnswer(values)

@@ -6,12 +6,13 @@
 import {
   dayOf,
   dayOfInstant,
+  dayOnSideOf,
   isSearchWordFound,
   shownInstantReader,
   startSideOf,
   type CalendarDay,
   type DateTimeSide,
-  type InstantOnSide,
+  type ReadInstantOnSide,
   type ScheduleData,
 } from '../../entity/document-model/schedule/schedule'
 import { clockTextOf } from '../../entity/layout-engine/schedule-layout/schedule-layout'
@@ -21,7 +22,7 @@ import {
   tableViewOf,
   type SearchWindowSession,
   type TableView,
-  type TableVisibility,
+  type TableRowVisibility,
   type VisibilityTable,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
@@ -39,14 +40,14 @@ import {
 import displayWords from './display-words.json'
 import iconRoster from './icon-roster.json'
 import type { CommandItem, DisplayLanguage, IconId } from './screen-renderer'
-import type { WindowShown } from './window-box'
+import type { WindowSizeMode } from './window-box'
 import { iconLabel } from './tooltips'
 
 export type TableWindowSession = Omit<SearchWindowSession, 'table' | 'textSizeStep'>
 
 // Why: held by the shell and never saved (FR-134, FR-099 MUST NOT); the text size is the search panel's (S-429).
 export interface TableWindowState {
-  readonly shown: WindowShown
+  readonly shown: WindowSizeMode
   readonly panel: TableWindowSession
   readonly isInFront: boolean
 }
@@ -208,7 +209,7 @@ export function entryOf(icon: IconId, language: DisplayLanguage, isChosen = fals
 }
 
 /** @purity pure */
-export function windowTitleEntriesOf(shown: WindowShown, language: DisplayLanguage): readonly CommandItem[] {
+export function windowTitleEntriesOf(shown: WindowSizeMode, language: DisplayLanguage): readonly CommandItem[] {
   const maximize = shown === 'maximized' ? RESTORE_ENTRY : MAXIMIZE_ENTRY
   return [entryOf(MINIMIZE_ENTRY, language), entryOf(maximize, language), entryOf(CLOSE_ENTRY, language)]
 }
@@ -216,7 +217,7 @@ export function windowTitleEntriesOf(shown: WindowShown, language: DisplayLangua
 // Spec: WB-2, WB-3, WB-5, IC-52
 // Why: null is a close; undefined is an entry of no title row, which the window leaves to others.
 /** @purity pure */
-export function windowShownAfterEntry(shown: WindowShown, entry: IconId): WindowShown | null | undefined {
+export function windowSizeModeAfterEntry(shown: WindowSizeMode, entry: IconId): WindowSizeMode | null | undefined {
   if (entry === MINIMIZE_ENTRY) return shown === 'minimized' ? 'normal' : 'minimized'
   if (entry === MAXIMIZE_ENTRY) return 'maximized'
   if (entry === RESTORE_ENTRY) return 'normal'
@@ -224,7 +225,7 @@ export function windowShownAfterEntry(shown: WindowShown, entry: IconId): Window
 }
 
 /** @purity pure */
-function isTableDrawn(shown: WindowShown | null): shown is WindowShown {
+function isTableDrawn(shown: WindowSizeMode | null): shown is WindowSizeMode {
   return shown !== null && shown !== 'minimized'
 }
 
@@ -239,10 +240,18 @@ export function dateText(stored: string | null | undefined): string {
   return day === null ? '' : dayText(day)
 }
 
+// Spec: FR-054, TX-4, IMPS-766
+// Why: a held column shows the day on its side, so a finish held at 00:00:00 shows the day before (MSPDI).
+/** @purity pure */
+export function dateTextOnSide(stored: string | null | undefined, side: DateTimeSide): string {
+  const day = dayOnSideOf(stored ?? null, side)
+  return day === null ? '' : dayText(day)
+}
+
 // Why: a table cell reads a Task's date-time on its side (WT-5 for a milestone's start) and shows it in the view base.
 export interface ShownDateTimes {
   readonly isTimeOfDayVisible: boolean
-  readonly instantOf: InstantOnSide
+  readonly instantOf: ReadInstantOnSide
   readonly startSideOf: (taskUid: number) => DateTimeSide
 }
 
@@ -251,18 +260,20 @@ export const DATES_ONLY: ShownDateTimes = { isTimeOfDayVisible: false, instantOf
 // Spec: TX-4, TX-7, FR-156
 /** @purity pure */
 export function shownDateTimesOf(schedule: ScheduleData, settings: Pick<DocumentSettings, 'isTimeOfDayVisible' | 'viewTimeZone'>): ShownDateTimes {
-  if (settings.isTimeOfDayVisible !== true) return DATES_ONLY
   const milestones = new Set((schedule.tasks ?? []).filter((task) => task.milestone === true).map((task) => task.uid))
+  const startSide = (taskUid: number): DateTimeSide => startSideOf({ milestone: milestones.has(taskUid) })
+  // Why: the dates alone still read a milestone's start on the finish side (WT-5), so 00:00:00 shows the day before.
+  if (settings.isTimeOfDayVisible !== true) return { ...DATES_ONLY, startSideOf: startSide }
   return {
     isTimeOfDayVisible: true,
     instantOf: shownInstantReader(schedule, settings.viewTimeZone),
-    startSideOf: (taskUid) => startSideOf({ milestone: milestones.has(taskUid) }),
+    startSideOf: startSide,
   }
 }
 
 /** @purity pure */
 export function dateTimeText(stored: string | null | undefined, times: ShownDateTimes, side: DateTimeSide): string {
-  const date = dateText(stored)
+  const date = dateTextOnSide(stored, side)
   const instant = times.isTimeOfDayVisible && date !== '' ? times.instantOf(stored ?? null, side) : null
   return instant === null ? date : `${dayText(dayOfInstant(instant))} ${clockTextOf(instant)}`
 }
@@ -281,17 +292,17 @@ interface CheckFields {
 }
 
 /** @purity pure */
-function checksOf(view: TableVisibility): CheckFields {
+function checksOf(view: TableRowVisibility): CheckFields {
   return view
 }
 
 /** @purity pure */
-export function isFilteredByChecksIn(view: TableVisibility): boolean {
+export function isFilteredByChecksIn(view: TableRowVisibility): boolean {
   return checksOf(view).isScheduleFilteredByChecks === true
 }
 
 /** @purity pure */
-function isUnassignedCheckedIn(view: TableVisibility): boolean {
+function isUnassignedCheckedIn(view: TableRowVisibility): boolean {
   return checksOf(view).isUnassignedChecked === true
 }
 
@@ -405,7 +416,7 @@ export function isClearEntry(entry: IconId): boolean {
 
 // Spec: SV-7, SV-14
 /** @purity pure */
-export function openFilterIn(panel: TableWindowSession, shown: WindowShown | null, table: WindowTable): SearchColumn | null {
+export function openFilterIn(panel: TableWindowSession, shown: WindowSizeMode | null, table: WindowTable): SearchColumn | null {
   const open = panel.filters.open
   if (open === null || !isTableDrawn(shown) || !table.columns.includes(open)) return null
   return open
@@ -473,7 +484,7 @@ export function withColumnSort(view: TableView, sort: ColumnSort | null): TableV
 export function tableAfterFilterEntry(
   panel: TableWindowSession,
   view: TableView,
-  shown: WindowShown | null,
+  shown: WindowSizeMode | null,
   entry: IconId,
   table: WindowTable,
   listed?: readonly string[] | null,
@@ -495,7 +506,7 @@ export function tableAfterFilterEntry(
 /** @purity pure */
 export function tableWithFilterOpened<P extends TableWindowSession>(
   panel: P,
-  shown: WindowShown | null,
+  shown: WindowSizeMode | null,
   column: SearchColumn,
   table: WindowTable,
 ): P | null {
@@ -515,7 +526,7 @@ function boundDayOf(day: string | null): string | null {
 export function tableAfterFilterChange(
   panel: TableWindowSession,
   view: TableView,
-  shown: WindowShown | null,
+  shown: WindowSizeMode | null,
   change: SearchFilterChange,
   table: WindowTable,
 ): TableView | null {
@@ -534,7 +545,7 @@ export function tableAfterFilterChange(
 }
 
 /** @purity pure */
-export function tableWithFilterClosed<P extends TableWindowSession>(panel: P, shown: WindowShown | null, table: WindowTable): P | null {
+export function tableWithFilterClosed<P extends TableWindowSession>(panel: P, shown: WindowSizeMode | null, table: WindowTable): P | null {
   if (openFilterIn(panel, shown, table) === null) return null
   return { ...panel, filters: { ...panel.filters, open: null } }
 }
@@ -542,18 +553,18 @@ export function tableWithFilterClosed<P extends TableWindowSession>(panel: P, sh
 // Spec: TV-2
 // Why: the resource list holds Resource.uid rows and the other tables Task.uid rows; each list holds the checked rows.
 /** @purity pure */
-export function shownRowKeysOf(table: VisibilityTable, visibility: TableVisibility): readonly number[] {
+export function shownRowKeysOf(table: VisibilityTable, visibility: TableRowVisibility): readonly number[] {
   const checks = checksOf(visibility)
   return (table === 'resourceListWindow' ? checks.checkedResourceUids : checks.checkedTaskUids) ?? []
 }
 
 /** @purity pure */
-function withShownRowKeys(table: VisibilityTable, visibility: TableVisibility, keys: readonly number[]): TableVisibility {
+function withShownRowKeys(table: VisibilityTable, visibility: TableRowVisibility, keys: readonly number[]): TableRowVisibility {
   return withKey(visibility, table === 'resourceListWindow' ? 'checkedResourceUids' : 'checkedTaskUids', keys)
 }
 
 /** @purity pure */
-export function isRowShown(table: VisibilityTable, visibility: TableVisibility, key: VisibilityKey): boolean {
+export function isRowShown(table: VisibilityTable, visibility: TableRowVisibility, key: VisibilityKey): boolean {
   if (key === UNASSIGNED_ROW_KEY) return isUnassignedCheckedIn(visibility)
   return shownRowKeysOf(table, visibility).includes(key)
 }
@@ -611,7 +622,7 @@ export type ScheduleFilterReadiness = 'ready' | 'nothingChecked'
 /** @purity pure */
 export function scheduleFilterReadinessOf(
   table: VisibilityTable,
-  visibility: TableVisibility,
+  visibility: TableRowVisibility,
   rowKeysOf: () => ReadonlySet<number>,
 ): ScheduleFilterReadiness {
   if (isUnassignedCheckedIn(visibility)) return 'ready'
@@ -621,7 +632,7 @@ export function scheduleFilterReadinessOf(
 
 // Spec: TV-5, TV-12, IC-143, EN-8, FR-092, IMPS-1862
 /** @purity pure */
-export function scheduleFilterEntryOf(visibility: TableVisibility, readiness: ScheduleFilterReadiness, language: DisplayLanguage): CommandItem {
+export function scheduleFilterEntryOf(visibility: TableRowVisibility, readiness: ScheduleFilterReadiness, language: DisplayLanguage): CommandItem {
   const isScheduleFilterApplied = isFilteredByChecksIn(visibility)
   const entry = entryOf(SCHEDULE_FILTER_ENTRY, language)
   const isEnabled = isScheduleFilterApplied || readiness === 'ready'
@@ -716,7 +727,7 @@ export function windowAfterEntry(
   answers: { readonly readiness: () => ScheduleFilterReadiness; readonly tableOf: (unfiltered: TableView) => WindowTable },
   listed?: readonly string[] | null,
 ): WindowStep | null {
-  const shown = windowShownAfterEntry(window.shown, entry)
+  const shown = windowSizeModeAfterEntry(window.shown, entry)
   if (shown === null) return { window: null, view: tableWithScheduleFilterOff(view) }
   if (shown !== undefined) return { window: { ...window, shown }, view }
   if (isClearEntry(entry)) return { window: { ...window, panel: panelWithFilterShut(window.panel) }, view: tableWithViewsCleared(view) }

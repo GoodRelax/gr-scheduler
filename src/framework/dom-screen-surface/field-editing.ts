@@ -3,7 +3,7 @@
 // @component DomScreenSurface, layer Framework (table T-062)
 // @purity    non-pure
 
-import type { FieldCommit, FieldEditNotification, PropertyControl, PropertyFieldKey } from '../../adapter/screen-renderer/screen-renderer'
+import type { FieldCommit, FieldEditPhaseChange, PropertyControl, PropertyFieldKey } from '../../adapter/screen-renderer/screen-renderer'
 import { HOST_ENTER, STYLE, made } from './dom-screen-surface'
 
 
@@ -321,7 +321,7 @@ interface FieldEditingHands {
   // Why: the surfaces whose fields settle as the panel's do; the IN-4 field rung leaves a field for its holder.
   readonly holdersOfFields: WeakSet<object>
   readonly listen: (type: string, listener: (event: Event) => void) => void
-  readonly noteFieldEdit: (kind: FieldEditNotification['kind'], row: string) => void
+  readonly noteFieldEdit: (kind: FieldEditPhaseChange['kind'], row: string) => void
   readonly keepFieldCommit: (commit: FieldCommit | null) => void
   readonly keepPastedTitleCommit: (commit: FieldCommit) => void
   readonly isPressTakenByStandingNotification: (key: unknown) => boolean
@@ -336,7 +336,7 @@ function fieldEditingHandsOf(host: Document, propertiesPanel: HTMLElement, liste
   // Why: its own slot, so the URL settled later on the same row does not overwrite the title the paste filled.
   let pastedTitleCommit: FieldCommit | null = null
   let commitsHandedOut = 0
-  const fieldEditNotifications: FieldEditNotification[] = []
+  const fieldEditPhaseChanges: FieldEditPhaseChange[] = []
   // Why: what the last drawing showed (view.notifications), not a state: the shell's session decides the notifications.
   let isNotificationDrawn = false
   const hands: FieldEditingHands = {
@@ -345,8 +345,8 @@ function fieldEditingHandsOf(host: Document, propertiesPanel: HTMLElement, liste
     ...fieldHolds,
     listen,
     /** @purity non-pure */
-    noteFieldEdit: (kind: FieldEditNotification['kind'], row: string): void => {
-      fieldEditNotifications.push({ kind, row })
+    noteFieldEdit: (kind: FieldEditPhaseChange['kind'], row: string): void => {
+      fieldEditPhaseChanges.push({ kind, row })
     },
     /** @purity non-pure */
     keepFieldCommit: (commit: FieldCommit | null): void => {
@@ -376,7 +376,7 @@ function fieldEditingHandsOf(host: Document, propertiesPanel: HTMLElement, liste
       return held
     },
     /** @purity semi-pure-mutable */
-    readFieldEditNotifications: (): readonly FieldEditNotification[] => fieldEditNotifications.splice(0),
+    readFieldEditPhaseChanges: (): readonly FieldEditPhaseChange[] => fieldEditPhaseChanges.splice(0),
     panelKeyAfterCommits: (described: string): string => `${described}${PANEL_KEY_SEPARATOR}${commitsHandedOut}`,
     /** @purity non-pure */
     holdNotificationShowing: (isShowing: boolean): void => {
@@ -941,7 +941,7 @@ export function fieldEditingOf(host: Document, propertiesPanel: HTMLElement, mar
     readWatermarkUnlockAnswer: (): string => readWatermarkUnlockAnswer(unlock),
     readPastedRelayAddress: (): string => readPastedRelayAddress(unlock),
     readFieldCommit: shared.readFieldCommit,
-    readFieldEditNotifications: shared.readFieldEditNotifications,
+    readFieldEditPhaseChanges: shared.readFieldEditPhaseChanges,
     // Spec: IN-4, IF-9
     /** @purity semi-pure-mutable */
     isTextEntryFocused: (): boolean => {

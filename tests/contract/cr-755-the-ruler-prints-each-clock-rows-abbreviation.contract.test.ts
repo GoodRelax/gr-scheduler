@@ -53,7 +53,7 @@ describe('FR-017 -- the manuscript these cases are built from still reads as quo
 })
 
 // Spec: S-8, S-577, S-578, T-205
-const RULER_FONT_SIZE_PX = SETTINGS_CONSTANTS.fontSizeStepSizes.M * SETTINGS_DERIVED.rulerFontSizePx.times
+const RULER_FONT_SIZE_PX = SETTINGS_CONSTANTS.fontSizeStepSizesPx.M * SETTINGS_DERIVED.rulerFontSizePx.times
 const PX_SCALE = (RULER_FONT_SIZE_PX * S_236) / stored('S-8')
 const thresholdOf = (id: string): number => Number(bare(rowOf('T-205', id).by['既定'] ?? ''))
 const S_577 = thresholdOf('S-577')

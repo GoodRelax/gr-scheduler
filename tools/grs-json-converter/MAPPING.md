@@ -27,8 +27,16 @@ Rules that hold for every row (not repeated in the rows):
   zone suffix are cut, never applied (the alpha description: "never shifted by an offset"; JDG-3261).
   It is read as the alpha GRS read it (`calendar-day.ts`, FR-054): spaces around it trimmed, `T` or a space
   before the time, the seconds optional. A date without a time of day was the whole day to the alpha GRS:
-  it takes `00:00:00` on a start side and `23:59:00` (the GRS day end, `textOfDayEnd`) on a finish side
-  (`finish`, `actualFinish`, `stop`, the baseline `finish`, an exception `toDate`) (DFC-4029). A task
+  it takes `00:00:00` on a start side. A finish-side value is written as the end of the day the alpha GRS
+  showed, so the beta GRS shows the same day: the day D takes the time the GRS writes for a finish on day D
+  (`textOfFinishSide`; CR-940, `IMPS-909`), `project.defaultFinishTime` on day D, or `00:00:00` of the day
+  after D when `project.defaultFinishTime` is `00:00:00`. The day the alpha GRS showed follows how it read the
+  column. A task's `finish`, `actualFinish` and `stop`, and the baseline `finish` of a task, were read on the
+  finish side: a date alone is its day, and `00:00:00` is the end of the day before (`IMPS-766`). The
+  `project.statusDate`, a `deadline`, the `start`, `finish`, `actualStart`, `actualFinish` and `resume` of a
+  milestone and the baseline `start` and `finish` of a milestone were read by their date part (`dayOf`): a
+  date alone and `00:00:00` are both that day. Any other time keeps its day and time. An exception `toDate` keeps `23:59:00` (the GRS day end, `textOfDayEnd`), as a
+  whole-day range (JDG-3342) (DFC-4029). A task
   date-time the alpha GRS could not read is dropped with a `DATA LOSS` note, and a missing planned end is
   filled as F2 fills it (the alpha open deleted such a task with its WBS subtree; the converter keeps the
   task). Elsewhere in the schedule such a value is refused (the alpha GRS refused it too, IV-14); in

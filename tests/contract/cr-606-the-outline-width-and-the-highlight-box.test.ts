@@ -1,4 +1,4 @@
-// CR-606 spec-only cases: TaskVisual.strokeWidthPx (AT-104, CL-2) is an integer 1..10 or null, drawn on
+// CR-606 spec-only cases: TaskStyle.strokeWidthPx (AT-104, CL-2) is an integer 1..10 or null, drawn on
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
@@ -436,7 +436,7 @@ describe(`FR-019 / IV-9 -- ${FR_019_NOT_BOTH}`, () => {
   })
 
   // Spec: IMPS-123
-  it('IV-9 still refuses both transparent on a TaskVisual', () => {
+  it('IV-9 still refuses both transparent on a TaskStyle', () => {
     const document = documentOf({ tasks: [taskOf(TASK)], visuals: [visualOf(TASK, { taskShape: 'rectangle' })] })
     const result = run(document, { type: 'editTaskStyle', taskUid: TASK, clear: ['/fill', '/stroke'] })
     expect(result.ok).toBe(false)

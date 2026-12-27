@@ -894,7 +894,7 @@ BIZ UDPGothic は測ったが、見本の名前 876 件のうち 44 件が見積
 エクスポートで何を描くかは表 T-076 が持つ。
 
 `IMPS-1759` ・ `IMPS-1760` —— `App Header` の高さも `Scrollbars` の太さも環境ごとに違い、設定値として持つと、環境をまたいだときに絵が崩れる。  
-⚠️ `appHeaderMaxHeight`（`_assets/tbl-settings.md` の `S-116`）は `App Header` の高さの上限であって、高さそのものではない。  
+⚠️ `appHeaderMaxHeightPx`（`_assets/tbl-settings.md` の `S-116`）は `App Header` の高さの上限であって、高さそのものではない。  
 `S-116` は上限のままである（`IMPS-1777`）。
 
 `IMPS-1759` の起動の後の追従 —— `App Header` の高さは、中身のほか、ブラウザーの文字の大きさの設定でも変わる。  

@@ -534,7 +534,7 @@ describe('ScreenState (PI-36)', () => {
     expect(state.currentArmModeState.kind).toBe('notArmed')
     expect(state.currentPaletteDisplayState.kind).toBe('shown')
     expect(state.currentFullScreenModeState.kind).toBe('normal')
-    expect(state.currentOpenSurfaceState.kind).toBe('closed')
+    expect(state.currentDialogDisplayState.kind).toBe('closed')
   })
 
   it('IN-4 consumes in order: surface, gesture, armed, then the dual cursor', () => {
