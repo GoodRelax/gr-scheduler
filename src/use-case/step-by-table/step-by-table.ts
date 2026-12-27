@@ -67,7 +67,10 @@ export interface TableParts<S, Eff extends AnyEffect> {
 
 declare const PARTS_SHAPE: unique symbol
 
-interface RegionTable<S, Ev extends AnyEvent, Eff extends AnyEffect, G extends string, P extends TableParts<S, Eff>>
+// Why: the shape every region's generated <Stem>TableParts has; a region table carries one as a type.
+type RegionParts = { readonly carried: object; readonly effects: object; readonly root: object }
+
+interface RegionTable<S, Ev extends AnyEvent, Eff extends AnyEffect, G extends string, P extends RegionParts>
   extends RegionTableSource<S, Ev, Eff, G> {
   readonly frozen: ReadonlyMap<string, StateValue>
   // Why: a type only, never a value: it carries the region's <Stem>TableParts to stepByTable, so a forgotten part fails the type check.
@@ -87,7 +90,7 @@ type PartsNeeded<M, E, At extends 1 | 2> = {
 
 // Spec: SF-12
 // Summary: The parts a step on the events E shall be given are the region's generated parts whose event can be one of E.
-export type TablePartsFor<P extends { readonly carried: object; readonly effects: object; readonly root: object }, E> = {
+export type TablePartsFor<P extends RegionParts, E> = {
   readonly carried: PartsNeeded<P['carried'], E, 1>
   readonly effects: PartsNeeded<P['effects'], E, 1>
   readonly root: PartsNeeded<P['root'], E, 2>
@@ -262,7 +265,7 @@ function carriedAt<S, EvType extends string, G extends string, Eff extends AnyEf
 
 /** @purity pure */
 function nextStateValue<S, Ev extends AnyEvent, Eff extends AnyEffect, G extends string>(
-  table: RegionTable<S, Ev, Eff, G, TableParts<S, Eff>>,
+  table: RegionTable<S, Ev, Eff, G, RegionParts>,
   machine: RegionMachine<S, Ev['type'], G, Eff>,
   parts: TableParts<S, Eff>,
   targetKey: string,
@@ -298,7 +301,7 @@ function withWrites<S>(values: S, writes: Partial<S>): S {
 // Why: every cell and guard reads `values`, the state before the event (SF-13); the root writer and the effect parts also see `moved`.
 /** @purity pure */
 function stepRound<S, Ev extends AnyEvent, Eff extends AnyEffect, G extends string>(
-  table: RegionTable<S, Ev, Eff, G, TableParts<S, Eff>>,
+  table: RegionTable<S, Ev, Eff, G, RegionParts>,
   parts: TableParts<S, Eff>,
   values: S,
   event: Ev,
@@ -349,7 +352,7 @@ export function stepByTable<
   Ev extends AnyEvent,
   Eff extends AnyEffect,
   G extends string,
-  P extends TableParts<S, Eff>,
+  P extends RegionParts,
   E extends Ev,
 >(table: RegionTable<S, Ev, Eff, G, P>, parts: NoInfer<TablePartsFor<P, E>>, values: S, event: E): Step<S, Eff> {
   // Why: TablePartsFor only drops names E cannot reach, so the lookup by name in stepRound reads the same parts.
