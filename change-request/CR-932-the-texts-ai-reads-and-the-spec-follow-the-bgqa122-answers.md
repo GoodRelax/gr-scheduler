@@ -104,7 +104,8 @@ MS Project はこの形を書かない（材料の report の「根拠」の節�
 | 16 | 問 7 #5（DFC-2766） | 時刻を表示しない間の日の列を 1 文足した | 表 T-603 の `IMPS-734` | `docs/spec/spec-ch4-11.md` |
 | 17 | 問 7 #6（DFC-2705） | 注の導きの文を「決めたときの `S-298` に合わせた値で、`S-298` に合わせて動かさない」に替えた。値（9.6・19.2）は変えない | 表 T-206 の `S-360`・`S-361` | `docs/spec/_source/settings.json` |
 | 18 | 問 7 #7（DFC-3506） | 2 つ以上の帯にまたがるハイライトボックスの線先の帯を 1 文足した | 表 T-624 の `IMPS-833` | `docs/spec/spec-ch4-12.md` |
-| 19 | 小さい足し（PR 259） | `UD-6` で残す 11 個の関数の名と理由を書いた | 表 T-075 の `UF-51` | `docs/spec/spec-ch5-01.md` |
+| 19 | 小さい足し（PR 259、`CR-921` の波 2b） | `UF-51` は、`UD-6` で残す 11 個の関数の名と、残す理由を「ブラウザーの値を読む」と「殻の生成表を読む」の 2 種に分けて書き直した（`fault` は `FileStoreFault` を組み立てるだけ）。`UF-25` は、`PI-15` の入口を通る `emptyChangeWatchers` と型 `ChangeWatcher`・`Registration`・`ChangeWatchers` を役に書いた。`UF-161` は、`zoomStepAndBounds` の文を外し、場所の決まりと拡大の刻みと幅（`S-96`〜`S-98`・`zoomStepAndBounds`）を `UF-286` が持つと書いた（頭 `efbf5789`） | 表 T-075 の `UF-51`・`UF-25`・`UF-161` | `docs/spec/spec-ch5-01.md` |
+| 20 | 小さい足し（PR 263、`CR-921` の波 3a） | ページの最初の文の鍵を起動ごとの鍵と照らすとき、時間の差が出ない比べ方で照らす 1 文を戻した。PR 263 で `UF-245` の行が消え、この安全の決まりが仕様から抜けていた（コードには残っている。頭 `efbf5789`） | 表 T-075 の `UF-187` | 同じ |
 
 新しい文（全文。外に出る文と、要の文だけ）:
 
@@ -290,7 +291,8 @@ Feature: CR-932 the texts the AI reads and the spec follow the BGQA122 answers
 ## 6. ほかの PR・スレッドとの関わり
 
 - PR 251（`CR-930`）・PR 256（`CR-931`）—— 本 CR は PR 256 の上にある。`CM-39` の `exceptions` の文は、PR 256 の 4 回の引き合わせの文を含む。
-- PR 259（`CR-921` の波 2b）—— 表 T-075 の `UF-51` に、PR 259 の本文が挙げた 11 個の関数を書いた。PR 259 が挙げた `UF-25`・`UF-161` の役の直しは本 CR に入れない。
+- PR 259（`CR-921` の波 2b）—— PR 259 の本文が挙げた表 T-075 の直しを、本 CR が 3 行とも入れた: `UF-51` の 11 個の関数と 2 種の理由、`UF-25` の役、`UF-161` の役（1.1 節の 19 番）。
+- PR 263（`CR-921` の波 3a）—— PR 263 が `UF-245` の行を消したので、鍵を時間の差が出ない比べ方で照らす決まりを表 T-075 の `UF-187` に戻した（1.1 節の 20 番）。
 - CR-933（名前の対応表）—— `glossary.json` の 3 項（`reasonImportNotApplied`・`pendingQuestion`・新しい `openAsQuestion`）に触った。`components.json`・`published-entries.json` には触っていない。
 - 問 13（PR 247、`CR-929`）は本 CR に入れない。
 
