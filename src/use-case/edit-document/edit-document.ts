@@ -681,6 +681,7 @@ const COMMAND_DATE_TIMES: Readonly<Record<string, readonly (readonly string[])[]
   createTask: [['start'], ['finish']],
   editTask: [['set', 'start'], ['set', 'finish'], ['set', 'deadline']],
   setTaskProgressStatus: [['actualStart'], ['stop'], ['resume'], ['actualFinish']],
+  beginTaskActual: [['releasedPlace', 'start'], ['releasedPlace', 'finish']],
   cycleTaskProgressStatus: [['removedActual', 'actualStart'], ['removedActual', 'actualFinish'], ['removedActual', 'stop']],
   createCommentBox: [['leaderTarget', 'dateTime']],
   editCommentBox: [['set', 'leaderTarget', 'dateTime']],

@@ -11,9 +11,7 @@ import type { Document, ScheduleDocument } from '../../entity/document-model/doc
 import {
   delayFixCommands,
   delayFixProposalRows,
-  isRecommendedDelayFix,
   proposeDelayFixes,
-  searchRowsOf,
   type Bottleneck,
   type DelayContribution,
   type DelayFinding,
@@ -27,12 +25,11 @@ import {
   type FixLogWriter,
   type FixProposalRow,
   type ManualEditTarget,
-  type ScheduleData,
   type TaskDelay,
   type TaskDiagnosisMark,
 } from '../../entity/document-model/schedule/schedule'
 import { selectionAnswerOf, type Selection } from './selection-answer'
-import { agentColumnKeyOf, searchAnswerOf, type CommentBoxSearchRow, type TaskSearchRow } from './search-answer'
+import type { CommentBoxSearchRow, TaskSearchRow } from './search-answer'
 import { plannedAsSent, withPageExpansions, type PageExpansions, type PlannedBatch } from './planned-batch'
 import {
   applyDocumentChange,
@@ -40,10 +37,8 @@ import {
   type ChangeAudience,
   type DocumentCommand,
   type DocumentHolder,
-  type BatchRefusal,
   type ReplaceOutcome,
   type ReplacementCall,
-  type WriteMoment,
 } from '../../use-case/apply-document-change/apply-document-change'
 import {
   searchJumpReachOf,
@@ -51,11 +46,8 @@ import {
   searchJumpCommands,
   settingsOf,
   shownTasksRevealWrites,
-  tableWindowEditOf,
   TABLE_WINDOW_NAMES,
   tableWindowOf,
-  commandRefusalOf,
-  reasonOfInvariant,
   type CommandRefusal,
   type InvariantRefusal,
   type TableWindowName,
@@ -69,30 +61,60 @@ import {
   stepRefusalWhat,
 } from '../../use-case/operate-through-agent-api/operate-through-agent-api'
 import * as DocumentCodec from '../document-codec/document-codec'
-import { jsonFromDocument, mspdiFromDocument, type WrittenVersions } from '../document-codec/document-codec'
+import { jsonFromDocument } from '../document-codec/document-codec'
 import * as ImageExporter from '../image-exporter/image-exporter'
 import {
-  delayFixColumnHeadings,
   delayFixLogTsvWhole,
   delayFixTableRows,
-  delayReportColumnHeadings,
   delayReportTableRows,
-  filteredSearchRows,
-  resourceListColumnHeadings,
   resourceListTableRows,
-  taskSearchColumnHeadings,
 } from '../screen-renderer/screen-renderer'
 import { hasRoomBelowPinsIn } from '../../entity/layout-engine/schedule-layout/schedule-layout'
-import { drawnTipLanePercentsOf } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
 import type { AgentSnapshot, SnapshotSource } from './snapshot-source'
-
-type CodecRefusalReason = Extract<DocumentCodec.JsonDecoding, { readonly ok: false }>['reason']
+import {
+  agentFixWriterOf,
+  agentRefusal,
+  agentRowOf,
+  answeredDiagnosisOf,
+  busyRefusalOf,
+  commandRefusalsOf,
+  createdUidsOf,
+  diagnosticsPartsOf,
+  documentAsRead,
+  documentFaultOf,
+  documentPartsOf,
+  drawnTipsOf,
+  frozenCopy,
+  handedDocument,
+  isAgentTable,
+  issuedFixRowsOf,
+  malformedWriteRequestWhat,
+  messageOf,
+  mspdiOfSnapshot,
+  notImplemented,
+  pageBoundsOf,
+  pictureBusyRefusalOf,
+  searchPageOf,
+  searchTableWindowWrite,
+  shownTasksRefusalOf,
+  stampHandedOut,
+  stampOf,
+  tasksOf,
+  undrawnVerticalZoomRefusal,
+  unchangedOutcomeOf,
+  withVersionValues,
+  writeMomentOf,
+  writtenVersionsOf,
+  NO_CHOSEN_RESOURCES,
+  TABLE_CELL_LANGUAGE,
+  TABLE_COLUMNS,
+  type AgentTable,
+  type HandedFormatReading,
+} from './agent-api-answers'
 
 type ChangeNotice = NotifyChangeWatchers.ChangeNotice
 
 type DocumentStamp = NonNullable<Document['documentStamp']>
-
-type SearchTableWindow = NonNullable<NonNullable<NonNullable<Document['documentSettings']>['tableWindows']>['searchWindow']>
 
 export type { TableWindowName }
 
@@ -114,7 +136,9 @@ export interface DelayFixLogSource {
   applyDelayFixes?(rows: readonly FixProposalRow[], before: Document, after: Document, fixedBy: FixLogWriter): void
 }
 
-export type AskedSurface = 'U-61'
+// Spec: AV-15
+// Why: the name of the question, never the row id of its surface (BGQA122 Q11).
+export type AskedSurface = 'openAsQuestion'
 
 export interface HistoryStepper {
   /** @purity non-pure */
@@ -123,9 +147,11 @@ export interface HistoryStepper {
   redoStep(expectedStamp: DocumentStamp, writer: string): ReplaceOutcome
 }
 
+// Why: `broke` tells an import that broke before GRS asked the person from one the person canceled (OP-20, BGQA122 Q8).
 export type ImportApplied =
   | boolean
   | { readonly applied: false; readonly refusals: readonly InvariantRefusal[] }
+  | { readonly applied: false; readonly broke: true }
 
 // <generated -- do not edit by hand>
 // From docs/spec/_source/agent-api-members.json (tables T-107 and T-400).
@@ -535,164 +561,6 @@ export interface AgentApiWiring {
   readonly buildVersion?: string | null
 }
 
-// Spec: DR-4, AT-171
-/** @purity pure */
-function writtenVersionsOf(wiring: Pick<AgentApiWiring, 'schemaVersion' | 'buildVersion'>): WrittenVersions {
-  const { schemaVersion, buildVersion } = wiring
-  return typeof buildVersion === 'string' ? { grsJsonVersion: schemaVersion, writerBuiltAt: buildVersion } : { grsJsonVersion: schemaVersion }
-}
-
-const NO_DROPPED_KEYS: ReadonlySet<string> = new Set()
-const PASSTHROUGH_KEYS: ReadonlySet<string> = new Set([
-  'passthrough', 'passthroughCalendars', 'passthroughTasks', 'passthroughResources', 'passthroughAssignments',
-])
-
-// Why: AT-172 is optional; a document no one wrote yet reads as the template's (ET-23).
-const NO_STAMP: DocumentStamp = { lastEditedBy: { type: 'template' } }
-
-/** @purity pure */
-function stampOf(document: Document): DocumentStamp {
-  return document.documentStamp ?? NO_STAMP
-}
-
-// Spec: AG-4, AM-3
-// Why: a walk, not structuredClone or a JSON round trip: both throw on some values (FR-028).
-/** @purity pure */
-function frozenCopy<TValue>(value: TValue, dropped: ReadonlySet<string> = NO_DROPPED_KEYS): TValue {
-  if (Array.isArray(value)) {
-    return Object.freeze(value.map((held: unknown) => frozenCopy(held, dropped))) as TValue
-  }
-  if (typeof value === 'object' && value !== null) {
-    const copy: Record<string, unknown> = {}
-    for (const [key, held] of Object.entries(value)) {
-      if (!dropped.has(key)) copy[key] = frozenCopy(held, dropped)
-    }
-    return Object.freeze(copy) as TValue
-  }
-  return value
-}
-
-/** @purity pure */
-function scheduleOfTasks(schedule: ScheduleData, taskUids: readonly number[]): ScheduleData {
-  const named = new Set(taskUids)
-  const isNamed = (uid: number | undefined): boolean => uid !== undefined && named.has(uid)
-  const { tasks, assignments, baselineTasks, ...rest } = schedule
-  return {
-    ...rest,
-    ...(tasks === undefined ? {} : { tasks: tasks.filter((task) => isNamed(task.uid)) }),
-    ...(assignments === undefined ? {} : { assignments: assignments.filter((assignment) => isNamed(assignment.taskUid)) }),
-    ...(baselineTasks === undefined ? {} : { baselineTasks: baselineTasks.filter((baseline) => isNamed(baseline.uid)) }),
-  }
-}
-
-const KEPT_DOCUMENT_PARTS: ReadonlySet<string> = new Set([
-  '$schema', 'grsJsonVersion', 'writerBuiltAt', 'documentStamp', 'project', 'scheduleDataTimeZone',
-])
-
-/** @purity pure */
-function namesOf(parts: unknown): readonly string[] {
-  return Array.isArray(parts) ? parts.filter((one): one is string => typeof one === 'string') : []
-}
-
-/** @purity pure */
-function keptPartsOf<T extends object>(value: T, parts: readonly string[], kept: ReadonlySet<string>): T {
-  return Object.fromEntries(Object.entries(value).filter(([key]) => kept.has(key) || parts.includes(key))) as T
-}
-
-/** @purity pure */
-function documentPartsOf(document: Document, parts: unknown): Document {
-  const named = namesOf(parts)
-  if (named.length === 0) return document
-  return { ...keptPartsOf(document, named, KEPT_DOCUMENT_PARTS), scheduleData: keptPartsOf(document.scheduleData, named, KEPT_DOCUMENT_PARTS) }
-}
-
-// Spec: AV-43, AM-19
-const KEPT_DIAGNOSIS_PARTS: ReadonlySet<string> = new Set(['isDiagnosed', 'statusDate', 'unreliableTaskCount'])
-
-/** @purity pure */
-function diagnosticsPartsOf(diagnostics: DelayDiagnosisReport, parts: unknown, limit: unknown): DelayDiagnosisReport {
-  const named = namesOf(parts)
-  const kept = named.length === 0 ? diagnostics : keptPartsOf(diagnostics, named, KEPT_DIAGNOSIS_PARTS)
-  if (typeof limit !== 'number' || !(limit > 0)) return kept
-  return Object.fromEntries(Object.entries(kept).map(([key, value]) => [key, Array.isArray(value) ? value.slice(0, limit) : value])) as DelayDiagnosisReport
-}
-
-/** @purity pure */
-function documentAsRead(document: Document, includesPassthrough: unknown, taskUids: unknown): Document {
-  const isNarrowed = Array.isArray(taskUids) && taskUids.length > 0
-  const narrowed = isNarrowed ? { ...document, scheduleData: scheduleOfTasks(document.scheduleData, taskUids as readonly number[]) } : document
-  return frozenCopy(narrowed, includesPassthrough === true ? NO_DROPPED_KEYS : PASSTHROUGH_KEYS)
-}
-
-type ColumnHeading = ReturnType<typeof taskSearchColumnHeadings>[number]
-
-/** @purity pure */
-function agentColumnOf(heading: ColumnHeading): TableColumn {
-  return { columnKey: agentColumnKeyOf(heading.column), ja: heading.ja, en: heading.en, valueType: heading.isDate ? 'date' : 'text' }
-}
-
-const SEARCH_PAGE_LIMIT = 100
-const SEARCH_TABLE_COLUMNS: readonly TableColumn[] = taskSearchColumnHeadings().map(agentColumnOf)
-
-/** @purity pure */
-function wholeNumberOr(given: unknown, fallback: number): number {
-  return typeof given === 'number' && Number.isFinite(given) ? Math.max(0, Math.floor(given)) : fallback
-}
-
-/** @purity pure */
-function pageBoundsOf(offset: unknown, limit: unknown): { readonly start: number; readonly end: number } {
-  const start = wholeNumberOr(offset, 0)
-  const count = Math.min(SEARCH_PAGE_LIMIT, Math.max(1, wholeNumberOr(limit, SEARCH_PAGE_LIMIT)))
-  return { start, end: start + count }
-}
-
-/** @purity pure */
-function searchPageOf(document: Document, word: string, followsScreenFiltersAndSort: unknown, offset: unknown, limit: unknown): SearchWindowPage {
-  const heldRows = searchRowsOf(document.scheduleData, typeof word === 'string' ? word : '')
-  const held = document.documentSettings?.tableWindows?.searchWindow
-  const isAsShown = followsScreenFiltersAndSort !== false && held !== undefined
-  const found = searchAnswerOf(heldRows)
-  const rows = isAsShown ? searchAnswerOf(filteredSearchRows(heldRows, held)) : found
-  const { start, end } = pageBoundsOf(offset, limit)
-  return {
-    taskRows: rows.taskRows.slice(start, end),
-    commentBoxRows: found.commentBoxRows,
-    columns: SEARCH_TABLE_COLUMNS,
-    taskRowCount: rows.taskRows.length,
-    offset: start,
-    nextOffset: end < rows.taskRows.length ? end : null,
-  }
-}
-
-type AgentTable = Parameters<AgentApi['readTableRows']>[0]
-
-const TABLE_COLUMNS: Readonly<Record<AgentTable, readonly TableColumn[]>> = {
-  delayDiagnosisReport: delayReportColumnHeadings().map(agentColumnOf),
-  resourceList: resourceListColumnHeadings().map(agentColumnOf),
-  fixProposals: delayFixColumnHeadings('proposals').map(fixColumnOf),
-  fixLog: delayFixColumnHeadings('log').map(fixColumnOf),
-}
-
-/** @purity pure */
-function fixColumnOf(heading: { readonly column: string; readonly ja: string; readonly en: string }): TableColumn {
-  return { columnKey: agentColumnKeyOf(heading.column), ja: heading.ja, en: heading.en, valueType: 'text' }
-}
-
-// Spec: AV-19, AV-20
-/** @purity pure */
-function agentRowOf(row: { readonly key: number | string; readonly cells: readonly { readonly column: string; readonly text: string }[] }): TableRow {
-  return { rowKey: row.key, cells: row.cells.map((cell) => ({ columnKey: agentColumnKeyOf(cell.column), text: cell.text })) }
-}
-
-// Why: the Agent API reads no screen value: not the screen language (S-99), nor the choice of resources (RO-3).
-const TABLE_CELL_LANGUAGE = 'en'
-const NO_CHOSEN_RESOURCES: readonly number[] = []
-
-/** @purity pure */
-function isAgentTable(table: unknown): table is AgentTable {
-  return typeof table === 'string' && Object.prototype.hasOwnProperty.call(TABLE_COLUMNS, table)
-}
-
 /** @purity semi-pure-mutable */
 function screenTableRowsOf(document: Document, table: AgentTable, word: string, isAsShown: boolean, log: DelayFixLogSource | undefined) {
   const look = { word, isAsShown, language: TABLE_CELL_LANGUAGE } as const
@@ -721,49 +589,6 @@ function tableRowsPageOf(document: Document, table: AgentTable, look: { readonly
   }
 }
 
-// Spec: HS-12, AT-140, AG-4
-// Why: the held document keeps the AT-140 it was opened with (HS-11); every stamp handed out carries the lower line's time.
-/** @purity pure */
-function stampHandedOut(stamp: DocumentStamp, snapshot: AgentSnapshot): DocumentStamp {
-  const { fileSavedAt: _held, ...rest } = stamp
-  const fileSavedAt = snapshot.documentAsWritten.documentStamp?.fileSavedAt
-  return frozenCopy(fileSavedAt === undefined ? rest : { ...rest, fileSavedAt })
-}
-
-/** @purity pure */
-function agentRefusal(
-  member: keyof AgentApi,
-  reason: RefusalReason,
-  snapshot: AgentSnapshot,
-  message: string,
-  commandRefusals: readonly CommandRefusal[],
-): Refusal {
-  // Why: never the document, even for staleStamp (AG-2, AV-3).
-  return {
-    refusedBy: 'page',
-    member,
-    reason,
-    message,
-    stamp: frozenCopy(stampOf(snapshot.documentAsWritten)),
-    ...(commandRefusals.length === 0 ? {} : { commandRefusals }),
-  }
-}
-
-// Spec: AV-3, S-638, RS-91, RS-64, FR-360, IMPS-1012
-// Why: too old adds the oldest readable version and the converter's place; too new adds the newest known one.
-/** @purity pure */
-function withVersionValues(refusal: Refusal, faults: readonly DocumentCodec.JsonFault[], wiring: Pick<AgentApiWiring, 'converterUrl' | 'schemaVersion'>): Refusal {
-  const oldest = DocumentCodec.oldestReadableGrsJsonVersionOf(wiring.schemaVersion)
-  const documentFaults = faults.map((one) => ({ jsonPointer: one.at, reason: refusal.reason, message: one.what }))
-  if (refusal.reason === 'grsJsonVersionTooOld') return { ...refusal, ...(oldest === null ? {} : { oldestReadableGrsJsonVersion: oldest }), ...(wiring.converterUrl === undefined ? {} : { converterUrl: wiring.converterUrl }) }
-  return refusal.reason === 'grsJsonVersionTooNew' ? { ...refusal, newestKnownGrsJsonVersion: wiring.schemaVersion, ...(documentFaults.length === 0 ? {} : { documentFaults }) } : refusal
-}
-
-/** @purity pure */
-function notImplemented(member: keyof AgentApi, snapshot: AgentSnapshot, missing: string): Refusal {
-  return agentRefusal(member, 'notImplemented', snapshot, `not built yet: ${missing}`, [])
-}
-
 const NO_SHOWN_TASKS: DrawnTasks = { filteringTableWindows: [] }
 
 // Spec: AM-19, DX-11, DX-12, FR-155
@@ -773,45 +598,6 @@ function delayDiagnosisWithFixes(document: Document, log: DelayFixLogSource | un
   const report = delayDiagnosisOf(document)
   const fixProposals = delayFixProposalRows(proposeDelayFixes(document, report, []), document.scheduleData)
   return { ...report, fixProposals, fixLogEntries: log?.readDelayFixLog() ?? [] }
-}
-
-// Spec: AM-19, DT-10
-// Why: the screen's report carries the DT-10 estimates beside its type; the Agent API answers the fields its type
-// declares (CR-856 decision 7), so they are dropped here by their key. The Fix Log rows keep fixedBy (JDG-4245).
-/** @purity pure */
-function answeredDiagnosisOf(diagnosis: DelayDiagnosisReport): DelayDiagnosisReport {
-  const { estimatedFinishes: _estimates, ...answered } = diagnosis as DelayDiagnosisReport & { readonly estimatedFinishes?: unknown }
-  return answered
-}
-
-// Spec: AM-27, TV-5, AG-5, FR-028
-// Why: untyped caller input; a list naming every task hides no row, and TV-5 keeps the filter from turning on for nothing.
-/** @purity pure */
-function shownTasksRefusalOf(snapshot: AgentSnapshot, taskUids: unknown): Refusal | null {
-  if (!Array.isArray(taskUids) || taskUids.some((uid) => typeof uid !== 'number')) {
-    return agentRefusal('showOnlyTasks', 'malformedRequest', snapshot, 'taskUids is not a list of numbers', [])
-  }
-  const known = new Set(tasksOf(snapshot.document).map((task) => task.uid))
-  const missingTaskUids = (taskUids as readonly number[]).filter((uid) => !known.has(uid))
-  if (missingTaskUids.length === 0) return null
-  const refusal = agentRefusal('showOnlyTasks', 'notFound', snapshot, `no task carries these uids: ${missingTaskUids.join(', ')}`, [])
-  return { ...refusal, missingTaskUids }
-}
-
-/** @purity pure */
-function tasksOf(document: Document): NonNullable<ScheduleData['tasks']> {
-  return document.scheduleData.tasks ?? []
-}
-
-/** @purity pure */
-function searchTableWindowWrite(held: SearchTableWindow, checkedTaskUids: readonly number[], isScheduleFilteredByChecks: boolean): DocumentCommand {
-  const { checkedTaskUids: _held, ...rest } = held
-  const next: SearchTableWindow = {
-    ...rest,
-    ...(checkedTaskUids.length === 0 ? {} : { checkedTaskUids }),
-    isScheduleFilteredByChecks,
-  }
-  return tableWindowEditOf('searchWindow', held, next)
 }
 
 // Spec: AM-27, TV-5, TV-6, TV-8, UN-20, FR-100
@@ -864,138 +650,6 @@ function focusTaskThrough(wiring: AgentApiWiring, snapshot: AgentSnapshot, taskU
   return { ...accepted, isScrolled: !plan.isBlockedByPinnedTaskGroups }
 }
 
-interface HandedFormatReading {
-  readonly isNewerFormat: boolean
-  readonly recountedCount: number
-}
-
-type HandedReading =
-  | {
-      readonly ok: true
-      readonly document: Document
-      readonly isNewerFormat: boolean
-      readonly recountedCount: number
-    }
-  | { readonly ok: false; readonly reason: RefusalReason; readonly what: string; readonly faults: readonly DocumentCodec.JsonFault[] }
-
-type HandedText =
-  | { readonly ok: true; readonly json: string }
-  | { readonly ok: false; readonly what: string }
-
-const NONE_OF_THE_SHAPES =
-  'importDocument takes the document, { document } or { grsJsonText }; none of the three was given'
-
-// Spec: FR-360, IMPS-2019
-// Why: every shape is decoded by the codec, so { document } and the bare document refuse
-// exactly what { grsJsonText } refuses, with the codec's reason (DFC-911); a repair is never taken.
-/** @purity pure */
-function handedDocument(
-  handed: ImportSource,
-  greatestKnownSchemaVersion: string,
-): HandedReading {
-  const given = textOfHanded(handed)
-  if (!given.ok) return { ok: false, reason: 'malformedRequest', what: given.what, faults: [] }
-  const read = DocumentCodec.documentFromJson(given.json, greatestKnownSchemaVersion)
-  if (read.ok) {
-    const isNewerFormat = read.formatVersion === 'newerThanKnown'
-    return {
-      ok: true,
-      document: read.document,
-      isNewerFormat,
-      recountedCount: read.recountedCount,
-    }
-  }
-  const faults = read.faults.map((one) => `${one.at} ${one.what}`).join('; ') || `grsJsonVersion has a greater major than ${greatestKnownSchemaVersion}, the newest version this GRS knows`
-  const what = `the codec refused it (${REASON_OF_CODEC_REFUSAL[read.reason]}): ${faults}`
-  return { ok: false, reason: REASON_OF_CODEC_REFUSAL[read.reason], what, faults: read.faults }
-}
-
-const REASON_OF_CODEC_REFUSAL: Readonly<Record<CodecRefusalReason, RefusalReason>> = {
-  'RS-25': 'schemaViolation',
-  'RS-64': 'grsJsonVersionTooNew',
-  'RS-91': 'grsJsonVersionTooOld',
-}
-
-/** @purity pure */
-function textOfHanded(handed: ImportSource): HandedText {
-  if (handed === null || typeof handed !== 'object') return { ok: false, what: NONE_OF_THE_SHAPES }
-  const bag = handed as Record<string, unknown>
-  if (typeof bag['grsJsonText'] === 'string') return { ok: true, json: bag['grsJsonText'] }
-  const named = bag['document']
-  if (named !== null && typeof named === 'object') return serializedDocument(named)
-  return typeof bag['scheduleData'] === 'object' && bag['scheduleData'] !== null
-    ? serializedDocument(handed)
-    : { ok: false, what: NONE_OF_THE_SHAPES }
-}
-
-// Why: caught despite ST-7: a handed value may hold a cycle or a bigint, and writing either
-// as JSON throws, which FR-028 forbids passing on.
-/** @purity pure */
-function serializedDocument(value: object): HandedText {
-  try {
-    return { ok: true, json: jsonFromDocument(value as Document) }
-  } catch (thrown) {
-    const what = `the handed document cannot be written as JSON: ${messageOf(thrown)}`
-    return { ok: false, what }
-  }
-}
-
-const TYPE_FIELD = '/type'
-
-/** @purity pure */
-function commandTypeText(command: unknown): string {
-  const type = typeof command === 'object' && command !== null ? (command as { readonly type?: unknown }).type : undefined
-  return typeof type === 'string' ? `type ${JSON.stringify(type)}` : 'no type'
-}
-
-// Spec: CM-72, CM-102
-// Why: the reset of the show modes is a part of the fit only, so the AI holds no power a person lacks (JDG-3691).
-/** @purity pure */
-function isPageFitPart(command: unknown): boolean {
-  return typeof command === 'object' && command !== null && (command as { readonly type?: unknown }).type === 'setTaskGroupShowModesToAutomaticExceptHidden'
-}
-
-// Spec: FR-028, AG-9a, T-108
-// Why: judged before the one path, so a bundle out of shape is refused without touching the document (DFC-2856).
-/** @purity pure */
-function malformedWriteRequestWhat(request: WriteRequest): string | null {
-  if (request === null || typeof request !== 'object'
-    || (request.expectedStamp as unknown) === null
-    || typeof request.expectedStamp !== 'object'
-    || !Array.isArray(request.commands)) {
-    return 'applyCommands takes { expectedStamp, commands }; one of the two is missing or not its shape'
-  }
-  for (const [index, command] of (request.commands as readonly unknown[]).entries()) {
-    if (isPageFitPart(command)) return `command ${index} (${commandTypeText(command)}) is a part of zoomToFit and is not taken alone; send zoomToFit`
-    const fault = DocumentCodec.commandShapeFaults(command)[0]
-    if (fault !== undefined && fault.at === TYPE_FIELD) {
-      return `command ${index} has ${commandTypeText(command)}, which is not a command type applyCommands takes (see grs-commands.schema.json)`
-    }
-    if (fault !== undefined) {
-      return `command ${index} (${commandTypeText(command)}) is not the shape grs-commands.schema.json gives that type: ` +
-        `${fault.at === '' ? 'it' : `the field ${fault.at}`} ${fault.what}`
-    }
-  }
-  return null
-}
-
-// Spec: ZE-12, AV-22
-/** @purity pure */
-function undrawnVerticalZoomRefusal(snapshot: AgentSnapshot, commands: readonly DocumentCommand[], at: number): Refusal {
-  const commandType = commands[at]?.type ?? ''
-  const message = 'the page has not drawn its screen yet, so it cannot count the vertical zoom'
-  return agentRefusal('applyCommands', 'notDrawnYet', snapshot, message, [{ commandIndex: at, commandType, reason: 'notDrawnYet', message }])
-}
-
-// Spec: AV-22, AG-3
-/** @purity pure */
-function commandRefusalsOf(refusals: readonly BatchRefusal[], batch: PlannedBatch): readonly CommandRefusal[] {
-  return refusals.map(/** @purity pure */ (refusal) => {
-    const sentIndex = batch.sentIndexOfPlanned[refusal.commandIndex] ?? refusal.commandIndex
-    return commandRefusalOf(refusal, sentIndex, batch.sent[sentIndex]?.type ?? refusal.command ?? '')
-  })
-}
-
 // Spec: AG-5
 /** @purity non-pure */
 function writeThroughTheOnePath(
@@ -1046,29 +700,6 @@ function writeThroughTheOnePath(
   }
 }
 
-// Why: tasks, resources, assignments and calendars share one counter, so what a write made is the range it moved.
-/** @purity pure */
-function createdUidsOf(before: Document, after: Document): readonly number[] {
-  const from = before.scheduleData.highestIssuedUid ?? 0
-  const to = after.scheduleData.highestIssuedUid ?? 0
-  return Array.from({ length: Math.max(0, to - from) }, (_unused, index) => from + index + 1)
-}
-
-/** @purity pure */
-export function messageOf(thrown: unknown): string {
-  return thrown instanceof Error ? thrown.message : String(thrown)
-}
-
-/** @purity pure */
-function writeMomentOf(snapshot: AgentSnapshot): WriteMoment {
-  return {
-    isGestureInFlight: snapshot.isGestureInFlight,
-    isEditingInPlace: snapshot.isEditingInPlace,
-    isQuestionAsked: snapshot.isQuestionAsked,
-    isDeliveringNotices: snapshot.isDeliveringNotices,
-  }
-}
-
 /** @purity non-pure */
 function historyStepsOnHolder(wiring: AgentApiWiring): HistoryStepper {
   /** @purity non-pure */
@@ -1099,15 +730,6 @@ function historyStepThrough(wiring: AgentApiWiring, snapshot: AgentSnapshot, row
   return { isAccepted: true, stamp: stampHandedOut(stampOf(outcome.document), snapshot), isScheduleDataUpdated: outcome.isScheduleDataUpdated, createdUids: [] }
 }
 
-// Spec: IMPS-833
-// Why: the page draws the picture an agent's delete lands on, so a freed tip stays where the person sees it (JDG-4124).
-/** @purity pure */
-function drawnTipsOf(snapshot: AgentSnapshot): Pick<Parameters<typeof applyDocumentChange>[0], 'drawnTipLanePercents'> {
-  const frame = snapshot.frame
-  if (frame === null) return {}
-  return { drawnTipLanePercents: drawnTipLanePercentsOf(snapshot.document.scheduleData, frame.layout, frame.geometry.commentBoxes) }
-}
-
 /** @purity non-pure */
 function planAndApply(
   wiring: AgentApiWiring,
@@ -1133,15 +755,11 @@ function planAndApply(
   )
 }
 
-/** @purity pure */
-function mspdiOfSnapshot(snapshot: AgentSnapshot): string {
-  return mspdiFromDocument(snapshot.document, snapshot.localReadAt).text
-}
-
-/** @purity pure */
-function documentFaultOf(refusal: InvariantRefusal): NonNullable<Refusal['documentFaults']>[number] {
-  return { jsonPointer: refusal.at, reason: reasonOfInvariant(refusal.rule), message: refusal.what }
-}
+// Spec: AV-4, OP-20
+const IMPORT_BROKE_MESSAGE =
+  'GRS did not apply the import: the import broke partway for an unexpected reason, and the import changed nothing in the document'
+// Spec: AV-4
+const IMPORT_NOT_TAKEN_MESSAGE = 'GRS did not apply the import: the person canceled the import, an open was in progress, or GRS held the import'
 
 /** @purity semi-pure-mutable */
 function importAppliedOutcome(applied: ImportApplied, after: AgentSnapshot): WriteOutcome {
@@ -1149,10 +767,12 @@ function importAppliedOutcome(applied: ImportApplied, after: AgentSnapshot): Wri
   if (applied === true) {
     return { isAccepted: true, stamp: frozenCopy(stampOf(after.documentAsWritten)), isScheduleDataUpdated: true, createdUids: [] }
   }
+  if (applied !== false && 'broke' in applied) {
+    return { isAccepted: false, refusal: agentRefusal('importDocument', 'importNotApplied', after, IMPORT_BROKE_MESSAGE, []) }
+  }
   const refusals = applied === false ? [] : applied.refusals
   if (refusals.length === 0) {
-    const message = 'the import did not land: the person canceled it, an open was in progress, or it was held'
-    return { isAccepted: false, refusal: agentRefusal('importDocument', 'importNotApplied', after, message, []) }
+    return { isAccepted: false, refusal: agentRefusal('importDocument', 'importNotApplied', after, IMPORT_NOT_TAKEN_MESSAGE, []) }
   }
   const refusal = agentRefusal('importDocument', 'documentInvalid', after, 'the import check refused the document', [])
   return { isAccepted: false, refusal: { ...refusal, documentFaults: refusals.map(documentFaultOf) } }
@@ -1202,19 +822,6 @@ function askToOpenFileThrough(wiring: AgentApiWiring): ImportOutcome {
   return { isAccepted: true, pendingQuestion: OPEN_FILE_QUESTION, stamp: frozenCopy(stampOf(snapshot.documentAsWritten)) }
 }
 
-/** @purity pure */
-function busyRefusalOf(member: keyof AgentApi, snapshot: AgentSnapshot): Refusal | null {
-  const busy: RefusalReason | null = snapshot.isGestureInFlight
-    ? 'dragInProgress'
-    : snapshot.isEditingInPlace ? 'inPlaceEditInProgress' : snapshot.isQuestionAsked ? 'questionInProgress' : null
-  return busy === null ? null : agentRefusal(member, busy, snapshot, 'the person is busy on the page; try again shortly', [])
-}
-
-/** @purity pure */
-function unchangedOutcomeOf(snapshot: AgentSnapshot): WriteOutcome {
-  return { isAccepted: true, stamp: frozenCopy(stampOf(snapshot.documentAsWritten)), isScheduleDataUpdated: false, createdUids: [] }
-}
-
 /** @purity non-pure */
 function screenActionThrough(wiring: AgentApiWiring, member: keyof AgentApi, act: (() => void) | undefined, missing: string): WriteOutcome {
   const snapshot = wiring.source.readSnapshot()
@@ -1251,26 +858,6 @@ function closePropertiesPanelThrough(wiring: AgentApiWiring): WriteOutcome {
   return screenActionThrough(wiring, 'closePropertiesPanel', wiring.closePropertiesPanel, 'the wiring carries no Properties Panel')
 }
 
-// Spec: IMPS-659
-// Why: the rows are rebuilt from the document as readDelayDiagnostics lists them, so a key the caller read names the same row.
-/** @purity pure */
-function issuedFixRowsOf(document: Document, fixKeys: readonly string[]): { rows: readonly FixProposalRow[]; unknown: readonly string[] } {
-  const report = delayDiagnosisOf(document)
-  const proposed = proposeDelayFixes(document, report, [])
-  const known = new Set(proposed.map((row) => row.key))
-  const picked = fixKeys.length > 0 ? fixKeys.filter((key) => known.has(key)) : proposed.filter(isRecommendedDelayFix).map((row) => row.key)
-  const checks = picked.map((key) => ({ key, checked: true, choice: null, date: null }))
-  const rows = proposeDelayFixes(document, report, checks).filter((row) => row.isChecked && row.isCheckable)
-  return { rows, unknown: fixKeys.filter((key) => !known.has(key)) }
-}
-
-// Spec: FM-10
-// Why: the same split and the same name as the stamp's lastEditedBy: an AI's bundle is written by this wiring's writer name.
-/** @purity pure */
-function agentFixWriterOf(wiring: AgentApiWiring): FixLogWriter {
-  return { type: 'agent', name: wiring.writerName }
-}
-
 // Spec: AM-32, FR-155, UN-21, AG-10, IMPS-651, IMPS-659, IMPS-660, FM-10
 // Why: no save first, unlike the screen's Fix (CR-803): the step is the caller's, so the caller can undo it.
 /** @purity non-pure */
@@ -1290,13 +877,6 @@ function applyFixProposalsThrough(wiring: AgentApiWiring, expectedStamp: Documen
   const outcome = writeThroughTheOnePath(wiring, snapshot, 'applyFixProposals', expectedStamp, delayFixCommands(rows))
   if (outcome.isAccepted) wiring.delayFixLog?.applyDelayFixes?.(rows, before, wiring.holder.read().document, agentFixWriterOf(wiring))
   return outcome
-}
-
-/** @purity pure */
-function pictureBusyRefusalOf(member: keyof AgentApi, snapshot: AgentSnapshot): Refusal | null {
-  if (!snapshot.isGestureInFlight && !snapshot.isEditingInPlace) return null
-  const reason = snapshot.isGestureInFlight ? 'dragInProgress' : 'inPlaceEditInProgress'
-  return agentRefusal(member, reason, snapshot, 'the picture would not match what a read answers', [])
 }
 
 const TOO_TALL_MESSAGE = 'grown to the ceiling, the picture still does not fit (MUST NOT draw part of one)'

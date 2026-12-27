@@ -19,6 +19,7 @@ import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-set
 import type { ScreenRegions } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { emptyScreenSession, type ScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { iso, sceneOf, taskOf, type Loose, type SceneSpec } from './cr-631-scene'
+import { settingNumber } from '../fixtures/setting-number'
 
 const DOCUMENT: Document = sceneOf(null).context.document
 
@@ -245,5 +246,68 @@ describe('exportScene with a fixed span: the span picture no window, zoom or scr
   it('IX-16: a Dual Cursor on the screen leaves the span picture unchanged', () => {
     const plain = sceneOfRig(rigOf({ document: FIXED_SPAN_DOCUMENT })).svg
     expect(sceneOfRig(rigOf({ document: FIXED_SPAN_DOCUMENT, session: DUAL_CURSOR_SESSION })).svg).toBe(plain)
+  })
+})
+
+// Why: readings of a screen where DFC-3594 was seen -- the band at devicePixelRatio 1.5, 1 and 0.8 and under a 24px host
+// font, the bar of an overlay host, of CI's Chromium, of Windows Chrome, of Edge at a lowered zoom and at OS 175 %.
+const MEASURED_BANDS: readonly number[] = [28.67, 29, 29.24, 40.2]
+const MEASURED_BARS: readonly number[] = [0, 8, 8.5, 15, 30]
+const MEASURED_GRIDS: readonly (number | undefined)[] = [undefined, 4000]
+
+// Spec: UF-241, IX-13, IX-15, S-655, S-656, LF-16, IMPS-1759, IMPS-2084
+describe('exportScene with a fixed span: no reading of the screen enters the span picture (CR-929)', () => {
+  const S_655 = settingNumber('S-655')
+  const S_656 = settingNumber('S-656')
+  const S_56 = settingNumber('S-56')
+  const environments: readonly FrameEnvironment[] = MEASURED_BANDS.flatMap((appHeaderHeight) =>
+    MEASURED_BARS.flatMap((scrollbarThickness) =>
+      MEASURED_GRIDS.map((taskGroupControlsHeightPx) => ({
+        ...SETTLED,
+        appHeaderHeight,
+        scrollbarThickness,
+        ...(taskGroupControlsHeightPx === undefined ? {} : { taskGroupControlsHeightPx }),
+      })),
+    ),
+  )
+
+  it('CR-929 case 1, IX-13: every measured band, bar and grid height gives the same span picture, regions and layout alike', () => {
+    const first = sceneOfRig(rigOf({ document: FIXED_SPAN_DOCUMENT }))
+    for (const environment of environments) {
+      const scene = sceneOfRig(rigOf({ document: FIXED_SPAN_DOCUMENT, environment }))
+      expect(scene.regions, JSON.stringify(environment)).toEqual(first.regions)
+      expect(scene.settings, JSON.stringify(environment)).toEqual(first.settings)
+      // Why: the layout rides into the picture whole, so one SVG text stands for the layout's every position.
+      expect(scene.svg === first.svg, JSON.stringify(environment)).toBe(true)
+    }
+  })
+
+  it('CR-929 case 1, S-655: the App Header band of the span picture is S-655 high, whatever the screen measured', () => {
+    for (const appHeaderHeight of MEASURED_BANDS) {
+      const regions = sceneOfRig(rigOf({ document: FIXED_SPAN_DOCUMENT, environment: { ...SETTLED, appHeaderHeight } })).regions
+      expect(regions.appHeader.height).toBe(S_655)
+      expect(regions.scheduleCanvas.y).toBe(S_655)
+    }
+  })
+
+  it('CR-929 case 1, S-656: the Task Group Lanes end S-56 and the S-656 strip short of the S-81 width, whatever bar the screen measured', () => {
+    for (const scrollbarThickness of MEASURED_BARS) {
+      const lanes = sceneOfRig(rigOf({ document: FIXED_SPAN_DOCUMENT, environment: { ...SETTLED, scrollbarThickness } })).regions.taskGroupLanes
+      expect(lanes.x + lanes.width).toBe(SETTINGS_CONSTANTS.exportCanvas.width - S_56 - S_656)
+    }
+  })
+
+  it('CR-929 case 2, IMPS-1759: without a fixed span, the picture still follows the band the screen measured', () => {
+    const low = sceneOfRig(rigOf({ environment: { ...SETTLED, appHeaderHeight: 28.67 } }))
+    const high = sceneOfRig(rigOf({ environment: { ...SETTLED, appHeaderHeight: 40.2 } }))
+    expect(low.regions.appHeader.height).toBe(28.67)
+    expect(high.regions.appHeader.height).toBe(40.2)
+    expect(high.regions).not.toEqual(low.regions)
+  })
+
+  it('CR-929 case 2, IMPS-2084: without a fixed span, the picture still follows the bar the screen measured', () => {
+    const thin = sceneOfRig(rigOf({ environment: { ...SETTLED, scrollbarThickness: 8 } })).regions.taskGroupLanes
+    const thick = sceneOfRig(rigOf({ environment: { ...SETTLED, scrollbarThickness: 15 } })).regions.taskGroupLanes
+    expect(thin.width - thick.width).toBe(7)
   })
 })

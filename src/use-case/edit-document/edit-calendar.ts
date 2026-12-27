@@ -258,16 +258,41 @@ function withCarriedWorkingTimesSettled(one: Exception): Exception {
 
 // Spec: FR-057, CM-39, WT-6, WT-7, WT-10, IMPS-910
 // Why: the one writer stamps the times, so the issuers never learn them; a row has no id of its own,
-// so it is matched to the held row at its place in the list.
+// so it is matched to a held row by its texts and days, as a deleted or moved row shifts the places of the rest.
 /** @purity pure */
 function stampedExceptions(held: readonly Exception[], incoming: readonly Exception[]): Exception[] {
+  const matched = matchedHeldRows(held, incoming)
   return incoming.map(/** @purity pure */ (given, index) => {
-    const before = held[index]
+    const before = matched[index]
     const one = withCarriedWorkingTimesSettled(given)
     const fromDate = writtenDayText(before?.fromDate, one.fromDate, textOfDayStart)
     const toDate = writtenDayText(before?.toDate, one.toDate, textOfDayEnd)
     return fromDate === one.fromDate && toDate === one.toDate ? one : withOptional(withOptional(one, 'fromDate', fromDate), 'toDate', toDate)
   })
+}
+
+type RowMatch = (given: Exception, held: Exception) => boolean
+
+const bothTexts: RowMatch = (given, held) => held.fromDate === given.fromDate && held.toDate === given.toDate
+const oneText: RowMatch = (given, held) => held.fromDate === given.fromDate || held.toDate === given.toDate
+const bothDays: RowMatch = (given, held) => isSameDay(held.fromDate, given.fromDate) && isSameDay(held.toDate, given.toDate)
+const oneDay: RowMatch = (given, held) => isSameDay(held.fromDate, given.fromDate) || isSameDay(held.toDate, given.toDate)
+
+// Spec: IMPS-910, WT-10
+// Why: each round passes every row before the next, so a row carrying its held texts takes its own row before a day decides.
+/** @purity pure */
+function matchedHeldRows(held: readonly Exception[], incoming: readonly Exception[]): readonly (Exception | undefined)[] {
+  const isTaken = held.map(() => false)
+  const matched: (Exception | undefined)[] = incoming.map(() => undefined)
+  for (const isMatch of [bothTexts, oneText, bothDays, oneDay]) {
+    incoming.forEach(/** @purity non-pure */ (given, index) => {
+      const at = matched[index] === undefined ? held.findIndex((one, place) => !isTaken[place] && isMatch(given, one)) : -1
+      if (at < 0) return
+      matched[index] = held[at]
+      isTaken[at] = true
+    })
+  }
+  return matched
 }
 
 // Spec: WT-10, EX-4, IMPS-910

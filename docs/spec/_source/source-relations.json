@@ -768,12 +768,12 @@
   {
    "from": "docs/spec/_source/agent-api-members.json",
    "to": "docs/spec UIDs",
-   "count": 58
+   "count": 61
   },
   {
    "from": "docs/spec/_source/agent-api-members.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 321
+   "count": 325
   },
   {
    "from": "docs/spec/_source/agent-api-members.json",
@@ -948,12 +948,12 @@
   {
    "from": "docs/spec/_source/erd.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 37
+   "count": 38
   },
   {
    "from": "docs/spec/_source/erd.json",
    "to": "docs/spec/05-07-design.md",
-   "count": 4
+   "count": 8
   },
   {
    "from": "docs/spec/_source/erd.json",
@@ -1208,7 +1208,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 922
+   "count": 936
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1218,7 +1218,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/agent-api-members.json",
-   "count": 67
+   "count": 79
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1819,7 +1819,7 @@
    "TR": 3,
    "TW": 3,
    "UD": 6,
-   "UF": 279,
+   "UF": 278,
    "UT": 23,
    "VM": 31,
    "WS": 7

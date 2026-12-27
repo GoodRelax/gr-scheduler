@@ -4,7 +4,7 @@ import { chromium, type Browser, type Page } from '@playwright/test'
 import { bare, specTable, type SpecRow } from '../contract/spec-table'
 
 // Spec: T-025
-const REFERENCE_CHANNEL = 'msedge'
+export const REFERENCE_CHANNEL = 'msedge'
 
 // Spec: FR-080
 /** @purity pure */

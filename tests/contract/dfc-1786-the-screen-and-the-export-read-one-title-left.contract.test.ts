@@ -30,7 +30,8 @@ const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '
 const BR_2_TITLE_LEFT = '`GRS` は、`Project Title` の左端を、席の右に `BR-7` の縦線と縦線の両脇の隔たりを置いた右にすること'
 const BR_2_NO_MEASURING = '`GRS` は、字の実寸を測って `Project Title` を置かないこと。'
 const EP_1_ONE_ROW = '`GRS` は、`Project Title` の字の大きさと左の余白を、画面とエクスポートで同じ 1 つの行から読むこと'
-const EP_1_NO_EXPORT_CONSTANT = '`GRS` は、エクスポート専用の定数を持たないこと'
+const EP_1_NO_EXPORT_CONSTANT =
+  '`GRS` は、全体表示期間を固定しているときの絵の 2 つの定数（`S-655` の帯の高さと `S-656` の右の帯、規則は `IX-13`）を除き、エクスポート専用の定数を持たないこと'
 
 describe('DFC-1786 the manuscript these cases are driven by', () => {
   it('BR-2 and EP-1 still say it', () => {

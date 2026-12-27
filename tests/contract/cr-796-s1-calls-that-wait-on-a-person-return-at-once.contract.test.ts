@@ -91,19 +91,19 @@ function wiringWith(takeInDocument: TakeIn): AgentApiWiring {
 }
 
 // Why: the third parameter is the new seam; typed loosely so the file compiles before and after the change.
-type Asking = (incoming: unknown, reading: unknown, onAsked: (asked: 'U-61') => void) => Promise<unknown>
+type Asking = (incoming: unknown, reading: unknown, onAsked: (asked: 'openAsQuestion') => void) => Promise<unknown>
 const road = (body: Asking): TakeIn => body as unknown as TakeIn
 
 describe('CR-796 AM-8 / AG-12 (6): importDocument returns at once when the road asks a person (AV-15)', () => {
   // Spec: IMPS-904, IMPS-905
-  it('AM-8: a road that asks and has not settled -> { isAccepted: true, pendingQuestion: "U-61", stamp } without waiting for the road', async () => {
+  it('AM-8: a road that asks and has not settled -> { isAccepted: true, pendingQuestion: "openAsQuestion", stamp } without waiting for the road', async () => {
     let finish: (applied: unknown) => void = () => undefined
     const api = agentApiMembers(
       wiringWith(
         road(
           (_incoming, _reading, onAsked) =>
             new Promise((resolve) => {
-              onAsked('U-61')
+              onAsked('openAsQuestion')
               finish = resolve
             }),
         ),
@@ -115,7 +115,7 @@ describe('CR-796 AM-8 / AG-12 (6): importDocument returns at once when the road 
       new Promise<'waited'>((resolve) => setTimeout(() => resolve('waited'), 500)),
     ])
     expect(outcome).not.toBe('waited')
-    expect(outcome).toEqual({ isAccepted: true, pendingQuestion: 'U-61', stamp: stampBefore })
+    expect(outcome).toEqual({ isAccepted: true, pendingQuestion: 'openAsQuestion', stamp: stampBefore })
     finish(true)
   })
 
@@ -125,7 +125,7 @@ describe('CR-796 AM-8 / AG-12 (6): importDocument returns at once when the road 
         road(
           (_incoming, _reading, onAsked) =>
             new Promise(() => {
-              onAsked('U-61')
+              onAsked('openAsQuestion')
             }),
         ),
       ),
@@ -146,7 +146,7 @@ describe('CR-796 AM-8 / AG-12 (6): importDocument returns at once when the road 
         road(
           (_incoming, _reading, onAsked) =>
             new Promise((resolve) => {
-              onAsked('U-61')
+              onAsked('openAsQuestion')
               finish = resolve
             }),
         ),
@@ -158,7 +158,7 @@ describe('CR-796 AM-8 / AG-12 (6): importDocument returns at once when the road 
     ])
     finish(true)
     await new Promise((resolve) => setTimeout(resolve, 20))
-    expect(outcome).toMatchObject({ isAccepted: true, pendingQuestion: 'U-61' })
+    expect(outcome).toMatchObject({ isAccepted: true, pendingQuestion: 'openAsQuestion' })
   })
 
   it('AM-8: a road that settles without asking -> the old WriteOutcome, no "pendingQuestion"', async () => {
@@ -354,7 +354,7 @@ describe('CR-796 spec text: RS-90 and AG-12 (6)', () => {
     const row = REQUIREMENTS.slice(at, REQUIREMENTS.indexOf('\n', at))
     const six = row.slice(row.indexOf('⑥'))
     expect(six).toContain('AV-15')
-    expect(six).toContain('U-61')
+    expect(six).toContain('U-56')
   })
 
   it('AM-8 and AV-15: the member table gives importDocument the AV-15 outcome', () => {

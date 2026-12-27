@@ -120,7 +120,7 @@ const DEFAULT_CALENDAR: Calendar = {
   weekDays: DEFAULT_WEEK_DAYS,
 }
 
-// Why: baseCalendarUid is not walked; the import resolves inheritance once instead of every frame.
+// Why: baseCalendarUid is not walked, and the import does not resolve it either: MS Project points the project at a base calendar.
 // Spec: FR-054, IMPS-755, IMPS-757, IMPS-762, IMPS-763
 /** @purity pure */
 export function workingCalendarOf(schedule: ScheduleData): WorkingCalendar {

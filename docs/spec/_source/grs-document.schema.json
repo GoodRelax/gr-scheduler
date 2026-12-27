@@ -962,7 +962,7 @@
      "$ref": "#/$defs/Time"
     },
     "defaultFinishTime": {
-     "description": "GRS gives defaultFinishTime as the time of day to a finish that GRS sets by the day and to a milestone start, and uses 17:00:00 when the key is absent.",
+     "description": "GRS gives defaultFinishTime as the time of day to a finish that GRS sets by the day and to a milestone start, and uses 17:00:00 when the key is absent. When defaultFinishTime is 00:00:00, 00:00:00 means 24:00, the end of the day: write the finish of a task that is not a milestone as 00:00:00 of the day after the last day, and GRS reads the finish as the end of the last day; write the start and finish of a milestone as 00:00:00 of the milestone's day.",
      "$ref": "#/$defs/Time"
     },
     "minutesPerDay": {
@@ -1175,7 +1175,7 @@
      "$ref": "#/$defs/Time"
     },
     "toTime": {
-     "description": "00:00:00 means 24:00, the end of the day.",
+     "description": "00:00:00 means 24:00, the end of the day. A working time from 00:00:00 to 00:00:00 covers the whole day, so a calendar that works around the clock gives each working weekday one working time from 00:00:00 to 00:00:00.",
      "$ref": "#/$defs/Time"
     }
    },
@@ -1261,12 +1261,12 @@
      "type": "object",
      "properties": {
       "startSlopeCalendarDays": {
-       "description": "The Start Slope in calendar days: GRS slants the start edge of the Plan Bar inward, from start toward finish, to mark a start that is not firm, without changing the schedule.",
+       "description": "The Start Slope in calendar days: GRS slants the start edge of the Plan Bar inward, from start toward finish, to mark a start that is not firm, without changing the schedule. GRS counts calendar days from the start date to the finish date, and startSlopeCalendarDays plus finishSlopeCalendarDays stays within the calendar days, so a task that starts and finishes on the same date holds 0 in both keys.",
        "type": "integer",
        "minimum": 0
       },
       "finishSlopeCalendarDays": {
-       "description": "The Finish Slope in calendar days: GRS slants the finish edge of the Plan Bar inward, from finish toward start, to mark a finish that is not firm, without changing the schedule.",
+       "description": "The Finish Slope in calendar days: GRS slants the finish edge of the Plan Bar inward, from finish toward start, to mark a finish that is not firm, without changing the schedule. GRS counts calendar days from the start date to the finish date, and startSlopeCalendarDays plus finishSlopeCalendarDays stays within the calendar days, so a task that starts and finishes on the same date holds 0 in both keys.",
        "type": "integer",
        "minimum": 0
       },

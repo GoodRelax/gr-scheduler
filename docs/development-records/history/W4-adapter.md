@@ -709,7 +709,7 @@ CR-196  AM-13 の結線             ✅  **2026-08-23 に閉じた。赤 2 件�
 | UF-28 | `agent-api-members.ts` | 内部 | non-pure |  | 🧪 試験済 |
 | UF-29 | `snapshot-source.ts` | 内部 | n/a |  | 🧪 試験済 |
 | UF-185 | `relayed-call.ts` | 内部 | non-pure |  | 🧪 試験済 |
-| UF-280 | `agent-api-answers.ts` | 内部 | pure |  | ⬜ 未着手（`CR-921` の波 3a —— `agent-api-members.ts` から割る） |
+| UF-280 | `agent-api-answers.ts` | 内部 | pure |  | 🔧 実装済（`CR-921` の波 3a —— `agent-api-members.ts` と `relayed-call.ts` から割った） |
 | UF-295 | `selection-answer.ts` | 内部 | pure |  | 🧪 試験済 |
 | UF-296 | `search-answer.ts` | 内部 | pure |  | 🧪 試験済 |
 | UF-297 | `planned-batch.ts` | 内部 | semi-pure-mutable |  | 🧪 試験済 |
@@ -786,8 +786,8 @@ CR-196  AM-13 の結線             ✅  **2026-08-23 に閉じた。赤 2 件�
 | ユニット | ファイル | 種別 | 純粋性 | 公開 | 段 |
 | --- | --- | --- | --- | --- | --- |
 | UF-186 | `mcp-tool-translator.ts` | **公開エントリ** | pure | PI-40 | 🧪 試験済 |
-| UF-291 | `mcp-protocol-answers.ts` | 内部 | pure |  | 🔧 実装済（スキーマの資源の表と関数 1 つだけを `CR-922` の波 1 で移した。残りは `CR-921` の波 3a —— `mcp-relay-server.ts` から割る） |
-| UF-290 | `relay-page-admission.ts` | 内部 | pure |  | ⬜ 未着手（`CR-921` の波 3a —— `page-admission.ts` から割る） |
+| UF-291 | `mcp-protocol-answers.ts` | 内部 | pure |  | 🔧 実装済（スキーマの資源の表と関数 1 つを `CR-922` の波 1 で、残りを `CR-921` の波 3a で `mcp-relay-server.ts` から割った） |
+| UF-290 | `relay-page-admission.ts` | 内部 | pure |  | 🔧 実装済（`CR-921` の波 3a —— `page-admission.ts` から移した） |
 
 ### `screen-renderer` —— ScreenRenderer（PI-37）
 

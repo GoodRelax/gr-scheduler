@@ -1638,6 +1638,17 @@ NOT_STORED_TARGETS = {
     # the one subject table T-206's row names -- the least a scrollbar is drawn
     # at. Two names for one set would be the invented distinction.
     'NOT_STORED_SCROLLBAR_SIZES': (['S-205'], READ_WHERE_THE_FRAME_STANDS),
+    # CR-929 (DFC-3594): the two lengths the fixed-span picture (IX-12) is laid
+    # out with in place of what the screen measures -- S-655 is the App Header
+    # band's height (instead of IMPS-1759's reading) and S-656 the strip right
+    # of the Task Group Lanes (instead of IMPS-2084's). IX-13 holds the rule.
+    # Read only by `export-scene.ts`, which builds that picture.
+    # ⛔ NOT FOLDED INTO NOT_STORED_SCROLLBAR_SIZES, though S-656 and S-205 are
+    # both 8 today: S-205 is the least a scrollbar is drawn at on the screen and
+    # S-656 is the picture's strip, and table T-206's note on S-656 forbids the
+    # two to share a row -- one constant would hand each subject the other's
+    # value the day one of them is chosen again.
+    'NOT_STORED_SPAN_PICTURE_SIZES': (['S-655', 'S-656'], READ_WHERE_IT_STANDS),
     # CR-661: the band U-67 (TV-11). S-497 is its height, which the shell
     # takes off the top of the Schedule Canvas, and S-498 its text size, which
     # the surface draws with. One name printed into both units, as
@@ -2125,7 +2136,7 @@ NOT_STORED_TARGETS = {
     # CR-905 (JDG-4703, AV-3): GRS Relay's readSchema refuses an older major with
     # grsJsonVersionTooOld and adds the converter's place, the same value RS-91
     # fills. The relay bundle imports nothing of the page's units, so the row
-    # stands again in a relay unit, page-admission.ts.
+    # stands again in a relay unit, relay-page-admission.ts (CR-921).
     'NOT_STORED_RELAY_CONVERTER_ADDRESS': (['S-638'], READ_WHERE_IT_STANDS),
     # CR-922 (IMPS-2114): how long GRS Relay waits for the page's answer. Only
     # the relay waits, and the document does not hold the relay's clocks.
@@ -3884,7 +3895,7 @@ TARGETS = [
      lambda _erd: not_stored_block('NOT_STORED_DOWNLOAD_ADDRESS'),
      ['docs/spec/_source/settings.json (table T-206)']),
     # CR-905: the converter's place stands in the relay unit that reads readSchema's requested version.
-    (os.path.join(FRAMEWORK, 'mcp-relay-server', 'page-admission.ts'),
+    (os.path.join(ADAPTER, 'mcp-tool-translator', 'relay-page-admission.ts'),
      lambda _erd: not_stored_block('NOT_STORED_RELAY_CONVERTER_ADDRESS'),
      ['docs/spec/_source/settings.json (table T-206)']),
     # CR-922: the call deadline stands in the relay unit that waits for the page.
@@ -4183,6 +4194,11 @@ TARGETS = [
      ['docs/spec/_source/settings.json (table T-206)']),
     (os.path.join(FRAMEWORK, 'single-html-shell', 'frame-loop.ts'),
      lambda _erd: not_stored_block('NOT_STORED_SCROLLBAR_SIZES'),
+     ['docs/spec/_source/settings.json (table T-206)']),
+    # CR-929: the fixed-span picture's band height and right strip (IX-13), in
+    # the one unit that lays that picture out.
+    (os.path.join(FRAMEWORK, 'single-html-shell', 'export-scene.ts'),
+     lambda _erd: not_stored_block('NOT_STORED_SPAN_PICTURE_SIZES'),
      ['docs/spec/_source/settings.json (table T-206)']),
     # CR-768 X-e: the word the screen writes to lastEditedBy (ED-1), in the
     # unit that writes through the gate (CR-578 W8 moved it out of frame-loop.ts).
