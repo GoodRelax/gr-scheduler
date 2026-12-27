@@ -1550,6 +1550,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `withUnusableDatesDropped` | file only | function | `src/framework/single-html-shell/document-intake.ts#withUnusableDatesDropped` | -- | function withUnusableDatesDropped( hands: SettingsLimitsHands, incoming: Document, verdict: ReturnType<typeof validateImportedDocument>, ): { readonly docume... |
 | `ConversionTelling` | file only | interface | `src/framework/single-html-shell/document-open-flow.ts#ConversionTelling` | -- | interface ConversionTelling |
 | `convertedAsLanding` | file only | function | `src/framework/single-html-shell/document-open-flow.ts#convertedAsLanding` | -- | function convertedAsLanding( telling: ConversionTelling, incoming: Document, landing: { readonly current: Document; readonly choice: OpenChoice; readonly for... |
+| `ConvertedWithinRange` | file only | interface | `src/framework/single-html-shell/document-open-flow.ts#ConvertedWithinRange` | -- | interface ConvertedWithinRange |
+| `convertedWithinRange` | file only | function | `src/framework/single-html-shell/document-open-flow.ts#convertedWithinRange` | -- | function convertedWithinRange( hands: Pick<DocumentFileFlowHands, 'settingsLimitsOf'>, telling: ConversionTelling, incoming: Document, landing: Parameters<ty... |
 | `ReadingTally` | file only | interface | `src/framework/single-html-shell/document-open-flow.ts#ReadingTally` | -- | interface ReadingTally |
 | `readingTallyOf` | file only | function | `src/framework/single-html-shell/document-open-flow.ts#readingTallyOf` | -- | function readingTallyOf(outer: DocumentFileFlowHands): ReadingTally |
 | `ReportedCount` | file only | type | `src/framework/single-html-shell/document-open-flow.ts#ReportedCount` | -- | type ReportedCount = ReportedLines['reportedCounts'][number] & { readonly insertedValues?: OffsetDateValueTold } |
@@ -2927,4 +2929,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の「元に戻す」が戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1317 name(s) leave through a public entry (687 of them published by table T-064), 1335 more are exported by a file and not by its entry.
+Totals: 1317 name(s) leave through a public entry (687 of them published by table T-064), 1337 more are exported by a file and not by its entry.

@@ -83,7 +83,7 @@ describe('IV-14: an offset that is no value names no date-time', () => {
   it.each([
     '2027-01-04T09:00:00+25:00', '2027-01-04T09:00:00+09:60', '2027-01-04T09:00:00+14:30', '2027-01-04T09:00:00z',
     '2027-01-04T09:00+09:00', '2027-01-04T09:00.500', '2026-01-05T8:00:00Z', 'next Monday', '2027-02-30T09:00:00Z',
-    '2027-01-04T24:00:00+09:00', '2027-01-12+25:00', '2027-01-04 09:00:00+05:30', '', null, undefined,
+    '2027-01-04T24:00:00+09:00', '2027-01-12+25:00', '', null, undefined,
   ])('%s', (text) => {
     expect(convertedDateTimeOf(text, JAPAN, JAPAN).text).toBeNull()
   })
@@ -150,10 +150,21 @@ describe('IMPS-764: the function reads what the command schema lets through, and
 
   it.each([
     '2027-01-04T09:00:00+25:00', '2027-01-04T09:00:00+09:60', '2027-01-04T09:00:00+14:30', '2027-01-04T09:00:00z',
-    '2027-01-04T09:00+09:00', '2027-01-04 09:00:00+05:30',
+    '2027-01-04T09:00+09:00',
   ])('%s is refused by the schema and read by no conversion', (text) => {
     expect(pattern.test(text)).toBe(false)
     expect(convertedDateTimeOf(text, JAPAN, JAPAN).text).toBeNull()
+  })
+
+  // Why: the function reads every text another entrance reads, and IV-14 reads a space for the T; the schema still refuses it.
+  // A value with nothing to convert keeps its text, space and all, as any unchanged value does.
+  it.each([
+    ['2027-01-04 09:00:00', JAPAN, '2027-01-04 09:00:00'],
+    ['2027-01-04 09:00:00+05:30', JAPAN, '2027-01-04T12:30:00'],
+    ['2027-01-12 09:00:00', UNITED_STATES, '2027-01-13T02:00:00'],
+  ])('%s, written with a space and refused by the schema, is read, and a converted one is written with a T', (text, from, converted) => {
+    expect(pattern.test(text)).toBe(false)
+    expect(convertedDateTimeOf(text, JAPAN, from).text).toBe(converted)
   })
 })
 
@@ -170,7 +181,7 @@ describe('IMPS-764: the strings the command schema takes are read, the ones it r
 
   it.each([
     '2027-01-04T09:00:00+25:00', '2027-01-04T09:00:00+09:60', '2027-01-04T09:00:00+14:30', '2027-01-04T09:00:00z',
-    '2027-01-04T09:00+09:00', '2027-01-04 09:00:00',
+    '2027-01-04T09:00+09:00',
   ])('the date-time %s gives null', (text) => {
     expect(convertedDateTimeOf(text, JAPAN, JAPAN).text).toBeNull()
   })

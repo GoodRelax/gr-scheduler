@@ -160,14 +160,16 @@ describe('IMPS-764: the same moment through every entrance gives the one value',
   })
 })
 
-// Why: the US team writes its results in its own time (UTC-08:00), with no offset on any value; its project names no dates, so
-// the merge asks no profile question (MG-4), which the shell does not ask yet (OPQ-25).
+// Why: a merged file leaves out the project startDate and creationDate, which are not its real shape: a profile that differs
+// asks the question of MG-4, and the shell drops such a merge silently until OPQ-25 is designed; give them back then.
 /** @purity pure */
-function usFile(tasks: readonly Partial<Task>[]): Document {
-  const document = documentIn('-08:00', 'US results', tasks, THERE_TASK_GROUP)
+function profileless(document: Document): Document {
   const { startDate: _start, creationDate: _created, ...project } = document.scheduleData.project ?? {}
   return { ...document, scheduleData: { ...document.scheduleData, project } }
 }
+
+// Why: the US team writes its results in its own time (UTC-08:00), with no offset on any value.
+const usFile = (tasks: readonly Partial<Task>[]): Document => profileless(documentIn('-08:00', 'US results', tasks, THERE_TASK_GROUP))
 
 const usResults = (): Document => usFile([
   { uid: 11, name: 'Integration Test', start: '2027-01-12T09:00:00', finish: '2027-01-12T17:00:00' },
@@ -237,7 +239,8 @@ describe('MG-15 for MSPDI: a merged MSPDI holds no time zone, so its values read
     vi.spyOn(Date.prototype, 'getTimezoneOffset').mockReturnValue(-540)
     try {
       const built = await shellStage({ document: documentIn('+05:30', 'India plan', [{ name: 'Fix', start: '2027-01-13T09:00:00', finish: '2027-01-15T18:00:00' }]) })
-      // Why: a project name or start date of its own would ask the profile question the shell does not ask yet (MG-4, OPQ-25).
+      // Why: the Name and StartDate are left out, which is not the real shape: a profile that differs asks the question of MG-4,
+      // and the shell drops such a merge silently until OPQ-25 is designed; give them back then.
       const xml = mspdiText({ tasks: mspdiTask(31, '2027-01-04T09:00:00', '2027-01-04T17:00:00') + mspdiTask(32, '2027-01-04T09:00:00+09:00', '2027-01-04T17:00:00') })
         .replace('<Name>Side times</Name>', '').replace('<StartDate>2026-04-06T08:00:00</StartDate>', '')
       const told = await takenIn(built, 'master.xml', new TextEncoder().encode(xml), 'IC-72')
@@ -287,6 +290,28 @@ describe('IMPS-2110 with MG-15: a US document with offsets merged into Japan con
     expect(leader?.type === 'freePoint' ? leader.dateTime : null).toBe('2027-01-13T08:00:00')
     expect(told.split('時差か小数秒の付いた日時 2 個を').length - 1, 'RS-112 once, counting 2').toBe(1)
     expect(told.split(RS_113_JA).length - 1, 'RS-113 once').toBe(1)
+  })
+})
+
+describe('IMPS-764 with IMPS-2110: a Highlight Box day with an offset opens with the offset dropped, keeping its day', () => {
+  it('firstDay 2027-01-18-08:00 and lastDay 2027-01-19Z open as 2027-01-18 and 2027-01-19, and RS-112 counts 2 from the First Day', async () => {
+    const built = await shellStage({ document: japan() })
+    const base = japan()
+    const file = {
+      ...base,
+      scheduleData: {
+        ...base.scheduleData,
+        highlightBoxes: [{
+          id: HIGHLIGHT, style: { fill: { color: THEME, opacityPercent: 50 } }, firstDay: '2027-01-18-08:00', lastDay: '2027-01-19Z',
+          firstTaskGroupId: HERE_TASK_GROUP, lastTaskGroupId: HERE_TASK_GROUP,
+        }],
+      },
+    } as Document
+    const told = await replacedBy(built, 'days.json', jsonBytes(file))
+    const box = built.loop.document().scheduleData.highlightBoxes?.find((one) => one.id === HIGHLIGHT)
+    expect([box?.firstDay, box?.lastDay]).toEqual(['2027-01-18', '2027-01-19'])
+    expect(told).toContain('時差か小数秒の付いた日時 2 個を')
+    expect(told).toContain('2027-01-18-08:00 → 2027-01-18')
   })
 })
 
@@ -360,6 +385,46 @@ describe('IMPS-764 with FR-341: a converted value is judged where it lands', () 
     const told = await toldFor(zoned)
     expect(told).not.toBe('')
     expect(told).toBe(await toldFor(plain))
+  })
+})
+
+describe('IMPS-764 with RS-50: a value the merge pushes out of the range by the second time zone drops its task', () => {
+  const pacific = (): Document => documentIn('+13:00', 'Pacific plan', [{ name: 'Fix', start: '2027-01-13T09:00:00', finish: '2027-01-15T18:00:00' }])
+  const farFile = (tasks: readonly Partial<Task>[]): Document => profileless(documentIn('-12:00', 'Far plan', tasks, THERE_TASK_GROUP))
+
+  it('Late, finishing 2149-12-31 20:00 at UTC-12:00, would end 2150-01-01 21:00 at UTC+13:00, so Late drops and Near lands', async () => {
+    const built = await shellStage({ document: pacific() })
+    const file = farFile([
+      { uid: 11, name: 'Late', start: '2149-12-30T08:00:00', finish: '2149-12-31T20:00:00' },
+      { uid: 12, name: 'Near', start: '2027-01-12T09:00:00', finish: '2027-01-12T17:00:00' },
+    ])
+    await takenIn(built, 'far.json', jsonBytes(file), 'IC-72')
+    expect(taskNamed(built, 'Late')).toBeUndefined()
+    expect(taskNamed(built, 'Near')?.start).toBe('2027-01-13T10:00:00')
+    expect(taskNamed(built, 'Fix')?.start).toBe('2027-01-13T09:00:00')
+  })
+
+  it('Year, whose 9999-12-31T23:00:00-12:00 would fall in year 10000, drops and writes no malformed date-time', async () => {
+    const built = await shellStage({ document: pacific() })
+    const file = farFile([
+      { uid: 11, name: 'Year', start: '2149-12-30T08:00:00', finish: '9999-12-31T23:00:00-12:00' },
+      { uid: 12, name: 'Near', start: '2027-01-12T09:00:00', finish: '2027-01-12T17:00:00' },
+    ])
+    await takenIn(built, 'year.json', jsonBytes(file), 'IC-72')
+    expect(taskNamed(built, 'Year')).toBeUndefined()
+    expect(taskNamed(built, 'Near')?.start, 'the rest of the file lands').toBe('2027-01-13T10:00:00')
+    expect(JSON.stringify(built.loop.document().scheduleData.tasks)).not.toMatch(/10000-|00-1-/)
+  })
+})
+
+describe('IMPS-764 with IV-14: a date-time written with a space for the T converts on a merge as well', () => {
+  it('Spaced 2027-01-12 09:00:00 in the US results lands 2027-01-13T02:00:00 in Japan, and RS-113 tells it', async () => {
+    const built = await shellStage({ document: japan() })
+    const file = usFile([{ uid: 11, name: 'Spaced', start: '2027-01-12 09:00:00', finish: '2027-01-12 17:00:00' }])
+    const told = await takenIn(built, 'spaced.json', jsonBytes(file), 'IC-72')
+    const spaced = taskNamed(built, 'Spaced')
+    expect([spaced?.start, spaced?.finish]).toEqual(['2027-01-13T02:00:00', '2027-01-13T10:00:00'])
+    expect(told).toContain(RS_113_JA)
   })
 })
 

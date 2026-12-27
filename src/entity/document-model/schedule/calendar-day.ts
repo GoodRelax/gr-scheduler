@@ -80,7 +80,7 @@ export function minuteOfClockText(text: string): number | null {
 
 const OFFSET = '(Z|[+-]\\d{2}:?\\d{2})'
 
-const OFFSET_OR_FRACTION = new RegExp(`^(\\d{4}-\\d{2}-\\d{2})(?:T(\\d{2}:\\d{2})(?:(:\\d{2})(\\.\\d+)?${OFFSET}?)?|${OFFSET})?$`)
+const OFFSET_OR_FRACTION = new RegExp(`^(\\d{4}-\\d{2}-\\d{2})(?:[T ](\\d{2}:\\d{2})(?:(:\\d{2})(\\.\\d+)?${OFFSET}?)?|${OFFSET})?$`)
 
 const OFFSET_PARTS = /^([+-])(\d{2}):?(\d{2})$/
 
@@ -128,8 +128,8 @@ function dateTimePartsOf(text: StoredText, fromUtcOffsetMinutes: number): DateTi
 }
 
 // Spec: IMPS-764, IV-14, MG-15
-// Why: a value is converted once, straight from its own offset or the time zone it comes from to the one it lands in, its
-// seconds cut to the minute; a calendar day keeps its day and time, dropping the offset and the fraction only.
+// Why: converted once, from its own offset or else the zone it comes from, seconds cut, a space for the T read as IV-14
+// reads it; a calendar day keeps its day and time, dropping the offset and the fraction only.
 /** @purity pure */
 export function convertedDateTimeOf(text: StoredText, toUtcOffsetMinutes: number, fromUtcOffsetMinutes: number, isCalendarDay = false): DateTimeConversion {
   const parts = dateTimePartsOf(text, fromUtcOffsetMinutes)

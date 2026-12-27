@@ -14,7 +14,10 @@ import {
   NOTICE_WORDS_ROW_OF_REASON,
   type SessionEvent,
 } from '../../use-case/advance-screen-session/advance-screen-session'
-import { withDateTimesConverted } from './document-intake'
+import { listsOf } from '../../use-case/edit-document/edit-document'
+import { taskUidsWithAnUnusableDate } from '../../use-case/exchange-with-wbs-master/exchange-with-wbs-master'
+import { validateImportedDocument } from '../../use-case/validate-imported-document/validate-imported-document'
+import { withDateTimesConverted, withTaskSubtreesDropped } from './document-intake'
 import type { DocumentFileFlowHands } from './document-file-flow'
 
 const OFFSET_DATES_CONVERTED_REASON: Extract<NoticeReason, 'RS-112'> = 'RS-112'
@@ -50,6 +53,34 @@ export function convertedAsLanding(
     telling.raiseNotice(TIME_ZONE_CONVERTED_REASON, done.zoneConverted)
   }
   return done.document
+}
+
+const UNTOLD: ConversionTelling = { raiseNotice: () => undefined, insertValues: () => undefined }
+
+// Why: whether the landing converted inside the accepted range, and the rows it dropped (RS-50) or the rules that keep it closed.
+export interface ConvertedWithinRange {
+  readonly document: Document
+  readonly droppedNames: readonly (string | null)[]
+  readonly refusals: readonly { readonly rule: string; readonly at: string }[] | null
+}
+
+// Spec: IMPS-764, IMPS-2110, FR-341, S-119
+// Why: a merge or an overlay converts to a second time zone, so a value may leave the accepted range only there; its task
+// drops under RS-50 before anything is counted, and any other column out of range keeps the file closed.
+/** @purity non-pure */
+export function convertedWithinRange(
+  hands: Pick<DocumentFileFlowHands, 'settingsLimitsOf'>,
+  telling: ConversionTelling,
+  incoming: Document,
+  landing: Parameters<typeof convertedAsLanding>[2] & { readonly byteLength: number },
+): ConvertedWithinRange {
+  const probe = convertedAsLanding(UNTOLD, incoming, landing)
+  const checked = validateImportedDocument({ document: probe, byteLength: landing.byteLength, emptyRowTaskUids: [] })
+  const seeds = checked.ok ? new Set<number>() : taskUidsWithAnUnusableDate(checked.refusals, listsOf(probe.scheduleData).tasks)
+  const kept = withTaskSubtreesDropped(hands, incoming, seeds)
+  const document = convertedAsLanding(telling, kept.document, landing)
+  const after = validateImportedDocument({ document, byteLength: landing.byteLength, emptyRowTaskUids: [] })
+  return { document, droppedNames: kept.droppedNames, refusals: after.ok ? null : after.refusals }
 }
 
 export type ReportedLines = Omit<Extract<SessionEvent, { readonly type: 'documentOpenLanded' }>, 'type' | 'openedFileName' | 'openChoice'>

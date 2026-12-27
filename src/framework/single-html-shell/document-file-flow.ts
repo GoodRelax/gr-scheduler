@@ -103,7 +103,7 @@ import {
 } from './document-intake'
 import type { HeldViewPlace } from './view-place'
 import { writePageLog } from './page-log'
-import { convertedAsLanding, readingTallyOf, type ReadingTally, type ReportedLines } from './document-open-flow'
+import { convertedAsLanding, convertedWithinRange, readingTallyOf, type ReadingTally, type ReportedLines } from './document-open-flow'
 import startupTemplateManifest from './startup-template-manifest.json'
 
 export const EMBEDDED_DOCUMENT_ELEMENT_ID = 'embedded-document'
@@ -827,19 +827,40 @@ export async function openDocumentIntoHold(
   }
 
   // Trap: read again here, not current, which predates the waits.
-  const importedAgainst = hands.readHeld().document
-  const converted = convertedAsLanding(telling, incoming, { current: importedAgainst, choice, format: readIn.format })
-  const landed = hands.replaceHeldDocument({
+  const request = { ...importing, choice, merge: mergeAnswers, current: hands.readHeld().document }
+  return landMergedDocument(outer, reading, { request, byteLength: readIn.byteLength, droppedNames, newer })
+}
+
+// Spec: FR-015, FR-022, IMPS-764, FR-341
+// Why: a merge or an overlay converts to the current time zone after the choice, and lands only inside the accepted range.
+/** @purity non-pure */
+function landMergedDocument(
+  outer: DocumentFileFlowHands,
+  reading: ReadingTally,
+  landing: {
+    readonly request: ImportRequest & { readonly choice: 'merge' | 'baseline' }
+    readonly byteLength: number
+    readonly droppedNames: readonly (string | null)[]
+    readonly newer: NewerFormatReading
+  },
+): boolean {
+  const { request: asked, byteLength } = landing
+  const telling = { raiseNotice: reading.hands.raiseNotice, insertValues: reading.insertValues }
+  const within = convertedWithinRange(reading.hands, telling, asked.incoming, { current: asked.current, choice: asked.choice, format: asked.format, byteLength })
+  if (within.refusals !== null) {
+    tellImportRefusals(outer, within.refusals)
+    return false
+  }
+  const request = { ...asked, incoming: within.document }
+  const { current: _current, ...importing } = request
+  const landed = reading.hands.replaceHeldDocument({
     row: 'RD-3',
-    importing: { ...importing, incoming: converted, choice, merge: mergeAnswers },
+    importing,
     historyLimits: HISTORY_LIMITS,
     editedBy: EDITED_BY_SCREEN,
     updatedAt: readInstantOfWrite(),
   })
-
-  if (!landed) return false
-  const request = { ...importing, incoming: converted, choice, merge: mergeAnswers, current: importedAgainst }
-  landImportedDocument(reading, request, droppedNames, newer)
+  if (landed) landImportedDocument(reading, request, [...landing.droppedNames, ...within.droppedNames], landing.newer)
   return landed
 }
 
