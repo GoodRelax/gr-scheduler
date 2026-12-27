@@ -266,7 +266,6 @@ function offsetDateSlotsOf(told: OffsetDateValueTold, language: DisplayLanguage)
   }
 }
 
-// Why: the part of an Import Report line the words of a reason with inserted values are filled into.
 interface ReportLineShape {
   readonly reason: string
   readonly count: number | null

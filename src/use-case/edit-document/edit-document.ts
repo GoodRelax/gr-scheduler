@@ -707,14 +707,12 @@ function withCellConverted(value: unknown, path: readonly string[], convert: (te
 }
 
 // Spec: IMPS-764, IV-14
-// Why: a command's offset or fraction is converted to the time zone of the document it lands in before the form check, so
-// the form check refuses only a text no conversion reads.
+// Why: converted before the form check, so it refuses only a text no conversion reads; only an offset needs the document's zone.
 /** @purity pure */
 function commandInDocumentTimeZone(document: Document, command: DocumentCommand): DocumentCommand {
   const dateTimes = COMMAND_DATE_TIMES[command.type] ?? []
   const days = COMMAND_CALENDAR_DAYS[command.type] ?? []
   if (dateTimes.length === 0 && days.length === 0) return command
-  // Why: only an offset needs the time zone; without one the conversion is the calendar day's, whatever the zone.
   /** @purity pure */
   const toZone = (text: string): string | null => {
     const day = convertedDateTimeOf(text, 0, 0, true)
