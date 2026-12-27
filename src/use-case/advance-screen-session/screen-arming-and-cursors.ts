@@ -32,7 +32,11 @@ export const SCREEN_ARMING_AND_CURSORS_TABLE_EVENTS = [] as const satisfies read
 export type ScreenArmingAndCursorsTableEvent = EventOf<(typeof SCREEN_ARMING_AND_CURSORS_TABLE_EVENTS)[number]>
 
 // Why: what the table cannot say for those events; the type lists exactly the parts the generated ScreenValuesTableParts needs for them.
-export const SCREEN_ARMING_AND_CURSORS_PARTS: TablePartsFor<ScreenValuesTableParts, ScreenArmingAndCursorsTableEvent> = { carried: {}, effects: {}, root: {} }
+// The parts are built from the tools (guards, shared steps), because this file reads no value of screen-values.ts.
+/** @purity pure */
+export function screenArmingAndCursorsPartsOf(_tools: ScreenFileTools): TablePartsFor<ScreenValuesTableParts, ScreenArmingAndCursorsTableEvent> {
+  return { carried: {}, effects: {}, root: {} }
+}
 
 /** @purity pure */
 export function screenArmingAndCursorHandlersOf(tools: ScreenFileTools) {
