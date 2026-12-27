@@ -925,7 +925,7 @@ function askingOpeningFlow<F extends OpeningFlow>(flow: F, onAsked: (asked: type
   }
 }
 
-// Spec: AM-8, FR-022, FR-073, IMPS-904, IMPS-905
+// Spec: AM-8, FR-022, FR-073, IMPS-904, IMPS-905, OP-20, IMPS-1057
 // Trap: the handed document was read once already; a caller holding that reading passes it.
 /** @purity non-pure */
 export async function takeInHandedDocument(
@@ -938,10 +938,15 @@ export async function takeInHandedDocument(
   const before = hands.readSession()
   hands.sendToSession(AGENT_DOCUMENT_HANDED, null)
   if (hands.readSession() === before) return false
+  let isReplaced = false
+  const marking: DocumentFileFlowHands = {
+    ...hands,
+    replaceHeldDocument: (call) => hands.replaceHeldDocument(call, /** @purity non-pure */ () => void (isReplaced = true)),
+  }
   try {
     const handedText = jsonFromDocument(incoming)
     const reread = documentFromJson(handedText, GREATEST_KNOWN_SCHEMA_VERSION)
-    const landed = await openDocumentIntoHold(hands, askingOpeningFlow(flow, onAsked), null, OPEN_ROUTE_FROM_CHOOSER, {
+    const landed = await openDocumentIntoHold(marking, askingOpeningFlow(flow, onAsked), null, OPEN_ROUTE_FROM_CHOOSER, {
       incoming,
       format: 'grsJson',
       byteLength: new TextEncoder().encode(handedText).length,
@@ -950,6 +955,12 @@ export async function takeInHandedDocument(
       recountedCount: firstReading?.recountedCount ?? 0,
     })
     return landed
+  } catch (error: unknown) {
+    writePageLog('error', 'taking in a handed document broke', error)
+    // Trap: by the mark holder.replace sets, as the AI may write during the question and a throwing deliver skips ok.
+    if (isReplaced) return true
+    hands.raiseNotice(UNLISTED_REASON, null)
+    return false
   } finally {
     hands.endFileOperation(DOCUMENT_OPEN_FAILED)
   }

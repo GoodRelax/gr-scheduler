@@ -405,7 +405,7 @@ export interface FrameLoopHands {
   sendFromFlow(event: SessionEvent, held?: Document): void
   endFileOperation(ended: SessionEvent): void
   raiseFileFault(fault: DocumentFileFault): void
-  replaceHeldDocument(call: ReplacementCall): boolean
+  replaceHeldDocument(call: ReplacementCall, onReplaced?: () => void): boolean
   exportScene(): ExportSceneWithCapStop | null
 }
 
@@ -664,7 +664,7 @@ export function frameLoop(
     sendFromFlow,
     endFileOperation,
     raiseFileFault,
-    replaceHeldDocument: (call) => replaceHeldDocument(parts, call),
+    replaceHeldDocument: (call, onReplaced) => replaceHeldDocument(parts, call, onReplaced),
     exportScene: () => exportScene(parts),
   }
   const { pointerShapeAt } = pressedPointerShapeOf(hands)
