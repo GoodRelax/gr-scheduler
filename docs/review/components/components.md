@@ -126,7 +126,7 @@
 | dependency | ScheduleGeometry | Selection | what is selected | puts handles on selected tasks only |  |
 | dependency | InputCommandTranslator | Selection | make and clear | makes, widens and clears the selection |  |
 | dependency | SingleHtmlShell | DocumentCodec | implements AppShellSource |  |  |
-| dependency | AdvanceScreenSession | ApplyDocumentChange | write refusals | reads the write refusal types to name the notice reason each one raises (CR-921) |  |
+| dependency | AdvanceScreenSession | ApplyDocumentChange | write refusals | reads the write refusal types to name the notification reason each one raises (CR-921) |  |
 | dependency | AdvanceScreenSession | ScreenState | carried types | reads the remembered-actual and Esc-rung types the screen values carry |  |
 | dependency | AdvanceScreenSession | Selection | panel subject | reads the selection type, and the empty selection, a properties-panel subject is built from |  |
 | dependency | AdvanceScreenSession | EditDocument | carried writes | reads the command type a writing effect carries |  |
