@@ -5,15 +5,15 @@
 // Generated region: RelayedParams and MEMBER_PARAMETERS from docs/spec/_source/agent-api-members.json
 // (table T-107). Do not edit by hand; npm run gen.
 
-import {
-  messageOf,
-  type AgentApi,
-  type DelayDiagnosisPartName,
-  type DocumentPartName,
-  type ExportOutcome,
-  type ImportSource,
-  type TableWindowName,
-  type WriteRequest,
+import { base64Of, isMemberName, messageOf } from './agent-api-answers'
+import type {
+  AgentApi,
+  DelayDiagnosisPartName,
+  DocumentPartName,
+  ExportOutcome,
+  ImportSource,
+  TableWindowName,
+  WriteRequest,
 } from './agent-api-members'
 
 type DocumentStamp = WriteRequest['expectedStamp']
@@ -109,23 +109,6 @@ void EVERY_LIST_MATCHES_ITS_SIGNATURE
 
 const METHOD_NOT_FOUND = -32601
 const INTERNAL_ERROR = -32603
-
-// Why: String.fromCharCode spreads its arguments, and a whole image overflows the call stack.
-const BYTES_PER_CHARACTER_RUN = 0x8000
-
-/** @purity pure */
-function base64Of(bytes: Uint8Array): string {
-  let binary = ''
-  for (let start = 0; start < bytes.length; start += BYTES_PER_CHARACTER_RUN) {
-    binary += String.fromCharCode(...bytes.subarray(start, start + BYTES_PER_CHARACTER_RUN))
-  }
-  return btoa(binary)
-}
-
-/** @purity pure */
-function isMemberName(api: AgentApi, member: unknown): member is keyof AgentApi {
-  return typeof member === 'string' && Object.prototype.hasOwnProperty.call(api, member)
-}
 
 /** @purity pure */
 function isParameterized(member: keyof AgentApi): member is ParameterizedMember {
