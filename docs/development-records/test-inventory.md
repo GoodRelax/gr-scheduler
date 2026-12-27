@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 615 | 7844 | 9 | 0 | 12 | 4 |
+| `contract` | TS-5 | VT-2 | 616 | 7852 | 9 | 0 | 12 | 4 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 224 | 1480 | 2 | 0 | 0 | 0 |
 | `unit` | TS-6 | - | 330 | 5393 | 0 | 1 | 2 | 0 |
 | `use-case` | TS-1 | VT-1 | 23 | 35 | 0 | 0 | 0 | 0 |
-| **all** | | | 1198 | 14845 | 11 | 1 | 14 | 4 |
+| **all** | | | 1199 | 14853 | 11 | 1 | 14 | 4 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -935,6 +935,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/jdg-2414-hm-3a-is-measured-at-each-command.contract.test.ts` | 15 | - | - | T-233 | AG-3, AG-5, AG-9a, AM-7, CM-73, HF-15, HM-3, HM-3a, QN-16, S-125 | - | - | - | - |
 | `tests/contract/jdg-320-a-comment-box-with-an-unreadable-date-stands-at-the-start-date.contract.test.ts` | 7 | FR-054 | - | - | IV-14 | - | - | - | - |
 | `tests/contract/jdg-3261-a-command-date-is-the-grs-json-form-and-the-saved-file-opens-again.contract.test.ts` | 16 | - | - | T-108 | IV-14, PV-4, WT-6, WT-7 | - | - | - | - |
+| `tests/contract/jdg-3261-a-view-write-reads-no-unreadable-date.contract.test.ts` | 8 | - | - | - | HF-15, IV-14, WS-3 | - | - | - | - |
 | `tests/contract/jdg-4817-the-rename-tool-reuses-a-former-name-only-once-no-risk-remains.contract.test.ts` | 5 | - | - | - | - | - | - | - | - |
 | `tests/contract/mspdi-xsd-local-only.test.ts` | 2 | - | - | T-218 | EX-1 | - | - | - | - |
 | `tests/contract/pnd-318-ga-20-resume-without-stop.test.ts` | 3 | - | - | T-245 | GA-20, GO-10, S-63 | - | - | - | - |

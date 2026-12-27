@@ -234,25 +234,31 @@ function refusalOfMoment(moment: WriteReadiness, commands: readonly DocumentComm
 
 // Spec: WS-3, HM-3a, AG-3, AG-5, IMPS-1421
 // Why: every command is checked where it lands (JDG-2414), against IV-14 too (JDG-3261); one refusal refuses all.
+// Trap: the held count is read lazily, from held before the command lands: a scroll writes scrollPosition on every
+// frame, and an eager read walked the whole schedule each time though no schedule changed (PR 197's slowdown).
 /** @purity pure */
 function editedInTurn(input: PlanInput): { readonly held: Document; readonly refusals: readonly BatchRefusal[]; readonly recountedTaskUids: ReadonlySet<number> } {
   let held = input.document
   const refusals: BatchRefusal[] = []
   const recountedTaskUids = new Set<number>()
-  let unreadable = countsByKey(unreadableDatesOf(held.scheduleData))
+  let unreadable: ReadonlyMap<string, number> | null = null
   for (const [commandIndex, command] of input.commands.entries()) {
     const result = editDocument(held, command, input.settingsLimits, input.defaultTaskGroupName, input.drawnTipLanePercents)
     if (!result.ok) {
       refusals.push(...result.refusals.map((refusal) => ({ ...refusal, commandIndex })))
       continue
     }
-    const found = result.document.scheduleData === held.scheduleData ? null : unreadableDatesOf(result.document.scheduleData)
-    const left = found === null ? [] : beyondHeld(found, unreadable)
-    if (left.length > 0) {
-      refusals.push(...left.map(({ rule, at, what }) => ({ rule, at, what, commandIndex })))
-      continue
+    if (result.document.scheduleData !== held.scheduleData) {
+      const before: ReadonlyMap<string, number> = unreadable ?? countsByKey(unreadableDatesOf(held.scheduleData))
+      const found = unreadableDatesOf(result.document.scheduleData)
+      const left = beyondHeld(found, before)
+      unreadable = before
+      if (left.length > 0) {
+        refusals.push(...left.map(({ rule, at, what }) => ({ rule, at, what, commandIndex })))
+        continue
+      }
+      unreadable = countsByKey(found)
     }
-    if (found !== null) unreadable = countsByKey(found)
     held = result.document
     for (const uid of result.report.recountedTaskUids) recountedTaskUids.add(uid)
   }
