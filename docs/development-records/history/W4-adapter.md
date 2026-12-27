@@ -733,7 +733,7 @@ CR-196  AM-13 の結線             ✅  **2026-08-23 に閉じた。赤 2 件�
 | UF-36 | `mspdi-codec.ts` | 内部 | pure |  | ✅ 受入済 |
 | UF-153 | `mspdi-xml.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-154 | `mspdi-child-placement.ts` | 内部 | pure |  | 🔧 実装済 |
-| UF-155 | `mspdi-fade-frames.ts` | 内部 | pure |  | 🔧 実装済 |
+| UF-155 | `mspdi-slope-frames.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-156 | `mspdi-imported-task-groups.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-274 | `mspdi-calendars.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-273 | `mspdi-tasks.ts` | 内部 | pure |  | 🔧 実装済 |
@@ -796,14 +796,14 @@ CR-196  AM-13 の結線             ✅  **2026-08-23 に閉じた。赤 2 件�
 | UF-60 | `screen-renderer.ts` | **公開エントリ** | pure | PI-37 | ✅ 受入済 |
 | UF-62 | `app-header-items.ts` | 内部 | pure |  | ✅ 受入済 |
 | UF-65 | `command-palette.ts` | 内部 | pure |  | ✅ 受入済 |
-| UF-67 | `notices.ts` | 内部 | pure |  | ✅ 受入済 |
+| UF-67 | `notifications.ts` | 内部 | pure |  | ✅ 受入済 |
 | UF-66 | `open-modals.ts` | 内部 | pure |  | ✅ 受入済 |
 | UF-64 | `properties-panel.ts` | 内部 | pure |  | ✅ 受入済 |
 | UF-63 | `task-group-panel.ts` | 内部 | pure |  | ✅ 受入済 |
 | UF-61 | `screen-frame.ts` | 内部 | pure |  | ✅ 受入済 |
 | UF-70 | `screen-surface.ts` | 内部 | n/a |  | ✅ 受入済 |
 | UF-69 | `tooltips.ts` | 内部 | pure |  | ✅ 受入済 |
-| UF-180 | `search-panel.ts` | 内部 | pure |  | 🔧 実装済 |
+| UF-180 | `search-window.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-181 | `search-table-filters.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-189 | `window-box.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-193 | `table-window.ts` | 内部 | pure |  | 🔧 実装済 |

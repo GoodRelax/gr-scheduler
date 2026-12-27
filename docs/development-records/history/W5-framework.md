@@ -1142,9 +1142,9 @@ CR-212  05 の 1 文   FR-031 の「保存形」を「詰めた GRS JSON」と�
 | UF-108 | `command-palette-drawing.ts` | 内部 | non-pure |  | 🔧 実装済 |
 | UF-109 | `open-modals-drawing.ts` | 内部 | non-pure |  | 🔧 実装済 |
 | UF-205 | `holiday-settings-drawing.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-743` の `src` の波の体 D） |
-| UF-110 | `notices-drawing.ts` | 内部 | non-pure |  | 🔧 実装済 |
+| UF-110 | `notifications-drawing.ts` | 内部 | non-pure |  | 🔧 実装済 |
 | UF-112 | `tooltips-drawing.ts` | 内部 | non-pure |  | 🔧 実装済 |
-| UF-182 | `search-panel-drawing.ts` | 内部 | non-pure |  | 🔧 実装済 |
+| UF-182 | `search-window-drawing.ts` | 内部 | non-pure |  | 🔧 実装済 |
 | UF-253 | `table-row-window.ts` | 内部 | non-pure |  | 🔧 実装済（`DFC-4047` —— `search-panel-drawing.ts` から割った） |
 | UF-250 | `table-filter-menu-drawing.ts` | 内部 | non-pure |  | 🔧 実装済（`DFC-4047` —— `search-panel-drawing.ts` から割った） |
 | UF-251 | `delay-fix-cells-drawing.ts` | 内部 | non-pure |  | 🔧 実装済（`DFC-4047` —— `search-panel-drawing.ts` から割った） |
@@ -1201,7 +1201,7 @@ CR-212  05 の 1 文   FR-031 の「保存形」を「詰めた GRS JSON」と�
 | UF-198 | `shown-tasks-hold.ts` | 内部 | non-pure |  | 🔧 実装済 |
 | UF-223 | `page-log.ts` | 内部 | non-pure |  | 🔧 実装済 |
 | UF-224 | `clock-readers.ts` | 内部 | semi-pure-mutable |  | 🔧 実装済（`CR-578` の波 W1） |
-| UF-225 | `outcome-notices-and-questions.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W1。`CR-921` の波 2a が理由と問いの選び方を `UF-288` へ移した） |
+| UF-225 | `outcome-notifications-and-questions.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W1。`CR-921` の波 2a が理由と問いの選び方を `UF-288` へ移した） |
 | UF-227 | `tool-windows-hold.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W2） |
 | UF-228 | `search-hit-jump.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W2） |
 | UF-229 | `task-group-grab-scroll.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W2） |
