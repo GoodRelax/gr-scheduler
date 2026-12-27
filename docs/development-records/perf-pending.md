@@ -352,3 +352,4 @@
 | 356 | `CR-928`（状態の全部の領域を、表を引く 1 つの関数で進める。窓の箱と吹き出しの毎こまの道が変わった。測って確かめる） | PR 237・266 | `src/adapter/screen-renderer/window-box.ts` ／ `src/framework/dom-screen-surface/tooltips-drawing.ts` |
 | 357 | `CR-930`（「反映」の言葉と AI 向けの説明の文。通知の語が変わった。測って確かめる） | `69c7ff7a2`（PR 266） | `src/adapter/screen-renderer/display-words.json` |
 | 358 | `CR-932`（AI が読む文と仕様を BGQA122 の答えに合わせる。画像から GRS JSON を作る頼みの文が変わった。測って確かめる） | `9f710464c`・`b9b851354`（PR 264・270） | `src/adapter/screen-renderer/image-to-grs-json-prompt.json` |
+| 359 | `CR-933`（中の名を 1 つの意味にそろえる付け替え。画面の語と描く道の名が変わった。測って確かめる） | `9aa92d222`・`6b15d7047` ほか（PR 265・269） | `src/adapter/screen-renderer/display-words.json` ／ `src/adapter/screen-renderer/screen-renderer.ts` ／ `src/adapter/screen-renderer/command-palette.ts` |
