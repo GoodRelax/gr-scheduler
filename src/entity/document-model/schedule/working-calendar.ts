@@ -5,7 +5,7 @@
 
 import {
   MINUTES_PER_CALENDAR_DAY, compareDays, dayFromSerial, utcWeekdayIndexOfSerial, dayOf, dayOnSideOf, finishSideDayOf,
-  instantOf, isDateWithoutTime, minuteOfClockText, planDaysOf, daySerialOf, startSideDayOf, startSideOf, textOfDay, textOfDayAt,
+  instantOf, isDateWithoutTime, minuteOfClockText, planDaysOf, daySerialOf, startColumnDayOf, startSideOf, textOfDay, textOfDayAt,
   type CalendarDay, type DateTimeSide, type StoredText,
 } from './calendar-day'
 import { SETTINGS_CONSTANTS } from '../document-settings/document-settings'
@@ -392,7 +392,7 @@ export function earliestPlanStartDayOf(tasks: readonly Pick<Task, 'start' | 'mil
   let earliest: CalendarDay | null = null
   for (const task of tasks) {
     if (instantOf(task.start) === null) continue
-    const day = startSideDayOf(task, task.start)
+    const day = startColumnDayOf(task, task.start)
     if (day !== null && (earliest === null || compareDays(day, earliest) < 0)) earliest = day
   }
   return earliest
@@ -415,7 +415,7 @@ export function actualLengthOf(within: WorkingCalendar, start: CalendarDay, last
   return between + 2
 }
 
-export { dayOnSideOf, planDaysOf, startSideDayOf, startSideOf, type DateTimeSide }
+export { dayOnSideOf, planDaysOf, startColumnDayOf, startSideOf, type DateTimeSide }
 
 type MilestoneMark = Partial<Pick<Task, 'milestone'>>
 

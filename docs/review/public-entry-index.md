@@ -65,7 +65,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `dayFromSerial` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#dayFromSerial` | PI-1 | 通し番号から日付へ —— `daySerialOf` の逆。 |
 | `dayOf` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#dayOf` | PI-1 | 日付の字面を日にする。 |
 | `dayOfInstant` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#dayOfInstant` | PI-1 | 瞬間が落ちる日（開始の側の読み）。 |
-| `dayOnSideOf` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#dayOnSideOf` | -- | function dayOnSideOf(text: StoredText, side: DateTimeSide): CalendarDay \| null |
+| `dayOnSideOf` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#dayOnSideOf` | PI-1 | 日時の字を、渡した側（`DateTimeSide`）で読んだ日。 |
 | `daySerialOf` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#daySerialOf` | PI-1 | 日付の通し番号（暦日）。 |
 | `DaySpanTooWide` | entry | class | `src/entity/document-model/schedule/working-calendar.ts#DaySpanTooWide` | PI-1 | 例外の型 —— 数える 2 つの日が、受け入れる範囲（表 T-214）より離れている |
 | `DEFAULT_CALENDAR_VALUES` | entry | const | `src/entity/document-model/schedule/schedule-entities.ts#DEFAULT_CALENDAR_VALUES` | PI-1 | 既定のカレンダーの値（表 T-209 の行、`FR-054`）。 |
@@ -173,7 +173,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `parentCandidatesOf` | entry | function | `src/entity/document-model/schedule/delay-diagnosis.ts#parentCandidatesOf` | PI-1 | 親の決まらない子の候補の並び（表 T-318 の `IP-4`、`FR-135` の番号の枠） |
 | `ParentTaskResolution` | entry | type | `src/entity/document-model/schedule/implied-parent-derivation.ts#ParentTaskResolution` | PI-1 | 型。 |
 | `Passthrough` | entry | type | `src/entity/document-model/schedule/schedule-entities.ts#Passthrough` | PI-1 | 型。 |
-| `planDaysOf` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#planDaysOf` | -- | function planDaysOf(task: { readonly milestone?: boolean; readonly start?: StoredText; readonly finish?: StoredText }): { readonly start: CalendarDay; readon... |
+| `planDaysOf` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#planDaysOf` | PI-1 | `Task` の予定の最初の日と最後の日の組。 |
 | `plannedDurationMinutesOf` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#plannedDurationMinutesOf` | PI-1 | 予定の長さの分数。 |
 | `plannedInstantsOf` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#plannedInstantsOf` | PI-1 | 予定の始まりと終わりの瞬間の対。 |
 | `plannedLengthMinutesOf` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#plannedLengthMinutesOf` | PI-1 | 予定の期間（分）。 |
@@ -205,7 +205,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `standardTimeZoneKeyForSystem` | entry | function | `src/entity/document-model/schedule/time-zone.ts#standardTimeZoneKeyForSystem` | PI-1 | この PC の標準時（1 月 1 日と 7 月 1 日の UTC の差の小さいほう）を、表 T-376 の標準時の行の鍵へ寄せる（`FR-156`） |
 | `standardTimeZoneKeyOf` | entry | function | `src/entity/document-model/schedule/time-zone.ts#standardTimeZoneKeyOf` | PI-1 | 標準時の UTC の差から 表 T-376 の標準時の行の鍵を引く |
 | `StandardUtcOffset` | entry | type | `src/entity/document-model/schedule/schedule-entities.ts#StandardUtcOffset` | PI-1 | 型。 |
-| `startSideDayOf` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#startSideDayOf` | -- | function startSideDayOf(task: { readonly milestone?: boolean }, text: StoredText): CalendarDay \| null |
+| `startColumnDayOf` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#startColumnDayOf` | PI-1 | `Task` の開始の側の列（`start`・`actualStart`・`resume`）の日時の字を、`startSideOf` の側で読んだ日。 |
 | `startSideOf` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#startSideOf` | PI-1 | `Task` の開始の側の列をどちらの側で読むか。 |
 | `statedOrDerivedParentsOf` | entry | function | `src/entity/document-model/schedule/delay-diagnosis.ts#statedOrDerivedParentsOf` | PI-1 | どの `Task` の親タスクも、明記・導いた親タスク（表 T-318 の `IP-2`）・決まらない（`VO-4`、候補は `IP-4` の並び）・根（`IP-5`）のどれかで答える。 |
 | `StoredText` | entry | type | `src/entity/document-model/schedule/calendar-day.ts#StoredText` | PI-1 | 型。 |
@@ -3526,4 +3526,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1531 name(s) leave through a public entry (979 of them published by table T-064), 1670 more are exported by a file and not by its entry.
+Totals: 1531 name(s) leave through a public entry (982 of them published by table T-064), 1670 more are exported by a file and not by its entry.

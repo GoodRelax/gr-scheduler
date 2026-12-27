@@ -128,8 +128,7 @@ function dateTimePartsOf(text: StoredText, fromUtcOffsetMinutes: number): DateTi
 }
 
 // Spec: IMPS-764, IV-14, MG-15
-// Why: converted once, from its own offset or else the zone it comes from, seconds cut, a space for the T read as IV-14
-// reads it; a calendar day keeps its day and time, dropping the offset and the fraction only.
+// Why: converted once (its own offset, else its zone; seconds cut; a space for the T as IV-14 reads it); a calendar day drops only offset and fraction.
 /** @purity pure */
 export function convertedDateTimeOf(text: StoredText, toUtcOffsetMinutes: number, fromUtcOffsetMinutes: number, isCalendarDay = false): DateTimeConversion {
   const parts = dateTimePartsOf(text, fromUtcOffsetMinutes)
@@ -179,8 +178,9 @@ export function dayOnSideOf(text: StoredText, side: DateTimeSide): CalendarDay |
   return side === 'start' ? dayOf(text) : finishSideDayOf(text)
 }
 
+// Trap: the day a start column (start, actualStart, resume) shows; for a milestone it is the finish-side day (WT-5, IMPS-766).
 /** @purity pure */
-export function startSideDayOf(task: { readonly milestone?: boolean }, text: StoredText): CalendarDay | null {
+export function startColumnDayOf(task: { readonly milestone?: boolean }, text: StoredText): CalendarDay | null {
   return dayOnSideOf(text, startSideOf(task))
 }
 
@@ -188,7 +188,7 @@ export function startSideDayOf(task: { readonly milestone?: boolean }, text: Sto
 /** @purity pure */
 export function planDaysOf(task: { readonly milestone?: boolean; readonly start?: StoredText; readonly finish?: StoredText }):
   { readonly start: CalendarDay; readonly finish: CalendarDay } | null {
-  const start = startSideDayOf(task, task.start)
+  const start = startColumnDayOf(task, task.start)
   const finish = finishSideDayOf(task.finish)
   return start === null || finish === null ? null : { start, finish }
 }

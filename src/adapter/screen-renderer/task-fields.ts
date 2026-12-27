@@ -9,7 +9,7 @@ import {
   actualLastDay,
   actualLengthOf,
   actualMinutesOf,
-  startSideDayOf,
+  startColumnDayOf,
   isSearchWordFound,
   minutesPerWorkingDayOf,
   sideOfTaskColumn,
@@ -101,7 +101,7 @@ function textOfTaskColumn(schedule: ScheduleData, task: Task, column: string, in
 /** @purity pure */
 function textOfActualLength(schedule: ScheduleData, task: Task, inTime: ReadInstantOnSide | null): string {
   if (inTime !== null) return actualLengthTextInTime(schedule, task)
-  const start = startSideDayOf(task, task.actualStart)
+  const start = startColumnDayOf(task, task.actualStart)
   const lastDay = actualLastDay(task)
   if (start === null || lastDay === null) return textOfValue(null)
   return textOfValue(actualLengthOf(workingCalendarOf(schedule), start, lastDay))

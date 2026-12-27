@@ -12,7 +12,7 @@ import {
   plannedInstantsOf,
   MINUTES_PER_CALENDAR_DAY,
   progressStatus,
-  startSideDayOf,
+  startColumnDayOf,
   taskByUid,
   textOfFinishSide,
   textOfInstant,
@@ -577,7 +577,7 @@ function bodyDayCount(context: InputContext, press: PointerPress, release: Point
   if (snap !== MINUTES_PER_CALENDAR_DAY || task === null) return dragged
   if (!settingOr(settingsOf(context.document), 'isTimeOfDayVisible')) return task.milestone === true && dragged !== 0 ? milestoneDayCount(context, release, task) ?? dragged : dragged
   const plan = plannedInstantsOf(workingCalendarOf(scheduleDataOf(context)), task)
-  const startDay = startSideDayOf(task, task.start)
+  const startDay = startColumnDayOf(task, task.start)
   if (plan === null || startDay === null) return dragged
   const pulled = plan[0] + pulledMinutesOf(context, press, release)
   const boundary = Math.round(pulled / MINUTES_PER_CALENDAR_DAY) * MINUTES_PER_CALENDAR_DAY
@@ -588,7 +588,7 @@ function bodyDayCount(context: InputContext, press: PointerPress, release: Point
 /** @purity pure */
 function milestoneDayCount(context: InputContext, release: PointerInput, milestone: Task): number | null {
   const released = dayAtX(context.layout, release.x)
-  const day = startSideDayOf(milestone, milestone.start)
+  const day = startColumnDayOf(milestone, milestone.start)
   return released === null || day === null ? null : serialOfDay(released) - serialOfDay(day)
 }
 
@@ -824,7 +824,7 @@ function isSameLeaderTarget(held: LeaderTarget, placed: LeaderTarget): boolean {
 /** @purity pure */
 function slopeEndWrite(context: InputContext, release: PointerInput, uid: number, grab: 'GA-7' | 'GA-8'): TranslatedInput {
   const task = taskInContext(context, uid)
-  const start = task === null ? null : startSideDayOf(task, task.start)
+  const start = task === null ? null : startColumnDayOf(task, task.start)
   const finish = finishSideDayOf(task === null ? null : task.finish)
   const atPointer = pointerDaySerial(context.layout, release.x)
   if (task === null || start === null || finish === null || atPointer === null) return CONSUMED_ELSEWHERE
