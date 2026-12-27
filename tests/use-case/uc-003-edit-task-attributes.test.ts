@@ -39,7 +39,7 @@ test('SCN-9 SCN-10 SCN-13 SCN-82 UC-003 edit the attributes of a task (FR-072, T
     await expect(page.locator(PANEL + 'textarea[data-field-row="PR-1"]')).toHaveValue(taskOf(await readDocument(page)).name)
   })
 
-  await test.step('SCN-9 UC-003.OK: the author changes date, shape, color, outline width and assignee (PR-3, SP-2, PR-39, PR-40, PR-16)', async () => {
+  await test.step('SCN-9 SCN-82 UC-003.OK UC-016.OK: the author changes date, shape, color, outline width and assignee (PR-3, SP-2, PR-39, PR-40, PR-16)', async () => {
     const before = await readDocument(page)
     await page.fill(PANEL + 'input[data-field-row="PR-3"] >> nth=0', '2026-05-01')
     await commit(page)
@@ -83,7 +83,7 @@ test('SCN-9 SCN-10 SCN-13 SCN-82 UC-003 edit the attributes of a task (FR-072, T
     await expect(tag).toHaveCount(0)
   })
 
-  await test.step('SCN-9 UC-003.OK: the author opens the display and format settings and sets toggles and theme (IC-17, IC-42, IC-16)', async () => {
+  await test.step('SCN-82 UC-016.OK: the author opens the display and format settings and sets toggles and theme (IC-17, IC-42, IC-16)', async () => {
     await press(page, 'IC-17')
     await expect(page.locator('[data-role="Properties Panel"]')).toHaveAttribute('data-showing', 'documentSettings')
     const before = (await readDocument(page)).documentSettings
@@ -100,7 +100,7 @@ test('SCN-9 SCN-10 SCN-13 SCN-82 UC-003 edit the attributes of a task (FR-072, T
     expect(Object.keys(themed)).not.toContain('themePreference')
   })
 
-  await test.step('SCN-9 UC-003.OK: the schedule is drawn again as set (FR-089, FR-039)', async () => {
+  await test.step('SCN-82 UC-016.OK: the schedule is drawn again as set (FR-089, FR-039)', async () => {
     const settings = (await readDocument(page)).documentSettings
     const gridLines = await page.locator('[data-figure^="date-grid-"]').count()
     expect(gridLines > 0).toBe(settings.scheduleCanvasElements.isDateGridLinesVisible)
