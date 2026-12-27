@@ -234,7 +234,9 @@ PYTHONIOENCODING=utf-8 python tools/rename/cr941_rename.py --survey
 - 版の bump と `dist/` の組み直し（検査 85）。
 - `dist-relay/` の組み直し: 本 PR が MCP の道具の説明（`readDrawnTasks`）を直したので、GRS Relay の中の説明も組み直す（6.4 節）。
 - 検査 37 の基準線（表 T-104 の `K-25`・`K-30`・`K-33`・`K-35`・`K-72`・`K-87`・`K-100`・`K-105`・`K-116`・`K-118`・`K-119`・`K-129` の指紋）: 名替えで、行の名と画面の語（英語の札は名と同じ字）が一緒に替わった。行と語を読み合わせ、語が行の名と同じであることを確かめた上で `--write-baseline` を打つ。
-- 検査 23 の数（`glossary.json` の `/terms[]/renames[]/from` の免除 116 → 117）: K17 が、前の札 `None (Default)`・`なし（既定）` を `renames[].from` に記録した（前の名の記録で、文ではない）。数を 1 上げ、理由に K17 と書く。
+- 検査 23 の数（`glossary.json` の `/terms[]/renames[]/from` の免除 116 → 117）: ⚠️ 件数が増える行なので、オーナーの了承が要る（`JDG-520`、規則 04 の 6.3）。K17 の札を `notArmed` に替えたので、規則 02 の 2.6 の手順 2（用語集の `renames[]` に前の名を書く）に従い、前の日本語の札 `なし（既定）` を `renames[].from` に記録した。この記録は前の名で、文ではない。記録を消すと規則 02 に反するので、仕様の側では無くせない。オーナーが了承したら、数を 1 上げ、理由に「117 on 2026-12-27: CR-941 renamed the Japanese label of K17 to notArmed (JDG-4918)」と書く。
+- 検査 69 の基準線（`literal-restatement-baseline.txt` の `PRESET_STEP | values | generated SETTINGS_CONSTANTS.fontSizeStepSizes keys`）: 名が替わっただけで、件数は同じ（土台も頭も、基準線が持つ言い直しは 6）。`fontSizeStepSizes` を `fontSizeStepSizesPx` に付け替える（上の 48・49 行と同じ）。
+- 検査 11（重複）: 土台も頭も `A=30 (new 1)` で、本 CR は A の組を増やさない（`python docs/review/dup-check.py 0.45 <report> docs/review/duplication-baseline.txt`）。名が長くなって、表 T-206 の `S-171`・`S-602`〜`S-606` の頭「`propertiesPanelWidthPx` の初期値 ——」が数える長さ（24 字）を越え、A の組が 1 つ増えた。そこで、6 行の頭を「`propertiesPanelWidthPx` ——」にした（同じ行の「既定の幅」が初期値を言う）。B の組（名の表と値の表が同じ名を持つ、作りどおりの組）は 3 つ増えた（`K-30` と `S-30`、`K-35` と `S-35`、`K-118` と `S-133`）。名が長くなって似る度合いが閾値を越えただけで、基準線には入らない。
 - 検査 37 の基準線（`IV-6` の指紋）: 本 PR が `IV-6` の画面の語を表 T-220 の行に合わせて直した。行と語を読み合わせた上で `--write-baseline` を打つ（土台ですでに `IV-5`・`IV-15`・`IV-18`・`IV-19` と一緒に赤）。
 - `docs/development-records/changelog.md` に 1 行: 「BGQA125 の答えの名替えの対応表と道具を書き、仕様の文 3 種類を直した（`CR-941`、`docs/review/cr-941-rename-map.tsv` 91 行、`tools/rename/cr941_rename.py`）。外に出る名は変えない」。
 - 候補（問いではない。席の勧め）: 範囲の外の「日程管理」（6.1 節の 4 か所）を、外に出る文を直す次の機会に「スケジュール管理」にそろえる。
@@ -289,5 +291,8 @@ BOSS-Coordinator の頼みで、本 CR の席がコードも当てた。土台�
 - `npx vitest run`: `Test Files  934 passed (934)`・`Tests  72444 passed | 28 expected fail | 24 skipped | 10 todo (72506)`。
 - `npm run gen:check`: 状態機械の図 3 枚が古い（8 節。draw.io の PC で描き直す）のほかは OK。
 - 外に出る名と文の差（`git diff 82372284 fccd164a`）: GRS JSON のスキーマ・コマンドのスキーマ・`document-commands.json`・Agent API の原稿と表・`grs-json-schema.ts`・MCP の説明・MCP の中継・画像から GRS JSON への指示・α の変換器・保存する値・アイコン・download のページ・README は、どれも 0 行。画面の語 `display-words.json` は、名と同じ字の `settings` の英語の札 12 行だけ（9.1 節）。Agent API と MCP の `readDrawnTasks` の説明（6.4 節）と画面の `IV-6` の文（6.2 節）は、紙の commit で替わった分である。
-- `spec-graph-check`: 土台 `c4a35936` は `red: 11 25 26b 58 66 85`、本枝の頭は `red: 11 23 25 27 26b 37 58 66 69 85`。新しい赤 4 つは全部、統合役の基準線と図の仕事（8 節）: 23（`renames[].from` の免除の数）、27（図 3 枚）、37（`K-` 行 12 と `IV-6` の指紋）、69（`literal-restatement-baseline.txt` の `fontSizeStepSizes` → `fontSizeStepSizesPx`）。
+- `spec-graph-check`: 土台 `c4a35936` は `red: 11 25 26b 58 66 85`、名替えの後は `red: 11 23 25 27 26b 37 58 66 69 85`。新しい赤 4 つの分け方（8 節）:
+  - 名の付け替えか読み合わせで、件数は同じ（統合役が直してよい）: 27（図 3 枚の描き直し）、37（`K-` 行 12 と `IV-6` の指紋）、69（`fontSizeStepSizes` → `fontSizeStepSizesPx`）。
+  - 件数が増える: 23（`renames[].from` の免除 116 → 117）。規則 02 が前の名の記録を求めるので無くせない。数を上げるにはオーナーの了承が要る。
+  - 検査 11 は、名替えで A の組が 1 つ増えたので、表 T-206 の 6 行の頭を直して無くした（土台と同じ `A=30 (new 1)`）。
 

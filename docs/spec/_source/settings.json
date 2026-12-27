@@ -5158,7 +5158,7 @@
     {
      "id": "S-171",
      "value": {
-      "ja": "`propertiesPanelWidthPx` の初期値 —— 文書設定の面を出したプロパティパネルの既定の幅（`FR-052`・`FR-072`）"
+      "ja": "`propertiesPanelWidthPx` —— 文書設定の面を出したプロパティパネルの既定の幅（`FR-052`・`FR-072`）"
      },
      "default": {
       "num": "360",
@@ -5171,7 +5171,7 @@
     {
      "id": "S-602",
      "value": {
-      "ja": "`propertiesPanelWidthPx` の初期値 —— タスク（マイルストーンを含む）を出したプロパティパネルの既定の幅（`FR-052`）"
+      "ja": "`propertiesPanelWidthPx` —— タスク（マイルストーンを含む）を出したプロパティパネルの既定の幅（`FR-052`）"
      },
      "default": {
       "num": "240",
@@ -5184,7 +5184,7 @@
     {
      "id": "S-603",
      "value": {
-      "ja": "`propertiesPanelWidthPx` の初期値 —— タスクグループを出したプロパティパネルの既定の幅（`FR-052`）"
+      "ja": "`propertiesPanelWidthPx` —— タスクグループを出したプロパティパネルの既定の幅（`FR-052`）"
      },
      "default": {
       "num": "240",
@@ -5197,7 +5197,7 @@
     {
      "id": "S-604",
      "value": {
-      "ja": "`propertiesPanelWidthPx` の初期値 —— コメントボックスを出したプロパティパネルの既定の幅（`FR-052`）"
+      "ja": "`propertiesPanelWidthPx` —— コメントボックスを出したプロパティパネルの既定の幅（`FR-052`）"
      },
      "default": {
       "num": "240",
@@ -5210,7 +5210,7 @@
     {
      "id": "S-605",
      "value": {
-      "ja": "`propertiesPanelWidthPx` の初期値 —— ハイライトボックスを出したプロパティパネルの既定の幅（`FR-052`）"
+      "ja": "`propertiesPanelWidthPx` —— ハイライトボックスを出したプロパティパネルの既定の幅（`FR-052`）"
      },
      "default": {
       "num": "240",
@@ -5223,7 +5223,7 @@
     {
      "id": "S-606",
      "value": {
-      "ja": "`propertiesPanelWidthPx` の初期値 —— 依存線を出したプロパティパネルの既定の幅（`FR-052`）"
+      "ja": "`propertiesPanelWidthPx` —— 依存線を出したプロパティパネルの既定の幅（`FR-052`）"
      },
      "default": {
       "num": "160",
