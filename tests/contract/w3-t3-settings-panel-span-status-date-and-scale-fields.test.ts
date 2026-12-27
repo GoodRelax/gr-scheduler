@@ -100,7 +100,7 @@ function settingsPanel(language: DisplayLanguage = 'ja', document: Document = TE
     selectedTaskGroupIds: [],
     selectedResourceUids: [],
     propertiesShowing: 'documentSettings',
-    notices: [],
+    notifications: [],
     confirmation: null,
     taskGroupBoxes: [],
     scrollExtent: { contentWidth: 0, contentHeight: 0, visibleHeight: 0 },

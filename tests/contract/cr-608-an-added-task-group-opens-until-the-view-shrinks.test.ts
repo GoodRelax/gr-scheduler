@@ -147,7 +147,7 @@ function stage(document: Record<string, unknown>): Stage {
         taskGroupId: taskGroupId,
         resourceUid: null,
         dividerPanel: null,
-        noticeDismissKey: null,
+        notificationDismissKey: null,
       }
       send(pointer('down'))
       send(pointer('up'))

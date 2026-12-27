@@ -237,7 +237,7 @@ export const PANEL = '[data-role="Properties Panel"]'
 
 /**
  * ⛔⛔ `P` IS THE COMMAND PALETTE, NOT THIS PANEL. Table T-036's SK-14 reads
- * 「コマンドパレットの表示を切り替える」 and points at IC-7. ⛔ Do not describe
+ * reads "toggle the display of the command palette" and points at IC-7. ⛔ Do not describe
  * it as "open the panel on whatever is selected": a probe built on that
  * reading concludes a choice has been lost.
  *
@@ -443,13 +443,13 @@ export async function signatureAt(x, y, radius = 30) {
 }
 
 /**
- * The notices standing on screen (table T-037).
+ * The notifications standing on screen (table T-037).
  *
- * ⛔⛔ THE ROLE IS `Notification Area`, NOT `Notice`. A probe of that round
+ * ⛔⛔ THE ROLE IS `Notification Area`, NOT `Notification`. A probe of that round
  * looked for the latter, found none, and reported a defect as fixed -- it was
  * only caught because the case was broken on purpose and refused to go red.
  */
-export async function notices() {
+export async function notifications() {
   return page().evaluate(() =>
     [...document.querySelectorAll('[data-role]')]
       .filter((marked) =>
@@ -484,7 +484,7 @@ export async function taskGroupBands() {
  * ⭐⭐ THIS IS THE MEASUREMENT THAT FOUND DFC-138. A drag reported in ONE jump
  * hides a quantization; the same drag swept in small steps showed the picture
  * overshoot by exactly the gap between two bands at one boundary and nowhere
- * else. ⛔ Never conclude 等倍 from a single long drag.
+ * else. ⛔ Never conclude 1:1 from a single long drag.
  */
 export async function sweep(from, delta, read, { steps = 40, modifiers = [] } = {}) {
   for (const key of modifiers) await page().keyboard.down(key)
@@ -663,7 +663,7 @@ export async function styleSignature() {
  *
  * ⛔⛔ `rows()` SORTS BY `y`, SO IT CAN NEVER SEE THIS KIND OF FAULT. Measured
  * by pinning three task groups in reverse order: they came out in pin order in the
- * DOM and in natural order on the screen -- FR-098's 「固定した順に上から並べる」
+ * DOM and in natural order on the screen -- FR-098's "stack in pinned order from the top"
  * broken in a way every y-sorted reading calls correct.
  */
 export async function treeOrder(role) {

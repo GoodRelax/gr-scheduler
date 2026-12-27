@@ -15,7 +15,7 @@ import * as bench from './cr-430-stage'
 import {
   BAR_UID,
   DONE_UID,
-  FADED_UID,
+  SLOPED_UID,
   FRESH_ARROW_UID,
   FRESH_MILESTONE_UID,
   FRESH_UID,
@@ -112,7 +112,7 @@ describe('T-442 a highlight box in a selection moved past the last task group', 
 
   // Spec: IMPS-1651
   it('a highlight box already reaching the last task group holds the whole selection where it is', () => {
-    const one = bench.stage(withHighlight(FADED_UID, FRESH_ARROW_UID))
+    const one = bench.stage(withHighlight(SLOPED_UID, FRESH_ARROW_UID))
     const boxBefore = boxRows(one)
     expect(boxBefore[1], 'premise: the box reaches the last task group').toBe(orderOf(one).length - 1)
     const lowerBefore = groupIndex(one, PAUSED_UID)
@@ -300,7 +300,7 @@ describe('T-442 where the armed dependency tool answers', () => {
       ['resume mark as the start', boxCenter(resumeBoxOf(task(PAUSED_UID)), 'the resume mark'), actualMiddle(BAR_UID), `${PAUSED_UID}>${BAR_UID}`],
       ['resume mark as the end', actualMiddle(DONE_UID), boxCenter(resumeBoxOf(task(PAUSED_UID)), 'the resume mark'), `${DONE_UID}>${PAUSED_UID}`],
       ['name label', boxCenter(boxOfRect(task(BAR_UID).label), 'the name label of Task 1'), boxCenter(boxOfRect(task(FRESH_ARROW_UID).label), 'the name label of Task 10'), `${BAR_UID}>${FRESH_ARROW_UID}`],
-      ['progress label as the end', boxCenter(markerBoxOf(task(FADED_UID)), 'the mark of Task 8'), progressLabel(MILESTONE_UID), `${FADED_UID}>${MILESTONE_UID}`],
+      ['progress label as the end', boxCenter(markerBoxOf(task(SLOPED_UID)), 'the mark of Task 8'), progressLabel(MILESTONE_UID), `${SLOPED_UID}>${MILESTONE_UID}`],
     ]
     for (const [what, from, to, made] of pairs) {
       one.drag(from, to)
@@ -312,8 +312,8 @@ describe('T-442 where the armed dependency tool answers', () => {
   it('a progress label starts a line', () => {
     const { one, task, progressLabel } = scene()
     one.drag(progressLabel(BAR_UID), boxCenter(markerBoxOf(task(MILESTONE_UID)), 'the mark of Task 2'))
-    one.drag(progressLabel(PAUSED_UID), boxCenter(markerBoxOf(task(FADED_UID)), 'the mark of Task 8'))
-    expect(linked(one)).toEqual(expect.arrayContaining([`${BAR_UID}>${MILESTONE_UID}`, `${PAUSED_UID}>${FADED_UID}`]))
+    one.drag(progressLabel(PAUSED_UID), boxCenter(markerBoxOf(task(SLOPED_UID)), 'the mark of Task 8'))
+    expect(linked(one)).toEqual(expect.arrayContaining([`${BAR_UID}>${MILESTONE_UID}`, `${PAUSED_UID}>${SLOPED_UID}`]))
   })
 
   // Spec: IMPS-1674

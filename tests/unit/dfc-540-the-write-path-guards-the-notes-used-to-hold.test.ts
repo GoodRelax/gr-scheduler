@@ -133,33 +133,33 @@ describe('FR-020 / FR-063 (DFC-540 4) -- a Resource or Dependency write that cha
 })
 
 describe('IV-12 (DFC-540 5) -- CM-105 editTask is measured on the dates about to be written', () => {
-  const FADED = 7
+  const SLOPED = 7
   const longPlan = { start: '2026-04-06T08:00:00', finish: '2026-04-30T17:00:00' }
 
-  const fadedDocument = (): Document =>
-    documentOf({ tasks: [taskOf(FADED, { ...longPlan, grs: { startSlopeCalendarDays: 5, finishSlopeCalendarDays: 5 } })] })
+  const slopedDocument = (): Document =>
+    documentOf({ tasks: [taskOf(SLOPED, { ...longPlan, grs: { startSlopeCalendarDays: 5, finishSlopeCalendarDays: 5 } })] })
 
-  it('shrinking a task with 5 + 5 fade days to a 5-day span is refused by IV-12, although the dates it holds now are long', () => {
-    const document = fadedDocument()
-    const result = run(document, planDatesCommand(FADED, '2026-04-06T08:00:00', '2026-04-10T17:00:00'))
-    expect(result.ok, 'the fades (10) are longer than the new span (5)').toBe(false)
+  it('shrinking a task with 5 + 5 slope days to a 5-day span is refused by IV-12, although the dates it holds now are long', () => {
+    const document = slopedDocument()
+    const result = run(document, planDatesCommand(SLOPED, '2026-04-06T08:00:00', '2026-04-10T17:00:00'))
+    expect(result.ok, 'the slopes (10) are longer than the new span (5)').toBe(false)
     if (result.ok) return
     expect(result.refusals.some((one) => 'rule' in one && one.rule === 'IV-12'), JSON.stringify(result.refusals)).toBe(true)
   })
 
-  it('moving the same task to dates that still hold both fades is accepted and the fades stay as they were', () => {
-    const document = fadedDocument()
-    const result = run(document, planDatesCommand(FADED, '2026-05-04T08:00:00', '2026-05-29T17:00:00'))
+  it('moving the same task to dates that still hold both slopes is accepted and the slopes stay as they were', () => {
+    const document = slopedDocument()
+    const result = run(document, planDatesCommand(SLOPED, '2026-05-04T08:00:00', '2026-05-29T17:00:00'))
     expect(result.ok).toBe(true)
     if (!result.ok) return
-    const after = (result.document.scheduleData.tasks ?? []).find((one) => one.uid === FADED)
+    const after = (result.document.scheduleData.tasks ?? []).find((one) => one.uid === SLOPED)
     expect(after?.grs.startSlopeCalendarDays).toBe(5)
     expect(after?.grs.finishSlopeCalendarDays).toBe(5)
   })
 
-  it('a task without fades may be shrunk to one day: IV-12 has nothing to add', () => {
-    const document = documentOf({ tasks: [taskOf(FADED, longPlan)] })
-    const result = run(document, planDatesCommand(FADED, '2026-04-06T08:00:00', '2026-04-06T17:00:00'))
+  it('a task without slopes may be shrunk to one day: IV-12 has nothing to add', () => {
+    const document = documentOf({ tasks: [taskOf(SLOPED, longPlan)] })
+    const result = run(document, planDatesCommand(SLOPED, '2026-04-06T08:00:00', '2026-04-06T17:00:00'))
     expect(result.ok).toBe(true)
   })
 })

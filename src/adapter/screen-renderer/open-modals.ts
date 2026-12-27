@@ -5,7 +5,7 @@
 
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import {
-  NOTICE_DISPLAY_OF_REASON,
+  NOTIFICATION_DISPLAY_OF_REASON,
   type ScreenSession,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import type {
@@ -15,7 +15,7 @@ import type {
   ExportChooser,
   HelpEntry,
   HelpLink,
-  HelpModal,
+  HelpWindow,
   HelpWindowArea,
   ExportFormatChoice,
   IconId,
@@ -27,7 +27,7 @@ import type {
   ScreenViewReadings,
 } from './screen-renderer'
 import { displayLanguageOf } from './screen-renderer'
-import { confirmationAnswers, downloadPageAddress, questionCell, questionHeadMark, reasonHeadMark, reasonSurfaceWords, reportLineNamed, type HeadMarked, type InsertedValues } from './notices'
+import { confirmationAnswers, downloadPageAddress, questionCell, questionHeadMark, reasonHeadMark, reasonSurfaceWords, reportLineNamed, type HeadMarked, type InsertedValues } from './notifications'
 import { assignmentWords, iconHint, iconLabel, keysWords } from './tooltips'
 import { dateText } from './table-window'
 import { defaultWorkingTimesText } from './holiday-settings'
@@ -38,7 +38,7 @@ import displayWords from './display-words.json'
 import helpRoster from './help-roster.json'
 import license from './license.json'
 
-const HELP_MODAL = 'Help Window'
+const HELP_WINDOW = 'Help Window'
 
 const ICON_TABLE = 'T-109'
 
@@ -69,7 +69,7 @@ const HELP_BLOCK_NOTES = displayWords.helpBlockNotes
 
 const WATERMARK_UNLOCK = 'Watermark Unlock'
 
-const DIFFERENCE_REVIEW = 'Difference Review'
+const DIFFERENCE_REVIEW = 'Difference Review Dialog'
 
 const RELAY_CONNECTION_DIALOG = 'GRS Relay Connection Dialog'
 
@@ -81,7 +81,7 @@ const RELAY_CONNECTION_ANSWER_PARTS: readonly (readonly [string, string])[] = [
   ['cancel', 'cancel'],
 ]
 
-const IMPORT_REPORT = 'Import Report'
+const IMPORT_REPORT = 'Import Report Dialog'
 
 const SURFACE_OF_ROW: ReadonlyMap<string, string> = new Map([
   ['U-54', EXPORT_CHOOSER],
@@ -121,7 +121,7 @@ function missingWords(readings: ScreenViewReadings, language: DisplayLanguage): 
   return { missingTaskNames, missingText: said.text, missingNextStep: said.nextStep }
 }
 
-const PRINTED_REASON_ORDER: readonly string[] = Object.keys(NOTICE_DISPLAY_OF_REASON)
+const PRINTED_REASON_ORDER: readonly string[] = Object.keys(NOTIFICATION_DISPLAY_OF_REASON)
 
 type ReportedReason = Pick<ImportReportLine, 'reason' | 'count' | 'names'> & { readonly insertedValues?: InsertedValues }
 
@@ -420,7 +420,7 @@ function versionWordsOf(part: 'buildVersion' | 'schemaVersion', language: Displa
 // Spec: IMPS-1088, IMPS-2011
 // Why: a page that stamps no build version shows no version line at all, so the schema value goes with it.
 /** @purity pure */
-function helpLegalWords(language: DisplayLanguage, versions: HelpVersions): HelpModal['helpLegal'] {
+function helpLegalWords(language: DisplayLanguage, versions: HelpVersions): HelpWindow['helpLegal'] {
   const { builtAt, newestKnownGrsJsonVersion } = versions
   return {
     licensedUnder: HELP_LEGAL_WORDS_BY_PART.get('licensedUnder')?.text[language] ?? NO_WORDS,
@@ -431,7 +431,7 @@ function helpLegalWords(language: DisplayLanguage, versions: HelpVersions): Help
 }
 
 /** @purity pure */
-function helpBlockNotes(language: DisplayLanguage): HelpModal['blockNotes'] {
+function helpBlockNotes(language: DisplayLanguage): HelpWindow['blockNotes'] {
   return HELP_BLOCK_NOTES.map((entry) => ({ block: entry.block, text: entry.text[language] }))
 }
 
@@ -581,20 +581,20 @@ function openSurfaceNameOf(session: ScreenSession): string | null {
 
 // Spec: FR-036, FR-038, T-335, HN-4, WB-4, HN-6
 /** @purity pure */
-export function helpModalFromSession(
+export function helpWindowFromSession(
   session: ScreenSession,
   area: HelpWindowArea,
   versions: HelpVersions = NO_VERSIONS,
-): HelpModal | null {
+): HelpWindow | null {
   const help = session.screen.currentHelpDisplayState
   if (help.kind === 'hidden') return null
   const helpLanguage = session.screen.helpLanguage ?? displayLanguageOf(session)
   const windowState = help.child.kind
   const absent = windowState === 'maximized' ? MAXIMIZE_ICON : RESTORE_ICON
   return {
-    surface: HELP_MODAL,
-    heading: surfaceHeading(HELP_MODAL, helpLanguage),
-    commands: commandsOnSurface(HELP_MODAL, helpLanguage).filter((item) => item.icon !== absent),
+    surface: HELP_WINDOW,
+    heading: surfaceHeading(HELP_WINDOW, helpLanguage),
+    commands: commandsOnSurface(HELP_WINDOW, helpLanguage).filter((item) => item.icon !== absent),
     helpLanguage,
     windowState,
     entries: helpEntries(helpLanguage),

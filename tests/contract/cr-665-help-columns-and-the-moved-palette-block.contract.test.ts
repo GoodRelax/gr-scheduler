@@ -9,7 +9,7 @@ import {
   screenViewFromRegions,
   type DisplayLanguage,
   type HelpEntry,
-  type HelpModal,
+  type HelpWindow,
   type ScreenViewReadings,
 } from '../../src/adapter/screen-renderer/screen-renderer'
 import { SETTINGS_CONSTANTS, SETTINGS_DEFAULTS, type DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
@@ -29,7 +29,7 @@ const T_256_SPLIT =
 const T_256_CONTINUED_HEADING =
   '⚠️ 表 T-256 は、群を名で名指す。`GRS` は、移した塊の見出しを、パレットの続きであることを言う語とすること'
 const FR_036_LEFT_OFF =
-  's`・`Open As Dialog`・`Difference Review` の面だけ（`Help Window` を併せて持つものを含む）である行と、`IC-52`・`IC-53`・`IC-75`・`IC-171` を、段に載せないこと。'
+  's`・`Open As Dialog`・`Difference Review Dialog` の面だけ（`Help Window` を併せて持つものを含む）である行と、`IC-52`・`IC-53`・`IC-75`・`IC-171` を、段に載せないこと。'
 const T_256_USER_WORDS = '（語は `FR-038` の辞書が持つ、利用者が「コマンドパレット（続き）」と定めた）'
 
 const CLAUSES: readonly (readonly [string, string])[] = [
@@ -56,7 +56,7 @@ const PALETTE_ALIGN_ROWS: readonly string[] = T_109.rows
   .map((row) => row.id)
 
 // Spec: FR-036
-const LEFT_OFF_SURFACES = new Set(['Open As Dialog', 'Difference Review'])
+const LEFT_OFF_SURFACES = new Set(['Open As Dialog', 'Difference Review Dialog'])
 const LEFT_OFF_ROWS: readonly string[] = T_109.rows
   .filter((row) => LEFT_OFF_SURFACES.has(surfaceOf(row.by['面'] ?? '')))
   .map((row) => row.id)
@@ -104,7 +104,7 @@ const READINGS: ScreenViewReadings = {
   themeHue: 214,
   selectedTaskGroupIds: [],
   selectedResourceUids: [],
-  notices: [],
+  notifications: [],
   confirmation: null,
   taskGroupBoxes: [],
   scrollExtent: { contentWidth: 0, contentHeight: 0, visibleHeight: 0 },
@@ -121,10 +121,10 @@ const helpShown = (language: DisplayLanguage): ScreenSession => ({
   },
 })
 
-const helpOf = (language: DisplayLanguage): HelpModal => {
+const helpOf = (language: DisplayLanguage): HelpWindow => {
   const view = screenViewFromRegions(REGIONS, SCHEDULE, SETTINGS, emptySelection(), helpShown(language), READINGS)
-  if (view.helpModal === undefined || view.helpModal === null) throw new Error('the help is not in the view')
-  return view.helpModal
+  if (view.helpWindow === undefined || view.helpWindow === null) throw new Error('the help is not in the view')
+  return view.helpWindow
 }
 
 const LANGUAGES: readonly DisplayLanguage[] = ['ja', 'en'] as DisplayLanguage[]
@@ -199,7 +199,7 @@ describe(`FR-036 (MUST NOT): ${FR_036_LEFT_OFF}`, () => {
     for (const id of ['IC-71', 'IC-72', 'IC-73', 'IC-95', 'IC-96', 'IC-97']) expect(LEFT_OFF_ROWS).toContain(id)
   })
 
-  it.each(LANGUAGES)('%s: no item of the help is an Open As Dialog or Difference Review row, nor IC-52 / IC-53 / IC-75 / IC-171', (language) => {
+  it.each(LANGUAGES)('%s: no item of the help is an Open As Dialog or Difference Review Dialog row, nor IC-52 / IC-53 / IC-75 / IC-171', (language) => {
     const rows = helpOf(language).entries.map((entry) => entry.row)
     const banned = [...LEFT_OFF_ROWS, 'IC-52', 'IC-53', 'IC-75', 'IC-171']
     expect(rows.filter((row) => banned.includes(row))).toEqual([])

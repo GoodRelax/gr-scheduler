@@ -2,7 +2,7 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import type { NoticeReason } from '../../src/use-case/advance-screen-session/advance-screen-session'
+import type { NotificationReason } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import {
   matchWatermarkUnlock,
   WATERMARK_UNLOCK_ROW,
@@ -21,13 +21,13 @@ const WRONG_ANSWER = 'not-the-password'
 interface Recorded {
   readonly hands: WatermarkUnlockHands
   readonly sentTypes: string[]
-  readonly raised: NoticeReason[]
+  readonly raised: NotificationReason[]
   readonly asked: number[]
 }
 
 function recordedHands(openSurface: string | null): Recorded {
   const sentTypes: string[] = []
-  const raised: NoticeReason[] = []
+  const raised: NotificationReason[] = []
   const asked: number[] = []
   const session = {
     screen: { currentOpenSurfaceState: openSurface === null ? { kind: 'closed' } : { kind: 'open', surfaceName: openSurface } },
@@ -37,7 +37,7 @@ function recordedHands(openSurface: string | null): Recorded {
     readValues: () => null,
     sendToSession: (event: { readonly type: string }) => void sentTypes.push(event.type),
     ask: () => void asked.push(1),
-    raiseNotice: (reason: NoticeReason) => void raised.push(reason),
+    raiseNotification: (reason: NotificationReason) => void raised.push(reason),
   } as unknown as WatermarkUnlockHands
   return { hands, sentTypes, raised, asked }
 }

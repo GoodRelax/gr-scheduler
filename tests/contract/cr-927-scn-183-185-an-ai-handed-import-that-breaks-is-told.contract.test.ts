@@ -148,7 +148,7 @@ type AgentAnswer = {
 
 /** @purity pure */
 function raisedReasons(view: ScreenView): readonly string[] {
-  return view.notices.flatMap((one) => one.raisedNotices.map((two) => two.reason))
+  return view.notifications.flatMap((one) => one.raisedNotifications.map((two) => two.reason))
 }
 
 /** @purity pure */
@@ -173,7 +173,7 @@ function agentOn(built: ShellStage) {
 async function choose(built: ShellStage, control: string): Promise<void> {
   await built.press(OPEN_CHOOSER(), control)
   if (built.last().confirmation !== null) await built.answer('proceed')
-  if ((built.last().openModal as { surface?: string } | null)?.surface === 'Difference Review') await built.press('Difference Review', 'IC-95')
+  if ((built.last().openModal as { surface?: string } | null)?.surface === 'Difference Review Dialog') await built.press('Difference Review Dialog', 'IC-95')
   await settle()
   await built.repaint()
 }
@@ -213,7 +213,7 @@ describe('Scenario: SCN-183 a take-in that breaks after the question and before 
     expect(built.loop.hasUnsavedEdits(), OP_20_KEEP).toBe(true)
     expect(countOf(view, 'RS-15'), OP_20_TELL).toBe(1)
     expect(raisedReasons(view), OP_20_NOT_RS_75).not.toContain('RS-75')
-    expect(JSON.stringify(view.notices), 'RS-15 in its words').toContain(reasonWords('RS-15').text.ja)
+    expect(JSON.stringify(view.notifications), 'RS-15 in its words').toContain(reasonWords('RS-15').text.ja)
     expect(answer.isAccepted, OP_20_SILENT_TO_AI).toBe(true)
     expect(heard, OP_20_SILENT_TO_AI).toEqual([])
     await built.save()

@@ -15,7 +15,7 @@ const MINIMIZE = 'IC-75'
 const PALETTE_KEY = 'P'
 
 const take = (built: ShellBench, icon: string): void => {
-  built.aim({ part: 'Command Palette', entry: icon, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, noticeDismissKey: null } as ScreenPart)
+  built.aim({ part: 'Command Palette', entry: icon, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, notificationDismissKey: null } as ScreenPart)
   built.click(30, 650)
   built.aim(null)
 }

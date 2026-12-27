@@ -194,7 +194,7 @@ function selectionFromKey(input: KeyInput, context: InputContext, judgedRung: Es
   if (
     isCombo(input.modifiers, false, false, false) &&
     input.key === KEY.enter &&
-    context.isNoticeStanding !== true &&
+    context.isNotificationStanding !== true &&
     !context.isTextEntryUnsettled &&
     context.isPropertiesPanelShowing !== true
   ) {

@@ -11,7 +11,7 @@ import {
   CONFIRMATION_MANNER,
   type ArmModeArmedState,
   type FileFlowOwedAction,
-  type NoticeReason,
+  type NotificationReason,
   type ScreenValues,
   type SessionEvent,
 } from '../../use-case/advance-screen-session/advance-screen-session'
@@ -254,7 +254,7 @@ export function commandFromEntry(
       const factor = keyZoomFactor(context, entry === ENTRY.zoomTimeIn)
       return changed(zoomWrites(context, zoomTimes(context, factor, 'x'), null, null, null))
     }
-    // Trap: at an end the message alone tells it; an FR-029 notice beside it is forbidden.
+    // Trap: at an end the message alone tells it; an FR-029 notification beside it is forbidden.
     case ENTRY.zoomVerticalIn:
     case ENTRY.zoomVerticalOut:
       return verticalZoomAnswer(context, keyZoomFactor(context, entry === ENTRY.zoomVerticalIn), null, null)
@@ -346,8 +346,8 @@ function resourceListChoiceOfEntry(entry: string, schedule: ScheduleData, listed
   return resources.filter((one) => !referred.has(one.uid)).map((one) => one.uid)
 }
 
-export const NOTICE_REASON_OF_SPENT_ENTRANCE: Readonly<
-  Record<SpentEntranceSituation, NoticeReason>
+export const NOTIFICATION_REASON_OF_SPENT_ENTRANCE: Readonly<
+  Record<SpentEntranceSituation, NotificationReason>
 > = {
   noFoldedTaskGroupBelow: 'RS-28',
   noUnfoldedTaskGroupBelow: 'RS-29',

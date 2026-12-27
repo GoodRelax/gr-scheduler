@@ -359,7 +359,7 @@ export function stage(document: Document, emptyDocument?: Document): Stage {
         taskGroupId: null,
         resourceUid: null,
         dividerPanel: null,
-        noticeDismissKey: null,
+        notificationDismissKey: null,
       } as unknown as ScreenPart
       send(pointer('down', 700, 20))
       send(pointer('up', 700, 20))
@@ -367,14 +367,14 @@ export function stage(document: Document, emptyDocument?: Document): Stage {
     },
     answer: (answer) => {
       part = {
-        part: 'Confirmation',
+        part: 'Confirmation Message',
         entry: null,
         confirmationAnswer: answer,
         format: null,
         taskGroupId: null,
         resourceUid: null,
         dividerPanel: null,
-        noticeDismissKey: null,
+        notificationDismissKey: null,
       } as unknown as ScreenPart
       send(pointer('down', 700, 20))
       send(pointer('up', 700, 20))

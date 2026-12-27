@@ -88,11 +88,11 @@ const pressHeader = async (page: Page, icon: string): Promise<void> => {
   await pressAt(page, `[data-icon="${icon}"]`)
 }
 
-const notices = (page: Page): Promise<string> =>
+const notifications = (page: Page): Promise<string> =>
   page.evaluate(() => Array.from(document.querySelectorAll('[data-role="Notification Area"]')).map((one) => one.textContent ?? '').join(' | '))
 
 const toldReason = async (page: Page, id: string): Promise<boolean> => {
-  const said = await notices(page)
+  const said = await notifications(page)
   return reasonWords(id).some((words) => said.includes(words))
 }
 

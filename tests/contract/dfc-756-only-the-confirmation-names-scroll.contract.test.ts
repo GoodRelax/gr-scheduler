@@ -52,7 +52,7 @@ const VIEW = {
   propertiesPanel: null,
   commandPalette: null,
   openModal: null,
-  notices: [],
+  notifications: [],
   confirmation: ASKED,
   tooltips: [],
 } as unknown as ScreenView

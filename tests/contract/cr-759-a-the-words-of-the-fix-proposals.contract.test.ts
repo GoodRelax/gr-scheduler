@@ -1,4 +1,4 @@
-// CR-759 spec-only cases: the words of the fix proposals -- tab words, FM-1 / FM-3 headings, the count, the footer entries, the notices -- in ja and en
+// CR-759 spec-only cases: the words of the fix proposals -- tab words, FM-1 / FM-3 headings, the count, the footer entries, the notifications -- in ja and en
 
 import { describe, expect, it } from 'vitest'
 
@@ -94,10 +94,10 @@ describe.each(LANGUAGES)('RW-11 / RW-12 / RW-14 / RW-17 / T-374 -- the words the
     expect(stage.window()!.textContent).toContain(filled(fixWord('humanCounter', language), { k: 0, m }))
   })
 
-  it('after a fix the band reads fixedNotice with the number of rows the bundle mended', async () => {
+  it('after a fix the band reads fixedTelling with the number of rows the bundle mended', async () => {
     const stage = await fixedOnce(language)
-    expect(footerOf(stage).textContent).toContain(filled(fixWord('fixedNotice', language), { n: 1 }))
+    expect(footerOf(stage).textContent).toContain(filled(fixWord('fixedTelling', language), { n: 1 }))
   })
 
-  it.todo('a refused bundle reads refusedNotice: no document in reach has a bundle a command refuses (DFC-730 -- GP-1 is not enforced on the write path)')
+  it.todo('a refused bundle reads refusedTelling: no document in reach has a bundle a command refuses (DFC-730 -- GP-1 is not enforced on the write path)')
 })

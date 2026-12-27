@@ -54,7 +54,7 @@ const OPEN_ALL_NOT_OUTERMOST =
   '`GRS` は、焦点が `Tab` で進む順を、頭の並びの左から右とすること。`GRS` は、`HF-10` の「配下を展開」を並びのいちばん外へ置かないこと。'
 
 // Spec: FR-016, GA-7
-const FADE_FROM_POINTER = '`GRS` は、スロープの日数をポインターの位置から求めること。'
+const SLOPE_FROM_POINTER = '`GRS` は、スロープの日数をポインターの位置から求めること。'
 
 const CLAUSES = [
   FONT_SIZE_STEP_FIELD,
@@ -70,7 +70,7 @@ const CLAUSES = [
   NO_WARNING_WORDS,
   FIELD_SCROLLS_LIKE_THE_ENTRANCE,
   OPEN_ALL_NOT_OUTERMOST,
-  FADE_FROM_POINTER,
+  SLOPE_FROM_POINTER,
 ]
 
 const ERP = 'sample-large-erp-program.en.xml'
@@ -529,12 +529,12 @@ test(`HF-10: ${OPEN_ALL_NOT_OUTERMOST}`, async ({ page }) => {
 })
 
 // Spec: IMPS-1585
-test(`FR-016: ${FADE_FROM_POINTER}`, async ({ page }) => {
+test(`FR-016: ${SLOPE_FROM_POINTER}`, async ({ page }) => {
   await launch(page)
   await enableAgentApi(page)
   const documentBefore = await readDocument(page)
   const task = documentBefore.scheduleData.tasks.find((one) => one['milestone'] === false && one['parentTaskUid'] !== undefined && one['grs']?.['finishSlopeCalendarDays'] === undefined)
-  expect(task, 'precondition: a task with a period and no fade-out').toBeDefined()
+  expect(task, 'precondition: a task with a period and no finish-slope').toBeDefined()
   const uid = Number(task!['uid'])
   const plan = await boxOf(page, `[data-figure="task-${uid}-plan"]`)
   await page.mouse.click(plan.x + plan.w / 2, plan.y + plan.h / 2)
@@ -542,14 +542,14 @@ test(`FR-016: ${FADE_FROM_POINTER}`, async ({ page }) => {
   const handleAt = async (): Promise<{ x: number; y: number }> => {
     const handles = await page.evaluate(
       (uid) =>
-        [...document.querySelectorAll(`[data-figure="task-${uid}-fade-handle"]`)].map((e) => {
+        [...document.querySelectorAll(`[data-figure="task-${uid}-slope-handle"]`)].map((e) => {
           const r = e.getBoundingClientRect()
           return { x: r.x + r.width / 2, y: r.y + r.height / 2 }
         }),
       uid,
     )
-    expect(handles.length, 'precondition: the selected task shows its fade grab points').toBe(2)
-    // Why: GA-8 stands on point 2 of table T-012a, the bottom edge of the plan, so the lower handle is the fade-out one.
+    expect(handles.length, 'precondition: the selected task shows its slope grab points').toBe(2)
+    // Why: GA-8 stands on point 2 of table T-012a, the bottom edge of the plan, so the lower handle is the finish-slope one.
     return handles.reduce((low, one) => (one.y > low.y ? one : low))
   }
   const ticks = await page.evaluate(() =>
@@ -571,7 +571,7 @@ test(`FR-016: ${FADE_FROM_POINTER}`, async ({ page }) => {
       ({ x, y }) => document.elementsFromPoint(x, y).map((e) => e.getAttribute('data-role')).filter((role) => role === 'Command Palette' || role === 'Properties Panel'),
       handle,
     )
-    expect(covering, 'precondition: no panel covers the fade-out grab point').toEqual([])
+    expect(covering, 'precondition: no panel covers the finish-slope grab point').toEqual([])
     // Step: the press lands off the handle center; the pointer position alone decides the count
     await page.mouse.move(handle.x - 1, handle.y - 1)
     await page.mouse.down()

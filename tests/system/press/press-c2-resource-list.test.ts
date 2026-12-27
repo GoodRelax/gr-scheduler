@@ -216,8 +216,8 @@ test('DFC-2320: filtering Assigned Task Count to 0, selecting all and deleting r
   const listed = await columnWords(RL, 'RQ-2')
   await pressSelector(`${RL} [data-icon="IC-63"]`)
   await pressSelector(`${RL} [data-icon="IC-66"]`)
-  if ((await page.locator('[data-role="Confirmation"] [data-confirmation-answer="proceed"]').count()) > 0) {
-    await page.click('[data-role="Confirmation"] [data-confirmation-answer="proceed"]')
+  if ((await page.locator('[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]').count()) > 0) {
+    await page.click('[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]')
     await settle(page)
   }
   const after = (await readDocument()).scheduleData.resources ?? []
@@ -289,8 +289,8 @@ test('DFC-2327: each table filters by its own Visibility; the product is drawn, 
     type: 'measured',
     description: `resource "${name}" (${count} tasks): bar "${bandResource}", red eye ${String(redAfterResource.eye)} palette ${String(redAfterResource.palette)} IC-117 ${String(redAfterResource.search)}; search word listed ${byWord.length} (${ofResource.length} of the resource), ${dropped} unchecked: bar "${bandBoth}", drawn ${drawnBoth.length}, strays ${strays.length}; after closing the list: bar "${bandAfterClose}", IC-62 red ${String(redAfterClose.palette)}, search eye red ${String(redAfterClose.search)}; after the bar entry: bar ${bandAfterOff}, search eye red ${String(redAfterOff)}`,
   })
-  const bar1 = wordOf('searchPanel', 'scheduleFilterBar').ja
-  const sep = wordOf('searchPanel', 'tableNameSeparator').ja
+  const bar1 = wordOf('searchWindow', 'scheduleFilterBar').ja
+  const sep = wordOf('searchWindow', 'tableNameSeparator').ja
   const listName = wordOf('surfaces', 'Resource List').ja
   const searchName = wordOf('surfaces', 'Search Window').ja
   expect(bandResource).toContain(bar1.replace('{tables}', listName).replace('{total}', String(total)).replace('{shown}', String(count)))
@@ -310,7 +310,7 @@ const readTaskCount = async (): Promise<number | null> => {
 
 // Spec: WB-11, RO-6, SV-2, SV-14, UZ-6
 test('DFC-2416: a press anywhere brings a table window to the front; Ctrl+F raises the search window; Esc closes the next front one', async () => {
-  // Why: DFC-2327 enabled the Agent API, so the reload restores it with RS-105 (S-99b), and Esc takes a notice first (IN-4).
+  // Why: DFC-2327 enabled the Agent API, so the reload restores it with RS-105 (S-99b), and Esc takes a notification first (IN-4).
   await page.evaluate(() => localStorage.clear())
   await launch(page)
   await openResourceList()

@@ -478,7 +478,7 @@ describe('IN-4 of table T-028 -- Esc consumes one level per press', () => {
     loop.receiveInput(key('F1'))
     pane.runAnimationFrames()
 
-    expect(screen.last().helpModal ?? null).not.toBeNull()
+    expect(screen.last().helpWindow ?? null).not.toBeNull()
   })
 
   it('IN-4 (MUST): the first Esc interrupts the drag and leaves the normal help open', () => {
@@ -496,13 +496,13 @@ describe('IN-4 of table T-028 -- Esc consumes one level per press', () => {
     pane.runAnimationFrames()
 
     expect(
-      screen.last().helpModal ?? null,
+      screen.last().helpWindow ?? null,
       'IN-4 consumes one level per press, so the help opened before the drag must still stand',
     ).not.toBeNull()
     expect(loop.isBrowserDefaultStopped(key('Esc'))).toBe(true)
     loop.receiveInput(key('Esc'))
     pane.runAnimationFrames()
-    expect(screen.last().helpModal ?? null).toBeNull()
+    expect(screen.last().helpWindow ?? null).toBeNull()
   })
 
   it('IN-4a (MUST): the surface alone is one level -- the Esc after it goes to the browser', () => {
@@ -580,7 +580,7 @@ describe('CS-2 of table T-066 -- the gesture is about the press, not about the r
     const loop = frameLoop(pane.surface, twoTaskGroupDocument(), SCREEN, screen.wiring)
 
     // Step: press on IC-7 (S-99e), the entry SK-14 shares.
-    screen.drawAt({ part: 'App Header', entry: 'IC-7', format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, noticeDismissKey: null })
+    screen.drawAt({ part: 'App Header', entry: 'IC-7', format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, notificationDismissKey: null })
     loop.receiveInput(pointer('down', 500, 20))
     // Step: redraw the surface with no entry under the pointer, then release.
     screen.drawAt(null)
@@ -601,7 +601,7 @@ describe('CS-2 of table T-066 -- the gesture is about the press, not about the r
 
     screen.drawAt(null)
     loop.receiveInput(pointer('down', 500, 20))
-    screen.drawAt({ part: 'App Header', entry: 'IC-7', format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, noticeDismissKey: null })
+    screen.drawAt({ part: 'App Header', entry: 'IC-7', format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, notificationDismissKey: null })
     loop.receiveInput(pointer('move', 520, 24))
     loop.receiveInput(pointer('up', 520, 24))
     pane.runAnimationFrames()
@@ -704,7 +704,7 @@ describe('GR-19 of table T-023d -- a drag on the band moves the `Command Palette
 
   // Spec: CS-2
   const aimAtTheBand = (screen: ScreenPane): void => {
-    screen.drawAt({ part: U_26_PART, entry: T_109_GRAB_BAND, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, noticeDismissKey: null })
+    screen.drawAt({ part: U_26_PART, entry: T_109_GRAB_BAND, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, notificationDismissKey: null })
   }
 
   // Spec: IMPS-1802, IMPS-1811

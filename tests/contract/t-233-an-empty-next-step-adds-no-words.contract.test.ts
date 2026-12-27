@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 
 import displayWords from '../../src/adapter/screen-renderer/display-words.json'
-import { reasonSurfaceWords } from '../../src/adapter/screen-renderer/notices'
+import { reasonSurfaceWords } from '../../src/adapter/screen-renderer/notifications'
 
 const LANGUAGES = ['ja', 'en'] as const
 const UNLISTED_ROW = 'RS-15'

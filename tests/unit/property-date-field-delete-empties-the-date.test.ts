@@ -106,7 +106,7 @@ const viewWith = (panel: PropertiesPanel): ScreenView => ({
   propertiesPanel: panel,
   commandPalette: null,
   openModal: null,
-  notices: [],
+  notifications: [],
   confirmation: null,
   tooltips: [],
 })

@@ -96,7 +96,7 @@ export function commandFromKey(input: KeyInput, context: InputContext): Translat
   }
 
   if (plain && key === KEY.enter) {
-    if (context.isNoticeStanding === true) return acted({ kind: 'dismissNotice' })
+    if (context.isNotificationStanding === true) return acted({ kind: 'dismissStandingNotification' })
     if (context.isTextEntryUnsettled) return acted({ kind: 'settleTextEntry' })
     // Why: same kind as the settle stage; only the shell knows whether its commit settled anything.
     if (context.isPropertiesPanelShowing === true) return acted({ kind: 'settleTextEntry' })
@@ -227,11 +227,11 @@ export function escapeContextOf(context: InputContext): EscapeContext {
   const resourceList = context.resourceList ?? null
   const holidaySettings = context.holidaySettings ?? null
   return {
-    isNoticeStanding: context.isNoticeStanding === true,
+    isNotificationStanding: context.isNotificationStanding === true,
     isTextEntryUnsettled: isTextEntryRungOf(context),
     isSurfaceOpen: context.screen.currentOpenSurfaceState.kind === 'open',
     isDragInProgress: context.pressed !== null,
-    isSearchPanelStanding: isWindowStandingIn(context.screen, 'currentSearchPanelDisplayState'),
+    isSearchWindowStanding: isWindowStandingIn(context.screen, 'currentSearchWindowDisplayState'),
     isHelpStanding: isWindowStandingIn(context.screen, 'currentHelpDisplayState'),
     isDelayDiagnosisReportStanding: report !== null && report.shown !== 'minimized',
     focusedWindow: context.focusedWindow ?? null,

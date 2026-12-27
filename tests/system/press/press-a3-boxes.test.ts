@@ -72,7 +72,7 @@ const tipOf = async (): Promise<Point> => {
 const fresh = async (): Promise<{ group: string; uid: number }> => {
   await page.keyboard.press('Escape')
   await press(page, 'IC-98')
-  if ((await page.locator('[data-role="Confirmation"]').count()) > 0) await answerConfirmation(page, 'proceed')
+  if ((await page.locator('[data-role="Confirmation Message"]').count()) > 0) await answerConfirmation(page, 'proceed')
   let group = String((await readDocument(page)).scheduleData.taskGroups[0]?.['id'] ?? '')
   if (group === '') {
     group = 'a3b00000-0000-4000-8000-000000000001'
@@ -216,7 +216,7 @@ test('DFC-2912: a highlight box dragged within its task group by less than half 
   const afterTip = JSON.stringify((await readDocument(page)).scheduleData)
   const unsavedAfterTip = await wouldWarn()
   const told = await page.evaluate(() => Array.from(document.querySelectorAll('[data-role="Notification Area"]')).map((one) => (one.textContent ?? '').trim()).join(' | '))
-  test.info().annotations.push({ type: 'measured', description: `saved: unsaved ${saved}; box frame dragged 10 px right and a little down: scheduleData ${afterBox === start ? 'unchanged' : 'changed'}, unsaved ${unsavedAfterBox}; tip dragged out and back: ${afterTip === start ? 'unchanged' : 'changed'}, unsaved ${unsavedAfterTip}; notices "${told}"` })
+  test.info().annotations.push({ type: 'measured', description: `saved: unsaved ${saved}; box frame dragged 10 px right and a little down: scheduleData ${afterBox === start ? 'unchanged' : 'changed'}, unsaved ${unsavedAfterBox}; tip dragged out and back: ${afterTip === start ? 'unchanged' : 'changed'}, unsaved ${unsavedAfterTip}; notifications "${told}"` })
   expect(saved, 'premise: nothing unsaved after saving').toBe(false)
   expect(afterBox, 'the unmoved box writes nothing').toBe(start)
   expect(unsavedAfterBox, 'FR-100: nothing is unsaved').toBe(false)

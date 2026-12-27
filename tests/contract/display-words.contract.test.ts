@@ -45,10 +45,10 @@ import { OPENED_RESOURCE_LIST } from '../../src/adapter/screen-renderer/resource
 import { OPENED_HOLIDAY_SETTINGS } from '../../src/adapter/screen-renderer/holiday-settings'
 import {
   emptyScreenSession,
-  emptySearchPanelSession,
+  emptySearchWindowSession,
   type ScreenSession,
   type ScreenValues,
-  type SearchPanelSession,
+  type SearchWindowSession,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { readStateMachineView } from './state-machine-manuscript'
 
@@ -100,7 +100,7 @@ const KEY_FIELD: Readonly<Record<string, string>> = {
   settings: 'specTableRowId',
   paletteGroups: 'firstRow',
   surfaces: 'name',
-  notices: 'specTableRowId',
+  notifications: 'specTableRowId',
   shortcuts: 'specTableRowId',
   helpHeadings: 'block',
   // Why: this keys the help's two license words (FR-069) by the part they fill.
@@ -114,8 +114,8 @@ const KEY_FIELD: Readonly<Record<string, string>> = {
   invariants: 'specTableRowId',
   questions: 'specTableRowId',
   confirmation: 'answer',
-  noticeDismiss: 'answer',
-  noticeMarks: 'specTableRowId',
+  notificationDismiss: 'answer',
+  notificationMarks: 'specTableRowId',
   confirmationMarks: 'mark',
   // Why: fileStatus is keyed by the state before the first write, which no table numbers (FR-101);
   // exportFormats by its row of T-024, as FR-038 bars the format column from the screen.
@@ -183,7 +183,7 @@ const KEY_FIELD: Readonly<Record<string, string>> = {
   // of T-019a, and the panel's own words (SV-7's blank item, SQ-1's no-name word) by part.
   searchColumns: 'specTableRowId',
   progressStatuses: 'specTableRowId',
-  searchPanel: 'part',
+  searchWindow: 'part',
   // Why: this keys the two values of the Task Type column (SQ-14, DT-9, FM-9) by the part they name, task or milestone.
   taskTypes: 'part',
   // Why: this keys the pieces of the place RS-112 and RS-113 name (IMPS-2110) by the part they fill.
@@ -274,7 +274,7 @@ const T234 = specTable('T-234').rows.map((row) => ({
 const T220 = specTable('T-220').rows.map((row) => row.id)
 
 const T220_SHARING: Readonly<Record<string, string>> = (
-  JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'notice-reasons.json'), 'utf8')) as {
+  JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'notification-reasons.json'), 'utf8')) as {
     readonly invariantRefusals: { readonly wordsOf?: Record<string, string> }
   }
 ).invariantRefusals.wordsOf ?? {}
@@ -443,7 +443,7 @@ const SESSION: ScreenViewReadings = {
   themeHue: themeHueDegreesOf(SETTINGS),
   selectedTaskGroupIds: [],
   selectedResourceUids: [],
-  notices: [],
+  notifications: [],
   confirmation: null,
   taskGroupBoxes: [],
   // Why: a whole of zero is everything fits, the lane-long grip SC-4 draws; no case asks it of GR-21.
@@ -595,15 +595,15 @@ const NO_SEARCH_VIEW: SearchTableViewSetting = { isScheduleFilteredByChecks: fal
 
 const searchFrame = (
   shown: 'normal' | 'maximized' | 'minimized',
-  panel: Partial<SearchPanelSession>,
+  panel: Partial<SearchWindowSession>,
   view: Partial<SearchTableViewSetting> = {},
 ): Frame =>
   frameWith({
     settings: { ...SETTINGS, tableWindows: { ...SETTINGS.tableWindows, searchWindow: { ...NO_SEARCH_VIEW, ...view } } },
     schedule: SCHEDULE_TO_SEARCH,
     selection: emptySelection(),
-    root: rootWith({ currentSearchPanelDisplayState: { kind: 'shown', child: { kind: shown } } }),
-    readings: sessionWith({ searchPanel: { ...emptySearchPanelSession, ...panel } }),
+    root: rootWith({ currentSearchWindowDisplayState: { kind: 'shown', child: { kind: shown } } }),
+    readings: sessionWith({ searchWindow: { ...emptySearchWindowSession, ...panel } }),
   })
 
 const ASSIGNEE_COLUMN = 'SQ-2'
@@ -719,7 +719,7 @@ const resourceListShown = (shown: 'normal' | 'maximized', isChosen: boolean): Fr
 }
 
 type TableWindowView =
-  | NonNullable<ScreenView['searchPanel']>
+  | NonNullable<ScreenView['searchWindow']>
   | NonNullable<ScreenView['delayDiagnosisReport']>
   | NonNullable<ScreenView['resourceList']>
 
@@ -773,16 +773,16 @@ const SCENE_OF_WINDOW: ReadonlyMap<string, SurfaceScene> = new Map([
     HELP_SURFACE,
     {
       frame: (specTableRowId) => (specTableRowId === RESTORE_ENTRY ? HELP_MAXIMIZED : HELP_SHOWN),
-      heading: (view) => view.helpModal?.heading,
-      entries: (view) => view.helpModal?.commands,
+      heading: (view) => view.helpWindow?.heading,
+      entries: (view) => view.helpWindow?.commands,
     },
   ],
   [
     'Search Window',
     {
       frame: (specTableRowId) => (specTableRowId === RESTORE_ENTRY ? SEARCH_MAXIMIZED : SEARCH_TASKS_CHECKED),
-      heading: (view) => view.searchPanel?.heading,
-      entries: (view) => tableWindowEntries(view.searchPanel),
+      heading: (view) => view.searchWindow?.heading,
+      entries: (view) => tableWindowEntries(view.searchWindow),
     },
   ],
   [
@@ -1422,7 +1422,7 @@ for (const entry of GENERATED['settings'] ?? []) {
 // Why: one place per row, so a row whose word nobody wrote reports as reaching nowhere; read by
 // row, since FR-036's order is held elsewhere.
 const helpEntryText = (view: ScreenView, specTableRowId: string): string | undefined => {
-  const entries: readonly HelpEntry[] | undefined = view.helpModal?.entries
+  const entries: readonly HelpEntry[] | undefined = view.helpWindow?.entries
   return entries?.find((entry) => entry.row === specTableRowId)?.text
 }
 
@@ -1460,7 +1460,7 @@ for (const entry of GENERATED['keyNotation'] ?? []) {
     what: `the ${part} word of the keys on the help item ${cut.row}`,
     frame: HELP_SHOWN,
     read: (view) => {
-      const keys = view.helpModal?.entries.find((one) => one.kind === 'item' && one.row === cut.row)?.keys
+      const keys = view.helpWindow?.entries.find((one) => one.kind === 'item' && one.row === cut.row)?.keys
       if (keys === undefined || keys === null || !keys.startsWith(cut.before) || !keys.endsWith(cut.after)) return undefined
       return keys.slice(cut.before.length, keys.length - cut.after.length)
     },
@@ -1479,7 +1479,7 @@ for (const entry of GENERATED['helpHeadings'] ?? []) {
     unit: 'UF-66',
     what: `the heading of the help block ${block}`,
     frame: HELP_SHOWN,
-    read: (view) => view.helpModal?.entries.find((one) => one.kind === 'heading' && one.row === block)?.text,
+    read: (view) => view.helpWindow?.entries.find((one) => one.kind === 'heading' && one.row === block)?.text,
   })
 }
 
@@ -1499,9 +1499,9 @@ for (const entry of GENERATED['helpBlockNotes'] ?? []) {
 // Spec: FR-036
 // Why: two links stand above the basics block (download, about) and one on the IC-20 item (agentApi).
 const HELP_LINK_READS: Readonly<Record<string, (view: ScreenView) => string | undefined>> = {
-  download: (view) => view.helpModal?.downloadLink.words,
-  about: (view) => view.helpModal?.aboutLink.words,
-  agentApi: (view) => view.helpModal?.entries.find((one) => one.row === 'IC-20')?.link?.words,
+  download: (view) => view.helpWindow?.downloadLink.words,
+  about: (view) => view.helpWindow?.aboutLink.words,
+  agentApi: (view) => view.helpWindow?.entries.find((one) => one.row === 'IC-20')?.link?.words,
 }
 for (const entry of GENERATED['helpLinks'] ?? []) {
   const link = keyOf('helpLinks', entry)
@@ -1557,7 +1557,7 @@ for (const entry of GENERATED['invariants'] ?? []) {
   drop(
     'invariants',
     keyOf('invariants', entry),
-    'its place is a member of UF-67 (notices.ts); a telling per row of table T-220 is raised for the whole-view reading instead',
+    'its place is a member of UF-67 (notifications.ts); a telling per row of table T-220 is raised for the whole-view reading instead',
   )
 }
 
@@ -1618,12 +1618,12 @@ for (const entry of GENERATED['arms'] ?? []) {
   })
 }
 
-for (const section of ['notices', 'reasons', 'questions', 'confirmation', 'noticeDismiss', 'noticeMarks', 'confirmationMarks', 'parentTaskChoice']) {
+for (const section of ['notifications', 'reasons', 'questions', 'confirmation', 'notificationDismiss', 'notificationMarks', 'confirmationMarks', 'parentTaskChoice']) {
   for (const entry of GENERATED[section] ?? []) {
     drop(
       section,
       keyOf(section, entry),
-      'its place is UF-67 (notices.ts), which this file may not read, so no member is named for it -- ' +
+      'its place is UF-67 (notifications.ts), which this file may not read, so no member is named for it -- ' +
         'the acceptance group holds its word against the whole of what PI-37 hands out instead',
     )
   }
@@ -1758,7 +1758,7 @@ for (const entry of GENERATED['helpLegal'] ?? []) {
     what: `the help's license word ${part}`,
     frame: value === undefined ? HELP_SHOWN : HELP_SHOWN_ON_A_BUILT_PAGE,
     read: (view) => {
-      const shown = view.helpModal?.helpLegal[part]
+      const shown = view.helpWindow?.helpLegal[part]
       return value === undefined ? shown : shown?.split(value).join('{version}')
     },
   })
@@ -1787,7 +1787,7 @@ for (const entry of GENERATED['differenceReview'] ?? []) {
   drop(
     'differenceReview',
     keyOf('differenceReview', entry),
-    'its place is the separate-task note of the Difference Review (MG-10, U-61), which needs merge candidates no frame here builds',
+    'its place is the separate-task note of the Difference Review Dialog (MG-10, U-61), which needs merge candidates no frame here builds',
   )
 }
 
@@ -2145,7 +2145,7 @@ for (const entry of GENERATED['wholeScheduleShiftField'] ?? []) {
 // Why: the heading line, the group names and the words the default settings of the frame show.
 const readOnlyGroupNameOf = (view: ScreenView, key: string): string | undefined =>
   view.propertiesPanel?.fields.find((field) => field.readOnlyGroup?.key === key)?.readOnlyGroup?.name
-const SEARCH_VIEW_ROW = (key: string): string => `tableViews.searchPanel.${key}`
+const SEARCH_VIEW_ROW = (key: string): string => `tableViews.searchWindow.${key}`
 const READ_ONLY_SETTINGS_READS: Readonly<Record<string, (view: ScreenView) => string | undefined>> = {
   heading: (view) => view.propertiesPanel?.readOnlyHeading,
   groupShowHide: (view) => readOnlyGroupNameOf(view, 'groupShowHide'),
@@ -2321,7 +2321,7 @@ for (const entry of GENERATED['colorField'] ?? []) {
 
 // Spec: SQ-1, SQ-5
 const searchCellOf = (view: ScreenView, taskUid: number, column: string): string | undefined => {
-  const panel = view.searchPanel
+  const panel = view.searchWindow
   const at = panel?.columns.findIndex((one) => one.column === column) ?? -1
   const row = panel?.rows.find((one) => one.target.kind === 'task' && one.target.taskUid === taskUid)
   return at < 0 ? undefined : row?.cells[at]
@@ -2336,7 +2336,7 @@ for (const entry of GENERATED['searchColumns'] ?? []) {
     unit: 'UF-180',
     what: `the heading of column ${column} of table T-331 on the Search Window's table`,
     frame: COMMENT_BOX_COLUMNS.has(column) ? SEARCH_COMMENT_BOXES_SHOWN : SEARCH_TASKS_SHOWN,
-    read: (view) => view.searchPanel?.columns.find((one) => one.column === column)?.heading,
+    read: (view) => view.searchWindow?.columns.find((one) => one.column === column)?.heading,
   })
 }
 
@@ -2393,19 +2393,19 @@ for (const entry of GENERATED['taskTypes'] ?? []) {
 }
 
 // Spec: IMPS-2110, RS-112, RS-113
-// Why: the pieces reach the screen only inside a refused opening's notice, which no frame here raises; the CR-920 C1 test reads them there.
+// Why: the pieces reach the screen only inside a refused opening's notification, which no frame here raises; the CR-920 C1 test reads them there.
 for (const entry of GENERATED['datePlaces'] ?? []) {
   drop('datePlaces', keyOf('datePlaces', entry), 'composed into {place} of RS-112 from the readings of a converting opening')
 }
 
 // Spec: SV-7, SV-13, SQ-1
-const SEARCH_PANEL_READS: Readonly<
+const SEARCH_WINDOW_READS: Readonly<
   Record<string, { readonly frame: Frame; readonly read: (view: ScreenView) => string | undefined }>
 > = {
   blank: {
     frame: SEARCH_TASKS_SHOWN,
     read: (view) => {
-      const menu = view.searchPanel?.filterMenu
+      const menu = view.searchWindow?.filterMenu
       return menu?.kind === 'values' ? menu.values.find((one) => one.value === '')?.label : undefined
     },
   },
@@ -2415,19 +2415,19 @@ const SEARCH_PANEL_READS: Readonly<
   },
   restore: {
     frame: SEARCH_MAXIMIZED,
-    read: (view) => labelIn(view.searchPanel?.titleEntries, MAXIMIZE_ENTRY),
+    read: (view) => labelIn(view.searchWindow?.titleEntries, MAXIMIZE_ENTRY),
   },
   nothingHidden: {
     frame: SEARCH_EVERY_TASK_CHECKED,
-    read: (view) => view.searchPanel?.entryRefusals?.find((one) => one.icon === 'IC-143')?.reason,
+    read: (view) => view.searchWindow?.entryRefusals?.find((one) => one.icon === 'IC-143')?.reason,
   },
   nothingChecked: {
     frame: SEARCH_TASKS_SHOWN,
-    read: (view) => view.searchPanel?.entryRefusals?.find((one) => one.icon === 'IC-143')?.reason,
+    read: (view) => view.searchWindow?.entryRefusals?.find((one) => one.icon === 'IC-143')?.reason,
   },
   scheduleFilterBar: {
     frame: SEARCH_SCHEDULE_FILTERED,
-    read: (view) => countSlotsOf(view.scheduleFilterBar?.text, view.searchPanel?.heading),
+    read: (view) => countSlotsOf(view.scheduleFilterBar?.text, view.searchWindow?.heading),
   },
   scheduleFilterOff: {
     frame: SEARCH_SCHEDULE_FILTERED,
@@ -2435,24 +2435,24 @@ const SEARCH_PANEL_READS: Readonly<
   },
 }
 
-for (const entry of GENERATED['searchPanel'] ?? []) {
-  const part = keyOf('searchPanel', entry)
-  const reading = SEARCH_PANEL_READS[part]
+for (const entry of GENERATED['searchWindow'] ?? []) {
+  const part = keyOf('searchWindow', entry)
+  const reading = SEARCH_WINDOW_READS[part]
   if (part === 'tableNameSeparator') {
-    drop('searchPanel', part, 'the joining word stands only inside the {tables} slot of the band (TV-11), and a cell-naming word holds no slot to put it in')
+    drop('searchWindow', part, 'the joining word stands only inside the {tables} slot of the band (TV-11), and a cell-naming word holds no slot to put it in')
     continue
   }
   // Why: the Visibility column has no value list, so no frame prints these two words any more; the Agent API's table cells (AM-28) still carry them.
   if (part === 'showValue' || part === 'hideValue') {
-    drop('searchPanel', part, 'the Visibility column holds no value list (SV-7, CR-798); only the table cells the Agent API reads (AM-28) print this word')
+    drop('searchWindow', part, 'the Visibility column holds no value list (SV-7, CR-798); only the table cells the Agent API reads (AM-28) print this word')
     continue
   }
   if (reading === undefined) {
-    drop('searchPanel', part, 'no requirement of FR-151 names where this part of the Search Window is printed')
+    drop('searchWindow', part, 'no requirement of FR-151 names where this part of the Search Window is printed')
     continue
   }
   place({
-    section: 'searchPanel',
+    section: 'searchWindow',
     key: part,
     field: 'text',
     unit: 'UF-180',
@@ -2544,7 +2544,7 @@ const PARENT_TASK_CHOICE = (isArmed: boolean): Frame =>
   frameWith({ readings: sessionWith({ parentTaskChoice: { at: { x: 40, y: 40 }, isArmed } }) })
 
 const TELLING = (manner: string, reason: string): Frame =>
-  frameWith({ readings: sessionWith({ notices: [{ manner, reason, affectedCount: null }] }) })
+  frameWith({ readings: sessionWith({ notifications: [{ manner, reason, affectedCount: null }] }) })
 
 // Why: one frame is counted once however many places stand on it, by identity: the acceptance
 // sweep costs words x frames, and two lookalike frames are both still built.
@@ -2679,7 +2679,7 @@ const keyNotationFramesShowing = (
   language: string,
 ): readonly { readonly what: string; readonly frame: Frame }[] =>
   FRAMES.filter((one) =>
-    (viewOf(screenViewFromRegions, one.frame, language).helpModal?.entries ?? []).some(
+    (viewOf(screenViewFromRegions, one.frame, language).helpWindow?.entries ?? []).some(
       (entry) => entry.keys !== null && entry.keys.includes(word),
     ),
   )
@@ -2756,7 +2756,7 @@ const propertyFieldFramesShowing = (
 
 // Spec: TV-11
 // Why: the band fills {total} and {shown} with counts, so the word is matched with its slots open.
-const COUNT_SLOTTED_SEARCH_PANEL_PARTS: ReadonlySet<string> = new Set(['scheduleFilterBar'])
+const COUNT_SLOTTED_SEARCH_WINDOW_PARTS: ReadonlySet<string> = new Set(['scheduleFilterBar'])
 const countSlottedFramesShowing = (
   word: string,
   language: string,
@@ -3135,7 +3135,7 @@ describe('CR-194 section 5 / PND-160 -- fill one word of the manuscript and it r
                 ? propertyFieldFramesShowing(cell.word, cell.language)
                 : cell.section === 'colorField' && cell.key === 'customValue'
                 ? customValueFramesShowing(cell.word, cell.language)
-                : cell.section === 'searchPanel' && COUNT_SLOTTED_SEARCH_PANEL_PARTS.has(cell.key)
+                : cell.section === 'searchWindow' && COUNT_SLOTTED_SEARCH_WINDOW_PARTS.has(cell.key)
                 ? countSlottedFramesShowing(cell.word, cell.language)
                 : cell.section === 'settings' && NUMBERED_SETTINGS_ROWS.has(cell.key)
                 ? framesShowing(`${printed}${FIRST_ROW_NUMBER}`, cell.language)

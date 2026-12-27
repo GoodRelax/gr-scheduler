@@ -175,7 +175,7 @@ const READ_ONLY_GROUPS: readonly ReadOnlyGroupRows[] = [
   // Why: the ruler's font size and band height are derived from the font size step, not stored (JDG-3294),
   // so RN-5 keeps only the stack direction; a row read from an absent key would print NaN.
   { group: 'groupRulerAndStack', rows: [shaped('stack')('stackDirection', 'taskPlacementDirection')] },
-  { group: 'groupTableViews', section: 'Search Window', rows: tableViewRows('searchPanel', 'searchWindow', [shownTasks('searchWindow')]) },
+  { group: 'groupTableViews', section: 'Search Window', rows: tableViewRows('searchWindow', 'searchWindow', [shownTasks('searchWindow')]) },
   {
     group: 'groupTableViews',
     section: iconRoster.uiPartNames['U-49'],

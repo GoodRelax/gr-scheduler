@@ -297,7 +297,7 @@ function takeEntry(loop: FrameLoop, screen: ScreenPane, surface: string, entry: 
     taskGroupId: null,
     resourceUid: null,
     dividerPanel: null,
-    noticeDismissKey: null,
+    notificationDismissKey: null,
   } as unknown as ScreenPart)
   loop.receiveInput(pointer('down', 500, 300))
   loop.receiveInput(pointer('up', 500, 300))
@@ -312,7 +312,7 @@ function answerQuestion(loop: FrameLoop, screen: ScreenPane, answer: string): vo
     taskGroupId: null,
     resourceUid: null,
     dividerPanel: null,
-    noticeDismissKey: null,
+    notificationDismissKey: null,
     confirmationAnswer: answer,
   } as unknown as ScreenPart)
   loop.receiveInput(pointer('down', 500, 300))
@@ -413,7 +413,7 @@ describe('FR-023 -- a Task with an unusable date is dropped, and the rest lands'
 })
 
 describe('FR-023 (MUST) -- the dropped names are told, by name and never by count', () => {
-  it('⭐⭐ U-62 (Import Report) carries both dropped names, in the file’s own order', async () => {
+  it('⭐⭐ U-62 (Import Report Dialog) carries both dropped names, in the file’s own order', async () => {
     const { screen } = await replacedWith(there())
 
     const modal = screen.last().openModal as any
@@ -453,7 +453,7 @@ describe('FR-023 (MUST) -- the dropped names are told, by name and never by coun
     ).toEqual(['BadDateTask', 'BadTaskChild'])
   })
 
-  it('control: an import with nothing to drop raises no Import Report at all', async () => {
+  it('control: an import with nothing to drop raises no Import Report Dialog at all', async () => {
     const clean = documentWith(THERE_TASK_GROUP, 'Clean', [task({ uid: 21, name: 'CleanTask' })])
     const { screen } = await replacedWith(clean)
 

@@ -56,8 +56,8 @@ const OVERWRITE = 'overwriteOpenedFile'
 const WRITE_CHOSEN = 'writeChosenFile'
 
 const reasonsOf = (view: ScreenView): readonly string[] =>
-  view.notices.flatMap((one) => one.raisedNotices.map((two) => two.reason))
-const shownTexts = (view: ScreenView): readonly string[] => view.notices.map((one) => one.text)
+  view.notifications.flatMap((one) => one.raisedNotifications.map((two) => two.reason))
+const shownTexts = (view: ScreenView): readonly string[] => view.notifications.map((one) => one.text)
 
 function rejectFrom(...methods: string[]): void {
   control.rejecting.clear()
@@ -84,7 +84,7 @@ describe('DFC-550 -- the manuscript these cases are driven by', () => {
     expect(DESIGN).toContain(IF_3_TELLS)
   })
 
-  it.each([READ_FAILED, WRITE_FAILED])('table T-233 holds %s as an NT-3a notice that is shown, sourced from IF-3', (id) => {
+  it.each([READ_FAILED, WRITE_FAILED])('table T-233 holds %s as an NT-3a notification that is shown, sourced from IF-3', (id) => {
     const row = specTable('T-233').rows.find((one) => one.id === id)
     expect(row, `table T-233 has no row ${id}`).toBeDefined()
     const cells = (row?.cells ?? []).join(' | ')

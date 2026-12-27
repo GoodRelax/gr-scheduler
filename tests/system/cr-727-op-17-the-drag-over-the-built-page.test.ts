@@ -18,7 +18,7 @@ const OP_17_OUTSIDE = 'ドラッグがウィンドウの外へ出たとき、ま
 const OP_17_ONLY_FILES = 'ファイルを持つドラッグ（閲覧環境が渡す `dataTransfer.types` に `Files` が在るもの）がウィンドウの上に来たとき、`GRS` は、ドロップの案内（`_assets/tbl-glossary.md` の `U-68`）を出すこと'
 const OP_17_REFUSED = 'ドロップしても受け付けない間'
 const CUE = '[data-role="Drop Cue"]'
-// Why: a drop of something the app cannot read raises a notice and no chooser, so the dragged file is a real GRS JSON document.
+// Why: a drop of something the app cannot read raises a notification and no chooser, so the dragged file is a real GRS JSON document.
 // Why: the open path judges every row of table T-220 (FR-023); IV-20 asks for a task group the bare empty document lacks.
 const DOCUMENT_TEXT = ((): string => {
   const root = JSON.parse(readRepoFile(resolve('src', 'framework', 'single-html-shell', 'empty-document.json'), 'utf8')) as {
@@ -155,9 +155,9 @@ test('OP-17: after a drop, the next drag starts counting from the window again (
   await fire(page, 'dragenter', HEADER)
   await fire(page, 'drop', HEADER)
   // Why: a dropped GRS JSON opens without U-56 (OP-19); only a question over unsaved edits may stand.
-  await settle(page, () => page.locator('[data-role="Confirmation"]').count())
-  if (await page.locator('[data-role="Confirmation"] [data-confirmation-answer="proceed"]').count()) {
-    await page.click('[data-role="Confirmation"] [data-confirmation-answer="proceed"]')
+  await settle(page, () => page.locator('[data-role="Confirmation Message"]').count())
+  if (await page.locator('[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]').count()) {
+    await page.click('[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]')
     await settle(page)
   }
   await expect(page.locator('[data-role="Open As Dialog"]')).toHaveCount(0)

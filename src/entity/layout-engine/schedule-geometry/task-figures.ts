@@ -1,4 +1,4 @@
-// File: ScheduleGeometry: the figures of one task: its shapes, label boxes, marker, resume icon, dummies and fade handles (FR-043).
+// File: ScheduleGeometry: the figures of one task: its shapes, label boxes, marker, resume icon, dummies and slope handles (FR-043).
 // @unit      UF-144  (docs/spec/05-07-design.md, table T-075)
 // @component ScheduleGeometry, layer layoutEngine (table T-062)
 // @purity    pure
@@ -55,23 +55,23 @@ import {
 
 // Spec: FD-1, FD-2, FD-3, IMPS-1909
 /** @purity pure */
-function fadedOutline(x0: number, x1: number, top: number, height: number,
-                      fadeIn: number, fadeOut: number): Path {
+function slopedOutline(x0: number, x1: number, top: number, height: number,
+                      startSlope: number, finishSlope: number): Path {
   const bottom = top + height
   return [
     point(x0, bottom),
-    point(x1 - fadeOut, bottom),
+    point(x1 - finishSlope, bottom),
     point(x1, top),
-    point(x0 + fadeIn, top),
+    point(x0 + startSlope, top),
   ]
 }
 
 // Spec: GA-7, GA-8, FD-4, FD-5
 /** @purity pure */
-function fadeHandlePoints(placed: TaskPlacement, planTop: number): readonly Point[] {
+function slopeHandlePoints(placed: TaskPlacement, planTop: number): readonly Point[] {
   return [
-    point(placed.x + placed.fadeInPx, planTop),
-    point(placed.x + placed.width - placed.fadeOutPx, planTop + placed.planHeight),
+    point(placed.x + placed.startSlopePx, planTop),
+    point(placed.x + placed.width - placed.finishSlopePx, planTop + placed.planHeight),
   ]
 }
 
@@ -97,23 +97,23 @@ function chevronOutline(x0: number, x1: number, top: number, height: number,
   ]
 }
 
-interface FadeEnds {
-  readonly fadeIn: number | null
-  readonly fadeOut: number | null
+interface SlopeEnds {
+  readonly startSlope: number | null
+  readonly finishSlope: number | null
 }
 
-const UNSET_FADE: FadeEnds = { fadeIn: null, fadeOut: null }
+const UNSET_SLOPE: SlopeEnds = { startSlope: null, finishSlope: null }
 
 // Spec: FD-5, LF-6
-// Trap: each end from its own fade; one fade must never reshape the other end (FD-5 MUST NOT).
+// Trap: each end from its own slope; one slope must never reshape the other end (FD-5 MUST NOT).
 /** @purity pure */
 function chevronBarOf(placed: TaskPlacement, x0: number, x1: number, top: number, height: number,
-                      fade: FadeEnds, isActual: boolean, settings: DrawnSettings): BarGeometry {
+                      slope: SlopeEnds, isActual: boolean, settings: DrawnSettings): BarGeometry {
   const planNotch = chevronNotch(placed.width, placed.planHeight, settings)
-  const unfaded = isActual ? planNotch * settings.actualOfPlan : planNotch
+  const unsloped = isActual ? planNotch * settings.actualOfPlan : planNotch
   // Trap: null, never 0, takes the plain depth: a 0 end is drawn flat (FD-5).
-  const startNotch = fade.fadeIn ?? unfaded
-  const endTip = fade.fadeOut ?? unfaded
+  const startNotch = slope.startSlope ?? unsloped
+  const endTip = slope.finishSlope ?? unsloped
   return { form: 'outline', points: chevronOutline(x0, x1, top, height, startNotch, endTip) }
 }
 
@@ -510,19 +510,19 @@ function barOf(inputs: GeometryInputs, placed: TaskPlacement, x0: number, x1: nu
     // Trap: the tier, never top + height / 2: XS-5 and XS-6 stack the two lines by their own edges.
     return lineBar(kind, x0, x1, thinTierMiddle(placed, settings, isActual), settings)
   }
-  // Trap: read the plan's fades off the placement, never clamp again: LC-6 judged the fit with these numbers.
-  const fade: FadeEnds = isActual
-    ? UNSET_FADE
+  // Trap: read the plan's slopes off the placement, never clamp again: LC-6 judged the fit with these numbers.
+  const slope: SlopeEnds = isActual
+    ? UNSET_SLOPE
     : {
-        fadeIn: placed.isFadeInUnset ? null : placed.fadeInPx,
-        fadeOut: placed.isFadeOutUnset ? null : placed.fadeOutPx,
+        startSlope: placed.isStartSlopeUnset ? null : placed.startSlopePx,
+        finishSlope: placed.isFinishSlopeUnset ? null : placed.finishSlopePx,
       }
-  if (kind === 'chevron') return chevronBarOf(placed, x0, x1, top, height, fade, isActual, settings)
-  return { form: 'outline', points: fadedOutline(x0, x1, top, height, fade.fadeIn ?? 0, fade.fadeOut ?? 0) }
+  if (kind === 'chevron') return chevronBarOf(placed, x0, x1, top, height, slope, isActual, settings)
+  return { form: 'outline', points: slopedOutline(x0, x1, top, height, slope.startSlope ?? 0, slope.finishSlope ?? 0) }
 }
 
 // Spec: BL-2, T-012, LF-6, LF-7, LF-10
-// Why: the current Task's shape without its fades: a fade is the current Task's own data (FR-075), never the pre-change plan's.
+// Why: the current Task's shape without its slopes: a slope is the current Task's own data (FR-075), never the pre-change plan's.
 // Trap: a point in time or a span follows the pre-change milestone flag; when the current shape is of the other kind, take that kind's default (SH-1, AT-101).
 /** @purity pure */
 export function baselineBarOf(placed: TaskPlacement, x0: number, x1: number, top: number, height: number,
@@ -538,7 +538,7 @@ export function baselineBarOf(placed: TaskPlacement, x0: number, x1: number, top
     const notch = chevronNotch(x1 - x0, height, settings)
     return { form: 'outline', points: chevronOutline(x0, x1, top, height, notch, notch) }
   }
-  return { form: 'outline', points: fadedOutline(x0, x1, top, height, 0, 0) }
+  return { form: 'outline', points: slopedOutline(x0, x1, top, height, 0, 0) }
 }
 
 // Spec: IMPS-604, IMPS-624, IMPS-609
@@ -554,13 +554,13 @@ function diagnosedSymbolOf(inputs: GeometryInputs, taskUid: number): 'DG-1' | 'D
 function drawnReferenceOf(inputs: GeometryInputs, placed: TaskPlacement): LabelReference {
   const settings = inputs.settings
   const plan = { x: placed.x, width: placed.width }
-  const fade = { fadeIn: placed.fadeInPx, fadeOut: placed.fadeOutPx }
-  if (!inputs.isActualVisible) return labelReferenceOf(placed.shapeKind, plan, fade, null, settings)
+  const slope = { startSlope: placed.startSlopePx, finishSlope: placed.finishSlopePx }
+  if (!inputs.isActualVisible) return labelReferenceOf(placed.shapeKind, plan, slope, null, settings)
   const diameter = markerDiameterOf(placed.shapeKind, placed.labelFontSize, settings)
   const band = placed.actualX === null
     ? dummyBandOf(placed.shapeKind, plan, diameter, dummyAxisOf(inputs))
     : { x: placed.actualX, width: placed.actualWidth }
-  return labelReferenceOf(placed.shapeKind, plan, fade, band, settings)
+  return labelReferenceOf(placed.shapeKind, plan, slope, band, settings)
 }
 
 // Why: with no floor, T-273 gives the lead and the marker from the end it sets the name by (IMPS-2035).
@@ -899,9 +899,9 @@ export function taskGeometryOf(inputs: GeometryInputs, task: Task, placed: TaskP
     dummies,
     // Trap: gate on the selection here, not only when drawing: itemAtPointer asks GA-7 / GA-8 of every Task
     // before GA-1 / GA-2, so handles on an unselected Task swallow a neighbor's plan-bar end.
-    fadeHandles:
+    slopeHandles:
       placed.actualPlacement === 'inside' && inputs.selectedTaskUids.has(placed.taskUid)
-        ? fadeHandlePoints(placed, planTop)
+        ? slopeHandlePoints(placed, planTop)
         : [],
     label: labelBoxOf(inputs, task, placed),
     assigneeLabel,

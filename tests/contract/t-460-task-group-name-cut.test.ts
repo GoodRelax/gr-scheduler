@@ -29,7 +29,7 @@ const readingsWith = (pointer: { readonly x: number; readonly y: number } | null
     themeHue: 214,
     selectedTaskGroupIds: [],
     selectedResourceUids: [],
-    notices: [],
+    notifications: [],
     confirmation: null,
     taskGroupBoxes: [{ taskGroupId: GROUP, box: BOX }],
     scrollExtent: { contentWidth: 0, contentHeight: 0, visibleHeight: 0 },

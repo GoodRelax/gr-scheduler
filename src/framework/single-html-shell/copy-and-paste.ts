@@ -41,7 +41,7 @@ export function isPasteRefusedFor(chosenTaskGroups: readonly string[]): boolean 
 
 export type CopyAndPasteHands = Pick<
   FrameLoopHands,
-  'readSession' | 'readHeld' | 'readValues' | 'readEnvironment' | 'sendToSession' | 'raiseNotice' | 'writeDocument'
+  'readSession' | 'readHeld' | 'readValues' | 'readEnvironment' | 'sendToSession' | 'raiseNotification' | 'writeDocument'
   | 'settingsLimitsOf'
 >
 
@@ -51,7 +51,7 @@ export function copyForPaste(hands: CopyAndPasteHands): void {
   const session = hands.readSession()
   const copiedForPaste = copiedForPasteOf(session.selection.chosenTaskGroups, selectedObjectsIn(session))
   if (copiedForPaste === null) {
-    hands.raiseNotice(NOTHING_TO_DO_REASON, null)
+    hands.raiseNotification(NOTHING_TO_DO_REASON, null)
     return
   }
   hands.sendToSession({ type: 'copyTaken', copiedForPaste }, hands.readValues())
@@ -62,13 +62,13 @@ export function copyForPaste(hands: CopyAndPasteHands): void {
 export function pasteWhatWasCopied(hands: CopyAndPasteHands, frame: FrameValues): void {
   const copied = hands.readSession().selection.copiedForPaste
   if (copied === null || isPasteRefusedFor(hands.readSession().selection.chosenTaskGroups)) {
-    hands.raiseNotice(NOTHING_TO_DO_REASON, null)
+    hands.raiseNotification(NOTHING_TO_DO_REASON, null)
     return
   }
   const schedule = hands.readHeld().document.scheduleData
   const command = pasteCommandFor(hands, copied, schedule)
   if (isStackSafetyCapReachedBy(hands, [command], frame)) {
-    hands.raiseNotice(STACK_SAFETY_CAP_REASON, null)
+    hands.raiseNotification(STACK_SAFETY_CAP_REASON, null)
     return
   }
   hands.writeDocument([command], frame)
@@ -106,7 +106,7 @@ export function placeCopyDrag(
   frame: FrameValues,
 ): void {
   if (isStackSafetyCapReachedBy(hands, bundle, frame)) {
-    hands.raiseNotice(STACK_SAFETY_CAP_REASON, null)
+    hands.raiseNotification(STACK_SAFETY_CAP_REASON, null)
     return
   }
   hands.writeDocument(bundle, frame)

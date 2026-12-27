@@ -31,7 +31,7 @@ interface Told {
   readonly dismissText: string
 }
 
-const everyWordOf = (notice: Told): readonly string[] => [notice.text, notice.mannerText, notice.dismissText, ...notice.nextSteps]
+const everyWordOf = (notification: Told): readonly string[] => [notification.text, notification.mannerText, notification.dismissText, ...notification.nextSteps]
 
 /** @purity non-pure */
 async function opened(built: ShellStage, name: string, text: string): Promise<void> {
@@ -67,8 +67,8 @@ describe(`opening a file past a limit -- ${FR_023_NO_PARTIAL_APPLY}`, () => {
     const built = await shellStage()
     const before = JSON.stringify(built.loop.document())
     await opened(built, 'beyond.json', text)
-    const told = built.last().notices as unknown as readonly Told[]
-    expect(told.length, `${NT_1_SAYS_WHY_IN_WORDS} -- one notice stands`).toBe(1)
+    const told = built.last().notifications as unknown as readonly Told[]
+    expect(told.length, `${NT_1_SAYS_WHY_IN_WORDS} -- one notification stands`).toBe(1)
     expect(told[0]?.text).toBe(filled(wordsOf(row).ja))
     expect(told[0]?.nextSteps, 'the next step is the dictionarys, filled in').toContain(filled(wordsOf(row).nextStepJa))
     for (const word of everyWordOf(told[0] as Told)) expect(word, `${FR_076_NO_COPIED_SETTING_VALUE} -- ${word}`).not.toContain('{')
@@ -97,8 +97,8 @@ describe('a date outside the dates that can be handled -- RS-87 fills both of it
     const before = `${Number(first.slice(0, 4)) - 1}-12-31`
     const one = settleLoop(document)
     one.settle({ row: 'PR-47', key: { holder: 'task', uid: task.uid, column: 'finish' }, text: before })
-    const told = one.notices() as unknown as readonly Told[]
-    expect(told.length, 'one notice stands').toBe(1)
+    const told = one.notifications() as unknown as readonly Told[]
+    expect(told.length, 'one notification stands').toBe(1)
     expect(told[0]?.text).toBe(filled(wordsOf('RS-87').ja))
     expect(told[0]?.nextSteps).toContain(filled(wordsOf('RS-87').nextStepJa))
     for (const word of everyWordOf(told[0] as Told)) expect(word, `${FR_076_NO_COPIED_SETTING_VALUE} -- ${word}`).not.toContain('{')

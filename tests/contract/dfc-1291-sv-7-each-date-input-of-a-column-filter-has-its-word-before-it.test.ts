@@ -6,14 +6,14 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import type { DisplayLanguage } from '../../src/adapter/screen-renderer/screen-renderer'
-import { searchPanelFromSession, searchPanelWithFilterOpened } from '../../src/adapter/screen-renderer/search-panel'
+import { searchWindowFromSession, searchWindowWithFilterOpened } from '../../src/adapter/screen-renderer/search-window'
 import type { ScheduleData as Schedule } from '../../src/entity/document-model/schedule/schedule'
 import type { ScreenRect } from '../../src/entity/layout-engine/screen-regions/screen-regions'
-import { searchPanelBoxOf, searchPanelElement } from '../../src/framework/dom-screen-surface/search-panel-drawing'
+import { searchWindowBoxOf, searchWindowElement } from '../../src/framework/dom-screen-surface/search-window-drawing'
 import {
   advanceScreenSession,
   emptyScreenSession,
-  emptySearchPanelSession,
+  emptySearchWindowSession,
   NO_ROW_CHECKED,
   type ScreenSession,
   type SessionEvent,
@@ -30,11 +30,11 @@ const SV_7_LABELS =
 type Words = Record<DisplayLanguage, string>
 const WORDS = JSON.parse(
   readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8'),
-) as { readonly searchPanel: readonly { readonly part: string; readonly text: Words }[] }
+) as { readonly searchWindow: readonly { readonly part: string; readonly text: Words }[] }
 
 const wordOf = (part: string, language: DisplayLanguage): string => {
-  const found = WORDS.searchPanel.find((one) => one.part === part)
-  if (found === undefined) throw new Error(`the dictionary's searchPanel holds no ${part}`)
+  const found = WORDS.searchWindow.find((one) => one.part === part)
+  if (found === undefined) throw new Error(`the dictionary's searchWindow holds no ${part}`)
   return found.text[language]
 }
 
@@ -59,13 +59,13 @@ function sessionIn(language: DisplayLanguage): ScreenSession {
 
 function drawnFilter(column: string, table: 'tasks' | 'commentBoxes', language: DisplayLanguage): FakeElement {
   const session = sessionIn(language)
-  const panel = searchPanelWithFilterOpened(session, { ...emptySearchPanelSession, table }, { ...NO_ROW_CHECKED }, column)
+  const panel = searchWindowWithFilterOpened(session, { ...emptySearchWindowSession, table }, { ...NO_ROW_CHECKED }, column)
   if (panel === null) throw new Error(`premise: IC-122 on ${column} opens its filter`)
-  const view = searchPanelFromSession(session, panel, { ...NO_ROW_CHECKED }, SCHEDULE, CANVAS)
+  const view = searchWindowFromSession(session, panel, { ...NO_ROW_CHECKED }, SCHEDULE, CANVAS)
   if (view === null) throw new Error('premise: the shown panel has a view')
   const built = stage()
-  const box = searchPanelBoxOf(view, { width: 0.5, height: 0.5 })
-  const root = searchPanelElement(built.host, view, { box, fontPx: 16 }, new Map<string, HTMLElement>()) as unknown as FakeElement
+  const box = searchWindowBoxOf(view, { width: 0.5, height: 0.5 })
+  const root = searchWindowElement(built.host, view, { box, fontPx: 16 }, new Map<string, HTMLElement>()) as unknown as FakeElement
   const filter = selfAndDescendants(root).find(
     (one) => one.tagName === 'DIV' && one.getAttribute('data-search-filter-column') === column,
   )

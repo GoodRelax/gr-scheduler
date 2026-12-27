@@ -76,12 +76,12 @@
 | 39 | `tooltipDisplayStateMachine` | tooltipDisplayStateMachine | tooltipDisplayStateMachine |  | 状態機械 | Whether tooltips may appear. |
 | 40 | `tooltipDisplayStateMachineAllowed` | allowed | allowed | tooltipDisplayStateMachine | 状態機械 | Tooltips may appear. |
 | 41 | `tooltipDisplayStateMachineDismissed` | dismissed | dismissed | tooltipDisplayStateMachine | 状態機械 | Tooltips were dismissed and do not appear until allowed again. |
-| 42 | `searchPanelDisplayStateMachine` | searchPanelDisplayStateMachine | searchPanelDisplayStateMachine |  | 状態機械 | Whether the Search Window is shown, and at what size. |
-| 43 | `searchPanelDisplayStateMachineHidden` | hidden | hidden | searchPanelDisplayStateMachine | 状態機械 | The window is not shown. |
-| 44 | `searchPanelDisplayStateMachineShown` | shown | shown | searchPanelDisplayStateMachine | 状態機械 | The window is shown. |
-| 45 | `searchPanelDisplayStateMachineNormal` | normal | normal | searchPanelDisplayStateMachine | 状態機械 | The window has its normal size. |
-| 46 | `searchPanelDisplayStateMachineMinimized` | minimized | minimized | searchPanelDisplayStateMachine | 状態機械 | The window is minimized. |
-| 47 | `searchPanelDisplayStateMachineMaximized` | maximized | maximized | searchPanelDisplayStateMachine | 状態機械 | The window is maximized. |
+| 42 | `searchWindowDisplayStateMachine` | searchWindowDisplayStateMachine | searchWindowDisplayStateMachine |  | 状態機械 | Whether the Search Window is shown, and at what size. |
+| 43 | `searchWindowDisplayStateMachineHidden` | hidden | hidden | searchWindowDisplayStateMachine | 状態機械 | The window is not shown. |
+| 44 | `searchWindowDisplayStateMachineShown` | shown | shown | searchWindowDisplayStateMachine | 状態機械 | The window is shown. |
+| 45 | `searchWindowDisplayStateMachineNormal` | normal | normal | searchWindowDisplayStateMachine | 状態機械 | The window has its normal size. |
+| 46 | `searchWindowDisplayStateMachineMinimized` | minimized | minimized | searchWindowDisplayStateMachine | 状態機械 | The window is minimized. |
+| 47 | `searchWindowDisplayStateMachineMaximized` | maximized | maximized | searchWindowDisplayStateMachine | 状態機械 | The window is maximized. |
 | 48 | `helpDisplayStateMachine` | helpDisplayStateMachine | helpDisplayStateMachine |  | 状態機械 | Whether the Help Window is shown, and at what size. |
 | 49 | `helpDisplayStateMachineHidden` | hidden | hidden | helpDisplayStateMachine | 状態機械 | The window is not shown. |
 | 50 | `helpDisplayStateMachineShown` | shown | shown | helpDisplayStateMachine | 状態機械 | The window is shown. |
@@ -106,9 +106,9 @@
 | 69 | `calendarDraftStateMachine` | calendarDraftStateMachine | calendarDraftStateMachine |  | 状態機械 | Whether the Holiday Settings Window holds a draft not yet applied. |
 | 70 | `calendarDraftStateMachineUntouched` | untouched | untouched | calendarDraftStateMachine | 状態機械 | Nothing is drafted. |
 | 71 | `calendarDraftStateMachineDrafted` | drafted | drafted | calendarDraftStateMachine | 状態機械 | A draft of the calendar is held and waits to be applied. |
-| 72 | `noticeDisplayStateMachine` | noticeDisplayStateMachine | noticeDisplayStateMachine |  | 状態機械 | Whether notifications are standing. |
-| 73 | `noticeDisplayStateMachineHidden` | hidden | hidden | noticeDisplayStateMachine | 状態機械 | No notification stands. |
-| 74 | `noticeDisplayStateMachineShown` | shown | shown | noticeDisplayStateMachine | 状態機械 | One or more notifications stand, oldest first. |
+| 72 | `notificationDisplayStateMachine` | notificationDisplayStateMachine | notificationDisplayStateMachine |  | 状態機械 | Whether notifications are standing. |
+| 73 | `notificationDisplayStateMachineHidden` | hidden | hidden | notificationDisplayStateMachine | 状態機械 | No notification stands. |
+| 74 | `notificationDisplayStateMachineShown` | shown | shown | notificationDisplayStateMachine | 状態機械 | One or more notifications stand, oldest first. |
 | 75 | `changeDeliveryStateMachine` | changeDeliveryStateMachine | changeDeliveryStateMachine |  | 状態機械 | Whether change notices are being delivered to watchers. |
 | 76 | `changeDeliveryStateMachineIdle` | idle | idle | changeDeliveryStateMachine | 状態機械 | No notice is being delivered. |
 | 77 | `changeDeliveryStateMachineDelivering` | delivering | delivering | changeDeliveryStateMachine | 状態機械 | Change notices are being delivered. |
@@ -244,8 +244,8 @@
 | 207 | `planActualGuideWeight` | planActualGuideWeight | planActualGuideWeight |  | そのほかの描く値 | The thickness of the Plan-Actual Guide Line. |
 | 208 | `planActualGuidePattern` | planActualGuidePattern | planActualGuidePattern |  | そのほかの描く値 | The dash pattern of the Plan-Actual Guide Line. |
 | 209 | `planActualGuideColor` | planActualGuideColor | planActualGuideColor |  | そのほかの描く値 | The color of the Plan-Actual Guide Line. |
-| 210 | `fadeHandleHalfPx` | fadeHandleHalfPx | fadeHandleHalfPx |  | そのほかの描く値 | Half the side of the Slope Handle in pixels. |
-| 211 | `fadeHandleStrokePx` | fadeHandleStrokePx | fadeHandleStrokePx |  | そのほかの描く値 | The frame thickness of the Slope Handle in pixels. |
+| 210 | `slopeHandleHalfPx` | slopeHandleHalfPx | slopeHandleHalfPx |  | そのほかの描く値 | Half the side of the Slope Handle in pixels. |
+| 211 | `slopeHandleStrokePx` | slopeHandleStrokePx | slopeHandleStrokePx |  | そのほかの描く値 | The frame thickness of the Slope Handle in pixels. |
 | 212 | `appHeaderMaxHeight` | appHeaderMaxHeight | appHeaderMaxHeight |  | そのほかの描く値 | The largest height of the App Header. |
 | 213 | `watermarkOpacity` | watermarkOpacity | watermarkOpacity |  | そのほかの描く値 | The opacity of the watermark. |
 | 214 | `iconHintDelayMs` | iconHintDelayMs | iconHintDelayMs |  | そのほかの描く値 | How long the pointer rests on an icon before its explanation appears, in milliseconds. |
@@ -271,7 +271,7 @@
 | 234 | `drawnSettings` | DrawnSettings | DrawnSettings |  | entity の層 | The document settings joined with the built-in setting constants, as the drawing reads them. |
 | 235 | `dualCursorSide` | DualCursorSide | DualCursorSide |  | entity の層 | Which line of the Dual Cursor: the first or the second. |
 | 236 | `editHistoryType` | EditHistory | EditHistory |  | entity の層 | The code type of the edit history: the steps done and the steps undone. |
-| 237 | `escapeTargetType` | EscapeTarget | EscapeTarget |  | entity の層 | What the Esc key closes or cancels next: a notice, a text entry, a question, a dialog, a gesture, a window, the Properties Panel, the armed tool, the selection, the Dual Cursor, a tooltip or full screen. |
+| 237 | `escapeTargetType` | EscapeTarget | EscapeTarget |  | entity の層 | What the Esc key closes or cancels next: a notification, a text entry, a question, a dialog, a gesture, a window, the Properties Panel, the armed tool, the selection, the Dual Cursor, a tooltip or full screen. |
 | 238 | `historyLimits` | HistoryLimits | HistoryLimits |  | entity の層 | The limits of the edit history: the most steps and the largest total size. |
 | 239 | `instantOnSideType` | InstantOnSide | InstantOnSide |  | entity の層 | A reader that turns a stored date-time text into an instant, on the start side or the finish side. |
 | 240 | `itemRef` | ItemRef | ItemRef |  | entity の層 | A reference to one selectable item: a task, a dependency, a Highlight Box or a Comment Box. |
@@ -376,17 +376,17 @@
 | 339 | `timeAxisOf` | timeAxisOf | timeAxisOf |  | entity の層 | The time axis alone, for turning a position into a day. |
 | 340 | `xFromDay` | xFromDay | xFromDay |  | entity の層 | The horizontal position of a calendar day. |
 | 341 | `advanceScreenSession` | AdvanceScreenSession | AdvanceScreenSession |  | use-case の層 | Advances the unsaved screen session by one event and returns the next state with the effects to run; it runs none of them. (src/use-case/advance-screen-session) |
-| 342 | `noticeReason` | NoticeReason | NoticeReason |  | use-case の層 | The reason a notice is shown: a reason row, or an invariant row of the import checks. |
+| 342 | `notificationReason` | NotificationReason | NotificationReason |  | use-case の層 | The reason a notification is shown: a reason row, or an invariant row of the import checks. |
 | 343 | `propertiesSubject` | PropertiesSubject | PropertiesSubject |  | use-case の層 | What the Properties Panel shows: the selection and the task groups. |
-| 344 | `screenSession` | ScreenSession | ScreenSession |  | use-case の層 | All screen values that are not saved, region by region: screen, notices, gestures, file flow, field entry, selection, interaction record and Agent API. |
+| 344 | `screenSession` | ScreenSession | ScreenSession |  | use-case の層 | All screen values that are not saved, region by region: screen, notifications, gestures, file flow, field entry, selection, interaction record and Agent API. |
 | 345 | `screenValues` | ScreenValues | ScreenValues |  | use-case の層 | The screen values of the screen region: the screen and help languages, the remembered actuals, the theme, the guide cursor, the Dual Cursor, the Properties Panel width and the open windows. |
 | 346 | `screenValuesEvent` | ScreenValuesEvent | ScreenValuesEvent |  | use-case の層 | An event that changes the screen values, such as the palette toggled or full screen entered. |
-| 347 | `searchPanelSession` | SearchPanelSession | SearchPanelSession |  | use-case の層 | The state of the Search Window: the word, the table, the filters, the place, the size and the text size step. |
+| 347 | `searchWindowSession` | SearchWindowSession | SearchWindowSession |  | use-case の層 | The state of the Search Window: the word, the table, the filters, the place, the size and the text size step. |
 | 348 | `sessionEvent` | SessionEvent | SessionEvent |  | use-case の層 | An event of any region of the screen session. |
 | 349 | `tableView` | TableView | TableView |  | use-case の層 | How one table is shown: the visibility column, the column filters and the sort. |
 | 350 | `tableVisibility` | TableVisibility | TableVisibility |  | use-case の層 | The visibility column of a table: the shown tasks, the shown resources, the unassigned row and whether the Schedule Filter is on. |
 | 351 | `armedOf` | armedOf | armedOf |  | use-case の層 | The armed tool, or nothing when nothing is armed. |
-| 352 | `emptySearchPanelSession` | emptySearchPanelSession | emptySearchPanelSession |  | use-case の層 | The state of the Search Window before anything is typed or chosen. |
+| 352 | `emptySearchWindowSession` | emptySearchWindowSession | emptySearchWindowSession |  | use-case の層 | The state of the Search Window before anything is typed or chosen. |
 | 353 | `isWindowStandingIn` | isWindowStandingIn | isWindowStandingIn |  | use-case の層 | Whether a Tool Window is open in the screen values. |
 | 354 | `tableViewOf` | tableViewOf | tableViewOf |  | use-case の層 | The view of one table, read from the document settings. |
 | 355 | `applyDocumentChangeType` | ApplyDocumentChange | ApplyDocumentChange |  | use-case の層 | The only write path. Checks the stamp, applies all or nothing, records history, advances the revision, notifies. (src/use-case/apply-document-change) |
@@ -463,7 +463,7 @@
 | 426 | `appHeaderItems` | AppHeaderItems | AppHeaderItems |  | adapter の層 | What the App Header shows: the branding, the Project Title, the opened file name, when it was saved, and the header icons. |
 | 427 | `displayLanguage` | DisplayLanguage | DisplayLanguage |  | adapter の層 | The language the screen is shown in: ja or en. |
 | 428 | `fieldCommit` | FieldCommit | FieldCommit |  | adapter の層 | A value a person confirmed in a field: the row of the field, which field, and the text. |
-| 429 | `fieldEditNotice` | FieldEditNotice | FieldEditNotice |  | adapter の層 | A notice that the editing of a field began or ended. |
+| 429 | `fieldEditNotification` | FieldEditNotification | FieldEditNotification |  | adapter の層 | A notification that the editing of a field began or ended. |
 | 430 | `horizontalWhole` | HorizontalWhole | HorizontalWhole |  | adapter の層 | The horizontal extent of the content and the view together, used by the scrollbars. |
 | 431 | `screenPart` | ScreenPart | ScreenPart |  | adapter の層 | Which part of the screen something is: the part name and, where it applies, its icon, export format, task group, resource or panel. |
 | 432 | `screenSurface` | ScreenSurface | ScreenSurface |  | adapter の層 | The interface that puts the screen view on the page and reads back the field edits; the framework layer implements it. |
@@ -489,7 +489,7 @@
 | 452 | `aiAgent` | AI Agent | AI エージェント |  | Agent API そのもの | AI Agent: a program, driven by an AI model, that calls the Agent API of GRS to read and edit the open document for a person. It is the caller; GRS holds no AI. |
 | 453 | `aiApp` | AI App | AI のアプリ |  | Agent API そのもの | AI App: the application in which a person talks with an AI, outside GRS. A person may hand it a picture of a schedule, and it may host an AI agent that calls the Agent API. GRS does not talk to it except through that agent. |
 
-## 仕様の表（`tbl-glossary.md`）と辞書で名が違う語（26 語）
+## 仕様の表（`tbl-glossary.md`）と辞書で名が違う語（22 語）
 
 辞書の名は持ち主が裁定した名か、レビューで量る名である。裁定した名は CR-855 が改名の手順で仕様へ当てる。
 
@@ -511,15 +511,11 @@
 | K-75 | `isAssigneeLabelVisible` | `isAssigneeVisible` | Assignee Label | 担当ラベル | JDG-3781 JDG-3807 |
 | K-83 | `isTaskGroupGridLinesVisible` | `isGroupGridLinesVisible` | Task Group Grid Lines | タスクグループ罫線 | JDG-3519 JDG-3781 JDG-3807 JDG-3745 |
 | K-73 | `taskPlacementDirection` | `stackDirection` | Task Placement Direction | タスク配置方向 | JDG-3781 JDG-3807 JDG-3913 JDG-3916 |
-| K-86 | `mspdiImportCount` | `importSequence` | mspdiImportCount | mspdiImportCount | JDG-3556 JDG-3605 JDG-3618 JDG-3627 JDG-3807 |
 | U-45 | `grsType` | `GoodRelax Scheduler` | GRS | GRS | JDG-3524 |
 | U-49 | `resourceListWindow` | `Resource List` | Resource List Window | 担当リストウィンドウ | JDG-3356 |
 | U-66 | `delayDiagnosisReportWindow` | `Delay Diagnosis Report` | Delay Diagnosis Report Window | 遅延診断レポートウィンドウ | JDG-3512 JDG-3698 |
 | U-65 | `holidaySettingsWindow` | `Holiday Settings` | Holiday Settings Window | 休日設定ウィンドウ | JDG-3356 JDG-3365 JDG-3464 |
 | U-60 | `watermarkUnlockDialog` | `Watermark Unlock` | Watermark Unlock Dialog | 透かし解除ダイアログ | JDG-3356 |
-| U-61 | `differenceReviewDialog` | `Difference Review` | Difference Review Dialog | 差分確認ダイアログ | JDG-3356 JDG-3363 |
-| U-62 | `importReportDialog` | `Import Report` | Import Report Dialog | インポート結果ダイアログ | JDG-3356 JDG-3363 JDG-4283 JDG-4519 JDG-4768 |
-| U-55 | `confirmationMessage` | `Confirmation` | Confirmation Message | 確認メッセージ | JDG-3363 JDG-3364 |
 | U-37 | `watermarkUnlockPassword` | `WatermarkUnlockPassword` | Watermark Unlock Password | 透かし解除パスワード | JDG-4280 |
 
 ## 前の名を別の語が名に使う例（4 件）
@@ -579,11 +575,11 @@
 | U-50 | `Task Group Lanes` | `taskGroupLanes`: `taskGroupLanes` |
 | U-52 | `Actual Dummy` | `actualDummy`: `actualDummy` |
 | U-54 | `Save As Dialog` | `saveAsDialog`: `saveAsDialog` |
-| U-55 | `Confirmation` | `confirmationMessage`: `confirmationMessage` |
+| U-55 | `Confirmation Message` | `confirmationMessage`: `confirmationMessage` |
 | U-56 | `Open As Dialog` | `openFileDialog`: `openFileDialog` |
 | U-60 | `Watermark Unlock` | `watermarkUnlockDialog`: `watermarkUnlockDialog` |
-| U-61 | `Difference Review` | `differenceReviewDialog`: `differenceReviewDialog` |
-| U-62 | `Import Report` | `importReportDialog`: `importReportDialog` |
+| U-61 | `Difference Review Dialog` | `differenceReviewDialog`: `differenceReviewDialog` |
+| U-62 | `Import Report Dialog` | `importReportDialog`: `importReportDialog` |
 | U-64 | `Search Window` | `searchWindow`: `searchWindow` |
 | U-65 | `Holiday Settings` | `holidaySettingsWindow`: `holidaySettingsWindow` |
 | U-66 | `Delay Diagnosis Report` | `delayDiagnosisReportWindow`: `delayDiagnosisReportWindow` |
@@ -597,7 +593,7 @@
 | K-78 | `isProgressMarkerVisible` | `isProgressStatusMarkVisible`: `isProgressStatusMarkVisible` |
 | K-84 | `isBaselineVisible` | `isBaselineOutlineVisible`: `Baseline` |
 | K-125 | `displayScale` | `displayScaleRatio`: `displayScaleRatio` |
-| K-86 | `importSequence` | `mspdiImportCount`: `mspdiImportCount` |
+| K-86 | `mspdiImportCount` | `mspdiImportCount`: `mspdiImportCount` |
 | K-141 | `fitSpanStart` | `fitDayRange`: `fitDayRange` |
 | K-141 | `fitSpanFinish` | `fitDayRange`: `fitDayRange` |
 | K-142 | `isFitSpanFixed` | `fitDayRangeType`: `type` |

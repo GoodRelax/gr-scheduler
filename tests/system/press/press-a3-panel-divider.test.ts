@@ -92,7 +92,7 @@ test('DFC-2220: on the start-up screen task 1 starts S-534 right of the Row Area
   await page.mouse.click(onPlan!.x, onPlan!.y)
   await settle(page)
   const handles = await page.evaluate(() =>
-    [...document.querySelectorAll('[data-figure="task-1-fade-handle"]')].map((one) => {
+    [...document.querySelectorAll('[data-figure="task-1-slope-handle"]')].map((one) => {
       const r = one.getBoundingClientRect()
       const x = r.x + r.width / 2
       const y = r.y + r.height / 2
@@ -124,9 +124,9 @@ test('DFC-2220: on the start-up screen task 1 starts S-534 right of the Row Area
   expect(palette, 'premise: the palette is shown').not.toBeNull()
   expect(Math.abs(palette!.top - lanes.top), 'S-535: the palette top is the Row Area top').toBeLessThan(2)
   expect(palette!.right, 'S-535: the palette stands at the right of the Row Area').toBeGreaterThan(lanes.right - 60)
-  expect(startHandle, 'premise: the chosen task 1 shows its start fade point').not.toBeNull()
+  expect(startHandle, 'premise: the chosen task 1 shows its start slope point').not.toBeNull()
   expect(startHandle!.top, 'neither the Panel Divider nor the Command Palette covers the start fade point').toBe('Schedule Canvas')
-  expect(slopeAfter, 'the press on the start fade point takes it').not.toBe(slopeBefore)
+  expect(slopeAfter, 'the press on the start slope point takes it').not.toBe(slopeBefore)
   await page.keyboard.press('Escape')
   await settle(page)
 })

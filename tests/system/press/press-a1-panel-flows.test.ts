@@ -88,15 +88,15 @@ const planCenter = async (uid: number): Promise<{ x: number; y: number }> => {
   return { x: box.x + box.w / 2, y: box.y + box.h / 2 }
 }
 
-const dismissNotices = async (): Promise<void> => {
-  for (let i = 0; i < 5 && (await page.locator('[data-role="Notification Area"] button[data-notice]').count()) > 0; i += 1) {
-    await page.locator('[data-role="Notification Area"] button[data-notice]').first().click()
+const dismissNotifications = async (): Promise<void> => {
+  for (let i = 0; i < 5 && (await page.locator('[data-role="Notification Area"] button[data-notification]').count()) > 0; i += 1) {
+    await page.locator('[data-role="Notification Area"] button[data-notification]').first().click()
     await settle(page)
   }
 }
 
 const openTask = async (uid: number): Promise<void> => {
-  await dismissNotices()
+  await dismissNotifications()
   await blur()
   const at = await planCenter(uid)
   await page.mouse.dblclick(at.x, at.y)
@@ -160,7 +160,7 @@ const disarm = async (): Promise<void> => {
 
 const placeCommentBox = async (at: { x: number; y: number }, text: string): Promise<string> => {
   const before = new Set(((await document_()).scheduleData.commentBoxes ?? []).map((one) => String(one['id'])))
-  await dismissNotices()
+  await dismissNotifications()
   await ensureHidden()
   for (let i = 0; i < 3 && ((await selection()).ids.length > 0 || (await selection()).groups.length > 0); i += 1) {
     await page.keyboard.press('Escape')
@@ -187,7 +187,7 @@ const placeCommentBox = async (at: { x: number; y: number }, text: string): Prom
 }
 
 const openFigure = async (figure: string): Promise<void> => {
-  await dismissNotices()
+  await dismissNotifications()
   const box = await boxOf(`[data-figure="${figure}"]`)
   if (box === null) throw new Error(`${figure} is not drawn`)
   await blur()
@@ -195,7 +195,7 @@ const openFigure = async (figure: string): Promise<void> => {
   await settle(page)
 }
 
-const notices = (): Promise<string> => page.evaluate(() => Array.from(document.querySelectorAll('[data-role="Notification Area"]')).map((one) => (one as HTMLElement).innerText).join(' | '))
+const notifications = (): Promise<string> => page.evaluate(() => Array.from(document.querySelectorAll('[data-role="Notification Area"]')).map((one) => (one as HTMLElement).innerText).join(' | '))
 
 const assignedNames = async (uid: number): Promise<string[]> => {
   const schedule = (await document_()).scheduleData
@@ -387,7 +387,7 @@ test('DFC-3347: the comment box font size is named Font Size, shows 10 for a new
     await settle(page)
     typed.push(`${value} -> ${String(await sizeOf())}`)
   }
-  await dismissNotices()
+  await dismissNotifications()
   await ensureHidden()
   test.info().annotations.push({ type: 'measured', description: `name "${name}"; new box shows "${shown}"; typed ${typed.join(', ')}; S-624 ${JSON.stringify(FONT_SIZE)}` })
   expect([propertyWords('PR-50').ja, propertyWords('PR-50').en]).toContain(name)
@@ -695,7 +695,7 @@ test('DFC-3101: typing "Tony" into the assignee filter opens no question and kee
   await page.keyboard.type('Tony', { delay: 40 })
   await settle(page)
   const typed = await filter.inputValue()
-  const question = await page.locator('[data-role="Confirmation"]').count()
+  const question = await page.locator('[data-role="Confirmation Message"]').count()
   const tasks = (await document_()).scheduleData.tasks.length
   await page.keyboard.press('Escape')
   await ensureHidden()
@@ -711,7 +711,7 @@ test('DFC-3103: typing a year into a date entry digit by digit tells nothing and
   const uid = 16
   await openTask(uid)
   const before = String((await document_()).scheduleData.tasks.find((one) => one['uid'] === uid)?.['actualStart'])
-  const noticesBefore = await notices()
+  const notificationsBefore = await notifications()
   const entry = await page.locator(`${ROW('PR-4')} input`).first().boundingBox()
   await page.mouse.click((entry?.x ?? 0) + 8, (entry?.y ?? 0) + (entry?.height ?? 0) / 2)
   const steps: string[] = []
@@ -719,8 +719,8 @@ test('DFC-3103: typing a year into a date entry digit by digit tells nothing and
     await page.keyboard.press(key)
     await settle(page)
     const now = String((await document_()).scheduleData.tasks.find((one) => one['uid'] === uid)?.['actualStart'])
-    const said = await notices()
-    steps.push(`${key}: actualStart ${now}, notices changed ${said !== noticesBefore}`)
+    const said = await notifications()
+    steps.push(`${key}: actualStart ${now}, notifications changed ${said !== notificationsBefore}`)
   }
   await page.keyboard.press('Escape')
   await settle(page)
@@ -732,7 +732,7 @@ test('DFC-3103: typing a year into a date entry digit by digit tells nothing and
   }
   await ensureHidden()
   test.info().annotations.push({ type: 'measured', description: `PR-4 of task ${uid} before ${before}; ${steps.join('; ')}` })
-  expect(steps).toEqual(['2', '0', '2', '7'].map((key) => `${key}: actualStart ${before}, notices changed false`))
+  expect(steps).toEqual(['2', '0', '2', '7'].map((key) => `${key}: actualStart ${before}, notifications changed false`))
 })
 
 // Spec: FR-042, MH-1, MH-2, MH-3, IMPS-17

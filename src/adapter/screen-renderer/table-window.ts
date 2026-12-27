@@ -20,7 +20,7 @@ import { markerGlyphSvg } from '../svg-renderer/svg-renderer'
 import {
   VISIBILITY_TABLES,
   tableViewOf,
-  type SearchPanelSession,
+  type SearchWindowSession,
   type TableView,
   type TableVisibility,
   type VisibilityTable,
@@ -43,7 +43,7 @@ import type { CommandItem, DisplayLanguage, IconId } from './screen-renderer'
 import type { WindowShown } from './window-box'
 import { iconLabel } from './tooltips'
 
-export type TableWindowSession = Omit<SearchPanelSession, 'table' | 'textSizeStep'>
+export type TableWindowSession = Omit<SearchWindowSession, 'table' | 'textSizeStep'>
 
 // Why: held by the shell and never saved (FR-134, FR-099 MUST NOT); the text size is the search panel's (S-429).
 export interface TableWindowState {
@@ -90,15 +90,15 @@ const DATE_SEPARATOR = '/'
 
 const DATE_PART_DIGITS: readonly number[] = [4, 2, 2]
 
-const FILTER_SEARCH_HINT = displayWords.searchPanel.find((entry) => entry.part === 'filterSearch')?.text
+const FILTER_SEARCH_HINT = displayWords.searchWindow.find((entry) => entry.part === 'filterSearch')?.text
 // Why: VISIBILITY_TABLES is in the order T-109 lists the surfaces of IC-143 in, the order the band names them (TV-11).
 const TABLE_SURFACES: readonly string[] = iconRoster.icons.find((row) => row.specTableRowId === SCHEDULE_FILTER_ENTRY)?.surfaces ?? []
 
 const SURFACE_HEADINGS = new Map(displayWords.surfaces.map((entry) => [entry.name, entry.heading]))
-const PANEL_WORDS = new Map(displayWords.searchPanel.map((entry) => [entry.part, entry.text]))
+const PANEL_WORDS = new Map(displayWords.searchWindow.map((entry) => [entry.part, entry.text]))
 
-const DATE_FROM_WORD = displayWords.searchPanel.find((entry) => entry.part === 'dateFrom')?.text
-const DATE_TO_WORD = displayWords.searchPanel.find((entry) => entry.part === 'dateTo')?.text
+const DATE_FROM_WORD = displayWords.searchWindow.find((entry) => entry.part === 'dateFrom')?.text
+const DATE_TO_WORD = displayWords.searchWindow.find((entry) => entry.part === 'dateTo')?.text
 
 export type MarkGlyph = Parameters<typeof markerGlyphSvg>[0]
 

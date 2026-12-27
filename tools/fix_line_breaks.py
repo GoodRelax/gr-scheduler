@@ -254,7 +254,7 @@ def rendered(lines, allowed, carry):
 def mend(text):
     """What has to happen after a break, wherever a break was made."""
     text = text.replace('****', '')
-    # ⛔ A <br> inside 「…」 splits a verbatim. Ruling JDG-05's check catches it.
+    # ⛔ A <br> inside a corner-bracket quote splits a verbatim. Ruling JDG-05's check catches it.
     text, _n = re.subn(u'「[^「」\n]{0,600}」',
                        lambda m: m.group(0).replace('<br>', ''), text)
     return text

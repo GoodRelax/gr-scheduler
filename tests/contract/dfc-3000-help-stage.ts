@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import {
   screenViewFromRegions,
   type DisplayLanguage,
-  type HelpModal,
+  type HelpWindow,
   type ScreenView,
   type ScreenViewReadings,
 } from '../../src/adapter/screen-renderer/screen-renderer'
@@ -152,7 +152,7 @@ const READINGS: ScreenViewReadings = {
   themeHue: 214,
   selectedTaskGroupIds: [],
   selectedResourceUids: [],
-  notices: [],
+  notifications: [],
   confirmation: null,
   taskGroupBoxes: [],
   scrollExtent: { contentWidth: 0, contentHeight: 0, visibleHeight: 0 },
@@ -184,8 +184,8 @@ export function viewOf(screenLanguage: DisplayLanguage, helpLanguage: DisplayLan
   )
 }
 
-export function helpOf(helpLanguage: DisplayLanguage, screenLanguage: DisplayLanguage = helpLanguage): HelpModal {
-  const modal = viewOf(screenLanguage, helpLanguage, true).helpModal
+export function helpOf(helpLanguage: DisplayLanguage, screenLanguage: DisplayLanguage = helpLanguage): HelpWindow {
+  const modal = viewOf(screenLanguage, helpLanguage, true).helpWindow
   if (modal === undefined || modal === null) throw new Error('the help is open but the view carries no help')
   return modal
 }

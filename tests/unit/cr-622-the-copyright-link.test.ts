@@ -5,7 +5,7 @@ import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { linkElement } from '../../src/framework/dom-screen-surface/notices-drawing'
+import { linkElement } from '../../src/framework/dom-screen-surface/notifications-drawing'
 import { stage, type FakeElement } from '../fixtures/fake-browser'
 import { unbroken } from '../contract/spec-table'
 

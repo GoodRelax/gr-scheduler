@@ -116,7 +116,7 @@ function viewWith(panel: PropertiesPanel | null): ScreenView {
     propertiesPanel: panel,
     commandPalette: null,
     openModal: null,
-    notices: [],
+    notifications: [],
     confirmation: null,
     tooltips: [],
   }

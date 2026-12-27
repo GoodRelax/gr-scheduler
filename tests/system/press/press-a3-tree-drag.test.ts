@@ -78,7 +78,7 @@ const look = (): Promise<{ copy: Rect | null; copyOnTop: boolean; line: Rect | n
 const fresh = async (): Promise<void> => {
   await page.keyboard.press('Escape')
   await press(page, 'IC-98')
-  if ((await page.locator('[data-role="Confirmation"]').count()) > 0) await answerConfirmation(page, 'proceed')
+  if ((await page.locator('[data-role="Confirmation Message"]').count()) > 0) await answerConfirmation(page, 'proceed')
   const existing = (await readDocument(page)).scheduleData.taskGroups.map((g) => String(g['id']))
   const commands: unknown[] = existing.map((one) => ({ type: 'deleteTaskGroup', taskGroupId: one }))
   commands.push(

@@ -9,7 +9,7 @@ import { jsonFromDocument } from '../../src/adapter/document-codec/document-code
 import { documentFromMspdi } from '../../src/adapter/document-codec/mspdi-codec'
 import type { FileReading, FileStore } from '../../src/adapter/file-gateway/file-gateway'
 import type { InputModifiers, KeyInput, PointerInput, PointerPhase } from '../../src/adapter/input-command-translator/input-command-translator'
-import { datePlaceText, offsetDateLineNamed } from '../../src/adapter/screen-renderer/notices'
+import { datePlaceText, offsetDateLineNamed } from '../../src/adapter/screen-renderer/notifications'
 import type { DisplayLanguage, ScreenPart, ScreenSurface, ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { instantOf, minuteOfClockText } from '../../src/entity/document-model/schedule/calendar-day'
@@ -269,20 +269,20 @@ describe('IMPS-2110: the place of the first converted value is told in words the
 
   it('the words of RS-112 tell the count, the zone, the place, the value and the converted value; a brace in a name is no slot', () => {
     const read = convertedOf({ zone: '+09:00', tasks: [{ ...designWith('2027-01-12T09:00:00-08:00'), name: '結合テスト' }] })
-    expect(notice(read, 'ja').text).toBe(
+    expect(notification(read, 'ja').text).toBe(
       '時差か小数秒の付いた日時 1 個を、文書のタイムゾーン（UTC+09:00）の時刻に直しました。例: タスク「結合テスト」（UID 12）の予定開始日 2027-01-12T09:00:00-08:00 → 2027-01-13T02:00:00',
     )
-    expect(notice(read, 'ja').nextSteps).toEqual(['保存すると、直した時刻を時差なしで書きます。元のファイルは変わりません'])
+    expect(notification(read, 'ja').nextSteps).toEqual(['保存すると、直した時刻を時差なしで書きます。元のファイルは変わりません'])
     const braced = convertedOf({ zone: '+09:00', tasks: [{ ...designWith('2027-01-04T09:00:00.500'), name: '{value}' }] })
-    expect(notice(braced, 'en').text).toBe(
+    expect(notification(braced, 'en').text).toBe(
       'GRS converted 1 date-times with a time zone offset or fractional seconds to the time zone of the document (UTC+09:00). Example: the Planned Start of the task "{value}" (UID 12) 2027-01-04T09:00:00.500 → 2027-01-04T09:00:00',
     )
   })
 })
 
-// Why: RS-112 is a line of the Import Report (NT-5), filled from the values its count carries (insertedValues).
+// Why: RS-112 is a line of the Import Report Dialog (NT-5), filled from the values its count carries (insertedValues).
 /** @purity pure */
-function notice(read: ReturnType<typeof withDateTimesConverted>, language: DisplayLanguage): { readonly text: string; readonly nextSteps: readonly string[] } {
+function notification(read: ReturnType<typeof withDateTimesConverted>, language: DisplayLanguage): { readonly text: string; readonly nextSteps: readonly string[] } {
   const words = wordsOf('RS-112')
   const line = offsetDateLineNamed({ reason: 'RS-112', count: read.count, text: words.text[language] }, read.told, language)
   return { text: line.text, nextSteps: [words.nextStep[language]] }
@@ -370,7 +370,7 @@ const pointer = (phase: PointerPhase): PointerInput =>
 
 function press(stage: Stage, part: Record<string, unknown>): void {
   stage.drawAt({
-    part: part['part'], entry: part['entry'] ?? null, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, noticeDismissKey: null,
+    part: part['part'], entry: part['entry'] ?? null, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, notificationDismissKey: null,
     ...(part['confirmationAnswer'] === undefined ? {} : { confirmationAnswer: part['confirmationAnswer'] }),
   } as unknown as ScreenPart)
   stage.loop.receiveInput(pointer('down'))
@@ -396,9 +396,9 @@ async function openThrough(stage: Stage): Promise<void> {
   stage.runFrames()
 }
 
-// Why: RS-112 is an Import Report line (NT-5, U-62) once the file has landed, and a notice before.
+// Why: RS-112 is an Import Report Dialog line (NT-5, U-62) once the file has landed, and a notification before.
 const toldTexts = (view: ScreenView): string => {
-  const lines: string[] = view.notices.map((one) => [one.text, ...one.nextSteps].join('\n'))
+  const lines: string[] = view.notifications.map((one) => [one.text, ...one.nextSteps].join('\n'))
   const walk = (value: unknown): void => {
     if (value === null || typeof value !== 'object') return
     const row = value as Record<string, unknown>
@@ -480,7 +480,7 @@ describe('IMPS-2110 end to end: GRS opens a GRS JSON with the values converted a
     const stage = await opened({ zone: '+09:00', tasks: [designWith(start), { ...designWith('2027-01-04T09:00:00'), uid: 13, name: 'Build' }] })
     expect(stage.loop.document().scheduleData.tasks?.map((one) => one.name)).toEqual(['Build'])
     expect(namesUnderRs50(stage.last())).toContain('Design')
-    expect(stage.last().notices.some((one) => one.raisedNotices.some((raised) => raised.reason === 'RS-112'))).toBe(false)
+    expect(stage.last().notifications.some((one) => one.raisedNotifications.some((raised) => raised.reason === 'RS-112'))).toBe(false)
   })
 })
 

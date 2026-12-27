@@ -32,7 +32,7 @@ function cellOf(table: SpecTable, id: string, column: number, columns: number): 
 }
 
 const DICTIONARY = join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json')
-const ROSTER = join(process.cwd(), 'docs', 'spec', '_source', 'notice-reasons.json')
+const ROSTER = join(process.cwd(), 'docs', 'spec', '_source', 'notification-reasons.json')
 
 /** @purity non-pure */
 function wordsRowOf(id: string): string {
@@ -222,7 +222,7 @@ async function openTheApp(baseURL: string | undefined, locale?: string): Promise
 }
 
 const WATERMARK = '[data-role="Watermark"]'
-const CONFIRMATION = '[data-role="Confirmation"]'
+const CONFIRMATION = '[data-role="Confirmation Message"]'
 const ANSWER = '[data-confirmation-answer]'
 
 /** @purity non-pure */
@@ -424,7 +424,7 @@ test('DFC-341: no reason the product can carry is missing from table T-233', () 
   )
   expect(
     [...new Set(quoted.map((one) => one.id))].filter((id) => !words.has(wordsRowOf(id))),
-    'a reason the product can carry has no word in the dictionary, so the notice would be raised ' +
+    'a reason the product can carry has no word in the dictionary, so the notification would be raised ' +
       'with nothing to say -- table T-037 (MUST) has a row and its word added together',
   ).toEqual([])
 

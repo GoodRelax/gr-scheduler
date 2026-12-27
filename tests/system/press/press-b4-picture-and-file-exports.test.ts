@@ -7,7 +7,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { APP_URL, HOST_STUB, VIEWPORT, answerConfirmation, dayAxis, dismissNotice, enableAgentApi, press, savedFiles, settle, type GrsDocument } from '../../use-case/uc-harness'
+import { APP_URL, HOST_STUB, VIEWPORT, answerConfirmation, dayAxis, dismissStandingNotification, enableAgentApi, press, savedFiles, settle, type GrsDocument } from '../../use-case/uc-harness'
 
 const DIST = readFileSync(resolve('dist/index.html'), 'utf8')
 const SETTINGS_MD = readFileSync(resolve('docs/spec/_assets/tbl-settings.md'), 'utf8')
@@ -121,7 +121,7 @@ async function writeOut(page: Page, format: string, besideWindow?: string): Prom
   else await pressFormatVisibly(page, format, besideWindow)
   await expect.poll(async () => (await savedFiles(page)).length, { message: 'the ' + format + ' file is written', timeout: 30_000 }).toBe(before + 1)
   await settle(page)
-  await dismissNotice(page, 'RS-77')
+  await dismissStandingNotification(page, 'RS-77')
   return (await savedFiles(page))[before] as unknown as Saved
 }
 
@@ -482,8 +482,8 @@ test.describe('B4 -- pictures and the chooser on the startup document', () => {
     const filtered = (await writeOut(page, 'IO-3')).text
     const png = await rasterOf(page, (await writeOut(page, 'IO-4')).b64, 'image/png')
     const clip = await copyPicture(page)
-    const bar = wordOf('searchPanel', 'scheduleFilterBar')
-    const off = wordOf('searchPanel', 'scheduleFilterOff')
+    const bar = wordOf('searchWindow', 'scheduleFilterBar')
+    const off = wordOf('searchWindow', 'scheduleFilterOff')
     const bandWords = [bar.ja, bar.en].flatMap((one) => one.split(/\{[^}]*\}/).map((part) => part.trim())).concat(off.ja, off.en).filter((one) => one.length >= 4)
     expect(bandWords.filter((one) => filtered.includes(one)), 'IX-11 (MUST NOT): no band words in the picture').toEqual([])
     const rulerTop = (svg: string): string => {
@@ -575,7 +575,7 @@ test.describe('B4 -- the saved stamp, the fix-log TSV and the build version', ()
     await page.mouse.move(VIEWPORT.width / 2, VIEWPORT.height / 2)
     await page.keyboard.press('n')
     await settle(page)
-    if (await page.locator('[data-role="Confirmation"] [data-confirmation-answer="proceed"]').count()) await answerConfirmation(page, 'proceed')
+    if (await page.locator('[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]').count()) await answerConfirmation(page, 'proceed')
     const group = (await readDoc(page)).scheduleData.taskGroups[0]!['id']
     const made = await apply(page, [
       { type: 'createTask', taskShape: 'rectangle', start: '2027-05-10T08:00:00', finish: '2027-05-14T17:00:00', taskGroupId: group },
@@ -595,7 +595,7 @@ test.describe('B4 -- the saved stamp, the fix-log TSV and the build version', ()
     await page.waitForSelector('[data-role="Open As Dialog"]')
     await page.click('[data-role="Open As Dialog"] [data-icon="IC-71"]')
     await settle(page)
-    if (await page.locator('[data-role="Confirmation"] [data-confirmation-answer="proceed"]').count()) await answerConfirmation(page, 'proceed')
+    if (await page.locator('[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]').count()) await answerConfirmation(page, 'proceed')
     await press(page, (await page.$('[data-icon="IC-168"]')) === null ? 'IC-107' : 'IC-168')
     await page.waitForSelector('[data-icon="IC-155"]', { timeout: 8_000 })
     await press(page, 'IC-155')

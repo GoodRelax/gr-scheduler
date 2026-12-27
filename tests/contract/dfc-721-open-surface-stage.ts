@@ -84,7 +84,7 @@ const READINGS = {
   themeHue: 214,
   selectedTaskGroupIds: [],
   selectedResourceUids: [],
-  notices: [],
+  notifications: [],
   confirmation: null,
   taskGroupBoxes: [],
   scrollExtent: { contentWidth: 0, contentHeight: 0, visibleHeight: 0 },
@@ -95,7 +95,7 @@ const NO_TABLE_VIEW = { columnFilters: [], shownTaskUids: [], isScheduleFilterAp
 // Trap: SETTINGS is the flat SETTINGS_DEFAULTS, so the windows' table views are put in here.
 const SETTINGS_WITH_VIEWS = {
   ...SETTINGS,
-  tableViews: { searchPanel: NO_TABLE_VIEW, delayDiagnosisReport: NO_TABLE_VIEW },
+  tableViews: { searchWindow: NO_TABLE_VIEW, delayDiagnosisReport: NO_TABLE_VIEW },
 } as unknown as typeof SETTINGS
 
 export const sessionWith = (language: DisplayLanguage, screen: Readonly<Record<string, unknown>>): ScreenSession =>

@@ -38,10 +38,10 @@ const NT_7_DROPPED_AS_RS_27 =
   '問いが立っている間、`GRS` は、画面からの書き込み（「元に戻す」・やり直しを含む）を 表 T-233 の `RS-27` として捨てること —— 同行は出さない行であり、問いが画面に立っているので、受けなかったことは見える。問いが立っている間、`GRS` は、`Agent API` の書き込みを 表 T-035 の `AG-9` のとおり拒むこと'
 
 const NOTIFICATION_AREA = '[data-role="Notification Area"]'
-const IMPORT_REPORT = '[data-role="Import Report"]'
-const DIFFERENCE_REVIEW = '[data-role="Difference Review"]'
+const IMPORT_REPORT = '[data-role="Import Report Dialog"]'
+const DIFFERENCE_REVIEW = '[data-role="Difference Review Dialog"]'
 const OPEN_CHOOSER = '[data-role="Open As Dialog"]'
-const CONFIRMATION = '[data-role="Confirmation"]'
+const CONFIRMATION = '[data-role="Confirmation Message"]'
 const EMBEDDED = /(<script[^>]*id="embedded-document"[^>]*>)([\s\S]*?)(<\/script>)/
 
 const SCHEMA = JSON.parse(readRepoFile(join(SPEC, '_source', 'grs-document.schema.json'), 'utf8')) as {
@@ -164,13 +164,13 @@ test.describe('the manuscript these cases are driven by', () => {
 test.describe(`FR-076 (MUST): ${FR_076_REPORT_ROWS_GO_TO_U_62.slice(-60)}`, () => {
   test.setTimeout(120_000)
 
-  test('a dropped file with a setting out of range lists RS-51 in U-62, with its next step, and raises no notice', async ({ page }) => {
+  test('a dropped file with a setting out of range lists RS-51 in U-62, with its next step, and raises no notification', async ({ page }) => {
     await launch(page)
     await openByDrop(page, 'cr-712-clamped.json', clampedDocument())
     expect(await waitForWords(page, IMPORT_REPORT, reasonWords('RS-51')), 'RS-51 is a line of U-62').toBe(true)
     const report = await textOf(page, IMPORT_REPORT)
     if (nextStepWords('RS-51').length > 0) expect(saysAny(report, nextStepWords('RS-51')), 'the line carries the next step').toBe(true)
-    expect(saysAny(await textOf(page, NOTIFICATION_AREA), reasonWords('RS-51')), 'RS-51 is not a notice').toBe(false)
+    expect(saysAny(await textOf(page, NOTIFICATION_AREA), reasonWords('RS-51')), 'RS-51 is not a notification').toBe(false)
   })
 
   test('a document handed at start-up reports RS-51 in U-62 as well (JDG-1764)', async ({ page }) => {
@@ -187,7 +187,7 @@ test.describe(`FR-076 (MUST): ${FR_076_REPORT_ROWS_GO_TO_U_62.slice(-60)}`, () =
     await page.waitForSelector('[data-role="Schedule Canvas"]')
     await settle(page)
     expect(await waitForWords(page, IMPORT_REPORT, reasonWords('RS-51')), 'RS-51 is a line of U-62 at start-up').toBe(true)
-    expect(saysAny(await textOf(page, NOTIFICATION_AREA), reasonWords('RS-51')), 'RS-51 is not in the start-up notice').toBe(false)
+    expect(saysAny(await textOf(page, NOTIFICATION_AREA), reasonWords('RS-51')), 'RS-51 is not in the start-up notification').toBe(false)
   })
 
   // Spec: FR-012, RS-52, JDG-1196
@@ -215,14 +215,14 @@ test.describe(`FR-076 (MUST): ${FR_076_REPORT_ROWS_GO_TO_U_62.slice(-60)}`, () =
       `${IMPORT_REPORT} [data-report-reason="RS-52"]`,
     )
     expect(parts, 'the line carries the number of Tasks whose value moved').toContain('2')
-    expect(saysAny(await textOf(page, NOTIFICATION_AREA), reasonWords('RS-52')), 'RS-52 is not in the start-up notice').toBe(false)
+    expect(saysAny(await textOf(page, NOTIFICATION_AREA), reasonWords('RS-52')), 'RS-52 is not in the start-up notification').toBe(false)
   })
 })
 
 test.describe(`MG-10 (MUST): ${MG_10_ALWAYS_ON_U_61}`, () => {
   test.setTimeout(120_000)
 
-  test('the Difference Review shows the separate-task note before anything is chosen', async ({ page }) => {
+  test('the Difference Review Dialog shows the separate-task note before anything is chosen', async ({ page }) => {
     const note = WORDS.differenceReview?.find((one) => one.part === 'separateNote')?.text
     expect(note, 'the dictionary holds differenceReview.separateNote').toBeDefined()
     await launch(page)
@@ -235,7 +235,7 @@ test.describe(`MG-10 (MUST): ${MG_10_ALWAYS_ON_U_61}`, () => {
     expect(renamed, 'premise: task 2 differs from the incoming file').toBe(true)
     // Why: a dropped GRS JSON opens as a replace (OP-19), so the merge opens through IC-1.
     await openThroughIc1(page, 'cr-712-incoming.json', taskGroupsDocument({ rows: 3 }), 'IC-72')
-    await expect(page.locator(DIFFERENCE_REVIEW), 'premise: the Difference Review asks about task 2').toHaveCount(1)
+    await expect(page.locator(DIFFERENCE_REVIEW), 'premise: the Difference Review Dialog asks about task 2').toHaveCount(1)
     expect(saysAny(await textOf(page, DIFFERENCE_REVIEW), [note!.ja, note!.en]), MG_10_ALWAYS_ON_U_61).toBe(true)
   })
 })

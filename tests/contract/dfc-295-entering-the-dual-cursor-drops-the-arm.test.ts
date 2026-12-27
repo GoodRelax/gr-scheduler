@@ -141,7 +141,7 @@ const partOf = (entry: string): ScreenPart => ({
   taskGroupId: null,
   resourceUid: null,
   dividerPanel: null,
-  noticeDismissKey: null,
+  notificationDismissKey: null,
 })
 
 // Why: pressRow is inert here: T-023a's order applies to the schedule area only and every

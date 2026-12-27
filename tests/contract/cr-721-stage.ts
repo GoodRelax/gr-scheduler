@@ -3,14 +3,14 @@
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
-import type { DisplayLanguage, SearchPanelView } from '../../src/adapter/screen-renderer/screen-renderer'
+import type { DisplayLanguage, SearchWindowView } from '../../src/adapter/screen-renderer/screen-renderer'
 import {
-  searchPanelAfterFilterChange,
-  searchPanelAfterFilterEntry,
-  searchPanelFromSession,
-  searchPanelWithFilterOpened,
+  searchWindowAfterFilterChange,
+  searchWindowAfterFilterEntry,
+  searchWindowFromSession,
+  searchWindowWithFilterOpened,
   type SearchFilterChange,
-} from '../../src/adapter/screen-renderer/search-panel'
+} from '../../src/adapter/screen-renderer/search-window'
 import {
   OPENED_DELAY_DIAGNOSIS_REPORT,
   delayDiagnosisReportAfterEntry,
@@ -23,16 +23,16 @@ import type { ScreenRect } from '../../src/entity/layout-engine/screen-regions/s
 import {
   advanceScreenSession,
   emptyScreenSession,
-  emptySearchPanelSession,
+  emptySearchWindowSession,
   NO_ROW_CHECKED,
   type ScreenSession,
-  type SearchPanelSession,
+  type SearchWindowSession,
   type SessionEvent,
   type TableView,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
 
 export { OPENED_DELAY_DIAGNOSIS_REPORT }
-export type { DelayDiagnosisReportWindow, SearchPanelSession, SearchPanelView, TableView }
+export type { DelayDiagnosisReportWindow, SearchWindowSession, SearchWindowView, TableView }
 
 type Loose = Record<string, unknown>
 
@@ -130,34 +130,34 @@ export function sessionIn(language: DisplayLanguage): ScreenSession {
 export const NO_VIEW: TableView = NO_ROW_CHECKED
 
 export interface Pane {
-  readonly panel: SearchPanelSession
+  readonly panel: SearchWindowSession
   readonly view: TableView
 }
 
-export const TASK_PANEL: Pane = { panel: { ...emptySearchPanelSession, table: 'tasks' }, view: NO_VIEW }
-export const COMMENT_PANEL: Pane = { panel: { ...emptySearchPanelSession, table: 'commentBoxes' }, view: NO_VIEW }
+export const TASK_PANEL: Pane = { panel: { ...emptySearchWindowSession, table: 'tasks' }, view: NO_VIEW }
+export const COMMENT_PANEL: Pane = { panel: { ...emptySearchWindowSession, table: 'commentBoxes' }, view: NO_VIEW }
 export const TASK_UIDS: readonly number[] = TASKS.map((one) => one.uid)
 
-export function viewOf(pane: Pane, language: DisplayLanguage = 'ja'): SearchPanelView {
-  return found(searchPanelFromSession(sessionIn(language), pane.panel, pane.view, SCHEDULE, CANVAS), 'a view of a shown panel')
+export function viewOf(pane: Pane, language: DisplayLanguage = 'ja'): SearchWindowView {
+  return found(searchWindowFromSession(sessionIn(language), pane.panel, pane.view, SCHEDULE, CANVAS), 'a view of a shown panel')
 }
 
 export const opened = (column: string, pane: Pane = TASK_PANEL, language: DisplayLanguage = 'ja'): Pane => ({
-  panel: found(searchPanelWithFilterOpened(sessionIn(language), pane.panel, pane.view, column), `the panel after IC-122 on ${column}`),
+  panel: found(searchWindowWithFilterOpened(sessionIn(language), pane.panel, pane.view, column), `the panel after IC-122 on ${column}`),
   view: pane.view,
 })
 
 export const changed = (pane: Pane, change: SearchFilterChange, language: DisplayLanguage = 'ja'): Pane => ({
   panel: pane.panel,
-  view: found(searchPanelAfterFilterChange(sessionIn(language), pane.panel, pane.view, change), `the view after ${JSON.stringify(change)}`),
+  view: found(searchWindowAfterFilterChange(sessionIn(language), pane.panel, pane.view, change), `the view after ${JSON.stringify(change)}`),
 })
 
 export const pressed = (pane: Pane, entry: string, language: DisplayLanguage = 'ja'): Pane => ({
   panel: pane.panel,
-  view: found(searchPanelAfterFilterEntry(sessionIn(language), pane.panel, pane.view, entry as never, SCHEDULE), `the view after ${entry}`),
+  view: found(searchWindowAfterFilterEntry(sessionIn(language), pane.panel, pane.view, entry as never, SCHEDULE), `the view after ${entry}`),
 })
 
-export type ValuesMenu = Extract<NonNullable<SearchPanelView['filterMenu']>, { kind: 'values' }>
+export type ValuesMenu = Extract<NonNullable<SearchWindowView['filterMenu']>, { kind: 'values' }>
 
 export function valuesOf(pane: Pane, language: DisplayLanguage = 'ja'): ValuesMenu {
   const menu = found(viewOf(pane, language).filterMenu, 'an open filter')
@@ -172,7 +172,7 @@ export function withValueOff(column: string, label: string, pane: Pane = TASK_PA
   return changed(there, { kind: 'value', column: column as never, value, isShown: false }, language)
 }
 
-export const columnOf = (view: SearchPanelView, column: string): SearchPanelView['columns'][number] =>
+export const columnOf = (view: SearchWindowView, column: string): SearchWindowView['columns'][number] =>
   found(view.columns.find((one) => one.column === column), `the heading of ${column}`)
 
 // Why: the dictionary is the spec's own file; a word is read from it, never retyped here.
@@ -180,12 +180,12 @@ type Words = Record<DisplayLanguage, string>
 export const WORDS = JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {
   readonly icons: readonly { readonly specTableRowId: string; readonly label: Words }[]
   readonly searchColumns: readonly { readonly specTableRowId: string; readonly text: Words }[]
-  readonly searchPanel: readonly { readonly part: string; readonly text: Words }[]
+  readonly searchWindow: readonly { readonly part: string; readonly text: Words }[]
   readonly progressStatuses: readonly { readonly specTableRowId: string; readonly text: Words }[]
   readonly delayReportStatuses: readonly { readonly specTableRowId: string; readonly text: Words }[]
 }
 export const panelWordOf = (part: string, language: DisplayLanguage): string =>
-  found(WORDS.searchPanel.find((one) => one.part === part), `search panel word ${part}`).text[language]
+  found(WORDS.searchWindow.find((one) => one.part === part), `search panel word ${part}`).text[language]
 export const columnWordOf = (row: string, language: DisplayLanguage): string =>
   found(WORDS.searchColumns.find((one) => one.specTableRowId === row), `column word ${row}`).text[language]
 export const iconWordOf = (row: string, language: DisplayLanguage): string =>

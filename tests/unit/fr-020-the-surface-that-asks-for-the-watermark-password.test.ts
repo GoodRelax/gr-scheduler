@@ -60,7 +60,7 @@ const readingsOf = (): ScreenViewReadings =>
     themeHue: 214,
     selectedTaskGroupIds: [],
     selectedResourceUids: [],
-    notices: [],
+    notifications: [],
     confirmation: null,
     taskGroupBoxes: [],
   }) as unknown as ScreenViewReadings
@@ -212,7 +212,7 @@ function tasksOnTaskGroup(language: DisplayLanguage): FakeElement {
     propertiesPanel: null,
     commandPalette: null,
     openModal: describedOn(language),
-    notices: [],
+    notifications: [],
     confirmation: null,
     tooltips: [],
   } as unknown as ScreenView

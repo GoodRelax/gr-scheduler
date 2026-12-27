@@ -20,8 +20,8 @@ import {
   type AgentApiValuesEffect,
   type AgentApiValuesEvent,
 } from '../../src/use-case/advance-screen-session/agent-api-values'
-import { dismissKeyOf, noticesFromSession } from '../../src/adapter/screen-renderer/notices'
-import { emptyNoticeValues, stepNoticeValues, type NoticeValues, type StandingNotice } from '../../src/use-case/advance-screen-session/notice-values'
+import { dismissKeyOf, notificationsFromSession } from '../../src/adapter/screen-renderer/notifications'
+import { emptyNotificationValues, stepNotificationValues, type NotificationValues, type StandingNotification } from '../../src/use-case/advance-screen-session/notification-values'
 import displayWords from '../../src/adapter/screen-renderer/display-words.json'
 import { RELAY_PAGE_VERSIONS } from './relay-page-versions'
 
@@ -320,7 +320,7 @@ const OPENED: AgentApiValuesEvent = { type: 'relayLinkOpened' }
 const ADMITTED: AgentApiValuesEvent = { type: 'relayLinkAdmitted' }
 const DROPPED: AgentApiValuesEvent = { type: 'relayLinkClosed', isRefusedByRelay: false, isRefusedForVersion: false, isRefusedForPageVersion: false }
 const WAITED: AgentApiValuesEvent = { type: 'relayRetryDelayPassed' }
-const noticesIn = (effects: readonly AgentApiValuesEffect[]): unknown[] => effects.filter((one) => one.type === 'raiseNotice').map((one) => (one as Loose)['reason'])
+const notificationsIn = (effects: readonly AgentApiValuesEffect[]): unknown[] => effects.filter((one) => one.type === 'raiseNotification').map((one) => (one as Loose)['reason'])
 const waitsIn = (effects: readonly AgentApiValuesEffect[]): unknown[] => effects.filter((one) => one.type === 'startRelayRetryTimer').map((one) => (one as Loose)['delayMs'])
 
 // Spec: AG-12, RS-90, RS-106
@@ -330,7 +330,7 @@ describe('Feature: GRS Relay の再接続を 1 分で決め、両側で告げる
   it('Scenario: 切れた後の繋ぎ直しで繋がる -- 15 秒後に 1 回目を試み、受け入れられると RS-106 を告げ、RS-90 を告げない', () => {
     const run = runLink([DROPPED, WAITED, OPENED, ADMITTED], admitted)
     expect(waitsIn(run.effects)).toEqual([15_000])
-    expect(noticesIn(run.effects)).toEqual(['RS-106'])
+    expect(notificationsIn(run.effects)).toEqual(['RS-106'])
     expect(run.values.currentAgentApiRelayLinkState).toEqual({ kind: 'admitted' })
   })
 
@@ -340,12 +340,12 @@ describe('Feature: GRS Relay の再接続を 1 分で決め、両側で告げる
     const waits = waitsIn(run.effects) as number[]
     expect(waits.map((_, at) => waits.slice(0, at + 1).reduce((sum, one) => sum + one, 0))).toEqual([15_000, 30_000, 45_000, 60_000])
     expect(run.effects.filter((one) => one.type === 'openRelaySocket')).toHaveLength(4)
-    expect(noticesIn(run.effects)).toEqual(['RS-90'])
+    expect(notificationsIn(run.effects)).toEqual(['RS-90'])
     expect(runLink([WAITED, OPENED, ADMITTED], run.values).effects, 'no fifth try').toEqual([])
   })
 
   it('the first try the person pressed is admitted without RS-106 (only a reconnect tells it)', () => {
-    expect(noticesIn(runLink([OPEN_ASKED, OPENED, ADMITTED]).effects)).toEqual([])
+    expect(notificationsIn(runLink([OPEN_ASKED, OPENED, ADMITTED]).effects)).toEqual([])
   })
 
   it('the page reads callerName off relayPageAdmitted; a missing or blank name reads as none', () => {
@@ -371,10 +371,10 @@ function loopStage(): LoopStage {
     sendToSession: (event: RelayLinkEvent) => {
       const step = stepAgentApiValues(agentApi, event as AgentApiValuesEvent)
       agentApi = step.state
-      for (const effect of step.effects) if (effect.type === 'raiseNotice') raised.push(effect.reason)
+      for (const effect of step.effects) if (effect.type === 'raiseNotification') raised.push(effect.reason)
     },
     ask: () => undefined,
-    raiseNotice: (reason: string) => void raised.push(reason),
+    raiseNotification: (reason: string) => void raised.push(reason),
     screen: undefined,
   }
   const connection = relayConnectionOf(parts as never, relayLinkSlotOf())
@@ -417,9 +417,9 @@ const LANGUAGE_OF = { ja: 'ja', en: 'en' } as const
 
 function shownText(reason: string, callerName: string | null, language: 'ja' | 'en', affectedCount: number | null = null): { text: string; count: number | null } {
   const session = { screen: { screenLanguage: LANGUAGE_OF[language] } }
-  const readings = { notices: [{ manner: 'NT-5', reason, affectedCount, ...(callerName === null ? {} : { callerName }) }] }
-  const [notice] = noticesFromSession(session as never, readings as never)
-  return { text: notice?.text ?? '', count: notice?.affectedCount ?? null }
+  const readings = { notifications: [{ manner: 'NT-5', reason, affectedCount, ...(callerName === null ? {} : { callerName }) }] }
+  const [notification] = notificationsFromSession(session as never, readings as never)
+  return { text: notification?.text ?? '', count: notification?.affectedCount ?? null }
 }
 
 // Spec: RS-106, RS-107, AG-12
@@ -447,15 +447,15 @@ describe('RS-106 / RS-107 words: {name} takes the caller name, or the dictionary
 })
 
 /** @purity pure */
-function standingAfter(...steps: readonly ({ readonly reason: string; readonly callerName: string | null; readonly isDismissed?: boolean })[]): readonly StandingNotice[] {
-  let values: NoticeValues = emptyNoticeValues
+function standingAfter(...steps: readonly ({ readonly reason: string; readonly callerName: string | null; readonly isDismissed?: boolean })[]): readonly StandingNotification[] {
+  let values: NotificationValues = emptyNotificationValues
   for (const one of steps) {
     const event = one.isDismissed === true
-      ? { type: 'noticeDismissPressed' as const, reason: one.reason, callerName: one.callerName }
-      : { type: 'noticeRaised' as const, reason: one.reason, affectedCount: null, callerName: one.callerName }
-    values = stepNoticeValues(values, event).state
+      ? { type: 'notificationDismissPressed' as const, reason: one.reason, callerName: one.callerName }
+      : { type: 'notificationRaised' as const, reason: one.reason, affectedCount: null, callerName: one.callerName }
+    values = stepNotificationValues(values, event).state
   }
-  return values.currentNoticeDisplayState.kind === 'shown' ? values.currentNoticeDisplayState.standing : []
+  return values.currentNotificationDisplayState.kind === 'shown' ? values.currentNotificationDisplayState.standing : []
 }
 
 // Spec: AG-12, NT-3, T-286
@@ -488,12 +488,12 @@ describe('AG-12 (2): a raised RS-106 / RS-107 keeps the caller name it was raise
 
   it('the two cards are drawn with two names and two dismiss keys', () => {
     const session = { screen: { screenLanguage: 'ja' } }
-    const notices = [
+    const notifications = [
       { manner: 'NT-5', reason: 'RS-106', affectedCount: null, callerName: CALLER },
       { manner: 'NT-5', reason: 'RS-106', affectedCount: null, callerName: 'other-ai' },
     ]
-    const shown = noticesFromSession(session as never, { notices } as never)
+    const shown = notificationsFromSession(session as never, { notifications } as never)
     expect(shown.map((one) => one.text)).toEqual(['claude-ai がこの GRS に再接続しました', 'other-ai がこの GRS に再接続しました'])
-    expect(new Set(notices.map((one) => dismissKeyOf(one))).size).toBe(2)
+    expect(new Set(notifications.map((one) => dismissKeyOf(one))).size).toBe(2)
   })
 })

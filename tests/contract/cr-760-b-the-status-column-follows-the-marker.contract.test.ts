@@ -25,7 +25,7 @@ import {
   pressHeadingFilter,
   pressMenuEntry,
   rankOf,
-  searchPanelElement,
+  searchWindowElement,
   searchRead,
   searchShown,
   stageIn,
@@ -64,7 +64,7 @@ async function opened(language: Language, diagnosed: boolean): Promise<WindowSta
 }
 
 async function sortedBy(stage: WindowStage, entry: 'IC-123' | 'IC-124'): Promise<readonly number[]> {
-  await pressHeadingFilter(stage, searchPanelElement(stage), STATUS)
+  await pressHeadingFilter(stage, searchWindowElement(stage), STATUS)
   await pressMenuEntry(stage, entry)
   return searchRead(stage).rows.map((one) => one.uid)
 }

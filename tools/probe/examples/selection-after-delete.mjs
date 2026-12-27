@@ -1,9 +1,9 @@
-// Ctrl+A, Delete, confirm, then arm a palette shape: the notice that used to
+// Ctrl+A, Delete, confirm, then arm a palette shape: the notification that used to
 // appear came from a selection still pointing at deleted tasks.
 import { open, press, key, until, count, roles, page, close }
   from '../harness.mjs'
 
-const notices = () => page().evaluate(() =>
+const notifications = () => page().evaluate(() =>
   [...document.querySelectorAll('[data-role]')]
     .filter((n) => (n.getAttribute('data-role') ?? '').includes('Notification'))
     .map((n) => (n.textContent ?? '').trim())
@@ -31,12 +31,12 @@ if (asked !== false) {
 }
 await page().waitForTimeout(500)
 console.log('polygons left     :', await count('svg polygon'))
-console.log('notices before arming:', JSON.stringify(await notices()))
+console.log('notifications before arming:', JSON.stringify(await notifications()))
 
 // arm a task shape from the palette -- the press the user reported
 const armed = await press("IC-23")
 console.log('pressed a palette shape:', armed)
 await page().waitForTimeout(600)
-console.log('notices after arming :', JSON.stringify(await notices()))
+console.log('notifications after arming :', JSON.stringify(await notifications()))
 console.log('roles on screen      :', (await roles()).filter((r) => r.includes('Notification')))
 await close()

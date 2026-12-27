@@ -17,14 +17,14 @@ const RULING_2026_09_06 =
 
 // Spec: IMPS-782, IMPS-792
 describe('FR-098 after CR-363 -- an overflowing band tells nobody', () => {
-  it('FR-098 says in as many words that no notice is raised and no row is added to table T-233', () => {
+  it('FR-098 says in as many words that no notification is raised and no row is added to table T-233', () => {
     expect(REQUIREMENTS).toContain(RULING_2026_09_06)
     expect(REQUIREMENTS).toContain('収まらないことを通知しないこと')
     expect(REQUIREMENTS).toContain('表 T-233 に行を足さない')
   })
 
   it('table T-233 carries no reason that answers to FR-098 (通知は出さない)', () => {
-    // Why: the table is the unit under test -- "no notice for this" means
+    // Why: the table is the unit under test -- "no notification for this" means
     // no row of table T-233 names FR-098 in its own row.
     const named = specTable('T-233').rows.filter((row) => (row.by['正'] ?? '').includes('FR-098'))
     expect(

@@ -264,7 +264,7 @@ function bench(document: Document = templateDocument()): Bench {
         (one) => x >= one.band.x && x < one.band.x + one.band.width && y >= one.band.y && y < one.band.y + one.band.height,
       )
       if (divider === undefined) return null
-      return { part: 'Panel Divider', entry: null, format: null, taskGroupId: null, resourceUid: null, dividerPanel: divider.panel, noticeDismissKey: null } as unknown as ScreenPart
+      return { part: 'Panel Divider', entry: null, format: null, taskGroupId: null, resourceUid: null, dividerPanel: divider.panel, notificationDismissKey: null } as unknown as ScreenPart
     },
   }
   const store: FileStore = {
@@ -300,7 +300,7 @@ function bench(document: Document = templateDocument()): Bench {
     send,
     view,
     press: (entry) => {
-      aimed = { part: surfaceOf(entry), entry, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, noticeDismissKey: null } as unknown as ScreenPart
+      aimed = { part: surfaceOf(entry), entry, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, notificationDismissKey: null } as unknown as ScreenPart
       send(pointer('down', 600, 20))
       send(pointer('up', 600, 20))
       aimed = null

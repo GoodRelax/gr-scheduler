@@ -89,7 +89,7 @@ function bench(document: Record<string, unknown>, side: Side): Bench {
       drawn.showScreenView(view)
     },
     readFieldCommit: () => drawn.readFieldCommit(),
-    readFieldEditNotices: () => (drawn as unknown as { readFieldEditNotices?: () => unknown[] }).readFieldEditNotices?.() ?? [],
+    readFieldEditNotifications: () => (drawn as unknown as { readFieldEditNotifications?: () => unknown[] }).readFieldEditNotifications?.() ?? [],
     readScreenPartAt: () => aimed,
   } as unknown as ScreenSurface
   // Why: S-72 is a screen value, so the side is the one the browser hands the start.
@@ -113,7 +113,7 @@ function bench(document: Record<string, unknown>, side: Side): Bench {
       send({ ...pointerOf('up', x, y), clickCount: 2 } as never)
     },
     press: (part, entry) => {
-      aimed = { part, entry, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, noticeDismissKey: null } as unknown as ScreenPart
+      aimed = { part, entry, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, notificationDismissKey: null } as unknown as ScreenPart
       send(pointerOf('down', 80, 120))
       send(pointerOf('up', 80, 120))
       aimed = null

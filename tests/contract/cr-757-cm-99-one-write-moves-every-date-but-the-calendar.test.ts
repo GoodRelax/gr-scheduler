@@ -157,7 +157,7 @@ describe(`WH-8 / FR-159 -- ${FR_159_NOT_THE_CALENDAR}`, () => {
     expect(projectOf(after)['creationDate']).toBe(projectOf(before)['creationDate'])
   })
 
-  it('the amounts stay: Dependency.linkLag, the fade days and the progress', () => {
+  it('the amounts stay: Dependency.linkLag, the slope days and the progress', () => {
     const was = taskIn(before, TASK_B)
     const now = taskIn(after, TASK_B)
     expect(now['predecessorLinks']).toEqual(was['predecessorLinks'])

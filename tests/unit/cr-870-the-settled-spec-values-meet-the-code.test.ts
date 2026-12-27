@@ -17,9 +17,9 @@ import { pressedPointerShapeOf } from '../../src/framework/single-html-shell/poi
 import { answersAtPointerOf, familyPointedIn, underPointerHoldOf } from '../../src/framework/single-html-shell/under-pointer-hold'
 import type { FrameLoopParts, FrameValues } from '../../src/framework/single-html-shell/frame-loop'
 import {
-  NOTICE_DISPLAY_OF_REASON,
-  NOTICE_MANNER_OF_REASON,
-} from '../../src/use-case/advance-screen-session/notice-values'
+  NOTIFICATION_DISPLAY_OF_REASON,
+  NOTIFICATION_MANNER_OF_REASON,
+} from '../../src/use-case/advance-screen-session/notification-values'
 import {
   NO_ROW_CHECKED,
   emptyScreenSession,
@@ -338,8 +338,8 @@ describe('SCN-38 / SCN-76 -- an MSPDI that does not conform to the schema is ref
   })
 
   it('RS-96 is told at once (NT-1, show) and its words name both schemas by their official names', () => {
-    expect(NOTICE_MANNER_OF_REASON['RS-96']).toBe('NT-1')
-    expect(NOTICE_DISPLAY_OF_REASON['RS-96']).toBe('show')
+    expect(NOTIFICATION_MANNER_OF_REASON['RS-96']).toBe('NT-1')
+    expect(NOTIFICATION_DISPLAY_OF_REASON['RS-96']).toBe('show')
     const words = DICTIONARY['reasons']?.find((one) => one.specTableRowId === 'RS-96')
     if (words === undefined) throw new Error('the dictionary has no reasons/RS-96')
     for (const language of ['ja', 'en'] as const) {
@@ -433,6 +433,6 @@ describe('SCN-95 -- while the screen shows the watermark, the SVG, the PNG and t
     await built.exportAs('IO-3', built.file('out.svg', new Uint8Array(0)))
     expect(built.last().openModal, 'no surface is left open').toBeNull()
     expect(built.last().confirmation, 'nothing is asked').toBeNull()
-    expect(built.last().notices.flatMap((one) => one.raisedNotices), 'nothing is told').toEqual([])
+    expect(built.last().notifications.flatMap((one) => one.raisedNotifications), 'nothing is told').toEqual([])
   })
 })

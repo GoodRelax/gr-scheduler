@@ -221,7 +221,7 @@ interface Stage {
   readonly loop: FrameLoop
   readonly files: StoreProbe
   press(input: HumanInput): Promise<void>
-  notices(): ScreenView['notices']
+  notifications(): ScreenView['notifications']
 }
 
 function stage(opened: OpenedFileState, language: DisplayLanguage = 'ja'): Stage {
@@ -245,7 +245,7 @@ function stage(opened: OpenedFileState, language: DisplayLanguage = 'ja'): Stage
       await settle()
       pen.runAnimationFrames()
     },
-    notices: () => screen.last()?.notices ?? [],
+    notifications: () => screen.last()?.notifications ?? [],
   }
 }
 
@@ -300,7 +300,7 @@ describe('FR-029 / 表 T-233 -- the manuscript this file is driven by', () => {
 
   it('nothing is being told before anything is pressed', () => {
     for (const gate of GATES) {
-      expect(stage(openedFor(gate)).notices(), gate.what).toEqual([])
+      expect(stage(openedFor(gate)).notifications(), gate.what).toEqual([])
     }
   })
 })
@@ -314,7 +314,7 @@ describe('FR-029 -- the first press is answered by doing the work, not by a tell
       await built.press(keyOf(gate.key))
 
       expect(
-        built.notices(),
+        built.notifications(),
         `${gate.key} told the person something on the first press -- FR-029 raises a reason only ` +
           'where the press can do nothing',
       ).toEqual([])
@@ -330,15 +330,15 @@ describe('FR-029 -- the first press is answered by doing the work, not by a tell
 // Spec: FR-029, T-233, RS-27
 describe('FR-029 (MUST) -- a second press while a write is pending carries RS-27, which is not shown', () => {
   for (const gate of GATES) {
-    it(`${gate.key} (${gate.what}): the second press starts nothing and puts no notice up`, async () => {
+    it(`${gate.key} (${gate.what}): the second press starts nothing and puts no notification up`, async () => {
       const built = stage(openedFor(gate))
 
       await built.press(keyOf(gate.key))
-      expect(built.notices(), 'the first press was not silent').toEqual([])
+      expect(built.notifications(), 'the first press was not silent').toEqual([])
       const pending = built.files.pending()
       await built.press(keyOf(gate.key))
 
-      expect(built.notices(), `${gate.key}: RS-27 is a hidden reason (表 T-233 の表示の仕方)`).toEqual([])
+      expect(built.notifications(), `${gate.key}: RS-27 is a hidden reason (表 T-233 の表示の仕方)`).toEqual([])
       expect(built.files.pending(), `${gate.key}: the second press started a second operation`).toBe(pending)
     })
   }
@@ -354,7 +354,7 @@ describe('FR-029 (MUST) -- a second press while a write is pending carries RS-27
     await first.press(keyOf('SK-10'))
 
     expect(
-      first.notices(),
+      first.notifications(),
       'the gate answered a press that had work to do with a telling, which FR-029 does not ask for',
     ).toEqual([])
   })
@@ -365,11 +365,11 @@ describe('FR-029 (MUST) -- a second press while a write is pending carries RS-27
     const built = stage(A_FILE_IS_OPEN)
 
     await built.press(keyOf('SK-10'))
-    expect(built.notices(), 'the opening press was not silent').toEqual([])
+    expect(built.notifications(), 'the opening press was not silent').toEqual([])
     const pending = built.files.pending()
     await built.press(keyOf('SK-11'))
 
     expect(built.files.pending(), 'a save pressed while an open was in flight started a write').toBe(pending)
-    expect(built.notices(), 'RS-27 is not shown (CR-712)').toEqual([])
+    expect(built.notifications(), 'RS-27 is not shown (CR-712)').toEqual([])
   })
 })

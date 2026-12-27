@@ -19,11 +19,11 @@ import {
 } from '../../src/entity/document-model/schedule/schedule'
 import {
   NO_ROW_CHECKED,
-  emptySearchPanelSession,
+  emptySearchWindowSession,
   type ScreenSession,
   type TableView,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
-import { NOT_STORED_SEARCH_PANEL_FONT_SIZES } from '../../src/framework/dom-screen-surface/dom-screen-surface'
+import { NOT_STORED_SEARCH_WINDOW_FONT_SIZES } from '../../src/framework/dom-screen-surface/dom-screen-surface'
 import { bare, specTable } from '../contract/spec-table'
 
 type Word = { readonly ja: string; readonly en: string }
@@ -237,12 +237,12 @@ describe('CR-648 RW-4 / RW-6 / RW-10 -- the summary line, no legend, the flame, 
 describe('CR-648 T-333 / S-429 -- three text steps, the first is the default', () => {
   it('T-333: the steps are the table rows in order', () => {
     const steps = specTable('T-333').rows.map((one) => Number(bare(one.by['値'] ?? '').replace(/\D+$/, '')))
-    expect(Object.values(NOT_STORED_SEARCH_PANEL_FONT_SIZES)).toEqual(steps)
+    expect(Object.values(NOT_STORED_SEARCH_WINDOW_FONT_SIZES)).toEqual(steps)
     expect(steps).toHaveLength(3)
   })
 
   it('S-429: a panel opens at the first step (S-430)', () => {
-    expect(emptySearchPanelSession.textSizeStep).toBe(Object.keys(NOT_STORED_SEARCH_PANEL_FONT_SIZES).indexOf('S-430'))
+    expect(emptySearchWindowSession.textSizeStep).toBe(Object.keys(NOT_STORED_SEARCH_WINDOW_FONT_SIZES).indexOf('S-430'))
   })
 })
 

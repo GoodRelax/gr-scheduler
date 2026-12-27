@@ -371,8 +371,6 @@ export const SETTINGS_CONSTANTS: {
     readonly height: number
   }
   readonly exportCanvasHeightCap: number
-  readonly fadeHandleHalfPx: number
-  readonly fadeHandleStrokePx: number
   readonly fontMinPx: number
   readonly fontOfActual: number
   readonly fontSizeStepSizes: {
@@ -437,6 +435,8 @@ export const SETTINGS_CONSTANTS: {
     readonly dumbbell: number
     readonly milestone: number
   }
+  readonly slopeHandleHalfPx: number
+  readonly slopeHandleStrokePx: number
   readonly spanDotSizePx: number
   readonly stackGapPx: number
   readonly stackSafetyCap: number
@@ -483,8 +483,6 @@ export const SETTINGS_CONSTANTS: {
     height: 1080,
   },
   exportCanvasHeightCap: 4096,
-  fadeHandleHalfPx: 2.5,
-  fadeHandleStrokePx: 1.0,
   fontMinPx: 12,
   fontOfActual: 0.90,
   fontSizeStepSizes: {
@@ -549,6 +547,8 @@ export const SETTINGS_CONSTANTS: {
     dumbbell: 0.5,
     milestone: 1.0,
   },
+  slopeHandleHalfPx: 2.5,
+  slopeHandleStrokePx: 1.0,
   spanDotSizePx: 6.4,
   stackGapPx: 1,
   stackSafetyCap: 255,

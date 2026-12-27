@@ -404,11 +404,11 @@ describe('T-444 when the labels fit inside the basis', () => {
   })
 
   // Spec: IMPS-1722
-  it('with the plan as basis, counts the fit on the width less the fades', () => {
-    const faded = { grs: { startSlopeCalendarDays: 2, finishSlopeCalendarDays: 1 } }
+  it('with the plan as basis, counts the fit on the width less the slopes', () => {
+    const sloped = { grs: { startSlopeCalendarDays: 2, finishSlopeCalendarDays: 1 } }
     const build = (w: number): Scene =>
       sceneOf({
-        tasks: [taskOf({ name: MEDIUM, start: day(2), finish: day(9), ...faded })],
+        tasks: [taskOf({ name: MEDIUM, start: day(2), finish: day(9), ...sloped })],
         taskShape: 'rectangle',
         settings: { ...MARK, ...NO_ACTUAL, dayWidthPx: w },
       })
@@ -416,51 +416,51 @@ describe('T-444 when the labels fit inside the basis', () => {
       fitFrames(build, (scene) => {
         const band = planBand(scene)
         const placed = placementOf(scene, 1)
-        return { left: band.left, width: band.right - band.left - placed.fadeInPx - placed.fadeOutPx }
+        return { left: band.left, width: band.right - band.left - placed.startSlopePx - placed.finishSlopePx }
       }, true),
     )
   })
 })
 
-describe('T-444 the name and the fades', () => {
-  const faded = (fadeIn: number, settings: Readonly<Record<string, unknown>>, name: string = SHORT, dayWidthPx = 30): Scene =>
+describe('T-444 the name and the slopes', () => {
+  const sloped = (startSlope: number, settings: Readonly<Record<string, unknown>>, name: string = SHORT, dayWidthPx = 30): Scene =>
     sceneOf({
-      tasks: [taskOf({ name, start: day(2), finish: day(20), grs: { startSlopeCalendarDays: fadeIn, finishSlopeCalendarDays: 2 } })],
+      tasks: [taskOf({ name, start: day(2), finish: day(20), grs: { startSlopeCalendarDays: startSlope, finishSlopeCalendarDays: 2 } })],
       taskShape: 'rectangle',
       settings: { ...NO_ACTUAL, ...settings, dayWidthPx },
     })
 
   // Spec: IMPS-1680
-  it('never lays the name over a fade, inside or outside, with or without a marker', () => {
+  it('never lays the name over a slope, inside or outside, with or without a marker', () => {
     for (const settings of [MARK, NO_MARK]) {
       for (const [name, width] of [[SHORT, 30], [LONG, 30], [LONG, 6], [MEDIUM, 10]] as const) {
-        const scene = faded(3, settings, name, width)
+        const scene = sloped(3, settings, name, width)
         const plan = planBand(scene)
         const placed = placementOf(scene, 1)
         const label = labelBand(scene)
-        expect(overlaps(label.left, label.right, plan.left, plan.left + placed.fadeInPx)).toBe(false)
-        expect(overlaps(label.left, label.right, plan.right - placed.fadeOutPx, plan.right)).toBe(false)
+        expect(overlaps(label.left, label.right, plan.left, plan.left + placed.startSlopePx)).toBe(false)
+        expect(overlaps(label.left, label.right, plan.right - placed.finishSlopePx, plan.right)).toBe(false)
       }
     }
   })
 
   // Spec: IMPS-1723
-  it('without a marker, writes the name from where fadeIn ends', () => {
-    const scene = faded(3, NO_MARK)
-    expect(placementOf(scene, 1).fadeInPx, 'premise: the fade is wider than S-31').toBeGreaterThan(LABEL_PAD_PX)
-    expect(labelBand(scene).left).toBeCloseTo(planBand(scene).left + placementOf(scene, 1).fadeInPx, 6)
+  it('without a marker, writes the name from where startSlope ends', () => {
+    const scene = sloped(3, NO_MARK)
+    expect(placementOf(scene, 1).startSlopePx, 'premise: the slope is wider than S-31').toBeGreaterThan(LABEL_PAD_PX)
+    expect(labelBand(scene).left).toBeCloseTo(planBand(scene).left + placementOf(scene, 1).startSlopePx, 6)
   })
 
   // Spec: IMPS-1724
-  it('with a marker, writes the name from the farther of the fadeIn end and the marker right + S-32', () => {
-    const wideFade = faded(3, MARK)
-    const thinFade = faded(1, MARK, SHORT, 8)
-    for (const scene of [wideFade, thinFade]) {
-      const fadeEnd = planBand(scene).left + placementOf(scene, 1).fadeInPx
-      expect(labelBand(scene).left).toBeCloseTo(Math.max(fadeEnd, markerRight(scene) + LABEL_GAP), 6)
+  it('with a marker, writes the name from the farther of the startSlope end and the marker right + S-32', () => {
+    const wideSlope = sloped(3, MARK)
+    const thinSlope = sloped(1, MARK, SHORT, 8)
+    for (const scene of [wideSlope, thinSlope]) {
+      const slopeEnd = planBand(scene).left + placementOf(scene, 1).startSlopePx
+      expect(labelBand(scene).left).toBeCloseTo(Math.max(slopeEnd, markerRight(scene) + LABEL_GAP), 6)
     }
-    expect(planBand(wideFade).left + placementOf(wideFade, 1).fadeInPx, 'premise: the fade wins here').toBeGreaterThan(markerRight(wideFade) + LABEL_GAP)
-    expect(planBand(thinFade).left + placementOf(thinFade, 1).fadeInPx, 'premise: the marker wins here').toBeLessThan(markerRight(thinFade) + LABEL_GAP)
+    expect(planBand(wideSlope).left + placementOf(wideSlope, 1).startSlopePx, 'premise: the slope wins here').toBeGreaterThan(markerRight(wideSlope) + LABEL_GAP)
+    expect(planBand(thinSlope).left + placementOf(thinSlope, 1).startSlopePx, 'premise: the marker wins here').toBeLessThan(markerRight(thinSlope) + LABEL_GAP)
   })
 })
 

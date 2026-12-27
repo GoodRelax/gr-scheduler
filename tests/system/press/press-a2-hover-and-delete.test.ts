@@ -124,7 +124,7 @@ test('DFC-3846: deleting a parent task marks its child shown on another task gro
   ])
   const childRow = async (): Promise<string> =>
     page.evaluate(() => {
-      const box = document.querySelector('[data-role="Confirmation"]')
+      const box = document.querySelector('[data-role="Confirmation Message"]')
       if (!box) return 'no confirmation'
       const rows = [...box.querySelectorAll('li, tr, p, div')].filter((one) => one.children.length === 0 || one.tagName === 'LI' || one.tagName === 'TR')
       return rows.map((one) => (one.textContent ?? '').trim()).filter((t) => t.includes('Task 2')).join(' / ') || (box.textContent ?? '').trim()
@@ -220,13 +220,13 @@ test('DFC-1065: a document whose drawn shape disagrees with Task.milestone is no
     const plans = document.querySelectorAll('[data-role="Schedule Canvas"] svg [data-figure$="-plan"]').length
     const plan = document.querySelector('[data-figure="task-1-plan"]')
     const label = document.querySelector('[data-figure="task-1-label"]')?.textContent ?? ''
-    return { plans, opened: plans === 1 && label.startsWith('Task 1'), plan: plan ? plan.getBoundingClientRect().width : null, notice: (document.querySelector('[data-role="Notification Area"]')?.textContent ?? '').trim().slice(0, 200) }
+    return { plans, opened: plans === 1 && label.startsWith('Task 1'), plan: plan ? plan.getBoundingClientRect().width : null, notification: (document.querySelector('[data-role="Notification Area"]')?.textContent ?? '').trim().slice(0, 200) }
   })
-  test.info().annotations.push({ type: 'measured', description: `dropped a task with milestone=false and a milestone shape: plan figures before ${before}, after ${after.plans}; opened ${after.opened}; plan width ${after.plan}; notice "${after.notice}"` })
+  test.info().annotations.push({ type: 'measured', description: `dropped a task with milestone=false and a milestone shape: plan figures before ${before}, after ${after.plans}; opened ${after.opened}; plan width ${after.plan}; notification "${after.notification}"` })
   if (after.opened) {
     expect(after.plan, 'IV-22/G-1: drawn as the bar Task.milestone says').toBeGreaterThan(20)
   } else {
     expect(after.plans, 'IV-22: the refused document leaves the open one as it was').toBe(before)
-    expect(after.notice.length, 'IV-22: the refusal is told').toBeGreaterThan(0)
+    expect(after.notification.length, 'IV-22: the refusal is told').toBeGreaterThan(0)
   }
 })

@@ -95,8 +95,8 @@ export const verdictOf = (
   emptyRowTaskUids: readonly number[] = [],
 ): ImportVerdict => validateImportedDocument({ document: documentOf(tasks), byteLength, emptyRowTaskUids } as ImportCandidate)
 
-export const refusalsOf = (verdict: ImportVerdict): readonly { rule: string; notice: string }[] =>
-  verdict.ok ? [] : verdict.refusals.map((one) => ({ rule: one.rule, notice: one.notice }))
+export const refusalsOf = (verdict: ImportVerdict): readonly { rule: string; notification: string }[] =>
+  verdict.ok ? [] : verdict.refusals.map((one) => ({ rule: one.rule, notification: one.notification }))
 
 export const rulesOf = (verdict: ImportVerdict): readonly string[] => refusalsOf(verdict).map((one) => one.rule)
 
@@ -171,7 +171,7 @@ const SPENDING_HAPPENING: HumanInput = {
 
 export interface SettleLoop {
   settle(commit: { row: string; key: unknown; text: string }): void
-  notices(): readonly { text: string; manner: string; nextSteps: readonly string[]; dismissText: string; raisedNotices: readonly { reason: string }[] }[]
+  notifications(): readonly { text: string; manner: string; nextSteps: readonly string[]; dismissText: string; raisedNotifications: readonly { reason: string }[] }[]
   document(): Document
 }
 
@@ -210,7 +210,7 @@ export function settleLoop(document: Document): SettleLoop {
       loop.receiveInput(SPENDING_HAPPENING)
       runFrames()
     },
-    notices: () => (views[views.length - 1]?.notices ?? []) as never,
+    notifications: () => (views[views.length - 1]?.notifications ?? []) as never,
     document: () => loop.document(),
   }
 }

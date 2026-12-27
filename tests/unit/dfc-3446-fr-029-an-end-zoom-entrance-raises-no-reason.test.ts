@@ -1,11 +1,11 @@
-// DFC-3446 spec-only cases: T-260 SE-5 / FR-029 -- an IC-14 pressed at the T-262 ZE-2 lower end, or an IC-15 pressed at the ZE-3 ceiling, shows the end message and carries no FR-029 reason to the notice mechanism.
+// DFC-3446 spec-only cases: T-260 SE-5 / FR-029 -- an IC-14 pressed at the T-262 ZE-2 lower end, or an IC-15 pressed at the ZE-3 ceiling, shows the end message and carries no FR-029 reason to the notification mechanism.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { DEFAULT_DISPLAY_SCALE } from '../fixtures/display-scale'
 import { DISPLAY_WORDS, REQUIREMENTS, shell, taskGroupDocument, type ShellBench, type TaskGroupSeed } from './cr-541-stage'
 
-// Why: RS-27 (the FR-029 fallback) shows nothing, so a carried reason is only visible on the seam every event goes through (notices/noticeRaised).
+// Why: RS-27 (the FR-029 fallback) shows nothing, so a carried reason is only visible on the seam every event goes through (notifications/notificationRaised).
 const seen = vi.hoisted(() => ({ raised: [] as string[] }))
 
 vi.mock('../../src/use-case/advance-screen-session/advance-screen-session', async (importOriginal) => {
@@ -13,7 +13,7 @@ vi.mock('../../src/use-case/advance-screen-session/advance-screen-session', asyn
   return {
     ...real,
     advanceScreenSession: (session: never, event: { type: string; reason?: string }) => {
-      if (event.type === 'noticeRaised' && typeof event.reason === 'string') seen.raised.push(event.reason)
+      if (event.type === 'notificationRaised' && typeof event.reason === 'string') seen.raised.push(event.reason)
       return (real.advanceScreenSession as (a: never, b: unknown) => unknown)(session, event)
     },
   }
@@ -95,9 +95,9 @@ function pressToEnd(built: ShellBench, icon: string): string {
 }
 
 describe('DFC-3446 -- control: the seam sees a raised reason', () => {
-  it('a startup notice raised on the loop is seen as noticeRaised', () => {
+  it('a startup notification raised on the loop is seen as notificationRaised', () => {
     const built = bench()
-    built.loop.raiseStartupNotice('RS-25')
+    built.loop.raiseStartupNotification('RS-25')
     vi.advanceTimersByTime(0)
     expect(seen.raised).toContain('RS-25')
   })
@@ -112,12 +112,12 @@ describe('DFC-3446 -- T-260 SE-5 an end press of IC-14 / IC-15 carries no FR-029
     const built = bench()
     const stopped = pressToEnd(built, icon)
     seen.raised.length = 0
-    const noticesBefore = built.last().notices.length
+    const notificationsBefore = built.last().notifications.length
     press(built, icon)
     expect(zoomY(built), 'premise: the press changed no zoom').toBe(stopped)
     expect(built.last().scaleMessage ?? '', `premise: ${ZE_5_THE_MESSAGE}`).toContain(endWord(word))
     expect(isEnabled(built, icon), SE_5_STILL_FAINT).toBe(false)
     expect(seen.raised, `${SE_5_NO_REASON} (raised: ${JSON.stringify(seen.raised)})`).toEqual([])
-    expect(built.last().notices.length, SE_5_NO_REASON).toBe(noticesBefore)
+    expect(built.last().notifications.length, SE_5_NO_REASON).toBe(notificationsBefore)
   })
 })

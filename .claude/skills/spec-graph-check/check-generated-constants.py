@@ -7,7 +7,7 @@ its manuscript).
 1. THE LIST. `docs/development-rules/03-implementation.md` names every constant
    that is generated from a manuscript, and asks whoever adds one to add it
    there too. A hand-kept list drifts, and without a check it is a person who
-   notices rather than a machine, so this reads it.
+   notifications rather than a machine, so this reads it.
    Counted: every `const` at the left margin of a generated block of `src/`,
    EXPORTED OR NOT. JDG-139 takes `export` off most of them, and a constant
    does not stop being generated because nothing outside its file reads it.

@@ -9,12 +9,12 @@ import type { HumanInput, KeyInput } from '../../src/adapter/input-command-trans
 import type { Document } from '../../src/entity/document-model/document/document'
 import type {
   DisplayLanguage,
-  HelpModal,
+  HelpWindow,
   OpenModal,
   ScreenSurface,
   ScreenView,
 } from '../../src/adapter/screen-renderer/screen-renderer'
-import { helpModalFromSession } from '../../src/adapter/screen-renderer/open-modals'
+import { helpWindowFromSession } from '../../src/adapter/screen-renderer/open-modals'
 import { keysWords } from '../../src/adapter/screen-renderer/tooltips'
 import { themeHueDegreesOf } from '../../src/adapter/svg-renderer/svg-renderer'
 import type { DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
@@ -54,7 +54,7 @@ const CLAUSES: readonly (readonly [string, string])[] = [
   ['FR-036 (MUST) -- every block in a frame of its own (CR-622)', '`GRS` は、塊を 1 つずつ枠で囲むこと。'],
   ['FR-036 (MUST) -- the frame line and every space around it (CR-622)', 'どれも `_assets/tbl-settings.md` の 表 T-206 の `S-457` とすること。`GRS` は、枠の線を 表 T-236 の `S-149` の色、表 T-206 の `S-437` の太さとすること。'],
   ['FR-036 (MUST) -- group lines stay inside the Command Palette block (CR-622)', '`GRS` は、`Command Palette` の塊の中の群の境目を線で示すこと。'],
-  ['FR-036 (MUST NOT) -- the rows the help leaves off (CR-635, CR-665)', '・`Holiday Settings`・`Open As Dialog`・`Difference Review` の面だけ（`Help Window` を併せて持つものを含む）である行と、`IC-52`・`IC-53`・`IC-75`・`IC-171` を、段に載せないこと。'],
+  ['FR-036 (MUST NOT) -- the rows the help leaves off (CR-635, CR-665)', '・`Holiday Settings`・`Open As Dialog`・`Difference Review Dialog` の面だけ（`Help Window` を併せて持つものを含む）である行と、`IC-52`・`IC-53`・`IC-75`・`IC-171` を、段に載せないこと。'],
   ['FR-036 (MUST) -- the palette group T-256 names moves under the Task Group Panel (CR-665)', '`GRS` は、`Command Palette` の入口を 2 つの塊に分け、表 T-109 の `群` が `揃える` の行を、`HC-4` の `Task Group Panel` の塊の下の塊へ移すこと。'],
   ['FR-036 (MUST) -- an assignment whose entrance is left off sits with the ones that have none (CR-637)', '`GRS` は、入口の項目が段に載らない割当を、`IMPS-1141` の「入口の項目の割当の場所に置く」に代えて、入口を持たない割当と同じ塊に置くこと。'],
 ]
@@ -200,7 +200,7 @@ describe('CR-405 -- the premises read from the manuscript', () => {
     expect(LEFT_OFF_ICONS).toEqual(['IC-52', 'IC-53', 'IC-75', 'IC-171'])
     expect(LEFT_OFF_SURFACES).toContain('Search Window')
     expect(LEFT_OFF_SURFACES).toContain('Open As Dialog')
-    expect(LEFT_OFF_SURFACES).toContain('Difference Review')
+    expect(LEFT_OFF_SURFACES).toContain('Difference Review Dialog')
     expect(LEFT_OFF_SURFACES).not.toContain('Task Group Panel')
     expect(BASIC_ROWS.has('SK-8')).toBe(true)
   })
@@ -256,13 +256,13 @@ const rootOf = (language: DisplayLanguage): ScreenSession => ({
 
 const HELP_SURFACE = 'Help Window'
 
-function helpModal(language: DisplayLanguage): HelpModal {
+function helpWindow(language: DisplayLanguage): HelpWindow {
   const root = rootOf(language)
   const opened = {
     ...root,
     screen: { ...root.screen, currentHelpDisplayState: { kind: 'shown', child: { kind: 'normal' } } },
   } as unknown as ScreenSession
-  const modal = helpModalFromSession(opened, { belowAppHeader: { x: 0, y: 37, width: 1280, height: 763 } })
+  const modal = helpWindowFromSession(opened, { belowAppHeader: { x: 0, y: 37, width: 1280, height: 763 } })
   if (modal === null) throw new Error('the help is open but nothing describes it')
   return modal
 }
@@ -292,14 +292,14 @@ const EMPTY_VIEW: ScreenView = {
   propertiesPanel: null,
   commandPalette: null,
   openModal: null,
-  notices: [],
+  notifications: [],
   confirmation: null,
   tooltips: [],
 }
 
 function helpStage(language: DisplayLanguage = 'en'): { readonly built: ReturnType<typeof wire>; readonly help: FakeElement } {
   const built = wire(THEME, { 'App Header': 37 })
-  surfaceOf(built).showScreenView({ ...EMPTY_VIEW, language, helpModal: helpModal(language) })
+  surfaceOf(built).showScreenView({ ...EMPTY_VIEW, language, helpWindow: helpWindow(language) })
   return { built, help: oneByRole(built.root(), HELP_SURFACE) }
 }
 
@@ -346,7 +346,7 @@ function columnsOf(help: FakeElement): Columns {
 describe('FR-036 + T-256 (MUST) -- the roster the help is described from', () => {
   let entries: readonly Entry[] = []
   beforeAll(() => {
-    entries = entriesOf(helpModal('en'))
+    entries = entriesOf(helpWindow('en'))
   })
 
   // Spec: IMPS-1150

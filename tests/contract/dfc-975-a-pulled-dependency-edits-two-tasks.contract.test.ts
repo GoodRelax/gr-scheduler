@@ -146,7 +146,7 @@ const stage = (): Stage => {
       inside(PALETTE_BOX, { x, y })
         ? ({
             part: 'Command Palette', entry: DEPENDENCY_ARMING_ENTRY, format: null, taskGroupId: null,
-            resourceUid: null, dividerPanel: null, noticeDismissKey: null,
+            resourceUid: null, dividerPanel: null, notificationDismissKey: null,
           } as ScreenPart)
         : null,
   }

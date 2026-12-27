@@ -90,9 +90,9 @@ export function isWheelBrowserDefaultStopped(input: WheelInput, context: InputCo
 export function commandFromWheel(
   input: WheelInput,
   context: InputContext,
-  searchPanelBox: ScreenRect | null = null,
+  searchWindowBox: ScreenRect | null = null,
 ): TranslatedInput {
-  if (searchPanelBox !== null && isInsideRect(input.x, input.y, searchPanelBox)) return UNASSIGNED
+  if (searchWindowBox !== null && isInsideRect(input.x, input.y, searchWindowBox)) return UNASSIGNED
   const { isPlain: plain, isCtrlOnly: ctrl, isShiftOnly: shiftOnly, isAltOnly: altOnly, isCtrlShift: ctrlShift } =
     modifierCombosOf(input.modifiers)
 

@@ -17,7 +17,7 @@ const EXPORT_ENTRANCE = 'IC-2'
 const WATERMARK_ENTRANCE = 'IC-41'
 
 const take = (built: ShellBench, icon: string): void => {
-  built.aim({ part: surfaceOf(icon), entry: icon, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, noticeDismissKey: null } as ScreenPart)
+  built.aim({ part: surfaceOf(icon), entry: icon, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, notificationDismissKey: null } as ScreenPart)
   built.click(80, 120)
   built.aim(null)
 }
@@ -42,13 +42,13 @@ describe('S-99g / table T-280 (DFC-705) -- one surface is open at a time, and a 
     expect(openSurface(built), 'and the first wins back').toBe('Save As Dialog')
   })
 
-  it('the watermark entrance replaces an open surface the same way, and no notice is told for it', () => {
+  it('the watermark entrance replaces an open surface the same way, and no notification is told for it', () => {
     const built = benchOf()
     take(built, EXPORT_ENTRANCE)
     take(built, WATERMARK_ENTRANCE)
     expect(openSurface(built)).not.toBe('Save As Dialog')
     expect(openSurface(built), 'a surface stands').not.toBeNull()
-    expect(built.last().notices).toEqual([])
+    expect(built.last().notifications).toEqual([])
   })
 
   it('the same entrance pressed again leaves its surface open (self, no change)', () => {

@@ -51,7 +51,7 @@ import type {
   TooltipRow,
 } from './screen-renderer'
 import { displayLanguageOf, rulerWeekdayWords } from './screen-renderer'
-import { taskStateWordOf } from './search-panel'
+import { taskStateWordOf } from './search-window'
 import displayWords from './display-words.json'
 import helpRoster from './help-roster.json'
 
@@ -457,21 +457,21 @@ function assignmentText(row: string, language: DisplayLanguage): string {
 
 const HELP_ANCHOR = { surface: 'Help Window' } as const
 
-const SEARCH_PANEL_ANCHOR = { surface: 'Search Window' } as const
+const SEARCH_WINDOW_ANCHOR = { surface: 'Search Window' } as const
 
 /** @purity pure */
 function surfaceAnchorOf(readings: ScreenViewReadings): { readonly surface?: string } {
   if (readings.isPointerOnHelp === true) return HELP_ANCHOR
-  if (readings.isPointerOnSearchPanel === true) return SEARCH_PANEL_ANCHOR
+  if (readings.isPointerOnSearchWindow === true) return SEARCH_WINDOW_ANCHOR
   return {}
 }
 
 // Why: IC-143 sits in the three table windows; the refusal is the one of the window under the pointer.
 /** @purity pure */
 function entryRefusalUnderPointer(shown: Omit<ScreenView, 'tooltips'>, readings: ScreenViewReadings, icon: IconId): string | null {
-  const underPointer = readings.tableWindowUnderPointer ?? (readings.isPointerOnSearchPanel === true ? 'searchWindow' : null)
+  const underPointer = readings.tableWindowUnderPointer ?? (readings.isPointerOnSearchWindow === true ? 'searchWindow' : null)
   if (underPointer === null) return null
-  const view = underPointer === 'searchWindow' ? shown.searchPanel : underPointer === 'resourceListWindow' ? shown.resourceList : shown.delayDiagnosisReport
+  const view = underPointer === 'searchWindow' ? shown.searchWindow : underPointer === 'resourceListWindow' ? shown.resourceList : shown.delayDiagnosisReport
   return view?.entryRefusals?.find((one) => one.icon === icon)?.reason ?? null
 }
 
@@ -489,7 +489,7 @@ function iconTooltipOf(
   const isDue = readings.hintTargetDwellMs >= SETTINGS_CONSTANTS.iconHintDelayMs
   if (icon === null || readings.pointer === null || !isDue) return null
   const isOnHelp = readings.isPointerOnHelp === true
-  const help = isOnHelp ? (shown.helpModal ?? null) : null
+  const help = isOnHelp ? (shown.helpWindow ?? null) : null
   const hintLanguage = help === null ? displayLanguageOf(session) : help.helpLanguage
   const row = readings.iconRowUnderPointer ?? null
   const refusal = entryRefusalUnderPointer(shown, readings, icon)

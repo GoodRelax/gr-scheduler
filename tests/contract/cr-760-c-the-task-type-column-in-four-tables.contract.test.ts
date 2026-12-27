@@ -5,14 +5,14 @@ import { describe, expect, it } from 'vitest'
 import { OPENED_DELAY_DIAGNOSIS_REPORT } from '../../src/adapter/screen-renderer/screen-renderer'
 import { delayDiagnosisReportFromWindow } from '../../src/adapter/screen-renderer/delay-diagnosis-report'
 import {
-  searchPanelAfterFilterChange,
-  searchPanelFromSession,
-  searchPanelWithFilterOpened,
-} from '../../src/adapter/screen-renderer/search-panel'
+  searchWindowAfterFilterChange,
+  searchWindowFromSession,
+  searchWindowWithFilterOpened,
+} from '../../src/adapter/screen-renderer/search-window'
 import {
   advanceScreenSession,
   emptyScreenSession,
-  emptySearchPanelSession,
+  emptySearchWindowSession,
   NO_ROW_CHECKED,
   type ScreenSession,
   type SessionEvent,
@@ -56,7 +56,7 @@ import {
   reportHeading,
   reportRead,
   searchHeading,
-  searchPanelElement,
+  searchWindowElement,
   searchRead,
   searchShown,
   stageIn,
@@ -190,7 +190,7 @@ describe(`T-331 -- ${T_331_TYPE_LEFT_OF_TASK}`, () => {
     expect(read.columns.indexOf('SQ-14') + 1).toBe(read.columns.indexOf('SQ-1'))
     expect(read.fixed).toEqual(read.columns.slice(0, read.columns.indexOf('SQ-1') + 1))
     expect(read.fixed).toHaveLength(5)
-    const heading = headingsIn(searchPanelElement(stage)).find((one) => one.getAttribute('data-column') === 'SQ-14')
+    const heading = headingsIn(searchWindowElement(stage)).find((one) => one.getAttribute('data-column') === 'SQ-14')
     expect(heading?.textContent.trim()).toBe(searchHeading('SQ-14', language))
   })
 
@@ -237,15 +237,15 @@ describe(`T-331 SQ-14 -- ${SQ_14_FILTER}`, () => {
   it.each(['task', 'milestone'] as const)('unticking %s in the SQ-14 filter keeps only the rows of the other value', (part) => {
     const session = SCREEN_LANGUAGE('ja')
     const schedule = typeDocument().scheduleData
-    const panel = searchPanelWithFilterOpened(session, { ...emptySearchPanelSession, table: 'tasks' }, NO_VIEW, 'SQ-14')
+    const panel = searchWindowWithFilterOpened(session, { ...emptySearchWindowSession, table: 'tasks' }, NO_VIEW, 'SQ-14')
     if (panel === null) throw new Error('premise: IC-122 opens the SQ-14 filter')
-    const menu = searchPanelFromSession(session, panel, NO_VIEW, schedule, CANVAS)?.filterMenu
+    const menu = searchWindowFromSession(session, panel, NO_VIEW, schedule, CANVAS)?.filterMenu
     if (menu?.kind !== 'values') throw new Error('premise: SQ-14 filters by a list of values')
     expect(menu.values.map((one) => one.label)).toEqual([taskTypeWord('task', 'ja'), taskTypeWord('milestone', 'ja')])
     const value = menu.values.find((one) => one.label === taskTypeWord(part, 'ja'))?.value ?? ''
-    const view = searchPanelAfterFilterChange(session, panel, NO_VIEW, { kind: 'value', column: 'SQ-14', value, isShown: false })
+    const view = searchWindowAfterFilterChange(session, panel, NO_VIEW, { kind: 'value', column: 'SQ-14', value, isShown: false })
     if (view === null) throw new Error('premise: the value can be unticked')
-    const kept = (searchPanelFromSession(session, panel, view, schedule, CANVAS)?.rows ?? []).flatMap((one) =>
+    const kept = (searchWindowFromSession(session, panel, view, schedule, CANVAS)?.rows ?? []).flatMap((one) =>
       one.target.kind === 'task' ? [one.target.taskUid] : [],
     )
     expect(kept.length, 'premise: rows are kept').toBeGreaterThan(0)
@@ -257,9 +257,9 @@ describe(`T-331 SQ-14 -- ${SQ_14_FILTER}`, () => {
 describe(`T-330 SV-8 -- ${SQ_14_SORT}`, () => {
   it.each(LANGUAGES)('%s: the search table ascends Task then Milestone, and descends the reverse', async (language) => {
     const stage = await searchOpened(language)
-    await sortBy(stage, () => searchPanelElement(stage), 'SQ-14', 'IC-123')
+    await sortBy(stage, () => searchWindowElement(stage), 'SQ-14', 'IC-123')
     expectTasksThenMilestones(searchRead(stage).rows.map((one) => one.uid), true)
-    await sortBy(stage, () => searchPanelElement(stage), 'SQ-14', 'IC-124')
+    await sortBy(stage, () => searchWindowElement(stage), 'SQ-14', 'IC-124')
     expectTasksThenMilestones(searchRead(stage).rows.map((one) => one.uid), false)
   })
 
@@ -312,7 +312,7 @@ describe(`T-346 RW-3 / T-330 SV-4 -- the word is not matched against the Task Ty
     return view.rows.flatMap((one) => (one.target.kind === 'task' ? [one.target.taskUid] : []))
   }
   const searchRowsFor = (word: string): readonly number[] => {
-    const view = searchPanelFromSession(SCREEN_LANGUAGE('ja'), { ...emptySearchPanelSession, table: 'tasks', word }, NO_VIEW, typeDocument().scheduleData, CANVAS)
+    const view = searchWindowFromSession(SCREEN_LANGUAGE('ja'), { ...emptySearchWindowSession, table: 'tasks', word }, NO_VIEW, typeDocument().scheduleData, CANVAS)
     if (view === null) throw new Error('premise: a shown panel has a view')
     return view.rows.flatMap((one) => (one.target.kind === 'task' ? [one.target.taskUid] : []))
   }

@@ -39,7 +39,7 @@ async function exported(document: Document): Promise<string> {
 const titleOf = (built: ShellStage): unknown =>
   (built.loop.document() as unknown as { scheduleData: { project: { title: unknown } } }).scheduleData.project.title
 
-const told = (built: ShellStage): readonly string[] => built.last().notices.map((one) => one.text)
+const told = (built: ShellStage): readonly string[] => built.last().notifications.map((one) => one.text)
 
 describe('IO-7 / FR-067 / FR-096 / RS-67 -- the manuscript still says it', () => {
   it('FR-067 opens an exported .html through the open route; FR-096 gives it no save target; T-233 holds RS-67', () => {

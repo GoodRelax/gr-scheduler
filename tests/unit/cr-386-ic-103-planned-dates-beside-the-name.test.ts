@@ -274,7 +274,7 @@ function stage(
             taskGroupId: null,
             resourceUid: null,
             dividerPanel: null,
-            noticeDismissKey: null,
+            notificationDismissKey: null,
           }
         : null,
   }
@@ -342,7 +342,7 @@ describe('T-109 IC-103 -- placed at the head of its group, left of IC-44', () =>
       themeHue: 214,
       selectedTaskGroupIds: [],
       selectedResourceUids: [],
-      notices: [],
+      notifications: [],
       confirmation: null,
       taskGroupBoxes: [],
       scrollExtent: { contentWidth: 0, contentHeight: 0, visibleHeight: 0 },

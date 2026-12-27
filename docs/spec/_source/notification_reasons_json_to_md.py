@@ -1,15 +1,15 @@
 # -*- coding: utf-8 -*-
-"""notice-reasons.json -> docs/spec/_assets/tbl-notice-reasons.md
+"""notification-reasons.json -> docs/spec/_assets/tbl-notification-reasons.md
 
-notice-reasons.json is the manuscript for the notice roster: table T-233
+notification-reasons.json is the manuscript for the notification roster: table T-233
 (every reason a telling can carry) and table T-234 (every question a
 confirmation can show) of FR-076 (CR-712, JDG-1751). EDIT THAT. This file
 prints it as the document the specification carries, and
-_assets/tbl-notice-reasons.md is a generated artifact: a hand edit to it is
+_assets/tbl-notification-reasons.md is a generated artifact: a hand edit to it is
 overwritten, and --check catches one before it can be committed.
 
-    python notice_reasons_json_to_md.py           rebuild the document
-    python notice_reasons_json_to_md.py --check   exit 1 if the file differs
+    python notification_reasons_json_to_md.py           rebuild the document
+    python notification_reasons_json_to_md.py --check   exit 1 if the file differs
 
 ⭐ THE CELLS ARE CARRIED, NOT COMPOSED. `scene`, `source` and `names` hold the
 Markdown the hand-written tables held, byte for byte; `manner` is printed in a
@@ -32,7 +32,7 @@ The labels are the manuscript's, so no Japanese is held here.
       value that is no reason of this file
     a display value the table has no label for, or a reason table without
       `wordsOfLabel` and `ownWordsLabel`
-    whatever notice-reasons.schema.json refuses (when jsonschema is installed)
+    whatever notification-reasons.schema.json refuses (when jsonschema is installed)
 
 ⛔ NO RULE IS PRINTED HERE. The MUST clauses about these tables stand in FR-076
 of 01-04-requirements.md; this document prints the rows and says where it came
@@ -54,9 +54,9 @@ ROOT = os.path.dirname(os.path.dirname(SPEC))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import spec_files  # noqa: E402
 ASSETS = os.path.join(SPEC, '_assets')
-SRC = os.path.join(HERE, 'notice-reasons.json')
-SCHEMA = os.path.join(HERE, '..', '..', 'development-rules', 'manuscript-schemas', 'notice-reasons.schema.json')
-OUT = os.path.join(ASSETS, 'tbl-notice-reasons.md')
+SRC = os.path.join(HERE, 'notification-reasons.json')
+SCHEMA = os.path.join(HERE, '..', '..', 'development-rules', 'manuscript-schemas', 'notification-reasons.schema.json')
+OUT = os.path.join(ASSETS, 'tbl-notification-reasons.md')
 # Table T-220 (the document invariants) stands in Chapter 6.1 of this file.
 DESIGN = os.path.join(SPEC, '05-07-design.md')
 INVARIANT_CAPTION = u'**表 T-220 —'
@@ -197,13 +197,13 @@ def build(doc):
     out = [
         u'# 知らせの名簿 — 表 %s・表 %s' % (reason_table['id'], question_table['id']),
         '',
-        '**UID**: DOC-TBL-NOTICE-REASONS',
+        '**UID**: DOC-TBL-NOTIFICATION-REASONS',
         '**Version**: 0.1',
         '',
         u'> ⛔ 本書は生成物である。  ',
         u'> 手で直さない —— 直しても次の `npm run gen` で消える。',
-        u'> **知らせの名簿の唯一の正は `_source/notice-reasons.json` である。**  ',
-        u'> 本書はそれを `_source/notice_reasons_json_to_md.py` が印字したものである。',
+        u'> **知らせの名簿の唯一の正は `_source/notification-reasons.json` である。**  ',
+        u'> 本書はそれを `_source/notification_reasons_json_to_md.py` が印字したものである。',
         u'> **作り直す**: `npm run gen` ／ **ズレを検出する**: `npm run gen:check`。',
         '',
         u'規則は `01-04-requirements.md` の `FR-076` が持つ。  ',
@@ -234,7 +234,7 @@ def main():
     if found:
         for p in found:
             say('  %s' % p)
-        say('notice-reasons.json is not valid; nothing was written')
+        say('notification-reasons.json is not valid; nothing was written')
         return 1
     built = build(doc)
     rel = os.path.relpath(OUT, ROOT).replace('\\', '/')
@@ -247,10 +247,10 @@ def main():
         current = io.open(OUT, encoding='utf-8', newline='').read()
         current = current.replace('\r\n', '\n')
         if current != built:
-            say('DRIFTED  %s no longer matches notice-reasons.json -- rerun '
-                'notice_reasons_json_to_md.py' % rel)
+            say('DRIFTED  %s no longer matches notification-reasons.json -- rerun '
+                'notification_reasons_json_to_md.py' % rel)
             return 1
-        say('OK       %s matches notice-reasons.json (%s)' % (rel, counts))
+        say('OK       %s matches notification-reasons.json (%s)' % (rel, counts))
         return 0
     io.open(OUT, 'w', encoding='utf-8', newline='\n').write(built)
     say('wrote %s  (%s)' % (rel, counts))

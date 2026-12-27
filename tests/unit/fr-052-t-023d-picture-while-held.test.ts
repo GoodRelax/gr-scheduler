@@ -60,7 +60,7 @@ function pointNamedBy(grabTaskGroup: string): number {
 
 // Why: specTable cannot read this table (its first column is not a row ID), so
 // it is parsed here, still out of the manuscript rather than copied.
-function fadeOutlinePoints(): Map<number, { readonly x: string; readonly y: string }> {
+function slopedOutlinePoints(): Map<number, { readonly x: string; readonly y: string }> {
   const text = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8')).split('\n')
   const at = text.findIndex((line) => line.startsWith('**表 T-012a —'))
   if (at < 0) throw new Error('the specification has no table T-012a')
@@ -79,7 +79,7 @@ function fadeOutlinePoints(): Map<number, { readonly x: string; readonly y: stri
   return points
 }
 
-const OUTLINE = fadeOutlinePoints()
+const OUTLINE = slopedOutlinePoints()
 
 const TOP = '上'
 const BOTTOM = '下'
@@ -97,13 +97,13 @@ const TEMPLATE = JSON.parse(readRepoFile(TEMPLATE_PATH, 'utf8')) as Record<strin
 
 const ROW_ID = '11111111-1111-4111-8111-111111111111'
 
-const FADED_UID = 1
-const FADE_START = '2026-04-06'
-const FADE_FINISH = '2026-04-20'
-// Why: two different non-zero fades: FD-4 collapses points 4 and 2 onto the
-// corners at 0, and equal fades could not tell GA-7's place from GA-8's.
-const FADE_IN_DAYS = 2
-const FADE_OUT_DAYS = 5
+const SLOPED_UID = 1
+const SLOPE_START = '2026-04-06'
+const SLOPE_FINISH = '2026-04-20'
+// Why: two different non-zero slopes: FD-4 collapses points 4 and 2 onto the
+// corners at 0, and equal slopes could not tell GA-7's place from GA-8's.
+const START_SLOPE_DAYS = 2
+const FINISH_SLOPE_DAYS = 5
 
 // Why: set wide so that one day is legible in pixels.
 const PX_PER_DAY_AT_1X = 20
@@ -159,7 +159,7 @@ function fixtureDocument(): Document {
       highestIssuedUid: 100,
       project,
       calendars: structuredClone(template.scheduleData.calendars),
-      tasks: [task(FADED_UID, FADE_START, FADE_FINISH, 'Faded', FADE_IN_DAYS, FADE_OUT_DAYS)],
+      tasks: [task(SLOPED_UID, SLOPE_START, SLOPE_FINISH, 'Sloped', START_SLOPE_DAYS, FINISH_SLOPE_DAYS)],
       taskGroups: [{ id: ROW_ID, name: 'Alpha', siblingIndex: 0, style: { color: { type: 'theme' } } }],
     },
   }
@@ -240,7 +240,7 @@ function screenPane(language: DisplayLanguage = 'en'): ScreenPane {
             taskGroupId: null,
             resourceUid: null,
             dividerPanel: divider.panel,
-            noticeDismissKey: null,
+            notificationDismissKey: null,
           }
         }
       }
@@ -325,7 +325,7 @@ const drawnTask = (loop: FrameLoop, uid: number): TaskGeometry => {
 function outlineOf(bar: BarGeometry | null): readonly Point[] {
   if (bar === null) throw new Error('the Task has no plan bar')
   if (bar.form !== 'outline') {
-    throw new Error(`the plan bar came out as a ${bar.form}, which table T-012a gives no fade`)
+    throw new Error(`the plan bar came out as a ${bar.form}, which table T-012a gives no slope`)
   }
   return bar.points
 }
@@ -358,23 +358,23 @@ function numberedPoints(points: readonly Point[]): Map<number, Point> {
   return by
 }
 
-// Summary: The helper shall measure the width of one drawn day in pixels from the fade the document holds.
+// Summary: The helper shall measure the width of one drawn day in pixels from the slope the document holds.
 function pxPerDay(loop: FrameLoop): number {
-  const by = numberedPoints(outlineOf(drawnTask(loop, FADED_UID).plan))
+  const by = numberedPoints(outlineOf(drawnTask(loop, SLOPED_UID).plan))
   const one = by.get(1) as Point
   const four = by.get(4) as Point
-  const task = taskOf(loop, FADED_UID)
+  const task = taskOf(loop, SLOPED_UID)
   const days = task.grs.startSlopeCalendarDays ?? 0
-  expect(days, 'the fixture Task must carry a fade for this scale to exist').toBeGreaterThan(0)
+  expect(days, 'the fixture Task must carry a slope for this scale to exist').toBeGreaterThan(0)
   return (four.x - one.x) / days
 }
 
-function fadeHandlesOf(loop: FrameLoop): readonly Point[] {
-  return drawnTask(loop, FADED_UID).fadeHandles
+function slopeHandlesOf(loop: FrameLoop): readonly Point[] {
+  return drawnTask(loop, SLOPED_UID).slopeHandles
 }
 
 function selectTheTask(built: Stage): void {
-  const points = outlineOf(drawnTask(built.loop, FADED_UID).plan)
+  const points = outlineOf(drawnTask(built.loop, SLOPED_UID).plan)
   const xs = points.map((one) => one.x)
   const ys = points.map((one) => one.y)
   const at = {
@@ -387,7 +387,7 @@ function selectTheTask(built: Stage): void {
 
 // Spec: MK-13, FR-072
 function openThePanelOnTheTask(built: Stage): void {
-  const points = outlineOf(drawnTask(built.loop, FADED_UID).plan)
+  const points = outlineOf(drawnTask(built.loop, SLOPED_UID).plan)
   const xs = points.map((one) => one.x)
   const ys = points.map((one) => one.y)
   const at = { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 }
@@ -396,11 +396,11 @@ function openThePanelOnTheTask(built: Stage): void {
   if (built.pane.last().propertiesPanel === null) throw new Error('MK-13 did not put the property panel up')
 }
 
-function withFadeHandles(): Stage {
+function withSlopeHandles(): Stage {
   const built = stage()
   selectTheTask(built)
   expect(
-    fadeHandlesOf(built.loop).length,
+    slopeHandlesOf(built.loop).length,
     'FR-075 (MUST): 掴み点は選択しているタスクにだけ出すこと -- and this Task is selected',
   ).toBe(2)
   return built
@@ -423,15 +423,15 @@ function boundaryOf(built: Stage, panel: 'taskGroupPanel' | 'propertiesPanel'): 
 const drawnPanelWidth = (loop: FrameLoop): number => frameOf(loop).regions.taskGroupPanel.width
 const storedPanelWidth = (loop: FrameLoop): number => settingsOf(loop).taskGroupPanelWidthPx
 
-describe('the fixture draws what the fade rows are about', () => {
+describe('the fixture draws what the slope rows are about', () => {
   it('draws the plan bar as an area of four points (FD-5, table T-012a)', () => {
     const built = stage()
-    expect(outlineOf(drawnTask(built.loop, FADED_UID).plan)).toHaveLength(4)
+    expect(outlineOf(drawnTask(built.loop, SLOPED_UID).plan)).toHaveLength(4)
   })
 
-  it('gives the Task two DIFFERENT non-zero fades, so FD-4 does not collapse the points', () => {
+  it('gives the Task two DIFFERENT non-zero slopes, so FD-4 does not collapse the points', () => {
     const built = stage()
-    const task = taskOf(built.loop, FADED_UID)
+    const task = taskOf(built.loop, SLOPED_UID)
     expect(task.grs.startSlopeCalendarDays).toBeGreaterThan(0)
     expect(task.grs.finishSlopeCalendarDays).toBeGreaterThan(0)
     expect(task.grs.startSlopeCalendarDays).not.toBe(task.grs.finishSlopeCalendarDays)
@@ -440,14 +440,14 @@ describe('the fixture draws what the fade rows are about', () => {
   it('draws no grab point until the Task is selected (FR-075, MUST)', () => {
     const built = stage()
     expect(
-      fadeHandlesOf(built.loop),
+      slopeHandlesOf(built.loop),
       'FR-075: 掴み点は選択しているタスクにだけ出すこと（MUST）',
     ).toHaveLength(0)
   })
 
   it('draws both grab points once the Task is clicked (SL-2 of table T-023c)', () => {
-    const built = withFadeHandles()
-    expect(fadeHandlesOf(built.loop)).toHaveLength(2)
+    const built = withSlopeHandles()
+    expect(slopeHandlesOf(built.loop)).toHaveLength(2)
   })
 
   it('reads the two 基準点 cells of table T-266 as numbered points of table T-012a', () => {
@@ -458,37 +458,37 @@ describe('the fixture draws what the fade rows are about', () => {
 
 describe('table T-266: GA-7 sits on 点 4 and GA-8 on 点 2 of table T-012a', () => {
   it('puts GA-7 exactly on the point its 基準点 cell names', () => {
-    const built = withFadeHandles()
-    const by = numberedPoints(outlineOf(drawnTask(built.loop, FADED_UID).plan))
+    const built = withSlopeHandles()
+    const by = numberedPoints(outlineOf(drawnTask(built.loop, SLOPED_UID).plan))
     expect(
-      fadeHandlesOf(built.loop)[0],
+      slopeHandlesOf(built.loop)[0],
       'table T-266 GA-7 基準点: 表 T-012a の 点 4（予定の上辺）',
     ).toEqual(by.get(pointNamedBy('GA-7')))
   })
 
   it('puts GA-8 exactly on the point its 基準点 cell names', () => {
-    const built = withFadeHandles()
-    const by = numberedPoints(outlineOf(drawnTask(built.loop, FADED_UID).plan))
+    const built = withSlopeHandles()
+    const by = numberedPoints(outlineOf(drawnTask(built.loop, SLOPED_UID).plan))
     expect(
-      fadeHandlesOf(built.loop)[1],
+      slopeHandlesOf(built.loop)[1],
       'table T-266 GA-8 基準点: 表 T-012a の 点 2（予定の下辺）',
     ).toEqual(by.get(pointNamedBy('GA-8')))
   })
 
   it('does not put either of them on the bar\'s own corner (FD-4 is not this Task)', () => {
-    const built = withFadeHandles()
-    const points = outlineOf(drawnTask(built.loop, FADED_UID).plan)
+    const built = withSlopeHandles()
+    const points = outlineOf(drawnTask(built.loop, SLOPED_UID).plan)
     const xs = points.map((one) => one.x)
-    const [gr1, gr2] = fadeHandlesOf(built.loop) as [Point, Point]
-    expect(gr1.x, 'table T-012a 点 4 = start + fadeIn').toBeGreaterThan(Math.min(...xs))
-    expect(gr2.x, 'table T-012a 点 2 = end − fadeOut').toBeLessThan(Math.max(...xs))
+    const [gr1, gr2] = slopeHandlesOf(built.loop) as [Point, Point]
+    expect(gr1.x, 'table T-012a 点 4 = start + startSlope').toBeGreaterThan(Math.min(...xs))
+    expect(gr2.x, 'table T-012a 点 2 = end − finishSlope').toBeLessThan(Math.max(...xs))
   })
 
-  it('sets the two offsets in the ratio of the two fades (table T-012a)', () => {
-    const built = withFadeHandles()
-    const by = numberedPoints(outlineOf(drawnTask(built.loop, FADED_UID).plan))
+  it('sets the two offsets in the ratio of the two slopes (table T-012a)', () => {
+    const built = withSlopeHandles()
+    const by = numberedPoints(outlineOf(drawnTask(built.loop, SLOPED_UID).plan))
     const at = (number: number): Point => by.get(number) as Point
-    const task = taskOf(built.loop, FADED_UID)
+    const task = taskOf(built.loop, SLOPED_UID)
     const inOffset = at(4).x - at(1).x
     const outOffset = at(3).x - at(2).x
     expect(inOffset / outOffset).toBeCloseTo(
@@ -506,7 +506,7 @@ const insideTheDay = (fromX: number, days: number, scale: number): number =>
   fromX + (days + A_QUARTER_INTO_THE_DAY) * scale
 
 // Spec: T-023d, GA-7, GA-8
-describe('table T-023d: while GA-7 is held the fade is DRAWN and not WRITTEN', () => {
+describe('table T-023d: while GA-7 is held the slope is DRAWN and not WRITTEN', () => {
   // Summary: The helper shall carry a held grab point into the day `days` along and return where that day begins as dayEdge.
   function dragGrabPoint(
     built: Stage,
@@ -514,7 +514,7 @@ describe('table T-023d: while GA-7 is held the fade is DRAWN and not WRITTEN', (
     days: number,
   ): { readonly to: Point; readonly dayEdge: number } {
     const scale = pxPerDay(built.loop)
-    const from = fadeHandlesOf(built.loop)[handle] as Point
+    const from = slopeHandlesOf(built.loop)[handle] as Point
     const to = { x: insideTheDay(from.x, days, scale), y: from.y }
     built.send(pointer('down', from.x, from.y))
     built.send(pointer('move', to.x, to.y))
@@ -522,10 +522,10 @@ describe('table T-023d: while GA-7 is held the fade is DRAWN and not WRITTEN', (
   }
 
   it('moves the drawn grab point to the day the pointer names (MUST)', () => {
-    const built = withFadeHandles()
-    const before = fadeHandlesOf(built.loop)[0] as Point
+    const built = withSlopeHandles()
+    const before = slopeHandlesOf(built.loop)[0] as Point
     const { dayEdge } = dragGrabPoint(built, 0, 3)
-    const now = fadeHandlesOf(built.loop)[0] as Point
+    const now = slopeHandlesOf(built.loop)[0] as Point
     expect(
       now.x,
       'T-023d: 掴んでいるあいだ……掴み点はポインターが決める日に置くこと（MUST）',
@@ -536,18 +536,18 @@ describe('table T-023d: while GA-7 is held the fade is DRAWN and not WRITTEN', (
   it('puts it on the DAY and not under the pointer (MUST)', () => {
     // Why: a grab point that tracked the pointer would pass every case above; the
     // pointer stands a quarter day past an edge so only one answer is the day.
-    const built = withFadeHandles()
+    const built = withSlopeHandles()
     const { to, dayEdge } = dragGrabPoint(built, 0, 3)
-    const now = fadeHandlesOf(built.loop)[0] as Point
+    const now = slopeHandlesOf(built.loop)[0] as Point
     expect(now.x, 'the picture followed the pointer rather than the day').not.toBeCloseTo(to.x, 6)
     expect(now.x).toBeCloseTo(dayEdge, 6)
   })
 
-  it('redraws the whole fade shape, not the grab point alone (MUST)', () => {
-    const built = withFadeHandles()
-    const wasAt = numberedPoints(outlineOf(drawnTask(built.loop, FADED_UID).plan)).get(4) as Point
+  it('redraws the whole slope shape, not the grab point alone (MUST)', () => {
+    const built = withSlopeHandles()
+    const wasAt = numberedPoints(outlineOf(drawnTask(built.loop, SLOPED_UID).plan)).get(4) as Point
     const { dayEdge } = dragGrabPoint(built, 0, 3)
-    const nowAt = numberedPoints(outlineOf(drawnTask(built.loop, FADED_UID).plan)).get(4) as Point
+    const nowAt = numberedPoints(outlineOf(drawnTask(built.loop, SLOPED_UID).plan)).get(4) as Point
     expect(
       nowAt.x,
       'T-023d: 置くことになるスロープの形と掴み点を描いて示すこと（MUST）',
@@ -556,101 +556,101 @@ describe('table T-023d: while GA-7 is held the fade is DRAWN and not WRITTEN', (
   })
 
   it('leaves `startSlopeCalendarDays` in the document untouched while the button is down (MUST NOT)', () => {
-    const built = withFadeHandles()
-    const before = taskOf(built.loop, FADED_UID).grs.startSlopeCalendarDays
+    const built = withSlopeHandles()
+    const before = taskOf(built.loop, SLOPED_UID).grs.startSlopeCalendarDays
     dragGrabPoint(built, 0, 3)
     expect(
-      taskOf(built.loop, FADED_UID).grs.startSlopeCalendarDays,
+      taskOf(built.loop, SLOPED_UID).grs.startSlopeCalendarDays,
       'T-023d: ⛔ 掴んでいるあいだ日数を文書へ書いてはならない（MUST NOT）（FR-031）',
     ).toBe(before)
   })
 
   it('writes nothing on any of a run of moves (MUST NOT)', () => {
-    const built = withFadeHandles()
-    const before = structuredClone(taskOf(built.loop, FADED_UID))
+    const built = withSlopeHandles()
+    const before = structuredClone(taskOf(built.loop, SLOPED_UID))
     const scale = pxPerDay(built.loop)
-    const from = fadeHandlesOf(built.loop)[0] as Point
+    const from = slopeHandlesOf(built.loop)[0] as Point
     built.send(pointer('down', from.x, from.y))
     for (const days of [1, 2, 3, 4]) {
       built.send(pointer('move', from.x + days * scale, from.y))
-      expect(taskOf(built.loop, FADED_UID)).toEqual(before)
+      expect(taskOf(built.loop, SLOPED_UID)).toEqual(before)
     }
   })
 
   it('follows a move of ONE day, so no threshold stands in front of the drag', () => {
     // Why: one day is the smallest travel that names a different day, so it is
     // the smallest the picture can be required to answer.
-    const built = withFadeHandles()
-    const before = fadeHandlesOf(built.loop)[0] as Point
+    const built = withSlopeHandles()
+    const before = slopeHandlesOf(built.loop)[0] as Point
     const { dayEdge } = dragGrabPoint(built, 0, 1)
     expect(
-      (fadeHandlesOf(built.loop)[0] as Point).x,
+      (slopeHandlesOf(built.loop)[0] as Point).x,
       'T-023d: ⛔ ドラッグの開始にしきい値を設けてはならない（MUST NOT）',
     ).toBeCloseTo(dayEdge, 6)
-    expect((fadeHandlesOf(built.loop)[0] as Point).x).toBeGreaterThan(before.x)
+    expect((slopeHandlesOf(built.loop)[0] as Point).x).toBeGreaterThan(before.x)
   })
 
   it('carries GA-8 the same way (its own half of the closing rule)', () => {
-    const built = withFadeHandles()
-    const before = taskOf(built.loop, FADED_UID).grs.finishSlopeCalendarDays
-    const wasAt = fadeHandlesOf(built.loop)[1] as Point
-    // Why: leftwards, because point 2 is end minus fadeOut: a longer fade out
+    const built = withSlopeHandles()
+    const before = taskOf(built.loop, SLOPED_UID).grs.finishSlopeCalendarDays
+    const wasAt = slopeHandlesOf(built.loop)[1] as Point
+    // Why: leftwards, because point 2 is end minus finishSlope: a longer slope out
     // carries this grab point towards the start.
     const { dayEdge } = dragGrabPoint(built, 1, -2)
-    const now = fadeHandlesOf(built.loop)[1] as Point
+    const now = slopeHandlesOf(built.loop)[1] as Point
     expect(now.x, 'T-266 GA-8: 掴み点はポインターが決める日に置くこと（MUST）').toBeCloseTo(
       dayEdge,
       6,
     )
     expect(now.x).toBeLessThan(wasAt.x)
-    expect(taskOf(built.loop, FADED_UID).grs.finishSlopeCalendarDays).toBe(before)
+    expect(taskOf(built.loop, SLOPED_UID).grs.finishSlopeCalendarDays).toBe(before)
   })
 })
 
-describe('table T-028 IN-1: the fade is settled on the release', () => {
+describe('table T-028 IN-1: the slope is settled on the release', () => {
   it('writes the day the pointer left the grab point on', () => {
-    const built = withFadeHandles()
+    const built = withSlopeHandles()
     const scale = pxPerDay(built.loop)
-    const from = fadeHandlesOf(built.loop)[0] as Point
+    const from = slopeHandlesOf(built.loop)[0] as Point
     const to = { x: insideTheDay(from.x, 3, scale), y: from.y }
     built.send(pointer('down', from.x, from.y))
     built.send(pointer('move', to.x, to.y))
     built.send(pointer('up', to.x, to.y))
     expect(
-      taskOf(built.loop, FADED_UID).grs.startSlopeCalendarDays,
+      taskOf(built.loop, SLOPED_UID).grs.startSlopeCalendarDays,
       'T-023d: `GA-7` は `start` からの日数 …… 1 日単位に四捨五入する',
-    ).toBe(FADE_IN_DAYS + 3)
+    ).toBe(START_SLOPE_DAYS + 3)
   })
 
-  it('draws the settled fade from the document once the button is up', () => {
-    const built = withFadeHandles()
+  it('draws the settled slope from the document once the button is up', () => {
+    const built = withSlopeHandles()
     const scale = pxPerDay(built.loop)
-    const from = fadeHandlesOf(built.loop)[0] as Point
+    const from = slopeHandlesOf(built.loop)[0] as Point
     const to = { x: insideTheDay(from.x, 3, scale), y: from.y }
     built.send(pointer('down', from.x, from.y))
     built.send(pointer('move', to.x, to.y))
     built.send(pointer('up', to.x, to.y))
-    const by = numberedPoints(outlineOf(drawnTask(built.loop, FADED_UID).plan))
+    const by = numberedPoints(outlineOf(drawnTask(built.loop, SLOPED_UID).plan))
     const one = by.get(1) as Point
     const four = by.get(4) as Point
     expect((four.x - one.x) / scale).toBeCloseTo(
-      taskOf(built.loop, FADED_UID).grs.startSlopeCalendarDays as number,
+      taskOf(built.loop, SLOPED_UID).grs.startSlopeCalendarDays as number,
       6,
     )
   })
 
   it('leaves the document alone on moves that come after the release', () => {
-    const built = withFadeHandles()
+    const built = withSlopeHandles()
     const scale = pxPerDay(built.loop)
-    const from = fadeHandlesOf(built.loop)[0] as Point
+    const from = slopeHandlesOf(built.loop)[0] as Point
     const to = { x: insideTheDay(from.x, 3, scale), y: from.y }
     built.send(pointer('down', from.x, from.y))
     built.send(pointer('move', to.x, to.y))
     built.send(pointer('up', to.x, to.y))
-    const settled = structuredClone(taskOf(built.loop, FADED_UID))
+    const settled = structuredClone(taskOf(built.loop, SLOPED_UID))
     built.send(pointer('move', to.x + 4 * scale, to.y))
     built.send(pointer('move', to.x + 8 * scale, to.y))
-    expect(taskOf(built.loop, FADED_UID)).toEqual(settled)
+    expect(taskOf(built.loop, SLOPED_UID)).toEqual(settled)
   })
 
   it('⛔ MUST: rounds to whole days -- both sides of one day boundary settle on the SAME day', () => {
@@ -660,14 +660,14 @@ describe('table T-028 IN-1: the fade is settled on the release', () => {
     const CARRIED = 3
 
     const settledFrom = (offsetInDays: number): number => {
-      const built = withFadeHandles()
+      const built = withSlopeHandles()
       const scale = pxPerDay(built.loop)
-      const from = fadeHandlesOf(built.loop)[0] as Point
+      const from = slopeHandlesOf(built.loop)[0] as Point
       const at = from.x + (CARRIED + offsetInDays) * scale
       built.send(pointer('down', from.x, from.y))
       built.send(pointer('move', at, from.y))
       built.send(pointer('up', at, from.y))
-      return taskOf(built.loop, FADED_UID).grs.startSlopeCalendarDays as number
+      return taskOf(built.loop, SLOPED_UID).grs.startSlopeCalendarDays as number
     }
 
     const justBefore = settledFrom(-A_SLIVER_OF_A_DAY)
@@ -676,39 +676,39 @@ describe('table T-028 IN-1: the fade is settled on the release', () => {
     expect(
       justBefore,
       'T-023d: いずれも 1 日単位に四捨五入する -- a sliver short of the boundary still names its day',
-    ).toBe(FADE_IN_DAYS + CARRIED)
+    ).toBe(START_SLOPE_DAYS + CARRIED)
     expect(
       justAfter,
       'T-023d: いずれも 1 日単位に四捨五入する -- a sliver past the boundary names the same day',
-    ).toBe(FADE_IN_DAYS + CARRIED)
+    ).toBe(START_SLOPE_DAYS + CARRIED)
     expect(justBefore, 'one boundary, two answers').toBe(justAfter)
   })
 })
 
 describe('FR-031: one whole drag is ONE undo step', () => {
   // Spec: IMPS-217
-  it('takes the fade back to where the drag began, in a single undo', () => {
-    const built = withFadeHandles()
+  it('takes the slope back to where the drag began, in a single undo', () => {
+    const built = withSlopeHandles()
     const scale = pxPerDay(built.loop)
-    const from = fadeHandlesOf(built.loop)[0] as Point
+    const from = slopeHandlesOf(built.loop)[0] as Point
     built.send(pointer('down', from.x, from.y))
     for (const days of [1, 2, 3, 4]) {
       built.send(pointer('move', insideTheDay(from.x, days, scale), from.y))
     }
     built.send(pointer('up', insideTheDay(from.x, 4, scale), from.y))
-    expect(taskOf(built.loop, FADED_UID).grs.startSlopeCalendarDays).toBe(FADE_IN_DAYS + 4)
+    expect(taskOf(built.loop, SLOPED_UID).grs.startSlopeCalendarDays).toBe(START_SLOPE_DAYS + 4)
 
     built.send(UNDO())
     expect(
-      taskOf(built.loop, FADED_UID).grs.startSlopeCalendarDays,
+      taskOf(built.loop, SLOPED_UID).grs.startSlopeCalendarDays,
       'FR-031: 文書を変えるドラッグ 1 回を 1 段にまとめること（MUST）',
-    ).toBe(FADE_IN_DAYS)
+    ).toBe(START_SLOPE_DAYS)
   })
 
   it('has nothing of that drag left to undo a second time', () => {
-    const built = withFadeHandles()
+    const built = withSlopeHandles()
     const scale = pxPerDay(built.loop)
-    const from = fadeHandlesOf(built.loop)[0] as Point
+    const from = slopeHandlesOf(built.loop)[0] as Point
     built.send(pointer('down', from.x, from.y))
     for (const days of [1, 2, 3, 4]) {
       built.send(pointer('move', insideTheDay(from.x, days, scale), from.y))
@@ -717,65 +717,65 @@ describe('FR-031: one whole drag is ONE undo step', () => {
     built.send(UNDO())
     built.send(UNDO())
     expect(
-      taskOf(built.loop, FADED_UID).grs.startSlopeCalendarDays,
+      taskOf(built.loop, SLOPED_UID).grs.startSlopeCalendarDays,
       'FR-031: 押してから離すまでの途中経過を段に刻むと、1 本のバーを動かしただけで履歴が数十段埋まる',
-    ).toBe(FADE_IN_DAYS)
+    ).toBe(START_SLOPE_DAYS)
   })
 })
 
-describe('table T-028 IN-1a: a lost pointer abandons the fade drag', () => {
+describe('table T-028 IN-1a: a lost pointer abandons the slope drag', () => {
   it('writes nothing at all', () => {
-    const built = withFadeHandles()
-    const before = structuredClone(taskOf(built.loop, FADED_UID))
+    const built = withSlopeHandles()
+    const before = structuredClone(taskOf(built.loop, SLOPED_UID))
     const scale = pxPerDay(built.loop)
-    const from = fadeHandlesOf(built.loop)[0] as Point
+    const from = slopeHandlesOf(built.loop)[0] as Point
     built.send(pointer('down', from.x, from.y))
     built.send(pointer('move', insideTheDay(from.x, 3, scale), from.y))
     built.send(pointer('lost', insideTheDay(from.x, 3, scale), from.y))
     expect(
-      taskOf(built.loop, FADED_UID),
+      taskOf(built.loop, SLOPED_UID),
       'IN-1a: ボタンを離す前に窓の外でポインターが失われたときは、ドラッグを中断として終わらせること（MUST）',
     ).toEqual(before)
   })
 
   it('puts the picture back where the document says it is', () => {
-    const built = withFadeHandles()
-    const before = fadeHandlesOf(built.loop)[0] as Point
+    const built = withSlopeHandles()
+    const before = slopeHandlesOf(built.loop)[0] as Point
     const scale = pxPerDay(built.loop)
     built.send(pointer('down', before.x, before.y))
     built.send(pointer('move', insideTheDay(before.x, 3, scale), before.y))
     built.send(pointer('lost', insideTheDay(before.x, 3, scale), before.y))
     expect(
-      fadeHandlesOf(built.loop)[0],
-      'the gesture is over and nothing was written, so table T-012a draws the fade the Task holds',
+      slopeHandlesOf(built.loop)[0],
+      'the gesture is over and nothing was written, so table T-012a draws the slope the Task holds',
     ).toEqual(before)
   })
 
   it('lets a later drag settle normally, so the gesture really ended', () => {
-    const built = withFadeHandles()
+    const built = withSlopeHandles()
     const scale = pxPerDay(built.loop)
-    const from = fadeHandlesOf(built.loop)[0] as Point
+    const from = slopeHandlesOf(built.loop)[0] as Point
     built.send(pointer('down', from.x, from.y))
     built.send(pointer('move', insideTheDay(from.x, 3, scale), from.y))
     built.send(pointer('lost', insideTheDay(from.x, 3, scale), from.y))
     built.send(pointer('down', from.x, from.y))
     built.send(pointer('move', insideTheDay(from.x, 2, scale), from.y))
     built.send(pointer('up', insideTheDay(from.x, 2, scale), from.y))
-    expect(taskOf(built.loop, FADED_UID).grs.startSlopeCalendarDays).toBe(FADE_IN_DAYS + 2)
+    expect(taskOf(built.loop, SLOPED_UID).grs.startSlopeCalendarDays).toBe(START_SLOPE_DAYS + 2)
   })
 })
 
-describe('table T-028 IN-1 / IN-4: Esc interrupts the fade drag', () => {
+describe('table T-028 IN-1 / IN-4: Esc interrupts the slope drag', () => {
   it('writes nothing and puts the picture back', () => {
-    const built = withFadeHandles()
-    const before = structuredClone(taskOf(built.loop, FADED_UID))
-    const wasAt = fadeHandlesOf(built.loop)[0] as Point
+    const built = withSlopeHandles()
+    const before = structuredClone(taskOf(built.loop, SLOPED_UID))
+    const wasAt = slopeHandlesOf(built.loop)[0] as Point
     const scale = pxPerDay(built.loop)
     built.send(pointer('down', wasAt.x, wasAt.y))
     built.send(pointer('move', insideTheDay(wasAt.x, 3, scale), wasAt.y))
     built.send(ESCAPE())
-    expect(taskOf(built.loop, FADED_UID), 'IN-1: 中断は `Esc` で行い').toEqual(before)
-    expect(fadeHandlesOf(built.loop)[0]).toEqual(wasAt)
+    expect(taskOf(built.loop, SLOPED_UID), 'IN-1: 中断は `Esc` で行い').toEqual(before)
+    expect(slopeHandlesOf(built.loop)[0]).toEqual(wasAt)
   })
 })
 
@@ -996,15 +996,15 @@ describe('FR-052: while the boundary is held the widths are DRAWN and not WRITTE
 
 describe('table T-027 UN-16: undoing an edit must not take the panel width back', () => {
   // Why: the width is a documentSettings key (S-79), so a step carrying the whole
-  // document would roll it back on an undo of the fade, which UN-16 refuses.
-  it('leaves the divider\'s width alone when the fade edit is undone', () => {
-    const built = withFadeHandles()
+  // document would roll it back on an undo of the slope, which UN-16 refuses.
+  it('leaves the divider\'s width alone when the slope edit is undone', () => {
+    const built = withSlopeHandles()
     const scale = pxPerDay(built.loop)
-    const from = fadeHandlesOf(built.loop)[0] as Point
+    const from = slopeHandlesOf(built.loop)[0] as Point
     built.send(pointer('down', from.x, from.y))
     built.send(pointer('move', from.x + 3 * scale, from.y))
     built.send(pointer('up', from.x + 3 * scale, from.y))
-    expect(taskOf(built.loop, FADED_UID).grs.startSlopeCalendarDays).toBe(FADE_IN_DAYS + 3)
+    expect(taskOf(built.loop, SLOPED_UID).grs.startSlopeCalendarDays).toBe(START_SLOPE_DAYS + 3)
 
     const at = boundaryOf(built, 'taskGroupPanel')
     const settled = (drawnPanelWidth(built.loop) + 40) / PANEL_SETTLE_RATIO
@@ -1015,48 +1015,48 @@ describe('table T-027 UN-16: undoing an edit must not take the panel width back'
 
     built.send(UNDO())
     // Why: soft, so a failure reports both halves: whether the width came back and
-    // what the one undo did to the fade edit.
+    // what the one undo did to the slope edit.
     expect.soft(
       storedPanelWidth(built.loop),
       'T-027 UN-16: 対象外 …… パネル幅（`FR-052`）…… ⚠️ 保存することと戻せることは別である',
     ).toBeCloseTo(settled, 6)
     expect.soft(
-      taskOf(built.loop, FADED_UID).grs.startSlopeCalendarDays,
+      taskOf(built.loop, SLOPED_UID).grs.startSlopeCalendarDays,
       'UN-3 IS a target, so this is the half of the undo that must happen',
-    ).toBe(FADE_IN_DAYS)
+    ).toBe(START_SLOPE_DAYS)
   })
 })
 
-describe('FD-6 and IV-12: the fade a release writes is cut to the Task', () => {
+describe('FD-6 and IV-12: the slope a release writes is cut to the Task', () => {
   const CALENDAR_DAYS = Math.round(
-    (Date.parse(`${FADE_FINISH}T00:00:00Z`) - Date.parse(`${FADE_START}T00:00:00Z`)) / 86_400_000,
+    (Date.parse(`${SLOPE_FINISH}T00:00:00Z`) - Date.parse(`${SLOPE_START}T00:00:00Z`)) / 86_400_000,
   )
 
   it('cuts `startSlopeCalendarDays` to the Task\'s own span, however far the pointer went', () => {
-    const built = withFadeHandles()
+    const built = withSlopeHandles()
     const scale = pxPerDay(built.loop)
-    const from = fadeHandlesOf(built.loop)[0] as Point
+    const from = slopeHandlesOf(built.loop)[0] as Point
     const far = from.x + (CALENDAR_DAYS + 20) * scale
     built.send(pointer('down', from.x, from.y))
     built.send(pointer('move', far, from.y))
     built.send(pointer('up', far, from.y))
     expect(
-      taskOf(built.loop, FADED_UID).grs.startSlopeCalendarDays as number,
+      taskOf(built.loop, SLOPED_UID).grs.startSlopeCalendarDays as number,
       'FD-6: `startSlopeCalendarDays` を `[0, 期間]` に丸めた後……本表の「期間」は暦日で数えること（MUST）',
       // Why: the weaker reading of the span on purpose: FD-6 does not say whether it
       // counts the finishing day.
     ).toBeLessThanOrEqual(CALENDAR_DAYS + 1)
   })
 
-  it('never lets the two fades add up to more than the span (IV-12)', () => {
-    const built = withFadeHandles()
+  it('never lets the two slopes add up to more than the span (IV-12)', () => {
+    const built = withSlopeHandles()
     const scale = pxPerDay(built.loop)
-    const from = fadeHandlesOf(built.loop)[0] as Point
+    const from = slopeHandlesOf(built.loop)[0] as Point
     const far = from.x + (CALENDAR_DAYS + 20) * scale
     built.send(pointer('down', from.x, from.y))
     built.send(pointer('move', far, from.y))
     built.send(pointer('up', far, from.y))
-    const task = taskOf(built.loop, FADED_UID)
+    const task = taskOf(built.loop, SLOPED_UID)
     expect(
       (task.grs.startSlopeCalendarDays ?? 0) + (task.grs.finishSlopeCalendarDays ?? 0),
       'IV-12: `startSlopeCalendarDays` と `finishSlopeCalendarDays` の和が、その `Task` の期間を超えないこと',
@@ -1064,18 +1064,18 @@ describe('FD-6 and IV-12: the fade a release writes is cut to the Task', () => {
   })
 
   it('never draws the grab point outside the bar it belongs to', () => {
-    // Why: where T-023d's two sentences pull apart, the fade that would be placed
+    // Why: where T-023d's two sentences pull apart, the slope that would be placed
     // wins: a picture of a day that will not be placed misleads.
-    const built = withFadeHandles()
+    const built = withSlopeHandles()
     const scale = pxPerDay(built.loop)
-    const from = fadeHandlesOf(built.loop)[0] as Point
-    const points = outlineOf(drawnTask(built.loop, FADED_UID).plan)
+    const from = slopeHandlesOf(built.loop)[0] as Point
+    const points = outlineOf(drawnTask(built.loop, SLOPED_UID).plan)
     const right = Math.max(...points.map((one) => one.x))
     const far = from.x + (CALENDAR_DAYS + 20) * scale
     built.send(pointer('down', from.x, from.y))
     built.send(pointer('move', far, from.y))
     expect(
-      (fadeHandlesOf(built.loop)[0] as Point).x,
+      (slopeHandlesOf(built.loop)[0] as Point).x,
       'T-023d: 置くことになるスロープの形と掴み点を描いて示すこと（MUST）+ FD-6',
     ).toBeLessThanOrEqual(right + 1)
   })

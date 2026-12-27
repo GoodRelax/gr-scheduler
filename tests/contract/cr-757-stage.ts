@@ -41,7 +41,7 @@ const read = (...parts: string[]): string => unbroken(readRepoFile(join(SPEC, ..
 export const REQUIREMENTS = read('01-04-requirements.md')
 export const DESIGN = read('05-07-design.md')
 export const GLOSSARY = read('_assets', 'tbl-glossary.md')
-export const NOTICE_REASONS = read('_assets', 'tbl-notice-reasons.md')
+export const NOTIFICATION_REASONS = read('_assets', 'tbl-notification-reasons.md')
 export const STATE_MACHINE_BOOK = read('_assets', 'tbl-state-machines.md')
 export const STATE_MACHINES_SOURCE = readStateMachineView() as {
   readonly regions: readonly Loose[]
@@ -133,8 +133,8 @@ export interface TaskSpec {
   readonly stop?: string | null
   readonly resume?: string | null
   readonly percentComplete?: number
-  readonly fadeInDays?: number | null
-  readonly fadeOutDays?: number | null
+  readonly startSlopeDays?: number | null
+  readonly finishSlopeDays?: number | null
   readonly after?: readonly (readonly [number, number])[]
 }
 
@@ -189,8 +189,8 @@ function taskText(one: TaskSpec, siblingIndex: number): Loose {
     ...present('parentTaskUid', one.parent),
     siblingIndex,
     grs: {
-      ...present('startSlopeCalendarDays', one.fadeInDays),
-      ...present('finishSlopeCalendarDays', one.fadeOutDays),
+      ...present('startSlopeCalendarDays', one.startSlopeDays),
+      ...present('finishSlopeCalendarDays', one.finishSlopeDays),
       style: styleOf(one.milestone === true),
       taskGroupId: taskGroupIdOf(one.uid),
     },
@@ -328,8 +328,8 @@ export const WORKED = (): Document =>
         finish: '2028-05-02T17:00:00',
         deadline: '2028-05-06T17:00:00',
         percentComplete: 40,
-        fadeInDays: 2,
-        fadeOutDays: 3,
+        startSlopeDays: 2,
+        finishSlopeDays: 3,
         after: [[TASK_A, 4800]],
       },
       { uid: TASK_C, name: 'Task C', start: '2028-04-05', finish: '2028-04-08T00:00:00' },
@@ -474,7 +474,7 @@ export async function shiftStage(document: Document, language: DisplayLanguage =
       nextCommit = null
       return held
     },
-    readFieldEditNotices: () => [],
+    readFieldEditNotifications: () => [],
     readScreenPartAt: () => drawnPart,
   } as unknown as ScreenSurface
   const loop = frameLoop(
@@ -509,7 +509,7 @@ export async function shiftStage(document: Document, language: DisplayLanguage =
       taskGroupId: null,
       resourceUid: null,
       dividerPanel: null,
-      noticeDismissKey: null,
+      notificationDismissKey: null,
       ...part,
     } as unknown as ScreenPart
     loop.receiveInput(pointer('down', 2, 2))

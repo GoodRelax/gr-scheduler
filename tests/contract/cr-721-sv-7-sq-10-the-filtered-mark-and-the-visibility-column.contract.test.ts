@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { delayDiagnosisReportAfterFilterChange } from '../../src/adapter/screen-renderer/delay-diagnosis-report'
-import { searchPanelAfterFilterChange, searchPanelAfterFilterEntry, searchPanelWithFilterOpened } from '../../src/adapter/screen-renderer/search-panel'
+import { searchWindowAfterFilterChange, searchWindowAfterFilterEntry, searchWindowWithFilterOpened } from '../../src/adapter/screen-renderer/search-window'
 import {
   OPENED_REPORT,
   SCHEDULE,
@@ -154,15 +154,15 @@ describe('FR-151 T-331 SQ-10, T-330 SV-8 -- the Visibility column words and valu
   // Why: CR-800 SV-7 -- the heading holds the box alone, so IC-122 on SQ-10 opens nothing in either language.
   it('SQ-10 has no value list and no IC-122: nothing opens on it, and every other column still opens', () => {
     for (const language of ['ja', 'en'] as const) {
-      expect(searchPanelWithFilterOpened(sessionIn(language), TASK_PANEL.panel, TASK_PANEL.view, 'SQ-10'), language).toBeNull()
+      expect(searchWindowWithFilterOpened(sessionIn(language), TASK_PANEL.panel, TASK_PANEL.view, 'SQ-10'), language).toBeNull()
       expect(viewOf(TASK_PANEL, language).filterMenu, language).toBeNull()
-      expect(searchPanelWithFilterOpened(sessionIn(language), TASK_PANEL.panel, TASK_PANEL.view, 'SQ-1'), language).not.toBeNull()
+      expect(searchWindowWithFilterOpened(sessionIn(language), TASK_PANEL.panel, TASK_PANEL.view, 'SQ-1'), language).not.toBeNull()
     }
   })
 
   it('a value change on the Visibility column does nothing: no column filter is held', () => {
     const there = onlyShown(TASK_PANEL, [1])
-    const after = searchPanelAfterFilterChange(sessionIn('ja'), there.panel, there.view, { kind: 'value', column: 'SQ-10', value: 'hidden', isShown: false })
+    const after = searchWindowAfterFilterChange(sessionIn('ja'), there.panel, there.view, { kind: 'value', column: 'SQ-10', value: 'hidden', isShown: false })
     expect(after === null || ((after.columnFilters ?? []).length === 0 && checkedTaskUidsOf(after) === checkedTaskUidsOf(there.view))).toBe(true)
   })
 
@@ -178,7 +178,7 @@ describe('FR-151 T-331 SQ-10, T-330 SV-8 -- the Visibility column words and valu
   it('SV-8: the Visibility column takes no sort; IC-123 and IC-124 pressed there give no view', () => {
     const there = onlyShown(TASK_PANEL, [3])
     for (const entry of ['IC-123', 'IC-124'] as const) {
-      expect(searchPanelAfterFilterEntry(sessionIn('ja'), there.panel, there.view, entry, SCHEDULE), entry).toBeNull()
+      expect(searchWindowAfterFilterEntry(sessionIn('ja'), there.panel, there.view, entry, SCHEDULE), entry).toBeNull()
     }
     expect(uidsOf(there), 'the rows keep the default order').toEqual([1, 2, 3])
   })

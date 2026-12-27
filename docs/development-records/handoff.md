@@ -5,6 +5,8 @@
 ⛔ **公開なので、個人情報・絶対パス・秘密を書かないこと。**
 ⛔ **本書は状態だけを持つ** —— 着地・止めたもの・次にやること・利用者の確認待ち。**学びと規則は `docs/development-rules/` へ下ろす**（規則 05 の 1）。検査 72 が、最新の日付の節の外に残った学びを赤にする。
 
+> 🆕 **2026-12-27（統合役、7 回目の束）** —— N7（`CR-935`）の仕様は PR 277 で出た。コードは 4 ファイルの型の import と書き方（`CR-935` の 5.1、PR 279）。基準線 `crossing-names-baseline.txt` は 0 行。⛔ 数は測り直せ（`git log -1 origin/develop`・`git log -1 origin/integ/batch-7`）。
+
 > 🆕⭐ **2026-12-05〜06（BOSS 10 代目 = local_b9e98ed8-ba94-40e5-8354-4fde71fe8c2b。オーナーの指示で、プロジェクト方式の新しい統合役へ引き継いで止まる。11 代目は立てない）—— 本節が最新。** ⛔ 数は測り直せ（根の `git log -1`・`git log -1 origin/develop`・`python tools/handover_guard/guard.py registry show`・`gh pr list`）。チームの ID は B。
 > - **状態の全文**: 根の `temp/handovers/boss-10th-handover-2026-12-06.md`（追跡外）と 10 代目の走り書き `temp/boss-10th-notes-2026-12-05.md`。オーナーへの GQA は `temp/gqa/`、ブリーフは `temp/briefs/`。
 > - **枝と判定**: develop の最後の GT-2 は #45（`ff9f04462` で通った、記録 `7892555a5`）。その後に入れたのは記録と生成表だけ（BGQA12 の 1 回目の答えの記録 JDG-4280〜4288、行 ID の数の表）。この巡の GT-2 は #41〜#45、どれも通った。`npm run press` は `19e419838` で 517/517。main は変えていない。

@@ -336,7 +336,7 @@ function stage(part: Fixture = {}): Stage {
       taskGroupId: taskGroupId,
       resourceUid: null,
       dividerPanel: null,
-      noticeDismissKey: null,
+      notificationDismissKey: null,
     })
   }
   return {
@@ -397,13 +397,13 @@ const isHiddenTaskGroup = (built: Stage, taskGroupId: string): boolean => treeOf
 const foldedCountOf = (built: Stage, taskGroupId: string): number =>
   ((titleOf(built, taskGroupId) as any).foldedTaskGroupCount as number | null | undefined) ?? 0
 
-const noticeTexts = (built: Stage): readonly string[] =>
-  built.screen.last().notices.map((one) => one.text)
+const notificationTexts = (built: Stage): readonly string[] =>
+  built.screen.last().notifications.map((one) => one.text)
 
 // Why: FR-029 makes acting and telling a reason exclusive, so the absence of
 // a telling shows the entrance was armed without naming a row of table T-233.
 function actedRatherThanRefused(built: Stage, what: string): void {
-  expect(noticeTexts(built), `${what} was answered with a reason instead of acting`).toEqual([])
+  expect(notificationTexts(built), `${what} was answered with a reason instead of acting`).toEqual([])
 }
 
 const EMPTY_HEADER: AppHeaderItems = {
@@ -469,7 +469,7 @@ const PANEL_VIEW: ScreenView = {
   propertiesPanel: null,
   commandPalette: null,
   openModal: null,
-  notices: [],
+  notifications: [],
   confirmation: null,
   tooltips: [],
 } as unknown as ScreenView
@@ -582,7 +582,7 @@ describe('the manuscript still says what these cases read', () => {
   })
 
   it('⭐ nothing is being told before anything is pressed', () => {
-    expect(noticeTexts(stage())).toEqual([])
+    expect(notificationTexts(stage())).toEqual([])
   })
 })
 

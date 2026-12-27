@@ -6,12 +6,12 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { documentFromJson } from '../../src/adapter/document-codec/json-codec'
-import type { DisplayLanguage, SearchPanelView } from '../../src/adapter/screen-renderer/screen-renderer'
+import type { DisplayLanguage, SearchWindowView } from '../../src/adapter/screen-renderer/screen-renderer'
 import {
-  searchPanelAfterFilterEntry,
-  searchPanelFromSession,
-  searchPanelWithFilterOpened,
-} from '../../src/adapter/screen-renderer/search-panel'
+  searchWindowAfterFilterEntry,
+  searchWindowFromSession,
+  searchWindowWithFilterOpened,
+} from '../../src/adapter/screen-renderer/search-window'
 import { TASK_SEARCH_COLUMNS, columnValuesOf, filteredSearchRows } from '../../src/adapter/screen-renderer/search-table-filters'
 import { deadlineHint } from '../../src/adapter/screen-renderer/tooltips'
 import type { DrawnSettings } from '../../src/entity/document-model/document-settings/document-settings'
@@ -24,10 +24,10 @@ import type { ScreenRect } from '../../src/entity/layout-engine/screen-regions/s
 import {
   advanceScreenSession,
   emptyScreenSession,
-  emptySearchPanelSession,
+  emptySearchWindowSession,
   NO_ROW_CHECKED,
   type ScreenSession,
-  type SearchPanelSession,
+  type SearchWindowSession,
   type SessionEvent,
   type TableView,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
@@ -194,17 +194,17 @@ function sessionIn(language: DisplayLanguage): ScreenSession {
   const shown = step(emptyScreenSession, 'searchEntryPressed')
   return { ...shown, screen: { ...shown.screen, screenLanguage: language, helpLanguage: language } } as unknown as ScreenSession
 }
-const TASK_PANEL: SearchPanelSession = { ...emptySearchPanelSession, table: 'tasks' }
+const TASK_PANEL: SearchWindowSession = { ...emptySearchWindowSession, table: 'tasks' }
 // Why: the table's view is handed in beside the panel; none is set here.
 const NO_VIEW: TableView = NO_ROW_CHECKED
 
-function viewOf(language: DisplayLanguage, bottleneckUids?: ReadonlyMap<number, 'DG-1' | 'DG-2' | 'DG-3'>): SearchPanelView {
-  const view = searchPanelFromSession(sessionIn(language), TASK_PANEL, NO_VIEW, SCHEDULE, CANVAS, bottleneckUids)
+function viewOf(language: DisplayLanguage, bottleneckUids?: ReadonlyMap<number, 'DG-1' | 'DG-2' | 'DG-3'>): SearchWindowView {
+  const view = searchWindowFromSession(sessionIn(language), TASK_PANEL, NO_VIEW, SCHEDULE, CANVAS, bottleneckUids)
   if (view === null) throw new Error('premise: a shown panel has a view')
   return view
 }
 
-const stateCellOf = (view: SearchPanelView, uid: number): string | undefined =>
+const stateCellOf = (view: SearchWindowView, uid: number): string | undefined =>
   view.rows.find((row) => row.target.kind === 'task' && row.target.taskUid === uid)?.cells[STATE_AT]
 
 const uidsOf = (rows: readonly scheduleEntry.TaskSearchRow[]): readonly number[] => rows.map((row) => row.taskUid)
@@ -249,11 +249,11 @@ describe('CR-655 SQ-5 / SV-8 (tables T-331, T-330) -- the bottleneck in the sear
     const rows = scheduleEntry.searchRowsOf(SCHEDULE, '', BOTTLENECKS)
     // Why: SQ-5's value is the T-315 row itself when one of DG-1 .. DG-3 wins.
     expect(columnValuesOf(rows, 'SQ-5')[0]).toBe('DG-2')
-    const opened = searchPanelWithFilterOpened(sessionIn('ja'), TASK_PANEL, NO_VIEW, 'SQ-5')
+    const opened = searchWindowWithFilterOpened(sessionIn('ja'), TASK_PANEL, NO_VIEW, 'SQ-5')
     if (opened === null) throw new Error('premise: the SQ-5 filter opens')
-    const hidden = searchPanelAfterFilterEntry(sessionIn('ja'), opened, NO_VIEW, 'IC-126', SCHEDULE, BOTTLENECKS)
+    const hidden = searchWindowAfterFilterEntry(sessionIn('ja'), opened, NO_VIEW, 'IC-126', SCHEDULE, BOTTLENECKS)
     if (hidden === null) throw new Error('premise: IC-126 answers on an open values filter')
-    const view = searchPanelFromSession(sessionIn('ja'), opened, hidden, SCHEDULE, CANVAS, BOTTLENECKS)
+    const view = searchWindowFromSession(sessionIn('ja'), opened, hidden, SCHEDULE, CANVAS, BOTTLENECKS)
     expect(view?.rows ?? null).toEqual([])
   })
 })

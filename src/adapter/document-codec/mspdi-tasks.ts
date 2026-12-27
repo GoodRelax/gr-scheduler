@@ -32,11 +32,11 @@ import {
 } from './mspdi-child-placement'
 import {
   type ClaimedFrame,
-  type FadeColumn,
-  fadeColumnsByFieldId,
-  fadeOfPassthrough,
-  writtenFadeValues,
-} from './mspdi-fade-frames'
+  type SlopeColumn,
+  slopeColumnsByFieldId,
+  slopeOfPassthrough,
+  writtenSlopeValues,
+} from './mspdi-slope-frames'
 import { taskGroupsFromTasks, wbsRebuiltUids } from './mspdi-imported-task-groups'
 import type { XmlElement } from './mspdi-xml'
 import {
@@ -92,7 +92,7 @@ export function tasksFromRoot(root: XmlElement, run: ImportRun): TasksReading {
   const collection = childOf(root, TASKS_ELEMENT)
   if (collection === null) return { rows: [], carried: [], outlineBase: 1, taskGroups: [] }
   const outlineBase = outlineBaseOf(collection)
-  const ofFile: TaskColumnsOfFile = { fadeColumns: fadeColumnsByFieldId(root), summaryTarget: summaryTargetOf(root) }
+  const ofFile: TaskColumnsOfFile = { slopeColumns: slopeColumnsByFieldId(root), summaryTarget: summaryTargetOf(root) }
   const tree: TaskTree = { levels: [], uids: [] }
   const drafts = rowsFromRoot<TaskDraft['row']>(root, TASKS_ELEMENT, PATHS.task, run, /** @purity non-pure */ (element, path) => {
     // Why: the summary is not stacked on levels, so the file's OutlineLevel 1 tasks find no parent.
@@ -144,7 +144,7 @@ function countOfChildrenSoFar(levels: readonly number[], parentIndex: number | n
 }
 
 interface TaskColumnsOfFile {
-  readonly fadeColumns: ReadonlyMap<number, FadeColumn>
+  readonly slopeColumns: ReadonlyMap<number, SlopeColumn>
   readonly summaryTarget: SummaryTarget
 }
 
@@ -159,8 +159,8 @@ function taskDraftOf(element: XmlElement, path: string, ofFile: TaskColumnsOfFil
   const links = linksOfTask(element, ofFile.summaryTarget)
   const read = withImportedOutlineNumber(passthroughOf(element, path, [...columns.consumed, ...TASK_REBUILT]), element)
   const withLinks = links.carried.length === 0 ? read : { ...read, PredecessorLink: links.carried }
-  const fade = fadeOfPassthrough(withLinks, ofFile.fadeColumns)
-  const { passthrough, ...slopes } = fade
+  const slope = slopeOfPassthrough(withLinks, ofFile.slopeColumns)
+  const { passthrough, ...slopes } = slope
   return {
     uid,
     row: {
@@ -342,7 +342,7 @@ function isGrsSourced(scheduleData: ScheduleData): boolean {
 
 /** @purity pure */
 function writtenTask(task: Task, index: number, writing: TaskWriting): XmlElement {
-  const fade = writtenFadeValues(task, writing.frames)
+  const slope = writtenSlopeValues(task, writing.frames)
   const named: PlacedChild[] = [
     ...writtenTaskColumns(task),
     // Why: ID, OutlineNumber, OutlineLevel and Summary are values of the order and the tree, not of the task (EX-2).
@@ -352,10 +352,10 @@ function writtenTask(task: Task, index: number, writing: TaskWriting): XmlElemen
     leaf('Summary', writing.hasChildren.has(task.uid) ? '1' : '0'),
     ...writtenActualDuration(task, writing.within, writing.run),
     ...(task.predecessorLinks ?? []).map(writtenDependency),
-    ...fade.appended,
+    ...slope.appended,
     ...writtenConstraintOfGrs(task, writing),
   ]
-  const carried = withRebuiltWbs(writtenTaskPassthrough(fade.passthrough, writing), task.uid, writing)
+  const carried = withRebuiltWbs(writtenTaskPassthrough(slope.passthrough, writing), task.uid, writing)
   return { name: 'Task', text: '', children: writtenChildren(PATHS.task, named, carried) }
 }
 

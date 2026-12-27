@@ -47,10 +47,10 @@ describe('T-014 ST-8 -- the last stack is never reused to let tasks overlap', ()
   })
 })
 
-describe('T-012a FD-3 / IMPS-1909 -- both fades draw a parallelogram, joined point 1 to point 4', () => {
-  const FADE = 4
+describe('T-012a FD-3 / IMPS-1909 -- both slopes draw a parallelogram, joined point 1 to point 4', () => {
+  const SLOPE = 4
   const stage = stageOf(
-    scheduleOf([{ uid: 1, start: 5, finish: 24, shape: 'rectangle', grsExtra: { startSlopeCalendarDays: FADE, finishSlopeCalendarDays: FADE } }]),
+    scheduleOf([{ uid: 1, start: 5, finish: 24, shape: 'rectangle', grsExtra: { startSlopeCalendarDays: SLOPE, finishSlopeCalendarDays: SLOPE } }]),
   )
   const placed = stage.placed(1)
   const plan = stage.drawn(1).plan
@@ -59,10 +59,10 @@ describe('T-012a FD-3 / IMPS-1909 -- both fades draw a parallelogram, joined poi
   const bottom = placed.y + placed.planHeight
   const start = placed.x
   const end = placed.x + placed.width
-  const fadePx = FADE * stage.layout.pxPerDay
+  const slopePx = SLOPE * stage.layout.pxPerDay
 
   // Spec: FD-3
-  it('FD-3: equal fadeIn and fadeOut draw a parallelogram -- top and bottom of one length, the slanted sides parallel', () => {
+  it('FD-3: equal startSlope and finishSlope draw a parallelogram -- top and bottom of one length, the slanted sides parallel', () => {
     expect(points).toHaveLength(4)
     const ys = points.map((one) => one.y)
     expect(Math.min(...ys)).toBeCloseTo(top, 6)
@@ -70,17 +70,17 @@ describe('T-012a FD-3 / IMPS-1909 -- both fades draw a parallelogram, joined poi
     const onTop = points.filter((one) => Math.abs(one.y - top) < 1e-6).map((one) => one.x)
     const onBottom = points.filter((one) => Math.abs(one.y - bottom) < 1e-6).map((one) => one.x)
     expect(Math.max(...onTop) - Math.min(...onTop)).toBeCloseTo(Math.max(...onBottom) - Math.min(...onBottom), 6)
-    expect(Math.min(...onTop) - Math.min(...onBottom), 'the left side leans by fadeIn').toBeCloseTo(fadePx, 6)
-    expect(Math.max(...onTop) - Math.max(...onBottom), 'the right side leans by fadeOut, parallel to the left').toBeCloseTo(fadePx, 6)
+    expect(Math.min(...onTop) - Math.min(...onBottom), 'the left side leans by startSlope').toBeCloseTo(slopePx, 6)
+    expect(Math.max(...onTop) - Math.max(...onBottom), 'the right side leans by finishSlope, parallel to the left').toBeCloseTo(slopePx, 6)
   })
 
   // Spec: IMPS-1909
   it('IMPS-1909: the outline is the four points of the T-012a table, joined from point 1 to point 4 in order', () => {
     const expected = [
       { x: start, y: bottom },
-      { x: end - fadePx, y: bottom },
+      { x: end - slopePx, y: bottom },
       { x: end, y: top },
-      { x: start + fadePx, y: top },
+      { x: start + slopePx, y: top },
     ]
     const first = points.findIndex((one) => Math.abs(one.x - start) < 1e-6 && Math.abs(one.y - bottom) < 1e-6)
     expect(first, 'point 1 is on the outline').toBeGreaterThanOrEqual(0)

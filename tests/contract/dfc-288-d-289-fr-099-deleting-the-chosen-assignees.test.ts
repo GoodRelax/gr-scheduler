@@ -301,7 +301,7 @@ function stage(language: DisplayLanguage = 'ja'): Stage {
         taskGroupId: null,
         resourceUid: options.resourceUid ?? null,
         dividerPanel: null,
-        noticeDismissKey: null,
+        notificationDismissKey: null,
       } as unknown as ScreenPart)
       send(pointer('down', ON_THE_SURFACE.x, ON_THE_SURFACE.y))
       send(pointer('up', ON_THE_SURFACE.x, ON_THE_SURFACE.y))
@@ -522,7 +522,7 @@ describe('FR-029 / 表 T-233 RS-27 -- IC-66 with nobody chosen', () => {
 
     built.take('IC-66')
 
-    const told = built.view().notices.map((one) => one.text)
+    const told = built.view().notifications.map((one) => one.text)
     expect(told).not.toContain(reasonWords(RS_27))
     expect(bare(rowOf(T_233, RS_27).by['表示の仕方'] ?? '')).toBe('出さない')
   })
@@ -534,7 +534,7 @@ describe('FR-029 / 表 T-233 RS-27 -- IC-66 with nobody chosen', () => {
 
     built.take('IC-66')
 
-    expect(built.view().notices, 'IC-66 complained although it had work to do').toEqual([])
+    expect(built.view().notifications, 'IC-66 complained although it had work to do').toEqual([])
     expect(built.view().confirmation).not.toBeNull()
   })
 })

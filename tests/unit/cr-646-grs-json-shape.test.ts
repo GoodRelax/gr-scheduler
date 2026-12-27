@@ -142,7 +142,7 @@ describe('X-9 IV-23: exactly one TaskVisual per Task', () => {
     if (!told.ok) {
       const named = told.refusals.filter((one) => one.rule === 'IV-23')
       expect(named.length).toBeGreaterThan(0)
-      expect(named.every((one) => one.notice === 'NT-1')).toBe(true)
+      expect(named.every((one) => one.notification === 'NT-1')).toBe(true)
     }
   })
 

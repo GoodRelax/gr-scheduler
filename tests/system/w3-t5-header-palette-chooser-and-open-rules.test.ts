@@ -114,7 +114,7 @@ async function openByDrop(page: Page, name: string, text: string): Promise<void>
   await page
     .waitForFunction(() => (window as unknown as { __grsDropChanged: boolean }).__grsDropChanged, undefined, { timeout: 2_000 })
     .catch(() => undefined)
-  if (await page.locator('[data-role="Confirmation"] [data-confirmation-answer="proceed"]').count()) await answerConfirmation(page, 'proceed')
+  if (await page.locator('[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]').count()) await answerConfirmation(page, 'proceed')
   await settle(page)
 }
 
@@ -285,7 +285,7 @@ test(`FR-095: "${FR_095_BOTH_TIERS_BACK}"`, async ({ page }) => {
   expect(await page.locator('[data-role="File Saved At"]').innerText(), 'premise: the lower tier shows a time (HS-6)').not.toBe(NEVER_SAVED_JA)
 
   await press(page, 'IC-98')
-  if (await page.locator('[data-role="Confirmation"] [data-confirmation-answer="proceed"]').count()) await answerConfirmation(page, 'proceed')
+  if (await page.locator('[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]').count()) await answerConfirmation(page, 'proceed')
   await settle(page)
   expect((await page.locator('[data-role="Opened File Name"]').innerText()).trim(), FR_095_BOTH_TIERS_BACK).toBe('')
   expect((await page.locator('[data-role="File Saved At"]').innerText()).trim(), `${FR_095_BOTH_TIERS_BACK} (HS-5)`).toBe(NEVER_SAVED_JA)

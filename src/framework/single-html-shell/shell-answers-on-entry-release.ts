@@ -10,7 +10,7 @@ import {
   fileOperationKindIn,
   type ScreenSession,
   type ScreenValuesEvent,
-  type SearchPanelSession,
+  type SearchWindowSession,
   type SessionEvent,
   type TableView,
   grsResetEntryPressedOf,
@@ -27,10 +27,10 @@ import {
   PROPERTIES_PANEL_SURFACE,
   displayLanguageOf,
   holidaySettingsAfterEntry,
-  nextSearchPanelTextSizeStep,
-  searchPanelAfterFilterEntry,
-  searchPanelWithFilterOpened,
-  searchPanelWithTableViewsCleared,
+  nextSearchWindowTextSizeStep,
+  searchWindowAfterFilterEntry,
+  searchWindowWithFilterOpened,
+  searchWindowWithTableViewsCleared,
   type ExportFormatId,
   type HolidaySettingsWindowState,
   type IconId,
@@ -39,7 +39,7 @@ import {
 import { answerReportEntry } from './delay-diagnosis-report-window'
 import { answerOpenChoice } from './document-open-flow'
 import { answerTableWindowEntry } from './resource-list-window'
-import { GRS_RESET_ENTRY } from './outcome-notices-and-questions'
+import { GRS_RESET_ENTRY } from './outcome-notifications-and-questions'
 import {
   answerDelayDiagnosisEntry,
   delayDiagnosisNow,
@@ -87,8 +87,8 @@ const MERGE_MAPPING_OF_ENTRY: Readonly<Record<IconId, MergeMapping>> = {
 // Spec: SV-1, SV-3, SV-7, SV-16, IC-122, IC-127, IC-153, SQ-5, UN-20
 // Why: the panel is the screen's and the view the document's (FR-151); the shell writes the view with editTableWindow.
 /** @purity pure */
-function searchPanelAfterEntry(
-  held: SearchPanelSession,
+function searchWindowAfterEntry(
+  held: SearchWindowSession,
   view: TableView,
   entry: IconId,
   session: ScreenSession,
@@ -96,16 +96,16 @@ function searchPanelAfterEntry(
   filterColumn: string | null,
   diagnosed: ReadonlyMap<number, 'DG-1' | 'DG-2' | 'DG-3'> | undefined,
   listed?: readonly string[] | null,
-): { readonly panel: SearchPanelSession; readonly view: TableView } | null {
+): { readonly panel: SearchWindowSession; readonly view: TableView } | null {
   if (entry === SEARCH_FILTER_ENTRY) {
-    const opened = filterColumn === null ? null : searchPanelWithFilterOpened(session, held, view, filterColumn)
+    const opened = filterColumn === null ? null : searchWindowWithFilterOpened(session, held, view, filterColumn)
     return opened === null ? null : { panel: opened, view }
   }
-  if (entry === SEARCH_CLEAR_ENTRY) return searchPanelWithTableViewsCleared(held, view)
+  if (entry === SEARCH_CLEAR_ENTRY) return searchWindowWithTableViewsCleared(held, view)
   if (entry === SEARCH_TASKS_ENTRY) return { panel: { ...held, table: 'tasks' }, view }
   if (entry === SEARCH_COMMENT_BOXES_ENTRY) return { panel: { ...held, table: 'commentBoxes' }, view }
-  if (entry === SEARCH_TEXT_SIZE_ENTRY) return { panel: { ...held, textSizeStep: nextSearchPanelTextSizeStep(held.textSizeStep) }, view }
-  const filtered = searchPanelAfterFilterEntry(session, held, view, entry, schedule, diagnosed, listed)
+  if (entry === SEARCH_TEXT_SIZE_ENTRY) return { panel: { ...held, textSizeStep: nextSearchWindowTextSizeStep(held.textSizeStep) }, view }
+  const filtered = searchWindowAfterFilterEntry(session, held, view, entry, schedule, diagnosed, listed)
   return filtered === null ? null : { panel: held, view: filtered }
 }
 
@@ -239,8 +239,8 @@ export function answerSettledEntry(parts: FrameLoopParts, entry: IconId, surface
   const rows = { schedule: parts.readHeld().document.scheduleData, language: displayLanguageOf(parts.readSession()), chosenResourceUids: parts.readSession().selection.chosenResources, hands: parts, frame }
   const tableWindowAnswer = answerToolWindowEntry({ entry, surface, filterColumn, listed }, parts.windows, parts.shownTasks, rows)
   if (tableWindowAnswer !== null) return tableWindowAnswer
-  const searchStep = searchPanelAfterEntry(
-    parts.windows.searchPanel(), parts.shownTasks.views().searchWindow, entry, parts.readSession(), parts.readHeld().document.scheduleData, filterColumn, delayDiagnosisNow(parts)?.drawing.symbolByUid, listed,
+  const searchStep = searchWindowAfterEntry(
+    parts.windows.searchWindow(), parts.shownTasks.views().searchWindow, entry, parts.readSession(), parts.readHeld().document.scheduleData, filterColumn, delayDiagnosisNow(parts)?.drawing.symbolByUid, listed,
   )
   if (searchStep !== null) {
     parts.shownTasks.holdSearchStep(searchStep, frame)

@@ -305,7 +305,7 @@ function tooltipText(schedule: ScheduleData, uid: number): string {
     openedFileName: null, fileSavedAt: null, fileSavedByteLength: null, isAgentApiEnabled: false,
     pointer: { x: 500, y: 300 }, pointerRestedMs: SETTINGS_CONSTANTS.taskHintDelayMs, hintTargetDwellMs: SETTINGS_CONSTANTS.taskHintDelayMs,
     hintHolderUnderPointer: { kind: 'task', taskUid: uid }, commandPaletteAt: { x: 0, y: 0 }, iconUnderPointer: null,
-    themePreference: 'light', themeHue: 214, selectedTaskGroupIds: [], selectedResourceUids: [], notices: [], confirmation: null,
+    themePreference: 'light', themeHue: 214, selectedTaskGroupIds: [], selectedResourceUids: [], notifications: [], confirmation: null,
     taskGroupBoxes: [], scrollExtent: { contentWidth: 0, contentHeight: 0, visibleHeight: 0 },
   } as unknown as ScreenViewReadings
   const shown = { frame: { scrollbars: [] } } as unknown as Omit<ScreenView, 'tooltips'>
@@ -515,8 +515,8 @@ const ALLOWED_READERS: readonly AllowedReader[] = [
   { file: 'src/adapter/input-command-translator/item-grab.ts', line: 'if (task === null || dayOf(task.start) === null) return CONSUMED_ELSEWHERE', why: PRESENCE },
   { file: 'src/adapter/screen-renderer/document-settings-fields.ts', line: '.replace(SPAN_SLOTS.start, dateText(shown.start))', why: WHOLE_DAY },
   { file: 'src/adapter/screen-renderer/document-settings-fields.ts', line: '.replace(SPAN_SLOTS.finish, dateText(shown.finish))', why: WHOLE_DAY },
-  { file: 'src/adapter/screen-renderer/notices.ts', line: "own('startLine', { before: dateText(preview.currentStart), after: dateText(preview.typedStart) }),", why: DAY_KEY },
-  { file: 'src/adapter/screen-renderer/notices.ts', line: "...(preview.isNewStartNonWorking ? [own('holidayStartLine', { typed: dateText(preview.typedStart), start: dateText(preview.newStart) })] : []),", why: DAY_KEY },
+  { file: 'src/adapter/screen-renderer/notifications.ts', line: "own('startLine', { before: dateText(preview.currentStart), after: dateText(preview.typedStart) }),", why: DAY_KEY },
+  { file: 'src/adapter/screen-renderer/notifications.ts', line: "...(preview.isNewStartNonWorking ? [own('holidayStartLine', { typed: dateText(preview.typedStart), start: dateText(preview.newStart) })] : []),", why: DAY_KEY },
   { file: 'src/adapter/screen-renderer/open-modals.ts', line: ".replace('{finish}', dateText(range.lastDay))", why: WHOLE_DAY },
   { file: 'src/entity/document-model/schedule/schedule-invariants.ts', line: 'const to = dayOf(box.lastDay)', why: WHOLE_DAY },
   { file: 'src/entity/document-model/schedule/schedule-search.ts', line: 'const finishDay = dayOf(highlight?.lastDay ?? null)', why: WHOLE_DAY },

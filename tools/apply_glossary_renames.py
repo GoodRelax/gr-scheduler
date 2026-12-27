@@ -1060,7 +1060,7 @@ def self_test():
     for name in ('Fit All', 'Search Panel'):
         inv.add('t', 'k', name)
     fresh = name_heads.new_pairs(['Fit', 'Search Panel Rows', 'Fixed'], inv, set())
-    if [name_heads.pair_line(p) for p in fresh] != ['fit\tfitAll', 'searchPanel\tsearchPanelRows']:
+    if [name_heads.pair_line(p) for p in fresh] != ['fit\tfitAll', 'searchWindow\tsearchPanelRows']:
         bad += 1
         say('FAIL     head pairs of new labels %r' % fresh)
     a, b, c = {'key': 'a'}, {'key': 'b'}, {'key': 'c'}
@@ -1088,8 +1088,8 @@ def self_test():
         bad += 1
         say('FAIL     a row of the keep list: %r' % got)
     # JDG-4817: a former name is reused only once no risk of collision or
-    # confusion remains (JDG-4826: the pointer shape 円 made 0, then the
-    # milestone shape takes 円 again, with the reason written).
+    # confusion remains (JDG-4826: the pointer shape "circle" made 0, then the
+    # milestone shape takes "circle" again, with the reason written).
     pointer = {'key': 'pointerShape', 'label': {'en': 'Pointer', 'ja': u'\u767d\u629c\u304d\u306e\u5186'},
                'xUses': ['spec'], 'renames': [{'from': u'\u5186', 'xLanguage': 'ja'}]}
     milestone = {'key': 'milestoneShape', 'label': {'en': 'Milestone', 'ja': u'\u4e38'}, 'xUses': ['spec']}

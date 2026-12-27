@@ -25,13 +25,13 @@ const REFUSES_ANOTHER = '開く道の答えを待つ面（`flowSurfaceAnswered` 
 const ROSTER_ENTRANCE = 'IC-62'
 const WATERMARK_ENTRANCE = 'IC-41'
 const EXPORT_ENTRANCE = 'IC-2'
-const DIFFERENCE_REVIEW = 'Difference Review'
+const DIFFERENCE_REVIEW = 'Difference Review Dialog'
 const KEEP_THE_FILE_VALUE = 'IC-95'
 const MERGE = 'IC-72'
 const REFUSAL = 'RS-27'
 
 const toldReasons = (view: ScreenView): readonly string[] =>
-  view.notices.flatMap((one) => one.raisedNotices.map((two) => two.reason))
+  view.notifications.flatMap((one) => one.raisedNotifications.map((two) => two.reason))
 
 async function withOpenChooser(): Promise<PaletteStage> {
   const built = await paletteStage()
@@ -101,7 +101,7 @@ describe('DFC-2260 -- FR-029 the palette entrances beside a surface that awaits 
   it('the answer ends the wait: after IC-95 closes U-61, IC-62 and IC-41 are pressable again', async () => {
     const built = await withDifferenceReview()
     await built.press(DIFFERENCE_REVIEW, KEEP_THE_FILE_VALUE)
-    expect([null, 'Import Report'], 'precondition: the answer left a surface awaiting an answer').toContain(built.surfaceName())
+    expect([null, 'Import Report Dialog'], 'precondition: the answer left a surface awaiting an answer').toContain(built.surfaceName())
     expect(built.item(ROSTER_ENTRANCE).isEnabled).toBe(true)
     expect(built.item(WATERMARK_ENTRANCE).isEnabled).toBe(true)
   })

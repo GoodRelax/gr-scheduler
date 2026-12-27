@@ -41,8 +41,8 @@ const ROSTER = roleOf('U-49')
 const SAVE_AS = roleOf('U-54')
 const OPEN_AS = roleOf('U-56')
 const SEARCH = roleOf('U-64')
-const NOTICES = '[data-role="Notification Area"]'
-const CARDS = `${NOTICES} [data-notice-box]`
+const NOTIFICATIONS = '[data-role="Notification Area"]'
+const CARDS = `${NOTIFICATIONS} [data-notification-box]`
 
 let page: Page
 
@@ -169,8 +169,8 @@ test('DFC-1780: a document without a title shows Untitled in the Open As Dialog 
   const rowJa = (await page.locator(OPEN_AS).innerText()).split('\n').map((one) => one.trim())
   await page.click(`${OPEN_AS} [data-icon="IC-71"]`)
   await settle(page)
-  if ((await page.locator('[data-role="Confirmation"] [data-confirmation-answer="proceed"]').count()) > 0) {
-    await page.click('[data-role="Confirmation"] [data-confirmation-answer="proceed"]')
+  if ((await page.locator('[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]').count()) > 0) {
+    await page.click('[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]')
     await settle(page)
   }
   await enableAgentApi(page)
@@ -216,8 +216,8 @@ test('DFC-541: after a resource is deleted from the Resource List, a second IC-6
   await pressSelector(`${ROSTER} [data-icon="IC-63"]`)
   const before = ((await readDocument(page)).scheduleData.resources ?? []).map((one) => String(one['name']))
   await pressSelector(`${ROSTER} [data-icon="IC-66"]`)
-  if ((await page.locator('[data-role="Confirmation"] [data-confirmation-answer="proceed"]').count()) > 0) {
-    await page.click('[data-role="Confirmation"] [data-confirmation-answer="proceed"]')
+  if ((await page.locator('[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]').count()) > 0) {
+    await page.click('[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]')
     await settle(page)
   }
   const afterFirst = ((await readDocument(page)).scheduleData.resources ?? []).map((one) => String(one['name']))
@@ -228,24 +228,24 @@ test('DFC-541: after a resource is deleted from the Resource List, a second IC-6
   await settle(page)
   const cards1 = await cards()
   const stamp1 = await stamp()
-  const notices = await page.locator(NOTICES).innerText().catch(() => '')
+  const notifications = await page.locator(NOTIFICATIONS).innerText().catch(() => '')
   const afterSecond = ((await readDocument(page)).scheduleData.resources ?? []).map((one) => String(one['name']))
   await closeSurface(ROSTER)
   test.info().annotations.push({
     type: 'measured',
-    description: `resources ${before.length} -> ${afterFirst.length} after the first IC-66 (spare gone ${!afterFirst.includes(spare.name)}); IC-66 data-enabled ${String(enabled)}; second press: cards ${cards0} -> ${cards1}, stamp unchanged ${stamp1 === stamp0}, notices "${notices.replace(/\n/g, ' / ')}", resources ${afterSecond.length}`,
+    description: `resources ${before.length} -> ${afterFirst.length} after the first IC-66 (spare gone ${!afterFirst.includes(spare.name)}); IC-66 data-enabled ${String(enabled)}; second press: cards ${cards0} -> ${cards1}, stamp unchanged ${stamp1 === stamp0}, notifications "${notifications.replace(/\n/g, ' / ')}", resources ${afterSecond.length}`,
   })
   expect(before, 'premise: the spare is in the document').toContain(spare.name)
   expect(afterFirst, 'premise: the first press deleted the spare').not.toContain(spare.name)
   expect(enabled, 'the chosen set lost the gone resource, so IC-66 has nothing to delete').toBe('false')
   expect(cards1).toBe(cards0)
-  expect(notices).not.toContain(spare.name)
+  expect(notifications).not.toContain(spare.name)
   expect(stamp1).toBe(stamp0)
   expect(afterSecond).toEqual(afterFirst)
 })
 
 // Spec: FR-076, NT-2, NT-8, RS-27, RS-86, S-542, IV-12
-test('DFC-2166: a faint entrance puts up no card (RS-27 not shown); a timed notice (RS-86) holds while the pointer is over it and leaves S-542 after the pointer goes', async () => {
+test('DFC-2166: a faint entrance puts up no card (RS-27 not shown); a timed notification (RS-86) holds while the pointer is over it and leaves S-542 after the pointer goes', async () => {
   const cards0 = await cards()
   if ((await page.locator(ROSTER).count()) === 0) await page.click(`${PALETTE} [data-icon="IC-62"]`)
   await settle(page)
@@ -260,15 +260,15 @@ test('DFC-2166: a faint entrance puts up no card (RS-27 not shown); a timed noti
   expect(at, 'premise: a task body can be double-clicked').not.toBeNull()
   await page.mouse.dblclick(at!.x, at!.y)
   await settle(page)
-  const fades = page.locator('[data-role="Properties Panel"] div[data-field-row="PR-14"] input[type="number"]')
-  await fades.nth(0).fill('999')
+  const slopes = page.locator('[data-role="Properties Panel"] div[data-field-row="PR-14"] input[type="number"]')
+  await slopes.nth(0).fill('999')
   await page.keyboard.press('Enter')
   await settle(page)
-  await fades.nth(1).fill('999')
+  await slopes.nth(1).fill('999')
   await page.keyboard.press('Enter')
   await settle(page)
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
-  const timed = page.locator(`${NOTICES} [data-notice-box~="RS-86"]`)
+  const timed = page.locator(`${NOTIFICATIONS} [data-notification-box~="RS-86"]`)
   await expect(timed, 'premise: RS-86 is told').toHaveCount(1)
   const told = await timed.innerText()
   const box = (await timed.boundingBox())!

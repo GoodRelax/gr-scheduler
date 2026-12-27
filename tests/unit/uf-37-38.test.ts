@@ -740,7 +740,7 @@ describe('FR-028 -- a failure is a value, never a throw (AG-8 of table T-035)', 
     }
   })
 
-  it('hands on what the seam said, so the notice can name the item (NT-1)', async () => {
+  it('hands on what the seam said, so the notification can name the item (NT-1)', async () => {
     const said = 'the artifact could not be read back from disk'
     const made = await exportEmbeddedHtml(unavailableSource(said).source, SMALL)
     expect(made.ok).toBe(false)

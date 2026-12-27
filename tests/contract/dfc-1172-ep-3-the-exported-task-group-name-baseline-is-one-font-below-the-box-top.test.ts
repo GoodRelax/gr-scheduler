@@ -77,7 +77,7 @@ const viewOf = (rows: readonly Placed[]): ScreenView =>
     propertiesPanel: null,
     commandPalette: null,
     openModal: null,
-    notices: [],
+    notifications: [],
     confirmation: null,
     tooltips: [],
   }) as unknown as ScreenView

@@ -96,7 +96,7 @@ describe('T-444 the marker grab of a line-only shape', () => {
   }
 })
 
-const FADE_HANDLES = new Set(['GA-7', 'GA-8'])
+const SLOPE_HANDLES = new Set(['GA-7', 'GA-8'])
 
 describe('T-444 a rectangle and a milestone do not split their grabs into lanes', () => {
   for (const shapeKind of ['rectangle', 'milestone'] as const) {
@@ -112,7 +112,7 @@ describe('T-444 a rectangle and a milestone do not split their grabs into lanes'
           const up = answerAt(scene, x, center - d)
           const down = answerAt(scene, x, center + d)
           if (up.taskUid !== STARTED_UID && down.taskUid !== STARTED_UID) continue
-          if (FADE_HANDLES.has(up.grab ?? '') || FADE_HANDLES.has(down.grab ?? '')) continue
+          if (SLOPE_HANDLES.has(up.grab ?? '') || SLOPE_HANDLES.has(down.grab ?? '')) continue
           compared += 1
           if (up.grab !== down.grab || up.taskUid !== down.taskUid) broken.push(`${x},${d}: ${up.grab} / ${down.grab}`)
         }

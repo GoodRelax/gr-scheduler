@@ -58,8 +58,8 @@ const REQUIREMENTS = unbroken(readRepoFile(
   'utf8',
 ))
 
-const NOTICE_ROSTER = unbroken(readRepoFile(
-  join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-notice-reasons.md'),
+const NOTIFICATION_ROSTER = unbroken(readRepoFile(
+  join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-notification-reasons.md'),
   'utf8',
 ))
 
@@ -152,7 +152,7 @@ const CLAUSES: readonly (readonly [string, string])[] = [
 describe('DFC-355 -- the manuscript these cases are driven by', () => {
   it.each(CLAUSES)('still says it, word for word: %s', (_name, clause) => {
     // Why: the only thing that keeps the copies honest: a reworded clause takes this case red.
-    expect(`${REQUIREMENTS}\n${NOTICE_ROSTER}`).toContain(clause)
+    expect(`${REQUIREMENTS}\n${NOTIFICATION_ROSTER}`).toContain(clause)
   })
 
   it('holds one clause per marker, and no clause twice', () => {
@@ -414,7 +414,7 @@ const VIEW_WITH_TITLE: ScreenView = {
   propertiesPanel: null,
   commandPalette: null,
   openModal: null,
-  notices: [],
+  notifications: [],
   confirmation: null,
   tooltips: [],
 }
@@ -516,7 +516,7 @@ const READINGS: ScreenViewReadings = {
   themeHue: 214,
   selectedTaskGroupIds: [],
   selectedResourceUids: [],
-  notices: [],
+  notifications: [],
   confirmation: null,
   taskGroupBoxes: [],
   scrollExtent: { contentWidth: 0, contentHeight: 0, visibleHeight: 0 },

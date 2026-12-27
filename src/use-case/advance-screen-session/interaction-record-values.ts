@@ -7,8 +7,8 @@
 import { regionTable, stepByTable, type EffectBuilders, type Step } from '../step-by-table/step-by-table'
 
 export type InteractionRecordValuesEffect =
-  | { readonly type: Exclude<InteractionRecordValuesEffectName, 'raiseNotice'> }
-  | { readonly type: 'raiseNotice'; readonly reason: 'RS-15' }
+  | { readonly type: Exclude<InteractionRecordValuesEffectName, 'raiseNotification'> }
+  | { readonly type: 'raiseNotification'; readonly reason: 'RS-15' }
 
 // <generated -- do not edit by hand>
 // From docs/spec/_source/state-machines.json, region interactionRecord (table T-295).
@@ -36,7 +36,7 @@ export type InteractionRecordValuesEvent =
 export type InteractionRecordValuesEffectName =
   | 'beginInteractionRecord'
   | 'handInteractionRecordToClipboard'
-  | 'raiseNotice'
+  | 'raiseNotification'
 
 const interactionRecordingStateMachine: { readonly initial: InteractionRecordingState } = {
   initial: { kind: 'notRecording' },
@@ -66,10 +66,10 @@ const REGION_TABLE = regionTable<InteractionRecordValues, InteractionRecordValue
         },
         interactionRecordHandOutFailed: {
           notRecording: [
-            { to: 'notRecording', effect: { type: 'raiseNotice', reason: 'RS-15' } },
+            { to: 'notRecording', effect: { type: 'raiseNotification', reason: 'RS-15' } },
           ],
           recordingInteractions: [
-            { to: 'recordingInteractions', effect: { type: 'raiseNotice', reason: 'RS-15' } },
+            { to: 'recordingInteractions', effect: { type: 'raiseNotification', reason: 'RS-15' } },
           ],
         },
       },

@@ -724,10 +724,10 @@ PYTHONIOENCODING=utf-8 python docs/spec/_source/state_machines_json_to_md.py --c
 # Tables T-334 and T-218 of Chapter 7, one manuscript (CR-573, JDG-607).
 PYTHONIOENCODING=utf-8 python docs/spec/_source/verification_json_to_md.py --check || failed
 PYTHONIOENCODING=utf-8 python tools/generate_state_machine_types.py --check || failed
-# The notice roster (CR-712): tables T-233 / T-234 and the region of
-# notice-values.ts that holds NoticeReason and its manners, one manuscript.
-PYTHONIOENCODING=utf-8 python docs/spec/_source/notice_reasons_json_to_md.py --check || failed
-PYTHONIOENCODING=utf-8 python tools/generate_notice_reasons.py --check || failed
+# The notification roster (CR-712): tables T-233 / T-234 and the region of
+# notification-values.ts that holds NotificationReason and its manners, one manuscript.
+PYTHONIOENCODING=utf-8 python docs/spec/_source/notification_reasons_json_to_md.py --check || failed
+PYTHONIOENCODING=utf-8 python tools/generate_notification_reasons.py --check || failed
 PYTHONIOENCODING=utf-8 python docs/spec/_source/row_id_prefixes_json_to_md.py --check || failed
 PYTHONIOENCODING=utf-8 python docs/spec/_source/build.py --check || failed
 PYTHONIOENCODING=utf-8 python tools/generate_comment_rules_card.py --check || failed
@@ -1103,7 +1103,7 @@ section "69  a hand-written value set in src/ does not restate a generated set"
 # coincidental), 16 exempt mechanically (14 Record / mapped types, 2 typed
 # constructions). MEASURED by breaking it on a scratch copy: a planted
 # LINE_WEIGHTS = ['thin', 'medium', 'thick'] reported new 1; moving
-# NoticeReason to another file stayed green; deriving ShapeKind while its
+# NotificationReason to another file stayed green; deriving ShapeKind while its
 # record stayed reported the paid debt.
 PYTHONIOENCODING=utf-8 python "$HERE/check-literal-restatement.py" --self-test || failed
 PYTHONIOENCODING=utf-8 python "$HERE/check-literal-restatement.py" || failed

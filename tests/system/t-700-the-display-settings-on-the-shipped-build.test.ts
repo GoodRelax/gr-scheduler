@@ -89,7 +89,7 @@ test('IMPS-1224: doubling the display scale doubles the T-252 dimensions it name
       panelWidth: (await elementBox(page, '[data-role="Task Group Panel"]'))!.w,
       headerHeight: (await elementBox(page, '[data-role="App Header"]'))!.h,
       paletteWidth: (await elementBox(page, '[data-role="Command Palette"]'))!.w,
-      grabSquare: (await figureBox(page, `task-${uid}-fade-handle`))!.w,
+      grabSquare: (await figureBox(page, `task-${uid}-slope-handle`))!.w,
     }
   }
   await setDisplay(page, { displayScaleRatio: 1 })
@@ -156,7 +156,7 @@ test('IMPS-1207: a pressed light / dark switch lasts through a dropped document 
   await openByDrop(page, 't-700-other.json', taskGroupsDocument({ rows: 3 }))
   expect(await colorScheme(page)).toBe('dark')
   await press(page, 'IC-98')
-  if ((await page.locator('[data-role="Confirmation"]').count()) > 0) await page.click('[data-role="Confirmation"] [data-confirmation-answer="proceed"]')
+  if ((await page.locator('[data-role="Confirmation Message"]').count()) > 0) await page.click('[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]')
   await settle(page)
   expect(await colorScheme(page)).toBe('dark')
 })

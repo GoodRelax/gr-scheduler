@@ -12,7 +12,7 @@ import {
   COLUMN_DOWN,
   defaultOf,
   dummiesOf,
-  fadeHandlesOf,
+  slopeHandlesOf,
   grabAt,
   grabTaskGroup,
   grabTaskGroups,
@@ -53,7 +53,7 @@ const T_266_DUMMY_NOT_OUTSIDE = '⛔ 矩形のダミーの掴み代を印の外�
 const T_266_ARROW_DUMMY_SPLIT = '重なりは印の横幅の中央で割ること（MUST）。'
 const T_266_ACTUAL_HALF_CAP = '内側は実績の幅の半分までとすること（MUST）。'
 const T_266_PLAN_INNER_ZERO = '⭐ 予定の端の内側は既定を 0 とする —— 上げると短い予定では本体（`GA-9`）が消える。'
-const T_266_FADE_ONLY_SELECTED = '⚠️ スロープハンドル（`GA-7` / `GA-8`）は、選んでいるタスクにだけ出る（`FR-075`）。'
+const T_266_SLOPE_ONLY_SELECTED = '⚠️ スロープハンドル（`GA-7` / `GA-8`）は、選んでいるタスクにだけ出る（`FR-075`）。'
 const T_266_NO_DISPLAY_RATIO =
   '⚠️ 掴み代に表示の倍率の描く比を掛けないこと（MUST NOT） —— 規則は 表 T-252 の `DS-7` が持つ。'
 
@@ -390,11 +390,11 @@ describe('GA-5 / GA-6 -- the dummy of a rectangle that has not started', () => {
   })
 })
 
-describe('GA-7 / GA-8 -- the fade grab points of the selected Task', () => {
-  const points = [...fadeHandlesOf(RECTANGLE.started)].sort((a, b) => a.y - b.y)
+describe('GA-7 / GA-8 -- the slope grab points of the selected Task', () => {
+  const points = [...slopeHandlesOf(RECTANGLE.started)].sort((a, b) => a.y - b.y)
 
-  it(`premise: FR-075 gives the selected Task two points: ${T_266_FADE_ONLY_SELECTED}`, () => {
-    expect(points, T_266_FADE_ONLY_SELECTED).toHaveLength(2)
+  it(`premise: FR-075 gives the selected Task two points: ${T_266_SLOPE_ONLY_SELECTED}`, () => {
+    expect(points, T_266_SLOPE_ONLY_SELECTED).toHaveLength(2)
   })
 
   it('GA-7 answers at the point on the plan top edge and GA-8 at the point on the bottom edge', () => {

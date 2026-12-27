@@ -28,7 +28,7 @@ const IV_ROWS: readonly string[] = specTable('T-220')
   .filter((id) => id.startsWith('IV-'))
 
 const SHARING: Readonly<Record<string, string>> = (
-  JSON.parse(readRepoFile(join(ROOT, 'docs', 'spec', '_source', 'notice-reasons.json'), 'utf8')) as {
+  JSON.parse(readRepoFile(join(ROOT, 'docs', 'spec', '_source', 'notification-reasons.json'), 'utf8')) as {
     readonly invariantRefusals: { readonly wordsOf?: Record<string, string> }
   }
 ).invariantRefusals.wordsOf ?? {}

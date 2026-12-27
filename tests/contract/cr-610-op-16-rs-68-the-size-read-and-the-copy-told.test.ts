@@ -40,7 +40,7 @@ function clipboard(answer: 'isAccepted' | 'refused'): { readonly clipboard: Clip
   }
 }
 
-const told = (built: ShellStage): readonly string[] => built.last().notices.map((one) => one.text)
+const told = (built: ShellStage): readonly string[] => built.last().notifications.map((one) => one.text)
 
 describe('OP-16 / FR-025 / RS-68 -- the manuscript still says it', () => {
   it('OP-16 spells the size read by HS-3; FR-025 tells a copy with RS-68 and only a copy that happened', () => {

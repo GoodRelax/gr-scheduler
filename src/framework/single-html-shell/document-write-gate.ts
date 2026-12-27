@@ -42,7 +42,7 @@ import {
 import { notifyChangeWatchers } from '../../use-case/notify-change-watchers/notify-change-watchers'
 import { documentStampedAt } from '../../use-case/save-document/save-document'
 import { DEFAULT_TASK_GROUP_NAME } from '../../adapter/screen-renderer/screen-renderer'
-import { drainFieldEditNotices, noteChoiceMoved } from './field-entry'
+import { drainFieldEditNotifications, noteChoiceMoved } from './field-entry'
 import { readInstantOfWrite } from './clock-readers'
 import { showDelayDiagnosis } from './delay-diagnosis-hold'
 import { scrollPlaceOf, zoomStepAndBounds, type ScrollPlace } from './view-place'
@@ -177,7 +177,7 @@ export function changeAudienceOf(partsOf: () => FrameLoopParts, changeWatchers: 
       const parts = partsOf()
       parts.sendToSession(DOCUMENT_REPLACED, null)
       try {
-        // Why: the AI writes back against the saved file, so the notice carries the lower line's AT-140, not the held one (HS-12).
+        // Why: the AI writes back against the saved file, so the notification carries the lower line's AT-140, not the held one (HS-12).
         const handed = documentStampedAt(document, parts.documentFileFlow.readFileSaved().fileSavedAt)
         const outcome = notifyChangeWatchers(changeWatchers, { document: handed, isScheduleDataUpdated })
         parts.sendToSession({ type: 'changeDelivered', silentWatchers: outcome.failures.length }, null)
@@ -191,10 +191,10 @@ export function changeAudienceOf(partsOf: () => FrameLoopParts, changeWatchers: 
 }
 
 /** @purity non-pure */
-function raiseWriteRefusal(hands: Pick<FrameLoopHands, 'raiseNotice'>, refusal: PlanRefusal | ReplacementRefusal): void {
+function raiseWriteRefusal(hands: Pick<FrameLoopHands, 'raiseNotification'>, refusal: PlanRefusal | ReplacementRefusal): void {
   const reason = reasonOfWriteRefusal(refusal)
   if (reason === null) return
-  hands.raiseNotice(reason, null)
+  hands.raiseNotification(reason, null)
 }
 
 // Spec: IMPS-1780
@@ -226,7 +226,7 @@ export function pruneChoiceTo(hands: Pick<FrameLoopHands, 'readSession' | 'sendT
 // Spec: WS-2, AG-9
 /** @purity non-pure */
 function collectWriteMoment(hands: Pick<FrameLoopHands, 'readSession' | 'readValues' | 'screen' | 'sendToSession'>, isSettlingFieldCommit = false): WriteMoment {
-  if (!isSettlingFieldCommit) drainFieldEditNotices(hands, hands.readValues())
+  if (!isSettlingFieldCommit) drainFieldEditNotifications(hands, hands.readValues())
   const session = hands.readSession()
   return {
     isGestureInFlight: isChangingDocumentIn(session),
@@ -266,7 +266,7 @@ export function writeDocument(
     if (parts.readHeld().document !== documentBefore) parts.sendToSession(DOCUMENT_EDIT_APPLIED, frame)
     parts.shownTasks.holdCreatedTasks(documentBefore.scheduleData, parts.readHeld().document.scheduleData)
     const recounted = outcome.report.recountedTaskUids.length
-    if (recounted > 0) parts.raiseNotice(RECOUNTED_PERCENT_COMPLETE_REASON, recounted)
+    if (recounted > 0) parts.raiseNotification(RECOUNTED_PERCENT_COMPLETE_REASON, recounted)
     return
   }
   raiseWriteRefusal(parts, outcome.refusal)

@@ -15,16 +15,16 @@ const PC_REGION = 'Asia/Kathmandu'
 const NEAREST = '+05:30'
 const OTHER = '+09:00'
 
-const NOTICES = '[data-role="Notification Area"]'
+const NOTIFICATIONS = '[data-role="Notification Area"]'
 const OPEN_AS = '[data-role="Open As Dialog"]'
-const CONFIRM = '[data-role="Confirmation"] [data-confirmation-answer="proceed"]'
-const REVIEW = '[data-role="Difference Review"]'
+const CONFIRM = '[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]'
+const REVIEW = '[data-role="Difference Review Dialog"]'
 
 let page: Page
 
 const zoneNow = async (): Promise<unknown> => ((await readDocument(page)).scheduleData['scheduleDataTimeZone'] as { utcOffset?: unknown } | undefined)?.utcOffset
 
-const noticeText = async (): Promise<string> => (await page.locator(NOTICES).textContent()) ?? ''
+const notificationText = async (): Promise<string> => (await page.locator(NOTIFICATIONS).textContent()) ?? ''
 
 // Spec: IC-1, OP-3, OP-4
 const openFile = async (name: string, text: string, choice: 'IC-71' | 'IC-72' | 'IC-73'): Promise<void> => {
@@ -83,7 +83,7 @@ test('DFC-2463: on a UTC+05:45 PC a new document and a replacing MSPDI take UTC+
   await press(page, 'IC-98')
   if (await page.locator(CONFIRM).count()) await answerConfirmation(page, 'proceed')
   expect(await zoneNow(), 'IMPS-745: a new document (IC-98) did not take the nearest standard row').toBe(NEAREST)
-  expect(await noticeText(), 'IMPS-745: the zone of a new document was told').toBe('')
+  expect(await notificationText(), 'IMPS-745: the zone of a new document was told').toBe('')
 
   // Why: a GRS JSON written by this page, carrying another zone, is the document the merge and the overlay read into.
   const before = (await savedFiles(page)).length
@@ -100,10 +100,10 @@ test('DFC-2463: on a UTC+05:45 PC a new document and a replacing MSPDI take UTC+
   await openFile('zone-overlay.xml', MSPDI, 'IC-73')
   expect(await zoneNow(), 'IMPS-745: an overlaid MSPDI changed the zone of the document').toBe(OTHER)
 
-  for (const button of await page.locator(`${NOTICES} button[data-notice]`).all()) await button.click()
+  for (const button of await page.locator(`${NOTIFICATIONS} button[data-notification]`).all()) await button.click()
   await settle(page)
   await openFile('zone-replace.xml', MSPDI, 'IC-71')
   expect((await readDocument(page)).scheduleData.tasks.map((one) => one['name']), 'premise: the replacing MSPDI did not open').toEqual(['Zone task'])
   expect(await zoneNow(), 'IMPS-745: a replacing MSPDI did not take the nearest standard row').toBe(NEAREST)
-  expect(await noticeText(), 'IMPS-745: the zone of a replacing MSPDI was told').toBe('')
+  expect(await notificationText(), 'IMPS-745: the zone of a replacing MSPDI was told').toBe('')
 })

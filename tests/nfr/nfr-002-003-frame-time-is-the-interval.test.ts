@@ -266,7 +266,7 @@ interface Measured {
   readonly unwritable: readonly string[]
   readonly pressedFormat: string
   readonly chooserStoodAfterPress: boolean
-  readonly noticeText: string
+  readonly notificationText: string
 }
 
 // Why: PG-2 and PG-3 gate the thing handed over, and NFR-004 row CN-1 makes that one
@@ -475,7 +475,7 @@ async function bareCanvasPoint(
   )
 }
 
-const SEARCH_PANEL = `[data-role="${bare(rowOf(T103, 'U-64').cells[0] ?? '')}"]`
+const SEARCH_WINDOW = `[data-role="${bare(rowOf(T103, 'U-64').cells[0] ?? '')}"]`
 const OPEN_SEARCH = chordOf(rowOf(specTable('T-036'), 'SK-24'))
 const BORDER_STRETCH = 'GR-28 column border'
 const BORDER_FRAMES = 241
@@ -510,7 +510,7 @@ async function headingWidth(page: Page, column: string): Promise<number> {
   return page.evaluate(
     (asked: { panel: string; column: string }) =>
       document.querySelector(`${asked.panel} thead th[data-column="${asked.column}"]`)?.getBoundingClientRect().width ?? -1,
-    { panel: SEARCH_PANEL, column },
+    { panel: SEARCH_WINDOW, column },
   )
 }
 
@@ -525,8 +525,8 @@ async function driveColumnBorder(page: Page, cdp: Cdp, perBurst: number): Promis
     const leftmost = boxes.sort((a, b) => a.box.left - b.box.left)[0]
     if (leftmost === undefined) return null
     return { column: leftmost.column, x: leftmost.box.right - 1, y: (leftmost.box.top + leftmost.box.bottom) / 2, width: leftmost.box.width }
-  }, SEARCH_PANEL)
-  if (grip === null) throw new Error(`${BORDER_STRETCH}: ${OPEN_SEARCH} opened no ${SEARCH_PANEL} with a bordered heading`)
+  }, SEARCH_WINDOW)
+  if (grip === null) throw new Error(`${BORDER_STRETCH}: ${OPEN_SEARCH} opened no ${SEARCH_WINDOW} with a bordered heading`)
   await burst(cdp, [
     { type: 'mouseMoved', x: grip.x, y: grip.y },
     { type: 'mousePressed', x: grip.x, y: grip.y, button: 'left', buttons: 1, clickCount: 1 },
@@ -1309,7 +1309,7 @@ async function measureChooser(
   unwritable: string[]
   pressedFormat: string
   chooserStoodAfterPress: boolean
-  noticeText: string
+  notificationText: string
 }> {
   const unwritable = unwritableFormats(members)
   await pressEntrance(page, EXPORT_ENTRANCE)
@@ -1349,9 +1349,9 @@ async function measureChooser(
   }
 
   const after = await page.evaluate(
-    ([chooserRole, noticeRole]: [string, string]) => ({
+    ([chooserRole, notificationRole]: [string, string]) => ({
       stood: document.querySelector(`[data-role="${chooserRole}"]`) !== null,
-      notice: (document.querySelector(`[data-role="${noticeRole}"]`)?.textContent ?? '')
+      notification: (document.querySelector(`[data-role="${notificationRole}"]`)?.textContent ?? '')
         .replace(/\s+/g, ' ')
         .trim(),
       whole: (document.body.textContent ?? '').replace(/\s+/g, ' ').trim(),
@@ -1361,11 +1361,11 @@ async function measureChooser(
 
   // Why: with no Notification Area the whole page is read, as a telling may stand under
   // another marking, and the message says so instead of crediting the missing part.
-  const noticeText =
-    after.notice === ''
+  const notificationText =
+    after.notification === ''
       ? `(no [data-role="${NOTIFICATION_AREA}"] in the page; the whole page said) ` +
         after.whole.slice(0, 400)
-      : after.notice.slice(0, 900)
+      : after.notification.slice(0, 900)
 
   return {
     chooserStood: surface.stood,
@@ -1373,7 +1373,7 @@ async function measureChooser(
     unwritable,
     pressedFormat,
     chooserStoodAfterPress: after.stood,
-    noticeText,
+    notificationText,
   }
 }
 
@@ -1610,13 +1610,13 @@ test('NFR-002 / NFR-003 / FR-025 / FR-067 / FR-021 / FR-029 -- the gates and the
         `said ${JSON.stringify(m.chooserText.slice(0, 300))}`,
     )
   } else {
-    const told = notYet.some((words) => m.noticeText.includes(words))
-    const fellBack = fallback.some((words) => words !== '' && m.noticeText.includes(words))
+    const told = notYet.some((words) => m.notificationText.includes(words))
+    const fellBack = fallback.some((words) => words !== '' && m.notificationText.includes(words))
     if (!told) {
       unmet.push(
         `FR-029: pressing ${m.pressedFormat} told no reason ${REASON_NOT_YET} ` +
           `(${JSON.stringify(notYet.join(' / '))}); what stood was ` +
-          JSON.stringify(m.noticeText.slice(0, 300)),
+          JSON.stringify(m.notificationText.slice(0, 300)),
       )
     }
     if (fellBack && !told) {

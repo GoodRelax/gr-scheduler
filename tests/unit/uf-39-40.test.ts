@@ -289,7 +289,7 @@ const PROPERTY_FIELD_TEXT = 'EP-8 property value, not drawn'
 const PALETTE_GROUP_NAME = 'EP-11 palette group, U-34, not drawn'
 const PALETTE_ARMED_TEXT = 'EP-11 armed, not drawn'
 const MODAL_HEADING = 'EP-11 modal heading, U-30, not drawn'
-const NOTICE_TEXT = 'a notice, which table T-076 gives no row, not drawn'
+const NOTIFICATION_TEXT = 'a notification, which table T-076 gives no row, not drawn'
 const TOOLTIP_TEXT = 'a tooltip, which table T-076 gives no row, not drawn'
 
 const NOT_DRAWN_WORDS: readonly string[] = [
@@ -299,7 +299,7 @@ const NOT_DRAWN_WORDS: readonly string[] = [
   PALETTE_GROUP_NAME,
   PALETTE_ARMED_TEXT,
   MODAL_HEADING,
-  NOTICE_TEXT,
+  NOTIFICATION_TEXT,
   TOOLTIP_TEXT,
 ]
 
@@ -362,18 +362,18 @@ const viewOf = (
     armedText: PALETTE_ARMED_TEXT,
   },
   openModal: { surface: 'Help Window', heading: MODAL_HEADING, commands: [] },
-  notices: [
+  notifications: [
     {
       manner: 'NT-3a',
       mannerText: '',
       mark: '⛔',
       markName: 'Failed',
-      text: NOTICE_TEXT,
+      text: NOTIFICATION_TEXT,
       nextSteps: ['retry'],
       affectedCount: null,
       dismissText: 'OK',
       dismissKey: 'NT-3a',
-      raisedNotices: [],
+      raisedNotifications: [],
     },
   ],
   confirmation: null,
@@ -831,11 +831,11 @@ describe('table T-076 -- which UI parts reach the picture', () => {
     }
   })
 
-  it('draws nothing for a notice or a tooltip either', async () => {
+  it('draws nothing for a notification or a tooltip either', async () => {
     // Why: a reading, not a quotation: neither has a row in table T-076, but
     // EP-11's reason (a tool's own surfaces are not the schedule) reaches them.
     const assembled = await exportedOf(TALL_SCENE)
-    expect(assembled.result.svg).not.toContain(NOTICE_TEXT)
+    expect(assembled.result.svg).not.toContain(NOTIFICATION_TEXT)
     expect(assembled.result.svg).not.toContain(TOOLTIP_TEXT)
   })
 
@@ -874,7 +874,7 @@ describe('FR-080 -- a part left out leaves a gap, it does not move its neighbors
             propertiesPanel: null,
             commandPalette: null,
             openModal: null,
-            notices: [],
+            notifications: [],
             tooltips: [],
           },
         ),
@@ -1192,10 +1192,10 @@ describe('FR-028 / AG-8 -- the failure comes back as a value, and nothing is thr
   })
 })
 
-describe('table T-037 -- what the notice is composed from', () => {
+describe('table T-037 -- what the notification is composed from', () => {
   it('NT-1: the detail naming WHICH item failed survives the entry', async () => {
     // Why: the sentence depends on the display language, so this unit owes the
-    // notice only the reason and the detail, intact.
+    // notification only the reason and the detail, intact.
     const what = 'the 1600x900 canvas at scale 2 exceeds this machine'
     const { rasterizer } = watchedRasterizer({ ok: false, fault: { reason: 'tooLarge', what } })
     const result = await pngOf(rasterizer, TALL_SCENE)

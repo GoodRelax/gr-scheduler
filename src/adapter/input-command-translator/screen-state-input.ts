@@ -62,7 +62,7 @@ import {
   scheduleDataOf,
 } from './input-command-translator'
 
-const HELP_MODAL = 'Help Window'
+const HELP_WINDOW = 'Help Window'
 
 const EXPORT_CHOOSER_ROW = 'U-54'
 
@@ -70,7 +70,7 @@ const EXPORT_CHOOSER_ROW = 'U-54'
 const PROPERTIES_PANEL = 'Properties Panel'
 
 // Why: windows, not open surfaces (T-335, U-64, S-99g, WC-11): IC-52 on one closes that window, never the surface.
-const SEARCH_PANEL = 'Search Window'
+const SEARCH_WINDOW = 'Search Window'
 const DELAY_DIAGNOSIS_REPORT = 'Delay Diagnosis Report'
 const RESOURCE_LIST = UI_PART_NAMES['U-49']
 const HOLIDAY_SETTINGS = UI_PART_NAMES['U-65']
@@ -79,8 +79,8 @@ type WindowEvents = readonly [ScreenValuesEvent, ScreenValuesEvent, ScreenValues
 
 // Why: the help's IC-52 stays surfaceCloseAsked (IC-52 of table T-109); the shell answers the other windows' title entries.
 const WINDOW_EVENTS: Readonly<Record<string, WindowEvents>> = {
-  [HELP_MODAL]: [{ type: 'helpMinimizeToggled' }, { type: 'helpMaximizeToggled' }, null],
-  [SEARCH_PANEL]: [{ type: 'searchPanelMinimizeToggled' }, { type: 'searchPanelMaximizeToggled' }, { type: 'searchPanelClosePressed' }],
+  [HELP_WINDOW]: [{ type: 'helpMinimizeToggled' }, { type: 'helpMaximizeToggled' }, null],
+  [SEARCH_WINDOW]: [{ type: 'searchWindowMinimizeToggled' }, { type: 'searchWindowMaximizeToggled' }, { type: 'searchWindowClosePressed' }],
 }
 
 const SEARCH_ENTRY_PRESSED: ScreenValuesEvent = { type: 'searchEntryPressed' }
@@ -91,7 +91,7 @@ const WATERMARK_ENTRY_PRESSED: ScreenValuesEvent = { type: 'watermarkEntryPresse
 
 const SURFACE_CLOSE_ASKED: ScreenValuesEvent = { type: 'surfaceCloseAsked', target: 'surface' }
 
-const HELP_CLOSE_ASKED: ScreenValuesEvent = { type: 'surfaceCloseAsked', target: 'helpModal' }
+const HELP_CLOSE_ASKED: ScreenValuesEvent = { type: 'surfaceCloseAsked', target: 'helpWindow' }
 
 const HELP_ENTRY_PRESSED: ScreenValuesEvent = { type: 'helpEntryPressed' }
 
@@ -107,7 +107,7 @@ const TIME_SHIFT_ENTRY_PRESSED: ScreenValuesEvent = { type: 'timeShiftEntryPress
 
 const WHOLE_SCHEDULE_SHIFT_ENTRY_PRESSED: ScreenValuesEvent = { type: 'wholeScheduleShiftEntryPressed' }
 
-const UNREADABLE_DAY_TOLD: SessionEvent = { type: 'noticeRaised', reason: 'RS-87', affectedCount: null, callerName: null }
+const UNREADABLE_DAY_TOLD: SessionEvent = { type: 'notificationRaised', reason: 'RS-87', affectedCount: null, callerName: null }
 
 const EARLIEST_ACCEPTED_DAY = dayOf(SETTINGS_CONSTANTS.importMinDate)
 const LATEST_ACCEPTED_DAY = dayOf(SETTINGS_CONSTANTS.importMaxDate)
@@ -236,7 +236,7 @@ function guideCursorOrArmEntryEventOf(entry: string): ScreenValuesEvent | null {
 /** @purity pure */
 function surfaceCloseOf(part: string | null): ScreenValuesEvent | null {
   if (part === PROPERTIES_PANEL || part === DELAY_DIAGNOSIS_REPORT || part === RESOURCE_LIST || part === HOLIDAY_SETTINGS) return null
-  return part === HELP_MODAL ? HELP_CLOSE_ASKED : SURFACE_CLOSE_ASKED
+  return part === HELP_WINDOW ? HELP_CLOSE_ASKED : SURFACE_CLOSE_ASKED
 }
 
 // Spec: IC-117, WB-7, SV-14

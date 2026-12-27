@@ -125,7 +125,7 @@ describe('SE-1 -- a message on every press', () => {
 })
 
 // Spec: SE-5, FR-029, IC-105, ZE-2
-describe('SE-5 -- no FR-029 notice at an end', () => {
+describe('SE-5 -- no FR-029 notification at an end', () => {
   it.each([
     ['IC-105 at the highest step', HIGHEST, 'IC-105'],
     ['SK-22 at the highest step', HIGHEST, SK_22],
@@ -133,11 +133,11 @@ describe('SE-5 -- no FR-029 notice at an end', () => {
     ['SK-23 at the lowest step', LOWEST, SK_23],
   ] as const)(`${Q37} -- display scale, %s`, (_name, start, press) => {
     const built = scaleBench(start)
-    expect(built.notices(), 'premise: no notice before the press').toEqual([])
+    expect(built.notifications(), 'premise: no notification before the press').toEqual([])
     if (typeof press === 'string') pressHeader(built, press)
     else built.send(press)
     expect(scaleOf(built), 'premise: the press changed nothing').toBe(start)
-    expect(built.notices()).toEqual([])
+    expect(built.notifications()).toEqual([])
   })
 
   it.each([
@@ -153,11 +153,11 @@ describe('SE-5 -- no FR-029 notice at an end', () => {
     }
     const atEnd = zoomY()
     // Why: the loop stops on the first press that changed nothing, which is already one end press.
-    const noticesBefore = built.notices().length
+    const notificationsBefore = built.notifications().length
     built.send(keyOf(sign, { isAltPressed: true }))
     expect(zoomY(), 'premise: at the end the press does not change zoomY').toBe(atEnd)
-    expect(built.notices().length, 'the end press raises no notice').toBe(noticesBefore)
-    expect(noticesBefore, 'and none was standing from the presses that led there').toBe(0)
+    expect(built.notifications().length, 'the end press raises no notification').toBe(notificationsBefore)
+    expect(notificationsBefore, 'and none was standing from the presses that led there').toBe(0)
   })
 })
 

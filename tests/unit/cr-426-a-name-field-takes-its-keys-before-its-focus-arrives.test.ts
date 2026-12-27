@@ -328,7 +328,7 @@ const RECORD_ENTRANCE: ScreenPart = {
   taskGroupId: null,
   resourceUid: null,
   dividerPanel: null,
-  noticeDismissKey: null,
+  notificationDismissKey: null,
 } as ScreenPart
 
 const pressRecordEntrance = (built: Bench): void => {
@@ -359,8 +359,8 @@ const holdsRow: Record<string, (line: string) => boolean> = {
   'IR-1': (line) => FOCUS_KINDS.has(valueIn(line, 'focus') ?? ''),
   'IR-2': (line) => PANEL_STATES.has(valueIn(line, 'panel') ?? ''),
   'IR-3': (line) => {
-    const reasons = valueIn(line, 'noticeReasons')
-    const many = Number(valueIn(line, 'notices'))
+    const reasons = valueIn(line, 'notificationReasons')
+    const many = Number(valueIn(line, 'notifications'))
     if (reasons === null) return false
     if (reasons === '-') return many === 0
     const each = reasons.split(',')
@@ -373,7 +373,7 @@ describe(`FR-102 (MUST) -- ${FR_102_ONLY_THESE}`, () => {
     const built = benchWith((asked) => asked >= 1)
     pressRecordEntrance(built)
     doubleClickTheTask(built)
-    built.loop.raiseStartupNotice('RS-25')
+    built.loop.raiseStartupNotification('RS-25')
     built.send(pointer('move', emptyCanvas(built.loop)))
     pressRecordEntrance(built)
     const record = built.records[built.records.length - 1]
@@ -398,7 +398,7 @@ describe(`FR-102 (MUST) -- ${FR_102_ONLY_THESE}`, () => {
     expect(lines.some((line) => line.includes('PR-1')), IR_1_FOCUS).toBe(true)
   })
 
-  it(`writes the reason RS-25 of the notice that is up: ${IR_3_REASON}`, () => {
+  it(`writes the reason RS-25 of the notification that is up: ${IR_3_REASON}`, () => {
     const lines = frameLinesOf(recorded())
     expect(lines.some((line) => line.includes('RS-25')), IR_3_REASON).toBe(true)
   })

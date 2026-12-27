@@ -276,7 +276,7 @@ const SELECT_ALL = (): HumanInput => key('A', { isCtrlPressed: true })
 const DELETE = (): HumanInput => key('Delete')
 const SAVE = (): HumanInput => key('S', { isCtrlPressed: true })
 
-const HELP_MODAL = ((specTable('T-109').rows.find((one) => one.id === 'IC-129')?.by['面'] ?? '').split(' / ')[0] ?? '')
+const HELP_WINDOW = ((specTable('T-109').rows.find((one) => one.id === 'IC-129')?.by['面'] ?? '').split(' / ')[0] ?? '')
   .replace(/[`*]/g, '')
   .trim()
 
@@ -323,17 +323,17 @@ function stage(): Stage {
     }),
     stops: (input) => loop.isBrowserDefaultStopped(input),
     snapshot: () => JSON.stringify(loop.document()),
-    modalIsUp: () => ['normal', 'maximized'].includes(screen.last().helpModal?.windowState ?? ''),
-    helpWindow: () => screen.last().helpModal?.windowState ?? null,
+    modalIsUp: () => ['normal', 'maximized'].includes(screen.last().helpWindow?.windowState ?? ''),
+    helpWindow: () => screen.last().helpWindow?.windowState ?? null,
     pressMinimize: () => {
       screen.drawAt({
-        part: HELP_MODAL,
+        part: HELP_WINDOW,
         entry: 'IC-129',
         format: null,
         taskGroupId: null,
         resourceUid: null,
         dividerPanel: null,
-        noticeDismissKey: null,
+        notificationDismissKey: null,
       } as ScreenPart)
       for (const phase of ['down', 'up'] as const) {
         const press: PointerInput = {
@@ -434,7 +434,7 @@ describe('the two ways a surface can stand, and the state with none', () => {
     expect(built.modalIsUp()).toBe(true)
   })
 
-  it('FR-032: deleting a `Task` with WBS descendants raises a `Confirmation`', () => {
+  it('FR-032: deleting a `Task` with WBS descendants raises a `Confirmation Message`', () => {
     const built = withAConfirmationUp()
     expect(built.confirmationIsUp()).toBe(true)
     // Why: the deletion has not landed, so a wheel refused below is refused by the rule and not by a
@@ -461,7 +461,7 @@ describe('the two ways a surface can stand, and the state with none', () => {
 
 const STANDING = [
   { what: 'the normal help (SK-13, counted as standing by S-99g)', raise: withTheHelpUp },
-  { what: '`Confirmation`（`U-55`） (FR-032の確認)', raise: withAConfirmationUp },
+  { what: '`Confirmation Message`（`U-55`） (FR-032の確認)', raise: withAConfirmationUp },
 ] as const
 
 // Spec: T-023, MK-1, MK-2, MK-3, MK-4, MK-5, MK-10

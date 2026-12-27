@@ -130,7 +130,7 @@ test('SCN-9 SCN-10 SCN-13 UC-003 edit the attributes of a task (FR-072, T-016, F
     await drag(page, { x: plan.x + plan.w / 2, y: plan.y + plan.h / 2 }, { x: plan.x + plan.w / 2 + 60, y: plan.y + plan.h / 2 }, [], DROP_STEPS)
     // Spec: FR-031, FR-103
     // Why: the ends land on a weekend; no question is asked and the ends stay where they were dropped.
-    await expect(page.locator('[data-role="Confirmation"]')).toHaveCount(0)
+    await expect(page.locator('[data-role="Confirmation Message"]')).toHaveCount(0)
     await settle(page)
     const startAfter = taskOf(await readDocument(page)).start
     expect(startAfter).not.toBe(startBefore)

@@ -10,7 +10,7 @@ import type { ScreenRegions } from '../../entity/layout-engine/screen-regions/sc
 import type { DocumentCommand } from '../../use-case/apply-document-change/apply-document-change'
 import { listsOf } from '../../use-case/edit-document/edit-document'
 import { searchJumpCommands, searchJumpReachOf, searchJumpWrites } from '../../use-case/search-tasks/search-tasks'
-import type { NoticeReason, ScreenSession, ScreenValuesEvent } from '../../use-case/advance-screen-session/advance-screen-session'
+import type { NotificationReason, ScreenSession, ScreenValuesEvent } from '../../use-case/advance-screen-session/advance-screen-session'
 import type {
   commandFromInput,
   HumanInput,
@@ -31,13 +31,13 @@ const REPORT_RESTORE_ENTRY: IconId = 'IC-131'
 
 const SEARCH_HIT_JUMPED: ScreenValuesEvent = { type: 'searchHitJumped' }
 
-const PINNED_TASK_GROUPS_LEAVE_NO_ROOM_REASON: NoticeReason = 'RS-66'
+const PINNED_TASK_GROUPS_LEAVE_NO_ROOM_REASON: NotificationReason = 'RS-66'
 
 type SearchJumpCell = NonNullable<ScreenPart['searchJumpTarget']>
 
 type JumpLandingHands = Pick<FrameLoopHands, 'readHeld' | 'sendToSession' | 'writeDocument'>
 
-type SearchJumpHands = JumpLandingHands & Pick<FrameLoopHands, 'raiseNotice'>
+type SearchJumpHands = JumpLandingHands & Pick<FrameLoopHands, 'raiseNotification'>
 
 // Spec: SJ-1, IN-1
 /** @purity pure */
@@ -107,7 +107,7 @@ export function jumpToSearchHit(hands: SearchJumpHands, cell: SearchJumpCell | n
   hands.sendToSession({ type: 'objectsPicked', pickedObjects: selectionWith(emptySelection(), hit.item) }, frame)
   noteChoiceMoved(hands, frame)
   if (cell.kind === 'task' && typeof cell.propertyRowToOpen === 'string') report.openPropertyRow?.(cell.propertyRowToOpen)
-  if (plan.isBlockedByPinnedTaskGroups) hands.raiseNotice(PINNED_TASK_GROUPS_LEAVE_NO_ROOM_REASON, null)
+  if (plan.isBlockedByPinnedTaskGroups) hands.raiseNotification(PINNED_TASK_GROUPS_LEAVE_NO_ROOM_REASON, null)
   else report.oweLanding(cell, reach.landing === null)
 }
 

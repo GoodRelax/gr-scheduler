@@ -119,7 +119,7 @@ export const enableAgentApi = async (page: Page): Promise<void> => {
 export const readDocument = (page: Page): Promise<GrsDocument> => page.evaluate(() => (window as any).grSchedulerAgentApi.readDocument())
 
 export const answerConfirmation = async (page: Page, answer: 'proceed' | 'cancel'): Promise<void> => {
-  const button = page.locator('[data-role="Confirmation"] [data-confirmation-answer="' + answer + '"]')
+  const button = page.locator('[data-role="Confirmation Message"] [data-confirmation-answer="' + answer + '"]')
   await button.click()
   await settle(page)
 }
@@ -154,7 +154,7 @@ export const dropFile = async (page: Page, name: string, text: string): Promise<
 // Why: a drop only replaces; to merge or overlay, open the file through IC-1 (openThroughIc1).
 export const openByDrop = async (page: Page, name: string, text: string): Promise<void> => {
   await dropFile(page, name, text)
-  if (await page.locator('[data-role="Confirmation"] [data-confirmation-answer="proceed"]').count()) await answerConfirmation(page, 'proceed')
+  if (await page.locator('[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]').count()) await answerConfirmation(page, 'proceed')
   await settle(page)
 }
 
@@ -177,17 +177,17 @@ export const openThroughIc1 = async (
   if (choice === null) return
   await page.click(icon(choice, '[data-role="Open As Dialog"]'))
   await page.waitForFunction(
-    () => document.querySelector('[data-role="Open As Dialog"]') === null || document.querySelector('[data-role="Confirmation"] [data-confirmation-answer="proceed"]') !== null,
+    () => document.querySelector('[data-role="Open As Dialog"]') === null || document.querySelector('[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]') !== null,
   )
   await nextPaint(page)
-  if (await page.locator('[data-role="Confirmation"] [data-confirmation-answer="proceed"]').count()) await answerConfirmation(page, 'proceed')
+  if (await page.locator('[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]').count()) await answerConfirmation(page, 'proceed')
   await settle(page)
 }
 
 // Spec: NT-8
-// Why: the author reads a notice and presses its OK before the next step.
-export const dismissNotice = async (page: Page, reason: string): Promise<void> => {
-  const dismiss = page.locator('[data-notice-box~="' + reason + '"] button[data-notice]')
+// Why: the author reads a notification and presses its OK before the next step.
+export const dismissStandingNotification = async (page: Page, reason: string): Promise<void> => {
+  const dismiss = page.locator('[data-notification-box~="' + reason + '"] button[data-notification]')
   if ((await dismiss.count()) === 0) return
   await dismiss.first().click()
   await settle(page)

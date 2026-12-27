@@ -248,7 +248,7 @@ export function stage(options: StageOptions = {}): Stage {
         taskGroupId: null,
         resourceUid: null,
         dividerPanel: null,
-        noticeDismissKey: null,
+        notificationDismissKey: null,
       } as unknown as ScreenPart
       send(pointer('down', 600, 20))
       send(pointer('up', 600, 20))
@@ -261,7 +261,7 @@ export function stage(options: StageOptions = {}): Stage {
         taskGroupId: null,
         resourceUid: null,
         dividerPanel: null,
-        noticeDismissKey: null,
+        notificationDismissKey: null,
         ...part,
       } as unknown as ScreenPart
       send(pointer('down', 600, 20))

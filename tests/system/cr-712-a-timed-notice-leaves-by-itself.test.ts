@@ -1,4 +1,4 @@
-// CR-712 wave 2 spec-only cases on the shipped build: NT-2 -- a timed notice leaves after S-542, held while the pointer is over it.
+// CR-712 wave 2 spec-only cases on the shipped build: NT-2 -- a timed notification leaves after S-542, held while the pointer is over it.
 
 import { expect, test, type Page } from '@playwright/test'
 import { readRepoFile } from '../spec-files'
@@ -77,7 +77,7 @@ async function told(page: Page, specTableRowId: string): Promise<boolean> {
 }
 
 /** @purity semi-pure-mutable */
-async function noticeBox(page: Page, specTableRowId: string): Promise<{ x: number; y: number; w: number; h: number } | null> {
+async function notificationBox(page: Page, specTableRowId: string): Promise<{ x: number; y: number; w: number; h: number } | null> {
   return page.evaluate(
     ({ area, words }: { area: string; words: readonly string[] }) => {
       const holder = document.querySelector(area)
@@ -94,7 +94,7 @@ async function noticeBox(page: Page, specTableRowId: string): Promise<{ x: numbe
 
 // Spec: NT-2
 /** @purity non-pure */
-async function moveAwayFromNotices(page: Page): Promise<void> {
+async function moveAwayFromNotifications(page: Page): Promise<void> {
   const area = await page.evaluate((selector: string) => {
     const box = document.querySelector(selector)?.getBoundingClientRect()
     return box === undefined ? null : { x: box.x, y: box.y, w: box.width, h: box.height }
@@ -122,7 +122,7 @@ async function pressCopy(page: Page): Promise<void> {
   await page.mouse.move(at!.x, at!.y)
   await page.mouse.down()
   await page.mouse.up()
-  await moveAwayFromNotices(page)
+  await moveAwayFromNotifications(page)
 }
 
 /** @purity non-pure */
@@ -134,7 +134,7 @@ async function firstTold(page: Page, specTableRowId: string): Promise<number> {
 /** @purity non-pure */
 async function waitUntil(page: Page, at: number): Promise<void> {
   const left = at - Date.now()
-  // Why: NT-2 (the notice leaves S-542 after it is told) -- elapsed time is what this case tests.
+  // Why: NT-2 (the notification leaves S-542 after it is told) -- elapsed time is what this case tests.
   if (left > 0) await page.waitForTimeout(left)
 }
 
@@ -156,7 +156,7 @@ test.describe('NT-2 still reads as CR-712 E-04 wrote it', () => {
 test.describe(`NT-2 (MUST): ${NT_2_GONE_AFTER_S_542}`, () => {
   test.setTimeout(90_000)
 
-  test('RS-65, a timed notice, stands until S-542 and is gone after it with nothing pressed', async ({ page }) => {
+  test('RS-65, a timed notification, stands until S-542 and is gone after it with nothing pressed', async ({ page }) => {
     const s542 = s542Ms()
     await openWithClipboard(page, false)
     await pressCopy(page)
@@ -173,12 +173,12 @@ test.describe(`NT-2 (MUST): ${NT_2_GONE_AFTER_S_542}`, () => {
     await pressCopy(page)
     const shown = await firstTold(page, 'RS-65')
     await waitUntil(page, shown + s542 / 2)
-    const box = await noticeBox(page, 'RS-65')
-    expect(box, 'the RS-65 notice has a box to point at').not.toBeNull()
+    const box = await notificationBox(page, 'RS-65')
+    expect(box, 'the RS-65 notification has a box to point at').not.toBeNull()
     await page.mouse.move(box!.x + box!.w / 2, box!.y + box!.h / 2)
     await waitUntil(page, shown + s542 + MARGIN_MS * 2)
     expect(await told(page, 'RS-65'), NT_2_NOT_COUNTED_UNDER_THE_POINTER).toBe(true)
-    await moveAwayFromNotices(page)
+    await moveAwayFromNotifications(page)
     const left = Date.now()
     // Step: past where a resumed count would end (half of S-542), short of a restarted one
     await waitUntil(page, left + s542 / 2 + MARGIN_MS)
@@ -201,7 +201,7 @@ test.describe(`NT-2 (MUST): ${NT_2_GONE_AFTER_S_542}`, () => {
     expect(await told(page, 'RS-65'), 'gone S-542 after the second raise').toBe(false)
   })
 
-  test(`${NT_2_ONLY_TIMED_ROWS} -- RS-15, a shown notice, is still standing after S-542`, async ({ page }) => {
+  test(`${NT_2_ONLY_TIMED_ROWS} -- RS-15, a shown notification, is still standing after S-542`, async ({ page }) => {
     const s542 = s542Ms()
     await openWithClipboard(page, true)
     await pressCopy(page)
@@ -210,7 +210,7 @@ test.describe(`NT-2 (MUST): ${NT_2_GONE_AFTER_S_542}`, () => {
     expect(await told(page, 'RS-15'), NT_2_ONLY_TIMED_ROWS).toBe(true)
   })
 
-  test(`${NT_2_OK_STILL_DISMISSES} -- Esc takes the timed notice away before S-542`, async ({ page }) => {
+  test(`${NT_2_OK_STILL_DISMISSES} -- Esc takes the timed notification away before S-542`, async ({ page }) => {
     await openWithClipboard(page, false)
     await pressCopy(page)
     const shown = await firstTold(page, 'RS-65')

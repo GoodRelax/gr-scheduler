@@ -3,7 +3,7 @@
 // @component DomScreenSurface, layer Framework (table T-062)
 // @purity    non-pure
 
-import type { FieldCommit, FieldEditNotice, PropertyControl, PropertyFieldKey } from '../../adapter/screen-renderer/screen-renderer'
+import type { FieldCommit, FieldEditNotification, PropertyControl, PropertyFieldKey } from '../../adapter/screen-renderer/screen-renderer'
 import { HOST_ENTER, STYLE, made } from './dom-screen-surface'
 
 
@@ -321,10 +321,10 @@ interface FieldEditingHands {
   // Why: the surfaces whose fields settle as the panel's do; the IN-4 field rung leaves a field for its holder.
   readonly holdersOfFields: WeakSet<object>
   readonly listen: (type: string, listener: (event: Event) => void) => void
-  readonly noteFieldEdit: (kind: FieldEditNotice['kind'], row: string) => void
+  readonly noteFieldEdit: (kind: FieldEditNotification['kind'], row: string) => void
   readonly keepFieldCommit: (commit: FieldCommit | null) => void
   readonly keepPastedTitleCommit: (commit: FieldCommit) => void
-  readonly isPressTakenByStandingNotice: (key: unknown) => boolean
+  readonly isPressTakenByStandingNotification: (key: unknown) => boolean
 }
 
 type FieldHolds = Pick<FieldEditingHands, 'marks' | 'holdersOfFields'>
@@ -336,17 +336,17 @@ function fieldEditingHandsOf(host: Document, propertiesPanel: HTMLElement, liste
   // Why: its own slot, so the URL settled later on the same row does not overwrite the title the paste filled.
   let pastedTitleCommit: FieldCommit | null = null
   let commitsHandedOut = 0
-  const fieldEditNotices: FieldEditNotice[] = []
-  // Why: what the last drawing showed (view.notices), not a state: the shell's session decides the notices.
-  let isNoticeDrawn = false
+  const fieldEditNotifications: FieldEditNotification[] = []
+  // Why: what the last drawing showed (view.notifications), not a state: the shell's session decides the notifications.
+  let isNotificationDrawn = false
   const hands: FieldEditingHands = {
     host,
     propertiesPanel,
     ...fieldHolds,
     listen,
     /** @purity non-pure */
-    noteFieldEdit: (kind: FieldEditNotice['kind'], row: string): void => {
-      fieldEditNotices.push({ kind, row })
+    noteFieldEdit: (kind: FieldEditNotification['kind'], row: string): void => {
+      fieldEditNotifications.push({ kind, row })
     },
     /** @purity non-pure */
     keepFieldCommit: (commit: FieldCommit | null): void => {
@@ -357,8 +357,8 @@ function fieldEditingHandsOf(host: Document, propertiesPanel: HTMLElement, liste
       pastedTitleCommit = commit
     },
     /** @purity semi-pure-mutable */
-    // Why: Enter only; the IN-4 ladder decides Esc from the session's notices (IF-9, NT-8, CR-874).
-    isPressTakenByStandingNotice: (key: unknown): boolean => isNoticeDrawn && key === HOST_ENTER,
+    // Why: Enter only; the IN-4 ladder decides Esc from the session's notifications (IF-9, NT-8, CR-874).
+    isPressTakenByStandingNotification: (key: unknown): boolean => isNotificationDrawn && key === HOST_ENTER,
   }
   return {
     hands,
@@ -376,11 +376,11 @@ function fieldEditingHandsOf(host: Document, propertiesPanel: HTMLElement, liste
       return held
     },
     /** @purity semi-pure-mutable */
-    readFieldEditNotices: (): readonly FieldEditNotice[] => fieldEditNotices.splice(0),
+    readFieldEditNotifications: (): readonly FieldEditNotification[] => fieldEditNotifications.splice(0),
     panelKeyAfterCommits: (described: string): string => `${described}${PANEL_KEY_SEPARATOR}${commitsHandedOut}`,
     /** @purity non-pure */
-    holdNoticeShowing: (isShowing: boolean): void => {
-      isNoticeDrawn = isShowing
+    holdNotificationShowing: (isShowing: boolean): void => {
+      isNotificationDrawn = isShowing
     },
   }
 }
@@ -554,7 +554,7 @@ function answerPanelDeleteOrDateKey(panel: PanelFieldHold, event: Event): void {
 function settlePanelFieldOnEnter(panel: PanelFieldHold, event: Event): void {
   const held = heldTextOf(panel.currentSurfacePanelFieldHoldState)
   if (held === null || !isPlainEnter(event)) return
-  if (panel.hands.isPressTakenByStandingNotice(HOST_ENTER)) return
+  if (panel.hands.isPressTakenByStandingNotification(HOST_ENTER)) return
   const commit = fieldCommitOf(panel.hands.marks, event.target)
   if (commit === null) return
   settleHeldCommit(panel, held, commit)
@@ -802,7 +802,7 @@ function watchDocumentTitleField(documentTitle: DocumentTitleField, field: HTMLE
   })
   field.addEventListener('keydown', /** @purity non-pure */ (event: Event) => {
     if (!isStanding() || !isPlainEnter(event)) return
-    if (documentTitle.hands.isPressTakenByStandingNotice(HOST_ENTER)) return
+    if (documentTitle.hands.isPressTakenByStandingNotification(HOST_ENTER)) return
     settleDocumentTitle(documentTitle)
     closeDocumentTitleField(documentTitle)
   })
@@ -935,13 +935,13 @@ export function fieldEditingOf(host: Document, propertiesPanel: HTMLElement, mar
     isDocumentTitleOpen: (): boolean => documentTitle.currentSurfaceDocumentTitleFieldState.kind !== 'closed',
     holdDocumentTitle: (box: HTMLElement, shown: string): void => holdDocumentTitle(documentTitle, box, shown),
     holdWatermarkUnlock: (drawnModal: DrawnWatermarkUnlockModal | null): void => holdWatermarkUnlock(unlock, drawnModal),
-    holdNoticeShowing: shared.holdNoticeShowing,
+    holdNotificationShowing: shared.holdNotificationShowing,
     focusPropertyField: (row: string): boolean => focusPropertyField(panel, documentTitle, row),
     watchSurfaceFields: watchAlso,
     readWatermarkUnlockAnswer: (): string => readWatermarkUnlockAnswer(unlock),
     readPastedRelayAddress: (): string => readPastedRelayAddress(unlock),
     readFieldCommit: shared.readFieldCommit,
-    readFieldEditNotices: shared.readFieldEditNotices,
+    readFieldEditNotifications: shared.readFieldEditNotifications,
     // Spec: IN-4, IF-9
     /** @purity semi-pure-mutable */
     isTextEntryFocused: (): boolean => {

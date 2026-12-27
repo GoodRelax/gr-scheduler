@@ -34,10 +34,10 @@ const SAVED_AT = '2026-10-07T09:00:00'
 const ROSTER = JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'mspdi-custom-fields.json'), 'utf8')) as {
   readonly frames: readonly { readonly name: string; readonly fieldId: number; readonly prefers: string; readonly alias: string }[]
 }
-const FADE_IN_FRAME = ROSTER.frames.find((one) => one.prefers === 'startSlopeCalendarDays')
+const START_SLOPE_FRAME = ROSTER.frames.find((one) => one.prefers === 'startSlopeCalendarDays')
 const TEXT1_FIELD = 188743731
-const FADE_TASK = 2
-const FADE_DAYS = 3
+const SLOPE_TASK = 2
+const SLOPE_DAYS = 3
 
 const written = (document: Document): XmlNode => parseXml(mspdiFromDocument(document, SAVED_AT).text)
 
@@ -89,40 +89,40 @@ describe('FR-021: a Task imported without Stop is written without Stop while its
   })
 })
 
-describe('EX-16: an imported fade value goes back to where it was read', () => {
-  // Why: the fade value is put BEFORE the Text1 value, so moving it behind the carried ExtendedAttribute changes the order.
+describe('EX-16: an imported slope value goes back to where it was read', () => {
+  // Why: the slope value is put BEFORE the Text1 value, so moving it behind the carried ExtendedAttribute changes the order.
   const fixture = (): Spec => {
-    if (FADE_IN_FRAME === undefined) throw new Error('the roster names no startSlopeCalendarDays frame')
-    const definition = node('ExtendedAttribute', leaf('FieldID', FADE_IN_FRAME.fieldId), leaf('FieldName', 'Number1'), leaf('Alias', FADE_IN_FRAME.alias))
-    const fade = node('ExtendedAttribute', leaf('FieldID', FADE_IN_FRAME.fieldId), leaf('Value', FADE_DAYS))
-    const withFade = withTask(pj12Fixture(), FADE_TASK, (children) => {
+    if (START_SLOPE_FRAME === undefined) throw new Error('the roster names no startSlopeCalendarDays frame')
+    const definition = node('ExtendedAttribute', leaf('FieldID', START_SLOPE_FRAME.fieldId), leaf('FieldName', 'Number1'), leaf('Alias', START_SLOPE_FRAME.alias))
+    const slope = node('ExtendedAttribute', leaf('FieldID', START_SLOPE_FRAME.fieldId), leaf('Value', SLOPE_DAYS))
+    const withSlope = withTask(pj12Fixture(), SLOPE_TASK, (children) => {
       const first = children.findIndex((one) => one.name === 'ExtendedAttribute')
-      return [...children.slice(0, first), fade, ...children.slice(first)]
+      return [...children.slice(0, first), slope, ...children.slice(first)]
     })
-    return withDefinition(withFade, definition)
+    return withDefinition(withSlope, definition)
   }
 
   it(EX_16_SAME_PLACE, () => {
-    const source = taskIn(parseXml(mspdiText(fixture())), FADE_TASK)
+    const source = taskIn(parseXml(mspdiText(fixture())), SLOPE_TASK)
     const before = attributeOrder(source)
-    expect(before, 'precondition: the fixture puts the fade value first').toEqual([`${FADE_IN_FRAME?.fieldId}=${FADE_DAYS}`, `${TEXT1_FIELD}=N-1`])
-    const after = attributeOrder(taskIn(written(read(fixture())), FADE_TASK))
+    expect(before, 'precondition: the fixture puts the slope value first').toEqual([`${START_SLOPE_FRAME?.fieldId}=${SLOPE_DAYS}`, `${TEXT1_FIELD}=N-1`])
+    const after = attributeOrder(taskIn(written(read(fixture())), SLOPE_TASK))
     expect(after).toEqual(before)
   })
 
   it(EX_16_MARKER, () => {
     const document = read(fixture())
-    const task = (document.scheduleData.tasks ?? []).find((one) => one.uid === FADE_TASK)
+    const task = (document.scheduleData.tasks ?? []).find((one) => one.uid === SLOPE_TASK)
     // Why: the clause binds only a value EX-6 recognized; an unrecognized one is carried whole (DF-2), and then no marker is due.
-    const recognized = task?.grs.startSlopeCalendarDays === FADE_DAYS
+    const recognized = task?.grs.startSlopeCalendarDays === SLOPE_DAYS
     const held = task?.grs.passthrough?.['ExtendedAttribute']
     const kept = (held === undefined ? [] : Array.isArray(held) ? held : [held]) as readonly Readonly<Record<string, unknown>>[]
     if (recognized) {
       const markers = kept.filter((one) => !('Value' in one))
-      expect(markers, 'the interpreted fade value left no marker without Value').toHaveLength(1)
-      expect(markers[0]?.['FieldID']).toBe(String(FADE_IN_FRAME?.fieldId))
+      expect(markers, 'the interpreted slope value left no marker without Value').toHaveLength(1)
+      expect(markers[0]?.['FieldID']).toBe(String(START_SLOPE_FRAME?.fieldId))
     } else {
-      expect(kept.some((one) => one['FieldID'] === String(FADE_IN_FRAME?.fieldId) && one['Value'] === String(FADE_DAYS))).toBe(true)
+      expect(kept.some((one) => one['FieldID'] === String(START_SLOPE_FRAME?.fieldId) && one['Value'] === String(SLOPE_DAYS))).toBe(true)
     }
   })
 })

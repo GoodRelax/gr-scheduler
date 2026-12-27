@@ -114,7 +114,7 @@ RETIRED = {'FR-050', 'T-030',
            # thing it no longer has to be told apart from, and that record is
            # true of the day it was written.
            # ⚠️ CM-41 is a command no human entrance reaches. It is still
-           # reachable through the Agent API, so the notice requirement that
+           # reachable through the Agent API, so the notification requirement that
            # names it is not stranded -- and ledger row DFC-273, which asked
            # for the human path, is answered by that choice, not by a row.
            'AS-11',
@@ -468,7 +468,7 @@ RETIRED = {'FR-050', 'T-030',
            # neither a name nor a task it stands for, and shows an empty title,
            # so IV-8 (name and derivedFromTaskUid not both null, table T-220)
            # left the table. src/ keeps the row as a check that finds nothing
-           # (schedule-invariants.ts, notice-values.ts), and display-words,
+           # (schedule-invariants.ts, notification-values.ts), and display-words,
            # tests/ and studies/76-grs-json-beta-shape name it, so the seat
            # stays burned.
            'IV-8',
@@ -504,7 +504,7 @@ RETIRED = {'FR-050', 'T-030',
            'OPQ-20',
            # CR-921 wave 1a (2026-12-26): UF-226 screen-session-queries.ts
            # emptied -- the session readers went to UF-292, the surface names
-           # to UF-285, raisedNoticesOf to UF-67, the key set to field-entry.ts
+           # to UF-285, raisedNotificationsOf to UF-67, the key set to field-entry.ts
            # and ScreenLink to frame-loop.ts. CR-921 and the records name it,
            # so the seat stays burned.
            'UF-226',

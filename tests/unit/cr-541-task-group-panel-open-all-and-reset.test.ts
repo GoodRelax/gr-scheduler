@@ -203,7 +203,7 @@ function viewWith(panel: TaskGroupPanel): ScreenView {
     propertiesPanel: null,
     commandPalette: null,
     openModal: null,
-    notices: [],
+    notifications: [],
     confirmation: null,
     tooltips: [],
   }

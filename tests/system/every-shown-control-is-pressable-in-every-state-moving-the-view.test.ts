@@ -156,7 +156,7 @@ const VIEW_CASES: readonly ViewCase[] = [
   { title: 'IMPS-1108: panning the schedule right and back left leaves every other shown entrance as it was', move: 'pan', keep: (one) => !HEAD_ROW.includes(one) },
 ]
 
-test.describe('P9 moving the view arms and fades nothing', () => {
+test.describe('P9 moving the view arms and slopes nothing', () => {
   for (const one of VIEW_CASES) {
     // Spec: IMPS-1981, IMPS-1979, IMPS-1108, IMPS-1109, IMPS-1116, HF-12, UN-8, MK-1, MK-5
     test(one.title, async () => {

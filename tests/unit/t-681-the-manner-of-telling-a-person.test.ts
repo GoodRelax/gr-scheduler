@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { installAgentApi } from '../../src/adapter/agent-api-endpoint/agent-api-endpoint'
-import { confirmationFromSession, reasonSurfaceWords } from '../../src/adapter/screen-renderer/notices'
+import { confirmationFromSession, reasonSurfaceWords } from '../../src/adapter/screen-renderer/notifications'
 import type { ScreenPart } from '../../src/adapter/screen-renderer/screen-renderer'
 import { emptyScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { keyOf, pointerOf, shell, taskGroupDocument, taskOf, TEMPLATE, type ShellBench } from './cr-541-stage'
@@ -22,7 +22,7 @@ const WORDS = JSON.parse(readFileSync(join(SOURCE, 'display-words.json'), 'utf8'
   reasons: { specTableRowId: string; text: Word; nextStep: Word }[]
   questions: { specTableRowId: string; text: Word }[]
 }
-const NOTICES = JSON.parse(readFileSync(join(SOURCE, 'notice-reasons.json'), 'utf8')) as {
+const NOTIFICATIONS = JSON.parse(readFileSync(join(SOURCE, 'notification-reasons.json'), 'utf8')) as {
   reasons: { id: string; wordsOf?: string }[]
   questions: { id: string }[]
 }
@@ -67,13 +67,13 @@ describe('T-681 -- a reason or a question with no row', () => {
       built.send(keyOf('N'))
     }
     const panel = (entry: string, taskGroupId: string | null): ScreenPart =>
-      ({ part: 'Task Group Panel', entry, format: null, taskGroupId, resourceUid: null, dividerPanel: null, noticeDismissKey: null }) as ScreenPart
+      ({ part: 'Task Group Panel', entry, format: null, taskGroupId, resourceUid: null, dividerPanel: null, notificationDismissKey: null }) as ScreenPart
     ask(panel('IC-82', 'g1'))
     ask(panel('IC-106', null))
     built.send(keyOf('A', { isCtrlPressed: true }))
     built.send(keyOf('Delete'))
     asked.push(String(built.last().confirmation?.question))
-    const rows = new Set(NOTICES.questions.map((one) => one.id))
+    const rows = new Set(NOTIFICATIONS.questions.map((one) => one.id))
     expect(asked.length, 'premise').toBe(3)
     for (const one of asked) expect(rows.has(one), one).toBe(true)
   })
@@ -82,7 +82,7 @@ describe('T-681 -- a reason or a question with no row', () => {
 describe('T-681 -- a row that shares another row\'s words', () => {
   // Spec: IMPS-1127
   it('IMPS-1127: the dictionary holds no entry for a sharing row, the screen prints the shared words, and the Agent API names the sharing case itself', () => {
-    const sharing = NOTICES.reasons.filter((one) => one.wordsOf !== undefined)
+    const sharing = NOTIFICATIONS.reasons.filter((one) => one.wordsOf !== undefined)
     expect(sharing.length, 'premise: T-233 has sharing rows').toBeGreaterThan(0)
     for (const row of sharing) {
       expect(reasonWords(row.id), `${row.id} has no entry of its own`).toBeUndefined()

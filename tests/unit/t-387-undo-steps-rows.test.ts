@@ -27,7 +27,7 @@ const benchOf = (): ShellBench => {
 const isUndoOffered = (built: ShellBench): boolean =>
   built.last().appHeaderItems.commands.find((one) => (one as { icon?: string }).icon === UNDO)?.isEnabled === true
 const press = (built: ShellBench, entry: string): void => {
-  built.aim({ part: 'App Header', entry, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, noticeDismissKey: null } as ScreenPart)
+  built.aim({ part: 'App Header', entry, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, notificationDismissKey: null } as ScreenPart)
   built.click(80, 30)
   built.aim(null)
 }

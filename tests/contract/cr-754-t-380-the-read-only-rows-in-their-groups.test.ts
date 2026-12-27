@@ -125,7 +125,7 @@ const BETA_PATH_OF: Readonly<Record<string, string>> = {
   stackDirection: 'taskPlacementDirection',
 }
 const BETA_TABLE_OF: Readonly<Record<string, string>> = {
-  searchPanel: 'searchWindow',
+  searchWindow: 'searchWindow',
   resourceList: 'resourceListWindow',
   delayDiagnosisReport: 'delayDiagnosisReportWindow',
 }

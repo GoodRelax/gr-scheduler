@@ -21,7 +21,7 @@ the keyboard while this check was written (2026-09-05, not copied from any
 ledger row):
 
     13 sections carry a `specTableRowId` field naming a row of some other table
-        (icons, properties, settings, notices, reasons, questions,
+        (icons, properties, settings, notifications, reasons, questions,
         exportFormats, arms, pressOrder, selecting, grabAreas, shortcuts,
         assignments)
      1 section (`paletteGroups`) carries a `firstRow` field that ALSO names a
@@ -29,7 +29,7 @@ ledger row):
         what one row's word says -- a different relationship, left alone
      7 sections are keyed by their own constant (`answer`, `mark`, `state`,
         `use`, `weekday`, or a bare `name`) and name no table row at all
-        (surfaces, confirmation, noticeDismiss, confirmationMarks, fileStatus,
+        (surfaces, confirmation, notificationDismiss, confirmationMarks, fileStatus,
         defaultNames, weekdays)
 
 Of the 13 with a `specTableRowId`, `reasons` is table T-233 -- already guarded by the
@@ -135,7 +135,7 @@ FILES = (
     os.path.join('_assets', 'tbl-property-items.md'),
     os.path.join('_assets', 'tbl-published-entries.md'),
     # CR-712: tables T-233 / T-234 left 01-04-requirements.md for here.
-    os.path.join('_assets', 'tbl-notice-reasons.md'),
+    os.path.join('_assets', 'tbl-notification-reasons.md'),
     # CR-765: table T-107 left tbl-glossary.md for here, with table T-400.
     os.path.join('_assets', 'tbl-agent-api-members.md'),
     # CR-766: table T-108 left tbl-glossary.md for here, with the values each command carries.
@@ -215,7 +215,7 @@ GROUPS = (
     ('icons', 'T-109'),
     ('properties', 'T-016'),
     ('settings', 'T-104'),
-    ('notices', 'T-037'),
+    ('notifications', 'T-037'),
     ('questions', 'T-234'),
     ('exportFormats', 'T-024'),
     ('arms', 'T-023b'),

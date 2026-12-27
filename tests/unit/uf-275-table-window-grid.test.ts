@@ -9,7 +9,7 @@ import {
   searchTableElement,
   unmeasuredSizing,
   type DrawnTable,
-} from '../../src/framework/dom-screen-surface/search-panel-drawing'
+} from '../../src/framework/dom-screen-surface/search-window-drawing'
 import { measureDefaultColumnWidths, rowsPlaced, rowsRewritten } from '../../src/framework/dom-screen-surface/table-window-grid-drawing'
 import type { RowsShown } from '../../src/framework/dom-screen-surface/table-row-window'
 import { selfAndDescendants, stage, styleMap, type FakeElement, type Stage } from '../fixtures/fake-browser'

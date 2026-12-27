@@ -117,7 +117,7 @@ test('SCN-77 UC-018 a leader tip pulled and released where it was leaves no unsa
   await page.keyboard.press('Escape')
   await settle(page)
   await press(page, 'IC-98')
-  await expect(page.locator('[data-role="Confirmation"]'), 'no question whether to close the document').toHaveCount(0)
+  await expect(page.locator('[data-role="Confirmation Message"]'), 'no question whether to close the document').toHaveCount(0)
   expect((await readDocument(page)).scheduleData.commentBoxes ?? [], 'the new document is shown').toHaveLength(0)
 })
 
@@ -177,6 +177,6 @@ test('SCN-81 UC-008 a highlight box pulled about 120 px and released moves or te
   await pull(page, { x: frameBox.x + 1, y: frameBox.y + frameBox.h / 2 }, { x: frameBox.x + 121, y: frameBox.y + frameBox.h / 2 })
   const after = (await readDocument(page)).scheduleData.highlightBoxes![0]!
   const isMoved = after['firstDay'] !== box['firstDay']
-  const isTold = (await page.locator('[data-notice-box~="RS-44"]').count()) > 0
+  const isTold = (await page.locator('[data-notification-box~="RS-44"]').count()) > 0
   expect(isMoved || isTold, `the release moves the box or tells RS-44 (firstDay ${String(box['firstDay'])} -> ${String(after['firstDay'])})`).toBe(true)
 })

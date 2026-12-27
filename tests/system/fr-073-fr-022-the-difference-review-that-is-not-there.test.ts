@@ -1,4 +1,4 @@
-// System tests: a newer document with an unread column is refused (FR-360); an unclear merge stands the Difference Review.
+// System tests: a newer document with an unread column is refused (FR-360); an unclear merge stands the Difference Review Dialog.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { existsSync } from 'node:fs'
@@ -86,7 +86,7 @@ interface Measured {
   readonly reviewText: string
   readonly uidsNamedOnTheSurface: readonly number[]
   readonly strangersOnTheSurface: number
-  readonly noticeText: string
+  readonly notificationText: string
   readonly writtenAtBuildVersion: boolean
   readonly writeAnswer: string
 }
@@ -170,7 +170,7 @@ async function pressIfThere(page: Page, icon: string): Promise<boolean> {
 
 interface SweepArgs {
   readonly members: { readonly read: string; readonly merge: string; readonly write: string }
-  readonly parts: { readonly review: string; readonly notices: string }
+  readonly parts: { readonly review: string; readonly notifications: string }
   readonly marks: { readonly column: string }
   readonly handedVersion: string
   readonly patienceMs: number
@@ -190,7 +190,7 @@ interface OnScreen {
   readonly reviewText: string
   readonly uidsNamedOnTheSurface: readonly number[]
   readonly strangersOnTheSurface: number
-  readonly noticeText: string
+  readonly notificationText: string
 }
 
 interface Finished {
@@ -214,7 +214,7 @@ async function sweep(page: Page): Promise<Measured> {
 
   const args: SweepArgs = {
     members: { read: AM_3, merge: AM_8, write: AM_11 },
-    parts: { review: DIFFERENCE_REVIEW, notices: NOTIFICATION_AREA },
+    parts: { review: DIFFERENCE_REVIEW, notifications: NOTIFICATION_AREA },
     marks: { column: COLUMN_FROM_THE_FUTURE },
     handedVersion,
     // Why: a ceiling, not a delay: every wait races it, so a promise that never
@@ -349,7 +349,7 @@ async function sweep(page: Page): Promise<Measured> {
   const onScreen: OnScreen = await page.evaluate(
     (given: {
       review: string
-      notices: string
+      notifications: string
       uidsInBoth: number[]
     }) => {
       const textOf = (role: string): string =>
@@ -379,12 +379,12 @@ async function sweep(page: Page): Promise<Measured> {
         reviewText,
         uidsNamedOnTheSurface: given.uidsInBoth.filter((uid) => printed.includes(uid)),
         strangersOnTheSurface: printed.filter((n) => !shared.has(n)).length,
-        noticeText: textOf(given.notices),
+        notificationText: textOf(given.notifications),
       }
     },
     {
       review: DIFFERENCE_REVIEW,
-      notices: NOTIFICATION_AREA,
+      notifications: NOTIFICATION_AREA,
       uidsInBoth: [...begun.uidsInBoth],
     },
   )
@@ -499,7 +499,7 @@ async function sweep(page: Page): Promise<Measured> {
     reviewText: onScreen.reviewText,
     uidsNamedOnTheSurface: onScreen.uidsNamedOnTheSurface,
     strangersOnTheSurface: onScreen.strangersOnTheSurface,
-    noticeText: onScreen.noticeText,
+    notificationText: onScreen.notificationText,
     refusedWithColumn: begun.refusedWithColumn,
     writtenAtBuildVersion: finished.writtenAtBuildVersion,
     writeAnswer: finished.writeAnswer,
@@ -548,7 +548,7 @@ test('FR-360 / FR-022 / MG-1 -- a newer document with an unread column is refuse
   if (!m.reviewStood) {
     unmet.push(
       `no part named ${JSON.stringify(DIFFERENCE_REVIEW)} (U-61) stood after a newer-version ` +
-        `document was handed over; the ${NOTIFICATION_AREA} said ${JSON.stringify(m.noticeText)}`,
+        `document was handed over; the ${NOTIFICATION_AREA} said ${JSON.stringify(m.notificationText)}`,
     )
   }
 

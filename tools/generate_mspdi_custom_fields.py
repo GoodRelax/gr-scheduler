@@ -24,7 +24,7 @@ source wrote. This script refuses an alias that is not its frame's column.
 ⭐ WHAT IS HELD AGAINST WHAT. The manuscript is validated against its
 hand-written contract (docs/development-rules/manuscript-schemas/mspdi-custom-fields.schema.json) before a byte is
 written, and the frames are held against table T-058: a frame that prefers a
-column the ERD does not have, or an ERD fade column no frame prefers, stops the
+column the ERD does not have, or an ERD slope column no frame prefers, stops the
 run with exit code 1. That is the drift a roster typed twice would hide.
 
 Run with PYTHONIOENCODING=utf-8.
@@ -50,7 +50,7 @@ REL_SELF = 'tools/generate_mspdi_custom_fields.py'
 COLUMN_ROW = re.compile(r'^\| (AT-\d+[a-z]?) \|')
 # The column cell writes the nested path `grs.<name>`; the frame prefers the
 # bare column name.
-FADE_CELL = re.compile(r'`(?:grs\.)?((?:start|finish)SlopeCalendarDays)`')
+SLOPE_CELL = re.compile(r'`(?:grs\.)?((?:start|finish)SlopeCalendarDays)`')
 
 
 def path_of(rel):
@@ -62,8 +62,8 @@ def read_json(rel):
         return json.load(handle)
 
 
-def fade_columns_of_erd():
-    """The fade columns table T-058 actually holds, read from the printed table.
+def slope_columns_of_erd():
+    """The slope columns table T-058 actually holds, read from the printed table.
 
     ⚠️ fig-erd-detail.md is itself generated from _source/erd.json. It is read
     here rather than the manuscript because T-058 is what the specification
@@ -81,7 +81,7 @@ def fade_columns_of_erd():
         cells = [cell.strip() for cell in line.split('|')]
         if len(cells) < 5 or cells[2] != '`Task`':
             continue
-        hit = FADE_CELL.search(cells[3])
+        hit = SLOPE_CELL.search(cells[3])
         if hit:
             found.append((cells[1], hit.group(1), cells[8] if len(cells) > 8 else ''))
     return found, None
@@ -102,14 +102,14 @@ def build():
                           % (REL_CONTRACT, errors[0].message)]
 
     problems = []
-    columns, failure = fade_columns_of_erd()
+    columns, failure = slope_columns_of_erd()
     if failure:
         return None, [failure]
 
     erd_names = sorted(name for _, name, _ in columns)
     wanted = sorted(frame['prefers'] for frame in source['frames'])
     if erd_names != wanted:
-        problems.append('table T-058 holds fade columns %s but the manuscript '
+        problems.append('table T-058 holds slope columns %s but the manuscript '
                         'prefers %s -- one of the two moved'
                         % (erd_names, wanted))
     for row, name, exchange in columns:

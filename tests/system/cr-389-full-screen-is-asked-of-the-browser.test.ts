@@ -59,7 +59,7 @@ interface Seen {
   readonly isDocumentElement: boolean
   readonly isHeld: boolean
   readonly isPressed: boolean
-  readonly notices: string
+  readonly notifications: string
   readonly f11Prevented: readonly boolean[]
 }
 
@@ -107,7 +107,7 @@ async function look(page: Page): Promise<Seen> {
       isDocumentElement: document.fullscreenElement === document.documentElement,
       isHeld: document.fullscreenElement !== null,
       isPressed: entry !== null && entry.getAttribute('aria-pressed') === 'true',
-      notices: [...document.querySelectorAll('[data-role="Notification Area"]')]
+      notifications: [...document.querySelectorAll('[data-role="Notification Area"]')]
         .map((one) => one.textContent ?? '')
         .join(' '),
       f11Prevented: keys.filter((one) => one.key === 'F11').map((one) => one.defaultPrevented),
@@ -137,7 +137,7 @@ async function settledLook(page: Page): Promise<Seen> {
   return look(page)
 }
 
-const toldRs59 = (seen: Seen): boolean => RS_59_WORDS.some((words) => seen.notices.includes(words))
+const toldRs59 = (seen: Seen): boolean => RS_59_WORDS.some((words) => seen.notifications.includes(words))
 
 // Why: a real browser answers an ask after its own switch, which can leave several frames unchanged first;
 // Why: the answer is waited for before the look is settled (DFC-3863).
@@ -203,7 +203,7 @@ test('FR-071 (MUST): a refused ask tells RS-59 and IC-11 is not drawn pressed', 
     })
     const seen = await pressEntry(opened.page)
     expect(seen).toMatchObject({ requests: 1, isHeld: false, isPressed: false })
-    expect(toldRs59(seen), `RS-59 is told; the Notification Area reads: ${seen.notices}`).toBe(true)
+    expect(toldRs59(seen), `RS-59 is told; the Notification Area reads: ${seen.notifications}`).toBe(true)
   } finally {
     await opened.close()
   }

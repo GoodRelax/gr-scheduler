@@ -128,3 +128,18 @@ describe('IMPS-830 with no start date: the box stands on the day an undated Task
     expect(commentStored(built.loop).leaderTarget).toEqual(freePoint(UNREADABLE, groupOf(FREE_UID), 50))
   })
 })
+
+// Spec: SCN-32, IMPS-830
+describe('SCN-32: the author can grab a comment box whose date-time cannot be read', () => {
+  it('a pull on the body of the box moves only the box, and the unreadable date-time is kept as held', () => {
+    const built = staged(START_DATE)
+    const tasksBefore = built.loop.document().scheduleData.tasks
+    const body = commentDrawn(built.loop)!.body
+    const from = { x: body.x + body.width / 2, y: body.y + body.height / 2 }
+    const pull = { dx: 30, dy: 10 }
+    built.drag(from.x, from.y, from.x + pull.dx, from.y + pull.dy)
+    expect(commentStored(built.loop).bodyOffsetPx).toEqual({ dx: 60 + pull.dx, dy: 40 + pull.dy })
+    expect(commentStored(built.loop).leaderTarget).toEqual(freePoint(UNREADABLE, groupOf(FREE_UID), 50))
+    expect(built.loop.document().scheduleData.tasks, 'no task moved').toEqual(tasksBefore)
+  })
+})

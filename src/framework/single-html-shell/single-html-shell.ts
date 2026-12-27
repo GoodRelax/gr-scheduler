@@ -58,8 +58,8 @@ import {
 import { readLocalMoment, readSystemStandardTimeZone } from './clock-readers'
 import {
   noWorkingWeekdayReason,
-  noticeCountsOfImportRefusals,
-  type StartupNoticeReason,
+  notificationCountsOfImportRefusals,
+  type StartupNotificationReason,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import { hasNoWorkingWeekday } from '../../use-case/validate-imported-document/validate-imported-document'
 import { convertedAsOpened } from './document-open-flow'
@@ -344,17 +344,17 @@ type StartupRow = ReturnType<typeof chooseStartupDocument>['row']
 
 type EmbeddedCandidate = StartupCandidates['embedded']
 
-type StartupNoticeCode = ReturnType<typeof chooseStartupDocument>['notices'][number]['code']
+type StartupNotificationCode = ReturnType<typeof chooseStartupDocument>['notifications'][number]['code']
 
-const STARTUP_NOTICE_REASON: Readonly<Record<StartupNoticeCode, StartupNoticeReason>> = {
+const STARTUP_NOTIFICATION_REASON: Readonly<Record<StartupNotificationCode, StartupNotificationReason>> = {
   embeddedUnreadable: 'RS-25',
   embeddedEntryCountNotOne: 'RS-67',
   handedUnreadable: 'RS-26',
 }
 
-const NEWER_FORMAT_OPENED_REASON: StartupNoticeReason = 'RS-63'
+const NEWER_FORMAT_OPENED_REASON: StartupNotificationReason = 'RS-63'
 
-const NEWER_FORMAT_REFUSED_REASON: StartupNoticeReason = 'RS-64'
+const NEWER_FORMAT_REFUSED_REASON: StartupNotificationReason = 'RS-64'
 
 interface StartupReadings {
   readonly clampedCount: number
@@ -368,9 +368,9 @@ const NOTHING_READ: StartupReadings = {
   clampedCount: 0, recountedCount: 0, isNewerFormat: false, isRefusedAsNewer: false, converted: { count: 0, told: null },
 }
 
-const PERCENT_COMPLETE_RECOUNTED_REASON: StartupNoticeReason = 'RS-52'
+const PERCENT_COMPLETE_RECOUNTED_REASON: StartupNotificationReason = 'RS-52'
 
-const OFFSET_DATES_CONVERTED_REASON: StartupNoticeReason = 'RS-112'
+const OFFSET_DATES_CONVERTED_REASON: StartupNotificationReason = 'RS-112'
 
 // Spec: FR-360, IMPS-2019
 /** @purity pure */
@@ -387,15 +387,15 @@ function startupReadingsOf(read: ReturnType<typeof documentFromJson>): StartupRe
 
 // Spec: IMPS-1007, IMPS-1071
 /** @purity pure */
-function startupNoticeReasonOf(code: StartupNoticeCode, isRefusedAsNewer: boolean): StartupNoticeReason {
-  return code === 'embeddedUnreadable' && isRefusedAsNewer ? NEWER_FORMAT_REFUSED_REASON : STARTUP_NOTICE_REASON[code]
+function startupNotificationReasonOf(code: StartupNotificationCode, isRefusedAsNewer: boolean): StartupNotificationReason {
+  return code === 'embeddedUnreadable' && isRefusedAsNewer ? NEWER_FORMAT_REFUSED_REASON : STARTUP_NOTIFICATION_REASON[code]
 }
 
 // Spec: BT-1, FR-088, FR-067
 /** @purity semi-pure-mutable */
 function embeddedStartupDocument(): StartupReadings & {
   readonly candidate: EmbeddedCandidate
-  readonly refusal: StartupNoticeReason | null
+  readonly refusal: StartupNotificationReason | null
 } {
   const read = documentFromEmbeddedHtml(
     deliveredAppShellHtml ?? '',
@@ -591,25 +591,25 @@ function pageWritersOf(readLoop: () => FrameLoop | null, readThemeDocument: () =
 }
 
 /** @purity non-pure */
-function raiseStartupNotices(running: FrameLoop, chosen: ReturnType<typeof chooseStartupDocument>, embedded: ReturnType<typeof embeddedStartupDocument>): void {
-  for (const notice of chosen.notices) {
-    running.raiseStartupNotice(startupNoticeReasonOf(notice.code, embedded.isRefusedAsNewer))
+function raiseStartupNotifications(running: FrameLoop, chosen: ReturnType<typeof chooseStartupDocument>, embedded: ReturnType<typeof embeddedStartupDocument>): void {
+  for (const notification of chosen.notifications) {
+    running.raiseStartupNotification(startupNotificationReasonOf(notification.code, embedded.isRefusedAsNewer))
   }
-  for (const [row, count] of noticeCountsOfImportRefusals(chosen.embeddedRefusals)) {
-    running.raiseStartupNotice(row, count > 1 ? count : null)
+  for (const [row, count] of notificationCountsOfImportRefusals(chosen.embeddedRefusals)) {
+    running.raiseStartupNotification(row, count > 1 ? count : null)
   }
-  if (embedded.refusal !== null) running.raiseStartupNotice(embedded.refusal)
+  if (embedded.refusal !== null) running.raiseStartupNotification(embedded.refusal)
   if (chosen.row === 'BT-1' && embedded.clampedCount > 0) {
-    running.raiseStartupNotice('RS-51', embedded.clampedCount)
+    running.raiseStartupNotification('RS-51', embedded.clampedCount)
   }
   // Why: told as opening a file tells it, with the Tasks whose value moved (FR-012, JDG-1196, DFC-1816).
   if (chosen.row === 'BT-1' && embedded.recountedCount > 0) {
-    running.raiseStartupNotice(PERCENT_COMPLETE_RECOUNTED_REASON, embedded.recountedCount)
+    running.raiseStartupNotification(PERCENT_COMPLETE_RECOUNTED_REASON, embedded.recountedCount)
   }
   // Why: a newer embedded document with an unread column was refused at decoding and told RS-64 above (FR-360).
-  if (chosen.row === 'BT-1' && embedded.isNewerFormat) running.raiseStartupNotice(NEWER_FORMAT_OPENED_REASON)
+  if (chosen.row === 'BT-1' && embedded.isNewerFormat) running.raiseStartupNotification(NEWER_FORMAT_OPENED_REASON)
   const { count, told } = embedded.converted
-  if (chosen.row === 'BT-1' && told !== null) running.raiseStartupNotice(OFFSET_DATES_CONVERTED_REASON, count, told)
+  if (chosen.row === 'BT-1' && told !== null) running.raiseStartupNotification(OFFSET_DATES_CONVERTED_REASON, count, told)
 }
 
 type OpeningSize = { readonly width: number; readonly height: number }
@@ -765,7 +765,7 @@ function boot(): void {
   // Trap: run the frame, not resize(): a scheduled animation frame lands late and draws against the unmeasured header.
   loop.settleFirstFrameEnvironment(nowEnvironment())
 
-  raiseStartupNotices(running, chosen, embedded)
+  raiseStartupNotifications(running, chosen, embedded)
 
   publishAgentApiWhileEnabled(running, GREATEST_KNOWN_SCHEMA_VERSION)
 

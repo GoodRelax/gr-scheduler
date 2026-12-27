@@ -259,7 +259,7 @@ function stage(options: { readonly withHost?: boolean; readonly language?: Displ
               taskGroupId: null,
               resourceUid: null,
               dividerPanel: null,
-              noticeDismissKey: null,
+              notificationDismissKey: null,
             }
     },
     send: (input) => {
@@ -321,7 +321,7 @@ describe('the bench -- a press on the App Header reaches the entry it is aimed a
     const built = stage()
     expect(built.view().frame.isFullScreen).toBe(false)
     expect(entryOf(built.view(), FULL_SCREEN_ENTRY).isPressed).toBe(false)
-    expect(built.view().notices).toEqual([])
+    expect(built.view().notifications).toEqual([])
     expect(built.browser.requests).toEqual([])
     expect(built.browser.exits).toEqual([])
   })
@@ -437,37 +437,37 @@ describe(`FR-071 (MUST) / FT-6 -- ${FR_071_S_99F_ON_CHANGE}`, () => {
     built.tellFullScreen(true)
     built.runFrames()
     expect(built.view().frame.isFullScreen).toBe(true)
-    expect(built.view().notices, 'an accepted ask tells nothing').toEqual([])
+    expect(built.view().notifications, 'an accepted ask tells nothing').toEqual([])
   })
 })
 
 describe(`FR-071 (MUST) -- ${FR_071_RS_59}`, () => {
   // Spec: IMPS-817
-  it('the browser refuses IC-11: one RS-59 notice with its NT-3a words, and S-99f unchanged', async () => {
+  it('the browser refuses IC-11: one RS-59 notification with its NT-3a words, and S-99f unchanged', async () => {
     const built = stage()
     built.browser.refuses = true
     pressFullScreenEntry(built)
     await settle()
     built.runFrames()
     const words = reasonWords(REFUSED_REASON)
-    const notices = built.view().notices
-    expect(notices, FR_071_RS_59).toHaveLength(1)
-    expect(notices[0]?.text, FR_071_RS_59).toBe(words.text.ja)
-    expect(notices[0]?.manner).toBe('NT-3a')
-    expect(notices[0]?.nextSteps ?? []).toContain(words.nextStep?.ja)
+    const notifications = built.view().notifications
+    expect(notifications, FR_071_RS_59).toHaveLength(1)
+    expect(notifications[0]?.text, FR_071_RS_59).toBe(words.text.ja)
+    expect(notifications[0]?.manner).toBe('NT-3a')
+    expect(notifications[0]?.nextSteps ?? []).toContain(words.nextStep?.ja)
     expect(built.view().frame.isFullScreen, FR_071_NOT_ON_ASKING).toBe(false)
     expect(entryOf(built.view(), FULL_SCREEN_ENTRY).isPressed, FR_071_NOT_ON_ASKING).toBe(false)
   })
 
-  it('the browser refuses F11: one RS-59 notice, in the language the screen is in', async () => {
+  it('the browser refuses F11: one RS-59 notification, in the language the screen is in', async () => {
     const built = stage({ language: 'en' })
     built.browser.refuses = true
     built.send(key('F11'))
     await settle()
     built.runFrames()
-    const notices = built.view().notices
-    expect(notices, FR_071_RS_59).toHaveLength(1)
-    expect(notices[0]?.text, FR_071_RS_59).toBe(reasonWords(REFUSED_REASON).text.en)
+    const notifications = built.view().notifications
+    expect(notifications, FR_071_RS_59).toHaveLength(1)
+    expect(notifications[0]?.text, FR_071_RS_59).toBe(reasonWords(REFUSED_REASON).text.en)
     expect(built.view().frame.isFullScreen).toBe(false)
   })
 
@@ -476,9 +476,9 @@ describe(`FR-071 (MUST) -- ${FR_071_RS_59}`, () => {
     pressFullScreenEntry(built)
     await settle()
     built.runFrames()
-    const notices = built.view().notices
-    expect(notices, FR_071_RS_59).toHaveLength(1)
-    expect(notices[0]?.text, FR_071_RS_59).toBe(reasonWords(REFUSED_REASON).text.ja)
+    const notifications = built.view().notifications
+    expect(notifications, FR_071_RS_59).toHaveLength(1)
+    expect(notifications[0]?.text, FR_071_RS_59).toBe(reasonWords(REFUSED_REASON).text.ja)
     expect(built.view().frame.isFullScreen, FR_071_NOT_ON_ASKING).toBe(false)
     expect(entryOf(built.view(), FULL_SCREEN_ENTRY).isPressed, FR_071_NOT_ON_ASKING).toBe(false)
   })
@@ -489,7 +489,7 @@ describe(`FR-071 (MUST) -- ${FR_071_RS_59}`, () => {
     built.send(key('F11'))
     await settle()
     built.runFrames()
-    expect(built.view().notices.map((one) => one.text), FR_071_RS_59).toEqual([
+    expect(built.view().notifications.map((one) => one.text), FR_071_RS_59).toEqual([
       reasonWords(REFUSED_REASON).text.ja,
     ])
     expect(built.view().frame.isFullScreen).toBe(false)
@@ -501,6 +501,6 @@ describe(`FR-071 (MUST) -- ${FR_071_RS_59}`, () => {
     await settle()
     built.runFrames()
     expect(built.browser.requests, 'premise: the browser was asked').toHaveLength(1)
-    expect(built.view().notices).toEqual([])
+    expect(built.view().notifications).toEqual([])
   })
 })

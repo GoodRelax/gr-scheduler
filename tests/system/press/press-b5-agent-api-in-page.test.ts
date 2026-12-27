@@ -298,7 +298,7 @@ test.describe('B5 in-page Agent API on the template document', () => {
   })
 
   // Spec: AM-8, OP-3, OP-16, FR-022, IMPS-905, AG-12, AV-15, U-56, U-61
-  test('DFC-614: importDocument from the Agent API asks the three choices, and merge raises the Difference Review', async () => {
+  test('DFC-614: importDocument from the Agent API asks the three choices, and merge raises the Difference Review Dialog', async () => {
     const exported = (await call(page, 'importDocument', { grsJsonText: String(((await call(page, 'exportJson')) as Outcome).exportedContent) }).then(
       (v) => v,
       (e) => ({ isAccepted: false, refusal: { reason: String(e) } }),
@@ -309,11 +309,11 @@ test.describe('B5 in-page Agent API on the template document', () => {
     for (const choice of ['IC-71', 'IC-72', 'IC-73']) await expect(page.locator('[data-role="Open As Dialog"] [data-icon="' + choice + '"]')).toHaveCount(1)
     const stamp = await readStamp(page)
     await page.click('[data-role="Open As Dialog"] [data-icon="IC-72"]')
-    await page.waitForSelector('[data-role="Difference Review"]')
-    for (const choice of ['IC-95', 'IC-96', 'IC-97']) await expect(page.locator('[data-role="Difference Review"] [data-icon="' + choice + '"]')).toHaveCount(1)
-    await page.click('[data-role="Difference Review"] [data-icon="IC-97"]')
+    await page.waitForSelector('[data-role="Difference Review Dialog"]')
+    for (const choice of ['IC-95', 'IC-96', 'IC-97']) await expect(page.locator('[data-role="Difference Review Dialog"] [data-icon="' + choice + '"]')).toHaveCount(1)
+    await page.click('[data-role="Difference Review Dialog"] [data-icon="IC-97"]')
     await settle(page)
-    await expect(page.locator('[data-role="Difference Review"]')).toHaveCount(0)
+    await expect(page.locator('[data-role="Difference Review Dialog"]')).toHaveCount(0)
     expect(await readStamp(page), 'MM-4 returns to the state before the import').toEqual(stamp)
   })
 

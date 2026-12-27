@@ -1,4 +1,4 @@
-// CR-712 wave 2 spec-only cases: a report row raised inside one reading reaches U-62 as a count, not as a notice.
+// CR-712 wave 2 spec-only cases: a report row raised inside one reading reaches U-62 as a count, not as a notification.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
@@ -22,7 +22,7 @@ const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 
 // Spec: IMPS-1133
 const FR_076_REPORT_ROWS_GO_TO_U_62 =
   '表示の仕方が「`U-62` に並べる」の理由が 1 回のインポート（開く・開き直す・合流させる・重ねる、起動時に渡された文書を読む 表 T-024a の `OP-14` を含む）の中で上がったとき、`GRS` は理由を通知の欄に立てないこと。`GRS` がインポートを文書に反映したとき、`GRS` はインポートの中で上がった「`U-62` に並べる」の理由を `_assets/tbl-glossary.md` の `U-62` に 1 行として並べること。'
-const FR_076_OUTSIDE_A_READING_IT_IS_A_NOTICE =
+const FR_076_OUTSIDE_A_READING_IT_IS_A_NOTIFICATION =
   '表示の仕方が「`U-62` に並べる」の理由がインポートの外で上がったとき、`GRS` は「出す」と同じ 1 枚の通知を立てること（例: カレンダーを変えて完了率を数え直したとき（`RS-52`、`FR-012`））。'
 const U_62_WHAT_IT_IS = '1 回のインポート（開く・開き直す・合流させる・重ねる・起動時に渡された文書を読む）の結果を、理由ごとに並べて告げる面。'
 const U_62_A_COUNT_ROW =
@@ -40,7 +40,7 @@ interface ReasonEntry {
   readonly scene: { readonly ja: string }
 }
 
-const ROSTER = JSON.parse(readRepoFile(join(SPEC, '_source', 'notice-reasons.json'), 'utf8')) as {
+const ROSTER = JSON.parse(readRepoFile(join(SPEC, '_source', 'notification-reasons.json'), 'utf8')) as {
   readonly reasons: readonly ReasonEntry[]
 }
 
@@ -114,9 +114,9 @@ function isEmptyHeld(held: unknown): boolean {
 }
 
 describe('FR-076, U-62, MG-14, RS-51 and EP-22 read as CR-712 E-05 wrote them', () => {
-  it('FR-076 sends a report row to U-62 inside one reading, and to a notice outside it', () => {
+  it('FR-076 sends a report row to U-62 inside one reading, and to a notification outside it', () => {
     expect(REQUIREMENTS).toContain(FR_076_REPORT_ROWS_GO_TO_U_62)
-    expect(REQUIREMENTS).toContain(FR_076_OUTSIDE_A_READING_IT_IS_A_NOTICE)
+    expect(REQUIREMENTS).toContain(FR_076_OUTSIDE_A_READING_IT_IS_A_NOTIFICATION)
   })
 
   it('U-62 is the result of one reading, a count on one line, names under their words, once, never a zero', () => {

@@ -142,11 +142,11 @@ export interface TaskPlacement {
   // Trap: not actualX + actualWidth: a milestone's figure is centered on a zero-width span.
   readonly actualReach: number | null
   readonly dummyReach: number | null
-  // Trap: an unset (null) fade reads 0 here; a chevron end tells unset from 0 only by isFadeInUnset / isFadeOutUnset.
-  readonly fadeInPx: number
-  readonly fadeOutPx: number
-  readonly isFadeInUnset: boolean
-  readonly isFadeOutUnset: boolean
+  // Trap: an unset (null) slope reads 0 here; a chevron end tells unset from 0 only by isStartSlopeUnset / isFinishSlopeUnset.
+  readonly startSlopePx: number
+  readonly finishSlopePx: number
+  readonly isStartSlopeUnset: boolean
+  readonly isFinishSlopeUnset: boolean
   // Trap: the marker the Stack Tier packing reads, whatever is shown; the drawn one follows RF-1 and reads the toggles itself.
   readonly markerAnchorX: number | null
   readonly labelPlacement: LabelPlacement
@@ -366,40 +366,40 @@ function verticalGapOf(settings: DrawnSettings): number {
 }
 
 // Spec: FD-6, IV-12, RV-6
-// Why: the fades share the days from start to finish, not the finish day the bar also covers, so FD-6 clips where IV-12 refuses.
+// Why: the slopes share the days from start to finish, not the finish day the bar also covers, so FD-6 clips where IV-12 refuses.
 /** @purity pure */
-function fadeRoomOf(span: number, pxPerDay: number, settings: DrawnSettings): number {
+function slopeRoomOf(span: number, pxPerDay: number, settings: DrawnSettings): number {
   return Math.max(span - pxPerDay, settings.minShapeWidthPx)
 }
 
 // Spec: FD-5, FD-6, FD-6b
 /** @purity pure */
-function clampedFade(task: Task, kind: ShapeKind, span: number, pxPerDay: number): {
-  readonly fadeIn: number
-  readonly fadeOut: number
+function clampedSlope(task: Task, kind: ShapeKind, span: number, pxPerDay: number): {
+  readonly startSlope: number
+  readonly finishSlope: number
 } {
-  if (kind !== 'rectangle' && kind !== 'chevron') return { fadeIn: 0, fadeOut: 0 }
+  if (kind !== 'rectangle' && kind !== 'chevron') return { startSlope: 0, finishSlope: 0 }
   const asPixels = (days: number | undefined): number => Math.max(0, (days ?? 0) * pxPerDay)
   const rawIn = asPixels(task.grs.startSlopeCalendarDays)
   const rawOut = asPixels(task.grs.finishSlopeCalendarDays)
-  if (rawIn + rawOut <= span) return { fadeIn: rawIn, fadeOut: rawOut }
+  if (rawIn + rawOut <= span) return { startSlope: rawIn, finishSlope: rawOut }
   if (kind === 'chevron') {
     const ratio = span / (rawIn + rawOut)
-    return { fadeIn: rawIn * ratio, fadeOut: rawOut * ratio }
+    return { startSlope: rawIn * ratio, finishSlope: rawOut * ratio }
   }
-  const fadeIn = Math.min(rawIn, span)
-  return { fadeIn, fadeOut: Math.min(rawOut, span - fadeIn) }
+  const startSlope = Math.min(rawIn, span)
+  return { startSlope, finishSlope: Math.min(rawOut, span - startSlope) }
 }
 
 // Spec: FD-4, FD-5, FD-6a
 /** @purity pure */
-function placedFadeOf(task: Task, fade: { readonly fadeIn: number; readonly fadeOut: number }):
-  Pick<TaskPlacement, 'fadeInPx' | 'fadeOutPx' | 'isFadeInUnset' | 'isFadeOutUnset'> {
+function placedSlopeOf(task: Task, slope: { readonly startSlope: number; readonly finishSlope: number }):
+  Pick<TaskPlacement, 'startSlopePx' | 'finishSlopePx' | 'isStartSlopeUnset' | 'isFinishSlopeUnset'> {
   return {
-    fadeInPx: fade.fadeIn,
-    fadeOutPx: fade.fadeOut,
-    isFadeInUnset: task.grs.startSlopeCalendarDays === undefined,
-    isFadeOutUnset: task.grs.finishSlopeCalendarDays === undefined,
+    startSlopePx: slope.startSlope,
+    finishSlopePx: slope.finishSlope,
+    isStartSlopeUnset: task.grs.startSlopeCalendarDays === undefined,
+    isFinishSlopeUnset: task.grs.finishSlopeCalendarDays === undefined,
   }
 }
 
@@ -722,15 +722,15 @@ export function documentLayoutOf(
       const named = nameLabelOf(task, reader, isYearShownInDates, settings)
       const font = labelFontSize(kind, settings)
       const text = nameLabelWidthOf(named, font, settings)
-      const fade = clampedFade(task, kind, fadeRoomOf(span, pxPerDay, settings), pxPerDay)
+      const slope = clampedSlope(task, kind, slopeRoomOf(span, pxPerDay, settings), pxPerDay)
       const actual = actualSpanOf(task, reader, originSerial, pxPerDay, originX)
       const actualReach = actual === null ? null : actualReachOf(kind, actual, settings)
       const markerDiameter = markerDiameterOf(kind, font, settings)
       const dummyBand = dummyBandOf(kind, { x, width }, markerDiameter, { pxPerDay, isTimeOfDayVisible: reader.isTimeOfDayVisible })
       const dummyReach = actualReach !== null || from === null ? null : dummyReachOf(kind, dummyBand, settings)
       const planRight = x + width
-      const heldReference = labelReferenceOf(kind, { x, width }, fade, actual ?? dummyBand, settings)
-      const planOnlyReference = labelReferenceOf(kind, { x, width }, fade, null, settings)
+      const heldReference = labelReferenceOf(kind, { x, width }, slope, actual ?? dummyBand, settings)
+      const planOnlyReference = labelReferenceOf(kind, { x, width }, slope, null, settings)
       const drawnReference = isActualShown ? heldReference : planOnlyReference
       const referenceEnd = drawnReference.x + drawnReference.width
       const laid = nameLabelLayoutOf(task, kind, drawnReference, referenceEnd, text, markerDiameter, settings,
@@ -753,7 +753,7 @@ export function documentLayoutOf(
       // Why: OC-8 is never counted: the late count is shown only in the EZ-6 tip (TL-12), never drawn.
       const occupied = occupiedSpanOf(labeled, spread, deadlineX, markerDiameter)
       return { task, kind, glyph, oneDay, outline, x, width, named, font, placement, actual, labelX,
-               actualReach, dummyReach, fade, outsideLabel, outsideLabelWidth,
+               actualReach, dummyReach, slope, outsideLabel, outsideLabelWidth,
                occupiedX0: occupied.x0, occupiedX1: occupied.x1, markerAnchorX, text, deadlineX }
     })
 
@@ -804,7 +804,7 @@ export function documentLayoutOf(
         x: item.x,
         width: item.width,
         isPlanOnOneDay: item.oneDay,
-        ...placedFadeOf(item.task, item.fade),
+        ...placedSlopeOf(item.task, item.slope),
         y: tops[stackTier]! + drawnEdgeOverhangOf(item.kind, item.outline) + labelLiftOf(item.kind, settings),
         outlineWidth: item.outline,
         height: shapeHeightOf(item.kind, settings),

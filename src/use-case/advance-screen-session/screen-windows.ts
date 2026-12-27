@@ -10,9 +10,9 @@ import type { TablePartsFor } from '../step-by-table/step-by-table'
 // Why: the events whose parts this file holds; the type of the parts reads them.
 export const SCREEN_WINDOWS_TABLE_EVENTS = [
   'searchEntryPressed',
-  'searchPanelMinimizeToggled',
-  'searchPanelMaximizeToggled',
-  'searchPanelClosePressed',
+  'searchWindowMinimizeToggled',
+  'searchWindowMaximizeToggled',
+  'searchWindowClosePressed',
   'searchHitJumped',
   'helpEntryPressed',
   'helpMinimizeToggled',

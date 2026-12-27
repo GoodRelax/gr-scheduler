@@ -249,7 +249,7 @@ export function stage(scene: Scene): Stage {
     loop,
     send,
     press: (entry) => {
-      aimed = { part: surfaceOfEntrance(entry), entry, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, noticeDismissKey: null } as unknown as ScreenPart
+      aimed = { part: surfaceOfEntrance(entry), entry, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, notificationDismissKey: null } as unknown as ScreenPart
       send(pointer('down', { x: 600, y: 20 }))
       send(pointer('up', { x: 600, y: 20 }))
       aimed = null
@@ -382,7 +382,7 @@ export function settingsPanel(document: Document): PropertiesPanel {
     selectedTaskGroupIds: [],
     selectedResourceUids: [],
     propertiesShowing: 'documentSettings',
-    notices: [],
+    notifications: [],
     confirmation: null,
     taskGroupBoxes: [],
     scrollExtent: { contentWidth: 0, contentHeight: 0, visibleHeight: 0 },
@@ -415,7 +415,7 @@ const readingsAt = (at: Point | null): ScreenViewReadings =>
     themeHue: 214,
     selectedTaskGroupIds: [],
     selectedResourceUids: [],
-    notices: [],
+    notifications: [],
     confirmation: null,
     taskGroupBoxes: [],
     scrollExtent: { contentWidth: 0, contentHeight: 0, visibleHeight: 0 },

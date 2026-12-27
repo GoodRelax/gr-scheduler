@@ -191,7 +191,7 @@ export interface TaskGeometry {
   readonly marker: MarkerGeometry | null
   readonly resume: ResumeGeometry | null
   readonly dummies: readonly DummyGeometry[]
-  readonly fadeHandles: readonly Point[]
+  readonly slopeHandles: readonly Point[]
   readonly label: ScreenRect | null
   readonly assigneeLabel: ScreenRect | null
   // Why: FR-009 / RT-4a; optional, read as true when absent: a hand-built geometry may not say.
@@ -737,14 +737,14 @@ function barYsOf(bar: BarGeometry | null): readonly number[] {
 }
 
 // Spec: IMPS-2078, FR-104
-// Why: the shapes T-266's grab margins stand on (plan, actual, dummy, marker, resume mark) and the fade handles on them.
+// Why: the shapes T-266's grab margins stand on (plan, actual, dummy, marker, resume mark) and the slope handles on them.
 /** @purity pure */
 function taskSpanOf(task: TaskGeometry, at: number): TaskSpanIndex['spans'][number] | null {
   const marker = task.marker
   const ink = task.dummies[0]?.ink ?? null
   const resume = task.resume?.box ?? null
   const ys = [
-    ...barYsOf(task.plan), ...barYsOf(task.actual), ...task.fadeHandles.map((one) => one.y),
+    ...barYsOf(task.plan), ...barYsOf(task.actual), ...task.slopeHandles.map((one) => one.y),
     ...(marker === null ? [] : [marker.center.y - marker.radius, marker.center.y + marker.radius]),
     ...(ink === null ? [] : [ink.y, ink.y + ink.height]), ...(resume === null ? [] : [resume.y, resume.y + resume.height]),
   ]
@@ -829,7 +829,7 @@ function movedTaskGeometry(task: TaskGeometry, x: number, y: number): TaskGeomet
     dummies: task.dummies.map((dummy) => ({
       ...dummy, at: movedPoint(dummy.at, x, y), ink: movedRect(dummy.ink, x, y), ...(dummy.figure === undefined ? {} : { figure: movedBar(dummy.figure, x, y) }),
     })),
-    fadeHandles: movedPathBy(task.fadeHandles, x, y),
+    slopeHandles: movedPathBy(task.slopeHandles, x, y),
     label: movedRect(task.label, x, y),
     assigneeLabel: movedRect(task.assigneeLabel, x, y),
     ...(task.labelPull === undefined ? {} : { labelPull: movedLabelPull(task.labelPull, x, y) }),

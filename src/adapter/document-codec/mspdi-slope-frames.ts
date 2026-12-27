@@ -24,7 +24,7 @@ import {
 import customFields from './mspdi-custom-fields.json'
 import type { XmlElement } from './mspdi-xml'
 
-export type FadeColumn = 'startSlopeCalendarDays' | 'finishSlopeCalendarDays'
+export type SlopeColumn = 'startSlopeCalendarDays' | 'finishSlopeCalendarDays'
 
 interface CustomFieldFrame {
   readonly name: string
@@ -42,14 +42,14 @@ const DEFINITIONS = 'ExtendedAttributes'
 const VALUE = 'ExtendedAttribute'
 
 /** @purity pure */
-function fadeColumnOf(prefers: string): FadeColumn | null {
+function slopeColumnOf(prefers: string): SlopeColumn | null {
   if (prefers === 'startSlopeCalendarDays') return 'startSlopeCalendarDays'
   if (prefers === 'finishSlopeCalendarDays') return 'finishSlopeCalendarDays'
   return null
 }
 
 /** @purity pure */
-function aliasOfColumn(column: FadeColumn): string {
+function aliasOfColumn(column: SlopeColumn): string {
   return CUSTOM_FIELD_FRAMES.find((frame) => frame.prefers === column)?.alias ?? ''
 }
 
@@ -80,15 +80,15 @@ function carriedDefinitions(projectPassthrough: Passthrough | undefined): readon
 
 // Why: matched by Alias, not FieldID alone, or the partner's own value in the frame would read as days.
 /** @purity pure */
-export function fadeColumnsByFieldId(root: XmlElement): ReadonlyMap<number, FadeColumn> {
-  const claimed = new Map<number, FadeColumn>()
+export function slopeColumnsByFieldId(root: XmlElement): ReadonlyMap<number, SlopeColumn> {
+  const claimed = new Map<number, SlopeColumn>()
   const collection = childOf(root, DEFINITIONS)
   if (collection === null) return claimed
-  const columnOfAlias = new Map<string, FadeColumn>()
+  const columnOfAlias = new Map<string, SlopeColumn>()
   const knownFieldIds = new Set<number>()
   for (const frame of CUSTOM_FIELD_FRAMES) {
     knownFieldIds.add(frame.fieldId)
-    const column = fadeColumnOf(frame.prefers)
+    const column = slopeColumnOf(frame.prefers)
     if (column === null || !isAliasUsable(frame.alias)) continue
     columnOfAlias.set(frame.alias, column)
   }
@@ -103,7 +103,7 @@ export function fadeColumnsByFieldId(root: XmlElement): ReadonlyMap<number, Fade
   return claimed
 }
 
-export interface FadeReading {
+export interface SlopeReading {
   readonly startSlopeCalendarDays?: number
   readonly finishSlopeCalendarDays?: number
   readonly passthrough?: Passthrough
@@ -113,7 +113,7 @@ const ROSTER_FIELD_IDS: ReadonlySet<number> = new Set(CUSTOM_FIELD_FRAMES.map((f
 
 // Spec: EX-16
 /** @purity pure */
-function isFadeMark(held: HeldValues): boolean {
+function isSlopeMark(held: HeldValues): boolean {
   const keys = Object.keys(held)
   const fieldId = wholeNumberOf(fieldOf(held, 'FieldID'))
   return keys.length === 1 && fieldId !== null && ROSTER_FIELD_IDS.has(fieldId)
@@ -131,17 +131,17 @@ function withValues(passthrough: Passthrough, values: readonly MspdiValue[]): Pa
 // Spec: EX-6, EX-16
 // Why: a claimed value leaves the passthrough, or the writer writes it twice; its mark keeps its place.
 /** @purity pure */
-export function fadeOfPassthrough(
+export function slopeOfPassthrough(
   passthrough: Passthrough | undefined,
-  fadeColumns: ReadonlyMap<number, FadeColumn>,
-): FadeReading {
+  slopeColumns: ReadonlyMap<number, SlopeColumn>,
+): SlopeReading {
   const values = passthrough?.[VALUE]
-  if (passthrough === undefined || values === undefined || fadeColumns.size === 0) return { ...(passthrough === undefined ? {} : { passthrough }) }
-  const found: { -readonly [K in FadeColumn]?: number } = {}
+  if (passthrough === undefined || values === undefined || slopeColumns.size === 0) return { ...(passthrough === undefined ? {} : { passthrough }) }
+  const found: { -readonly [K in SlopeColumn]?: number } = {}
   const kept = (Array.isArray(values) ? values : [values]).map(/** @purity non-pure */ (one: MspdiValue): MspdiValue => {
     if (!isHeldValues(one)) return one
     const fieldId = wholeNumberOf(fieldOf(one, 'FieldID'))
-    const column = fieldId === null ? undefined : fadeColumns.get(fieldId)
+    const column = fieldId === null ? undefined : slopeColumns.get(fieldId)
     const days = column === undefined ? null : wholeNumberOf(fieldOf(one, 'Value'))
     if (column === undefined || days === null || days < 0) return one
     found[column] = days
@@ -152,14 +152,14 @@ export function fadeOfPassthrough(
 }
 
 export interface ClaimedFrame {
-  readonly column: FadeColumn
+  readonly column: SlopeColumn
   readonly fieldId: number
   readonly alias: string
 }
 
 /** @purity pure */
-function columnsInUse(scheduleData: ScheduleData): ReadonlySet<FadeColumn> {
-  const inUse = new Set<FadeColumn>()
+function columnsInUse(scheduleData: ScheduleData): ReadonlySet<SlopeColumn> {
+  const inUse = new Set<SlopeColumn>()
   for (const task of scheduleData.tasks ?? []) {
     if (task.grs.startSlopeCalendarDays !== undefined) inUse.add('startSlopeCalendarDays')
     if (task.grs.finishSlopeCalendarDays !== undefined) inUse.add('finishSlopeCalendarDays')
@@ -175,7 +175,7 @@ export function claimedFrames(scheduleData: ScheduleData, run: ExportRun): reado
   const spokenFor = aliasesOfDefinitions(scheduleData.project?.grs?.passthrough)
   const claimed: ClaimedFrame[] = []
   for (const preferred of CUSTOM_FIELD_FRAMES) {
-    const column = fadeColumnOf(preferred.prefers)
+    const column = slopeColumnOf(preferred.prefers)
     if (column === null || !inUse.has(column)) continue
     const alias = aliasOfColumn(column)
     if (!isAliasUsable(alias)) {
@@ -216,18 +216,18 @@ function aliasesOfDefinitions(projectPassthrough: Passthrough | undefined): Read
   return aliases
 }
 
-export interface FadeDefinitions {
+export interface SlopeDefinitions {
   readonly passthrough: Passthrough | undefined
   readonly named: readonly PlacedChild[]
 }
 
 // Spec: EX-8
 /** @purity pure */
-export function writtenFadeDefinitions(
+export function writtenSlopeDefinitions(
   frames: readonly ClaimedFrame[],
   projectPassthrough: Passthrough | undefined,
-): FadeDefinitions {
-  const unchanged: FadeDefinitions = { passthrough: projectPassthrough, named: [] }
+): SlopeDefinitions {
+  const unchanged: SlopeDefinitions = { passthrough: projectPassthrough, named: [] }
   const present = carriedDefinitions(projectPassthrough)
   const missing = frames.filter((claimed) => !present.some(
     (one) => wholeNumberOf(fieldOf(one, 'FieldID')) === claimed.fieldId && fieldOf(one, 'Alias') === claimed.alias,
@@ -255,7 +255,7 @@ function definitionOfFrame(claimed: ClaimedFrame): HeldValues {
   }
 }
 
-export interface WrittenFadeValues {
+export interface WrittenSlopeValues {
   readonly passthrough: Passthrough | undefined
   readonly appended: readonly PlacedChild[]
 }
@@ -273,13 +273,13 @@ function valueAtMark(task: Task, mark: HeldValues, frames: readonly ClaimedFrame
 
 // Spec: EX-16, EX-10
 /** @purity pure */
-export function writtenFadeValues(task: Task, frames: readonly ClaimedFrame[]): WrittenFadeValues {
+export function writtenSlopeValues(task: Task, frames: readonly ClaimedFrame[]): WrittenSlopeValues {
   const passthrough = task.grs.passthrough
   const values = passthrough?.[VALUE]
   const marked = new Set<string>()
   const kept: MspdiValue[] = []
   for (const one of values === undefined ? [] : Array.isArray(values) ? values : [values]) {
-    if (!isHeldValues(one) || !isFadeMark(one)) {
+    if (!isHeldValues(one) || !isSlopeMark(one)) {
       kept.push(one)
       continue
     }
@@ -291,12 +291,12 @@ export function writtenFadeValues(task: Task, frames: readonly ClaimedFrame[]): 
   const unmarked = frames.filter((claimed) => !marked.has(String(claimed.fieldId)))
   return {
     passthrough: passthrough === undefined ? undefined : withValues(passthrough, kept),
-    appended: appendedFadeValues(task, unmarked),
+    appended: appendedSlopeValues(task, unmarked),
   }
 }
 
 /** @purity pure */
-function appendedFadeValues(task: Task, frames: readonly ClaimedFrame[]): PlacedChild[] {
+function appendedSlopeValues(task: Task, frames: readonly ClaimedFrame[]): PlacedChild[] {
   const placed: PlacedChild[] = []
   for (const claimed of frames) {
     const days = task.grs[claimed.column]

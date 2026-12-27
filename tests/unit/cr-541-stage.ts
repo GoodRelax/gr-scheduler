@@ -8,7 +8,7 @@ import type {
   InputModifiers,
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type {
-  FieldEditNotice,
+  FieldEditNotification,
   ScreenPart,
   ScreenSurface,
   ScreenView,
@@ -144,7 +144,7 @@ export interface ShellBench {
   click(x: number, y: number, mods?: Partial<InputModifiers>): void
   press(part: string, entry: string | null, taskGroupId: string | null): void
   last(): ScreenView
-  notices(): readonly string[]
+  notifications(): readonly string[]
   groups(): any[]
   restore(): void
 }
@@ -167,16 +167,16 @@ export function shell(
   const views: ScreenView[] = []
   let part: ScreenPart | null = null
   // Spec: IF-9, T-292, T-016
-  // Why: an unsettled text entry is told to the shell as a begin notice (CR-500
+  // Why: an unsettled text entry is told to the shell as a begin notification (CR-500
   // wave B), kept as `editingField`; PR-1 is the row the name field names.
-  const pendingEdits: FieldEditNotice[] =
+  const pendingEdits: FieldEditNotification[] =
     options.unsettledText === true ? [{ kind: 'began', row: 'PR-1' }] : []
   const surface: ScreenSurface = {
     showScreenView: (view) => {
       views.push(view)
     },
     readFieldCommit: () => null,
-    readFieldEditNotices: () => pendingEdits.splice(0, pendingEdits.length),
+    readFieldEditNotifications: () => pendingEdits.splice(0, pendingEdits.length),
     readScreenPartAt: () => part,
   } as ScreenSurface
   const loop = frameLoop({ showBeneathPicture: () => undefined, showMarqueeOverlaySvg: () => undefined } as never, document as never, SCREEN, {
@@ -211,14 +211,14 @@ export function shell(
         taskGroupId: taskGroupId,
         resourceUid: null,
         dividerPanel: null,
-        noticeDismissKey: null,
+        notificationDismissKey: null,
       } as ScreenPart
       send(pointerOf('down', 80, 120))
       send(pointerOf('up', 80, 120))
       part = null
     },
     last,
-    notices: () => last().notices.map((one: any) => one.text),
+    notifications: () => last().notifications.map((one: any) => one.text),
     groups: () => (loop.document().scheduleData as any).taskGroups,
     restore: () => {
       if (realRaf === undefined) delete (globalThis as any).requestAnimationFrame

@@ -192,7 +192,7 @@ const readingsOf = (settings: DocumentSettings, taskGroupIds: readonly string[])
     themeHue: themeHueDegreesOf(settings),
     selectedTaskGroupIds: [...taskGroupIds],
     selectedResourceUids: [],
-    notices: [],
+    notifications: [],
     confirmation: null,
     taskGroupBoxes: [],
     scrollExtent: { contentWidth: 0, contentHeight: 0, visibleHeight: 0 },

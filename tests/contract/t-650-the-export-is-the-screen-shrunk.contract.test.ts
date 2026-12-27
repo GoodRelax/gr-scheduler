@@ -1,4 +1,4 @@
-// T-650 / T-076 / T-651: the export draws what the screen draws, leaves out the notices, the panel and the palette, and IO-6 keeps the watermark choice.
+// T-650 / T-076 / T-651: the export draws what the screen draws, leaves out the notifications, the panel and the palette, and IO-6 keeps the watermark choice.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -79,7 +79,7 @@ function bench(document: Document): Bench {
     aimed = null
     await settle(drain)
   }
-  const blank = { format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, noticeDismissKey: null }
+  const blank = { format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, notificationDismissKey: null }
   return {
     loop,
     rasterized,
@@ -168,14 +168,14 @@ describe('T-650 IMPS-958 / T-076 EP-16 -- what the export leaves out and leaves 
   })
 
   // Spec: EP-16
-  it('a standing notice is not drawn into the export and takes no room in it', async () => {
+  it('a standing notification is not drawn into the export and takes no room in it', async () => {
     const quiet = bench(scheduleOf())
     const told = bench(scheduleOf())
-    told.loop.raiseStartupNotice('RS-15')
+    told.loop.raiseStartupNotification('RS-15')
     await told.pressOn('Schedule Canvas', {})
-    expect(told.view().notices.length, 'premise: a notice stands').toBeGreaterThan(0)
+    expect(told.view().notifications.length, 'premise: a notification stands').toBeGreaterThan(0)
     const exported = wholeExportOf(told)
-    for (const notice of told.view().notices) expect(exported).not.toContain(notice.text)
+    for (const notification of told.view().notifications) expect(exported).not.toContain(notification.text)
     expect(exported).toBe(wholeExportOf(quiet))
   })
 })

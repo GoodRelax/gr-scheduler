@@ -2,8 +2,8 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { columnWidthPx, measuredWidthFloor, unmeasuredSizing } from '../../src/framework/dom-screen-surface/search-panel-drawing'
-import { searchPanelWithColumnWidth } from '../../src/adapter/screen-renderer/search-panel'
+import { columnWidthPx, measuredWidthFloor, unmeasuredSizing } from '../../src/framework/dom-screen-surface/search-window-drawing'
+import { searchWindowWithColumnWidth } from '../../src/adapter/screen-renderer/search-window'
 import {
   OPENED_REPORT,
   TASK_PANEL,
@@ -12,7 +12,7 @@ import {
   reportViewOf,
   viewOf,
   type Pane,
-  type SearchPanelSession,
+  type SearchWindowSession,
 } from './cr-721-stage'
 import { specTable, unbroken } from './spec-table'
 
@@ -58,8 +58,8 @@ describe('CR-721 the manuscript these cases are driven by', () => {
 })
 
 // Why: the pane holds the panel beside the table view; a case here changes only the panel.
-const withPanel = (patch: Partial<SearchPanelSession>): Pane => ({ ...TASK_PANEL, panel: { ...TASK_PANEL.panel, ...patch } })
-const withWidth = (column: string, width: number): Pane => ({ ...TASK_PANEL, panel: searchPanelWithColumnWidth(TASK_PANEL.panel, column, width) })
+const withPanel = (patch: Partial<SearchWindowSession>): Pane => ({ ...TASK_PANEL, panel: { ...TASK_PANEL.panel, ...patch } })
+const withWidth = (column: string, width: number): Pane => ({ ...TASK_PANEL, panel: searchWindowWithColumnWidth(TASK_PANEL.panel, column, width) })
 
 const MEASURED_TASK_COLUMNS = ['SQ-5', 'SQ-11', 'SQ-14', 'SQ-3', 'SQ-4', 'SQ-12', 'SQ-13']
 const MEASURED_REPORT_COLUMNS = ['DT-1', 'DT-3', 'DT-9', 'DT-5', 'DT-6', 'DT-10']

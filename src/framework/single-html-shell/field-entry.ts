@@ -17,7 +17,7 @@ import {
   type HumanInput,
   type InputAction,
 } from '../../adapter/input-command-translator/input-command-translator'
-import { timeShiftQuestionItems, wholeScheduleShiftQuestionItems, type FieldEditNotice } from '../../adapter/screen-renderer/screen-renderer'
+import { timeShiftQuestionItems, wholeScheduleShiftQuestionItems, type FieldEditNotification } from '../../adapter/screen-renderer/screen-renderer'
 import { timeShiftPreviewOf, wholeScheduleShiftPreviewOf, type DocumentCommand } from '../../use-case/edit-document/edit-document'
 import { isWorkingTimeSetUnlikeDay } from '../../entity/document-model/schedule/schedule'
 import type { Document } from '../../entity/document-model/document/document'
@@ -66,9 +66,9 @@ export function isCreatedNameEndedIn(session: ScreenSession): boolean {
 }
 
 /** @purity pure */
-function fieldEditEventOf(notice: FieldEditNotice): SessionEvent {
-  const type = notice.kind === 'began' ? 'fieldEditBegan' : 'fieldEditEnded'
-  return { type, fieldRow: notice.row }
+function fieldEditEventOf(notification: FieldEditNotification): SessionEvent {
+  const type = notification.kind === 'began' ? 'fieldEditBegan' : 'fieldEditEnded'
+  return { type, fieldRow: notification.row }
 }
 
 export type FieldEntryHands = Pick<
@@ -85,7 +85,7 @@ export type FieldEntryHands = Pick<
   | 'collectInputContext'
   | 'writeDocument'
   | 'readHeld'
-  | 'raiseNotice'
+  | 'raiseNotification'
 >
 
 /** @purity non-pure */
@@ -104,7 +104,7 @@ export function fieldFocusRetriesOf(hands: FieldEntryHands) {
       hands.ask()
       return
     }
-    drainFieldEditNotices(hands, hands.readValues())
+    drainFieldEditNotifications(hands, hands.readValues())
     if (fieldFocusWantedIn(hands.readSession()) !== null) hands.sendToSession(FIELD_FOCUS_WITHDRAWN, hands.readValues())
   }
 
@@ -153,10 +153,10 @@ export function isFieldFocusWanted(hands: FieldEntryHands): boolean {
 
 // Spec: IF-9, T-292
 /** @purity non-pure */
-export function drainFieldEditNotices(hands: Pick<FieldEntryHands, 'screen' | 'sendToSession'>, frame: FrameValues | null): void {
+export function drainFieldEditNotifications(hands: Pick<FieldEntryHands, 'screen' | 'sendToSession'>, frame: FrameValues | null): void {
   if (hands.screen === undefined) return
-  for (const notice of hands.screen.surface.readFieldEditNotices?.() ?? []) {
-    hands.sendToSession(fieldEditEventOf(notice), frame)
+  for (const notification of hands.screen.surface.readFieldEditNotifications?.() ?? []) {
+    hands.sendToSession(fieldEditEventOf(notification), frame)
   }
 }
 
@@ -240,7 +240,7 @@ export function askWholeScheduleShift(
 
 type CalendarCommand = Extract<DocumentCommand, { readonly type: 'replaceCalendarRules' }>
 
-type CalendarCommandHands = Pick<FieldEntryHands, 'readHeld' | 'writeDocument' | 'raiseNotice'>
+type CalendarCommandHands = Pick<FieldEntryHands, 'readHeld' | 'writeDocument' | 'raiseNotification'>
 
 // Spec: FR-088, IC-138, CM-39, RS-89, WC-7, IMPS-732
 // Why: RS-89 only when CM-39 changed the document; a draft equal to the document writes nothing and tells nothing.
@@ -255,5 +255,5 @@ export function issueCalendarCommand(hands: CalendarCommandHands, command: Calen
 function tellAppliedSetUnlikeDay(hands: CalendarCommandHands, before: Document, command: CalendarCommand): void {
   const after = hands.readHeld().document
   if (after === before || command.workingTimes === undefined) return
-  if (isWorkingTimeSetUnlikeDay(after.scheduleData.project ?? {}, command.workingTimes)) hands.raiseNotice(WORKING_TIMES_UNLIKE_DAY_REASON, null)
+  if (isWorkingTimeSetUnlikeDay(after.scheduleData.project ?? {}, command.workingTimes)) hands.raiseNotification(WORKING_TIMES_UNLIKE_DAY_REASON, null)
 }

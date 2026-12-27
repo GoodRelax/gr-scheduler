@@ -52,7 +52,7 @@ tree-density-basis-points 319
 tests/contract/display-words.contract.test.ts 0
 tests/contract/document-invariants.contract.test.ts 0
 tests/contract/erd-seats-are-never-reissued.contract.test.ts 0
-tests/contract/fd-6-iv-12-the-fade-span.contract.test.ts 0
+tests/contract/fd-6-iv-12-the-slope-span.contract.test.ts 0
 tests/contract/fr-029-glyph-coordinate-system.contract.test.ts 0
 tests/contract/grs-document.contract.test.ts 0
 tests/contract/if-1-svg-surface.test.ts 0

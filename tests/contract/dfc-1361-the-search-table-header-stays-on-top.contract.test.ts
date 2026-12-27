@@ -5,18 +5,18 @@ import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import type { SearchPanelView } from '../../src/adapter/screen-renderer/screen-renderer'
-import { searchPanelFromSession } from '../../src/adapter/screen-renderer/search-panel'
+import type { SearchWindowView } from '../../src/adapter/screen-renderer/screen-renderer'
+import { searchWindowFromSession } from '../../src/adapter/screen-renderer/search-window'
 import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import type { ScreenRect } from '../../src/entity/layout-engine/screen-regions/screen-regions'
-import { searchTableElement } from '../../src/framework/dom-screen-surface/search-panel-drawing'
+import { searchTableElement } from '../../src/framework/dom-screen-surface/search-window-drawing'
 import {
   advanceScreenSession,
   emptyScreenSession,
-  emptySearchPanelSession,
+  emptySearchWindowSession,
   NO_ROW_CHECKED,
   type ScreenSession,
-  type SearchPanelSession,
+  type SearchWindowSession,
   type SessionEvent,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { selfAndDescendants, stage, styleMap, type FakeElement } from '../fixtures/fake-browser'
@@ -113,8 +113,8 @@ function shownSession(): ScreenSession {
   return { ...shown, screen: { ...shown.screen, screenLanguage: 'ja', helpLanguage: 'ja' } } as unknown as ScreenSession
 }
 
-function viewOf(panel: Partial<SearchPanelSession>): SearchPanelView {
-  const view = searchPanelFromSession(shownSession(), { ...emptySearchPanelSession, ...panel }, NO_ROW_CHECKED, SCHEDULE, CANVAS)
+function viewOf(panel: Partial<SearchWindowSession>): SearchWindowView {
+  const view = searchWindowFromSession(shownSession(), { ...emptySearchWindowSession, ...panel }, NO_ROW_CHECKED, SCHEDULE, CANVAS)
   if (view === null) throw new Error('premise: a shown panel has a view')
   return view
 }
@@ -127,7 +127,7 @@ interface Drawn {
 
 // Why: CR-892 (IMPS-2060) draws the heading and each row in two panes, the fixed columns and the rest; a row's
 // cells are its lines with the same data-row-at, in the panes' order, which is the order of the columns.
-function drawn(panel: Partial<SearchPanelSession>): Drawn {
+function drawn(panel: Partial<SearchWindowSession>): Drawn {
   const built = stage()
   const box = searchTableElement(built.host, viewOf(panel), FONT_PX) as unknown as FakeElement
   const all = selfAndDescendants(box)

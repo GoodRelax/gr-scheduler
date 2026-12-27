@@ -6968,7 +6968,7 @@
       "ja": "出していない"
      },
      "note": {
-      "ja": "画面の使い方であって文書の内容ではない —— `S-99e` と同じ性質である。状態は `searchPanelDisplayStateMachine` が持つ"
+      "ja": "画面の使い方であって文書の内容ではない —— `S-99e` と同じ性質である。状態は `searchWindowDisplayStateMachine` が持つ"
      }
     },
     {
@@ -7844,41 +7844,41 @@
    "rows": [
     {
      "id": "S-430",
-     "name": "`searchPanelFontSizes[0]`",
+     "name": "`searchWindowFontSizes[0]`",
      "value": {
       "num": "9",
       "code": true,
       "suffix": " px"
      },
      "min": "—",
-     "max": "`searchPanelFontSizes[1]`",
+     "max": "`searchWindowFontSizes[1]`",
      "note": {
       "ja": "⭐ 利用者が触れる見本で 3 つの段を選んだ。既定の段（`S-429`）。⚠️ `fontMinPx`（`S-8`）を割る —— 窓の表はスケジュールキャンバスの横で詰めて読むものであり、利用者が小さい字を選んだ。スケジュールキャンバスの字の下限ではない"
      }
     },
     {
      "id": "S-431",
-     "name": "`searchPanelFontSizes[1]`",
+     "name": "`searchWindowFontSizes[1]`",
      "value": {
       "num": "10",
       "code": true,
       "suffix": " px"
      },
-     "min": "`searchPanelFontSizes[0]`",
-     "max": "`searchPanelFontSizes[2]`",
+     "min": "`searchWindowFontSizes[0]`",
+     "max": "`searchWindowFontSizes[2]`",
      "note": {
       "ja": "中の段。`S-430` と同じく利用者が選んだ"
      }
     },
     {
      "id": "S-432",
-     "name": "`searchPanelFontSizes[2]`",
+     "name": "`searchWindowFontSizes[2]`",
      "value": {
       "num": "12",
       "code": true,
       "suffix": " px"
      },
-     "min": "`searchPanelFontSizes[1]`",
+     "min": "`searchWindowFontSizes[1]`",
      "max": {
       "num": "40"
      },
@@ -10309,7 +10309,7 @@
    "rows": [
     {
      "id": "S-109",
-     "name": "`fadeHandleHalfPx`",
+     "name": "`slopeHandleHalfPx`",
      "value": {
       "num": "2.5",
       "code": true,
@@ -10328,7 +10328,7 @@
     },
     {
      "id": "S-110",
-     "name": "`fadeHandleStrokePx`",
+     "name": "`slopeHandleStrokePx`",
      "value": {
       "num": "1.0",
       "code": true,

@@ -12,8 +12,8 @@ const REQUIREMENTS = unbroken(readRepoFile(
   'utf8',
 ))
 
-const NOTICE_ROSTER = unbroken(readRepoFile(
-  join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-notice-reasons.md'),
+const NOTIFICATION_ROSTER = unbroken(readRepoFile(
+  join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-notification-reasons.md'),
   'utf8',
 ))
 
@@ -142,7 +142,7 @@ describe('the ruling of 2026-09-05: the watermark keeps its default name for now
   it('RS-19 is not shown while there is no road to set the name (表示の仕方, CR-712)', () => {
     // Why: quoted long enough for check 39 to count this as a held clause
     // under tests/, not just a paraphrase.
-    expect(NOTICE_ROSTER).toContain(
+    expect(NOTIFICATION_ROSTER).toContain(
       '名前が、まだ設定されていない⚠️ **表示の仕方は「出さない」である** —— 設定する道が作られていない',
     )
   })

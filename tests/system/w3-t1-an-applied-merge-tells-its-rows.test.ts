@@ -15,9 +15,9 @@ const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '
 // Why: the constant ends exactly at its marker, cut from the manuscript as check 39 reads it.
 const MG_14 = '| MG-14 | 合流を文書に反映した | `GRS` が合流を文書に反映したとき、`GRS` は、上書きしたもの・残したもの・届かなかったものを、表 T-233 の行で告げること'
 
-const REVIEW = '[data-role="Difference Review"]'
-const NOTICES = '[data-role="Notification Area"]'
-const IMPORT_REPORT = '[data-role="Import Report"]'
+const REVIEW = '[data-role="Difference Review Dialog"]'
+const NOTIFICATIONS = '[data-role="Notification Area"]'
+const IMPORT_REPORT = '[data-role="Import Report Dialog"]'
 
 // Why: a dropped GRS JSON opens as a replace (OP-19), so a merge opens through IC-1.
 /** @purity non-pure */
@@ -29,7 +29,7 @@ async function mergeThroughIc1(page: Page, name: string, text: string): Promise<
 async function toldText(page: Page): Promise<string> {
   return page.evaluate(
     (selectors: readonly string[]) => selectors.map((one) => document.querySelector(one)?.textContent ?? '').join(' | '),
-    [NOTICES, IMPORT_REPORT],
+    [NOTIFICATIONS, IMPORT_REPORT],
   )
 }
 
@@ -58,7 +58,7 @@ test.describe(`MG-14 (MUST): ${MG_14.slice(-40)}`, () => {
     })
     expect(renamed, 'premise: task 2 differs from the incoming file').toBe(true)
     await mergeThroughIc1(page, 'w3-t1-incoming.json', taskGroupsDocument({ rows: 2 }))
-    await expect(page.locator(REVIEW), 'premise: the Difference Review asks about task 2').toHaveCount(1)
+    await expect(page.locator(REVIEW), 'premise: the Difference Review Dialog asks about task 2').toHaveCount(1)
     await page.click(icon('IC-95', REVIEW))
     await settle(page)
     const said = await toldText(page)

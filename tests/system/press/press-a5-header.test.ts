@@ -42,7 +42,7 @@ const COMMANDS = roleOf('U-35', 0)
 const BRANDING = roleOf('U-35', 1)
 const PALETTE = roleOf('U-26')
 const ROSTER = roleOf('U-49')
-const NOTICES = '[data-role="Notification Area"]'
+const NOTIFICATIONS = '[data-role="Notification Area"]'
 
 const S_235 = setting('S-235')
 const S_459 = settingText('S-459')
@@ -239,7 +239,7 @@ const ensureOpened = async (page: Page): Promise<string> => {
   const text = openedText()
   if ((await statusText(page)).name === OPENED_NAME) return text
   await dropFile(page, OPENED_NAME, text)
-  if (await page.locator('[data-role="Confirmation"] [data-confirmation-answer="proceed"]').count()) await answerConfirmation(page, 'proceed')
+  if (await page.locator('[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]').count()) await answerConfirmation(page, 'proceed')
   await expect.poll(async () => (await statusText(page)).name).toBe(OPENED_NAME)
   await settle(page)
   return text
@@ -400,7 +400,7 @@ const ZOOMS: ReadonlyArray<{ id: string; back: string }> = [
   { id: 'IC-14', back: 'IC-15' },
   { id: 'IC-15', back: 'IC-14' },
 ]
-const noticeCards = (page: Page): Promise<number> => page.locator(`${NOTICES} [data-notice-box]`).count()
+const notificationCards = (page: Page): Promise<number> => page.locator(`${NOTIFICATIONS} [data-notification-box]`).count()
 
 // Spec: FR-029, IMPS-1108, IMPS-1112, ZE-1, ZE-2, ZE-3, S-75, S-229
 test('DFC-567: each zoom entrance fades at its end and changes nothing there; a roster entrance with nothing to change fades and carries RS-27 without a card', async () => {
@@ -424,7 +424,7 @@ test('DFC-567: each zoom entrance fades at its end and changes nothing there; a 
     await pressAt(page, header(z.back))
     const back = await isEnabled(page, header(z.id))
     report.push(`${z.id}: faint after ${presses} presses (${faint}), end zoom ${JSON.stringify(atEnd)}, press at end changed ${JSON.stringify(afterPress) !== JSON.stringify(atEnd)}, one ${z.back} back -> ${back}`)
-    expect(faint, `${z.id} fades at its end`).toBe('false')
+    expect(faint, `${z.id} slopes at its end`).toBe('false')
     expect(afterPress, `${z.id} pressed at its end changes no zoom`).toEqual(atEnd)
     expect(back, `${z.id} comes back after one ${z.back}`).toBe('true')
   }
@@ -437,23 +437,23 @@ test('DFC-567: each zoom entrance fades at its end and changes nothing there; a 
   report.push(`roster at open ${await states()}`)
   expect(await isEnabled(page, roster('IC-64'))).toBe('false')
   expect(await isEnabled(page, roster('IC-66'))).toBe('false')
-  // Why: RS-27 is shown as "not shown" in table T-233, so a faint press puts up no notice card (IMPS-1132).
-  const cards0 = await noticeCards(page)
+  // Why: RS-27 is shown as "not shown" in table T-233, so a faint press puts up no notification card (IMPS-1132).
+  const cards0 = await notificationCards(page)
   const chosen0 = await states()
   await pressAt(page, roster('IC-64'))
-  report.push(`faint IC-64 pressed: cards ${cards0} -> ${await noticeCards(page)}, ${await states()}`)
-  expect(await noticeCards(page)).toBe(cards0)
+  report.push(`faint IC-64 pressed: cards ${cards0} -> ${await notificationCards(page)}, ${await states()}`)
+  expect(await notificationCards(page)).toBe(cards0)
   expect(await states()).toBe(chosen0)
   if ((await isEnabled(page, roster('IC-63'))) === 'true') {
     await pressAt(page, roster('IC-63'))
     report.push(`after IC-63 (choose all) ${await states()}`)
-    expect(await isEnabled(page, roster('IC-63')), 'all chosen: IC-63 fades').toBe('false')
+    expect(await isEnabled(page, roster('IC-63')), 'all chosen: IC-63 slopes').toBe('false')
     expect(await isEnabled(page, roster('IC-64')), 'all chosen: IC-64 is dark').toBe('true')
     const chosen1 = await states()
-    const cards1 = await noticeCards(page)
+    const cards1 = await notificationCards(page)
     await pressAt(page, roster('IC-63'))
     expect(await states(), 'a faint IC-63 changes no choice').toBe(chosen1)
-    expect(await noticeCards(page)).toBe(cards1)
+    expect(await notificationCards(page)).toBe(cards1)
     await pressAt(page, roster('IC-64'))
     report.push(`after IC-64 (clear) ${await states()}`)
     expect(await isEnabled(page, roster('IC-64')), 'a dark IC-64 clears the choice').toBe('false')
@@ -466,7 +466,7 @@ test('DFC-567: each zoom entrance fades at its end and changes nothing there; a 
 const TREE = '[data-role="Task Group Title Tree"]'
 
 // Spec: HF-12, FR-029, IMPS-1108, IMPS-1109, IMPS-1132
-test('DFC-3840: with a pinned top-level task group still drawn, the head fold-all fades after folding and a second press writes nothing', async () => {
+test('DFC-3840: with a pinned top-level task group still drawn, the head fold-all slopes after folding and a second press writes nothing', async () => {
   await ensureAgentApi(page)
   const head = '[data-role="Task Group Panel"] [data-icon="IC-78"]'
   const top = await page.evaluate((tree) => document.querySelector(`${tree} [data-group-id][data-depth="1"]`)?.getAttribute('data-group-id') ?? null, TREE)
@@ -480,14 +480,14 @@ test('DFC-3840: with a pinned top-level task group still drawn, the head fold-al
   const stillDrawn = await page.locator(row).count()
   const faint = await isEnabled(page, head)
   const doc0 = JSON.stringify((await readDocument(page)).scheduleData.taskGroups)
-  const cards0 = await noticeCards(page)
+  const cards0 = await notificationCards(page)
   await pressAt(page, head)
   const doc1 = JSON.stringify((await readDocument(page)).scheduleData.taskGroups)
-  const cards1 = await noticeCards(page)
-  test.info().annotations.push({ type: 'measured', description: `pinned ${pinned}; IC-78 before ${before}, after one press ${faint}; pinned row still drawn ${stillDrawn}; second press changed task groups ${doc0 !== doc1}; notice cards ${cards0} -> ${cards1}` })
+  const cards1 = await notificationCards(page)
+  test.info().annotations.push({ type: 'measured', description: `pinned ${pinned}; IC-78 before ${before}, after one press ${faint}; pinned row still drawn ${stillDrawn}; second press changed task groups ${doc0 !== doc1}; notification cards ${cards0} -> ${cards1}` })
   expect(pinned).toBe('true')
   expect(stillDrawn).toBe(1)
-  expect(faint, 'IC-78 fades once nothing is left to fold').toBe('false')
+  expect(faint, 'IC-78 slopes once nothing is left to fold').toBe('false')
   expect(doc1).toBe(doc0)
   expect(cards1).toBe(cards0)
 })

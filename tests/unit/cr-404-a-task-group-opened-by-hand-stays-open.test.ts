@@ -291,7 +291,7 @@ interface Stage {
   key(k: string, mods?: Partial<typeof NO_MODS>): void
   undo(): void
   drawn(): string[]
-  notices(): string[]
+  notifications(): string[]
   title(taskGroupId: string): any
   groups(): any[]
   modeOf(taskGroupId: string): unknown
@@ -351,7 +351,7 @@ function stage(document: Record<string, any>): Stage {
         taskGroupId: taskGroupId,
         resourceUid: null,
         dividerPanel: null,
-        noticeDismissKey: null,
+        notificationDismissKey: null,
       }
       send(pointer('down'))
       send(pointer('up'))
@@ -359,7 +359,7 @@ function stage(document: Record<string, any>): Stage {
     key: (k, mods = {}) => send(key(k, mods)),
     undo: () => send(key('Z', { isCtrlPressed: true })),
     drawn: () => (loop.current()?.layout.taskGroups ?? []).map((one: any) => one.taskGroupId),
-    notices: () => last().notices.map((one: any) => one.text),
+    notifications: () => last().notifications.map((one: any) => one.text),
     title: (taskGroupId) => {
       const panel = last().taskGroupPanel
       const found = [...panel.pinnedTitles, ...panel.titles].find((one: any) => one.taskGroupId === taskGroupId)
@@ -509,8 +509,8 @@ describe("the user's failure (JDG-145) -- the startup template, zoomed down, [v]
     expect(built.title(target.id).canOpenOneLevel, HF_13_OPENABLE_CHILDREN).toBe(true)
 
     built.press(OPEN_ONE_LEVEL, target.id)
-    expect(built.notices(), HF_13_WEIGHT_AGREES).not.toContain(wordsOf('RS-30'))
-    expect(built.notices()).toEqual([])
+    expect(built.notifications(), HF_13_WEIGHT_AGREES).not.toContain(wordsOf('RS-30'))
+    expect(built.notifications()).toEqual([])
     for (const kid of kids) expect(built.drawn(), 'TD-6: the children are drawn').toContain(kid)
     for (const grand of grandKids) expect(built.drawn(), 'grandchildren stay under zoom').not.toContain(grand)
     for (const kid of kids) expect(built.modeOf(kid), HF_13_BY_T_328).toBe('shown')
@@ -554,7 +554,7 @@ describe('HF-13 -- [v] is drawn armed exactly when pressing it does something', 
     expect(built.drawn()).not.toContain(C1)
     expect(built.title(R).canOpenOneLevel).toBe(true)
     built.press(OPEN_ONE_LEVEL, R)
-    expect(built.notices()).toEqual([])
+    expect(built.notifications()).toEqual([])
     expect(named(built.drawn())).toEqual(expect.arrayContaining(['C1', 'C2']))
     expect(named(built.withMode('shown')).sort()).toEqual(['C1', 'C2'])
     built.undo()
@@ -569,7 +569,7 @@ describe('HF-13 -- [v] is drawn armed exactly when pressing it does something', 
     expect(built.title(R).canOpenOneLevel).toBe(false)
     const before = JSON.stringify(built.groups())
     built.press(OPEN_ONE_LEVEL, R)
-    expect(built.notices()).toEqual([])
+    expect(built.notifications()).toEqual([])
     expect(JSON.stringify(built.groups())).toBe(before)
     expect(built.modeOf(R)).toBe('automatic')
   })
@@ -594,7 +594,7 @@ describe('HF-13 -- [v] is drawn armed exactly when pressing it does something', 
         const before = JSON.stringify(built.groups())
         built.press(OPEN_ONE_LEVEL, id)
         const acted = JSON.stringify(built.groups()) !== before
-        const told = built.notices().includes(wordsOf('RS-30'))
+        const told = built.notifications().includes(wordsOf('RS-30'))
         if (armed !== acted || told) {
           disagree.push(`${JSON.stringify(fixture)} ${NAMES[id]}: armed=${armed} acted=${acted} RS-30=${told}`)
         }
@@ -634,7 +634,7 @@ describe('HF-2 / HF-10 -- [vv] writes shown below the pressed target', () => {
     const built = stage(smallDocument(fixture))
     const before = built.modes()
     built.press(OPEN_ALL_BELOW, R)
-    expect(built.notices()).toEqual([])
+    expect(built.notifications()).toEqual([])
     expect(built.modes()).toEqual({
       ...before,
       C1: 'shown',
@@ -650,7 +650,7 @@ describe('HF-2 / HF-10 -- [vv] writes shown below the pressed target', () => {
     const built = stage(smallDocument({ depth: 5, hiddenUntilZoomIn: [B2a], shown: [C1, C2], hidden: [G1] }))
     const before = built.modes()
     built.press(HEAD_OPEN_EVERY_TASK_GROUP, null)
-    expect(built.notices()).toEqual([])
+    expect(built.notifications()).toEqual([])
     expect(built.modes()).toEqual({
       A: 'shown',
       B: 'shown',
@@ -768,7 +768,7 @@ describe('FR-029 -- a thin press writes nothing', () => {
     const built = stage(smallDocument({ depth: 4 }))
     expect(built.drawn(), 'premise: G1 fell to zoom').not.toContain(G1)
     built.press(OPEN_ALL_BELOW, R)
-    expect(built.notices()).toEqual([])
+    expect(built.notifications()).toEqual([])
     expect(built.drawn()).toContain(G1)
     expect(named(built.withMode('shown')).sort()).toEqual(['C1', 'C2', 'G1'])
   })
@@ -777,14 +777,14 @@ describe('FR-029 -- a thin press writes nothing', () => {
     const built = stage(smallDocument({ depth: 5 }))
     const before = JSON.stringify(built.groups())
     built.press(OPEN_ALL_BELOW, R)
-    expect(built.notices()).toEqual([])
+    expect(built.notifications()).toEqual([])
     expect(JSON.stringify(built.groups())).toBe(before)
   })
 
   it('HF-13: a thin [v] on a leaf writes nothing', () => {
     const built = stage(smallDocument({ depth: 5 }))
     built.press(OPEN_ONE_LEVEL, C2)
-    expect(built.notices()).toEqual([])
+    expect(built.notifications()).toEqual([])
     expect(built.withMode('shown')).toEqual([])
     expect(built.modeOf(C2)).toBe('automatic')
   })

@@ -14,13 +14,13 @@ import {
   type DelayDiagnosisReportView,
   type DelayDiagnosisReportWindow,
 } from '../../src/adapter/screen-renderer/delay-diagnosis-report'
-import type { DisplayLanguage, SearchFilterChange, SearchPanelView } from '../../src/adapter/screen-renderer/screen-renderer'
+import type { DisplayLanguage, SearchFilterChange, SearchWindowView } from '../../src/adapter/screen-renderer/screen-renderer'
 import {
-  searchPanelAfterFilterChange,
-  searchPanelAfterFilterEntry,
-  searchPanelFromSession,
-  searchPanelWithFilterOpened,
-} from '../../src/adapter/screen-renderer/search-panel'
+  searchWindowAfterFilterChange,
+  searchWindowAfterFilterEntry,
+  searchWindowFromSession,
+  searchWindowWithFilterOpened,
+} from '../../src/adapter/screen-renderer/search-window'
 import {
   OPENED_RESOURCE_LIST,
   resourceListAfterEntry,
@@ -40,9 +40,9 @@ import {
   NO_ROW_CHECKED,
   advanceScreenSession,
   emptyScreenSession,
-  emptySearchPanelSession,
+  emptySearchWindowSession,
   type ScreenSession,
-  type SearchPanelSession,
+  type SearchWindowSession,
   type SessionEvent,
   tableViewOf,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
@@ -152,30 +152,30 @@ function sessionIn(language: DisplayLanguage = 'ja'): ScreenSession {
 }
 
 interface Pane {
-  readonly panel: SearchPanelSession
+  readonly panel: SearchWindowSession
   readonly view: Visibility
 }
 
-const searchPane = (view: Visibility = startOf('searchWindow'), word = ''): Pane => ({ panel: { ...emptySearchPanelSession, table: 'tasks', word }, view })
+const searchPane = (view: Visibility = startOf('searchWindow'), word = ''): Pane => ({ panel: { ...emptySearchWindowSession, table: 'tasks', word }, view })
 
-const searchViewOf = (pane: Pane): SearchPanelView =>
-  found(searchPanelFromSession(sessionIn(), pane.panel, pane.view, SCHEDULE, CANVAS), 'a view of the shown Search Window')
+const searchViewOf = (pane: Pane): SearchWindowView =>
+  found(searchWindowFromSession(sessionIn(), pane.panel, pane.view, SCHEDULE, CANVAS), 'a view of the shown Search Window')
 
-const searchRowUids = (view: SearchPanelView): readonly number[] => view.rows.map((one) => (one.target.kind === 'task' ? one.target.taskUid : -1))
+const searchRowUids = (view: SearchWindowView): readonly number[] => view.rows.map((one) => (one.target.kind === 'task' ? one.target.taskUid : -1))
 
 const searchOpened = (pane: Pane, column: string): Pane => ({
-  panel: found(searchPanelWithFilterOpened(sessionIn(), pane.panel, pane.view, column), `the panel after IC-122 on ${column}`),
+  panel: found(searchWindowWithFilterOpened(sessionIn(), pane.panel, pane.view, column), `the panel after IC-122 on ${column}`),
   view: pane.view,
 })
 
 const searchPressed = (pane: Pane, entry: string): Pane => ({
   panel: pane.panel,
-  view: found(searchPanelAfterFilterEntry(sessionIn(), pane.panel, pane.view, entry as never, SCHEDULE), `the view after ${entry}`),
+  view: found(searchWindowAfterFilterEntry(sessionIn(), pane.panel, pane.view, entry as never, SCHEDULE), `the view after ${entry}`),
 })
 
 const searchChanged = (pane: Pane, change: SearchFilterChange): Pane => ({
   panel: pane.panel,
-  view: found(searchPanelAfterFilterChange(sessionIn(), pane.panel, pane.view, change), `the view after ${JSON.stringify(change)}`),
+  view: found(searchWindowAfterFilterChange(sessionIn(), pane.panel, pane.view, change), `the view after ${JSON.stringify(change)}`),
 })
 
 const reportTask = (uid: number, name: string, start: string, extra: Loose = {}): Loose => ({
@@ -468,7 +468,7 @@ interface EyeReading {
   readonly refusals: readonly { readonly icon: string; readonly reason: string }[]
 }
 
-function eyeOf(view: { readonly titleEntries: SearchPanelView['titleEntries']; readonly tableEntries?: SearchPanelView['tableEntries']; readonly entryRefusals?: SearchPanelView['entryRefusals'] }): EyeReading {
+function eyeOf(view: { readonly titleEntries: SearchWindowView['titleEntries']; readonly tableEntries?: SearchWindowView['tableEntries']; readonly entryRefusals?: SearchWindowView['entryRefusals'] }): EyeReading {
   const entry = [...view.titleEntries, ...(view.tableEntries ?? [])].find((one) => one.icon === 'IC-143')
   return { isEnabled: found(entry, 'the eye IC-143 among the title bar entries').isEnabled, refusals: (view.entryRefusals ?? []).filter((one) => one.icon === 'IC-143') }
 }
@@ -555,17 +555,17 @@ describe('FR-151 T-353 TV-5 / JDG-2825 -- pressing the eye with every row checke
   })
 })
 
-function menuOf(view: { readonly filterMenu: SearchPanelView['filterMenu'] }): NonNullable<SearchPanelView['filterMenu']> {
+function menuOf(view: { readonly filterMenu: SearchWindowView['filterMenu'] }): NonNullable<SearchWindowView['filterMenu']> {
   return found(view.filterMenu, 'an open filter')
 }
 
 // Spec: FR-151, T-330, SV-7, SQ-10, IC-122, DT-8, RQ-1, SQ-1
 describe(`FR-151 T-330 SV-7 -- ${SV_7_NO_ENTRANCE.slice(0, 40)}`, () => {
   it('SQ-10: IC-122 on the check column opens nothing, and no entry is answered without an open filter', () => {
-    expect(searchPanelWithFilterOpened(sessionIn(), searchPane().panel, searchPane().view, 'SQ-10')).toBeNull()
+    expect(searchWindowWithFilterOpened(sessionIn(), searchPane().panel, searchPane().view, 'SQ-10')).toBeNull()
     expect(searchViewOf(searchPane()).filterMenu).toBeNull()
     for (const entry of ['IC-125', 'IC-126']) {
-      expect(searchPanelAfterFilterEntry(sessionIn(), searchPane().panel, searchPane().view, entry as never, SCHEDULE), entry).toBeNull()
+      expect(searchWindowAfterFilterEntry(sessionIn(), searchPane().panel, searchPane().view, entry as never, SCHEDULE), entry).toBeNull()
     }
   })
 

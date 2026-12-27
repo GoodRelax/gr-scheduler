@@ -527,8 +527,8 @@ describe('AM-28 readTableRows -- a table the call does not name is refused as ma
     expect(read(table)).toMatchObject({ isAccepted: false, refusal: { reason: 'malformedRequest' } })
   })
 
-  it("'searchPanel' is not a table of this call -- one table, one road (AM-25)", () => {
-    expect(read('searchPanel')).toMatchObject({ isAccepted: false, refusal: { reason: 'malformedRequest' } })
+  it("'searchWindow' is not a table of this call -- one table, one road (AM-25)", () => {
+    expect(read('searchWindow')).toMatchObject({ isAccepted: false, refusal: { reason: 'malformedRequest' } })
   })
 })
 

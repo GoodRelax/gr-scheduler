@@ -16,10 +16,10 @@ const IX_11_CLOSE_UP =
 const EP_24_CLOSE_UP = '帯が無いときと同じ位置から組む'
 
 const WORDS = JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {
-  readonly searchPanel: readonly { readonly part: string; readonly text: { readonly ja: string; readonly en: string } }[]
+  readonly searchWindow: readonly { readonly part: string; readonly text: { readonly ja: string; readonly en: string } }[]
 }
 const wordsOf = (part: string): readonly string[] => {
-  const held = WORDS.searchPanel.find((one) => one.part === part)?.text
+  const held = WORDS.searchWindow.find((one) => one.part === part)?.text
   if (held === undefined) throw new Error(`the dictionary holds no ${part}`)
   return [held.ja, held.en]
 }

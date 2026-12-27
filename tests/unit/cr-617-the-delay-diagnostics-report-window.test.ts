@@ -25,8 +25,8 @@ import {
   type ScreenSession,
   type TableView,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
-import { NOT_STORED_SEARCH_PANEL_SIZES } from '../../src/framework/dom-screen-surface/dom-screen-surface'
-import { columnWidthPx, unmeasuredSizing } from '../../src/framework/dom-screen-surface/search-panel-drawing'
+import { NOT_STORED_SEARCH_WINDOW_SIZES } from '../../src/framework/dom-screen-surface/dom-screen-surface'
+import { columnWidthPx, unmeasuredSizing } from '../../src/framework/dom-screen-surface/search-window-drawing'
 import { answerDelayDiagnosisReportEntry } from '../../src/framework/single-html-shell/delay-diagnosis-report-window'
 
 const task = (uid: number, name: string, start: string, extra: Record<string, unknown> = {}) => ({
@@ -165,7 +165,7 @@ describe('T-346 -- the report window (RW-2, RW-3, RW-4, RW-9)', () => {
     const sizing = unmeasuredSizing(16)
     expect(columns.map((one) => columnWidthPx(one, sizing))).toEqual(
       ['S-496', null, null, null, 'S-478', 'S-476', null, null, null, 'S-481'].map((row) =>
-        row === null ? sizing.floor : NOT_STORED_SEARCH_PANEL_SIZES[row as keyof typeof NOT_STORED_SEARCH_PANEL_SIZES],
+        row === null ? sizing.floor : NOT_STORED_SEARCH_WINDOW_SIZES[row as keyof typeof NOT_STORED_SEARCH_WINDOW_SIZES],
       ),
     )
     expect(columns.filter((one) => one.widthSamples !== null).map((one) => one.column)).toEqual(['DT-1', 'DT-3', 'DT-9', 'DT-5', 'DT-6', 'DT-10'])

@@ -107,7 +107,7 @@ describe('IV-10 -- a Task that finishes before it starts is refused under IV-10'
     expect(rules, JSON.stringify(rules)).toContain('IV-10')
     expect(rules, 'FR-012 is a requirement, not a row of T-220').not.toContain('FR-012')
     expect(rules, 'a refusal never falls to a row of T-233').not.toContain('RS-15')
-    expect(!verdict.ok && verdict.refusals.find((one) => one.rule === 'IV-10')?.notice).toBe('NT-1')
+    expect(!verdict.ok && verdict.refusals.find((one) => one.rule === 'IV-10')?.notification).toBe('NT-1')
   })
 
   it('a control: finish on the start day is accepted', () => {

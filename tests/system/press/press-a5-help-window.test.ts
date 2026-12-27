@@ -146,7 +146,7 @@ const itemParts = (page: Page, row: string) =>
   )
 
 // Spec: FR-036, IMPS-1143, IMPS-1155
-const HIDDEN_SURFACES = new Set(['Search Window', 'Delay Diagnosis Report', 'Properties Panel', 'Resource List', 'Holiday Settings', 'Open As Dialog', 'Difference Review', 'Help Window'])
+const HIDDEN_SURFACES = new Set(['Search Window', 'Delay Diagnosis Report', 'Properties Panel', 'Resource List', 'Holiday Settings', 'Open As Dialog', 'Difference Review Dialog', 'Help Window'])
 // Spec: IMPS-1155
 // Why: the T-109 column IMPS-1155 names is headed by the whole word of U-38, not by its first two letters as before.
 const ARMED_COLUMN = '\u69CB\u3048\u3066\u3044\u308B\u56F3\u5F62'

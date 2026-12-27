@@ -81,7 +81,7 @@ a machine's name without `StateMachine`, in PascalCase (JDG-286, R4.4):
   <STEM>_TRANSITIONS        printed only for a unit TRANSITIONS_READ names
                             (JDG-139, below);
                             every branch of the region's tables (table T-280
-                            for `screen`, table T-286 for `notices`, table
+                            for `screen`, table T-286 for `notifications`, table
                             T-289 for `gesture`, table T-290 for `fileFlow`,
                             table T-292 for `fieldEntry`, table T-293 for
                             `selection`, table T-295 for
@@ -138,7 +138,7 @@ OPEN = '// <generated -- do not edit by hand>'
 CLOSE = '// </generated>'
 # ⚠️ The region is the fence followed by the line naming this manuscript: a
 # unit may hold a second generated region from another manuscript
-# (notice-values.ts holds the notice roster, tools/generate_notice_reasons.py,
+# (notification-values.ts holds the notification roster, tools/generate_notification_reasons.py,
 # CR-712), and a bare fence would match that one too.
 REGION = re.compile(re.escape(OPEN) + r'\n// From docs/spec/_source/state-machines\.json.*?'
                     + re.escape(CLOSE), re.S)
@@ -204,7 +204,7 @@ COMMENT_OR_STRING = re.compile(
 # SF-16: the field of the effect a fixed argument (xEffectArgument) fills, per
 # effect name. An argument on an effect not named here stops the generator.
 EFFECT_ARGUMENT_FIELDS = {
-    'raiseNotice': 'reason',
+    'raiseNotification': 'reason',
     'raiseFlowSurface': 'surfaceName',
 }
 
@@ -318,7 +318,7 @@ class Printer(object):
         return '{ %s }' % ', '.join(fields)
 
     def initial_children(self):
-        # Why: a region whose states nest no composite (`notices`) would get an
+        # Why: a region whose states nest no composite (`notifications`) would get an
         # empty table nobody reads, and noUnusedLocals refuses an unread constant.
         # A composite with no initial child (`armed`, entered only by naming a
         # child) has no initial value to print.

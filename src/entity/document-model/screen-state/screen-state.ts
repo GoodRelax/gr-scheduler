@@ -16,10 +16,10 @@ export interface RememberedActual {
 // Why: the words of escapePressed.rung that RG-16 names: the three table windows (T-353), the help and Holiday Settings.
 // Trap: these are the screen's words (state-machines.json), not the tableWindows keys of the document
 // (searchWindow, delayDiagnosisReportWindow, resourceListWindow); the screen words move when that manuscript does.
-export type WindowName = 'searchPanel' | 'delayDiagnosisReport' | 'resourceList' | 'holidaySettings' | 'helpModal'
+export type WindowName = 'searchWindow' | 'delayDiagnosisReport' | 'resourceList' | 'holidaySettings' | 'helpWindow'
 
 export type EscapeTarget =
-  | 'notice'
+  | 'notification'
   | 'textEntry'
   | 'confirmation'
   | 'surface'
@@ -35,7 +35,7 @@ export type EscapeTarget =
 export type DualCursorSide = 'cursorA' | 'cursorB'
 
 export interface WindowStanding {
-  readonly isSearchPanelStanding?: boolean
+  readonly isSearchWindowStanding?: boolean
   readonly isHelpStanding?: boolean
   readonly isDelayDiagnosisReportStanding?: boolean
   readonly isResourceListStanding?: boolean
@@ -50,7 +50,7 @@ export interface WindowStanding {
 // Trap: an optional member's level must be reckoned once, by the holder of that value;
 // a second caller that cannot see it answers the next level down and spends two levels.
 export interface EscapeContext extends WindowStanding {
-  readonly isNoticeStanding?: boolean
+  readonly isNotificationStanding?: boolean
   readonly isTextEntryUnsettled: boolean
   readonly isSurfaceOpen: boolean
   readonly isDragInProgress: boolean
@@ -70,21 +70,21 @@ export interface EscapeContext extends WindowStanding {
 function windowsFrontToBack(standing: WindowStanding): readonly WindowName[] {
   const reportAndSearch: readonly WindowName[] =
     standing.isDelayDiagnosisReportInFront === true
-      ? ['delayDiagnosisReport', 'searchPanel']
-      : ['searchPanel', 'delayDiagnosisReport']
+      ? ['delayDiagnosisReport', 'searchWindow']
+      : ['searchWindow', 'delayDiagnosisReport']
   const tableWindows: readonly WindowName[] =
     standing.isResourceListInFront === true ? ['resourceList', ...reportAndSearch] : [...reportAndSearch, 'resourceList']
   const sharedLayer: readonly WindowName[] =
     standing.isHolidaySettingsInFront === true ? ['holidaySettings', ...tableWindows] : [...tableWindows, 'holidaySettings']
-  return [...sharedLayer, 'helpModal']
+  return [...sharedLayer, 'helpWindow']
 }
 
 /** @purity pure */
 function isWindowStanding(standing: WindowStanding, window: WindowName): boolean {
   switch (window) {
-    case 'searchPanel':
-      return standing.isSearchPanelStanding === true
-    case 'helpModal':
+    case 'searchWindow':
+      return standing.isSearchWindowStanding === true
+    case 'helpWindow':
       return standing.isHelpStanding === true
     case 'delayDiagnosisReport':
       return standing.isDelayDiagnosisReportStanding === true
@@ -107,7 +107,7 @@ export function windowClosedByEscape(standing: WindowStanding): WindowName | nul
 // Spec: IN-4, T-283, SK-8, IMPS-1834, IMPS-1842
 /** @purity pure */
 export function escapeTarget(context: EscapeContext): EscapeTarget | null {
-  if (context.isNoticeStanding === true) return 'notice'
+  if (context.isNotificationStanding === true) return 'notification'
   if (context.isTextEntryUnsettled) return 'textEntry'
   if (context.isConfirmationStanding === true) return 'confirmation'
   if (context.isSurfaceOpen) return 'surface'
@@ -130,7 +130,7 @@ export function escapeTarget(context: EscapeContext): EscapeTarget | null {
 //   docs/spec/_source/settings.json (table T-333)
 // Rebuild: npm run gen   ||   npm run gen:check fails on drift.
 // Spec: T-333, FR-151
-export const NOT_STORED_SEARCH_PANEL_FONT_SIZES: {
+export const NOT_STORED_SEARCH_WINDOW_FONT_SIZES: {
   readonly 'S-430': number
   readonly 'S-431': number
   readonly 'S-432': number

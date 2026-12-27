@@ -326,7 +326,7 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
     }
   })
 
-  it('WS-2 refuses mid-gesture, mid-edit and while notices are going out', () => {
+  it('WS-2 refuses mid-gesture, mid-edit and while notifications are going out', () => {
     const document = documentOf()
     for (const [key, reason] of [
       ['isGestureInFlight', 'dragInProgress'],
@@ -518,7 +518,7 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
     expect(undone.next.history.done).toHaveLength(0)
   })
 
-  it('WS-7 hands out the notice AFTER the swap, never before', () => {
+  it('WS-7 hands out the notification AFTER the swap, never before', () => {
     const document = documentOf()
     const seen: string[] = []
     let held = { document, history: EMPTY_HISTORY }

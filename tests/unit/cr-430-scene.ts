@@ -354,8 +354,8 @@ export const actualOf = (task: TaskGeometry): unknown => (task as unknown as { r
 export const dummiesOf = (task: TaskGeometry): readonly { readonly grab: string; readonly ink: unknown }[] =>
   (task as unknown as { readonly dummies?: readonly { grab: string; ink: unknown }[] }).dummies ?? []
 
-export const fadeHandlesOf = (task: TaskGeometry): readonly { readonly x: number; readonly y: number }[] =>
-  (task as unknown as { readonly fadeHandles?: readonly { x: number; y: number }[] }).fadeHandles ?? []
+export const slopeHandlesOf = (task: TaskGeometry): readonly { readonly x: number; readonly y: number }[] =>
+  (task as unknown as { readonly slopeHandles?: readonly { x: number; y: number }[] }).slopeHandles ?? []
 
 export const markerOf = (
   task: TaskGeometry,

@@ -10,7 +10,7 @@ import type {
 } from '../../src/adapter/screen-renderer/screen-renderer'
 import { ROLE, domScreenSurface, type ScreenTheme } from '../../src/framework/dom-screen-surface/dom-screen-surface'
 import { descendants, oneByRole, stage, wiringOf, type FakeElement, type FakeEvent, type Stage } from '../fixtures/fake-browser'
-import { textEntryStandsOpen } from '../fixtures/field-edit-notices'
+import { textEntryStandsOpen } from '../fixtures/field-edit-notifications'
 import { bare, specTable } from './spec-table'
 
 const rowOf = (table: string, id: string) => {
@@ -72,7 +72,7 @@ const VIEW = {
   propertiesPanel: PANEL,
   commandPalette: null,
   openModal: null,
-  notices: [],
+  notifications: [],
   confirmation: null,
   tooltips: [],
 } as unknown as ScreenView
@@ -155,7 +155,7 @@ describe('DFC-545 / IN-5a, IF-9 -- a focused choice or checkbox is not an unsett
     const control = controlOf(built, row)
     expect(oneByRole(built.root(), U_25).contains(control), `${row} sits in the Properties Panel`).toBe(true)
     focusIn(built, control)
-    expect(surface.readFieldEditNotices?.() ?? []).toEqual([])
+    expect(surface.readFieldEditNotifications?.() ?? []).toEqual([])
     expect(textEntryStandsOpen(surface)).toBe(false)
   })
 

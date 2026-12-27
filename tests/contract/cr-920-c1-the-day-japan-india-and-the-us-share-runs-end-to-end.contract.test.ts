@@ -43,7 +43,7 @@ const taskNamed = (built: ShellStage, name: string): Task | undefined => built.l
 
 const toldTexts = (built: ShellStage): string => {
   const view = built.last()
-  const lines: string[] = view.notices.map((one) => [one.text, ...one.nextSteps].join('\n'))
+  const lines: string[] = view.notifications.map((one) => [one.text, ...one.nextSteps].join('\n'))
   const walk = (value: unknown): void => {
     if (value === null || typeof value !== 'object') return
     const row = value as Record<string, unknown>

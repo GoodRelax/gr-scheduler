@@ -56,7 +56,7 @@ const U_62 = '1 回のインポート（開く・開き直す・合流させる�
 const IF_9_FORMAT = 'エクスポートの選択面では 表 T-024 のどの形式の上かを答える'
 const IF_9_ENTRY_OR_FORMAT = '入口と形式は別の表の行であり、一方の上にあるとき他方は `null` である'
 
-const [HELP_MODAL] = englishNames('U-30') as [string]
+const [HELP_WINDOW] = englishNames('U-30') as [string]
 const [RESOURCE_LIST] = englishNames('U-49') as [string]
 const [IMPORT_REPORT] = englishNames('U-62') as [string]
 const [EXPORT_CHOOSER] = englishNames('U-54') as [string]
@@ -80,7 +80,7 @@ function viewWith(openModal: OpenModal): ScreenView {
     propertiesPanel: null,
     commandPalette: null,
     openModal,
-    notices: [],
+    notifications: [],
     confirmation: null,
     tooltips: [],
   }
@@ -138,7 +138,7 @@ const HELP = {
 const HOSTILE_NAME = '<img src=x onerror=alert(1)>'
 
 const REPORT: OpenModal = {
-  surface: 'Import Report',
+  surface: 'Import Report Dialog',
   heading: 'Report heading',
   mark: '⛔',
   markName: 'Failed',
@@ -178,10 +178,10 @@ describe('CR-439 open surfaces -- the clauses still stand', () => {
     expect(rowText('T-103', 'U-62')).toContain(U_62)
     expect(rowText('T-065', 'IF-9')).toContain(IF_9_FORMAT)
     expect(rowText('T-065', 'IF-9')).toContain(IF_9_ENTRY_OR_FORMAT)
-    expect([HELP_MODAL, RESOURCE_LIST, IMPORT_REPORT, EXPORT_CHOOSER]).toEqual([
+    expect([HELP_WINDOW, RESOURCE_LIST, IMPORT_REPORT, EXPORT_CHOOSER]).toEqual([
       'Help Window',
       'Resource List',
-      'Import Report',
+      'Import Report Dialog',
       'Save As Dialog',
     ])
   })
@@ -190,7 +190,7 @@ describe('CR-439 open surfaces -- the clauses still stand', () => {
 describe('Help Window (U-30) -- FR-036', () => {
   it('FR-036 ショートカットキーとアイコンの一覧を画面上で示すこと -- each entry shows its words, its keys and its icon', () => {
     const { built } = drawn(HELP)
-    const modal = oneByRole(built.root(), HELP_MODAL)
+    const modal = oneByRole(built.root(), HELP_WINDOW)
     expect(modal.textContent).toContain('Help heading')
     expect(modal.textContent).toContain('Settle the edit')
     expect(modal.textContent).toContain('Enter')
@@ -199,14 +199,14 @@ describe('Help Window (U-30) -- FR-036', () => {
 
   it('the license, the copyright notice and the attributions the description carries are shown', () => {
     const { built } = drawn(HELP)
-    const text = oneByRole(built.root(), HELP_MODAL).textContent
+    const text = oneByRole(built.root(), HELP_WINDOW).textContent
     expect(text).toContain('License text')
     expect(text).toContain('Copyright notice')
     expect(text).toContain('An attribution')
   })
 })
 
-describe('Import Report (U-62) -- U-62 and FR-023', () => {
+describe('Import Report Dialog (U-62) -- U-62 and FR-023', () => {
   it('U-62 インポートが落とした Task の名前を理由ごとに並べて告げる面 -- every dropped name is listed, with the text and the next step', () => {
     const { built } = drawn(REPORT)
     const report = oneByRole(built.root(), IMPORT_REPORT)

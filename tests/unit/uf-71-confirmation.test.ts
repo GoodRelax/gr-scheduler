@@ -5,7 +5,7 @@ import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { confirmationFromSession } from '../../src/adapter/screen-renderer/notices'
+import { confirmationFromSession } from '../../src/adapter/screen-renderer/notifications'
 import type {
   AppHeaderItems,
   CommandItem,
@@ -966,7 +966,7 @@ const BASE_VIEW: ScreenView = {
   propertiesPanel: null,
   commandPalette: null,
   openModal: null,
-  notices: [],
+  notifications: [],
   confirmation: null,
   tooltips: [],
 }
@@ -1017,7 +1017,7 @@ const readingsAsking = (raised: RaisedConfirmation | null): ScreenViewReadings =
   themeHue: THEME.hue,
   selectedTaskGroupIds: [],
   selectedResourceUids: [],
-  notices: [],
+  notifications: [],
   confirmation: raised,
   taskGroupBoxes: [],
   // Why: zero means everything fits (the lane-long grip of SC-4); GR-21 divides
@@ -1525,7 +1525,7 @@ describe("table T-023a (MUST) -- a press on the confirmation is not a marquee on
       taskGroupId: null,
       resourceUid: null,
       dividerPanel: null,
-      noticeDismissKey: null,
+      notificationDismissKey: null,
     })
   })
 
@@ -1539,7 +1539,7 @@ describe("table T-023a (MUST) -- a press on the confirmation is not a marquee on
       taskGroupId: null,
       resourceUid: null,
       dividerPanel: null,
-      noticeDismissKey: null,
+      notificationDismissKey: null,
     })
   })
 
@@ -1572,7 +1572,7 @@ describe('table T-065 IF-9 -- which UI part and which answer the point is on', (
         taskGroupId: null,
         resourceUid: null,
         dividerPanel: null,
-        noticeDismissKey: null,
+        notificationDismissKey: null,
         confirmationAnswer: answer,
       })
     })
@@ -1661,13 +1661,13 @@ describe('table T-065 IF-9 -- which UI part and which answer the point is on', (
 
     expect(answer).not.toBeNull()
     // Why: the roster is written down, not derived: ScreenPart leaves nothing at run
-    // time, so only a kept list notices a member being dropped.
+    // time, so only a kept list notifications a member being dropped.
     expect(Object.keys(answer ?? {}).sort()).toEqual([
       'confirmationAnswer',
       'dividerPanel',
       'entry',
       'format',
-      'noticeDismissKey',
+      'notificationDismissKey',
       'part',
       'resourceUid',
       'taskGroupId',

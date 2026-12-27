@@ -25,41 +25,41 @@ export interface StartupCandidates {
   readonly template: Document
 }
 
-export type StartupNoticeCode =
+export type StartupNotificationCode =
   | 'embeddedUnreadable'
   | 'embeddedEntryCountNotOne'
   | 'handedUnreadable'
 
-export interface StartupNotice {
+export interface StartupNotification {
   readonly row: StartupRow
   readonly rule: string
-  readonly code: StartupNoticeCode
+  readonly code: StartupNotificationCode
 }
 
 export interface StartupChoice {
   readonly row: StartupRow
   readonly document: Document
-  readonly notices: readonly StartupNotice[]
+  readonly notifications: readonly StartupNotification[]
   // Why: told by the rows that refused it (IMPS-1134), not as unreadable (RS-25).
   readonly embeddedRefusals: readonly { readonly rule: string }[]
 }
 
 /** @purity pure */
-function noticesOfCandidates(candidates: StartupCandidates): readonly StartupNotice[] {
-  const notices: StartupNotice[] = []
+function notificationsOfCandidates(candidates: StartupCandidates): readonly StartupNotification[] {
+  const notifications: StartupNotification[] = []
 
   if (candidates.embedded.kind === 'unreadable') {
-    notices.push({ row: 'BT-1', rule: 'FR-067', code: 'embeddedUnreadable' })
+    notifications.push({ row: 'BT-1', rule: 'FR-067', code: 'embeddedUnreadable' })
   }
   if (candidates.embedded.kind === 'entryCountNotOne') {
-    notices.push({ row: 'BT-1', rule: 'FR-067', code: 'embeddedEntryCountNotOne' })
+    notifications.push({ row: 'BT-1', rule: 'FR-067', code: 'embeddedEntryCountNotOne' })
   }
 
   if (candidates.handed.kind === 'unreadable') {
-    notices.push({ row: 'BT-2', rule: 'FR-076', code: 'handedUnreadable' })
+    notifications.push({ row: 'BT-2', rule: 'FR-076', code: 'handedUnreadable' })
   }
 
-  return notices
+  return notifications
 }
 
 // Spec: FR-023, OP-5, BT-1
@@ -88,5 +88,5 @@ export function chooseStartupDocument(candidates: StartupCandidates): StartupCho
   const row = won === undefined ? 'BT-4' : won[0]
   const document = won === undefined || won[1] === null ? candidates.template : won[1]
 
-  return { row, document, notices: noticesOfCandidates(candidates), embeddedRefusals }
+  return { row, document, notifications: notificationsOfCandidates(candidates), embeddedRefusals }
 }

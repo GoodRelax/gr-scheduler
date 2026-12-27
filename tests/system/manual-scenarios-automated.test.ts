@@ -171,7 +171,7 @@ test('SCN-65 UC-002 a task group five deep carried under another top group asks 
   expect(deeper.lineX!, 'the dashed line stands one indent deeper').toBeGreaterThan(level.lineX!)
   await page.mouse.up()
   await settle(page)
-  const question = page.locator('[data-role="Confirmation"]')
+  const question = page.locator('[data-role="Confirmation Message"]')
   await expect(question, 'QN-16 asks before anything is written').toHaveCount(1)
   expect((await parents())[chain[0]!], 'nothing is written while QN-16 stands').toBeNull()
   await answerConfirmation(page, 'proceed')

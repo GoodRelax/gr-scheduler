@@ -124,7 +124,7 @@ export interface ImportReport {
   readonly isHistoryDiscarded: boolean
   readonly isFitToScreenRequired: boolean
   readonly source: SourceJudgment
-  readonly importSequence: number
+  readonly mspdiImportCount: number
   readonly candidates: readonly MergeCandidate[]
   readonly overwrittenTaskUids: readonly number[]
   readonly addedTaskUids: readonly number[]
@@ -192,7 +192,7 @@ function mergeListsOf(data: ScheduleData): MergeLists {
 // Spec: AT-21
 // Why: the import counter sits on scheduleData in beta (mspdiImportCount); absent reads as none yet.
 /** @purity pure */
-export function importSequenceOf(document: Document): number {
+export function mspdiImportCountOf(document: Document): number {
   return document.scheduleData.mspdiImportCount ?? 0
 }
 
@@ -314,7 +314,7 @@ function replacedDocument(request: ImportRequest): ImportOutcome {
     ok: true,
     document,
     report: {
-      ...emptyReport('replace', importSequenceOf(document)),
+      ...emptyReport('replace', mspdiImportCountOf(document)),
       undo: 'notUndoable',
       isHistoryDiscarded: true,
       isFitToScreenRequired: isFitToScreenRequired(document),
@@ -362,7 +362,7 @@ function baselinedDocument(request: ImportRequest): ImportOutcome {
     ok: true,
     document,
     report: {
-      ...emptyReport('baseline', importSequenceOf(document)),
+      ...emptyReport('baseline', mspdiImportCountOf(document)),
       undo: 'oneStep',
       isFitToScreenRequired: isFitToScreenRequired(document),
       baselineTaskUidsNotDrawn: notDrawn,

@@ -13,7 +13,7 @@ import {
 import type { Document } from '../../src/entity/document-model/document/document'
 import * as scheduleEntry from '../../src/entity/document-model/schedule/schedule'
 import type { DelayDiagnosisReport, ScheduleData } from '../../src/entity/document-model/schedule/schedule'
-import { searchPanelBoxOf, searchPanelElement } from '../../src/framework/dom-screen-surface/search-panel-drawing'
+import { searchWindowBoxOf, searchWindowElement } from '../../src/framework/dom-screen-surface/search-window-drawing'
 import {
   NO_ROW_CHECKED,
   type ScreenSession,
@@ -338,8 +338,8 @@ describe(`CR-670 RW-4 "${RW_4_BLANK}"`, () => {
   it('drawn: every status item leads with a 1em box (empty for suspicion, omission and the settled); the two other items are text only', () => {
     const view = viewOf(report, scheduleOf(tasks), 'ja')
     const built = stage()
-    const box = searchPanelBoxOf(view as never, { width: 0.5, height: 0.5 })
-    const panel = searchPanelElement(built.host, view as never, { box, fontPx: 16 }, new Map<string, HTMLElement>()) as unknown as FakeElement
+    const box = searchWindowBoxOf(view as never, { width: 0.5, height: 0.5 })
+    const panel = searchWindowElement(built.host, view as never, { box, fontPx: 16 }, new Map<string, HTMLElement>()) as unknown as FakeElement
     const all = descendants(panel)
     for (const item of view.summary) {
       const drawn = all.find((one) => one.tagName === 'SPAN' && one.textContent === item.text && one.children.length <= 1)

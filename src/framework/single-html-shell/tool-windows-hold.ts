@@ -5,9 +5,9 @@
 
 import type { EscapeTarget } from '../../entity/document-model/screen-state/screen-state'
 import {
-  emptySearchPanelSession,
+  emptySearchWindowSession,
   type ScreenSession,
-  type SearchPanelSession,
+  type SearchWindowSession,
   type TableView,
   type TableViewChanges,
   type TableViewsHeld,
@@ -22,7 +22,7 @@ import {
   OPENED_DELAY_DIAGNOSIS_REPORT,
   OPENED_RESOURCE_LIST,
   RESOURCE_LIST_SURFACE,
-  SEARCH_PANEL_SURFACE,
+  SEARCH_WINDOW_SURFACE,
   delayDiagnosisReportWithInput,
   displayEventsBetween,
   grabbedShown,
@@ -31,7 +31,7 @@ import {
   placesOf,
   rememberedOf,
   resourceListAfterFilterChange,
-  searchPanelAfterFilterChange,
+  searchWindowAfterFilterChange,
   shownOf,
   windowPlacesAfterClosing,
   windowPlacesAfterColumnDrag,
@@ -67,15 +67,15 @@ export type WindowGrab = NonNullable<ScreenPart['windowGrab']>
 
 // Why: read while the module loads, so kept beside their reader; in ScreenRenderer a sibling still loading would read them unset.
 export const TABLE_WINDOW_OF_SURFACE: { readonly [surface: string]: ToolWindow | undefined } = {
-  [SEARCH_PANEL_SURFACE]: 'searchWindow',
+  [SEARCH_WINDOW_SURFACE]: 'searchWindow',
   [DELAY_DIAGNOSIS_REPORT_SURFACE]: 'delayDiagnosisReportWindow',
   [RESOURCE_LIST_SURFACE]: 'resourceListWindow',
   [HOLIDAY_SETTINGS_SURFACE]: 'holidaySettings',
 }
 
 const STARTING_PLACES: HeldPlaces = {
-  searchPanel: emptySearchPanelSession,
-  helpModal: DEFAULT_WINDOW_PLACE,
+  searchWindow: emptySearchWindowSession,
+  helpWindow: DEFAULT_WINDOW_PLACE,
   delayDiagnosisReport: placeOf(OPENED_DELAY_DIAGNOSIS_REPORT),
   resourceList: placeOf(OPENED_RESOURCE_LIST),
   holidaySettings: { isInFront: true, place: DEFAULT_WINDOW_PLACE },
@@ -147,14 +147,14 @@ function windowPlacesAfterTyping(
   views: TableViewsHeld,
   fixTablesOf: () => DelayFixTables | undefined = () => undefined,
 ): { readonly places: WindowPlaces; readonly views: TableViewChanges } {
-  const searchPanel = searchPanelWithTypedWord(held.searchPanel, screen?.surface)
+  const searchWindow = searchWindowWithTypedWord(held.searchWindow, screen?.surface)
   const reportInput = screen?.takeDelayDiagnosisReportInput?.()
   const isHeadingPressed = reportInput?.changes.some((change) => change.kind === 'shown' && change.isHeading === true) === true
   const report = reportWithInput(held.delayDiagnosisReport, views.delayDiagnosisReportWindow, reportInput, isHeadingPressed ? fixTablesOf() : undefined)
   const list = resourceListWithInput(held.resourceList, views.resourceListWindow, screen?.takeResourceListInput?.())
   return {
-    places: { ...held, searchPanel, delayDiagnosisReport: report.window, resourceList: list.window },
-    views: { searchWindow: searchViewWithFilterChanges(searchPanel, views.searchWindow, session, screen), delayDiagnosisReportWindow: report.view, resourceListWindow: list.view },
+    places: { ...held, searchWindow, delayDiagnosisReport: report.window, resourceList: list.window },
+    views: { searchWindow: searchViewWithFilterChanges(searchWindow, views.searchWindow, session, screen), delayDiagnosisReportWindow: report.view, resourceListWindow: list.view },
   }
 }
 
@@ -164,11 +164,11 @@ function windowReadingsOf(held: WindowPlaces, diagnostics: Pick<HeldDelayDiagnos
   const window = held.delayDiagnosisReport
   const report = diagnostics?.toldReport ?? null
   return {
-    searchPanel: held.searchPanel,
+    searchWindow: held.searchWindow,
     resourceList: held.resourceList,
     holidaySettings: held.holidaySettings,
     drawnTaskUids,
-    windowPlaces: { helpModal: held.helpModal, closeOnlyTitledSurface: held.closeOnlyTitledSurface },
+    windowPlaces: { helpWindow: held.helpWindow, closeOnlyTitledSurface: held.closeOnlyTitledSurface },
     delayDiagnosisReport: window === null || report === null ? null : { window, report, fixTables: fixTablesOf() },
     diagnosedMarkers: diagnostics?.drawing.symbolByUid,
   }
@@ -190,8 +190,8 @@ function tableWindowsHeldIn(held: ReturnType<typeof placesHeldWith>) {
       const tables = fixTables(diagnostics, window, log)
       return { ...tables, proposals: proposalsNotIssuedSinceRun(tables.proposals, log, diagnostics.fixLogAtRun), telling: fixLog.readDelayFixTelling?.() ?? null }
     },
-    searchPanel: (): SearchPanelSession => read().searchPanel,
-    holdSearchPanel: (panel: SearchPanelSession): void => write({ ...read(), searchPanel: panel }),
+    searchWindow: (): SearchWindowSession => read().searchWindow,
+    holdSearchWindow: (panel: SearchWindowSession): void => write({ ...read(), searchWindow: panel }),
     report: (): DelayDiagnosisReportWindow | null => read().delayDiagnosisReport,
     holdReport: (report: DelayDiagnosisReportWindow | null): void => write(withTableWindows(read(), report, read().resourceList)),
     reopenedReport: (): DelayDiagnosisReportWindow =>
@@ -213,7 +213,7 @@ function tableWindowsHeldIn(held: ReturnType<typeof placesHeldWith>) {
     holidaySettings: (): HolidaySettingsWindowState | null => read().holidaySettings,
     closedHolidaySettings: (): HolidaySettingsWindowState => rememberedOf(held.places().holidaySettings),
     holdHolidaySettings: (window: HolidaySettingsWindowState | null): void => write(withHolidaySettings(read(), window)),
-    raiseSearchPanel: (): void => write(withTableWindowRaised(read(), 'searchWindow')),
+    raiseSearchWindow: (): void => write(withTableWindowRaised(read(), 'searchWindow')),
   }
 }
 
@@ -223,7 +223,7 @@ export function heldWindowsOf(shownTasks: () => Pick<ShownTasksHold, 'views'>, s
   const held = placesHeldWith(screen)
   const { read, write } = held
   let atPress: WindowPlaces | null = null
-  let isSearchPanelShownBefore = false
+  let isSearchWindowShownBefore = false
   const windowsHeld = tableWindowsHeldIn(held)
   return {
     ...windowsHeld,
@@ -235,9 +235,9 @@ export function heldWindowsOf(shownTasks: () => Pick<ShownTasksHold, 'views'>, s
     },
     /** @purity non-pure */
     readings(session: ScreenSession, diagnostics: Pick<HeldDelayDiagnosis, 'of' | 'report' | 'toldReport' | 'drawing' | 'fixLogAtRun'> | null, drawn: ReadonlySet<number> | null, fixLog: FixLogSource = {}) {
-      const isSearchPanelShown = session.screen.currentSearchPanelDisplayState.kind !== 'hidden'
-      write(withFrontTableWindowSettled(read(), isSearchPanelShownBefore, isSearchPanelShown))
-      isSearchPanelShownBefore = isSearchPanelShown
+      const isSearchWindowShown = session.screen.currentSearchWindowDisplayState.kind !== 'hidden'
+      write(withFrontTableWindowSettled(read(), isSearchWindowShownBefore, isSearchWindowShown))
+      isSearchWindowShownBefore = isSearchWindowShown
       return windowReadingsOf(read(), diagnostics, drawn, () => windowsHeld.fixTablesNow(diagnostics, fixLog))
     },
     /** @purity non-pure */
@@ -276,18 +276,18 @@ export function heldWindowsOf(shownTasks: () => Pick<ShownTasksHold, 'views'>, s
 // Spec: SV-7, IF-9
 /** @purity non-pure */
 function searchViewWithFilterChanges(
-  panel: SearchPanelSession,
+  panel: SearchWindowSession,
   view: TableView,
   session: ScreenSession,
   screen: ScreenWiring | undefined,
 ): TableView {
   const changes = screen?.takeSearchFilterChanges?.() ?? []
-  return changes.reduce((held, change) => searchPanelAfterFilterChange(session, panel, held, change) ?? held, view)
+  return changes.reduce((held, change) => searchWindowAfterFilterChange(session, panel, held, change) ?? held, view)
 }
 
 // Spec: SV-2, SV-5
 /** @purity non-pure */
-function searchPanelWithTypedWord(held: SearchPanelSession, surface: ScreenSurface | undefined): SearchPanelSession {
+function searchWindowWithTypedWord(held: SearchWindowSession, surface: ScreenSurface | undefined): SearchWindowSession {
   const typed = surface?.takeSearchWord?.() ?? null
   return typed === null ? held : { ...held, word: typed }
 }

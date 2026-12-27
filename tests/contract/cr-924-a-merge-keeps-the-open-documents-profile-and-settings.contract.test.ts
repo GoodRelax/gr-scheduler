@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { installAgentApi } from '../../src/adapter/agent-api-endpoint/agent-api-endpoint'
-import { reportLineNamed } from '../../src/adapter/screen-renderer/notices'
+import { reportLineNamed } from '../../src/adapter/screen-renderer/notifications'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { blankTaskStyle, type Project, type Task } from '../../src/entity/document-model/schedule/schedule'
 import {
@@ -67,11 +67,11 @@ const US_TASKS: readonly Partial<Task>[] = [...JAPAN_TASKS, { uid: 3, name: 'Lau
 const us = (parts: ProjectParts, settings: Record<string, unknown> = {}): Document =>
   documentIn('-08:00', { ...JAPAN_PROFILE, creationDate: '2026-12-20T08:00:00', ...parts }, US_TASKS, settings)
 
-// Why: the reasons the Import Report lists are read from its lines and the Notification Area, as the person reads them.
+// Why: the reasons the Import Report Dialog lists are read from its lines and the Notification Area, as the person reads them.
 /** @purity pure */
 function toldTexts(built: ShellStage): string {
   const view = built.last()
-  const lines: string[] = view.notices.map((one) => [one.text, ...one.nextSteps].join('\n'))
+  const lines: string[] = view.notifications.map((one) => [one.text, ...one.nextSteps].join('\n'))
   const walk = (value: unknown): void => {
     if (value === null || typeof value !== 'object') return
     const row = value as Record<string, unknown>
@@ -86,7 +86,7 @@ function toldTexts(built: ShellStage): string {
 /** @purity non-pure */
 async function answeredMerge(built: ShellStage): Promise<string> {
   await built.press(OPEN_CHOOSER(), 'IC-72')
-  if ((built.last().openModal as { surface?: string } | null)?.surface === 'Difference Review') await built.press('Difference Review', 'IC-95')
+  if ((built.last().openModal as { surface?: string } | null)?.surface === 'Difference Review Dialog') await built.press('Difference Review Dialog', 'IC-95')
   const told = toldTexts(built)
   await closeImportReport(built)
   expect(built.last().openModal, 'the merge landed and its surfaces closed').toBeNull()
@@ -227,7 +227,7 @@ describe('MG-4 through the Agent API (AM-8, IMPS-905)', () => {
   })
 })
 
-describe('RS-115 in the Import Report (U-62, T-290): the PF rows become the words of the language drawn', () => {
+describe('RS-115 in the Import Report Dialog (U-62, T-290): the PF rows become the words of the language drawn', () => {
   const line = { reason: 'RS-115', count: 2, text: '' }
   it.each([
     ['ja', RS_115.ja, kept('プロジェクト名、プロジェクト開始')],

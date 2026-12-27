@@ -27,10 +27,10 @@ const CANVAS = '[data-role="Schedule Canvas"]'
 const SAVE_AS = '[data-role="Save As Dialog"]'
 const OPEN_AS = '[data-role="Open As Dialog"]'
 const HELP = '[data-role="Help Window"]'
-const REVIEW = '[data-role="Difference Review"]'
-const NOTICES = '[data-role="Notification Area"]'
-const IMPORT_REPORT = '[data-role="Import Report"]'
-const CONFIRMATION = '[data-role="Confirmation"]'
+const REVIEW = '[data-role="Difference Review Dialog"]'
+const NOTIFICATIONS = '[data-role="Notification Area"]'
+const IMPORT_REPORT = '[data-role="Import Report Dialog"]'
+const CONFIRMATION = '[data-role="Confirmation Message"]'
 const TOOLTIP = '[data-role="Tooltip"]'
 
 const SMALL_XML = readSample('sample-small-website-renewal.en.xml')
@@ -126,8 +126,8 @@ async function saveWithKeys(page: Page): Promise<{ name: string; text: string }>
 
 // Spec: NT-8
 /** @purity non-pure */
-async function clearNotices(page: Page): Promise<void> {
-  for (let i = 0; i < 4 && (await page.locator(`${NOTICES} button, ${IMPORT_REPORT} button`).count()) > 0; i++) {
+async function clearNotifications(page: Page): Promise<void> {
+  for (let i = 0; i < 4 && (await page.locator(`${NOTIFICATIONS} button, ${IMPORT_REPORT} button`).count()) > 0; i++) {
     await page.keyboard.press('Escape')
     await settle(page)
   }
@@ -324,7 +324,7 @@ test.describe('B2 merges, newer files and constants', () => {
     (
       await page.evaluate(
         (selectors: readonly string[]) => selectors.map((one) => (document.querySelector(one) as HTMLElement | null)?.innerText ?? '').join('\n'),
-        [NOTICES, IMPORT_REPORT, REVIEW],
+        [NOTIFICATIONS, IMPORT_REPORT, REVIEW],
       )
     )
       .split('\n')
@@ -332,7 +332,7 @@ test.describe('B2 merges, newer files and constants', () => {
       .filter((one) => one !== '')
 
   // Spec: FR-056, MG-7, MG-11, MG-14, RS-71, RS-72, RS-73, U-62, IC-95
-  test('DFC-1021: a second merge that lacks one task tells RS-71 and RS-72 with counts and names the missing task under RS-73 in the Import Report', async () => {
+  test('DFC-1021: a second merge that lacks one task tells RS-71 and RS-72 with counts and names the missing task under RS-73 in the Import Report Dialog', async () => {
     await openByDrop(page, 'small.json', smallJson)
     const full = JSON.parse(smallJson) as { scheduleData: { tasks: Array<Record<string, any>>; assignments?: Array<Record<string, any>> } }
     const parents = new Set(full.scheduleData.tasks.map((one) => one.parentTaskUid).filter((one) => one !== undefined))
@@ -341,9 +341,9 @@ test.describe('B2 merges, newer files and constants', () => {
     less.scheduleData.tasks = less.scheduleData.tasks.filter((one) => one.uid !== missing.uid)
     less.scheduleData.assignments = (less.scheduleData.assignments ?? []).filter((one) => one.taskUid !== missing.uid)
     for (const [name, text] of [['first.json', smallJson], ['second.json', JSON.stringify(less)]] as const) {
-      await clearNotices(page)
+      await clearNotifications(page)
       await openWithIc1(page, name, text, 'IC-72')
-      await expect(page.locator(REVIEW), `premise: the Difference Review asks about ${name}`).toHaveCount(1)
+      await expect(page.locator(REVIEW), `premise: the Difference Review Dialog asks about ${name}`).toHaveCount(1)
       await page.click(icon('IC-95', REVIEW))
       await settle(page)
     }
@@ -354,9 +354,9 @@ test.describe('B2 merges, newer files and constants', () => {
     expect(lines, 'RS-72 is told').toContain(reasonOf('RS-72'))
     expect(countAfter(reasonOf('RS-72')), 'RS-72: one task was kept').toBe('1')
     const report = await page.locator(IMPORT_REPORT).innerText()
-    expect(report, 'MG-14: RS-73 in the Import Report').toContain(reasonOf('RS-73'))
+    expect(report, 'MG-14: RS-73 in the Import Report Dialog').toContain(reasonOf('RS-73'))
     expect(report.slice(report.indexOf(reasonOf('RS-73'))), 'MG-14: the missing task is named under RS-73').toContain(String(missing.name))
-    await clearNotices(page)
+    await clearNotifications(page)
   })
 
   // Spec: FR-073, IMPS-1004, IMPS-1005, FR-360, RS-64
@@ -369,12 +369,12 @@ test.describe('B2 merges, newer files and constants', () => {
       return JSON.stringify(document)
     }
     for (const [name, column] of [['newer-a.json', 'columnOnlyInFileA'], ['newer-b.json', 'columnOnlyInFileB']] as const) {
-      await clearNotices(page)
+      await clearNotifications(page)
       await openWithIc1Refused(page, name, newer(column))
       expect((await toldLines()).join('\n'), `FR-360: ${name} is refused with RS-64`).toContain(reasonOf('RS-64'))
       await expect(page.locator(REVIEW), `IMPS-1005: nothing is asked about ${name}`).toHaveCount(0)
     }
-    await clearNotices(page)
+    await clearNotifications(page)
   })
 
   // Spec: OP-6, S-124, T-212, EZ-2
@@ -383,7 +383,7 @@ test.describe('B2 merges, newer files and constants', () => {
     const slow = JSON.parse(smallJson) as { documentSettings: Record<string, unknown> }
     slow.documentSettings[S_124_KEY] = 10_000
     await openWithIc1(page, 'old-constants.json', JSON.stringify(slow), 'IC-71')
-    await clearNotices(page)
+    await clearNotifications(page)
     await page.mouse.move(VIEWPORT.width / 2, VIEWPORT.height / 2)
     await expect.poll(async () => (await page.locator(TOOLTIP).allInnerTexts()).join('').trim(), { message: 'premise: no hint is up' }).toBe('')
     const entrance = await rectOf(page, '[data-icon="IC-2"]')

@@ -41,7 +41,7 @@ interface ReasonWords {
   readonly nextStep: Readonly<Record<DisplayLanguage, string>>
 }
 
-// Why: a notice carries words, not a row ID, so a case pins it to a T-233 row by that row's dictionary words;
+// Why: a notification carries words, not a row ID, so a case pins it to a T-233 row by that row's dictionary words;
 // whether src/ holds the same words is checked by npm run words:check, not here.
 const MANUSCRIPT_WORDS = JSON.parse(
   readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8'),
@@ -123,7 +123,7 @@ afterEach(() => {
 })
 
 // Spec: OP-14, BT-2, BT-4, FR-062, FR-027, FR-087, T-034
-// Why: the shell's map from notice code to T-233 row exports nothing, so only a Playwright case (TS-1, TS-3)
+// Why: the shell's map from notification code to T-233 row exports nothing, so only a Playwright case (TS-1, TS-3)
 // reaches it; these cases hold the two reachable ends, UF-23's answer and the loop's telling (DFC-124).
 describe('OP-14 -- a document handed at startup that cannot be read', () => {
   it('⭐ MUST: is not dropped in silence, and the startup descends rather than starting empty', () => {
@@ -136,7 +136,7 @@ describe('OP-14 -- a document handed at startup that cannot be read', () => {
 
     const choice = chooseStartupDocument(candidates)
 
-    expect(choice.notices.length, 'the handed document was dropped in silence').toBe(1)
+    expect(choice.notifications.length, 'the handed document was dropped in silence').toBe(1)
     expect(choice.row, 'BT-4 is the next rank of table T-034 below BT-2').toBe('BT-4')
     expect(choice.document, 'FR-027 (MUST): the startup never ends empty').toBe(template)
   })
@@ -152,12 +152,12 @@ describe('OP-14 -- a document handed at startup that cannot be read', () => {
 
     expect(choice.row).toBe('BT-2')
     expect(choice.document).toBe(handed)
-    expect(choice.notices).toEqual([])
+    expect(choice.notifications).toEqual([])
   })
 })
 
 // Spec: OP-14, RS-26, NT-1, T-233, FR-038
-describe('OP-14 -- the notice it raises is table T-233 row RS-26', () => {
+describe('OP-14 -- the notification it raises is table T-233 row RS-26', () => {
   it('⭐ table T-233 holds RS-26, and OP-14 gives it NT-1 as its manner', () => {
     // Why: read rather than copied, so a retired or changed row fails here instead of passing on a copy.
     expect(reasonRow('RS-26').length, 'table T-233 has no row RS-26').toBeGreaterThan(0)
@@ -172,15 +172,15 @@ describe('OP-14 -- the notice it raises is table T-233 row RS-26', () => {
       const loop = frameLoop(pen.surface, templateDocument(), SCREEN, screen.wiring)
       pen.runAnimationFrames()
 
-      expect(screen.last().notices, 'nothing was raised yet').toEqual([])
+      expect(screen.last().notifications, 'nothing was raised yet').toEqual([])
 
-      loop.raiseStartupNotice('RS-26')
+      loop.raiseStartupNotification('RS-26')
       pen.runAnimationFrames()
 
-      const notices = screen.last().notices
-      expect(notices.length, 'OP-14 (MUST): the failure was not told').toBe(1)
-      expect(notices[0]?.text).toBe(wordsFor('RS-26').text[language])
-      expect(notices[0]?.manner).toBe(mannerOf('RS-26'))
+      const notifications = screen.last().notifications
+      expect(notifications.length, 'OP-14 (MUST): the failure was not told').toBe(1)
+      expect(notifications[0]?.text).toBe(wordsFor('RS-26').text[language])
+      expect(notifications[0]?.manner).toBe(mannerOf('RS-26'))
     },
   )
 
@@ -192,10 +192,10 @@ describe('OP-14 -- the notice it raises is table T-233 row RS-26', () => {
     const loop = frameLoop(pen.surface, templateDocument(), SCREEN, screen.wiring)
     pen.runAnimationFrames()
 
-    loop.raiseStartupNotice('RS-26')
+    loop.raiseStartupNotification('RS-26')
     pen.runAnimationFrames()
 
-    const told = screen.last().notices[0]?.text
+    const told = screen.last().notifications[0]?.text
     expect(told).not.toBe(wordsFor('RS-15').text['ja'])
     expect(told).not.toBe(wordsFor('RS-25').text['ja'])
     expect(told).not.toBe(wordsFor('RS-21').text['ja'])

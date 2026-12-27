@@ -475,7 +475,7 @@ export function taskFigureParts(input: TaskFiguresInput): TaskFigureParts {
     }
     if (selected.has(task.taskUid)) {
       selectionParts.push(...aroundTaskSvg(task, picture, themed('S-151'), `${taskKey}-frame`))
-      handleParts.push(...fadeHandleParts(task, settings, themed))
+      handleParts.push(...slopeHandleParts(task, settings, themed))
     }
     const isPointerOnMarker = pointerOnMarkerTaskUid === task.taskUid
     ;(isPinnedTask ? markerPartsPinned : markerParts).push(...progressAndResumeMarkParts(task, input, isPointerOnMarker))
@@ -503,12 +503,12 @@ export function taskFigureParts(input: TaskFiguresInput): TaskFigureParts {
 
 // Spec: FR-075, IMPS-1904, IMPS-1906
 /** @purity pure */
-function fadeHandleParts(task: TaskGeometry, settings: DrawnSettings, themed: (specTableRowId: string) => string): readonly string[] {
-  const half = settings.fadeHandleHalfPx
-  return task.fadeHandles.map(/** @purity pure */ (foundAt) =>
+function slopeHandleParts(task: TaskGeometry, settings: DrawnSettings, themed: (specTableRowId: string) => string): readonly string[] {
+  const half = settings.slopeHandleHalfPx
+  return task.slopeHandles.map(/** @purity pure */ (foundAt) =>
     `<rect x="${rounded(foundAt.x - half)}" y="${rounded(foundAt.y - half)}"` +
     ` width="${rounded(half * 2)}" height="${rounded(half * 2)}" fill="${themed('S-527')}" stroke="${themed('S-528')}"` +
-    ` stroke-width="${rounded(settings.fadeHandleStrokePx)}"${figureKey(`task-${task.taskUid}-fade-handle`)}/>`)
+    ` stroke-width="${rounded(settings.slopeHandleStrokePx)}"${figureKey(`task-${task.taskUid}-slope-handle`)}/>`)
 }
 
 // Spec: FR-013, IMPS-1948, IMPS-491, IMPS-492

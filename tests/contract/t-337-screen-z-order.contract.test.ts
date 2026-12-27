@@ -10,12 +10,12 @@ import type {
   CommandItem,
   CommandPalette,
   Confirmation,
-  Notice,
+  Notification,
   OpenModal,
   DelayDiagnosisReportView,
   PaletteGroup,
   ScreenView,
-  SearchPanelView,
+  SearchWindowView,
 } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { ScreenTheme } from '../../src/framework/dom-screen-surface/dom-screen-surface'
 import {
@@ -114,7 +114,7 @@ const PALETTE = {
   armedText: 'ArmedWordHere',
 } as CommandPalette
 
-const NOTICE: Notice = {
+const NOTIFICATION: Notification = {
   manner: 'NT-1',
   mannerText: 'Not accepted',
   mark: '⛔',
@@ -123,8 +123,8 @@ const NOTICE: Notice = {
   nextSteps: ['Move the finish after the start'],
   affectedCount: 3,
   dismissText: 'OK',
-  dismissKey: 'notice-1',
-  raisedNotices: [],
+  dismissKey: 'notification-1',
+  raisedNotifications: [],
 }
 
 const CONFIRMATION: Confirmation = {
@@ -153,7 +153,7 @@ const CHOOSER: OpenModal = {
 
 const CANVAS = { x: 0, y: 40, width: 800, height: 600 }
 
-const SEARCH_PANEL: SearchPanelView = {
+const SEARCH_WINDOW: SearchWindowView = {
   heading: 'SearchHeading',
   shown: 'normal',
   canvas: CANVAS,
@@ -169,10 +169,10 @@ const SEARCH_PANEL: SearchPanelView = {
   rows: [],
 }
 
-const { table: _table, ...SEARCH_PANEL_FRAME } = SEARCH_PANEL
+const { table: _table, ...SEARCH_WINDOW_FRAME } = SEARCH_WINDOW
 
 const REPORT: DelayDiagnosisReportView = {
-  ...SEARCH_PANEL_FRAME,
+  ...SEARCH_WINDOW_FRAME,
   heading: 'ReportHeading',
   isInFront: true,
   toolEntries: [],
@@ -189,10 +189,10 @@ const viewWith = (openModal: OpenModal): ScreenView => ({
   propertiesPanel: null,
   commandPalette: PALETTE,
   openModal,
-  notices: [NOTICE],
+  notifications: [NOTIFICATION],
   confirmation: CONFIRMATION,
   tooltips: [],
-  searchPanel: SEARCH_PANEL,
+  searchWindow: SEARCH_WINDOW,
   delayDiagnosisReport: REPORT,
 })
 

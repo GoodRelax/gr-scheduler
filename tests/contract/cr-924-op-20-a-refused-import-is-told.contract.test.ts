@@ -41,7 +41,7 @@ const OP_20_UNCHANGED = '`GRS` は、中身が変わらない取り込み（例 
 
 /** @purity pure */
 function raisedReasons(view: ScreenView): readonly string[] {
-  return view.notices.flatMap((one) => one.raisedNotices.map((two) => two.reason))
+  return view.notifications.flatMap((one) => one.raisedNotifications.map((two) => two.reason))
 }
 
 const taskNames = (document: { readonly scheduleData: { readonly tasks?: readonly { readonly name?: string }[] } }): readonly (string | undefined)[] =>
@@ -79,7 +79,7 @@ describe(`OP-20 -- ${OP_20_TELL}`, () => {
     expect(view.openModal, 'the surface closed').toBeNull()
     expect(built.loop.document(), 'nothing landed').toBe(before)
     expect(raisedReasons(view), OP_20_TELL).toContain('RS-15')
-    expect(JSON.stringify(view.notices), 'RS-15 in its words').toContain(reasonWords('RS-15').text.ja)
+    expect(JSON.stringify(view.notifications), 'RS-15 in its words').toContain(reasonWords('RS-15').text.ja)
   })
 
   it('S-10 merging the same document a second time changes nothing and tells no RS-15', async () => {
@@ -91,12 +91,12 @@ describe(`OP-20 -- ${OP_20_TELL}`, () => {
     expect(taskNames(once), 'premise: the first merge landed').not.toEqual(taskNames(oneTaskGroupDocument('Here', HERE_TASK_GROUP, 1) as never))
     await built.open(built.file('theirs.json', file))
     await built.press(OPEN_CHOOSER(), 'IC-72')
-    if ((built.last().openModal as { surface?: string } | null)?.surface === 'Difference Review') await built.press('Difference Review', 'IC-95')
+    if ((built.last().openModal as { surface?: string } | null)?.surface === 'Difference Review Dialog') await built.press('Difference Review Dialog', 'IC-95')
     expect(taskNames(built.loop.document())).toEqual(taskNames(once))
     expect(raisedReasons(built.last()), OP_20_UNCHANGED).not.toContain('RS-15')
   })
 
-  it(`S-9 ${OP_20_STOPPED.slice(0, 60)}: IC-97 on the Difference Review tells nothing`, async () => {
+  it(`S-9 ${OP_20_STOPPED.slice(0, 60)}: IC-97 on the Difference Review Dialog tells nothing`, async () => {
     const built = await shellStage()
     const incoming = oneTaskGroupDocument('Here', HERE_TASK_GROUP, 1) as unknown as { scheduleData: { tasks: { name: string }[] } }
     const first = incoming.scheduleData.tasks[0]
@@ -105,8 +105,8 @@ describe(`OP-20 -- ${OP_20_TELL}`, () => {
     const namesBefore = taskNames(built.loop.document())
     await built.open(built.file('same.json', jsonBytes(incoming)))
     await built.press(OPEN_CHOOSER(), 'IC-72')
-    expect((built.last().openModal as { surface?: string } | null)?.surface, 'premise: a matched Task asks first (MG-8)').toBe('Difference Review')
-    await built.press('Difference Review', 'IC-97')
+    expect((built.last().openModal as { surface?: string } | null)?.surface, 'premise: a matched Task asks first (MG-8)').toBe('Difference Review Dialog')
+    await built.press('Difference Review Dialog', 'IC-97')
     const view = built.last()
     expect(view.openModal).toBeNull()
     expect(taskNames(built.loop.document())).toEqual(namesBefore)

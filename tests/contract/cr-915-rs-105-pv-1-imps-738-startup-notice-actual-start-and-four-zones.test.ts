@@ -61,7 +61,7 @@ const startedShell = (isRememberedEnabled: boolean): ShellBench => {
   return bench
 }
 
-const rs105Count = (bench: ShellBench): number => bench.notices().filter((text) => RS_105_TEXTS.includes(text)).length
+const rs105Count = (bench: ShellBench): number => bench.notifications().filter((text) => RS_105_TEXTS.includes(text)).length
 
 describe('CR-915 RS-105: GRS tells at startup that the Agent API is on from an earlier enabling', () => {
   // Spec: RS-105, NT-4, FR-065

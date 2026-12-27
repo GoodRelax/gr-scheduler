@@ -1,4 +1,4 @@
-// T-428 on the shipped build: an unbindable child in a batch is told by an NT-1 notice (RS-95), and the armed parent setting shows PK-17 over the whole canvas
+// T-428 on the shipped build: an unbindable child in a batch is told by an NT-1 notification (RS-95), and the armed parent setting shows PK-17 over the whole canvas
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { bare, specTable } from '../contract/spec-table'

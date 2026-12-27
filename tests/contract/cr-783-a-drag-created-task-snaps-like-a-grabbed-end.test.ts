@@ -211,7 +211,7 @@ const partOf = (entrance: Entrance): ScreenPart =>
     taskGroupId: null,
     resourceUid: null,
     dividerPanel: null,
-    noticeDismissKey: null,
+    notificationDismissKey: null,
   }) as unknown as ScreenPart
 
 const screenAfter = (screen: ScreenValues, event: ReturnType<typeof screenEventFromInput>): ScreenValues =>

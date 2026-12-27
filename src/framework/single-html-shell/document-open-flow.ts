@@ -16,14 +16,14 @@ import {
   type ScheduleData,
 } from '../../entity/document-model/schedule/schedule'
 import {
-  NOTICE_DISPLAY_OF_REASON,
-  NOTICE_WORDS_ROW_OF_REASON,
+  NOTIFICATION_DISPLAY_OF_REASON,
+  NOTIFICATION_WORDS_ROW_OF_REASON,
   OPEN_CHOOSER_ROW,
   WORKING_TIMES_UNLIKE_DAY_REASON,
   discardQuestionOf,
   noWorkingWeekdayReason,
-  noticeCountsOfImportRefusals,
-  type NoticeReason,
+  notificationCountsOfImportRefusals,
+  type NotificationReason,
   type SessionEvent,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import { listsOf, settingsOf, withTaskSubtreesDropped } from '../../use-case/edit-document/edit-document'
@@ -63,7 +63,7 @@ import {
 import type { FrameValues, HandedImport, MergeChoices } from './frame-loop'
 import { EDITED_BY_SCREEN, HISTORY_LIMITS } from './document-write-gate'
 import { readInstantOfWrite, readSystemStandardTimeZone } from './clock-readers'
-import { mergeCandidateLineOf } from './outcome-notices-and-questions'
+import { mergeCandidateLineOf } from './outcome-notifications-and-questions'
 import { writePageLog } from './page-log'
 import {
   AGENT_DOCUMENT_HANDED,
@@ -88,14 +88,14 @@ export const NOT_NEWER: OpenedReading = { isNewerFormat: false }
 
 // Spec: IMPS-1000, IMPS-1003, IMPS-1008, FR-360, IMPS-2109, RS-110
 /** @purity non-pure */
-export function tellOpenedReading(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, reading: OpenedReading, openChoice: OpenChoice): void {
-  if (reading.isNewerFormat) hands.raiseNotice('RS-63', null)
+export function tellOpenedReading(hands: Pick<DocumentFileFlowHands, 'raiseNotification'>, reading: OpenedReading, openChoice: OpenChoice): void {
+  if (reading.isNewerFormat) hands.raiseNotification('RS-63', null)
   const removed = openChoice === 'baseline' ? 0 : reading.removedLeaderLines ?? 0
-  if (removed > 0) hands.raiseNotice('RS-110', removed)
+  if (removed > 0) hands.raiseNotification('RS-110', removed)
 }
 
 // Spec: IMPS-2108, RS-109
-// Why: a raised notice carries a reason and a count only, so the element and value stand here for the words to read.
+// Why: a raised notification carries a reason and a count only, so the element and value stand here for the words to read.
 /** @purity non-pure */
 export function unusableMspdiValueHoldOf() {
   let told: UnusableMspdiValue | null = null
@@ -107,12 +107,12 @@ export function unusableMspdiValueHoldOf() {
   }
 }
 
-const OFFSET_DATES_CONVERTED_REASON: Extract<NoticeReason, 'RS-112'> = 'RS-112'
-const TIME_ZONE_CONVERTED_REASON: Extract<NoticeReason, 'RS-113'> = 'RS-113'
+const OFFSET_DATES_CONVERTED_REASON: Extract<NotificationReason, 'RS-112'> = 'RS-112'
+const TIME_ZONE_CONVERTED_REASON: Extract<NotificationReason, 'RS-113'> = 'RS-113'
 
 export interface ConversionTelling {
-  readonly raiseNotice: (reason: NoticeReason, affectedCount: number | null) => void
-  readonly insertValues: (reason: NoticeReason, values: OffsetDateValueTold) => void
+  readonly raiseNotification: (reason: NotificationReason, affectedCount: number | null) => void
+  readonly insertValues: (reason: NotificationReason, values: OffsetDateValueTold) => void
 }
 
 // Spec: IMPS-764, IMPS-2110, MG-15, OP-3
@@ -130,16 +130,16 @@ export function convertedForApplying(
   const done = withDateTimesConverted(incoming, zone, zoneClockOf(fromZone).offsetMinutes, appliedPlacesOf(applying.current.scheduleData, applying.choice))
   if (done.told !== null) {
     telling.insertValues(OFFSET_DATES_CONVERTED_REASON, done.told)
-    telling.raiseNotice(OFFSET_DATES_CONVERTED_REASON, done.count)
+    telling.raiseNotification(OFFSET_DATES_CONVERTED_REASON, done.count)
   }
   if (done.zoneConverted > 0) {
     telling.insertValues(TIME_ZONE_CONVERTED_REASON, { place: null, value: null, converted: null, zone, fromZone })
-    telling.raiseNotice(TIME_ZONE_CONVERTED_REASON, done.zoneConverted)
+    telling.raiseNotification(TIME_ZONE_CONVERTED_REASON, done.zoneConverted)
   }
   return done.document
 }
 
-const UNTOLD: ConversionTelling = { raiseNotice: () => undefined, insertValues: () => undefined }
+const UNTOLD: ConversionTelling = { raiseNotification: () => undefined, insertValues: () => undefined }
 
 export interface ConvertedWithinRange {
   readonly document: Document
@@ -172,7 +172,7 @@ export type ReportedCount = ReportedLines['reportedCounts'][number] & { readonly
 export interface ReadingTally {
   readonly hands: DocumentFileFlowHands
   readonly counted: () => readonly ReportedCount[]
-  readonly insertValues: (reason: NoticeReason, values: InsertedValues) => void
+  readonly insertValues: (reason: NotificationReason, values: InsertedValues) => void
 }
 
 // Spec: IMPS-1133, T-290
@@ -181,57 +181,57 @@ export function readingTallyOf(outer: DocumentFileFlowHands): ReadingTally {
   const counts = new Map<string, number>()
   const inserted = new Map<string, InsertedValues>()
   /** @purity non-pure */
-  const raiseNotice = (reason: NoticeReason, affectedCount: number | null): void => {
-    if (NOTICE_DISPLAY_OF_REASON[reason] !== 'report') return outer.raiseNotice(reason, affectedCount)
-    const row = NOTICE_WORDS_ROW_OF_REASON[reason]
+  const raiseNotification = (reason: NotificationReason, affectedCount: number | null): void => {
+    if (NOTIFICATION_DISPLAY_OF_REASON[reason] !== 'report') return outer.raiseNotification(reason, affectedCount)
+    const row = NOTIFICATION_WORDS_ROW_OF_REASON[reason]
     counts.set(row, (counts.get(row) ?? 0) + (affectedCount ?? 1))
   }
   /** @purity non-pure */
-  const insertValues = (reason: NoticeReason, values: InsertedValues): void => void inserted.set(NOTICE_WORDS_ROW_OF_REASON[reason], values)
+  const insertValues = (reason: NotificationReason, values: InsertedValues): void => void inserted.set(NOTIFICATION_WORDS_ROW_OF_REASON[reason], values)
   /** @purity semi-pure-mutable */
   const counted = (): readonly ReportedCount[] => [...counts].map(/** @purity pure */ ([reason, count]) => {
     const values = inserted.get(reason)
     return values === undefined ? { reason, count } : { reason, count, insertedValues: values }
   })
-  return { hands: { ...outer, raiseNotice }, counted, insertValues }
+  return { hands: { ...outer, raiseNotification }, counted, insertValues }
 }
 
-const OVERLAY_NOT_DRAWN_REASON: Extract<NoticeReason, 'RS-16'> = 'RS-16'
+const OVERLAY_NOT_DRAWN_REASON: Extract<NotificationReason, 'RS-16'> = 'RS-16'
 
-const MERGE_OVERWROTE_REASON: Extract<NoticeReason, 'RS-71'> = 'RS-71'
+const MERGE_OVERWROTE_REASON: Extract<NotificationReason, 'RS-71'> = 'RS-71'
 
-const MERGE_KEPT_REASON: Extract<NoticeReason, 'RS-72'> = 'RS-72'
+const MERGE_KEPT_REASON: Extract<NotificationReason, 'RS-72'> = 'RS-72'
 
-const PROFILE_KEPT_REASON: Extract<NoticeReason, 'RS-115'> = 'RS-115'
+const PROFILE_KEPT_REASON: Extract<NotificationReason, 'RS-115'> = 'RS-115'
 
 // Spec: MG-14, RS-71, RS-72, OP-15, RS-16, IMPS-1457, MG-4, RS-115, T-290
 /** @purity non-pure */
 export function tellImportReport({ hands, insertValues }: Pick<ReadingTally, 'hands' | 'insertValues'>, report: ImportReport): void {
   const notDrawn = report.baselineTaskUidsNotDrawn.length
-  if (report.choice === 'baseline' && notDrawn > 0) hands.raiseNotice(OVERLAY_NOT_DRAWN_REASON, notDrawn)
+  if (report.choice === 'baseline' && notDrawn > 0) hands.raiseNotification(OVERLAY_NOT_DRAWN_REASON, notDrawn)
   if (report.choice !== 'merge') return
   const overwritten = report.overwrittenTaskUids.length
-  if (overwritten > 0) hands.raiseNotice(MERGE_OVERWROTE_REASON, overwritten)
+  if (overwritten > 0) hands.raiseNotification(MERGE_OVERWROTE_REASON, overwritten)
   const kept = report.taskUidsOnlyInCurrent.length
-  if (kept > 0) hands.raiseNotice(MERGE_KEPT_REASON, kept)
+  if (kept > 0) hands.raiseNotification(MERGE_KEPT_REASON, kept)
   if (report.keptProfileRows.length === 0) return
   insertValues(PROFILE_KEPT_REASON, { items: report.keptProfileRows.join(',') })
-  hands.raiseNotice(PROFILE_KEPT_REASON, report.keptProfileRows.length)
+  hands.raiseNotification(PROFILE_KEPT_REASON, report.keptProfileRows.length)
 }
 
-const NOTICE_REASON_OF_FORMAT_MISMATCH: Readonly<Record<FormatMismatch, NoticeReason>> = {
+const NOTIFICATION_REASON_OF_FORMAT_MISMATCH: Readonly<Record<FormatMismatch, NotificationReason>> = {
   extension: 'RS-11',
   firstCharacter: 'RS-12',
   both: 'RS-13',
 }
 
-const SEVERAL_FILES_DROPPED_REASON: NoticeReason = 'RS-14'
+const SEVERAL_FILES_DROPPED_REASON: NotificationReason = 'RS-14'
 
-const SETTINGS_CLAMPED_REASON: NoticeReason = 'RS-51'
+const SETTINGS_CLAMPED_REASON: NotificationReason = 'RS-51'
 
-const PERCENT_COMPLETE_RECOUNTED_REASON: NoticeReason = 'RS-52'
+const PERCENT_COMPLETE_RECOUNTED_REASON: NotificationReason = 'RS-52'
 
-const DUPLICATE_LEAVES_REASON: NoticeReason = 'RS-60'
+const DUPLICATE_LEAVES_REASON: NotificationReason = 'RS-60'
 
 type ImportedFormat = Exclude<ExchangeFormat, 'singleHtml'>
 
@@ -245,7 +245,7 @@ function importedFormatOf(format: ExchangeFormat): ImportedFormat {
 // Spec: IMPS-1007, IMPS-2108
 /** @purity non-pure */
 function acceptedIntake(
-  hands: Pick<DocumentFileFlowHands, 'raiseNotice'>,
+  hands: Pick<DocumentFileFlowHands, 'raiseNotification'>,
   flow: Pick<OpeningFlow, 'noteUnusableMspdiValue'>,
   decoded: DecodedIntake | RefusedIntake | UnreadableMspdi | BrokenIntake,
 ): DecodedIntake | BrokenIntake | null {
@@ -255,7 +255,7 @@ function acceptedIntake(
   }
   if (!('refusal' in decoded)) return decoded
   if (decoded.unusableValue !== undefined) flow.noteUnusableMspdiValue(decoded.unusableValue)
-  hands.raiseNotice(decoded.refusal, null)
+  hands.raiseNotification(decoded.refusal, null)
   return null
 }
 
@@ -292,17 +292,17 @@ function applyingReadingOf(decoded: DecodedIntake): ApplyingReading {
 // Why: a rule that is no row of table T-220 has no words of its own, so it falls to RS-15.
 /** @purity non-pure */
 function tellImportRefusals(
-  hands: Pick<DocumentFileFlowHands, 'raiseNotice'>,
+  hands: Pick<DocumentFileFlowHands, 'raiseNotification'>,
   refusals: readonly { readonly rule: string }[],
 ): void {
-  for (const [row, count] of noticeCountsOfImportRefusals(refusals)) hands.raiseNotice(row, count > 1 ? count : null)
+  for (const [row, count] of notificationCountsOfImportRefusals(refusals)) hands.raiseNotification(row, count > 1 ? count : null)
 }
 
 // Spec: IMPS-470
 /** @purity non-pure */
-function handedReadingOf(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, handed: HandedImport) {
+function handedReadingOf(hands: Pick<DocumentFileFlowHands, 'raiseNotification'>, handed: HandedImport) {
   const recounted = handed.recountedCount ?? 0
-  if (recounted > 0) hands.raiseNotice(PERCENT_COMPLETE_RECOUNTED_REASON, recounted)
+  if (recounted > 0) hands.raiseNotification(PERCENT_COMPLETE_RECOUNTED_REASON, recounted)
   return {
     readIn: { format: importedFormatOf(handed.format), byteLength: handed.byteLength, fileName: null } as ReadInFile,
     incoming: handed.incoming,
@@ -401,7 +401,7 @@ export async function openDocumentIntoHold(
 
     const reading = formatFromFile(file.fileName, file.text)
     if (!reading.ok) {
-      hands.raiseNotice(NOTICE_REASON_OF_FORMAT_MISMATCH[reading.mismatch], null)
+      hands.raiseNotification(NOTIFICATION_REASON_OF_FORMAT_MISMATCH[reading.mismatch], null)
       return false
     }
     const decoded = await brokenSpotsLeftOut(hands, flow, acceptedIntake(hands, flow, decodedDocument(reading.format, file.text, current, OPENED_FILE_KNOWN)))
@@ -447,7 +447,7 @@ export async function openDocumentIntoHold(
     importSessionId: crypto.randomUUID(),
   }
 
-  const telling = { raiseNotice: hands.raiseNotice, insertValues: reading.insertValues }
+  const telling = { raiseNotification: hands.raiseNotification, insertValues: reading.insertValues }
   if (choice === 'replace') {
     const converted = convertedForApplying(telling, incoming, { current, choice, format: readIn.format })
     const replaced = hands.replaceHeldDocument({ row: 'RD-4', importing: { ...importing, incoming: documentAsOpened(converted), choice } })
@@ -485,7 +485,7 @@ function applyMergedDocument(
   },
 ): boolean {
   const { request: asked, byteLength } = applying
-  const telling = { raiseNotice: reading.hands.raiseNotice, insertValues: reading.insertValues }
+  const telling = { raiseNotification: reading.hands.raiseNotification, insertValues: reading.insertValues }
   const within = convertedWithinRange(reading.hands, telling, asked.incoming, { current: asked.current, choice: asked.choice, format: asked.format, byteLength })
   if (within.refusals !== null) {
     tellImportRefusals(outer, within.refusals)
@@ -520,8 +520,8 @@ async function brokenSpotsLeftOut(
 }
 
 /** @purity non-pure */
-function refusedWith(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, reason: NoticeReason): false {
-  hands.raiseNotice(reason, null)
+function refusedWith(hands: Pick<DocumentFileFlowHands, 'raiseNotification'>, reason: NotificationReason): false {
+  hands.raiseNotification(reason, null)
   return false
 }
 
@@ -547,17 +547,17 @@ function withSystemTimeZone(document: Document): Document {
 
 // Spec: FR-304
 /** @purity non-pure */
-function tellOpenedCalendar(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, opened: Document): void {
-  if (isWorkingDayUnlikeMinutesPerDay(opened.scheduleData)) hands.raiseNotice(WORKING_TIMES_UNLIKE_DAY_REASON, null)
+function tellOpenedCalendar(hands: Pick<DocumentFileFlowHands, 'raiseNotification'>, opened: Document): void {
+  if (isWorkingDayUnlikeMinutesPerDay(opened.scheduleData)) hands.raiseNotification(WORKING_TIMES_UNLIKE_DAY_REASON, null)
 }
 
 // Spec: IMPS-470, IMPS-2033
 /** @purity non-pure */
-function tellDecodedIntake(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, decoded: DecodedIntake): void {
-  if (decoded.clampedCount > 0) hands.raiseNotice(SETTINGS_CLAMPED_REASON, decoded.clampedCount)
-  if (decoded.recountedCount > 0) hands.raiseNotice(PERCENT_COMPLETE_RECOUNTED_REASON, decoded.recountedCount)
-  if (decoded.duplicateLeaves > 0) hands.raiseNotice(DUPLICATE_LEAVES_REASON, decoded.duplicateLeaves)
-  if (decoded.droppedHyperlinks > 0) hands.raiseNotice('RS-98', decoded.droppedHyperlinks)
+function tellDecodedIntake(hands: Pick<DocumentFileFlowHands, 'raiseNotification'>, decoded: DecodedIntake): void {
+  if (decoded.clampedCount > 0) hands.raiseNotification(SETTINGS_CLAMPED_REASON, decoded.clampedCount)
+  if (decoded.recountedCount > 0) hands.raiseNotification(PERCENT_COMPLETE_RECOUNTED_REASON, decoded.recountedCount)
+  if (decoded.duplicateLeaves > 0) hands.raiseNotification(DUPLICATE_LEAVES_REASON, decoded.duplicateLeaves)
+  if (decoded.droppedHyperlinks > 0) hands.raiseNotification('RS-98', decoded.droppedHyperlinks)
   tellUnlisted(hands, decoded.unlistedNoticeCount)
 }
 type HandedFirstReading = Pick<HandedImport, 'isNewerFormat'> & {
@@ -627,7 +627,7 @@ export async function takeInHandedDocument(
     writePageLog('error', 'taking in a handed document broke', error)
     // Trap: by the mark holder.replace sets, as the AI may write during the question and a throwing deliver skips ok.
     if (isReplaced) return true
-    hands.raiseNotice(UNLISTED_REASON, null)
+    hands.raiseNotification(UNLISTED_REASON, null)
     return IMPORT_BROKE
   } finally {
     hands.endFileOperation(DOCUMENT_OPEN_FAILED)

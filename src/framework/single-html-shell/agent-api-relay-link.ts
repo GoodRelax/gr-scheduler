@@ -367,7 +367,7 @@ type RelayLoopMembers = Pick<
 // Why: the address lives in the relay link and here alone; neither the browser nor the document keeps it (AG-14 (3)).
 /** @purity non-pure */
 export function relayConnectionOf(
-  parts: Pick<FrameLoopParts, 'screen' | 'sendToSession' | 'ask' | 'readSession' | 'raiseNotice'>,
+  parts: Pick<FrameLoopParts, 'screen' | 'sendToSession' | 'ask' | 'readSession' | 'raiseNotification'>,
   slot: ReturnType<typeof relayLinkSlotOf>,
 ): {
   readonly checkRelayAddress: () => void; readonly readHeldAddress: () => string; readonly readRelayPageAddressTold: () => string | null
@@ -425,7 +425,7 @@ export function relayConnectionOf(
 // Spec: AG-12, RS-105, RS-107
 // Why: the first try of an enabling the person did not press tells which AI took it (BGQA84 Q2); true while it may.
 /** @purity non-pure */
-function relayAdmissionTellerOf(parts: Pick<FrameLoopParts, 'raiseNotice'>) {
+function relayAdmissionTellerOf(parts: Pick<FrameLoopParts, 'raiseNotification'>) {
   type Session = ReturnType<FrameLoopParts['readSession']>
   let callerName: string | null = null
   let isStartupExpected = false
@@ -437,7 +437,7 @@ function relayAdmissionTellerOf(parts: Pick<FrameLoopParts, 'raiseNotice'>) {
     tell: (before: Session, after: Session): void => {
       if (!isStartupExpected) return
       const to = after.agentApi.currentAgentApiRelayLinkState.kind
-      if (before.agentApi.currentAgentApiRelayLinkState.kind === 'linked' && to === 'admitted') parts.raiseNotice(STARTUP_LINK_ADMITTED, null)
+      if (before.agentApi.currentAgentApiRelayLinkState.kind === 'linked' && to === 'admitted') parts.raiseNotification(STARTUP_LINK_ADMITTED, null)
       isStartupExpected = to === 'opening' || to === 'linked'
     },
   }
@@ -447,18 +447,18 @@ function relayAdmissionTellerOf(parts: Pick<FrameLoopParts, 'raiseNotice'>) {
 // Why: each recommendation is told once while the page stays open (AG-12 (2)); RS-103 keeps the address of its own
 // telling, as the held address goes when the dialog opens again while RS-103 stands.
 /** @purity non-pure */
-function relayUpdateTellerOf(parts: Pick<FrameLoopParts, 'raiseNotice'>, keepRelayPageAddress: () => void): RelayLoopMembers['recommendRelayUpdates'] {
+function relayUpdateTellerOf(parts: Pick<FrameLoopParts, 'raiseNotification'>, keepRelayPageAddress: () => void): RelayLoopMembers['recommendRelayUpdates'] {
   let isRelayUpdateTold = false
   let isPageUpdateTold = false
   return /** @purity non-pure */ (recommendation) => {
     if (recommendation.isRelayUpdateRecommended && !isRelayUpdateTold) {
       isRelayUpdateTold = true
-      parts.raiseNotice(RELAY_UPDATE_RECOMMENDED, null)
+      parts.raiseNotification(RELAY_UPDATE_RECOMMENDED, null)
     }
     if (recommendation.isPageUpdateRecommended && !isPageUpdateTold) {
       isPageUpdateTold = true
       keepRelayPageAddress()
-      parts.raiseNotice(PAGE_UPDATE_RECOMMENDED, null)
+      parts.raiseNotification(PAGE_UPDATE_RECOMMENDED, null)
     }
   }
 }

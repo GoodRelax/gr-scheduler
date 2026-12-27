@@ -15,7 +15,7 @@ import type {
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type {
   DisplayLanguage,
-  FieldEditNotice,
+  FieldEditNotification,
   PropertiesPanel,
   ScreenPart,
   ScreenSurface,
@@ -73,7 +73,7 @@ const FR_072_MUST_NOT_ENUMERATE = 'その入口を本要求は数え上げない
 const FR_072_MOVES_WITH_THE_SELECTION = 'プロパティパネルを出している間、選択が動いたとき、`GRS` は、中身を動いた先の選択へ移すこと（STATEMENT の「最後の操作」）。'
 const FR_072_KEEPS_THE_SELECTION =
   'プロパティパネルを出すのをやめたとき、`GRS` は、選択を解除しないこと。'
-const T_036_NOT_WHILE_A_SURFACE_STANDS = '`Confirmation`（`U-55`）または `ScreenState` が持つ面（`S-99g`）が立っている間、`GRS` は、`SK-19` の 2 段目（プロパティパネルを出すのをやめる）を当てないこと。'
+const T_036_NOT_WHILE_A_SURFACE_STANDS = '`Confirmation Message`（`U-55`）または `ScreenState` が持つ面（`S-99g`）が立っている間、`GRS` は、`SK-19` の 2 段目（プロパティパネルを出すのをやめる）を当てないこと。'
 
 
 const TEMPLATE_PATH = join(
@@ -176,7 +176,7 @@ interface ScreenPane {
   readonly wiring: ScreenWiring
   drawAt(part: ScreenPart | null): void
   // Why: starts or ends an edit in the name field, SK-19's own condition; IF-9 tells the
-  // shell by a begin or end notice.
+  // shell by a begin or end notification.
   leaveAnEditUnsettled(unsettled: boolean): void
   last(): ScreenView
 }
@@ -185,14 +185,14 @@ function screenPane(language: DisplayLanguage = 'ja'): ScreenPane {
   const views: ScreenView[] = []
   let part: ScreenPart | null = null
   let unsettled = false
-  // Why: IF-9's notices raised since the shell last read them, in order.
-  const pending: FieldEditNotice[] = []
+  // Why: IF-9's notifications raised since the shell last read them, in order.
+  const pending: FieldEditNotification[] = []
   const surface: ScreenSurface = {
     showScreenView: (view) => {
       views.push(view)
     },
     readFieldCommit: () => null,
-    readFieldEditNotices: () => pending.splice(0, pending.length),
+    readFieldEditNotifications: () => pending.splice(0, pending.length),
     readScreenPartAt: () => part,
   }
   return {
@@ -288,7 +288,7 @@ function stage(): Stage {
     send,
     panel: () => screen.last().propertiesPanel,
     panelIsUp: () => screen.last().propertiesPanel !== null,
-    modalIsUp: () => (screen.last().helpModal ?? null) !== null,
+    modalIsUp: () => (screen.last().helpWindow ?? null) !== null,
     taskUids: () => ((loop.document() as any).scheduleData.tasks ?? []).map((one: Task) => one.uid),
     aimAt: (part, entry) => {
       screen.drawAt({
@@ -298,7 +298,7 @@ function stage(): Stage {
         taskGroupId: null,
         resourceUid: null,
         dividerPanel: null,
-        noticeDismissKey: null,
+        notificationDismissKey: null,
       })
     },
     aimAtNothing: () => {
@@ -407,7 +407,7 @@ describe('the manuscript still says what these cases read', () => {
 
   it('⛔ table T-036 still keeps SK-19’s second stage off while a 面 stands', () => {
     expect(REQUIREMENTS).toContain(T_036_NOT_WHILE_A_SURFACE_STANDS)
-    expect(REQUIREMENTS).toContain('`Confirmation`（`U-55`）または `ScreenState` が持つ面（`S-99g`）が立っている間も、`GRS` は、`SK-19` の 1 段目（その場の編集の確定）を当てること。')
+    expect(REQUIREMENTS).toContain('`Confirmation Message`（`U-55`）または `ScreenState` が持つ面（`S-99g`）が立っている間も、`GRS` は、`SK-19` の 1 段目（その場の編集の確定）を当てること。')
   })
 
   it('table T-109 still puts IC-17 on the App Header, on FR-072’s authority', () => {

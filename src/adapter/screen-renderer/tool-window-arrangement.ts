@@ -10,7 +10,7 @@ import type {
   ScreenSession,
   ScreenValues,
   ScreenValuesEvent,
-  SearchPanelSession,
+  SearchWindowSession,
   TableViewsHeld,
   VisibilityTable,
   WindowName,
@@ -25,7 +25,7 @@ import type { HolidaySettingsWindowState } from './holiday-settings'
 import { resourceListWithColumnWidth, resourceListWithFilterClosed } from './resource-list'
 import type { IconId } from './screen-renderer'
 import type { ScreenPart, WindowGrab } from './screen-surface'
-import { searchPanelWithColumnWidth, searchPanelWithFilterClosed } from './search-panel'
+import { searchWindowWithColumnWidth, searchWindowWithFilterClosed } from './search-window'
 import type { TableWindowState } from './table-window'
 import { DEFAULT_WINDOW_PLACE, windowBoxAfterGrab, windowPlaceOf, type WindowPlace, type WindowShown } from './window-box'
 
@@ -35,14 +35,14 @@ export const RESOURCE_LIST_SURFACE = iconRoster.uiPartNames['U-49']
 
 export const PROPERTIES_PANEL_SURFACE = 'Properties Panel'
 
-export const SEARCH_PANEL_SURFACE = 'Search Window'
+export const SEARCH_WINDOW_SURFACE = 'Search Window'
 
 type DisplayKey = Parameters<typeof isWindowStandingIn>[1]
 
 /** @purity pure */
 function windowDisplayKeyOf(window: WindowName): DisplayKey | null {
-  if (window === 'searchPanel') return 'currentSearchPanelDisplayState'
-  return window === 'helpModal' ? 'currentHelpDisplayState' : null
+  if (window === 'searchWindow') return 'currentSearchWindowDisplayState'
+  return window === 'helpWindow' ? 'currentHelpDisplayState' : null
 }
 
 /** @purity pure */
@@ -66,8 +66,8 @@ export type ToolWindow = VisibilityTable | 'holidaySettings'
 
 // Why: the three windows read with their machines (S-451, S-545, S-639): a window its machine hides reads null.
 export interface WindowPlaces {
-  readonly searchPanel: SearchPanelSession
-  readonly helpModal: WindowPlace
+  readonly searchWindow: SearchWindowSession
+  readonly helpWindow: WindowPlace
   readonly delayDiagnosisReport: DelayDiagnosisReportWindow | null
   readonly resourceList: TableWindowState | null
   readonly holidaySettings: HolidaySettingsWindowState | null
@@ -247,10 +247,10 @@ export function withTableWindowRaised(held: WindowPlaces, raised: ToolWindow): W
 // Spec: WB-11, UZ-6, RW-5, RO-6
 // Why: a front window closed leaves its flag to the one raised before it, which Esc then closes first (RG-16).
 /** @purity pure */
-export function withFrontTableWindowSettled(held: WindowPlaces, isSearchPanelShownBefore: boolean, isSearchPanelShown: boolean): WindowPlaces {
-  const opened = isSearchPanelShown && !isSearchPanelShownBefore ? withTableWindowRaised(held, 'searchWindow') : held
+export function withFrontTableWindowSettled(held: WindowPlaces, isSearchWindowShownBefore: boolean, isSearchWindowShown: boolean): WindowPlaces {
+  const opened = isSearchWindowShown && !isSearchWindowShownBefore ? withTableWindowRaised(held, 'searchWindow') : held
   const isOut: { readonly [W in ToolWindow]: boolean } = {
-    searchWindow: isSearchPanelShown,
+    searchWindow: isSearchWindowShown,
     delayDiagnosisReportWindow: opened.delayDiagnosisReport !== null,
     resourceListWindow: opened.resourceList !== null,
     holidaySettings: opened.holidaySettings !== null,
@@ -283,7 +283,7 @@ export function windowPlacesAfterGrab(held: WindowPlaces, grab: WindowGrab, box:
   const report = held.delayDiagnosisReport
   const list = held.resourceList
   if (grab.window === 'closeOnlyTitledSurface') return { ...held, closeOnlyTitledSurface: { x: box.x, y: box.y } }
-  if (grab.window === 'searchPanel') return { ...held, searchPanel: { ...held.searchPanel, ...place } }
+  if (grab.window === 'searchWindow') return { ...held, searchWindow: { ...held.searchWindow, ...place } }
   if (grab.window === 'resourceList') return list === null ? held : { ...held, resourceList: { ...list, panel: { ...list.panel, ...place } } }
   if (grab.window === 'holidaySettings') return held.holidaySettings === null ? held : { ...held, holidaySettings: { ...held.holidaySettings, place } }
   if (grab.window !== 'delayDiagnosisReport') return { ...held, [grab.window]: place }
@@ -295,7 +295,7 @@ export function windowPlacesAfterGrab(held: WindowPlaces, grab: WindowGrab, box:
 export function windowPlacesAfterColumnDrag(held: WindowPlaces, grab: Extract<WindowGrab, { region: 'columnBorder' }>, dx: number): WindowPlaces {
   const width = Math.min(Math.max(grab.widthAtPress + dx, grab.widthFloor), grab.widthCeiling)
   const report = held.delayDiagnosisReport
-  if (grab.window === 'searchPanel') return { ...held, searchPanel: searchPanelWithColumnWidth(held.searchPanel, grab.column, width) }
+  if (grab.window === 'searchWindow') return { ...held, searchWindow: searchWindowWithColumnWidth(held.searchWindow, grab.column, width) }
   const list = held.resourceList
   if (grab.window === 'resourceList') return list === null ? held : { ...held, resourceList: resourceListWithColumnWidth(list, grab.column, width) }
   if (grab.window !== 'delayDiagnosisReport' || report === null) return held
@@ -310,7 +310,7 @@ export function windowPlacesAfterClosing(held: WindowPlaces, session: ScreenSess
   if (!isHelpHidden && !isSurfaceClosed) return held
   return {
     ...held,
-    helpModal: isHelpHidden ? DEFAULT_WINDOW_PLACE : held.helpModal,
+    helpWindow: isHelpHidden ? DEFAULT_WINDOW_PLACE : held.helpWindow,
     closeOnlyTitledSurface: isSurfaceClosed ? null : held.closeOnlyTitledSurface,
   }
 }
@@ -329,9 +329,9 @@ export function grabbedShown(session: ScreenSession, held: WindowPlaces, window:
 /** @purity pure */
 export function windowPlacesAfterEscape(session: ScreenSession, held: WindowPlaces, level: EscapeTarget | null, views: TableViewsHeld): WindowPlaces | null {
   const report = held.delayDiagnosisReport
-  if (level === 'searchPanel') {
-    const closed = searchPanelWithFilterClosed(session, held.searchPanel, views.searchWindow)
-    return closed === null ? null : { ...held, searchPanel: closed }
+  if (level === 'searchWindow') {
+    const closed = searchWindowWithFilterClosed(session, held.searchWindow, views.searchWindow)
+    return closed === null ? null : { ...held, searchWindow: closed }
   }
   const list = held.resourceList
   if (level === 'resourceList' && list !== null) {
@@ -352,9 +352,9 @@ function isFilterPressedOutside(on: ScreenPart | null, surface: string, open: st
 
 /** @purity pure */
 function windowPlacesAfterOutsidePress(session: ScreenSession, held: WindowPlaces, on: ScreenPart | null, views: TableViewsHeld, searchFilterEntry: IconId): WindowPlaces {
-  const panel = held.searchPanel
-  const searchPanel = isFilterPressedOutside(on, SEARCH_PANEL_SURFACE, panel.filters.open, searchFilterEntry)
-    ? (searchPanelWithFilterClosed(session, panel, views.searchWindow) ?? panel)
+  const panel = held.searchWindow
+  const searchWindow = isFilterPressedOutside(on, SEARCH_WINDOW_SURFACE, panel.filters.open, searchFilterEntry)
+    ? (searchWindowWithFilterClosed(session, panel, views.searchWindow) ?? panel)
     : panel
   const report = held.delayDiagnosisReport
   const isReportClosing = report !== null && isFilterPressedOutside(on, DELAY_DIAGNOSIS_REPORT_SURFACE, report.panel.filters.open, searchFilterEntry)
@@ -362,6 +362,6 @@ function windowPlacesAfterOutsidePress(session: ScreenSession, held: WindowPlace
   const list = held.resourceList
   const isListClosing = list !== null && isFilterPressedOutside(on, RESOURCE_LIST_SURFACE, list.panel.filters.open, searchFilterEntry)
   const resourceList = isListClosing ? (resourceListWithFilterClosed(list, views.resourceListWindow) ?? list) : list
-  if (searchPanel === panel && delayDiagnosisReport === report && resourceList === list) return held
-  return { ...held, searchPanel, delayDiagnosisReport: delayDiagnosisReport, resourceList }
+  if (searchWindow === panel && delayDiagnosisReport === report && resourceList === list) return held
+  return { ...held, searchWindow, delayDiagnosisReport: delayDiagnosisReport, resourceList }
 }

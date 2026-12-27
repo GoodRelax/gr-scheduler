@@ -13,8 +13,8 @@ import {
   type DelayDiagnosisReportView,
   type DelayDiagnosisReportWindow,
 } from '../../src/adapter/screen-renderer/delay-diagnosis-report'
-import type { DisplayLanguage, SearchFilterChange, SearchPanelView } from '../../src/adapter/screen-renderer/screen-renderer'
-import { searchPanelAfterFilterChange, searchPanelFromSession } from '../../src/adapter/screen-renderer/search-panel'
+import type { DisplayLanguage, SearchFilterChange, SearchWindowView } from '../../src/adapter/screen-renderer/screen-renderer'
+import { searchWindowAfterFilterChange, searchWindowFromSession } from '../../src/adapter/screen-renderer/search-window'
 import { OPENED_RESOURCE_LIST, resourceListAfterFilterChange, resourceListFromWindow, type ResourceListView } from '../../src/adapter/screen-renderer/resource-list'
 import type { DelayDiagnosisReport, ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import type { Document } from '../../src/entity/document-model/document/document'
@@ -25,9 +25,9 @@ import {
   NO_ROW_CHECKED,
   advanceScreenSession,
   emptyScreenSession,
-  emptySearchPanelSession,
+  emptySearchWindowSession,
   type ScreenSession,
-  type SearchPanelSession,
+  type SearchWindowSession,
   type SessionEvent,
   tableViewOf,
   type TableView,
@@ -164,9 +164,9 @@ interface Probe {
   readonly base: Visibility
 }
 
-const searchPanelOf = (word: string): SearchPanelSession => ({ ...emptySearchPanelSession, table: 'tasks', word })
-const searchViewOf = (visibility: Visibility, word: string): SearchPanelView =>
-  found(searchPanelFromSession(sessionIn(), searchPanelOf(word), { ...startOf('searchWindow'), ...visibility }, SCHEDULE, CANVAS), 'a view of the shown Search Window')
+const searchWindowOf = (word: string): SearchWindowSession => ({ ...emptySearchWindowSession, table: 'tasks', word })
+const searchViewOf = (visibility: Visibility, word: string): SearchWindowView =>
+  found(searchWindowFromSession(sessionIn(), searchWindowOf(word), { ...startOf('searchWindow'), ...visibility }, SCHEDULE, CANVAS), 'a view of the shown Search Window')
 
 const reportWindowOf = (word: string): DelayDiagnosisReportWindow => ({ ...OPENED_DELAY_DIAGNOSIS_REPORT, panel: { ...OPENED_DELAY_DIAGNOSIS_REPORT.panel, word } })
 const reportViewOf = (visibility: Visibility, word: string): DelayDiagnosisReportView =>
@@ -194,7 +194,7 @@ const SEARCH: Probe = {
   heading: (v, word) => searchViewOf(v, word).showHeading,
   press: (part, word, change) =>
     found(
-      searchPanelAfterFilterChange(sessionIn(), searchPanelOf(word), viewWith(startOf('searchWindow'), part), { ...change, column: 'SQ-10' } as SearchFilterChange),
+      searchWindowAfterFilterChange(sessionIn(), searchWindowOf(word), viewWith(startOf('searchWindow'), part), { ...change, column: 'SQ-10' } as SearchFilterChange),
       'the view after the heading press',
     ),
   base: startOf('searchWindow'),

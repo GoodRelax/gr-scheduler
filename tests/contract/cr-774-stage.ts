@@ -117,7 +117,7 @@ function pressOn(heldId: string): PointerPress {
       taskGroupId: heldId,
       resourceUid: null,
       dividerPanel: null,
-      noticeDismissKey: null,
+      notificationDismissKey: null,
       isTaskGroupGrabStrip: true,
     },
     pressRow: 'PTD-3',

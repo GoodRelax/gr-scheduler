@@ -9,7 +9,7 @@ import {
   isAnySurfaceStanding,
   isEditingFieldIn,
   selectedObjectsIn,
-  standingNoticesIn,
+  standingNotificationsIn,
   type ScreenSession,
   type TableView,
 } from '../../use-case/advance-screen-session/advance-screen-session'
@@ -21,7 +21,7 @@ import {
   type HolidaySettingsWindowState,
 } from '../../adapter/screen-renderer/screen-renderer'
 import { readToday } from './clock-readers'
-import { drainFieldEditNotices, isFieldFocusWanted } from './field-entry'
+import { drainFieldEditNotifications, isFieldFocusWanted } from './field-entry'
 import { delayDiagnosisNow } from './delay-diagnosis-hold'
 import type { ResourceListWindow } from './resource-list-window'
 import { zoomStepAndBounds } from './view-place'
@@ -66,9 +66,9 @@ function windowFocusContextOf(
 export function collectInputContext(
   parts: FrameLoopParts,
   frame: FrameValues,
-  isNoticeStanding: boolean = standingNoticesIn(parts.readSession()).length > 0,
+  isNotificationStanding: boolean = standingNotificationsIn(parts.readSession()).length > 0,
 ): InputContext {
-  drainFieldEditNotices(parts, parts.readValues())
+  drainFieldEditNotifications(parts, parts.readValues())
   const onScreenTaskGroupBoxes = onScreenTaskGroupBoxesOf(frame.layout, frame.regions)
   const withoutCeiling: InputContext = {
     document: parts.grabCarry.scrolled(parts.readHeld().document),
@@ -95,7 +95,7 @@ export function collectInputContext(
     }),
     diagnosisMarkedTaskUids: delayDiagnosisNow(parts)?.markedTaskUids ?? NO_MARKED_TASKS,
     isPropertiesPanelShowing: parts.isPropertiesPanelOnScreen(),
-    isNoticeStanding,
+    isNotificationStanding,
     onScreenTaskGroupIds: onScreenTaskGroupBoxes.map((one) => one.taskGroupId),
     onScreenTaskGroupBoxes,
     isSurfaceStanding: isAnySurfaceStanding(parts.readSession()),

@@ -5,26 +5,26 @@ import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import type { DisplayLanguage, SearchPanelView } from '../../src/adapter/screen-renderer/screen-renderer'
+import type { DisplayLanguage, SearchWindowView } from '../../src/adapter/screen-renderer/screen-renderer'
 import {
-  searchPanelAfterFilterChange,
-  searchPanelAfterFilterEntry,
-  searchPanelFromSession,
-  searchPanelWithFilterClosed,
-  searchPanelWithFilterOpened,
+  searchWindowAfterFilterChange,
+  searchWindowAfterFilterEntry,
+  searchWindowFromSession,
+  searchWindowWithFilterClosed,
+  searchWindowWithFilterOpened,
   type SearchFilterChange,
-} from '../../src/adapter/screen-renderer/search-panel'
+} from '../../src/adapter/screen-renderer/search-window'
 import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { escapeTarget, type EscapeContext } from '../../src/entity/document-model/screen-state/screen-state'
 import type { ScreenRect } from '../../src/entity/layout-engine/screen-regions/screen-regions'
-import { searchPanelBoxOf, searchPanelElement } from '../../src/framework/dom-screen-surface/search-panel-drawing'
+import { searchWindowBoxOf, searchWindowElement } from '../../src/framework/dom-screen-surface/search-window-drawing'
 import {
   advanceScreenSession,
   emptyScreenSession,
   NO_ROW_CHECKED,
-  emptySearchPanelSession,
+  emptySearchWindowSession,
   type ScreenSession,
-  type SearchPanelSession,
+  type SearchWindowSession,
   type SessionEvent,
   type TableView,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
@@ -100,7 +100,7 @@ type Words = Record<DisplayLanguage, string>
 const WORDS = JSON.parse(
   readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8'),
 ) as {
-  readonly searchPanel: readonly { readonly part: string; readonly text: Words }[]
+  readonly searchWindow: readonly { readonly part: string; readonly text: Words }[]
   readonly progressStatuses: readonly { readonly specTableRowId: string; readonly text: Words }[]
 }
 
@@ -110,7 +110,7 @@ function found<T>(value: T | undefined | null, what: string): T {
 }
 
 const panelWordOf = (part: string, language: DisplayLanguage): string =>
-  found(WORDS.searchPanel.find((one) => one.part === part), `search panel word ${part}`).text[language]
+  found(WORDS.searchWindow.find((one) => one.part === part), `search panel word ${part}`).text[language]
 const stateWordOf = (row: string, language: DisplayLanguage): string =>
   found(WORDS.progressStatuses.find((one) => one.specTableRowId === row), `state word ${row}`).text[language]
 
@@ -308,38 +308,38 @@ const JA = sessionIn('ja')
 const NO_VIEW: TableView = { ...NO_ROW_CHECKED }
 
 interface Pane {
-  readonly panel: SearchPanelSession
+  readonly panel: SearchWindowSession
   readonly view: TableView
 }
 
-const TASK_PANEL: Pane = { panel: { ...emptySearchPanelSession, table: 'tasks' }, view: NO_VIEW }
-const COMMENT_PANEL: Pane = { panel: { ...emptySearchPanelSession, table: 'commentBoxes' }, view: NO_VIEW }
+const TASK_PANEL: Pane = { panel: { ...emptySearchWindowSession, table: 'tasks' }, view: NO_VIEW }
+const COMMENT_PANEL: Pane = { panel: { ...emptySearchWindowSession, table: 'commentBoxes' }, view: NO_VIEW }
 
-function viewOf(pane: Pane, session: ScreenSession = JA): SearchPanelView {
-  return found(searchPanelFromSession(session, pane.panel, pane.view, SCHEDULE, CANVAS), 'a view of a shown panel')
+function viewOf(pane: Pane, session: ScreenSession = JA): SearchWindowView {
+  return found(searchWindowFromSession(session, pane.panel, pane.view, SCHEDULE, CANVAS), 'a view of a shown panel')
 }
 
 const opened = (column: string, pane: Pane = TASK_PANEL, session: ScreenSession = JA): Pane => ({
-  panel: found(searchPanelWithFilterOpened(session, pane.panel, pane.view, column), `the panel after IC-122 on ${column}`),
+  panel: found(searchWindowWithFilterOpened(session, pane.panel, pane.view, column), `the panel after IC-122 on ${column}`),
   view: pane.view,
 })
 
 const changed = (pane: Pane, change: SearchFilterChange): Pane => ({
   panel: pane.panel,
-  view: found(searchPanelAfterFilterChange(JA, pane.panel, pane.view, change), `the view after ${JSON.stringify(change)}`),
+  view: found(searchWindowAfterFilterChange(JA, pane.panel, pane.view, change), `the view after ${JSON.stringify(change)}`),
 })
 
 const pressed = (pane: Pane, entry: string): Pane => ({
   panel: pane.panel,
-  view: found(searchPanelAfterFilterEntry(JA, pane.panel, pane.view, entry as never, SCHEDULE), `the view after ${entry}`),
+  view: found(searchWindowAfterFilterEntry(JA, pane.panel, pane.view, entry as never, SCHEDULE), `the view after ${entry}`),
 })
 
 const withFilterClosed = (pane: Pane): Pane | null => {
-  const panel = searchPanelWithFilterClosed(JA, pane.panel, pane.view)
+  const panel = searchWindowWithFilterClosed(JA, pane.panel, pane.view)
   return panel === null ? null : { panel, view: pane.view }
 }
 
-type Menu = NonNullable<SearchPanelView['filterMenu']>
+type Menu = NonNullable<SearchWindowView['filterMenu']>
 type ValuesMenu = Extract<Menu, { kind: 'values' }>
 
 const menuOf = (panel: Pane, session: ScreenSession = JA): Menu =>
@@ -463,7 +463,7 @@ describe('T-330 SV-7 -- IC-122 on every heading opens the filter of that column,
 
   // Why: CR-800 SV-7 -- the Visibility column heading holds the box alone, so there is no IC-122 to press and nothing opens.
   it('SV-7: the Visibility column (SQ-10) has no IC-122 to press: nothing opens on it', () => {
-    expect(searchPanelWithFilterOpened(JA, TASK_PANEL.panel, TASK_PANEL.view, CHECK_COLUMN)).toBeNull()
+    expect(searchWindowWithFilterOpened(JA, TASK_PANEL.panel, TASK_PANEL.view, CHECK_COLUMN)).toBeNull()
   })
 
   it.each([...COMMENT_COLUMNS])('SV-7: pressing IC-122 on %s of the comment box table opens that column\'s filter', (column) => {
@@ -483,16 +483,16 @@ describe('T-330 SV-7 -- IC-122 on every heading opens the filter of that column,
   })
 
   it('SV-3: a column of the table not shown has no heading to press', () => {
-    expect(searchPanelWithFilterOpened(JA, TASK_PANEL.panel, TASK_PANEL.view, 'SQ-7')).toBeNull()
-    expect(searchPanelWithFilterOpened(JA, COMMENT_PANEL.panel, COMMENT_PANEL.view, 'SQ-1')).toBeNull()
+    expect(searchWindowWithFilterOpened(JA, TASK_PANEL.panel, TASK_PANEL.view, 'SQ-7')).toBeNull()
+    expect(searchWindowWithFilterOpened(JA, COMMENT_PANEL.panel, COMMENT_PANEL.view, 'SQ-1')).toBeNull()
   })
 
   it('SV-12: a minimized panel shows only its heading row, so no filter opens', () => {
-    expect(searchPanelWithFilterOpened(sessionIn('ja', 'searchPanelMinimizeToggled'), TASK_PANEL.panel, TASK_PANEL.view, 'SQ-1')).toBeNull()
+    expect(searchWindowWithFilterOpened(sessionIn('ja', 'searchWindowMinimizeToggled'), TASK_PANEL.panel, TASK_PANEL.view, 'SQ-1')).toBeNull()
   })
 
   it('SV-7: a hidden panel opens no filter', () => {
-    expect(searchPanelWithFilterOpened(emptyScreenSession, TASK_PANEL.panel, TASK_PANEL.view, 'SQ-1')).toBeNull()
+    expect(searchWindowWithFilterOpened(emptyScreenSession, TASK_PANEL.panel, TASK_PANEL.view, 'SQ-1')).toBeNull()
   })
 })
 
@@ -652,7 +652,7 @@ describe('T-330 SV-7 -- check marks and bounds decide which rows stay', () => {
 
   it('SV-7: a change for a column whose filter is not the open one is refused', () => {
     const panel = opened('SQ-1')
-    expect(searchPanelAfterFilterChange(JA, panel.panel, panel.view, { kind: 'value', column: 'SQ-2', value: ANN, isShown: false })).toBeNull()
+    expect(searchWindowAfterFilterChange(JA, panel.panel, panel.view, { kind: 'value', column: 'SQ-2', value: ANN, isShown: false })).toBeNull()
   })
 })
 
@@ -677,8 +677,8 @@ describe('T-330 SV-7 / T-109 -- IC-125 shows every value, IC-126 hides every val
   })
 
   it('SV-7: an entry pressed with no filter open is refused', () => {
-    expect(searchPanelAfterFilterEntry(JA, TASK_PANEL.panel, TASK_PANEL.view, 'IC-125', SCHEDULE)).toBeNull()
-    expect(searchPanelAfterFilterEntry(JA, TASK_PANEL.panel, TASK_PANEL.view, 'IC-123', SCHEDULE)).toBeNull()
+    expect(searchWindowAfterFilterEntry(JA, TASK_PANEL.panel, TASK_PANEL.view, 'IC-125', SCHEDULE)).toBeNull()
+    expect(searchWindowAfterFilterEntry(JA, TASK_PANEL.panel, TASK_PANEL.view, 'IC-123', SCHEDULE)).toBeNull()
   })
 })
 
@@ -778,25 +778,25 @@ describe('T-330 SV-14 / T-028 IN-4 -- Esc closes the open filter first, then the
       isDragInProgress: false,
       isArmed: false,
       isDualCursorMode: false,
-      isSearchPanelStanding: false,
+      isSearchWindowStanding: false,
       ...over,
     }) as unknown as EscapeContext
 
   it('IN-4: a shown panel stands on the open-window rung, with or without the focus in it', () => {
-    expect(escapeTarget(context({ isSearchPanelStanding: true }))).toBe('searchPanel')
-    expect(escapeTarget({ ...context({ isSearchPanelStanding: true }), focusedWindow: 'searchPanel' })).toBe('searchPanel')
+    expect(escapeTarget(context({ isSearchWindowStanding: true }))).toBe('searchWindow')
+    expect(escapeTarget({ ...context({ isSearchWindowStanding: true }), focusedWindow: 'searchWindow' })).toBe('searchWindow')
   })
 
   it('IN-4: the window step comes after an unsettled edit, an open surface and a drag, before an arm and Dual Cursor', () => {
-    const below = context({ isSearchPanelStanding: true, isArmed: true, isDualCursorMode: true })
-    expect(escapeTarget(below)).toBe('searchPanel')
-    expect(escapeTarget(context({ isSearchPanelStanding: true, isTextEntryUnsettled: true }))).toBe('textEntry')
-    expect(escapeTarget(context({ isSearchPanelStanding: true, isSurfaceOpen: true }))).toBe('surface')
-    expect(escapeTarget(context({ isSearchPanelStanding: true, isDragInProgress: true }))).toBe('gesture')
+    const below = context({ isSearchWindowStanding: true, isArmed: true, isDualCursorMode: true })
+    expect(escapeTarget(below)).toBe('searchWindow')
+    expect(escapeTarget(context({ isSearchWindowStanding: true, isTextEntryUnsettled: true }))).toBe('textEntry')
+    expect(escapeTarget(context({ isSearchWindowStanding: true, isSurfaceOpen: true }))).toBe('surface')
+    expect(escapeTarget(context({ isSearchWindowStanding: true, isDragInProgress: true }))).toBe('gesture')
   })
 
   it('IN-4: with no panel standing, Esc does not go to the search panel step', () => {
-    expect(escapeTarget(context({ isSurfaceOpen: true }))).not.toBe('searchPanel')
+    expect(escapeTarget(context({ isSurfaceOpen: true }))).not.toBe('searchWindow')
   })
 
   it('SV-14: the first Esc closes only the open filter; the panel stays and the filter itself still holds', () => {
@@ -811,8 +811,8 @@ describe('T-330 SV-14 / T-028 IN-4 -- Esc closes the open filter first, then the
   it('SV-14: the second Esc finds no filter open, so it closes the panel', () => {
     const closed = found(withFilterClosed(opened('SQ-1')), 'the panel after the first Esc')
     expect(withFilterClosed(closed)).toBeNull()
-    const after = advanceScreenSession(JA, { type: 'escapePressed', rung: 'searchPanel' } as unknown as SessionEvent).state
-    expect(searchPanelFromSession(after, closed.panel, closed.view, SCHEDULE, CANVAS)).toBeNull()
+    const after = advanceScreenSession(JA, { type: 'escapePressed', rung: 'searchWindow' } as unknown as SessionEvent).state
+    expect(searchWindowFromSession(after, closed.panel, closed.view, SCHEDULE, CANVAS)).toBeNull()
   })
 
   it('SV-14: with no filter open, the first Esc already closes the panel', () => {
@@ -821,13 +821,13 @@ describe('T-330 SV-14 / T-028 IN-4 -- Esc closes the open filter first, then the
 })
 
 
-// Why: the painter (searchPanelPainter) does not run on tests/fixtures/fake-browser.ts, so the drawing is read
-// through searchPanelElement, as cr-571-search-panel-view.test.ts does; the change events are not driven here.
+// Why: the painter (searchWindowPainter) does not run on tests/fixtures/fake-browser.ts, so the drawing is read
+// through searchWindowElement, as cr-571-search-panel-view.test.ts does; the change events are not driven here.
 function drawn(panel: Pane): FakeElement {
   const built = stage()
   const view = viewOf(panel)
-  const box = searchPanelBoxOf(view, { width: 0.5, height: 0.5 })
-  return searchPanelElement(built.host, view, { box, fontPx: 16 }, new Map<string, HTMLElement>()) as unknown as FakeElement
+  const box = searchWindowBoxOf(view, { width: 0.5, height: 0.5 })
+  return searchWindowElement(built.host, view, { box, fontPx: 16 }, new Map<string, HTMLElement>()) as unknown as FakeElement
 }
 
 describe('T-330 SV-7 -- the drawn entrance, host check boxes and host date inputs', () => {

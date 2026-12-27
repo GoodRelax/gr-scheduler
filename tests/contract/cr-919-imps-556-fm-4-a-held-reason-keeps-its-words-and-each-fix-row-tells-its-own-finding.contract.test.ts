@@ -114,11 +114,11 @@ describe('FM-4 -- a fix row tells the finding it mends when its task holds two o
     expect(named.map((one) => texts.filter((text) => text.includes(one)).length)).toEqual([1, 1])
   })
 
-  it('the refusal notice names the predecessor of the refused row', () => {
+  it('the refusal telling names the predecessor of the refused row', () => {
     const document = twoLines()
     const row = rowsOfReason(document, 'planDatesViolateDependency').find((one) => one.relatedTaskUids.includes(OPERATION)) as FixProposalRow
     const view = viewOf(document, 'proposals', { proposals: [], log: [], telling: { kind: 'refused', row, reason: 'RS-1' } })
-    expect(view?.fixFooter?.notice).toContain('先行: 運用（UID 4）')
+    expect(view?.fixFooter?.telling).toContain('先行: 運用（UID 4）')
   })
 
   const loggedTexts = (document: Document, rows: readonly FixProposalRow[]): readonly string[] => {

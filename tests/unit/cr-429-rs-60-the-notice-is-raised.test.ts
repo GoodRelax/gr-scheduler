@@ -18,7 +18,7 @@ import type {
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type {
   DisplayLanguage,
-  Notice,
+  Notification,
   ScreenPart,
   ScreenSurface,
   ScreenView,
@@ -233,7 +233,7 @@ function takeEntry(loop: FrameLoop, screen: ScreenPane, surface: string, entry: 
     taskGroupId: null,
     resourceUid: null,
     dividerPanel: null,
-    noticeDismissKey: null,
+    notificationDismissKey: null,
   } as unknown as ScreenPart)
   loop.receiveInput(pointer('down', 500, 300))
   loop.receiveInput(pointer('up', 500, 300))
@@ -248,7 +248,7 @@ function answerQuestion(loop: FrameLoop, screen: ScreenPane, answer: string): vo
     taskGroupId: null,
     resourceUid: null,
     dividerPanel: null,
-    noticeDismissKey: null,
+    notificationDismissKey: null,
     confirmationAnswer: answer,
   } as unknown as ScreenPart)
   loop.receiveInput(pointer('down', 500, 300))
@@ -298,8 +298,8 @@ async function replacedWithMspdi(text: string): Promise<{ loop: FrameLoop; scree
   return { loop, screen }
 }
 
-function rs60NoticeIn(notices: readonly Notice[]): Notice | undefined {
-  return notices.find((one) => one.text === reasonWordsOf(RS_60).text.ja)
+function rs60NotificationIn(notifications: readonly Notification[]): Notification | undefined {
+  return notifications.find((one) => one.text === reasonWordsOf(RS_60).text.ja)
 }
 
 function rs60LineIn(view: unknown): { readonly count: number | null; readonly text: string } | undefined {
@@ -308,7 +308,7 @@ function rs60LineIn(view: unknown): { readonly count: number | null; readonly te
 }
 
 // Spec: RS-60, T-233, MR-3, NT-5, T-265
-describe('RS-60 (T-233, MR-3, NT-5): the app raises the notice when an MSPDI import repeats a leaf', () => {
+describe('RS-60 (T-233, MR-3, NT-5): the app raises the notification when an MSPDI import repeats a leaf', () => {
   it('MR-3: table T-265 still takes the first of a repeated leaf and tells RS-60', () => {
     const cells = rowOf(T_265, 'MR-3').cells.join(' | ')
     expect(cells).toContain(
@@ -321,27 +321,27 @@ describe('RS-60 (T-233, MR-3, NT-5): the app raises the notice when an MSPDI imp
     expect(rowOf(T_233, RS_60).by['正'] ?? '').toContain('`MR-3`')
   })
 
-  it('RS-60: an MSPDI Task with one repeated Name leaf raises the notice with count 1', async () => {
+  it('RS-60: an MSPDI Task with one repeated Name leaf raises the notification with count 1', async () => {
     const { loop, screen } = await replacedWithMspdi(ONE_REPEAT_TEXT)
 
     const task = (loop.document().scheduleData.tasks ?? []).find((each) => each.uid === 2)
     expect(task?.name).toBe('Piers')
 
-    expect(rs60NoticeIn(screen.last().notices), 'CR-712: RS-60 is an Import Report line').toBeUndefined()
+    expect(rs60NotificationIn(screen.last().notifications), 'CR-712: RS-60 is an Import Report Dialog line').toBeUndefined()
     const line = rs60LineIn(screen.last())
     expect(line?.text).toBe(reasonWordsOf(RS_60).text.ja)
     expect(line?.count).toBe(1)
   })
 
-  it('RS-60: an MSPDI file with no repeated leaf raises no RS-60 notice', async () => {
+  it('RS-60: an MSPDI file with no repeated leaf raises no RS-60 notification', async () => {
     const { screen } = await replacedWithMspdi(CLEAN_TEXT)
 
-    const notice = rs60NoticeIn(screen.last().notices)
-    expect(notice).toBeUndefined()
+    const notification = rs60NotificationIn(screen.last().notifications)
+    expect(notification).toBeUndefined()
     expect(rs60LineIn(screen.last())).toBeUndefined()
   })
 
-  it('RS-60: three copies of one leaf raise the notice with count 2', async () => {
+  it('RS-60: three copies of one leaf raise the notification with count 2', async () => {
     const { screen } = await replacedWithMspdi(TWO_REPEATS_TEXT)
 
     expect(rs60LineIn(screen.last())?.count).toBe(2)

@@ -96,7 +96,7 @@ interface Seen {
   readonly isFullScreen: boolean
   readonly log: readonly Logged[]
   readonly keys: readonly { readonly key: string; readonly repeat: boolean }[]
-  readonly notices: string
+  readonly notifications: string
   readonly isHelpShown: boolean
 }
 
@@ -142,7 +142,7 @@ async function look(page: Page): Promise<Seen> {
       isFullScreen: document.fullscreenElement === document.documentElement,
       log: state['log'] as Logged[],
       keys: state['keys'] as { key: string; repeat: boolean }[],
-      notices: [...document.querySelectorAll('[data-role="Notification Area"]')].map((one) => one.textContent ?? '').join(' '),
+      notifications: [...document.querySelectorAll('[data-role="Notification Area"]')].map((one) => one.textContent ?? '').join(' '),
       isHelpShown: box !== undefined && box.width > 0 && box.height > 0,
     }
   }, HELP)
@@ -231,10 +231,10 @@ for (const keyboard of ['refuses', 'absent'] as const) {
       const before = await look(opened.page)
       const entered = await pressEntry(opened.page, FULL_SCREEN_ENTRY)
       expect(entered.isFullScreen, 'full screen is entered all the same').toBe(true)
-      expect(entered.notices, 'nothing is told').toBe(before.notices)
+      expect(entered.notifications, 'nothing is told').toBe(before.notifications)
       const left = await pressEntry(opened.page, FULL_SCREEN_ENTRY)
       expect(left.isFullScreen).toBe(false)
-      expect(left.notices, 'nothing is told on leaving either').toBe(before.notices)
+      expect(left.notifications, 'nothing is told on leaving either').toBe(before.notifications)
     } finally {
       await opened.close()
     }

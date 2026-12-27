@@ -49,7 +49,7 @@ const IX_17_COPY = '読んだ文書か 表 T-108 の `CM-111`（`set` の `fitDa
 const IX_17_REFUSE = 'もし欄か命令に、`S-519` が `S-518` より前の値が届いた場合、`GRS` は、届いた値を拒むこと。もし欄か命令に、`S-519` が `S-518` より前の値が届いた場合、`GRS` は、表 T-233 の `RS-58` を告げること。'
 const IX_17_FIELD =
   '名を辞書が 表 T-104 の `K-141` に持つ語とすること。`GRS` は、開始日と終了日の 2 つを、宿主の日付の入力'
-const FR_096_NO_NOTICE =
+const FR_096_NO_NOTIFICATION =
   '`GRS` は、期間を固定したエクスポートのたびに、期間を固定していることを告げる知らせを立てないこと'
 
 const BUILT_VERSION = (JSON.parse(TEMPLATE_TEXT) as { grsJsonVersion: string }).grsJsonVersion
@@ -200,7 +200,7 @@ function fieldRig(document: Document): FieldRig {
   run()
   return {
     press: (surfaceName, entry) => {
-      part = { part: surfaceName, entry, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, noticeDismissKey: null } as unknown as ScreenPart
+      part = { part: surfaceName, entry, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, notificationDismissKey: null } as unknown as ScreenPart
       loop.receiveInput(pointerOf('down', 500, 300))
       run()
       loop.receiveInput(pointerOf('up', 500, 300))
@@ -222,7 +222,7 @@ function fieldRig(document: Document): FieldRig {
 }
 
 describe('FR-025 / FR-096 -- the manuscript these cases are driven by', () => {
-  it.each([IX_12, IX_13, IX_13_DAY, IX_4_CAP, IX_10, IX_10_NO_TASK_GROUPS, IX_17_BOTH, IX_17_COPY, IX_17_REFUSE, IX_17_FIELD, FR_096_NO_NOTICE])(
+  it.each([IX_12, IX_13, IX_13_DAY, IX_4_CAP, IX_10, IX_10_NO_TASK_GROUPS, IX_17_BOTH, IX_17_COPY, IX_17_REFUSE, IX_17_FIELD, FR_096_NO_NOTIFICATION])(
     '01-04 still says: %s',
     (clause) => {
       expect(REQUIREMENTS).toContain(clause)
@@ -355,22 +355,22 @@ describe(`FX-1 -- ${IX_17_REFUSE}`, () => {
     ).toEqual(['date', 'date'])
     rig.settle({ row: 'K-141', key: controls[1]?.key, text: '2026-04-01' })
     expect(spanOf(rig.document()), IX_17_REFUSE).toEqual([SPAN_START_DAY, SPAN_FINISH_DAY])
-    const told = rig.last().notices.map((one) => (one as { text?: string }).text)
+    const told = rig.last().notifications.map((one) => (one as { text?: string }).text)
     expect(told, IX_17_REFUSE).toContain(reasonWords('RS-58').text.ja)
   })
 })
 
-describe(`FR-096 -- ${FR_096_NO_NOTICE}`, () => {
-  it('an SVG export with a span raises no notice the same export without a span does not raise', async () => {
+describe(`FR-096 -- ${FR_096_NO_NOTIFICATION}`, () => {
+  it('an SVG export with a span raises no notification the same export without a span does not raise', async () => {
     const plain = await shellStage({ document: documentOf(twoTaskGroupDraft()) })
     await plain.exportAs('IO-3', plain.file('plain.svg', new Uint8Array(0)))
-    const toldPlain = plain.last().notices.map((one) => (one as { text?: string }).text)
+    const toldPlain = plain.last().notifications.map((one) => (one as { text?: string }).text)
 
     const { built } = await spannedStage()
     const chosen = built.file('spanned.svg', new Uint8Array(0))
     await built.exportAs('IO-3', chosen)
     expect(chosen.bytes().byteLength, 'premise: the span export was written').toBeGreaterThan(0)
-    const toldSpanned = built.last().notices.map((one) => (one as { text?: string }).text)
-    expect(toldSpanned, FR_096_NO_NOTICE).toEqual(toldPlain)
+    const toldSpanned = built.last().notifications.map((one) => (one as { text?: string }).text)
+    expect(toldSpanned, FR_096_NO_NOTIFICATION).toEqual(toldPlain)
   })
 })

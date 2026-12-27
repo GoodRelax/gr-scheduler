@@ -401,7 +401,7 @@ describe('AM-25 readSearchRows -- the answer is SearchWindowPage and the task ro
   })
 })
 
-const searchState = (searchPanel: Loose = {}): State => stateOf(searchedDocument(searchPanel))
+const searchState = (searchWindow: Loose = {}): State => stateOf(searchedDocument(searchWindow))
 
 // Spec: AM-25, T-372
 describe('AM-25 readSearchRows(word, followsScreenFiltersAndSort) -- true applies the column filters and the sort of the search window; false does not', () => {

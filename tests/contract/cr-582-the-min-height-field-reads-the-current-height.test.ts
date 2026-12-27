@@ -249,7 +249,7 @@ const pointerAt = (phase: 'down' | 'up', x: number, y: number, clickCount = 1): 
 })
 
 const partOn = (part: string, entry: string | null, taskGroupId: string | null = null): ScreenPart =>
-  ({ part, entry, format: null, taskGroupId, resourceUid: null, dividerPanel: null, noticeDismissKey: null }) as unknown as ScreenPart
+  ({ part, entry, format: null, taskGroupId, resourceUid: null, dividerPanel: null, notificationDismissKey: null }) as unknown as ScreenPart
 
 // Spec: T-036
 function keyOfRow(id: string): KeyInput {
@@ -331,7 +331,7 @@ function bench(document: Document, language: DisplayLanguage = 'ja'): Bench {
       drawn.showScreenView(view)
     },
     readFieldCommit: () => drawn.readFieldCommit(),
-    readFieldEditNotices: () => (drawn as unknown as { readFieldEditNotices?: () => unknown[] }).readFieldEditNotices?.() ?? [],
+    readFieldEditNotifications: () => (drawn as unknown as { readFieldEditNotifications?: () => unknown[] }).readFieldEditNotifications?.() ?? [],
     readScreenPartAt: () => aimed,
   } as unknown as ScreenSurface
   const loop = frameLoop({ showBeneathPicture: () => undefined } as never, document, SCREEN, { surface, language })

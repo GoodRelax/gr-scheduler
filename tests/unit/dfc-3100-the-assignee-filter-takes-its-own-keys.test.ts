@@ -40,7 +40,7 @@ const viewOf = (panel: PropertiesPanel): ScreenView =>
     propertiesPanel: panel,
     commandPalette: null,
     openModal: null,
-    notices: [],
+    notifications: [],
     confirmation: null,
     tooltips: [],
   }) as unknown as ScreenView
@@ -93,7 +93,7 @@ function openedFilter(): Opened {
   armed(built)
   const filter = selfAndDescendants(listOf() as FakeElement).find((one) => one.hasAttribute('data-assignee-filter'))
   if (filter === undefined) throw new Error('the open list holds no filter')
-  built.surface.readFieldEditNotices?.()
+  built.surface.readFieldEditNotifications?.()
   return { built, filter }
 }
 
@@ -104,10 +104,10 @@ function focused(opened: Opened): void {
 
 // Spec: IF-9, AS-5, PR-16
 describe(`IF-9 -- focusing the filter begins a field edit (fieldEditBegan)`, () => {
-  it('AS-5 (MUST): the focus entering the filter raises a began notice naming PR-16', () => {
+  it('AS-5 (MUST): the focus entering the filter raises a began notification naming PR-16', () => {
     const opened = openedFilter()
     focused(opened)
-    expect(opened.built.surface?.readFieldEditNotices?.()).toContainEqual({ kind: 'began', row: ASSIGNEE_ROW })
+    expect(opened.built.surface?.readFieldEditNotifications?.()).toContainEqual({ kind: 'began', row: ASSIGNEE_ROW })
   })
 
   it('AS-5: typing in the filter writes nothing to the document on its own', () => {

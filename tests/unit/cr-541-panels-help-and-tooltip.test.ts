@@ -81,7 +81,7 @@ const READINGS = {
   selectedResourceUids: [],
   propertiesSubject: null,
   propertiesShowing: 'selection',
-  notices: [],
+  notifications: [],
   confirmation: null,
   taskGroupBoxes: [],
 } as unknown as ScreenViewReadings
@@ -215,7 +215,7 @@ function viewWith(part: Partial<ScreenView>): ScreenView {
     propertiesPanel: null,
     commandPalette: null,
     openModal: null,
-    notices: [],
+    notifications: [],
     confirmation: null,
     tooltips: [],
     ...part,
@@ -224,10 +224,10 @@ function viewWith(part: Partial<ScreenView>): ScreenView {
 
 describe('FR-036 -- the help title row stands outside what scrolls', () => {
   it(Q34, () => {
-    const HELP_MODAL = bareAll(rowOf('T-103', 'U-30').by['確定名（英）'] ?? '').find((one) => one.startsWith('Help')) ?? ''
-    expect(HELP_MODAL).toBe('Help Window')
+    const HELP_WINDOW = bareAll(rowOf('T-103', 'U-30').by['確定名（英）'] ?? '').find((one) => one.startsWith('Help')) ?? ''
+    expect(HELP_WINDOW).toBe('Help Window')
     const HELP: OpenModal = {
-      surface: HELP_MODAL,
+      surface: HELP_WINDOW,
       heading: 'Help heading',
       commands: [],
       legend: 'IC-22',
@@ -249,7 +249,7 @@ describe('FR-036 -- the help title row stands outside what scrolls', () => {
     } as unknown as OpenModal
     const built = stage({ 'App Header': 37 })
     domScreenSurface(wiringOf(built, THEME)).showScreenView(viewWith({ openModal: HELP }))
-    const modal = oneByRole(built.root(), HELP_MODAL)
+    const modal = oneByRole(built.root(), HELP_WINDOW)
     const all = selfAndDescendants(modal)
     const holdsHeading = (one: FakeElement): boolean => one.textContent.includes('Help heading')
     const scrollers = all.filter((one) => /^(auto|scroll)$/.test(styleMap(one).get('overflow-y') ?? styleMap(one).get('overflow') ?? ''))

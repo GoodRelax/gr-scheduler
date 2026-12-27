@@ -25,7 +25,7 @@ Write these two files:
    1 milestone at a specific minute, dependencies, and 1 task in progress with a status date at a
    specific minute.
 
-Both files must open in GRS with no refusal, no notice and no recount: write every value the way
+Both files must open in GRS with no refusal, no notification and no recount: write every value the way
 GRS itself would store it (for example percentComplete must be what GRS would compute from the
 dates, and minutesPerDay must agree with the calendar).
 

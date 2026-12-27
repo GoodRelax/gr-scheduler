@@ -5,15 +5,15 @@ import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import type { DisplayLanguage, SearchPanelView } from '../../src/adapter/screen-renderer/screen-renderer'
+import type { DisplayLanguage, SearchWindowView } from '../../src/adapter/screen-renderer/screen-renderer'
 import {
-  searchPanelAfterFilterChange,
-  searchPanelAfterFilterEntry,
-  searchPanelFromSession,
-  searchPanelWithFilterOpened,
-  searchPanelWithTableViewsCleared,
+  searchWindowAfterFilterChange,
+  searchWindowAfterFilterEntry,
+  searchWindowFromSession,
+  searchWindowWithFilterOpened,
+  searchWindowWithTableViewsCleared,
   type SearchFilterChange,
-} from '../../src/adapter/screen-renderer/search-panel'
+} from '../../src/adapter/screen-renderer/search-window'
 import {
   OPENED_DELAY_DIAGNOSIS_REPORT,
   delayDiagnosisReportAfterEntry,
@@ -30,9 +30,9 @@ import {
 } from '../../src/adapter/screen-renderer/resource-list'
 import type { DelayDiagnosisReport, ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import {
-  emptySearchPanelSession,
+  emptySearchWindowSession,
   type ScreenSession,
-  type SearchPanelSession,
+  type SearchWindowSession,
   type TableView,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { FakeElement, selfAndDescendants } from '../fixtures/fake-browser'
@@ -67,7 +67,7 @@ const WORDS = JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_sour
 const wordOf = (group: string, key: string, language: DisplayLanguage = 'ja'): string =>
   found((WORDS[group] ?? []).find((one) => one.part === key || one.specTableRowId === key)?.text, `the word ${group}/${key}`)[language]
 
-const BLANK = wordOf('searchPanel', 'blank')
+const BLANK = wordOf('searchWindow', 'blank')
 
 describe('CR-761 -- the clauses this file is driven by', () => {
   it('T-330 SV-7 / SV-8, T-347, T-374 and the ColumnFilter row still read this way', () => {
@@ -81,8 +81,8 @@ describe('CR-761 -- the clauses this file is driven by', () => {
   })
 
   it('the dictionary words the cases read', () => {
-    expect(wordOf('searchPanel', 'blank', 'ja')).toBe('（空白）')
-    expect(wordOf('searchPanel', 'blank', 'en')).toBe('(Blanks)')
+    expect(wordOf('searchWindow', 'blank', 'ja')).toBe('（空白）')
+    expect(wordOf('searchWindow', 'blank', 'en')).toBe('(Blanks)')
   })
 })
 
@@ -183,33 +183,33 @@ const SEARCH_SCHEDULE = {
 const STORED_COLUMN: Readonly<Record<string, string>> = { 'SQ-1': 'taskName', 'SQ-2': 'resourceNames', 'SQ-11': 'percentComplete' }
 
 interface Pane {
-  readonly panel: SearchPanelSession
+  readonly panel: SearchWindowSession
   readonly view: TableView
 }
 
-const TASK_PANEL: Pane = { panel: { ...emptySearchPanelSession, table: 'tasks' }, view: NO_VIEW }
-const COMMENT_PANEL: Pane = { panel: { ...emptySearchPanelSession, table: 'commentBoxes' }, view: NO_VIEW }
+const TASK_PANEL: Pane = { panel: { ...emptySearchWindowSession, table: 'tasks' }, view: NO_VIEW }
+const COMMENT_PANEL: Pane = { panel: { ...emptySearchWindowSession, table: 'commentBoxes' }, view: NO_VIEW }
 
-const viewOf = (pane: Pane, language: DisplayLanguage = 'ja'): SearchPanelView =>
-  found(searchPanelFromSession(sessionIn(language), pane.panel, pane.view, SEARCH_SCHEDULE, CANVAS), 'a view of a shown panel')
+const viewOf = (pane: Pane, language: DisplayLanguage = 'ja'): SearchWindowView =>
+  found(searchWindowFromSession(sessionIn(language), pane.panel, pane.view, SEARCH_SCHEDULE, CANVAS), 'a view of a shown panel')
 
 // Why: IC-122 of an open column closes it (SV-7), so a column is opened from a pane with no filter open.
 const opened = (column: string, pane: Pane = TASK_PANEL): Pane => {
   const shut: Pane = { ...pane, panel: { ...pane.panel, filters: { ...pane.panel.filters, open: null } } }
   return {
-    panel: found(searchPanelWithFilterOpened(sessionIn('ja'), shut.panel, shut.view, column), `the panel after IC-122 on ${column}`),
+    panel: found(searchWindowWithFilterOpened(sessionIn('ja'), shut.panel, shut.view, column), `the panel after IC-122 on ${column}`),
     view: shut.view,
   }
 }
 
 const pressed = (pane: Pane, entry: string): Pane => ({
   panel: pane.panel,
-  view: found(searchPanelAfterFilterEntry(sessionIn('ja'), pane.panel, pane.view, entry as never, SEARCH_SCHEDULE), `the view after ${entry}`),
+  view: found(searchWindowAfterFilterEntry(sessionIn('ja'), pane.panel, pane.view, entry as never, SEARCH_SCHEDULE), `the view after ${entry}`),
 })
 
 const changed = (pane: Pane, change: SearchFilterChange): Pane => ({
   panel: pane.panel,
-  view: found(searchPanelAfterFilterChange(sessionIn('ja'), pane.panel, pane.view, change), `the view after ${JSON.stringify(change)}`),
+  view: found(searchWindowAfterFilterChange(sessionIn('ja'), pane.panel, pane.view, change), `the view after ${JSON.stringify(change)}`),
 })
 
 type MenuItem = { readonly value: string; readonly label: string; readonly isShown: boolean }
@@ -227,7 +227,7 @@ const unchecked = (items: readonly MenuItem[]): readonly string[] => items.filte
 
 const sortedBy = (column: string, direction: 'IC-123' | 'IC-124', pane: Pane = TASK_PANEL): Pane => pressed(opened(column, pane), direction)
 
-const taskUidsOf = (view: SearchPanelView): readonly number[] =>
+const taskUidsOf = (view: SearchWindowView): readonly number[] =>
   view.rows.map((row) => (row.target.kind === 'task' ? row.target.taskUid : -1))
 
 // Why: the rows of the sorted column in their drawn order, one entry per distinct cell.
@@ -273,7 +273,7 @@ describe(`SV-7 「${SV_7_ORDER.slice(2, 60)}…」 -- Search Window, tasks table
     for (const column of ['SQ-1', 'SQ-11', 'SQ-5']) {
       for (const direction of ['IC-123', 'IC-124'] as const) {
         const sorted = sortedBy(column, direction)
-        const rows = distinctCells(viewOf(sorted), column).filter((one) => one !== '' && one !== wordOf('searchPanel', 'noName'))
+        const rows = distinctCells(viewOf(sorted), column).filter((one) => one !== '' && one !== wordOf('searchWindow', 'noName'))
         const list = labels(panelItems(column, sorted)).filter((one) => one !== BLANK)
         expect(list, `${column} ${direction}`).toEqual(rows)
       }
@@ -296,7 +296,7 @@ describe(`SV-7 「${SV_7_ORDER.slice(2, 60)}…」 -- Search Window, tasks table
   })
 
   it('after IC-153 the list is ascending again', () => {
-    const cleared = searchPanelWithTableViewsCleared(sortedBy('SQ-1', 'IC-124').panel, sortedBy('SQ-1', 'IC-124').view)
+    const cleared = searchWindowWithTableViewsCleared(sortedBy('SQ-1', 'IC-124').panel, sortedBy('SQ-1', 'IC-124').view)
     expect(cleared.view.columnSort, 'premise: IC-153 drops the sort').toBeUndefined()
     expect(labels(panelItems('SQ-1', cleared))).toEqual(['Alpha', 'Bravo', 'Charlie', 'Delta', BLANK])
   })
@@ -309,7 +309,7 @@ describe(`SV-7 「${SV_7_ORDER.slice(2, 60)}…」 -- Search Window, comment box
     const sorted = sortedBy('SQ-7', 'IC-124', COMMENT_PANEL)
     expect(labels(panelItems('SQ-7', sorted))).toEqual(['Note C', 'Note B', 'Note A', BLANK])
     expect(labels(panelItems('SQ-7', sortedBy('SQ-8', 'IC-124', sorted)))).toEqual(ascending)
-    const cleared = searchPanelWithTableViewsCleared(sorted.panel, sorted.view)
+    const cleared = searchWindowWithTableViewsCleared(sorted.panel, sorted.view)
     expect(labels(panelItems('SQ-7', cleared))).toEqual(ascending)
   })
 
@@ -535,7 +535,7 @@ describe('SV-7 order -- Delay Diagnosis Report, the diagnosis table (T-346 prefa
       for (const direction of ['IC-123', 'IC-124'] as const) {
         const sorted = reportSorted(column, direction)
         const view = reportViewOf(sorted) as unknown as Parameters<typeof distinctCells>[0]
-        const rows = distinctCells(view, column).filter((one) => one !== '' && one !== wordOf('searchPanel', 'noName'))
+        const rows = distinctCells(view, column).filter((one) => one !== '' && one !== wordOf('searchWindow', 'noName'))
         expect(labels(reportItems(column, sorted)).filter((one) => one !== BLANK), `${column} ${direction}`).toEqual(rows)
       }
     }
@@ -596,16 +596,16 @@ describe('SV-7 source -- Delay Diagnosis Report, the diagnosis table', () => {
 describe('SV-7 「空のセルは「（空白）」の 1 項目」 -- the report labels its empty values (CR-761 part C)', () => {
   it.each(['ja', 'en'] as const)('DT-2: the row with no assignee is listed under the blank word (%s)', (language) => {
     const items = reportItems('DT-2', OPENED_REPORT, language)
-    expect(labels(items)).toContain(wordOf('searchPanel', 'blank', language))
-    expect(labels(items)[labels(items).length - 1]).toBe(wordOf('searchPanel', 'blank', language))
+    expect(labels(items)).toContain(wordOf('searchWindow', 'blank', language))
+    expect(labels(items)[labels(items).length - 1]).toBe(wordOf('searchWindow', 'blank', language))
     expect(labels(items)).not.toContain('')
   })
 
   it.each(['ja', 'en'] as const)('DT-4: the task with no name is listed under the blank word (%s)', (language) => {
     const items = reportItems('DT-4', OPENED_REPORT, language)
-    expect(labels(items)[labels(items).length - 1]).toBe(wordOf('searchPanel', 'blank', language))
+    expect(labels(items)[labels(items).length - 1]).toBe(wordOf('searchWindow', 'blank', language))
     expect(labels(items)).not.toContain('')
-    expect(labels(items)).not.toContain(wordOf('searchPanel', 'noName', language))
+    expect(labels(items)).not.toContain(wordOf('searchWindow', 'noName', language))
   })
 })
 
@@ -706,7 +706,7 @@ describe('SV-7 order -- Resource List (FR-099: the Search Window behaviour, T-37
     for (const column of ['RQ-2', 'RQ-4']) {
       for (const direction of ['IC-123', 'IC-124'] as const) {
         const sorted = listSorted(column, direction)
-        const rows = distinctCells(listViewOf(sorted), column).filter((one) => one !== '' && one !== wordOf('searchPanel', 'noName'))
+        const rows = distinctCells(listViewOf(sorted), column).filter((one) => one !== '' && one !== wordOf('searchWindow', 'noName'))
         expect(labels(listItems(column, sorted)).filter((one) => one !== BLANK), `${column} ${direction}`).toEqual(rows)
       }
     }

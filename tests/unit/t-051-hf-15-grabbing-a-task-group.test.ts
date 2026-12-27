@@ -269,7 +269,7 @@ const onTheStrip = (taskGroupId: string): ScreenPart => ({
   taskGroupId: taskGroupId,
   resourceUid: null,
   dividerPanel: null,
-  noticeDismissKey: null,
+  notificationDismissKey: null,
   isTaskGroupGrabStrip: true,
 })
 
@@ -280,7 +280,7 @@ const onTheName = (taskGroupId: string): ScreenPart => ({
   taskGroupId: taskGroupId,
   resourceUid: null,
   dividerPanel: null,
-  noticeDismissKey: null,
+  notificationDismissKey: null,
 })
 
 function stage(part: Fixture = {}): Stage {
