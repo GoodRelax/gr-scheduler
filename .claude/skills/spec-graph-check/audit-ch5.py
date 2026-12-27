@@ -97,6 +97,8 @@ check("prose '表 T-065 は N 行' == T-065 rows", stated(r"表 T-065 は (\d+) 
 # 18 -> 19 on 2026-12-12: UT-19 (McpRelayServer split into mcp-relay-server.ts and default-browser.ts, CR-880).
 # 19 -> 20 on 2026-12-26: UT-20 (McpToolTranslator holds three units, CR-921).
 # 20 -> 22 on 2026-12-26: UT-21 (RunDelayDiagnostics) and UT-22 (FileGateway), CR-921 after the PR 198 review.
+# 22 -> 23 on 2026-12-27 (CR-928 section 5.6): UT-23 records the split of the new
+# component StepByTable (step-by-table.ts and session-step.ts, moved out of UT-11).
 check("T-063 rows", len(ut), 23)
 
 # SU-1 defines a component by its public entry.  The earlier wording -- "it
