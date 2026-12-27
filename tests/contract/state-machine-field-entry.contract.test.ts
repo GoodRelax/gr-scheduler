@@ -9,7 +9,7 @@ import {
   type ScreenSession,
   type SessionEvent,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
-import { NO_EFFECTS } from '../../src/use-case/advance-screen-session/session-step'
+import { NO_EFFECTS } from '../../src/use-case/step-by-table/step-by-table'
 import { branchHolds } from './guard-language'
 import { currentStateFieldOf, readStateMachineView } from './state-machine-manuscript'
 

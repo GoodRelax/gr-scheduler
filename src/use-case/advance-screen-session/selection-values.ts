@@ -10,7 +10,7 @@ import {
   selectionWith,
   type Selection,
 } from '../../entity/document-model/selection/selection'
-import { NO_EFFECTS, unchanged, type Step } from './session-step'
+import { NO_EFFECTS, unchanged, type Step } from '../step-by-table/step-by-table'
 
 export interface SelectionCopiedTask {
   readonly kind: 'task'

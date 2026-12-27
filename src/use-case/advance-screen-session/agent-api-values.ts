@@ -4,8 +4,7 @@
 // @purity    pure
 // Generated region below the carried-value and effect types: docs/spec/_source/state-machines.json. Do not edit by hand; npm run gen.
 
-import type { Step } from './session-step'
-import { regionTable, stepByTable, type EffectBuilders, type TableParts } from './step-by-table'
+import { regionTable, stepByTable, type EffectBuilders, type Step } from '../step-by-table/step-by-table'
 
 export interface AgentApiValuesStateCarried {
   readonly triesMade: number
@@ -126,7 +125,7 @@ const AGENT_API_VALUES_GUARDS = {
     event.isRefusedForPageVersion,
 }
 
-const REGION_TABLE = regionTable<AgentApiValues, AgentApiValuesEvent, AgentApiValuesEffect, AgentApiValuesGuardName>({
+const REGION_TABLE = regionTable<AgentApiValues, AgentApiValuesEvent, AgentApiValuesEffect, AgentApiValuesGuardName, AgentApiValuesTableParts>({
   machines: [
     {
       name: 'agentApiEnablingStateMachine',
@@ -260,6 +259,7 @@ const REGION_TABLE = regionTable<AgentApiValues, AgentApiValuesEvent, AgentApiVa
 type AgentApiValuesTableParts = {
   readonly carried: {
     readonly 'agentApiRelayLinkStateMachine.waitingToRetry': (values: AgentApiValues, event: Extract<AgentApiValuesEvent, { readonly type: 'relayLinkClosed' }>) => Pick<AgentApiValuesStateCarried, 'triesMade'>
+    readonly 'agentApiRelayLinkStateMachine.retrying': (values: AgentApiValues, event: Extract<AgentApiValuesEvent, { readonly type: 'relayRetryDelayPassed' }>) => Pick<AgentApiValuesStateCarried, 'triesMade'>
   }
   readonly effects: EffectBuilders<AgentApiValues, AgentApiValuesEvent, AgentApiValuesEffect, {
     readonly storeAgentApiEnabling: 'agentApiEntryPressed'
@@ -293,6 +293,7 @@ function triesMadeOf(link: AgentApiRelayLinkState): number {
 const AGENT_API_PARTS: AgentApiValuesTableParts = {
   carried: {
     'agentApiRelayLinkStateMachine.waitingToRetry': (values) => ({ triesMade: triesMadeOf(values.currentAgentApiRelayLinkState) }),
+    'agentApiRelayLinkStateMachine.retrying': (values) => ({ triesMade: triesMadeOf(values.currentAgentApiRelayLinkState) + 1 }),
   },
   effects: {
     startRelayRetryTimer: (_values, _event, after) => ({
@@ -303,18 +304,8 @@ const AGENT_API_PARTS: AgentApiValuesTableParts = {
   root: {},
 }
 
-// Why: the manuscript says "add 1 to triesMade" only in a note, so the generator sees retrying as copied from waitingToRetry
-// and AgentApiValuesTableParts does not ask for it; the part is added here, outside that type, until the manuscript says it.
-const AGENT_API_PARTS_WITH_COUNT: TableParts<AgentApiValues, AgentApiValuesEffect> = {
-  ...AGENT_API_PARTS,
-  carried: {
-    ...AGENT_API_PARTS.carried,
-    'agentApiRelayLinkStateMachine.retrying': (values) => ({ triesMade: triesMadeOf(values.currentAgentApiRelayLinkState) + 1 }),
-  },
-}
-
 // Spec: SF-2, SF-8, SF-12, T-296
 /** @purity pure */
 export function stepAgentApiValues(values: AgentApiValues, event: AgentApiValuesEvent): AgentApiStep {
-  return stepByTable(REGION_TABLE, AGENT_API_PARTS_WITH_COUNT, values, event)
+  return stepByTable(REGION_TABLE, AGENT_API_PARTS, values, event)
 }

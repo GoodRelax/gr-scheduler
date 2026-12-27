@@ -74,7 +74,7 @@
 | `CL` | — | パレットが持つ色と線の太さの区分 | 仕様書 | `T-017` | 2 |
 | `CM` | Command | 文書を変える命令（`DocumentCommand`）1 つ | 仕様書 | `T-108` | 53 |
 | `CN` | Constraint | 製品が従う制約事項 | 仕様書 | `T-003` | 10 |
-| `CP` | Component | 設計上のコンポーネント 1 つ | 仕様書 | `T-062` | 52 |
+| `CP` | Component | 設計上のコンポーネント 1 つ | 仕様書 | `T-062` | 53 |
 | `CR` | Change Request | 変更要求 1 通。<br>本体は `change-request/` の 1 ファイルであり、台帳の行はそれを引いて巡ごとの結果を記録したものである | 台帳 | `docs/development-records/history/W4-adapter.md` ／ `docs/development-records/history/W5-framework.md` | 10 |
 | `CQ` | Confirmation with a list | 名前の一覧を持つ確認の、見出し部・線・一覧の組み方 | 仕様書 | `T-258` | 4 |
 | `CS` | Consistency | 文書の見え方を一貫させる単位 | 仕様書 | `T-066` | 4 |
@@ -186,7 +186,7 @@
 | `PE` | Press Effect | 押す・引くの効果 | 仕様書 | `T-270` | 10 |
 | `PF` | Profile | 文書の基本情報の項目 | 仕様書 | `T-224` | 9 |
 | `PG` | — | 節目ごとに測るものと、それがゲートかどうか | 仕様書（台帳にも 13 行。コピーとして申告済み） | `T-043` | 16 |
-| `PI` | Public Interface | コンポーネントが公開するメンバの組 | 仕様書 | `T-064` | 52 |
+| `PI` | Public Interface | コンポーネントが公開するメンバの組 | 仕様書 | `T-064` | 53 |
 | `PK` | Pointer Kind | ポインターの形 | 仕様書 | `T-269` | 17 |
 | `PL` | Progress Line | イナズマ線の頂点の打ち方 | 仕様書 | `T-022` | 5 |
 | `PLM` | — | いまのスケジュールの作り方が抱えている問題 | 仕様書 | `T-001` | 9 |
@@ -255,7 +255,7 @@
 | `UK` | Unstored column Key | GRS JSON が保存しない列の Agent API の列の鍵（表 T-749） | 仕様書 | `T-749` | 13 |
 | `UN` | Undo | 「元に戻す」の対象と対象外 | 仕様書 | `T-027` | 21 |
 | `UO` | Unit-test Omission | 単体試験を省略してよい場合 1 つ。<br>どの行にも当たらない関数には単体試験を書く | 規則 | `docs/development-rules/04-verification.md` | 11 |
-| `UT` | — | ユニットを割った理由 | 仕様書 | `T-063` | 22 |
+| `UT` | — | ユニットを割った理由 | 仕様書 | `T-063` | 23 |
 | `UW` | User Wording | 利用者が画面の外で読む文の語 1 つ —— 日英の使う語と避ける語（副。<br>画面の語は用語集が正。<br>applies-to に `screen-words` を持つ行は画面の語にも当てる） | 規則 | `docs/development-rules/user-wording.md` | 21 |
 | `UZ` | UI Z-Order | 画面の UI パーツの重ね順（前面から背面へ）の段 | 仕様書 | `T-337` | 12 |
 | `V` | — | ユースケースと、前プロジェクトの要望との対応 | 仕様書 | `T-011` | 26 |
