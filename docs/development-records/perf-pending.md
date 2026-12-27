@@ -356,3 +356,4 @@
 | 360 | `CR-937`（2 つの面の名を裁定の名にそろえる。画面の語が変わった。測って確かめる） | `b73de6144`（PR 282・284） | `src/adapter/screen-renderer/display-words.json` |
 | 361 | `CR-936`（仕様のユースケースに同じ名の UseCase をそろえる。見出しの入口の道が変わった。測って確かめる） | `8089a24c7`（PR 281・283） | `src/adapter/screen-renderer/app-header-items.ts` |
 | 362 | `CR-939`（遅延診断と予実の状態の中の名の付け替え。検索ウィンドウと見出しの道と画面の語が変わった。測って確かめる） | `690c99c6f`・`c78171a66`・`8293ec40d`（PR 283） | `src/adapter/screen-renderer/search-panel.ts` ／ `src/adapter/screen-renderer/display-words.json` ／ `src/adapter/screen-renderer/app-header-items.ts` |
+| 363 | `CR-938`（画面の側の 4 つの名を画面の名にそろえる付け替え。画面の語と描く道の名が変わった。測って確かめる） | `ccfb87965`・`d8e823379`・`0df23a350`（PR 285） | `src/adapter/screen-renderer/display-words.json` ／ `src/adapter/screen-renderer/delay-diagnosis-report.ts` ／ `src/adapter/screen-renderer/delay-fix-tables.ts` |
