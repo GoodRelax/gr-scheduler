@@ -11,6 +11,7 @@
 > 2026-12-27 14:40 UTC に、`origin/develop`・PR 277・PR 278 の `docs/spec/spec-ch5-01.md` で、`CP-` の最大は `CP-57`、`UF-` の最大は `UF-303` だった。  
 > 外に出る名（画面の言葉、GRS JSON のキーと値、コマンド、AI 向けの名と説明、書き出すファイル名）は 1 つも変えない。  
 > 動きは変えない。コードの中身は 1 行も書き換えず、置き場と import の行だけを替える（`colorCommandsOf` の引数 1 つを除く。2 節の UC-016 の行）。  
+> 改訂 1（2026-12-27 15:10 UTC）: PR 281 の確かめの所見 3 件と低い所見 1 件を当てた（BOSS-Coordinator の決め）。`SearchTasks` は `EditDocument` の公開エントリだけを読み、外へ出る名を増やさない（2 節・対応表）。`ArrangeTaskGroups` が `FoldTaskGroups` を読む（2 節・3.5 節）。用語集 `glossary.json` の直しを 3.6 節に足した。試験 9 本（検索の 8 本と `cr-755`・`cr-757` の 2 本のうち名を読む物）を対応表に足し、`settledColor` を整えた字を受け取る形と書いた。  
 > 残る問い: 0（1 節の 3 つの名は、持ち主の言葉で綴りを確かめた記録が無い。今の名のままを勧め、問うかは BOSS-Coordinator が決める）。
 
 ---
@@ -81,15 +82,15 @@ done
 
 | UC | 新しい UseCase | 移す処理（今の置き場） | 大きさ | 移したあと誰が呼ぶか | 作らない案と比べて |
 | --- | --- | --- | --- | --- | --- |
-| UC-016 | `AdjustDisplay` | `colorCommandsOf`・`settledColor`・`TRANSPARENT_NAME`（`adapter/input-command-translator/field-commit.ts`、`UF-100`）—— 色の欄の答えを、色を書く命令か透明にする命令へ変える（`FR-007`・`CV-5`） | 約 25 行 | `field-commit.ts` の 7 か所 | 作る。⚠️ `settledText` は `field-commit.ts` のほかの欄も使うので残し、`colorCommandsOf` は整えた字（`string \| null`）を受け取る形にする。7 か所は `settledText(text)` を渡す。写しを作らないための引数の替えであり、答えは変わらない |
+| UC-016 | `AdjustDisplay` | `colorCommandsOf`・`settledColor`・`TRANSPARENT_NAME`（`adapter/input-command-translator/field-commit.ts`、`UF-100`）—— 色の欄の答えを、色を書く命令か透明にする命令へ変える（`FR-007`・`CV-5`） | 約 25 行 | `field-commit.ts` の 7 か所 | 作る。⚠️ `settledText` は `field-commit.ts` のほかの欄も使うので残し、`settledColor` と `colorCommandsOf` は整えた字（`string \| null`）を受け取る形にする。7 か所は `settledText(text)` を渡す。写しを作らないための引数の替えであり、答えは変わらない |
 | UC-017 | `ShareScheduleImage` | `pictureSessionOf`（`framework/single-html-shell/export-scene.ts`、`UF-241`）—— 絵を描くときの画面の値を、言語とテーマだけを残した空の値にする（`FR-080`、`EP-11`〜`EP-25`） | 12 行 | `export-scene.ts` | 作る。`UC-017` の結果「同じ文書から同じ絵」を守る処理そのものである |
 | UC-018 | `OpenDocument` | `documentWithIdsRenewed` と下の 7 つの関数・型 `IdRenewal`（`framework/single-html-shell/single-html-shell.ts`、`UF-47`）—— 起動の雛形の文書の ID を新しくし、ID を指す値を同じ新しい ID へそろえる（`FR-027`・`FR-023`・`IMPS-2107`） | 約 70 行 | `single-html-shell.ts` の `startupTemplateDocument` | 作る。`UC-018` の「新しい空の文書を画面に出す」の純粋な部分である。殻（`single-html-shell.ts`）の行も減る |
-| UC-019 | `DefineCalendar` | `baseChangeCommandsOfDraft`（`framework/single-html-shell/field-entry.ts`、`UF-164`）—— タイムゾーンの下書きから、文書のタイムゾーンを替える命令を作る（`FR-156`） | 11 行 | `framework/single-html-shell/session-effects.ts` | 作る。`UC-019` の手順 3 の処理である |
-| UC-020 | `ShiftWholeSchedule` | `isWholeScheduleShiftWrite`（`field-entry.ts`、`UF-164`）—— 書き込みの束が全体日程シフトかを答える（`FR-159`） | 4 行 | `framework/single-html-shell/action-carry-out.ts` | 作る。小さいが、`FindDelays`（1 つの関数）と同じ大きさの前例がある。⚠️ 全体日程シフトの本体 `whole-schedule-shift.ts` は `EditDocument` が振り分けで呼ぶので移さない（0 節の ③-3） |
-| UC-021 | `SearchTasks` | ユニット `search-jump.ts`（`UF-179`）を丸ごと —— 飛ぶ先のタスクグループと祖先を展開し、表示を寄せる書き込み（表 T-332） | 313 行（ファイルを移すだけ） | `search-hit-jump.ts`・`shown-tasks-hold.ts`・`frame-loop.ts`・`snapshot-source.ts`・`agent-api-members.ts`・`screen-values.ts` | 作る。`EditDocument` の中では `edit-document.ts` が名を出し直すだけで、振り分けでは呼ばないので、輪にならない |
+| UC-019 | `DefineCalendar` | `baseChangeCommandsOfDraft`（`framework/single-html-shell/field-entry.ts`、`UF-164`）—— タイムゾーンの下書きから、文書のタイムゾーンを替える命令を作る（`FR-156`） | 11 行 | `framework/single-html-shell/session-effects.ts`、試験 `cr-755-the-base-zone-field-asks-three-answers` | 作る。`UC-019` の手順 3 の処理である |
+| UC-020 | `ShiftWholeSchedule` | `isWholeScheduleShiftWrite`（`field-entry.ts`、`UF-164`）—— 書き込みの束が全体日程シフトかを答える（`FR-159`） | 4 行 | `framework/single-html-shell/action-carry-out.ts`、試験 `cr-757-fo-17-the-settings-row-asks-then-moves` | 作る。小さいが、`FindDelays`（1 つの関数）と同じ大きさの前例がある。⚠️ 全体日程シフトの本体 `whole-schedule-shift.ts` は `EditDocument` が振り分けで呼ぶので移さない（0 節の ③-3） |
+| UC-021 | `SearchTasks` | ユニット `search-jump.ts`（`UF-179`）を丸ごと —— 飛ぶ先のタスクグループと祖先を展開し、表示を寄せる書き込み（表 T-332） | 313 行（ファイルを移すだけ） | `search-hit-jump.ts`・`shown-tasks-hold.ts`・`frame-loop.ts`・`snapshot-source.ts`・`agent-api-members.ts`・`screen-values.ts` と、試験 8 本（`cr-571`・`cr-728`・`cr-786`・`cr-862`・`dfc-1282`・`dfc-2968`・`cr-919-the-ai-zooms-the-vertical-axis-like-a-person`・`cr-919-every-screen-vertical-zoom-write-is-cm-120`） | 作る。`EditDocument` の中では `edit-document.ts` が名を出し直すだけで、振り分けでは呼ばないので、輪にならない。⚠️ `search-tasks.ts` は `EditDocument` を公開エントリ（`edit-document.ts`）からだけ読む。`DocumentSettingsCommand` の import をやめ、`SettingsEdit` を `Extract<DocumentCommand, { readonly type: 'editDocumentSettings' }>` と書く。`EditDocument` から外へ出る名は増えない |
 | UC-022 | `ImportScheduleFromImage` | `imageToJsonPromptText`・`imageToJsonSchemaFile`（`adapter/screen-renderer/app-header-items.ts`、`UF-62`）と `image-to-grs-json-prompt.json` —— プロンプトの文と添えるスキーマのファイルを組む（`FR-068`） | 約 15 行と JSON | `action-carry-out.ts` | 作る。⚠️ 触る所が 9 つと多い（生成器 1・試験 3・検査 1・JSON・2 つの入口）。言語の型は Adapter の `DisplayLanguage` を読めないので `'ja' \| 'en'` と書く（`screen-values.ts` の型と同じ 2 値） |
 | UC-023 | `WriteBackToWbsMaster` | `holdsWorkValues`・`WORK_COLUMN`（今の `ExchangeWithWbsMaster`）—— 作業量の値を持つ文書を見分ける（表 T-033 の `EX-3`、`FR-057`） | 5 行 | `document-file-flow.ts` | 作る。`FR-057` の `ORIGIN` は `UC-023` であり、`UC-010` を分けた残りがここへ来る |
-| UC-024 | `FoldTaskGroups` | `taskGroupTreeWrites`（`ArrangeTaskGroups`）—— タスクグループの木の状態の書き込み（表 T-328） | 4 行 | `adapter/input-command-translator/task-group-tree-entrances.ts` | 作る。0 節の ③-4 |
+| UC-024 | `FoldTaskGroups` | `taskGroupTreeWrites`（`ArrangeTaskGroups`）—— タスクグループの木の状態の書き込み（表 T-328） | 4 行 | `adapter/input-command-translator/task-group-tree-entrances.ts` と、`ArrangeTaskGroups` の `taskGroupStandUpWrites`（`arrange-task-groups.ts:50`） | 作る。0 節の ③-4。⚠️ `ArrangeTaskGroups` は新しい子のタスクグループを立てる書き込みの中で木の状態の書き込みを呼ぶので、`FoldTaskGroups` の公開エントリを読む（辺 `ArrangeTaskGroups → FoldTaskGroups`）。`FoldTaskGroups` は `EditDocument` と `Document` だけを読むので、輪にならない |
 
 ⚠️ `taskGroupTreeWrites` は `EditDocument` の `showModeWritesFor` を呼ぶだけの関数である。B12 はこの形を `ArrangeTaskGroups` に置いて通した（名を出し直すだけの入口ではなく、ユースケースの言葉で名を付けた関数）。本 CR はその関数の置き場を替えるだけで、形は替えない。
 
@@ -193,16 +194,44 @@ done
 | --- | --- |
 | `docs/spec/_source/components.json` | 3 つの節の名と、その名を持つ辺（`source`・`target`・`description`）を替える。9 つの節を足す（`description` は 3.1 の責務を英語 1 文で、`remark` は `UC-0nn`）。辺は `build.py` の検算（`EG-5`）が足りない辺と余った辺を挙げるので、挙がったとおりに足し引きする |
 | `docs/spec/A-appendix.md` | `OPQ-26` の行を消す（付録 A.3 の「答えが出た後の閉じ方」） |
+| `docs/spec/_source/glossary.json` | 3.6 節。PR 278（CR-934）が入った後に当てる（部品の語は PR 278 が足した） |
 | `tests/contract/usecase-one-to-one.contract.test.ts` | `AWAITING_RENAMED_OR_NEW` を空にし、`// Provisional: OPQ-26` の行を消す（すべての場面が `it` になる。試験を強める向きであり、飛ばす場面は無い） |
 
-`components.json` で増える見込みの辺（`build.py` の検算が正）: `WriteBackToWbsMaster → Document`、`SingleHtmlShell → WriteBackToWbsMaster`、`FoldTaskGroups → EditDocument`、`InputCommandTranslator → FoldTaskGroups`、`SearchTasks → EditDocument`・`Document`・`DocumentSettings`・`Schedule`・`ScheduleLayout`・`ScreenRegions`、`SingleHtmlShell → SearchTasks`、`AgentApiEndpoint → SearchTasks`、`AdvanceScreenSession → SearchTasks`、`AdjustDisplay → Schedule`・`EditDocument`、`InputCommandTranslator → AdjustDisplay`、`ShareScheduleImage → AdvanceScreenSession`、`SingleHtmlShell → ShareScheduleImage`、`OpenDocument → Document`・`DocumentSettings`・`Schedule`、`SingleHtmlShell → OpenDocument`、`DefineCalendar → Document`・`Schedule`・`EditDocument`、`SingleHtmlShell → DefineCalendar`、`ShiftWholeSchedule → EditDocument`、`SingleHtmlShell → ShiftWholeSchedule`、`SingleHtmlShell → ImportScheduleFromImage`。  
+`components.json` で増える見込みの辺（`build.py` の検算が正）: `WriteBackToWbsMaster → Document`、`ArrangeTaskGroups → FoldTaskGroups`、`SingleHtmlShell → WriteBackToWbsMaster`、`FoldTaskGroups → EditDocument`、`InputCommandTranslator → FoldTaskGroups`、`SearchTasks → EditDocument`・`Document`・`DocumentSettings`・`Schedule`・`ScheduleLayout`・`ScreenRegions`、`SingleHtmlShell → SearchTasks`、`AgentApiEndpoint → SearchTasks`、`AdvanceScreenSession → SearchTasks`、`AdjustDisplay → Schedule`・`EditDocument`、`InputCommandTranslator → AdjustDisplay`、`ShareScheduleImage → AdvanceScreenSession`、`SingleHtmlShell → ShareScheduleImage`、`OpenDocument → Document`・`DocumentSettings`・`Schedule`、`SingleHtmlShell → OpenDocument`、`DefineCalendar → Document`・`Schedule`・`EditDocument`、`SingleHtmlShell → DefineCalendar`、`ShiftWholeSchedule → EditDocument`、`SingleHtmlShell → ShiftWholeSchedule`、`SingleHtmlShell → ImportScheduleFromImage`。  
 消える見込みの辺: `ImportFromWbsMaster → Document`（`Document` を読むのは `holdsWorkValues` だけだった）。
+
+### 3.6 `docs/spec/_source/glossary.json`（PR 278 の後。直した後に `npm run gen`）
+
+PR 278 は、use-case の層の部品の語（`xGroup` が `usecaseComponents`、`xTags` が `useCase`）を足した。本 CR はそのうち 3 語の名と 1 語の定義を替え、9 語を足し、検索の 4 語の親を替える。  
+定義の文は 3.1 の責務を写す。`definition` の末尾の `（src/use-case/<フォルダ>）` は新しいフォルダ名にする。  
+名を替える 3 語には、既にある `renames` の形（`from`・`version`・`reason`・`basis`）で古い key を残す（`basis` は 1 節の表の名の出どころ）。
+
+| 今の key | 後の key | `label` | `definition.ja` の 1 文目 |
+| --- | --- | --- | --- |
+| `exchangeWithWbsMaster` | `importFromWbsMaster` | `ImportFromWbsMaster` | UC-010 のユースケース。使えない日付のために落とすタスクを選ぶ（CP-51）。 |
+| `saveAndShareDocument` | `saveDocument` | `SaveDocument` | UC-011 のユースケース。保存する文書に、書いた時刻の刻印を押す（CP-52）。 |
+| `runDelayDiagnostics` | `diagnoseDelayType` | `DiagnoseDelay` | UC-015 のユースケース。プロジェクトカレンダーで遅延診断を求める（CP-55）。 |
+| `arrangeTaskGroups` | （替えない） | `ArrangeTaskGroups` | UC-002 のユースケース。親の下に新しいタスクグループを立てる書き込みを作る（CP-43）。 |
+| — | `adjustDisplay` | `AdjustDisplay` | UC-016 のユースケース。色の欄の答えを、色を書く命令か透明にする命令へ変える（CP-58）。 |
+| — | `shareScheduleImage` | `ShareScheduleImage` | UC-017 のユースケース。エクスポートの絵を描くときの画面の値を、画面の言語・ヘルプの言語・テーマだけを残した空の値にする（CP-59）。 |
+| — | `openDocument` | `OpenDocument` | UC-018 のユースケース。起動の雛形の文書の ID を新しい ID へ替え、ID を指す値を同じ新しい ID へそろえる（CP-60）。 |
+| — | `defineCalendar` | `DefineCalendar` | UC-019 のユースケース。タイムゾーンの下書きから、文書のタイムゾーンを替える命令を作る（CP-61）。 |
+| — | `shiftWholeSchedule` | `ShiftWholeSchedule` | UC-020 のユースケース。書き込みの束が全体日程シフトかを答える（CP-62）。 |
+| — | `searchTasks` | `SearchTasks` | UC-021 のユースケース。飛ぶ先のタスクグループと祖先を展開し、表示を寄せる書き込みを、表 T-332 に従って作る（CP-63）。 |
+| — | `importScheduleFromImage` | `ImportScheduleFromImage` | UC-022 のユースケース。スケジュールの画像から GRS JSON を作らせるプロンプトの文と、添えるスキーマのファイルを組む（CP-64）。 |
+| — | `writeBackToWbsMaster` | `WriteBackToWbsMaster` | UC-023 のユースケース。作業量の値を持つ文書を見分ける（CP-65）。 |
+| — | `foldTaskGroups` | `FoldTaskGroups` | UC-024 のユースケース。タスクグループの木の状態の書き込みを作る（CP-66）。 |
+
+- ⚠️ `UC-015` の key を `diagnoseDelayType` にするのは、key `diagnoseDelay` を Entity の関数（`entityComponents`）が既に使うからである。部品と同じ名の関数を持つ部品の key に `Type` を付ける形は、`applyDocumentChangeType`・`editDocumentType` と同じである。
+- `searchJumpCommands`・`searchJumpReachOf`・`searchJumpWrites`・`shownTasksRevealWrites` の 4 語は、`xParent` を `editDocumentType` から `searchTasks` へ替える。
+- 新しい 9 語の key は、PR 278 の `glossary.json` で 9 つとも空いていた（2026-12-27 15:05 UTC に key の一覧で測った）。
+- `definition.en` は `definition.ja` と同じ中身を、今ある語（`placeTask`・`findDelays`）の英語の形（`The use case UC-0nn: ... (CP-nn). (src/use-case/<folder>)`）で書く。
 
 ---
 
 ## 4. 当てる順と道具
 
-**正は `docs/review/cr-936-usecase-map.tsv`**（28 行。列 `step`・`kind`・`uc`・`old`・`new`・`files`・`action`・`note`）。  
+**正は `docs/review/cr-936-usecase-map.tsv`**（30 行。列 `step`・`kind`・`uc`・`old`・`new`・`files`・`action`・`note`）。  
 Implementer は 1 本の PR で、`step` の順に当てる。Opus 5.5 high（命名とコンポーネントの境に触る）。
 
 ### 4.1 段
@@ -210,10 +239,10 @@ Implementer は 1 本の PR で、`step` の順に当てる。Opus 5.5 high（�
 | 段 | 中身 | 道具 |
 | --- | --- | --- |
 | 1 | フォルダとファイルを動かす（3 つの改名と `search-jump.ts`） | `git mv` |
-| 2 | 古い名の字を新しい名へ替える（`replace` の 10 行。`files` の列に並べたファイルだけ） | 下の 4.2 の替え方 |
+| 2 | 古い名の字を新しい名へ替える（`replace` の 10 行。`files` の列に並べたファイルだけ）。`search-tasks.ts` の読み先を `EditDocument` の公開エントリへ替える（`reread` の 1 行） | 下の 4.2 の替え方。`reread` と UC-021 の `replace` は手で |
 | 3 | 処理を新しい入口へ移す（`move-code` の 8 行と JSON 1 つ） | 手で。中身の行は替えず、切って貼り、`export` を付け、呼ぶ側の import を替える |
 | 4 | 12 の公開エントリの頭の 5 行と、`// Provisional: OPQ-26` の 20 行（15 ファイル）を消す | 手で |
-| 5 | 3 節の仕様の直しと契約の試験 | 手で |
+| 5 | 3 節の仕様の直し（3.6 節の用語集は PR 278 の後）と契約の試験 | 手で |
 | 6 | 生成物を刷る | `npm run gen`（クラウドでは CR-933 の 5.2 のとおり段を 1 つずつ） |
 
 ### 4.2 替え方と確かめ
@@ -333,7 +362,7 @@ ls tests/use-case/
 - **動き**: 変わらない。移す処理の中身の行は替えない。答えが変わる所は無い（`colorCommandsOf` の引数は、呼ぶ側が先に整える形へ替えるだけ）。
 - **外に出る名**: 変わらない。新しい 12 の名は内側の名（表 T-062 のコンポーネント名と `src/use-case/` のフォルダ名）である。
 - **PR 277（CR-935）**: 本枝の土台。`published-entries.json` の `PI-9` の 6 つの名は PR 277 が足した名なので、PR 277 が入った後に当てる。
-- **PR 278（CR-934）**: `spec-ch1-3.md`・`08-10-test.md` を直している。本 CR の 3 節は `spec-ch5-01.md`・`published-entries.json`・`components.json`・`A-appendix.md` だけを指すので、重ならない。
+- **PR 278（CR-934）**: `spec-ch1-3.md`・`08-10-test.md`・`glossary.json` を直している。本 CR の 3.6 節は PR 278 が足した部品の語を直すので、PR 278 が入った後に当てる。3.1〜3.5 節は PR 278 と同じファイルに触らない。
 - **計画の仕事 5（波 2a）・仕事 7（波 3a）**: `document-file-flow.ts`・`agent-api-members.ts` を割る。本 CR はその 2 ファイルの import の行だけを替えるので、後から入る側が 1〜2 行を合わせる。
 - **検査の基準線**: 段 6 の後に検査 26b・関数の大きさの基準線の行の持ち主が動くなら、Integrator に頼む。
 
