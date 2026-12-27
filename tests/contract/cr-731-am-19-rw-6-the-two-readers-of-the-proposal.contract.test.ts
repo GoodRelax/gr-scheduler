@@ -1,6 +1,6 @@
 // CR-731 spec-only cases: the proposal and the log reach the Markdown of IC-108 (RW-6) and the value of AM-19 (DX-11, DX-12), the Agent API gets no approval (section 9 items 13, 14)
 
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, onTestFinished, vi } from 'vitest'
 
 import { installAgentApi, type AgentApi } from '../../src/adapter/agent-api-endpoint/agent-api-endpoint'
 import { FR_155_AGENT_API_ISSUES_WITHOUT_SAVING } from './cr-731-clauses'
@@ -171,6 +171,10 @@ describe('item 13 -- RW-6: the Markdown of IC-108 holds the proposal and, with a
   })
 
   it('IC-140 writes the same string as IC-108 (RW-7)', async () => {
+    // Why: each press stamps the minute it reads (madeAt), so the clock stands still or a minute boundary between the two presses splits them.
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2027, 4, 26, 10, 59, 59))
+    onTestFinished(() => void vi.useRealTimers())
     const stage = await windowStage(ONE_PARENT())
     await stage.press('IC-107')
     const exported = stage.file('report.md', new Uint8Array(0))
