@@ -16,9 +16,9 @@ what this reading does not see.
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 222 | 1477 | 2 | 0 | 0 | 0 |
-| `unit` | TS-6 | - | 323 | 5357 | 0 | 1 | 2 | 0 |
+| `unit` | TS-6 | - | 323 | 5359 | 0 | 1 | 2 | 0 |
 | `use-case` | TS-1 | VT-1 | 23 | 35 | 0 | 0 | 0 | 0 |
-| **all** | | | 1183 | 14717 | 12 | 1 | 14 | 4 |
+| **all** | | | 1183 | 14719 | 12 | 1 | 14 | 4 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -1378,7 +1378,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-921-wave-1b-each-new-unit-loads-on-its-own.test.ts` | 2 | - | - | - | UF-259, UF-260, UF-261, UF-273, UF-274, UF-281, UF-282, UF-283 | - | - | - | - |
 | `tests/unit/cr-924-tell-import-report.test.ts` | 4 | - | - | - | MG-4, MG-14, OP-15, RS-16, RS-71, RS-72, RS-115 | - | - | - | - |
 | `tests/unit/cr-924-what-a-merge-takes.test.ts` | 3 | - | - | - | IV-2, MG-4, MG-5 | - | - | - | - |
-| `tests/unit/cr-928-s4-the-dual-cursor-dates-leave-with-the-mode.test.ts` | 4 | - | - | - | DC-4, DC-7, DC-9, PI-39, S-65 | - | - | - | - |
+| `tests/unit/cr-928-s4-the-dual-cursor-dates-leave-with-the-mode.test.ts` | 6 | - | - | - | DC-4, DC-7, DC-9, PI-39, S-65 | - | - | - | - |
 | `tests/unit/dfc-1620-an-fs-chain-that-starts-the-next-morning-carries-the-whole-delay.test.ts` | 4 | - | - | T-313, T-314 | BD-2, BD-4, S-128 | - | - | - | - |
 | `tests/unit/dfc-1991-sl-4-a-shift-drag-keeps-the-selection.test.ts` | 8 | - | - | T-206, T-270 | PE-1, S-208, SL-4, SL-7a, TC-5 | - | - | - | - |
 | `tests/unit/dfc-2571-the-actual-floor-while-time-is-shown.test.ts` | 13 | FR-011 | - | T-378 | GO-3, GO-5, IV-21, SG-1, SG-2 | - | - | - | - |
