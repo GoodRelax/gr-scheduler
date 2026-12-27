@@ -397,25 +397,43 @@ test('DFC-2180: the check box of PR-8 starts at the left edge of the value colum
   expect(Math.abs((check?.x ?? 0) - (date?.x ?? 99))).toBeLessThanOrEqual(1)
 })
 
-// Spec: FR-006, IMPS-32, IMPS-33, IMPS-34
-test('DFC-2038: the color row name ends on the same right edge as the other names and its swatches start at the value column', async () => {
+// Spec: FR-006, IMPS-32, IMPS-33, IMPS-34, S-189, S-189a, S-190
+// Why: BGQA83 Q10 (a) narrowed the color row's name column (S-189a); the names no longer share one right edge.
+test('DFC-2038: the color row name is right-aligned in the IMPS-33 column, the other names keep S-189, and the swatches start at the value column', async () => {
   await openTask(101)
   const measured = await page.evaluate((panel) => {
-    const nameRight = (id: string): number => document.querySelector(`${panel} div[data-field-row="${id}"]`)?.firstElementChild?.getBoundingClientRect().right ?? NaN
-    const firstSwatch = document.querySelector(`${panel} div[data-field-row="PR-12"] [data-color-choice]`)?.getBoundingClientRect().left ?? NaN
-    const entryLeft = document.querySelector(`${panel} div[data-field-row="PR-3"] input`)?.getBoundingClientRect().left ?? NaN
+    const row = (id: string): Element | null => document.querySelector(`${panel} div[data-field-row="${id}"]`)
     const range = document.createRange()
-    const nameEl = document.querySelector(`${panel} div[data-field-row="PR-12"]`)?.firstElementChild
-    if (nameEl) range.selectNodeContents(nameEl)
-    const textRight = nameEl ? range.getBoundingClientRect().right : NaN
-    const otherEl = document.querySelector(`${panel} div[data-field-row="PR-3"]`)?.firstElementChild
-    if (otherEl) range.selectNodeContents(otherEl)
-    const otherTextRight = otherEl ? range.getBoundingClientRect().right : NaN
-    return { colorName: nameRight('PR-12'), otherName: nameRight('PR-3'), textRight, otherTextRight, firstSwatch, entryLeft }
+    const textRightOf = (element: Element | null | undefined): number => {
+      if (!element) return NaN
+      range.selectNodeContents(element)
+      return range.getBoundingClientRect().right
+    }
+    const color = row('PR-12')
+    const other = row('PR-3')
+    const tier = color?.querySelector('[data-color-palette] > div')?.getBoundingClientRect().width ?? NaN
+    return {
+      rowLeft: color?.getBoundingClientRect().left ?? NaN,
+      rowWidth: color?.getBoundingClientRect().width ?? NaN,
+      tier,
+      colorName: color?.firstElementChild?.getBoundingClientRect().right ?? NaN,
+      colorText: textRightOf(color?.firstElementChild),
+      otherLeft: other?.getBoundingClientRect().left ?? NaN,
+      otherWidth: other?.getBoundingClientRect().width ?? NaN,
+      otherName: other?.firstElementChild?.getBoundingClientRect().right ?? NaN,
+      firstSwatch: color?.querySelector('[data-color-choice]')?.getBoundingClientRect().left ?? NaN,
+    }
   }, PANEL)
-  test.info().annotations.push({ type: 'measured', description: JSON.stringify(measured) })
-  expect(Math.abs(measured.textRight - measured.otherTextRight), 'the color name text ends where the other names end').toBeLessThanOrEqual(1.5)
-  expect(Math.abs(measured.firstSwatch - measured.entryLeft), 'the swatches start at the value column').toBeLessThanOrEqual(1.5)
+  const s189 = settingValue('S-189')
+  const s189a = settingValue('S-189a')
+  const s190 = settingValue('S-190')
+  const colorColumn = Math.max(0, Math.min((measured.rowWidth * s189a) / 100, measured.rowWidth - measured.tier - s190))
+  test.info().annotations.push({ type: 'measured', description: JSON.stringify({ ...measured, s189, s189a, s190, colorColumn }) })
+  expect([s189, s189a, s190].every(Number.isFinite), 'premise: S-189, S-189a and S-190 state numbers').toBe(true)
+  expect(Math.abs(measured.colorName - measured.rowLeft - colorColumn), 'IMPS-33: the color name column is S-189a of the row, or narrower to keep the first tier in').toBeLessThanOrEqual(1.5)
+  expect(Math.abs(measured.colorText - measured.colorName), 'IMPS-32: the color name is right-aligned in its column').toBeLessThanOrEqual(1.5)
+  expect(Math.abs(measured.otherName - measured.otherLeft - (measured.otherWidth * s189) / 100), 'IMPS-33: a row that is not a color row keeps the S-189 column').toBeLessThanOrEqual(1.5)
+  expect(Math.abs(measured.firstSwatch - (measured.colorName + s190)), 'IMPS-34: the swatches start at the value column').toBeLessThanOrEqual(1.5)
 })
 
 // Spec: T-016, PR-40, PR-39, PR-12, AT-104, FR-006, IMPS-8

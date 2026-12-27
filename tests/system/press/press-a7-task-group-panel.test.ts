@@ -19,8 +19,8 @@ const entranceRuledBy = (rule: string): string => {
   if (found.length !== 1) throw new Error(`table T-109 has ${found.length} entrances ruled by ${rule}`)
   return found[0]?.id ?? ''
 }
-// Spec: HF-10
-const HEAD = ['HF-12', 'HF-16', 'HF-10', 'HF-17', 'HF-20'].map((rule) => ({ rule, icon: entranceRuledBy(rule) }))
+// Spec: HF-10, HF-23, HF-22
+const HEAD = ['HF-12', 'HF-16', 'HF-10', 'HF-23', 'HF-22', 'HF-17', 'HF-20'].map((rule) => ({ rule, icon: entranceRuledBy(rule) }))
 const iconOf = (rule: string): string => HEAD.find((one) => one.rule === rule)?.icon ?? ''
 const DISPLAY_SCALE_DOWN = rowOf(specTable('T-109'), 'IC-104').id
 const DISPLAY_SCALE_UP = rowOf(specTable('T-109'), 'IC-105').id
@@ -135,7 +135,7 @@ test.afterAll(async () => {
 })
 
 // Spec: HF-10, HF-20, S-234, S-70
-test('DFC-1141: the head shows its five entrances on one row, left to right, and every one is pressable at every display scale and font size', async () => {
+test('DFC-1141: the head shows its seven entrances on one row, left to right, and every one is pressable at every display scale and font size', async () => {
   test.setTimeout(400_000)
   const order = HEAD.map((one) => one.icon)
   const states: string[] = []

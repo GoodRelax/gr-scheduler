@@ -78,7 +78,8 @@ const SOCKET_RECORDER = `(() => {
   }
 })()`
 
-const commandNames = (): string[] => (JSON.parse(SOURCE('document-commands.json')).rows as Array<{ name: string }>).map((row) => row.name)
+// Why: a row marked agent false (editVerticalZoom, CR-919) is a command for the screen alone and is not published to the AI.
+const commandNames = (): string[] => (JSON.parse(SOURCE('document-commands.json')).rows as Array<{ name: string; agent?: boolean }>).filter((row) => row.agent !== false).map((row) => row.name)
 const members = (): Array<{ name: string; arguments?: Array<{ name: string; type: string }> }> => JSON.parse(SOURCE('agent-api-members.json')).members.rows
 
 const walk = (node: unknown, visit: (key: string, value: unknown, owner: Record<string, unknown>) => void): void => {
@@ -168,6 +169,7 @@ test.describe('B5 the GRS Relay and the page it serves', () => {
       if (type === 'readonly string[]') return { type: 'array', items: { type: 'string' } }
       if (type.includes("'")) return { type: 'string', enum: [...type.matchAll(/'([^']+)'/g)].map((m) => m[1]) }
       if (type === 'TableWindowName') return { type: 'string' }
+      if (/^readonly \w+\[\]$/.test(type)) return { type: 'array' }
       return { type: 'object' }
     }
     for (const member of all) {
@@ -301,7 +303,8 @@ test.describe('B5 the GRS Relay and the page it serves', () => {
     await page.evaluate(() => {
       for (const socket of (window as any).__grsSockets as WebSocket[]) if (socket.readyState === WebSocket.OPEN) socket.close()
     })
-    await expect.poll(() => page.evaluate(() => (window as any).__grsSockets.length as number), { timeout: 15_000 }).toBeGreaterThan(opened)
+    // Why: AG-12 waits 15 s before each reconnect attempt (BGQA83 Q5), so a 15 s poll raced the first attempt.
+    await expect.poll(() => page.evaluate(() => (window as any).__grsSockets.length as number), { timeout: 30_000 }).toBeGreaterThan(opened)
     await expect.poll(async () => (await relay.tool('readStamp'))?.refusal?.reason ?? 'answered', { timeout: 20_000 }).toBe('answered')
   })
 })

@@ -918,8 +918,14 @@ test('DFC-2491: after naming a new task group and closing the panel with Esc, a 
   test.setTimeout(120_000)
   await ensureHidden()
   const groupsBefore = new Set((await document_()).scheduleData.taskGroups.map((one) => String(one['id'])))
-  const host = (await groupOf()).id
-  await pressRowControl(page, host, 'IC-91')
+  // Why: earlier presses leave the tree scrolled, and a drawn row at the depth limit holds a faint IC-91 (HF-14).
+  const host = await page.evaluate(() => {
+    const rows = Array.from(document.querySelectorAll('[data-role="Task Group Title Tree"] [data-group-id]'))
+    const open = rows.find((row) => row.querySelector('[data-icon="IC-91"]')?.getAttribute('aria-disabled') !== 'true')
+    return open?.getAttribute('data-group-id') ?? null
+  })
+  expect(host, 'premise: a drawn task group can take a child').not.toBeNull()
+  await pressRowControl(page, host!, 'IC-91')
   await page.keyboard.type('NewGroup')
   await page.keyboard.press('Enter')
   await settle(page)
