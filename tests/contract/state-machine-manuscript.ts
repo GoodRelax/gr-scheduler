@@ -10,6 +10,7 @@ const BRANCH_KEYS: readonly (readonly [string, string])[] = [
   ['guard', 'guard'],
   ['effect', 'effect'],
   ['effectArgument', 'xEffectArgument'],
+  ['builtCarries', 'xBuiltCarries'],
   ['evidence', 'xEvidence'],
   ['note', 'xNote'],
 ]

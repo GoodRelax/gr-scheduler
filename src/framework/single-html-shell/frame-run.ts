@@ -23,6 +23,7 @@ import {
 } from '../../entity/layout-engine/screen-regions/screen-regions'
 import { settingsOf } from '../../use-case/edit-document/edit-document'
 import {
+  dualCursorDatesIn,
   dualCursorFollowingIn,
   importReportLinesIn,
   isAgentApiEnabledIn,
@@ -473,7 +474,7 @@ function layOutFramePicture(
     regions,
     taskGroupControlsHeightPx: parts.readEnvironment().taskGroupControlsHeightPx,
     selection: selectedObjectsIn(parts.readSession()),
-    dualCursor: parts.readSession().screen.dualCursor,
+    dualCursor: dualCursorDatesIn(parts.readSession()),
     delayDiagnostics: diagnostics?.drawing,
     parentTaskFamilies: parts.parentTasks.familiesFor(document.scheduleData, parts.readSession(), familyPointedIn(parts.readSession(), underPointer.hintHolder()), underPointer.grab()),
     shownTaskUids: shownTasks.drawnSet(document.scheduleData),

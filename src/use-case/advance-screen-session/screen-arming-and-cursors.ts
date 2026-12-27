@@ -1,0 +1,86 @@
+// AdvanceScreenSession -- the steps of the arm machine, the dual cursor machine, the landing mark and the drop cue, with the guide cursor.
+//
+// @unit      UF-302   (docs/spec/05-07-design.md, table T-075)
+// @component AdvanceScreenSession, layer UseCase (table T-062)
+// @purity    pure
+
+import type {
+  DualCursorModeState,
+  EventOf,
+  ScreenFileTools,
+  ScreenValues,
+  ScreenValuesEvent,
+  ScreenValuesTableParts,
+} from './screen-values'
+import type { TablePartsFor } from '../step-by-table/step-by-table'
+
+// Spec: T-280, IMPS-1497, IMPS-1498, IMPS-1499, IMPS-1500, IMPS-1501, IMPS-1502, IMPS-1890, IMPS-1891, IMPS-1892, SP-1, SP-2, SP-3, SP-4, UN-11, PTL-1, PTL-2, IMPS-1423
+// Why: the events whose parts this file holds; screen-values.ts refuses an armEntryPressed without its shape (armEntryShapeChecked) before the step.
+export const SCREEN_ARMING_AND_CURSORS_TABLE_EVENTS = [
+  'armEntryPressed',
+  'dualCursorEntryPressed',
+  'guideCursorEntryPressed',
+  'dualCursorPlaced',
+  'continuationMarkClicked',
+  'landingMarkClearAsked',
+  'searchJumpLanded',
+  'fileDragEntered',
+  'fileDragLeft',
+] as const satisfies readonly ScreenValuesEvent['type'][]
+
+export type ScreenArmingAndCursorsTableEvent = EventOf<(typeof SCREEN_ARMING_AND_CURSORS_TABLE_EVENTS)[number]>
+
+type DualCursorModeOn = Extract<DualCursorModeState, { readonly kind: 'on' }>
+
+// Why: dualCursorPlaced fixes the cursor the child is placing (DC-2); the date of the other cursor stays.
+const FIXED_DATE_OF: { readonly [K in DualCursorModeOn['child']['kind']]: 'cursorADate' | 'cursorBDate' } = {
+  placingCursorA: 'cursorADate',
+  placingCursorB: 'cursorBDate',
+}
+
+/** @purity pure */
+function guideCursorModeAfter(values: ScreenValues, event: EventOf<'guideCursorEntryPressed'>): ScreenValues['guideCursorMode'] {
+  return values.guideCursorMode === event.guideCursor ? 'none' : event.guideCursor
+}
+
+// Spec: SF-12, SF-15, SF-16, T-280, DC-1, DC-2, DC-9, FR-048, EL-16, EL-17, SJ-10, OP-17, S-65, S-66, IMPS-1503, IMPS-858, IMPS-859
+const ARMING_AND_CURSORS_PARTS: TablePartsFor<ScreenValuesTableParts, ScreenArmingAndCursorsTableEvent> = {
+  carried: {
+    // Why: a dualCursorPlaced cell stands only below `on` (T-280), so the state before the event is `on` there.
+    /** @purity pure */
+    'dualCursorModeStateMachine.on': (values, event) => {
+      if (event.type === 'dualCursorEntryPressed') return { dualCursor: { cursorADate: event.date, cursorBDate: event.date } }
+      const mode = values.currentDualCursorModeState as DualCursorModeOn
+      return { dualCursor: { ...mode.dualCursor, [FIXED_DATE_OF[mode.child.kind]]: event.date } }
+    },
+    'landingMarkDisplayStateMachine.shown': (_values, event) =>
+      event.type === 'continuationMarkClicked'
+        ? { landedBy: 'continuationMark', landedLink: event.landedLink, landedRelatedTasks: [] }
+        : { landedBy: 'jump', landedLink: null, landedRelatedTasks: event.landedRelatedTasks },
+  },
+  effects: {
+    storeGuideCursorMode: (values, event) => ({ type: 'storeGuideCursorMode', guideCursorMode: guideCursorModeAfter(values, event) }),
+    storePlacedDualCursorClearingGuide: (_values, event) => ({ type: 'storePlacedDualCursorClearingGuide', date: event.date }),
+    storeFixedCursorADate: (_values, event) => ({ type: 'storeFixedCursorADate', date: event.date }),
+    storeFixedCursorBDate: (_values, event) => ({ type: 'storeFixedCursorBDate', date: event.date }),
+  },
+  root: {
+    guideCursorEntryPressed: (_branch, values, event) => ({ guideCursorMode: guideCursorModeAfter(values, event) }),
+    dualCursorEntryPressed: () => ({ guideCursorMode: 'none' }),
+  },
+}
+
+/** @purity pure */
+export function screenArmingAndCursorsPartsOf(_tools: ScreenFileTools): TablePartsFor<ScreenValuesTableParts, ScreenArmingAndCursorsTableEvent> {
+  return ARMING_AND_CURSORS_PARTS
+}
+
+// Why: the press translation always carries the shape or glyph; the fields are nullable only because the event table is generated whole (RVF-50).
+// The two ifs check the event's shape, not a state: the table cannot refuse an event, so the check stays in code.
+/** @purity pure */
+export function armEntryShapeChecked(event: ScreenValuesEvent): ScreenValuesEvent {
+  if (event.type !== 'armEntryPressed') return event
+  if (event.armKind === 'taskShapeArmed' && event.shapeKind === null) throw new RangeError('armEntryPressed carries no shapeKind')
+  if (event.armKind === 'milestoneShapeArmed' && event.glyph === null) throw new RangeError('armEntryPressed carries no glyph')
+  return event
+}

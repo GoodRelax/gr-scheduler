@@ -37,7 +37,7 @@ import {
   regionAtPointer,
   type ScreenRegions,
 } from '../../entity/layout-engine/screen-regions/screen-regions'
-import type { ScreenSession } from '../../use-case/advance-screen-session/advance-screen-session'
+import { dualCursorDatesIn, type ScreenSession } from '../../use-case/advance-screen-session/advance-screen-session'
 import { lateWorkingDaysOf } from '../../use-case/find-delays/find-delays'
 import type {
   DisplayLanguage,
@@ -667,7 +667,7 @@ function readoutInstants(
   const mode = session.screen.currentDualCursorModeState
   const following = mode.kind !== 'off' && mode.child.kind === 'placingCursorB' ? 'cursorB' : 'cursorA'
   const followed = cursorInstantAtX(timeAxisOf(settings, regions), pointerX, settings)
-  const standing = session.screen.dualCursor
+  const standing = dualCursorDatesIn(session)
   return {
     cursorADate: following === 'cursorA' ? followed : instantOf(standing?.cursorADate ?? null),
     cursorBDate: following === 'cursorB' ? followed : instantOf(standing?.cursorBDate ?? null),

@@ -53,7 +53,10 @@ const SELECTED_SESSION: ScreenSession = {
 } as unknown as ScreenSession
 const DUAL_CURSOR_SESSION: ScreenSession = {
   ...emptyScreenSession,
-  screen: { ...emptyScreenSession.screen, dualCursor: { cursorADate: iso(10), cursorBDate: iso(20) } },
+  screen: {
+    ...emptyScreenSession.screen,
+    currentDualCursorModeState: { kind: 'on', dualCursor: { cursorADate: iso(10), cursorBDate: iso(20) }, child: { kind: 'placingCursorA' } },
+  },
 }
 
 interface RigOptions {
