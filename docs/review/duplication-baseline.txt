@@ -75,3 +75,4 @@ tbl-glossary.md/T:T-109 IC-159 + tbl-glossary.md/T:T-109 IC-160
 01-04-requirements.md/T:T-681 + tbl-glossary.md/T:T-103 U-60 + tbl-glossary.md/T:T-103 U-61 + tbl-glossary.md/T:T-103 U-62
 tbl-glossary.md/T:T-103 U-56 + tbl-glossary.md/T:T-103 U-57
 01-04-requirements.md/T:T-076 EP-17 + tbl-glossary.md/T:T-103 U-55
+tbl-glossary.md/T:T-104 K-94 + tbl-glossary.md/T:T-104 K-95
