@@ -1,4 +1,4 @@
-// Contract tests: every shape of F-019 is drawn in one coordinate system, packed to its ink.
+// File: fr-029-glyph-coordinate-system.contract.test: Contract tests: every shape of F-019 is drawn in one coordinate system, packed to its ink.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// CR-649: CM-39 stamps exception-day times, DV-8 counts the finish day, the Open As Dialog takes its new words.
+// File: cr-649-exception-times-duration-and-the-open-chooser-words.test: CR-649: CM-39 stamps exception-day times, DV-8 counts the finish day, the Open As Dialog takes its new words.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

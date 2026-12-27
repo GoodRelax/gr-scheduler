@@ -1,4 +1,4 @@
-// CR-896 / SCN-124, IMPS-2073 .. IMPS-2077: the lines a held shape set draws at each view place are the lines drawn before.
+// File: cr-896-scn-124-the-lines-are-chosen-as-t-303-says.test: CR-896 / SCN-124, IMPS-2073 .. IMPS-2077: the lines a held shape set draws at each view place are the lines drawn before.
 
 import { readFileSync } from 'node:fs'
 

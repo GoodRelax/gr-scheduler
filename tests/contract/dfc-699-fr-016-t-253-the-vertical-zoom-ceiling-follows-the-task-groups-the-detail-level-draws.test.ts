@@ -1,4 +1,4 @@
-// DFC-699 guard (part 1): FR-016 / T-253 / FR-018 -- the vertical zoom stops at the first zoomY whose tallest drawn band fills the Task Group Lanes, also when that band belongs to a task group only a deeper detail level draws.
+// File: dfc-699-fr-016-t-253-the-vertical-zoom-ceiling-follows-the-task-groups-the-detail-level-draws.test: DFC-699 guard (part 1): FR-016 / T-253 / FR-018 -- the vertical zoom stops at the first zoomY whose tallest drawn band fills the Task Group Lanes, also when that band belongs to a task group only a deeper detail level draws.
 
 import { afterEach, describe, expect, it } from 'vitest'
 

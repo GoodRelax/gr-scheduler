@@ -1,4 +1,4 @@
-// CR-712 wave 2 spec-only cases: a report row raised inside one reading reaches U-62 as a count, not as a notification.
+// File: cr-712-report-rows-reach-the-import-report.contract.test: CR-712 wave 2 spec-only cases: a report row raised inside one reading reaches U-62 as a count, not as a notification.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

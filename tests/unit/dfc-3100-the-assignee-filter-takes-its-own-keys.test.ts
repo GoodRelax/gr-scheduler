@@ -1,4 +1,4 @@
-// DFC-3100 (spec-only): AS-5 -- the assignee filter is a text entry; while it holds the focus, its keys are its own.
+// File: dfc-3100-the-assignee-filter-takes-its-own-keys.test: DFC-3100 (spec-only): AS-5 -- the assignee filter is a text entry; while it holds the focus, its keys are its own.
 
 import { describe, expect, it } from 'vitest'
 

@@ -1,4 +1,4 @@
-// CR-616 spec-only tests: FR-013 / FR-133 / T-236 / T-315 -- the DG marks take the chosen grounds, one dark edge.
+// File: cr-616-delay-diagnostics-marks-one-dark-edge.contract.test: CR-616 spec-only tests: FR-013 / FR-133 / T-236 / T-315 -- the DG marks take the chosen grounds, one dark edge.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

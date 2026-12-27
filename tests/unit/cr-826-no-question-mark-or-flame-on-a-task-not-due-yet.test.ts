@@ -1,4 +1,4 @@
-// CR-826 (spec-only): a task not due yet is drawn without DG-1 or DG-2; the report still counts it (FR-133).
+// File: cr-826-no-question-mark-or-flame-on-a-task-not-due-yet.test: CR-826 (spec-only): a task not due yet is drawn without DG-1 or DG-2; the report still counts it (FR-133).
 
 import { describe, expect, it } from 'vitest'
 

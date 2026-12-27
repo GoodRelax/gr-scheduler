@@ -1,4 +1,4 @@
-// UF-185 answerRelayedCall and UF-188 openAgentApiRelayLink: the page side of the MCP relay (AG-12 (2) (7), design 3.2 / 3.3).
+// File: uf-185-uf-188-relay-page-side.test: UF-185 answerRelayedCall and UF-188 openAgentApiRelayLink: the page side of the MCP relay (AG-12 (2) (7), design 3.2 / 3.3).
 
 import { describe, expect, it } from 'vitest'
 

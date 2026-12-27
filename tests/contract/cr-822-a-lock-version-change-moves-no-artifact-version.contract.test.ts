@@ -1,4 +1,4 @@
-// CR-822 / JDG-2986: a package-lock.json change of its own version alone is no input change (check 85).
+// File: cr-822-a-lock-version-change-moves-no-artifact-version.contract.test: CR-822 / JDG-2986: a package-lock.json change of its own version alone is no input change (check 85).
 
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'

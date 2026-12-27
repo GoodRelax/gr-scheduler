@@ -1,4 +1,4 @@
-// CR-751 (spec-only): FR-156 refuses a schedule time zone outside T-376 (RS-25), OP-6 resets the view keys S-574 / S-575, FR-054 / RS-89 count one-off exception days, and IV-24 owns the span count S-582.
+// File: cr-751-a-region-outside-t-376-and-the-working-day-count.contract.test: CR-751 (spec-only): FR-156 refuses a schedule time zone outside T-376 (RS-25), OP-6 resets the view keys S-574 / S-575, FR-054 / RS-89 count one-off exception days, and IV-24 owns the span count S-582.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// RVF-63/64/70 spec-only tests: startMcpRelay logs by level, never logs the key, caps held notices, and closes a too-big message with 1009.
+// File: rvf-63-64-70-the-relay-logs-by-level-cuts-the-key-and-caps-what-it-holds.contract.test: RVF-63/64/70 spec-only tests: startMcpRelay logs by level, never logs the key, caps held notices, and closes a too-big message with 1009.
 
 import { createHash, randomBytes } from 'node:crypto'
 import { connect, type Socket } from 'node:net'

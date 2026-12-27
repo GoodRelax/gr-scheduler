@@ -1,4 +1,4 @@
-// Unit tests: GR-20's strip on a task group is what HF-15's grab is taken on.
+// File: t-051-hf-15-grabbing-a-task-group.test: Unit tests: GR-20's strip on a task group is what HF-15's grab is taken on.
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the fixture document and the frame are reached as loose shapes */
 

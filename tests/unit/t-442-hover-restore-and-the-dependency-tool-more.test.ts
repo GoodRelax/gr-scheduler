@@ -1,4 +1,4 @@
-// FR-107 table T-442: a highlight box in a stopped move, what a hover darkens, a ring-restored actual, and where the armed dependency tool answers.
+// File: t-442-hover-restore-and-the-dependency-tool-more.test: FR-107 table T-442: a highlight box in a stopped move, what a hover darkens, a ring-restored actual, and where the armed dependency tool answers.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

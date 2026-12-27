@@ -1,4 +1,4 @@
-// Table T-430 (FR-016) spec-only cases: where IC-15 stops raising zoomY, for other shapes, other display scales and a tall band.
+// File: t-430-the-vertical-zoom-ceiling-on-a-frame-bench.test: Table T-430 (FR-016) spec-only cases: where IC-15 stops raising zoomY, for other shapes, other display scales and a tall band.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

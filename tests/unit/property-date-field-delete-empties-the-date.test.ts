@@ -1,4 +1,4 @@
-// Property panel dates: Delete / Backspace empties the whole date, and the empty commit follows JDG-366 / FR-044.
+// File: property-date-field-delete-empties-the-date.test: Property panel dates: Delete / Backspace empties the whole date, and the empty commit follows JDG-366 / FR-044.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

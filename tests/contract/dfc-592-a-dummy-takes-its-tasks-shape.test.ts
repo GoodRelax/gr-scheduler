@@ -1,3 +1,5 @@
+// File: dfc-592-a-dummy-takes-its-tasks-shape.test: contract cases that a dummy is drawn in the same figure as a 1-working-day actual
+
 import { describe, expect, it } from 'vitest'
 
 import {

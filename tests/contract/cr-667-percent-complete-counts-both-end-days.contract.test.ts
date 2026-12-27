@@ -1,4 +1,4 @@
-// Contract tests: FR-012 counts the plan by FR-011's rule (both end days, milestones 0) and EP-9 draws the Panel Divider in S-149.
+// File: cr-667-percent-complete-counts-both-end-days.contract.test: Contract tests: FR-012 counts the plan by FR-011's rule (both end days, milestones 0) and EP-9 draws the Panel Divider in S-149.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

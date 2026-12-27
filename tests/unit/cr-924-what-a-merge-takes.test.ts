@@ -1,4 +1,4 @@
-// CR-924 unit: what a merge takes -- one calendar per content (MG-5), and no annotation whose reference finds no place (MG-4).
+// File: cr-924-what-a-merge-takes.test: CR-924 unit: what a merge takes -- one calendar per content (MG-5), and no annotation whose reference finds no place (MG-4).
 
 import { describe, expect, it } from 'vitest'
 

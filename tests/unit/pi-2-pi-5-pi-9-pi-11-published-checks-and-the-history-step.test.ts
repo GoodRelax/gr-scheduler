@@ -1,4 +1,4 @@
-// PI-2 / PI-5 / PI-9 / PI-11 spec-only tests: isThemeHue, isThinLineShape, heightToNextTaskGroupOf, isDayType, takeHistoryStep.
+// File: pi-2-pi-5-pi-9-pi-11-published-checks-and-the-history-step.test: PI-2 / PI-5 / PI-9 / PI-11 spec-only tests: isThemeHue, isThinLineShape, heightToNextTaskGroupOf, isDayType, takeHistoryStep.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

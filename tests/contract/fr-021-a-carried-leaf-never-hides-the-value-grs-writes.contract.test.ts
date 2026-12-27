@@ -1,4 +1,4 @@
-// FR-021 and MR-3 contract: a leaf carried from an MSPDI file never stands beside the value GRS writes under the same name.
+// File: fr-021-a-carried-leaf-never-hides-the-value-grs-writes.contract.test: FR-021 and MR-3 contract: a leaf carried from an MSPDI file never stands beside the value GRS writes under the same name.
 
 import { describe, expect, it } from 'vitest'
 

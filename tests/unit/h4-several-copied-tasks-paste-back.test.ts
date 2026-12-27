@@ -1,4 +1,4 @@
-// H4 spec-only cases: several selected Tasks are copied and pasted back (FR-033, CM-8, Q16).
+// File: h4-several-copied-tasks-paste-back.test: H4 spec-only cases: several selected Tasks are copied and pasted back (FR-033, CM-8, Q16).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

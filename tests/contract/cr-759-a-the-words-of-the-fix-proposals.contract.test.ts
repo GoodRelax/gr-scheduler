@@ -1,4 +1,4 @@
-// CR-759 spec-only cases: the words of the fix proposals -- tab words, FM-1 / FM-3 headings, the count, the footer entries, the notifications -- in ja and en
+// File: cr-759-a-the-words-of-the-fix-proposals.contract.test: CR-759 spec-only cases: the words of the fix proposals -- tab words, FM-1 / FM-3 headings, the count, the footer entries, the notifications -- in ja and en
 
 import { describe, expect, it } from 'vitest'
 

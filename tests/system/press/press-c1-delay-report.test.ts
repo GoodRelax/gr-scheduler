@@ -1,4 +1,4 @@
-// Press (prebeta 2026-12): ledger rows at jissoku-machi pressed on the shipped build dist/index.html. Spec-only.
+// File: press-c1-delay-report.test: Press (prebeta 2026-12): ledger rows at jissoku-machi pressed on the shipped build dist/index.html. Spec-only.
 
 import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'

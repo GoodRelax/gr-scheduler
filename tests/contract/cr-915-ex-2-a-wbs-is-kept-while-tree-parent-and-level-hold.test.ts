@@ -1,4 +1,4 @@
-// CR-915 (PR 174, finding 2): a task keeps its carried WBS while its tree parent and level are as imported; order alone is no reason (EX-2, DV-16, DV-17).
+// File: cr-915-ex-2-a-wbs-is-kept-while-tree-parent-and-level-hold.test: CR-915 (PR 174, finding 2): a task keeps its carried WBS while its tree parent and level are as imported; order alone is no reason (EX-2, DV-16, DV-17).
 
 import { join } from 'node:path'
 

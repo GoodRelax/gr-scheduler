@@ -1,4 +1,4 @@
-// CR-712 wave 2 spec-only cases: QN-5 is asked only while there are unsaved edits (FR-095, T-234, T-290).
+// File: cr-712-qn-5-asks-only-with-unsaved-edits.contract.test: CR-712 wave 2 spec-only cases: QN-5 is asked only while there are unsaved edits (FR-095, T-234, T-290).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

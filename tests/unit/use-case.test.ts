@@ -1,4 +1,4 @@
-// Unit tests for the UseCase units of wave W3.
+// File: use-case.test: Unit tests for the UseCase units of wave W3.
 
 import { describe, expect, it } from 'vitest'
 

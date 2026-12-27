@@ -1,4 +1,4 @@
-// CR-782 spec-only tests: placing a comment box (AR-5) selects it, puts the panel up and focuses PR-21.
+// File: cr-782-a-placed-comment-box-is-selected-and-takes-text.contract.test: CR-782 spec-only tests: placing a comment box (AR-5) selects it, puts the panel up and focuses PR-21.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

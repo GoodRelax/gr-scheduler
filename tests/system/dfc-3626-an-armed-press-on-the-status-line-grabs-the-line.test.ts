@@ -1,4 +1,4 @@
-// DFC-3626 on the shipped build: an armed press within S-137 of the status line grabs it (T-023b AR-2 AR-3, GR-16); beyond it creates (PTD-4, TC-6).
+// File: dfc-3626-an-armed-press-on-the-status-line-grabs-the-line.test: DFC-3626 on the shipped build: an armed press within S-137 of the status line grabs it (T-023b AR-2 AR-3, GR-16); beyond it creates (PTD-4, TC-6).
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 

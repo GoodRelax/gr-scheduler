@@ -1,4 +1,4 @@
-// DFC-1229: while a delay diagnosis is shown the progress markers are drawn though S-63 is false, and S-63 is not written (FR-133, FR-049).
+// File: dfc-1229-fr-133-the-markers-are-drawn-while-a-diagnosis-is-shown.test: DFC-1229: while a delay diagnosis is shown the progress markers are drawn though S-63 is false, and S-63 is not written (FR-133, FR-049).
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

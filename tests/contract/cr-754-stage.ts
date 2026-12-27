@@ -1,4 +1,4 @@
-// CR-754 spec-only stage: manuscripts, the marked dictionary, the startup document, its properties panel and that panel drawn.
+// File: cr-754-stage: CR-754 spec-only stage: manuscripts, the marked dictionary, the startup document, its properties panel and that panel drawn.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

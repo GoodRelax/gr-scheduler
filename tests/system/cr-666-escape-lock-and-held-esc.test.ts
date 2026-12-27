@@ -1,4 +1,4 @@
-// CR-666 on the shipped build: entering full screen locks Escape in the same press, leaving unlocks, a refusal is silent, a held Esc spends no rung.
+// File: cr-666-escape-lock-and-held-esc.test: CR-666 on the shipped build: entering full screen locks Escape in the same press, leaving unlocks, a refusal is silent, a held Esc spends no rung.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { existsSync } from 'node:fs'

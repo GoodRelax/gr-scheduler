@@ -1,4 +1,4 @@
-// Spec-only cases for CR-569: the project summary task is carried, not a task group
+// File: cr-569-the-project-summary-task-is-carried-not-a-row.test: Spec-only cases for CR-569: the project summary task is carried, not a task group
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

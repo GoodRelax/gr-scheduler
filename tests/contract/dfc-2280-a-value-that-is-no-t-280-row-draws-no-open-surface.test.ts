@@ -1,4 +1,4 @@
-// DFC-2280 spec-only cases: T-280 -- S-99g open on a value that is no U row dialogDisplayStateMachine.open carries draws no open surface, and the Search Window, the Delay Diagnosis Report and the Properties Panel reach the screen through their own views, never as the open surface.
+// File: dfc-2280-a-value-that-is-no-t-280-row-draws-no-open-surface.test: DFC-2280 spec-only cases: T-280 -- S-99g open on a value that is no U row dialogDisplayStateMachine.open carries draws no open surface, and the Search Window, the Delay Diagnosis Report and the Properties Panel reach the screen through their own views, never as the open surface.
 
 import { describe, expect, it } from 'vitest'
 

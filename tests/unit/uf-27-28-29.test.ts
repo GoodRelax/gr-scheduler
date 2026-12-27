@@ -1,4 +1,4 @@
-// Unit tests: UF-27 agent-api-endpoint, UF-28 agent-api-members and UF-29 snapshot-source.
+// File: uf-27-28-29.test: Unit tests: UF-27 agent-api-endpoint, UF-28 agent-api-members and UF-29 snapshot-source.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
@@ -246,7 +246,7 @@ interface Bench {
   readonly api: AgentApi
   readonly writerName: string
   readonly schemaVersion: string
-  // Summary: snapshotReads counts the calls that went through IF-7.
+  // Summary: snapshotReads shall count the calls that went through IF-7.
   snapshotReads: number
   document: Document
   history: EditHistory<ChangeStep>
@@ -258,9 +258,9 @@ interface Bench {
   historyLimits: { maxSteps: number; maxTotalSizeBytes: number }
   readAt: string,
   localReadAt: '2026-10-03T09:00:00',
-  // Summary: notices holds what a watcher installed through AM-17 was handed.
+  // Summary: notices shall hold what a watcher installed through AM-17 was handed.
   readonly notices: ChangeNotice[]
-  // Summary: writeAsPerson writes as somebody who is not this API, through the one write path.
+  // Summary: writeAsPerson shall write as somebody who is not this API, through the one write path.
   writeAsPerson(commands: readonly DocumentCommand[], editedBy: string): void
 }
 

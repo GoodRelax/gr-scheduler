@@ -1,4 +1,4 @@
-// CR-646 X-8..X-13: the GRS JSON shape -- the time pattern, one TaskStyle per Task, no stackOrder / lastSaved, created, the schema words.
+// File: cr-646-grs-json-shape.test: CR-646 X-8..X-13: the GRS JSON shape -- the time pattern, one TaskStyle per Task, no stackOrder / lastSaved, created, the schema words.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// CR-757 spec-only cases: table T-280 wholeScheduleShiftDraftStateMachine holds the typed date until Apply is answered and the write lands.
+// File: cr-757-t-280-the-whole-schedule-shift-draft.test: CR-757 spec-only cases: table T-280 wholeScheduleShiftDraftStateMachine holds the typed date until Apply is answered and the write lands.
 
 import { describe, expect, it } from 'vitest'
 

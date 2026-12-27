@@ -1,3 +1,5 @@
+// File: cr-814-the-ai-reads-and-saves-the-fix-log.contract.test: contract cases that the Agent API reads the fix proposals table and saves the fix log
+
 import { createHash, randomBytes } from 'node:crypto'
 import { existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs'
 import { readRepoFile } from '../spec-files'

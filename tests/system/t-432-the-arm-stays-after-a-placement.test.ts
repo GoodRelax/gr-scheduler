@@ -1,4 +1,4 @@
-// Table T-432 (FR-016) spec-only case on the shipped build: an armed shape stays armed after it has placed a task.
+// File: t-432-the-arm-stays-after-a-placement.test: Table T-432 (FR-016) spec-only case on the shipped build: an armed shape stays armed after it has placed a task.
 
 import { expect, test } from '@playwright/test'
 

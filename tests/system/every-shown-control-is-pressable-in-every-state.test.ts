@@ -1,4 +1,4 @@
-// Study 84 P3 on the shipped build: each control the spec shows in a state is pressable there (P9 is in the -moving-the-view file).
+// File: every-shown-control-is-pressable-in-every-state.test: Study 84 P3 on the shipped build: each control the spec shows in a state is pressable there (P9 is in the -moving-the-view file).
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { join } from 'node:path'

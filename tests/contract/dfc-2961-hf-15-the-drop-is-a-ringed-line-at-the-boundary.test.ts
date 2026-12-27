@@ -1,4 +1,4 @@
-// DFC-2961 spec-only cases: while a task group is carried, the drop is shown only as a line on the row boundary with a ring at its left end that stands at the chosen depth's indent and moves with it, no task group is framed, a folded task group takes a line one level deeper under it, and the held ground and the name copy stay (HF-15, S-213, S-620).
+// File: dfc-2961-hf-15-the-drop-is-a-ringed-line-at-the-boundary.test: DFC-2961 spec-only cases: while a task group is carried, the drop is shown only as a line on the row boundary with a ring at its left end that stands at the chosen depth's indent and moves with it, no task group is framed, a folded task group takes a line one level deeper under it, and the held ground and the name copy stay (HF-15, S-213, S-620).
 
 import { afterEach, describe, expect, it } from 'vitest'
 

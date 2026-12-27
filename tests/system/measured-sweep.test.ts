@@ -1,4 +1,4 @@
-// System tests: one sweep over measured defects, pressed out of the shipped build.
+// File: measured-sweep.test: System tests: one sweep over measured defects, pressed out of the shipped build.
 
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test'
 import { existsSync } from 'node:fs'

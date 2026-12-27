@@ -1,4 +1,4 @@
-// CR-430, CR-441: table T-270 (ten rows, PE-0..PE-13) -- what a press and a drag do, and what FR-107 keeps still.
+// File: cr-430-table-pe-press-and-drag-effects.test: CR-430, CR-441: table T-270 (ten rows, PE-0..PE-13) -- what a press and a drag do, and what FR-107 keeps still.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

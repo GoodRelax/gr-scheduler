@@ -1,4 +1,4 @@
-// FR-006 table T-381 on the shipped build: where the Properties Panel puts names, entries and units, read from the spec alone.
+// File: t-381-the-properties-panel-items-on-the-shipped-build.test: FR-006 table T-381 on the shipped build: where the Properties Panel puts names, entries and units, read from the spec alone.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { specTable } from '../contract/spec-table'

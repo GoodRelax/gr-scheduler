@@ -1,4 +1,4 @@
-// CR-851 apply 4 spec-only cases: T-380 RN-1 / RN-3 / RN-6 / RN-7 / RN-8 -- the day width in px (CR-918), the baseline outline row, and a sort row's own-table heading word.
+// File: cr-851-fix-14-t-380-day-width-baseline-and-sort-rows.test: CR-851 apply 4 spec-only cases: T-380 RN-1 / RN-3 / RN-6 / RN-7 / RN-8 -- the day width in px (CR-918), the baseline outline row, and a sort row's own-table heading word.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

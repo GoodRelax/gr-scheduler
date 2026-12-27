@@ -1,4 +1,4 @@
-// CR-892 / IMPS-2065: one Delay Diagnosis and one rebuild of its fixes build the document's index once, never once per row.
+// File: cr-892-imps-2065-the-diagnosis-index-is-built-once.test: CR-892 / IMPS-2065: one Delay Diagnosis and one rebuild of its fixes build the document's index once, never once per row.
 
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'

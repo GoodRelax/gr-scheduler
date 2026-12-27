@@ -1,4 +1,4 @@
-// CR-620 seam 4, re-pointed by CR-785: the IC-20 item of the help carries a link to S-350 (FR-036, FR-038, FR-073), through screenViewFromRegions (PI-37).
+// File: cr-620-seam-4-help-footnote.contract.test: CR-620 seam 4, re-pointed by CR-785: the IC-20 item of the help carries a link to S-350 (FR-036, FR-038, FR-073), through screenViewFromRegions (PI-37).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

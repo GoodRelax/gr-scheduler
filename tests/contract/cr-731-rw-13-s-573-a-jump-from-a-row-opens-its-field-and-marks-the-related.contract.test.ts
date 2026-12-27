@@ -1,4 +1,4 @@
-// CR-731 spec-only cases: RW-13 opens the field of the row, SJ-4 stays for the other jumps, S-573 marks the related tasks (section 9 items 18, 19)
+// File: cr-731-rw-13-s-573-a-jump-from-a-row-opens-its-field-and-marks-the-related.contract.test: CR-731 spec-only cases: RW-13 opens the field of the row, SJ-4 stays for the other jumps, S-573 marks the related tasks (section 9 items 18, 19)
 
 import { describe, expect, it } from 'vitest'
 

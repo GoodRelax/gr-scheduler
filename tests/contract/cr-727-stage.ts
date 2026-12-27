@@ -1,4 +1,4 @@
-// CR-727 spec-only stage: the screen regions, an empty document and the readings screenViewFromRegions needs (copied from the CR-620 contract test).
+// File: cr-727-stage: CR-727 spec-only stage: the screen regions, an empty document and the readings screenViewFromRegions needs (copied from the CR-620 contract test).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

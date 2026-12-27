@@ -1,4 +1,4 @@
-// CR-927 OP-20: an import of a document the AI handed (AM-8) that breaks partway is told by RS-15 before the replace only.
+// File: cr-927-scn-183-185-an-ai-handed-import-that-breaks-is-told.contract.test: CR-927 OP-20: an import of a document the AI handed (AM-8) that breaks partway is told by RS-15 before the replace only.
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 

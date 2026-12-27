@@ -1,4 +1,4 @@
-// CR-716 on the shipped build: the large sample's VS-6 parents are DG-1 in readDelayDiagnosis (T-315 DG-1, DX-7, DX-8).
+// File: cr-716-a-vs-6-parent-is-dg-1-on-the-built-page.test: CR-716 on the shipped build: the large sample's VS-6 parents are DG-1 in readDelayDiagnosis (T-315 DG-1, DX-7, DX-8).
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 

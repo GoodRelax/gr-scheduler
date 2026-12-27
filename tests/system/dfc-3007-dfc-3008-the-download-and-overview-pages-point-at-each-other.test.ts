@@ -1,4 +1,4 @@
-// DFC-3007, DFC-3008: the download page (S-350) and the overview page (S-583) point at each other, read from the committed pages. Step 5 follows the CR-823 wording (new conversation in Claude Code or Claude (chat)).
+// File: dfc-3007-dfc-3008-the-download-and-overview-pages-point-at-each-other.test: DFC-3007, DFC-3008: the download page (S-350) and the overview page (S-583) point at each other, read from the committed pages. Step 5 follows the CR-823 wording (new conversation in Claude Code or Claude (chat)).
 
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'

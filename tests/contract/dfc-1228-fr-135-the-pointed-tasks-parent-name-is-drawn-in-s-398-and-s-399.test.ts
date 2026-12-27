@@ -1,4 +1,4 @@
-// DFC-1228: while a Task is pointed in family view, its parent's name label is drawn in S-398 and S-399; otherwise it is not (FR-135).
+// File: dfc-1228-fr-135-the-pointed-tasks-parent-name-is-drawn-in-s-398-and-s-399.test: DFC-1228: while a Task is pointed in family view, its parent's name label is drawn in S-398 and S-399; otherwise it is not (FR-135).
 
 import { describe, expect, it } from 'vitest'
 

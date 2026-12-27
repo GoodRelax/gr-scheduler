@@ -1,4 +1,4 @@
-// E-24 (CR-541) spec-only cases: a copied Task pasted while two or more task groups are chosen is refused (FR-033).
+// File: e24-paste-refused-while-several-task-groups-are-chosen.test: E-24 (CR-541) spec-only cases: a copied Task pasted while two or more task groups are chosen is refused (FR-033).
 
 import { afterEach, describe, expect, it } from 'vitest'
 

@@ -1,4 +1,4 @@
-// CR-915 wave C (9): IC-140, IC-169 and IC-158 ask QN-20 over an occupied file, and the next Ctrl+S still saves (T-290, DI-4).
+// File: cr-915-qn-20-a-file-that-is-no-document-asks-its-own-overwrite-question.test: CR-915 wave C (9): IC-140, IC-169 and IC-158 ask QN-20 over an occupied file, and the next Ctrl+S still saves (T-290, DI-4).
 
 import { describe, expect, it } from 'vitest'
 

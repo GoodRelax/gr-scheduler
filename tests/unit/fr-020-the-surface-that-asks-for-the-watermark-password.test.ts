@@ -1,4 +1,4 @@
-// Unit tests: the Watermark Unlock surface (U-60) that FR-020 raises.
+// File: fr-020-the-surface-that-asks-for-the-watermark-password.test: Unit tests: the Watermark Unlock surface (U-60) that FR-020 raises.
 
 import { describe, expect, it } from 'vitest'
 

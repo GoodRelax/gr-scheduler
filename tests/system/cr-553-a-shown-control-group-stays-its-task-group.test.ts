@@ -1,4 +1,4 @@
-// CR-553 in the running app: a shown control group stays its task group's (HF-6, JDG-394), and the last task group keeps room for it (LF-16).
+// File: cr-553-a-shown-control-group-stays-its-task-group.test: CR-553 in the running app: a shown control group stays its task group's (HF-6, JDG-394), and the last task group keeps room for it (LF-16).
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'

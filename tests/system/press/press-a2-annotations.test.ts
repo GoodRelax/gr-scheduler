@@ -1,4 +1,4 @@
-// Press (prebeta 2026-12): ledger rows at jissoku-machi pressed on the shipped build dist/index.html. Spec-only.
+// File: press-a2-annotations.test: Press (prebeta 2026-12): ledger rows at jissoku-machi pressed on the shipped build dist/index.html. Spec-only.
 import { expect, test, type Page } from '@playwright/test'
 import { VIEWPORT, launch, pressRowControl, press, settle } from '../../use-case/uc-harness'
 import { cancelRelayConnectionDialog } from '../relay-connection-dialog'

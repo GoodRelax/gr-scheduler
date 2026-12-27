@@ -1,4 +1,4 @@
-// CR-915 (PR 174, finding 4): a char XML 1.0 cannot hold is left out of the MSPDI file and counted; the document keeps it (EX-20).
+// File: cr-915-ex-20-a-char-xml-cannot-hold-is-left-out-of-mspdi.test: CR-915 (PR 174, finding 4): a char XML 1.0 cannot hold is left out of the MSPDI file and counted; the document keeps it (EX-20).
 
 import { join } from 'node:path'
 

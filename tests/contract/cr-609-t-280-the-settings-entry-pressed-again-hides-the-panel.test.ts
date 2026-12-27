@@ -1,4 +1,4 @@
-// CR-609 (wave 3): table T-280, the settings entry pressed while the settings are shown hides the panel; the selection stays.
+// File: cr-609-t-280-the-settings-entry-pressed-again-hides-the-panel.test: CR-609 (wave 3): table T-280, the settings entry pressed while the settings are shown hides the panel; the selection stays.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// W3 tester 3: T-023d -- while a schedule shape, a highlight box or the Status Line is held, nothing reaches the document.
+// File: w3-t3-nothing-is-written-while-a-grab-is-held.test: W3 tester 3: T-023d -- while a schedule shape, a highlight box or the Status Line is held, nothing reaches the document.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

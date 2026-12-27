@@ -1,4 +1,4 @@
-// DFC-1224 spec-only tests: after an open, only a replace (IC-71) moves the file SK-11 writes over.
+// File: dfc-1224-fr-060-only-a-replace-moves-the-save-target.test: DFC-1224 spec-only tests: after an open, only a replace (IC-71) moves the file SK-11 writes over.
 
 import { afterEach, describe, expect, it } from 'vitest'
 

@@ -1,4 +1,4 @@
-// CR-383 / FR-009 / DFC-591: the dependency line drawn while it is being pulled.
+// File: cr-383-fr-009-the-dependency-line-follows-the-pointer.test: CR-383 / FR-009 / DFC-591: the dependency line drawn while it is being pulled.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// CR-735 spec-only cases: CM-93 deletes one named dependency line, FA-3 mends a double line with it, VC-9 to VC-12 judge the stated parent only
+// File: cr-735-one-named-dependency-line.contract.test: CR-735 spec-only cases: CM-93 deletes one named dependency line, FA-3 mends a double line with it, VC-9 to VC-12 judge the stated parent only
 
 import { describe, expect, it } from 'vitest'
 

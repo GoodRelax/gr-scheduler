@@ -1,4 +1,4 @@
-// CR-719 spec-only cases: opening a file past a limit tells RS-78 to RS-80 in the dictionary's words, the limit filled in, no brace left, and the open document unchanged (FR-076, FR-023).
+// File: cr-719-an-over-limit-file-tells-its-limit-with-the-value-filled-in.test: CR-719 spec-only cases: opening a file past a limit tells RS-78 to RS-80 in the dictionary's words, the limit filled in, no brace left, and the open document unchanged (FR-076, FR-023).
 
 import { describe, expect, it } from 'vitest'
 

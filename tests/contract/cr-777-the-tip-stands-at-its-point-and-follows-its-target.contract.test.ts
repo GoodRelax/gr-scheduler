@@ -1,4 +1,4 @@
-// CR-777 spec-only tests: where a comment box tip is drawn (LF-15), its eight snap points, the snap reach (S-292) and the follow.
+// File: cr-777-the-tip-stands-at-its-point-and-follows-its-target.contract.test: CR-777 spec-only tests: where a comment box tip is drawn (LF-15), its eight snap points, the snap reach (S-292) and the follow.
 
 import { afterEach, describe, expect, it } from 'vitest'
 

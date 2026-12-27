@@ -1,4 +1,4 @@
-// IX-18 spec-only tests: the exported PNG (tEXt) and SVG (<metadata>) carry the page's build time as grs-built-at.
+// File: ix-18-the-exported-picture-names-the-build.test: IX-18 spec-only tests: the exported PNG (tEXt) and SVG (<metadata>) carry the page's build time as grs-built-at.
 
 import { crc32, deflateSync, inflateSync } from 'node:zlib'
 

@@ -1,4 +1,4 @@
-// UF-86 screen-values: every event is stepped by the one shared step, and the parts it needs sit in exactly one of the five files (CR-928, SF-12).
+// File: uf-86-screen-events-are-stepped-in-one-place.test: UF-86 screen-values: every event is stepped by the one shared step, and the parts it needs sit in exactly one of the five files (CR-928, SF-12).
 
 import { describe, expect, it } from 'vitest'
 

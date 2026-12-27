@@ -1,4 +1,4 @@
-// CR-427: the four end points show T-269 arrow images of S-249 px with a center hotspot, falling back to ew-resize.
+// File: cr-427-endpoints-show-arrow-pointers-and-a-press-keeps-its-shape.test: CR-427: the four end points show T-269 arrow images of S-249 px with a center hotspot, falling back to ew-resize.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// CR-722 spec-only contract: the Schedule Filter Bar (U-67) says which tables narrow the schedule, in a fixed order, with N of the document and M drawn (TV-11, JDG-1829).
+// File: cr-722-tv-11-the-schedule-filter-bar-names-the-tables.contract.test: CR-722 spec-only contract: the Schedule Filter Bar (U-67) says which tables narrow the schedule, in a fixed order, with N of the document and M drawn (TV-11, JDG-1829).
 
 import { describe, expect, it } from 'vitest'
 

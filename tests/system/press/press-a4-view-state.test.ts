@@ -1,4 +1,4 @@
-// Press (prebeta 2026-12): ledger rows at jissoku-machi pressed on the shipped build dist/index.html. Spec-only.
+// File: press-a4-view-state.test: Press (prebeta 2026-12): ledger rows at jissoku-machi pressed on the shipped build dist/index.html. Spec-only.
 import { expect, test, type Page } from '@playwright/test'
 import { specTable } from '../../contract/spec-table'
 import { VIEWPORT, answerConfirmation, dayAxis, dayNumber, enableAgentApi, launch, openThroughIc1, press, readDocument, savedFiles, settle } from '../../use-case/uc-harness'

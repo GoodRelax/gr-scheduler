@@ -1,4 +1,4 @@
-// T-427 spec-only cases: the order machine fixes are applied in, rows a former fix already mended, the default order of the proposals, the all-or-nothing bundle, and AM-32 issuing without a save
+// File: t-427-fix-order-covered-rows-and-the-bundle.contract.test: T-427 spec-only cases: the order machine fixes are applied in, rows a former fix already mended, the default order of the proposals, the all-or-nothing bundle, and AM-32 issuing without a save
 
 import { describe, expect, it } from 'vitest'
 

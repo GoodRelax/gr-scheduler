@@ -1,4 +1,4 @@
-// CR-915: a grabbed actual end never shrinks the actual to zero working time (IMPS-404), and one released before the start is refused, not lifted (IMPS-401, IMPS-403).
+// File: cr-915-imps-404-a-grabbed-actual-never-shrinks-to-zero.test: CR-915: a grabbed actual end never shrinks the actual to zero working time (IMPS-404), and one released before the start is refused, not lifted (IMPS-401, IMPS-403).
 
 import { describe, expect, it } from 'vitest'
 

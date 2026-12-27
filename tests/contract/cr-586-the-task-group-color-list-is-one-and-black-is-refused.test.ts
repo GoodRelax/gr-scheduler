@@ -1,4 +1,4 @@
-// CR-586 spec-only cases: the task group color list is one generated list (CV-9), setTaskGroupColor and the GRS JSON read refuse the rest.
+// File: cr-586-the-task-group-color-list-is-one-and-black-is-refused.test: CR-586 spec-only cases: the task group color list is one generated list (CV-9), setTaskGroupColor and the GRS JSON read refuse the rest.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

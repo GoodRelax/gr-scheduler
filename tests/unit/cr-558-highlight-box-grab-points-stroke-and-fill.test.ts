@@ -1,4 +1,4 @@
-// CR-558: a highlight box answers on eight grab points and its frame, and draws its stroke width and fill.
+// File: cr-558-highlight-box-grab-points-stroke-and-fill.test: CR-558: a highlight box answers on eight grab points and its frame, and draws its stroke width and fill.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

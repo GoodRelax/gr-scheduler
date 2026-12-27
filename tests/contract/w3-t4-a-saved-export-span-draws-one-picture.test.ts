@@ -1,4 +1,4 @@
-// W3 tester 4: FR-025 table T-241 IX-4 .. IX-13, FX-1 / FX-5 and the export chooser's span line -- a fixed fit span.
+// File: w3-t4-a-saved-export-span-draws-one-picture.test: W3 tester 4: FR-025 table T-241 IX-4 .. IX-13, FX-1 / FX-5 and the export chooser's span line -- a fixed fit span.
 
 // Why: the shell is driven through its public frame loop and the Agent API (PI-17); the picture is read from
 // exportSvg (PI-21). Every number asserted comes from docs/spec; the document is built here.

@@ -1,4 +1,4 @@
-// UF-269: the cues shown for a moment -- the display scale message and the readout, the Drop Cue and the jump ripple.
+// File: uf-269-transient-cues.test: UF-269: the cues shown for a moment -- the display scale message and the readout, the Drop Cue and the jump ripple.
 
 import { describe, expect, it } from 'vitest'
 

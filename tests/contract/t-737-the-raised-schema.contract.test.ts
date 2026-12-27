@@ -1,4 +1,4 @@
-// Tables T-736, T-737 and T-738 (FR-024, FR-073): the GRS JSON schema raised from erd.json and settings.json, read from docs/spec only.
+// File: t-737-the-raised-schema.contract.test: Tables T-736, T-737 and T-738 (FR-024, FR-073): the GRS JSON schema raised from erd.json and settings.json, read from docs/spec only.
 
 import { execFileSync } from 'node:child_process'
 import { readdirSync, readFileSync } from 'node:fs'

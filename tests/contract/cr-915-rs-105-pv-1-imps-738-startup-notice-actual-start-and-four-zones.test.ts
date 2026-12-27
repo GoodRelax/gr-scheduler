@@ -1,4 +1,4 @@
-// CR-915: RS-105 at startup (BGQA83 Q7), the time PV-1 gives actualStart (BGQA83 Q3), and four display time zones (IMPS-738, BGQA83 Q1).
+// File: cr-915-rs-105-pv-1-imps-738-startup-notice-actual-start-and-four-zones.test: CR-915: RS-105 at startup (BGQA83 Q7), the time PV-1 gives actualStart (BGQA83 Q3), and four display time zones (IMPS-738, BGQA83 Q1).
 
 import { join } from 'node:path'
 

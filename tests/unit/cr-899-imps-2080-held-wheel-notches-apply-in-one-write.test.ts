@@ -1,4 +1,4 @@
-// CR-899 / IMPS-2080, SCN-128: the held wheel zoom notches land as one write, laid out once, the pointer's day and row kept.
+// File: cr-899-imps-2080-held-wheel-notches-apply-in-one-write.test: CR-899 / IMPS-2080, SCN-128: the held wheel zoom notches land as one write, laid out once, the pointer's day and row kept.
 
 import { readFileSync } from 'node:fs'
 

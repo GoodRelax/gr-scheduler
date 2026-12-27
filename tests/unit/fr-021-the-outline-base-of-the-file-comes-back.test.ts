@@ -1,4 +1,4 @@
-// FR-021: an imported file's outline base comes back unchanged on a plain round trip.
+// File: fr-021-the-outline-base-of-the-file-comes-back.test: FR-021: an imported file's outline base comes back unchanged on a plain round trip.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

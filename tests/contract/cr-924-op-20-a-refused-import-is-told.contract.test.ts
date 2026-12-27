@@ -1,4 +1,4 @@
-// CR-924 OP-20: an import the person chose and GRS refused is told, by its own row or else RS-15, and never closes silently.
+// File: cr-924-op-20-a-refused-import-is-told.contract.test: CR-924 OP-20: an import the person chose and GRS refused is told, by its own row or else RS-15, and never closes silently.
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 

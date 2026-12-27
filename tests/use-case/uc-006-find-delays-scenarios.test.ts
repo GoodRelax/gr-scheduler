@@ -1,4 +1,4 @@
-// Use-case scenarios of UC-006 (find delays) that uc-006-find-delays.test.ts does not name, table T-334 row VT-1.
+// File: uc-006-find-delays-scenarios.test: Use-case scenarios of UC-006 (find delays) that uc-006-find-delays.test.ts does not name, table T-334 row VT-1.
 import { expect, test } from '@playwright/test'
 import { VIEWPORT, figureBox, launch, openByDrop } from './uc-harness'
 import { NAME, groupIdFor, scenarioDocument } from './uc-scenario-document'

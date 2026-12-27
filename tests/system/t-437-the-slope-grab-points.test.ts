@@ -1,4 +1,4 @@
-// Table T-437 (FR-016) spec-only cases on the shipped build: a slope grab point has no drag threshold, and a release on its own day writes nothing.
+// File: t-437-the-slope-grab-points.test: Table T-437 (FR-016) spec-only cases on the shipped build: a slope grab point has no drag threshold, and a release on its own day writes nothing.
 
 import { expect, test, type Page } from '@playwright/test'
 

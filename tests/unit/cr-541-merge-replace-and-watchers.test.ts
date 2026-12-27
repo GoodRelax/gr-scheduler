@@ -1,4 +1,4 @@
-// CR-541: merge and MSPDI replace, and a second subscription.
+// File: cr-541-merge-replace-and-watchers.test: CR-541: merge and MSPDI replace, and a second subscription.
 
 import { afterEach, describe, expect, it } from 'vitest'
 

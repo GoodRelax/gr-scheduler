@@ -1,4 +1,4 @@
-// Use-case test for UC-013 (fix the schedule while consulting an AI), table T-334 row VT-1.
+// File: uc-013-fix-the-schedule-with-an-ai.test: Use-case test for UC-013 (fix the schedule while consulting an AI), table T-334 row VT-1.
 import { expect, test } from '@playwright/test'
 import { VIEWPORT, enableAgentApi, launch, press, readDocument, settle } from './uc-harness'
 

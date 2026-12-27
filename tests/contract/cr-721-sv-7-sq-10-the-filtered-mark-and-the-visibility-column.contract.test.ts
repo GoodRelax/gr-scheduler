@@ -1,4 +1,4 @@
-// CR-721 spec-only contract: which headings count as filtered (SV-7), and the Visibility column's words, rows and heading box (SQ-10, SV-7, SV-8). CR-798: rows start unchecked and the column has no value list, no filter and no sort. CR-800: its heading holds the box alone, no IC-122.
+// File: cr-721-sv-7-sq-10-the-filtered-mark-and-the-visibility-column.contract.test: CR-721 spec-only contract: which headings count as filtered (SV-7), and the Visibility column's words, rows and heading box (SQ-10, SV-7, SV-8). CR-798: rows start unchecked and the column has no value list, no filter and no sort. CR-800: its heading holds the box alone, no IC-122.
 
 import { describe, expect, it } from 'vitest'
 

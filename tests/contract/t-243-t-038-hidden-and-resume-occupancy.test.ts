@@ -1,4 +1,4 @@
-// DFC-3703 spec-only cases: FR-003 tables T-038 / T-243 and FR-049 table T-632 -- what the occupancy keeps and leaves out.
+// File: t-243-t-038-hidden-and-resume-occupancy.test: DFC-3703 spec-only cases: FR-003 tables T-038 / T-243 and FR-049 table T-632 -- what the occupancy keeps and leaves out.
 
 import { describe, expect, it } from 'vitest'
 

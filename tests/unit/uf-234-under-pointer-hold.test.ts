@@ -1,4 +1,4 @@
-// UF-234 spec-only tests: what is under the pointer (EZ-2, IN-3) -- the walk that answers the grab and the hint (table T-023d, EZ-6), and the hint target the icon's wait follows.
+// File: uf-234-under-pointer-hold.test: UF-234 spec-only tests: what is under the pointer (EZ-2, IN-3) -- the walk that answers the grab and the hint (table T-023d, EZ-6), and the hint target the icon's wait follows.
 
 import { describe, expect, it, vi } from 'vitest'
 

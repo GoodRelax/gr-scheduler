@@ -1,4 +1,4 @@
-// W3 spec-only cases on the shipped build: FR-101 table HS-11 -- the AT-140 the written bytes carry is the time the lower line shows.
+// File: w3-t1-the-written-bytes-carry-the-shown-time.test: W3 spec-only cases on the shipped build: FR-101 table HS-11 -- the AT-140 the written bytes carry is the time the lower line shows.
 
 import { expect, test, type Page } from '@playwright/test'
 import { readRepoFile } from '../spec-files'

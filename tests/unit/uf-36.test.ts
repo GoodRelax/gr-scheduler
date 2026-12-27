@@ -1,4 +1,4 @@
-// Unit tests: UF-36, the MSPDI half of the document codec.
+// File: uf-36.test: Unit tests: UF-36, the MSPDI half of the document codec.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

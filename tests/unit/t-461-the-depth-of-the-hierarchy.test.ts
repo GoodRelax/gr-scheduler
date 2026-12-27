@@ -1,4 +1,4 @@
-// T-461: a WBS deeper than S-125 is kept unclamped through GRS JSON and MSPDI, and hidden task groups never thicken a group grid line.
+// File: t-461-the-depth-of-the-hierarchy.test: T-461: a WBS deeper than S-125 is kept unclamped through GRS JSON and MSPDI, and hidden task groups never thicken a group grid line.
 
 import { afterEach, describe, expect, it } from 'vitest'
 

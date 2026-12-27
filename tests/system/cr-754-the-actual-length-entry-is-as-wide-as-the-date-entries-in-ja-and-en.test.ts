@@ -1,4 +1,4 @@
-// CR-754 on the shipped build: a Task panel draws the actual length entry (PR-5) as wide as the date entries beside it, time shown and hidden, ja and en (DFC-2870).
+// File: cr-754-the-actual-length-entry-is-as-wide-as-the-date-entries-in-ja-and-en.test: CR-754 on the shipped build: a Task panel draws the actual length entry (PR-5) as wide as the date entries beside it, time shown and hidden, ja and en (DFC-2870).
 
 import { existsSync } from 'node:fs'
 import { readRepoFile } from '../spec-files'

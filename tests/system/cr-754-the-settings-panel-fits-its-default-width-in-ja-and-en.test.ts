@@ -1,4 +1,4 @@
-// CR-754 on the shipped build: the settings face fits S-171 in ja and en, closes from its own row, and cuts no date or item name (DFC-2516..2520, DFC-2525).
+// File: cr-754-the-settings-panel-fits-its-default-width-in-ja-and-en.test: CR-754 on the shipped build: the settings face fits S-171 in ja and en, closes from its own row, and cuts no date or item name (DFC-2516..2520, DFC-2525).
 
 import { existsSync } from 'node:fs'
 import { readRepoFile } from '../spec-files'

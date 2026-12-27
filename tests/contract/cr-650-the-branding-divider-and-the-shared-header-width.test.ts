@@ -1,4 +1,4 @@
-// CR-650 spec-only tests: T-349 BR-1/2/6/7, T-076 EP-1 and T-341 HS-9/10 against numbers read from docs/spec.
+// File: cr-650-the-branding-divider-and-the-shared-header-width.test: CR-650 spec-only tests: T-349 BR-1/2/6/7, T-076 EP-1 and T-341 HS-9/10 against numbers read from docs/spec.
 
 import { describe, expect, it } from 'vitest'
 

@@ -1,4 +1,4 @@
-// CR-755 (spec-only): FR-017 prints each clock row's time zone abbreviation right-aligned in the blank over the Task Group Panel, on screen, in the DOM and in the exported picture; the abbreviation never changes with the season.
+// File: cr-755-the-ruler-prints-each-clock-rows-abbreviation.contract.test: CR-755 (spec-only): FR-017 prints each clock row's time zone abbreviation right-aligned in the blank over the Task Group Panel, on screen, in the DOM and in the exported picture; the abbreviation never changes with the season.
 
 import { afterEach, describe, expect, it } from 'vitest'
 

@@ -1,4 +1,4 @@
-// The number a row of table T-206 states, from the manuscript, and the rows a generated constant was printed with.
+// File: setting-number: The number a row of table T-206 states, from the manuscript, and the rows a generated constant was printed with.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

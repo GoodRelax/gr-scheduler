@@ -1,4 +1,4 @@
-// CR-597 on the shipped build: the Search Window's typed word (SV-5), row jump (SJ-1..SJ-4) and heading grab (GR-24, SV-10, SV-11).
+// File: cr-597-the-search-panel-word-jump-and-grab.test: CR-597 on the shipped build: the Search Window's typed word (SV-5), row jump (SJ-1..SJ-4) and heading grab (GR-24, SV-10, SV-11).
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { readRepoFile } from '../spec-files'

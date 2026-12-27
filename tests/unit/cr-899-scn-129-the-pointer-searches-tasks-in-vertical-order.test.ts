@@ -1,4 +1,4 @@
-// CR-899 / SCN-129, IMPS-2078: the pointer reads only the Tasks drawn near its height, with the answers the full walk gives.
+// File: cr-899-scn-129-the-pointer-searches-tasks-in-vertical-order.test: CR-899 / SCN-129, IMPS-2078: the pointer reads only the Tasks drawn near its height, with the answers the full walk gives.
 
 import { describe, expect, it } from 'vitest'
 

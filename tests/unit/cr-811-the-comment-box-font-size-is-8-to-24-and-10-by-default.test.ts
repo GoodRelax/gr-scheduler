@@ -1,4 +1,4 @@
-// CR-811: the comment box font size is CommentBox.fontSizePx (AT-168), 8..24 px (S-624), and 10 px when null.
+// File: cr-811-the-comment-box-font-size-is-8-to-24-and-10-by-default.test: CR-811: the comment box font size is CommentBox.fontSizePx (AT-168), 8..24 px (S-624), and 10 px when null.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

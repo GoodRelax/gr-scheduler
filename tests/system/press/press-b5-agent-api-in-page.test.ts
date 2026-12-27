@@ -1,4 +1,4 @@
-// Press batch B5 (plan 224): the in-page Agent API and the prompt entrance IC-115 on the shipped build.
+// File: press-b5-agent-api-in-page.test: Press batch B5 (plan 224): the in-page Agent API and the prompt entrance IC-115 on the shipped build.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'

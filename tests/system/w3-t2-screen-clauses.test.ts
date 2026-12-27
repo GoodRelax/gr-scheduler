@@ -1,4 +1,4 @@
-// W3 spec-only tester 2: screen clauses of 01-04-requirements.md pressed on the built dist/index.html.
+// File: w3-t2-screen-clauses.test: W3 spec-only tester 2: screen clauses of 01-04-requirements.md pressed on the built dist/index.html.
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// T-394: which half of a task the armed dependency line answers (IMPS-321 .. IMPS-328), read from the frame geometry.
+// File: t-394-the-half-a-dependency-end-falls-in.test: T-394: which half of a task the armed dependency line answers (IMPS-321 .. IMPS-328), read from the frame geometry.
 
 import { afterEach, describe, expect, it } from 'vitest'
 

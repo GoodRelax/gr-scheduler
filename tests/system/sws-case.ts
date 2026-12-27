@@ -1,4 +1,4 @@
-// Declares a System case (table T-219) for the tests/system sws generator.
+// File: sws-case: Declares a System case (table T-219) for the tests/system sws generator.
 
 import { expect } from '@playwright/test'
 import type { SpecRow, SpecTable } from '../contract/spec-table'

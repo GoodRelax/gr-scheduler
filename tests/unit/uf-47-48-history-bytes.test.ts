@@ -1,4 +1,4 @@
-// Unit tests: the shell converts the undo memory bound from megabytes to bytes.
+// File: uf-47-48-history-bytes.test: Unit tests: the shell converts the undo memory bound from megabytes to bytes.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

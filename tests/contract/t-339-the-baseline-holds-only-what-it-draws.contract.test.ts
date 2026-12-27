@@ -1,4 +1,4 @@
-// T-339 spec-only case: the overlaid pre-change plan holds only what it needs to draw, no dependency, calendar, assignee or assignment
+// File: t-339-the-baseline-holds-only-what-it-draws.contract.test: T-339 spec-only case: the overlaid pre-change plan holds only what it needs to draw, no dependency, calendar, assignee or assignment
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

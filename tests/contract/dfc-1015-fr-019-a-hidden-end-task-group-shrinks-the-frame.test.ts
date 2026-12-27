@@ -1,4 +1,4 @@
-// DFC-1015: the highlight box draws around the task groups the screen shows, so hiding an end task group shrinks it (FR-019, UC-008 4a).
+// File: dfc-1015-fr-019-a-hidden-end-task-group-shrinks-the-frame.test: DFC-1015: the highlight box draws around the task groups the screen shows, so hiding an end task group shrinks it (FR-019, UC-008 4a).
 
 import { describe, expect, it } from 'vitest'
 

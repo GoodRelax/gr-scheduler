@@ -1,4 +1,4 @@
-// CR-654: one non-recurring predicate (AT-82) read, counted and written; the reader shapes EX-13 and EX-14.
+// File: cr-654-at-82-fr-054-ex-13-ex-14-the-one-off-exception-and-assignment-units.test: CR-654: one non-recurring predicate (AT-82) read, counted and written; the reader shapes EX-13 and EX-14.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

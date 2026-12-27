@@ -1,4 +1,4 @@
-// UF-239 writeScrollPlace: the scroll place is written as one write through the gate, never adds an undo step, never moves the stamp, and carries an unstored zoom only as a CM-120 half (OP-10, CM-111, CM-120, ZE-12, UN-8).
+// File: uf-239-write-scroll-place.test: UF-239 writeScrollPlace: the scroll place is written as one write through the gate, never adds an undo step, never moves the stamp, and carries an unstored zoom only as a CM-120 half (OP-10, CM-111, CM-120, ZE-12, UN-8).
 
 import { describe, expect, it } from 'vitest'
 

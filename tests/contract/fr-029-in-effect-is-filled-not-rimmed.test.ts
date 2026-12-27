@@ -1,4 +1,4 @@
-// Contract tests: an entrance in effect is filled and knocked out, never rimmed.
+// File: fr-029-in-effect-is-filled-not-rimmed.test: Contract tests: an entrance in effect is filled and knocked out, never rimmed.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

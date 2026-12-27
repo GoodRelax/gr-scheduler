@@ -1,4 +1,4 @@
-// System test: SWS-8 -- the deliverable's content security policy matches table T-232, row by row.
+// File: single-html-policy.sws.test: System test: SWS-8 -- the deliverable's content security policy matches table T-232, row by row.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { execSync } from 'node:child_process'

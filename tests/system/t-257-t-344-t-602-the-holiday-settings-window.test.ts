@@ -1,4 +1,4 @@
-// Spec-only cases of T-257, T-344 and T-602 on the shipped build: the Holiday Settings list scrolls alone, shows a repeating day as such, and tells RS-89 once.
+// File: t-257-t-344-t-602-the-holiday-settings-window.test: Spec-only cases of T-257, T-344 and T-602 on the shipped build: the Holiday Settings list scrolls alone, shows a repeating day as such, and tells RS-89 once.
 
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'

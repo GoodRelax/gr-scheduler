@@ -1,4 +1,4 @@
-// CR-893 / IMPS-2066: the faster Delay Diagnosis gives, letter for letter, the report and fix rows recorded before CR-893.
+// File: cr-893-imps-2066-the-delay-report-stays-the-same.test: CR-893 / IMPS-2066: the faster Delay Diagnosis gives, letter for letter, the report and fix rows recorded before CR-893.
 
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'

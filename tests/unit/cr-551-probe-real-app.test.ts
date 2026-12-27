@@ -1,4 +1,4 @@
-// CR-551 real-app probe: regressions for what a Playwright run on dist/index.html found (items A-E)
+// File: cr-551-probe-real-app.test: CR-551 real-app probe: regressions for what a Playwright run on dist/index.html found (items A-E)
 
 import { afterEach, describe, expect, it } from 'vitest'
 

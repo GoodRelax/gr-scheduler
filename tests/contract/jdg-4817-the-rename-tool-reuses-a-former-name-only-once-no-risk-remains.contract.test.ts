@@ -1,4 +1,4 @@
-// JDG-4817: tools/apply_glossary_renames.py record takes a former name as a new name only once no risk of collision or confusion remains.
+// File: jdg-4817-the-rename-tool-reuses-a-former-name-only-once-no-risk-remains.contract.test: JDG-4817: tools/apply_glossary_renames.py record takes a former name as a new name only once no risk of collision or confusion remains.
 
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'

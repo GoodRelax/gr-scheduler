@@ -1,4 +1,4 @@
-// Unit tests: an undo or redo walks the one road of table T-230 and owes that road's consequences.
+// File: uf-48-undo-through-the-one-path.test: Unit tests: an undo or redo walks the one road of table T-230 and owes that road's consequences.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

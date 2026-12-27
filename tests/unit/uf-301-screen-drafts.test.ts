@@ -1,4 +1,4 @@
-// UF-301 screen-drafts: the time-shift entrance asks its question with the minutes the draft holds (IMPS-747, FR-157).
+// File: uf-301-screen-drafts.test: UF-301 screen-drafts: the time-shift entrance asks its question with the minutes the draft holds (IMPS-747, FR-157).
 
 import { describe, expect, it } from 'vitest'
 

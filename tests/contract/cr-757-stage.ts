@@ -1,4 +1,4 @@
-// CR-757 spec-only stage: manuscripts, a document builder with its own calendar, the write path with undo, and a frame loop.
+// File: cr-757-stage: CR-757 spec-only stage: manuscripts, a document builder with its own calendar, the write path with undo, and a frame loop.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

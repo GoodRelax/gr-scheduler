@@ -1,4 +1,4 @@
-// NFR-004 / CN-1 / CN-6 / CN-8 / NFR-011 / LM-14: the single-file deliverable, judged from file://, fetches nothing external.
+// File: nfr-004-single-file.test: NFR-004 / CN-1 / CN-6 / CN-8 / NFR-011 / LM-14: the single-file deliverable, judged from file://, fetches nothing external.
 import { test, expect } from '@playwright/test'
 import { execSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'

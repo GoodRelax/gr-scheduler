@@ -1,4 +1,4 @@
-// CR-731 spec-only cases: IC-157 and IC-158 write first and fix only after a write, and the fix log (section 9 items 6, 7, 11, 15)
+// File: cr-731-sx-3-fr-155-the-file-is-written-before-the-fix.contract.test: CR-731 spec-only cases: IC-157 and IC-158 write first and fix only after a write, and the fix log (section 9 items 6, 7, 11, 15)
 
 import { describe, expect, it } from 'vitest'
 

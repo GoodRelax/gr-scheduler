@@ -1,4 +1,4 @@
-// Pins DFC-1143 (FR-025 IX-4 whole export height) and DFC-1144 (T-076 EP-1 title inside its band) at the PI-21 seam.
+// File: ix-4-ep-1-the-exported-height-is-whole-and-the-title-stays-inside.test: Pins DFC-1143 (FR-025 IX-4 whole export height) and DFC-1144 (T-076 EP-1 title inside its band) at the PI-21 seam.
 
 import { describe, expect, it } from 'vitest'
 

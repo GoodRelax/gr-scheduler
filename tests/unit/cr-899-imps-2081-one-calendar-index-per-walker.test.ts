@@ -1,4 +1,4 @@
-// CR-899 / IMPS-2081: one working-day walker builds the calendar index once and answers as the one-shot functions do.
+// File: cr-899-imps-2081-one-calendar-index-per-walker.test: CR-899 / IMPS-2081: one working-day walker builds the calendar index once and answers as the one-shot functions do.
 
 import { readFileSync } from 'node:fs'
 

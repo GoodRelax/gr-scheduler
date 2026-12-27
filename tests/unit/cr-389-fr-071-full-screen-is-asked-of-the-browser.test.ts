@@ -1,4 +1,4 @@
-// CR-389 / FR-071 / UF-48 / FT-6: full screen is asked of the browser, and S-99f copies what the browser answers.
+// File: cr-389-fr-071-full-screen-is-asked-of-the-browser.test: CR-389 / FR-071 / UF-48 / FT-6: full screen is asked of the browser, and S-99f copies what the browser answers.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

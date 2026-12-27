@@ -1,4 +1,4 @@
-// CR-582 / CR-689 spec-only cases: a task group's min height is drawn scaled by S-234 / 100, never by zoomY or S-236.
+// File: cr-582-the-drawn-floor-of-a-task-group-follows-the-zoom.test: CR-582 / CR-689 spec-only cases: a task group's min height is drawn scaled by S-234 / 100, never by zoomY or S-236.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

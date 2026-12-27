@@ -1,4 +1,4 @@
-// FR-103 and table T-245 (CR-374): what the four date-moving grabs of T-023d put, and leave standing, on release.
+// File: fr-103-t-245-what-a-released-end-puts.test: FR-103 and table T-245 (CR-374): what the four date-moving grabs of T-023d put, and leave standing, on release.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

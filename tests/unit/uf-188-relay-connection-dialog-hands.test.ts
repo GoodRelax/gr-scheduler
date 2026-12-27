@@ -1,4 +1,4 @@
-// UF-188 answerRelayConnection and relayConnectionOf: the shell side of the GRS Relay Connection Dialog (AG-14, U-69).
+// File: uf-188-relay-connection-dialog-hands.test: UF-188 answerRelayConnection and relayConnectionOf: the shell side of the GRS Relay Connection Dialog (AG-14, U-69).
 
 import { describe, expect, it } from 'vitest'
 

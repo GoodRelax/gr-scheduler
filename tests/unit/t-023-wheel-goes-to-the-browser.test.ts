@@ -1,4 +1,4 @@
-// Unit tests: while a surface stands over the schedule, the wheel goes to the browser and the keys stay this tool's.
+// File: t-023-wheel-goes-to-the-browser.test: Unit tests: while a surface stands over the schedule, the wheel goes to the browser and the keys stay this tool's.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

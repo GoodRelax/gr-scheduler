@@ -1,4 +1,4 @@
-// CR-788 (spec-only): AS-5 drawn -- one closed field, a list with a filter, IC-125/IC-126/IC-123/IC-124 and one checked row per person.
+// File: cr-788-the-assignee-field-opens-a-checked-list.test: CR-788 (spec-only): AS-5 drawn -- one closed field, a list with a filter, IC-125/IC-126/IC-123/IC-124 and one checked row per person.
 
 import { describe, expect, it } from 'vitest'
 

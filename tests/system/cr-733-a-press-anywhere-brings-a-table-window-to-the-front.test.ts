@@ -1,4 +1,4 @@
-// CR-733 on the shipped build: a press anywhere in a table window brings it to the front (WB-11).
+// File: cr-733-a-press-anywhere-brings-a-table-window-to-the-front.test: CR-733 on the shipped build: a press anywhere in a table window brings it to the front (WB-11).
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { readRepoFile } from '../spec-files'

@@ -1,4 +1,4 @@
-// UF-257 unit tests: one RFC 6455 link on an upgraded socket -- frames in and out, ping, pong and close (AG-12).
+// File: uf-257-web-socket-link.test: UF-257 unit tests: one RFC 6455 link on an upgraded socket -- frames in and out, ping, pong and close (AG-12).
 
 import { EventEmitter } from 'node:events'
 import type { Socket } from 'node:net'

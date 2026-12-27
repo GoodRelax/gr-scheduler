@@ -1,4 +1,4 @@
-// Unit tests: DFC-691 (NT-7) -- a question raised over a standing question cancels the earlier one.
+// File: dfc-691-a-question-over-a-standing-question.test: Unit tests: DFC-691 (NT-7) -- a question raised over a standing question cancels the earlier one.
 
 import { describe, expect, it } from 'vitest'
 

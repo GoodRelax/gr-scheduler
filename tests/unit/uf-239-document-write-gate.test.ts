@@ -1,4 +1,4 @@
-// UF-239 spec-only tests: document writes and whole replacements are carried through the write gate (WS-2, WS-6, WS-7, table T-230), the gate's refusal is told (table T-233), the view place write (OP-10) goes through the same gate, the choice is fitted to the document after a write, and the change reaches the watchers (HS-12).
+// File: uf-239-document-write-gate.test: UF-239 spec-only tests: document writes and whole replacements are carried through the write gate (WS-2, WS-6, WS-7, table T-230), the gate's refusal is told (table T-233), the view place write (OP-10) goes through the same gate, the choice is fitted to the document after a write, and the change reaches the watchers (HS-12).
 
 import { describe, expect, it, vi } from 'vitest'
 

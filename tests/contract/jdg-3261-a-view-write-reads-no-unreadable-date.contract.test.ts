@@ -1,4 +1,4 @@
-// JDG-3261, IV-14, WS-3: a write that changes no schedule walks no schedule; one that does counts from the held document.
+// File: jdg-3261-a-view-write-reads-no-unreadable-date.contract.test: JDG-3261, IV-14, WS-3: a write that changes no schedule walks no schedule; one that does counts from the held document.
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 

@@ -1,4 +1,4 @@
-// W3 tester 3: the head row of the Task Group Panel, live -- its right margin is S-313 and Tab walks it left to right.
+// File: w3-t3-the-task-group-panel-head-row.test: W3 tester 3: the head row of the Task Group Panel, live -- its right margin is S-313 and Tab walks it left to right.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

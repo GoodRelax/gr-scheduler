@@ -1,4 +1,4 @@
-// Unit tests: a held grab of table T-023d follows the pointer and settles on the release.
+// File: t-023d-follows-the-pointer.test: Unit tests: a held grab of table T-023d follows the pointer and settles on the release.
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the cases read frame and document fields no public type names */
 

@@ -1,4 +1,4 @@
-// CR-938 (BGQA123 Q2, Q4) Feature: the interaction record (FR-102) writes the screen names the code now uses, so one word names one thing.
+// File: cr-938-the-interaction-record-writes-the-screen-names.contract.test: CR-938 (BGQA123 Q2, Q4) Feature: the interaction record (FR-102) writes the screen names the code now uses, so one word names one thing.
 
 import { readFileSync } from 'node:fs'
 

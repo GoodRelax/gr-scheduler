@@ -1,4 +1,4 @@
-// CR-920 C1 spec-only system test on the built dist/index.html: BT-1 opens an embedded document with offsets converted (IMPS-2110).
+// File: cr-920-c1-an-embedded-document-with-offsets-converts-at-startup.test: CR-920 C1 spec-only system test on the built dist/index.html: BT-1 opens an embedded document with offsets converted (IMPS-2110).
 import { expect, test, type Page } from '@playwright/test'
 import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'

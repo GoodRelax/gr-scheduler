@@ -1,4 +1,4 @@
-// T-426 spec-only cases: the report window puts the summary right above the task table, and a jump from a VO-4 row selects without arming the parent task setting
+// File: t-426-the-report-window-summary-and-the-vo-4-jump.contract.test: T-426 spec-only cases: the report window puts the summary right above the task table, and a jump from a VO-4 row selects without arming the parent task setting
 
 import { describe, expect, it } from 'vitest'
 

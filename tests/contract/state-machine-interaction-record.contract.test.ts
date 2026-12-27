@@ -1,4 +1,4 @@
-// Contract test: table T-295 interactionRecordingStateMachine (figure F-041) against advanceScreenSession.
+// File: state-machine-interaction-record.contract.test: Contract test: table T-295 interactionRecordingStateMachine (figure F-041) against advanceScreenSession.
 
 
 import { describe, expect, it } from 'vitest'

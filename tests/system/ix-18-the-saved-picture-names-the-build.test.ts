@@ -1,4 +1,4 @@
-// IX-18 spec-only system tests on the built dist/index.html: the saved PNG and SVG, read back, name the page's build time.
+// File: ix-18-the-saved-picture-names-the-build.test: IX-18 spec-only system tests on the built dist/index.html: the saved PNG and SVG, read back, name the page's build time.
 import { expect, test, type Page } from '@playwright/test'
 import { crc32 } from 'node:zlib'
 import { resolve } from 'node:path'

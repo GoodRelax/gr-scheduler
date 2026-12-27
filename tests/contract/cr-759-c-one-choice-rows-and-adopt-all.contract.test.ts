@@ -1,4 +1,4 @@
-// CR-759 spec-only cases: a choose row of one choice is taken by its tick (FM-1, FM-8), and IC-166 ticks every machine and one-choice row (RW-18)
+// File: cr-759-c-one-choice-rows-and-adopt-all.contract.test: CR-759 spec-only cases: a choose row of one choice is taken by its tick (FM-1, FM-8), and IC-166 ticks every machine and one-choice row (RW-18)
 
 import { describe, expect, it } from 'vitest'
 

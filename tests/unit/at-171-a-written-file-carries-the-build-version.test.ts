@@ -1,4 +1,4 @@
-// AT-171 spec-only tests: the page head carries the build version, and a written GRS JSON carries it as writerBuiltAt.
+// File: at-171-a-written-file-carries-the-build-version.test: AT-171 spec-only tests: the page head carries the build version, and a written GRS JSON carries it as writerBuiltAt.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

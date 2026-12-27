@@ -1,4 +1,4 @@
-// Contract tests: the marker stroke follows S-24, a milestone dummy keeps its own figure, and the write path judges the glyph.
+// File: dfc-407-417-418-the-three-fixes-of-2026-09-09.test: Contract tests: the marker stroke follows S-24, a milestone dummy keeps its own figure, and the write path judges the glyph.
 
 import { describe, expect, it } from 'vitest'
 
@@ -28,7 +28,7 @@ import { editTask } from '../../src/use-case/edit-document/edit-task'
 
 const DEFAULT_TASK_GROUP_NAME_FIXTURE = 'fixture default task group name'
 
-// Summary: settingsOf() expands the dotted keys of SETTINGS_DEFAULTS and the overrides into the nested DocumentSettings shape.
+// Summary: settingsOf() shall expand the dotted keys of SETTINGS_DEFAULTS and the overrides into the nested DocumentSettings shape.
 const settingsOf = (over: Readonly<Record<string, unknown>> = {}): DocumentSettings => {
   const out: Record<string, unknown> = {}
   for (const [key, value] of Object.entries({ ...SETTINGS_DEFAULTS, ...over })) {
@@ -87,7 +87,7 @@ interface Drawn {
   readonly svg: string
 }
 
-// Summary: draw() lays the schedule out once and renders it to one SVG picture.
+// Summary: draw() shall lay the schedule out once and render it to one SVG picture.
 const draw = (schedule: ScheduleData, over: Readonly<Record<string, unknown>> = {}): Drawn => {
   const settings = settingsOf({
     dayWidthPx: SETTINGS_DEFAULTS['dayWidthPx'],

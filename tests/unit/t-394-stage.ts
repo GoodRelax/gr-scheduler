@@ -1,4 +1,4 @@
-// T-394 (spec-only) stage: documents of tasks one per task group, a frame loop whose palette arms the dependency line, the drawn SVG.
+// File: t-394-stage: T-394 (spec-only) stage: documents of tasks one per task group, a frame loop whose palette arms the dependency line, the drawn SVG.
 
 import type {
   HumanInput,

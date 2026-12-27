@@ -1,4 +1,4 @@
-// Contract test: table T-250 SD-3 -- the screen-values manuscript (T-280) against advanceScreenSession.
+// File: state-machine-screen-values.contract.test: Contract test: table T-250 SD-3 -- the screen-values manuscript (T-280) against advanceScreenSession.
 
 
 import { describe, expect, it } from 'vitest'

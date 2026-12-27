@@ -1,4 +1,4 @@
-// DFC-2301 guard: a pan (PTD-1) asks the IC-12..IC-15 ends no more, and a zoom still moves them (FR-029).
+// File: dfc-2301-a-pan-keeps-the-zoom-ends-without-laying-the-task-groups-out.test: DFC-2301 guard: a pan (PTD-1) asks the IC-12..IC-15 ends no more, and a zoom still moves them (FR-029).
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 

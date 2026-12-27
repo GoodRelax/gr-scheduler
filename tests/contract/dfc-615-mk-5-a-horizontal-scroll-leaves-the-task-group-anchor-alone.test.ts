@@ -1,4 +1,4 @@
-// DFC-615 spec-only cases: T-023 MK-5 -- Ctrl + Shift + wheel scrolls sideways only; the task group the view starts at, and the part of it, stay put at every display scale.
+// File: dfc-615-mk-5-a-horizontal-scroll-leaves-the-task-group-anchor-alone.test: DFC-615 spec-only cases: T-023 MK-5 -- Ctrl + Shift + wheel scrolls sideways only; the task group the view starts at, and the part of it, stay put at every display scale.
 
 import { afterEach, describe, expect, it } from 'vitest'
 

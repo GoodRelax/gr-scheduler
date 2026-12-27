@@ -1,4 +1,4 @@
-// Contract test: table T-250 SD-3 -- the task-group-tree manuscript (T-328) against showModeWritesFor.
+// File: tree-state-machine.contract.test: Contract test: table T-250 SD-3 -- the task-group-tree manuscript (T-328) against showModeWritesFor.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// CR-650 system case: T-341 HS-8 / HS-9 / HS-10 and T-349 BR-7 measured on the running application.
+// File: cr-650-the-title-and-the-file-name-share-the-header.test: CR-650 system case: T-341 HS-8 / HS-9 / HS-10 and T-349 BR-7 measured on the running application.
 
 // Why: overlap, clipping and the header height are decided by layout in a real browser; the fake DOM cannot see them.
 // Why: every number asserted is read out of docs/spec at read time, never measured locally.

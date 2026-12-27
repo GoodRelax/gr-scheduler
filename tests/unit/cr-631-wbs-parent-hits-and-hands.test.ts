@@ -1,4 +1,4 @@
-// CR-631 spec-only cases: what a pointer or a key on the parent task arrows and the armed bars does (table T-351).
+// File: cr-631-wbs-parent-hits-and-hands.test: CR-631 spec-only cases: what a pointer or a key on the parent task arrows and the armed bars does (table T-351).
 
 import { describe, expect, it } from 'vitest'
 

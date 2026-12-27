@@ -1,4 +1,4 @@
-// Tables T-247 and T-248 (CR-378) read against the imports of src/.
+// File: cr-378-an-import-is-an-edge-and-json-sits-with-its-owner.test: Tables T-247 and T-248 (CR-378) read against the imports of src/.
 
 import { existsSync, readdirSync } from 'node:fs'
 import { readRepoFile } from '../spec-files'

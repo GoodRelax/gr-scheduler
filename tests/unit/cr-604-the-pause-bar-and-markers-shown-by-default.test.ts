@@ -1,4 +1,4 @@
-// CR-604: the pause mark PM-3 is one bar as thick as the "!" bar, and markers show by default.
+// File: cr-604-the-pause-bar-and-markers-shown-by-default.test: CR-604: the pause mark PM-3 is one bar as thick as the "!" bar, and markers show by default.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

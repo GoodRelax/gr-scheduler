@@ -1,4 +1,4 @@
-// Unit tests: the Confirmation surface (U-55) and NT-7's two word buttons.
+// File: uf-71-confirmation.test: Unit tests: the Confirmation surface (U-55) and NT-7's two word buttons.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

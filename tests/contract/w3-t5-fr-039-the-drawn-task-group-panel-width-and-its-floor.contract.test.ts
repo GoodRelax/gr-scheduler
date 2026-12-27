@@ -1,4 +1,4 @@
-// W3 spec-only tester 5: FR-039 -- the drawn Task Group Panel width is the larger of S-79 times the drawn ratio and the floor.
+// File: w3-t5-fr-039-the-drawn-task-group-panel-width-and-its-floor.contract.test: W3 spec-only tester 5: FR-039 -- the drawn Task Group Panel width is the larger of S-79 times the drawn ratio and the floor.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

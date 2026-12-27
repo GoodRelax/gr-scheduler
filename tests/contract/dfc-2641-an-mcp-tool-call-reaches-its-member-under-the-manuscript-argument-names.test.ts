@@ -1,4 +1,4 @@
-// DFC-2641 spec-only cases: for every member of table T-107, the MCP tool input keys are the manuscript's argument names and a tool call under them reaches the AgentApi member with those arguments, in the manuscript's order.
+// File: dfc-2641-an-mcp-tool-call-reaches-its-member-under-the-manuscript-argument-names.test: DFC-2641 spec-only cases: for every member of table T-107, the MCP tool input keys are the manuscript's argument names and a tool call under them reaches the AgentApi member with those arguments, in the manuscript's order.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

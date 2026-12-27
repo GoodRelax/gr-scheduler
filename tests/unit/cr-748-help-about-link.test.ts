@@ -1,4 +1,4 @@
-// CR-748 (re-pointed by CR-785): FR-036 puts the about link, the lower of two, above the frame of the basics block, in the help language.
+// File: cr-748-help-about-link.test: CR-748 (re-pointed by CR-785): FR-036 puts the about link, the lower of two, above the frame of the basics block, in the help language.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

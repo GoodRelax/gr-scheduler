@@ -1,4 +1,4 @@
-// CR-606 spec-only cases: the panel's rows are table T-016's rows -- filtered by appliesTo and, for a
+// File: cr-606-the-panel-task-groups-follow-t-016.test: CR-606 spec-only cases: the panel's rows are table T-016's rows -- filtered by appliesTo and, for a
 
 import { describe, expect, it } from 'vitest'
 

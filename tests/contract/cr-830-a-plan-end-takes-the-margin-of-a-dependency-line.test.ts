@@ -1,4 +1,4 @@
-// CR-830: FR-104 table T-266 GA-19 -- inside a plan end's grab, a dependency line answers on its drawn line only.
+// File: cr-830-a-plan-end-takes-the-margin-of-a-dependency-line.test: CR-830: FR-104 table T-266 GA-19 -- inside a plan end's grab, a dependency line answers on its drawn line only.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

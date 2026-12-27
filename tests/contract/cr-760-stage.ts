@@ -1,4 +1,4 @@
-// CR-760 spec-only stage: the documents, the dictionary words and the shell reads the cases of the marker status and the Task Type column share
+// File: cr-760-stage: CR-760 spec-only stage: the documents, the dictionary words and the shell reads the cases of the marker status and the Task Type column share
 
 import { installAgentApi, type AgentApi } from '../../src/adapter/agent-api-endpoint/agent-api-endpoint'
 import type { Document } from '../../src/entity/document-model/document/document'

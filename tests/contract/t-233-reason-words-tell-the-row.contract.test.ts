@@ -1,4 +1,4 @@
-// Contract tests: the words a notification carries are read against the row of table T-233 they are carried for.
+// File: t-233-reason-words-tell-the-row.contract.test: Contract tests: the words a notification carries are read against the row of table T-233 they are carried for.
 
 import { createHash } from 'node:crypto'
 import { readRepoFile } from '../spec-files'

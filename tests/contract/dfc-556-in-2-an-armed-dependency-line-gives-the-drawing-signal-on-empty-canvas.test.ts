@@ -1,4 +1,4 @@
-// DFC-556 spec-only cases: T-028 IN-2 -- with a dependency line armed (AR-4), a place that hits nothing on the Task Group Lanes gives the drawing signal (crosshair), the same signal a figure arm gives there; it is never the host default.
+// File: dfc-556-in-2-an-armed-dependency-line-gives-the-drawing-signal-on-empty-canvas.test: DFC-556 spec-only cases: T-028 IN-2 -- with a dependency line armed (AR-4), a place that hits nothing on the Task Group Lanes gives the drawing signal (crosshair), the same signal a figure arm gives there; it is never the host default.
 
 import { afterEach, describe, expect, it } from 'vitest'
 

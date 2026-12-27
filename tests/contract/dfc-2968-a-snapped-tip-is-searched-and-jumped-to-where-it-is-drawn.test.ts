@@ -1,4 +1,4 @@
-// DFC-2968 spec-only cases: for a snapped comment box, the search column SQ-9 (T-331) and the jump SJ-6 (T-332) read the date-time where the tip stands now (FR-019), so moving the target task or highlight box changes what they show.
+// File: dfc-2968-a-snapped-tip-is-searched-and-jumped-to-where-it-is-drawn.test: DFC-2968 spec-only cases: for a snapped comment box, the search column SQ-9 (T-331) and the jump SJ-6 (T-332) read the date-time where the tip stands now (FR-019), so moving the target task or highlight box changes what they show.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

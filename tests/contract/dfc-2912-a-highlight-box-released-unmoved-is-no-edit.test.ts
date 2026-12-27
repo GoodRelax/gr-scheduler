@@ -1,4 +1,4 @@
-// DFC-2912 spec-only cases: a GR-14 highlight box drag released on the range the box holds writes nothing (FR-100, T-246 HB-3..HB-12).
+// File: dfc-2912-a-highlight-box-released-unmoved-is-no-edit.test: DFC-2912 spec-only cases: a GR-14 highlight box drag released on the range the box holds writes nothing (FR-100, T-246 HB-3..HB-12).
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

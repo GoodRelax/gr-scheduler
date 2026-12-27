@@ -1,4 +1,4 @@
-// Unit test: DFC-1224 -- only a replace (IC-71) makes the chosen file the save target (FR-060, T-290).
+// File: dfc-1224-merge-and-overlay-keep-the-save-target.test: Unit test: DFC-1224 -- only a replace (IC-71) makes the chosen file the save target (FR-060, T-290).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

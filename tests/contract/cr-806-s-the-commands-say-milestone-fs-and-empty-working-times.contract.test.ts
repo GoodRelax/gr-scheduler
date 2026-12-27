@@ -1,4 +1,4 @@
-// CR-806 spec-only cases: CM-36 says a milestone end makes the line FS (FR-009); CM-39 refuses empty working times (IV-24, S-580, S-582)
+// File: cr-806-s-the-commands-say-milestone-fs-and-empty-working-times.contract.test: CR-806 spec-only cases: CM-36 says a milestone end makes the line FS (FR-009); CM-39 refuses empty working times (IV-24, S-580, S-582)
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

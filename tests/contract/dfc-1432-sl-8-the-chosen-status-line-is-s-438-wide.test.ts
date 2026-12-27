@@ -1,4 +1,4 @@
-// DFC-1432: a chosen Status Line is drawn S-438 wide, with no S-178 factor, and an unchosen one S-333 wide (SL-8, CU-1).
+// File: dfc-1432-sl-8-the-chosen-status-line-is-s-438-wide.test: DFC-1432: a chosen Status Line is drawn S-438 wide, with no S-178 factor, and an unchosen one S-333 wide (SL-8, CU-1).
 
 import { describe, expect, it } from 'vitest'
 

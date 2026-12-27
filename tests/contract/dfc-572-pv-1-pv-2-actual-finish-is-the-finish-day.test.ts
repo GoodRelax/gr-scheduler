@@ -1,4 +1,4 @@
-// DFC-572: PV-1 and PV-2 write actualFinish as the last actual day, not the right end (FR-011).
+// File: dfc-572-pv-1-pv-2-actual-finish-is-the-finish-day.test: DFC-572: PV-1 and PV-2 write actualFinish as the last actual day, not the right end (FR-011).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

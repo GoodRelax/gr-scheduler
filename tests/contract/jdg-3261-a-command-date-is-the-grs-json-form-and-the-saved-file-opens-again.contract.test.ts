@@ -1,4 +1,4 @@
-// JDG-3261, IV-14, IMPS-764: a converted command date takes the GRS JSON form, and the saved file opens again.
+// File: jdg-3261-a-command-date-is-the-grs-json-form-and-the-saved-file-opens-again.contract.test: JDG-3261, IV-14, IMPS-764: a converted command date takes the GRS JSON form, and the saved file opens again.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 

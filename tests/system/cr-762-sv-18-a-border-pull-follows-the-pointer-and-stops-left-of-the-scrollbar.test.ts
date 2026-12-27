@@ -1,4 +1,4 @@
-// CR-762 on the shipped build, from docs/spec only: a GR-28 border pull follows the pointer frame by frame and stops left of the scrollbar.
+// File: cr-762-sv-18-a-border-pull-follows-the-pointer-and-stops-left-of-the-scrollbar.test: CR-762 on the shipped build, from docs/spec only: a GR-28 border pull follows the pointer frame by frame and stops left of the scrollbar.
 
 import { chromium, expect, test, type Browser, type Page } from '@playwright/test'
 import { CLEARING_UP_MS } from './live-app'

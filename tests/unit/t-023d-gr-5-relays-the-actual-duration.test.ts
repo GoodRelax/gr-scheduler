@@ -1,4 +1,4 @@
-// GO-5 of table T-245: grabbing the actual bar left end moves actualStart only; GO-4 moves a milestone's last day with it.
+// File: t-023d-gr-5-relays-the-actual-duration.test: GO-5 of table T-245: grabbing the actual bar left end moves actualStart only; GO-4 moves a milestone's last day with it.
 
 import { afterEach, describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'

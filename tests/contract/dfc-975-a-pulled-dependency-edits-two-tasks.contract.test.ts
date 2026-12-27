@@ -1,4 +1,4 @@
-// Guard cases for DFC-975: each move of a pulled dependency line edits a two-Task copy, never the whole document.
+// File: dfc-975-a-pulled-dependency-edits-two-tasks.contract.test: Guard cases for DFC-975: each move of a pulled dependency line edits a two-Task copy, never the whole document.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

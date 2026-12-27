@@ -1,4 +1,4 @@
-// Contract tests: a double click on a highlight box puts the panel up and focuses its frame color field.
+// File: dfc-806-double-clicking-a-highlight-box-focuses-its-frame-color.test: Contract tests: a double click on a highlight box puts the panel up and focuses its frame color field.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

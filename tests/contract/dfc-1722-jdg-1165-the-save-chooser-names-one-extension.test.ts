@@ -1,4 +1,4 @@
-// DFC-1722 / JDG-1165 tests: the save chooser offers the one extension of the chosen row, never .htm and kin.
+// File: dfc-1722-jdg-1165-the-save-chooser-names-one-extension.test: DFC-1722 / JDG-1165 tests: the save chooser offers the one extension of the chosen row, never .htm and kin.
 
 import { describe, expect, it } from 'vitest'
 

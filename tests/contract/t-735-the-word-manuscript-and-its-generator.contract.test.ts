@@ -1,4 +1,4 @@
-// Table T-735 (FR-038): the word manuscript holds words only, the roster is raised from the requirements, and the words reach one src file.
+// File: t-735-the-word-manuscript-and-its-generator.contract.test: Table T-735 (FR-038): the word manuscript holds words only, the roster is raised from the requirements, and the words reach one src file.
 
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'

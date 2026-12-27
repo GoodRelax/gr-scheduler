@@ -1,4 +1,4 @@
-// CR-417: the display scale draws at S-236 = 0.625 per 100, while the App Header and the Command Palette keep their S-235 size.
+// File: cr-417-the-display-scale-draws-a-quarter-larger-at-100.test: CR-417: the display scale draws at S-236 = 0.625 per 100, while the App Header and the Command Palette keep their S-235 size.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

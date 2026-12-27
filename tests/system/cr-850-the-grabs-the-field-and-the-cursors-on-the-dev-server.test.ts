@@ -1,4 +1,4 @@
-// CR-850 on the dev server: at the hour tier the status date field, the grabs, the cursors and the Dual Cursor interval read 15 minutes; the day tier reads whole days.
+// File: cr-850-the-grabs-the-field-and-the-cursors-on-the-dev-server.test: CR-850 on the dev server: at the hour tier the status date field, the grabs, the cursors and the Dual Cursor interval read 15 minutes; the day tier reads whole days.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { readRepoFile } from '../spec-files'

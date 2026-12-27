@@ -1,4 +1,4 @@
-// DFC-3446 spec-only cases: T-260 SE-5 / FR-029 -- an IC-14 pressed at the T-262 ZE-2 lower end, or an IC-15 pressed at the ZE-3 ceiling, shows the end message and carries no FR-029 reason to the notification mechanism.
+// File: dfc-3446-fr-029-an-end-zoom-entrance-raises-no-reason.test: DFC-3446 spec-only cases: T-260 SE-5 / FR-029 -- an IC-14 pressed at the T-262 ZE-2 lower end, or an IC-15 pressed at the ZE-3 ceiling, shows the end message and carries no FR-029 reason to the notification mechanism.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 

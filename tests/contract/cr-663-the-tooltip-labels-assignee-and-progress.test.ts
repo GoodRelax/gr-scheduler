@@ -1,4 +1,4 @@
-// CR-663 (table T-348 TL-7 / TL-8, S-513, DT-2 / DT-3): the task tooltip's assignee and progress lines.
+// File: cr-663-the-tooltip-labels-assignee-and-progress.test: CR-663 (table T-348 TL-7 / TL-8, S-513, DT-2 / DT-3): the task tooltip's assignee and progress lines.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

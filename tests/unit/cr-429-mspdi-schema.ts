@@ -1,4 +1,4 @@
-// Shared by the cr-429 cases: reads both MSPDI schemas at run time, judges written text, builds fixtures.
+// File: cr-429-mspdi-schema: Shared by the cr-429 cases: reads both MSPDI schemas at run time, judges written text, builds fixtures.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

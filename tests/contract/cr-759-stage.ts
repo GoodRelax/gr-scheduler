@@ -1,4 +1,4 @@
-// CR-759 spec-only bench: the fix proposals opened through the CR-731 window stage, a browser-like press on a check box, the footer band read back
+// File: cr-759-stage: CR-759 spec-only bench: the fix proposals opened through the CR-731 window stage, a browser-like press on a check box, the footer band read back
 
 import type { Document } from '../../src/entity/document-model/document/document'
 import { selfAndDescendants, styleMap, type FakeElement, type FakeEvent } from '../fixtures/fake-browser'

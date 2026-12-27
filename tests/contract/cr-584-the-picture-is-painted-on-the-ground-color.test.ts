@@ -1,4 +1,4 @@
-// Pins CR-584 section 8 at its seams: the ruler tiers S-83 / S-84 (FR-017, T-205) and the exported picture (IX-10, EP-1).
+// File: cr-584-the-picture-is-painted-on-the-ground-color.test: Pins CR-584 section 8 at its seams: the ruler tiers S-83 / S-84 (FR-017, T-205) and the exported picture (IX-10, EP-1).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

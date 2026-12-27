@@ -1,4 +1,4 @@
-// Unit tests: a tooltip's text is drawn at the S-204 ratio of the host's base.
+// File: fr-092-ez-2-tooltip-text-size.test: Unit tests: a tooltip's text is drawn at the S-204 ratio of the host's base.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

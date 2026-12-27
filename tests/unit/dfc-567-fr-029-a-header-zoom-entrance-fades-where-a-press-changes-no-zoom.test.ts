@@ -1,4 +1,4 @@
-// DFC-567 part 3 spec-only cases: FR-029 -- each header zoom entrance (IC-12 .. IC-15) is drawn faint exactly when a press would not change its zoom (S-75 / S-97 floor, the S-229 zoomX ceiling, T-262 ZE-1 / ZE-3), dark again one step back, and all four are dark in between.
+// File: dfc-567-fr-029-a-header-zoom-entrance-fades-where-a-press-changes-no-zoom.test: DFC-567 part 3 spec-only cases: FR-029 -- each header zoom entrance (IC-12 .. IC-15) is drawn faint exactly when a press would not change its zoom (S-75 / S-97 floor, the S-229 zoomX ceiling, T-262 ZE-1 / ZE-3), dark again one step back, and all four are dark in between.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 

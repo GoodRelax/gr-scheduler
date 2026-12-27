@@ -1,4 +1,4 @@
-// FR-109 table T-273: where the marker stands and where the name starts.
+// File: cr-430-t-273-where-the-labels-stand.test: FR-109 table T-273: where the marker stands and where the name starts.
 
 import { describe, expect, it } from 'vitest'
 

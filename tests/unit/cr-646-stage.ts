@@ -1,4 +1,4 @@
-// CR-646: the documents, the MSPDI text and the frame-loop stage the cr-646-*.test.ts files share.
+// File: cr-646-stage: CR-646: the documents, the MSPDI text and the frame-loop stage the cr-646-*.test.ts files share.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

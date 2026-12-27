@@ -1,4 +1,4 @@
-// DFC-2960 / DFC-2961 bench: a task group carried through the frame loop, each frame drawn by the real DOM surface, read through a small cascade, :hover and stacking reader (HF-15, HF-6).
+// File: dfc-2960-carry-bench: DFC-2960 / DFC-2961 bench: a task group carried through the frame loop, each frame drawn by the real DOM surface, read through a small cascade, :hover and stacking reader (HF-15, HF-6).
 
 import type { ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'

@@ -1,4 +1,4 @@
-// DFC-784: FR-100 counts an overlay open (OP-9, IC-73) as an unsaved edit, and closing the chooser unanswered counts for nothing.
+// File: dfc-784-an-overlay-open-is-an-unsaved-edit.test: DFC-784: FR-100 counts an overlay open (OP-9, IC-73) as an unsaved edit, and closing the chooser unanswered counts for nothing.
 
 import { describe, expect, it } from 'vitest'
 

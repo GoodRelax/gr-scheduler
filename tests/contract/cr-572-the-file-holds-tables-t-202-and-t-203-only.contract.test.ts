@@ -1,4 +1,4 @@
-// CR-572: the saved documentSettings holds the keys of tables T-202 and T-203 and nothing else.
+// File: cr-572-the-file-holds-tables-t-202-and-t-203-only.contract.test: CR-572: the saved documentSettings holds the keys of tables T-202 and T-203 and nothing else.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

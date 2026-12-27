@@ -1,4 +1,4 @@
-// CR-785: the two help links, the IC-20 link in S-503 underlined, and the rows (MK-15, MK-16, MK-17, note *1) the help drops.
+// File: cr-785-the-help-links-and-the-dropped-rows.test: CR-785: the two help links, the IC-20 link in S-503 underlined, and the rows (MK-15, MK-16, MK-17, note *1) the help drops.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

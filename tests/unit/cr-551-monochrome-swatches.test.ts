@@ -1,4 +1,4 @@
-// Unit tests: with monochrome on (S-74), the color field paints its swatches as the drawing paints them (E-48).
+// File: cr-551-monochrome-swatches.test: Unit tests: with monochrome on (S-74), the color field paints its swatches as the drawing paints them (E-48).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

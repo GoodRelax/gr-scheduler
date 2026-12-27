@@ -1,4 +1,4 @@
-// UF-279: the two-line choice field (the time zone choice of table T-376), and the marks of every control (UF-106).
+// File: uf-279-two-line-choice.test: UF-279: the two-line choice field (the time zone choice of table T-376), and the marks of every control (UF-106).
 
 import { describe, expect, it } from 'vitest'
 

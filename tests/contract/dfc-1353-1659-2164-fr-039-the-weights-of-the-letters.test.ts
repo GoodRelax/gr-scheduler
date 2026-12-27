@@ -1,4 +1,4 @@
-// DFC-1353, DFC-1659, DFC-2164: only the Project Title is bold (S-463); every other letter is S-529, table heads included (FR-039).
+// File: dfc-1353-1659-2164-fr-039-the-weights-of-the-letters.test: DFC-1353, DFC-1659, DFC-2164: only the Project Title is bold (S-463); every other letter is S-529, table heads included (FR-039).
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

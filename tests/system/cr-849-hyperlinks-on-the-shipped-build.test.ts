@@ -1,4 +1,4 @@
-// CR-849 on the shipped build: hyperlink marks (IMPS-2030 .. IMPS-2032), task group name links (HF-21), PR-51 paste, RS-97.
+// File: cr-849-hyperlinks-on-the-shipped-build.test: CR-849 on the shipped build: hyperlink marks (IMPS-2030 .. IMPS-2032), task group name links (HF-21), PR-51 paste, RS-97.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

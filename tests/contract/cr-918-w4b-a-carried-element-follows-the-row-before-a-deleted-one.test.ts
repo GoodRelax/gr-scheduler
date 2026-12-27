@@ -1,4 +1,4 @@
-// CR-918 wave W4b (SCN-175, SCN-177 to SCN-180, SCN-182): a carried element's position key moves to the nearest row before a deleted one (CD-7, JDG-3613).
+// File: cr-918-w4b-a-carried-element-follows-the-row-before-a-deleted-one.test: CR-918 wave W4b (SCN-175, SCN-177 to SCN-180, SCN-182): a carried element's position key moves to the nearest row before a deleted one (CD-7, JDG-3613).
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

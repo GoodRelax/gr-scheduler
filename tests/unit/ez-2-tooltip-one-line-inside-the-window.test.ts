@@ -1,4 +1,4 @@
-// FR-092 EZ-2 / IN-7: an anchored tooltip is as wide as its words, capped by the window, and turned back inside the right edge.
+// File: ez-2-tooltip-one-line-inside-the-window.test: FR-092 EZ-2 / IN-7: an anchored tooltip is as wide as its words, capped by the window, and turned back inside the right edge.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

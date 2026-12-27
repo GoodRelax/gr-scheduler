@@ -1,4 +1,4 @@
-// CR-784: table T-021 row PM-1 -- the in-progress progress marker is drawn `(->)`, not an empty disc.
+// File: cr-784-fr-013-the-in-progress-marker-is-drawn-as-an-arrow.test: CR-784: table T-021 row PM-1 -- the in-progress progress marker is drawn `(->)`, not an empty disc.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

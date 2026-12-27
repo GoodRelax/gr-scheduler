@@ -1,4 +1,4 @@
-// UF-236 spec-only tests: the input context handed to the translator (PI-18 InputContext) is gathered once per input from the frame values and the held values.
+// File: uf-236-input-context-collection.test: UF-236 spec-only tests: the input context handed to the translator (PI-18 InputContext) is gathered once per input from the frame values and the held values.
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 

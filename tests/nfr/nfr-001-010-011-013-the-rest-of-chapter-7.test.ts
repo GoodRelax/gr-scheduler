@@ -1,4 +1,4 @@
-// NFR tests: the pass marks of table T-043 other than the frame time of a scroll, a zoom, a pan and a range select.
+// File: nfr-001-010-011-013-the-rest-of-chapter-7.test: NFR tests: the pass marks of table T-043 other than the frame time of a scroll, a zoom, a pan and a range select.
 
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test'
 import { existsSync, statSync } from 'node:fs'

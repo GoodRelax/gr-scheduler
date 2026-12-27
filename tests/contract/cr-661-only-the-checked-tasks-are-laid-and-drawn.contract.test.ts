@@ -1,4 +1,4 @@
-// CR-661 spec-only tests: the shown set decides the lanes (FR-003), the task groups (TD-8), what is laid (TV-3) and the unseen ends (EL-20, FR-135).
+// File: cr-661-only-the-checked-tasks-are-laid-and-drawn.contract.test: CR-661 spec-only tests: the shown set decides the lanes (FR-003), the task groups (TD-8), what is laid (TV-3) and the unseen ends (EL-20, FR-135).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

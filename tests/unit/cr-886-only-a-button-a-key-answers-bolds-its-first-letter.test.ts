@@ -1,4 +1,4 @@
-// CR-886: only a button a key answers bolds its first letter, and no surface bolds one letter twice (NT-7, BGQA57 question 6).
+// File: cr-886-only-a-button-a-key-answers-bolds-its-first-letter.test: CR-886: only a button a key answers bolds its first letter, and no surface bolds one letter twice (NT-7, BGQA57 question 6).
 
 import { join } from 'node:path'
 

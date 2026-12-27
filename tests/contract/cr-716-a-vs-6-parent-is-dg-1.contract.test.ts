@@ -1,4 +1,4 @@
-// Contract cases for CR-716: a parent with a VS-6 finding takes DG-1 ('?') while diagnostics are shown.
+// File: cr-716-a-vs-6-parent-is-dg-1.contract.test: Contract cases for CR-716: a parent with a VS-6 finding takes DG-1 ('?') while diagnostics are shown.
 
 import { describe, expect, it } from 'vitest'
 

@@ -1,4 +1,4 @@
-// Press (prebeta 2026-12): A1 ledger rows on the Properties Panel items, pressed on the shipped build dist/index.html. Spec-only.
+// File: press-a1-panel-items.test: Press (prebeta 2026-12): A1 ledger rows on the Properties Panel items, pressed on the shipped build dist/index.html. Spec-only.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'

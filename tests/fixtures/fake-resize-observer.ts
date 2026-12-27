@@ -1,4 +1,4 @@
-// Test fixture: a stand-in for the host's ResizeObserver, so a case can hand a watched box a new size.
+// File: fake-resize-observer: Test fixture: a stand-in for the host's ResizeObserver, so a case can hand a watched box a new size.
 
 import { vi } from 'vitest'
 

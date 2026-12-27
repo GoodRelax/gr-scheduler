@@ -1,4 +1,4 @@
-// H3 / Q17 / T-078 FT-1: a dropped file wakes one frame and opens through the drop route (OP-2, CS-4).
+// File: h3-a-file-drop-wakes-a-frame.test: H3 / Q17 / T-078 FT-1: a dropped file wakes one frame and opens through the drop route (OP-2, CS-4).
 
 import { afterEach, describe, expect, it } from 'vitest'
 

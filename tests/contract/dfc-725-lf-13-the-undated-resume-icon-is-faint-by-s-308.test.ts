@@ -1,4 +1,4 @@
-// DFC-725: a resume icon that is not valid is drawn faint by S-308, in the color of S-310 (= S-161) (LF-13, FR-044).
+// File: dfc-725-lf-13-the-undated-resume-icon-is-faint-by-s-308.test: DFC-725: a resume icon that is not valid is drawn faint by S-308, in the color of S-310 (= S-161) (LF-13, FR-044).
 
 import { describe, expect, it } from 'vitest'
 

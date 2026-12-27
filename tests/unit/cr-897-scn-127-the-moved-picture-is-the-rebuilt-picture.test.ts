@@ -1,4 +1,4 @@
-// CR-897 / SCN-127, IMPS-2053, IMPS-2054, CE-5, IF-1: the picture beneath moved by the view equals the picture rebuilt at that view.
+// File: cr-897-scn-127-the-moved-picture-is-the-rebuilt-picture.test: CR-897 / SCN-127, IMPS-2053, IMPS-2054, CE-5, IF-1: the picture beneath moved by the view equals the picture rebuilt at that view.
 
 import { readFileSync } from 'node:fs'
 
@@ -63,7 +63,7 @@ interface Frame {
   readonly shown: ShownBeneathPicture
 }
 
-// Summary: framesOf() runs the shell's two holders over the view places, one frame each, as frame-run does.
+// Summary: framesOf() shall run the shell's two holders over the view places, one frame each, as frame-run does.
 const framesOf = (places: readonly ViewPlace[], extra: Partial<DocumentSettings> = {}): readonly Frame[] => {
   const drawnPictureAt = drawnPictureHoldOf()
   const beneathPictureAt = beneathPictureHoldOf()
@@ -162,7 +162,7 @@ const parsedOf = (svg: string): ParsedPiece => {
   return parsed
 }
 
-// Summary: mismatchOf() names the first coordinate of a moved piece that, with the shift added, is not the rebuilt one.
+// Summary: mismatchOf() shall name the first coordinate of a moved piece that, with the shift added, is not the rebuilt one.
 const mismatchOf = (moved: PicturePiece, shift: PictureShift, rebuilt: PicturePiece): string | null => {
   const dx = moved.space === 'screen' ? 0 : shift.x
   const dy = moved.space === 'document' ? shift.y : 0
@@ -199,8 +199,7 @@ const clipOf = (piece: PicturePiece, frame: Frame): Lanes | null => {
   return piece.clip === 'belowBand' ? { ...lanes, top: frame.inputs[2].scrollAreaY ?? area.y } : lanes
 }
 
-// Summary: visibleOf() gives the part of a rect, a line or a run of bands its clip shows, moved by the shift; null when
-// the piece's shape is none of those, so it counts as shown.
+// Summary: visibleOf() shall give the part of a rect, a line or a run of bands its clip shows, moved by the shift, and null when the piece's shape is none of those, so it counts as shown.
 const visibleOf = (piece: PicturePiece, shift: PictureShift, clip: Lanes): readonly number[] | null => {
   const dx = piece.space === 'screen' ? 0 : shift.x
   const dy = piece.space === 'document' ? shift.y : 0
@@ -229,7 +228,7 @@ const shownKeysOf = (picture: BeneathPicture, shift: PictureShift, frame: Frame)
     return visible === null || visible.length > 0
   }).map((one) => [one.key, one]))
 
-// Summary: differencesOf() names each shown piece of a frame whose layer, clip or place is not the rebuilt piece's.
+// Summary: differencesOf() shall name each shown piece of a frame whose layer, clip or place is not the rebuilt piece's.
 const differencesOf = (frame: Frame, shown: ReadonlyMap<string, PicturePiece>, fresh: ReadonlyMap<string, PicturePiece>): readonly string[] => {
   const atAnchor = { x: 0, y: 0 }
   const differences: string[] = []
@@ -255,7 +254,7 @@ const differencesOf = (frame: Frame, shown: ReadonlyMap<string, PicturePiece>, f
   return differences
 }
 
-// Summary: expectRebuiltPicture() holds a shown frame to the picture built afresh at that frame's view place.
+// Summary: expectRebuiltPicture() shall hold a shown frame to the picture built afresh at that frame's view place.
 // Why: one expect a frame, not one a piece: about 940 pieces a frame made the expects alone take longer than the
 // comparing; the pieces compared and the tolerance are the same, and the message still names each piece that differs.
 const expectRebuiltPicture = (frame: Frame, at: number): void => {

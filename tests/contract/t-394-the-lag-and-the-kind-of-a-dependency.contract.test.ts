@@ -1,4 +1,4 @@
-// T-394: the lag of a dependency (kinds, empty lags, other formats, unit lengths, dates) and where the kind comes from.
+// File: t-394-the-lag-and-the-kind-of-a-dependency.contract.test: T-394: the lag of a dependency (kinds, empty lags, other formats, unit lengths, dates) and where the kind comes from.
 
 import { join } from 'node:path'
 

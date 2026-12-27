@@ -1,4 +1,4 @@
-// Unit test: UF-223 page-log (the page's levelled log; UC-013 takes back an agent's change).
+// File: uf-223-page-log.test: Unit test: UF-223 page-log (the page's levelled log; UC-013 takes back an agent's change).
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 

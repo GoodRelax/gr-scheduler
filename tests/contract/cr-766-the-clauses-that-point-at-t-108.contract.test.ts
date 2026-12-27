@@ -1,4 +1,4 @@
-// CR-766 spec-only tests: the MUST clauses that point at table T-108 follow it to tbl-document-commands.md, and still hold.
+// File: cr-766-the-clauses-that-point-at-t-108.contract.test: CR-766 spec-only tests: the MUST clauses that point at table T-108 follow it to tbl-document-commands.md, and still hold.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// CR-572 / DFC-995: a file that still carries constants and screen values opens, drops them, and the constants win.
+// File: cr-572-an-old-file-opens-and-the-constants-win.test: CR-572 / DFC-995: a file that still carries constants and screen values opens, drops them, and the constants win.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

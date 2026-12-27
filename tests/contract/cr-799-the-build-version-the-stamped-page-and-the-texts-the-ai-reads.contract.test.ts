@@ -1,4 +1,4 @@
-// CR-799 spec-only tests: the build version (YEAR.MMDD.HHMMSS), the stamped download page, the refusal texts and the tool texts the AI reads.
+// File: cr-799-the-build-version-the-stamped-page-and-the-texts-the-ai-reads.contract.test: CR-799 spec-only tests: the build version (YEAR.MMDD.HHMMSS), the stamped download page, the refusal texts and the tool texts the AI reads.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

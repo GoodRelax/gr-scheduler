@@ -1,4 +1,4 @@
-// W3 tester 4: FR-076 table T-037 NT-7 -- while a question stands, no write reaches the document, from the screen or the Agent API.
+// File: w3-t4-a-standing-question-takes-no-write.test: W3 tester 4: FR-076 table T-037 NT-7 -- while a question stands, no write reaches the document, from the screen or the Agent API.
 
 import { describe, expect, it } from 'vitest'
 

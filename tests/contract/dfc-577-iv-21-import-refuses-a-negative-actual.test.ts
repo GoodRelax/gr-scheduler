@@ -1,4 +1,4 @@
-// DFC-577: import refuses a Task whose actual length, counted from actualStart to its last day, is negative (IV-21, OP-5, FR-023).
+// File: dfc-577-iv-21-import-refuses-a-negative-actual.test: DFC-577: import refuses a Task whose actual length, counted from actualStart to its last day, is negative (IV-21, OP-5, FR-023).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// DFC-3772 spec-only tests: OP-12 compares the extension without regard to case, and still needs the whole T-024 pair.
+// File: dfc-3772-op-12-the-extension-ignores-case.contract.test: DFC-3772 spec-only tests: OP-12 compares the extension without regard to case, and still needs the whole T-024 pair.
 
 import { describe, expect, it } from 'vitest'
 

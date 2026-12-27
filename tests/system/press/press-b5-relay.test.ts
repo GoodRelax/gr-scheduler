@@ -1,4 +1,4 @@
-// Press batch B5 (plan 224): the built GRS Relay (dist-relay/grs-relay.mjs) carrying MCP calls to the shipped page.
+// File: press-b5-relay.test: Press batch B5 (plan 224): the built GRS Relay (dist-relay/grs-relay.mjs) carrying MCP calls to the shipped page.
 
 import { expect, test, type Page } from '@playwright/test'
 import { spawn, type ChildProcess } from 'node:child_process'

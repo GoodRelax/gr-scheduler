@@ -1,4 +1,4 @@
-// System cases for SWS-6 of Chapter 6.1 (table T-218 row TS-3): the exchange format, written and compared.
+// File: mspdi-normalization.sws.test: System cases for SWS-6 of Chapter 6.1 (table T-218 row TS-3): the exchange format, written and compared.
 
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'

@@ -1,4 +1,4 @@
-// see CR-404, CR-570, T-328, T-329, AT-153, FR-018, FR-016, HF-13
+// File: cr-404-a-task-group-opened-by-hand-stays-open.test: unit cases that a task group opened by hand stays open
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
@@ -117,6 +117,7 @@ const withoutShowMode = (group: Record<string, any>): Record<string, any> => {
 const thresholdOf = (depth: number): number =>
   SETTINGS_CONSTANTS.groupLevelOfDetailBase * SETTINGS_CONSTANTS.groupLevelOfDetailRatio ** (depth - 2)
 
+// Spec: CR-404, CR-570, T-328, T-329, AT-153, FR-018, FR-016, HF-13
 describe('CR-404 / CR-570 -- the manuscript these cases are driven by', () => {
   it.each([
     FR_018_BY_T_329,

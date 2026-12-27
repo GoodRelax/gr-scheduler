@@ -1,4 +1,4 @@
-// Contract test: SV-2 and SV-5 against the Search Window word field under IME composition (DFC-3302).
+// File: dfc-3302-search-word-ime-composition.contract.test: Contract test: SV-2 and SV-5 against the Search Window word field under IME composition (DFC-3302).
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

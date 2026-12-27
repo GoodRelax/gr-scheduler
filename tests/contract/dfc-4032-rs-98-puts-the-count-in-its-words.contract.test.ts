@@ -1,4 +1,4 @@
-// DFC-4032 (spec-only): RS-98 puts the number of dropped hyperlinks into its own words, in place of {count}.
+// File: dfc-4032-rs-98-puts-the-count-in-its-words.contract.test: DFC-4032 (spec-only): RS-98 puts the number of dropped hyperlinks into its own words, in place of {count}.
 
 import { describe, expect, it } from 'vitest'
 

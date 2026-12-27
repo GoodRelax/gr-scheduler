@@ -1,4 +1,4 @@
-// FR-041 table T-384 on the shipped build: what follows the theme hue and what stays fixed, read from the spec alone.
+// File: t-384-the-document-theme-colors-on-the-shipped-build.test: FR-041 table T-384 on the shipped build: what follows the theme hue and what stays fixed, read from the spec alone.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { CLEARING_UP_MS, launchReferenceBrowser } from './live-app'

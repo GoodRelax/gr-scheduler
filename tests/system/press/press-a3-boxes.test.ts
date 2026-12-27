@@ -1,4 +1,4 @@
-// Press (prebeta 2026-12): A3 ledger rows on dragging highlight boxes and comment boxes, pressed on the shipped build. Spec-only.
+// File: press-a3-boxes.test: Press (prebeta 2026-12): A3 ledger rows on dragging highlight boxes and comment boxes, pressed on the shipped build. Spec-only.
 import { expect, test, type Page } from '@playwright/test'
 import { specTable } from '../../contract/spec-table'
 import { shownCursorAt } from '../live-app'

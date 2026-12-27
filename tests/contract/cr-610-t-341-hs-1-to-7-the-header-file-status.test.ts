@@ -1,4 +1,4 @@
-// CR-610 spec-only tests: table T-341 -- the two lines of the header's file status, read off the drawn DOM.
+// File: cr-610-t-341-hs-1-to-7-the-header-file-status.test: CR-610 spec-only tests: table T-341 -- the two lines of the header's file status, read off the drawn DOM.
 
 import { describe, expect, it } from 'vitest'
 

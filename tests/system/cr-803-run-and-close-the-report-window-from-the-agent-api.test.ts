@@ -1,3 +1,5 @@
+// File: cr-803-run-and-close-the-report-window-from-the-agent-api.test: system cases that the Agent API runs and closes the report window on the shipped build
+
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { bare, specTable } from '../contract/spec-table'
 import { CLEARING_UP_MS, launchReferenceBrowser } from './live-app'

@@ -1,4 +1,4 @@
-// CR-851 spec-only cases: Day fields written as days, a jump to a task-tipped Comment Box, the image prompt's base document.
+// File: cr-851-day-fields-a-tip-on-a-task-jump-and-the-prompt-base.contract.test: CR-851 spec-only cases: Day fields written as days, a jump to a task-tipped Comment Box, the image prompt's base document.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

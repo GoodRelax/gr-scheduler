@@ -1,4 +1,4 @@
-// CR-721 spec-only contract: which columns are measured, over which rows, and the floor a column never goes under (SV-18, RW-9, S-425, S-496).
+// File: cr-721-sv-18-rw-9-the-measured-widths-and-their-floor.contract.test: CR-721 spec-only contract: which columns are measured, over which rows, and the floor a column never goes under (SV-18, RW-9, S-425, S-496).
 
 import { describe, expect, it } from 'vitest'
 

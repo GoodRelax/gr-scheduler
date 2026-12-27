@@ -1,4 +1,4 @@
-// Contract test: FR-151 SV-4 / SV-7 / SV-8 / SV-14 and T-028 IN-4 against the Search Window filter seams (DFC-1362).
+// File: dfc-1362-search-column-filter.contract.test: Contract test: FR-151 SV-4 / SV-7 / SV-8 / SV-14 and T-028 IN-4 against the Search Window filter seams (DFC-1362).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

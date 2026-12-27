@@ -1,4 +1,4 @@
-// CR-777 spec-only tests: a tip released (GR-14) or a comment placed (AR-5) snaps to a figure point or stands where it was let go.
+// File: cr-777-a-released-tip-snaps-or-stands-free.contract.test: CR-777 spec-only tests: a tip released (GR-14) or a comment placed (AR-5) snaps to a figure point or stands where it was let go.
 
 import { afterEach, describe, expect, it } from 'vitest'
 

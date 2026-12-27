@@ -1,4 +1,4 @@
-// FR-019 / FR-320 .. FR-323 tables T-625, T-627 and T-628 on the shipped build: the highlight box outline, its theme entrance, its placing drag, and the comment leader.
+// File: t-627-highlight-and-comment-boxes-on-the-shipped-build.test: FR-019 / FR-320 .. FR-323 tables T-625, T-627 and T-628 on the shipped build: the highlight box outline, its theme entrance, its placing drag, and the comment leader.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { bare, specTable } from '../contract/spec-table'

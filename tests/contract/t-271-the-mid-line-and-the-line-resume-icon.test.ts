@@ -1,4 +1,4 @@
-// FR-109 table T-271, rows XS-7 and XS-12: the mid-line that splits the grabs of a line-only shape, and its resume icon.
+// File: t-271-the-mid-line-and-the-line-resume-icon.test: FR-109 table T-271, rows XS-7 and XS-12: the mid-line that splits the grabs of a line-only shape, and its resume icon.
 
 import { describe, expect, it } from 'vitest'
 

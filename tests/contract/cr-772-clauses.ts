@@ -1,4 +1,4 @@
-// CR-772 spec-only clauses: the sentences of HF-15 and its neighbors that the free-drag cases are driven by
+// File: cr-772-clauses: CR-772 spec-only clauses: the sentences of HF-15 and its neighbors that the free-drag cases are driven by
 
 export const HF_15_ONE_DRAG = '`GRS` は、1 回のドラッグで、タスクグループの位置と段の両方を決めること。'
 export const HF_15_NO_AXIS = 'タスクグループの位置と段の両方を決めること。`GRS` は、向きで軸を分けないこと。'

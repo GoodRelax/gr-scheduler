@@ -1,4 +1,4 @@
-// Unit tests: HF-14 keeps a raised task group visible by tree state, never by rewriting zoomY.
+// File: t-051-hf-14-a-raised-task-group-is-visible.test: Unit tests: HF-14 keeps a raised task group visible by tree state, never by rewriting zoomY.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

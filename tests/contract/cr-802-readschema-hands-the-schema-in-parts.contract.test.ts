@@ -1,3 +1,5 @@
+// File: cr-802-readschema-hands-the-schema-in-parts.contract.test: contract cases that readSchema hands the schema as a table of contents and in parts
+
 import { createHash, randomBytes } from 'node:crypto'
 import { readRepoFile } from '../spec-files'
 import { connect, type Socket } from 'node:net'

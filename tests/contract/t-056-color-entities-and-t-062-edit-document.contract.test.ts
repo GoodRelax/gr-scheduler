@@ -1,4 +1,4 @@
-// T-056 / T-062 spec-only cases: Color has three forms, TaskGroupColor is Color less black, and EditDocument returns a new document without settling it
+// File: t-056-color-entities-and-t-062-edit-document.contract.test: T-056 / T-062 spec-only cases: Color has three forms, TaskGroupColor is Color less black, and EditDocument returns a new document without settling it
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

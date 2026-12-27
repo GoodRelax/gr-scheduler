@@ -1,4 +1,4 @@
-// Contract tests: the name of the open file stands above the moment it was last written.
+// File: fr-101-the-name-stands-above-the-time.test: Contract tests: the name of the open file stands above the moment it was last written.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

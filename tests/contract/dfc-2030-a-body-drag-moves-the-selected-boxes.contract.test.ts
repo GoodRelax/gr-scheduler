@@ -1,4 +1,4 @@
-// DFC-2030 spec-only cases: a task body drag moves the highlight and comment boxes the Selection holds (T-270, SL-1, SL-7, CY-4, FR-031).
+// File: dfc-2030-a-body-drag-moves-the-selected-boxes.contract.test: DFC-2030 spec-only cases: a task body drag moves the highlight and comment boxes the Selection holds (T-270, SL-1, SL-7, CY-4, FR-031).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

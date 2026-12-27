@@ -1,4 +1,4 @@
-// FR-051 table T-447: the Task Group Panel stands left of the drawing area, and the settings hold no App Header height or Scrollbars thickness.
+// File: t-447-the-task-group-panel-and-the-settings.test: FR-051 table T-447: the Task Group Panel stands left of the drawing area, and the settings hold no App Header height or Scrollbars thickness.
 
 import { describe, expect, it } from 'vitest'
 

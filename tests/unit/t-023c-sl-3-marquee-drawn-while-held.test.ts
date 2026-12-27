@@ -1,4 +1,4 @@
-// Unit tests: SL-3 and ZO-6 draw the range-selection rectangle while it is held and drop it on release.
+// File: t-023c-sl-3-marquee-drawn-while-held.test: Unit tests: SL-3 and ZO-6 draw the range-selection rectangle while it is held and drop it on release.
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the fixture builds documents from the untyped template and patches requestAnimationFrame */
 

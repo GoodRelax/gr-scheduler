@@ -1,4 +1,4 @@
-// Spec-only cases of table T-451 on the shipped build: no key outside table T-036 acts, no keyboard path places a figure, and Enter keeps the panel under a question.
+// File: t-451-no-key-outside-table-t-036.test: Spec-only cases of table T-451 on the shipped build: no key outside table T-036 acts, no keyboard path places a figure, and Enter keeps the panel under a question.
 
 import { expect, test, type Page } from '@playwright/test'
 

@@ -1,4 +1,4 @@
-// DFC-3102 / DFC-3103 (spec-only): IN-5a counts a Shift-only character as a single key; IN-6 settles a keyed date late.
+// File: dfc-3102-dfc-3103-shifted-keys-and-keyed-dates.test: DFC-3102 / DFC-3103 (spec-only): IN-5a counts a Shift-only character as a single key; IN-6 settles a keyed date late.
 
 import { describe, expect, it } from 'vitest'
 

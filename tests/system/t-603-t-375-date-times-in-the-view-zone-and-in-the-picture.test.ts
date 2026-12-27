@@ -1,4 +1,4 @@
-// Spec-only cases of T-603 IMPS-734 and T-375 TX-9 on the shipped build: date-times read in the view base zone, and the picture writes them as the screen does.
+// File: t-603-t-375-date-times-in-the-view-zone-and-in-the-picture.test: Spec-only cases of T-603 IMPS-734 and T-375 TX-9 on the shipped build: date-times read in the view base zone, and the picture writes them as the screen does.
 
 import { expect, test, type Page } from '@playwright/test'
 

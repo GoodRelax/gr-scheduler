@@ -1,4 +1,4 @@
-// see CR-541, CR-570, HF-2, HF-10, HF-4
+// File: cr-541-task-group-panel-open-all-and-reset.test: unit cases of the task group panel, open all and reset
 
 import { afterEach, describe, expect, it } from 'vitest'
 
@@ -81,6 +81,7 @@ const titleOf = (built: ShellBench, id: string): TaskGroupTitle | undefined => {
   return [...panel.pinnedTitles, ...panel.titles].find((one) => one.taskGroupId === id)
 }
 
+// Spec: CR-541, CR-570, HF-2, HF-10, HF-4
 describe('CR-541 / CR-570 -- the clauses still stand in the manuscript', () => {
   it.each([Q02, Q03, Q04, Q05, Q06, FR_018_ONLY_T_328])('%s', (clause) => {
     expect(REQUIREMENTS).toContain(clause)

@@ -1,4 +1,4 @@
-// Contract tests: IF-7 SnapshotSource, the seam between AgentApiEndpoint and SingleHtmlShell.
+// File: if-7-snapshot-source.test: Contract tests: IF-7 SnapshotSource, the seam between AgentApiEndpoint and SingleHtmlShell.
 
 import { emptyChangeWatchers } from '../../src/use-case/notify-change-watchers/notify-change-watchers'
 import { describe, expect, it } from 'vitest'

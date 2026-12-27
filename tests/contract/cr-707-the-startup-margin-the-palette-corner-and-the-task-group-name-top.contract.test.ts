@@ -1,4 +1,4 @@
-// CR-707: the startup margin (OP-10, S-534), the palette's default corner (S-535) and the task group name's top (FR-085).
+// File: cr-707-the-startup-margin-the-palette-corner-and-the-task-group-name-top.contract.test: CR-707: the startup margin (OP-10, S-534), the palette's default corner (S-535) and the task group name's top (FR-085).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

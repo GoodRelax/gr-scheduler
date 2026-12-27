@@ -1,4 +1,4 @@
-// Unit tests: a lag is stored in tenths of a minute and shown and typed in working days.
+// File: cr-644-the-lag-is-stored-in-tenths-of-a-minute-and-shown-in-working-days.test: Unit tests: a lag is stored in tenths of a minute and shown and typed in working days.
 
 import { describe, expect, it } from 'vitest'
 

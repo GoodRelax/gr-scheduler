@@ -1,4 +1,4 @@
-// CR-820 spec-only tests (design-mcp-relay section 6): the same commit builds the same bytes; the demo zip carries serverSyncDemoBuiltAt.
+// File: cr-820-the-same-commit-builds-the-same-bytes.test: CR-820 spec-only tests (design-mcp-relay section 6): the same commit builds the same bytes; the demo zip carries serverSyncDemoBuiltAt.
 
 import { expect, test } from '@playwright/test'
 import { spawnSync } from 'node:child_process'

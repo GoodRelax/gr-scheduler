@@ -1,4 +1,4 @@
-// CR-430: table T-267 settles which grab area answers, in four steps that stop as soon as one does.
+// File: cr-430-ht-1-to-4-hit-order.test: CR-430: table T-267 settles which grab area answers, in four steps that stop as soon as one does.
 
 import { describe, expect, it } from 'vitest'
 

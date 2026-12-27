@@ -1,4 +1,4 @@
-// DFC-2449 (spec-only): table T-350 WT-4 leaves the stop FR-011 puts from an ActualDuration at that instant; GRS writes it so.
+// File: dfc-2449-wt-4-a-stop-from-actual-duration-keeps-its-instant.test: DFC-2449 (spec-only): table T-350 WT-4 leaves the stop FR-011 puts from an ActualDuration at that instant; GRS writes it so.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

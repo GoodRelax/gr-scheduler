@@ -1,4 +1,4 @@
-// CR-905 wave 3: the Agent API revision ledger gives the four lower bounds of AG-12 (7), and the generator stops on a ledger that would break them.
+// File: cr-905-the-revision-ledger-gives-the-four-lower-bounds.contract.test: CR-905 wave 3: the Agent API revision ledger gives the four lower bounds of AG-12 (7), and the generator stops on a ledger that would break them.
 
 import { spawnSync } from 'node:child_process'
 

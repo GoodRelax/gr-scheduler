@@ -1,4 +1,4 @@
-// CR-880 tests: the relay opens its pageUrl in the default browser with openPageInBrowser (AG-12 (4), AM-37, AV-24).
+// File: cr-880-the-relay-opens-the-grs-page-in-the-default-browser.contract.test: CR-880 tests: the relay opens its pageUrl in the default browser with openPageInBrowser (AG-12 (4), AM-37, AV-24).
 
 import type { ChildProcess, SpawnOptions } from 'node:child_process'
 import { createHash, randomBytes } from 'node:crypto'

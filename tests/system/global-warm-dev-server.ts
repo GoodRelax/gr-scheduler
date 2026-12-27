@@ -1,4 +1,4 @@
-// Playwright globalSetup: warms the dev server before any test's clock starts (DFC-604).
+// File: global-warm-dev-server: Playwright globalSetup: warms the dev server before any test's clock starts (DFC-604).
 import type { FullConfig } from '@playwright/test'
 import { launchReferenceBrowser, readSettledDrawnSvg } from './live-app'
 

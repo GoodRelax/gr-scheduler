@@ -1,4 +1,4 @@
-// Table T-027: what the undo history does not hold.
+// File: t-027-outside-the-history.test: Table T-027: what the undo history does not hold.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

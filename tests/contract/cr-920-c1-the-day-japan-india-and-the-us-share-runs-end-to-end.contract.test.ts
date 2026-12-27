@@ -1,4 +1,4 @@
-// CR-920 C1 end to end (IMPS-764, IMPS-2110, MG-15): one moment written in three time zones lands as one value in the open document.
+// File: cr-920-c1-the-day-japan-india-and-the-us-share-runs-end-to-end.contract.test: CR-920 C1 end to end (IMPS-764, IMPS-2110, MG-15): one moment written in three time zones lands as one value in the open document.
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 

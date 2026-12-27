@@ -1,4 +1,4 @@
-// CR-557 seams S-2 and S-4: the theme hue field of the document settings panel, from docs/spec alone.
+// File: cr-557-the-theme-hue-field-heads-the-settings-panel.test: CR-557 seams S-2 and S-4: the theme hue field of the document settings panel, from docs/spec alone.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// The drawn ratio of FR-039 and the two thirds of S-235, read from the manuscript.
+// File: display-scale: The drawn ratio of FR-039 and the two thirds of S-235, read from the manuscript.
 
 import { bare, bareAll, specTable } from '../contract/spec-table'
 

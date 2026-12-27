@@ -1,4 +1,4 @@
-// DFC-3005 spec-only cases: FR-036 -- the Help lists the T-109 rows FR-036 keeps and no other, so no row the table no longer holds (the retired dialogue entrance).
+// File: dfc-3005-the-help-lists-only-the-t-109-rows-fr-036-keeps.test: DFC-3005 spec-only cases: FR-036 -- the Help lists the T-109 rows FR-036 keeps and no other, so no row the table no longer holds (the retired dialogue entrance).
 
 import { describe, expect, it } from 'vitest'
 

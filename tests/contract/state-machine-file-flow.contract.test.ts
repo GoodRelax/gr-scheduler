@@ -1,4 +1,4 @@
-// Contract test: table T-250 SD-3 -- the fileFlow manuscript (T-290) against advanceScreenSession.
+// File: state-machine-file-flow.contract.test: Contract test: table T-250 SD-3 -- the fileFlow manuscript (T-290) against advanceScreenSession.
 
 
 import { describe, expect, it } from 'vitest'

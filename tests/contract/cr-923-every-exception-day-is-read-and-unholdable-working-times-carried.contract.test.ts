@@ -1,4 +1,4 @@
-// CR-923 contract: every exception day of a calendar is read, and only working times GRS cannot hold are carried (IMPS-2117, IMPS-2116, EX-4).
+// File: cr-923-every-exception-day-is-read-and-unholdable-working-times-carried.contract.test: CR-923 contract: every exception day of a calendar is read, and only working times GRS cannot hold are carried (IMPS-2117, IMPS-2116, EX-4).
 
 import { describe, expect, it } from 'vitest'
 

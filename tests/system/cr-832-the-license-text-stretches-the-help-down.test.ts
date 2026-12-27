@@ -1,4 +1,4 @@
-// CR-832 on the shipped build: opening the full license text stretches the help's bottom edge to the bottom of the Schedule Canvas.
+// File: cr-832-the-license-text-stretches-the-help-down.test: CR-832 on the shipped build: opening the full license text stretches the help's bottom edge to the bottom of the Schedule Canvas.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { existsSync } from 'node:fs'

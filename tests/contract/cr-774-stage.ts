@@ -1,4 +1,4 @@
-// CR-774 spec-only stage: one task group tree with deep branches, the drag the translator reads, and the shell that carries it (HF-15, UF-97, QN-16).
+// File: cr-774-stage: CR-774 spec-only stage: one task group tree with deep branches, the drag the translator reads, and the shell that carries it (HF-15, UF-97, QN-16).
 
 import { displayRatioOf } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import type {

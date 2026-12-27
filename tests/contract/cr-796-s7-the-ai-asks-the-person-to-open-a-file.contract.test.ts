@@ -1,4 +1,4 @@
-// CR-796 slice 7 spec-only tests: the AI asks the person to open a file -- requestOpenFile (AM-29, QN-17, AV-15, AG-12 (6)).
+// File: cr-796-s7-the-ai-asks-the-person-to-open-a-file.contract.test: CR-796 slice 7 spec-only tests: the AI asks the person to open a file -- requestOpenFile (AM-29, QN-17, AV-15, AG-12 (6)).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

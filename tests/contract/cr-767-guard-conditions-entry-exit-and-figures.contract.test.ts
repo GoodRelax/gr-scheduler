@@ -1,4 +1,4 @@
-// CR-767 spec-only contract: guard conditions printed from each region's list, entry / exit effects in UML order, and the fig-sm-<machine>.svg diagrams (5.5, T-250 SD-1 / SD-3).
+// File: cr-767-guard-conditions-entry-exit-and-figures.contract.test: CR-767 spec-only contract: guard conditions printed from each region's list, entry / exit effects in UML order, and the fig-sm-<machine>.svg diagrams (5.5, T-250 SD-1 / SD-3).
 
 import { existsSync, readdirSync } from 'node:fs'
 import { readRepoFile } from '../spec-files'

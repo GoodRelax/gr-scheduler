@@ -1,4 +1,4 @@
-// SCN-7 (UC-002.RJ1): a task group move that comes from an entrance other than the panel grab and would pass the depth cap is refused, told and leaves the document as it was (HM-3a, FR-004, FR-005, FR-076 NT-1).
+// File: scn-7-a-move-past-the-depth-cap-from-another-entrance-is-refused.contract.test: SCN-7 (UC-002.RJ1): a task group move that comes from an entrance other than the panel grab and would pass the depth cap is refused, told and leaves the document as it was (HM-3a, FR-004, FR-005, FR-076 NT-1).
 
 import { describe, expect, it } from 'vitest'
 

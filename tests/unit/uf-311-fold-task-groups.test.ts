@@ -1,4 +1,4 @@
-// Unit test: UF-311 fold-task-groups (UC-024, CP-66, PI-66).
+// File: uf-311-fold-task-groups.test: Unit test: UF-311 fold-task-groups (UC-024, CP-66, PI-66).
 
 import { describe, expect, it } from 'vitest'
 

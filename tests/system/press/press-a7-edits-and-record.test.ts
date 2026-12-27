@@ -1,4 +1,4 @@
-// Press (prebeta 2026-12): A7 ledger rows on moving and copying task groups and on the frame record, pressed on the shipped build. Spec-only.
+// File: press-a7-edits-and-record.test: Press (prebeta 2026-12): A7 ledger rows on moving and copying task groups and on the frame record, pressed on the shipped build. Spec-only.
 import { expect, test, type Page } from '@playwright/test'
 import { specTable } from '../../contract/spec-table'
 import { rowOf } from '../sws-case'

@@ -1,4 +1,4 @@
-// CR-723 spec-only stage: a small document that carries the three tables' views, the seam names of CR-723 section 5 and the one write path.
+// File: cr-723-stage: CR-723 spec-only stage: a small document that carries the three tables' views, the seam names of CR-723 section 5 and the one write path.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

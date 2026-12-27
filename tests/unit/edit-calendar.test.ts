@@ -1,4 +1,4 @@
-// Unit tests: the Calendar aggregate of EditDocument settles the working weekdays and the week start in one write.
+// File: edit-calendar.test: Unit tests: the Calendar aggregate of EditDocument settles the working weekdays and the week start in one write.
 
 import { describe, expect, it } from 'vitest'
 

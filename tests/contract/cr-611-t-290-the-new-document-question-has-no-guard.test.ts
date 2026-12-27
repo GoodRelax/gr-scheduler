@@ -1,4 +1,4 @@
-// CR-611 spec-only tests: table T-290 -- newDocumentEntryPressed raises QN-5 from notAsked with no guard.
+// File: cr-611-t-290-the-new-document-question-has-no-guard.test: CR-611 spec-only tests: table T-290 -- newDocumentEntryPressed raises QN-5 from notAsked with no guard.
 
 import { describe, expect, it } from 'vitest'
 

@@ -1,4 +1,4 @@
-// System cases for seven fixed-but-unautomated rows of defects.md (DFC-27, DFC-115, DFC-133, DFC-157, DFC-180, DFC-209, DFC-215).
+// File: rows-fixed-with-nothing-holding-them.test: System cases for seven fixed-but-unautomated rows of defects.md (DFC-27, DFC-115, DFC-133, DFC-157, DFC-180, DFC-209, DFC-215).
 
 // Why: a Playwright file, not a unit -- DFC-215 asks for rules that live only
 // in the shell, unreachable from a Vitest and impossible to publish as a seam.

@@ -1,4 +1,4 @@
-// CR-896 / IMPS-2075 .. IMPS-2077, SCN-125, SCN-126: the drawing frame routes the band lines and judges only the lines in view.
+// File: cr-896-imps-2075-2077-the-drawing-frame-judges-the-lines.test: CR-896 / IMPS-2075 .. IMPS-2077, SCN-125, SCN-126: the drawing frame routes the band lines and judges only the lines in view.
 
 import { readFileSync } from 'node:fs'
 

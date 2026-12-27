@@ -1,4 +1,4 @@
-// CR-763 spec-only cases: the jump landing ring of T-332 SJ-10 (1), its ZO-8 layer, its monochrome double line and RW-13.
+// File: cr-763-the-jump-landing-ring-is-rose-rounded-and-holds-the-shape-alone.contract.test: CR-763 spec-only cases: the jump landing ring of T-332 SJ-10 (1), its ZO-8 layer, its monochrome double line and RW-13.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

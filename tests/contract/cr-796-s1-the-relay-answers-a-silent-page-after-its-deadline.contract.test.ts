@@ -1,4 +1,4 @@
-// CR-796 slice 1, relay side: a page that never answers is answered for, after the deadline (AG-12 (6), design 3.3 and 5).
+// File: cr-796-s1-the-relay-answers-a-silent-page-after-its-deadline.contract.test: CR-796 slice 1, relay side: a page that never answers is answered for, after the deadline (AG-12 (6), design 3.3 and 5).
 
 import { createHash, randomBytes } from 'node:crypto'
 import { connect, type Socket } from 'node:net'

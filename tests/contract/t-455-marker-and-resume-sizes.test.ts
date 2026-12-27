@@ -1,4 +1,4 @@
-// DFC-3703 spec-only cases: FR-094 table T-455 -- the progress marker and the resume icon take their sizes from T-201.
+// File: t-455-marker-and-resume-sizes.test: DFC-3703 spec-only cases: FR-094 table T-455 -- the progress marker and the resume icon take their sizes from T-201.
 
 import { describe, expect, it } from 'vitest'
 

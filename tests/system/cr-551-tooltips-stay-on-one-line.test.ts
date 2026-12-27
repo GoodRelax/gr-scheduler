@@ -1,4 +1,4 @@
-// System tests: every icon tooltip stays on one line and inside the window (IN-7), swept live.
+// File: cr-551-tooltips-stay-on-one-line.test: System tests: every icon tooltip stays on one line and inside the window (IN-7), swept live.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

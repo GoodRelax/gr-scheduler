@@ -1,4 +1,4 @@
-// UF-232 spec-only tests: the press collected when the pointer goes down (CS-2, table T-289) -- what it hit, its press row, and what it measured at the press.
+// File: uf-232-collect-press.test: UF-232 spec-only tests: the press collected when the pointer goes down (CS-2, table T-289) -- what it hit, its press row, and what it measured at the press.
 
 import { describe, expect, it } from 'vitest'
 

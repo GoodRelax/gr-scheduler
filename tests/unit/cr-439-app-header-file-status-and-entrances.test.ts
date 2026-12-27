@@ -1,4 +1,4 @@
-// Pins what the spec asks of the App Header the DOM surface draws (CR-439).
+// File: cr-439-app-header-file-status-and-entrances.test: Pins what the spec asks of the App Header the DOM surface draws (CR-439).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

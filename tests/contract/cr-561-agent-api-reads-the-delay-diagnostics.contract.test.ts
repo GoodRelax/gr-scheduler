@@ -1,4 +1,4 @@
-// CR-561 spec-only tests: table T-107 AM-19 readDelayDiagnosis (seam S-6) through installAgentApi (PI-17).
+// File: cr-561-agent-api-reads-the-delay-diagnostics.contract.test: CR-561 spec-only tests: table T-107 AM-19 readDelayDiagnosis (seam S-6) through installAgentApi (PI-17).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

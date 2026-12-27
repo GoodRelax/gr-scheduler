@@ -1,4 +1,4 @@
-// CR-901 SCN-130 .. SCN-132 on the built dist/index.html: whatever the host's text size, zoom or window size, the Task Group Panel and the Schedule Canvas start where the App Header ends (FR-051, IMPS-1758, IMPS-1759, IMPS-2055).
+// File: cr-901-scn-130-132-the-app-header-meets-the-panels.test: CR-901 SCN-130 .. SCN-132 on the built dist/index.html: whatever the host's text size, zoom or window size, the Task Group Panel and the Schedule Canvas start where the App Header ends (FR-051, IMPS-1758, IMPS-1759, IMPS-2055).
 import { expect, test, type CDPSession, type Page } from '@playwright/test'
 import { bare, specTable } from '../contract/spec-table'
 import { launch, nextPaint, settle } from '../use-case/uc-harness'

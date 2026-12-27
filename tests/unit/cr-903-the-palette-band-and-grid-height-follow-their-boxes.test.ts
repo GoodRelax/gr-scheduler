@@ -1,4 +1,4 @@
-// Guard cases for CR-903: the Scrollbars thickness, the Command Palette band and the Task Group Buttons grid height follow their boxes (IMPS-2084, IMPS-2085, IMPS-2086, IMPS-2055).
+// File: cr-903-the-palette-band-and-grid-height-follow-their-boxes.test: Guard cases for CR-903: the Scrollbars thickness, the Command Palette band and the Task Group Buttons grid height follow their boxes (IMPS-2084, IMPS-2085, IMPS-2086, IMPS-2055).
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 

@@ -1,4 +1,4 @@
-// Unit tests: the ground HF-6 lays under a task group's controls, and FR-029's faint entrance on every surface.
+// File: t-051-hf-6-ground-under-the-task-group-controls.test: Unit tests: the ground HF-6 lays under a task group's controls, and FR-029's faint entrance on every surface.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

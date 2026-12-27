@@ -1,4 +1,4 @@
-// Unit tests: T-028 IN-2, the pointer shape while armed for a dependency line (AR-4).
+// File: in-2-b-armed-dependency-shows-the-arrow.test: Unit tests: T-028 IN-2, the pointer shape while armed for a dependency line (AR-4).
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

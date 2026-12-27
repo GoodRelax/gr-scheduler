@@ -1,4 +1,4 @@
-// Use-case test for UC-007 (bring the wanted range into view), table T-334 row VT-1.
+// File: uc-007-bring-the-range-into-view.test: Use-case test for UC-007 (bring the wanted range into view), table T-334 row VT-1.
 import { expect, test, type Page } from '@playwright/test'
 import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
 import { VIEWPORT, bandAt, dayAxis, enableAgentApi, launch, nextPaint, openByDrop, press, pressRowControl, readDocument, readSample, taskGroupSelector, settle } from './uc-harness'

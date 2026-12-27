@@ -1,4 +1,4 @@
-// CR-430: table T-266 gives each of its targets a grab area of its own (CR-555 added GA-24).
+// File: cr-430-ga-1-to-22-grab-areas.test: CR-430: table T-266 gives each of its targets a grab area of its own (CR-555 added GA-24).
 
 import { describe, expect, it } from 'vitest'
 

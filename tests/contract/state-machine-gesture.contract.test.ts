@@ -1,4 +1,4 @@
-// Contract test: table T-250 SD-3 -- the gesture manuscript (T-289) against advanceScreenSession.
+// File: state-machine-gesture.contract.test: Contract test: table T-250 SD-3 -- the gesture manuscript (T-289) against advanceScreenSession.
 
 
 import { describe, expect, it } from 'vitest'

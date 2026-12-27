@@ -1,4 +1,4 @@
-// CR-712 wave 2 spec-only cases on the shipped build: NT-2 -- a timed notification leaves after S-542, held while the pointer is over it.
+// File: cr-712-a-timed-notice-leaves-by-itself.test: CR-712 wave 2 spec-only cases on the shipped build: NT-2 -- a timed notification leaves after S-542, held while the pointer is over it.
 
 import { expect, test, type Page } from '@playwright/test'
 import { readRepoFile } from '../spec-files'

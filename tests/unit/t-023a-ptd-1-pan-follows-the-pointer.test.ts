@@ -1,4 +1,4 @@
-// Unit tests: a held pan carries the schedule with the pointer in both axes, one to one.
+// File: t-023a-ptd-1-pan-follows-the-pointer.test: Unit tests: a held pan carries the schedule with the pointer in both axes, one to one.
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the host stubs an untyped global and the frame's layout is read past its type */
 

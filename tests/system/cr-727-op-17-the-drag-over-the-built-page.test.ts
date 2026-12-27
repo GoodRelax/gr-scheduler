@@ -1,4 +1,4 @@
-// CR-727 spec-only system tests on the built dist/index.html: the window counts file drags in and out (OP-17, FT-1), so moving over a child never hides the Drop Cue.
+// File: cr-727-op-17-the-drag-over-the-built-page.test: CR-727 spec-only system tests on the built dist/index.html: the window counts file drags in and out (OP-17, FT-1), so moving over a child never hides the Drop Cue.
 import { expect, test, type Page } from '@playwright/test'
 import { readRepoFile } from '../spec-files'
 import { resolve } from 'node:path'

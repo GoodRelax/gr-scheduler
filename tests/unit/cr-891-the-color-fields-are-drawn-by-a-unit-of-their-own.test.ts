@@ -1,4 +1,4 @@
-// Unit test: the color field and the theme hue field of the Properties Panel, drawn by UF-247 (CR-891).
+// File: cr-891-the-color-fields-are-drawn-by-a-unit-of-their-own.test: Unit test: the color field and the theme hue field of the Properties Panel, drawn by UF-247 (CR-891).
 
 import { beforeEach, describe, expect, it } from 'vitest'
 

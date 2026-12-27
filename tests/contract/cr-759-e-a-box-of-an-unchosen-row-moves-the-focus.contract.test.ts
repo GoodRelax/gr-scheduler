@@ -1,4 +1,4 @@
-// CR-759 spec-only cases: a press on the box of a choose row with 2+ choices and none chosen ticks nothing and moves the focus to its list (FM-1)
+// File: cr-759-e-a-box-of-an-unchosen-row-moves-the-focus.contract.test: CR-759 spec-only cases: a press on the box of a choose row with 2+ choices and none chosen ticks nothing and moves the focus to its list (FM-1)
 
 import { describe, expect, it } from 'vitest'
 

@@ -1,4 +1,4 @@
-// The rows of a table window, read through its table box: CR-892 draws only the rows near the view (IMPS-2059).
+// File: table-window-rows: The rows of a table window, read through its table box: CR-892 draws only the rows near the view (IMPS-2059).
 
 import type { Page } from '@playwright/test'
 

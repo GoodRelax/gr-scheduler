@@ -1,4 +1,4 @@
-// AT-55 spec-only tests (DFC-3851): a task group without siblingIndex stands after its indexed siblings (HF-15, OP-10, PI-1).
+// File: at-55-task-groups-without-a-sibling-index-stand-last.test: AT-55 spec-only tests (DFC-3851): a task group without siblingIndex stands after its indexed siblings (HF-15, OP-10, PI-1).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

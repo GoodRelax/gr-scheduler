@@ -1,4 +1,4 @@
-// Waits on the page's own drawing instead of a guessed pause: the next paint, or a reading that holds across one.
+// File: after-paint: Waits on the page's own drawing instead of a guessed pause: the next paint, or a reading that holds across one.
 
 import { expect, type Page } from '@playwright/test'
 

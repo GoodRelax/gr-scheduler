@@ -1,4 +1,4 @@
-// Table T-683 (FR-036): how the help roster places assignments, orders the Task Group Panel block and merges the milestone shapes.
+// File: t-683-the-help-roster-blocks.contract.test: Table T-683 (FR-036): how the help roster places assignments, orders the Task Group Panel block and merges the milestone shapes.
 
 import { describe, expect, it } from 'vitest'
 

@@ -1,4 +1,4 @@
-// DFC-3703 spec-only cases on the built page: FR-086 table T-633 and FR-020 table T-242 -- the watermark name, password and pictures.
+// File: t-242-t-633-the-watermark-on-the-built-page.test: DFC-3703 spec-only cases on the built page: FR-086 table T-633 and FR-020 table T-242 -- the watermark name, password and pictures.
 import { expect, test, type Page } from '@playwright/test'
 import { bare, specTable } from '../contract/spec-table'
 import { VIEWPORT, enableAgentApi, launch, press, settle } from '../use-case/uc-harness'

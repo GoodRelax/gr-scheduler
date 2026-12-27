@@ -1,4 +1,4 @@
-// Press batch B4 on the shipped build: PNG / SVG / clipboard pictures, single HTML, fix-log TSV, the chooser and the build version.
+// File: press-b4-picture-and-file-exports.test: Press batch B4 on the shipped build: PNG / SVG / clipboard pictures, single HTML, fix-log TSV, the chooser and the build version.
 
 // Why: expectations come from docs/spec (T-024, T-076, T-241, T-352, T-341, S-81, S-146, S-225, S-235, S-33, S-36, S-38,
 // FR-096, FR-155, IMPS-2011) and the ledger rulings; the pages are dist/index.html and docs/about/index.html.

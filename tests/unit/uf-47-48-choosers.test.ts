@@ -1,4 +1,4 @@
-// Unit tests: the Open As Dialog, the Confirmation and the Save As Dialog the frame loop puts up.
+// File: uf-47-48-choosers.test: Unit tests: the Open As Dialog, the Confirmation and the Save As Dialog the frame loop puts up.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

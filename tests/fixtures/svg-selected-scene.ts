@@ -1,4 +1,4 @@
-// A drawn picture of the cr-430 scene with any Selection chosen, for the tests that read the SVG text.
+// File: svg-selected-scene: A drawn picture of the cr-430 scene with any Selection chosen, for the tests that read the SVG text.
 
 import { svgFromSchedule } from '../../src/adapter/svg-renderer/svg-renderer'
 import type { Selection } from '../../src/entity/document-model/selection/selection'

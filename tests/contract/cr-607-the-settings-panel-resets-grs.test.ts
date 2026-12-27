@@ -1,4 +1,4 @@
-// CR-607 wave 4: FR-153 GRS Reset through the frame loop and the drawn panel and confirmation.
+// File: cr-607-the-settings-panel-resets-grs.test: CR-607 wave 4: FR-153 GRS Reset through the frame loop and the drawn panel and confirmation.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

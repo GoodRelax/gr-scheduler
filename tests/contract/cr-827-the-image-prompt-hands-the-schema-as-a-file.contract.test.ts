@@ -1,4 +1,4 @@
-// CR-827: IC-115 copies a three-part prompt with no schema in it and hands the schema to the download as IO-10.
+// File: cr-827-the-image-prompt-hands-the-schema-as-a-file.contract.test: CR-827: IC-115 copies a three-part prompt with no schema in it and hands the schema to the download as IO-10.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

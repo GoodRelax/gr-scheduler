@@ -1,4 +1,4 @@
-// CR-831 spec-only cases: every entry keeps a day outside T-214 (1984-01-01..2149-12-31) out of the document.
+// File: cr-831-the-accepted-days-match-ms-project.test: CR-831 spec-only cases: every entry keeps a day outside T-214 (1984-01-01..2149-12-31) out of the document.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

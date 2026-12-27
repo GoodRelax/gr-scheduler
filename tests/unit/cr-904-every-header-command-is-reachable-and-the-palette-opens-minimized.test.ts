@@ -1,4 +1,4 @@
-// Guard cases for CR-904: narrow windows reach every Header Command, keep the title's width, and open the palette minimized.
+// File: cr-904-every-header-command-is-reachable-and-the-palette-opens-minimized.test: Guard cases for CR-904: narrow windows reach every Header Command, keep the title's width, and open the palette minimized.
 
 import { readFileSync } from 'node:fs'
 

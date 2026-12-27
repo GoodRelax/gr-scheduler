@@ -1,4 +1,4 @@
-// BGQA87: tools/apply_glossary_renames.py applies the chosen renames, holds a former name that two renames send to two names, and --check turns red while a former name is left.
+// File: bgqa87-the-glossary-rename-tool-holds-a-two-way-name-and-turns-red-on-a-name-left.contract.test: BGQA87: tools/apply_glossary_renames.py applies the chosen renames, holds a former name that two renames send to two names, and --check turns red while a former name is left.
 
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'

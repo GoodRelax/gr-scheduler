@@ -1,4 +1,4 @@
-// DFC-1000 spec-only cases: T-051 HF-10 / CR-570 decision 15 -- the head open-all entrance (IC-74) is armed while any task group is collapsed (IMPS-1979), a task group scrolled out of the window included; pressed, it opens that task group and tells nothing; with none collapsed it is faint and a press tells RS-31.
+// File: dfc-1000-hf-10-the-open-all-stance-counts-every-placed-task-group.test: DFC-1000 spec-only cases: T-051 HF-10 / CR-570 decision 15 -- the head open-all entrance (IC-74) is armed while any task group is collapsed (IMPS-1979), a task group scrolled out of the window included; pressed, it opens that task group and tells nothing; with none collapsed it is faint and a press tells RS-31.
 
 import { describe, expect, it } from 'vitest'
 

@@ -1,4 +1,4 @@
-// Test helper: reads a numbered spec table from the .md at run time, so no copy can fall behind it.
+// File: spec-table: Test helper: reads a numbered spec table from the .md at run time, so no copy can fall behind it.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

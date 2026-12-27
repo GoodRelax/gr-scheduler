@@ -1,4 +1,4 @@
-// Unit tests for UF-41 `file-gateway.ts` (the public entry) and UF-42
+// File: uf-41-42.test: Unit tests for UF-41 `file-gateway.ts` (the public entry) and UF-42
 
 import { describe, expect, it } from 'vitest'
 

@@ -1,4 +1,4 @@
-// CR-740 from docs/spec only: the three MUSTs T-065 IF-1 holds about the overlay element and the overlay mouth (DFC-2448).
+// File: cr-740-if-1-the-overlay-element-lives-only-while-held-and-the-mouth-is-called-on-a-change.contract.test: CR-740 from docs/spec only: the three MUSTs T-065 IF-1 holds about the overlay element and the overlay mouth (DFC-2448).
 
 import { afterEach, describe, expect, it } from 'vitest'
 

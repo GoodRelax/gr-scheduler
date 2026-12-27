@@ -1,4 +1,4 @@
-// DFC-1620: BD-2 reads every document by instants (CR-710), so a 17:00 -> next-morning 08:00 FS chain carries a k-day delay as k days, not k - 1.
+// File: dfc-1620-an-fs-chain-that-starts-the-next-morning-carries-the-whole-delay.test: DFC-1620: BD-2 reads every document by instants (CR-710), so a 17:00 -> next-morning 08:00 FS chain carries a k-day delay as k days, not k - 1.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// CR-808: the page reconnects to the relay by itself after the link drops (AG-12 (2), design 5, RS-90).
+// File: cr-808-the-page-reconnects-to-the-relay-by-itself.contract.test: CR-808: the page reconnects to the relay by itself after the link drops (AG-12 (2), design 5, RS-90).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

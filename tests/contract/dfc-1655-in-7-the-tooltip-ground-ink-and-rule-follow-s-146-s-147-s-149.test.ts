@@ -1,4 +1,4 @@
-// DFC-1655: a tooltip is painted with the ground S-146, the ink S-147 and the rule S-149 of the theme (IN-7, T-236).
+// File: dfc-1655-in-7-the-tooltip-ground-ink-and-rule-follow-s-146-s-147-s-149.test: DFC-1655: a tooltip is painted with the ground S-146, the ink S-147 and the rule S-149 of the theme (IN-7, T-236).
 
 import { describe, expect, it } from 'vitest'
 

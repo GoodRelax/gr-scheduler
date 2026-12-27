@@ -1,4 +1,4 @@
-// CR-887 / CR-888: a name whose start is off the left edge of the Task Group Lanes is pulled to the edge, behind a mark.
+// File: cr-887-cr-888-a-name-off-the-left-edge-is-pulled-to-the-edge.contract.test: CR-887 / CR-888: a name whose start is off the left edge of the Task Group Lanes is pulled to the edge, behind a mark.
 
 import { describe, expect, it } from 'vitest'
 

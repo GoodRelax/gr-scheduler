@@ -1,4 +1,4 @@
-// The shipped build's Task Group Panel, measured: each task group name at the size FR-094 gives its depth, its controls unmoved.
+// File: cr-381-task-group-names-drawn-at-their-own-size.test: The shipped build's Task Group Panel, measured: each task group name at the size FR-094 gives its depth, its controls unmoved.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { existsSync } from 'node:fs'

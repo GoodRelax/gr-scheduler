@@ -1,4 +1,4 @@
-// CR-727 spec-only contract: how the DOM surface draws the Drop Cue (U-68) -- its place, rim, ground, words, press-through and layer (FR-087 T-024a OP-17, T-337 UZ-1, S-151, S-214, S-553).
+// File: cr-727-op-17-the-drop-cue-drawn.contract.test: CR-727 spec-only contract: how the DOM surface draws the Drop Cue (U-68) -- its place, rim, ground, words, press-through and layer (FR-087 T-024a OP-17, T-337 UZ-1, S-151, S-214, S-553).
 
 import { describe, expect, it } from 'vitest'
 

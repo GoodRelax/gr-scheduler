@@ -1,4 +1,4 @@
-// Contract tests: the MUST clauses four rulings wrote into the spec, quoted and pressed.
+// File: dfc-355-the-four-rulings-of-2026-09-07.test: Contract tests: the MUST clauses four rulings wrote into the spec, quoted and pressed.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

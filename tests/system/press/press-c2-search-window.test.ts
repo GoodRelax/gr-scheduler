@@ -1,4 +1,4 @@
-// Press (prebeta 2026-12): ledger rows at jissoku-machi pressed on the shipped build dist/index.html. Spec-only.
+// File: press-c2-search-window.test: Press (prebeta 2026-12): ledger rows at jissoku-machi pressed on the shipped build dist/index.html. Spec-only.
 
 import { chromium, expect, test, type Browser, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'

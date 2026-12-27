@@ -1,4 +1,4 @@
-// Unit test: NotifyChangeWatchers (UF-24/UF-25) -- who a watcher wakes, table T-035 AG-6.
+// File: uf-24-25.test: Unit test: NotifyChangeWatchers (UF-24/UF-25) -- who a watcher wakes, table T-035 AG-6.
 
 import { afterEach, describe, expect, it } from 'vitest'
 

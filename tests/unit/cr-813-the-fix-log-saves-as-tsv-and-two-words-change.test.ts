@@ -1,4 +1,4 @@
-// CR-813 spec-only cases: RW-20 / IO-9 / IC-169 (the Fix Log saves as .tsv), FM-6 (Property), PTL-15 (derived parent label).
+// File: cr-813-the-fix-log-saves-as-tsv-and-two-words-change.test: CR-813 spec-only cases: RW-20 / IO-9 / IC-169 (the Fix Log saves as .tsv), FM-6 (Property), PTL-15 (derived parent label).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// Contract tests: while a notification of a refused import stands, every frame line of the record carries the T-220 row that refused it.
+// File: dfc-732-ir-3-the-record-names-the-t-220-task-group-of-a-refused-import.test: Contract tests: while a notification of a refused import stands, every frame line of the record carries the T-220 row that refused it.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

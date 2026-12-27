@@ -1,4 +1,4 @@
-// ST-7 stack safety valve: pressed on the shipped build, not just in unit tests.
+// File: step-safety-valve-and-its-telling.test: ST-7 stack safety valve: pressed on the shipped build, not just in unit tests.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { existsSync } from 'node:fs'

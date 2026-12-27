@@ -1,4 +1,4 @@
-// CR-651: a parent whose progress point leaves the points of its work is told as a doubt (T-311 VS-6).
+// File: cr-651-a-parent-whose-progress-point-leaves-its-work.test: CR-651: a parent whose progress point leaves the points of its work is told as a doubt (T-311 VS-6).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

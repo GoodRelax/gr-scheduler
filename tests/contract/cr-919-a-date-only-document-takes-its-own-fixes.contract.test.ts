@@ -1,4 +1,4 @@
-// CR-919: a document that holds date-only texts takes the fixes the app proposes for it (Verifier P-4).
+// File: cr-919-a-date-only-document-takes-its-own-fixes.contract.test: CR-919: a document that holds date-only texts takes the fixes the app proposes for it (Verifier P-4).
 
 import { describe, expect, it } from 'vitest'
 

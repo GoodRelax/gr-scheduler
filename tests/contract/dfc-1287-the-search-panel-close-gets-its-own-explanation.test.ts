@@ -1,4 +1,4 @@
-// DFC-1287 spec-only cases: with the Search Window and another surface standing together, each IC-52 close shows its own explanation under itself (IN-3, EZ-2, IN-7, UZ-6, UZ-7, UZ-13).
+// File: dfc-1287-the-search-panel-close-gets-its-own-explanation.test: DFC-1287 spec-only cases: with the Search Window and another surface standing together, each IC-52 close shows its own explanation under itself (IN-3, EZ-2, IN-7, UZ-6, UZ-7, UZ-13).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

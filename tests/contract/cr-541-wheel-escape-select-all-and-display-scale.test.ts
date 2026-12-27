@@ -1,4 +1,4 @@
-// CR-541: the plain wheel, the display-scale steps, Esc during a drag, and Ctrl+A in text entry.
+// File: cr-541-wheel-escape-select-all-and-display-scale.test: CR-541: the plain wheel, the display-scale steps, Esc during a drag, and Ctrl+A in text entry.
 
 import { afterEach, describe, expect, it } from 'vitest'
 

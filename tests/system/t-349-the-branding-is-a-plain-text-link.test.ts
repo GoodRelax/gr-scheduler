@@ -1,4 +1,4 @@
-// FR-051 table T-349, row BR-5 on the shipped build: the Branding is a text link outside the entrance roster.
+// File: t-349-the-branding-is-a-plain-text-link.test: FR-051 table T-349, row BR-5 on the shipped build: the Branding is a text link outside the entrance roster.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { specTable } from '../contract/spec-table'

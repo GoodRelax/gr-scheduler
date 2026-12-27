@@ -1,4 +1,4 @@
-// CR-592 spec-only tests: monochrome grays every row of table T-236, hue column "o" and "-" alike.
+// File: cr-592-monochrome-grays-every-t-236-task-group.test: CR-592 spec-only tests: monochrome grays every row of table T-236, hue column "o" and "-" alike.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// T-396: the actual bar takes no S-49 floor, and a progress status mark is pressed without selecting its task first.
+// File: t-396-the-actual-bar.test: T-396: the actual bar takes no S-49 floor, and a progress status mark is pressed without selecting its task first.
 
 import { afterEach, describe, expect, it } from 'vitest'
 

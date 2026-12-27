@@ -1,4 +1,4 @@
-// CR-550: the Dual Cursor readout beside the pointer (DC-3); CR-870: EZ-6 shown in the mode, below the readout.
+// File: cr-550-dual-cursor-readout.test: CR-550: the Dual Cursor readout beside the pointer (DC-3); CR-870: EZ-6 shown in the mode, below the readout.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

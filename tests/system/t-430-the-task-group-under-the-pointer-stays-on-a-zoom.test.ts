@@ -1,4 +1,4 @@
-// Table T-430 (FR-016) spec-only case on the shipped build: a wheel zoom keeps the task group under the pointer on the vertical axis.
+// File: t-430-the-task-group-under-the-pointer-stays-on-a-zoom.test: Table T-430 (FR-016) spec-only case on the shipped build: a wheel zoom keeps the task group under the pointer on the vertical axis.
 
 import { expect, test, type Page } from '@playwright/test'
 

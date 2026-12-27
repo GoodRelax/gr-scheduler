@@ -1,4 +1,4 @@
-// Contract tests: the full-screen entrance (F11, or a press on IC-11) makes fullScreenEntryPressed and changes no document.
+// File: dfc-709-pi-18-sk-15-f11-makes-the-full-screen-entry-event.test: Contract tests: the full-screen entrance (F11, or a press on IC-11) makes fullScreenEntryPressed and changes no document.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

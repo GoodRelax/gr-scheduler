@@ -1,4 +1,4 @@
-// CR-739 on the shipped build, from docs/spec only: inside S-426 of the top edge the window edge answers before the title bar, and a column heading cell outside the border band shows the finger.
+// File: cr-739-the-window-edge-answers-before-the-title-bar-and-the-header-cell-shows-the-finger.test: CR-739 on the shipped build, from docs/spec only: inside S-426 of the top edge the window edge answers before the title bar, and a column heading cell outside the border band shows the finger.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { CLEARING_UP_MS, launchReferenceBrowser, shownCursorAt } from './live-app'

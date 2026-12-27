@@ -1,4 +1,4 @@
-// CR-786 spec-only tests: the [Bring to Front] button rows PR-48 and PR-49 in the properties panel (T-016, FR-019).
+// File: cr-786-the-bring-to-front-button.contract.test: CR-786 spec-only tests: the [Bring to Front] button rows PR-48 and PR-49 in the properties panel (T-016, FR-019).
 
 import { describe, expect, it } from 'vitest'
 

@@ -1,4 +1,4 @@
-// CR-612 spec-only tests: IO-7 / FR-067 / FR-096 -- an exported single .html opens through the open route of another GRS.
+// File: cr-612-io-7-fr-067-an-exported-html-opens.test: CR-612 spec-only tests: IO-7 / FR-067 / FR-096 -- an exported single .html opens through the open route of another GRS.
 
 import { describe, expect, it } from 'vitest'
 

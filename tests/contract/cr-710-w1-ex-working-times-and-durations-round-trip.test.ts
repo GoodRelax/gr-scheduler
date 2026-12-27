@@ -1,4 +1,4 @@
-// CR-710 wave 1 (spec-only): WorkingTimes, Duration, ActualDuration and Stop through the MSPDI and GRS JSON codecs, and the import check of IV-24.
+// File: cr-710-w1-ex-working-times-and-durations-round-trip.test: CR-710 wave 1 (spec-only): WorkingTimes, Duration, ActualDuration and Stop through the MSPDI and GRS JSON codecs, and the import check of IV-24.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

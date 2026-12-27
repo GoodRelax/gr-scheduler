@@ -1,4 +1,4 @@
-// CR-610 / CR-611 / CR-612 / CR-619: the shared bench the spec-only file-flow cases drive the shell through.
+// File: cr-610-file-flow-stage: CR-610 / CR-611 / CR-612 / CR-619: the shared bench the spec-only file-flow cases drive the shell through.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

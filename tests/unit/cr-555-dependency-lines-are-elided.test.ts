@@ -1,4 +1,4 @@
-// CR-555: a dependency line whose ends are not visible is drawn short (FR-009, table T-303).
+// File: cr-555-dependency-lines-are-elided.test: CR-555: a dependency line whose ends are not visible is drawn short (FR-009, table T-303).
 
 import { describe, expect, it } from 'vitest'
 

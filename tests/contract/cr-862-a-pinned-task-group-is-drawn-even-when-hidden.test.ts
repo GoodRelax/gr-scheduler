@@ -1,4 +1,4 @@
-// CR-862 spec-only cases: a pinned task group is drawn even when it or an ancestor is hidden or collapsed (TD-2, TD-3).
+// File: cr-862-a-pinned-task-group-is-drawn-even-when-hidden.test: CR-862 spec-only cases: a pinned task group is drawn even when it or an ancestor is hidden or collapsed (TD-2, TD-3).
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

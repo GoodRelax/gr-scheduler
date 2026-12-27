@@ -1,4 +1,4 @@
-// Unit tests: a moved selection does not by itself put the Properties Panel up (FR-072).
+// File: fr-072-a-moved-selection-does-not-open-the-panel.test: Unit tests: a moved selection does not by itself put the Properties Panel up (FR-072).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

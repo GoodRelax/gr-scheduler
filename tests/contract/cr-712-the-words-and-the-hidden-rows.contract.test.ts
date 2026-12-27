@@ -1,4 +1,4 @@
-// CR-712 wave 2 spec-only cases: the words the review chose (E-08, E-09), MG-10, and the sentences the hidden rows rewrote (E-03).
+// File: cr-712-the-words-and-the-hidden-rows.contract.test: CR-712 wave 2 spec-only cases: the words the review chose (E-08, E-09), MG-10, and the sentences the hidden rows rewrote (E-03).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

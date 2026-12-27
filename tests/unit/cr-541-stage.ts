@@ -1,4 +1,4 @@
-// CR-541: the shared bench the cr-541-*.test.ts files drive the shell and the use cases through.
+// File: cr-541-stage: CR-541: the shared bench the cr-541-*.test.ts files drive the shell and the use cases through.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

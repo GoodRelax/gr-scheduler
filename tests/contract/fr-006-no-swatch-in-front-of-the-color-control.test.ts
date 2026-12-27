@@ -1,4 +1,4 @@
-// Contract tests: the Properties Panel draws no second swatch in front of the color control.
+// File: fr-006-no-swatch-in-front-of-the-color-control.test: Contract tests: the Properties Panel draws no second swatch in front of the color control.
 
 import { describe, expect, it } from 'vitest'
 

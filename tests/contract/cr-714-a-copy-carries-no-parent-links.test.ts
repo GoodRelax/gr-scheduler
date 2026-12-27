@@ -1,4 +1,4 @@
-// CR-714 (JDG-1736, DFC-2270): a copy carries no parent task link -- T-223 DU-1 and DU-2, at the use-case seam.
+// File: cr-714-a-copy-carries-no-parent-links.test: CR-714 (JDG-1736, DFC-2270): a copy carries no parent task link -- T-223 DU-1 and DU-2, at the use-case seam.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

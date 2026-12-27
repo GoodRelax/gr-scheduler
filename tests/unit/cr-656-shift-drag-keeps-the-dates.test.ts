@@ -1,4 +1,4 @@
-// CR-656 spec-only cases: a Shift-only body drag keeps the dates (MK-16, T-270); Ctrl + Shift copies with 0 days (PTD-7, CY-5).
+// File: cr-656-shift-drag-keeps-the-dates.test: CR-656 spec-only cases: a Shift-only body drag keeps the dates (MK-16, T-270); Ctrl + Shift copies with 0 days (PTD-7, CY-5).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

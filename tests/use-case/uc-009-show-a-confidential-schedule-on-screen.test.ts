@@ -1,4 +1,4 @@
-// Use-case test for UC-009 (show a confidential schedule on screen), table T-334 row VT-1.
+// File: uc-009-show-a-confidential-schedule-on-screen.test: Use-case test for UC-009 (show a confidential schedule on screen), table T-334 row VT-1.
 import { expect, test, type Page } from '@playwright/test'
 import { VIEWPORT, enableAgentApi, launch, openByDrop, press, readDocument, readSample, settle } from './uc-harness'
 

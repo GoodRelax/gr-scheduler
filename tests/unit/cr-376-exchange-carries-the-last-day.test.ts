@@ -1,4 +1,4 @@
-// CR-376: GRS JSON and MSPDI carry the last actual day as a date, and ActualDuration is counted from the dates.
+// File: cr-376-exchange-carries-the-last-day.test: CR-376: GRS JSON and MSPDI carry the last actual day as a date, and ActualDuration is counted from the dates.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

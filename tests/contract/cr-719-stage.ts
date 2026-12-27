@@ -1,4 +1,4 @@
-// CR-719: the shared bench the spec-only cr-719-*.test.ts files drive the import check, the frame loop and the file flow through.
+// File: cr-719-stage: CR-719: the shared bench the spec-only cr-719-*.test.ts files drive the import check, the frame loop and the file flow through.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

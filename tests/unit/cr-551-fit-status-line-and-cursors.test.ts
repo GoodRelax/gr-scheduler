@@ -1,4 +1,4 @@
-// CR-551 items 10-12: the fit margins (FR-055), the status-date line (FR-046, FR-106) and the exclusive cursors
+// File: cr-551-fit-status-line-and-cursors.test: CR-551 items 10-12: the fit margins (FR-055), the status-date line (FR-046, FR-106) and the exclusive cursors
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

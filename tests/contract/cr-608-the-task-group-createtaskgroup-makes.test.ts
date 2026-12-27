@@ -1,4 +1,4 @@
-// CR-608 tests 6-7: task groups made by createTaskGroup stand shown; other writers keep theirs.
+// File: cr-608-the-task-group-createtaskgroup-makes.test: CR-608 tests 6-7: task groups made by createTaskGroup stand shown; other writers keep theirs.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// Contract test: IF-3 FileStore -- the seam between FileGateway (Adapter, CP-22) and FileSystemAccessFileStore (Framework, CP-28).
+// File: if-3-file-store.test: Contract test: IF-3 FileStore -- the seam between FileGateway (Adapter, CP-22) and FileSystemAccessFileStore (Framework, CP-28).
 
 import { describe, expect, it } from 'vitest'
 import { specTable } from './spec-table'

@@ -1,4 +1,4 @@
-// CR-712 wave 1: tables T-233 and T-234 are printed from _source/notification-reasons.json, and so is the roster src/ reads.
+// File: cr-712-the-notice-roster-is-printed-from-its-manuscript.contract.test: CR-712 wave 1: tables T-233 and T-234 are printed from _source/notification-reasons.json, and so is the roster src/ reads.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

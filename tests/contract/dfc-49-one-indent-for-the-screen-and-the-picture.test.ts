@@ -1,4 +1,4 @@
-// DFC-49 of `docs/development-records/defects.md` -- the row that read
+// File: dfc-49-one-indent-for-the-screen-and-the-picture.test: DFC-49 of `docs/development-records/defects.md` -- the row that read
 
 import { describe, expect, it } from 'vitest'
 

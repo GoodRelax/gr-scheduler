@@ -1,4 +1,4 @@
-// CR-657: the group grid lines (U-18) are drawn across the Task Group Panel (U-22) too.
+// File: cr-657-group-grid-lines-across-the-task-group-panel.test: CR-657: the group grid lines (U-18) are drawn across the Task Group Panel (U-22) too.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

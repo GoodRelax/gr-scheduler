@@ -1,4 +1,4 @@
-// DFC-2765: FR-015 table T-339 BL-2 -- the baseline outline uses the plan bar's date-to-position conversion.
+// File: dfc-2765-bl-2-the-outline-uses-the-plan-bars-conversion.contract.test: DFC-2765: FR-015 table T-339 BL-2 -- the baseline outline uses the plan bar's date-to-position conversion.
 
 import { describe, expect, it } from 'vitest'
 

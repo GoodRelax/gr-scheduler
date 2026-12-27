@@ -1,4 +1,4 @@
-// Table T-386 (FR-008): what an assignee edit may change, and what it leaves, read from docs/spec only (Agent API on the shell bench).
+// File: t-386-assignee-editing-rows.test: Table T-386 (FR-008): what an assignee edit may change, and what it leaves, read from docs/spec only (Agent API on the shell bench).
 
 import { afterEach, describe, expect, it } from 'vitest'
 

@@ -1,4 +1,4 @@
-// CR-918 W4a with CR-920 (IMPS-764, EX-4, SCN-174, SCN-181): an MSPDI date-time with an offset opens converted and is written without it.
+// File: cr-918-imps-764-a-zoned-date-time-from-mspdi.test: CR-918 W4a with CR-920 (IMPS-764, EX-4, SCN-174, SCN-181): an MSPDI date-time with an offset opens converted and is written without it.
 
 import { join } from 'node:path'
 

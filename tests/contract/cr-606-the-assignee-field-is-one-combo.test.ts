@@ -1,4 +1,4 @@
-// CR-606 spec-only cases, moved to CR-788: the assignee field (T-225 AS-5) is one field over a checked list; its candidates
+// File: cr-606-the-assignee-field-is-one-combo.test: CR-606 spec-only cases, moved to CR-788: the assignee field (T-225 AS-5) is one field over a checked list; its candidates
 
 import { describe, expect, it } from 'vitest'
 

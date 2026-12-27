@@ -1,4 +1,4 @@
-// DFC-2911 spec-only cases: a comment box tip is a free point (AT-113, AT-114, AT-163) or snapped to one of the eight points of a task figure or highlight box (AT-164 .. AT-167); a release within the S-292 square snaps, otherwise it stands where let go; a snapped tip follows its target, falls back to a free point when the target is deleted, and the body keeps its screen px offset (FR-019, GR-14, LF-15, LF-17).
+// File: dfc-2911-the-tip-stands-free-or-snaps-to-eight-points-and-follows.test: DFC-2911 spec-only cases: a comment box tip is a free point (AT-113, AT-114, AT-163) or snapped to one of the eight points of a task figure or highlight box (AT-164 .. AT-167); a release within the S-292 square snaps, otherwise it stands where let go; a snapped tip follows its target, falls back to a free point when the target is deleted, and the body keeps its screen px offset (FR-019, GR-14, LF-15, LF-17).
 
 import { afterEach, describe, expect, it } from 'vitest'
 

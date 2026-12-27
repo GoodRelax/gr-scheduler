@@ -1,4 +1,4 @@
-// CR-760 spec-only cases: the Search Window's status column (SQ-5) shows the progress marker -- late without the diagnosis, DG-1 .. DG-3 while it is shown -- and sorts by SV-8
+// File: cr-760-b-the-status-column-follows-the-marker.contract.test: CR-760 spec-only cases: the Search Window's status column (SQ-5) shows the progress marker -- late without the diagnosis, DG-1 .. DG-3 while it is shown -- and sorts by SV-8
 
 import { describe, expect, it } from 'vitest'
 

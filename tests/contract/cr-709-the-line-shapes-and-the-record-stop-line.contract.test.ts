@@ -1,4 +1,4 @@
-// CR-709 spec-only cases: T-017a CT-4 (a shape with no outline draws its plan in the outline color) and FR-102 (the record's start and stop lines).
+// File: cr-709-the-line-shapes-and-the-record-stop-line.contract.test: CR-709 spec-only cases: T-017a CT-4 (a shape with no outline draws its plan in the outline color) and FR-102 (the record's start and stop lines).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

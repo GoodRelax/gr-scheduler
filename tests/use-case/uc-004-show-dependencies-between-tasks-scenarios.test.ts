@@ -1,4 +1,4 @@
-// Use-case scenarios of UC-004 (show dependencies between tasks) that uc-004-show-dependencies-between-tasks.test.ts does not name, table T-334 row VT-1.
+// File: uc-004-show-dependencies-between-tasks-scenarios.test: Use-case scenarios of UC-004 (show dependencies between tasks) that uc-004-show-dependencies-between-tasks.test.ts does not name, table T-334 row VT-1.
 import { expect, test } from '@playwright/test'
 import { VIEWPORT, drag, enableAgentApi, figureBox, icon, launch, openByDrop, press, readDocument, type Box } from './uc-harness'
 import { NAME, scenarioDocument } from './uc-scenario-document'

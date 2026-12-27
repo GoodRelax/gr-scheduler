@@ -1,4 +1,4 @@
-// CR-876 tests: the notification box is painted by S-641 (ground), S-642 (rule), S-643 (quiet text); NT-8 entry and NT-7 box keep their rows.
+// File: cr-876-the-notification-box-is-painted-yellow.contract.test: CR-876 tests: the notification box is painted by S-641 (ground), S-642 (rule), S-643 (quiet text); NT-8 entry and NT-7 box keep their rows.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// Tables T-258, T-681 and T-389 on the shipped build: a question that lists names is built as T-258 says, and lists in words only.
+// File: t-258-the-name-list-confirmation-on-the-shipped-build.test: Tables T-258, T-681 and T-389 on the shipped build: a question that lists names is built as T-258 says, and lists in words only.
 
 import { expect, test, type Page } from '@playwright/test'
 

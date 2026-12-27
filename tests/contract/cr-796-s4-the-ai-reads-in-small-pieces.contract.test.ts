@@ -1,4 +1,4 @@
-// CR-796 slice 4: the AI reads in small pieces (AG-2, AG-6, AM-3, AM-25, AV-3, AV-14, AV-16, AV-17).
+// File: cr-796-s4-the-ai-reads-in-small-pieces.contract.test: CR-796 slice 4: the AI reads in small pieces (AG-2, AG-6, AM-3, AM-25, AV-3, AV-14, AV-16, AV-17).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
@@ -209,8 +209,7 @@ const filter = (column: string, hiddenValues: string[], fromDate: string | null 
         ...(fromDate === null ? {} : { firstDay: fromDate.slice(0, 10) }),
         ...(toDate === null ? {} : { lastDay: toDate.slice(0, 10) }),
       }
-// Spec: AM-3, AG-2
-// Spec: AV-17
+// Spec: AM-3, AG-2, AV-17
 const SEARCH_COLUMN_KEY_OF_ROW: Readonly<Record<string, string>> = {
   'SQ-1': 'taskName', 'SQ-2': 'resourceNames', 'SQ-3': 'start', 'SQ-4': 'finish', 'SQ-5': 'progressStatus',
   'SQ-6': 'taskGroupPath', 'SQ-10': 'isChecked', 'SQ-11': 'percentComplete', 'SQ-12': 'actualStart',

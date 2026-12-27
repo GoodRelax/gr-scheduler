@@ -1,4 +1,4 @@
-// DFC-722: an empty or null comment body gives a box no smaller than its font size in width and height (FR-097).
+// File: dfc-722-fr-097-an-empty-comment-box-keeps-the-font-size-floor.test: DFC-722: an empty or null comment body gives a box no smaller than its font size in width and height (FR-097).
 
 import { describe, expect, it } from 'vitest'
 

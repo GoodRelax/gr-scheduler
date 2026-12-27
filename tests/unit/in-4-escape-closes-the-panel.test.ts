@@ -1,4 +1,4 @@
-// Unit tests: on UF-48, Esc closes the Properties Panel and spends exactly one level doing it.
+// File: in-4-escape-closes-the-panel.test: Unit tests: on UF-48, Esc closes the Properties Panel and spends exactly one level doing it.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

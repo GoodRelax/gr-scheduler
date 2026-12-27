@@ -1,4 +1,4 @@
-// DFC-705: table T-280 dialogDisplayStateMachine -- a surface entrance pressed while another surface is open replaces it.
+// File: dfc-705-an-entrance-of-another-surface-replaces-the-open-one.test: DFC-705: table T-280 dialogDisplayStateMachine -- a surface entrance pressed while another surface is open replaces it.
 
 import { afterEach, describe, expect, it } from 'vitest'
 

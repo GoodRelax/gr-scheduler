@@ -1,4 +1,4 @@
-// CR-796 spec-only reader: the English (`en`) of the manuscripts the MCP descriptions are printed from (design-mcp-relay.md 3.1).
+// File: cr-796-manuscript-english: CR-796 spec-only reader: the English (`en`) of the manuscripts the MCP descriptions are printed from (design-mcp-relay.md 3.1).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// Spec-only cases of table T-600 on the shipped build: the rows each ruler stage prints, their words and sizes, the hour stride and the zone rows.
+// File: t-600-what-each-ruler-stage-prints.test: Spec-only cases of table T-600 on the shipped build: the rows each ruler stage prints, their words and sizes, the hour stride and the zone rows.
 
 import { expect, test, type Page } from '@playwright/test'
 

@@ -1,4 +1,4 @@
-// CR-429: a task whose dates a person set goes out pinned to its start, with a fresh Duration and no slack.
+// File: cr-429-ex-11-ex-12-a-dated-task-is-pinned.test: CR-429: a task whose dates a person set goes out pinned to its start, with a fresh Duration and no slack.
 
 import { describe, expect, it } from 'vitest'
 

@@ -1,4 +1,4 @@
-// JDG-320 (IMPS-830): a free tip whose date-time cannot be read is drawn, and moved, from the start of the document's start date.
+// File: jdg-320-a-comment-box-with-an-unreadable-date-stands-at-the-start-date.contract.test: JDG-320 (IMPS-830): a free tip whose date-time cannot be read is drawn, and moved, from the start of the document's start date.
 
 import { afterEach, describe, expect, it } from 'vitest'
 

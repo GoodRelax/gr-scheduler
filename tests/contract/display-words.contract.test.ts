@@ -1,4 +1,4 @@
-// Contract tests: the road that carries the display words to the screen.
+// File: display-words.contract.test: Contract tests: the road that carries the display words to the screen.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
@@ -353,7 +353,7 @@ const centerOf = (region: ScreenRect): { readonly x: number; readonly y: number 
 
 // Why: both panel widths are stated, because a panel of no width holds no printed word;
 // this frame opens the properties panel as an editing person has it (S-171).
-// Summary: nestedSettings() expands the dotted keys of SETTINGS_DEFAULTS into the nested DocumentSettings shape.
+// Summary: nestedSettings() shall expand the dotted keys of SETTINGS_DEFAULTS into the nested DocumentSettings shape.
 const nestedSettings = (flat: Readonly<Record<string, unknown>>): Record<string, unknown> => {
   const out: Record<string, unknown> = {}
   for (const [key, value] of Object.entries(flat)) {

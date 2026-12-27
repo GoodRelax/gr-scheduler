@@ -1,4 +1,4 @@
-// Use-case scenarios of UC-014 (merge several schedules into one) that uc-014-merge-schedules-into-one.test.ts does not name, table T-334 row VT-1.
+// File: uc-014-merge-schedules-into-one-scenarios.test: Use-case scenarios of UC-014 (merge several schedules into one) that uc-014-merge-schedules-into-one.test.ts does not name, table T-334 row VT-1.
 import { expect, test } from '@playwright/test'
 import { VIEWPORT, enableAgentApi, icon, launch, openByDrop, openThroughIc1, readDocument, settle } from './uc-harness'
 import { NAME, scenarioDocument } from './uc-scenario-document'

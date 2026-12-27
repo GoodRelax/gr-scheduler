@@ -1,4 +1,4 @@
-// CR-752 (spec-only): RW-16 two fix rows on one Task, and the T-064 PI-1 call shapes of four names.
+// File: cr-752-call-shapes-and-two-fix-rows.contract.test: CR-752 (spec-only): RW-16 two fix rows on one Task, and the T-064 PI-1 call shapes of four names.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

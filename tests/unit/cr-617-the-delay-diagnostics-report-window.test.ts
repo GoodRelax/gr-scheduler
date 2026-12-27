@@ -1,4 +1,4 @@
-// CR-617 / CR-639 / DFC-1711 / CR-648: the report window -- T-347 rows, the T-346 window, and the one Markdown string of IC-108 and IC-140.
+// File: cr-617-the-delay-diagnostics-report-window.test: CR-617 / CR-639 / DFC-1711 / CR-648: the report window -- T-347 rows, the T-346 window, and the one Markdown string of IC-108 and IC-140.
 
 import { describe, expect, it } from 'vitest'
 

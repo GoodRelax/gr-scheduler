@@ -1,4 +1,4 @@
-// T-650 / T-076 / T-651: the export draws what the screen draws, leaves out the notifications, the panel and the palette, and IO-6 keeps the watermark choice.
+// File: t-650-the-export-is-the-screen-shrunk.contract.test: T-650 / T-076 / T-651: the export draws what the screen draws, leaves out the notifications, the panel and the palette, and IO-6 keeps the watermark choice.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 

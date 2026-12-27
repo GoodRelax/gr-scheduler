@@ -1,4 +1,4 @@
-// CR-667 on the shipped build: EP-9 draws the Panel Divider as thick as the Task Group Grid Lines and in S-149, not in S-165.
+// File: cr-667-panel-divider-in-the-rule-color.test: CR-667 on the shipped build: EP-9 draws the Panel Divider as thick as the Task Group Grid Lines and in S-149, not in S-165.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { existsSync } from 'node:fs'

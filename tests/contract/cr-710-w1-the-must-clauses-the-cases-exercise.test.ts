@@ -1,4 +1,4 @@
-// CR-710 wave 1 (spec-only): the MUST clauses of FR-011, FR-012, FR-054 and FR-088 that the cr-710-w1 cases exercise, held as the manuscript writes them.
+// File: cr-710-w1-the-must-clauses-the-cases-exercise.test: CR-710 wave 1 (spec-only): the MUST clauses of FR-011, FR-012, FR-054 and FR-088 that the cr-710-w1 cases exercise, held as the manuscript writes them.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// CR-606 spec-only stage: one document, the panel it describes, and the commands a field commit makes.
+// File: cr-606-stage: CR-606 spec-only stage: one document, the panel it describes, and the commands a field commit makes.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

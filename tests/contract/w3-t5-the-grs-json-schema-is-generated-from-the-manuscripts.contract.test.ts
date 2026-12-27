@@ -1,4 +1,4 @@
-// W3 spec-only tester 5: 05-07 section 6 -- the GRS JSON schema is a product generated from erd.json and settings.json.
+// File: w3-t5-the-grs-json-schema-is-generated-from-the-manuscripts.contract.test: W3 spec-only tester 5: 05-07 section 6 -- the GRS JSON schema is a product generated from erd.json and settings.json.
 
 import { spawnSync } from 'node:child_process'
 import { readRepoFile } from '../spec-files'

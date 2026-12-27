@@ -1,4 +1,4 @@
-// CR-605 part A: non-working days are shaded in the Task Group Lanes (FR-054, table T-343, color S-450).
+// File: cr-605-the-non-working-day-shade.test: CR-605 part A: non-working days are shaded in the Task Group Lanes (FR-054, table T-343, color S-450).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

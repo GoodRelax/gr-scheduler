@@ -1,4 +1,4 @@
-// CR-608 tests 9-11: delete-all leaves the one task group table T-050 makes; level zero holds no show mode (IMPS-1991).
+// File: cr-608-delete-all-opens-level-zero.test: CR-608 tests 9-11: delete-all leaves the one task group table T-050 makes; level zero holds no show mode (IMPS-1991).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

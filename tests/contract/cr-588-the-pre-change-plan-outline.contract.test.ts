@@ -1,4 +1,4 @@
-// CR-588: FR-015 table T-339 -- the outline of the pre-change plan (the baseline overlay).
+// File: cr-588-the-pre-change-plan-outline.contract.test: CR-588: FR-015 table T-339 -- the outline of the pre-change plan (the baseline overlay).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

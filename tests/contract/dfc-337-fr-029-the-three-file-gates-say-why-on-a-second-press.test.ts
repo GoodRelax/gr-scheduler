@@ -1,4 +1,4 @@
-// Contract tests: open, reload and save carry a hidden reason on a second press during a wait.
+// File: dfc-337-fr-029-the-three-file-gates-say-why-on-a-second-press.test: Contract tests: open, reload and save carry a hidden reason on a second press during a wait.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

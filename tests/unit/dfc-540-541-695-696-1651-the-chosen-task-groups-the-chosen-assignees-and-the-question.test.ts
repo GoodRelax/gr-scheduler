@@ -1,4 +1,4 @@
-// DFC-540 (7), 541 (1), 695, 696, 1651: what stays chosen, and what a standing question takes first, read from docs/spec.
+// File: dfc-540-541-695-696-1651-the-chosen-task-groups-the-chosen-assignees-and-the-question.test: DFC-540 (7), 541 (1), 695, 696, 1651: what stays chosen, and what a standing question takes first, read from docs/spec.
 
 import { afterEach, describe, expect, it } from 'vitest'
 

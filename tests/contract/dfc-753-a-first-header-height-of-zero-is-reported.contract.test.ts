@@ -1,4 +1,4 @@
-// Guard cases for DFC-753: a first measured App Header height of zero still reaches the shell, once.
+// File: dfc-753-a-first-header-height-of-zero-is-reported.contract.test: Guard cases for DFC-753: a first measured App Header height of zero still reaches the shell, once.
 
 import { describe, expect, it, vi } from 'vitest'
 

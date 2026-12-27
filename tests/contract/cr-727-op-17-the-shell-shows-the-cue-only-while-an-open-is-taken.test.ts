@@ -1,4 +1,4 @@
-// CR-727 spec-only contract: the shell turns "a file is dragged over the window" into the Drop Cue (U-68) only while a drop would be taken (FR-087 T-024a OP-17, OP-8, T-280 dropCueDisplayStateMachine, T-290).
+// File: cr-727-op-17-the-shell-shows-the-cue-only-while-an-open-is-taken.test: CR-727 spec-only contract: the shell turns "a file is dragged over the window" into the Drop Cue (U-68) only while a drop would be taken (FR-087 T-024a OP-17, OP-8, T-280 dropCueDisplayStateMachine, T-290).
 
 import { describe, expect, it } from 'vitest'
 

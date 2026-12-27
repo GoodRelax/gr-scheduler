@@ -1,4 +1,4 @@
-// T-051 IMPS-1985: `shown` only ever draws a task group, and loses to a hidden or hidden-until-zoom-in ancestor (T-329).
+// File: t-051-shown-only-draws.test: T-051 IMPS-1985: `shown` only ever draws a task group, and loses to a hidden or hidden-until-zoom-in ancestor (T-329).
 
 import { afterEach, describe, expect, it } from 'vitest'
 

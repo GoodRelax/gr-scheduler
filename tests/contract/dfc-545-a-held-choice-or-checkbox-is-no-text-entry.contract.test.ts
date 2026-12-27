@@ -1,4 +1,4 @@
-// Guard cases for DFC-545: only a text entry opens an edit; a choice, a checkbox or a gone title does not.
+// File: dfc-545-a-held-choice-or-checkbox-is-no-text-entry.contract.test: Guard cases for DFC-545: only a text entry opens an edit; a choice, a checkbox or a gone title does not.
 
 import { describe, expect, it } from 'vitest'
 

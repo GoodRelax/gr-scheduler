@@ -1,4 +1,4 @@
-// Contract tests: the zoom clauses of FR-016 and the Panel Divider thickness of EP-9.
+// File: dfc-377-fr-016-zoom-ceilings-and-ep-9-thickness.test: Contract tests: the zoom clauses of FR-016 and the Panel Divider thickness of EP-9.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// CR-758 spec-only cases (written from docs/spec alone): dependency lines clear of the labels and markers, and the landed line answering where it is drawn.
+// File: cr-758-dependency-lines-clear-of-labels-and-the-landed-line-hit.contract.test: CR-758 spec-only cases (written from docs/spec alone): dependency lines clear of the labels and markers, and the landed line answering where it is drawn.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

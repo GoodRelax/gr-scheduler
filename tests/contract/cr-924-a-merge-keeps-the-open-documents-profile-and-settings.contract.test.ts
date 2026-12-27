@@ -1,4 +1,4 @@
-// CR-924 (MG-4, MG-12, MG-14): a merge lands, keeps the open document's profile and documentSettings, and tells the PF rows it kept.
+// File: cr-924-a-merge-keeps-the-open-documents-profile-and-settings.contract.test: CR-924 (MG-4, MG-12, MG-14): a merge lands, keeps the open document's profile and documentSettings, and tells the PF rows it kept.
 
 import { describe, expect, it } from 'vitest'
 

@@ -1,4 +1,4 @@
-// W3 tester 3: a document with an export span exports the span picture, and the export chooser names the span.
+// File: w3-t3-export-span-picture-and-chooser-line.test: W3 tester 3: a document with an export span exports the span picture, and the export chooser names the span.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

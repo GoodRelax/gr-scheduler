@@ -1,4 +1,4 @@
-// CR-768 spec-only cases: the save chooser is handed, for every file row of table T-024, that row media type and extension, from IC-2 and from IC-140.
+// File: cr-768-the-save-chooser-is-handed-the-media-type-of-the-table.contract.test: CR-768 spec-only cases: the save chooser is handed, for every file row of table T-024, that row media type and extension, from IC-2 and from IC-140.
 
 import { describe, expect, it } from 'vitest'
 

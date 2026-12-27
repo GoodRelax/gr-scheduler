@@ -1,4 +1,4 @@
-// Use-case scenarios of UC-016 (arrange the look and format), table T-334 row VT-1, on the built dist/index.html.
+// File: uc-016-arrange-the-look-and-format-scenarios.test: Use-case scenarios of UC-016 (arrange the look and format), table T-334 row VT-1, on the built dist/index.html.
 import { expect, test, type Page } from '@playwright/test'
 import { VIEWPORT, enableAgentApi, figureBox, launch, openByDrop, press, readDocument, settle } from './uc-harness'
 import { NAME, scenarioDocument } from './uc-scenario-document'

@@ -1,4 +1,4 @@
-// DFC-1282 spec-only cases: T-332 SJ-7 / SJ-8 -- a jump to a pinned task group that the pinned band draws makes only the SJ-6 move, whatever room is left below the band; a pinned task group the band does not draw is told as RS-66.
+// File: dfc-1282-sj-7-sj-8-a-pinned-task-group-drawn-in-the-band-is-never-told-as-no-room.test: DFC-1282 spec-only cases: T-332 SJ-7 / SJ-8 -- a jump to a pinned task group that the pinned band draws makes only the SJ-6 move, whatever room is left below the band; a pinned task group the band does not draw is told as RS-66.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

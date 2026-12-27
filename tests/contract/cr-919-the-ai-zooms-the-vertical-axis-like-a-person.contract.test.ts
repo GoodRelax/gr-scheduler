@@ -1,4 +1,4 @@
-// CR-919 section 8: the AI zooms the vertical axis as a person does, and every screen road lands it with CM-120.
+// File: cr-919-the-ai-zooms-the-vertical-axis-like-a-person.contract.test: CR-919 section 8: the AI zooms the vertical axis as a person does, and every screen road lands it with CM-120.
 
 import { readRepoFile } from '../spec-files'
 

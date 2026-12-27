@@ -1,4 +1,4 @@
-// UF-165 spec-only tests: the one PNG road of a saved picture and a copied one (IO-4, IO-6) paints at the S-81 size, and a refusal is told by its table T-233 reason instead of a picture.
+// File: uf-165-png-or-notification.test: UF-165 spec-only tests: the one PNG road of a saved picture and a copied one (IO-4, IO-6) paints at the S-81 size, and a refusal is told by its table T-233 reason instead of a picture.
 
 import { describe, expect, it } from 'vitest'
 

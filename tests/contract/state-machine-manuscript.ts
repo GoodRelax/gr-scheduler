@@ -1,4 +1,4 @@
-// Reads docs/spec/_source/state-machines.json (stateMachines[], NDD appendix A.6) as the region view of state_machine_source.py, test side.
+// File: state-machine-manuscript: Reads docs/spec/_source/state-machines.json (stateMachines[], NDD appendix A.6) as the region view of state_machine_source.py, test side.
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 

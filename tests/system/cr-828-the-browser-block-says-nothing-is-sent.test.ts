@@ -1,4 +1,4 @@
-// CR-828 on the shipped build: the help's browser functions block shows the dictionary sentence under its rows, in ja and en, within one screen.
+// File: cr-828-the-browser-block-says-nothing-is-sent.test: CR-828 on the shipped build: the help's browser functions block shows the dictionary sentence under its rows, in ja and en, within one screen.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { existsSync } from 'node:fs'

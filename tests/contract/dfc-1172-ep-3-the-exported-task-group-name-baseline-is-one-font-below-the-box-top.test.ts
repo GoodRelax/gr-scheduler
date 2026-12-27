@@ -1,4 +1,4 @@
-// DFC-1172: the exported task group name stands with its baseline one font size below the top of its task group title box (EP-3).
+// File: dfc-1172-ep-3-the-exported-task-group-name-baseline-is-one-font-below-the-box-top.test: DFC-1172: the exported task group name stands with its baseline one font size below the top of its task group title box (EP-3).
 
 import { describe, expect, it } from 'vitest'
 

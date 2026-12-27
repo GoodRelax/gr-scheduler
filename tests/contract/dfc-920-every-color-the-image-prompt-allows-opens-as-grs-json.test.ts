@@ -1,4 +1,4 @@
-// DFC-920: every color spelling the copied image-to-data prompt (FR-068) allows is one the GRS JSON read path opens (AT-102, AT-58).
+// File: dfc-920-every-color-the-image-prompt-allows-opens-as-grs-json.test: DFC-920: every color spelling the copied image-to-data prompt (FR-068) allows is one the GRS JSON read path opens (AT-102, AT-58).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

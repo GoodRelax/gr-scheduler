@@ -1,4 +1,4 @@
-// UF-228 spec-only tests: the search-hit jump of table T-332 -- landing view writes, the jump from a cell, the AM-16 landing.
+// File: t-332-search-hit-jump.test: UF-228 spec-only tests: the search-hit jump of table T-332 -- landing view writes, the jump from a cell, the AM-16 landing.
 
 import { describe, expect, it } from 'vitest'
 

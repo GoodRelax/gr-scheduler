@@ -1,4 +1,4 @@
-// W3 spec-only tester 5: table T-270 -- a press and a drag are told apart by S-208 on either axis.
+// File: w3-t5-t-270-press-or-drag-is-s-208.contract.test: W3 spec-only tester 5: table T-270 -- a press and a drag are told apart by S-208 on either axis.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

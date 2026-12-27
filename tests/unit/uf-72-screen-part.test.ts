@@ -1,4 +1,4 @@
-// Unit tests: readScreenPartAt of the DOM screen surface answers which UI part and entry a point is on.
+// File: uf-72-screen-part.test: Unit tests: readScreenPartAt of the DOM screen surface answers which UI part and entry a point is on.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
@@ -626,7 +626,7 @@ interface World {
   readonly markupWrites: { node: FakeElement; value: string }[]
   readonly hostMembers: string[]
   readonly pointQueries: PointQuery[]
-  // Summary: This file's own placing, keyed by `data-icon` first and then by `data-role`.
+  // Summary: layout shall hold this file's own placing, keyed by `data-icon` first and then by `data-role`.
   readonly layout: Map<string, ScreenRect>
   mount: FakeElement | null
   activeElement: FakeElement | null
@@ -879,7 +879,7 @@ function serialize(element: FakeElement): string {
   return `<${tag}${attributes}${style === '' ? '' : ` style="${style}"`}>${inside}</${tag}>`
 }
 
-// Summary: A tiny selector engine for `[attr]`, `[attr="value"]`, a tag and a descendant.
+// Summary: The selector engine shall match `[attr]`, `[attr="value"]`, a tag and a descendant.
 function matches(element: FakeElement, selector: string): boolean {
   const parts = selector.trim().split(/\s+(?![^[]*\])/)
   const last = parts[parts.length - 1]
@@ -2281,7 +2281,7 @@ const T_051_HF5_SAME_SIZE = '`GRS` は、タスクグループ名の文字サイ
 
 const FR_098_ONE_PER_TASK_GROUP = '`GRS` は、ピン止めボタン（`Pin Button`）を、タスクグループパネルの各タスクグループに 1 つ置くこと。'
 
-// Summary: A length that contributes nothing, counting `none` and `auto` as its absence.
+// Summary: The reader shall give a length that contributes nothing, counting `none` and `auto` as its absence.
 const isZeroLength = (value: string): boolean =>
   value === '' || /^(0(?:[a-z%]+)?|none|auto|initial|unset)$/i.test(value.trim())
 
@@ -2633,7 +2633,7 @@ function nameCellOf(row: FakeElement): FakeElement | null {
   return before[before.length - 1] ?? null
 }
 
-// Summary: Splits a shorthand at the top level, so `calc(0.25em + 2em)` stays one value.
+// Summary: The splitter shall split a shorthand at the top level, so `calc(0.25em + 2em)` stays one value.
 function shorthandParts(value: string): string[] {
   const parts: string[] = []
   let depth = 0
@@ -2921,7 +2921,7 @@ interface SheetRule {
   readonly declarations: ReadonlyMap<string, SheetDeclaration>
 }
 
-// Summary: A tiny stylesheet reader for the flat selector lists and declaration blocks a single-file page carries.
+// Summary: The stylesheet reader shall read the flat selector lists and declaration blocks a single-file page carries.
 // Trap: it knows nothing of at-rules: a rule inside `@media` reads as always
 // applying, so re-read this if one ever appears.
 function parseCss(css: string): SheetRule[] {
@@ -2952,7 +2952,7 @@ const sheetRulesOf = (root: FakeElement): SheetRule[] =>
     .filter((one) => one.tagName === 'STYLE')
     .flatMap((one) => parseCss(one.textContent))
 
-// Summary: The declaration a rule set gives this node while the pointer rests where the selector names, the last match winning, or null.
+// Summary: The reader shall give the declaration a rule set gives this node while the pointer rests where the selector names, the last match winning, or null.
 // Why: `:hover` may sit on any part of the selector: HF-6 keys on the name, an
 // ancestor of the control, so the condition is stripped wherever it stands.
 function hoverDeclaration(
@@ -3398,7 +3398,7 @@ const S_138_STRIP_WIDTH = (() => {
   return Number(found[0])
 })()
 
-// Summary: The width this node fixes for itself in px, from `width`, `min-width` or `flex-basis`, or null.
+// Summary: The reader shall give the width this node fixes for itself in px, from `width`, `min-width` or `flex-basis`, or null.
 function fixedWidthPx(element: FakeElement): number | null {
   const declared = styleMap(element)
   const candidates = [
@@ -3584,7 +3584,7 @@ function gridLineOf(value: string | undefined): number | null {
   return found === null ? null : Number(found[1])
 }
 
-// Summary: Where one control stands, as a rightward key and a downward key with the reading that produced them.
+// Summary: The reader shall give where one control stands, as a rightward key and a downward key with the reading that produced them.
 function placeOf(node: FakeElement): {
   readonly x: number
   readonly y: number
@@ -3616,7 +3616,7 @@ function placeOf(node: FakeElement): {
 
 const axisOf = (keys: readonly number[]): number[] => [...new Set(keys)].sort((a, b) => a - b)
 
-// Summary: The lattice as `[column][rank]` of T-109 rows, columns left to right and ranks top to bottom.
+// Summary: The reader shall give the lattice as `[column][rank]` of T-109 rows, columns left to right and ranks top to bottom.
 function latticeOf(nodes: readonly FakeElement[]): string[][] {
   const placed = nodes.map((node) => ({ icon: iconOf(node), ...placeOf(node) }))
   const how = new Set(placed.map((one) => one.how))

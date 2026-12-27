@@ -1,4 +1,4 @@
-// CR-429: a pj12 file and a pj15 file each come back from an unedited round trip, valid and equal.
+// File: cr-429-fr-021-both-versions-come-back.test: CR-429: a pj12 file and a pj15 file each come back from an unedited round trip, valid and equal.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

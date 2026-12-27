@@ -1,4 +1,4 @@
-// UF-237 spec-only tests: the action the translator returned (table T-036) is carried to the gate, the flows and the effects, the shell stands on what was created, and the properties panel follows the choice (FR-072).
+// File: uf-237-action-carry-out.test: UF-237 spec-only tests: the action the translator returned (table T-036) is carried to the gate, the flows and the effects, the shell stands on what was created, and the properties panel follows the choice (FR-072).
 
 import { describe, expect, it, vi } from 'vitest'
 

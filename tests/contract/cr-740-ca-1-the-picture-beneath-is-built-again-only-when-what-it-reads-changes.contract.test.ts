@@ -1,4 +1,4 @@
-// CR-740 from docs/spec only: T-071a CE-5 (IMPS-2082) holds the picture beneath while what it reads is the same, and never holds the export picture.
+// File: cr-740-ca-1-the-picture-beneath-is-built-again-only-when-what-it-reads-changes.contract.test: CR-740 from docs/spec only: T-071a CE-5 (IMPS-2082) holds the picture beneath while what it reads is the same, and never holds the export picture.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 

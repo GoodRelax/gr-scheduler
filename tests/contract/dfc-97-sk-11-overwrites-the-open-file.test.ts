@@ -1,4 +1,4 @@
-// Contract tests: SK-11 on a document already in a file writes over that file, opens nothing and asks nothing.
+// File: dfc-97-sk-11-overwrites-the-open-file.test: Contract tests: SK-11 on a document already in a file writes over that file, opens nothing and asks nothing.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

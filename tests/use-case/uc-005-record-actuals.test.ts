@@ -1,4 +1,4 @@
-// Use-case test for UC-005 (record actuals), table T-334 row VT-1.
+// File: uc-005-record-actuals.test: Use-case test for UC-005 (record actuals), table T-334 row VT-1.
 import { expect, test, type Page } from '@playwright/test'
 import { VIEWPORT, answerConfirmation, drag, enableAgentApi, figureBox, launch, press, readDocument, settle } from './uc-harness'
 

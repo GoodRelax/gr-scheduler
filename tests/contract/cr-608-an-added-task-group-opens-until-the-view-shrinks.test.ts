@@ -1,4 +1,4 @@
-// CR-608 tests 1-5 and 8: a task group added with IC-91 stands shown, and a vertical shrink writes no task group value (JDG-3663).
+// File: cr-608-an-added-task-group-opens-until-the-view-shrinks.test: CR-608 tests 1-5 and 8: a task group added with IC-91 stands shown, and a vertical shrink writes no task group value (JDG-3663).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// CR-557 seams S-3 and S-4: a pressed theme hue swatch issues setThemeHue once, and one undo takes it back.
+// File: cr-557-a-pressed-hue-swatch-is-one-undoable-step.test: CR-557 seams S-3 and S-4: a pressed theme hue swatch issues setThemeHue once, and one undo takes it back.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

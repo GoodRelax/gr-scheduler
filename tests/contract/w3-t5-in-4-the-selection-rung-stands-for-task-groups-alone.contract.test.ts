@@ -1,4 +1,4 @@
-// W3 spec-only tester 5: the IN-4 selection rung stands for chosen task groups alone (FR-085) and clears both selections (T-283 RG-6, T-293).
+// File: w3-t5-in-4-the-selection-rung-stands-for-task-groups-alone.contract.test: W3 spec-only tester 5: the IN-4 selection rung stands for chosen task groups alone (FR-085) and clears both selections (T-283 RG-6, T-293).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

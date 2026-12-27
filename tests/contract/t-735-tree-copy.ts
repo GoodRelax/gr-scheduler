@@ -1,4 +1,4 @@
-// A throwaway copy of the trees the manuscript generators read, so a case can break a manuscript and run a generator's --check.
+// File: t-735-tree-copy: A throwaway copy of the trees the manuscript generators read, so a case can break a manuscript and run a generator's --check.
 
 import { spawnSync } from 'node:child_process'
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'

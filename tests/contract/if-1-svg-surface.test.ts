@@ -1,4 +1,4 @@
-// Contract tests: the IF-1 SvgSurface seam puts the picture beneath, as keyed pieces and a shift, on the screen.
+// File: if-1-svg-surface.test: Contract tests: the IF-1 SvgSurface seam puts the picture beneath, as keyed pieces and a shift, on the screen.
 
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'

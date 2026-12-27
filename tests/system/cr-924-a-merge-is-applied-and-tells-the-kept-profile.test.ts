@@ -1,4 +1,4 @@
-// CR-924 on the shipped build: two documents made apart merge, keep the open document's profile and settings, tell RS-115, and Undo takes the merge back.
+// File: cr-924-a-merge-is-applied-and-tells-the-kept-profile.test: CR-924 on the shipped build: two documents made apart merge, keep the open document's profile and settings, tell RS-115, and Undo takes the merge back.
 
 import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'

@@ -1,4 +1,4 @@
-// CR-766 / CR-796 spec-only tests: the commands of table T-108 are one closed choice each in the second relay resource, grs-commands.schema.json; the MCP input of applyCommands (AM-7) holds the stamp and, per command, only its kind.
+// File: cr-766-the-applycommands-input-is-one-choice-per-command.contract.test: CR-766 / CR-796 spec-only tests: the commands of table T-108 are one closed choice each in the second relay resource, grs-commands.schema.json; the MCP input of applyCommands (AM-7) holds the stamp and, per command, only its kind.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

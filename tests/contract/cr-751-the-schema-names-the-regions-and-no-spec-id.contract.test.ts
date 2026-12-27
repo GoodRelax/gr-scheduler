@@ -1,4 +1,4 @@
-// CR-751 (spec-only): the generated schema states the T-376 regions as enums, the S-582 span limit as maxItems, the minute-level reading, and names no specification ID (Chapter 6.2, JDG-2039).
+// File: cr-751-the-schema-names-the-regions-and-no-spec-id.contract.test: CR-751 (spec-only): the generated schema states the T-376 regions as enums, the S-582 span limit as maxItems, the minute-level reading, and names no specification ID (Chapter 6.2, JDG-2039).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

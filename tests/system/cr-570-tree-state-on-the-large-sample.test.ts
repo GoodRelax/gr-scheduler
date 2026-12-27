@@ -1,4 +1,4 @@
-// CR-570 section 9 claims 1-10 on the shipped build with sample-large-erp-program.ja.xml (T-328, T-329).
+// File: cr-570-tree-state-on-the-large-sample.test: CR-570 section 9 claims 1-10 on the shipped build with sample-large-erp-program.ja.xml (T-328, T-329).
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { specTable } from '../contract/spec-table'

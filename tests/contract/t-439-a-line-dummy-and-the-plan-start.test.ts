@@ -1,4 +1,4 @@
-// FR-104 table T-439, row IMPS-1618: a line-only dummy never shares ground with the plan start (GA-10).
+// File: t-439-a-line-dummy-and-the-plan-start.test: FR-104 table T-439, row IMPS-1618: a line-only dummy never shares ground with the plan start (GA-10).
 
 import { describe, expect, it } from 'vitest'
 

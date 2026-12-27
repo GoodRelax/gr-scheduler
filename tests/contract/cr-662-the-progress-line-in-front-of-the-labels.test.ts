@@ -1,4 +1,4 @@
-// CR-662 (FR-110, table T-020 ZO-16 / ZO-8 / ZO-13): the progress line's own layer, on screen and in the export.
+// File: cr-662-the-progress-line-in-front-of-the-labels.test: CR-662 (FR-110, table T-020 ZO-16 / ZO-8 / ZO-13): the progress line's own layer, on screen and in the export.
 
 import { describe, expect, it } from 'vitest'
 

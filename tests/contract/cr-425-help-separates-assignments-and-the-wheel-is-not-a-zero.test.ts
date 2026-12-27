@@ -1,4 +1,4 @@
-// CR-425, CR-770: the generated help roster carries the keys alone, the screen spells a chord Ctrl+A and joins two assignments with the dictionary's word, and IC-102 is drawn as figure F-019.
+// File: cr-425-help-separates-assignments-and-the-wheel-is-not-a-zero.test: CR-425, CR-770: the generated help roster carries the keys alone, the screen spells a chord Ctrl+A and joins two assignments with the dictionary's word, and IC-102 is drawn as figure F-019.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

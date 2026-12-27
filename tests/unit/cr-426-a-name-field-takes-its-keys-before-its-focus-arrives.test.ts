@@ -1,4 +1,4 @@
-// CR-426: while a name field is asked for focus, one-character keys are not shortcuts; the ask is retried; the record writes table T-263.
+// File: cr-426-a-name-field-takes-its-keys-before-its-focus-arrives.test: CR-426: while a name field is asked for focus, one-character keys are not shortcuts; the ask is retried; the record writes table T-263.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

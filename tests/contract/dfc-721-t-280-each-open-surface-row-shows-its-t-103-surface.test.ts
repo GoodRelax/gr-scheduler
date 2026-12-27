@@ -1,4 +1,4 @@
-// DFC-721 spec-only cases: T-280 -- every U row dialogDisplayStateMachine.open carries as surfaceName opens the surface table T-103 names for that row, headed by the FR-038 dictionary word, and FR-074 / FR-088 are no surface names; U-65 is a tool window, no open surface (IMPS-726, UZ-13).
+// File: dfc-721-t-280-each-open-surface-row-shows-its-t-103-surface.test: DFC-721 spec-only cases: T-280 -- every U row dialogDisplayStateMachine.open carries as surfaceName opens the surface table T-103 names for that row, headed by the FR-038 dictionary word, and FR-074 / FR-088 are no surface names; U-65 is a tool window, no open surface (IMPS-726, UZ-13).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

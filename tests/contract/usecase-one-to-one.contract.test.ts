@@ -1,4 +1,4 @@
-// Spec: T-062, EG-1
+// File: usecase-one-to-one.contract.test: contract cases that each use case of the specification has one UseCase component
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -46,6 +46,7 @@ const USE_CASE_COMPONENTS = specTable('T-062')
 const componentsNamedAfter = (useCase: SpecUseCase) =>
   USE_CASE_COMPONENTS.filter((row) => ALLOWED_SUFFIXES.some((suffix) => row.component === useCase.name + suffix))
 
+// Spec: T-062, EG-1
 describe('each use case of Chapter 3.2 has one UseCase component of the same name (T-062, EG-1)', () => {
   it('reads the use cases and their English names from the headings', () => {
     expect(USE_CASES.length).toBeGreaterThan(0)

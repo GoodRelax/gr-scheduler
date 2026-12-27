@@ -1,4 +1,4 @@
-// Pins CR-652: palette rows wrap at S-488 and the IC-54 label is drawn at S-489 (FR-053).
+// File: cr-652-palette-rows-and-armed-label.test: Pins CR-652: palette rows wrap at S-488 and the IC-54 label is drawn at S-489 (FR-053).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

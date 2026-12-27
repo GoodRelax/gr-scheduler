@@ -1,4 +1,4 @@
-// HF-12 / IMPS-1112: after the head's Collapse Below a pinned top level stays drawn, and a second press writes nothing.
+// File: hf-12-the-head-fold-all-over-a-drawn-pin.test: HF-12 / IMPS-1112: after the head's Collapse Below a pinned top level stays drawn, and a second press writes nothing.
 
 import { afterEach, describe, expect, it } from 'vitest'
 

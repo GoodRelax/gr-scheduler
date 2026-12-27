@@ -1,4 +1,4 @@
-// DFC-2980: FR-107 table T-270 rows PE-8 / PE-10 -- a progress marker pulled with many moves.
+// File: dfc-2980-a-marker-pulled-with-many-moves-puts-the-actual.test: DFC-2980: FR-107 table T-270 rows PE-8 / PE-10 -- a progress marker pulled with many moves.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

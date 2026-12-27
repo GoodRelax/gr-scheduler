@@ -1,4 +1,4 @@
-// Contract tests: each MCP tool's input schema is derived from the argument column of table T-107.
+// File: cr-765-the-mcp-tool-inputs-are-the-printed-arguments.contract.test: Contract tests: each MCP tool's input schema is derived from the argument column of table T-107.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

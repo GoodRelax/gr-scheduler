@@ -1,4 +1,4 @@
-// FR-109 table T-444: the grab rows -- which half of a line-only shape a grab may take, and what a milestone never offers.
+// File: t-444-grab-lanes.test: FR-109 table T-444: the grab rows -- which half of a line-only shape a grab may take, and what a milestone never offers.
 
 import { describe, expect, it } from 'vitest'
 

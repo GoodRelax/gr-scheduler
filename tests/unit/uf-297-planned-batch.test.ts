@@ -1,4 +1,4 @@
-// UF-297: withPageExpansions expands zoomToFit and the vertical zoom, and keeps each planned command's sent index.
+// File: uf-297-planned-batch.test: UF-297: withPageExpansions expands zoomToFit and the vertical zoom, and keeps each planned command's sent index.
 
 import { describe, expect, it } from 'vitest'
 

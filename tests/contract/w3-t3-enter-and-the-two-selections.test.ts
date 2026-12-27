@@ -1,4 +1,4 @@
-// W3 tester 3: Enter and the two selections (objects and task groups), and a task group selection that outlives its task group.
+// File: w3-t3-enter-and-the-two-selections.test: W3 tester 3: Enter and the two selections (objects and task groups), and a task group selection that outlives its task group.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// CR-928 F1 contract: a re-read with broken spots left out still asks QN-5, and every file-flow effect carries the argument its event or state gives (T-290).
+// File: cr-928-file-flow-asks-qn-5-after-broken-spots-and-carries-every-effect-argument.contract.test: CR-928 F1 contract: a re-read with broken spots left out still asks QN-5, and every file-flow effect carries the argument its event or state gives (T-290).
 
 import { describe, expect, it } from 'vitest'
 

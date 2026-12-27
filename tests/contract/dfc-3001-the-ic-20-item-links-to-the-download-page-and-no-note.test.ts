@@ -1,4 +1,4 @@
-// Contract tests: the Help IC-20 item links to the download page, and the Help holds no note row.
+// File: dfc-3001-the-ic-20-item-links-to-the-download-page-and-no-note.test: Contract tests: the Help IC-20 item links to the download page, and the Help holds no note row.
 
 import { describe, expect, it } from 'vitest'
 

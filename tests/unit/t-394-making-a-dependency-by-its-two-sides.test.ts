@@ -1,4 +1,4 @@
-// T-394: the armed dependency line makes its kind from the two sides, and a refused line leaves the arm and the document as they were.
+// File: t-394-making-a-dependency-by-its-two-sides.test: T-394: the armed dependency line makes its kind from the two sides, and a refused line leaves the arm and the document as they were.
 
 import { afterEach, describe, expect, it } from 'vitest'
 

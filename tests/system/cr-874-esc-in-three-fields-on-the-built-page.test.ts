@@ -1,4 +1,4 @@
-// Spec: IN-4, IF-9, WM-9, T-283 -- CR-874 on the built page: the three fields no other case presses Esc in.
+// File: cr-874-esc-in-three-fields-on-the-built-page.test: system cases of Esc in three entry fields on the built page
 
 import { expect, test, type Page } from '@playwright/test'
 import { readRepoFile } from '../spec-files'
@@ -27,6 +27,7 @@ const DOCUMENT_TITLE = roleOf('U-27')
 const PROPERTIES_PANEL = roleOf('U-25')
 const APP_HEADER = '[data-role="App Header"]'
 
+// Spec: IN-4, IF-9, WM-9, T-283
 test.describe('the manuscript these cases stand on', () => {
   test('01-04 still says the three clauses quoted here', () => {
     for (const clause of [IN_4_FOCUS_RUNG, IN_4_RESTORE, IN_4_LEAVE]) expect(REQUIREMENTS, clause).toContain(clause)

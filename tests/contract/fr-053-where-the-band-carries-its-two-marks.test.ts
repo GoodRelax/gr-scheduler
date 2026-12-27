@@ -1,4 +1,4 @@
-// Contract tests: the grab band carries IC-53 at its right end and IC-75 to its right.
+// File: fr-053-where-the-band-carries-its-two-marks.test: Contract tests: the grab band carries IC-53 at its right end and IC-75 to its right.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

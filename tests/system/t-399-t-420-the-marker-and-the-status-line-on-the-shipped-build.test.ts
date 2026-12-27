@@ -1,4 +1,4 @@
-// Spec-only cases of T-399 and T-420 on the shipped build: how the progress status mark is inked, placed and pressed, and when the status line is drawn.
+// File: t-399-t-420-the-marker-and-the-status-line-on-the-shipped-build.test: Spec-only cases of T-399 and T-420 on the shipped build: how the progress status mark is inked, placed and pressed, and when the status line is drawn.
 
 import { expect, test, type Page } from '@playwright/test'
 

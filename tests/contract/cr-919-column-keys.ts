@@ -1,4 +1,4 @@
-// CR-919 section 5: the Agent API names each table column by the name GRS JSON stores it under, not by its row id.
+// File: cr-919-column-keys: CR-919 section 5: the Agent API names each table column by the name GRS JSON stores it under, not by its row id.
 
 // Spec: AV-17, AV-20, T-331, T-347, T-371, T-374
 // Why: typed from the change request's table (JDG-3285, BGQA88 Q1-Q4, BGQA97), never read from src, so a test

@@ -1,4 +1,4 @@
-// CR-754 spec-only cases: S-197 / S-171 and FR-006 -- the panel font, its default width, and a fixed-list choice that keeps its room (DFC-2519).
+// File: cr-754-s-171-s-197-the-panel-font-and-the-kept-choices.test: CR-754 spec-only cases: S-197 / S-171 and FR-006 -- the panel font, its default width, and a fixed-list choice that keeps its room (DFC-2519).
 
 import { describe, expect, it } from 'vitest'
 

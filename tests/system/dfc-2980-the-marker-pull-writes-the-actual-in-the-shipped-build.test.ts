@@ -1,4 +1,4 @@
-// DFC-2980: FR-107 table T-270 row PE-8 on the shipped build -- a marker pulled in 1 px steps puts the actual of table T-245 row GO-9.
+// File: dfc-2980-the-marker-pull-writes-the-actual-in-the-shipped-build.test: DFC-2980: FR-107 table T-270 row PE-8 on the shipped build -- a marker pulled in 1 px steps puts the actual of table T-245 row GO-9.
 
 import { expect, test, type Page } from '@playwright/test'
 

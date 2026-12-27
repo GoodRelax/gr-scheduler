@@ -1,4 +1,4 @@
-// CR-856 spec-only contract: the AI writes under the name it gave in initialize (ED-2), and each Fix Log row names its writer (DX-12, FM-10).
+// File: cr-856-f-the-ai-names-itself-and-the-fix-log-names-the-writer.contract.test: CR-856 spec-only contract: the AI writes under the name it gave in initialize (ED-2), and each Fix Log row names its writer (DX-12, FM-10).
 
 import { createHash, randomBytes } from 'node:crypto'
 import { connect, type Socket } from 'node:net'

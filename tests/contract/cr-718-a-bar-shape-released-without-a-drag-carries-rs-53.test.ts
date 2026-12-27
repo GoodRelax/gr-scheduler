@@ -1,4 +1,4 @@
-// CR-718 spec-only cases: a bar shape pressed and released without a drag makes no task, carries RS-53, and stands no notification (FR-001 TC-8, FR-076).
+// File: cr-718-a-bar-shape-released-without-a-drag-carries-rs-53.test: CR-718 spec-only cases: a bar shape pressed and released without a drag makes no task, carries RS-53, and stands no notification (FR-001 TC-8, FR-076).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

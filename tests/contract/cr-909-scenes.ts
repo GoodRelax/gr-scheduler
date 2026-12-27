@@ -1,4 +1,4 @@
-// Test helper: CR-909 scenes of one Task Group as documents -- no renderer, so a Playwright file can load it too.
+// File: cr-909-scenes: Test helper: CR-909 scenes of one Task Group as documents -- no renderer, so a Playwright file can load it too.
 
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'

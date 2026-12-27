@@ -1,4 +1,4 @@
-// T-665 spec-only case: after a new document is started, both lines of the header file status go back to the not-yet-written side
+// File: t-665-a-new-document-clears-the-file-status.contract.test: T-665 spec-only case: after a new document is started, both lines of the header file status go back to the not-yet-written side
 
 import { describe, expect, it } from 'vitest'
 

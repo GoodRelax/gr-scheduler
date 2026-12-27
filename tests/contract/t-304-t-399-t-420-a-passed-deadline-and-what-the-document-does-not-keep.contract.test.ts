@@ -1,4 +1,4 @@
-// Contract cases for T-304 IMPS-513, T-399 IMPS-494 and T-420 IMPS-525: a passed deadline is not a delay; no marker colour or line flag is kept.
+// File: t-304-t-399-t-420-a-passed-deadline-and-what-the-document-does-not-keep.contract.test: Contract cases for T-304 IMPS-513, T-399 IMPS-494 and T-420 IMPS-525: a passed deadline is not a delay; no marker colour or line flag is kept.
 
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'

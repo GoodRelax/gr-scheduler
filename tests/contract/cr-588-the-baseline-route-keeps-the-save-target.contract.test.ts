@@ -1,4 +1,4 @@
-// CR-588 contract: the 'baseline' route opens the OP-2 chooser (OP-15) and never moves the save target FR-060 overwrites (OP-9).
+// File: cr-588-the-baseline-route-keeps-the-save-target.contract.test: CR-588 contract: the 'baseline' route opens the OP-2 chooser (OP-15) and never moves the save target FR-060 overwrites (OP-9).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

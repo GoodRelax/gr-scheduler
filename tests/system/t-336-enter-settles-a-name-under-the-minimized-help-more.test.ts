@@ -1,4 +1,4 @@
-// FR-036 table T-336 on the shipped build: with the help minimized, Enter still settles an in-place name edit (SK-19, second rung).
+// File: t-336-enter-settles-a-name-under-the-minimized-help-more.test: FR-036 table T-336 on the shipped build: with the help minimized, Enter still settles an in-place name edit (SK-19, second rung).
 
 import { expect, test, type Page } from '@playwright/test'
 

@@ -1,4 +1,4 @@
-// CR-873: WM-14 -- the watermark takes S-640 while the theme is dark and S-102 otherwise; S-221 sizes the text; WM-15 -- it takes no pointer events.
+// File: cr-873-the-watermark-opacity-follows-the-theme.test: CR-873: WM-14 -- the watermark takes S-640 while the theme is dark and S-102 otherwise; S-221 sizes the text; WM-15 -- it takes no pointer events.
 
 import { describe, expect, it } from 'vitest'
 

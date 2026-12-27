@@ -1,4 +1,4 @@
-// Spec-only case of table T-421 on the shipped build: the days of a delay take no occupied width (OC-8), so a late task stacks as on time.
+// File: t-421-the-delay-days-take-no-width.test: Spec-only case of table T-421 on the shipped build: the days of a delay take no occupied width (OC-8), so a late task stacks as on time.
 
 import { expect, test, type Page } from '@playwright/test'
 

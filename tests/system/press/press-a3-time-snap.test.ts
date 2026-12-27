@@ -1,4 +1,4 @@
-// Press (prebeta 2026-12): A3 ledger rows on where a release lands with the time of day shown, pressed on the shipped build. Spec-only.
+// File: press-a3-time-snap.test: Press (prebeta 2026-12): A3 ledger rows on where a release lands with the time of day shown, pressed on the shipped build. Spec-only.
 import { expect, test, type Page } from '@playwright/test'
 import { VIEWPORT, answerConfirmation, enableAgentApi, figureBox, launch, press, readDocument, settle, type Box } from '../../use-case/uc-harness'
 

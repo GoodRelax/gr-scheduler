@@ -1,4 +1,4 @@
-// CR-851 spec-only cases: the Agent API task group show-mode commands CM-113..CM-116, CM-72, CM-26, CM-28, CM-73 (T-328, AV-3, AV-22).
+// File: cr-851-agent-api-show-mode-commands.contract.test: CR-851 spec-only cases: the Agent API task group show-mode commands CM-113..CM-116, CM-72, CM-26, CM-28, CM-73 (T-328, AV-3, AV-22).
 
 import { afterEach, describe, expect, it } from 'vitest'
 

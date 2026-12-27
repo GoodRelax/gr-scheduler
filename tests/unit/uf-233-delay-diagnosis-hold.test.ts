@@ -1,4 +1,4 @@
-// UF-233 spec-only tests: the delay diagnostics held once per run (FR-130, S-445) -- the IC-107 / IC-168 entries, starting, running again and ending, and the window's row of a pressed marker (RW-19).
+// File: uf-233-delay-diagnosis-hold.test: UF-233 spec-only tests: the delay diagnostics held once per run (FR-130, S-445) -- the IC-107 / IC-168 entries, starting, running again and ending, and the window's row of a pressed marker (RW-19).
 
 import { describe, expect, it } from 'vitest'
 

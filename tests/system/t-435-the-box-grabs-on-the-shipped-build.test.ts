@@ -1,4 +1,4 @@
-// Table T-435 (FR-016) spec-only cases on the shipped build: the grab points of a highlight box and the leader tip of a comment box.
+// File: t-435-the-box-grabs-on-the-shipped-build.test: Table T-435 (FR-016) spec-only cases on the shipped build: the grab points of a highlight box and the leader tip of a comment box.
 
 import { expect, test, type Page } from '@playwright/test'
 

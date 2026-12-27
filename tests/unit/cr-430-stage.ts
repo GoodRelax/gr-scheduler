@@ -1,4 +1,4 @@
-// CR-430: one document and one frame loop the press-and-drag cases drive.
+// File: cr-430-stage: CR-430: one document and one frame loop the press-and-drag cases drive.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

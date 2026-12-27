@@ -1,4 +1,4 @@
-// Contract tests for table T-751: a finding of the Delay Diagnosis Report tells its values in screen words, in all four places it is read.
+// File: cr-919-t-751-a-finding-tells-its-values-in-screen-words.contract.test: Contract tests for table T-751: a finding of the Delay Diagnosis Report tells its values in screen words, in all four places it is read.
 
 import { describe, expect, it } from 'vitest'
 

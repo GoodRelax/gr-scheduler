@@ -1,4 +1,4 @@
-// Unit tests: the shipped startup template draws its task group hierarchy on its very first frame.
+// File: fr-027-startup-shows-its-depth.test: Unit tests: the shipped startup template draws its task group hierarchy on its very first frame.
 
 import { describe, expect, it } from 'vitest'
 import { readRepoFile } from '../spec-files'
@@ -70,7 +70,7 @@ const firstNumberOf = (cell: string): number => {
 
 const TP_8 = rowOf('T-226', 'TP-8')
 
-// Summary: depthByParent() counts a root as depth 1, the sense TaskGroupPlacement.depth publishes.
+// Summary: depthByParent() shall count a root as depth 1, the sense TaskGroupPlacement.depth publishes.
 function depthByParent(
   rows: readonly Loose[],
   keyOf: (row: Loose) => unknown,
@@ -224,7 +224,7 @@ const fixedPlaceOf = (settings: DocumentSettings) =>
 
 // Why: bisection, not S-87's expression: only where the rung stands matters, and
 // S-88 above one keeps the ladder monotone in zoomY.
-// Summary: rungOf() returns the smallest zoomY at which FR-018 admits a depth, between S-97 and S-98.
+// Summary: rungOf() shall return the smallest zoomY at which FR-018 admits a depth, between S-97 and S-98.
 function rungOf(depth: number, settings: DocumentSettings): number {
   let below = NOT_STORED_ZOOM_BOUNDS['S-97']
   let above = NOT_STORED_ZOOM_BOUNDS['S-98']

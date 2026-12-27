@@ -1,4 +1,4 @@
-// W3 spec-only cases for FR-076 table T-037 NT-7: a standing question takes no write (RS-27 on the screen, AG-9 for the Agent API) and asks in a y / n form.
+// File: w3-t1-a-standing-question-holds-the-document.test: W3 spec-only cases for FR-076 table T-037 NT-7: a standing question takes no write (RS-27 on the screen, AG-9 for the Agent API) and asks in a y / n form.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { readRepoFile } from '../spec-files'

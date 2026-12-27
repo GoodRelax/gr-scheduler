@@ -1,4 +1,4 @@
-// CR-575 section 9 items 2-5 on the shipped build: the palette band stays grabbable over the App Header, over the help and inside the window.
+// File: cr-575-the-palette-stays-grabbable-over-the-header.test: CR-575 section 9 items 2-5 on the shipped build: the palette band stays grabbable over the App Header, over the help and inside the window.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { bare, bareAll, specTable } from '../contract/spec-table'

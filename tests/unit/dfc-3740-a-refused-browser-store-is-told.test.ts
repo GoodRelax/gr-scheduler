@@ -1,4 +1,4 @@
-// DFC-3740: a browser that refuses a value kept outside the document is told with RS-92 (IO-5, table T-233).
+// File: dfc-3740-a-refused-browser-store-is-told.test: DFC-3740: a browser that refuses a value kept outside the document is told with RS-92 (IO-5, table T-233).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// CR-774 spec-only cases: a release past the depth cap asks QN-16; No writes nothing, Yes moves and lifts the too-deep task groups in one undo step (HF-15, UF-97, QN-16).
+// File: cr-774-hf-15-the-release-asks-qn-16-and-lifts-the-too-deep-groups.contract.test: CR-774 spec-only cases: a release past the depth cap asks QN-16; No writes nothing, Yes moves and lifts the too-deep task groups in one undo step (HF-15, UF-97, QN-16).
 
 import { afterEach, describe, expect, it } from 'vitest'
 

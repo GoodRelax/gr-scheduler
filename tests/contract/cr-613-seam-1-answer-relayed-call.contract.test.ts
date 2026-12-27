@@ -1,4 +1,4 @@
-// CR-613 spec-only tests: SEAM-1, answerRelayedCall (PI-17, UF-185) against a fake AgentApi built from table T-107.
+// File: cr-613-seam-1-answer-relayed-call.contract.test: CR-613 spec-only tests: SEAM-1, answerRelayedCall (PI-17, UF-185) against a fake AgentApi built from table T-107.
 
 import { describe, expect, it } from 'vitest'
 

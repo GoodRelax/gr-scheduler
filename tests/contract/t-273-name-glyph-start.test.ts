@@ -1,4 +1,4 @@
-// FR-002 / T-273 (CR-430, JDG-195): where the drawn glyphs of a name start, with no second S-31.
+// File: t-273-name-glyph-start.test: FR-002 / T-273 (CR-430, JDG-195): where the drawn glyphs of a name start, with no second S-31.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

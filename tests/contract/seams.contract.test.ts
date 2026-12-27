@@ -1,4 +1,4 @@
-// Contract test: the eight seams of table T-065.
+// File: seams.contract.test: Contract test: the eight seams of table T-065.
 
 import { existsSync } from 'node:fs'
 import { readRepoFile } from '../spec-files'

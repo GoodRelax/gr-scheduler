@@ -1,4 +1,4 @@
-// Guard cases for DFC-970: a fit whose zoomY lands below the FR-094 plan floor still draws the plan at the floor.
+// File: dfc-970-a-fit-below-the-floor-draws-the-floor.contract.test: Guard cases for DFC-970: a fit whose zoomY lands below the FR-094 plan floor still draws the plan at the floor.
 
 import { afterEach, describe, expect, it } from 'vitest'
 

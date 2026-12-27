@@ -1,4 +1,4 @@
-// DFC-357 / FR-073 fix-confirmation anchor: a newer document with nothing unread is opened, not refused (FR-360 refuses the rest).
+// File: dfc-357-fr-073-a-newer-version-is-opened-not-refused.test: DFC-357 / FR-073 fix-confirmation anchor: a newer document with nothing unread is opened, not refused (FR-360 refuses the rest).
 
 import { describe, expect, it } from 'vitest'
 import { documentFromJson } from '../../src/adapter/document-codec/document-codec'

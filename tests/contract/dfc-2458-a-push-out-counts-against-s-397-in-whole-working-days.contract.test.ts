@@ -1,4 +1,4 @@
-// DFC-2458 (spec-only): FR-132 counts the push-out in working minutes and rounds it up to working days only to compare it with S-397.
+// File: dfc-2458-a-push-out-counts-against-s-397-in-whole-working-days.contract.test: DFC-2458 (spec-only): FR-132 counts the push-out in working minutes and rounds it up to working days only to compare it with S-397.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

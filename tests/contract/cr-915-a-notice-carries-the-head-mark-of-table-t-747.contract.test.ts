@@ -1,4 +1,4 @@
-// Contract tests: the head mark of a notification, an Import Report Dialog line and a question, read against table T-747 (CR-915).
+// File: cr-915-a-notice-carries-the-head-mark-of-table-t-747.contract.test: Contract tests: the head mark of a notification, an Import Report Dialog line and a question, read against table T-747 (CR-915).
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

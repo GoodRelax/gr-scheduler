@@ -1,4 +1,4 @@
-// Table T-431 (FR-016) spec-only cases on the shipped build: the T-023a order (here PTD-1, the Ctrl drag pan) applies on the schedule drawing only.
+// File: t-431-the-press-order-holds-on-the-drawing-only.test: Table T-431 (FR-016) spec-only cases on the shipped build: the T-023a order (here PTD-1, the Ctrl drag pan) applies on the schedule drawing only.
 
 import { expect, test, type Page } from '@playwright/test'
 

@@ -1,4 +1,4 @@
-// Press batch B3 on the shipped build: MSPDI exports and the shape of the GRS JSON export, written through IC-2 on one page.
+// File: press-b3-mspdi-and-grs-json-exports.test: Press batch B3 on the shipped build: MSPDI exports and the shape of the GRS JSON export, written through IC-2 on one page.
 
 // Why: every expectation is read from docs/spec (T-024, T-033, T-058, T-059, T-228, T-350, S-119/S-120, the document
 // schema); the samples come from sample-schedule/.

@@ -1,4 +1,4 @@
-// CR-621: every window answers GR-24 (title band) and GR-25 (edges) the same way, and an entrance or a part in front answers alone.
+// File: cr-621-a-window-answers-its-title-band-and-edges.test: CR-621: every window answers GR-24 (title band) and GR-25 (edges) the same way, and an entrance or a part in front answers alone.
 
 import { describe, expect, it } from 'vitest'
 

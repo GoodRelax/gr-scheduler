@@ -1,4 +1,4 @@
-// The running application, judged live: which browser, which screen, and how the drawing is read.
+// File: live-app: The running application, judged live: which browser, which screen, and how the drawing is read.
 
 import { chromium, type Browser, type Page } from '@playwright/test'
 import { bare, specTable, type SpecRow } from '../contract/spec-table'

@@ -1,4 +1,4 @@
-// CR-673 spec-only cases: FR-041 gray hue swatches, the IC-127 word, FR-109 stopped actual line, PK-4 head width, IF-9 notifications.
+// File: cr-673-monochrome-swatches-font-size-stopped-line-arrow-head-and-field-notices.contract.test: CR-673 spec-only cases: FR-041 gray hue swatches, the IC-127 word, FR-109 stopped actual line, PK-4 head width, IF-9 notifications.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

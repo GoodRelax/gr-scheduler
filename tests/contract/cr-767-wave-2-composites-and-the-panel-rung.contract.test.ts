@@ -1,4 +1,4 @@
-// CR-767 wave 2 spec-only cases: composites armed / grabbed (JDG-2364), the panel's Esc rung (RG-14, DFC-2720), guard-name unions (RA-2).
+// File: cr-767-wave-2-composites-and-the-panel-rung.contract.test: CR-767 wave 2 spec-only cases: composites armed / grabbed (JDG-2364), the panel's Esc rung (RG-14, DFC-2720), guard-name unions (RA-2).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

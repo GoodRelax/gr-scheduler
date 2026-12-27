@@ -1,4 +1,4 @@
-// Use-case test for UC-014 (merge several schedules into one), table T-334 row VT-1.
+// File: uc-014-merge-schedules-into-one.test: Use-case test for UC-014 (merge several schedules into one), table T-334 row VT-1.
 import { expect, test, type Page } from '@playwright/test'
 import { VIEWPORT, enableAgentApi, figureBox, icon, launch, openByDrop, openThroughIc1, press, readDocument, readSample, settle } from './uc-harness'
 

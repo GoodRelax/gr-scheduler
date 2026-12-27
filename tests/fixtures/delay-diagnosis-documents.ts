@@ -1,4 +1,4 @@
-// CR-893 / IMPS-2066: the documents whose Delay Diagnosis reports were recorded before the calculation was made faster.
+// File: delay-diagnosis-documents: CR-893 / IMPS-2066: the documents whose Delay Diagnosis reports were recorded before the calculation was made faster.
 
 import { readFileSync } from 'node:fs'
 

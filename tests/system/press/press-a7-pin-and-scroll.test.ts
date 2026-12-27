@@ -1,4 +1,4 @@
-// Press (prebeta 2026-12): A7 ledger rows on the pinned band, the search jump and the wheel scroll, pressed on the shipped build. Spec-only.
+// File: press-a7-pin-and-scroll.test: Press (prebeta 2026-12): A7 ledger rows on the pinned band, the search jump and the wheel scroll, pressed on the shipped build. Spec-only.
 import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

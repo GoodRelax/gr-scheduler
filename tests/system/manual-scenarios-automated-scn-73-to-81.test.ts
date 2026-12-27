@@ -1,4 +1,4 @@
-// The @manual scenarios SCN-73..SCN-81 of docs/spec/08-10-test.md section 8.1 pressed on the shipped build (rule 04 section 7.3).
+// File: manual-scenarios-automated-scn-73-to-81.test: The @manual scenarios SCN-73..SCN-81 of docs/spec/08-10-test.md section 8.1 pressed on the shipped build (rule 04 section 7.3).
 
 import { expect, test } from '@playwright/test'
 

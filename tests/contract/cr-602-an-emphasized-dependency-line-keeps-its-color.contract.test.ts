@@ -1,4 +1,4 @@
-// CR-602 spec-only cases: an emphasized dependency line keeps S-159 and adds S-447, and its end Tasks' plans are traced.
+// File: cr-602-an-emphasized-dependency-line-keeps-its-color.contract.test: CR-602 spec-only cases: an emphasized dependency line keeps S-159 and adds S-447, and its end Tasks' plans are traced.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

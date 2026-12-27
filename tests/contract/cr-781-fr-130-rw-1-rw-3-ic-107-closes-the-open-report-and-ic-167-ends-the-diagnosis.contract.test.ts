@@ -1,4 +1,4 @@
-// CR-781 / CR-797 spec-only contract over the shell: IC-107 with the report window open (minimized included) closes the window alone; with it closed it runs the diagnosis again and opens it; IC-40 ends the diagnosis (the End Diagnostics entry is retired); IC-168 re-runs it with the window kept open.
+// File: cr-781-fr-130-rw-1-rw-3-ic-107-closes-the-open-report-and-ic-167-ends-the-diagnosis.contract.test: CR-781 / CR-797 spec-only contract over the shell: IC-107 with the report window open (minimized included) closes the window alone; with it closed it runs the diagnosis again and opens it; IC-40 ends the diagnosis (the End Diagnostics entry is retired); IC-168 re-runs it with the window kept open.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

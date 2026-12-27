@@ -1,4 +1,4 @@
-// CR-850 (spec-only): table T-378 snaps to 15 minutes at the hour tier; the grabs, the status line and the cursors read it.
+// File: cr-850-the-grabs-the-status-line-and-the-cursors-snap-to-fifteen-minutes.test: CR-850 (spec-only): table T-378 snaps to 15 minutes at the hour tier; the grabs, the status line and the cursors read it.
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 

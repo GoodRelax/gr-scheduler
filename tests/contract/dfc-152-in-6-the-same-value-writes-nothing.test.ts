@@ -1,4 +1,4 @@
-// Contract tests: settling a field with the value it started with writes nothing, and its text still stands unsettled.
+// File: dfc-152-in-6-the-same-value-writes-nothing.test: Contract tests: settling a field with the value it started with writes nothing, and its text still stands unsettled.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

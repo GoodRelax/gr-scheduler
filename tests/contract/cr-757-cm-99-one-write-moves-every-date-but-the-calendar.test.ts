@@ -1,4 +1,4 @@
-// CR-757 spec-only cases: CM-99 writes WH-4 to WH-8 in one step, WH-9 writes nothing, WH-10 refuses with IV-14, and one undo brings it back (UN-13).
+// File: cr-757-cm-99-one-write-moves-every-date-but-the-calendar.test: CR-757 spec-only cases: CM-99 writes WH-4 to WH-8 in one step, WH-9 writes nothing, WH-10 refuses with IV-14, and one undo brings it back (UN-13).
 
 import { describe, expect, it } from 'vitest'
 

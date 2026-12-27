@@ -1,4 +1,4 @@
-// Contract tests: a date-time is read as an instant, a finish at 00:00:00 ends the day before, and IV-10 compares instants.
+// File: cr-710-w1-fr-054-the-instant-reading.test: Contract tests: a date-time is read as an instant, a finish at 00:00:00 ends the day before, and IV-10 compares instants.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

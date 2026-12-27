@@ -1,4 +1,4 @@
-// CR-556: the deadline drawn as a green down-pointing arrow (FR-045, table T-304).
+// File: cr-556-the-deadline-arrow.test: CR-556: the deadline drawn as a green down-pointing arrow (FR-045, table T-304).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

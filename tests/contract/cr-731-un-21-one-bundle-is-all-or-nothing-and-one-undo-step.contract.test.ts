@@ -1,4 +1,4 @@
-// CR-731 spec-only cases: the bundle of the checked rows is atomic, one undo step, and writes no view of a table (section 9 items 6, 8, 15)
+// File: cr-731-un-21-one-bundle-is-all-or-nothing-and-one-undo-step.contract.test: CR-731 spec-only cases: the bundle of the checked rows is atomic, one undo step, and writes no view of a table (section 9 items 6, 8, 15)
 
 import { describe, expect, it } from 'vitest'
 

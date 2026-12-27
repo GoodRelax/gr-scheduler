@@ -1,4 +1,4 @@
-// CR-922 W4: a batch write that stops on an exception while its commands are being applied leaves the document, the stamp and the undo history as they were (NFR-017, IMPS-2113).
+// File: cr-922-w4-a-batch-write-stopped-by-an-exception-changes-nothing.contract.test: CR-922 W4: a batch write that stops on an exception while its commands are being applied leaves the document, the stamp and the undo history as they were (NFR-017, IMPS-2113).
 
 import { join } from 'node:path'
 

@@ -1,4 +1,4 @@
-// CR-712 wave 2 spec-only cases: NT-2 timed notifications, S-542, and the notifications machine of table T-286.
+// File: cr-712-nt-2-a-timed-notice-leaves-by-itself.contract.test: CR-712 wave 2 spec-only cases: NT-2 timed notifications, S-542, and the notifications machine of table T-286.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

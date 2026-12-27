@@ -1,4 +1,4 @@
-// T-428 spec-only cases: binding the parents of several children is one undo step, one unbindable child stops them all, and a write of parentTaskUid raises the unsaved edit
+// File: t-428-binding-parents-in-one-call.contract.test: T-428 spec-only cases: binding the parents of several children is one undo step, one unbindable child stops them all, and a write of parentTaskUid raises the unsaved edit
 
 import { describe, expect, it } from 'vitest'
 

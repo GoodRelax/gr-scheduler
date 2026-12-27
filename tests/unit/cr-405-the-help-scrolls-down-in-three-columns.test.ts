@@ -1,4 +1,4 @@
-// Unit tests: the help lays its framed blocks out in the columns of T-256, lists T-255, and scrolls down.
+// File: cr-405-the-help-scrolls-down-in-three-columns.test: Unit tests: the help lays its framed blocks out in the columns of T-256, lists T-255, and scrolls down.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

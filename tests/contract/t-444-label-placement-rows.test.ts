@@ -1,4 +1,4 @@
-// FR-109 table T-444: where the labels, tiers and resume icons of one Task stand, read from the drawn geometry.
+// File: t-444-label-placement-rows.test: FR-109 table T-444: where the labels, tiers and resume icons of one Task stand, read from the drawn geometry.
 
 import { describe, expect, it } from 'vitest'
 

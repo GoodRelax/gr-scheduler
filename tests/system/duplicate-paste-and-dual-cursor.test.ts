@@ -1,4 +1,4 @@
-// Copying, pasting and the two cursors (FR-033, SK-4/SK-5, FR-048, table T-029a).
+// File: duplicate-paste-and-dual-cursor.test: Copying, pasting and the two cursors (FR-033, SK-4/SK-5, FR-048, table T-029a).
 
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test'
 import { existsSync } from 'node:fs'

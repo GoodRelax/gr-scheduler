@@ -1,4 +1,4 @@
-// Guard cases for DFC-976 and DFC-977: the field-entry state follows the host's focus seam and its edit notifications.
+// File: dfc-976-977-field-entry-reads-the-host-it-has.contract.test: Guard cases for DFC-976 and DFC-977: the field-entry state follows the host's focus seam and its edit notifications.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

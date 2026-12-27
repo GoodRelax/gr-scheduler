@@ -1,4 +1,4 @@
-// CR-731 spec-only cases: RW-11 switch, RW-12 footer, RW-14 previous and next, IC-143 only on the diagnosis table (section 9 items 11, 12, 17)
+// File: cr-731-rw-11-rw-14-the-window-switches-counts-and-walks.contract.test: CR-731 spec-only cases: RW-11 switch, RW-12 footer, RW-14 previous and next, IC-143 only on the diagnosis table (section 9 items 11, 12, 17)
 
 import { describe, expect, it } from 'vitest'
 

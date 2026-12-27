@@ -1,4 +1,4 @@
-// T-028 IN-2 -- the pointer shape on the actual dummies GA-5 / GA-6 / GA-17.
+// File: in-2-a-the-dummies-say-slide.test: T-028 IN-2 -- the pointer shape on the actual dummies GA-5 / GA-6 / GA-17.
 
 // Spec: IN-2, GA-5, GA-6, GA-17, GA-16, FR-043
 

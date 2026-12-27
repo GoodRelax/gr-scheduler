@@ -1,4 +1,4 @@
-// CR-614 spec-only tests: chapter 2 knows the local MCP relay -- SEAM-B (relay side), SEAM-C, and the rows of tables T-007 / T-008.
+// File: cr-614-chapter-2-knows-the-relay.contract.test: CR-614 spec-only tests: chapter 2 knows the local MCP relay -- SEAM-B (relay side), SEAM-C, and the rows of tables T-007 / T-008.
 
 import { createHash, randomBytes } from 'node:crypto'
 import { readRepoFile } from '../spec-files'

@@ -1,4 +1,4 @@
-// CR-749 (spec-only): PI-1 workingTimeCounterOf and finishSideDayFrom give the answers the single-Task functions give (FR-011, FR-012, FR-054), called as T-064 PI-1 states (CR-752).
+// File: cr-749-the-working-time-counter-counts-as-the-single-functions-do.test: CR-749 (spec-only): PI-1 workingTimeCounterOf and finishSideDayFrom give the answers the single-Task functions give (FR-011, FR-012, FR-054), called as T-064 PI-1 states (CR-752).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

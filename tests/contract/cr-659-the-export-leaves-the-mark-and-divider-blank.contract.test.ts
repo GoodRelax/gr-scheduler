@@ -1,4 +1,4 @@
-// CR-659 spec-only cases: BR-6 / EP-1 -- the export draws neither the GRS mark nor the divider and puts the title where BR-2 puts it.
+// File: cr-659-the-export-leaves-the-mark-and-divider-blank.contract.test: CR-659 spec-only cases: BR-6 / EP-1 -- the export draws neither the GRS mark nor the divider and puts the title where BR-2 puts it.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

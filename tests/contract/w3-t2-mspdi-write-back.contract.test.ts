@@ -1,4 +1,4 @@
-// W3 spec-only tester 2: EX-15, EX-16 and FR-021's Stop rule of 01-04-requirements.md, through the DocumentCodec public entry (PI-20).
+// File: w3-t2-mspdi-write-back.contract.test: W3 spec-only tester 2: EX-15, EX-16 and FR-021's Stop rule of 01-04-requirements.md, through the DocumentCodec public entry (PI-20).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

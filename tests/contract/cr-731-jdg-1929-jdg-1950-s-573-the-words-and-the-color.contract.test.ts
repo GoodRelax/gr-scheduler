@@ -1,4 +1,4 @@
-// CR-731 spec-only cases: the dictionary of the fix window (delayFixColumns, delayFixes, the hints, the choice words) and the color S-573
+// File: cr-731-jdg-1929-jdg-1950-s-573-the-words-and-the-color.contract.test: CR-731 spec-only cases: the dictionary of the fix window (delayFixColumns, delayFixes, the hints, the choice words) and the color S-573
 
 import { describe, expect, it } from 'vitest'
 

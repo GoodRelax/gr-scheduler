@@ -1,4 +1,4 @@
-// CR-408: the property panel boundary is held by GR-22 and counts from the drawn width; text fields wrap inside the panel.
+// File: cr-408-the-property-panel-wraps-and-its-edge-can-be-held.test: CR-408: the property panel boundary is held by GR-22 and counts from the drawn width; text fields wrap inside the panel.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

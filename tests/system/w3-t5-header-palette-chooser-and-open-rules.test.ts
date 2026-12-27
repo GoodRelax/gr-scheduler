@@ -1,4 +1,4 @@
-// W3 spec-only tester 5: HF-10, FR-096, FR-053, FR-095, OP-10 and table T-109 measured on the running application.
+// File: w3-t5-header-palette-chooser-and-open-rules.test: W3 spec-only tester 5: HF-10, FR-096, FR-053, FR-095, OP-10 and table T-109 measured on the running application.
 
 // Why: positions, widths and what is printed are decided by layout in a real browser; every expected value is read from docs/spec.
 

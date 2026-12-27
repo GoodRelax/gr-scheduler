@@ -1,4 +1,4 @@
-// CR-576 wave 3 assertion 7: chevron ends by slope (null, 0, n), the actual bar, rectangles (FD-4, FD-5, FD-6a).
+// File: cr-576-zero-fade-ends-are-flat.contract.test: CR-576 wave 3 assertion 7: chevron ends by slope (null, 0, n), the actual bar, rectangles (FD-4, FD-5, FD-6a).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

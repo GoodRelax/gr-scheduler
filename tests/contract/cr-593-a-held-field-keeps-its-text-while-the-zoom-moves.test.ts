@@ -1,4 +1,4 @@
-// CR-593 spec-only cases, shell level: a half-typed field lets the zoom and scroll move and nothing else.
+// File: cr-593-a-held-field-keeps-its-text-while-the-zoom-moves.test: CR-593 spec-only cases, shell level: a half-typed field lets the zoom and scroll move and nothing else.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

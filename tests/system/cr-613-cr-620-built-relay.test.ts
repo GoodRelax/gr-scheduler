@@ -1,4 +1,4 @@
-// CR-613 / CR-620 spec-only tests: the built page's CSP (T-232 PO-7) and the relay artifacts in dist-relay/ (AG-12 (1), design 6).
+// File: cr-613-cr-620-built-relay.test: CR-613 / CR-620 spec-only tests: the built page's CSP (T-232 PO-7) and the relay artifacts in dist-relay/ (AG-12 (1), design 6).
 
 import { expect, test } from '@playwright/test'
 import { spawn, type ChildProcess } from 'node:child_process'

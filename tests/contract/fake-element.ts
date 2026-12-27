@@ -1,4 +1,4 @@
-// FakeElement: a host element without a browser, enough for IF-1's surface (DomSvgSurface) to put its picture on.
+// File: fake-element: FakeElement: a host element without a browser, enough for IF-1's surface (DomSvgSurface) to put its picture on.
 
 interface FakeStyle {
   [name: string]: unknown

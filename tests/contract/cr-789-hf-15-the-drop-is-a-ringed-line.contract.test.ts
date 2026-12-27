@@ -1,4 +1,4 @@
-// CR-789 spec-only cases: the drop is a line with a ring at its left end, no row is framed, and the cues have their own layer (HF-15, S-620, S-213).
+// File: cr-789-hf-15-the-drop-is-a-ringed-line.contract.test: CR-789 spec-only cases: the drop is a line with a ring at its left end, no row is framed, and the cues have their own layer (HF-15, S-620, S-213).
 
 import { describe, expect, it } from 'vitest'
 

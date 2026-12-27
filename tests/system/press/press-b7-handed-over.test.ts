@@ -1,4 +1,4 @@
-// Press batch B7 on the shipped dist/index.html (plan 224): the 13 rows handed over from the other press seat.
+// File: press-b7-handed-over.test: Press batch B7 on the shipped dist/index.html (plan 224): the 13 rows handed over from the other press seat.
 
 // Why: expectations come from docs/spec only (the Spec lines name the rows) and the rulings quoted in the ledger rows.
 

@@ -1,4 +1,4 @@
-// DFC-612: the drawn task group name carries the one cut and symbol FR-085 sets, no second symbol; width beyond it is hidden (FR-085).
+// File: dfc-612-fr-085-a-task-group-name-is-cut-once-and-the-rest-is-hidden.test: DFC-612: the drawn task group name carries the one cut and symbol FR-085 sets, no second symbol; width beyond it is hidden (FR-085).
 
 import { describe, expect, it } from 'vitest'
 

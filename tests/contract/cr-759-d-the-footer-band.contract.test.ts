@@ -1,4 +1,4 @@
-// CR-759 spec-only cases: the footer band is left-packed count, IC-166, IC-157, IC-158, and the RW-17 telling takes a line of its own under them
+// File: cr-759-d-the-footer-band.contract.test: CR-759 spec-only cases: the footer band is left-packed count, IC-166, IC-157, IC-158, and the RW-17 telling takes a line of its own under them
 
 import { describe, expect, it } from 'vitest'
 

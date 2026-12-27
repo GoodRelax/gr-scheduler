@@ -1,4 +1,4 @@
-// FR-072 table T-382 on the shipped build: the pressed state of the settings entrance, the field gaps and the folding groups, read from the spec alone.
+// File: t-382-what-the-properties-panel-shows-on-the-shipped-build.test: FR-072 table T-382 on the shipped build: the pressed state of the settings entrance, the field gaps and the folding groups, read from the spec alone.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { CLEARING_UP_MS, launchReferenceBrowser } from './live-app'

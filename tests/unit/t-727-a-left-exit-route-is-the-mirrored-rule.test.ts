@@ -1,4 +1,4 @@
-// Table T-727 (FR-009): a dependency that leaves its predecessor on the left takes the T-222 route with x mirrored.
+// File: t-727-a-left-exit-route-is-the-mirrored-rule.test: Table T-727 (FR-009): a dependency that leaves its predecessor on the left takes the T-222 route with x mirrored.
 
 import { afterEach, describe, expect, it } from 'vitest'
 

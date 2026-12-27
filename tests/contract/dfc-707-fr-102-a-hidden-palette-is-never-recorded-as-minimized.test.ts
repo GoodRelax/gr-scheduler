@@ -1,4 +1,4 @@
-// DFC-707 spec-only cases: FR-102 / T-280 -- the record's frame lines tell the palette as minimized only while it is shown and minimized; a hidden palette has no fold to tell.
+// File: dfc-707-fr-102-a-hidden-palette-is-never-recorded-as-minimized.test: DFC-707 spec-only cases: FR-102 / T-280 -- the record's frame lines tell the palette as minimized only while it is shown and minimized; a hidden palette has no fold to tell.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

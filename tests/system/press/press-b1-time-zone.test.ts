@@ -1,4 +1,4 @@
-// Press batch B1 on the shipped dist/index.html: where the PC region becomes the schedule data time zone (FR-156), spec-only.
+// File: press-b1-time-zone.test: Press batch B1 on the shipped dist/index.html: where the PC region becomes the schedule data time zone (FR-156), spec-only.
 import { expect, test, type Page } from '@playwright/test'
 import { resolve } from 'node:path'
 import { readRepoFile } from '../../spec-files'

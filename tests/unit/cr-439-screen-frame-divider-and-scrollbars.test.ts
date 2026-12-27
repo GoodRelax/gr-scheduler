@@ -1,4 +1,4 @@
-// Pins what the spec asks of the dividers and scrollbars the DOM surface draws (CR-439).
+// File: cr-439-screen-frame-divider-and-scrollbars.test: Pins what the spec asks of the dividers and scrollbars the DOM surface draws (CR-439).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// DFC-3737: artifact_versions.mjs holds the GRS HTML version (10-versions.md section 2) to its inputs and built page.
+// File: dfc-3737-the-app-version-moves-with-its-inputs-and-the-built-page.contract.test: DFC-3737: artifact_versions.mjs holds the GRS HTML version (10-versions.md section 2) to its inputs and built page.
 
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'

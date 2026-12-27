@@ -1,4 +1,4 @@
-// Unit tests: adding a task group walks the same road as renaming one.
+// File: t-051-hf-17-adding-a-task-group-walks-the-rename-road.test: Unit tests: adding a task group walks the same road as renaming one.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

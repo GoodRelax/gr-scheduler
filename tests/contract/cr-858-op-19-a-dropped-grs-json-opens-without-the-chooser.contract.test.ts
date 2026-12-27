@@ -1,4 +1,4 @@
-// CR-858 spec-only contract: a dropped GRS JSON or single .html opens as a replace without the Open As Dialog (U-56); OP-4 still asks QN-5 (T-024a OP-19, OP-2, OP-3, OP-4).
+// File: cr-858-op-19-a-dropped-grs-json-opens-without-the-chooser.contract.test: CR-858 spec-only contract: a dropped GRS JSON or single .html opens as a replace without the Open As Dialog (U-56); OP-4 still asks QN-5 (T-024a OP-19, OP-2, OP-3, OP-4).
 
 import { describe, expect, it } from 'vitest'
 

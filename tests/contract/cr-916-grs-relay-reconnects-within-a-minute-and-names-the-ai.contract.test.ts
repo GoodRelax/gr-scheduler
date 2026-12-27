@@ -1,4 +1,4 @@
-// CR-916: GRS Relay decides a reconnect within a minute and names the AI on both sides (AG-12 (2) (3), RS-106, RS-107).
+// File: cr-916-grs-relay-reconnects-within-a-minute-and-names-the-ai.contract.test: CR-916: GRS Relay decides a reconnect within a minute and names the AI on both sides (AG-12 (2) (3), RS-106, RS-107).
 
 import { createHash, randomBytes } from 'node:crypto'
 import { connect, type Socket } from 'node:net'

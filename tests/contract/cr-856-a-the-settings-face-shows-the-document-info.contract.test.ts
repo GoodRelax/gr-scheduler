@@ -1,4 +1,4 @@
-// CR-856 item A (JDG-3355) spec-only contract: IC-17 shows the document information (table T-224) at the head of the settings face, and its fields commit CM-104 (FR-074 T-661 IMPS-2009 / IMPS-2010, T-369 FO-18, T-227 DI-1).
+// File: cr-856-a-the-settings-face-shows-the-document-info.contract.test: CR-856 item A (JDG-3355) spec-only contract: IC-17 shows the document information (table T-224) at the head of the settings face, and its fields commit CM-104 (FR-074 T-661 IMPS-2009 / IMPS-2010, T-369 FO-18, T-227 DI-1).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

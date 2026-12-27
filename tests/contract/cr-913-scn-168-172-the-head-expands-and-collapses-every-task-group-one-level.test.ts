@@ -1,4 +1,4 @@
-// CR-913 Feature (SCN-168 to SCN-172): the head's Expand All One Level (IC-172) and Collapse All One Level (IC-173) move every branch one level (HR-9, HR-10, HF-22, HF-23).
+// File: cr-913-scn-168-172-the-head-expands-and-collapses-every-task-group-one-level.test: CR-913 Feature (SCN-168 to SCN-172): the head's Expand All One Level (IC-172) and Collapse All One Level (IC-173) move every branch one level (HR-9, HR-10, HF-22, HF-23).
 
 import { afterEach, describe, expect, it } from 'vitest'
 

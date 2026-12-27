@@ -1,4 +1,4 @@
-// CR-871 (BGQA17 5-3, scene 3) Feature: the schedule filter (TD-8) does not arm the folding controls; what is collapsed (IMPS-1979) does.
+// File: cr-871-the-schedule-filter-does-not-arm-the-folding-controls.test: CR-871 (BGQA17 5-3, scene 3) Feature: the schedule filter (TD-8) does not arm the folding controls; what is collapsed (IMPS-1979) does.
 
 import { describe, expect, it } from 'vitest'
 

@@ -1,4 +1,4 @@
-// Contract tests: the App Header moment is shown in local time and sized by a coefficient.
+// File: fr-101-the-time-is-local-and-its-own-size.test: Contract tests: the App Header moment is shown in local time and sized by a coefficient.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

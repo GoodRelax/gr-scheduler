@@ -1,4 +1,4 @@
-// T-319 / T-426 spec-only cases: the derived milestone predecessors stay out of the document, hand links win, a same-day finish is neither before nor after, and AM-19 reads one report
+// File: t-319-milestone-predecessors-and-the-one-report.contract.test: T-319 / T-426 spec-only cases: the derived milestone predecessors stay out of the document, hand links win, a same-day finish is neither before nor after, and AM-19 reads one report
 
 import { describe, expect, it } from 'vitest'
 

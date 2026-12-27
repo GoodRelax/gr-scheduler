@@ -1,4 +1,4 @@
-// Contract tests: entering the Dual Cursor mode drops the arm (table T-023b closing paragraph).
+// File: dfc-295-entering-the-dual-cursor-drops-the-arm.test: Contract tests: entering the Dual Cursor mode drops the arm (table T-023b closing paragraph).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// Contract tests: the scrollbar grip starts where the view is and follows the pointer while held.
+// File: dfc-298-d-420-gr-21-the-grip-starts-and-follows.test: Contract tests: the scrollbar grip starts where the view is and follows the pointer while held.
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the fake host patches a browser global and the sessions are loose shapes */
 

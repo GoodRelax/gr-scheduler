@@ -1,4 +1,4 @@
-// CR-619 spec-only tests: FR-060 / S-452 / IF-3 -- every file chooser opens in the folder last read or written.
+// File: cr-619-fr-060-every-chooser-opens-in-the-last-folder.test: CR-619 spec-only tests: FR-060 / S-452 / IF-3 -- every file chooser opens in the folder last read or written.
 
 import { afterEach, describe, expect, it } from 'vitest'
 

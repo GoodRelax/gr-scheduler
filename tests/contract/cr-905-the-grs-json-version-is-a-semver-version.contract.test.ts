@@ -1,4 +1,4 @@
-// CR-905 contract: a GRS JSON file declares a semver grsJsonVersion, and GRS compares its major and minor first.
+// File: cr-905-the-grs-json-version-is-a-semver-version.contract.test: CR-905 contract: a GRS JSON file declares a semver grsJsonVersion, and GRS compares its major and minor first.
 
 import { describe, expect, it } from 'vitest'
 

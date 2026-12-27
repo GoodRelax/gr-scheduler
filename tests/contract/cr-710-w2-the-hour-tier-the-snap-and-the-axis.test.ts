@@ -1,4 +1,4 @@
-// CR-710 wave 2 (spec-only): FR-017 hour tier (TM-5), FR-103 snap (T-378), FR-016 zoom ceiling, FR-158 clock text, RV-1/RV-6 instant to x.
+// File: cr-710-w2-the-hour-tier-the-snap-and-the-axis.test: CR-710 wave 2 (spec-only): FR-017 hour tier (TM-5), FR-103 snap (T-378), FR-016 zoom ceiling, FR-158 clock text, RV-1/RV-6 instant to x.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

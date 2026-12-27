@@ -1,4 +1,4 @@
-// see CR-423, CR-570, T-262, T-328, FR-031
+// File: cr-423-the-vertical-zoom-stops-where-the-picture-stops-changing.test: unit cases that the vertical zoom stops where the picture stops changing
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
@@ -50,6 +50,7 @@ const FR_031_AT_THE_END_NO_WRITE = '縮める側の端で縦の倍率と自動�
 // Spec: IMPS-778
 const FR_018_ONLY_T_328 = '`GRS` は、`showMode` の値を書き換える入口と先の値を、`_assets/tbl-state-machines.md` の 表 T-328 に従わせること —— 段 0 は表示の値を持たない。`GRS` は、表 T-328 に無い操作で `showMode` の値を書き換えないこと。'
 
+// Spec: CR-423, CR-570, T-262, T-328, FR-031
 describe('CR-423 -- the manuscript these cases are driven by', () => {
   it.each([
     ['FR-016 (MUST) -- an end is handled by table T-262', FR_016_BY_T_262],

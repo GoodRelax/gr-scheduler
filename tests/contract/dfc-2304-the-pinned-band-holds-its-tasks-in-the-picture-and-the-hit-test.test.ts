@@ -1,4 +1,4 @@
-// DFC-2304 spec-only cases: FR-098 -- the tasks of a pinned task group are drawn once, in the pinned band, and stay there while the schedule scrolls vertically; the tasks of the scrolling task groups are cut at the band's lower edge and never drawn over the band; a press on a task bar in the band picks that task (T-023c SL-2), and the drawing and the hit test agree on which tasks are in the band (T-064 PI-6).
+// File: dfc-2304-the-pinned-band-holds-its-tasks-in-the-picture-and-the-hit-test.test: DFC-2304 spec-only cases: FR-098 -- the tasks of a pinned task group are drawn once, in the pinned band, and stay there while the schedule scrolls vertically; the tasks of the scrolling task groups are cut at the band's lower edge and never drawn over the band; a press on a task bar in the band picks that task (T-023c SL-2), and the drawing and the hit test agree on which tasks are in the band (T-064 PI-6).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

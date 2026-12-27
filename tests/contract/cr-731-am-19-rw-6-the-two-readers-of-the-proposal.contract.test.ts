@@ -1,4 +1,4 @@
-// CR-731 spec-only cases: the proposal and the log reach the Markdown of IC-108 (RW-6) and the value of AM-19 (DX-11, DX-12), the Agent API gets no approval (section 9 items 13, 14)
+// File: cr-731-am-19-rw-6-the-two-readers-of-the-proposal.contract.test: CR-731 spec-only cases: the proposal and the log reach the Markdown of IC-108 (RW-6) and the value of AM-19 (DX-11, DX-12), the Agent API gets no approval (section 9 items 13, 14)
 
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 

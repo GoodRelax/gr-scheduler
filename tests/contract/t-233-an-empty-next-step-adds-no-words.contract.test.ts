@@ -1,4 +1,4 @@
-// T-233 / RS-68 (IMPS-1126): a listed row whose nextStep cell is empty tells no next step; only an unlisted row falls back to RS-15 (IMPS-1126).
+// File: t-233-an-empty-next-step-adds-no-words.contract.test: T-233 / RS-68 (IMPS-1126): a listed row whose nextStep cell is empty tells no next step; only an unlisted row falls back to RS-15 (IMPS-1126).
 
 import { describe, expect, it } from 'vitest'
 

@@ -1,4 +1,4 @@
-// DFC-628 / DFC-641 spec-only cases: FR-016 and T-253 BC-1..BC-5 -- the vertical zoom stops where the ladder of T-253 first finds the tallest band reaching the Task Group Lanes, whatever zoomY the zoom starts from.
+// File: dfc-628-641-fr-016-the-band-ceiling-is-the-one-t-253-finds-from-any-start.test: DFC-628 / DFC-641 spec-only cases: FR-016 and T-253 BC-1..BC-5 -- the vertical zoom stops where the ladder of T-253 first finds the tallest band reaching the Task Group Lanes, whatever zoomY the zoom starts from.
 
 import { afterEach, describe, expect, it } from 'vitest'
 

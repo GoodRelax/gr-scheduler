@@ -1,4 +1,4 @@
-// CR-827 on the shipped build: IC-115 copies a prompt with no schema and downloads grs-document.schema.json.
+// File: cr-827-the-image-prompt-hands-the-schema-as-a-file.test: CR-827 on the shipped build: IC-115 copies a prompt with no schema and downloads grs-document.schema.json.
 
 import { expect, test, type Browser, type BrowserContext, type Download, type Page } from '@playwright/test'
 import { readRepoFile } from '../spec-files'

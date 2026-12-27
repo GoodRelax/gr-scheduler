@@ -1,4 +1,4 @@
-// Unit tests: the UF-48 frame loop's isBrowserDefaultStopped and receiveInput (FT-1).
+// File: uf-48-input.test: Unit tests: the UF-48 frame loop's isBrowserDefaultStopped and receiveInput (FT-1).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// DFC-1051 spec-only tests: FD-6 note -- the number of days a slope grab point (GA-7 / GA-8) lets one pull is a number IV-12 accepts.
+// File: dfc-1051-a-fade-grab-is-never-refused-by-iv-12.test: DFC-1051 spec-only tests: FD-6 note -- the number of days a slope grab point (GA-7 / GA-8) lets one pull is a number IV-12 accepts.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

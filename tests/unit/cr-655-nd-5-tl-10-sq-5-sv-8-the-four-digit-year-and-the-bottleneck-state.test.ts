@@ -1,4 +1,4 @@
-// CR-655: the four-digit year across calendar years (ND-5, TL-10) and the search table's bottleneck state (SQ-5, SV-8).
+// File: cr-655-nd-5-tl-10-sq-5-sv-8-the-four-digit-year-and-the-bottleneck-state.test: CR-655: the four-digit year across calendar years (ND-5, TL-10) and the search table's bottleneck state (SQ-5, SV-8).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// Press batch B6 on the shipped dist/index.html: dropping files (OP-2, OP-17, OP-19, OP-11), the clipboard picture (IO-6, RS-68), keys and the record (IR-3).
+// File: press-b6-drop-clipboard-and-keys.test: Press batch B6 on the shipped dist/index.html: dropping files (OP-2, OP-17, OP-19, OP-11), the clipboard picture (IO-6, RS-68), keys and the record (IR-3).
 
 import { expect, test, type Page } from '@playwright/test'
 import { mkdtempSync, writeFileSync } from 'node:fs'

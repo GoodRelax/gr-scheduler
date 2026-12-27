@@ -1,4 +1,4 @@
-// DFC-1363: the frame wake for the task description waits S-439, and the frame wake for the icon description waits S-124 -- two clocks (FR-092 EZ-2, EZ-6).
+// File: dfc-1363-the-task-hint-wakes-at-its-own-wait.contract.test: DFC-1363: the frame wake for the task description waits S-439, and the frame wake for the icon description waits S-124 -- two clocks (FR-092 EZ-2, EZ-6).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

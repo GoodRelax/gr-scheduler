@@ -1,4 +1,4 @@
-// Unit test: FR-025 forbids a PNG export scale and drops a retired settings key on reading.
+// File: fr-025-no-png-scale-and-retained-key.test: Unit test: FR-025 forbids a PNG export scale and drops a retired settings key on reading.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

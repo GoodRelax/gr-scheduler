@@ -1,4 +1,4 @@
-// see CR-801 SQ-10 DT-8 RQ-1 TV-2 TV-5 TV-6 UN-20 JDG-2826
+// File: cr-801-the-heading-box-is-checked-while-any-row-is-checked.contract.test: contract cases for the heading box of a table, checked while any row is checked
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
@@ -62,7 +62,7 @@ const SQ_10_CLEAR = '`SQ-10` の見出しのチェックボックスが入って
 const SQ_10_RETIRED_STATES = '一覧に出ている行がすべて入っている・一部・1 つも入っていない の 3 つの状態'
 
 // Why: the manuscript clauses the cases below are driven by; a case that is green while the clause is gone would pin nothing.
-// Spec: SQ-10, T-331, DT-8, RQ-1
+// Spec: SQ-10, T-331, DT-8, RQ-1, TV-2, TV-5, TV-6, UN-20
 describe('CR-801 the manuscript these cases are driven by', () => {
   it('SQ-10 says the box has two states, reads every row of the table, and presses add to the listed rows then clear every row', () => {
     const cell = cellOf('T-331', 'SQ-10', '書き方')

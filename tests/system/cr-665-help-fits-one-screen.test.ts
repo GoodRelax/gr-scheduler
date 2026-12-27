@@ -1,4 +1,4 @@
-// CR-665 on the shipped build: the help, opened at its default box, fits one screen at 1280 x 627 and at MC-6 in ja and en.
+// File: cr-665-help-fits-one-screen.test: CR-665 on the shipped build: the help, opened at its default box, fits one screen at 1280 x 627 and at MC-6 in ja and en.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { existsSync } from 'node:fs'

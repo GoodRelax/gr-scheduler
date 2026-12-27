@@ -1,4 +1,4 @@
-// CR-613 spec-only tests: SEAM-2, McpToolTranslator (PI-40, UF-186) against table T-107, AG-12 (2) (4) (5) and AG-9a.
+// File: cr-613-seam-2-mcp-tool-translator.contract.test: CR-613 spec-only tests: SEAM-2, McpToolTranslator (PI-40, UF-186) against table T-107, AG-12 (2) (4) (5) and AG-9a.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

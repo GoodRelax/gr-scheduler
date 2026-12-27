@@ -1,4 +1,4 @@
-// CR-660: searchTableElement draws the table of a table window from its columns and rows (FR-151, table T-330 SV-6 / SV-17 / SV-18).
+// File: cr-660-the-search-table-is-drawn-from-its-view.test: CR-660: searchTableElement draws the table of a table window from its columns and rows (FR-151, table T-330 SV-6 / SV-17 / SV-18).
 
 import { describe, expect, it } from 'vitest'
 

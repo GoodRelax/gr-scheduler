@@ -1,4 +1,4 @@
-// Unit tests: the property panel opens at the default width of the kind it shows.
+// File: cr-787-the-panel-opens-at-the-default-width-of-its-kind.test: Unit tests: the property panel opens at the default width of the kind it shows.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

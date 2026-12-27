@@ -1,4 +1,4 @@
-// H10 spec-only cases, moved to CR-788: the assignee field is one field over a checked list; the first seated is the primary.
+// File: h10-one-assignee-per-line.test: H10 spec-only cases, moved to CR-788: the assignee field is one field over a checked list; the first seated is the primary.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// CR-915 BGQA84 Q4: a color chosen on a box fill at opacity 0 brings the default opacity back, in one undoable edit.
+// File: cr-915-bgqa84-q4-a-color-chosen-after-transparent-shows.contract.test: CR-915 BGQA84 Q4: a color chosen on a box fill at opacity 0 brings the default opacity back, in one undoable edit.
 
 import { afterEach, describe, expect, it } from 'vitest'
 

@@ -1,4 +1,4 @@
-// CR-721 spec-only contract: IC-153 clears every column filter and the sort of a table window and nothing else (FR-151 T-330 SV-1, FR-134 T-346 RW-2, T-109 IC-153).
+// File: cr-721-ic-153-the-clear-entry-takes-the-views-and-keeps-the-rest.contract.test: CR-721 spec-only contract: IC-153 clears every column filter and the sort of a table window and nothing else (FR-151 T-330 SV-1, FR-134 T-346 RW-2, T-109 IC-153).
 
 import { describe, expect, it } from 'vitest'
 

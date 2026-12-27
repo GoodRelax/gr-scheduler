@@ -1,4 +1,4 @@
-// Pins what the spec asks of the Command Palette the DOM surface draws (CR-439).
+// File: cr-439-command-palette-armed-and-grab-band.test: Pins what the spec asks of the Command Palette the DOM surface draws (CR-439).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

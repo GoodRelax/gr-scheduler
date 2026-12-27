@@ -1,4 +1,4 @@
-// CR-606 spec-only cases: a milestone's planned date and actual date are ONE input each (T-016 oneInput);
+// File: cr-606-a-milestone-date-is-one-input.test: CR-606 spec-only cases: a milestone's planned date and actual date are ONE input each (T-016 oneInput);
 
 import { describe, expect, it } from 'vitest'
 

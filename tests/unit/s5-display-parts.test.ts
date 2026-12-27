@@ -1,4 +1,4 @@
-// Unit tests: the display and preference parts write the chosen values and the effect arguments the events carry.
+// File: s5-display-parts.test: Unit tests: the display and preference parts write the chosen values and the effect arguments the events carry.
 
 import { describe, expect, it } from 'vitest'
 

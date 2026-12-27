@@ -1,4 +1,4 @@
-// JDG-2414 spec-only cases: the depth cap of HM-3a is measured at each command of a write batch, at the moment the command lands (AG-3, AG-5, HF-15, QN-16).
+// File: jdg-2414-hm-3a-is-measured-at-each-command.contract.test: JDG-2414 spec-only cases: the depth cap of HM-3a is measured at each command of a write batch, at the moment the command lands (AG-3, AG-5, HF-15, QN-16).
 
 import { describe, expect, it } from 'vitest'
 

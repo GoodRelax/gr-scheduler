@@ -1,4 +1,4 @@
-// Contract tests: erasing a resume date that was put sends resumeValid back to false (FR-044).
+// File: dfc-286-fr-044-emptying-a-set-resume-date-clears-resume-valid.test: Contract tests: erasing a resume date that was put sends resumeValid back to false (FR-044).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

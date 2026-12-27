@@ -1,4 +1,4 @@
-// Test helper: CR-909 scenes of one Task Group, laid out and drawn, and the boxes FR-383 keeps a name clear of.
+// File: cr-909-name-overlap-stage: Test helper: CR-909 scenes of one Task Group, laid out and drawn, and the boxes FR-383 keeps a name clear of.
 
 import type { DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
 import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'

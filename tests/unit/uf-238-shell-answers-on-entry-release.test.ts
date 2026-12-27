@@ -1,4 +1,4 @@
-// UF-238 spec-only tests: of the entries settled on release (table T-109), the shell answers the ones it owns itself -- languages, palette, record, milestone list, new document, GRS reset, open and merge answers, search panel, holiday settings -- and hands the delay diagnostics entries on.
+// File: uf-238-shell-answers-on-entry-release.test: UF-238 spec-only tests: of the entries settled on release (table T-109), the shell answers the ones it owns itself -- languages, palette, record, milestone list, new document, GRS reset, open and merge answers, search panel, holiday settings -- and hands the delay diagnostics entries on.
 
 import { describe, expect, it, vi } from 'vitest'
 

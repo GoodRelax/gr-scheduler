@@ -1,4 +1,4 @@
-// DFC-2960 spec-only cases: while a task group is carried, the drop line and the name copy are drawn in front of the panel rows and their controls, the copy follows the pointer, a pointer move never rebuilds the rows, and no row shows its controls (HF-15, HF-6).
+// File: dfc-2960-hf-15-the-carried-cues-are-in-front-and-the-rows-stay.test: DFC-2960 spec-only cases: while a task group is carried, the drop line and the name copy are drawn in front of the panel rows and their controls, the copy follows the pointer, a pointer move never rebuilds the rows, and no row shows its controls (HF-15, HF-6).
 
 import { afterEach, describe, expect, it } from 'vitest'
 

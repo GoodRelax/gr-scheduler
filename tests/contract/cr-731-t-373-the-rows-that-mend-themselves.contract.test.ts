@@ -1,4 +1,4 @@
-// CR-731 spec-only cases: T-373 machine rows, the chain, the order of mending, a read-only parent and a derived parent (section 9 items 1, 2, 3, 9, 10)
+// File: cr-731-t-373-the-rows-that-mend-themselves.contract.test: CR-731 spec-only cases: T-373 machine rows, the chain, the order of mending, a read-only parent and a derived parent (section 9 items 1, 2, 3, 9, 10)
 
 import { describe, expect, it } from 'vitest'
 

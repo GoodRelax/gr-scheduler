@@ -1,4 +1,4 @@
-// CR-851 spec-only cases: presses on a pinned task group (IMPS-778), the drop (HF-15), the ancestor rule, the stored depth and the folded count.
+// File: cr-851-show-mode-pins-drop-and-depth.contract.test: CR-851 spec-only cases: presses on a pinned task group (IMPS-778), the drop (HF-15), the ancestor rule, the stored depth and the folded count.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

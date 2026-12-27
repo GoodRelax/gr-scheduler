@@ -1,4 +1,4 @@
-// Unit tests: the command palette shows a line, not a caption, between two groups.
+// File: fr-053-palette-group-boundary.test: Unit tests: the command palette shows a line, not a caption, between two groups.
 
 import { describe, expect, it } from 'vitest'
 

@@ -1,4 +1,4 @@
-// CR-710 wave 2 (spec-only): FR-017 / TM-5 draws the hour ruler, the hour grid lines and the 30-minute dotted lines; OD-1 shades the hours outside the working time.
+// File: cr-710-w2-the-hour-grid-the-hour-shade-and-the-hour-ruler.test: CR-710 wave 2 (spec-only): FR-017 / TM-5 draws the hour ruler, the hour grid lines and the 30-minute dotted lines; OD-1 shades the hours outside the working time.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-// CR-865 contract: a newer GRS JSON with an unread column is refused (FR-360); a broken same-version one is read into a repair (FR-382).
+// File: cr-865-a-newer-or-broken-file-is-refused-or-asked.contract.test: CR-865 contract: a newer GRS JSON with an unread column is refused (FR-360); a broken same-version one is read into a repair (FR-382).
 
 import { describe, expect, it } from 'vitest'
 

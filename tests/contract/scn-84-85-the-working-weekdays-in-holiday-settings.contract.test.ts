@@ -1,4 +1,4 @@
-// SCN-84 (UC-019.OK) and SCN-85 (UC-019.RJ1): the working weekdays edited in Holiday Settings (U-65) -- a Saturday made working is recorded and no longer shaded, and a calendar left with no working weekday is not taken (FR-088, FR-054, FR-300, T-344 WC-2 / WC-7 / WC-10, T-343 OD-1, IV-17, IMPS-723).
+// File: scn-84-85-the-working-weekdays-in-holiday-settings.contract.test: SCN-84 (UC-019.OK) and SCN-85 (UC-019.RJ1): the working weekdays edited in Holiday Settings (U-65) -- a Saturday made working is recorded and no longer shaded, and a calendar left with no working weekday is not taken (FR-088, FR-054, FR-300, T-344 WC-2 / WC-7 / WC-10, T-343 OD-1, IV-17, IMPS-723).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

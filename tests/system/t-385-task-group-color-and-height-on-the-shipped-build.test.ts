@@ -1,4 +1,4 @@
-// FR-042 table T-385 on the shipped build: the band color, the stripes, the band height and the name field focus, read from the spec alone.
+// File: t-385-task-group-color-and-height-on-the-shipped-build.test: FR-042 table T-385 on the shipped build: the band color, the stripes, the band height and the name field focus, read from the spec alone.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { bare, specTable } from '../contract/spec-table'

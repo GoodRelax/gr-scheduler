@@ -1,4 +1,4 @@
-// Contract tests: the fix heading box checks the listed rows, then clears every row.
+// File: cr-816-the-fix-heading-box-checks-the-listed-rows-then-clears-every-row.contract.test: Contract tests: the fix heading box checks the listed rows, then clears every row.
 
 import { describe, expect, it } from 'vitest'
 

@@ -1,4 +1,4 @@
-// Test fixture: a fake browser that is only what ScreenSurfaceWiring says it is, and readers of its tree.
+// File: fake-browser: Test fixture: a fake browser that is only what ScreenSurfaceWiring says it is, and readers of its tree.
 
 import type {
   ScreenSurface,

@@ -1,4 +1,4 @@
-// CR-781 / CR-797 spec-only unit cases: IC-107 looks pressed while the report window is open (RW-1, S-451), and IC-168 (the End Diagnostics entry is retired) stands first on the RW-3 line with its word.
+// File: cr-781-the-ic-107-pressed-reading-and-the-ic-167-entry.test: CR-781 / CR-797 spec-only unit cases: IC-107 looks pressed while the report window is open (RW-1, S-451), and IC-168 (the End Diagnostics entry is retired) stands first on the RW-3 line with its word.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

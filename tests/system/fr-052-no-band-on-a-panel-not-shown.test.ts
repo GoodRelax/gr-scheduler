@@ -1,4 +1,4 @@
-// System case for FR-052's clause on a properties panel that is not shown (GR-22 of table T-023d).
+// File: fr-052-no-band-on-a-panel-not-shown.test: System case for FR-052's clause on a properties panel that is not shown (GR-22 of table T-023d).
 
 // Why: a Playwright file, not a unit -- which part a press reaches is decided by
 // the page the shell builds; the uf-61 unit test that held the frame side was deleted by CR-573.

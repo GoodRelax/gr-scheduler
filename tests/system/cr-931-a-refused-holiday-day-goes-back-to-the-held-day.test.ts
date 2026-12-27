@@ -1,4 +1,4 @@
-// Spec-only case of WC-4 on the shipped build: a day the Holiday Settings list refuses goes back to the day the field held, and RS-87 is told.
+// File: cr-931-a-refused-holiday-day-goes-back-to-the-held-day.test: Spec-only case of WC-4 on the shipped build: a day the Holiday Settings list refuses goes back to the day the field held, and RS-87 is told.
 
 import { expect, test, type Page } from '@playwright/test'
 
@@ -47,7 +47,7 @@ test.describe('WC-4 -- a refused day goes back to the held day', () => {
       await settle(page)
       await page.keyboard.press('Enter')
       await settle(page)
-      // STEP: an emptied date is no day yet, so Enter keeps the field; the person leaves the field for the name beside it.
+      // Why: an emptied date is no day yet, so Enter keeps the field; the person leaves the field for the name beside it.
       if (typed === '') await page.locator(NAME_FIELDS).first().click()
       await settle(page)
       await expect(page.locator('[data-notification-box~="RS-87"]')).toHaveCount(1)

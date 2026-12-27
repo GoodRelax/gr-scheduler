@@ -1,4 +1,4 @@
-// Press (prebeta 2026-12): A7 ledger rows on the vertical zoom, the display scale and the fit, pressed on the shipped build. Spec-only.
+// File: press-a7-zoom-and-fit.test: Press (prebeta 2026-12): A7 ledger rows on the vertical zoom, the display scale and the fit, pressed on the shipped build. Spec-only.
 import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

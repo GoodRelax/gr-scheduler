@@ -1,4 +1,4 @@
-// DFC-1723: WB-10 -- the save face (U-54) and the open face (U-56) look like a window but stay faces: Esc closes them (IN-4), and IC-52 is the one close in the title row.
+// File: dfc-1723-the-save-and-open-faces-still-close-on-esc-and-keep-one-close.test: DFC-1723: WB-10 -- the save face (U-54) and the open face (U-56) look like a window but stay faces: Esc closes them (IN-4), and IC-52 is the one close in the title row.
 
 import { afterEach, describe, expect, it } from 'vitest'
 

@@ -1,4 +1,4 @@
-// W3 spec-only tester 2: file and picture clauses of 01-04-requirements.md pressed on the built dist/index.html.
+// File: w3-t2-file-and-picture-clauses.test: W3 spec-only tester 2: file and picture clauses of 01-04-requirements.md pressed on the built dist/index.html.
 import { expect, test, type Page } from '@playwright/test'
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
