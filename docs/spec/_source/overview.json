@@ -146,6 +146,12 @@
    "remark": "ADR-002 / T-249 / T-250"
   },
   {
+   "name": "StepByTable",
+   "shape": "component",
+   "description": "Steps a state-machine region by one event through its generated transition table, and holds the one-step shape every region shares; it knows no region and runs no effect.",
+   "remark": "ADR-002 / T-249 / T-284"
+  },
+  {
    "name": "Document",
    "shape": "component",
    "description": "The document root. Composes the three groups of table T-052 and holds the DR-1 invariant.",
@@ -459,6 +465,7 @@
      "ChooseStartupDocument",
      "NotifyChangeWatchers",
      "AdvanceScreenSession",
+     "StepByTable",
      "PlaceTask",
      "ArrangeTaskGroups",
      "EditTaskProperties",
