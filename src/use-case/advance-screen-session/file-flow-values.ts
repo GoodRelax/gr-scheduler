@@ -68,8 +68,6 @@ export type FileFlowOwedAction =
   | { readonly kind: 'openDownloadPage' }
   | { readonly kind: 'openRelayPage' }
 
-export type FileFlowSurfaceName = 'U-56' | 'U-61' | 'U-62'
-
 // Why: an answer the import continues with; the read document itself stays in the shell (SF-10, CS-4).
 export type FileFlowImportAnswer =
   | { readonly kind: 'openChoice'; readonly openChoice: FileFlowOpenChoice }
@@ -246,6 +244,11 @@ export type FileFlowValuesGuardName =
   | 'isProceeding'
   | 'isReplaceChoice'
   | 'isReplaceWithoutChooser'
+
+export type FileFlowSurfaceName =
+  | 'U-56'
+  | 'U-61'
+  | 'U-62'
 
 const fileOperationStateMachine: { readonly initial: FileOperationState } = {
   initial: { kind: 'idle' },
