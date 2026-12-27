@@ -142,3 +142,45 @@ test('SCN-37 SCN-38 UC-010 exchange with an external WBS master (FR-087 OP-3 OP-
     expect(differences[0]).toMatch(/\/Name\[0\] = .* \| Renamed in GRS$/)
   })
 })
+
+// Why: SCN-90's finish, and the place of the edited task in the sample, read from the sample itself.
+const NEW_FINISH = '2027-01-11'
+const taskIndexOf = (mspdi: string, uid: number): number =>
+  [...mspdi.matchAll(/<Task>[\s\S]*?<\/Task>/g)].findIndex((one) => new RegExp(`<UID>${String(uid)}</UID>`).test(one[0]))
+
+// Spec: SCN-90, UC-023, FR-021, FR-057, T-228, PR-47, EX-11, EX-12
+test('SCN-90 UC-023 the author writes back an imported schedule after a finish edit, and the held items come back around it (FR-021, FR-057) @UC-023.OK', async ({ page }) => {
+  test.setTimeout(120000)
+  await launch(page)
+  await enableAgentApi(page)
+  const original = readSample(ERP)
+  const edited = taskIndexOf(original, EDITED_UID)
+  expect(edited, 'premise: the sample holds the task to edit').toBeGreaterThan(0)
+  await openThroughIc1(page, ERP, original)
+  const held: GrsDocument = await page.evaluate(() => (window as any).grSchedulerAgentApi.readDocument(true))
+  expect(held.scheduleData.tasks.some((t) => Object.keys(t.grs.passthrough ?? {}).length > 0), 'premise: items GRS does not use are held').toBe(true)
+  const unedited = await mspdiDifferences(page, original, await exportMspdiByUi(page), true)
+  await dismissNotice(page, 'RS-77')
+
+  await test.step('SCN-90 UC-023.OK: the author changes the finish of the task to 2027-01-11 in the Properties Panel (PR-47)', async () => {
+    await press(page, 'IC-7')
+    const plan = (await figureBox(page, 'task-' + EDITED_UID + '-plan'))!
+    await page.mouse.dblclick(plan.x + Math.min(plan.w / 2, 20), plan.y + plan.h / 2)
+    await settle(page)
+    await page.fill('[data-role="Properties Panel"] input[data-field-row="PR-47"] >> nth=0', NEW_FINISH)
+    await page.keyboard.press('Tab')
+    await settle(page)
+    expect((await readDocument(page)).scheduleData.tasks.find((t) => t.uid === EDITED_UID)!.finish.slice(0, 10)).toBe(NEW_FINISH)
+  })
+
+  await test.step('SCN-90 UC-023.OK: the written MSPDI differs from the imported file only in the values of the edited task, and its finish is 2027-01-11', async () => {
+    const written = await exportMspdiByUi(page)
+    const differences = (await mspdiDifferences(page, original, written, true)).filter((line) => !unedited.includes(line))
+    const inTheTask = '/Tasks[0]/Task[' + String(edited) + ']/'
+    expect(differences.filter((line) => !line.startsWith(inTheTask)), 'FR-021: everything outside the edited task comes back as it was read').toEqual([])
+    // Why: EX-11 writes ConstraintType / ConstraintDate on a task whose dates were edited, and EX-12 writes none of its slacks.
+    const rewrittenByEx11Ex12 = /\/(ConstraintType|ConstraintDate|FreeSlack|TotalSlack|StartSlack|FinishSlack) count /
+    expect(differences.filter((line) => !line.includes(' = ') && !rewrittenByEx11Ex12.test(line)), 'FR-021: no other element of the edited task is dropped or added').toEqual([])
+    expect(differences.some((line) => line.startsWith(inTheTask + 'Finish[0] = ') && line.endsWith('| ' + NEW_FINISH + 'T17:00:00')), differences.join('\n')).toBe(true)
+  })
+})

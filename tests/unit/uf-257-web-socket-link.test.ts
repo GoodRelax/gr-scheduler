@@ -63,6 +63,7 @@ function linkOn(fake: FakeSocket, texts: string[] = [], closes: string[] = []) {
   return openWebSocket(fake.socket, (text) => texts.push(text), () => closes.push('closed'))
 }
 
+// Spec: UF-257, AG-12
 describe('UF-257 web-socket-link: frames out', () => {
   it('sendText writes one final text frame with the UTF-8 bytes, unmasked', () => {
     const fake = fakeSocket()

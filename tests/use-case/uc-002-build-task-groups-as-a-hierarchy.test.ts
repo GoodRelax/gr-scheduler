@@ -83,7 +83,8 @@ test('SCN-6 UC-002 build task groups as a hierarchy (FR-085, FR-042, FR-005 HM-1
     await pressRowControl(page, PROGRAM_MANAGEMENT, 'IC-77')
   })
 
-  await test.step('SCN-6 UC-002.OK: task groups under the fold are not drawn and a hidden task group can be brought back (HR-4, HR-1a, HR-6, HF-16)', async () => {
+  // Spec: SCN-89
+  await test.step('SCN-6 SCN-89 UC-002.OK UC-024.OK: task groups under the fold are not drawn and a hidden task group can be brought back (HR-4, HR-1a, HR-6, HF-16)', async () => {
     const doc = await readDocument(page)
     // Why: beta keeps the fold on the folded children, not on the parent (JDG-3663: alpha collapsed -> each child hiddenUntilZoomIn).
     expect(doc.scheduleData.taskGroups.filter((g) => g.parentTaskGroupId === PROGRAM_MANAGEMENT).map((g) => g.showMode)).toEqual(

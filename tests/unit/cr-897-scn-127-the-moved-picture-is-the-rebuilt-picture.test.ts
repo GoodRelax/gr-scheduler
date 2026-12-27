@@ -315,7 +315,8 @@ describe('SCN-127 a scroll across, a scroll down, a pan and a zoom show the pict
     frames.forEach(expectRebuiltPicture)
   })
 
-  it('a frame that only moves the view keeps the pieces built before, until the drawn range would leave the built range', () => {
+  // Spec: SCN-117
+  it('SCN-117 a frame that only moves the view keeps the pieces built before, until the drawn range would leave the built range', () => {
     let builds = 0
     for (const [at, frame] of frames.entries()) {
       const before = frames[at - 1]

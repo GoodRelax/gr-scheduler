@@ -261,7 +261,8 @@ describe('table T-037 / T-233: a dependency drawn onto its own task is told RS-5
     expect(one.notices().length).toBe(0)
   })
 
-  it('⭐⭐ THE WIDE HALF: FR-009s OTHER refusals keep RS-10 and do not borrow RS-56', () => {
+  // Spec: SCN-15
+  it('⭐⭐ THE WIDE HALF (SCN-15): FR-009s OTHER refusals keep RS-10 and do not borrow RS-56', () => {
     // Why: every FR-009 refusal is spelled CM-36 against FR-009, so only reasonCategory keeps
     // RS-56 off a second line between two different tasks.
     // Why: table T-233 gives FR-009's other prohibitions no row and RS-10 is true of them, so

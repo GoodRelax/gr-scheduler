@@ -170,6 +170,7 @@ const expectAscii = (r: Run): void => {
 
 // Section: cases
 
+// Spec: T-220, IV-4
 describe('the specification clauses these cases read are still there', () => {
   it('JCR-27 line shapes, JCR-8 examples, table 1 rows', () => {
     expect(SHAPE_CONVERTED).toBe('converted <入力の道> -> <出力の道> (<注の件数> notes)')

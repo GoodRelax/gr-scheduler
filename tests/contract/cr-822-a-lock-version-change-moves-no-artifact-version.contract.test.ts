@@ -64,6 +64,7 @@ function greenRoot(): string {
   return root
 }
 
+// Spec: T-671, FR-069
 describe('CR-822 check 85 and the version of package-lock.json', () => {
   it('starts green', () => {
     expect(check(greenRoot()).status).toBe(0)

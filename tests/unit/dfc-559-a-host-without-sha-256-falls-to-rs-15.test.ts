@@ -42,6 +42,7 @@ function recordedHands(openSurface: string | null): Recorded {
   return { hands, sentTypes, raised, asked }
 }
 
+// Spec: FR-020, RS-15, RS-41
 describe('DFC-559: the watermark unlock on a host without SHA-256', () => {
   afterEach(() => {
     vi.unstubAllGlobals()

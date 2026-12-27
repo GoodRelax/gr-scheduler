@@ -110,8 +110,8 @@ describe('T-394 -- the dependencies of table T-018b are not made, and a refusal 
     expect(linksOf(built.loop.document()).map((one) => `${one.from}>${one.to}`)).toEqual(['1>2'])
   })
 
-  // Spec: IMPS-339, IMPS-340
-  it('after a refused line the document and the drawn lines are as before, and the next line is made without arming again', () => {
+  // Spec: IMPS-339, IMPS-340, SCN-15
+  it('SCN-15 after a refused line the document and the drawn lines are as before, and the next line is made without arming again', () => {
     const built = scene()
     built.arm()
     built.drag(halfOf(built, 1, 'finish'), halfOf(built, 2, 'start'))

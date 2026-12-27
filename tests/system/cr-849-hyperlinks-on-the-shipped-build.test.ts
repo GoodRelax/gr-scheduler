@@ -331,3 +331,31 @@ test('RS-97: a running address typed into the URL row is not set', async () => {
     await stage.close()
   }
 })
+
+// Spec: RS-97, FR-038
+const RS_97_WORDS = (JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {
+  reasons: { specTableRowId: string; text: { en: string }; nextStep: { en: string } }[]
+}).reasons.find((one) => one.specTableRowId === 'RS-97')
+
+// Spec: SCN-108, PR-51, IV-25, RS-97
+test('SCN-108: a running address typed over a held address is not set, the held address stays and RS-97 tells why and what to use @UC-003.OK', async () => {
+  const stage = await openWith(need(), documentOf(4, (doc) => {
+    doc.scheduleData.tasks[0].hyperlinkAddress = TASK_ADDRESS
+  }))
+  try {
+    const { page } = stage
+    expect((await taskOneLinkOf(page)).address, 'premise: the task holds the address').toBe(TASK_ADDRESS)
+    await openTaskOnePanel(page)
+    await page.click(URL_ENTRY)
+    await page.keyboard.press('Control+A')
+    await page.keyboard.type('javascript:alert(1)')
+    await page.keyboard.press('Enter')
+    await settle(page)
+    const told = page.locator(NOTICE).filter({ hasText: RS_97_WORDS?.text.en ?? 'RS-97 has no words' })
+    await expect.poll(() => told.count(), { timeout: 10_000 }).toBeGreaterThan(0)
+    await expect(told.first(), 'RS-97 says to use an http or https hyperlink').toContainText(RS_97_WORDS?.nextStep.en ?? 'RS-97 has no next step')
+    expect((await taskOneLinkOf(page)).address, 'the held address stays').toBe(TASK_ADDRESS)
+  } finally {
+    await stage.close()
+  }
+})

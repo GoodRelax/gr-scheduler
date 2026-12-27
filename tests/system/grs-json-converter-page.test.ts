@@ -210,6 +210,7 @@ const CJK = /[぀-ヿ㐀-鿿＀-￯αβ]/g
 
 // Section: cases
 
+// Spec: T-220, IV-4
 test.describe('the spec clauses these cases read', () => {
   test('JCW / JCV / JCP / JCR-8 rows are present', () => {
     expect(WORDS.size).toBeGreaterThanOrEqual(36)

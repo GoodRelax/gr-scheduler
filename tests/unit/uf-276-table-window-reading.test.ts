@@ -66,6 +66,7 @@ const cellsOf = (window: FakeElement, tagName: string): FakeElement[] => selfAnd
 
 const askedAt = (first: FakeElement | null): PointAsked => ({ x: 400, y: 300, first: first as unknown as Element | null, walked: null })
 
+// Spec: UF-276, IF-9, SJ-1, SV-5
 describe('tableWindowPartAt', () => {
   it('SJ-1: a press on a task\'s jump cell answers the task, with the tasks it relates and the field it opens', () => {
     const built = stage()

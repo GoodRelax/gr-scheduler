@@ -61,6 +61,7 @@ function measuringHost(built: Stage, widthOfHeading: (column: string) => number)
   return host as unknown as Document
 }
 
+// Spec: UF-275, UF-182, SV-18, RW-9
 describe('measureDefaultColumnWidths', () => {
   it('SV-18: answers the drawn width of each sampled column\'s heading, rounded up, and leaves the other columns out', () => {
     const built = stage()
