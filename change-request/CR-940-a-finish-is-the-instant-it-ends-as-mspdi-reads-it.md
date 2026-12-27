@@ -72,6 +72,7 @@ OMPV —— `00:00:00` の値は、時間帯の `toTime` と同じく 24:00 の 
 | 11 | `GRS JSON notes`（MCP の `schemaNotes` の元）の日付だけの文に、`00:00:00` の文書の書き方をスキーマの `defaultFinishTime` と同じ文で足し、基準日の日を「基準日が終わる日」に替えた | — | `docs/spec/_source/agent-api-members.json` |
 | 12 | 用語集の `defaultFinishTime` の定義（英語と日本語）に、`00:00:00` の文書の決まりを `AT-155` と同じ中身で足した | — | `docs/spec/_source/glossary.json` |
 | 13 | α の `GRS JSON` からの変換の R3 に、終了の側の列（マイルストーンの開始の側を含む）を今の書き手と同じ形で書く、を書いた | — | `tools/grs-json-converter/MAPPING.md` |
+| 14 | コード（PR 288）が部品の外へ出した `Schedule` の 3 つの名 `dayOnSideOf`・`startSideDayOf`・`planDaysOf` を、表 T-064 の `PI-1` に足した（規則 02 の「表 T-064 に名を 1 つ足すだけの変更」、振る舞いは変えない） | 表 T-064 の `PI-1` | `docs/spec/_source/published-entries.json` |
 
 生成物（`npm run gen` の各段が刷った）: `docs/spec/_assets/fig-erd-detail.md`、`docs/spec/_assets/tbl-row-id-prefixes.md`（`OPQ` の数）、`docs/spec/_source/grs-document.schema.json`、`src/use-case/import-schedule-from-image/image-to-grs-json-prompt.json`、`docs/spec/_assets/tbl-agent-api-members.md`、`src/adapter/mcp-tool-translator/mcp-tool-descriptions.json`、`docs/spec/_source/source-relations.json`（`OPQ` の数）、`docs/development-records/test-inventory.md`（`cr-932` の試験の行から消えた `OPQ-23`）。  
 ⚠️ `gen:components` と `gen:relations` は、図を描く `draw.py` がこの席に無いので図の段で止まった（CR-931・CR-932 と同じ）。残りの段は 1 つずつ走らせ、`npm run gen:check` は exit 0。
@@ -241,6 +242,19 @@ R2〜R15 と R28 の行の場所を数えると 28 か所である（R28 1・R2 
 ### 5.3 マイルストーンの移動の日数
 
 `item-grab.ts:568` の `bodyDayCount` は、時刻を隠すとき `draggedDayCount`（掴んだ位置の日から離した位置の日まで）を返す。掴んだ物がマイルストーンのとき、離した列の日から、マイルストーンの日（`finishSideDayOf(task.start)`）を引いた数を返す（`IMPS-1603`）。ただし、押した位置と離した位置が同じ日の列に落ちるときは 0 日を返す（`IMPS-1603` の 3 文目、`PE-6`）。選択の全部は、今と同じく同じ日の数だけ動く。
+
+### 5.3a 部品の外へ出す 3 つの名（表 T-064 の `PI-1`）
+
+コード（PR 288）は、読む所の決まりを 1 か所に置くため、`calendar-day.ts` に 3 つの名を作り、`Schedule` の外の部品が import する。どれも、既にある外の名を組み合わせれば書けるが、組み合わせを写す所が多いので、外へ出す。
+
+| 名 | 中身 | 部品の外で使う所（2026-12-28、`integ/batch-8` の頭 `ed5cc11b` で `grep -rlw`） | 既にある名で足りるか |
+| --- | --- | --- | --- |
+| `dayOnSideOf(text, side)` | 開始の側は `dayOf`、終了の側は `finishSideDayOf` | `properties-panel.ts`・`table-window.ts`・`tooltips.ts`（3 ファイル、各 1 か所） | 足りない。3 つの画面が側を受け取って日を出すので、無ければ側ごとの分かれ道を 3 か所に写す |
+| `startSideDayOf(task, text)` | `dayOnSideOf(text, startSideOf(task))`。マイルストーンでは終了の側 | `task-plan-actual.ts`・`record-actuals.ts`・`edit-annotation.ts`・`task-fields.ts`・`field-commit.ts`・`plan-actual-guides.ts`・`task-figures.ts`・`item-grab.ts`・`input-command-translator.ts`（9 ファイル） | 足りない。`dayOnSideOf` と `startSideOf` の組み合わせを 9 ファイルに写すことになり、マイルストーンの読み分けを忘れる所が出る（5.2a 節の 26 か所がそうだった） |
+| `planDaysOf(task)` | `start` を `startSideDayOf`、`finish` を `finishSideDayOf` で読んだ組（どちらか読めなければ無い） | `task-appearance.ts`・`item-grab.ts`・`input-command-translator.ts`・`schedule-geometry.ts`（4 ファイル、6 か所） | 足りない。両端を読んで無いかを見る 3 行を 6 か所に写す |
+
+名の形: 3 つとも、既にある `dayOf`・`finishSideDayOf`・`startSideOf`・`instantOnSide` と同じ「読んだ物 ＋ `Of`」の形で、既にある名と衝突しない（`git grep -nw` で、同じ名は `calendar-day.ts` の定義と、`working-calendar.ts` の写しの export と、import だけ）。  
+⚠️ `startSideDayOf` は、`finishSideDayOf`（終了の側の日）と対に読めるが、マイルストーンでは終了の側の日を返す。`startSideOf`（開始の側の列を読む側）と組で読めば意味は合うので、本 CR では替えない。替えるなら `startColumnDayOf`（開始の側の列の日）が、側でなく列を読むことを名で言える。
 
 ### 5.4 試験の直し
 
