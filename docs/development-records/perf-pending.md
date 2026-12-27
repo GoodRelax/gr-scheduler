@@ -354,3 +354,5 @@
 | 358 | `CR-932`（AI が読む文と仕様を BGQA122 の答えに合わせる。画像から GRS JSON を作る頼みの文が変わった。測って確かめる） | `9f710464c`・`b9b851354`（PR 264・270） | `src/adapter/screen-renderer/image-to-grs-json-prompt.json` |
 | 359 | `CR-933`（中の名を 1 つの意味にそろえる付け替え。画面の語と描く道の名が変わった。測って確かめる） | `9aa92d222`・`6b15d7047` ほか（PR 265・269） | `src/adapter/screen-renderer/display-words.json` ／ `src/adapter/screen-renderer/screen-renderer.ts` ／ `src/adapter/screen-renderer/command-palette.ts` |
 | 360 | `CR-937`（2 つの面の名を裁定の名にそろえる。画面の語が変わった。測って確かめる） | `b73de6144`（PR 282・284） | `src/adapter/screen-renderer/display-words.json` |
+| 361 | `CR-936`（仕様のユースケースに同じ名の UseCase をそろえる。見出しの入口の道が変わった。測って確かめる） | `8089a24c7`（PR 281・283） | `src/adapter/screen-renderer/app-header-items.ts` |
+| 362 | `CR-939`（遅延診断と予実の状態の中の名の付け替え。検索ウィンドウと見出しの道と画面の語が変わった。測って確かめる） | `690c99c6f`・`c78171a66`・`8293ec40d`（PR 283） | `src/adapter/screen-renderer/search-panel.ts` ／ `src/adapter/screen-renderer/display-words.json` ／ `src/adapter/screen-renderer/app-header-items.ts` |

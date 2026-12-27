@@ -44,7 +44,7 @@
 | adapter | McpToolTranslator | Maps MCP tool calls and answers to and from the Agent API members; runs in the relay process, not in the page. | FR-150 / AG-12 |
 | framework | McpRelayServer | Carries an MCP client's calls to the page it served on 127.0.0.1 and holds the key, the connected page, the pending calls and the queued notices. | FR-150 / AG-12 |
 | usecase | PlaceTask | Decides the span of the task use case UC-001 places. | UC-001 |
-| usecase | ArrangeTaskGroups | Writes the task group tree states and stands a new task group up (UC-002). | UC-002 |
+| usecase | ArrangeTaskGroups | Stands a new task group up under its parent (UC-002). | UC-002 |
 | usecase | EditTaskProperties | Asks before resources are deleted about the tasks their assignments free (UC-003). | UC-003 |
 | usecase | LinkTasks | Draws the tentative dependency line from the predecessor edge to the pointer (UC-004). | UC-004 |
 | usecase | RecordActuals | Decides where the actual begins when a progress marker is pulled (UC-005). | UC-005 |
@@ -52,12 +52,21 @@
 | usecase | ShowRange | Decides whether a stored view place still names a place (UC-007). | UC-007 |
 | usecase | AnnotateSchedule | Places the free end of a comment box on a task group (UC-008). | UC-008 |
 | usecase | ShowConfidentialSchedule | Decides who the watermark names and whether an answer lifts it (UC-009). | UC-009 |
-| usecase | ExchangeWithWbsMaster | Picks the tasks dropped for an unusable date and tells work values apart (UC-010). | UC-010 |
-| usecase | SaveAndShareDocument | Stamps the saved document with the time it is written (UC-011). | UC-011 |
+| usecase | ImportFromWbsMaster | Picks the tasks dropped for an unusable date (UC-010). | UC-010 |
+| usecase | SaveDocument | Stamps the saved document with the time it is written (UC-011). | UC-011 |
 | usecase | MergeSchedules | Names the tasks missing since the last import of the same master (UC-014). | UC-014 |
 | usecase | OperateThroughAgentApi | Reads a refusal of the write path as the reason and rule the agent gets (UC-012). | UC-012 |
-| usecase | RunDelayDiagnostics | Computes the delay diagnosis by the Project Calendar (UC-015). | UC-015 |
+| usecase | DiagnoseDelay | Computes the delay diagnosis by the Project Calendar (UC-015). | UC-015 |
 | usecase | ConsultAiOnSchedule | Names the change an AI agent applied that the next undo takes back (UC-013). | UC-013 |
+| usecase | AdjustDisplay | Turns the answer of a color field into the command that writes the color or makes it transparent (UC-016). | UC-016 |
+| usecase | ShareScheduleImage | Empties the screen values an export picture is drawn with, keeping only the languages and the theme (UC-017). | UC-017 |
+| usecase | OpenDocument | Renews the ids of the startup template document and points every value that names one at the same new id (UC-018). | UC-018 |
+| usecase | DefineCalendar | Makes the commands that change the document's time zone from the time zone draft (UC-019). | UC-019 |
+| usecase | ShiftWholeSchedule | Tells whether a bundle of writes is a whole schedule shift (UC-020). | UC-020 |
+| usecase | SearchTasks | Makes the writes that open the task group of a jump target and its ancestors and bring it into view (UC-021). | UC-021 |
+| usecase | ImportScheduleFromImage | Builds the prompt that has an AI turn a schedule image into GRS JSON, and the schema file sent with it (UC-022). | UC-022 |
+| usecase | WriteBackToWbsMaster | Tells a document that holds work values apart (UC-023). | UC-023 |
+| usecase | FoldTaskGroups | Names EditDocument's table T-328 judgment as the entry that opens and closes the task group tree (UC-024). | UC-024 |
 
 ## Edges
 
@@ -217,21 +226,32 @@
 | dependency | McpRelayServer | McpToolTranslator | translate tool calls | maps each MCP tool call to a relayed call and each answer back |  |
 | dependency | McpToolTranslator | AgentApiEndpoint | call and answer types | reads only the types of the relayed call and answer (RelayedCall, RelayedAnswer, AgentApi) |  |
 | dependency | ScreenState | DocumentSettings | table windows | names its table windows by the keys of the three table views (T-353), so the two lists cannot drift |  |
+| dependency | AdjustDisplay | EditDocument | calls | AdjustDisplay calls what EditDocument publishes |  |
+| dependency | AdjustDisplay | Schedule | calls | AdjustDisplay calls what Schedule publishes |  |
+| dependency | AdvanceScreenSession | SearchTasks | calls | AdvanceScreenSession calls what SearchTasks publishes |  |
 | dependency | AgentApiEndpoint | OperateThroughAgentApi | calls | AgentApiEndpoint calls what OperateThroughAgentApi publishes |  |
-| dependency | AgentApiEndpoint | RunDelayDiagnostics | calls | AgentApiEndpoint calls what RunDelayDiagnostics publishes |  |
+| dependency | AgentApiEndpoint | DiagnoseDelay | calls | AgentApiEndpoint calls what DiagnoseDelay publishes |  |
+| dependency | AgentApiEndpoint | SearchTasks | calls | AgentApiEndpoint calls what SearchTasks publishes |  |
 | dependency | AnnotateSchedule | EditDocument | calls | AnnotateSchedule calls what EditDocument publishes |  |
 | dependency | AnnotateSchedule | Schedule | calls | AnnotateSchedule calls what Schedule publishes |  |
 | dependency | AnnotateSchedule | ScheduleLayout | calls | AnnotateSchedule calls what ScheduleLayout publishes |  |
 | dependency | ArrangeTaskGroups | Document | calls | ArrangeTaskGroups calls what Document publishes |  |
 | dependency | ArrangeTaskGroups | EditDocument | calls | ArrangeTaskGroups calls what EditDocument publishes |  |
+| dependency | ArrangeTaskGroups | FoldTaskGroups | calls | ArrangeTaskGroups calls what FoldTaskGroups publishes |  |
 | dependency | ArrangeTaskGroups | Schedule | calls | ArrangeTaskGroups calls what Schedule publishes |  |
+| dependency | DefineCalendar | Document | calls | DefineCalendar calls what Document publishes |  |
+| dependency | DefineCalendar | EditDocument | calls | DefineCalendar calls what EditDocument publishes |  |
+| dependency | DefineCalendar | Schedule | calls | DefineCalendar calls what Schedule publishes |  |
 | dependency | EditTaskProperties | Document | calls | EditTaskProperties calls what Document publishes |  |
 | dependency | EditTaskProperties | EditDocument | calls | EditTaskProperties calls what EditDocument publishes |  |
-| dependency | ExchangeWithWbsMaster | Document | calls | ExchangeWithWbsMaster calls what Document publishes |  |
-| dependency | ExchangeWithWbsMaster | Schedule | calls | ExchangeWithWbsMaster calls what Schedule publishes |  |
+| dependency | FoldTaskGroups | Document | calls | FoldTaskGroups calls what Document publishes |  |
+| dependency | FoldTaskGroups | EditDocument | calls | FoldTaskGroups calls what EditDocument publishes |  |
+| dependency | ImportFromWbsMaster | Schedule | calls | ImportFromWbsMaster calls what Schedule publishes |  |
 | dependency | FindDelays | Schedule | calls | FindDelays calls what Schedule publishes |  |
+| dependency | InputCommandTranslator | AdjustDisplay | calls | InputCommandTranslator calls what AdjustDisplay publishes |  |
 | dependency | InputCommandTranslator | AnnotateSchedule | calls | InputCommandTranslator calls what AnnotateSchedule publishes |  |
 | dependency | InputCommandTranslator | ArrangeTaskGroups | calls | InputCommandTranslator calls what ArrangeTaskGroups publishes |  |
+| dependency | InputCommandTranslator | FoldTaskGroups | calls | InputCommandTranslator calls what FoldTaskGroups publishes |  |
 | dependency | InputCommandTranslator | PlaceTask | calls | InputCommandTranslator calls what PlaceTask publishes |  |
 | dependency | InputCommandTranslator | RecordActuals | calls | InputCommandTranslator calls what RecordActuals publishes |  |
 | dependency | InputCommandTranslator | ShowRange | calls | InputCommandTranslator calls what ShowRange publishes |  |
@@ -246,27 +266,46 @@
 | dependency | LinkTasks | Selection | calls | LinkTasks calls what Selection publishes |  |
 | dependency | MergeSchedules | Document | calls | MergeSchedules calls what Document publishes |  |
 | dependency | MergeSchedules | ImportDocument | calls | MergeSchedules calls what ImportDocument publishes |  |
+| dependency | OpenDocument | Document | calls | OpenDocument calls what Document publishes |  |
+| dependency | OpenDocument | DocumentSettings | calls | OpenDocument calls what DocumentSettings publishes |  |
+| dependency | OpenDocument | Schedule | calls | OpenDocument calls what Schedule publishes |  |
 | dependency | OperateThroughAgentApi | ApplyDocumentChange | calls | OperateThroughAgentApi calls what ApplyDocumentChange publishes |  |
 | dependency | PlaceTask | Schedule | calls | PlaceTask calls what Schedule publishes |  |
 | dependency | PlaceTask | ScheduleLayout | calls | PlaceTask calls what ScheduleLayout publishes |  |
 | dependency | RecordActuals | DocumentSettings | time of day shown | asks whether the time of day is shown, to compare whole days or instants |  |
 | dependency | RecordActuals | Document | calls | RecordActuals calls what Document publishes |  |
 | dependency | RecordActuals | Schedule | calls | RecordActuals calls what Schedule publishes |  |
-| dependency | RunDelayDiagnostics | Document | calls | RunDelayDiagnostics calls what Document publishes |  |
-| dependency | RunDelayDiagnostics | Schedule | calls | RunDelayDiagnostics calls what Schedule publishes |  |
-| dependency | SaveAndShareDocument | Document | calls | SaveAndShareDocument calls what Document publishes |  |
+| dependency | DiagnoseDelay | Document | calls | DiagnoseDelay calls what Document publishes |  |
+| dependency | DiagnoseDelay | Schedule | calls | DiagnoseDelay calls what Schedule publishes |  |
+| dependency | SaveDocument | Document | calls | SaveDocument calls what Document publishes |  |
 | dependency | ScreenRenderer | FindDelays | calls | ScreenRenderer calls what FindDelays publishes |  |
+| dependency | SearchTasks | Document | calls | SearchTasks calls what Document publishes |  |
+| dependency | SearchTasks | DocumentSettings | calls | SearchTasks calls what DocumentSettings publishes |  |
+| dependency | SearchTasks | EditDocument | calls | SearchTasks calls what EditDocument publishes |  |
+| dependency | SearchTasks | Schedule | calls | SearchTasks calls what Schedule publishes |  |
+| dependency | SearchTasks | ScheduleLayout | calls | SearchTasks calls what ScheduleLayout publishes |  |
+| dependency | SearchTasks | ScreenRegions | calls | SearchTasks calls what ScreenRegions publishes |  |
+| dependency | ShareScheduleImage | AdvanceScreenSession | calls | ShareScheduleImage calls what AdvanceScreenSession publishes |  |
+| dependency | ShiftWholeSchedule | EditDocument | calls | ShiftWholeSchedule calls what EditDocument publishes |  |
 | dependency | ShowRange | Schedule | calls | ShowRange calls what Schedule publishes |  |
+| dependency | SingleHtmlShell | DefineCalendar | calls | SingleHtmlShell calls what DefineCalendar publishes |  |
 | dependency | SingleHtmlShell | EditTaskProperties | calls | SingleHtmlShell calls what EditTaskProperties publishes |  |
-| dependency | SingleHtmlShell | ExchangeWithWbsMaster | calls | SingleHtmlShell calls what ExchangeWithWbsMaster publishes |  |
+| dependency | SingleHtmlShell | ImportFromWbsMaster | calls | SingleHtmlShell calls what ImportFromWbsMaster publishes |  |
+| dependency | SingleHtmlShell | ImportScheduleFromImage | calls | SingleHtmlShell calls what ImportScheduleFromImage publishes |  |
 | dependency | SingleHtmlShell | LinkTasks | calls | SingleHtmlShell calls what LinkTasks publishes |  |
 | dependency | SingleHtmlShell | MergeSchedules | calls | SingleHtmlShell calls what MergeSchedules publishes |  |
-| dependency | SingleHtmlShell | RunDelayDiagnostics | calls | SingleHtmlShell calls what RunDelayDiagnostics publishes |  |
-| dependency | SingleHtmlShell | SaveAndShareDocument | calls | SingleHtmlShell calls what SaveAndShareDocument publishes |  |
+| dependency | SingleHtmlShell | DiagnoseDelay | calls | SingleHtmlShell calls what DiagnoseDelay publishes |  |
+| dependency | SingleHtmlShell | OpenDocument | calls | SingleHtmlShell calls what OpenDocument publishes |  |
+| dependency | SingleHtmlShell | SaveDocument | calls | SingleHtmlShell calls what SaveDocument publishes |  |
+| dependency | SingleHtmlShell | SearchTasks | calls | SingleHtmlShell calls what SearchTasks publishes |  |
+| dependency | SingleHtmlShell | ShareScheduleImage | calls | SingleHtmlShell calls what ShareScheduleImage publishes |  |
+| dependency | SingleHtmlShell | ShiftWholeSchedule | calls | SingleHtmlShell calls what ShiftWholeSchedule publishes |  |
 | dependency | SingleHtmlShell | ShowConfidentialSchedule | calls | SingleHtmlShell calls what ShowConfidentialSchedule publishes |  |
 | dependency | SingleHtmlShell | ShowRange | calls | SingleHtmlShell calls what ShowRange publishes |  |
 | dependency | ConsultAiOnSchedule | EditHistory | calls | ConsultAiOnSchedule calls what EditHistory publishes |  |
 | dependency | SingleHtmlShell | ConsultAiOnSchedule | calls | SingleHtmlShell calls what ConsultAiOnSchedule publishes |  |
+| dependency | SingleHtmlShell | WriteBackToWbsMaster | calls | SingleHtmlShell calls what WriteBackToWbsMaster publishes |  |
+| dependency | WriteBackToWbsMaster | Document | calls | WriteBackToWbsMaster calls what Document publishes |  |
 
 ## Clusters
 
