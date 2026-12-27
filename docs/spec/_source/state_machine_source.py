@@ -12,7 +12,8 @@ review standard, appendix A.6 'List of JSON Keys': a top-level array
 `transitions[]` ({source, target, trigger, guard?, effect?}) and `unhandled[]`
 ({source, trigger, handling}). Every key the project adds starts with `x`
 (xRegions, xPriorities, xGuardLanguage at the top; xRegion, xStates on a
-machine; xEffectArgument, xEvidence, xNote on a transition). Inside a value
+machine; xEffectArgument, xBuiltCarries, xEvidence, xNote on a transition).
+Inside a value
 that is itself a project key (an `x...` object, or a guard), the keys are
 the project's own and carry no `x`.
 
@@ -48,13 +49,14 @@ TOP_KEYS = ('$schema', '$comment', 'xPriorities', 'xGuardLanguage',
 MACHINE_KEYS = ('name', 'xRegion', 'states', 'xStates', 'transitions',
                 'unhandled', 'finalStates')
 TRANSITION_KEYS = ('source', 'target', 'trigger', 'guard', 'effect',
-                   'xEffectArgument', 'xEvidence', 'xNote')
+                   'xEffectArgument', 'xBuiltCarries', 'xEvidence', 'xNote')
 UNHANDLED_KEYS = ('source', 'trigger', 'handling')
 
 # A branch of the region view <-> a transition of the manuscript.
 BRANCH_TO_TRANSITION = (('to', 'target'), ('guard', 'guard'),
                         ('effect', 'effect'),
                         ('effectArgument', 'xEffectArgument'),
+                        ('builtCarries', 'xBuiltCarries'),
                         ('evidence', 'xEvidence'), ('note', 'xNote'))
 
 
@@ -142,11 +144,29 @@ def _transition_problems(name, machine, states):
         if source not in states:
             found.append('%s: a transition leaves %s, which is not a state'
                          % (name, source))
+        carried = _carried_on_target(machine, states, target)
+        for value in one.get('xBuiltCarries', []):
+            if value not in carried:
+                found.append('%s: the transition %s on %s builds %s, which %s '
+                             'does not carry' % (name, one.get('trigger'),
+                                                 source, value, target))
     for parent, count in initials.items():
         if count > 1:
             found.append('%s: %d initial transitions at the level of %s'
                          % (name, count, parent or 'the machine'))
     return found
+
+
+def _carried_on_target(machine, states, target):
+    """The carried names a transition to `target` can land on: the target,
+    its composites, and with a `{name}` placeholder every state it can mean."""
+    facts = machine.get('xStates', {})
+    target = target or ''
+    stem = target.partition('{')[0].rstrip('.')
+    keys = [k for k in states
+            if covers(k, target)
+            or ('{' in target and (not stem or covers(stem, k)))]
+    return {c['name'] for k in keys for c in facts.get(k, {}).get('carries', [])}
 
 
 def _coverage_problems(name, machine, states):
