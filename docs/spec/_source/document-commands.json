@@ -430,7 +430,7 @@
       "ja": "新しい開始日（`YYYY-MM-DD`、時刻を持たない日 —— 日時や読めない日は `unusableDate` で断る、CR-919）",
       "en": "The new first day of the schedule, as a day without a time (YYYY-MM-DD). A date-time or a day that cannot be read is refused with unusableDate."
      },
-     "textPattern": "^\\d{4}-\\d{2}-\\d{2}$"
+     "textPattern": "^\\d{4}-\\d{2}-\\d{2}(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))?$"
     }
    ],
    "carries": {

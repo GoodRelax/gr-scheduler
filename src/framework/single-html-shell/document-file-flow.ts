@@ -31,11 +31,7 @@ import type {
   SessionEffect,
   SessionEvent,
 } from '../../use-case/advance-screen-session/advance-screen-session'
-import {
-  NOTICE_DISPLAY_OF_REASON,
-  NOTICE_WORDS_ROW_OF_REASON,
-  OPEN_CHOOSER_ROW,
-} from '../../use-case/advance-screen-session/advance-screen-session'
+import { OPEN_CHOOSER_ROW } from '../../use-case/advance-screen-session/advance-screen-session'
 import { importDocument, type ImportRequest, type OpenChoice } from '../../use-case/import-document/import-document'
 import { validateImportedDocument } from '../../use-case/validate-imported-document/validate-imported-document'
 import {
@@ -103,10 +99,12 @@ import {
   type DecodedIntake,
   type RefusedIntake,
   type UnreadableMspdi,
+  asOpenedForTheCheck,
 } from './document-intake'
 import { NOT_NEWER, tellOpenedReading, unusableMspdiValueHoldOf, type OpenedReading } from './document-open-flow'
 import type { HeldViewPlace } from './view-place'
 import { writePageLog } from './page-log'
+import { convertedAsLanding, convertedWithinRange, readingTallyOf, tellImportReport, type ReadingTally, type ReportedLines } from './document-open-flow'
 import startupTemplateManifest from './startup-template-manifest.json'
 
 export const EMBEDDED_DOCUMENT_ELEMENT_ID = 'embedded-document'
@@ -142,12 +140,6 @@ const SETTINGS_CLAMPED_REASON: NoticeReason = 'RS-51'
 const PERCENT_COMPLETE_RECOUNTED_REASON: NoticeReason = 'RS-52'
 
 const DUPLICATE_LEAVES_REASON: NoticeReason = 'RS-60'
-
-const OVERLAY_NOT_DRAWN_REASON: NoticeReason = 'RS-16'
-
-const MERGE_OVERWROTE_REASON: NoticeReason = 'RS-71'
-
-const MERGE_KEPT_REASON: NoticeReason = 'RS-72'
 
 const READING_BROKE_REASON: NoticeReason = 'RS-75'
 
@@ -626,8 +618,6 @@ export function answerOpenChoice(hands: DocumentFileFlowHands, openChoice: OpenC
   hands.sendToSession({ type: 'openChoiceAnswered', openChoice, question: discardQuestionOf(hands.readHeld().document) }, frame)
 }
 
-type ReportedLines = Omit<Extract<SessionEvent, { readonly type: 'documentOpenLanded' }>, 'type' | 'openedFileName' | 'openChoice'>
-
 // Why: RS-114 lists the exception days of a replace only, so they ride with the reading of the file.
 type LandingReading = OpenedReading & Partial<Pick<ReportedLines, 'exceptionDaysWithUnreadTimes'>>
 
@@ -635,25 +625,6 @@ type LandingReading = OpenedReading & Partial<Pick<ReportedLines, 'exceptionDays
 function landingReadingOf(decoded: DecodedIntake): LandingReading {
   const { isNewerFormat, removedLeaderLines, exceptionDaysWithUnreadTimes } = decoded
   return { isNewerFormat, removedLeaderLines, exceptionDaysWithUnreadTimes }
-}
-
-interface ReadingTally {
-  readonly hands: DocumentFileFlowHands
-  readonly counted: () => ReportedLines['reportedCounts']
-}
-
-// Spec: IMPS-1133
-// Why: held until the reading lands, and dropped with the tally when it does not (nothing was taken in).
-/** @purity non-pure */
-function readingTallyOf(outer: DocumentFileFlowHands): ReadingTally {
-  const counts = new Map<string, number>()
-  /** @purity non-pure */
-  const raiseNotice = (reason: NoticeReason, affectedCount: number | null): void => {
-    if (NOTICE_DISPLAY_OF_REASON[reason] !== 'report') return outer.raiseNotice(reason, affectedCount)
-    const row = NOTICE_WORDS_ROW_OF_REASON[reason]
-    counts.set(row, (counts.get(row) ?? 0) + (affectedCount ?? 1))
-  }
-  return { hands: { ...outer, raiseNotice }, counted: () => [...counts].map(([reason, count]) => ({ reason, count })) }
 }
 
 // Spec: FR-076, T-220, NT-3, NT-1, IMPS-1134, IMPS-1135
@@ -678,8 +649,6 @@ function handedReadingOf(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, hand
   }
 }
 
-type ImportReport = Extract<ReturnType<typeof importDocument>, { readonly ok: true }>['report']
-
 /** @purity non-pure */
 function landOpenedDocument(
   hands: DocumentFileFlowHands,
@@ -690,19 +659,6 @@ function landOpenedDocument(
 ): void {
   hands.sendFromFlow({ type: 'documentOpenLanded', ...names, openedFileName, openChoice })
   tellOpenedReading(hands, newer, openChoice)
-}
-
-// Spec: MG-14, RS-71, RS-72, OP-15, RS-16, IMPS-1457
-// Why: a zero count tells nothing (MG-14); an overlay or a replacement is no merge.
-/** @purity non-pure */
-function tellImportReport(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, report: ImportReport): void {
-  const notDrawn = report.baselineTaskUidsNotDrawn.length
-  if (report.choice === 'baseline' && notDrawn > 0) hands.raiseNotice(OVERLAY_NOT_DRAWN_REASON, notDrawn)
-  if (report.choice !== 'merge') return
-  const overwritten = report.overwrittenTaskUids.length
-  if (overwritten > 0) hands.raiseNotice(MERGE_OVERWROTE_REASON, overwritten)
-  const kept = report.taskUidsOnlyInCurrent.length
-  if (kept > 0) hands.raiseNotice(MERGE_KEPT_REASON, kept)
 }
 
 // Spec: MG-14, OP-15, T-290
@@ -716,7 +672,7 @@ function landImportedDocument(
 ): void {
   const outcome = importDocument(request)
   const report = outcome.ok ? outcome.report : null
-  if (report !== null) tellImportReport(reading.hands, report)
+  if (report !== null) tellImportReport(reading, report)
   const missingTaskNames = missingTaskNamesOf(request.current, report)
   const lines = { droppedTaskNames, missingTaskNames, exceptionDaysWithUnreadTimes: [], reportedCounts: reading.counted() }
   landOpenedDocument(reading.hands, lines, request.choice, newer)
@@ -796,13 +752,7 @@ export async function openDocumentIntoHold(
   }
   const readIn = handedIn
 
-  const verdict = validateImportedDocument(
-    {
-      document: incoming,
-      byteLength: readIn.byteLength,
-      emptyRowTaskUids: [],
-    },
-  )
+  const verdict = validateImportedDocument({ document: asOpenedForTheCheck(incoming), byteLength: readIn.byteLength, emptyRowTaskUids: [] })
   const dropping = withUnusableDatesDropped(hands, incoming, verdict)
   const droppedNames = dropping.droppedNames
   incoming = dropping.document
@@ -810,7 +760,7 @@ export async function openDocumentIntoHold(
     droppedNames.length === 0
       ? verdict
       : validateImportedDocument(
-          { document: incoming, byteLength: readIn.byteLength, emptyRowTaskUids: [] },
+          { document: asOpenedForTheCheck(incoming), byteLength: readIn.byteLength, emptyRowTaskUids: [] },
         )
   if (!afterDropping.ok) {
     tellImportRefusals(outer, afterDropping.refusals)
@@ -836,13 +786,15 @@ export async function openDocumentIntoHold(
     importSessionId: crypto.randomUUID(),
   }
 
+  const telling = { raiseNotice: hands.raiseNotice, insertValues: reading.insertValues }
   if (choice === 'replace') {
-    const replaced = hands.replaceHeldDocument({ row: 'RD-4', importing: { ...importing, incoming: documentAsOpened(incoming), choice } })
-    if (replaced) landReplacedDocument(reading, flow, store, droppedNames, newer, readIn, incoming)
-    if (replaced) tellOpenedCalendar(hands, incoming)
+    const converted = convertedAsLanding(telling, incoming, { current, choice, format: readIn.format })
+    const replaced = hands.replaceHeldDocument({ row: 'RD-4', importing: { ...importing, incoming: documentAsOpened(converted), choice } })
+    if (replaced) landReplacedDocument(reading, flow, store, droppedNames, newer, readIn, converted)
+    if (replaced) tellOpenedCalendar(hands, converted)
     return replaced
   }
-  // Unimplemented: OPQ-25
+  // Spec: MG-4, MG-12
   let mergeAnswers: MergeChoices | null = null
   const asked =
     choice === 'merge' ? importDocument({ ...importing, choice, current: hands.readHeld().document }) : null
@@ -850,22 +802,45 @@ export async function openDocumentIntoHold(
     const mapping = await flow.askWhichFileToTakeFrom(asked.refusal.candidates.map(mergeCandidateLineOf))
     if (mapping === null) return false
     if (mapping.kind === 'cancelImport') return false
-    mergeAnswers = { mapping, profileConflict: null, settingsConflict: null }
+    mergeAnswers = { mapping }
   }
 
   // Trap: read again here, not current, which predates the waits.
-  const importedAgainst = hands.readHeld().document
-  const landed = hands.replaceHeldDocument({
+  const request = { ...importing, choice, merge: mergeAnswers, current: hands.readHeld().document }
+  return landMergedDocument(outer, reading, { request, byteLength: readIn.byteLength, droppedNames, newer })
+}
+
+// Spec: FR-015, FR-022, IMPS-764, FR-341
+// Why: a merge or an overlay converts to the current time zone after the choice, and lands only inside the accepted range.
+/** @purity non-pure */
+function landMergedDocument(
+  outer: DocumentFileFlowHands,
+  reading: ReadingTally,
+  landing: {
+    readonly request: ImportRequest & { readonly choice: 'merge' | 'baseline' }
+    readonly byteLength: number
+    readonly droppedNames: readonly (string | null)[]
+    readonly newer: OpenedReading
+  },
+): boolean {
+  const { request: asked, byteLength } = landing
+  const telling = { raiseNotice: reading.hands.raiseNotice, insertValues: reading.insertValues }
+  const within = convertedWithinRange(reading.hands, telling, asked.incoming, { current: asked.current, choice: asked.choice, format: asked.format, byteLength })
+  if (within.refusals !== null) {
+    tellImportRefusals(outer, within.refusals)
+    return false
+  }
+  const incomingStartDateAsWritten = asked.incoming.scheduleData.project?.startDate
+  const request = { ...asked, incoming: within.document, ...(incomingStartDateAsWritten === undefined ? {} : { incomingStartDateAsWritten }) }
+  const { current: _current, ...importing } = request
+  const landed = reading.hands.replaceHeldDocument({
     row: 'RD-3',
-    importing: { ...importing, choice, merge: mergeAnswers },
+    importing,
     historyLimits: HISTORY_LIMITS,
     editedBy: EDITED_BY_SCREEN,
     updatedAt: readInstantOfWrite(),
   })
-
-  if (!landed) return false
-  const request = { ...importing, choice, merge: mergeAnswers, current: importedAgainst }
-  landImportedDocument(reading, request, droppedNames, newer)
+  if (landed) landImportedDocument(reading, request, [...landing.droppedNames, ...within.droppedNames], landing.newer)
   return landed
 }
 
@@ -932,7 +907,7 @@ const ASKED_MERGE_SURFACE = 'U-61'
 
 // Spec: AG-12, AV-15, OP-3, U-61, IMPS-905
 /** @purity non-pure */
-function askingOpeningFlow(flow: OpeningFlow, onAsked: (asked: typeof ASKED_MERGE_SURFACE) => void): OpeningFlow {
+function askingOpeningFlow<F extends OpeningFlow>(flow: F, onAsked: (asked: typeof ASKED_MERGE_SURFACE) => void): F {
   return {
     ...flow,
     /** @purity non-pure */
@@ -950,7 +925,7 @@ function askingOpeningFlow(flow: OpeningFlow, onAsked: (asked: typeof ASKED_MERG
   }
 }
 
-// Spec: AM-8, FR-022, FR-073, IMPS-904, IMPS-905
+// Spec: AM-8, FR-022, FR-073, IMPS-904, IMPS-905, OP-20, IMPS-1057
 // Trap: the handed document was read once already; a caller holding that reading passes it.
 /** @purity non-pure */
 export async function takeInHandedDocument(
@@ -963,10 +938,15 @@ export async function takeInHandedDocument(
   const before = hands.readSession()
   hands.sendToSession(AGENT_DOCUMENT_HANDED, null)
   if (hands.readSession() === before) return false
+  let isReplaced = false
+  const marking: DocumentFileFlowHands = {
+    ...hands,
+    replaceHeldDocument: (call) => hands.replaceHeldDocument(call, /** @purity non-pure */ () => void (isReplaced = true)),
+  }
   try {
     const handedText = jsonFromDocument(incoming)
     const reread = documentFromJson(handedText, GREATEST_KNOWN_SCHEMA_VERSION)
-    const landed = await openDocumentIntoHold(hands, askingOpeningFlow(flow, onAsked), null, OPEN_ROUTE_FROM_CHOOSER, {
+    const landed = await openDocumentIntoHold(marking, askingOpeningFlow(flow, onAsked), null, OPEN_ROUTE_FROM_CHOOSER, {
       incoming,
       format: 'grsJson',
       byteLength: new TextEncoder().encode(handedText).length,
@@ -975,6 +955,12 @@ export async function takeInHandedDocument(
       recountedCount: firstReading?.recountedCount ?? 0,
     })
     return landed
+  } catch (error: unknown) {
+    writePageLog('error', 'taking in a handed document broke', error)
+    // Trap: by the mark holder.replace sets, as the AI may write during the question and a throwing deliver skips ok.
+    if (isReplaced) return true
+    hands.raiseNotice(UNLISTED_REASON, null)
+    return false
   } finally {
     hands.endFileOperation(DOCUMENT_OPEN_FAILED)
   }

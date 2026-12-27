@@ -272,15 +272,29 @@ export function writeDocument(
 }
 
 /** @purity non-pure */
-export function replaceHeldDocument(parts: FrameLoopParts, call: ReplacementCall): boolean {
+export function replaceHeldDocument(parts: FrameLoopParts, call: ReplacementCall, onReplaced?: () => void): boolean {
   // Trap: the held stamp, not the incoming one, which would refuse every replacement.
-  const outcome = replaceHeldDocumentAt(parts, call, parts.readHeld().document.documentStamp)
+  const outcome = replaceHeldDocumentAt(parts, call, parts.readHeld().document.documentStamp, onReplaced)
   if (!outcome.ok) raiseWriteRefusal(parts, outcome.refusal)
   return outcome.ok
 }
 
+// Spec: OP-20
 /** @purity non-pure */
-export function replaceHeldDocumentAt(parts: FrameLoopParts, call: ReplacementCall, expectedStamp: Document['documentStamp']): ReplaceOutcome {
+export function replaceHeldDocumentAt(
+  parts: FrameLoopParts,
+  call: ReplacementCall,
+  expectedStamp: Document['documentStamp'],
+  onReplaced?: () => void,
+): ReplaceOutcome {
+  const holder: DocumentHolder = onReplaced === undefined ? parts.documentHolder : {
+    read: () => parts.documentHolder.read(),
+    /** @purity non-pure */
+    replace: (next) => {
+      parts.documentHolder.replace(next)
+      onReplaced()
+    },
+  }
   const outcome = replaceDocument(
     {
       expectedStamp,
@@ -289,7 +303,7 @@ export function replaceHeldDocumentAt(parts: FrameLoopParts, call: ReplacementCa
       defaultTaskGroupName: DEFAULT_TASK_GROUP_NAME,
       newTaskGroupId: crypto.randomUUID(),
     },
-    parts.documentHolder,
+    holder,
     parts.changeAudience,
   )
   if (!outcome.ok) return outcome

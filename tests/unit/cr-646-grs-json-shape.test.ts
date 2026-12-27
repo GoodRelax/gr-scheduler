@@ -159,7 +159,7 @@ describe('X-9 IV-23: exactly one TaskVisual per Task', () => {
       isValidationPassed: true,
       isAnotherOpenInProgress: false,
       isUnsavedEditsDiscardConfirmed: true,
-      merge: { mapping, profileConflict: 'keepExisting', settingsConflict: 'keepExisting' },
+      merge: { mapping },
       defaultSettings: current.documentSettings as DocumentSettings,
       importSessionId: '64600000-0000-4000-8000-00000000a001',
     })
@@ -248,7 +248,8 @@ describe('X-12 T-224 / ST-6: what the profile and the member hold', () => {
     expect(specTable('T-224').rows.map((one) => one.id)).toEqual(['PF-1', 'PF-2', 'PF-3', 'PF-4', 'PF-5', 'PF-6', 'PF-7', 'PF-8', 'PF-9'])
   })
 
-  it('MG-4 / T-224: a merge whose profiles differ asks only about PF rows the table holds', () => {
+  // Why: CR-924 (MG-4, BGQA113) stopped asking: the merge lands, keeps the current values and tells PF rows only.
+  it('MG-4 / T-224: a merge whose profiles differ lands and tells only PF rows the table holds, never PF-9', () => {
     const current = asDocument({ tasks: [taskRow(1)], project: { creationDate: CREATED } })
     const incoming = asDocument({ tasks: [taskRow(1)], project: { creationDate: '2026-02-02T10:00:00', name: 'Other' } })
     const outcome = importDocument({
@@ -259,15 +260,17 @@ describe('X-12 T-224 / ST-6: what the profile and the member hold', () => {
       isValidationPassed: true,
       isAnotherOpenInProgress: false,
       isUnsavedEditsDiscardConfirmed: true,
-      merge: { mapping: { kind: 'allSame' }, profileConflict: null, settingsConflict: 'keepExisting' },
+      merge: { mapping: { kind: 'allSame' } },
       defaultSettings: current.documentSettings as DocumentSettings,
       importSessionId: '64600000-0000-4000-8000-00000000a002',
     })
-    expect(outcome.ok, 'premise: the merge stops to ask about the profile').toBe(false)
-    if (!outcome.ok && outcome.refusal.reason === 'profileConflictNotChosen') {
-      const held = specTable('T-224').rows.map((one) => one.id)
-      expect(outcome.refusal.rows.every((one) => held.includes(one))).toBe(true)
-    }
+    if (!outcome.ok) throw new Error(`premise: the merge lands, was ${JSON.stringify(outcome.refusal)}`)
+    const held = specTable('T-224').rows.map((one) => one.id)
+    expect(outcome.report.keptProfileRows.every((one) => held.includes(one))).toBe(true)
+    expect(outcome.report.keptProfileRows, 'PF-1 differs and is told; PF-9 differs and is not').toEqual(['PF-1'])
+    expect(outcome.document.scheduleData.project?.creationDate, 'the current creation is kept').toBe(CREATED)
+    expect(outcome.document.scheduleData.project?.name, 'the current name is kept').toBe(current.scheduleData.project?.name)
+    expect(current.scheduleData.project?.name, 'premise: the current document holds a name').not.toBe('Other')
   })
 
   it('ST-6 / AT-62 retired: a Task names its task group in grs.taskGroupId, and no TaskGroupMember remains', () => {

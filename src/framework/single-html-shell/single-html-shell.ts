@@ -28,6 +28,7 @@ import {
 import {
   UNTITLED_DOCUMENT_TITLE,
   type DisplayLanguage,
+  type OffsetDateValueTold,
   type ScreenSurface,
   type SearchFilterChange,
 } from '../../adapter/screen-renderer/screen-renderer'
@@ -63,7 +64,7 @@ import {
 } from './frame-loop'
 import { readLocalMoment, readSystemStandardTimeZone } from './clock-readers'
 import { noWorkingWeekdayReason, noticeCountsOfImportRefusals } from './outcome-notices-and-questions'
-import { startupChoiceAsRead } from './document-intake'
+import { convertedAsOpened, startupChoiceAsRead } from './document-intake'
 import {
   EMBEDDED_DOCUMENT_ELEMENT_ID,
   GREATEST_KNOWN_SCHEMA_VERSION,
@@ -434,11 +435,16 @@ interface StartupReadings {
   readonly recountedCount: number
   readonly isNewerFormat: boolean
   readonly isRefusedAsNewer: boolean
+  readonly converted: { readonly count: number; readonly told: OffsetDateValueTold | null }
 }
 
-const NOTHING_READ: StartupReadings = { clampedCount: 0, recountedCount: 0, isNewerFormat: false, isRefusedAsNewer: false }
+const NOTHING_READ: StartupReadings = {
+  clampedCount: 0, recountedCount: 0, isNewerFormat: false, isRefusedAsNewer: false, converted: { count: 0, told: null },
+}
 
 const PERCENT_COMPLETE_RECOUNTED_REASON: StartupNoticeReason = 'RS-52'
+
+const OFFSET_DATES_CONVERTED_REASON: StartupNoticeReason = 'RS-112'
 
 // Spec: FR-360, IMPS-2019
 /** @purity pure */
@@ -449,6 +455,7 @@ function startupReadingsOf(read: ReturnType<typeof documentFromJson>): StartupRe
     recountedCount: read.recountedCount,
     isNewerFormat: read.formatVersion === 'newerThanKnown',
     isRefusedAsNewer: false,
+    converted: NOTHING_READ.converted,
   }
 }
 
@@ -474,16 +481,18 @@ function embeddedStartupDocument(): StartupReadings & {
       read.entryCount === 0 ? { kind: 'none' } : { kind: 'entryCountNotOne', entryCount: read.entryCount }
     return { candidate, refusal: null, ...NOTHING_READ }
   }
-  const readings = startupReadingsOf(read)
-  if (!read.ok) return { candidate: { kind: 'unreadable' }, refusal: null, ...readings }
-  const refusal = noWorkingWeekdayReason(read.document)
+  if (!read.ok) return { candidate: { kind: 'unreadable' }, refusal: null, ...startupReadingsOf(read) }
+  // Why: the embedded document opens as a file opens, its values converted once to its own time zone (IMPS-2110).
+  const converted = convertedAsOpened(read.document)
+  const readings = { ...startupReadingsOf(read), converted }
+  const refusal = noWorkingWeekdayReason(converted.document)
   if (refusal !== null) {
     return { candidate: { kind: 'none' }, refusal, ...readings }
   }
   return {
     candidate: {
       kind: 'read',
-      document: read.document,
+      document: converted.document,
     },
     refusal: null,
     ...readings,
@@ -673,6 +682,8 @@ function raiseStartupNotices(running: FrameLoop, chosen: ReturnType<typeof choos
   }
   // Why: a newer embedded document with an unread column was refused at decoding and told RS-64 above (FR-360).
   if (chosen.row === 'BT-1' && embedded.isNewerFormat) running.raiseStartupNotice(NEWER_FORMAT_OPENED_REASON)
+  const { count, told } = embedded.converted
+  if (chosen.row === 'BT-1' && told !== null) running.raiseStartupNotice(OFFSET_DATES_CONVERTED_REASON, count, told)
 }
 
 type OpeningSize = { readonly width: number; readonly height: number }

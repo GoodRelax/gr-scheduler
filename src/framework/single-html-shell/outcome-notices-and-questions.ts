@@ -80,6 +80,7 @@ const NOTICE_REASON_OF_WRITE_REFUSAL: Readonly<
   questionInProgress: 'RS-27',
   noticeDeliveryInProgress: 'RS-9',
   refused: 'RS-10',
+  // Why: read from the import's own refusal (OP-20), in reasonOfImportRefusal.
   importRefused: null,
   // Why: only the Agent API names a writer on RD-1 / RD-2 (AM-9, AM-10); its refusal goes back to the caller.
   noStepToMove: null,
@@ -135,7 +136,20 @@ export function noticeReasonOfRefusals(refusals: readonly Refusal[]): NoticeReas
 /** @purity pure */
 export function reasonOfWriteRefusal(refusal: PlanRefusal | ReplacementRefusal): NoticeReason | null {
   if (refusal.step === 'WS-3' && refusal.reason === 'refused') return noticeReasonOfRefusals(refusal.refusals)
+  if (refusal.step === 'WS-3' && refusal.reason === 'importRefused') return reasonOfImportRefusal(refusal.refusal)
   return NOTICE_REASON_OF_WRITE_REFUSAL[refusal.reason]
+}
+
+type ImportRefusal = Extract<ReplacementRefusal, { readonly reason: 'importRefused' }>['refusal']
+
+const IMPORT_CANCELED_RULE: ImportRefusal['rule'] = 'MG-6'
+
+// Spec: OP-20, MG-6, RS-15, IMPS-1134
+// Why: an import the person chose and GRS refused is told, by its own row or else RS-15; one the person stopped is not.
+/** @purity pure */
+export function reasonOfImportRefusal(refusal: ImportRefusal): NoticeReason | null {
+  if (refusal.rule === IMPORT_CANCELED_RULE) return null
+  return Object.hasOwn(NOTICE_DISPLAY_OF_REASON, refusal.rule) ? (refusal.rule as NoticeReason) : UNLISTED_IMPORT_REFUSAL_ROW
 }
 
 export const RECOUNTED_PERCENT_COMPLETE_REASON: NoticeReason = 'RS-52'

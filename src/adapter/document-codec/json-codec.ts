@@ -9,7 +9,7 @@ import {
   clampedSettings,
   type DocumentSettings,
 } from '../../entity/document-model/document-settings/document-settings'
-import type { ScheduleData } from '../../entity/document-model/schedule/schedule'
+import { convertedDateTimeOf, type ScheduleData } from '../../entity/document-model/schedule/schedule'
 import { additionalTimeZonesKeptIn, recountedPercentComplete, tableWindowsKeptIn } from '../../use-case/edit-document/edit-document'
 import {
   collectSchemaFaults,
@@ -389,9 +389,9 @@ export function documentFromJson(
   const { refusal: versionRefusal, formatVersion } = versionReading(parsed, greatestKnownSchemaVersion)
   if (versionRefusal !== null) return versionRefusal
 
-  const own = withNamespaceNoteRenamed(withHalfFitDayRangePaired(withOwnRootKeys(parsed, greatestKnownSchemaVersion)))
+  const own = withNamespaceNoteRenamed(withHalfFitDayRangePaired(withSettingsDaysAsRead(withOwnRootKeys(parsed, greatestKnownSchemaVersion))))
   const faults: JsonFault[] = []
-  collectSchemaFaults(own, faults)
+  collectSchemaFaults(withHighlightDaysAsJudged(own), faults)
   const isNewer = formatVersion === 'newerThanKnown'
   const { refusing, shaped } = sortedFaults(own, faults, isNewer)
   if (refusing.length > 0) {
@@ -466,6 +466,41 @@ function withHalfFitDayRangePaired(parsed: unknown): unknown {
   if ((first === undefined) === (last === undefined)) return parsed
   const paired = { ...range, firstDay: first ?? last, lastDay: last ?? first }
   return { ...parsed, [SETTINGS_GROUP]: { ...settings, fitDayRange: paired } }
+}
+
+// Spec: IMPS-764, IMPS-2110
+// Why: the schema judges a Highlight Box day with its offset dropped; the day goes on as written, so the opening counts it.
+/** @purity pure */
+function withHighlightDaysAsJudged(parsed: unknown): unknown {
+  const data = isObject(parsed) ? parsed['scheduleData'] : undefined
+  const boxes = isObject(data) ? data['highlightBoxes'] : undefined
+  if (!isObject(parsed) || !isObject(data) || !Array.isArray(boxes)) return parsed
+  const judged = boxes.map(/** @purity pure */ (box: unknown) => (isObject(box) ? { ...box, ...dayAsJudged(box, 'firstDay'), ...dayAsJudged(box, 'lastDay') } : box))
+  return { ...parsed, scheduleData: { ...data, highlightBoxes: judged } }
+}
+
+const SETTINGS_DAY_KEYS: ReadonlySet<string> = new Set(['firstDay', 'lastDay', 'leftEdgeDay'])
+
+// Why: a settings or Column Filter day drops its offset and fraction, keeps its day, and is not counted (IMPS-764).
+/** @purity pure */
+function withSettingsDaysAsRead(parsed: unknown): unknown {
+  const settings = isObject(parsed) ? parsed[SETTINGS_GROUP] : undefined
+  if (!isObject(parsed) || !isObject(settings)) return parsed
+  return { ...parsed, [SETTINGS_GROUP]: settingsDaysRead(settings) }
+}
+
+/** @purity pure */
+function settingsDaysRead(value: unknown, key = ''): unknown {
+  if (typeof value === 'string') return SETTINGS_DAY_KEYS.has(key) ? (convertedDateTimeOf(value, 0, 0, true).text ?? value) : value
+  if (Array.isArray(value)) return value.map(/** @purity pure */ (item: unknown) => settingsDaysRead(item))
+  if (!isObject(value)) return value
+  return Object.fromEntries(Object.entries(value).map(/** @purity pure */ ([name, inner]) => [name, settingsDaysRead(inner, name)]))
+}
+
+/** @purity pure */
+function dayAsJudged(box: Readonly<Record<string, unknown>>, key: string): Record<string, unknown> {
+  const day = box[key]
+  return typeof day === 'string' ? { [key]: convertedDateTimeOf(day, 0, 0, true).text ?? day } : {}
 }
 
 interface SettingsSettling {

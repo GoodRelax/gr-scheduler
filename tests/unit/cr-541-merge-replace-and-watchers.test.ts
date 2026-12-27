@@ -80,7 +80,7 @@ const requestOf = (part: Partial<ImportRequest>): ImportRequest => ({
   isValidationPassed: true,
   isAnotherOpenInProgress: false,
   isUnsavedEditsDiscardConfirmed: true,
-  merge: { mapping: { kind: 'allSame' }, profileConflict: 'keepExisting', settingsConflict: 'keepExisting' },
+  merge: { mapping: { kind: 'allSame' } },
   defaultSettings: structuredClone(DEFAULTS) as never,
   importSessionId: 'cr-541-session',
   ...part,

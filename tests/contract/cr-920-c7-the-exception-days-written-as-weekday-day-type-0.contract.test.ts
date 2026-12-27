@@ -395,7 +395,7 @@ describe('IMPS-2116 -- the copies outside the edit command', () => {
     const outcome = importDocument({
       current, incoming: (await openedWith(changed)).loop.document(), format: 'mspdi', choice: 'merge', isValidationPassed: true,
       isAnotherOpenInProgress: false, isUnsavedEditsDiscardConfirmed: true, defaultSettings: current.documentSettings ?? {}, importSessionId: 'cr-920-c7',
-      merge: { mapping: { kind: 'allDifferent' }, profileConflict: 'keepExisting', settingsConflict: 'keepExisting' },
+      merge: { mapping: { kind: 'allDifferent' } },
     })
     if (!outcome.ok) throw new Error(`premise: the merge was refused: ${JSON.stringify(outcome)}`)
     expect(outcome.document.scheduleData.tasks, 'premise: the file was merged').toHaveLength(2)

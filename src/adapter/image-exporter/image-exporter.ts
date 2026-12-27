@@ -153,7 +153,6 @@ function taskGroupTitleSvg(
 }
 
 // Spec: EP-2, EP-3, FR-017, FR-156, IMPS-715
-// Why: the zone abbreviation of each ruler clock row, as the screen prints it over the panel (text-anchor end).
 /** @purity pure */
 function rulerAbbreviationsSvg(view: ScreenView, ink: string, ratio: number): string {
   return (view.taskGroupPanel.rulerAbbreviations ?? [])
