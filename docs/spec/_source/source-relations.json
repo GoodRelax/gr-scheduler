@@ -1048,7 +1048,7 @@
   {
    "from": "docs/spec/_source/glossary.json",
    "to": "docs/spec/05-07-design.md",
-   "count": 4
+   "count": 6
   },
   {
    "from": "docs/spec/_source/glossary.json",
@@ -1068,7 +1068,7 @@
   {
    "from": "docs/spec/_source/glossary.json",
    "to": "docs/spec/_source/published-entries.json",
-   "count": 2
+   "count": 4
   },
   {
    "from": "docs/spec/_source/grs-json-changes.json",
