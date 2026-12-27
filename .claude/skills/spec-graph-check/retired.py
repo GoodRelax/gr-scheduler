@@ -520,4 +520,9 @@ RETIRED = {'FR-050', 'T-030',
            # the decoding went to UF-293, the WBS subtree drop to UF-11, and
            # the unusable-date drop and the date-time conversion to UF-277.
            # CR-921 and the records name it, so the seat stays burned.
-           'UF-243'}
+           'UF-243',
+           # CR-921 wave 3a (2026-12-27): UF-245 page-admission.ts emptied --
+           # the page admission went to UF-290 relay-page-admission.ts, the key
+           # compare and the log lines to UF-187. CR-921 and the records name
+           # it, so the seat stays burned.
+           'UF-245'}

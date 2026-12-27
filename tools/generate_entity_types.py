@@ -2125,7 +2125,7 @@ NOT_STORED_TARGETS = {
     # CR-905 (JDG-4703, AV-3): GRS Relay's readSchema refuses an older major with
     # grsJsonVersionTooOld and adds the converter's place, the same value RS-91
     # fills. The relay bundle imports nothing of the page's units, so the row
-    # stands again in a relay unit, page-admission.ts.
+    # stands again in a relay unit, relay-page-admission.ts (CR-921).
     'NOT_STORED_RELAY_CONVERTER_ADDRESS': (['S-638'], READ_WHERE_IT_STANDS),
     # CR-922 (IMPS-2114): how long GRS Relay waits for the page's answer. Only
     # the relay waits, and the document does not hold the relay's clocks.
@@ -3884,7 +3884,7 @@ TARGETS = [
      lambda _erd: not_stored_block('NOT_STORED_DOWNLOAD_ADDRESS'),
      ['docs/spec/_source/settings.json (table T-206)']),
     # CR-905: the converter's place stands in the relay unit that reads readSchema's requested version.
-    (os.path.join(FRAMEWORK, 'mcp-relay-server', 'page-admission.ts'),
+    (os.path.join(ADAPTER, 'mcp-tool-translator', 'relay-page-admission.ts'),
      lambda _erd: not_stored_block('NOT_STORED_RELAY_CONVERTER_ADDRESS'),
      ['docs/spec/_source/settings.json (table T-206)']),
     # CR-922: the call deadline stands in the relay unit that waits for the page.

@@ -1,3 +1,4 @@
+# PRUNED on 2026-12-27 (sixth bundle, PR 263, CR-921 wave 3a): agent-api-members.ts (under 1000 hand-written lines; 1062 lines with comments).
 # PRUNED on 2026-12-27 (sixth bundle, PR 266, CR-921 waves 2a and 2b): delay-diagnostics-report.ts (under 1000, 996), delay-diagnostics.ts (under 1000, 816).
 # PRUNED on 2026-12-27 (CR-921 wave 2a): document-file-flow.ts (under 1000, 725).
 # PRUNED on 2026-12-27 (fourth batch, PR 206, CR-921 wave 1b): input-command-translator.ts (under 1000, 882), item-grab.ts (under 1000, 861), mspdi-codec.ts (under 1000, 753), import-document.ts (under 1000, 696), schedule-task-figures.ts (under 1000, 831); LOWERED delay-diagnostics-report.ts 1640 -> 1637 (PR 195 and 208).
@@ -10,4 +11,3 @@
 # Check 100 (check-file-size.py): hand-written src files over 1,000 lines, held at their count (JDG-695, CR-578 section 5.1).
 # One "<count> <path>" per line. A file that grows fails; a file that shrinks asks for its line to be lowered.
 # Raising a line needs the owner's OK (JDG-520). Started 2026-12-03 on the CR-578 tree (frame-loop.ts left the list: 4,495 -> 769).
-1119 src/adapter/agent-api-endpoint/agent-api-members.ts

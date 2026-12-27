@@ -1,4 +1,4 @@
-// UF-245 page-admission: whether GRS Relay takes a page that connects (AG-12 (7), design-mcp-relay.md 3.2).
+// UF-290 relay-page-admission: whether GRS Relay takes a page that connects (AG-12 (7), design-mcp-relay.md 3.2).
 
 import { describe, expect, it } from 'vitest'
 
@@ -10,7 +10,7 @@ import {
   parsedJsonOf,
   presentedKeyOf,
   semverNumbersOf,
-} from '../../src/framework/mcp-relay-server/page-admission'
+} from '../../src/adapter/mcp-tool-translator/relay-page-admission'
 
 const KEY = 'AbCdEfGhIjKlMnOpQrStUvWxYz0123456789-_AbCdE'
 const PAGE = {
@@ -76,10 +76,16 @@ function pageOf(page: string, minimumRelay: string, recommendedRelay = minimumRe
   return { ...PAGE, key: KEY, pageAgentApiVersion: page, minimumRelayAgentApiVersion: minimumRelay, recommendedRelayAgentApiVersion: recommendedRelay }
 }
 
+// Why: GRS Relay compares the key itself and hands in whether it matched (CR-921); a plain compare stands in here.
+/** @purity pure */
+function admissionOf(presented: Parameters<typeof pageAdmissionOf>[1], versions: typeof VERSIONS): ReturnType<typeof pageAdmissionOf> {
+  return pageAdmissionOf(presented !== null && presented.key === KEY, presented, versions)
+}
+
 // Spec: AG-12, AM-1, AM-2, IMPS-1012
 describe('pageAdmissionOf: GRS Relay judges both directions (AG-12 (7), CR-905)', () => {
   it('the right key with versions at every lower bound is taken with nothing recommended', () => {
-    expect(pageAdmissionOf(KEY, { key: KEY, ...PAGE }, VERSIONS))
+    expect(admissionOf({ key: KEY, ...PAGE }, VERSIONS))
       .toEqual({ kind: 'taken', isRelayUpdateRecommended: false, isPageUpdateRecommended: false })
   })
 
@@ -88,29 +94,29 @@ describe('pageAdmissionOf: GRS Relay judges both directions (AG-12 (7), CR-905)'
     ['a wrong key', { key: 'wrong', ...PAGE }],
     ['a wrong key with an older version: the key is checked first', { ...PAGE, key: 'wrong', pageAgentApiVersion: '0.1.0' }],
   ] as const)('%s -> wrongKey', (_, page) => {
-    expect(pageAdmissionOf(KEY, page, VERSIONS)).toEqual({ kind: 'wrongKey' })
+    expect(admissionOf(page, VERSIONS)).toEqual({ kind: 'wrongKey' })
   })
 
   it('SCN-152: GRS Relay below the page\'s minimum -> 4000, relayAgentApiVersionTooOld', () => {
-    expect(pageAdmissionOf(KEY, pageOf('1.3.0', '1.2.0'), relayOf('1.1.0', '1.0.0'))).toEqual(RELAY_OLDER)
+    expect(admissionOf(pageOf('1.3.0', '1.2.0'), relayOf('1.1.0', '1.0.0'))).toEqual(RELAY_OLDER)
   })
 
   it('SCN-153: the page below GRS Relay\'s minimum -> 4001, pageAgentApiVersionTooOld', () => {
-    expect(pageAdmissionOf(KEY, pageOf('1.1.0', '1.0.0'), relayOf('1.3.0', '1.2.0'))).toEqual(PAGE_OLDER)
+    expect(admissionOf(pageOf('1.1.0', '1.0.0'), relayOf('1.3.0', '1.2.0'))).toEqual(PAGE_OLDER)
   })
 
   it('SCN-154: GRS Relay below the page\'s recommended version only -> taken, isRelayUpdateRecommended', () => {
-    expect(pageAdmissionOf(KEY, pageOf('1.3.0', '1.0.0', '1.3.0'), relayOf('1.2.0', '1.0.0')))
+    expect(admissionOf(pageOf('1.3.0', '1.0.0', '1.3.0'), relayOf('1.2.0', '1.0.0')))
       .toEqual({ kind: 'taken', isRelayUpdateRecommended: true, isPageUpdateRecommended: false })
   })
 
   it('SCN-156: the page below GRS Relay\'s recommended version only -> taken, isPageUpdateRecommended', () => {
-    expect(pageAdmissionOf(KEY, pageOf('1.2.0', '1.0.0'), relayOf('1.3.0', '1.0.0', '1.3.0')))
+    expect(admissionOf(pageOf('1.2.0', '1.0.0'), relayOf('1.3.0', '1.0.0', '1.3.0')))
       .toEqual({ kind: 'taken', isRelayUpdateRecommended: false, isPageUpdateRecommended: true })
   })
 
   it('SCN-157: both below the other\'s minimum -> 4000: the page GRS Relay serves connects once GRS Relay is newer', () => {
-    expect(pageAdmissionOf(KEY, pageOf('1.1.0', '1.3.0'), relayOf('1.2.0', '1.2.0'))).toEqual(RELAY_OLDER)
+    expect(admissionOf(pageOf('1.1.0', '1.3.0'), relayOf('1.2.0', '1.2.0'))).toEqual(RELAY_OLDER)
   })
 
   it.each([
@@ -121,17 +127,17 @@ describe('pageAdmissionOf: GRS Relay judges both directions (AG-12 (7), CR-905)'
     ['a version with a leading zero', { minimumRelayAgentApiVersion: '01.0.0' }],
     ['a pre-release version', { recommendedRelayAgentApiVersion: '1.0.0-beta' }],
   ] as const)('SCN-155: the right key with %s -> 4000 with the reason pageAgentApiVersionTooOld, never 4001', (_, patch) => {
-    expect(pageAdmissionOf(KEY, { key: KEY, ...PAGE, ...patch }, VERSIONS)).toEqual(PAGE_BEFORE_CR_905)
+    expect(admissionOf({ key: KEY, ...PAGE, ...patch }, VERSIONS)).toEqual(PAGE_BEFORE_CR_905)
   })
 
   // Why: the three numbers compare as integers; as strings 1.10.0 would sort before 1.9.0.
   it('compares the versions as integers: 1.10.0 reaches a minimum of 1.9.0', () => {
-    expect(pageAdmissionOf(KEY, pageOf('1.10.0', '1.0.0'), relayOf('1.10.0', '1.9.0')).kind).toBe('taken')
-    expect(pageAdmissionOf(KEY, pageOf('1.9.0', '1.0.0'), relayOf('1.10.0', '1.10.0'))).toEqual(PAGE_OLDER)
+    expect(admissionOf(pageOf('1.10.0', '1.0.0'), relayOf('1.10.0', '1.9.0')).kind).toBe('taken')
+    expect(admissionOf(pageOf('1.9.0', '1.0.0'), relayOf('1.10.0', '1.10.0'))).toEqual(PAGE_OLDER)
   })
 
   it('a newer page and a newer GRS Relay than the other\'s bounds are taken (no longer an equality, CR-905)', () => {
-    expect(pageAdmissionOf(KEY, pageOf('1.1.0', '1.0.0'), relayOf('1.0.0', '1.0.0')))
+    expect(admissionOf(pageOf('1.1.0', '1.0.0'), relayOf('1.0.0', '1.0.0')))
       .toEqual({ kind: 'taken', isRelayUpdateRecommended: false, isPageUpdateRecommended: false })
   })
 })
