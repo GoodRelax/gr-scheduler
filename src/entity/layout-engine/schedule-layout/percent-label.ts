@@ -3,14 +3,14 @@
 // @component ScheduleLayout, layer layoutEngine (table T-062)
 // @purity    pure
 
-import { planActualState, type Task } from '../../document-model/schedule/schedule'
+import { progressStatus, type Task } from '../../document-model/schedule/schedule'
 
 const PERCENT_MARK = '%'
 
 // Spec: FR-090, IMPS-921, IMPS-923
 /** @purity pure */
 export function percentLabelOf(task: Task): string {
-  if (planActualState(task) === 'notStarted') return ''
+  if (progressStatus(task) === 'notStarted') return ''
   const percent = task.percentComplete
   return percent === undefined ? '' : `${percent}${PERCENT_MARK}`
 }

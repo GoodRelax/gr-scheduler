@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { documentFromJson, jsonFromDocument } from '../../src/adapter/document-codec/document-codec'
-import { planActualState, type Task } from '../../src/entity/document-model/schedule/schedule'
+import { progressStatus, type Task } from '../../src/entity/document-model/schedule/schedule'
 import { documentOf } from '../unit/t-394-stage'
 import { specTable } from './spec-table'
 
@@ -25,7 +25,7 @@ describe('T-395 -- the five states', () => {
     expect(held.stop).toBe(shape.stop)
     const back = documentFromJson(jsonFromDocument(document))
     expect(back.ok).toBe(true)
-    expect(planActualState(held)).toBe('finished')
+    expect(progressStatus(held)).toBe('finished')
   })
 
   // Spec: IMPS-389
@@ -38,18 +38,18 @@ describe('T-395 -- the five states', () => {
           for (const resume of [undefined, day(8)])
             for (const resumeValid of [undefined, true, false]) {
               const fields = Object.fromEntries(Object.entries({ actualStart, actualFinish, stop, resume, resumeValid }).filter(([, v]) => v !== undefined))
-              seen.add(planActualState(taskWith(fields)))
+              seen.add(progressStatus(taskWith(fields)))
             }
     expect(seen.size).toBe(STATE_COUNT)
-    expect(planActualState(taskWith({ actualStart: day(6), stop: day(7), resumeValid: false }))).toBe('suspendedResumeUnknown')
+    expect(progressStatus(taskWith({ actualStart: day(6), stop: day(7), resumeValid: false }))).toBe('suspendedWithoutResumeDate')
     expect([...seen].filter((one) => /cancel|abort|drop/i.test(one))).toEqual([])
   })
 
   // Spec: IMPS-390
   it('a task far behind its plan is in the same state as one well ahead of it: lateness is no state', () => {
     const actual = { actualStart: day(6), stop: day(7), resumeValid: true }
-    const late = planActualState(taskWith(actual, { start: '2026-01-05T08:00:00', finish: '2026-01-09T17:00:00' }))
-    const early = planActualState(taskWith(actual, { start: '2026-12-07T08:00:00', finish: '2026-12-11T17:00:00' }))
+    const late = progressStatus(taskWith(actual, { start: '2026-01-05T08:00:00', finish: '2026-01-09T17:00:00' }))
+    const early = progressStatus(taskWith(actual, { start: '2026-12-07T08:00:00', finish: '2026-12-11T17:00:00' }))
     expect(late).toBe(early)
     expect(late).toBe('inProgress')
     expect(late).not.toMatch(/late|delay/i)

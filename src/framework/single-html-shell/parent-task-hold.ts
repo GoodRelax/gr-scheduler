@@ -45,7 +45,7 @@ export type ParentTaskChoiceStep =
   | { readonly kind: 'closed' }
   | { readonly kind: 'picked'; readonly picked: Selection }
 
-export type ParentTaskReadings = Pick<ScreenViewReadings, 'isDelayDiagnosticsShown' | 'isParentTaskLinksShown'> & {
+export type ParentTaskReadings = Pick<ScreenViewReadings, 'isDelayDiagnosisShown' | 'isParentTaskLinksShown'> & {
   readonly parentTaskChoice: NonNullable<ScreenViewReadings['parentTaskChoice']> | null
 }
 
@@ -179,9 +179,9 @@ export function parentTaskHoldOf(screen: ScreenLink) {
     ...view,
     ...chooser,
     /** @purity semi-pure-mutable */
-    readings(session: ScreenSession, isDelayDiagnosticsShown: boolean): ParentTaskReadings {
+    readings(session: ScreenSession, isDelayDiagnosisShown: boolean): ParentTaskReadings {
       return {
-        isDelayDiagnosticsShown,
+        isDelayDiagnosisShown,
         isParentTaskLinksShown: view.isShown(),
         parentTaskChoice: chooser.choiceReading(session),
       }

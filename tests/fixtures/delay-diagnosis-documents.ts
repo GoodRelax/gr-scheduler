@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs'
 
 import type {
-  DelayDiagnosticsReport,
+  DelayDiagnosisReport,
   PredecessorLink,
   ScheduleData,
   Task,
@@ -299,13 +299,13 @@ export const SEEDS: readonly number[] = Array.from({ length: 200 }, (_, at) => 8
 
 // Why: the report as JSON, a Map as its [key, value] pairs in their order, so the order of the estimates is compared too.
 /** @purity pure */
-export function reportText(report: DelayDiagnosticsReport): string {
+export function reportText(report: DelayDiagnosisReport): string {
   return JSON.stringify(report, (_, value: unknown) => (value instanceof Map ? [...(value as Map<unknown, unknown>)] : value))
 }
 
 // Why: a diagnosis that stops records the kind of failure and its words, never a report.
 /** @purity non-pure */
-export function outcomeText(diagnose: () => DelayDiagnosticsReport): string {
+export function outcomeText(diagnose: () => DelayDiagnosisReport): string {
   try {
     return reportText(diagnose())
   } catch (error) {

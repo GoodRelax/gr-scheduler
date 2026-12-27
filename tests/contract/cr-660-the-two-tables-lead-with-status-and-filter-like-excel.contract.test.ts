@@ -12,16 +12,16 @@ import {
   searchPanelWithFilterOpened,
 } from '../../src/adapter/screen-renderer/search-panel'
 import {
-  OPENED_DELAY_DIAGNOSTICS_REPORT,
-  delayDiagnosticsReportAfterEntry,
-  delayDiagnosticsReportFromWindow,
-  type DelayDiagnosticsReportView,
-  type DelayDiagnosticsReportWindow,
-} from '../../src/adapter/screen-renderer/delay-diagnostics-report'
+  OPENED_DELAY_DIAGNOSIS_REPORT,
+  delayDiagnosisReportAfterEntry,
+  delayDiagnosisReportFromWindow,
+  type DelayDiagnosisReportView,
+  type DelayDiagnosisReportWindow,
+} from '../../src/adapter/screen-renderer/delay-diagnosis-report'
 import { isFilterValueListed } from '../../src/adapter/screen-renderer/table-window'
 import {
   blankTaskStyle,
-  type DelayDiagnosticsReport,
+  type DelayDiagnosisReport,
   type ScheduleData,
 } from '../../src/entity/document-model/schedule/schedule'
 import type { ScreenRect } from '../../src/entity/layout-engine/screen-regions/screen-regions'
@@ -286,7 +286,7 @@ const REPORT_SCHEDULE = {
 // Why: CR-710 holds the quantities in working minutes (T-314); 480 is one working day of the fixture (S-128).
 const QUANTITIES = { dependencyDelayMinutes: 480, internalDelayMinutes: 960, delayContributionMinutes: 2400, reachedEndTaskCount: 2 }
 
-const REPORT: DelayDiagnosticsReport = {
+const REPORT: DelayDiagnosisReport = {
   isDiagnosed: true,
   statusDate: '2026-01-02T00:00:00',
   findings: [
@@ -306,7 +306,7 @@ const REPORT: DelayDiagnosticsReport = {
   finishedDelayContributions: [{ taskUid: 5, taskName: 'Echo', ...QUANTITIES }],
   derivedParentTasks: [],
   delays: [],
-} as unknown as DelayDiagnosticsReport
+} as unknown as DelayDiagnosisReport
 
 // Spec: DT-1
 const REPORT_GLYPH: Readonly<Record<number, string | null>> = { 1: 'DG-1', 6: null, 2: 'DG-2', 3: 'DG-3', 4: 'PM-4', 5: null }
@@ -314,26 +314,26 @@ const REPORT_GLYPH: Readonly<Record<number, string | null>> = { 1: 'DG-1', 6: nu
 const REPORT_SESSION = { screen: { screenLanguage: 'ja' } } as unknown as ScreenSession
 
 interface ReportPane {
-  readonly window: DelayDiagnosticsReportWindow
+  readonly window: DelayDiagnosisReportWindow
   readonly view: TableView
 }
 
-const OPENED_REPORT: ReportPane = { window: OPENED_DELAY_DIAGNOSTICS_REPORT, view: NO_VIEW }
+const OPENED_REPORT: ReportPane = { window: OPENED_DELAY_DIAGNOSIS_REPORT, view: NO_VIEW }
 
-const reportViewOf = (pane: ReportPane): DelayDiagnosticsReportView =>
+const reportViewOf = (pane: ReportPane): DelayDiagnosisReportView =>
   found(
-    delayDiagnosticsReportFromWindow(REPORT_SESSION, pane.window, pane.view, REPORT, REPORT_SCHEDULE, { canvas: CANVAS, textSizeStep: 1 }),
+    delayDiagnosisReportFromWindow(REPORT_SESSION, pane.window, pane.view, REPORT, REPORT_SCHEDULE, { canvas: CANVAS, textSizeStep: 1 }),
     'a view of the report window',
   )
 
 const REPORT_ROWS = { report: REPORT, schedule: REPORT_SCHEDULE, language: 'ja' as const }
 
 function reportAfter(pane: ReportPane, entry: string, column: string | null, listed?: readonly string[]): ReportPane {
-  const after = found(delayDiagnosticsReportAfterEntry(pane.window, pane.view, entry, column, REPORT_ROWS, listed), `the report after ${entry}`)
+  const after = found(delayDiagnosisReportAfterEntry(pane.window, pane.view, entry, column, REPORT_ROWS, listed), `the report after ${entry}`)
   return { window: found(after.window, `the report window after ${entry}`), view: after.view }
 }
 
-type ReportValuesMenu = Extract<NonNullable<DelayDiagnosticsReportView['filterMenu']>, { kind: 'values' }>
+type ReportValuesMenu = Extract<NonNullable<DelayDiagnosisReportView['filterMenu']>, { kind: 'values' }>
 
 function reportValuesOf(pane: ReportPane): ReportValuesMenu {
   const menu = found(reportViewOf(pane).filterMenu, 'an open report filter')

@@ -2,8 +2,8 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { diagnoseDelay } from '../../src/entity/document-model/schedule/delay-diagnostics'
-import { delayFixProposalRows } from '../../src/entity/document-model/schedule/delay-diagnostics-report-table'
+import { diagnoseDelay } from '../../src/entity/document-model/schedule/delay-diagnosis'
+import { delayFixProposalRows } from '../../src/entity/document-model/schedule/delay-diagnosis-report-table'
 import { proposeDelayFixes, type FixProposalRow } from '../../src/entity/document-model/schedule/delay-fixes'
 import { workingCalendarOf } from '../../src/entity/document-model/schedule/working-calendar'
 import { seededDocument } from '../fixtures/delay-diagnosis-documents'

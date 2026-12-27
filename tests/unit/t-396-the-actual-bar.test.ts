@@ -2,7 +2,7 @@
 
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { planActualState } from '../../src/entity/document-model/schedule/schedule'
+import { progressStatus } from '../../src/entity/document-model/schedule/schedule'
 import { settingNumber } from '../fixtures/setting-number'
 import {
   actualBoxOf,
@@ -48,7 +48,7 @@ describe('T-396 -- the progress status mark', () => {
       ]),
     )
     const before = (built.loop.document().scheduleData.tasks ?? []).find((one) => one.uid === 1)!
-    expect(planActualState(before), 'premise: the task is not started').toBe('notStarted')
+    expect(progressStatus(before), 'premise: the task is not started').toBe('notStarted')
     const other = planBoxOf(built.geometry(), 2)
     built.send(pointer('down', { x: other.x + other.width / 2, y: other.y + other.height / 2 }))
     built.send(pointer('up', { x: other.x + other.width / 2, y: other.y + other.height / 2 }))
@@ -57,6 +57,6 @@ describe('T-396 -- the progress status mark', () => {
     built.send(pointer('down', marker!.center))
     built.send(pointer('up', marker!.center))
     const after = (built.loop.document().scheduleData.tasks ?? []).find((one) => one.uid === 1)!
-    expect(planActualState(after)).not.toBe('notStarted')
+    expect(progressStatus(after)).not.toBe('notStarted')
   })
 })

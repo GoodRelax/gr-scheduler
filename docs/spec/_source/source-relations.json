@@ -326,10 +326,10 @@
    "to": "docs/spec/_source/components.json",
    "family": "component names",
    "fields": {
-    "component": 53
+    "component": 62
    },
    "prefixes": [],
-   "count": 53
+   "count": 62
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -818,7 +818,7 @@
   {
    "from": "docs/spec/_source/components.json",
    "to": "docs/spec UIDs",
-   "count": 86
+   "count": 104
   },
   {
    "from": "docs/spec/_source/components.json",
@@ -859,6 +859,11 @@
    "from": "docs/spec/_source/components.json",
    "to": "docs/spec/_source/settings.json",
    "count": 7
+  },
+  {
+   "from": "docs/spec/_source/components.json",
+   "to": "docs/spec/_source/state-machines.json",
+   "count": 1
   },
   {
    "from": "docs/spec/_source/display-words.json",
@@ -1043,17 +1048,17 @@
   {
    "from": "docs/spec/_source/glossary.json",
    "to": "docs/spec UIDs",
-   "count": 30
+   "count": 54
   },
   {
    "from": "docs/spec/_source/glossary.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 117
+   "count": 119
   },
   {
    "from": "docs/spec/_source/glossary.json",
    "to": "docs/spec/05-07-design.md",
-   "count": 40
+   "count": 58
   },
   {
    "from": "docs/spec/_source/glossary.json",
@@ -1074,6 +1079,11 @@
    "from": "docs/spec/_source/glossary.json",
    "to": "docs/spec/_source/published-entries.json",
    "count": 4
+  },
+  {
+   "from": "docs/spec/_source/glossary.json",
+   "to": "docs/spec/_source/state-machines.json",
+   "count": 2
   },
   {
    "from": "docs/spec/_source/grs-json-changes.json",
@@ -1785,7 +1795,7 @@
    "BO": 5,
    "CA": 7,
    "CE": 27,
-   "CP": 53,
+   "CP": 62,
    "CS": 4,
    "EG": 8,
    "FT": 5,
@@ -1817,7 +1827,7 @@
    "TR": 3,
    "TW": 3,
    "UD": 6,
-   "UF": 278,
+   "UF": 286,
    "UT": 23,
    "VM": 31,
    "WS": 7
@@ -1826,7 +1836,7 @@
    "DPC": 35
   },
   "docs/spec/A-appendix.md": {
-   "OPQ": 23
+   "OPQ": 22
   },
   "docs/spec/_source/agent-api-members.json": {
    "AM": 30,
@@ -1858,7 +1868,7 @@
    "PR": 50
   },
   "docs/spec/_source/published-entries.json": {
-   "PI": 53
+   "PI": 62
   },
   "docs/spec/_source/settings.json": {
    "S": 542

@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import type { Document } from '../../src/entity/document-model/document/document'
 import { searchRowsOf } from '../../src/entity/document-model/schedule/schedule'
-import { searchJumpWrites } from '../../src/use-case/edit-document/edit-document'
+import { searchJumpWrites } from '../../src/use-case/search-tasks/search-tasks'
 import { restoreAnimationFrames } from '../unit/cr-646-stage'
 import {
   COMMENT_ID,

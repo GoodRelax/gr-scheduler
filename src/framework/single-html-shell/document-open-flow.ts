@@ -27,7 +27,7 @@ import {
   type SessionEvent,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import { listsOf, settingsOf, withTaskSubtreesDropped } from '../../use-case/edit-document/edit-document'
-import { taskUidsWithAnUnusableDate } from '../../use-case/exchange-with-wbs-master/exchange-with-wbs-master'
+import { taskUidsWithAnUnusableDate } from '../../use-case/import-from-wbs-master/import-from-wbs-master'
 import {
   annotationIdsDroppedByMerge,
   calendarContentKey,

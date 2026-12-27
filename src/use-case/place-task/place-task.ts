@@ -44,7 +44,6 @@ function spanOnFineSnap(layout: LayoutInView, pull: PlacingPull, isMilestone: bo
   return { start: textOfInstant(early), finish: textOfInstant(late) }
 }
 
-// Provisional: OPQ-26
 // Spec: UC-001, FR-001, FR-103, T-378, PTD-4
 /** @purity pure */
 export function placedTaskSpanOf(layout: LayoutInView, project: Project, pull: PlacingPull, isMilestone: boolean): PlacedSpan {

@@ -84,7 +84,7 @@ interface PromptParts {
 
 // Why: the generated seam file CR-562 section 5 names; it is a spec artifact, not a body.
 const PROMPT = JSON.parse(
-  readRepoFile(join(ROOT, 'src', 'adapter', 'screen-renderer', 'image-to-grs-json-prompt.json'), 'utf8'),
+  readRepoFile(join(ROOT, 'src', 'use-case', 'import-schedule-from-image', 'image-to-grs-json-prompt.json'), 'utf8'),
 ) as PromptParts
 
 const TEMPLATE = JSON.parse(
@@ -282,6 +282,7 @@ test.describe('CR-562 -- the clauses and the generated seam these cases are driv
   })
 })
 
+// Spec: CP-64
 test.describe(`IC-115 -- ${FR_068_NO_SURFACE}`, () => {
   test(`SCN-44 ${FR_068_ORDER} -- the copied string is the seam, byte for byte, in the screen language @UC-022.OK`, async () => {
     const one = await visit()

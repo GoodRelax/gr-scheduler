@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import type { DisplayLanguage, PropertyControl, PropertyField } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { baseChangeCommandsOfDraft } from '../../src/framework/single-html-shell/field-entry'
+import { baseChangeCommandsOfDraft } from '../../src/use-case/define-calendar/define-calendar'
 import type { DocumentCommand } from '../../src/use-case/apply-document-change/apply-document-change'
 import { baseChangeCommandsOf, baseTimeZonesAfterChange } from '../../src/use-case/edit-document/edit-document-settings'
 import {
@@ -309,7 +309,7 @@ describe(`FO-14 -- ${FR_156_ONLY_ON_ANSWER} / ${FR_156_ONE_UNDO}`, () => {
   })
 })
 
-// Spec: FR-156, CM-94, CM-111, UN-13
+// Spec: CP-61, FR-156, CM-94, CM-111, UN-13
 describe(`the base change commands -- ${FR_156_ONE_WRITE}`, () => {
   const bench = benchOf(TASKS, '-08:00', '+05:30')
 

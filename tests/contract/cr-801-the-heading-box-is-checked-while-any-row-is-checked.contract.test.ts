@@ -7,16 +7,16 @@ import { describe, expect, it } from 'vitest'
 
 import { documentFromJson } from '../../src/adapter/document-codec/document-codec'
 import {
-  OPENED_DELAY_DIAGNOSTICS_REPORT,
-  delayDiagnosticsReportAfterFilterChange,
-  delayDiagnosticsReportFromWindow,
-  type DelayDiagnosticsReportView,
-  type DelayDiagnosticsReportWindow,
-} from '../../src/adapter/screen-renderer/delay-diagnostics-report'
+  OPENED_DELAY_DIAGNOSIS_REPORT,
+  delayDiagnosisReportAfterFilterChange,
+  delayDiagnosisReportFromWindow,
+  type DelayDiagnosisReportView,
+  type DelayDiagnosisReportWindow,
+} from '../../src/adapter/screen-renderer/delay-diagnosis-report'
 import type { DisplayLanguage, SearchFilterChange, SearchPanelView } from '../../src/adapter/screen-renderer/screen-renderer'
 import { searchPanelAfterFilterChange, searchPanelFromSession } from '../../src/adapter/screen-renderer/search-panel'
 import { OPENED_RESOURCE_LIST, resourceListAfterFilterChange, resourceListFromWindow, type ResourceListView } from '../../src/adapter/screen-renderer/resource-list'
-import type { DelayDiagnosticsReport, ScheduleData } from '../../src/entity/document-model/schedule/schedule'
+import type { DelayDiagnosisReport, ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import type { Document } from '../../src/entity/document-model/document/document'
 import type { ResourceTableWindow, TaskTableWindow } from '../../src/entity/document-model/document-settings/document-settings'
 import type { ScreenRect } from '../../src/entity/layout-engine/screen-regions/screen-regions'
@@ -142,7 +142,7 @@ const REPORT = {
   finishedDelayContributions: [],
   derivedParentTasks: [],
   delays: [],
-} as unknown as DelayDiagnosticsReport
+} as unknown as DelayDiagnosisReport
 
 type ShownChange = Extract<SearchFilterChange, { readonly kind: 'shown' }>
 
@@ -168,10 +168,10 @@ const searchPanelOf = (word: string): SearchPanelSession => ({ ...emptySearchPan
 const searchViewOf = (visibility: Visibility, word: string): SearchPanelView =>
   found(searchPanelFromSession(sessionIn(), searchPanelOf(word), { ...startOf('searchWindow'), ...visibility }, SCHEDULE, CANVAS), 'a view of the shown Search Window')
 
-const reportWindowOf = (word: string): DelayDiagnosticsReportWindow => ({ ...OPENED_DELAY_DIAGNOSTICS_REPORT, panel: { ...OPENED_DELAY_DIAGNOSTICS_REPORT.panel, word } })
-const reportViewOf = (visibility: Visibility, word: string): DelayDiagnosticsReportView =>
+const reportWindowOf = (word: string): DelayDiagnosisReportWindow => ({ ...OPENED_DELAY_DIAGNOSIS_REPORT, panel: { ...OPENED_DELAY_DIAGNOSIS_REPORT.panel, word } })
+const reportViewOf = (visibility: Visibility, word: string): DelayDiagnosisReportView =>
   found(
-    delayDiagnosticsReportFromWindow({ screen: { screenLanguage: 'ja' } } as unknown as ScreenSession, reportWindowOf(word), { ...startOf('delayDiagnosisReportWindow'), ...visibility }, REPORT, REPORT_SCHEDULE, LAYOUT),
+    delayDiagnosisReportFromWindow({ screen: { screenLanguage: 'ja' } } as unknown as ScreenSession, reportWindowOf(word), { ...startOf('delayDiagnosisReportWindow'), ...visibility }, REPORT, REPORT_SCHEDULE, LAYOUT),
     'a view of the report window',
   )
 
@@ -212,7 +212,7 @@ const REPORT_PROBE: Probe = {
   listed: (v, word) => unique(reportViewOf(v, word).rows.map(taskKeyOf)),
   heading: (v, word) => reportViewOf(v, word).showHeading,
   press: (part, word, change) =>
-    delayDiagnosticsReportAfterFilterChange(reportWindowOf(word), viewWith(startOf('delayDiagnosisReportWindow'), part), { ...change, column: 'DT-8' } as SearchFilterChange),
+    delayDiagnosisReportAfterFilterChange(reportWindowOf(word), viewWith(startOf('delayDiagnosisReportWindow'), part), { ...change, column: 'DT-8' } as SearchFilterChange),
   base: startOf('delayDiagnosisReportWindow'),
 }
 

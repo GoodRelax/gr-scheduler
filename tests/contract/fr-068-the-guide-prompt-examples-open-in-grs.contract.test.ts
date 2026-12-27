@@ -10,7 +10,7 @@ import { validateImportedDocument } from '../../src/use-case/validate-imported-d
 
 const GUIDE = join(process.cwd(), 'docs', 'guides', 'schedule-to-grs-json')
 const SCHEMA = join(process.cwd(), 'docs', 'spec', '_source', 'grs-document.schema.json')
-const IN_APP_PROMPT = join(process.cwd(), 'src', 'adapter', 'screen-renderer', 'image-to-grs-json-prompt.json')
+const IN_APP_PROMPT = join(process.cwd(), 'src', 'use-case', 'import-schedule-from-image', 'image-to-grs-json-prompt.json')
 const LANGUAGES = ['ja', 'en'] as const
 const EXAMPLE_HEADINGS = { ja: '## 形の例', en: '## A worked example' } as const
 
@@ -173,6 +173,7 @@ function inAppPromptOf(language: (typeof LANGUAGES)[number]): string {
   return prompt
 }
 
+// Spec: CP-64
 describe('FR-068 (MUST): the guide prompt is the in-app prompt with the guide file names', () => {
   it.each(LANGUAGES)('each %s line the guide swaps stands once in the in-app prompt', (language) => {
     const inApp = inAppPromptOf(language)

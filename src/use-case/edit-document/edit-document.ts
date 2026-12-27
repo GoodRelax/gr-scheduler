@@ -37,15 +37,13 @@ export type {
   CycleSurroundings,
   CycledPlanActual,
 } from './edit-task'
-export { cycleTaskPlanActualState, withTaskSubtreesDropped } from './edit-task'
+export { cycleTaskProgressStatus, withTaskSubtreesDropped } from './edit-task'
 export { recountedPercentComplete } from './percent-complete'
 export type { TaskGroupCommand } from './edit-task-group'
 export { wbsSubtreesOf } from './edit-task-group'
 export { pastedUidsOf } from './task-paste'
 export { showModeWritesFor } from './task-group-folding'
 export type { ShowModeEvent } from './task-group-folding'
-export { searchJumpCommands, searchJumpReachOf, searchJumpWrites, shownTasksRevealWrites } from './search-jump'
-export type { SearchJumpPlan, SearchJumpTarget, UnstoredZoom } from './search-jump'
 export { confirmationOwedBy } from './deletion-confirmations'
 export type { DeletionQuestion } from './deletion-confirmations'
 export type { DependencyCommand, DependencyEdge } from './edit-dependency'

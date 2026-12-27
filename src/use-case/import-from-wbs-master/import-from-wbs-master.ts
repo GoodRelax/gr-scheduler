@@ -1,13 +1,10 @@
-// File: ExchangeWithWbsMaster: picks the tasks that use case UC-010 drops for an unusable date, and tells work values apart.
+// File: ImportFromWbsMaster: picks the tasks that use case UC-010 drops for an unusable date.
 // @unit      UF-217  (docs/spec/05-07-design.md, table T-075)
-// @component ExchangeWithWbsMaster, layer UseCase (table T-062)
+// @component ImportFromWbsMaster, layer UseCase (table T-062)
 // @purity    pure
 // @publishes table T-064 row PI-51
 
-import type { Document } from '../../entity/document-model/document/document'
 import type { Task } from '../../entity/document-model/schedule/schedule'
-
-const WORK_COLUMN = 'Work'
 
 const UNUSABLE_DATE_RULES: ReadonlySet<string> = new Set(['IV-14'])
 
@@ -23,7 +20,6 @@ function taskIndexOfRefusal(at: string): number | null {
   return Number.isInteger(index) && index >= 0 ? index : null
 }
 
-// Provisional: OPQ-26
 // Spec: UC-010, FR-023, CD-1, IMPS-935, IMPS-936
 /** @purity pure */
 export function taskUidsWithAnUnusableDate(
@@ -40,11 +36,4 @@ export function taskUidsWithAnUnusableDate(
     seeds.add(task.uid)
   }
   return seeds
-}
-
-// Provisional: OPQ-26
-// Spec: UC-010, EX-3
-/** @purity pure */
-export function holdsWorkValues(document: Document): boolean {
-  return (document.scheduleData.tasks ?? []).some((task) => task.grs.passthrough?.[WORK_COLUMN] !== undefined)
 }

@@ -12,8 +12,8 @@ import {
   type CalendarDay,
 } from './calendar-day'
 import { instantOnSideReader, startSideOf } from './working-calendar'
-import { planActualState } from './plan-actual-state'
-import type { PlanActualState } from './plan-actual-state'
+import { progressStatus } from './progress-status'
+import type { ProgressStatus } from './progress-status'
 import { taskGroupNameOf, taskGroupPathReaderOf } from './task-group-names'
 import type { CommentBox, HighlightBox, ScheduleData, Task } from './schedule-entities'
 import { taskGroupRankById } from './schedule-invariants'
@@ -28,7 +28,7 @@ export type TaskSearchRow = {
   readonly percentComplete: number | null
   readonly actualStart: string | null
   readonly actualFinish: string | null
-  readonly planActualState: PlanActualState
+  readonly progressStatus: ProgressStatus
   readonly progressMarker: ProgressMarker
   readonly milestone: boolean
   readonly rowPath: readonly string[]
@@ -144,7 +144,7 @@ function taskSearchRowOf(task: Task, assigneeNames: readonly string[],
     plannedStart: task.start,
     plannedFinish: plannedFinishOf(task),
     ...progressOf(task),
-    planActualState: planActualState(task),
+    progressStatus: progressStatus(task),
     progressMarker,
     milestone: task.milestone === true,
     ...place,

@@ -127,7 +127,7 @@ const BETA_PATH_OF: Readonly<Record<string, string>> = {
 const BETA_TABLE_OF: Readonly<Record<string, string>> = {
   searchPanel: 'searchWindow',
   resourceList: 'resourceListWindow',
-  delayDiagnosticsReport: 'delayDiagnosisReportWindow',
+  delayDiagnosisReport: 'delayDiagnosisReportWindow',
 }
 const BETA_TABLE_KEY_OF: Readonly<Record<string, string>> = {
   isScheduleFilterApplied: 'isScheduleFilteredByChecks',

@@ -33,10 +33,12 @@ import {
 } from '../../adapter/input-command-translator/input-command-translator'
 import {
   displayLanguageOf,
-  imageToJsonPromptText,
-  imageToJsonSchemaFile,
   type DisplayLanguage,
 } from '../../adapter/screen-renderer/screen-renderer'
+import {
+  imageToJsonPromptText,
+  imageToJsonSchemaFile,
+} from '../../use-case/import-schedule-from-image/import-schedule-from-image'
 import { writeClipboard, type Clipboard } from '../../adapter/clipboard-gateway/clipboard-gateway'
 import { clearBrowserStoredForReset } from './browser-stored-values'
 import { copyForPaste, placeCopyDrag, pasteWhatWasCopied } from './copy-and-paste'
@@ -50,10 +52,10 @@ import {
   drainFieldEditNotices,
   isCreatedNameEndedIn,
   isTimeShiftWrite,
-  isWholeScheduleShiftWrite,
   FIELD_FOCUS_WITHDRAWN,
   FIELD_ROW_OF_IN_PLACE_TARGET,
 } from './field-entry'
+import { isWholeScheduleShiftWrite } from '../../use-case/shift-whole-schedule/shift-whole-schedule'
 import { repeatTimesOfHeldEntry } from './frame-clock-wakes'
 import { logAgentChangeTakenBack } from './page-log'
 import { readInstantOfWrite, readLocalMoment, readSystemStandardTimeZone } from './clock-readers'

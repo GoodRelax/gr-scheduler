@@ -18,11 +18,11 @@ const OPEN_SEARCH = 'IC-117'
 // Spec: SQ-5, T-315
 // Why: the screen speaks the browser's language, so a status word is looked up in both languages.
 const WORDS = JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {
-  readonly planActualStates: readonly { readonly specTableRowId: string; readonly text: { readonly ja: string; readonly en: string } }[]
+  readonly progressStatuses: readonly { readonly specTableRowId: string; readonly text: { readonly ja: string; readonly en: string } }[]
   readonly delayReportStatuses: readonly { readonly specTableRowId: string; readonly text: { readonly ja: string; readonly en: string } }[]
 }
 const SQ_5_ROW_OF_WORD = new Map(
-  [...WORDS.planActualStates, ...WORDS.delayReportStatuses].flatMap((one) => [[one.text.ja, one.specTableRowId] as const, [one.text.en, one.specTableRowId] as const]),
+  [...WORDS.progressStatuses, ...WORDS.delayReportStatuses].flatMap((one) => [[one.text.ja, one.specTableRowId] as const, [one.text.en, one.specTableRowId] as const]),
 )
 
 // Why: the SQ-5 cell of the Search Window row whose SQ-1 cell names the task, as the screen draws it.

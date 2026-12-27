@@ -30,7 +30,7 @@ import {
   searchJumpWrites,
   type SearchJumpPlan,
   type SearchJumpTarget,
-} from '../../src/use-case/edit-document/edit-document'
+} from '../../src/use-case/search-tasks/search-tasks'
 import { specTable, unbroken } from './spec-table'
 import { shownAsSvg } from '../beneath-picture-svg'
 
@@ -350,6 +350,7 @@ const wantedMiddleY = (scene: Scene): number => scene.regions.taskGroupLanes.y +
 const FAR = { leftEdgeDay: iso(300), topEdgeTaskGroupId: 'g25', topEdgeTaskGroupOffsetPercent: 40, leftEdgeDayOffsetPercent: 30 }
 const FAR_START = placeAt(FAR.leftEdgeDay, FAR.topEdgeTaskGroupId, FAR.topEdgeTaskGroupOffsetPercent, FAR.leftEdgeDayOffsetPercent)
 
+// Spec: CP-63
 describe(`T-332 SJ-5 / SJ-6 -- ${SJ_5_MIDDLE}`, () => {
   // Spec: IMPS-1856
   it.each([

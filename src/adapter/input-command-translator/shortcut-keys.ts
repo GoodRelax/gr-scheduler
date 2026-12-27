@@ -223,7 +223,7 @@ function isTextEntryRungOf(context: InputContext): boolean {
 // Spec: IN-4
 /** @purity pure */
 export function escapeContextOf(context: InputContext): EscapeContext {
-  const report = context.delayDiagnosticsReport ?? null
+  const report = context.delayDiagnosisReport ?? null
   const resourceList = context.resourceList ?? null
   const holidaySettings = context.holidaySettings ?? null
   return {
@@ -233,9 +233,9 @@ export function escapeContextOf(context: InputContext): EscapeContext {
     isDragInProgress: context.pressed !== null,
     isSearchPanelStanding: isWindowStandingIn(context.screen, 'currentSearchPanelDisplayState'),
     isHelpStanding: isWindowStandingIn(context.screen, 'currentHelpDisplayState'),
-    isDelayDiagnosticsReportStanding: report !== null && report.shown !== 'minimized',
+    isDelayDiagnosisReportStanding: report !== null && report.shown !== 'minimized',
     focusedWindow: context.focusedWindow ?? null,
-    isDelayDiagnosticsReportInFront: report?.isInFront === true,
+    isDelayDiagnosisReportInFront: report?.isInFront === true,
     isResourceListStanding: resourceList !== null && resourceList.shown !== 'minimized',
     isResourceListInFront: resourceList?.isInFront === true,
     isHolidaySettingsStanding: holidaySettings !== null && holidaySettings.shown !== 'minimized',

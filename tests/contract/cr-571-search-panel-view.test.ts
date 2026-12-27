@@ -84,7 +84,7 @@ const WORDS = JSON.parse(
   readonly icons: readonly { readonly specTableRowId: string; readonly label: Words }[]
   readonly searchColumns: readonly { readonly specTableRowId: string; readonly text: Words }[]
   readonly searchPanel: readonly { readonly part: string; readonly text: Words }[]
-  readonly planActualStates: readonly { readonly specTableRowId: string; readonly text: Words }[]
+  readonly progressStatuses: readonly { readonly specTableRowId: string; readonly text: Words }[]
 }
 
 function found<T>(value: T | undefined, what: string): T {
@@ -570,7 +570,7 @@ describe('table T-331 -- the way each column writes its value (書き方)', () =
   })
 
   it.each(LANGUAGES)('%s: SQ-5 writes one of the state words of table T-019a', (language) => {
-    const words = WORDS.planActualStates.map((one) => one.text[language])
+    const words = WORDS.progressStatuses.map((one) => one.text[language])
     expect(words).toContain(taskCells(language, NAMED_UID)[4])
   })
 

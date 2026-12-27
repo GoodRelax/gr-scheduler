@@ -490,8 +490,8 @@ HOLIDAY_SETTINGS_PARTS = ('workingWeekdays', 'weekStart', 'workingHours',
 # (TV-5, JDG-2825).
 SEARCH_COLUMN_ROW = re.compile(r'^\| (SQ-\d+[a-z]?) \|')
 SEARCH_COLUMN_TABLE = 'T-331'
-PLAN_ACTUAL_STATE_ROW = re.compile(r'^\| (PS-\d+[a-z]?) \|')
-PLAN_ACTUAL_STATE_TABLE = 'T-019a'
+PROGRESS_STATUS_ROW = re.compile(r'^\| (PS-\d+[a-z]?) \|')
+PROGRESS_STATUS_TABLE = 'T-019a'
 SEARCH_PANEL_PARTS = ('blank', 'noName', 'filterSearch', 'dateFrom', 'dateTo', 'showValue',
                       'hideValue', 'nothingChecked', 'scheduleFilterBar', 'scheduleFilterOff',
                       'tableNameSeparator')
@@ -1091,9 +1091,9 @@ def roster():
         'searchColumns': [row[0] for row in
                           table_rows(REL_REQUIREMENTS, SEARCH_COLUMN_ROW,
                                      SEARCH_COLUMN_TABLE)],
-        'planActualStates': [row[0] for row in
-                             table_rows(REL_REQUIREMENTS, PLAN_ACTUAL_STATE_ROW,
-                                        PLAN_ACTUAL_STATE_TABLE)],
+        'progressStatuses': [row[0] for row in
+                             table_rows(REL_REQUIREMENTS, PROGRESS_STATUS_ROW,
+                                        PROGRESS_STATUS_TABLE)],
         'searchPanel': list(SEARCH_PANEL_PARTS),
         'taskTypes': list(TASK_TYPE_PARTS),
         'datePlaces': list(DATE_PLACE_PARTS),
@@ -1214,7 +1214,7 @@ SHAPE = {
     'keyNotation': ('part', ('text',)),
     'dualCursorReadout': ('line', ('text',)),
     'searchColumns': ('specTableRowId', ('text',)),
-    'planActualStates': ('specTableRowId', ('text',)),
+    'progressStatuses': ('specTableRowId', ('text',)),
     'searchPanel': ('part', ('text',)),
     'taskTypes': ('part', ('text',)),
     'datePlaces': ('part', ('text',)),
@@ -1419,7 +1419,7 @@ def build(doc, keys_by_row, marks_by_row):
                     'holidaySettings',
                     'scaleEcho', 'keyNotation', 'dualCursorReadout',
                     'searchColumns',
-                    'planActualStates', 'searchPanel', 'taskTypes',
+                    'progressStatuses', 'searchPanel', 'taskTypes',
                     'datePlaces',
                     'resourceListColumns',
                     'resourceList', 'parentTaskChoice',

@@ -32,7 +32,7 @@ import {
   type ScreenValuesEvent,
   type SessionEvent,
 } from '../../use-case/advance-screen-session/advance-screen-session'
-import { cycleTaskPlanActualState } from '../../use-case/edit-document/edit-document'
+import { cycleTaskProgressStatus } from '../../use-case/edit-document/edit-document'
 import { UI_PART_NAMES, type FieldCommit, type ScreenPart } from '../screen-renderer/screen-renderer'
 import type {
   HumanInput,
@@ -71,7 +71,7 @@ const PROPERTIES_PANEL = 'Properties Panel'
 
 // Why: windows, not open surfaces (T-335, U-64, S-99g, WC-11): IC-52 on one closes that window, never the surface.
 const SEARCH_PANEL = 'Search Window'
-const DELAY_DIAGNOSTICS_REPORT = 'Delay Diagnosis Report'
+const DELAY_DIAGNOSIS_REPORT = 'Delay Diagnosis Report'
 const RESOURCE_LIST = UI_PART_NAMES['U-49']
 const HOLIDAY_SETTINGS = UI_PART_NAMES['U-65']
 
@@ -235,7 +235,7 @@ function guideCursorOrArmEntryEventOf(entry: string): ScreenValuesEvent | null {
 
 /** @purity pure */
 function surfaceCloseOf(part: string | null): ScreenValuesEvent | null {
-  if (part === PROPERTIES_PANEL || part === DELAY_DIAGNOSTICS_REPORT || part === RESOURCE_LIST || part === HOLIDAY_SETTINGS) return null
+  if (part === PROPERTIES_PANEL || part === DELAY_DIAGNOSIS_REPORT || part === RESOURCE_LIST || part === HOLIDAY_SETTINGS) return null
   return part === HELP_MODAL ? HELP_CLOSE_ASKED : SURFACE_CLOSE_ASKED
 }
 
@@ -287,7 +287,7 @@ function markerReleasedOf(input: PointerInput, context: InputContext): number | 
 // Spec: RW-1, RW-14, RW-19, PE-8, PE-10, IMPS-622
 /** @purity pure */
 function isDiagnosisRowAskedFor(taskUid: number, context: InputContext): boolean {
-  const report = context.delayDiagnosticsReport
+  const report = context.delayDiagnosisReport
   if (report == null || report.markedRowTaskUid === taskUid) return false
   return context.diagnosisMarkedTaskUids?.has(taskUid) === true
 }
@@ -335,7 +335,7 @@ function screenEventAfterMarkerPress(
   if (task === null) return null
   const remembered = rememberedActualIn(context, uid)
   const snapAt = snapMinutesOf(context.layout.pxPerDay, settingsOf(context.document))
-  const turned = cycleTaskPlanActualState(task, remembered, {
+  const turned = cycleTaskProgressStatus(task, remembered, {
     startSide: task.start,
     floorDay: task.start,
     milestone: task.milestone === true,

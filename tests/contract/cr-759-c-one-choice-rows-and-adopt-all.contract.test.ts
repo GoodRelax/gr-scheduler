@@ -179,7 +179,7 @@ describe('T-346 RW-18 -- IC-166 ticks every machine row and every one-choice row
     expect(dayOf(taskIn(after, 1)['finish']), 'VC-11: the parent ends with its last child').toBe('2027-05-26')
   })
 
-  it.todo('rows out of the list by a column filter or by the word are ticked too: the window stage can neither type the word (a typed word never reached the window, measured) nor press a column filter, and the pure seam needs a DelayDiagnosticsReportWindow whose fields the specification does not name')
+  it.todo('rows out of the list by a column filter or by the word are ticked too: the window stage can neither type the word (a typed word never reached the window, measured) nor press a column filter, and the pure seam needs a DelayDiagnosisReportWindow whose fields the specification does not name')
 })
 
 describe('T-346 RW-18 -- IC-166 is inert while there is nothing to tick (FR-092)', () => {

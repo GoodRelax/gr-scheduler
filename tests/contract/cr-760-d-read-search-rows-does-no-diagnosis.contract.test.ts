@@ -1,4 +1,4 @@
-// CR-760 spec-only cases: readSearchRows (AM-25) answers the marker without the diagnosis and Task.milestone, and its MCP description sends exact delay analysis to readDelayDiagnostics (AM-19)
+// CR-760 spec-only cases: readSearchRows (AM-25) answers the marker without the diagnosis and Task.milestone, and its MCP description sends exact delay analysis to readDelayDiagnosis (AM-19)
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -68,7 +68,7 @@ function expectMarkersWithoutDiagnosis(rows: readonly Row[]): void {
 
 // Spec: T-107, AM-25, AM-19, DG-1, DG-3
 describe('T-107 AM-25 / AM-19 -- the manuscript these cases read', () => {
-  it('AM-25 answers the status without the diagnosis, does no diagnosis, and points to readDelayDiagnostics', () => {
+  it('AM-25 answers the status without the diagnosis, does no diagnosis, and points to readDelayDiagnosis', () => {
     const does = cellOf('T-107', 'AM-25', '何を担うか')
     for (const clause of [AM_25_STATUS, AM_25_NO_DIAGNOSIS, AM_25_POINTS_TO]) expect(does).toContain(clause)
   })
@@ -111,7 +111,7 @@ describe(`T-107 AM-25 readSearchRows -- ${AM_25_STATUS}`, () => {
 })
 
 // Spec: T-107, AM-25
-describe('T-107 AM-25 -- the MCP description, printed from the English of the manuscript, sends exact analysis to readDelayDiagnostics', () => {
+describe('T-107 AM-25 -- the MCP description, printed from the English of the manuscript, sends exact analysis to readDelayDiagnosis', () => {
   // Why: design-mcp-relay.md 3.1 prints MCP descriptions from the `en` lines; the Japanese cell stays in the printed table.
   it('the description of readSearchRows is the AM-25 English, line for line', () => {
     const description = descriptionOf('readSearchRows')
@@ -120,13 +120,13 @@ describe('T-107 AM-25 -- the MCP description, printed from the English of the ma
     for (const line of lines) expect(description).toContain(line)
   })
 
-  it('it says the status only compares dates, and names readDelayDiagnostics for the exact analysis', () => {
+  it('it says the status only compares dates, and names readDelayDiagnosis for the exact analysis', () => {
     const description = descriptionOf('readSearchRows')
     expect(description).toContain('only compares dates with the status date')
     expect(description).toContain('readDelayDiagnosis')
   })
 
-  it('the description of readDelayDiagnostics says it is the exact analysis', () => {
+  it('the description of readDelayDiagnosis says it is the exact analysis', () => {
     expect(descriptionOf('readDelayDiagnosis')).toContain('the only exact delay analysis')
   })
 })

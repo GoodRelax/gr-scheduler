@@ -470,7 +470,7 @@ function surfaceAnchorOf(readings: ScreenViewReadings): { readonly surface?: str
 function entryRefusalUnderPointer(shown: Omit<ScreenView, 'tooltips'>, readings: ScreenViewReadings, icon: IconId): string | null {
   const underPointer = readings.tableWindowUnderPointer ?? (readings.isPointerOnSearchPanel === true ? 'searchWindow' : null)
   if (underPointer === null) return null
-  const view = underPointer === 'searchWindow' ? shown.searchPanel : underPointer === 'resourceListWindow' ? shown.resourceList : shown.delayDiagnosticsReport
+  const view = underPointer === 'searchWindow' ? shown.searchPanel : underPointer === 'resourceListWindow' ? shown.resourceList : shown.delayDiagnosisReport
   return view?.entryRefusals?.find((one) => one.icon === icon)?.reason ?? null
 }
 

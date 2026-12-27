@@ -12,7 +12,7 @@ import {
   type DiagnosisBlockerCause,
   type DiagnosisMark,
   type FindingReason,
-} from '../../src/entity/document-model/schedule/delay-diagnostics'
+} from '../../src/entity/document-model/schedule/delay-diagnosis'
 import { propertyRowOf, type DelayFixPropertyField } from '../../src/entity/document-model/schedule/delay-fix-methods'
 import { readRepoFile } from '../spec-files'
 

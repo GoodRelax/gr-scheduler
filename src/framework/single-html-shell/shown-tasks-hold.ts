@@ -6,7 +6,8 @@
 import type { Document } from '../../entity/document-model/document/document'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import type { DocumentCommand } from '../../use-case/apply-document-change/apply-document-change'
-import { listsOf, settingsOf, shownTasksRevealWrites } from '../../use-case/edit-document/edit-document'
+import { listsOf, settingsOf } from '../../use-case/edit-document/edit-document'
+import { shownTasksRevealWrites } from '../../use-case/search-tasks/search-tasks'
 import {
   VISIBILITY_TABLES,
   appliedTablesOf,
@@ -25,7 +26,7 @@ import {
   type TableViewsHeld,
   type VisibilityTable,
 } from '../../use-case/advance-screen-session/advance-screen-session'
-import type { DelayDiagnosticsReportWindow } from '../../adapter/screen-renderer/screen-renderer'
+import type { DelayDiagnosisReportWindow } from '../../adapter/screen-renderer/screen-renderer'
 import { scheduleFilterLetGoOf, type ResourceListWindow } from './resource-list-window'
 import type { AgentApiSeams, FrameLoopHands, FrameValues } from './frame-loop'
 
@@ -37,8 +38,8 @@ type Schedule = Document['scheduleData']
 export interface HeldTableWindows {
   readonly searchPanel: () => SearchPanelSession
   readonly holdSearchPanel: (panel: SearchPanelSession) => void
-  readonly report: () => DelayDiagnosticsReportWindow | null
-  readonly holdReport: (window: DelayDiagnosticsReportWindow | null) => void
+  readonly report: () => DelayDiagnosisReportWindow | null
+  readonly holdReport: (window: DelayDiagnosisReportWindow | null) => void
   readonly resourceList: () => ResourceListWindow | null
   readonly reopenedResourceList: () => ResourceListWindow
   readonly holdResourceList: (window: ResourceListWindow | null) => void
@@ -144,14 +145,14 @@ function openSearchPanelMinimized(hands: SearchPanelOpenerHands, windows: HeldTa
 /** @purity non-pure */
 function openTableWindowMinimized(
   table: VisibilityTable,
-  opener: { readonly hands: SearchPanelOpenerHands; readonly windows: HeldTableWindows; readonly startDelayDiagnostics: () => void },
+  opener: { readonly hands: SearchPanelOpenerHands; readonly windows: HeldTableWindows; readonly startDelayDiagnosis: () => void },
   isReplaced: boolean,
 ): void {
   const { windows } = opener
   if (table === 'searchWindow') return openSearchPanelMinimized(opener.hands, windows, isReplaced)
   if (table === 'delayDiagnosisReportWindow') {
     const wasClosed = windows.report() === null
-    if (wasClosed) opener.startDelayDiagnostics()
+    if (wasClosed) opener.startDelayDiagnosis()
     const report = windows.report()
     if (report !== null && (wasClosed || isReplaced)) windows.holdReport({ ...report, shown: 'minimized' })
     return
@@ -193,7 +194,7 @@ function searchPanelClosingFollower() {
   }
 }
 
-type Diagnosis = { readonly readReportTaskUids: () => ReadonlySet<number> | null; readonly startDelayDiagnostics: () => void }
+type Diagnosis = { readonly readReportTaskUids: () => ReadonlySet<number> | null; readonly startDelayDiagnosis: () => void }
 
 type CreatedTasks = ReturnType<typeof createdTasksKeeper>
 
@@ -232,7 +233,7 @@ function tableViewWriterOf(hands: TableViewWriterHands, windows: HeldTableWindow
 function frameFollowerOf(hands: FrameFollowerHands, windows: HeldTableWindows, views: () => TableViewsHeld, held: { readonly diagnosis: Diagnosis; readonly created: CreatedTasks; readonly letGo: (table: VisibilityTable) => void }) {
   const filters = appliedFilterFollower()
   const isSearchPanelClosed = searchPanelClosingFollower()
-  const opener = { hands, windows, startDelayDiagnostics: held.diagnosis.startDelayDiagnostics }
+  const opener = { hands, windows, startDelayDiagnosis: held.diagnosis.startDelayDiagnosis }
   const isSearchPanelShown = (): boolean => hands.readSession().screen.currentSearchPanelDisplayState.kind !== 'hidden'
   return {
     /** @purity non-pure */

@@ -138,7 +138,7 @@ interface ReportSeen {
   readonly shown: string
   readonly rows: readonly { readonly target?: { readonly kind: string; readonly taskUid?: number }; readonly isCurrent?: boolean }[]
 }
-const reportOf = (stage: WindowStage): ReportSeen | null => (stage.last() as unknown as { delayDiagnosticsReport?: ReportSeen | null }).delayDiagnosticsReport ?? null
+const reportOf = (stage: WindowStage): ReportSeen | null => (stage.last() as unknown as { delayDiagnosisReport?: ReportSeen | null }).delayDiagnosisReport ?? null
 const reportUids = (stage: WindowStage): readonly number[] =>
   (reportOf(stage)?.rows ?? []).flatMap((row) => (row.target?.kind === 'task' ? [row.target.taskUid ?? -1] : []))
 const currentUids = (stage: WindowStage): readonly number[] =>
@@ -420,7 +420,7 @@ function contextOf(taskUid: number, report: Report | null | undefined, marks: re
     newCommentBoxId: 'comment-box-minted-outside',
     newHighlightBoxId: 'highlight-box-minted-outside',
     diagnosisMarkedTaskUids: new Set(marks),
-    delayDiagnosticsReport: report,
+    delayDiagnosisReport: report,
   } as unknown as InputContext
 }
 

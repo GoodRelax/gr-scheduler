@@ -6,7 +6,6 @@
 
 import type { ScheduleData } from '../../entity/document-model/schedule/schedule'
 
-// Provisional: OPQ-26
 // Spec: UC-007, OP-10
 /** @purity pure */
 export function isPlaceNamed(

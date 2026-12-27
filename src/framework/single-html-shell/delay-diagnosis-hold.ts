@@ -5,39 +5,39 @@
 
 import type { Document } from '../../entity/document-model/document/document'
 import {
-  delayDiagnosticsReportRows,
+  delayDiagnosisReportRows,
   diagnosedMarkerRowsOf,
-  type DelayDiagnosticsReport,
+  type DelayDiagnosisReport,
   type FixLogRow,
 } from '../../entity/document-model/schedule/schedule'
 import type { geometryFromLayout } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
 import { settingsOf } from '../../use-case/edit-document/edit-document'
 import { tableViewOf, type ScreenValuesEvent } from '../../use-case/advance-screen-session/advance-screen-session'
-import { delayDiagnosisOf } from '../../use-case/run-delay-diagnostics/run-delay-diagnostics'
+import { delayDiagnosisOf } from '../../use-case/diagnose-delay/diagnose-delay'
 import {
-  DELAY_DIAGNOSTICS_REPORT_SURFACE,
-  delayDiagnosticsReportShowingRow,
+  DELAY_DIAGNOSIS_REPORT_SURFACE,
+  delayDiagnosisReportShowingRow,
   displayLanguageOf,
-  type DelayDiagnosticsReportWindow,
+  type DelayDiagnosisReportWindow,
   type DisplayLanguage,
   type IconId,
 } from '../../adapter/screen-renderer/screen-renderer'
-import type { DelayFixTables, DelayFixTelling } from './delay-diagnostics-report-window'
+import type { DelayFixTables, DelayFixTelling } from './delay-diagnosis-report-window'
 import type { FrameLoopParts, ScreenLink } from './frame-loop'
 
-const DELAY_DIAGNOSTICS_ENTRY: IconId = 'IC-107'
+const DELAY_DIAGNOSIS_ENTRY: IconId = 'IC-107'
 const RE_DIAGNOSE_ENTRY: IconId = 'IC-168'
 
 const DELAY_DIAGNOSIS_RUN_ASKED: ScreenValuesEvent = { type: 'delayDiagnosisRunAsked' }
 const DELAY_DIAGNOSIS_ENDED: ScreenValuesEvent = { type: 'delayDiagnosisEnded' }
 
-export type DelayDiagnosticsDrawing = NonNullable<Parameters<typeof geometryFromLayout>[6]>
+export type DelayDiagnosisDrawing = NonNullable<Parameters<typeof geometryFromLayout>[6]>
 
-export interface HeldDelayDiagnostics {
+export interface HeldDelayDiagnosis {
   readonly of: Document
-  readonly report: DelayDiagnosticsReport
-  readonly toldReport: Parameters<typeof delayDiagnosticsReportRows>[0]
-  readonly drawing: DelayDiagnosticsDrawing
+  readonly report: DelayDiagnosisReport
+  readonly toldReport: Parameters<typeof delayDiagnosisReportRows>[0]
+  readonly drawing: DelayDiagnosisDrawing
   readonly reportTaskUids: ReadonlySet<number>
   readonly markedTaskUids: ReadonlySet<number>
   readonly fixLogAtRun: ReadonlySet<FixLogRow>
@@ -46,17 +46,17 @@ export interface HeldDelayDiagnostics {
 // Spec: FR-130, FR-133, PE-8, T-315, S-3, IMPS-545, IMPS-549, IMPS-556
 // Why: made only on a run (IC-107, IC-168), never on an edit.
 /** @purity pure */
-function delayDiagnosticsOf(document: Document, fixLogAtRun: ReadonlySet<FixLogRow>): HeldDelayDiagnostics {
+function heldDelayDiagnosisOf(document: Document, fixLogAtRun: ReadonlySet<FixLogRow>): HeldDelayDiagnosis {
   const report = delayDiagnosisOf(document)
   const toldReport = { ...report, diagnosedSchedule: document.scheduleData }
   const symbolByUid = new Map(diagnosedMarkerRowsOf(report, document.scheduleData))
-  const reportTaskUids = new Set(delayDiagnosticsReportRows(report, document.scheduleData).map((row) => row.taskUid))
+  const reportTaskUids = new Set(delayDiagnosisReportRows(report, document.scheduleData).map((row) => row.taskUid))
   return { of: document, report, toldReport, drawing: { isShown: true, symbolByUid }, reportTaskUids, markedTaskUids: new Set(symbolByUid.keys()), fixLogAtRun }
 }
 
 // Spec: IMPS-560
 /** @purity pure */
-function heldAfterMarkerOperated(held: HeldDelayDiagnostics | null, taskUid: number | null): HeldDelayDiagnostics | null {
+function heldAfterMarkerOperated(held: HeldDelayDiagnosis | null, taskUid: number | null): HeldDelayDiagnosis | null {
   if (held === null || taskUid === null || !held.markedTaskUids.has(taskUid)) return held
   const symbolByUid = new Map(held.drawing.symbolByUid)
   symbolByUid.delete(taskUid)
@@ -77,11 +77,11 @@ export function proposalsNotIssuedSinceRun<R extends DelayFixSubjectKey>(proposa
 
 // Spec: RW-1, S-451
 /** @purity pure */
-export function isDelayDiagnosticsReportOpen(isDelayDiagnosticsShown: boolean, report: DelayDiagnosticsReportWindow | null): boolean {
-  return isDelayDiagnosticsShown && report !== null
+export function isDelayDiagnosisReportOpen(isDelayDiagnosisShown: boolean, report: DelayDiagnosisReportWindow | null): boolean {
+  return isDelayDiagnosisShown && report !== null
 }
 
-interface DelayDiagnosticsPress {
+interface DelayDiagnosisPress {
   readonly isReportOpen: boolean
   readonly show: (isShown: boolean) => void
   readonly closeReport: () => boolean
@@ -90,12 +90,12 @@ interface DelayDiagnosticsPress {
 // Spec: FR-130, RW-1, RW-3, IC-52, IC-168, IMPS-546, IMPS-551, IMPS-552, IMPS-553, IMPS-555, IMPS-557
 // Why: null is an entry of neither; an open window (minimized included) closes as its IC-52 does and the marks stay.
 /** @purity non-pure */
-export function answerDelayDiagnosticsEntry(entry: IconId, surface: string | null, press: DelayDiagnosticsPress): boolean | null {
-  if (entry === RE_DIAGNOSE_ENTRY && surface === DELAY_DIAGNOSTICS_REPORT_SURFACE) {
+export function answerDelayDiagnosisEntry(entry: IconId, surface: string | null, press: DelayDiagnosisPress): boolean | null {
+  if (entry === RE_DIAGNOSE_ENTRY && surface === DELAY_DIAGNOSIS_REPORT_SURFACE) {
     press.show(true)
     return true
   }
-  if (entry !== DELAY_DIAGNOSTICS_ENTRY) return null
+  if (entry !== DELAY_DIAGNOSIS_ENTRY) return null
   if (press.isReportOpen) return press.closeReport()
   press.show(true)
   return true
@@ -104,8 +104,8 @@ export function answerDelayDiagnosticsEntry(entry: IconId, surface: string | nul
 // Spec: FR-134, RW-6, RW-7
 /** @purity pure */
 function reportHeldOf(
-  window: DelayDiagnosticsReportWindow | null,
-  diagnostics: Pick<HeldDelayDiagnostics, 'toldReport'> | null,
+  window: DelayDiagnosisReportWindow | null,
+  diagnostics: Pick<HeldDelayDiagnosis, 'toldReport'> | null,
   document: Document,
   language: DisplayLanguage,
   fixTables?: DelayFixTables,
@@ -125,48 +125,48 @@ export interface FixLogSource {
 }
 
 /** @purity non-pure */
-export function delayDiagnosticsHoldOf(screen: ScreenLink) {
-  let delayDiagnosticsHeld: HeldDelayDiagnostics | null = null
+export function delayDiagnosisHoldOf(screen: ScreenLink) {
+  let delayDiagnosisHeld: HeldDelayDiagnosis | null = null
   return {
     /** @purity semi-pure-mutable */
     isShown: (): boolean => screen.read().currentDelayDiagnosisDisplayState.kind === 'shown',
     /** @purity non-pure */
-    heldOrDiagnosed: (diagnose: () => HeldDelayDiagnostics): HeldDelayDiagnostics => (delayDiagnosticsHeld ??= diagnose()),
+    heldOrDiagnosed: (diagnose: () => HeldDelayDiagnosis): HeldDelayDiagnosis => (delayDiagnosisHeld ??= diagnose()),
     /** @purity non-pure */
     holdShown(isShown: boolean): void {
       screen.send(isShown ? DELAY_DIAGNOSIS_RUN_ASKED : DELAY_DIAGNOSIS_ENDED)
     },
     /** @purity non-pure */
     forgetDiagnosis(): void {
-      delayDiagnosticsHeld = null
+      delayDiagnosisHeld = null
     },
     /** @purity non-pure */
     dropDiagnosedTaskWithOperatedMarker(taskUid: number | null): void {
-      delayDiagnosticsHeld = heldAfterMarkerOperated(delayDiagnosticsHeld, taskUid)
+      delayDiagnosisHeld = heldAfterMarkerOperated(delayDiagnosisHeld, taskUid)
     },
   }
 }
 
-export type DelayDiagnosticsHold = ReturnType<typeof delayDiagnosticsHoldOf>
+export type DelayDiagnosisHold = ReturnType<typeof delayDiagnosisHoldOf>
 
-type DiagnosticsParts = Pick<FrameLoopParts, 'delayDiagnostics' | 'windows' | 'documentFileFlow' | 'readHeld'>
+type DiagnosticsParts = Pick<FrameLoopParts, 'delayDiagnosis' | 'windows' | 'documentFileFlow' | 'readHeld'>
 
 // Spec: IMPS-556
 /** @purity non-pure */
-export function delayDiagnosticsNow(parts: DiagnosticsParts): HeldDelayDiagnostics | null {
-  const hold = parts.delayDiagnostics
+export function delayDiagnosisNow(parts: DiagnosticsParts): HeldDelayDiagnosis | null {
+  const hold = parts.delayDiagnosis
   return hold.isShown()
-    ? hold.heldOrDiagnosed(() => parts.windows.keepMarkWithin(delayDiagnosticsOf(parts.readHeld().document, new Set(parts.documentFileFlow.readDelayFixLog?.() ?? []))))
+    ? hold.heldOrDiagnosed(() => parts.windows.keepMarkWithin(heldDelayDiagnosisOf(parts.readHeld().document, new Set(parts.documentFileFlow.readDelayFixLog?.() ?? []))))
     : null
 }
 
 // Spec: RW-1, S-451, FR-130, IMPS-612, IMPS-552, IMPS-554, IMPS-555, IMPS-557, IMPS-558, IMPS-559
 /** @purity non-pure */
-export function showDelayDiagnostics(parts: DiagnosticsParts, isShown: boolean): void {
-  const { delayDiagnostics, windows } = parts
-  const isRunAgain = isShown && delayDiagnostics.isShown()
-  delayDiagnostics.holdShown(isShown)
-  if (!isShown || isRunAgain) delayDiagnostics.forgetDiagnosis()
+export function showDelayDiagnosis(parts: DiagnosticsParts, isShown: boolean): void {
+  const { delayDiagnosis, windows } = parts
+  const isRunAgain = isShown && delayDiagnosis.isShown()
+  delayDiagnosis.holdShown(isShown)
+  if (!isShown || isRunAgain) delayDiagnosis.forgetDiagnosis()
   if (!isShown) parts.documentFileFlow.forgetDelayFixLog()
   windows.holdReport(isRunAgain ? windows.shownReport() : isShown ? windows.reopenedReport() : null)
 }
@@ -175,17 +175,17 @@ export function showDelayDiagnostics(parts: DiagnosticsParts, isShown: boolean):
 /** @purity non-pure */
 export function reportHeldNow(
   parts: DiagnosticsParts & Pick<FrameLoopParts, 'readSession'>,
-  window: DelayDiagnosticsReportWindow | null,
+  window: DelayDiagnosisReportWindow | null,
   fixTablesOf: () => DelayFixTables | undefined,
 ) {
-  return reportHeldOf(window, delayDiagnosticsNow(parts), parts.readHeld().document, displayLanguageOf(parts.readSession()), fixTablesOf())
+  return reportHeldOf(window, delayDiagnosisNow(parts), parts.readHeld().document, displayLanguageOf(parts.readSession()), fixTablesOf())
 }
 
 // Spec: RW-19
 /** @purity non-pure */
 export function showDiagnosisRow(parts: DiagnosticsParts & Pick<FrameLoopParts, 'readSession' | 'shownTasks'>, taskUid: number): void {
   const reportHeld = reportHeldNow(parts, parts.windows.shownReport(), () => undefined)
-  const shown = reportHeld === null ? null : delayDiagnosticsReportShowingRow(reportHeld.window, reportHeld.view, taskUid, reportHeld)
+  const shown = reportHeld === null ? null : delayDiagnosisReportShowingRow(reportHeld.window, reportHeld.view, taskUid, reportHeld)
   if (shown === null) return
   parts.shownTasks.writeViews({ delayDiagnosisReportWindow: shown.view })
   parts.windows.holdReport(shown.window)

@@ -29,7 +29,7 @@ interface Busy {
 }
 
 interface Seams {
-  runDelayDiagnostics?: () => void
+  runDelayDiagnosis?: () => void
   closeWindow?: (tableWindow: 'delayDiagnosisReportWindow') => void
   closePropertiesPanel?: () => void
   applyDelayFixes?: (rows: readonly unknown[], before: Document, after: Document) => void
@@ -122,11 +122,11 @@ const TASK_UID = 1
 const OLD_FINISH_DAY = '2027-05-21'
 const NEW_FINISH_DAY = '2027-05-26'
 
-describe('AM-31 runDelayDiagnostics -- the screen runs the diagnostics; the document and the stamp stay', () => {
+describe('AM-31 runDelayDiagnosis -- the screen runs the diagnostics; the document and the stamp stay', () => {
   it('calls the seam once and answers ok with the unchanged stamp, no schedule change and no created uids', () => {
     const state = stateOf(ONE_PARENT())
     const run = vi.fn()
-    const api = apiOf(state, {}, { runDelayDiagnostics: run })
+    const api = apiOf(state, {}, { runDelayDiagnosis: run })
     const stamp = structuredClone(api.readStamp())
     const held = state.document
 
@@ -154,7 +154,7 @@ describe('AM-31 runDelayDiagnostics -- the screen runs the diagnostics; the docu
     const state = stateOf(ONE_PARENT())
     const run = vi.fn()
 
-    const refusal = refusalOf(apiOf(state, busy, { runDelayDiagnostics: run }).runDelayDiagnosis())
+    const refusal = refusalOf(apiOf(state, busy, { runDelayDiagnosis: run }).runDelayDiagnosis())
 
     expect(refusal['reason']).toBe(reason)
     expect(run).not.toHaveBeenCalled()
@@ -339,7 +339,7 @@ describe('AM-3 readDocument parts -- the caller names what it reads', () => {
   })
 })
 
-describe('AM-19 readDelayDiagnostics parts and limit -- the caller narrows the report', () => {
+describe('AM-19 readDelayDiagnosis parts and limit -- the caller narrows the report', () => {
   it("parts ['findings'] with limit 2 keeps findings plus isDiagnosed, statusDate, unreliableTaskCount; each list has at most 2", () => {
     const api = apiOf(stateOf(ONE_PARENT()))
     const whole = api.readDelayDiagnosis([], 0)

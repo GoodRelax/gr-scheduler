@@ -7,7 +7,7 @@ import { dateEntryWidthOf, type ScreenView, type SearchFilterChange } from '../.
 import { made } from './dom-screen-surface'
 
 // Why: read off the published report view, so no further name leaves ScreenRenderer (T-064).
-export type ReportView = NonNullable<ScreenView['delayDiagnosticsReport']>
+export type ReportView = NonNullable<ScreenView['delayDiagnosisReport']>
 
 export type FixCell = NonNullable<Extract<ReportView['rows'][number], { readonly status: null }>['fix']>
 

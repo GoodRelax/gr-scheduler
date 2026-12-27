@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import {
-  planActualState,
+  progressStatus,
   taskGroupNameOf,
   searchRowsOf,
   type CommentBoxSearchRow,
@@ -331,7 +331,7 @@ describe('T-331 -- the value column of each row, on one task and one comment box
     expect(row.name).toBe('PM レビュー')
     expect(row.plannedStart).toBe(taskOf(201)['start'])
     expect(row.plannedFinish).toBe(taskOf(201)['finish'])
-    expect(row.planActualState).toBe(planActualState(taskOf(201) as never))
+    expect(row.progressStatus).toBe(progressStatus(taskOf(201) as never))
     expect(row.taskGroupId).toBe(R11)
   })
 
@@ -346,9 +346,9 @@ describe('T-331 -- the value column of each row, on one task and one comment box
 
   it('SQ-5 -- the state table T-019a judges, one per task (not the percentage)', () => {
     for (const uid of [201, 202, 206]) {
-      expect(taskRowOf(uid).planActualState, `task ${uid}`).toBe(planActualState(taskOf(uid) as never))
+      expect(taskRowOf(uid).progressStatus, `task ${uid}`).toBe(progressStatus(taskOf(uid) as never))
     }
-    expect(taskRowOf(206).planActualState).not.toBe(taskRowOf(202).planActualState)
+    expect(taskRowOf(206).progressStatus).not.toBe(taskRowOf(202).progressStatus)
   })
 
   it(`SQ-6 -- from the task group the task sits on up to the top, ${SQ_6_TOP_FIRST}`, () => {

@@ -10,7 +10,7 @@ import { documentFromMspdi, mspdiFromDocument } from '../../src/adapter/document
 import type { Document } from '../../src/entity/document-model/document/document'
 import type { EditHistory } from '../../src/entity/document-model/edit-history/edit-history'
 import * as scheduleEntry from '../../src/entity/document-model/schedule/schedule'
-import type { CalendarDay, DelayDiagnosticsReport } from '../../src/entity/document-model/schedule/schedule'
+import type { CalendarDay, DelayDiagnosisReport } from '../../src/entity/document-model/schedule/schedule'
 import type { ChangeStep, DocumentCommand } from '../../src/use-case/apply-document-change/apply-document-change'
 import { planDocumentChange } from '../../src/use-case/apply-document-change/document-change-plan'
 import { editDocumentSettings } from '../../src/use-case/edit-document/edit-document'
@@ -117,15 +117,15 @@ const familyOf = (parent: Loose, children: readonly Loose[]): readonly Row[] => 
   ...children.map((child, index) => ({ id: `r${index + 1}`, parentId: 'r0', tasks: [child] })),
 ]
 
-function diagnose(document: Document): DelayDiagnosticsReport {
+function diagnose(document: Document): DelayDiagnosisReport {
   return scheduleEntry.diagnoseDelay(document, scheduleEntry.workingCalendarOf(document.scheduleData))
 }
 
-type Finding = DelayDiagnosticsReport['findings'][number]
+type Finding = DelayDiagnosisReport['findings'][number]
 
-const vs6Of = (report: DelayDiagnosticsReport): readonly Finding[] =>
+const vs6Of = (report: DelayDiagnosisReport): readonly Finding[] =>
   report.findings.filter((one) => one.findingReason === 'parentProgressPointOutsideLeafDescendants')
-const vs6On = (report: DelayDiagnosticsReport, uid: number): readonly Finding[] =>
+const vs6On = (report: DelayDiagnosisReport, uid: number): readonly Finding[] =>
   vs6Of(report).filter((one) => one.taskUid === uid)
 const valuesOf = (finding: Finding | undefined): Loose =>
   ((finding as unknown as { values?: Loose } | undefined)?.values ?? {}) as Loose

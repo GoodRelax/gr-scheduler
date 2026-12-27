@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { Document } from '../../src/entity/document-model/document/document'
-import type { DelayDiagnosticsReport } from '../../src/entity/document-model/schedule/schedule'
+import type { DelayDiagnosisReport } from '../../src/entity/document-model/schedule/schedule'
 import { REQUIREMENTS, taskOf } from './cr-541-stage'
 import {
   A0,
@@ -149,7 +149,7 @@ describe('CR-826 T-315 -- DG-2, DG-3 on due tasks are kept; DG-4 is never a draw
   it('a report that says DG-2 for a not-due childless task draws nothing for it (no DG-2, no DG-3 left)', () => {
     const document = dw1Document()
     const report = diagnose(document)
-    const rewritten: DelayDiagnosticsReport = {
+    const rewritten: DelayDiagnosisReport = {
       ...report,
       diagnosisMarks: report.diagnosisMarks.map((one) => (one.taskUid === NOT_DUE ? { taskUid: one.taskUid, diagnosisMark: 'bottleneck' as const } : one)),
     }

@@ -265,7 +265,7 @@ describe(`PI-36 -- ${PI_36_ESCAPE_TARGET.join(' ')}`, () => {
   })
 })
 
-type Flag = Exclude<keyof EscapeContext, 'focusedWindow' | 'isDelayDiagnosticsReportInFront' | 'isResourceListInFront' | 'isHolidaySettingsInFront' | 'isFocusInPropertiesPanel'>
+type Flag = Exclude<keyof EscapeContext, 'focusedWindow' | 'isDelayDiagnosisReportInFront' | 'isResourceListInFront' | 'isHolidaySettingsInFront' | 'isFocusInPropertiesPanel'>
 
 const NOTHING_ON: Required<Pick<EscapeContext, Flag>> = {
   isNoticeStanding: false,
@@ -273,7 +273,7 @@ const NOTHING_ON: Required<Pick<EscapeContext, Flag>> = {
   isSurfaceOpen: false,
   isDragInProgress: false,
   isSearchPanelStanding: false,
-  isDelayDiagnosticsReportStanding: false,
+  isDelayDiagnosisReportStanding: false,
   isResourceListStanding: false,
   isHolidaySettingsStanding: false,
   isHelpStanding: false,
@@ -296,7 +296,7 @@ const LADDER: readonly (readonly [string, EscapeTarget, Flag])[] = [
   ['RG-3', 'surface', 'isSurfaceOpen'],
   ['RG-4', 'gesture', 'isDragInProgress'],
   ['RG-16', 'searchPanel', 'isSearchPanelStanding'],
-  ['RG-16', 'delayDiagnosisReport', 'isDelayDiagnosticsReportStanding'],
+  ['RG-16', 'delayDiagnosisReport', 'isDelayDiagnosisReportStanding'],
   ['RG-16', 'resourceList', 'isResourceListStanding'],
   ['RG-16', 'holidaySettings', 'isHolidaySettingsStanding'],
   ['RG-16', 'helpModal', 'isHelpStanding'],
@@ -390,7 +390,7 @@ describe(`PI-36 escapeTarget against table T-283 -- IN-4 (MUST): ${IN_4_ORDER}`,
 })
 
 describe(`RG-16, one window per Esc -- IN-4 (MUST): ${IN_4_ONE_WINDOW}`, () => {
-  const everyWindow = on('isSearchPanelStanding', 'isDelayDiagnosticsReportStanding', 'isHelpStanding')
+  const everyWindow = on('isSearchPanelStanding', 'isDelayDiagnosisReportStanding', 'isHelpStanding')
 
   it('the requirement still says it, word for word', () => {
     expect(REQUIREMENTS).toContain(IN_4_ONE_WINDOW)
@@ -407,8 +407,8 @@ describe(`RG-16, one window per Esc -- IN-4 (MUST): ${IN_4_ONE_WINDOW}`, () => {
   })
 
   it('RW-5: the report window opened after the search panel is in front of it', () => {
-    expect(escapeTarget({ ...everyWindow, isDelayDiagnosticsReportInFront: true })).toBe('delayDiagnosisReport')
-    expect(escapeTarget({ ...everyWindow, isDelayDiagnosticsReportInFront: false })).toBe('searchPanel')
+    expect(escapeTarget({ ...everyWindow, isDelayDiagnosisReportInFront: true })).toBe('delayDiagnosisReport')
+    expect(escapeTarget({ ...everyWindow, isDelayDiagnosisReportInFront: false })).toBe('searchPanel')
   })
 
   it(`${IN_4_FOCUS_OUTSIDE} -- the panel open with the focus elsewhere, the window still goes first`, () => {

@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { installAgentApi } from '../../src/adapter/agent-api-endpoint/agent-api-endpoint'
 import type { DisplayLanguage, PropertyField } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { isWholeScheduleShiftWrite } from '../../src/framework/single-html-shell/field-entry'
+import { isWholeScheduleShiftWrite } from '../../src/use-case/shift-whole-schedule/shift-whole-schedule'
 import {
   FO_17,
   NEW_START,
@@ -247,6 +247,7 @@ describe(`FR-159 -- ${FR_159_AGENT}`, () => {
     expect(taskIn(stage.loop.document(), TASK_A)['start']).toBe('2029-03-05T08:00:00')
   })
 
+  // Spec: CP-62, FR-159
   it('the shell knows a CM-99 write when it lands (wholeScheduleShiftApplied follows it)', () => {
     expect(isWholeScheduleShiftWrite([[shiftTo(NEW_START)]])).toBe(true)
     expect(isWholeScheduleShiftWrite([[{ type: 'shiftScheduleByMinutes', minutes: 60 } as never]])).toBe(false)

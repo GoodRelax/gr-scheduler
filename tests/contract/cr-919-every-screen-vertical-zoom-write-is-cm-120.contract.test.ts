@@ -78,7 +78,7 @@ describe('every command literal in src/ that writes the vertical zoom is CM-120'
       'src/adapter/input-command-translator/zoom-and-fit.ts',
       'src/adapter/input-command-translator/zoom-and-fit.ts',
       'src/framework/single-html-shell/document-write-gate.ts',
-      'src/use-case/edit-document/search-jump.ts',
+      'src/use-case/search-tasks/search-tasks.ts',
     ])
   })
 })

@@ -8,7 +8,8 @@ import { emptySelection, selectionWith, type ItemRef } from '../../entity/docume
 import { hasRoomBelowPinsIn, taskPlacement, type LayoutInView } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type { ScreenRegions } from '../../entity/layout-engine/screen-regions/screen-regions'
 import type { DocumentCommand } from '../../use-case/apply-document-change/apply-document-change'
-import { listsOf, searchJumpCommands, searchJumpReachOf, searchJumpWrites } from '../../use-case/edit-document/edit-document'
+import { listsOf } from '../../use-case/edit-document/edit-document'
+import { searchJumpCommands, searchJumpReachOf, searchJumpWrites } from '../../use-case/search-tasks/search-tasks'
 import type { NoticeReason, ScreenSession, ScreenValuesEvent } from '../../use-case/advance-screen-session/advance-screen-session'
 import type {
   commandFromInput,
@@ -17,7 +18,7 @@ import type {
   PointerPress,
 } from '../../adapter/input-command-translator/input-command-translator'
 import type {
-  DelayDiagnosticsReportWindow,
+  DelayDiagnosisReportWindow,
   IconId,
   ScreenPart,
   ScreenViewReadings,
@@ -81,7 +82,7 @@ export function actionWithJumpViews(
 }
 
 interface ReportBeforeJump {
-  readonly windows: { readonly report: () => DelayDiagnosticsReportWindow | null }
+  readonly windows: { readonly report: () => DelayDiagnosisReportWindow | null }
   readonly jumpViewWrites: (taskUid: number) => readonly DocumentCommand[]
   readonly answerReportEntry: (entry: IconId, filterColumn: string | null) => boolean
   readonly oweLanding: JumpLandingHold['owe']

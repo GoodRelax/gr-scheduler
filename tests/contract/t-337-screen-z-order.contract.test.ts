@@ -12,7 +12,7 @@ import type {
   Confirmation,
   Notice,
   OpenModal,
-  DelayDiagnosticsReportView,
+  DelayDiagnosisReportView,
   PaletteGroup,
   ScreenView,
   SearchPanelView,
@@ -171,7 +171,7 @@ const SEARCH_PANEL: SearchPanelView = {
 
 const { table: _table, ...SEARCH_PANEL_FRAME } = SEARCH_PANEL
 
-const REPORT: DelayDiagnosticsReportView = {
+const REPORT: DelayDiagnosisReportView = {
   ...SEARCH_PANEL_FRAME,
   heading: 'ReportHeading',
   isInFront: true,
@@ -193,7 +193,7 @@ const viewWith = (openModal: OpenModal): ScreenView => ({
   confirmation: CONFIRMATION,
   tooltips: [],
   searchPanel: SEARCH_PANEL,
-  delayDiagnosticsReport: REPORT,
+  delayDiagnosisReport: REPORT,
 })
 
 const THEME: ScreenTheme = { preference: 'light', hue: 214 }

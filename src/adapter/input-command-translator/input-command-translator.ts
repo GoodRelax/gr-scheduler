@@ -15,7 +15,7 @@ import type {
 import {
   dayFromSerial as dayFromCalendarSerial,
   dayOf,
-  planActualState,
+  progressStatus,
   projectOf,
   serial,
   taskByUid,
@@ -210,7 +210,7 @@ export interface InputContext {
   readonly isTextEntryFocused?: boolean
   readonly focusedWindow?: WindowName | null
   readonly isFocusInPropertiesPanel?: boolean
-  readonly delayDiagnosticsReport?: {
+  readonly delayDiagnosisReport?: {
     readonly shown: 'normal' | 'minimized' | 'maximized'
     readonly isInFront: boolean
     readonly markedRowTaskUid?: number | null
@@ -636,16 +636,16 @@ export function commandFromInput(input: HumanInput, context: InputContext): Tran
 export function placementAt(task: Task): PlacedPlanActual | null {
   const actualStart = task.actualStart
   if (actualStart === undefined) return null
-  switch (planActualState(task)) {
+  switch (progressStatus(task)) {
     case 'notStarted':
       return null
     case 'inProgress':
       return task.stop === undefined ? null : { progressStatus: 'inProgress', actualStart, stop: task.stop }
-    case 'suspendedResumePlanned':
+    case 'suspendedWithResumeDate':
       return task.stop === undefined || task.resume === undefined
         ? null
         : { progressStatus: 'suspendedWithResumeDate', actualStart, stop: task.stop, resume: task.resume }
-    case 'suspendedResumeUnknown':
+    case 'suspendedWithoutResumeDate':
       return task.stop === undefined ? null : { progressStatus: 'suspendedWithoutResumeDate', actualStart, stop: task.stop }
     case 'finished':
       return task.actualFinish === undefined

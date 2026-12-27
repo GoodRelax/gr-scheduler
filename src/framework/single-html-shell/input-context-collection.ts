@@ -17,12 +17,12 @@ import type { InputContext } from '../../adapter/input-command-translator/input-
 import {
   onScreenTaskGroupBoxesOf,
   resourceListListedUidsOf,
-  type DelayDiagnosticsReportWindow,
+  type DelayDiagnosisReportWindow,
   type HolidaySettingsWindowState,
 } from '../../adapter/screen-renderer/screen-renderer'
 import { readToday } from './clock-readers'
 import { drainFieldEditNotices, isFieldFocusWanted } from './field-entry'
-import { delayDiagnosticsNow } from './delay-diagnostics-hold'
+import { delayDiagnosisNow } from './delay-diagnosis-hold'
 import type { ResourceListWindow } from './resource-list-window'
 import { zoomStepAndBounds } from './view-place'
 import type { FrameLoopParts, FrameValues, ScreenWiring } from './frame-loop'
@@ -44,18 +44,18 @@ function windowFocusContextOf(
   screen: ScreenWiring | undefined,
   session: ScreenSession,
   windows: {
-    readonly report: DelayDiagnosticsReportWindow | null
+    readonly report: DelayDiagnosisReportWindow | null
     readonly resourceList: ResourceListWindow | null
     readonly holidaySettings: HolidaySettingsWindowState | null
     readonly schedule: Document['scheduleData']
     readonly view: TableView
   },
-): Pick<InputContext, 'focusedWindow' | 'isFocusInPropertiesPanel' | 'delayDiagnosticsReport' | 'resourceList' | 'holidaySettings' | 'listedResourceUids'> {
+): Pick<InputContext, 'focusedWindow' | 'isFocusInPropertiesPanel' | 'delayDiagnosisReport' | 'resourceList' | 'holidaySettings' | 'listedResourceUids'> {
   const { report, resourceList, holidaySettings } = windows
   return {
     focusedWindow: screen?.readFocusedWindow?.() ?? null,
     isFocusInPropertiesPanel: screen?.isFocusInPropertiesPanel?.() === true,
-    delayDiagnosticsReport: report === null ? null : { shown: report.shown, isInFront: report.isInFront, markedRowTaskUid: report.markedRow?.taskUid ?? null },
+    delayDiagnosisReport: report === null ? null : { shown: report.shown, isInFront: report.isInFront, markedRowTaskUid: report.markedRow?.taskUid ?? null },
     resourceList: resourceList === null ? null : { shown: resourceList.shown, isInFront: resourceList.isInFront },
     holidaySettings: holidaySettings === null ? null : { shown: holidaySettings.shown, isInFront: holidaySettings.isInFront },
     ...(resourceList === null ? {} : { listedResourceUids: resourceListListedUidsOf(resourceList, windows.view, windows.schedule, session.selection.chosenResources) }),
@@ -93,7 +93,7 @@ export function collectInputContext(
       report: parts.windows.report(), resourceList: parts.windows.resourceList(), holidaySettings: parts.windows.holidaySettings(),
       schedule: parts.readHeld().document.scheduleData, view: parts.shownTasks.views().resourceListWindow,
     }),
-    diagnosisMarkedTaskUids: delayDiagnosticsNow(parts)?.markedTaskUids ?? NO_MARKED_TASKS,
+    diagnosisMarkedTaskUids: delayDiagnosisNow(parts)?.markedTaskUids ?? NO_MARKED_TASKS,
     isPropertiesPanelShowing: parts.isPropertiesPanelOnScreen(),
     isNoticeStanding,
     onScreenTaskGroupIds: onScreenTaskGroupBoxes.map((one) => one.taskGroupId),

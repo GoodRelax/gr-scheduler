@@ -254,7 +254,7 @@ describe('AM-19 and AM-25: the sentences that divide the delay analysis reach th
     expect(description).toContain('readDelayDiagnosis')
   })
 
-  it('readDelayDiagnostics tells an AI that it returns the analysis and that the search status is only a comparison with the base date', () => {
+  it('readDelayDiagnosis tells an AI that it returns the analysis and that the search status is only a comparison with the base date', () => {
     const description = toolNamed('readDelayDiagnosis').description
     // Why: the English lines of both tools -- this one returns the analysis, the search status only compares dates
     const own = englishLinesOf(manuscriptMember('readDelayDiagnosis').carries)

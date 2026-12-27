@@ -250,7 +250,7 @@
   {
    "name": "ArrangeTaskGroups",
    "shape": "component",
-   "description": "Writes the task group tree states and stands a new task group up (UC-002).",
+   "description": "Stands a new task group up under its parent (UC-002).",
    "remark": "UC-002"
   },
   {
@@ -296,13 +296,13 @@
    "remark": "UC-009"
   },
   {
-   "name": "ExchangeWithWbsMaster",
+   "name": "ImportFromWbsMaster",
    "shape": "component",
-   "description": "Picks the tasks dropped for an unusable date and tells work values apart (UC-010).",
+   "description": "Picks the tasks dropped for an unusable date (UC-010).",
    "remark": "UC-010"
   },
   {
-   "name": "SaveAndShareDocument",
+   "name": "SaveDocument",
    "shape": "component",
    "description": "Stamps the saved document with the time it is written (UC-011).",
    "remark": "UC-011"
@@ -320,7 +320,7 @@
    "remark": "UC-012"
   },
   {
-   "name": "RunDelayDiagnostics",
+   "name": "DiagnoseDelay",
    "shape": "component",
    "description": "Computes the delay diagnosis by the Project Calendar (UC-015).",
    "remark": "UC-015"
@@ -330,6 +330,60 @@
    "shape": "component",
    "description": "Names the change an AI agent applied that the next undo takes back (UC-013).",
    "remark": "UC-013"
+  },
+  {
+   "name": "AdjustDisplay",
+   "shape": "component",
+   "description": "Turns the answer of a color field into the command that writes the color or makes it transparent (UC-016).",
+   "remark": "UC-016"
+  },
+  {
+   "name": "ShareScheduleImage",
+   "shape": "component",
+   "description": "Empties the screen values an export picture is drawn with, keeping only the languages and the theme (UC-017).",
+   "remark": "UC-017"
+  },
+  {
+   "name": "OpenDocument",
+   "shape": "component",
+   "description": "Renews the ids of the startup template document and points every value that names one at the same new id (UC-018).",
+   "remark": "UC-018"
+  },
+  {
+   "name": "DefineCalendar",
+   "shape": "component",
+   "description": "Makes the commands that change the document's time zone from the time zone draft (UC-019).",
+   "remark": "UC-019"
+  },
+  {
+   "name": "ShiftWholeSchedule",
+   "shape": "component",
+   "description": "Tells whether a bundle of writes is a whole schedule shift (UC-020).",
+   "remark": "UC-020"
+  },
+  {
+   "name": "SearchTasks",
+   "shape": "component",
+   "description": "Makes the writes that open the task group of a jump target and its ancestors and bring it into view (UC-021).",
+   "remark": "UC-021"
+  },
+  {
+   "name": "ImportScheduleFromImage",
+   "shape": "component",
+   "description": "Builds the prompt that has an AI turn a schedule image into GRS JSON, and the schema file sent with it (UC-022).",
+   "remark": "UC-022"
+  },
+  {
+   "name": "WriteBackToWbsMaster",
+   "shape": "component",
+   "description": "Tells a document that holds work values apart (UC-023).",
+   "remark": "UC-023"
+  },
+  {
+   "name": "FoldTaskGroups",
+   "shape": "component",
+   "description": "Names EditDocument's table T-328 judgment as the entry that opens and closes the task group tree (UC-024).",
+   "remark": "UC-024"
   }
  ],
  "edges": [
@@ -352,7 +406,7 @@
    "target": "usecase",
    "arrow": "dependency",
    "label": "one operation",
-   "description": "backed by 17 component edge(s): InputCommandTranslator -> ApplyDocumentChange; AgentApiEndpoint -> ApplyDocumentChange; AgentApiEndpoint -> NotifyChangeWatchers; FileGateway -> ApplyDocumentChange; AgentApiEndpoint -> EditDocument; DocumentCodec -> EditDocument; InputCommandTranslator -> EditDocument; InputCommandTranslator -> AdvanceScreenSession; ScreenRenderer -> AdvanceScreenSession; AgentApiEndpoint -> OperateThroughAgentApi; AgentApiEndpoint -> RunDelayDiagnostics; InputCommandTranslator -> AnnotateSchedule; InputCommandTranslator -> ArrangeTaskGroups; InputCommandTranslator -> PlaceTask; InputCommandTranslator -> RecordActuals; InputCommandTranslator -> ShowRange; ScreenRenderer -> FindDelays"
+   "description": "backed by 20 component edge(s): InputCommandTranslator -> ApplyDocumentChange; AgentApiEndpoint -> ApplyDocumentChange; AgentApiEndpoint -> NotifyChangeWatchers; FileGateway -> ApplyDocumentChange; AgentApiEndpoint -> EditDocument; DocumentCodec -> EditDocument; InputCommandTranslator -> EditDocument; InputCommandTranslator -> AdvanceScreenSession; ScreenRenderer -> AdvanceScreenSession; AgentApiEndpoint -> OperateThroughAgentApi; AgentApiEndpoint -> DiagnoseDelay; AgentApiEndpoint -> SearchTasks; InputCommandTranslator -> AdjustDisplay; InputCommandTranslator -> AnnotateSchedule; InputCommandTranslator -> ArrangeTaskGroups; InputCommandTranslator -> FoldTaskGroups; InputCommandTranslator -> PlaceTask; InputCommandTranslator -> RecordActuals; InputCommandTranslator -> ShowRange; ScreenRenderer -> FindDelays"
   },
   {
    "source": "framework",
@@ -380,7 +434,7 @@
    "target": "usecase",
    "arrow": "dependency",
    "label": "candidates",
-   "description": "backed by 16 component edge(s): SingleHtmlShell -> ChooseStartupDocument; SingleHtmlShell -> ApplyDocumentChange; SingleHtmlShell -> EditDocument; SingleHtmlShell -> ImportDocument; SingleHtmlShell -> NotifyChangeWatchers; SingleHtmlShell -> ValidateImportedDocument; SingleHtmlShell -> AdvanceScreenSession; SingleHtmlShell -> EditTaskProperties; SingleHtmlShell -> ExchangeWithWbsMaster; SingleHtmlShell -> LinkTasks; SingleHtmlShell -> MergeSchedules; SingleHtmlShell -> RunDelayDiagnostics; SingleHtmlShell -> SaveAndShareDocument; SingleHtmlShell -> ShowConfidentialSchedule; SingleHtmlShell -> ShowRange; SingleHtmlShell -> ConsultAiOnSchedule"
+   "description": "backed by 23 component edge(s): SingleHtmlShell -> ChooseStartupDocument; SingleHtmlShell -> ApplyDocumentChange; SingleHtmlShell -> EditDocument; SingleHtmlShell -> ImportDocument; SingleHtmlShell -> NotifyChangeWatchers; SingleHtmlShell -> ValidateImportedDocument; SingleHtmlShell -> AdvanceScreenSession; SingleHtmlShell -> DefineCalendar; SingleHtmlShell -> EditTaskProperties; SingleHtmlShell -> ImportFromWbsMaster; SingleHtmlShell -> ImportScheduleFromImage; SingleHtmlShell -> LinkTasks; SingleHtmlShell -> MergeSchedules; SingleHtmlShell -> DiagnoseDelay; SingleHtmlShell -> OpenDocument; SingleHtmlShell -> SaveDocument; SingleHtmlShell -> SearchTasks; SingleHtmlShell -> ShareScheduleImage; SingleHtmlShell -> ShiftWholeSchedule; SingleHtmlShell -> ShowConfidentialSchedule; SingleHtmlShell -> ShowRange; SingleHtmlShell -> ConsultAiOnSchedule; SingleHtmlShell -> WriteBackToWbsMaster"
   },
   {
    "source": "layoutEngine",
@@ -394,14 +448,14 @@
    "target": "documentModel",
    "arrow": "dependency",
    "label": "updates",
-   "description": "backed by 48 component edge(s): ApplyDocumentChange -> DocumentStamp; ApplyDocumentChange -> EditHistory; ChooseStartupDocument -> DocumentStamp; UndoEdit -> EditHistory; RedoEdit -> EditHistory; EditDocument -> Schedule; EditDocument -> DocumentSettings; ImportDocument -> Schedule; AdvanceScreenSession -> ScreenState; AdvanceScreenSession -> Selection; AdvanceScreenSession -> Schedule; AdvanceScreenSession -> DocumentSettings; ApplyDocumentChange -> Document; ApplyDocumentChange -> DocumentSettings; ApplyDocumentChange -> Schedule; ChooseStartupDocument -> Document; EditDocument -> Document; EditDocument -> ScreenState; ImportDocument -> Document; ImportDocument -> DocumentSettings; NotifyChangeWatchers -> DocumentStamp; NotifyChangeWatchers -> Document; RedoEdit -> Document; UndoEdit -> Document; ValidateImportedDocument -> Document; ValidateImportedDocument -> DocumentSettings; ValidateImportedDocument -> Schedule; AnnotateSchedule -> Schedule; ArrangeTaskGroups -> Document; ArrangeTaskGroups -> Schedule; EditTaskProperties -> Document; ExchangeWithWbsMaster -> Document; ExchangeWithWbsMaster -> Schedule; FindDelays -> Schedule; LinkTasks -> Document; LinkTasks -> DocumentSettings; LinkTasks -> Schedule; LinkTasks -> Selection; MergeSchedules -> Document; PlaceTask -> Schedule; RecordActuals -> DocumentSettings; RecordActuals -> Document; RecordActuals -> Schedule; RunDelayDiagnostics -> Document; RunDelayDiagnostics -> Schedule; SaveAndShareDocument -> Document; ShowRange -> Schedule; ConsultAiOnSchedule -> EditHistory"
+   "description": "backed by 58 component edge(s): ApplyDocumentChange -> DocumentStamp; ApplyDocumentChange -> EditHistory; ChooseStartupDocument -> DocumentStamp; UndoEdit -> EditHistory; RedoEdit -> EditHistory; EditDocument -> Schedule; EditDocument -> DocumentSettings; ImportDocument -> Schedule; AdvanceScreenSession -> ScreenState; AdvanceScreenSession -> Selection; AdvanceScreenSession -> Schedule; AdvanceScreenSession -> DocumentSettings; ApplyDocumentChange -> Document; ApplyDocumentChange -> DocumentSettings; ApplyDocumentChange -> Schedule; ChooseStartupDocument -> Document; EditDocument -> Document; EditDocument -> ScreenState; ImportDocument -> Document; ImportDocument -> DocumentSettings; NotifyChangeWatchers -> DocumentStamp; NotifyChangeWatchers -> Document; RedoEdit -> Document; UndoEdit -> Document; ValidateImportedDocument -> Document; ValidateImportedDocument -> DocumentSettings; ValidateImportedDocument -> Schedule; AdjustDisplay -> Schedule; AnnotateSchedule -> Schedule; ArrangeTaskGroups -> Document; ArrangeTaskGroups -> Schedule; DefineCalendar -> Document; DefineCalendar -> Schedule; EditTaskProperties -> Document; FoldTaskGroups -> Document; ImportFromWbsMaster -> Schedule; FindDelays -> Schedule; LinkTasks -> Document; LinkTasks -> DocumentSettings; LinkTasks -> Schedule; LinkTasks -> Selection; MergeSchedules -> Document; OpenDocument -> Document; OpenDocument -> DocumentSettings; OpenDocument -> Schedule; PlaceTask -> Schedule; RecordActuals -> DocumentSettings; RecordActuals -> Document; RecordActuals -> Schedule; DiagnoseDelay -> Document; DiagnoseDelay -> Schedule; SaveDocument -> Document; SearchTasks -> Document; SearchTasks -> DocumentSettings; SearchTasks -> Schedule; ShowRange -> Schedule; ConsultAiOnSchedule -> EditHistory; WriteBackToWbsMaster -> Document"
   },
   {
    "source": "usecase",
    "target": "layoutEngine",
    "arrow": "dependency",
    "label": "calculates",
-   "description": "backed by 8 component edge(s): EditDocument -> ScheduleLayout; EditDocument -> ScreenRegions; AnnotateSchedule -> ScheduleLayout; LinkTasks -> ItemHitArea; LinkTasks -> ScheduleGeometry; LinkTasks -> ScheduleLayout; LinkTasks -> ScreenRegions; PlaceTask -> ScheduleLayout"
+   "description": "backed by 10 component edge(s): EditDocument -> ScheduleLayout; EditDocument -> ScreenRegions; AnnotateSchedule -> ScheduleLayout; LinkTasks -> ItemHitArea; LinkTasks -> ScheduleGeometry; LinkTasks -> ScheduleLayout; LinkTasks -> ScreenRegions; PlaceTask -> ScheduleLayout; SearchTasks -> ScheduleLayout; SearchTasks -> ScreenRegions"
   }
  ],
  "layout": {
@@ -475,12 +529,21 @@
      "ShowRange",
      "AnnotateSchedule",
      "ShowConfidentialSchedule",
-     "ExchangeWithWbsMaster",
-     "SaveAndShareDocument",
+     "ImportFromWbsMaster",
+     "SaveDocument",
      "MergeSchedules",
      "OperateThroughAgentApi",
-     "RunDelayDiagnostics",
-     "ConsultAiOnSchedule"
+     "DiagnoseDelay",
+     "ConsultAiOnSchedule",
+     "AdjustDisplay",
+     "ShareScheduleImage",
+     "OpenDocument",
+     "DefineCalendar",
+     "ShiftWholeSchedule",
+     "SearchTasks",
+     "ImportScheduleFromImage",
+     "WriteBackToWbsMaster",
+     "FoldTaskGroups"
     ]
    },
    {

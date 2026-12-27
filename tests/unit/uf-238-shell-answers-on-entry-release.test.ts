@@ -83,7 +83,7 @@ const rigOf = (on: Standing = {}, options: RigOptions = {}): Rig => {
     readHeld: () => ({ document, history: { done: [], undone: [] } }),
     raiseNotice: vi.fn(),
     writeDocument: vi.fn(),
-    delayDiagnostics: {
+    delayDiagnosis: {
       isShown: () => options.diagnosticsShown === true,
       heldOrDiagnosed: () => null,
       holdShown,

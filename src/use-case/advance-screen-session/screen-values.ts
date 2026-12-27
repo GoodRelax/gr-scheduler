@@ -14,10 +14,10 @@ import {
   TABLE_WINDOW_NAMES,
   tableWindowOf,
   type DocumentCommand,
-  type SearchJumpTarget,
   type TableWindow,
   type TableWindowName,
 } from '../edit-document/edit-document'
+import type { SearchJumpTarget } from '../search-tasks/search-tasks'
 import { calendarDraftRefusalsOf, type CalendarDraft, type CalendarDraftRefusal } from './calendar-draft'
 import { armEntryShapeChecked, screenArmingAndCursorsPartsOf } from './screen-arming-and-cursors'
 import { screenDisplayPartsOf } from './screen-display'

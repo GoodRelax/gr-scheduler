@@ -10,7 +10,7 @@ import {
   type Task,
   type WorkingCalendar,
 } from '../../src/entity/document-model/schedule/schedule'
-import type { DelayFinding } from '../../src/entity/document-model/schedule/delay-diagnostics'
+import type { DelayFinding } from '../../src/entity/document-model/schedule/delay-diagnosis'
 import { measuringDocument, reportText, type DiagnosedFixture } from '../fixtures/delay-diagnosis-documents'
 
 const MEASURING = measuringDocument()

@@ -3,20 +3,20 @@
 import { describe, expect, it } from 'vitest'
 
 import {
-  OPENED_DELAY_DIAGNOSTICS_REPORT,
-  delayDiagnosticsReportAfterEntry,
-  delayDiagnosticsReportFromWindow,
-  type DelayDiagnosticsReportWindow,
-} from '../../src/adapter/screen-renderer/delay-diagnostics-report'
+  OPENED_DELAY_DIAGNOSIS_REPORT,
+  delayDiagnosisReportAfterEntry,
+  delayDiagnosisReportFromWindow,
+  type DelayDiagnosisReportWindow,
+} from '../../src/adapter/screen-renderer/delay-diagnosis-report'
 import {
   NO_DELAY_FIX_VALUES,
-  delayDiagnosticsReportWithFixHeading,
-  delayDiagnosticsReportWithPick,
+  delayDiagnosisReportWithFixHeading,
+  delayDiagnosisReportWithPick,
   delayFixValuesOf,
   type DelayFixTables,
 } from '../../src/adapter/screen-renderer/delay-fix-tables'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { delayFixProposalRows } from '../../src/entity/document-model/schedule/delay-diagnostics-report-table'
+import { delayFixProposalRows } from '../../src/entity/document-model/schedule/delay-diagnosis-report-table'
 import type { FixProposalRow } from '../../src/entity/document-model/schedule/delay-fixes'
 import { proposeDelayFixes } from '../../src/entity/document-model/schedule/schedule'
 import { NO_ROW_CHECKED, type ScreenSession, type TableView } from '../../src/use-case/advance-screen-session/advance-screen-session'
@@ -63,42 +63,42 @@ const DOCUMENT = SCENE()
 const REPORT = diagnosed(DOCUMENT)
 const SCHEDULE = DOCUMENT.scheduleData
 
-const OPENED: DelayDiagnosticsReportWindow = {
-  ...OPENED_DELAY_DIAGNOSTICS_REPORT,
+const OPENED: DelayDiagnosisReportWindow = {
+  ...OPENED_DELAY_DIAGNOSIS_REPORT,
   fixes: { ...NO_DELAY_FIX_VALUES, table: 'proposals' },
 }
 
-const tablesOf = (window: DelayDiagnosticsReportWindow): DelayFixTables => ({
+const tablesOf = (window: DelayDiagnosisReportWindow): DelayFixTables => ({
   proposals: delayFixProposalRows(proposeDelayFixes(DOCUMENT, REPORT, Object.values(delayFixValuesOf(window).picks)), SCHEDULE),
   log: [],
 })
 
-const withWord = (window: DelayDiagnosticsReportWindow, word: string): DelayDiagnosticsReportWindow => ({ ...window, panel: { ...window.panel, word } })
+const withWord = (window: DelayDiagnosisReportWindow, word: string): DelayDiagnosisReportWindow => ({ ...window, panel: { ...window.panel, word } })
 
-const viewOf = (window: DelayDiagnosticsReportWindow) =>
-  delayDiagnosticsReportFromWindow(SESSION, window, NO_VIEW, REPORT, SCHEDULE, LAYOUT, tablesOf(window))!
+const viewOf = (window: DelayDiagnosisReportWindow) =>
+  delayDiagnosisReportFromWindow(SESSION, window, NO_VIEW, REPORT, SCHEDULE, LAYOUT, tablesOf(window))!
 
-const listedKeysOf = (window: DelayDiagnosticsReportWindow): string[] =>
+const listedKeysOf = (window: DelayDiagnosisReportWindow): string[] =>
   viewOf(window).rows.flatMap((row) => ('fix' in row && row.fix !== null ? [row.fix.key] : []))
 
-const press = (window: DelayDiagnosticsReportWindow, isChecked: boolean, listedKeys = listedKeysOf(window)): DelayDiagnosticsReportWindow =>
-  delayDiagnosticsReportWithFixHeading(window, tablesOf(window), { isChecked, listedKeys })
+const press = (window: DelayDiagnosisReportWindow, isChecked: boolean, listedKeys = listedKeysOf(window)): DelayDiagnosisReportWindow =>
+  delayDiagnosisReportWithFixHeading(window, tablesOf(window), { isChecked, listedKeys })
 
-const checkOf = (window: DelayDiagnosticsReportWindow, key: string): DelayDiagnosticsReportWindow =>
-  delayDiagnosticsReportWithPick(window, { kind: 'fixPick', column: 'FM-1', key, part: 'check', value: CHECK_MARK })
+const checkOf = (window: DelayDiagnosisReportWindow, key: string): DelayDiagnosisReportWindow =>
+  delayDiagnosisReportWithPick(window, { kind: 'fixPick', column: 'FM-1', key, part: 'check', value: CHECK_MARK })
 
 const CLEARED = press(OPENED, false)
 const CHECKED_ALL = press(CLEARED, true)
 
-const rowsIn = (window: DelayDiagnosticsReportWindow): readonly FixProposalRow[] => tablesOf(window).proposals
-const ofKind = (window: DelayDiagnosticsReportWindow, kind: FixProposalRow['fixType']): FixProposalRow[] => rowsIn(window).filter((row) => row.fixType === kind)
+const rowsIn = (window: DelayDiagnosisReportWindow): readonly FixProposalRow[] => tablesOf(window).proposals
+const ofKind = (window: DelayDiagnosisReportWindow, kind: FixProposalRow['fixType']): FixProposalRow[] => rowsIn(window).filter((row) => row.fixType === kind)
 const keyOf = (row: FixProposalRow): string => row.key
-const checkedKeysIn = (window: DelayDiagnosticsReportWindow): string[] => rowsIn(window).filter((row) => row.isChecked).map(keyOf)
-const footerNumberOf = (window: DelayDiagnosticsReportWindow): number => Number(/\d+/.exec(viewOf(window).fixFooter!.count)![0])
-const onCellsIn = (window: DelayDiagnosticsReportWindow): number => viewOf(window).rows.filter((row) => 'fix' in row && row.fix?.check === 'on').length
+const checkedKeysIn = (window: DelayDiagnosisReportWindow): string[] => rowsIn(window).filter((row) => row.isChecked).map(keyOf)
+const footerNumberOf = (window: DelayDiagnosisReportWindow): number => Number(/\d+/.exec(viewOf(window).fixFooter!.count)![0])
+const onCellsIn = (window: DelayDiagnosisReportWindow): number => viewOf(window).rows.filter((row) => 'fix' in row && row.fix?.check === 'on').length
 const taskNamed = (uid: number): string => `Row${String(uid)}x`
 
-const rowOfTask = (window: DelayDiagnosticsReportWindow, uid: number): FixProposalRow => {
+const rowOfTask = (window: DelayDiagnosisReportWindow, uid: number): FixProposalRow => {
   const found = rowsIn(window).filter((row) => row.taskUid === uid && row.causedBy === null && row.fixType === 'choose' && row.choices.length === 1)
   expect(found, `one one-choice row on task ${String(uid)}`).toHaveLength(1)
   return found[0]!
@@ -136,7 +136,7 @@ describe('T-374 FM-1 -- the heading state follows whether any proposal row is ch
   })
 
   it('reads empty on a table with no proposal row at all', () => {
-    const view = delayDiagnosticsReportFromWindow(SESSION, OPENED, NO_VIEW, REPORT, SCHEDULE, LAYOUT, { proposals: [], log: [] })!
+    const view = delayDiagnosisReportFromWindow(SESSION, OPENED, NO_VIEW, REPORT, SCHEDULE, LAYOUT, { proposals: [], log: [] })!
     expect(view.showHeading).toBe('empty')
   })
 
@@ -158,12 +158,12 @@ describe('T-374 FM-1 -- the column opens no filter', () => {
   const rows = { report: REPORT, schedule: SCHEDULE, language: 'en' as const, fixTables: tablesOf(OPENED) }
 
   it('IC-122 on FM-1 leaves no filter open', () => {
-    const step = delayDiagnosticsReportAfterEntry(OPENED, NO_VIEW, 'IC-122', 'FM-1', rows)
+    const step = delayDiagnosisReportAfterEntry(OPENED, NO_VIEW, 'IC-122', 'FM-1', rows)
     expect(step?.window?.panel.filters.open ?? null).not.toBe('FM-1')
   })
 
   it('IC-122 on a filterable column of the same table still opens its filter', () => {
-    const step = delayDiagnosticsReportAfterEntry(OPENED, NO_VIEW, 'IC-122', 'FM-4', rows)
+    const step = delayDiagnosisReportAfterEntry(OPENED, NO_VIEW, 'IC-122', 'FM-4', rows)
     expect(step?.window?.panel.filters.open).toBe('FM-4')
   })
 })
@@ -262,7 +262,7 @@ describe('T-374 FM-1 -- pressed while checked, the heading clears every row, lis
   it('clears a row the person checked, a date candidate or a chosen two-choice row alike', () => {
     const [candidate] = ofKind(CLEARED, 'suggestedDate')
     const [pick] = ofKind(CLEARED, 'choose').filter((row) => row.choices.length >= 2)
-    const picked = delayDiagnosticsReportWithPick(checkOf(CLEARED, candidate!.key), {
+    const picked = delayDiagnosisReportWithPick(checkOf(CLEARED, candidate!.key), {
       kind: 'fixPick',
       column: 'FM-8',
       key: pick!.key,

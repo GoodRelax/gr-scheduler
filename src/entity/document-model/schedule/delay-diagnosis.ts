@@ -14,7 +14,7 @@ import {
   type CalendarDay,
   type StoredText,
 } from './calendar-day'
-import { planActualState } from './plan-actual-state'
+import { progressStatus } from './progress-status'
 import { taskMapOf, type PredecessorLink, type ScheduleData, type Task } from './schedule'
 import {
   derivedParentsOf,
@@ -129,7 +129,7 @@ export interface TaskDelay {
 }
 
 // Why: the fields of AV-9 but fixProposals and fixLogEntries, which the Agent API adds from the fix tables.
-export interface DelayDiagnosticsReport {
+export interface DelayDiagnosisReport {
   readonly isDiagnosed: boolean
   readonly statusDate: string | null
   readonly findings: readonly DelayFinding[]
@@ -144,9 +144,9 @@ export interface DelayDiagnosticsReport {
 }
 
 // Spec: DQ-1, DT-10
-// Why: DQ-1 per Task beside DelayDiagnosticsReport, not in it: the Agent API answer keeps its fields (CR-856
+// Why: DQ-1 per Task beside DelayDiagnosisReport, not in it: the Agent API answer keeps its fields (CR-856
 // decision 7) and answeredDiagnosisOf drops this key; only the report table (T-347) reads it.
-export interface EstimatedDelayDiagnosticsReport extends DelayDiagnosticsReport {
+export interface EstimatedDelayDiagnosisReport extends DelayDiagnosisReport {
   readonly estimatedFinishes: ReadonlyMap<number, string>
 }
 
@@ -155,8 +155,8 @@ const NO_ESTIMATED_FINISHES: ReadonlyMap<number, string> = new Map()
 // Spec: DQ-1, DT-10
 // Why: a report built by hand, or one not diagnosed, carries no estimate, so every DT-10 cell is empty.
 /** @purity pure */
-export function estimatedFinishesOf(report: DelayDiagnosticsReport): ReadonlyMap<number, string> {
-  return 'estimatedFinishes' in report ? (report as EstimatedDelayDiagnosticsReport).estimatedFinishes : NO_ESTIMATED_FINISHES
+export function estimatedFinishesOf(report: DelayDiagnosisReport): ReadonlyMap<number, string> {
+  return 'estimatedFinishes' in report ? (report as EstimatedDelayDiagnosisReport).estimatedFinishes : NO_ESTIMATED_FINISHES
 }
 
 export const FINISH_TO_FINISH = 0
@@ -267,12 +267,12 @@ export interface PushOuts {
 // Spec: IMPS-565, IMPS-566
 /** @purity pure */
 export function isFinished(task: Task): boolean {
-  return planActualState(task) === 'finished'
+  return progressStatus(task) === 'finished'
 }
 
 /** @purity pure */
 export function isStarted(task: Task): boolean {
-  return planActualState(task) !== 'notStarted'
+  return progressStatus(task) !== 'notStarted'
 }
 
 // Spec: VC-13, VO-1, T-018
@@ -711,7 +711,7 @@ function uidsWith(findings: readonly DelayFinding[], reason: 'successorStartedPr
 }
 
 /** @purity pure */
-function emptyReport(statusDate: string | null): DelayDiagnosticsReport {
+function emptyReport(statusDate: string | null): DelayDiagnosisReport {
   return {
     isDiagnosed: false, statusDate, findings: [], bottlenecks: [], endTaskDelays: [], diagnosisBlockers: [],
     unreliableTaskCount: 0, diagnosisMarks: [], finishedDelayContributions: [], derivedParentTasks: [], delays: [],
@@ -746,7 +746,7 @@ function pushOutWorkingDaysOf(quantities: DelayQuantities, minutesPerDay: number
 // Spec: FR-130, FR-131, FR-132, FR-133, FR-134, DX-1, IMPS-625, TV-10, IMPS-589, IMPS-600, IMPS-601, IMPS-547, IMPS-550, IMPS-579, IMPS-582, IMPS-1431, DT-10, IMPS-2066
 /** @purity pure */
 export function diagnoseDelay(document: DiagnosedDocument, calendar: WorkingCalendar,
-                              bottleneckMinPushOutDays = NOT_STORED_BOTTLENECK_THRESHOLD['S-397']): DelayDiagnosticsReport | EstimatedDelayDiagnosticsReport {
+                              bottleneckMinPushOutDays = NOT_STORED_BOTTLENECK_THRESHOLD['S-397']): DelayDiagnosisReport | EstimatedDelayDiagnosisReport {
   const project = projectOf(document.scheduleData)
   // Why: one reader per diagnosis, never held between two (IMPS-2071): a document replaced in between reads afresh.
   const reader = workingCalendarReaderOf(calendar)

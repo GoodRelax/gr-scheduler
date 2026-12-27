@@ -20,7 +20,7 @@ import {
   plannedInstants,
   type Bottleneck,
   type DelayContribution,
-  type DelayDiagnosticsReport,
+  type DelayDiagnosisReport,
   type DelayFinding,
   type DelayMarkerRow,
   type DiagnosisBlocker,
@@ -33,8 +33,8 @@ import {
   type PushOuts,
   type TaskDiagnosisMark,
   type Walls,
-} from './delay-diagnostics'
-import { planActualState } from './plan-actual-state'
+} from './delay-diagnosis'
+import { progressStatus } from './progress-status'
 import { taskMapOf, type ScheduleData, type Task } from './schedule'
 import { isDelayed } from './task-delay'
 import { dayOnSideReader, startSideOf } from './working-calendar'
@@ -159,7 +159,7 @@ function remainingMinutesOf(facts: Facts, task: Task, actualStart: number, lengt
 function startedFinishOf(facts: Facts, task: Task, actualStart: number, finish: number, length: number): number {
   const remaining = remainingMinutesOf(facts, task, actualStart, length)
   const projected = facts.walk(facts.statusInstant, remaining)
-  const resume = planActualState(task) === 'suspendedResumePlanned' ? facts.onSide(task.resume, 'start') : null
+  const resume = progressStatus(task) === 'suspendedWithResumeDate' ? facts.onSide(task.resume, 'start') : null
   const resumed = resume !== null && resume > facts.statusInstant
     ? laterInstant(projected, facts.walk(resume, remaining)) : projected
   return laterInstant(finish, resumed)
@@ -320,7 +320,7 @@ function isNotDueYet(ends: EndsReader, task: Task, statusDayOnSide: CalendarDay)
 // Spec: FR-133, T-315, IMPS-615, IMPS-616, IMPS-620, IMPS-621, IMPS-623
 // Why: only the drawn mark drops, so diagnosisMarks (DX-8) stays; DG-4 is left out, the geometry draws it as PM-4.
 /** @purity pure */
-export function diagnosedMarkerRowsOf(report: DelayDiagnosticsReport, schedule: ScheduleData): ReadonlyMap<number, 'DG-1' | 'DG-2' | 'DG-3'> {
+export function diagnosedMarkerRowsOf(report: DelayDiagnosisReport, schedule: ScheduleData): ReadonlyMap<number, 'DG-1' | 'DG-2' | 'DG-3'> {
   const rows = new Map<number, 'DG-1' | 'DG-2' | 'DG-3'>()
   const ends = endsReaderOf(dayOnSideReader())
   const statusDayOnSide = ends.day(report.statusDate, 'finish') ?? ends.day(report.statusDate, 'start')

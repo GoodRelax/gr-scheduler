@@ -9,7 +9,7 @@ import { documentFromJson } from '../../src/adapter/document-codec/json-codec'
 import { documentFromMspdi } from '../../src/adapter/document-codec/mspdi-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
 import * as scheduleEntry from '../../src/entity/document-model/schedule/schedule'
-import { delayDiagnosticsReportRows, type DelayDiagnosticsReport } from '../../src/entity/document-model/schedule/schedule'
+import { delayDiagnosisReportRows, type DelayDiagnosisReport } from '../../src/entity/document-model/schedule/schedule'
 import { specTable, unbroken } from './spec-table'
 import { markRowOfName } from './cr-919-rows-of-names'
 
@@ -34,7 +34,7 @@ function sampleDocument(file: string): Document {
   return read.document
 }
 
-const diagnose = (document: Document): DelayDiagnosticsReport =>
+const diagnose = (document: Document): DelayDiagnosisReport =>
   scheduleEntry.diagnoseDelay(document, scheduleEntry.workingCalendarOf(document.scheduleData))
 
 const cellOf = (table: string, id: string, heading: string): string =>
@@ -47,9 +47,9 @@ const RANGE_LAST = 145
 const RANGE_PARENTS = 6
 const VS_6_PARENTS = NAMED_PARENTS.length + RANGE_PARENTS
 
-const markOf = (report: DelayDiagnosticsReport, uid: number): string | undefined =>
+const markOf = (report: DelayDiagnosisReport, uid: number): string | undefined =>
   ((mark) => (mark === undefined ? undefined : markRowOfName(mark)))(report.diagnosisMarks.find((one) => one.taskUid === uid)?.diagnosisMark)
-const vs6Uids = (report: DelayDiagnosticsReport): readonly number[] =>
+const vs6Uids = (report: DelayDiagnosisReport): readonly number[] =>
   report.findings.filter((one) => one.findingReason === 'parentProgressPointOutsideLeafDescendants').map((one) => one.taskUid)
 
 // Spec: T-315, DG-1, VS-6, T-311
@@ -93,7 +93,7 @@ describe('CR-716 DX-8 -- the large sample before CR-790', () => {
 
   it('DT-1: every VS-6 parent is listed as DG-1 and not as suspicion; its reason carries VS-6', () => {
     const document = sampleDocument(LARGE_FILE)
-    const rows = delayDiagnosticsReportRows(report, document.scheduleData)
+    const rows = delayDiagnosisReportRows(report, document.scheduleData)
     for (const uid of parents) {
       const row = rows.find((one) => one.taskUid === uid)
       expect(row?.status, `uid ${uid}`).toBe('DG-1')

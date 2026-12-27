@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { installAgentApi } from '../../src/adapter/agent-api-endpoint/agent-api-endpoint'
 import type * as ScreenRendererModule from '../../src/adapter/screen-renderer/screen-renderer'
 import type { ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
-import type * as DelayDiagnosticsHoldModule from '../../src/framework/single-html-shell/delay-diagnostics-hold'
+import type * as DelayDiagnosisHoldModule from '../../src/framework/single-html-shell/delay-diagnosis-hold'
 import type * as PointerPressHoldModule from '../../src/framework/single-html-shell/pointer-press-hold'
 import type * as EditDocumentModule from '../../src/use-case/edit-document/edit-document'
 import type * as MergeSchedulesModule from '../../src/use-case/merge-schedules/merge-schedules'
@@ -72,13 +72,13 @@ vi.mock('../../src/use-case/edit-document/edit-document', async (importOriginal)
 })
 
 // Why: called inside replaceHeldDocumentAt after holder.replace and watchChanges (document-write-gate.ts, RD-4).
-vi.mock('../../src/framework/single-html-shell/delay-diagnostics-hold', async (importOriginal) => {
-  const actual = await importOriginal<typeof DelayDiagnosticsHoldModule>()
+vi.mock('../../src/framework/single-html-shell/delay-diagnosis-hold', async (importOriginal) => {
+  const actual = await importOriginal<typeof DelayDiagnosisHoldModule>()
   return {
     ...actual,
-    showDelayDiagnostics: (...args: Parameters<typeof actual.showDelayDiagnostics>) => {
+    showDelayDiagnosis: (...args: Parameters<typeof actual.showDelayDiagnosis>) => {
       breakIf('replaceTail')
-      return actual.showDelayDiagnostics(...args)
+      return actual.showDelayDiagnosis(...args)
     },
   }
 })

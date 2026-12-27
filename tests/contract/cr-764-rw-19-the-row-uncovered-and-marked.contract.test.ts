@@ -11,18 +11,18 @@ import {
   type InputContext,
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import {
-  OPENED_DELAY_DIAGNOSTICS_REPORT,
-  delayDiagnosticsReportAfterEntry,
-  delayDiagnosticsReportAfterFilterChange,
-  delayDiagnosticsReportFromWindow,
-  type DelayDiagnosticsReportView,
-  type DelayDiagnosticsReportWindow,
-} from '../../src/adapter/screen-renderer/delay-diagnostics-report'
-import { delayDiagnosticsReportShowingRow } from '../../src/adapter/screen-renderer/screen-renderer'
+  OPENED_DELAY_DIAGNOSIS_REPORT,
+  delayDiagnosisReportAfterEntry,
+  delayDiagnosisReportAfterFilterChange,
+  delayDiagnosisReportFromWindow,
+  type DelayDiagnosisReportView,
+  type DelayDiagnosisReportWindow,
+} from '../../src/adapter/screen-renderer/delay-diagnosis-report'
+import { delayDiagnosisReportShowingRow } from '../../src/adapter/screen-renderer/screen-renderer'
 import { isWorkingFilter } from '../../src/adapter/screen-renderer/table-window'
 import { shownFiltersOf } from '../../src/adapter/screen-renderer/search-table-filters'
 import type { TaskTableWindow } from '../../src/entity/document-model/document-settings/document-settings'
-import type { DelayDiagnosticsReport, ScheduleData } from '../../src/entity/document-model/schedule/schedule'
+import type { DelayDiagnosisReport, ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import type { ScreenSession, TableView } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { CANVAS, NO_VIEW, found } from './cr-721-stage'
 import { specTable, unbroken } from './spec-table'
@@ -124,20 +124,20 @@ const REPORT = {
   finishedDelayContributions: [{ taskUid: 5, taskName: 'Echo', ...QUANTITIES }],
   derivedParentTasks: [],
   delays: [],
-} as unknown as DelayDiagnosticsReport
+} as unknown as DelayDiagnosisReport
 
 const ROWS = { report: REPORT, schedule: SCHEDULE, language: 'ja' as const }
 
 interface Pane {
-  readonly window: DelayDiagnosticsReportWindow
+  readonly window: DelayDiagnosisReportWindow
   readonly view: TableView
 }
 
-const OPENED: Pane = { window: OPENED_DELAY_DIAGNOSTICS_REPORT, view: NO_VIEW }
+const OPENED: Pane = { window: OPENED_DELAY_DIAGNOSIS_REPORT, view: NO_VIEW }
 
-const viewOf = (pane: Pane): DelayDiagnosticsReportView =>
+const viewOf = (pane: Pane): DelayDiagnosisReportView =>
   found(
-    delayDiagnosticsReportFromWindow({ screen: { screenLanguage: 'ja' } } as unknown as ScreenSession, pane.window, pane.view, REPORT, SCHEDULE, {
+    delayDiagnosisReportFromWindow({ screen: { screenLanguage: 'ja' } } as unknown as ScreenSession, pane.window, pane.view, REPORT, SCHEDULE, {
       canvas: CANVAS,
       textSizeStep: 1,
     }),
@@ -145,7 +145,7 @@ const viewOf = (pane: Pane): DelayDiagnosticsReportView =>
   )
 
 function after(pane: Pane, entry: string, column: string | null = null): Pane {
-  const next = found(delayDiagnosticsReportAfterEntry(pane.window, pane.view, entry as never, column, ROWS), `the report after ${entry}`)
+  const next = found(delayDiagnosisReportAfterEntry(pane.window, pane.view, entry as never, column, ROWS), `the report after ${entry}`)
   return { window: found(next.window, `the report window after ${entry}`), view: next.view }
 }
 
@@ -167,21 +167,21 @@ function valuesOff(pane: Pane, column: string, labels: readonly string[]): Pane 
   return labels.reduce<Pane>((made, label) => {
     const there = after(shut(made), 'IC-122', column)
     const item = found(itemsOf(made, column).find((one) => one.label === label), `${label} in ${column}`)
-    const view = delayDiagnosticsReportAfterFilterChange(there.window, there.view, { kind: 'value', column, value: item.value, isShown: false } as never)
+    const view = delayDiagnosisReportAfterFilterChange(there.window, there.view, { kind: 'value', column, value: item.value, isShown: false } as never)
     return { window: shut(there).window, view: view as TableView }
   }, pane)
 }
 
 function since(pane: Pane, column: string, day: string): Pane {
   const there = after(shut(pane), 'IC-122', column)
-  const view = delayDiagnosticsReportAfterFilterChange(there.window, there.view, { kind: 'bound', column, bound: 'since', day } as never)
+  const view = delayDiagnosisReportAfterFilterChange(there.window, there.view, { kind: 'bound', column, bound: 'since', day } as never)
   return { window: shut(there).window, view: view as TableView }
 }
 
 const withWord = (pane: Pane, word: string): Pane => ({ ...pane, window: { ...pane.window, panel: { ...pane.window.panel, word } } })
 
 function shown(pane: Pane, taskUid: number): Pane {
-  const next = found(delayDiagnosticsReportShowingRow(pane.window, pane.view, taskUid, ROWS), `the window showing Task ${String(taskUid)}`)
+  const next = found(delayDiagnosisReportShowingRow(pane.window, pane.view, taskUid, ROWS), `the window showing Task ${String(taskUid)}`)
   return { window: next.window, view: next.view }
 }
 
@@ -226,7 +226,7 @@ describe('CR-764 -- the clauses this file is driven by', () => {
       expect(rw19, clause).toContain(clause)
     }
     expect(REQUIREMENTS).toContain(T_347_ONE_ROW)
-    expect(publishedNoteOf('delayDiagnosticsReportShowingRow')).toContain('表に行が無ければ `null`。')
+    expect(publishedNoteOf('delayDiagnosisReportShowingRow')).toContain('表に行が無ければ `null`。')
     expect(publishedNoteOf('diagnosisRowAskedOf')).toContain('ほかの入力は `null`。')
   })
 })
@@ -361,7 +361,7 @@ describe(`RW-19 -- ${RW_19_STEPS_IN_ORDER}`, () => {
   })
 
   it(`the published note: ${'表に行が無ければ `null`。'}`, () => {
-    expect(delayDiagnosticsReportShowingRow(OPENED.window, OPENED.view, 999, ROWS)).toBeNull()
+    expect(delayDiagnosisReportShowingRow(OPENED.window, OPENED.view, 999, ROWS)).toBeNull()
   })
 })
 
@@ -376,7 +376,7 @@ describe('PI-18 diagnosisRowAskedOf -- the published note: only a released press
       selection: { items: [] },
       screen: { currentArmModeState: null },
       diagnosisMarkedTaskUids: new Set(marked),
-      delayDiagnosticsReport: report,
+      delayDiagnosisReport: report,
     }) as unknown as InputContext
 
   it('a release on the marker of a task drawn as DG-1 to DG-3 answers that task while the report is open and the row is not marked', () => {

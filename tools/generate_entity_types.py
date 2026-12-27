@@ -1878,7 +1878,7 @@ NOT_STORED_TARGETS = {
     # the default widths of SQ-1 .. SQ-9 of table T-331. S-423 / S-424 / S-426
     # went to NOT_STORED_HELP_SIZES with the rest of table T-335 (CR-621).
     # S-427 still holds no value and S-428 is read by the use case that jumps
-    # (search-jump.ts), so neither is here -- S-428 has its own constant below.
+    # (search-tasks.ts), so neither is here -- S-428 has its own constant below.
     # CR-639: S-475 .. S-481, the default widths of the Delay Diagnosis
     # Report's table columns DT-1 .. DT-7 (RW-9 of table T-346, SV-18 as for
     # the search panel). The window is drawn as the search panel's sibling
@@ -1888,7 +1888,7 @@ NOT_STORED_TARGETS = {
     # Provisional: OPQ-14
     # DFC-1770: S-428, the room SJ-6 of table T-332 leaves between the view's
     # left edge and where a jump lands. One constant per consuming SUBJECT:
-    # the jump is decided by search-jump.ts, which reads it where it stands.
+    # the jump is decided by search-tasks.ts, which reads it where it stands.
     'NOT_STORED_SEARCH_JUMP_INSET': (['S-428'], READ_WHERE_IT_STANDS),
     # CR-728: S-554, how far down the room below the pins SJ-5 of table T-332
     # puts the landed shape's middle. Its own constant, not folded into the
@@ -2004,7 +2004,7 @@ NOT_STORED_TARGETS = {
                                     DRAWN_INTO_THE_EXPORTED_PICTURE),
     # ⭐ CR-561: S-397, the push-out a bottleneck must reach (FR-132), in the
     # one unit that decides what a bottleneck is -- the Schedule unit
-    # delay-diagnostics.ts. It stood there as a hand copy while the generator
+    # delay-diagnosis.ts. It stood there as a hand copy while the generator
     # printed the row only into svg-renderer.ts, which never read it. The
     # decision is the reading unit's own and no picture shows a threshold, so
     # it rides SETTLED_WHERE_IT_STANDS, like S-208.
@@ -2829,7 +2829,7 @@ def names_in(table, row):
 def finding_layers_block():
     """Each aspect row of tables T-310 .. T-312 -> its names, and its layer (DX-3).
 
-    The layer column orders the fixes (1 first). delay-diagnostics.ts held a
+    The layer column orders the fixes (1 first). delay-diagnosis.ts held a
     hand copy of it, which check 69 found once CR-670 generated the same rows
     as the delayReportAspects dictionary keys; a row added to either table now
     reaches the finding without an edit in src/. A retired row has no layer.
@@ -3876,10 +3876,10 @@ TARGETS = [
      + not_stored_block('NOT_STORED_DEADLINE_MARK_SIZES'),
      ['docs/spec/_source/settings.json (table T-206)']),
     # The bottleneck threshold stands in the one unit that decides a
-    # bottleneck, delay-diagnostics.ts (CR-561, FR-132), and so do the
+    # bottleneck, delay-diagnosis.ts (CR-561, FR-132), and so do the
     # layer of each finding (tables T-310 / T-311, DX-3) and the names of
     # the findings and the walls (tables T-310 .. T-312, T-316; CR-919).
-    (os.path.join(MODEL, 'schedule', 'delay-diagnostics.ts'),
+    (os.path.join(MODEL, 'schedule', 'delay-diagnosis.ts'),
      lambda _erd: not_stored_block('NOT_STORED_BOTTLENECK_THRESHOLD') + NEWLINE * 2
      + finding_layers_block(),
      ['docs/spec/_source/settings.json (table T-206)',
@@ -4040,7 +4040,7 @@ TARGETS = [
      lambda _erd: not_stored_block('NOT_STORED_STARTUP_MARGIN_TERMS'),
      ['docs/spec/_source/settings.json (table T-206)']),
     # DFC-1770: the jump's inset stands in the unit that places the jump (SJ-6).
-    (os.path.join(USECASE, 'edit-document', 'search-jump.ts'),
+    (os.path.join(USECASE, 'search-tasks', 'search-tasks.ts'),
      lambda _erd: not_stored_block('NOT_STORED_SEARCH_JUMP_INSET') + NEWLINE * 2
      # CR-728: SJ-5's share of the room below the pins.
      + not_stored_block('NOT_STORED_SEARCH_JUMP_HEIGHT_SHARE'),

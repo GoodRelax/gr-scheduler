@@ -49,7 +49,7 @@ function sectionWord(section: string, field: 'specTableRowId' | 'part', key: str
   return text
 }
 
-export const stateWord = (state: State, language: Language): string => sectionWord('planActualStates', 'specTableRowId', state, language)
+export const stateWord = (state: State, language: Language): string => sectionWord('progressStatuses', 'specTableRowId', state, language)
 export const statusWord = (row: Diagnosed | 'DG-4', language: Language): string =>
   sectionWord('delayReportStatuses', 'specTableRowId', row, language)
 export const taskTypeWord = (part: 'task' | 'milestone', language: Language): string => sectionWord('taskTypes', 'part', part, language)
@@ -269,7 +269,7 @@ const tableReadOf = (view: unknown, what: string): TableRead => {
 
 export const searchRead = (stage: WindowStage): TableRead => tableReadOf(stage.last().searchPanel, 'the Search Window')
 export const reportRead = (stage: WindowStage): TableRead =>
-  tableReadOf((stage.last() as unknown as { delayDiagnosticsReport: unknown }).delayDiagnosticsReport, 'the report window')
+  tableReadOf((stage.last() as unknown as { delayDiagnosisReport: unknown }).delayDiagnosisReport, 'the report window')
 
 export const cellOfColumn = (read: TableRead, uid: number, column: string): string => {
   const row = read.rows.find((one) => one.uid === uid)

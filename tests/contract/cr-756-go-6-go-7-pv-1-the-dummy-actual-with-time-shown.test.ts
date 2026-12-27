@@ -159,7 +159,7 @@ describe(`T-245 GO-8 (beginTaskActual, GA-17): ${GO_8_THE_SAME_DAY}`, () => {
   })
 })
 
-describe(`T-021a PV-1 (cycleTaskPlanActualState): ${PV_1_NOT_ROUNDED}`, () => {
+describe(`T-021a PV-1 (cycleTaskProgressStatus): ${PV_1_NOT_ROUNDED}`, () => {
   it.each([
     { snap: HOUR, last: '2026-04-06T11:30' },
     { snap: HALF_HOUR, last: '2026-04-06T11:30' },

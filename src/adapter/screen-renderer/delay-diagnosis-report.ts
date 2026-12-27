@@ -6,8 +6,8 @@
 import {
   DATE_COLUMNS,
   DELAY_REPORT_STATUSES,
-  delayDiagnosticsReportMarkdown,
-  delayDiagnosticsReportRows,
+  delayDiagnosisReportMarkdown,
+  delayDiagnosisReportRows,
   isSameDay,
   isSearchWordFound,
   minutesPerWorkingDayOf,
@@ -15,7 +15,7 @@ import {
   sideOfTaskColumn,
   blockerRowOf,
   findingReasonRowOf,
-  type DelayDiagnosticsReport,
+  type DelayDiagnosisReport,
   type FindingReason,
   type DelayReportReason,
   type DelayReportRow,
@@ -62,7 +62,7 @@ import {
 export {
   DELAY_FIX_LOG_EXTENSION,
   delayFixBundleOf,
-  delayDiagnosticsReportWithInput,
+  delayDiagnosisReportWithInput,
   delayFixColumnHeadings,
   delayFixLogTsvOf,
   delayFixLogTsvWhole,
@@ -127,14 +127,14 @@ import {
 } from './table-window'
 import { windowPlaceInRange } from './window-box'
 
-const DELAY_DIAGNOSTICS_REPORT = 'Delay Diagnosis Report'
+const DELAY_DIAGNOSIS_REPORT = 'Delay Diagnosis Report'
 
 const EXPORT_ENTRY: IconId = 'IC-140'
 const COPY_ENTRY: IconId = 'IC-108'
 const TEXT_SIZE_ENTRY: IconId = 'IC-127'
 const RE_DIAGNOSE_ENTRY: IconId = 'IC-168'
 
-const HEADING = displayWords.surfaces.find((entry) => entry.name === DELAY_DIAGNOSTICS_REPORT)?.heading
+const HEADING = displayWords.surfaces.find((entry) => entry.name === DELAY_DIAGNOSIS_REPORT)?.heading
 
 export type LanguageWord = { readonly [L in DisplayLanguage]: string }
 
@@ -196,7 +196,7 @@ const REPORT_FILE_WORD = 'delay-diagnostics'
 
 const FILE_NAME_JOIN = '_'
 
-export const DELAY_DIAGNOSTICS_REPORT_EXTENSION = exportFormats.files.find((one) => one.specTableRowId === 'IO-8')?.extension ?? ''
+export const DELAY_DIAGNOSIS_REPORT_EXTENSION = exportFormats.files.find((one) => one.specTableRowId === 'IO-8')?.extension ?? ''
 
 // Why: a filter change reads the columns and their kinds only; no word it would print is shown.
 export const COLUMNS_ONLY_LANGUAGE: DisplayLanguage = 'en'
@@ -226,13 +226,13 @@ const STATUS_GLYPHS: Readonly<Record<DelayReportStatus, MarkGlyph | null>> = {
 
 // Why: held by the shell and never saved (FR-134, FR-155 MUST NOT); the text size is the search panel's (CR-617 decision 3).
 // fixes absent reads as the diagnosis table with nothing picked.
-export interface DelayDiagnosticsReportWindow extends TableWindowState {
+export interface DelayDiagnosisReportWindow extends TableWindowState {
   readonly fixes?: DelayFixWindowValues
   // Why: the row of the marker pressed last (RW-19); each press counts, so the table moves to it once per press.
   readonly markedRow?: { readonly taskUid: number; readonly pressCount: number } | null
 }
 
-export const OPENED_DELAY_DIAGNOSTICS_REPORT: DelayDiagnosticsReportWindow = {
+export const OPENED_DELAY_DIAGNOSIS_REPORT: DelayDiagnosisReportWindow = {
   shown: 'normal',
   panel: emptySearchPanelSession,
   isInFront: true,
@@ -251,7 +251,7 @@ export interface DelayReportLine {
 }
 
 // Why: the fix members are optional, so a view built before FR-155 reads as the diagnosis table alone.
-export interface DelayDiagnosticsReportView extends Omit<SearchPanelView, 'table' | 'rows'>, Partial<DelayFixView> {
+export interface DelayDiagnosisReportView extends Omit<SearchPanelView, 'table' | 'rows'>, Partial<DelayFixView> {
   readonly isInFront: boolean
   readonly toolEntries: readonly CommandItem[]
   readonly summary: readonly DelayReportLine[]
@@ -343,7 +343,7 @@ function quantityWordOf(part: string, times: ShownTimes): QuantityWord {
   return times.isTimeOfDayVisible ? { part: `${part}${WHEN_TIME_SHOWN}`, slot: 'amount' } : { part, slot: 'days' }
 }
 
-type ReportAsHeld = Parameters<typeof delayDiagnosticsReportRows>[0]
+type ReportAsHeld = Parameters<typeof delayDiagnosisReportRows>[0]
 
 // Spec: TX-7, TX-8, IMPS-556
 /** @purity pure */
@@ -664,7 +664,7 @@ function reportFilterReadinessOf(view: TableView, rows: readonly DelayReportRow[
 // Spec: RW-4, RW-6, DX-1, DX-2, DX-7, IMPS-548
 /** @purity pure */
 function summaryOf(
-  report: DelayDiagnosticsReport,
+  report: DelayDiagnosisReport,
   rows: readonly DelayReportRow[],
   language: DisplayLanguage,
   isWindow: boolean,
@@ -693,17 +693,17 @@ function summaryLineOf(summary: readonly DelayReportLine[], language: DisplayLan
 
 // Spec: FR-134, FR-155, T-346, RW-2, RW-11, S-636, IMPS-643
 /** @purity pure */
-export function delayDiagnosticsReportFromWindow(
+export function delayDiagnosisReportFromWindow(
   session: ScreenSession,
-  window: DelayDiagnosticsReportWindow | null,
+  window: DelayDiagnosisReportWindow | null,
   view: TableView,
-  report: DelayDiagnosticsReport | null,
+  report: DelayDiagnosisReport | null,
   schedule: ScheduleData,
   layout: { readonly canvas: ScreenRect; readonly textSizeStep: number },
   fixTables: DelayFixTables = NO_DELAY_FIX_TABLES,
   isTimeOfDayVisible = false,
   viewTimeZone: unknown = null,
-): DelayDiagnosticsReportView | null {
+): DelayDiagnosisReportView | null {
   if (window === null || report === null) return null
   const times = shownTimesOf(report, schedule, isTimeOfDayVisible, viewTimeZone)
   const diagnosis = diagnosisReportViewOf(session, window, view, report, schedule, layout, times)
@@ -721,16 +721,16 @@ export function delayDiagnosticsReportFromWindow(
 /** @purity pure */
 function diagnosisReportViewOf(
   session: ScreenSession,
-  window: DelayDiagnosticsReportWindow,
+  window: DelayDiagnosisReportWindow,
   view: TableView,
-  report: DelayDiagnosticsReport,
+  report: DelayDiagnosisReport,
   schedule: ScheduleData,
   layout: { readonly canvas: ScreenRect; readonly textSizeStep: number },
   times: ShownTimesAndTasks,
-): DelayDiagnosticsReportView {
+): DelayDiagnosisReportView {
   const language = displayLanguageOf(session)
   const isOpen = window.shown !== 'minimized'
-  const reported = delayDiagnosticsReportRows(report, schedule)
+  const reported = delayDiagnosisReportRows(report, schedule)
   const all = isOpen ? reported : []
   const withCells = taskGroupsWithCells(all, language, times)
   const found = shownTaskGroupsFrom({ word: window.panel.word, view }, withCells)
@@ -793,7 +793,7 @@ export function delayReportColumnHeadings(): readonly SearchColumnHeading[] {
 // Why: no window state is read, so the word is the caller's; isAsShown false drops the column filters and the sort.
 /** @purity pure */
 export function delayReportTableRows(
-  report: DelayDiagnosticsReport,
+  report: DelayDiagnosisReport,
   schedule: ScheduleData,
   settings: DocumentSettings,
   look: { readonly word: string; readonly isAsShown: boolean; readonly language: DisplayLanguage },
@@ -801,7 +801,7 @@ export function delayReportTableRows(
   const held = tableViewOf(settings, 'delayDiagnosisReportWindow')
   const view = look.isAsShown ? held : tableWithViewsCleared(held)
   const times = shownTimesOf(report, schedule, settings.isTimeOfDayVisible, settings.viewTimeZone)
-  const withCells = taskGroupsWithCells(delayDiagnosticsReportRows(report, schedule), look.language, times)
+  const withCells = taskGroupsWithCells(delayDiagnosisReportRows(report, schedule), look.language, times)
   const checked = new Set(shownRowKeysOf('delayDiagnosisReportWindow', view))
   return shownTaskGroupsFrom({ word: look.word, view }, withCells).map(/** @purity semi-pure-immutable */ (shown) => {
     const shownText = visibilityLabelOf(checked.has(shown.row.taskUid) ? SHOW_VALUE : HIDE_VALUE, look.language) ?? ''
@@ -816,19 +816,19 @@ export function delayReportTableRows(
 // Spec: RW-19, RW-3, RW-11, SV-7
 // Why: only what hides the pressed task's row comes off; the other filters and the sort stay.
 /** @purity pure */
-export function delayDiagnosticsReportShowingRow(
-  window: DelayDiagnosticsReportWindow,
+export function delayDiagnosisReportShowingRow(
+  window: DelayDiagnosisReportWindow,
   view: TableView,
   taskUid: number,
   rows: {
-    readonly report: DelayDiagnosticsReport
+    readonly report: DelayDiagnosisReport
     readonly schedule: ScheduleData
     readonly language: DisplayLanguage
     readonly isTimeOfDayVisible?: boolean
     readonly viewTimeZone?: unknown
   },
-): { readonly window: DelayDiagnosticsReportWindow; readonly view: TableView } | null {
-  const row = delayDiagnosticsReportRows(rows.report, rows.schedule).find((one) => one.taskUid === taskUid)
+): { readonly window: DelayDiagnosisReportWindow; readonly view: TableView } | null {
+  const row = delayDiagnosisReportRows(rows.report, rows.schedule).find((one) => one.taskUid === taskUid)
   if (row === undefined) return null
   const times = shownTimesIn(rows)
   const shown = { row, cells: cellsOf(row, rows.language, times) }
@@ -856,13 +856,13 @@ function filtersShowing(shown: ShownTaskGroup, view: TableView): TableView {
 // Spec: T-346, SV-7, SV-8, WB-2, WB-3, RW-1, RW-2, RW-11, RW-12, RW-14, IC-153, TV-8, UN-20
 // Why: { window: null } is a close; null is an entry the window does not answer.
 /** @purity pure */
-export function delayDiagnosticsReportAfterEntry(
-  window: DelayDiagnosticsReportWindow,
+export function delayDiagnosisReportAfterEntry(
+  window: DelayDiagnosisReportWindow,
   view: TableView,
   entry: IconId,
   filterColumn: string | null,
   rows: {
-    readonly report: DelayDiagnosticsReport
+    readonly report: DelayDiagnosisReport
     readonly schedule: ScheduleData
     readonly language: DisplayLanguage
     readonly fixTables?: DelayFixTables
@@ -876,7 +876,7 @@ export function delayDiagnosticsReportAfterEntry(
   const words = fixWordsOf(rows.schedule, rows.language, rows.report, times)
   const fixed = delayFixStepAfterEntry(window, view, entry, tables, words) ?? fixTableStepAfterEntry(window, view, entry, filterColumn, { tables, words, listed: listed ?? null })
   if (fixed !== null || delayFixValuesOf(window).table !== 'diagnosis') return fixed
-  const all = delayDiagnosticsReportRows(rows.report, rows.schedule)
+  const all = delayDiagnosisReportRows(rows.report, rows.schedule)
   const word = window.panel.word
   return windowAfterEntry(window, view, entry, filterColumn, {
     readiness: () => reportFilterReadinessOf(view, all),
@@ -886,8 +886,8 @@ export function delayDiagnosticsReportAfterEntry(
 
 // Spec: SV-7, DT-8, TV-2, UN-20, IMPS-655
 /** @purity pure */
-export function delayDiagnosticsReportAfterFilterChange(
-  window: DelayDiagnosticsReportWindow,
+export function delayDiagnosisReportAfterFilterChange(
+  window: DelayDiagnosisReportWindow,
   view: TableView,
   change: SearchFilterChange,
 ): TableView {
@@ -900,7 +900,7 @@ export function delayDiagnosticsReportAfterFilterChange(
 
 // Spec: SV-14, IN-4
 /** @purity pure */
-export function delayDiagnosticsReportWithFilterClosed(window: DelayDiagnosticsReportWindow, view: TableView): DelayDiagnosticsReportWindow | null {
+export function delayDiagnosisReportWithFilterClosed(window: DelayDiagnosisReportWindow, view: TableView): DelayDiagnosisReportWindow | null {
   const table = delayFixValuesOf(window).table
   const shape = table === 'diagnosis' ? reportTableOf(view, () => [], COLUMNS_ONLY_LANGUAGE) : fixWindowTableOf(table, () => [], COLUMNS_ONLY_LANGUAGE)
   const panel = tableWithFilterClosed(window.panel, window.shown, shape)
@@ -909,11 +909,11 @@ export function delayDiagnosticsReportWithFilterClosed(window: DelayDiagnosticsR
 
 // Spec: RW-9, SV-18, GR-28
 /** @purity pure */
-export function delayDiagnosticsReportWithColumnWidth(
-  window: DelayDiagnosticsReportWindow,
+export function delayDiagnosisReportWithColumnWidth(
+  window: DelayDiagnosisReportWindow,
   column: string,
   width: number,
-): DelayDiagnosticsReportWindow {
+): DelayDiagnosisReportWindow {
   return windowWithColumnWidth(window, column, width)
 }
 
@@ -957,10 +957,10 @@ export function filterConditionText(one: ColumnFilter, labelOf: (value: string) 
 
 // Spec: FR-134, FR-155, RW-4, RW-6, IC-108, IC-140, IO-8
 /** @purity pure */
-export function delayDiagnosticsReportMarkdownOf(
-  window: DelayDiagnosticsReportWindow,
+export function delayDiagnosisReportMarkdownOf(
+  window: DelayDiagnosisReportWindow,
   view: TableView,
-  report: DelayDiagnosticsReport,
+  report: DelayDiagnosisReport,
   schedule: ScheduleData,
   language: DisplayLanguage,
   stamp: { readonly documentName: string; readonly madeAt: string },
@@ -968,7 +968,7 @@ export function delayDiagnosticsReportMarkdownOf(
   isTimeOfDayVisible = false,
   viewTimeZone: unknown = null,
 ): string {
-  const all = delayDiagnosticsReportRows(report, schedule)
+  const all = delayDiagnosisReportRows(report, schedule)
   const printed = markdownViewOf(view)
   const look = { word: window.panel.word, view: printed }
   const times = shownTimesOf(report, schedule, isTimeOfDayVisible, viewTimeZone)
@@ -984,13 +984,13 @@ export function delayDiagnosticsReportMarkdownOf(
     summaryLine: summaryLineOf(summaryOf(report, all, language, false), language),
   }
   const fixes = fixMarkdownOf(window, fixTables, fixWordsOf(schedule, language, report, times))
-  return delayDiagnosticsReportMarkdown(rows, { word: window.panel.word, columns }, markdownWordsOf(language), dates, fixes)
+  return delayDiagnosisReportMarkdown(rows, { word: window.panel.word, columns }, markdownWordsOf(language), dates, fixes)
 }
 
 // Spec: RW-7, FN-5
 /** @purity pure */
-export function delayDiagnosticsReportFileNameOf(documentName: string, statusDate: string | null): string {
+export function delayDiagnosisReportFileNameOf(documentName: string, statusDate: string | null): string {
   const body = exportNameBodyOf(documentName)
   const day = dateText(statusDate).replace(/\//g, '-')
-  return [...(body === '' ? [] : [body]), REPORT_FILE_WORD, day].join(FILE_NAME_JOIN) + DELAY_DIAGNOSTICS_REPORT_EXTENSION
+  return [...(body === '' ? [] : [body]), REPORT_FILE_WORD, day].join(FILE_NAME_JOIN) + DELAY_DIAGNOSIS_REPORT_EXTENSION
 }

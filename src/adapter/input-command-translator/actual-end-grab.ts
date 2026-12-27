@@ -7,7 +7,7 @@ import {
   dayOf,
   instantOnSide,
   MINUTES_PER_CALENDAR_DAY,
-  planActualState,
+  progressStatus,
   textOfInstant,
   workingCalendarOf,
   type Task,
@@ -38,7 +38,7 @@ function actualEndPlacement(
   const actualStart = isStartHeld || grab === 'GA-16' ? released.start : heldText
   // Why: GO-5 keeps the last day; the end holds put the released place itself, not a working day (GO-3).
   const lastDay = isStartHeld ? null : released.finish
-  const lastDayColumn = planActualState(task) === 'finished' ? 'actualFinish' : 'stop'
+  const lastDayColumn = progressStatus(task) === 'finished' ? 'actualFinish' : 'stop'
   const moved: Task = lastDay === null
     ? { ...task, actualStart }
     : { ...task, actualStart, [lastDayColumn]: lastDay }

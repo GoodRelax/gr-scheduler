@@ -39,7 +39,7 @@ const WORDS = JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_sour
   readonly hintLines: readonly { readonly specTableRowId: string; readonly text: Said }[]
   readonly delayReportColumns: readonly { readonly specTableRowId: string; readonly text: Said }[]
   readonly delayReportStatuses: readonly { readonly specTableRowId: string; readonly text: Said }[]
-  readonly planActualStates: readonly { readonly specTableRowId: string; readonly text: Said }[]
+  readonly progressStatuses: readonly { readonly specTableRowId: string; readonly text: Said }[]
   readonly properties: readonly { readonly specTableRowId: string; readonly label: Said }[]
   readonly weekdays: readonly { readonly weekday: string; readonly text: Said }[]
 }
@@ -53,7 +53,7 @@ const ACTUAL = wordOf(WORDS.hintLines, 'TL-6')
 const ASSIGNEE = wordOf(WORDS.delayReportColumns, 'DT-2')
 const PERCENT = wordOf(WORDS.delayReportColumns, 'DT-3')
 const DEADLINE = WORDS.properties.find((one) => one.specTableRowId === 'PR-10')?.label.en ?? ''
-const STATUS_WORDS: readonly string[] = [...WORDS.planActualStates, ...WORDS.delayReportStatuses].map((one) => one.text.en)
+const STATUS_WORDS: readonly string[] = [...WORDS.progressStatuses, ...WORDS.delayReportStatuses].map((one) => one.text.en)
 const WEEKDAY_ORDER = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
 
 // Spec: TL-10, TL-11, TX-2

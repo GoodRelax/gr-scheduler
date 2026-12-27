@@ -31,7 +31,7 @@ const inputsAt = (scene: Scene, place: ViewPlace, landedLink: PictureInputs['lan
   taskGroupControlsHeightPx: undefined,
   selection: NOTHING_CHOSEN,
   dualCursor: null,
-  delayDiagnostics: undefined,
+  delayDiagnosis: undefined,
   parentTaskFamilies: null,
   shownTaskUids: scene.shownTaskUids,
   landedLink,

@@ -503,7 +503,7 @@ const SCHEDULE_FILTER_ENTRY = 'IC-143'
 // no table window is out, and then no filter stands either.
 /** @purity pure */
 function tableWindowCanvasOf(view: ScreenView): ScreenRect | undefined {
-  return (view.searchPanel ?? view.delayDiagnosticsReport ?? view.resourceList)?.canvas
+  return (view.searchPanel ?? view.delayDiagnosisReport ?? view.resourceList)?.canvas
 }
 
 // Spec: TV-11, U-32, U-67
@@ -572,7 +572,7 @@ function scheduleFilterBarElements(host: Document, view: ScreenView): readonly H
 function toolWindowKeysOf(view: ScreenView): Readonly<Record<string, string>> {
   return {
     searchPanel: described(view.searchPanel),
-    delayDiagnosticsReport: described(view.delayDiagnosticsReport ?? null),
+    delayDiagnosisReport: described(view.delayDiagnosisReport ?? null),
     resourceList: described(view.resourceList ?? null),
     holidaySettings: described(view.holidaySettings ?? null),
   }
@@ -596,8 +596,8 @@ interface ToolWindowPainter {
 function frontToolWindowOf(view: ScreenView): number | null {
   if (view.holidaySettings?.isInFront === true) return 3
   if (view.resourceList?.isInFront === true) return 1
-  if (view.delayDiagnosticsReport?.isInFront === true) return 2
-  const isOtherOut = (view.delayDiagnosticsReport ?? view.resourceList ?? view.holidaySettings ?? null) !== null
+  if (view.delayDiagnosisReport?.isInFront === true) return 2
+  const isOtherOut = (view.delayDiagnosisReport ?? view.resourceList ?? view.holidaySettings ?? null) !== null
   return isOtherOut && view.searchPanel !== null && view.searchPanel !== undefined ? 0 : null
 }
 
@@ -663,7 +663,7 @@ function screenViewKeysOf(
     notices: described(view.notices),
     confirmation: described(view.confirmation),
     ...toolWindowKeysOf(view),
-    scheduleFilterBar: described([view.scheduleFilterBar ?? null, view.searchPanel?.canvas, view.delayDiagnosticsReport?.canvas, view.resourceList?.canvas]),
+    scheduleFilterBar: described([view.scheduleFilterBar ?? null, view.searchPanel?.canvas, view.delayDiagnosisReport?.canvas, view.resourceList?.canvas]),
     tooltips: described(view.tooltips),
   }
 }
@@ -763,7 +763,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
   function drawTableWindows(view: ScreenView, changed: (name: string) => boolean, drawnKeys: Record<string, string>): void {
     const searchAnchors = (): Map<string, HTMLElement> => anchorsOf('searchPanel')
     drawnKeyedBySurface(searchAnchors, SEARCH_PANEL_SURFACE, (anchors) => searchPanel.draw(view.searchPanel, changed('searchPanel'), anchors))
-    report.draw(view.delayDiagnosticsReport, changed('delayDiagnosticsReport'), () => anchorsOf('delayDiagnosticsReport'))
+    report.draw(view.delayDiagnosisReport, changed('delayDiagnosisReport'), () => anchorsOf('delayDiagnosisReport'))
     resourceList.draw(resourceListDrawnOf(view.resourceList ?? null), changed('resourceList'), () => anchorsOf('resourceList'))
     const isHolidayDrawn = holidaySettings.draw(view.holidaySettings ?? null, changed('holidaySettings'), () => anchorsOf('holidaySettings'))
     if (!isHolidayDrawn) drawnKeys.holidaySettings = lastKeys.holidaySettings ?? ''
