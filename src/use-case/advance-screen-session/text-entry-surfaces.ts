@@ -28,6 +28,9 @@ export type TextEntrySurfaceHandlers = {
   readonly [T in TextEntryEventType]: (values: ScreenValues, event: EventOf<T>) => ScreenStep
 }
 
+// Why: the parts of a screen file that moves no event onto the shared step; the five files read this one value.
+export const NO_TABLE_PARTS = { carried: {}, effects: {}, root: {} } as const
+
 const WATERMARK_UNLOCK_SURFACE = 'U-60'
 
 const RELAY_CONNECTION_SURFACE = 'U-69'
