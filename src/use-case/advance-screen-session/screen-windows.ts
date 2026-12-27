@@ -5,6 +5,7 @@
 // @purity    pure
 
 import type { DelayDiagnosisDisplayState, EventOf, HelpDisplayShownState, ScreenFileTools, ScreenStep, ScreenStepsByEvent, ScreenValues, ScreenValuesEffect, ScreenValuesEvent, ScreenValuesTableParts, SearchPanelDisplayShownState, ToggleableWindowKey } from './screen-values'
+import { NO_TABLE_PARTS } from './text-entry-surfaces'
 import { type TablePartsFor, unchanged } from '../step-by-table/step-by-table'
 
 type WindowShownKind = SearchPanelDisplayShownState['kind'] & HelpDisplayShownState['kind']
@@ -23,16 +24,15 @@ const MAXIMIZE_TOGGLED_TO: { readonly [K in WindowShownKind]: WindowShownKind } 
   maximized: 'normal',
 }
 
-// Why: the events this file moves onto the shared step; screen-values.ts sends only these to stepByTable (empty until the file's PR).
+// Why: the events this file moves onto the shared step (none yet).
 export const SCREEN_WINDOWS_TABLE_EVENTS = [] as const satisfies readonly ScreenValuesEvent['type'][]
 
 export type ScreenWindowsTableEvent = EventOf<(typeof SCREEN_WINDOWS_TABLE_EVENTS)[number]>
 
-// Why: what the table cannot say for those events; the type lists exactly the parts the generated ScreenValuesTableParts needs for them.
-// The parts are built from the tools (guards, shared steps), because this file reads no value of screen-values.ts.
+// Why: built from the tools, because this file reads no value of screen-values.ts.
 /** @purity pure */
 export function screenWindowsPartsOf(_tools: ScreenFileTools): TablePartsFor<ScreenValuesTableParts, ScreenWindowsTableEvent> {
-  return { carried: {}, effects: {}, root: {} }
+  return NO_TABLE_PARTS
 }
 
 /** @purity pure */
@@ -119,5 +119,5 @@ export function screenWindowHandlersOf(tools: ScreenFileTools) {
     holidaySettingsWindowOpened: (values) => windowOpened(values, 'currentHolidaySettingsWindowDisplayState'),
     holidaySettingsWindowMinimizeToggled: (values) => windowDisplayToggled(values, 'currentHolidaySettingsWindowDisplayState', MINIMIZE_TOGGLED_TO),
     holidaySettingsWindowMaximizeToggled: (values) => windowDisplayToggled(values, 'currentHolidaySettingsWindowDisplayState', MAXIMIZE_TOGGLED_TO),
-  } satisfies Partial<ScreenStepsByEvent>
+  } satisfies Partial<Omit<ScreenStepsByEvent, (typeof SCREEN_WINDOWS_TABLE_EVENTS)[number]>>
 }

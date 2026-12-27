@@ -5,6 +5,7 @@
 // @purity    pure
 
 import type { ArmKind, ArmModeArmedState, EventOf, ScreenFileTools, ScreenStep, ScreenStepsByEvent, ScreenValues, ScreenValuesEffect, ScreenValuesEvent, ScreenValuesTableParts } from './screen-values'
+import { NO_TABLE_PARTS } from './text-entry-surfaces'
 import { type TablePartsFor, unchanged } from '../step-by-table/step-by-table'
 
 // Why: the press translation (screen-state-input.ts) carries shapeKind with taskShapeArmed and glyph with
@@ -26,16 +27,15 @@ const ARMED_BY_KIND: {
   parentTaskArmed: () => ({ kind: 'parentTaskArmed' }),
 }
 
-// Why: the events this file moves onto the shared step; screen-values.ts sends only these to stepByTable (empty until the file's PR).
+// Why: the events this file moves onto the shared step (none yet).
 export const SCREEN_ARMING_AND_CURSORS_TABLE_EVENTS = [] as const satisfies readonly ScreenValuesEvent['type'][]
 
 export type ScreenArmingAndCursorsTableEvent = EventOf<(typeof SCREEN_ARMING_AND_CURSORS_TABLE_EVENTS)[number]>
 
-// Why: what the table cannot say for those events; the type lists exactly the parts the generated ScreenValuesTableParts needs for them.
-// The parts are built from the tools (guards, shared steps), because this file reads no value of screen-values.ts.
+// Why: built from the tools, because this file reads no value of screen-values.ts.
 /** @purity pure */
 export function screenArmingAndCursorsPartsOf(_tools: ScreenFileTools): TablePartsFor<ScreenValuesTableParts, ScreenArmingAndCursorsTableEvent> {
-  return { carried: {}, effects: {}, root: {} }
+  return NO_TABLE_PARTS
 }
 
 /** @purity pure */
@@ -148,5 +148,5 @@ export function screenArmingAndCursorHandlersOf(tools: ScreenFileTools) {
     searchJumpLanded: onSearchJumpLanded,
     fileDragEntered: onFileDragEntered,
     fileDragLeft: onFileDragLeft,
-  } satisfies Partial<ScreenStepsByEvent>
+  } satisfies Partial<Omit<ScreenStepsByEvent, (typeof SCREEN_ARMING_AND_CURSORS_TABLE_EVENTS)[number]>>
 }
