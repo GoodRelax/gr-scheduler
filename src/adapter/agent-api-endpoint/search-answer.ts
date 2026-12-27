@@ -37,8 +37,8 @@ export interface SearchRows {
 // Why: the values setTaskProgressStatus takes (JDG-3285): the two suspended states carry their resume date in the name.
 /** @purity pure */
 function progressStatusOf(state: HeldTaskRow['progressStatus']): string {
-  if (state === 'suspendedResumeUnknown') return 'suspendedWithoutResumeDate'
-  return state === 'suspendedResumePlanned' ? 'suspendedWithResumeDate' : state
+  if (state === 'suspendedWithoutResumeDate') return 'suspendedWithoutResumeDate'
+  return state === 'suspendedWithResumeDate' ? 'suspendedWithResumeDate' : state
 }
 
 // Spec: AV-40, T-021, PM-1a, PM-1, PM-2, PM-3, PM-4, JDG-3742, JDG-4398

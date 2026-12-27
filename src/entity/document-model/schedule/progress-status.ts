@@ -9,8 +9,8 @@ import type { Task } from './schedule-entities'
 export type ProgressStatus =
   | 'notStarted'
   | 'finished'
-  | 'suspendedResumeUnknown'
-  | 'suspendedResumePlanned'
+  | 'suspendedWithoutResumeDate'
+  | 'suspendedWithResumeDate'
   | 'inProgress'
 
 // Spec: T-019a, IMPS-390, IMPS-391, IMPS-392, IMPS-565, IMPS-454, IMPS-389
@@ -18,8 +18,8 @@ export type ProgressStatus =
 export function progressStatus(task: Task): ProgressStatus {
   if (task.actualStart === undefined) return 'notStarted'
   if (task.actualFinish !== undefined) return 'finished'
-  if (task.resumeValid === false) return 'suspendedResumeUnknown'
-  if (task.resume !== undefined) return 'suspendedResumePlanned'
+  if (task.resumeValid === false) return 'suspendedWithoutResumeDate'
+  if (task.resume !== undefined) return 'suspendedWithResumeDate'
   return 'inProgress'
 }
 
@@ -38,9 +38,9 @@ export function progressPointDayOf(task: Task, statusDate: CalendarDay,
   switch (progressStatus(task)) {
     case 'finished':
       return null
-    case 'suspendedResumeUnknown':
+    case 'suspendedWithoutResumeDate':
       return null
-    case 'suspendedResumePlanned':
+    case 'suspendedWithResumeDate':
       return before(task.resume)
     case 'notStarted':
       return before(task.start)

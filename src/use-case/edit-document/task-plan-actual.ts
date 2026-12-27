@@ -245,8 +245,8 @@ export function cycleTaskProgressStatus(
         })),
         remembered,
       }
-    case 'suspendedResumeUnknown':
-    case 'suspendedResumePlanned':
+    case 'suspendedWithoutResumeDate':
+    case 'suspendedWithResumeDate':
       return { task: actualCleared(task), remembered: actualTakenOff(task) }
   }
 }

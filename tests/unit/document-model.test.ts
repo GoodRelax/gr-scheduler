@@ -190,12 +190,12 @@ const T019A: readonly {
   {
     row: 'PS-3',
     task: { actualStart: '2026-08-01', resumeValid: false },
-    state: 'suspendedResumeUnknown',
+    state: 'suspendedWithoutResumeDate',
   },
   {
     row: 'PS-4',
     task: { actualStart: '2026-08-01', resumeValid: true, resume: '2026-08-09' },
-    state: 'suspendedResumePlanned',
+    state: 'suspendedWithResumeDate',
   },
   { row: 'PS-5', task: { actualStart: '2026-08-01' }, state: 'inProgress' },
 ]

@@ -21,8 +21,8 @@ export function delayStart(task: Task): { readonly progressStatus: DelayedProgre
       return { progressStatus: 'inProgress', from: task.finish }
     case 'notStarted':
       return { progressStatus: 'notStarted', from: task.start }
-    case 'suspendedResumeUnknown':
-    case 'suspendedResumePlanned':
+    case 'suspendedWithoutResumeDate':
+    case 'suspendedWithResumeDate':
       return { progressStatus: 'suspendedWithResumeDate', from: task.resume }
     case 'finished':
       return null
@@ -52,8 +52,8 @@ export function progressMarkerOf(task: Task, statusDate: CalendarDay | null,
   switch (progressStatus(task)) {
     case 'finished':
       return 'PM-2'
-    case 'suspendedResumeUnknown':
-    case 'suspendedResumePlanned':
+    case 'suspendedWithoutResumeDate':
+    case 'suspendedWithResumeDate':
       return 'PM-3'
     case 'notStarted':
       return 'PM-1a'

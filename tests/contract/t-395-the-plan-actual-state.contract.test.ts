@@ -41,7 +41,7 @@ describe('T-395 -- the five states', () => {
               seen.add(progressStatus(taskWith(fields)))
             }
     expect(seen.size).toBe(STATE_COUNT)
-    expect(progressStatus(taskWith({ actualStart: day(6), stop: day(7), resumeValid: false }))).toBe('suspendedResumeUnknown')
+    expect(progressStatus(taskWith({ actualStart: day(6), stop: day(7), resumeValid: false }))).toBe('suspendedWithoutResumeDate')
     expect([...seen].filter((one) => /cancel|abort|drop/i.test(one))).toEqual([])
   })
 

@@ -76,8 +76,8 @@ const STATES_ASCENDING: readonly SearchTaskState[] = [
   'notStarted',
   'inProgress',
   'finished',
-  'suspendedResumePlanned',
-  'suspendedResumeUnknown',
+  'suspendedWithResumeDate',
+  'suspendedWithoutResumeDate',
 ]
 
 export type TaskType = 'task' | 'milestone'
@@ -303,7 +303,7 @@ const STORED_VALUE_OF_SHOWN: Readonly<Partial<Record<StoredColumn, Readonly<Reco
   progressStatus: {
     'DG-1': 'unreliable', 'DG-2': 'bottleneck', 'DG-3': 'bottleneckPath', 'PM-4': 'delay',
     notStarted: 'notStarted', inProgress: 'inProgress', finished: 'finished',
-    suspendedResumePlanned: 'suspendedWithResumeDate', suspendedResumeUnknown: 'suspendedWithoutResumeDate',
+    suspendedWithResumeDate: 'suspendedWithResumeDate', suspendedWithoutResumeDate: 'suspendedWithoutResumeDate',
   },
   diagnosisStatus: {
     'DG-1': 'unreliable', suspicion: 'suspicion', omission: 'omission', 'DG-2': 'bottleneck', 'DG-3': 'bottleneckPath',

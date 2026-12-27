@@ -58,14 +58,14 @@ const MARKER_OF: Readonly<Record<ProgressStatus, string>> = {
   notStarted: 'PM-1a',
   inProgress: 'PM-1',
   finished: 'PM-2',
-  suspendedResumePlanned: 'PM-3',
-  suspendedResumeUnknown: 'PM-3',
+  suspendedWithResumeDate: 'PM-3',
+  suspendedWithoutResumeDate: 'PM-3',
 }
 const STATE_WORDS: Readonly<Record<string, readonly [ProgressStatus, string]>> = {
   'PS-1': ['notStarted', '未着手'],
   'PS-2': ['finished', '完了'],
-  'PS-3': ['suspendedResumeUnknown', '中断・再開日未定'],
-  'PS-4': ['suspendedResumePlanned', '中断・再開予定あり'],
+  'PS-3': ['suspendedWithoutResumeDate', '中断・再開日未定'],
+  'PS-4': ['suspendedWithResumeDate', '中断・再開予定あり'],
   'PS-5': ['inProgress', '進行中'],
 }
 
@@ -115,8 +115,8 @@ const ROWS: SearchRows = {
     task(1, 'Alpha', ['Ann', 'Bob'], D('2026-04-01'), 'inProgress', [P1, P15]),
     task(2, 'Beta', ['Cid'], D('2026-04-10'), 'notStarted', [P1]),
     task(3, '', [], null, 'finished', [P1, P15]),
-    task(4, 'Gamma', ['Bob'], D('2026-04-20'), 'suspendedResumePlanned', [P2]),
-    task(5, 'Alpha', ['Ann'], D('2026-04-10'), 'suspendedResumeUnknown', [P2]),
+    task(4, 'Gamma', ['Bob'], D('2026-04-20'), 'suspendedWithResumeDate', [P2]),
+    task(5, 'Alpha', ['Ann'], D('2026-04-10'), 'suspendedWithoutResumeDate', [P2]),
     task(6, '', [], D('2026-04-15'), 'notStarted', [P2]),
   ],
   commentBoxRows: [

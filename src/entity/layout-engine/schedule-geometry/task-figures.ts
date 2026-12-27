@@ -480,7 +480,7 @@ function lineBar(kind: ShapeKind, x0: number, x1: number, middle: number,
 /** @purity pure */
 function stoppedWhileSuspended(task: Task, bar: BarGeometry): BarGeometry {
   const state = progressStatus(task)
-  if (bar.form !== 'line' || (state !== 'suspendedResumePlanned' && state !== 'suspendedResumeUnknown')) return bar
+  if (bar.form !== 'line' || (state !== 'suspendedWithResumeDate' && state !== 'suspendedWithoutResumeDate')) return bar
   const end = bar.head?.[0] ?? bar.dots[bar.dots.length - 1]?.at ?? bar.to
   return { ...bar, to: end, head: null, dots: bar.dots.slice(0, -1) }
 }
@@ -875,7 +875,7 @@ export function taskGeometryOf(inputs: GeometryInputs, task: Task, placed: TaskP
   const marker = markerOf(inputs, task, placed)
   const assigneeLabel = outsideLabelBoxOf(inputs, placed)
   const state = progressStatus(task)
-  const suspended = state === 'suspendedResumePlanned' || state === 'suspendedResumeUnknown'
+  const suspended = state === 'suspendedWithResumeDate' || state === 'suspendedWithoutResumeDate'
 
   return {
     taskUid: placed.taskUid,

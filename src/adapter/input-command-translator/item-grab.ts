@@ -336,7 +336,7 @@ function markerPullRow(context: InputContext, press: PointerPress, uid: number):
     const inks = drawn.dummies.map((one) => one.ink.x + one.ink.width)
     return inks.length > 0 && marker.center.x >= Math.max(...inks) ? 'PE-8' : 'PE-10'
   }
-  if (state === 'suspendedResumeUnknown' || state === 'suspendedResumePlanned') return 'PE-10'
+  if (state === 'suspendedWithoutResumeDate' || state === 'suspendedWithResumeDate') return 'PE-10'
   const bar = drawn.actual
   const rightEdge = bar === null ? null : rightEdgeOfBar(bar)
   return rightEdge !== null && marker.center.x >= rightEdge ? 'PE-8' : 'PE-10'

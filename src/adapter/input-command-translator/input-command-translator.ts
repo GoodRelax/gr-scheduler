@@ -641,11 +641,11 @@ export function placementAt(task: Task): PlacedPlanActual | null {
       return null
     case 'inProgress':
       return task.stop === undefined ? null : { progressStatus: 'inProgress', actualStart, stop: task.stop }
-    case 'suspendedResumePlanned':
+    case 'suspendedWithResumeDate':
       return task.stop === undefined || task.resume === undefined
         ? null
         : { progressStatus: 'suspendedWithResumeDate', actualStart, stop: task.stop, resume: task.resume }
-    case 'suspendedResumeUnknown':
+    case 'suspendedWithoutResumeDate':
       return task.stop === undefined ? null : { progressStatus: 'suspendedWithoutResumeDate', actualStart, stop: task.stop }
     case 'finished':
       return task.actualFinish === undefined

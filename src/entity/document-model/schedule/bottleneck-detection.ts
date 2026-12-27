@@ -159,7 +159,7 @@ function remainingMinutesOf(facts: Facts, task: Task, actualStart: number, lengt
 function startedFinishOf(facts: Facts, task: Task, actualStart: number, finish: number, length: number): number {
   const remaining = remainingMinutesOf(facts, task, actualStart, length)
   const projected = facts.walk(facts.statusInstant, remaining)
-  const resume = progressStatus(task) === 'suspendedResumePlanned' ? facts.onSide(task.resume, 'start') : null
+  const resume = progressStatus(task) === 'suspendedWithResumeDate' ? facts.onSide(task.resume, 'start') : null
   const resumed = resume !== null && resume > facts.statusInstant
     ? laterInstant(projected, facts.walk(resume, remaining)) : projected
   return laterInstant(finish, resumed)
