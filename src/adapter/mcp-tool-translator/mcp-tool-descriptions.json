@@ -203,7 +203,7 @@
   },
   {
    "name": "readDrawnTasks",
-   "description": "When a table filters the schedule, drawnTaskUids lists the uids of the tasks the schedule draws now; when no table filters the schedule, the answer leaves drawnTaskUids out.\nfilteringTableWindows always lists the table windows that filter the schedule, and is empty when no table filters the schedule.\nReads only; changes neither the screen nor the document.",
+   "description": "When a table filters the schedule, drawnTaskUids lists the uids of every task the filter lets the schedule draw, including tasks scrolled out of view and tasks on a folded task group; when no table filters the schedule, the answer leaves drawnTaskUids out.\nfilteringTableWindows always lists the table windows that filter the schedule, and is empty when no table filters the schedule.\nReads only; changes neither the screen nor the document.",
    "inputSchema": {
     "type": "object",
     "properties": {}

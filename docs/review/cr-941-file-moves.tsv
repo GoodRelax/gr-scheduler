@@ -1,0 +1,6 @@
+group	old	new	note
+Q1	docs/spec/_assets/fig-sm-openSurfaceStateMachine.svg	docs/spec/_assets/fig-sm-dialogDisplayStateMachine.svg	the figure of the machine (K4); machines:check then asks for a redraw on a PC with draw.io (Integrator)
+Q1	docs/spec/_assets/fig-sm-baseTimeZoneDraftStateMachine.svg	docs/spec/_assets/fig-sm-scheduleDataTimeZoneDraftStateMachine.svg	the figure of the machine (K11); machines:check then asks for a redraw on a PC with draw.io (Integrator)
+Q2	tests/unit/uf-48-write-moment.test.ts	tests/unit/uf-48-write-readiness.test.ts	named after WriteMoment (9)
+Q2	tests/fixtures/field-edit-notices.ts	tests/fixtures/field-edit-phase-changes.ts	named after FieldEditNotice (10), before CR-938
+Q2	tests/fixtures/field-edit-notifications.ts	tests/fixtures/field-edit-phase-changes.ts	the same fixture after CR-938 moved it (10)

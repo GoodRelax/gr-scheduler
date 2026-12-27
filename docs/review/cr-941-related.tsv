@@ -1,0 +1,38 @@
+identifier	decision	new	reason
+ACCEPTED_SERIALS	keep		holds the word serial (a day as a running number) as a part of its own name; the rename is of the function serial of calendar-day.ts alone (K13), and the day serial stays the name of the number
+SpansOfSerial	keep		holds the word serial (a day as a running number) as a part of its own name; the rename is of the function serial of calendar-day.ts alone (K13), and the day serial stays the name of the number
+WEEKDAY_OF_SERIAL_ZERO	keep		holds the word serial (a day as a running number) as a part of its own name; the rename is of the function serial of calendar-day.ts alone (K13), and the day serial stays the name of the number
+acceptedSerialOf	keep		holds the word serial (a day as a running number) as a part of its own name; the rename is of the function serial of calendar-day.ts alone (K13), and the day serial stays the name of the number
+atSerial	keep		holds the word serial (a day as a running number) as a part of its own name; the rename is of the function serial of calendar-day.ts alone (K13), and the day serial stays the name of the number
+dayFromCalendarSerial	keep		holds the word serial (a day as a running number) as a part of its own name; the rename is of the function serial of calendar-day.ts alone (K13), and the day serial stays the name of the number
+dayFromSerial	keep		the inverse of the function (serial to day); the owner renamed only the function serial (K13). The name says what it returns from what
+dayOfSerial	keep		holds the word serial (a day as a running number) as a part of its own name; the rename is of the function serial of calendar-day.ts alone (K13), and the day serial stays the name of the number
+daySerialAt	keep		holds the word serial (a day as a running number) as a part of its own name; the rename is of the function serial of calendar-day.ts alone (K13), and the day serial stays the name of the number
+earlySerial	keep		holds the word serial (a day as a running number) as a part of its own name; the rename is of the function serial of calendar-day.ts alone (K13), and the day serial stays the name of the number
+endSerial	keep		holds the word serial (a day as a running number) as a part of its own name; the rename is of the function serial of calendar-day.ts alone (K13), and the day serial stays the name of the number
+firstSerial	keep		holds the word serial (a day as a running number) as a part of its own name; the rename is of the function serial of calendar-day.ts alone (K13), and the day serial stays the name of the number
+fromSerial	keep		holds the word serial (a day as a running number) as a part of its own name; the rename is of the function serial of calendar-day.ts alone (K13), and the day serial stays the name of the number
+inputDayFromSerial	keep		holds the word serial (a day as a running number) as a part of its own name; the rename is of the function serial of calendar-day.ts alone (K13), and the day serial stays the name of the number
+instantOnSide	keep		the function that reads a stored text on a side; the owner renamed the type InstantOnSide alone (BGQA125 question 2 row 2: the function instantOnSide keeps its name)
+instantOnSideAt	keep		the function that reads a stored text on a side; the owner renamed the type InstantOnSide alone (BGQA125 question 2 row 2: the function instantOnSide keeps its name)
+instantOnSideReader	keep		the function that reads a stored text on a side; the owner renamed the type InstantOnSide alone (BGQA125 question 2 row 2: the function instantOnSide keeps its name)
+instantOnSideType	keep		the glossary key of the type; its label InstantOnSide becomes ReadInstantOnSide and renames[] records the old label
+laidSerial	keep		holds the word serial (a day as a running number) as a part of its own name; the rename is of the function serial of calendar-day.ts alone (K13), and the day serial stays the name of the number
+lastSerial	keep		holds the word serial (a day as a running number) as a part of its own name; the rename is of the function serial of calendar-day.ts alone (K13), and the day serial stays the name of the number
+lastSerialInclusive	keep		holds the word serial (a day as a running number) as a part of its own name; the rename is of the function serial of calendar-day.ts alone (K13), and the day serial stays the name of the number
+lateSerial	keep		holds the word serial (a day as a running number) as a part of its own name; the rename is of the function serial of calendar-day.ts alone (K13), and the day serial stays the name of the number
+nearestWorkingSerial	keep		holds the word serial (a day as a running number) as a part of its own name; the rename is of the function serial of calendar-day.ts alone (K13), and the day serial stays the name of the number
+originSerial	keep		holds the word serial (a day as a running number) as a part of its own name; the rename is of the function serial of calendar-day.ts alone (K13), and the day serial stays the name of the number
+pointerDaySerial	keep		holds the word serial (a day as a running number) as a part of its own name; the rename is of the function serial of calendar-day.ts alone (K13), and the day serial stays the name of the number
+rankZeroSerial	keep		holds the word serial (a day as a running number) as a part of its own name; the rename is of the function serial of calendar-day.ts alone (K13), and the day serial stays the name of the number
+serialAtRank	keep		holds the word serial (a day as a running number) as a part of its own name; the rename is of the function serial of calendar-day.ts alone (K13), and the day serial stays the name of the number
+serialDay	keep		holds the word serial (a day as a running number) as a part of its own name; the rename is of the function serial of calendar-day.ts alone (K13), and the day serial stays the name of the number
+serialFromWorkingDays	keep		holds the word serial (a day as a running number) as a part of its own name; the rename is of the function serial of calendar-day.ts alone (K13), and the day serial stays the name of the number
+serialOf	keep		the day serial of time-axis.ts (the layout layer reads its own), and the alias of the function in schedule-grid.ts (import daySerialOf as serialOf after the apply); a local const in edit-project.ts
+serialOfDay	keep		the day serial of input-command-translator.ts (the input layer reads its own; rvf-61 checks that it agrees)
+serialReachOf	keep		holds the word serial (a day as a running number) as a part of its own name; the rename is of the function serial of calendar-day.ts alone (K13), and the day serial stays the name of the number
+serials	keep		holds the word serial (a day as a running number) as a part of its own name; the rename is of the function serial of calendar-day.ts alone (K13), and the day serial stays the name of the number
+startSerial	keep		holds the word serial (a day as a running number) as a part of its own name; the rename is of the function serial of calendar-day.ts alone (K13), and the day serial stays the name of the number
+taskVisuals	keep		the alpha GRS JSON key (tools/grs-json-converter, the startup template generator, the image prompt generator) and the test that the AI is refused when it asks for it (cr-919); an outer name of the alpha shape
+utcWeekdayIndexOfSerial	keep		holds the word serial (a day as a running number) as a part of its own name; the rename is of the function serial of calendar-day.ts alone (K13), and the day serial stays the name of the number
+viewSerial	keep		holds the word serial (a day as a running number) as a part of its own name; the rename is of the function serial of calendar-day.ts alone (K13), and the day serial stays the name of the number

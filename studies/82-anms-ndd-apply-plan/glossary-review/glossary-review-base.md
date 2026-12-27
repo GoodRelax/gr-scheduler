@@ -340,7 +340,7 @@
 | 303 | `workingSpansReader` | workingSpansReader | workingSpansReader |  | entity の層 | Makes a reader of the working time spans of each day. |
 | 304 | `workingTimeSetOf` | workingTimeSetOf | workingTimeSetOf |  | entity の層 | The set of working times of the working calendar. |
 | 305 | `workingTimesBreach` | workingTimesBreach | workingTimesBreach |  | entity の層 | Checks the working times of a day against the rules and says what is broken, if anything. |
-| 306 | `zoneClockOf` | zoneClockOf | zoneClockOf |  | entity の層 | The clock (the offset) of a time zone key. |
+| 306 | `zoneClockOf` | zoneClockOf | zoneClockOf |  | entity の層 | The clock of a time zone key (ZoneClock): its offset, and two functions that turn an instant into the wall-clock minutes and back. |
 | 307 | `layoutEngine` | LayoutEngine | LayoutEngine |  | entity の層 | The rectangles of the screen parts, the mapping between dates and positions, the placement of the task groups, the points of what is drawn, the level of detail and hit testing; all pure. (src/entity/layout-engine) |
 | 308 | `barGeometry` | BarGeometry | BarGeometry |  | entity の層 | The drawn form of a task bar: an outline, a line or another form, with its points. |
 | 309 | `hit` | Hit | Hit |  | entity の層 | What the pointer hits: the item, the grab area and, for a box, which part. |
