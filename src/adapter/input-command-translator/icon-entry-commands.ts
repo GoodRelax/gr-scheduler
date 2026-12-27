@@ -336,6 +336,35 @@ function resourceListChoiceOfEntry(entry: string, schedule: ScheduleData, listed
   return resources.filter((one) => !referred.has(one.uid)).map((one) => one.uid)
 }
 
+export const NOTICE_REASON_OF_SPENT_ENTRANCE: Readonly<
+  Record<SpentEntranceSituation, NoticeReason>
+> = {
+  noFoldedTaskGroupBelow: 'RS-28',
+  noUnfoldedTaskGroupBelow: 'RS-29',
+  taskGroupIsOpenWithNoHiddenChild: 'RS-30',
+  noFoldedTaskGroupAtAll: 'RS-31',
+  noUnfoldedTaskGroupAtAll: 'RS-32',
+  onlyOneOfPlanAndActualShown: 'RS-33',
+  noTaskChosenToAlignWith: 'RS-34',
+  noTaskGroupToPutTheAnnotationOn: 'RS-44',
+  taskGroupIsAtTheDeepestLevel: 'RS-46',
+  barShapeReleasedWithoutADrag: 'RS-53',
+  milestoneCannotBeAParent: 'RS-69',
+  derivedParentCannotBePicked: 'RS-70',
+  childInBatchWouldFormALoop: 'RS-95',
+}
+
+/** @purity pure */
+export function changeQuestionRaisedBy(
+  action: Extract<InputAction, { readonly kind: 'changeDocument' }>,
+  document: Document,
+): Extract<SessionEvent, { readonly type: 'changeQuestionRaised' }> | null {
+  const deletion = confirmationOwedBy(action.writes.flat(), document, action.question)
+  if (deletion === null) return null
+  const owedAction: FileFlowOwedAction = { kind: 'changeDocument', writes: action.writes, created: action.created ?? null }
+  return { type: 'changeQuestionRaised', question: { manner: CONFIRMATION_MANNER, ...deletion }, owedAction }
+}
+
 // <generated -- do not edit by hand>
 // Single source of truth:
 //   docs/spec/_assets/tbl-glossary.md (table T-109)

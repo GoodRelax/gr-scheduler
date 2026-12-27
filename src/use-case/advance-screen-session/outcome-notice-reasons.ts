@@ -4,4 +4,159 @@
 // @component AdvanceScreenSession, layer UseCase (table T-062)
 // @purity    pure
 
-export {}
+// Spec: IMPS-1134
+// Why: what the FR-023 check refuses is told by the refusing row (table T-220, or a limit row of table T-233).
+export type ImportRefusalRow = Extract<NoticeReason, `IV-${string}` | 'RS-15' | 'RS-78' | 'RS-79' | 'RS-80' | 'RS-81'>
+
+export type StartupNoticeReason =
+  | Extract<NoticeReason, 'RS-15' | 'RS-21' | 'RS-25' | 'RS-26' | 'RS-51' | 'RS-52' | 'RS-63' | 'RS-64' | 'RS-67' | 'RS-112'>
+  | ImportRefusalRow
+
+export const CONFIRMATION_MANNER = 'NT-7'
+
+export type ConfirmationQuestion = FileFlowQuestion['question']
+
+const DISCARD_QUESTION: ConfirmationQuestion = 'QN-5'
+
+const GRS_RESET_QUESTION: ConfirmationQuestion = 'QN-11'
+
+const NOTICE_REASON_OF_WRITE_REFUSAL: Readonly<
+  Record<PlanRefusal['reason'] | ReplacementRefusal['reason'], NoticeReason | null>
+> = {
+  staleStamp: 'RS-6',
+  dragInProgress: 'RS-7',
+  inPlaceEditInProgress: 'RS-8',
+  questionInProgress: 'RS-27',
+  noticeDeliveryInProgress: 'RS-9',
+  refused: 'RS-10',
+  // Why: read from the import's own refusal (OP-20), in reasonOfImportRefusal.
+  importRefused: null,
+  // Why: only the Agent API names a writer on RD-1 / RD-2 (AM-9, AM-10); its refusal goes back to the caller.
+  noStepToMove: null,
+  notOwnStep: null,
+}
+
+interface RefusalSituation {
+  readonly reason: NoticeReason
+  readonly command: string | null
+  readonly rule: string
+  readonly reasonCategory?: Refusal['reasonCategory']
+}
+
+const REFUSAL_SITUATIONS: readonly RefusalSituation[] = [
+  { reason: 'RS-54', command: 'CM-106', rule: 'FR-083' },
+  { reason: 'RS-55', command: null, rule: 'HM-4' },
+  { reason: 'RS-56', command: 'CM-36', rule: 'FR-009', reasonCategory: 'bothEndsAreOneTask' },
+  { reason: 'RS-57', command: null, rule: 'IV-1' },
+  { reason: 'RS-58', command: 'CM-6', rule: 'FR-012' },
+  { reason: 'RS-58', command: 'CM-105', rule: 'FR-012' },
+  { reason: 'RS-58', command: 'CM-111', rule: 'FX-1' },
+  { reason: 'RS-82', command: null, rule: 'IV-2' },
+  { reason: 'RS-83', command: null, rule: 'IV-6' },
+  { reason: 'RS-84', command: null, rule: 'IV-9' },
+  { reason: 'RS-85', command: null, rule: 'IV-11' },
+  { reason: 'RS-86', command: null, rule: 'IV-12' },
+  { reason: 'RS-87', command: null, rule: 'IV-14' },
+  { reason: 'RS-88', command: null, rule: 'IV-21' },
+  { reason: 'RS-97', command: null, rule: 'AV-4', reasonCategory: 'hyperlinkSchemeNotAllowed' },
+]
+
+// Spec: IMPS-338, IMPS-1422, IMPS-1125, IMPS-1130
+/** @purity pure */
+function situationReasonOf(one: Refusal): NoticeReason | null {
+  for (const situation of REFUSAL_SITUATIONS) {
+    if (situation.rule !== one.rule) continue
+    if (situation.command !== null && situation.command !== one.command) continue
+    if (situation.reasonCategory !== undefined && situation.reasonCategory !== one.reasonCategory) {
+      continue
+    }
+    return situation.reason
+  }
+  return null
+}
+
+// Spec: T-233, WS-3, RS-10, RW-17, IMPS-1130
+/** @purity pure */
+export function noticeReasonOfRefusals(refusals: readonly Refusal[]): NoticeReason {
+  const first = refusals.length > 0 ? situationReasonOf(refusals[0] as Refusal) : null
+  return first !== null && refusals.every((one) => situationReasonOf(one) === first) ? first : 'RS-10'
+}
+
+/** @purity pure */
+export function reasonOfWriteRefusal(refusal: PlanRefusal | ReplacementRefusal): NoticeReason | null {
+  if (refusal.step === 'WS-3' && refusal.reason === 'refused') return noticeReasonOfRefusals(refusal.refusals)
+  if (refusal.step === 'WS-3' && refusal.reason === 'importRefused') return reasonOfImportRefusal(refusal.refusal)
+  return NOTICE_REASON_OF_WRITE_REFUSAL[refusal.reason]
+}
+
+type ImportRefusal = Extract<ReplacementRefusal, { readonly reason: 'importRefused' }>['refusal']
+
+const IMPORT_CANCELED_RULE: ImportRefusal['rule'] = 'MG-6'
+
+// Spec: OP-20, MG-6, RS-15, IMPS-1134
+// Why: an import the person chose and GRS refused is told, by its own row or else RS-15; one the person stopped is not.
+/** @purity pure */
+export function reasonOfImportRefusal(refusal: ImportRefusal): NoticeReason | null {
+  if (refusal.rule === IMPORT_CANCELED_RULE) return null
+  return Object.hasOwn(NOTICE_DISPLAY_OF_REASON, refusal.rule) ? (refusal.rule as NoticeReason) : UNLISTED_IMPORT_REFUSAL_ROW
+}
+
+export const RECOUNTED_PERCENT_COMPLETE_REASON: NoticeReason = 'RS-52'
+
+export const HEIGHT_CEILING_REASON: NoticeReason = 'RS-43'
+
+export const PROMPT_COPIED_REASON: NoticeReason = 'RS-65'
+
+export const COPY_REFUSED_REASON: NoticeReason = 'RS-15'
+
+export const PICTURE_COPIED_REASON: NoticeReason = 'RS-68'
+
+export const SEAM_ABSENT_REASON: NoticeReason = 'RS-3'
+
+const NO_WORKING_WEEKDAY_REASON: Extract<NoticeReason, 'RS-21'> = 'RS-21'
+
+export const STACK_SAFETY_CAP_REASON: NoticeReason = 'RS-24'
+
+export const NOTHING_TO_DO_REASON: NoticeReason = 'RS-27'
+
+export const WORKING_TIMES_UNLIKE_DAY_REASON: NoticeReason = 'RS-89'
+
+const UNLISTED_IMPORT_REFUSAL_ROW: ImportRefusalRow = 'RS-15'
+
+// Spec: IMPS-1134, FR-076
+// Why: one notice per refusing row, counted; a rule with no row of its own falls to RS-15.
+/** @purity pure */
+export function noticeCountsOfImportRefusals(
+  refusals: readonly { readonly rule: string }[],
+): ReadonlyMap<ImportRefusalRow, number> {
+  const counts = new Map<ImportRefusalRow, number>()
+  for (const one of refusals) {
+    const row = Object.hasOwn(NOTICE_DISPLAY_OF_REASON, one.rule) ? (one.rule as ImportRefusalRow) : UNLISTED_IMPORT_REFUSAL_ROW
+    counts.set(row, (counts.get(row) ?? 0) + 1)
+  }
+  return counts
+}
+
+// Spec: FR-088, IV-17
+/** @purity pure */
+export function noWorkingWeekdayReason(document: Document): StartupNoticeReason | null {
+  return hasNoWorkingWeekday(document) ? NO_WORKING_WEEKDAY_REASON : null
+}
+
+// Spec: IMPS-986, WP-8
+// Why: asked even with no unsaved edits; the document is named only when it has some.
+/** @purity pure */
+export function grsResetEntryPressedOf(document: Document, session: ScreenSession): SessionEvent {
+  const isUnsaved = session.fileFlow.currentUnsavedEditsState.kind === 'editsUnsaved'
+  const items = isUnsaved ? discardQuestionOf(document).items : []
+  return { type: 'grsResetEntryPressed', question: { manner: CONFIRMATION_MANNER, question: GRS_RESET_QUESTION, items } }
+}
+
+/** @purity pure */
+export function discardQuestionOf(discarded: Document): FileFlowQuestion {
+  return {
+    manner: CONFIRMATION_MANNER,
+    question: DISCARD_QUESTION,
+    items: [{ name: discarded.scheduleData.project?.title ?? null, isShownOnAnotherTaskGroup: false }],
+  }
+}

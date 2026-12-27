@@ -831,3 +831,27 @@ export function clampedSettings(settings: DocumentSettings): ClampResult {
   return { settings: held as DocumentSettings, clamped }
 }
 
+// Spec: OP-6
+/** @purity pure */
+function defaultDocumentSettings(): DocumentSettings {
+  const built: Record<string, unknown> = {}
+  for (const [dotted, value] of Object.entries(SETTINGS_DEFAULTS)) {
+    const path = dotted.split('.')
+    const leaf = path.pop()
+    if (leaf === undefined) continue
+    let foundAt = built
+    for (const step of path) {
+      const standing = foundAt[step]
+      const group =
+        typeof standing === 'object' && standing !== null
+          ? (standing as Record<string, unknown>)
+          : {}
+      foundAt[step] = group
+      foundAt = group
+    }
+    foundAt[leaf] = value
+  }
+  return built as DocumentSettings
+}
+
+const DEFAULT_DOCUMENT_SETTINGS: DocumentSettings = defaultDocumentSettings()

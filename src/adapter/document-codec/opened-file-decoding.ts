@@ -4,4 +4,123 @@
 // @component DocumentCodec, layer Adapter (table T-062)
 // @purity    pure
 
-export {}
+export const NOT_OPENABLE_HTML_REASON: Extract<NoticeReason, 'RS-67'> = 'RS-67'
+
+const NOT_MSPDI_SCHEMA_REASON: Extract<NoticeReason, 'RS-96'> = 'RS-96'
+
+const UNUSABLE_MSPDI_VALUE_REASON: Extract<NoticeReason, 'RS-109'> = 'RS-109'
+
+export type UnusableMspdiValue = NonNullable<Extract<ReturnType<typeof documentFromMspdi>, { readonly ok: false }>['unusableValue']>
+
+type JsonRefusalReason = Extract<ReturnType<typeof documentFromJson>, { readonly ok: false }>['reason']
+
+export interface DecodedIntake {
+  readonly document: Document
+  readonly clampedCount: number
+  readonly recountedCount: number
+  readonly duplicateLeaves: number
+  readonly droppedHyperlinks: number
+  readonly removedLeaderLines: number
+  readonly unlistedNoticeCount: number
+  readonly isNewerFormat: boolean
+  // Spec: RS-114
+  readonly exceptionDaysWithUnreadTimes: Extract<ReturnType<typeof documentFromMspdi>, { readonly ok: true }>['exceptionDaysWithUnreadTimes']
+}
+
+export interface RefusedIntake {
+  readonly refusal: JsonRefusalReason | typeof NOT_OPENABLE_HTML_REASON | typeof NOT_MSPDI_SCHEMA_REASON | typeof UNUSABLE_MSPDI_VALUE_REASON
+  readonly unusableValue?: UnusableMspdiValue
+}
+
+// Spec: FR-382, IMPS-2012
+export interface BrokenIntake {
+  readonly repaired: DecodedIntake
+  readonly unreadColumns: readonly string[]
+  readonly brokenTaskUids: readonly number[]
+}
+
+// Why: a readable MSPDI refused for a row (MR-4) has no row of its own in table T-233, so each fault falls to RS-15.
+export interface UnreadableMspdi {
+  readonly unlistedFaultCount: number
+}
+
+// Spec: IMPS-2109
+/** @purity pure */
+function decodedJsonIntake(read: Extract<ReturnType<typeof documentFromJson>, { readonly ok: true }>): DecodedIntake {
+  const { document, removedLeaderLines } = withLostLeaderLinesRemoved(read.document)
+  return {
+    document,
+    removedLeaderLines,
+    clampedCount: read.clampedCount,
+    recountedCount: read.recountedCount,
+    duplicateLeaves: 0,
+    droppedHyperlinks: 0,
+    unlistedNoticeCount: 0,
+    isNewerFormat: read.formatVersion === 'newerThanKnown',
+    exceptionDaysWithUnreadTimes: [],
+  }
+}
+
+// Spec: OP-12, FR-073, IMPS-1074, IMPS-1075, IMPS-469, IMPS-1071, IMPS-2022, IMPS-2033, IMPS-2108
+/** @purity pure */
+export function decodedDocument(
+  format: ExchangeFormat,
+  text: string,
+  current: Document,
+  known: { readonly greatestKnownVersion: string; readonly containerOrder: readonly string[] },
+): DecodedIntake | RefusedIntake | UnreadableMspdi | BrokenIntake {
+  if (format === 'grsJson' || format === 'singleHtml') {
+    // Trap: omit this argument and OP-7 silently answers notCompared (FR-073).
+    const read =
+      format === 'grsJson'
+        ? documentFromJson(text, known.greatestKnownVersion)
+        : documentFromEmbeddedHtml(text, known.containerOrder, known.greatestKnownVersion)
+    if (!read.ok && read.reason === 'entryCountNotOne') return { refusal: NOT_OPENABLE_HTML_REASON }
+    if (read.ok) return decodedJsonIntake(read)
+    if (read.repair === undefined) return { refusal: read.reason }
+    const { reading, unknownColumns, brokenTaskUids } = read.repair
+    return { repaired: decodedJsonIntake(reading), unreadColumns: unknownColumns, brokenTaskUids }
+  }
+  const read = documentFromMspdi(text, current)
+  if (!read.ok && read.reason === 'notConformingToSchema') return { refusal: NOT_MSPDI_SCHEMA_REASON }
+  if (!read.ok && read.unusableValue !== undefined) return { refusal: UNUSABLE_MSPDI_VALUE_REASON, unusableValue: read.unusableValue }
+  if (!read.ok) return { unlistedFaultCount: read.faults.length }
+  const dropped = withRunningHyperlinksDropped(read.document.scheduleData)
+  return {
+    document: { ...read.document, scheduleData: dropped.scheduleData },
+    droppedHyperlinks: dropped.droppedHyperlinks,
+    removedLeaderLines: 0,
+    clampedCount: 0,
+    // Why: an MSPDI keeps the percent complete it carried (FR-012, FR-021).
+    recountedCount: 0,
+    duplicateLeaves: read.duplicateLeaves,
+    unlistedNoticeCount: read.notices.length,
+    isNewerFormat: false,
+    exceptionDaysWithUnreadTimes: read.exceptionDaysWithUnreadTimes,
+  }
+}
+
+// Spec: IMPS-2033, IV-25, RS-98
+/** @purity pure */
+export function withRunningHyperlinksDropped(scheduleData: ScheduleData): {
+  readonly scheduleData: ScheduleData
+  readonly droppedHyperlinks: number
+} {
+  const breaking = new Set(scheduleViolations(scheduleData, {}, ['IV-25']).map((one) => one.at))
+  let droppedHyperlinks = 0
+  const tasks = (scheduleData.tasks ?? []).map(/** @purity pure */ (task, index) => {
+    if (!breaking.has(`/scheduleData/tasks/${index}/hyperlinkAddress`)) return task
+    droppedHyperlinks += 1
+    const { hyperlinkAddress: _address, hyperlink: _title, ...kept } = task
+    return kept
+  })
+  return droppedHyperlinks === 0 ? { scheduleData, droppedHyperlinks } : { scheduleData: { ...scheduleData, tasks }, droppedHyperlinks }
+}
+
+// Spec: CV-3, BO-2
+/** @purity pure */
+export function startupChoiceAsRead<T extends { readonly document: Document }>(choice: T): T {
+  const document = withCompletedCustomColors(choice.document)
+  if (document === choice.document) return choice
+  return { ...choice, document }
+}

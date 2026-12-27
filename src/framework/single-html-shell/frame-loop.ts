@@ -265,14 +265,6 @@ export interface HandedImport {
 
 export type AgentApiSeams = Omit<AgentApiWiring, 'writerName' | 'schemaVersion'>
 
-// Spec: IMPS-1134
-// Why: what the FR-023 check refuses is told by the refusing row (table T-220, or a limit row of table T-233).
-export type ImportRefusalRow = Extract<NoticeReason, `IV-${string}` | 'RS-15' | 'RS-78' | 'RS-79' | 'RS-80' | 'RS-81'>
-
-export type StartupNoticeReason =
-  | Extract<NoticeReason, 'RS-15' | 'RS-21' | 'RS-25' | 'RS-26' | 'RS-51' | 'RS-52' | 'RS-63' | 'RS-64' | 'RS-67' | 'RS-112'>
-  | ImportRefusalRow
-
 export interface FrameLoop {
   hasUnsavedEdits(): boolean
   holdDocument(call: HeldDocumentCall): void

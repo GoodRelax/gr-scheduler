@@ -387,3 +387,22 @@ const TABLE_T108_ROWS: Readonly<Record<TaskCommandType, string>> = {
   moveTaskToTaskGroup: 'CM-19',
   editTaskStyle: 'CM-106',
 }
+
+// Spec: CD-1, IMPS-936, IMPS-2015
+/** @purity pure */
+export function withTaskSubtreesDropped(
+  hands: SettingsLimitsHands,
+  incoming: Document,
+  droppedSeeds: ReadonlySet<number>,
+): { readonly document: Document; readonly droppedNames: readonly (string | null)[] } {
+  const tasks = listsOf(incoming.scheduleData).tasks
+  const lost = wbsSubtreesOf(tasks, droppedSeeds)
+  const droppedNames = tasks.filter((task) => lost.has(task.uid)).map((task) => task.name ?? null)
+  let document = incoming
+  for (const uid of droppedSeeds) {
+    if (!listsOf(document.scheduleData).tasks.some((one) => one.uid === uid)) continue
+    const result = editDocument(document, { type: 'deleteTask', taskUid: uid }, hands.settingsLimitsOf(null), DEFAULT_TASK_GROUP_NAME)
+    if (result.ok) document = result.document
+  }
+  return { document, droppedNames }
+}
