@@ -19,11 +19,11 @@ import {
   type TableWindowName,
 } from '../edit-document/edit-document'
 import { calendarDraftRefusalsOf, type CalendarDraft, type CalendarDraftRefusal } from './calendar-draft'
-import { screenArmingAndCursorHandlersOf, SCREEN_ARMING_AND_CURSORS_PARTS, SCREEN_ARMING_AND_CURSORS_TABLE_EVENTS, type ScreenArmingAndCursorsTableEvent } from './screen-arming-and-cursors'
-import { screenDisplayHandlersOf, SCREEN_DISPLAY_PARTS, SCREEN_DISPLAY_TABLE_EVENTS, type ScreenDisplayTableEvent } from './screen-display'
-import { screenDraftHandlersOf, SCREEN_DRAFTS_PARTS, SCREEN_DRAFTS_TABLE_EVENTS, type ScreenDraftsTableEvent } from './screen-drafts'
-import { screenSurfaceHandlersOf, SCREEN_SURFACES_PARTS, SCREEN_SURFACES_TABLE_EVENTS, type ScreenSurfacesTableEvent } from './screen-surfaces'
-import { screenWindowHandlersOf, SCREEN_WINDOWS_PARTS, SCREEN_WINDOWS_TABLE_EVENTS, type ScreenWindowsTableEvent } from './screen-windows'
+import { screenArmingAndCursorHandlersOf, screenArmingAndCursorsPartsOf, SCREEN_ARMING_AND_CURSORS_TABLE_EVENTS, type ScreenArmingAndCursorsTableEvent } from './screen-arming-and-cursors'
+import { screenDisplayHandlersOf, screenDisplayPartsOf, SCREEN_DISPLAY_TABLE_EVENTS, type ScreenDisplayTableEvent } from './screen-display'
+import { screenDraftHandlersOf, screenDraftsPartsOf, SCREEN_DRAFTS_TABLE_EVENTS, type ScreenDraftsTableEvent } from './screen-drafts'
+import { screenSurfaceHandlersOf, screenSurfacesPartsOf, SCREEN_SURFACES_TABLE_EVENTS, type ScreenSurfacesTableEvent } from './screen-surfaces'
+import { screenWindowHandlersOf, screenWindowsPartsOf, SCREEN_WINDOWS_TABLE_EVENTS, type ScreenWindowsTableEvent } from './screen-windows'
 import { type EffectBuilders, NO_EFFECTS, regionTable, type RootBranch, type Step, stepByTable, type TablePartsFor, unchanged } from '../step-by-table/step-by-table'
 import { textEntrySurfaceHandlersOf, type TextEntrySurfaceTools } from './text-entry-surfaces'
 
@@ -2004,7 +2004,7 @@ const ARMING_AND_CURSOR_HANDLERS = screenArmingAndCursorHandlersOf(SCREEN_FILE_T
 const DISPLAY_HANDLERS = screenDisplayHandlersOf(SCREEN_FILE_TOOLS)
 
 // Why: a table, not a switch that would cross the size band; the mapped type still refuses a missing event.
-const HANDLERS: ScreenStepsByEvent = {
+const HANDLERS: Omit<ScreenStepsByEvent, TableEvent['type']> = {
   ...WINDOW_HANDLERS,
   ...SURFACE_HANDLERS,
   ...TEXT_ENTRY_SURFACE_HANDLERS,
@@ -2024,10 +2024,18 @@ const TABLE_EVENT_TYPES: ReadonlySet<string> = new Set<string>([
   ...SCREEN_DISPLAY_TABLE_EVENTS,
 ])
 
+const TABLE_PARTS_OF_FILES = [
+  screenWindowsPartsOf(SCREEN_FILE_TOOLS),
+  screenSurfacesPartsOf(SCREEN_FILE_TOOLS),
+  screenDraftsPartsOf(SCREEN_FILE_TOOLS),
+  screenArmingAndCursorsPartsOf(SCREEN_FILE_TOOLS),
+  screenDisplayPartsOf(SCREEN_FILE_TOOLS),
+]
+
 const TABLE_PARTS = {
-  carried: { ...SCREEN_WINDOWS_PARTS.carried, ...SCREEN_SURFACES_PARTS.carried, ...SCREEN_DRAFTS_PARTS.carried, ...SCREEN_ARMING_AND_CURSORS_PARTS.carried, ...SCREEN_DISPLAY_PARTS.carried },
-  effects: { ...SCREEN_WINDOWS_PARTS.effects, ...SCREEN_SURFACES_PARTS.effects, ...SCREEN_DRAFTS_PARTS.effects, ...SCREEN_ARMING_AND_CURSORS_PARTS.effects, ...SCREEN_DISPLAY_PARTS.effects },
-  root: { ...SCREEN_WINDOWS_PARTS.root, ...SCREEN_SURFACES_PARTS.root, ...SCREEN_DRAFTS_PARTS.root, ...SCREEN_ARMING_AND_CURSORS_PARTS.root, ...SCREEN_DISPLAY_PARTS.root },
+  carried: Object.assign({}, ...TABLE_PARTS_OF_FILES.map((parts) => parts.carried)),
+  effects: Object.assign({}, ...TABLE_PARTS_OF_FILES.map((parts) => parts.effects)),
+  root: Object.assign({}, ...TABLE_PARTS_OF_FILES.map((parts) => parts.root)),
 } as TablePartsFor<ScreenValuesTableParts, TableEvent>
 
 /** @purity pure */

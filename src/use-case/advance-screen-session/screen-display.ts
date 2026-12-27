@@ -13,7 +13,11 @@ export const SCREEN_DISPLAY_TABLE_EVENTS = [] as const satisfies readonly Screen
 export type ScreenDisplayTableEvent = EventOf<(typeof SCREEN_DISPLAY_TABLE_EVENTS)[number]>
 
 // Why: what the table cannot say for those events; the type lists exactly the parts the generated ScreenValuesTableParts needs for them.
-export const SCREEN_DISPLAY_PARTS: TablePartsFor<ScreenValuesTableParts, ScreenDisplayTableEvent> = { carried: {}, effects: {}, root: {} }
+// The parts are built from the tools (guards, shared steps), because this file reads no value of screen-values.ts.
+/** @purity pure */
+export function screenDisplayPartsOf(_tools: ScreenFileTools): TablePartsFor<ScreenValuesTableParts, ScreenDisplayTableEvent> {
+  return { carried: {}, effects: {}, root: {} }
+}
 
 /** @purity pure */
 export function screenDisplayHandlersOf(tools: ScreenFileTools) {
