@@ -1332,10 +1332,11 @@ describe('SWS-4 -- make the vertices of what is drawn (FR-094)', () => {
           task({
             uid: 1,
             name: 'm',
-            start: day(5),
+            // Why: a milestone's start and actual start are finish-side date-times (WT-5, CR-940), held at the day's close.
+            start: endOfDay(5),
             finish: endOfDay(5),
             milestone: true,
-            actualStart: day(8),
+            actualStart: endOfDay(8),
             stop: endOfDay(8),
           }),
         ],
@@ -1654,7 +1655,8 @@ const progressDocument = (over: Readonly<Record<string, unknown>> = {}): Drawn =
     ['g1', 'g1', 'g2'],
     [taskStyle(1), taskStyle(2), taskStyle(3)],
     { 'scheduleCanvasElements.isProgressLineVisible': true, ...over },
-    day(10),
+    // Why: the status date is a finish-side date-time (WT-2, CR-940), so day 10 is held at its close.
+    endOfDay(10),
   )
 
 describe('SWS-5 -- put the vertices of the progress line (FR-014)', () => {

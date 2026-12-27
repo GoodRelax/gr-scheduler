@@ -32,9 +32,14 @@ import {
   proposalsOpened,
 } from './cr-759-stage'
 import type { Document } from '../../src/entity/document-model/document/document'
+import { dateTextOf, finishSideDayOf } from '../../src/entity/document-model/schedule/schedule'
 
-const statusDayOf = (document: Document): string | null =>
-  dayOf(document.scheduleData.project?.statusDate)
+// Spec: FR-054, WT-2
+// Why: the status date is a finish-side column, read on the day it ends (CR-940): 2027-05-04T00:00:00 closes 05-03.
+const statusDayOf = (document: Document): string | null => {
+  const day = finishSideDayOf(document.scheduleData.project?.statusDate ?? null)
+  return day === null ? null : dateTextOf(day)
+}
 
 const countIs = (stage: WindowStage, n: number): void => {
   expect(footerOf(stage).textContent).toContain(countText(n))

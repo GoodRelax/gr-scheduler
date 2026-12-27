@@ -136,15 +136,17 @@ const TEMPLATE = JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as { readonly scheduleData: Loose }
 const D = (day: string): string => `${day}T00:00:00`
+// Why: a finish-side column is the instant it ends (FR-054, CR-940); 00:00:00 would close the day before.
+const E = (day: string): string => `${day}T17:00:00`
 
 type State = 'notStarted' | 'inProgress' | 'finished' | 'resumePlanned' | 'resumeUnknown'
 
 const STATE_FIELDS: Readonly<Record<State, Loose>> = {
   notStarted: {},
   inProgress: { actualStart: D('2026-03-30') },
-  finished: { actualStart: D('2026-03-30'), actualFinish: D('2026-04-08') },
-  resumePlanned: { actualStart: D('2026-03-30'), stop: D('2026-04-02'), resume: D('2026-05-01'), resumeValid: true },
-  resumeUnknown: { actualStart: D('2026-03-30'), stop: D('2026-04-02'), resumeValid: false },
+  finished: { actualStart: D('2026-03-30'), actualFinish: E('2026-04-08') },
+  resumePlanned: { actualStart: D('2026-03-30'), stop: E('2026-04-02'), resume: D('2026-05-01'), resumeValid: true },
+  resumeUnknown: { actualStart: D('2026-03-30'), stop: E('2026-04-02'), resumeValid: false },
 }
 
 // Spec: SQ-5

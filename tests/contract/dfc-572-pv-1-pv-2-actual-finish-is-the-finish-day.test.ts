@@ -227,7 +227,8 @@ describe('DFC-572 table T-021a PV-1: not started -> in progress writes the floor
   // Spec: IMPS-409
   it('⚠️ マイルストーンにはこの読みを当てない —— 長さを持たない点なので（`S-130`、表 T-012 の `SH-5`）、実績の終了日は `actualStart` と同じ日である。 -- PV-1 on a milestone', () => {
     const task = pressed(
-      documentWith(taskOf({ name: 'Ship', start: stored(ymd(9)), finish: stored(ymd(9)), milestone: true })),
+      // Why: a milestone's start and finish are finish-side date-times (WT-5, CR-940); 00:00:00 would be the end of the 8th.
+      documentWith(taskOf({ name: 'Ship', start: finishSide(ymd(9)), finish: finishSide(ymd(9)), milestone: true })),
     )
     expect(task.stop, 'PV-1: stop stays empty').toBeUndefined()
     expect(task.actualStart, 'T-350 WT-5: a milestone start side takes the finish time').toBe(finishSide(ymd(9)))

@@ -180,10 +180,11 @@ const aprilDocument = (): Document =>
       task({
         uid: MILESTONE_UID,
         name: 'Beta',
-        start: day(13),
+        // Why: a milestone's start side is its finish side (WT-5, CR-940), so its days are held at the day's close.
+        start: endOfDay(13),
         finish: endOfDay(13),
         milestone: true,
-        actualStart: day(17),
+        actualStart: endOfDay(17),
         stop: endOfDay(17),
         resumeValid: true,
       }),

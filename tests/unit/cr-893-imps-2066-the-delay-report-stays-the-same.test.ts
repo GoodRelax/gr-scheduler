@@ -26,6 +26,8 @@ import {
 // Why: recorded from develop 73e9609b; CR-919 (JDG-3285, JDG-4842) renamed the report, so each record was written again only after
 // the record of 73e9609b, translated name for name, equalled the new one.
 // Trap: never record the reports again to make this green; a report that differs means the code is wrong (CR-893 section 5).
+// Why: CR-940 (MSPDI, the owner's ruling) reads a finish-side 00:00:00 as the day before, so the seeds were recorded again;
+// the records before CR-940 stay, and a test holds that every seed whose digest moved holds such a value.
 interface MeasuringRecords {
   readonly statusDateShiftedByDays: Readonly<Record<string, string>>
   readonly fixRows: { readonly noneChecked: string; readonly everyRowChecked: string }
@@ -34,6 +36,7 @@ interface MeasuringRecords {
 interface DigestRecords {
   readonly measuringDocumentTimesTen: string
   readonly seeds: Readonly<Record<string, string>>
+  readonly seedsBeforeCr940: Readonly<Record<string, string>>
 }
 
 const MEASURING_RECORDS = JSON.parse(readFileSync('tests/fixtures/cr-893-measuring-document-reports.json', 'utf8')) as MeasuringRecords
@@ -52,6 +55,17 @@ const firstDifferenceOf = (made: string, recorded: string): string => {
 }
 
 type FixedDocument = Parameters<typeof proposeDelayFixes>[0]
+
+const AT_MIDNIGHT = /T00:00(:00)?$/
+
+// Spec: WT-2, WT-4, WT-5, FR-054
+// Why: the columns CR-940 reads on the finish side; a milestone's start side is its finish side.
+const holdsFinishSideMidnight = (scheduleData: ScheduleData): boolean => {
+  const isMidnight = (text: string | null | undefined): boolean => typeof text === 'string' && AT_MIDNIGHT.test(text)
+  return isMidnight(scheduleData.project?.statusDate) || (scheduleData.tasks ?? []).some((task) =>
+    [task.finish, task.actualFinish, task.stop, task.deadline, ...(task.milestone === true ? [task.start, task.actualStart, task.resume] : [])]
+      .some(isMidnight))
+}
 
 const everyRowChecked = (rows: ReturnType<typeof proposeDelayFixes>): readonly DelayFixCheck[] =>
   rows.map((row) => ({ key: row.key, checked: true, choice: null, date: null }))
@@ -129,6 +143,14 @@ describe('IMPS-2066 -- the Delay Diagnosis report is the report built without th
       return [String(seed), outcome.startsWith('{"failure"') ? outcome : digestOf(outcome)]
     }))
     expect(made).toEqual(DIGEST_RECORDS.seeds)
+  })
+
+  // Spec: IMPS-766, IMPS-909
+  it('Given the 200 seeded documents When a digest differs from its record before CR-940 Then that document holds a finish-side 00:00:00', () => {
+    const moved = SEEDS.filter((seed) => DIGEST_RECORDS.seeds[String(seed)] !== DIGEST_RECORDS.seedsBeforeCr940[String(seed)])
+    expect(moved.length, 'premise: CR-940 moved some report').toBeGreaterThan(0)
+    expect(moved.filter((seed) => !holdsFinishSideMidnight(seededDocument(seed).scheduleData))).toEqual([])
+    expect(Object.keys(DIGEST_RECORDS.seedsBeforeCr940)).toEqual(Object.keys(DIGEST_RECORDS.seeds))
   })
 
   it('Given the 200 seeded documents When their shapes are read Then every shape CR-893 section 5 names is held by some document, and both kinds of failure are recorded', () => {

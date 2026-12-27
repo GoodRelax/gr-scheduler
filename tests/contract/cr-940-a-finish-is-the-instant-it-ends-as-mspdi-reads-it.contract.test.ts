@@ -490,9 +490,8 @@ function grabPointOnHalf(built: Stage, uid: number, half: 'left' | 'right'): { r
   return hits.reduce((best, one) => ((one.x - mx) ** 2 + (one.y - middleY) ** 2 < (best.x - mx) ** 2 + (best.y - middleY) ** 2 ? one : best))
 }
 
-// Why: the source lines that turn a column into a day by its date text (dayOf) or show its date (dateText).
-// A finish-side column (WT-2, WT-4) and a start-side column of a milestone (WT-5) are read with dayOnSideOf,
-// startSideDayOf or finishSideDayOf; the lines below read a value that is neither, so they may read the date text.
+// Why: the lines that read a day by its date text (dayOf, dateText); a finish-side column (WT-2, WT-4, WT-5) reads its side,
+// so only a value on neither side, as below, may read the date text.
 interface AllowedReader {
   readonly file: string
   readonly line: string

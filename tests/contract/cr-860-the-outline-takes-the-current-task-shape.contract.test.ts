@@ -270,7 +270,10 @@ const expectUnfilledAndStroked = (svg: string, why: string): readonly SvgElement
 // Why: the current Task stands well right of the baseline, so the outline and the bar never overlap.
 const LONG = { start: day(20), finish: day(26) }
 const BASELINE_SPAN: BaselineWish = { start: day(4), finish: day(10) }
-const BASELINE_POINT: BaselineWish = { start: day(6), finish: day(6), milestone: true }
+// Why: a milestone's start is a finish-side date-time (WT-5, CR-940): day(6) at 00:00:00 would be the end of 3/5,
+// so the baseline milestone holds day 6 at its close, as taskOf closes a finish.
+const closedDay = (n: number): string => day(n).replace('T00:00:00', 'T17:00:00')
+const BASELINE_POINT: BaselineWish = { start: closedDay(6), finish: closedDay(6), milestone: true }
 // Why: at zoomX 0.5 a 4-day span is narrow enough that LF-6 / LF-7 take the width side (premises check it).
 const NARROW_ZOOM = { dayWidthPx: 0.5 * DAY_WIDTH_AT_ZOOM_ONE }
 const NARROW_SPAN: BaselineWish = { start: day(4), finish: day(8) }

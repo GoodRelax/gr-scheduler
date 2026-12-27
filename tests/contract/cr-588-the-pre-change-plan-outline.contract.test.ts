@@ -164,9 +164,14 @@ interface Stage {
   readonly svg: (preference?: 'light' | 'dark') => string
 }
 
+// Why: a milestone's start is a finish-side date-time (WT-5, CR-940), where day(n) at 00:00:00 is the end of the day
+// before; the baseline milestone closes it at T17:00:00 as taskOf closes a finish, so a milestone named day(n) stands on day n.
+const startTextOf = (wish: BaselineWish): string | null =>
+  wish.start !== null && wish.milestone === true && wish.start.endsWith('T00:00:00') ? `${wish.start.slice(0, 10)}T17:00:00` : wish.start
+
 const baselineOf = (wish: BaselineWish): unknown => ({
   uid: wish.uid,
-  ...(wish.start === null ? {} : { start: wish.start }),
+  ...(wish.start === null ? {} : { start: startTextOf(wish) }),
   ...(wish.finish === null ? {} : { finish: wish.finish }),
   milestone: wish.milestone ?? false,
 })
