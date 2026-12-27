@@ -488,7 +488,7 @@ XML の要素の名は `#` を含めない（XML 1.0 の `Name` の規則）。
 | WT-5 | マイルストーン（`Task.milestone` ・ `BaselineTask.milestone` が真）の開始の側の列 —— `WT-1` ・ `WT-3` の例外（`Project.startDate` はマイルストーンではない） | 既定の終了時刻 —— 終了の側（`WT-2` ・ `WT-4`）と同じ時刻になり、開始と終了が同じ瞬間になる | `GRS` の選択 —— マイルストーンは、その日の仕事が終わった時に置く。<br>先行の終わる日に置いたマイルストーンが先行の終了（`WT-2`）と同じ時刻になり、時刻で比べても依存の向きに反しない（表 T-310 の `VC-15`）。<br>⭐ MSPDI からインポートした文書に限らず、`GRS` が書くすべての文書で同じである | FR-057 |
 | WT-6 | 丸 1 日の範囲の始まり: `Exception.fromDate`・`HighlightBox.start`・`_assets/tbl-settings.md` の `S-518`（`fitSpanStart`） | `00:00:00` | 公式の例 —— Microsoft Learn の Project XML の `Calendar` の要素の例が `FromDate` を `T00:00:00` と書く（規則としての定めは無い） | FR-057 |
 | WT-7 | 丸 1 日の範囲の終わり: `Exception.toDate`・`HighlightBox.finish`・`_assets/tbl-settings.md` の `S-519`（`fitSpanFinish`） | `23:59:00` | 公式の例 —— 同じ例が `ToDate` を `T23:59:00` と書く | FR-057 |
-| WT-8 | 1 つの日: `_assets/tbl-settings.md` の `S-77`（`scrollDate`） | `00:00:00` | `GRS` の選択 —— 範囲ではなく 1 点なので、範囲の始まり（`WT-6`）と同じにする。<br>⚠️ `CommentBox.anchorDate` は本行に入らない —— 線先の自由点の日時であり、時刻（分まで）が日の列の中の横の位置を持つ（`FR-019`、`05-07-design.md` の 表 T-221 の `LF-15`） | FR-057 |
+| WT-8 | 1 つの日: `_assets/tbl-settings.md` の `S-77`（`scrollDate`） | `00:00:00` | `GRS` の選択 —— 範囲ではなく 1 点なので、範囲の始まり（`WT-6`）と同じにする。<br>⚠️ `LeaderTarget.dateTime` は本行に入らない —— 線先の自由点の日時であり、時刻（分まで）が日の列の中の横の位置を持つ（`FR-019`、`05-07-design.md` の 表 T-221 の `LF-15`） | FR-057 |
 | WT-9 | `Project.creationDate` | 新しく作ったその瞬間の、その場所の時刻（秒まで） | `GRS` の選択 —— 作られた日時（`CreationDate`）を、`GRS` が作るときに書く。<br>インポートした値は `WT-10` | FR-057 |
 | WT-10 | インポートしたまま編集していない値 | 元の字面 | `EX-4` | FR-057 |
 

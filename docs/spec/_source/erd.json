@@ -3943,7 +3943,7 @@
      "origin": "GRS",
      "exchange": "",
      "meaning": {
-      "ja": "線先の自由点のタスクグループ。吸着しているあいだも、吸着した点が描かれた帯のタスクグループを持つ"
+      "ja": "線先の自由点のタスクグループ（freePoint）。type が \"freePoint\" のときだけ書く"
      },
      "schema": {
       "$ref": "#/$defs/Uuid"

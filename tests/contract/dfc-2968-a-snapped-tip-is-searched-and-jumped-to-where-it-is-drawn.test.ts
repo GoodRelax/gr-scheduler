@@ -34,7 +34,7 @@ const FR_019_SHOWN_DATE =
   '`GRS` は、線先が立つ日時を、吸着していれば吸着先のその点の日時（対象を消したときに ① へ書く日時と同じ求め方）、吸着していなければ ① の日時（`AT-113`）とすること。'
 const FR_019_FOLLOWS = '`GRS` は、② の線先を、描くたびに対象の図形から点を求めて描くこと'
 // Spec: T-331, SQ-9
-const SQ_9_SOURCE = '線先が立つ日時（`FR-019`） —— 吸着していれば吸着先のその点の日時、そうでなければ `CommentBox.anchorDate`（`AT-113`）'
+const SQ_9_SOURCE = '線先が立つ日時（`FR-019`） —— 吸着していれば吸着先のその点の日時、そうでなければ `LeaderTarget.dateTime`（`AT-113`）'
 // Spec: T-332, SJ-6
 const SJ_6_DATE = 'コメントボックスは `SQ-9` と同じ線先が立つ日時'
 

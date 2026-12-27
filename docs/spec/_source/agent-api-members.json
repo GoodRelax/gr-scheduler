@@ -405,7 +405,7 @@
       "⭐ 既定では MSPDI の持ち越しの欄（`passthrough` で始まる群と、`grs.passthrough`）を除き、`includesPassthrough` が `true` のときだけ含める —— 持ち越しの欄は、MS Project の交換形式から開いた 256 タスクの見本の文書で 84% を占め（1,383,668 字のうち、除くと 220,379 字）、AI の受け口を超える。",
       "GRS で作った文書では持ち越しの欄の多くが空なので、減り方はずっと小さい。",
       "`taskUids` が空でなければ、タスクに属する 3 つの群（`tasks`・`assignments`・`baselineTasks`）を、`taskUids` が挙げたタスクだけにする。",
-      "タスクグループの一覧だけ（id・名・親・順）を読むには `parts` に `taskGroups` だけを渡す —— タスク・暦・担当は付いてこない（利用者 2026-10-19）"
+      "タスクグループの一覧だけ（id・名・親・順）を読むには `parts` に `taskGroups` だけを渡す —— タスク・カレンダー・担当は付いてこない（利用者 2026-10-19）"
      ],
      "en": [
       "A frozen copy of the document with the three root groups of the document.",
@@ -623,7 +623,7 @@
     "returns": "DrawnTasks",
     "carries": {
      "ja": [
-      "いまスケジュールキャンバスに描いているタスクの `uid` の並び（`01-04-requirements.md` の 表 T-353 の `TV-1` の積 —— 日程抽出している表が 1 つも無ければ `null`）と、日程抽出している表の名（`searchPanel`・`delayDiagnosisReport`・`resourceList`）の並びを返す。",
+      "いまスケジュールキャンバスに描いているタスクの `uid` の並び（`01-04-requirements.md` の 表 T-353 の `TV-1` の積 —— 日程抽出している表が 1 つも無ければ `null`）と、日程抽出している表の名（`searchWindow`・`delayDiagnosisReportWindow`・`resourceListWindow`）の並びを返す。",
       "返すだけで、画面も文書も書かない"
      ],
      "en": [
@@ -1467,7 +1467,7 @@
         "name": "createdUids",
         "type": "readonly number[]",
         "meaning": {
-         "ja": "この書き込みで作ったものの `uid`（タスク・担当・割り当て・暦が分け合う 1 つの数え —— `uidHighWaterMark` が進んだ分）を小さい順に —— 作らなければ空（CR-803）"
+         "ja": "この書き込みで作ったものの `uid`（タスク・担当・割り当て・カレンダーが分け合う 1 つの数え —— `uidHighWaterMark` が進んだ分）を小さい順に —— 作らなければ空（CR-803）"
         }
        }
       ]
@@ -1879,7 +1879,7 @@
      {
       "type": "'noCalendar'",
       "meaning": {
-       "ja": "（文書の欠陥）暦が 1 つも無い"
+       "ja": "（文書の欠陥）カレンダーが 1 つも無い"
       }
      },
      {
