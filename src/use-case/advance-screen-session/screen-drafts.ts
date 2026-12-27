@@ -1,6 +1,6 @@
 // AdvanceScreenSession -- the steps of the four draft machines (base time zone, time shift, whole-schedule shift, calendar).
 //
-// @unit      UF-300   (docs/spec/05-07-design.md, table T-075)
+// @unit      UF-301   (docs/spec/05-07-design.md, table T-075)
 // @component AdvanceScreenSession, layer UseCase (table T-062)
 // @purity    pure
 

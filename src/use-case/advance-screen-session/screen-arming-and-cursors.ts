@@ -1,6 +1,6 @@
 // AdvanceScreenSession -- the steps of the arm machine and the dual cursor machine, with the guide cursor.
 //
-// @unit      UF-301   (docs/spec/05-07-design.md, table T-075)
+// @unit      UF-302   (docs/spec/05-07-design.md, table T-075)
 // @component AdvanceScreenSession, layer UseCase (table T-062)
 // @purity    pure
 

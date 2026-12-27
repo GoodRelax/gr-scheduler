@@ -1,6 +1,6 @@
 // AdvanceScreenSession -- the steps of the display machines (palette, milestone list, full screen, scale message, tooltip, landing mark, drop cue, parent task links) and the preferences.
 //
-// @unit      UF-302   (docs/spec/05-07-design.md, table T-075)
+// @unit      UF-303   (docs/spec/05-07-design.md, table T-075)
 // @component AdvanceScreenSession, layer UseCase (table T-062)
 // @purity    pure
 

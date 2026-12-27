@@ -1,6 +1,6 @@
 // AdvanceScreenSession -- the steps of the open surface, the watermark and the properties panel, with Esc and the surface close.
 //
-// @unit      UF-299   (docs/spec/05-07-design.md, table T-075)
+// @unit      UF-300   (docs/spec/05-07-design.md, table T-075)
 // @component AdvanceScreenSession, layer UseCase (table T-062)
 // @purity    pure
 

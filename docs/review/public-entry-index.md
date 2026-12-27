@@ -3086,6 +3086,15 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `NO_EFFECTS` | file only | const | `src/use-case/advance-screen-session/session-step.ts#NO_EFFECTS` | -- | const NO_EFFECTS: readonly never[] = Object.freeze([]) |
 | `Step` | file only | type | `src/use-case/advance-screen-session/session-step.ts#Step` | -- | type Step<S, E> = { readonly state: S; readonly effects: readonly E[] } |
 | `unchanged` | file only | function | `src/use-case/advance-screen-session/session-step.ts#unchanged` | -- | function unchanged<S, E>(state: S): Step<S, E> |
+| `EffectBuilders` | file only | type | `src/use-case/advance-screen-session/step-by-table.ts#EffectBuilders` | -- | type EffectBuilders<S, Ev extends AnyEvent, Eff extends AnyEffect, Uses extends { readonly [N in Eff['type']]?: Ev['type'] }> = |
+| `GuardTerm` | file only | type | `src/use-case/advance-screen-session/step-by-table.ts#GuardTerm` | -- | type GuardTerm<G extends string> = { readonly name: G; readonly not?: true } \| { readonly in: string } |
+| `regionTable` | file only | function | `src/use-case/advance-screen-session/step-by-table.ts#regionTable` | -- | function regionTable<S, Ev extends AnyEvent, Eff extends AnyEffect, G extends string>( source: RegionTableSource<S, Ev, Eff, G>, ): RegionTable<S, Ev, Eff, G> |
+| `RegionTableSource` | file only | interface | `src/use-case/advance-screen-session/step-by-table.ts#RegionTableSource` | -- | interface RegionTableSource<S, Ev extends AnyEvent, Eff extends AnyEffect, G extends string> |
+| `RootBranch` | file only | interface | `src/use-case/advance-screen-session/step-by-table.ts#RootBranch` | -- | interface RootBranch<G extends string, Eff extends AnyEffect> |
+| `stepByTable` | file only | function | `src/use-case/advance-screen-session/step-by-table.ts#stepByTable` | -- | function stepByTable<S, Ev extends AnyEvent, Eff extends AnyEffect, G extends string>( table: RegionTable<S, Ev, Eff, G>, parts: TableParts<S, Eff>, values: ... |
+| `TableMachine` | file only | interface | `src/use-case/advance-screen-session/step-by-table.ts#TableMachine` | -- | interface TableMachine<EvType extends string, G extends string, Eff extends AnyEffect> |
+| `TableParts` | file only | interface | `src/use-case/advance-screen-session/step-by-table.ts#TableParts` | -- | interface TableParts<S, Eff extends AnyEffect> |
+| `transitionCellOf` | file only | function | `src/use-case/advance-screen-session/step-by-table.ts#transitionCellOf` | -- | function transitionCellOf<EvType extends string, G extends string, Eff extends AnyEffect>( machine: TableMachine<EvType, G, Eff>, leafKey: string, event: EvT... |
 | `TextEntrySurfaceHandlers` | file only | type | `src/use-case/advance-screen-session/text-entry-surfaces.ts#TextEntrySurfaceHandlers` | -- | type TextEntrySurfaceHandlers = |
 | `textEntrySurfaceHandlersOf` | file only | function | `src/use-case/advance-screen-session/text-entry-surfaces.ts#textEntrySurfaceHandlersOf` | -- | function textEntrySurfaceHandlersOf(tools: TextEntrySurfaceTools): TextEntrySurfaceHandlers |
 | `TextEntrySurfaceTools` | file only | interface | `src/use-case/advance-screen-session/text-entry-surfaces.ts#TextEntrySurfaceTools` | -- | interface TextEntrySurfaceTools |
@@ -3264,4 +3273,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の「元に戻す」が戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1428 name(s) leave through a public entry (768 of them published by table T-064), 1561 more are exported by a file and not by its entry.
+Totals: 1428 name(s) leave through a public entry (768 of them published by table T-064), 1570 more are exported by a file and not by its entry.

@@ -12,6 +12,11 @@ import {
   type ScreenSession,
   type SessionEvent,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
+import {
+  stepByTable,
+  transitionCellOf,
+  type TableParts,
+} from '../../src/use-case/advance-screen-session/step-by-table'
 import { assertNever, NO_EFFECTS, unchanged } from '../../src/use-case/advance-screen-session/session-step'
 import { bare, specTable, unbroken } from './spec-table'
 import { readStateMachineView } from './state-machine-manuscript'
@@ -54,7 +59,7 @@ function isAxis(value: unknown): boolean {
 }
 
 describe(`table T-284: ${T284_LEAD}`, () => {
-  it('the lead-in is the manuscript sentence, and the table holds SS-1..SS-6 naming the exports tested here', () => {
+  it('the lead-in is the manuscript sentence, and the table holds SS-1..SS-9 naming the exports tested here', () => {
     expect(DESIGN).toContain(T284_LEAD)
     const names = specTable('T-284').rows.map((r) => `${r.id} ${bare(r.by['名前'] ?? '')}`)
     expect(names).toEqual([
@@ -64,6 +69,9 @@ describe(`table T-284: ${T284_LEAD}`, () => {
       'SS-4 assertNever',
       'SS-5 advanceScreenSession',
       'SS-6 emptyScreenSession',
+      'SS-7 transitionCellOf',
+      'SS-8 stepByTable',
+      'SS-9 TableParts',
     ])
   })
 
@@ -120,6 +128,17 @@ describe(`table T-284: ${T284_LEAD}`, () => {
 
   it('SS-6: emptyScreenSession composes exactly the regions of the manuscript', () => {
     expect(Object.keys(regionsOf(emptyScreenSession)).sort()).toEqual(REGIONS.map((r) => r.region).sort())
+  })
+
+  it('SS-7, SS-8: transitionCellOf and stepByTable are exported functions', () => {
+    expect(typeof transitionCellOf).toBe('function')
+    expect(typeof stepByTable).toBe('function')
+  })
+
+  // Why: SS-9 is a type, so only the type check can see it; this value pins its three tables.
+  it('SS-9: TableParts holds the three hand-written tables', () => {
+    const parts: TableParts<object, { readonly type: string }> = { carried: {}, effects: {}, root: {} }
+    expect(Object.keys(parts).sort()).toEqual(['carried', 'effects', 'root'])
   })
 })
 

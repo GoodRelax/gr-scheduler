@@ -1,10 +1,13 @@
-// File: AdvanceScreenSession: GestureValues: the gesture region of the session and its transitions.
+// File: AdvanceScreenSession: GestureValues: the gesture region; its next state is the cell stepByTable picks in REGION_TABLE.
 // @unit      UF-88   (docs/spec/05-07-design.md, table T-075)
 // @component AdvanceScreenSession, layer UseCase (table T-062)
 // @purity    pure
 // Generated region below the carried-value types: docs/spec/_source/state-machines.json. Do not edit by hand; npm run gen.
+// It holds REGION_TABLE, every cell of table T-289; to change a transition, edit the manuscript, never this file.
+// What the table cannot say is written by hand in GESTURE_PARTS, whose shape GestureValuesTableParts fixes.
 
-import { NO_EFFECTS, unchanged, type Step } from './session-step'
+import type { Step } from './session-step'
+import { regionTable, stepByTable, type EffectBuilders } from './step-by-table'
 
 // Why: the translator's PressRow again; UseCase may not read an Adapter type (table T-061).
 export type GesturePressRow = 'PTD-7' | 'PTD-1' | 'PTD-2' | 'PTD-3' | 'PTD-4' | 'PTD-4a' | 'PTD-5'
@@ -84,12 +87,6 @@ export type GestureValuesGuardName =
   | 'isOnRepeatingEntry'
   | 'isTaskGroupGrabStrip'
 
-const GESTURE_VALUES_INITIAL_CHILDREN: {
-  readonly 'taskGroupGrabStateMachine.grabbed': TaskGroupGrabGrabbedState
-} = {
-  'taskGroupGrabStateMachine.grabbed': { kind: 'grabPressed' },
-}
-
 const pointerPressStateMachine: { readonly initial: PointerPressState } = {
   initial: { kind: 'notPressed' },
 }
@@ -128,85 +125,113 @@ const GESTURE_VALUES_GUARDS = {
   isTaskGroupGrabStrip: (event: Extract<GestureValuesEvent, { readonly type: 'pointerPressed' }>): boolean =>
     event.pressedOn?.kind === 'taskGroupGrabStrip',
 }
+
+const REGION_TABLE = regionTable<GestureValues, GestureValuesEvent, GestureValuesEffect, GestureValuesGuardName>({
+  machines: [
+    {
+      name: 'pointerPressStateMachine',
+      holder: 'currentPointerPressState',
+      states: {
+        notPressed: {},
+        changingDocument: { carries: ['pressRow', 'pressedOn'] },
+        viewingDocument: { carries: ['pressRow', 'pressedOn'] },
+      },
+      cells: {
+        pointerPressed: {
+          notPressed: [
+            { guard: [{ name: 'isDocumentChangingPress' }], to: 'changingDocument' },
+            { guard: [{ name: 'isDocumentChangingPress', not: true }, { name: 'isOnRepeatingEntry' }], to: 'viewingDocument', effect: 'startEntryRepeat' },
+            { guard: [{ name: 'isDocumentChangingPress', not: true }, { name: 'isOnRepeatingEntry', not: true }], to: 'viewingDocument' },
+          ],
+        },
+        pointerReleased: {
+          changingDocument: [
+            { to: 'notPressed' },
+          ],
+          viewingDocument: [
+            { to: 'notPressed' },
+          ],
+        },
+        pressInterrupted: {
+          changingDocument: [
+            { guard: [{ name: 'isOnPaletteBand' }], to: 'notPressed', effect: 'restorePaletteCorner' },
+            { guard: [{ name: 'isOnPaletteBand', not: true }], to: 'notPressed' },
+          ],
+          viewingDocument: [
+            { guard: [{ name: 'isOnPaletteBand' }], to: 'notPressed', effect: 'restorePaletteCorner' },
+            { guard: [{ name: 'isOnPaletteBand', not: true }], to: 'notPressed' },
+          ],
+        },
+        entryRepeatTimeElapsed: {
+          viewingDocument: [
+            { guard: [{ name: 'isHeldOnRepeatingEntry' }], to: 'viewingDocument', effect: 'repeatHeldEntry' },
+          ],
+        },
+      },
+    },
+    {
+      name: 'taskGroupGrabStateMachine',
+      holder: 'currentTaskGroupGrabState',
+      states: {
+        notGrabbed: {},
+        grabbed: { initialChild: 'grabPressed' },
+        'grabbed.grabPressed': {},
+        'grabbed.carrying': {},
+      },
+      cells: {
+        pointerPressed: {
+          notGrabbed: [
+            { guard: [{ name: 'isTaskGroupGrabStrip' }], to: 'grabbed' },
+          ],
+        },
+        pointerReleased: {
+          grabbed: [
+            { to: 'notGrabbed' },
+          ],
+        },
+        pressInterrupted: {
+          grabbed: [
+            { to: 'notGrabbed' },
+          ],
+        },
+        taskGroupGrabTravelPassed: {
+          'grabbed.grabPressed': [
+            { to: 'grabbed.carrying' },
+          ],
+        },
+      },
+    },
+  ],
+  root: {},
+  guards: {
+    isDocumentChangingPress: (_values, event) => GESTURE_VALUES_GUARDS.isDocumentChangingPress(event as Extract<GestureValuesEvent, { readonly type: 'pointerPressed' }>),
+    isHeldOnRepeatingEntry: (values, _event) => GESTURE_VALUES_GUARDS.isHeldOnRepeatingEntry(values),
+    isOnPaletteBand: (values, _event) => GESTURE_VALUES_GUARDS.isOnPaletteBand(values),
+    isOnRepeatingEntry: (_values, event) => GESTURE_VALUES_GUARDS.isOnRepeatingEntry(event as Extract<GestureValuesEvent, { readonly type: 'pointerPressed' }>),
+    isTaskGroupGrabStrip: (_values, event) => GESTURE_VALUES_GUARDS.isTaskGroupGrabStrip(event as Extract<GestureValuesEvent, { readonly type: 'pointerPressed' }>),
+  },
+})
+
+type GestureValuesTableParts = {
+  readonly carried: Record<never, never>
+  readonly effects: EffectBuilders<GestureValues, GestureValuesEvent, GestureValuesEffect, {
+    readonly startEntryRepeat: 'pointerPressed'
+    readonly restorePaletteCorner: 'pressInterrupted'
+    readonly repeatHeldEntry: 'entryRepeatTimeElapsed'
+  }>
+  readonly root: Record<never, never>
+}
 // </generated>
 
 type GestureStep = Step<GestureValues, GestureValuesEffect>
 
-type EventOf<T extends GestureValuesEvent['type']> = Extract<GestureValuesEvent, { readonly type: T }>
-
 export const emptyGestureValues: GestureValues = { ...GESTURE_VALUES_INITIAL_AXES }
 
-// Why: a machine the event leaves alone keeps its reference, and so does the region (SD-3, SF-3).
-/** @purity pure */
-function combined(
-  values: GestureValues,
-  press: PointerPressState,
-  taskGroupGrab: TaskGroupGrabState,
-  effects: readonly GestureValuesEffect[],
-): GestureStep {
-  if (press === values.currentPointerPressState && taskGroupGrab === values.currentTaskGroupGrabState) {
-    return effects.length === 0 ? unchanged(values) : { state: values, effects }
-  }
-  return { state: { ...values, currentPointerPressState: press, currentTaskGroupGrabState: taskGroupGrab }, effects }
-}
+// Why: each effect is its bare name, pointerPressed carries every value the states hold, and the region has no root value.
+const GESTURE_PARTS: GestureValuesTableParts = { carried: {}, effects: {}, root: {} }
 
-/** @purity pure */
-function onPointerPressed(values: GestureValues, event: EventOf<'pointerPressed'>): GestureStep {
-  const { currentPointerPressState: press, currentTaskGroupGrabState: taskGroupGrab } = values
-  const carried = { pressRow: event.pressRow, pressedOn: event.pressedOn }
-  const isChanging = GESTURE_VALUES_GUARDS.isDocumentChangingPress(event)
-  const pressed: PointerPressState =
-    press.kind !== 'notPressed' ? press : { kind: isChanging ? 'changingDocument' : 'viewingDocument', ...carried }
-  const repeats = press.kind === 'notPressed' && !isChanging && GESTURE_VALUES_GUARDS.isOnRepeatingEntry(event)
-  const effects: readonly GestureValuesEffect[] = repeats ? [{ type: 'startEntryRepeat' }] : NO_EFFECTS
-  const isGrabbing = taskGroupGrab.kind === 'notGrabbed' && GESTURE_VALUES_GUARDS.isTaskGroupGrabStrip(event)
-  const child = GESTURE_VALUES_INITIAL_CHILDREN['taskGroupGrabStateMachine.grabbed']
-  const grabbed: TaskGroupGrabState = isGrabbing ? { kind: 'grabbed', child } : taskGroupGrab
-  return combined(values, pressed, grabbed, effects)
-}
-
-// Why: releasing and interrupting end both machines alike (IN-1, IN-1a); only an interruption on
-// the palette band asks for the corner back (FR-053).
-/** @purity pure */
-function ended(values: GestureValues, isInterrupted: boolean): GestureStep {
-  const { currentPointerPressState: press, currentTaskGroupGrabState: taskGroupGrab } = values
-  const restores = isInterrupted && GESTURE_VALUES_GUARDS.isOnPaletteBand(values)
-  const effects: readonly GestureValuesEffect[] = restores ? [{ type: 'restorePaletteCorner' }] : NO_EFFECTS
-  const released = press.kind === 'notPressed' ? press : GESTURE_VALUES_INITIAL_AXES.currentPointerPressState
-  const ungrabbed = taskGroupGrab.kind === 'notGrabbed' ? taskGroupGrab : GESTURE_VALUES_INITIAL_AXES.currentTaskGroupGrabState
-  return combined(values, released, ungrabbed, effects)
-}
-
-// Why: a carried grab finds no cell and keeps its reference until release (HF-15, S-208).
-/** @purity pure */
-function onTaskGroupGrabTravelPassed(values: GestureValues): GestureStep {
-  if (values.currentTaskGroupGrabState.kind !== 'grabbed' || values.currentTaskGroupGrabState.child.kind !== 'grabPressed') return unchanged(values)
-  const carrying: TaskGroupGrabState = { kind: 'grabbed', child: { kind: 'carrying' } }
-  return combined(values, values.currentPointerPressState, carrying, NO_EFFECTS)
-}
-
-// Why: a tick that arrives after the press ended finds no cell, so the shell need not ask again.
-/** @purity pure */
-function onEntryRepeatTimeElapsed(values: GestureValues): GestureStep {
-  const press = values.currentPointerPressState
-  if (press.kind !== 'viewingDocument' || !GESTURE_VALUES_GUARDS.isHeldOnRepeatingEntry(values)) return unchanged(values)
-  return { state: values, effects: [{ type: 'repeatHeldEntry' }] }
-}
-
-const HANDLERS: {
-  readonly [T in GestureValuesEvent['type']]: (values: GestureValues, event: EventOf<T>) => GestureStep
-} = {
-  pointerPressed: onPointerPressed,
-  pointerReleased: (values) => ended(values, false),
-  pressInterrupted: (values) => ended(values, true),
-  taskGroupGrabTravelPassed: onTaskGroupGrabTravelPassed,
-  entryRepeatTimeElapsed: onEntryRepeatTimeElapsed,
-}
-
-// Spec: SF-2, SF-8, T-289
+// Spec: SF-2, SF-8, SF-12, T-289
 /** @purity pure */
 export function stepGestureValues(values: GestureValues, event: GestureValuesEvent): GestureStep {
-  const handler = HANDLERS[event.type] as (values: GestureValues, event: GestureValuesEvent) => GestureStep
-  return handler(values, event)
+  return stepByTable(REGION_TABLE, GESTURE_PARTS, values, event)
 }
-
