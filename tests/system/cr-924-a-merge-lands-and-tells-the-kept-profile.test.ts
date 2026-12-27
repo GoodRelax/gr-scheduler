@@ -13,6 +13,7 @@ const WORDS = JSON.parse(readFileSync(join(process.cwd(), 'src', 'adapter', 'scr
 const RS_115 = WORDS.reasons.find((one) => one.specTableRowId === 'RS-115')?.text ?? { ja: '', en: '' }
 
 const REVIEW = '[data-role="Difference Review"]'
+const OPEN_AS = '[data-role="Open As Dialog"]'
 const IMPORT_REPORT = '[data-role="Import Report"]'
 
 // Why: the Japan plan and the US plan share the start day; the US one has its own name, creation, time zone and day width.
@@ -33,16 +34,21 @@ const CASES = [
 ] as const
 
 /** @purity non-pure */
-async function mergedUs(page: Page): Promise<string> {
-  await launch(page)
-  await enableAgentApi(page)
-  await openByDrop(page, 'japan.json', JAPAN)
-  await openThroughIc1(page, 'us.json', US, 'IC-72')
+async function treatedAllAsSame(page: Page): Promise<string> {
   if (await page.locator(REVIEW).count()) {
     await page.click(icon('IC-95', REVIEW))
     await settle(page)
   }
   return page.locator(IMPORT_REPORT).innerText()
+}
+
+/** @purity non-pure */
+async function mergedUs(page: Page): Promise<string> {
+  await launch(page)
+  await enableAgentApi(page)
+  await openByDrop(page, 'japan.json', JAPAN)
+  await openThroughIc1(page, 'us.json', US, 'IC-72')
+  return treatedAllAsSame(page)
 }
 
 for (const { locale, said } of CASES) {
@@ -71,3 +77,27 @@ for (const { locale, said } of CASES) {
     })
   })
 }
+
+test.describe('CR-924 S-7 in ja-JP: a document the AI hands over merges when the person chooses the merge (AM-8, OP-20)', () => {
+  test.use({ viewport: VIEWPORT, locale: 'ja-JP' })
+  test.setTimeout(120_000)
+
+  test('importDocument answers pendingQuestion, IC-72 and IC-95 land the merge with RS-115, and readDocument shows task UID 3', async ({ page }) => {
+    await launch(page)
+    await enableAgentApi(page)
+    await openByDrop(page, 'japan.json', JAPAN)
+    await page.evaluate((text) => {
+      ;(window as any).cr924Asked = (window as any).grSchedulerAgentApi.importDocument({ text })
+    }, US)
+    await page.waitForSelector(OPEN_AS)
+    await page.click(icon('IC-72', OPEN_AS))
+    await settle(page)
+    const report = await treatedAllAsSame(page)
+    expect(report.replace(/\s+/g, ' '), 'RS-115 in the Import Report').toContain(RS_115.ja.replace('{items}', 'プロジェクト名'))
+    const answer = (await page.evaluate(() => (window as any).cr924Asked)) as { isAccepted: boolean; pendingQuestion?: string }
+    expect(answer, 'the AI is told only that the person is asked').toEqual(expect.objectContaining({ isAccepted: true, pendingQuestion: 'U-61' }))
+    await dismissImportReport(page)
+    const merged = await readDocument(page)
+    expect((merged.scheduleData['tasks'] as { uid: number }[]).map((one) => one.uid), 'readDocument shows task UID 3').toContain(3)
+  })
+})

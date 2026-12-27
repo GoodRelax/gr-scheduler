@@ -795,7 +795,6 @@ export async function openDocumentIntoHold(
     return replaced
   }
   // Spec: MG-4, MG-12
-  // Why: only the task matching is asked; the profile and documentSettings of the open document are kept unasked.
   let mergeAnswers: MergeChoices | null = null
   const asked =
     choice === 'merge' ? importDocument({ ...importing, choice, current: hands.readHeld().document }) : null

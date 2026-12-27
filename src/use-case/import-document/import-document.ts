@@ -154,10 +154,9 @@ const PROFILE_COLUMNS: readonly { readonly row: string; readonly key: keyof Proj
   { row: 'PF-4', key: 'company', isTold: true },
   { row: 'PF-5', key: 'manager', isTold: true },
   { row: 'PF-6', key: 'author', isTold: true },
-  // Why: MG-4 keeps PF-7 without telling it, as it keeps PF-9 (BGQA113, CR-924 review).
   { row: 'PF-7', key: 'revision', isTold: false },
   { row: 'PF-8', key: 'startDate', isTold: true },
-  // Why: MG-4 tells no PF-9: two documents made apart almost always differ there, and nobody can edit it (IMPS-2010).
+  // Why: MG-4 tells neither PF-7 nor PF-9; documents made apart almost always differ there (BGQA113, IMPS-2010).
   { row: 'PF-9', key: 'creationDate', isTold: false },
 ]
 
@@ -235,9 +234,21 @@ function assignmentKey(taskUid: number | undefined, resourceUid: number | undefi
 // Spec: MG-5
 // Why: the pass-through is compared too, because FR-021's round trip makes it content.
 /** @purity pure */
-function calendarContentKey(calendar: Calendar): string {
+export function calendarContentKey(calendar: Calendar): string {
   const { uid: _uid, ...content } = calendar
   return canonicalText(content)
+}
+
+// Spec: MG-4, IV-2
+// Why: the ids of the incoming annotations a merge drops, as what they point at holds no place (RS-112 and RS-113 skip them).
+/** @purity pure */
+export function annotationIdsDroppedByMerge(current: ScheduleData, incoming: ScheduleData): ReadonlySet<string> {
+  const mine = mergeListsOf(current)
+  const theirs = mergeListsOf(incoming)
+  const tally: MergeTally = { highWater: 0, dropped: [] }
+  const context = { index: currentIndexOf(mine), mergedUidOf: new Map(theirs.tasks.map((task) => [task.uid, task.uid])) }
+  mergedAnnotations(mine, theirs, new Set(mergedTaskGroups(mine, theirs).map((group) => group.id)), context, tally)
+  return new Set(tally.dropped.map((one) => one.owner))
 }
 
 // Spec: OP-6
@@ -487,6 +498,13 @@ function resolvedMapping(
 
 const START_DATE_KEY: keyof Project = 'startDate'
 
+// Spec: MG-4, IMPS-2010
+// Why: an empty text holds no value, as clearing the field on the profile surface removes the column.
+/** @purity pure */
+function heldValue<T>(value: T | undefined): T | undefined {
+  return value === '' ? undefined : value
+}
+
 const DAY_LENGTH = 'YYYY-MM-DD'.length
 
 // Spec: MG-4, T-224, MG-15, IMPS-2010
@@ -496,8 +514,8 @@ function keptProfileRowsOf(current: Project, incoming: Project, incomingStartDat
   const rows: string[] = []
   for (const column of PROFILE_COLUMNS) {
     if (!column.isTold) continue
-    const mine = current[column.key]
-    const theirs = column.key === START_DATE_KEY ? (incomingStartDateAsWritten ?? incoming.startDate) : incoming[column.key]
+    const mine = heldValue(current[column.key])
+    const theirs = heldValue(column.key === START_DATE_KEY ? (incomingStartDateAsWritten ?? incoming.startDate) : incoming[column.key])
     if (mine === undefined || theirs === undefined) continue
     const isDiffering =
       column.key === START_DATE_KEY
@@ -1040,7 +1058,7 @@ function withoutEmptyLists(data: ScheduleData): ScheduleData {
 function mergedProject(current: Project, incoming: Project): Project {
   const held: Record<string, unknown> = { ...current }
   for (const column of PROFILE_COLUMNS) {
-    const value = current[column.key] ?? incoming[column.key]
+    const value = heldValue(current[column.key]) ?? heldValue(incoming[column.key]) ?? current[column.key]
     if (value === undefined) delete held[column.key]
     else held[column.key] = value
   }

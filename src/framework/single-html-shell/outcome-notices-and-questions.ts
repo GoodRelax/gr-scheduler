@@ -78,7 +78,7 @@ const NOTICE_REASON_OF_WRITE_REFUSAL: Readonly<
   questionInProgress: 'RS-27',
   noticeDeliveryInProgress: 'RS-9',
   refused: 'RS-10',
-  // Why: read from the import's own refusal (MG-16), in reasonOfImportRefusal.
+  // Why: read from the import's own refusal (OP-20), in reasonOfImportRefusal.
   importRefused: null,
   // Why: only the Agent API names a writer on RD-1 / RD-2 (AM-9, AM-10); its refusal goes back to the caller.
   noStepToMove: null,
@@ -142,8 +142,8 @@ type ImportRefusal = Extract<ReplacementRefusal, { readonly reason: 'importRefus
 
 const IMPORT_CANCELED_RULE: ImportRefusal['rule'] = 'MG-6'
 
-// Spec: MG-16, MG-6, RS-15, IMPS-1134
-// Why: an import the person chose that does not land is told, by its own row or else RS-15; one the person stopped is not.
+// Spec: OP-20, MG-6, RS-15, IMPS-1134
+// Why: an import the person chose and GRS refused is told, by its own row or else RS-15; one the person stopped is not.
 /** @purity pure */
 export function reasonOfImportRefusal(refusal: ImportRefusal): NoticeReason | null {
   if (refusal.rule === IMPORT_CANCELED_RULE) return null

@@ -43,7 +43,7 @@ export function convertedAsLanding(
   const isIntoCurrent = landing.choice !== 'replace'
   const zone = isIntoCurrent ? scheduleDataZoneKeyOf(landing.current.scheduleData) : incomingZone
   const fromZone = isIntoCurrent && landing.format === 'mspdi' ? zone : incomingZone
-  const done = withDateTimesConverted(incoming, zone, zoneClockOf(fromZone).offsetMinutes, landingPlacesOf(landing.current.scheduleData, incoming.scheduleData, landing.choice))
+  const done = withDateTimesConverted(incoming, zone, zoneClockOf(fromZone).offsetMinutes, landingPlacesOf(landing.current.scheduleData, landing.choice))
   if (done.told !== null) {
     telling.insertValues(OFFSET_DATES_CONVERTED_REASON, done.told)
     telling.raiseNotice(OFFSET_DATES_CONVERTED_REASON, done.count)

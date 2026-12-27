@@ -248,7 +248,7 @@ describe('X-12 T-224 / ST-6: what the profile and the member hold', () => {
     expect(specTable('T-224').rows.map((one) => one.id)).toEqual(['PF-1', 'PF-2', 'PF-3', 'PF-4', 'PF-5', 'PF-6', 'PF-7', 'PF-8', 'PF-9'])
   })
 
-  // Why: CR-924 (MG-4, provisional on OPQ-25) stopped asking: the merge lands, keeps the current values and tells PF rows only.
+  // Why: CR-924 (MG-4, BGQA113) stopped asking: the merge lands, keeps the current values and tells PF rows only.
   it('MG-4 / T-224: a merge whose profiles differ lands and tells only PF rows the table holds, never PF-9', () => {
     const current = asDocument({ tasks: [taskRow(1)], project: { creationDate: CREATED } })
     const incoming = asDocument({ tasks: [taskRow(1)], project: { creationDate: '2026-02-02T10:00:00', name: 'Other' } })

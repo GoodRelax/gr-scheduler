@@ -25,10 +25,11 @@ import { mspdiTask, mspdiText } from '../unit/cr-646-stage'
 const SCHEMA_VERSION = (JSON.parse(TEMPLATE_TEXT) as { grsJsonVersion: string }).grsJsonVersion
 
 const MG_4_KEEP = '`GRS` は、今の文書が値を持つ項目を、今の文書の値のまま保つこと。'
-const MG_4_FILL = '今の文書が値を持たず、入る文書が値を持つ項目に、`GRS` は、入る文書の値を入れること。'
-const MG_4_NO_PF_9 = '`GRS` は、`PF-9`（作成）の違いを告げないこと'
+const MG_4_FILL = '今の文書が値を持たず、入る文書が値を持つ項目に、`GRS` は、入る文書の値を入れること'
+const MG_4_NO_PF_9 = '`GRS` は、`PF-7`（改訂）と `PF-9`（作成）の違いを告げないこと'
 const MG_4_PF_8 = '`PF-8`（プロジェクト開始）を、それぞれの文書が書いた値の日付（`MG-15` で換算する前の字の日付）で比べること'
-const MG_12_KEEP = '`GRS` は、今の文書の文書設定（`documentSettings`）を保ち、入る文書の `documentSettings` を使わないこと（仮: OPQ-25）。'
+const MG_4_EMPTY = '`GRS` は、空の字を、値を持たないとみなすこと'
+const MG_12_KEEP = '`GRS` は、今の文書の文書設定（`documentSettings`）を保ち、入る文書の `documentSettings` を使わないこと（BGQA113 の問 1）。'
 const MG_12_SILENT = '`GRS` は、文書設定の違いを人に問わず、告げないこと'
 
 const RS_115 = reasonWords('RS-115').text
@@ -102,7 +103,7 @@ const projectOf = (built: ShellStage): Project => built.loop.document().schedule
 const uidsOf = (built: ShellStage): readonly number[] => (built.loop.document().scheduleData.tasks ?? []).map((one) => one.uid).sort((a, b) => a - b)
 
 describe('CR-924 -- the manuscript these cases are driven by', () => {
-  it.each([MG_4_KEEP, MG_4_FILL, MG_4_NO_PF_9, MG_4_PF_8, MG_12_KEEP, MG_12_SILENT])('the requirements still say: %s', (clause) => {
+  it.each([MG_4_KEEP, MG_4_FILL, MG_4_EMPTY, MG_4_NO_PF_9, MG_4_PF_8, MG_12_KEEP, MG_12_SILENT])('the requirements still say: %s', (clause) => {
     expect(REQUIREMENTS).toContain(clause)
   })
 })
@@ -165,6 +166,23 @@ describe(`MG-4 -- ${MG_4_KEEP}`, () => {
     expect(built.loop.document().scheduleData.tasks?.some((one) => one.name === 'M31'), 'the MSPDI task entered').toBe(true)
     expect(projectOf(built).name).toBe('東京移転')
     expect(told).toMatch(new RegExp(`取り込んだ文書と値が違っていた [^\\n]*プロジェクト名`))
+  })
+
+  it('S-11 a re-import of vendor.xml tells the moved start date and not the revision 9 it was saved as', async () => {
+    const built = await shellStage({ document: documentIn('+09:00', { ...JAPAN_PROFILE, name: 'Side times', revision: 7, startDate: '2027-01-04T08:00:00' }, JAPAN_TASKS) })
+    const xml = mspdiText({ projectLeaves: '<Revision>9</Revision>', tasks: mspdiTask(31, '2027-01-11T09:00:00', '2027-01-11T17:00:00') })
+      .replace('<StartDate>2026-04-06T08:00:00</StartDate>', '<StartDate>2027-01-11T08:00:00</StartDate>')
+    const told = await merged(built, 'vendor.xml', new TextEncoder().encode(xml))
+    expect([projectOf(built).revision, projectOf(built).startDate]).toEqual([7, '2027-01-04T08:00:00'])
+    expect(told).toContain(kept('プロジェクト開始'))
+    expect(told).not.toMatch(/取り込んだ文書と値が違っていた [^\n]*改訂/)
+  })
+
+  it(`${MG_4_EMPTY}: an empty current subject takes Phase 2 and is not told`, async () => {
+    const built = await shellStage({ document: documentIn('+09:00', { ...JAPAN_PROFILE, subject: '' }, JAPAN_TASKS) })
+    const told = await merged(built, 'us.json', jsonBytes(us({ subject: 'Phase 2' })))
+    expect(projectOf(built).subject).toBe('Phase 2')
+    expect(told).not.toContain(RS_115.ja.split('{items}')[0])
   })
 
   it('Undo takes the merge back in one step, the incoming subject with it', async () => {

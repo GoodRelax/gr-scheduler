@@ -6,7 +6,7 @@ import type { DatePlace } from '../../src/adapter/screen-renderer/screen-rendere
 import type { Document } from '../../src/entity/document-model/document/document'
 import { blankTaskStyle, type ScheduleData, type Task } from '../../src/entity/document-model/schedule/schedule'
 import { landingPlacesOf, withDateTimesConverted } from '../../src/framework/single-html-shell/document-intake'
-import { HERE_TASK_GROUP, OPEN_CHOOSER, closeImportReport, jsonBytes, oneTaskGroupDocument, shellStage, type ShellStage } from './cr-610-file-flow-stage'
+import { HERE_TASK_GROUP, OPEN_CHOOSER, closeImportReport, jsonBytes, oneTaskGroupDocument, partName, shellStage, type ShellStage } from './cr-610-file-flow-stage'
 
 const COMMENT = 'c9240000-0000-4000-8000-000000000001'
 const OTHER_COMMENT = 'c9240000-0000-4000-8000-000000000002'
@@ -34,7 +34,10 @@ const japan = (commentBoxes: readonly Record<string, unknown>[] = []): Document 
   documentIn('+09:00', { startDate: '2027-01-04T00:00:00', creationDate: '2026-12-01T10:00:00' }, JAPAN_TASKS, commentBoxes)
 
 /** @purity pure */
+// Why: RS-112 and RS-113 are lines of the Import Report (U-62), not notices; only the open U-62 is read.
 function toldTexts(built: ShellStage): string {
+  const modal = built.last().openModal as { readonly surface?: string } | null
+  if (modal?.surface !== partName('U-62')) return ''
   const lines: string[] = []
   const walk = (value: unknown): void => {
     if (value === null || typeof value !== 'object') return
@@ -42,7 +45,7 @@ function toldTexts(built: ShellStage): string {
     if (Array.isArray(row['reportLines'])) for (const line of row['reportLines'] as { text: string }[]) lines.push(line.text)
     for (const inner of Object.values(row)) walk(inner)
   }
-  walk(built.last())
+  walk(modal)
   return lines.join('\n')
 }
 
@@ -60,18 +63,28 @@ const RS_112 = (count: number): string => `時差か小数秒の付いた日時 
 const RS_113 = '取り込んだ文書の時刻を'
 
 describe('RS-112 and RS-113 on a merge: what the open document keeps is not counted', () => {
-  it('the US start date and creation with an offset are kept as Japan wrote them, so RS-112 counts only the task start', async () => {
+  it('S-12 the US start date with an offset is kept as Japan wrote it, so RS-112 counts 1 and names the start of task 3', async () => {
     const built = await shellStage({ document: japan() })
-    const file = documentIn('+09:00', { startDate: '2027-01-04T00:00:00-08:00', creationDate: '2026-12-20T08:00:00-08:00' }, [
-      { uid: 11, name: 'Probe', start: '2027-01-12T09:00:00+05:30', finish: '2027-01-12T17:00:00' },
+    const file = documentIn('+09:00', { startDate: '2027-01-04T00:00:00-08:00' }, [
+      { uid: 3, name: 'Launch', start: '2027-03-02T09:00:00-08:00', finish: '2027-03-03T17:00:00' },
     ])
     const told = await merged(built, file)
-    expect(built.loop.document().scheduleData.project?.creationDate).toBe('2026-12-01T10:00:00')
+    expect(built.loop.document().scheduleData.project?.startDate).toBe('2027-01-04T00:00:00')
     expect(told).toContain(RS_112(1))
-    expect(told, 'the example is the task start, not the kept project date').toContain('2027-01-12T09:00:00+05:30')
+    expect(told, 'the example is the task start, not the kept project date').toContain('2027-03-02T09:00:00-08:00')
   })
 
-  it('a US document whose only zone-converted values are the kept project dates tells no RS-113', async () => {
+  it('S-13 a US document with no task, whose zone-converted values are the kept project dates and statusDate, tells no RS-113', async () => {
+    const built = await shellStage({ document: japan() })
+    const file = documentIn('-08:00', { startDate: '2027-01-04T00:00:00', creationDate: '2026-12-01T10:00:00', statusDate: '2027-02-01T17:00:00' }, [])
+    const { tasks: _tasks, ...scheduleData } = file.scheduleData
+    const told = await merged(built, { ...file, scheduleData } as Document)
+    const project = built.loop.document().scheduleData.project
+    expect([project?.startDate, project?.creationDate, project?.statusDate]).toEqual(['2027-01-04T00:00:00', '2026-12-01T10:00:00', japan().scheduleData.project?.statusDate])
+    expect(told).not.toContain(RS_113)
+  })
+
+  it('a US document whose only zone-converted values are the kept project dates tells no RS-113, the task values all carrying offsets', async () => {
     const built = await shellStage({ document: japan() })
     const file = documentIn('-08:00', { startDate: '2027-01-04T00:00:00', creationDate: '2026-12-20T08:00:00' }, [
       { uid: 11, name: 'Probe', start: '2027-01-12T09:00:00+05:30', finish: '2027-01-12T17:00:00+05:30' },
@@ -91,12 +104,21 @@ describe('RS-112 and RS-113 on a merge: what the open document keeps is not coun
 })
 
 describe('RS-112 and RS-113 on an overlay: only the start and finish of a task the document holds enter', () => {
-  it('a baseline file whose offset values sit on a task the document lacks tells neither RS-112 nor RS-113', async () => {
+  it('S-14 a baseline file whose tasks match no UID of the document leaves the overlay empty and tells neither RS-112 nor RS-113', async () => {
     const built = await shellStage({ document: japan() })
     const file = documentIn('-08:00', {}, [{ uid: 99, name: 'Elsewhere', start: '2027-01-12T09:00:00+05:30', finish: '2027-01-12T17:00:00' }])
     const told = await merged(built, file, 'IC-73')
+    expect(built.loop.document().scheduleData.baselineTasks ?? []).toEqual([])
     expect(told).not.toContain('時差か小数秒の付いた日時')
     expect(told).not.toContain(RS_113)
+  })
+
+  it('S-15 a baseline file whose task 1 starts 2027-01-12T09:00:00 at UTC-08:00 overlays it from 2027-01-13T02:00:00 and tells RS-113', async () => {
+    const built = await shellStage({ document: japan() })
+    const file = documentIn('-08:00', {}, [{ uid: 1, name: 'Fix', start: '2027-01-12T09:00:00', finish: '2027-01-12T17:00:00' }])
+    const told = await merged(built, file, 'IC-73')
+    expect(built.loop.document().scheduleData.baselineTasks?.find((one) => one.uid === 1)?.start).toBe('2027-01-13T02:00:00')
+    expect(told, 'RS-113 is a line of the Import Report (U-62)').toContain('取り込んだ文書の時刻を、UTC-08:00 から、開いている文書のタイムゾーン（UTC+09:00）の時刻に直しました')
   })
 })
 
@@ -117,12 +139,32 @@ describe('landingPlacesOf: the places each choice takes in', () => {
     ['an overlay takes no actual start', 'baseline', place({ column: 'actualStart' }), false],
     ['an overlay takes no task the document lacks', 'baseline', place({ uid: 99 }), false],
   ] as const)('%s', (_name, choice, where, isEntering) => {
-    expect(landingPlacesOf(current, incoming, choice)(where)).toBe(isEntering)
+    expect(landingPlacesOf(current, choice)(where, incoming)).toBe(isEntering)
   })
 
-  it('a merge into a document with no start date takes the incoming one', () => {
+  it('a merge into a document with no start date, or an empty one, takes the incoming one', () => {
     const { startDate: _start, ...project } = current.project ?? {}
-    expect(landingPlacesOf({ ...current, project }, incoming, 'merge')(place({ entity: 'project', column: 'startDate', at: '/scheduleData/project/startDate' }))).toBe(true)
+    const startDate = place({ entity: 'project', column: 'startDate', at: '/scheduleData/project/startDate' })
+    expect(landingPlacesOf({ ...current, project }, 'merge')(startDate, incoming)).toBe(true)
+    expect(landingPlacesOf({ ...current, project: { ...project, startDate: '' } }, 'merge')(startDate, incoming)).toBe(true)
+  })
+
+  it('MG-4: a merge takes no comment box it drops, as the task its leader points at is in neither document (IV-2)', () => {
+    const lost = { ...commentBox('cccccccc-0000-4000-8000-000000000404', '2027-01-12T10:00:00'), leaderTarget: { type: 'task', taskUid: 404, dateTime: '2027-01-12T10:00:00' } }
+    const dropping = { ...incoming, commentBoxes: [lost] } as unknown as ScheduleData
+    const box = place({ entity: 'commentBox', at: '/scheduleData/commentBoxes/0/leaderTarget/dateTime', column: 'dateTime' })
+    expect(landingPlacesOf(current, 'merge')(box, dropping)).toBe(false)
+    expect(landingPlacesOf(current, 'replace')(box, dropping), 'a replacement takes the file as it is').toBe(true)
+  })
+
+  it('MG-5: a merge takes no exception day of a calendar whose content the document already holds, and takes one of new content', () => {
+    const calendar = { uid: 7, name: 'Plant', exceptions: [{ fromDate: '2027-01-11', toDate: '2027-01-11' }] }
+    const held = { ...current, calendars: [...(current.calendars ?? []), { ...calendar, uid: 8 }] } as unknown as ScheduleData
+    const day = place({ entity: 'exceptionDay', uid: null, column: 'fromDate', at: '/scheduleData/calendars/0/exceptions/0/fromDate' })
+    const same = { ...incoming, calendars: [calendar] } as unknown as ScheduleData
+    const other = { ...incoming, calendars: [{ ...calendar, exceptions: [{ fromDate: '2027-01-12', toDate: '2027-01-12' }] }] } as unknown as ScheduleData
+    expect(landingPlacesOf(held, 'merge')(day, same)).toBe(false)
+    expect(landingPlacesOf(held, 'merge')(day, other)).toBe(true)
   })
 
   it('withDateTimesConverted with no filter counts every converted value, as an opened file does', () => {

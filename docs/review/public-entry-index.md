@@ -852,6 +852,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | name | reach | kind | declared in | T-064 | what it is for / its declaration |
 | --- | --- | --- | --- | --- | --- |
 | `AddedAsDifferent` | entry | interface | `src/use-case/import-document/import-document.ts#AddedAsDifferent` | -- | interface AddedAsDifferent |
+| `annotationIdsDroppedByMerge` | entry | function | `src/use-case/import-document/import-document.ts#annotationIdsDroppedByMerge` | -- | function annotationIdsDroppedByMerge(current: ScheduleData, incoming: ScheduleData): ReadonlySet<string> |
+| `calendarContentKey` | entry | function | `src/use-case/import-document/import-document.ts#calendarContentKey` | -- | function calendarContentKey(calendar: Calendar): string |
 | `DroppedReference` | entry | interface | `src/use-case/import-document/import-document.ts#DroppedReference` | -- | interface DroppedReference |
 | `importDocument` | entry | function | `src/use-case/import-document/import-document.ts#importDocument` | PI-10 | 合流の選択肢は 表 T-032a |
 | `ImportFormat` | entry | type | `src/use-case/import-document/import-document.ts#ImportFormat` | -- | type ImportFormat = 'grsJson' \| 'mspdi' |
@@ -1541,12 +1543,13 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `decodedDocument` | file only | function | `src/framework/single-html-shell/document-intake.ts#decodedDocument` | -- | function decodedDocument( format: ExchangeFormat, text: string, current: Document, known: { readonly greatestKnownVersion: string; readonly containerOrder: r... |
 | `DecodedIntake` | file only | interface | `src/framework/single-html-shell/document-intake.ts#DecodedIntake` | -- | interface DecodedIntake |
 | `LandingChoice` | file only | type | `src/framework/single-html-shell/document-intake.ts#LandingChoice` | -- | type LandingChoice = 'replace' \| 'merge' \| 'baseline' |
-| `landingPlacesOf` | file only | function | `src/framework/single-html-shell/document-intake.ts#landingPlacesOf` | -- | function landingPlacesOf(current: ScheduleData, incoming: ScheduleData, choice: LandingChoice): (place: DatePlace) => boolean |
+| `LandingPlaces` | file only | type | `src/framework/single-html-shell/document-intake.ts#LandingPlaces` | -- | type LandingPlaces = (place: DatePlace, converted: ScheduleData) => boolean |
+| `landingPlacesOf` | file only | function | `src/framework/single-html-shell/document-intake.ts#landingPlacesOf` | -- | function landingPlacesOf(current: ScheduleData, choice: LandingChoice): LandingPlaces |
 | `NOT_OPENABLE_HTML_REASON` | file only | const | `src/framework/single-html-shell/document-intake.ts#NOT_OPENABLE_HTML_REASON` | -- | const NOT_OPENABLE_HTML_REASON: Extract<NoticeReason, 'RS-67'> = 'RS-67' |
 | `RefusedIntake` | file only | interface | `src/framework/single-html-shell/document-intake.ts#RefusedIntake` | -- | interface RefusedIntake |
 | `startupChoiceAsRead` | file only | function | `src/framework/single-html-shell/document-intake.ts#startupChoiceAsRead` | -- | function startupChoiceAsRead<T extends { readonly document: Document }>(choice: T): T |
 | `UnreadableMspdi` | file only | interface | `src/framework/single-html-shell/document-intake.ts#UnreadableMspdi` | -- | interface UnreadableMspdi |
-| `withDateTimesConverted` | file only | function | `src/framework/single-html-shell/document-intake.ts#withDateTimesConverted` | -- | function withDateTimesConverted( incoming: Document, toZone: string, fromMinutes: number, isLanding: (place: DatePlace) => boolean = isEveryPlaceLanding, |
+| `withDateTimesConverted` | file only | function | `src/framework/single-html-shell/document-intake.ts#withDateTimesConverted` | -- | function withDateTimesConverted( incoming: Document, toZone: string, fromMinutes: number, isLanding: LandingPlaces = isEveryPlaceLanding, |
 | `withRunningHyperlinksDropped` | file only | function | `src/framework/single-html-shell/document-intake.ts#withRunningHyperlinksDropped` | -- | function withRunningHyperlinksDropped(scheduleData: ScheduleData): |
 | `withTaskSubtreesDropped` | file only | function | `src/framework/single-html-shell/document-intake.ts#withTaskSubtreesDropped` | -- | function withTaskSubtreesDropped( hands: SettingsLimitsHands, incoming: Document, droppedSeeds: ReadonlySet<number>, ): { readonly document: Document; readon... |
 | `withUnusableDatesDropped` | file only | function | `src/framework/single-html-shell/document-intake.ts#withUnusableDatesDropped` | -- | function withUnusableDatesDropped( hands: SettingsLimitsHands, incoming: Document, verdict: ReturnType<typeof validateImportedDocument>, ): { readonly docume... |
@@ -2936,4 +2939,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の「元に戻す」が戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1318 name(s) leave through a public entry (687 of them published by table T-064), 1343 more are exported by a file and not by its entry.
+Totals: 1320 name(s) leave through a public entry (687 of them published by table T-064), 1344 more are exported by a file and not by its entry.
