@@ -208,6 +208,13 @@ EFFECT_ARGUMENT_FIELDS = {
     'raiseFlowSurface': 'surfaceName',
 }
 
+# Why: a hand-written union of an effect's fixed arguments restates the
+# manuscript (check 69), so the generator prints it from the arguments the
+# region's cells give; only the payload type named here is printed (CR-928 F1).
+EFFECT_ARGUMENT_UNIONS = {
+    ('fileFlow', 'raiseFlowSurface'): 'FileFlowSurfaceName',
+}
+
 
 def hand_written_of(path):
     """The unit's code without its generated region, comments and strings:
@@ -384,6 +391,20 @@ class Printer(object):
         lines = ['export type %sGuardName =' % self.stem]
         lines += ['  | %s' % quoted(n) for n in names]
         return lines + ['']
+
+    def argument_unions(self):
+        lines = []
+        for (region, effect), name in sorted(EFFECT_ARGUMENT_UNIONS.items()):
+            if region != self.region.name:
+                continue
+            values = sorted(set(a for e, a, _event in self.runs() if e == effect and a))
+            if not values:
+                raise SystemExit('generate_state_machine_types: region %s gives %s no fixed argument, '
+                                 'so %s would be empty' % (region, effect, name))
+            lines += ['export type %s =' % name]
+            lines += ['  | %s' % quoted(v) for v in values]
+            lines += ['']
+        return lines
 
     def transition_type(self):
         return [
@@ -752,6 +773,7 @@ class Printer(object):
         lines += self.events()
         lines += self.effect_names()
         lines += self.guard_names()
+        lines += self.argument_unions()
         # JDG-139: the table and its row type only where something reads it.
         mode = TRANSITIONS_READ.get(self.region.raw['unit'])
         if mode:

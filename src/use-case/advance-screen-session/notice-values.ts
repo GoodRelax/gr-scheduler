@@ -764,27 +764,6 @@ export const NOTICE_WORDS_ROW_OF_REASON: Readonly<Record<NoticeReason, NoticeRea
   'IV-24': 'IV-24',
   'IV-25': 'IV-25',
 }
-
-// Spec: T-234, FR-076
-export const QUESTION_DISPLAY_OF_ROW: Readonly<Record<QuestionRow, 'ask' | 'askOnlyWithUnsavedEdits'>> = {
-  'QN-1': 'ask',
-  'QN-2': 'ask',
-  'QN-3': 'ask',
-  'QN-4': 'ask',
-  'QN-5': 'askOnlyWithUnsavedEdits',
-  'QN-9': 'ask',
-  'QN-10': 'ask',
-  'QN-11': 'ask',
-  'QN-12': 'ask',
-  'QN-14': 'ask',
-  'QN-15': 'ask',
-  'QN-16': 'ask',
-  'QN-17': 'ask',
-  'QN-18': 'ask',
-  'QN-19': 'ask',
-  'QN-20': 'ask',
-  'QN-8': 'ask',
-}
 // </generated>
 
 type NoticeStep = Step<NoticeValues, NoticeValuesEffect>
