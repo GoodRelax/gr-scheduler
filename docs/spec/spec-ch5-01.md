@@ -170,7 +170,7 @@ graph RL
 | CP-63 | `UseCase` | `SearchTasks` | `UC-021` の UseCase。<br>飛ぶ先のタスクグループと祖先を展開し、表示を寄せる書き込みを、表 T-332 に従って作る | 表 T-064 の `PI-63` | `UC-021` / 表 T-332 / `FR-151` | UC-021, FR-151 |
 | CP-64 | `UseCase` | `ImportScheduleFromImage` | `UC-022` の UseCase。<br>スケジュールの画像から `GRS JSON` を作らせるプロンプトの文と、添えるスキーマのファイルを組む | 表 T-064 の `PI-64` | `UC-022` / `FR-068` | UC-022, FR-068 |
 | CP-65 | `UseCase` | `WriteBackToWbsMaster` | `UC-023` の UseCase。<br>作業量の値を持つ文書を見分ける | 表 T-064 の `PI-65` | `UC-023` / 表 T-033 の `EX-3` | UC-023, FR-057 |
-| CP-66 | `UseCase` | `FoldTaskGroups` | `UC-024` の UseCase。<br>タスクグループの木の状態の書き込みを作る | 表 T-064 の `PI-66` | `UC-024` / 表 T-328 | UC-024, FR-004, FR-018 |
+| CP-66 | `UseCase` | `FoldTaskGroups` | `UC-024` の UseCase。<br>`EditDocument` の表 T-328 の判定を、タスクグループの木を開け閉めする入口として名指す | 表 T-064 の `PI-66` | `UC-024` / 表 T-328 | UC-024, FR-004, FR-018 |
 
 `CP-42`〜`CP-56` と `CP-58`〜`CP-66` は、Chapter 3.2 のユースケースと同じ名の UseCase である（規則 07 の R1c）。  
 UseCase の名は見出しの括弧の名を写したものである。  

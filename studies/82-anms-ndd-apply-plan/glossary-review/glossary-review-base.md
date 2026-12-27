@@ -438,7 +438,7 @@
 | 401 | `shownTasksRevealWrites` | shownTasksRevealWrites | shownTasksRevealWrites |  | use-case の層 | The writes that make the given tasks visible. |
 | 402 | `importScheduleFromImage` | ImportScheduleFromImage | ImportScheduleFromImage |  | use-case の層 | The use case UC-022: builds the prompt text that has an AI turn a schedule image into GRS JSON, and the schema file sent with it (CP-64). (src/use-case/import-schedule-from-image) |
 | 403 | `writeBackToWbsMaster` | WriteBackToWbsMaster | WriteBackToWbsMaster |  | use-case の層 | The use case UC-023: tells a document that holds work values (CP-65). (src/use-case/write-back-to-wbs-master) |
-| 404 | `foldTaskGroups` | FoldTaskGroups | FoldTaskGroups |  | use-case の層 | The use case UC-024: makes the writes of the task group tree state (CP-66). (src/use-case/fold-task-groups) |
+| 404 | `foldTaskGroups` | FoldTaskGroups | FoldTaskGroups |  | use-case の層 | The use case UC-024: names the table T-328 judgment of EditDocument as the entry that opens and closes the task group tree (CP-66). (src/use-case/fold-task-groups) |
 | 405 | `stepByTable` | StepByTable | StepByTable |  | use-case の層 | The shared procedure that looks up the transition table of a state machine region and advances it by one step, and the one-step shape every region shares; it knows no meaning of a region and runs no effect (CP-57). (src/use-case/step-by-table) |
 | 406 | `agentApiEndpoint` | AgentApiEndpoint | AgentApiEndpoint |  | adapter の層 | Installs the Agent API. Not exposed by default. (src/adapter/agent-api-endpoint) |
 | 407 | `answerRelayedCall` | answerRelayedCall | answerRelayedCall |  | adapter の層 | Answers one Agent API call that the relay carried to the page, and sends the page's change notices back to the relay. |

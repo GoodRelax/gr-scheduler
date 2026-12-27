@@ -383,7 +383,7 @@
   {
    "name": "FoldTaskGroups",
    "shape": "component",
-   "description": "Makes the writes of the task group tree state (UC-024).",
+   "description": "Names EditDocument's table T-328 judgment as the entry that opens and closes the task group tree (UC-024).",
    "remark": "UC-024"
   }
  ],

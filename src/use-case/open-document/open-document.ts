@@ -73,7 +73,7 @@ function scheduleWithIdsRenewed(schedule: ScheduleData, renewed: IdRenewal): Sch
   }
 }
 
-// Spec: IMPS-2107, FR-027, FR-023, MG-12
+// Spec: CP-60, IMPS-2107, FR-027, FR-023, MG-12
 // Why: the eight values that point at a renewed id take the same new value, so FR-023 still passes;
 // an id the map does not hold is kept as written.
 /** @purity pure */

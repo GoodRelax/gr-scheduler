@@ -173,6 +173,7 @@ function inAppPromptOf(language: (typeof LANGUAGES)[number]): string {
   return prompt
 }
 
+// Spec: CP-64
 describe('FR-068 (MUST): the guide prompt is the in-app prompt with the guide file names', () => {
   it.each(LANGUAGES)('each %s line the guide swaps stands once in the in-app prompt', (language) => {
     const inApp = inAppPromptOf(language)

@@ -6,6 +6,7 @@
 
 import type { DocumentCommand } from '../edit-document/edit-document'
 
+// Spec: CP-62, FR-159
 /** @purity pure */
 export function isWholeScheduleShiftWrite(writes: readonly (readonly DocumentCommand[])[]): boolean {
   return writes.some((bundle) => bundle.some((command) => command.type === 'shiftScheduleToStartDay'))

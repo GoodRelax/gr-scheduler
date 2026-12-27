@@ -309,7 +309,7 @@ describe(`FO-14 -- ${FR_156_ONLY_ON_ANSWER} / ${FR_156_ONE_UNDO}`, () => {
   })
 })
 
-// Spec: FR-156, CM-94, CM-111, UN-13
+// Spec: CP-61, FR-156, CM-94, CM-111, UN-13
 describe(`the base change commands -- ${FR_156_ONE_WRITE}`, () => {
   const bench = benchOf(TASKS, '-08:00', '+05:30')
 

@@ -269,7 +269,7 @@ function scrollWriteTo(document: Document, place: JumpPlace, reach: SearchJumpRe
   return { type: 'editDocumentSettings', set: { scrollPosition: scrollPositionOf(next) } }
 }
 
-// Spec: T-332, IMPS-1859
+// Spec: CP-63, T-332, IMPS-1859
 /** @purity pure */
 export function searchJumpWrites(
   document: Document,

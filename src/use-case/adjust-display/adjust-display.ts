@@ -26,7 +26,7 @@ function settledColor(held: string | null, previous: Color | undefined, isDarkTh
 
 const TRANSPARENT_NAME = 'transparent'
 
-// Spec: CV-5, CV-9, IV-9, FR-023, JDG-3276
+// Spec: CP-58, CV-5, CV-9, IV-9, FR-023, JDG-3276
 // Why: beta stores no transparent color (CR-851): a fill or line leaves its key out, a box fill sets opacity 0;
 // a field that offers transparent hands that command here, one that does not (null) reads the text as a color.
 // Trap: the text comes settled (trimmed, an empty one as null); the caller settles it as it settles every field.

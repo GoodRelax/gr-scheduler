@@ -282,6 +282,7 @@ test.describe('CR-562 -- the clauses and the generated seam these cases are driv
   })
 })
 
+// Spec: CP-64
 test.describe(`IC-115 -- ${FR_068_NO_SURFACE}`, () => {
   test(`SCN-44 ${FR_068_ORDER} -- the copied string is the seam, byte for byte, in the screen language @UC-022.OK`, async () => {
     const one = await visit()

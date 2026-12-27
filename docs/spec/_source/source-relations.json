@@ -861,6 +861,11 @@
    "count": 7
   },
   {
+   "from": "docs/spec/_source/components.json",
+   "to": "docs/spec/_source/state-machines.json",
+   "count": 1
+  },
+  {
    "from": "docs/spec/_source/display-words.json",
    "to": "docs/spec UIDs",
    "count": 10
@@ -1074,6 +1079,11 @@
    "from": "docs/spec/_source/glossary.json",
    "to": "docs/spec/_source/published-entries.json",
    "count": 4
+  },
+  {
+   "from": "docs/spec/_source/glossary.json",
+   "to": "docs/spec/_source/state-machines.json",
+   "count": 2
   },
   {
    "from": "docs/spec/_source/grs-json-changes.json",

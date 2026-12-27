@@ -8,7 +8,7 @@ import type { Document } from '../../entity/document-model/document/document'
 
 const WORK_COLUMN = 'Work'
 
-// Spec: UC-023, EX-3
+// Spec: CP-65, UC-023, EX-3
 /** @purity pure */
 export function holdsWorkValues(document: Document): boolean {
   return (document.scheduleData.tasks ?? []).some((task) => task.grs.passthrough?.[WORK_COLUMN] !== undefined)

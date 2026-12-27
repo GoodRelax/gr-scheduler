@@ -42937,8 +42937,8 @@
     "ja": "FoldTaskGroups"
    },
    "definition": {
-    "en": "The use case UC-024: makes the writes of the task group tree state (CP-66). (src/use-case/fold-task-groups)",
-    "ja": "UC-024 のユースケース。タスクグループの木の状態の書き込みを作る（CP-66）。（src/use-case/fold-task-groups）"
+    "en": "The use case UC-024: names the table T-328 judgment of EditDocument as the entry that opens and closes the task group tree (CP-66). (src/use-case/fold-task-groups)",
+    "ja": "UC-024 のユースケース。EditDocument の表 T-328 の判定を、タスクグループの木を開け閉めする入口として名指す（CP-66）。（src/use-case/fold-task-groups）"
    },
    "xGroup": "usecaseComponents",
    "xUses": [

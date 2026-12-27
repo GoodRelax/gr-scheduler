@@ -8,7 +8,7 @@ import type { Document } from '../../entity/document-model/document/document'
 import { scheduleDataZoneKeyOf, viewRegionOf } from '../../entity/document-model/schedule/schedule'
 import { baseChangeCommandsOf, settingsOf, type DocumentCommand } from '../edit-document/edit-document'
 
-// Spec: FR-156, FO-14, CM-94, CM-111, UN-13
+// Spec: CP-61, FR-156, FO-14, CM-94, CM-111, UN-13
 /** @purity pure */
 export function baseChangeCommandsOfDraft(
   draft: { readonly chosenRegion: string; readonly chosenWay: Parameters<typeof baseChangeCommandsOf>[2] },

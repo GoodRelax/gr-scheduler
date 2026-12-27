@@ -202,6 +202,7 @@ describe('table T-332 and RS-66 -- the clauses these cases are driven by', () =>
   })
 })
 
+// Spec: CP-63
 describe(`T-332 SJ-2 -- ${SJ_2_OPENS}`, () => {
   // Spec: IMPS-1855, IMPS-1859
   it('opens the task\'s task group and its ancestor, a hidden one without asking, and level 0 when it is folded', () => {
