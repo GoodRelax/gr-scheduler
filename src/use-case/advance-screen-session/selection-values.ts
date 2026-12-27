@@ -10,8 +10,7 @@ import {
   selectionWith,
   type Selection,
 } from '../../entity/document-model/selection/selection'
-import type { Step } from './session-step'
-import { regionTable, stepByTable, type EffectBuilders, type RootBranch } from './step-by-table'
+import { regionTable, stepByTable, type EffectBuilders, type RootBranch, type Step } from '../step-by-table/step-by-table'
 
 export interface SelectionCopiedTask {
   readonly kind: 'task'
@@ -110,7 +109,7 @@ const SELECTION_VALUES_GUARDS = {
     (event.chosenTaskGroups?.length ?? NaN) > 0,
 }
 
-const REGION_TABLE = regionTable<SelectionValues, SelectionValuesEvent, SelectionValuesEffect, SelectionValuesGuardName>({
+const REGION_TABLE = regionTable<SelectionValues, SelectionValuesEvent, SelectionValuesEffect, SelectionValuesGuardName, SelectionValuesTableParts>({
   machines: [
     {
       name: 'selectionStateMachine',
@@ -287,11 +286,11 @@ function isSameCopy(a: SelectionCopied | null, b: SelectionCopied): boolean {
   return a.taskGroupId === (b as SelectionCopiedTaskGroup).taskGroupId
 }
 
-// Why: rewriting a carried value with the one it already holds changes nothing, so the held reference stays (SF-3, SD-3).
+// Why: an equal selection keeps the held object, so a state the table finds equal keeps its reference; the table compares by ===, not by content (SF-3, SD-3).
 /** @purity pure */
 function selectedAs(values: SelectionValues, objects: Selection): Selection {
-  const held: Selection | undefined = 'selectedObjects' in values.currentSelectionState ? values.currentSelectionState.selectedObjects : undefined
-  return held !== undefined && isSameSelection(held, objects) ? held : objects
+  const current = values.currentSelectionState
+  return current.kind === 'objectsSelected' && isSameSelection(current.selectedObjects, objects) ? current.selectedObjects : objects
 }
 
 // Why: the objects a move into objectsSelected carries come from the event; the table copies none of these four by name.
