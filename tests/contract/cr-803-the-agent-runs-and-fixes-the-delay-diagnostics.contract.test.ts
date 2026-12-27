@@ -162,7 +162,7 @@ describe('AM-31 runDelayDiagnosis -- the screen runs the diagnostics; the docume
   })
 })
 
-describe('AM-33 closeWindow -- closes the report window or the properties panel and writes nothing', () => {
+describe('AM-33 closeWindow closes the report window and AM-35 closePropertiesPanel closes the properties panel; neither writes anything', () => {
   it.each([
     ['delayDiagnosisReportWindow', ['delayDiagnosisReportWindow']],
     ['propertiesPanel', []],
