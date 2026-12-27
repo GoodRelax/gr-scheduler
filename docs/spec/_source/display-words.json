@@ -3883,6 +3883,17 @@
    }
   },
   {
+   "specTableRowId": "RS-114",
+   "text": {
+    "ja": "時間帯を読めなかった下記の例外日を、{defaultWorkingTimes} の時間帯で数えます",
+    "en": "GRS could not read the working-time ranges of the exception day rows listed below and counts the exception day rows with {defaultWorkingTimes}."
+   },
+   "nextStep": {
+    "ja": "元のファイルで時間帯を直してから、もう一度インポートしてください。直さずに MSPDI へ書き出すと、元の時間帯をそのまま書きます",
+    "en": "Fix the working-time ranges in the original file, then import the file again. An MSPDI export without the fix writes the original ranges unchanged."
+   }
+  },
+  {
    "specTableRowId": "RS-74",
    "text": {
     "ja": "確認の問いが答えを待っている最中なので、この変更は適用できません",

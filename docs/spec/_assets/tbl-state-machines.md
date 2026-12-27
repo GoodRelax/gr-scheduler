@@ -582,7 +582,7 @@
 | `screen/documentReplacedByOpenOrNew` | — | → `untouched` |
 
 - `calendarDraftStateMachine.untouched` —— 初期。根拠 `FR-088` ・ `WC-7`
-- `calendarDraftStateMachine.drafted` —— 運ぶ値 `calendarDraft`（`WC-2` ・ `WC-3` ・ `WC-4` ・ `WC-8`。稼働する曜日の集合（`AT-73` の符号）・週の始まり（`AT-17` の符号）・時間帯の行の並び（各行は始まりと終わりの字）・例外日の行の並び（`Exception` の形。足した行の `ordinal` は文書の最大 ＋ 1 から））。根拠 `FR-088` ・ `WC-2` ・ `WC-4` ・ `WC-8`
+- `calendarDraftStateMachine.drafted` —— 運ぶ値 `calendarDraft`（`WC-2` ・ `WC-3` ・ `WC-4` ・ `WC-8`。稼働する曜日の集合（`AT-73` の符号）・週の始まり（`AT-17` の符号）・時間帯の行の並び（各行は始まりと終わりの字）・例外日の行の並び（`Exception` の形。足した行の `ordinal` は文書の最大 ＋ 1 から）・例外日の行ごとの、下書きを開いた時の `AT-81`（文書から組んだ行だけが持ち、行に付いて動く。足した行は持たない。`FR-054` の `IMPS-2117` が休みから稼働への切り替えを見分けるのに使う））。根拠 `FR-088` ・ `WC-2` ・ `WC-4` ・ `WC-8`
 
 表に無い出来事は `calendarDraftStateMachine` を変えない（同じ参照）。
 

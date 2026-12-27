@@ -184,6 +184,8 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   // Why: BGQA110 Q1 = a -- RS-109 names the file and the value in place of 3 pronouns, read again (2026-12-27).
   'RS-109': 'ccbadcd68cc572eb',
   'RS-110': '24214d5f5a29f2c8',
+  // Why: CR-923 / BGQA107 question 1 (a): the scene of IMPS-2117 and the words of table B were read together.
+  'RS-114': '3598e93cc540915d',
 }
 
 const fingerprintOf = (specTableRowId: string): string => {
