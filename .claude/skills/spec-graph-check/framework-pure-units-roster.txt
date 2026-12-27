@@ -4,4 +4,3 @@
 # A pure Framework unit not on this roster fails, and so does a line whose unit moved out (remove it in that commit).
 # Each reason ends with when the rule moves out.
 # Never add a line without the owner: the roster only shrinks. Started 2026-12-26 on develop e2f13ed7.
-src/framework/mcp-relay-server/page-admission.ts A-3 -- UF-245 decides whether the relay admits a page (AG-12 (7)): the relay process has no UseCase, so the owner chooses between McpToolTranslator (Adapter) and a new place. Moves out before the beta, with the A-3 move (after the PR 173 merge).

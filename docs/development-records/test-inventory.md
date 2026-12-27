@@ -370,7 +370,6 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/uf-240-frame-run.test.ts` | ask (non-pure), beneathAndMarqueeOverlayShowerOf (non-pure), drawnPictureHoldOf (non-pure), frameLoop (non-pure), frameValuesHoldOf (non-pure), isSizeSettled (pure), owedOnNextFrameHoldOf (non-pure), runFrame (non-pure), shownTooltipAndNoticesHoldOf (non-pure) | - | NFR-002, NFR-003, NFR-010, NFR-011, T-068, T-078 |
 | `tests/unit/uf-241-export-scene.test.ts` | beneathAndMarqueeOverlayShowerOf (non-pure), drawnPictureHoldOf (non-pure), exportScene (semi-pure-mutable), frameValuesHoldOf (non-pure), owedOnNextFrameHoldOf (non-pure), runFrame (non-pure), shownTooltipAndNoticesHoldOf (non-pure) | - | FR-080 |
 | `tests/unit/uf-244-default-browser.test.ts` | browserToolOf (pure), openPageResultOf (non-pure) | - | 4 rows |
-| `tests/unit/uf-245-page-admission.test.ts` | isOlder (pure), isPlainRecord (pure), isTakenOrigin (pure), pageAdmissionOf (pure), parsedJsonOf (pure), presentedKeyOf (pure), semverNumbersOf (pure) | yes | 4 rows |
 | `tests/unit/uf-246-text-entry-surfaces.test.ts` | advanceScreenSession (pure) | yes | 10 rows |
 | `tests/unit/uf-257-web-socket-link.test.ts` | closeWebSocket (non-pure), openWebSocket (non-pure), receiveChunk (non-pure), sendPing (non-pure), sendText (non-pure) | - | 2 rows |
 | `tests/unit/uf-269-transient-cues.test.ts` | showDropCue (non-pure), showJumpRipple (non-pure), showUnpressableWords (non-pure), startJumpRipple (non-pure) | - | T-206 |
@@ -382,6 +381,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/uf-277-tell-opened-reading.test.ts` | tellOpenedReading (non-pure) | - | 3 rows |
 | `tests/unit/uf-278-assignee-choice.test.ts` | assigneeDropdownElements (non-pure), fieldMarksOf (pure) | - | 6 rows |
 | `tests/unit/uf-279-two-line-choice.test.ts` | fieldMarksOf (pure), markControl (non-pure), twoLineChoiceElement (non-pure) | - | FR-156, T-376 |
+| `tests/unit/uf-290-relay-page-admission.test.ts` | isOlder (pure), isPlainRecord (pure), isTakenOrigin (pure), pageAdmissionOf (pure), parsedJsonOf (pure), presentedKeyOf (pure), semverNumbersOf (pure) | yes | 4 rows |
 | `tests/unit/uf-297-planned-batch.test.ts` | plannedAsSent (pure), withPageExpansions (semi-pure-mutable) | - | 6 rows |
 | `tests/unit/uf-298-step-by-table.test.ts` | regionTable (pure), stepByTable (pure), transitionCellOf (pure) | yes | 11 rows |
 | `tests/unit/uf-301-screen-drafts.test.ts` | stepScreenValues (pure) | yes | FR-157 |
@@ -1539,7 +1539,6 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/uf-240-frame-run.test.ts` | 20 | NFR-002, NFR-003, NFR-010, NFR-011 | - | T-068, T-078 | BO-1, BO-4, CP-25, HF-17, LY-5, OP-10, UF-240 | - | - | - | - |
 | `tests/unit/uf-241-export-scene.test.ts` | 17 | FR-080 | - | - | BO-1, EP-8, EP-11, EP-12, FX-1, FX-2, IX-4, IX-12, IX-13, IX-16, S-81, S-89, S-518, S-519, ST-7, UF-241, WM-1, WM-2 | - | - | - | - |
 | `tests/unit/uf-244-default-browser.test.ts` | 8 | - | - | - | AG-12, AM-37, AV-24, UF-244 | - | - | - | - |
-| `tests/unit/uf-245-page-admission.test.ts` | 16 | - | - | - | AG-12, AM-1, AM-2, UF-245 | - | - | - | - |
 | `tests/unit/uf-246-text-entry-surfaces.test.ts` | 5 | - | - | - | AG-14, RS-41, RS-99, SF-12, U-60, U-69, UF-246, WM-8, WM-9, WM-10 | - | - | - | - |
 | `tests/unit/uf-257-web-socket-link.test.ts` | 11 | - | - | - | AG-12, UF-257 | - | - | - | - |
 | `tests/unit/uf-269-transient-cues.test.ts` | 13 | - | - | T-206 | CU-3, DC-3, EL-17, OP-17, S-557, S-558, S-559, SE-4, SE-5, SJ-10, UF-269 | - | - | - | - |
@@ -1551,6 +1550,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/uf-277-tell-opened-reading.test.ts` | 9 | - | - | - | RS-63, RS-110, UF-277 | - | - | - | - |
 | `tests/unit/uf-278-assignee-choice.test.ts` | 7 | - | - | - | AS-1, AS-5, AS-7, AS-10, PR-16, UF-278 | - | - | - | - |
 | `tests/unit/uf-279-two-line-choice.test.ts` | 9 | FR-156 | - | T-376 | AS-5, FO-14, FO-15, MH-1, MH-2, PR-8, UF-106, UF-279 | - | - | - | - |
+| `tests/unit/uf-290-relay-page-admission.test.ts` | 16 | - | - | - | AG-12, AM-1, AM-2, UF-290 | - | - | - | - |
 | `tests/unit/uf-297-planned-batch.test.ts` | 6 | - | - | - | AV-22, CM-102, CM-117, CM-118, CM-119, UF-297 | - | - | - | - |
 | `tests/unit/uf-298-step-by-table.test.ts` | 44 | - | - | - | CP-57, SF-3, SF-12, SF-13, SF-14, SF-15, SF-16, SF-17, SF-18, SS-7, UF-298 | - | - | - | - |
 | `tests/unit/uf-301-screen-drafts.test.ts` | 1 | FR-157 | - | - | FO-16, UF-301 | - | - | - | - |
