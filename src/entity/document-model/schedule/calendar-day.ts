@@ -166,7 +166,7 @@ export function finishSideDayFrom(day: CalendarDay | null, text: StoredText): Ca
   return dayFromSerial(daySerialOf(read.day) - (read.minute > 0 ? 0 : 1))
 }
 
-// Why: a milestone's start side is a finish-side date-time (T-350 WT-5), so 00:00:00 closes the day before (IMPS-766).
+// Why: startSideOf is the side a task's start text is read on, not where a bar or a line starts; a milestone's start side is a finish-side date-time (T-350 WT-5), so 00:00:00 closes the day before (IMPS-766).
 export type DateTimeSide = 'start' | 'finish'
 
 /** @purity pure */

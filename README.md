@@ -9,7 +9,7 @@ Single-HTML-file Gantt chart scheduler with plan vs. actual, delay diagnosis, MS
 - **Open GRS in your browser:** <https://goodrelax.github.io/gr-scheduler/>
 - **Download GRS:** <https://goodrelax.github.io/gr-scheduler/download/>
   - `GRS.html` -- the whole app in one file. Save `GRS.html` anywhere and open `GRS.html` in your browser; `GRS.html` works offline.
-  - `grs-relay.mcpb` -- GRS Relay, which lets an AI assistant work on the schedule you have open (see below).
+  - `grs-relay.mcpb` -- GRS Relay, the MCP server that lets an AI app work on the schedule you have open (see below).
   - `grs-server-sync-demo.zip` -- a demo that opens and saves schedules on a small HTTPS server on your PC (Windows).
 
 ## Status: beta

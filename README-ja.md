@@ -9,7 +9,7 @@ HTML ファイル 1 つで動くガントチャートの日程管理ツールで
 - **ブラウザーで開く:** <https://goodrelax.github.io/gr-scheduler/>
 - **ダウンロードする:** <https://goodrelax.github.io/gr-scheduler/download/>
   - `GRS.html` —— アプリ全体が 1 つのファイルです。好きな場所に保存し、ブラウザーで開きます。オフラインでも動きます。
-  - `grs-relay.mcpb` —— GRS Relay。開いているスケジュールを AI に扱わせるためのものです（下を参照）。
+  - `grs-relay.mcpb` —— GRS Relay。開いているスケジュールを AI に扱わせる MCP サーバーです（下を参照）。
   - `grs-server-sync-demo.zip` —— 同じ PC の上の小さな HTTPS サーバーでスケジュールを開き・保存するデモです（Windows）。
 
 ## 状態: β 版

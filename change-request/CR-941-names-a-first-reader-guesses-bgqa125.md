@@ -212,12 +212,12 @@ PYTHONIOENCODING=utf-8 python tools/rename/cr941_rename.py --survey
 | `README-ja.md:12` | `grs-relay.mcpb` —— GRS Relay。開いているスケジュールを AI に扱わせるためのものです（下を参照）。 | `grs-relay.mcpb` —— GRS Relay。開いているスケジュールを AI に扱わせる MCP サーバーです（下を参照）。 |
 | `tools/build_relay_bundle.mjs:131`（MCP バンドルの説明。Claude Desktop の拡張機能の画面に出る） | Lets an AI app call the Agent API of a GoodRelax Scheduler page. The relay serves the page on 127.0.0.1 and carries each tool call to it; the page stays the only copy of the document. | An MCP server that lets an AI app call the Agent API of a GoodRelax Scheduler page. GRS Relay serves the page on 127.0.0.1 and carries each tool call to it; the page stays the only copy of the document. |
 
-### 7.2 `startSideOf` に注を足す（中の注。Implementer がコードの PR で足す）
+### 7.2 `startSideOf` に注を足す（中の注。名を替えるコードの PR で足す）
 
-`src/entity/document-model/schedule/working-calendar.ts:424` の `// Spec: T-350, WT-5` の上に:
+`CR-940`（終了日の直し）が `startSideOf` を `src/entity/document-model/schedule/calendar-day.ts` へ移した。そのファイルは注の割合の上限（規則 03、`check-comment-rules.py`。225 行のコードに注 25 行）にちょうど届いているので、新しい行を足さず、すぐ上の型 `DateTimeSide` の注の前に足した:
 
 ```ts
-// Why: the side the task's start text is read on (a milestone's start is read on the finish side, WT-5), not the side a bar or a line starts from.
+// Why: startSideOf is the side a task's start text is read on, not where a bar or a line starts; a milestone's start side is a finish-side date-time (T-350 WT-5), so 00:00:00 closes the day before (IMPS-766).
 ```
 
 （初見の AI は 2 回とも「依存線か棒の始点の側」と読んだ。注はその読みを名指して退ける。）
