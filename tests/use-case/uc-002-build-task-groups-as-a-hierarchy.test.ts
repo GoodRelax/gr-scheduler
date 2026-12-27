@@ -1,6 +1,6 @@
 // Use-case test for UC-002 (build task groups as a hierarchy), table T-334 row VT-1.
 import { expect, test, type Page } from '@playwright/test'
-import { VIEWPORT, enableAgentApi, launch, openByDrop, press, pressRowControl, readDocument, readSample, revealTaskGroup, taskGroupSelector, savedFiles, settle } from './uc-harness'
+import { VIEWPORT, enableAgentApi, icon, launch, openByDrop, press, pressRowControl, readDocument, readSample, revealTaskGroup, taskGroupSelector, savedFiles, settle } from './uc-harness'
 
 // Spec: UC-002
 test.use({ viewport: VIEWPORT })
@@ -83,7 +83,7 @@ test('SCN-6 UC-002 build task groups as a hierarchy (FR-085, FR-042, FR-005 HM-1
     await pressRowControl(page, PROGRAM_MANAGEMENT, 'IC-77')
   })
 
-  // Spec: SCN-89
+  // Spec: SCN-89, HR-6, HF-13, HF-2
   await test.step('SCN-6 SCN-89 UC-002.OK UC-024.OK: task groups under the fold are not drawn and a hidden task group can be brought back (HR-4, HR-1a, HR-6, HF-16)', async () => {
     const doc = await readDocument(page)
     // Why: beta keeps the fold on the folded children, not on the parent (JDG-3663: alpha collapsed -> each child hiddenUntilZoomIn).
@@ -94,6 +94,21 @@ test('SCN-6 UC-002 build task groups as a hierarchy (FR-085, FR-042, FR-005 HM-1
     const drawn = await drawnRowIds(page)
     expect(drawn).toContain(PROGRAM_MANAGEMENT)
     for (const child of children) expect(drawn).not.toContain(child)
+    // Why: HR-6 brings a task group back by its parent's Expand One Level Button (HF-13, IC-90) or Expand Below Button
+    // (HF-2, IC-58), and sets up no surface of its own; on the folded parent both stand and are not faint (FR-029).
+    const folded = page.locator(taskGroupSelector(PROGRAM_MANAGEMENT))
+    await folded.locator(':scope > span').first().hover()
+    for (const entrance of ['IC-90', 'IC-58']) {
+      const entry = folded.locator(icon(entrance))
+      await expect(entry, `HR-6: the folded parent draws ${entrance}`).toHaveCount(1)
+      expect(await entry.getAttribute('aria-disabled'), `FR-029: ${entrance} on the folded parent is not faint`).not.toBe('true')
+      expect(await entry.getAttribute('data-enabled'), `FR-029: ${entrance} on the folded parent is not faint`).not.toBe('false')
+    }
+    await pressRowControl(page, PROGRAM_MANAGEMENT, 'IC-90')
+    expect(await drawnRowIds(page), 'HR-6 HF-13: one level back brings the children back').toEqual(expect.arrayContaining(children))
+    await pressRowControl(page, PROGRAM_MANAGEMENT, 'IC-77')
+    const refolded = await drawnRowIds(page)
+    for (const child of children) expect(refolded, 'premise: folded again for the save below').not.toContain(child)
     expect(doc.scheduleData.taskGroups.find((g) => g.id === madeId)!.showMode).toBe('hidden')
     expect(drawn).not.toContain(madeId)
     await press(page, 'IC-92')

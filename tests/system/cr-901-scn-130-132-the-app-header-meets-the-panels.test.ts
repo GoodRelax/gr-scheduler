@@ -48,6 +48,28 @@ async function expectMet(page: Page, what: string): Promise<Edges> {
   return edges
 }
 
+// Spec: IMPS-1777, IMPS-2087, SCN-131, SCN-132
+// Why: the App Header is one row whose height comes from its words (IMPS-1777); Header Commands that do not fit scroll
+// sideways inside the row instead of wrapping (IMPS-2087). A browser zoom scales every CSS length alike.
+// Why: so neither the zoom nor the window size moves the App Header bottom in CSS px (measured 29 px at 200 .. 2560 px
+// wide and at 25 .. 500 %), and a panel that kept the first bottom would stay green.
+// Why: only the host text size moves it, so at each zoom and each window size the host text size also goes to
+// LARGER_TEXT_PX and back, and the panels must follow the App Header there too.
+const LARGER_TEXT_PX = 24
+const DEFAULT_TEXT_PX = 16
+const tenths = (value: number): number => Math.round(value * 10) / 10
+
+// Why: returns the App Header bottom at the default text size, after checking that the larger text moved it and the panels followed.
+async function expectMetAlsoWhenTheHeaderMoves(page: Page, cdp: CDPSession, what: string): Promise<number> {
+  const before = await expectMet(page, what)
+  await cdp.send('Page.setFontSizes', { fontSizes: { standard: LARGER_TEXT_PX } })
+  const moved = await expectMet(page, `${what}, host text ${String(LARGER_TEXT_PX)} px`)
+  expect(tenths(moved.headerBottom), `premise: at ${what} the host text size moved the App Header bottom`).not.toBe(tenths(before.headerBottom))
+  await cdp.send('Page.setFontSizes', { fontSizes: { standard: DEFAULT_TEXT_PX } })
+  await expectMet(page, `${what}, host text back to ${String(DEFAULT_TEXT_PX)} px`)
+  return tenths(before.headerBottom)
+}
+
 async function opened(page: Page): Promise<CDPSession> {
   const cdp = await page.context().newCDPSession(page)
   await launch(page)
@@ -74,7 +96,9 @@ test('SCN-130: the host text size changed to 24, 9, 12, 20 and 16 px while the d
 // override sets both at once, as the zoom does, on the page that stays open.
 test('SCN-131: the browser zoom changed to 125, 200, 500, 50, 25 and 100 percent keeps the panels on the App Header bottom @UC-007.OK', async ({ page }) => {
   const cdp = await opened(page)
+  await cdp.send('Page.setFontSizes', { fontSizes: { standard: DEFAULT_TEXT_PX } })
   await expectMet(page, '100 % at the start')
+  const bottoms = new Set<number>()
   for (const percent of [125, 200, 500, 50, 25, 100]) {
     const scale = percent / 100
     await cdp.send('Emulation.setDeviceMetricsOverride', {
@@ -83,14 +107,17 @@ test('SCN-131: the browser zoom changed to 125, 200, 500, 50, 25 and 100 percent
       deviceScaleFactor: scale,
       mobile: false,
     })
-    await expectMet(page, `${String(percent)} %`)
+    bottoms.add(await expectMetAlsoWhenTheHeaderMoves(page, cdp, `${String(percent)} %`))
   }
+  expect([...bottoms], 'IMPS-1777: the zoom alone leaves the App Header bottom where it is in CSS px').toHaveLength(1)
 })
 
 // Spec: SCN-132, FR-051
 test('SCN-132: the window resized to 843x520, 800x1150, 360x640, 2560x1300 and 1280x627 keeps the panels on the App Header bottom @UC-007.OK', async ({ page }) => {
-  await opened(page)
+  const cdp = await opened(page)
+  await cdp.send('Page.setFontSizes', { fontSizes: { standard: DEFAULT_TEXT_PX } })
   await expectMet(page, '1280x627 at the start')
+  const bottoms = new Set<number>()
   for (const [width, height] of [
     [843, 520],
     [800, 1150],
@@ -99,6 +126,7 @@ test('SCN-132: the window resized to 843x520, 800x1150, 360x640, 2560x1300 and 1
     [1280, 627],
   ] as const) {
     await page.setViewportSize({ width, height })
-    await expectMet(page, `${String(width)}x${String(height)}`)
+    bottoms.add(await expectMetAlsoWhenTheHeaderMoves(page, cdp, `${String(width)}x${String(height)}`))
   }
+  expect([...bottoms], 'IMPS-2087: the window size alone leaves the App Header bottom where it is, the commands scroll instead of wrapping').toHaveLength(1)
 })

@@ -72,7 +72,7 @@ function repoWithBuiltPage(): string {
   return root
 }
 
-// Spec: T-671, FR-069
+// Spec: FR-150, AG-12, IMPS-2011
 describe('DFC-3737 the grsApp version (10-versions.md section 2)', () => {
   it('inputs, the version and the page built with it are green', () => {
     const answer = tool(repoWithBuiltPage(), ['check'])
