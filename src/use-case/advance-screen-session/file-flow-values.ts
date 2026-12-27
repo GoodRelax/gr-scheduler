@@ -6,7 +6,7 @@
 
 import type { DocumentCommand } from '../edit-document/edit-document'
 import { QUESTION_DISPLAY_OF_ROW } from './notice-values'
-import { NO_EFFECTS, unchanged, type Step } from './session-step'
+import { NO_EFFECTS, unchanged, type Step } from '../step-by-table/step-by-table'
 
 // Why: the file store's OpenRoute plus the Agent API hand-over; UseCase may not read an Adapter type (table T-061).
 export type FileFlowOpenRoute = 'chooser' | 'drop' | 'reopen' | 'baseline' | 'handed'
