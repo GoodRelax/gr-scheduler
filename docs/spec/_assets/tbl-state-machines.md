@@ -162,10 +162,10 @@
 | `screen/baseChangeCancelPressed` | 入力（答え キャンセル を押した）: `FO-14` ・ `FR-156` | — | `baseTimeZoneDraftStateMachine` |
 | `screen/timeShiftAmountSettled` | 入力（タイムシフトの量の欄を確定した（`Enter` か欄を離れる）。確定しただけでは問わない）: `FO-16` ・ `IN-6` ・ `SK-19` | `shiftMinutes`（`FR-157`。正負の分） | `timeShiftDraftStateMachine` |
 | `screen/timeShiftEntryPressed` | 入力: `IC-162` ・ `FR-157` | — | `timeShiftDraftStateMachine` |
-| `screen/timeShiftLanded` | 副作用の結果（タイムシフトの書き込み（`CM-98`）が受け入れられた）: `FR-157` ・ `CM-98` | — | `timeShiftDraftStateMachine` |
+| `screen/timeShiftApplied` | 副作用の結果（タイムシフトの書き込み（`CM-98`）が受け入れられた）: `FR-157` ・ `CM-98` | — | `timeShiftDraftStateMachine` |
 | `screen/wholeScheduleShiftDateSettled` | 入力（全体日程シフトの新しい開始日の欄を確定した（`Enter` か欄を離れる）。確定しただけでは問わない）: `FO-17` ・ `IN-6` ・ `SK-19` | `newStartDate`（`FR-159` ・ `WH-2`。入れた新しい開始日（日だけ、`yyyy-mm-dd`）。空は空の字） | `wholeScheduleShiftDraftStateMachine` |
 | `screen/wholeScheduleShiftEntryPressed` | 入力: `WH-12` ・ `FR-159` | — | `wholeScheduleShiftDraftStateMachine` |
-| `screen/wholeScheduleShiftLanded` | 副作用の結果（全体日程シフトの書き込み（`CM-99`）が受け入れられた）: `FR-159` ・ `CM-99` | — | `wholeScheduleShiftDraftStateMachine` |
+| `screen/wholeScheduleShiftApplied` | 副作用の結果（全体日程シフトの書き込み（`CM-99`）が受け入れられた）: `FR-159` ・ `CM-99` | — | `wholeScheduleShiftDraftStateMachine` |
 | `screen/calendarDraftEdited` | 入力（休日設定の入口を押した、または欄を確定した（`IN-6`）。呼び手が、直した後の下書きの全部を詰める —— `untouched` からはプロジェクトカレンダーから組んだ下書きに直しを当てたもの）: `IC-133` ・ `IC-134` ・ `IC-135` ・ `IC-136` ・ `IC-137` ・ `IC-163` ・ `IC-164` ・ `IC-165` ・ `WC-4` | `calendarDraft`（`WC-2` ・ `WC-3` ・ `WC-4` ・ `WC-8`。直した後の下書きの全部） | `calendarDraftStateMachine` |
 | `screen/calendarApplyEntryPressed` | 入力: `IC-138` ・ `WC-7` | — | `calendarDraftStateMachine` |
 | `screen/holidaySettingsWindowClosed` | 入力（休日設定ウィンドウを閉じた —— タイトルバーの `IC-52` か、`Esc` が `IN-4` の開いているウィンドウの段（`RG-16`）で休日設定ウィンドウを閉じた）: `IC-52` ・ `IN-4` | — | `calendarDraftStateMachine` ・ `holidaySettingsWindowDisplayStateMachine` |
@@ -542,7 +542,7 @@
 | --- | --- | --- |
 | `screen/timeShiftAmountSettled` | → `amountHeld` [not `isShiftZero`（`event.shiftMinutes == 0`）]<br>それ以外 → — | → 自己 [not `isShiftZero`（`event.shiftMinutes == 0`）]（`shiftMinutes` を書き換える）<br>→ `empty` [`isShiftZero`（`event.shiftMinutes == 0`）] |
 | `screen/timeShiftEntryPressed` | — | → 自己 / `raiseTimeShiftQuestion`（下書きの量で `QN-14` を問う。続けると答えたら `CM-98` を 1 回出す。量が 0 か空のあいだは `IC-162` が薄い（`FR-029`）） |
-| `screen/timeShiftLanded` | — | → `empty` |
+| `screen/timeShiftApplied` | — | → `empty` |
 | `screen/documentSettingsLeft` | — | → `empty`（プロパティパネルが文書設定を出さなくなったので、下書きを捨てる） |
 | `screen/documentReplacedByOpenOrNew` | — | → `empty` |
 
@@ -561,7 +561,7 @@
 | --- | --- | --- |
 | `screen/wholeScheduleShiftDateSettled` | → `dateHeld` [not `isNewStartDateEmpty`（`event.newStartDate == ''`）]<br>それ以外 → — | → 自己 [not `isNewStartDateEmpty`（`event.newStartDate == ''`）]（`newStartDate` を書き換える）<br>→ `empty` [`isNewStartDateEmpty`（`event.newStartDate == ''`）] |
 | `screen/wholeScheduleShiftEntryPressed` | — | → 自己 / `raiseWholeScheduleShiftQuestion`（下書きの日で `QN-15` を問う。続けると答えたら `CM-99` を 1 回出す。適用のボタンが押せないあいだ（`WH-12`）は何もしない） |
-| `screen/wholeScheduleShiftLanded` | — | → `empty` |
+| `screen/wholeScheduleShiftApplied` | — | → `empty` |
 | `screen/documentSettingsLeft` | — | → `empty`（プロパティパネルが文書設定を出さなくなったので、下書きを捨てる） |
 | `screen/documentReplacedByOpenOrNew` | — | → `empty` |
 
@@ -887,17 +887,17 @@
 | `fileFlow/grsResetEntryPressed` | 入力（GRS リセットの入口）: `IC-139` ・ `FR-153` | `question`（`QN-11`。GRS をリセットする問い。挙げる名前は、未保存の編集があるときだけ、いまの文書。呼び手が詰める） | `confirmationStateMachine` |
 | `fileFlow/flowSurfaceClosed` | ほかの領域の結果（画面の値の副作用 `tellFlowSurfaceClosed`。人が `×` か `Esc` で面を閉じた）: `IC-52` ・ `IN-4` | `surfaceName`（`U-56` ・ `U-61` ・ `U-62`） | 根 ・ `fileOperationStateMachine` |
 | `fileFlow/documentFileRead` | 副作用の結果（`readDocumentFile` が読み、形式を判じ、検証を通した）: `OP-5` ・ `OP-12` ・ `FR-023` | `question`（`QN-5`。読み直すときに立てる問い。挙げる名前は操作を始めた時点の文書（`CS-4`）。副作用の実行が詰める） ／ `incomingFile`（`OP-16`。読んだファイルの名前（ファイルを持たずに渡された文書では無い）と、読んだ中身のバイト数と、読んだ文書の文書名（`AT-3`。無いこともある）。`Open As Dialog` が出す。副作用の実行が詰める） | `fileOperationStateMachine` ・ `confirmationStateMachine` |
-| `fileFlow/documentOpenFailed` | 副作用の結果（読めない・選ばなかった・検証が拒んだ・読み直す相手が無い・着地を拒まれた（告げるのは副作用の中身））: `OP-5` ・ `OP-13` ・ `FR-023` | — | `fileOperationStateMachine` |
+| `fileFlow/documentOpenFailed` | 副作用の結果（読めない・選ばなかった・検証が拒んだ・読み直す相手が無い・反映を拒まれた（告げるのは副作用の中身））: `OP-5` ・ `OP-13` ・ `FR-023` | — | `fileOperationStateMachine` |
 | `fileFlow/mergeMappingAsked` | 副作用の結果（`importIncomingDocument` が対応付けを問うことになった）: `FR-022` ・ `U-61` ・ `FR-073` | `mergeCandidates`（`U-61`） ／ `unreadColumns`（`FR-073`） | `fileOperationStateMachine` |
 | `fileFlow/brokenSpotsAsked` | 副作用の結果（`readDocumentFile` が、バージョンが同じ文書に壊れた所（表 T-660 の `IMPS-2012`）を見つけた。開き方を問う前に問う）: `FR-382` ・ `U-61` | `unreadColumns`（`FR-382`。捨てる知らない列の名） ／ `leftOutTaskNames`（`FR-382`。続けたときに捨てる `Task` の名前（配下のタスクを含む）。副作用の実行が詰める） | `fileOperationStateMachine` |
 | `fileFlow/brokenSpotsAccepted` | 入力（`U-61` の「続けて開く」）: `IC-170` ・ `FR-382` | — | `fileOperationStateMachine` |
-| `fileFlow/documentOpenLanded` | 副作用の結果（インポートが着地した。起動時に渡された文書を読み終えたとき（`OP-14`）も、`reportedCounts` を運ぶために送る）: `RD-3` ・ `RD-4` ・ `FR-023` ・ `FR-101` ・ `OP-14` | `droppedTaskNames`（`RS-50`） ／ `missingTaskNames`（`RS-73` ・ `MG-11`。合流で、前回のインポートでは届いていて今回届かなかった `Task` の名前。合流でなければ空） ／ `exceptionDaysWithUnreadTimes`（`RS-114`。置き換え（表 T-024a の `OP-3`）で MSPDI を文書にしたとき、プロジェクトカレンダーの繰り返しの無い稼働の例外日のうち、`GRS` が持てない時間帯を持ち回る例外日の始まりの日（`fromDate`）と名前（`name`、空なら `null`）の組の列。始まりの日の順。置き換えでなければ空） ／ `reportedCounts`（`FR-076` ・ `U-62`。インポートの中で上がった、表 T-233 の表示の仕方が「`U-62` に並べる」の理由と件数 —— `reason`（表 T-233 の行）と `count`（件数）と `insertedValues`（理由の文に差し込む値。差し込み先の名と字の組で、差し込む値を持たない理由では無い）の組の列。`RS-112` は `zone`・`place`・`value`・`converted`、`RS-113` は `fromZone`・`zone` を運ぶ（`count` は `RS-112` では換算した値の個数、`RS-113` では文書のタイムゾーンの差で換算した値の個数で、0 の理由を並べないために数え、`RS-113` の文には出さない）。`RS-115` は `items` を運ぶ —— 違っていた基本情報の項目の行 ID（`PF-1`〜`PF-6` と `PF-8`）を 表 T-224 の行の順に `,` でつないだ字で、画面が辞書の `documentInfoItems` の語に引き、日本語は「、」、英語は「, 」でつないで文に差し込む（`count` は違っていた項目の数で、文には出さない）。相乗りする理由は同じ理由に数える。着地しなかったインポートの件数は運ばない） ／ `openedFileName`（`FR-101`。無いこともある） ／ `openChoice`（`OP-3` ・ `RD-3` ・ `RD-4`。置き換え（`RD-4`）か、合流・重ね（`RD-3`）か） | 根 ・ `fileOperationStateMachine` ・ `unsavedEditsStateMachine` |
+| `fileFlow/documentOpenApplied` | 副作用の結果（`GRS` がインポートを文書に反映した。起動時に渡された文書を読み終えたとき（`OP-14`）も、`reportedCounts` を運ぶために送る）: `RD-3` ・ `RD-4` ・ `FR-023` ・ `FR-101` ・ `OP-14` | `droppedTaskNames`（`RS-50`） ／ `missingTaskNames`（`RS-73` ・ `MG-11`。合流で、前回のインポートでは届いていて今回届かなかった `Task` の名前。合流でなければ空） ／ `exceptionDaysWithUnreadTimes`（`RS-114`。置き換え（表 T-024a の `OP-3`）で MSPDI を文書にしたとき、プロジェクトカレンダーの繰り返しの無い稼働の例外日のうち、`GRS` が持てない時間帯を持ち回る例外日の始まりの日（`fromDate`）と名前（`name`、空なら `null`）の組の列。始まりの日の順。置き換えでなければ空） ／ `reportedCounts`（`FR-076` ・ `U-62`。インポートの中で上がった、表 T-233 の表示の仕方が「`U-62` に並べる」の理由と件数 —— `reason`（表 T-233 の行）と `count`（件数）と `insertedValues`（理由の文に差し込む値。差し込み先の名と字の組で、差し込む値を持たない理由では無い）の組の列。`RS-112` は `zone`・`place`・`value`・`converted`、`RS-113` は `fromZone`・`zone` を運ぶ（`count` は `RS-112` では換算した値の個数、`RS-113` では文書のタイムゾーンの差で換算した値の個数で、0 の理由を並べないために数え、`RS-113` の文には出さない）。`RS-115` は `items` を運ぶ —— 違っていた基本情報の項目の行 ID（`PF-1`〜`PF-6` と `PF-8`）を 表 T-224 の行の順に `,` でつないだ字で、画面が辞書の `documentInfoItems` の語に引き、日本語は「、」、英語は「, 」でつないで文に差し込む（`count` は違っていた項目の数で、文には出さない）。相乗りする理由は同じ理由に数える。`GRS` が文書に反映しなかったインポートの件数は運ばない） ／ `openedFileName`（`FR-101`。無いこともある） ／ `openChoice`（`OP-3` ・ `RD-3` ・ `RD-4`。置き換え（`RD-4`）か、合流・重ね（`RD-3`）か） | 根 ・ `fileOperationStateMachine` ・ `unsavedEditsStateMachine` |
 | `fileFlow/overwriteQuestionRaised` | 副作用の結果（`writeDocumentFile` の途中で、上書きを問う相手を見つけた（文書は作成者が同じとみなせない相手、文書でないファイルは中身がある相手 —— `DI-4`） —— `fileOperationStateMachine` が `writingDocumentFile` にいる間だけ来る（ファイルへ書くどの入口も `documentFileWriteAsked` を通る））: `DI-4` ・ `QN-4` ・ `QN-20` | `question`（`QN-4` ・ `QN-20`） | `confirmationStateMachine` |
 | `fileFlow/documentFileSaved` | 副作用の結果（`GRS JSON` が書けた（表 T-340 の `SX-1`。`SK-11` でも `IC-2` でも保存である））: `FR-060` ・ `FR-101` ・ `SX-1` | `openedFileName`（`FR-101`。無いこともある） | 根 ・ `fileOperationStateMachine` ・ `unsavedEditsStateMachine` |
 | `fileFlow/diagnosticFixBackupSaved` | 副作用の結果（直す前のバックアップの `GRS JSON` が書けた（表 T-340 の `SX-3`）。保存ではない —— 上書きする先・未保存の編集・ヘッダーのファイルの状態を変えない）: `SX-3` ・ `FR-155` ・ `RW-15` | — | `fileOperationStateMachine` |
 | `fileFlow/documentFileWriteEnded` | 副作用の結果（`GRS JSON` 以外の形式のエクスポート（遅延診断レポートの `IO-8` と修正の記録の `IO-9` を含む）が終わった（表 T-340 の `SX-2`）、保存・エクスポートが書けなかった（告げるのは副作用の中身）、または上書きの問い（`QN-4`）に `No` か `Esc` で答えて書くのを取りやめた（何も書かず、何も告げない）。⛔ `delayReportExport`・`delayFixRecordExport` の書き込みは、書けても書けなくても取りやめても、必ず本イベントで終わり、`documentFileSaved` を送らない —— `documentFileSaved` は `unsavedEditsStateMachine` を `nothingUnsaved` にするので、取り違えると文書の未保存の印が消える（`FR-100`））: `FR-096` ・ `CS-4` ・ `SX-2` ・ `QN-4` ・ `IO-8` ・ `IO-9` | — | `fileOperationStateMachine` |
-| `fileFlow/documentEditLanded` | 副作用の結果（画面か `Agent API` からの書き込み（表 T-067 の 1 巡）か、「元に戻す」・やり直しの差し替えが受け入れられた。合流・重ね（`RD-3`）では送らない。受け入れられて文書が変わったときだけ送る（`FR-100`） —— 文書を変えなかった書き込み（「元に戻す」の手を積まない書き込み）では送らない。中身は比べ直さず、書き込みの後の文書が前の文書そのもの（同じ参照）かで判じる）: `WS-6` ・ `RD-1` ・ `RD-2` ・ `FR-100` | `isBackToSavedDocument`（`FR-100` ・ `RD-1` ・ `RD-2`。差し替えた後の文書が、未保存の印を下ろした時点（保存・置き換え・新しく始める・起動）に持っていた文書そのもの（同じ参照）なら真。中身を比べ直さない。機械も根も文書を持たないので、印を下ろした時点の文書を持つ `SingleHtmlShell` が判じて詰め、ガードはこの値を読むだけである（`isProceeding` と同じ形）） | `unsavedEditsStateMachine` |
-| `fileFlow/newDocumentLanded` | 副作用の結果（`carryOutOwedAction`（新しく始めること）の差し替えが受け入れられた）: `FR-095` ・ `RD-7` | — | 根 ・ `unsavedEditsStateMachine` |
+| `fileFlow/documentEditApplied` | 副作用の結果（画面か `Agent API` からの書き込み（表 T-067 の 1 巡）か、「元に戻す」・やり直しの差し替えが受け入れられた。合流・重ね（`RD-3`）では送らない。受け入れられて文書が変わったときだけ送る（`FR-100`） —— 文書を変えなかった書き込み（「元に戻す」の手を積まない書き込み）では送らない。中身は比べ直さず、書き込みの後の文書が前の文書そのもの（同じ参照）かで判じる）: `WS-6` ・ `RD-1` ・ `RD-2` ・ `FR-100` | `isBackToSavedDocument`（`FR-100` ・ `RD-1` ・ `RD-2`。差し替えた後の文書が、未保存の印を下ろした時点（保存・置き換え・新しく始める・起動）に持っていた文書そのもの（同じ参照）なら真。中身を比べ直さない。機械も根も文書を持たないので、印を下ろした時点の文書を持つ `SingleHtmlShell` が判じて詰め、ガードはこの値を読むだけである（`isProceeding` と同じ形）） | `unsavedEditsStateMachine` |
+| `fileFlow/newDocumentApplied` | 副作用の結果（`carryOutOwedAction`（新しく始めること）の差し替えが受け入れられた）: `FR-095` ・ `RD-7` | — | 根 ・ `unsavedEditsStateMachine` |
 | `fileFlow/startupDocumentHeld` | 副作用の結果（起動時の文書の差し替えが受け入れられた）: `FR-062` ・ `RD-6` | — | `unsavedEditsStateMachine` |
 
 ### ファイル操作と問いのガード
@@ -907,7 +907,7 @@
 | ガード | 条件 | 根拠 |
 | --- | --- | --- |
 | `hasAnythingToReport` | <code>event.droppedTaskNames.length &gt; 0 &#124;&#124; event.missingTaskNames.length &gt; 0 &#124;&#124; event.exceptionDaysWithUnreadTimes.length &gt; 0 &#124;&#124; event.reportedCounts.length &gt; 0</code> | `FR-023` ・ `MG-14` ・ `U-62` ・ `FR-076` ・ `RS-114` |
-| `isBackToSavedDocument` | `event.isBackToSavedDocument`（「元に戻す」・やり直しの着地で、文書が印を下ろした時点の文書そのものに戻ったかは、呼び手が判じて運ぶ） | `FR-100` |
+| `isBackToSavedDocument` | `event.isBackToSavedDocument`（「元に戻す」・やり直しの反映で、文書が印を下ろした時点の文書そのものに戻ったかは、呼び手が判じて運ぶ） | `FR-100` |
 | `isBaselineRoute` | `fileOperationStateMachine.openRoute == 'baseline'` | `OP-15` |
 | `isDifferenceReviewSurface` | `event.surfaceName == 'U-61'` | `U-61` ・ `MG-6` |
 | `isFileOperationQuestion` | `confirmationStateMachine.owedAction == null`（ファイル操作が自ら立てた問い（`OP-4`・`DI-4`）は、答えた後に果たす操作を運ばない） | `OP-4` ・ `DI-4` ・ `NT-7` |
@@ -927,9 +927,9 @@
 | 出来事 | `fileFlow` |
 | --- | --- |
 | `fileFlow/documentFileSaved` | → 自己（`openedFileName` を書き換える（名が運ばれたときだけ）） |
-| `fileFlow/documentOpenLanded` | → 自己 [`hasAnythingToReport`（<code>event.droppedTaskNames.length &gt; 0 &#124;&#124; event.missingTaskNames.length &gt; 0 &#124;&#124; event.exceptionDaysWithUnreadTimes.length &gt; 0 &#124;&#124; event.reportedCounts.length &gt; 0</code>）] / `raiseFlowSurface`（`U-62`）（`droppedTaskNames` と `missingTaskNames` と `exceptionDaysWithUnreadTimes` と `reportedCounts` と `openedFileName` を書き換える（名は運ばれたときだけ））<br>→ 自己 [not `hasAnythingToReport`（<code>event.droppedTaskNames.length &gt; 0 &#124;&#124; event.missingTaskNames.length &gt; 0 &#124;&#124; event.exceptionDaysWithUnreadTimes.length &gt; 0 &#124;&#124; event.reportedCounts.length &gt; 0</code>）]（`openedFileName` を書き換える（名が運ばれたときだけ）） |
+| `fileFlow/documentOpenApplied` | → 自己 [`hasAnythingToReport`（<code>event.droppedTaskNames.length &gt; 0 &#124;&#124; event.missingTaskNames.length &gt; 0 &#124;&#124; event.exceptionDaysWithUnreadTimes.length &gt; 0 &#124;&#124; event.reportedCounts.length &gt; 0</code>）] / `raiseFlowSurface`（`U-62`）（`droppedTaskNames` と `missingTaskNames` と `exceptionDaysWithUnreadTimes` と `reportedCounts` と `openedFileName` を書き換える（名は運ばれたときだけ））<br>→ 自己 [not `hasAnythingToReport`（<code>event.droppedTaskNames.length &gt; 0 &#124;&#124; event.missingTaskNames.length &gt; 0 &#124;&#124; event.exceptionDaysWithUnreadTimes.length &gt; 0 &#124;&#124; event.reportedCounts.length &gt; 0</code>）]（`openedFileName` を書き換える（名が運ばれたときだけ）） |
 | `fileFlow/flowSurfaceClosed` | → 自己 [`isImportReportSurface`（`event.surfaceName == 'U-62'`）]（`droppedTaskNames` と `missingTaskNames` と `exceptionDaysWithUnreadTimes` と `reportedCounts` を空にする）<br>それ以外 → — |
-| `fileFlow/newDocumentLanded` | → 自己（`openedFileName` を空にする（新しく始めた文書はどのファイルにも無い —— `FR-095`）） |
+| `fileFlow/newDocumentApplied` | → 自己（`openedFileName` を空にする（新しく始めた文書はどのファイルにも無い —— `FR-095`）） |
 
 **図 F-036 — ファイル操作と問いの状態遷移**
 
@@ -955,7 +955,7 @@
 | `fileFlow/mergeMappingAsked` | — | — | — | — | → `awaitingMergeMapping` / `raiseFlowSurface`（`U-61`） | — | — | — | — |
 | `fileFlow/mergeMappingAnswered` | — | — | — | — | — | → `idle` [`isImportCanceled`（`event.mergeMapping.kind == 'cancelImport'`）] / `discardIncomingDocument`<br>→ `importingDocument` [not `isImportCanceled`（`event.mergeMapping.kind == 'cancelImport'`）] | → `idle` / `discardIncomingDocument`（この状態で出る合流の入口は `IC-97` だけなので、どの答えもインポートをやめる） | — | — |
 | `fileFlow/flowSurfaceClosed` | — | — | → `idle` [`isOpenChooserSurface`（`event.surfaceName == 'U-56'`）] / `discardIncomingDocument`<br>それ以外 → — | — | — | → `idle` [`isDifferenceReviewSurface`（`event.surfaceName == 'U-61'`）] / `discardIncomingDocument`<br>それ以外 → — | → `idle` [`isDifferenceReviewSurface`（`event.surfaceName == 'U-61'`）] / `discardIncomingDocument`<br>それ以外 → — | — | — |
-| `fileFlow/documentOpenLanded` | — | — | — | — | → `idle` | — | — | — | — |
+| `fileFlow/documentOpenApplied` | — | — | — | — | → `idle` | — | — | — | — |
 | `fileFlow/documentFileSaved` | — | — | — | — | — | — | — | — | → `idle` / `issueDelayFixBundle`（運んだ `fixBundle` があれば 1 つのバッチとして発行する（`writeForm` が `beforeFixOverwrite` のとき）。バッチのどれかを命令が断ったら何も当てず、断った行と理由を告げる） |
 | `fileFlow/diagnosticFixBackupSaved` | — | — | — | — | — | — | — | — | → `idle` / `issueDelayFixBundle`（運んだ `fixBundle` を 1 つのバッチとして発行する。`unsavedEditsStateMachine` とヘッダーのファイルの状態は動かさない（`SX-3`）） |
 | `fileFlow/documentFileWriteEnded` | — | — | — | — | — | — | — | — | → `idle`（運んだ `fixBundle` は捨てる —— 書けなかったときは直さない（`FR-155`）） |
@@ -1003,10 +1003,10 @@
 
 | 出来事 | `nothingUnsaved` | `editsUnsaved` |
 | --- | --- | --- |
-| `fileFlow/documentEditLanded` | → `editsUnsaved` | → `nothingUnsaved` [`isBackToSavedDocument`（`event.isBackToSavedDocument`）]（「元に戻す」・やり直しが、印を下ろした時点（保存・置き換え・新しく始める・起動）に持っていた文書そのものへ戻した）<br>それ以外 → — |
-| `fileFlow/documentOpenLanded` | → `editsUnsaved` [not `isReplaceChoice`（`event.openChoice == 'replace'`）]（合流・重ねは、ファイルに無い文書を作る。重ねも、重ねた予定と `S-69` を文書に書くので数える）<br>それ以外 → — | → `nothingUnsaved` [`isReplaceChoice`（`event.openChoice == 'replace'`）]（置き換えは、開いたファイルと同じ文書にする）<br>それ以外 → — |
+| `fileFlow/documentEditApplied` | → `editsUnsaved` | → `nothingUnsaved` [`isBackToSavedDocument`（`event.isBackToSavedDocument`）]（「元に戻す」・やり直しが、印を下ろした時点（保存・置き換え・新しく始める・起動）に持っていた文書そのものへ戻した）<br>それ以外 → — |
+| `fileFlow/documentOpenApplied` | → `editsUnsaved` [not `isReplaceChoice`（`event.openChoice == 'replace'`）]（合流・重ねは、ファイルに無い文書を作る。重ねも、重ねた予定と `S-69` を文書に書くので数える）<br>それ以外 → — | → `nothingUnsaved` [`isReplaceChoice`（`event.openChoice == 'replace'`）]（置き換えは、開いたファイルと同じ文書にする）<br>それ以外 → — |
 | `fileFlow/documentFileSaved` | — | → `nothingUnsaved` |
-| `fileFlow/newDocumentLanded` | — | → `nothingUnsaved` |
+| `fileFlow/newDocumentApplied` | — | → `nothingUnsaved` |
 | `fileFlow/startupDocumentHeld` | — | → `nothingUnsaved` |
 
 - `unsavedEditsStateMachine.nothingUnsaved` —— 初期。根拠 `FR-100` ・ `ZE-4`
@@ -1033,11 +1033,11 @@
 | 出来事 | どこから来るか | 運ぶ値 | 動かすもの |
 | --- | --- | --- | --- |
 | `fieldEntry/fieldFocusAsked` | 入力（欄に焦点を置くことを要求が名指した押下（名称・タスクグループ名・担当・注記の本文・枠の色・文書名））: `MK-13` ・ `FR-035` ・ `FR-097` | `fieldRow`（`PR-1` ・ `AT-53` ・ `PR-16` ・ `PR-21` ・ `PR-22` ・ `U-27`） | `fieldEditStateMachine` |
-| `fieldEntry/creationLanded` | 副作用の結果（作る書き込みが着地し、作ったものが文書に在る）: `TC-9` ・ `FR-091` ・ `HF-14` ・ `HF-17` | `created`（作ったタスクの UID か、足したタスクグループの ID） | 根 ・ `createdTaskNamingStateMachine` ・ `fieldEditStateMachine` |
+| `fieldEntry/creationApplied` | 副作用の結果（作る書き込みが文書に反映され、作ったものが文書に在る）: `TC-9` ・ `FR-091` ・ `HF-14` ・ `HF-17` | `created`（作ったタスクの UID か、足したタスクグループの ID） | 根 ・ `createdTaskNamingStateMachine` ・ `fieldEditStateMachine` |
 | `fieldEntry/fieldFocusWithdrawn` | 入力（`Esc`、欄の外の押し、パネルを閉じたこと、人が焦点を別の所へ動かしたこと、選択が変わったこと、求めた欄がパネルに無いこと。呼び手が決める）: `IN-5a` ・ `IN-5b` ・ `IN-4` | — | `fieldEditStateMachine` |
 | `fieldEntry/fieldEditBegan` | 入力（宿主が知らせる: 文字入力の欄で編集が始まった（焦点が入った）。人の押下・キーで入っても、求めた焦点が入っても同じ）: `IF-9` ・ `IN-5b` ・ `AG-9` | `fieldRow`（`IF-9` ・ `PR-1` ・ `AT-53` ・ `PR-16` ・ `PR-21` ・ `U-27` ・ `U-60` ・ `U-69`。編集が始まった欄が名乗る行 ID） | `createdTaskNamingStateMachine` ・ `fieldEditStateMachine` |
 | `fieldEntry/fieldEditEnded` | 入力（宿主が知らせる: その欄の編集が終わった（確定・取り消し・欄が消えた —— どれでも））: `IF-9` ・ `SK-19` ・ `IN-4` ・ `IN-6` ・ `FR-091` | `fieldRow`（`IF-9` ・ `PR-1` ・ `AT-53` ・ `PR-16` ・ `PR-21` ・ `U-27` ・ `U-60` ・ `U-69`。編集が終わった欄が名乗る行 ID） | `createdTaskNamingStateMachine` ・ `fieldEditStateMachine` |
-| `fieldEntry/choiceMoved` | ほかの領域の結果（選択。作ったものを選んだ変化は `creationLanded` が運ぶので送らない）: `FR-091` ・ `FR-072` | — | `createdTaskNamingStateMachine` |
+| `fieldEntry/choiceMoved` | ほかの領域の結果（選択。作ったものを選んだ変化は `creationApplied` が運ぶので送らない）: `FR-091` ・ `FR-072` | — | `createdTaskNamingStateMachine` |
 
 ### 名前付けと入力欄のガード
 
@@ -1056,7 +1056,7 @@
 
 | 出来事 | `fieldEntry` |
 | --- | --- |
-| `fieldEntry/creationLanded` | → 自己 [not `isCreatedTask`（`event.created.kind == 'task'`）] / `bringCreatedTaskGroupIntoSight`（足したタスクグループが描かれていないときだけ送る。描かれているかはシェルが次のレイアウトで判じる）<br>それ以外 → — |
+| `fieldEntry/creationApplied` | → 自己 [not `isCreatedTask`（`event.created.kind == 'task'`）] / `bringCreatedTaskGroupIntoSight`（足したタスクグループが描かれていないときだけ送る。描かれているかはシェルが次のレイアウトで判じる）<br>それ以外 → — |
 
 **図 F-038 — 名前付けと入力欄の状態遷移**
 
@@ -1071,7 +1071,7 @@
 
 | 出来事 | `idle` | `namingCreatedTask` | `createdNameEnded` |
 | --- | --- | --- | --- |
-| `fieldEntry/creationLanded` | → `namingCreatedTask` [`isCreatedTask`（`event.created.kind == 'task'`）]<br>それ以外 → — | → 自己 [`isCreatedTask`（`event.created.kind == 'task'`）]（`createdTaskUid` を書き換える）<br>それ以外 → — | → `namingCreatedTask` [`isCreatedTask`（`event.created.kind == 'task'`）]（`createdTaskUid` を書き換える（次に作ったタスクの名前付けが始まる））<br>それ以外 → — |
+| `fieldEntry/creationApplied` | → `namingCreatedTask` [`isCreatedTask`（`event.created.kind == 'task'`）]<br>それ以外 → — | → 自己 [`isCreatedTask`（`event.created.kind == 'task'`）]（`createdTaskUid` を書き換える）<br>それ以外 → — | → `namingCreatedTask` [`isCreatedTask`（`event.created.kind == 'task'`）]（`createdTaskUid` を書き換える（次に作ったタスクの名前付けが始まる））<br>それ以外 → — |
 | `fieldEntry/fieldEditEnded` | — | → `createdNameEnded` [`isNameField`（`event.fieldRow == 'PR-1'`）]（終わった欄が名前の欄（`PR-1`）。確定でも取り消しでも同じ —— 次の `Enter` が名前を確定する押下である）<br>それ以外 → — | — |
 | `fieldEntry/fieldEditBegan` | — | — | → `namingCreatedTask`（欄の編集がまた始まった —— 名前の編集の終わりは最後の出来事ではなくなる） |
 | `fieldEntry/choiceMoved` | — | → `idle` | → `idle` |
@@ -1091,7 +1091,7 @@
 | 出来事 | `idle` | `fieldFocusWanted` | `editingField` |
 | --- | --- | --- | --- |
 | `fieldEntry/fieldFocusAsked` | → `fieldFocusWanted` | → 自己（`fieldRow` を書き換える） | → `fieldFocusWanted` [not `isEditedField`（`in(fieldEditStateMachine.editingField) && fieldEditStateMachine.fieldRow == event.fieldRow`）]（求めた欄が編集中の欄なら求めは既に満ちている）<br>それ以外 → — |
-| `fieldEntry/creationLanded` | → `fieldFocusWanted`（`fieldRow` はタスクなら `PR-1`、タスクグループなら `AT-53`） | → 自己（`fieldRow` を書き換える） | → `fieldFocusWanted`（`fieldRow` はタスクなら `PR-1`、タスクグループなら `AT-53`） |
+| `fieldEntry/creationApplied` | → `fieldFocusWanted`（`fieldRow` はタスクなら `PR-1`、タスクグループなら `AT-53`） | → 自己（`fieldRow` を書き換える） | → `fieldFocusWanted`（`fieldRow` はタスクなら `PR-1`、タスクグループなら `AT-53`） |
 | `fieldEntry/fieldEditBegan` | → `editingField` | → `editingField`（求めた欄なら焦点が入った。別の欄なら人が焦点を動かした —— どちらも求めは終わる） | → 自己（`fieldRow` を書き換える（編集する欄が替わった）） |
 | `fieldEntry/fieldEditEnded` | — | — | → `idle` [`isEditedField`（`in(fieldEditStateMachine.editingField) && fieldEditStateMachine.fieldRow == event.fieldRow`）]<br>それ以外 → — |
 | `fieldEntry/fieldFocusWithdrawn` | — | → `idle` | — |
@@ -1120,16 +1120,16 @@
 
 | 出来事 | どこから来るか | 運ぶ値 | 動かすもの |
 | --- | --- | --- | --- |
-| `selection/objectsPicked` | 入力（対象を選ぶ押下・範囲・`Shift` での増減・全選択・端のドラッグで絞ること。新しい選択は呼び手（入力の翻訳係）が組み、値が変わったときだけ送る。⭐ `Ctrl` ドラッグのコピー（表 T-308 の `CY-8`）だけは、コピーが着地したあとに殻が組んで送る —— コピーの `UID` は書き込みが払い出す）: `SL-2` ・ `SL-3` ・ `SL-4` ・ `SK-2` ・ `SL-7a` ・ `CY-8` | `pickedObjects`（`SL-1` ・ `SL-7b`） | 根 ・ `selectionStateMachine` |
+| `selection/objectsPicked` | 入力（対象を選ぶ押下・範囲・`Shift` での増減・全選択・端のドラッグで絞ること。新しい選択は呼び手（入力の翻訳係）が組み、値が変わったときだけ送る。⭐ `Ctrl` ドラッグのコピー（表 T-308 の `CY-8`）だけは、コピーが文書に反映されたあとに殻が組んで送る —— コピーの `UID` は書き込みが払い出す）: `SL-2` ・ `SL-3` ・ `SL-4` ・ `SK-2` ・ `SL-7a` ・ `CY-8` | `pickedObjects`（`SL-1` ・ `SL-7b`） | 根 ・ `selectionStateMachine` |
 | `selection/emptyAreaClicked` | 入力（何にも当たらない場所での素の左クリック（構えなし））: `MK-11` ・ `SL-6` | — | `selectionStateMachine` |
 | `selection/selectionEscapePressed` | 入力（`Esc`。画面の値の `escapePressed` と同じ押下から呼び手が作る）: `IN-4` | `rung`（消費する `IN-4` の段の語。呼び手が詰める） | 根 ・ `selectionStateMachine` |
 | `selection/selectionSettleKeyPressed` | 入力（`Enter`。通知も確定していないその場の編集も無く、プロパティパネルも出していないときだけ呼び手が送る）: `SK-19` | — | 根 ・ `selectionStateMachine` |
 | `selection/selectionCleared` | 副作用の結果（画面の値の副作用 `clearSelection` の結果）: `FR-091` | — | `selectionStateMachine` |
-| `selection/selectionPruned` | 副作用の結果（書き込みが着地し、文書に無くなった対象を刈った。または、表示の切り替え・タスクグループの折りたたみと格納・縦軸の倍率で描かれなくなったタスクを刈った。⭐ 同じ着地で、文書に無くなったタスクグループもタスクグループの選択から刈る（`FR-085`））: `FR-081` ・ `UN-9` ・ `FR-049` ・ `FR-018` ・ `HR-1a` ・ `HR-6` ・ `FR-085` | `remainingObjects` ／ `chosenTaskGroups`（`FR-085`。刈ったあとに残るタスクグループ。文書から消えたタスクグループを除いたタスクグループの選択） | 根 ・ `selectionStateMachine` |
-| `selection/createdTaskSelected` | 副作用の結果（作る書き込みが着地し、作ったタスクが文書に在る）: `FR-001` ・ `FR-091` ・ `TC-9` | `createdTaskUid`（`TC-9`） | 根 ・ `selectionStateMachine` |
-| `selection/createdCommentBoxSelected` | 副作用の結果（置く書き込みが着地し、置いたコメントボックスが文書に在る）: `FR-019` ・ `AR-5` | `createdCommentBoxId`（`AT-110`） | 根 ・ `selectionStateMachine` |
+| `selection/selectionPruned` | 副作用の結果（書き込みが文書に反映され、文書に無くなった対象を刈った。または、表示の切り替え・タスクグループの折りたたみと格納・縦軸の倍率で描かれなくなったタスクを刈った。⭐ 同じ反映で、文書に無くなったタスクグループもタスクグループの選択から刈る（`FR-085`））: `FR-081` ・ `UN-9` ・ `FR-049` ・ `FR-018` ・ `HR-1a` ・ `HR-6` ・ `FR-085` | `remainingObjects` ／ `chosenTaskGroups`（`FR-085`。刈ったあとに残るタスクグループ。文書から消えたタスクグループを除いたタスクグループの選択） | 根 ・ `selectionStateMachine` |
+| `selection/createdTaskSelected` | 副作用の結果（作る書き込みが文書に反映され、作ったタスクが文書に在る）: `FR-001` ・ `FR-091` ・ `TC-9` | `createdTaskUid`（`TC-9`） | 根 ・ `selectionStateMachine` |
+| `selection/createdCommentBoxSelected` | 副作用の結果（置く書き込みが文書に反映され、置いたコメントボックスが文書に在る）: `FR-019` ・ `AR-5` | `createdCommentBoxId`（`AT-110`） | 根 ・ `selectionStateMachine` |
 | `selection/taskGroupsPicked` | 入力（タスクグループパネルでタスクグループを選ぶ・増減する）: `FR-085` ・ `FR-042` | `chosenTaskGroups` | 根 ・ `selectionStateMachine` |
-| `selection/createdTaskGroupSelected` | 副作用の結果（タスクグループを足す書き込みが着地し、足したタスクグループが文書に在る）: `HF-14` | `createdTaskGroupId` | 根 ・ `selectionStateMachine` |
+| `selection/createdTaskGroupSelected` | 副作用の結果（タスクグループを足す書き込みが文書に反映され、足したタスクグループが文書に在る）: `HF-14` | `createdTaskGroupId` | 根 ・ `selectionStateMachine` |
 | `selection/resourcesPicked` | 入力（担当リストで選ぶ・すべて選択・選択をすべて解除・増減する）: `FR-099` ・ `AS-6` | `chosenResources` | 根 |
 | `selection/copyTaken` | 入力（コピーできる選び方のときだけ呼び手が送る。コピーできないときは `RS-27` で断り、出来事を作らない）: `SK-4` ・ `FR-033` | `copiedForPaste` | 根 |
 

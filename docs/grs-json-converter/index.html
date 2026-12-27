@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-vgqR/mCPr9rBaTpNGKII6a6tHyljN126KIZtgTDAGgw='; script-src 'sha256-OfOYcoEZMCaeILuBMQV2KXKM0R4av8T48/2VEdSfeoI='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-vgqR/mCPr9rBaTpNGKII6a6tHyljN126KIZtgTDAGgw='; script-src 'sha256-rRqraWqs/vswwbphrhqMwMHPjTsksj95QSQAZF9PhVo='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>GRS JSON Version Converter</title>
 <style>
@@ -1067,7 +1067,7 @@ function mendCalendars(schedule, issuer, notes) {
 
 /**
  * IV-2 and IV-18 on task groups. The alpha GRS drew a task group whose parent is not in the document at the top
- * level (inTreeOrder in drawn-task-groups.ts); so does the beta now. A loop of task groups is cut at its first
+ * level (inTreeOrder in placed-task-groups.ts); so does the beta now. A loop of task groups is cut at its first
  * group in array order, which then stands at the top level. A group deeper than S-125 moves up (IV-5).
  * @param {Obj} schedule @param {Notes} notes
  */

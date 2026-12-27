@@ -193,62 +193,62 @@
 | 行 ID | 群 | 確定名（英） | 日本語 |
 | --- | --- | --- | --- |
 | K-1 | タイムルーラー | `pxPerDayAt1x` | 1 日の幅（`zoomX` = 1） |
-| K-112 | タイムルーラー | `rulerLabelGap` | 目盛ラベルどうしの隙間（横） |
-| K-113 | タイムルーラー | `rulerLabelPad` | 罫線と目盛ラベルの余白（縦） |
-| K-114 | タイムルーラー | `rulerLabelBottomPad` | 目盛ラベルの下側の余白（縦） |
-| K-4 | 縦の寸法 | `basePlanHeight` | 予定の縦幅（`zoomY` = 1） |
+| K-112 | タイムルーラー | `rulerLabelGapPx` | 目盛ラベルどうしの隙間（横） |
+| K-113 | タイムルーラー | `rulerLabelPadPx` | 罫線と目盛ラベルの余白（縦） |
+| K-114 | タイムルーラー | `rulerLabelBottomPadPx` | 目盛ラベルの下側の余白（縦） |
+| K-4 | 縦の寸法 | `basePlanHeightPx` | 予定の縦幅（`zoomY` = 1） |
 | K-5 | 縦の寸法 | `actualOfPlan` | 実績 ÷ 予定 |
-| K-6 | 縦の寸法 | `actualMin` | 実績の縦幅の下限 |
+| K-6 | 縦の寸法 | `actualMinPx` | 実績の縦幅の下限 |
 | K-7 | 縦の寸法 | `fontOfActual` | フォント ÷ 実績 |
-| K-8 | 縦の寸法 | `fontMin` | 最小フォント |
+| K-8 | 縦の寸法 | `fontMinPx` | 最小フォント |
 | K-9 | 縦の寸法 | `thinFontScale` | 細線のフォント倍率 |
-| K-10 | 縦の寸法 | `actualGap` | 予定から実績までの間隔（下に置くとき） |
-| K-11 | 縦の寸法 | `stackGap` | 積み段の間隔 |
-| K-12 | 縦の寸法 | `taskGroupGap` | タスクグループの間隔 |
+| K-10 | 縦の寸法 | `actualGapPx` | 予定から実績までの間隔（下に置くとき） |
+| K-11 | 縦の寸法 | `stackGapPx` | 積み段の間隔 |
+| K-12 | 縦の寸法 | `taskGroupGapPx` | タスクグループの間隔 |
 | K-13 | 形状の縦幅 | `shapeHeightOf.rectangle` | 矩形 |
 | K-14 | 形状の縦幅 | `shapeHeightOf.chevron` | 矢羽根 |
 | K-15 | 形状の縦幅 | `shapeHeightOf.arrow` | 矢印 |
 | K-16 | 形状の縦幅 | `shapeHeightOf.dumbbell` | ダンベル |
 | K-17 | 形状の縦幅 | `shapeHeightOf.milestone` | マイルストーン |
-| K-18 | 依存線 | `dependencyWidth` | 依存線の太さ |
-| K-19 | 依存線 | `dependencyArrowLength` | 矢印の三角形の長さ |
-| K-126 | 依存線 | `dependencyLeadOut` | 出口の走り |
-| K-127 | 依存線 | `dependencyLeadIn` | 入口の走り |
-| K-128 | 依存線 | `dependencyArrowWidth` | 矢印の三角形の底辺 |
-| K-22 | 進捗ステータスマーク | `markerSize` | マーク径 |
-| K-24 | 進捗ステータスマーク | `markerStroke` | 円の線の太さ |
+| K-18 | 依存線 | `dependencyWidthPx` | 依存線の太さ |
+| K-19 | 依存線 | `dependencyArrowLengthPx` | 矢印の三角形の長さ |
+| K-126 | 依存線 | `dependencyLeadOutPx` | 出口の走り |
+| K-127 | 依存線 | `dependencyLeadInPx` | 入口の走り |
+| K-128 | 依存線 | `dependencyArrowWidthPx` | 矢印の三角形の底辺 |
+| K-22 | 進捗ステータスマーク | `markerSizePx` | マーク径 |
+| K-24 | 進捗ステータスマーク | `markerStrokePx` | 円の線の太さ |
 | K-25 | 進捗ステータスマーク | `resumeScaleInvalid` | 再開日未定のときの縮小率 |
 | K-26 | 進捗ステータスマーク | `resumeArmOfMarker` | 再開マークの腕の長さ ÷ マーク |
 | K-27 | 進捗ステータスマーク | `resumeHeadOfMarker` | 再開マークの矢じり ÷ マーク |
-| K-28 | 進捗ステータスマーク | `resumeDashOn` | 再開マークへ繋ぐ破線の実部 |
-| K-29 | 進捗ステータスマーク | `resumeDashOff` | 再開マークへ繋ぐ破線の空部 |
+| K-28 | 進捗ステータスマーク | `resumeDashOnPx` | 再開マークへ繋ぐ破線の実部 |
+| K-29 | 進捗ステータスマーク | `resumeDashOffPx` | 再開マークへ繋ぐ破線の空部 |
 | K-129 | 進捗ステータスマーク | `resumeOpacityInvalid` | 再開日未定のときの濃さ |
-| K-130 | 進捗ステータスマーク | `resumeDashWidth` | 再開マークへ繋ぐ破線の太さ |
+| K-130 | 進捗ステータスマーク | `resumeDashWidthPx` | 再開マークへ繋ぐ破線の太さ |
 | K-30 | ラベル | `labelCoef` | 幅の概算係数 |
-| K-31 | ラベル | `labelPad` | タスク名を開始から離す隙間 |
-| K-32 | ラベル | `labelGap` | タスク名をマークから離す隙間 |
-| K-131 | ラベル | `milestoneNameMarkerGap` | マイルストーン名をマークから離す隙間 |
-| K-132 | ラベル | `assigneeLabelGap` | 担当と進捗のラベルを開始から離す隙間 |
-| K-147 | ラベル | `progressMarkerEdgeGap` | 進捗ステータスマークを棒の端から離す隙間 |
+| K-31 | ラベル | `labelPadPx` | タスク名を開始から離す隙間 |
+| K-32 | ラベル | `labelGapPx` | タスク名をマークから離す隙間 |
+| K-131 | ラベル | `milestoneNameMarkerGapPx` | マイルストーン名をマークから離す隙間 |
+| K-132 | ラベル | `assigneeLabelGapPx` | 担当と進捗のラベルを開始から離す隙間 |
+| K-147 | ラベル | `progressMarkerEdgeGapPx` | 進捗ステータスマークを棒の端から離す隙間 |
 | K-133 | ラベル | `milestoneNameStartOfWidth` | マイルストーン名の書き始め ÷ 菱形の幅 |
 | K-33 | ラベル | `labelBaseline` | ベースライン補正 |
 | K-34 | ラベル | `labelHaloOfFont` | 縁取りの太さ ÷ フォント |
 | K-35 | ラベル | `truncateUnits` | 打ち切り幅（半角換算） |
-| K-36 | ラベル | `taskGroupTitleFont` | タスクグループ名の文字 |
-| K-37 | ラベル | `taskGroupTitleIndent` | タスクグループ名の `TaskGroup` の深さ 1 段ぶんのインデント |
+| K-36 | ラベル | `taskGroupTitleFontPx` | タスクグループ名の文字 |
+| K-37 | ラベル | `taskGroupTitleIndentPx` | タスクグループ名の `TaskGroup` の深さ 1 段ぶんのインデント |
 | K-38 | ラベル | `taskGroupTitleTopScale` | `TaskGroup` 深さ 1 のタスクグループ名の倍率 |
-| K-39 | 形状の細部 | `planStroke` | 予定の輪郭線 |
+| K-39 | 形状の細部 | `planStrokePx` | 予定の輪郭線 |
 | K-43 | 形状の細部 | `chevronNotchOfHeight` | 矢羽根の切り欠き ÷ 高さ |
 | K-44 | 形状の細部 | `chevronNotchOfWidth` | 矢羽根の切り欠き ÷ 幅 |
 | K-46 | 形状の細部 | `arrowHeadOfSpan` | 矢印の矢じり ÷ 全長（上限） |
-| K-134 | 形状の細部 | `thinStrokeWidth` | 細線の太さ |
-| K-135 | 形状の細部 | `thinArrowHeadLength` | 細線の矢じりの横幅 |
-| K-136 | 形状の細部 | `thinArrowHeadHeight` | 細線の矢じりの縦幅 |
-| K-137 | 形状の細部 | `spanDotSize` | ダンベルの点の径 |
+| K-134 | 形状の細部 | `thinStrokeWidthPx` | 細線の太さ |
+| K-135 | 形状の細部 | `thinArrowHeadLengthPx` | 細線の矢じりの横幅 |
+| K-136 | 形状の細部 | `thinArrowHeadHeightPx` | 細線の矢じりの縦幅 |
+| K-137 | 形状の細部 | `spanDotSizePx` | ダンベルの点の径 |
 | K-48 | 形状の細部 | `starInnerOfOuter` | 星の内接半径 ÷ 外接半径 |
-| K-49 | 形状の細部 | `minShapeWidth` | ゼロ期間でも残す最小幅 |
-| K-50 | イナズマ線 | `progressLineWidth` | イナズマ線の太さ |
-| K-51 | イナズマ線 | `progressLineOverhang` | 上下へのはみ出し |
+| K-49 | 形状の細部 | `minShapeWidthPx` | ゼロ期間でも残す最小幅 |
+| K-50 | イナズマ線 | `progressLineWidthPx` | イナズマ線の太さ |
+| K-51 | イナズマ線 | `progressLineOverhangPx` | 上下へのはみ出し |
 | K-52 | 詳細度 | `rulerTierPxPerDayMonth` | 目盛が「年」から「年 ＋ 月」に変わる px/day |
 | K-53 | 詳細度 | `rulerTierPxPerDayWeek` | 目盛が「年 ＋ 月」から「年 ＋ 月 ＋ 週」に変わる px/day |
 | K-54 | 詳細度 | `rulerTierPxPerDayDay` | 目盛が「年 ＋ 月 ＋ 週」から「年 ＋ 月 ＋ 日 ＋ 曜日」に変わる px/day |
@@ -261,7 +261,7 @@
 | K-62 | ズーム | `zoomStep` ⛔ | 1 ノッチの倍率 |
 | K-63 | ズーム | `zoomMin` ⛔ | 下限 |
 | K-64 | ズーム | `zoomMax` ⛔ | 上限 |
-| K-65 | ズーム | `canvasPadding` | キャンバスの余白 |
+| K-65 | ズーム | `canvasPaddingPx` | キャンバスの余白 |
 | K-67 | 画面の状態 | `zoomX` | 1 日の幅 |
 | K-68 | 画面の状態 | `zoomY` | 縦のズーム倍率 |
 | K-69 | 画面の状態 | `leftEdgeDay` | 表示の左端が指す日付 |
@@ -309,10 +309,10 @@
 | K-104 | 依存線 | `dependencyLagDefault` | 依存を作ったときに置くラグ |
 | K-105 | 文字サイズ | `fontSizeStepSizes.S` / `fontSizeStepSizes.M` / `fontSizeStepSizes.L` | 文字サイズの段（S / M / L）の px |
 | K-106 | 画面の寸法 | `iconHintDelayMs` | アイコンの説明を出すまでの待ち時間 |
-| K-107 | 予実 | `actualInitialDuration` | ドラッグしたときの実績期間 |
-| K-108 | 予実 | `milestoneActualDuration` | マイルストーンの実績期間 |
+| K-107 | 予実 | `actualInitialWorkingDays` | ドラッグしたときの実績期間 |
+| K-108 | 予実 | `milestoneActualWorkingDays` | マイルストーンの実績期間 |
 | K-109 | 予実 | `dummyOpacity` | ダミーの濃さ |
-| K-115 | 注記 | `commentBoxPad` | コメントボックスの本文の箱の内側の余白 |
+| K-115 | 注記 | `commentBoxPadPx` | コメントボックスの本文の箱の内側の余白 |
 | K-116 | 注記 | `commentBoxWrapUnits` | コメントボックスの本文を折り返す単位数 |
 | K-118 | 保存と上限 | `carryMaxDepth` | 解釈しない要素の入れ子の深さの上限 |
 | K-119 | 出力 | `exportCanvasHeightCap` | エクスポートする絵の高さの上限 |
