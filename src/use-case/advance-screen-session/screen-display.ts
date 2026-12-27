@@ -1,4 +1,4 @@
-// AdvanceScreenSession -- the steps of the display machines (palette, milestone list, full screen, scale message, tooltip, landing mark, drop cue, parent task links) and the preferences.
+// AdvanceScreenSession -- the steps of the display machines (palette, milestone list, full screen, scale message, tooltip, parent task links) and the preferences.
 //
 // @unit      UF-303   (docs/spec/05-07-design.md, table T-075)
 // @component AdvanceScreenSession, layer UseCase (table T-062)
@@ -125,43 +125,6 @@ export function screenDisplayHandlersOf(tools: ScreenFileTools) {
     return moved(values, { currentTooltipDisplayState: { kind: 'allowed' } })
   }
 
-  // Spec: T-280, EL-16
-  /** @purity pure */
-  function onContinuationMarkClicked(
-    values: ScreenValues,
-    event: EventOf<'continuationMarkClicked'>,
-  ): ScreenStep {
-    const { landedLink, landedTarget } = event
-    return moved(values, { currentLandingMarkDisplayState: { kind: 'shown', landedBy: 'continuationMark', landedLink, landedTarget, landedRelatedTasks: [] } })
-  }
-
-  // Spec: T-280, SJ-10
-  /** @purity pure */
-  function onSearchJumpLanded(values: ScreenValues, event: EventOf<'searchJumpLanded'>): ScreenStep {
-    const { landedTarget, landedRelatedTasks } = event
-    return moved(values, { currentLandingMarkDisplayState: { kind: 'shown', landedBy: 'jump', landedLink: null, landedTarget, landedRelatedTasks } })
-  }
-
-  // Spec: T-280, EL-17
-  /** @purity pure */
-  function onLandingMarkClearAsked(values: ScreenValues): ScreenStep {
-    if (values.currentLandingMarkDisplayState.kind === 'hidden') return unchanged(values)
-    return moved(values, { currentLandingMarkDisplayState: { kind: 'hidden' } })
-  }
-
-  // Spec: T-280, OP-17
-  /** @purity pure */
-  function onFileDragEntered(values: ScreenValues, event: EventOf<'fileDragEntered'>): ScreenStep {
-    if (!SCREEN_VALUES_GUARDS.isOpenAccepted(event) || values.currentDropCueDisplayState.kind === 'shown') return unchanged(values)
-    return moved(values, { currentDropCueDisplayState: { kind: 'shown' } })
-  }
-
-  /** @purity pure */
-  function onFileDragLeft(values: ScreenValues): ScreenStep {
-    if (values.currentDropCueDisplayState.kind === 'hidden') return unchanged(values)
-    return moved(values, { currentDropCueDisplayState: { kind: 'hidden' } })
-  }
-
   // Spec: T-280, S-484, FR-135, IC-141
   /** @purity pure */
   function onParentTaskLinksToggled(values: ScreenValues): ScreenStep {
@@ -184,11 +147,6 @@ export function screenDisplayHandlersOf(tools: ScreenFileTools) {
     propertyPanelWidthSettled: onPropertyPanelWidthSettled,
     progressMarkerPressed: onProgressMarkerPressed,
     hintTargetChanged: onHintTargetChanged,
-    continuationMarkClicked: onContinuationMarkClicked,
-    landingMarkClearAsked: onLandingMarkClearAsked,
-    searchJumpLanded: onSearchJumpLanded,
-    fileDragEntered: onFileDragEntered,
-    fileDragLeft: onFileDragLeft,
     parentTaskLinksToggled: onParentTaskLinksToggled,
   } satisfies Partial<ScreenStepsByEvent>
 }

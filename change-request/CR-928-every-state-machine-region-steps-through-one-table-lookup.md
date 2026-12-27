@@ -168,8 +168,8 @@
 | UF-<次> | `AdvanceScreenSession` | `screen-windows.ts` | `pure` | 画面の値の領域（表 T-280）のうち、ウィンドウの 6 つのステートマシン（`searchPanelDisplayStateMachine` ・ `helpDisplayStateMachine` ・ `delayDiagnosisDisplayStateMachine` ・ `delayDiagnosisReportWindowDisplayStateMachine` ・ `resourceListWindowDisplayStateMachine` ・ `holidaySettingsWindowDisplayStateMachine`）が受ける出来事の段 | — |
 | UF-<次+1> | `AdvanceScreenSession` | `screen-surfaces.ts` | `pure` | 画面の値の領域（表 T-280）のうち、面・透かし・プロパティパネルの 3 つのステートマシン（`openSurfaceStateMachine` ・ `watermarkDisplayStateMachine` ・ `propertiesPanelContentStateMachine`）が受ける出来事の段と、`escapePressed` ・ `surfaceCloseAsked` の段。<br>文字を照らす 2 つの面（`U-60` ・ `U-69`）の 9 つの出来事の段は `text-entry-surfaces.ts` が持つ | — |
 | UF-<次+2> | `AdvanceScreenSession` | `screen-drafts.ts` | `pure` | 画面の値の領域（表 T-280）のうち、4 つの下書きのステートマシン（`baseTimeZoneDraftStateMachine` ・ `timeShiftDraftStateMachine` ・ `wholeScheduleShiftDraftStateMachine` ・ `calendarDraftStateMachine`）が受ける出来事の段と、`holidaySettingsWindowClosed` の段 | — |
-| UF-<次+3> | `AdvanceScreenSession` | `screen-arming-and-cursors.ts` | `pure` | 画面の値の領域（表 T-280）のうち、構えと二重カーソルの 2 つのステートマシン（`armModeStateMachine` ・ `dualCursorModeStateMachine`）が受ける出来事の段と、根の値 `dualCursor` ・ `guideCursorMode` を書く段 | — |
-| UF-<次+4> | `AdvanceScreenSession` | `screen-display.ts` | `pure` | 画面の値の領域（表 T-280）のうち、表示の 8 つのステートマシン（`paletteDisplayStateMachine` ・ `milestoneListDisplayStateMachine` ・ `fullScreenModeStateMachine` ・ `scaleMessageDisplayStateMachine` ・ `tooltipDisplayStateMachine` ・ `landingMarkDisplayStateMachine` ・ `dropCueDisplayStateMachine` ・ `parentTaskLinksDisplayStateMachine`）が受ける出来事の段と、根の値 `screenLanguage` ・ `helpLanguage` ・ `themePreference` ・ `propertyPanelWidth` ・ `rememberedActuals` を書く段 | — |
+| UF-<次+3> | `AdvanceScreenSession` | `screen-arming-and-cursors.ts` | `pure` | 画面の値の領域（表 T-280）のうち、構え・二重カーソル・着いた印・落とす印の 4 つのステートマシン（`armModeStateMachine` ・ `dualCursorModeStateMachine` ・ `landingMarkDisplayStateMachine` ・ `dropCueDisplayStateMachine`）が受ける出来事の段と、根の値 `dualCursor` ・ `guideCursorMode` を書く段 | — |
+| UF-<次+4> | `AdvanceScreenSession` | `screen-display.ts` | `pure` | 画面の値の領域（表 T-280）のうち、表示の 6 つのステートマシン（`paletteDisplayStateMachine` ・ `milestoneListDisplayStateMachine` ・ `fullScreenModeStateMachine` ・ `scaleMessageDisplayStateMachine` ・ `tooltipDisplayStateMachine` ・ `parentTaskLinksDisplayStateMachine`）が受ける出来事の段と、根の値 `screenLanguage` ・ `helpLanguage` ・ `themePreference` ・ `propertyPanelWidth` ・ `rememberedActuals` を書く段 | — |
 ```
 
 **表 T-075 の `UF-86`（`screen-values.ts`）の説明の欄**: 「画面の値の領域の遷移（表 T-280）と、そこから生成した型と初期値の区画」を「画面の値の領域の入口 `stepScreenValues`（5 つのファイルの段を合わせて引く）と、表 T-280 から生成した型と初期値と遷移表の定数の区画」にする。
@@ -186,10 +186,10 @@
 | `screen-surfaces.ts` | 10 | 行を持つステートマシンが面・透かし・パネルだけの 17 から下の 9 を除いた 8 と、ほかの組にも行を持つ `escapePressed`（4 つの組の 9 つのステートマシン）・`surfaceCloseAsked`（面とウィンドウの 3 つのステートマシン） |
 | `text-entry-surfaces.ts`（今あるファイル、`UF-246`） | 9 | 文字を照らす 2 つの面の出来事 —— `watermarkEntryPressed` ・ `watermarkUnlockAnswered` ・ `watermarkUnlockMatched` ・ `watermarkUnlockMismatched` ・ `relayConnectionAsked` ・ `relayConnectionAnswered` ・ `relayAddressMatched` ・ `relayAddressMismatched` ・ `relayConnectionWithdrawn`。表で動かすのは S2 |
 | `screen-drafts.ts` | 14 | 行を持つステートマシンが下書きだけの 13 と、`holidaySettingsWindowClosed`（ウィンドウと暦の下書き） |
-| `screen-arming-and-cursors.ts` | 4 | 行を持つステートマシンが構えと二重カーソルだけの出来事（`guideCursorEntryPressed` は根の升も持つ） |
-| `screen-display.ts` | 20 | 行を持つステートマシンが表示の 8 つだけの 15 と、根の升だけを持つ 5（`screenLanguageChosen` ・ `helpLanguageChosen` ・ `themePreferenceChosen` ・ `propertyPanelWidthSettled` ・ `progressMarkerPressed`） |
+| `screen-arming-and-cursors.ts` | 9 | 行を持つステートマシンが構え・二重カーソル・着いた印・落とす印だけの出来事（4 ＋ `continuationMarkClicked` ・ `landingMarkClearAsked` ・ `searchJumpLanded` ・ `fileDragEntered` ・ `fileDragLeft`。`guideCursorEntryPressed` は根の升も持つ）。設計の 3.2 節に合わせた |
+| `screen-display.ts` | 15 | 行を持つステートマシンが表示の 6 つだけの 10 と、根の升だけを持つ 5（`screenLanguageChosen` ・ `helpLanguageChosen` ・ `themePreferenceChosen` ・ `propertyPanelWidthSettled` ・ `progressMarkerPressed`） |
 
-数は 13 節の命令で数えた（21 ＋ 10 ＋ 9 ＋ 14 ＋ 4 ＋ 20 ＝ 78）。
+数は 13 節の命令で数えた（21 ＋ 10 ＋ 9 ＋ 14 ＋ 9 ＋ 15 ＝ 78）。
 
 **表 T-074 の `SU-3`**: ユニットの数を 5 足す（P1 との合わせ方は 5.2 節）。
 
