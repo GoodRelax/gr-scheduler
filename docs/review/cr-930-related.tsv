@@ -146,3 +146,4 @@ taskGroupGrabTreeOf	keep		shares only the words before landed or landing with Ta
 taskGroupGrabWheel	keep		shares only the words before landed or landing with TaskGroupGrabLanding, and holds no landing word
 fitOf	keep		shares only the words before landed or landing with fitOfLanded, and holds no landing word
 fitOfEmpty	keep		shares only the words before landed or landing with fitOfLanded, and holds no landing word
+START_NEW_DOCUMENT	keep		shares only the words before landed or landing with newDocumentLanded, and holds no landing word
