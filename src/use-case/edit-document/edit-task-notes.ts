@@ -67,7 +67,7 @@ function notesEdited(held: string, command: NotesCommand): NotesReading {
   return { ok: true, notes: linesJoined(linesJoined(command.prependedText ?? '', notes, lineEnd), command.appendedText ?? '', lineEnd) }
 }
 
-// Spec: FR-386, CM-123, IMPS-2153
+// Spec: FR-386, CM-123, UN-24, IMPS-2153
 /** @purity pure */
 export function editTaskNotes(document: Document, command: NotesCommand, task: Task): EditResult {
   const empty = emptyEditWhat(command)

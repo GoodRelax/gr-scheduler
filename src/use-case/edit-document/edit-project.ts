@@ -114,7 +114,7 @@ export function editProject(document: Document, command: ProjectCommand, written
   return withScheduleTimesShifted(document, command.minutes)
 }
 
-// Spec: FR-387, CM-124, IMPS-2155, IMPS-2156
+// Spec: FR-387, CM-124, UN-25, IMPS-2155, IMPS-2156
 // Why: the write hands over the time it stamps the document with, so the status date and the stamp name one moment.
 /** @purity pure */
 function statusDateSetToNow(document: Document, writtenAt: string | undefined): EditResult {
