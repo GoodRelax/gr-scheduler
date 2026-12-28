@@ -12,7 +12,7 @@ A boolean tool argument alone means `true`. You can also pass `true` or `false` 
 
 The CLI uses an atomic rename and has no lock. Two writers at the same moment can still lose one edit. A GRS page holding the same file open is another writer.
 
-- `--dryRun` is provisional. It runs the same edit and JSON validation, then prints the outcome and, in `changedTasks`, every task whose written value differs from the file, without writing the file.
+- `--dryRun` is provisional. It runs the same edit and JSON validation, then prints the outcome, `changedTasks` (the task changes the commands make) and `changedTasksOnOpen` (provisional: the task changes that opening the file makes, such as a percent complete recounted from the dates or a conversion from an older version), without writing the file.
 - `--writerName NAME` is provisional. It names the agent in the stamp of a schedule edit and defaults to `grs-cli`. The name must fit the document schema. `user` is reserved for the person at the screen.
 
 `exportJson` and `exportMspdi` require `--fileName` and write atomically. A relative path is resolved from the current working directory. With `--canOverwrite true`, an existing file is moved to `<fileName>.bak`, replacing any older backup. If publication fails, the CLI restores the original from the backup. If restoration also fails, the CLI reports the backup path.

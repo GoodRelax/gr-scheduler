@@ -66,6 +66,8 @@ const PARENT_FINISH_AFTER = '2027-05-26T17:00:00'
 const MSPDI_PASSTHROUGH = { Contact: 'Planning desk' }
 const FINISHED_TASK_UID = 9
 const STALE_PERCENT_COMPLETE = 40
+const RUNNING_TASK_UID = 3
+const RUNNING_TASK_LATER_FINISH = '2027-12-30T17:00:00'
 const EARLIER_SAVED_AT = '2028-01-01T00:00:00Z'
 
 type SearchPage = ReturnType<typeof searchPageOf>
@@ -293,6 +295,37 @@ describe('Relay tools and usage',
           expect(help).toContain(`--${name} (${shape.type}, optional)`)
           expect(help).toContain(shape.description)
         }
+      },
+    )
+
+    it.each([
+      ['readDocument', 'plan.json --taskUids 710 --parts tasks'],
+      ['readSchema', '--part commands --defs createTask,editTask'],
+      ['applyCommands', 'plan.json --request -'],
+    ])('shows the %s example right under the usage line',
+      /** @purity non-pure */
+      async (tool, example) => {
+        const cli = fixture()
+        expect(await cli.run([tool, '--help'])).toBe(0)
+        const lines = cli.stdout.join('\n').split('\n')
+        expect(lines[1]).toBe('')
+        expect(lines[2]).toBe('Examples:')
+        expect(lines).toContain(`  ${TOOL_NAME} ${tool} ${example}`)
+      },
+    )
+
+    it.each([
+      ['--part', 'notes'],
+      ['--part', 'commands', '--defs', 'createTask,editTask'],
+      ['--part', 'document', '--defs', 'Task'],
+    ])('answers the readSchema examples',
+      /** @purity non-pure */
+      async (...args: string[]) => {
+        const cli = fixture()
+        expect(await cli.run(['readSchema', ...args])).toBe(0)
+        const text = cli.stdout.join('\n')
+        expect(text).not.toMatch(/malformedRequest/)
+        if (text.startsWith('{')) expect(JSON.parse(text).unknown ?? []).toEqual([])
       },
     )
 
@@ -557,7 +590,7 @@ describe('schedule writes',
     )
 
     // Spec: RS-52
-    it('tells the RS-52 recount and lists in a dry run a task the commands did not touch whose written value differs',
+    it('tells the RS-52 recount and lists in a dry run the commands\' changes apart from the changes of opening the file',
       /** @purity non-pure */
       async () => {
         const tasks = SAMPLE_DOCUMENT.scheduleData.tasks?.map((task) => task.uid === FINISHED_TASK_UID
@@ -565,13 +598,46 @@ describe('schedule writes',
           : task)
         const cli = fixture({ schedule: JSON.stringify({ ...SAMPLE_DOCUMENT, scheduleData: { ...SAMPLE_DOCUMENT.scheduleData, tasks } }) })
         expect(await cli.run([...APPLY, '--dryRun'])).toBe(0)
-        expect(JSON.parse(cli.stdout.join('\n')).changedTasks).toContainEqual({
+        const answer = JSON.parse(cli.stdout.join('\n'))
+        expect(answer.changedTasksOnOpen).toEqual([{
           taskUid: FINISHED_TASK_UID, change: 'changed', field: 'percentComplete', before: STALE_PERCENT_COMPLETE, after: 100,
-        })
-        expect(cli.stderr).toEqual([expect.stringMatching(/^RS-52: The percent complete was counted again from the dates\..* affectedCount 1$/)])
+        }])
+        expect(answer.changedTasks).toEqual([{ taskUid: TASK_UID, change: 'changed', field: 'notes', after: FILE_NOTES }])
+        expect(cli.stderr).toEqual(['RS-52: The percent complete was counted again from the dates. affectedCount 1'])
         const consistent = fixture()
         expect(await consistent.run([...APPLY, '--dryRun'])).toBe(0)
         expect(consistent.stderr).toEqual([])
+      },
+    )
+
+    it('keeps the conversion of an older file apart from the commands\' changes in a dry run',
+      /** @purity non-pure */
+      async () => {
+        const cli = fixture({ schedule: oldSchedule() })
+        expect(await cli.run([...APPLY, '--dryRun'])).toBe(0)
+        const answer = JSON.parse(cli.stdout.join('\n'))
+        expect(answer.changedTasks).toEqual([{ taskUid: TASK_UID, change: 'changed', field: 'notes', after: FILE_NOTES }])
+        expect(answer.changedTasksOnOpen).toContainEqual(expect.objectContaining({ taskUid: TASK_UID, change: 'changed', field: 'grs' }))
+      },
+    )
+
+    it('chains the two lists when opening and the commands change the same field of one task',
+      /** @purity non-pure */
+      async () => {
+        const tasks = SAMPLE_DOCUMENT.scheduleData.tasks?.map((task) => task.uid === RUNNING_TASK_UID
+          ? { ...task, percentComplete: STALE_PERCENT_COMPLETE }
+          : task)
+        const request = JSON.stringify({ commands: [{ type: 'editTask', taskUid: RUNNING_TASK_UID, set: { finish: RUNNING_TASK_LATER_FINISH } }] })
+        const cli = fixture({ schedule: JSON.stringify({ ...SAMPLE_DOCUMENT, scheduleData: { ...SAMPLE_DOCUMENT.scheduleData, tasks } }), request })
+        expect(await cli.run([...APPLY, '--dryRun'])).toBe(0)
+        const answer = JSON.parse(cli.stdout.join('\n'))
+        const percentOf = (changes: readonly { field?: string }[]) =>
+          changes.find((change) => change.field === 'percentComplete') as { before: number; after: number } | undefined
+        const opened = percentOf(answer.changedTasksOnOpen)
+        const commanded = percentOf(answer.changedTasks)
+        expect(opened?.before).toBe(STALE_PERCENT_COMPLETE)
+        expect(commanded?.before).toBe(opened?.after)
+        expect(commanded?.after).not.toBe(commanded?.before)
       },
     )
 

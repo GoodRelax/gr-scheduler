@@ -144,6 +144,12 @@ const TOOLS_BY_NAME = new Map(TOOLS.map((tool) => [tool.name, tool] as const))
 const HEADLESS_NAMES: ReadonlySet<string> = new Set(HEADLESS_TOOLS)
 const WRITER_NAME_MAX_LENGTH = documentSchema.$defs.Editor.properties.name.maxLength
 const USER_WRITER_NAME = 'user'
+// Why: the Relay description has no command line, so the CLI adds its own example under it.
+const TOOL_EXAMPLES: Readonly<Record<string, readonly string[]>> = {
+  readDocument: ['plan.json --taskUids 710 --parts tasks'],
+  readSchema: ['--part notes', '--part commands --defs createTask,editTask', '--part document --defs Task'],
+  applyCommands: ['plan.json --request changes.json --dryRun', 'plan.json --request -'],
+}
 const DECIMAL_NUMBER = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/
 const MAX_REPORTED_DECODING_FAULTS = 5
 const YEAR_DIGITS = 4
@@ -205,7 +211,9 @@ function toolHelp(tool: ToolDefinition): string {
   const argumentsUsage = argumentLines.length === 0 ? '' : ' [--<argument> <value>]...'
   const editOptions = isEditing(tool.name) ? ' [--dryRun] [--writerName NAME]' : ''
   const usage = `Usage: ${TOOL_NAME} ${tool.name} ${file}${argumentsUsage}${editOptions}`
-  return [usage, '', tool.description, ...(argumentLines.length === 0 ? [] : ['', ...argumentLines])].join('\n')
+  const examples = TOOL_EXAMPLES[tool.name] ?? []
+  const exampleLines = examples.length === 0 ? [] : ['', 'Examples:', ...examples.map((example) => `  ${TOOL_NAME} ${tool.name} ${example}`)]
+  return [usage, ...exampleLines, '', tool.description, ...(argumentLines.length === 0 ? [] : ['', ...argumentLines])].join('\n')
 }
 
 /** @purity pure */
@@ -381,8 +389,8 @@ function scheduleConversionOf(text: string): { readonly text: string; readonly n
 function recountNoticeOf(recountedCount: number): string {
   const words = displayWords.reasons.find((reason) => reason.specTableRowId === RECOUNTED_PERCENT_COMPLETE_REASON)
   if (words === undefined) throw new Error(`missing words of ${RECOUNTED_PERCENT_COMPLETE_REASON}`)
-  const nextStep = 'nextStep' in words && words.nextStep !== undefined ? ` ${words.nextStep.en}` : ''
-  return `${RECOUNTED_PERCENT_COMPLETE_REASON}: ${words.text.en}${nextStep} affectedCount ${recountedCount}`
+  // Why: the next step speaks of the screen (Undo, a calendar change), which a command line does not have.
+  return `${RECOUNTED_PERCENT_COMPLETE_REASON}: ${words.text.en} affectedCount ${recountedCount}`
 }
 
 /** @purity pure */
@@ -683,9 +691,10 @@ async function applyScheduleEdit(
     printed = withSavedStamp(answer, saved)
   }
   if (!invocation.isDryRun) return printAnswer(printed, io)
-  // Trap: compare with the bytes of the file, not the read document: reading already recounts and converts.
-  const changedTasks = written === null ? [] : taskChangesOf(tasksOfJson(schedule.original), tasksOfJson(written))
-  io.writeStdout(JSON.stringify({ outcome: answer, changedTasks }, null, 2))
+  const openedTasks = tasksOfJson(savedTextOf(schedule.document))
+  const changedTasks = written === null ? [] : taskChangesOf(openedTasks, tasksOfJson(written))
+  const changedTasksOnOpen = taskChangesOf(tasksOfJson(schedule.original), openedTasks)
+  io.writeStdout(JSON.stringify({ outcome: answer, changedTasks, changedTasksOnOpen }, null, 2))
   return isRefused(answer) ? 1 : 0
 }
 
