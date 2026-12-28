@@ -284,7 +284,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--line);
   <li><b>Install grs-relay.mcpb in Claude Desktop.</b> Open <span class="menu">Settings › Extensions</span> in Claude Desktop, and drag <code>grs-relay.mcpb</code> onto the place that says <span class="menu">Drag .MCPB or .DXT files here to install</span>.</li>
   <li>A screen for <b>GRS Relay</b> opens. Click <span class="menu">Install</span>, and click <span class="menu">Install</span> again when asked to confirm.
     <div class="note">Do not drag and drop the file onto the chat box: dropping the file there only attaches the file to a message and installs nothing. Double-clicking the file does not install the file either.</div>
-    <div class="note">Claude Desktop shows a red warning that the extension gets access to everything on your computer and that Anthropic has not verified the developer of the extension. Claude Desktop shows the same red warning for every extension that is not from the Claude Desktop extension directory. GRS Relay comes from the download page; GRS Relay only serves the GRS page on <code>127.0.0.1</code> and carries Claude&rsquo;s calls to the GRS page. GRS Relay writes only the files Claude saves for you, and only into the save folder you choose (below).</div>
+    <div class="note">Claude Desktop shows a red warning that the extension gets access to everything on your computer and that Anthropic has not verified the developer of the extension. Claude Desktop shows the same red warning for every extension that is not from the Claude Desktop extension directory. GRS Relay comes from the download page; GRS Relay serves the GRS page on <code>127.0.0.1</code> and carries Claude&rsquo;s calls to the GRS page. GRS Relay writes only the files Claude saves for you, and only into the save folder you choose (below). <a href="#relay-check-en">Check GRS Relay before you install</a> lists what GRS Relay does, how to check that grs-relay.mcpb arrived unchanged, and how to check where grs-relay.mcpb was built.</div>
   </li>
   <li><b>Check that GRS Relay is on.</b> In <span class="menu">Settings › Extensions</span>, open <b>GRS Relay</b>: the <span class="menu">Enabled</span> switch is on.</li>
   <li><b>Ask Claude for the address of the GRS page.</b> In Claude Desktop, start a new conversation in <span class="menu">Claude Code</span> (or <span class="menu">Claude (chat)</span>) and send the text below as written:
@@ -348,6 +348,50 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--line);
   <li>Only the tab that GRS Relay served, with the secret key of the current GRS Relay start in the tab address, can connect. Other web pages cannot.</li>
   <li><b>But what Claude reads becomes part of your chat</b> and goes to the AI service (Claude) like anything you type. Let Claude read only a schedule you would also paste into the chat.</li>
 </ul>
+
+<h2 id="relay-check-en">Check GRS Relay before you install</h2>
+<p>Claude Desktop shows a red warning when you install GRS Relay (step 3). The facts below about GRS Relay and the GRS page come from the source code in the repository, and you can check each fact yourself.</p>
+
+<h3>The source code is public</h3>
+<ul>
+  <li>The source code of GRS Relay is public on GitHub under the Apache License 2.0. The main part is in <a href="https://github.com/GoodRelax/gr-scheduler/tree/main/src/framework/mcp-relay-server" rel="noreferrer noopener" target="_blank">src/framework/mcp-relay-server</a> in the repository <a href="https://github.com/GoodRelax/gr-scheduler" rel="noreferrer noopener" target="_blank">GoodRelax/gr-scheduler</a>.</li>
+  <li>Each time the download page is published, GitHub Actions builds grs-relay.mcpb from the main branch of the repository. The build steps are in <a href="https://github.com/GoodRelax/gr-scheduler/blob/main/.github/workflows/pages.yml" rel="noreferrer noopener" target="_blank">.github/workflows/pages.yml</a>.</li>
+</ul>
+
+<h3>What GRS Relay does, sends, and does not send</h3>
+<ul>
+  <li><b>Starting:</b> Claude Desktop starts GRS Relay as a Node.js program on your PC, and exchanges messages with GRS Relay through standard input and standard output. GRS Relay ends when Claude Desktop closes the standard input.</li>
+  <li><b>Listening:</b> GRS Relay waits for connections only on <code>127.0.0.1</code> (your own PC), on a free port number that changes at each start. GRS Relay serves only the GRS page at the address <code>/</code>, and connects only a GRS page that presents the secret key of the current start.</li>
+  <li><b>Connections out:</b> GRS Relay connects neither to the internet nor to another computer. The Node.js modules that GRS Relay uses are <code>http</code> (the server side only, for the web server inside your PC), <code>fs</code> (files), <code>crypto</code> (the secret key), <code>os</code> and <code>path</code> (folder paths), and <code>child_process</code> (starting the browser).</li>
+  <li><b>The GRS page:</b> The Content-Security-Policy of the GRS page limits the connections of the GRS page to the address that the GRS page came from and to <code>127.0.0.1</code>.</li>
+  <li><b>Files:</b> GRS Relay writes files only inside the save folder (<a href="#save-folder">above</a>): the file that Claude saves, the previous version as <code>.bak</code>, and a temporary <code>.tmp</code> file during the save. GRS Relay makes the save folder when the save folder is missing, and inside the save folder makes the folders that the file name names. GRS Relay refuses a file name that leads out of the save folder. GRS Relay reads the contents of no file on your PC; the GRS page and the schemas are built into GRS Relay.</li>
+  <li><b>Other programs:</b> GRS Relay starts another program only when Claude asks GRS Relay to open the GRS page in your browser. On Windows, <code>rundll32.exe</code> hands the GRS page address to your default browser; on macOS, <code>open</code> does the same.</li>
+  <li><b>What GRS Relay hands to Claude:</b> GRS Relay hands to Claude Desktop the answers that Claude asks for: the schedule contents, search results, the Delay Diagnosis Report, exported schedules, and the full path of each file that GRS Relay saved. The full path holds the user name of your PC (for example <code>C:\Users\&lt;name&gt;\Documents\GRS\plan.json</code>).</li>
+  <li><b>What reaches the AI company:</b> What GRS Relay hands to Claude becomes part of your chat. Claude Desktop sends the schedule contents that Claude read to Anthropic, the company that runs Claude, in the same way as the text you type. Another AI app can also send the schedule contents to the company behind the AI app. Let an AI read only a schedule that you would also paste into the chat.</li>
+</ul>
+
+<h3 id="relay-hash-en">Check that grs-relay.mcpb arrived unchanged</h3>
+<p>The download page offers <a href="grs-relay.mcpb.sha256" download="grs-relay.mcpb.sha256">grs-relay.mcpb.sha256</a> in the same place as grs-relay.mcpb. grs-relay.mcpb.sha256 holds the SHA-256 hash of the grs-relay.mcpb from the same build. When the two hashes match, grs-relay.mcpb was neither broken nor changed on the way from the download page to your PC. The hash comes from the download page too, so the hash does not show where grs-relay.mcpb was built.</p>
+<ol>
+  <li>Download grs-relay.mcpb.sha256 into the same folder as grs-relay.mcpb (usually the Downloads folder).</li>
+  <li>Run the two lines for your PC.
+    <ul>
+      <li><b>Windows:</b> open PowerShell (type <code>PowerShell</code> in the Start menu), and run:
+        <div class="prompt-box"><pre class="prompt" id="hash-win-en">cd $HOME\Downloads
+(Get-FileHash .\grs-relay.mcpb -Algorithm SHA256).Hash -eq (Get-Content .\grs-relay.mcpb.sha256).Split(' ')[0]</pre><button type="button" class="copy" data-copy="hash-win-en" data-done="Copied">Copy</button></div>
+        PowerShell shows <code>True</code> when the hashes match, and <code>False</code> when the hashes differ.</li>
+      <li><b>macOS:</b> open Terminal, and run:
+        <div class="prompt-box"><pre class="prompt" id="hash-mac-en">cd ~/Downloads
+shasum -a 256 -c grs-relay.mcpb.sha256</pre><button type="button" class="copy" data-copy="hash-mac-en" data-done="Copied">Copy</button></div>
+        Terminal shows <code>grs-relay.mcpb: OK</code> when the hashes match, and <code>FAILED</code> when the hashes differ.</li>
+    </ul></li>
+</ol>
+<div class="note">If the result is <code>False</code> or <code>FAILED</code>, do not install grs-relay.mcpb: delete both files, and download both files again. Before you download, delete older copies of the two files from the folder, so that the browser adds no number to the file names (for example <code>grs-relay (1).mcpb</code>).</div>
+
+<h3 id="relay-build-en">Check where grs-relay.mcpb was built</h3>
+<p>Each build of the download page records which GitHub Actions workflow built grs-relay.mcpb from which commit of GoodRelax/gr-scheduler (a build provenance attestation). The check needs the <a href="https://cli.github.com/" rel="noreferrer noopener" target="_blank">GitHub CLI</a> (<code>gh</code>), signed in with <code>gh auth login</code>. In the folder of grs-relay.mcpb, run:</p>
+<div class="prompt-box"><pre class="prompt" id="attest-en">gh attestation verify grs-relay.mcpb --repo GoodRelax/gr-scheduler</pre><button type="button" class="copy" data-copy="attest-en" data-done="Copied">Copy</button></div>
+<p>When GitHub Actions in GoodRelax/gr-scheduler built grs-relay.mcpb, gh reports a successful verification and ends with exit code 0. Otherwise gh reports an error and ends with exit code 1: do not install grs-relay.mcpb then.</p>
 
 <h2>Turn off or uninstall GRS Relay</h2>
 <ul>
@@ -415,7 +459,7 @@ Please tell me the address of the page to open.
   <pre>claude mcp add --transport stdio grs-relay -- node FOLDER/grs-relay.mjs</pre>
   <p>Replace <code>FOLDER</code> with the folder where you saved the file, then check with <code>/mcp</code> in Claude Code that grs-relay is connected. From step 5 on, ask Claude Code on the command line instead of Claude (chat).</p>
   <h3>Check the download</h3>
-  <p><a href="grs-relay.mcpb.sha256" download="grs-relay.mcpb.sha256">grs-relay.mcpb.sha256</a> holds the SHA-256 of grs-relay.mcpb. The bundle is not signed; the build records which source the bundle was made from (a build provenance attestation).</p>
+  <p><a href="grs-relay.mcpb.sha256" download="grs-relay.mcpb.sha256">grs-relay.mcpb.sha256</a> holds the SHA-256 of grs-relay.mcpb. The bundle is not signed; the build records which source the bundle was made from (a build provenance attestation). The steps of the checks are in <a href="#relay-hash-en">Check that grs-relay.mcpb arrived unchanged</a> and <a href="#relay-build-en">Check where grs-relay.mcpb was built</a>.</p>
 </details>
 
 <footer class="small">The download page holds every step of the setup. You do not need another manual.</footer>
@@ -461,7 +505,7 @@ Please tell me the address of the page to open.
   <li><b>Claude Desktop にインストールします。</b>Claude Desktop で <span class="menu">設定 › 拡張機能</span> を開き、「<span class="menu">.MCPBまたは.DXTファイルをここにドラッグしてインストールしてください</span>」と書かれた所へ、<code>grs-relay.mcpb</code> をドラッグ &amp; ドロップしてください。</li>
   <li><b>GRS Relay</b> の画面が開くので、右上の <span class="menu">インストール</span> をクリックしてください。「GRS Relayをインストールしますか？」と聞かれたら、もう一度 <span class="menu">インストール</span> をクリックします。
     <div class="note">チャットの入力欄へドラッグ &amp; ドロップしないでください。メッセージに添付されるだけで、インストールされません。ファイルをダブルクリックしてもインストールされません。</div>
-    <div class="note">GRS Relay の画面には「インストールすると、この拡張機能にコンピュータ上のすべてのデータへのアクセス権が付与されます。…」という赤い警告が出ます。Claude Desktop の拡張機能のディレクトリに載っていない拡張機能には、必ず同じ赤い警告が出ます。GRS Relay の配布元はこのページです。GRS Relay がするのは、GRS のページを <code>127.0.0.1</code> で提供し、Claude からの呼び出しを GRS のページへ中継することだけです。書き込むのは、Claude に保存させたファイルを、あなたが決めた保存先のフォルダ（下）へ書くときだけです。</div>
+    <div class="note">GRS Relay の画面には「インストールすると、この拡張機能にコンピュータ上のすべてのデータへのアクセス権が付与されます。…」という赤い警告が出ます。Claude Desktop の拡張機能のディレクトリに載っていない拡張機能には、必ず同じ赤い警告が出ます。GRS Relay の配布元はこのページです。GRS Relay は、GRS のページを <code>127.0.0.1</code> で提供し、Claude からの呼び出しを GRS のページへ中継します。書き込むのは、Claude に保存させたファイルを、あなたが決めた保存先のフォルダ（下）へ書くときだけです。GRS Relay がすること、grs-relay.mcpb が壊れずに届いたかを確かめる方法、grs-relay.mcpb をビルドした所を確かめる方法は、<a href="#relay-check-ja">インストールの前に GRS Relay を確かめる</a> にあります。</div>
   </li>
   <li><b>有効になっているか確認します。</b><span class="menu">設定 › 拡張機能</span> の「コンピューターにインストール済み」で <b>GRS Relay</b> の <span class="menu">設定</span> をクリックし、<span class="menu">有効</span> のスイッチがオンなら大丈夫です。</li>
   <li><b>GRS のページのアドレスを Claude に尋ねます。</b>Claude Desktop の <span class="menu">Claude Code</span>（または <span class="menu">Claude（チャット）</span>）で新しい会話を始め、次の文をそのまま送ってください。
@@ -525,6 +569,50 @@ Please tell me the address of the page to open.
   <li>接続できるのは、GRS Relay が提供したタブのうち、GRS Relay の起動ごとの秘密の鍵をアドレスに含むタブだけです。ほかの Web ページからは接続できません。</li>
   <li><b>ただし、Claude が読んだ内容はチャットの一部になり</b>、あなたが打った文と同じように AI のサービス（Claude）へ送られます。チャットに貼ってもよいスケジュールだけを Claude に読ませてください。</li>
 </ul>
+
+<h2 id="relay-check-ja">インストールの前に GRS Relay を確かめる</h2>
+<p>GRS Relay をインストールするとき、Claude Desktop は赤い警告を出します（手順 3）。下の GRS Relay と GRS のページの事実は、リポジトリのソースコードから書いたもので、あなた自身で確かめられます。</p>
+
+<h3>ソースコードは公開されています</h3>
+<ul>
+  <li>GRS Relay のソースコードは、Apache License 2.0 で GitHub に公開されています。中心の部分は、リポジトリ <a href="https://github.com/GoodRelax/gr-scheduler" rel="noreferrer noopener" target="_blank">GoodRelax/gr-scheduler</a> の <a href="https://github.com/GoodRelax/gr-scheduler/tree/main/src/framework/mcp-relay-server" rel="noreferrer noopener" target="_blank">src/framework/mcp-relay-server</a> にあります。</li>
+  <li>ダウンロードページを公開するたびに、GitHub Actions がリポジトリの main ブランチから grs-relay.mcpb をビルドします。ビルドの手順は <a href="https://github.com/GoodRelax/gr-scheduler/blob/main/.github/workflows/pages.yml" rel="noreferrer noopener" target="_blank">.github/workflows/pages.yml</a> に書かれています。</li>
+</ul>
+
+<h3>GRS Relay がすること・送るもの・送らないもの</h3>
+<ul>
+  <li><b>起動:</b> Claude Desktop が、GRS Relay をあなたの PC の Node.js のプログラムとして起動し、標準入力と標準出力で GRS Relay とやり取りします。Claude Desktop が標準入力を閉じると、GRS Relay は終了します。</li>
+  <li><b>待ち受け:</b> GRS Relay は <code>127.0.0.1</code>（あなたの PC）でだけ接続を待ち受けます。ポート番号は空いている番号で、起動のたびに変わります。GRS Relay が出すのはアドレス <code>/</code> の GRS のページだけで、GRS Relay が接続するのは、起動ごとの秘密の鍵を示した GRS のページだけです。</li>
+  <li><b>外への接続:</b> GRS Relay は、インターネットにも、ほかのコンピューターにも接続しません。GRS Relay が使う Node.js のモジュールは、<code>http</code>（サーバーの側だけ。PC の中の Web サーバーに使う）・<code>fs</code>（ファイル）・<code>crypto</code>（秘密の鍵）・<code>os</code> と <code>path</code>（フォルダのパス）・<code>child_process</code>（ブラウザーの起動）だけです。</li>
+  <li><b>GRS のページ:</b> GRS のページの Content-Security-Policy は、GRS のページが接続できる先を、GRS のページを出したアドレスと <code>127.0.0.1</code> だけに限ります。</li>
+  <li><b>ファイル:</b> GRS Relay がファイルを書くのは、保存先のフォルダ（<a href="#save-folder-ja">上</a>）の中だけです。GRS Relay が書くのは、Claude が保存するファイル、置き換える前のファイル（<code>.bak</code>）、保存の途中の一時ファイル（<code>.tmp</code>）です。保存先のフォルダが無いときは、GRS Relay が保存先のフォルダを作ります。GRS Relay は、保存先のフォルダの中に、ファイル名が示すフォルダも作ります。保存先のフォルダの外へ出るファイル名を、GRS Relay は断ります。GRS Relay は PC のファイルの中身を読みません。GRS のページとスキーマは GRS Relay の中に入っています。</li>
+  <li><b>ほかのプログラム:</b> GRS Relay がほかのプログラムを起動するのは、GRS のページをブラウザーで開くよう Claude が頼んだときだけです。Windows では <code>rundll32.exe</code>、macOS では <code>open</code> が、GRS のページのアドレスを既定のブラウザーへ渡します。</li>
+  <li><b>GRS Relay が Claude へ渡すもの:</b> GRS Relay は、Claude が頼んだ答え（スケジュールの中身・検索の結果・遅延診断のレポート・エクスポートしたスケジュール・GRS Relay が保存したファイルのフルパス）を Claude Desktop へ渡します。フルパスには PC のユーザー名が入ります（例: <code>C:\Users\&lt;name&gt;\Documents\GRS\plan.json</code>）。</li>
+  <li><b>AI の会社へ届くもの:</b> GRS Relay が Claude へ渡した中身は、チャットの一部になります。Claude Desktop は、Claude が読んだスケジュールの中身を、あなたが打った文と同じように、Claude を運営する会社の Anthropic へ送ります。ほかの AI アプリも、スケジュールの中身を AI アプリの会社へ送ることがあります。チャットに貼ってもよいスケジュールだけを AI に読ませてください。</li>
+</ul>
+
+<h3 id="relay-hash-ja">grs-relay.mcpb が壊れずに届いたか確かめる</h3>
+<p>ダウンロードページには、grs-relay.mcpb と同じ場所に <a href="grs-relay.mcpb.sha256" download="grs-relay.mcpb.sha256">grs-relay.mcpb.sha256</a> があります。grs-relay.mcpb.sha256 には、同じビルドで作った grs-relay.mcpb の SHA-256 のハッシュ値が書かれています。2 つのハッシュ値が合えば、grs-relay.mcpb は、ダウンロードページから PC へ届く途中で壊れても書き換えられてもいません。ハッシュ値もダウンロードページから届くので、grs-relay.mcpb をビルドした所はハッシュ値では分かりません。</p>
+<ol>
+  <li>grs-relay.mcpb.sha256 を、grs-relay.mcpb と同じフォルダ（ふつうは「ダウンロード」フォルダ）へダウンロードします。</li>
+  <li>お使いの PC の 2 行を実行します。
+    <ul>
+      <li><b>Windows:</b> PowerShell を開き（スタートメニューで <code>PowerShell</code> と入力）、次を実行します。
+        <div class="prompt-box"><pre class="prompt" id="hash-win-ja">cd $HOME\Downloads
+(Get-FileHash .\grs-relay.mcpb -Algorithm SHA256).Hash -eq (Get-Content .\grs-relay.mcpb.sha256).Split(' ')[0]</pre><button type="button" class="copy" data-copy="hash-win-ja" data-done="コピーしました">コピー</button></div>
+        ハッシュ値が合えば PowerShell は <code>True</code> と出し、合わなければ <code>False</code> と出します。</li>
+      <li><b>macOS:</b> ターミナルを開き、次を実行します。
+        <div class="prompt-box"><pre class="prompt" id="hash-mac-ja">cd ~/Downloads
+shasum -a 256 -c grs-relay.mcpb.sha256</pre><button type="button" class="copy" data-copy="hash-mac-ja" data-done="コピーしました">コピー</button></div>
+        ハッシュ値が合えばターミナルは <code>grs-relay.mcpb: OK</code> と出し、合わなければ <code>FAILED</code> と出します。</li>
+    </ul></li>
+</ol>
+<div class="note"><code>False</code> か <code>FAILED</code> が出たら、grs-relay.mcpb をインストールしないでください。2 つのファイルを削除して、2 つともダウンロードし直してください。ダウンロードの前に、フォルダにある古い 2 つのファイルを削除しておくと、ブラウザーはファイル名に番号（例: <code>grs-relay (1).mcpb</code>）を足しません。</div>
+
+<h3 id="relay-build-ja">grs-relay.mcpb をビルドした所を確かめる</h3>
+<p>ダウンロードページのビルドは、GoodRelax/gr-scheduler のどのコミットから、どの GitHub Actions のワークフローが grs-relay.mcpb をビルドしたかを記録します（ビルドの来歴の証明）。確かめるには、<a href="https://cli.github.com/" rel="noreferrer noopener" target="_blank">GitHub CLI</a>（<code>gh</code>）が要り、<code>gh auth login</code> でサインインしておく必要があります。grs-relay.mcpb のあるフォルダで、次を実行します。</p>
+<div class="prompt-box"><pre class="prompt" id="attest-ja">gh attestation verify grs-relay.mcpb --repo GoodRelax/gr-scheduler</pre><button type="button" class="copy" data-copy="attest-ja" data-done="コピーしました">コピー</button></div>
+<p>GoodRelax/gr-scheduler の GitHub Actions が grs-relay.mcpb をビルドしたときは、gh は確かめに成功したと出し、終了コード 0 で終わります。grs-relay.mcpb をビルドした所を確かめられないときは、gh はエラーを出し、終了コード 1 で終わります。終了コード 1 のときは、grs-relay.mcpb をインストールしないでください。</p>
 
 <h2>止める・アンインストール</h2>
 <ul>
@@ -592,7 +680,7 @@ GRS のスケジュールを読み書きしてもらうために、GRS のペー
   <pre>claude mcp add --transport stdio grs-relay -- node FOLDER/grs-relay.mjs</pre>
   <p><code>FOLDER</code> は、ファイルを保存したフォルダに置き換えてください。Claude Code で <code>/mcp</code> を打ち、grs-relay が接続されていることを確かめます。手順 5 からは、Claude（チャット）の代わりにコマンドライン版の Claude Code に頼みます。</p>
   <h3>ダウンロードしたものを確かめる</h3>
-  <p><a href="grs-relay.mcpb.sha256" download="grs-relay.mcpb.sha256">grs-relay.mcpb.sha256</a> には grs-relay.mcpb の SHA-256 が書かれています。バンドルに署名はありません。どのソースからビルドしたかは、ビルドの来歴の証明に記録されています。</p>
+  <p><a href="grs-relay.mcpb.sha256" download="grs-relay.mcpb.sha256">grs-relay.mcpb.sha256</a> には grs-relay.mcpb の SHA-256 が書かれています。バンドルに署名はありません。どのソースからビルドしたかは、ビルドの来歴の証明に記録されています。確かめる手順は <a href="#relay-hash-ja">grs-relay.mcpb が壊れずに届いたか確かめる</a> と <a href="#relay-build-ja">grs-relay.mcpb をビルドした所を確かめる</a> にあります。</p>
 </details>
 
 <footer class="small">ダウンロードページに、インストールの手順がすべて載っています。ほかの説明書は不要です。</footer>
