@@ -4,7 +4,7 @@
 > —— 2026-12-29、Projects の Designer のスレッド。枝: `claude/project-thread-7mx21t`。`origin/develop` の頭 `49fd23584` から切った。  
 > 当てる裁定: BGQA132（`docs/development-records/owner-qa/goodrelax-qa-b132-grs-cli-and-uat.md`）の問 1「a」・問 2「a」・問 4（U-7）「おかしいなら、まれでもこのくらい直せよ。」・問 5（U-38）「βの前に直す。」・問 6（U-56）「b 変な挙動は直せ。」。台帳の `JDG-` の番号は統合役が振る。  
 > 新しい ID: `CR-944`、`IMPS-2123`・`IMPS-2124`、`OP-21`、`SCN-202`〜`SCN-206`、ガード `isHandedDocument`。どれも 2026-12-29 に、木 `49fd23584` で `git grep -c` が 0 件だった（本 CR を当てる前）。`CR-944` は、開いている PR と閉じた PR の検索（`gh pr list --state all --search CR-944`）でも 0 件だった。  
-> 残る問い: 1（7 節。AI が読む新しい英文 1 つの言い回しを、オーナーが確かめる）。
+> 残る問い: 0。AI が読む新しい英文 1 つ（7 節）は、オーナーが BGQA134 の問 1 で a（この 2 文）と決めた（2026-12-29、「どちらもa推奨通り」）。
 
 ---
 
@@ -25,7 +25,7 @@
 - 件 1: `FR-103` の `IMPS-1601`（日で寄せるときは既定の時刻を書く）と、`FR-107` の `PE-1`（両端を同じ経過時間だけ動かす）・`FR-011` の `IMPS-425`（予定の日付だけをずらす）が食い違っていた。コードは `IMPS-1601` を本体の移動にも当てていた。`IMPS-1601` が本体の移動に当たらないことを書き、`PE-1` に日の数と時刻を保つことを書いた。数え方は `CY-5`（コピーをずらす量）にそろえた。`IMPS-425` はもとから「日付だけをずらす」と書くので変えない。
 - 件 1（確かめの指摘、2026-12-29）: 日の数を「寄せた日 − 元の開始の日」と書くと、時刻を表示して日で寄せる間に、20:00 に始まるタスクを少し左へ引いただけで 1 日右へ動く（`CY-5` も同じ形、今のコードの `item-grab.ts` の `bodyDayCount` も同じ）。引く前の開始も同じ読み（`IMPS-1602`・`IMPS-1603`）で日に置き、2 つの日の差を数とした。`CY-5` には同じ数え方の文を 1 つ足した。
 - 件 3（確かめの指摘、2026-12-29）: develop のコードはタスクの無い MSPDI を開く（PR 299）が、仕様の `IV-20` はタスクグループの無い文書を断るとだけ書き、MSPDI の例外を書いていなかった。`IMPS-2001` に MSPDI の場合と `GRS JSON` の場合を書き分けた。
-- 件 4: 表 T-023d の `GR-21` の注は「帯を押しても動かさない」（持ち主、2026-09-22）と書いていた。BGQA132 の問 5 の答えが新しいので、注を書き替え、`FR-051` に `IMPS-2124` を足した。
+- 件 4: 表 T-023d の `GR-21` の注は「帯を押しても動かさない」（持ち主、2026-09-22）と書いていた。その後、BGQA115 の問 5 で持ち主は「帯を押しても今のまま」と決めた（`JDG-4873`、2026-12-27）。BGQA132 の問 5（「βの前に直す。」）がこの 2 つを覆したので、注を書き替え、`FR-051` に `IMPS-2124` を足し、設定値 `S-208` の説明に 5 つ目の使い道（帯の押しと引きを分ける距離）を足した。
 - 件 5: `OP-10` は、表示位置が自動の文書を全体表示の倍率で描くと書くが、`Agent API` の `readDocument`（`AM-3`）は「文書の凍結された複製」で、保存した 15 を返していた。`OP-21` を足し、`AM-3` の説明に 1 文を足した。
 
 出たこと（R4、ステートマシン）:
@@ -142,7 +142,7 @@
 | `tests/contract/state-machine-unsaved-edits.contract.test.ts` | 多数 | 試験の `documentOpenApplied` の見本が `isHandedDocument` を持たず、ガードの式を読む `tests/contract/guard-language.ts` が `event.isHandedDocument` を引けない | 見本に `isHandedDocument` を足し、真の置き換えの場合を足す |
 | `tests/contract/state-machine-file-flow.contract.test.ts` | 多数 | 同じ | 同じ |
 | `tests/contract/cr-767-wave-2-composites-and-the-panel-rung.contract.test.ts` | 1 | ガードの数を 74 と数えている（本 CR で 75） | 数を 75 にする |
-| `tests/contract/cr-767-wave-3-generated-judgments.contract.test.ts` | 2 | ガードの真と偽の場合の表に `fileFlow/isHandedDocument` が無い | 真と偽の場合を足す |
+| `tests/contract/cr-767-wave-3-generated-judgments.contract.test.ts` | 4 | ガードの真と偽の場合の表に `fileFlow/isHandedDocument` が無い | 真と偽の場合を足す |
 
 件 4: 帯を押して動かさずに離したとき表示位置が動かないことを主張する試験があれば、`IMPS-2124` に合わせて直す（本 CR の木の `vitest run` では赤は出なかった）。
 
@@ -162,13 +162,13 @@
 
 ---
 
-## 7. 外に出る文（❓ オーナーが 1 行ずつ確かめる）
+## 7. 外に出る文（✅ BGQA134 の問 1 で決まった）
 
 | 置き場 | 前 | 後 |
 | --- | --- | --- |
 | `AM-3` の説明（en、AI が読む） | （無い） | While documentSettings.scrollPosition.type is automatic, the page draws the document with Zoom to Fit, or at the stored zoom for a document opened from the startup template, and documentSettings.dayWidthPx and documentSettings.verticalZoom.ratio hold the values that the page draws, not the values stored in the document. Writing dayWidthPx with editDocumentSettings, or changing the vertical zoom with verticalZoomIn, verticalZoomOut or verticalZoomTo, ends Zoom to Fit and also writes a fixed scrollPosition at the place that the page drew. |
 
-英文は確かめの席の案（AI が直に読める `scrollPosition.type` で条件を言い、用語集の `X-6` の英語 Zoom to Fit を使い、`scrollPosition` が書かれることを言う）に、起動テンプレートの例外と、縦のズームの命令（`verticalZoomIn`・`verticalZoomOut`・`verticalZoomTo`）を足した。オーナーには BGQA134 で聞く。`AM-3` の日本語の説明は仕様の表（表 T-107）にだけ出る。リリースノートの下書きは木に無い。次のリリースノートに要る文の案:
+英文は確かめの席の案（AI が直に読める `scrollPosition.type` で条件を言い、用語集の `X-6` の英語 Zoom to Fit を使い、`scrollPosition` が書かれることを言う）に、起動テンプレートの例外と、縦のズームの命令（`verticalZoomIn`・`verticalZoomOut`・`verticalZoomTo`）を足した。オーナーが BGQA134 の問 1 で a と決めた。`AM-3` の日本語の説明は仕様の表（表 T-107）にだけ出る。リリースノートの下書きは木に無い。次のリリースノートに要る文の案:
 
 - 日本語:「時刻を隠した表示でタスクを横に動かしても、タスクの時刻と長さが変わらなくなりました。スクロールバーの帯を押すと、1 画面ぶん送るようになりました。」
 - 英語: "Moving a task sideways with the time of day hidden now keeps the task's times and length. A press on a scrollbar track now scrolls one screen."
@@ -185,7 +185,9 @@
 | `bash .claude/skills/spec-graph-check/check.sh`（後） | `FAILURES ABOVE -- red: 37 66 85 97`（下の注） |
 | `npm run gen:check` | 緑（exit 0） |
 | `tsc --noEmit`（`npm run typecheck` の前半） | 赤 5 件（件 2。`documentOpenApplied` を組む所が運ぶ値を持たない。5 節）。⚠️ 確かめの指摘を入れた後の木では、運ぶ値を `isHandedDocument` に替えたので、手で書いた `FileFlowValuesEventCarried` に `isHandedDocument: boolean` が要る（`TS2367` は消える）。測り直しは PC の速さの測りが済んでから |
+| `tsc -p tsconfig.entity.json --noEmit`（`npm run typecheck` の後半） | 赤 1 件（件 2。`file-flow-values.ts` の生成された比べ。前半の 5 件の 1 つと同じ所） |
 | `vite build` | 緑（`dist/` は書き戻した —— 刷り直しは統合役） |
+| `vitest run`（クラウド、`572f3a120`、確かめの席が測った） | 赤は件 2 の 4 ファイルだけ（1518 件）。`npm run gen:check` は 0 |
 | `vitest run`（全体） | `Test Files  4 failed \| 943 passed (947)`、`Tests  1518 failed \| 71100 passed \| 28 expected fail \| 24 skipped \| 10 todo (72680)`。赤は 5 節の表の 4 ファイルだけ |
 | `induced.py`（後） | 輪 3 つ: `CY-5`・`FR-103`・`FR-107`・`PE-1`（件 1 のコミットで `PE-1` と `IMPS-1601` を一緒に書いた。`CY-5` は変えない）／ `AM-3`・`OP-21`（件 5 で一緒に書いた）／ `FR-051`・`GR-21`（件 4 で一緒に書いた） |
 
