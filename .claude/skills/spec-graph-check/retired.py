@@ -464,6 +464,11 @@ RETIRED = {'FR-050', 'T-030',
            # rulings.md, the change requests, tests/ and the requirement rows
            # that still cite S-418 name them, so the seats stay burned.
            'S-418', 'K-138',
+           # CR-918 W5 (7) (ruling JDG-3277, 2026-10-25): S-236, the 0.625 the
+           # chart was drawn at when the display scale reads 100, left table
+           # T-206 -- the 38 constants it multiplied now hold the product.
+           # rulings.md and the change requests name it, so the seat stays burned.
+           'S-236',
            # CR-851 (ruling JDG-3315, 2026-10-25): a task group may hold
            # neither a name nor a task it stands for, and shows an empty title,
            # so IV-8 (name and derivedFromTaskUid not both null, table T-220)
