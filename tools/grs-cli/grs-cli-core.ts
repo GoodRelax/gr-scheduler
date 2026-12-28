@@ -13,14 +13,16 @@ import {
   type AgentApiWiring,
   type AgentSnapshot,
 } from '../../src/adapter/agent-api-endpoint/agent-api-endpoint'
-import { documentFromJson } from '../../src/adapter/document-codec/document-codec'
+import { documentFromJson, jsonFromDocument, writtenVersions } from '../../src/adapter/document-codec/document-codec'
 import {
   schemaToolResultOf,
   type SchemaResource,
 } from '../../src/adapter/mcp-tool-translator/mcp-protocol-answers'
 import relayDescriptions from '../../src/adapter/mcp-tool-translator/mcp-tool-descriptions.json'
 import { isPlainRecord, relayedCallOf } from '../../src/adapter/mcp-tool-translator/mcp-tool-translator'
+import displayWords from '../../src/adapter/screen-renderer/display-words.json'
 import { DEFAULT_TASK_GROUP_NAME } from '../../src/adapter/screen-renderer/screen-renderer'
+import { RECOUNTED_PERCENT_COMPLETE_REASON } from '../../src/use-case/advance-screen-session/outcome-notification-reasons'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { emptyHistory } from '../../src/entity/document-model/edit-history/edit-history'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
@@ -30,6 +32,7 @@ import {
   emptyChangeWatchers,
   notifyChangeWatchers,
 } from '../../src/use-case/notify-change-watchers/notify-change-watchers'
+import { documentStampedAt } from '../../src/use-case/save-document/save-document'
 import versionTableJson from '../grs-json-converter/grs-json-versions.json'
 // @ts-expect-error -- The JavaScript converter ships without a TypeScript declaration.
 import * as versionConverter from '../grs-json-converter/grs-json-versions.mjs'
@@ -119,6 +122,14 @@ type TaskChange =
   | { taskUid: number; change: 'changed'; field: string; before?: unknown; after?: unknown }
 
 type FailedDecoding = Extract<ReturnType<typeof documentFromJson>, { readonly ok: false }>
+interface TextLayout {
+  readonly hasByteOrderMark: boolean
+  readonly isMultiline: boolean
+  readonly indent: string
+  readonly lineEnd: string
+  readonly hasFinalLineEnd: boolean
+}
+
 type SnapshotTimes = Pick<AgentSnapshot, 'readAt' | 'localReadAt'>
 
 class UsageError extends Error {}
@@ -365,6 +376,15 @@ function scheduleConversionOf(text: string): { readonly text: string; readonly n
   }
 }
 
+// Spec: RS-52
+/** @purity pure */
+function recountNoticeOf(recountedCount: number): string {
+  const words = displayWords.reasons.find((reason) => reason.specTableRowId === RECOUNTED_PERCENT_COMPLETE_REASON)
+  if (words === undefined) throw new Error(`missing words of ${RECOUNTED_PERCENT_COMPLETE_REASON}`)
+  const nextStep = 'nextStep' in words && words.nextStep !== undefined ? ` ${words.nextStep.en}` : ''
+  return `${RECOUNTED_PERCENT_COMPLETE_REASON}: ${words.text.en}${nextStep} affectedCount ${recountedCount}`
+}
+
 /** @purity pure */
 function decodingMessageOf(reading: FailedDecoding): string {
   const faults = reading.faults.slice(0, MAX_REPORTED_DECODING_FAULTS)
@@ -412,10 +432,10 @@ function taskFieldChangesOf(before: Task, after: Task): TaskChange[] {
 }
 
 /** @purity pure */
-function taskChangesOf(before: Schedule, after: Schedule): TaskChange[] {
-  const remainingTasks = new Map((after.tasks ?? []).map((task) => [task.uid, task] as const))
+function taskChangesOf(beforeTasks: readonly Task[], afterTasks: readonly Task[]): TaskChange[] {
+  const remainingTasks = new Map(afterTasks.map((task) => [task.uid, task] as const))
   const changes: TaskChange[] = []
-  for (const beforeTask of before.tasks ?? []) {
+  for (const beforeTask of beforeTasks) {
     const afterTask = remainingTasks.get(beforeTask.uid)
     if (afterTask === undefined) {
       changes.push({ taskUid: beforeTask.uid, change: 'removed' })
@@ -426,6 +446,41 @@ function taskChangesOf(before: Schedule, after: Schedule): TaskChange[] {
   }
   for (const taskUid of remainingTasks.keys()) changes.push({ taskUid, change: 'added' })
   return changes
+}
+
+/** @purity pure */
+function tasksOfJson(text: string): readonly Task[] {
+  const parsed: unknown = JSON.parse(withoutBom(text))
+  // Why: an alpha file holds its rows under schedule, not scheduleData; reading only one would show every task as added.
+  const holder = isPlainRecord(parsed) ? parsed['scheduleData'] ?? parsed['schedule'] : undefined
+  const tasks = isPlainRecord(holder) && Array.isArray(holder['tasks']) ? holder['tasks'] : []
+  // Why: the rows are compared field by field as plain JSON values, so their shape is not checked here.
+  return tasks as Task[]
+}
+
+/** @purity pure */
+function layoutOf(original: string): TextLayout {
+  const lines = withoutBom(original).trim().split(/\r?\n/)
+  const firstMember = lines.slice(1).find((line) => line.trim() !== '') ?? ''
+  return {
+    hasByteOrderMark: original.startsWith('\uFEFF'),
+    isMultiline: lines.length > 1,
+    indent: /^[ \t]*/.exec(firstMember)?.[0] ?? '',
+    lineEnd: original.includes('\r\n') ? '\r\n' : '\n',
+    hasFinalLineEnd: /\n$/.test(original),
+  }
+}
+
+// Spec: FR-024
+// Why: the codec writes one space per depth, and JSON.stringify cuts a wider indent to 10 characters, so each line is indented again by its depth.
+/** @purity pure */
+function textInLayout(text: string, layout: TextLayout): string {
+  const body = layout.isMultiline
+    ? text.replace(/\r?\n$/, '').split('\n')
+      .map((line) => layout.indent.repeat(line.length - line.trimStart().length) + line.trimStart())
+      .join(layout.lineEnd)
+    : JSON.stringify(JSON.parse(text))
+  return (layout.hasByteOrderMark ? '\uFEFF' : '') + body + (layout.hasFinalLineEnd ? layout.lineEnd : '')
 }
 
 /** @purity pure */
@@ -441,9 +496,20 @@ function exportTextOf(answer: unknown): string {
   throw new Error('export did not return text')
 }
 
+// Spec: FR-101
 /** @purity pure */
-function validatedEditTextOf(answer: unknown): string {
-  const text = exportTextOf(answer)
+function savedTextOf(document: Document): string {
+  return jsonFromDocument(document, writtenVersions(GREATEST_KNOWN, null))
+}
+
+// Spec: FR-101
+/** @purity pure */
+function withSavedStamp(answer: Record<string, unknown>, saved: Document): Record<string, unknown> {
+  return saved.documentStamp === undefined ? answer : { ...answer, stamp: saved.documentStamp }
+}
+
+/** @purity pure */
+function validatedEditTextOf(text: string): string {
   const validated = documentFromJson(text, GREATEST_KNOWN)
   if (!validated.ok) throw new Error(`written text fails the schema: ${decodingMessageOf(validated)}`)
   return text
@@ -495,6 +561,7 @@ function readScheduleFile(path: string, io: CliIo): OpenedSchedule {
   if (!reading.ok) throw new Error(decodingMessageOf(reading))
   // Trap: the codec can open a newer minor or patch version when it understands every field.
   if (reading.formatVersion === 'newerThanKnown') throw new Error('RS-64')
+  if (reading.recountedCount > 0) io.writeStderr(recountNoticeOf(reading.recountedCount))
   return { path: canonicalPath, original, document: reading.document }
 }
 
@@ -598,19 +665,26 @@ async function applyScheduleEdit(
   const { document } = schedule
   // Trap: an unstamped file reads with the template stamp, which the holder must also carry for the write check.
   const editable = document.documentStamp === undefined ? { ...document, documentStamp: stampOf(document) } : document
-  const wiring = wiringOf(editable, invocation.writerName, io.readCurrentTime())
+  // Consistency: one clock reading stamps both the edit and the save, as one call of the CLI.
+  const now = io.readCurrentTime()
+  const wiring = wiringOf(editable, invocation.writerName, now)
   const api = installAgentApi(wiring)
   const answer = await callEdit(api, invocation.member, params)
+  let written: string | null = null
+  let printed: unknown = answer
   if (isPlainRecord(answer) && answer['isAccepted'] === true) {
-    const exported = await callRelay(api, 'exportJson')
-    if (isRefused(exported)) return printAnswer(exported, io)
-    const text = validatedEditTextOf(exported)
-    if (!invocation.isDryRun && !io.writeFileIfUnchanged(schedule.path, schedule.original, text)) {
+    const edited = wiring.holder.read().document
+    // Trap: a dry run saves nothing, so its text keeps the save time the file already had.
+    const saved = invocation.isDryRun ? edited : documentStampedAt(edited, readSnapshotTimes(now).readAt)
+    written = validatedEditTextOf(textInLayout(savedTextOf(saved), layoutOf(schedule.original)))
+    if (!invocation.isDryRun && !io.writeFileIfUnchanged(schedule.path, schedule.original, written)) {
       throw new Error('the file changed while editing')
     }
+    printed = withSavedStamp(answer, saved)
   }
-  if (!invocation.isDryRun) return printAnswer(answer, io)
-  const changedTasks = taskChangesOf(document.scheduleData, wiring.holder.read().document.scheduleData)
+  if (!invocation.isDryRun) return printAnswer(printed, io)
+  // Trap: compare with the bytes of the file, not the read document: reading already recounts and converts.
+  const changedTasks = written === null ? [] : taskChangesOf(tasksOfJson(schedule.original), tasksOfJson(written))
   io.writeStdout(JSON.stringify({ outcome: answer, changedTasks }, null, 2))
   return isRefused(answer) ? 1 : 0
 }

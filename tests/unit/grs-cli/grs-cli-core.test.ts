@@ -11,7 +11,7 @@ import { describe, expect, it, vi } from 'vitest'
 import documentSchema from '../../../docs/spec/_source/grs-document.schema.json'
 import sampleSchedule from '../../../sample-schedule/Three-Year Product Plan.json'
 import { searchPageOf } from '../../../src/adapter/agent-api-endpoint/agent-api-answers'
-import { documentFromJson } from '../../../src/adapter/document-codec/document-codec'
+import { documentFromJson, jsonFromDocument } from '../../../src/adapter/document-codec/document-codec'
 import relayDescriptions from '../../../src/adapter/mcp-tool-translator/mcp-tool-descriptions.json'
 import { schemaNotes } from '../../../src/adapter/mcp-tool-translator/mcp-tool-translator'
 import type { Document } from '../../../src/entity/document-model/document/document'
@@ -64,6 +64,9 @@ const PARENT_UID = 1
 const PARENT_FINISH_BEFORE = '2027-05-21T17:00:00'
 const PARENT_FINISH_AFTER = '2027-05-26T17:00:00'
 const MSPDI_PASSTHROUGH = { Contact: 'Planning desk' }
+const FINISHED_TASK_UID = 9
+const STALE_PERCENT_COMPLETE = 40
+const EARLIER_SAVED_AT = '2028-01-01T00:00:00Z'
 
 type SearchPage = ReturnType<typeof searchPageOf>
 type Task = NonNullable<Document['scheduleData']['tasks']>[number]
@@ -134,6 +137,18 @@ function fixture({
     readCurrentTime: () => new Date(now),
   }
   return { files, stdout, stderr, writes, resolveFilePath, readFile, readStdin, run: (args: readonly string[]) => main(args, io) }
+}
+
+// Why: a file in the order the GRS save writes, with notes on the edited task and a save time, laid out as given.
+/** @purity pure */
+function savedLayoutOf(indent: string, lineEnd: string): string {
+  const tasks = SAMPLE_DOCUMENT.scheduleData.tasks?.map((task) => task.uid === TASK_UID ? { ...task, notes: 'Earlier notes' } : task)
+  const stamp = { ...SAMPLE_DOCUMENT.documentStamp, fileSavedAt: EARLIER_SAVED_AT, lastEditedBy: { type: 'agent', name: 'Earlier agent' } }
+  const document = { ...SAMPLE_DOCUMENT, documentStamp: stamp, scheduleData: { ...SAMPLE_DOCUMENT.scheduleData, tasks } } as Document
+  const saved = JSON.parse(jsonFromDocument(decodedScheduleOf(JSON.stringify(document)), { grsJsonVersion: VERSION })) as unknown
+  return JSON.stringify(saved, null, 1).split('\n')
+    .map((line) => indent.repeat(line.length - line.trimStart().length) + line.trimStart())
+    .join(lineEnd)
 }
 
 /** @purity pure */
@@ -500,6 +515,63 @@ describe('schedule writes',
           isAccepted: false, refusal: { reason: 'malformedRequest' },
         })
         expect(cli.writes).toEqual([])
+      },
+    )
+
+    it.each([
+      { label: 'two spaces, CRLF, final line end', bom: '', indent: '  ', lineEnd: '\r\n', finalLineEnd: '\r\n' },
+      { label: 'a tab, LF, no final line end', bom: '', indent: '\t', lineEnd: '\n', finalLineEnd: '' },
+      { label: 'twelve spaces and a byte order mark', bom: '\uFEFF', indent: ' '.repeat(12), lineEnd: '\n', finalLineEnd: '\n' },
+    ])('writes back in the layout of the file ($label) so that only the changed lines differ, in place',
+      /** @purity non-pure */
+      async ({ bom, indent, lineEnd, finalLineEnd }) => {
+        const cli = fixture({ schedule: bom + savedLayoutOf(indent, lineEnd) + finalLineEnd })
+        const original = cli.files.get(PLAN) ?? ''
+        expect(await cli.run(APPLY)).toBe(0)
+        const written = cli.files.get(PLAN) ?? ''
+        expect(written.startsWith(bom + '{' + lineEnd)).toBe(true)
+        expect(written.endsWith('}' + finalLineEnd)).toBe(true)
+        const before = original.split(lineEnd)
+        const after = written.split(lineEnd)
+        // Why: the file already holds notes and a save time, so no line is added and a moved row or key shows at its index.
+        expect(after).toHaveLength(before.length)
+        const changed = after.flatMap((line, index) => line === before[index] ? [] : [line.trim().split('"')[1]])
+        expect(changed.sort()).toEqual(['documentUpdatedAt', 'fileSavedAt', 'name', 'notes', 'scheduleDataUpdatedAt'])
+      },
+    )
+
+    // Spec: FR-101
+    it('stamps the save time as fileSavedAt on a write, in the file and the answer, and keeps it on a dry run',
+      /** @purity non-pure */
+      async () => {
+        const schedule = savedLayoutOf(' ', '\n')
+        const cli = fixture({ schedule })
+        expect(await cli.run(APPLY)).toBe(0)
+        expect(decodedScheduleOf(cli.files.get(PLAN)).documentStamp?.fileSavedAt).toBe('2028-09-19T10:00:00Z')
+        expect(JSON.parse(cli.stdout.join('\n')).stamp.fileSavedAt).toBe('2028-09-19T10:00:00Z')
+        const dry = fixture({ schedule })
+        expect(await dry.run([...APPLY, '--dryRun'])).toBe(0)
+        expect(JSON.parse(dry.stdout.join('\n')).outcome.stamp.fileSavedAt).toBe(EARLIER_SAVED_AT)
+        expect(dry.files.get(PLAN)).toBe(schedule)
+      },
+    )
+
+    // Spec: RS-52
+    it('tells the RS-52 recount and lists in a dry run a task the commands did not touch whose written value differs',
+      /** @purity non-pure */
+      async () => {
+        const tasks = SAMPLE_DOCUMENT.scheduleData.tasks?.map((task) => task.uid === FINISHED_TASK_UID
+          ? { ...task, percentComplete: STALE_PERCENT_COMPLETE }
+          : task)
+        const cli = fixture({ schedule: JSON.stringify({ ...SAMPLE_DOCUMENT, scheduleData: { ...SAMPLE_DOCUMENT.scheduleData, tasks } }) })
+        expect(await cli.run([...APPLY, '--dryRun'])).toBe(0)
+        expect(JSON.parse(cli.stdout.join('\n')).changedTasks).toContainEqual({
+          taskUid: FINISHED_TASK_UID, change: 'changed', field: 'percentComplete', before: STALE_PERCENT_COMPLETE, after: 100,
+        })
+        expect(cli.stderr).toEqual([expect.stringMatching(/^RS-52: The percent complete was counted again from the dates\..* affectedCount 1$/)])
+        const consistent = fixture()
+        expect(await consistent.run([...APPLY, '--dryRun'])).toBe(0)
+        expect(consistent.stderr).toEqual([])
       },
     )
 

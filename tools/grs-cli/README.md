@@ -8,11 +8,11 @@ The positional `<grs-json-file>` is provisional. Every tool requires it except `
 
 A boolean tool argument alone means `true`. You can also pass `true` or `false` explicitly. Arrays accept a comma-separated list or a JSON array. For `applyFixProposals`, pass an explicit `[]` to apply the recommended fixes. An empty or blank comma list is a usage error. Object arguments accept a path to a JSON file, `-` for stdin, or an inline JSON object. The CLI checks command-line usage before reading any file or stdin. The CLI prints Agent API answers as JSON and `readSchema` prints Relay's text.
 
-`applyCommands` reads a Relay `request` object. If `expectedStamp` is absent from the request, the CLI supplies the stamp from the file it just opened. For an accepted `applyCommands` or `applyFixProposals`, the CLI exports the edited document and reads it back through the codec before replacing the original. A write is refused if the original bytes changed before the final content check.
+`applyCommands` reads a Relay `request` object. If `expectedStamp` is absent from the request, the CLI supplies the stamp from the file it just opened. For an accepted `applyCommands` or `applyFixProposals`, the CLI exports the edited document and reads it back through the codec before replacing the original. A write is refused if the original bytes changed before the final content check. The written file keeps the indentation, line ends and final line end of the original file; rows and keys are in the order the GRS save writes. A write is a save, so `documentStamp.fileSavedAt` becomes the time of the write; `--dryRun` leaves it.
 
 The CLI uses an atomic rename and has no lock. Two writers at the same moment can still lose one edit. A GRS page holding the same file open is another writer.
 
-- `--dryRun` is provisional. It runs the same edit and JSON validation, then prints the outcome and task changes without writing the file.
+- `--dryRun` is provisional. It runs the same edit and JSON validation, then prints the outcome and, in `changedTasks`, every task whose written value differs from the file, without writing the file.
 - `--writerName NAME` is provisional. It names the agent in the stamp of a schedule edit and defaults to `grs-cli`. The name must fit the document schema. `user` is reserved for the person at the screen.
 
 `exportJson` and `exportMspdi` require `--fileName` and write atomically. A relative path is resolved from the current working directory. With `--canOverwrite true`, an existing file is moved to `<fileName>.bak`, replacing any older backup. If publication fails, the CLI restores the original from the backup. If restoration also fails, the CLI reports the backup path.
