@@ -130,7 +130,7 @@ const rigOf = (options: RigOptions = {}): Rig => {
     shownTooltipAndNotifications,
     readRelayAddressHeld: () => '',
     readRelayPageAddressTold: () => null,
-    pointerPress: { previewDocument: () => null, heldPropertiesPanelWidthPx: () => null, pressed: () => null },
+    pointerPress: { previewDocument: () => null, heldPropertiesPanelWidthPx: () => null, pressed: () => null, holdScrollbarsShown: () => undefined },
     underPointer: {
       hintHolder: () => null, grab: () => null, pointerAt: () => null, iconUnderPointer: () => null, part: () => null, iconRow: () => null,
     },

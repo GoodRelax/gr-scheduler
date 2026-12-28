@@ -31,7 +31,8 @@ const TEXT_COLUMNS = Object.keys(CHANGE_LOG_TEXT_LENGTHS) as readonly TextColumn
 
 // Trap: count code points, as JSON Schema maxLength does; text.length counts UTF-16 units.
 /** @purity pure */
-function isWithinLength(column: TextColumn, text: string): boolean {
+function isWithinLength(column: TextColumn, text: string | undefined): boolean {
+  if (text === undefined) return true
   const { min, max } = CHANGE_LOG_TEXT_LENGTHS[column]
   const length = [...text].length
   return length >= min && length <= max
@@ -48,10 +49,7 @@ export function editChangeLog(
     return refusedEdit([reject(command.type, 'IMPS-2126', 'the write hands over no time and no editor for the entry')])
   }
   const { type, ...texts } = command
-  const misfit = TEXT_COLUMNS.find((column) => {
-    const text = texts[column]
-    return text !== undefined && !isWithinLength(column, text)
-  })
+  const misfit = TEXT_COLUMNS.find((column) => !isWithinLength(column, texts[column]))
   if (misfit !== undefined) {
     const { min, max } = CHANGE_LOG_TEXT_LENGTHS[misfit]
     return refusedEdit([reject(type, 'IMPS-2125', `${misfit} must hold ${min} to ${max} characters`, 'malformedRequest')])

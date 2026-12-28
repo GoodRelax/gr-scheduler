@@ -24,7 +24,7 @@ const REVISIONS = (
   }
 ).revisions
 
-/** The newest version whose ledger row does one of the given things to an older relay. */
+// Why: each effect is a whenRelayIsOlder value of the ledger; the newest row that holds one of them sets the bound.
 const newestRelayBound = (...effects: readonly string[]): string =>
   REVISIONS.filter((row) => effects.includes(row.whenRelayIsOlder ?? '')).at(-1)?.agentApiVersion ?? '1.0.0'
 

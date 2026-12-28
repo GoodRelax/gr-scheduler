@@ -56,7 +56,6 @@ import {
 } from '../../adapter/image-exporter/image-exporter'
 import {
   agentVerticalZoomWrites,
-  drawnViewWrites,
   commandFromInput,
   fitWrites,
   hasDraggedPastThreshold,
@@ -153,6 +152,7 @@ import {
   refusedSlopeLimitHoldOf,
   replaceHeldDocument,
   replaceHeldDocumentAt,
+  scrollPlaceWrites,
   settingsLimitsOf,
   writeDocument,
 } from './document-write-gate'
@@ -518,11 +518,13 @@ function snapshotSourceOf(parts: FrameLoopParts): AgentApiSeams['source'] {
       const heldNotchesFrame = frameValues.read()
       if (heldNotchesFrame !== null) applyHeldZoomNotches(parts, heldNotchesFrame)
       const frame = frameValues.read()
+      const held = holder.read().document
       return {
-        document: holder.read().document,
+        document: held,
         documentAsWritten: heldViewPlace.documentAsShown(documentStampedAt(holder.read().document, parts.documentFileFlow.readFileSaved().fileSavedAt)),
         selection: selectedObjectsIn(parts.readSession()),
-        frame,
+        // Why: OP-21: the drawn zoom stands for the document only while the fit draws it; a frame drawn before a write naming a place does not.
+        frame: frame === null || heldViewPlace.fitDrawnPlaceOf(held) !== null ? frame : { ...frame, unstoredZoom: null },
         exportScene: exportScene(parts),
         isGestureInFlight: isChangingDocumentIn(parts.readSession()),
         isEditingInPlace: isEditingFieldIn(parts.readSession()),
@@ -535,6 +537,15 @@ function snapshotSourceOf(parts: FrameLoopParts): AgentApiSeams['source'] {
       }
     },
   }
+}
+
+// Spec: OP-21
+/** @purity pure */
+function fitEndWritesOf(drawn: ReturnType<HeldViewPlace['fitDrawnPlaceOf']>): readonly DocumentCommand[] {
+  const ratio = drawn?.verticalZoom?.ratio
+  const place = drawn?.scrollPosition
+  if (drawn?.dayWidthPx === undefined || place?.type !== 'fixed' || ratio === undefined) return []
+  return scrollPlaceWrites(place, { dayWidthPx: drawn.dayWidthPx, verticalZoom: { ratio } })
 }
 
 /** @purity non-pure */
@@ -570,12 +581,9 @@ function agentApiSeamsOf(parts: FrameLoopParts, snapshotSource: AgentApiSeams['s
       const frame = frameValues.read()
       return frame === null ? null : agentVerticalZoomWrites(collectInputContext(parts, frame), command)
     },
-    // Why: OP-21: an Agent API zoom write ends the fit as a person's zoom does, from the screen drawn before the batch.
+    // Why: OP-21: an Agent API day width write ends the fit as a person's zoom does: the drawn zoom and place go first.
     /** @purity non-pure */
-    pageDrawnViewWrites: () => {
-      const frame = frameValues.read()
-      return frame === null ? null : drawnViewWrites(collectInputContext(parts, frame))
-    },
+    pageDrawnViewWrites: () => fitEndWritesOf(parts.heldViewPlace.fitDrawnPlaceOf(parts.documentHolder.read().document)),
     /** @purity non-pure */
     askToOpenFile: () => {
       sendToSession(AGENT_OPEN_FILE_ASKED, null)

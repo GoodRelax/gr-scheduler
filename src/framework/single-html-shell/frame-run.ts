@@ -564,6 +564,7 @@ function showScheduleCanvasPicture(
 /** @purity non-pure */
 function showScreenViewAndPlaceFocus(parts: FrameLoopParts, screen: ScreenWiring, screenView: ScreenView): void {
   parts.shownTooltipAndNotifications.holdShown(screenView)
+  parts.pointerPress.holdScrollbarsShown(screenView.frame.scrollbars)
   parts.followTimedNotifications(standingNotificationsIn(parts.readSession()), parts.underPointer.part()?.notificationBoxReasons ?? [])
   screen.surface.showScreenView(screenView)
   // Trap: only after showScreenView; the field it focuses does not exist before the draw.

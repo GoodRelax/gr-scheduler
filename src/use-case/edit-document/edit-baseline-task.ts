@@ -15,7 +15,7 @@ export type BaselineTaskCommand =
   | { readonly type: 'copyPlanToBaselineTasks'; readonly taskUids?: readonly NonNullable<Task['uid']>[] }
 // </generated>
 
-// Spec: FR-385, IMPS-2129, IMPS-2130, IMPS-2131, IMPS-2132, IMPS-1999
+// Spec: FR-385, IMPS-2129, IMPS-2130, IMPS-2131, IMPS-2132, IMPS-2133, IMPS-1999
 // Why: the plan check of ApplyDocumentChange refuses an unreadable date the copy brings in (IMPS-2135).
 /** @purity pure */
 export function editBaselineTask(document: Document, command: BaselineTaskCommand): EditResult {
