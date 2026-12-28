@@ -24,14 +24,17 @@ const WIDE_DAY_PX = 80
 
 const PULL = 10
 
+// Why: a tall vertical zoom, so the task groups run several screens and the vertical thumb has room.
+const TALL_RATIO = 4
+
 // Spec: OP-10, S-75, S-77
-function placedDocument(): Document {
+function placedDocument(verticalRatio = 1): Document {
   const held = JSON.parse(readRepoFile(TEMPLATE_PATH, 'utf8')) as any
   const first = held.scheduleData.taskGroups.find((one: any) => one.parentTaskGroupId === undefined && one.siblingIndex === 0)
   held.documentSettings = {
     ...held.documentSettings,
     dayWidthPx: WIDE_DAY_PX,
-    verticalZoom: { ratio: 1, automaticallyShownDepth: 4 },
+    verticalZoom: { ratio: verticalRatio, automaticallyShownDepth: 4 },
     scrollPosition: {
       type: 'fixed',
       leftEdgeDay: String(held.scheduleData.project.startDate).slice(0, 10),
@@ -59,7 +62,7 @@ interface Stage {
 }
 
 // Why: the side that drew the track answers it; a press inside the thumb answers the same part (the thumb is inside the track).
-function stage(): Stage {
+function stage(verticalRatio = 1): Stage {
   const views: ScreenView[] = []
   const last = (): ScreenView => {
     const view = views[views.length - 1]
@@ -81,7 +84,7 @@ function stage(): Stage {
   const frames = (): void => {
     for (let turn = 0; turn < 8 && waiting.length > 0; turn += 1) for (const callback of waiting.splice(0, waiting.length)) callback(turn)
   }
-  const loop = frameLoop({ showBeneathPicture: () => undefined } as any, placedDocument(), SCREEN, { surface, language: 'en' })
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as any, placedDocument(verticalRatio), SCREEN, { surface, language: 'en' })
   frames()
   return {
     loop,
@@ -93,26 +96,32 @@ function stage(): Stage {
   }
 }
 
-const pointer = (phase: PointerPhase, x: number, y: number): PointerInput => ({
+const pointer = (phase: PointerPhase, x: number, y: number, button: PointerInput['button'] = 'left'): PointerInput => ({
   kind: 'pointer',
   phase,
-  button: 'left',
+  button,
   x,
   y,
   modifiers: { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false },
   clickCount: 1,
 })
 
-function barOf(one: Stage): ScreenView['frame']['scrollbars'][number] {
-  const bar = one.last().frame.scrollbars.find((each) => each.axis === 'horizontal')
-  if (bar === undefined) throw new Error('SC-4 draws no horizontal bar')
+function barOf(one: Stage, axis: 'horizontal' | 'vertical' = 'horizontal'): ScreenView['frame']['scrollbars'][number] {
+  const bar = one.last().frame.scrollbars.find((each) => each.axis === axis)
+  if (bar === undefined) throw new Error(`SC-4 draws no ${axis} bar`)
   return bar
 }
 
 // Spec: S-77, S-177, S-78, S-176
 function placeOf(loop: FrameLoop): string {
   const place = (loop.document() as any).documentSettings.scrollPosition ?? {}
-  return JSON.stringify([place.leftEdgeDay ?? null, place.leftEdgeDayOffsetPercent ?? null, place.topEdgeTaskGroupId ?? null])
+  return JSON.stringify([place.leftEdgeDay ?? null, place.leftEdgeDayOffsetPercent ?? null, place.topEdgeTaskGroupId ?? null, place.topEdgeTaskGroupOffsetPercent ?? null])
+}
+
+/** @purity semi-pure-mutable */
+function rightOfThumb(one: Stage): { readonly x: number; readonly y: number } {
+  const bar = barOf(one)
+  return { x: (bar.thumb.x + bar.thumb.width + bar.track.x + bar.track.width) / 2, y: bar.track.y + bar.track.height / 2 }
 }
 
 /** @purity non-pure */
@@ -158,6 +167,56 @@ describe('Scenario: SCN-205 a press on the Scroll Track pages one screen and sto
     const placeAtEnd = placeOf(one.loop)
     pressTrack(one, 'right')
     expect(placeOf(one.loop), STOPS).toBe(placeAtEnd)
+  })
+
+  // Why: one stage at a time: each stage takes the global requestAnimationFrame, so the clean page is read first.
+  it('a press that wobbles within S-208 before the release pages exactly one screen, the wobble not added', () => {
+    const clean = stage()
+    pressTrack(clean, 'right')
+    const paged = placeOf(clean.loop)
+    const one = stage()
+    const at = rightOfThumb(one)
+    one.send(pointer('down', at.x, at.y))
+    one.send(pointer('move', at.x + 2, at.y))
+    one.send(pointer('up', at.x + 2, at.y))
+    expect(placeOf(one.loop), PAGES).toBe(paged)
+  })
+
+  it('a press pulled past S-208 and brought back to the press point drags as the thumb and pages nothing', () => {
+    const one = stage()
+    const before = placeOf(one.loop)
+    const at = rightOfThumb(one)
+    one.send(pointer('down', at.x, at.y))
+    one.send(pointer('move', at.x + 3 * PULL, at.y))
+    one.send(pointer('move', at.x, at.y))
+    one.send(pointer('up', at.x, at.y))
+    expect(placeOf(one.loop)).toBe(before)
+  })
+
+  it('a right-button press on the track pages nothing', () => {
+    const one = stage()
+    const before = placeOf(one.loop)
+    const at = rightOfThumb(one)
+    one.send(pointer('down', at.x, at.y, 'right'))
+    one.send(pointer('up', at.x, at.y, 'right'))
+    expect(placeOf(one.loop)).toBe(before)
+  })
+
+  it('the vertical bar: a press below the thumb pages one screen down, a press above it brings the view back', () => {
+    const one = stage(TALL_RATIO)
+    const bar = barOf(one, 'vertical')
+    expect(bar.thumb.y + bar.thumb.height, 'premise: room below the thumb').toBeLessThan(bar.track.y + bar.track.height - bar.thumb.height)
+    const before = placeOf(one.loop)
+    const x = bar.track.x + bar.track.width / 2
+    const below = (bar.thumb.y + bar.thumb.height + bar.track.y + bar.track.height) / 2
+    one.send(pointer('down', x, below))
+    one.send(pointer('up', x, below))
+    const moved = barOf(one, 'vertical')
+    expect(Math.abs(moved.thumb.y - (bar.thumb.y + bar.thumb.height)), PAGES).toBeLessThan(1)
+    const above = (moved.track.y + moved.thumb.y) / 2
+    one.send(pointer('down', x, above))
+    one.send(pointer('up', x, above))
+    expect(placeOf(one.loop), PAGES).toBe(before)
   })
 
   // Why: one stage at a time: each stage takes the global requestAnimationFrame, so a second stage would run the first one's frames.

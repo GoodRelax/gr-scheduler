@@ -145,10 +145,18 @@ export function heldViewPlaceOf(
     fromStartupTemplate = false
   }
 
+  // Spec: OP-21, OP-10
+  /** @purity semi-pure-mutable */
+  function fitDrawnPlaceOf(document: Document): ViewPlace | null {
+    const taken = fitHeldForNoPlace
+    if (taken === null || taken.isAtStoredZoom || storedNamesAPlace(document, document.documentSettings ?? {})) return null
+    return taken.place
+  }
+
   const documentToWrite = (document: Document): Document =>
     shownDepths.asShown(writtenDocumentOf(document, fromStartupTemplate, regionsLastSeated))
   const documentAsShown = shownDepths.asShown
-  return { viewSettingsOnce, documentToWrite, documentAsShown, forgetFitForNoPlace, leaveStartupTemplate }
+  return { viewSettingsOnce, documentToWrite, documentAsShown, forgetFitForNoPlace, leaveStartupTemplate, fitDrawnPlaceOf }
 }
 
 export type HeldViewPlace = ReturnType<typeof heldViewPlaceOf>
