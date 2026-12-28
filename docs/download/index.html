@@ -371,7 +371,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--line);
 </ul>
 
 <h3 id="relay-hash-en">Check that grs-relay.mcpb arrived unchanged</h3>
-<p>The download page offers <a href="grs-relay.mcpb.sha256" download="grs-relay.mcpb.sha256">grs-relay.mcpb.sha256</a> in the same place as grs-relay.mcpb. grs-relay.mcpb.sha256 holds the SHA-256 hash of the grs-relay.mcpb from the same build. When the two hashes match, grs-relay.mcpb was neither broken nor changed on the way from the download page to your PC. The hash comes from the download page too, so the hash does not show who built grs-relay.mcpb.</p>
+<p>The download page offers <a href="grs-relay.mcpb.sha256" download="grs-relay.mcpb.sha256">grs-relay.mcpb.sha256</a> in the same place as grs-relay.mcpb. grs-relay.mcpb.sha256 holds the SHA-256 hash of the grs-relay.mcpb from the same build. When the two hashes match, grs-relay.mcpb was neither broken nor changed on the way from the download page to your PC. The hash comes from the download page too, so the hash does not show where grs-relay.mcpb was built.</p>
 <ol>
   <li>Download grs-relay.mcpb.sha256 into the same folder as grs-relay.mcpb (usually the Downloads folder).</li>
   <li>Run the two lines for your PC.
@@ -585,7 +585,7 @@ Please tell me the address of the page to open.
   <li><b>待ち受け:</b> GRS Relay は <code>127.0.0.1</code>（あなたの PC）でだけ接続を待ち受けます。ポート番号は空いている番号で、起動のたびに変わります。GRS Relay が出すのはアドレス <code>/</code> の GRS のページだけで、GRS Relay が接続するのは、起動ごとの秘密の鍵を示した GRS のページだけです。</li>
   <li><b>外への接続:</b> GRS Relay は、インターネットにも、ほかのコンピューターにも接続しません。GRS Relay が使う Node.js のモジュールは、<code>http</code>（サーバーの側だけ。PC の中の Web サーバーに使う）・<code>fs</code>（ファイル）・<code>crypto</code>（秘密の鍵）・<code>os</code> と <code>path</code>（フォルダのパス）・<code>child_process</code>（ブラウザーの起動）だけです。</li>
   <li><b>GRS のページ:</b> GRS のページの Content-Security-Policy は、GRS のページが接続できる先を、GRS のページを出したアドレスと <code>127.0.0.1</code> だけに限ります。</li>
-  <li><b>ファイル:</b> GRS Relay がファイルを書くのは、保存先のフォルダ（<a href="#save-folder-ja">上</a>）の中だけです。GRS Relay が書くのは、Claude が保存するファイル、置き換える前のファイル（<code>.bak</code>）、保存の途中の一時ファイル（<code>.tmp</code>）です。保存先のフォルダが無いときは、GRS Relay が保存先のフォルダを作ります。保存先のフォルダの中に、ファイル名が示すフォルダも作ります。保存先のフォルダの外へ出るファイル名を、GRS Relay は断ります。GRS Relay は PC のファイルの中身を読みません。GRS のページとスキーマは GRS Relay の中に入っています。</li>
+  <li><b>ファイル:</b> GRS Relay がファイルを書くのは、保存先のフォルダ（<a href="#save-folder-ja">上</a>）の中だけです。GRS Relay が書くのは、Claude が保存するファイル、置き換える前のファイル（<code>.bak</code>）、保存の途中の一時ファイル（<code>.tmp</code>）です。保存先のフォルダが無いときは、GRS Relay が保存先のフォルダを作ります。GRS Relay は、保存先のフォルダの中に、ファイル名が示すフォルダも作ります。保存先のフォルダの外へ出るファイル名を、GRS Relay は断ります。GRS Relay は PC のファイルの中身を読みません。GRS のページとスキーマは GRS Relay の中に入っています。</li>
   <li><b>ほかのプログラム:</b> GRS Relay がほかのプログラムを起動するのは、GRS のページをブラウザーで開くよう Claude が頼んだときだけです。Windows では <code>rundll32.exe</code>、macOS では <code>open</code> が、GRS のページのアドレスを既定のブラウザーへ渡します。</li>
   <li><b>GRS Relay が Claude へ渡すもの:</b> GRS Relay は、Claude が頼んだ答え（スケジュールの中身・検索の結果・遅延診断のレポート・エクスポートしたスケジュール・GRS Relay が保存したファイルのフルパス）を Claude Desktop へ渡します。フルパスには PC のユーザー名が入ります（例: <code>C:\Users\&lt;name&gt;\Documents\GRS\plan.json</code>）。</li>
   <li><b>AI の会社へ届くもの:</b> GRS Relay が Claude へ渡した中身は、チャットの一部になります。Claude Desktop は、Claude が読んだスケジュールの中身を、あなたが打った文と同じように、Claude を運営する会社の Anthropic へ送ります。ほかの AI アプリも、スケジュールの中身を AI アプリの会社へ送ることがあります。チャットに貼ってもよいスケジュールだけを AI に読ませてください。</li>
@@ -612,7 +612,7 @@ shasum -a 256 -c grs-relay.mcpb.sha256</pre><button type="button" class="copy" d
 <h3 id="relay-build-ja">grs-relay.mcpb をビルドした所を確かめる</h3>
 <p>ダウンロードページのビルドは、GoodRelax/gr-scheduler のどのコミットから、どの GitHub Actions のワークフローが grs-relay.mcpb をビルドしたかを記録します（ビルドの来歴の証明）。確かめるには、<a href="https://cli.github.com/" rel="noreferrer noopener" target="_blank">GitHub CLI</a>（<code>gh</code>）が要り、<code>gh auth login</code> でサインインしておく必要があります。grs-relay.mcpb のあるフォルダで、次を実行します。</p>
 <div class="prompt-box"><pre class="prompt" id="attest-ja">gh attestation verify grs-relay.mcpb --repo GoodRelax/gr-scheduler</pre><button type="button" class="copy" data-copy="attest-ja" data-done="コピーしました">コピー</button></div>
-<p>GoodRelax/gr-scheduler の GitHub Actions が grs-relay.mcpb をビルドしたときは、gh は確かめに成功したと出し、終了コード 0 で終わります。そうでないときは、gh はエラーを出し、終了コード 1 で終わります。終了コード 1 のときは、grs-relay.mcpb をインストールしないでください。</p>
+<p>GoodRelax/gr-scheduler の GitHub Actions が grs-relay.mcpb をビルドしたときは、gh は確かめに成功したと出し、終了コード 0 で終わります。grs-relay.mcpb をビルドした所を確かめられないときは、gh はエラーを出し、終了コード 1 で終わります。終了コード 1 のときは、grs-relay.mcpb をインストールしないでください。</p>
 
 <h2>止める・アンインストール</h2>
 <ul>
