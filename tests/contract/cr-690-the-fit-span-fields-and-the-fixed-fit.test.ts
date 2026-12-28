@@ -374,7 +374,7 @@ describe('FR-055 T-367 FX-2 / FX-3 -- the fixed fit', () => {
   })
 
   it.each([
-    // Why: CR-710 raised S-55 to 240 (FR-016, 1 minute = 1 px); a one-day span no longer fits past it, so only the S-54 end is reachable.
+    // Why: S-55 is 384 (FR-016, 1 minute = 1 px); a one-day span no longer fits past it, so only the S-54 end is reachable.
     ['2000-01-01', '2099-12-31', S_54],
   ])(`${FX_3_CLAMP} -- %s .. %s fits at the S-75 end %s`, async (start, finish, end) => {
     const stage = exportStage(withFit(start, finish, true))

@@ -28901,8 +28901,8 @@
     "ja": "zoomMax"
    },
    "definition": {
-    "en": "The upper limit of the zoom. Not saved in the document.",
-    "ja": "ズームの上限。文書には保存しない。"
+    "en": "The upper limit of the horizontal zoom ratio. Not saved in the document.",
+    "ja": "横の倍率の上限。文書には保存しない。"
    },
    "xGroup": "themeAndZoom",
    "xSpecTableRowId": "K-64",

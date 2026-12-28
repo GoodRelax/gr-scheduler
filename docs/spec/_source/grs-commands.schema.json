@@ -3772,7 +3772,7 @@
       "dayWidthPx": {
        "type": "number",
        "minimum": 0.075,
-       "maximum": 900,
+       "maximum": 1440,
        "description": "The Day Width (the horizontal zoom): the width of one calendar day on the Time Ruler."
       },
       "fitDayRange": {

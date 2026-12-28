@@ -1096,7 +1096,7 @@ order	key	section	group	parent	identifier	owner	labelEn	labelJa	expansion	basis	
 1095	themePreference	specAndCode	themeAndZoom				themePreference	themePreference			spec src	K-59		The light or dark theme the reader chooses; dark mode is the common name of its dark value. Not saved in the document.	読む人が選ぶ明暗のテーマ。ダークモードはその暗い値の通称である。文書には保存しない。
 1096	zoomStep	specAndCode	themeAndZoom				zoomStep	zoomStep			spec src	K-62		The zoom factor of one wheel notch. Not saved in the document.	ホイール 1 ノッチの倍率。文書には保存しない。
 1097	zoomMin	specAndCode	themeAndZoom				zoomMin	zoomMin			spec src	K-63		The lower limit of the zoom. Not saved in the document.	ズームの下限。文書には保存しない。
-1098	zoomMax	specAndCode	themeAndZoom				zoomMax	zoomMax			spec src	K-64		The upper limit of the zoom. Not saved in the document.	ズームの上限。文書には保存しない。
+1098	zoomMax	specAndCode	themeAndZoom				zoomMax	zoomMax			spec src	K-64		The upper limit of the horizontal zoom ratio. Not saved in the document.	横の倍率の上限。文書には保存しない。
 1099	canvasPaddingPx	specAndCode	themeAndZoom				canvasPaddingPx	canvasPaddingPx			spec src	K-65		The margin of the drawing area.	描く区分の余白。
 1100	propertiesPanelWidthPx	specAndCode	screenValues				propertiesPanelWidthPx	propertiesPanelWidthPx			spec src	K-72		The width of the Properties Panel. Not saved in the document.	プロパティパネルの幅。文書には保存しない。
 1101	pinnedTaskGroupMax	specAndCode	screenValues				pinnedTaskGroupMax	pinnedTaskGroupMax			spec src	K-111		The largest number of pinned task groups.	ピン止めできるタスクグループの数の上限。

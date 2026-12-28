@@ -291,7 +291,7 @@
      "type": "number",
      "default": 3.75,
      "minimum": 0.075,
-     "maximum": 900
+     "maximum": 1440
     },
     "fitDayRange": {
      "type": "object",

@@ -285,9 +285,9 @@ const beforeAcceptedDates = (): string =>
 
 // Why: read from the bound the settings carry rather than typed, so moving the ceiling moves this case.
 /** @purity pure */
-const verticalZoomCeiling = (): number => {
-  const token = SETTINGS_BOUNDS['verticalZoom.ratio']?.maxExpression?.[0] as { readonly num?: number } | undefined
-  if (token?.num === undefined) throw new Error('verticalZoom.ratio states no ceiling of its own')
+const shownDepthCeiling = (): number => {
+  const token = SETTINGS_BOUNDS['verticalZoom.automaticallyShownDepth']?.maxExpression?.[0] as { readonly num?: number } | undefined
+  if (token?.num === undefined) throw new Error('verticalZoom.automaticallyShownDepth names no ceiling of another row')
   return token.num
 }
 
@@ -426,7 +426,7 @@ const BREACH: Readonly<Record<string, () => DocumentUnderTest>> = {
       ],
     }),
 
-  'IV-16': () => withSettings({ 'verticalZoom.ratio': verticalZoomCeiling() + 1 }),
+  'IV-16': () => withSettings({ 'verticalZoom.automaticallyShownDepth': shownDepthCeiling() + 1 }),
 
   // Why: every list that leans on a task group or a task goes too, or IV-2 and IV-6 would
   // be raised alongside; IV-20 is then the only row left to break.

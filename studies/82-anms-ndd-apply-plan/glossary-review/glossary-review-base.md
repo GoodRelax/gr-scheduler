@@ -224,7 +224,7 @@
 | 187 | `themePreference` | themePreference | themePreference |  | テーマとズーム | The light or dark theme the reader chooses; dark mode is the common name of its dark value. Not saved in the document. |
 | 188 | `zoomStep` | zoomStep | zoomStep |  | テーマとズーム | The zoom factor of one wheel notch. Not saved in the document. |
 | 189 | `zoomMin` | zoomMin | zoomMin |  | テーマとズーム | The lower limit of the zoom. Not saved in the document. |
-| 190 | `zoomMax` | zoomMax | zoomMax |  | テーマとズーム | The upper limit of the zoom. Not saved in the document. |
+| 190 | `zoomMax` | zoomMax | zoomMax |  | テーマとズーム | The upper limit of the horizontal zoom ratio. Not saved in the document. |
 | 191 | `canvasPaddingPx` | canvasPaddingPx | canvasPaddingPx |  | テーマとズーム | The margin of the drawing area. |
 | 192 | `propertiesPanelWidthPx` | propertiesPanelWidthPx | propertiesPanelWidthPx |  | 画面の値 | The width of the Properties Panel. Not saved in the document. |
 | 193 | `pinnedTaskGroupMax` | pinnedTaskGroupMax | pinnedTaskGroupMax |  | 画面の値 | The largest number of pinned task groups. |

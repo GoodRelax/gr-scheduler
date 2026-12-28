@@ -202,8 +202,8 @@ describe('S-96..S-98 the zoom step and bounds the document does not store', () =
     expect(contextOf().zoomMin).toBe(0.02)
   })
 
-  it('S-98: zoomMax is the S-55 value 240', () => {
-    expect(contextOf().zoomMax).toBe(240)
+  it('S-98: zoomMax is the S-55 value 384', () => {
+    expect(contextOf().zoomMax).toBe(384)
   })
 })
 

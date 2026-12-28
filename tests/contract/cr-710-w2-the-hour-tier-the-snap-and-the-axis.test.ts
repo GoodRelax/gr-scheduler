@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest'
 
 import { zoomXCeiling } from '../../src/adapter/input-command-translator/zoom-and-fit'
 import {
+  SETTINGS_BOUNDS,
   SETTINGS_CONSTANTS,
   SETTINGS_DEFAULTS,
   type DocumentSettings,
@@ -304,15 +305,17 @@ describe('FR-016: the zoomX ceiling while the time of day is shown', () => {
 
   // Spec: IMPS-1464
   it('is 24 times the width of an hour at S-579, over S-1 as stored', () => {
-    expect(S_579).toBe(37.5)
+    expect(S_579).toBe(60)
     const ceiling = zoomXCeiling({} as never, true)
     expect(ceiling).not.toBeNull()
     expect(ceiling as number).toBeCloseTo((24 * S_579) / S_1, 9)
   })
 
-  it('is the value S-55 holds as the largest zoom, 240', () => {
-    expect(zoomXCeiling({} as never, true)).toBe(240)
-    expect(stored('S-55')).toBe(240)
+  it('is the value S-55 holds as the largest zoom, 384, and the vertical ratio keeps its own 240 (S-76)', () => {
+    expect(zoomXCeiling({} as never, true)).toBe(384)
+    expect(stored('S-55')).toBe(384)
+    expect(SETTINGS_BOUNDS['dayWidthPx']?.max).toBe(24 * S_579)
+    expect(SETTINGS_BOUNDS['verticalZoom.ratio']?.max).toBe(240)
   })
 
   it('does not depend on the Task Group Lanes: the ceiling of the days is another axis', () => {
