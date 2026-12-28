@@ -218,12 +218,12 @@ function linksOfTask(element: XmlElement, summaryTarget: SummaryTarget): LinksRe
 
 type WorkingCalendar = ReturnType<typeof workingCalendarOf>
 
-// Spec: FR-011, AT-141
 interface StopCounting {
   readonly stop: string | undefined
   readonly notices: readonly MspdiNotice[]
 }
 
+// Spec: FR-011, AT-141
 /** @purity pure */
 function stopCountedFrom(task: Task, within: WorkingCalendar): StopCounting {
   const start = instantOnSide(within, task.actualStart, startSideOf(task))

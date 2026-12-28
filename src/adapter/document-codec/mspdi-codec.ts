@@ -612,7 +612,7 @@ function resourceFromElement(element: XmlElement, path: string): RowReading<Reso
 // Why: an assignment to the summary task or to a row no uid names (such as -65535) is carried whole.
 /** @purity pure */
 function assignmentFromElement(summaryTarget: SummaryTarget): (element: XmlElement, path: string) => RowReading<Assignment> {
-  return /** @purity semi-pure-immutable */ (element, path) => {
+  return /** @purity pure */ (element, path) => {
     const columns = readColumns(element, 'Assignment', ASSIGNMENT_COLUMNS)
     if (columns.uid === null) return carriedReading(element, 'an assignment')
     const isUnheld = (column: string, name: string): boolean =>
@@ -795,7 +795,7 @@ export function carriedRowsOf(
 
 /** @purity pure */
 function writtenResources(scheduleData: ScheduleData): WrittenElements {
-  const rows = (scheduleData.resources ?? []).map(/** @purity semi-pure-immutable */ (resource, index) => {
+  const rows = (scheduleData.resources ?? []).map(/** @purity pure */ (resource, index) => {
     const named = [...writtenColumns(resource, RESOURCE_COLUMNS), leaf('ID', String(index + 1))]
     const children = writtenChildren(PATHS.resource, named, resource.grs?.passthrough)
     return { uid: resource.uid, element: { name: 'Resource', text: '', children } }
@@ -806,7 +806,7 @@ function writtenResources(scheduleData: ScheduleData): WrittenElements {
 // Spec: EX-14, DV-15
 /** @purity pure */
 function writtenAssignments(scheduleData: ScheduleData): WrittenElements {
-  const rows = (scheduleData.assignments ?? []).map(/** @purity semi-pure-immutable */ (assignment) => {
+  const rows = (scheduleData.assignments ?? []).map(/** @purity pure */ (assignment) => {
     const carried = assignment.grs?.passthrough
     const named = [...writtenColumns(assignment, ASSIGNMENT_COLUMNS), ...absentLeaf(carried, 'Units', String(WHOLE_UNITS))]
     const children = writtenChildren(PATHS.assignment, named, carried)

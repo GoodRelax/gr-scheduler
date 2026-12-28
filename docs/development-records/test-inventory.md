@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 627 | 7917 | 9 | 0 | 12 | 4 |
+| `contract` | TS-5 | VT-2 | 627 | 7919 | 9 | 0 | 12 | 4 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 224 | 1482 | 2 | 0 | 0 | 0 |
 | `unit` | TS-6 | - | 331 | 5404 | 0 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 23 | 35 | 0 | 0 | 0 | 0 |
-| **all** | | | 1211 | 14931 | 11 | 1 | 14 | 5 |
+| **all** | | | 1211 | 14933 | 11 | 1 | 14 | 5 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -749,7 +749,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-916-grs-relay-reconnects-within-a-minute-and-names-the-ai.contract.test.ts` | 24 | - | VT-2 | T-286 | AG-12, ED-2, NT-3, RS-90, RS-105, RS-106, RS-107 | - | - | - | - |
 | `tests/contract/cr-918-imps-764-a-zoned-date-time-from-mspdi.test.ts` | 12 | FR-021 | - | - | EX-4 | - | - | - | - |
 | `tests/contract/cr-918-w2-a-saved-document-opens-after-the-settings-names-change.contract.test.ts` | 5 | - | - | - | K-67, K-77, K-83, K-84, K-110, K-122, K-123, K-141, K-142, K-144, K-145 | - | - | - | - |
-| `tests/contract/cr-918-w4b-a-carried-element-follows-the-row-before-a-deleted-one.test.ts` | 31 | FR-021, FR-023, FR-031, FR-032 | - | T-050 | AT-187, AT-191, CD-1, CD-2, CD-5, CD-6, CD-7, DF-3, DV-4, MR-4 | - | - | - | - |
+| `tests/contract/cr-918-w4b-a-carried-element-follows-the-row-before-a-deleted-one.test.ts` | 32 | FR-021, FR-023, FR-031, FR-032 | - | T-050 | AT-187, AT-191, CD-1, CD-2, CD-5, CD-6, CD-7, DF-3, DV-4, MR-4 | - | - | - | - |
 | `tests/contract/cr-919-a-date-only-document-takes-its-own-fixes.contract.test.ts` | 4 | - | - | - | CM-13, CM-104, IV-14, P-4 | - | - | - | - |
 | `tests/contract/cr-919-each-refusal-names-its-av-4-reason.contract.test.ts` | 1 | - | - | - | AV-4, AV-22, FX-1, IV-10, IV-14, IV-21, S-77 | - | - | - | - |
 | `tests/contract/cr-919-every-screen-vertical-zoom-write-is-cm-120.contract.test.ts` | 7 | - | - | - | CM-111, CM-120, HF-15, HF-17, UN-8, ZE-12 | - | - | - | - |
@@ -783,7 +783,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-943-slope-commands-and-opening.contract.test.ts` | 2 | FR-023 | - | - | CM-105, FD-6, FD-7, IV-12 | - | - | - | - |
 | `tests/contract/cr-943-slope-converter.contract.test.ts` | 5 | - | - | - | RS-91 | - | - | - | - |
 | `tests/contract/cr-943-slope-handle.contract.test.ts` | 6 | - | - | T-378 | FD-6 | - | - | - | - |
-| `tests/contract/cr-943-slope-mspdi.contract.test.ts` | 8 | - | - | - | EX-6, EX-8, EX-16, RS-116 | - | - | - | - |
+| `tests/contract/cr-943-slope-mspdi.contract.test.ts` | 9 | - | - | - | EX-6, EX-8, EX-16, RS-116 | - | - | - | - |
 | `tests/contract/cr-943-slope-panel-and-refusal.contract.test.ts` | 10 | FR-023 | - | - | FD-4, FD-5, FD-6, IV-12, RS-86, TX-13 | - | - | - | - |
 | `tests/contract/cr-943-slope-width-and-time-of-day.contract.test.ts` | 1 | FR-158 | - | - | TX-13 | - | - | - | - |
 | `tests/contract/dfc-1000-hf-10-the-open-all-stance-counts-every-placed-task-group.test.ts` | 10 | - | - | T-051, T-109 | HF-2, HF-10, IC-58, IC-74, RS-31 | - | - | - | - |
