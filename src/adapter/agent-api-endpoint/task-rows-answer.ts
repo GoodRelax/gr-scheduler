@@ -205,7 +205,8 @@ const CHECKS: Readonly<Record<CheckKind, RunCheck>> = {
   // Why: this check alone follows a dependency to its task, which an invalid document may lack (IMPS-2166).
   plannedStartBeforePredecessorFinish: (document) =>
     invalidPlacesOf(document).problemCount > 0 ? null : perTask(tasksPlannedBeforePredecessorFinish(document.scheduleData)),
-  plannedFinishPassedWithoutActualFinish: /** @purity pure */ ({ scheduleData }) => {
+  /** @purity pure */
+  plannedFinishPassedWithoutActualFinish: ({ scheduleData }) => {
     const uids = tasksPastPlannedFinish(scheduleData)
     return uids === null ? null : perTask(uids)
   },
