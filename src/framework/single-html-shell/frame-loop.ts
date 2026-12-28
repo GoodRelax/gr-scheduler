@@ -56,6 +56,7 @@ import {
 } from '../../adapter/image-exporter/image-exporter'
 import {
   agentVerticalZoomWrites,
+  drawnViewWrites,
   commandFromInput,
   fitWrites,
   hasDraggedPastThreshold,
@@ -561,6 +562,12 @@ function agentApiSeamsOf(parts: FrameLoopParts, snapshotSource: AgentApiSeams['s
     pageVerticalZoomWrites: (command) => {
       const frame = frameValues.read()
       return frame === null ? null : agentVerticalZoomWrites(collectInputContext(parts, frame), command)
+    },
+    // Why: OP-21: an Agent API zoom write ends the fit as a person's zoom does, from the screen drawn before the batch.
+    /** @purity non-pure */
+    pageDrawnViewWrites: () => {
+      const frame = frameValues.read()
+      return frame === null ? null : drawnViewWrites(collectInputContext(parts, frame))
     },
     /** @purity non-pure */
     askToOpenFile: () => {

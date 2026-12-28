@@ -128,7 +128,7 @@ export { commandFromFieldCommit } from './field-commit'
 export { isScrollbarThumbPress } from './frame-drags'
 export { diagnosisRowAskedOf, isPointerRelease, markerOperatedTaskUidOf, screenEventFromFieldCommit, screenEventFromInput } from './screen-state-input'
 export { selectionFromInput } from './selection-input'
-export { agentVerticalZoomWrites, fitWrites, settingsAtDepth, taskGroupBandCeilingOf, wheelZoomNotchesAnswer, zoomEntranceEndsOf } from './zoom-and-fit'
+export { agentVerticalZoomWrites, drawnViewWrites, fitWrites, settingsAtDepth, taskGroupBandCeilingOf, wheelZoomNotchesAnswer, zoomEntranceEndsOf } from './zoom-and-fit'
 export {
   firstRowIdOf,
   fitDepthOf,
