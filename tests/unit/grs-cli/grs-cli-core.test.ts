@@ -67,6 +67,9 @@ const MSPDI_PASSTHROUGH = { Contact: 'Planning desk' }
 const FINISHED_TASK_UID = 9
 const STALE_PERCENT_COMPLETE = 40
 const RUNNING_TASK_UID = 3
+const LEAF_TASK_UID = 47
+const LEAF_TASK_NAME = 'Stage the avatar picker behind a flag'
+const LEAF_TASK_PREDECESSOR_UID = 46
 const RUNNING_TASK_LATER_FINISH = '2027-12-30T17:00:00'
 const EARLIER_SAVED_AT = '2028-01-01T00:00:00Z'
 
@@ -496,7 +499,7 @@ describe('schedule writes',
         expect(await cli.run([...APPLY, '--dryRun'])).toBe(0)
         expect(JSON.parse(cli.stdout.join('\n'))).toMatchObject({
           outcome: { isAccepted: true },
-          changedTasks: expect.arrayContaining([{ taskUid: TASK_UID, change: 'changed', field: 'notes', after: FILE_NOTES }]),
+          changedTasks: expect.arrayContaining([{ taskUid: TASK_UID, field: 'notes', after: FILE_NOTES }]),
         })
         expect(cli.files.get(PLAN)).toBe(SAMPLE)
         expect(cli.writes).toEqual([])
@@ -600,9 +603,9 @@ describe('schedule writes',
         expect(await cli.run([...APPLY, '--dryRun'])).toBe(0)
         const answer = JSON.parse(cli.stdout.join('\n'))
         expect(answer.changedTasksOnOpen).toEqual([{
-          taskUid: FINISHED_TASK_UID, change: 'changed', field: 'percentComplete', before: STALE_PERCENT_COMPLETE, after: 100,
+          taskUid: FINISHED_TASK_UID, field: 'percentComplete', before: STALE_PERCENT_COMPLETE, after: 100,
         }])
-        expect(answer.changedTasks).toEqual([{ taskUid: TASK_UID, change: 'changed', field: 'notes', after: FILE_NOTES }])
+        expect(answer.changedTasks).toEqual([{ taskUid: TASK_UID, field: 'notes', after: FILE_NOTES }])
         expect(cli.stderr).toEqual(['RS-52: The percent complete was counted again from the dates. affectedCount 1'])
         const consistent = fixture()
         expect(await consistent.run([...APPLY, '--dryRun'])).toBe(0)
@@ -616,8 +619,8 @@ describe('schedule writes',
         const cli = fixture({ schedule: oldSchedule() })
         expect(await cli.run([...APPLY, '--dryRun'])).toBe(0)
         const answer = JSON.parse(cli.stdout.join('\n'))
-        expect(answer.changedTasks).toEqual([{ taskUid: TASK_UID, change: 'changed', field: 'notes', after: FILE_NOTES }])
-        expect(answer.changedTasksOnOpen).toContainEqual(expect.objectContaining({ taskUid: TASK_UID, change: 'changed', field: 'grs' }))
+        expect(answer.changedTasks).toEqual([{ taskUid: TASK_UID, field: 'notes', after: FILE_NOTES }])
+        expect(answer.changedTasksOnOpen).toContainEqual(expect.objectContaining({ taskUid: TASK_UID, field: 'grs' }))
       },
     )
 
@@ -638,6 +641,21 @@ describe('schedule writes',
         expect(opened?.before).toBe(STALE_PERCENT_COMPLETE)
         expect(commanded?.before).toBe(opened?.after)
         expect(commanded?.after).not.toBe(commanded?.before)
+      },
+    )
+
+    it('lists a deleted task and its dependency apart from the field changes in a dry run',
+      /** @purity non-pure */
+      async () => {
+        const cli = fixture({ request: JSON.stringify({ commands: [{ type: 'deleteTask', taskUid: LEAF_TASK_UID }] }) })
+        expect(await cli.run([...APPLY, '--dryRun'])).toBe(0)
+        const answer = JSON.parse(cli.stdout.join('\n'))
+        expect(answer.deletedTasks).toEqual([{ taskUid: LEAF_TASK_UID, taskName: LEAF_TASK_NAME }])
+        expect(answer.addedTasks).toEqual([])
+        expect(answer.deletedDependencies).toEqual([{ predecessorUid: LEAF_TASK_PREDECESSOR_UID, successorUid: LEAF_TASK_UID, type: 1 }])
+        expect(answer.changedTasks).not.toContainEqual(expect.objectContaining({ taskUid: LEAF_TASK_UID }))
+        expect(answer.changedTasks).not.toContainEqual(expect.objectContaining({ field: 'predecessorLinks' }))
+        expect(cli.files.get(PLAN)).toBe(SAMPLE)
       },
     )
 
@@ -747,7 +765,7 @@ describe('delay diagnosis and fixes',
           expect(answer).toMatchObject({
             outcome: { isAccepted: true },
             changedTasks: expect.arrayContaining([{
-              taskUid: PARENT_UID, change: 'changed', field: 'finish', before: PARENT_FINISH_BEFORE, after: PARENT_FINISH_AFTER,
+              taskUid: PARENT_UID, field: 'finish', before: PARENT_FINISH_BEFORE, after: PARENT_FINISH_AFTER,
             }]),
           })
           expect(cli.files.get(PLAN)).toBe(schedule)
