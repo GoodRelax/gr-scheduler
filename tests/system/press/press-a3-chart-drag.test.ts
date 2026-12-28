@@ -312,10 +312,11 @@ test('DFC-947: with the plan hidden, a task with no actual chosen by the marquee
 const slopeHandles = (uid: number): Promise<Point[]> =>
   page.evaluate((uid) => [...document.querySelectorAll(`[data-figure="task-${uid}-slope-handle"]`)].map((one) => { const r = one.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } }), uid)
 
-// Spec: FD-6, IV-12, GA-7, GA-8, FR-016
-test('DFC-1051: with a 4-day finish-slope on a 10-day task, the start-slope point pulled far right stops at 6 days and is written without a refusal', async () => {
+// Spec: FD-6, IV-12, GA-7, GA-8, FR-016, AT-40, IMPS-766
+test('DFC-1051: with a 4-day finish-slope on a task whose span is 9 days, the start-slope point pulled far right stops at 5 days and is written without a refusal', async () => {
   const group = await fresh()
-  // Why: from midnight to midnight, so the span is exactly 10 calendar days (FD-6 counts calendar days).
+  // Why: the finish at 00:00:00 is the end of 2026-12-16 (CR-940, IMPS-766), so the span, the calendar days from the
+  // start date to the finish date (FD-6, AT-40), is 9 although the bar covers 10 day columns.
   const uid = await makeTask(group, '2026-12-07T00:00:00', '2026-12-17T00:00:00', 'Sloped')
   await applied([{ type: 'editTask', taskUid: uid, set: { grs: { finishSlopeCalendarDays: 4 } } }], 'a 4-day finish-slope')
   await focus(uid)
@@ -329,7 +330,7 @@ test('DFC-1051: with a 4-day finish-slope on a 10-day task, the start-slope poin
   const after = await taskOf(uid)
   const toldAfter = await notifications()
   test.info().annotations.push({ type: 'measured', description: `start-slope point at (${startSlope.x.toFixed(1)}, ${startSlope.y.toFixed(1)}) pulled 420 px right: startSlope ${String(after['grs']?.['startSlopeCalendarDays'])}, finishSlope ${String(after['grs']?.['finishSlopeCalendarDays'])}; notifications "${told}" -> "${toldAfter}"` })
-  expect(after['grs']?.['startSlopeCalendarDays'], 'the start-slope stops at the span less the finish-slope').toBe(6)
+  expect(after['grs']?.['startSlopeCalendarDays'], 'the start-slope stops at the span less the finish-slope').toBe(5)
   expect(after['grs']?.['finishSlopeCalendarDays'], 'the finish-slope is kept').toBe(4)
   expect(toldAfter, 'IV-12 refuses nothing').toBe(told)
 })
