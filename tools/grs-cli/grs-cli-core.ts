@@ -1,7 +1,6 @@
 // File: grs-cli-core: Runs the headless GRS Relay tools against local GRS JSON.
 
 import { randomUUID } from 'node:crypto'
-import { isDeepStrictEqual } from 'node:util'
 
 import commandsSchema from '../../docs/spec/_source/grs-commands.schema.json'
 import documentSchema from '../../docs/spec/_source/grs-document.schema.json'
@@ -36,6 +35,7 @@ import { documentStampedAt } from '../../src/use-case/save-document/save-documen
 import versionTableJson from '../grs-json-converter/grs-json-versions.json'
 // @ts-expect-error -- The JavaScript converter ships without a TypeScript declaration.
 import * as versionConverter from '../grs-json-converter/grs-json-versions.mjs'
+import { documentDifferencesOf } from './document-differences'
 import { TOOL_NAME, TOOL_TITLE } from './tool-identity'
 
 export const HEADLESS_TOOLS = [
@@ -115,11 +115,6 @@ interface OpenedSchedule {
   readonly document: Document
 }
 
-type Schedule = Document['scheduleData']
-type Task = NonNullable<Schedule['tasks']>[number]
-type TaskChange =
-  | { taskUid: number; change: 'added' | 'removed' }
-  | { taskUid: number; change: 'changed'; field: string; before?: unknown; after?: unknown }
 
 type FailedDecoding = Extract<ReturnType<typeof documentFromJson>, { readonly ok: false }>
 interface TextLayout {
@@ -424,46 +419,12 @@ function snapshotOf(
 }
 
 /** @purity pure */
-function taskFieldChangesOf(before: Task, after: Task): TaskChange[] {
-  if (before === after) return []
-  const beforeFields: Record<string, unknown> = { ...before }
-  const afterFields: Record<string, unknown> = { ...after }
-  const changes: TaskChange[] = []
-  for (const field of new Set([...Object.keys(beforeFields), ...Object.keys(afterFields)])) {
-    const beforeValue = beforeFields[field]
-    const afterValue = afterFields[field]
-    if (!isDeepStrictEqual(beforeValue, afterValue)) {
-      changes.push({ taskUid: before.uid, change: 'changed', field, before: beforeValue, after: afterValue })
-    }
-  }
-  return changes
-}
-
-/** @purity pure */
-function taskChangesOf(beforeTasks: readonly Task[], afterTasks: readonly Task[]): TaskChange[] {
-  const remainingTasks = new Map(afterTasks.map((task) => [task.uid, task] as const))
-  const changes: TaskChange[] = []
-  for (const beforeTask of beforeTasks) {
-    const afterTask = remainingTasks.get(beforeTask.uid)
-    if (afterTask === undefined) {
-      changes.push({ taskUid: beforeTask.uid, change: 'removed' })
-    } else {
-      for (const change of taskFieldChangesOf(beforeTask, afterTask)) changes.push(change)
-      remainingTasks.delete(beforeTask.uid)
-    }
-  }
-  for (const taskUid of remainingTasks.keys()) changes.push({ taskUid, change: 'added' })
-  return changes
-}
-
-/** @purity pure */
-function tasksOfJson(text: string): readonly Task[] {
+function tasksOfJson(text: string): readonly unknown[] {
   const parsed: unknown = JSON.parse(withoutBom(text))
   // Why: an alpha file holds its rows under schedule, not scheduleData; reading only one would show every task as added.
   const holder = isPlainRecord(parsed) ? parsed['scheduleData'] ?? parsed['schedule'] : undefined
   const tasks = isPlainRecord(holder) && Array.isArray(holder['tasks']) ? holder['tasks'] : []
-  // Why: the rows are compared field by field as plain JSON values, so their shape is not checked here.
-  return tasks as Task[]
+  return tasks
 }
 
 /** @purity pure */
@@ -692,9 +653,10 @@ async function applyScheduleEdit(
   }
   if (!invocation.isDryRun) return printAnswer(printed, io)
   const openedTasks = tasksOfJson(savedTextOf(schedule.document))
-  const changedTasks = written === null ? [] : taskChangesOf(openedTasks, tasksOfJson(written))
-  const changedTasksOnOpen = taskChangesOf(tasksOfJson(schedule.original), openedTasks)
-  io.writeStdout(JSON.stringify({ outcome: answer, changedTasks, changedTasksOnOpen }, null, 2))
+  const differences = documentDifferencesOf(openedTasks, written === null ? openedTasks : tasksOfJson(written))
+  // Why: opening recounts and converts values in place, so of its differences only the field changes are listed.
+  const changedTasksOnOpen = documentDifferencesOf(tasksOfJson(schedule.original), openedTasks).changedTasks
+  io.writeStdout(JSON.stringify({ outcome: answer, ...differences, changedTasksOnOpen }, null, 2))
   return isRefused(answer) ? 1 : 0
 }
 
