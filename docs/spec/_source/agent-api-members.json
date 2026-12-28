@@ -42,6 +42,7 @@
     "While the person is dragging, typing in place or answering a question, writes are refused; try again shortly.",
     "Before you move a task that has an actual start (actualStart) or an actual finish (actualFinish), ask the person how to move the plan and how to move the actual, unless the person already said so in this conversation. For the plan, offer the start only, the finish only, both, or neither; for the actual, offer the start only, the finish only (actualFinish on a Finished task, stop on a task in progress or suspended), both, or neither. Ask once for all the tasks with an actual date in one request. Move the plan with editTask and the actual with setTaskProgressStatus, keeping the progress status, in one applyCommands batch; setTaskProgressStatus needs every actual date the progress status holds (actualStart, stop or actualFinish, and resume), the unchanged dates included. shiftScheduleByMinutes and shiftScheduleToStartDay move the actual dates and the status date together with the plan, so a shift of the whole schedule needs no question.",
     "To save, pass fileName to an export tool: the relay writes into the save folder the person chose in the relay's settings. If the file exists you may be refused with fileExists: ask the person before passing canOverwrite true, unless the person told you not to ask in this conversation. A request to save again under the same name is not permission to replace the file: ask once even then. The old file is kept as .bak. To open a file, call requestOpenFile: the person picks the file in the person's own file window.",
+    "After another program, such as GRS CLI, changed the file that is open on the GRS page, call reopenFile: GRS reads the file again and the person does not open the file again. Before you change the file with another program, ask the person to save the unsaved edits on the GRS page.",
     "A key that starts with # is a note that GRS keeps for itself, not an MSPDI element. No XML element name can contain #, so the key never collides with an MSPDI element. GRS never writes a key that starts with # to MSPDI. Do not add, rename, change or delete a key that starts with # or the value of the key.",
     "The descriptions here use no row ids of the GRS specification; the GRS specification is at https://goodrelax.github.io/gr-scheduler/spec-html/"
    ]
@@ -175,7 +176,7 @@
   },
   "before": {
    "ja": [
-    "**`Agent API` は 1 つの面に 30 のメンバをフラットに並べる。**",
+    "**`Agent API` は 1 つの面に 31 のメンバをフラットに並べる。**",
     "用途別に分けない理由は Chapter 5.2 が持つ（`R2.5`）。",
     "いまの版は `{version}` である（`AM-1` が返す値）。",
     "版は、文書の形式の版（`FR-073`）と同じ書式の semver（`MAJOR.MINOR.PATCH`）である —— 呼び方が変われば、版はそれまでのどの版よりも大きくなる（表 T-035 の `AG-1`）。",
@@ -818,6 +819,58 @@
     },
     "source": {
      "ja": "表 T-035 の `AG-12` の ⑥ ／ `FR-087` ／ 表 T-234 の `QN-17`"
+    }
+   },
+   {
+    "id": "AM-38",
+    "group": {
+     "ja": "書く"
+    },
+    "name": "reopenFile",
+    "memberType": "method",
+    "purity": "non-pure",
+    "arguments": [
+     {
+      "name": "canDiscardUnsavedEdits",
+      "type": "boolean",
+      "meaning": {
+       "ja": "未保存の編集を捨ててよいか —— 省けば偽。人がチャットで捨ててよいと答えたときだけ真にする",
+       "en": "Whether GRS may discard the unsaved edits on the GRS page; false when left out. Pass true only after the person agrees in the chat"
+      }
+     },
+     {
+      "name": "expectedStamp",
+      "type": "DocumentStamp",
+      "meaning": {
+       "ja": "呼ぶ側が最後に読んだ刻印 —— `canDiscardUnsavedEdits` が真のときに要る。人が答えた後に増えた編集を捨てないために照らす（`AG-2`）",
+       "en": "The stamp you last read; needed when canDiscardUnsavedEdits is true. A different stamp is refused with staleStamp, so that GRS discards no edit made after you asked the person"
+      }
+     }
+    ],
+    "returns": "ReopenOutcome",
+    "carries": {
+     "ja": [
+      "人がこのページで開いたファイルをもう一度読み、画面の文書を置き換える（表 T-024a の `OP-22`）。",
+      "パスを受けない —— 読むのは、人が開いて `GRS` が上書きする先として持つファイルだけである（`FR-060`）。",
+      "未保存の編集があるときは、何も変えずに `unsavedEditsExist` で拒む —— AI は、捨ててよいかをチャットで人に聞く。先に保存するよう人に頼まない（保存は、ほかのプログラムがファイルに書いた変更を上書きする）。",
+      "人が捨ててよいと答えた後だけ、`canDiscardUnsavedEdits` を真にし、最後に読んだ刻印を `expectedStamp` に添えて呼ぶ。",
+      "人が変えた表示位置と倍率は、この呼び出しでは未保存の編集に数えず、画面のまま保つ（表 T-024a の `OP-23`）。",
+      "ファイルの全部を読めないとき（書きかけを含む）は、何も変えずに `openedFileNotRead` で拒む。",
+      "答えの刻印が、ほかのプログラムがファイルに書いた刻印と違えば、ページが持つのは別のファイルである。"
+     ],
+     "en": [
+      "Reads again the file that the person opened on the GRS page, and replaces the document on the screen with the content of the file.",
+      "Call reopenFile after another program, such as GRS CLI, changed the file. reopenFile takes no path: GRS reads only the file that the person opened.",
+      "If the GRS page holds unsaved edits, GRS changes nothing and refuses with unsavedEditsExist. Ask the person in the chat whether to discard the unsaved edits. Do not ask the person to save first: saving overwrites the change that the other program wrote to the file.",
+      "Pass canDiscardUnsavedEdits true, with the stamp you last read as expectedStamp, only after the person agrees. undoEdit cannot bring the discarded edits back. To keep a copy, call exportJson with a new fileName before you call reopenFile.",
+      "A scroll position or a zoom that the person changed is not an unsaved edit for reopenFile: GRS keeps the place that the page shows.",
+      "If GRS cannot read the whole file, for example while the other program is still writing the file, GRS changes nothing and refuses with openedFileNotRead. Call reopenFile again after the other program finishes.",
+      "If the answer is noOpenedFile, call requestOpenFile.",
+      "Compare the returned stamp with the stamp that the other program wrote: a different stamp means that the GRS page holds another file, even if openedFileName is the same."
+     ]
+    },
+    "source": {
+     "ja": "表 T-024a の `OP-22` / `OP-23` ／ `FR-087` ／ 表 T-035 の `AG-12`"
     }
    },
    {
@@ -1799,7 +1852,25 @@
      {
       "type": "'importNotApplied'",
       "meaning": {
-       "ja": "GRS はインポートを文書に反映しなかった（人が取り消した・開く途中だった・検証を通らなかった・途中で思いがけない理由で失敗した）"
+       "ja": "GRS はインポートを文書に反映しなかった（人が取り消した・開く・保存する途中だった・検証を通らなかった・途中で思いがけない理由で失敗した）"
+      }
+     },
+     {
+      "type": "'noOpenedFile'",
+      "meaning": {
+       "ja": "ページが、読み直すファイルを持たない（`AM-38`）"
+      }
+     },
+     {
+      "type": "'unsavedEditsExist'",
+      "meaning": {
+       "ja": "ページに未保存の編集があり、捨ててよいと告げられていない（`AM-38`）"
+      }
+     },
+     {
+      "type": "'openedFileNotRead'",
+      "meaning": {
+       "ja": "人が開いたファイルを読めない、または全部を読めない —— 消えた・動いた・空・書きかけ・壊れた所がある（`AM-38`）"
       }
      },
      {
@@ -2549,6 +2620,65 @@
     ],
     "source": {
      "ja": "`AM-8` ／ `AM-29` ／ 表 T-035 の `AG-12` の ⑥"
+    }
+   },
+   {
+    "id": "AV-44",
+    "name": "ReopenOutcome",
+    "shape": "union",
+    "variants": [
+     {
+      "label": {
+       "ja": "読み直した文書で置き換えたとき"
+      },
+      "fields": [
+       {
+        "name": "isAccepted",
+        "type": "true",
+        "meaning": {
+         "ja": "受理した"
+        }
+       },
+       {
+        "name": "stamp",
+        "type": "DocumentStamp",
+        "meaning": {
+         "ja": "読み直した文書の刻印 —— ファイルが持つ刻印である（表 T-230 の `RD-4`）"
+        }
+       },
+       {
+        "name": "openedFileName",
+        "type": "string",
+        "meaning": {
+         "ja": "読み直したファイルの名前 —— フォルダは持たない（ブラウザーは `GRS` に渡さない）"
+        }
+       }
+      ]
+     },
+     {
+      "label": {
+       "ja": "拒んだとき"
+      },
+      "fields": [
+       {
+        "name": "isAccepted",
+        "type": "false",
+        "meaning": {
+         "ja": "拒んだ —— 画面の文書を変えていない"
+        }
+       },
+       {
+        "name": "refusal",
+        "type": "Refusal",
+        "meaning": {
+         "ja": "拒否の値"
+        }
+       }
+      ]
+     }
+    ],
+    "source": {
+     "ja": "`AM-38` ／ 表 T-024a の `OP-22`"
     }
    },
    {

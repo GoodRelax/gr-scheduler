@@ -371,6 +371,7 @@ export type QuestionRow =
   | 'QN-18'
   | 'QN-19'
   | 'QN-20'
+  | 'QN-21'
   | 'QN-8'
 
 // Spec: T-037

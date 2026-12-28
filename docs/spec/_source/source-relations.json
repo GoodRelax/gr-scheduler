@@ -202,12 +202,12 @@
    "to": "docs/spec/_source/notification-reasons.json",
    "family": "QN",
    "fields": {
-    "specTableRowId": 17
+    "specTableRowId": 18
    },
    "prefixes": [
     "QN"
    ],
-   "count": 17
+   "count": 18
   },
   {
    "from": "docs/spec/_source/display-words.json",
@@ -326,9 +326,9 @@
    "to": "docs/spec/01-04-requirements.md",
    "family": "rows",
    "fields": {
-    "evidence": 292,
-    "rows": 232,
-    "xEvidence": 444
+    "evidence": 294,
+    "rows": 234,
+    "xEvidence": 448
    },
    "prefixes": [
     "AG",
@@ -380,7 +380,7 @@
     "WM",
     "ZE"
    ],
-   "count": 968
+   "count": 976
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -389,7 +389,7 @@
    "fields": {
     "evidence": 22,
     "rows": 25,
-    "xEvidence": 40
+    "xEvidence": 41
    },
    "prefixes": [
     "CA",
@@ -400,21 +400,21 @@
     "RD",
     "WS"
    ],
-   "count": 87
+   "count": 88
   },
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/_source/agent-api-members.json",
    "family": "AM",
    "fields": {
-    "evidence": 2,
-    "rows": 8,
-    "xEvidence": 2
+    "evidence": 4,
+    "rows": 10,
+    "xEvidence": 5
    },
    "prefixes": [
     "AM"
    ],
-   "count": 12
+   "count": 19
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -478,14 +478,14 @@
    "to": "docs/spec/_source/notification-reasons.json",
    "family": "QN",
    "fields": {
-    "evidence": 14,
-    "rows": 34,
+    "evidence": 15,
+    "rows": 36,
     "xEvidence": 28
    },
    "prefixes": [
     "QN"
    ],
-   "count": 76
+   "count": 79
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -744,17 +744,17 @@
   {
    "from": "docs/spec/_source/agent-api-members.json",
    "to": "docs/spec UIDs",
-   "count": 61
+   "count": 63
   },
   {
    "from": "docs/spec/_source/agent-api-members.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 328
+   "count": 340
   },
   {
    "from": "docs/spec/_source/agent-api-members.json",
    "to": "docs/spec/05-07-design.md",
-   "count": 15
+   "count": 17
   },
   {
    "from": "docs/spec/_source/agent-api-members.json",
@@ -1124,7 +1124,7 @@
   {
    "from": "docs/spec/_source/notification-reasons.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 309
+   "count": 312
   },
   {
    "from": "docs/spec/_source/notification-reasons.json",
@@ -1154,7 +1154,7 @@
   {
    "from": "docs/spec/_source/notification-reasons.json",
    "to": "docs/spec/_source/state-machines.json",
-   "count": 1
+   "count": 2
   },
   {
    "from": "docs/spec/_source/property-items.json",
@@ -1314,12 +1314,12 @@
   {
    "from": "docs/spec/_source/settings.json",
    "to": "docs/spec UIDs",
-   "count": 509
+   "count": 510
   },
   {
    "from": "docs/spec/_source/settings.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 961
+   "count": 962
   },
   {
    "from": "docs/spec/_source/settings.json",
@@ -1364,7 +1364,7 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 146
+   "count": 147
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1394,7 +1394,7 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/_source/notification-reasons.json",
-   "count": 59
+   "count": 60
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1613,6 +1613,20 @@
    "token": "S-572",
    "status": "retired",
    "count": 1
+  },
+  {
+   "from": "docs/spec/_source/state-machines.json",
+   "field": "evidence",
+   "token": "IMPS-2140",
+   "status": "malformed",
+   "count": 1
+  },
+  {
+   "from": "docs/spec/_source/state-machines.json",
+   "field": "rows",
+   "token": "IMPS-2140",
+   "status": "malformed",
+   "count": 1
   }
  ],
  "definedRows": {
@@ -1712,7 +1726,7 @@
    "NT": 11,
    "OC": 10,
    "OD": 7,
-   "OP": 22,
+   "OP": 24,
    "OR": 1,
    "PA": 5,
    "PE": 10,
@@ -1829,8 +1843,8 @@
    "OPQ": 21
   },
   "docs/spec/_source/agent-api-members.json": {
-   "AM": 30,
-   "AV": 41
+   "AM": 31,
+   "AV": 42
   },
   "docs/spec/_source/document-commands.json": {
    "CM": 53
@@ -1851,7 +1865,7 @@
    "X": 6
   },
   "docs/spec/_source/notification-reasons.json": {
-   "QN": 17,
+   "QN": 18,
    "RS": 102
   },
   "docs/spec/_source/property-items.json": {

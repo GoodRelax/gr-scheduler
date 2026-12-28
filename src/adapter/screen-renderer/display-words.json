@@ -5185,6 +5185,13 @@
    }
   },
   {
+   "specTableRowId": "QN-21",
+   "text": {
+    "ja": "開いたファイルの中身が、このページの外で変わっています。上書きしますか？ 上書きすると、このページの外で加えられた変更は失われます",
+    "en": "The content of the opened file was changed outside this page. Overwrite the file? Overwriting loses the changes made outside this page."
+   }
+  },
+  {
    "specTableRowId": "QN-8",
    "text": {
     "ja": "この操作を続けますか？ 元に戻せない変更が起きます",

@@ -33868,6 +33868,66 @@
    ]
   },
   {
+   "key": "reasonNoOpenedFile",
+   "label": {
+    "en": "noOpenedFile",
+    "ja": "noOpenedFile"
+   },
+   "definition": {
+    "en": "The GRS page holds no file that GRS can read again.",
+    "ja": "ページが、読み直すファイルを持たない。"
+   },
+   "xGroup": "refusals",
+   "xParent": "agentApiReason",
+   "xOwner": "reason",
+   "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec"
+   ]
+  },
+  {
+   "key": "reasonUnsavedEditsExist",
+   "label": {
+    "en": "unsavedEditsExist",
+    "ja": "unsavedEditsExist"
+   },
+   "definition": {
+    "en": "The GRS page holds unsaved edits, and canDiscardUnsavedEdits true was not given.",
+    "ja": "ページに未保存の編集があり、canDiscardUnsavedEdits が真で渡されていない。"
+   },
+   "xGroup": "refusals",
+   "xParent": "agentApiReason",
+   "xOwner": "reason",
+   "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec"
+   ]
+  },
+  {
+   "key": "reasonOpenedFileNotRead",
+   "label": {
+    "en": "openedFileNotRead",
+    "ja": "openedFileNotRead"
+   },
+   "definition": {
+    "en": "GRS could not read the whole file that the person opened: the file is gone, moved, empty, half written, or broken in some places.",
+    "ja": "人が開いたファイルの全部を GRS が読めなかった。ファイルが消えたか、動いたか、空か、書きかけか、壊れた所がある。"
+   },
+   "xGroup": "refusals",
+   "xParent": "agentApiReason",
+   "xOwner": "reason",
+   "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec"
+   ]
+  },
+  {
    "key": "reasonSchemaViolation",
    "label": {
     "en": "schemaViolation",
@@ -35678,6 +35738,24 @@
    ]
   },
   {
+   "key": "canDiscardUnsavedEdits",
+   "label": {
+    "en": "canDiscardUnsavedEdits",
+    "ja": "canDiscardUnsavedEdits"
+   },
+   "definition": {
+    "en": "Whether reopenFile may discard the unsaved edits on the GRS page; ask the person first.",
+    "ja": "reopenFile が、ページの未保存の編集を捨ててよいか。先に人に聞く。"
+   },
+   "xGroup": "refusals",
+   "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec"
+   ]
+  },
+  {
    "key": "existingFilePath",
    "label": {
     "en": "existingFilePath",
@@ -37055,6 +37133,24 @@
     "mcpText",
     "spec",
     "src"
+   ]
+  },
+  {
+   "key": "reopenFile",
+   "label": {
+    "en": "reopenFile",
+    "ja": "reopenFile"
+   },
+   "definition": {
+    "en": "Reads again the file that the person opened on the GRS page, and replaces the document on the screen with the content of the file.",
+    "ja": "人がこのページで開いたファイルをもう一度読み、画面の文書をファイルの中身で置き換える。"
+   },
+   "xGroup": "members",
+   "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec"
    ]
   },
   {
