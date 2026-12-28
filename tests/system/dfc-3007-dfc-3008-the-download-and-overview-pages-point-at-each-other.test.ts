@@ -21,7 +21,10 @@ test.describe('DFC-3007: the download page wording and the install steps (JDG-25
       expect(found?.href, `① [${word}] opens the overview page`).toMatch(OVERVIEW_ADDRESS)
       expect(found?.target, `① [${word}] opens a new tab`).toBe('_blank')
     }
-    expect(links.some((one) => /github\.com/.test(one.href)), '① the GitHub link is gone').toBe(false)
+    // Why: JDG-2507 replaced the GitHub link beside the download button; the GRS Relay check section links the source on purpose.
+    const buttonRows = await page.evaluate(() => [...document.querySelectorAll('.cta a')].map((a) => a.getAttribute('href') ?? ''))
+    expect(buttonRows.length, '① both languages hold the row of buttons').toBe(4)
+    expect(buttonRows.some((href) => /github\.com/.test(href)), '① the GitHub link beside the download button is gone').toBe(false)
     expect(text, '③ ja (JDG-2782)').toContain('Claude のデスクトップアプリの Claude（チャット）か Claude Code で使います。')
     expect(text, '③ en (JDG-2782)').toContain('Use Claude (chat) or Claude Code in the Claude desktop app.')
     expect(text, '④ drag and drop is the only way to install').not.toContain('Install Extension')
