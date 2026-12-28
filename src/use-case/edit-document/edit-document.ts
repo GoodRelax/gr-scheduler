@@ -860,6 +860,6 @@ export const NOT_STORED_ZOOM_BOUNDS: {
   readonly 'S-98': number
 } = {
   'S-97': 0.02,
-  'S-98': 240,
+  'S-98': 384,
 }
 // </generated>

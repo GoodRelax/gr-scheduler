@@ -321,8 +321,8 @@ export interface SettingsBound {
 
 // Spec: IV-16
 export const SETTINGS_BOUNDS: Readonly<Record<string, SettingsBound>> = {
-  'dayWidthPx': { min: 0.075, max: 900 },
-  'verticalZoom.ratio': { min: 1, maxExpression: [{ num: 240 }] },
+  'dayWidthPx': { min: 0.075, max: 1440 },
+  'verticalZoom.ratio': { min: 1, max: 240 },
   'verticalZoom.automaticallyShownDepth': { min: 1, maxExpression: [{ num: 5 }] },
   'taskGroupPanelWidthPx': { min: 50 },
   'pinnedTaskGroupIds': { maxExpression: [{ num: 5 }] },
@@ -565,7 +565,7 @@ export const SETTINGS_CONSTANTS: {
   truncateWidthInHalfWidthChars: 48,
   watermarkOpacity: 0.05,
   workingTimesPerDayMax: 5,
-  zoomMax: 240,
+  zoomMax: 384,
   zoomMin: 0.02,
   zoomStep: 1.1,
   // Trap: these keys state no machine value, so none is generated:

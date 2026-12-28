@@ -195,12 +195,14 @@ describe('EditDocument (PI-9) -- the presentation aggregate', () => {
     const result = editDocumentSettings(documentOf(), { type: 'editDocumentSettings', set: { dayWidthPx: 1000 * 3.75 } }, LIMITS)
     expect(result.ok).toBe(true)
     if (!result.ok) return
-    expect(settingsOf(result.document).dayWidthPx).toBe(900)
+    expect(settingsOf(result.document).dayWidthPx).toBe(1440)
     const vertical = editDocumentSettings(result.document, { type: 'editVerticalZoom', set: { verticalZoom: { ratio: 0.0001 } } }, LIMITS)
     expect(vertical.ok).toBe(true)
     if (!vertical.ok) return
-    expect(settingsOf(vertical.document).dayWidthPx).toBe(900)
+    expect(settingsOf(vertical.document).dayWidthPx).toBe(1440)
     expect(settingsOf(vertical.document).verticalZoom?.ratio).toBe(1)
+    const tall = editDocumentSettings(result.document, { type: 'editVerticalZoom', set: { verticalZoom: { ratio: 1000 } } }, LIMITS)
+    expect(tall.ok && settingsOf(tall.document).verticalZoom?.ratio).toBe(240)
   })
 
   // Spec: IMPS-1781
