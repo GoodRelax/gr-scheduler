@@ -4,7 +4,7 @@
 > —— 2026-12-29、Projects の Designer のスレッド。枝: `claude/project-thread-7mx21t`。`origin/develop` の頭 `49fd23584` から切った。  
 > 当てる裁定: BGQA132（`docs/development-records/owner-qa/goodrelax-qa-b132-grs-cli-and-uat.md`）の問 1「a」・問 2「a」・問 4（U-7）「おかしいなら、まれでもこのくらい直せよ。」・問 5（U-38）「βの前に直す。」・問 6（U-56）「b 変な挙動は直せ。」。台帳の `JDG-` の番号は統合役が振る。  
 > 新しい ID: `CR-944`、`IMPS-2123`・`IMPS-2124`、`OP-21`、`SCN-202`〜`SCN-206`、ガード `isHandedDocument`。どれも 2026-12-29 に、木 `49fd23584` で `git grep -c` が 0 件だった（本 CR を当てる前）。`CR-944` は、開いている PR と閉じた PR の検索（`gh pr list --state all --search CR-944`）でも 0 件だった。  
-> 残る問い: 1（7 節。AI が読む新しい英文 1 つの言い回しを、オーナーが確かめる）。
+> 残る問い: 0。AI が読む新しい英文 1 つ（7 節）は、オーナーが BGQA134 の問 1 で a（この 2 文）と決めた（2026-12-29、「どちらもa推奨通り」）。
 
 ---
 
@@ -162,13 +162,13 @@
 
 ---
 
-## 7. 外に出る文（❓ オーナーが 1 行ずつ確かめる）
+## 7. 外に出る文（✅ BGQA134 の問 1 で決まった）
 
 | 置き場 | 前 | 後 |
 | --- | --- | --- |
 | `AM-3` の説明（en、AI が読む） | （無い） | While documentSettings.scrollPosition.type is automatic, the page draws the document with Zoom to Fit, or at the stored zoom for a document opened from the startup template, and documentSettings.dayWidthPx and documentSettings.verticalZoom.ratio hold the values that the page draws, not the values stored in the document. Writing dayWidthPx with editDocumentSettings, or changing the vertical zoom with verticalZoomIn, verticalZoomOut or verticalZoomTo, ends Zoom to Fit and also writes a fixed scrollPosition at the place that the page drew. |
 
-英文は確かめの席の案（AI が直に読める `scrollPosition.type` で条件を言い、用語集の `X-6` の英語 Zoom to Fit を使い、`scrollPosition` が書かれることを言う）に、起動テンプレートの例外と、縦のズームの命令（`verticalZoomIn`・`verticalZoomOut`・`verticalZoomTo`）を足した。オーナーには BGQA134 で聞く。`AM-3` の日本語の説明は仕様の表（表 T-107）にだけ出る。リリースノートの下書きは木に無い。次のリリースノートに要る文の案:
+英文は確かめの席の案（AI が直に読める `scrollPosition.type` で条件を言い、用語集の `X-6` の英語 Zoom to Fit を使い、`scrollPosition` が書かれることを言う）に、起動テンプレートの例外と、縦のズームの命令（`verticalZoomIn`・`verticalZoomOut`・`verticalZoomTo`）を足した。オーナーが BGQA134 の問 1 で a と決めた。`AM-3` の日本語の説明は仕様の表（表 T-107）にだけ出る。リリースノートの下書きは木に無い。次のリリースノートに要る文の案:
 
 - 日本語:「時刻を隠した表示でタスクを横に動かしても、タスクの時刻と長さが変わらなくなりました。スクロールバーの帯を押すと、1 画面ぶん送るようになりました。」
 - 英語: "Moving a task sideways with the time of day hidden now keeps the task's times and length. A press on a scrollbar track now scrolls one screen."
