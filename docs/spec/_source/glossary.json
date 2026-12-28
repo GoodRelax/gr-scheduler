@@ -33894,8 +33894,8 @@
     "ja": "unsavedEditsExist"
    },
    "definition": {
-    "en": "The GRS page holds unsaved edits, and canDiscardUnsavedEdits true was not given.",
-    "ja": "ページに未保存の編集があり、canDiscardUnsavedEdits が真で渡されていない。"
+    "en": "The GRS page holds unsaved edits, and canDiscardUnsavedEdits true was not given, or the document changed after the refusal that the caller asked the person about.",
+    "ja": "ページに未保存の編集があり、canDiscardUnsavedEdits が真で渡されていないか、人に聞くもとになった拒否の後に文書が変わった。"
    },
    "xGroup": "refusals",
    "xParent": "agentApiReason",
