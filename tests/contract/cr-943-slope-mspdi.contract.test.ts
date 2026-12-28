@@ -139,3 +139,22 @@ describe('SCN-200 -- slope minutes through MSPDI', () => {
     expect(notices.map((one) => one.affectedCount)).toEqual([1])
   })
 })
+
+// Spec: EX-6
+describe('EX-6 -- a slope frame another alias holds is told on export', () => {
+  const withStartSlope = (document: Document): Document => ({
+    ...document,
+    scheduleData: {
+      ...document.scheduleData,
+      tasks: (document.scheduleData.tasks ?? []).map((task) => ({ ...task, grs: { ...task.grs, startSlopeElapsedMinutes: 60 } })),
+    },
+  })
+
+  it.each([
+    ['the preferred frame', definition(START_FRAME, 'costNote'), 'startSlopeElapsedMinutes was written to pjCustomTaskNumber2 because pjCustomTaskNumber1 is already spoken for'],
+    ['every frame', definition(START_FRAME, 'costNote') + definition(FINISH_FRAME, 'riskNote'), 'startSlopeElapsedMinutes was not written: every frame of the roster is spoken for (EX-6)'],
+  ])('a start slope written where another alias holds %s tells "%s"', (_held, definitions, what) => {
+    const source = withStartSlope(read(dayFile(0, 0, definitions, '')).document)
+    expect(mspdiFromDocument(source, SAVED_AT).notices).toEqual([{ at: '/Project/ExtendedAttributes', what }])
+  })
+})

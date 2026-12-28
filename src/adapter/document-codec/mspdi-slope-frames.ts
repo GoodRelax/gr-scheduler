@@ -27,7 +27,7 @@ import {
   scheduleDatesForCounting,
   textColumn,
   wholeNumberOf,
-  type ExportRun,
+  type MspdiNotice,
 } from './mspdi-codec'
 import customFields from './mspdi-custom-fields.json'
 import type { XmlElement } from './mspdi-xml'
@@ -265,19 +265,25 @@ function columnsInUse(scheduleData: ScheduleData): ReadonlySet<SlopeColumn> {
   return inUse
 }
 
+interface FramesClaiming {
+  readonly frames: readonly ClaimedFrame[]
+  readonly notices: readonly MspdiNotice[]
+}
+
 // Spec: EX-6
 /** @purity pure */
-export function claimedFrames(scheduleData: ScheduleData, run: ExportRun): readonly ClaimedFrame[] {
+export function claimedFrames(scheduleData: ScheduleData): FramesClaiming {
   const inUse = columnsInUse(scheduleData)
-  if (inUse.size === 0) return []
+  if (inUse.size === 0) return { frames: [], notices: [] }
   const spokenFor = aliasesOfDefinitions(scheduleData.project?.grs?.passthrough)
   const claimed: ClaimedFrame[] = []
+  const notices: MspdiNotice[] = []
   for (const preferred of CUSTOM_FIELD_FRAMES) {
     const column = slopeColumnOf(preferred.prefers)
     if (column === null || !inUse.has(column)) continue
     const alias = aliasOfColumn(column)
     if (!isAliasUsable(alias)) {
-      run.notices.push(notice(EXTENDED_ATTRIBUTES_AT, `${column} was not written: `
+      notices.push(notice(EXTENDED_ATTRIBUTES_AT, `${column} was not written: `
         + 'the roster mspdi-custom-fields.json states no usable Alias for it, and '
         + 'without one a frame GRS wrote cannot be told from one the import '
         + 'source wrote (EX-6)'))
@@ -289,17 +295,17 @@ export function claimedFrames(scheduleData: ScheduleData, run: ExportRun): reado
         && !claimed.some((one) => one.fieldId === frame.fieldId)
     })
     if (free === undefined) {
-      run.notices.push(notice(EXTENDED_ATTRIBUTES_AT, `${column} was not written: `
+      notices.push(notice(EXTENDED_ATTRIBUTES_AT, `${column} was not written: `
         + 'every frame of the roster is spoken for (EX-6)'))
       continue
     }
     if (free !== preferred) {
-      run.notices.push(notice(EXTENDED_ATTRIBUTES_AT,
+      notices.push(notice(EXTENDED_ATTRIBUTES_AT,
         `${column} was written to ${free.name} because ${preferred.name} is already spoken for`))
     }
     claimed.push({ column, fieldId: free.fieldId, alias })
   }
-  return claimed
+  return { frames: claimed, notices }
 }
 
 // Why: free only with no definition or this column's alias; any roster word would let one slope column evict the other.

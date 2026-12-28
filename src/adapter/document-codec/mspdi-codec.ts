@@ -298,10 +298,6 @@ export const WORKING_TIME_COLUMNS: ColumnPairs = [['fromTime', 'FromTime'], ['to
 
 // Section: reading
 
-export interface ImportRun {
-  readonly notices: MspdiNotice[]
-}
-
 /** @purity pure */
 function rowWithDatesAsRead<Row extends object>(
   row: Row, columns: readonly (keyof Row)[], offsetMinutes: number, isCalendarDay: boolean,
@@ -357,11 +353,11 @@ export function documentFromMspdi(text: string, current: Document): MspdiDecodin
   }
   const stray = straySummaryFaults(root)
   if (stray.length > 0) return { ok: false, reason: 'strayProjectSummary', faults: stray }
-  const run: ImportRun = { notices: [] }
-  const { scheduleData, shortenedSlopeTasks } = withSlopesReadToFit(scheduleDataFromRoot(root, reading.rootNamespace, current.scheduleData, run))
+  const read = scheduleDataFromRoot(root, reading.rootNamespace, current.scheduleData)
+  const { scheduleData, shortenedSlopeTasks } = withSlopesReadToFit(read.scheduleData)
   return {
     ok: true,
-    notices: run.notices,
+    notices: read.notices,
     duplicateLeaves: duplicateLeafCount(root),
     shortenedSlopeTasks,
     exceptionDaysWithUnreadTimes: exceptionDaysWithUnreadTimes(withExceptionDatesAsRead(scheduleData)),
@@ -399,6 +395,7 @@ interface CarriedRow {
 export interface RowsReading<Row> {
   readonly rows: readonly Row[]
   readonly carried: readonly CarriedRow[]
+  readonly notices: readonly MspdiNotice[]
 }
 
 // Spec: IMPS-877
@@ -427,18 +424,22 @@ function withListKeys(
   }
 }
 
+export interface ScheduleDataReading {
+  readonly scheduleData: ScheduleData
+  readonly notices: readonly MspdiNotice[]
+}
+
 // Spec: FR-021, MR-4, DF-3, AT-20, AT-139, AT-143
 /** @purity pure */
 function scheduleDataFromRoot(
   root: XmlElement,
   namespace: string | null,
   current: ScheduleData,
-  run: ImportRun,
-): ScheduleData {
-  const calendars = calendarsFromRoot(root, run)
-  const tasks = tasksFromRoot(root, run)
-  const resources = rowsFromRoot(root, 'Resources', PATHS.resource, run, resourceFromElement)
-  const assignments = rowsFromRoot(root, 'Assignments', PATHS.assignment, run, assignmentFromElement(summaryTargetOf(root)))
+): ScheduleDataReading {
+  const calendars = calendarsFromRoot(root)
+  const tasks = tasksFromRoot(root)
+  const resources = rowsFromRoot(root, 'Resources', PATHS.resource, resourceFromElement)
+  const assignments = rowsFromRoot(root, 'Assignments', PATHS.assignment, assignmentFromElement(summaryTargetOf(root)))
   const project = projectFromRoot(root, namespace)
   const lists = {
     ...withListKeys('Calendars', calendars.rows, calendars.carried),
@@ -457,11 +458,14 @@ function scheduleDataFromRoot(
     ...lists,
     ...(tasks.taskGroups.length === 0 ? {} : { taskGroups: tasks.taskGroups }),
   } as ScheduleData
-  const withStops = withStopsFromActualDurations(read, run)
+  const withStops = withStopsFromActualDurations(read)
   return {
-    ...withStops,
-    sourceFormat: mspdiVersionOf(withStops),
-    highestIssuedUid: highestUidRead(withStops, 0),
+    scheduleData: {
+      ...withStops.scheduleData,
+      sourceFormat: mspdiVersionOf(withStops.scheduleData),
+      highestIssuedUid: highestUidRead(withStops.scheduleData, 0),
+    },
+    notices: [...calendars.notices, ...tasks.notices, ...resources.notices, ...assignments.notices, ...withStops.notices],
   }
 }
 
@@ -555,7 +559,7 @@ export function outlineBaseOf(collection: XmlElement): number {
 }
 
 type RowReading<Row> =
-  | { readonly kind: 'row'; readonly row: Row; readonly uid: number }
+  | { readonly kind: 'row'; readonly row: Row; readonly uid: number; readonly notices?: readonly MspdiNotice[] }
   | { readonly kind: 'carried'; readonly what?: string }
 
 // Why: an element GRS cannot hold as a row is carried whole in its place (DF-3); UID 0 is the partner's own row.
@@ -570,13 +574,13 @@ export function rowsFromRoot<Row>(
   root: XmlElement,
   collectionName: string,
   path: string,
-  run: ImportRun,
   rowOf: (element: XmlElement, path: string) => RowReading<Row>,
 ): RowsReading<Row> {
   const collection = childOf(root, collectionName)
   const rowName = path.slice(path.lastIndexOf('/') + 1)
   const rows: Row[] = []
   const carried: CarriedRow[] = []
+  const notices: MspdiNotice[] = []
   let precedingUid: number | undefined
   let ordinal = 0
   for (const element of collection?.children ?? []) {
@@ -585,13 +589,14 @@ export function rowsFromRoot<Row>(
     const read = rowOf(element, path)
     if (read.kind === 'row') {
       rows.push(read.row)
+      notices.push(...(read.notices ?? []))
       precedingUid = read.uid
       continue
     }
     carried.push(...carriedRowOf(element, path, precedingUid))
-    if (read.what !== undefined) run.notices.push(notice(`/${path}[${ordinal}]`, read.what))
+    if (read.what !== undefined) notices.push(notice(`/${path}[${ordinal}]`, read.what))
   }
-  return { rows, carried }
+  return { rows, carried, notices }
 }
 
 /** @purity pure */
@@ -607,7 +612,7 @@ function resourceFromElement(element: XmlElement, path: string): RowReading<Reso
 // Why: an assignment to the summary task or to a row no uid names (such as -65535) is carried whole.
 /** @purity pure */
 function assignmentFromElement(summaryTarget: SummaryTarget): (element: XmlElement, path: string) => RowReading<Assignment> {
-  return /** @purity semi-pure-immutable */ (element, path) => {
+  return /** @purity pure */ (element, path) => {
     const columns = readColumns(element, 'Assignment', ASSIGNMENT_COLUMNS)
     if (columns.uid === null) return carriedReading(element, 'an assignment')
     const isUnheld = (column: string, name: string): boolean =>
@@ -656,37 +661,32 @@ function carriedValuesOf(scheduleData: ScheduleData): readonly (readonly [Passth
 // Spec: EX-18, RS-108
 // Why: a key no XML element can bear is left out and counted on RS-108 with the chars EX-20 leaves out.
 /** @purity pure */
-function tellUnwritableKeys(scheduleData: ScheduleData, run: ExportRun): void {
-  for (const [held, path] of carriedValuesOf(scheduleData)) {
-    if (held === undefined) continue
-    for (const at of unwritableKeysOf(held, `/${path}`)) run.leftOut.push(notice(at, 'is no XML element name, so it is not written'))
-  }
+function unwritableKeyNotices(scheduleData: ScheduleData): readonly MspdiNotice[] {
+  return carriedValuesOf(scheduleData).flatMap(([held, path]) => (held === undefined
+    ? []
+    : unwritableKeysOf(held, `/${path}`).map((at) => notice(at, 'is no XML element name, so it is not written'))))
 }
 
 // Section: writing
 
-export interface ExportRun {
-  readonly notices: MspdiNotice[]
-  readonly leftOut: MspdiNotice[]
+export interface WrittenElements {
+  readonly elements: readonly XmlElement[]
+  readonly notices: readonly MspdiNotice[]
 }
 
 // Spec: FR-021, DV-12, IO-1
 // Why: the moment of the write is handed in (local wall time, no zone, to the second), so this stays pure.
 /** @purity pure */
 export function mspdiFromDocument(document: Document, lastSaved: string): MspdiEncoding {
-  const run: ExportRun = { notices: [], leftOut: [] }
   const scheduleData = document.scheduleData
-  tellUnwritableKeys(scheduleData, run)
-  const root: XmlElement = {
-    name: 'Project',
-    text: '',
-    children: writtenProjectChildren(scheduleData, lastSaved, run),
-  }
+  const unwritable = unwritableKeyNotices(scheduleData)
+  const children = writtenProjectChildren(scheduleData, lastSaved)
+  const root: XmlElement = { name: 'Project', text: '', children: children.elements }
   const namespace = scheduleData.project?.grs?.passthrough?.[GRS_NOTE_KEYS.importedNamespace]
   const written = writtenXml(root, typeof namespace === 'string' ? namespace : MSPDI_NAMESPACE)
   // Spec: EX-20, RS-108
-  for (const at of written.strippedAt) run.leftOut.push(notice(at, 'held a char XML 1.0 cannot hold, left out of the file'))
-  return { text: written.text, notices: run.notices, leftOut: run.leftOut }
+  const stripped = written.strippedAt.map((at) => notice(at, 'held a char XML 1.0 cannot hold, left out of the file'))
+  return { text: written.text, notices: children.notices, leftOut: [...unwritable, ...stripped] }
 }
 
 const GRS_SAVE_VERSION = '12'
@@ -701,9 +701,9 @@ export function collection(name: string, rows: readonly XmlElement[]): PlacedChi
 
 // Spec: IMPS-876, DV-12, DV-1, EX-8
 /** @purity pure */
-function writtenProjectChildren(scheduleData: ScheduleData, lastSaved: string, run: ExportRun): readonly XmlElement[] {
+function writtenProjectChildren(scheduleData: ScheduleData, lastSaved: string): WrittenElements {
   const project = scheduleData.project ?? {}
-  const frames = claimedFrames(scheduleData, run)
+  const { frames, notices: frameNotices } = claimedFrames(scheduleData)
   const definitions = writtenSlopeDefinitions(frames, project.grs?.passthrough)
   const carried = definitions.passthrough
   const named: PlacedChild[] = [
@@ -714,13 +714,17 @@ function writtenProjectChildren(scheduleData: ScheduleData, lastSaved: string, r
     ...(carried?.['FinishDate'] === undefined ? optionalLeaf('FinishDate', latestTaskFinish(scheduleData)) : []),
     ...definitions.named,
   ]
-  const listed = writtenLists([
-    ['Calendars', writtenCalendars(scheduleData, run)],
-    ['Tasks', writtenTasks(scheduleData, frames, run)],
-    ['Resources', writtenResources(scheduleData, run)],
-    ['Assignments', writtenAssignments(scheduleData, run)],
-  ], carried)
-  return writtenChildren(PATHS.project, [...named, ...listed.collections], listed.rest)
+  const lists = [
+    ['Calendars', writtenCalendars(scheduleData)],
+    ['Tasks', writtenTasks(scheduleData, frames)],
+    ['Resources', writtenResources(scheduleData)],
+    ['Assignments', writtenAssignments(scheduleData)],
+  ] as const
+  const listed = writtenLists(lists.map(([name, written]) => [name, written.elements] as const), carried)
+  return {
+    elements: writtenChildren(PATHS.project, [...named, ...listed.collections], listed.rest),
+    notices: [...frameNotices, ...lists.flatMap(([, written]) => written.notices)],
+  }
 }
 
 /** @purity pure */
@@ -753,19 +757,14 @@ export function splicedRows(
   rows: readonly WrittenRow[],
   carried: readonly CarriedRow[],
   path: string,
-  run: ExportRun,
-): readonly XmlElement[] {
+): WrittenElements {
   const name = path.slice(path.lastIndexOf('/') + 1)
   const written = (one: CarriedRow): XmlElement => writtenMspdiElement(name, one.mspdiElement, path)
   const known = new Set(rows.map((row) => row.uid))
   const isFirst = (one: CarriedRow): boolean =>
     isSummaryElement(one.mspdiElement) || one.precedingUid === undefined
   const lost = carried.filter((one) => !isFirst(one) && !known.has(one.precedingUid ?? 0))
-  for (const one of lost) {
-    run.notices.push(notice(`/${path}[preceding uid=${one.precedingUid}]`,
-      'follows a row the document no longer holds, so it is written last'))
-  }
-  return [
+  const elements = [
     ...carried.filter(isFirst).map(written),
     ...rows.flatMap((row) => [
       row.element,
@@ -773,6 +772,9 @@ export function splicedRows(
     ]),
     ...lost.map(written),
   ]
+  const notices = lost.map((one) => notice(`/${path}[preceding uid=${one.precedingUid}]`,
+    'follows a row the document no longer holds, so it is written last'))
+  return { elements, notices }
 }
 
 /** @purity pure */
@@ -792,23 +794,23 @@ export function carriedRowsOf(
 }
 
 /** @purity pure */
-function writtenResources(scheduleData: ScheduleData, run: ExportRun): readonly XmlElement[] {
-  const rows = (scheduleData.resources ?? []).map(/** @purity semi-pure-immutable */ (resource, index) => {
+function writtenResources(scheduleData: ScheduleData): WrittenElements {
+  const rows = (scheduleData.resources ?? []).map(/** @purity pure */ (resource, index) => {
     const named = [...writtenColumns(resource, RESOURCE_COLUMNS), leaf('ID', String(index + 1))]
     const children = writtenChildren(PATHS.resource, named, resource.grs?.passthrough)
     return { uid: resource.uid, element: { name: 'Resource', text: '', children } }
   })
-  return splicedRows(rows, carriedRowsOf(scheduleData.passthroughResources, 'precedingResourceUid'), PATHS.resource, run)
+  return splicedRows(rows, carriedRowsOf(scheduleData.passthroughResources, 'precedingResourceUid'), PATHS.resource)
 }
 
 // Spec: EX-14, DV-15
 /** @purity pure */
-function writtenAssignments(scheduleData: ScheduleData, run: ExportRun): readonly XmlElement[] {
-  const rows = (scheduleData.assignments ?? []).map(/** @purity semi-pure-immutable */ (assignment) => {
+function writtenAssignments(scheduleData: ScheduleData): WrittenElements {
+  const rows = (scheduleData.assignments ?? []).map(/** @purity pure */ (assignment) => {
     const carried = assignment.grs?.passthrough
     const named = [...writtenColumns(assignment, ASSIGNMENT_COLUMNS), ...absentLeaf(carried, 'Units', String(WHOLE_UNITS))]
     const children = writtenChildren(PATHS.assignment, named, carried)
     return { uid: assignment.uid, element: { name: 'Assignment', text: '', children } }
   })
-  return splicedRows(rows, carriedRowsOf(scheduleData.passthroughAssignments, 'precedingAssignmentUid'), PATHS.assignment, run)
+  return splicedRows(rows, carriedRowsOf(scheduleData.passthroughAssignments, 'precedingAssignmentUid'), PATHS.assignment)
 }
