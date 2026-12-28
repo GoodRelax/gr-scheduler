@@ -49,7 +49,7 @@ import {
   isThemeHue,
   type DocumentSettings,
 } from '../../entity/document-model/document-settings/document-settings'
-import { displayScaleFractionOf } from '../../entity/layout-engine/screen-regions/screen-regions'
+import { displayRatioOf } from '../../entity/layout-engine/screen-regions/screen-regions'
 import { shownSpanOf } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import {
   ASSIGNEE_LIST_SEPARATOR,
@@ -472,7 +472,7 @@ function minHeightTextOf(text: string, taskGroupId: string, context: InputContex
   if (text === String(false)) return ''
   const placed = context.layout.taskGroups.find((taskGroup) => taskGroup.taskGroupId === taskGroupId)
   if (placed === undefined) return null
-  return String(Math.round(placed.height / displayScaleFractionOf(settingsOf(context.document))))
+  return String(Math.round(placed.height / displayRatioOf(settingsOf(context.document))))
 }
 
 // Spec: IMPS-844, CV-9, S-371

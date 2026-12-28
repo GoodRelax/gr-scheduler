@@ -36,7 +36,7 @@ import {
   type WorkingCalendar,
 } from '../../document-model/schedule/schedule'
 import {
-  displayScaleFractionOf,
+  displayRatioOf,
   drawnSettingsOf,
   taskGroupControlLatticeHeightPx,
   type ScreenRect,
@@ -547,7 +547,7 @@ function bandFloorOf(depth: number, drawn: DrawnSettings): number {
 // Why: no vertical zoom: the floor the author typed is never drawn lower than typed.
 /** @purity pure */
 function drawnMinHeightPxOf(minHeight: number | undefined, drawn: DrawnSettings): number {
-  return (minHeight ?? 0) * displayScaleFractionOf(drawn)
+  return (minHeight ?? 0) * displayRatioOf(drawn)
 }
 
 // Spec: LF-2, VG-2, VG-1, VG-7, ST-9, IMPS-1685, SWS-2
@@ -1021,7 +1021,7 @@ export const NOT_STORED_LABEL_SIZES: {
   readonly 'S-650': number
   readonly 'S-651': number
 } = {
-  'S-196': 2,
+  'S-196': 1.25,
   'S-233': 1.5,
   'S-325': 0.85,
   'S-650': 1.09,

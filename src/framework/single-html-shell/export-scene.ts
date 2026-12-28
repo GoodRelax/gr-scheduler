@@ -15,7 +15,7 @@ import {
   type LayoutInView,
 } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import {
-  displayScaleFractionOf,
+  displayRatioOf,
   regionsFromScreen,
   type ScreenRect,
   type ScreenRegions,
@@ -106,7 +106,7 @@ function spanExportViewOf(
   const top = { leftEdgeDay: dateTextOf(span.start), topEdgeTaskGroupId: firstRowIdOf(document) ?? '' }
   const settings: DocumentSettings = {
     ...stored,
-    dayWidthPx: reach.taskGroupLanes.width / days / displayScaleFractionOf(stored),
+    dayWidthPx: reach.taskGroupLanes.width / days / displayRatioOf(stored),
     verticalZoom: { ...stored.verticalZoom, ratio: 1 },
     scrollPosition: { type: 'fixed', ...top, leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupOffsetPercent: 0 },
   }

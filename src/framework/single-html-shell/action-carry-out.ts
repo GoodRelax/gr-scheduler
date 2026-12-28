@@ -82,7 +82,7 @@ const SAVE_WRITE_FORM: FileFlowWriteForm = { kind: 'save' }
 
 const PERCENT_PER_WHOLE = 100
 
-// Spec: FR-035, S-236
+// Spec: FR-035, S-234
 // Why: the scale message names the display scale as a percent; the document holds it as a ratio (absent: 1).
 /** @purity pure */
 function displayScalePercentOf(settings: DocumentSettings): number {

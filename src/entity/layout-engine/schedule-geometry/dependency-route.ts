@@ -218,13 +218,13 @@ function corridorY(from: Anchored, to: Anchored, course: 'sameStackTier' | 'down
   return (from.top + (above.count <= 1 || above.span === null ? to.bottom : above.span.bottom)) / 2
 }
 
-// Why: argued, NOT measured (JDG-138): an x of 1e9 px, a thousand years of days at the widest S-1 x S-236 x S-98,
+// Why: argued, NOT measured (JDG-138): an x of 1e9 px, a thousand years of days at the widest S-1 x S-234 x S-98,
 // has an ulp near 1.2e-7 px, so a few rounded terms stay under this, and no screen resolves a millionth of a pixel.
 const DRAWN_PX_ROUNDING = 1e-6
 
 // Spec: T-222
 // Trap: the spec's at-least is exact; this absorbs rounding only. A gap is a difference of two absolute edges, so once
-// S-236 makes a day non-dyadic an equal run falls short by an ulp and RP-1 turned into RP-4 (DFC-616).
+// S-234 makes a day non-dyadic an equal run falls short by an ulp and RP-1 turned into RP-4 (DFC-616).
 /** @purity pure */
 export function isAtLeastDrawnPx(value: number, bound: number): boolean {
   return value >= bound - DRAWN_PX_ROUNDING
@@ -764,8 +764,8 @@ const NOT_STORED_DEPENDENCY_SIZES: {
   readonly 'S-362': number
 } = {
   'S-224': 3,
-  'S-360': 9.6,
-  'S-361': 19.2,
-  'S-362': 3.2,
+  'S-360': 6,
+  'S-361': 12,
+  'S-362': 2,
 }
 // </generated>

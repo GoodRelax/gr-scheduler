@@ -66,16 +66,8 @@ export function rectHoldsPoint(area: ScreenRect, x: number, y: number): boolean 
 // Spec: FR-039, T-252, IMPS-1223, IMPS-1228, IMPS-1202
 // Trap: never answer a non-finite ratio. Callers multiply with it directly, and a NaN
 // would travel silently -- as a refused panel drag, or as a shape drawn nowhere.
-// Temporary: the T-206 constants keep the S-236 base, stored px (CSS px at ratio 1) take displayScaleFractionOf.
-// Until: the constants are folded by 0.625 and S-236 leaves table T-206 (JDG-3277).
 /** @purity pure */
 export function displayRatioOf(settings: Pick<DocumentSettings, 'displayScaleRatio'>): number {
-  return displayScaleFractionOf(settings) * NOT_STORED_DISPLAY_SCALE_BASE['S-236']
-}
-
-// Why: S-234 alone, never S-236: a DS-13 value is screen px already, as the author typed it.
-/** @purity pure */
-export function displayScaleFractionOf(settings: Pick<DocumentSettings, 'displayScaleRatio'>): number {
   return displayScaleRatioOf(settings)
 }
 
@@ -157,7 +149,7 @@ function drawnTaskGroupPanelWidthPx(settings: DocumentSettings, ratio: number): 
   const grabStrip = NOT_STORED_ENTRANCE_SIZES['S-138'] * NOT_STORED_CHROME_SCALE['S-235']
   const taskGroupControls =
     ROW_CONTROL_COLUMNS * entranceOuterWidthPx() * NOT_STORED_CHROME_SCALE['S-235']
-  const stored = taskGroupPanelWidthPxOf(settings) * displayScaleFractionOf(settings)
+  const stored = taskGroupPanelWidthPxOf(settings) * ratio
   return Math.max(stored, indents + grabStrip + taskGroupControls)
 }
 
@@ -214,7 +206,7 @@ export function drawnSettingsOf(settings: DocumentSettings): DrawnSettings {
       }
     }
     merged['taskGroupPanelWidthPx'] = drawnTaskGroupPanelWidthPx(settings, ratio)
-    merged['dayWidthPx'] = dayWidthPxOf(settings) * displayScaleFractionOf(settings)
+    merged['dayWidthPx'] = dayWidthPxOf(settings) * ratio
     merged[RULER_FONT_KEY] = storedRulerFontSizePxOf(settings) * ratio
     merged[RULER_HEIGHT_KEY] = storedRulerHeightPxOf(settings) * ratio
   }
@@ -316,13 +308,6 @@ export function regionAtPointer(regions: ScreenRegions, x: number, y: number): R
 // Single source of truth:
 //   docs/spec/_source/settings.json (table T-206)
 // Rebuild: npm run gen   ||   npm run gen:check fails on drift.
-// Spec: T-206
-const NOT_STORED_DISPLAY_SCALE_BASE: {
-  readonly 'S-236': number
-} = {
-  'S-236': 0.625,
-}
-
 // Spec: T-206
 const NOT_STORED_ENTRANCE_SIZES: {
   readonly 'S-138': number

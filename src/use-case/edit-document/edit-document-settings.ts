@@ -533,8 +533,7 @@ const fitDayRangeRule: SettingsRule = (value) => {
 }
 
 // Spec: CM-111, S-79, IMPS-1780, IMPS-1781, IMPS-1782, IMPS-1783
-// Trap: test as !(w > 0), not w <= 0 (NaN fails both); the limit is measured off the DRAWN regions,
-// and the panel is drawn at the display scale alone (drawnSettingsOf), not the S-236 base.
+// Trap: test as !(w > 0), not w <= 0 (NaN fails both); the limit is measured off the DRAWN regions.
 /** @purity pure */
 const panelWidthRule: SettingsRule = (value, { settings, limits, taskGroupCount }) => {
   const width = value as number
