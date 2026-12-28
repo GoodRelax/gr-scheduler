@@ -120,10 +120,12 @@ const EVENT_VARIANTS: Readonly<Record<string, readonly Loose[]>> = {
   brokenSpotsAsked: [{ unreadColumns: ['colour'], leftOutTaskNames: ['Design'] }],
   brokenSpotsAccepted: [{}],
   documentOpenApplied: [
-    { droppedTaskNames: [], missingTaskNames: [], reportedCounts: [], openedFileName: 'next.xml', openChoice: 'replace' },
-    { droppedTaskNames: ['Task C'], missingTaskNames: [], reportedCounts: [], openedFileName: null, openChoice: 'replace' },
-    { droppedTaskNames: [], missingTaskNames: [], reportedCounts: [], openedFileName: null, openChoice: 'merge' },
-    { droppedTaskNames: ['Task C'], missingTaskNames: [], reportedCounts: [], openedFileName: 'next.xml', openChoice: 'baseline' },
+    { droppedTaskNames: [], missingTaskNames: [], reportedCounts: [], openedFileName: 'next.xml', openChoice: 'replace', openRoute: 'chooser' },
+    { droppedTaskNames: ['Task C'], missingTaskNames: [], reportedCounts: [], openedFileName: null, openChoice: 'replace', openRoute: 'drop' },
+    // Spec: IMPS-2123
+    { droppedTaskNames: [], missingTaskNames: [], reportedCounts: [], openedFileName: null, openChoice: 'replace', openRoute: 'handed' },
+    { droppedTaskNames: [], missingTaskNames: [], reportedCounts: [], openedFileName: null, openChoice: 'merge', openRoute: 'handed' },
+    { droppedTaskNames: ['Task C'], missingTaskNames: [], reportedCounts: [], openedFileName: 'next.xml', openChoice: 'baseline', openRoute: 'baseline' },
   ],
   overwriteQuestionRaised: [{ question: question('QN-4') }],
   documentFileSaved: [{ openedFileName: 'saved.xml' }, { openedFileName: null }],
@@ -246,7 +248,7 @@ describe('SD-3 (T-290): every unsavedEditsStateMachine state x every fileFlow ev
 })
 
 describe('OP-3: the choice is read from the landing, both ways of the guarded pair', () => {
-  const landed = (openChoice: string): Loose => ({ type: 'documentOpenApplied', droppedTaskNames: [], missingTaskNames: [], reportedCounts: [], openedFileName: null, openChoice })
+  const landed = (openChoice: string, openRoute = 'chooser'): Loose => ({ type: 'documentOpenApplied', droppedTaskNames: [], missingTaskNames: [], reportedCounts: [], openedFileName: null, openChoice, openRoute })
   const importing = (kind: string): ScreenSession =>
     withFlow({ currentFileOperationState: { kind: 'importingDocument' }, currentUnsavedEditsState: { kind } })
 
@@ -259,6 +261,18 @@ describe('OP-3: the choice is read from the landing, both ways of the guarded pa
     const clean = importing('nothingUnsaved')
     expect(unsavedOf(step(clean, landed('replace')).state)).toBe(unsavedOf(clean))
     expect(unsavedOf(step(importing('editsUnsaved'), landed('replace')).state)).toEqual({ kind: 'nothingUnsaved' })
+  })
+
+  // Spec: IMPS-2123
+  it('IMPS-2123: a replace with the document the Agent API handed leaves edits unsaved; a replace read from a file does not', () => {
+    expect(unsavedOf(step(importing('nothingUnsaved'), landed('replace', 'handed')).state)).toEqual({ kind: 'editsUnsaved' })
+    const edited = importing('editsUnsaved')
+    expect(unsavedOf(step(edited, landed('replace', 'handed')).state)).toBe(unsavedOf(edited))
+    for (const openRoute of ['chooser', 'drop', 'reopen']) {
+      const clean = importing('nothingUnsaved')
+      expect(unsavedOf(step(clean, landed('replace', openRoute)).state), openRoute).toBe(unsavedOf(clean))
+      expect(unsavedOf(step(importing('editsUnsaved'), landed('replace', openRoute)).state), openRoute).toEqual({ kind: 'nothingUnsaved' })
+    }
   })
 })
 
@@ -287,7 +301,7 @@ describe('FR-100: the machine is what says whether unsaved edits exist', () => {
 
   // Spec: IMPS-977
   it('未保存の編集が無いときに出させてはならない（MUST NOT）', () => {
-    const quiet = flowEvents().filter((e) => e['type'] !== 'documentEditApplied' && !(e['type'] === 'documentOpenApplied' && e['openChoice'] !== 'replace'))
+    const quiet = flowEvents().filter((e) => e['type'] !== 'documentEditApplied' && !(e['type'] === 'documentOpenApplied' && (e['openChoice'] !== 'replace' || e['openRoute'] === 'handed')))
     for (const event of quiet) {
       expect(unsavedOf(step(emptyScreenSession, event).state), describeEvent(event)).toBe(unsavedOf(emptyScreenSession))
     }
@@ -347,8 +361,8 @@ describe('orthogonality: unsavedEditsStateMachine and the other two fileFlow mac
 
   it('a — cell of this machine on a shared event with nothing else moving returns the same session and NO_EFFECTS', () => {
     const cases: [string, Loose][] = [
-      ['nothingUnsaved', { type: 'documentOpenApplied', droppedTaskNames: [], missingTaskNames: [], reportedCounts: [], openedFileName: null, openChoice: 'replace' }],
-      ['editsUnsaved', { type: 'documentOpenApplied', droppedTaskNames: [], missingTaskNames: [], reportedCounts: [], openedFileName: null, openChoice: 'merge' }],
+      ['nothingUnsaved', { type: 'documentOpenApplied', droppedTaskNames: [], missingTaskNames: [], reportedCounts: [], openedFileName: null, openChoice: 'replace', openRoute: 'chooser' }],
+      ['editsUnsaved', { type: 'documentOpenApplied', droppedTaskNames: [], missingTaskNames: [], reportedCounts: [], openedFileName: null, openChoice: 'merge', openRoute: 'chooser' }],
       ['nothingUnsaved', { type: 'documentFileSaved', openedFileName: null }],
     ]
     for (const [kind, event] of cases) {
