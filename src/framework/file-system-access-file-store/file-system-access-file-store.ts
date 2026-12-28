@@ -722,6 +722,13 @@ const NOT_STORED_FILE_CHOOSER_ID: {
   'S-452': 'grs-files',
 }
 
+// Spec: T-206
+const NOT_STORED_OPENED_FILE_READ_DEADLINE: {
+  readonly 'S-657': number
+} = {
+  'S-657': 2000,
+}
+
 // Spec: T-024, FR-096, RW-7
 // Trap: .svg, .html and .md carry x- types: a well-known type makes Chromium list every
 // extension it maps to that type (text/html brings .htm and .shtml; DFC-1722, JDG-1165).
