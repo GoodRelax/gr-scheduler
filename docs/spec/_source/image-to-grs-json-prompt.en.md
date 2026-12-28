@@ -92,6 +92,8 @@ You are an expert at reading and converting schedules. Read the attached schedul
 - Judge whether items sit at the same height by their vertical centers. If they look slightly off but the original clearly means one line, treat them as one line.
 - Judge a color by the item's main color, ignoring shadows and gloss. Handle gradients as in steps 6 and 8.
 - Never invent what cannot be read. Always list estimates under "Estimates".
+- When the original is a file that holds the dates and names as cells or text (a spreadsheet, slides or a PDF), read the dates and names from the cells or text, and read the colors, shapes, slanted ends and horizontal lines from how the file looks.
+- When the original has a date or a person's name that you cannot read, or a bar whose dates you cannot place on the time scale, do not fill the date or the name with a guess: ask the person, and write the GRS JSON after the person answers. When the original shows no people, do not ask about people.
 - Do not add headings, tasks or dependencies the original does not have (the child task groups of step 4 may be added).
 
 # Output

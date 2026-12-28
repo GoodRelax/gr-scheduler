@@ -168,7 +168,7 @@ graph RL
 | CP-61 | `UseCase` | `DefineCalendar` | `UC-019` の UseCase。<br>タイムゾーンの下書きから、文書のタイムゾーンを替える命令を作る | 表 T-064 の `PI-61` | `UC-019` / `FR-156` | UC-019, FR-156 |
 | CP-62 | `UseCase` | `ShiftWholeSchedule` | `UC-020` の UseCase。<br>書き込みの束が全体日程シフトかを答える | 表 T-064 の `PI-62` | `UC-020` / `FR-159` | UC-020, FR-159 |
 | CP-63 | `UseCase` | `SearchTasks` | `UC-021` の UseCase。<br>飛ぶ先のタスクグループと祖先を展開し、表示を寄せる書き込みを、表 T-332 に従って作る | 表 T-064 の `PI-63` | `UC-021` / 表 T-332 / `FR-151` | UC-021, FR-151 |
-| CP-64 | `UseCase` | `ImportScheduleFromImage` | `UC-022` の UseCase。<br>スケジュールの画像から `GRS JSON` を作らせるプロンプトの文と、添えるスキーマのファイルを組む | 表 T-064 の `PI-64` | `UC-022` / `FR-068` | UC-022, FR-068 |
+| CP-64 | `UseCase` | `ImportScheduleFromImage` | `UC-022` の UseCase。<br>スケジュールの画像から `GRS JSON` を作らせるプロンプトの文と、添えるスキーマのファイルを組む。<br>GRS CLI と GRS Relay が AI に返す、同じプロンプトに前書きと終わりの手順を添えた指示も組む | 表 T-064 の `PI-64` | `UC-022` / `FR-068` / `FR-392` | UC-022, FR-068, FR-392 |
 | CP-65 | `UseCase` | `WriteBackToWbsMaster` | `UC-023` の UseCase。<br>作業量の値を持つ文書を見分ける | 表 T-064 の `PI-65` | `UC-023` / 表 T-033 の `EX-3` | UC-023, FR-057 |
 | CP-66 | `UseCase` | `FoldTaskGroups` | `UC-024` の UseCase。<br>`EditDocument` の表 T-328 の判定を、タスクグループの木を開け閉めする入口として名指す | 表 T-064 の `PI-66` | `UC-024` / 表 T-328 | UC-024, FR-004, FR-018 |
 
