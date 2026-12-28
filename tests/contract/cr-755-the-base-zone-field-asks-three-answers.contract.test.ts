@@ -59,7 +59,7 @@ const FR_156_ONLY_ON_ANSWER = '作成者が答えを押したときだけ、`GRS
 const FR_156_ONE_UNDO = '作成者が答えを押したとき、`GRS` は、確認を取らずに答えを当てること。`GRS` は、答えで当てた変更を、「元に戻す」1 回で戻せるようにすること'
 const FR_156_ONE_WRITE = '換算しない の 2 つの書き換えも 1 回の書き込みとする。'
 const FR_156_DISPLAY_ROWS =
-  '追加のタイムゾーンの欄は、基準の欄の下に、表 T-369 の `FO-15` の名（番号 1 〜 4 を添えた名）を持つ選ぶ欄を 1 行に 1 つずつ 4 行置き、どれも「なし」と 表 T-376 のすべての行を選べる（利用者の判断）。'
+  '追加のタイムゾーンの欄は、基準の欄の下に、表 T-369 の `FO-15` の名（番号 1 〜 4 を添えた名）を持つ選ぶ欄を 1 行に 1 つずつ 4 行置き、どれも「追加のタイムゾーンなし」と 表 T-376 のすべての行を選べる（利用者の判断）。'
 
 describe('FR-156 / FO-14 / FO-15 -- the manuscript these cases are built from still reads as quoted', () => {
   it.each([
@@ -342,11 +342,12 @@ describe(`the base change commands -- ${FR_156_ONE_WRITE}`, () => {
 describe(`FO-15 -- ${FR_156_DISPLAY_ROWS}`, () => {
   const ROWS = ['K-145:1', 'K-145:2', 'K-145:3', 'K-145:4']
 
-  it.each(['ja', 'en'] as const)('%s: four rows named the K-145 word and 1..4, each offering none and all 39 rows', async (language) => {
+  it.each(['ja', 'en'] as const)('%s: four rows named 1..4 (ja the K-145 word, en the singular Additional Time Zone), each offering none and all 39 rows', async (language) => {
     const built = await shiftStage(benchOf(TASKS), language)
     for (const [index, row] of ROWS.entries()) {
       const field = fieldOf(built, row)
-      expect(field.name).toBe(`${settingWord('K-145', language)} ${String(index + 1)}`)
+      const word = language === 'en' ? 'Additional Time Zone' : settingWord('K-145', language)
+      expect(field.name).toBe(`${word} ${String(index + 1)}`)
       const chooser = chooserOf(field)
       // Why: CR-787 (FR-156) -- none first, then every row on two lines, beside choiceValues.
       expect(chooser.choices?.[0]).toContain(timeZoneWord('none', language))

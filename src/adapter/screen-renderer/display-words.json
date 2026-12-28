@@ -5975,8 +5975,8 @@
   {
    "part": "noParent",
    "text": {
-    "ja": "なし",
-    "en": "none"
+    "ja": "親タスクなし",
+    "en": "no parent task"
    }
   },
   {
@@ -6539,8 +6539,15 @@
   {
    "part": "none",
    "text": {
-    "ja": "（なし）",
-    "en": "(None)"
+    "ja": "（追加のタイムゾーンなし）",
+    "en": "(No Additional Time Zone)"
+   }
+  },
+  {
+   "part": "numberedName",
+   "text": {
+    "ja": "{name} {n}",
+    "en": "Additional Time Zone {n}"
    }
   },
   {
@@ -6887,13 +6894,6 @@
    "text": {
     "ja": "{n} 列",
     "en": "{n} column"
-   }
-  },
-  {
-   "part": "none",
-   "text": {
-    "ja": "なし",
-    "en": "None"
    }
   },
   {
@@ -7901,8 +7901,8 @@
   {
    "part": "none",
    "text": {
-    "ja": "なし",
-    "en": "None"
+    "ja": "探す語も列のフィルターもなし",
+    "en": "No search word, no column filter"
    }
   }
  ],
