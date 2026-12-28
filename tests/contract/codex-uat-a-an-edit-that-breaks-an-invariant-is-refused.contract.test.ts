@@ -3,10 +3,11 @@
 import { expect, it } from 'vitest'
 
 import { jsonFromDocument } from '../../src/adapter/document-codec/document-codec'
+import { notificationReasonOfRefusals } from '../../src/use-case/advance-screen-session/outcome-notification-reasons'
 import { planDocumentChange } from '../../src/use-case/apply-document-change/document-change-plan'
 import { replaceDocument } from '../../src/use-case/apply-document-change/apply-document-change'
 import { BOX_ID, CALM, checkOpen, documentWithGroups, EMPTY_HISTORY, GROUP_A, GROUP_B, readJson as readCodecJson, SAVED_AT } from './codex-uat-codec-stage'
-import { apply, audience, documentOf, FINISH, hold, HISTORY_LIMITS, MONDAY, reopenVerdict, rowIdOf, SHORTER_HOURS, STAMP, STANDARD_HOURS, START, WRITE } from './codex-uat-stage'
+import { apply, applyBatch, audience, documentOf, FINISH, hold, HISTORY_LIMITS, MONDAY, reopenVerdict, rowIdOf, SHORTER_HOURS, STAMP, STANDARD_HOURS, START, WRITE } from './codex-uat-stage'
 
 // Spec: WH-4, WH-6, WH-8, IV-12
 it('UAT slope F1: whole-schedule shift refuses a task span shorter than its slope', () => {
@@ -17,7 +18,6 @@ it('UAT slope F1: whole-schedule shift refuses a task span shorter than its slop
   const holder = hold(document)
 
   const result = apply(holder, { type: 'shiftScheduleToStartDay', newStartDay: MONDAY })
-  console.log('REOPEN-F1', result.ok, JSON.stringify(reopenVerdict(holder.read().document)))
 
   expect(result.ok).toBe(false)
   expect(holder.read().document).toBe(document)
@@ -34,10 +34,9 @@ it('UAT slope F2: editTask refuses a finish before the start on the same day', (
   const result = apply(holder, {
     type: 'editTask', taskUid: 10, set: { finish: `${MONDAY}T07:00:00` },
   })
-  console.log('REOPEN-F2', result.ok, JSON.stringify(reopenVerdict(holder.read().document)))
 
-  expect.soft(result.ok).toBe(false)
-  expect(holder.read().document.scheduleData.tasks?.[0]).toMatchObject({ start: START, finish: FINISH })
+  expect(result).toMatchObject({ ok: false, refusal: { refusals: [{ command: 'CM-105', rule: 'FR-012', what: 'finish is before start' }] } })
+  expect(holder.read().document).toBe(document)
 })
 
 // Spec: IMPS-767, IV-12
@@ -50,14 +49,13 @@ it('UAT slope F3: editCalendar refuses working hours that invalidate a date-only
   const holder = hold(document)
 
   const result = apply(holder, { type: 'replaceCalendarRules', workingTimes: SHORTER_HOURS })
-  console.log('REOPEN-F3', result.ok, JSON.stringify(reopenVerdict(holder.read().document)))
 
   expect(result.ok).toBe(false)
   expect(holder.read().document).toBe(document)
 })
 
 // Spec: MG-4, IV-12
-it('UAT slope F4: a committed merge satisfies IV-12 under the retained project calendar', () => {
+it('UAT slope F4: a merge whose kept calendar shrinks a task below its slope is refused', () => {
   const current = documentOf('Current schedule', {
     uid: 10, start: `${MONDAY}T09:00:00`, finish: FINISH,
   }, SHORTER_HOURS)
@@ -89,18 +87,12 @@ it('UAT slope F4: a committed merge satisfies IV-12 under the retained project c
     },
   }, holder, audience)
 
-  if (!result.ok) {
-    expect(holder.read().document).toBe(current)
-    return
-  }
-  const merged = holder.read().document
-  expect(merged.scheduleData.project?.calendarUid).toBe(1)
-  expect(merged.scheduleData.tasks?.map((task) => task.name)).toContain('Task 20')
-  expect(reopenVerdict(merged)).toEqual({ ok: true })
+  expect(result).toMatchObject({ ok: false, refusal: { step: 'WS-3', refusals: [{ rule: 'IV-12' }] } })
+  expect(holder.read().document).toBe(current)
 })
 
 // Spec: IV-19, FR-024
-it('UAT saveload F4: reordering siblings either preserves a valid highlight box or is refused', () => {
+it('UAT saveload F4: reordering siblings that turns a highlight box upside down is refused', () => {
   const source = documentWithGroups([GROUP_A, GROUP_B])
   const box = {
     id: BOX_ID, style: { fill: { color: { type: 'theme' as const } } },
@@ -121,18 +113,7 @@ it('UAT saveload F4: reordering siblings either preserves a valid highlight box 
     settingsLimits: { zoomMin: 0.02, zoomMax: 64, taskGroupLanesWidthWithoutTaskGroupPanel: 982 },
     editedBy: 'user', updatedAt: `${SAVED_AT}Z`,
   })
-  if (!plan.ok) {
-    expect(plan.refusal.step).toBe('WS-3')
-    return
-  }
-
-  const text = jsonFromDocument(plan.document)
-  const reopened = readCodecJson(text)
-  expect(checkOpen(reopened, text)).toEqual({ ok: true })
-  expect(reopened.scheduleData.taskGroups?.map((group) => group.id)).toEqual([GROUP_B.id, GROUP_A.id])
-  expect(reopened.scheduleData.highlightBoxes).toEqual([
-    { ...box, firstTaskGroupId: GROUP_B.id, lastTaskGroupId: GROUP_A.id },
-  ])
+  expect(plan).toMatchObject({ ok: false, refusal: { step: 'WS-3', refusals: [{ rule: 'IV-19' }] } })
 })
 
 // Spec: WS-3, IV-12
@@ -152,4 +133,27 @@ it('UAT root A contrast: a breach held before the batch does not block an unrela
   const held = { ...broken, scheduleData: { ...broken.scheduleData, tasks: [{ ...task, grs: { ...task.grs, startSlopeElapsedMinutes: 120 } }] } }
   const holder = hold(held)
   expect(apply(holder, { type: 'editProject', set: { title: 'Renamed' } }).ok).toBe(true)
+})
+
+// Spec: IMPS-2122, IV-12
+it('UAT root A: an IV-12 refusal from the final schedule names the task length for RS-86', () => {
+  const document = documentOf('Date-only task', { uid: 10, start: MONDAY, finish: MONDAY, startSlopeElapsedMinutes: 540 })
+  const result = apply(hold(document), { type: 'replaceCalendarRules', workingTimes: SHORTER_HOURS })
+  expect(result).toMatchObject({ ok: false, refusal: { refusals: [{ rule: 'IV-12', slopeLimitMinutes: 480 }] } })
+})
+
+// Spec: WS-3, AV-22
+it('UAT root A: a later refused command does not hide an IV-12 breach of an earlier one', () => {
+  const document = documentOf('Date-only task', { uid: 10, start: MONDAY, finish: MONDAY, startSlopeElapsedMinutes: 540 })
+  const holder = hold(document)
+  const result = applyBatch(holder, [
+    { type: 'replaceCalendarRules', workingTimes: SHORTER_HOURS },
+    { type: 'editTask', taskUid: 999, set: { name: 'nobody' } },
+  ])
+  expect(result).toMatchObject({ ok: false, refusal: { refusals: expect.arrayContaining([expect.objectContaining({ rule: 'IV-12', commandIndex: 0 })]) } })
+})
+
+// Spec: RS-58, IV-10
+it('UAT root A: an IV-10 breach found in the final schedule is told with RS-58', () => {
+  expect(notificationReasonOfRefusals([{ rule: 'IV-10', at: '/scheduleData/tasks/0', what: 'Task uid 10 finishes before it starts' }])).toBe('RS-58')
 })

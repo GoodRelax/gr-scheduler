@@ -17,7 +17,14 @@ import {
   type EditHistory,
   type HistoryLimits,
 } from '../../entity/document-model/edit-history/edit-history'
-import { scheduleViolations, withCompletedCustomColors, type ScheduleData, type TaskGroup } from '../../entity/document-model/schedule/schedule'
+import {
+  scheduleViolations,
+  slopeRoomMinutesOf,
+  withCompletedCustomColors,
+  workingCalendarOf,
+  type ScheduleData,
+  type TaskGroup,
+} from '../../entity/document-model/schedule/schedule'
 import {
   editDocument,
   settingsOf,
@@ -233,23 +240,18 @@ function refusalOfMoment(moment: WriteReadiness, commands: readonly DocumentComm
   return null
 }
 
-type KeyedInvariantRefusal = InvariantRefusal & { readonly key: string }
-
-interface ScheduleWrite {
-  readonly commandIndex: number
-  readonly refusals: readonly KeyedInvariantRefusal[]
-}
-
 // Spec: WS-3, HM-3a, AG-3, AG-5, IMPS-1421
-// Trap: read the held schedule lazily so scroll and zoom writes do not walk it.
+// Why: every command is checked where it lands (JDG-2414), against IV-14 too (JDG-3261); one refusal refuses all.
+// Trap: the held count is read lazily, from held before the command lands: a scroll writes scrollPosition on every
+// frame, and an eager read walked the whole schedule each time though no schedule changed (PR 197's slowdown).
 /** @purity pure */
 function editedInTurn(input: PlanInput): { readonly held: Document; readonly refusals: readonly BatchRefusal[]; readonly recountedTaskUids: ReadonlySet<number> } {
   let held = input.document
   const refusals: BatchRefusal[] = []
   const recountedTaskUids = new Set<number>()
-  const scheduleWrites: ScheduleWrite[] = []
-  let heldCounts: ReadonlyMap<string, number> | null = null
-  let unreadableCounts: ReadonlyMap<string, number> | null = null
+  let unreadable: ReadonlyMap<string, number> | null = null
+  let brokenBefore: ReadonlyMap<string, number> = new Map()
+  let lastWrite: { readonly commandIndex: number; readonly broken: readonly KeyedRefusal[] } | null = null
   for (const [commandIndex, command] of input.commands.entries()) {
     const result = editDocument(held, command, input.settingsLimits, input.defaultTaskGroupName, input.drawnTipLanePercents)
     if (!result.ok) {
@@ -257,65 +259,74 @@ function editedInTurn(input: PlanInput): { readonly held: Document; readonly ref
       continue
     }
     if (result.document.scheduleData !== held.scheduleData) {
-      heldCounts ??= countsByKey(scheduleRefusalsOf(held.scheduleData, SCHEDULE_WRITE_INVARIANT_ROWS))
-      const found = scheduleRefusalsOf(result.document.scheduleData, SCHEDULE_WRITE_INVARIANT_ROWS)
-      const unreadableDates = found.filter(({ rule }) => rule === UNREADABLE_DATE_ROW)
-      const newUnreadableDates = beyondHeld(unreadableDates, unreadableCounts ?? heldCounts)
-      if (newUnreadableDates.length > 0) {
-        refusals.push(...newUnreadableDates.map(({ rule, at, what }) => ({ rule, at, what, commandIndex })))
+      if (unreadable === null) {
+        const breaches = scheduleBreachesOf(held.scheduleData)
+        unreadable = countsByKey(breaches.unreadable)
+        brokenBefore = countsByKey(breaches.broken)
+      }
+      const found = scheduleBreachesOf(result.document.scheduleData)
+      const left = beyondHeld(found.unreadable, unreadable)
+      if (left.length > 0) {
+        refusals.push(...left.map(({ rule, at, what }) => ({ rule, at, what, commandIndex })))
         continue
       }
-      unreadableCounts = countsByKey(unreadableDates)
-      scheduleWrites.push({ commandIndex, refusals: found.filter(({ rule }) => rule !== UNREADABLE_DATE_ROW) })
+      unreadable = countsByKey(found.unreadable)
+      lastWrite = { commandIndex, broken: found.broken }
     }
     held = result.document
     for (const uid of result.report.recountedTaskUids) recountedTaskUids.add(uid)
   }
-  if (refusals.length === 0 && heldCounts !== null) refusals.push(...batchScheduleRefusalsOf(scheduleWrites, heldCounts))
+  if (lastWrite !== null) {
+    const { commandIndex, broken } = lastWrite
+    refusals.push(...withSlopeLimits(beyondHeld(broken, brokenBefore), held.scheduleData).map((one) => ({ ...one, commandIndex })))
+  }
   return { held, refusals, recountedTaskUids }
 }
 
-// Spec: WS-3, AV-22
-// Why: a later command can clear a breach, so only breaches in the final schedule need a command index.
-/** @purity pure */
-function batchScheduleRefusalsOf(writes: readonly ScheduleWrite[], heldCounts: ReadonlyMap<string, number>): readonly BatchRefusal[] {
-  const lastWrite = writes.at(-1)
-  if (lastWrite === undefined) return []
-  const refused = beyondHeld(lastWrite.refusals, heldCounts)
-  if (refused.length === 0) return []
-  let commandIndexes = new Map<string, number>()
-  for (const { commandIndex, refusals } of writes) {
-    const nextCommandIndexes = new Map<string, number>()
-    for (const { key } of beyondHeld(refusals, heldCounts)) {
-      nextCommandIndexes.set(key, commandIndexes.get(key) ?? commandIndex)
-    }
-    commandIndexes = nextCommandIndexes
-  }
-  return refused.map(({ rule, at, what, key }) => ({ rule, at, what, commandIndex: commandIndexes.get(key) ?? lastWrite.commandIndex }))
-}
-
-// Spec: IV-10, IV-12, IV-19, WS-3
+// Spec: IV-10, IV-12, IV-19, MG-4
 /** @purity pure */
 function newScheduleRefusalsOf(before: ScheduleData, after: ScheduleData): readonly InvariantRefusal[] {
-  if (before === after) return []
-  const found = scheduleRefusalsOf(after, RESULT_INVARIANT_ROWS)
+  const found = scheduleBreachesOf(after).broken
   if (found.length === 0) return []
-  const heldCounts = countsByKey(scheduleRefusalsOf(before, RESULT_INVARIANT_ROWS))
-  return beyondHeld(found, heldCounts).map(({ rule, at, what }) => ({ rule, at, what }))
+  return withSlopeLimits(beyondHeld(found, countsByKey(scheduleBreachesOf(before).broken)), after)
 }
 
-// Spec: IV-10, IV-12, IV-14, IV-19
+// Spec: IMPS-2122, FD-6
 /** @purity pure */
-function scheduleRefusalsOf(schedule: ScheduleData, rows: readonly InvariantRow[]): readonly KeyedInvariantRefusal[] {
-  return scheduleViolations(schedule, {}, rows).map(/** @purity pure */ ({ row, at, what }) => {
-    const rule = row as InvariantRow
-    return { rule, at, what, key: refusalKeyOf(schedule, rule, at, what) }
+function withSlopeLimits(found: readonly KeyedRefusal[], schedule: ScheduleData): readonly InvariantRefusal[] {
+  const within = found.some((one) => one.rule === 'IV-12') ? workingCalendarOf(schedule) : null
+  return found.map(({ rule, at, what }) => {
+    const task = within === null || rule !== 'IV-12' ? undefined : (schedule.tasks ?? [])[Number(at.split('/')[3])]
+    const span = within === null || task === undefined ? null : slopeRoomMinutesOf(within, task)
+    return { rule, at, what, ...(span === null ? {} : { slopeLimitMinutes: span }) }
   })
 }
 
-// Why: array indexes can move, and a highlight box can breach both orders independently.
+// Why: a key of the rule and the row's uid or id; a row that only moves in its list is no new breach.
 /** @purity pure */
-function refusalKeyOf(schedule: ScheduleData, rule: InvariantRow, at: string, what: string): string {
+function brokenKeyOf(schedule: ScheduleData, row: string, at: string, what: string): string {
+  const [, , list, index] = at.split('/')
+  const rows: readonly unknown[] = list === 'tasks' ? schedule.tasks ?? [] : schedule.highlightBoxes ?? []
+  return `${row}:${list}/${rowNameOf(rows[Number(index)])}=${what}`
+}
+
+// Spec: IV-14, IV-10, IV-12, IV-19, T-220, WS-3, JDG-3261
+// Why: one walk per written schedule finds every checked row, so the final check costs no extra walk.
+/** @purity pure */
+function scheduleBreachesOf(schedule: ScheduleData): { readonly unreadable: readonly KeyedRefusal[]; readonly broken: readonly KeyedRefusal[] } {
+  const unreadable: KeyedRefusal[] = []
+  const broken: KeyedRefusal[] = []
+  for (const { row, at, what } of scheduleViolations(schedule, {}, WRITE_CHECKED_ROWS)) {
+    if (row === UNREADABLE_DATE_ROW) unreadable.push({ rule: row, at, what, key: rowKeyOf(schedule, at) })
+    else broken.push({ rule: row as InvariantRow, at, what, key: brokenKeyOf(schedule, row, at, what) })
+  }
+  return { unreadable, broken }
+}
+
+// Why: a key is the row's uid or id, the column and the text; an exception has neither, so its copies share one key
+// and only a count above the held count is the write's (deleting or editing another row or column moves no key).
+/** @purity pure */
+function rowKeyOf(schedule: ScheduleData, at: string): string {
   const keyed: string[] = []
   let node: unknown = { scheduleData: schedule }
   for (const step of at.split('/').slice(1)) {
@@ -323,10 +334,7 @@ function refusalKeyOf(schedule: ScheduleData, rule: InvariantRow, at: string, wh
     node = typeof node === 'object' && node !== null ? (node as Readonly<Record<string, unknown>>)[step] : undefined
     keyed.push(isRow ? rowNameOf(node) : step)
   }
-  const rowKey = `${rule}:${keyed.join('/')}`
-  if (rule === UNREADABLE_DATE_ROW) return `${rowKey}=${JSON.stringify(node)}`
-  if (rule === 'IV-19') return `${rowKey}=${what}`
-  return rowKey
+  return `${keyed.join('/')}=${JSON.stringify(node)}`
 }
 
 /** @purity pure */
@@ -356,8 +364,9 @@ function beyondHeld<T extends { readonly key: string }>(found: readonly T[], hel
 }
 
 const UNREADABLE_DATE_ROW = 'IV-14' as const
-const RESULT_INVARIANT_ROWS = ['IV-10', 'IV-12', 'IV-19'] as const
-const SCHEDULE_WRITE_INVARIANT_ROWS = [UNREADABLE_DATE_ROW, ...RESULT_INVARIANT_ROWS] as const
+const WRITE_CHECKED_ROWS = [UNREADABLE_DATE_ROW, 'IV-10', 'IV-12', 'IV-19'] as const
+
+type KeyedRefusal = InvariantRefusal & { readonly key: string }
 
 // Spec: T-067, AG-3, AG-10, FR-063, IMPS-212, IMPS-213, IMPS-217, IMPS-1064, IMPS-575, IMPS-2113, CV-3
 /** @purity pure */

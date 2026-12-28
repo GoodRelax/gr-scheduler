@@ -120,6 +120,17 @@ export function apply(holder: ReturnType<typeof hold>, command: DocumentCommand)
   }, holder, audience)
 }
 
+export function applyBatch(holder: ReturnType<typeof hold>, commands: readonly DocumentCommand[]) {
+  return applyDocumentChange({
+    ...WRITE,
+    ...STAMP,
+    expectedStamp: holder.read().document.documentStamp,
+    commands,
+    historyLimits: HISTORY_LIMITS,
+    settingsLimits: { zoomMin: 0.02, zoomMax: 64, taskGroupLanesWidthWithoutTaskGroupPanel: 982 },
+  }, holder, audience)
+}
+
 export function standInFile(name: string, initialText: string, written: string[], beforeClose?: () => Promise<void>) {
   let text = initialText
   const handle: FileHandle = {

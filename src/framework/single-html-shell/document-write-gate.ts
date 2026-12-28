@@ -208,7 +208,7 @@ export function refusedSlopeLimitHoldOf() {
 /** @purity pure */
 function slopeLimitOf(refusal: ChangeRefusal | ReplacementRefusal): number | null {
   if (refusal.step !== 'WS-3' || refusal.reason !== 'refused') return null
-  const limits = refusal.refusals.flatMap((one) => (one.command === undefined ? [] : one.slopeLimitMinutes ?? []))
+  const limits = refusal.refusals.flatMap((one) => one.slopeLimitMinutes ?? [])
   return limits.length === 0 ? null : Math.min(...limits)
 }
 
