@@ -3,9 +3,9 @@
 > 状態: 仕様だけを当てた。コードは、本 CR の後に別のスレッドが書く（5 節）。  
 > —— 2026-12-29、Projects の Designer のスレッド。枝: `claude/project-thread-vmkhrq`。PR 303 の頭 `68ba11f71` から切り、`626de88ed` を取り込んだ。  
 > 元の求め: 「CLIで直した日程をGRS Relayでシームレスに開けるようにしておけよ。 許可が必要ならチャットで聞かせろ。 いちいちユーザーがブラウザで日程を開き直すのは嫌だろ」（2026-12-29、オーナー）。  
-> 新しい ID: `CR-947`、`AM-38`、`AV-44`、`OP-22`・`OP-23`、`SCN-220`〜`SCN-251`、`IMPS-2140`〜`IMPS-2143`、`QN-21`、ガード `isAgentReopenRoute`・`isReplacePermitted`、出来事 `agentReopenAsked`。どれも 2026-12-29 に、木 `68ba11f71` に無かった。`SCN-` は、並行の CR-945 が `SCN-211` まで、`IMPS-` は `IMPS-2133` まで使うので、間を空けて取った。  
+> 新しい ID: `CR-947`、`AM-38`、`AV-44`、`OP-22`・`OP-23`、`SCN-220`〜`SCN-268`、`IMPS-2140`〜`IMPS-2145`、`QN-21`、`RS-117`、ガード `isAgentReopenRoute`・`isReplacePermitted`、出来事 `agentReopenAsked`。どれも 2026-12-29 に、木 `68ba11f71` に無かった。`SCN-` は、並行の CR-945 が `SCN-211` まで、`IMPS-` は `IMPS-2133` まで使うので、間を空けて取った。`SCN-250`〜`SCN-259` は CR-946（PR 309）が使うので、`SCN-260` へ飛ばした。  
 > 当てる答え: 「a」（2026-12-29、オーナー。`Ctrl` ＋ `S` が、外で変わったファイルを黙って上書きする穴を β で直すか、への答え）。台帳の `JDG-` は統合役が振る。  
-> 外に出る名と、問い `QN-21` の文は確定した（7 節）。残る問い: 0。
+> 外に出る名と、問い `QN-21` の文は確定した（7 節）。残る問い: 1（`RS-117` の文）。
 
 ---
 
@@ -39,6 +39,8 @@
 9. ⭐ **決定 9: ファイルが無いか読めないときは、書かずに `RS-76` を告げる。** ほかのプログラムが置き換える途中では、ファイルが短い間だけ無いことがある。`RS-76` の文で足りるので、新しい文を足さない。
 10. ⭐ **決定 10: 比べる相手は、画面の文書のもとになった中身とする。** 拒んだ読み・取りやめた読み・合流と重ねの読みで替えると、画面に入っていない変更を、次の保存が問わずに消す。
 11. ⭐ **決定 11: 「はい」の後にもう一度比べ、違えば問い直す。**
+12. ⭐ **決定 12: 保存の選択面を出す前に、開いているファイルの中身を控える。** 選択面で選んだファイルの中身を、ブラウザーが `GRS` に渡す前に消すことがある（WICG の file-system-access の原稿と Chromium のコード。確かめの席の指摘で、実機では未確認）。消しても消さなくても同じ結果になる形にした。
+13. ⭐ **決定 13: `QN-4`・`QN-20` の問い方は、本 CR で変えない。** ブラウザーが消す場合、2 つの問いは出ないが、ブラウザーか OS の選択面が「上書きしますか」を先に聞くので、黙って消えることは無い。`GRS` は消える前の中身を読めないので、`GRS` の側で直せる形も無い。2 つの問いを残すかは、実機で確かめてから β の後に決める。
 
 ---
 
@@ -54,19 +56,19 @@
 | MCP の案内に 1 項 | 「MCP の初期化の答えに載せる案内」 | 同じ |
 | 出来事 `agentReopenAsked`、`documentFileRead` が運ぶ `isReplacePermitted`、ガード 2 つ、枝 3 つ | 表 T-290 の `fileOperationStateMachine` | `docs/spec/_source/state-machines.json` |
 | 用語 5 つ | 用語集 | `docs/spec/_source/glossary.json` |
-| 上書きの前に中身を比べる規則 | 表 T-653 の ⭐`IMPS-2140`〜`IMPS-2143`、`IMPS-967`、表 T-227 の `DI-5` | `docs/spec/spec-ch4-14.md`・`spec-ch4-15.md` |
+| 上書きの前に中身を比べる規則 | 表 T-653 の ⭐`IMPS-2140`〜`IMPS-2145`、`IMPS-967`、表 T-227 の `DI-5`・`DI-6` | `docs/spec/spec-ch4-14.md`・`spec-ch4-15.md` |
 | 問いの場面と文 | 表 T-234 の ⭐`QN-21` | `docs/spec/_source/notification-reasons.json`・`display-words.json` |
 | ガード `isOverwriteQuestion` に `QN-21` | 表 T-290 | `docs/spec/_source/state-machines.json` |
 | メンバーの数 30 → 31 | 5 章の、面を分けない理由の注と `UF-28`・`NF-3`・`PI-17` | `docs/spec/spec-ch5-01.md`・`spec-ch5-02.md`・`docs/spec/_source/published-entries.json` |
-| 場面 32 | ⭐`SCN-220`〜`SCN-251` | `docs/spec/08-10-test.md` |
+| 場面 39 | ⭐`SCN-220`〜`SCN-268` | `docs/spec/08-10-test.md` |
 
 ### 1.1 数の見込み
 
 | 数 | 変わり |
 | --- | --- |
 | 表・図・要求（uid） | 変わらない |
-| 表の行 | 9 行増える（`OP-22`・`OP-23`・`AM-38`・`AV-44`・`IMPS-2140`〜`IMPS-2143`・`QN-21`） |
-| 場面 | 32 増える |
+| 表の行 | 12 行増える（`OP-22`・`OP-23`・`AM-38`・`AV-44`・`IMPS-2140`〜`IMPS-2145`・`QN-21`・`RS-117`） |
+| 場面 | 39 増える |
 | ガード ／ 出来事 | 2 増える ／ 1 増える |
 | 問いの文 | 1 つ増える（`QN-21`） |
 | 設定値 | 変わらない |
@@ -114,6 +116,7 @@
 | 読んだが画面に入れなかった変更を、次の保存が消す | `IMPS-2140` | `SCN-246`・`SCN-247` |
 | 「はい」の後に、ファイルがもう一度変わる | `IMPS-2140` | `SCN-248` |
 | 保存の瞬間にファイルが無い | `IMPS-2142` | `SCN-249` |
+| 選択面が、比べる前に中身を消す | `IMPS-2144` | `SCN-262`〜`SCN-265` |
 | 選択面で開いたファイルを選ぶ ／ 修正の前の上書き | `IMPS-2141` | `SCN-243`・`SCN-245` |
 | 今の中身を読めない | `IMPS-2142` | `SCN-244` |
 
@@ -131,14 +134,14 @@
 | `src/framework/single-html-shell/frame-loop.ts` | `Agent API` への結線。`savedDocument` を比べる相手に使う |
 | `src/adapter/agent-api-endpoint/agent-api-members.ts`・`agent-api-answers.ts`・`relayed-call.ts` | メンバーと拒否の値 |
 | `src/use-case/advance-screen-session/file-flow-values.ts` | 手で書いた型 `FileFlowOpenRoute` に `agentReopen`、`FileFlowValuesEventCarried` に `isReplacePermitted`。`importIncomingDocument` の答えを、`agentReopen` でも置き換えにする |
-| `src/framework/file-system-access-file-store/file-system-access-file-store.ts`・`src/adapter/file-gateway/file-store.ts`・`file-gateway.ts` | 画面の文書のもとになった中身を持ち（`adoptFileReadToOpen` と保存の後だけで替える）、開いたファイルへ書く前と「はい」の後に比べる。`isSameEntry`、書く許しの順（`IMPS-2141`・`IMPS-2143`） |
+| `src/framework/file-system-access-file-store/file-system-access-file-store.ts`・`src/adapter/file-gateway/file-store.ts`・`file-gateway.ts` | 画面の文書のもとになった中身を持ち（`adoptFileReadToOpen` と保存の後だけで替える）、開いたファイルへ書く前と「はい」の後に比べる。`isSameEntry`、書く許しの順（`IMPS-2141`・`IMPS-2143`）。選択面の前の控えと書き戻し（`IMPS-2144`）、戻せないときの `downloadFile` |
 | `src/framework/single-html-shell/outcome-notifications-and-questions.ts` | `QN-21` を問う関数 |
 | `src/use-case/advance-screen-session/file-flow-values.ts` | 手で書いた問いの型に `QN-21` |
 
 - 本 CR の後、コードが入るまで型検査は赤になる見込みである（生成された部分が、まだ無い型とメンバーを名指す）。まだ測っていない。
 - 赤になる見込みの試験: 表 T-107 のメンバーの数と形を数えるもの（`cr-765-*`）、ガードと出来事を数えるもの（`cr-767-*`）、道具の一覧を見るもの、バージョンの試験（`cr-822-*`、束で上げれば緑）。まだ測っていない。
 - 実機で確かめたこと（2026-12-29、手元の Windows の PC、Chrome 159.0.8154.113 と Edge 159.0.4402.78、画面を出さない形）: GRS CLI の `writeFileIfUnchanged` と同じ手順（別名で書いてから置き換える）で 1 回と、続けて 10 回置き換えた後も、ページは前に受けた取っ手で新しい中身を読めた。裏のタブでも、同じ名前で作り直したファイルでも読めた。ファイルが動いたか消えたときは `NotFoundError` になり、`IMPS-2142` の「消えている」を見分けられる。
-- ⚠️ まだ実機で確かめていないこと: 置き換わったファイルへページが書くこと（`SCN-231` の後半。書く許しを人が押す必要がある）、選択面で選んだ取っ手（試しはドロップの取っ手）、GRS CLI そのもので書いたファイル。
+- ⚠️ まだ実機で確かめていないこと: 保存の選択面が、選んだファイルの中身を先に消すか（`IMPS-2144`）、置き換わったファイルへページが書くこと（`SCN-231` の後半。書く許しを人が押す必要がある）、選択面で選んだ取っ手（試しはドロップの取っ手）、GRS CLI そのもので書いたファイル。
 
 ---
 
@@ -151,7 +154,7 @@
 
 ---
 
-## 7. 外に出る名と文（✅ 決まった）
+## 7. 外に出る名と文（`RS-117` の文のほかは ✅ 決まった）
 
 道具の名 `reopenFile` は、オーナーが a と決めた（`JDG-4962`、2026-12-29）。引数・答えのキー・断る理由の名は、初見の AI（Codex）に名だけを見せた試しの結果で、BOSS-Coordinator が確定とした。`openedFileUnreadable` は、初めの案 `openedFileNotRead` が「まだ読んでいない」と読まれたので替えた。
 
@@ -163,7 +166,9 @@
 | 断る理由 | `noOpenedFile`・`unsavedEditsExist`・`openedFileUnreadable` |
 
 - 道具の説明の英文は `agent-api-members.json` の `AM-38` の `en` にある。
-- 画面に出る新しい文は `QN-21` の 1 つである。✅ オーナーが次の文で「a」（よい）と決めた（2026-12-29）。英語の「this page」2 つは、オーナーの「推奨通りに直せ」で「the GRS page」に替えた。
+- 画面に出る新しい文は `QN-21` と `RS-117` の 2 つである。
+- ⚠️ `RS-117` の文は仮である（オーナーの答えを待つ）。日本語:「ファイルの前の中身を戻せませんでした。前の中身は、別のファイルとしてダウンロードしました」、次の一手「ダウンロードしたファイルを確かめ、元のファイルと置き換えてください」。英語: "GRS could not put the earlier content back into the file. GRS downloaded the earlier content as a separate file."、次の一手 "Check the downloaded file, then replace the original file with the downloaded file."
+- `QN-21`:✅ オーナーが次の文で「a」（よい）と決めた（2026-12-29）。英語の「this page」2 つは、オーナーの「推奨通りに直せ」で「the GRS page」に替えた。
 
 | 言葉 | 決まった文 |
 | --- | --- |

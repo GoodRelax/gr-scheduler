@@ -3290,11 +3290,10 @@
        "DI-4",
        "QN-4",
        "QN-20",
-       "QN-21",
-       "IMPS-2140"
+       "QN-21"
       ],
       "note": {
-       "ja": "`writeDocumentFile` の途中で、上書きを問う相手を見つけた（文書は作成者が同じとみなせない相手、文書でないファイルは中身がある相手 —— `DI-4`。開いたファイルは、中身が `GRS` の最後に読むか書いた中身と違う相手 —— `IMPS-2140`） —— `fileOperationStateMachine` が `writingDocumentFile` にいる間だけ来る（ファイルへ書くどの入口も `documentFileWriteAsked` を通る）"
+       "ja": "`writeDocumentFile` の途中で、上書きを問う相手を見つけた（文書は作成者が同じとみなせない相手、文書でないファイルは中身がある相手 —— `DI-4`。開いたファイルは、中身が画面の文書のもとになった中身と違う相手 —— `IMPS-2140`） —— `fileOperationStateMachine` が `writingDocumentFile` にいる間だけ来る（ファイルへ書くどの入口も `documentFileWriteAsked` を通る）"
       }
      },
      "carries": [
@@ -3510,8 +3509,7 @@
       "DI-4",
       "QN-4",
       "QN-20",
-      "QN-21",
-      "IMPS-2140"
+      "QN-21"
      ]
     },
     {

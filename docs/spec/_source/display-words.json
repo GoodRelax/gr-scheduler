@@ -3967,6 +3967,17 @@
    }
   },
   {
+   "specTableRowId": "RS-117",
+   "text": {
+    "ja": "ファイルの前の中身を戻せませんでした。前の中身は、別のファイルとしてダウンロードしました",
+    "en": "GRS could not put the earlier content back into the file. GRS downloaded the earlier content as a separate file."
+   },
+   "nextStep": {
+    "ja": "ダウンロードしたファイルを確かめ、元のファイルと置き換えてください",
+    "en": "Check the downloaded file, then replace the original file with the downloaded file."
+   }
+  },
+  {
    "specTableRowId": "RS-77",
    "text": {
     "ja": "工数は書き換えていません",
