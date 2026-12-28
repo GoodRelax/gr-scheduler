@@ -3498,7 +3498,7 @@
      "condition": "event.openRoute == 'handed'",
      "evidence": [
       "AM-8",
-      "IMPS-2123"
+      "FR-100"
      ]
     },
     {
@@ -10962,7 +10962,6 @@
      ],
      "xEvidence": [
       "FR-100",
-      "IMPS-2123",
       "AM-8"
      ],
      "xNote": {
@@ -10985,8 +10984,7 @@
      "xEvidence": [
       "FR-100",
       "OP-4",
-      "RD-4",
-      "IMPS-2123"
+      "RD-4"
      ],
      "xNote": {
       "ja": "置き換えは、開いたファイルと同じ文書にする。`Agent API` が渡した文書の置き換えは、どのファイルにも書かれていないので、未保存の編集を残す（`IMPS-2123`）"

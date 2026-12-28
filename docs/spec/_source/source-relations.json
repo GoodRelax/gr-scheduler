@@ -312,14 +312,14 @@
    "to": "docs/spec UIDs",
    "family": "rows",
    "fields": {
-    "evidence": 117,
+    "evidence": 118,
     "rows": 104,
     "xEvidence": 171
    },
    "prefixes": [
     "FR"
    ],
-   "count": 392
+   "count": 393
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1613,20 +1613,6 @@
    "token": "S-572",
    "status": "retired",
    "count": 1
-  },
-  {
-   "from": "docs/spec/_source/state-machines.json",
-   "field": "evidence",
-   "token": "IMPS-2123",
-   "status": "malformed",
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/state-machines.json",
-   "field": "xEvidence",
-   "token": "IMPS-2123",
-   "status": "malformed",
-   "count": 2
   }
  ],
  "definedRows": {

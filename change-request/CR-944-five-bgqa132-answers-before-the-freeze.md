@@ -3,7 +3,7 @@
 > 状態: 仕様だけを当てた。コードは、本 CR の後に別のスレッドが書く（5 節）。  
 > —— 2026-12-29、Projects の Designer のスレッド。枝: `claude/project-thread-7mx21t`。`origin/develop` の頭 `49fd23584` から切った。  
 > 当てる裁定: BGQA132（`docs/development-records/owner-qa/goodrelax-qa-b132-grs-cli-and-uat.md`）の問 1「a」・問 2「a」・問 4（U-7）「おかしいなら、まれでもこのくらい直せよ。」・問 5（U-38）「βの前に直す。」・問 6（U-56）「b 変な挙動は直せ。」。台帳の `JDG-` の番号は統合役が振る。  
-> 新しい ID: `CR-944`、`IMPS-2123`・`IMPS-2124`、`OP-21`、`SCN-202`〜`SCN-206`、ガード `isHandedDocument`。どれも 2026-12-29 に、木 `49fd23584` で `git grep -c` が 0 件で、空いている。`CR-944` は、開いている PR と閉じた PR の検索（`gh pr list --state all --search CR-944`）でも 0 件だった。  
+> 新しい ID: `CR-944`、`IMPS-2123`・`IMPS-2124`、`OP-21`、`SCN-202`〜`SCN-206`、ガード `isHandedDocument`。どれも 2026-12-29 に、木 `49fd23584` で `git grep -c` が 0 件だった（本 CR を当てる前）。`CR-944` は、開いている PR と閉じた PR の検索（`gh pr list --state all --search CR-944`）でも 0 件だった。  
 > 残る問い: 1（7 節。AI と人が読む新しい文 3 つの言い回しを、オーナーが 1 行ずつ確かめる）。
 
 ---
@@ -29,6 +29,12 @@
 出たこと（R4、ステートマシン）:
 
 - 件 2: `unsavedEditsStateMachine` は、置き換えを、開く道を問わずに「未保存の編集なし」にしていた。ファイルの無い置き換え（`Agent API` の `importDocument`、`openRoute` は `handed`）を「未保存の編集あり」にする枝を足した。`documentOpenApplied` が開く道 `openRoute` を運ぶ。`nothingUnsaved` と `editsUnsaved` のどちらの列も、すべての場合を言い切る（生成器が「それ以外 → —」を添える）。
+
+出たこと（R2 の OKPN・OMPV、足す・変えるデータ要素）:
+
+- 出来事 `documentOpenApplied` の運ぶ値 `openRoute`（`state-machines.json`）: 名は今ある `documentOpenAsked` の `openRoute` と同じ名で、同じ 5 つの値（`chooser`・`drop`・`reopen`・`baseline`・`handed`）を持つ（OKPN: 1 つの名に 1 つの意味）。値が 1 つに決まらない場合（OMPV）は無い —— 置き換えも合流も重ねも、必ずどれか 1 つの道から来る。
+- 言葉の表 `IV-20` の `nextStep`（`display-words.json`）: 鍵は変えず、文だけを替える。
+- `AM-3` の `carries`（`agent-api-members.json`）: 鍵は変えず、文を 1 つ足す。`dayWidthPx` と `verticalZoom.ratio` の値の意味は、全体表示の開きの間だけ「画面が描いている値」になる。2 つの意味を 1 つの値に持たせる（OMPV）ので、どちらの意味かを決める条件（全体表示の開きの間か）を説明に書いた。
 
 出たこと（NDD）: 内の名 `isHandedDocument` は、ガードの名の形（`is` ＋ 状態）にそろえ、`openRoute` の値 `handed`（`agentDocumentHanded`）と同じ語を使う。外に出る名は足さない。
 
@@ -127,6 +133,17 @@
 | 4 | 帯の押下 | `src/adapter/input-command-translator/frame-drags.ts`（`GR-21` の段）、`src/framework/single-html-shell/pointer-press-hold.ts`、必要なら `src/adapter/screen-renderer/screen-frame.ts`・`src/framework/dom-screen-surface/dom-screen-surface.ts`（帯と `Scroll Thumb` の矩形） | 押して `S-208` を超えずに離したら、押した点の側へ 1 画面ぶん送る命令を出す。届く範囲の端で止める。引いたときは今のまま |
 | 5 | 全体表示で開いた間の読みと書き | `src/framework/single-html-shell/view-place.ts`（解いた表示の場所）、`src/adapter/agent-api-endpoint/agent-api-members.ts`（440 行の `readDocument`）、`src/framework/single-html-shell/frame-loop.ts`（`applyCommands` の束を当てる所） | `readDocument` の `documentSettings` の `dayWidthPx` と `verticalZoom.ratio` を、全体表示の開きの間は画面の値にする。`editDocumentSettings` の `set` が `/dayWidthPx` か `/verticalZoom` を名指したら、全体表示の開きを解き、書いた倍率と、書く前の左端の日・上端のタスクグループで描き直す |
 
+件 2 の試験（`tests/`）で、本 CR の後に赤になるもの（2026-12-29、本 PR の木で `vitest run` を測った）:
+
+| 試験のファイル | 赤 | 理由 | 直すこと |
+| --- | --- | --- | --- |
+| `tests/contract/state-machine-unsaved-edits.contract.test.ts` | 多数 | 試験の `documentOpenApplied` の見本が `openRoute` を持たず、ガードの式を読む `tests/contract/guard-language.ts` が `event.openRoute` を引けない | 見本に `openRoute` を足し、`handed` の置き換えの場合を足す |
+| `tests/contract/state-machine-file-flow.contract.test.ts` | 多数 | 同じ | 同じ |
+| `tests/contract/cr-767-wave-2-composites-and-the-panel-rung.contract.test.ts` | 1 | ガードの数を 74 と数えている（本 CR で 75） | 数を 75 にする |
+| `tests/contract/cr-767-wave-3-generated-judgments.contract.test.ts` | 2 | ガードの真と偽の場合の表に `fileFlow/isHandedDocument` が無い | 真と偽の場合を足す |
+
+件 4: 帯を押して動かさずに離したとき表示位置が動かないことを主張する試験があれば、`IMPS-2124` に合わせて直す（本 CR の木の `vitest run` では赤は出なかった）。
+
 `src/adapter/mcp-tool-translator/mcp-tool-descriptions.json` など、`agent-api-members.json` から刷る物は本 CR の `npm run gen` が刷った。
 
 ---
@@ -160,4 +177,19 @@
 
 ## 8. この PR の木で走らせた検査
 
-（9 節は、最後のコミットで書く。）
+測った木は本 PR の最後のコミット（手元の Windows の PC）。
+
+| 命令 | 結果 |
+| --- | --- |
+| `bash .claude/skills/spec-graph-check/check.sh`（前、`49fd23584`） | `ALL GREEN` |
+| `bash .claude/skills/spec-graph-check/check.sh`（後） | `FAILURES ABOVE -- red: 37 66 85 97`（下の注） |
+| `npm run gen:check` | 緑（exit 0） |
+| `tsc --noEmit`（`npm run typecheck` の前半） | 赤 5 件（件 2。`documentOpenApplied` を組む所が `openRoute` を持たない。5 節） |
+| `vite build` | 緑（`dist/` は書き戻した —— 刷り直しは統合役） |
+| `vitest run`（全体） | `Test Files  4 failed \| 943 passed (947)`、`Tests  1518 failed \| 71100 passed \| 28 expected fail \| 24 skipped \| 10 todo (72680)`。赤は 5 節の表の 4 ファイルだけ |
+| `induced.py`（後） | 輪 3 つ: `CY-5`・`FR-103`・`FR-107`・`PE-1`（件 1 のコミットで `PE-1` と `IMPS-1601` を一緒に書いた。`CY-5` は変えない）／ `AM-3`・`OP-21`（件 5 で一緒に書いた）／ `FR-051`・`GR-21`（件 4 で一緒に書いた） |
+
+- 検査 37 は、`IV-20` の行と言葉を一緒に読んだ印（基準線）が古い。言葉は行の言うことに合うので、統合役が `--write-baseline` で書き直す。
+- 検査 66 は、`CR-944` が `display-words.json`（生成物）を変えたので、性能の測り待ちの一覧（`docs/development-records/perf-pending.md`）に `CR-944` の行が要る。統合役が書く。
+- 検査 85 は、`grsApp`・`grsRelay` の版の bump（統合役）。
+- 検査 97 は、仕様の行に実装がまだ無い数が 391 > 390。コードの PR で戻る。

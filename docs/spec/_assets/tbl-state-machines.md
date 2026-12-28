@@ -917,7 +917,7 @@
 | `isOverwriteQuestion` | `confirmationStateMachine.question.question in ['QN-4', 'QN-20']` | `DI-4` ・ `QN-4` ・ `QN-20` |
 | `isProceeding` | `event.isProceeding` | `NT-7` |
 | `isReplaceChoice` | `event.openChoice == 'replace'` | `OP-3` ・ `OP-4` |
-| `isHandedDocument` | `event.openRoute == 'handed'` | `AM-8` ・ `IMPS-2123` |
+| `isHandedDocument` | `event.openRoute == 'handed'` | `AM-8` ・ `FR-100` |
 | `isReplaceWithoutChooser` | <code>fileOperationStateMachine.openRoute == 'reopen' &#124;&#124; fileOperationStateMachine.openRoute == 'drop'</code>（読み直す（`OP-13`）か、ファイルをドロップした（`OP-19`）。どちらも `Open As Dialog` を出さずに置き換えに定める） | `OP-13` ・ `OP-19` |
 
 ### 根 `fileFlow` の値
