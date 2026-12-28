@@ -493,7 +493,7 @@ describe('RS-114 -- the person is shown each exception day element counted with 
     const days = [{ fromDate: `${SHIFT_DAY}T00:00:00`, name: null }]
     const landed = stepFileFlowValues(emptyFileFlowValues, {
       type: 'documentOpenApplied', droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: days,
-      reportedCounts: [], openedFileName: null, openChoice: 'replace',
+      reportedCounts: [], openedFileName: null, openChoice: 'replace', isHandedDocument: false,
     })
     expect(landed.effects).toContainEqual({ type: 'raiseFlowSurface', surfaceName: 'U-62' })
     expect(landed.state.exceptionDaysWithUnreadTimes).toEqual(days)

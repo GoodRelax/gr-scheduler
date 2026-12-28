@@ -160,18 +160,18 @@ describe('AM-7: the request is the stamp and the bundle of commands', () => {
     expect(new Set(kind['enum'] as string[])).toEqual(new Set(alternatives.map(kindOf)))
   })
 
-  it('the resource holds 54 alternatives -- one branch per command the AI takes, editTableWindow three times once its choice is opened', () => {
+  it('the resource holds 56 alternatives -- one branch per command the AI takes, editTableWindow three times once its choice is opened', () => {
     expect([...SCREEN_ONLY]).toEqual(['editVerticalZoom'])
-    expect(COMMANDS_SCHEMA.oneOf).toHaveLength(52)
-    expect(alternatives).toHaveLength(54)
+    expect(COMMANDS_SCHEMA.oneOf).toHaveLength(54)
+    expect(alternatives).toHaveLength(56)
   })
 })
 
 describe('one alternative per command the Agent API takes, in the order of table T-108', () => {
-  it('the types are the 52 command names of the table the AI takes, editTableWindow holding a choice of its three windows', () => {
+  it('the types are the 54 command names of the table the AI takes, editTableWindow holding a choice of its three windows', () => {
     const expected = offered.flatMap((command) => waysOf(command).map(() => command.name))
     expect(alternatives.map(kindOf)).toEqual(expected)
-    expect(offered).toHaveLength(52)
+    expect(offered).toHaveLength(54)
     expect(alternatives.map(kindOf)).not.toContain('editVerticalZoom')
     expect(alternativesOf('editTableWindow')).toHaveLength(3)
     expect(COMMANDS_SCHEMA.oneOf.map(kindOf)).toEqual(offered.map((command) => command.name))

@@ -4,7 +4,7 @@
 // @purity    pure
 // @publishes table T-064 row PI-1
 
-import type { PredecessorLink, ScheduleData, Task, TaskGroup, TaskStyle } from './schedule-entities'
+import type { BaselineTask, PredecessorLink, ScheduleData, Task, TaskGroup, TaskStyle } from './schedule-entities'
 
 export {
   COLUMN_DEFAULTS,
@@ -227,6 +227,14 @@ export type { InvariantKind, ScheduleViolation } from './schedule-invariants'
 export { taskGroupNameOf } from './task-group-names'
 export { commentBoxShownDateOf, isSearchWordFound, leaderTaskGroupIdOf, searchRowsOf } from './schedule-search'
 export type { CommentBoxSearchRow, SearchRows, TaskSearchRow } from './schedule-search'
+export {
+  tasksFinishedBeforeStarted,
+  tasksFinishedWithoutStart,
+  tasksPastPlannedFinish,
+  tasksPlannedBeforePredecessorFinish,
+  tasksWithActualAfter,
+} from './task-problems'
+export { TASK_NOTES_MAX_LENGTH } from './schedule-entities'
 
 /** @purity pure */
 export function taskByUid(schedule: ScheduleData, uid: number): Task | null {
@@ -236,6 +244,18 @@ export function taskByUid(schedule: ScheduleData, uid: number): Task | null {
 /** @purity pure */
 export function taskMapOf(tasks: readonly Task[]): ReadonlyMap<number, Task> {
   return new Map(tasks.map((task) => [task.uid, task]))
+}
+
+// Spec: IMPS-2129, AT-134, AT-135, AT-136, AT-137, AT-138
+/** @purity pure */
+export function baselineTaskOf(task: Task): BaselineTask {
+  return {
+    uid: task.uid,
+    ...(task.name === undefined ? {} : { name: task.name }),
+    start: task.start,
+    finish: task.finish,
+    ...(task.milestone === undefined ? {} : { milestone: task.milestone }),
+  }
 }
 
 // Trap: one creation per bundle; a second createTask would take mark + 2 while this answers mark + 1.

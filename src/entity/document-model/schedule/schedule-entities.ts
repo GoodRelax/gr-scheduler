@@ -1096,4 +1096,7 @@ export const DEFAULT_CALENDAR_VALUES: {
   'S-483': '17:00:00',
   'S-580': [['08:00:00', '12:00:00'], ['13:00:00', '17:00:00']],
 }
+
+// Spec: IMPS-2153, P-2
+export const TASK_NOTES_MAX_LENGTH = 65535
 // </generated>

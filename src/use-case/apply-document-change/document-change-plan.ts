@@ -30,6 +30,7 @@ import {
   settingsOf,
   withOptional,
   withScheduleData,
+  type ChangeLogAuthorship,
   type DocumentCommand,
   type DrawnTipLanePercents,
   type EditReport,
@@ -156,8 +157,16 @@ function keepingColumnsOutsideHistory(restored: HeldDocument, leaving: Document)
 
 // Spec: AT-128, AT-224, AT-225
 /** @purity pure */
-function editorOf(editedBy: string): Editor {
+function editorOf(editedBy: string): Exclude<Editor, { readonly type: 'template' }> {
   return editedBy === 'user' ? { type: 'user' } : { type: 'agent', name: editedBy }
+}
+
+// Spec: IMPS-2126, IMPS-2127
+// Why: the change log names the editor kind by editorType, where the stamp names it by type.
+/** @purity pure */
+function authorshipOf(editedBy: string, updatedAt: string): ChangeLogAuthorship {
+  const { type, ...named } = editorOf(editedBy)
+  return { changedAt: updatedAt, changedBy: { editorType: type, ...named } }
 }
 
 // Spec: AT-172, AT-128
@@ -247,13 +256,14 @@ function refusalOfMoment(moment: WriteReadiness, commands: readonly DocumentComm
 /** @purity pure */
 function editedInTurn(input: PlanInput): { readonly held: Document; readonly refusals: readonly BatchRefusal[]; readonly recountedTaskUids: ReadonlySet<number> } {
   let held = input.document
+  const authorship = authorshipOf(input.editedBy, input.updatedAt)
   const refusals: BatchRefusal[] = []
   const recountedTaskUids = new Set<number>()
   let unreadable: ReadonlyMap<string, number> | null = null
   let brokenBefore: ReadonlyMap<string, number> = new Map()
   let lastWrite: { readonly commandIndex: number; readonly broken: readonly KeyedRefusal[] } | null = null
   for (const [commandIndex, command] of input.commands.entries()) {
-    const result = editDocument(held, command, input.settingsLimits, input.defaultTaskGroupName, input.drawnTipLanePercents)
+    const result = editDocument(held, command, input.settingsLimits, input.defaultTaskGroupName, input.drawnTipLanePercents, authorship)
     if (!result.ok) {
       refusals.push(...result.refusals.map((refusal) => ({ ...refusal, commandIndex })))
       continue

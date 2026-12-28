@@ -103,11 +103,19 @@ export function screenFrameFromRegions(
   session: ScreenSession,
   readings: ScreenViewReadings,
 ): ScreenFrame {
-  const taskGroupLanes = regions.taskGroupLanes
+  return {
+    isFullScreen: session.screen.currentFullScreenModeState.kind === 'full',
+    taskGroupPanel: regions.taskGroupPanel,
+    dividers: dividersOf(regions, settings, session),
+    scrollbars: scrollbarsOf(regions, readings.scrollExtent),
+  }
+}
 
+/** @purity pure */
+function scrollbarsOf(regions: ScreenRegions, extent: ScreenViewReadings['scrollExtent']): readonly [Scrollbar, Scrollbar] {
+  const taskGroupLanes = regions.taskGroupLanes
   const gapRightOfTaskGroupLanes = regions.propertiesPanel.x - (taskGroupLanes.x + taskGroupLanes.width)
   const scrollbarThickness = Math.max(0, gapRightOfTaskGroupLanes - SETTINGS_CONSTANTS.canvasPaddingPx)
-
   const horizontalTrack = horizontalTrackOf(regions, scrollbarThickness)
   // Trap: (FR-051) the panel's left edge, not taskGroupLanes's right: canvasPaddingPx lies between, a gap.
   const verticalTrack: ScreenRect = {
@@ -116,28 +124,30 @@ export function screenFrameFromRegions(
     width: scrollbarThickness,
     height: taskGroupLanes.height,
   }
+  return [
+    scrollbarIn('horizontal', horizontalTrack, horizontalTrack.width, extent.contentWidth, extent.offsetX ?? 0),
+    scrollbarIn('vertical', verticalTrack, extent.visibleHeight, extent.contentHeight, extent.offsetY ?? 0),
+  ]
+}
 
-  return {
-    isFullScreen: session.screen.currentFullScreenModeState.kind === 'full',
-    taskGroupPanel: regions.taskGroupPanel,
-    dividers: dividersOf(regions, settings, session),
-    scrollbars: [
-      scrollbarIn(
-        'horizontal',
-        horizontalTrack,
-        horizontalTrack.width,
-        readings.scrollExtent.contentWidth,
-        readings.scrollExtent.offsetX ?? 0,
-      ),
-      scrollbarIn(
-        'vertical',
-        verticalTrack,
-        readings.scrollExtent.visibleHeight,
-        readings.scrollExtent.contentHeight,
-        readings.scrollExtent.offsetY ?? 0,
-      ),
-    ],
-  }
+export type ScrollTrackSide = 'beforeThumb' | 'afterThumb'
+
+// Spec: IMPS-2124, GR-21
+/** @purity pure */
+export function scrollTrackSideOf(
+  axis: Scrollbar['axis'],
+  layout: LayoutInView,
+  regions: ScreenRegions,
+  at: { readonly x: number; readonly y: number },
+): ScrollTrackSide | null {
+  const whole = { horizontal: horizontalScrollExtentOf(layout, regions), vertical: verticalScrollExtentOf(layout, regions) }
+  const [horizontal, vertical] = scrollbarsOf(regions, scrollExtentOf(layout, regions, whole))
+  const thumb = axis === 'horizontal' ? horizontal.thumb : vertical.thumb
+  const point = axis === 'horizontal' ? at.x : at.y
+  const start = axis === 'horizontal' ? thumb.x : thumb.y
+  const length = axis === 'horizontal' ? thumb.width : thumb.height
+  if (point < start) return 'beforeThumb'
+  return point > start + length ? 'afterThumb' : null
 }
 
 export interface HorizontalScrollExtent {

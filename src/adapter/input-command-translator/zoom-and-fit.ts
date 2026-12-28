@@ -842,6 +842,13 @@ export function unstoredZoomWrites(context: InputContext): readonly DocumentComm
   return (context.isPictureAtStoredZoom ?? isPlaceSeatedIn(context)) ? [] : zoomCommands(context, null, null)
 }
 
+// Spec: OP-21, OP-10
+/** @purity pure */
+export function drawnViewWrites(context: InputContext): readonly DocumentCommand[] {
+  const zoom = unstoredZoomWrites(context)
+  return zoom.length === 0 ? [] : [...zoom, scrollPositionWrite(scrolledAnchor(context, 0, 0))]
+}
+
 /** @purity pure */
 export function isPlaceSeatedIn(context: InputContext): boolean {
   const held = heldScrollAnchorOf(settingsOf(context.document))

@@ -185,9 +185,9 @@ describe('the other answers the AI reads carry the manuscript names', () => {
   })
 
   // Why: CR-919 set 2.0.0; DFC-4099 narrowed closeWindow (AM-33), a major change, so the manuscript now gives 3.0.0.
-  // Why: CR-943 renamed the slope values to elapsed minutes, a major change: 4.0.0.
-  it('the page tells the Agent API version the manuscript gives, 4.0.0', () => {
-    expect(MEMBERS.version).toBe('4.0.0')
+  // Why: CR-945 adds two commands, a minor change (10-versions.md section 1): 4.1.0.
+  it('the page tells the Agent API version the manuscript gives, 4.1.0', () => {
+    expect(MEMBERS.version).toBe('4.1.0')
     expect((staged().api as unknown as Loose)['pageAgentApiVersion']).toBe(MEMBERS.version)
   })
 })

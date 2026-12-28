@@ -42,6 +42,7 @@ tools/generate_entity_types.py  公開する写しの一覧（`PUBLISHED_READ_BY
 AGENT_API_VALUES_GUARDS              `Agent API` のガードごとの判定（表 T-296 の領域のガードの一覧の式から組む。`tools/generate_state_machine_types.py` が刷る。`CR-767` の波 3）
 AGENT_API_VALUES_INITIAL_AXES        `Agent API` の状態機械の初期の種類（表 T-296 の状態の一覧の初期。`tools/generate_state_machine_types.py` が刷る）
 BLOCKER_ROW_OF_CAUSE                 遅延診断の壁の名ごとの行（表 T-316 の「名」の欄、`AV-30`。`delay-diagnosis.ts` が読む。`CR-919`）
+CHANGE_LOG_TEXT_LENGTHS              変更履歴の 1 件の文字列の列ごとの字の数の下限と上限（`erd.json`。`edit-change-log.ts` が読む。`CR-945`）
 COLOR_NAME_VALUES                   パレット色の名ごとの描く値（表 T-294。`SvgRenderer` が塗る）
 COLUMN_DEFAULTS                      列の既定値（表 T-058 が刷る）
 COLUMN_SHAPES                        列の入力の形・選択肢・下限上限（`erd.json`）
@@ -200,6 +201,7 @@ SHAPE_FIELDS_MATCH                   命令が運ぶ形のうち、ほかのコ�
 SHOW_MODE_GUARDS                     タスクグループの木のガードごとの判定（表 T-328 の領域のガードの一覧の式から組む。判定はどれも 1 つの入力を受ける。`tools/generate_state_machine_types.py` が刷る。`CR-768` の C 部の後）
 SHOW_MODE_TRANSITIONS                タスクグループの木の状態遷移表の升を 1 つずつ並べたもの（表 T-328。`tools/generate_state_machine_types.py` が `task-group-folding.ts` に刷る）
 STATES_IN_TABLE_ORDER                進捗ステータスの 5 つの値を表 T-019a の行の順に並べた物（用語集の `progressStatus` の下の語と `xSpecTableRowId` から、`CR-939`）。`ScreenRenderer` の検索パネルが行の語を値に当てる。型 `ProgressStatus` は `Schedule` に同じ生成器が刷る
+TASK_NOTES_MAX_LENGTH                タスクの備考の字の数の上限（`erd.json`。`edit-task-notes.ts` が読む。`CR-946`）
 VISIBLE_ELEMENT_BY_ENTRY             表示の切り替えの入口が反転する 表 T-202 の真偽の鍵（表 T-109 の `切り替える設定値`。`FR-049`、`CR-589`）。写しは 3 つ —— 翻訳係・`Command Palette`・`App Header`
 GUIDE_CURSOR_MODE_BY_ENTRY           ガイドカーソルの入口が書く `S-66` の値（同じ欄。`FR-048`、`CR-589`）。写しは 2 つ —— 翻訳係・`Command Palette`
 WATERMARK_UNLOCK_DIGEST              既定の透かし解除パスワードの SHA-256（表 T-207 の `S-101`）

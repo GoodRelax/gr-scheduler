@@ -101,7 +101,7 @@
   {
    "name": "EditDocument",
    "shape": "component",
-   "description": "One pure operation per aggregate: task, group, dependency, annotation, resource, calendar, project, settings.",
+   "description": "One pure operation per aggregate: task, group, dependency, annotation, resource, calendar, project, settings, baseline task, change log.",
    "remark": "T-027"
   },
   {
@@ -613,6 +613,13 @@
    "arrow": "dependency",
    "label": "clamp + update",
    "description": "clamps to bounds and updates"
+  },
+  {
+   "source": "EditDocument",
+   "target": "DocumentStamp",
+   "arrow": "dependency",
+   "label": "change log entry",
+   "description": "reads the change log entry type and its text lengths"
   },
   {
    "source": "EditDocument",

@@ -153,26 +153,29 @@ describe('X-1 WT-1 / WT-2 / WT-5: a task moved by its grab areas (T-245) takes t
     expect(timeOf(task.finish)).toBe(S_483)
   })
 
-  it('GA-9 / WT-1 / WT-2: the body moved writes start at S-482 and finish at S-483', () => {
+  // Why: CR-944 (PE-1, IMPS-1601): a body move with a day snap keeps the task times and length; S-482 and S-483 are not written.
+  it('GA-9 / PE-1: the body moved two days keeps its own times, not S-482 and S-483', () => {
     const built = stage(grsDocument())
+    const before = taskOf(built.loop.document(), BAR)
     // Why: the scan finds a GA-9 point; the S-584 gap and the marker beside the dummy answer GA-18 (FR-013).
     const frame = frameOf(built.loop)
     const from = pointAnswering(scanGrabAreas(frame.geometry, BAR, frame.taskGroupLanes), 'GA-9')
     built.drag(from.x, from.y, from.x + (xOfDay(built.loop, april(9)) - xOfDay(built.loop, april(7))), from.y)
     const task = taskOf(built.loop.document(), BAR)
     expect(task.start?.slice(0, 10), 'premise: the body moved two days').toBe('2026-04-08')
-    expect([timeOf(task.start), timeOf(task.finish)]).toEqual([S_482, S_483])
+    expect([timeOf(task.start), timeOf(task.finish)]).toEqual([timeOf(before.start), timeOf(before.finish)])
   })
 
-  it('GA-9 / AT-154 / AT-155: the body moved writes the project default times', () => {
+  it('GA-9 / PE-1: with project default times of its own, the body moved still keeps its own times', () => {
     const built = stage(grsDocument(ownTimes))
+    const before = taskOf(built.loop.document(), BAR)
     // Why: the scan finds a GA-9 point; the S-584 gap and the marker beside the dummy answer GA-18 (FR-013).
     const frame = frameOf(built.loop)
     const from = pointAnswering(scanGrabAreas(frame.geometry, BAR, frame.taskGroupLanes), 'GA-9')
     built.drag(from.x, from.y, from.x + (xOfDay(built.loop, april(9)) - xOfDay(built.loop, april(7))), from.y)
     const task = taskOf(built.loop.document(), BAR)
     expect(task.start?.slice(0, 10), 'premise: the body moved two days').toBe('2026-04-08')
-    expect([timeOf(task.start), timeOf(task.finish)]).toEqual(['09:00:00', '18:00:00'])
+    expect([timeOf(task.start), timeOf(task.finish)]).toEqual([timeOf(before.start), timeOf(before.finish)])
   })
 
   it('GO-11 / WT-5: a milestone moved writes both ends at the finish time', () => {

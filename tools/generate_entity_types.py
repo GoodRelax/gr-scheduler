@@ -886,6 +886,7 @@ def schedule_block(erd):
     if defaults:
         out.append(defaults)
     out.append(default_calendar_block())
+    out.append(task_notes_length_block(by_name['Task']))
     return '\n\n'.join(out)
 
 
@@ -893,7 +894,31 @@ def stamp_block(erd):
     """The stamp, its editor and the change log entry (DR-4)."""
     by_name = entities_of(erd)
     body = '\n\n'.join(entity_block(by_name[name]) for name in STAMP_ENTITIES)
-    return local_scalar_aliases(erd, body, STAMP_ENTITIES, ())
+    return (local_scalar_aliases(erd, body, STAMP_ENTITIES, ())
+            + '\n\n' + change_log_text_lengths_block(by_name['ChangeLogEntry']))
+
+
+# The texts createChangeLogEntry carries (table T-754, IMPS-2125). The command
+# shapes hold no text length, so EditDocument reads the bounds of the columns.
+CHANGE_LOG_TEXT_COLUMNS = ('changeDescription', 'affectedArea', 'reason', 'remarks')
+
+
+def task_notes_length_block(entity):
+    """The most characters of a task's notes, which editTaskNotes judges (IMPS-2153)."""
+    node = resolved_value_node(dict(flat_columns(entity['columns']))['notes']['schema'])
+    return '\n'.join(['// Spec: IMPS-2153, P-2', 'export const TASK_NOTES_MAX_LENGTH = %d' % node['maxLength']])
+
+
+def change_log_text_lengths_block(entity):
+    """The least and the most characters of each text of a change log entry."""
+    columns = dict(flat_columns(entity['columns']))
+    out = ['// Spec: IMPS-2125, AT-132, AT-228, AT-229, AT-230',
+           'export const CHANGE_LOG_TEXT_LENGTHS = {']
+    for name in CHANGE_LOG_TEXT_COLUMNS:
+        node = resolved_value_node(columns[name]['schema'])
+        out.append('  %s: { min: %d, max: %d },' % (name, node['minLength'], node['maxLength']))
+    out.append('} as const')
+    return '\n'.join(out)
 
 
 # What document.ts imports by hand for the root interface: the three groups.
@@ -4369,6 +4394,9 @@ PUBLISHED_READ_BY_SRC = {
         'SETTINGS_DEFAULTS',
         'SETTINGS_DERIVED',
     ),
+    'src/entity/document-model/document-stamp/document-stamp.ts': (
+        'CHANGE_LOG_TEXT_LENGTHS',
+    ),
     'src/entity/document-model/edit-history/edit-history.ts': (
         'NOT_STORED_LIMITS',
     ),
@@ -4381,6 +4409,7 @@ PUBLISHED_READ_BY_SRC = {
         'DATE_COLUMNS',
         'DEFAULT_CALENDAR_VALUES',
         'ENTITY_ROWS',
+        'TASK_NOTES_MAX_LENGTH',
     ),
     'src/entity/layout-engine/schedule-layout/label-placement.ts': (
         'NOT_STORED_SIZES',

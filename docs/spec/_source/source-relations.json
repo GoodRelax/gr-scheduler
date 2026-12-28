@@ -1199,7 +1199,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 952
+   "count": 962
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1214,7 +1214,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/document-commands.json",
-   "count": 39
+   "count": 46
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1817,7 +1817,7 @@
    "TR": 3,
    "TW": 3,
    "UD": 6,
-   "UF": 288,
+   "UF": 293,
    "UT": 23,
    "VM": 31,
    "WS": 7

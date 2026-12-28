@@ -56,6 +56,7 @@ import {
 } from '../../adapter/image-exporter/image-exporter'
 import {
   agentVerticalZoomWrites,
+  drawnViewWrites,
   commandFromInput,
   fitWrites,
   hasDraggedPastThreshold,
@@ -454,12 +455,12 @@ export interface FrameLoopParts extends FrameLoopHands {
   followTimedNotifications: ReturnType<typeof notificationTimersOf>['followTimedNotifications']
 }
 
-// Spec: FR-076, U-62, OP-14, T-290
+// Spec: FR-076, U-62, OP-14, T-290, IMPS-2123
 // Why: the start-up reading lands with what it counted, as an opened file does; no name, no choice of its own.
 /** @purity pure */
 function startupReadingApplied(reason: NotificationReason, count: number | null, insertedValues?: OffsetDateValueTold): SessionEvent {
   const reportedCounts = [{ reason, count: count ?? 1, ...(insertedValues === undefined ? {} : { insertedValues }) }]
-  return { type: 'documentOpenApplied', droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts, openedFileName: null, openChoice: 'replace' }
+  return { type: 'documentOpenApplied', droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts, openedFileName: null, openChoice: 'replace', isHandedDocument: false }
 }
 
 const FULL_SCREEN_REFUSED_REASON: NotificationReason = 'RS-59'
@@ -561,6 +562,12 @@ function agentApiSeamsOf(parts: FrameLoopParts, snapshotSource: AgentApiSeams['s
     pageVerticalZoomWrites: (command) => {
       const frame = frameValues.read()
       return frame === null ? null : agentVerticalZoomWrites(collectInputContext(parts, frame), command)
+    },
+    // Why: OP-21: an Agent API zoom write ends the fit as a person's zoom does, from the screen drawn before the batch.
+    /** @purity non-pure */
+    pageDrawnViewWrites: () => {
+      const frame = frameValues.read()
+      return frame === null ? null : drawnViewWrites(collectInputContext(parts, frame))
     },
     /** @purity non-pure */
     askToOpenFile: () => {

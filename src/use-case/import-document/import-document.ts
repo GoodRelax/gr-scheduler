@@ -6,17 +6,18 @@
 
 import type { Document } from '../../entity/document-model/document/document'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
-import type {
-  Assignment,
-  BaselineTask,
-  Calendar,
-  CommentBox,
-  HighlightBox,
-  Project,
-  Resource,
-  ScheduleData,
-  Task,
-  TaskGroup,
+import {
+  baselineTaskOf,
+  type Assignment,
+  type BaselineTask,
+  type Calendar,
+  type CommentBox,
+  type HighlightBox,
+  type Project,
+  type Resource,
+  type ScheduleData,
+  type Task,
+  type TaskGroup,
 } from '../../entity/document-model/schedule/schedule'
 import { emptyReport, isFitToScreenRequired } from './import-report'
 import { builtMerge, mergedAnnotations, mergedTaskGroups, type MergeTally } from './merged-objects'
@@ -319,18 +320,6 @@ function replacedDocument(request: ImportRequest): ImportOutcome {
       isHistoryDiscarded: true,
       isFitToScreenRequired: isFitToScreenRequired(document),
     },
-  }
-}
-
-// Spec: AT-134, AT-135, AT-136, AT-137, AT-138
-/** @purity pure */
-function baselineTaskOf(task: Task): BaselineTask {
-  return {
-    uid: task.uid,
-    ...(task.name === undefined ? {} : { name: task.name }),
-    start: task.start,
-    finish: task.finish,
-    ...(task.milestone === undefined ? {} : { milestone: task.milestone }),
   }
 }
 

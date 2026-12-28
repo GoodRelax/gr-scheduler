@@ -383,7 +383,7 @@
     "ja": "`Project`"
    },
    "name": "setStatusDateToNow",
-   "union": "UnimplementedDocumentCommand",
+   "union": "ProjectCommand",
    "bundle": true,
    "values": [],
    "carries": {
@@ -680,7 +680,7 @@
     "ja": "`Task`"
    },
    "name": "editTaskNotes",
-   "union": "UnimplementedDocumentCommand",
+   "union": "TaskCommand",
    "bundle": true,
    "values": [
     {
@@ -1608,7 +1608,7 @@
     "ja": "`BaselineTask`"
    },
    "name": "copyPlanToBaselineTasks",
-   "union": "UnimplementedDocumentCommand",
+   "union": "BaselineTaskCommand",
    "bundle": true,
    "values": [
     {
@@ -2479,7 +2479,7 @@
     "ja": "`ChangeLogEntry`"
    },
    "name": "createChangeLogEntry",
-   "union": "UnimplementedDocumentCommand",
+   "union": "ChangeLogCommand",
    "bundle": false,
    "values": [
     {

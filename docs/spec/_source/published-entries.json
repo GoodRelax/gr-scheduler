@@ -66,6 +66,15 @@
      }
     },
     {
+     "name": "baselineTaskOf",
+     "note": {
+      "ja": [
+       "タスクの今の予定を写した前回予定の 1 行（表 T-755 の `IMPS-2129`）。",
+       "重ねて開く道（`OP-9`）と写す命令（`CM-122`）が同じ列を写すために公開した"
+      ]
+     }
+    },
+    {
      "name": "nextIssuedUid",
      "note": {
       "ja": [
@@ -1439,6 +1448,55 @@
      }
     },
     {
+     "name": "tasksFinishedBeforeStarted",
+     "note": {
+      "ja": [
+       "実績の終わりが始まりより前のタスク（表 T-759 の `IMPS-2164`）"
+      ]
+     }
+    },
+    {
+     "name": "tasksFinishedWithoutStart",
+     "note": {
+      "ja": [
+       "実績の始まりが無い終わりを持つタスク（表 T-759 の `IMPS-2164`）"
+      ]
+     }
+    },
+    {
+     "name": "tasksPastPlannedFinish",
+     "note": {
+      "ja": [
+       "予定の終わりが基準日より前で、実績の終わりが無いタスク（表 T-759 の `IMPS-2167`）"
+      ]
+     }
+    },
+    {
+     "name": "tasksPlannedBeforePredecessorFinish",
+     "note": {
+      "ja": [
+       "先行が終わる前に始まる予定の、未着手のタスク（表 T-759 の `IMPS-2166`）"
+      ]
+     }
+    },
+    {
+     "name": "tasksWithActualAfter",
+     "note": {
+      "ja": [
+       "渡された今より後の実績を持つタスク（表 T-759 の `IMPS-2165`）"
+      ]
+     }
+    },
+    {
+     "name": "TASK_NOTES_MAX_LENGTH",
+     "note": {
+      "ja": [
+       "備考の字の数の上限。",
+       "備考の一部を直す命令（`CM-123`）が、読み直せない長さを断るために読む（表 T-756 の `IMPS-2153`）"
+      ]
+     }
+    },
+    {
      "name": "commentBoxShownDateOf",
      "note": {
       "ja": [
@@ -2390,6 +2448,15 @@
       "ja": [
        "型。",
        "3 つは `DR-4`"
+      ]
+     }
+    },
+    {
+     "name": "CHANGE_LOG_TEXT_LENGTHS",
+     "note": {
+      "ja": [
+       "変更履歴の 1 件の文字列の列ごとの字の数の下限と上限。",
+       "変更履歴に足す命令（`CM-121`）が、読み直せない値を断るために読む（表 T-754 の `IMPS-2125`）"
       ]
      }
     },
@@ -4033,6 +4100,33 @@
      "note": {
       "ja": [
        "選んだタイムゾーンと答え（換算して適用する ／ 換算しない）で基準を変える命令（表 T-108 の `CM-111`、または `CM-94` と `CM-111` の 2 つを 1 回の書き込みで） —— 当てても何も変わらないときは無い（`FR-156`、表 T-369 の `FO-14` の答え）"
+      ]
+     }
+    },
+    {
+     "name": "BaselineTaskCommand",
+     "note": {
+      "ja": [
+       "型。",
+       "`BaselineTask` の命令（表 T-108 の `CM-122`）"
+      ]
+     }
+    },
+    {
+     "name": "ChangeLogCommand",
+     "note": {
+      "ja": [
+       "型。",
+       "`ChangeLogEntry` の命令（表 T-108 の `CM-121`）"
+      ]
+     }
+    },
+    {
+     "name": "ChangeLogAuthorship",
+     "note": {
+      "ja": [
+       "型。",
+       "変更履歴の 1 件に `GRS` が入れる時刻と書いた者（表 T-754 の `IMPS-2126`・`IMPS-2127`）"
       ]
      }
     },

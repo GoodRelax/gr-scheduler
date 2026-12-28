@@ -532,26 +532,37 @@ interface DragSpan {
   readonly dayCount: number
 }
 
-// Spec: PE-1, T-378, FR-103, IMPS-425, IMPS-426, IMPS-766
+// Spec: PE-1, T-378, FR-103, IMPS-425, IMPS-426, IMPS-766, IMPS-1601
 // Why: both ends move by the same elapsed time; the snap lands on the start, so the length in minutes is kept.
+// Why: a day snap moves both ends by whole days and keeps the times; only a milestone keeps the day's default time (PE-6).
 /** @purity pure */
 function planMoveWrite(context: InputContext, task: Task, drag: DragSpan): DocumentCommand | null {
-  const project = projectOf(scheduleDataOf(context))
   const snap = snapMinutesOfView(context)
+  const plan = plannedInstantsOf(workingCalendarOf(scheduleDataOf(context)), task)
   if (snap === MINUTES_PER_CALENDAR_DAY) {
-    const days = planDaysOf(task)
-    if (days === null || drag.dayCount === 0) return null
-    const movedStart = textOfStartSide(dayShifted(days.start, drag.dayCount), project, task.milestone === true)
-    const movedFinish = textOfFinishSide(dayShifted(days.finish, drag.dayCount), project)
-    return { type: 'editTask', taskUid: task.uid, set: { start: movedStart, finish: movedFinish } }
+    if (drag.dayCount === 0) return null
+    if (task.milestone === true) return milestoneMoveWrite(context, task, drag.dayCount)
+    if (plan === null) return null
+    const shift = drag.dayCount * MINUTES_PER_CALENDAR_DAY
+    return { type: 'editTask', taskUid: task.uid, set: { start: textOfInstant(plan[0] + shift), finish: textOfInstant(plan[1] + shift) } }
   }
   if (isDateKeepingDrag(drag.press)) return null
-  const plan = plannedInstantsOf(workingCalendarOf(scheduleDataOf(context)), task)
   if (plan === null) return null
   const [start, finish] = plan
   const shift = snappedStartShift(start, pulledMinutesOf(context, drag.press, drag.release), snap)
   if (shift === 0) return null
   return { type: 'editTask', taskUid: task.uid, set: { start: textOfInstant(start + shift), finish: textOfInstant(finish + shift) } }
+}
+
+// Spec: PE-6, GO-11
+/** @purity pure */
+function milestoneMoveWrite(context: InputContext, task: Task, dayCount: number): DocumentCommand | null {
+  const project = projectOf(scheduleDataOf(context))
+  const days = planDaysOf(task)
+  if (days === null) return null
+  const movedStart = textOfStartSide(dayShifted(days.start, dayCount), project, true)
+  const movedFinish = textOfFinishSide(dayShifted(days.finish, dayCount), project)
+  return { type: 'editTask', taskUid: task.uid, set: { start: movedStart, finish: movedFinish } }
 }
 
 /** @purity pure */
@@ -564,8 +575,8 @@ function pulledMinutesOf(context: InputContext, press: PointerPress, release: Po
   return ((release.x - press.at.x) / context.layout.pxPerDay) * MINUTES_PER_CALENDAR_DAY
 }
 
-// Spec: IMPS-1653, IMPS-1603
-// Why: the grabbed Task's start lands on the nearest day boundary (FR-103); every moved item takes that one count.
+// Spec: PE-1, CY-5, IMPS-1653, IMPS-1602, IMPS-1603
+// Why: the grabbed Task's start is read before and after the pull the same way and the two days are subtracted; every moved item takes that one count.
 // Why: hidden, a milestone's diamond straddles two day columns, so its count runs from its own day, not the grabbed column.
 // Why: a release in the pressed column crosses no day, so the dates stay (PE-6 downwards), even on the diamond's left half.
 /** @purity pure */
@@ -575,13 +586,26 @@ function bodyDayCount(context: InputContext, press: PointerPress, release: Point
   const task = taskInContext(context, uid)
   if (isDateKeepingDrag(press)) return 0
   if (snap !== MINUTES_PER_CALENDAR_DAY || task === null) return dragged
-  if (!settingOr(settingsOf(context.document), 'isTimeOfDayVisible')) return task.milestone === true && dragged !== 0 ? milestoneDayCount(context, release, task) ?? dragged : dragged
+  const isTimeShown = settingOr(settingsOf(context.document), 'isTimeOfDayVisible')
+  if (task.milestone === true) return milestoneBodyDayCount(context, { press, release, dayCount: dragged }, task, isTimeShown)
+  // Why: hidden, the body is drawn on whole day columns, so its start column moves by the columns the pointer crossed (IMPS-1603).
   const plan = plannedInstantsOf(workingCalendarOf(scheduleDataOf(context)), task)
-  const startDay = startColumnDayOf(task, task.start)
+  if (!isTimeShown || plan === null) return dragged
+  const dayOfStart = (start: number): number => serialOfDay(dayOfBoundary(Math.round(start / MINUTES_PER_CALENDAR_DAY) * MINUTES_PER_CALENDAR_DAY, 'start', false))
+  return dayOfStart(plan[0] + pulledMinutesOf(context, press, release)) - dayOfStart(plan[0])
+}
+
+// Spec: PE-6, IMPS-1602, IMPS-1603
+/** @purity pure */
+function milestoneBodyDayCount(context: InputContext, drag: DragSpan, milestone: Task, isTimeShown: boolean): number {
+  const dragged = drag.dayCount
+  if (!isTimeShown) return dragged !== 0 ? milestoneDayCount(context, drag.release, milestone) ?? dragged : dragged
+  const plan = plannedInstantsOf(workingCalendarOf(scheduleDataOf(context)), milestone)
+  const startDay = startColumnDayOf(milestone, milestone.start)
   if (plan === null || startDay === null) return dragged
-  const pulled = plan[0] + pulledMinutesOf(context, press, release)
+  const pulled = plan[0] + pulledMinutesOf(context, drag.press, drag.release)
   const boundary = Math.round(pulled / MINUTES_PER_CALENDAR_DAY) * MINUTES_PER_CALENDAR_DAY
-  return serialOfDay(dayOfBoundary(boundary, 'start', task.milestone === true)) - serialOfDay(startDay)
+  return serialOfDay(dayOfBoundary(boundary, 'start', true)) - serialOfDay(startDay)
 }
 
 // Spec: IMPS-1603

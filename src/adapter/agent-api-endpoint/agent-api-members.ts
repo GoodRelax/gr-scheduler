@@ -29,6 +29,7 @@ import {
   type TaskDiagnosisMark,
 } from '../../entity/document-model/schedule/schedule'
 import { selectionAnswerOf, type Selection } from './selection-answer'
+import { checkedConditionsOf, checkKindsWhat, documentChecksOf, taskRowsPageOf, type TaskRowConditions } from './task-rows-answer'
 import type { CommentBoxSearchRow, TaskSearchRow } from './search-answer'
 import { plannedAsSent, withPageExpansions, type PageExpansions, type PlannedBatch } from './planned-batch'
 import {
@@ -606,7 +607,7 @@ const ELSEWHERE_DECLARED_FIELDS_MATCH: [
 void ELSEWHERE_DECLARED_FIELDS_MATCH
 
 // Spec: AM-1, AG-1
-const AGENT_API_VERSION = '4.0.0'
+const AGENT_API_VERSION = '4.1.0'
 // </generated>
 
 export interface AgentApiWiring {
@@ -630,6 +631,7 @@ export interface AgentApiWiring {
   readonly converterUrl?: string | undefined
   readonly pageFitWrites?: PageExpansions['pageFitWrites']
   readonly pageVerticalZoomWrites?: PageExpansions['pageVerticalZoomWrites']
+  readonly pageDrawnViewWrites?: PageExpansions['pageDrawnViewWrites']
   readonly runDelayDiagnosis?: (() => void) | undefined
   // Spec: AM-33, AM-35
   readonly closeWindow?: ((tableWindow: 'delayDiagnosisReportWindow') => void) | undefined
@@ -1023,6 +1025,30 @@ function tableRowsOf(wiring: AgentApiWiring, table: AgentTable, look: { readonly
   return frozenCopy(tableRowsPageOf(snapshot.document, table, { ...look, log: wiring.delayFixLog }, offset, limit))
 }
 
+// Spec: AM-39, FR-388, IMPS-2158, IMPS-2160
+/** @purity semi-pure-mutable */
+function taskRowsOf(wiring: AgentApiWiring, conditions: TaskRowConditions, offset: number, limit: number): TaskRowsOutcome {
+  const snapshot = wiring.source.readSnapshot()
+  const checked = checkedConditionsOf(conditions)
+  if (!checked.ok) {
+    const refusal = agentRefusal('readTaskRows', 'malformedRequest', snapshot, checked.what, [])
+    return { isAccepted: false, refusal: { ...refusal, jsonPointer: checked.jsonPointer } }
+  }
+  return frozenCopy(taskRowsPageOf(snapshot.document, conditions, offset, limit))
+}
+
+// Spec: AM-40, FR-389, IMPS-2169
+/** @purity semi-pure-mutable */
+function validationOf(wiring: AgentApiWiring, checkKinds: readonly CheckKind[]): ValidationOutcome {
+  const snapshot = wiring.source.readSnapshot()
+  const malformed = checkKindsWhat(checkKinds)
+  if (malformed !== null) {
+    const refusal = agentRefusal('validateDocument', 'malformedRequest', snapshot, malformed, [])
+    return { isAccepted: false, refusal: { ...refusal, jsonPointer: '/checkKinds' } }
+  }
+  return frozenCopy({ isAccepted: true, checks: documentChecksOf(snapshot.document, checkKinds, snapshot.readAt) })
+}
+
 /** @purity non-pure */
 function applyCommandsThrough(wiring: AgentApiWiring, request: WriteRequest): WriteOutcome {
   const snapshot = wiring.source.readSnapshot()
@@ -1051,13 +1077,24 @@ function watchChangesThrough(wiring: AgentApiWiring, receive: ChangeReceiver): W
   }
 }
 
+// Spec: OP-21, AM-3
+/** @purity pure */
+function withDrawnZoom(snapshot: AgentSnapshot): Document {
+  const drawn = snapshot.frame?.unstoredZoom ?? null
+  const document = snapshot.documentAsWritten
+  if (drawn === null) return document
+  const settings = settingsOf(document)
+  const verticalZoom = { ...settings.verticalZoom, ratio: drawn.verticalZoom.ratio }
+  return { ...document, documentSettings: { ...settings, dayWidthPx: drawn.dayWidthPx, verticalZoom } }
+}
+
 // Spec: T-107
 /** @purity pure */
 function readingMembersOf(wiring: AgentApiWiring, source: SnapshotSource): Pick<AgentApi, Extract<keyof AgentApi, `read${string}`>> {
   return {
     /** @purity semi-pure-mutable */
     readDocument: (includesPassthrough: boolean, taskUids: readonly number[], parts: readonly string[]): ScheduleDocument =>
-      documentPartsOf(documentAsRead(source.readSnapshot().documentAsWritten, includesPassthrough, taskUids), parts),
+      documentPartsOf(documentAsRead(withDrawnZoom(source.readSnapshot()), includesPassthrough, taskUids), parts),
     /** @purity semi-pure-mutable */
     readStamp: (): DocumentStamp => frozenCopy(stampOf(source.readSnapshot().documentAsWritten)),
     /** @purity semi-pure-mutable */
@@ -1068,6 +1105,18 @@ function readingMembersOf(wiring: AgentApiWiring, source: SnapshotSource): Pick<
     /** @purity semi-pure-mutable */
     readSearchRows: (word: string, followsScreenFiltersAndSort: boolean, offset: number, limit: number): SearchWindowPage =>
       frozenCopy(searchPageOf(source.readSnapshot().document, word, followsScreenFiltersAndSort, offset, limit)),
+    /** @purity semi-pure-mutable */
+    readTaskRows: (
+      taskUids: readonly number[],
+      progressStatuses: readonly ProgressStatusName[],
+      overlapsRange: TaskPlanRange,
+      isDelayedOnly: boolean,
+      columnKeys: readonly TaskRowColumnKey[],
+      offset: number,
+      limit: number,
+    ): TaskRowsOutcome => taskRowsOf(wiring, { taskUids, progressStatuses, overlapsRange, isDelayedOnly, columnKeys }, offset, limit),
+    /** @purity semi-pure-mutable */
+    validateDocument: (checkKinds: readonly CheckKind[]): ValidationOutcome => validationOf(wiring, checkKinds),
     /** @purity semi-pure-mutable */
     readTableRows: (table: AgentTable, word: string, followsScreenFiltersAndSort: boolean, offset: number, limit: number): TableRowsOutcome =>
       tableRowsOf(wiring, table, { word, followsScreenFiltersAndSort }, offset, limit),
