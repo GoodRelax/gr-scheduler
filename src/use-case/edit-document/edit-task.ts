@@ -9,6 +9,8 @@ import type { RememberedActual } from '../../entity/document-model/screen-state/
 import {
   compareDays,
   dayOf,
+  instantOf,
+  isPlanReversed,
   taskByUid,
   withPredecessorLinks,
   workingCalendarOf,
@@ -24,6 +26,7 @@ import {
   editedRecord,
   hyperlinkRefusals,
   isCommandDateTime,
+  isCommandDay,
   isSameValue,
   listsOf,
   refusedEdit,
@@ -229,15 +232,30 @@ export function checkDateTime(text: string, held?: string): DayCheck {
 
 const NO_REFUSALS: readonly Refusal[] = []
 
+// Why: comparing days alone let a finish earlier on the same day through, and the saved file would not open.
+/** @purity pure */
+function hasReversedPlanInstants(start: string, finish: string, held?: Pick<Task, 'milestone'>, within?: WorkingCalendar): boolean {
+  if (within !== undefined) return isPlanReversed(within, { ...held, start, finish })
+  if (isCommandDay(start.trim()) || isCommandDay(finish.trim())) return false
+  const startInstant = instantOf(start)
+  const finishInstant = instantOf(finish)
+  return startInstant !== null && finishInstant !== null && finishInstant < startInstant
+}
+
 // Spec: IV-14, FR-012
 /** @purity pure */
-export function planDateRefusals(row: string, start: string, finish: string, held?: Pick<Task, 'start' | 'finish'>): readonly Refusal[] {
+export function planDateRefusals(
+  row: string, start: string, finish: string, held?: Pick<Task, 'start' | 'finish' | 'milestone'>, within?: WorkingCalendar,
+): readonly Refusal[] {
   const from = checkDateTime(start, held?.start)
   const to = checkDateTime(finish, held?.finish)
   const faults: Refusal[] = []
   if (!from.ok) faults.push(reject(row, 'IV-14', `start ${from.what}`))
   if (!to.ok) faults.push(reject(row, 'IV-14', `finish ${to.what}`))
-  if (from.ok && to.ok && compareDays(to.day, from.day) < 0) faults.push(reject(row, 'FR-012', 'finish is before start'))
+  if (!from.ok || !to.ok) return faults
+  if (compareDays(to.day, from.day) < 0 || hasReversedPlanInstants(start, finish, held, within)) {
+    faults.push(reject(row, 'FR-012', 'finish is before start'))
+  }
   return faults
 }
 
@@ -279,7 +297,7 @@ function editTaskFields(
   if (!written.ok) return refusedEdit([unwrittenEditRefusal('CM-105', written)])
   const next = written.record
   const faults = [
-    ...planDateRefusals('CM-105', next.start, next.finish, task),
+    ...planDateRefusals('CM-105', next.start, next.finish, task, within),
     ...deadlineRefusals(next, task),
     ...slopeRefusals('CM-105', next, within),
     ...parentRefusals(document, next, written.setPointers),
