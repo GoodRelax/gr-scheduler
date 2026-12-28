@@ -285,7 +285,7 @@ describe('EditDocument (PI-9) -- the presentation aggregate', () => {
   it('FR-039 drags the ruler type and band along with the font scale', () => {
     // Why: FR-039 (S-2, S-3) has the font scale carry ruler type and band
     // height with it; only the two 3s are literal, every size is read.
-    // Why: CR-418 section 7.2 -- S-3 is fontSizeStepSizesPx[fontSizeStep] x the T-201 factor, so L writes 16 x 1.5.
+    // Why: CR-418 section 7.2 -- S-3 is fontSizeStepSizesPx[fontSizeStep] x the T-201 factor, so L writes 10 x 1.5.
     // Why: S-121..S-123 and S-136 are constants (CR-572); a document can no longer move them.
     const sizeL = SETTINGS_CONSTANTS.fontSizeStepSizesPx.L * RULER_FONT_FACTOR
     const pad = SETTINGS_CONSTANTS.rulerLabelPadPx

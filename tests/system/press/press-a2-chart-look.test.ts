@@ -291,8 +291,8 @@ test('DFC-2350: no two labels of one ruler row overlap, at the start and at ever
   expect(bad, 'LF-19: two labels of one row never overlap').toEqual([])
 })
 
-// Spec: IMPS-701, IMPS-706, S-83, TM-1, TM-2
-test('DFC-1140: wherever the month labels fit (px per day over font/12 at least S-83), the ruler prints the month row', async () => {
+// Spec: IMPS-701, IMPS-706, S-8, S-83, TM-1, TM-2
+test('DFC-1140: wherever the month labels fit (px per day over font/S-8 at least S-83), the ruler prints the month row', async () => {
   const s83 = s205('S-83')
   const steps: string[] = []
   const wrong: string[] = []
@@ -301,7 +301,7 @@ test('DFC-1140: wherever the month labels fit (px per day over font/12 at least 
     const pxPerDay = axis.xOf(1) - axis.xOf(0)
     const labels = await rulerLabels()
     const font = Math.max(...labels.map((one) => one.font).filter((f) => Number.isFinite(f)))
-    const judged = pxPerDay / (font / 12)
+    const judged = pxPerDay / (font / s201('S-8'))
     const rows = rowsOf(labels)
     steps.push(`${pxPerDay.toFixed(3)} px/day, font ${font.toFixed(2)}, judged ${judged.toFixed(3)} -> ${rows} rows`)
     if (judged >= s83 && rows < 2) wrong.push(`${judged.toFixed(3)} >= ${s83} but ${rows} row`)
