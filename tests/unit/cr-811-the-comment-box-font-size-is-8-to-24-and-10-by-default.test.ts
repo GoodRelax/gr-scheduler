@@ -341,7 +341,7 @@ describe(`FR-097: ${RANGE_IS_S_624}`, () => {
   })
 
   // Spec: IMPS-803, IMPS-1032
-  it(`${FLOOR_NOT_APPLIED} -- 8, 9 and the default 10 are below fontMinPx 12 and are still drawn as they stand (${BELOW_FONT_MIN})`, () => {
+  it(`${FLOOR_NOT_APPLIED} -- 8, 9 and the default 10 are below the readable floor of 12 px and are still drawn as they stand (${BELOW_FONT_MIN})`, () => {
     for (const step of ['S', 'M', 'L'] as const) {
       for (const size of [8, 9, 10]) {
         expect(drawnNote(stage({ step, notes: [{ fontSizePx: size }] }).loop).fontSize, `step ${step} size ${size}`).toBe(size)
