@@ -4,6 +4,7 @@
 // @purity    pure
 
 import type { Document } from '../../entity/document-model/document/document'
+import type { DocumentStamp } from '../../entity/document-model/document-stamp/document-stamp'
 import type {
   Assignment,
   MspdiElement,
@@ -317,7 +318,27 @@ export function documentFromMspdi(text: string, current: Document): MspdiDecodin
     duplicateLeaves: duplicateLeafCount(root),
     shortenedSlopeTasks,
     exceptionDaysWithUnreadTimes: exceptionDaysWithUnreadTimes(scheduleData),
-    document: { ...current, scheduleData },
+    document: mspdiDocumentOf(current, scheduleData),
+  }
+}
+
+/** @purity pure */
+function withoutSaveTime(stamp: DocumentStamp): DocumentStamp {
+  const { fileSavedAt: _fileSavedAt, ...editStamp } = stamp
+  return editStamp
+}
+
+// Spec: OP-3, HS-6, AT-175, S-487
+// Why: the read keeps of the current document only its version, its settings, its edit stamp without the save
+// time, and what scheduleDataFromRoot took; a replace must not carry its change log or its file save time.
+/** @purity pure */
+function mspdiDocumentOf(current: Document, scheduleData: ScheduleData): Document {
+  const stamp = current.documentStamp
+  return {
+    grsJsonVersion: current.grsJsonVersion,
+    ...(stamp === undefined ? {} : { documentStamp: withoutSaveTime(stamp) }),
+    ...(current.documentSettings === undefined ? {} : { documentSettings: current.documentSettings }),
+    scheduleData,
   }
 }
 
