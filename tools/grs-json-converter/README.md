@@ -4,7 +4,7 @@
 
 Converts a GRS JSON file of GoodRelax Scheduler (GRS) into the format of a newer version.
 
-A GRS opens only a GRS JSON file in a format that the GRS can read. The current GRS does not open a file saved by the alpha GRS, a file saved by the early beta GRS, or a GRS JSON 1.x file: convert the file to GRS JSON 2.0.0 on the converter page first, and then open the converted file in the GRS.
+A GRS opens only a GRS JSON file in a format that the GRS can read. The current GRS does not open a file saved by the alpha GRS, a file saved by the early beta GRS, or a file saved by a beta GRS before GRS JSON 2.0.0 (a GRS JSON 1.x file): convert the file to GRS JSON 2.0.0 on the converter page first, and then open the converted file in the GRS.
 
 The converter knows four versions. The converter reads all four and writes only GRS JSON 2.0.0.
 
@@ -13,7 +13,7 @@ The converter knows four versions. The converter reads all four and writes only 
 | `alpha` | alpha | `schemaVersion` |
 | `beta` | early beta | `schemaVersionUtc` |
 | `1.0.0` | GRS JSON 1.x (the version in the file) | `grsJsonVersion` 1.x.x |
-| `2.0.0` | GRS JSON 2.0.0 | `grsJsonVersion` 2.x.x |
+| `2.0.0` | GRS JSON 2.x | `grsJsonVersion` 2.x.x |
 
 There are two ways to convert. Both use the same conversion and give the same result.
 
@@ -74,7 +74,7 @@ failed    old-files/other.json: <the reason>
 
 ## The converted file
 
-- The name is the original name without the final `.json`, then `.` and the version name, then `.json`: `plan.json` becomes `plan.2.0.0.json`, and `plan.1.0.0.json` (a file that the earlier converter page wrote) becomes `plan.1.0.0.2.0.0.json`.
+- The name is the original name without the final `.json`, then `.` and the version name, then `.json`: `plan.json` becomes `plan.2.0.0.json`. If the original name already ends in a version name before `.json`, the new version name replaces the old version name: `plan.1.0.0.json` (a file that the earlier converter page wrote) becomes `plan.2.0.0.json`.
 - Only conversion to GRS JSON 2.0.0 is offered. A file that is already GRS JSON 2.0.0, or a newer minor or patch version of the same major (such as 2.1.0), needs no conversion: the command reports the file as `skipped` with the file's own `grsJsonVersion`.
 - The conversion lists what it changed in meaning, or could not carry over, as notes in English.
 
@@ -104,7 +104,7 @@ Open an issue at <https://github.com/GoodRelax/gr-scheduler/issues>. Say which v
 
 GoodRelax Scheduler（GRS）の GRS JSON のファイルを、新しいバージョンの形式に変換します。
 
-GRS は、GRS が読める形式の GRS JSON のファイルだけを開きます。今の GRS は、α 版と先行 β 版の GRS が保存したファイルと、GRS JSON 1.x のファイルを開けません。変換ページで GRS JSON 2.0.0 に変換してから、変換したファイルを GRS で開いてください。
+GRS は、GRS が読める形式の GRS JSON のファイルだけを開きます。今の GRS は、α 版と先行 β 版の GRS が保存したファイルと、GRS JSON 2.0.0 より前の β 版の GRS が保存したファイル（GRS JSON 1.x）を開けません。変換ページで GRS JSON 2.0.0 に変換してから、変換したファイルを GRS で開いてください。
 
 コンバーターは 4 つのバージョンを知っています。コンバーターは 4 つのバージョンのすべてを読み、GRS JSON 2.0.0 だけを書きます。
 
@@ -113,7 +113,7 @@ GRS は、GRS が読める形式の GRS JSON のファイルだけを開きま�
 | `alpha` | α 版 | `schemaVersion` |
 | `beta` | 先行 β 版 | `schemaVersionUtc` |
 | `1.0.0` | GRS JSON 1.x (the version in the file) | `grsJsonVersion` 1.x.x |
-| `2.0.0` | GRS JSON 2.0.0 | `grsJsonVersion` 2.x.x |
+| `2.0.0` | GRS JSON 2.x | `grsJsonVersion` 2.x.x |
 
 変換のしかたは 2 つあります。どちらも同じ変換を使い、同じ結果になります。
 
@@ -162,7 +162,7 @@ GRS は、GRS が読める形式の GRS JSON のファイルだけを開きま�
 
 ## 変換したファイル
 
-- 名は、元の名から末尾の `.json` を除き、`.` とバージョンの名と `.json` を付けたものです（`plan.json` → `plan.2.0.0.json`。前の変換ページが書いたファイル `plan.1.0.0.json` → `plan.1.0.0.2.0.0.json`）。
+- 名は、元の名から末尾の `.json` を除き、`.` とバージョンの名と `.json` を付けたものです（`plan.json` → `plan.2.0.0.json`）。元の名が `.json` の前にバージョンの名を持つときは、新しいバージョンの名に置き換えます（前の変換ページが書いたファイル `plan.1.0.0.json` → `plan.2.0.0.json`）。
 - 変換先は GRS JSON 2.0.0 だけです。GRS JSON 2.0.0 のファイルと、メジャーが同じでより新しいバージョン（2.1.0 など）のファイルは変換が要りません。コマンドは、変換が要らないファイルを `skipped` とし、ファイルの `grsJsonVersion` を出します。
 - 意味を変えた値や、新しいバージョンに移せなかった値は、変換の注として英語で並べます。
 

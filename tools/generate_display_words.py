@@ -377,7 +377,7 @@ COLOR_FIELD_PARTS = ('custom', 'themeHint', 'noFill', 'noLine', 'defaultColor',
 # (JDG-1654).
 PROPERTY_FIELD_PARTS = ('dependencyEnd', 'addResource', 'derivedParent',
                         'undecidedParent', 'noParent', 'pxUnit', 'daysUnit',
-                        'slopeDaysUnit', 'slopeHoursUnit', 'slopeMinutesUnit',
+                        'slopeDayHint', 'slopeLimit',
                         'lagDays', 'linkHintFS', 'linkHintSF', 'linkHintFF',
                         'linkHintSS', 'resumeValidHint', 'workingDaysUnit')
 

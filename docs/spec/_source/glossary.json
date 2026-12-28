@@ -7151,7 +7151,7 @@
    },
    "definition": {
     "en": "The Start Slope in clock minutes (1 day is 1440): GRS slants the start edge of the Plan Bar inward, from start toward finish, to mark a start that is not firm, without changing the schedule.",
-    "ja": "開始のスロープ（時計の分。1 日は 1440）。GRS は予定バーの開始の端を内側へ（開始から終了の向きへ）斜めにして、確定していない開始を示す。GRS はスケジュールを変えない。"
+    "ja": "開始のスロープ（分。1 日は 1440 分）。GRS は予定バーの開始の端を内側へ（開始から終了の向きへ）斜めにして、確定していない開始を示す。GRS はスケジュールを変えない。"
    },
    "renames": [
     {
@@ -7200,7 +7200,7 @@
    },
    "definition": {
     "en": "The Finish Slope in clock minutes (1 day is 1440): GRS slants the finish edge of the Plan Bar inward, from finish toward start, to mark a finish that is not firm, without changing the schedule.",
-    "ja": "終了のスロープ（時計の分。1 日は 1440）。GRS は予定バーの終了の端を内側へ（終了から開始の向きへ）斜めにして、確定していない終了を示す。GRS はスケジュールを変えない。"
+    "ja": "終了のスロープ（分。1 日は 1440 分）。GRS は予定バーの終了の端を内側へ（終了から開始の向きへ）斜めにして、確定していない終了を示す。GRS はスケジュールを変えない。"
    },
    "renames": [
     {
@@ -22015,8 +22015,8 @@
     "ja": "開始スロープ"
    },
    "definition": {
-    "en": "The Properties Panel field that shows and edits the start slope of the selected task in days, or in days, hours and minutes.",
-    "ja": "選んだタスクの開始のスロープを、日、または日・時間・分で表示し編集する、プロパティパネルの欄。"
+    "en": "The Properties Panel field that shows and edits the start slope of the selected task as a length such as 1d 3h 30m.",
+    "ja": "選んだタスクの開始のスロープを、1d 3h 30m のような長さで表示し編集する、プロパティパネルの欄。"
    },
    "renames": [
     {
@@ -22064,7 +22064,7 @@
       "ja": "開始のスロープと終了のスロープを 1 行ずつに分けると持ち主が裁定した（CR-943）。"
      },
      "basis": [
-      "JDG-4929"
+      "JDG-4931"
      ],
      "xLanguage": "en"
     },
@@ -22076,7 +22076,7 @@
       "ja": "開始のスロープと終了のスロープを 1 行ずつに分けると持ち主が裁定した（CR-943）。"
      },
      "basis": [
-      "JDG-4929"
+      "JDG-4931"
      ],
      "xLanguage": "ja"
     }
@@ -22089,7 +22089,8 @@
     "JDG-3838",
     "JDG-3913",
     "JDG-3916",
-    "JDG-4929"
+    "JDG-4929",
+    "JDG-4931"
    ],
    "xSpecTableRowId": "PR-14",
    "xUses": [
@@ -22107,8 +22108,8 @@
     "ja": "終了スロープ"
    },
    "definition": {
-    "en": "The Properties Panel field that shows and edits the finish slope of the selected task in days, or in days, hours and minutes.",
-    "ja": "選んだタスクの終了のスロープを、日、または日・時間・分で表示し編集する、プロパティパネルの欄。"
+    "en": "The Properties Panel field that shows and edits the finish slope of the selected task as a length such as 1d 3h 30m.",
+    "ja": "選んだタスクの終了のスロープを、1d 3h 30m のような長さで表示し編集する、プロパティパネルの欄。"
    },
    "renames": [
     {
@@ -22156,7 +22157,7 @@
       "ja": "開始のスロープと終了のスロープを 1 行ずつに分けると持ち主が裁定した（CR-943）。"
      },
      "basis": [
-      "JDG-4929"
+      "JDG-4931"
      ],
      "xLanguage": "en"
     },
@@ -22168,7 +22169,7 @@
       "ja": "開始のスロープと終了のスロープを 1 行ずつに分けると持ち主が裁定した（CR-943）。"
      },
      "basis": [
-      "JDG-4929"
+      "JDG-4931"
      ],
      "xLanguage": "ja"
     }
@@ -22181,7 +22182,8 @@
     "JDG-3838",
     "JDG-3913",
     "JDG-3916",
-    "JDG-4929"
+    "JDG-4929",
+    "JDG-4931"
    ],
    "xSpecTableRowId": "PR-57",
    "xUses": [
@@ -34587,7 +34589,7 @@
    },
    "definition": {
     "en": "The slopes (startSlopeMinutes plus finishSlopeMinutes) are longer than the clock minutes from the start to the finish of the task.",
-    "ja": "スロープ（startSlopeMinutes と finishSlopeMinutes の和）が、タスクの開始から終了までの時計の分より長い。"
+    "ja": "スロープ（startSlopeMinutes と finishSlopeMinutes の和）が、タスクの開始から終了までの分（1 日は 1440 分）より長い。"
    },
    "renames": [
     {

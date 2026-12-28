@@ -195,7 +195,7 @@ Rules that hold for every row (not repeated in the rows):
 | `/$defs/Task/resume` | `scheduleData.tasks[].resume` | R3 | JDG-3261 |
 | `/$defs/Task/resumeValid` | `scheduleData.tasks[].resumeValid` | Copied | JDG-3553 |
 | `/$defs/Task/percentComplete` | `scheduleData.tasks[].percentComplete` | Copied (GRS recounts it on opening) | JDG-3341 |
-| `/$defs/Task/fadeInDays` | `scheduleData.tasks[].grs.startSlopeCalendarDays` | Copied; with `fadeOutDays` longer than the plan in calendar days, cut as alpha drew a rectangle, this slope first (IV-12, R13, note) | JDG-3732, JDG-3312 |
+| `/$defs/Task/fadeInDays` | `scheduleData.tasks[].grs.startSlopeCalendarDays` | Copied in days; the later step JCS-3 writes minutes and cuts slopes longer than the plan (IMPS-2121, JCR-33) | JDG-3732, JDG-3312 |
 | `/$defs/Task/fadeOutDays` | `scheduleData.tasks[].grs.finishSlopeCalendarDays` | Copied | JDG-3732 |
 | `/$defs/Task/dependencies` | `scheduleData.tasks[].predecessorLinks[]` | Order kept | JDG-3604 |
 | `/$defs/Task/carry` | `scheduleData.tasks[].grs.passthrough` | R9, except `Hyperlink` and `HyperlinkAddress` (1..512 characters), which the beta Task holds as `hyperlink` and `hyperlinkAddress` (seat choice: a key that the beta names takes the value); a `HyperlinkAddress` that runs in the page (`IV-25`) is dropped with its `Hyperlink`, with a DATA LOSS note, as an MSPDI file's is on opening (`IMPS-2033`) | JDG-3606, JDG-3314, JDG-3629, JDG-3185 |
@@ -353,7 +353,7 @@ beta code side by side, and each has a case in `tests/unit/grs-json-converter/al
 | IV-2 | A task group derived from a task the document does not hold | The reference is dropped (note) |
 | IV-15 | A task import origin later than the import count, or origins with an import count of 0 | The count becomes at least 1; a later origin is set to the count (note) |
 | IV-9 | A task with a transparent fill and outline, or a highlight box with no seen fill and no frame (unseen in the alpha GRS) | The theme outline or frame is added (note) |
-| IV-12 | Slopes longer, together, than the plan in calendar days | Cut as alpha drew a rectangle, the start slope first (note) |
+| IV-12 | Slopes longer, together, than the plan | Copied in days; the later step JCS-3 cuts the slopes in minutes, the start slope first (note, JCR-33) |
 | IV-19 | A highlight box whose top task group is below its bottom one | The two are swapped, as alpha drew between them (note) |
 | R3 | A date-time without seconds, with a space, with spaces around it, or a date alone | Read as the alpha GRS read it (R3) |
 | IV-14 | A task date-time that is not a date-time (the alpha open deleted the task and its WBS subtree) | Only the value is dropped (DATA LOSS note); a missing planned end is filled as F2 fills it; the task and its subtree stay (option B, chosen by the BOSS-Coordinator on the PR 41 review) |
