@@ -168,21 +168,21 @@ export function convertedWithinRange(
 
 type DocumentOpenApplied = Extract<SessionEvent, { readonly type: 'documentOpenApplied' }>
 
-export type ReportedLines = Omit<DocumentOpenApplied, 'type' | 'openedFileName' | 'openChoice' | 'openRoute'>
+export type ReportedLines = Omit<DocumentOpenApplied, 'type' | 'openedFileName' | 'openChoice' | 'isHandedDocument'>
 
 export type ReportedCount = ReportedLines['reportedCounts'][number] & { readonly insertedValues?: InsertedValues }
 
 export interface ReadingTally {
   readonly hands: DocumentFileFlowHands
-  // Why: IMPS-2123 tells a replace from a handed document (no file holds it) from a replace read from a file.
-  readonly openRoute: DocumentOpenApplied['openRoute']
+  // Why: IMPS-2123 tells a replace with a handed document (no file holds it) from a replace read from a file.
+  readonly isHandedDocument: boolean
   readonly counted: () => readonly ReportedCount[]
   readonly insertValues: (reason: NotificationReason, values: InsertedValues) => void
 }
 
 // Spec: IMPS-1133, T-290, IMPS-2123
 /** @purity non-pure */
-export function readingTallyOf(outer: DocumentFileFlowHands, openRoute: DocumentOpenApplied['openRoute']): ReadingTally {
+export function readingTallyOf(outer: DocumentFileFlowHands, isHandedDocument: boolean): ReadingTally {
   const counts = new Map<string, number>()
   const inserted = new Map<string, InsertedValues>()
   /** @purity non-pure */
@@ -198,7 +198,7 @@ export function readingTallyOf(outer: DocumentFileFlowHands, openRoute: Document
     const values = inserted.get(reason)
     return values === undefined ? { reason, count } : { reason, count, insertedValues: values }
   })
-  return { hands: { ...outer, raiseNotification }, openRoute, counted, insertValues }
+  return { hands: { ...outer, raiseNotification }, isHandedDocument, counted, insertValues }
 }
 
 const OVERLAY_NOT_DRAWN_REASON: Extract<NotificationReason, 'RS-16'> = 'RS-16'
@@ -318,14 +318,14 @@ function handedReadingOf(hands: Pick<DocumentFileFlowHands, 'raiseNotification'>
 // Spec: T-290, IMPS-2123
 /** @purity non-pure */
 function applyOpenedDocument(
-  reading: Pick<ReadingTally, 'hands' | 'openRoute'>,
+  reading: Pick<ReadingTally, 'hands' | 'isHandedDocument'>,
   names: ReportedLines,
   openChoice: OpenChoice,
   newer: OpenedReading,
   openedFileName: string | null = null,
 ): void {
-  const { hands, openRoute } = reading
-  hands.sendFromFlow({ type: 'documentOpenApplied', ...names, openedFileName, openChoice, openRoute })
+  const { hands, isHandedDocument } = reading
+  hands.sendFromFlow({ type: 'documentOpenApplied', ...names, openedFileName, openChoice, isHandedDocument })
   tellOpenedReading(hands, newer, openChoice)
 }
 
@@ -389,7 +389,7 @@ export async function openDocumentIntoHold(
   route: OpenRoute,
   handed: HandedImport | null = null,
 ): Promise<boolean> {
-  const reading = readingTallyOf(outer, handed === null ? route : 'handed')
+  const reading = readingTallyOf(outer, handed !== null)
   const hands = reading.hands
   const current = hands.readHeld().document
 

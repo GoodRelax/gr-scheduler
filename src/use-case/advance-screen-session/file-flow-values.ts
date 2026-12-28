@@ -104,7 +104,8 @@ export interface FileFlowValuesStateCarried {
 }
 
 export interface FileFlowValuesEventCarried {
-  readonly openRoute: FileFlowOpenRoute
+  readonly openRoute: Exclude<FileFlowOpenRoute, 'handed'>
+  readonly isHandedDocument: boolean
   readonly writeForm: FileFlowWriteForm
   readonly openChoice: FileFlowOpenChoice
   readonly question: FileFlowQuestion

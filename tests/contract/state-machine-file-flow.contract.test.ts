@@ -199,13 +199,13 @@ const EVENT_VARIANTS: Readonly<Record<string, readonly Loose[]>> = {
   brokenSpotsAsked: [{ unreadColumns: ['colour'], leftOutTaskNames: ['Design'] }, { unreadColumns: [], leftOutTaskNames: [null] }],
   brokenSpotsAccepted: [{}],
   documentOpenApplied: [
-    { droppedTaskNames: ['Task C', null], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts: [], openedFileName: 'next.xml', openChoice: 'replace', openRoute: 'chooser' },
-    { droppedTaskNames: ['Task C'], missingTaskNames: ['Task M'], exceptionDaysWithUnreadTimes: [], reportedCounts: [], openedFileName: null, openChoice: 'merge', openRoute: 'handed' },
-    { droppedTaskNames: [], missingTaskNames: ['Task M', null], exceptionDaysWithUnreadTimes: [], reportedCounts: [], openedFileName: null, openChoice: 'merge', openRoute: 'chooser' },
-    { droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts: [], openedFileName: 'next.xml', openChoice: 'baseline', openRoute: 'baseline' },
-    { droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts: [], openedFileName: null, openChoice: 'replace', openRoute: 'handed' },
-    { droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts: [{ reason: 'RS-51', count: 2 }], openedFileName: null, openChoice: 'merge', openRoute: 'drop' },
-    { droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [{ fromDate: '2027-01-11T00:00:00', name: null }], reportedCounts: [], openedFileName: 'next.xml', openChoice: 'replace', openRoute: 'reopen' },
+    { droppedTaskNames: ['Task C', null], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts: [], openedFileName: 'next.xml', openChoice: 'replace', isHandedDocument: false },
+    { droppedTaskNames: ['Task C'], missingTaskNames: ['Task M'], exceptionDaysWithUnreadTimes: [], reportedCounts: [], openedFileName: null, openChoice: 'merge', isHandedDocument: true },
+    { droppedTaskNames: [], missingTaskNames: ['Task M', null], exceptionDaysWithUnreadTimes: [], reportedCounts: [], openedFileName: null, openChoice: 'merge', isHandedDocument: false },
+    { droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts: [], openedFileName: 'next.xml', openChoice: 'baseline', isHandedDocument: false },
+    { droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts: [], openedFileName: null, openChoice: 'replace', isHandedDocument: true },
+    { droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts: [{ reason: 'RS-51', count: 2 }], openedFileName: null, openChoice: 'merge', isHandedDocument: false },
+    { droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [{ fromDate: '2027-01-11T00:00:00', name: null }], reportedCounts: [], openedFileName: 'next.xml', openChoice: 'replace', isHandedDocument: false },
   ],
   overwriteQuestionRaised: [{ question: question('QN-4') }],
   documentFileSaved: [{ openedFileName: 'saved.xml' }, { openedFileName: null }],
@@ -527,7 +527,7 @@ describe('SF-3 (T-290): the one landing the generated sweep does not reach (the 
       reportedCounts: counts,
       openedFileName: null,
       openChoice: 'merge',
-      openRoute: 'chooser',
+      isHandedDocument: false,
     }
     const result = step(session, event)
     expect(flowOf(result.state)).toBe(flowOf(session))
