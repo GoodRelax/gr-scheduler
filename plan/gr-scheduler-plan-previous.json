@@ -3,8 +3,8 @@
   "grsJsonVersion": "2.0.0",
   "writerBuiltAt": "2026-12-12T09:29:01Z",
   "documentStamp": {
-    "scheduleDataUpdatedAt": "2026-12-27T22:02:01Z",
-    "documentUpdatedAt": "2026-12-27T22:02:01Z",
+    "scheduleDataUpdatedAt": "2026-12-28T00:31:09Z",
+    "documentUpdatedAt": "2026-12-28T00:31:09Z",
     "fileSavedAt": "2026-12-07T03:54:00Z",
     "lastEditedBy": {
       "type": "agent",
@@ -75,7 +75,7 @@
     "sourceFormat": "grs",
     "importedTopTaskOutlineLevel": 1,
     "mspdiImportCount": 0,
-    "highestIssuedUid": 942,
+    "highestIssuedUid": 945,
     "project": {
       "uid": "GRS-PLAN",
       "name": "gr-scheduler のプロジェクト計画",
@@ -91,7 +91,7 @@
       "minutesPerWeek": 10080,
       "daysPerMonth": 30,
       "weekStartDay": 1,
-      "statusDate": "2026-12-28T07:00:00"
+      "statusDate": "2026-12-28T09:30:00"
     },
     "calendars": [
       {
@@ -20369,10 +20369,10 @@
       {
         "uid": 924,
         "name": "🌑 小さい直しと仕事 4(台帳の書き写し)・判断 3(統合役)",
-        "start": "2026-12-28T10:30:00",
-        "finish": "2026-12-28T14:30:00",
+        "start": "2026-12-28T14:30:00",
+        "finish": "2026-12-28T18:30:00",
         "percentComplete": 0,
-        "notes": "pmo-10 2026-12-27T16:55: plan v5 (temp/beta-plan/plan.md section 13, state-table-design.md section 10; BGQA115 answered: q5 b, the rest a, 5 full test runs): 3 h placeholder. pmo-10 2026-12-27T19:05: BGQA122 (13 answered):  pmo-10 2026-12-27T22:55: also takes PR 272 and the N5/N6 code after BGQA123. pmo-10 2026-12-27T23:10: also the full push test (asked tonight), the speed judgment and the ledgers. 4 h. pmo-10 2026-12-27T23:45: BGQA123 answered (BOSS-Coordinator 23:42): after the seventh bundle (942). pmo-10 2026-12-28T07:00: push test, speed measurement (BOSSBOSS GO first), ledgers; judgment 3 is 12-30 09:00.",
+        "notes": "pmo-10 2026-12-27T16:55: plan v5 (temp/beta-plan/plan.md section 13, state-table-design.md section 10; BGQA115 answered: q5 b, the rest a, 5 full test runs): 3 h placeholder. pmo-10 2026-12-27T19:05: BGQA122 (13 answered):  pmo-10 2026-12-27T22:55: also takes PR 272 and the N5/N6 code after BGQA123. pmo-10 2026-12-27T23:10: also the full push test (asked tonight), the speed judgment and the ledgers. 4 h. pmo-10 2026-12-27T23:45: BGQA123 answered (BOSS-Coordinator 23:42): after the seventh bundle (942). pmo-10 2026-12-28T07:00: push test, speed measurement (BOSSBOSS GO first), ledgers; judgment 3 is 12-30 09:00. pmo-10 2026-12-28T09:30: after the tenth and eleventh bundles.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -20420,6 +20420,18 @@
           },
           {
             "predecessorUid": 942,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 943,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 944,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -21058,9 +21070,12 @@
         "uid": 942,
         "name": "🌑 9 回目の束: PR 287 の用語集の直し・画面の「なし」4 か所(オーナーの答え待ち)・最後の波 18(試験の頭の行)と全体試験(統合役)",
         "start": "2026-12-28T07:00:00",
-        "finish": "2026-12-28T10:30:00",
-        "percentComplete": 0,
-        "notes": "pmo-10 2026-12-27T23:45: BGQA123 answered (BOSS-Coordinator 23:42): 18 goes last because it touches every test file. 3 h. pmo-10 2026-12-28T07:00: the eighth bundle reached develop at 06:58 (8be6856d5: PR 285-292). Left for the ninth: PR 287 glossary fix, the 4 screen \"none\" words (owner answer), then 18 last. 3.5 h.",
+        "finish": "2026-12-28T09:20:00",
+        "resumeValid": false,
+        "percentComplete": 100,
+        "actualStart": "2026-12-28T07:00:00",
+        "actualFinish": "2026-12-28T09:20:00",
+        "notes": "pmo-10 2026-12-27T23:45: BGQA123 answered (BOSS-Coordinator 23:42): 18 goes last because it touches every test file. 3 h. pmo-10 2026-12-28T07:00: the eighth bundle reached develop at 06:58 (8be6856d5: PR 285-292). Left for the ninth: PR 287 glossary fix, the 4 screen \"none\" words (owner answer), then 18 last. 3.5 h. pmo-10 2026-12-28T09:30: the ninth bundle passed GT-2 and is in develop (526de57fe); task 18 done; push test 516/517 (the one left goes away with the slope change).",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -21107,6 +21122,104 @@
             "lagFormat": 7
           }
         ]
+      },
+      {
+        "uid": 943,
+        "name": "🌒 10 回目の束: 仕事 15(寸法 0.625、オーナーの答えで β の前に戻した)と画面の「なし」4 か所(PR 294)",
+        "start": "2026-12-28T08:55:00",
+        "finish": "2026-12-28T11:00:00",
+        "stop": "2026-12-28T09:30:00",
+        "resumeValid": true,
+        "percentComplete": 28,
+        "actualStart": "2026-12-28T08:55:00",
+        "notes": "pmo-10 2026-12-28T09:30: BOSS-Coordinator 09:30: 15 started 08:55 and is in checks; PR 294 checked. Includes the merge and GT-2.",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "765994a7-5980-4482-971d-ac98cbc8419e"
+        }
+      },
+      {
+        "uid": 944,
+        "name": "🌑 11 回目の束: スロープを日から分に替える(GRS JSON 2.0.0。仕様・コード・確かめ・取り込み。スキーマと API の文言は Opus で厳しく、画面は日のモードと分のモードの両方を確かめる)",
+        "start": "2026-12-28T09:30:00",
+        "finish": "2026-12-28T14:30:00",
+        "stop": "2026-12-28T09:30:00",
+        "resumeValid": true,
+        "percentComplete": 0,
+        "actualStart": "2026-12-28T09:30:00",
+        "notes": "pmo-10 2026-12-28T09:30: owner 09:29: slope in minutes; check the GRS JSON schema and the API words hard, check the screen in day and minute modes, split the slope start and end rows, propose a common way to write them. Spec 55 min, code 60, check 50, merge 60; Opus checks add time. 5 h.",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "765994a7-5980-4482-971d-ac98cbc8419e"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 945,
+            "type": 0,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 945,
+        "name": "🌑 オーナー: スロープの画面の書き方に答える",
+        "start": "2026-12-28T10:30:00",
+        "finish": "2026-12-28T11:00:00",
+        "percentComplete": 0,
+        "notes": "pmo-10 2026-12-28T09:30: needed in the middle of 944.",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "3ce7f125-7fe1-4a3c-90fa-a5bdedb6fa00"
+        }
       },
       {
         "uid": 625,
@@ -38758,6 +38871,14 @@
         "name": "PMO child session"
       },
       "changeDescription": "Actuals and scope (BOSS-Coordinator 06:58 on 12-28): the seventh bundle (d898865bd, 03:13) and the eighth bundle (8be6856d5, 06:58, PR 285-292) passed GT-2 and are in develop. Done: rename lanes A and B, tasks 9, 12, 13, 14, 16, 24, N6, N7, CR-938, CR-940, CR-941, BGQA124-126 answered. Task 10 and BGQA126 (the content of 974 public names) move after 01-04. Left: 942 the ninth bundle (PR 287 glossary fix, 4 screen none words waiting for the owner, the last wave 18) and 924 (push test, speed, ledgers). Previous plan saved (79c3d2e3e). Beta forecast stays 01-03 16:32."
+    },
+    {
+      "changedAt": "2026-12-28T00:32:00Z",
+      "changedBy": {
+        "editorType": "agent",
+        "name": "PMO child session"
+      },
+      "changeDescription": "Plan change (BOSS-Coordinator 09:30): the ninth bundle is in develop (526de57fe; task 18 done; push test 516/517). Task 15 returns before the beta by the owner answer; new task 943 (tenth bundle: 15 and the 4 screen none words, PR 294). The owner chose slopes in minutes (09:29): new task 944 (eleventh bundle, GRS JSON 2.0.0, with strict Opus checks of the schema and API words and of the screen in day and minute modes) and 945 (owner answer on how the screen writes slopes). 924 moves to 14:30-18:30. Usage 80% at 07:0x against an 89% line. Previous plan saved (3ec98a5ad). Beta forecast stays 01-03 16:32."
     }
   ]
 }

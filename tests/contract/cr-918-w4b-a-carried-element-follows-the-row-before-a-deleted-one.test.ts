@@ -434,3 +434,19 @@ describe('CD-7 -- one undo takes the key back with the task', () => {
     expect(undone.next.document.scheduleData.tasks?.map((task) => task.uid)).toEqual([1, 2, 3])
   })
 })
+
+// Spec: DF-3, MR-4
+describe('DF-3 -- a carried element that follows a row the document does not hold is written last and told', () => {
+  const MISSING_UID = 99
+
+  it('Given E names a task uid no task holds, When the document is exported, Then E is written last and one notice says so', () => {
+    const master = imported()
+    const passthroughTasks = (master.scheduleData.passthroughTasks ?? []).map((row) => ({ ...row, precedingTaskUid: MISSING_UID }))
+    const back = exported({ ...master, scheduleData: { ...master.scheduleData, passthroughTasks } })
+    expect(taskOrderIn(back.text)).toEqual(['1', '2', '3', '9'])
+    expect(back.notices).toEqual([{
+      at: `/Project/Tasks/Task[preceding uid=${MISSING_UID}]`,
+      what: 'follows a row the document no longer holds, so it is written last',
+    }])
+  })
+})
