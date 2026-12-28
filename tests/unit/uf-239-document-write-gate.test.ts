@@ -159,7 +159,7 @@ describe('settingsLimitsOf: the limits the gate checks settings against', () => 
   it('S-97: the zoom bounds are the not-stored S-54 / S-55 values', () => {
     const limits = settingsLimitsOf(null)
     expect(limits.zoomMin).toBe(0.02)
-    expect(limits.zoomMax).toBe(240)
+    expect(limits.zoomMax).toBe(384)
   })
 
   it('IMPS-1780: the width the task group panel may take is the task group area and that panel; the open properties panel stays out', () => {

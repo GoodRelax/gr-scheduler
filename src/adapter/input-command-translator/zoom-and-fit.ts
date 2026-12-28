@@ -63,6 +63,7 @@ const DEFAULT_VERTICAL_ZOOM = SETTINGS_DEFAULTS['verticalZoom.ratio'] as number
 
 // Why: CR-853 section 0.3 item 2, landed early with CR-851: the vertical ratio runs 1 to 240 (the frozen beta schema).
 const VERTICAL_ZOOM_RATIO_FLOOR = SETTINGS_BOUNDS['verticalZoom.ratio']?.min ?? DEFAULT_VERTICAL_ZOOM
+const VERTICAL_ZOOM_RATIO_CEILING = SETTINGS_BOUNDS['verticalZoom.ratio']?.max ?? Number.POSITIVE_INFINITY
 
 export interface VerticalZoomPlace {
   readonly ratio: number
@@ -444,7 +445,8 @@ function bandCeilingUpTo(
   enough: number = Number.POSITIVE_INFINITY,
 ): number {
   const height = context.regions.taskGroupLanes.height
-  if (!(height > 0)) return context.zoomMax
+  const highest = verticalRatioCeilingOf(context)
+  if (!(height > 0)) return highest
   const search = NOT_STORED_ROW_BAND_CEILING_SEARCH
   const reaches = tallestBandAtZoomY(context, drawnZoomX, height)
   let upper = context.zoomMin
@@ -452,11 +454,11 @@ function bandCeilingUpTo(
   let lower = upper
   for (;;) {
     if (upper >= enough) return upper
-    if (upper >= context.zoomMax) return context.zoomMax
+    if (upper >= highest) return highest
     if (upper >= upTo) return upper
     lower = upper
     const next = upper * search['S-238']
-    upper = next >= context.zoomMax ? context.zoomMax : next
+    upper = next >= highest ? highest : next
     if (reaches(upper)) break
   }
   while (upper - lower > search['S-239']) {
@@ -558,8 +560,13 @@ function zoomWithinBounds(context: InputContext, value: number): number {
 }
 
 /** @purity pure */
+function verticalRatioCeilingOf(context: InputContext): number {
+  return Math.min(context.zoomMax, VERTICAL_ZOOM_RATIO_CEILING)
+}
+
+/** @purity pure */
 function verticalRatioWithinBounds(context: InputContext, value: number): number {
-  return Math.max(VERTICAL_ZOOM_RATIO_FLOOR, Math.min(context.zoomMax, value))
+  return Math.max(VERTICAL_ZOOM_RATIO_FLOOR, Math.min(verticalRatioCeilingOf(context), value))
 }
 
 // Spec: IMPS-1589, IMPS-1458

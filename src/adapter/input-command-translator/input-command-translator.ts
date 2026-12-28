@@ -884,7 +884,7 @@ export const NOT_STORED_VISIBLE_DAY_FLOOR: {
 export const NOT_STORED_HOUR_WIDTH_CEILING: {
   readonly 'S-579': number
 } = {
-  'S-579': 37.5,
+  'S-579': 60,
 }
 
 // Spec: T-206

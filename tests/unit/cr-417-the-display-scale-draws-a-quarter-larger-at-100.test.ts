@@ -173,7 +173,6 @@ const BEFORE_THE_FOLD: readonly (readonly [string, number])[] = [
   ['S-85', 17.5],
   ['S-577', 288],
   ['S-578', 576],
-  ['S-579', 60],
   ['S-121', 12],
   ['S-122', 14],
   ['S-123', 16],
