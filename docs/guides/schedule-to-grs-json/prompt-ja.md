@@ -78,9 +78,9 @@
    - resume・resumeValid・deadline・notes・calendarUid は書かない。
    - 依存（矢印でタスクどうしがつながっている）は、後のタスクの predecessorLinks に {"predecessorUid": 前のタスクの uid, "type": 1, "linkLag": 0, "lagFormat": 7} を入れる。type は 0 = 終了→終了、1 = 終了→開始、2 = 開始→終了、3 = 開始→開始。linkLag の単位は、lagFormat が何であっても 0.1 分である（lagFormat 7 は、日で表示することだけを言う）。1 日は project.minutesPerDay 分で、無ければ 480 分 —— ラグが無ければ 0、2 日のラグは 2 × 1 日の分数 × 10（project.minutesPerDay が無ければ 2 × 480 × 10）。矢印が入ってこないタスクは predecessorLinks を持たない。
    - どのタスクも grs を持つ。grs はタスクのタスクグループ（7.）、見た目（8.）、端のスロープ（6.）を持つ。
-6. 端のスロープと、薄れていくグラデーション（grs.startSlopeMinutes / grs.finishSlopeMinutes）
+6. 端のスロープと、薄れていくグラデーション（grs.startSlopeElapsedMinutes / grs.finishSlopeElapsedMinutes）
    - GRS のスロープは、予定のバーの端を斜めにする印である（日付がまだ確かでないことを表す）。開始側だけなら左の辺が斜めの台形、終了側だけなら右の辺が斜めの台形、両方なら平行四辺形になる。
-   - 原本のバーの端が斜め、先細り、または色のグラデーションで背景の色や透明へ薄れていくときは、開始側の斜め（薄れ）の横の長さを分で grs.startSlopeMinutes に、終了側を grs.finishSlopeMinutes に入れる。1 日は 1440 分で、夜・週末・休日の分も数える（5 日は 7200）。斜めの無い側の鍵は書かない。
+   - 原本のバーの端が斜め、先細り、または色のグラデーションで背景の色や透明へ薄れていくときは、開始側の斜め（薄れ）の横の長さを分で grs.startSlopeElapsedMinutes に、終了側を grs.finishSlopeElapsedMinutes に入れる。1 日は 1440 分で、夜・週末・休日の分も数える（5 日は 7200）。斜めの無い側の鍵は書かない。
    - スロープを付けてよいのは、grs.style.taskShape が四角いバー（"rectangle"）か矢羽根（"chevron"）のタスクだけ。矢印・ダンベル・マイルストーンには付けない。
    - 2 つのスロープは 0 以上の整数で、足して start から finish までの分を超えない（2026-12-07T08:00:00 から 2026-12-09T17:00:00 までのタスクなら 3420 まで）。スロープを付けるタスクは finish を持つ。GRS はこれに反する文書を開かない。
    - 実績のバーにはスロープが無い。実績の斜めや薄れは読み取らない。
@@ -134,7 +134,7 @@
 
 原本が英語のスケジュールで、見出しのタスクグループ 1 つと、その下の子のタスクグループ 1 つ、タスク 4 つのときの、`scheduleData` の書き換える部分です。
 
-- 「Draft the plan」: 終了側がグラデーションで薄れていくオレンジのバー（完了）。濃い側のオレンジを塗りにし、薄れる 5 日を終了側のスロープ（finishSlopeMinutes、5 × 1440 = 7200）にした
+- 「Draft the plan」: 終了側がグラデーションで薄れていくオレンジのバー（完了）。濃い側のオレンジを塗りにし、薄れる 5 日を終了側のスロープ（finishSlopeElapsedMinutes、5 × 1440 = 7200）にした
 - 「Plan approved」・「Budget review」・「Budget approved」: 同じ高さに並んだ ◇・灰色のバー・◇。形状は混ざっているが 1 本の並びなので、3 つを 1 つの子のタスクグループに載せ、見出しを "Approvals" とした。見出しのタスクグループには「Draft the plan」もあるので、子のタスクグループを作った
 
 これを `grs-skeleton.json` の `scheduleData` に差し込むと、スキーマに照らして通り（2026-12-28 に GRS JSON 2.0.0 で照合）、GRS で開けます。原本で最も多い色が青なら、`documentSettings.themeHue` は `"blue"` のままです。
@@ -152,7 +152,7 @@
       "percentComplete": 100,
       "siblingIndex": 0,
       "grs": {
-        "finishSlopeMinutes": 7200,
+        "finishSlopeElapsedMinutes": 7200,
         "taskGroupId": "3f1c2a9e-8b7d-4c21-9e0a-5d6f7a8b9c01",
         "style": {
           "taskShape": "rectangle",

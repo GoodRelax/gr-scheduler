@@ -26,7 +26,7 @@ WHAT IT FINDS, per element.
           (palette names, keywords) with a format (a class or a quantifier).
   spaced  (OKPN) an enum member holding a space or a separator, i.e. two
           values in one member ("UTC-08:00 DST"). A member that is one JSON
-          Pointer (RFC 6901: "/name", "/grs/startSlopeMinutes") names one
+          Pointer (RFC 6901: "/name", "/grs/startSlopeElapsedMinutes") names one
           data element; its '/' joins the steps of one path, so it is one value.
   null    (Null Trap) the type, an enum or an alternative takes null.
 
@@ -235,7 +235,7 @@ def self_test():
         'note': {'type': ['string', 'null']},
         'shape': {'enum': ['bar', 'milestone', None]},
         'plain': {'type': 'string', 'enum': ['bar', 'milestone']},
-        'clear': {'type': 'array', 'items': {'enum': ['/name', '/grs/startSlopeMinutes']}},
+        'clear': {'type': 'array', 'items': {'enum': ['/name', '/grs/startSlopeElapsedMinutes']}},
         'spacedPath': {'enum': ['/name', '/start date']},
     }}
     got = findings_of(schema, 'x.json')

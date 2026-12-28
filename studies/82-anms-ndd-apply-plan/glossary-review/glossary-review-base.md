@@ -556,8 +556,8 @@
 | P-16 | `milestoneShape` | `milestoneShape`: `milestoneShape` |
 | P-17 | `actualPlacement` | — |
 | P-19 | `transparent` | — |
-| P-21 | `startSlopeMinutes` | `startSlopeMinutes`: `startSlopeMinutes`, `finishSlopeMinutes`: `finishSlopeMinutes` |
-| P-21 | `finishSlopeMinutes` | `startSlopeMinutes`: `startSlopeMinutes`, `finishSlopeMinutes`: `finishSlopeMinutes` |
+| P-21 | `startSlopeElapsedMinutes` | `startSlopeElapsedMinutes`: `startSlopeElapsedMinutes`, `finishSlopeElapsedMinutes`: `finishSlopeElapsedMinutes` |
+| P-21 | `finishSlopeElapsedMinutes` | `startSlopeElapsedMinutes`: `startSlopeElapsedMinutes`, `finishSlopeElapsedMinutes`: `finishSlopeElapsedMinutes` |
 | U-5 | `Progress Status Mark` | `progressMark`: `progressMark` |
 | U-6 | `Resume Mark` | `resumeMark`: `resumeMark` |
 | U-14 | `Comment Box` | `commentBoxGraphic`: `commentBoxGraphic` |

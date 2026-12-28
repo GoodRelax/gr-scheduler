@@ -865,7 +865,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `checkDateTime` | file only | function | `src/use-case/edit-document/edit-task.ts#checkDateTime` | -- | function checkDateTime(text: string, held?: string): DayCheck |
 | `checkDay` | file only | function | `src/use-case/edit-document/edit-task.ts#checkDay` | -- | function checkDay(text: string): DayCheck |
 | `EDIT_TASK_STYLE_CLEARS` | file only | const | `src/use-case/edit-document/edit-task.ts#EDIT_TASK_STYLE_CLEARS` | -- | const EDIT_TASK_STYLE_CLEARS: readonly EditTaskStyleClear[] = ['/fill', '/stroke'] |
-| `EditTaskClear` | file only | type | `src/use-case/edit-document/edit-task.ts#EditTaskClear` | -- | type EditTaskClear = \| '/name' \| '/notes' \| '/deadline' \| '/parentTaskUid' \| '/hyperlinkAddress' \| '/hyperlink' \| '/grs/startSlopeMinutes' \| '/grs/finishSlop... |
+| `EditTaskClear` | file only | type | `src/use-case/edit-document/edit-task.ts#EditTaskClear` | -- | type EditTaskClear = \| '/name' \| '/notes' \| '/deadline' \| '/parentTaskUid' \| '/hyperlinkAddress' \| '/hyperlink' \| '/grs/startSlopeElapsedMinutes' \| '/grs/fin... |
 | `EditTaskSet` | file only | interface | `src/use-case/edit-document/edit-task.ts#EditTaskSet` | -- | interface EditTaskSet |
 | `EditTaskStyleClear` | file only | type | `src/use-case/edit-document/edit-task.ts#EditTaskStyleClear` | -- | type EditTaskStyleClear = '/fill' \| '/stroke' |
 | `EditTaskStyleSet` | file only | interface | `src/use-case/edit-document/edit-task.ts#EditTaskStyleSet` | -- | interface EditTaskStyleSet |
@@ -1589,7 +1589,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `WrittenTree` | file only | interface | `src/adapter/document-codec/mspdi-imported-task-groups.ts#WrittenTree` | -- | interface WrittenTree |
 | `ClaimedFrame` | file only | interface | `src/adapter/document-codec/mspdi-slope-frames.ts#ClaimedFrame` | -- | interface ClaimedFrame |
 | `claimedFrames` | file only | function | `src/adapter/document-codec/mspdi-slope-frames.ts#claimedFrames` | -- | function claimedFrames(scheduleData: ScheduleData, run: ExportRun): readonly ClaimedFrame[] |
-| `SlopeColumn` | file only | type | `src/adapter/document-codec/mspdi-slope-frames.ts#SlopeColumn` | -- | type SlopeColumn = 'startSlopeMinutes' \| 'finishSlopeMinutes' |
+| `SlopeColumn` | file only | type | `src/adapter/document-codec/mspdi-slope-frames.ts#SlopeColumn` | -- | type SlopeColumn = 'startSlopeElapsedMinutes' \| 'finishSlopeElapsedMinutes' |
 | `slopeColumnsByFieldId` | file only | function | `src/adapter/document-codec/mspdi-slope-frames.ts#slopeColumnsByFieldId` | -- | function slopeColumnsByFieldId(root: XmlElement): ReadonlyMap<number, SlopeColumn> |
 | `SlopeDefinitions` | file only | interface | `src/adapter/document-codec/mspdi-slope-frames.ts#SlopeDefinitions` | -- | interface SlopeDefinitions |
 | `slopeOfPassthrough` | file only | function | `src/adapter/document-codec/mspdi-slope-frames.ts#slopeOfPassthrough` | -- | function slopeOfPassthrough( passthrough: Passthrough \| undefined, slopeColumns: ReadonlyMap<number, SlopeColumn>, ): SlopeReading |

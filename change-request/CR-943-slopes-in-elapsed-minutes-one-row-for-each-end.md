@@ -1,15 +1,16 @@
-# CR-943 —— スロープを時計の分で持ち、開始と終了の行を分ける（`GRS JSON` 2.0.0）
+# CR-943 —— スロープを夜も休日も含めた分で持ち、開始と終了の行を分ける（`GRS JSON` 2.0.0）
 
 > 状態: ⭐ **仕様とコードを、同じ PR の別のコミットで当てた。** 1 本目が仕様、2 本目が確かめの指摘（12 節）を入れた仕様、3 本目がコードと試験である。  
 > ⛔ **仕様とコードは同じ束で develop へ入れる。** 仕様のコミットだけの木は、型検査が赤になる。  
 > —— 2026-12-28、Projects の Designer のスレッド「スロープを分で指定できるようにする」。  
 > 枝: `claude/project-thread-t78nds`。`origin/integ/batch-10` の頭 `0e043c7a` から切った。  
 > 当てる裁定: JDG-4929（BGQA128 の問 4、「分にしよう」。スキーマと API の文言の確かめ、日付だけの表示と時刻の表示の見方、開始と終了の行を分けることも同じ答え）。本 CR の範囲だけで、`JDG-23`（スロープは日で持つ）と `JDG-3807`（キーの名）に代わる。  
+> ほかに当てる裁定: JDG-4931（開始と終了で行を分ける）、JDG-4935（欄 1 つ、`1d 3h 30m` の形）、JDG-4936（スロープの `1d` は 24 時間）、JDG-4937（日付だけの表示の端数）、JDG-4938（キーの名）。  
 > 欄の見せ方はオーナーが 2026-12-28 に賛成した（「スロープの指定方法は賛成。欄を分けて、開始と終了で行を分けよう」）。  
 > 材料: `/mnt/project-files/b-slope-minutes/estimate-and-design.md`（見積りと設計の案）、`/mnt/project-files/b-slope-minutes/shots/`（絵）。  
 > 新しい ID: `CR-943`、`IMPS-2118`〜`IMPS-2122`、`TX-13`、`PR-57`、`RS-116`、`SCN-190`〜`SCN-200`。`CR-943` は、2026-12-28 に、木（`git grep -c "CR-943" origin/integ/batch-10 origin/develop`）と PR（`gh api -X GET search/issues -f q='repo:goodrelax/gr-scheduler is:pr CR-943'`）のどちらでも 0 件だった。  
 > 外に出る文の前後: `docs/review/cr-943-wording-table.md`（英語と日本語）。  
-> 残る問い: 2（キーの名に時計の分の印を付けるか、英語の単位の字。どちらもオーナーに問うている）。
+> 残る問い: 0。1d を 1440 分と数えること（BGQA130 の問 1 の b）、日付だけの表示の見せ方（同じ GQA の問 3 の a）、綴り（BGQA129 の問 3）、キーの名は、オーナーが答えた。
 
 ---
 
@@ -32,17 +33,17 @@
 
 出たこと（R1b、食い違い）:
 
-- 上限（`FD-6`・`IV-12`）は日付の差で数え、同じ日に始まり終わるタスクは `0` だけを持てた。分では、開始から終了までの時計の分で数えるので、同じ日のタスクも持てる。前の文書の値は、この数え方で足りなくなることがある（例: 08:00 に始まり 3 日後の 07:00 に終わるタスクで、日付の差は 3 日、時計の分は 4260 分 ＝ 2 日 23 時間）。変換で短くして注を出す（`IMPS-2121`、変換の仕様の `JCR-33`）。
+- 上限（`FD-6`・`IV-12`）は日付の差で数え、同じ日に始まり終わるタスクは `0` だけを持てた。分では、開始から終了までの夜も休日も含めた分で数えるので、同じ日のタスクも持てる。前の文書の値は、この数え方で足りなくなることがある（例: 08:00 に始まり 3 日後の 07:00 に終わるタスクで、日付の差は 3 日、夜も休日も含めた分は 4260 分 ＝ 2 日 23 時間）。変換で短くして注を出す（`IMPS-2121`、変換の仕様の `JCR-33`）。
 - MSPDI の枠の見出し（`Alias`）は、値の単位を言う唯一の印である。古い見出し `startSlopeCalendarDays` の値は日なので、分として読むと 1440 分の 1 になる。古い見出しの枠は、値を 1440 倍して読む（`EX-6`、12 節の 7）。
 
-出たこと（OKPN・OMPV）: `AT-40`・`AT-41` は、名（Minutes）と値（時計の分の整数）が 1 つに決まる。`0`（平らな端）と `null`（既定の端）は前と同じ 2 つの意味で、説明に書いた。反する値は無い。
+出たこと（OKPN・OMPV）: `AT-40`・`AT-41` は、名（ElapsedMinutes）と値（夜も休日も含めた分の整数）が 1 つに決まる。`0`（平らな端）と `null`（既定の端）は前と同じ 2 つの意味で、説明に書いた。反する値は無い。
 
 出たこと（規則 07 の文の決まり）: 足した英文は代名詞を使わない。足した日本語の文は主語と動詞を持つ。
 
 ### ③ 持ち主に**問わずに決めた**こと（**覆してよい**）
 
-1. ⭐ **キーの名は `startSlopeMinutes`・`finishSlopeMinutes`。** 値を分に替えるので、名の `CalendarDays` は残せない。`minutesPerDay`・`plannedMinutes` と同じ語尾で、見積りと設計の案でオーナーに見せた。
-2. ⭐ **1 日は 1440 分（時計の分）。** `Project.minutesPerDay`（稼働の分）で換えない。前の「暦日」と同じ数え方で、変換は 1440 倍だけで済む。
+1. ⭐ **キーの名は `startSlopeElapsedMinutes`・`finishSlopeElapsedMinutes`。** オーナーが選んだ（JDG-4938、2026-12-28、「a だな。 そもそもClockが何のことかぴんと来なかったが、」）。MSPDI の `ed`（elapsed days）と同じ語で、夜も休日も含むと名で分かる。`GRS JSON` のほかの `…Minutes` は稼働の分である。
+2. ⭐ **1 日は 1440 分で、夜も休日も含めて数える。** オーナーが答えた（JDG-4936、BGQA130 の問 1 の b）。実績期間の `1d` は 1 稼働日で長さが違うので、違いをツールチップ（`slopeDayHint`）と、スキーマ・Agent API の説明に書く。
 3. ⭐ **`GRS JSON` は `2.0.0`、`Agent API` は `4.0.0` で、古い相手は断る（`refuse`）。** キーの名と値の単位が変わり、前の読み手が読めない。`1.x` の文書は変換のページで直す。
 4. ⭐ **1440 分は、時刻を表示しても隠しても、日の列 1 つの幅で描く**（`IMPS-2118`）。
 5. ⭐ **時刻を隠していて端数のある長さは、`1d 12h` と見せる**（`IMPS-2120`）。オーナーが答えた（BGQA130 の問 3 の a）。
@@ -111,8 +112,8 @@
 
 | 前 | 後 | 種類 |
 | --- | --- | --- |
-| `Task.grs.startSlopeCalendarDays` | `startSlopeMinutes` | `GRS JSON`・`Agent API`・MSPDI の `Alias` |
-| `Task.grs.finishSlopeCalendarDays` | `finishSlopeMinutes` | 同じ |
+| `Task.grs.startSlopeCalendarDays` | `startSlopeElapsedMinutes` | `GRS JSON`・`Agent API`・MSPDI の `Alias` |
+| `Task.grs.finishSlopeCalendarDays` | `finishSlopeElapsedMinutes` | 同じ |
 | 開始/終了のスロープ（日）・Start/Finish Slope (Days) | 開始スロープ・Start Slope と 終了スロープ・Finish Slope | 画面の行の名 |
 | `taskStartFinishSlopeDaysField` | `taskStartSlopeField`・`taskFinishSlopeField` | 用語集のキー |
 
@@ -126,7 +127,7 @@
 | --- | --- | --- | --- |
 | C-1 | スロープを描く | `schedule-layout.ts:369`〜`392`（`slopeRoomOf`・`clampedSlope`・`placedSlopeOf`） | 1440 分 ＝ 日の列 1 つの幅（`IMPS-2118`）。形の下限（`FD-6a`・`FD-6b`）はそのまま |
 | C-2 | 掴み点を離す | `item-grab.ts:825`（`slopeEndWrite`）・`:845`（`clampedSlopeDays`） | 端からの分を表 T-378 の単位へ寄せ、`0` と上限の間に止める。止まった値は寄せ直さない。押した位置と離した位置が同じなら書かない（端数を消さない、`IMPS-1588`） |
-| C-3 | 上限と断り | `task-appearance.ts:20`〜`44`（`slopeSpanOf`・`slopeRefusals`） | `start` の瞬間から `finish` の瞬間までの時計の分で数える。断りの文は言葉の表の 45・46 行 |
+| C-3 | 上限と断り | `task-appearance.ts:20`〜`44`（`slopeSpanOf`・`slopeRefusals`） | `start` の瞬間から `finish` の瞬間までの夜も休日も含めた分で数える。断りの文は言葉の表の 45・46 行 |
 | C-4 | 不変条件 | `schedule-invariants.ts:695`〜`722` | 同じ。文は言葉の表の 47・48 行 |
 | C-5 | 欄の確定 | `field-commit.ts:319`〜`375` | 実績の長さの欄の読み手（`typedLengthOf`）で欄の字を読む（`IMPS-2119`）。空は `null`、読めない字と負の長さは書かない、変わらなければ書かない |
 | C-6 | 欄の並びと単位 | `properties-panel.ts:226`・`:1059`、`color-fields.ts:199`（`UNIT_PART_OF_COLUMN`）・`:210`（`withFieldWords`）、`task-fields.ts` | `PR-14` と `PR-57` の 2 行。行ごとに文字の欄 1 つ（`IMPS-2119`・`IMPS-2120`）。綴りは `lengthTextOf`（`TX-10`）。時刻を隠していて日の倍数なら、整数と単位の語 `daysUnit` |
@@ -167,8 +168,8 @@
 
 前後の全文は `docs/review/cr-943-wording-table.md`（スキーマ・`Agent API`・MCP・画面・用語集・プロンプト・案内・MSPDI・変換のページと README・コードの断りの案）。リリースノートの下書きは木に無いので、替える文も無い。次のリリースノートに要る文の案:
 
-- 日本語:「スロープの長さを分で指定できるようになりました。GRS JSON のバージョンは 2.0.0 です。GRS JSON 1.x のファイルは、変換ページで変換してから開いてください。」
-- 英語: "You can now set the length of a slope to the minute. The GRS JSON version is 2.0.0. Convert a GRS JSON 1.x file on the converter page before you open the file in GRS."
+- 日本語:「スロープの長さを分で指定できるようになりました。GRS JSON のバージョンは 2.0.0 です。1 日の幅（dayWidthPx）の上限も 900 から 1440 に広がりました。GRS JSON 1.x のファイルは、変換ページで変換してから開いてください。」
+- 英語: "You can now set the length of a slope to the minute. The GRS JSON version is 2.0.0. The largest day width (dayWidthPx) also grew from 900 to 1440. Convert a GRS JSON 1.x file on the converter page before you open the file in GRS."
 
 ---
 
@@ -219,7 +220,10 @@
 ## 11. 知っている限り
 
 - 前の `GRS` が日で書いた MSPDI のタスクの `start` か `finish` が時差か小数秒を持つとき、`GRS` はスロープを短くしない（`EX-6`）。前の `GRS` は時差も小数秒も書かないので、手で直したファイルだけが当たる。
-- `GRS JSON` の `2.0.0` には、本 CR のほかの変更（表示幅の上限 `S-579` など）も入り得る。`2.0.0` の中身を「スロープだけ」と書かない。
+- ⭐ `GRS JSON` の `2.0.0` に入る変更の一覧。`2.0.0` の中身を「スロープだけ」と書かない。
+  1. `startSlopeCalendarDays`・`finishSlopeCalendarDays`（日）を、`startSlopeElapsedMinutes`・`finishSlopeElapsedMinutes`（夜も休日も含めた分）に替えた（本 CR、JDG-4929・JDG-4936・JDG-4938）。
+  2. `documentSettings` の `dayWidthPx` の上限を 900 から 1440 に広げる（JDG-4933）。直しは PR 295 のコミット `3efde5ae` が持つ。広げるだけなので、前の文書の読み方は変わらず、台帳 `grs-json-changes.json` に行は要らない。
+  - ⚠️ 1 と 2 が 1 つの木に入ると、`dfc-2950-…` の試験の `2.0.0` の指紋が変わる。`2.0.0` は公開前なので、行を足さずに `2.0.0` の行の指紋を測り直す。
 
 ---
 
@@ -230,15 +234,15 @@
 | 1 | ダウンロードのページが `1.0.0` への変換を案内する | `docs/download/index.html`（2 文） |
 | 2 | デモの見本と試験の見本が 1.x のまま | 5 節の C-12 |
 | 3 | `IMPS-2119` と `IMPS-2120`、`IMPS-2121` と `JCR-33` の食い違い | `IMPS-2119` に例外を書き、時差か小数秒の付いた日時では短くせず、比べなかったことを注に出すと 2 つにそろえた |
-| 4 | キーの名に時計の分の印が無い | ❓ オーナーに問うている。答えまで `startSlopeMinutes`・`finishSlopeMinutes` のまま |
+| 4 | キーの名だけでは、稼働の分と見分けられない | `startSlopeElapsedMinutes`・`finishSlopeElapsedMinutes` に替えた（オーナーの答え） |
 | 5 | 1 日のタスクに 1 日と打つと、理由が見えないまま断る | 断ったまま、入る上限を告げる（⭐`IMPS-2122`、`SCN-198`）。調整役が確かめの席の推しを採った。オーナーの裁定ではない |
-| 6 | 1 日の長さが同じパネルで 2 つ | ツールチップ「1 日は 24 時間です」（`TX-13`）。英語の単位の字は ❓ オーナーに問うている |
+| 6 | 1 日の長さが同じパネルで 2 つ | ツールチップ「スロープの 1d は 24 時間です。実績期間の 1d は 1 稼働日です」（`TX-13`）。綴りの字は `d`・`h`・`m`（BGQA129 の問 3） |
 | 7 | 前の β の MSPDI のスロープが、告げずに落ちる | 1440 倍して読む（`EX-6`・`FD-7`・⭐`RS-116`・`SCN-200`）。調整役が確かめの席の推しを採った。オーナーの裁定ではない |
 | 8 | 終了を早めると断られることが、場面にもスキーマにも無い | `SCN-196`、`AT-40`・`AT-41` の説明 |
 | 9 | 上限が予定の長さだと書いていない | `AT-40`・`AT-41` の説明 |
 | 10 | 利用者は自分のファイルの版を知らない | `JCW-4` と README |
 | 11 | 足りない場面 | `SCN-191` に日時、`SCN-196`〜`SCN-200` |
-| 12 | 「時計の分」は造語に読める | 外に出る日本語を「分（1 日は 1440 分）」にした。仕様書の中では、稼働の分と区別する語として残す |
+| 12 | 分の数え方を言う語が造語に読める | 「夜も休日も含めた分（1 日は 1440 分）」、英語は elapsed minutes にした。仕様書の中も同じ語にそろえた |
 | 13 | 変換の注が受け身 | `JCR-33` |
 | 14 | 期間が負のとき | `JCR-33`・`IMPS-2121` に下限 0 |
 | 15 | α の段が先に日で短くする | 5 節の C-10、`MAPPING.md` |

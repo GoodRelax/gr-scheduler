@@ -364,9 +364,9 @@
     },
     {
      "id": "P-21",
-     "name": "`startSlopeMinutes` / `finishSlopeMinutes`",
+     "name": "`startSlopeElapsedMinutes` / `finishSlopeElapsedMinutes`",
      "japanese": {
-      "ja": "開始のスロープ（分） / 終了のスロープ（分）"
+      "ja": "開始のスロープ（夜も休日も含めた分） / 終了のスロープ（夜も休日も含めた分）"
      }
     },
     {

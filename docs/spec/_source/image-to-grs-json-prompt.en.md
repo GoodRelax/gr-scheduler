@@ -58,11 +58,11 @@ You are an expert at reading and converting schedules. Read the attached schedul
    - Leave out resume, resumeValid, deadline, notes and calendarUid.
    - For a dependency (an arrow joining two tasks), add {"predecessorUid": uid of the earlier task, "type": 1, "linkLag": 0, "lagFormat": 7} to the later task's predecessorLinks. type is 0 = finish to finish, 1 = finish to start, 2 = start to finish, 3 = start to start. linkLag is in tenths of a minute whatever lagFormat says (lagFormat 7 only says it is shown in days). A day is project.minutesPerDay minutes, {{S-128}} when it is absent: no lag is 0, and a lag of 2 days is 2 × the minutes of a day × 10 (2 × {{S-128}} × 10 when project.minutesPerDay is absent). A task with no arrow into it has no predecessorLinks.
    - Every task has grs, which holds the task's task group (step 7), its style (step 8) and its slopes (step 6).
-6. Slanted ends, and gradients that fade out (grs.startSlopeMinutes / grs.finishSlopeMinutes)
+6. Slanted ends, and gradients that fade out (grs.startSlopeElapsedMinutes / grs.finishSlopeElapsedMinutes)
    - A slope in GRS slants the end of a planned bar (it marks dates that are not yet firm). Start side only gives a trapezoid with a slanted left edge, finish side only a trapezoid with a slanted right edge, both a parallelogram.
-   - When an end of a bar in the original is slanted, tapered, or its color fades out through a gradient into the background or transparency, put the horizontal length of that part in clock minutes into grs.startSlopeMinutes for the start side and grs.finishSlopeMinutes for the finish side. 1 day is 1440 minutes, nights, weekends and holidays included (5 days are 7200). Leave out the key of a side without a slant.
+   - When an end of a bar in the original is slanted, tapered, or its color fades out through a gradient into the background or transparency, put the horizontal length of that part in elapsed minutes into grs.startSlopeElapsedMinutes for the start side and grs.finishSlopeElapsedMinutes for the finish side. 1 day is 1440 minutes, nights, weekends and holidays included (5 days are 7200). Leave out the key of a side without a slant.
    - Only tasks whose grs.style.taskShape is "rectangle" or "chevron" may have slopes. Arrows, dumbbells and milestones never do.
-   - The two slopes are integers of 0 or more, and together do not exceed the clock minutes from start to finish (at most 3420 for a task from 2026-12-07T08:00:00 to 2026-12-09T17:00:00). A task with a slope has a finish. GRS refuses to open a document that breaks this.
+   - The two slopes are integers of 0 or more, and together do not exceed the elapsed minutes from start to finish (at most 3420 for a task from 2026-12-07T08:00:00 to 2026-12-09T17:00:00). A task with a slope has a finish. GRS refuses to open a document that breaks this.
    - Actual bars have no slopes. Do not read slants or fading on actuals.
 7. Which task group holds each task (grs.taskGroupId)
    - Every task names exactly one task group in grs.taskGroupId. Write no lane within the task group (GRS stacks a task group's tasks itself). Choose the task group in which the original draws the bar (including the child task groups made in step 4).
@@ -104,7 +104,7 @@ You are an expert at reading and converting schedules. Read the attached schedul
    - Every predecessorUid, grs.taskGroupId, parentTaskUid, parentTaskGroupId and assignments' taskUid / resourceUid exists
    - Every task group has a name
    - No task has finish before start. Milestones have the same start and finish, and a milestoneShape, never a taskShape
-   - Tasks with slopes are rectangle or chevron, have a finish, and the two slopes together do not exceed the clock minutes from start to finish
+   - Tasks with slopes are rectangle or chevron, have a finish, and the two slopes together do not exceed the elapsed minutes from start to finish
    - Items that sat in one horizontal line at the same height (even with different shapes) are in one task group that holds only them (except a heading task group that holds nothing but that line). Child task group names are at most 3 words in English and 2 words in Japanese. Task group depth is 3 or less
    - Colors use only the forms the color mode allows, and no style leaves out both fill and stroke
    - No key the schema does not list was added, and no null or [] was written

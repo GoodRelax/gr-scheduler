@@ -7144,14 +7144,14 @@
    ]
   },
   {
-   "key": "startSlopeMinutes",
+   "key": "startSlopeElapsedMinutes",
    "label": {
-    "en": "startSlopeMinutes",
-    "ja": "startSlopeMinutes"
+    "en": "startSlopeElapsedMinutes",
+    "ja": "startSlopeElapsedMinutes"
    },
    "definition": {
-    "en": "The Start Slope in clock minutes (1 day is 1440): GRS slants the start edge of the Plan Bar inward, from start toward finish, to mark a start that is not firm, without changing the schedule.",
-    "ja": "開始のスロープ（分。1 日は 1440 分）。GRS は予定バーの開始の端を内側へ（開始から終了の向きへ）斜めにして、確定していない開始を示す。GRS はスケジュールを変えない。"
+    "en": "The Start Slope in elapsed minutes (1 day is 1440): GRS slants the start edge of the Plan Bar inward, from start toward finish, to mark a start that is not firm, without changing the schedule.",
+    "ja": "開始のスロープ（夜も休日も含めた分。1 日は 1440 分）。GRS は予定バーの開始の端を内側へ（開始から終了の向きへ）斜めにして、確定していない開始を示す。GRS はスケジュールを変えない。"
    },
    "renames": [
     {
@@ -7169,11 +7169,12 @@
      "from": "startSlopeCalendarDays",
      "version": "GRS JSON 2.0.0",
      "reason": {
-      "en": "The owner ruled that a slope is held in minutes, and the name says the unit (CR-943).",
-      "ja": "スロープの長さを分で持つと持ち主が裁定し、名が単位を言う（CR-943）。"
+      "en": "The owner ruled that a slope is held in elapsed minutes, nights and holidays included, and chose the word elapsed for the name (CR-943).",
+      "ja": "スロープの長さを、夜も休日も含めた分で持つと持ち主が裁定し、名の語に elapsed を選んだ（CR-943）。"
      },
      "basis": [
-      "JDG-4929"
+      "JDG-4929",
+      "JDG-4938"
      ]
     }
    ],
@@ -7181,7 +7182,9 @@
    "checkedBasis": [
     "JDG-3781",
     "JDG-3807",
-    "JDG-4929"
+    "JDG-4929",
+    "JDG-4936",
+    "JDG-4938"
    ],
    "xSpecTableRowId": "P-21",
    "xSince": "2026-11-01T00:00:00Z",
@@ -7193,14 +7196,14 @@
    ]
   },
   {
-   "key": "finishSlopeMinutes",
+   "key": "finishSlopeElapsedMinutes",
    "label": {
-    "en": "finishSlopeMinutes",
-    "ja": "finishSlopeMinutes"
+    "en": "finishSlopeElapsedMinutes",
+    "ja": "finishSlopeElapsedMinutes"
    },
    "definition": {
-    "en": "The Finish Slope in clock minutes (1 day is 1440): GRS slants the finish edge of the Plan Bar inward, from finish toward start, to mark a finish that is not firm, without changing the schedule.",
-    "ja": "終了のスロープ（分。1 日は 1440 分）。GRS は予定バーの終了の端を内側へ（終了から開始の向きへ）斜めにして、確定していない終了を示す。GRS はスケジュールを変えない。"
+    "en": "The Finish Slope in elapsed minutes (1 day is 1440): GRS slants the finish edge of the Plan Bar inward, from finish toward start, to mark a finish that is not firm, without changing the schedule.",
+    "ja": "終了のスロープ（夜も休日も含めた分。1 日は 1440 分）。GRS は予定バーの終了の端を内側へ（終了から開始の向きへ）斜めにして、確定していない終了を示す。GRS はスケジュールを変えない。"
    },
    "renames": [
     {
@@ -7218,11 +7221,12 @@
      "from": "finishSlopeCalendarDays",
      "version": "GRS JSON 2.0.0",
      "reason": {
-      "en": "The owner ruled that a slope is held in minutes, and the name says the unit (CR-943).",
-      "ja": "スロープの長さを分で持つと持ち主が裁定し、名が単位を言う（CR-943）。"
+      "en": "The owner ruled that a slope is held in elapsed minutes, nights and holidays included, and chose the word elapsed for the name (CR-943).",
+      "ja": "スロープの長さを、夜も休日も含めた分で持つと持ち主が裁定し、名の語に elapsed を選んだ（CR-943）。"
      },
      "basis": [
-      "JDG-4929"
+      "JDG-4929",
+      "JDG-4938"
      ]
     }
    ],
@@ -7230,7 +7234,9 @@
    "checkedBasis": [
     "JDG-3781",
     "JDG-3807",
-    "JDG-4929"
+    "JDG-4929",
+    "JDG-4936",
+    "JDG-4938"
    ],
    "xSpecTableRowId": "P-21",
    "xSince": "2026-11-01T00:00:00Z",
@@ -14916,7 +14922,7 @@
     "spec"
    ],
    "xTags": [
-    "startSlopeMinutes"
+    "startSlopeElapsedMinutes"
    ]
   },
   {
@@ -22090,7 +22096,9 @@
     "JDG-3913",
     "JDG-3916",
     "JDG-4929",
-    "JDG-4931"
+    "JDG-4931",
+    "JDG-4935",
+    "JDG-4937"
    ],
    "xSpecTableRowId": "PR-14",
    "xUses": [
@@ -22098,7 +22106,7 @@
     "spec"
    ],
    "xTags": [
-    "startSlopeMinutes"
+    "startSlopeElapsedMinutes"
    ]
   },
   {
@@ -22183,7 +22191,9 @@
     "JDG-3913",
     "JDG-3916",
     "JDG-4929",
-    "JDG-4931"
+    "JDG-4931",
+    "JDG-4935",
+    "JDG-4937"
    ],
    "xSpecTableRowId": "PR-57",
    "xUses": [
@@ -22191,7 +22201,7 @@
     "spec"
    ],
    "xTags": [
-    "finishSlopeMinutes"
+    "finishSlopeElapsedMinutes"
    ]
   },
   {
@@ -34550,8 +34560,8 @@
     "ja": "slopeWithoutFinish"
    },
    "definition": {
-    "en": "A task has a slope (startSlopeMinutes or finishSlopeMinutes) but no finish.",
-    "ja": "タスクがスロープ（startSlopeMinutes か finishSlopeMinutes）を持つのに、終了を持たない。"
+    "en": "A task has a slope (startSlopeElapsedMinutes or finishSlopeElapsedMinutes) but no finish.",
+    "ja": "タスクがスロープ（startSlopeElapsedMinutes か finishSlopeElapsedMinutes）を持つのに、終了を持たない。"
    },
    "renames": [
     {
@@ -34588,8 +34598,8 @@
     "ja": "slopeLongerThanTask"
    },
    "definition": {
-    "en": "The slopes (startSlopeMinutes plus finishSlopeMinutes) are longer than the clock minutes from the start to the finish of the task.",
-    "ja": "スロープ（startSlopeMinutes と finishSlopeMinutes の和）が、タスクの開始から終了までの分（1 日は 1440 分）より長い。"
+    "en": "The slopes (startSlopeElapsedMinutes plus finishSlopeElapsedMinutes) are longer than the elapsed minutes from the start to the finish of the task.",
+    "ja": "スロープ（startSlopeElapsedMinutes と finishSlopeElapsedMinutes の和）が、タスクの開始から終了までの、夜も休日も含めた分（1 日は 1440 分）より長い。"
    },
    "renames": [
     {
