@@ -21,22 +21,13 @@ import {
   OPEN_CHOOSER_ROW,
   WORKING_TIMES_UNLIKE_DAY_REASON,
   discardQuestionOf,
-  isChangingDocumentIn,
-  isEditingFieldIn,
-  isQuestionAskedIn,
   noWorkingWeekdayReason,
   notificationCountsOfImportRefusals,
   type NotificationReason,
   type SessionEvent,
 } from '../../use-case/advance-screen-session/advance-screen-session'
-import { isSameValue, listsOf, settingsOf, withTaskSubtreesDropped } from '../../use-case/edit-document/edit-document'
-import {
-  changedViewValuesOf,
-  isSameApartFromViewValues,
-  isUnsavedEditsDiscardAgreed,
-  type ChangedViewValues,
-  type DocumentCommand,
-} from '../../use-case/apply-document-change/apply-document-change'
+import { listsOf, settingsOf, withTaskSubtreesDropped } from '../../use-case/edit-document/edit-document'
+import { changedViewValuesOf } from '../../use-case/apply-document-change/apply-document-change'
 import { taskUidsWithAnUnusableDate } from '../../use-case/import-from-wbs-master/import-from-wbs-master'
 import {
   annotationIdsDroppedByMerge,
@@ -71,7 +62,6 @@ import {
   type OffsetDateValueTold,
 } from '../../adapter/screen-renderer/screen-renderer'
 import type { FrameValues, HandedImport, MergeChoices, ReopenApplied, ReopenPermission } from './frame-loop'
-import { storedNamesAPlace } from '../../adapter/input-command-translator/input-command-translator'
 import { EDITED_BY_SCREEN, HISTORY_LIMITS } from './document-write-gate'
 import { readInstantOfWrite, readSystemStandardTimeZone } from './clock-readers'
 import { mergeCandidateLineOf } from './outcome-notifications-and-questions'
@@ -84,11 +74,21 @@ import {
   OPEN_ROUTE_FROM_CHOOSER,
   OPEN_ROUTE_REOPEN,
   OPENED_FILE_KNOWN,
+  FILE_OPERATION_RUNNING_MESSAGE,
+  NO_OPENED_FILE_MESSAGE,
+  NOT_WHOLE_MESSAGE,
+  REOPEN_BROKE_MESSAGE,
   UNLISTED_REASON,
+  heldBackNotificationsOf,
+  keepViewValues,
+  refusalBeforeReplacing,
+  refusalOfDecoding,
+  reopenRefused,
   tellUnlisted,
   type DocumentFileFlow,
   type DocumentFileFlowHands,
   type IncomingFile,
+  type ReopenRefusal,
 } from './document-file-flow'
 
 export interface OpenedReading {
@@ -290,10 +290,16 @@ function incomingFileOf(readIn: ReadInFile, incoming: Document): IncomingFile {
   return { fileName: readIn.fileName, byteLength: readIn.byteLength, documentTitle: incoming.scheduleData.project?.title ?? null }
 }
 
+// Spec: QN-5, OP-4
+/** @purity semi-pure-mutable */
+function heldDiscardQuestionOf(hands: Pick<DocumentFileFlowHands, 'readHeld'>): ReturnType<typeof discardQuestionOf> {
+  return discardQuestionOf(hands.readHeld().document.scheduleData.project?.title ?? null)
+}
+
 /** @purity non-pure */
 export function answerOpenChoice(hands: DocumentFileFlowHands, openChoice: OpenChoice, frame: FrameValues | null): void {
   hands.sendToSession({ type: 'flowSurfaceAnswered', surfaceName: OPEN_CHOOSER_ROW }, frame)
-  hands.sendToSession({ type: 'openChoiceAnswered', openChoice, question: discardQuestionOf(hands.readHeld().document.scheduleData.project?.title ?? null) }, frame)
+  hands.sendToSession({ type: 'openChoiceAnswered', openChoice, question: heldDiscardQuestionOf(hands) }, frame)
 }
 
 // Why: RS-114 lists the exception days of a replace only, so they ride with the reading of the file.
@@ -422,15 +428,14 @@ export async function openDocumentIntoHold(
     if (opening.ignoredFileCount > 0) return refusedWith(hands, SEVERAL_FILES_DROPPED_REASON)
     const file = opening.file
 
-    const reading = formatFromFile(file.fileName, file.text)
+    const reading = fileReadingOf(file, current)
     if (!reading.ok) {
       hands.raiseNotification(NOTIFICATION_REASON_OF_FORMAT_MISMATCH[reading.mismatch], null)
       return false
     }
-    const zoned = reading.format === 'mspdi' ? withSystemTimeZone(current) : current
-    const decoded = await brokenSpotsLeftOut(hands, flow, acceptedIntake(hands, flow, decodedDocument(reading.format, file.text, zoned, OPENED_FILE_KNOWN)))
+    const decoded = await brokenSpotsLeftOut(hands, flow, acceptedIntake(hands, flow, reading.decoded))
     if (decoded === null) return false
-    handedIn = { format: importedFormatOf(reading.format), byteLength: file.byteLength, fileName: file.fileName }
+    handedIn = reading.readIn
     incoming = stampedAsRead(decoded.document, reading.format, readInstantOfWrite(), current)
     tellDecodedIntake(hands, decoded)
     newer = applyingReadingOf(decoded)
@@ -566,6 +571,17 @@ export async function reopenDocumentIntoHold(
 function withSystemTimeZone(document: Document): Document {
   const utcOffset = utcOffsetOfKey(readSystemStandardTimeZone()) ?? document.scheduleData.scheduleDataTimeZone.utcOffset
   return { ...document, scheduleData: { ...document.scheduleData, scheduleDataTimeZone: { utcOffset } } }
+}
+
+// Spec: OP-12, IMPS-764
+// Why: the format judged, the text decoded in the zone it is read in, and the file as read in -- for every road that reads a file.
+/** @purity semi-pure-mutable */
+function fileReadingOf(file: { readonly fileName: string; readonly text: string; readonly byteLength: number }, current: Document) {
+  const reading = formatFromFile(file.fileName, file.text)
+  if (!reading.ok) return reading
+  const zoned = reading.format === 'mspdi' ? withSystemTimeZone(current) : current
+  const readIn = { format: importedFormatOf(reading.format), byteLength: file.byteLength, fileName: file.fileName }
+  return { ok: true as const, format: reading.format, decoded: decodedDocument(reading.format, file.text, zoned, OPENED_FILE_KNOWN), readIn }
 }
 
 // Spec: AT-172, IMPS-1067, WS-1
@@ -872,86 +888,12 @@ export function asOpenedForTheCheck(incoming: Document): Document {
   return convertedAsOpened(incoming).document
 }
 
-// Spec: OP-22
-// Why: the document of the last unsavedEditsExist refusal (OP-22); its stamp is the one the refusal handed out.
-/** @purity non-pure */
-export function unsavedEditsRefusalHoldOf() {
-  let refused: Document | null = null
-  return {
-    /** @purity semi-pure-mutable */
-    readUnsavedEditsRefusal: (): Document | null => refused,
-    /** @purity non-pure */
-    noteUnsavedEditsRefusal: (document: Document): void => void (refused = document),
-  }
-}
-
-type ReopenRefusal = Extract<ReopenApplied, { readonly isReplaced: false }>
-
-type ReopenReason = ReopenRefusal['reason']
-
 type ReopenFlow = OpeningFlow & Pick<DocumentFileFlow, 'readUnsavedEditsRefusal' | 'noteUnsavedEditsRefusal'>
 
 export interface ReopenRoad {
   readonly hands: DocumentFileFlowHands
   readonly flow: ReopenFlow
   readonly readSavedDocument: () => Document
-}
-
-const NO_OPENED_FILE_MESSAGE = 'the page holds no file the person opened; call requestOpenFile'
-const FILE_OPERATION_RUNNING_MESSAGE = 'another open or save is running on the page; try again shortly'
-const PERSON_BUSY_MESSAGE = 'the person is busy on the page; try again shortly'
-const UNSAVED_EDITS_MESSAGE =
-  'the page holds unsaved edits; ask the person whether to discard them, then call again with canDiscardUnsavedEdits true and the stamp of this refusal'
-const REOPEN_BROKE_MESSAGE = 'GRS did not reopen the file: the reopen broke partway for an unexpected reason, and the reopen changed nothing'
-const NOT_WHOLE_MESSAGE = 'GRS could not read the whole file: the file is missing, empty, written partway or broken'
-
-// Spec: OP-22
-/** @purity pure */
-function reopenRefused(reason: ReopenReason, what: string, refusals?: ReopenRefusal['refusals']): ReopenRefusal {
-  return refusals === undefined ? { isReplaced: false, reason, what } : { isReplaced: false, reason, what, refusals }
-}
-
-// Spec: OP-22, AG-9
-/** @purity pure */
-function busyReasonOf(session: ReturnType<DocumentFileFlowHands['readSession']>): ReopenReason | null {
-  if (isChangingDocumentIn(session)) return 'dragInProgress'
-  if (isEditingFieldIn(session)) return 'inPlaceEditInProgress'
-  return isQuestionAskedIn(session) ? 'questionInProgress' : null
-}
-
-// Spec: OP-22, OP-23, FR-100, IMPS-979
-// Why: asked before the read and again just before the replace (OP-22), for the person may start editing while the file is read.
-/** @purity non-pure */
-function refusalBeforeReplacing(road: ReopenRoad, permission: ReopenPermission): ReopenRefusal | null {
-  const busy = busyReasonOf(road.hands.readSession())
-  if (busy !== null) return reopenRefused(busy, PERSON_BUSY_MESSAGE)
-  const held = road.hands.readHeld().document
-  if (isSameApartFromViewValues(held, road.readSavedDocument())) return null
-  const refused = road.flow.readUnsavedEditsRefusal()
-  if (permission.canDiscardUnsavedEdits && isUnsavedEditsDiscardAgreed(held, refused, permission.expectedStamp)) return null
-  road.flow.noteUnsavedEditsRefusal(held)
-  return reopenRefused('unsavedEditsExist', UNSAVED_EDITS_MESSAGE)
-}
-
-// Spec: OP-22
-const REOPEN_REASON_OF_INTAKE_REFUSAL: Readonly<Record<RefusedIntake['refusal'], ReopenReason>> = {
-  'RS-25': 'schemaViolation',
-  'RS-64': 'grsJsonVersionTooNew',
-  'RS-91': 'grsJsonVersionTooOld',
-  'RS-67': 'openedFileUnreadable',
-  'RS-96': 'schemaViolation',
-  'RS-109': 'documentInvalid',
-}
-
-// Spec: OP-22, FR-382, MR-4
-// Why: no FR-382 question and no notification: the person answers broken spots on a Ctrl+R of their own (OP-22).
-/** @purity pure */
-function refusalOfDecoding(decoded: DecodedIntake | RefusedIntake | UnreadableMspdi | BrokenIntake): ReopenRefusal | null {
-  if ('unlistedFaultCount' in decoded || 'repaired' in decoded) return reopenRefused('openedFileUnreadable', NOT_WHOLE_MESSAGE)
-  if (!('refusal' in decoded)) return null
-  if (decoded.isNotParsed === true) return reopenRefused('openedFileUnreadable', NOT_WHOLE_MESSAGE)
-  const reason = REOPEN_REASON_OF_INTAKE_REFUSAL[decoded.refusal]
-  return reopenRefused(reason, `GRS did not reopen the file: the file was refused as ${reason}`)
 }
 
 interface ReadForReopen {
@@ -967,55 +909,17 @@ async function readForReopen(hands: DocumentFileFlowHands, store: FileStore): Pr
   if (!opening.ok) return reopenRefused(opening.fault.reason === 'canceled' ? 'noOpenedFile' : 'openedFileUnreadable', NOT_WHOLE_MESSAGE)
   const file = opening.file
   const current = hands.readHeld().document
-  const reading = formatFromFile(file.fileName, file.text)
+  const reading = fileReadingOf(file, current)
   if (!reading.ok) return reopenRefused('openedFileUnreadable', NOT_WHOLE_MESSAGE)
-  const zoned = reading.format === 'mspdi' ? withSystemTimeZone(current) : current
-  const decoded = decodedDocument(reading.format, file.text, zoned, OPENED_FILE_KNOWN)
-  const refused = refusalOfDecoding(decoded)
+  const refused = refusalOfDecoding(reading.decoded)
   if (refused !== null) return refused
-  const intake = decoded as DecodedIntake
-  const readIn = { format: importedFormatOf(reading.format), byteLength: file.byteLength, fileName: file.fileName }
+  const intake = reading.decoded as DecodedIntake
+  const readIn = reading.readIn
   const incoming = stampedAsRead(intake.document, reading.format, readInstantOfWrite(), current)
   const checked = validateImportedDocument({ byteLength: file.byteLength, emptyRowTaskUids: [], fileFormat: readIn.format, document: asOpenedForTheCheck(incoming) })
   if (!checked.ok) return reopenRefused('documentInvalid', 'GRS did not reopen the file: the import check refused the document; GRS leaves out no task', checked.refusals)
-  if (noWorkingWeekdayReason(hasNoWorkingWeekday(incoming)) !== null) {
-    return reopenRefused('documentInvalid', 'GRS did not reopen the file: the calendar of the document has no working weekday')
-  }
+  if (noWorkingWeekdayReason(hasNoWorkingWeekday(incoming)) !== null) return reopenRefused('documentInvalid', 'GRS did not reopen the file: the calendar has no working weekday')
   return { readIn, incoming, intake }
-}
-
-// Spec: OP-23, OP-10, UN-7, UN-8, UN-16
-// Why: written as the person's own view writes, after the replace, so the saved document stays the document read and the unsaved mark stands.
-/** @purity non-pure */
-function keepViewValues(hands: DocumentFileFlowHands, changed: ChangedViewValues): void {
-  const frame = hands.readValues()
-  if (frame === null) return
-  const asRead = hands.readHeld().document
-  const read = settingsOf(asRead)
-  const kept: Record<string, unknown> = { ...changed.settings }
-  const place = changed.settings.scrollPosition
-  if (place !== undefined && !storedNamesAPlace(asRead, { ...read, scrollPosition: place })) delete kept['scrollPosition']
-  const readValues = read as Readonly<Record<string, unknown>>
-  const set = Object.fromEntries(Object.entries(kept).filter(([key, value]) => !isSameValue(value, readValues[key])))
-  const readZoom: Readonly<Record<string, unknown>> = read.verticalZoom ?? {}
-  const zoom = Object.fromEntries(Object.entries(changed.verticalZoom).filter(([key, value]) => !isSameValue(value, readZoom[key])))
-  const commands: DocumentCommand[] = []
-  if (Object.keys(set).length > 0) commands.push({ type: 'editDocumentSettings', set } as DocumentCommand)
-  if (Object.keys(zoom).length > 0) commands.push({ type: 'editVerticalZoom', set: { verticalZoom: zoom } } as DocumentCommand)
-  if (commands.length > 0) hands.writeDocument(commands, frame)
-}
-
-// Why: a notification raised while reading waits for the replace; a refusal shows nothing on the screen (OP-22).
-/** @purity non-pure */
-function heldBackNotificationsOf(outer: DocumentFileFlowHands) {
-  const held: [NotificationReason, number | null][] = []
-  return {
-    hands: { ...outer, raiseNotification: (reason: NotificationReason, count: number | null) => void held.push([reason, count]) },
-    /** @purity non-pure */
-    release: (): void => {
-      for (const [reason, count] of held) outer.raiseNotification(reason, count)
-    },
-  }
 }
 
 // Spec: OP-22, OP-23, RD-4, IMPS-2140, FR-076, T-233
@@ -1056,8 +960,7 @@ async function reopenedFromFile(road: ReopenRoad, store: FileStore, permission: 
   const read = await readForReopen(hands, store)
   if ('isReplaced' in read) return read
   const last = refusalBeforeReplacing(road, permission)
-  const question = discardQuestionOf(hands.readHeld().document.scheduleData.project?.title ?? null)
-  hands.sendFromFlow({ type: 'documentFileRead', question, incomingFile: incomingFileOf(read.readIn, read.incoming), isReplacePermitted: last === null })
+  hands.sendFromFlow({ type: 'documentFileRead', question: heldDiscardQuestionOf(hands), incomingFile: incomingFileOf(read.readIn, read.incoming), isReplacePermitted: last === null })
   if (last !== null) return last
   if (hands.readSession().fileFlow.currentFileOperationState.kind !== 'importingDocument') return reopenRefused('importNotApplied', FILE_OPERATION_RUNNING_MESSAGE)
   return replacedByReading(road, store, read)
@@ -1069,21 +972,19 @@ async function reopenedFromFile(road: ReopenRoad, store: FileStore, permission: 
 export async function reopenOpenedFileForAgent(road: ReopenRoad, permission: ReopenPermission): Promise<ReopenApplied> {
   const { hands } = road
   const store = hands.files
-  if (store === undefined) return reopenRefused('noOpenedFile', NO_OPENED_FILE_MESSAGE)
-  if ((await store.readOpenedFileState()).kind === 'none') return reopenRefused('noOpenedFile', NO_OPENED_FILE_MESSAGE)
+  if (store === undefined || (await store.readOpenedFileState()).kind === 'none') return reopenRefused('noOpenedFile', NO_OPENED_FILE_MESSAGE)
   if (hands.readSession().fileFlow.currentFileOperationState.kind !== 'idle') return reopenRefused('importNotApplied', FILE_OPERATION_RUNNING_MESSAGE)
   const first = refusalBeforeReplacing(road, permission)
   if (first !== null) return first
   hands.sendToSession(AGENT_REOPEN_ASKED, null)
   if (hands.readSession().fileFlow.currentFileOperationState.kind !== 'readingDocumentFile') return reopenRefused('importNotApplied', FILE_OPERATION_RUNNING_MESSAGE)
   let replacedName: string | null = null
-  const marking: ReopenRoad = {
-    ...road,
-    hands: { ...hands, sendFromFlow: (event, held) => {
-      if (event.type === 'documentOpenApplied') replacedName = event.openedFileName
-      hands.sendFromFlow(event, held)
-    } },
+  /** @purity non-pure */
+  const sendFromFlow: DocumentFileFlowHands['sendFromFlow'] = (event, held) => {
+    if (event.type === 'documentOpenApplied') replacedName = event.openedFileName
+    hands.sendFromFlow(event, held)
   }
+  const marking: ReopenRoad = { ...road, hands: { ...hands, sendFromFlow } }
   try {
     return await reopenedFromFile(marking, store, permission)
   } catch (error: unknown) {

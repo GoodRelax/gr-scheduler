@@ -1107,8 +1107,7 @@ export function agentApiMembers(wiring: AgentApiWiring): AgentApi {
     requestOpenFile: (): ImportOutcome => askToOpenFileThrough(wiring),
 
     /** @purity non-pure */
-    reopenFile: (canDiscardUnsavedEdits: boolean, expectedStamp: DocumentStamp): Promise<ReopenOutcome> =>
-      reopenFileThrough(wiring, canDiscardUnsavedEdits, expectedStamp),
+    reopenFile: (canDiscardUnsavedEdits: boolean, expectedStamp: DocumentStamp): Promise<ReopenOutcome> => reopenFileThrough(wiring, canDiscardUnsavedEdits, expectedStamp),
 
     /** @purity non-pure */
     applyFixProposals: (expectedStamp: DocumentStamp, fixProposalKeys: readonly string[]): WriteOutcome =>

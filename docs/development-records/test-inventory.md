@@ -16,9 +16,9 @@ what this reading does not see.
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 224 | 1482 | 2 | 0 | 0 | 0 |
-| `unit` | TS-6 | - | 331 | 5404 | 0 | 1 | 2 | 1 |
+| `unit` | TS-6 | - | 332 | 5417 | 0 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 23 | 35 | 0 | 0 | 0 | 0 |
-| **all** | | | 1218 | 15018 | 11 | 1 | 14 | 5 |
+| **all** | | | 1219 | 15031 | 11 | 1 | 14 | 5 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -73,12 +73,12 @@ named either way: 8 of 11.
 | `tests/system/every-shown-control-is-pressable-in-every-state-moving-the-view.test.ts` | (title computed at run time) | none |
 | `tests/system/every-shown-control-is-pressable-in-every-state.test.ts` | (title computed at run time) | none |
 
-## 6. The unit files kept for now (331) -- listing only
+## 6. The unit files kept for now (332) -- listing only
 
 Re-sorting them waits for the change-request organization (handoff 2026-09-26). "Imports"
 are the callables the file imports by name from `src/`, each with the `@purity` tag above
 its declaration. "UO-1 would omit" marks a file whose every such import is tagged `pure` /
-`semi-pure-immutable` (rule 04 table UO, row UO-1): 72 of 331.
+`semi-pure-immutable` (rule 04 table UO, row UO-1): 72 of 332.
 
 | file | imports from src/ (tag) | UO-1 would omit | ties |
 | --- | --- | --- | --- |
@@ -214,6 +214,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-924-tell-import-report.test.ts` | emptyReport (pure), tellImportReport (non-pure) | - | 7 rows |
 | `tests/unit/cr-924-what-a-merge-takes.test.ts` | annotationIdsDroppedByMerge (pure), calendarContentKey (pure) | yes | 3 rows |
 | `tests/unit/cr-928-s4-the-dual-cursor-dates-leave-with-the-mode.test.ts` | dualCursorDatesIn (pure), stepScreenValues (pure) | yes | 5 rows |
+| `tests/unit/cr-947-the-reopen-checks.test.ts` | heldBackNotificationsOf (non-pure), keepViewValues (non-pure), refusalBeforeReplacing (non-pure), refusalOfDecoding (pure), reopenOpenedFileForAgent (non-pure), reopenRefused (pure) | - | FR-382 |
 | `tests/unit/dfc-1620-an-fs-chain-that-starts-the-next-morning-carries-the-whole-delay.test.ts` | documentFromJson (pure) | yes | T-313, T-314 |
 | `tests/unit/dfc-1991-sl-4-a-shift-drag-keeps-the-selection.test.ts` | commandFromInput (pure), grabSizesOf (pure), itemAtPointer (untagged), pressedRowOf (pure), selectionFromInput (pure), selectionOfAll (pure) | - | T-206, T-270 |
 | `tests/unit/dfc-2571-the-actual-floor-while-time-is-shown.test.ts` | editTask (pure), instantOf (pure), xOfInstant (pure) | yes | FR-011, T-378 |
@@ -967,13 +968,13 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/spec-table-reads-the-whole-cell.contract.test.ts` | 12 | FR-036 | - | T-036, T-075, T-109 | IC-52, SK-3, SK-7, UF-41 | - | - | - | - |
 | `tests/contract/state-machine-agent-api.contract.test.ts` | 49 | FR-065, FR-365, NFR-010 | VT-2 | T-233, T-296 | AG-12, QN-18, QN-19, RS-20, RS-90, RS-104, RS-105, RS-106, SD-1, SD-3, SD-5, SF-3, SS-5, SS-6 | - | - | - | - |
 | `tests/contract/state-machine-field-entry.contract.test.ts` | 8 | FR-035, FR-091 | VT-2 | T-250, T-292 | AT-53, HF-14, HF-17, IF-9, IN-5a, IN-5b, MK-13, PR-1, SD-3, SD-5, SF-3, SS-5, U-60 | - | - | - | - |
-| `tests/contract/state-machine-file-flow.contract.test.ts` | 5 | FR-022, FR-023, FR-153, FR-155, FR-382 | VT-2 | T-250, T-290 | MG-9a, MG-11, MG-14, NT-7, OP-2, OP-3, OP-15, QN-1, QN-4, QN-5, QN-11, RS-27, RS-73, RS-114, SD-1, SD-3, SF-3, SS-5, SX-3, U-62, UN-21 | - | - | - | - |
+| `tests/contract/state-machine-file-flow.contract.test.ts` | 5 | FR-022, FR-023, FR-153, FR-155, FR-382 | VT-2 | T-250, T-290 | MG-9a, MG-11, MG-14, NT-7, OP-2, OP-3, OP-15, OP-22, QN-1, QN-4, QN-5, QN-11, RS-27, RS-73, RS-114, SD-1, SD-3, SF-3, SS-5, SX-3, U-62, UN-21 | - | - | - | - |
 | `tests/contract/state-machine-gesture.contract.test.ts` | 6 | FR-018 | VT-2 | T-023a, T-027, T-250, T-289 | AG-9, IC-12, IC-13, IC-14, IC-15, PTD-1, PTD-2, PTD-3, PTD-7, S-172, SD-3, SF-3, SS-5, UN-1, UN-2, UN-4, UN-5, UN-8, UN-9, UN-16 | - | - | 2: DFC-687, DFC-687 | - |
 | `tests/contract/state-machine-interaction-record.contract.test.ts` | 14 | FR-102, NFR-010 | VT-2 | T-295 | IC-76, RS-15, S-206, SD-3, SD-5, SF-3, SS-6 | - | - | - | - |
 | `tests/contract/state-machine-notifications.contract.test.ts` | 8 | - | VT-2 | T-233, T-250, T-286 | AG-12, NT-3, NT-8, RS-106, RS-107, SD-3, SF-3, SS-5, SS-6 | - | - | - | - |
 | `tests/contract/state-machine-screen-values.contract.test.ts` | 38 | FR-016, FR-036, FR-038, FR-072, FR-088, FR-156, FR-157, FR-159 | VT-2 | T-250, T-280, T-283, T-330, T-332 | AR-2, AR-3, EL-16, FO-14, HN-2, HN-4, HN-5, HN-6, IC-52, IN-4, OP-3, RG-3, RG-16, RO-1, RS-27, S-65, S-99g, S-434, S-435, SD-1, SD-3, SF-3, SH-1, SH-2, SH-5, SJ-3, SV-2, SV-14, TV-8, U-30, U-54, U-56, U-60, U-61, WB-1, WB-3, WC-10, WC-11 | - | - | - | - |
 | `tests/contract/state-machine-selection.contract.test.ts` | 8 | FR-085, FR-091 | VT-2 | T-023c, T-250, T-293 | IN-4, SD-3, SD-5, SF-3, SK-19, SL-7b, SP-1, SP-2, SP-3, SP-4, SS-5 | - | - | - | - |
-| `tests/contract/state-machine-unsaved-edits.contract.test.ts` | 14 | FR-095, FR-100, FR-155 | VT-2 | T-290 | OP-3, QN-5, SD-3, SD-5, SS-5, SX-3 | - | - | - | - |
+| `tests/contract/state-machine-unsaved-edits.contract.test.ts` | 14 | FR-095, FR-100, FR-155 | VT-2 | T-290 | OP-3, OP-22, QN-5, SD-3, SD-5, SS-5, SX-3 | - | - | - | - |
 | `tests/contract/t-012-sh-5-glyph-binding.test.ts` | 11 | - | - | T-012, T-109 | AR-3, SH-5 | - | - | - | - |
 | `tests/contract/t-014-t-012a-stacking-and-slope-rows.test.ts` | 4 | FR-003, FR-075 | - | T-012a, T-014 | FD-3, S-89, ST-4, ST-8 | - | - | - | - |
 | `tests/contract/t-020-zo-layer-membership.test.ts` | 5 | FR-019 | - | T-020, T-023c, T-029, T-065 | CM-52, CU-2, IF-1, S-370, SL-3, ZO-1, ZO-2, ZO-3, ZO-5, ZO-6, ZO-8, ZO-9, ZO-14 | - | - | - | - |
@@ -1414,6 +1415,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-924-tell-import-report.test.ts` | 4 | - | - | - | MG-4, MG-14, OP-15, RS-16, RS-71, RS-72, RS-115 | - | - | - | - |
 | `tests/unit/cr-924-what-a-merge-takes.test.ts` | 3 | - | - | - | IV-2, MG-4, MG-5 | - | - | - | - |
 | `tests/unit/cr-928-s4-the-dual-cursor-dates-leave-with-the-mode.test.ts` | 6 | - | - | - | DC-4, DC-7, DC-9, PI-39, S-65 | - | - | - | - |
+| `tests/unit/cr-947-the-reopen-checks.test.ts` | 13 | FR-382 | - | - | AG-9, AM-38, AV-44, MR-4, OP-10, OP-22, OP-23, RS-25, RS-64, RS-91, RS-96, RS-109 | - | - | - | - |
 | `tests/unit/dfc-1620-an-fs-chain-that-starts-the-next-morning-carries-the-whole-delay.test.ts` | 4 | - | - | T-313, T-314 | BD-2, BD-4, S-128 | - | - | - | - |
 | `tests/unit/dfc-1991-sl-4-a-shift-drag-keeps-the-selection.test.ts` | 8 | - | - | T-206, T-270 | PE-1, S-208, SL-4, SL-7a, TC-5 | - | - | - | - |
 | `tests/unit/dfc-2571-the-actual-floor-while-time-is-shown.test.ts` | 13 | FR-011 | - | T-378 | GO-3, GO-5, IV-21, SG-1, SG-2 | - | - | - | - |

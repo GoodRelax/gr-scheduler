@@ -9,7 +9,7 @@
 import type { DocumentCommand } from '../edit-document/edit-document'
 import { regionTable, stepByTable, type EffectBuilders, type RootBranch, type Step } from '../step-by-table/step-by-table'
 
-// Why: the file store's OpenRoute plus the two Agent API roads (a hand-over, a reopen); UseCase may not read an Adapter type (table T-061).
+// Why: the file store's OpenRoute plus the Agent API hand-over and reopen; UseCase may not read an Adapter type (table T-061).
 export type FileFlowOpenRoute = 'chooser' | 'drop' | 'reopen' | 'baseline' | 'handed' | 'agentReopen'
 
 // Why: ImportDocument's OpenChoice and MergeMapping again; no edge to that component is declared (check 59).

@@ -448,6 +448,51 @@ function watchFileDrops(dropSurface: DropSurface, proposeHandle: (handle: FileHa
   return { readDroppedFile }
 }
 
+interface OpenedFileWriting {
+  readonly base: Uint8Array | null
+  readonly saveToFile: (handle: FileHandle, bytes: Uint8Array, isBecomingOpenedFile: boolean, isOpenedFile: boolean) => Promise<FileWriting>
+  readonly startDownload: StartDownload | undefined
+}
+
+// Spec: IMPS-2144, RS-117
+/** @purity non-pure */
+function restoreFailed(writing: OpenedFileWriting, fileName: string, bytes: Uint8Array): FileWriting {
+  writing.startDownload?.(fileName, bytes, mediaTypeOfFileName(fileName))
+  return { ok: false, fault: fault('restoreFailed', `${fileName}: the content could not be written back, so it went to a download`) }
+}
+
+// Spec: IMPS-2141, IMPS-2144, IMPS-2140, DI-5, DI-6
+/** @purity non-pure */
+async function writeChosenOpenedFile(writing: OpenedFileWriting, handle: FileHandle, write: ChosenFileWrite, copy: Uint8Array | null, openedName: string): Promise<FileWriting> {
+  let current = await readBytesOf(handle)
+  if (current === null) return { ok: false, fault: fault('writeBroke', `${handle.name}: ${MISSING_OPENED_FILE}`) }
+  if (current.byteLength === 0 && copy !== null && copy.byteLength > 0) {
+    if ((await writeBytesToFile(handle, copy)) !== null) return restoreFailed(writing, openedName, copy)
+    current = copy
+  }
+  const base = writing.base
+  const isChanged = base !== null && !isSameBytes(current, base) && !(copy === null && current.byteLength === 0)
+  let compared = current
+  // Why: the opened file is by definition this document's file, so only IMPS-2140 is asked of it, never DI-4 (IMPS-2144, DI-5).
+  if (isChanged) {
+    const checked = await checkedAgainstBase(handle, base, write.askToWriteOverChange, current)
+    if (!checked.ok) return { ok: false, fault: checked.fault }
+    compared = checked.compared
+  }
+  const written = await writing.saveToFile(handle, write.bytes, write.isBecomingOpenedFile, true)
+  if (written.ok) return written
+  return await restoredAfterFailedWrite(writing, handle, compared, openedName, written)
+}
+
+// Spec: IMPS-2144
+/** @purity non-pure */
+async function restoredAfterFailedWrite(writing: OpenedFileWriting, handle: FileHandle, compared: Uint8Array, openedName: string, failed: FileWriting): Promise<FileWriting> {
+  const after = await readBytesOf(handle)
+  if (after === null || after.byteLength > 0 || compared.byteLength === 0) return failed
+  if ((await writeBytesToFile(handle, compared)) !== null) return restoreFailed(writing, openedName, compared)
+  return failed
+}
+
 // Spec: PI-28, IF-3, FR-060
 // Why: a downloaded file keeps no handle; it is neither the save target nor the chooser's folder.
 /** @purity non-pure */
@@ -493,12 +538,7 @@ export function fileSystemAccessFileStore(
 
   /** @purity non-pure */
   // Why: isOpenedFile is a chosen handle that names the opened file; what was written there becomes the content compared next.
-  async function saveToFile(
-    handle: FileHandle,
-    bytes: Uint8Array,
-    isBecomingOpenedFile: boolean,
-    isOpenedFile = false,
-  ): Promise<FileWriting> {
+  async function saveToFile(handle: FileHandle, bytes: Uint8Array, isBecomingOpenedFile: boolean, isOpenedFile = false): Promise<FileWriting> {
     const failed = await writeBytesToFile(handle, bytes)
     if (failed !== null) return { ok: false, fault: failed }
     noteHandleUsed(handle)
@@ -511,44 +551,6 @@ export function fileSystemAccessFileStore(
           ? { kind: 'writable', fileName: handle.name }
           : await readOpenedState(openedHandle),
     }
-  }
-
-  // Spec: IMPS-2144, RS-117
-  /** @purity non-pure */
-  function restoreFailed(fileName: string, bytes: Uint8Array): FileWriting {
-    environment.startDownload?.(fileName, bytes, mediaTypeOfFileName(fileName))
-    return { ok: false, fault: fault('restoreFailed', `${fileName}: the content could not be written back, so it went to a download`) }
-  }
-
-  // Spec: IMPS-2141, IMPS-2144, IMPS-2140, DI-5, DI-6
-  /** @purity non-pure */
-  async function writeChosenOpenedFile(handle: FileHandle, write: ChosenFileWrite, copy: Uint8Array | null, openedName: string): Promise<FileWriting> {
-    let current = await readBytesOf(handle)
-    if (current === null) return { ok: false, fault: fault('writeBroke', `${handle.name}: ${MISSING_OPENED_FILE}`) }
-    if (current.byteLength === 0 && copy !== null && copy.byteLength > 0) {
-      if ((await writeBytesToFile(handle, copy)) !== null) return restoreFailed(openedName, copy)
-      current = copy
-    }
-    const isChanged = baseBytes !== null && !isSameBytes(current, baseBytes) && !(copy === null && current.byteLength === 0)
-    let compared = current
-    // Why: the opened file is by definition this document's file, so only IMPS-2140 is asked of it, never DI-4 (IMPS-2144, DI-5).
-    if (isChanged) {
-      const checked = await checkedAgainstBase(handle, baseBytes, write.askToWriteOverChange, current)
-      if (!checked.ok) return { ok: false, fault: checked.fault }
-      compared = checked.compared
-    }
-    const written = await saveToFile(handle, write.bytes, write.isBecomingOpenedFile, true)
-    if (written.ok) return written
-    return await restoredAfterFailedWrite(handle, compared, openedName, written)
-  }
-
-  // Spec: IMPS-2144
-  /** @purity non-pure */
-  async function restoredAfterFailedWrite(handle: FileHandle, compared: Uint8Array, openedName: string, failed: FileWriting): Promise<FileWriting> {
-    const after = await readBytesOf(handle)
-    if (after === null || after.byteLength > 0 || compared.byteLength === 0) return failed
-    if ((await writeBytesToFile(handle, compared)) !== null) return restoreFailed(openedName, compared)
-    return failed
   }
 
   /** @purity pure */
@@ -608,21 +610,11 @@ export function fileSystemAccessFileStore(
       // Trap: check isBusy before the handle; a running write is about to decide the opened file.
       if (isBusy) return { ok: false, fault: busyFault() }
       const handle = openedHandle
-      if (handle === null) {
-        return {
-          ok: false,
-          fault: fault('noOpenedFile', 'no file has been opened, so there is none to overwrite'),
-        }
-      }
+      if (handle === null) return { ok: false, fault: fault('noOpenedFile', 'no file has been opened, so there is none to overwrite') }
       isBusy = true
       try {
         const permission = await requestWritePermission(handle)
-        if (permission !== 'granted') {
-          return {
-            ok: false,
-            fault: fault('permissionLost', `${handle.name}: write permission is ${permission}`),
-          }
-        }
+        if (permission !== 'granted') return { ok: false, fault: fault('permissionLost', `${handle.name}: write permission is ${permission}`) }
         const checked = await checkedAgainstBase(handle, baseBytes, askToWriteOverChange, null)
         if (!checked.ok) return { ok: false, fault: checked.fault }
         return await saveToFile(handle, bytes, false)
@@ -658,7 +650,7 @@ export function fileSystemAccessFileStore(
           }
           return { ok: false, fault: fault('unavailable', whyOf(thrown)) }
         }
-        if (opened !== null && (await isSameFile(handle, opened))) return await writeChosenOpenedFile(handle, write, copy, opened.name)
+        if (opened !== null && (await isSameFile(handle, opened))) return await writeChosenOpenedFile({ base: baseBytes, saveToFile, startDownload: environment.startDownload }, handle, write, copy, opened.name)
 
         // Trap: keep IF-3's order (point, read the destination, ask, write on true), or DI-4 goes unkept.
         let canOverwrite: boolean
