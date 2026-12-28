@@ -86,6 +86,7 @@ const checksOf = (page: Awaited<ReturnType<typeof pageOf>>, checkKinds?: readonl
 const checkOf = (page: Awaited<ReturnType<typeof pageOf>>, kind: string) =>
   checksOf(page).find((check) => check['checkKind'] === kind)
 
+// Spec: IMPS-2150, IMPS-2151, IMPS-2152, IMPS-2153, IMPS-2154, UN-24, CM-123
 describe('editTaskNotes edits a part of the notes (FR-386)', () => {
   it('SCN-250 replaces a part, then adds text before and after, and one undo takes it back', async () => {
     const page = await pageOf(twoTasks({ test: { notes: 'Owner: open' } }))
@@ -157,15 +158,26 @@ describe('editTaskNotes edits a part of the notes (FR-386)', () => {
   })
 })
 
+// Spec: IMPS-2155, IMPS-2156, UN-25, CM-124
 describe('setStatusDateToNow writes the time of the write (FR-387)', () => {
   it.each([['a held status date', STATUS_DATE], ['no status date', null]])('SCN-253 Given %s, Then the status date is now in the zone of the document, cut to the minute', async (_name, statusDate) => {
     const page = await pageOf(twoTasks({ statusDate }))
     expect((await page.send({ type: 'setStatusDateToNow' }))['isAccepted']).toBe(true)
     expect(page.document().scheduleData.project?.statusDate).toBe(NOW_IN_DOCUMENT)
     expect(page.document().scheduleData.project?.title).toBe(twoTasks().scheduleData.project?.title)
+    expect(page.api.undoEdit(page.api.readStamp()).isAccepted).toBe(true)
+    expect(page.document().scheduleData.project?.statusDate).toBe(statusDate ?? undefined)
+  })
+
+  it('refuses a time outside the accepted days', async () => {
+    const page = await pageOf(twoTasks())
+    vi.setSystemTime(new Date('2300-01-01T00:00:00Z'))
+    expect((await page.send({ type: 'setStatusDateToNow' }))['isAccepted']).toBe(false)
+    expect(page.document().scheduleData.project?.statusDate).toBe(STATUS_DATE)
   })
 })
 
+// Spec: AM-39, AV-45, AV-46, IMPS-2157, IMPS-2158, IMPS-2159, IMPS-2160, IMPS-2161, IMPS-2162, IMPS-2176
 describe('readTaskRows returns the rows that meet every condition (FR-388)', () => {
   it('SCN-254 returns the chosen columns and names the uid of no task', async () => {
     const page = await pageOf(twoTasks({ test: { notes: 'Held' } }))
@@ -245,6 +257,7 @@ describe('readTaskRows returns the rows that meet every condition (FR-388)', () 
   })
 })
 
+// Spec: AM-40, AV-48, AV-49, IMPS-2163, IMPS-2164, IMPS-2165, IMPS-2166, IMPS-2167, IMPS-2168, IMPS-2169, IMPS-2177
 describe('validateDocument counts the problems of each check (FR-389)', () => {
   it('runs every check in one order and finds nothing in a sound document', async () => {
     const page = await pageOf(twoTasks())

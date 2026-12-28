@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 633 | 7978 | 9 | 0 | 12 | 4 |
+| `contract` | TS-5 | VT-2 | 633 | 7979 | 9 | 0 | 12 | 4 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 224 | 1482 | 2 | 0 | 0 | 0 |
-| `unit` | TS-6 | - | 333 | 5453 | 0 | 1 | 2 | 1 |
+| `unit` | TS-6 | - | 333 | 5454 | 0 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 23 | 35 | 0 | 0 | 0 | 0 |
-| **all** | | | 1219 | 15041 | 11 | 1 | 14 | 5 |
+| **all** | | | 1219 | 15043 | 11 | 1 | 14 | 5 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -793,7 +793,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-944-scn-205-a-press-on-the-scroll-track-pages-one-screen.contract.test.ts` | 4 | - | - | - | GR-21, OP-10, S-75, S-77, S-78, S-176, S-177, S-208 | - | - | - | - |
 | `tests/contract/cr-944-scn-206-the-agent-api-reads-and-writes-the-fit-view-zoom.contract.test.ts` | 3 | - | - | - | OP-21, S-75, S-631 | - | - | - | - |
 | `tests/contract/cr-945-the-change-log-entry-and-the-plan-copy-commands.contract.test.ts` | 14 | FR-384, FR-385 | - | - | AT-132, AT-228, AT-229, AT-230, IV-14 | - | - | - | - |
-| `tests/contract/cr-946-notes-status-date-rows-and-checks.contract.test.ts` | 28 | FR-386, FR-387, FR-388, FR-389 | - | - | - | - | - | - | - |
+| `tests/contract/cr-946-notes-status-date-rows-and-checks.contract.test.ts` | 29 | FR-386, FR-387, FR-388, FR-389 | - | - | AM-39, AM-40, AV-45, AV-46, AV-48, AV-49, CM-123, CM-124, UN-24, UN-25 | - | - | - | - |
 | `tests/contract/dfc-1000-hf-10-the-open-all-stance-counts-every-placed-task-group.test.ts` | 10 | - | - | T-051, T-109 | HF-2, HF-10, IC-58, IC-74, RS-31 | - | - | - | - |
 | `tests/contract/dfc-1013-tl-12-the-delay-days-are-told-only-in-the-ez-6-tip.test.ts` | 8 | FR-047 | - | T-038, T-348 | DG-4, DX-10, EZ-6, OC-8, TL-12 | - | - | - | - |
 | `tests/contract/dfc-1015-fr-019-a-hidden-end-task-group-shrinks-the-frame.test.ts` | 5 | FR-019, UC-008 | - | - | - | - | - | - | - |
@@ -1476,7 +1476,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/fr-103-t-245-what-a-released-end-puts.test.ts` | 21 | FR-011, FR-012, FR-054, FR-103, FR-104 | - | T-023d, T-214, T-220, T-245, T-266 | GA-1, GA-2, GA-4, GO-1, GO-2, GO-3, GO-4, IN-1, IV-10, IV-12, IV-14, IV-21, RV-1, RV-6, S-120, WT-2, WT-4, WT-5 | - | - | - | - |
 | `tests/unit/go-3-the-released-day-is-the-actual-finish-date.test.ts` | 8 | FR-011, FR-054, FR-103 | - | T-019, T-245 | GA-4, GO-3, RV-1, RV-6, WT-2, WT-4 | - | - | - | - |
 | `tests/unit/grs-cli/grs-cli-core.test.ts` | 37 | FR-101 | - | - | AM-3, AM-19, AM-28, AM-32, RS-52 | - | - | - | - |
-| `tests/unit/grs-cli/grs-cli-rows-checks-and-differences.test.ts` | 12 | FR-388, FR-389, FR-390 | - | - | - | - | - | - | - |
+| `tests/unit/grs-cli/grs-cli-rows-checks-and-differences.test.ts` | 13 | FR-388, FR-389, FR-390 | - | - | - | - | - | - | - |
 | `tests/unit/grs-json-converter/alpha-to-beta.test.ts` | 67 | - | - | T-220 | IV-1, IV-2, IV-4, IV-5, IV-6, IV-7, IV-9, IV-12, IV-14, IV-15, IV-18, IV-19, IV-20, IV-25, RS-91, S-483, WT-2, WT-4, WT-5 | - | - | - | - |
 | `tests/unit/grs-json-converter/grs-json-convert.test.ts` | 41 | - | - | T-220 | IV-4, IV-17 | - | - | - | - |
 | `tests/unit/grs-json-converter/semver-1-to-2.test.ts` | 9 | - | - | - | - | - | - | - | - |

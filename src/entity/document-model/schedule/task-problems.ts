@@ -19,7 +19,7 @@ function uidsOf(tasks: readonly Task[], isProblem: (task: Task) => boolean): rea
 // Spec: IMPS-2164
 /** @purity pure */
 export function tasksFinishedBeforeStarted(schedule: ScheduleData): readonly number[] {
-  return uidsOf(schedule.tasks ?? NO_ROWS, (task) => {
+  return uidsOf(schedule.tasks ?? NO_ROWS, /** @purity pure */ (task) => {
     const start = instantOf(task.actualStart)
     const finish = instantOf(task.actualFinish)
     return start !== null && finish !== null && finish < start
@@ -75,7 +75,7 @@ export function tasksPlannedBeforePredecessorFinish(schedule: ScheduleData): rea
     const finish = read(predecessor.actualFinish ?? predecessor.finish, 'finish')
     return finish !== null && releasedInstant(walk, finish, lag) > start
   }
-  return uidsOf(tasks, (task) => {
+  return uidsOf(tasks, /** @purity pure */ (task) => {
     const start = read(task.start, startSideOf(task))
     if (start === null || progressStatus(task) !== 'notStarted') return false
     return (task.predecessorLinks ?? NO_ROWS).some((link) => isHeldBack(start, link))
@@ -87,7 +87,7 @@ export function tasksPlannedBeforePredecessorFinish(schedule: ScheduleData): rea
 export function tasksPastPlannedFinish(schedule: ScheduleData): readonly number[] | null {
   const statusDay = finishSideDayOf(schedule.project?.statusDate ?? null)
   if (statusDay === null) return null
-  return uidsOf(schedule.tasks ?? NO_ROWS, (task) => {
+  return uidsOf(schedule.tasks ?? NO_ROWS, /** @purity pure */ (task) => {
     const finish = dayOnSideOf(task.finish, 'finish')
     return task.actualFinish === undefined && finish !== null && compareDays(statusDay, finish) > 0
   })

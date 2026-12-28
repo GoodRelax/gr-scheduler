@@ -25,8 +25,6 @@ import { pageBoundsOf } from './agent-api-answers'
 import type { CheckKind, DocumentCheck, ProgressStatusName, TaskPlanRange, TaskRow, TaskRowColumnKey, TaskRowsOutcome } from './agent-api-members'
 import { searchAnswerOf, type TaskSearchRow } from './search-answer'
 
-// Section: Task rows
-
 export interface TaskRowConditions {
   readonly taskUids?: readonly number[] | undefined
   readonly progressStatuses?: readonly ProgressStatusName[] | undefined
@@ -65,7 +63,6 @@ const PROGRESS_STATUSES: Readonly<Record<ProgressStatusName, true>> = {
 const ALL_COLUMNS = Object.keys(COLUMN_KEYS) as readonly TaskRowColumnKey[]
 
 // Spec: AM-39
-// Why: the notes are long, so they come only when they are named.
 const DEFAULT_COLUMNS = ALL_COLUMNS.filter((key) => key !== 'notes')
 
 const NO_ROWS: readonly never[] = []
@@ -133,7 +130,7 @@ function taskRowOf(row: TaskSearchRow, task: Task | undefined, keys: readonly Ta
   return { taskUid: row.taskUid, ...Object.fromEntries(keys.map((key) => [key, cells[key]])) }
 }
 
-// Spec: FR-388, IMPS-2157, IMPS-2159, IMPS-2160, IMPS-2161
+// Spec: FR-388, IMPS-2157, IMPS-2159, IMPS-2160, IMPS-2161, IMPS-2162, IMPS-2176
 /** @purity pure */
 export function taskRowsPageOf(document: Document, conditions: TaskRowConditions, offset: unknown, limit: unknown): TaskRowsOutcome {
   const { scheduleData } = document
@@ -142,7 +139,7 @@ export function taskRowsPageOf(document: Document, conditions: TaskRowConditions
   const namedUids = new Set(taskUids)
   const keptStatuses: ReadonlySet<string> = new Set(progressStatuses)
   const statusDay = finishSideDayOf(scheduleData.project?.statusDate ?? null)
-  const kept = searchAnswerOf(searchRowsOf(scheduleData, '')).taskRows.filter((row) => {
+  const kept = searchAnswerOf(searchRowsOf(scheduleData, '')).taskRows.filter(/** @purity pure */ (row) => {
     const task = taskByUid.get(row.taskUid)
     return (namedUids.size === 0 || namedUids.has(row.taskUid))
       && (keptStatuses.size === 0 || keptStatuses.has(row.progressStatus))
@@ -160,8 +157,6 @@ export function taskRowsPageOf(document: Document, conditions: TaskRowConditions
     missingTaskUids: [...namedUids].filter((uid) => !taskByUid.has(uid)),
   }
 }
-
-// Section: Document checks
 
 interface CheckResult {
   readonly problemCount: number
@@ -183,7 +178,7 @@ const TASK_POINTER = /^\/scheduleData\/tasks\/(\d+)(?:\/|$)/
 function invalidPlacesOf(document: Document): CheckResult {
   const verdict = validateImportedDocument({ document, fileFormat: 'grsJson', byteLength: 0, emptyRowTaskUids: [] })
   if (verdict.ok) return { problemCount: 0, problemTaskUids: NO_ROWS }
-  const uids = verdict.refusals.flatMap(({ at }) => {
+  const uids = verdict.refusals.flatMap(/** @purity pure */ ({ at }) => {
     const index = TASK_POINTER.exec(at)?.[1]
     const uid = index === undefined ? undefined : document.scheduleData.tasks?.[Number(index)]?.uid
     return uid === undefined ? [] : [uid]
@@ -200,18 +195,17 @@ function nowInDocumentZone(document: Document, readAt: string): string {
 
 // Spec: AV-48, T-759
 const CHECKS: Readonly<Record<CheckKind, RunCheck>> = {
-  // Why: a document that opened fits the schema; GRS CLI counts the faults of a file that did not (IMPS-2163).
+  // Spec: IMPS-2163
   schemaViolation: () => perTask(NO_ROWS),
   documentInvalid: invalidPlacesOf,
   actualFinishBeforeActualStart: ({ scheduleData }) => perTask(tasksFinishedBeforeStarted(scheduleData)),
   actualFinishWithoutActualStart: ({ scheduleData }) => perTask(tasksFinishedWithoutStart(scheduleData)),
   actualDateAfterNow: (document, readAt) =>
     perTask(tasksWithActualAfter(document.scheduleData, nowInDocumentZone(document, readAt), isTimeOfDayVisibleOf(document.documentSettings ?? {}))),
-  // Spec: IMPS-2166
-  // Why: this check alone follows a dependency to its task, which an invalid document may lack.
+  // Why: this check alone follows a dependency to its task, which an invalid document may lack (IMPS-2166).
   plannedStartBeforePredecessorFinish: (document) =>
     invalidPlacesOf(document).problemCount > 0 ? null : perTask(tasksPlannedBeforePredecessorFinish(document.scheduleData)),
-  plannedFinishPassedWithoutActualFinish: ({ scheduleData }) => {
+  plannedFinishPassedWithoutActualFinish: /** @purity pure */ ({ scheduleData }) => {
     const uids = tasksPastPlannedFinish(scheduleData)
     return uids === null ? null : perTask(uids)
   },
@@ -234,7 +228,7 @@ function chosenKindsOf(checkKinds: readonly CheckKind[] | undefined): readonly C
 // Spec: FR-389, AV-49, IMPS-2168
 /** @purity pure */
 export function documentChecksOf(document: Document, checkKinds: readonly CheckKind[] | undefined, readAt: string): readonly DocumentCheck[] {
-  return chosenKindsOf(checkKinds).map((checkKind) => {
+  return chosenKindsOf(checkKinds).map(/** @purity pure */ (checkKind) => {
     const result = CHECKS[checkKind](document, readAt)
     return { checkKind, hasRun: result !== null, ...(result ?? { problemCount: null, problemTaskUids: NO_ROWS }) }
   })
@@ -243,7 +237,7 @@ export function documentChecksOf(document: Document, checkKinds: readonly CheckK
 // Spec: IMPS-2163, IMPS-2168
 /** @purity pure */
 export function checksOfUnreadFile(faultCount: number, checkKinds: readonly CheckKind[] | undefined): readonly DocumentCheck[] {
-  return chosenKindsOf(checkKinds).map((checkKind) => {
+  return chosenKindsOf(checkKinds).map(/** @purity pure */ (checkKind) => {
     const hasRun = checkKind === 'schemaViolation'
     return { checkKind, hasRun, problemCount: hasRun ? faultCount : null, problemTaskUids: NO_ROWS }
   })

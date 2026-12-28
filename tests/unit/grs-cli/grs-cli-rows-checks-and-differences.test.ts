@@ -103,6 +103,7 @@ describe('validateDocument on a file (FR-389)', () => {
   })
 })
 
+// Spec: IMPS-2170, IMPS-2171, IMPS-2172, IMPS-2173, IMPS-2174, IMPS-2178
 describe('readDocumentDifferences compares two files (FR-390)', () => {
   it('finds nothing between a file and the same file in another key order and layout', async () => {
     const { scheduleData, ...rest } = JSON.parse(SAMPLE) as Document
@@ -148,6 +149,15 @@ describe('readDocumentDifferences compares two files (FR-390)', () => {
     expect([cli.files.get(PLAN), cli.files.get(EARLIER)]).toEqual([SAMPLE, earlier])
   })
 
+  it('SCN-270 tells a changed siblingIndex', async () => {
+    const siblingIndex = 99
+    const cli = cliOver({ [EARLIER]: SAMPLE, [PLAN]: withTask(LINKED_UID, (task) => ({ ...task, siblingIndex })) })
+    expect(await cli.run('readDocumentDifferences', PLAN, '--beforeDocument', EARLIER)).toBe(0)
+    expect(cli.answer()['changedTasks']).toEqual([
+      { taskUid: LINKED_UID, field: 'siblingIndex', before: taskIn(SAMPLE, LINKED_UID)?.siblingIndex, after: siblingIndex },
+    ])
+  })
+
   it('refuses an earlier file it cannot read, and never answers it as an empty document', async () => {
     const cli = cliOver({ [EARLIER]: '{"grsJsonVersion":"2.0.0"}' })
     expect(await cli.run('readDocumentDifferences', PLAN, '--beforeDocument', EARLIER)).toBe(1)
@@ -180,6 +190,7 @@ describe('the two commands of applyCommands on a file', () => {
   })
 })
 
+// Spec: IMPS-2175
 describe('the explanation of percentComplete (IMPS-2175)', () => {
   it.each([['--help'], ['readTaskRows', '--help'], ['readSearchRows', '--help']])('is in %s %s', async (...args) => {
     const cli = cliOver({})

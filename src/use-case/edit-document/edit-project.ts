@@ -121,7 +121,6 @@ function statusDateSetToNow(document: Document, writtenAt: string | undefined): 
   const zoneMinutes = zoneClockOf(scheduleDataZoneKeyOf(document.scheduleData)).offsetMinutes
   const now = writtenAt === undefined ? null : instantOf(convertedDateTimeOf(writtenAt, zoneMinutes, zoneMinutes).text)
   if (now === null) return refusedEdit([reject('CM-124', 'IMPS-2155', 'the write hands over no time for the status date')])
-  // Why: an instant counts whole minutes, so writing it back drops the seconds.
   const project: Project = { ...(document.scheduleData.project ?? NO_PROJECT), statusDate: textOfInstant(now) }
   const refusal = statusDateRefusal(project, 'CM-124')
   return refusal === null ? acceptedEdit(withScheduleData(document, { project })) : refusedEdit([refusal])

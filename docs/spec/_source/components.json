@@ -1510,6 +1510,20 @@
    "description": "AgentApiEndpoint calls what SearchTasks publishes"
   },
   {
+   "source": "AgentApiEndpoint",
+   "target": "DocumentSettings",
+   "arrow": "dependency",
+   "label": "time of day shown",
+   "description": "reads whether the document shows the time of day, for the check of actual dates"
+  },
+  {
+   "source": "AgentApiEndpoint",
+   "target": "ValidateImportedDocument",
+   "arrow": "dependency",
+   "label": "document rules",
+   "description": "counts the rules that the document breaks, for validateDocument"
+  },
+  {
    "source": "AnnotateSchedule",
    "target": "EditDocument",
    "arrow": "dependency",

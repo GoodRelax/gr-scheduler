@@ -233,6 +233,8 @@
 | dependency | AgentApiEndpoint | OperateThroughAgentApi | calls | AgentApiEndpoint calls what OperateThroughAgentApi publishes |  |
 | dependency | AgentApiEndpoint | DiagnoseDelay | calls | AgentApiEndpoint calls what DiagnoseDelay publishes |  |
 | dependency | AgentApiEndpoint | SearchTasks | calls | AgentApiEndpoint calls what SearchTasks publishes |  |
+| dependency | AgentApiEndpoint | DocumentSettings | time of day shown | reads whether the document shows the time of day, for the check of actual dates |  |
+| dependency | AgentApiEndpoint | ValidateImportedDocument | document rules | counts the rules that the document breaks, for validateDocument |  |
 | dependency | AnnotateSchedule | EditDocument | calls | AnnotateSchedule calls what EditDocument publishes |  |
 | dependency | AnnotateSchedule | Schedule | calls | AnnotateSchedule calls what Schedule publishes |  |
 | dependency | AnnotateSchedule | ScheduleLayout | calls | AnnotateSchedule calls what ScheduleLayout publishes |  |
