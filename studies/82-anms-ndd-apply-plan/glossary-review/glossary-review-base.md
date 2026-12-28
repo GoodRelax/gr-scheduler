@@ -32,7 +32,7 @@
 | 1 | `openAsQuestion` | openAsQuestion | openAsQuestion | pendingQuestion | 受け渡す値の型 | The question that the Open As Dialog puts to the person: how to open the document that the AI handed over, by replace, merge or overlay as the baseline. |
 | 2 | `reasonNoOpenedFile` | noOpenedFile | noOpenedFile | reason | 断りと理由 | The GRS page holds no file that GRS can read again. |
 | 3 | `reasonUnsavedEditsExist` | unsavedEditsExist | unsavedEditsExist | reason | 断りと理由 | The GRS page holds unsaved edits, and canDiscardUnsavedEdits true was not given, or the document changed after the refusal that the caller asked the person about. |
-| 4 | `reasonOpenedFileNotRead` | openedFileNotRead | openedFileNotRead | reason | 断りと理由 | GRS could not read the whole file that the person opened: the file is gone, moved, empty, half written, or broken in some places. |
+| 4 | `reasonOpenedFileUnreadable` | openedFileUnreadable | openedFileUnreadable | reason | 断りと理由 | GRS could not read the whole file that the person opened: the file is gone, moved, empty, half written, or broken in some places. |
 | 5 | `canDiscardUnsavedEdits` | canDiscardUnsavedEdits | canDiscardUnsavedEdits |  | 断りと理由 | Whether reopenFile may discard the unsaved edits on the GRS page; ask the person first. |
 | 6 | `reopenFile` | reopenFile | reopenFile |  | メンバ | Reads again the file that the person opened on the GRS page, and replaces the document on the screen with the content of the file. |
 

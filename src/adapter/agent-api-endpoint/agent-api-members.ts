@@ -213,7 +213,7 @@ export type RefusalReason =
   | 'importNotApplied'
   | 'noOpenedFile'
   | 'unsavedEditsExist'
-  | 'openedFileNotRead'
+  | 'openedFileUnreadable'
   | 'schemaViolation'
   | 'grsJsonVersionTooNew'
   | 'grsJsonVersionTooOld'

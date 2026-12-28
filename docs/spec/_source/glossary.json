@@ -33908,10 +33908,10 @@
    ]
   },
   {
-   "key": "reasonOpenedFileNotRead",
+   "key": "reasonOpenedFileUnreadable",
    "label": {
-    "en": "openedFileNotRead",
-    "ja": "openedFileNotRead"
+    "en": "openedFileUnreadable",
+    "ja": "openedFileUnreadable"
    },
    "definition": {
     "en": "GRS could not read the whole file that the person opened: the file is gone, moved, empty, half written, or broken in some places.",

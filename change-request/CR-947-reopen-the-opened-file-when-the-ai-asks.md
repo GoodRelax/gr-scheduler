@@ -23,7 +23,7 @@
 - R1b: `AG-12` の⑨は「取次でファイルを読まない」と定める。本 CR は⑨を変えない —— ファイルを読むのはページであり、読むのは人が開いたファイルだけである。
 - R1b: 画面を送る操作も倍率も文書に書かれ、`unsavedEditsStateMachine` は未保存の編集に数える。印だけで判じると、人が画面を少し送っただけで読み直しを毎回拒む。`OP-22` の⑤は中身で比べ、`OP-23` は人が見ていた所を保つ。
 - R4: `documentFileRead` は、読み直しの道（`agentReopen`）で問いを出す枝を持たない。許せば `importingDocument`、許さなければ `idle` の 2 つで言い切る。
-- OKPN: `importNotApplied`（開く・保存する途中、思いがけない失敗）と `openedFileNotRead`（ファイルの側の理由）を分けた。AI の次の手が違うからである。
+- OKPN: `importNotApplied`（開く・保存する途中、思いがけない失敗）と `openedFileUnreadable`（ファイルの側の理由）を分けた。AI の次の手が違うからである。
 - 文の決まり: 足した英文は代名詞を使わず、指す物の名を書いた。
 
 ### ③ 持ち主に**問わずに決めた**こと（**覆してよい**）
@@ -152,7 +152,7 @@
 | 道具 | `reopenFile` |
 | 引数 | `canDiscardUnsavedEdits`・`expectedStamp`（後の 1 つは既にある名） |
 | 答えのキー | `openedFileName`・`stamp`（後の 1 つは既にある名） |
-| 断る理由 | `noOpenedFile`・`unsavedEditsExist`・`openedFileNotRead` |
+| 断る理由 | `noOpenedFile`・`unsavedEditsExist`・`openedFileUnreadable` |
 
 - 道具の説明の英文は `agent-api-members.json` の `AM-38` の `en` にある。
 - 画面に出る新しい文は `QN-21` の 1 つである。
