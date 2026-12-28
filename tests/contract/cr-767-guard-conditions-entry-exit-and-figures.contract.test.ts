@@ -491,6 +491,14 @@ const SAMPLES: Readonly<Record<string, Readonly<Record<string, Sample>>>> = {
       event: { type: 'agentDocumentHanded' },
       lands: ['readingDocumentFile'],
     },
+    // Spec: OP-22 (CR-947)
+    'agentReopenAsked @ idle #0': {
+      region: 'fileFlow',
+      field: 'currentFileOperationState',
+      session: flowWith(IDLE_NOT_ASKED),
+      event: { type: 'agentReopenAsked' },
+      lands: ['readingDocumentFile'],
+    },
     'documentFileWriteAsked @ readingDocumentFile #0': {
       region: 'fileFlow',
       field: 'currentFileOperationState',
@@ -522,7 +530,22 @@ const SAMPLES: Readonly<Record<string, Readonly<Record<string, Sample>>>> = {
       event: { type: 'documentFileRead', question: QN_5, incomingFile: { fileName: 'next.json', byteLength: 120, documentTitle: null } },
       lands: ['importingDocument'],
     },
+    // Spec: OP-22 (CR-947) -- the agentReopen road replaces when the second check permits, and else goes back to idle
     'documentFileRead @ readingDocumentFile #3': {
+      region: 'fileFlow',
+      field: 'currentFileOperationState',
+      session: flowWith(operation('readingDocumentFile', { openRoute: 'agentReopen' })),
+      event: { type: 'documentFileRead', question: QN_5, incomingFile: { fileName: 'next.json', byteLength: 120, documentTitle: null }, isReplacePermitted: true },
+      lands: ['importingDocument'],
+    },
+    'documentFileRead @ readingDocumentFile #4': {
+      region: 'fileFlow',
+      field: 'currentFileOperationState',
+      session: flowWith(operation('readingDocumentFile', { openRoute: 'agentReopen' })),
+      event: { type: 'documentFileRead', question: QN_5, incomingFile: { fileName: 'next.json', byteLength: 120, documentTitle: null }, isReplacePermitted: false },
+      lands: ['idle'],
+    },
+    'documentFileRead @ readingDocumentFile #5': {
       region: 'fileFlow',
       field: 'currentFileOperationState',
       session: flowWith(operation('readingDocumentFile', { openRoute: 'chooser' })),
@@ -572,6 +595,14 @@ const SAMPLES: Readonly<Record<string, Readonly<Record<string, Sample>>>> = {
       field: 'currentFileOperationState',
       session: flowWith(operation('readingDocumentFile', { openRoute: 'baseline' })),
       event: { type: 'documentFileRead', question: QN_5, incomingFile: { fileName: 'next.json', byteLength: 120, documentTitle: null } },
+      lands: ['importingDocument'],
+    },
+    // Spec: OP-22 (CR-947)
+    'documentFileRead @ readingDocumentFile #3': {
+      region: 'fileFlow',
+      field: 'currentFileOperationState',
+      session: flowWith(operation('readingDocumentFile', { openRoute: 'agentReopen' })),
+      event: { type: 'documentFileRead', question: QN_5, incomingFile: { fileName: 'next.json', byteLength: 120, documentTitle: null }, isReplacePermitted: true },
       lands: ['importingDocument'],
     },
     // Spec: FR-382, IMPS-2015
