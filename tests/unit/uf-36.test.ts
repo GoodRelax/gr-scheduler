@@ -827,12 +827,13 @@ describe('the ordinary case -- one MSPDI in', () => {
     expect(validateDocument(JSON.parse(jsonFromDocument(document))).errors).toEqual([])
   })
 
-  it('takes from `current` only what MSPDI cannot carry (DR-3, DR-4, DR-5)', () => {
+  it('takes from `current` only its version and settings, never its stamp or change log (DR-3, DR-4, DR-5, OP-3)', () => {
     const document = accepted(BASE_TEXT)
     expect(document.grsJsonVersion).toBe(CURRENT.grsJsonVersion)
     expect(document.documentSettings).toEqual(CURRENT.documentSettings)
-    expect(document.documentStamp).toEqual(CURRENT.documentStamp)
-    expect(document.changeLogEntries).toEqual(CURRENT.changeLogEntries)
+    // Why: the open stamps the read with its read time; the codec gives a placeholder (AT-172, WS-1).
+    expect(document.documentStamp).toEqual({ lastEditedBy: { type: 'user' } })
+    expect(document.changeLogEntries).toBeUndefined()
     // Why: the theme hue is a document setting now, and the import count sits on scheduleData.
     expect(document.documentSettings?.themeHue).toBe(CURRENT.documentSettings?.themeHue)
     expect(document.scheduleData.mspdiImportCount).toBe(CURRENT.scheduleData.mspdiImportCount)

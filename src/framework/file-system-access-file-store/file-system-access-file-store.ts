@@ -502,7 +502,7 @@ export function fileSystemAccessFileStore(
             fault: fault('permissionLost', `${handle.name}: write permission is ${permission}`),
           }
         }
-        return await saveToFile(handle, bytes, true)
+        return await saveToFile(handle, bytes, false)
       } finally {
         isBusy = false
       }

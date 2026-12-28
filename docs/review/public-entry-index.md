@@ -871,7 +871,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `EditTaskStyleSet` | file only | interface | `src/use-case/edit-document/edit-task.ts#EditTaskStyleSet` | -- | interface EditTaskStyleSet |
 | `isMilestone` | file only | function | `src/use-case/edit-document/edit-task.ts#isMilestone` | -- | function isMilestone(task: Task): boolean |
 | `PastePlacement` | file only | interface | `src/use-case/edit-document/edit-task.ts#PastePlacement` | -- | interface PastePlacement |
-| `planDateRefusals` | file only | function | `src/use-case/edit-document/edit-task.ts#planDateRefusals` | -- | function planDateRefusals(row: string, start: string, finish: string, held?: Pick<Task, 'start' \| 'finish'>): readonly Refusal[] |
+| `planDateRefusals` | file only | function | `src/use-case/edit-document/edit-task.ts#planDateRefusals` | -- | function planDateRefusals( row: string, start: string, finish: string, held?: Pick<Task, 'start' \| 'finish' \| 'milestone'>, within?: WorkingCalendar, ): read... |
 | `repriced` | file only | function | `src/use-case/edit-document/percent-complete.ts#repriced` | -- | function repriced(within: WorkingCalendar, task: Task): Task |
 | `TaskCommandOf` | file only | type | `src/use-case/edit-document/edit-task.ts#TaskCommandOf` | -- | type TaskCommandOf<K extends TaskCommand['type']> = Extract<TaskCommand, { readonly type: K }> |
 | `withTask` | file only | function | `src/use-case/edit-document/edit-task.ts#withTask` | -- | function withTask(document: Document, next: Task): Document |
@@ -1570,6 +1570,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `readColumns` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#readColumns` | -- | function readColumns(element: XmlElement, definition: string, pairs: ColumnPairs): ColumnsReading |
 | `rowsFromRoot` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#rowsFromRoot` | -- | function rowsFromRoot<Row>( root: XmlElement, collectionName: string, path: string, run: ImportRun, rowOf: (element: XmlElement, path: string) => RowReading<... |
 | `RowsReading` | file only | interface | `src/adapter/document-codec/mspdi-codec.ts#RowsReading` | -- | interface RowsReading<Row> |
+| `scheduleDatesForCounting` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#scheduleDatesForCounting` | -- | function scheduleDatesForCounting(scheduleData: ScheduleData): |
 | `splicedRows` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#splicedRows` | -- | function splicedRows( rows: readonly WrittenRow[], carried: readonly CarriedRow[], path: string, run: ExportRun, ): readonly XmlElement[] |
 | `SummaryTarget` | file only | type | `src/adapter/document-codec/mspdi-codec.ts#SummaryTarget` | -- | type SummaryTarget = (element: XmlElement, column: string) => boolean |
 | `summaryTargetOf` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#summaryTargetOf` | -- | function summaryTargetOf(root: XmlElement): SummaryTarget |
@@ -3531,4 +3532,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1532 name(s) leave through a public entry (983 of them published by table T-064), 1674 more are exported by a file and not by its entry.
+Totals: 1532 name(s) leave through a public entry (983 of them published by table T-064), 1675 more are exported by a file and not by its entry.

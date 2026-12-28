@@ -157,11 +157,12 @@ export function convertedWithinRange(
   applying: Parameters<typeof convertedForApplying>[2] & { readonly byteLength: number },
 ): ConvertedWithinRange {
   const probe = convertedForApplying(UNTOLD, incoming, applying)
-  const checked = validateImportedDocument({ document: probe, byteLength: applying.byteLength, emptyRowTaskUids: [] })
+  const file = { byteLength: applying.byteLength, emptyRowTaskUids: [], fileFormat: applying.format }
+  const checked = validateImportedDocument({ ...file, document: probe })
   const seeds = checked.ok ? new Set<number>() : taskUidsWithAnUnusableDate(checked.refusals, listsOf(probe.scheduleData).tasks)
   const kept = withTaskSubtreesDropped(incoming, seeds, hands.settingsLimitsOf(null), DEFAULT_TASK_GROUP_NAME)
   const document = convertedForApplying(telling, kept.document, applying)
-  const after = validateImportedDocument({ document, byteLength: applying.byteLength, emptyRowTaskUids: [] })
+  const after = validateImportedDocument({ ...file, document })
   return { document, droppedNames: kept.droppedNames, refusals: after.ok ? null : after.refusals }
 }
 
@@ -259,7 +260,7 @@ function acceptedIntake(
   return null
 }
 
-type OpeningFlow = Pick<DocumentFileFlow, 'askHowToOpen' | 'askWhichFileToTakeFrom' | 'askWhetherToLeaveOutBrokenSpots' | 'noteFileOpened' | 'noteUnusableMspdiValue'>
+type OpeningFlow = Pick<DocumentFileFlow, 'askHowToOpen' | 'askWhichFileToTakeFrom' | 'askWhetherToLeaveOutBrokenSpots' | 'noteFileOpened' | 'forgetOpenedFile' | 'noteUnusableMspdiValue'>
 
 interface ReadInFile {
   readonly format: ImportedFormat
@@ -344,15 +345,19 @@ function applyImportedDocument(
 /** @purity non-pure */
 function applyReplacedDocument(
   reading: ReadingTally,
-  flow: Pick<OpeningFlow, 'noteFileOpened'>,
+  flow: Pick<OpeningFlow, 'noteFileOpened' | 'forgetOpenedFile'>,
   store: FileStore | null,
   droppedTaskNames: readonly (string | null)[],
   newer: ApplyingReading,
   readIn: ReadInFile,
   incoming: Document,
 ): void {
-  store?.adoptFileReadToOpen()
-  flow.noteFileOpened(incoming.documentStamp?.fileSavedAt ?? null, readIn.byteLength)
+  // Why: keeping the handle let Ctrl+S write the handed document over the file opened before.
+  if (store === null) flow.forgetOpenedFile()
+  else {
+    store.adoptFileReadToOpen()
+    flow.noteFileOpened(incoming.documentStamp?.fileSavedAt ?? null, readIn.byteLength)
+  }
   const exceptionDaysWithUnreadTimes = newer.exceptionDaysWithUnreadTimes ?? []
   const lines = { droppedTaskNames, missingTaskNames: [], exceptionDaysWithUnreadTimes, reportedCounts: reading.counted() }
   applyOpenedDocument(reading.hands, lines, 'replace', newer, readIn.fileName)
@@ -404,25 +409,25 @@ export async function openDocumentIntoHold(
       hands.raiseNotification(NOTIFICATION_REASON_OF_FORMAT_MISMATCH[reading.mismatch], null)
       return false
     }
-    const decoded = await brokenSpotsLeftOut(hands, flow, acceptedIntake(hands, flow, decodedDocument(reading.format, file.text, current, OPENED_FILE_KNOWN)))
+    const zoned = reading.format === 'mspdi' ? withSystemTimeZone(current) : current
+    const decoded = await brokenSpotsLeftOut(hands, flow, acceptedIntake(hands, flow, decodedDocument(reading.format, file.text, zoned, OPENED_FILE_KNOWN)))
     if (decoded === null) return false
     handedIn = { format: importedFormatOf(reading.format), byteLength: file.byteLength, fileName: file.fileName }
-    incoming = reading.format === 'mspdi' ? withSystemTimeZone(decoded.document) : decoded.document
+    incoming = stampedAsRead(decoded.document, reading.format, readInstantOfWrite(), current)
     tellDecodedIntake(hands, decoded)
     newer = applyingReadingOf(decoded)
   }
   const readIn = handedIn
 
-  const verdict = validateImportedDocument({ document: asOpenedForTheCheck(incoming), byteLength: readIn.byteLength, emptyRowTaskUids: [] })
+  const file = { byteLength: readIn.byteLength, emptyRowTaskUids: [], fileFormat: readIn.format }
+  const verdict = validateImportedDocument({ ...file, document: asOpenedForTheCheck(incoming) })
   const dropping = withUnusableDatesDropped(hands, incoming, verdict)
   const droppedNames = dropping.droppedNames
   incoming = dropping.document
   const afterDropping =
     droppedNames.length === 0
       ? verdict
-      : validateImportedDocument(
-          { document: asOpenedForTheCheck(incoming), byteLength: readIn.byteLength, emptyRowTaskUids: [] },
-        )
+      : validateImportedDocument({ ...file, document: asOpenedForTheCheck(incoming) })
   if (!afterDropping.ok) {
     tellImportRefusals(outer, afterDropping.refusals)
     return false
@@ -543,6 +548,16 @@ export async function reopenDocumentIntoHold(
 function withSystemTimeZone(document: Document): Document {
   const utcOffset = utcOffsetOfKey(readSystemStandardTimeZone()) ?? document.scheduleData.scheduleDataTimeZone.utcOffset
   return { ...document, scheduleData: { ...document.scheduleData, scheduleDataTimeZone: { utcOffset } } }
+}
+
+// Spec: AT-172, IMPS-1067, WS-1
+// Why: an MSPDI file brings no stamp; without one of its own, a write read against the replaced document would land.
+// Trap: a read in the same second as the held stamp would match it, so that read is stamped one second later.
+/** @purity pure */
+function stampedAsRead(document: Document, format: ExchangeFormat, readAt: string, held: Document): Document {
+  if (format !== 'mspdi') return document
+  const at = held.documentStamp?.documentUpdatedAt === readAt ? new Date(Date.parse(readAt) + 1000).toISOString().replace(/\.\d+Z$/, 'Z') : readAt
+  return { ...document, documentStamp: { scheduleDataUpdatedAt: at, documentUpdatedAt: at, lastEditedBy: { type: 'user' } } }
 }
 
 // Spec: FR-304

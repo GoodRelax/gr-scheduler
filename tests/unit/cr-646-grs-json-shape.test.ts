@@ -137,7 +137,7 @@ describe('X-9 IV-23: exactly one TaskStyle per Task', () => {
   })
 
   it('IV-23 / OP-5: opening a GRS JSON whose Task lacks a TaskStyle is refused by PI-13 with reason IV-23 (NT-1)', () => {
-    const told = validateImportedDocument({ document: missingOne() as unknown as Document, byteLength: textOf(missingOne()).length, emptyRowTaskUids: [] })
+    const told = validateImportedDocument({ document: missingOne() as unknown as Document, byteLength: textOf(missingOne()).length, emptyRowTaskUids: [], fileFormat: 'grsJson' })
     expect(told.ok).toBe(false)
     if (!told.ok) {
       const named = told.refusals.filter((one) => one.rule === 'IV-23')

@@ -132,6 +132,7 @@ export interface InvariantRefusal {
   readonly reasonCategory?: never
   readonly at: string
   readonly what: string
+  readonly slopeLimitMinutes?: number
 }
 
 export type EditResult =

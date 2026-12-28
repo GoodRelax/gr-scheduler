@@ -149,7 +149,7 @@ const assignmentOrderIn = (text: string): readonly string[] =>
 function passesTheValidator(document: Document): void {
   const taskGroupIds = new Set((document.scheduleData.taskGroups ?? []).map((taskGroup) => taskGroup.id))
   for (const task of document.scheduleData.tasks ?? []) expect(taskGroupIds.has(task.grs.taskGroupId), `task ${task.uid}`).toBe(true)
-  const verdict = validateImportedDocument({ document, byteLength: 1024, emptyRowTaskUids: [] })
+  const verdict = validateImportedDocument({ document, byteLength: 1024, emptyRowTaskUids: [], fileFormat: 'grsJson' })
   expect(verdict.ok ? [] : verdict.refusals).toEqual([])
 }
 

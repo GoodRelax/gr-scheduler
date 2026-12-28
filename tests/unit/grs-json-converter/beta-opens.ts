@@ -18,7 +18,7 @@ export function betaOpenRefusals(beta: unknown): string[] {
     const faults = read.faults.map((fault) => `schema ${JSON.stringify(fault)}`)
     return faults.length > 0 ? faults : [`refused: ${read.reason}`]
   }
-  const verdict = validateImportedDocument({ document: read.document, byteLength: new TextEncoder().encode(text).length, emptyRowTaskUids: [] })
+  const verdict = validateImportedDocument({ document: read.document, byteLength: new TextEncoder().encode(text).length, emptyRowTaskUids: [], fileFormat: 'grsJson' })
   const refusals = verdict.ok ? [] : verdict.refusals.map((one) => `${one.rule} ${one.at}: ${one.what}`)
   if (hasNoWorkingWeekday(read.document)) refusals.push('IV-17: the calendar has no working weekday')
   if (read.formatVersion !== 'known') refusals.push(`the format version reads as ${read.formatVersion}, not known`)

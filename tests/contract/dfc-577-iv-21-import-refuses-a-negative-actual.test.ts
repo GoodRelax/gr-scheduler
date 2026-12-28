@@ -92,7 +92,7 @@ const SMALL = 1024
 const candidateOf = (document: Document): ImportCandidate => ({
   document,
   byteLength: SMALL,
-  emptyRowTaskUids: [],
+  emptyRowTaskUids: [], fileFormat: 'grsJson',
 })
 
 const verdictOf = (document: Document): ImportVerdict =>

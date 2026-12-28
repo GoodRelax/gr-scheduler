@@ -80,7 +80,7 @@ function keyPathsNamedBeforeExample(language: (typeof LANGUAGES)[number]): reado
 function opened(text: string): { readonly decoded: ReturnType<typeof documentFromJson>; readonly refusals: readonly unknown[] } {
   const decoded = documentFromJson(text, greatestKnownVersion())
   if (!decoded.ok) return { decoded, refusals: [] }
-  const verdict = validateImportedDocument({ document: decoded.document, byteLength: Buffer.byteLength(text), emptyRowTaskUids: [] })
+  const verdict = validateImportedDocument({ document: decoded.document, byteLength: Buffer.byteLength(text), emptyRowTaskUids: [], fileFormat: 'grsJson' })
   return { decoded, refusals: verdict.ok ? [] : verdict.refusals }
 }
 

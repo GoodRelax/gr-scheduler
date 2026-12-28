@@ -66,25 +66,19 @@ function idOfStartTag(startTag: string): string | null {
 }
 
 /** @purity pure */
-function indexOfScriptStart(lowerHtml: string, from: number): number {
-  const NAME = '<script'
-  for (let at = lowerHtml.indexOf(NAME, from); at >= 0; at = lowerHtml.indexOf(NAME, at + 1)) {
-    if (!/[a-z0-9]/.test(lowerHtml.charAt(at + NAME.length))) return at
-  }
-  return -1
-}
-
-/** @purity pure */
 function containerSpans(html: string, elementId: string): readonly ElementSpan[] {
   const spans: ElementSpan[] = []
-  const lower = html.toLowerCase()
+  const scriptStart = /<script(?![a-z0-9])/gi
+  const scriptClose = /<\/script/gi
   let foundAt = 0
   while (foundAt < html.length) {
-    const begin = indexOfScriptStart(lower, foundAt)
+    scriptStart.lastIndex = foundAt
+    const begin = scriptStart.exec(html)?.index ?? -1
     if (begin < 0) break
     const startTagEnd = html.indexOf('>', begin)
     if (startTagEnd < 0) break
-    const closeTag = lower.indexOf('</script', startTagEnd + 1)
+    scriptClose.lastIndex = startTagEnd + 1
+    const closeTag = scriptClose.exec(html)?.index ?? -1
     const closeTagEnd = closeTag < 0 ? -1 : html.indexOf('>', closeTag)
     const end = closeTagEnd < 0 ? html.length : closeTagEnd + 1
     if (idOfStartTag(html.slice(begin, startTagEnd + 1)) === elementId) {

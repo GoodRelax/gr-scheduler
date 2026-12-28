@@ -17,7 +17,14 @@ import {
   type EditHistory,
   type HistoryLimits,
 } from '../../entity/document-model/edit-history/edit-history'
-import { scheduleViolations, withCompletedCustomColors, type ScheduleData, type TaskGroup } from '../../entity/document-model/schedule/schedule'
+import {
+  scheduleViolations,
+  slopeRoomMinutesOf,
+  withCompletedCustomColors,
+  workingCalendarOf,
+  type ScheduleData,
+  type TaskGroup,
+} from '../../entity/document-model/schedule/schedule'
 import {
   editDocument,
   settingsOf,
@@ -27,6 +34,7 @@ import {
   type DrawnTipLanePercents,
   type EditReport,
   type InvariantRefusal,
+  type InvariantRow,
   type Refusal,
   type SettingsLimits,
 } from '../edit-document/edit-document'
@@ -242,6 +250,8 @@ function editedInTurn(input: PlanInput): { readonly held: Document; readonly ref
   const refusals: BatchRefusal[] = []
   const recountedTaskUids = new Set<number>()
   let unreadable: ReadonlyMap<string, number> | null = null
+  let brokenBefore: ReadonlyMap<string, number> = new Map()
+  let lastWrite: { readonly commandIndex: number; readonly broken: readonly KeyedRefusal[] } | null = null
   for (const [commandIndex, command] of input.commands.entries()) {
     const result = editDocument(held, command, input.settingsLimits, input.defaultTaskGroupName, input.drawnTipLanePercents)
     if (!result.ok) {
@@ -249,26 +259,68 @@ function editedInTurn(input: PlanInput): { readonly held: Document; readonly ref
       continue
     }
     if (result.document.scheduleData !== held.scheduleData) {
-      const before: ReadonlyMap<string, number> = unreadable ?? countsByKey(unreadableDatesOf(held.scheduleData))
-      const found = unreadableDatesOf(result.document.scheduleData)
-      const left = beyondHeld(found, before)
-      unreadable = before
+      if (unreadable === null) {
+        const breaches = scheduleBreachesOf(held.scheduleData)
+        unreadable = countsByKey(breaches.unreadable)
+        brokenBefore = countsByKey(breaches.broken)
+      }
+      const found = scheduleBreachesOf(result.document.scheduleData)
+      const left = beyondHeld(found.unreadable, unreadable)
       if (left.length > 0) {
         refusals.push(...left.map(({ rule, at, what }) => ({ rule, at, what, commandIndex })))
         continue
       }
-      unreadable = countsByKey(found)
+      unreadable = countsByKey(found.unreadable)
+      lastWrite = { commandIndex, broken: found.broken }
     }
     held = result.document
     for (const uid of result.report.recountedTaskUids) recountedTaskUids.add(uid)
   }
+  if (lastWrite !== null) {
+    const { commandIndex, broken } = lastWrite
+    refusals.push(...withSlopeLimits(beyondHeld(broken, brokenBefore), held.scheduleData).map((one) => ({ ...one, commandIndex })))
+  }
   return { held, refusals, recountedTaskUids }
 }
 
-// Spec: IV-14, T-220, WS-3, JDG-3261
+// Spec: IV-10, IV-12, IV-19, MG-4
 /** @purity pure */
-function unreadableDatesOf(schedule: ScheduleData): readonly (InvariantRefusal & { readonly key: string })[] {
-  return scheduleViolations(schedule, {}, [UNREADABLE_DATE_ROW]).map((one) => ({ rule: UNREADABLE_DATE_ROW, at: one.at, what: one.what, key: rowKeyOf(schedule, one.at) }))
+function newScheduleRefusalsOf(before: ScheduleData, after: ScheduleData): readonly InvariantRefusal[] {
+  const found = scheduleBreachesOf(after).broken
+  if (found.length === 0) return []
+  return withSlopeLimits(beyondHeld(found, countsByKey(scheduleBreachesOf(before).broken)), after)
+}
+
+// Spec: IMPS-2122, FD-6
+/** @purity pure */
+function withSlopeLimits(found: readonly KeyedRefusal[], schedule: ScheduleData): readonly InvariantRefusal[] {
+  const within = found.some((one) => one.rule === 'IV-12') ? workingCalendarOf(schedule) : null
+  return found.map(/** @purity pure */ ({ rule, at, what }) => {
+    const task = within === null || rule !== 'IV-12' ? undefined : (schedule.tasks ?? [])[Number(at.split('/')[3])]
+    const span = within === null || task === undefined ? null : slopeRoomMinutesOf(within, task)
+    return { rule, at, what, ...(span === null ? {} : { slopeLimitMinutes: span }) }
+  })
+}
+
+// Why: a key of the rule and the row's uid or id; a row that only moves in its list is no new breach.
+/** @purity pure */
+function brokenKeyOf(schedule: ScheduleData, row: string, at: string, what: string): string {
+  const [, , list, index] = at.split('/')
+  const rows: readonly unknown[] = list === 'tasks' ? schedule.tasks ?? [] : schedule.highlightBoxes ?? []
+  return `${row}:${list}/${rowNameOf(rows[Number(index)])}=${what}`
+}
+
+// Spec: IV-14, IV-10, IV-12, IV-19, T-220, WS-3, JDG-3261
+// Why: one walk per written schedule finds every checked row, so the final check costs no extra walk.
+/** @purity pure */
+function scheduleBreachesOf(schedule: ScheduleData): { readonly unreadable: readonly KeyedRefusal[]; readonly broken: readonly KeyedRefusal[] } {
+  const unreadable: KeyedRefusal[] = []
+  const broken: KeyedRefusal[] = []
+  for (const { row, at, what } of scheduleViolations(schedule, {}, WRITE_CHECKED_ROWS)) {
+    if (row === UNREADABLE_DATE_ROW) unreadable.push({ rule: row, at, what, key: rowKeyOf(schedule, at) })
+    else broken.push({ rule: row as InvariantRow, at, what, key: brokenKeyOf(schedule, row, at, what) })
+  }
+  return { unreadable, broken }
 }
 
 // Why: a key is the row's uid or id, the column and the text; an exception has neither, so its copies share one key
@@ -312,6 +364,9 @@ function beyondHeld<T extends { readonly key: string }>(found: readonly T[], hel
 }
 
 const UNREADABLE_DATE_ROW = 'IV-14' as const
+const WRITE_CHECKED_ROWS = [UNREADABLE_DATE_ROW, 'IV-10', 'IV-12', 'IV-19'] as const
+
+type KeyedRefusal = InvariantRefusal & { readonly key: string }
 
 // Spec: T-067, AG-3, AG-10, FR-063, IMPS-212, IMPS-213, IMPS-217, IMPS-1064, IMPS-575, IMPS-2113, CV-3
 /** @purity pure */
@@ -402,6 +457,7 @@ export type ReplacementRefusal =
   | StampRefusal
   | MomentRefusal
   | StepOwnerRefusal
+  | { readonly step: 'WS-3'; readonly reason: 'refused'; readonly refusals: readonly InvariantRefusal[] }
   | {
       readonly step: 'WS-3'
       readonly reason: 'importRefused'
@@ -485,6 +541,10 @@ function importStepPlanOf(
   outcome: Extract<ReturnType<typeof importDocument>, { readonly ok: true }>,
 ): ReplacementPlan {
   const { held } = input
+  if (call.importing.choice === 'merge') {
+    const refusals = newScheduleRefusalsOf(held.document.scheduleData, outcome.document.scheduleData)
+    if (refusals.length > 0) return { ok: false, refusal: { step: 'WS-3', reason: 'refused', refusals } }
+  }
   const history =
     outcome.report.undo === 'oneStep'
       ? historyWithStep(

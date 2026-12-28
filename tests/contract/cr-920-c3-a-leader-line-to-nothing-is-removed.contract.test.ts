@@ -221,6 +221,6 @@ describe('IMPS-2109 -- the Agent API and the embedded startup document keep refu
     const read = documentFromEmbeddedHtml(await htmlOf(rootWith([LOST_TASK])), [EMBEDDED_DOCUMENT_ELEMENT_ID], TEMPLATE.grsJsonVersion)
     if (!read.ok) throw new Error(`premise: the container reads: ${JSON.stringify(read)}`)
     expect(read.document.scheduleData.commentBoxes?.[0]?.leaderTarget).toEqual(LOST_TASK)
-    expect(JSON.stringify(validateImportedDocument({ document: read.document, byteLength: 1024, emptyRowTaskUids: [] }))).toContain('IV-2')
+    expect(JSON.stringify(validateImportedDocument({ document: read.document, byteLength: 1024, emptyRowTaskUids: [], fileFormat: 'grsJson' }))).toContain('IV-2')
   })
 })

@@ -342,7 +342,7 @@ function spanRun(count: number): Span[] {
 describe('IV-24 / S-582: the span count is a T-220 row, not a reading condition of the schema (Chapter 6.1)', () => {
   const S_582 = settingNumber('S-582')
   const importOf = (text: string) =>
-    validateImportedDocument({ document: decodedOk(text), byteLength: text.length, emptyRowTaskUids: [] })
+    validateImportedDocument({ document: decodedOk(text), byteLength: text.length, emptyRowTaskUids: [], fileFormat: 'grsJson' })
 
   it('a weekday with S-582 spans reads and passes the import check', () => {
     const verdict = importOf(withWeekdaySpans(spanRun(S_582)))
@@ -361,7 +361,7 @@ describe('IV-24 / S-582: the span count is a T-220 row, not a reading condition 
     if (!read.ok) {
       expect.fail(`premise: refused by ${read.reason} before the import check`)
     }
-    const verdict = validateImportedDocument({ document: read.document, byteLength: text.length, emptyRowTaskUids: [] })
+    const verdict = validateImportedDocument({ document: read.document, byteLength: text.length, emptyRowTaskUids: [], fileFormat: 'grsJson' })
     expect(verdict.ok).toBe(false)
     if (!verdict.ok) expect(verdict.refusals.map((one) => one.rule)).toContain('IV-24')
   })

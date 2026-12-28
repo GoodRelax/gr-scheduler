@@ -11,8 +11,17 @@ import type {
   Project,
   Resource,
   ScheduleData,
+  Task,
+  WorkingCalendar,
 } from '../../entity/document-model/schedule/schedule'
-import { instantOnSide, workingCalendarOf } from '../../entity/document-model/schedule/schedule'
+import {
+  DATE_COLUMNS,
+  convertedDateTimeOf,
+  instantOnSide,
+  scheduleDataZoneKeyOf,
+  workingCalendarOf,
+  zoneClockOf,
+} from '../../entity/document-model/schedule/schedule'
 import { columnKindOf, isColumnValue } from './grs-json-schema'
 import {
   GRS_NOTE_KEYS,
@@ -293,6 +302,45 @@ export interface ImportRun {
   readonly notices: MspdiNotice[]
 }
 
+/** @purity pure */
+function rowWithDatesAsRead<Row extends object>(
+  row: Row, columns: readonly (keyof Row)[], offsetMinutes: number, isCalendarDay: boolean,
+): Row {
+  let converted = row
+  for (const column of columns) {
+    const value = row[column]
+    if (typeof value !== 'string') continue
+    const read = convertedDateTimeOf(value, offsetMinutes, offsetMinutes, isCalendarDay)
+    if (read.text !== null && (read.isOffsetDropped || read.isFractionDropped)) {
+      converted = { ...converted, [column]: read.text }
+    }
+  }
+  return converted
+}
+
+/** @purity pure */
+function withExceptionDatesAsRead(scheduleData: ScheduleData): ScheduleData {
+  const calendars = scheduleData.calendars?.map(/** @purity pure */ (calendar) => {
+    const exceptions = calendar.exceptions?.map((exception) => rowWithDatesAsRead(exception, DATE_COLUMNS.Exception, 0, true))
+    return exceptions === undefined ? calendar : { ...calendar, exceptions }
+  })
+  return calendars === undefined ? scheduleData : { ...scheduleData, calendars }
+}
+
+// Spec: IMPS-764
+// Why: the opening still needs the original date text for its conversion notice.
+/** @purity pure */
+export function scheduleDatesForCounting(scheduleData: ScheduleData): {
+  readonly workingCalendar: WorkingCalendar
+  readonly taskWithDatesAsRead: (task: Task) => Task
+} {
+  const offsetMinutes = zoneClockOf(scheduleDataZoneKeyOf(scheduleData)).offsetMinutes
+  return {
+    workingCalendar: workingCalendarOf(withExceptionDatesAsRead(scheduleData)),
+    taskWithDatesAsRead: (task) => rowWithDatesAsRead(task, DATE_COLUMNS.Task, offsetMinutes, false),
+  }
+}
+
 // Spec: FR-021, FR-023, IO-1, IMPS-2022, IMPS-2108
 /** @purity pure */
 export function documentFromMspdi(text: string, current: Document): MspdiDecoding {
@@ -316,8 +364,22 @@ export function documentFromMspdi(text: string, current: Document): MspdiDecodin
     notices: run.notices,
     duplicateLeaves: duplicateLeafCount(root),
     shortenedSlopeTasks,
-    exceptionDaysWithUnreadTimes: exceptionDaysWithUnreadTimes(scheduleData),
-    document: { ...current, scheduleData },
+    exceptionDaysWithUnreadTimes: exceptionDaysWithUnreadTimes(withExceptionDatesAsRead(scheduleData)),
+    document: mspdiDocumentOf(current, scheduleData),
+  }
+}
+
+// Spec: OP-3, HS-6, AT-172, AT-175, S-126, IV-3
+// Why: pinned rows of the current document name task groups the file does not have; its stamp is not this file's.
+/** @purity pure */
+function mspdiDocumentOf(current: Document, scheduleData: ScheduleData): Document {
+  const settings = current.documentSettings
+  const { pinnedTaskGroupIds: _pinned, ...unpinned } = settings ?? {}
+  return {
+    grsJsonVersion: current.grsJsonVersion,
+    documentStamp: { lastEditedBy: { type: 'user' } },
+    ...(settings === undefined ? {} : { documentSettings: unpinned }),
+    scheduleData,
   }
 }
 
@@ -399,7 +461,7 @@ function scheduleDataFromRoot(
   return {
     ...withStops,
     sourceFormat: mspdiVersionOf(withStops),
-    highestIssuedUid: highestUidRead(withStops, current.highestIssuedUid ?? 0),
+    highestIssuedUid: highestUidRead(withStops, 0),
   }
 }
 
