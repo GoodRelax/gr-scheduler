@@ -409,10 +409,11 @@ export async function openDocumentIntoHold(
       hands.raiseNotification(NOTIFICATION_REASON_OF_FORMAT_MISMATCH[reading.mismatch], null)
       return false
     }
-    const decoded = await brokenSpotsLeftOut(hands, flow, acceptedIntake(hands, flow, decodedDocument(reading.format, file.text, current, OPENED_FILE_KNOWN)))
+    const zoned = reading.format === 'mspdi' ? withSystemTimeZone(current) : current
+    const decoded = await brokenSpotsLeftOut(hands, flow, acceptedIntake(hands, flow, decodedDocument(reading.format, file.text, zoned, OPENED_FILE_KNOWN)))
     if (decoded === null) return false
     handedIn = { format: importedFormatOf(reading.format), byteLength: file.byteLength, fileName: file.fileName }
-    incoming = reading.format === 'mspdi' ? withSystemTimeZone(decoded.document) : decoded.document
+    incoming = decoded.document
     tellDecodedIntake(hands, decoded)
     newer = applyingReadingOf(decoded)
   }

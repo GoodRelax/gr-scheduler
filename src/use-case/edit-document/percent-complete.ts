@@ -26,12 +26,11 @@ function percentCompleteOf(count: WorkingTimeCounter, task: Task): number | unde
 // Spec: FR-012, IMPS-463
 /** @purity pure */
 export function repriced(within: WorkingCalendar, task: Task): Task {
-  return repricedBy(workingTimeCounterOf(within), task)
+  return withPercentComplete(task, percentCompleteOf(workingTimeCounterOf(within), task))
 }
 
 /** @purity pure */
-function repricedBy(count: WorkingTimeCounter, task: Task): Task {
-  const percentComplete = percentCompleteOf(count, task)
+function withPercentComplete(task: Task, percentComplete: number | undefined): Task {
   if (percentComplete === task.percentComplete) return task
   if (percentComplete !== undefined) return { ...task, percentComplete }
   const { percentComplete: _dropped, ...rest } = task
@@ -41,11 +40,11 @@ function repricedBy(count: WorkingTimeCounter, task: Task): Task {
 // Why: a date outside table T-214 spans more days than the calendar walks; FR-023 drops that Task (IV-14)
 // right after the GRS JSON read, so its stored value is held instead of throwing before the check.
 /** @purity pure */
-function recountedOrHeld(count: WorkingTimeCounter, task: Task): Task {
+function percentCompleteRecountedOrHeld(count: WorkingTimeCounter, task: Task): number | undefined {
   try {
-    return repricedBy(count, task)
+    return percentCompleteOf(count, task)
   } catch (error) {
-    if (error instanceof DaySpanTooWide) return task
+    if (error instanceof DaySpanTooWide) return task.percentComplete
     throw error
   }
 }
@@ -60,19 +59,26 @@ const NO_TASKS: readonly Task[] = []
 // Spec: FR-012, RS-52
 // Why: the calendar edit and the GRS JSON read recount through this one place (EZ-5).
 /** @purity pure */
-export function recountedPercentComplete(schedule: ScheduleData): PercentCompleteRecount {
+export function recountedPercentComplete(
+  schedule: ScheduleData,
+  datesForCounting?: {
+    readonly workingCalendar: WorkingCalendar
+    readonly taskWithDatesAsRead: (task: Task) => Task
+  },
+): PercentCompleteRecount {
   // Why: one counter for the whole pass, so the calendar index is built once, not once per Task (DFC-2472).
-  const count = workingTimeCounterOf(workingCalendarOf(schedule))
+  const count = workingTimeCounterOf(datesForCounting?.workingCalendar ?? workingCalendarOf(schedule))
   const movedTaskUids: number[] = []
 
   const tasks: Task[] = (schedule.tasks ?? NO_TASKS).map(/** @purity non-pure */ (task) => {
-    const next = recountedOrHeld(count, task)
+    const taskForCounting = datesForCounting?.taskWithDatesAsRead(task) ?? task
+    const percentComplete = percentCompleteRecountedOrHeld(count, taskForCounting)
     // Why: an absent percentComplete reads as 0 (AT-39), so a 0 counted for it is no change.
-    if (next.percentComplete === (task.percentComplete ?? 0)) return task
+    if (percentComplete === (task.percentComplete ?? 0)) return task
     // Why: a finish before its start counts below 0; FR-023 drops that Task (IV-10), so it is not told.
-    if (next.percentComplete !== undefined && next.percentComplete < 0) return task
+    if (percentComplete !== undefined && percentComplete < 0) return task
     movedTaskUids.push(task.uid)
-    return next
+    return withPercentComplete(task, percentComplete)
   })
 
   // Trap: keep the old reference when nothing moved; document-change-plan.ts reads a new one as a change.

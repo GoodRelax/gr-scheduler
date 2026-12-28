@@ -6,7 +6,6 @@
 import {
   slopeMinutesPerDayOf,
   slopeRoomMinutesOf,
-  workingCalendarOf,
   type MspdiValue,
   type Passthrough,
   type ScheduleData,
@@ -25,6 +24,7 @@ import {
   integerColumn,
   leaf,
   notice,
+  scheduleDatesForCounting,
   textColumn,
   wholeNumberOf,
   type ExportRun,
@@ -230,14 +230,14 @@ export function withSlopesReadToFit(scheduleData: ScheduleData): {
   const projectPassthrough = project?.grs?.passthrough
   const frames = dayFramesOf(carriedDefinitions(projectPassthrough))
   if (project === undefined) return { scheduleData, shortenedSlopeTasks: 0 }
-  const within = workingCalendarOf(scheduleData)
+  const { workingCalendar, taskWithDatesAsRead } = scheduleDatesForCounting(scheduleData)
   const minutesPerDay = slopeMinutesPerDayOf(project)
   let shortenedSlopeTasks = 0
   const tasks = scheduleData.tasks?.map(/** @purity non-pure */ (task): Task => {
     const { passthrough, ...days } = slopeOfPassthrough(task.grs.passthrough, frames)
     const { passthrough: _read, ...grs } = task.grs
     const read = { ...grs, ...minutesOfDays(days, minutesPerDay) }
-    const minutes = minutesThatFit(read, slopeRoomMinutesOf(within, task))
+    const minutes = minutesThatFit(read, slopeRoomMinutesOf(workingCalendar, taskWithDatesAsRead(task)))
     const isShortened = lengthOf(minutes) < lengthOf(read)
     if (!isShortened && Object.keys(days).length === 0) return task
     if (isShortened) shortenedSlopeTasks += 1

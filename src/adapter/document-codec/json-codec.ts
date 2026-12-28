@@ -20,7 +20,7 @@ import {
   type JsonFault,
 } from './grs-json-schema'
 import { GRS_NOTE_KEYS } from './mspdi-child-placement'
-import { isObject, withoutLeadingByteOrderMark } from './mspdi-codec'
+import { isObject, scheduleDatesForCounting, withoutLeadingByteOrderMark } from './mspdi-codec'
 import { rowsInTreeOrder, tasksInTreeOrder } from '../../entity/document-model/schedule/schedule'
 
 export type { JsonFault } from './grs-json-schema'
@@ -527,7 +527,7 @@ function settledReading(
   read: Document,
   formatVersion: FormatVersionReading,
 ): JsonDecoding {
-  const recount = recountedPercentComplete(read.scheduleData)
+  const recount = recountedPercentComplete(read.scheduleData, scheduleDatesForCounting(read.scheduleData))
   const scheduleData: ScheduleData = recount.schedule
   const settling = settledSettings(read.documentSettings, scheduleData)
   const recounted = scheduleData === read.scheduleData ? read : { ...read, scheduleData }
