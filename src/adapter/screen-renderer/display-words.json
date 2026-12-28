@@ -1677,8 +1677,15 @@
   {
    "specTableRowId": "PR-14",
    "label": {
-    "ja": "開始/終了のスロープ（日）",
-    "en": "Start/Finish Slope (Days)"
+    "ja": "開始スロープ",
+    "en": "Start Slope"
+   }
+  },
+  {
+   "specTableRowId": "PR-57",
+   "label": {
+    "ja": "終了スロープ",
+    "en": "Finish Slope"
    }
   },
   {
@@ -4459,8 +4466,8 @@
   {
    "specTableRowId": "RS-86",
    "text": {
-    "ja": "スロープの日数の和がタスクの期間より長くなるので、変えられません",
-    "en": "The slope days would add up to more than the task's span, so the change was not made."
+    "ja": "開始スロープと終了スロープの和がタスクの開始から終了までの時間より長くなるので、変えられません",
+    "en": "The start slope plus the finish slope would be longer than the time from the task's start to the task's finish, so the change was not made."
    },
    "nextStep": {
     "ja": "スロープを短くするか、タスクの期間を延ばしてください",
@@ -4934,8 +4941,8 @@
   {
    "specTableRowId": "IV-12",
    "text": {
-    "ja": "スロープの日数の和がタスクの期間より長いタスクがあるので、このファイルは開けません",
-    "en": "The slope days of a task add up to more than the span of the task, so GRS cannot open the file."
+    "ja": "開始スロープと終了スロープの和がタスクの開始から終了までの時間より長いタスクがあるので、このファイルは開けません",
+    "en": "The start slope plus the finish slope of a task is longer than the time from the task's start to the task's finish, so GRS cannot open the file."
    },
    "nextStep": {
     "ja": "元のファイルでスロープを短くするか期間を延ばしてから開いてください",
@@ -5991,6 +5998,27 @@
    "text": {
     "ja": "日",
     "en": "days"
+   }
+  },
+  {
+   "part": "slopeDaysUnit",
+   "text": {
+    "ja": "日",
+    "en": "d"
+   }
+  },
+  {
+   "part": "slopeHoursUnit",
+   "text": {
+    "ja": "時間",
+    "en": "h"
+   }
+  },
+  {
+   "part": "slopeMinutesUnit",
+   "text": {
+    "ja": "分",
+    "en": "min"
    }
   },
   {

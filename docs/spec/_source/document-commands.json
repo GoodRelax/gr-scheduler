@@ -49,7 +49,7 @@
    ],
    [
     "⭐ **`edit…` の命令（`editProject` ほか 9 つ）は 1 つの物のプロパティを書く** —— `set` は並べたプロパティを書き、`clear` は並べた任意のプロパティを消す。",
-    "`set` と `clear` の項目は、編集する物の中の JSON Pointer（例 `/grs/startSlopeCalendarDays`）で、GRS JSON の β のキーと入れ子に従う（`grs-document.schema.json`）。",
+    "`set` と `clear` の項目は、編集する物の中の JSON Pointer（例 `/grs/startSlopeMinutes`）で、GRS JSON の β のキーと入れ子に従う（`grs-document.schema.json`）。",
     "`set` か `clear` の少なくとも 1 つを持ち、同じプロパティを両方に書けば断る。",
     "どちらにも無いプロパティは触らない。",
     "命令の判別子は `type` である。",
@@ -598,8 +598,8 @@
      "/parentTaskUid",
      "/hyperlinkAddress",
      "/hyperlink",
-     "/grs/startSlopeCalendarDays",
-     "/grs/finishSlopeCalendarDays"
+     "/grs/startSlopeMinutes",
+     "/grs/finishSlopeMinutes"
     ],
     "clear": [
      "/name",
@@ -608,13 +608,13 @@
      "/parentTaskUid",
      "/hyperlinkAddress",
      "/hyperlink",
-     "/grs/startSlopeCalendarDays",
-     "/grs/finishSlopeCalendarDays"
+     "/grs/startSlopeMinutes",
+     "/grs/finishSlopeMinutes"
     ]
    },
    "carries": {
     "ja": [
-     "タスクの名・備考・予定の日時・期限・傾斜・親・リンクを直す。",
+     "タスクの名・備考・予定の日時・期限・スロープ（時計の分）・親・リンクを直す。",
      "`set` は並べたプロパティを書き、`clear` は並べた任意のプロパティを消す（どちらも編集する物の中の JSON Pointer）。",
      "両方に書いたプロパティは断る。",
      "どちらにも無いプロパティは触らない。",
@@ -622,7 +622,7 @@
      "`start`・`finish` を動かすと `percentComplete` と持ち回りの値を作り直す。"
     ],
     "en": [
-     "Edits the task `taskUid`: the name, notes, planned start and finish, deadline, start and finish slopes, parent task and hyperlink.",
+     "Edits the task `taskUid`: the name, notes, planned start and finish, deadline, start and finish slopes (in clock minutes), parent task and hyperlink.",
      "`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay unchanged.",
      "Nothing is copied to a task group. Moving `start` or `finish` recomputes `percentComplete` and the pass-through values that depend on the dates."
     ]

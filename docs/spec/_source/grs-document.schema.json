@@ -29,6 +29,20 @@
    "entity": "Project",
    "column": "xmlns",
    "rule": "EX-19"
+  },
+  {
+   "grsJsonVersion": "2.0.0",
+   "kind": "converted",
+   "entity": "Task",
+   "column": "startSlopeCalendarDays",
+   "rule": "IMPS-2121"
+  },
+  {
+   "grsJsonVersion": "2.0.0",
+   "kind": "converted",
+   "entity": "Task",
+   "column": "finishSlopeCalendarDays",
+   "rule": "IMPS-2121"
   }
  ],
  "type": "object",
@@ -1260,13 +1274,13 @@
     "grs": {
      "type": "object",
      "properties": {
-      "startSlopeCalendarDays": {
-       "description": "The Start Slope in calendar days: GRS slants the start edge of the Plan Bar inward, from start toward finish, to mark a start that is not firm, without changing the schedule. GRS counts calendar days from the start date to the finish date, and startSlopeCalendarDays plus finishSlopeCalendarDays stays within the calendar days, so a task that starts and finishes on the same date holds 0 in both keys.",
+      "startSlopeMinutes": {
+       "description": "The Start Slope in clock minutes: GRS slants the start edge of the Plan Bar inward, from start toward finish, to mark a start that is not firm, without changing the schedule. 1 day is 1440 minutes: GRS counts every minute of the clock, nights, weekends and holidays included, and does not use project.minutesPerDay (for example, 2160 is 1 day and 12 hours). startSlopeMinutes plus finishSlopeMinutes must not exceed the clock minutes from start to finish: a task from 2026-12-07T08:00:00 to 2026-12-09T17:00:00 holds at most 3420 in the two keys together. GRS draws a slope only on a rectangle or a chevron. Omit the key when the start has no slope. 0 is not the same as an omitted key: on a chevron, 0 draws a flat start edge, and an omitted key keeps the usual notch; on a rectangle, both draw a vertical edge. Hiding the time of day on the screen does not change startSlopeMinutes.",
        "type": "integer",
        "minimum": 0
       },
-      "finishSlopeCalendarDays": {
-       "description": "The Finish Slope in calendar days: GRS slants the finish edge of the Plan Bar inward, from finish toward start, to mark a finish that is not firm, without changing the schedule. GRS counts calendar days from the start date to the finish date, and startSlopeCalendarDays plus finishSlopeCalendarDays stays within the calendar days, so a task that starts and finishes on the same date holds 0 in both keys.",
+      "finishSlopeMinutes": {
+       "description": "The Finish Slope in clock minutes: GRS slants the finish edge of the Plan Bar inward, from finish toward start, to mark a finish that is not firm, without changing the schedule. 1 day is 1440 minutes: GRS counts every minute of the clock, nights, weekends and holidays included, and does not use project.minutesPerDay (for example, 2160 is 1 day and 12 hours). startSlopeMinutes plus finishSlopeMinutes must not exceed the clock minutes from start to finish: a task from 2026-12-07T08:00:00 to 2026-12-09T17:00:00 holds at most 3420 in the two keys together. GRS draws a slope only on a rectangle or a chevron. Omit the key when the finish has no slope. 0 is not the same as an omitted key: on a chevron, 0 draws a flat finish edge, and an omitted key keeps the usual tip; on a rectangle, both draw a vertical edge. Hiding the time of day on the screen does not change finishSlopeMinutes.",
        "type": "integer",
        "minimum": 0
       },

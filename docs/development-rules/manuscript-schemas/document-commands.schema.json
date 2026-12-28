@@ -488,7 +488,7 @@
    }
   },
   "pointer": {
-   "description": "A JSON Pointer into the edited object of grs-document.schema.json (RFC 6901), e.g. /grs/startSlopeCalendarDays.",
+   "description": "A JSON Pointer into the edited object of grs-document.schema.json (RFC 6901), e.g. /grs/startSlopeMinutes.",
    "type": "string",
    "pattern": "^(/[A-Za-z][A-Za-z0-9]*)+$"
   },

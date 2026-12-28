@@ -14,7 +14,7 @@
 
 **`Agent API` は 1 つの面に 30 のメンバをフラットに並べる。**  
 用途別に分けない理由は Chapter 5.2 が持つ（`R2.5`）。  
-いまの版は `3.0.0` である（`AM-1` が返す値）。  
+いまの版は `4.0.0` である（`AM-1` が返す値）。  
 版は、文書の形式の版（`FR-073`）と同じ書式の semver（`MAJOR.MINOR.PATCH`）である —— 呼び方が変われば、版はそれまでのどの版よりも大きくなる（表 T-035 の `AG-1`）。  
 版の決め方と上げ方は `docs/development-rules/10-versions.md` の表が持つ。  
 ⭐ **呼び方（引数の名・型・意味と戻り値）は本表と 表 T-400 が持つ** —— コードの `AgentApi` の型と、MCP の道具の入力の形は本表の原稿から生成し、手で書かない。  
@@ -144,7 +144,7 @@ GRS JSON notes: the points that are easy to get wrong. The schema descriptions s
 Times. Every date-time is a wall clock in scheduleData.scheduleDataTimeZone (for example UTC+09:00), written YYYY-MM-DDTHH:MM:SS to the minute, and GRS writes no Z and no offset. When a file or a command gives a date-time with Z or an offset, GRS converts the date-time to the same moment in scheduleData.scheduleDataTimeZone (2027-01-04T09:00:00+05:30 becomes 2027-01-04T12:30:00 in a UTC+09:00 document). GRS drops fractional seconds from every date-time GRS reads. A calendar day (the fromDate and toDate of an exception, a day of a Highlight Box or of a column filter) keeps the written date and time and only loses the offset. Read the document back to see the stored value.
 A date alone (YYYY-MM-DD) is not a date-time: always write the time of day too. For example, with the default working hours (08:00 to 17:00), a task that starts on 2026-12-07 has the start 2026-12-07T08:00:00, and a task that finishes on 2026-12-11 has the finish 2026-12-11T17:00:00. When project.defaultFinishTime is 00:00:00, 00:00:00 means 24:00, the end of the day: write a finish-side date-time (finish, actualFinish, stop, deadline, project.statusDate, and the finish of a baseline task) and the start, actualStart, resume and finish of a milestone on day D as 00:00:00 of the day after D, and GRS reads the date-time as the end of day D.
 project.statusDate is a date-time like the other date-times. When the document shows the time of day, GRS draws the status line and the progress line at the time the status date holds; when the document shows days only, GRS draws both lines at the day that the status date ends (00:00:00 ends the day before).
-Lengths. Durations and lags count working minutes of the document calendar; one working day is project.minutesPerDay minutes, 480 when project.minutesPerDay is absent.
+Lengths. Durations and lags count working minutes of the document calendar; one working day is project.minutesPerDay minutes, 480 when project.minutesPerDay is absent. The slopes of a task (startSlopeMinutes and finishSlopeMinutes) count clock minutes instead: one day is 1440 minutes.
 Dependencies. A dependency sits in the predecessorLinks list of the later task and names the earlier task by predecessorUid.
 PredecessorLink.type is a number: 0 finish-to-finish, 1 finish-to-start, 2 start-to-finish, 3 start-to-start.
 linkLag is in tenths of a minute whatever lagFormat says: one working day of lag is project.minutesPerDay x 10.

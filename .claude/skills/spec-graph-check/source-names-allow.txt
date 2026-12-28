@@ -39,8 +39,6 @@ screen | K-60 | themeHue | Theme Color | JDG-2720: the value is a hue angle 0-35
 screen | K-69 | leftEdgeDay | Left Edge Date | JDG-3807: the frozen beta key; Day is the schema shape of a day, Date the screen word
 screen | K-78 | isProgressMarkerVisible | Progress Status Mark | JDG-3742: the screen word is settled; the key becomes isProgressStatusMarkVisible in the GRS JSON beta, applied by CR-851
 screen | K-83 | isGroupGridLinesVisible | Task Group Grid Lines | JDG-3745: the screen word is settled; the key becomes isTaskGroupGridLinesVisible in the GRS JSON beta, applied by CR-851
-screen | PR-14 | grs.startSlopeCalendarDays | Start/Finish Slope (Days) | JDG-3838: the screen word is settled; one field edits both slopes, and the beta key counts calendar days (CR-851)
-screen | PR-14 | grs.finishSlopeCalendarDays | Start/Finish Slope (Days) | JDG-3838: the screen word is settled; one field edits both slopes, and the beta key counts calendar days (CR-851)
 screen | K-73 | stackDirection | Task Placement Direction | JDG-3913: the screen word is settled; the GRS JSON beta key is taskPlacementDirection (RN-5 of table T-104)
 screen | PR-51 | hyperlinkAddress | Hyperlink URL | JDG-3807: the frozen beta key (the MSPDI name HyperlinkAddress); JDG-4569: the screen word is settled; allowed by JDG-4580
 screen | PR-53 | hyperlinkAddress | Hyperlink URL | JDG-3807: the frozen beta key (the MSPDI name HyperlinkAddress); JDG-4569: the screen word is settled; allowed by JDG-4580

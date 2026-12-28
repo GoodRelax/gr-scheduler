@@ -73,7 +73,7 @@
 | P-17 | `actualPlacement` | 実績の置き方（`'inside'` = 内側 / `'below'` = 下 / `'atActualDate'` = 実績日）。<br>`Task.milestone` と `taskShape` から導出する |
 | P-18 | `stroke.color` / `fill.color` / `stroke.widthPx` | 線色 / 塗り色 / 線の太さ |
 | P-19 | `'transparent'` | 透明。<br>`stroke.color` / `fill.color` / `TaskGroup.style.color` が取りうる値であり、`tbl-settings.md` の 表 T-294 の保存する綴りの 1 つである（`S-324`）。<br>`null`（選んでいない）とは別物である |
-| P-21 | `startSlopeCalendarDays` / `finishSlopeCalendarDays` | 開始のスロープ（暦日） / 終了のスロープ（暦日） |
+| P-21 | `startSlopeMinutes` / `finishSlopeMinutes` | 開始のスロープ（分） / 終了のスロープ（分） |
 | P-22 | `parentTaskUid` | 親タスク（深さは導出する） |
 | P-23 | `linkType` | 依存の種別（4 値は表 T-018 が持つ） |
 

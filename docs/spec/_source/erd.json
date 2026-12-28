@@ -2584,17 +2584,17 @@
      "columns": [
       {
        "seat": 40,
-       "name": "startSlopeCalendarDays",
+       "name": "startSlopeMinutes",
        "type": "整数（0 以上）",
        "required": false,
        "key": "",
        "origin": "Consume",
        "exchange": "Task/ExtendedAttribute",
        "meaning": {
-        "ja": "開始のスロープ（開始の端を斜めに落とす暦日。確定していない日付）。開始のスロープ（暦日）。GRS は予定バーの開始の端を内側へ（開始から終了の向きへ）斜めにして、確定していない開始を示す。GRS はスケジュールを変えない。暦日で数える。1 日に満たないタスクには付かない —— 開始のスロープと終了のスロープの和は、開始の日付から終了の日付までの暦日を超えない（`05-07-design.md` の 表 T-220 の `IV-12`）ので、同じ日付に始まり終わるタスクは 0 だけを持てる"
+        "ja": "開始のスロープ（分）。GRS は予定バーの開始の端を内側へ（開始から終了の向きへ）斜めにして、確定していない開始を示す。GRS はスケジュールを変えない。1 日は 1440 分とし、夜・週末・例外日の分も数える（`Project.minutesPerDay` で換えない。例 2160 は 1 日 12 時間）。開始のスロープと終了のスロープの和は、`start` の瞬間から `finish` の瞬間までの時計の分を超えない（`05-07-design.md` の 表 T-220 の `IV-12`。例 `2026-12-07T08:00:00` から `2026-12-09T17:00:00` までの `Task` は、合わせて 3420 分まで）。無いことと 0 は違う —— 矢羽根では、無ければ既定の深さ、0 なら平らな端になる（`01-04-requirements.md` の 表 T-012a の `FD-5`）。時刻を表示しない間も値は変わらない"
        },
        "schemaNote": {
-        "en": "The Start Slope in calendar days: GRS slants the start edge of the Plan Bar inward, from start toward finish, to mark a start that is not firm, without changing the schedule. GRS counts calendar days from the start date to the finish date, and startSlopeCalendarDays plus finishSlopeCalendarDays stays within the calendar days, so a task that starts and finishes on the same date holds 0 in both keys."
+        "en": "The Start Slope in clock minutes: GRS slants the start edge of the Plan Bar inward, from start toward finish, to mark a start that is not firm, without changing the schedule. 1 day is 1440 minutes: GRS counts every minute of the clock, nights, weekends and holidays included, and does not use project.minutesPerDay (for example, 2160 is 1 day and 12 hours). startSlopeMinutes plus finishSlopeMinutes must not exceed the clock minutes from start to finish: a task from 2026-12-07T08:00:00 to 2026-12-09T17:00:00 holds at most 3420 in the two keys together. GRS draws a slope only on a rectangle or a chevron. Omit the key when the start has no slope. 0 is not the same as an omitted key: on a chevron, 0 draws a flat start edge, and an omitted key keeps the usual notch; on a rectangle, both draw a vertical edge. Hiding the time of day on the screen does not change startSlopeMinutes."
        },
        "schema": {
         "type": "integer",
@@ -2603,17 +2603,17 @@
       },
       {
        "seat": 41,
-       "name": "finishSlopeCalendarDays",
+       "name": "finishSlopeMinutes",
        "type": "整数（0 以上）",
        "required": false,
        "key": "",
        "origin": "Consume",
        "exchange": "Task/ExtendedAttribute",
        "meaning": {
-        "ja": "終了のスロープ（終了の端を斜めに落とす暦日。確定していない日付）。終了のスロープ（暦日）。GRS は予定バーの終了の端を内側へ（終了から開始の向きへ）斜めにして、確定していない終了を示す。GRS はスケジュールを変えない。暦日で数える。1 日に満たないタスクには付かない —— 開始のスロープと終了のスロープの和は、開始の日付から終了の日付までの暦日を超えない（`05-07-design.md` の 表 T-220 の `IV-12`）ので、同じ日付に始まり終わるタスクは 0 だけを持てる"
+        "ja": "終了のスロープ（分）。GRS は予定バーの終了の端を内側へ（終了から開始の向きへ）斜めにして、確定していない終了を示す。GRS はスケジュールを変えない。1 日は 1440 分とし、夜・週末・例外日の分も数える（`Project.minutesPerDay` で換えない。例 2160 は 1 日 12 時間）。開始のスロープと終了のスロープの和は、`start` の瞬間から `finish` の瞬間までの時計の分を超えない（`05-07-design.md` の 表 T-220 の `IV-12`。例 `2026-12-07T08:00:00` から `2026-12-09T17:00:00` までの `Task` は、合わせて 3420 分まで）。無いことと 0 は違う —— 矢羽根では、無ければ既定の深さ、0 なら平らな端になる（`01-04-requirements.md` の 表 T-012a の `FD-5`）。時刻を表示しない間も値は変わらない"
        },
        "schemaNote": {
-        "en": "The Finish Slope in calendar days: GRS slants the finish edge of the Plan Bar inward, from finish toward start, to mark a finish that is not firm, without changing the schedule. GRS counts calendar days from the start date to the finish date, and startSlopeCalendarDays plus finishSlopeCalendarDays stays within the calendar days, so a task that starts and finishes on the same date holds 0 in both keys."
+        "en": "The Finish Slope in clock minutes: GRS slants the finish edge of the Plan Bar inward, from finish toward start, to mark a finish that is not firm, without changing the schedule. 1 day is 1440 minutes: GRS counts every minute of the clock, nights, weekends and holidays included, and does not use project.minutesPerDay (for example, 2160 is 1 day and 12 hours). startSlopeMinutes plus finishSlopeMinutes must not exceed the clock minutes from start to finish: a task from 2026-12-07T08:00:00 to 2026-12-09T17:00:00 holds at most 3420 in the two keys together. GRS draws a slope only on a rectangle or a chevron. Omit the key when the finish has no slope. 0 is not the same as an omitted key: on a chevron, 0 draws a flat finish edge, and an omitted key keeps the usual tip; on a rectangle, both draw a vertical edge. Hiding the time of day on the screen does not change finishSlopeMinutes."
        },
        "schema": {
         "type": "integer",

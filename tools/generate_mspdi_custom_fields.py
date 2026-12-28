@@ -5,7 +5,7 @@
     python tools/generate_mspdi_custom_fields.py --check
 
 AT-40 and AT-41 of table T-058 name `Task/ExtendedAttribute` as where
-`grs.startSlopeCalendarDays` and `grs.finishSlopeCalendarDays` ride (the
+`grs.startSlopeMinutes` and `grs.finishSlopeMinutes` ride (the
 alpha fadeInDays / fadeOutDays, JDG-3732; the aliases follow, JDG-3312), and EX-6 / EX-8 of table T-033 rule how the
 frames are chosen and how the definition is written. Neither says WHICH frame --
 that is two numbers, and docs/spec/_source/mspdi-custom-fields.json is the one
@@ -50,7 +50,7 @@ REL_SELF = 'tools/generate_mspdi_custom_fields.py'
 COLUMN_ROW = re.compile(r'^\| (AT-\d+[a-z]?) \|')
 # The column cell writes the nested path `grs.<name>`; the frame prefers the
 # bare column name.
-SLOPE_CELL = re.compile(r'`(?:grs\.)?((?:start|finish)SlopeCalendarDays)`')
+SLOPE_CELL = re.compile(r'`(?:grs\.)?((?:start|finish)SlopeMinutes)`')
 
 
 def path_of(rel):
@@ -154,7 +154,7 @@ def build():
             'GENERATED -- do not edit by hand. Your change is overwritten by '
             'the next rebuild.',
             'Generated from %s (the two MSPDI custom-field frames GRS borrows '
-            'for the start / finish slope day counts, EX-6 / EX-8 of table T-033), which is '
+            'for the start / finish slope minute counts, EX-6 / EX-8 of table T-033), which is '
             'the single source of truth. The generator is %s.'
             % (REL_SOURCE, REL_SELF),
             'Rebuild: npm run gen   |   npm run gen:check fails on drift.',

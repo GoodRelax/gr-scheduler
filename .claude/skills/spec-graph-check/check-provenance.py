@@ -155,7 +155,7 @@ ARTIFACTS = [
     # so this artifact drifts if a table moves and the manuscript does not.
     ('src/adapter/screen-renderer/display-words.json',
      'docs/spec/_source/display-words.json'),
-    # The two MSPDI custom-field frames GRS borrows for the slope day counts
+    # The two MSPDI custom-field frames GRS borrows for the slope minute counts
     # (EX-6 / EX-8 of table T-033). ⚠️ The FieldID numbers are a quotation from
     # Microsoft's PjCustomField enumeration, so the manuscript has to say where
     # they came from as well as what it is -- rule 03 section 1 forbids typing

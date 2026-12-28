@@ -226,12 +226,12 @@
    "to": "docs/spec/_source/property-items.json",
    "family": "PR",
    "fields": {
-    "specTableRowId": 50
+    "specTableRowId": 51
    },
    "prefixes": [
     "PR"
    ],
-   "count": 50
+   "count": 51
   },
   {
    "from": "docs/spec/_source/document-commands.json",
@@ -261,10 +261,10 @@
    "to": "docs/spec/_source/erd.json",
    "family": "entity names",
    "fields": {
-    "entity": 4
+    "entity": 6
    },
    "prefixes": [],
-   "count": 4
+   "count": 6
   },
   {
    "from": "docs/spec/_source/mspdi-custom-fields.json",
@@ -929,7 +929,7 @@
   {
    "from": "docs/spec/_source/erd.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 38
+   "count": 42
   },
   {
    "from": "docs/spec/_source/erd.json",
@@ -1049,7 +1049,7 @@
   {
    "from": "docs/spec/_source/glossary.json",
    "to": "docs/spec/_source/property-items.json",
-   "count": 44
+   "count": 45
   },
   {
    "from": "docs/spec/_source/glossary.json",
@@ -1164,7 +1164,7 @@
   {
    "from": "docs/spec/_source/property-items.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 60
+   "count": 70
   },
   {
    "from": "docs/spec/_source/property-items.json",
@@ -1468,6 +1468,20 @@
    "count": 2
   },
   {
+   "from": "docs/spec/_source/grs-json-changes.json",
+   "field": "column",
+   "token": "Task.finishSlopeCalendarDays",
+   "status": "unresolved",
+   "count": 1
+  },
+  {
+   "from": "docs/spec/_source/grs-json-changes.json",
+   "field": "column",
+   "token": "Task.startSlopeCalendarDays",
+   "status": "unresolved",
+   "count": 1
+  },
+  {
    "from": "docs/spec/_source/property-items.json",
    "field": "columns",
    "token": "PredecessorLink.successorUid",
@@ -1742,7 +1756,7 @@
    "TM": 5,
    "TP": 9,
    "TV": 13,
-   "TX": 12,
+   "TX": 13,
    "TY": 9,
    "UK": 13,
    "UN": 21,
@@ -1841,7 +1855,7 @@
    "RS": 101
   },
   "docs/spec/_source/property-items.json": {
-   "PR": 50
+   "PR": 51
   },
   "docs/spec/_source/published-entries.json": {
    "PI": 62

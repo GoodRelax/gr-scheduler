@@ -7144,14 +7144,14 @@
    ]
   },
   {
-   "key": "startSlopeCalendarDays",
+   "key": "startSlopeMinutes",
    "label": {
-    "en": "startSlopeCalendarDays",
-    "ja": "startSlopeCalendarDays"
+    "en": "startSlopeMinutes",
+    "ja": "startSlopeMinutes"
    },
    "definition": {
-    "en": "The Start Slope in calendar days: GRS slants the start edge of the Plan Bar inward, from start toward finish, to mark a start that is not firm, without changing the schedule.",
-    "ja": "開始のスロープ（暦日）。GRS は予定バーの開始の端を内側へ（開始から終了の向きへ）斜めにして、確定していない開始を示す。GRS はスケジュールを変えない。"
+    "en": "The Start Slope in clock minutes (1 day is 1440): GRS slants the start edge of the Plan Bar inward, from start toward finish, to mark a start that is not firm, without changing the schedule.",
+    "ja": "開始のスロープ（時計の分。1 日は 1440）。GRS は予定バーの開始の端を内側へ（開始から終了の向きへ）斜めにして、確定していない開始を示す。GRS はスケジュールを変えない。"
    },
    "renames": [
     {
@@ -7164,12 +7164,24 @@
      "basis": [
       "JDG-3732"
      ]
+    },
+    {
+     "from": "startSlopeCalendarDays",
+     "version": "GRS JSON 2.0.0",
+     "reason": {
+      "en": "The owner ruled that a slope is held in minutes, and the name says the unit (CR-943).",
+      "ja": "スロープの長さを分で持つと持ち主が裁定し、名が単位を言う（CR-943）。"
+     },
+     "basis": [
+      "JDG-4929"
+     ]
     }
    ],
    "xGroup": "task",
    "checkedBasis": [
     "JDG-3781",
-    "JDG-3807"
+    "JDG-3807",
+    "JDG-4929"
    ],
    "xSpecTableRowId": "P-21",
    "xSince": "2026-11-01T00:00:00Z",
@@ -7181,14 +7193,14 @@
    ]
   },
   {
-   "key": "finishSlopeCalendarDays",
+   "key": "finishSlopeMinutes",
    "label": {
-    "en": "finishSlopeCalendarDays",
-    "ja": "finishSlopeCalendarDays"
+    "en": "finishSlopeMinutes",
+    "ja": "finishSlopeMinutes"
    },
    "definition": {
-    "en": "The Finish Slope in calendar days: GRS slants the finish edge of the Plan Bar inward, from finish toward start, to mark a finish that is not firm, without changing the schedule.",
-    "ja": "終了のスロープ（暦日）。GRS は予定バーの終了の端を内側へ（終了から開始の向きへ）斜めにして、確定していない終了を示す。GRS はスケジュールを変えない。"
+    "en": "The Finish Slope in clock minutes (1 day is 1440): GRS slants the finish edge of the Plan Bar inward, from finish toward start, to mark a finish that is not firm, without changing the schedule.",
+    "ja": "終了のスロープ（時計の分。1 日は 1440）。GRS は予定バーの終了の端を内側へ（終了から開始の向きへ）斜めにして、確定していない終了を示す。GRS はスケジュールを変えない。"
    },
    "renames": [
     {
@@ -7201,12 +7213,24 @@
      "basis": [
       "JDG-3732"
      ]
+    },
+    {
+     "from": "finishSlopeCalendarDays",
+     "version": "GRS JSON 2.0.0",
+     "reason": {
+      "en": "The owner ruled that a slope is held in minutes, and the name says the unit (CR-943).",
+      "ja": "スロープの長さを分で持つと持ち主が裁定し、名が単位を言う（CR-943）。"
+     },
+     "basis": [
+      "JDG-4929"
+     ]
     }
    ],
    "xGroup": "task",
    "checkedBasis": [
     "JDG-3781",
-    "JDG-3807"
+    "JDG-3807",
+    "JDG-4929"
    ],
    "xSpecTableRowId": "P-21",
    "xSince": "2026-11-01T00:00:00Z",
@@ -14892,7 +14916,7 @@
     "spec"
    ],
    "xTags": [
-    "startSlopeCalendarDays"
+    "startSlopeMinutes"
    ]
   },
   {
@@ -21985,14 +22009,14 @@
    ]
   },
   {
-   "key": "taskStartFinishSlopeDaysField",
+   "key": "taskStartSlopeField",
    "label": {
-    "en": "Start/Finish Slope (Days)",
-    "ja": "開始/終了のスロープ（日）"
+    "en": "Start Slope",
+    "ja": "開始スロープ"
    },
    "definition": {
-    "en": "The Properties Panel field that shows and edits the start slope and the finish slope (in days) of the selected task.",
-    "ja": "選んだタスクの開始と終了のスロープ（日）を表示し編集する、プロパティパネルの欄。"
+    "en": "The Properties Panel field that shows and edits the start slope of the selected task in days, or in days, hours and minutes.",
+    "ja": "選んだタスクの開始のスロープを、日、または日・時間・分で表示し編集する、プロパティパネルの欄。"
    },
    "renames": [
     {
@@ -22031,16 +22055,41 @@
       "JDG-3916"
      ],
      "xLanguage": "ja"
+    },
+    {
+     "from": "Start/Finish Slope (Days)",
+     "version": "GRS JSON 2.0.0",
+     "reason": {
+      "en": "The owner ruled that the start slope and the finish slope take one row each (CR-943).",
+      "ja": "開始のスロープと終了のスロープを 1 行ずつに分けると持ち主が裁定した（CR-943）。"
+     },
+     "basis": [
+      "JDG-4929"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "開始/終了のスロープ（日）",
+     "version": "GRS JSON 2.0.0",
+     "reason": {
+      "en": "The owner ruled that the start slope and the finish slope take one row each (CR-943).",
+      "ja": "開始のスロープと終了のスロープを 1 行ずつに分けると持ち主が裁定した（CR-943）。"
+     },
+     "basis": [
+      "JDG-4929"
+     ],
+     "xLanguage": "ja"
     }
    ],
    "xGroup": "propertiesPanelFields",
-   "xIdentifier": "startFinishSlopeDaysField",
+   "xIdentifier": "startSlopeField",
    "xOwner": "Task",
    "checkedBasis": [
     "JDG-1651",
     "JDG-3838",
     "JDG-3913",
-    "JDG-3916"
+    "JDG-3916",
+    "JDG-4929"
    ],
    "xSpecTableRowId": "PR-14",
    "xUses": [
@@ -22048,7 +22097,99 @@
     "spec"
    ],
    "xTags": [
-    "startSlopeCalendarDays"
+    "startSlopeMinutes"
+   ]
+  },
+  {
+   "key": "taskFinishSlopeField",
+   "label": {
+    "en": "Finish Slope",
+    "ja": "終了スロープ"
+   },
+   "definition": {
+    "en": "The Properties Panel field that shows and edits the finish slope of the selected task in days, or in days, hours and minutes.",
+    "ja": "選んだタスクの終了のスロープを、日、または日・時間・分で表示し編集する、プロパティパネルの欄。"
+   },
+   "renames": [
+    {
+     "from": "Fade In/Out Days",
+     "version": "BGQA9",
+     "reason": {
+      "en": "The owner settled the name (BGQA9 question 14-1).",
+      "ja": "持ち主が名を決めた（BGQA9 の問 14-1）。"
+     },
+     "basis": [
+      "JDG-3838"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "フェード日数 前/後",
+     "version": "BGQA9",
+     "reason": {
+      "en": "The owner settled the name (BGQA9 question 14-1).",
+      "ja": "持ち主が名を決めた（BGQA9 の問 14-1）。"
+     },
+     "basis": [
+      "JDG-3838"
+     ],
+     "xLanguage": "ja"
+    },
+    {
+     "from": "開始/終了の傾き（日）",
+     "version": "BGQA9",
+     "reason": {
+      "en": "The owner settled the name (BGQA9 question 15; the list of round 7, JDG-3916).",
+      "ja": "持ち主が名を決めた（BGQA9 の問 15。7 回目の一覧、JDG-3916）。"
+     },
+     "basis": [
+      "JDG-3913",
+      "JDG-3916"
+     ],
+     "xLanguage": "ja"
+    },
+    {
+     "from": "Start/Finish Slope (Days)",
+     "version": "GRS JSON 2.0.0",
+     "reason": {
+      "en": "The owner ruled that the start slope and the finish slope take one row each (CR-943).",
+      "ja": "開始のスロープと終了のスロープを 1 行ずつに分けると持ち主が裁定した（CR-943）。"
+     },
+     "basis": [
+      "JDG-4929"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "開始/終了のスロープ（日）",
+     "version": "GRS JSON 2.0.0",
+     "reason": {
+      "en": "The owner ruled that the start slope and the finish slope take one row each (CR-943).",
+      "ja": "開始のスロープと終了のスロープを 1 行ずつに分けると持ち主が裁定した（CR-943）。"
+     },
+     "basis": [
+      "JDG-4929"
+     ],
+     "xLanguage": "ja"
+    }
+   ],
+   "xGroup": "propertiesPanelFields",
+   "xIdentifier": "finishSlopeField",
+   "xOwner": "Task",
+   "checkedBasis": [
+    "JDG-1651",
+    "JDG-3838",
+    "JDG-3913",
+    "JDG-3916",
+    "JDG-4929"
+   ],
+   "xSpecTableRowId": "PR-57",
+   "xUses": [
+    "screen",
+    "spec"
+   ],
+   "xTags": [
+    "finishSlopeMinutes"
    ]
   },
   {
@@ -34407,8 +34548,8 @@
     "ja": "slopeWithoutFinish"
    },
    "definition": {
-    "en": "A task has a slope (startSlopeCalendarDays or finishSlopeCalendarDays) but no finish.",
-    "ja": "タスクがスロープ（startSlopeCalendarDays か finishSlopeCalendarDays）を持つのに、終了を持たない。"
+    "en": "A task has a slope (startSlopeMinutes or finishSlopeMinutes) but no finish.",
+    "ja": "タスクがスロープ（startSlopeMinutes か finishSlopeMinutes）を持つのに、終了を持たない。"
    },
    "renames": [
     {
@@ -34445,8 +34586,8 @@
     "ja": "slopeLongerThanTask"
    },
    "definition": {
-    "en": "The slopes (startSlopeCalendarDays plus finishSlopeCalendarDays) are longer than the task, counted in calendar days.",
-    "ja": "スロープ（startSlopeCalendarDays と finishSlopeCalendarDays の和）が、暦日で数えてタスクより長い。"
+    "en": "The slopes (startSlopeMinutes plus finishSlopeMinutes) are longer than the clock minutes from the start to the finish of the task.",
+    "ja": "スロープ（startSlopeMinutes と finishSlopeMinutes の和）が、タスクの開始から終了までの時計の分より長い。"
    },
    "renames": [
     {

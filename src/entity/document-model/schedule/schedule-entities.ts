@@ -235,9 +235,9 @@ export interface Task {
   /** AT-208 */
   readonly grs: {
     /** AT-40 */
-    readonly startSlopeCalendarDays?: number
+    readonly startSlopeMinutes?: number
     /** AT-41 */
-    readonly finishSlopeCalendarDays?: number
+    readonly finishSlopeMinutes?: number
     /** AT-209 */
     readonly style: TaskStyle
     /** AT-61 */
@@ -741,8 +741,8 @@ export const COLUMN_SHAPES: {
     parentTaskUid: { kind: 'integer', choices: null, min: 1, max: 2147483647, isRequired: false },
     siblingIndex: { kind: 'integer', choices: null, min: 0, max: null, isRequired: false },
     grs: { kind: 'object', choices: null, min: null, max: null, isRequired: true },
-    'grs.startSlopeCalendarDays': { kind: 'integer', choices: null, min: 0, max: null, isRequired: false },
-    'grs.finishSlopeCalendarDays': { kind: 'integer', choices: null, min: 0, max: null, isRequired: false },
+    'grs.startSlopeMinutes': { kind: 'integer', choices: null, min: 0, max: null, isRequired: false },
+    'grs.finishSlopeMinutes': { kind: 'integer', choices: null, min: 0, max: null, isRequired: false },
     'grs.style': { kind: 'object', choices: null, min: null, max: null, isRequired: true },
     'grs.taskGroupId': { kind: 'string', choices: null, min: null, max: null, isRequired: true },
     'grs.importOrigin': { kind: 'object', choices: null, min: null, max: null, isRequired: false },

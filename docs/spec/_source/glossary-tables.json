@@ -364,9 +364,9 @@
     },
     {
      "id": "P-21",
-     "name": "`startSlopeCalendarDays` / `finishSlopeCalendarDays`",
+     "name": "`startSlopeMinutes` / `finishSlopeMinutes`",
      "japanese": {
-      "ja": "開始のスロープ（暦日） / 終了のスロープ（暦日）"
+      "ja": "開始のスロープ（分） / 終了のスロープ（分）"
      }
     },
     {

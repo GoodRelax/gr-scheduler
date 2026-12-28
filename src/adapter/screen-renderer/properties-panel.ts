@@ -1057,6 +1057,7 @@ type TaskPropertyItemRow =
   | 'PR-10'
   | 'PR-17'
   | 'PR-14'
+  | 'PR-57'
   | 'PR-15'
   | 'PR-37'
   | 'PR-38'

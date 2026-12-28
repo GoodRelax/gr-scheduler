@@ -12,9 +12,10 @@ of the beta object that the alpha object becomes.
 
 This mapping is step `JCS-1` of the converter spec: it writes the early beta (`schemaVersionUtc`). Step `JCS-2`
 (`early-beta-to-semver.mjs`, spec `JCR-29`) then renames the root key `schemaVersionUtc` to `grsJsonVersion` with
-the value `1.0.0` and drops `buildVersionUtc`; every other key stays as this mapping writes it. An alpha file
-therefore always ends as GRS JSON 1.0.0, so the English notes and refusals of this step call the target
-"GRS JSON 1.0.0" and "the GRS JSON 1.0.0 shape" (BGQA76 question 4, CR-906). Their meaning (what is cut, dropped
+the value `1.0.0` and drops `buildVersionUtc`; every other key stays as this mapping writes it. Step `JCS-3`
+(`semver-1-to-2.mjs`, spec `JCR-32`; CR-943) then writes the slopes in clock minutes. An alpha file
+therefore always ends as GRS JSON 2.0.0, so the English notes and refusals of this step call the target
+"GRS JSON 2.0.0" and "the GRS JSON 2.0.0 shape" (BGQA76 question 4, CR-906, CR-943). Their meaning (what is cut, dropped
 or refused) is unchanged.
 
 Rules that hold for every row (not repeated in the rows):
