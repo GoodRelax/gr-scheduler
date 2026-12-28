@@ -12,7 +12,7 @@ import type { Document } from '../../src/entity/document-model/document/document
 import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
 import { blankTaskStyle, type Project, type Task } from '../../src/entity/document-model/schedule/schedule'
 import { frameLoop, type FrameEnvironment, type ScreenWiring } from '../../src/framework/single-html-shell/frame-loop'
-import { validateImportedDocument, type ImportCandidate, type ImportVerdict } from '../../src/use-case/validate-imported-document/validate-imported-document'
+import { validateImportedDocument, type ImportVerdict } from '../../src/use-case/validate-imported-document/validate-imported-document'
 import { specTable, unbroken, type SpecRow } from './spec-table'
 
 export const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
@@ -93,7 +93,7 @@ export const verdictOf = (
   tasks: readonly Task[],
   byteLength = 1024,
   emptyRowTaskUids: readonly number[] = [],
-): ImportVerdict => validateImportedDocument({ document: documentOf(tasks), byteLength, emptyRowTaskUids } as ImportCandidate)
+): ImportVerdict => validateImportedDocument({ document: documentOf(tasks), byteLength, emptyRowTaskUids, fileFormat: 'grsJson' })
 
 export const refusalsOf = (verdict: ImportVerdict): readonly { rule: string; notification: string }[] =>
   verdict.ok ? [] : verdict.refusals.map((one) => ({ rule: one.rule, notification: one.notification }))

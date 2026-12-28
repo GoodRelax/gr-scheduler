@@ -91,6 +91,31 @@ it('UAT PR 299 check 8: an MSPDI replace of an MSPDI document refuses a write re
     stage.opens.push(standInFile('B.xml', xml, []).handle)
     await stage.key('O', true)
     await stage.replace()
+    expect(stage.loop.document().documentStamp).toEqual({
+      scheduleDataUpdatedAt: '2026-12-29T01:00:05Z', documentUpdatedAt: '2026-12-29T01:00:05Z', lastEditedBy: { type: 'user' },
+    })
+    const stale = stage.api.applyCommands({ expectedStamp: staleStamp, commands: [{ type: 'editTask', taskUid: 1, set: { name: 'stale' } }] })
+    expect(stale).toMatchObject({ isAccepted: false, refusal: { reason: 'staleStamp' } })
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+// Spec: WS-1, AT-172
+it('UAT PR 299 check 8: two MSPDI replaces in the same second still refuse a write read before the second', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  try {
+    vi.setSystemTime(new Date('2026-12-29T02:00:00Z'))
+    const stage = await openedStage('B.json')
+    const xml = mspdiText('2026-04-08T08:00:00', '2026-04-08T17:00:00', 'PT8H0M0S', '')
+    stage.opens.push(standInFile('A.xml', xml, []).handle)
+    await stage.key('O', true)
+    await stage.replace()
+    const staleStamp = stage.api.readStamp()
+    stage.opens.push(standInFile('B.xml', xml, []).handle)
+    await stage.key('O', true)
+    await stage.replace()
+    expect(stage.loop.document().documentStamp?.documentUpdatedAt).toBe('2026-12-29T02:00:01Z')
     const stale = stage.api.applyCommands({ expectedStamp: staleStamp, commands: [{ type: 'editTask', taskUid: 1, set: { name: 'stale' } }] })
     expect(stale).toMatchObject({ isAccepted: false, refusal: { reason: 'staleStamp' } })
   } finally {
