@@ -67,7 +67,7 @@ function notificationsOfCandidates(candidates: StartupCandidates): readonly Star
 /** @purity pure */
 function refusalsOfEmbedded(embedded: EmbeddedCandidate): readonly { readonly rule: string }[] {
   if (embedded.kind !== 'read') return []
-  const verdict = validateImportedDocument({ document: embedded.document, byteLength: 0, emptyRowTaskUids: [] })
+  const verdict = validateImportedDocument({ document: embedded.document, byteLength: 0, emptyRowTaskUids: [], fileFormat: 'grsJson' })
   return verdict.ok ? [] : verdict.refusals
 }
 

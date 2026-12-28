@@ -834,7 +834,7 @@ describe('表 T-230 の `WS-3` の位置に立つもの -- 行ごとに', () => 
     // Why: the bounds are the tool's constants (table T-214); the fixture only has to be one
     // FR-023 turns away, and the next line asserts that it is.
     const verdict = validateImportedDocument(
-      { document: outOfRange, byteLength: 1024, emptyRowTaskUids: [] },
+      { document: outOfRange, byteLength: 1024, emptyRowTaskUids: [], fileFormat: 'grsJson' },
     )
     expect(verdict.ok, 'the fixture is meant to be one FR-023 turns away').toBe(false)
 

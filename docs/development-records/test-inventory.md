@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 622 | 7892 | 9 | 0 | 12 | 4 |
+| `contract` | TS-5 | VT-2 | 627 | 7916 | 9 | 0 | 12 | 4 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 224 | 1482 | 2 | 0 | 0 | 0 |
 | `unit` | TS-6 | - | 331 | 5404 | 0 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 23 | 35 | 0 | 0 | 0 | 0 |
-| **all** | | | 1206 | 14906 | 11 | 1 | 14 | 5 |
+| **all** | | | 1211 | 14930 | 11 | 1 | 14 | 5 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -419,6 +419,11 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | file | cases | requirement nodes | T-334 | tables | table rows | UO rows named | known red | expected-to-fail | XSD |
 | --- | --: | --- | --- | --- | --- | --- | --- | --- | --- |
 | `tests/contract/bgqa87-the-glossary-rename-tool-holds-a-two-way-name-and-turns-red-on-a-name-left.contract.test.ts` | 12 | - | - | - | - | - | - | - | - |
+| `tests/contract/codex-uat-a-an-edit-that-breaks-an-invariant-is-refused.contract.test.ts` | 10 | FR-012, FR-024 | - | - | AV-22, IV-10, IV-12, IV-19, MG-4, RS-58, RS-86, WH-4, WH-6, WH-8, WS-3 | - | - | - | - |
+| `tests/contract/codex-uat-b-own-export-reopens.contract.test.ts` | 4 | FR-067 | - | - | BT-1, IV-20 | - | - | - | - |
+| `tests/contract/codex-uat-c-timestamps-are-converted-before-derived-values.contract.test.ts` | 4 | - | - | - | EX-6, IV-12 | - | - | - | - |
+| `tests/contract/codex-uat-d-save-target-after-new-or-handed-replace.contract.test.ts` | 4 | FR-060 | - | - | AT-172, OP-3, WS-1 | - | - | - | - |
+| `tests/contract/codex-uat-e-mspdi-replace-keeps-nothing-of-the-replaced.contract.test.ts` | 2 | - | - | - | AT-175, HS-6, IV-3, OP-3 | - | - | - | - |
 | `tests/contract/cr-425-help-separates-assignments-and-the-wheel-is-not-a-zero.test.ts` | 14 | FR-036 | - | T-026, T-036, T-255 | EZ-2, IC-6, IC-102, RC-13, SK-7 | - | - | - | - |
 | `tests/contract/cr-429-ex-1-dv-2-a-document-grs-made.test.ts` | 5 | - | - | T-033 | DV-2, EX-1 | - | - | - | yes |
 | `tests/contract/cr-429-ex-11-ex-12-a-dated-task-is-pinned.test.ts` | 24 | FR-033, FR-054 | - | T-033 | DV-8, EX-1, EX-2, EX-4, EX-9, EX-11, EX-12, SO-10 | - | - | - | yes |

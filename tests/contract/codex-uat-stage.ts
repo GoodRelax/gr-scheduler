@@ -81,7 +81,7 @@ export function reopenVerdict(document: Document) {
   return validateImportedDocument({
     document: readJson(text),
     byteLength: new TextEncoder().encode(text).byteLength,
-    emptyRowTaskUids: [],
+    emptyRowTaskUids: [], fileFormat: 'grsJson',
   })
 }
 
@@ -165,8 +165,9 @@ export async function openedStage(destinationName: string, beforeClose?: () => P
   })), written, beforeClose)
   const destination = standInFile(destinationName, '', written)
   const savePicker = vi.fn(async () => destination.handle)
+  const opens: FileHandle[] = []
   const store = fileSystemAccessFileStore({
-    openFilePicker: async () => [original.handle],
+    openFilePicker: async () => [opens.shift() ?? original.handle],
     saveFilePicker: savePicker,
     dropSurface: { addEventListener: () => undefined },
   })
@@ -241,5 +242,5 @@ export async function openedStage(destinationName: string, beforeClose?: () => P
   const api = installAgentApi({
     ...loop.agentApiSeams(), writerName: 'repro', schemaVersion: empty.grsJsonVersion,
   })
-  return { api, loop, written, original, destination, savePicker, key, replace, flush, last }
+  return { api, loop, written, original, destination, savePicker, key, replace, flush, last, opens }
 }

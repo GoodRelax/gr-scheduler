@@ -96,7 +96,7 @@ describe('CR-831 the manuscript as these cases read it', () => {
 const SMALL = 1024
 
 const verdictOf = (document: Document): ImportVerdict =>
-  validateImportedDocument({ document, byteLength: SMALL, emptyRowTaskUids: [] })
+  validateImportedDocument({ document, byteLength: SMALL, emptyRowTaskUids: [], fileFormat: 'grsJson' })
 
 const iv14Of = (verdict: ImportVerdict): readonly { at: string; what: string }[] =>
   verdict.ok ? [] : verdict.refusals.filter((one) => one.rule === 'IV-14')

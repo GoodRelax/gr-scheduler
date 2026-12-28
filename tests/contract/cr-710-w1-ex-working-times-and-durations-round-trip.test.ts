@@ -338,7 +338,7 @@ describe('AT-158 / AT-159 in GRS JSON: the spans are saved with the calendar and
 
 // Spec: IV-24, FR-023, OP-5
 describe('IV-24 on the import path: a document whose day breaks the row is refused', () => {
-  const importOf = (parts: CalendarParts) => validateImportedDocument({ document: documentWith(parts, [taskRow(1, {})]), byteLength: 1024, emptyRowTaskUids: [] })
+  const importOf = (parts: CalendarParts) => validateImportedDocument({ document: documentWith(parts, [taskRow(1, {})]), byteLength: 1024, emptyRowTaskUids: [], fileFormat: 'grsJson' })
   const six = spansOf(['01:00', '02:00'], ['03:00', '04:00'], ['05:00', '06:00'], ['07:00', '08:00'], ['09:00', '10:00'], ['11:00', '12:00'])
 
   it('accepts a calendar whose days are sound', () => {
@@ -470,7 +470,7 @@ describe('IV-10 and IV-14 on the import path: the instant is what is judged', ()
     validateImportedDocument({
       document: documentWith({ working: MONDAY_TO_FRIDAY_WITH_SPANS }, [taskRow(1, part)]),
       byteLength: 1024,
-      emptyRowTaskUids: [],
+      emptyRowTaskUids: [], fileFormat: 'grsJson',
     })
   const rulesOf = (verdict: ReturnType<typeof importOf>): string[] => (verdict.ok ? [] : verdict.refusals.map((one) => one.rule))
 

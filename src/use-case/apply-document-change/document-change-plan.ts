@@ -295,7 +295,7 @@ function newScheduleRefusalsOf(before: ScheduleData, after: ScheduleData): reado
 /** @purity pure */
 function withSlopeLimits(found: readonly KeyedRefusal[], schedule: ScheduleData): readonly InvariantRefusal[] {
   const within = found.some((one) => one.rule === 'IV-12') ? workingCalendarOf(schedule) : null
-  return found.map(({ rule, at, what }) => {
+  return found.map(/** @purity pure */ ({ rule, at, what }) => {
     const task = within === null || rule !== 'IV-12' ? undefined : (schedule.tasks ?? [])[Number(at.split('/')[3])]
     const span = within === null || task === undefined ? null : slopeRoomMinutesOf(within, task)
     return { rule, at, what, ...(span === null ? {} : { slopeLimitMinutes: span }) }

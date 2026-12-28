@@ -229,7 +229,7 @@ function stopCountedFrom(task: Task, within: WorkingCalendar, run: ImportRun): s
 }
 
 // Spec: IMPS-420, IMPS-423
-/** @purity non-pure */
+/** @purity pure */
 export function withStopsFromActualDurations(scheduleData: ScheduleData, run: ImportRun): ScheduleData {
   if (scheduleData.tasks === undefined) return scheduleData
   const { workingCalendar, taskWithDatesAsRead } = scheduleDatesForCounting(scheduleData)

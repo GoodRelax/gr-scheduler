@@ -92,7 +92,7 @@ const documentOf = (tasks: readonly Task[], project: Project = projectOf()): Doc
 const SMALL = 1024
 
 const verdictOf = (document: Document): ImportVerdict =>
-  validateImportedDocument({ document, byteLength: SMALL, emptyRowTaskUids: [] } as ImportCandidate)
+  validateImportedDocument({ document, byteLength: SMALL, emptyRowTaskUids: [], fileFormat: 'grsJson' } as ImportCandidate)
 
 const rulesOf = (verdict: ImportVerdict): readonly string[] => (verdict.ok ? [] : verdict.refusals.map((one) => one.rule))
 

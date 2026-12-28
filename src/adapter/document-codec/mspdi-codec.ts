@@ -4,7 +4,6 @@
 // @purity    pure
 
 import type { Document } from '../../entity/document-model/document/document'
-import type { DocumentStamp } from '../../entity/document-model/document-stamp/document-stamp'
 import type {
   Assignment,
   MspdiElement,
@@ -370,22 +369,15 @@ export function documentFromMspdi(text: string, current: Document): MspdiDecodin
   }
 }
 
-/** @purity pure */
-function withoutSaveTime(stamp: DocumentStamp): DocumentStamp {
-  const { fileSavedAt: _fileSavedAt, ...editStamp } = stamp
-  return editStamp
-}
-
-// Spec: OP-3, HS-6, AT-175, S-487, IV-3
-// Why: pinned rows of the current document name task groups the file does not have.
+// Spec: OP-3, HS-6, AT-172, AT-175, S-126, IV-3
+// Why: pinned rows of the current document name task groups the file does not have; its stamp is not this file's.
 /** @purity pure */
 function mspdiDocumentOf(current: Document, scheduleData: ScheduleData): Document {
-  const stamp = current.documentStamp
   const settings = current.documentSettings
   const { pinnedTaskGroupIds: _pinned, ...unpinned } = settings ?? {}
   return {
     grsJsonVersion: current.grsJsonVersion,
-    ...(stamp === undefined ? {} : { documentStamp: withoutSaveTime(stamp) }),
+    documentStamp: { lastEditedBy: { type: 'user' } },
     ...(settings === undefined ? {} : { documentSettings: unpinned }),
     scheduleData,
   }

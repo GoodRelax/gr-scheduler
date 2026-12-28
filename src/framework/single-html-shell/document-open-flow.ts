@@ -413,7 +413,7 @@ export async function openDocumentIntoHold(
     const decoded = await brokenSpotsLeftOut(hands, flow, acceptedIntake(hands, flow, decodedDocument(reading.format, file.text, zoned, OPENED_FILE_KNOWN)))
     if (decoded === null) return false
     handedIn = { format: importedFormatOf(reading.format), byteLength: file.byteLength, fileName: file.fileName }
-    incoming = decoded.document
+    incoming = reading.format === 'mspdi' ? stampedAsRead(decoded.document) : decoded.document
     tellDecodedIntake(hands, decoded)
     newer = applyingReadingOf(decoded)
   }
@@ -548,6 +548,14 @@ export async function reopenDocumentIntoHold(
 function withSystemTimeZone(document: Document): Document {
   const utcOffset = utcOffsetOfKey(readSystemStandardTimeZone()) ?? document.scheduleData.scheduleDataTimeZone.utcOffset
   return { ...document, scheduleData: { ...document.scheduleData, scheduleDataTimeZone: { utcOffset } } }
+}
+
+// Spec: AT-172, IMPS-1067, WS-1
+// Why: an MSPDI file brings no stamp; without one of its own, a write read against the replaced document would land.
+/** @purity semi-pure-mutable */
+function stampedAsRead(document: Document): Document {
+  const readAt = readInstantOfWrite()
+  return { ...document, documentStamp: { scheduleDataUpdatedAt: readAt, documentUpdatedAt: readAt, lastEditedBy: { type: 'user' } } }
 }
 
 // Spec: FR-304

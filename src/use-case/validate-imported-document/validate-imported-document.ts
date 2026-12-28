@@ -22,12 +22,11 @@ import {
   type Task,
   type WorkingCalendar,
 } from '../../entity/document-model/schedule/schedule'
-import type { ImportFormat } from '../import-document/import-document'
 
 export interface ImportCandidate {
   readonly document: Document
   // Why: an MSPDI file with no task brings no task group; the open itself makes one, so IV-20 waits for it.
-  readonly fileFormat?: ImportFormat
+  readonly fileFormat: 'grsJson' | 'mspdi'
   // Trap: bytes; a length in megabytes (S-113's unit) would let any file through.
   readonly byteLength: number
   readonly emptyRowTaskUids: readonly number[]
@@ -299,7 +298,7 @@ const ROWS_JUDGED_ABOVE: ReadonlySet<string> = new Set([PARENT_RING_ROW, FINISH_
 // Spec: FR-023, T-220, OP-5, NT-1, IMPS-2001
 // Why: every other row is judged where table T-220 holds it, so the read refuses exactly what the invariant names.
 /** @purity pure */
-function judgedRowRefusals(document: Document, fileFormat: ImportFormat | undefined): readonly ValidationRefusal[] {
+function judgedRowRefusals(document: Document, fileFormat: ImportCandidate['fileFormat']): readonly ValidationRefusal[] {
   const isTaskFreeMspdi = fileFormat === 'mspdi' && (document.scheduleData.tasks ?? NO_TASKS).length === 0
   return scheduleViolations(document.scheduleData, document.documentSettings ?? {})
     .filter((one) => !ROWS_JUDGED_ABOVE.has(one.row) && !(isTaskFreeMspdi && one.row === 'IV-20'))

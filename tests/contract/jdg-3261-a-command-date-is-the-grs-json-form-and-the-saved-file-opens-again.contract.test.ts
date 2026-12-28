@@ -75,7 +75,7 @@ function reopened(document: Document): { readonly isOpened: boolean; readonly ta
   const text = jsonFromDocument(document)
   const read = documentFromJson(text)
   if (!read.ok) return { isOpened: false, taskCount: 0 }
-  const verdict = validateImportedDocument({ document: read.document, byteLength: text.length, emptyRowTaskUids: [] })
+  const verdict = validateImportedDocument({ document: read.document, byteLength: text.length, emptyRowTaskUids: [], fileFormat: 'grsJson' })
   return { isOpened: verdict.ok, taskCount: (read.document.scheduleData.tasks ?? []).length }
 }
 

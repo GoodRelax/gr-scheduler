@@ -2,7 +2,8 @@
 
 import { afterEach, expect, it, vi } from 'vitest'
 
-import { documentOf, FINISH, openedStage, START } from './codex-uat-stage'
+import { mspdiText } from './codex-uat-codec-stage'
+import { documentOf, FINISH, openedStage, standInFile, START } from './codex-uat-stage'
 
 afterEach(() => { vi.unstubAllGlobals() })
 
@@ -58,4 +59,41 @@ it('UAT saveload F2: New during a write leaves the next save without an overwrit
   expect.soft(stage.savePicker).toHaveBeenCalledTimes(1)
   expect.soft(stage.written).toEqual(['A.json', 'New.json'])
   expect(stage.original.text()).toBe(originalText)
+})
+
+// Spec: WS-1, AT-172, OP-3
+it('UAT PR 299 check 8: after an MSPDI replace, a write made with the replaced document stamp is refused', async () => {
+  const stage = await openedStage('B.json')
+  const staleStamp = stage.api.readStamp()
+  const b = standInFile('B.xml', mspdiText('2026-04-08T08:00:00', '2026-04-08T17:00:00', 'PT8H0M0S', ''), [])
+  stage.opens.push(b.handle)
+  await stage.key('O', true)
+  await stage.replace()
+  expect(stage.loop.document().scheduleData.sourceFormat).toMatch(/^mspdi/)
+  const stale = stage.api.applyCommands({ expectedStamp: staleStamp, commands: [{ type: 'editTask', taskUid: 1, set: { name: 'stale' } }] })
+  expect(stale).toMatchObject({ isAccepted: false, refusal: { reason: 'staleStamp' } })
+  const fresh = stage.api.applyCommands({ expectedStamp: stage.api.readStamp(), commands: [{ type: 'editTask', taskUid: 1, set: { name: 'fresh' } }] })
+  expect(fresh.isAccepted).toBe(true)
+})
+
+// Spec: WS-1, AT-172, OP-3
+it('UAT PR 299 check 8: an MSPDI replace of an MSPDI document refuses a write read before it', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  try {
+    vi.setSystemTime(new Date('2026-12-29T01:00:00Z'))
+    const stage = await openedStage('B.json')
+    const xml = mspdiText('2026-04-08T08:00:00', '2026-04-08T17:00:00', 'PT8H0M0S', '')
+    stage.opens.push(standInFile('A.xml', xml, []).handle)
+    await stage.key('O', true)
+    await stage.replace()
+    const staleStamp = stage.api.readStamp()
+    vi.setSystemTime(new Date('2026-12-29T01:00:05Z'))
+    stage.opens.push(standInFile('B.xml', xml, []).handle)
+    await stage.key('O', true)
+    await stage.replace()
+    const stale = stage.api.applyCommands({ expectedStamp: staleStamp, commands: [{ type: 'editTask', taskUid: 1, set: { name: 'stale' } }] })
+    expect(stale).toMatchObject({ isAccepted: false, refusal: { reason: 'staleStamp' } })
+  } finally {
+    vi.useRealTimers()
+  }
 })
