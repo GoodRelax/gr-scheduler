@@ -51,8 +51,9 @@ function twoLineListStyle(): string {
 /** @purity non-pure */
 function choiceLinesElement(host: Document, [head, place]: readonly [string, string]): HTMLElement {
   const lines = made(host, 'span', 'display:flex;flex-direction:column;min-width:0;')
+  const headStyle = place === '' ? '' : 'white-space:nowrap;'
   for (const [at, line] of (place === '' ? [head] : [head, place]).entries()) {
-    const shown = made(host, 'span', at === 0 ? 'white-space:nowrap;' : 'overflow-wrap:anywhere;')
+    const shown = made(host, 'span', at === 0 ? headStyle : 'overflow-wrap:anywhere;')
     shown.textContent = line
     lines.append(shown)
   }
