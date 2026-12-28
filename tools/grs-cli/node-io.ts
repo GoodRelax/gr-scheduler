@@ -1,0 +1,144 @@
+// File: node-io: Provides Node.js streams and atomic file writes.
+
+import { randomUUID } from 'node:crypto'
+import {
+  closeSync, fsyncSync, linkSync, lstatSync, openSync, readFileSync,
+  realpathSync, renameSync, rmSync, writeFileSync,
+} from 'node:fs'
+import { basename, resolve } from 'node:path'
+import { stdin, stderr, stdout } from 'node:process'
+
+import { backupNotRestoredMessage } from '../../src/adapter/mcp-tool-translator/mcp-tool-translator'
+import type { CliIo } from './grs-cli-core'
+
+const BACKUP_SUFFIX = '.bak'
+const TEMPORARY_FILE_MODE = 0o600
+
+const exportPublicationStateMachine = Object.freeze({
+  unbacked: Object.freeze({ Published: 'published', PublishFailed: 'failed' }),
+  backedUp: Object.freeze({ Published: 'published', PublishFailed: 'restoring' }),
+} as const)
+type ExportPublicationState = keyof typeof exportPublicationStateMachine
+
+/** @purity pure */
+function hasErrorCode(error: unknown, code: string): boolean {
+  return error instanceof Error && 'code' in error && error.code === code
+}
+
+/** @purity semi-pure-mutable */
+function isFileUnchanged(path: string, original: string): boolean {
+  try {
+    return readFileSync(path).equals(Buffer.from(original, 'utf8'))
+  } catch (error) {
+    if (hasErrorCode(error, 'ENOENT')) return false
+    throw error
+  }
+}
+
+// Section: File and stream writes
+
+/** @purity non-pure */
+function writeAtomically(path: string, replacement: string, publish: (temporaryPath: string) => boolean): boolean {
+  const temporaryPath = `${path}.${randomUUID()}.tmp`
+  const descriptor = openSync(temporaryPath, 'wx', TEMPORARY_FILE_MODE)
+  try {
+    try {
+      writeFileSync(descriptor, replacement, 'utf8')
+      fsyncSync(descriptor)
+    } finally {
+      closeSync(descriptor)
+    }
+    return publish(temporaryPath)
+  } finally {
+    rmSync(temporaryPath, { force: true })
+  }
+}
+
+// Why: staging the replacement first keeps the content check close to the rename.
+/** @purity non-pure */
+function writeFileIfUnchanged(path: string, original: string, replacement: string): boolean {
+  return writeAtomically(path, replacement,
+    /** @purity non-pure */
+    (temporaryPath) => {
+      if (!isFileUnchanged(path, original)) return false
+      renameSync(temporaryPath, path)
+      return true
+    },
+  )
+}
+
+// Why: a hard link publishes the staged file only if the destination is still free.
+/** @purity non-pure */
+function publishNewExport(temporaryPath: string, path: string): boolean {
+  try {
+    linkSync(temporaryPath, path)
+    return true
+  } catch (error) {
+    if (hasErrorCode(error, 'EEXIST')) return false
+    throw error
+  }
+}
+
+/** @purity non-pure */
+function backUpExistingExport(path: string, backupPath: string): ExportPublicationState {
+  const entry = lstatSync(path, { throwIfNoEntry: false })
+  if (entry === undefined || entry.isDirectory()) return 'unbacked'
+  renameSync(path, backupPath)
+  return 'backedUp'
+}
+
+/** @purity non-pure */
+function restoreExportBackup(path: string, backupPath: string, publishError: unknown): void {
+  try {
+    renameSync(backupPath, path)
+  } catch (restoreError) {
+    const message = backupNotRestoredMessage(String(publishError), basename(path), backupPath)
+    throw new Error(message, { cause: restoreError })
+  }
+}
+
+// Why: GRS Relay's save routine is private to its server.
+/** @purity non-pure */
+function publishOverwritingExport(temporaryPath: string, path: string): boolean {
+  const backupPath = `${path}${BACKUP_SUFFIX}`
+  const currentExportPublicationState = backUpExistingExport(path, backupPath)
+  const transitions = exportPublicationStateMachine[currentExportPublicationState]
+  try {
+    renameSync(temporaryPath, path)
+  } catch (error) {
+    if (transitions.PublishFailed === 'restoring') restoreExportBackup(path, backupPath, error)
+    throw error
+  }
+  return transitions.Published === 'published'
+}
+
+/** @purity non-pure */
+function writeExport(fileName: string, content: string, canOverwrite: boolean): boolean {
+  const path = resolve(fileName)
+  const publish = canOverwrite ? publishOverwritingExport : publishNewExport
+  return writeAtomically(path, content, (temporaryPath) => publish(temporaryPath, path))
+}
+
+/** @purity pure */
+export function nodeIo(): CliIo {
+  return {
+    /** @purity semi-pure-mutable */
+    resolveFilePath: (path) => realpathSync(path),
+    /** @purity semi-pure-mutable */
+    readFile: (path) => readFileSync(path, 'utf8'),
+    /** @purity non-pure */
+    readStdin: () => readFileSync(stdin.fd, 'utf8'),
+    writeFileIfUnchanged,
+    writeExport,
+    /** @purity non-pure */
+    writeStdout(line) {
+      stdout.write(`${line}\n`)
+    },
+    /** @purity non-pure */
+    writeStderr(line) {
+      stderr.write(`${line}\n`)
+    },
+    /** @purity semi-pure-mutable */
+    readCurrentTime: () => new Date(),
+  }
+}
