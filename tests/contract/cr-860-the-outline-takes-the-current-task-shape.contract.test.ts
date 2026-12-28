@@ -361,7 +361,7 @@ describe(`BL-2 「${BL_2_SHAPE}」 -- a chevron Task's outline is a chevron`, ()
   })
 
   it(`BL-2 「${BL_2_NO_SLOPE}」: a Task with slopes -- the outline keeps the depth of no slope, and is the same as without the slopes`, () => {
-    const sloped = stageOf(barTask(CHEVRON, { grs: { startSlopeMinutes: 3 * 1440, finishSlopeMinutes: 2 * 1440 } }), BASELINE_SPAN)
+    const sloped = stageOf(barTask(CHEVRON, { grs: { startSlopeElapsedMinutes: 3 * 1440, finishSlopeElapsedMinutes: 2 * 1440 } }), BASELINE_SPAN)
     const plain = stageOf(barTask(CHEVRON), BASELINE_SPAN)
     const plainTaskEnds = endsOf(pointsOf(plain.drawn().plan as Bar))
     const slopedTaskEnds = endsOf(pointsOf(sloped.drawn().plan as Bar))

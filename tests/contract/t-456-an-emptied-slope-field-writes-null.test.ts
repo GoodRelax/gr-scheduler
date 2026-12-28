@@ -19,7 +19,7 @@ const SLOPED = documentOf({
     taskOf(UID, {
       start: '2026-04-06T00:00:00',
       finish: '2026-04-24T00:00:00',
-      grs: { startSlopeMinutes: DAY + 12 * HOUR, finishSlopeMinutes: DAY },
+      grs: { startSlopeElapsedMinutes: DAY + 12 * HOUR, finishSlopeElapsedMinutes: DAY },
     }),
   ],
 })
@@ -46,7 +46,7 @@ const committed = (row: SlopeRow, text: string): Task => {
   return task
 }
 
-const slopesOf = (task: Task) => ({ start: task.grs.startSlopeMinutes ?? null, finish: task.grs.finishSlopeMinutes ?? null })
+const slopesOf = (task: Task) => ({ start: task.grs.startSlopeElapsedMinutes ?? null, finish: task.grs.finishSlopeElapsedMinutes ?? null })
 
 const STOOD = { start: DAY + 12 * HOUR, finish: DAY }
 

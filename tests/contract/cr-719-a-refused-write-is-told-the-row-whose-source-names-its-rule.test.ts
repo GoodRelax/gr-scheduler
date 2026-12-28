@@ -57,7 +57,7 @@ describe('IV-12 -- the slopes longer than the task', () => {
     const document = templateDocument()
     const task = firstTask(document)
     const one = settleLoop(document)
-    one.settle({ row: 'PR-14', key: { holder: 'task', uid: task.uid, column: 'grs.startSlopeMinutes' }, text: '9999' })
+    one.settle({ row: 'PR-14', key: { holder: 'task', uid: task.uid, column: 'grs.startSlopeElapsedMinutes' }, text: '9999' })
     const told = one.notifications()
     expect(told.length, 'FR-076 (MUST): the refusal is told').toBe(1)
     expect(told[0]?.text).toBe(wordsOf('RS-86').ja)

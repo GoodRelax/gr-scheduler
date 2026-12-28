@@ -46,7 +46,7 @@ WRITES  docs/spec/_source/grs-commands.schema.json whole: the JSON Schema of
         hand; rebuild with `npm run gen` (`npm run gen:check` fails on drift).
 
 ⭐ A VALUE THAT WRITES A COLUMN IS TYPED BY THAT COLUMN (CR-766 X-d). Its type
-is the entity's own field, present (`NonNullable<NonNullable<Task['grs']>['startSlopeMinutes']>`,
+is the entity's own field, present (`NonNullable<NonNullable<Task['grs']>['startSlopeElapsedMinutes']>`,
 `NonNullable<DocumentSettings['dayWidthPx']>`), a list as the manuscript says;
 only a value that is no column carries a type of its own. So tsc, not a copy,
 keeps the two equal. No value is null (CR-851, JDG-3309).
@@ -213,7 +213,7 @@ def load():
 # ---------------------------------------------------------------- TypeScript
 
 def path_type(root, parts):
-    """`NonNullable<NonNullable<Task['grs']>['startSlopeMinutes']>`: the code's own type
+    """`NonNullable<NonNullable<Task['grs']>['startSlopeElapsedMinutes']>`: the code's own type
     of the property a path names below the type `root`, present (CR-851: no property is null).
 
     @purity pure

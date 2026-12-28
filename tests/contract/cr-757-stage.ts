@@ -193,8 +193,8 @@ function taskText(one: TaskSpec, siblingIndex: number): Loose {
     ...present('parentTaskUid', one.parent),
     siblingIndex,
     grs: {
-      ...present('startSlopeMinutes', minutesOfDays(one.startSlopeDays)),
-      ...present('finishSlopeMinutes', minutesOfDays(one.finishSlopeDays)),
+      ...present('startSlopeElapsedMinutes', minutesOfDays(one.startSlopeDays)),
+      ...present('finishSlopeElapsedMinutes', minutesOfDays(one.finishSlopeDays)),
       style: styleOf(one.milestone === true),
       taskGroupId: taskGroupIdOf(one.uid),
     },

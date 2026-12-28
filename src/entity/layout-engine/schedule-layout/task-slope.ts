@@ -15,10 +15,10 @@ interface DrawnSlope {
 type PlanMinutesOf = (task: Task) => number | null
 
 // Spec: FD-6, IV-12, RV-6
-// Why: the slopes share the clock minutes from start to finish, not the day columns the bar covers, so FD-6 clips where IV-12 refuses.
+// Why: the slopes share the elapsed minutes from start to finish, not the day columns the bar covers, so FD-6 clips where IV-12 refuses.
 /** @purity pure */
 function slopeRoomOf(task: Task, span: number, pxPerDay: number, planMinutesOf: PlanMinutesOf, settings: DrawnSettings): number {
-  if (task.grs.startSlopeMinutes === undefined && task.grs.finishSlopeMinutes === undefined) return span
+  if (task.grs.startSlopeElapsedMinutes === undefined && task.grs.finishSlopeElapsedMinutes === undefined) return span
   const minutes = planMinutesOf(task)
   const room = minutes === null ? span : Math.min(span, minutes * pxPerMinuteOf(pxPerDay))
   return Math.max(room, settings.minShapeWidthPx)
@@ -35,8 +35,8 @@ function pxPerMinuteOf(pxPerDay: number): number {
 function clampedSlope(task: Task, kind: ShapeKind, span: number, pxPerDay: number): DrawnSlope {
   if (kind !== 'rectangle' && kind !== 'chevron') return { startSlope: 0, finishSlope: 0 }
   const asPixels = (minutes: number | undefined): number => Math.max(0, (minutes ?? 0) * pxPerMinuteOf(pxPerDay))
-  const rawIn = asPixels(task.grs.startSlopeMinutes)
-  const rawOut = asPixels(task.grs.finishSlopeMinutes)
+  const rawIn = asPixels(task.grs.startSlopeElapsedMinutes)
+  const rawOut = asPixels(task.grs.finishSlopeElapsedMinutes)
   if (rawIn + rawOut <= span) return { startSlope: rawIn, finishSlope: rawOut }
   if (kind === 'chevron') {
     const ratio = span / (rawIn + rawOut)
@@ -53,8 +53,8 @@ export function placedSlopeOf(task: Task, slope: DrawnSlope):
   return {
     startSlopePx: slope.startSlope,
     finishSlopePx: slope.finishSlope,
-    isStartSlopeUnset: task.grs.startSlopeMinutes === undefined,
-    isFinishSlopeUnset: task.grs.finishSlopeMinutes === undefined,
+    isStartSlopeUnset: task.grs.startSlopeElapsedMinutes === undefined,
+    isFinishSlopeUnset: task.grs.finishSlopeElapsedMinutes === undefined,
   }
 }
 

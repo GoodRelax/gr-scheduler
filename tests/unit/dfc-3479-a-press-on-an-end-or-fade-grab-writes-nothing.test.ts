@@ -27,7 +27,7 @@ const BAR = 1
 const ARROW = 2
 const SLOPED = 3
 
-const SLOPE_DAYS = 3
+const SLOPE_MINUTES = 3 * 1440
 
 // Spec: T-206
 // Why: the press / pull boundary is the settings row S-208, never a number held here.
@@ -38,7 +38,7 @@ const TASKS = [
   taskRow(ARROW),
   taskRow(SLOPED, {
     finish: april(20, '17:00:00'),
-    grs: { style: visualOf(false), taskGroupId: rowIdOf(2), startSlopeCalendarDays: SLOPE_DAYS, finishSlopeCalendarDays: SLOPE_DAYS },
+    grs: { style: visualOf(false), taskGroupId: rowIdOf(2), startSlopeElapsedMinutes: SLOPE_MINUTES, finishSlopeElapsedMinutes: SLOPE_MINUTES },
   }),
 ]
 
@@ -131,7 +131,7 @@ function tasksOf(built: Stage): readonly Task[] {
 
 /** @purity pure */
 function slopesOf(task: Task): readonly [number | undefined, number | undefined] {
-  return [task.grs.startSlopeCalendarDays, task.grs.finishSlopeCalendarDays]
+  return [task.grs.startSlopeElapsedMinutes, task.grs.finishSlopeElapsedMinutes]
 }
 
 describe('DFC-3479 -- the rows these cases are driven by', () => {
@@ -142,12 +142,12 @@ describe('DFC-3479 -- the rows these cases are driven by', () => {
     expect(S_208, 'T-206 S-208 is 6px').toBe(6)
   })
 
-  it('T-270 PE-3 / PE-11: a press and release selects; a horizontal pull sets the end or the slope days', () => {
+  it('T-270 PE-3 / PE-11: a press and release selects; a horizontal pull sets the end or the slope length', () => {
     expect(specRow('T-270', 'PE-3').by['押して離す（動かさない）']).toBe('選ぶ')
     expect(specRow('T-270', 'PE-3').by['横に引く']).toContain('その端を離した所にする')
     expect(specRow('T-270', 'PE-11').by['掴んだもの']).toBe('スロープハンドル')
     expect(specRow('T-270', 'PE-11').by['押して離す（動かさない）']).toBe('選ぶ')
-    expect(specRow('T-270', 'PE-11').by['横に引く']).toBe('開始 ／ 終了のスロープの日数を変える')
+    expect(specRow('T-270', 'PE-11').by['横に引く']).toBe('開始 ／ 終了のスロープの長さを変える（寄せの単位は `FR-103` の 表 T-378、求め方は `FR-016` の 表 T-437 の `IMPS-1585`・`IMPS-1586`）')
   })
 
   it('T-245 GO-1 / GO-2: the start grabs GA-1 / GA-10 and the finish grabs GA-2 / GA-11 set that end to the released place', () => {
@@ -206,7 +206,7 @@ describe('DFC-3479 b: a press and release on a slope grab point changes no slope
   }
 
   for (const grabArea of ['GA-7', 'GA-8']) {
-    it(`${grabArea}: a release within S-208 of the press point keeps startSlopeDays and finishSlopeDays`, () => {
+    it(`${grabArea}: a release within S-208 of the press point keeps startSlope and finishSlope`, () => {
       const from = middlemost(pointsAnswering(selectedSloped(), SLOPED, grabArea))
       for (const offset of PRESS_OFFSETS) {
         const built = selectedSloped()
@@ -214,7 +214,7 @@ describe('DFC-3479 b: a press and release on a slope grab point changes no slope
         built.drag(from.x, from.y, from.x + offset.dx, from.y + offset.dy)
         const where = `pressed at (${String(from.x)}, ${String(from.y)}), released ${String(offset.dx)}, ${String(offset.dy)} away`
         const task = taskOf(built.loop.document(), SLOPED)
-        expect(slopesOf(task), `${where}: the slope days stay`).toEqual([SLOPE_DAYS, SLOPE_DAYS])
+        expect(slopesOf(task), `${where}: the slope lengths stay`).toEqual([SLOPE_MINUTES, SLOPE_MINUTES])
         expect(tasksOf(built), `${where}: nothing is written`).toEqual(before)
         expect(selectedItems(built), `${where}: the task stays selected`).toEqual([taskRef(SLOPED)])
       }
@@ -245,25 +245,25 @@ describe('DFC-3479 c: a pull farther than S-208 still moves the end and still ch
   }
 
   // Spec: IMPS-1903
-  it('GA-7: a pull of two days changes startSlopeDays and keeps finishSlopeDays', () => {
+  it('GA-7: a pull of two days changes startSlope and keeps finishSlope', () => {
     const built = stage(endsDocument())
     const box = planBox(built.loop, SLOPED)
     built.click((box.x0 + box.x1) / 2, (box.y0 + box.y1) / 2)
     const from = middlemost(pointsAnswering(built, SLOPED, 'GA-7'))
     built.drag(from.x, from.y, from.x + 2 * frameOf(built.loop).pxPerDay, from.y)
     const task = taskOf(built.loop.document(), SLOPED)
-    expect(slopesOf(task)[0]).not.toBe(SLOPE_DAYS)
-    expect(slopesOf(task)[1]).toBe(SLOPE_DAYS)
+    expect(slopesOf(task)[0]).not.toBe(SLOPE_MINUTES)
+    expect(slopesOf(task)[1]).toBe(SLOPE_MINUTES)
   })
 
-  it('GA-8: a pull of two days changes finishSlopeDays and keeps startSlopeDays', () => {
+  it('GA-8: a pull of two days changes finishSlope and keeps startSlope', () => {
     const built = stage(endsDocument())
     const box = planBox(built.loop, SLOPED)
     built.click((box.x0 + box.x1) / 2, (box.y0 + box.y1) / 2)
     const from = middlemost(pointsAnswering(built, SLOPED, 'GA-8'))
     built.drag(from.x, from.y, from.x - 2 * frameOf(built.loop).pxPerDay, from.y)
     const task = taskOf(built.loop.document(), SLOPED)
-    expect(slopesOf(task)[1]).not.toBe(SLOPE_DAYS)
-    expect(slopesOf(task)[0]).toBe(SLOPE_DAYS)
+    expect(slopesOf(task)[1]).not.toBe(SLOPE_MINUTES)
+    expect(slopesOf(task)[0]).toBe(SLOPE_MINUTES)
   })
 })

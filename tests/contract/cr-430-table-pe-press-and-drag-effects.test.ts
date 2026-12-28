@@ -388,9 +388,9 @@ describe('PE-11 -- スロープハンドル', () => {
     dragTo(one, handle, handle.x + frameOf(one.loop).pxPerDay * 3)
     const after = taskIn(one.loop, SLOPED_UID)
     expect(
-      [after.grs.startSlopeCalendarDays, after.grs.finishSlopeCalendarDays],
+      [after.grs.startSlopeElapsedMinutes, after.grs.finishSlopeElapsedMinutes],
       cellOf('PE-11', SIDEWAYS),
-    ).not.toEqual([before.grs.startSlopeCalendarDays, before.grs.finishSlopeCalendarDays])
+    ).not.toEqual([before.grs.startSlopeElapsedMinutes, before.grs.finishSlopeElapsedMinutes])
   })
 })
 

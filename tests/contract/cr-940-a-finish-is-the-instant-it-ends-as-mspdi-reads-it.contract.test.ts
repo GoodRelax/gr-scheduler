@@ -37,6 +37,7 @@ const JANUARY_SCROLL = {
   topEdgeTaskGroupId: '64600000-0000-4000-8000-000000000001', topEdgeTaskGroupOffsetPercent: 0,
 } as const
 const ENTERED = '2027-01-08'
+const DAY = 1440
 const DESIGN = 1
 const BUILD = 2
 const SHIP = 3
@@ -365,17 +366,19 @@ describe('Scenario: Every reader answers the last day of a finish held as next-d
     expect(kickoff?.progressMarker).toBe('PM-1a')
   })
 
-  it('the calendar-day span that IV-12 measures for "Design" is 4 days: 3 plus 2 is refused, 2 plus 2 is accepted, as on 08:00 to 17:00', () => {
+  it('IV-12 measures the elapsed minutes of "Design": 6300 from 08:00 to 17:00, 7200 from 00:00 to the next 00:00', () => {
     const slopes = (start: number, finish: number): DocumentCommand =>
-      ({ type: 'editTask', taskUid: DESIGN, set: { grs: { startSlopeCalendarDays: start, finishSlopeCalendarDays: finish } } }) as DocumentCommand
+      ({ type: 'editTask', taskUid: DESIGN, set: { grs: { startSlopeElapsedMinutes: start, finishSlopeElapsedMinutes: finish } } }) as DocumentCommand
     const normal = applied(heldMidnightDocument(), [{ type: 'editTask', taskUid: DESIGN, set: { start: '2027-01-04T08:00:00', finish: '2027-01-08T17:00:00' } } as DocumentCommand])
-    expect(editDocument(normal, slopes(3, 2), LIMITS, 'Task group').ok, 'premise: 3 plus 2 on 08:00 to 17:00 is refused').toBe(false)
-    expect(editDocument(normal, slopes(2, 2), LIMITS, 'Task group').ok, 'premise: 2 plus 2 on 08:00 to 17:00 is accepted').toBe(true)
-    const refused = editDocument(heldMidnightDocument(), slopes(3, 2), LIMITS, 'Task group')
+    const workedHours = 4 * DAY + 9 * 60
+    const toMidnight = 5 * DAY
+    expect(editDocument(normal, slopes(3 * DAY, workedHours - 3 * DAY), LIMITS, 'Task group').ok, 'premise: the whole span on 08:00 to 17:00 is accepted').toBe(true)
+    expect(editDocument(normal, slopes(3 * DAY, workedHours - 3 * DAY + 1), LIMITS, 'Task group').ok, 'premise: one minute more is refused').toBe(false)
+    const refused = editDocument(heldMidnightDocument(), slopes(3 * DAY, toMidnight - 3 * DAY + 1), LIMITS, 'Task group')
     expect(refused.ok).toBe(false)
     expect(JSON.stringify(refused)).toContain('IV-12')
-    expect(JSON.stringify(refused)).toContain('a plan of 4')
-    expect(editDocument(heldMidnightDocument(), slopes(2, 2), LIMITS, 'Task group').ok).toBe(true)
+    expect(JSON.stringify(refused)).toContain(`the ${toMidnight} minutes`)
+    expect(editDocument(heldMidnightDocument(), slopes(3 * DAY, toMidnight - 3 * DAY), LIMITS, 'Task group').ok).toBe(true)
   })
 
   it('the person drags the body of "Design" by 2 days: "Design" ends on the column of 2027-01-10 and keeps 5 days', () => {

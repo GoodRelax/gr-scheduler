@@ -4268,12 +4268,12 @@ def check_invariants(document):
         if task.get('start') is not None and task.get('finish') is not None:
             insist(day_of(task['start']) <= day_of(task['finish']),
                    'IV-10: %s finishes before it starts' % task['name'])
-        slopes = [task['grs'].get('startSlopeMinutes'),
-                  task['grs'].get('finishSlopeMinutes')]
+        slopes = [task['grs'].get('startSlopeElapsedMinutes'),
+                  task['grs'].get('finishSlopeElapsedMinutes')]
         if any(one is not None for one in slopes):
             insist(task.get('finish') is not None,
                    'IV-11: %s slopes and has no finish' % task['name'])
-            insist(sum(one or 0 for one in slopes) <= clock_minutes_between(task['start'], task['finish']),
+            insist(sum(one or 0 for one in slopes) <= elapsed_minutes_between(task['start'], task['finish']),
                    'IV-12: %s slopes for more minutes than it runs' % task['name'])
 
     count = data.get('mspdiImportCount', 0)
@@ -4286,8 +4286,8 @@ def check_invariants(document):
     check_settings_bounds(settings)
 
 
-def clock_minutes_between(start, finish):
-    """The clock minutes from one stored date-time to another (FD-6).
+def elapsed_minutes_between(start, finish):
+    """The elapsed minutes from one stored date-time to another (FD-6).
 
     @purity pure
     """

@@ -32,7 +32,7 @@ import {
 import customFields from './mspdi-custom-fields.json'
 import type { XmlElement } from './mspdi-xml'
 
-export type SlopeColumn = 'startSlopeMinutes' | 'finishSlopeMinutes'
+export type SlopeColumn = 'startSlopeElapsedMinutes' | 'finishSlopeElapsedMinutes'
 
 interface CustomFieldFrame {
   readonly name: string
@@ -51,8 +51,8 @@ const VALUE = 'ExtendedAttribute'
 
 /** @purity pure */
 function slopeColumnOf(prefers: string): SlopeColumn | null {
-  if (prefers === 'startSlopeMinutes') return 'startSlopeMinutes'
-  if (prefers === 'finishSlopeMinutes') return 'finishSlopeMinutes'
+  if (prefers === 'startSlopeElapsedMinutes') return 'startSlopeElapsedMinutes'
+  if (prefers === 'finishSlopeElapsedMinutes') return 'finishSlopeElapsedMinutes'
   return null
 }
 
@@ -112,8 +112,8 @@ export function slopeColumnsByFieldId(root: XmlElement): ReadonlyMap<number, Slo
 }
 
 export interface SlopeReading {
-  readonly startSlopeMinutes?: number
-  readonly finishSlopeMinutes?: number
+  readonly startSlopeElapsedMinutes?: number
+  readonly finishSlopeElapsedMinutes?: number
   readonly passthrough?: Passthrough
 }
 
@@ -162,8 +162,8 @@ export function slopeOfPassthrough(
 // Spec: EX-6
 // Why: the headings GRS wrote before GRS JSON 2.0.0; the frames under them hold days.
 const COLUMN_OF_DAY_ALIAS: ReadonlyMap<string, SlopeColumn> = new Map([
-  ['startSlopeCalendarDays', 'startSlopeMinutes'],
-  ['finishSlopeCalendarDays', 'finishSlopeMinutes'],
+  ['startSlopeCalendarDays', 'startSlopeElapsedMinutes'],
+  ['finishSlopeCalendarDays', 'finishSlopeElapsedMinutes'],
 ])
 
 /** @purity pure */
@@ -195,20 +195,20 @@ function withDayAliasesRenamed(projectPassthrough: Passthrough, frames: Readonly
 // Why: the start slope keeps what fits first, as the converter page cuts it.
 /** @purity pure */
 function minutesThatFit(days: SlopeReading, minutesPerDay: number, plan: number | null): SlopeReading {
-  const start = days.startSlopeMinutes === undefined ? undefined : days.startSlopeMinutes * minutesPerDay
-  const finish = days.finishSlopeMinutes === undefined ? undefined : days.finishSlopeMinutes * minutesPerDay
+  const start = days.startSlopeElapsedMinutes === undefined ? undefined : days.startSlopeElapsedMinutes * minutesPerDay
+  const finish = days.finishSlopeElapsedMinutes === undefined ? undefined : days.finishSlopeElapsedMinutes * minutesPerDay
   const room = plan === null ? Number.POSITIVE_INFINITY : Math.max(plan, 0)
   const keptStart = start === undefined ? undefined : Math.min(start, room)
   const keptFinish = finish === undefined ? undefined : Math.min(finish, room - (keptStart ?? 0))
   return {
-    ...(keptStart === undefined ? {} : { startSlopeMinutes: keptStart }),
-    ...(keptFinish === undefined ? {} : { finishSlopeMinutes: keptFinish }),
+    ...(keptStart === undefined ? {} : { startSlopeElapsedMinutes: keptStart }),
+    ...(keptFinish === undefined ? {} : { finishSlopeElapsedMinutes: keptFinish }),
   }
 }
 
 /** @purity pure */
 function lengthOf(slopes: SlopeReading): number {
-  return (slopes.startSlopeMinutes ?? 0) + (slopes.finishSlopeMinutes ?? 0)
+  return (slopes.startSlopeElapsedMinutes ?? 0) + (slopes.finishSlopeElapsedMinutes ?? 0)
 }
 
 // Spec: EX-6, EX-16, RS-116
@@ -226,7 +226,7 @@ export function withDaySlopesInMinutes(scheduleData: ScheduleData): {
   let shortenedSlopeTasks = 0
   const tasks = (scheduleData.tasks ?? []).map(/** @purity non-pure */ (task): Task => {
     const { passthrough, ...days } = slopeOfPassthrough(task.grs.passthrough, frames)
-    if (days.startSlopeMinutes === undefined && days.finishSlopeMinutes === undefined) return task
+    if (days.startSlopeElapsedMinutes === undefined && days.finishSlopeElapsedMinutes === undefined) return task
     const minutes = minutesThatFit(days, minutesPerDay, slopeRoomMinutesOf(within, task))
     if (lengthOf(minutes) < lengthOf(days) * minutesPerDay) shortenedSlopeTasks += 1
     const { passthrough: _read, ...grs } = task.grs
@@ -246,8 +246,8 @@ export interface ClaimedFrame {
 function columnsInUse(scheduleData: ScheduleData): ReadonlySet<SlopeColumn> {
   const inUse = new Set<SlopeColumn>()
   for (const task of scheduleData.tasks ?? []) {
-    if (task.grs.startSlopeMinutes !== undefined) inUse.add('startSlopeMinutes')
-    if (task.grs.finishSlopeMinutes !== undefined) inUse.add('finishSlopeMinutes')
+    if (task.grs.startSlopeElapsedMinutes !== undefined) inUse.add('startSlopeElapsedMinutes')
+    if (task.grs.finishSlopeElapsedMinutes !== undefined) inUse.add('finishSlopeElapsedMinutes')
   }
   return inUse
 }

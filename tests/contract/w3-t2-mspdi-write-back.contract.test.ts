@@ -19,9 +19,9 @@ const EX_15_GRS_MADE =
 
 // Spec: EX-16, T-033
 const EX_16_SAME_PLACE =
-  '`GRS` は、インポートしたスロープの日数の値（`Task` の子の `ExtendedAttribute` のうち、`EX-6` の見分け方でスロープの枠と分かったもの）を、インポートしたときの位置へ書き戻すこと'
+  '`GRS` は、インポートしたスロープの長さの値（`Task` の子の `ExtendedAttribute` のうち、`EX-6` の見分け方でスロープの枠と分かったもの）を、インポートしたときの位置へ書き戻すこと'
 const EX_16_MARKER =
-  '`GRS` は、スロープの日数の位置を、値を解釈した要素の代わりに、値（`Value`）を持たない同じ名前の印としてその `Task` の `grs.passthrough` に残すこと'
+  '`GRS` は、スロープの長さの位置を、値を解釈した要素の代わりに、値（`Value`）を持たない同じ名前の印としてその `Task` の `grs.passthrough` に残すこと'
 
 // Spec: FR-021
 const NO_STOP_UNTIL_EDITED =
@@ -34,10 +34,10 @@ const SAVED_AT = '2026-10-07T09:00:00'
 const ROSTER = JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'mspdi-custom-fields.json'), 'utf8')) as {
   readonly frames: readonly { readonly name: string; readonly fieldId: number; readonly prefers: string; readonly alias: string }[]
 }
-const START_SLOPE_FRAME = ROSTER.frames.find((one) => one.prefers === 'startSlopeCalendarDays')
+const START_SLOPE_FRAME = ROSTER.frames.find((one) => one.prefers === 'startSlopeElapsedMinutes')
 const TEXT1_FIELD = 188743731
 const SLOPE_TASK = 2
-const SLOPE_DAYS = 3
+const SLOPE_MINUTES = 3 * 1440
 
 const written = (document: Document): XmlNode => parseXml(mspdiFromDocument(document, SAVED_AT).text)
 
@@ -92,9 +92,9 @@ describe('FR-021: a Task imported without Stop is written without Stop while its
 describe('EX-16: an imported slope value goes back to where it was read', () => {
   // Why: the slope value is put BEFORE the Text1 value, so moving it behind the carried ExtendedAttribute changes the order.
   const fixture = (): Spec => {
-    if (START_SLOPE_FRAME === undefined) throw new Error('the roster names no startSlopeCalendarDays frame')
+    if (START_SLOPE_FRAME === undefined) throw new Error('the roster names no startSlopeElapsedMinutes frame')
     const definition = node('ExtendedAttribute', leaf('FieldID', START_SLOPE_FRAME.fieldId), leaf('FieldName', 'Number1'), leaf('Alias', START_SLOPE_FRAME.alias))
-    const slope = node('ExtendedAttribute', leaf('FieldID', START_SLOPE_FRAME.fieldId), leaf('Value', SLOPE_DAYS))
+    const slope = node('ExtendedAttribute', leaf('FieldID', START_SLOPE_FRAME.fieldId), leaf('Value', SLOPE_MINUTES))
     const withSlope = withTask(pj12Fixture(), SLOPE_TASK, (children) => {
       const first = children.findIndex((one) => one.name === 'ExtendedAttribute')
       return [...children.slice(0, first), slope, ...children.slice(first)]
@@ -105,7 +105,7 @@ describe('EX-16: an imported slope value goes back to where it was read', () => 
   it(EX_16_SAME_PLACE, () => {
     const source = taskIn(parseXml(mspdiText(fixture())), SLOPE_TASK)
     const before = attributeOrder(source)
-    expect(before, 'precondition: the fixture puts the slope value first').toEqual([`${START_SLOPE_FRAME?.fieldId}=${SLOPE_DAYS}`, `${TEXT1_FIELD}=N-1`])
+    expect(before, 'precondition: the fixture puts the slope value first').toEqual([`${START_SLOPE_FRAME?.fieldId}=${SLOPE_MINUTES}`, `${TEXT1_FIELD}=N-1`])
     const after = attributeOrder(taskIn(written(read(fixture())), SLOPE_TASK))
     expect(after).toEqual(before)
   })
@@ -114,7 +114,7 @@ describe('EX-16: an imported slope value goes back to where it was read', () => 
     const document = read(fixture())
     const task = (document.scheduleData.tasks ?? []).find((one) => one.uid === SLOPE_TASK)
     // Why: the clause binds only a value EX-6 recognized; an unrecognized one is carried whole (DF-2), and then no marker is due.
-    const recognized = task?.grs.startSlopeCalendarDays === SLOPE_DAYS
+    const recognized = task?.grs.startSlopeElapsedMinutes === SLOPE_MINUTES
     const held = task?.grs.passthrough?.['ExtendedAttribute']
     const kept = (held === undefined ? [] : Array.isArray(held) ? held : [held]) as readonly Readonly<Record<string, unknown>>[]
     if (recognized) {
@@ -122,7 +122,7 @@ describe('EX-16: an imported slope value goes back to where it was read', () => 
       expect(markers, 'the interpreted slope value left no marker without Value').toHaveLength(1)
       expect(markers[0]?.['FieldID']).toBe(String(START_SLOPE_FRAME?.fieldId))
     } else {
-      expect(kept.some((one) => one['FieldID'] === String(START_SLOPE_FRAME?.fieldId) && one['Value'] === String(SLOPE_DAYS))).toBe(true)
+      expect(kept.some((one) => one['FieldID'] === String(START_SLOPE_FRAME?.fieldId) && one['Value'] === String(SLOPE_MINUTES))).toBe(true)
     }
   })
 })

@@ -827,8 +827,8 @@ function slopeEndWrite(context: InputContext, press: PointerPress, release: Poin
   const placed = taskPlacement(context.layout, uid)
   const planMinutes = task === null ? null : slopeRoomMinutesOf(workingCalendarOf(scheduleDataOf(context)), task)
   if (task === null || placed === null || planMinutes === null || release.x === press.at.x) return CONSUMED_ELSEWHERE
-  const column = grab === 'GA-7' ? 'startSlopeMinutes' : 'finishSlopeMinutes'
-  const other = grab === 'GA-7' ? task.grs.finishSlopeMinutes : task.grs.startSlopeMinutes
+  const column = grab === 'GA-7' ? 'startSlopeElapsedMinutes' : 'finishSlopeElapsedMinutes'
+  const other = grab === 'GA-7' ? task.grs.finishSlopeElapsedMinutes : task.grs.startSlopeElapsedMinutes
   const room = Math.max(0, planMinutes - (other ?? 0))
   const snap = snapMinutesOfView(context)
   /** @purity pure */

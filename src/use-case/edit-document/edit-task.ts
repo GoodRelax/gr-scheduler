@@ -83,8 +83,8 @@ export interface EditTaskSet {
   readonly hyperlinkAddress?: NonNullable<Task['hyperlinkAddress']>
   readonly hyperlink?: NonNullable<Task['hyperlink']>
   readonly grs?: {
-    readonly startSlopeMinutes?: NonNullable<NonNullable<Task['grs']>['startSlopeMinutes']>
-    readonly finishSlopeMinutes?: NonNullable<NonNullable<Task['grs']>['finishSlopeMinutes']>
+    readonly startSlopeElapsedMinutes?: NonNullable<NonNullable<Task['grs']>['startSlopeElapsedMinutes']>
+    readonly finishSlopeElapsedMinutes?: NonNullable<NonNullable<Task['grs']>['finishSlopeElapsedMinutes']>
   }
 }
 export type EditTaskClear =
@@ -94,8 +94,8 @@ export type EditTaskClear =
   | '/parentTaskUid'
   | '/hyperlinkAddress'
   | '/hyperlink'
-  | '/grs/startSlopeMinutes'
-  | '/grs/finishSlopeMinutes'
+  | '/grs/startSlopeElapsedMinutes'
+  | '/grs/finishSlopeElapsedMinutes'
 const EDIT_TASK_CLEARS: readonly EditTaskClear[] = [
   '/name',
   '/notes',
@@ -103,8 +103,8 @@ const EDIT_TASK_CLEARS: readonly EditTaskClear[] = [
   '/parentTaskUid',
   '/hyperlinkAddress',
   '/hyperlink',
-  '/grs/startSlopeMinutes',
-  '/grs/finishSlopeMinutes',
+  '/grs/startSlopeElapsedMinutes',
+  '/grs/finishSlopeElapsedMinutes',
 ]
 
 // Spec: T-108, CM-106

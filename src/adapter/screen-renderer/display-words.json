@@ -6014,8 +6014,8 @@
   {
    "part": "slopeDayHint",
    "text": {
-    "ja": "1 日は 24 時間です",
-    "en": "1 day is 24 hours."
+    "ja": "スロープの 1d は 24 時間です。実績期間の 1d は 1 稼働日です",
+    "en": "1d of a slope is 24 hours. 1d of the Actual Duration is one working day."
    }
   },
   {

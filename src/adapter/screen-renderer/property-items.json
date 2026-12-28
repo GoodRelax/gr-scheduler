@@ -201,7 +201,7 @@
   {
    "specTableRowId": "PR-14",
    "columns": [
-    "grs.startSlopeMinutes"
+    "grs.startSlopeElapsedMinutes"
    ],
    "inputKinds": [
     "文字"
@@ -214,7 +214,7 @@
   {
    "specTableRowId": "PR-57",
    "columns": [
-    "grs.finishSlopeMinutes"
+    "grs.finishSlopeElapsedMinutes"
    ],
    "inputKinds": [
     "文字"

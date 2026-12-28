@@ -22,17 +22,17 @@ const NO_REFUSALS: readonly Refusal[] = []
 // Why: judged on the row as written, so moving the plan and changing a slope meet the same rule.
 /** @purity pure */
 export function slopeRefusals(row: string, task: Task, within: WorkingCalendar): readonly Refusal[] {
-  const { startSlopeMinutes, finishSlopeMinutes } = task.grs
-  const broken = Object.entries({ startSlopeMinutes, finishSlopeMinutes })
+  const { startSlopeElapsedMinutes, finishSlopeElapsedMinutes } = task.grs
+  const broken = Object.entries({ startSlopeElapsedMinutes, finishSlopeElapsedMinutes })
     .find(([, minutes]) => minutes !== undefined && (!Number.isInteger(minutes) || minutes < 0))
   if (broken !== undefined) {
     return [reject(row, 'FD-7', `${broken[0]} must be a whole number of minutes, 0 or more, not ${broken[1]}`)]
   }
-  const sum = (startSlopeMinutes ?? 0) + (finishSlopeMinutes ?? 0)
+  const sum = (startSlopeElapsedMinutes ?? 0) + (finishSlopeElapsedMinutes ?? 0)
   const span = slopeRoomMinutesOf(within, task)
   // Why: a finish before the start is refused by FR-012 alone (RS-58); a slope does not fit a negative span either.
   if (span === null || span < 0 || sum <= span) return NO_REFUSALS
-  const refusal = reject(row, 'IV-12', `startSlopeMinutes plus finishSlopeMinutes is ${sum} minutes, longer than the ${span} minutes from start to finish`)
+  const refusal = reject(row, 'IV-12', `startSlopeElapsedMinutes plus finishSlopeElapsedMinutes is ${sum} minutes, longer than the ${span} minutes from start to finish`)
   return [{ ...refusal, slopeLimitMinutes: span } as Refusal]
 }
 

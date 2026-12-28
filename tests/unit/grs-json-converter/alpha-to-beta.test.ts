@@ -18,7 +18,7 @@ import { betaOpenRefusals } from './beta-opens'
 
 type Obj = Record<string, any>
 
-// Why: JCR-32 counts one slope day as 1440 clock minutes; the counting awaits the owner, so change it here only.
+// Why: JCR-32 counts one slope day as 1440 elapsed minutes, nights and holidays included.
 const MINUTES_PER_SLOPE_DAY = 1440
 // Why: JCR-33 on the plan 2026-12-01T08:00 to 12-04T17:00 (3 days and 9 hours) with slopes of 2 and 5 days: the start slope is kept, the finish slope gets the rest.
 const CUT_SLOPES_OF_IV_12_CASE: [number, number] = [2 * MINUTES_PER_SLOPE_DAY, 3 * MINUTES_PER_SLOPE_DAY + 9 * 60 - 2 * MINUTES_PER_SLOPE_DAY]
@@ -919,7 +919,7 @@ describe('DFC-4029: files the alpha GRS opened convert to files the beta GRS ope
     expect([written.startSlopeCalendarDays, written.finishSlopeCalendarDays]).toEqual([2, 5])
     const newest = newestOf(early)
     const grs = newest.doc.scheduleData.tasks[0].grs
-    expect([grs.startSlopeMinutes, grs.finishSlopeMinutes]).toEqual(CUT_SLOPES_OF_IV_12_CASE)
+    expect([grs.startSlopeElapsedMinutes, grs.finishSlopeElapsedMinutes]).toEqual(CUT_SLOPES_OF_IV_12_CASE)
     expect(newest.notes.some((note) => note.startsWith('The converter shortened the slopes of a task'))).toBe(true)
   })
 

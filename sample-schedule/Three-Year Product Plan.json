@@ -195,7 +195,7 @@
     "parentTaskUid": 1,
     "siblingIndex": 0,
     "grs": {
-     "startSlopeMinutes": 7200,
+     "startSlopeElapsedMinutes": 7200,
      "style": {
       "taskShape": "chevron",
       "fill": {
@@ -559,7 +559,7 @@
     "parentTaskUid": 1,
     "siblingIndex": 9,
     "grs": {
-     "finishSlopeMinutes": 11520,
+     "finishSlopeElapsedMinutes": 11520,
      "style": {
       "taskShape": "chevron",
       "fill": {
@@ -28885,8 +28885,8 @@
     "parentTaskUid": 996,
     "siblingIndex": 18,
     "grs": {
-     "startSlopeMinutes": 4320,
-     "finishSlopeMinutes": 5760,
+     "startSlopeElapsedMinutes": 4320,
+     "finishSlopeElapsedMinutes": 5760,
      "style": {
       "taskShape": "rectangle",
       "fill": {
@@ -33570,8 +33570,8 @@
     "parentTaskUid": 1000,
     "siblingIndex": 10,
     "grs": {
-     "startSlopeMinutes": 4320,
-     "finishSlopeMinutes": 5760,
+     "startSlopeElapsedMinutes": 4320,
+     "finishSlopeElapsedMinutes": 5760,
      "style": {
       "taskShape": "rectangle",
       "fill": {

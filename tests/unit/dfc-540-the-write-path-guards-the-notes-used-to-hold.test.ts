@@ -137,7 +137,7 @@ describe('IV-12 (DFC-540 5) -- CM-105 editTask is measured on the dates about to
   const longPlan = { start: '2026-04-06T08:00:00', finish: '2026-04-30T17:00:00' }
 
   const slopedDocument = (): Document =>
-    documentOf({ tasks: [taskOf(SLOPED, { ...longPlan, grs: { startSlopeCalendarDays: 5, finishSlopeCalendarDays: 5 } })] })
+    documentOf({ tasks: [taskOf(SLOPED, { ...longPlan, grs: { startSlopeElapsedMinutes: 5 * 1440, finishSlopeElapsedMinutes: 5 * 1440 } })] })
 
   it('shrinking a task with 5 + 5 slope days to a 5-day span is refused by IV-12, although the dates it holds now are long', () => {
     const document = slopedDocument()
@@ -153,8 +153,8 @@ describe('IV-12 (DFC-540 5) -- CM-105 editTask is measured on the dates about to
     expect(result.ok).toBe(true)
     if (!result.ok) return
     const after = (result.document.scheduleData.tasks ?? []).find((one) => one.uid === SLOPED)
-    expect(after?.grs.startSlopeCalendarDays).toBe(5)
-    expect(after?.grs.finishSlopeCalendarDays).toBe(5)
+    expect(after?.grs.startSlopeElapsedMinutes).toBe(5 * 1440)
+    expect(after?.grs.finishSlopeElapsedMinutes).toBe(5 * 1440)
   })
 
   it('a task without slopes may be shrunk to one day: IV-12 has nothing to add', () => {

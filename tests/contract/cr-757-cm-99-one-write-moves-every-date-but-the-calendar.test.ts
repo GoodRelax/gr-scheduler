@@ -161,7 +161,7 @@ describe(`WH-8 / FR-159 -- ${FR_159_NOT_THE_CALENDAR}`, () => {
     const was = taskIn(before, TASK_B)
     const now = taskIn(after, TASK_B)
     expect(now['predecessorLinks']).toEqual(was['predecessorLinks'])
-    expect([now['grs']['startSlopeMinutes'], now['grs']['finishSlopeMinutes']]).toEqual([2 * 1440, 3 * 1440])
+    expect([now['grs']['startSlopeElapsedMinutes'], now['grs']['finishSlopeElapsedMinutes']]).toEqual([2 * 1440, 3 * 1440])
     expect(now['percentComplete']).toBe(was['percentComplete'])
     expect(taskIn(after, TASK_A)['percentComplete'], 'premise: Task A holds progress').toBe(100)
   })

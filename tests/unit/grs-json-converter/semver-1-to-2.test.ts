@@ -44,7 +44,7 @@ describe('JCR-32 the step', () => {
   it('JCR-32: a slope of 0 stays 0 under the new key, in the same place', () => {
     const { doc, notes } = converted(documentOf([taskOf(1, { a: 1, startSlopeCalendarDays: 0, b: 2, finishSlopeCalendarDays: 0, c: 3 })]))
     const grs = doc.scheduleData.tasks[0].grs
-    expect(Object.entries(grs)).toEqual([['a', 1], ['startSlopeMinutes', 0], ['b', 2], ['finishSlopeMinutes', 0], ['c', 3]])
+    expect(Object.entries(grs)).toEqual([['a', 1], ['startSlopeElapsedMinutes', 0], ['b', 2], ['finishSlopeElapsedMinutes', 0], ['c', 3]])
     expect(notes).toEqual([])
   })
   it('JCR-32: a task without the slope keys gets none', () => {
@@ -67,15 +67,15 @@ describe('JCR-32 the step', () => {
     const { doc } = converted(documentOf([], definitions))
     const out = doc.scheduleData.project.grs.passthrough.ExtendedAttributes.ExtendedAttribute
     expect(out).toEqual([
-      { FieldID: START_FIELD_ID, FieldName: 'Number1', Alias: 'startSlopeMinutes' },
-      { FieldID: FINISH_FIELD_ID, FieldName: 'Number2', Alias: 'finishSlopeMinutes' },
+      { FieldID: START_FIELD_ID, FieldName: 'Number1', Alias: 'startSlopeElapsedMinutes' },
+      { FieldID: FINISH_FIELD_ID, FieldName: 'Number2', Alias: 'finishSlopeElapsedMinutes' },
       definitions[2],
       definitions[3],
     ])
   })
   it('JCR-34: a single frame held as one object is renamed too', () => {
     const { doc } = converted(documentOf([], { FieldID: FINISH_FIELD_ID, Alias: 'finishSlopeCalendarDays' }))
-    expect(doc.scheduleData.project.grs.passthrough.ExtendedAttributes.ExtendedAttribute).toEqual({ FieldID: FINISH_FIELD_ID, Alias: 'finishSlopeMinutes' })
+    expect(doc.scheduleData.project.grs.passthrough.ExtendedAttributes.ExtendedAttribute).toEqual({ FieldID: FINISH_FIELD_ID, Alias: 'finishSlopeElapsedMinutes' })
   })
 })
 
@@ -101,7 +101,7 @@ describe('JCR-32 in the command', () => {
     expect(writtenIn(r.out)).toEqual(['plan.2.0.0.json'])
     const doc = JSON.parse(readFileSync(join(r.out, 'plan.2.0.0.json'), 'utf8'))
     expect(doc.grsJsonVersion).toBe('2.0.0')
-    expect(doc.scheduleData.tasks[0].grs).toEqual({ startSlopeMinutes: 0 })
+    expect(doc.scheduleData.tasks[0].grs).toEqual({ startSlopeElapsedMinutes: 0 })
   })
   it('JCR-7: a file already 2.0.0 is skipped and not written', () => {
     const r = runWith('plan.json', documentOf([], undefined, '2.0.0'))

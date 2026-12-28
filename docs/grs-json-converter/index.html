@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-vgqR/mCPr9rBaTpNGKII6a6tHyljN126KIZtgTDAGgw='; script-src 'sha256-02GSNAcRvfLGtKyv/9+SGXSXliMg3dy1KvTSSorclu8='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-vgqR/mCPr9rBaTpNGKII6a6tHyljN126KIZtgTDAGgw='; script-src 'sha256-UvgGB/wy1umHiNcq3QHcKLb05iqXa3BOzwyrxgYrCvI='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>GRS JSON Version Converter</title>
 <style>
@@ -2590,8 +2590,8 @@ var module_semver_1_to_2 = (function () {
 // Converts a GRS JSON 1.x document into GRS JSON 2.0.0. It is step JCS-3 of the GRS JSON Version
 // Converter (spec/grs-json-converter-spec-ja.md, JCR-32 to JCR-34; CR-943).
 //
-// GRS JSON 2.0.0 holds the slopes of a task in clock minutes: startSlopeCalendarDays becomes
-// startSlopeMinutes and finishSlopeCalendarDays becomes finishSlopeMinutes, 1440 minutes for each
+// GRS JSON 2.0.0 holds the slopes of a task in elapsed minutes: startSlopeCalendarDays becomes
+// startSlopeElapsedMinutes and finishSlopeCalendarDays becomes finishSlopeElapsedMinutes, 1440 minutes for each
 // day, in the same place. Every other key keeps its name, value and place, but for the Alias of the
 // two MSPDI frames that carry the slopes.
 //
@@ -2604,7 +2604,7 @@ const VERSION_KEY = 'grsJsonVersion'
 const MINUTES_PER_DAY = 1440
 const MS_PER_MINUTE = 60000
 /** @type {Readonly<Record<string, string>>} */
-const NEW_KEY_OF = { startSlopeCalendarDays: 'startSlopeMinutes', finishSlopeCalendarDays: 'finishSlopeMinutes' }
+const NEW_KEY_OF = { startSlopeCalendarDays: 'startSlopeElapsedMinutes', finishSlopeCalendarDays: 'finishSlopeElapsedMinutes' }
 /** The FieldID values of the MSPDI frames Number1 and Number2, which carry the slopes (JCR-34). */
 const SLOPE_FIELD_IDS = ['188743767', '188743768']
 const LOCAL_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?$/
@@ -2633,7 +2633,7 @@ function mapped(fields, entryOf) {
 }
 
 /**
- * The clock minutes from start to finish, 0 where the finish stands before the start, or null where one of them is not a local date-time.
+ * The elapsed minutes from start to finish, 0 where the finish stands before the start, or null where one of them is not a local date-time.
  * @param {Record<string, unknown>} task
  */
 function planMinutesOf(task) {
@@ -2660,14 +2660,14 @@ function convertedTask(task, noted) {
     const renamed = Object.hasOwn(NEW_KEY_OF, key) ? NEW_KEY_OF[key] : undefined
     return renamed === undefined ? [key, value] : [renamed, inMinutes(value)]
   })
-  const startSlope = typeof grs['startSlopeMinutes'] === 'number' ? grs['startSlopeMinutes'] : 0
-  const finishSlope = typeof grs['finishSlopeMinutes'] === 'number' ? grs['finishSlopeMinutes'] : 0
+  const startSlope = typeof grs['startSlopeElapsedMinutes'] === 'number' ? grs['startSlopeElapsedMinutes'] : 0
+  const finishSlope = typeof grs['finishSlopeElapsedMinutes'] === 'number' ? grs['finishSlopeElapsedMinutes'] : 0
   const plan = planMinutesOf(task)
   if (plan === null && startSlope + finishSlope > 0) noted.notCompared.push(String(task['uid']))
   if (plan !== null && startSlope + finishSlope > plan) {
     const kept = Math.min(startSlope, plan)
-    if (typeof grs['startSlopeMinutes'] === 'number') grs['startSlopeMinutes'] = kept
-    if (typeof grs['finishSlopeMinutes'] === 'number') grs['finishSlopeMinutes'] = Math.min(finishSlope, plan - kept)
+    if (typeof grs['startSlopeElapsedMinutes'] === 'number') grs['startSlopeElapsedMinutes'] = kept
+    if (typeof grs['finishSlopeElapsedMinutes'] === 'number') grs['finishSlopeElapsedMinutes'] = Math.min(finishSlope, plan - kept)
     noted.cut.push(String(task['uid']))
   }
   return mapped(task, (key, value) => [key, key === 'grs' ? grs : value])

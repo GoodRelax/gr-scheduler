@@ -12,14 +12,14 @@
   {
    "name": "pjCustomTaskNumber1",
    "fieldId": 188743767,
-   "prefers": "startSlopeMinutes",
-   "alias": "startSlopeMinutes"
+   "prefers": "startSlopeElapsedMinutes",
+   "alias": "startSlopeElapsedMinutes"
   },
   {
    "name": "pjCustomTaskNumber2",
    "fieldId": 188743768,
-   "prefers": "finishSlopeMinutes",
-   "alias": "finishSlopeMinutes"
+   "prefers": "finishSlopeElapsedMinutes",
+   "alias": "finishSlopeElapsedMinutes"
   }
  ]
 }

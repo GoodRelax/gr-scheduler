@@ -330,15 +330,15 @@ function controlsOfItem(
   })
 }
 
-const SLOPE_COLUMN_OF_ROW: Readonly<Record<string, 'startSlopeMinutes' | 'finishSlopeMinutes'>> = {
-  'PR-14': 'startSlopeMinutes',
-  'PR-57': 'finishSlopeMinutes',
+const SLOPE_COLUMN_OF_ROW: Readonly<Record<string, 'startSlopeElapsedMinutes' | 'finishSlopeElapsedMinutes'>> = {
+  'PR-14': 'startSlopeElapsedMinutes',
+  'PR-57': 'finishSlopeElapsedMinutes',
 }
 
 // Spec: PR-14, PR-57, TX-10, TX-13, IMPS-2119, IMPS-2120
 // Why: with the time of day hidden a fraction still shows, or 1d 12h would read as one day.
 /** @purity pure */
-function slopeField(schedule: ScheduleData, task: Task, item: TaskPropertyItem, column: 'startSlopeMinutes' | 'finishSlopeMinutes',
+function slopeField(schedule: ScheduleData, task: Task, item: TaskPropertyItem, column: 'startSlopeElapsedMinutes' | 'finishSlopeElapsedMinutes',
                     halfWidthCharWidthOfFont: number, language: DisplayLanguage, isTimeOfDayVisible: boolean): PropertyField {
   const minutes = task.grs[column]
   const minutesPerDay = slopeMinutesPerDayOf(projectOf(schedule))

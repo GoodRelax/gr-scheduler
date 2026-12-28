@@ -33,11 +33,11 @@ const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '
 
 // Spec: FD-5
 const FD_5_PER_END =
-  '`GRS` は、矢羽根では、開始側の切り込みの深さを `startSlopeCalendarDays` に、終了側の先端の深さを `finishSlopeCalendarDays` に、端ごとに置き換えること。'
-const FD_5_MUST_NOT = '`GRS` は、一方の端のスロープの日数で、もう一方の端の形を変えないこと。'
+  '`GRS` は、矢羽根では、開始側の切り込みの深さを `startSlopeElapsedMinutes` に、終了側の先端の深さを `finishSlopeElapsedMinutes` に、端ごとに置き換えること。'
+const FD_5_MUST_NOT = '`GRS` は、一方の端のスロープの長さで、もう一方の端の形を変えないこと。'
 const FD_5_NULL =
-  '`GRS` は、スロープの日数が未設定（`null`）の矢羽根の端を、スロープの無い矢羽根と同じ深さ（`_assets/tbl-settings.md` の 表 T-201 の `S-43` ／ `S-44`）のまま描くこと。'
-const FD_5_ZERO = '`GRS` は、スロープの日数が 0 の矢羽根の端を、平ら（深さ 0）に描くこと。'
+  '`GRS` は、スロープの長さが未設定（`null`）の矢羽根の端を、スロープの無い矢羽根と同じ深さ（`_assets/tbl-settings.md` の 表 T-201 の `S-43` ／ `S-44`）のまま描くこと。'
+const FD_5_ZERO = '`GRS` は、スロープの長さが 0 の矢羽根の端を、平ら（深さ 0）に描くこと。'
 const FD_5_BOTH_ZERO = '両端とも 0 の矢羽根は、外形が矩形になる'
 // Spec: FD-6a
 const FD_6A_NO_SLOPE = '`GRS` は、実績バーにスロープを当てないこと。'
@@ -46,7 +46,7 @@ const FD_6A_NOT_FLAT = '予定の端を 0 にしても実績の端は平らに�
 // Spec: FD-4
 const FD_4 = '矩形で、どちらも 0 または未設定'
 // Spec: FR-016
-const FR_016_HANDLE = '未設定（`null`）の端の掴み点は 0 日の位置に立つ'
+const FR_016_HANDLE = '未設定（`null`）の端の掴み点は 0 分の位置に立つ'
 
 const verticalIn = (table: string, id: string) => {
   const found = specTable(table).rows.find((one) => one.id === id)
@@ -116,8 +116,8 @@ const taskOf = (startSlopeDays: Slope, finishSlopeDays: Slope, withActual: boole
     finish: day(FINISH),
     ...(withActual ? { actualStart: day(START), stop: day(14) } : {}),
     grs: {
-      ...(startSlopeDays === null ? {} : { startSlopeCalendarDays: startSlopeDays }),
-      ...(finishSlopeDays === null ? {} : { finishSlopeCalendarDays: finishSlopeDays }),
+      ...(startSlopeDays === null ? {} : { startSlopeElapsedMinutes: startSlopeDays * 1440 }),
+      ...(finishSlopeDays === null ? {} : { finishSlopeElapsedMinutes: finishSlopeDays * 1440 }),
       style: { ...blankTaskStyle(false), taskShape: shapeKind },
       taskGroupId: G1,
     },
@@ -280,8 +280,8 @@ describe('FD-4 (table T-012a) -- on a rectangle, null and 0 are both no slope', 
   })
 })
 
-describe('FR-016 -- the grab point of an unset end stands at 0 days', () => {
-  it('FR-016: 未設定（null）の端の掴み点は 0 日の位置に立つ -- a chevron\'s handles do not follow the default depth', () => {
+describe('FR-016 -- the grab point of an unset end stands at 0 minutes', () => {
+  it('FR-016: 未設定（null）の端の掴み点は 0 分の位置に立つ -- a chevron\'s handles do not follow the default depth', () => {
     const unset = drawn('chevron', null, null, { selected: true })
     expect(unset.task.slopeHandles.length, 'premise: the selected task shows its slope handles').toBeGreaterThan(0)
     expect(drawn('chevron', 0, 0, { selected: true }).task.slopeHandles, FR_016_HANDLE).toEqual(unset.task.slopeHandles)

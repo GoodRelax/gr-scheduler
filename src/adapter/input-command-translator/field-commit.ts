@@ -323,9 +323,9 @@ function taskEditOf(uid: number, column: 'name' | 'notes' | 'deadline' | 'parent
     : { type: 'editTask', taskUid: uid, set: { [column]: value } }
 }
 
-const SLOPE_OF_COLUMN: Readonly<Record<string, 'startSlopeMinutes' | 'finishSlopeMinutes'>> = {
-  'grs.startSlopeMinutes': 'startSlopeMinutes',
-  'grs.finishSlopeMinutes': 'finishSlopeMinutes',
+const SLOPE_OF_COLUMN: Readonly<Record<string, 'startSlopeElapsedMinutes' | 'finishSlopeElapsedMinutes'>> = {
+  'grs.startSlopeElapsedMinutes': 'startSlopeElapsedMinutes',
+  'grs.finishSlopeElapsedMinutes': 'finishSlopeElapsedMinutes',
 }
 
 // Spec: PR-14, PR-57, CM-105, AT-40, AT-41, TX-13, IMPS-1907, IMPS-1908, IMPS-2119

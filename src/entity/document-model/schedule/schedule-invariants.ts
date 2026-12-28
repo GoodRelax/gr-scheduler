@@ -698,7 +698,7 @@ const INVARIANTS: readonly Invariant[] = [
     kind: 'combination',
     /** @purity pure */
     find: ({ schedule }) => taskBreaches(schedule, /** @purity pure */ (task, index) => {
-      const sloped = task.grs.startSlopeMinutes !== undefined || task.grs.finishSlopeMinutes !== undefined
+      const sloped = task.grs.startSlopeElapsedMinutes !== undefined || task.grs.finishSlopeElapsedMinutes !== undefined
       // Why: finish is required (AT-29); the row still judges a document nobody validated yet.
       if (!sloped || typeof task.finish === 'string') return null
       return { at: `/scheduleData/tasks/${index}`, what: `Task uid ${task.uid} has a slope but no finish` }
@@ -709,14 +709,14 @@ const INVARIANTS: readonly Invariant[] = [
     kind: 'combination',
     /** @purity pure */
     find: ({ schedule }) => taskBreaches(schedule, /** @purity pure */ (task, index) => {
-      const { startSlopeMinutes, finishSlopeMinutes } = task.grs
-      if (startSlopeMinutes === undefined && finishSlopeMinutes === undefined) return null
-      const slopeMinutes = (startSlopeMinutes ?? 0) + (finishSlopeMinutes ?? 0)
+      const { startSlopeElapsedMinutes, finishSlopeElapsedMinutes } = task.grs
+      if (startSlopeElapsedMinutes === undefined && finishSlopeElapsedMinutes === undefined) return null
+      const slopeMinutes = (startSlopeElapsedMinutes ?? 0) + (finishSlopeElapsedMinutes ?? 0)
       const span = slopeRoomMinutesOf(workingCalendarOf(schedule), task)
       if (span !== null && slopeMinutes > span) {
         return {
           at: `/scheduleData/tasks/${index}`,
-          what: `Task uid ${task.uid}: startSlopeMinutes plus finishSlopeMinutes is ${slopeMinutes} minutes, longer than the ${span} minutes from start to finish`,
+          what: `Task uid ${task.uid}: startSlopeElapsedMinutes plus finishSlopeElapsedMinutes is ${slopeMinutes} minutes, longer than the ${span} minutes from start to finish`,
         }
       }
       return null

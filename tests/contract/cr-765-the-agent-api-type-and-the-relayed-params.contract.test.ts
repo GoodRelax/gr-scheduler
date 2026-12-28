@@ -58,7 +58,7 @@ const noNotice = (): void => undefined
 describe('AM-1 and AG-1: the version the AgentApi hands out is the one the table prints', () => {
   // Spec: IMPS-1059
   it('pageAgentApiVersion is the semver the prose of T-107 gives and the manuscript declares (JDG-2741, CR-905)', () => {
-    // Why: 4.0.0 since CR-943 renamed the slope values to clock minutes, a major change (10-versions.md section 1).
+    // Why: 4.0.0 since CR-943 renamed the slope values to elapsed minutes, a major change (10-versions.md section 1).
     expect(installAgentApi(stubbedWiring).pageAgentApiVersion).toBe('4.0.0')
     expect(MANUSCRIPT.version).toBe('4.0.0')
     expect(MANUSCRIPT.version).toMatch(/^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/)
