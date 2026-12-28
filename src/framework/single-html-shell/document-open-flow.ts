@@ -260,7 +260,7 @@ function acceptedIntake(
   return null
 }
 
-type OpeningFlow = Pick<DocumentFileFlow, 'askHowToOpen' | 'askWhichFileToTakeFrom' | 'askWhetherToLeaveOutBrokenSpots' | 'noteFileOpened' | 'noteUnusableMspdiValue'>
+type OpeningFlow = Pick<DocumentFileFlow, 'askHowToOpen' | 'askWhichFileToTakeFrom' | 'askWhetherToLeaveOutBrokenSpots' | 'noteFileOpened' | 'forgetOpenedFile' | 'noteUnusableMspdiValue'>
 
 interface ReadInFile {
   readonly format: ImportedFormat
@@ -345,15 +345,19 @@ function applyImportedDocument(
 /** @purity non-pure */
 function applyReplacedDocument(
   reading: ReadingTally,
-  flow: Pick<OpeningFlow, 'noteFileOpened'>,
+  flow: Pick<OpeningFlow, 'noteFileOpened' | 'forgetOpenedFile'>,
   store: FileStore | null,
   droppedTaskNames: readonly (string | null)[],
   newer: ApplyingReading,
   readIn: ReadInFile,
   incoming: Document,
 ): void {
-  store?.adoptFileReadToOpen()
-  flow.noteFileOpened(incoming.documentStamp?.fileSavedAt ?? null, readIn.byteLength)
+  // Why: a document handed without a file leaves no file to write over (OP-3, FR-060).
+  if (store === null) flow.forgetOpenedFile()
+  else {
+    store.adoptFileReadToOpen()
+    flow.noteFileOpened(incoming.documentStamp?.fileSavedAt ?? null, readIn.byteLength)
+  }
   const exceptionDaysWithUnreadTimes = newer.exceptionDaysWithUnreadTimes ?? []
   const lines = { droppedTaskNames, missingTaskNames: [], exceptionDaysWithUnreadTimes, reportedCounts: reading.counted() }
   applyOpenedDocument(reading.hands, lines, 'replace', newer, readIn.fileName)

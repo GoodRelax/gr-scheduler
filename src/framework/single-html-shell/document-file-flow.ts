@@ -204,7 +204,10 @@ export const NO_FILE_SAVED: FileSavedReading = { fileSavedAt: null, fileSavedByt
 function fileSavedReadingOf(hands: Pick<DocumentFileFlowHands, 'files'>) {
   let fileSaved: FileSavedReading = NO_FILE_SAVED
   let isOpenedFileSaved = false
+  let documentGeneration = 0
   return {
+    /** @purity semi-pure-mutable */
+    documentGeneration: (): number => documentGeneration,
     /** @purity semi-pure-mutable */
     readFileSaved: (): FileSavedReading => fileSaved,
     /** @purity semi-pure-mutable */
@@ -216,12 +219,14 @@ function fileSavedReadingOf(hands: Pick<DocumentFileFlowHands, 'files'>) {
     },
     /** @purity non-pure */
     noteFileOpened(savedAt: string | null, byteLength: number): void {
+      documentGeneration += 1
       fileSaved = savedAt === null ? NO_FILE_SAVED : { fileSavedAt: savedAt, fileSavedByteLength: byteLength }
       isOpenedFileSaved = false
     },
-    // Spec: FR-095, HS-5, IMPS-1056
+    // Spec: FR-095, HS-5, IMPS-1056, OP-3, FR-060
     /** @purity non-pure */
     forgetOpenedFile(): void {
+      documentGeneration += 1
       hands.files?.forgetOpenedFile()
       fileSaved = NO_FILE_SAVED
       isOpenedFileSaved = false
@@ -417,8 +422,10 @@ export function documentFileFlowOf(
     // Why: taken here and passed in, so no await inside can swap the document asked for (CS-4).
     // Trap: OP-10 and JDG-3669 can make the written copy another object; the held one is left saved (IMPS-979).
     const began = hands.readHeld().document
+    const documentGeneration = flow.documentGeneration()
+    const isForCurrentDocument = () => documentGeneration === flow.documentGeneration()
     const asked = viewPlace.documentToWrite(began)
-    void documentFileWriting(hands, flow, store, { asked, began }, writeForm)
+    void documentFileWriting(hands, flow, store, { asked, began, isForCurrentDocument }, writeForm)
       .catch(/** @purity non-pure */ (error: unknown) => {
         writePageLog('error', 'writing a document file broke', error)
         hands.raiseNotification(WRITING_BROKE_REASON, null)
@@ -454,12 +461,15 @@ function isOverwritableOpenedFile(openedFile: OpenedFileState, isOpenedFileSaved
 /** @purity non-pure */
 async function writeGrsJson(
   hands: DocumentFileFlowHands,
-  flow: Pick<DocumentFileFlow, 'noteFileSaved'>,
+  flow: Pick<DocumentFileFlow, 'noteFileSaved' | 'forgetOpenedFile'>,
   { store, request }: { readonly store: FileStore; readonly request: SaveRequest },
-  written: { readonly began: Document; readonly text: string; readonly savedAt: string },
+  written: Pick<AskedWrite, 'began' | 'isForCurrentDocument'> & { readonly text: string; readonly savedAt: string },
 ): Promise<void> {
   const saving: DocumentFileSaving = await saveDocumentFile(store, request)
   if (!saving.ok) return hands.raiseFileFault(saving.fault)
+  // Why: New or a replace during the write leaves the document now shown without that file, and an overwrite
+  // of the opened file no longer re-adopts its handle (IMPS-1056, FR-060).
+  if (!written.isForCurrentDocument()) return flow.forgetOpenedFile()
   const openedFileName = saving.openedFile.kind === 'none' ? null : saving.openedFile.fileName
   hands.sendFromFlow({ type: 'documentFileSaved', openedFileName }, written.began)
   flow.noteFileSaved(new TextEncoder().encode(written.text).length, written.savedAt)
@@ -470,9 +480,9 @@ async function writeGrsJson(
 /** @purity non-pure */
 async function saveHeldDocumentToFile(
   hands: DocumentFileFlowHands,
-  flow: Pick<DocumentFileFlow, 'askToWriteOverDestination' | 'noteFileSaved' | 'isOpenedFileSaved'>,
+  flow: Pick<DocumentFileFlow, 'askToWriteOverDestination' | 'noteFileSaved' | 'forgetOpenedFile' | 'isOpenedFileSaved'>,
   store: FileStore,
-  { asked: saved, began }: AskedWrite,
+  { asked: saved, began, isForCurrentDocument }: AskedWrite,
 ): Promise<void> {
   const savedAt = readInstantOfWrite()
   const text = savedDocumentText(documentStampedAt(saved, savedAt), pageWrittenVersions())
@@ -480,7 +490,7 @@ async function saveHeldDocumentToFile(
   const request: SaveRequest = !isOverwritableOpenedFile(openedFile, flow.isOpenedFileSaved())
     ? chosenFileSave(flow, { text }, saved.scheduleData.project ?? {}, SAVE_FORM)
     : { destination: 'openedFile', content: { text }, form: SAVE_FORM }
-  return writeGrsJson(hands, flow, { store, request }, { began, text, savedAt })
+  return writeGrsJson(hands, flow, { store, request }, { began, isForCurrentDocument, text, savedAt })
 }
 
 // Spec: SX-3, RW-15, FR-155
@@ -530,6 +540,7 @@ type SaveRequest = Parameters<typeof saveDocumentFile>[1]
 interface AskedWrite {
   readonly asked: Document
   readonly began: Document
+  readonly isForCurrentDocument: () => boolean
 }
 
 // Spec: IMPS-646
@@ -537,7 +548,7 @@ interface AskedWrite {
 /** @purity non-pure */
 function documentFileWriting(
   hands: DocumentFileFlowHands,
-  flow: Pick<DocumentFileFlow, 'askToWriteOverDestination' | 'askToWriteOverOtherFile' | 'noteFileSaved' | 'isOpenedFileSaved' | 'readFileSaved'>,
+  flow: Pick<DocumentFileFlow, 'askToWriteOverDestination' | 'askToWriteOverOtherFile' | 'noteFileSaved' | 'forgetOpenedFile' | 'isOpenedFileSaved' | 'readFileSaved'>,
   store: FileStore,
   write: AskedWrite,
   writeForm: FileFlowWriteForm,
@@ -560,9 +571,9 @@ function documentFileWriting(
 /** @purity non-pure */
 async function exportHeldDocumentToFile(
   hands: DocumentFileFlowHands,
-  flow: Pick<DocumentFileFlow, 'askToWriteOverDestination' | 'noteFileSaved' | 'readFileSaved'>,
+  flow: Pick<DocumentFileFlow, 'askToWriteOverDestination' | 'noteFileSaved' | 'forgetOpenedFile' | 'readFileSaved'>,
   store: FileStore,
-  { asked: written, began }: AskedWrite,
+  { asked: written, began, isForCurrentDocument }: AskedWrite,
   format: ExportFormatId,
 ): Promise<void> {
   const form = saveFormOfExportFormat(format)
@@ -571,7 +582,10 @@ async function exportHeldDocumentToFile(
   const exported = exportedText(form, written, { stamped: documentStampedAt(written, savedAt), savedLocalAt: readLocalMoment(), versions: pageWrittenVersions() })
   const text = exported?.text ?? null
   const project = written.scheduleData.project ?? {}
-  if (form === SAVE_FORM && text !== null) return writeGrsJson(hands, flow, { store, request: chosenFileSave(flow, { text }, project, form) }, { began, text, savedAt })
+  if (form === SAVE_FORM && text !== null) {
+    const request = chosenFileSave(flow, { text }, project, form)
+    return writeGrsJson(hands, flow, { store, request }, { began, isForCurrentDocument, text, savedAt })
+  }
   // Why: a form that builds no picture owes no cap stop (CR-440 decision 9); the value rides with the content.
   const picture =
     text === null
