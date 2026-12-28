@@ -24,7 +24,7 @@ export const day = (dayOfMonth: number, month = 4): string =>
 
 export const PX_PER_DAY = 20
 export const dayWidthFor = (pxPerDay: number): number =>
-  (SETTINGS_DEFAULTS['dayWidthPx'] as number) * (pxPerDay / SETTINGS_CONSTANTS.pxPerDayAt1x)
+  (SETTINGS_DEFAULTS['dayWidthPx'] as number) * ((pxPerDay * 5) / 8 / SETTINGS_CONSTANTS.pxPerDayAt1x)
 
 export interface TaskSeed {
   readonly uid: number

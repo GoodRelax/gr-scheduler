@@ -112,9 +112,9 @@ const drawnWidthAt = (_zoomX: number): number =>
   Math.min(MARKER_DIAMETER * S_247, DUMMY_WIDTH_UPPER_BOUND)
 
 // Spec: T-240, FR-017
-const NARROW_DAY_ZOOM = 0.5 / DEFAULT_DISPLAY_RATIO
+const NARROW_DAY_ZOOM = 0.8
 // Spec: T-240, FR-017
-const WIDE_DAY_ZOOM = 8 / DEFAULT_DISPLAY_RATIO
+const WIDE_DAY_ZOOM = 12.8
 
 const DM_3_THE_WIDTH =
   '`GRS` は、ダミーを描く幅を、ダミーを描くタスクの進捗ステータスマークの径に `_assets/tbl-settings.md` の 表 T-206 の `S-247` を掛けた幅と、表 T-206 の `S-180` の小さい方とすること。'
@@ -243,7 +243,7 @@ interface Drawn {
 const draw = (schedule: ScheduleData, zoomX: number): Drawn => {
   const settings = settingsOf({
     dayWidthPx: dayWidthAt(zoomX) / DEFAULT_DISPLAY_SCALE,
-    'verticalZoom.ratio': 1 / DEFAULT_DISPLAY_RATIO,
+    'verticalZoom.ratio': 1.6,
     scrollPosition: {
       type: 'fixed',
       leftEdgeDay: day(1).slice(0, 10),

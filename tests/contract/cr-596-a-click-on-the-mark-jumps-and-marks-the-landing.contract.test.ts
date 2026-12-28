@@ -298,9 +298,8 @@ describe('CR-596 -- the manuscript these cases are driven by', () => {
   })
 })
 
-const DRAW_RATIO_AT_100 = T206('S-236')
 // Spec: FR-039, T-252
-const ratioAt = (displayScale: number): number => (DRAW_RATIO_AT_100 * displayScale) / 100
+const ratioAt = (displayScale: number): number => displayScale / 100
 const LINE_WIDTH = (displayScale = 100): number => T201('S-18') * ratioAt(displayScale)
 // Spec: SL-8, EL-16, S-447
 const EMPHASIZED_WIDTH = (displayScale = 100): number => LINE_WIDTH(displayScale) + T206('S-447')

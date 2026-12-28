@@ -165,8 +165,6 @@ const T201 = (id: string): number => {
   const named = /^`?(S-\d+[a-z]?)`?$/.exec(cellOf('T-201', id, '既定値').trim())
   return named === null ? numberIn(cellOf('T-201', id, '既定値')) : T201(named[1] as string)
 }
-const T206 = (id: string): number => numberIn(cellOf('T-206', id, '既定'))
-const DRAW_RATIO_AT_100 = T206('S-236')
 
 const arrowPairs = (spec: Parameters<typeof sceneOf>[0]): string[] =>
   parentTasksOf(sceneOf(spec)).arrows.map((one) => `${one.childUid}->${one.parentUid}`).sort()
@@ -251,8 +249,8 @@ describe('FR-135 -- the family arrows', () => {
 
   it('FR-135 / S-19 / S-300: the head is the dependency head size', () => {
     const span = triangleSpan(arrowOf(sceneOf({ ownerUids: [P] }), P).head)
-    expect(span.along).toBeCloseTo(T201('S-19') * DRAW_RATIO_AT_100, 3)
-    expect(span.across).toBeCloseTo(T201('S-300') * DRAW_RATIO_AT_100, 3)
+    expect(span.along).toBeCloseTo(T201('S-19'), 3)
+    expect(span.across).toBeCloseTo(T201('S-300'), 3)
   })
 
   // Spec: IMPS-1411

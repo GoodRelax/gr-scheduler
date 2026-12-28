@@ -9,7 +9,6 @@ import { documentFromJson } from '../../src/adapter/document-codec/document-code
 import type { DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
 import {
   displayRatioOf,
-  displayScaleFractionOf,
   regionsFromScreen,
   type ScreenEnvironment,
 } from '../../src/entity/layout-engine/screen-regions/screen-regions'
@@ -116,7 +115,7 @@ describe(`FR-039 "${FR_039_LARGER_OF_THE_TWO}"`, () => {
   ])('S-79 %d at display scale %s draws max(S-79 x ratio, floor)', (panelWidth, displayScaleRatio) => {
     const settings = settingsWith(panelWidth, displayScaleRatio)
     const ratio = displayRatioOf(settings)
-    const expected = Math.max(panelWidth * displayScaleFractionOf(settings), floorAt(ratio, TEMPLATE_TASK_GROUPS))
+    const expected = Math.max(panelWidth * ratio, floorAt(ratio, TEMPLATE_TASK_GROUPS))
     expect(regionsFromScreen(ENV, settings, TEMPLATE_TASK_GROUPS).taskGroupPanel.width, FR_039_LARGER_OF_THE_TWO).toBeCloseTo(expected, CLOSE)
   })
 

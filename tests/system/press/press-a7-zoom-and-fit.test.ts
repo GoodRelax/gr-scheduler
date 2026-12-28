@@ -25,7 +25,7 @@ const endWords = (end: 'min' | 'max'): string[] => {
   return found === undefined ? [] : [found.text.ja.trim(), found.text.en.trim()]
 }
 
-// Spec: S-36, S-38, S-236
+// Spec: S-36, S-38
 const settingNumber = (table: string, id: string): number => {
   const cell = rowOf(specTable(table), id).cells.find((one, i) => i > 0 && /^[\d.]+(\s*\S+)?$/.test(one.trim()) && Number.isFinite(Number.parseFloat(one)))
   return Number.parseFloat(cell ?? '')
@@ -365,7 +365,7 @@ test('DFC-621, DFC-972, DFC-792: after the fit, on windows from 1080 to 420 px, 
   expect(new Set(depths).size, 'premise: the windows fit different depths').toBeGreaterThan(1)
 })
 
-// Spec: FR-016, BC-1, BC-3, BC-4, BC-5, S-238, S-239, S-36, S-38, S-236
+// Spec: FR-016, BC-1, BC-3, BC-4, BC-5, S-238, S-239, S-36, S-38
 test('DFC-628: on a 400 px window a document of ten stacked tasks in one task group stops the vertical enlarge at one zoom from any start', async () => {
   test.setTimeout(400_000)
   await page.setViewportSize({ width: VIEWPORT.width, height: 400 })
@@ -386,7 +386,7 @@ test('DFC-628: on a 400 px window a document of ten stacked tasks in one task gr
   const lanes = await lanesOf()
   const tallest = Math.max(...(await bandHeights()))
   const fonts = await nameFonts()
-  const textCeiling = settingNumber('T-201', 'S-36') * settingNumber('T-201', 'S-38') * settingNumber('T-206', 'S-236')
+  const textCeiling = settingNumber('T-201', 'S-36') * settingNumber('T-201', 'S-38')
   await page.setViewportSize(VIEWPORT)
   await settle(page)
   test.info().annotations.push({
@@ -417,10 +417,10 @@ const altWheelToTheEnd = async (deltaY: number, limit = 80): Promise<VerticalZoo
   throw new Error(`the Alt wheel ${deltaY} never reached an end in ${limit} turns`)
 }
 
-// Spec: FR-016, BC-2, BC-5, S-36, S-38, S-236
+// Spec: FR-016, BC-2, BC-5, S-36, S-38
 test('DFC-374: on a 340 px window with a fixed view, the Alt wheel enlarge stops where the tallest band reaches the Task Group Lanes, below the text ceiling', async () => {
   test.setTimeout(400_000)
-  const textCeiling = settingNumber('T-201', 'S-36') * settingNumber('T-201', 'S-38') * settingNumber('T-206', 'S-236')
+  const textCeiling = settingNumber('T-201', 'S-36') * settingNumber('T-201', 'S-38')
   await page.setViewportSize({ width: VIEWPORT.width, height: 340 })
   await openByDrop(page, 'press-a7-374.json', stackedDocument())
   const atOne = Math.max(...(await bandHeights()))
@@ -436,7 +436,7 @@ test('DFC-374: on a 340 px window with a fixed view, the Alt wheel enlarge stops
     type: 'measured',
     description: `window 1920x340, ten stacked tasks, fixed view at 24 px a day: tallest band ${atOne.toFixed(2)}px as opened; stopped at ${JSON.stringify(stopped)}, message "${message}"; Task Group Lanes ${(lanes.bottom - lanes.top).toFixed(2)}px; tallest band ${tallest.toFixed(2)}px; task name fonts max ${Math.max(...fonts).toFixed(2)}px against the text ceiling ${textCeiling.toFixed(2)}px`,
   })
-  expect(Number.isFinite(textCeiling), 'premise: S-36, S-38 and S-236 state numbers').toBe(true)
+  expect(Number.isFinite(textCeiling), 'premise: S-36 and S-38 state numbers').toBe(true)
   expect(atOne, 'premise: the stacked band is lower than the lanes as opened').toBeLessThan(lanes.bottom - lanes.top)
   expect(fonts.length, 'premise: task names are drawn').toBeGreaterThan(0)
   expect(Math.max(...fonts), 'the stop is below the text ceiling').toBeLessThan(textCeiling - 0.02)

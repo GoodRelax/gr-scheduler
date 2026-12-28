@@ -41,7 +41,7 @@ const LIGHT = (id: string): string => cellOf('T-236', id, '明るいテーマ')
 const DARK = (id: string): string => cellOf('T-236', id, '暗いテーマ')
 
 // Spec: FR-039, T-252
-const ratioAt = (displayScaleRatio: number): number => T206('S-236') * displayScaleRatio
+const ratioAt = (displayScaleRatio: number): number => displayScaleRatio
 
 const R = ratioAt(1)
 const LEAD_OUT = T201('S-298') * R

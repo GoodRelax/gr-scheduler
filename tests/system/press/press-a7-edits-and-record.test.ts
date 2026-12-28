@@ -10,7 +10,7 @@ const CANVAS_SVG = '[data-role="Schedule Canvas"] svg'
 const TREE = '[data-role="Task Group Title Tree"]'
 const RECORD = rowOf(specTable('T-109'), 'IC-76').id
 
-// Spec: S-37, S-236
+// Spec: S-37
 const settingNumber = (table: string, id: string): number =>
   Number.parseFloat(rowOf(specTable(table), id).cells.find((one, i) => i > 0 && /^[\d.]+(\s*\S+)?$/.test(one.trim()) && Number.isFinite(Number.parseFloat(one))) ?? '')
 
@@ -84,7 +84,7 @@ test('DFC-1011: moving a derived task group one level in under another derived o
   ]
   await openByDrop(page, 'press-a7-1011.json', documentWith(groups, [taskOn(1, a, 0, 'Design work'), taskOn(2, b, 1, 'Build work'), taskOn(3, groupId(3), 2)]))
   const ratio = Number((await readDocument(page)).documentSettings['displayScaleRatio'] ?? 1)
-  const indent = settingNumber('T-201', 'S-37') * settingNumber('T-206', 'S-236') * ratio
+  const indent = settingNumber('T-201', 'S-37') * ratio
   await dragStrip(b, indent + 1, 0)
   const doc = await readDocument(page)
   const movedGroup = doc.scheduleData.taskGroups.find((g) => g['id'] === b)
@@ -93,7 +93,7 @@ test('DFC-1011: moving a derived task group one level in under another derived o
     type: 'measured',
     description: `dragged the grab strip of the task group of task 2 right by ${(indent + 1).toFixed(2)}px: its parent task group ${String(movedGroup?.['parentTaskGroupId']).slice(-4)} (task group of task 1 ends ${a.slice(-4)}); task 2 parentTaskUid ${String(movedTask?.['parentTaskUid'])}. The MSPDI OutlineLevel of the export is not pressed here (press-b)`,
   })
-  expect(Number.isFinite(indent), 'premise: S-37 and S-236 state numbers').toBe(true)
+  expect(Number.isFinite(indent), 'premise: S-37 states a number').toBe(true)
   expect(movedGroup?.['parentTaskGroupId'], 'premise: the drag put the task group one level in under the other').toBe(a)
   expect(movedTask?.['parentTaskUid'], 'HM-12: the moved Task hangs under the new parent\'s Task').toBe(1)
 })

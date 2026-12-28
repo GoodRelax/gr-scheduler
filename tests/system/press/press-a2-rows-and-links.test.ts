@@ -9,7 +9,6 @@ test.describe.configure({ mode: 'serial', timeout: 240_000 })
 
 const numberIn = (cell: string): number => Number(/-?\d+(?:\.\d+)?/.exec(cell.replace(/`/g, ''))?.[0] ?? 'NaN')
 const s201 = (id: string): number => numberIn(rowOf(specTable('T-201'), id).by['\u65e2\u5b9a\u5024'] ?? '')
-const s206 = (id: string): number => numberIn(rowOf(specTable('T-206'), id).by['\u65e2\u5b9a'] ?? '')
 const SUBPIXEL = 0.5
 
 const G = (n: number): string => `a2000000-0000-4000-8000-0000000000${String(n).padStart(2, '0')}`
@@ -101,9 +100,9 @@ test('DFC-645: the gap from the lowest stack of one row to the top stack of the 
   const lower = (a!.top < b!.top ? b : a)!
   const within = lower.top - upper.bottom
   const across = c!.top - lower.bottom
-  // Spec: S-11, S-18, S-236
-  const vg2 = s201('S-11') * 2 + s201('S-18') * s206('S-236')
-  test.info().annotations.push({ type: 'measured', description: `two stacks of row 1: gap ${within.toFixed(2)} px; lowest stack of row 1 to row 2: ${across.toFixed(2)} px; VG-2 = S-11 + S-18 x S-236 + S-11 = ${vg2} px` })
+  // Spec: S-11, S-18
+  const vg2 = s201('S-11') * 2 + s201('S-18')
+  test.info().annotations.push({ type: 'measured', description: `two stacks of row 1: gap ${within.toFixed(2)} px; lowest stack of row 1 to row 2: ${across.toFixed(2)} px; VG-2 = S-11 + S-18 + S-11 = ${vg2} px` })
   expect(within, 'premise: the two overlapping tasks stand in two stacks').toBeGreaterThan(0)
   expect(across, 'VG-1: the gap across rows is the gap within a row').toBeGreaterThanOrEqual(within - SUBPIXEL)
   expect(across, 'VG-7: at least the VG-2 size').toBeGreaterThanOrEqual(vg2 - SUBPIXEL)

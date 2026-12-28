@@ -87,7 +87,7 @@ const DS_7_NOT_SCALED = '足す `S-447` は画面の px であり、縮まない
 const UF_145_WIDER = '選んだ線を太くし（`SL-8`・`S-447`）'
 const S_159_ALSO = '選んだ依存線と、続きマークで送った先の線（表 T-023c の `SL-8`、`FR-009` の 表 T-303 の `EL-16`）も本行で描く'
 const S_178_NOT_LINES = '依存線には掛けない'
-const S_447_AT_100 = '表示の倍率 100（描く比 0.625、`S-236`）では、依存線は 1.5px → 3.5px、予定の輪郭は 0.625px → 2.625px になる。'
+const S_447_AT_100 = '表示の倍率 100（描く比 1）では、依存線は 1.5px → 3.5px、予定の輪郭は 1px → 3px になる。'
 const S_447_PX = '画面の px である —— 表示の倍率（`FR-039`）にもズームにも追随させない'
 const FR_009_PLAN_OFF =
   '`GRS` は、端点のいずれかを描いていないとき —— 予定を持たない `Task` が端点になる場合と、予定を表示していないとき（`_assets/tbl-settings.md` の 表 T-202 の `S-227` が偽） —— 依存線を描かないこと。'
@@ -123,9 +123,8 @@ describe('CR-602 -- the manuscript these cases are driven by', () => {
   })
 })
 
-const DRAW_RATIO_AT_100 = T206('S-236')
 // Spec: FR-039, T-252
-const ratioAt = (displayScale: number): number => (DRAW_RATIO_AT_100 * displayScale) / 100
+const ratioAt = (displayScale: number): number => displayScale / 100
 const LINE_WIDTH = (displayScale = 100): number => T201('S-18') * ratioAt(displayScale)
 // Spec: SL-8, EL-16, S-447
 const EMPHASIZED_WIDTH = (displayScale = 100): number => LINE_WIDTH(displayScale) + T206('S-447')
@@ -133,7 +132,6 @@ const EMPHASIZED_WIDTH = (displayScale = 100): number => LINE_WIDTH(displayScale
 const PLAN_OUTLINE_WIDTH = (displayScale = 100): number => T201('S-39') * ratioAt(displayScale)
 // Spec: SL-8, S-447
 const OUTLINE_WIDTH = (displayScale = 100): number => PLAN_OUTLINE_WIDTH(displayScale) + T206('S-447')
-const DRAWN_OUTLINE_WIDTH = (displayScale = 100): number => (T201('S-39') * displayScale) / 100 + T206('S-447')
 
 const PLAN_VISIBLE = keyOf('T-202', 'S-227')
 const DISPLAY_SCALE = keyOf('T-202', 'S-234')
@@ -141,7 +139,7 @@ const DISPLAY_SCALE = keyOf('T-202', 'S-234')
 describe(`S-447 -- ${S_447_AT_100}`, () => {
   it('the widths the cases below expect are the ones the note works out', () => {
     const [scale, ratio, lineBefore, lineAfter, outlineBefore, outlineAfter] = numbersOf(S_447_AT_100.replace(/`S-\d+`/g, ''))
-    expect(ratioAt(scale!), 'S-236').toBeCloseTo(ratio!, 9)
+    expect(ratioAt(scale!), 'S-234').toBeCloseTo(ratio!, 9)
     expect(LINE_WIDTH(scale!), S_447_AT_100).toBeCloseTo(lineBefore!, 9)
     expect(EMPHASIZED_WIDTH(scale!), S_447_AT_100).toBeCloseTo(lineAfter!, 9)
     expect(PLAN_OUTLINE_WIDTH(scale!), S_447_AT_100).toBeCloseTo(outlineBefore!, 9)
@@ -439,7 +437,7 @@ describe(`SL-8 -- ${SL_8_ENDS}`, () => {
           const trace = traceOf(svg, body)
           expect(trace, SL_8_ENDS).toBeDefined()
           expect(['none', 'transparent'], `${SL_8_ENDS} (a line, not a fill)`).toContain(fillOf(trace!))
-          expect(Math.abs(widthOf(trace!) - DRAWN_OUTLINE_WIDTH()), SL_8_OUTLINE_INK).toBeLessThanOrEqual(SVG_EPS)
+          expect(Math.abs(widthOf(trace!) - OUTLINE_WIDTH()), SL_8_OUTLINE_INK).toBeLessThanOrEqual(SVG_EPS)
           expect(all.indexOf(trace!), `${SL_8_OUTLINE_INK} (図形の前)`).toBeGreaterThan(all.indexOf(body))
         }
       })
@@ -516,7 +514,7 @@ describe(`S-447 -- ${S_447_PX}; ${DS_7_NOT_SCALED}`, () => {
       expect(emphasizedLines(svg, AT).length, SL_8_WIDTH).toBe(1)
       const outlines = outlinesOf(svg)
       expect(outlines.length, 'premise: two outlines').toBe(2)
-      for (const one of outlines) expect(Math.abs(widthOf(one) - DRAWN_OUTLINE_WIDTH(AT)), S_447_PX).toBeLessThanOrEqual(SVG_EPS)
+      for (const one of outlines) expect(Math.abs(widthOf(one) - OUTLINE_WIDTH(AT)), S_447_PX).toBeLessThanOrEqual(SVG_EPS)
     })
   }
 

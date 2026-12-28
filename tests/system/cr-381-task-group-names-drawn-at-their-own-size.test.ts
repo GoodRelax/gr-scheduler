@@ -168,7 +168,7 @@ test('FR-094 / PI-37: every drawn task group name is S-36 x S-38 at depth 1 and 
       `S-36 ${settings.taskGroupTitleFontPx}, S-38 ${settings.taskGroupTitleTopScale}, S-234 ` +
         `${settings.displayScaleRatio}: every task group name at depth 1 is S-36 x S-38 and every deeper one ` +
         `S-36, each of them drawn once at the ratio FR-039 (MUST) gives -- ` +
-        `「描く比は、\`S-234\` を 100 で割り、同書の 表 T-206 の \`S-236\` を掛けた値とすること（MUST）」 ` +
+        `「描く比を、\`S-234\`（表示の倍率の比）の値とすること（IMPS-1223）」 ` +
         `-- which is ${displayRatioAt(settings.displayScaleRatio).toFixed(5)} here`,
     ).toEqual([])
   } finally {

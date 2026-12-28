@@ -54,6 +54,7 @@ const S_489_CELL = t206('S-489')
 const S_216 = firstNumber(t206('S-216'), 'S-216')
 const S_235 = firstNumber(t206('S-235'), 'S-235')
 const S_8_LOWER = firstNumber(bare(rowOf('T-201', 'S-8').by['下限'] ?? ''), 'S-8 lower bound')
+const READABLE_FLOOR = S_8_LOWER / (5 / 8)
 
 const S_143_THICKNESS = ((): number => {
   const written = t206('S-143')
@@ -251,8 +252,8 @@ describe('FR-053 / IC-54 / S-489 -- the armed label', () => {
     expect(NOT_STORED_ARMED_LABEL_SIZES['S-489']).toBe(S_489)
   })
 
-  it('S-489 -- equals the lower bound of S-8 in table T-201', () => {
-    expect(S_489).toBe(S_8_LOWER)
+  it('S-489 -- equals the readable floor the lower bound of S-8 in table T-201 is 5/8 of', () => {
+    expect(S_489).toBe(READABLE_FLOOR)
   })
 
   it('FR-053 / IC-54 / S-489 -- armedLabelStyle states font-size S-489 px, not S-489 * S-235', () => {
@@ -268,7 +269,7 @@ describe('FR-053 / IC-54 / S-489 -- the armed label', () => {
     const px = fontSizePxOf(label)
     expect(px, `font-size written: ${styleMap(label).get('font-size') ?? '(none)'}`).toBe(S_489)
     expect(px).not.toBeCloseTo(S_489 * S_235, 3)
-    expect(px).toBeGreaterThanOrEqual(S_8_LOWER)
+    expect(px).toBeGreaterThanOrEqual(READABLE_FLOOR)
   })
 })
 
