@@ -211,7 +211,7 @@ export type FileFlowValuesEvent =
   | { readonly type: 'mergeMappingAsked'; readonly mergeCandidates: FileFlowValuesEventCarried['mergeCandidates']; readonly unreadColumns: FileFlowValuesEventCarried['unreadColumns'] }
   | { readonly type: 'brokenSpotsAsked'; readonly unreadColumns: FileFlowValuesEventCarried['unreadColumns']; readonly leftOutTaskNames: FileFlowValuesEventCarried['leftOutTaskNames'] }
   | { readonly type: 'brokenSpotsAccepted' }
-  | { readonly type: 'documentOpenApplied'; readonly droppedTaskNames: FileFlowValuesEventCarried['droppedTaskNames']; readonly missingTaskNames: FileFlowValuesEventCarried['missingTaskNames']; readonly exceptionDaysWithUnreadTimes: FileFlowValuesEventCarried['exceptionDaysWithUnreadTimes']; readonly reportedCounts: FileFlowValuesEventCarried['reportedCounts']; readonly openedFileName: FileFlowValuesEventCarried['openedFileName']; readonly openChoice: FileFlowValuesEventCarried['openChoice'] }
+  | { readonly type: 'documentOpenApplied'; readonly droppedTaskNames: FileFlowValuesEventCarried['droppedTaskNames']; readonly missingTaskNames: FileFlowValuesEventCarried['missingTaskNames']; readonly exceptionDaysWithUnreadTimes: FileFlowValuesEventCarried['exceptionDaysWithUnreadTimes']; readonly reportedCounts: FileFlowValuesEventCarried['reportedCounts']; readonly openedFileName: FileFlowValuesEventCarried['openedFileName']; readonly openChoice: FileFlowValuesEventCarried['openChoice']; readonly openRoute: FileFlowValuesEventCarried['openRoute'] }
   | { readonly type: 'overwriteQuestionRaised'; readonly question: FileFlowValuesEventCarried['question'] }
   | { readonly type: 'documentFileSaved'; readonly openedFileName: FileFlowValuesEventCarried['openedFileName'] }
   | { readonly type: 'diagnosticFixBackupSaved' }
@@ -243,6 +243,7 @@ export type FileFlowValuesGuardName =
   | 'isOverwriteQuestion'
   | 'isProceeding'
   | 'isReplaceChoice'
+  | 'isHandedDocument'
   | 'isReplaceWithoutChooser'
 
 export type FileFlowSurfaceName =
@@ -308,6 +309,8 @@ const FILE_FLOW_VALUES_GUARDS = {
     event.isProceeding,
   isReplaceChoice: (event: Extract<FileFlowValuesEvent, { readonly type: 'openChoiceAnswered' | 'documentOpenApplied' }>): boolean =>
     event.openChoice === 'replace',
+  isHandedDocument: (event: Extract<FileFlowValuesEvent, { readonly type: 'documentOpenApplied' }>): boolean =>
+    event.openRoute === 'handed',
   isReplaceWithoutChooser: (values: FileFlowValues): boolean => {
     const fileOperationOpenRoute =
       values.currentFileOperationState.kind === 'readingDocumentFile' ? values.currentFileOperationState.openRoute
@@ -582,9 +585,10 @@ const REGION_TABLE = regionTable<FileFlowValues, FileFlowValuesEvent, FileFlowVa
         documentOpenApplied: {
           nothingUnsaved: [
             { guard: [{ name: 'isReplaceChoice', not: true }], to: 'editsUnsaved' },
+            { guard: [{ name: 'isReplaceChoice' }, { name: 'isHandedDocument' }], to: 'editsUnsaved' },
           ],
           editsUnsaved: [
-            { guard: [{ name: 'isReplaceChoice' }], to: 'nothingUnsaved' },
+            { guard: [{ name: 'isReplaceChoice' }, { name: 'isHandedDocument', not: true }], to: 'nothingUnsaved' },
           ],
         },
         documentFileSaved: {
@@ -632,6 +636,7 @@ const REGION_TABLE = regionTable<FileFlowValues, FileFlowValuesEvent, FileFlowVa
     isOverwriteQuestion: (values, _event) => FILE_FLOW_VALUES_GUARDS.isOverwriteQuestion(values),
     isProceeding: (_values, event) => FILE_FLOW_VALUES_GUARDS.isProceeding(event as Extract<FileFlowValuesEvent, { readonly type: 'confirmationAnswered' }>),
     isReplaceChoice: (_values, event) => FILE_FLOW_VALUES_GUARDS.isReplaceChoice(event as Extract<FileFlowValuesEvent, { readonly type: 'openChoiceAnswered' | 'documentOpenApplied' }>),
+    isHandedDocument: (_values, event) => FILE_FLOW_VALUES_GUARDS.isHandedDocument(event as Extract<FileFlowValuesEvent, { readonly type: 'documentOpenApplied' }>),
     isReplaceWithoutChooser: (values, _event) => FILE_FLOW_VALUES_GUARDS.isReplaceWithoutChooser(values),
   },
 })

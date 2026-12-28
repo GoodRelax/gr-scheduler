@@ -3244,6 +3244,18 @@
        "note": {
         "ja": "置き換え（`RD-4`）か、合流・重ね（`RD-3`）か"
        }
+      },
+      {
+       "name": "openRoute",
+       "rows": [
+        "OP-2",
+        "OP-13",
+        "OP-15",
+        "AM-8"
+       ],
+       "note": {
+        "ja": "開く道（`documentOpenAsked` の `openRoute`、`Agent API` が渡した文書は `handed`）。置き換えた文書がファイルに書かれているかを `unsavedEditsStateMachine` が判じる（`FR-100` の `IMPS-2123`）"
+       }
       }
      ]
     },
@@ -3479,6 +3491,14 @@
      "evidence": [
       "OP-3",
       "OP-4"
+     ]
+    },
+    {
+     "name": "isHandedDocument",
+     "condition": "event.openRoute == 'handed'",
+     "evidence": [
+      "AM-8",
+      "IMPS-2123"
      ]
     },
     {
@@ -10929,21 +10949,47 @@
      }
     },
     {
+     "source": "nothingUnsaved",
+     "target": "editsUnsaved",
+     "trigger": "documentOpenApplied",
+     "guard": [
+      {
+       "name": "isReplaceChoice"
+      },
+      {
+       "name": "isHandedDocument"
+      }
+     ],
+     "xEvidence": [
+      "FR-100",
+      "IMPS-2123",
+      "AM-8"
+     ],
+     "xNote": {
+      "ja": "`Agent API` が渡した文書の置き換えは、どのファイルにも書かれていない文書にする（`IMPS-2123`）"
+     }
+    },
+    {
      "source": "editsUnsaved",
      "target": "nothingUnsaved",
      "trigger": "documentOpenApplied",
      "guard": [
       {
        "name": "isReplaceChoice"
+      },
+      {
+       "name": "isHandedDocument",
+       "not": true
       }
      ],
      "xEvidence": [
       "FR-100",
       "OP-4",
-      "RD-4"
+      "RD-4",
+      "IMPS-2123"
      ],
      "xNote": {
-      "ja": "置き換えは、開いたファイルと同じ文書にする"
+      "ja": "置き換えは、開いたファイルと同じ文書にする。`Agent API` が渡した文書の置き換えは、どのファイルにも書かれていないので、未保存の編集を残す（`IMPS-2123`）"
      }
     },
     {

@@ -314,12 +314,12 @@
    "fields": {
     "evidence": 117,
     "rows": 104,
-    "xEvidence": 170
+    "xEvidence": 171
    },
    "prefixes": [
     "FR"
    ],
-   "count": 391
+   "count": 392
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -327,7 +327,7 @@
    "family": "rows",
    "fields": {
     "evidence": 292,
-    "rows": 231,
+    "rows": 234,
     "xEvidence": 444
    },
    "prefixes": [
@@ -380,7 +380,7 @@
     "WM",
     "ZE"
    ],
-   "count": 967
+   "count": 970
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -407,14 +407,14 @@
    "to": "docs/spec/_source/agent-api-members.json",
    "family": "AM",
    "fields": {
-    "evidence": 1,
-    "rows": 7,
-    "xEvidence": 1
+    "evidence": 2,
+    "rows": 8,
+    "xEvidence": 2
    },
    "prefixes": [
     "AM"
    ],
-   "count": 9
+   "count": 12
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1359,7 +1359,7 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec UIDs",
-   "count": 25
+   "count": 26
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1613,6 +1613,20 @@
    "token": "S-572",
    "status": "retired",
    "count": 1
+  },
+  {
+   "from": "docs/spec/_source/state-machines.json",
+   "field": "evidence",
+   "token": "IMPS-2123",
+   "status": "malformed",
+   "count": 1
+  },
+  {
+   "from": "docs/spec/_source/state-machines.json",
+   "field": "xEvidence",
+   "token": "IMPS-2123",
+   "status": "malformed",
+   "count": 2
   }
  ],
  "definedRows": {
