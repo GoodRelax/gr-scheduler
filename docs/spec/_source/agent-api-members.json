@@ -401,6 +401,7 @@
     "carries": {
      "ja": [
       "文書の凍結された複製。",
+      "⭐ 表示の場所を全体表示が決めている間（表 T-024a の `OP-10`・`OP-21`）、`documentSettings` の `dayWidthPx` と `verticalZoom` の `ratio` は、画面が描いている値である —— 文書が保存した値ではない。",
       "ルートの 3 群すべてを含む。",
       "⭐ 既定では MSPDI の持ち越しの欄（`passthrough` で始まる群と、`grs.passthrough`）を除き、`includesPassthrough` が `true` のときだけ含める —— 持ち越しの欄は、MS Project の交換形式から開いた 256 タスクの見本の文書で 84% を占め（1,383,668 字のうち、除くと 220,379 字）、AI の受け口を超える。",
       "GRS で作った文書では持ち越しの欄の多くが空なので、減り方はずっと小さい。",
@@ -409,6 +410,7 @@
      ],
      "en": [
       "A frozen copy of the document with the three root groups of the document.",
+      "While the fit view sets the view of a document whose scrollPosition is automatic, documentSettings.dayWidthPx and documentSettings.verticalZoom.ratio are the values on the screen, not the saved values.",
       "By default the MSPDI pass-through fields (grs.passthrough) are left out; pass includesPassthrough true to keep the pass-through fields.",
       "A non-empty taskUids keeps only the listed tasks in the three task-owned groups: tasks, assignments and baselineTasks.",
       "To get only the task group list (id, name, parent, order), pass parts ['taskGroups']: no task, calendar or resource comes with the task group list."
