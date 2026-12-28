@@ -95,6 +95,23 @@ function heldFitViewOf(taken: HeldFit, document: Document, stored: DocumentSetti
   return { settings: withViewPlace(stored, taken.place, taken.storedDepth, taken.shown), isAtStoredZoom: taken.isAtStoredZoom }
 }
 
+// Spec: OP-10
+/** @purity non-pure */
+function freshFitOf(hands: ViewPlaceHands, document: Document, stored: DocumentSettings, regions: ScreenRegions, fromStartupTemplate: boolean): HeldFit {
+  const environment = hands.readEnvironment()
+  const view = viewSettings(
+    document, stored, regions, fromStartupTemplate, readToday(), environment.taskGroupControlsHeightPx, NOT_STORED_FIT_BOUNDS,
+  )
+  return { environment, place: viewPlaceOf(view.settings), isAtStoredZoom: view.isAtStoredZoom, storedDepth: automaticallyShownDepthOf(stored), shown: view.settings }
+}
+
+// Spec: OP-21, OP-10
+/** @purity pure */
+function fitDrawnPlace(taken: HeldFit | null, document: Document): ViewPlace | null {
+  if (taken === null || taken.isAtStoredZoom || storedNamesAPlace(document, document.documentSettings ?? {})) return null
+  return taken.place
+}
+
 /** @purity non-pure */
 export function heldViewPlaceOf(
   hands: ViewPlaceHands,
@@ -107,7 +124,6 @@ export function heldViewPlaceOf(
 
   const shownDepths = shownDepthHoldOf(hands)
 
-  // Spec: OP-10
   /** @purity non-pure */
   function placedViewOf(document: Document, stored: DocumentSettings, regions: ScreenRegions): ViewSettings {
     regionsLastSeated = regions
@@ -121,13 +137,9 @@ export function heldViewPlaceOf(
       fitHeldForNoPlace = { ...taken, shown: heldView.settings }
       return heldView
     }
-    const environment = hands.readEnvironment()
-    const view = viewSettings(
-      document, stored, regions, fromStartupTemplate, readToday(), environment.taskGroupControlsHeightPx, NOT_STORED_FIT_BOUNDS,
-    )
-    const storedDepth = automaticallyShownDepthOf(stored)
-    fitHeldForNoPlace = { environment, place: viewPlaceOf(view.settings), isAtStoredZoom: view.isAtStoredZoom, storedDepth, shown: view.settings }
-    return view
+    const fresh = freshFitOf(hands, document, stored, regions, fromStartupTemplate)
+    fitHeldForNoPlace = fresh
+    return { settings: fresh.shown, isAtStoredZoom: fresh.isAtStoredZoom }
   }
 
   /** @purity non-pure */
@@ -145,13 +157,8 @@ export function heldViewPlaceOf(
     fromStartupTemplate = false
   }
 
-  // Spec: OP-21, OP-10
   /** @purity semi-pure-mutable */
-  function fitDrawnPlaceOf(document: Document): ViewPlace | null {
-    const taken = fitHeldForNoPlace
-    if (taken === null || taken.isAtStoredZoom || storedNamesAPlace(document, document.documentSettings ?? {})) return null
-    return taken.place
-  }
+  const fitDrawnPlaceOf = (document: Document): ViewPlace | null => fitDrawnPlace(fitHeldForNoPlace, document)
 
   const documentToWrite = (document: Document): Document =>
     shownDepths.asShown(writtenDocumentOf(document, fromStartupTemplate, regionsLastSeated))

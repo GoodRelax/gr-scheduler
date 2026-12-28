@@ -14,7 +14,7 @@ import { frameLoop, type FrameEnvironment, type FrameLoop } from '../../src/fram
 
 const REQUIREMENTS = readRepoFile(join(process.cwd(), 'docs', 'spec', 'spec-ch4-09.md'), 'utf8')
 const PAGES =
-  '`Scroll Thumb` の外の `Scroll Track` を押し、押した点から横にも縦にも `_assets/tbl-settings.md` の 表 T-206 の `S-208` を超えずに離したとき、`GRS` は、表示位置を、押した点の側へ 1 画面ぶん送ること'
+  '`Scroll Thumb` の外の `Scroll Track` を押し、押してから離すまでの間に一度も、押した点から横にも縦にも `_assets/tbl-settings.md` の 表 T-206 の `S-208` を超えずに離したとき、`GRS` は、表示位置を、押した点の側へ 1 画面ぶん送ること'
 const STOPS = '`GRS` は、送った表示位置を、`Scroll Thumb` を引いて届く範囲の端で止めること。'
 
 const TEMPLATE_PATH = join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json')
