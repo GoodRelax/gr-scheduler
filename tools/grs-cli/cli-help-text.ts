@@ -1,0 +1,46 @@
+// File: cli-help-text: Describes the tools and options whose command-line behavior differs from Relay.
+
+const EDIT_SAFETY_HELP =
+  'A write requires expectedStamp. A --dryRun returns the file stamp as expectedStamp and makes no backup.\n' +
+  'An edit of an older file saves the newest GRS JSON version. A GRS that knows only the older version cannot open the saved file.'
+
+const EDIT_HELP = `${EDIT_SAFETY_HELP}\n` +
+  'A write reports the outcome and changedParts. A dry run reports the outcome, task and dependency differences, and changedParts.'
+
+const EXPORT_NAME_HELP =
+  'Use a name relative to the current directory with no drive, leading slash, colon, device name, or ".." part. ' +
+  'The export and backup names cannot point to the source file.'
+
+export const CLI_PUBLICATION_HELP = Object.freeze([EDIT_SAFETY_HELP, EXPORT_NAME_HELP])
+
+export const CLI_TOOL_DESCRIPTIONS: Readonly<Record<string, string>> = Object.freeze({
+  applyCommands: `Applies a batch and saves the schedule in place after a .bak copy.\n${EDIT_HELP}`,
+  applyFixProposals: `Applies Delay Diagnosis fixes as a batch and saves the schedule in place after a .bak copy.\n${EDIT_HELP}`,
+  exportJson: `Writes GRS JSON to --fileName ending in .json. The answer reports acceptance and fileName, or a refusal.\n${EXPORT_NAME_HELP}`,
+  exportMspdi: `Writes Microsoft Project XML to --fileName ending in .xml. The answer reports acceptance and fileName, or a refusal.\n${EXPORT_NAME_HELP}`,
+  newestKnownGrsJsonVersion: 'Returns the newest GRS JSON version supported by the CLI as a JSON string.',
+  pageAgentApiVersion: 'Returns the Agent API version used by the CLI as a JSON string.',
+})
+
+const EXPORT_ARGUMENT_DESCRIPTIONS = Object.freeze({
+  fileName: EXPORT_NAME_HELP,
+  canOverwrite: 'Allow replacement of an existing export after moving the old export to <fileName>.bak.',
+})
+
+export const CLI_ARGUMENT_DESCRIPTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = Object.freeze({
+  applyCommands: Object.freeze({
+    request: 'JSON object with commands and expectedStamp. Supply inline JSON, a request file, or - for stdin.',
+  }),
+  applyFixProposals: Object.freeze({
+    expectedStamp: 'Stamp returned by readStamp or --dryRun. Required for a write.',
+    fixProposalKeys: 'Keys from readDelayDiagnosis. Pass [] to apply the recommended fixes.',
+  }),
+  exportJson: EXPORT_ARGUMENT_DESCRIPTIONS,
+  exportMspdi: EXPORT_ARGUMENT_DESCRIPTIONS,
+})
+
+export const CLI_OPTIONS_AND_EXIT_CODES = Object.freeze([
+  '  --dryRun  Preview an edit and return expectedStamp without writing.',
+  '  --writerName NAME  Set the editor name in the schedule stamp. Default: grs-cli.',
+  'Exit codes: 0 success, 1 refusal or runtime error, 2 usage error, 3 bundle failure.',
+])

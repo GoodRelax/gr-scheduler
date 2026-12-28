@@ -6,6 +6,26 @@ import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const BUNDLE_FAILURE_EXIT_CODE = 3
+const BUNDLE_FILE_NAME = 'cli.mjs'
+const BUNDLE_FILE_ERROR_CAUSES = Object.freeze({
+  ENOENT: 'no such file',
+  EACCES: 'permission denied',
+  EPERM: 'operation not permitted',
+  ENOTDIR: 'not a directory',
+  ENOSPC: 'no space left',
+})
+
+/** @purity pure */
+export function launcherFailureMessageOf(error) {
+  if (!(error instanceof Error)) return String(error)
+  if ('syscall' in error || 'path' in error || 'dest' in error) {
+    const cause = Object.hasOwn(BUNDLE_FILE_ERROR_CAUSES, error.code)
+      ? BUNDLE_FILE_ERROR_CAUSES[error.code]
+      : 'filesystem operation failed'
+    return `${BUNDLE_FILE_NAME}: ${cause}`
+  }
+  return error.message
+}
 
 // @purity non-pure
 export async function reportFailure(error, exitCode = BUNDLE_FAILURE_EXIT_CODE) {
@@ -23,7 +43,7 @@ async function loadCli() {
   const bundleSource = await bundleCli()
   const bundleDirectory = mkdtempSync(join(tmpdir(), 'grs-'))
   try {
-    const bundlePath = join(bundleDirectory, 'cli.mjs')
+    const bundlePath = join(bundleDirectory, BUNDLE_FILE_NAME)
     writeFileSync(bundlePath, bundleSource, 'utf8')
     return await import(pathToFileURL(bundlePath).href)
   } finally {
@@ -37,7 +57,7 @@ async function launchCli() {
   try {
     cli = await loadCli()
   } catch (error) {
-    await reportFailure(error)
+    await reportFailure(launcherFailureMessageOf(error))
     return
   }
   process.exitCode = await cli.main(process.argv.slice(2), cli.nodeIo())

@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest'
 
 import sampleSchedule from '../../../sample-schedule/Three-Year Product Plan.json'
+import { stampOf } from '../../../src/adapter/agent-api-endpoint/agent-api-answers'
 import type { Document } from '../../../src/entity/document-model/document/document'
 import { main, type CliIo } from '../../../tools/grs-cli/grs-cli-core'
 
@@ -44,13 +45,25 @@ function cliOver(texts: Readonly<Record<string, string>>) {
       if (text === undefined) throw new Error(`missing ${path}`)
       return text
     },
-    /** @purity non-pure */
-    writeFileIfUnchanged(path, original, replacement) {
-      if (files.get(path) !== original) return false
-      files.set(path, replacement)
-      return true
+    /** @purity semi-pure-mutable */
+    readScheduleSnapshot(path) {
+      return {
+        bytes: Buffer.from(io.readFile(path)),
+        identity: { device: 1n, inode: 1n },
+        owner: { uid: 0, gid: 0 },
+        mode: 0o644,
+      }
     },
-    writeExport: () => false,
+    /** @purity non-pure */
+    writeFileIfUnchanged({ path, snapshot }, replacement) {
+      if (files.get(path) !== snapshot.bytes.toString('utf8')) return { kind: 'fileChanged' }
+      files.set(path, replacement)
+      return { kind: 'published' }
+    },
+    /** @purity pure */
+    writeExport() {
+      throw new Error('unexpected export')
+    },
     writeStdout: (line) => { stdout.push(line) },
     writeStderr: (line) => { stderr.push(line) },
     readCurrentTime: () => new Date(NOW),
@@ -62,7 +75,9 @@ function cliOver(texts: Readonly<Record<string, string>>) {
   }
 }
 
-const request = (...commands: readonly Loose[]) => ({ [REQUEST]: JSON.stringify({ commands }) })
+const request = (...commands: readonly Loose[]) => ({
+  [REQUEST]: JSON.stringify({ expectedStamp: stampOf(JSON.parse(SAMPLE) as Document), commands }),
+})
 const taskIn = (text: string | undefined, uid: number) =>
   (JSON.parse(text ?? '{}') as Document).scheduleData.tasks?.find((task) => task.uid === uid)
 
