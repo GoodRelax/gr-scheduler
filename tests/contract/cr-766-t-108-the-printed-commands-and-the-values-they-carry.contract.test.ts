@@ -80,12 +80,12 @@ describe('T-108 is printed from its manuscript into tbl-document-commands.md', (
     expect(table.headings).toEqual([...T_108_HEADINGS])
   })
 
-  // Spec: CM-117, CM-118, CM-119, CM-120
-  it('it holds 53 rows, one command name each, none of the 67 retired numbers the manuscript keeps', () => {
+  // Spec: CM-117, CM-118, CM-119, CM-120, CM-121, CM-122
+  it('it holds 55 rows, one command name each, none of the 67 retired numbers the manuscript keeps', () => {
     expect(RETIRED_IDS).toHaveLength(67)
-    expect(commands).toHaveLength(53)
-    expect(new Set(commands.map((command) => command.id)).size).toBe(53)
-    expect(new Set(commands.map((command) => command.name)).size).toBe(53)
+    expect(commands).toHaveLength(55)
+    expect(new Set(commands.map((command) => command.id)).size).toBe(55)
+    expect(new Set(commands.map((command) => command.name)).size).toBe(55)
     for (const command of commands) expect(command.id).toMatch(/^CM-\d+$/)
     for (const retired of RETIRED_IDS) expect(commands.map((command) => command.id)).not.toContain(retired)
   })
@@ -93,12 +93,12 @@ describe('T-108 is printed from its manuscript into tbl-document-commands.md', (
   it('the numbers in use and the retired numbers together fill the CM numbers from 1 to the highest', () => {
     const numbers = [...commands.map((command) => command.id), ...RETIRED_IDS].map((id) => Number(id.slice(3)))
     const highest = Math.max(...numbers)
-    expect(highest).toBe(120)
+    expect(highest).toBe(122)
     expect([...numbers].sort((a, b) => a - b)).toEqual(Array.from({ length: highest }, (_, at) => at + 1))
   })
 
-  it('the 53 commands carry 111 values (set and clear of an edit row count as two), and name 5 shapes', () => {
-    expect(commands.reduce((sum, command) => sum + carriedCountOf(command), 0)).toBe(111)
+  it('the 55 commands carry 116 values (set and clear of an edit row count as two), and name 5 shapes', () => {
+    expect(commands.reduce((sum, command) => sum + carriedCountOf(command), 0)).toBe(116)
     expect(shapeNamesOf(commands)).toEqual(SHAPES)
   })
 

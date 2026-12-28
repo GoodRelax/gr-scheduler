@@ -292,7 +292,7 @@ traces: FR-062, FR-065, FR-067, NFR-011
 | --- | --- | --- | --- |
 | SU-1 | **コンポーネント** | **フォルダの外へ見せる公開エントリを 1 つ持つもの**（規則は本節が MUST で定める）。<br>⚠️ **公開メンバを持たないものもある** —— `CP-25` は Vite の入口であり、他から呼ばれるメンバを持たない（`PI-25`） | **62。<br>** 全数は 表 T-062、公開する名前は 表 T-064 |
 | SU-2 | **モジュール** | **複数のユニットを束ねた、コンポーネントの一部。<br>** 外へは公開しない | ⭐ **0** |
-| SU-3 | **ユニット** | **1 ファイル。<br>** 公開エントリもユニットである | **288。<br>** 全数は 表 T-075、割った理由は 表 T-063 |
+| SU-3 | **ユニット** | **1 ファイル。<br>** 公開エントリもユニットである | **290。<br>** 全数は 表 T-075、割った理由は 表 T-063 |
 
 **入れ子は コンポーネント ＞ モジュール ＞ ユニット である。**  
 **モジュールは任意の中間段であり、無いときはコンポーネントが直にユニットを持つ。**
@@ -388,7 +388,7 @@ src/
 | 行 ID | コンポーネント | ユニット | 割った理由 |
 | --- | --- | --- | --- |
 | UT-1 | `ApplyDocumentChange` | `apply-document-change.ts` ／ `document-change-plan.ts` | **純粋性**（表 T-060 の `LY-3`） |
-| UT-2 | `EditDocument` | `edit-document.ts` と、集約ごとの 8 ファイル ／ `deletion-confirmations.ts` ／ `whole-schedule-shift.ts` | **純粋性ではない** —— 表 T-075 のとおり 11 とも同じである。<br>そのうち 2 つは `UT-9` でさらに割った。<br>**集約ごとに変更の理由が別なので割った** —— タスクの規則が変わってもカレンダーの規則は変わらない<br>`deletion-confirmations.ts` は、削除が負う問い（表 T-050 と 表 T-234 の削除の行）が変わったときに書き直す —— 集約をまたいで数えるので、どの集約のファイルにも置かない。<br>`whole-schedule-shift.ts` は、全体日程シフトの移し方（`FR-159` の 表 T-379）が変わったときに書き直す —— `Task`・基準計画・`Project`・注記と設定の値（`S-77`・`S-518`・`S-519`）をまたいで 1 回で書くので、どの集約のファイルにも置かない |
+| UT-2 | `EditDocument` | `edit-document.ts` と、集約ごとの 10 ファイル ／ `deletion-confirmations.ts` ／ `whole-schedule-shift.ts` | **純粋性ではない** —— 表 T-075 のとおり 13 とも同じである。<br>そのうち 2 つは `UT-9` でさらに割った。<br>**集約ごとに変更の理由が別なので割った** —— タスクの規則が変わってもカレンダーの規則は変わらない<br>`deletion-confirmations.ts` は、削除が負う問い（表 T-050 と 表 T-234 の削除の行）が変わったときに書き直す —— 集約をまたいで数えるので、どの集約のファイルにも置かない。<br>`whole-schedule-shift.ts` は、全体日程シフトの移し方（`FR-159` の 表 T-379）が変わったときに書き直す —— `Task`・基準計画・`Project`・注記と設定の値（`S-77`・`S-518`・`S-519`）をまたいで 1 回で書くので、どの集約のファイルにも置かない |
 | UT-3 | `NotifyChangeWatchers` | `notify-change-watchers.ts` ／ `change-notice.ts` | **純粋性**（`LY-3`）。<br>⚠️ 選び方の規則は 表 T-035 の `AG-6` にある。<br>値だけで決まる |
 | UT-4 | `AgentApiEndpoint` | `agent-api-endpoint.ts` ／ `agent-api-members.ts` ／ `relayed-call.ts` ／ `agent-api-answers.ts` ／ `selection-answer.ts` ／ `search-answer.ts` ／ `planned-batch.ts` | **一部は純粋性** —— 表 T-075 のとおり、`agent-api-answers.ts` と、中の選択と検索の行を答えの形に写す 2 つ（`selection-answer.ts`・`search-answer.ts`）は `pure`、命令の束を展開する `planned-batch.ts` は `semi-pure-mutable` で、残りの 3 つは `non-pure` である。<br>設置は `FR-065`（既定で公開しない）が、30 メンバは 表 T-107 が、取次が運んだ呼び出しの受け方は 表 T-035 の `AG-12` が縛るので、変更の理由が別である。<br>`agent-api-answers.ts` は答えと断りの形（表 T-400）を負う —— 結線の `agent-api-members.ts` から純粋な側を出した（表 T-276 の `UD-2`、CR-921）。<br>答えの形が変わっても、メンバをどの手へ結ぶかは変わらない。<br>写す 2 つは、画面が使う中の型の名を変えずに `Agent API` の答えの名（表 T-400 の `AV-39`〜`AV-41`）へ写すために割った。<br>`planned-batch.ts` は、`applyCommands` がページで展開する命令（`zoomToFit` と縦ズーム）と、展開した命令ごとの送った命令の位置（`AV-22`）を持つために割った（CR-919） |
 | UT-5 | `DocumentCodec` | `document-codec.ts` ／ `json-codec.ts` ／ `mspdi-codec.ts` ／ `embedded-html-codec.ts` ／ `saved-file-encoding.ts` ／ `opened-file-decoding.ts` | **一部は純粋性** —— `GRS HTML` だけが `AppShellSource` を呼ぶ。<br>**残りは形式ごとに正が別だからである** —— `GRS JSON` は `FR-024`、`MSPDI` は交換相手のスキーマ、`GRS HTML` は `FR-067`<br>`saved-file-encoding.ts` は保存とエクスポートの形ごとの書く字を、`opened-file-decoding.ts` は開いたファイルの字を文書へ解くことを負う（CR-921 でシェルから移した） —— どちらも 3 つの形式をまたいで 1 か所で決めるので、形式ごとのユニットに置かない |
@@ -499,7 +499,7 @@ src/
 | UF-255 | `ItemHitArea` | `task-grab-regions.ts` | `pure` | 描いた `Task` の形を掴みの側から読み直し（`shapeOf`）、`Task` の掴み代の領域を作る（`FR-104` の 表 T-266）。<br>点の近くの `Task` を、`ScheduleGeometry` が縦の順に並べた `Task` から選び、選んだ `Task` だけの掴み代を作る（`NFR-002` の 表 T-743 の `IMPS-2078`）—— 文書のすべての `Task` を点ごとに歩かない | — |
 | UF-8 | `ApplyDocumentChange` | `apply-document-change.ts` | `non-pure` | 確定と通知 | — |
 | UF-9 | `ApplyDocumentChange` | `document-change-plan.ts` | `pure` | 照合と、全か無かの組み立て | `FR-095`（`OW-2`） |
-| UF-10 | `EditDocument` | `edit-document.ts` | `pure` | 集約ごとの 8 ファイルと `deletion-confirmations.ts` を束ねて公開する | `FR-007`（`OW-3`）・`FR-032`（`OW-3`） |
+| UF-10 | `EditDocument` | `edit-document.ts` | `pure` | 集約ごとの 10 ファイルと `deletion-confirmations.ts` を束ねて公開する | `FR-007`（`OW-3`）・`FR-032`（`OW-3`） |
 | UF-11 | `EditDocument` | `edit-task.ts` | `pure` | `Task` の命令を受け、要求を負う規則は兄弟のユニットへ委ねて、新しい文書を返す<br>落とすと決めたタスクを、WBS の部分木ごと落とす（`CD-1`、CR-921 で `UF-243` から移した） | — |
 | UF-72 | `EditDocument` | `task-create.ts` | `pure` | 構えている図形で、期間を持つタスクを 1 つ立てる | `FR-001`（`OW-2`）・`FR-160`（`OW-2`） |
 | UF-73 | `EditDocument` | `task-paste.ts` | `pure` | 選んだタスクだけをコピーし、選ばれていない配下のタスクはコピーしない | `FR-033`（`OW-2`） |
@@ -519,6 +519,8 @@ src/
 | UF-18 | `EditDocument` | `edit-document-settings.ts` | `pure` | `DocumentSettings` の編集 | — |
 | UF-162 | `EditDocument` | `deletion-confirmations.ts` | `pure` | 削除が消すもの・解くものを数え、表 T-234 の問い（`QN-1`・`QN-2`・`QN-10`）を立てるかを決める（`FR-032`） —— タスクグループと共に消えるタスクグループとタスクを数える（表 T-050 の `CD-1`・`CD-2`・`CD-6`）。<br>担当の外しで解かれるタスクの問い（`QN-3`・`CD-5`）は `CP-44` が持つ。<br>告げ方（表 T-037 の `NT-7`）は持たない | — |
 | UF-207 | `EditDocument` | `whole-schedule-shift.ts` | `pure` | 全体日程シフト（`FR-159`）の書き込みと、問い（`QN-15`）に出すものの数えを、表 T-379 の同じ写像で作る | `FR-159`（`OW-2`） |
+| UF-314 | `EditDocument` | `edit-change-log.ts` | `pure` | 変更履歴に 1 件足す命令（`CM-121`）を当てる | `FR-384`（`OW-1`） |
+| UF-315 | `EditDocument` | `edit-baseline-task.ts` | `pure` | 今の予定を前回予定に写す命令（`CM-122`）を当てる | `FR-385`（`OW-1`） |
 | UF-19 | `ImportDocument` | `import-document.ts` | `pure` | `CP-10`<br>物ごとの合わせ方は `UF-281` が負う | `FR-015`（`OW-2`）・`FR-022`（`OW-2`）・`FR-056`（`OW-1`）・`FR-087`（`OW-1`） |
 | UF-281 | `ImportDocument` | `merged-objects.ts` | `pure` | 合流で物ごとに合わせる（`FR-087`） —— 暦・担当・タスクの uid・先行の結び・割当・注記・タスクグループ・設定・プロジェクト、合流が触れなかったタスクの報告 | — |
 | UF-242 | `ImportDocument` | `import-report.ts` | `pure` | インポートの報告（`ImportReport`）を組む —— 空の報告と、合流の報告 | — |
@@ -741,8 +743,8 @@ src/
 
 **「負う要求」の欄の結び。**
 
-`01-04-requirements.md` が持つ要求は 176 件である（`FR` が 159 件、`NFR` が 17 件）。  
-そのうち 155 件は、上の欄が起点のユニットを名指している。
+`01-04-requirements.md` が持つ要求は 178 件である（`FR` が 161 件、`NFR` が 17 件）。  
+そのうち 157 件は、上の欄が起点のユニットを名指している。
 
 ⛔ **起点のユニットを持たない要求が 7 件ある** —— どれも 表 T-277 の `OW-5` である。  
 `OW-5` は表 T-075 の欄に立たないので、確かめる手立てを本段が名指す。

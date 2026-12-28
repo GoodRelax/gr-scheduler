@@ -96,7 +96,7 @@ function heldFitViewOf(taken: HeldFit, document: Document, stored: DocumentSetti
 }
 
 // Spec: OP-10
-/** @purity non-pure */
+/** @purity semi-pure-mutable */
 function freshFitOf(hands: ViewPlaceHands, document: Document, stored: DocumentSettings, regions: ScreenRegions, fromStartupTemplate: boolean): HeldFit {
   const environment = hands.readEnvironment()
   const view = viewSettings(

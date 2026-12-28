@@ -3,6 +3,7 @@
 import { describe, expect, expectTypeOf, it } from 'vitest'
 
 import type { Document } from '../../src/entity/document-model/document/document'
+import type { ChangeLogEntry } from '../../src/entity/document-model/document-stamp/document-stamp'
 import type { DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
 import type {
   Assignment,
@@ -122,6 +123,8 @@ const PRINTED_VALUES = {
   deleteDependency: ['predecessorUid:key:PredecessorLink.predecessorUid:', 'successorUid:key:Task.uid:'],
   deleteDependencyAt: ['predecessorUid:key:PredecessorLink.predecessorUid:', 'successorUid:key:Task.uid:', 'index:own::'],
   setDependencyLag: ['predecessorUid:key:PredecessorLink.predecessorUid:', 'successorUid:key:Task.uid:', 'lag:own::'],
+  // Spec: CM-122
+  copyPlanToBaselineTasks: ['taskUids:key:Task.uid:optional,many'],
   replaceCalendarRules: [
     'workingDayTypes:column:WeekDay.dayType:optional,many',
     'weekStartDay:column:Project.weekStartDay:optional',
@@ -158,6 +161,13 @@ const PRINTED_VALUES = {
   verticalZoomOut: [],
   verticalZoomTo: ['targetRatio:own::'],
   editVerticalZoom: ['set:own::optional'],
+  // Spec: CM-121
+  createChangeLogEntry: [
+    'changeDescription:column:ChangeLogEntry.changeDescription:',
+    'affectedArea:column:ChangeLogEntry.affectedArea:optional',
+    'reason:column:ChangeLogEntry.reason:optional',
+    'remarks:column:ChangeLogEntry.remarks:optional',
+  ],
 } as const
 
 const { commands } = printedCommands()
@@ -190,6 +200,7 @@ interface Entities {
   readonly TaskStyle: TaskStyle
   readonly CommentBox: CommentBox
   readonly HighlightBox: HighlightBox
+  readonly ChangeLogEntry: ChangeLogEntry
 }
 
 type Printed = typeof PRINTED_VALUES
@@ -256,7 +267,7 @@ type ColumnMismatch = { [K in keyof Printed]: ColumnMismatchOf<K, Printed[K][num
 
 // Spec: T-108
 describe('the constant these type checks read is table T-108 as printed', () => {
-  it('it names the 53 commands of the table, in its order', () => {
+  it('it names the 55 commands of the table, in its order', () => {
     expect(Object.keys(PRINTED_VALUES)).toEqual(commands.map((command) => command.name))
   })
 
@@ -266,7 +277,7 @@ describe('the constant these type checks read is table T-108 as printed', () => 
 })
 
 // Spec: T-108, CM-38, T-019, CM-13
-describe('DocumentCommand is the union of the 53 commands of table T-108', () => {
+describe('DocumentCommand is the union of the 55 commands of table T-108', () => {
   it('the kinds are exactly the printed command names', () => {
     expectTypeOf<Kind>().toEqualTypeOf<keyof Printed>()
   })

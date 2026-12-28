@@ -30,6 +30,7 @@ import {
   settingsOf,
   withOptional,
   withScheduleData,
+  type ChangeLogAuthorship,
   type DocumentCommand,
   type DrawnTipLanePercents,
   type EditReport,
@@ -129,7 +130,7 @@ function isVerticalZoomOnly(command: Extract<DocumentCommand, { readonly type: '
 
 const PAGE_EXPANDED_COMMANDS: ReadonlySet<DocumentCommand['type']> = new Set(['zoomToFit', 'verticalZoomIn', 'verticalZoomOut', 'verticalZoomTo'])
 
-// Spec: T-027, AG-10, IMPS-205, IMPS-218, UN-1, UN-2, UN-4, UN-6a, UN-15, UN-17, IMPS-1403, IMPS-157, IMPS-724, ZE-12, CM-120
+// Spec: T-027, AG-10, IMPS-205, IMPS-218, UN-1, UN-2, UN-4, UN-6a, UN-15, UN-17, UN-22, UN-23, IMPS-1403, IMPS-157, IMPS-724, ZE-12, CM-120
 // Trap: change with KEYS_OUTSIDE_HISTORY; FR-031's zoomToFit (no step) and CM-72 (a step) stay apart (UN-8).
 /** @purity pure */
 function isUndoable(command: DocumentCommand): boolean {
@@ -156,8 +157,16 @@ function keepingColumnsOutsideHistory(restored: HeldDocument, leaving: Document)
 
 // Spec: AT-128, AT-224, AT-225
 /** @purity pure */
-function editorOf(editedBy: string): Editor {
+function editorOf(editedBy: string): Exclude<Editor, { readonly type: 'template' }> {
   return editedBy === 'user' ? { type: 'user' } : { type: 'agent', name: editedBy }
+}
+
+// Spec: IMPS-2126, IMPS-2127
+// Why: the change log names the editor kind by editorType, where the stamp names it by type.
+/** @purity pure */
+function authorshipOf(editedBy: string, updatedAt: string): ChangeLogAuthorship {
+  const { type, ...named } = editorOf(editedBy)
+  return { changedAt: updatedAt, changedBy: { editorType: type, ...named } }
 }
 
 // Spec: AT-172, AT-128
@@ -205,7 +214,7 @@ function documentHoldingOneTaskGroup(
   return withScheduleData(document, { taskGroups: [taskGroup] })
 }
 
-// Spec: IMPS-1062, IMPS-947
+// Spec: IMPS-1062, IMPS-947, IMPS-2128
 /** @purity pure */
 function hasUpdatedScheduleGroup(before: Document, after: Document): boolean {
   return before.scheduleData !== after.scheduleData
@@ -240,20 +249,21 @@ function refusalOfMoment(moment: WriteReadiness, commands: readonly DocumentComm
   return null
 }
 
-// Spec: WS-3, HM-3a, AG-3, AG-5, IMPS-1421
+// Spec: WS-3, HM-3a, AG-3, AG-5, IMPS-1421, IMPS-2134
 // Why: every command is checked where it lands (JDG-2414), against IV-14 too (JDG-3261); one refusal refuses all.
 // Trap: the held count is read lazily, from held before the command lands: a scroll writes scrollPosition on every
 // frame, and an eager read walked the whole schedule each time though no schedule changed (PR 197's slowdown).
 /** @purity pure */
 function editedInTurn(input: PlanInput): { readonly held: Document; readonly refusals: readonly BatchRefusal[]; readonly recountedTaskUids: ReadonlySet<number> } {
   let held = input.document
+  const authorship = authorshipOf(input.editedBy, input.updatedAt)
   const refusals: BatchRefusal[] = []
   const recountedTaskUids = new Set<number>()
   let unreadable: ReadonlyMap<string, number> | null = null
   let brokenBefore: ReadonlyMap<string, number> = new Map()
   let lastWrite: { readonly commandIndex: number; readonly broken: readonly KeyedRefusal[] } | null = null
   for (const [commandIndex, command] of input.commands.entries()) {
-    const result = editDocument(held, command, input.settingsLimits, input.defaultTaskGroupName, input.drawnTipLanePercents)
+    const result = editDocument(held, command, input.settingsLimits, input.defaultTaskGroupName, input.drawnTipLanePercents, authorship)
     if (!result.ok) {
       refusals.push(...result.refusals.map((refusal) => ({ ...refusal, commandIndex })))
       continue
@@ -310,7 +320,7 @@ function brokenKeyOf(schedule: ScheduleData, row: string, at: string, what: stri
   return `${row}:${list}/${rowNameOf(rows[Number(index)])}=${what}`
 }
 
-// Spec: IV-14, IV-10, IV-12, IV-19, T-220, WS-3, JDG-3261
+// Spec: IV-14, IV-10, IV-12, IV-19, T-220, WS-3, JDG-3261, IMPS-2135
 // Why: one walk per written schedule finds every checked row, so the final check costs no extra walk.
 /** @purity pure */
 function scheduleBreachesOf(schedule: ScheduleData): { readonly unreadable: readonly KeyedRefusal[]; readonly broken: readonly KeyedRefusal[] } {

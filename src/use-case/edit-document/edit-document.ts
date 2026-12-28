@@ -55,6 +55,8 @@ export { isDayType } from './edit-calendar'
 export type { ProjectCommand, ProjectProfileFields } from './edit-project'
 export { timeShiftPreviewOf } from './edit-project'
 export type { WholeScheduleShiftCommand } from './whole-schedule-shift'
+export type { BaselineTaskCommand } from './edit-baseline-task'
+export type { ChangeLogAuthorship, ChangeLogCommand } from './edit-change-log'
 export { wholeScheduleShiftPreviewOf } from './whole-schedule-shift'
 export type {
   BaseChangeWay,
@@ -84,6 +86,8 @@ import { editResource, type ResourceCommand } from './edit-resource'
 import { editCalendar, type CalendarCommand } from './edit-calendar'
 import { editProject, type ProjectCommand } from './edit-project'
 import { wholeScheduleShifted, type WholeScheduleShiftCommand } from './whole-schedule-shift'
+import { editBaselineTask, type BaselineTaskCommand } from './edit-baseline-task'
+import { editChangeLog, type ChangeLogAuthorship, type ChangeLogCommand } from './edit-change-log'
 import {
   editDocumentSettings,
   type DocumentSettingsCommand,
@@ -560,6 +564,8 @@ export type DocumentCommand =
   | CalendarCommand
   | ProjectCommand
   | WholeScheduleShiftCommand
+  | BaselineTaskCommand
+  | ChangeLogCommand
   | DocumentSettingsCommand
 
 // Spec: T-108
@@ -612,6 +618,8 @@ const COMMAND_KINDS_BY_UNION = {
   CalendarCommand: ['replaceCalendarRules'],
   ProjectCommand: ['editProject', 'setScheduleDataTimeZone', 'shiftScheduleByMinutes'],
   WholeScheduleShiftCommand: ['shiftScheduleToStartDay'],
+  BaselineTaskCommand: ['copyPlanToBaselineTasks'],
+  ChangeLogCommand: ['createChangeLogEntry'],
   DocumentSettingsCommand: [
     'editDocumentSettings',
     'editTableWindow',
@@ -632,6 +640,7 @@ type AggregateEdit = (
   limits: SettingsLimits,
   defaultTaskGroupName: string,
   drawnTips: DrawnTipLanePercents,
+  authorship: ChangeLogAuthorship | undefined,
 ) => EditResult
 
 /** @purity pure */
@@ -667,6 +676,12 @@ const ROUTE_TABLE: Record<DocumentCommand['type'], AggregateEdit> = {
   ),
   ...routes(COMMAND_KINDS_BY_UNION.ProjectCommand, (document, command) => editProject(document, command as ProjectCommand)),
   ...routes(COMMAND_KINDS_BY_UNION.WholeScheduleShiftCommand, (document, command) => wholeScheduleShifted(document, command as WholeScheduleShiftCommand)),
+  ...routes(COMMAND_KINDS_BY_UNION.BaselineTaskCommand, (document, command) =>
+    editBaselineTask(document, command as BaselineTaskCommand),
+  ),
+  ...routes(COMMAND_KINDS_BY_UNION.ChangeLogCommand, (document, command, _limits, _name, _drawnTips, authorship) =>
+    editChangeLog(document, command as ChangeLogCommand, authorship),
+  ),
   ...routes(COMMAND_KINDS_BY_UNION.DocumentSettingsCommand, (document, command, limits) =>
     editDocumentSettings(document, command as DocumentSettingsCommand, limits),
   ),
@@ -735,6 +750,8 @@ export function editDocument(
   defaultTaskGroupName: string,
   // Spec: IMPS-833
   drawnTips: DrawnTipLanePercents = NO_DRAWN_TIPS,
+  // Spec: IMPS-2126, IMPS-2127
+  authorship?: ChangeLogAuthorship,
 ): EditResult {
   const run = ROUTES.get(command.type)
   if (run === undefined) {
@@ -747,7 +764,7 @@ export function editDocument(
     ])
   }
   const inDocumentZone = commandInDocumentTimeZone(document, command)
-  const result = run(document, inDocumentZone, limits, defaultTaskGroupName, drawnTips)
+  const result = run(document, inDocumentZone, limits, defaultTaskGroupName, drawnTips, authorship)
   return withCarriedPositionsKept(document, withinUidCeiling(inDocumentZone, withinActualOrder(document, inDocumentZone, result)))
 }
 
