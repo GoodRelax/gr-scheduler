@@ -312,14 +312,14 @@
    "to": "docs/spec UIDs",
    "family": "rows",
    "fields": {
-    "evidence": 117,
-    "rows": 104,
-    "xEvidence": 170
+    "evidence": 118,
+    "rows": 105,
+    "xEvidence": 171
    },
    "prefixes": [
     "FR"
    ],
-   "count": 391
+   "count": 394
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -327,7 +327,7 @@
    "family": "rows",
    "fields": {
     "evidence": 292,
-    "rows": 231,
+    "rows": 232,
     "xEvidence": 444
    },
    "prefixes": [
@@ -380,7 +380,7 @@
     "WM",
     "ZE"
    ],
-   "count": 967
+   "count": 968
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -407,14 +407,14 @@
    "to": "docs/spec/_source/agent-api-members.json",
    "family": "AM",
    "fields": {
-    "evidence": 1,
-    "rows": 7,
-    "xEvidence": 1
+    "evidence": 2,
+    "rows": 8,
+    "xEvidence": 2
    },
    "prefixes": [
     "AM"
    ],
-   "count": 9
+   "count": 12
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -749,7 +749,7 @@
   {
    "from": "docs/spec/_source/agent-api-members.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 325
+   "count": 328
   },
   {
    "from": "docs/spec/_source/agent-api-members.json",
@@ -1314,12 +1314,12 @@
   {
    "from": "docs/spec/_source/settings.json",
    "to": "docs/spec UIDs",
-   "count": 509
+   "count": 510
   },
   {
    "from": "docs/spec/_source/settings.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 961
+   "count": 962
   },
   {
    "from": "docs/spec/_source/settings.json",
@@ -1359,12 +1359,12 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec UIDs",
-   "count": 25
+   "count": 26
   },
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 145
+   "count": 146
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1712,7 +1712,7 @@
    "NT": 11,
    "OC": 10,
    "OD": 7,
-   "OP": 21,
+   "OP": 22,
    "OR": 1,
    "PA": 5,
    "PE": 10,

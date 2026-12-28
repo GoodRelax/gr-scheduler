@@ -3244,6 +3244,17 @@
        "note": {
         "ja": "置き換え（`RD-4`）か、合流・重ね（`RD-3`）か"
        }
+      },
+      {
+       "name": "isHandedDocument",
+       "rows": [
+        "AM-8",
+        "OP-14",
+        "FR-100"
+       ],
+       "note": {
+        "ja": "反映した文書が `Agent API` の `importDocument` から渡された文書（`agentDocumentHanded`）なら真。ファイルを読んだ道（`chooser`・`drop`・`reopen`・`baseline`）と起動時に渡された文書（`OP-14`）では偽。`unsavedEditsStateMachine` が、置き換えた文書をどのファイルにも書かれていない文書とみなすかを判じる（`FR-100` の `IMPS-2123`）"
+       }
       }
      ]
     },
@@ -3479,6 +3490,14 @@
      "evidence": [
       "OP-3",
       "OP-4"
+     ]
+    },
+    {
+     "name": "isHandedDocument",
+     "condition": "event.isHandedDocument",
+     "evidence": [
+      "AM-8",
+      "FR-100"
      ]
     },
     {
@@ -10929,12 +10948,36 @@
      }
     },
     {
+     "source": "nothingUnsaved",
+     "target": "editsUnsaved",
+     "trigger": "documentOpenApplied",
+     "guard": [
+      {
+       "name": "isReplaceChoice"
+      },
+      {
+       "name": "isHandedDocument"
+      }
+     ],
+     "xEvidence": [
+      "FR-100",
+      "AM-8"
+     ],
+     "xNote": {
+      "ja": "`Agent API` が渡した文書の置き換えは、どのファイルにも書かれていない文書にする（`IMPS-2123`）"
+     }
+    },
+    {
      "source": "editsUnsaved",
      "target": "nothingUnsaved",
      "trigger": "documentOpenApplied",
      "guard": [
       {
        "name": "isReplaceChoice"
+      },
+      {
+       "name": "isHandedDocument",
+       "not": true
       }
      ],
      "xEvidence": [
@@ -10943,7 +10986,7 @@
       "RD-4"
      ],
      "xNote": {
-      "ja": "置き換えは、開いたファイルと同じ文書にする"
+      "ja": "置き換えは、開いたファイルと同じ文書にする。`Agent API` が渡した文書の置き換えは、どのファイルにも書かれていないので、未保存の編集を残す（`IMPS-2123`）"
      }
     },
     {

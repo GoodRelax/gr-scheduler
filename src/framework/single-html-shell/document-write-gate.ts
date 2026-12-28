@@ -131,16 +131,18 @@ export function placeWithTop(stored: DocumentSettings, top: Pick<ScrollPlace, 't
   return { type: 'fixed', leftEdgeDay: left.leftEdgeDay, leftEdgeDayOffsetPercent: left.leftEdgeDayOffsetPercent, ...top }
 }
 
-// Spec: HF-15, HF-17, OP-10, CM-111, CM-120
+// Spec: HF-15, HF-17, OP-10, OP-21, CM-111, CM-120
 /** @purity non-pure */
 export function writeScrollPlace(hands: Pick<FrameLoopHands, 'writeDocument'>, place: ScrollPlace, frame: FrameValues): void {
-  const zoom = frame.unstoredZoom
-  if (zoom === null) {
-    hands.writeDocument([{ type: 'editDocumentSettings', set: { scrollPosition: place } }], frame)
-    return
-  }
+  hands.writeDocument(scrollPlaceWrites(place, frame.unstoredZoom), frame)
+}
+
+/** @purity pure */
+export function scrollPlaceWrites(place: ScrollPlace, zoom: FrameValues['unstoredZoom']): readonly DocumentCommand[] {
+  if (zoom === null) return [{ type: 'editDocumentSettings', set: { scrollPosition: place } }]
   const scroll: DocumentCommand = { type: 'editDocumentSettings', set: { dayWidthPx: zoom.dayWidthPx, scrollPosition: place } }
-  hands.writeDocument([scroll, { type: 'editVerticalZoom', set: { verticalZoom: zoom.verticalZoom } }], frame)
+  const vertical: DocumentCommand = { type: 'editVerticalZoom', set: { verticalZoom: zoom.verticalZoom } }
+  return [scroll, vertical]
 }
 
 /** @purity non-pure */

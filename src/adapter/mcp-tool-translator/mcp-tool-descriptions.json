@@ -79,7 +79,7 @@
   },
   {
    "name": "readDocument",
-   "description": "A frozen copy of the document with the three root groups of the document.\nBy default the MSPDI pass-through fields (grs.passthrough) are left out; pass includesPassthrough true to keep the pass-through fields.\nA non-empty taskUids keeps only the listed tasks in the three task-owned groups: tasks, assignments and baselineTasks.\nTo get only the task group list (id, name, parent, order), pass parts ['taskGroups']: no task, calendar or resource comes with the task group list.",
+   "description": "A frozen copy of the document with the three root groups of the document.\nWhile documentSettings.scrollPosition.type is automatic, the page draws the document with Zoom to Fit, or at the stored zoom for a document opened from the startup template, and documentSettings.dayWidthPx and documentSettings.verticalZoom.ratio hold the values that the page draws, not the values stored in the document. Writing dayWidthPx with editDocumentSettings, or changing the vertical zoom with verticalZoomIn, verticalZoomOut or verticalZoomTo, ends Zoom to Fit and also writes a fixed scrollPosition at the place that the page drew.\nBy default the MSPDI pass-through fields (grs.passthrough) are left out; pass includesPassthrough true to keep the pass-through fields.\nA non-empty taskUids keeps only the listed tasks in the three task-owned groups: tasks, assignments and baselineTasks.\nTo get only the task group list (id, name, parent, order), pass parts ['taskGroups']: no task, calendar or resource comes with the task group list.",
    "inputSchema": {
     "type": "object",
     "properties": {

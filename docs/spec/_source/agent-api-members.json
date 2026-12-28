@@ -401,6 +401,8 @@
     "carries": {
      "ja": [
       "文書の凍結された複製。",
+      "⭐ `documentSettings.scrollPosition.type` が `automatic` の間、ページは文書を全体表示で描き（起動テンプレートから開いた文書は保存した倍率で描く —— 表 T-024a の `OP-10`）、`documentSettings` の `dayWidthPx` と `verticalZoom.ratio` は、文書が保存した値ではなく、ページが描いている値を持つ（`OP-21`）。",
+      "`editDocumentSettings` で `dayWidthPx` を書くか、`verticalZoomIn`・`verticalZoomOut`・`verticalZoomTo` で縦の倍率を変えると、全体表示が終わり、ページが描いていた場所を指す `fixed` の `scrollPosition` も書かれる。",
       "ルートの 3 群すべてを含む。",
       "⭐ 既定では MSPDI の持ち越しの欄（`passthrough` で始まる群と、`grs.passthrough`）を除き、`includesPassthrough` が `true` のときだけ含める —— 持ち越しの欄は、MS Project の交換形式から開いた 256 タスクの見本の文書で 84% を占め（1,383,668 字のうち、除くと 220,379 字）、AI の受け口を超える。",
       "GRS で作った文書では持ち越しの欄の多くが空なので、減り方はずっと小さい。",
@@ -409,6 +411,7 @@
      ],
      "en": [
       "A frozen copy of the document with the three root groups of the document.",
+      "While documentSettings.scrollPosition.type is automatic, the page draws the document with Zoom to Fit, or at the stored zoom for a document opened from the startup template, and documentSettings.dayWidthPx and documentSettings.verticalZoom.ratio hold the values that the page draws, not the values stored in the document. Writing dayWidthPx with editDocumentSettings, or changing the vertical zoom with verticalZoomIn, verticalZoomOut or verticalZoomTo, ends Zoom to Fit and also writes a fixed scrollPosition at the place that the page drew.",
       "By default the MSPDI pass-through fields (grs.passthrough) are left out; pass includesPassthrough true to keep the pass-through fields.",
       "A non-empty taskUids keeps only the listed tasks in the three task-owned groups: tasks, assignments and baselineTasks.",
       "To get only the task group list (id, name, parent, order), pass parts ['taskGroups']: no task, calendar or resource comes with the task group list."

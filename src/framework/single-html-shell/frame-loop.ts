@@ -152,6 +152,7 @@ import {
   refusedSlopeLimitHoldOf,
   replaceHeldDocument,
   replaceHeldDocumentAt,
+  scrollPlaceWrites,
   settingsLimitsOf,
   writeDocument,
 } from './document-write-gate'
@@ -454,12 +455,12 @@ export interface FrameLoopParts extends FrameLoopHands {
   followTimedNotifications: ReturnType<typeof notificationTimersOf>['followTimedNotifications']
 }
 
-// Spec: FR-076, U-62, OP-14, T-290
+// Spec: FR-076, U-62, OP-14, T-290, IMPS-2123
 // Why: the start-up reading lands with what it counted, as an opened file does; no name, no choice of its own.
 /** @purity pure */
 function startupReadingApplied(reason: NotificationReason, count: number | null, insertedValues?: OffsetDateValueTold): SessionEvent {
   const reportedCounts = [{ reason, count: count ?? 1, ...(insertedValues === undefined ? {} : { insertedValues }) }]
-  return { type: 'documentOpenApplied', droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts, openedFileName: null, openChoice: 'replace' }
+  return { type: 'documentOpenApplied', droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts, openedFileName: null, openChoice: 'replace', isHandedDocument: false }
 }
 
 const FULL_SCREEN_REFUSED_REASON: NotificationReason = 'RS-59'
@@ -512,11 +513,13 @@ function snapshotSourceOf(parts: FrameLoopParts): AgentApiSeams['source'] {
       const heldNotchesFrame = frameValues.read()
       if (heldNotchesFrame !== null) applyHeldZoomNotches(parts, heldNotchesFrame)
       const frame = frameValues.read()
+      const held = holder.read().document
       return {
-        document: holder.read().document,
+        document: held,
         documentAsWritten: heldViewPlace.documentAsShown(documentStampedAt(holder.read().document, parts.documentFileFlow.readFileSaved().fileSavedAt)),
         selection: selectedObjectsIn(parts.readSession()),
-        frame,
+        // Why: OP-21: the drawn zoom stands for the document only while the fit draws it; a frame drawn before a write naming a place does not.
+        frame: frame === null || heldViewPlace.fitDrawnPlaceOf(held) !== null ? frame : { ...frame, unstoredZoom: null },
         exportScene: exportScene(parts),
         isGestureInFlight: isChangingDocumentIn(parts.readSession()),
         isEditingInPlace: isEditingFieldIn(parts.readSession()),
@@ -529,6 +532,15 @@ function snapshotSourceOf(parts: FrameLoopParts): AgentApiSeams['source'] {
       }
     },
   }
+}
+
+// Spec: OP-21
+/** @purity pure */
+function fitEndWritesOf(drawn: ReturnType<HeldViewPlace['fitDrawnPlaceOf']>): readonly DocumentCommand[] {
+  const ratio = drawn?.verticalZoom?.ratio
+  const place = drawn?.scrollPosition
+  if (drawn?.dayWidthPx === undefined || place?.type !== 'fixed' || ratio === undefined) return []
+  return scrollPlaceWrites(place, { dayWidthPx: drawn.dayWidthPx, verticalZoom: { ratio } })
 }
 
 /** @purity non-pure */
@@ -562,6 +574,9 @@ function agentApiSeamsOf(parts: FrameLoopParts, snapshotSource: AgentApiSeams['s
       const frame = frameValues.read()
       return frame === null ? null : agentVerticalZoomWrites(collectInputContext(parts, frame), command)
     },
+    // Why: OP-21: an Agent API day width write ends the fit as a person's zoom does: the drawn zoom and place go first.
+    /** @purity non-pure */
+    pageDrawnViewWrites: () => fitEndWritesOf(parts.heldViewPlace.fitDrawnPlaceOf(parts.documentHolder.read().document)),
     /** @purity non-pure */
     askToOpenFile: () => {
       sendToSession(AGENT_OPEN_FILE_ASKED, null)

@@ -546,6 +546,7 @@ export interface AgentApiWiring {
   readonly converterUrl?: string | undefined
   readonly pageFitWrites?: PageExpansions['pageFitWrites']
   readonly pageVerticalZoomWrites?: PageExpansions['pageVerticalZoomWrites']
+  readonly pageDrawnViewWrites?: PageExpansions['pageDrawnViewWrites']
   readonly runDelayDiagnosis?: (() => void) | undefined
   // Spec: AM-33, AM-35
   readonly closeWindow?: ((tableWindow: 'delayDiagnosisReportWindow') => void) | undefined
@@ -967,13 +968,24 @@ function watchChangesThrough(wiring: AgentApiWiring, receive: ChangeReceiver): W
   }
 }
 
+// Spec: OP-21, AM-3
+/** @purity pure */
+function withDrawnZoom(snapshot: AgentSnapshot): Document {
+  const drawn = snapshot.frame?.unstoredZoom ?? null
+  const document = snapshot.documentAsWritten
+  if (drawn === null) return document
+  const settings = settingsOf(document)
+  const verticalZoom = { ...settings.verticalZoom, ratio: drawn.verticalZoom.ratio }
+  return { ...document, documentSettings: { ...settings, dayWidthPx: drawn.dayWidthPx, verticalZoom } }
+}
+
 // Spec: T-107
 /** @purity pure */
 function readingMembersOf(wiring: AgentApiWiring, source: SnapshotSource): Pick<AgentApi, Extract<keyof AgentApi, `read${string}`>> {
   return {
     /** @purity semi-pure-mutable */
     readDocument: (includesPassthrough: boolean, taskUids: readonly number[], parts: readonly string[]): ScheduleDocument =>
-      documentPartsOf(documentAsRead(source.readSnapshot().documentAsWritten, includesPassthrough, taskUids), parts),
+      documentPartsOf(documentAsRead(withDrawnZoom(source.readSnapshot()), includesPassthrough, taskUids), parts),
     /** @purity semi-pure-mutable */
     readStamp: (): DocumentStamp => frozenCopy(stampOf(source.readSnapshot().documentAsWritten)),
     /** @purity semi-pure-mutable */
