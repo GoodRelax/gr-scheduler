@@ -4697,8 +4697,8 @@
   {
    "specTableRowId": "RS-117",
    "text": {
-    "ja": "ファイルの前の中身を戻せませんでした。前の中身は、別のファイルとしてダウンロードしました",
-    "en": "GRS could not put the earlier content back into the file. GRS downloaded the earlier content as a separate file."
+    "ja": "元のファイルに中身を戻せませんでした。元のファイルは空になっているかもしれません。元の中身を、別のファイルとしてダウンロードします",
+    "en": "GRS could not put the original content back into the file. The original file may be empty. GRS is downloading the original content as a separate file."
    },
    "nextStep": {
     "ja": "ダウンロードしたファイルを確かめ、元のファイルと置き換えてください",
