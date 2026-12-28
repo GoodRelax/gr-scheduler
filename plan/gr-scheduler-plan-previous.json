@@ -3,8 +3,8 @@
   "grsJsonVersion": "1.1.0",
   "writerBuiltAt": "2026-12-12T09:29:01Z",
   "documentStamp": {
-    "scheduleDataUpdatedAt": "2026-12-27T14:44:18Z",
-    "documentUpdatedAt": "2026-12-27T14:44:18Z",
+    "scheduleDataUpdatedAt": "2026-12-27T22:02:01Z",
+    "documentUpdatedAt": "2026-12-27T22:02:01Z",
     "fileSavedAt": "2026-12-07T03:54:00Z",
     "lastEditedBy": {
       "type": "agent",
@@ -91,7 +91,7 @@
       "minutesPerWeek": 10080,
       "daysPerMonth": 30,
       "weekStartDay": 1,
-      "statusDate": "2026-12-27T23:45:00"
+      "statusDate": "2026-12-28T07:00:00"
     },
     "calendars": [
       {
@@ -20331,12 +20331,12 @@
         "uid": 923,
         "name": "🌒 名替えの筋 A(UseCase の側): 仕事 9→13→12→14 を直列に、積み重ねた PR で(Implementer・Designer・確かめ)",
         "start": "2026-12-27T23:10:00",
-        "finish": "2026-12-28T13:00:00",
-        "stop": "2026-12-27T23:10:00",
-        "resumeValid": true,
-        "percentComplete": 0,
+        "finish": "2026-12-28T03:13:00",
+        "resumeValid": false,
+        "percentComplete": 100,
         "actualStart": "2026-12-27T23:10:00",
-        "notes": "pmo-10 2026-12-27T16:55: plan v5 (temp/beta-plan/plan.md section 13, state-table-design.md section 10; BGQA115 answered: q5 b, the rest a, 5 full test runs): task 22 is out (BGQA115 q5 b). 8 h per seat placeholder; task 24 needs nothing more (q6 a). pmo-10 2026-12-27T19:05: BGQA122 (13 answered): wave 2c, DFC-1074 and the rest of the spec pronouns move after 01-04 (traded for N1-N7). pmo-10 2026-12-27T22:55: status not reported (taken as left). pmo-10 2026-12-27T23:10: checked against develop (remaining-1228.md): done 1b, 5-8, 21, 23, 27, 28. Left: 9 (12 UseCases, about 7 h; design waits for a free Designer seat) then 13 (delay names, 3 h) then 12 (plan/actual state names, 1.5 h), in series; 14 (1 h, Opus) and 24 (0.7 h, Sonnet) started 23:10 in parallel; 18 (1.5 h) is the last wave. Candidates to drop: 15 (2 h), 16 (unscoped), 10 (4-6 h), the 425-word table. pmo-10 2026-12-27T23:45: BGQA123 answered (BOSS-Coordinator 23:42): task 18 moves to 942. 9 design started 23:33; 14 spec (CR-937) is being written.",
+        "actualFinish": "2026-12-28T03:13:00",
+        "notes": "pmo-10 2026-12-27T16:55: plan v5 (temp/beta-plan/plan.md section 13, state-table-design.md section 10; BGQA115 answered: q5 b, the rest a, 5 full test runs): task 22 is out (BGQA115 q5 b). 8 h per seat placeholder; task 24 needs nothing more (q6 a). pmo-10 2026-12-27T19:05: BGQA122 (13 answered): wave 2c, DFC-1074 and the rest of the spec pronouns move after 01-04 (traded for N1-N7). pmo-10 2026-12-27T22:55: status not reported (taken as left). pmo-10 2026-12-27T23:10: checked against develop (remaining-1228.md): done 1b, 5-8, 21, 23, 27, 28. Left: 9 (12 UseCases, about 7 h; design waits for a free Designer seat) then 13 (delay names, 3 h) then 12 (plan/actual state names, 1.5 h), in series; 14 (1 h, Opus) and 24 (0.7 h, Sonnet) started 23:10 in parallel; 18 (1.5 h) is the last wave. Candidates to drop: 15 (2 h), 16 (unscoped), 10 (4-6 h), the 425-word table. pmo-10 2026-12-27T23:45: BGQA123 answered (BOSS-Coordinator 23:42): task 18 moves to 942. 9 design started 23:33; 14 spec (CR-937) is being written. pmo-10 2026-12-28T07:00: tasks 9, 12, 13, 14, 16, 24 done (seventh bundle, d898865bd). Task 10 moves after 01-04.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -20369,10 +20369,10 @@
       {
         "uid": 924,
         "name": "🌑 小さい直しと仕事 4(台帳の書き写し)・判断 3(統合役)",
-        "start": "2026-12-28T21:00:00",
-        "finish": "2026-12-29T01:00:00",
+        "start": "2026-12-28T10:30:00",
+        "finish": "2026-12-28T14:30:00",
         "percentComplete": 0,
-        "notes": "pmo-10 2026-12-27T16:55: plan v5 (temp/beta-plan/plan.md section 13, state-table-design.md section 10; BGQA115 answered: q5 b, the rest a, 5 full test runs): 3 h placeholder. pmo-10 2026-12-27T19:05: BGQA122 (13 answered):  pmo-10 2026-12-27T22:55: also takes PR 272 and the N5/N6 code after BGQA123. pmo-10 2026-12-27T23:10: also the full push test (asked tonight), the speed judgment and the ledgers. 4 h. pmo-10 2026-12-27T23:45: BGQA123 answered (BOSS-Coordinator 23:42): after the seventh bundle (942).",
+        "notes": "pmo-10 2026-12-27T16:55: plan v5 (temp/beta-plan/plan.md section 13, state-table-design.md section 10; BGQA115 answered: q5 b, the rest a, 5 full test runs): 3 h placeholder. pmo-10 2026-12-27T19:05: BGQA122 (13 answered):  pmo-10 2026-12-27T22:55: also takes PR 272 and the N5/N6 code after BGQA123. pmo-10 2026-12-27T23:10: also the full push test (asked tonight), the speed judgment and the ledgers. 4 h. pmo-10 2026-12-27T23:45: BGQA123 answered (BOSS-Coordinator 23:42): after the seventh bundle (942). pmo-10 2026-12-28T07:00: push test, speed measurement (BOSSBOSS GO first), ledgers; judgment 3 is 12-30 09:00.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -20733,9 +20733,12 @@
         "uid": 933,
         "name": "🌑 N6(CR-934)と N7(CR-935)の仕様・コード・確かめ(Opus 1 組ずつ。N7 は使用量 85 % で止めて 1/4 の後へ戻す)",
         "start": "2026-12-27T23:00:00",
-        "finish": "2026-12-28T05:00:00",
-        "percentComplete": 0,
-        "notes": "pmo-10 2026-12-27T23:10: BOSS-Coordinator 22:58: N7 returns before the beta under the PMO conditions (one Opus pair, start at 78 % or below, stop at 85 %). N6 code also needs the BGQA123 answers. 6 h placeholder.",
+        "finish": "2026-12-28T03:13:00",
+        "resumeValid": false,
+        "percentComplete": 100,
+        "actualStart": "2026-12-27T23:00:00",
+        "actualFinish": "2026-12-28T03:13:00",
+        "notes": "pmo-10 2026-12-27T23:10: BOSS-Coordinator 22:58: N7 returns before the beta under the PMO conditions (one Opus pair, start at 78 % or below, stop at 85 %). N6 code also needs the BGQA123 answers. 6 h placeholder. pmo-10 2026-12-28T07:00: N6 and N7 done (PR 277, 278, 279).",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -20762,8 +20765,11 @@
         "name": "🌑 CR-938 の設計: notice→notification(画面の側)・searchPanel→searchWindow・helpModal→helpWindow・fade→slope と英語の文 1 つの対応表と確かめ(Opus)",
         "start": "2026-12-27T23:45:00",
         "finish": "2026-12-28T01:45:00",
-        "percentComplete": 0,
-        "notes": "pmo-10 2026-12-27T23:45: BGQA123 answered (BOSS-Coordinator 23:42): 1.5 h + review.",
+        "resumeValid": false,
+        "percentComplete": 100,
+        "actualStart": "2026-12-27T23:45:00",
+        "actualFinish": "2026-12-28T01:45:00",
+        "notes": "pmo-10 2026-12-27T23:45: BGQA123 answered (BOSS-Coordinator 23:42): 1.5 h + review. pmo-10 2026-12-28T07:00: CR-938 design done.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -20789,9 +20795,12 @@
         "uid": 935,
         "name": "🌑 名替えの筋 B(画面の側): notice→notification → searchPanel・helpModal → fade→slope を 1 席で順に、積み重ねた PR で(Implementer・確かめ)",
         "start": "2026-12-28T01:45:00",
-        "finish": "2026-12-28T10:15:00",
-        "percentComplete": 0,
-        "notes": "pmo-10 2026-12-27T23:45: BGQA123 answered (BOSS-Coordinator 23:42): notice 3-4 h, search/help 1.5 h, fade 1.5 h, checks about 1.5 h. Stacked PRs, one bundle at the end.",
+        "finish": "2026-12-28T03:13:00",
+        "resumeValid": false,
+        "percentComplete": 100,
+        "actualStart": "2026-12-28T01:45:00",
+        "actualFinish": "2026-12-28T03:13:00",
+        "notes": "pmo-10 2026-12-27T23:45: BGQA123 answered (BOSS-Coordinator 23:42): notice 3-4 h, search/help 1.5 h, fade 1.5 h, checks about 1.5 h. Stacked PRs, one bundle at the end. pmo-10 2026-12-28T07:00: CR-938 renames coded and checked; merged in the eighth bundle.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -20825,9 +20834,12 @@
         "uid": 936,
         "name": "🌑 用語 364 語を初見の AI に当てさせるレビューと、オーナーに見せる 29 語の GQA",
         "start": "2026-12-27T23:45:00",
-        "finish": "2026-12-28T02:00:00",
-        "percentComplete": 0,
-        "notes": "pmo-10 2026-12-27T23:45: BGQA123 answered (BOSS-Coordinator 23:42): 2 h placeholder.",
+        "finish": "2026-12-28T00:46:00",
+        "resumeValid": false,
+        "percentComplete": 100,
+        "actualStart": "2026-12-27T23:45:00",
+        "actualFinish": "2026-12-28T00:46:00",
+        "notes": "pmo-10 2026-12-27T23:45: BGQA123 answered (BOSS-Coordinator 23:42): 2 h placeholder. pmo-10 2026-12-28T07:00: the fresh-AI review done; BGQA125 (39 words) went to the owner.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -20852,10 +20864,13 @@
       {
         "uid": 937,
         "name": "🌑 オーナー: 29 語の GQA に答える",
-        "start": "2026-12-28T09:00:00",
-        "finish": "2026-12-28T09:30:00",
-        "percentComplete": 0,
-        "notes": "pmo-10 2026-12-27T23:45: BGQA123 answered (BOSS-Coordinator 23:42): 30 min.",
+        "start": "2026-12-28T01:00:00",
+        "finish": "2026-12-28T02:00:00",
+        "resumeValid": false,
+        "percentComplete": 100,
+        "actualStart": "2026-12-28T01:00:00",
+        "actualFinish": "2026-12-28T02:00:00",
+        "notes": "pmo-10 2026-12-27T23:45: BGQA123 answered (BOSS-Coordinator 23:42): 30 min. pmo-10 2026-12-28T07:00: BGQA125 and BGQA126 answered (BGQA126, the content of 974 public names, moves after the beta).",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -20888,10 +20903,13 @@
       {
         "uid": 938,
         "name": "🌑 29 語の直し(約 1,160 か所)と確かめ(筋 B の後)",
-        "start": "2026-12-28T10:15:00",
-        "finish": "2026-12-28T12:30:00",
-        "percentComplete": 0,
-        "notes": "pmo-10 2026-12-27T23:45: BGQA123 answered (BOSS-Coordinator 23:42): 1.5 h + check.",
+        "start": "2026-12-28T03:13:00",
+        "finish": "2026-12-28T06:00:00",
+        "resumeValid": false,
+        "percentComplete": 100,
+        "actualStart": "2026-12-28T03:13:00",
+        "actualFinish": "2026-12-28T06:00:00",
+        "notes": "pmo-10 2026-12-27T23:45: BGQA123 answered (BOSS-Coordinator 23:42): 1.5 h + check. pmo-10 2026-12-28T07:00: CR-941 (BGQA125, 39 words) done; in the eighth bundle.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -20930,10 +20948,13 @@
       {
         "uid": 939,
         "name": "🌑 オーナー: BGQA124(終了日の 1 日ずれ)に答える",
-        "start": "2026-12-28T09:30:00",
-        "finish": "2026-12-28T10:00:00",
-        "percentComplete": 0,
-        "notes": "pmo-10 2026-12-27T23:45: BGQA123 answered (BOSS-Coordinator 23:42): needed by 12-28 12:00 to keep a day of slack; at the latest 12-29 12:00.",
+        "start": "2026-12-28T02:00:00",
+        "finish": "2026-12-28T02:30:00",
+        "resumeValid": false,
+        "percentComplete": 100,
+        "actualStart": "2026-12-28T02:00:00",
+        "actualFinish": "2026-12-28T02:30:00",
+        "notes": "pmo-10 2026-12-27T23:45: BGQA123 answered (BOSS-Coordinator 23:42): needed by 12-28 12:00 to keep a day of slack; at the latest 12-29 12:00. pmo-10 2026-12-28T07:00: BGQA124 answered.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -20968,8 +20989,11 @@
         "name": "🌑 終了日の 1 日ずれの図入りの再整理と BGQA124(Opus)",
         "start": "2026-12-27T23:45:00",
         "finish": "2026-12-28T01:15:00",
-        "percentComplete": 0,
-        "notes": "pmo-10 2026-12-27T23:45: BGQA123 answered (BOSS-Coordinator 23:42): 1.5 h.",
+        "resumeValid": false,
+        "percentComplete": 100,
+        "actualStart": "2026-12-27T23:45:00",
+        "actualFinish": "2026-12-28T01:15:00",
+        "notes": "pmo-10 2026-12-27T23:45: BGQA123 answered (BOSS-Coordinator 23:42): 1.5 h. pmo-10 2026-12-28T07:00: BGQA124 drafted.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -20994,10 +21018,13 @@
       {
         "uid": 941,
         "name": "🌑 終了日の 1 日ずれ: 仕様・コード(3〜5 時間)・確かめ(BGQA124 の答えの後)",
-        "start": "2026-12-28T10:00:00",
-        "finish": "2026-12-28T18:00:00",
-        "percentComplete": 0,
-        "notes": "pmo-10 2026-12-27T23:45: BGQA123 answered (BOSS-Coordinator 23:42): spec 1.5-2 h, code 3-5 h, check 1 h.",
+        "start": "2026-12-28T02:30:00",
+        "finish": "2026-12-28T06:00:00",
+        "resumeValid": false,
+        "percentComplete": 100,
+        "actualStart": "2026-12-28T02:30:00",
+        "actualFinish": "2026-12-28T06:00:00",
+        "notes": "pmo-10 2026-12-27T23:45: BGQA123 answered (BOSS-Coordinator 23:42): spec 1.5-2 h, code 3-5 h, check 1 h. pmo-10 2026-12-28T07:00: CR-940 (spec PR 286, code PR 288) done; in the eighth bundle.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -21029,11 +21056,11 @@
       },
       {
         "uid": 942,
-        "name": "🌑 最後の波 18(試験の頭の行)と 7 回目の束の取り込み・全体試験(統合役)",
-        "start": "2026-12-28T18:00:00",
-        "finish": "2026-12-28T21:00:00",
+        "name": "🌑 9 回目の束: PR 287 の用語集の直し・画面の「なし」4 か所(オーナーの答え待ち)・最後の波 18(試験の頭の行)と全体試験(統合役)",
+        "start": "2026-12-28T07:00:00",
+        "finish": "2026-12-28T10:30:00",
         "percentComplete": 0,
-        "notes": "pmo-10 2026-12-27T23:45: BGQA123 answered (BOSS-Coordinator 23:42): 18 goes last because it touches every test file. 3 h.",
+        "notes": "pmo-10 2026-12-27T23:45: BGQA123 answered (BOSS-Coordinator 23:42): 18 goes last because it touches every test file. 3 h. pmo-10 2026-12-28T07:00: the eighth bundle reached develop at 06:58 (8be6856d5: PR 285-292). Left for the ninth: PR 287 glossary fix, the 4 screen \"none\" words (owner answer), then 18 last. 3.5 h.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -38723,6 +38750,14 @@
         "name": "PMO child session"
       },
       "changeDescription": "Plan change (BOSS-Coordinator 23:42; BGQA123 answered): new tasks 934 CR-938 design, 935 rename lane B (notice to notification on the screen side, searchPanel/helpModal, fade to slope; one seat, stacked PRs), 936 the 364-term review and 937 the owner 29-word GQA, 938 the 29-word fix, 940 BGQA124 drafting, 939 the owner answer, 941 the end-date fix, 942 the last wave 18 and the seventh bundle with a full test. 923 is now rename lane A (9, 13, 12, 14 in series). 924 moves to 12-28 21:00-12-29 01:00. Previous plan saved (0aa2b9a4b). Beta forecast stays 01-03 16:32."
+    },
+    {
+      "changedAt": "2026-12-27T22:03:00Z",
+      "changedBy": {
+        "editorType": "agent",
+        "name": "PMO child session"
+      },
+      "changeDescription": "Actuals and scope (BOSS-Coordinator 06:58 on 12-28): the seventh bundle (d898865bd, 03:13) and the eighth bundle (8be6856d5, 06:58, PR 285-292) passed GT-2 and are in develop. Done: rename lanes A and B, tasks 9, 12, 13, 14, 16, 24, N6, N7, CR-938, CR-940, CR-941, BGQA124-126 answered. Task 10 and BGQA126 (the content of 974 public names) move after 01-04. Left: 942 the ninth bundle (PR 287 glossary fix, 4 screen none words waiting for the owner, the last wave 18) and 924 (push test, speed, ledgers). Previous plan saved (79c3d2e3e). Beta forecast stays 01-03 16:32."
     }
   ]
 }
