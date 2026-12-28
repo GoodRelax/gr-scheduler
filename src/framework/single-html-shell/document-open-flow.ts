@@ -551,13 +551,14 @@ function tellOpenedCalendar(hands: Pick<DocumentFileFlowHands, 'raiseNotificatio
   if (isWorkingDayUnlikeMinutesPerDay(opened.scheduleData)) hands.raiseNotification(WORKING_TIMES_UNLIKE_DAY_REASON, null)
 }
 
-// Spec: IMPS-470, IMPS-2033
+// Spec: IMPS-470, IMPS-2033, RS-116
 /** @purity non-pure */
 function tellDecodedIntake(hands: Pick<DocumentFileFlowHands, 'raiseNotification'>, decoded: DecodedIntake): void {
   if (decoded.clampedCount > 0) hands.raiseNotification(SETTINGS_CLAMPED_REASON, decoded.clampedCount)
   if (decoded.recountedCount > 0) hands.raiseNotification(PERCENT_COMPLETE_RECOUNTED_REASON, decoded.recountedCount)
   if (decoded.duplicateLeaves > 0) hands.raiseNotification(DUPLICATE_LEAVES_REASON, decoded.duplicateLeaves)
   if (decoded.droppedHyperlinks > 0) hands.raiseNotification('RS-98', decoded.droppedHyperlinks)
+  if (decoded.shortenedSlopeTasks > 0) hands.raiseNotification('RS-116', decoded.shortenedSlopeTasks)
   tellUnlisted(hands, decoded.unlistedNoticeCount)
 }
 type HandedFirstReading = Pick<HandedImport, 'isNewerFormat'> & {

@@ -10,7 +10,7 @@ import {
   type DocumentSettings,
   type SettingsBoundToken,
 } from '../document-settings/document-settings'
-import { compareDays, dayOf, instantOf, planDaysOf, daySerialOf, type CalendarDay } from './calendar-day'
+import { compareDays, dayOf, instantOf, type CalendarDay } from './calendar-day'
 import {
   DATE_COLUMNS,
   ENTITY_ROWS,
@@ -26,6 +26,7 @@ import {
   workingCalendarOf,
   workingTimesBreach,
 } from './working-calendar'
+import { slopeRoomMinutesOf } from './slope-length'
 
 export type InvariantKind =
   | 'unique'
@@ -697,10 +698,10 @@ const INVARIANTS: readonly Invariant[] = [
     kind: 'combination',
     /** @purity pure */
     find: ({ schedule }) => taskBreaches(schedule, /** @purity pure */ (task, index) => {
-      const sloped = task.grs.startSlopeCalendarDays !== undefined || task.grs.finishSlopeCalendarDays !== undefined
+      const sloped = task.grs.startSlopeMinutes !== undefined || task.grs.finishSlopeMinutes !== undefined
       // Why: finish is required (AT-29); the row still judges a document nobody validated yet.
       if (!sloped || typeof task.finish === 'string') return null
-      return { at: `/scheduleData/tasks/${index}`, what: `Task uid ${task.uid} fades but has no finish` }
+      return { at: `/scheduleData/tasks/${index}`, what: `Task uid ${task.uid} has a slope but no finish` }
     }),
   },
   {
@@ -708,14 +709,15 @@ const INVARIANTS: readonly Invariant[] = [
     kind: 'combination',
     /** @purity pure */
     find: ({ schedule }) => taskBreaches(schedule, /** @purity pure */ (task, index) => {
-      const { startSlopeCalendarDays, finishSlopeCalendarDays } = task.grs
-      if (startSlopeCalendarDays === undefined && finishSlopeCalendarDays === undefined) return null
-      const slopeDays = (startSlopeCalendarDays ?? 0) + (finishSlopeCalendarDays ?? 0)
-      const days = planDaysOf(task)
-      if (days === null) return null
-      const span = daySerialOf(days.finish) - daySerialOf(days.start)
-      if (slopeDays > span) {
-        return { at: `/scheduleData/tasks/${index}`, what: `Task uid ${task.uid} fades ${slopeDays} days over a span of ${span}` }
+      const { startSlopeMinutes, finishSlopeMinutes } = task.grs
+      if (startSlopeMinutes === undefined && finishSlopeMinutes === undefined) return null
+      const slopeMinutes = (startSlopeMinutes ?? 0) + (finishSlopeMinutes ?? 0)
+      const span = slopeRoomMinutesOf(workingCalendarOf(schedule), task)
+      if (span !== null && slopeMinutes > span) {
+        return {
+          at: `/scheduleData/tasks/${index}`,
+          what: `Task uid ${task.uid}: startSlopeMinutes plus finishSlopeMinutes is ${slopeMinutes} minutes, longer than the ${span} minutes from start to finish`,
+        }
       }
       return null
     }),

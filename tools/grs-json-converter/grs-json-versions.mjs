@@ -11,6 +11,7 @@
 
 import { convertAlphaToBeta } from './alpha-to-beta.mjs'
 import { convertEarlyBetaToSemver } from './early-beta-to-semver.mjs'
+import { convertSemver1ToSemver2 } from './semver-1-to-2.mjs'
 
 /**
  * @typedef {{ id: string, name: string, label: { en: string, ja: string }, key: string, value: string }} Version
@@ -43,12 +44,18 @@ export const CONVERSION_STEPS = [
     to: '1.0.0',
     convert: (doc, target, source) => convertEarlyBetaToSemver(doc, source.value, target.value),
   },
+  {
+    id: 'JCS-3',
+    from: '1.0.0',
+    to: '2.0.0',
+    convert: (doc, target) => convertSemver1ToSemver2(doc, target.value),
+  },
 ]
 
 /** The reason given when a step stops on an exception instead of refusing (table 4, below JCW-39). */
 export const UNEXPECTED_VALUE_PREFIX = 'The converter stopped on an unexpected value: '
 
-/** The recognizing key of the semver versions: only those versions are targets (JCR-7). */
+/** The recognizing key of the semver versions. */
 export const SEMVER_KEY = 'grsJsonVersion'
 
 /** The keys that may name the version of a GRS JSON document, the newer one first (JCR-4 step 4). */
@@ -81,11 +88,20 @@ function compareSemver(a, b) {
 }
 
 /**
- * Whether a version may be chosen as a target: only a version recognized by grsJsonVersion (JCR-7).
+ * Whether a version is recognized by grsJsonVersion, so a file of the version is named by its own value (JCW-18).
  * @param {Version} version
  */
-export function isTargetVersion(version) {
+export function isSemverVersion(version) {
   return version.key === SEMVER_KEY
+}
+
+/**
+ * Whether a version may be chosen as a target: the newest version alone, since GRS opens no older one (JCR-7).
+ * @param {VersionTable} table
+ * @param {Version} version
+ */
+export function isTargetVersion(table, version) {
+  return version === table.versions[table.versions.length - 1]
 }
 
 /**
@@ -164,8 +180,8 @@ function newerOfSameMajor(table, fields) {
 }
 
 /**
- * The versions a document of the version at fromIndex may be converted to: only newer ones whose
- * recognizing key is grsJsonVersion (JCR-7).
+ * The versions a document of the version at fromIndex may be converted to: the newest
+ * version, unless the document is of that version already (JCR-7).
  * @param {VersionTable} table
  * @param {number} fromIndex
  * @returns {number[]}
@@ -174,7 +190,7 @@ export function targetIndexes(table, fromIndex) {
   const out = []
   for (let index = fromIndex + 1; index < table.versions.length; index += 1) {
     const version = table.versions[index]
-    if (version !== undefined && isTargetVersion(version)) out.push(index)
+    if (version !== undefined && isTargetVersion(table, version)) out.push(index)
   }
   return out
 }
@@ -213,12 +229,15 @@ export function convertBetween(table, doc, fromIndex, toIndex) {
 
 /**
  * The name of the converted file (JCR-8): the name without a final .json (any case), then
- * '.', the version name and '.json'.
+ * '.', the version name and '.json'. A version name of the table that already ends the name is replaced.
  * @param {string} name
  * @param {string} versionName
+ * @param {{ readonly versions: readonly { readonly name: string }[] }} table
  */
-export function outputNameOf(name, versionName) {
-  return `${name.replace(/\.json$/i, '')}.${versionName}.json`
+export function outputNameOf(name, versionName, table) {
+  const stem = name.replace(/\.json$/i, '')
+  const old = table.versions.map((one) => `.${one.name}`).find((ending) => stem.length > ending.length && stem.endsWith(ending))
+  return `${old === undefined ? stem : stem.slice(0, -old.length)}.${versionName}.json`
 }
 
 /**

@@ -21,6 +21,7 @@ import {
   zoneClockOf,
   lastDayForLength,
   minutesPerWorkingDayOf,
+  slopeMinutesPerDayOf,
   nextIssuedUid,
   progressStatus,
   taskByUid,
@@ -315,13 +316,6 @@ function commandFromPlanDate(project: Project, task: Task, column: 'start' | 'fi
   return [{ type: 'editTask', taskUid: task.uid, set: { start, finish } }]
 }
 
-// Spec: CM-105, AT-40, AT-41
-// Why: the panel's slope fields are the beta columns grs.startSlopeCalendarDays / grs.finishSlopeCalendarDays; empty clears.
-const SLOPE_OF_COLUMN: Readonly<Record<string, 'startSlopeCalendarDays' | 'finishSlopeCalendarDays'>> = {
-  'grs.startSlopeCalendarDays': 'startSlopeCalendarDays',
-  'grs.finishSlopeCalendarDays': 'finishSlopeCalendarDays',
-}
-
 /** @purity pure */
 function taskEditOf(uid: number, column: 'name' | 'notes' | 'deadline' | 'parentTaskUid' | 'hyperlinkAddress' | 'hyperlink', value: string | number | null): DocumentCommand {
   return value === null
@@ -329,17 +323,25 @@ function taskEditOf(uid: number, column: 'name' | 'notes' | 'deadline' | 'parent
     : { type: 'editTask', taskUid: uid, set: { [column]: value } }
 }
 
-/** @purity pure */
-function slopeEditOf(uid: number, column: string, text: string): readonly DocumentCommand[] {
-  const slope = SLOPE_OF_COLUMN[column]
-  const days = settledNumber(text)
-  if (slope === undefined || days === undefined) return []
-  return days === null
-    ? [{ type: 'editTask', taskUid: uid, clear: [`/grs/${slope}`] }]
-    : [{ type: 'editTask', taskUid: uid, set: { grs: { [slope]: days } } }]
+const SLOPE_OF_COLUMN: Readonly<Record<string, 'startSlopeMinutes' | 'finishSlopeMinutes'>> = {
+  'grs.startSlopeMinutes': 'startSlopeMinutes',
+  'grs.finishSlopeMinutes': 'finishSlopeMinutes',
 }
 
-// Spec: IMPS-5, T-016, PR-3, CM-105, IMPS-1907, IMPS-1908, IMPS-1400
+// Spec: PR-14, PR-57, CM-105, AT-40, AT-41, TX-13, IMPS-1907, IMPS-1908, IMPS-2119
+// Why: an emptied field clears the slope; a text that is no length, or below zero, writes nothing.
+/** @purity pure */
+function slopeEditOf(schedule: ScheduleData, uid: number, column: string, text: string): readonly DocumentCommand[] {
+  const slope = SLOPE_OF_COLUMN[column]
+  const typed = typedLengthOf(text, slopeMinutesPerDayOf(projectOf(schedule)))
+  const stood = taskByUid(schedule, uid)?.grs
+  if (slope === undefined || typed === undefined || stood === undefined) return []
+  if (typed === null) return stood[slope] === undefined ? [] : [{ type: 'editTask', taskUid: uid, clear: [`/grs/${slope}`] }]
+  if (typed.minutes < 0 || typed.minutes === stood[slope]) return []
+  return [{ type: 'editTask', taskUid: uid, set: { grs: { [slope]: typed.minutes } } }]
+}
+
+// Spec: IMPS-5, T-016, PR-3, CM-105, IMPS-1400
 /** @purity pure */
 function commandFromTaskColumn(
   schedule: ScheduleData,
@@ -372,7 +374,7 @@ function commandFromTaskColumn(
       return parentUid === undefined ? [] : [taskEditOf(uid, column, parentUid)]
     }
     default:
-      return slopeEditOf(uid, column, text)
+      return slopeEditOf(schedule, uid, column, text)
   }
 }
 

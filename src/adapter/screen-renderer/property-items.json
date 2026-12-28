@@ -204,7 +204,7 @@
     "grs.startSlopeMinutes"
    ],
    "inputKinds": [
-    "数値"
+    "文字"
    ],
    "isReadOnly": false,
    "appliesTo": "Task",
@@ -217,7 +217,7 @@
     "grs.finishSlopeMinutes"
    ],
    "inputKinds": [
-    "数値"
+    "文字"
    ],
    "isReadOnly": false,
    "appliesTo": "Task",

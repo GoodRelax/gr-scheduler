@@ -1,9 +1,17 @@
-// File: DocumentCodec, MSPDI half: maps the slope days to and from the frames of the extended-attribute area.
+// File: DocumentCodec, MSPDI half: maps the slope minutes to and from the frames of the extended-attribute area.
 // @unit      UF-155  (docs/spec/05-07-design.md, table T-075)
 // @component DocumentCodec, layer Adapter (table T-062)
 // @purity    pure
 
-import type { MspdiValue, Passthrough, ScheduleData, Task } from '../../entity/document-model/schedule/schedule'
+import {
+  slopeMinutesPerDayOf,
+  slopeRoomMinutesOf,
+  workingCalendarOf,
+  type MspdiValue,
+  type Passthrough,
+  type ScheduleData,
+  type Task,
+} from '../../entity/document-model/schedule/schedule'
 import {
   isHeldValues,
   writtenChildren,
@@ -24,7 +32,7 @@ import {
 import customFields from './mspdi-custom-fields.json'
 import type { XmlElement } from './mspdi-xml'
 
-export type SlopeColumn = 'startSlopeCalendarDays' | 'finishSlopeCalendarDays'
+export type SlopeColumn = 'startSlopeMinutes' | 'finishSlopeMinutes'
 
 interface CustomFieldFrame {
   readonly name: string
@@ -43,8 +51,8 @@ const VALUE = 'ExtendedAttribute'
 
 /** @purity pure */
 function slopeColumnOf(prefers: string): SlopeColumn | null {
-  if (prefers === 'startSlopeCalendarDays') return 'startSlopeCalendarDays'
-  if (prefers === 'finishSlopeCalendarDays') return 'finishSlopeCalendarDays'
+  if (prefers === 'startSlopeMinutes') return 'startSlopeMinutes'
+  if (prefers === 'finishSlopeMinutes') return 'finishSlopeMinutes'
   return null
 }
 
@@ -78,7 +86,7 @@ function carriedDefinitions(projectPassthrough: Passthrough | undefined): readon
   return isHeldValues(collection) ? heldItemsOf(collection[VALUE]) : []
 }
 
-// Why: matched by Alias, not FieldID alone, or the partner's own value in the frame would read as days.
+// Why: matched by Alias, not FieldID alone, or the partner's own value in the frame would read as minutes.
 /** @purity pure */
 export function slopeColumnsByFieldId(root: XmlElement): ReadonlyMap<number, SlopeColumn> {
   const claimed = new Map<number, SlopeColumn>()
@@ -104,8 +112,8 @@ export function slopeColumnsByFieldId(root: XmlElement): ReadonlyMap<number, Slo
 }
 
 export interface SlopeReading {
-  readonly startSlopeCalendarDays?: number
-  readonly finishSlopeCalendarDays?: number
+  readonly startSlopeMinutes?: number
+  readonly finishSlopeMinutes?: number
   readonly passthrough?: Passthrough
 }
 
@@ -142,13 +150,90 @@ export function slopeOfPassthrough(
     if (!isHeldValues(one)) return one
     const fieldId = wholeNumberOf(fieldOf(one, 'FieldID'))
     const column = fieldId === null ? undefined : slopeColumns.get(fieldId)
-    const days = column === undefined ? null : wholeNumberOf(fieldOf(one, 'Value'))
-    if (column === undefined || days === null || days < 0) return one
-    found[column] = days
+    const minutes = column === undefined ? null : wholeNumberOf(fieldOf(one, 'Value'))
+    if (column === undefined || minutes === null || minutes < 0) return one
+    found[column] = minutes
     return { FieldID: fieldOf(one, 'FieldID') ?? '' }
   })
   const rest = withValues(passthrough, kept)
   return { ...found, ...(rest === undefined ? {} : { passthrough: rest }) }
+}
+
+// Spec: EX-6
+// Why: the headings GRS wrote before GRS JSON 2.0.0; the frames under them hold days.
+const COLUMN_OF_DAY_ALIAS: ReadonlyMap<string, SlopeColumn> = new Map([
+  ['startSlopeCalendarDays', 'startSlopeMinutes'],
+  ['finishSlopeCalendarDays', 'finishSlopeMinutes'],
+])
+
+/** @purity pure */
+function dayFramesOf(definitions: readonly HeldValues[]): ReadonlyMap<number, SlopeColumn> {
+  const named = new Set(definitions.map((one) => fieldOf(one, 'Alias')))
+  const frames = new Map<number, SlopeColumn>()
+  for (const definition of definitions) {
+    const fieldId = wholeNumberOf(fieldOf(definition, 'FieldID'))
+    const column = COLUMN_OF_DAY_ALIAS.get(fieldOf(definition, 'Alias') ?? '')
+    if (fieldId === null || column === undefined || !ROSTER_FIELD_IDS.has(fieldId)) continue
+    if (named.has(aliasOfColumn(column)) || [...frames.values()].includes(column)) continue
+    frames.set(fieldId, column)
+  }
+  return frames
+}
+
+/** @purity pure */
+function withDayAliasesRenamed(projectPassthrough: Passthrough, frames: ReadonlyMap<number, SlopeColumn>): Passthrough {
+  const collection = projectPassthrough[DEFINITIONS]
+  if (!isHeldValues(collection)) return projectPassthrough
+  const renamed = heldItemsOf(collection[VALUE]).map(/** @purity pure */ (definition): HeldValues => {
+    const column = frames.get(wholeNumberOf(fieldOf(definition, 'FieldID')) ?? -1)
+    return column === undefined ? definition : { ...definition, Alias: aliasOfColumn(column) }
+  })
+  return { ...projectPassthrough, [DEFINITIONS]: { ...collection, [VALUE]: renamed } }
+}
+
+// Spec: EX-6, IMPS-2121
+// Why: the start slope keeps what fits first, as the converter page cuts it.
+/** @purity pure */
+function minutesThatFit(days: SlopeReading, minutesPerDay: number, plan: number | null): SlopeReading {
+  const start = days.startSlopeMinutes === undefined ? undefined : days.startSlopeMinutes * minutesPerDay
+  const finish = days.finishSlopeMinutes === undefined ? undefined : days.finishSlopeMinutes * minutesPerDay
+  const room = plan === null ? Number.POSITIVE_INFINITY : Math.max(plan, 0)
+  const keptStart = start === undefined ? undefined : Math.min(start, room)
+  const keptFinish = finish === undefined ? undefined : Math.min(finish, room - (keptStart ?? 0))
+  return {
+    ...(keptStart === undefined ? {} : { startSlopeMinutes: keptStart }),
+    ...(keptFinish === undefined ? {} : { finishSlopeMinutes: keptFinish }),
+  }
+}
+
+/** @purity pure */
+function lengthOf(slopes: SlopeReading): number {
+  return (slopes.startSlopeMinutes ?? 0) + (slopes.finishSlopeMinutes ?? 0)
+}
+
+// Spec: EX-6, EX-16, RS-116
+/** @purity pure */
+export function withDaySlopesInMinutes(scheduleData: ScheduleData): {
+  readonly scheduleData: ScheduleData
+  readonly shortenedSlopeTasks: number
+} {
+  const project = scheduleData.project
+  const projectPassthrough = project?.grs?.passthrough
+  const frames = dayFramesOf(carriedDefinitions(projectPassthrough))
+  if (project === undefined || projectPassthrough === undefined || frames.size === 0) return { scheduleData, shortenedSlopeTasks: 0 }
+  const within = workingCalendarOf(scheduleData)
+  const minutesPerDay = slopeMinutesPerDayOf(project)
+  let shortenedSlopeTasks = 0
+  const tasks = (scheduleData.tasks ?? []).map(/** @purity non-pure */ (task): Task => {
+    const { passthrough, ...days } = slopeOfPassthrough(task.grs.passthrough, frames)
+    if (days.startSlopeMinutes === undefined && days.finishSlopeMinutes === undefined) return task
+    const minutes = minutesThatFit(days, minutesPerDay, slopeRoomMinutesOf(within, task))
+    if (lengthOf(minutes) < lengthOf(days) * minutesPerDay) shortenedSlopeTasks += 1
+    const { passthrough: _read, ...grs } = task.grs
+    return { ...task, grs: { ...grs, ...minutes, ...(passthrough === undefined ? {} : { passthrough }) } }
+  })
+  const renamed = { ...project, grs: { ...project.grs, passthrough: withDayAliasesRenamed(projectPassthrough, frames) } }
+  return { scheduleData: { ...scheduleData, project: renamed, tasks }, shortenedSlopeTasks }
 }
 
 export interface ClaimedFrame {
@@ -161,8 +246,8 @@ export interface ClaimedFrame {
 function columnsInUse(scheduleData: ScheduleData): ReadonlySet<SlopeColumn> {
   const inUse = new Set<SlopeColumn>()
   for (const task of scheduleData.tasks ?? []) {
-    if (task.grs.startSlopeCalendarDays !== undefined) inUse.add('startSlopeCalendarDays')
-    if (task.grs.finishSlopeCalendarDays !== undefined) inUse.add('finishSlopeCalendarDays')
+    if (task.grs.startSlopeMinutes !== undefined) inUse.add('startSlopeMinutes')
+    if (task.grs.finishSlopeMinutes !== undefined) inUse.add('finishSlopeMinutes')
   }
   return inUse
 }
@@ -266,9 +351,9 @@ export interface WrittenSlopeValues {
 function valueAtMark(task: Task, mark: HeldValues, frames: readonly ClaimedFrame[]): HeldValues | null {
   const fieldId = wholeNumberOf(fieldOf(mark, 'FieldID'))
   const claimed = frames.find((frame) => frame.fieldId === fieldId)
-  const days = claimed === undefined ? undefined : task.grs[claimed.column]
-  if (days === undefined) return null
-  return { ...mark, Value: String(days) }
+  const minutes = claimed === undefined ? undefined : task.grs[claimed.column]
+  if (minutes === undefined) return null
+  return { ...mark, Value: String(minutes) }
 }
 
 // Spec: EX-16, EX-10
@@ -299,9 +384,9 @@ export function writtenSlopeValues(task: Task, frames: readonly ClaimedFrame[]):
 function appendedSlopeValues(task: Task, frames: readonly ClaimedFrame[]): PlacedChild[] {
   const placed: PlacedChild[] = []
   for (const claimed of frames) {
-    const days = task.grs[claimed.column]
-    if (days === undefined) continue
-    const named = [leaf('FieldID', String(claimed.fieldId)), leaf('Value', String(days))]
+    const minutes = task.grs[claimed.column]
+    if (minutes === undefined) continue
+    const named = [leaf('FieldID', String(claimed.fieldId)), leaf('Value', String(minutes))]
     placed.push({ element: { name: VALUE, text: '', children: writtenChildren(PATHS.taskValue, named, undefined) } })
   }
   return placed

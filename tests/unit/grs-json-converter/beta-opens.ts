@@ -1,4 +1,4 @@
-// File: beta-opens: opens a converted GRS JSON 1.0.0 document the way the beta GRS opens a file, and lists every refusal.
+// File: beta-opens: opens a converted GRS JSON 2.0.0 document the way the beta GRS opens a file, and lists every refusal.
 
 import { documentFromJson } from '../../../src/adapter/document-codec/json-codec'
 import startupTemplateManifest from '../../../src/framework/single-html-shell/startup-template-manifest.json'

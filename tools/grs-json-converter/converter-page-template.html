@@ -289,7 +289,7 @@ footer { margin-top: 40px; }
   // the file, the table value for a target); any other version shows JCW-15.
   function versionLine(index, value) {
     var version = VERSION_TABLE.versions[index];
-    if (isTargetVersion(version)) return word('JCW-18', { value: value === undefined ? version.value : value });
+    if (isSemverVersion(version)) return word('JCW-18', { value: value === undefined ? version.value : value });
     return word('JCW-15', { label: version.label[lang], key: version.key, value: version.value });
   }
 
@@ -364,7 +364,7 @@ footer { margin-top: 40px; }
     byId('step-save').setAttribute('aria-disabled', String(!ready));
     byId('save').disabled = !ready;
     byId('save-name-line').hidden = !ready;
-    byId('save-name').textContent = ready ? outputNameOf(state.name, VERSION_TABLE.versions[Number(byId('target').value)].name) : '';
+    byId('save-name').textContent = ready ? outputNameOf(state.name, VERSION_TABLE.versions[Number(byId('target').value)].name, VERSION_TABLE) : '';
     renderResult();
   }
 
@@ -430,7 +430,7 @@ footer { margin-top: 40px; }
     var result = convertBetween(VERSION_TABLE, state.doc, state.sourceIndex, target);
     state.result = result;
     showNotes(result.ok ? result.notes : []);
-    if (result.ok) download(outputNameOf(state.name, VERSION_TABLE.versions[target].name), convertedText(result.doc));
+    if (result.ok) download(outputNameOf(state.name, VERSION_TABLE.versions[target].name, VERSION_TABLE), convertedText(result.doc));
     render();
   }
 

@@ -52,12 +52,12 @@ describe(`IV-9 -- ${FR_076_A_T_220_REFUSAL_CARRIES_ITS_ROW}: a fill and a line b
   })
 })
 
-describe('IV-12 -- the slope days longer than the task', () => {
-  it('a slope of more days than the task lasts is told RS-86 and not RS-10', () => {
+describe('IV-12 -- the slopes longer than the task', () => {
+  it('a slope of more time than the task lasts is told RS-86 and not RS-10', () => {
     const document = templateDocument()
     const task = firstTask(document)
     const one = settleLoop(document)
-    one.settle({ row: 'PR-14', key: { holder: 'task', uid: task.uid, column: 'grs.startSlopeCalendarDays' }, text: '9999' })
+    one.settle({ row: 'PR-14', key: { holder: 'task', uid: task.uid, column: 'grs.startSlopeMinutes' }, text: '9999' })
     const told = one.notifications()
     expect(told.length, 'FR-076 (MUST): the refusal is told').toBe(1)
     expect(told[0]?.text).toBe(wordsOf('RS-86').ja)

@@ -3,10 +3,7 @@
 // @component ScreenRenderer, layer Adapter (table T-062)
 // @purity    pure
 
-import {
-  SETTINGS_CONSTANTS,
-  type DocumentSettings,
-} from '../../entity/document-model/document-settings/document-settings'
+import { SETTINGS_CONSTANTS, type DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import {
   COLUMN_SHAPES,
   DATE_COLUMNS,
@@ -237,6 +234,7 @@ const HELD_BY_ON_A_TASK: Readonly<Record<TaskPropertyItemRow, PropertyItem['held
   'PR-47': 'task',
   'PR-51': 'task',
   'PR-52': 'task',
+  'PR-57': 'task',
 }
 
 /** @purity pure */

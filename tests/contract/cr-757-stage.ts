@@ -153,6 +153,10 @@ export interface DocumentSpec {
 
 const taskGroupIdOf = (uid: number): string => `75700000-0000-4000-8000-${String(uid).padStart(12, '0')}`
 
+const MINUTES_A_DAY = 24 * 60
+const minutesOfDays = (days: number | null | undefined): number | null =>
+  days === undefined || days === null ? null : days * MINUTES_A_DAY
+
 const present = (key: string, value: unknown): Loose =>
   value === undefined || value === null || (Array.isArray(value) && value.length === 0) ? {} : { [key]: value }
 
@@ -189,8 +193,8 @@ function taskText(one: TaskSpec, siblingIndex: number): Loose {
     ...present('parentTaskUid', one.parent),
     siblingIndex,
     grs: {
-      ...present('startSlopeCalendarDays', one.startSlopeDays),
-      ...present('finishSlopeCalendarDays', one.finishSlopeDays),
+      ...present('startSlopeMinutes', minutesOfDays(one.startSlopeDays)),
+      ...present('finishSlopeMinutes', minutesOfDays(one.finishSlopeDays)),
       style: styleOf(one.milestone === true),
       taskGroupId: taskGroupIdOf(one.uid),
     },

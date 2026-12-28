@@ -12,6 +12,7 @@ import {
   startColumnDayOf,
   isSearchWordFound,
   minutesPerWorkingDayOf,
+  slopeMinutesPerDayOf,
   sideOfTaskColumn,
   taskByUid,
   statedOrDerivedParentsOf,
@@ -61,6 +62,7 @@ import {
   controlInTime,
   TASK_ITEMS,
   linkedEndControls,
+  widthOf,
 } from './properties-panel'
 
 // Spec: IMPS-21, IMPS-22, IMPS-23, AT-30
@@ -328,6 +330,40 @@ function controlsOfItem(
   })
 }
 
+const SLOPE_COLUMN_OF_ROW: Readonly<Record<string, 'startSlopeMinutes' | 'finishSlopeMinutes'>> = {
+  'PR-14': 'startSlopeMinutes',
+  'PR-57': 'finishSlopeMinutes',
+}
+
+// Spec: PR-14, PR-57, TX-10, TX-13, IMPS-2119, IMPS-2120
+// Why: with the time of day hidden a fraction still shows, or 1d 12h would read as one day.
+/** @purity pure */
+function slopeField(schedule: ScheduleData, task: Task, item: TaskPropertyItem, column: 'startSlopeMinutes' | 'finishSlopeMinutes',
+                    halfWidthCharWidthOfFont: number, language: DisplayLanguage, isTimeOfDayVisible: boolean): PropertyField {
+  const minutes = task.grs[column]
+  const minutesPerDay = slopeMinutesPerDayOf(projectOf(schedule))
+  const isDayCount = !isTimeOfDayVisible && (minutes ?? 0) % minutesPerDay === 0
+  const spelled = isDayCount ? String((minutes ?? 0) / minutesPerDay) : lengthTextOf(minutes ?? 0, minutesPerDay)
+  const text = minutes === undefined ? '' : spelled
+  return {
+    row: item.row,
+    name: itemName(item.row, language),
+    text,
+    isEditable: true,
+    controls: [{
+      key: { holder: 'task', uid: task.uid, column: `grs.${column}` },
+      kind: 'text',
+      text,
+      choices: null,
+      min: null,
+      max: null,
+      widthInFontSizes: widthOf(text, null, halfWidthCharWidthOfFont),
+      hint: PROPERTY_FIELD_WORDS.get('slopeDayHint')?.[language] ?? '',
+    }],
+    ...(isDayCount ? { unit: PROPERTY_FIELD_WORDS.get('daysUnit')?.[language] ?? '' } : {}),
+  }
+}
+
 /** @purity pure */
 function textOfItem(
   schedule: ScheduleData,
@@ -358,13 +394,18 @@ export function taskFields(
   inTime: ReadInstantOnSide | null,
 ): readonly PropertyField[] {
   const isMilestone = task.milestone === true
-  return TASK_ITEMS.filter((item) => isShownFor(item, task)).map((item) => item.columns[0] === PARENT_COLUMN ? parentField(schedule, task, item, language) : ({
-    row: item.row,
-    name: itemName(item.row, language, isMilestone),
-    text: textOfItem(schedule, task, item, language, inTime),
-    isEditable: !READ_ONLY_ROWS.includes(item.row) && item.heldBy !== 'derived',
-    controls: item.heldBy === 'derived'
-      ? linkedEndControls(schedule, task, item.columns[0] ?? '', language, inTime)
-      : controlsOfItem(schedule, task, item, halfWidthCharWidthOfFont, language, inTime),
-  }))
+  return TASK_ITEMS.filter((item) => isShownFor(item, task)).map(/** @purity pure */ (item) => {
+    if (item.columns[0] === PARENT_COLUMN) return parentField(schedule, task, item, language)
+    const slope = SLOPE_COLUMN_OF_ROW[item.row]
+    if (slope !== undefined) return slopeField(schedule, task, item, slope, halfWidthCharWidthOfFont, language, inTime !== null)
+    return {
+      row: item.row,
+      name: itemName(item.row, language, isMilestone),
+      text: textOfItem(schedule, task, item, language, inTime),
+      isEditable: !READ_ONLY_ROWS.includes(item.row) && item.heldBy !== 'derived',
+      controls: item.heldBy === 'derived'
+        ? linkedEndControls(schedule, task, item.columns[0] ?? '', language, inTime)
+        : controlsOfItem(schedule, task, item, halfWidthCharWidthOfFont, language, inTime),
+    }
+  })
 }

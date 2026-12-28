@@ -54,6 +54,7 @@ export type {
   WeekDay,
   WorkingTime,
 } from './schedule-entities'
+export { slopeMinutesPerDayOf, slopeRoomMinutesOf } from './slope-length'
 export { progressStatus, progressPointDayOf } from './progress-status'
 export type { ProgressStatus } from './progress-status'
 export {

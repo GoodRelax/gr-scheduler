@@ -63,7 +63,7 @@ function withSlope(source: Document, startSlopeDays: number): Document {
   const draft = JSON.parse(jsonFromDocument(source)) as { scheduleData: { tasks: { grs: Record<string, unknown> }[] } }
   const first = draft.scheduleData.tasks[0]
   if (first === undefined) throw new Error('premise: no task')
-  first.grs['startSlopeCalendarDays'] = startSlopeDays
+  first.grs['startSlopeMinutes'] = startSlopeDays * 24 * 60
   const read = documentFromJson(JSON.stringify(draft))
   if (!read.ok) throw new Error(`premise: ${JSON.stringify(read.faults)}`)
   return read.document
@@ -173,19 +173,19 @@ describe('T-233 RS-15 / EX-6 -- exporting MSPDI tells slope-day frames that coul
     expect(toldRs15(built.last()), 'EX-6: no free frame, yet RS-15 was not raised').toHaveLength(1)
     expect(text, 'EX-6: the import source frame was overwritten').toContain('theirOne')
     expect(text, 'EX-6: the import source frame was overwritten').toContain('theirTwo')
-    expect(text, 'EX-6: no free frame, yet the slope was written under its own name').not.toContain('startSlopeCalendarDays')
+    expect(text, 'EX-6: no free frame, yet the slope was written under its own name').not.toContain('startSlopeMinutes')
   })
 
   it('the preferred frame held by the import source: the slope moves to the free frame and RS-15 is raised', async () => {
     const { built, text } = await exportMspdi(withSlope(importedWith(FRAME_ONE), 2))
     expect(toldRs15(built.last()), 'EX-6: a moved frame was not told').toHaveLength(1)
     expect(text, 'EX-6: the import source frame was overwritten').toContain('theirOne')
-    expect(text, 'EX-6: the slope did not move to the free frame').toContain('startSlopeCalendarDays')
+    expect(text, 'EX-6: the slope did not move to the free frame').toContain('startSlopeMinutes')
   })
 
   it('no frame is taken: the slope is written where it is preferred and RS-15 is not raised', async () => {
     const { built, text } = await exportMspdi(withSlope(importedWith(''), 2))
-    expect(text, 'premise: the slope was written').toContain('startSlopeCalendarDays')
+    expect(text, 'premise: the slope was written').toContain('startSlopeMinutes')
     expect(toldRs15(built.last()), 'EX-6: a clean export told RS-15').toEqual([])
   })
 

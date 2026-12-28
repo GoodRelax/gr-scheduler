@@ -86,6 +86,9 @@ const VERSION_FINGERPRINTS: readonly { readonly version: string; readonly finger
   // Why: DFC-4099 narrows closeWindow (AM-33) to the one value 'delayDiagnosisReportWindow'; a narrower value range is a
   // major change (10-versions.md section 1), and a written pair is never edited, so the version goes to 3.0.0.
   { version: '3.0.0', fingerprint: '4f3b04f346c5adc7c988a47b823456389b00f50693638edde604c1b8e9a26308' },
+  // Why: CR-943 renames the two slope values of a task to clock minutes, a major change; they are command values,
+  // not a listed call shape, so the print stays.
+  { version: '4.0.0', fingerprint: '4f3b04f346c5adc7c988a47b823456389b00f50693638edde604c1b8e9a26308' },
 ]
 
 const NEWEST = VERSION_FINGERPRINTS[VERSION_FINGERPRINTS.length - 1]!

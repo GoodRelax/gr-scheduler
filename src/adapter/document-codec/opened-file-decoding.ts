@@ -24,6 +24,7 @@ export interface DecodedIntake {
   readonly recountedCount: number
   readonly duplicateLeaves: number
   readonly droppedHyperlinks: number
+  readonly shortenedSlopeTasks: number
   readonly removedLeaderLines: number
   readonly unlistedNoticeCount: number
   readonly isNewerFormat: boolean
@@ -59,6 +60,7 @@ function decodedJsonIntake(read: Extract<ReturnType<typeof documentFromJson>, { 
     recountedCount: read.recountedCount,
     duplicateLeaves: 0,
     droppedHyperlinks: 0,
+    shortenedSlopeTasks: 0,
     unlistedNoticeCount: 0,
     isNewerFormat: read.formatVersion === 'newerThanKnown',
     exceptionDaysWithUnreadTimes: [],
@@ -93,6 +95,7 @@ export function decodedDocument(
   return {
     document: { ...read.document, scheduleData: dropped.scheduleData },
     droppedHyperlinks: dropped.droppedHyperlinks,
+    shortenedSlopeTasks: read.shortenedSlopeTasks,
     removedLeaderLines: 0,
     clampedCount: 0,
     recountedCount: 0,

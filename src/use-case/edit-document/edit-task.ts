@@ -281,7 +281,7 @@ function editTaskFields(
   const faults = [
     ...planDateRefusals('CM-105', next.start, next.finish, task),
     ...deadlineRefusals(next, task),
-    ...slopeRefusals('CM-105', next),
+    ...slopeRefusals('CM-105', next, within),
     ...parentRefusals(document, next, written.setPointers),
     ...hyperlinkRefusals('CM-105', next.hyperlinkAddress),
   ]

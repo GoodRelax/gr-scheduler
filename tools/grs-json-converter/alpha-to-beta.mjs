@@ -46,7 +46,7 @@ class Refusal extends Error {
  *   (JCV-2), the grsJsonVersion of the one x-grsChanges row in the UTC instant form of the generated
  *   docs/spec/_source/grs-document.schema.json. The module holds no copy of it: build_converter_page.py copies it
  *   into grs-json-versions.json, and the test reads the same file. Step JCS-2 (early-beta-to-semver.mjs) then
- *   writes GRS JSON 1.0.0 from the result.
+ *   writes GRS JSON 1.0.0 from the result, and step JCS-3 (semver-1-to-2.mjs) GRS JSON 2.0.0.
  * @returns {Converted | Refused}
  */
 export function convertAlphaToBeta(alpha, betaSchemaVersionUtc) {
@@ -150,7 +150,7 @@ function text(value, maxLength, where, notes) {
   if (typeof value !== 'string' || value === '') return undefined
   const characters = [...value]
   if (characters.length <= maxLength) return value
-  notes.add(`${where} had ${characters.length} characters, more than GRS JSON 1.0.0 allows, and was cut to the first ${maxLength}; the full text was: ${value}`)
+  notes.add(`${where} had ${characters.length} characters, more than GRS JSON 2.0.0 allows, and was cut to the first ${maxLength}; the full text was: ${value}`)
   return characters.slice(0, maxLength).join('')
 }
 
@@ -238,7 +238,7 @@ function dateTime(value, where, side = 'start', finishTime = DEFAULT_FINISH_TIME
   if (value === null || value === undefined) return undefined
   const read = alphaDateTimeOf(value)
   if (read !== null) return sideTextOf(read, side, finishTime)
-  throw new Refusal('unconvertibleValue', `${where} holds the date-time ${JSON.stringify(value)}, which the GRS JSON 1.0.0 shape cannot hold (the GRS JSON 1.0.0 shape needs YYYY-MM-DDTHH:MM:SS with a four-digit year).`)
+  throw new Refusal('unconvertibleValue', `${where} holds the date-time ${JSON.stringify(value)}, which the GRS JSON 2.0.0 shape cannot hold (the GRS JSON 2.0.0 shape needs YYYY-MM-DDTHH:MM:SS with a four-digit year).`)
 }
 
 /**
@@ -283,7 +283,7 @@ function settingDateTime(value, where, notes) {
 function timeOfDay(value, where) {
   if (value === null || value === undefined) return undefined
   if (typeof value === 'string' && TIME.test(value)) return value.slice(0, 8)
-  throw new Refusal('unconvertibleValue', `${where} holds the time ${JSON.stringify(value)}, which the GRS JSON 1.0.0 shape cannot hold (the GRS JSON 1.0.0 shape needs HH:MM:SS).`)
+  throw new Refusal('unconvertibleValue', `${where} holds the time ${JSON.stringify(value)}, which the GRS JSON 2.0.0 shape cannot hold (the GRS JSON 2.0.0 shape needs HH:MM:SS).`)
 }
 
 /**
@@ -300,7 +300,7 @@ function utcInstant(value, where) {
       if (/^\d{4}-/.test(iso)) return `${iso.slice(0, 19)}Z`
     }
   }
-  throw new Refusal('unconvertibleValue', `${where} holds the UTC time ${JSON.stringify(value)}, which the GRS JSON 1.0.0 shape cannot hold.`)
+  throw new Refusal('unconvertibleValue', `${where} holds the UTC time ${JSON.stringify(value)}, which the GRS JSON 2.0.0 shape cannot hold.`)
 }
 
 /** @param {string} day YYYY-MM-DD @param {number} delta @returns {string} */
@@ -904,7 +904,7 @@ function mendTaskGroupTree(schedule, notes) {
     const ancestors = ancestorsOf(group)
     if (ancestors.length < MAX_TASK_GROUP_DEPTH) continue
     const keeper = /** @type {Obj} */ (ancestors[ancestors.length - (MAX_TASK_GROUP_DEPTH - 1)])
-    notes.add(`A task group was nested deeper than the ${MAX_TASK_GROUP_DEPTH} levels GRS JSON 1.0.0 allows; the task group moved up to level ${MAX_TASK_GROUP_DEPTH}, under the task group's ancestor at level ${MAX_TASK_GROUP_DEPTH}`, `${group.id} -> under ${keeper.id}`)
+    notes.add(`A task group was nested deeper than the ${MAX_TASK_GROUP_DEPTH} levels GRS JSON 2.0.0 allows; the task group moved up to level ${MAX_TASK_GROUP_DEPTH}, under the task group's ancestor at level ${MAX_TASK_GROUP_DEPTH}`, `${group.id} -> under ${keeper.id}`)
     group.parentId = keeper.id
   }
 }
@@ -936,7 +936,7 @@ function mendTaskGroupMembers(schedule, notes) {
   if (arrayOf(schedule.taskGroups).filter(isObject).length === 0) {
     const id = uuidDerivedFrom(`grs-alpha-to-beta task group for tasks without one\n${JSON.stringify(tasks.map((/** @type {Obj} */ task) => task.uid))}`)
     schedule.taskGroups = [{ id, parentId: null, name: null, derivedFromTaskUid: null, order: 0, treeState: 'auto', editPermission: null, color: null, minHeightPx: null }]
-    notes.add(`The document had no task group (so the alpha GRS drew no task), which GRS JSON 1.0.0 needs at least one of; one task group without a name is written, and holds every task, ${id}`)
+    notes.add(`The document had no task group (so the alpha GRS drew no task), which GRS JSON 2.0.0 needs at least one of; one task group without a name is written, and holds every task, ${id}`)
   }
   const groups = arrayOf(schedule.taskGroups).filter(isObject)
   const ids = new Set(groups.map((group) => idKey(group.id)))
@@ -1168,7 +1168,7 @@ function convertTaskGroups(schedule, settings, notes) {
   if (rootState === 'collapsed') notes.add('Level 0 was collapsed: every top-level task group is written with showMode hiddenUntilZoomIn, so the first picture again shows no task group')
   for (const group of alphaGroups) handDown(/** @type {string} */ (uuid(group.id, 'id')), group.treeState)
   for (const group of alphaGroups) {
-    if (group.treeState === 'temporarilyExpanded') notes.add('A temporarily expanded task group is written as a group whose children have showMode shown; GRS JSON 1.0.0 has no temporary value', group.id)
+    if (group.treeState === 'temporarilyExpanded') notes.add('A temporarily expanded task group is written as a group whose children have showMode shown; GRS JSON 2.0.0 has no temporary value', group.id)
   }
 
   const taskNames = new Map(arrayOf(schedule.tasks).map((task) => [task.uid, task.name]))
@@ -1208,7 +1208,7 @@ function convertTaskGroup(group, id, parentId, siblingIndex, handed, taskNames, 
     const derived = text(taskNames.get(group.derivedFromTaskUid), 512, `The name of task group ${id} (the name of task ${group.derivedFromTaskUid})`, notes)
     if (derived !== undefined) {
       name = derived
-      notes.add('A task group without a stored name is written with the task name that alpha showed for the task group; GRS JSON 1.0.0 does not follow later changes of the task name', id)
+      notes.add('A task group without a stored name is written with the task name that alpha showed for the task group; GRS JSON 2.0.0 does not follow later changes of the task name', id)
     }
   }
   put(out, 'name', name)
@@ -1217,7 +1217,7 @@ function convertTaskGroup(group, id, parentId, siblingIndex, handed, taskNames, 
   out.siblingIndex = siblingIndex
   let color = colorOf(group.color, notes, `task group ${id}`)
   if (color !== 'transparent' && color.name === 'black') {
-    notes.add('A task group band cannot be black in GRS JSON 1.0.0; the theme color is written', id)
+    notes.add('A task group band cannot be black in GRS JSON 2.0.0; the theme color is written', id)
     color = { type: 'theme' }
   }
   if (color !== 'transparent') out.style = { color }
@@ -1480,7 +1480,7 @@ function convertTasks(schedule, groups, sessionIdOf, notes) {
       continue
     }
     if (memberOf.has(member.taskUid)) {
-      notes.add('A second task group member row for one task was dropped; GRS JSON 1.0.0 puts each task in exactly one task group', member.taskUid)
+      notes.add('A second task group member row for one task was dropped; GRS JSON 2.0.0 puts each task in exactly one task group', member.taskUid)
       continue
     }
     const groupId = /** @type {string} */ (uuid(member.taskGroupId, `The task group of task ${member.taskUid}`))
@@ -1589,10 +1589,10 @@ function plannedDatesOf(tasks, project, notes) {
     }
   }
   if (copied.length > 0) {
-    notes.add(`${copied.length} task(s) had only one of the planned start and finish, which GRS JSON 1.0.0 needs both of; the missing end was set to the other end, so the task is drawn with zero length (a milestone at the date of the end that the task had). Uids: ${copied.join(', ')}`)
+    notes.add(`${copied.length} task(s) had only one of the planned start and finish, which GRS JSON 2.0.0 needs both of; the missing end was set to the other end, so the task is drawn with zero length (a milestone at the date of the end that the task had). Uids: ${copied.join(', ')}`)
   }
   if (placed.length > 0 && fallback !== undefined) {
-    notes.add(`${placed.length} task(s) had no planned start or finish (alpha drew no plan bar for the tasks), which GRS JSON 1.0.0 needs; both were set to ${fallback.source} ${fallback.value}, so the task is drawn there with zero length. Uids: ${placed.join(', ')}`)
+    notes.add(`${placed.length} task(s) had no planned start or finish (alpha drew no plan bar for the tasks), which GRS JSON 2.0.0 needs; both were set to ${fallback.source} ${fallback.value}, so the task is drawn there with zero length. Uids: ${placed.join(', ')}`)
   }
   return out
 }
@@ -1606,7 +1606,7 @@ function planFallbackOf(ends, project, uid) {
   if (startDate !== undefined) return { value: startDate, source: 'the project start date' }
   const dated = ends.flatMap(({ start, finish }) => [start, finish]).filter((one) => one !== undefined).sort()
   if (dated.length > 0) return { value: /** @type {string} */ (dated[0]), source: 'the earliest planned date of any task' }
-  throw new Refusal('unconvertibleValue', `Task ${uid} has no planned start or finish, and the document has no date to put in place of the missing dates (no project start date and no task with a planned date); the GRS JSON 1.0.0 shape needs both. Give the task dates or the project a start date in the alpha GRS and convert again.`)
+  throw new Refusal('unconvertibleValue', `Task ${uid} has no planned start or finish, and the document has no date to put in place of the missing dates (no project start date and no task with a planned date); the GRS JSON 2.0.0 shape needs both. Give the task dates or the project a start date in the alpha GRS and convert again.`)
 }
 
 /**
@@ -1615,23 +1615,6 @@ function planFallbackOf(ends, project, uid) {
  *   plan: { start: string, finish: string }, sessionIdOf: (sourceProjectId: unknown) => string, finishTime: string,
  * }} TaskJoin
  */
-
-/**
- * IV-12: the two slopes may not be longer, together, than the plan in calendar days. The alpha GRS opened such
- * slopes, and a task whose plan the converter fills (F2) may hold slopes longer than the filled plan. They are cut as the alpha GRS drew a rectangle (clampedFade in
- * schedule-layout.ts): the start slope first, the finish slope gets what is left (DFC-4029).
- * @param {Obj} grs @param {{ start: string, finish: string }} plan @param {number} uid @param {Notes} notes
- */
-function fitSlopesInPlan(grs, plan, uid, notes) {
-  const fadeIn = grs.startSlopeCalendarDays ?? 0
-  const fadeOut = grs.finishSlopeCalendarDays ?? 0
-  const span = Math.round((Date.parse(`${plan.finish.slice(0, 10)}T00:00:00Z`) - Date.parse(`${plan.start.slice(0, 10)}T00:00:00Z`)) / 86400000)
-  if (fadeIn + fadeOut <= span) return
-  const keptIn = Math.min(fadeIn, Math.max(span, 0))
-  if (grs.startSlopeCalendarDays !== undefined) grs.startSlopeCalendarDays = keptIn
-  if (grs.finishSlopeCalendarDays !== undefined) grs.finishSlopeCalendarDays = Math.min(fadeOut, Math.max(span, 0) - keptIn)
-  notes.add('The start and finish slopes of a task were longer, together, than the plan of the task in calendar days, and were cut to fit the plan, as the alpha GRS drew the slopes: the start slope first', uid)
-}
 
 const RUNNING_HYPERLINK_SCHEMES = ['javascript:', 'vbscript:', 'data:']
 const SHOWN_ADDRESS_LENGTH = 80
@@ -1662,7 +1645,7 @@ function isRunningHyperlinkAddress(address) {
 function convertTask(task, joined, notes) {
   const where = `task ${task.uid}`
   if (joined.groupId === undefined) {
-    throw new Refusal('invalidAlphaDocument', `Task ${task.uid} is in no task group; the GRS JSON 1.0.0 shape needs one for every task.`)
+    throw new Refusal('invalidAlphaDocument', `Task ${task.uid} is in no task group; the GRS JSON 2.0.0 shape needs one for every task.`)
   }
   const carry = isObject(task.carry) ? task.carry : {}
   const isRunning = typeof carry.HyperlinkAddress === 'string' && isRunningHyperlinkAddress(carry.HyperlinkAddress)
@@ -1700,7 +1683,6 @@ function convertTask(task, joined, notes) {
   const grs = {}
   if (isInteger(task.fadeInDays) && task.fadeInDays >= 0) grs.startSlopeCalendarDays = task.fadeInDays
   if (isInteger(task.fadeOutDays) && task.fadeOutDays >= 0) grs.finishSlopeCalendarDays = task.fadeOutDays
-  fitSlopesInPlan(grs, joined.plan, task.uid, notes)
   grs.style = convertTaskStyle(task, joined.visual, notes)
   grs.taskGroupId = joined.groupId
   put(grs, 'importOrigin', convertOrigin(joined.origin, task.uid, joined.sessionIdOf, notes))
@@ -1756,7 +1738,7 @@ function convertLink(link, taskUid, notes) {
   if (isInteger(link.lagFormat) && LAG_FORMATS.has(link.lagFormat)) out.lagFormat = link.lagFormat
   else if (link.lagFormat !== null && link.lagFormat !== undefined) {
     extra.LagFormat = String(link.lagFormat)
-    notes.add('A lag format code that GRS JSON 1.0.0 does not list is kept in the link grs.passthrough.LagFormat', taskUid)
+    notes.add('A lag format code that GRS JSON 2.0.0 does not list is kept in the link grs.passthrough.LagFormat', taskUid)
   }
   put(out, 'grs', grsOf(passthroughOf(link, notes, `a dependency of task ${taskUid}`, extra)))
   return { link: out }
@@ -1768,7 +1750,7 @@ function convertTaskStyle(task, visual, notes) {
   const style = {}
   if (task.milestone === true) {
     if (visual.shapeKind !== null && visual.shapeKind !== undefined && visual.shapeKind !== 'milestone') {
-      notes.add('A milestone drawn with a bar shape keeps only the milestone shape (GRS JSON 1.0.0 draws a milestone with milestoneShape)', task.uid)
+      notes.add('A milestone drawn with a bar shape keeps only the milestone shape (GRS JSON 2.0.0 draws a milestone with milestoneShape)', task.uid)
     }
     const glyph = typeof visual.milestoneGlyph === 'string' ? visual.milestoneGlyph : 'diamond'
     style.milestoneShape = GLYPHS[glyph] ?? glyph
@@ -1786,7 +1768,7 @@ function convertTaskStyle(task, visual, notes) {
   if (style.fill === undefined && style.stroke === undefined) {
     // IV-9: the beta draws no task with neither fill nor line; the alpha GRS opened and drew it unseen (DFC-4029).
     style.stroke = { color: { type: 'theme' }, opacityPercent: 100, widthPx: 1 }
-    notes.add('A task drawn with a transparent fill and a transparent outline (unseen in the alpha GRS) gets the theme outline, since GRS JSON 1.0.0 draws no task with neither', task.uid)
+    notes.add('A task drawn with a transparent fill and a transparent outline (unseen in the alpha GRS) gets the theme outline, since GRS JSON 2.0.0 draws no task with neither', task.uid)
   }
   return style
 }
@@ -1817,7 +1799,7 @@ function convertOrigin(origin, taskUid, sessionIdOf, notes) {
   let lastSeen = origin.lastSeenImportSequence
   if (!isInteger(lastSeen) || lastSeen < 1) {
     lastSeen = 1
-    notes.add('A task import origin with a last seen import below 1 is written with 1, the lowest value GRS JSON 1.0.0 holds; with an MSPDI import count of 2 or more the origin still reads as left out of the latest import', taskUid)
+    notes.add('A task import origin with a last seen import below 1 is written with 1, the lowest value GRS JSON 2.0.0 holds; with an MSPDI import count of 2 or more the origin still reads as left out of the latest import', taskUid)
   }
   out.mspdiImportCountWhenLastIncluded = lastSeen
   return out
@@ -1892,7 +1874,7 @@ function convertHighlightBoxes(rows, groups, notes) {
     if (style.fill.opacityPercent === 0 && style.stroke === undefined) {
       // IV-9: the beta draws no highlight box with neither a seen fill nor a frame; the alpha GRS drew it unseen (DFC-4029).
       style.stroke = { color: { type: 'theme' }, opacityPercent: 100, widthPx: boxStrokeWidth(row.strokeWidthPx) }
-      notes.add('A highlight box with a transparent fill and a transparent frame (unseen in the alpha GRS) gets the theme frame, since GRS JSON 1.0.0 draws no box with neither', id)
+      notes.add('A highlight box with a transparent fill and a transparent frame (unseen in the alpha GRS) gets the theme frame, since GRS JSON 2.0.0 draws no box with neither', id)
     }
     // R6: alpha drew from the day of the earlier end through the whole day of the later end (highlight-box.ts).
     const [firstDay, lastDay] = [dayPartOf(start), dayPartOf(finish)].sort()
@@ -1922,7 +1904,7 @@ function convertCommentBoxes(rows, groups, targets, notes) {
     const target = leaderTargetOf(row, id, groups, targets, notes)
     if (target === undefined) continue
     if (row.leaderShapeKind !== null && row.leaderShapeKind !== undefined) {
-      notes.add('The comment box leader shape kind is gone from GRS JSON 1.0.0 and was dropped', id)
+      notes.add('The comment box leader shape kind is gone from GRS JSON 2.0.0 and was dropped', id)
     }
     /** @type {Obj} */
     const box = { id }
@@ -1958,10 +1940,10 @@ function leaderTargetOf(row, id, groups, targets, notes) {
   if (hasTask || highlightBoxId !== undefined) {
     const snapped = snapTargetOf(row, id, highlightBoxId, targets, notes)
     if (snapped !== undefined) {
-      notes.add('A snapped comment box loses the alpha fallback point (anchorDate and anchorTaskGroupId); GRS JSON 1.0.0 keeps only the snap target', id)
+      notes.add('A snapped comment box loses the alpha fallback point (anchorDate and anchorTaskGroupId); GRS JSON 2.0.0 keeps only the snap target', id)
       return snapped
     }
-    notes.add('A comment box snapped to a task or a highlight box that the GRS JSON 1.0.0 document does not hold is written at the alpha fallback point (anchorDate and anchorTaskGroupId), as alpha does when the target is deleted', id)
+    notes.add('A comment box snapped to a task or a highlight box that the GRS JSON 2.0.0 document does not hold is written at the alpha fallback point (anchorDate and anchorTaskGroupId), as alpha does when the target is deleted', id)
   }
   return freePointOf(row, id, groups, notes)
 }
@@ -2077,10 +2059,10 @@ function convertSettings(settings, schedule, scheduleData, groups, notes) {
   out.tableWindows = tableWindowsOf(settings.tableViews, scheduleData, notes)
 
   if (typeof settings.rulerFontSizePx === 'number' && settings.rulerFontSizePx !== 21) {
-    notes.add(`The time ruler font size ${settings.rulerFontSizePx} px was dropped; GRS JSON 1.0.0 derives the font size from the font size preset`)
+    notes.add(`The time ruler font size ${settings.rulerFontSizePx} px was dropped; GRS JSON 2.0.0 derives the font size from the font size preset`)
   }
   if (typeof settings.rulerHeightPx === 'number' && settings.rulerHeightPx !== 69) {
-    notes.add(`The time ruler height ${settings.rulerHeightPx} px was dropped; GRS JSON 1.0.0 derives the height from the font size preset`)
+    notes.add(`The time ruler height ${settings.rulerHeightPx} px was dropped; GRS JSON 2.0.0 derives the height from the font size preset`)
   }
   if (displayScale !== 100 && (arrayOf(schedule.commentBoxes).length > 0 || arrayOf(schedule.highlightBoxes).length > 0)) {
     notes.add('Comment box and highlight box sizes now follow the display scale (JDG-3291); at a display scale other than 100 GRS draws the boxes larger or smaller than in alpha')
@@ -2121,7 +2103,7 @@ function pinnedOf(ids, groups, notes) {
     }
     out.push(lower)
   }
-  if (out.length > 5) notes.add(`${out.length} task groups were pinned; GRS JSON 1.0.0 pins at most 5 and keeps the first 5`)
+  if (out.length > 5) notes.add(`${out.length} task groups were pinned; GRS JSON 2.0.0 pins at most 5 and keeps the first 5`)
   return out.slice(0, 5)
 }
 
@@ -2187,7 +2169,7 @@ function tableWindowsOf(views, scheduleData, notes) {
   /** @param {unknown} uids @param {Set<unknown>} known @param {string} what */
   const kept = (uids, known, what) => arrayOf(uids).filter((uid) => {
     if (known.has(uid)) return true
-    notes.add(`A checked ${what} uid that names no ${what} of the GRS JSON 1.0.0 document was dropped`, String(uid))
+    notes.add(`A checked ${what} uid that names no ${what} of the GRS JSON 2.0.0 document was dropped`, String(uid))
     return false
   })
   /** @param {Obj} view @param {string} window */
@@ -2227,7 +2209,7 @@ function columnFiltersOf(filters, window, notes) {
   for (const filter of arrayOf(filters)) {
     const column = COLUMNS[window][filter.column]
     if (column === undefined) {
-      notes.add(`A column filter on ${filter.column}, which the GRS JSON 1.0.0 ${window} has no column for, was dropped`)
+      notes.add(`A column filter on ${filter.column}, which the GRS JSON 2.0.0 ${window} has no column for, was dropped`)
       continue
     }
     if (used.has(column)) {
@@ -2251,7 +2233,7 @@ function columnFiltersOf(filters, window, notes) {
     const statusKeys = STATUS_KEYS[column]
     if (statusKeys !== undefined) {
       const known = hidden.filter((value) => statusKeys.includes(value))
-      if (known.length !== hidden.length) notes.add(`Hidden values of the ${column} filter that are screen words, not GRS JSON 1.0.0 status keys, were dropped; set the ${column} filter again in GRS`, window)
+      if (known.length !== hidden.length) notes.add(`Hidden values of the ${column} filter that are screen words, not GRS JSON 2.0.0 status keys, were dropped; set the ${column} filter again in GRS`, window)
       hidden = known
     }
     if (hidden.length === 0 && !isBlankHidden) continue
@@ -2270,7 +2252,7 @@ function columnSortOf(sort, window, notes) {
   if (!isObject(sort)) return undefined
   const column = COLUMNS[window][sort.column]
   if (column === undefined) {
-    notes.add(`A sort on ${sort.column}, which the GRS JSON 1.0.0 ${window} has no column for, was dropped`)
+    notes.add(`A sort on ${sort.column}, which the GRS JSON 2.0.0 ${window} has no column for, was dropped`)
     return undefined
   }
   return { column, direction: sort.direction === 'descending' ? 'descending' : 'ascending' }

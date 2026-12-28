@@ -303,7 +303,7 @@ describe('a command date-time and day take what the conversion reads and refuse 
 })
 
 describe('the published input refuses a command whose shape is off (schema level; the runtime refusal is DFC-2856)', () => {
-  const startSlope = { type: 'editTask', taskUid: 12, set: { grs: { startSlopeCalendarDays: 3 } } }
+  const startSlope = { type: 'editTask', taskUid: 12, set: { grs: { startSlopeMinutes: 3 } } }
 
   it('a well-formed bundle is accepted, by the tool input and by the commands resource', () => {
     expect(acceptsRequest({ expectedStamp: STAMP, commands: [startSlope] }), JSON.stringify(acceptsRequest.errors)).toBe(true)
@@ -316,9 +316,9 @@ describe('the published input refuses a command whose shape is off (schema level
   })
 
   it.each([
-    ['startSlopeCalendarDays given as a string', { ...startSlope, set: { grs: { startSlopeCalendarDays: '3' } } }],
-    ['a misspelt field', { type: 'editTask', taskUid: 12, set: { grs: { startSlopeCalendarDay: 3 } } }],
-    ['a field left out', { type: 'editTask', set: { grs: { startSlopeCalendarDays: 3 } } }],
+    ['startSlopeMinutes given as a string', { ...startSlope, set: { grs: { startSlopeMinutes: '3' } } }],
+    ['a misspelt field', { type: 'editTask', taskUid: 12, set: { grs: { startSlopeMinute: 3 } } }],
+    ['a field left out', { type: 'editTask', set: { grs: { startSlopeMinutes: 3 } } }],
     ['an extra field', { ...startSlope, days: 3 }],
     ['a type table T-108 does not hold', { type: 'setTaskFadeDays', uid: 12, fadeInDays: 3 }],
     ['both lag shapes at once', { type: 'setDependencyLag', predecessorUid: 1, successorUid: 2, lag: { type: 'workingDays', workingDays: 1, minutes: 60, displayUnit: 'hour' } }],

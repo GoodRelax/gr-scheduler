@@ -4750,6 +4750,17 @@
    }
   },
   {
+   "specTableRowId": "RS-116",
+   "text": {
+    "ja": "タスクの期間より長いスロープがあったので、{count} 件のタスクのスロープを期間に収まるように短くしました",
+    "en": "GRS shortened the slopes of {count} tasks, because the slopes were longer than the time from the start to the finish of the tasks."
+   },
+   "nextStep": {
+    "ja": "開始スロープと終了スロープの長さを、プロパティパネルで確かめてください",
+    "en": "Check the Start Slope and the Finish Slope of the tasks in the Properties Panel."
+   }
+  },
+  {
    "specTableRowId": "RS-108",
    "text": {
     "ja": "XML に書けない文字や項目を {count} か所で除いて、MSPDI のファイルに書き出しました",
@@ -6001,24 +6012,17 @@
    }
   },
   {
-   "part": "slopeDaysUnit",
+   "part": "slopeDayHint",
    "text": {
-    "ja": "日",
-    "en": "d"
+    "ja": "1 日は 24 時間です",
+    "en": "1 day is 24 hours."
    }
   },
   {
-   "part": "slopeHoursUnit",
+   "part": "slopeLimit",
    "text": {
-    "ja": "時間",
-    "en": "h"
-   }
-  },
-  {
-   "part": "slopeMinutesUnit",
-   "text": {
-    "ja": "分",
-    "en": "min"
+    "ja": "このタスクの期間に入るスロープは、開始と終了を合わせて {limit} までです",
+    "en": "The start slope plus the finish slope can be up to {limit} for the time from the task's start to the task's finish."
    }
   },
   {
