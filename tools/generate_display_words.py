@@ -442,7 +442,7 @@ READ_ONLY_SETTINGS_PARTS = ('heading', 'groupShowHide', 'groupLabels',
                             'notSet', 'notSetFromTop', 'viewLeftEdge',
                             'viewTopEdge', 'groupFromTop', 'percent', 'pixels',
                             'itemCount', 'columnCount',
-                            'columnCountOne', 'none', 'defaultOrder',
+                            'columnCountOne', 'defaultOrder',
                             'sortAscending', 'sortDescending')
 
 # CR-754 (FR-038, FR-006): a `|` inside a word marks where an item name may

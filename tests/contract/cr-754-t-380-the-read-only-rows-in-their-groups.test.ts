@@ -215,10 +215,9 @@ function expectedValue(key: string, settings: Loose, language: DisplayLanguage):
   if (leaf === 'taskPlacementDirection') return word(value === 'topToBottom' ? 'stackDown' : 'stackUp', language)
   if (leaf === 'columnFilters') {
     const count = ((value ?? []) as readonly unknown[]).length
-    if (count === 0) return word('none', language)
     return word(count === 1 ? 'columnCountOne' : 'columnCount', language, { n: String(count) })
   }
-  if (Array.isArray(value)) return value.length === 0 ? word('none', language) : word('itemCount', language, { n: String(value.length) })
+  if (Array.isArray(value)) return word('itemCount', language, { n: String(value.length) })
   if (leaf === 'columnSort') {
     if (value === undefined) return word('defaultOrder', language)
     const sort = value as { readonly column: string; readonly direction: string }
@@ -226,7 +225,7 @@ function expectedValue(key: string, settings: Loose, language: DisplayLanguage):
     return word(sort.direction === 'descending' ? 'sortDescending' : 'sortAscending', language, { column })
   }
   // Spec: RN-3
-  if (value === undefined && /(?:Ids|Uids)$/.test(leaf)) return word('none', language)
+  if (value === undefined && /(?:Ids|Uids)$/.test(leaf)) return word('itemCount', language, { n: '0' })
   throw new Error(`T-380 states no value form for ${key}`)
 }
 
