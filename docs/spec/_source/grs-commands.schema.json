@@ -1939,7 +1939,7 @@
   },
   "copyPlanToBaselineTasks": {
    "type": "object",
-   "description": "Copies the current plan of tasks (`name`, `start`, `finish` and `milestone`) into `scheduleData.baselineTasks`, the earlier plan that GRS draws as Baseline Outlines.\nWhen `taskUids` is absent or empty, GRS copies every task and replaces all rows of `baselineTasks`. When `taskUids` names tasks, GRS writes only the rows of the named tasks and keeps the other rows.\nWhen a uid in `taskUids` names no task, GRS refuses the command.\n`copyPlanToBaselineTasks` changes no task and does not show or hide the Baseline Outlines. To show the Baseline Outlines, set `/scheduleCanvasElements/isBaselineOutlineVisible` to true with `editDocumentSettings`.",
+   "description": "Copies `uid`, `name`, `start`, `finish` and `milestone` of tasks into `scheduleData.baselineTasks`, the earlier plan that GRS draws as Baseline Outlines.\nGRS copies the plan after applying the earlier commands of the same batch. To keep the plan from before an edit of tasks, put `copyPlanToBaselineTasks` before the commands that edit the tasks. `shiftScheduleByMinutes` and `shiftScheduleToStartDay` also move `baselineTasks`, so a copy does not keep the dates from before a shift.\nWhen `taskUids` is absent, GRS copies every task and replaces all rows of `baselineTasks`. When `taskUids` names tasks, GRS writes only the rows of the named tasks and keeps the other rows.\nWhen `taskUids` is empty or a uid in `taskUids` names no task, GRS refuses the command.\n`copyPlanToBaselineTasks` changes no task and leaves `/scheduleCanvasElements/isBaselineOutlineVisible` unchanged. To show the Baseline Outlines, set `/scheduleCanvasElements/isBaselineOutlineVisible` to true with `editDocumentSettings`.",
    "properties": {
     "type": {
      "const": "copyPlanToBaselineTasks"
@@ -4892,7 +4892,7 @@
   },
   "createChangeLogEntry": {
    "type": "object",
-   "description": "Adds one entry at the end of `changeLogEntries`, the Change Log of the document.\n`changeDescription` says what changed, `affectedArea` names the part of the document that the change affected, and `reason` says why the change was made.\nGRS fills in `changedAt` with the time of the write and `changedBy` with the editor that sends the command.\nSend `createChangeLogEntry` in the same batch as the commands that make the change, so that one undo takes back both.",
+   "description": "Adds one entry at the end of `changeLogEntries`, the Change Log of the document.\n`changeDescription` says what changed, `affectedArea` names the part of the document that the change affected, `reason` gives the reason for the change, and `remarks` holds anything else about the change.\nGRS fills in `changedAt` with the time of the write and `changedBy` with the editor that sends the command.\nSend `createChangeLogEntry` in the same batch as the commands that change the schedule, so that one undo reverses the schedule change and removes the new entry.",
    "properties": {
     "type": {
      "const": "createChangeLogEntry"

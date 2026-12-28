@@ -627,7 +627,7 @@ UC-013 で文書に残す「変更の理由」も、どのバージョンに対�
 
 | 行 ID | 何についてか | 実装仕様 | traces |
 | --- | --- | --- | --- |
-| IMPS-2125 | 呼び手が渡す列 | `GRS` は、命令が運ぶ `changeDescription`・`affectedArea`・`reason`・`remarks` を、足す `ChangeLogEntry` の同じ名の列へ書くこと。<br>もし命令が `affectedArea`・`reason`・`remarks` のどれかを運ばない場合、`GRS` は、同じ名の列を書かないこと。 | FR-384 |
+| IMPS-2125 | 呼び手が渡す列 | `GRS` は、命令が運ぶ `changeDescription`・`affectedArea`・`reason`・`remarks` を、足す `ChangeLogEntry` の同じ名の列へ書くこと。<br>もし命令が `affectedArea`・`reason`・`remarks` のどれかを運ばない場合、`GRS` は、同じ名の列を書かないこと。<br>もし命令が運ぶ値のどれかが、同じ名の列（`AT-132`・`AT-228` 〜 `AT-230`）の字の数の範囲に収まらない場合、`GRS` は、命令を断ること（表 T-035 の `AG-3`・`AG-9a`）。 | FR-384 |
 | IMPS-2126 | 時刻 | `GRS` は、足す `ChangeLogEntry` の `changedAt`（`_assets/fig-erd-detail.md` の `AT-133`）に、同じ書き込みが文書刻印に書く刻（表 T-667 の `IMPS-1063`）と同じ値を書くこと。 | FR-384 |
 | IMPS-2127 | 書いた者 | `GRS` は、足す `ChangeLogEntry` の `changedBy`（`AT-131`）に、同じ書き込みが文書刻印に書く書き手の種類と名（表 T-229）を書くこと。 | FR-384 |
 | IMPS-2128 | 動かす刻 | もし書き込みが変更履歴に足す命令だけから成る場合、`GRS` は、どちらの群であれ動いた刻と最後に書いた者を更新し、スケジュールデータの群の刻を動かさないこと。 | FR-384 |
