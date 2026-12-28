@@ -6,6 +6,7 @@ import { installAgentApi } from '../../src/adapter/agent-api-endpoint/agent-api-
 import { dayAtX } from '../../src/adapter/input-command-translator/scroll-anchors'
 import { documentFromJson, jsonFromDocument } from '../../src/adapter/document-codec/document-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
+import { SCREEN } from '../unit/cr-541-stage'
 import { REQUIREMENTS, TEMPLATE_TEXT, here, shellStage, type ShellStage } from './cr-610-file-flow-stage'
 
 type Loose = Record<string, any>
@@ -79,5 +80,48 @@ describe('Scenario: SCN-206 while the fit draws, the Agent API reads the drawn z
     const read = api['readDocument'](false, [], []) as Loose
     expect(read['documentSettings']['dayWidthPx']).toBe(SAVED_DAY_WIDTH)
     expect(read['documentSettings']['scrollPosition']['type']).toBe('fixed')
+  })
+
+  // Why: no repaint between the calls: the frame drawn before the write still draws the fit.
+  it('read right after the write, before any redraw, readDocument answers the written 15', async () => {
+    const built = await shellStage({ document: automaticAtFifteen() })
+    const api = agentOn(built)
+    const answer = api['applyCommands']({ expectedStamp: api['readStamp'](), commands: [{ type: 'editDocumentSettings', set: { dayWidthPx: SAVED_DAY_WIDTH } }] }) as Loose
+    expect(answer['isAccepted'], JSON.stringify(answer['refusal'])).toBe(true)
+    expect((api['readDocument'](false, [], []) as Loose)['documentSettings']['dayWidthPx']).toBe(SAVED_DAY_WIDTH)
+  })
+
+  it('writes of a place and then a day width before any redraw keep the place the caller wrote', async () => {
+    const built = await shellStage({ document: automaticAtFifteen() })
+    const api = agentOn(built)
+    const first = api['applyCommands']({ expectedStamp: api['readStamp'](), commands: [{ type: 'editDocumentSettings', set: { dayWidthPx: SAVED_DAY_WIDTH } }] }) as Loose
+    expect(first['isAccepted'], JSON.stringify(first['refusal'])).toBe(true)
+    const placed = (built.loop.document().documentSettings as Loose)['scrollPosition'] as Loose
+    const asked = { ...placed, leftEdgeDay: '2026-01-01', leftEdgeDayOffsetPercent: 0 }
+    const second = api['applyCommands']({ expectedStamp: api['readStamp'](), commands: [{ type: 'editDocumentSettings', set: { scrollPosition: asked } }] }) as Loose
+    expect(second['isAccepted'], JSON.stringify(second['refusal'])).toBe(true)
+    const third = api['applyCommands']({ expectedStamp: api['readStamp'](), commands: [{ type: 'editDocumentSettings', set: { dayWidthPx: 20 } }] }) as Loose
+    expect(third['isAccepted'], JSON.stringify(third['refusal'])).toBe(true)
+    const settings = built.loop.document().documentSettings as Loose
+    expect(settings['dayWidthPx']).toBe(20)
+    expect(settings['scrollPosition']['leftEdgeDay']).toBe('2026-01-01')
+  })
+
+  it('after the write a resize draws 15 px again without refitting, and the written document opens at 15 from the same place', async () => {
+    const built = await shellStage({ document: automaticAtFifteen() })
+    const api = agentOn(built)
+    api['applyCommands']({ expectedStamp: api['readStamp'](), commands: [{ type: 'editDocumentSettings', set: { dayWidthPx: SAVED_DAY_WIDTH } }] })
+    await built.repaint()
+    const placed = (built.loop.document().documentSettings as Loose)['scrollPosition']
+    built.loop.resize({ ...SCREEN, width: SCREEN.width - 200, height: SCREEN.height - 100 })
+    await built.repaint()
+    expect(frameOf(built)['unstoredZoom'], 'no refit after the resize').toBeNull()
+    expect(frameOf(built)['isPictureAtStoredZoom'], 'drawn at the stored 15').toBe(true)
+    const written = documentFromJson((api['exportJson']() as Loose)['exportedContent'] as string)
+    if (!written.ok) throw new Error(JSON.stringify(written.faults))
+    const reopened = await shellStage({ document: written.document })
+    expect(frameOf(reopened)['unstoredZoom'], 'the reopened document is drawn at its stored zoom').toBeNull()
+    expect((reopened.loop.document().documentSettings as Loose)['dayWidthPx']).toBe(SAVED_DAY_WIDTH)
+    expect((reopened.loop.document().documentSettings as Loose)['scrollPosition']).toEqual(placed)
   })
 })

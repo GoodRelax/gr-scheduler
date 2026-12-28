@@ -135,6 +135,7 @@ const rigOf = (on: Standing = {}, options: RigOptions = {}): Rig => {
       drop: () => { held = null },
       follow: vi.fn(),
       holdPreview: vi.fn(),
+      scrollbarsShown: () => [],
     },
     palettePlace: { holdCornerAtPress: vi.fn(), forgetCornerAtPress: vi.fn(), bringIntoWindow: vi.fn() },
     delayDiagnosis: { dropDiagnosedTaskWithOperatedMarker: vi.fn() },

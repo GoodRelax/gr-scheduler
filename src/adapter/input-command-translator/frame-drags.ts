@@ -89,8 +89,13 @@ function travelInsideHeldHeight(context: InputContext, dy: number): number {
   const scrollTop = context.layout.scrollAreaY ?? area.y
   const first = context.layout.taskGroups.find((taskGroup) => taskGroup.isPinned !== true)
   if (whole === undefined || first === undefined) return dy
-  const visible = Math.max(0, area.y + area.height - scrollTop)
-  return travelInside(scrollTop - (first.y - whole.fromContentY0), whole.height - visible, dy)
+  return travelInside(scrollTop - (first.y - whole.fromContentY0), whole.height - visibleHeightOf(context), dy)
+}
+
+/** @purity pure */
+function visibleHeightOf(context: InputContext): number {
+  const area = context.regions.taskGroupLanes
+  return Math.max(0, area.y + area.height - (context.layout.scrollAreaY ?? area.y))
 }
 
 /** @purity pure */
@@ -100,11 +105,12 @@ export function isScrollbarThumbPress(
   return press?.on?.scrollbarAxis !== undefined
 }
 
-// Spec: FR-051, GR-21
+// Spec: FR-051, GR-21, IMPS-2124
 /** @purity pure */
 export function scrollbarFollow(input: PointerInput, context: InputContext): TranslatedInput {
   const press = context.pressed
   if (!isScrollbarThumbPress(press) || press.followedTo === undefined) return UNASSIGNED
+  if (press.scrollTrackSideAtPress !== undefined && !hasDraggedPastThreshold(press, input)) return CONSUMED_ELSEWHERE
   const by = scrollbarTravel(context, press.on.scrollbarAxis, followingTravel(input, press))
   return panTo(context, by.dx, by.dy)
 }
@@ -173,9 +179,6 @@ export function commandFromScrollbar(
 // Why: one screen is the length in view along the axis, no overlap; the held whole stops it where the thumb can reach.
 /** @purity pure */
 function pageTravel(context: InputContext, axis: ScrollbarAxis, toward: 1 | -1): { readonly dx: number; readonly dy: number } {
-  const area = context.regions.taskGroupLanes
-  if (axis === 'horizontal') return { dx: travelInsideHeldWidth(context, toward * area.width), dy: 0 }
-  const scrollTop = context.layout.scrollAreaY ?? area.y
-  const visible = Math.max(0, area.y + area.height - scrollTop)
-  return { dx: 0, dy: travelInsideHeldHeight(context, toward * visible) }
+  if (axis === 'horizontal') return { dx: travelInsideHeldWidth(context, toward * context.regions.taskGroupLanes.width), dy: 0 }
+  return { dx: 0, dy: travelInsideHeldHeight(context, toward * visibleHeightOf(context)) }
 }

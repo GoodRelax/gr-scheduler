@@ -15,6 +15,7 @@ import {
   type SessionEvent,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import {
+  hasDraggedPastThreshold,
   isScrollbarThumbPress,
   pressedRowOf,
   type HumanInput,
@@ -24,10 +25,10 @@ import {
 } from '../../adapter/input-command-translator/input-command-translator'
 import {
   horizontalScrollExtentOf,
-  scrollTrackSideOf,
   verticalScrollExtentOf,
   type HorizontalScrollExtent,
   type ScreenPart,
+  type ScreenView,
   type VerticalScrollExtent,
 } from '../../adapter/screen-renderer/screen-renderer'
 import { PALETTE_GRAB_BAND_ENTRY } from './command-palette-place'
@@ -38,12 +39,32 @@ import { itemKeyOf } from './under-pointer-hold'
 export const POINTER_RELEASED: SessionEvent = { type: 'pointerReleased' }
 export const PRESS_INTERRUPTED: SessionEvent = { type: 'pressInterrupted' }
 
-// Spec: PTD-1
+// Spec: PTD-1, IMPS-2124
+// Why: a press on the track follows nothing inside S-208, and once past it drags as the thumb for good (a return to the press point is no page).
 /** @purity pure */
 function followedPressOf(press: PointerPress | null, input: HumanInput, isFollowing: boolean): PointerPress | null {
   if (!isFollowing || press === null || input.kind !== 'pointer' || input.phase !== 'move') return press
   const isDragged = press.on === null ? press.pressRow === 'PTD-1' : press.on.scrollbarAxis !== undefined
-  return isDragged ? { ...press, followedTo: { x: input.x, y: input.y } } : press
+  if (!isDragged) return press
+  if (press.scrollTrackSideAtPress === undefined) return { ...press, followedTo: { x: input.x, y: input.y } }
+  if (!hasDraggedPastThreshold(press, input)) return press
+  const { scrollTrackSideAtPress: _paged, ...dragged } = press
+  return { ...dragged, followedTo: { x: input.x, y: input.y } }
+}
+
+type ShownScrollbars = ScreenView['frame']['scrollbars']
+
+// Spec: IMPS-2124, GR-21
+// Why: the track and the thumb answer one part, so the side is read off the thumb last shown; only a left press pages.
+/** @purity pure */
+function scrollTrackSideOf(on: ScreenPart | null, at: PointerInput, shown: ShownScrollbars): 'beforeThumb' | 'afterThumb' | undefined {
+  const bar = shown.find((one) => one.axis === on?.scrollbarAxis)
+  if (bar === undefined || at.button !== 'left') return undefined
+  const isAcross = bar.axis === 'horizontal'
+  const point = isAcross ? at.x : at.y
+  const start = isAcross ? bar.thumb.x : bar.thumb.y
+  if (point < start) return 'beforeThumb'
+  return point > start + (isAcross ? bar.thumb.width : bar.thumb.height) ? 'afterThumb' : undefined
 }
 
 export interface HeldWholes {
@@ -93,7 +114,12 @@ export function pressedOnOf(on: ScreenPart | null, hit: Hit | null): PressedOn |
 }
 
 /** @purity semi-pure-mutable */
-export function collectPress(parts: Pick<FrameLoopParts, 'readSession'>, at: PointerInput, frame: FrameValues, on: ScreenPart | null): PointerPress {
+export function collectPress(
+  parts: Pick<FrameLoopParts, 'readSession'> & Partial<Pick<FrameLoopParts, 'pointerPress'>>,
+  at: PointerInput,
+  frame: FrameValues,
+  on: ScreenPart | null,
+): PointerPress {
   const session = parts.readSession()
   const resolving = at.clickCount >= 2 ? 'doubleClick' : 'press'
   // Trap: without the Task Group Lanes test a bar clipped under the Task Group Panel still takes the press.
@@ -106,7 +132,7 @@ export function collectPress(parts: Pick<FrameLoopParts, 'readSession'>, at: Poi
     ? itemAtPointer(frame.geometry, at.x, at.y, grabSizesOf(), 'doubleClick', landedLinkIn(session))
     : pressed
   const pressRow = pressedRowOf({ at, hit }, { screen: session.screen, dualCursorFollowing: dualCursorFollowingIn(session), selection: selectedObjectsIn(session) })
-  const scrollTrackSideAtPress = on?.scrollbarAxis === undefined ? null : scrollTrackSideOf(on.scrollbarAxis, frame.layout, frame.regions, at)
+  const scrollTrackSideAtPress = scrollTrackSideOf(on, at, parts.pointerPress?.scrollbarsShown() ?? [])
   return {
     at,
     hit,
@@ -115,7 +141,7 @@ export function collectPress(parts: Pick<FrameLoopParts, 'readSession'>, at: Poi
     followedTo: { x: at.x, y: at.y },
     isTaskGroupGrabCarried: false,
     ...measuredAtPress(frame),
-    ...(scrollTrackSideAtPress === null ? {} : { scrollTrackSideAtPress }),
+    ...(scrollTrackSideAtPress === undefined ? {} : { scrollTrackSideAtPress }),
   }
 }
 
@@ -125,9 +151,17 @@ export function pointerPressHoldOf() {
   let pressed: PointerPress | null = null
   let previewDocument: Document | null = null
   let heldPropertiesPanelWidthPx: number | null = null
+  let scrollbarsShown: ShownScrollbars = []
   return {
     /** @purity semi-pure-mutable */
     pressed: (): PointerPress | null => pressed,
+    /** @purity semi-pure-mutable */
+    scrollbarsShown: (): ShownScrollbars => scrollbarsShown,
+    // Spec: IMPS-2124
+    /** @purity non-pure */
+    holdScrollbarsShown(shown: ShownScrollbars): void {
+      scrollbarsShown = shown
+    },
     /** @purity semi-pure-mutable */
     previewDocument: (): Document | null => previewDocument,
     /** @purity semi-pure-mutable */

@@ -1146,7 +1146,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `dayTextOf` | entry | function | `src/adapter/input-command-translator/scroll-anchors.ts#dayTextOf` | -- | function dayTextOf(day: CalendarDay): string |
 | `diagnosisRowAskedOf` | entry | function | `src/adapter/input-command-translator/screen-state-input.ts#diagnosisRowAskedOf` | PI-18 | 遅延診断レポートの窓が開いているあいだ（最小化を含む）、`DG-1` 〜 `DG-3` で描いた進捗ステータスマーク（表 T-266 の `GA-18`）を押して離した入力で、そのタスクの行にいまの行の印が付いていなければ、その `Task` の `uid` を答える（`FR-134` の 表 T-346 の `...` |
 | `DOCUMENT_TITLE_PART` | entry | const | `src/adapter/input-command-translator/input-command-translator.ts#DOCUMENT_TITLE_PART` | -- | const DOCUMENT_TITLE_PART = 'Project Title' |
-| `drawnViewWrites` | entry | function | `src/adapter/input-command-translator/zoom-and-fit.ts#drawnViewWrites` | -- | function drawnViewWrites(context: InputContext): readonly DocumentCommand[] |
 | `ENTRY` | entry | const | `src/adapter/input-command-translator/icon-entry-commands.ts#ENTRY` | -- | const ENTRY = |
 | `escapeContextOf` | entry | function | `src/adapter/input-command-translator/shortcut-keys.ts#escapeContextOf` | PI-18 | 入力の文脈から `EscapeContext` を詰める（表 T-028 の `IN-4`、表 T-283）。 |
 | `FIELD_CTRL_KEYS` | entry | const | `src/adapter/input-command-translator/input-command-translator.ts#FIELD_CTRL_KEYS` | -- | const FIELD_CTRL_KEYS: ReadonlySet<string> = new Set([KEY.c, KEY.v, KEY.a]) |
@@ -1829,6 +1828,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `refusedSlopeLimitHoldOf` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#refusedSlopeLimitHoldOf` | -- | function refusedSlopeLimitHoldOf() |
 | `replaceHeldDocument` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#replaceHeldDocument` | -- | function replaceHeldDocument(parts: FrameLoopParts, call: ReplacementCall, onReplaced?: () => void): boolean |
 | `replaceHeldDocumentAt` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#replaceHeldDocumentAt` | -- | function replaceHeldDocumentAt( parts: FrameLoopParts, call: ReplacementCall, expectedStamp: Document['documentStamp'], onReplaced?: () => void, ): ReplaceOu... |
+| `scrollPlaceWrites` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#scrollPlaceWrites` | -- | function scrollPlaceWrites(place: ScrollPlace, zoom: FrameValues['unstoredZoom']): readonly DocumentCommand[] |
 | `settingsLimitsOf` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#settingsLimitsOf` | -- | function settingsLimitsOf(frame: FrameValues \| null): SettingsLimits |
 | `undoneStepCount` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#undoneStepCount` | -- | function undoneStepCount<TStep>(history: EditHistory<TStep>): number |
 | `writeDocument` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#writeDocument` | -- | function writeDocument( parts: FrameLoopParts, commands: readonly DocumentCommand[], frame: FrameValues, isSettlingFieldCommit = false, |
@@ -1966,7 +1966,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `parentTaskHoldOf` | file only | function | `src/framework/single-html-shell/parent-task-hold.ts#parentTaskHoldOf` | -- | function parentTaskHoldOf(screen: ScreenLink) |
 | `ParentTaskReadings` | file only | type | `src/framework/single-html-shell/parent-task-hold.ts#ParentTaskReadings` | -- | type ParentTaskReadings = Pick<ScreenViewReadings, 'isDelayDiagnosisShown' \| 'isParentTaskLinksShown'> & |
 | `selectionOfParentChoice` | file only | function | `src/framework/single-html-shell/parent-task-hold.ts#selectionOfParentChoice` | -- | function selectionOfParentChoice(mixed: Selection, answer: string): Selection |
-| `collectPress` | file only | function | `src/framework/single-html-shell/pointer-press-hold.ts#collectPress` | -- | function collectPress(parts: Pick<FrameLoopParts, 'readSession'>, at: PointerInput, frame: FrameValues, on: ScreenPart \| null): PointerPress |
+| `collectPress` | file only | function | `src/framework/single-html-shell/pointer-press-hold.ts#collectPress` | -- | function collectPress( parts: Pick<FrameLoopParts, 'readSession'> & Partial<Pick<FrameLoopParts, 'pointerPress'>>, at: PointerInput, frame: FrameValues, on: ... |
 | `heldWholeOf` | file only | function | `src/framework/single-html-shell/pointer-press-hold.ts#heldWholeOf` | -- | function heldWholeOf(press: PointerPress \| null): HeldWholes \| null |
 | `HeldWholes` | file only | interface | `src/framework/single-html-shell/pointer-press-hold.ts#HeldWholes` | -- | interface HeldWholes |
 | `POINTER_RELEASED` | file only | const | `src/framework/single-html-shell/pointer-press-hold.ts#POINTER_RELEASED` | -- | const POINTER_RELEASED: SessionEvent = { type: 'pointerReleased' } |
@@ -2306,8 +2306,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `Scrollbar` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#Scrollbar` | -- | interface Scrollbar |
 | `ScrollExtent` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#ScrollExtent` | -- | interface ScrollExtent |
 | `scrollExtentOf` | entry | function | `src/adapter/screen-renderer/screen-frame.ts#scrollExtentOf` | PI-37 | 配置と各部の矩形と全体から `ScreenViewReadings` のスクロールの範囲を答える。 |
-| `ScrollTrackSide` | entry | type | `src/adapter/screen-renderer/screen-frame.ts#ScrollTrackSide` | -- | type ScrollTrackSide = 'beforeThumb' \| 'afterThumb' |
-| `scrollTrackSideOf` | entry | function | `src/adapter/screen-renderer/screen-frame.ts#scrollTrackSideOf` | -- | function scrollTrackSideOf( axis: Scrollbar['axis'], layout: LayoutInView, regions: ScreenRegions, at: { readonly x: number; readonly y: number }, ): ScrollT... |
 | `SEARCH_WINDOW_SURFACE` | entry | const | `src/adapter/screen-renderer/tool-window-arrangement.ts#SEARCH_WINDOW_SURFACE` | PI-37 | 検索の窓の面の名 ⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した） |
 | `SearchColumnHeading` | entry | interface | `src/adapter/screen-renderer/search-table-filters.ts#SearchColumnHeading` | -- | interface SearchColumnHeading |
 | `SearchFilterChange` | entry | type | `src/adapter/screen-renderer/table-window.ts#SearchFilterChange` | PI-37 | 型。 |
@@ -3542,4 +3540,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1540 name(s) leave through a public entry (988 of them published by table T-064), 1677 more are exported by a file and not by its entry.
+Totals: 1537 name(s) leave through a public entry (988 of them published by table T-064), 1678 more are exported by a file and not by its entry.

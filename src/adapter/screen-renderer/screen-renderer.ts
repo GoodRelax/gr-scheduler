@@ -139,8 +139,8 @@ export type { DelayFixTelling } from './delay-fix-tables'
 
 export { onScreenTaskGroupBoxesOf, taskGroupTitleFontPxOf }
 import { screenFrameFromRegions } from './screen-frame'
-export { horizontalScrollExtentOf, scrollExtentOf, scrollTrackSideOf, verticalScrollExtentOf } from './screen-frame'
-export type { HorizontalScrollExtent, ScrollTrackSide, VerticalScrollExtent } from './screen-frame'
+export { horizontalScrollExtentOf, scrollExtentOf, verticalScrollExtentOf } from './screen-frame'
+export type { HorizontalScrollExtent, VerticalScrollExtent } from './screen-frame'
 export { achromatic, colorOf, isScheduleColorRow } from '../svg-renderer/svg-renderer'
 import { dualCursorReadoutOf, guideCursorLabelOf, tooltipsFromScreenView } from './tooltips'
 export { DELAY_DIAGNOSIS_REPORT_SURFACE, DISPLAYED_WINDOWS, DISPLAY_OF, PROPERTIES_PANEL_SURFACE, RESOURCE_LIST_SURFACE, SEARCH_WINDOW_SURFACE, displayEventsBetween, grabbedShown, grabbedWindowBox,
