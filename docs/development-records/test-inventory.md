@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 622 | 7890 | 9 | 0 | 12 | 4 |
+| `contract` | TS-5 | VT-2 | 622 | 7892 | 9 | 0 | 12 | 4 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 224 | 1482 | 2 | 0 | 0 | 0 |
 | `unit` | TS-6 | - | 331 | 5404 | 0 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 23 | 35 | 0 | 0 | 0 | 0 |
-| **all** | | | 1206 | 14904 | 11 | 1 | 14 | 5 |
+| **all** | | | 1206 | 14906 | 11 | 1 | 14 | 5 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -702,7 +702,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-851-palette-names-and-no-ruler-rows.contract.test.ts` | 21 | FR-023 | - | T-104, T-294, T-380 | CV-1, CV-6, OP-6, RN-5, S-316, S-317, S-324 | - | - | - | - |
 | `tests/contract/cr-851-show-mode-judgments-are-generated.contract.test.ts` | 9 | - | VT-2 | T-328 | AT-153, HF-3, HF-12, HF-13, HF-14, HF-15, HF-16, HM-6, HR-3, HR-4, HR-6, HR-7, RA-2, RA-3, SD-5, SJ-2, TD-2, TD-3 | - | - | - | - |
 | `tests/contract/cr-851-show-mode-pins-drop-and-depth.contract.test.ts` | 23 | FR-031, FR-098 | VT-2 | T-203, T-328, T-329 | AT-153, AV-4, CM-15, HF-2, HF-3, HF-13, HF-14, HF-15, HF-18, IC-58, IC-59, IC-90, IC-91, S-629 | - | - | - | - |
-| `tests/contract/cr-851-the-schema-holds-date-time-kinds-defaults-and-bounds.contract.test.ts` | 29 | FR-063, FR-101 | - | T-058 | DV-12, S-75 | - | - | - | yes |
+| `tests/contract/cr-851-the-schema-holds-date-time-kinds-defaults-and-bounds.contract.test.ts` | 30 | FR-063, FR-101 | - | T-058 | DV-12, S-75, S-76 | - | - | - | yes |
 | `tests/contract/cr-851-vertical-zoom-steps-and-beta-files.contract.test.ts` | 12 | FR-018, FR-024, FR-055 | VT-2 | T-328 | AM-12, HF-8, IC-10, IC-14, IC-15, S-53, S-76, S-629, SK-11, ZE-2, ZE-3 | - | - | - | - |
 | `tests/contract/cr-851-zoom-depth-and-agent-messages.contract.test.ts` | 10 | FR-024 | VT-2 | T-328 | AV-3, HF-15, IC-14, IC-15, IO-7, MK-2, RS-91, S-76, S-629, SK-16 | - | - | - | - |
 | `tests/contract/cr-856-a-the-settings-face-shows-the-document-info.contract.test.ts` | 18 | FR-074, FR-153 | - | T-109, T-224, T-227, T-369, T-661 | CM-104, DI-1, FO-1, FO-2, FO-8, FO-18, IC-17, IC-44, PF-1, PF-7, PF-8, PF-9, UN-13 | - | - | - | - |

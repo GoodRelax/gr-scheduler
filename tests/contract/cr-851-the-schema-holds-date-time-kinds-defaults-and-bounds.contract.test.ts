@@ -422,6 +422,11 @@ describe('IMPS-1376 -- a bound that names a not-stored constant is printed as th
     expect(printedBound('dayWidthPx', 'max')).toBe(24 * 60)
   })
 
+  // Spec: S-76
+  it('S-76: the printed ceiling of verticalZoom.ratio is the number 240', () => {
+    expect(printedBound('verticalZoom.ratio', 'max')).toBe(240)
+  })
+
   it.each(constantBounds.map((one) => [`${one.id} ${one.key} ${one.side} = ${one.constant}`, one] as const))(
     '%s: the printed bound is the constant`s number',
     (_name, one) => {
