@@ -27,6 +27,8 @@ export interface RelayedParams {
   readStamp: {}
   readSelection: {}
   readSearchRows: { word: string; followsScreenFiltersAndSort: boolean; offset: number; limit: number }
+  readTaskRows: { taskUids: readonly number[]; progressStatuses: readonly ProgressStatusName[]; overlapsRange: TaskPlanRange; isDelayedOnly: boolean; columnKeys: readonly TaskRowColumnKey[]; offset: number; limit: number }
+  validateDocument: { checkKinds: readonly CheckKind[] }
   readTableRows: { table: 'delayDiagnosisReport' | 'resourceList' | 'fixProposals' | 'fixLog'; word: string; followsScreenFiltersAndSort: boolean; offset: number; limit: number }
   readDrawnTasks: {}
   readDelayDiagnosis: { parts: readonly DelayDiagnosisPartName[]; limit: number }
@@ -61,6 +63,8 @@ export interface RelayedParams {
 const MEMBER_PARAMETERS = {
   readDocument: ['includesPassthrough', 'taskUids', 'parts'],
   readSearchRows: ['word', 'followsScreenFiltersAndSort', 'offset', 'limit'],
+  readTaskRows: ['taskUids', 'progressStatuses', 'overlapsRange', 'isDelayedOnly', 'columnKeys', 'offset', 'limit'],
+  validateDocument: ['checkKinds'],
   readTableRows: ['table', 'word', 'followsScreenFiltersAndSort', 'offset', 'limit'],
   readDelayDiagnosis: ['parts', 'limit'],
   applyCommands: ['request'],

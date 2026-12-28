@@ -431,6 +431,86 @@ export type DelayDiagnosisPartName =
   | 'fixProposals'
   | 'fixLogEntries'
 
+// Spec: AV-45
+export interface TaskRow {
+  readonly taskUid: number
+  readonly taskName?: string
+  readonly resourceNames?: readonly string[]
+  readonly start?: string | null
+  readonly finish?: string | null
+  readonly percentComplete?: number | null
+  readonly actualStart?: string | null
+  readonly actualFinish?: string | null
+  readonly progressStatus?: ProgressStatusName
+  readonly milestone?: boolean
+  readonly taskGroupPath?: readonly string[]
+  readonly taskGroupId?: string | null
+  readonly notes?: string | null
+}
+
+// Spec: AV-46
+export type TaskRowsOutcome =
+  | {
+      readonly isAccepted: true
+      readonly rows: readonly TaskRow[]
+      readonly rowCount: number
+      readonly offset: number
+      readonly nextOffset: number | null
+      readonly missingTaskUids: readonly number[]
+    }
+  | { readonly isAccepted: false; readonly refusal: Refusal }
+
+// Spec: AV-47
+export type TaskRowColumnKey =
+  | 'taskName'
+  | 'resourceNames'
+  | 'start'
+  | 'finish'
+  | 'percentComplete'
+  | 'actualStart'
+  | 'actualFinish'
+  | 'progressStatus'
+  | 'milestone'
+  | 'taskGroupPath'
+  | 'taskGroupId'
+  | 'notes'
+
+// Spec: AV-48
+export type CheckKind =
+  | 'schemaError'
+  | 'actualFinishBeforeActualStart'
+  | 'actualFinishWithoutActualStart'
+  | 'actualInFuture'
+  | 'predecessorFinishesAfterStart'
+  | 'finishPassedWithoutActual'
+
+// Spec: AV-49
+export interface DocumentCheck {
+  readonly checkKind: CheckKind
+  readonly isChecked: boolean
+  readonly problemCount: number | null
+  readonly taskUids: readonly number[]
+}
+
+// Spec: AV-50
+export type ValidationOutcome =
+  | { readonly isAccepted: true; readonly checks: readonly DocumentCheck[] }
+  | { readonly isAccepted: false; readonly refusal: Refusal }
+
+// Spec: AV-51
+export interface TaskPlanRange {
+  readonly start: string
+  readonly finish: string
+}
+
+// Spec: AV-52
+export type ProgressStatusName =
+  | 'notStarted'
+  | 'inProgress'
+  | 'finished'
+  | 'suspendedWithoutResumeDate'
+  | 'suspendedWithResumeDate'
+
 // Spec: T-107
 export interface AgentApi {
   readonly pageAgentApiVersion: string
@@ -444,6 +524,10 @@ export interface AgentApi {
   readSelection(): Selection
   /** @purity semi-pure-mutable */
   readSearchRows(word: string, followsScreenFiltersAndSort: boolean, offset: number, limit: number): SearchWindowPage
+  /** @purity semi-pure-mutable */
+  readTaskRows(taskUids: readonly number[], progressStatuses: readonly ProgressStatusName[], overlapsRange: TaskPlanRange, isDelayedOnly: boolean, columnKeys: readonly TaskRowColumnKey[], offset: number, limit: number): TaskRowsOutcome
+  /** @purity semi-pure-mutable */
+  validateDocument(checkKinds: readonly CheckKind[]): ValidationOutcome
   /** @purity semi-pure-mutable */
   readTableRows(table: 'delayDiagnosisReport' | 'resourceList' | 'fixProposals' | 'fixLog', word: string, followsScreenFiltersAndSort: boolean, offset: number, limit: number): TableRowsOutcome
   /** @purity semi-pure-mutable */

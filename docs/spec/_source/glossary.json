@@ -36069,6 +36069,52 @@
    ]
   },
   {
+   "key": "readDocumentDifferences",
+   "label": {
+    "en": "readDocumentDifferences",
+    "ja": "readDocumentDifferences"
+   },
+   "definition": {
+    "en": "Returns the tasks and dependencies that differ between an earlier document and the current document.",
+    "ja": "前の文書と今の文書で違うタスクと依存を返す。"
+   },
+   "xGroup": "members",
+   "checkedBasis": [
+    "JDG-4957"
+   ],
+   "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "spec"
+   ],
+   "xTags": [
+    "task"
+   ]
+  },
+  {
+   "key": "readTaskRows",
+   "label": {
+    "en": "readTaskRows",
+    "ja": "readTaskRows"
+   },
+   "definition": {
+    "en": "Returns the chosen columns of the tasks that meet every condition given.",
+    "ja": "条件の全部に当たるタスクの、選んだ列を返す。"
+   },
+   "xGroup": "members",
+   "checkedBasis": [
+    "JDG-4957"
+   ],
+   "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec"
+   ],
+   "xTags": [
+    "task"
+   ]
+  },
+  {
    "key": "relayKeyPresentedPageAgentApiVersion",
    "label": {
     "en": "pageAgentApiVersion",
@@ -36692,6 +36738,30 @@
     "mcpText",
     "spec",
     "src"
+   ]
+  },
+  {
+   "key": "validateDocument",
+   "label": {
+    "en": "validateDocument",
+    "ja": "validateDocument"
+   },
+   "definition": {
+    "en": "Runs checks on the document and returns the number of problems and the tasks for each check.",
+    "ja": "文書に点検を走らせ、点検ごとに問題の数とタスクを返す。"
+   },
+   "xGroup": "members",
+   "checkedBasis": [
+    "JDG-4957"
+   ],
+   "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec"
+   ],
+   "xTags": [
+    "task"
    ]
   },
   {
@@ -37736,6 +37806,31 @@
    ]
   },
   {
+   "key": "setStatusDateToNow",
+   "label": {
+    "en": "setStatusDateToNow",
+    "ja": "setStatusDateToNow"
+   },
+   "definition": {
+    "en": "Sets the status date to the time of the write, cut down to the minute.",
+    "ja": "基準日を書き込みの時刻（分で切り捨て）にする。"
+   },
+   "xGroup": "projectCommands",
+   "checkedBasis": [
+    "JDG-4957"
+   ],
+   "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "commandSchema",
+    "agentApi",
+    "mcpText",
+    "spec"
+   ],
+   "xTags": [
+    "statusDate"
+   ]
+  },
+  {
    "key": "shiftScheduleByMinutes",
    "label": {
     "en": "shiftScheduleByMinutes",
@@ -38029,6 +38124,31 @@
    "xTags": [
     "taskUid",
     "taskType"
+   ]
+  },
+  {
+   "key": "editTaskNotes",
+   "label": {
+    "en": "editTaskNotes",
+    "ja": "editTaskNotes"
+   },
+   "definition": {
+    "en": "Replaces parts of the notes of a task and adds text before and after the notes.",
+    "ja": "タスクの備考の一部を置き換え、前と後ろに文を足す。"
+   },
+   "xGroup": "taskCommands",
+   "checkedBasis": [
+    "JDG-4957"
+   ],
+   "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "commandSchema",
+    "agentApi",
+    "mcpText",
+    "spec"
+   ],
+   "xTags": [
+    "notes"
    ]
   },
   {

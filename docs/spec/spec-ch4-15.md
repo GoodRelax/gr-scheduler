@@ -645,6 +645,146 @@ UC-013 で文書に残す「変更の理由」も、どのバージョンに対�
   **ID**: `UC-013`
   **Role**: `Satisfies`
 
+#### タスクの備考の一部を直す
+
+**Type**: FUNC_REQ
+**UID**: FR-386
+
+**STATEMENT**: `Agent API` の呼び手がタスクの備考の一部を直す命令（表 T-108 の `CM-123`）を渡したとき、`GRS` は、名指されたタスクの備考に、置き換え・先頭への追加・末尾への追加を当てること。
+
+**表 T-756 — タスクの備考の一部を直すことの実装仕様**
+
+| 行 ID | 何についてか | 実装仕様 | traces |
+| --- | --- | --- | --- |
+| IMPS-2150 | 当てる順 | `GRS` は、`replacements` を並びの順に、直前の結果へ 1 つずつ当て、次に `prependedText` を備考の先頭へ、`appendedText` を備考の末尾へ足すこと。 | FR-386 |
+| IMPS-2151 | 探す文 | `GRS` は、`oldText` を文字どおりに、大文字と小文字、全角と半角を区別して探すこと。<br>もし `oldText` が空の場合、または当てる時の備考に `oldText` がちょうど 1 回現れない場合、`GRS` は、命令を断ること（表 T-035 の `AG-3`・`AG-9a`）。 | FR-386 |
+| IMPS-2152 | 行の区切り | もし備考が空でない場合、`GRS` は、足す文と備考の間に改行が無いときだけ、改行を 1 つ挟むこと。<br>もし備考が空の場合、`GRS` は、足す文だけを備考とすること。 | FR-386 |
+| IMPS-2153 | 結果の長さ | もし結果が空の場合、`GRS` は、タスクから `notes` を消すこと。<br>もし結果が `notes` の字の数の上限を超える場合、`GRS` は、命令を断ること。 | FR-386 |
+| IMPS-2154 | 何もしない命令 | もし命令が `replacements`・`prependedText`・`appendedText` のどれも運ばない場合、または `prependedText` か `appendedText` が空の場合、`GRS` は、命令を断ること。 | FR-386 |
+
+**ORIGIN**: UC-013.OK
+
+**RATIONALE**: 備考の全文を渡す命令（`CM-105`）だけだと、AI エージェントは 1 行足すたびに備考の全部を読んで書き直し、途中の文を落としうる。  
+`IMPS-2151` —— 2 か所以上に現れる文を黙って置き換えると、呼び手が見ていない所が変わる。
+
+**Relations**:
+
+- **Type**: `Parent`
+  **ID**: `UC-013`
+  **Role**: `Satisfies`
+
+#### 基準日を今にする
+
+**Type**: FUNC_REQ
+**UID**: FR-387
+
+**STATEMENT**: `Agent API` の呼び手が基準日を今にする命令（表 T-108 の `CM-124`）を渡したとき、`GRS` は、文書の基準日を今の日時に置き換えること。
+
+**表 T-757 — 基準日を今にすることの実装仕様**
+
+| 行 ID | 何についてか | 実装仕様 | traces |
+| --- | --- | --- | --- |
+| IMPS-2155 | 今の日時 | `GRS` は、同じ書き込みが文書刻印に書く刻（表 T-667 の `IMPS-1063`）を `scheduleData.scheduleDataTimeZone` の日時に換算し、分で切り捨てて `statusDate` に書くこと。 | FR-387 |
+| IMPS-2156 | 受け入れる範囲 | もし今の日時が受け入れる日付の範囲に収まらない場合、`GRS` は、命令を断ること（`05-07-design.md` の 表 T-220 の `IV-14`）。 | FR-387 |
+
+**ORIGIN**: UC-013.OK
+
+**RATIONALE**: AI エージェントは今の時刻を正しく知らないことがあり、書いた基準日が文書の時間帯とずれると、遅れの判定が変わる。
+
+**Relations**:
+
+- **Type**: `Parent`
+  **ID**: `UC-013`
+  **Role**: `Satisfies`
+
+#### 条件に合うタスクの行を、列を選んで読む
+
+**Type**: FUNC_REQ
+**UID**: FR-388
+
+**STATEMENT**: `Agent API` の呼び手がタスクの行を読む命令（表 T-107 の `AM-39`）を呼んだとき、`GRS` は、渡された条件の全部に当たるタスクの行を、選ばれた列で返すこと。
+
+**表 T-758 — 条件に合うタスクの行を読むことの実装仕様**
+
+| 行 ID | 何についてか | 実装仕様 | traces |
+| --- | --- | --- | --- |
+| IMPS-2157 | 条件の組み合わせ | `GRS` は、条件どうしを「かつ」で、1 つの条件の中の複数の値を「または」で組むこと。<br>もし条件が 1 つも無い場合、`GRS` は、すべてのタスクを返すこと。 | FR-388 |
+| IMPS-2158 | 期間 | `GRS` は、`start` が期間の終わりより前で、`finish` が期間の始まりより後のタスクを、期間に重なるとすること。<br>`GRS` は、期間の始まり以後で終わりより前のマイルストーンを、期間に重なるとすること。<br>もし期間の終わりが始まり以前の場合、または日時として読めない場合、`GRS` は、`malformedRequest` で断ること。 | FR-388 |
+| IMPS-2159 | 遅れ | もし `isDelayedOnly` が真の場合、`GRS` は、表 T-021b で遅れと判じるタスクだけを残すこと。 | FR-388 |
+| IMPS-2160 | 列と並び | `GRS` は、行に `taskUid` と選ばれた列だけを入れ、`AM-25` が語も絞りも無しで返すのと同じ順に並べること。<br>もし `columnKeys` か `progressStatuses` が知らない名を持つ場合、`GRS` は、`malformedRequest` で断ること。 | FR-388 |
+| IMPS-2161 | 無いタスク | もし `taskUids` の番号のどれかがタスクを指さない場合、`GRS` は、残りの行を返し、指さなかった番号を `missingTaskUids` に入れること。 | FR-388 |
+| IMPS-2162 | 変えないもの | `GRS` は、行を読む命令で、文書・文書刻印・画面・「元に戻す」の段を変えないこと。 | FR-388 |
+
+**ORIGIN**: UC-013.OK
+
+**RATIONALE**: 文書の全部を読むと、AI エージェントが一度に扱える量を超える。  
+`IMPS-2161` —— 番号を黙って落とすと、呼び手は消えたタスクに気づけない。
+
+**Relations**:
+
+- **Type**: `Parent`
+  **ID**: `UC-013`
+  **Role**: `Satisfies`
+
+#### 文書の点検だけをする
+
+**Type**: FUNC_REQ
+**UID**: FR-389
+
+**STATEMENT**: `Agent API` の呼び手が文書を点検する命令（表 T-107 の `AM-40`）を呼んだとき、`GRS` は、選ばれた点検ごとに、問題の数とタスクの `uid` を返すこと。
+
+**表 T-759 — 文書の点検の実装仕様**
+
+| 行 ID | 何についてか | 実装仕様 | traces |
+| --- | --- | --- | --- |
+| IMPS-2163 | `schemaError` | `GRS CLI` は、ファイルが `GRS JSON` のスキーマに合わない所を全部数えること。<br>`GRS` のページは、開いている文書について 0 を返すこと。 | FR-389 |
+| IMPS-2164 | `actualFinishBeforeActualStart` と `actualFinishWithoutActualStart` | `GRS` は、`actualFinish` の瞬間が `actualStart` の瞬間より前のタスクを前者に、`actualFinish` を持ち `actualStart` を持たないタスクを後者に数えること。 | FR-389 |
+| IMPS-2165 | `actualInFuture` | `GRS` は、`actualStart`・`actualFinish`・`stop` のどれかが、`scheduleData.scheduleDataTimeZone` で読んだ今より後のタスクを数えること。 | FR-389 |
+| IMPS-2166 | `predecessorFinishesAfterStart` | `GRS` は、未着手のタスクのうち、FS の依存の先行の終わり（完了なら `actualFinish`、ほかは `finish`）に `linkLag` を足した瞬間が自分の `start` より後のタスクを数えること。 | FR-389 |
+| IMPS-2167 | `finishPassedWithoutActual` | `GRS` は、`actualFinish` を持たず、`finish` が基準日より前のタスクを数えること。 | FR-389 |
+| IMPS-2168 | 走らせられない点検 | もし `schemaError` が 1 つ以上ある場合、`GRS` は、残りの点検の `isChecked` を偽、`problemCount` を `null` とすること。<br>もし文書が基準日を持たない場合、`GRS` は、`finishPassedWithoutActual` の `isChecked` を偽、`problemCount` を `null` とすること。 | FR-389 |
+| IMPS-2169 | 変えないもの | `GRS` は、点検で、文書・文書刻印・画面・「元に戻す」の段を変えないこと。<br>もし `checkKinds` が知らない名を持つ場合、`GRS` は、`malformedRequest` で断ること。 | FR-389 |
+
+**ORIGIN**: UC-013.OK
+
+**RATIONALE**: 遅延診断（`FR-130`）は基準日と比べて遅れの原因を調べる。  
+点検は、書き間違いを今の時刻とも比べて数える。  
+`IMPS-2168` —— 走らせなかった点検を 0 と返すと、呼び手は問題が無いと読む。
+
+**Relations**:
+
+- **Type**: `Parent`
+  **ID**: `UC-013`
+  **Role**: `Satisfies`
+
+#### 前の文書との違いを読む
+
+**Type**: FUNC_REQ
+**UID**: FR-390
+
+**STATEMENT**: `GRS CLI` の呼び手が前の文書のファイルを渡して違いを読む命令 `readDocumentDifferences` を呼んだとき、`GRS CLI` は、前の文書と今の文書で違うタスクと依存を返すこと。
+
+**表 T-760 — 前の文書との違いを読むことの実装仕様**
+
+| 行 ID | 何についてか | 実装仕様 | traces |
+| --- | --- | --- | --- |
+| IMPS-2170 | 比べる物 | `GRS CLI` は、引数 `beforeDocument` のファイルを前の文書、最初に渡されたファイルを今の文書とし、両方を同じ読み込みに通してから比べること。<br>`GRS CLI` は、並びの順と鍵の順の違いを、違いに数えないこと。 | FR-390 |
+| IMPS-2171 | タスク | `GRS CLI` は、タスクを `uid` で対応させ、今だけにあるタスクを `addedTasks`、前だけにあるタスクを `deletedTasks`、値の違う欄を `changedTasks` に、前の値 `before` と今の値 `after` を添えて返すこと。 | FR-390 |
+| IMPS-2172 | 依存 | `GRS CLI` は、依存を先行・後続・種類の組で対応させ、今だけにある依存を `addedDependencies`、前だけにある依存を `deletedDependencies` に返すこと。 | FR-390 |
+| IMPS-2173 | 読めないファイル | もし前の文書を読めない場合、`GRS CLI` は、理由を添えて断り、違いを返さないこと。 | FR-390 |
+| IMPS-2174 | 変えないもの | `GRS CLI` は、違いを読む命令で、どちらのファイルにも書かないこと。 | FR-390 |
+
+**ORIGIN**: UC-013.OK
+
+**RATIONALE**: 直した計画を人に見せる前に、AI エージェントは意図した所だけが変わったかを確かめる。  
+⚠️ `Agent API` と取次には、この命令を置かない —— ページは文書を 1 つだけ持ち、取次はファイルを読む道を持たないので、前の文書の全部が AI の会話を通る。
+
+**Relations**:
+
+- **Type**: `Parent`
+  **ID**: `UC-013`
+  **Role**: `Satisfies`
+
 #### `Agent API` の規約
 
 **Type**: FUNC_REQ

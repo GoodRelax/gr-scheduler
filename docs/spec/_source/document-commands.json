@@ -229,6 +229,27 @@
      ]
     }
    ]
+  },
+  {
+   "name": "NotesReplacement",
+   "fields": [
+    {
+     "name": "oldText",
+     "type": "string",
+     "meaning": {
+      "ja": "備考から探す文 —— ちょうど 1 か所に現れること",
+      "en": "The text to find in the notes; the text must occur exactly once"
+     }
+    },
+    {
+     "name": "newText",
+     "type": "string",
+     "meaning": {
+      "ja": "代わりに書く文 —— 空なら探した文を消す",
+      "en": "The text to write instead; an empty text removes oldText"
+     }
+    }
+   ]
   }
  ],
  "externalTypes": {},
@@ -354,6 +375,28 @@
    },
    "source": {
     "ja": "`FR-035` ／ `FR-074` ／ `FR-046`"
+   }
+  },
+  {
+   "id": "CM-124",
+   "group": {
+    "ja": "`Project`"
+   },
+   "name": "setStatusDateToNow",
+   "union": "UnimplementedDocumentCommand",
+   "bundle": true,
+   "values": [],
+   "carries": {
+    "ja": [
+     "基準日を今の日時（分で切り捨て）にする（`FR-387` の 表 T-757）"
+    ],
+    "en": [
+     "Sets `statusDate` of the project to the time of the write, as a date-time in `scheduleData.scheduleDataTimeZone` cut down to the minute.",
+     "A `statusDate` that the document already holds is replaced."
+    ]
+   },
+   "source": {
+    "ja": "`FR-387`"
    }
   },
   {
@@ -629,6 +672,63 @@
    },
    "source": {
     "ja": "`FR-035` ／ `FR-012` ／ `FR-014` ／ `FR-016`"
+   }
+  },
+  {
+   "id": "CM-123",
+   "group": {
+    "ja": "`Task`"
+   },
+   "name": "editTaskNotes",
+   "union": "UnimplementedDocumentCommand",
+   "bundle": true,
+   "values": [
+    {
+     "name": "taskUid",
+     "key": "AT-24"
+    },
+    {
+     "name": "prependedText",
+     "type": "string",
+     "optional": true,
+     "meaning": {
+      "ja": "備考の先頭に足す文",
+      "en": "The text to add before the notes"
+     }
+    },
+    {
+     "name": "appendedText",
+     "type": "string",
+     "optional": true,
+     "meaning": {
+      "ja": "備考の末尾に足す文",
+      "en": "The text to add after the notes"
+     }
+    },
+    {
+     "name": "replacements",
+     "type": "NotesReplacement",
+     "list": true,
+     "optional": true,
+     "meaning": {
+      "ja": "備考の一部の置き換え —— 並びの順に当てる",
+      "en": "The replacements to make in the notes, applied in the order of the list"
+     }
+    }
+   ],
+   "carries": {
+    "ja": [
+     "タスクの備考の一部を置き換え、先頭と末尾に文を足す（当てる順と断る場面は `FR-386` の 表 T-756）"
+    ],
+    "en": [
+     "Edits a part of the notes of the task `taskUid` and keeps the rest of the notes.",
+     "GRS applies `replacements` first, in the order of the list, then adds `prependedText` before the notes and `appendedText` after the notes, each on lines of its own.",
+     "Each `oldText` must occur exactly once in the notes; upper and lower case and full and half width are told apart. When an `oldText` occurs no time or more than once, GRS refuses the command.",
+     "To replace the whole notes, use `editTask`."
+    ]
+   },
+   "source": {
+    "ja": "`FR-386`"
    }
   },
   {

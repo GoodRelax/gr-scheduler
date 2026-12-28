@@ -550,9 +550,17 @@ export function hyperlinkRefusals(command: string, address: string | undefined):
 
 // <generated -- do not edit by hand>
 // From docs/spec/_source/document-commands.json (table T-108, DocumentCommand).
-// Spec: T-108, CM-122, CM-121
+// Spec: T-108, CM-124, CM-123, CM-122, CM-121
 // Why: rows of table T-108 nothing implements yet; editDocument refuses them as no aggregate owns them.
 export type UnimplementedDocumentCommand =
+  | { readonly type: 'setStatusDateToNow' }
+  | {
+      readonly type: 'editTaskNotes'
+      readonly taskUid: NonNullable<Task['uid']>
+      readonly prependedText?: string
+      readonly appendedText?: string
+      readonly replacements?: readonly NotesReplacement[]
+    }
   | { readonly type: 'copyPlanToBaselineTasks'; readonly taskUids?: readonly NonNullable<Task['uid']>[] }
   | {
       readonly type: 'createChangeLogEntry'

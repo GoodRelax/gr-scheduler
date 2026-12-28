@@ -65,7 +65,7 @@
     "Dependencies. A dependency sits in the predecessorLinks list of the later task and names the earlier task by predecessorUid.",
     "PredecessorLink.type is a number: 0 finish-to-finish, 1 finish-to-start, 2 start-to-finish, 3 start-to-start.",
     "linkLag is in tenths of a minute whatever lagFormat says: one working day of lag is project.minutesPerDay x 10.",
-    "Progress. percentComplete follows from the dates: to record progress write actualStart and actualFinish, or stop while the task is unfinished.",
+    "Progress. percentComplete follows from the dates: to record progress write actualStart and actualFinish, or stop while the task is unfinished. `percentComplete` is calculated: actual working time divided by planned working time. The value of a finished task can be below or above 100. For example, 200 means that the task took twice the planned working time. To know whether a task is finished, check the actual finish, not `percentComplete`.",
     "New uids. Tasks, resources, assignments and calendars share one counter: a new uid is scheduleData.highestIssuedUid plus 1, and uids are never reused. In one applyCommands batch each create takes the next number, so a later command of the same batch can name the new uid.",
     "Milestones. Task.milestone is the fact; the task style draws the milestone: a milestone has milestoneShape, any other task has taskShape.",
     "Absent values. A value that is not there is a property left out, never null; to remove an optional property, name the property in the clear list of an edit command.",
@@ -532,11 +532,133 @@
       "With followsScreenFiltersAndSort true (the default) the column filters and sort the person has set on the task table are applied, so you get the same rows in the same order as on screen. To change the filters and sort as the person would, send editTableWindow through applyCommands; the person's table changes too.",
       "Up to limit task rows (at most 100) are returned from offset. The answer lists the task table's columns (columnKey, on-screen names, value type), the total task row count (taskRowCount) and the next offset. taskRowCount counts every task row the word and the filters keep, milestones and parent tasks included; a milestone row has milestone true.",
       "Plan and actual: in a task row, start and finish are the plan (the columns Planned Start and Planned Finish; the finish of a milestone row is the same as the start), and percentComplete, actualStart and actualFinish are the actual (the columns Progress, Actual Start and Actual Finish).",
+      "`percentComplete` is calculated: actual working time divided by planned working time. The value of a finished task can be below or above 100. For example, 200 means that the task took twice the planned working time. To know whether a task is finished, check the actual finish, not `percentComplete`.",
       "The status column only compares dates with the status date; for the exact delay analysis call readDelayDiagnosis."
      ]
     },
     "source": {
      "ja": "`FR-151` の 表 T-330 の `SV-4` ／ 表 T-331 "
+    }
+   },
+   {
+    "id": "AM-39",
+    "group": {
+     "ja": "読む"
+    },
+    "name": "readTaskRows",
+    "memberType": "method",
+    "purity": "semi-pure-mutable",
+    "arguments": [
+     {
+      "name": "taskUids",
+      "type": "readonly number[]",
+      "meaning": {
+       "ja": "読むタスクの `uid` —— 空なら絞らない",
+       "en": "The uids of the tasks to read; an empty list narrows nothing"
+      }
+     },
+     {
+      "name": "progressStatuses",
+      "type": "readonly ProgressStatusName[]",
+      "meaning": {
+       "ja": "残す状態 —— 空なら絞らない",
+       "en": "The progress statuses to keep; an empty list narrows nothing"
+      }
+     },
+     {
+      "name": "overlapsRange",
+      "type": "TaskPlanRange",
+      "meaning": {
+       "ja": "予定がこの期間（`start` と `finish`、`AV-51`）に重なるタスクを残す —— 省けば絞らない",
+       "en": "Keeps the tasks whose plan overlaps the range from start to finish, two date-times in scheduleData.scheduleDataTimeZone; omitted narrows nothing"
+      }
+     },
+     {
+      "name": "isDelayedOnly",
+      "type": "boolean",
+      "meaning": {
+       "ja": "真なら遅れたタスク（表 T-021b）だけを残す",
+       "en": "true keeps only the Delayed tasks; false narrows nothing"
+      }
+     },
+     {
+      "name": "columnKeys",
+      "type": "readonly TaskRowColumnKey[]",
+      "meaning": {
+       "ja": "返す列 —— 空なら `notes` を除く全部",
+       "en": "The columns to return; an empty list returns every column except notes"
+      }
+     },
+     {
+      "name": "offset",
+      "type": "number",
+      "meaning": {
+       "ja": "最初に返す行の位置（0 から） —— 省けば 0",
+       "en": "The position of the first row to return, from 0; 0 when omitted"
+      }
+     },
+     {
+      "name": "limit",
+      "type": "number",
+      "meaning": {
+       "ja": "返す行の数 —— 省けば 100、上限 100",
+       "en": "How many rows to return; 100 when omitted, at most 100"
+      }
+     }
+    ],
+    "returns": "TaskRowsOutcome",
+    "carries": {
+     "ja": [
+      "条件の全部に当たるタスクの行を、選んだ列だけで返す（`FR-388` の 表 T-758）。",
+      "画面の列のフィルターと並べ替えには従わず、画面も文書も変えない。"
+     ],
+     "en": [
+      "Returns the rows of the tasks that meet every condition given, with the chosen columns and always taskUid.",
+      "readTaskRows does not follow the column filters and sort of the screen, and changes neither the screen nor the document.",
+      "A task is Delayed when the task is unfinished and, compared with the status date, is in progress past the planned finish, not started past the planned start, or suspended past the planned resume date. Without a status date no task is Delayed.",
+      "missingTaskUids lists the uids in taskUids that name no task.",
+      "`percentComplete` is calculated: actual working time divided by planned working time. The value of a finished task can be below or above 100. For example, 200 means that the task took twice the planned working time. To know whether a task is finished, check the actual finish, not `percentComplete`.",
+      "To search by a word, call readSearchRows."
+     ]
+    },
+    "source": {
+     "ja": "`FR-388`"
+    }
+   },
+   {
+    "id": "AM-40",
+    "group": {
+     "ja": "読む"
+    },
+    "name": "validateDocument",
+    "memberType": "method",
+    "purity": "semi-pure-mutable",
+    "arguments": [
+     {
+      "name": "checkKinds",
+      "type": "readonly CheckKind[]",
+      "meaning": {
+       "ja": "走らせる点検 —— 空なら全部",
+       "en": "The checks to run; an empty list runs every check"
+      }
+     }
+    ],
+    "returns": "ValidationOutcome",
+    "carries": {
+     "ja": [
+      "選んだ点検を今の文書に走らせ、点検ごとに問題の数とタスクの `uid` を返す（`FR-389` の 表 T-759）。",
+      "画面も文書も変えない。"
+     ],
+     "en": [
+      "Runs the chosen checks on the document and returns, for each check, the number of problems and the uids of the tasks with the problem.",
+      "validateDocument changes neither the screen nor the document.",
+      "The checks: schemaError (the file does not fit the GRS JSON Schema; always 0 for a document open in the page), actualFinishBeforeActualStart, actualFinishWithoutActualStart, actualInFuture (an actual date after the current time, not after the status date), predecessorFinishesAfterStart (a task not started whose finish-to-start predecessor finishes after the planned start of the task) and finishPassedWithoutActual (the planned finish is before the status date and the task has no actualFinish).",
+      "isChecked false means that GRS could not run the check; problemCount is then null, not 0.",
+      "For the exact delay analysis call readDelayDiagnosis."
+     ]
+    },
+    "source": {
+     "ja": "`FR-389`"
     }
    },
    {
@@ -4103,6 +4225,490 @@
     ],
     "source": {
      "ja": "`AM-19` ／ 表 T-035 の `AG-15`"
+    }
+   },
+   {
+    "id": "AV-45",
+    "name": "TaskRow",
+    "shape": "interface",
+    "fields": [
+     {
+      "name": "taskUid",
+      "type": "number",
+      "meaning": {
+       "ja": "タスクの `uid` —— いつも持つ"
+      }
+     },
+     {
+      "name": "taskName",
+      "type": "string",
+      "meaning": {
+       "ja": "タスクの名 —— 選ばなかった列は持たない"
+      },
+      "optional": true
+     },
+     {
+      "name": "resourceNames",
+      "type": "readonly string[]",
+      "meaning": {
+       "ja": "担当の名 —— 選ばなかった列は持たない"
+      },
+      "optional": true
+     },
+     {
+      "name": "start",
+      "type": "string | null",
+      "meaning": {
+       "ja": "予定の始まり —— 選ばなかった列は持たない"
+      },
+      "optional": true
+     },
+     {
+      "name": "finish",
+      "type": "string | null",
+      "meaning": {
+       "ja": "予定の終わり —— 選ばなかった列は持たない"
+      },
+      "optional": true
+     },
+     {
+      "name": "percentComplete",
+      "type": "number | null",
+      "meaning": {
+       "ja": "完了率 —— 選ばなかった列は持たない"
+      },
+      "optional": true
+     },
+     {
+      "name": "actualStart",
+      "type": "string | null",
+      "meaning": {
+       "ja": "実績の始まり —— 選ばなかった列は持たない"
+      },
+      "optional": true
+     },
+     {
+      "name": "actualFinish",
+      "type": "string | null",
+      "meaning": {
+       "ja": "実績の終わり —— 選ばなかった列は持たない"
+      },
+      "optional": true
+     },
+     {
+      "name": "progressStatus",
+      "type": "ProgressStatusName",
+      "meaning": {
+       "ja": "進み具合の状態 —— 選ばなかった列は持たない"
+      },
+      "optional": true
+     },
+     {
+      "name": "milestone",
+      "type": "boolean",
+      "meaning": {
+       "ja": "マイルストーンか —— 選ばなかった列は持たない"
+      },
+      "optional": true
+     },
+     {
+      "name": "taskGroupPath",
+      "type": "readonly string[]",
+      "meaning": {
+       "ja": "タスクグループの道筋 —— 選ばなかった列は持たない"
+      },
+      "optional": true
+     },
+     {
+      "name": "taskGroupId",
+      "type": "string | null",
+      "meaning": {
+       "ja": "タスクグループの `id` —— 選ばなかった列は持たない"
+      },
+      "optional": true
+     },
+     {
+      "name": "notes",
+      "type": "string | null",
+      "meaning": {
+       "ja": "備考 —— 選ばなかった列は持たない"
+      },
+      "optional": true
+     }
+    ],
+    "source": {
+     "ja": "`AM-39`"
+    }
+   },
+   {
+    "id": "AV-46",
+    "name": "TaskRowsOutcome",
+    "shape": "union",
+    "source": {
+     "ja": "`AM-39`"
+    },
+    "variants": [
+     {
+      "label": {
+       "ja": "読めたとき"
+      },
+      "fields": [
+       {
+        "name": "isAccepted",
+        "type": "true",
+        "meaning": {
+         "ja": "読めた"
+        }
+       },
+       {
+        "name": "rows",
+        "type": "readonly TaskRow[]",
+        "meaning": {
+         "ja": "行のうち、`offset` から `limit` まで（`AV-45`）"
+        }
+       },
+       {
+        "name": "rowCount",
+        "type": "number",
+        "meaning": {
+         "ja": "絞った後の行の数"
+        }
+       },
+       {
+        "name": "offset",
+        "type": "number",
+        "meaning": {
+         "ja": "返した最初の行の位置"
+        }
+       },
+       {
+        "name": "nextOffset",
+        "type": "number | null",
+        "meaning": {
+         "ja": "続きの最初の位置 —— 続きが無ければ `null`"
+        }
+       },
+       {
+        "name": "missingTaskUids",
+        "type": "readonly number[]",
+        "meaning": {
+         "ja": "`taskUids` のうち、タスクを指さない番号"
+        }
+       }
+      ]
+     },
+     {
+      "label": {
+       "ja": "拒んだとき"
+      },
+      "fields": [
+       {
+        "name": "isAccepted",
+        "type": "false",
+        "meaning": {
+         "ja": "拒んだ"
+        }
+       },
+       {
+        "name": "refusal",
+        "type": "Refusal",
+        "meaning": {
+         "ja": "拒否の値"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "AV-47",
+    "name": "TaskRowColumnKey",
+    "shape": "union",
+    "lead": {
+     "ja": "`AM-39` の `columnKeys` が名指せる列の名 —— 次のどれか 1 つ"
+    },
+    "variants": [
+     {
+      "type": "'taskName'",
+      "meaning": {
+       "ja": "`AV-45` の `taskName`"
+      }
+     },
+     {
+      "type": "'resourceNames'",
+      "meaning": {
+       "ja": "`AV-45` の `resourceNames`"
+      }
+     },
+     {
+      "type": "'start'",
+      "meaning": {
+       "ja": "`AV-45` の `start`"
+      }
+     },
+     {
+      "type": "'finish'",
+      "meaning": {
+       "ja": "`AV-45` の `finish`"
+      }
+     },
+     {
+      "type": "'percentComplete'",
+      "meaning": {
+       "ja": "`AV-45` の `percentComplete`"
+      }
+     },
+     {
+      "type": "'actualStart'",
+      "meaning": {
+       "ja": "`AV-45` の `actualStart`"
+      }
+     },
+     {
+      "type": "'actualFinish'",
+      "meaning": {
+       "ja": "`AV-45` の `actualFinish`"
+      }
+     },
+     {
+      "type": "'progressStatus'",
+      "meaning": {
+       "ja": "`AV-45` の `progressStatus`"
+      }
+     },
+     {
+      "type": "'milestone'",
+      "meaning": {
+       "ja": "`AV-45` の `milestone`"
+      }
+     },
+     {
+      "type": "'taskGroupPath'",
+      "meaning": {
+       "ja": "`AV-45` の `taskGroupPath`"
+      }
+     },
+     {
+      "type": "'taskGroupId'",
+      "meaning": {
+       "ja": "`AV-45` の `taskGroupId`"
+      }
+     },
+     {
+      "type": "'notes'",
+      "meaning": {
+       "ja": "`AV-45` の `notes`"
+      }
+     }
+    ],
+    "source": {
+     "ja": "`AM-39`"
+    }
+   },
+   {
+    "id": "AV-48",
+    "name": "CheckKind",
+    "shape": "union",
+    "lead": {
+     "ja": "`AM-40` の `checkKinds` が名指せる点検の名 —— 次のどれか 1 つ"
+    },
+    "variants": [
+     {
+      "type": "'schemaError'",
+      "meaning": {
+       "ja": "`GRS JSON` のスキーマに合わない所"
+      }
+     },
+     {
+      "type": "'actualFinishBeforeActualStart'",
+      "meaning": {
+       "ja": "実績の終わりが実績の始まりより前"
+      }
+     },
+     {
+      "type": "'actualFinishWithoutActualStart'",
+      "meaning": {
+       "ja": "実績の始まりが無い実績の終わり"
+      }
+     },
+     {
+      "type": "'actualInFuture'",
+      "meaning": {
+       "ja": "今より後の実績"
+      }
+     },
+     {
+      "type": "'predecessorFinishesAfterStart'",
+      "meaning": {
+       "ja": "未着手で、先行が自分の始まりより後に終わる"
+      }
+     },
+     {
+      "type": "'finishPassedWithoutActual'",
+      "meaning": {
+       "ja": "予定の終わりが基準日より前で、実績の終わりが無い"
+      }
+     }
+    ],
+    "source": {
+     "ja": "`AM-40` ／ `FR-389` の 表 T-759"
+    }
+   },
+   {
+    "id": "AV-49",
+    "name": "DocumentCheck",
+    "shape": "interface",
+    "fields": [
+     {
+      "name": "checkKind",
+      "type": "CheckKind",
+      "meaning": {
+       "ja": "点検の名（`AV-48`）"
+      }
+     },
+     {
+      "name": "isChecked",
+      "type": "boolean",
+      "meaning": {
+       "ja": "点検を走らせたか"
+      }
+     },
+     {
+      "name": "problemCount",
+      "type": "number | null",
+      "meaning": {
+       "ja": "問題の数 —— 走らせなかったときは `null`"
+      }
+     },
+     {
+      "name": "taskUids",
+      "type": "readonly number[]",
+      "meaning": {
+       "ja": "問題のあるタスクの `uid`、小さい順"
+      }
+     }
+    ],
+    "source": {
+     "ja": "`AM-40`"
+    }
+   },
+   {
+    "id": "AV-50",
+    "name": "ValidationOutcome",
+    "shape": "union",
+    "source": {
+     "ja": "`AM-40`"
+    },
+    "variants": [
+     {
+      "label": {
+       "ja": "走らせたとき"
+      },
+      "fields": [
+       {
+        "name": "isAccepted",
+        "type": "true",
+        "meaning": {
+         "ja": "走らせた"
+        }
+       },
+       {
+        "name": "checks",
+        "type": "readonly DocumentCheck[]",
+        "meaning": {
+         "ja": "点検ごとの結果（`AV-49`）"
+        }
+       }
+      ]
+     },
+     {
+      "label": {
+       "ja": "拒んだとき"
+      },
+      "fields": [
+       {
+        "name": "isAccepted",
+        "type": "false",
+        "meaning": {
+         "ja": "拒んだ"
+        }
+       },
+       {
+        "name": "refusal",
+        "type": "Refusal",
+        "meaning": {
+         "ja": "拒否の値"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "AV-51",
+    "name": "TaskPlanRange",
+    "shape": "interface",
+    "fields": [
+     {
+      "name": "start",
+      "type": "string",
+      "meaning": {
+       "ja": "期間の始まりの日時"
+      }
+     },
+     {
+      "name": "finish",
+      "type": "string",
+      "meaning": {
+       "ja": "期間の終わりの日時"
+      }
+     }
+    ],
+    "source": {
+     "ja": "`AM-39`"
+    }
+   },
+   {
+    "id": "AV-52",
+    "name": "ProgressStatusName",
+    "shape": "union",
+    "lead": {
+     "ja": "`AM-39` の `progressStatuses` が名指せる進捗ステータスの名（表 T-019a）—— 次のどれか 1 つ"
+    },
+    "variants": [
+     {
+      "type": "'notStarted'",
+      "meaning": {
+       "ja": "未着手"
+      }
+     },
+     {
+      "type": "'inProgress'",
+      "meaning": {
+       "ja": "進行中"
+      }
+     },
+     {
+      "type": "'finished'",
+      "meaning": {
+       "ja": "完了"
+      }
+     },
+     {
+      "type": "'suspendedWithoutResumeDate'",
+      "meaning": {
+       "ja": "再開の予定日の無い中断"
+      }
+     },
+     {
+      "type": "'suspendedWithResumeDate'",
+      "meaning": {
+       "ja": "再開の予定日のある中断"
+      }
+     }
+    ],
+    "source": {
+     "ja": "`AM-39` ／ `FR-010` の 表 T-019a"
     }
    }
   ]
