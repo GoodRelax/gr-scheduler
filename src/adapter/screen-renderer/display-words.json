@@ -5022,8 +5022,8 @@
     "en": "The file has no task group, so GRS cannot open the file."
    },
    "nextStep": {
-    "ja": "保存したときのファイルをそのまま開いてください",
-    "en": "Open the file as it was saved."
+    "ja": "タスクを 1 つ以上持つファイルを開いてください",
+    "en": "Open a file with at least one task."
    }
   },
   {
