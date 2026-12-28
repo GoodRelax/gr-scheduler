@@ -112,7 +112,7 @@ GRS は、GRS が読める形式の GRS JSON のファイルだけを開きま�
 |---|---|---|
 | `alpha` | α 版 | `schemaVersion` |
 | `beta` | 先行 β 版 | `schemaVersionUtc` |
-| `1.0.0` | GRS JSON 1.x (the version in the file) | `grsJsonVersion` 1.x.x |
+| `1.0.0` | GRS JSON 1.x（ファイルの中のバージョン） | `grsJsonVersion` 1.x.x |
 | `2.0.0` | GRS JSON 2.x | `grsJsonVersion` 2.x.x |
 
 変換のしかたは 2 つあります。どちらも同じ変換を使い、同じ結果になります。

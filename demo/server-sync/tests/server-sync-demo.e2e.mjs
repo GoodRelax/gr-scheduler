@@ -8,7 +8,7 @@
 // Windows only (the server is Windows PowerShell 5.1).
 
 import { spawn } from 'node:child_process'
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs'
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -23,6 +23,10 @@ const SMALL = 'sample-small-website-renewal.ja.json'
 // A Japanese name, spelled in escapes to keep the source ASCII (JDG-2595).
 const COPY = 'Demo Copy \u65e5\u672c\u8a9e.json'
 const OTHER = 'Three-Year Product Plan.json'
+// A GRS JSON 2.0.0 file whose first task holds slopes in elapsed minutes (1 day is 1440 minutes).
+const SLOPED = 'Sloped Task 2.0.0.json'
+const START_SLOPE = 1440
+const FINISH_SLOPE = 720
 
 const results = []
 function check(name, ok, detail = '') {
@@ -168,6 +172,33 @@ try {
   const updated = await waitFor(async () => readFileSync(smallPath, 'utf8') !== before, 30_000, 'the server file to change')
   check('Ctrl+S updates the server file', updated, serverCalls.slice(-3).join(', '))
   check('the written file is JSON', (() => { try { JSON.parse(readFileSync(smallPath, 'utf8')); return true } catch { return false } })())
+
+  // GRS JSON 2.0.0: a file with slopes is served, opened, saved and opened again without losing them.
+  const slopedDoc = JSON.parse(readFileSync(smallPath, 'utf8'))
+  check('the sample on the server is GRS JSON 2.0.0', slopedDoc.grsJsonVersion === '2.0.0', String(slopedDoc.grsJsonVersion))
+  slopedDoc.scheduleData.tasks[0].grs.startSlopeElapsedMinutes = START_SLOPE
+  slopedDoc.scheduleData.tasks[0].grs.finishSlopeElapsedMinutes = FINISH_SLOPE
+  const slopedPath = join(dataDir, SLOPED)
+  writeFileSync(slopedPath, JSON.stringify(slopedDoc, null, 2))
+  const slopedServed = await page.evaluate(async (name) => (await fetch(`/api/files/${encodeURIComponent(name)}`)).text(), SLOPED)
+  check('GET serves the 2.0.0 file as it is on disk', slopedServed === readFileSync(slopedPath, 'utf8'))
+  const slopesOf = (path) => {
+    const grs = JSON.parse(readFileSync(path, 'utf8')).scheduleData.tasks[0].grs
+    return `${grs.startSlopeElapsedMinutes}/${grs.finishSlopeElapsedMinutes}`
+  }
+  await pullFromServer(page, SLOPED)
+  check('the 2.0.0 file opens', await waitFor(async () => (await openedFileName(page)) === SLOPED, 30_000, 'opened file name'), await openedFileName(page))
+  const slopedBefore = readFileSync(slopedPath, 'utf8')
+  await page.keyboard.press('Control+s')
+  check('Ctrl+S saves the 2.0.0 file', await waitFor(async () => readFileSync(slopedPath, 'utf8') !== slopedBefore, 30_000, 'the 2.0.0 file to change'))
+  check('the saved file is GRS JSON 2.0.0', JSON.parse(readFileSync(slopedPath, 'utf8')).grsJsonVersion === '2.0.0')
+  check('the saved file keeps both slopes', slopesOf(slopedPath) === `${START_SLOPE}/${FINISH_SLOPE}`, slopesOf(slopedPath))
+  await pullFromServer(page, SMALL)
+  check('another file opens in between', await waitFor(async () => (await openedFileName(page)) === SMALL, 30_000, 'opened file name'), await openedFileName(page))
+  await pullFromServer(page, SLOPED)
+  check('the saved 2.0.0 file opens again', await waitFor(async () => (await openedFileName(page)) === SLOPED, 30_000, 'opened file name'), await openedFileName(page))
+  await pullFromServer(page, SMALL)
+  await waitFor(async () => (await openedFileName(page)) === SMALL, 30_000, 'opened file name')
 
   // UC-4: Save As -> the red sixth choice -> another name (Japanese allowed, JDG-2595).
   await pressCenter(page, '[data-icon="IC-2"]')
