@@ -313,13 +313,13 @@
    "family": "rows",
    "fields": {
     "evidence": 118,
-    "rows": 104,
+    "rows": 105,
     "xEvidence": 171
    },
    "prefixes": [
     "FR"
    ],
-   "count": 393
+   "count": 394
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -327,7 +327,7 @@
    "family": "rows",
    "fields": {
     "evidence": 292,
-    "rows": 234,
+    "rows": 232,
     "xEvidence": 444
    },
    "prefixes": [
@@ -380,7 +380,7 @@
     "WM",
     "ZE"
    ],
-   "count": 970
+   "count": 968
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1364,7 +1364,7 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 145
+   "count": 146
   },
   {
    "from": "docs/spec/_source/state-machines.json",
