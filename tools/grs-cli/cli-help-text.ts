@@ -2,6 +2,7 @@
 
 const EDIT_SAFETY_HELP =
   'A write requires expectedStamp. A --dryRun returns the file stamp as expectedStamp and makes no backup.\n' +
+  'An upgrade from GRS JSON 1.x keeps the original bytes at <file>.bak.v1. An existing <file>.bak.v1 blocks the upgrade.\n' +
   'An edit of an older file saves the newest GRS JSON version. A GRS that knows only the older version cannot open the saved file.'
 
 const EDIT_HELP = `${EDIT_SAFETY_HELP}\n` +

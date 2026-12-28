@@ -5,9 +5,9 @@ export interface FileIdentity {
   readonly inode: bigint
 }
 
-export interface FileOwner {
-  readonly uid: number
-  readonly gid: number
+export interface FileOwner<OwnerId extends number | bigint = number> {
+  readonly uid: OwnerId
+  readonly gid: OwnerId
 }
 
 export interface ScheduleFileSnapshot {
@@ -58,6 +58,9 @@ export function isSameFileIdentity(expected: FileIdentity, observed: FileIdentit
 }
 
 /** @purity pure */
-export function isSameFileOwner(expected: FileOwner, observed: FileOwner): boolean {
+export function isSameFileOwner<OwnerId extends number | bigint>(
+  expected: FileOwner<OwnerId>,
+  observed: FileOwner<NoInfer<OwnerId>>,
+): boolean {
   return expected.uid === observed.uid && expected.gid === observed.gid
 }

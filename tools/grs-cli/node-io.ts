@@ -15,13 +15,13 @@ import {
 } from './cli-io'
 import { fileErrorMessageOf, hasErrorCode, runNamedFileOperation } from './file-messages'
 import {
-  BACKUP_SUFFIX, PublicationRecoveryError, publicationFileNameOf, publishStagedFile, type PublicationFiles,
+  BACKUP_SUFFIX, VERSION_ONE_BACKUP_SUFFIX, PublicationRecoveryError,
+  publicationFileNameOf, publishStagedFile, type PublicationFiles,
 } from './file-publication'
 
 const TEMPORARY_FILE_MODE = 0o600
 const WRITE_MODE_BITS = 0o222
 const PERMISSION_MODE_BITS = 0o7777
-const VERSION_ONE_BACKUP_SUFFIX = '.v1.bak'
 const isPosix = process.platform !== 'win32'
 
 class ScheduleChangedError extends Error {
@@ -98,6 +98,16 @@ function readFileIdentity(path: string): FileIdentity | undefined {
 }
 
 /** @purity semi-pure-mutable */
+function readScheduleEntry(path: string): BigIntStats | undefined {
+  try {
+    return readFileEntry(path)
+  } catch (error) {
+    if (hasErrorCode(error, 'ELOOP')) throw new ScheduleChangedError()
+    throw error
+  }
+}
+
+/** @purity semi-pure-mutable */
 function readScheduleSnapshot(path: string, expected?: ScheduleFileSnapshot): ScheduleFileSnapshot {
   const descriptor = openSync(path, 'r')
   try {
@@ -132,17 +142,19 @@ function checkSchedulePaths(path: string, namedPath: string): void {
 /** @purity semi-pure-mutable */
 function checkScheduleUnchanged(file: ScheduleFile, namedPath: string, hasPassedWritableCheck = false): void {
   const { path, givenName, snapshot } = file
-  const entry = readFileEntry(path)
-  if (!isScheduleMetadataUnchanged(entry, snapshot)
-    || !isSameFileIdentity(snapshot.identity, readFileIdentity(namedPath))) {
+  const entry = readScheduleEntry(path)
+  if (!isScheduleMetadataUnchanged(entry, snapshot)) throw new ScheduleChangedError()
+  const namedEntry = readScheduleEntry(namedPath)
+  if (namedEntry === undefined || !isSameFileIdentity(snapshot.identity, identityOf(namedEntry))) {
     throw new ScheduleChangedError()
   }
   try {
     if (!readScheduleSnapshot(path, snapshot).bytes.equals(snapshot.bytes)) throw new ScheduleChangedError()
   } catch (error) {
     if (hasErrorCode(error, 'ENOENT') || hasErrorCode(error, 'ENOTDIR') || hasErrorCode(error, 'EISDIR')
+      || hasErrorCode(error, 'ELOOP')
       || ((hasErrorCode(error, 'EACCES') || hasErrorCode(error, 'EPERM'))
-        && !isScheduleMetadataUnchanged(readFileEntry(path), snapshot))) {
+        && !isScheduleMetadataUnchanged(readScheduleEntry(path), snapshot))) {
       throw new ScheduleChangedError()
     }
     throw error
@@ -150,13 +162,13 @@ function checkScheduleUnchanged(file: ScheduleFile, namedPath: string, hasPassed
   try {
     checkWritable(path, givenName, snapshot.mode)
   } catch (error) {
-    if (hasPassedWritableCheck || !isScheduleMetadataUnchanged(readFileEntry(path), snapshot)) {
+    if (hasPassedWritableCheck || !isScheduleMetadataUnchanged(readScheduleEntry(path), snapshot)) {
       throw new ScheduleChangedError()
     }
     throw error
   }
   checkSchedulePaths(path, namedPath)
-  if (!isSameFileEntry(entry, readFileEntry(namedPath)) || !isSameFileEntry(entry, readFileEntry(path))) {
+  if (!isSameFileEntry(entry, readScheduleEntry(namedPath)) || !isSameFileEntry(entry, readScheduleEntry(path))) {
     throw new ScheduleChangedError()
   }
 }
@@ -265,13 +277,26 @@ function publishSchedule(
   namedPath: string,
   stagedBackupPath: string,
   versionedBackupPath: string | undefined,
-  keepFile: (path: string) => void,
 ): PublishedFileOutcome {
   const { path, givenName, stagedPath } = files
   const backupIdentity = identityOf(lstatSync(stagedBackupPath, { bigint: true }))
   checkScheduleUnchanged(file, namedPath, true)
   const previousBackup = readBackupEntry(path, givenName)
-  let hasPublishedVersionedBackup = false
+  const versionedBackup = versionedBackupPath === undefined ? undefined : {
+    /** @purity non-pure */
+    publishBackup() {
+      try {
+        linkSync(stagedBackupPath, versionedBackupPath)
+      } catch (error) {
+        if (hasErrorCode(error, 'EEXIST')) throw new Error(`${givenName}${VERSION_ONE_BACKUP_SUFFIX} already exists`, { cause: error })
+        throw error
+      }
+    },
+    /** @purity non-pure */
+    removeBackup() {
+      removeOwnedFile(versionedBackupPath, backupIdentity)
+    },
+  }
   return publishStagedFile(files, previousBackup === undefined ? 'backingUp' : 'keepingPreviousBackup', {
     /** @purity non-pure */
     backUpDestination(backupPath) {
@@ -280,30 +305,12 @@ function publishSchedule(
     },
     /** @purity non-pure */
     publishDestination() {
-      if (versionedBackupPath !== undefined) {
-        try {
-          linkSync(stagedBackupPath, versionedBackupPath)
-          hasPublishedVersionedBackup = true
-        } catch (error) {
-          if (hasErrorCode(error, 'EEXIST')) throw new Error(`${givenName}${VERSION_ONE_BACKUP_SUFFIX} already exists`, { cause: error })
-          throw error
-        }
-      }
       checkScheduleUnchanged(file, namedPath, true)
       renameSync(stagedPath, path)
     },
     /** @purity non-pure */
-    restoreDestination(backupPath) {
-      if (versionedBackupPath !== undefined && hasPublishedVersionedBackup) {
-        try {
-          removeOwnedFile(versionedBackupPath, backupIdentity)
-        } catch {
-          keepFile(versionedBackupPath)
-        }
-      }
-      removeOwnedFile(backupPath, backupIdentity)
-    },
-  })
+    restoreDestination: (backupPath) => removeOwnedFile(backupPath, backupIdentity),
+  }, versionedBackup)
 }
 
 /** @purity non-pure */
@@ -328,7 +335,7 @@ function writeFileIfUnchanged(
         checkScheduleUnchanged(file, namedPath)
         return stageAndPublishFile(stagedPath, replacement,
           () => stageAndPublishFile(stagedBackupPath, snapshot.bytes,
-            () => publishSchedule(files, file, namedPath, stagedBackupPath, versionedBackupPath, keepFile),
+            () => publishSchedule(files, file, namedPath, stagedBackupPath, versionedBackupPath),
             keepFile,
           ),
           keepFile,

@@ -337,6 +337,16 @@ describe('Relay tools and usage',
       },
     )
 
+    it.each([['--help'], ['applyCommands', '--help'], ['applyFixProposals', '--help']])(
+      'describes the versioned backup in help for %j',
+      /** @purity non-pure */
+      async (...args) => {
+        const cli = fixture()
+        expect(await cli.run(args)).toBe(0)
+        expect(cli.stdout.join('\n')).toContain('An existing <file>.bak.v1 blocks the upgrade.')
+      },
+    )
+
     it('describes the read-only runtime and file requirements in general help', async () => {
       const cli = fixture()
       expect(await cli.run(['--help'])).toBe(0)
@@ -1291,6 +1301,17 @@ describe('Node.js atomic writes',
       },
     )
 
+    it('compares owner and group from bigint file entries',
+      /** @purity non-pure */
+      () => {
+        const entry = statSync(tmpdir(), { bigint: true })
+        const { uid, gid } = entry
+        expect(isSameFileOwner(entry, { uid, gid })).toBe(true)
+        expect(isSameFileOwner(entry, { uid: uid + 1n, gid })).toBe(false)
+        expect(isSameFileOwner(entry, { uid, gid: gid + 1n })).toBe(false)
+      },
+    )
+
     it('refuses through the command line an export onto the schedule it reads, under the same name or another',
       /** @purity non-pure */
       async () => {
@@ -1748,21 +1769,42 @@ describe('Node.js atomic writes',
         const firstSave = readFileSync(path, 'utf8')
         expect(readFileSync(`${path}.bak`, 'utf8')).toBe(original)
         expect(decodedScheduleOf(firstSave).grsJsonVersion).toBe(VERSION)
-        if (isUpgrade) expect(readFileSync(`${path}.v1.bak`, 'utf8')).toBe(original)
+        if (isUpgrade) expect(readFileSync(`${path}.bak.v1`, 'utf8')).toBe(original)
 
         const secondRequest = notesRequestOf(INLINE_NOTES, stampOf(decodedScheduleOf(firstSave)))
         expect(await main(['applyCommands', PLAN, '--request', secondRequest], io)).toBe(0)
         expect(readFileSync(`${path}.bak`, 'utf8')).toBe(firstSave)
         expect(decodedScheduleOf(io.readFile(PLAN)).scheduleData.tasks?.find((task) => task.uid === TASK_UID)?.notes)
           .toBe(INLINE_NOTES)
-        if (isUpgrade) expect(readFileSync(`${path}.v1.bak`, 'utf8')).toBe(original)
+        if (isUpgrade) expect(readFileSync(`${path}.bak.v1`, 'utf8')).toBe(original)
         expect(readdirSync(directory).sort()).toEqual(
-          (isUpgrade ? [PLAN, `${PLAN}.bak`, `${PLAN}.v1.bak`] : [PLAN, `${PLAN}.bak`]).sort(),
+          (isUpgrade ? [PLAN, `${PLAN}.bak`, `${PLAN}.bak.v1`] : [PLAN, `${PLAN}.bak`]).sort(),
         )
       } finally {
         rmSync(directory, { force: true, recursive: true })
       }
     })
+
+    it('keeps the upgrade backup after editing a schedule with a .v1 name',
+      /** @purity non-pure */
+      async () => {
+        const directory = mkdtempSync(join(realpathSync(tmpdir()), 'grs-'))
+        try {
+          const original = oldSchedule()
+          const otherScheduleName = `${PLAN}.v1`
+          writeFileSync(join(directory, PLAN), original, 'utf8')
+          writeFileSync(join(directory, otherScheduleName), SAMPLE, 'utf8')
+          const io = recordedNodeIo(directory)
+          expect(await main(['applyCommands', PLAN, '--request', notesRequestOf(FILE_NOTES)], io)).toBe(0)
+          expect(await main(['applyCommands', otherScheduleName, '--request', notesRequestOf(INLINE_NOTES)], io)).toBe(0)
+          expect(io.readFile(`${PLAN}.bak`)).toBe(original)
+          expect(io.readFile(`${PLAN}.bak.v1`)).toBe(original)
+          expect(io.readFile(`${otherScheduleName}.bak`)).toBe(SAMPLE)
+        } finally {
+          rmSync(directory, { force: true, recursive: true })
+        }
+      },
+    )
 
     it('refuses an upgrade when the versioned backup name is occupied', async () => {
       const directory = mkdtempSync(join(realpathSync(tmpdir()), 'grs-'))
@@ -1771,14 +1813,14 @@ describe('Node.js atomic writes',
         const original = oldSchedule()
         writeFileSync(path, original, 'utf8')
         writeFileSync(`${path}.bak`, 'ordinary backup', 'utf8')
-        writeFileSync(`${path}.v1.bak`, 'versioned backup', 'utf8')
+        writeFileSync(`${path}.bak.v1`, 'versioned backup', 'utf8')
         const io = recordedNodeIo(directory)
         expect(await main(['applyCommands', PLAN, '--request', notesRequestOf(FILE_NOTES)], io)).toBe(1)
-        expect(io.writeStderr).toHaveBeenLastCalledWith(`refused: ${PLAN}.v1.bak already exists`)
+        expect(io.writeStderr).toHaveBeenLastCalledWith(`refused: ${PLAN}.bak.v1 already exists`)
         expect(io.readFile(PLAN)).toBe(original)
         expect(io.readFile(`${PLAN}.bak`)).toBe('ordinary backup')
-        expect(io.readFile(`${PLAN}.v1.bak`)).toBe('versioned backup')
-        expect(readdirSync(directory).sort()).toEqual([PLAN, `${PLAN}.bak`, `${PLAN}.v1.bak`].sort())
+        expect(io.readFile(`${PLAN}.bak.v1`)).toBe('versioned backup')
+        expect(readdirSync(directory).sort()).toEqual([PLAN, `${PLAN}.bak`, `${PLAN}.bak.v1`].sort())
       } finally {
         rmSync(directory, { force: true, recursive: true })
       }
@@ -1816,8 +1858,63 @@ describe('Node.js atomic writes',
           expect(io.writeStderr.mock.invocationCallOrder.at(-1)).toBeGreaterThan(io.writeStdout.mock.invocationCallOrder[0]!)
           expect(decodedScheduleOf(io.readFile(PLAN)).grsJsonVersion).toBe(VERSION)
           expect(io.readFile(`${PLAN}.bak`)).toBe(schedule)
-          expect(io.readFile(`${PLAN}.v1.bak`)).toBe(schedule)
+          expect(io.readFile(`${PLAN}.bak.v1`)).toBe(schedule)
           expect(io.readFile(keptNames[0]!)).toBe('previous backup')
+        } finally {
+          rmSync(directory, { force: true, recursive: true })
+        }
+      },
+    )
+
+    it.each([false, true])('recovers the previous backup after failed upgrade publication with versioned removal blocked = %s',
+      /** @purity non-pure */
+      async (isVersionedRemovalBlocked) => {
+        const fs = await vi.importActual<typeof import('node:fs')>('node:fs')
+        const directory = mkdtempSync(join(realpathSync(tmpdir()), 'grs-'))
+        try {
+          const path = join(directory, PLAN)
+          const original = oldSchedule()
+          const backupName = `${PLAN}.bak`
+          const versionedBackupName = `${PLAN}.bak.v1`
+          const versionedBackupPath = join(directory, versionedBackupName)
+          writeFileSync(path, original, 'utf8')
+          writeFileSync(join(directory, backupName), 'previous backup', 'utf8')
+          const io = recordedNodeIo(directory)
+          await vi.mocked(renameSync).withImplementation(
+            /** @purity non-pure */
+            (from, to) => {
+              if (to === path) throw new Error('schedule publication blocked')
+              fs.renameSync(from, to)
+            },
+            /** @purity non-pure */
+            async () => {
+              await vi.mocked(rmSync).withImplementation(
+                /** @purity non-pure */
+                (name, options) => {
+                  if (isVersionedRemovalBlocked && name === versionedBackupPath) throw new Error('versioned removal blocked')
+                  fs.rmSync(name, options)
+                },
+                /** @purity non-pure */
+                async () => {
+                  expect(await main(['applyCommands', PLAN, '--request', notesRequestOf(FILE_NOTES)], io)).toBe(1)
+                },
+              )
+            },
+          )
+          expect(io.readFile(PLAN)).toBe(original)
+          expect(io.readFile(backupName)).toBe('previous backup')
+          expect(io.writeStdout).not.toHaveBeenCalled()
+          const retainedNames = [PLAN, backupName]
+          if (isVersionedRemovalBlocked) {
+            retainedNames.push(versionedBackupName)
+            expect(io.readFile(versionedBackupName)).toBe(original)
+            expect(io.writeStderr).toHaveBeenLastCalledWith(
+              `refused: schedule publication blocked. Backup recovery failed. Backup content remains at ${versionedBackupName}.`,
+            )
+          } else {
+            expect(io.writeStderr).toHaveBeenLastCalledWith('refused: schedule publication blocked')
+          }
+          expect(readdirSync(directory).sort()).toEqual(retainedNames.sort())
         } finally {
           rmSync(directory, { force: true, recursive: true })
         }
@@ -1985,6 +2082,66 @@ describe('Node.js atomic writes',
         rmSync(directory, { force: true, recursive: true })
       }
     })
+
+    it.skipIf(!canCreateFileSymlink()).each([false, true])(
+      'reports fileChanged for a symbolic link loop after backup publication with recovery blocked = %s',
+      /** @purity non-pure */
+      async (isRecoveryBlocked) => {
+        const fs = await vi.importActual<typeof import('node:fs')>('node:fs')
+        const directory = mkdtempSync(join(realpathSync(tmpdir()), 'grs-'))
+        try {
+          const targetName = 'target.json'
+          const targetPath = join(directory, targetName)
+          const namedPath = join(directory, PLAN)
+          const backupName = `${targetName}.bak`
+          const backupPath = join(directory, backupName)
+          writeFileSync(targetPath, SAMPLE, 'utf8')
+          writeFileSync(backupPath, 'previous backup', 'utf8')
+          symlinkSync(targetName, namedPath, 'file')
+          const io = recordedNodeIo(directory)
+          await vi.mocked(renameSync).withImplementation(
+            /** @purity non-pure */
+            (from, to) => {
+              fs.renameSync(from, to)
+              if (to === backupPath && from !== targetPath && !String(from).endsWith('.tmp.bak')) {
+                fs.rmSync(namedPath)
+                fs.symlinkSync(PLAN, namedPath, 'file')
+              }
+            },
+            /** @purity non-pure */
+            async () => {
+              await vi.mocked(rmSync).withImplementation(
+                /** @purity non-pure */
+                (name, options) => {
+                  if (isRecoveryBlocked && name === backupPath) throw new Error('backup removal blocked')
+                  fs.rmSync(name, options)
+                },
+                /** @purity non-pure */
+                async () => {
+                  expect(await main(['applyCommands', PLAN, '--request', notesRequestOf(FILE_NOTES)], io)).toBe(1)
+                },
+              )
+            },
+          )
+          expect(JSON.parse(io.writeStdout.mock.calls[0]![0])).toMatchObject({
+            refusal: { reason: 'fileChanged', message: 'the file changed while editing' },
+          })
+          expect(readlinkSync(namedPath)).toBe(PLAN)
+          expect(io.readFile(targetName)).toBe(SAMPLE)
+          const keptNames = readdirSync(directory).filter((name) => name.endsWith('.tmp.bak'))
+          expect(keptNames).toHaveLength(isRecoveryBlocked ? 1 : 0)
+          expect(io.readFile(backupName)).toBe(isRecoveryBlocked ? SAMPLE : 'previous backup')
+          const stderr = ['refused: the file changed while editing']
+          if (isRecoveryBlocked) {
+            expect(io.readFile(keptNames[0]!)).toBe('previous backup')
+            stderr.push(`warning: Backup recovery failed. Backup content remains at ${backupName} and ${keptNames[0]}.`)
+          }
+          expect(io.writeStderr.mock.calls.flat()).toEqual(stderr)
+        } finally {
+          rmSync(directory, { force: true, recursive: true })
+        }
+      },
+    )
 
     it('reports fileChanged when a directory replaces the schedule before the final check',
       /** @purity non-pure */
