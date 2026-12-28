@@ -211,6 +211,9 @@ export type RefusalReason =
   | 'historyEmpty'
   | 'fixProposalsEmpty'
   | 'importNotApplied'
+  | 'noOpenedFile'
+  | 'unsavedEditsExist'
+  | 'openedFileUnreadable'
   | 'schemaViolation'
   | 'grsJsonVersionTooNew'
   | 'grsJsonVersionTooOld'
@@ -322,6 +325,11 @@ export type ImportOutcome =
       readonly isScheduleDataUpdated: boolean
     }
   | { readonly isAccepted: true; readonly pendingQuestion: string; readonly stamp: DocumentStamp }
+  | { readonly isAccepted: false; readonly refusal: Refusal }
+
+// Spec: AV-44
+export type ReopenOutcome =
+  | { readonly isAccepted: true; readonly stamp: DocumentStamp; readonly openedFileName: string }
   | { readonly isAccepted: false; readonly refusal: Refusal }
 
 // Spec: AV-16
@@ -457,6 +465,8 @@ export interface AgentApi {
   importDocument(source: ImportSource): Promise<ImportOutcome>
   /** @purity non-pure */
   requestOpenFile(): ImportOutcome
+  /** @purity non-pure */
+  reopenFile(canDiscardUnsavedEdits: boolean, expectedStamp: DocumentStamp): Promise<ReopenOutcome>
   /** @purity non-pure */
   applyFixProposals(expectedStamp: DocumentStamp, fixProposalKeys: readonly string[]): WriteOutcome
 

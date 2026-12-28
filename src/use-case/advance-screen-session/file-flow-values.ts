@@ -198,6 +198,7 @@ export type FileFlowValuesAxes = Omit<FileFlowValues, 'openedFileName' | 'droppe
 export type FileFlowValuesEvent =
   | { readonly type: 'documentOpenAsked'; readonly openRoute: FileFlowValuesEventCarried['openRoute'] }
   | { readonly type: 'agentDocumentHanded' }
+  | { readonly type: 'agentReopenAsked' }
   | { readonly type: 'documentFileWriteAsked'; readonly writeForm: FileFlowValuesEventCarried['writeForm']; readonly fixBundle: FileFlowValuesEventCarried['fixBundle'] }
   | { readonly type: 'openChoiceAnswered'; readonly openChoice: FileFlowValuesEventCarried['openChoice']; readonly question: FileFlowValuesEventCarried['question'] }
   | { readonly type: 'mergeMappingAnswered'; readonly mergeMapping: FileFlowValuesEventCarried['mergeMapping'] }
@@ -206,12 +207,12 @@ export type FileFlowValuesEvent =
   | { readonly type: 'newDocumentEntryPressed'; readonly question: FileFlowValuesEventCarried['question'] }
   | { readonly type: 'grsResetEntryPressed'; readonly question: FileFlowValuesEventCarried['question'] }
   | { readonly type: 'flowSurfaceClosed'; readonly surfaceName: FileFlowValuesEventCarried['surfaceName'] }
-  | { readonly type: 'documentFileRead'; readonly question: FileFlowValuesEventCarried['question']; readonly incomingFile: FileFlowValuesEventCarried['incomingFile'] }
+  | { readonly type: 'documentFileRead'; readonly question: FileFlowValuesEventCarried['question']; readonly incomingFile: FileFlowValuesEventCarried['incomingFile']; readonly isReplacePermitted: FileFlowValuesEventCarried['isReplacePermitted'] }
   | { readonly type: 'documentOpenFailed' }
   | { readonly type: 'mergeMappingAsked'; readonly mergeCandidates: FileFlowValuesEventCarried['mergeCandidates']; readonly unreadColumns: FileFlowValuesEventCarried['unreadColumns'] }
   | { readonly type: 'brokenSpotsAsked'; readonly unreadColumns: FileFlowValuesEventCarried['unreadColumns']; readonly leftOutTaskNames: FileFlowValuesEventCarried['leftOutTaskNames'] }
   | { readonly type: 'brokenSpotsAccepted' }
-  | { readonly type: 'documentOpenApplied'; readonly droppedTaskNames: FileFlowValuesEventCarried['droppedTaskNames']; readonly missingTaskNames: FileFlowValuesEventCarried['missingTaskNames']; readonly exceptionDaysWithUnreadTimes: FileFlowValuesEventCarried['exceptionDaysWithUnreadTimes']; readonly reportedCounts: FileFlowValuesEventCarried['reportedCounts']; readonly openedFileName: FileFlowValuesEventCarried['openedFileName']; readonly openChoice: FileFlowValuesEventCarried['openChoice'] }
+  | { readonly type: 'documentOpenApplied'; readonly droppedTaskNames: FileFlowValuesEventCarried['droppedTaskNames']; readonly missingTaskNames: FileFlowValuesEventCarried['missingTaskNames']; readonly exceptionDaysWithUnreadTimes: FileFlowValuesEventCarried['exceptionDaysWithUnreadTimes']; readonly reportedCounts: FileFlowValuesEventCarried['reportedCounts']; readonly openedFileName: FileFlowValuesEventCarried['openedFileName']; readonly openChoice: FileFlowValuesEventCarried['openChoice']; readonly isHandedDocument: FileFlowValuesEventCarried['isHandedDocument'] }
   | { readonly type: 'overwriteQuestionRaised'; readonly question: FileFlowValuesEventCarried['question'] }
   | { readonly type: 'documentFileSaved'; readonly openedFileName: FileFlowValuesEventCarried['openedFileName'] }
   | { readonly type: 'diagnosticFixBackupSaved' }
@@ -234,6 +235,7 @@ export type FileFlowValuesEffectName =
 export type FileFlowValuesGuardName =
   | 'hasAnythingToReport'
   | 'isBackToSavedDocument'
+  | 'isAgentReopenRoute'
   | 'isBaselineRoute'
   | 'isDifferenceReviewSurface'
   | 'isFileOperationQuestion'
@@ -243,6 +245,8 @@ export type FileFlowValuesGuardName =
   | 'isOverwriteQuestion'
   | 'isProceeding'
   | 'isReplaceChoice'
+  | 'isHandedDocument'
+  | 'isReplacePermitted'
   | 'isReplaceWithoutChooser'
 
 export type FileFlowSurfaceName =
@@ -276,6 +280,14 @@ const FILE_FLOW_VALUES_GUARDS = {
       || (event.reportedCounts?.length ?? NaN) > 0,
   isBackToSavedDocument: (event: Extract<FileFlowValuesEvent, { readonly type: 'documentEditApplied' }>): boolean =>
     event.isBackToSavedDocument,
+  isAgentReopenRoute: (values: FileFlowValues): boolean => {
+    const fileOperationOpenRoute =
+      values.currentFileOperationState.kind === 'readingDocumentFile' ? values.currentFileOperationState.openRoute
+      : values.currentFileOperationState.kind === 'awaitingBrokenSpotsAnswer' ? values.currentFileOperationState.openRoute
+      : values.currentFileOperationState.kind === 'leavingOutBrokenSpots' ? values.currentFileOperationState.openRoute
+      : null
+    return fileOperationOpenRoute === 'agentReopen'
+  },
   isBaselineRoute: (values: FileFlowValues): boolean => {
     const fileOperationOpenRoute =
       values.currentFileOperationState.kind === 'readingDocumentFile' ? values.currentFileOperationState.openRoute
@@ -302,12 +314,16 @@ const FILE_FLOW_VALUES_GUARDS = {
     const confirmationQuestion =
       values.currentConfirmationState.kind === 'questionAsked' ? values.currentConfirmationState.question
       : null
-    return (['QN-4', 'QN-20'] as readonly unknown[]).includes(confirmationQuestion?.question)
+    return (['QN-4', 'QN-20', 'QN-21'] as readonly unknown[]).includes(confirmationQuestion?.question)
   },
   isProceeding: (event: Extract<FileFlowValuesEvent, { readonly type: 'confirmationAnswered' }>): boolean =>
     event.isProceeding,
   isReplaceChoice: (event: Extract<FileFlowValuesEvent, { readonly type: 'openChoiceAnswered' | 'documentOpenApplied' }>): boolean =>
     event.openChoice === 'replace',
+  isHandedDocument: (event: Extract<FileFlowValuesEvent, { readonly type: 'documentOpenApplied' }>): boolean =>
+    event.isHandedDocument,
+  isReplacePermitted: (event: Extract<FileFlowValuesEvent, { readonly type: 'documentFileRead' }>): boolean =>
+    event.isReplacePermitted,
   isReplaceWithoutChooser: (values: FileFlowValues): boolean => {
     const fileOperationOpenRoute =
       values.currentFileOperationState.kind === 'readingDocumentFile' ? values.currentFileOperationState.openRoute
@@ -370,6 +386,11 @@ const REGION_TABLE = regionTable<FileFlowValues, FileFlowValuesEvent, FileFlowVa
             { guard: [{ in: 'confirmationStateMachine.notAsked' }], to: 'readingDocumentFile' },
           ],
         },
+        agentReopenAsked: {
+          idle: [
+            { guard: [{ in: 'confirmationStateMachine.notAsked' }], to: 'readingDocumentFile' },
+          ],
+        },
         documentFileWriteAsked: {
           idle: [
             { guard: [{ in: 'confirmationStateMachine.notAsked' }], to: 'writingDocumentFile', effect: 'writeDocumentFile' },
@@ -405,7 +426,9 @@ const REGION_TABLE = regionTable<FileFlowValues, FileFlowValuesEvent, FileFlowVa
             { guard: [{ name: 'isReplaceWithoutChooser' }, { in: 'unsavedEditsStateMachine.editsUnsaved' }], to: 'awaitingDiscardAnswer' },
             { guard: [{ name: 'isReplaceWithoutChooser' }, { in: 'unsavedEditsStateMachine.nothingUnsaved' }], to: 'importingDocument' },
             { guard: [{ name: 'isBaselineRoute' }], to: 'importingDocument' },
-            { guard: [{ name: 'isReplaceWithoutChooser', not: true }, { name: 'isBaselineRoute', not: true }], to: 'awaitingOpenChoice', effect: { type: 'raiseFlowSurface', surfaceName: 'U-56' } },
+            { guard: [{ name: 'isAgentReopenRoute' }, { name: 'isReplacePermitted' }], to: 'importingDocument' },
+            { guard: [{ name: 'isAgentReopenRoute' }, { name: 'isReplacePermitted', not: true }], to: 'idle' },
+            { guard: [{ name: 'isReplaceWithoutChooser', not: true }, { name: 'isBaselineRoute', not: true }, { name: 'isAgentReopenRoute', not: true }], to: 'awaitingOpenChoice', effect: { type: 'raiseFlowSurface', surfaceName: 'U-56' } },
           ],
           leavingOutBrokenSpots: [
             { guard: [{ name: 'isReplaceWithoutChooser' }, { in: 'unsavedEditsStateMachine.editsUnsaved' }], to: 'awaitingDiscardAnswer' },
@@ -582,9 +605,10 @@ const REGION_TABLE = regionTable<FileFlowValues, FileFlowValuesEvent, FileFlowVa
         documentOpenApplied: {
           nothingUnsaved: [
             { guard: [{ name: 'isReplaceChoice', not: true }], to: 'editsUnsaved' },
+            { guard: [{ name: 'isReplaceChoice' }, { name: 'isHandedDocument' }], to: 'editsUnsaved' },
           ],
           editsUnsaved: [
-            { guard: [{ name: 'isReplaceChoice' }], to: 'nothingUnsaved' },
+            { guard: [{ name: 'isReplaceChoice' }, { name: 'isHandedDocument', not: true }], to: 'nothingUnsaved' },
           ],
         },
         documentFileSaved: {
@@ -623,6 +647,7 @@ const REGION_TABLE = regionTable<FileFlowValues, FileFlowValuesEvent, FileFlowVa
   guards: {
     hasAnythingToReport: (_values, event) => FILE_FLOW_VALUES_GUARDS.hasAnythingToReport(event as Extract<FileFlowValuesEvent, { readonly type: 'documentOpenApplied' }>),
     isBackToSavedDocument: (_values, event) => FILE_FLOW_VALUES_GUARDS.isBackToSavedDocument(event as Extract<FileFlowValuesEvent, { readonly type: 'documentEditApplied' }>),
+    isAgentReopenRoute: (values, _event) => FILE_FLOW_VALUES_GUARDS.isAgentReopenRoute(values),
     isBaselineRoute: (values, _event) => FILE_FLOW_VALUES_GUARDS.isBaselineRoute(values),
     isDifferenceReviewSurface: (_values, event) => FILE_FLOW_VALUES_GUARDS.isDifferenceReviewSurface(event as Extract<FileFlowValuesEvent, { readonly type: 'flowSurfaceClosed' }>),
     isFileOperationQuestion: (values, _event) => FILE_FLOW_VALUES_GUARDS.isFileOperationQuestion(values),
@@ -632,20 +657,22 @@ const REGION_TABLE = regionTable<FileFlowValues, FileFlowValuesEvent, FileFlowVa
     isOverwriteQuestion: (values, _event) => FILE_FLOW_VALUES_GUARDS.isOverwriteQuestion(values),
     isProceeding: (_values, event) => FILE_FLOW_VALUES_GUARDS.isProceeding(event as Extract<FileFlowValuesEvent, { readonly type: 'confirmationAnswered' }>),
     isReplaceChoice: (_values, event) => FILE_FLOW_VALUES_GUARDS.isReplaceChoice(event as Extract<FileFlowValuesEvent, { readonly type: 'openChoiceAnswered' | 'documentOpenApplied' }>),
+    isHandedDocument: (_values, event) => FILE_FLOW_VALUES_GUARDS.isHandedDocument(event as Extract<FileFlowValuesEvent, { readonly type: 'documentOpenApplied' }>),
+    isReplacePermitted: (_values, event) => FILE_FLOW_VALUES_GUARDS.isReplacePermitted(event as Extract<FileFlowValuesEvent, { readonly type: 'documentFileRead' }>),
     isReplaceWithoutChooser: (values, _event) => FILE_FLOW_VALUES_GUARDS.isReplaceWithoutChooser(values),
   },
 })
 
 type FileFlowValuesTableParts = {
   readonly carried: {
-    readonly 'fileOperationStateMachine.readingDocumentFile': (values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'documentOpenAsked' | 'agentDocumentHanded' | 'documentFileWriteAsked' }>) => Pick<FileFlowValuesStateCarried, 'openRoute'>
+    readonly 'fileOperationStateMachine.readingDocumentFile': (values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'documentOpenAsked' | 'agentDocumentHanded' | 'agentReopenAsked' | 'documentFileWriteAsked' }>) => Pick<FileFlowValuesStateCarried, 'openRoute'>
     readonly 'fileOperationStateMachine.awaitingBrokenSpotsAnswer': (values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'documentOpenAsked' | 'documentFileWriteAsked' | 'brokenSpotsAsked' }>) => Pick<FileFlowValuesStateCarried, 'openRoute'> & Partial<Pick<FileFlowValuesStateCarried, 'unreadColumns' | 'leftOutTaskNames'>>
     readonly 'fileOperationStateMachine.leavingOutBrokenSpots': (values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'documentOpenAsked' | 'documentFileWriteAsked' | 'brokenSpotsAccepted' }>) => Pick<FileFlowValuesStateCarried, 'openRoute'>
     readonly 'fileOperationStateMachine.writingDocumentFile': (values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'documentOpenAsked' | 'documentFileWriteAsked' | 'confirmationAnswered' }>) => Pick<FileFlowValuesStateCarried, 'fixBundle'>
     readonly 'confirmationStateMachine.questionAsked': (values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'changeQuestionRaised' | 'newDocumentEntryPressed' | 'grsResetEntryPressed' | 'openChoiceAnswered' | 'documentFileRead' | 'overwriteQuestionRaised' }>) => Pick<FileFlowValuesStateCarried, 'owedAction' | 'question'>
   }
   readonly effects: EffectBuilders<FileFlowValues, FileFlowValuesEvent, FileFlowValuesEffect, {
-    readonly readDocumentFile: 'documentOpenAsked' | 'agentDocumentHanded'
+    readonly readDocumentFile: 'documentOpenAsked' | 'agentDocumentHanded' | 'agentReopenAsked'
     readonly writeDocumentFile: 'documentFileWriteAsked'
     readonly importIncomingDocument: 'documentFileRead' | 'openChoiceAnswered' | 'confirmationAnswered' | 'mergeMappingAnswered' | 'brokenSpotsAccepted'
     readonly discardIncomingDocument: 'confirmationAnswered' | 'mergeMappingAnswered' | 'flowSurfaceClosed'
