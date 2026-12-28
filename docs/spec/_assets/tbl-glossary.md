@@ -260,7 +260,7 @@
 | K-61 | テーマ | `isThemeMonochrome` | モノクロにするか |
 | K-62 | ズーム | `zoomStep` ⛔ | 1 ノッチの倍率 |
 | K-63 | ズーム | `zoomMin` ⛔ | 下限 |
-| K-64 | ズーム | `zoomMax` ⛔ | 上限 |
+| K-64 | ズーム | `zoomMax` ⛔ | 横の倍率の上限 |
 | K-65 | ズーム | `canvasPaddingPx` | キャンバスの余白 |
 | K-67 | 画面の状態 | `zoomX` | 1 日の幅 |
 | K-68 | 画面の状態 | `zoomY` | 縦のズーム倍率 |
