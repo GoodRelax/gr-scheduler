@@ -1,4 +1,4 @@
-// File: cr-943-slope-handle.contract.test: CR-943 spec-only cases: the slope handle snaps to the unit in effect, stops at the span and writes nothing when it is not moved (SCN-194).
+// File: cr-943-slope-handle.contract.test: CR-943 spec-only cases: the slope handle snaps to the unit in effect, stops at the span and writes nothing when it is not moved (SCN-194); a held fraction and the limit are places it snaps to (SCN-201).
 
 import { afterEach, describe, expect, it } from 'vitest'
 
@@ -14,9 +14,9 @@ afterEach(restoreAnimationFrames)
 const UID = 1
 const HELD = 2160
 
-const documentWith = (pxPerDay: number, isTimeShown: boolean, startSlopeElapsedMinutes: number): Document =>
+const documentWith = (pxPerDay: number, isTimeShown: boolean, startSlopeElapsedMinutes: number, finish = '2026-12-09T17:00:00'): Document =>
   asDocument({
-    tasks: [taskRow(UID, { start: '2026-12-07T08:00:00', finish: '2026-12-09T17:00:00', grs: { startSlopeElapsedMinutes } })],
+    tasks: [taskRow(UID, { start: '2026-12-07T08:00:00', finish, grs: { startSlopeElapsedMinutes } })],
     settings: {
       isTimeOfDayVisible: isTimeShown,
       dayWidthPx: (SETTINGS_DEFAULTS['dayWidthPx'] as number) * (pxPerDay / SETTINGS_CONSTANTS.pxPerDayAt1x),
@@ -65,5 +65,33 @@ describe('SCN-194 -- the start slope handle', () => {
     expect(snapMinutesOf(frameOf(on.loop).pxPerDay, document.documentSettings!)).toBe(15)
     dragTo(on as unknown as Stage, handle(), left() + (frameOf(on.loop).pxPerDay * 100) / 1440)
     expect(slopeOf(on)).toBe(105)
+  })
+})
+
+// Spec: IMPS-1585, IMPS-1586, IMPS-1588
+describe('SCN-201 -- the handle moves a slope that is no whole number of days, with the time of day hidden', () => {
+  it('SCN-201: on a 540 minute task the handle goes from the limit to 0 and back', () => {
+    const { on, handle, left } = selected(stage(documentWith(100, false, 540, '2026-12-07T17:00:00')))
+    dragTo(on, handle(), left())
+    expect(slopeOf(on)).toBe(0)
+    dragTo(on, handle(), planBox(on.loop, UID).x1)
+    expect(slopeOf(on)).toBe(540)
+  })
+
+  it('SCN-201: released one pixel off the press, the handle keeps 2160', () => {
+    const { on, handle } = selected(stage(documentWith(100, false, HELD)))
+    const at = handle()
+    dragTo(on, at, at.x + 1)
+    expect(slopeOf(on)).toBe(HELD)
+  })
+
+  it.each([
+    [HELD, 2, 2880],
+    [HELD, 0, 0],
+    [3420, 2, 2880],
+  ])('SCN-201: a start slope of %i pulled to day column %i holds %i', (held, column, expected) => {
+    const { on, handle, left } = selected(stage(documentWith(100, false, held)))
+    dragTo(on, handle(), left() + column * frameOf(on.loop).pxPerDay)
+    expect(slopeOf(on)).toBe(expected)
   })
 })

@@ -194,15 +194,24 @@ function withDayAliasesRenamed(projectPassthrough: Passthrough, frames: Readonly
 // Spec: EX-6, IMPS-2121
 // Why: the start slope keeps what fits first, as the converter page cuts it.
 /** @purity pure */
-function minutesThatFit(days: SlopeReading, minutesPerDay: number, plan: number | null): SlopeReading {
-  const start = days.startSlopeElapsedMinutes === undefined ? undefined : days.startSlopeElapsedMinutes * minutesPerDay
-  const finish = days.finishSlopeElapsedMinutes === undefined ? undefined : days.finishSlopeElapsedMinutes * minutesPerDay
+function minutesThatFit(read: SlopeReading, plan: number | null): SlopeReading {
+  const { startSlopeElapsedMinutes: start, finishSlopeElapsedMinutes: finish } = read
   const room = plan === null ? Number.POSITIVE_INFINITY : Math.max(plan, 0)
   const keptStart = start === undefined ? undefined : Math.min(start, room)
   const keptFinish = finish === undefined ? undefined : Math.min(finish, room - (keptStart ?? 0))
   return {
     ...(keptStart === undefined ? {} : { startSlopeElapsedMinutes: keptStart }),
     ...(keptFinish === undefined ? {} : { finishSlopeElapsedMinutes: keptFinish }),
+  }
+}
+
+// Spec: EX-6
+/** @purity pure */
+function minutesOfDays(days: SlopeReading, minutesPerDay: number): SlopeReading {
+  const { startSlopeElapsedMinutes: start, finishSlopeElapsedMinutes: finish } = days
+  return {
+    ...(start === undefined ? {} : { startSlopeElapsedMinutes: start * minutesPerDay }),
+    ...(finish === undefined ? {} : { finishSlopeElapsedMinutes: finish * minutesPerDay }),
   }
 }
 
@@ -213,25 +222,28 @@ function lengthOf(slopes: SlopeReading): number {
 
 // Spec: EX-6, EX-16, RS-116
 /** @purity pure */
-export function withDaySlopesInMinutes(scheduleData: ScheduleData): {
+export function withSlopesReadToFit(scheduleData: ScheduleData): {
   readonly scheduleData: ScheduleData
   readonly shortenedSlopeTasks: number
 } {
   const project = scheduleData.project
   const projectPassthrough = project?.grs?.passthrough
   const frames = dayFramesOf(carriedDefinitions(projectPassthrough))
-  if (project === undefined || projectPassthrough === undefined || frames.size === 0) return { scheduleData, shortenedSlopeTasks: 0 }
+  if (project === undefined) return { scheduleData, shortenedSlopeTasks: 0 }
   const within = workingCalendarOf(scheduleData)
   const minutesPerDay = slopeMinutesPerDayOf(project)
   let shortenedSlopeTasks = 0
   const tasks = (scheduleData.tasks ?? []).map(/** @purity non-pure */ (task): Task => {
     const { passthrough, ...days } = slopeOfPassthrough(task.grs.passthrough, frames)
-    if (days.startSlopeElapsedMinutes === undefined && days.finishSlopeElapsedMinutes === undefined) return task
-    const minutes = minutesThatFit(days, minutesPerDay, slopeRoomMinutesOf(within, task))
-    if (lengthOf(minutes) < lengthOf(days) * minutesPerDay) shortenedSlopeTasks += 1
     const { passthrough: _read, ...grs } = task.grs
+    const read = { ...grs, ...minutesOfDays(days, minutesPerDay) }
+    const minutes = minutesThatFit(read, slopeRoomMinutesOf(within, task))
+    const isShortened = lengthOf(minutes) < lengthOf(read)
+    if (!isShortened && Object.keys(days).length === 0) return task
+    if (isShortened) shortenedSlopeTasks += 1
     return { ...task, grs: { ...grs, ...minutes, ...(passthrough === undefined ? {} : { passthrough }) } }
   })
+  if (projectPassthrough === undefined || frames.size === 0) return { scheduleData: { ...scheduleData, tasks }, shortenedSlopeTasks }
   const renamed = { ...project, grs: { ...project.grs, passthrough: withDayAliasesRenamed(projectPassthrough, frames) } }
   return { scheduleData: { ...scheduleData, project: renamed, tasks }, shortenedSlopeTasks }
 }

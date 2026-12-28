@@ -34,6 +34,7 @@ import {
   isEditingFieldIn,
   isQuestionAskedIn,
   selectedObjectsIn,
+  standingNotificationsIn,
   type ScreenSession,
   type SessionEvent,
   RECOUNTED_PERCENT_COMPLETE_REASON,
@@ -211,11 +212,14 @@ function slopeLimitOf(refusal: ChangeRefusal | ReplacementRefusal): number | nul
   return limits.length === 0 ? null : Math.min(...limits)
 }
 
+// Spec: IMPS-2122
 /** @purity non-pure */
-function raiseWriteRefusal(hands: Pick<FrameLoopParts, 'raiseNotification' | 'refusedSlopeLimit'>, refusal: ChangeRefusal | ReplacementRefusal): void {
+function raiseWriteRefusal(hands: Pick<FrameLoopParts, 'raiseNotification' | 'refusedSlopeLimit' | 'readSession'>, refusal: ChangeRefusal | ReplacementRefusal): void {
   const reason = reasonOfWriteRefusal(refusal)
   if (reason === null) return
-  hands.refusedSlopeLimit.note(slopeLimitOf(refusal))
+  const limit = slopeLimitOf(refusal)
+  const isLimitStanding = standingNotificationsIn(hands.readSession()).some((one) => one.reason === 'RS-86')
+  if (limit !== null || !isLimitStanding) hands.refusedSlopeLimit.note(limit)
   hands.raiseNotification(reason, null)
 }
 

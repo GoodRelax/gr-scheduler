@@ -818,9 +818,20 @@ function isSameLeaderTarget(held: LeaderTarget, placed: LeaderTarget): boolean {
   return held.type === placed.type
 }
 
+// Spec: IMPS-1585, IMPS-1586
+/** @purity pure */
+function snappedSlopeLength(pointed: number, stood: number, room: number, snap: number): number {
+  const at = Math.min(Math.max(0, pointed), room)
+  const below = Math.floor(at / snap) * snap
+  const lengths = [below, below + snap, stood, room].filter((one) => one <= room)
+  return lengths.reduce(/** @purity pure */ (best, one) => {
+    const nearer = Math.abs(best - at) - Math.abs(one - at)
+    return nearer > 0 || (nearer === 0 && one > best) ? one : best
+  })
+}
+
 // Spec: FR-016, FR-103, T-378, FD-5, IMPS-1585, IMPS-1587, IMPS-1588, IMPS-1903, IMPS-1905, PE-11
-// Why: a release compares with the length the handle stood for, so an unset end stays unset (an explicit 0 draws
-// flat) and a held fraction is not rounded away by a press that did not move.
+// Why: an unset end stands at 0 and stays unset when it ends there; an explicit 0 draws flat.
 /** @purity pure */
 function slopeEndWrite(context: InputContext, press: PointerPress, release: PointerInput, uid: number, grab: 'GA-7' | 'GA-8'): TranslatedInput {
   const task = taskInContext(context, uid)
@@ -831,12 +842,10 @@ function slopeEndWrite(context: InputContext, press: PointerPress, release: Poin
   const other = grab === 'GA-7' ? task.grs.finishSlopeElapsedMinutes : task.grs.startSlopeElapsedMinutes
   const room = Math.max(0, planMinutes - (other ?? 0))
   const snap = snapMinutesOfView(context)
-  /** @purity pure */
-  const settledLength = (minutes: number): number => Math.min(Math.max(0, Math.round(minutes / snap) * snap), room)
   const pulledPx = grab === 'GA-7' ? release.x - placed.x : placed.x + placed.width - release.x
   const stood = task.grs[column] ?? 0
-  const minutes = settledLength((pulledPx / context.layout.pxPerDay) * MINUTES_PER_CALENDAR_DAY)
-  if (minutes === settledLength(stood) || minutes === stood) return CONSUMED_ELSEWHERE
+  const minutes = snappedSlopeLength((pulledPx / context.layout.pxPerDay) * MINUTES_PER_CALENDAR_DAY, stood, room, snap)
+  if (minutes === stood) return CONSUMED_ELSEWHERE
   return changed([{ type: 'editTask', taskUid: uid, set: { grs: { [column]: minutes } } }])
 }
 
