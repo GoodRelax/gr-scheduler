@@ -43,15 +43,14 @@ import {
   carriedReading,
   carriedRowsOf,
   childOf,
-  type ExportRun,
   grsOfPassthrough,
-  type ImportRun,
   integerColumn,
   isProjectSummary,
   isTrue,
   leaf,
   LINK_COLUMNS,
   minutesOfDuration,
+  type MspdiNotice,
   notice,
   optionalLeaf,
   outlineBaseOf,
@@ -59,6 +58,7 @@ import {
   readColumns,
   rowsFromRoot,
   type RowsReading,
+  type ScheduleDataReading,
   scheduleDatesForCounting,
   splicedRows,
   type SummaryTarget,
@@ -68,6 +68,7 @@ import {
   TASKS_ELEMENT,
   textColumn,
   writtenColumns,
+  type WrittenElements,
 } from './mspdi-codec'
 
 // Section: tasks
@@ -82,44 +83,50 @@ interface TaskDraft {
   readonly uid: number
 }
 
-interface TaskTree {
-  readonly levels: number[]
-  readonly uids: number[]
+interface PlacingDraft {
+  readonly draft: TaskDraft
+  readonly level: number | null
 }
 
 // Spec: DF-3, FR-021, MR-4, FR-058, IMPS-874, IMPS-914, IMPS-1975, IMPS-1976
 /** @purity pure */
-export function tasksFromRoot(root: XmlElement, run: ImportRun): TasksReading {
+export function tasksFromRoot(root: XmlElement): TasksReading {
   const collection = childOf(root, TASKS_ELEMENT)
-  if (collection === null) return { rows: [], carried: [], outlineBase: 1, taskGroups: [] }
+  if (collection === null) return { rows: [], carried: [], notices: [], outlineBase: 1, taskGroups: [] }
   const outlineBase = outlineBaseOf(collection)
   const ofFile: TaskColumnsOfFile = { slopeColumns: slopeColumnsByFieldId(root), summaryTarget: summaryTargetOf(root) }
-  const tree: TaskTree = { levels: [], uids: [] }
-  const drafts = rowsFromRoot<TaskDraft['row']>(root, TASKS_ELEMENT, PATHS.task, run, /** @purity non-pure */ (element, path) => {
+  const drafts = rowsFromRoot<PlacingDraft>(root, TASKS_ELEMENT, PATHS.task, /** @purity pure */ (element, path) => {
     // Why: the summary is not stacked on levels, so the file's OutlineLevel 1 tasks find no parent.
     if (isTrue(element, 'IsNull') || isProjectSummary(element)) return { kind: 'carried' }
     const draft = taskDraftOf(element, path, ofFile)
     if (draft === null) return carriedReading(element, 'a task')
-    return { kind: 'row', uid: draft.uid, row: placedInTree(draft, integerColumn(element, 'OutlineLevel'), outlineBase, tree) }
+    return { kind: 'row', uid: draft.uid, row: { draft, level: integerColumn(element, 'OutlineLevel') } }
   })
-  const groups = taskGroupsFromTasks(drafts.rows, SETTINGS_CONSTANTS.maxGroupDepth)
-  const rows = drafts.rows.map((draft): Task => ({
+  const placed = rowsPlacedInTree(drafts.rows, outlineBase)
+  const groups = taskGroupsFromTasks(placed, SETTINGS_CONSTANTS.maxGroupDepth)
+  const rows = placed.map((draft): Task => ({
     ...draft,
     grs: { ...draft.grs, taskGroupId: groups.taskGroupIdOfTask.get(draft.uid) ?? '' },
   }))
-  return { rows, carried: drafts.carried, outlineBase, taskGroups: groups.taskGroups }
+  return { rows, carried: drafts.carried, notices: drafts.notices, outlineBase, taskGroups: groups.taskGroups }
 }
 
 /** @purity pure */
-function placedInTree(draft: TaskDraft, level: number | null, outlineBase: number, tree: TaskTree): TaskDraft['row'] {
-  const shifted = level === null ? 1 : level - outlineBase + 1
-  const depth = shifted < 1 ? 1 : shifted
-  const parentIndex = lastIndexShallowerThan(tree.levels, depth)
-  const parentTaskUid = parentIndex === null ? undefined : tree.uids[parentIndex]
-  const siblingIndex = countOfChildrenSoFar(tree.levels, parentIndex, depth)
-  tree.levels.push(depth)
-  tree.uids.push(draft.uid)
-  return { ...draft.row, ...(parentTaskUid === undefined ? {} : { parentTaskUid }), siblingIndex }
+function rowsPlacedInTree(placing: readonly PlacingDraft[], outlineBase: number): readonly TaskDraft['row'][] {
+  const levels: number[] = []
+  const uids: number[] = []
+  const rows: TaskDraft['row'][] = []
+  for (const { draft, level } of placing) {
+    const shifted = level === null ? 1 : level - outlineBase + 1
+    const depth = shifted < 1 ? 1 : shifted
+    const parentIndex = lastIndexShallowerThan(levels, depth)
+    const parentTaskUid = parentIndex === null ? undefined : uids[parentIndex]
+    const siblingIndex = countOfChildrenSoFar(levels, parentIndex, depth)
+    levels.push(depth)
+    uids.push(draft.uid)
+    rows.push({ ...draft.row, ...(parentTaskUid === undefined ? {} : { parentTaskUid }), siblingIndex })
+  }
+  return rows
 }
 
 /** @purity pure */
@@ -212,33 +219,40 @@ function linksOfTask(element: XmlElement, summaryTarget: SummaryTarget): LinksRe
 type WorkingCalendar = ReturnType<typeof workingCalendarOf>
 
 // Spec: FR-011, AT-141
+interface StopCounting {
+  readonly stop: string | undefined
+  readonly notices: readonly MspdiNotice[]
+}
+
 /** @purity pure */
-function stopCountedFrom(task: Task, within: WorkingCalendar, run: ImportRun): string | undefined {
+function stopCountedFrom(task: Task, within: WorkingCalendar): StopCounting {
   const start = instantOnSide(within, task.actualStart, startSideOf(task))
-  if (task.actualFinish !== undefined || start === null) return undefined
+  if (task.actualFinish !== undefined || start === null) return { stop: undefined, notices: [] }
   const at = `/Project/Tasks/Task[uid=${task.uid}]`
   const carried = task.grs.passthrough?.['ActualDuration']
-  const minutes = minutesOfActualDuration(typeof carried === 'string' ? carried : null, at, run)
-  if (minutes === null) return undefined
+  const actual = minutesOfActualDuration(typeof carried === 'string' ? carried : null, at)
+  if (actual.minutes === null) return { stop: undefined, notices: actual.notices }
   try {
-    return textOfInstant(instantAfterWorkingMinutes(within, start, minutes))
+    return { stop: textOfInstant(instantAfterWorkingMinutes(within, start, actual.minutes)), notices: actual.notices }
   } catch (why) {
-    run.notices.push(notice(`${at}/Stop`, `could not be counted: ${why instanceof Error ? why.message : String(why)}`))
-    return undefined
+    const told = notice(`${at}/Stop`, `could not be counted: ${why instanceof Error ? why.message : String(why)}`)
+    return { stop: undefined, notices: [...actual.notices, told] }
   }
 }
 
 // Spec: IMPS-420, IMPS-423
 /** @purity pure */
-export function withStopsFromActualDurations(scheduleData: ScheduleData, run: ImportRun): ScheduleData {
-  if (scheduleData.tasks === undefined) return scheduleData
+export function withStopsFromActualDurations(scheduleData: ScheduleData): ScheduleDataReading {
+  if (scheduleData.tasks === undefined) return { scheduleData, notices: [] }
   const { workingCalendar, taskWithDatesAsRead } = scheduleDatesForCounting(scheduleData)
+  const notices: MspdiNotice[] = []
   const tasks = scheduleData.tasks.map(/** @purity non-pure */ (task) => {
     if (task.stop !== undefined) return task
-    const stop = stopCountedFrom(taskWithDatesAsRead(task), workingCalendar, run)
-    return stop === undefined ? task : withStopCountedFrom({ ...task, stop })
+    const counted = stopCountedFrom(taskWithDatesAsRead(task), workingCalendar)
+    notices.push(...counted.notices)
+    return counted.stop === undefined ? task : withStopCountedFrom({ ...task, stop: counted.stop })
   })
-  return { ...scheduleData, tasks }
+  return { scheduleData: { ...scheduleData, tasks }, notices }
 }
 
 // Spec: IMPS-423, GK-2
@@ -249,16 +263,20 @@ function withStopCountedFrom(task: Task): Task {
   return { ...task, grs: { ...task.grs, passthrough } }
 }
 
+interface ActualDurationReading {
+  readonly minutes: number | null
+  readonly notices: readonly MspdiNotice[]
+}
+
 // Spec: IMPS-756, FR-303
 /** @purity pure */
-function minutesOfActualDuration(raw: string | null, at: string, run: ImportRun): number | null {
-  if (raw === null || raw.trim() === '') return null
+function minutesOfActualDuration(raw: string | null, at: string): ActualDurationReading {
+  if (raw === null || raw.trim() === '') return { minutes: null, notices: [] }
   const minutes = minutesOfDuration(raw)
   if (minutes === null) {
-    run.notices.push(notice(`${at}/ActualDuration`, `is not a length this reader measures: ${raw}`))
-    return null
+    return { minutes: null, notices: [notice(`${at}/ActualDuration`, `is not a length this reader measures: ${raw}`)] }
   }
-  return Math.round(minutes)
+  return { minutes: Math.round(minutes), notices: [] }
 }
 
 interface TaskWriting {
@@ -270,11 +288,22 @@ interface TaskWriting {
   readonly hasChildren: ReadonlySet<number>
   readonly frames: readonly ClaimedFrame[]
   readonly within: WorkingCalendar
-  readonly run: ExportRun
 }
 
+interface WrittenTask {
+  readonly element: XmlElement
+  readonly notices: readonly MspdiNotice[]
+}
+
+interface WrittenChildren {
+  readonly children: readonly PlacedChild[]
+  readonly notices: readonly MspdiNotice[]
+}
+
+const NOTHING_WRITTEN: WrittenChildren = { children: [], notices: [] }
+
 /** @purity pure */
-export function writtenTasks(scheduleData: ScheduleData, frames: readonly ClaimedFrame[], run: ExportRun): readonly XmlElement[] {
+export function writtenTasks(scheduleData: ScheduleData, frames: readonly ClaimedFrame[]): WrittenElements {
   const ordered = tasksInTreeOrder(scheduleData.tasks ?? [])
   const base = scheduleData.importedTopTaskOutlineLevel ?? 1
   const outlineLevels = new Map<number, number>()
@@ -289,10 +318,10 @@ export function writtenTasks(scheduleData: ScheduleData, frames: readonly Claime
     hasChildren: new Set(ordered.flatMap((task) => (task.parentTaskUid === undefined ? [] : [task.parentTaskUid]))),
     frames,
     within: workingCalendarOf(scheduleData),
-    run,
   }
-  const rows = ordered.map((task, index) => ({ uid: task.uid, element: writtenTask(task, index, writing) }))
-  return splicedRows(rows, carriedRowsOf(scheduleData.passthroughTasks, 'precedingTaskUid'), PATHS.task, run)
+  const rows = ordered.map((task, index) => ({ uid: task.uid, ...writtenTask(task, index, writing) }))
+  const spliced = splicedRows(rows, carriedRowsOf(scheduleData.passthroughTasks, 'precedingTaskUid'), PATHS.task)
+  return { elements: spliced.elements, notices: [...rows.flatMap((row) => row.notices), ...spliced.notices] }
 }
 
 /** @purity pure */
@@ -342,8 +371,10 @@ function isGrsSourced(scheduleData: ScheduleData): boolean {
 }
 
 /** @purity pure */
-function writtenTask(task: Task, index: number, writing: TaskWriting): XmlElement {
+function writtenTask(task: Task, index: number, writing: TaskWriting): WrittenTask {
   const slope = writtenSlopeValues(task, writing.frames)
+  const actual = writtenActualDuration(task, writing.within)
+  const constraint = writtenConstraintOfGrs(task, writing)
   const named: PlacedChild[] = [
     ...writtenTaskColumns(task),
     // Why: ID, OutlineNumber, OutlineLevel and Summary are values of the order and the tree, not of the task (EX-2).
@@ -351,13 +382,16 @@ function writtenTask(task: Task, index: number, writing: TaskWriting): XmlElemen
     ...optionalLeaf('OutlineNumber', writing.numbers.get(task.uid)),
     ...optionalLeaf('OutlineLevel', writing.outlineLevels.get(task.uid)),
     leaf('Summary', writing.hasChildren.has(task.uid) ? '1' : '0'),
-    ...writtenActualDuration(task, writing.within, writing.run),
+    ...actual.children,
     ...(task.predecessorLinks ?? []).map(writtenDependency),
     ...slope.appended,
-    ...writtenConstraintOfGrs(task, writing),
+    ...constraint.children,
   ]
   const carried = withRebuiltWbs(writtenTaskPassthrough(slope.passthrough, writing), task.uid, writing)
-  return { name: 'Task', text: '', children: writtenChildren(PATHS.task, named, carried) }
+  return {
+    element: { name: 'Task', text: '', children: writtenChildren(PATHS.task, named, carried) },
+    notices: [...actual.notices, ...constraint.notices],
+  }
 }
 
 // Spec: EX-2, DV-16, DV-17
@@ -390,19 +424,19 @@ const MUST_START_ON = '2'
 // Spec: EX-11, EX-12, DV-8
 // Why: a document read from MSPDI gets these when a task is edited, never on write (EX-2).
 /** @purity pure */
-function writtenConstraintOfGrs(task: Task, writing: TaskWriting): PlacedChild[] {
-  if (!isGrsSourced(writing.scheduleData) || instantOf(task.start) === null || instantOf(task.finish) === null) return []
+function writtenConstraintOfGrs(task: Task, writing: TaskWriting): WrittenChildren {
+  if (!isGrsSourced(writing.scheduleData) || instantOf(task.start) === null || instantOf(task.finish) === null) return NOTHING_WRITTEN
   const constraint = [leaf('ConstraintType', MUST_START_ON), leaf('ConstraintDate', task.start)]
-  if (task.grs.passthrough?.['Duration'] !== undefined) return constraint
+  if (task.grs.passthrough?.['Duration'] !== undefined) return { children: constraint, notices: [] }
   try {
     const minutes = plannedDurationMinutesOf(writing.within, task)
-    return minutes === null ? constraint : [...constraint, leaf('Duration', isoDurationTextOfMinutes(minutes))]
+    return { children: minutes === null ? constraint : [...constraint, leaf('Duration', isoDurationTextOfMinutes(minutes))], notices: [] }
   } catch (why) {
-    writing.run.notices.push(notice(
+    const told = notice(
       `/Project/Tasks/Task[uid=${task.uid}]/Duration`,
       `could not be counted: ${why instanceof Error ? why.message : String(why)}`,
-    ))
-    return constraint
+    )
+    return { children: constraint, notices: [told] }
   }
 }
 
@@ -414,18 +448,18 @@ function withoutKeys(passthrough: Passthrough, names: readonly string[]): Passth
 
 // Spec: IMPS-416, IMPS-393, IMPS-394
 /** @purity pure */
-function writtenActualDuration(task: Task, within: WorkingCalendar, run: ExportRun): PlacedChild[] {
-  if (task.grs.passthrough?.['ActualDuration'] !== undefined) return []
+function writtenActualDuration(task: Task, within: WorkingCalendar): WrittenChildren {
+  if (task.grs.passthrough?.['ActualDuration'] !== undefined) return NOTHING_WRITTEN
   const actual = actualInstantsOf(within, task)
-  if (actual === null) return []
+  if (actual === null) return NOTHING_WRITTEN
   try {
-    return [leaf('ActualDuration', isoDurationTextOfMinutes(actualMinutesOf(within, actual[0], actual[1])))]
+    return { children: [leaf('ActualDuration', isoDurationTextOfMinutes(actualMinutesOf(within, actual[0], actual[1])))], notices: [] }
   } catch (why) {
-    run.notices.push(notice(
+    const told = notice(
       `/Project/Tasks/Task[uid=${task.uid}]/ActualDuration`,
       `could not be counted: ${why instanceof Error ? why.message : String(why)}`,
-    ))
-    return []
+    )
+    return { children: [], notices: [told] }
   }
 }
 

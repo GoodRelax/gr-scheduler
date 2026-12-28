@@ -28,10 +28,9 @@ import {
   type ColumnsReading,
   ENDS_BY_FINISH_DATE,
   EXCEPTION_COLUMNS,
-  type ExportRun,
   grsOfPassthrough,
-  type ImportRun,
   integerColumn,
+  type MspdiNotice,
   notice,
   ONE_OCCURRENCE,
   PATHS,
@@ -43,17 +42,18 @@ import {
   WEEKDAY_COLUMNS,
   WORKING_TIME_COLUMNS,
   writtenColumns,
+  type WrittenElements,
 } from './mspdi-codec'
 
 // Section: calendars
 
 /** @purity pure */
-export function calendarsFromRoot(root: XmlElement, run: ImportRun): RowsReading<Calendar> {
-  return rowsFromRoot<Calendar>(root, 'Calendars', PATHS.calendar, run, /** @purity non-pure */ (element, path) => {
+export function calendarsFromRoot(root: XmlElement): RowsReading<Calendar> {
+  return rowsFromRoot<Calendar>(root, 'Calendars', PATHS.calendar, /** @purity pure */ (element, path) => {
     const columns = readColumns(element, 'Calendar', CALENDAR_COLUMNS)
     if (columns.uid === null) return carriedReading(element, 'a calendar')
     const days = weekDaysOfCalendar(element)
-    const listed = exceptionsOfCalendar(element, columns.uid, run)
+    const { exceptions: listed, notices } = exceptionsOfCalendar(element, columns.uid)
     const exceptions = [...(listed ?? []), ...(days?.exceptions ?? [])]
     // Why: -1 is the partner's word for no base calendar; GRS holds no such uid and does not inherit.
     const isNoBase = integerColumn(element, 'BaseCalendarUID') === NO_BASE_CALENDAR
@@ -73,7 +73,7 @@ export function calendarsFromRoot(root: XmlElement, run: ImportRun): RowsReading
       ...(days === null || days.weekDays.length === 0 ? {} : { weekDays: days.weekDays }),
       ...(exceptions.length === 0 ? {} : { exceptions }),
     }
-    return { kind: 'row', uid: columns.uid, row }
+    return { kind: 'row', uid: columns.uid, row, notices }
   })
 }
 
@@ -231,25 +231,31 @@ function exceptionStraysOf(calendar: XmlElement): readonly XmlElement[] {
   return (childOf(calendar, EXCEPTIONS)?.children ?? []).filter((one) => one.name !== 'Exception')
 }
 
+interface ExceptionsReading {
+  readonly exceptions: readonly Exception[] | null
+  readonly notices: readonly MspdiNotice[]
+}
+
 // Spec: IMPS-758, IMPS-2117
 // Why: an Exceptions with no Exception is carried as it came; consuming it would drop the element from the round trip.
 /** @purity pure */
-function exceptionsOfCalendar(calendar: XmlElement, calendarUid: number, run: ImportRun): readonly Exception[] | null {
+function exceptionsOfCalendar(calendar: XmlElement, calendarUid: number): ExceptionsReading {
   const collection = childOf(calendar, EXCEPTIONS)
   const items = collection === null ? [] : itemsOf(collection, 'Exception')
-  if (items.length === 0) return null
+  if (items.length === 0) return { exceptions: null, notices: [] }
   const exceptions: Exception[] = []
+  const notices: MspdiNotice[] = []
   for (const [index, element] of items.entries()) {
     const exception = exceptionOf(element)
     if (!isNonRecurringException(exception)) {
-      run.notices.push(notice(
+      notices.push(notice(
         `/Project/Calendars/Calendar[uid=${calendarUid}]/Exceptions/Exception[${index + 1}]`,
         'repeats, and repeating exception days are not spread over real dates',
       ))
     }
     exceptions.push(exception)
   }
-  return exceptions
+  return { exceptions, notices }
 }
 
 // Why: a WorkingTimes GRS cannot hold (IMPS-2117) is left unconsumed, so it stays in the day's passthrough and the day is still read.
@@ -293,9 +299,9 @@ export function exceptionDaysWithUnreadTimes(scheduleData: ScheduleData): readon
 }
 
 /** @purity pure */
-export function writtenCalendars(scheduleData: ScheduleData, run: ExportRun): readonly XmlElement[] {
+export function writtenCalendars(scheduleData: ScheduleData): WrittenElements {
   const rows = (scheduleData.calendars ?? []).map((calendar) => ({ uid: calendar.uid, element: writtenCalendar(calendar) }))
-  return splicedRows(rows, carriedRowsOf(scheduleData.passthroughCalendars, 'precedingCalendarUid'), PATHS.calendar, run)
+  return splicedRows(rows, carriedRowsOf(scheduleData.passthroughCalendars, 'precedingCalendarUid'), PATHS.calendar)
 }
 
 /** @purity pure */
