@@ -675,3 +675,37 @@ describe('case 7 -- JDG-2069 / CY-5: the 15-minute snap (SG-2) shifts by the sna
     expect(placementOf(writesOfRelease(HALF_HOUR_TIER, hours(1 + 20 / 60), CTRL)).shiftMinutes).toBe(75)
   })
 })
+
+// Spec: PE-1, CY-5, IMPS-1601, IMPS-1602, IMPS-1603
+// Why: CR-944 (SCN-202): a body move with a day snap keeps the times and length; the day count is the difference of the start read the same way before and after.
+describe('Scenario: SCN-202 a body move with a day snap keeps the task time and length (CR-944)', () => {
+  const HIDDEN: Scene = { ...DAY_SNAP_TIME_HIDDEN, start: '2027-01-12T06:00:00', finish: '2027-01-12T10:00:00', leftEdgeDay: '2027-01-11' }
+  const SHOWN: Scene = { ...DAY_SNAP_TIME_SHOWN, start: '2027-01-12T06:00:00', finish: '2027-01-13T10:00:00', leftEdgeDay: '2027-01-12' }
+  const LATE: Scene = { ...DAY_SNAP_TIME_SHOWN, start: '2027-01-12T20:00:00', finish: '2027-01-12T23:00:00', leftEdgeDay: '2027-01-12' }
+
+  const moved = (scene: Scene, days: number): Task => {
+    const built = stage(scene)
+    selectSource(built)
+    drag(built, bodyOf(built.loop, SOURCE), travel(built.loop, days), PLAIN)
+    return taskOf(built, SOURCE)
+  }
+
+  it('time hidden: 06:00-10:00 moved 3 day columns right is 2027-01-15 06:00-10:00, not the default times', () => {
+    const task = moved(HIDDEN, 3)
+    expect(planOf(task)).toEqual({ start: '2027-01-15T06:00:00', finish: '2027-01-15T10:00:00' })
+    expect(task.actualStart, 'the actual stays').toBeUndefined()
+  })
+
+  it('time shown, day snap: a start pulled nearest to the 2027-01-14 boundary moves two days and keeps 06:00 and 10:00', () => {
+    expect(planOf(moved(SHOWN, 1.7))).toEqual({ start: '2027-01-14T06:00:00', finish: '2027-01-15T10:00:00' })
+  })
+
+  it('time shown, day snap: a 20:00 start nudged a quarter day left stays where it is', () => {
+    expect(planOf(moved(LATE, -0.25))).toEqual({ start: LATE.start, finish: LATE.finish })
+  })
+
+  it('CY-5: a Ctrl copy of the 20:00 task nudged a quarter day left is copied nowhere (CY-9 (2))', () => {
+    const { before, after } = copyThroughShell(LATE, -0.25, CTRL)
+    expect(after).toEqual(before)
+  })
+})
