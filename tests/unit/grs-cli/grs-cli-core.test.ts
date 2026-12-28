@@ -2023,25 +2023,34 @@ describe('Node.js atomic writes',
       try {
         const path = join(directory, PLAN)
         const replacementPath = join(directory, 'replacement.json')
+        const movedScheduleName = 'moved.json'
+        const movedSchedulePath = join(directory, movedScheduleName)
         const replacement = `${SAMPLE}\n`
         writeFileSync(path, SAMPLE, 'utf8')
         writeFileSync(replacementPath, replacement, 'utf8')
         const io = recordedNodeIo(directory)
         let hasReplacedSchedule = false
-        await vi.mocked(readFileSync).withImplementation((...args) => {
-          const contents = fs.readFileSync(...args)
-          if (typeof args[0] === 'number' && !hasReplacedSchedule && fs.existsSync(`${path}.bak`)) {
-            fs.renameSync(replacementPath, path)
-            hasReplacedSchedule = true
-          }
-          return contents
-        }, async () => {
-          expect(await main(['applyCommands', PLAN, '--request', notesRequestOf(FILE_NOTES)], io)).toBe(1)
-        })
+        await vi.mocked(readFileSync).withImplementation(
+          /** @purity non-pure */
+          (...args) => {
+            const contents = fs.readFileSync(...args)
+            if (typeof args[0] === 'number' && !hasReplacedSchedule && fs.existsSync(`${path}.bak`)) {
+              fs.renameSync(path, movedSchedulePath)
+              fs.renameSync(replacementPath, path)
+              hasReplacedSchedule = true
+            }
+            return contents
+          },
+          /** @purity non-pure */
+          async () => {
+            expect(await main(['applyCommands', PLAN, '--request', notesRequestOf(FILE_NOTES)], io)).toBe(1)
+          },
+        )
         expect(hasReplacedSchedule).toBe(true)
         expect(JSON.parse(io.writeStdout.mock.calls[0]![0])).toMatchObject({ refusal: { reason: 'fileChanged' } })
         expect(readFileSync(path, 'utf8')).toBe(replacement)
-        expect(readdirSync(directory)).toEqual([PLAN])
+        expect(readFileSync(movedSchedulePath, 'utf8')).toBe(SAMPLE)
+        expect(readdirSync(directory).sort()).toEqual([PLAN, movedScheduleName].sort())
       } finally {
         rmSync(directory, { force: true, recursive: true })
       }

@@ -224,7 +224,8 @@ function runFilePublication<T extends object>(
       } catch (error) {
         if (keptFileNames.length === 0) throw error
         const message = fileErrorMessageOf(error, givenName, resolvedPaths)
-        throw new Error(`${message}. Cleanup failed. Files remain at ${keptFileNames.join(', ')}.`, { cause: error })
+        const failureSentence = message.endsWith('.') ? message : `${message}.`
+        throw new Error(`${failureSentence} Cleanup failed. Files remain at ${keptFileNames.join(', ')}.`, { cause: error })
       }
     },
   )
