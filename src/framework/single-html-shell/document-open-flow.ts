@@ -157,11 +157,12 @@ export function convertedWithinRange(
   applying: Parameters<typeof convertedForApplying>[2] & { readonly byteLength: number },
 ): ConvertedWithinRange {
   const probe = convertedForApplying(UNTOLD, incoming, applying)
-  const checked = validateImportedDocument({ document: probe, byteLength: applying.byteLength, emptyRowTaskUids: [] })
+  const file = { byteLength: applying.byteLength, emptyRowTaskUids: [], fileFormat: applying.format }
+  const checked = validateImportedDocument({ ...file, document: probe })
   const seeds = checked.ok ? new Set<number>() : taskUidsWithAnUnusableDate(checked.refusals, listsOf(probe.scheduleData).tasks)
   const kept = withTaskSubtreesDropped(incoming, seeds, hands.settingsLimitsOf(null), DEFAULT_TASK_GROUP_NAME)
   const document = convertedForApplying(telling, kept.document, applying)
-  const after = validateImportedDocument({ document, byteLength: applying.byteLength, emptyRowTaskUids: [] })
+  const after = validateImportedDocument({ ...file, document })
   return { document, droppedNames: kept.droppedNames, refusals: after.ok ? null : after.refusals }
 }
 
@@ -413,16 +414,15 @@ export async function openDocumentIntoHold(
   }
   const readIn = handedIn
 
-  const verdict = validateImportedDocument({ document: asOpenedForTheCheck(incoming), byteLength: readIn.byteLength, emptyRowTaskUids: [] })
+  const file = { byteLength: readIn.byteLength, emptyRowTaskUids: [], fileFormat: readIn.format }
+  const verdict = validateImportedDocument({ ...file, document: asOpenedForTheCheck(incoming) })
   const dropping = withUnusableDatesDropped(hands, incoming, verdict)
   const droppedNames = dropping.droppedNames
   incoming = dropping.document
   const afterDropping =
     droppedNames.length === 0
       ? verdict
-      : validateImportedDocument(
-          { document: asOpenedForTheCheck(incoming), byteLength: readIn.byteLength, emptyRowTaskUids: [] },
-        )
+      : validateImportedDocument({ ...file, document: asOpenedForTheCheck(incoming) })
   if (!afterDropping.ok) {
     tellImportRefusals(outer, afterDropping.refusals)
     return false

@@ -22,9 +22,12 @@ import {
   type Task,
   type WorkingCalendar,
 } from '../../entity/document-model/schedule/schedule'
+import type { ImportFormat } from '../import-document/import-document'
 
 export interface ImportCandidate {
   readonly document: Document
+  // Why: an MSPDI file with no task brings no TaskGroup; the open itself makes the L1 one (IMPS-2001).
+  readonly fileFormat?: ImportFormat
   // Trap: bytes; a length in megabytes (S-113's unit) would let any file through.
   readonly byteLength: number
   readonly emptyRowTaskUids: readonly number[]
@@ -255,7 +258,7 @@ export function validateImportedDocument(
 
   if (accepted !== null) found.push(...listDateRefusals(schedule, accepted))
 
-  return verdictOf([...found, ...judgedRowRefusals(candidate.document)])
+  return verdictOf([...found, ...judgedRowRefusals(candidate.document, candidate.fileFormat)])
 }
 
 // Spec: IV-14, T-214
@@ -293,12 +296,13 @@ function verdictOf(refusals: readonly ValidationRefusal[]): ImportVerdict {
 // day that FR-341 drops row by row); judged twice, one breach would be told twice.
 const ROWS_JUDGED_ABOVE: ReadonlySet<string> = new Set([PARENT_RING_ROW, FINISH_BEFORE_START_ROW, UNUSABLE_DATE_ROW, REVERSED_ACTUAL_ROW])
 
-// Spec: FR-023, T-220, OP-5, NT-1
+// Spec: FR-023, T-220, OP-5, NT-1, IMPS-2001
 // Why: every other row is judged where table T-220 holds it, so the read refuses exactly what the invariant names.
 /** @purity pure */
-function judgedRowRefusals(document: Document): readonly ValidationRefusal[] {
+function judgedRowRefusals(document: Document, fileFormat: ImportFormat | undefined): readonly ValidationRefusal[] {
+  const isTaskFreeMspdi = fileFormat === 'mspdi' && (document.scheduleData.tasks ?? NO_TASKS).length === 0
   return scheduleViolations(document.scheduleData, document.documentSettings ?? {})
-    .filter((one) => !ROWS_JUDGED_ABOVE.has(one.row))
+    .filter((one) => !ROWS_JUDGED_ABOVE.has(one.row) && !(isTaskFreeMspdi && one.row === 'IV-20'))
     .map((one) => refusal(one.row, one.at, one.what, 'NT-1'))
 }
 
