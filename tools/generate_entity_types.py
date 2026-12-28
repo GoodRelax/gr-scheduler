@@ -1714,8 +1714,8 @@ NOT_STORED_TARGETS = {
     # that the day it read the row instead, the row would join ITS constant
     # rather than this one moving. That day came: `dom-screen-surface.ts` draws
     # the entrance's frame from S-237 x S-235, so the row joined there too.
-    # ⭐ IT STANDS IN `screen-regions.ts` on the ground the S-236 entry below
-    # gives: the floor belongs where the drawn settings are made, and that unit
+    # ⭐ IT STANDS IN `screen-regions.ts`, the bottom of the layout engine:
+    # the floor belongs where the drawn settings are made, and that unit
     # imports `document-settings.ts` alone, so no import cycle is opened.
     # S-243 AND NOT S-141 SINCE CR-414: every entrance this unit composes sits
     # on the Task Group Panel (HF-1's lattice for LF-16's reserve, four task group
@@ -1728,23 +1728,6 @@ NOT_STORED_TARGETS = {
     # and frame, while S-647 is a mark one entrance lays over its shape.
     # Drawn with the entrance, which no export draws (EP-1, EP-4).
     'NOT_STORED_AGENT_API_DOT_SIZES': (['S-647'], DRAWN_WITH_WHERE_IT_STANDS),
-    # ⭐ THE PRODUCT'S OWN NOTCH, AND NOT A DOCUMENT'S. S-236 is the ratio the
-    # chart is drawn at when table T-202's S-234 reads 100, and FR-039 (MUST)
-    # builds the drawing ratio out of the two: S-234 / 100 * S-236. The DOCUMENT
-    # keeps S-234 and never this row, because this one is where the product's
-    # scale is set rather than one schedule's.
-    # ⛔ NOT WITH S-235 BELOW, although both read 0.6667 today. Table T-206's own
-    # rows for the pair forbid sharing ("must not double as `S-235`" / "must not double as `S-236`"):
-    # one is the chart's base and the other is the frame
-    # around it, and either may be chosen again on its own. One constant would
-    # be exactly the joined value those two notes refuse.
-    # ⭐ IT STANDS IN `screen-regions.ts`, the bottom of the layout engine, because
-    # every side that draws has to multiply table T-252's rows by it and that unit
-    # is the one they can all reach -- see the paragraph above its own entry below.
-    # ⛔ Each side multiplies the STORED settings once on its way in; none of them
-    # scales an already scaled value (FR-039 MUST NOT: "never multiply both the source and the value derived from it
-    # again").
-    'NOT_STORED_DISPLAY_SCALE_BASE': (['S-236'], READ_WHERE_IT_STANDS),
     # ⭐ THE FRAME AROUND THE CHART, FIXED AT TWO THIRDS. S-235 is what FR-051
     # and FR-053 (MUST) draw the `App Header` and the `Command Palette` at, and
     # what FR-029 (MUST) multiplies an entrance's box (S-138) and gap (S-141) by
@@ -3899,21 +3882,11 @@ TARGETS = [
     # label with the same gap and reads it from this unit's public entry -- it
     # imports this file already, so the edge runs the way LR-3 allows. A second
     # printing there is the copy PI-5's MUST NOT forbids.
-    # ⭐ THE DRAWING RATIO STANDS AT THE BOTTOM OF THE LAYOUT ENGINE, and the
-    # reason is the import graph rather than the subject. Every side that draws
-    # has to multiply table T-252's rows by it -- the regions, the layout, the
-    # geometry, the task group panel, the picture and the export -- and
-    # `screen-regions.ts` is the one unit of the engine they can all reach:
-    # it imports `document-settings.ts` alone, while `schedule-layout.ts`
-    # imports IT. ⛔ Putting the row in `schedule-layout.ts` would leave
-    # `regionsFromScreen` unable to scale S-79 and S-2 without the cycle LR-3
-    # forbids.
-    # ⭐ THE ENTRANCE'S THREE ROWS AND THE CHROME'S SCALE STAND HERE TOO, for
+    # ⭐ THE ENTRANCE'S THREE ROWS AND THE CHROME'S SCALE STAND HERE, for
     # FR-039's floor under the drawn Task Group Panel: the floor is composed
     # where the drawn settings are made, so nothing downstream has to know it.
     (os.path.join(LAYOUT, 'screen-regions', 'screen-regions.ts'),
-     lambda _erd: not_stored_block('NOT_STORED_DISPLAY_SCALE_BASE') + NEWLINE * 2
-     + not_stored_block('NOT_STORED_ENTRANCE_SIZES') + NEWLINE * 2
+     lambda _erd: not_stored_block('NOT_STORED_ENTRANCE_SIZES') + NEWLINE * 2
      + not_stored_block('NOT_STORED_CHROME_SCALE') + NEWLINE * 2
      + not_stored_block('NOT_STORED_PANEL_HEAD_RUN_SIZES'),
      ['docs/spec/_source/settings.json (table T-206)']),

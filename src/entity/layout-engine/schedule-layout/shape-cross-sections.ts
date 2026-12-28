@@ -10,7 +10,7 @@ import {
   type DrawnSettings,
 } from '../../document-model/document-settings/document-settings'
 import type { Stroke } from '../../document-model/schedule/schedule'
-import { displayRatioOf, displayScaleFractionOf, drawnSettingsOf } from '../screen-regions/screen-regions'
+import { displayRatioOf, drawnSettingsOf } from '../screen-regions/screen-regions'
 import { NOT_STORED_LABEL_SIZES, type ShapeKind } from './schedule-layout'
 
 // Spec: XS-5, XS-6
@@ -47,12 +47,12 @@ function reservedHeight(shapeKind: ShapeKind, settings: DrawnSettings): number {
 // Why: the stored width is CSS px at ratio 1 (JDG-3277), so it takes the display scale alone; no stroke draws no line.
 /** @purity pure */
 export function outlineWidthOf(stroke: Pick<Stroke, 'widthPx'> | undefined, settings: DrawnSettings): number {
-  return stroke === undefined ? 0 : stroke.widthPx * displayScaleFractionOf(settings)
+  return stroke === undefined ? 0 : stroke.widthPx * displayRatioOf(settings)
 }
 
 // Spec: BL-3, VG-5, S-39
-// Why: S-39 is the width of a plan outline that names none; like AT-104 it is CSS px at ratio 1 (JDG-3277), so it
-// takes the display scale alone, never the drawn planStrokePx (which carries S-236 too).
+// Why: S-39 is the width of a plan outline that names none; like AT-104 it is CSS px at ratio 1 (JDG-3277), so the
+// stored S-39 goes in, never the drawn planStrokePx, which carries the display scale already.
 /** @purity pure */
 export function unnamedOutlineWidthOf(settings: DrawnSettings): number {
   return outlineWidthOf({ widthPx: SETTINGS_CONSTANTS.planStrokePx }, settings)
