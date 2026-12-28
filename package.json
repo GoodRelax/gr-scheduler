@@ -22,6 +22,8 @@
     "build": "vite build",
     "build:demo": "node demo/server-sync/build-demo.mjs",
     "build:relay": "vite build --config vite.relay.config.ts && node tools/build_relay_bundle.mjs",
+    "build:relay-plugin": "node tools/build_relay_plugin.mjs",
+    "build:relay-plugin:check": "node tools/build_relay_plugin.mjs --check",
     "check": "bash .claude/skills/spec-graph-check/check.sh",
     "doccommands": "python tools/generate_document_commands.py",
     "doccommands:check": "python tools/generate_document_commands.py --check",

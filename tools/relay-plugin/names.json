@@ -1,0 +1,17 @@
+{
+  "$comment": [
+    "THE ONE PLACE FOR THE OUTWARD NAMES OF THE GRS RELAY PLUGIN. tools/build_relay_plugin.mjs reads this file and writes",
+    "plugins/<pluginName>/ and .claude-plugin/marketplace.json from it; change a name here, then run `npm run build:relay-plugin`.",
+    "PROVISIONAL: the owner has not ruled on these names yet (the coordinator asks through a GQA). Until then they stay as below.",
+    "pluginName      the plugin's `name` and its folder under plugins/; users type it in `/plugin install <pluginName>@<marketplaceName>`.",
+    "displayName     the plugin's `displayName`, shown in the plugin lists.",
+    "serverName      the key of the MCP server in .mcp.json; Claude Code names the server plugin:<pluginName>:<serverName>.",
+    "marketplaceName the marketplace's `name`; it must not equal the name of another marketplace a user may have (gr-whiteboard's is goodrelax).",
+    "ownerName       the marketplace's owner.name and the plugin's author.name."
+  ],
+  "pluginName": "grs-relay",
+  "displayName": "GRS Relay",
+  "serverName": "grs-relay",
+  "marketplaceName": "gr-scheduler",
+  "ownerName": "GoodRelax"
+}
