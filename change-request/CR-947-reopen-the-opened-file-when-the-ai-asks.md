@@ -163,12 +163,12 @@
 | 断る理由 | `noOpenedFile`・`unsavedEditsExist`・`openedFileUnreadable` |
 
 - 道具の説明の英文は `agent-api-members.json` の `AM-38` の `en` にある。
-- 画面に出る新しい文は `QN-21` の 1 つである。✅ オーナーが次の文で「a」（よい）と決めた（2026-12-29）。
+- 画面に出る新しい文は `QN-21` の 1 つである。✅ オーナーが次の文で「a」（よい）と決めた（2026-12-29）。英語の「this page」2 つは、オーナーの「推奨通りに直せ」で「the GRS page」に替えた。
 
 | 言葉 | 決まった文 |
 | --- | --- |
 | 日本語 | 開いたファイルの中身が、このページの外で変わっています。上書きしますか？ 上書きすると、このページの外での変更は失われます |
-| 英語 | The content of the opened file changed outside this page. Overwrite the file? Overwriting loses the changes made outside this page. |
+| 英語 | The content of the opened file changed outside the GRS page. Overwrite the file? Overwriting loses the changes made outside the GRS page. |
 
 ### 7.1 ファイルを開く・読む・書く道具の名の釣り合い
 
