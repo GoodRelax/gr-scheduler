@@ -14,11 +14,14 @@ import type { CliIo } from './grs-cli-core'
 const BACKUP_SUFFIX = '.bak'
 const TEMPORARY_FILE_MODE = 0o600
 
+type ExportPublicationState = 'unbacked' | 'backedUp' | 'published' | 'failed' | 'restoring'
+type ExportPublicationEvent = 'Published' | 'PublishFailed'
+
 const exportPublicationStateMachine = Object.freeze({
   unbacked: Object.freeze({ Published: 'published', PublishFailed: 'failed' }),
   backedUp: Object.freeze({ Published: 'published', PublishFailed: 'restoring' }),
-} as const)
-type ExportPublicationState = keyof typeof exportPublicationStateMachine
+} as const) satisfies Partial<Record<ExportPublicationState, Readonly<Record<ExportPublicationEvent, ExportPublicationState>>>>
+type ExportPublicationSourceState = keyof typeof exportPublicationStateMachine
 
 /** @purity pure */
 function hasErrorCode(error: unknown, code: string): boolean {
@@ -26,7 +29,7 @@ function hasErrorCode(error: unknown, code: string): boolean {
 }
 
 /** @purity semi-pure-mutable */
-function isFileUnchanged(path: string, original: string): boolean {
+function checkFileUnchanged(path: string, original: string): boolean {
   try {
     return readFileSync(path).equals(Buffer.from(original, 'utf8'))
   } catch (error) {
@@ -38,7 +41,7 @@ function isFileUnchanged(path: string, original: string): boolean {
 // Section: File and stream writes
 
 /** @purity non-pure */
-function writeAtomically(path: string, replacement: string, publish: (temporaryPath: string) => boolean): boolean {
+function writeFileAtomically(path: string, replacement: string, publish: (temporaryPath: string) => boolean): boolean {
   const temporaryPath = `${path}.${randomUUID()}.tmp`
   const descriptor = openSync(temporaryPath, 'wx', TEMPORARY_FILE_MODE)
   try {
@@ -57,10 +60,10 @@ function writeAtomically(path: string, replacement: string, publish: (temporaryP
 // Why: staging the replacement first keeps the content check close to the rename.
 /** @purity non-pure */
 function writeFileIfUnchanged(path: string, original: string, replacement: string): boolean {
-  return writeAtomically(path, replacement,
+  return writeFileAtomically(path, replacement,
     /** @purity non-pure */
     (temporaryPath) => {
-      if (!isFileUnchanged(path, original)) return false
+      if (!checkFileUnchanged(path, original)) return false
       renameSync(temporaryPath, path)
       return true
     },
@@ -80,7 +83,7 @@ function publishNewExport(temporaryPath: string, path: string): boolean {
 }
 
 /** @purity non-pure */
-function backUpExistingExport(path: string, backupPath: string): ExportPublicationState {
+function backUpExistingExport(path: string, backupPath: string): ExportPublicationSourceState {
   const entry = lstatSync(path, { throwIfNoEntry: false })
   if (entry === undefined || entry.isDirectory()) return 'unbacked'
   renameSync(path, backupPath)
@@ -116,7 +119,7 @@ function publishOverwritingExport(temporaryPath: string, path: string): boolean 
 function writeExport(fileName: string, content: string, canOverwrite: boolean): boolean {
   const path = resolve(fileName)
   const publish = canOverwrite ? publishOverwritingExport : publishNewExport
-  return writeAtomically(path, content, (temporaryPath) => publish(temporaryPath, path))
+  return writeFileAtomically(path, content, (temporaryPath) => publish(temporaryPath, path))
 }
 
 /** @purity pure */

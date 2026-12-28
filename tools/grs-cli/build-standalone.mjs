@@ -19,7 +19,7 @@ function standaloneEntryPlugin() {
       if (id === STANDALONE_ENTRY_ID) return id
       return undefined
     },
-    // @purity pure
+    // @purity semi-pure-immutable
     load(id) {
       if (id !== STANDALONE_ENTRY_ID) return undefined
       return [

@@ -465,7 +465,9 @@ function readSnapshotTimes(now: Date): SnapshotTimes {
   }
 }
 
-/** @purity semi-pure-mutable */
+// Section: Invocation and publication
+
+/** @purity non-pure */
 function readArgumentValue(argument: CliArgument, io: CliIo): unknown {
   if (argument.kind === 'parsed') return argument.value
   const text = argument.kind === 'stdin' ? io.readStdin() : io.readFile(argument.path)
@@ -477,15 +479,13 @@ function readArgumentValue(argument: CliArgument, io: CliIo): unknown {
   }
 }
 
-/** @purity semi-pure-mutable */
+/** @purity non-pure */
 function readArguments(cliArguments: readonly CliArgument[], io: CliIo): Record<string, unknown> {
   return Object.fromEntries(cliArguments.map((argument) => [argument.name, readArgumentValue(argument, io)]))
 }
 
-// Section: Invocation and publication
-
 // Consistency: The canonical schedule path and the bytes read from it.
- /** @purity non-pure */
+/** @purity non-pure */
 function readScheduleFile(path: string, io: CliIo): OpenedSchedule {
   const canonicalPath = io.resolveFilePath(path)
   const original = io.readFile(canonicalPath)
