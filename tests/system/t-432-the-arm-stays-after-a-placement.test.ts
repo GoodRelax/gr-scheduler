@@ -18,8 +18,9 @@ test('IMPS-1497: with the rectangle armed, two drags on empty ground place two t
   const count = async () => (await readDocument(page)).scheduleData.tasks.length
   const before = await count()
   for (const placed of [1, 2]) {
-    // Why: right of the bar, in the same band, where nothing else is drawn.
-    const from = { x: plan.x + plan.w + placed * 200, y: plan.y + plan.h / 2 }
+    // Why: left of the bar, in the same band, where nothing else is drawn: since CR-944 (OP-21) the 30 px day the stage
+    // writes is drawn, so the bar is wide and the Command Palette covers the band 400 px right of it.
+    const from = { x: plan.x - placed * 200 - 90, y: plan.y + plan.h / 2 }
     await pull(page, from, { x: from.x + 90, y: from.y })
     expect(await count(), `drag ${placed} placed a task`).toBe(before + placed)
     expect(await isArmed(page, 'IC-23'), `after drag ${placed} the arm stands`).toBe(true)
