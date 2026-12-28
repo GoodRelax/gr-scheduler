@@ -31,7 +31,7 @@ const VERSION_SENTENCE = 'いまの版は `4.1.0` である（`AM-1` が返す�
 // Why: CR-822 (JDG-2985) keeps the promise here; when and how the version is raised is docs/development-rules/10-versions.md.
 const CHANGE_RAISES_VERSION =
   '版は、文書の形式の版（`FR-073`）と同じ書式の semver（`MAJOR.MINOR.PATCH`）である —— 呼び方が変われば、版はそれまでのどの版よりも大きくなる（表 T-035 の `AG-1`）。'
-const TWENTY_TWO = '**`Agent API` は 1 つの面に 30 のメンバをフラットに並べる。**'
+const TWENTY_TWO = '**`Agent API` は 1 つの面に 31 のメンバをフラットに並べる。**'
 const CALL_SHAPES_ARE_GENERATED =
   '呼び方（引数の名・型・意味と戻り値）は本表と 表 T-400 が持つ** —— コードの `AgentApi` の型と、MCP の道具の入力の形は本表の原稿から生成し、手で書かない'
 
@@ -71,6 +71,8 @@ const EXPECTED_ROWS: readonly (readonly [string, string, readonly string[], stri
   ['AM-7', 'applyCommands', ['request: WriteRequest'], 'WriteOutcome'],
   ['AM-8', 'importDocument', ['source: ImportSource'], 'Promise<ImportOutcome>'],
   ['AM-29', 'requestOpenFile', [], 'ImportOutcome'],
+  // Spec: AM-38 (CR-947)
+  ['AM-38', 'reopenFile', ['canDiscardUnsavedEdits: boolean', 'expectedStamp: DocumentStamp'], 'Promise<ReopenOutcome>'],
   ['AM-32', 'applyFixProposals', ['expectedStamp: DocumentStamp', 'fixProposalKeys: readonly string[]'], 'WriteOutcome'],
   ['AM-9', 'undoEdit', ['expectedStamp: DocumentStamp'], 'WriteOutcome'],
   ['AM-10', 'redoEdit', ['expectedStamp: DocumentStamp'], 'WriteOutcome'],
@@ -100,7 +102,7 @@ describe('T-107 is printed in one place, with the two columns CR-765 adds', () =
     expect(caption).toContain('表 T-107 — `Agent API` のメンバ')
   })
 
-  it('the prose above the table says 30 members on one flat surface, the version is semver and a change of call shape raises it', () => {
+  it('the prose above the table says 31 members on one flat surface, the version is semver and a change of call shape raises it', () => {
     const prose = unbroken(PRINTED_TEXT)
     expect(prose).toContain(TWENTY_TWO)
     expect(prose).toContain(VERSION_SENTENCE)
@@ -108,10 +110,10 @@ describe('T-107 is printed in one place, with the two columns CR-765 adds', () =
     expect(prose).toContain(CALL_SHAPES_ARE_GENERATED)
   })
 
-  it('30 rows, each a distinct row id AM-n and a distinct confirmed name, in the printed order', () => {
-    expect(members).toHaveLength(30)
-    expect(new Set(members.map((one) => one.id)).size).toBe(30)
-    expect(new Set(members.map((one) => one.name)).size).toBe(30)
+  it('31 rows, each a distinct row id AM-n and a distinct confirmed name, in the printed order', () => {
+    expect(members).toHaveLength(31)
+    expect(new Set(members.map((one) => one.id)).size).toBe(31)
+    expect(new Set(members.map((one) => one.name)).size).toBe(31)
     expect(members.map((one) => one.id)).toEqual(EXPECTED_ROWS.map(([id]) => id))
     expect(members.map((one) => one.name)).toEqual(EXPECTED_ROWS.map(([, name]) => name))
   })
@@ -161,7 +163,7 @@ describe('T-107 arguments and return values, row by row', () => {
   })
 
   // Spec: AM-3, AM-25
-  it('the argument columns name fourteen members that take an argument; the rest print a dash', () => {
+  it('the argument columns name fifteen members that take an argument; the rest print a dash', () => {
     const taking = members.filter((one) => one.arguments.some((argument) => !argument.isMcpOnly)).map((one) => one.name)
     expect(taking).toEqual([
       'readSchema',
@@ -171,6 +173,7 @@ describe('T-107 arguments and return values, row by row', () => {
       'readDelayDiagnosis',
       'applyCommands',
       'importDocument',
+      'reopenFile',
       'applyFixProposals',
       'undoEdit',
       'redoEdit',
@@ -180,7 +183,7 @@ describe('T-107 arguments and return values, row by row', () => {
       'watchChanges',
     ])
     expect(members.filter((one) => one.arguments.length === 0).every((one) => one.argumentsCell === '—')).toBe(true)
-    expect(members.filter((one) => one.arguments.length > 0).length).toBe(20)
+    expect(members.filter((one) => one.arguments.length > 0).length).toBe(21)
   })
 })
 

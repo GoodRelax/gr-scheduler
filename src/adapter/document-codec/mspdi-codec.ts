@@ -60,7 +60,15 @@ export type MspdiDecoding =
       // Spec: RS-114
       readonly exceptionDaysWithUnreadTimes: readonly ExceptionDayWithUnreadTimes[]
     }
-  | { readonly ok: false; readonly reason: MspdiRefusalReason; readonly faults: readonly MspdiFault[]; readonly unusableValue?: UnusableMspdiValue }
+  | {
+      readonly ok: false
+      readonly reason: MspdiRefusalReason
+      readonly faults: readonly MspdiFault[]
+      readonly unusableValue?: UnusableMspdiValue
+      // Spec: OP-22
+      // Why: the text is no XML at all (written partway), apart from an XML that breaks the MSPDI schema.
+      readonly isNotXml?: true
+    }
 
 export interface MspdiEncoding {
   readonly text: string
@@ -345,7 +353,7 @@ export function scheduleDatesForCounting(scheduleData: ScheduleData): {
 /** @purity pure */
 export function documentFromMspdi(text: string, current: Document): MspdiDecoding {
   const reading = readXml(withoutLeadingByteOrderMark(text))
-  if (!reading.ok) return { ok: false, reason: 'notConformingToSchema', faults: [reading.fault] }
+  if (!reading.ok) return { ok: false, reason: 'notConformingToSchema', faults: [reading.fault], isNotXml: true }
   const root = reading.root
   if (root.name !== 'Project') {
     return { ok: false, reason: 'notConformingToSchema', faults: [mspdiFault('', `the root element is <${root.name}>, not <Project> (mspdi_pj12.xsd)`)] }

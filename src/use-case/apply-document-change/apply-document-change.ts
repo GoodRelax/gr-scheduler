@@ -9,6 +9,7 @@ import type { HeldDocument } from '../undo-edit/undo-edit'
 import {
   changedViewValuesOf,
   isSameApartFromViewValues,
+  isUnsavedEditsDiscardAgreed,
   planDocumentChange,
   planDocumentReplacement,
   type ChangePlan,
@@ -27,7 +28,7 @@ export type {
 import type { EditReport } from '../edit-document/edit-document'
 export type { ChangeStep, HeldDocument } from '../undo-edit/undo-edit'
 // Spec: OP-22, OP-23
-export { changedViewValuesOf, isSameApartFromViewValues }
+export { changedViewValuesOf, isSameApartFromViewValues, isUnsavedEditsDiscardAgreed }
 export type {
   BatchRefusal,
   ChangedViewValues,

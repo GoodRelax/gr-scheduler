@@ -35,6 +35,9 @@ export interface DecodedIntake {
 export interface RefusedIntake {
   readonly refusal: JsonRefusalReason | typeof NOT_OPENABLE_HTML_REASON | typeof NOT_MSPDI_SCHEMA_REASON | typeof UNUSABLE_MSPDI_VALUE_REASON
   readonly unusableValue?: UnusableMspdiValue
+  // Spec: OP-22
+  // Why: the text is no JSON or XML at all; the Agent API reopen tells it apart from a schema fault.
+  readonly isNotParsed?: true
 }
 
 // Spec: FR-382, IMPS-2012
@@ -83,12 +86,12 @@ export function decodedDocument(
         : documentFromEmbeddedHtml(text, known.containerOrder, known.greatestKnownVersion)
     if (!read.ok && read.reason === 'entryCountNotOne') return { refusal: NOT_OPENABLE_HTML_REASON }
     if (read.ok) return decodedJsonIntake(read)
-    if (read.repair === undefined) return { refusal: read.reason }
+    if (read.repair === undefined) return read.isNotJson === true ? { refusal: read.reason, isNotParsed: true } : { refusal: read.reason }
     const { reading, unknownColumns, brokenTaskUids } = read.repair
     return { repaired: decodedJsonIntake(reading), unreadColumns: unknownColumns, brokenTaskUids }
   }
   const read = documentFromMspdi(text, current)
-  if (!read.ok && read.reason === 'notConformingToSchema') return { refusal: NOT_MSPDI_SCHEMA_REASON }
+  if (!read.ok && read.reason === 'notConformingToSchema') return read.isNotXml === true ? { refusal: NOT_MSPDI_SCHEMA_REASON, isNotParsed: true } : { refusal: NOT_MSPDI_SCHEMA_REASON }
   if (!read.ok && read.unusableValue !== undefined) return { refusal: UNUSABLE_MSPDI_VALUE_REASON, unusableValue: read.unusableValue }
   if (!read.ok) return { unlistedFaultCount: read.faults.length }
   const dropped = withRunningHyperlinksDropped(read.document.scheduleData)

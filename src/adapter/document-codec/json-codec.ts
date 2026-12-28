@@ -72,6 +72,9 @@ export type JsonDecoding =
       readonly faults: readonly JsonFault[]
       // Why: present only when every fault is a broken spot of a same-version document (FR-382).
       readonly repair?: BrokenSpotsRepair
+      // Spec: OP-22
+      // Why: the text is no JSON at all (empty or written partway), apart from a JSON that breaks the schema.
+      readonly isNotJson?: true
     }
 
 // Spec: FR-382, IMPS-2012, IMPS-2014, IMPS-2015
@@ -381,9 +384,12 @@ export function documentFromJson(
   try {
     parsed = JSON.parse(withoutLeadingByteOrderMark(text))
   } catch (why) {
-    return refusal([
-      jsonFault('', `not JSON: ${why instanceof Error ? why.message : String(why)}`),
-    ])
+    return {
+      ok: false,
+      reason: SCHEMA_REFUSAL_REASON,
+      faults: [jsonFault('', `not JSON: ${why instanceof Error ? why.message : String(why)}`)],
+      isNotJson: true,
+    }
   }
 
   const { refusal: versionRefusal, formatVersion } = versionReading(parsed, greatestKnownSchemaVersion)

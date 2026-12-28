@@ -160,7 +160,15 @@ export type ReopenRefusalReason = Extract<
 // Spec: OP-22, AM-38
 export type ReopenApplied =
   | { readonly isReplaced: true; readonly openedFileName: string }
-  | { readonly isReplaced: false; readonly reason: ReopenRefusalReason; readonly what: string; readonly refusals?: readonly InvariantRefusal[] }
+  | { readonly isReplaced: false; readonly reason: ReopenRefusalReason; readonly what: string; readonly refusals?: readonly ReopenFault[] }
+
+// Spec: OP-22, FR-023
+// Why: the import check names its row as a string; a row no command reason knows falls to documentInvalid (AV-4).
+export interface ReopenFault {
+  readonly rule: string
+  readonly at: string
+  readonly what: string
+}
 
 // Spec: OP-22
 // Why: expectedStamp is null when canDiscardUnsavedEdits is false: nothing is discarded, so no stamp is compared.
@@ -873,7 +881,7 @@ function reopenOutcomeOf(wiring: AgentApiWiring, applied: ReopenApplied, after: 
   if (applied.isReplaced) return { isAccepted: true, stamp: frozenCopy(stampOf(after.documentAsWritten)), openedFileName: applied.openedFileName }
   const refusal = withVersionValues(agentRefusal('reopenFile', applied.reason, after, applied.what, []), [], wiring)
   const faults = applied.refusals ?? []
-  return { isAccepted: false, refusal: faults.length === 0 ? refusal : { ...refusal, documentFaults: faults.map(documentFaultOf) } }
+  return { isAccepted: false, refusal: faults.length === 0 ? refusal : { ...refusal, documentFaults: faults.map((one) => documentFaultOf(one as InvariantRefusal)) } }
 }
 
 // Spec: AM-38, OP-22, AG-9, AG-12, FR-087

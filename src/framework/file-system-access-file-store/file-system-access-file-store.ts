@@ -326,18 +326,13 @@ async function isSameFile(chosen: FileHandle, opened: FileHandle): Promise<boole
   }
 }
 
-// Spec: IMPS-2144
-// Trap: no number in the specification yet (asked of the specification seat); Chromium's press lasts about 5 s, so the copy
-// stops at 2 s and the chooser still opens inside the press.
-const COPY_READING_LIMIT_MS = 2000
-
-// Spec: IMPS-2144
-// Why: null is a copy not read in time, or not readable; the chooser opens either way.
+// Spec: IMPS-2144, S-657
+// Why: null is a copy not read in time, or not readable; the chooser opens either way, still inside the press.
 /** @purity non-pure */
 async function copyWithinPress(handle: FileHandle): Promise<Uint8Array | null> {
   let timer: ReturnType<typeof setTimeout> | undefined
   const late = new Promise<null>(/** @purity non-pure */ (settle) => {
-    timer = setTimeout(() => settle(null), COPY_READING_LIMIT_MS)
+    timer = setTimeout(() => settle(null), NOT_STORED_OPENED_FILE_READ_DEADLINE['S-657'])
   })
   try {
     return await Promise.race([readBytesOf(handle), late])

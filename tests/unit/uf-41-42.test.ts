@@ -27,6 +27,10 @@ import {
 } from '../../src/adapter/file-gateway/file-gateway'
 import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
 
+// Spec: IMPS-2140
+// Why: these files do not change outside the page, so a QN-21 asked here is a failure of the test.
+const NO_OUTSIDE_CHANGE_ASKED = (): Promise<boolean> => Promise.reject(new Error('QN-21 was asked, though nothing changed outside the page'))
+
 
 const T_024_FILE_ROWS = [
   { id: 'IO-1', form: 'IO-1', isSaved: false, extension: '.xml' },
@@ -80,6 +84,7 @@ const EVERY_STORE_REASON: Readonly<Record<FileStoreFaultReason, true>> = {
   unavailable: true,
   readBroke: true,
   writeBroke: true,
+  restoreFailed: true,
 }
 
 const EVERY_GATEWAY_REASON: Readonly<Record<DocumentFileFaultReason, true>> = {
@@ -190,7 +195,7 @@ const writtenTo = (openedFile: OpenedFileState): FileWriting => ({ ok: true, ope
 const overwriteRequest = (
   form: SaveFileForm,
   content: SaveFileContent,
-): DocumentFileSaveRequest => ({ destination: 'openedFile', content, form })
+): DocumentFileSaveRequest => ({ destination: 'openedFile', content, form, confirmChangedOverwrite: NO_OUTSIDE_CHANGE_ASKED })
 
 const chosenRequest = (
   form: SaveFileForm,
@@ -205,6 +210,7 @@ const chosenRequest = (
   identity: { projectName: null, projectId: null, fileName: null },
   projectIdentityFromText: () => null,
   confirmOverwrite: () => Promise.resolve(true),
+  confirmChangedOverwrite: NO_OUTSIDE_CHANGE_ASKED,
 })
 
 
@@ -260,13 +266,13 @@ describe('the rosters these cases walk are the ones the tables state', () => {
     expect(T_024_ROWS_THAT_ARE_NOT_FILES).toHaveLength(2)
   })
 
-  it('carries the two routes of OP-2, the third of OP-13, the fourth of OP-15, and the six reasons IF-3 tells apart', () => {
+  it('carries the two routes of OP-2, the third of OP-13, the fourth of OP-15, and the seven reasons IF-3 tells apart (restoreFailed added by CR-947)', () => {
     expect(T_024A_OP2_ROUTES).toHaveLength(2)
     expect(Object.keys(EVERY_OPEN_ROUTE).sort()).toEqual(
       [...T_024A_OP2_ROUTES, T_024A_OP13_ROUTE, T_024A_OP15_ROUTE].sort(),
     )
-    expect(storeReasons).toHaveLength(6)
-    expect(Object.keys(EVERY_GATEWAY_REASON)).toHaveLength(8)
+    expect(storeReasons).toHaveLength(7)
+    expect(Object.keys(EVERY_GATEWAY_REASON)).toHaveLength(9)
     expect(IF_3_OPENED_STATES).toHaveLength(3)
   })
 
@@ -1041,6 +1047,7 @@ function chosenSaveOf(
     suggestedFileName: overrides.suggestedFileName ?? 'plan-a.json',
     extension: extensionOfForm(form),
     identity,
+    confirmChangedOverwrite: NO_OUTSIDE_CHANGE_ASKED,
     projectIdentityFromText: (text: string): ProjectIdentity | null => {
       textsRead.push(text)
       return destinationProject
@@ -1282,9 +1289,10 @@ describe('table T-227 DI-5 -- FR-060 route asks nothing', () => {
     expect(result.ok).toBe(true)
   })
 
-  it('GIVEN FR-060 route WHEN the request is inspected THEN it carries no identity and no question to put (DI-5)', () => {
+  // Why: DI-5 keeps one exception, the content changed outside GRS (IMPS-2140, CR-947): the request carries the QN-21 asker and nothing else to put.
+  it('GIVEN FR-060 route WHEN the request is inspected THEN it carries no identity and no question to put but QN-21 (DI-5)', () => {
     const request = overwriteRequest('IO-2', { text: 'A' })
-    expect(Object.keys(request).sort()).toEqual(['content', 'destination', 'form'])
+    expect(Object.keys(request).sort()).toEqual(['confirmChangedOverwrite', 'content', 'destination', 'form'])
   })
 
   it('GIVEN both forms that come in WHEN each is overwrite-saved THEN neither is asked about (one case walks the two)', async () => {

@@ -104,6 +104,7 @@ describe('the AgentApi type, member by member (T-107)', () => {
       | 'applyCommands'
       | 'importDocument'
       | 'requestOpenFile'
+      | 'reopenFile'
       | 'applyFixProposals'
       | 'undoEdit'
       | 'redoEdit'

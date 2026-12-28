@@ -170,6 +170,18 @@ export function isSameApartFromViewValues(one: Document, other: Document): boole
   return isSameValue(withViewValuesOf(one, other), other)
 }
 
+// Spec: OP-22
+// Why: a discard is taken only against the last unsavedEditsExist refusal: its stamp, and its schedule apart from the view values,
+// so an edit made after the person was asked is never discarded (SCN-223), and a scroll alone asks nothing again (SCN-222).
+/** @purity pure */
+export function isUnsavedEditsDiscardAgreed(held: Document, refused: Document | null, expectedStamp: DocumentStamp | null): boolean {
+  if (refused === null || expectedStamp === null) return false
+  return refusalOfStamp(expectedStamp, refused.documentStamp ?? TEMPLATE_STAMP) === null && isSameApartFromViewValues(held, refused)
+}
+
+// Why: a document no one wrote yet reads as the template's (ET-23), as the Agent API hands its stamp out.
+const TEMPLATE_STAMP: DocumentStamp = { lastEditedBy: { type: 'template' } }
+
 type VerticalZoom = NonNullable<DocumentSettings['verticalZoom']>
 
 export interface ChangedViewValues {

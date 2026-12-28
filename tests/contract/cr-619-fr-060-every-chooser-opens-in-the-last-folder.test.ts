@@ -15,6 +15,10 @@ import {
   type StandInFile,
 } from './cr-610-file-flow-stage'
 
+// Spec: IMPS-2140
+// Why: these files do not change outside the page, so a QN-21 asked here is a failure of the test.
+const NO_OUTSIDE_CHANGE_ASKED = (): Promise<boolean> => Promise.reject(new Error('QN-21 was asked, though nothing changed outside the page'))
+
 const PICKER_ID = String(settingRow('S-452')['default']['lit']).replace(/^'|'$/g, '')
 
 const ONE_FOLDER = '`GRS` は、ファイルを選ばせる面を、目的を問わず、同じ 1 つのフォルダから開くこと'
@@ -49,6 +53,7 @@ function bench(): Bench {
     extension,
     isBecomingOpenedFile: becomesOpened,
     askToWriteOver: () => Promise.resolve(true),
+    askToWriteOverChange: NO_OUTSIDE_CHANGE_ASKED,
   })
   const lastOf = (all: Record<string, unknown>[], what: string): Record<string, unknown> => {
     const found = all[all.length - 1]
@@ -175,7 +180,7 @@ describe('FR-060 (MUST) -- the chooser opens where the last file was read or wri
     const opened = one.file('a.json')
     await one.openChosen(opened)
     await one.writeChosen(one.file('d.svg'), '.svg', false)
-    const overwrite = await one.store.overwriteOpenedFile(BYTES)
+    const overwrite = await one.store.overwriteOpenedFile(BYTES, NO_OUTSIDE_CHANGE_ASKED)
     expect(overwrite.ok, 'precondition: SK-11 did not write over a.json').toBe(true)
     await one.openChosen('closed')
     expect(one.lastOpen()['startIn'], 'FR-060: the SK-11 overwrite did not move the folder').toBe(opened.handle)

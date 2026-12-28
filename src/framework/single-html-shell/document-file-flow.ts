@@ -69,7 +69,7 @@ import { isSizeSettled } from './frame-run'
 import { DOCUMENT_EDIT_APPLIED, EDITED_BY_SCREEN } from './document-write-gate'
 import { readInstantOfWrite, readLocalMoment } from './clock-readers'
 import { NOTIFICATION_REASON_OF_RASTER_FAULT, overwriteQuestionAskersOf } from './outcome-notifications-and-questions'
-import { openDocumentIntoHold, reopenDocumentIntoHold, unusableMspdiValueHoldOf } from './document-open-flow'
+import { openDocumentIntoHold, reopenDocumentIntoHold, unsavedEditsRefusalHoldOf, unusableMspdiValueHoldOf } from './document-open-flow'
 import type { HeldViewPlace } from './view-place'
 import { writePageLog } from './page-log'
 import startupTemplateManifest from './startup-template-manifest.json'
@@ -87,6 +87,8 @@ export const OPENED_FILE_KNOWN = {
 
 const DIAGNOSTIC_FIX_BACKUP_SAVED: SessionEvent = { type: 'diagnosticFixBackupSaved' }
 export const AGENT_DOCUMENT_HANDED: SessionEvent = { type: 'agentDocumentHanded' }
+// Spec: AM-38, OP-22
+export const AGENT_REOPEN_ASKED: SessionEvent = { type: 'agentReopenAsked' }
 export const DOCUMENT_OPEN_FAILED: SessionEvent = { type: 'documentOpenFailed' }
 export const DOCUMENT_FILE_WRITE_ENDED: SessionEvent = { type: 'documentFileWriteEnded' }
 
@@ -441,6 +443,7 @@ export function documentFileFlowOf(
     beginWritingDocumentFile,
     ...fileSavedReadingOf(hands),
     ...unusableMspdiValueHoldOf(),
+    ...unsavedEditsRefusalHoldOf(),
     ...delayFixBundleHoldOf(hands),
   }
   return flow

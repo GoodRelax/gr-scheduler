@@ -18,6 +18,10 @@ import {
 } from '../../src/framework/file-system-access-file-store/file-system-access-file-store'
 import { unbroken } from './spec-table'
 
+// Spec: IMPS-2140
+// Why: these files do not change outside the page, so a QN-21 asked here is a failure of the test.
+const NO_OUTSIDE_CHANGE_ASKED = (): Promise<boolean> => Promise.reject(new Error('QN-21 was asked, though nothing changed outside the page'))
+
 const SPEC = join(process.cwd(), 'docs', 'spec')
 const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
 const GLOSSARY = unbroken(readRepoFile(join(SPEC, '_assets', 'tbl-glossary.md'), 'utf8'))
@@ -221,7 +225,7 @@ describe('OP-9 / FR-060 (b) -- the file chosen for the overlay never becomes the
     const { built, opened, overlay } = await withOpenedFile()
     built.answerNext(overlay)
     await built.store.readFileToOpen(BASELINE)
-    const writing = await built.store.overwriteOpenedFile(SAVED_BYTES)
+    const writing = await built.store.overwriteOpenedFile(SAVED_BYTES, NO_OUTSIDE_CHANGE_ASKED)
     expect(writing.ok).toBe(true)
     expect(opened.writes, 'the file the author opened').toEqual([SAVED_BYTES])
     expect(overlay.writes, 'the file chosen for the overlay').toEqual([])
@@ -233,7 +237,7 @@ describe('OP-9 / FR-060 (b) -- the file chosen for the overlay never becomes the
     built.answerNext(overlay)
     await built.store.readFileToOpen(BASELINE)
     await expect(built.store.readOpenedFileState()).resolves.toEqual({ kind: 'none' })
-    const writing = await built.store.overwriteOpenedFile(SAVED_BYTES)
+    const writing = await built.store.overwriteOpenedFile(SAVED_BYTES, NO_OUTSIDE_CHANGE_ASKED)
     expect(writing.ok).toBe(false)
     expect(overlay.writes).toEqual([])
   })
@@ -245,7 +249,7 @@ describe('OP-9 / FR-060 (b) -- the file chosen for the overlay never becomes the
     const reading = await built.store.readFileToOpen('chooser')
     expect(reading.ok, 'premise: the chooser read the other file').toBe(true)
     await expect(built.store.readOpenedFileState()).resolves.toEqual({ kind: 'writable', fileName: 'plan.json' })
-    await built.store.overwriteOpenedFile(SAVED_BYTES)
+    await built.store.overwriteOpenedFile(SAVED_BYTES, NO_OUTSIDE_CHANGE_ASKED)
     expect(opened.writes).toEqual([SAVED_BYTES])
     expect(other.writes).toEqual([])
   })
@@ -257,7 +261,7 @@ describe('OP-9 / FR-060 (b) -- the file chosen for the overlay never becomes the
     await built.store.readFileToOpen('chooser')
     built.store.adoptFileReadToOpen()
     await expect(built.store.readOpenedFileState()).resolves.toEqual({ kind: 'writable', fileName: 'other.json' })
-    await built.store.overwriteOpenedFile(SAVED_BYTES)
+    await built.store.overwriteOpenedFile(SAVED_BYTES, NO_OUTSIDE_CHANGE_ASKED)
     expect(other.writes).toEqual([SAVED_BYTES])
     expect(opened.writes).toEqual([])
   })
@@ -272,7 +276,7 @@ describe('OP-15 (c) -- closing the chooser on the baseline route changes nothing
     expect(pickerCalls, 'premise: the chooser was opened and closed').toHaveLength(1)
     expect(reading.ok).toBe(false)
     await expect(built.store.readOpenedFileState()).resolves.toEqual({ kind: 'writable', fileName: 'plan.json' })
-    await built.store.overwriteOpenedFile(SAVED_BYTES)
+    await built.store.overwriteOpenedFile(SAVED_BYTES, NO_OUTSIDE_CHANGE_ASKED)
     expect(opened.writes).toEqual([SAVED_BYTES])
   })
 
