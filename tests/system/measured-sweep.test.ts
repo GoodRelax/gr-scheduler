@@ -2915,8 +2915,8 @@ test('DFC-233: the settings surface prints dictionary words and no raw identifie
     ).toBeGreaterThan(0)
 
     const held = dictionaryWords()
-    // Why: CR-755 (FO-15) -- a display time zone row is the dictionary's name followed by its number 1 to 4.
-    const unnumbered = (name: string): string => name.replace(/ [1-4]$/, '')
+    // Why: FO-15 -- a display time zone row is the dictionary's numbered name with 1 to 4 in the place of {n}.
+    const unnumbered = (name: string): string => name.replace(/ [1-4]$/, ' {n}')
     const strangers = [...new Set(printing.names)].filter((name) => !held.has(name) && !held.has(unnumbered(name)))
     expect(
       strangers.slice(0, 12),
