@@ -46,6 +46,7 @@ manuscript's; agent_api_members_json_to_md.py validates it first.
 
 Run with PYTHONIOENCODING=utf-8.
 """
+import copy
 import io
 import json
 import os
@@ -253,7 +254,25 @@ def string_literals(type_text):
     return values
 
 
-def mcp_value_schema(type_text, where, unions=None):
+def plain_shapes(doc):
+    """The table T-400 interfaces whose every field is a primitive, as closed MCP objects, by name.
+
+    @purity pure
+    """
+    out = {}
+    for row in doc['values']['rows']:
+        fields = row.get('fields') or []
+        if row['shape'] != 'interface' or not fields or any(one['type'] not in PRIMITIVE_SCHEMAS for one in fields):
+            continue
+        out[row['name']] = {
+            'type': 'object',
+            'properties': {one['name']: {'type': PRIMITIVE_SCHEMAS[one['type']]} for one in fields},
+            'required': [one['name'] for one in fields if not one.get('optional')],
+        }
+    return out
+
+
+def mcp_value_schema(type_text, where, unions=None, shapes=None):
     """The MCP input schema of one argument type (design-mcp-relay.md 3.1).
 
     `string`, `number` and `boolean` map to themselves, a list of numbers to
@@ -278,6 +297,8 @@ def mcp_value_schema(type_text, where, unions=None):
     values = string_literals(type_text)
     if values:
         return {'type': 'string', 'enum': values}
+    if type_text in (shapes or {}):
+        return copy.deepcopy(shapes[type_text])
     if IDENTIFIER.match(type_text):
         return {'type': 'object'}
     stop('%s: no MCP input shape is derived from the type %r -- add the rule '
@@ -332,9 +353,10 @@ def mcp_input_schema(member, doc=None):
     """
     keys = member.get('mcpOnlyKeys', member['arguments'])
     unions = literal_unions(doc) if doc is not None else {}
+    shapes = plain_shapes(doc) if doc is not None else {}
     properties = {}
     for one in keys:
-        schema = mcp_value_schema(one['type'], '%s %s' % (member['id'], one['name']), unions)
+        schema = mcp_value_schema(one['type'], '%s %s' % (member['id'], one['name']), unions, shapes)
         schema['description'] = english(one['meaning'], '%s %s' % (member['id'], one['name']))
         properties[one['name']] = schema
     return {'type': 'object', 'properties': properties}

@@ -48,9 +48,9 @@ function notesReplaced(notes: string, { oldText, newText }: NotesReplacement, in
 
 // Spec: IMPS-2152
 /** @purity pure */
-function linesJoined(first: string, second: string): string {
+function linesJoined(first: string, second: string, lineEnd: string): string {
   if (first === '' || second === '') return first + second
-  return first.endsWith('\n') || second.startsWith('\n') ? first + second : `${first}\n${second}`
+  return first.endsWith('\n') || second.startsWith('\n') ? first + second : first + lineEnd + second
 }
 
 // Spec: IMPS-2150, IMPS-2151, IMPS-2152
@@ -62,7 +62,9 @@ function notesEdited(held: string, command: NotesCommand): NotesReading {
     if (!replaced.ok) return replaced
     notes = replaced.notes
   }
-  return { ok: true, notes: linesJoined(linesJoined(command.prependedText ?? '', notes), command.appendedText ?? '') }
+  // Why: notes from MSPDI may hold CR LF, and a mixed text would show a stray character elsewhere.
+  const lineEnd = notes.includes('\r\n') ? '\r\n' : '\n'
+  return { ok: true, notes: linesJoined(linesJoined(command.prependedText ?? '', notes, lineEnd), command.appendedText ?? '', lineEnd) }
 }
 
 // Spec: FR-386, CM-123, IMPS-2153
@@ -75,7 +77,7 @@ export function editTaskNotes(document: Document, command: NotesCommand, task: T
   // Trap: count code points, as JSON Schema maxLength does; text.length counts UTF-16 units.
   const length = [...edited.notes].length
   if (length > TASK_NOTES_MAX_LENGTH) {
-    return refusedEdit([reject('CM-123', 'IMPS-2153', `the notes would hold ${length} characters, over ${TASK_NOTES_MAX_LENGTH}`)])
+    return refusedEdit([reject('CM-123', 'IMPS-2153', `the notes would hold ${length} characters, over ${TASK_NOTES_MAX_LENGTH}`, 'outOfRange')])
   }
   const { notes: _held, ...rest } = task
   return acceptedEdit(withTask(document, edited.notes === '' ? rest : { ...rest, notes: edited.notes }))

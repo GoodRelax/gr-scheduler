@@ -4,6 +4,7 @@
 // @purity    pure
 
 import type { Document } from '../../entity/document-model/document/document'
+import { isTimeOfDayVisibleOf } from '../../entity/document-model/document-settings/document-settings'
 import {
   convertedDateTimeOf,
   finishSideDayOf,
@@ -19,6 +20,7 @@ import {
   zoneClockOf,
   type Task,
 } from '../../entity/document-model/schedule/schedule'
+import { validateImportedDocument } from '../../use-case/validate-imported-document/validate-imported-document'
 import { pageBoundsOf } from './agent-api-answers'
 import type { CheckKind, DocumentCheck, ProgressStatusName, TaskPlanRange, TaskRow, TaskRowColumnKey, TaskRowsOutcome } from './agent-api-members'
 import { searchAnswerOf, type TaskSearchRow } from './search-answer'
@@ -93,13 +95,21 @@ function rangeWhat(range: unknown): string | null {
   return to > from ? null : 'needs a finish after the start'
 }
 
-// Spec: IMPS-2158, IMPS-2160
+// Spec: IMPS-2159
 /** @purity pure */
-export function checkedConditionsOf(conditions: TaskRowConditions): CheckedConditions {
+function delayWhat(document: Document, isDelayedOnly: unknown): string | null {
+  if (isDelayedOnly !== true || finishSideDayOf(document.scheduleData.project?.statusDate ?? null) !== null) return null
+  return 'needs a status date in the document'
+}
+
+// Spec: IMPS-2158, IMPS-2159, IMPS-2160
+/** @purity pure */
+export function checkedConditionsOf(document: Document, conditions: TaskRowConditions): CheckedConditions {
   const faults: readonly (readonly [keyof TaskRowConditions, string | null])[] = [
     ['taskUids', listWhat(conditions.taskUids, Number.isInteger)],
     ['progressStatuses', listWhat(conditions.progressStatuses, isNameOf(PROGRESS_STATUSES))],
     ['overlapsRange', rangeWhat(conditions.overlapsRange)],
+    ['isDelayedOnly', delayWhat(document, conditions.isDelayedOnly)],
     ['columnKeys', listWhat(conditions.columnKeys, isNameOf(COLUMN_KEYS))],
   ]
   for (const [name, what] of faults) {
@@ -114,7 +124,7 @@ function isInRange(row: TaskSearchRow, range: TaskPlanRange): boolean {
   const [from, to] = [instantOf(range.start), instantOf(range.finish)]
   const [start, finish] = [instantOf(row.start), instantOf(row.finish)]
   if (from === null || to === null || start === null || finish === null) return false
-  return row.milestone ? start >= from && start < to : start < to && finish > from
+  return row.milestone || start === finish ? start >= from && start < to : start < to && finish > from
 }
 
 /** @purity pure */
@@ -153,8 +163,33 @@ export function taskRowsPageOf(document: Document, conditions: TaskRowConditions
 
 // Section: Document checks
 
-// Why: null means the check could not run; an empty list means it ran and found nothing (IMPS-2168).
-type RunCheck = (document: Document, readAt: string) => readonly number[] | null
+interface CheckResult {
+  readonly problemCount: number
+  readonly problemTaskUids: readonly number[]
+}
+
+// Why: null means the check could not run; a count of 0 means it ran and found nothing (IMPS-2168).
+type RunCheck = (document: Document, readAt: string) => CheckResult | null
+
+/** @purity pure */
+function perTask(uids: readonly number[]): CheckResult {
+  return { problemCount: uids.length, problemTaskUids: uids }
+}
+
+const TASK_POINTER = /^\/scheduleData\/tasks\/(\d+)(?:\/|$)/
+
+// Spec: IMPS-2177
+/** @purity pure */
+function invalidPlacesOf(document: Document): CheckResult {
+  const verdict = validateImportedDocument({ document, fileFormat: 'grsJson', byteLength: 0, emptyRowTaskUids: [] })
+  if (verdict.ok) return { problemCount: 0, problemTaskUids: NO_ROWS }
+  const uids = verdict.refusals.flatMap(({ at }) => {
+    const index = TASK_POINTER.exec(at)?.[1]
+    const uid = index === undefined ? undefined : document.scheduleData.tasks?.[Number(index)]?.uid
+    return uid === undefined ? [] : [uid]
+  })
+  return { problemCount: verdict.refusals.length, problemTaskUids: [...new Set(uids)].sort((a, b) => a - b) }
+}
 
 // Spec: IMPS-2165
 /** @purity pure */
@@ -166,12 +201,20 @@ function nowInDocumentZone(document: Document, readAt: string): string {
 // Spec: AV-48, T-759
 const CHECKS: Readonly<Record<CheckKind, RunCheck>> = {
   // Why: a document that opened fits the schema; GRS CLI counts the faults of a file that did not (IMPS-2163).
-  schemaError: () => NO_ROWS,
-  actualFinishBeforeActualStart: ({ scheduleData }) => tasksFinishedBeforeStarted(scheduleData),
-  actualFinishWithoutActualStart: ({ scheduleData }) => tasksFinishedWithoutStart(scheduleData),
-  actualDateAfterNow: (document, readAt) => tasksWithActualAfter(document.scheduleData, nowInDocumentZone(document, readAt)),
-  plannedStartBeforePredecessorFinish: ({ scheduleData }) => tasksPlannedBeforePredecessorFinish(scheduleData),
-  plannedFinishPassedWithoutActualFinish: ({ scheduleData }) => tasksPastPlannedFinish(scheduleData),
+  schemaViolation: () => perTask(NO_ROWS),
+  documentInvalid: invalidPlacesOf,
+  actualFinishBeforeActualStart: ({ scheduleData }) => perTask(tasksFinishedBeforeStarted(scheduleData)),
+  actualFinishWithoutActualStart: ({ scheduleData }) => perTask(tasksFinishedWithoutStart(scheduleData)),
+  actualDateAfterNow: (document, readAt) =>
+    perTask(tasksWithActualAfter(document.scheduleData, nowInDocumentZone(document, readAt), isTimeOfDayVisibleOf(document.documentSettings ?? {}))),
+  // Spec: IMPS-2166
+  // Why: this check alone follows a dependency to its task, which an invalid document may lack.
+  plannedStartBeforePredecessorFinish: (document) =>
+    invalidPlacesOf(document).problemCount > 0 ? null : perTask(tasksPlannedBeforePredecessorFinish(document.scheduleData)),
+  plannedFinishPassedWithoutActualFinish: ({ scheduleData }) => {
+    const uids = tasksPastPlannedFinish(scheduleData)
+    return uids === null ? null : perTask(uids)
+  },
 }
 
 const CHECK_KINDS = Object.keys(CHECKS) as readonly CheckKind[]
@@ -192,8 +235,8 @@ function chosenKindsOf(checkKinds: readonly CheckKind[] | undefined): readonly C
 /** @purity pure */
 export function documentChecksOf(document: Document, checkKinds: readonly CheckKind[] | undefined, readAt: string): readonly DocumentCheck[] {
   return chosenKindsOf(checkKinds).map((checkKind) => {
-    const problemTaskUids = CHECKS[checkKind](document, readAt)
-    return { checkKind, hasRun: problemTaskUids !== null, problemCount: problemTaskUids?.length ?? null, problemTaskUids: problemTaskUids ?? NO_ROWS }
+    const result = CHECKS[checkKind](document, readAt)
+    return { checkKind, hasRun: result !== null, ...(result ?? { problemCount: null, problemTaskUids: NO_ROWS }) }
   })
 }
 
@@ -201,7 +244,7 @@ export function documentChecksOf(document: Document, checkKinds: readonly CheckK
 /** @purity pure */
 export function checksOfUnreadFile(faultCount: number, checkKinds: readonly CheckKind[] | undefined): readonly DocumentCheck[] {
   return chosenKindsOf(checkKinds).map((checkKind) => {
-    const hasRun = checkKind === 'schemaError'
+    const hasRun = checkKind === 'schemaViolation'
     return { checkKind, hasRun, problemCount: hasRun ? faultCount : null, problemTaskUids: NO_ROWS }
   })
 }

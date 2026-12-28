@@ -8,10 +8,14 @@
 import { base64Of, isMemberName, isParameterized, messageOf } from './agent-api-answers'
 import type {
   AgentApi,
+  CheckKind,
   DelayDiagnosisPartName,
   DocumentPartName,
   ExportOutcome,
   ImportSource,
+  ProgressStatusName,
+  TaskPlanRange,
+  TaskRowColumnKey,
   WriteRequest,
 } from './agent-api-members'
 

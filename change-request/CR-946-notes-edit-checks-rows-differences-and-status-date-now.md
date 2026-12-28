@@ -1,9 +1,9 @@
 # CR-946 —— 備考の一部を直す・基準日を今にする・行を抜き出す・文書を点検する・前の文書との違いを読む
 
-> 状態: 仕様だけを当てた。コードは、本 CR の後に別のスレッドが書く（5 節）。  
+> 状態: 仕様とコードを 1 つの PR に入れた（5 節）。  
 > —— 2026-12-29、Projects の Designer のスレッド。枝: `claude/project-thread-r874cp`。PR 305（`CR-945`）の頭 `6cc8edf5e` から切り、`917895eb6` を取り込んだ。PR 303 と PR 305 が先に入ることを前提にする。  
 > 当てる裁定: `JDG-4957`（6 件を β に入れる）。命令の名と置き場は、2026-12-29 のオーナーの答え「問 1: a」「問 2: a」で決まった（台帳の `JDG-` は統合役が振る）。  
-> 新しい ID: `CR-946`、`FR-386`〜`FR-390`、表 T-756〜表 T-760、`IMPS-2150`〜`IMPS-2175`、`UN-24`・`UN-25`、`CM-123`・`CM-124`、`AM-39`・`AM-40`、`AV-45`〜`AV-52`、`SCN-250`〜`SCN-259`。並行の CR-947 が `IMPS-2142`・`SCN-245`・`AM-38`・`AV-44` まで使うので、間を空けて取った。  
+> 新しい ID: `CR-946`、`FR-386`〜`FR-390`、表 T-756〜表 T-760、`IMPS-2150`〜`IMPS-2178`、`UF-316`〜`UF-318`、`UN-24`・`UN-25`、`CM-123`・`CM-124`、`AM-39`・`AM-40`、`AV-45`〜`AV-52`、`SCN-250`〜`SCN-270`。並行の CR-947 が `IMPS-2142`・`SCN-245`・`AM-38`・`AV-44` まで使うので、間を空けて取った。  
 > 残る問い: 1（7 節の名と英文を、この形でよいか）。
 
 ---
@@ -29,6 +29,12 @@
 - 決定 2: 置き換え、前に足す、後ろに足す、の順に当てる。
 - 決定 3: 条件に合う行に、`offset` と `limit` を足した（決まった引数の外）。`readSearchRows` と同じく 1 回に 100 行まで返す。
 - 決定 4: `columnKeys` が空なら、備考を除く全部の列を返す。備考は長い。
+- 決定 11: `schemaViolation` と `documentInvalid` は、`Agent API` が同じ意味で使っている拒否の理由と同じ名にした。
+- 決定 12: `documentInvalid` が 1 つ以上あっても、依存の指す先を要る `plannedStartBeforePredecessorFinish` だけを止める。逆向きの実績も文書の決まり（`IV-21`）を破るので、全部を止めると `actualFinishBeforeActualStart` を 1 度も数えられない。
+- 決定 13: `actualDateAfterNow` は、時刻を表示しない文書では日で比べる。コードは、時刻を表示しない文書の実績を既定の始まりと終わりの時刻で保存する（`task-plan-actual.ts` の `textOfStartSide`、`working-calendar.ts` の `defaultStartTimeOf`）。
+- 決定 14: `readDocumentDifferences` は、担当の割り当て（`resourceNames`）とプロジェクトの欄（`changedProjectFields`）も比べる。比べない物は AI 向けの英文に並べる。
+- 決定 15: 基準日の無い文書で `isDelayedOnly` が真なら断る。
+- 決定 16: `readTaskRows` の行に `progressStatusMark` は足さない（β の後に考える）。遅れたタスクは `isDelayedOnly` で引ける。
 - 決定 5: 走らせられない点検は 0 件ではなく `hasRun` が偽で返す。
 - 決定 9: `rowCount` は、Codex の 1 つが「返したページの行の数」と読み違えた。それでも、`readTableRows` の答えが同じ意味で同じ名を持つので変えず、説明の文で補う。
 - 決定 10: 依存の違いは `changedTasks` に入れず、`changedDependencies` に分ける。同じ違いを 2 度数えない。
@@ -49,7 +55,7 @@
 | `spec-ch4-06.md` 表 T-398、`_source/erd.json`、`_source/agent-api-members.json` | 完了率の説明を足した（`IMPS-2175`）。英文は、スキーマの `percentComplete`、スキーマの注の「Progress」、`AM-25`、`AM-39` に入る |
 | `spec-ch5-01.md`・`spec-ch5-02.md`・`_source/published-entries.json` | メンバーの数を 32 に直した |
 | `_source/glossary.json` | 5 つの命令の名を足した |
-| `08-10-test.md` | `SCN-250`〜`SCN-259` を足した |
+| `08-10-test.md` | `SCN-250`〜`SCN-270` を足した |
 | `.claude/skills/spec-graph-check/source_refs.py` | まだ実装していない命令が書くエンティティ 2 つを足した |
 
 ### 1.1 数の見込み
@@ -58,8 +64,8 @@
 | --- | --- |
 | 要求（uid） | 5 |
 | 表 | 5 |
-| 表の行 | 39（`IMPS-` 25・`UN-` 2・`CM-` 2・`AM-` 2・`AV-` 8） |
-| 場面 | 10 |
+| 表の行 | 45（`IMPS-` 28・`UF-` 3・`UN-` 2・`CM-` 2・`AM-` 2・`AV-` 8） |
+| 場面 | 21 |
 | 完了率の説明の行 | 1（`IMPS-2175`） |
 | 図・設定値・画面の言葉 | 0 |
 
@@ -82,25 +88,18 @@
 
 ## 5. Implementer が直す所
 
-コードの PR は 2 本に分ける。
+コードは本 PR に入れた。生成した `Agent API` の型は `AM-39`・`AM-40` の中身を要るので、GRS CLI の分と `Agent API` の分を分けない。
 
-**1 本目（GRS CLI。PR 298 の頭 `6bfdbe983` の上）**
+| ファイル | 中身 |
+| --- | --- |
+| `src/use-case/edit-document/edit-task-notes.ts`（`UF-317`） | `editTaskNotes` |
+| `src/use-case/edit-document/edit-project.ts` | `setStatusDateToNow`。時刻は、CR-945 が `createChangeLogEntry` のために作った道で受け取る |
+| `src/entity/document-model/schedule/task-problems.ts`（`UF-316`） | 点検ごとのタスク |
+| `src/adapter/agent-api-endpoint/task-rows-answer.ts`（`UF-318`） | `readTaskRows` と `validateDocument` の答え |
+| `tools/grs-cli/` | 3 つのツール。違いは PR 298 の `documentDifferencesOf` を広げた。`--dryRun` の答えも同じ形になる |
+| `tools/generate_agent_api.py` | 欄がどれも文字列・数・真偽の型を、MCP の入力に欄の名つきで刷る（`overlapsRange`） |
 
-1. 計算を `src` の純粋な関数に作る: 備考の直し、行の抜き出し、点検、2 つの文書の違い。今の時刻は引数で受け取る。
-2. GRS CLI の `--dryRun` の答えも、`readDocumentDifferences` と同じ関数と同じ形（`addedTasks`・`deletedTasks`・`changedTasks`）で返す案とする。今の `changedTasks` は足したタスクと消したタスクも `change` の値で混ぜて持つので、同じ名で形が 2 つになる。
-   GRS CLI から呼ぶ。`readTaskRows`・`validateDocument` の引数の定義は、生成した `mcp-tool-descriptions.json` から読む（今の作りのまま）。`readDocumentDifferences` だけは CLI が自分で定義を持つ。
-3. GRS CLI の時計は PC の現地時刻を読む。`scheduleDataTimeZone` への換算を足す。
-4. `schemaError` は全件を数える。今の CLI は最初の 5 件だけを出して止まる。
-5. 完了率の説明は、GRS CLI の `readSearchRows --help` と `readTaskRows --help` に、生成した説明から出る。全体の `--help` にも同じ文を足し、4 か所の英文が同じであることを試験で確かめる（`IMPS-2175`）。
-6. この PR で製品の `dist/index.html` が変わらないかを build で確かめる。
-
-**2 本目（`Agent API` と GRS Relay）**
-
-7. `document-commands.json` の `CM-123` の `union` を `TaskCommand`、`CM-124` の `union` を `ProjectCommand` に変え、`source_refs.py` の表から `Project`・`Task` を除く。`editTaskNotes` と `setStatusDateToNow` を `edit-task.ts`・`edit-project.ts` に足す。時刻は、CR-945 が `createChangeLogEntry` のために作る道で受け取る。1 本目の GRS CLI がこの 2 つの命令を使えるのは、この直しが入ってからなので、7 は 1 本目に含めてもよい。
-8. `AM-39`・`AM-40` を `Agent API` に足し、1 本目の関数を呼ぶ。取次から来る呼び出しでは、省いた引数は届かない —— `overlapsRange` が無いときは期間で絞らない。
-9. `Agent API` の版: CR-945・CR-946・CR-947 は、どれも β の公開の前に入る足す変更なので、1 つの `4.1.0` にまとめる案とする。最初に入るコードの PR が `4.1.0` に上げ、後の 2 つは版を上げずに、版の試験の指紋だけを直す。その間に `4.1.0` を外へ配らないことが条件である。
-
-⚠️ 本 PR だけを develop に入れない。生成した型とスキーマは命令とメンバーをもう載せているので、コードが無い間は型検査が赤になる見込みで、呼び手が送ると `GRS` は断る。
+`Agent API` の版: CR-945・CR-946・CR-947 は、どれも β の公開の前に入る足す変更なので、PR 308 が上げた `4.1.0` を分け合う。その間に `4.1.0` を外へ配らないことが条件である。版の試験の `4.1.0` の指紋だけを直した。
 
 ---
 
@@ -120,8 +119,8 @@
 
 命令の名と主な引数の名は決まっている。次の名は、まだオーナーに見せていない。
 
-- 点検の名（GRWB の PMO の案を、Codex の初見の読みで直した物）: `schemaError`・`actualFinishBeforeActualStart`・`actualFinishWithoutActualStart`・`actualDateAfterNow`・`plannedStartBeforePredecessorFinish`・`plannedFinishPassedWithoutActualFinish`
-- 答えの鍵: `checks`・`checkKind`・`hasRun`・`problemCount`・`problemTaskUids`、`rows`・`rowCount`・`nextOffset`・`missingTaskUids`、`addedTasks`・`deletedTasks`・`changedTasks`・`addedDependencies`・`deletedDependencies`・`changedDependencies`
+- 点検の名（GRWB の PMO の案を、Codex の初見の読みで直した物）: `schemaViolation`・`documentInvalid`・`actualFinishBeforeActualStart`・`actualFinishWithoutActualStart`・`actualDateAfterNow`・`plannedStartBeforePredecessorFinish`・`plannedFinishPassedWithoutActualFinish`
+- 答えの鍵: `checks`・`checkKind`・`hasRun`・`problemCount`・`problemTaskUids`、`rows`・`rowCount`・`nextOffset`・`missingTaskUids`、`addedTasks`・`deletedTasks`・`changedTasks`・`addedDependencies`・`deletedDependencies`・`changedDependencies`・`changedProjectFields`
 - `readTaskRows` に足した引数: `offset`・`limit`（`readSearchRows` と同じ名）
 
 AI が読む英文は、`document-commands.json` の `CM-123`・`CM-124` と、`agent-api-members.json` の `AM-39`・`AM-40` の `en` にある。

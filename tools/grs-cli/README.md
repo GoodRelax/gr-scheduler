@@ -10,9 +10,9 @@ A boolean tool argument alone means `true`. You can also pass `true` or `false` 
 
 `applyCommands` reads a Relay `request` object. If `expectedStamp` is absent from the request, the CLI supplies the stamp from the file it just opened. For an accepted `applyCommands` or `applyFixProposals`, the CLI exports the edited document and reads it back through the codec before replacing the original. A write is refused if the original bytes changed before the final content check. The written file keeps the indentation, line ends and final line end of the original file; rows and keys are in the order the GRS save writes. A write is a save, so `documentStamp.fileSavedAt` becomes the time of the write; `--dryRun` leaves it.
 
-`readTaskRows` and `validateDocument` answer as the Agent API does. For a file that does not fit the GRS JSON Schema, `validateDocument` counts every fault as `schemaError`, prints each fault on stderr, and answers `hasRun` false for the checks that need an open document; it exits with 0, because the checks ran. A newer file, or an older file that cannot be converted, is still refused.
+`readTaskRows` and `validateDocument` answer as the Agent API does. For a file that does not fit the GRS JSON Schema, `validateDocument` counts every fault as `schemaViolation`, prints each fault on stderr, and answers `hasRun` false for the checks that need an open document; it exits with 0, because the checks ran. A newer file, or an older file that cannot be converted, is still refused.
 
-`readDocumentDifferences` compares an earlier file, `--beforeDocument`, with the positional file. Only GRS CLI has this tool. Both files pass the same reading and writing before the comparison, so the order of rows and keys makes no difference, and neither file is written.
+`readDocumentDifferences` compares an earlier file, `--beforeDocument`, with the positional file. Only GRS CLI has this tool. Both files pass the same reading and writing before the comparison, so the order of rows and keys makes no difference, and neither file is written. It compares only tasks, dependencies, the resources assigned to tasks and the project fields; `--dryRun` answers in the same shape.
 
 The CLI uses an atomic rename and has no lock. Two writers at the same moment can still lose one edit. A GRS page holding the same file open is another writer.
 

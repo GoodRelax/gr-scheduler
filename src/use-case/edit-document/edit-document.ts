@@ -122,6 +122,7 @@ export interface RuleRefusal {
     | 'alreadyStarted'
     | 'taskWithoutDates'
     | 'notFound'
+    | 'outOfRange'
     | 'taskParentCycle'
     | 'uidLimitReached'
   readonly what: string

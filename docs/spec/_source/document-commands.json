@@ -722,8 +722,10 @@
     ],
     "en": [
      "Edits a part of the notes of the task `taskUid` and keeps the rest of the notes.",
-     "GRS applies `replacements` first, in the order of the list, then adds `prependedText` before the notes and `appendedText` after the notes, each on lines of its own.",
-     "Each `oldText` must occur exactly once in the notes; upper and lower case and full and half width are told apart. When an `oldText` occurs no time or more than once, GRS refuses the command.",
+     "GRS applies `replacements` first, in the order of the list, then adds `prependedText` before the notes and `appendedText` after the notes. GRS puts one line break between the added text and the notes when neither side has a line break there.",
+     "Each `oldText` must occur exactly once in the notes; upper and lower case and full and half width are told apart. When an `oldText` does not occur, or occurs more than once, GRS refuses the command.",
+     "GRS also refuses an empty `prependedText`, an empty `appendedText`, a command with no edit, and notes that would hold more than 65535 characters. A refused command refuses the whole batch.",
+     "When the edited notes are empty, GRS removes `notes` from the task.",
      "To replace the whole notes, use `editTask`."
     ]
    },

@@ -31,7 +31,7 @@ const VERSION_SENTENCE = 'いまの版は `4.1.0` である（`AM-1` が返す�
 // Why: CR-822 (JDG-2985) keeps the promise here; when and how the version is raised is docs/development-rules/10-versions.md.
 const CHANGE_RAISES_VERSION =
   '版は、文書の形式の版（`FR-073`）と同じ書式の semver（`MAJOR.MINOR.PATCH`）である —— 呼び方が変われば、版はそれまでのどの版よりも大きくなる（表 T-035 の `AG-1`）。'
-const TWENTY_TWO = '**`Agent API` は 1 つの面に 30 のメンバをフラットに並べる。**'
+const TWENTY_TWO = '**`Agent API` は 1 つの面に 32 のメンバをフラットに並べる。**'
 const CALL_SHAPES_ARE_GENERATED =
   '呼び方（引数の名・型・意味と戻り値）は本表と 表 T-400 が持つ** —— コードの `AgentApi` の型と、MCP の道具の入力の形は本表の原稿から生成し、手で書かない'
 
@@ -115,7 +115,7 @@ describe('T-107 is printed in one place, with the two columns CR-765 adds', () =
     expect(caption).toContain('表 T-107 — `Agent API` のメンバ')
   })
 
-  it('the prose above the table says 30 members on one flat surface, the version is semver and a change of call shape raises it', () => {
+  it('the prose above the table says 32 members on one flat surface, the version is semver and a change of call shape raises it', () => {
     const prose = unbroken(PRINTED_TEXT)
     expect(prose).toContain(TWENTY_TWO)
     expect(prose).toContain(VERSION_SENTENCE)
@@ -123,10 +123,10 @@ describe('T-107 is printed in one place, with the two columns CR-765 adds', () =
     expect(prose).toContain(CALL_SHAPES_ARE_GENERATED)
   })
 
-  it('30 rows, each a distinct row id AM-n and a distinct confirmed name, in the printed order', () => {
+  it('32 rows, each a distinct row id AM-n and a distinct confirmed name, in the printed order', () => {
     expect(members).toHaveLength(32)
-    expect(new Set(members.map((one) => one.id)).size).toBe(30)
-    expect(new Set(members.map((one) => one.name)).size).toBe(30)
+    expect(new Set(members.map((one) => one.id)).size).toBe(32)
+    expect(new Set(members.map((one) => one.name)).size).toBe(32)
     expect(members.map((one) => one.id)).toEqual(EXPECTED_ROWS.map(([id]) => id))
     expect(members.map((one) => one.name)).toEqual(EXPECTED_ROWS.map(([, name]) => name))
   })
@@ -176,12 +176,14 @@ describe('T-107 arguments and return values, row by row', () => {
   })
 
   // Spec: AM-3, AM-25
-  it('the argument columns name fourteen members that take an argument; the rest print a dash', () => {
+  it('the argument columns name sixteen members that take an argument; the rest print a dash', () => {
     const taking = members.filter((one) => one.arguments.some((argument) => !argument.isMcpOnly)).map((one) => one.name)
     expect(taking).toEqual([
       'readSchema',
       'readDocument',
       'readSearchRows',
+      'readTaskRows',
+      'validateDocument',
       'readTableRows',
       'readDelayDiagnosis',
       'applyCommands',
@@ -195,7 +197,7 @@ describe('T-107 arguments and return values, row by row', () => {
       'watchChanges',
     ])
     expect(members.filter((one) => one.arguments.length === 0).every((one) => one.argumentsCell === '—')).toBe(true)
-    expect(members.filter((one) => one.arguments.length > 0).length).toBe(20)
+    expect(members.filter((one) => one.arguments.length > 0).length).toBe(22)
   })
 })
 

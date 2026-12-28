@@ -37,7 +37,7 @@ import { documentStampedAt } from '../../src/use-case/save-document/save-documen
 import versionTableJson from '../grs-json-converter/grs-json-versions.json'
 // @ts-expect-error -- The JavaScript converter ships without a TypeScript declaration.
 import * as versionConverter from '../grs-json-converter/grs-json-versions.mjs'
-import { documentDifferencesOf } from './document-differences'
+import { documentDifferencesOf, type ComparedSchedule } from './document-differences'
 import { TOOL_NAME, TOOL_TITLE } from './tool-identity'
 
 export const HEADLESS_TOOLS = [
@@ -149,12 +149,16 @@ const GREATEST_KNOWN = startupTemplateManifest.grsJsonVersion
 // Why: GRS CLI alone holds this tool: a page holds one document, and GRS Relay reads no file to compare it with.
 const DIFFERENCES_TOOL: ToolDefinition = {
   name: 'readDocumentDifferences',
-  description: 'Compares an earlier GRS JSON file with the given file and returns the tasks and dependencies that differ.\n' +
+  description: 'Compares an earlier GRS JSON file with the given file and returns the tasks, dependencies and project fields that differ.\n' +
+    'GRS CLI compares only tasks, dependencies, the resources assigned to tasks, and the fields of the project (the status date included). ' +
+    'Differences in task groups, calendars, resources, comment boxes, highlight boxes, baseline tasks, the change log and the document settings are not returned.\n' +
     'addedTasks and addedDependencies are only in the given file; deletedTasks and deletedDependencies are only in the earlier file. ' +
     'changedTasks and changedDependencies hold one entry for each changed field, with the earlier value (before) and the current value (after); ' +
-    'a value that is absent is left out.\n' +
-    'Tasks are matched by uid; dependencies are matched by predecessorUid, successorUid and type. ' +
-    'Both files are read as GRS opens them, so the order of rows and keys makes no difference. Neither file is written.',
+    'a value that is absent is left out. In changedTasks, field is the key of the task in GRS JSON, or resourceNames for the resources assigned to the task. ' +
+    'changedProjectFields holds the changed fields of the project in the same form.\n' +
+    'Tasks are matched by uid; dependencies are matched by predecessorUid, successorUid and type, so a dependency with a changed type is one deleted and one added dependency. ' +
+    'The dependencies of a deleted task are in deletedDependencies too. ' +
+    'Both files are read as GRS opens them, so the order of rows and keys in the file makes no difference; a changed siblingIndex is a difference. Neither file is written.',
   inputSchema: {
     properties: {
       beforeDocument: { type: 'object', description: 'The earlier GRS JSON file: a file path, - for stdin, or inline JSON' },
@@ -174,7 +178,7 @@ const TOOL_EXAMPLES: Readonly<Record<string, readonly string[]>> = {
     'plan.json --taskUids 710,711 --columnKeys taskName,notes',
     'plan.json --progressStatuses notStarted,inProgress --isDelayedOnly --columnKeys taskName,finish',
   ],
-  validateDocument: ['plan.json', 'plan.json --checkKinds schemaError,actualDateAfterNow'],
+  validateDocument: ['plan.json', 'plan.json --checkKinds schemaViolation,actualDateAfterNow'],
   readDocumentDifferences: ['plan.json --beforeDocument earlier-plan.json'],
   readSchema: ['--part notes', '--part commands --defs createTask,editTask', '--part document --defs Task'],
   applyCommands: ['plan.json --request changes.json --dryRun', 'plan.json --request -'],
@@ -455,12 +459,11 @@ function snapshotOf(
 }
 
 /** @purity pure */
-function tasksOfJson(text: string): readonly unknown[] {
+function scheduleOfJson(text: string): ComparedSchedule {
   const parsed: unknown = JSON.parse(withoutBom(text))
   // Why: an alpha file holds its rows under schedule, not scheduleData; reading only one would show every task as added.
   const holder = isPlainRecord(parsed) ? parsed['scheduleData'] ?? parsed['schedule'] : undefined
-  const tasks = isPlainRecord(holder) && Array.isArray(holder['tasks']) ? holder['tasks'] : []
-  return tasks
+  return isPlainRecord(holder) ? holder : {}
 }
 
 /** @purity pure */
@@ -693,10 +696,11 @@ async function applyScheduleEdit(
     printed = withSavedStamp(answer, saved)
   }
   if (!invocation.isDryRun) return printAnswer(printed, io)
-  const openedTasks = tasksOfJson(savedTextOf(schedule.document))
-  const differences = documentDifferencesOf(openedTasks, written === null ? openedTasks : tasksOfJson(written))
+  const opened = scheduleOfJson(savedTextOf(schedule.document))
+  const differences = documentDifferencesOf(opened, written === null ? opened : scheduleOfJson(written))
   // Why: opening recounts and converts values in place, so of its differences only the field changes are listed.
-  const changedTasksOnOpen = documentDifferencesOf(tasksOfJson(schedule.original), openedTasks).changedTasks
+  // Trap: an older file names its resources and assignments otherwise, so only the task rows are compared here.
+  const changedTasksOnOpen = documentDifferencesOf({ tasks: scheduleOfJson(schedule.original).tasks }, { tasks: opened.tasks }).changedTasks
   io.writeStdout(JSON.stringify({ outcome: answer, ...differences, changedTasksOnOpen }, null, 2))
   return isRefused(answer) ? 1 : 0
 }
@@ -711,7 +715,7 @@ function printDifferences(params: Record<string, unknown>, current: OpenedSchedu
     throw new Error(`cannot read beforeDocument: ${error instanceof Error ? error.message : String(error)}`, { cause: error })
   }
   // Why: both sides pass the same write, so a default or an order that only one file spells out is no difference.
-  return printAnswer(documentDifferencesOf(tasksOfJson(savedTextOf(before)), tasksOfJson(savedTextOf(current.document))), io)
+  return printAnswer(documentDifferencesOf(scheduleOfJson(savedTextOf(before)), scheduleOfJson(savedTextOf(current.document))), io)
 }
 
 // Spec: FR-389, IMPS-2163, IMPS-2168

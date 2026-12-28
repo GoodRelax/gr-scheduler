@@ -478,7 +478,8 @@ export type TaskRowColumnKey =
 
 // Spec: AV-48
 export type CheckKind =
-  | 'schemaError'
+  | 'schemaViolation'
+  | 'documentInvalid'
   | 'actualFinishBeforeActualStart'
   | 'actualFinishWithoutActualStart'
   | 'actualDateAfterNow'
@@ -595,7 +596,7 @@ const ELSEWHERE_DECLARED_FIELDS_MATCH: [
   SameFieldNames<TaskDiagnosisMark, 'taskUid' | 'diagnosisMark'>,
   SameFieldNames<DerivedParentTask, 'taskUid' | 'parentTaskUid'>,
   SameFieldNames<TaskDelay, 'taskUid' | 'progressStatus' | 'delayWorkingDays'>,
-  SameFieldNames<FixProposalRow, 'key' | 'findingReason' | 'taskUid' | 'taskName' | 'propertyField' | 'before' | 'after' | 'fixType' | 'choices' | 'chosenChoiceKey' | 'suggestedDay' | 'hasRun' | 'isCheckable' | 'causedBy' | 'refusalReason' | 'manualEditTarget' | 'relatedTaskUids' | 'fixStageIndex' | 'parentTaskDepth' | 'applyIndex' | 'commands'>,
+  SameFieldNames<FixProposalRow, 'key' | 'findingReason' | 'taskUid' | 'taskName' | 'propertyField' | 'before' | 'after' | 'fixType' | 'choices' | 'chosenChoiceKey' | 'suggestedDay' | 'isChecked' | 'isCheckable' | 'causedBy' | 'refusalReason' | 'manualEditTarget' | 'relatedTaskUids' | 'fixStageIndex' | 'parentTaskDepth' | 'applyIndex' | 'commands'>,
   SameFieldNames<FixLogRow, 'findingReason' | 'taskUid' | 'taskName' | 'propertyField' | 'before' | 'after' | 'fixedDateTime' | 'fixedBy' | 'applyIndex' | 'isCascade'>,
   SameFieldNames<ManualEditTarget, 'taskUid' | 'propertyField'>,
   SameFieldNames<DelayFixChoice, 'key' | 'action' | 'predecessorUid' | 'successorUid' | 'dateTime' | 'taskGroupName' | 'after' | 'commands'>,
@@ -1025,11 +1026,11 @@ function tableRowsOf(wiring: AgentApiWiring, table: AgentTable, look: { readonly
   return frozenCopy(tableRowsPageOf(snapshot.document, table, { ...look, log: wiring.delayFixLog }, offset, limit))
 }
 
-// Spec: AM-39, FR-388, IMPS-2158, IMPS-2160
+// Spec: AM-39, FR-388, IMPS-2158, IMPS-2159, IMPS-2160
 /** @purity semi-pure-mutable */
 function taskRowsOf(wiring: AgentApiWiring, conditions: TaskRowConditions, offset: number, limit: number): TaskRowsOutcome {
   const snapshot = wiring.source.readSnapshot()
-  const checked = checkedConditionsOf(conditions)
+  const checked = checkedConditionsOf(snapshot.document, conditions)
   if (!checked.ok) {
     const refusal = agentRefusal('readTaskRows', 'malformedRequest', snapshot, checked.what, [])
     return { isAccepted: false, refusal: { ...refusal, jsonPointer: checked.jsonPointer } }
@@ -1090,7 +1091,7 @@ function withDrawnZoom(snapshot: AgentSnapshot): Document {
 
 // Spec: T-107
 /** @purity pure */
-function readingMembersOf(wiring: AgentApiWiring, source: SnapshotSource): Pick<AgentApi, Extract<keyof AgentApi, `read${string}`>> {
+function readingMembersOf(wiring: AgentApiWiring, source: SnapshotSource): Pick<AgentApi, Extract<keyof AgentApi, `read${string}`> | 'validateDocument'> {
   return {
     /** @purity semi-pure-mutable */
     readDocument: (includesPassthrough: boolean, taskUids: readonly number[], parts: readonly string[]): ScheduleDocument =>

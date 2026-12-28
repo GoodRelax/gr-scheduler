@@ -3,6 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { installAgentApi } from '../../src/adapter/agent-api-endpoint/agent-api-endpoint'
+import { documentChecksOf } from '../../src/adapter/agent-api-endpoint/task-rows-answer'
 import { jsonFromDocument } from '../../src/adapter/document-codec/document-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
 import type { Task } from '../../src/entity/document-model/schedule/schedule'
@@ -136,6 +137,12 @@ describe('editTaskNotes edits a part of the notes (FR-386)', () => {
     expect(page.taskOf(TEST)?.notes).toBe(expected)
   })
 
+  it('joins with the line break the notes already use', async () => {
+    const page = await pageOf(twoTasks({ test: { notes: 'One\r\nTwo' } }))
+    await page.send({ type: 'editTaskNotes', taskUid: TEST, appendedText: 'Three' })
+    expect(page.taskOf(TEST)?.notes).toBe('One\r\nTwo\r\nThree')
+  })
+
   it.each([
     ['no edit', {}],
     ['an empty list of replacements', { replacements: [] }],
@@ -188,9 +195,26 @@ describe('readTaskRows returns the rows that meet every condition (FR-388)', () 
     expect(uidsOf(rowsOf(page, { isDelayedOnly: true }))).toEqual([BASIC])
   })
 
-  it('has no Delayed task without a status date', async () => {
+  it('refuses isDelayedOnly without a status date, and never answers it with no row', async () => {
     const page = await pageOf(twoTasks({ statusDate: null }))
-    expect(uidsOf(rowsOf(page, { isDelayedOnly: true }))).toEqual([])
+    expect(rowsOf(page, { isDelayedOnly: true })).toMatchObject({ isAccepted: false, refusal: { reason: 'malformedRequest', jsonPointer: '/isDelayedOnly' } })
+  })
+
+  it.each([
+    ['on the start of the range', '2027-01-11T08:00:00', '2027-01-12T00:00:00', [TEST]],
+    ['on the finish of the range', '2027-01-10T00:00:00', '2027-01-11T08:00:00', []],
+  ])('keeps a milestone %s', async (_name, start, finish, expected) => {
+    const moment = '2027-01-11T08:00:00'
+    const { grs, ...held } = twoTasks().scheduleData.tasks?.[1] as Task
+    const { taskShape: _shape, ...style } = grs.style as unknown as Loose
+    const milestone = { ...held, milestone: true, start: moment, finish: moment, grs: { ...grs, style: { ...style, milestoneShape: 'diamond' } } } as unknown as TaskPatch
+    const page = await pageOf(twoTasks({ test: milestone }))
+    expect(uidsOf(rowsOf(page, { overlapsRange: { start, finish } }))).toEqual(expected)
+  })
+
+  it('answers no row past the last one', async () => {
+    const page = await pageOf(twoTasks())
+    expect(rowsOf(page, {}, 5, 1)).toMatchObject({ rows: [], rowCount: 2, nextOffset: null })
   })
 
   it.each([
@@ -226,7 +250,7 @@ describe('validateDocument counts the problems of each check (FR-389)', () => {
     const page = await pageOf(twoTasks())
     const stamp = JSON.stringify(page.api.readStamp())
     expect(checksOf(page)).toEqual([
-      'schemaError', 'actualFinishBeforeActualStart', 'actualFinishWithoutActualStart',
+      'schemaViolation', 'documentInvalid', 'actualFinishBeforeActualStart', 'actualFinishWithoutActualStart',
       'actualDateAfterNow', 'plannedStartBeforePredecessorFinish', 'plannedFinishPassedWithoutActualFinish',
     ].map((checkKind) => ({ checkKind, hasRun: true, problemCount: 0, problemTaskUids: [] })))
     expect(JSON.stringify(page.api.readStamp())).toBe(stamp)
@@ -237,9 +261,30 @@ describe('validateDocument counts the problems of each check (FR-389)', () => {
     expect(checkOf(page, 'actualDateAfterNow')).toMatchObject({ problemCount: 1, problemTaskUids: [TEST] })
   })
 
-  it('reads now in the zone of the document: the minute of now is not after now', async () => {
-    const page = await pageOf(twoTasks({ basic: { actualStart: NOW_IN_DOCUMENT }, test: { actualStart: '2026-12-30T05:16:00' } }))
+  it('compares days when the document hides the time of day, so a task finished today is no problem', async () => {
+    const actualStart = '2026-12-30T08:00:00'
+    const hidden = twoTasks({ basic: { actualStart, actualFinish: '2026-12-30T17:00:00' }, test: { actualStart: '2026-12-31T08:00:00' } })
+    const page = await pageOf({ ...hidden, documentSettings: { ...hidden.documentSettings, isTimeOfDayVisible: false } })
     expect(checkOf(page, 'actualDateAfterNow')).toMatchObject({ problemTaskUids: [TEST] })
+  })
+
+  it('reads now in the zone of the document when the document shows the time: the minute of now is not after now', async () => {
+    const shown = twoTasks({ basic: { actualStart: NOW_IN_DOCUMENT }, test: { actualStart: '2026-12-30T05:16:00' } })
+    const page = await pageOf({ ...shown, documentSettings: { ...shown.documentSettings, isTimeOfDayVisible: true } })
+    expect(checkOf(page, 'actualDateAfterNow')).toMatchObject({ problemTaskUids: [TEST] })
+  })
+
+  it('counts a broken rule of the document, stops only the check that follows dependencies, and still finds reversed actual dates', () => {
+    const document = twoTasks({ basic: { actualStart: '2026-12-22T08:00:00' } })
+    const [basic, test] = document.scheduleData.tasks ?? []
+    const broken: Document = { ...document, scheduleData: { ...document.scheduleData, tasks: [
+      { ...basic, actualFinish: '2026-12-15T17:00:00' } as Task,
+      { ...test, predecessorLinks: [{ predecessorUid: GONE, type: FINISH_TO_START }] } as unknown as Task,
+    ] } }
+    const checks = new Map(documentChecksOf(broken, [], NOW).map((check) => [check.checkKind, check]))
+    expect(checks.get('documentInvalid')?.problemTaskUids).toEqual([BASIC, TEST])
+    expect(checks.get('actualFinishBeforeActualStart')).toMatchObject({ hasRun: true, problemTaskUids: [BASIC] })
+    expect(checks.get('plannedStartBeforePredecessorFinish')).toMatchObject({ hasRun: false, problemCount: null, problemTaskUids: [] })
   })
 
   it('finds an actual finish without an actual start', async () => {

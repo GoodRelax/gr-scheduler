@@ -3,7 +3,7 @@
 // @component Schedule, layer documentModel (table T-062)
 // @purity    pure
 
-import { compareDays, dayOnSideOf, finishSideDayOf, instantOf, startSideOf } from './calendar-day'
+import { compareDays, dayOf, dayOnSideOf, finishSideDayOf, instantOf, startSideOf } from './calendar-day'
 import { FINISH_TO_START, lagMinutesOf, laggedInstant, workingTimeWalkOf, type WorkingTimeWalk } from './delay-diagnosis'
 import { progressStatus } from './progress-status'
 import type { PredecessorLink, ScheduleData, Task } from './schedule-entities'
@@ -33,10 +33,18 @@ export function tasksFinishedWithoutStart(schedule: ScheduleData): readonly numb
 }
 
 // Spec: IMPS-2165
+// Why: a document that hides the time of day stores an actual finish at the end of the working day, so a task finished
+// today would stand after now until that hour; the days are compared instead.
 /** @purity pure */
-export function tasksWithActualAfter(schedule: ScheduleData, now: string): readonly number[] {
+export function tasksWithActualAfter(schedule: ScheduleData, now: string, isTimeOfDayVisible: boolean): readonly number[] {
   const nowInstant = instantOf(now)
-  if (nowInstant === null) return NO_ROWS
+  const today = dayOf(now)
+  if (nowInstant === null || today === null) return NO_ROWS
+  if (!isTimeOfDayVisible) {
+    return uidsOf(schedule.tasks ?? NO_ROWS, (task) =>
+      [dayOnSideOf(task.actualStart, startSideOf(task)), dayOnSideOf(task.actualFinish, 'finish'), dayOnSideOf(task.stop, 'finish')]
+        .some((day) => day !== null && compareDays(day, today) > 0))
+  }
   return uidsOf(schedule.tasks ?? NO_ROWS, (task) =>
     [task.actualStart, task.actualFinish, task.stop].some((text) => (instantOf(text) ?? nowInstant) > nowInstant))
 }

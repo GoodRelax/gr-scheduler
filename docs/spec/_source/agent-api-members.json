@@ -175,7 +175,7 @@
   },
   "before": {
    "ja": [
-    "**`Agent API` は 1 つの面に 30 のメンバをフラットに並べる。**",
+    "**`Agent API` は 1 つの面に 32 のメンバをフラットに並べる。**",
     "用途別に分けない理由は Chapter 5.2 が持つ（`R2.5`）。",
     "いまの版は `{version}` である（`AM-1` が返す値）。",
     "版は、文書の形式の版（`FR-073`）と同じ書式の semver（`MAJOR.MINOR.PATCH`）である —— 呼び方が変われば、版はそれまでのどの版よりも大きくなる（表 T-035 の `AG-1`）。",
@@ -616,7 +616,7 @@
       "Returns the rows of the tasks that meet every condition given, with the chosen columns and always taskUid.",
       "readTaskRows does not follow the column filters and sort of the screen, and changes neither the screen nor the document.",
       "rowCount is the number of rows that meet the conditions, not the number of rows in the page returned.",
-      "A task is Delayed when the task is unfinished and, compared with the status date, is in progress past the planned finish, not started past the planned start, or suspended past the planned resume date. Without a status date no task is Delayed.",
+      "A task is Delayed when the task is unfinished and, compared with the status date, is in progress past the planned finish, not started past the planned start, or suspended past the planned resume date. GRS refuses isDelayedOnly true when the document has no status date.",
       "missingTaskUids lists the uids in taskUids that name no task in the document; a task that another condition leaves out is not listed.",
       "`percentComplete` is calculated: actual working time divided by planned working time. The value of a finished task can be below or above 100. For example, 200 means that the task took twice the planned working time. To know whether a task is finished, check the actual finish, not `percentComplete`.",
       "To search by a word, call readSearchRows."
@@ -653,8 +653,13 @@
      "en": [
       "Runs the chosen checks on the document and returns, for each check, the number of problems and the uids of the tasks with the problem.",
       "validateDocument changes neither the screen nor the document.",
-      "The checks: schemaError (the file does not fit the GRS JSON Schema; always 0 for a document open in the page), actualFinishBeforeActualStart, actualFinishWithoutActualStart, actualDateAfterNow (an actual date after the current time, not after the status date), plannedStartBeforePredecessorFinish (a task not started whose finish-to-start predecessor finishes after the planned start of the task) and plannedFinishPassedWithoutActualFinish (the planned finish is before the status date and the task has no actualFinish).",
-      "hasRun false means that GRS could not run the check; problemCount is then null, not 0.",
+      "schemaViolation: the file does not fit the GRS JSON Schema; always 0 for a document open in the page.",
+      "documentInvalid: the document breaks a rule that GRS checks when GRS opens a file, for example a dependency on a task that does not exist, a loop of parent tasks, or a finish before the start.",
+      "actualFinishBeforeActualStart and actualFinishWithoutActualStart: the actual dates of a task contradict each other.",
+      "actualDateAfterNow: an actual date is after the current time, not after the status date. When the document does not show the time of day, GRS compares days.",
+      "plannedStartBeforePredecessorFinish: a task that is not started has a finish-to-start predecessor that finishes, with the lag, after the planned start of the task.",
+      "plannedFinishPassedWithoutActualFinish: the planned finish is before the status date and the task has no actualFinish. Parent tasks and suspended tasks are counted, so the number differs from the number of Delayed tasks.",
+      "hasRun false means that GRS could not run the check; problemCount is then null, not 0, and problemTaskUids is empty.",
       "For the exact delay analysis call readDelayDiagnosis."
      ]
     },
@@ -2735,7 +2740,7 @@
       "name": "columnKey",
       "type": "string",
       "meaning": {
-       "ja": "列の鍵 —— GRS JSON が列を保存する名（列のフィルターの `column` と同じ値、表 T-331 の `SQ-1` なら `taskName`）、行のチェックの列は `hasRun`（JDG-3285）"
+       "ja": "列の鍵 —— GRS JSON が列を保存する名（列のフィルターの `column` と同じ値、表 T-331 の `SQ-1` なら `taskName`）、行のチェックの列は `isChecked`（JDG-3285）"
       }
      },
      {
@@ -2884,7 +2889,7 @@
       "name": "columnKey",
       "type": "string",
       "meaning": {
-       "ja": "セルが入る列の鍵 —— 列の一覧（`AV-17`）の `columnKey` と同じ値（表 T-347 の `DT-4` なら `taskName`、表 T-371 の `RQ-2` なら `resourceName`、修正案と修正の記録の表は `AV-34`・`AV-35` の欄の名、行のチェックの列は `hasRun`）"
+       "ja": "セルが入る列の鍵 —— 列の一覧（`AV-17`）の `columnKey` と同じ値（表 T-347 の `DT-4` なら `taskName`、表 T-371 の `RQ-2` なら `resourceName`、修正案と修正の記録の表は `AV-34`・`AV-35` の欄の名、行のチェックの列は `isChecked`）"
       }
      },
      {
@@ -3569,7 +3574,7 @@
       }
      },
      {
-      "name": "hasRun",
+      "name": "isChecked",
       "type": "boolean",
       "meaning": {
        "ja": "当てる行に選んだか"
@@ -4515,9 +4520,15 @@
     },
     "variants": [
      {
-      "type": "'schemaError'",
+      "type": "'schemaViolation'",
       "meaning": {
        "ja": "`GRS JSON` のスキーマに合わない所"
+      }
+     },
+     {
+      "type": "'documentInvalid'",
+      "meaning": {
+       "ja": "ファイルを開く検証（`FR-023`）が弾く文書"
       }
      },
      {

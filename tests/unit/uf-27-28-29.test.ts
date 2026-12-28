@@ -66,6 +66,8 @@ const T_107 = [
   { row: 'AM-4', name: 'readStamp', isProperty: false },
   { row: 'AM-5', name: 'readSelection', isProperty: false },
   { row: 'AM-25', name: 'readSearchRows', isProperty: false },
+  { row: 'AM-39', name: 'readTaskRows', isProperty: false },
+  { row: 'AM-40', name: 'validateDocument', isProperty: false },
   { row: 'AM-28', name: 'readTableRows', isProperty: false },
   { row: 'AM-26', name: 'readDrawnTasks', isProperty: false },
   { row: 'AM-19', name: 'readDelayDiagnosis', isProperty: false },

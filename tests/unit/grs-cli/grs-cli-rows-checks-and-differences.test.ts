@@ -88,15 +88,15 @@ describe('validateDocument on a file (FR-389)', () => {
     const broken = withTasks((tasks) => tasks.map((task, index) => index < 7 ? { ...task, start: 7 } as unknown as Task : task))
     const cli = cliOver({ [PLAN]: broken })
     expect(await cli.run('validateDocument', PLAN)).toBe(0)
-    const [schemaError, ...others] = cli.answer()['checks'] as readonly Loose[]
-    expect(schemaError).toMatchObject({ checkKind: 'schemaError', hasRun: true, problemCount: 7 })
-    expect(others).toHaveLength(5)
+    const [schemaViolation, ...others] = cli.answer()['checks'] as readonly Loose[]
+    expect(schemaViolation).toMatchObject({ checkKind: 'schemaViolation', hasRun: true, problemCount: 7 })
+    expect(others).toHaveLength(6)
     for (const check of others) expect(check).toMatchObject({ hasRun: false, problemCount: null, problemTaskUids: [] })
     expect(cli.stderr).toHaveLength(7)
   })
 
   it('compares an actual date with the clock, not with the status date', async () => {
-    const cli = cliOver({ [PLAN]: withTask(TASK_UID, (task) => ({ ...task, actualStart: '2028-09-25T08:00:00', actualFinish: undefined })) })
+    const cli = cliOver({ [PLAN]: withTask(TASK_UID, ({ actualFinish: _finish, ...task }) => ({ ...task, actualStart: '2028-09-25T08:00:00' })) })
     expect(await cli.run('validateDocument', PLAN, '--checkKinds', 'actualDateAfterNow')).toBe(0)
     const [check] = cli.answer()['checks'] as readonly Loose[]
     expect(check?.['problemTaskUids']).toContain(TASK_UID)
@@ -109,8 +109,29 @@ describe('readDocumentDifferences compares two files (FR-390)', () => {
     const cli = cliOver({ [EARLIER]: `\uFEFF${JSON.stringify({ scheduleData, ...rest }, null, 4)}` })
     expect(await cli.run('readDocumentDifferences', PLAN, '--beforeDocument', EARLIER)).toBe(0)
     expect(cli.answer()).toEqual({
-      addedTasks: [], deletedTasks: [], changedTasks: [], addedDependencies: [], deletedDependencies: [], changedDependencies: [],
+      addedTasks: [], deletedTasks: [], changedTasks: [], addedDependencies: [], deletedDependencies: [], changedDependencies: [], changedProjectFields: [],
     })
+  })
+
+  it('counts a dropped assignment, a moved sibling and a changed status date, and the dependencies of a deleted task', async () => {
+    const document = JSON.parse(SAMPLE) as Document
+    const { scheduleData } = document
+    const assignment = scheduleData.assignments?.[0]
+    const now = JSON.stringify({ ...document, scheduleData: {
+      ...scheduleData,
+      project: { ...scheduleData.project, statusDate: '2028-01-05T09:00:00' },
+      assignments: scheduleData.assignments?.slice(1),
+      tasks: scheduleData.tasks?.filter((task) => task.uid !== LINKED_UID),
+    } })
+    const cli = cliOver({ [PLAN]: now, [EARLIER]: SAMPLE })
+    expect(await cli.run('readDocumentDifferences', PLAN, '--beforeDocument', EARLIER)).toBe(0)
+    const answer = cli.answer() as Record<string, readonly Loose[]>
+    expect(answer['changedProjectFields']).toEqual([
+      { field: 'statusDate', before: scheduleData.project?.statusDate, after: '2028-01-05T09:00:00' },
+    ])
+    expect(answer['changedTasks']?.map((change) => [change['taskUid'], change['field']])).toContainEqual([assignment?.taskUid, 'resourceNames'])
+    expect(answer['deletedTasks']).toEqual([{ taskUid: LINKED_UID, taskName: taskIn(SAMPLE, LINKED_UID)?.name }])
+    expect(answer['deletedDependencies']?.map((link) => link['successorUid'])).toContain(LINKED_UID)
   })
 
   it('SCN-259 returns the changed field and the added dependency alone, and writes neither file', async () => {

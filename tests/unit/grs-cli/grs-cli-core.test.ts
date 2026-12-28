@@ -256,7 +256,7 @@ describe('Relay tools and usage',
       async () => {
         expect(HEADLESS_TOOLS).toEqual(EXPECTED_HEADLESS_TOOLS)
         const tools = relayDescriptions.tools.map((tool) => tool.name)
-        for (const name of EXPECTED_HEADLESS_TOOLS) expect(tools).toContain(name)
+        for (const name of EXPECTED_HEADLESS_TOOLS) expect(tools.includes(name)).toBe(name !== 'readDocumentDifferences')
 
         const cli = fixture()
         expect(await cli.run(['focusTask', PLAN, '--taskUid', String(TASK_UID)])).toBe(2)

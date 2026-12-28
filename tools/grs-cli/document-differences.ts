@@ -4,6 +4,14 @@ import { isDeepStrictEqual } from 'node:util'
 
 type JsonRecord = Readonly<Record<string, unknown>>
 
+// Why: the rows come from plain JSON, so the shape of each is read where it is used.
+export interface ComparedSchedule {
+  readonly tasks?: unknown
+  readonly resources?: unknown
+  readonly assignments?: unknown
+  readonly project?: unknown
+}
+
 export interface TaskIdentity {
   readonly taskUid: number
   readonly taskName: string | null
@@ -11,6 +19,12 @@ export interface TaskIdentity {
 
 export interface TaskFieldChange {
   readonly taskUid: number
+  readonly field: string
+  readonly before?: unknown
+  readonly after?: unknown
+}
+
+export interface ProjectFieldChange {
   readonly field: string
   readonly before?: unknown
   readonly after?: unknown
@@ -35,9 +49,11 @@ export interface DocumentDifferences {
   readonly addedDependencies: readonly DependencyIdentity[]
   readonly deletedDependencies: readonly DependencyIdentity[]
   readonly changedDependencies: readonly DependencyFieldChange[]
+  readonly changedProjectFields: readonly ProjectFieldChange[]
 }
 
 const DEPENDENCY_FIELD = 'predecessorLinks'
+const RESOURCE_NAMES_FIELD = 'resourceNames'
 
 /** @purity pure */
 function isJsonRecord(value: unknown): value is JsonRecord {
@@ -60,10 +76,32 @@ function fieldChangesOf(before: JsonRecord, after: JsonRecord, skipped: string):
 }
 
 /** @purity pure */
-function tasksByUid(tasks: readonly unknown[]): Map<number, JsonRecord> {
-  const byUid = new Map<number, JsonRecord>()
-  for (const task of tasks) if (isJsonRecord(task)) byUid.set(Number(task['uid']), task)
-  return byUid
+function rowsOf(rows: unknown): readonly JsonRecord[] {
+  return Array.isArray(rows) ? rows.filter(isJsonRecord) : []
+}
+
+/** @purity pure */
+function resourceNamesByTask({ resources, assignments }: ComparedSchedule): Map<number, string[]> {
+  const names = new Map(rowsOf(resources).map((resource) => [Number(resource['uid']), String(resource['name'] ?? '')] as const))
+  const byTask = new Map<number, string[]>()
+  for (const assignment of rowsOf(assignments)) {
+    const taskUid = Number(assignment['taskUid'])
+    const name = names.get(Number(assignment['resourceUid']))
+    if (name !== undefined) byTask.set(taskUid, [...(byTask.get(taskUid) ?? []), name].sort())
+  }
+  return byTask
+}
+
+// Spec: IMPS-2171
+// Why: the assigned resources stand on the task as a field, so a change of them is told like any other field.
+/** @purity pure */
+function tasksByUid(schedule: ComparedSchedule): Map<number, JsonRecord> {
+  const namesByTask = resourceNamesByTask(schedule)
+  return new Map(rowsOf(schedule.tasks).map((task) => {
+    const uid = Number(task['uid'])
+    const names = namesByTask.get(uid)
+    return [uid, names === undefined ? task : { ...task, [RESOURCE_NAMES_FIELD]: names }] as const
+  }))
 }
 
 /** @purity pure */
@@ -118,11 +156,16 @@ function dependencyDifferencesOf(before: ReadonlyMap<number, JsonRecord>, after:
   }
 }
 
-// Spec: IMPS-2171, IMPS-2172
+// Spec: IMPS-2171, IMPS-2172, IMPS-2178
 // Why: the dry run and readDocumentDifferences answer in one shape, so a reader of either never meets two shapes under one name.
 /** @purity pure */
-export function documentDifferencesOf(beforeTasks: readonly unknown[], afterTasks: readonly unknown[]): DocumentDifferences {
-  const before = tasksByUid(beforeTasks)
-  const after = tasksByUid(afterTasks)
-  return { ...taskDifferencesOf(before, after), ...dependencyDifferencesOf(before, after) }
+export function documentDifferencesOf(beforeSchedule: ComparedSchedule, afterSchedule: ComparedSchedule): DocumentDifferences {
+  const before = tasksByUid(beforeSchedule)
+  const after = tasksByUid(afterSchedule)
+  const [projectBefore, projectAfter] = [beforeSchedule.project, afterSchedule.project].map((one) => isJsonRecord(one) ? one : {})
+  return {
+    ...taskDifferencesOf(before, after),
+    ...dependencyDifferencesOf(before, after),
+    changedProjectFields: fieldChangesOf(projectBefore ?? {}, projectAfter ?? {}, ''),
+  }
 }
