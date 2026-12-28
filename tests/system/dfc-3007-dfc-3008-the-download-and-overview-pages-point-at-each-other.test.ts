@@ -25,6 +25,19 @@ test.describe('DFC-3007: the download page wording and the install steps (JDG-25
     const buttonRows = await page.evaluate(() => [...document.querySelectorAll('.cta a')].map((a) => a.getAttribute('href') ?? ''))
     expect(buttonRows.length, '① both languages hold the row of buttons').toBe(4)
     expect(buttonRows.some((href) => /github\.com/.test(href)), '① the GitHub link beside the download button is gone').toBe(false)
+    // Why: the only GitHub links are the source, the build steps and the GitHub CLI of the GRS Relay check section, once per language.
+    const gitHubLinks = await page.evaluate(() => [...document.querySelectorAll('a')].map((a) => ({ href: a.getAttribute('href') ?? '', section: a.closest('[data-lang]')?.getAttribute('data-lang') ?? '' })).filter((one) => /github\.com/.test(one.href)))
+    const sourceAddresses = [
+      'https://cli.github.com/',
+      'https://github.com/GoodRelax/gr-scheduler',
+      'https://github.com/GoodRelax/gr-scheduler/blob/main/.github/workflows/pages.yml',
+      'https://github.com/GoodRelax/gr-scheduler/tree/main/src/framework/mcp-relay-server',
+    ]
+    for (const lang of ['en', 'ja']) {
+      const hrefs = gitHubLinks.filter((one) => one.section === lang).map((one) => one.href).sort()
+      expect(hrefs, `① ${lang}: each GitHub link is one the GRS Relay check section means, once`).toEqual(sourceAddresses)
+    }
+    expect(gitHubLinks.length, '① no GitHub link stands outside the two languages').toBe(sourceAddresses.length * 2)
     expect(text, '③ ja (JDG-2782)').toContain('Claude のデスクトップアプリの Claude（チャット）か Claude Code で使います。')
     expect(text, '③ en (JDG-2782)').toContain('Use Claude (chat) or Claude Code in the Claude desktop app.')
     expect(text, '④ drag and drop is the only way to install').not.toContain('Install Extension')
