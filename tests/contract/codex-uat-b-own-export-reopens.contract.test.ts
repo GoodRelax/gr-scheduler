@@ -75,5 +75,7 @@ it('UAT saveload F5 contrast: upper-case SCRIPT tags still open', async () => {
     readAppShell: async () => ({ ok: true, appShell: { html, embeddedDocumentElementId: elementId, omittedElementIds: [] } }),
   }, document)
   if (!exported.ok) throw new Error(JSON.stringify(exported.fault))
-  expect(documentFromEmbeddedHtml(exported.html, [elementId], VERSION)).toMatchObject({ ok: true })
+  const shouted = exported.html.replace(/<script/g, '<SCRIPT').replace(/<\/script/g, '</SCRIPT')
+  expect(shouted).toContain(`<SCRIPT`)
+  expect(documentFromEmbeddedHtml(shouted, [elementId], VERSION)).toMatchObject({ ok: true })
 })

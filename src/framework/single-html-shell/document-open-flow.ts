@@ -352,7 +352,7 @@ function applyReplacedDocument(
   readIn: ReadInFile,
   incoming: Document,
 ): void {
-  // Why: a document handed without a file leaves no file to write over (OP-3, FR-060).
+  // Why: keeping the handle let Ctrl+S write the handed document over the file opened before.
   if (store === null) flow.forgetOpenedFile()
   else {
     store.adoptFileReadToOpen()

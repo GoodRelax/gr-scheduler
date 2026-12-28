@@ -328,16 +328,17 @@ function withoutSaveTime(stamp: DocumentStamp): DocumentStamp {
   return editStamp
 }
 
-// Spec: OP-3, HS-6, AT-175, S-487
-// Why: the read keeps of the current document only its version, its settings, its edit stamp without the save
-// time, and what scheduleDataFromRoot took; a replace must not carry its change log or its file save time.
+// Spec: OP-3, HS-6, AT-175, S-487, IV-3
+// Why: pinned rows of the current document name task groups the file does not have.
 /** @purity pure */
 function mspdiDocumentOf(current: Document, scheduleData: ScheduleData): Document {
   const stamp = current.documentStamp
+  const settings = current.documentSettings
+  const { pinnedTaskGroupIds: _pinned, ...unpinned } = settings ?? {}
   return {
     grsJsonVersion: current.grsJsonVersion,
     ...(stamp === undefined ? {} : { documentStamp: withoutSaveTime(stamp) }),
-    ...(current.documentSettings === undefined ? {} : { documentSettings: current.documentSettings }),
+    ...(settings === undefined ? {} : { documentSettings: unpinned }),
     scheduleData,
   }
 }
@@ -420,7 +421,7 @@ function scheduleDataFromRoot(
   return {
     ...withStops,
     sourceFormat: mspdiVersionOf(withStops),
-    highestIssuedUid: highestUidRead(withStops, current.highestIssuedUid ?? 0),
+    highestIssuedUid: highestUidRead(withStops, 0),
   }
 }
 

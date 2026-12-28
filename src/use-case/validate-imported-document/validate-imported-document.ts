@@ -26,7 +26,7 @@ import type { ImportFormat } from '../import-document/import-document'
 
 export interface ImportCandidate {
   readonly document: Document
-  // Why: an MSPDI file with no task brings no TaskGroup; the open itself makes the L1 one (IMPS-2001).
+  // Why: an MSPDI file with no task brings no task group; the open itself makes one, so IV-20 waits for it.
   readonly fileFormat?: ImportFormat
   // Trap: bytes; a length in megabytes (S-113's unit) would let any file through.
   readonly byteLength: number

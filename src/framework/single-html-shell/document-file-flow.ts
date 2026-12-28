@@ -467,8 +467,7 @@ async function writeGrsJson(
 ): Promise<void> {
   const saving: DocumentFileSaving = await saveDocumentFile(store, request)
   if (!saving.ok) return hands.raiseFileFault(saving.fault)
-  // Why: New or a replace during the write leaves the document now shown without that file, and an overwrite
-  // of the opened file no longer re-adopts its handle (IMPS-1056, FR-060).
+  // Why: restoring the target here gave the document now shown a file it never came from.
   if (!written.isForCurrentDocument()) return flow.forgetOpenedFile()
   const openedFileName = saving.openedFile.kind === 'none' ? null : saving.openedFile.fileName
   hands.sendFromFlow({ type: 'documentFileSaved', openedFileName }, written.began)
