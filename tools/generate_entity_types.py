@@ -2311,6 +2311,9 @@ NOT_STORED_TARGETS = {
     # CR-619: the id every file chooser is handed (FR-060). Read where it
     # stands, by the one unit that opens the choosers.
     'NOT_STORED_FILE_CHOOSER_ID': (['S-452'], READ_WHERE_IT_STANDS),
+    # CR-947: how long the unit that opens the save chooser reads the opened
+    # file before the chooser opens (IMPS-2144).
+    'NOT_STORED_OPENED_FILE_READ_DEADLINE': (['S-657'], READ_WHERE_IT_STANDS),
 }
 
 
@@ -3958,6 +3961,8 @@ TARGETS = [
     (os.path.join(FRAMEWORK, 'file-system-access-file-store',
                   'file-system-access-file-store.ts'),
      lambda _erd: not_stored_block('NOT_STORED_FILE_CHOOSER_ID') + NEWLINE * 2
+     # CR-947: the longest read before the save chooser opens (IMPS-2144).
+     + not_stored_block('NOT_STORED_OPENED_FILE_READ_DEADLINE') + NEWLINE * 2
      # CR-768 (JDG-2163): the media types FR-096 hands the save chooser.
      + media_types_block(),
      ['docs/spec/_source/settings.json (table T-206)',

@@ -3,7 +3,7 @@
 > 状態: 仕様だけを当てた。コードは、本 CR の後に別のスレッドが書く（5 節）。  
 > —— 2026-12-29、Projects の Designer のスレッド。枝: `claude/project-thread-vmkhrq`。PR 303 の頭 `68ba11f71` から切り、`626de88ed` を取り込んだ。  
 > 元の求め: 「CLIで直した日程をGRS Relayでシームレスに開けるようにしておけよ。 許可が必要ならチャットで聞かせろ。 いちいちユーザーがブラウザで日程を開き直すのは嫌だろ」（2026-12-29、オーナー）。  
-> 新しい ID: `CR-947`、`AM-38`、`AV-44`、`OP-22`・`OP-23`、`SCN-220`〜`SCN-270`、`IMPS-2140`〜`IMPS-2145`、`QN-21`、`RS-117`、ガード `isAgentReopenRoute`・`isReplacePermitted`、出来事 `agentReopenAsked`。どれも 2026-12-29 に、木 `68ba11f71` に無かった。`SCN-` は、並行の CR-945 が `SCN-211` まで、`IMPS-` は `IMPS-2133` まで使うので、間を空けて取った。`SCN-250`〜`SCN-259` は CR-946（PR 309）が使うので、`SCN-260` へ飛ばした。  
+> 新しい ID: `CR-947`、`AM-38`、`AV-44`、`OP-22`・`OP-23`、`SCN-220`〜`SCN-270`、`IMPS-2140`〜`IMPS-2145`、`QN-21`、`RS-117`、`S-657`、ガード `isAgentReopenRoute`・`isReplacePermitted`、出来事 `agentReopenAsked`。どれも 2026-12-29 に、木 `68ba11f71` に無かった。`SCN-` は、並行の CR-945 が `SCN-211` まで、`IMPS-` は `IMPS-2133` まで使うので、間を空けて取った。`SCN-250`〜`SCN-259` は CR-946（PR 309）が使うので、`SCN-260` へ飛ばした。  
 > 当てる答え: 「a」（2026-12-29、オーナー。`Ctrl` ＋ `S` が、外で変わったファイルを黙って上書きする穴を β で直すか、への答え）。台帳の `JDG-` は統合役が振る。  
 > 外に出る名と、問い `QN-21` の文は確定した（7 節）。残る問い: 1（`RS-117` の文）。
 
@@ -42,6 +42,9 @@
 12. ⭐ **決定 12: 保存の選択面を出す前に、開いているファイルの中身を控える。** 選択面で選んだファイルの中身を、ブラウザーが `GRS` に渡す前に消すことがある（WICG の file-system-access の原稿と Chromium のコード。確かめの席の指摘で、実機では未確認）。消しても消さなくても同じ結果になる形にした。消されていたら、問う前に戻す —— 問いを待つ間にタブを閉じても、ほかのプログラムが書いても、中身を失わない。
 13. ⭐ **決定 13: `QN-4`・`QN-20` の問い方は、本 CR で変えない。** ブラウザーが消す場合、2 つの問いは出ないが、ブラウザーか OS の選択面が「上書きしますか」を先に聞くので、黙って消えることは無い。`GRS` は消える前の中身を読めないので、`GRS` の側で直せる形も無い。2 つの問いを残すかは、実機で確かめてから β の後に決める。
 
+14. ⭐ **決定 14: 選択面の前に中身を読む長さの上限を 2 秒とし、設定値の表に置く（`S-657`）。** コードに数を埋めず、測ったら表だけを直せるようにする。生成器の群 `NOT_STORED_OPENED_FILE_READ_DEADLINE` が、選択面を出すファイルへ刷る。
+15. ⭐ **決定 15: 選択面を出さない上書きでは書き戻さない。** 標準が、書き込みに失敗したときに元の中身が残ると定めている（https://fs.spec.whatwg.org/ の `createWritable`）。
+
 ---
 
 ## 1. 対応（仕様の文）
@@ -57,6 +60,7 @@
 | 出来事 `agentReopenAsked`、`documentFileRead` が運ぶ `isReplacePermitted`、ガード 2 つ、枝 3 つ | 表 T-290 の `fileOperationStateMachine` | `docs/spec/_source/state-machines.json` |
 | 用語 5 つ | 用語集 | `docs/spec/_source/glossary.json` |
 | 上書きの前に中身を比べる規則 | 表 T-653 の ⭐`IMPS-2140`〜`IMPS-2145`、`IMPS-967`、表 T-227 の `DI-5`・`DI-6` | `docs/spec/spec-ch4-14.md`・`spec-ch4-15.md` |
+| 読む長さの上限 | 表 T-206 の ⭐`S-657` | `docs/spec/_source/settings.json`、`tools/generate_entity_types.py` の群 |
 | 問いの場面と文 | 表 T-234 の ⭐`QN-21` | `docs/spec/_source/notification-reasons.json`・`display-words.json` |
 | ガード `isOverwriteQuestion` に `QN-21` | 表 T-290 | `docs/spec/_source/state-machines.json` |
 | メンバーの数 30 → 31 | 5 章の、面を分けない理由の注と `UF-28`・`NF-3`・`PI-17` | `docs/spec/spec-ch5-01.md`・`spec-ch5-02.md`・`docs/spec/_source/published-entries.json` |
@@ -67,11 +71,11 @@
 | 数 | 変わり |
 | --- | --- |
 | 表・図・要求（uid） | 変わらない |
-| 表の行 | 12 行増える（`OP-22`・`OP-23`・`AM-38`・`AV-44`・`IMPS-2140`〜`IMPS-2145`・`QN-21`・`RS-117`） |
+| 表の行 | 13 行増える（`S-657`・`OP-22`・`OP-23`・`AM-38`・`AV-44`・`IMPS-2140`〜`IMPS-2145`・`QN-21`・`RS-117`） |
 | 場面 | 41 増える |
 | ガード ／ 出来事 | 2 増える ／ 1 増える |
 | 問いの文 | 1 つ増える（`QN-21`） |
-| 設定値 | 変わらない |
+| 設定値 | 1 つ増える（`S-657`） |
 
 ---
 
