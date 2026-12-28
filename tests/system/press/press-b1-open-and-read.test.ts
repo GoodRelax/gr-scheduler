@@ -299,7 +299,7 @@ test('DFC-841: unknown and missing documentSettings keys do not refuse the open,
   expect(Object.keys(written.documentSettings ?? {}), 'OP-6: the unknown key was written back').not.toContain('taskLevelOfDetailReadablePx')
   expect(validateDocument(written).errors, 'FR-024: the written GRS JSON breaks its own schema').toEqual([])
   const fallback = SCHEMA.properties.documentSettings.properties['dayWidthPx']?.default
-  const read = (await readDocument(page)).documentSettings['dayWidthPx']
+  const read = written.documentSettings['dayWidthPx']
   expect(read, 'OP-6: the missing key was not filled with its default').toBe(fallback)
 })
 
