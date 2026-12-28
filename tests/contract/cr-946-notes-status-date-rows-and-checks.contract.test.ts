@@ -300,6 +300,29 @@ describe('validateDocument counts the problems of each check (FR-389)', () => {
     expect(checks.get('plannedStartBeforePredecessorFinish')).toMatchObject({ hasRun: false, problemCount: null, problemTaskUids: [] })
   })
 
+  it('counts a date-time that is no real date in documentInvalid and compares it in no other check', () => {
+    const unreal = '2026-02-30T08:00:00'
+    const document = twoTasks({ statusDate: '2027-06-01T17:00:00' })
+    const [basic, test] = document.scheduleData.tasks ?? []
+    const broken: Document = { ...document, scheduleData: { ...document.scheduleData, tasks: [
+      { ...basic, actualStart: unreal, actualFinish: '2026-12-01T17:00:00' } as Task,
+      { ...test, finish: unreal } as Task,
+    ] } }
+    const checks = new Map(documentChecksOf(broken, [], NOW).map((check) => [check.checkKind, check]))
+    expect(checks.get('documentInvalid')?.problemTaskUids).toEqual([BASIC, TEST])
+    expect(checks.get('actualFinishBeforeActualStart')).toMatchObject({ hasRun: true, problemCount: 0 })
+    expect(checks.get('actualDateAfterNow')).toMatchObject({ hasRun: true, problemCount: 0 })
+    expect(checks.get('plannedFinishPassedWithoutActualFinish')).toMatchObject({ hasRun: true, problemCount: 0 })
+  })
+
+  it('names a uid once when two tasks share the uid, and counts both tasks', () => {
+    const document = twoTasks({ basic: { actualFinish: '2026-12-20T17:00:00' } })
+    const [basic] = document.scheduleData.tasks ?? []
+    const doubled: Document = { ...document, scheduleData: { ...document.scheduleData, tasks: [basic as Task, basic as Task] } }
+    const check = documentChecksOf(doubled, ['actualFinishWithoutActualStart'], NOW)[0]
+    expect(check).toMatchObject({ problemCount: 2, problemTaskUids: [BASIC] })
+  })
+
   it('finds an actual finish without an actual start', async () => {
     const page = await pageOf(twoTasks({ basic: { actualFinish: '2026-12-20T17:00:00' } }))
     expect(checkOf(page, 'actualFinishWithoutActualStart')).toMatchObject({ problemTaskUids: [BASIC] })

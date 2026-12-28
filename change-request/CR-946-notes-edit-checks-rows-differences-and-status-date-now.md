@@ -3,7 +3,7 @@
 > 状態: 仕様とコードを 1 つの PR に入れた（5 節）。  
 > —— 2026-12-29、Projects の Designer のスレッド。枝: `claude/project-thread-r874cp`。PR 305（`CR-945`）の頭 `6cc8edf5e` から切り、`917895eb6` を取り込んだ。PR 303 と PR 305 が先に入ることを前提にする。  
 > 当てる裁定: `JDG-4957`（6 件を β に入れる）。命令の名と置き場は、2026-12-29 のオーナーの答え「問 1: a」「問 2: a」で決まった（台帳の `JDG-` は統合役が振る）。  
-> 新しい ID: `CR-946`、`FR-386`〜`FR-390`、表 T-756〜表 T-760、`IMPS-2150`〜`IMPS-2178`、`UF-316`〜`UF-318`、`UN-24`・`UN-25`、`CM-123`・`CM-124`、`AM-39`・`AM-40`、`AV-45`〜`AV-52`、`SCN-250`〜`SCN-270`。並行の CR-947 が `IMPS-2142`・`SCN-245`・`AM-38`・`AV-44` まで使うので、間を空けて取った。  
+> 新しい ID: `CR-946`、`FR-386`〜`FR-390`、表 T-756〜表 T-760、`IMPS-2150`〜`IMPS-2178`、`UF-316`〜`UF-318`、`UN-24`・`UN-25`、`CM-123`・`CM-124`、`AM-39`・`AM-40`、`AV-45`〜`AV-52`、`SCN-250`〜`SCN-271`。並行の CR-947 が `IMPS-2142`・`SCN-245`・`AM-38`・`AV-44` まで使うので、間を空けて取った。  
 > 残る問い: 1（7 節の名と英文を、この形でよいか）。
 
 ---
@@ -55,7 +55,7 @@
 | `spec-ch4-06.md` 表 T-398、`_source/erd.json`、`_source/agent-api-members.json` | 完了率の説明を足した（`IMPS-2175`）。英文は、スキーマの `percentComplete`、スキーマの注の「Progress」、`AM-25`、`AM-39` に入る |
 | `spec-ch5-01.md`・`spec-ch5-02.md`・`_source/published-entries.json` | メンバーの数を 32 に直した |
 | `_source/glossary.json` | 5 つの命令の名を足した |
-| `08-10-test.md` | `SCN-250`〜`SCN-270` を足した |
+| `08-10-test.md` | `SCN-250`〜`SCN-271` を足した |
 | `.claude/skills/spec-graph-check/source_refs.py` | まだ実装していない命令が書くエンティティ 2 つを足した |
 
 ### 1.1 数の見込み
@@ -65,7 +65,7 @@
 | 要求（uid） | 5 |
 | 表 | 5 |
 | 表の行 | 45（`IMPS-` 28・`UF-` 3・`UN-` 2・`CM-` 2・`AM-` 2・`AV-` 8） |
-| 場面 | 21 |
+| 場面 | 22 |
 | 完了率の説明の行 | 1（`IMPS-2175`） |
 | 図・設定値・画面の言葉 | 0 |
 
@@ -120,7 +120,7 @@
 命令の名と主な引数の名は決まっている。次の名は、まだオーナーに見せていない。
 
 - 点検の名（GRWB の PMO の案を、Codex の初見の読みで直した物）: `schemaViolation`・`documentInvalid`・`actualFinishBeforeActualStart`・`actualFinishWithoutActualStart`・`actualDateAfterNow`・`plannedStartBeforePredecessorFinish`・`plannedFinishPassedWithoutActualFinish`
-- 答えの鍵: `checks`・`checkKind`・`hasRun`・`problemCount`・`problemTaskUids`、`rows`・`rowCount`・`nextOffset`・`missingTaskUids`、`addedTasks`・`deletedTasks`・`changedTasks`・`addedDependencies`・`deletedDependencies`・`changedDependencies`・`changedProjectFields`
+- 答えの鍵: `checks`・`checkKind`・`hasRun`・`problemCount`・`problemTaskUids`、`rows`・`rowCount`・`nextOffset`・`missingTaskUids`、`addedTasks`・`deletedTasks`・`changedTasks`・`addedDependencies`・`deletedDependencies`・`changedDependencies`・`changedProjectFields`、1 件の中の `field`・`before`・`after`
 - `readTaskRows` に足した引数: `offset`・`limit`（`readSearchRows` と同じ名）
 
 AI が読む英文は、`document-commands.json` の `CM-123`・`CM-124` と、`agent-api-members.json` の `AM-39`・`AM-40` の `en` にある。

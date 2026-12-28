@@ -151,7 +151,7 @@ const DIFFERENCES_TOOL: ToolDefinition = {
   name: 'readDocumentDifferences',
   description: 'Compares an earlier GRS JSON file with the given file and returns the tasks, dependencies and project fields that differ.\n' +
     'GRS CLI compares only tasks, dependencies, the resources assigned to tasks, and the fields of the project (the status date included). ' +
-    'Differences in task groups, calendars, resources, comment boxes, highlight boxes, baseline tasks, the change log and the document settings are not returned.\n' +
+    'Differences in task groups, calendars, resources, comment boxes, highlight boxes, baseline tasks, the change log, the time zone of the schedule data and the document settings are not returned.\n' +
     'addedTasks and addedDependencies are only in the given file; deletedTasks and deletedDependencies are only in the earlier file. ' +
     'changedTasks and changedDependencies hold one entry for each changed field, with the earlier value (before) and the current value (after); ' +
     'a value that is absent is left out. In changedTasks, field is the key of the task in GRS JSON, or resourceNames for the resources assigned to the task. ' +

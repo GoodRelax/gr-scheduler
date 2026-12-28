@@ -745,7 +745,7 @@ UC-013 で文書に残す「変更の理由」も、どのバージョンに対�
 | IMPS-2165 | `actualDateAfterNow` | `GRS` は、`actualStart`・`actualFinish`・`stop` のどれかが、`scheduleData.scheduleDataTimeZone` で読んだ今より後のタスクを数えること。<br>もし時刻を表示しない文書（`S-576` が偽）の場合、`GRS` は、瞬間ではなく日で比べること（実績の終わりは、終了の側の日で読む）。 | FR-389 |
 | IMPS-2166 | `plannedStartBeforePredecessorFinish` | `GRS` は、未着手のタスクのうち、FS の依存の先行の終わり（完了なら `actualFinish`、ほかは `finish`）にラグを足した瞬間が自分の `start` より後のタスクを数えること。<br>`GRS` は、ラグを 表 T-310 の `VC-15` と同じく稼働時間で進め、`GRS` が解さない形式のラグを持つ依存を数えないこと。<br>もし `documentInvalid` が 1 つ以上ある場合、`GRS` は、`hasRun` を偽とすること。 | FR-389 |
 | IMPS-2167 | `plannedFinishPassedWithoutActualFinish` | `GRS` は、`actualFinish` を持たず、`finish` が基準日より前のタスクを数えること。<br>`GRS` は、親タスクと中断のタスクも数えること。 | FR-389 |
-| IMPS-2168 | 走らせられない点検 | もし `schemaViolation` が 1 つ以上ある場合、`GRS` は、残りの点検の `hasRun` を偽とすること。<br>もし文書が基準日を持たない場合、`GRS` は、`plannedFinishPassedWithoutActualFinish` の `hasRun` を偽とすること。<br>もし `hasRun` が偽の場合、`GRS` は、`problemCount` を `null`、`problemTaskUids` を空にすること。 | FR-389 |
+| IMPS-2168 | 走らせられない点検 | もし `schemaViolation` が 1 つ以上ある場合、`GRS` は、残りの点検の `hasRun` を偽とすること。<br>もし文書が基準日を持たない場合、`GRS` は、`plannedFinishPassedWithoutActualFinish` の `hasRun` を偽とすること。<br>もし `hasRun` が偽の場合、`GRS` は、`problemCount` を `null`、`problemTaskUids` を空にすること。<br>もしタスクの日時が日時として読めない場合（例 `2026-02-30T08:00:00`、`IV-14`）、`GRS` は、読めない日時を比べる点検でタスクを数えず、`documentInvalid` で数えること。<br>`GRS` は、同じ `uid` のタスクが 2 つ以上ある文書（`IV-1`）でも、`problemTaskUids` に同じ `uid` を 1 度だけ入れ、`problemCount` にはタスクの数を入れること。 | FR-389 |
 | IMPS-2169 | 変えないもの | `GRS` は、点検で、文書・文書刻印・画面・「元に戻す」の段を変えないこと。<br>もし `checkKinds` が知らない名を持つ場合、`GRS` は、`malformedRequest` で断ること。 | FR-389 |
 
 **ORIGIN**: UC-013.OK
@@ -753,8 +753,10 @@ UC-013 で文書に残す「変更の理由」も、どのバージョンに対�
 **RATIONALE**: 遅延診断（`FR-130`）は基準日と比べて遅れの原因を調べる。  
 点検は、書き間違いを今の時刻とも比べて数える。  
 `IMPS-2168` —— 走らせなかった点検を 0 と返すと、呼び手は問題が無いと読む。  
+`IMPS-2177` —— ページは、文書を開くときに同じ検証をするので、ページで呼ぶと、ふつう 0 を返す。  
 `IMPS-2177` —— 表 T-220 の `IV-21` は逆向きの実績を含むので、`documentInvalid` で残りを全部止めると、`actualFinishBeforeActualStart` は 1 度も数えられない。  
 よって、依存の指す先を要る点検だけを止める。  
+`IMPS-2168` —— 読めない日時を持つタスクを黙って外すと、呼び手は問題が無いと読むので、`documentInvalid` が受ける。  
 `IMPS-2165` —— 時刻を表示しない文書では、今日終えたタスクの実績が、今日の就業の終わりの時刻で保存される。  
 瞬間で比べると、終わりの時刻が来るまで誤って数える。  
 `IMPS-2167` —— 遅れ（表 T-021b）は中断を再開の予定日で見るので、数は一致しない。
@@ -770,7 +772,7 @@ UC-013 で文書に残す「変更の理由」も、どのバージョンに対�
 **Type**: FUNC_REQ
 **UID**: FR-390
 
-**STATEMENT**: `GRS CLI` の呼び手が前の文書のファイルを渡して違いを読む命令 `readDocumentDifferences` を呼んだとき、`GRS CLI` は、前の文書と今の文書で違うタスクと依存を返すこと。
+**STATEMENT**: `GRS CLI` の呼び手が前の文書のファイルを渡して違いを読む命令 `readDocumentDifferences` を呼んだとき、`GRS CLI` は、前の文書と今の文書で違うタスク・依存・担当の割り当て・プロジェクトの欄を返すこと。
 
 **表 T-760 — 前の文書との違いを読むことの実装仕様**
 

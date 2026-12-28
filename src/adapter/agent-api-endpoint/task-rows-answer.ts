@@ -168,7 +168,7 @@ type RunCheck = (document: Document, readAt: string) => CheckResult | null
 
 /** @purity pure */
 function perTask(uids: readonly number[]): CheckResult {
-  return { problemCount: uids.length, problemTaskUids: uids }
+  return { problemCount: uids.length, problemTaskUids: [...new Set(uids)] }
 }
 
 const TASK_POINTER = /^\/scheduleData\/tasks\/(\d+)(?:\/|$)/

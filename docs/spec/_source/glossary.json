@@ -36075,8 +36075,8 @@
     "ja": "readDocumentDifferences"
    },
    "definition": {
-    "en": "Returns the tasks and dependencies that differ between an earlier document and the current document.",
-    "ja": "前の文書と今の文書で違うタスクと依存を返す。"
+    "en": "Returns the tasks, dependencies, assigned resources and project fields that differ between an earlier document and the current document.",
+    "ja": "前の文書と今の文書で違うタスク・依存・担当の割り当て・プロジェクトの欄を返す。"
    },
    "xGroup": "members",
    "checkedBasis": [
