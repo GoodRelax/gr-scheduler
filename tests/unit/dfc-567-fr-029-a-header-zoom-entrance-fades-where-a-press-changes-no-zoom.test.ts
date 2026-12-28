@@ -57,7 +57,6 @@ const S_1 = setting('T-201', 'S-1', '既定値')
 const S_53 = setting('T-201', 'S-53', '既定値')
 const S_54 = setting('T-201', 'S-54', '既定値')
 const S_229 = setting('T-206', 'S-229', '既定')
-const S_236 = setting('T-206', 'S-236', '既定')
 
 describe('DFC-567 part 3 -- the premises read from the manuscript', () => {
   it('S-97 is S-54 (0.02), the floor of S-75', () => {
@@ -214,12 +213,12 @@ describe('DFC-567 part 3 -- the ends the walks stop at are the ends the manuscri
   })
 
   // Spec: IMPS-1460, IMPS-1461
-  it('IC-13 stops on the FR-016 zoomX ceiling: Task Group Lanes width / (S-229 x S-1 x the S-236 ratio at the default display scale)', () => {
+  it('IC-13 stops on the FR-016 zoomX ceiling: Task Group Lanes width / (S-229 x S-1 x the ratio at the default display scale)', () => {
     const built = bench()
     walkToEnd(built, ENTRANCES[1]!)
     const width = built.loop.current()?.regions.taskGroupLanes.width
     if (width === undefined) throw new Error('the loop has drawn no frame')
-    const ratio = S_236 * DEFAULT_DISPLAY_SCALE
+    const ratio = DEFAULT_DISPLAY_SCALE
     expect(zoomXOf(built), FR_016_ZOOM_X_CEILING).toBeCloseTo(Math.min(width / (S_229 * S_1 * ratio), SCHEMA_ZOOM_X_CEILING), 6)
   })
 

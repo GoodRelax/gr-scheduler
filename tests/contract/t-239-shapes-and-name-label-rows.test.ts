@@ -29,7 +29,6 @@ const BAR_SHAPES = T_012.rows
   .filter((row) => ['SH-1', 'SH-2', 'SH-3', 'SH-4'].includes(row.id))
   .map((row) => bare(row.cells[1] ?? '').replace(/'/g, ''))
 
-const DRAW_RATIO = settingNumber('T-206', 'S-236')
 const S_196 = settingNumber('T-206', 'S-196')
 const S_32 = settingNumber('T-201', 'S-32')
 
@@ -127,7 +126,7 @@ describe('T-239 IMPS-1883 / IMPS-1884 / IMPS-1885 -- where the name label stands
       const ys = ysOf(ofBar(drawn.plan, `task ${uid} plan`))
       const label = labelOf(drawn)
       expect(label.height, `task ${uid}: the label is counted at its font size (OC-10)`).toBeCloseTo(stage.placed(uid).labelFontSize, 6)
-      expect(Math.min(...ys) - (label.y + label.height), `task ${uid}: the gap is S-196`).toBeCloseTo(S_196 * DRAW_RATIO, 6)
+      expect(Math.min(...ys) - (label.y + label.height), `task ${uid}: the gap is S-196`).toBeCloseTo(S_196, 6)
     }
   })
 
@@ -136,7 +135,7 @@ describe('T-239 IMPS-1883 / IMPS-1884 / IMPS-1885 -- where the name label stands
     for (const uid of [1, 3, 4]) {
       const drawn = stage.drawn(uid)
       if (drawn.marker === null) throw new Error(`premise: task ${uid} draws its marker`)
-      expect(labelOf(drawn).x, `task ${uid}`).toBeCloseTo(drawn.marker.center.x + drawn.marker.radius + S_32 * DRAW_RATIO, 6)
+      expect(labelOf(drawn).x, `task ${uid}`).toBeCloseTo(drawn.marker.center.x + drawn.marker.radius + S_32, 6)
     }
   })
 })

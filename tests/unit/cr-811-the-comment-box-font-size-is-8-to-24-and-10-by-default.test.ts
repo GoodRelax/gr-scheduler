@@ -38,7 +38,7 @@ const RANGE_IS_S_624 =
   '`GRS` は、`AT-168` の範囲を、`_assets/tbl-settings.md` の 表 T-217 の `S-624` とすること。`GRS` は、範囲の外の値を置く命令（`_assets/tbl-document-commands.md` の 表 T-108 の `CM-109`）を拒むこと。`GRS` は、読んだ値を範囲へ寄せて描くこと（`FR-019` の太さと同じ規則）。'
 // Spec: IMPS-1027
 const WIDTH_FROM_ESTIMATE = '`GRS` は、箱の幅を `FR-093` の概算で求めること。`GRS` は、文字の実寸を測らないこと。'
-const BELOW_FONT_MIN = '既定と下限は `fontMinPx`（表 T-201 の `S-8`）を割る'
+const BELOW_FONT_MIN = '既定と下限は、和文の可読の下限として置いた 12px（表 T-201 の `S-8` の注）を割る'
 // Spec: FR-077
 const FLOOR_NOT_APPLIED = '`GRS` は、コメントボックスの文字の大きさに、`FR-077` の可読の下限を当てないこと。'
 const BOX_FONT_NOT_FLOORED = 'コメントボックスの字は本要求の下限に当てない（`FR-097`、利用者が定めた）。'
@@ -262,22 +262,26 @@ describe('CR-811 premises: the clauses these cases read, and the numbers they st
     expect(items, 'T-016 lost the PR-48 placing clause').toContain(PR_48_BELOW_FONT_SIZE)
   })
 
-  it('AT-168 is CommentBox.fontSizePx, an integer that takes null; CM-109 is editCommentBox; S-624 is 8..24 with default 10; T-215 is S 12 / M 14 / L 16', () => {
+  it('AT-168 is CommentBox.fontSizePx, an integer that takes null; CM-109 is editCommentBox; S-624 is 8..24 with default 10; T-215 is S 7.5 / M 8.75 / L 10', () => {
     expect(ERD_DETAIL).toContain('| AT-168 | `CommentBoxStyle` | `font.sizePx` | 整数（8〜24） | 否 |')
     expect(DOCUMENT_COMMANDS).toContain('| CM-109 | `CommentBox` | `editCommentBox` |')
     expect([LOW, HIGH, DEFAULT]).toEqual([8, 24, 10])
-    expect(STEP_SIZE).toEqual({ S: 12, M: 14, L: 16 })
+    expect(STEP_SIZE).toEqual({ S: 7.5, M: 8.75, L: 10 })
   })
 })
 
 describe(`FR-019: ${NULL_DRAWS_DEFAULT}`, () => {
   for (const step of ['S', 'M', 'L'] as const) {
-    it(`null at font step ${step} draws ${String(DEFAULT)} px, not the step size ${String(STEP_SIZE[step])} (${DEFAULT_NOT_STEP})`, () => {
+    it(`null at font step ${step} (step size ${String(STEP_SIZE[step])}) draws ${String(DEFAULT)} px (${DEFAULT_NOT_STEP})`, () => {
       const built = stage({ step, notes: [{ fontSizePx: null }] })
       expect(drawnNote(built.loop).fontSize).toBe(DEFAULT)
-      expect(drawnNote(built.loop).fontSize).not.toBe(STEP_SIZE[step])
     })
   }
+
+  it('premise: the step sizes S and M are not the default, so a size that followed the step would show', () => {
+    expect(STEP_SIZE.S).not.toBe(DEFAULT)
+    expect(STEP_SIZE.M).not.toBe(DEFAULT)
+  })
 
   it(`a value of its own wins over the default: 18 px at step S, M and L (${SIZE_IS_OWN_OR_DEFAULT.slice(0, 40)}...)`, () => {
     for (const step of ['S', 'M', 'L'] as const) {
@@ -337,7 +341,7 @@ describe(`FR-097: ${RANGE_IS_S_624}`, () => {
   })
 
   // Spec: IMPS-803, IMPS-1032
-  it(`${FLOOR_NOT_APPLIED} -- 8, 9 and the default 10 are below fontMinPx 12 and are still drawn as they stand (${BELOW_FONT_MIN})`, () => {
+  it(`${FLOOR_NOT_APPLIED} -- 8, 9 and the default 10 are below the readable floor of 12 px and are still drawn as they stand (${BELOW_FONT_MIN})`, () => {
     for (const step of ['S', 'M', 'L'] as const) {
       for (const size of [8, 9, 10]) {
         expect(drawnNote(stage({ step, notes: [{ fontSizePx: size }] }).loop).fontSize, `step ${step} size ${size}`).toBe(size)
@@ -375,10 +379,10 @@ describe(`FR-097: ${SIZE_IS_OWN_OR_DEFAULT.slice(0, 80)}... -- the body box foll
     expect(text(18)).toBeCloseTo(1.5 * text(12), 6)
   })
 
-  it('a null box takes the default: the body at step L equals the body of a 10 px box (not a 16 px box)', () => {
-    const built = stage({ step: 'L', notes: [{ text: TEXT, fontSizePx: null }] })
-    expect(drawnNote(built.loop).body).toEqual(bodyAt(DEFAULT, 'L'))
-    expect(drawnNote(built.loop).body).not.toEqual(bodyAt(STEP_SIZE.L, 'L'))
+  it('a null box takes the default: the body at step M equals the body of a 10 px box (not a step-size box)', () => {
+    const built = stage({ step: 'M', notes: [{ text: TEXT, fontSizePx: null }] })
+    expect(drawnNote(built.loop).body).toEqual(bodyAt(DEFAULT, 'M'))
+    expect(drawnNote(built.loop).body).not.toEqual(bodyAt(STEP_SIZE.M, 'M'))
   })
 
   it('an empty text still gets a body no smaller than its own font size, in both directions (FR-097 floor)', () => {

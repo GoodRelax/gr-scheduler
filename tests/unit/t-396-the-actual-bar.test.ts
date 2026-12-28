@@ -31,7 +31,7 @@ describe('T-396 -- the actual bar', () => {
     const plan = planBoxOf(geometry, 1)
     const actual = actualBoxOf(geometry, 1)
     const pxPerDay = built.loop.current()!.layout.pxPerDay
-    const floor = settingNumber('S-49') * 0.625
+    const floor = settingNumber('S-49')
     expect(pxPerDay * 2, 'premise: one day is drawn narrower than the S-49 floor').toBeLessThan(floor)
     expect(plan.width, 'premise: the plan bar keeps the floor').toBeGreaterThanOrEqual(floor - 0.01)
     expect(actual.width).toBeLessThan(floor - 0.5)

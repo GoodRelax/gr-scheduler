@@ -118,7 +118,7 @@ const GUIDE_DEFAULT = /'([^']+)'/.exec(rowOf('T-206', 'S-66').by['既定'] ?? ''
 /** @purity pure */
 function perScale(id: string): Readonly<Record<string, number>> {
   const cell = rowOf('T-201', id).by['既定値'] ?? ''
-  return Object.fromEntries([...cell.matchAll(/([SML]) = (\d+)/g)].map((found) => [found[1], Number(found[2])]))
+  return Object.fromEntries([...cell.matchAll(/([SML]) = (\d+(?:\.\d+)?)/g)].map((found) => [found[1], Number(found[2])]))
 }
 
 // Why: the document names the step by its preset (S-70); table T-215 names the same steps S / M / L.

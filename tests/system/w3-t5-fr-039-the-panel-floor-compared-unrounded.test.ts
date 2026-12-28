@@ -41,7 +41,6 @@ const S_37 = numberIn(cellOf('T-201', 'S-37', '既定値'), 'S-37')
 const S_125 = numberIn(cellOf('T-211', 'S-125', '値'), 'S-125')
 const S_138 = numberIn(cellOf('T-206', 'S-138', '既定'), 'S-138')
 const S_235 = numberIn(cellOf('T-206', 'S-235', '既定'), 'S-235')
-const S_236 = numberIn(cellOf('T-206', 'S-236', '既定'), 'S-236')
 const S_243 = numberIn(cellOf('T-206', 'S-243', '既定'), 'S-243')
 const S_237 = numberIn(cellOf('T-206', 'S-237', '既定'), 'S-237')
 const S_313 = numberIn(cellOf('T-206', 'S-313', '既定'), 'S-313')
@@ -157,9 +156,9 @@ const CASES = [
 for (const { displayScale, governs } of CASES) {
   // Spec: IMPS-1245, IMPS-1246, IMPS-1248, IMPS-1249, IMPS-1250, IMPS-1253
   test(`FR-039 at display scale ${displayScale} (${governs}): "${FR_039_UNROUNDED}"`, async ({ browser }) => {
-    const ratio = (displayScale / 100) * S_236
-    // Why: beta stores the panel width at the drawn ratio of scale 100 (alpha 300 x S-236, MAPPING taskGroupPanelWidthPx), so only the display scale multiplies it.
-    const STORED = 300 * S_236
+    const ratio = displayScale / 100
+    // Why: beta stores the panel width as drawn at scale 100 (alpha 300 x 5/8, MAPPING taskGroupPanelWidthPx), so only the display scale multiplies it.
+    const STORED = 300 * (5 / 8)
     const storedRatio = displayScale / 100
     const drawnAtPress = STORED * storedRatio
     const floor = floorAt(ratio, TEMPLATE_TASK_GROUPS)

@@ -182,7 +182,7 @@ test('DFC-2981: the in-progress mark is drawn as (->): a horizontal bar through 
 
 // Spec: LP-1, LP-2, LP-5, LP-7, T-273
 test('DFC-649: where a task draws both, the mark stands left of its name, the name starting S-32 right of the mark', async () => {
-  const gap = s201('S-32') * s206('S-236')
+  const gap = s201('S-32')
   const read: string[] = []
   const wrong: string[] = []
   for (let uid = 1; uid <= TASKS.length; uid++) {
@@ -192,7 +192,7 @@ test('DFC-649: where a task draws both, the mark stands left of its name, the na
     read.push(`task ${uid}: mark ${marker.left.toFixed(1)}..${marker.right.toFixed(1)}, name from ${label.left.toFixed(1)}`)
     if (label.left < marker.right - SUBPIXEL) wrong.push(`task ${uid}: the name starts at ${label.left.toFixed(1)}, left of the mark's right ${marker.right.toFixed(1)}`)
   }
-  test.info().annotations.push({ type: 'measured', description: `${read.join('; ')} (S-32 x S-236 = ${gap} px)` })
+  test.info().annotations.push({ type: 'measured', description: `${read.join('; ')} (S-32 = ${gap} px)` })
   expect(read.length, 'premise: tasks draw both').toBeGreaterThan(3)
   expect(wrong, 'T-273: mark, then name, never the name left of the mark').toEqual([])
 })

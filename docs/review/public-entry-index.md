@@ -2110,7 +2110,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | name | reach | kind | declared in | T-064 | what it is for / its declaration |
 | --- | --- | --- | --- | --- | --- |
 | `displayRatioOf` | entry | function | `src/entity/layout-engine/screen-regions/screen-regions.ts#displayRatioOf` | PI-35 | 表示の倍率から描く比を出す。 |
-| `displayScaleFractionOf` | entry | function | `src/entity/layout-engine/screen-regions/screen-regions.ts#displayScaleFractionOf` | PI-35 | 表示の倍率だけの比（`S-234`）であり、`S-236` を掛けない。 |
 | `drawnSettingsOf` | entry | function | `src/entity/layout-engine/screen-regions/screen-regions.ts#drawnSettingsOf` | PI-35 | 保存値と `SETTINGS_CONSTANTS` を合わせた 1 つの見方（`PI-2` の `DrawnSettings`）を作り、描く比を 1 度だけ掛けて返す。 |
 | `drawnTaskGroupPanelWidthOf` | entry | function | `src/entity/layout-engine/screen-regions/screen-regions.ts#drawnTaskGroupPanelWidthOf` | PI-35 | タスクグループパネルを描く幅を出す —— 保存した幅に表示の倍率を掛けた値と、`S-79` の床と、頭の並びが要る幅（`IMPS-1253`）の大きい方。 |
 | `rectHoldsPoint` | entry | function | `src/entity/layout-engine/screen-regions/screen-regions.ts#rectHoldsPoint` | PI-35 | 矩形が点を含むか（左と上の縁は含み、右と下の縁は含まない）。 |
@@ -3532,4 +3531,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1533 name(s) leave through a public entry (984 of them published by table T-064), 1674 more are exported by a file and not by its entry.
+Totals: 1532 name(s) leave through a public entry (983 of them published by table T-064), 1674 more are exported by a file and not by its entry.

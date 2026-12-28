@@ -4157,10 +4157,10 @@ def check_settings_bounds(settings):
 
     ⛔ The whole of IV-16, which nothing checked before: SETTINGS_BOUNDS holds
     only the literal numbers, and the generated schema already enforces those
-    (`fontMinPx` carries minimum 12 and maximum 40 there). None of the 25 rows
+    (`fontMinPx` carries minimum 7.5 and maximum 25 there). None of the 25 rows
     whose bound NAMES another setting were in it, so `markerSizePx` = 100 with a
-    ceiling of `actualMinPx` = 16, and `rulerFontSizePx` = 5 with a floor of `fontMinPx`
-    = 12, both wrote the file happily.
+    ceiling of `actualMinPx` = 10, and `rulerFontSizePx` = 5 with a floor of `fontMinPx`
+    = 7.5, both wrote the file happily.
 
     @purity semi-pure-mutable
     """

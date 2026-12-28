@@ -5,7 +5,6 @@ import { describe, expect, it } from 'vitest'
 import { grabSizesOf, itemAtPointer } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
 import { day, scheduleOf, settingNumber, stageOf, type Stage, type TaskSeed } from './t-038-layout-stage'
 
-const DRAW_RATIO = settingNumber('T-206', 'S-236')
 const S_32 = settingNumber('T-201', 'S-32')
 const S_651 = settingNumber('T-206', 'S-651')
 
@@ -66,7 +65,7 @@ describe('T-243 IMPS-1948 / IMPS-1951 -- one switch for both marks, and no room 
     for (const uid of [1, 2]) {
       const drawn = stage.drawn(uid)
       if (drawn.marker === null || drawn.label === null || drawn.resume === null) throw new Error(`premise: task ${uid} draws all three`)
-      expect(drawn.label.x, `task ${uid}`).toBeCloseTo(drawn.marker.center.x + drawn.marker.radius + S_32 * DRAW_RATIO, 6)
+      expect(drawn.label.x, `task ${uid}`).toBeCloseTo(drawn.marker.center.x + drawn.marker.radius + S_32, 6)
       const later = stageOf(scheduleOf(seeds.map((one) => (one.uid === uid ? { ...one, extra: { ...one.extra, resume: day(40) } } : one))))
       expect(later.drawn(uid).label?.x, `task ${uid}: moving the icon does not move the name`).toBeCloseTo(drawn.label.x, 6)
     }

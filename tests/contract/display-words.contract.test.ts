@@ -2090,6 +2090,7 @@ const TIME_ZONE_FIELD_NOT_ON_A_FRAME: Readonly<Record<string, string>> = {
   afterLine: ONLY_WHILE_DRAFTED,
   zoneHead: 'a shape with slots (FR-156, CR-787): line 1 of every zone name fills them, so the shape itself is never printed alone',
   offsetName: 'a shape with a slot (FR-017): printed filled, only for a row without an abbreviation (UTC-12:00)',
+  numberedName: 'a shape with slots (FO-15): the four Additional Time Zone row names fill it, so the shape itself is never printed alone',
   shiftAmountLine: 'a QN-14 line: the shell composes it when it raises the question (FR-157), outside these frames',
   shiftTaskCountLine: 'a QN-14 line: the shell composes it when it raises the question (FR-157), outside these frames',
   shiftOutsideCountLine: 'a QN-14 line: the shell composes it when it raises the question (FR-157), outside these frames',

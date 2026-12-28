@@ -81,8 +81,8 @@ function timeZoneChoiceLines(keys: readonly string[], language: DisplayLanguage)
 }
 
 // Spec: FO-14, FO-15, FR-006, S-171, IMPS-740
-// Why: the room is the widest first line; a place too long for the field wraps inside it (JDG-2541), so the
-// longest English place does not set the panel's width. The one-line name joins them for a reader of `choices`.
+// Why: the room is the widest zone head; a place too long for the field wraps inside it (JDG-2541), and so does
+// a leading one-line choice (none, DFC-2519), so neither widens the panel. The one-line name joins them for `choices`.
 /** @purity pure */
 function twoLineChoice(lines: readonly (readonly [string, string])[], leading: readonly string[]): {
   readonly choices: readonly string[]
@@ -93,7 +93,7 @@ function twoLineChoice(lines: readonly (readonly [string, string])[], leading: r
   return {
     choices: choiceLines.map(([head, place]) => (place === '' ? head : `${head} ${place}`)),
     choiceLines,
-    widthInFontSizes: widthOf('', choiceLines.map(([head]) => head), SETTINGS_CONSTANTS.halfWidthCharWidthOfFont),
+    widthInFontSizes: widthOf('', lines.map(([head]) => head), SETTINGS_CONSTANTS.halfWidthCharWidthOfFont),
   }
 }
 
@@ -227,7 +227,8 @@ export function displayTimeZonesFields(settings: DocumentSettings, language: Dis
   return DISPLAY_TIME_ZONE_SLOTS.map(/** @purity semi-pure-immutable */ (slot) => {
     const of = (key: string): string => `${slot}${DISPLAY_TIME_ZONE_SLOT_SEPARATOR}${key}`
     const number = String(slot + 1)
-    const numbered = (word: string): string => `${word} ${number}`
+    // Why: FO-15 -- ja adds the number to the K-145 name, en uses the singular Additional Time Zone.
+    const numbered = (word: string): string => timeZoneFieldWord('numberedName', language).replace('{name}', word).replace('{n}', number)
     const segments = named.nameBreakSegments
     return {
       row: `${row}${DISPLAY_TIME_ZONE_ROW_SEPARATOR}${number}`,

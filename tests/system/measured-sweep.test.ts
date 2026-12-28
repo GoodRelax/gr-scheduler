@@ -88,7 +88,7 @@ const T201_DEFAULT = 3
 // for the manuscript changing, not the product.
 const TASK_GROUP_INDENT = numberIn(cellOf(T201, 'S-37', T201_DEFAULT, T201_COLUMNS), 'T-201 S-37')
 
-// Spec: FR-039, T-252, T-202, S-234, S-236
+// Spec: FR-039, T-252, T-202, S-234
 const DRAWN_RATIO = displayRatioAt(DEFAULT_DISPLAY_SCALE)
 
 // Spec: FR-039, T-252, DS-1, S-37
@@ -1230,7 +1230,7 @@ test('DFC-43: double-clicking a task opens the panel with all of the name select
     bar,
     'no task bar has a middle on the screen to double-click: a drawn plan bar stands ' +
       `${DRAWN_PLAN_BAR_PX.toFixed(4)}px tall, S-4 x S-13 at the ratio FR-039 (MUST) gives -- ` +
-      '「描く比は、`S-234` を 100 で割り、同書の 表 T-206 の `S-236` を掛けた値とすること（MUST）」',
+      '「描く比を、`S-234`（表示の倍率の比）の値とすること（IMPS-1223）」',
   ).not.toBeNull()
   if (bar === null) return
 
@@ -1354,7 +1354,7 @@ test('DFC-130: a name settled in the panel reaches the drawing', async () => {
     bar,
     'no task bar has a middle on the screen: a drawn plan bar stands ' +
       `${DRAWN_PLAN_BAR_PX.toFixed(4)}px tall, S-4 x S-13 at the ratio FR-039 (MUST) gives -- ` +
-      '「描く比は、`S-234` を 100 で割り、同書の 表 T-206 の `S-236` を掛けた値とすること（MUST）」',
+      '「描く比を、`S-234`（表示の倍率の比）の値とすること（IMPS-1223）」',
   ).not.toBeNull()
   if (bar === null) return
   await doubleClickBar(page, bar)
@@ -1842,7 +1842,7 @@ test('DFC-52: the written picture is the same whether or not something is select
       bar,
       'no task bar has a middle on the screen to select: a drawn plan bar stands ' +
         `${DRAWN_PLAN_BAR_PX.toFixed(4)}px tall, S-4 x S-13 at the ratio FR-039 (MUST) gives -- ` +
-        '「描く比は、`S-234` を 100 で割り、同書の 表 T-206 の `S-236` を掛けた値とすること（MUST）」',
+        '「描く比を、`S-234`（表示の倍率の比）の値とすること（IMPS-1223）」',
     ).not.toBeNull()
     if (bar === null) return
     await page.mouse.move(bar.x, bar.y)
@@ -2462,7 +2462,7 @@ test('DFC-49: the screen and the picture set a task group in by the same one tie
       Math.abs(screenStep - DRAWN_TASK_GROUP_INDENT) <= room,
       `the screen sets a task group in by ${screenStep}px per tier and S-37 (taskGroupTitleIndentPx) is ` +
         `${TASK_GROUP_INDENT}px drawn at ${DRAWN_RATIO} -- ${DRAWN_TASK_GROUP_INDENT}px. FR-039 (MUST): ` +
-        '「描く比は、`S-234` を 100 で割り、同書の 表 T-206 の `S-236` を掛けた値とすること（MUST）」 ' +
+        '「描く比を、`S-234`（表示の倍率の比）の値とすること（IMPS-1223）」 ' +
         `-- readings ${JSON.stringify([...onScreen])}`,
     ).toBe(true)
     expect(

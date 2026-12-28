@@ -417,7 +417,7 @@ test('SCN-5 DFC-45: resting on a task bar tells the task name and its two dates,
       bars.length,
       'no task bar is wholly on the screen to rest a pointer on: a drawn plan bar stands ' +
         `${DRAWN_PLAN_BAR_PX.toFixed(4)}px tall, S-4 x S-13 at the ratio FR-039 (MUST) gives -- ` +
-        '「描く比は、`S-234` を 100 で割り、同書の 表 T-206 の `S-236` を掛けた値とすること（MUST）」',
+        '「描く比を、`S-234`（表示の倍率の比）の値とすること（IMPS-1223）」',
     ).toBeGreaterThan(1)
 
     const first = bars[0]
@@ -1289,8 +1289,8 @@ const TEXT_CEILING_ZOOM_Y = DEPTH_ONE_TASK_GROUP_NAME_PX / RECTANGLE_NAME_PX_AT_
 
 const NAME_PX_TOLERANCE = 0.02
 
-// Spec: FR-016, S-236
-// Why: measured 2026-10-08 at S-236 0.625 -- the text ceiling is the smaller one at 400px (the names settle at
+// Spec: FR-016
+// Why: measured 2026-10-08 -- the text ceiling is the smaller one at 400px (the names settle at
 // Why: 15.84px, the text ceiling), and the band ceiling is the smaller one from about 360px down.
 const LOW_WINDOW_HEIGHT = 340
 
@@ -1354,7 +1354,7 @@ test('DFC-374: magnifying the vertical axis stops before one task group fills th
       rectangles.length,
       `no name label opens at ${DRAWN_RECTANGLE_NAME_PX_AT_ONE.toFixed(4)}px (S-4 x S-13 x S-5 x ` +
         'S-7 at the zoomY of 1 that S-76 opens with, drawn once at the ratio FR-039 (MUST) gives ' +
-        '-- 「描く比は、`S-234` を 100 で割り、同書の 表 T-206 の `S-236` を掛けた値とすること（MUST）」' +
+        '-- 「描く比を、`S-234`（表示の倍率の比）の値とすること（IMPS-1223）」' +
         '), so no rectangle can be told from the drawing',
     ).toBeGreaterThan(0)
     await wheelAway(45)
@@ -1439,7 +1439,7 @@ test('DFC-374: magnifying the vertical axis stops before one task group fills th
     ).toBeLessThan(tallArea)
 
     // Why: only a window short enough for the band ceiling to be the smaller one shows it at work;
-    // Why: that depends on S-236 and the window height (LOW_WINDOW_HEIGHT), measured again when S-236 moves.
+    // Why: that depends on the drawn sizes and the window height (LOW_WINDOW_HEIGHT), measured again when either moves.
     // Spec: FR-016, T-025, MC-6
     await app.page.setViewportSize({ width: 1920, height: LOW_WINDOW_HEIGHT })
     await readSettledDrawnSvg(app.page)

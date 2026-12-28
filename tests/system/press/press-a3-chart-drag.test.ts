@@ -4,10 +4,9 @@ import { specTable } from '../../contract/spec-table'
 import { shownCursorAt } from '../live-app'
 import { VIEWPORT, answerConfirmation, dayAxis, dayNumber, enableAgentApi, figureBox, launch, openByDrop, press, readDocument, settle, type Box } from '../../use-case/uc-harness'
 
-// Spec: S-584, S-236
+// Spec: S-584
 const firstNumberOf = (table: string, id: string): number => Number((specTable(table).rows.find((one) => one.id === id)?.cells.find((cell) => /^[\d.]+$/.test(cell.trim().replace(/`/g, ''))) ?? 'NaN').replace(/`/g, ''))
 const S_584 = firstNumberOf('T-201', 'S-584')
-const S_236 = firstNumberOf('T-206', 'S-236')
 
 test.describe.configure({ mode: 'default' })
 
@@ -210,7 +209,7 @@ test('DFC-626: with a milestone armed, a press on clear ground places the milest
   expect(Math.abs(shape!.x + shape!.w / 2 - at!.x), 'drawn near the press').toBeLessThan(40)
 })
 
-// Spec: FR-109, LP-1, LP-2, S-584, S-236, TY-3, TY-6, GA-18
+// Spec: FR-109, LP-1, LP-2, S-584, TY-3, TY-6, GA-18
 test('DFC-653: the marker of a started task stands where table T-273 puts it, and a press on its drawn shape takes the marker, not the plan', async () => {
   const group = await fresh()
   const uid = await makeTask(group, '2026-12-07T08:00:00', '2026-12-18T17:00:00', 'Running')
@@ -221,7 +220,7 @@ test('DFC-653: the marker of a started task stands where table T-273 puts it, an
   const actual = await boxOf(`task-${uid}-actual`)
   const marker = await boxOf(`task-${uid}-marker`)
   const label = await boxOf(`task-${uid}-label`)
-  const ratio = S_236 * Number((await readDocument(page)).documentSettings['displayScaleRatio'] ?? 1)
+  const ratio = Number((await readDocument(page)).documentSettings['displayScaleRatio'] ?? 1)
   const fits = label.x + label.w <= actual.x + actual.w
   const wanted = (fits ? actual.x : actual.x + actual.w) + S_584 * ratio
   const plan = await boxOf(`task-${uid}-plan`)

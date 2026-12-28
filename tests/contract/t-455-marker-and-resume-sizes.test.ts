@@ -5,7 +5,6 @@ import { describe, expect, it } from 'vitest'
 import type { ResumeGeometry } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { day, scheduleOf, settingNumber, stageOf, type TaskSeed } from './t-038-layout-stage'
 
-const DRAW_RATIO = settingNumber('T-206', 'S-236')
 const S_22 = settingNumber('T-201', 'S-22')
 const S_25 = settingNumber('T-201', 'S-25')
 const S_26 = settingNumber('T-201', 'S-26')
@@ -47,7 +46,7 @@ describe('T-455 IMPS-1897 -- the marker is S-22 and the resume icon follows S-25
   it('IMPS-1897: SH-1 / SH-2 draw the marker at S-22 (times the draw ratio, DS-1) and the resume icon from it', () => {
     for (const uid of [1, 2]) {
       const diameter = markerOf(valid, uid).radius * 2
-      expect(diameter, `task ${uid}: S-22`).toBeCloseTo(S_22 * DRAW_RATIO, 6)
+      expect(diameter, `task ${uid}: S-22`).toBeCloseTo(S_22, 6)
       const resume = resumeOf(valid, uid)
       expect(resume.box.width, `task ${uid}: the decided icon is the marker's size`).toBeCloseTo(diameter, 6)
       expect(armAndHead(resume).arm, `task ${uid}: S-26`).toBeCloseTo(S_26 * diameter, 6)
@@ -65,7 +64,7 @@ describe('T-455 IMPS-1900 / IMPS-1901 -- the line shapes take the marker and the
   it('IMPS-1900: SH-3 / SH-4 draw the marker at the font size of the name label, not at S-22', () => {
     for (const uid of [3, 4]) {
       const fontSize = valid.placed(uid).labelFontSize
-      expect(fontSize, 'premise: the name font differs from S-22').not.toBeCloseTo(S_22 * DRAW_RATIO, 1)
+      expect(fontSize, 'premise: the name font differs from S-22').not.toBeCloseTo(S_22, 1)
       expect(markerOf(valid, uid).radius * 2, `task ${uid}`).toBeCloseTo(fontSize, 6)
     }
   })

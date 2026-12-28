@@ -5,6 +5,8 @@ import { describe, expect, it } from 'vitest'
 import { timeZoneLinesOf, zoneOffsetTextOf } from '../../src/adapter/screen-renderer/notifications'
 import type { DisplayLanguage, PropertyControl, PropertyField } from '../../src/adapter/screen-renderer/screen-renderer'
 import { fieldMarksOf } from '../../src/framework/dom-screen-surface/field-editing'
+import { widthOf } from '../../src/adapter/screen-renderer/properties-panel'
+import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
 import { fieldElement } from '../../src/framework/dom-screen-surface/properties-panel-drawing'
 import { FakeElement, selfAndDescendants, stage, type FakeEvent, type World } from '../fixtures/fake-browser'
 import { FIRST_GROUP_ID, LANGUAGES, partWord, REQUIREMENTS, SETTINGS_BOOK, settingsPanel, TEMPLATE, type Loose } from './cr-754-stage'
@@ -23,7 +25,7 @@ const FR_156_LIST =
 // Spec: IMPS-740
 const FR_156_OUTSIDE = '作成者が欄の外を押したとき、`GRS` は、一覧を閉じること（選んでいる値は変えない）。'
 const FR_156_WRAP =
-  '`GRS` は、欄の幅の下限を、1 行目が収まる幅とすること（`FR-006` の要る幅）。2 行目の地名が欄に入り切らないとき、`GRS` は、2 行目を欄の中で折り返すこと（利用者の判断）'
+  '`GRS` は、欄の幅の下限を、タイムゾーンの名の 1 行目が収まる幅とすること（`FR-006` の要る幅）。`GRS` は、1 行だけの選択肢（`FO-15` の「追加のタイムゾーンなし」）を幅の下限に数えず、欄に入り切らないときは欄の中で折り返すこと。2 行目の地名が欄に入り切らないとき、`GRS` は、2 行目を欄の中で折り返すこと（利用者の判断）'
 // Spec: FR-052
 const FR_052_STARTS = '`GRS` は、プロパティパネルの幅を、出している中身の種の既定の幅から始めること —— 既定の幅は `_assets/tbl-settings.md` の 表 T-206 が中身の種ごとに持つ: 文書設定の面は `S-171`、表 T-016 の `適用先` が `Task`・`TaskGroup`・`CommentBox`・`HighlightBox`・`Dependency` の物は `S-602`〜`S-606`（`Task` から `Dependency` まで、挙げた順）。'
 const FR_052_KIND_CHANGE = '出す中身の種が変わったとき、`GRS` は、プロパティパネルの幅を、新しい種の既定の幅へ戻すこと。'
@@ -168,6 +170,15 @@ describe('FO-14 / FO-15 -- the zone fields carry their choices on two lines', ()
     expect(chooser.choiceLines?.[0]?.join(' ')).toContain(timeZoneWord('none', language))
     expect(chooser.choiceValues).toHaveLength(T_376_ROWS.length + 1)
     expect(chooser.choices).toHaveLength(T_376_ROWS.length + 1)
+  })
+
+  // Spec: FR-156, FO-15, DFC-2519
+  it.each(LANGUAGES)('FR-156 (MUST), %s: the floor of a display field is the widest zone head; the one-line none choice does not raise it', (language) => {
+    const chooser = chooserOf(fieldOf(language, 'K-145:1'))
+    const heads = T_376_ROWS.map((one) => timeZoneLinesOf(one.key, language)[0])
+    const none = chooser.choiceLines?.[0]?.[0] ?? ''
+    expect(chooser.widthInFontSizes).toBe(widthOf('', heads, SETTINGS_CONSTANTS.halfWidthCharWidthOfFont))
+    expect(widthOf('', [none], SETTINGS_CONSTANTS.halfWidthCharWidthOfFont)).toBeGreaterThan(chooser.widthInFontSizes)
   })
 })
 

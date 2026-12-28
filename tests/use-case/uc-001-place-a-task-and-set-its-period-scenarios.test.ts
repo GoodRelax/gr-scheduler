@@ -7,8 +7,7 @@ test.use({ viewport: VIEWPORT, locale: 'en-US' })
 
 const NOW = new Date('2027-01-08T10:00:00')
 const DAY = '2027-01-06'
-// Why: S-49 is drawn times the drawing ratio of S-236 at the display scale 1 of the template (FR-039 DS-1).
-const MIN_SHAPE_WIDTH_PX = Number(settingDefault('T-201', 'S-49')) * Number(settingDefault('T-206', 'S-236'))
+const MIN_SHAPE_WIDTH_PX = Number(settingDefault('T-201', 'S-49'))
 
 // Spec: FR-001
 test('SCN-3 UC-001 a drag shorter than one day makes a task whose start and finish are the same day @UC-001.OK', async ({ page }) => {

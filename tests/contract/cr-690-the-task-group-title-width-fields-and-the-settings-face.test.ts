@@ -308,10 +308,12 @@ const faceNameOf = (row: (typeof FACE_ROWS)[number], language: DisplayLanguage):
 
 // Spec: FO-15, K-145
 const NUMBERED_ROWS: Readonly<Record<string, number>> = { 'K-145': 4 }
-const numberedOf = (row: string, name: string): readonly { readonly row: string; readonly name: string }[] => {
+const NUMBERED_EN_NAMES: Readonly<Record<string, string>> = { 'K-145': 'Additional Time Zone' }
+const numberedOf = (row: string, name: string, language: DisplayLanguage): readonly { readonly row: string; readonly name: string }[] => {
   const count = NUMBERED_ROWS[row]
   if (count === undefined) return [{ row, name }]
-  return Array.from({ length: count }, (_, at) => ({ row: `${row}:${at + 1}`, name: `${name} ${at + 1}` }))
+  const base = language === 'en' ? (NUMBERED_EN_NAMES[row] ?? name) : name
+  return Array.from({ length: count }, (_, at) => ({ row: `${row}:${at + 1}`, name: `${base} ${at + 1}` }))
 }
 
 // Spec: FO-18, IMPS-2009, T-224
@@ -323,7 +325,7 @@ describe('FR-072 T-369 -- the order and the names of the settings face', () => {
   // Spec: IMPS-101, IMPS-104
   it.each(['ja', 'en'] as const)(`${FR_072_ORDER} -- %s`, async (language) => {
     const fields = (await settingsStage(DOCUMENT, language)).lastView().propertiesPanel?.fields ?? []
-    const rows = FACE_ROWS.flatMap((row) => (row.id === DOCUMENT_INFO_ROW ? documentInfoRowsOf(language) : numberedOf(faceRowOf(row), faceNameOf(row, language))))
+    const rows = FACE_ROWS.flatMap((row) => (row.id === DOCUMENT_INFO_ROW ? documentInfoRowsOf(language) : numberedOf(faceRowOf(row), faceNameOf(row, language), language)))
     const placed = fields.slice(0, rows.length)
     expect(placed.map((one) => one.row)).toEqual(rows.map((one) => one.row))
     expect(placed.map((one) => one.name)).toEqual(rows.map((one) => one.name))

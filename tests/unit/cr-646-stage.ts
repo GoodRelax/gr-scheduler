@@ -299,7 +299,7 @@ export interface Stage {
 }
 
 // Why: the day width the cr-430 bench draws at, so 70 days of April and May are on the screen.
-const PX_PER_DAY = 20
+const PX_PER_DAY = 12.5
 
 /** @purity non-pure */
 export function stage(document: Document, emptyDocument?: Document): Stage {

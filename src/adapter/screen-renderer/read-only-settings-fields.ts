@@ -260,9 +260,10 @@ function either(onTrue: string, onFalse: string): ReadOnlyFormat {
   return (value, _schedule, language) => readOnlyWord(value === true ? onTrue : onFalse, language)
 }
 
+// Why: an empty list shows 0 in the row's own count word, so the row says what it counts (JDG-4925).
 /** @purity pure */
-function countOrNone(part: string): ReadOnlyFormat {
-  return (value, _schedule, language) => (lengthOf(value) === 0 ? readOnlyWord('none', language) : counted(part, lengthOf(value), language))
+function countOf(part: string): ReadOnlyFormat {
+  return (value, _schedule, language) => counted(part, lengthOf(value), language)
 }
 
 // Why: one formatter per value shape, so no stored spelling (true, auto, a ratio, a T00:00:00) reaches the row.
@@ -276,9 +277,9 @@ const READ_ONLY_FORMATS: Readonly<Record<ReadOnlyShape, ReadOnlyFormat>> = {
   dayWidth: (value, _schedule, language) => counted('pixels', Math.round(Number(value ?? settingDefaultOf<number>('dayWidthPx')) * PIXEL_DECIMALS_SCALE) / PIXEL_DECIMALS_SCALE, language),
   leftEdge: (_value, _schedule, language, settings) => leftEdgeText(settings, language),
   topEdge: (_value, schedule, language, settings) => topEdgeText(settings, schedule, language),
-  count: countOrNone('itemCount'),
+  count: countOf('itemCount'),
   columns: (value, schedule, language, settings, row) =>
-    countOrNone(lengthOf(value) === 1 ? 'columnCountOne' : 'columnCount')(value, schedule, language, settings, row),
+    countOf(lengthOf(value) === 1 ? 'columnCountOne' : 'columnCount')(value, schedule, language, settings, row),
   stack: (value, _schedule, language) => readOnlyWord(value === 'topToBottom' ? 'stackDown' : 'stackUp', language),
   sort: (value, _schedule, language, _settings, row) => sortText(value, row.columns ?? [], language),
 }

@@ -117,7 +117,7 @@ const firstNumberIn = (cell: string): number => {
 
 // Spec: T-203, S-79, T-252
 // Why: S-37 x S-125 x ratio is the first term of the T-252 floor, so this S-79 stands on the floor at every
-// step; the default S-79 (300 x 0.625 = 187.5) stands above the floor 114.0032 and would break the premises.
+// step; the default S-79 (188) stands above the floor 114.0032 and would break the premises.
 const TASK_GROUP_PANEL_WIDTH_ON_THE_FLOOR =
   firstNumberIn(rowOf('T-201', 'S-37').by['既定値'] ?? '') * firstNumberIn(rowOf('T-211', 'S-125').by['値'] ?? '')
 

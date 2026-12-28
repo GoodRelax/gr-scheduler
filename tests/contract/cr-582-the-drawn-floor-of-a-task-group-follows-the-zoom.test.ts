@@ -1,4 +1,4 @@
-// File: cr-582-the-drawn-floor-of-a-task-group-follows-the-zoom.test: CR-582 / CR-689 spec-only cases: a task group's min height is drawn scaled by S-234 / 100, never by zoomY or S-236.
+// File: cr-582-the-drawn-floor-of-a-task-group-follows-the-zoom.test: CR-582 / CR-689 spec-only cases: a task group's min height is drawn scaled by S-234 / 100, never by zoomY.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
@@ -11,7 +11,7 @@ import type { DocumentSettings } from '../../src/entity/document-model/document-
 import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 import { taskGroupPlacesAtZoomY } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import { regionsFromScreen, type ScreenEnvironment } from '../../src/entity/layout-engine/screen-regions/screen-regions'
-import { DEFAULT_DISPLAY_SCALE, DISPLAY_SCALE_STEPS, S_236, displayRatioAt } from '../fixtures/display-scale'
+import { DEFAULT_DISPLAY_SCALE, DISPLAY_SCALE_STEPS, displayRatioAt } from '../fixtures/display-scale'
 import { specTable, unbroken } from './spec-table'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
@@ -23,7 +23,7 @@ const FR_042_HELD_AS_PX =
   '`GRS` は、指定した最小の高さを、表示の倍率（`_assets/tbl-settings.md` の 表 T-202 の `S-234`）が 100 のときの画面の px として持つこと。'
 const FR_042_NOT_ZOOM_Y = '`GRS` は、最小の高さを縦のズーム（`_assets/tbl-settings.md` の 表 T-203 の `S-76`）で縮めないこと。'
 const DS_13_MULTIPLY = '`GRS` は、`AT-59` に、`_assets/tbl-settings.md` の 表 T-202 の `S-234`（表示の倍率の比）を掛けること。'
-const DS_13_NOT_S_236 = '`GRS` は、`AT-59` に、縦のズーム（同書の 表 T-203 の `S-76`）と、同書の 表 T-206 の `S-236` を掛けないこと'
+const DS_13_NOT_ZOOM_Y = '`GRS` は、`AT-59` に、縦のズーム（同書の 表 T-203 の `S-76`）を掛けないこと'
 const MH_1_VALUE = '`GRS` は、欄の値を、表示の倍率が 100 のときの画面の px の整数とすること。'
 const DS_8_KEEP = '保存する倍率を書き換えず、描く縦の寸法に両方を掛ける'
 
@@ -40,12 +40,12 @@ describe('CR-582 -- the manuscript these cases are driven by', () => {
     expect(REQUIREMENTS).toContain(clause)
   })
 
-  it('table T-252 row DS-13 multiplies S-234 / 100, and forbids zoomY and S-236', () => {
+  it('table T-252 row DS-13 multiplies S-234 / 100, and forbids zoomY', () => {
     const row = specTable('T-252').rows.find((one) => one.id === 'DS-13')
     expect(row, 'table T-252 holds DS-13').toBeDefined()
     const cell = row?.cells.join(' ') ?? ''
     expect(cell).toContain(DS_13_MULTIPLY)
-    expect(cell).toContain(DS_13_NOT_S_236)
+    expect(cell).toContain(DS_13_NOT_ZOOM_Y)
   })
 })
 
@@ -68,7 +68,9 @@ const S_53 = setting('S-53')
 const S_76_DEFAULT = setting('S-76')
 
 // Spec: DS-13
-const scaleOf = (displayScale: number): number => displayRatioAt(displayScale) / S_236
+const scaleOf = (displayScale: number): number => displayRatioAt(displayScale)
+
+const RATIO_FOLDED_INTO_T_201 = 5 / 8
 
 // Spec: DS-13
 const drawnFloor = (minHeight: number, displayScale: number): number => minHeight * scaleOf(displayScale)
@@ -154,8 +156,7 @@ const contentBand = (displayScale: number, zoomY: number): number => bandOf(EMPT
 const GRID = DISPLAY_SCALE_STEPS.flatMap((scale) => ZOOMS.map((zoomY) => [scale, zoomY] as const))
 
 describe('T-252 DS-13 -- the drawn floor is minHeight x (S-234 / 100), whatever zoomY is', () => {
-  it('premise: S-236 is not 1, so a floor multiplied by it is told apart', () => {
-    expect(S_236).not.toBe(1)
+  it('premise: the default display scale is one of the steps', () => {
     expect(DISPLAY_SCALE_STEPS).toContain(DEFAULT_DISPLAY_SCALE)
   })
 
@@ -168,15 +169,15 @@ describe('T-252 DS-13 -- the drawn floor is minHeight x (S-234 / 100), whatever 
 
   // Spec: IMPS-1322, IMPS-172, IMPS-187
   it.each(GRID)(
-    `"${DS_13_MULTIPLY}" "${DS_13_NOT_S_236}" -- a floor above the content, display scale %d, zoomY %d`,
+    `"${DS_13_MULTIPLY}" "${DS_13_NOT_ZOOM_Y}" -- a floor above the content, display scale %d, zoomY %d`,
     (displayScale, zoomY) => {
       const content = contentBand(displayScale, zoomY)
       const typed = Math.ceil((2 * content) / scaleOf(displayScale)) + 1
       const expected = Math.max(content, drawnFloor(typed, displayScale))
-      const withS236 = Math.max(content, drawnFloor(typed, displayScale) * S_236)
+      const withFoldedRatio = Math.max(content, drawnFloor(typed, displayScale) * RATIO_FOLDED_INTO_T_201)
       const withZoomY = Math.max(content, drawnFloor(typed, displayScale) * zoomY)
       expect(expected, 'premise: the floor governs the band').toBeGreaterThan(content)
-      expect(Math.abs(expected - withS236), 'premise: S-236 would draw another band').toBeGreaterThan(1)
+      expect(Math.abs(expected - withFoldedRatio), 'premise: the folded 5/8 would draw another band').toBeGreaterThan(1)
       if (zoomY !== S_76_DEFAULT) {
         expect(Math.abs(expected - withZoomY), 'premise: zoomY would draw another band').toBeGreaterThan(1)
       }

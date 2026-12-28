@@ -1016,9 +1016,9 @@ export const NOT_STORED_DEPENDENCY_SIZES: {
   readonly 'S-362': number
 } = {
   'S-224': 3,
-  'S-360': 9.6,
-  'S-361': 19.2,
-  'S-362': 3.2,
+  'S-360': 6,
+  'S-361': 12,
+  'S-362': 2,
 }
 
 // Spec: T-206

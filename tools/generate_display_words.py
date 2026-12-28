@@ -407,12 +407,14 @@ FIT_SPAN_FIELD_PARTS = ('currentName', 'currentValue', 'copyCurrent')
 # change question, its three answers with their hints and the before / after
 # lines (TX-11), and the two shapes of a zone's name (zoneHead, offsetName).
 # CR-787: zoneHead is the first of the two lines a zone shows; the place is the second.
+# FO-15: numberedName names the four Additional Time Zone rows; ja keeps the K-145 name ({name}), en is singular.
 # The answers are the words FR-156 names; no table holds them as rows, so
 # they are HELD HERE, the same move as FIT_SPAN_FIELD_PARTS. KEYS, not words.
 TIME_ZONE_FIELD_PARTS = ('baseChangeQuestion', 'keepGlobalTime',
                          'keepGlobalTimeHint', 'keepLocalTime',
                          'keepLocalTimeHint', 'cancelBaseChange', 'beforeLine',
                          'afterLine', 'zoneHead', 'offsetName', 'none',
+                         'numberedName',
                          'shiftUnit', 'shiftAmountLine', 'shiftTaskCountLine',
                          'shiftOutsideCountLine', 'shiftExampleLine')
 
@@ -443,7 +445,7 @@ READ_ONLY_SETTINGS_PARTS = ('heading', 'groupShowHide', 'groupLabels',
                             'notSet', 'notSetFromTop', 'viewLeftEdge',
                             'viewTopEdge', 'groupFromTop', 'percent', 'pixels',
                             'itemCount', 'columnCount',
-                            'columnCountOne', 'none', 'defaultOrder',
+                            'columnCountOne', 'defaultOrder',
                             'sortAscending', 'sortDescending')
 
 # CR-754 (FR-038, FR-006): a `|` inside a word marks where an item name may
