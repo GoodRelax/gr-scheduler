@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 627 | 7917 | 9 | 0 | 12 | 4 |
+| `contract` | TS-5 | VT-2 | 628 | 7931 | 9 | 0 | 12 | 4 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 224 | 1482 | 2 | 0 | 0 | 0 |
 | `unit` | TS-6 | - | 331 | 5404 | 0 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 23 | 35 | 0 | 0 | 0 | 0 |
-| **all** | | | 1211 | 14931 | 11 | 1 | 14 | 5 |
+| **all** | | | 1212 | 14945 | 11 | 1 | 14 | 5 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -37,7 +37,7 @@ Nodes with the prefixes `FR`, `NFR`, `UC`, `SWS`. A node named only in a test of
 
 | prefix | nodes | named by a test | named by none |
 | --- | --: | --: | --- |
-| FR | 161 | 148 | FR-040, FR-301, FR-321, FR-322, FR-324, FR-342, FR-344, FR-362, FR-363, FR-364, FR-381, FR-384, FR-385 |
+| FR | 161 | 150 | FR-040, FR-301, FR-321, FR-322, FR-324, FR-342, FR-344, FR-362, FR-363, FR-364, FR-381 |
 | NFR | 17 | 15 | NFR-008, NFR-012 |
 | UC | 24 | 24 | - |
 | SWS | 8 | 8 | - |
@@ -786,6 +786,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-943-slope-mspdi.contract.test.ts` | 8 | - | - | - | EX-6, EX-8, EX-16, RS-116 | - | - | - | - |
 | `tests/contract/cr-943-slope-panel-and-refusal.contract.test.ts` | 10 | FR-023 | - | - | FD-4, FD-5, FD-6, IV-12, RS-86, TX-13 | - | - | - | - |
 | `tests/contract/cr-943-slope-width-and-time-of-day.contract.test.ts` | 1 | FR-158 | - | - | TX-13 | - | - | - | - |
+| `tests/contract/cr-945-the-change-log-entry-and-the-plan-copy-commands.contract.test.ts` | 14 | FR-384, FR-385 | - | - | AT-132, AT-228, AT-229, AT-230, IV-14 | - | - | - | - |
 | `tests/contract/dfc-1000-hf-10-the-open-all-stance-counts-every-placed-task-group.test.ts` | 10 | - | - | T-051, T-109 | HF-2, HF-10, IC-58, IC-74, RS-31 | - | - | - | - |
 | `tests/contract/dfc-1013-tl-12-the-delay-days-are-told-only-in-the-ez-6-tip.test.ts` | 8 | FR-047 | - | T-038, T-348 | DG-4, DX-10, EZ-6, OC-8, TL-12 | - | - | - | - |
 | `tests/contract/dfc-1015-fr-019-a-hidden-end-task-group-shrinks-the-frame.test.ts` | 5 | FR-019, UC-008 | - | - | - | - | - | - | - |

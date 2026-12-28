@@ -22,6 +22,8 @@ WRITES  one region per unit, the one that opens
           src/use-case/edit-document/edit-calendar.ts        CalendarCommand
           src/use-case/edit-document/edit-project.ts         ProjectCommand
           src/use-case/edit-document/whole-schedule-shift.ts WholeScheduleShiftCommand
+          src/use-case/edit-document/edit-baseline-task.ts   BaselineTaskCommand
+          src/use-case/edit-document/edit-change-log.ts      ChangeLogCommand
           src/use-case/edit-document/edit-document-settings.ts DocumentSettingsCommand
           src/use-case/edit-document/edit-document.ts        UnimplementedDocumentCommand,
                                                              DocumentCommand and
@@ -114,6 +116,8 @@ UNITS = [
     ('CalendarCommand', 'edit-calendar.ts'),
     ('ProjectCommand', 'edit-project.ts'),
     ('WholeScheduleShiftCommand', 'whole-schedule-shift.ts'),
+    ('BaselineTaskCommand', 'edit-baseline-task.ts'),
+    ('ChangeLogCommand', 'edit-change-log.ts'),
     ('DocumentSettingsCommand', 'edit-document-settings.ts'),
 ]
 UNIMPLEMENTED = manuscript.UNIMPLEMENTED

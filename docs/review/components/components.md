@@ -19,7 +19,7 @@
 | adapter | FileGateway | Opens and overwrites the document file. Declares FileStore. | FR-060 / T-024 |
 | adapter | ClipboardGateway | Sends the document or the picture out. Declares Clipboard. | FR-033 / FR-068 |
 | usecase | ApplyDocumentChange | The only write path. Checks the stamp, applies all or nothing, records history, advances the revision, notifies. | MS-1 / FR-028 / AG-2 / AG-3 / FR-031 / FR-063 |
-| usecase | EditDocument | One pure operation per aggregate: task, group, dependency, annotation, resource, calendar, project, settings. | T-027 |
+| usecase | EditDocument | One pure operation per aggregate: task, group, dependency, annotation, resource, calendar, project, settings, baseline task, change log. | T-027 |
 | usecase | ImportDocument | Takes in a document and merges it. | FR-087 / FR-022 |
 | usecase | UndoEdit | Steps the history back by one. | FR-031 |
 | usecase | RedoEdit | Steps the history forward by one. | FR-031 |
@@ -105,6 +105,7 @@
 | dependency | RedoEdit | EditHistory | next step | takes the next step |  |
 | dependency | EditDocument | Schedule | invariants + update | checks invariants, updates immutably |  |
 | dependency | EditDocument | DocumentSettings | clamp + update | clamps to bounds and updates |  |
+| dependency | EditDocument | DocumentStamp | change log entry | reads the change log entry type and its text lengths |  |
 | dependency | EditDocument | ScheduleLayout | pure calculation | calls the pure calculation |  |
 | dependency | ImportDocument | Schedule | taken-in content | puts the taken-in content in |  |
 | dependency | ScheduleLayout | Schedule | schedule data | reads the schedule data |  |

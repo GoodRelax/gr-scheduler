@@ -26,6 +26,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `actualMinutesOf` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#actualMinutesOf` | PI-1 | 実績の長さ（分）。 |
 | `Assignment` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#Assignment` | PI-1 | 型。 |
 | `BaselineTask` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#BaselineTask` | PI-1 | 型。 |
+| `baselineTaskOf` | entry | function | `src/entity/document-model/schedule/schedule.ts#baselineTaskOf` | PI-1 | タスクの今の予定を写した前回予定の 1 行（表 T-755 の `IMPS-2129`）。 |
 | `blankTaskStyle` | entry | function | `src/entity/document-model/schedule/schedule.ts#blankTaskStyle` | PI-1 | 色も形も誰も選んでいない `Task` の見た目 —— テーマの塗りと線、1 px の線、その種の既定の形（`AT-100`・`AT-101`） |
 | `blockerRowOf` | entry | function | `src/entity/document-model/schedule/delay-diagnosis.ts#blockerRowOf` | PI-1 | 診断阻害の原因の別（`AV-30` の `causeType`）から 表 T-316 の行（`DW-1`〜`DW-3`）を返す。 |
 | `Bottleneck` | entry | interface | `src/entity/document-model/schedule/delay-diagnosis.ts#Bottleneck` | PI-1 | 型。 |
@@ -409,6 +410,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | name | reach | kind | declared in | T-064 | what it is for / its declaration |
 | --- | --- | --- | --- | --- | --- |
 | `advancedStamp` | entry | function | `src/entity/document-model/document-stamp/document-stamp.ts#advancedStamp` | PI-3 | 版を進める |
+| `CHANGE_LOG_TEXT_LENGTHS` | entry | const | `src/entity/document-model/document-stamp/document-stamp.ts#CHANGE_LOG_TEXT_LENGTHS` | PI-3 | 変更履歴の 1 件の文字列の列ごとの字の数の下限と上限。 |
 | `ChangeLogEntry` | entry | interface | `src/entity/document-model/document-stamp/document-stamp.ts#ChangeLogEntry` | PI-3 | 型。 |
 | `DocumentStamp` | entry | interface | `src/entity/document-model/document-stamp/document-stamp.ts#DocumentStamp` | PI-3 | 型。 |
 | `Editor` | entry | type | `src/entity/document-model/document-stamp/document-stamp.ts#Editor` | PI-3 | 型。 |
@@ -815,7 +817,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `TaskGroupCommand` | entry | type | `src/use-case/edit-document/edit-task-group.ts#TaskGroupCommand` | -- | type TaskGroupCommand = \| |
 | `TaskShape` | entry | type | `src/use-case/edit-document/edit-task.ts#TaskShape` | -- | type TaskShape = NonNullable<TaskStyle['taskShape']> |
 | `timeShiftPreviewOf` | entry | function | `src/use-case/edit-document/edit-project.ts#timeShiftPreviewOf` | PI-9 | タイムシフトの確認（`QN-14`）に出すもの（表 T-377 の `BS-3`）を、書き込む前に数える |
-| `UnimplementedDocumentCommand` | entry | type | `src/use-case/edit-document/edit-document.ts#UnimplementedDocumentCommand` | -- | type UnimplementedDocumentCommand = \| { readonly type: 'copyPlanToBaselineTasks'; readonly taskUids?: readonly NonNullable<Task['uid']>[] } \| |
 | `UnwrittenEditFault` | entry | type | `src/use-case/edit-document/edit-document.ts#UnwrittenEditFault` | -- | type UnwrittenEditFault = 'fieldSetAndCleared' \| 'malformedRequest' |
 | `unwrittenEditRefusal` | entry | function | `src/use-case/edit-document/edit-document.ts#unwrittenEditRefusal` | -- | function unwrittenEditRefusal(command: string, unwritten: { readonly pointer: string; readonly fault: UnwrittenEditFault }): Refusal |
 | `VisibleElement` | entry | type | `src/use-case/edit-document/edit-document-settings.ts#VisibleElement` | PI-9 | 型。 |
@@ -834,6 +835,11 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `EditHighlightBoxSet` | file only | interface | `src/use-case/edit-document/edit-annotation.ts#EditHighlightBoxSet` | -- | interface EditHighlightBoxSet |
 | `NO_DRAWN_TIPS` | file only | const | `src/use-case/edit-document/edit-annotation.ts#NO_DRAWN_TIPS` | -- | const NO_DRAWN_TIPS: DrawnTipLanePercents = new Map() |
 | `ReleasedTargets` | file only | interface | `src/use-case/edit-document/edit-annotation.ts#ReleasedTargets` | -- | interface ReleasedTargets |
+| `BaselineTaskCommand` | file only | type | `src/use-case/edit-document/edit-baseline-task.ts#BaselineTaskCommand` | -- | type BaselineTaskCommand = \| { readonly type: 'copyPlanToBaselineTasks'; readonly taskUids?: readonly NonNullable<Task['uid']>[] } // </generated> // Spec: F... |
+| `editBaselineTask` | file only | function | `src/use-case/edit-document/edit-baseline-task.ts#editBaselineTask` | -- | function editBaselineTask(document: Document, command: BaselineTaskCommand): EditResult |
+| `ChangeLogAuthorship` | file only | type | `src/use-case/edit-document/edit-change-log.ts#ChangeLogAuthorship` | -- | type ChangeLogAuthorship = Required<Pick<ChangeLogEntry, 'changedAt' \| 'changedBy'>> |
+| `ChangeLogCommand` | file only | type | `src/use-case/edit-document/edit-change-log.ts#ChangeLogCommand` | -- | type ChangeLogCommand = \| |
+| `editChangeLog` | file only | function | `src/use-case/edit-document/edit-change-log.ts#editChangeLog` | -- | function editChangeLog( document: Document, command: ChangeLogCommand, authorship: ChangeLogAuthorship \| undefined, ): EditResult |
 | `Lag` | file only | type | `src/use-case/edit-document/edit-dependency.ts#Lag` | -- | type Lag = \| { readonly type: 'workingDays'; readonly workingDays: number } \| { readonly type: 'duration'; readonly minutes: number; readonly displayUnit: 'd... |
 | `documentWithTableWindowsKept` | file only | function | `src/use-case/edit-document/edit-document-settings.ts#documentWithTableWindowsKept` | -- | function documentWithTableWindowsKept(document: Document): Document |
 | `EditDocumentSettingsClear` | file only | type | `src/use-case/edit-document/edit-document-settings.ts#EditDocumentSettingsClear` | -- | type EditDocumentSettingsClear = '/additionalTimeZones' \| '/fitDayRange' |
@@ -3533,4 +3539,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1533 name(s) leave through a public entry (983 of them published by table T-064), 1675 more are exported by a file and not by its entry.
+Totals: 1534 name(s) leave through a public entry (985 of them published by table T-064), 1680 more are exported by a file and not by its entry.

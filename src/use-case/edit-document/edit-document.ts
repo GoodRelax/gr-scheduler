@@ -84,6 +84,8 @@ import { editResource, type ResourceCommand } from './edit-resource'
 import { editCalendar, type CalendarCommand } from './edit-calendar'
 import { editProject, type ProjectCommand } from './edit-project'
 import { wholeScheduleShifted, type WholeScheduleShiftCommand } from './whole-schedule-shift'
+import { editBaselineTask, type BaselineTaskCommand } from './edit-baseline-task'
+import { editChangeLog, type ChangeLogAuthorship, type ChangeLogCommand } from './edit-change-log'
 import {
   editDocumentSettings,
   type DocumentSettingsCommand,
@@ -550,18 +552,6 @@ export function hyperlinkRefusals(command: string, address: string | undefined):
 
 // <generated -- do not edit by hand>
 // From docs/spec/_source/document-commands.json (table T-108, DocumentCommand).
-// Spec: T-108, CM-122, CM-121
-// Why: rows of table T-108 nothing implements yet; editDocument refuses them as no aggregate owns them.
-export type UnimplementedDocumentCommand =
-  | { readonly type: 'copyPlanToBaselineTasks'; readonly taskUids?: readonly NonNullable<Task['uid']>[] }
-  | {
-      readonly type: 'createChangeLogEntry'
-      readonly changeDescription: NonNullable<ChangeLogEntry['changeDescription']>
-      readonly affectedArea?: NonNullable<ChangeLogEntry['affectedArea']>
-      readonly reason?: NonNullable<ChangeLogEntry['reason']>
-      readonly remarks?: NonNullable<ChangeLogEntry['remarks']>
-    }
-
 // Spec: T-108
 export type DocumentCommand =
   | TaskCommand
@@ -572,8 +562,9 @@ export type DocumentCommand =
   | CalendarCommand
   | ProjectCommand
   | WholeScheduleShiftCommand
+  | BaselineTaskCommand
+  | ChangeLogCommand
   | DocumentSettingsCommand
-  | UnimplementedDocumentCommand
 
 // Spec: T-108
 // Why: the router reads the commands of each union here rather than a hand copy (check 69).
@@ -625,6 +616,8 @@ const COMMAND_KINDS_BY_UNION = {
   CalendarCommand: ['replaceCalendarRules'],
   ProjectCommand: ['editProject', 'setScheduleDataTimeZone', 'shiftScheduleByMinutes'],
   WholeScheduleShiftCommand: ['shiftScheduleToStartDay'],
+  BaselineTaskCommand: ['copyPlanToBaselineTasks'],
+  ChangeLogCommand: ['createChangeLogEntry'],
   DocumentSettingsCommand: [
     'editDocumentSettings',
     'editTableWindow',
@@ -645,6 +638,7 @@ type AggregateEdit = (
   limits: SettingsLimits,
   defaultTaskGroupName: string,
   drawnTips: DrawnTipLanePercents,
+  authorship: ChangeLogAuthorship | undefined,
 ) => EditResult
 
 /** @purity pure */
@@ -680,6 +674,12 @@ const ROUTE_TABLE: Record<DocumentCommand['type'], AggregateEdit> = {
   ),
   ...routes(COMMAND_KINDS_BY_UNION.ProjectCommand, (document, command) => editProject(document, command as ProjectCommand)),
   ...routes(COMMAND_KINDS_BY_UNION.WholeScheduleShiftCommand, (document, command) => wholeScheduleShifted(document, command as WholeScheduleShiftCommand)),
+  ...routes(COMMAND_KINDS_BY_UNION.BaselineTaskCommand, (document, command) =>
+    editBaselineTask(document, command as BaselineTaskCommand),
+  ),
+  ...routes(COMMAND_KINDS_BY_UNION.ChangeLogCommand, (document, command, _limits, _name, _drawnTips, authorship) =>
+    editChangeLog(document, command as ChangeLogCommand, authorship),
+  ),
   ...routes(COMMAND_KINDS_BY_UNION.DocumentSettingsCommand, (document, command, limits) =>
     editDocumentSettings(document, command as DocumentSettingsCommand, limits),
   ),
@@ -748,6 +748,8 @@ export function editDocument(
   defaultTaskGroupName: string,
   // Spec: IMPS-833
   drawnTips: DrawnTipLanePercents = NO_DRAWN_TIPS,
+  // Spec: IMPS-2126, IMPS-2127
+  authorship?: ChangeLogAuthorship,
 ): EditResult {
   const run = ROUTES.get(command.type)
   if (run === undefined) {
@@ -760,7 +762,7 @@ export function editDocument(
     ])
   }
   const inDocumentZone = commandInDocumentTimeZone(document, command)
-  const result = run(document, inDocumentZone, limits, defaultTaskGroupName, drawnTips)
+  const result = run(document, inDocumentZone, limits, defaultTaskGroupName, drawnTips, authorship)
   return withCarriedPositionsKept(document, withinUidCeiling(inDocumentZone, withinActualOrder(document, inDocumentZone, result)))
 }
 

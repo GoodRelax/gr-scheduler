@@ -1508,7 +1508,7 @@
     "ja": "`BaselineTask`"
    },
    "name": "copyPlanToBaselineTasks",
-   "union": "UnimplementedDocumentCommand",
+   "union": "BaselineTaskCommand",
    "bundle": true,
    "values": [
     {
@@ -2376,7 +2376,7 @@
     "ja": "`ChangeLogEntry`"
    },
    "name": "createChangeLogEntry",
-   "union": "UnimplementedDocumentCommand",
+   "union": "ChangeLogCommand",
    "bundle": false,
    "values": [
     {
