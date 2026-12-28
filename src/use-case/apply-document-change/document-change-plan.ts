@@ -27,6 +27,7 @@ import {
 } from '../../entity/document-model/schedule/schedule'
 import {
   editDocument,
+  isSameValue,
   settingsOf,
   withOptional,
   withScheduleData,
@@ -139,20 +140,59 @@ function isUndoable(command: DocumentCommand): boolean {
   return command.type !== 'editDocumentSettings' || !writesOnly(command, KEYS_OUTSIDE_HISTORY)
 }
 
-// Spec: IMPS-216, IMPS-979
-// Why: the very restored document when nothing outside the history moved, so isBackToSavedDocument holds.
+// Spec: IMPS-216, IMPS-979, OP-23
+// Why: the very document when nothing outside the history moved, so isBackToSavedDocument holds.
 /** @purity pure */
-function keepingColumnsOutsideHistory(restored: HeldDocument, leaving: Document): HeldDocument {
+export function withViewValuesOf(document: Document, leaving: Document): Document {
   const kept = settingsOf(leaving)
-  const held = settingsOf(restored.document)
+  const held = settingsOf(document)
   const isZoomKept = VERTICAL_ZOOM_KEYS_OUTSIDE_HISTORY.every((key) => Object.is(held.verticalZoom?.[key], kept.verticalZoom?.[key]))
-  if (isZoomKept && KEYS_OUTSIDE_HISTORY.every((key) => Object.is(held[key], kept[key]))) return restored
+  if (isZoomKept && KEYS_OUTSIDE_HISTORY.every((key) => Object.is(held[key], kept[key]))) return document
   let settings = KEYS_OUTSIDE_HISTORY.reduce<DocumentSettings>((row, key) => withOptional(row, key, kept[key]), held)
   if (!isZoomKept) {
     const zoom = VERTICAL_ZOOM_KEYS_OUTSIDE_HISTORY.reduce((row, key) => withOptional(row, key, kept.verticalZoom?.[key]), held.verticalZoom ?? {})
     settings = withOptional(settings, 'verticalZoom', Object.keys(zoom).length === 0 ? undefined : zoom)
   }
-  return { document: { ...restored.document, documentSettings: settings }, history: restored.history }
+  return { ...document, documentSettings: settings }
+}
+
+// Spec: IMPS-216, IMPS-979
+/** @purity pure */
+function keepingColumnsOutsideHistory(restored: HeldDocument, leaving: Document): HeldDocument {
+  const document = withViewValuesOf(restored.document, leaving)
+  return document === restored.document ? restored : { document, history: restored.history }
+}
+
+// Spec: OP-22, OP-23
+// Why: two documents that differ only in the values a write outside the history writes hold the same schedule; no unsaved edit lies between them.
+/** @purity pure */
+export function isSameApartFromViewValues(one: Document, other: Document): boolean {
+  return isSameValue(withViewValuesOf(one, other), other)
+}
+
+type VerticalZoom = NonNullable<DocumentSettings['verticalZoom']>
+
+export interface ChangedViewValues {
+  readonly settings: Partial<DocumentSettings>
+  readonly verticalZoom: Partial<VerticalZoom>
+}
+
+// Spec: OP-23
+// Why: the view values the person or the Agent API moved since the unsaved edits went away; a value taken away is not kept.
+/** @purity pure */
+export function changedViewValuesOf(current: Document, saved: Document): ChangedViewValues {
+  const now = settingsOf(current)
+  const then = settingsOf(saved)
+  const settings: Record<string, unknown> = {}
+  for (const key of KEYS_OUTSIDE_HISTORY) {
+    if (now[key] !== undefined && !isSameValue(now[key], then[key])) settings[key] = now[key]
+  }
+  const verticalZoom: Record<string, unknown> = {}
+  for (const key of VERTICAL_ZOOM_KEYS_OUTSIDE_HISTORY) {
+    const value = now.verticalZoom?.[key]
+    if (value !== undefined && !isSameValue(value, then.verticalZoom?.[key])) verticalZoom[key] = value
+  }
+  return { settings: settings as Partial<DocumentSettings>, verticalZoom: verticalZoom as Partial<VerticalZoom> }
 }
 
 // Spec: AT-128, AT-224, AT-225

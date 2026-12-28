@@ -334,7 +334,7 @@ function incomingDocumentQuestionAskersOf(hands: DocumentFileFlowHands) {
   function askHowToOpen(discarded: Document, incomingFile: IncomingFile) {
     return new Promise<OpenChoice | null>(/** @purity non-pure */ (answer) => {
       settleOpenChoice = answer
-      hands.sendFromFlow({ type: 'documentFileRead', question: discardQuestionOf(discarded.scheduleData.project?.title ?? null), incomingFile })
+      hands.sendFromFlow({ type: 'documentFileRead', question: discardQuestionOf(discarded.scheduleData.project?.title ?? null), incomingFile, isReplacePermitted: false })
     })
   }
 
@@ -403,7 +403,8 @@ export function documentFileFlowOf(
   /** @purity non-pure */
   function beginReadingDocumentFile(openRoute: FileFlowOpenRoute): void {
     const store = hands.files
-    if (openRoute === 'handed') return
+    // Why: the Agent API roads read by their own caller, which awaits the outcome (AM-8, AM-38).
+    if (openRoute === 'handed' || openRoute === 'agentReopen') return
     if (store === undefined) return hands.endFileOperation(DOCUMENT_OPEN_FAILED)
     const opening = openRoute === 'reopen' ? reopenDocumentIntoHold(hands, flow, store) : openDocumentIntoHold(hands, flow, store, openRoute)
     void opening
@@ -479,7 +480,7 @@ async function writeGrsJson(
 /** @purity non-pure */
 async function saveHeldDocumentToFile(
   hands: DocumentFileFlowHands,
-  flow: Pick<DocumentFileFlow, 'askToWriteOverDestination' | 'noteFileSaved' | 'forgetOpenedFile' | 'isOpenedFileSaved'>,
+  flow: Pick<DocumentFileFlow, 'askToWriteOverDestination' | 'noteFileSaved' | 'forgetOpenedFile' | 'isOpenedFileSaved' | 'askToWriteOverChangedFile'>,
   store: FileStore,
   { asked: saved, began, isForCurrentDocument }: AskedWrite,
 ): Promise<void> {
@@ -488,7 +489,7 @@ async function saveHeldDocumentToFile(
   const openedFile = await store.readOpenedFileState()
   const request: SaveRequest = !isOverwritableOpenedFile(openedFile, flow.isOpenedFileSaved())
     ? chosenFileSave(flow, { text }, saved.scheduleData.project ?? {}, SAVE_FORM)
-    : { destination: 'openedFile', content: { text }, form: SAVE_FORM }
+    : { destination: 'openedFile', content: { text }, form: SAVE_FORM, confirmChangedOverwrite: flow.askToWriteOverChangedFile }
   return writeGrsJson(hands, flow, { store, request }, { began, isForCurrentDocument, text, savedAt })
 }
 
@@ -497,7 +498,7 @@ async function saveHeldDocumentToFile(
 /** @purity non-pure */
 async function backupHeldDocumentToFile(
   hands: DocumentFileFlowHands,
-  flow: Pick<DocumentFileFlow, 'askToWriteOverOtherFile'>,
+  flow: Pick<DocumentFileFlow, 'askToWriteOverOtherFile' | 'askToWriteOverChangedFile'>,
   store: FileStore,
   saved: Document,
 ): Promise<void> {
@@ -508,6 +509,7 @@ async function backupHeldDocumentToFile(
     extension,
     isBecomingOpenedFile: false,
     askToWriteOver: flow.askToWriteOverOtherFile,
+    askToWriteOverChange: flow.askToWriteOverChangedFile,
   })
   if (writing.ok) return hands.sendFromFlow(DIAGNOSTIC_FIX_BACKUP_SAVED)
   hands.raiseFileFault(writing.fault)
@@ -520,7 +522,7 @@ type DelayFileWriteForm = Extract<FileFlowWriteForm, { readonly kind: 'delayRepo
 /** @purity non-pure */
 async function writeDelayFile(
   hands: Pick<DocumentFileFlowHands, 'raiseFileFault'>,
-  flow: Pick<DocumentFileFlow, 'askToWriteOverOtherFile'>,
+  flow: Pick<DocumentFileFlow, 'askToWriteOverOtherFile' | 'askToWriteOverChangedFile'>,
   store: FileStore,
   writeForm: DelayFileWriteForm,
 ): Promise<void> {
@@ -530,6 +532,7 @@ async function writeDelayFile(
     extension: writeForm.kind === 'delayReportExport' ? DELAY_DIAGNOSIS_REPORT_EXTENSION : DELAY_FIX_LOG_EXTENSION,
     isBecomingOpenedFile: false,
     askToWriteOver: flow.askToWriteOverOtherFile,
+    askToWriteOverChange: flow.askToWriteOverChangedFile,
   })
   if (!writing.ok) hands.raiseFileFault(writing.fault)
 }
@@ -547,7 +550,7 @@ interface AskedWrite {
 /** @purity non-pure */
 function documentFileWriting(
   hands: DocumentFileFlowHands,
-  flow: Pick<DocumentFileFlow, 'askToWriteOverDestination' | 'askToWriteOverOtherFile' | 'noteFileSaved' | 'forgetOpenedFile' | 'isOpenedFileSaved' | 'readFileSaved'>,
+  flow: Pick<DocumentFileFlow, 'askToWriteOverDestination' | 'askToWriteOverOtherFile' | 'noteFileSaved' | 'forgetOpenedFile' | 'isOpenedFileSaved' | 'readFileSaved' | 'askToWriteOverChangedFile'>,
   store: FileStore,
   write: AskedWrite,
   writeForm: FileFlowWriteForm,
@@ -570,7 +573,7 @@ function documentFileWriting(
 /** @purity non-pure */
 async function exportHeldDocumentToFile(
   hands: DocumentFileFlowHands,
-  flow: Pick<DocumentFileFlow, 'askToWriteOverDestination' | 'noteFileSaved' | 'forgetOpenedFile' | 'readFileSaved'>,
+  flow: Pick<DocumentFileFlow, 'askToWriteOverDestination' | 'noteFileSaved' | 'forgetOpenedFile' | 'readFileSaved' | 'askToWriteOverChangedFile'>,
   store: FileStore,
   { asked: written, began, isForCurrentDocument }: AskedWrite,
   format: ExportFormatId,
@@ -702,7 +705,7 @@ async function embeddedHtmlContent(
 // Spec: FR-096, DI-1
 /** @purity pure */
 function chosenFileSave(
-  flow: Pick<DocumentFileFlow, 'askToWriteOverDestination'>,
+  flow: Pick<DocumentFileFlow, 'askToWriteOverDestination' | 'askToWriteOverChangedFile'>,
   content: ChosenFileSaveRequest['content'],
   project: Project,
   form: SaveFileForm,
@@ -717,6 +720,7 @@ function chosenFileSave(
     identity: { fileName: null, projectName: project.name ?? null, projectId: project.uid ?? null },
     projectIdentityFromText: /** @purity pure */ (text) => projectIdentityFromText(text, GREATEST_KNOWN_SCHEMA_VERSION),
     confirmOverwrite: flow.askToWriteOverDestination,
+    confirmChangedOverwrite: flow.askToWriteOverChangedFile,
   }
 }
 

@@ -149,6 +149,26 @@ export type ImportApplied =
   | { readonly applied: false; readonly refusals: readonly InvariantRefusal[] }
   | { readonly applied: false; readonly broke: true }
 
+// Spec: OP-22, AV-44, AV-4
+// Why: the reasons the page itself finds; the shape checks and the busy page are refused here before the page is asked.
+export type ReopenRefusalReason = Extract<
+  RefusalReason,
+  | 'noOpenedFile' | 'dragInProgress' | 'inPlaceEditInProgress' | 'questionInProgress' | 'importNotApplied' | 'unsavedEditsExist'
+  | 'openedFileUnreadable' | 'documentInvalid' | 'schemaViolation' | 'grsJsonVersionTooNew' | 'grsJsonVersionTooOld'
+>
+
+// Spec: OP-22, AM-38
+export type ReopenApplied =
+  | { readonly isReplaced: true; readonly openedFileName: string }
+  | { readonly isReplaced: false; readonly reason: ReopenRefusalReason; readonly what: string; readonly refusals?: readonly InvariantRefusal[] }
+
+// Spec: OP-22
+// Why: expectedStamp is null when canDiscardUnsavedEdits is false: nothing is discarded, so no stamp is compared.
+export interface ReopenPermission {
+  readonly canDiscardUnsavedEdits: boolean
+  readonly expectedStamp: DocumentStamp | null
+}
+
 // <generated -- do not edit by hand>
 // From docs/spec/_source/agent-api-members.json (tables T-107 and T-400).
 // Spec: AV-1
@@ -553,6 +573,8 @@ export interface AgentApiWiring {
   // Why: optional: absent, the holder is stepped through the same use case; the shell's steps also land the screen (FR-100).
   readonly historySteps?: HistoryStepper | undefined
   readonly askToOpenFile?: (() => void) | undefined
+  // Spec: AM-38, OP-22
+  readonly reopenOpenedFile?: ((permission: ReopenPermission) => Promise<ReopenApplied>) | undefined
   readonly converterUrl?: string | undefined
   readonly pageFitWrites?: PageExpansions['pageFitWrites']
   readonly pageVerticalZoomWrites?: PageExpansions['pageVerticalZoomWrites']
@@ -829,6 +851,52 @@ function askToOpenFileThrough(wiring: AgentApiWiring): ImportOutcome {
   return { isAccepted: true, pendingQuestion: OPEN_FILE_QUESTION, stamp: frozenCopy(stampOf(snapshot.documentAsWritten)) }
 }
 
+// Spec: OP-22, AV-44
+const REOPEN_BROKE_MESSAGE = 'GRS did not reopen the file: the reopen broke partway for an unexpected reason, and the reopen changed nothing'
+
+// Spec: OP-22
+// Why: canDiscardUnsavedEdits is a boolean or left out, and true needs the stamp of the refusal the person was asked about (⑥).
+/** @purity pure */
+function malformedReopenWhat(canDiscardUnsavedEdits: unknown, expectedStamp: unknown): string | null {
+  if (canDiscardUnsavedEdits !== undefined && canDiscardUnsavedEdits !== null && typeof canDiscardUnsavedEdits !== 'boolean') {
+    return 'reopenFile takes canDiscardUnsavedEdits as true or false'
+  }
+  if (canDiscardUnsavedEdits !== true) return null
+  return typeof expectedStamp === 'object' && expectedStamp !== null && !Array.isArray(expectedStamp)
+    ? null
+    : 'reopenFile with canDiscardUnsavedEdits true takes expectedStamp, the stamp of the unsavedEditsExist refusal you asked the person about'
+}
+
+// Spec: AV-44, AV-3, AV-4
+/** @purity semi-pure-mutable */
+function reopenOutcomeOf(wiring: AgentApiWiring, applied: ReopenApplied, after: AgentSnapshot): ReopenOutcome {
+  if (applied.isReplaced) return { isAccepted: true, stamp: frozenCopy(stampOf(after.documentAsWritten)), openedFileName: applied.openedFileName }
+  const refusal = withVersionValues(agentRefusal('reopenFile', applied.reason, after, applied.what, []), [], wiring)
+  const faults = applied.refusals ?? []
+  return { isAccepted: false, refusal: faults.length === 0 ? refusal : { ...refusal, documentFaults: faults.map(documentFaultOf) } }
+}
+
+// Spec: AM-38, OP-22, AG-9, AG-12, FR-087
+// Why: never throws (SCN-236): an unexpected break before the replace answers importNotApplied.
+/** @purity non-pure */
+async function reopenFileThrough(wiring: AgentApiWiring, canDiscardUnsavedEdits: unknown, expectedStamp: unknown): Promise<ReopenOutcome> {
+  const snapshot = wiring.source.readSnapshot()
+  const road = wiring.reopenOpenedFile
+  if (road === undefined) return { isAccepted: false, refusal: notImplemented('reopenFile', snapshot, 'the wiring carries no reopen road') }
+  const malformed = malformedReopenWhat(canDiscardUnsavedEdits, expectedStamp)
+  if (malformed !== null) return { isAccepted: false, refusal: agentRefusal('reopenFile', 'malformedRequest', snapshot, malformed, []) }
+  const busy = busyRefusalOf('reopenFile', snapshot)
+  if (busy !== null) return { isAccepted: false, refusal: busy }
+  const isDiscardAgreed = canDiscardUnsavedEdits === true
+  let applied: ReopenApplied
+  try {
+    applied = await road({ canDiscardUnsavedEdits: isDiscardAgreed, expectedStamp: isDiscardAgreed ? (expectedStamp as DocumentStamp) : null })
+  } catch {
+    applied = { isReplaced: false, reason: 'importNotApplied', what: REOPEN_BROKE_MESSAGE }
+  }
+  return reopenOutcomeOf(wiring, applied, wiring.source.readSnapshot())
+}
+
 /** @purity non-pure */
 function screenActionThrough(wiring: AgentApiWiring, member: keyof AgentApi, act: (() => void) | undefined, missing: string): WriteOutcome {
   const snapshot = wiring.source.readSnapshot()
@@ -1037,6 +1105,10 @@ export function agentApiMembers(wiring: AgentApiWiring): AgentApi {
 
     /** @purity non-pure */
     requestOpenFile: (): ImportOutcome => askToOpenFileThrough(wiring),
+
+    /** @purity non-pure */
+    reopenFile: (canDiscardUnsavedEdits: boolean, expectedStamp: DocumentStamp): Promise<ReopenOutcome> =>
+      reopenFileThrough(wiring, canDiscardUnsavedEdits, expectedStamp),
 
     /** @purity non-pure */
     applyFixProposals: (expectedStamp: DocumentStamp, fixProposalKeys: readonly string[]): WriteOutcome =>
