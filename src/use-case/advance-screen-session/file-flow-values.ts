@@ -211,7 +211,7 @@ export type FileFlowValuesEvent =
   | { readonly type: 'mergeMappingAsked'; readonly mergeCandidates: FileFlowValuesEventCarried['mergeCandidates']; readonly unreadColumns: FileFlowValuesEventCarried['unreadColumns'] }
   | { readonly type: 'brokenSpotsAsked'; readonly unreadColumns: FileFlowValuesEventCarried['unreadColumns']; readonly leftOutTaskNames: FileFlowValuesEventCarried['leftOutTaskNames'] }
   | { readonly type: 'brokenSpotsAccepted' }
-  | { readonly type: 'documentOpenApplied'; readonly droppedTaskNames: FileFlowValuesEventCarried['droppedTaskNames']; readonly missingTaskNames: FileFlowValuesEventCarried['missingTaskNames']; readonly exceptionDaysWithUnreadTimes: FileFlowValuesEventCarried['exceptionDaysWithUnreadTimes']; readonly reportedCounts: FileFlowValuesEventCarried['reportedCounts']; readonly openedFileName: FileFlowValuesEventCarried['openedFileName']; readonly openChoice: FileFlowValuesEventCarried['openChoice']; readonly openRoute: FileFlowValuesEventCarried['openRoute'] }
+  | { readonly type: 'documentOpenApplied'; readonly droppedTaskNames: FileFlowValuesEventCarried['droppedTaskNames']; readonly missingTaskNames: FileFlowValuesEventCarried['missingTaskNames']; readonly exceptionDaysWithUnreadTimes: FileFlowValuesEventCarried['exceptionDaysWithUnreadTimes']; readonly reportedCounts: FileFlowValuesEventCarried['reportedCounts']; readonly openedFileName: FileFlowValuesEventCarried['openedFileName']; readonly openChoice: FileFlowValuesEventCarried['openChoice']; readonly isHandedDocument: FileFlowValuesEventCarried['isHandedDocument'] }
   | { readonly type: 'overwriteQuestionRaised'; readonly question: FileFlowValuesEventCarried['question'] }
   | { readonly type: 'documentFileSaved'; readonly openedFileName: FileFlowValuesEventCarried['openedFileName'] }
   | { readonly type: 'diagnosticFixBackupSaved' }
@@ -310,7 +310,7 @@ const FILE_FLOW_VALUES_GUARDS = {
   isReplaceChoice: (event: Extract<FileFlowValuesEvent, { readonly type: 'openChoiceAnswered' | 'documentOpenApplied' }>): boolean =>
     event.openChoice === 'replace',
   isHandedDocument: (event: Extract<FileFlowValuesEvent, { readonly type: 'documentOpenApplied' }>): boolean =>
-    event.openRoute === 'handed',
+    event.isHandedDocument,
   isReplaceWithoutChooser: (values: FileFlowValues): boolean => {
     const fileOperationOpenRoute =
       values.currentFileOperationState.kind === 'readingDocumentFile' ? values.currentFileOperationState.openRoute

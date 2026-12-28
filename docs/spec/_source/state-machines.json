@@ -3246,15 +3246,14 @@
        }
       },
       {
-       "name": "openRoute",
+       "name": "isHandedDocument",
        "rows": [
-        "OP-2",
-        "OP-13",
-        "OP-15",
-        "AM-8"
+        "AM-8",
+        "OP-14",
+        "FR-100"
        ],
        "note": {
-        "ja": "開く道（`documentOpenAsked` の `openRoute`、`Agent API` が渡した文書は `handed`）。置き換えた文書がファイルに書かれているかを `unsavedEditsStateMachine` が判じる（`FR-100` の `IMPS-2123`）"
+        "ja": "反映した文書が `Agent API` の `importDocument` から渡された文書（`agentDocumentHanded`）なら真。ファイルを読んだ道（`chooser`・`drop`・`reopen`・`baseline`）と起動時に渡された文書（`OP-14`）では偽。`unsavedEditsStateMachine` が、置き換えた文書をどのファイルにも書かれていない文書とみなすかを判じる（`FR-100` の `IMPS-2123`）"
        }
       }
      ]
@@ -3495,7 +3494,7 @@
     },
     {
      "name": "isHandedDocument",
-     "condition": "event.openRoute == 'handed'",
+     "condition": "event.isHandedDocument",
      "evidence": [
       "AM-8",
       "FR-100"
