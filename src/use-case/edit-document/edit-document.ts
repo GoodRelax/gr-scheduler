@@ -55,6 +55,8 @@ export { isDayType } from './edit-calendar'
 export type { ProjectCommand, ProjectProfileFields } from './edit-project'
 export { timeShiftPreviewOf } from './edit-project'
 export type { WholeScheduleShiftCommand } from './whole-schedule-shift'
+export type { BaselineTaskCommand } from './edit-baseline-task'
+export type { ChangeLogAuthorship, ChangeLogCommand } from './edit-change-log'
 export { wholeScheduleShiftPreviewOf } from './whole-schedule-shift'
 export type {
   BaseChangeWay,

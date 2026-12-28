@@ -30,6 +30,7 @@ import {
   settingsOf,
   withOptional,
   withScheduleData,
+  type ChangeLogAuthorship,
   type DocumentCommand,
   type DrawnTipLanePercents,
   type EditReport,
@@ -38,7 +39,6 @@ import {
   type Refusal,
   type SettingsLimits,
 } from '../edit-document/edit-document'
-import type { ChangeLogAuthorship } from '../edit-document/edit-change-log'
 import { importDocument, type ImportRefusal, type ImportRequest } from '../import-document/import-document'
 import { redoEdit } from '../redo-edit/redo-edit'
 import { undoEdit, type ChangeStep, type HeldDocument } from '../undo-edit/undo-edit'

@@ -4055,6 +4055,33 @@
      }
     },
     {
+     "name": "BaselineTaskCommand",
+     "note": {
+      "ja": [
+       "型。",
+       "`BaselineTask` の命令（表 T-108 の `CM-122`）"
+      ]
+     }
+    },
+    {
+     "name": "ChangeLogCommand",
+     "note": {
+      "ja": [
+       "型。",
+       "`ChangeLogEntry` の命令（表 T-108 の `CM-121`）"
+      ]
+     }
+    },
+    {
+     "name": "ChangeLogAuthorship",
+     "note": {
+      "ja": [
+       "型。",
+       "変更履歴の 1 件に `GRS` が入れる時刻と書いた者（表 T-754 の `IMPS-2126`・`IMPS-2127`）"
+      ]
+     }
+    },
+    {
      "name": "DrawnTipLanePercents",
      "note": {
       "ja": [
