@@ -34,6 +34,7 @@
     "Call readPageUrl first when the person asks for the address (URL) of the GRS page and before any work starts. readPageUrl answers even before a GRS page connects, with pageUrl, the whole address the person opens to connect the GRS page to GRS Relay, and isPageConnected, which says whether a GRS page holds a connection to GRS Relay now.",
     "GRS Relay carries each tool call to the Agent API of the GoodRelax Scheduler (GRS) page a person has open in a browser. The page holds the only copy of the schedule document; the relay holds none.",
     "Then read pageAgentApiVersion. If readPageUrl answers isPageConnected false before any work, or readStamp still answers pageNotConnected 1 minute after a tool answered pageNotConnected, open pageUrl in the person's default browser with openPageInBrowser once, or ask the person to open pageUrl (the whole address, the part after # included); then ask the person to open a document in the GRS page at pageUrl and press the Agent API button in the page header. While you wait for the person, call readPageUrl to see isPageConnected; do not call openPageInBrowser again, since each call opens one more browser tab. A document open in another browser tab or window does not reach the relay and does not move to the relay's page: the person opens the file again in the page at the relay's address. pageUrl changes each time GRS Relay starts.",
+    "When the person asks to turn a schedule made in another tool (an Excel workbook, PowerPoint slides, a PDF or an image) into GRS, call readScheduleConversionPrompt first: readScheduleConversionPrompt answers even before a GRS page connects, with the instructions for writing the GRS JSON and for opening the GRS JSON in the GRS page.",
     "Before you write, read the notes (readSchema with part 'notes') and pull only the definitions you need with readSchema and defs, for example ['Task', 'PredecessorLink']; without defs readSchema returns a table of contents. For reading only, the column descriptions in the tool answers are enough.",
     "The whole schemas are the resources grs-document.schema.json and grs-commands.schema.json, or readSchema with returnsWholeSchema true; the whole schemas are large, so read the whole schemas only when the parts are not enough.",
     "Read in small pieces: readSearchRows returns one page of the Search Window as the person sees the Search Window (an empty word is the whole outline) and readTableRows does the same for the Delay Diagnosis Report and the Resource List; readDocument leaves out the MSPDI pass-through fields unless you ask, and can be narrowed to some tasks; readStamp is cheap. Write with applyCommands, handing over the stamp you last read as expectedStamp; the whole batch is applied or refused as one.",
@@ -175,7 +176,7 @@
   },
   "before": {
    "ja": [
-    "**`Agent API` は 1 つの面に 32 のメンバをフラットに並べる。**",
+    "**`Agent API` は 1 つの面に 33 のメンバをフラットに並べる。**",
     "用途別に分けない理由は Chapter 5.2 が持つ（`R2.5`）。",
     "いまの版は `{version}` である（`AM-1` が返す値）。",
     "版は、文書の形式の版（`FR-073`）と同じ書式の semver（`MAJOR.MINOR.PATCH`）である —— 呼び方が変われば、版はそれまでのどの版よりも大きくなる（表 T-035 の `AG-1`）。",
@@ -360,6 +361,33 @@
     },
     "source": {
      "ja": "表 T-035 の `AG-12` の ④ ／ `_assets/design-mcp-relay.md` の 3.1"
+    },
+    "answeredBy": "relay"
+   },
+   {
+    "id": "AM-42",
+    "group": {
+     "ja": "読む"
+    },
+    "name": "readScheduleConversionPrompt",
+    "memberType": "method",
+    "purity": "semi-pure-immutable",
+    "arguments": [],
+    "returns": "string",
+    "carries": {
+     "ja": [
+      "取次が中に持つ、別のソフトで作った日程（Excel・PowerPoint・PDF・画像）を `GRS JSON` に変える指示を返す（`FR-392`）。",
+      "指示は `FR-068` のプロンプトと同じ英語の原稿から作り、前に AI が道具から読むときの前書きを、後ろに道ごとの終わりの手順（GRS Relay は `importDocument` でページに開く、GRS CLI はファイルに書いて `validateDocument` で点検する）を連ねる（表 T-761）。",
+      "ページはこのメンバを持たない（表 T-035 の `AG-12` の ④）—— 取次が中に持つものだけで答えるので、ページが繋がる前にも答える。"
+     ],
+     "en": [
+      "Returns the instructions for turning a schedule made in another tool, such as an Excel workbook, PowerPoint slides, a PDF or an image of a schedule, into GRS JSON.",
+      "Call readScheduleConversionPrompt first when the person asks to turn such a schedule into GRS, and follow the instructions: the instructions say what to ask the person, how to read the GRS JSON Schema with readSchema, and how to hand the GRS JSON over at the end (GRS Relay opens the GRS JSON in the GRS page with importDocument; GRS CLI writes a file and checks the file with validateDocument).",
+      "readScheduleConversionPrompt takes no arguments and answers even before a GRS page connects."
+     ]
+    },
+    "source": {
+     "ja": "`FR-392` ／ 表 T-035 の `AG-12` の ④"
     },
     "answeredBy": "relay"
    },

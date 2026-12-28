@@ -1448,6 +1448,13 @@
   },
   {
    "source": "McpRelayServer",
+   "target": "ImportScheduleFromImage",
+   "arrow": "dependency",
+   "label": "calls",
+   "description": "McpRelayServer calls what ImportScheduleFromImage publishes, to answer readScheduleConversionPrompt itself (AG-12 (4), FR-392)"
+  },
+  {
+   "source": "McpRelayServer",
    "target": "McpToolTranslator",
    "arrow": "dependency",
    "label": "translate tool calls",

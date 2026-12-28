@@ -36359,6 +36359,30 @@
    ]
   },
   {
+   "key": "readScheduleConversionPrompt",
+   "label": {
+    "en": "readScheduleConversionPrompt",
+    "ja": "readScheduleConversionPrompt"
+   },
+   "definition": {
+    "en": "Returns the instructions that have an AI turn a schedule made in another tool (an Excel workbook, PowerPoint slides, a PDF or an image) into GRS JSON: the English prompt that IC-115 copies, with a part before the prompt for an AI that reads the prompt through a tool and the steps for handing the GRS JSON over through GRS CLI or GRS Relay. GRS Relay and GRS CLI answer the member without a page and without a file.",
+    "ja": "別のソフトで作った日程（Excel・PowerPoint・PDF・画像）を AI に GRS JSON へ変えさせる指示を返す。IC-115 がコピーする英語のプロンプトに、道具から読む AI のための前書きと、GRS CLI か GRS Relay で GRS JSON を渡す手順を添えたもの。GRS Relay と GRS CLI は、ページもファイルも無しに答える。"
+   },
+   "xGroup": "members",
+   "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec",
+    "src"
+   ],
+   "xTags": [
+    "readSchema",
+    "importDocument",
+    "grsJson"
+   ]
+  },
+  {
    "key": "readSchema",
    "label": {
     "en": "readSchema",
