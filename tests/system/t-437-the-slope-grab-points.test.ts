@@ -28,7 +28,7 @@ async function selectedFinishSlopeHandle(page: Page, uid: number): Promise<{ x: 
 
 /** @purity non-pure */
 async function finishSlopeOf(page: Page, uid: number): Promise<unknown> {
-  return (await readDocument(page)).scheduleData.tasks.find((one) => Number(one['uid']) === uid)?.['grs']?.['finishSlopeCalendarDays']
+  return (await readDocument(page)).scheduleData.tasks.find((one) => Number(one['uid']) === uid)?.['grs']?.['finishSlopeElapsedMinutes']
 }
 
 /** @purity non-pure */
@@ -54,7 +54,7 @@ test('IMPS-1588: releasing an unset finish-slope point on the day it stood on wr
   await pressMoveRelease(page, await selectedFinishSlopeHandle(page, uid), -3)
   expect(await finishSlopeOf(page, uid), 'a release 3 px in, still on the same day').toBeUndefined()
   await pressMoveRelease(page, await selectedFinishSlopeHandle(page, uid), -60)
-  expect(await finishSlopeOf(page, uid), 'control: the same grab pulled two days in writes 2').toBe(2)
+  expect(await finishSlopeOf(page, uid), 'control: the same grab pulled two days in writes 2880').toBe(2880)
 })
 
 // Spec: IMPS-1587
@@ -67,8 +67,8 @@ test('IMPS-1587: a finish-slope point pulled less than the S-208 distance still 
   expect(await finishSlopeOf(page, uid), 'premise: the finish-slope is unset').toBeUndefined()
   const handle = await selectedFinishSlopeHandle(page, uid)
   await pressMoveRelease(page, handle, -7)
-  expect(await finishSlopeOf(page, uid), 'premise: 7 px, past S-208, at 8 px a day writes 1 day').toBe(1)
+  expect(await finishSlopeOf(page, uid), 'premise: 7 px, past S-208, at 8 px a day writes 1 day').toBe(1440)
   await pressMoveRelease(page, await selectedFinishSlopeHandle(page, uid), -5)
-  // Why: 5 px more is 1.5 days in, which rounds to 2; a threshold of S-208 (6 px) would make it a press, and IMPS-1588 would keep 1.
-  expect(await finishSlopeOf(page, uid)).toBe(2)
+  // Why: 5 px more is 1.5 days in, which rounds to 2 days; a threshold of S-208 (6 px) would make it a press, and IMPS-1588 would keep 1440.
+  expect(await finishSlopeOf(page, uid)).toBe(2880)
 })

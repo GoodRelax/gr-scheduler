@@ -122,22 +122,24 @@ test('DFC-2305: slopes longer than the task tell RS-86, which leaves by itself; 
   expect(at, 'premise: a task body can be double-clicked').not.toBeNull()
   await page.mouse.dblclick(at!.x, at!.y)
   await settle(page)
-  const slopes = page.locator(PANEL + ' div[data-field-row="PR-14"] input[type="number"]')
+  // Spec: PR-14, PR-57, IMPS-2119
+  const startSlope = page.locator(PANEL + ' input[data-field-row="PR-14"]')
+  const finishSlope = page.locator(PANEL + ' input[data-field-row="PR-57"]')
   const task = (await readDocument(page)).scheduleData.tasks.find((one) => String(one['uid']) === at!.uid)!
-  const spanDays = Math.round((Date.parse(String(task['finish'])) - Date.parse(String(task['start']))) / 86400000)
+  const spanMinutes = Math.round((Date.parse(`${String(task['finish'])}Z`) - Date.parse(`${String(task['start'])}Z`)) / 60_000)
   // Why: each slope alone fits the span, so only the second makes the sum exceed it (IV-12) and nothing else refuses it.
-  const half = String(Math.floor(spanDays / 2) + 1)
-  await slopes.nth(0).fill(half)
+  const half = `${String(Math.floor(spanMinutes / 2) + 1)}m`
+  await startSlope.fill(half)
   await page.keyboard.press('Enter')
   await settle(page)
   const before = await stamp()
-  await slopes.nth(1).fill(half)
+  await finishSlope.fill(half)
   await page.keyboard.press('Enter')
   await settle(page)
   await blur()
   await page.mouse.move(...(await awayFromNotifications()))
   const afterSlope = await stamp()
-  const slopeValue = `${spanDays} days span, slopes ${await slopes.nth(0).inputValue()} + ${await slopes.nth(1).inputValue()}`
+  const slopeValue = `${spanMinutes} minutes span, slopes ${await startSlope.inputValue()} + ${await finishSlope.inputValue()}`
   await page.waitForTimeout(S_542_MS + 1000)
   const slopeLeft = await page.locator(box('RS-86')).count()
   const startField = page.locator(PANEL + ' div[data-field-row="PR-3"] input[type="date"]')

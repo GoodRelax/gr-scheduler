@@ -119,7 +119,7 @@ const VERSION_FINGERPRINTS: readonly { readonly version: string; readonly finger
   // Why: CR-915 adds the # note keys of grs.passthrough (EX-17 .. EX-19); no T-058 column moves, so the shape is the same.
   { version: '1.1.0', fingerprint: '188b5782f37d77ec2940b23a384d096fb8836a807d77ef50de9bda13443198a4' },
   // Why: CR-943 renames the two slope keys of a task (AT-40, AT-41) and changes their unit from days to minutes.
-  { version: '2.0.0', fingerprint: '1d801cde880dbdb9a3e2b3018d46a346a02744042ddc2d5e64afc234b6935444' },
+  { version: '2.0.0', fingerprint: '1b1dc49c369cc58d10591e5b261cdf50e0526503b01048b701704d7e19a7ef0a' },
 ]
 
 const NEWEST = VERSION_FINGERPRINTS[VERSION_FINGERPRINTS.length - 1]!

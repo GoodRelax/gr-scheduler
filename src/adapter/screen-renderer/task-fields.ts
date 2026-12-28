@@ -62,7 +62,7 @@ import {
   controlInTime,
   TASK_ITEMS,
   linkedEndControls,
-  widthOf,
+  dateEntryWidthOf,
 } from './properties-panel'
 
 // Spec: IMPS-21, IMPS-22, IMPS-23, AT-30
@@ -339,7 +339,7 @@ const SLOPE_COLUMN_OF_ROW: Readonly<Record<string, 'startSlopeElapsedMinutes' | 
 // Why: with the time of day hidden a fraction still shows, or 1d 12h would read as one day.
 /** @purity pure */
 function slopeField(schedule: ScheduleData, task: Task, item: TaskPropertyItem, column: 'startSlopeElapsedMinutes' | 'finishSlopeElapsedMinutes',
-                    halfWidthCharWidthOfFont: number, language: DisplayLanguage, isTimeOfDayVisible: boolean): PropertyField {
+                    language: DisplayLanguage, isTimeOfDayVisible: boolean): PropertyField {
   const minutes = task.grs[column]
   const minutesPerDay = slopeMinutesPerDayOf(projectOf(schedule))
   const isDayCount = !isTimeOfDayVisible && (minutes ?? 0) % minutesPerDay === 0
@@ -357,7 +357,8 @@ function slopeField(schedule: ScheduleData, task: Task, item: TaskPropertyItem, 
       choices: null,
       min: null,
       max: null,
-      widthInFontSizes: widthOf(text, null, halfWidthCharWidthOfFont),
+      isSizedAsDate: true,
+      widthInFontSizes: dateEntryWidthOf(isTimeOfDayVisible),
       hint: PROPERTY_FIELD_WORDS.get('slopeDayHint')?.[language] ?? '',
     }],
     ...(isDayCount ? { unit: PROPERTY_FIELD_WORDS.get('daysUnit')?.[language] ?? '' } : {}),
@@ -397,7 +398,7 @@ export function taskFields(
   return TASK_ITEMS.filter((item) => isShownFor(item, task)).map(/** @purity pure */ (item) => {
     if (item.columns[0] === PARENT_COLUMN) return parentField(schedule, task, item, language)
     const slope = SLOPE_COLUMN_OF_ROW[item.row]
-    if (slope !== undefined) return slopeField(schedule, task, item, slope, halfWidthCharWidthOfFont, language, inTime !== null)
+    if (slope !== undefined) return slopeField(schedule, task, item, slope, language, inTime !== null)
     return {
       row: item.row,
       name: itemName(item.row, language, isMilestone),

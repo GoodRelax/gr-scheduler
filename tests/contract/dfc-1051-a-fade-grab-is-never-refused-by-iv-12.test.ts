@@ -38,13 +38,13 @@ const DAY = 1440
 const SPAN_MINUTES = (Date.parse(`${april(16)}Z`) - Date.parse(`${april(6)}Z`)) / 60_000
 const KEPT_END_MINUTES = 4 * DAY
 
-const documentWith = (startSlopeMinutes: number, finishSlopeMinutes: number): ReturnType<typeof benchDocument> => {
+const documentWith = (startSlopeElapsedMinutes: number, finishSlopeElapsedMinutes: number): ReturnType<typeof benchDocument> => {
   const document = benchDocument({ isProgressMarkerVisible: true })
   const sloped = (document.scheduleData.tasks ?? []).find((one) => one.uid === SLOPED_UID) as Task
   Object.assign(sloped, {
     start: april(6),
     finish: april(16),
-    grs: { ...sloped.grs, startSlopeElapsedMinutes: startSlopeMinutes, finishSlopeElapsedMinutes: finishSlopeMinutes },
+    grs: { ...sloped.grs, startSlopeElapsedMinutes, finishSlopeElapsedMinutes },
   })
   return document
 }

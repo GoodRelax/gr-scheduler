@@ -26,7 +26,7 @@ const SLOPED = documentOf({
 
 type SlopeRow = 'PR-14' | 'PR-57'
 
-const slopeControls = (row: SlopeRow, document = SLOPED) =>
+const slopeControls = (row: SlopeRow | 'PR-5', document = SLOPED) =>
   controlsOf({ ...panelOf(document, taskItem(UID)), fields: [fieldOf(panelOf(document, taskItem(UID)), row)] })
 
 const slopeKeyOf = (row: SlopeRow): PropertyFieldKey | undefined => slopeControls(row)[0]?.key
@@ -51,9 +51,10 @@ const slopesOf = (task: Task) => ({ start: task.grs.startSlopeElapsedMinutes ?? 
 const STOOD = { start: DAY + 12 * HOUR, finish: DAY }
 
 describe('T-456 IMPS-1907 / IMPS-1908 -- a slope field emptied and committed writes null, not 0', () => {
-  // Spec: IMPS-2119
-  it.each(['PR-14', 'PR-57'] as const)('IMPS-2119: %s shows one text entrance', (row) => {
+  // Spec: IMPS-2119, IMPS-53
+  it.each(['PR-14', 'PR-57'] as const)('IMPS-2119 / IMPS-53: %s shows one text entrance as wide as the actual duration', (row) => {
     expect(slopeControls(row).map((one) => one.kind)).toEqual(['text'])
+    expect(slopeControls(row)[0]?.widthInFontSizes).toBe(slopeControls('PR-5')[0]?.widthInFontSizes)
   })
 
   // Spec: IMPS-1907, IMPS-1908
