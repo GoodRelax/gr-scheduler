@@ -480,16 +480,16 @@ export type CheckKind =
   | 'schemaError'
   | 'actualFinishBeforeActualStart'
   | 'actualFinishWithoutActualStart'
-  | 'actualInFuture'
-  | 'predecessorFinishesAfterStart'
-  | 'finishPassedWithoutActual'
+  | 'actualDateAfterNow'
+  | 'plannedStartBeforePredecessorFinish'
+  | 'plannedFinishPassedWithoutActualFinish'
 
 // Spec: AV-49
 export interface DocumentCheck {
   readonly checkKind: CheckKind
-  readonly isChecked: boolean
+  readonly hasRun: boolean
   readonly problemCount: number | null
-  readonly taskUids: readonly number[]
+  readonly problemTaskUids: readonly number[]
 }
 
 // Spec: AV-50
@@ -594,7 +594,7 @@ const ELSEWHERE_DECLARED_FIELDS_MATCH: [
   SameFieldNames<TaskDiagnosisMark, 'taskUid' | 'diagnosisMark'>,
   SameFieldNames<DerivedParentTask, 'taskUid' | 'parentTaskUid'>,
   SameFieldNames<TaskDelay, 'taskUid' | 'progressStatus' | 'delayWorkingDays'>,
-  SameFieldNames<FixProposalRow, 'key' | 'findingReason' | 'taskUid' | 'taskName' | 'propertyField' | 'before' | 'after' | 'fixType' | 'choices' | 'chosenChoiceKey' | 'suggestedDay' | 'isChecked' | 'isCheckable' | 'causedBy' | 'refusalReason' | 'manualEditTarget' | 'relatedTaskUids' | 'fixStageIndex' | 'parentTaskDepth' | 'applyIndex' | 'commands'>,
+  SameFieldNames<FixProposalRow, 'key' | 'findingReason' | 'taskUid' | 'taskName' | 'propertyField' | 'before' | 'after' | 'fixType' | 'choices' | 'chosenChoiceKey' | 'suggestedDay' | 'hasRun' | 'isCheckable' | 'causedBy' | 'refusalReason' | 'manualEditTarget' | 'relatedTaskUids' | 'fixStageIndex' | 'parentTaskDepth' | 'applyIndex' | 'commands'>,
   SameFieldNames<FixLogRow, 'findingReason' | 'taskUid' | 'taskName' | 'propertyField' | 'before' | 'after' | 'fixedDateTime' | 'fixedBy' | 'applyIndex' | 'isCascade'>,
   SameFieldNames<ManualEditTarget, 'taskUid' | 'propertyField'>,
   SameFieldNames<DelayFixChoice, 'key' | 'action' | 'predecessorUid' | 'successorUid' | 'dateTime' | 'taskGroupName' | 'after' | 'commands'>,

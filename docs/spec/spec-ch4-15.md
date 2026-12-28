@@ -739,10 +739,10 @@ UC-013 で文書に残す「変更の理由」も、どのバージョンに対�
 | --- | --- | --- | --- |
 | IMPS-2163 | `schemaError` | `GRS CLI` は、ファイルが `GRS JSON` のスキーマに合わない所を全部数えること。<br>`GRS` のページは、開いている文書について 0 を返すこと。 | FR-389 |
 | IMPS-2164 | `actualFinishBeforeActualStart` と `actualFinishWithoutActualStart` | `GRS` は、`actualFinish` の瞬間が `actualStart` の瞬間より前のタスクを前者に、`actualFinish` を持ち `actualStart` を持たないタスクを後者に数えること。 | FR-389 |
-| IMPS-2165 | `actualInFuture` | `GRS` は、`actualStart`・`actualFinish`・`stop` のどれかが、`scheduleData.scheduleDataTimeZone` で読んだ今より後のタスクを数えること。 | FR-389 |
-| IMPS-2166 | `predecessorFinishesAfterStart` | `GRS` は、未着手のタスクのうち、FS の依存の先行の終わり（完了なら `actualFinish`、ほかは `finish`）に `linkLag` を足した瞬間が自分の `start` より後のタスクを数えること。 | FR-389 |
-| IMPS-2167 | `finishPassedWithoutActual` | `GRS` は、`actualFinish` を持たず、`finish` が基準日より前のタスクを数えること。 | FR-389 |
-| IMPS-2168 | 走らせられない点検 | もし `schemaError` が 1 つ以上ある場合、`GRS` は、残りの点検の `isChecked` を偽、`problemCount` を `null` とすること。<br>もし文書が基準日を持たない場合、`GRS` は、`finishPassedWithoutActual` の `isChecked` を偽、`problemCount` を `null` とすること。 | FR-389 |
+| IMPS-2165 | `actualDateAfterNow` | `GRS` は、`actualStart`・`actualFinish`・`stop` のどれかが、`scheduleData.scheduleDataTimeZone` で読んだ今より後のタスクを数えること。 | FR-389 |
+| IMPS-2166 | `plannedStartBeforePredecessorFinish` | `GRS` は、未着手のタスクのうち、FS の依存の先行の終わり（完了なら `actualFinish`、ほかは `finish`）に `linkLag` を足した瞬間が自分の `start` より後のタスクを数えること。 | FR-389 |
+| IMPS-2167 | `plannedFinishPassedWithoutActualFinish` | `GRS` は、`actualFinish` を持たず、`finish` が基準日より前のタスクを数えること。 | FR-389 |
+| IMPS-2168 | 走らせられない点検 | もし `schemaError` が 1 つ以上ある場合、`GRS` は、残りの点検の `hasRun` を偽、`problemCount` を `null` とすること。<br>もし文書が基準日を持たない場合、`GRS` は、`plannedFinishPassedWithoutActualFinish` の `hasRun` を偽、`problemCount` を `null` とすること。 | FR-389 |
 | IMPS-2169 | 変えないもの | `GRS` は、点検で、文書・文書刻印・画面・「元に戻す」の段を変えないこと。<br>もし `checkKinds` が知らない名を持つ場合、`GRS` は、`malformedRequest` で断ること。 | FR-389 |
 
 **ORIGIN**: UC-013.OK
@@ -769,8 +769,8 @@ UC-013 で文書に残す「変更の理由」も、どのバージョンに対�
 | 行 ID | 何についてか | 実装仕様 | traces |
 | --- | --- | --- | --- |
 | IMPS-2170 | 比べる物 | `GRS CLI` は、引数 `beforeDocument` のファイルを前の文書、最初に渡されたファイルを今の文書とし、両方を同じ読み込みに通してから比べること。<br>`GRS CLI` は、並びの順と鍵の順の違いを、違いに数えないこと。 | FR-390 |
-| IMPS-2171 | タスク | `GRS CLI` は、タスクを `uid` で対応させ、今だけにあるタスクを `addedTasks`、前だけにあるタスクを `deletedTasks`、値の違う欄を `changedTasks` に、前の値 `before` と今の値 `after` を添えて返すこと。 | FR-390 |
-| IMPS-2172 | 依存 | `GRS CLI` は、依存を先行・後続・種類の組で対応させ、今だけにある依存を `addedDependencies`、前だけにある依存を `deletedDependencies` に返すこと。 | FR-390 |
+| IMPS-2171 | タスク | `GRS CLI` は、タスクを `uid` で対応させ、今だけにあるタスクを `addedTasks`、前だけにあるタスクを `deletedTasks`、値の違う欄を `changedTasks` に、前の値 `before` と今の値 `after` を添えて返すこと。<br>`GRS CLI` は、`addedTasks` と `deletedTasks` の 1 件に `taskUid` と `taskName` を入れること。<br>`GRS CLI` は、依存の違い（`IMPS-2172`）を `changedTasks` に入れないこと。 | FR-390 |
+| IMPS-2172 | 依存 | `GRS CLI` は、依存を先行・後続・種類の組で対応させ、今だけにある依存を `addedDependencies`、前だけにある依存を `deletedDependencies` に、組が同じで `linkLag` などの値が違う依存を `changedDependencies` に、違う欄ごとに返すこと。<br>`GRS CLI` は、3 つの並びの 1 件に `predecessorUid`・`successorUid`・`type` を入れること。 | FR-390 |
 | IMPS-2173 | 読めないファイル | もし前の文書を読めない場合、`GRS CLI` は、理由を添えて断り、違いを返さないこと。 | FR-390 |
 | IMPS-2174 | 変えないもの | `GRS CLI` は、違いを読む命令で、どちらのファイルにも書かないこと。 | FR-390 |
 

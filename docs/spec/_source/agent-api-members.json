@@ -615,8 +615,9 @@
      "en": [
       "Returns the rows of the tasks that meet every condition given, with the chosen columns and always taskUid.",
       "readTaskRows does not follow the column filters and sort of the screen, and changes neither the screen nor the document.",
+      "rowCount is the number of rows that meet the conditions, not the number of rows in the page returned.",
       "A task is Delayed when the task is unfinished and, compared with the status date, is in progress past the planned finish, not started past the planned start, or suspended past the planned resume date. Without a status date no task is Delayed.",
-      "missingTaskUids lists the uids in taskUids that name no task.",
+      "missingTaskUids lists the uids in taskUids that name no task in the document; a task that another condition leaves out is not listed.",
       "`percentComplete` is calculated: actual working time divided by planned working time. The value of a finished task can be below or above 100. For example, 200 means that the task took twice the planned working time. To know whether a task is finished, check the actual finish, not `percentComplete`.",
       "To search by a word, call readSearchRows."
      ]
@@ -652,8 +653,8 @@
      "en": [
       "Runs the chosen checks on the document and returns, for each check, the number of problems and the uids of the tasks with the problem.",
       "validateDocument changes neither the screen nor the document.",
-      "The checks: schemaError (the file does not fit the GRS JSON Schema; always 0 for a document open in the page), actualFinishBeforeActualStart, actualFinishWithoutActualStart, actualInFuture (an actual date after the current time, not after the status date), predecessorFinishesAfterStart (a task not started whose finish-to-start predecessor finishes after the planned start of the task) and finishPassedWithoutActual (the planned finish is before the status date and the task has no actualFinish).",
-      "isChecked false means that GRS could not run the check; problemCount is then null, not 0.",
+      "The checks: schemaError (the file does not fit the GRS JSON Schema; always 0 for a document open in the page), actualFinishBeforeActualStart, actualFinishWithoutActualStart, actualDateAfterNow (an actual date after the current time, not after the status date), plannedStartBeforePredecessorFinish (a task not started whose finish-to-start predecessor finishes after the planned start of the task) and plannedFinishPassedWithoutActualFinish (the planned finish is before the status date and the task has no actualFinish).",
+      "hasRun false means that GRS could not run the check; problemCount is then null, not 0.",
       "For the exact delay analysis call readDelayDiagnosis."
      ]
     },
@@ -2734,7 +2735,7 @@
       "name": "columnKey",
       "type": "string",
       "meaning": {
-       "ja": "列の鍵 —— GRS JSON が列を保存する名（列のフィルターの `column` と同じ値、表 T-331 の `SQ-1` なら `taskName`）、行のチェックの列は `isChecked`（JDG-3285）"
+       "ja": "列の鍵 —— GRS JSON が列を保存する名（列のフィルターの `column` と同じ値、表 T-331 の `SQ-1` なら `taskName`）、行のチェックの列は `hasRun`（JDG-3285）"
       }
      },
      {
@@ -2883,7 +2884,7 @@
       "name": "columnKey",
       "type": "string",
       "meaning": {
-       "ja": "セルが入る列の鍵 —— 列の一覧（`AV-17`）の `columnKey` と同じ値（表 T-347 の `DT-4` なら `taskName`、表 T-371 の `RQ-2` なら `resourceName`、修正案と修正の記録の表は `AV-34`・`AV-35` の欄の名、行のチェックの列は `isChecked`）"
+       "ja": "セルが入る列の鍵 —— 列の一覧（`AV-17`）の `columnKey` と同じ値（表 T-347 の `DT-4` なら `taskName`、表 T-371 の `RQ-2` なら `resourceName`、修正案と修正の記録の表は `AV-34`・`AV-35` の欄の名、行のチェックの列は `hasRun`）"
       }
      },
      {
@@ -3568,7 +3569,7 @@
       }
      },
      {
-      "name": "isChecked",
+      "name": "hasRun",
       "type": "boolean",
       "meaning": {
        "ja": "当てる行に選んだか"
@@ -4532,19 +4533,19 @@
       }
      },
      {
-      "type": "'actualInFuture'",
+      "type": "'actualDateAfterNow'",
       "meaning": {
        "ja": "今より後の実績"
       }
      },
      {
-      "type": "'predecessorFinishesAfterStart'",
+      "type": "'plannedStartBeforePredecessorFinish'",
       "meaning": {
        "ja": "未着手で、先行が自分の始まりより後に終わる"
       }
      },
      {
-      "type": "'finishPassedWithoutActual'",
+      "type": "'plannedFinishPassedWithoutActualFinish'",
       "meaning": {
        "ja": "予定の終わりが基準日より前で、実績の終わりが無い"
       }
@@ -4567,7 +4568,7 @@
       }
      },
      {
-      "name": "isChecked",
+      "name": "hasRun",
       "type": "boolean",
       "meaning": {
        "ja": "点検を走らせたか"
@@ -4581,7 +4582,7 @@
       }
      },
      {
-      "name": "taskUids",
+      "name": "problemTaskUids",
       "type": "readonly number[]",
       "meaning": {
        "ja": "問題のあるタスクの `uid`、小さい順"

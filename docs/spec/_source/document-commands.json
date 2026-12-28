@@ -1623,11 +1623,14 @@
    ],
    "carries": {
     "ja": [
-     "今の予定を前回予定へ写す（写す列と置き換える行は `FR-385` の 表 T-755）"
+     "今の予定を前回予定へ写し、前回予定を上書きする（写す列と置き換える行は `FR-385` の 表 T-755）",
+     "⚠️ 使うのは、プロジェクトが最初の計画か計画の変更を正式に承認したときだけを勧める。",
+     "使う前にファイルを控え、同じバッチで `createChangeLogEntry` を渡して理由を残す"
     ],
     "en": [
      "Copies `uid`, `name`, `start`, `finish` and `milestone` of tasks into `scheduleData.baselineTasks`, the earlier plan that GRS draws as Baseline Outlines.",
-     "GRS copies the plan after applying the earlier commands of the same batch. To keep the plan from before an edit of tasks, put `copyPlanToBaselineTasks` before the commands that edit the tasks. `shiftScheduleByMinutes` and `shiftScheduleToStartDay` also move `baselineTasks`, so a copy does not keep the dates from before a shift.",
+     "`copyPlanToBaselineTasks` overwrites the baseline. Use `copyPlanToBaselineTasks` only when the project officially approves the first plan or a change of the plan, not to follow daily delays. Back up the file before the command. Send `createChangeLogEntry` in the same batch to record the reason.",
+     "GRS copies the plan after applying the earlier commands of the same batch. To make an approved change the new baseline, put `copyPlanToBaselineTasks` after the commands that edit the tasks. To keep the plan from before the edit, put `copyPlanToBaselineTasks` before the commands that edit the tasks. `shiftScheduleByMinutes` and `shiftScheduleToStartDay` also move `baselineTasks`, so a copy does not keep the dates from before a shift.",
      "When `taskUids` is absent, GRS copies every task and replaces all rows of `baselineTasks`. When `taskUids` names tasks, GRS writes only the rows of the named tasks and keeps the other rows.",
      "When `taskUids` is empty or a uid in `taskUids` names no task, GRS refuses the command.",
      "`copyPlanToBaselineTasks` changes no task and leaves `/scheduleCanvasElements/isBaselineOutlineVisible` unchanged. To show the Baseline Outlines, set `/scheduleCanvasElements/isBaselineOutlineVisible` to true with `editDocumentSettings`."
