@@ -545,7 +545,7 @@
     "group": {
      "ja": "読む"
     },
-    "name": "readTaskRows",
+    "name": "readTasks",
     "memberType": "method",
     "purity": "semi-pure-mutable",
     "arguments": [
@@ -559,7 +559,7 @@
      },
      {
       "name": "progressStatuses",
-      "type": "readonly ProgressStatusName[]",
+      "type": "readonly ReadTaskProgressStatus[]",
       "meaning": {
        "ja": "残す状態 —— 空なら絞らない",
        "en": "The progress statuses to keep; an empty list narrows nothing"
@@ -567,7 +567,7 @@
      },
      {
       "name": "overlapsRange",
-      "type": "TaskPlanRange",
+      "type": "ReadTaskPlanRange",
       "meaning": {
        "ja": "予定がこの期間（`start` と `finish`、`AV-51`）に重なるタスクを残す —— 省けば絞らない",
        "en": "Keeps the tasks whose plan overlaps the range from start to finish, two date-times in scheduleData.scheduleDataTimeZone; omitted narrows nothing"
@@ -583,7 +583,7 @@
      },
      {
       "name": "columnKeys",
-      "type": "readonly TaskRowColumnKey[]",
+      "type": "readonly ReadTaskColumnKey[]",
       "meaning": {
        "ja": "返す列 —— 空なら `notes` を除く全部",
        "en": "The columns to return; an empty list returns every column except notes"
@@ -593,29 +593,29 @@
       "name": "offset",
       "type": "number",
       "meaning": {
-       "ja": "最初に返す行の位置（0 から） —— 省けば 0",
-       "en": "The position of the first row to return, from 0; 0 when omitted"
+       "ja": "最初に返すタスクの位置（0 から） —— 省けば 0",
+       "en": "The position of the first task to return, from 0; 0 when omitted"
       }
      },
      {
       "name": "limit",
       "type": "number",
       "meaning": {
-       "ja": "返す行の数 —— 省けば 100、上限 100",
-       "en": "How many rows to return; 100 when omitted, at most 100"
+       "ja": "返すタスクの数 —— 省けば 100、上限 100",
+       "en": "How many tasks to return; 100 when omitted, at most 100"
       }
      }
     ],
-    "returns": "TaskRowsOutcome",
+    "returns": "ReadTasksAnswer",
     "carries": {
      "ja": [
-      "条件の全部に当たるタスクの行を、選んだ列だけで返す（`FR-388` の 表 T-758）。",
+      "条件の全部に当たるタスクを、選んだ列だけで返す（`FR-388` の 表 T-758）。",
       "画面の列のフィルターと並べ替えには従わず、画面も文書も変えない。"
      ],
      "en": [
-      "Returns the rows of the tasks that meet every condition given, with the chosen columns and always taskUid.",
-      "readTaskRows does not follow the column filters and sort of the screen, and changes neither the screen nor the document.",
-      "rowCount is the number of rows that meet the conditions, not the number of rows in the page returned.",
+      "Returns the tasks that meet every condition given, with the chosen columns and always taskUid.",
+      "readTasks does not follow the column filters and sort of the screen, and changes neither the screen nor the document.",
+      "matchingTaskCount is the number of tasks that meet the conditions across all pages.",
       "A task is Delayed when the task is unfinished and, compared with the status date, is in progress past the planned finish, not started past the planned start, or suspended past the planned resume date. GRS refuses isDelayedOnly true when the document has no status date.",
       "missingTaskUids lists the uids in taskUids that name no task in the document; a task that another condition leaves out is not listed.",
       "`percentComplete` is calculated: actual working time divided by planned working time. The value of a finished task can be below or above 100. For example, 200 means that the task took twice the planned working time. To know whether a task is finished, check the actual finish, not `percentComplete`.",
@@ -4235,7 +4235,7 @@
    },
    {
     "id": "AV-45",
-    "name": "TaskRow",
+    "name": "ReadTask",
     "shape": "interface",
     "fields": [
      {
@@ -4303,7 +4303,7 @@
      },
      {
       "name": "progressStatus",
-      "type": "ProgressStatusName",
+      "type": "ReadTaskProgressStatus",
       "meaning": {
        "ja": "進み具合の状態 —— 選ばなかった列は持たない"
       },
@@ -4348,7 +4348,7 @@
    },
    {
     "id": "AV-46",
-    "name": "TaskRowsOutcome",
+    "name": "ReadTasksAnswer",
     "shape": "union",
     "source": {
      "ja": "`AM-39`"
@@ -4367,24 +4367,24 @@
         }
        },
        {
-        "name": "rows",
-        "type": "readonly TaskRow[]",
+        "name": "tasks",
+        "type": "readonly ReadTask[]",
         "meaning": {
-         "ja": "行のうち、`offset` から `limit` まで（`AV-45`）"
+         "ja": "条件に合うタスクのうち、`offset` から最大 `limit` 件（`AV-45`）"
         }
        },
        {
-        "name": "rowCount",
+        "name": "matchingTaskCount",
         "type": "number",
         "meaning": {
-         "ja": "絞った後の行の数"
+         "ja": "条件に合うタスクの全ページの合計数"
         }
        },
        {
         "name": "offset",
         "type": "number",
         "meaning": {
-         "ja": "返した最初の行の位置"
+         "ja": "返した最初のタスクの位置"
         }
        },
        {
@@ -4428,7 +4428,7 @@
    },
    {
     "id": "AV-47",
-    "name": "TaskRowColumnKey",
+    "name": "ReadTaskColumnKey",
     "shape": "union",
     "lead": {
      "ja": "`AM-39` の `columnKeys` が名指せる列の名 —— 次のどれか 1 つ"
@@ -4658,7 +4658,7 @@
    },
    {
     "id": "AV-51",
-    "name": "TaskPlanRange",
+    "name": "ReadTaskPlanRange",
     "shape": "interface",
     "fields": [
      {
@@ -4682,7 +4682,7 @@
    },
    {
     "id": "AV-52",
-    "name": "ProgressStatusName",
+    "name": "ReadTaskProgressStatus",
     "shape": "union",
     "lead": {
      "ja": "`AM-39` の `progressStatuses` が名指せる進捗ステータスの名（表 T-019a）—— 次のどれか 1 つ"

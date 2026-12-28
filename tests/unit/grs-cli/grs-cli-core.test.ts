@@ -46,7 +46,7 @@ const EXPECTED_HEADLESS_TOOLS = [
   'readDocument',
   'readStamp',
   'readSearchRows',
-  'readTaskRows',
+  'readTasks',
   'readTableRows',
   'readDelayDiagnosis',
   'validateDocument',

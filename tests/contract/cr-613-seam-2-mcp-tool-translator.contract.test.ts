@@ -117,7 +117,7 @@ describe('SEAM-2 mcpToolList: the tools are table T-107, row for row (AG-12 (4))
       ['readSchema', ['part', 'defs', 'returnsWholeSchema', 'requestedGrsJsonVersion']],
       ['readDocument', ['includesPassthrough', 'taskUids', 'parts']],
       ['readSearchRows', ['word', 'followsScreenFiltersAndSort', 'offset', 'limit']],
-      ['readTaskRows', ['taskUids', 'progressStatuses', 'overlapsRange', 'isDelayedOnly', 'columnKeys', 'offset', 'limit']],
+      ['readTasks', ['taskUids', 'progressStatuses', 'overlapsRange', 'isDelayedOnly', 'columnKeys', 'offset', 'limit']],
       ['validateDocument', ['checkKinds']],
       ['readTableRows', ['table', 'word', 'followsScreenFiltersAndSort', 'offset', 'limit']],
       ['readDelayDiagnosis', ['parts', 'limit']],

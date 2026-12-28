@@ -83,14 +83,14 @@ const EXPECTED_TYPES = [
   ['AV-42', 'DocumentPartName'],
   ['AV-43', 'DelayDiagnosisPartName'],
   // Spec: AM-39, AM-40
-  ['AV-45', 'TaskRow'],
-  ['AV-46', 'TaskRowsOutcome'],
-  ['AV-47', 'TaskRowColumnKey'],
+  ['AV-45', 'ReadTask'],
+  ['AV-46', 'ReadTasksAnswer'],
+  ['AV-47', 'ReadTaskColumnKey'],
   ['AV-48', 'CheckKind'],
   ['AV-49', 'DocumentCheck'],
   ['AV-50', 'ValidationOutcome'],
-  ['AV-51', 'TaskPlanRange'],
-  ['AV-52', 'ProgressStatusName'],
+  ['AV-51', 'ReadTaskPlanRange'],
+  ['AV-52', 'ReadTaskProgressStatus'],
 ] as const
 
 // Spec: T-400
@@ -249,7 +249,7 @@ const EXPECTED_FIELDS: Readonly<Record<string, readonly (readonly string[])[]>> 
   'AV-43': [],
   // Spec: AM-39, AM-40
   'AV-45': [['taskUid', 'taskName', 'resourceNames', 'start', 'finish', 'percentComplete', 'actualStart', 'actualFinish', 'progressStatus', 'milestone', 'taskGroupPath', 'taskGroupId', 'notes']],
-  'AV-46': [['isAccepted', 'rows', 'rowCount', 'offset', 'nextOffset', 'missingTaskUids'], ['isAccepted', 'refusal']],
+  'AV-46': [['isAccepted', 'tasks', 'matchingTaskCount', 'offset', 'nextOffset', 'missingTaskUids'], ['isAccepted', 'refusal']],
   'AV-47': [],
   'AV-48': [],
   'AV-49': [['checkKind', 'hasRun', 'problemCount', 'problemTaskUids']],

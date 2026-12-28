@@ -1,4 +1,4 @@
-// File: AgentApiEndpoint: the task rows and the document checks the Agent API answers (AM-39, AM-40).
+// File: AgentApiEndpoint: Builds the task reading and document check answers.
 // @unit      UF-318  (docs/spec/05-07-design.md, table T-075)
 // @component AgentApiEndpoint, layer Adapter (table T-062)
 // @purity    pure
@@ -22,22 +22,30 @@ import {
 } from '../../entity/document-model/schedule/schedule'
 import { validateImportedDocument } from '../../use-case/validate-imported-document/validate-imported-document'
 import { pageBoundsOf } from './agent-api-answers'
-import type { CheckKind, DocumentCheck, ProgressStatusName, TaskPlanRange, TaskRow, TaskRowColumnKey, TaskRowsOutcome } from './agent-api-members'
+import type {
+  CheckKind,
+  DocumentCheck,
+  ReadTask,
+  ReadTaskColumnKey,
+  ReadTaskPlanRange,
+  ReadTaskProgressStatus,
+  ReadTasksAnswer,
+} from './agent-api-members'
 import { searchAnswerOf, type TaskSearchRow } from './search-answer'
 
-export interface TaskRowConditions {
+export interface ReadTasksConditions {
   readonly taskUids?: readonly number[] | undefined
-  readonly progressStatuses?: readonly ProgressStatusName[] | undefined
-  readonly overlapsRange?: TaskPlanRange | undefined
+  readonly progressStatuses?: readonly ReadTaskProgressStatus[] | undefined
+  readonly overlapsRange?: ReadTaskPlanRange | undefined
   readonly isDelayedOnly?: boolean | undefined
-  readonly columnKeys?: readonly TaskRowColumnKey[] | undefined
+  readonly columnKeys?: readonly ReadTaskColumnKey[] | undefined
 }
 
-type CheckedConditions =
+type CheckedReadTasksConditions =
   | { readonly ok: true }
   | { readonly ok: false; readonly jsonPointer: string; readonly what: string }
 
-const COLUMN_KEYS: Readonly<Record<TaskRowColumnKey, true>> = {
+const COLUMN_KEYS: Readonly<Record<ReadTaskColumnKey, true>> = {
   taskName: true,
   resourceNames: true,
   start: true,
@@ -52,7 +60,7 @@ const COLUMN_KEYS: Readonly<Record<TaskRowColumnKey, true>> = {
   notes: true,
 }
 
-const PROGRESS_STATUSES: Readonly<Record<ProgressStatusName, true>> = {
+const PROGRESS_STATUSES: Readonly<Record<ReadTaskProgressStatus, true>> = {
   notStarted: true,
   inProgress: true,
   finished: true,
@@ -60,7 +68,7 @@ const PROGRESS_STATUSES: Readonly<Record<ProgressStatusName, true>> = {
   suspendedWithResumeDate: true,
 }
 
-const ALL_COLUMNS = Object.keys(COLUMN_KEYS) as readonly TaskRowColumnKey[]
+const ALL_COLUMNS = Object.keys(COLUMN_KEYS) as readonly ReadTaskColumnKey[]
 
 // Spec: AM-39
 const DEFAULT_COLUMNS = ALL_COLUMNS.filter((key) => key !== 'notes')
@@ -85,7 +93,7 @@ function isNameOf(table: Readonly<Record<string, true>>): (one: unknown) => bool
 function rangeWhat(range: unknown): string | null {
   if (range === undefined) return null
   if (typeof range !== 'object' || range === null) return 'is not an object with start and finish'
-  const { start, finish } = range as Partial<Record<keyof TaskPlanRange, unknown>>
+  const { start, finish } = range as Partial<Record<keyof ReadTaskPlanRange, unknown>>
   const from = typeof start === 'string' ? instantOf(start) : null
   const to = typeof finish === 'string' ? instantOf(finish) : null
   if (from === null || to === null) return 'needs start and finish as date-times'
@@ -101,8 +109,8 @@ function delayWhat(document: Document, isDelayedOnly: unknown): string | null {
 
 // Spec: IMPS-2158, IMPS-2159, IMPS-2160
 /** @purity pure */
-export function checkedConditionsOf(document: Document, conditions: TaskRowConditions): CheckedConditions {
-  const faults: readonly (readonly [keyof TaskRowConditions, string | null])[] = [
+export function checkedConditionsOf(document: Document, conditions: ReadTasksConditions): CheckedReadTasksConditions {
+  const faults: readonly (readonly [keyof ReadTasksConditions, string | null])[] = [
     ['taskUids', listWhat(conditions.taskUids, Number.isInteger)],
     ['progressStatuses', listWhat(conditions.progressStatuses, isNameOf(PROGRESS_STATUSES))],
     ['overlapsRange', rangeWhat(conditions.overlapsRange)],
@@ -117,7 +125,7 @@ export function checkedConditionsOf(document: Document, conditions: TaskRowCondi
 
 // Spec: IMPS-2158
 /** @purity pure */
-function isInRange(row: TaskSearchRow, range: TaskPlanRange): boolean {
+function isInRange(row: TaskSearchRow, range: ReadTaskPlanRange): boolean {
   const [from, to] = [instantOf(range.start), instantOf(range.finish)]
   const [start, finish] = [instantOf(row.start), instantOf(row.finish)]
   if (from === null || to === null || start === null || finish === null) return false
@@ -125,21 +133,21 @@ function isInRange(row: TaskSearchRow, range: TaskPlanRange): boolean {
 }
 
 /** @purity pure */
-function taskRowOf(row: TaskSearchRow, task: Task | undefined, keys: readonly TaskRowColumnKey[]): TaskRow {
-  const cells: Readonly<Record<TaskRowColumnKey, unknown>> = { ...row, notes: task?.notes ?? null }
+function selectedTaskFieldsOf(row: TaskSearchRow, task: Task | undefined, keys: readonly ReadTaskColumnKey[]): ReadTask {
+  const cells: Readonly<Record<ReadTaskColumnKey, unknown>> = { ...row, notes: task?.notes ?? null }
   return { taskUid: row.taskUid, ...Object.fromEntries(keys.map((key) => [key, cells[key]])) }
 }
 
 // Spec: FR-388, IMPS-2157, IMPS-2159, IMPS-2160, IMPS-2161, IMPS-2162, IMPS-2176
 /** @purity pure */
-export function taskRowsPageOf(document: Document, conditions: TaskRowConditions, offset: unknown, limit: unknown): TaskRowsOutcome {
+export function matchingTasksPageOf(document: Document, conditions: ReadTasksConditions, offset: unknown, limit: unknown): ReadTasksAnswer {
   const { scheduleData } = document
   const { taskUids = NO_ROWS, progressStatuses = NO_ROWS, overlapsRange, columnKeys = NO_ROWS } = conditions
   const taskByUid = new Map((scheduleData.tasks ?? NO_ROWS).map((task) => [task.uid, task] as const))
   const namedUids = new Set(taskUids)
   const keptStatuses: ReadonlySet<string> = new Set(progressStatuses)
   const statusDay = finishSideDayOf(scheduleData.project?.statusDate ?? null)
-  const kept = searchAnswerOf(searchRowsOf(scheduleData, '')).taskRows.filter(/** @purity pure */ (row) => {
+  const matchingRows = searchAnswerOf(searchRowsOf(scheduleData, '')).taskRows.filter(/** @purity pure */ (row) => {
     const task = taskByUid.get(row.taskUid)
     return (namedUids.size === 0 || namedUids.has(row.taskUid))
       && (keptStatuses.size === 0 || keptStatuses.has(row.progressStatus))
@@ -150,10 +158,10 @@ export function taskRowsPageOf(document: Document, conditions: TaskRowConditions
   const keys = columnKeys.length === 0 ? DEFAULT_COLUMNS : columnKeys
   return {
     isAccepted: true,
-    rows: kept.slice(start, end).map((row) => taskRowOf(row, taskByUid.get(row.taskUid), keys)),
-    rowCount: kept.length,
+    tasks: matchingRows.slice(start, end).map((row) => selectedTaskFieldsOf(row, taskByUid.get(row.taskUid), keys)),
+    matchingTaskCount: matchingRows.length,
     offset: start,
-    nextOffset: end < kept.length ? end : null,
+    nextOffset: end < matchingRows.length ? end : null,
     missingTaskUids: [...namedUids].filter((uid) => !taskByUid.has(uid)),
   }
 }

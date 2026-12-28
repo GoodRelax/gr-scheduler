@@ -53,7 +53,7 @@ export const HEADLESS_TOOLS = [
   'readDocument',
   'readStamp',
   'readSearchRows',
-  'readTaskRows',
+  'readTasks',
   'readTableRows',
   'readDelayDiagnosis',
   'validateDocument',
@@ -183,7 +183,7 @@ const EXPORT_FORMAT_ROWS: Readonly<Record<string, string>> = { exportJson: 'IO-2
 // Why: the Relay description has no command line, so the CLI adds its own example under it.
 const TOOL_EXAMPLES: Readonly<Record<string, readonly string[]>> = {
   readDocument: ['plan.json --taskUids 710 --parts tasks'],
-  readTaskRows: [
+  readTasks: [
     'plan.json --taskUids 710,711 --columnKeys taskName,notes',
     'plan.json --progressStatuses notStarted,inProgress --isDelayedOnly --columnKeys taskName,finish',
   ],

@@ -13,9 +13,9 @@ import type {
   DocumentPartName,
   ExportOutcome,
   ImportSource,
-  ProgressStatusName,
-  TaskPlanRange,
-  TaskRowColumnKey,
+  ReadTaskColumnKey,
+  ReadTaskPlanRange,
+  ReadTaskProgressStatus,
   WriteRequest,
 } from './agent-api-members'
 
@@ -31,7 +31,7 @@ export interface RelayedParams {
   readStamp: {}
   readSelection: {}
   readSearchRows: { word: string; followsScreenFiltersAndSort: boolean; offset: number; limit: number }
-  readTaskRows: { taskUids: readonly number[]; progressStatuses: readonly ProgressStatusName[]; overlapsRange: TaskPlanRange; isDelayedOnly: boolean; columnKeys: readonly TaskRowColumnKey[]; offset: number; limit: number }
+  readTasks: { taskUids: readonly number[]; progressStatuses: readonly ReadTaskProgressStatus[]; overlapsRange: ReadTaskPlanRange; isDelayedOnly: boolean; columnKeys: readonly ReadTaskColumnKey[]; offset: number; limit: number }
   validateDocument: { checkKinds: readonly CheckKind[] }
   readTableRows: { table: 'delayDiagnosisReport' | 'resourceList' | 'fixProposals' | 'fixLog'; word: string; followsScreenFiltersAndSort: boolean; offset: number; limit: number }
   readDrawnTasks: {}
@@ -67,7 +67,7 @@ export interface RelayedParams {
 const MEMBER_PARAMETERS = {
   readDocument: ['includesPassthrough', 'taskUids', 'parts'],
   readSearchRows: ['word', 'followsScreenFiltersAndSort', 'offset', 'limit'],
-  readTaskRows: ['taskUids', 'progressStatuses', 'overlapsRange', 'isDelayedOnly', 'columnKeys', 'offset', 'limit'],
+  readTasks: ['taskUids', 'progressStatuses', 'overlapsRange', 'isDelayedOnly', 'columnKeys', 'offset', 'limit'],
   validateDocument: ['checkKinds'],
   readTableRows: ['table', 'word', 'followsScreenFiltersAndSort', 'offset', 'limit'],
   readDelayDiagnosis: ['parts', 'limit'],

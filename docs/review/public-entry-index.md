@@ -1104,17 +1104,17 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ImportOutcome` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#ImportOutcome` | -- | type ImportOutcome = \| |
 | `PageConnection` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#PageConnection` | -- | interface PageConnection |
 | `PageOpeningOutcome` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#PageOpeningOutcome` | -- | type PageOpeningOutcome = \| |
-| `ProgressStatusName` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#ProgressStatusName` | -- | type ProgressStatusName = \| 'notStarted' \| 'inProgress' \| 'finished' \| 'suspendedWithoutResumeDate' \| 'suspendedWithResumeDate' // Spec: T-107 export interfa... |
+| `ReadTask` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#ReadTask` | -- | interface ReadTask |
+| `ReadTaskColumnKey` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#ReadTaskColumnKey` | -- | type ReadTaskColumnKey = \| 'taskName' \| 'resourceNames' \| 'start' \| 'finish' \| 'percentComplete' \| 'actualStart' \| 'actualFinish' \| 'progressStatus' \| 'miles... |
+| `ReadTaskPlanRange` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#ReadTaskPlanRange` | -- | interface ReadTaskPlanRange |
+| `ReadTaskProgressStatus` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#ReadTaskProgressStatus` | -- | type ReadTaskProgressStatus = \| 'notStarted' \| 'inProgress' \| 'finished' \| 'suspendedWithoutResumeDate' \| 'suspendedWithResumeDate' // Spec: T-107 export int... |
+| `ReadTasksAnswer` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#ReadTasksAnswer` | -- | type ReadTasksAnswer = \| |
 | `SavedFile` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#SavedFile` | -- | interface SavedFile |
 | `SearchWindowPage` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#SearchWindowPage` | -- | interface SearchWindowPage |
 | `TableCell` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#TableCell` | -- | interface TableCell |
 | `TableColumn` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#TableColumn` | -- | interface TableColumn |
 | `TableRow` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#TableRow` | -- | interface TableRow |
 | `TableRowsOutcome` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#TableRowsOutcome` | -- | type TableRowsOutcome = \| |
-| `TaskPlanRange` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#TaskPlanRange` | -- | interface TaskPlanRange |
-| `TaskRow` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#TaskRow` | -- | interface TaskRow |
-| `TaskRowColumnKey` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#TaskRowColumnKey` | -- | type TaskRowColumnKey = \| 'taskName' \| 'resourceNames' \| 'start' \| 'finish' \| 'percentComplete' \| 'actualStart' \| 'actualFinish' \| 'progressStatus' \| 'milest... |
-| `TaskRowsOutcome` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#TaskRowsOutcome` | -- | type TaskRowsOutcome = \| |
 | `ValidationOutcome` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#ValidationOutcome` | -- | type ValidationOutcome = \| { readonly isAccepted: true; readonly checks: readonly DocumentCheck[] } \| { readonly isAccepted: false; readonly refusal: Refusal... |
 | `ExpandedBatch` | file only | type | `src/adapter/agent-api-endpoint/planned-batch.ts#ExpandedBatch` | -- | type ExpandedBatch = { readonly ok: true; readonly batch: PlannedBatch } \| { readonly ok: false; readonly undrawnIndex: number } |
 | `PageExpansions` | file only | interface | `src/adapter/agent-api-endpoint/planned-batch.ts#PageExpansions` | -- | interface PageExpansions |
@@ -1130,12 +1130,12 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `SelectedItem` | file only | type | `src/adapter/agent-api-endpoint/selection-answer.ts#SelectedItem` | -- | type SelectedItem = \| { readonly type: 'task'; readonly taskUid: number } \| { readonly type: 'dependency'; readonly successorUid: number; readonly index: num... |
 | `Selection` | file only | interface | `src/adapter/agent-api-endpoint/selection-answer.ts#Selection` | -- | interface Selection |
 | `selectionAnswerOf` | file only | function | `src/adapter/agent-api-endpoint/selection-answer.ts#selectionAnswerOf` | -- | function selectionAnswerOf(held: HeldSelection): Selection |
-| `checkedConditionsOf` | file only | function | `src/adapter/agent-api-endpoint/task-rows-answer.ts#checkedConditionsOf` | -- | function checkedConditionsOf(document: Document, conditions: TaskRowConditions): CheckedConditions |
+| `checkedConditionsOf` | file only | function | `src/adapter/agent-api-endpoint/task-rows-answer.ts#checkedConditionsOf` | -- | function checkedConditionsOf(document: Document, conditions: ReadTasksConditions): CheckedReadTasksConditions |
 | `checkKindsWhat` | file only | function | `src/adapter/agent-api-endpoint/task-rows-answer.ts#checkKindsWhat` | -- | function checkKindsWhat(checkKinds: unknown): string \| null |
 | `checksOfUnreadFile` | file only | function | `src/adapter/agent-api-endpoint/task-rows-answer.ts#checksOfUnreadFile` | -- | function checksOfUnreadFile(faultCount: number, checkKinds: readonly CheckKind[] \| undefined): readonly DocumentCheck[] |
 | `documentChecksOf` | file only | function | `src/adapter/agent-api-endpoint/task-rows-answer.ts#documentChecksOf` | -- | function documentChecksOf(document: Document, checkKinds: readonly CheckKind[] \| undefined, readAt: string): readonly DocumentCheck[] |
-| `TaskRowConditions` | file only | interface | `src/adapter/agent-api-endpoint/task-rows-answer.ts#TaskRowConditions` | -- | interface TaskRowConditions |
-| `taskRowsPageOf` | file only | function | `src/adapter/agent-api-endpoint/task-rows-answer.ts#taskRowsPageOf` | -- | function taskRowsPageOf(document: Document, conditions: TaskRowConditions, offset: unknown, limit: unknown): TaskRowsOutcome |
+| `matchingTasksPageOf` | file only | function | `src/adapter/agent-api-endpoint/task-rows-answer.ts#matchingTasksPageOf` | -- | function matchingTasksPageOf(document: Document, conditions: ReadTasksConditions, offset: unknown, limit: unknown): ReadTasksAnswer |
+| `ReadTasksConditions` | file only | interface | `src/adapter/agent-api-endpoint/task-rows-answer.ts#ReadTasksConditions` | -- | interface ReadTasksConditions |
 
 ## InputCommandTranslator (PI-18, `src/adapter/input-command-translator/input-command-translator.ts`)
 
@@ -3363,6 +3363,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `localIsoTimeOf` | entry | function | `src/framework/mcp-relay-server/mcp-relay-server.ts#localIsoTimeOf` | -- | function localIsoTimeOf(time: Date): string |
 | `McpRelay` | entry | interface | `src/framework/mcp-relay-server/mcp-relay-server.ts#McpRelay` | -- | interface McpRelay |
 | `McpRelayOptions` | entry | interface | `src/framework/mcp-relay-server/mcp-relay-server.ts#McpRelayOptions` | -- | interface McpRelayOptions extends DefaultBrowserOptions |
+| `saveNameProblemOf` | entry | function | `src/framework/mcp-relay-server/mcp-relay-server.ts#saveNameProblemOf` | -- | function saveNameProblemOf(fileName: unknown, extension: string): string \| null |
 | `startMcpRelay` | entry | function | `src/framework/mcp-relay-server/mcp-relay-server.ts#startMcpRelay` | PI-41 | `non-pure`。 |
 | `BrowserTool` | file only | interface | `src/framework/mcp-relay-server/default-browser.ts#BrowserTool` | -- | interface BrowserTool |
 | `browserToolOf` | file only | function | `src/framework/mcp-relay-server/default-browser.ts#browserToolOf` | -- | function browserToolOf(platform: NodeJS.Platform, pageUrl: string, systemRoot: string \| undefined): BrowserTool \| null |
@@ -3562,4 +3563,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1543 name(s) leave through a public entry (994 of them published by table T-064), 1694 more are exported by a file and not by its entry.
+Totals: 1544 name(s) leave through a public entry (994 of them published by table T-064), 1694 more are exported by a file and not by its entry.

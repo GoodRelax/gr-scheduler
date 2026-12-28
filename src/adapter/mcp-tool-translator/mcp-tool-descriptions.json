@@ -167,8 +167,8 @@
    }
   },
   {
-   "name": "readTaskRows",
-   "description": "Returns the rows of the tasks that meet every condition given, with the chosen columns and always taskUid.\nreadTaskRows does not follow the column filters and sort of the screen, and changes neither the screen nor the document.\nrowCount is the number of rows that meet the conditions, not the number of rows in the page returned.\nA task is Delayed when the task is unfinished and, compared with the status date, is in progress past the planned finish, not started past the planned start, or suspended past the planned resume date. GRS refuses isDelayedOnly true when the document has no status date.\nmissingTaskUids lists the uids in taskUids that name no task in the document; a task that another condition leaves out is not listed.\n`percentComplete` is calculated: actual working time divided by planned working time. The value of a finished task can be below or above 100. For example, 200 means that the task took twice the planned working time. To know whether a task is finished, check the actual finish, not `percentComplete`.\nTo search by a word, call readSearchRows.",
+   "name": "readTasks",
+   "description": "Returns the tasks that meet every condition given, with the chosen columns and always taskUid.\nreadTasks does not follow the column filters and sort of the screen, and changes neither the screen nor the document.\nmatchingTaskCount is the number of tasks that meet the conditions across all pages.\nA task is Delayed when the task is unfinished and, compared with the status date, is in progress past the planned finish, not started past the planned start, or suspended past the planned resume date. GRS refuses isDelayedOnly true when the document has no status date.\nmissingTaskUids lists the uids in taskUids that name no task in the document; a task that another condition leaves out is not listed.\n`percentComplete` is calculated: actual working time divided by planned working time. The value of a finished task can be below or above 100. For example, 200 means that the task took twice the planned working time. To know whether a task is finished, check the actual finish, not `percentComplete`.\nTo search by a word, call readSearchRows.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -236,11 +236,11 @@
      },
      "offset": {
       "type": "number",
-      "description": "The position of the first row to return, from 0; 0 when omitted"
+      "description": "The position of the first task to return, from 0; 0 when omitted"
      },
      "limit": {
       "type": "number",
-      "description": "How many rows to return; 100 when omitted, at most 100"
+      "description": "How many tasks to return; 100 when omitted, at most 100"
      }
     }
    }

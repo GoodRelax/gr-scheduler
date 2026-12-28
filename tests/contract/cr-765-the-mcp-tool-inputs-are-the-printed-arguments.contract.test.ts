@@ -19,7 +19,7 @@ const settled = (text: string): string => text.replace(/\s+/g, ' ')
 const DESIGN = settled(readRepoFile(join(SPEC, '_assets', 'design-mcp-relay.md'), 'utf8'))
 
 const RULE_OF_TYPES =
-  "入力の型は TS の型から導く —— `string` は文字列、`number` は数、`boolean` は真偽、数の並びは数の並び、文字列の並びは文字列の並び（CR-802）、文字列の値の並び（`'a' | 'b'`）は文字列の `enum`、文字列の値の並びに付けた 表 T-400 の名の並び（`readonly DocumentPartName[]`・`readonly DelayDiagnosisPartName[]`）は文字列の `enum` の並び（`readDocument`・`readDelayDiagnosis` の `parts`。取次は列挙に無い名を `malformedRequest` で断る、`AG-15`、CR-919）、欄がどれも文字列・数・真偽である 表 T-400 の型（`readTaskRows` の `overlapsRange` の `TaskPlanRange`）は、欄の名を `properties` と `required` に並べたオブジェクト（CR-946）、ほかの名の付いた型はオブジェクト（ただし文字列の値の並びに付けた名 `TableWindowName` は、`editTableWindow` の `tableWindow` の値を並べた文字列の `enum`）。"
+  "入力の型は TS の型から導く —— `string` は文字列、`number` は数、`boolean` は真偽、数の並びは数の並び、文字列の並びは文字列の並び（CR-802）、文字列の値の並び（`'a' | 'b'`）は文字列の `enum`、文字列の値の並びに付けた 表 T-400 の名の並び（`readonly DocumentPartName[]`・`readonly DelayDiagnosisPartName[]`）は文字列の `enum` の並び（`readDocument`・`readDelayDiagnosis` の `parts`。取次は列挙に無い名を `malformedRequest` で断る、`AG-15`、CR-919）、欄がどれも文字列・数・真偽である 表 T-400 の型（`readTasks` の `overlapsRange` の `ReadTaskPlanRange`）は、欄の名を `properties` と `required` に並べたオブジェクト（CR-946）、ほかの名の付いた型はオブジェクト（ただし文字列の値の並びに付けた名 `TableWindowName` は、`editTableWindow` の `tableWindow` の値を並べた文字列の `enum`）。"
 const RULE_OF_MEANINGS = '鍵ごとの説明は引数の欄の意味である。'
 const RULE_KEYS_ARE_ARGUMENT_NAMES = '1 つのオブジェクトとし、鍵はそのメンバの引数の名とする'
 const RULE_NOT_BY_HAND =
@@ -92,7 +92,7 @@ const schemaOf = (member: PrintedMember, argument: PrintedArgument): Schema => {
   const listedValues = listed === undefined ? undefined : unionValuesOf(listed)
   if (listedValues !== undefined) return { type: 'array', items: { type: 'string', enum: [...listedValues] }, description }
   // Why: a type whose fields are all primitives prints its fields, so an AI sends start and finish (AV-51).
-  if (argument.typeText === 'TaskPlanRange') {
+  if (argument.typeText === 'ReadTaskPlanRange') {
     return { type: 'object', properties: { start: { type: 'string' }, finish: { type: 'string' } }, required: ['start', 'finish'], description }
   }
   return { type: 'object', description }

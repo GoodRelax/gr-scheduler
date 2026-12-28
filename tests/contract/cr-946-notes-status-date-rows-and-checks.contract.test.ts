@@ -1,4 +1,4 @@
-// File: cr-946-notes-status-date-rows-and-checks.contract.test: CR-946: SCN-250 to SCN-257, editTaskNotes, setStatusDateToNow, readTaskRows and validateDocument through the Agent API of a page.
+// File: cr-946-notes-status-date-rows-and-checks.contract.test: CR-946: SCN-250 to SCN-257, editTaskNotes, setStatusDateToNow, readTasks and validateDocument through the Agent API of a page.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -73,12 +73,12 @@ async function pageOf(document: Document) {
   }
 }
 
-const rowsOf = (page: Awaited<ReturnType<typeof pageOf>>, conditions: Loose = {}, offset?: number, limit?: number): Loose =>
-  page.api.readTaskRows(...([
+const readTasksAnswerOf = (page: Awaited<ReturnType<typeof pageOf>>, conditions: Loose = {}, offset?: number, limit?: number): Loose =>
+  page.api.readTasks(...([
     conditions['taskUids'], conditions['progressStatuses'], conditions['overlapsRange'], conditions['isDelayedOnly'], conditions['columnKeys'], offset, limit,
-  ] as unknown as Parameters<typeof page.api.readTaskRows>)) as unknown as Loose
+  ] as unknown as Parameters<typeof page.api.readTasks>)) as unknown as Loose
 
-const uidsOf = (answer: Loose) => (answer['rows'] as readonly Loose[]).map((row) => row['taskUid'])
+const taskUidsOf = (answer: Loose) => (answer['tasks'] as readonly Loose[]).map((task) => task['taskUid'])
 
 const checksOf = (page: Awaited<ReturnType<typeof pageOf>>, checkKinds?: readonly string[]) =>
   (page.api.validateDocument(checkKinds as never) as unknown as { checks: readonly Loose[] }).checks
@@ -178,38 +178,38 @@ describe('setStatusDateToNow writes the time of the write (FR-387)', () => {
 })
 
 // Spec: AM-39, AV-45, AV-46, IMPS-2157, IMPS-2158, IMPS-2159, IMPS-2160, IMPS-2161, IMPS-2162, IMPS-2176
-describe('readTaskRows returns the rows that meet every condition (FR-388)', () => {
+describe('readTasks returns the tasks that meet every condition (FR-388)', () => {
   it('SCN-254 returns the chosen columns and names the uid of no task', async () => {
     const page = await pageOf(twoTasks({ test: { notes: 'Held' } }))
     const stamp = JSON.stringify(page.api.readStamp())
-    const answer = rowsOf(page, { taskUids: [TEST, GONE], columnKeys: ['notes'] })
-    expect(answer).toMatchObject({ isAccepted: true, rows: [{ taskUid: TEST, notes: 'Held' }], rowCount: 1, nextOffset: null, missingTaskUids: [GONE] })
-    expect(Object.keys((answer['rows'] as readonly Loose[])[0] ?? {})).toEqual(['taskUid', 'notes'])
+    const answer = readTasksAnswerOf(page, { taskUids: [TEST, GONE], columnKeys: ['notes'] })
+    expect(answer).toMatchObject({ isAccepted: true, tasks: [{ taskUid: TEST, notes: 'Held' }], matchingTaskCount: 1, nextOffset: null, missingTaskUids: [GONE] })
+    expect(Object.keys((answer['tasks'] as readonly Loose[])[0] ?? {})).toEqual(['taskUid', 'notes'])
     expect(JSON.stringify(page.api.readStamp())).toBe(stamp)
   })
 
   it('returns every task without a condition, and leaves the notes out unless they are named', async () => {
     const page = await pageOf(twoTasks({ test: { notes: 'Held' } }))
-    const answer = rowsOf(page)
-    expect(uidsOf(answer)).toEqual([BASIC, TEST])
-    expect((answer['rows'] as readonly Loose[])[1]).not.toHaveProperty('notes')
-    expect((answer['rows'] as readonly Loose[])[1]).toMatchObject({ taskName: 'Integration test', ...TEST_PLAN, progressStatus: 'notStarted' })
+    const answer = readTasksAnswerOf(page)
+    expect(taskUidsOf(answer)).toEqual([BASIC, TEST])
+    expect((answer['tasks'] as readonly Loose[])[1]).not.toHaveProperty('notes')
+    expect((answer['tasks'] as readonly Loose[])[1]).toMatchObject({ taskName: 'Integration test', ...TEST_PLAN, progressStatus: 'notStarted' })
   })
 
-  it('counts every row that meets the conditions, not the rows of the page', async () => {
+  it('counts every matching task across all pages', async () => {
     const page = await pageOf(twoTasks())
-    expect(rowsOf(page, {}, 0, 1)).toMatchObject({ rowCount: 2, offset: 0, nextOffset: 1 })
-    expect(rowsOf(page, {}, 1, 1)).toMatchObject({ rowCount: 2, offset: 1, nextOffset: null })
+    expect(readTasksAnswerOf(page, {}, 0, 1)).toMatchObject({ matchingTaskCount: 2, offset: 0, nextOffset: 1 })
+    expect(readTasksAnswerOf(page, {}, 1, 1)).toMatchObject({ matchingTaskCount: 2, offset: 1, nextOffset: null })
   })
 
   it('SCN-255 keeps a task that is past its planned start and not started', async () => {
     const page = await pageOf(twoTasks({ statusDate: '2027-01-06T17:00:00' }))
-    expect(uidsOf(rowsOf(page, { isDelayedOnly: true }))).toEqual([BASIC])
+    expect(taskUidsOf(readTasksAnswerOf(page, { isDelayedOnly: true }))).toEqual([BASIC])
   })
 
-  it('refuses isDelayedOnly without a status date, and never answers it with no row', async () => {
+  it('refuses isDelayedOnly without a status date', async () => {
     const page = await pageOf(twoTasks({ statusDate: null }))
-    expect(rowsOf(page, { isDelayedOnly: true })).toMatchObject({ isAccepted: false, refusal: { reason: 'malformedRequest', jsonPointer: '/isDelayedOnly' } })
+    expect(readTasksAnswerOf(page, { isDelayedOnly: true })).toMatchObject({ isAccepted: false, refusal: { reason: 'malformedRequest', jsonPointer: '/isDelayedOnly' } })
   })
 
   it.each([
@@ -221,12 +221,12 @@ describe('readTaskRows returns the rows that meet every condition (FR-388)', () 
     const { taskShape: _shape, ...style } = grs.style as unknown as Loose
     const milestone = { ...held, milestone: true, start: moment, finish: moment, grs: { ...grs, style: { ...style, milestoneShape: 'diamond' } } } as unknown as TaskPatch
     const page = await pageOf(twoTasks({ test: milestone }))
-    expect(uidsOf(rowsOf(page, { overlapsRange: { start, finish } }))).toEqual(expected)
+    expect(taskUidsOf(readTasksAnswerOf(page, { overlapsRange: { start, finish } }))).toEqual(expected)
   })
 
-  it('answers no row past the last one', async () => {
+  it('returns an empty task page past the last match', async () => {
     const page = await pageOf(twoTasks())
-    expect(rowsOf(page, {}, 5, 1)).toMatchObject({ rows: [], rowCount: 2, nextOffset: null })
+    expect(readTasksAnswerOf(page, {}, 5, 1)).toMatchObject({ tasks: [], matchingTaskCount: 2, nextOffset: null })
   })
 
   it.each([
@@ -236,13 +236,13 @@ describe('readTaskRows returns the rows that meet every condition (FR-388)', () 
     ['a range inside a task keeps the task', { start: '2027-01-05T00:00:00', finish: '2027-01-06T00:00:00' }, [BASIC]],
   ])('%s', async (_name, overlapsRange, expected) => {
     const page = await pageOf(twoTasks())
-    expect(uidsOf(rowsOf(page, { overlapsRange }))).toEqual(expected)
+    expect(taskUidsOf(readTasksAnswerOf(page, { overlapsRange }))).toEqual(expected)
   })
 
   it('joins the conditions with and, and the values of one condition with or', async () => {
     const page = await pageOf(twoTasks({ basic: { actualStart: '2027-01-04T08:00:00' } }))
-    expect(uidsOf(rowsOf(page, { progressStatuses: ['inProgress', 'notStarted'] }))).toEqual([BASIC, TEST])
-    expect(uidsOf(rowsOf(page, { progressStatuses: ['inProgress'], taskUids: [TEST] }))).toEqual([])
+    expect(taskUidsOf(readTasksAnswerOf(page, { progressStatuses: ['inProgress', 'notStarted'] }))).toEqual([BASIC, TEST])
+    expect(taskUidsOf(readTasksAnswerOf(page, { progressStatuses: ['inProgress'], taskUids: [TEST] }))).toEqual([])
   })
 
   it.each([
@@ -253,7 +253,7 @@ describe('readTaskRows returns the rows that meet every condition (FR-388)', () 
     ['uids that are no list', { taskUids: TEST }, '/taskUids'],
   ])('refuses %s as malformed', async (_name, conditions, jsonPointer) => {
     const page = await pageOf(twoTasks())
-    expect(rowsOf(page, conditions)).toMatchObject({ isAccepted: false, refusal: { reason: 'malformedRequest', jsonPointer } })
+    expect(readTasksAnswerOf(page, conditions)).toMatchObject({ isAccepted: false, refusal: { reason: 'malformedRequest', jsonPointer } })
   })
 })
 

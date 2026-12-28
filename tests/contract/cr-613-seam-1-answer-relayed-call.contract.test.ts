@@ -43,7 +43,7 @@ const A_STAMP = 'stamp-41'
 const PARAMS_OF: Readonly<Record<string, Record<string, unknown>>> = {
   readDocument: { includesPassthrough: true, taskUids: [17], parts: ['tasks'] },
   readSearchRows: { word: 'kick-off', followsScreenFiltersAndSort: true, offset: 0, limit: 100 },
-  readTaskRows: { taskUids: [], progressStatuses: [], overlapsRange: { start: '2027-01-04T08:00:00', finish: '2027-01-05T08:00:00' }, isDelayedOnly: false, columnKeys: [], offset: 0, limit: 100 },
+  readTasks: { taskUids: [], progressStatuses: [], overlapsRange: { start: '2027-01-04T08:00:00', finish: '2027-01-05T08:00:00' }, isDelayedOnly: false, columnKeys: [], offset: 0, limit: 100 },
   validateDocument: { checkKinds: [] },
   readTableRows: { table: 'resourceList', word: 'kick-off', followsScreenFiltersAndSort: true, offset: 0, limit: 100 },
   readDelayDiagnosis: { parts: ['findings'], limit: 2 },
@@ -140,7 +140,7 @@ describe('SEAM-1: the fake is built from table T-107', () => {
     expect(Object.entries(PARAM_KEYS).filter(([, keys]) => keys.length > 0)).toEqual([
       ['readDocument', ['includesPassthrough', 'taskUids', 'parts']],
       ['readSearchRows', ['word', 'followsScreenFiltersAndSort', 'offset', 'limit']],
-      ['readTaskRows', ['taskUids', 'progressStatuses', 'overlapsRange', 'isDelayedOnly', 'columnKeys', 'offset', 'limit']],
+      ['readTasks', ['taskUids', 'progressStatuses', 'overlapsRange', 'isDelayedOnly', 'columnKeys', 'offset', 'limit']],
       ['validateDocument', ['checkKinds']],
       ['readTableRows', ['table', 'word', 'followsScreenFiltersAndSort', 'offset', 'limit']],
       ['readDelayDiagnosis', ['parts', 'limit']],

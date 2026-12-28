@@ -81,20 +81,20 @@ const request = (...commands: readonly Loose[]) => ({
 const taskIn = (text: string | undefined, uid: number) =>
   (JSON.parse(text ?? '{}') as Document).scheduleData.tasks?.find((task) => task.uid === uid)
 
-describe('readTaskRows on a file (FR-388)', () => {
+describe('readTasks on a file (FR-388)', () => {
   it('SCN-254 returns the chosen columns of the named tasks and leaves the file alone', async () => {
     const cli = cliOver({ [PLAN]: withTask(TASK_UID, (task) => ({ ...task, notes: 'Held' })) })
     const before = cli.files.get(PLAN)
-    expect(await cli.run('readTaskRows', PLAN, '--taskUids', `${TASK_UID},${GONE_UID}`, '--columnKeys', 'notes')).toBe(0)
-    expect(cli.answer()).toMatchObject({ rows: [{ taskUid: TASK_UID, notes: 'Held' }], rowCount: 1, missingTaskUids: [GONE_UID] })
+    expect(await cli.run('readTasks', PLAN, '--taskUids', `${TASK_UID},${GONE_UID}`, '--columnKeys', 'notes')).toBe(0)
+    expect(cli.answer()).toMatchObject({ tasks: [{ taskUid: TASK_UID, notes: 'Held' }], matchingTaskCount: 1, missingTaskUids: [GONE_UID] })
     expect(cli.files.get(PLAN)).toBe(before)
   })
 
   it('takes the range as inline JSON and refuses an unknown column as a usage error', async () => {
     const cli = cliOver({})
-    expect(await cli.run('readTaskRows', PLAN, '--overlapsRange', '{"start":"1990-01-01T00:00:00","finish":"1990-01-02T00:00:00"}')).toBe(0)
-    expect(cli.answer()).toMatchObject({ rows: [], rowCount: 0 })
-    expect(await cliOver({}).run('readTaskRows', PLAN, '--columnKeys', 'nope')).toBe(2)
+    expect(await cli.run('readTasks', PLAN, '--overlapsRange', '{"start":"1990-01-01T00:00:00","finish":"1990-01-02T00:00:00"}')).toBe(0)
+    expect(cli.answer()).toMatchObject({ tasks: [], matchingTaskCount: 0 })
+    expect(await cliOver({}).run('readTasks', PLAN, '--columnKeys', 'nope')).toBe(2)
   })
 })
 
@@ -207,7 +207,7 @@ describe('the two commands of applyCommands on a file', () => {
 
 // Spec: IMPS-2175
 describe('the explanation of percentComplete (IMPS-2175)', () => {
-  it.each([['--help'], ['readTaskRows', '--help'], ['readSearchRows', '--help']])('is in %s %s', async (...args) => {
+  it.each([['--help'], ['readTasks', '--help'], ['readSearchRows', '--help']])('is in %s %s', async (...args) => {
     const cli = cliOver({})
     expect(await cli.run(...args)).toBe(0)
     expect(cli.stdout.join('\n')).toContain(EXPECTED_PERCENT_TEXT)

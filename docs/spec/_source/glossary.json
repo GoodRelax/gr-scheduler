@@ -36091,14 +36091,14 @@
    ]
   },
   {
-   "key": "readTaskRows",
+   "key": "readTasks",
    "label": {
-    "en": "readTaskRows",
-    "ja": "readTaskRows"
+    "en": "readTasks",
+    "ja": "readTasks"
    },
    "definition": {
-    "en": "Returns the chosen columns of the tasks that meet every condition given.",
-    "ja": "条件の全部に当たるタスクの、選んだ列を返す。"
+    "en": "Returns the chosen columns of the tasks that meet every condition given. The tasks field holds one page of matches. matchingTaskCount counts all matching tasks.",
+    "ja": "条件の全部に当たるタスクの、選んだ列を返す。tasks は条件に合うタスクの 1 ページを持つ。matchingTaskCount は条件に合うタスクの全ページの合計数を表す。"
    },
    "xGroup": "members",
    "checkedBasis": [

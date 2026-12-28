@@ -697,24 +697,24 @@ UC-013 で文書に残す「変更の理由」も、どのバージョンに対�
   **ID**: `UC-013`
   **Role**: `Satisfies`
 
-#### 条件に合うタスクの行を、列を選んで読む
+#### 条件に合うタスクを、列を選んで読む
 
 **Type**: FUNC_REQ
 **UID**: FR-388
 
-**STATEMENT**: `Agent API` か `GRS CLI` の呼び手がタスクの行を読む命令（表 T-107 の `AM-39`）を呼んだとき、`GRS` は、渡された条件の全部に当たるタスクの行を、選ばれた列で返すこと。
+**STATEMENT**: `Agent API` か `GRS CLI` の呼び手が `readTasks`（表 T-107 の `AM-39`）を呼んだとき、`GRS` は、渡された条件の全部に当たるタスクを、選ばれた列で返すこと。
 
-**表 T-758 — 条件に合うタスクの行を読むことの実装仕様**
+**表 T-758 — 条件に合うタスクを読むことの実装仕様**
 
 | 行 ID | 何についてか | 実装仕様 | traces |
 | --- | --- | --- | --- |
 | IMPS-2157 | 条件の組み合わせ | `GRS` は、条件どうしを「かつ」で、1 つの条件の中の複数の値を「または」で組むこと。<br>もし条件が 1 つも無い場合、`GRS` は、すべてのタスクを返すこと。 | FR-388 |
 | IMPS-2158 | 期間 | `GRS` は、`start` が期間の終わりより前で、`finish` が期間の始まりより後のタスクを、期間に重なるとすること。<br>もしタスクの `milestone` が真か、`start` と `finish` が同じ瞬間の場合、`GRS` は、`start` が期間の始まり以後で終わりより前のタスクを、期間に重なるとすること。<br>もしタスクが `start` か `finish` を持たない場合、`GRS` は、タスクを期間に重ならないとすること。<br>`GRS` は、時刻の無い日付を 00:00 と読むこと。<br>もし期間の終わりが始まり以前の場合、または日時として読めない場合、`GRS` は、`malformedRequest` で断ること。 | FR-388 |
 | IMPS-2159 | 遅れ | もし `isDelayedOnly` が真の場合、`GRS` は、表 T-021b で遅れと判じるタスクだけを残すこと。<br>もし `isDelayedOnly` が真で、文書が基準日を持たない場合、`GRS` は、`malformedRequest` で断ること。 | FR-388 |
-| IMPS-2160 | 列と並び | `GRS` は、行に `taskUid` と選ばれた列だけを入れ、`AM-25` が語も絞りも無しで返すのと同じ順に並べること。<br>もし `columnKeys` か `progressStatuses` が知らない名を持つ場合、`GRS` は、`malformedRequest` で断ること。 | FR-388 |
-| IMPS-2161 | 無いタスク | もし `taskUids` の番号のどれかがタスクを指さない場合、`GRS` は、残りの行を返し、指さなかった番号を、どの頁の答えでも `missingTaskUids` に入れること。 | FR-388 |
-| IMPS-2176 | 頁 | `GRS` は、`offset` と `limit` を `AM-25` と同じ規則で読み、1 回に最大 100 行を返すこと。<br>もし `offset` が `rowCount` 以上の場合、`GRS` は、空の `rows` と、`null` の `nextOffset` を返すこと。 | FR-388 |
-| IMPS-2162 | 変えないもの | `GRS` は、行を読む命令で、文書・文書刻印・画面・「元に戻す」の段を変えないこと。 | FR-388 |
+| IMPS-2160 | 列と並び | `GRS` は、`tasks` の各要素に `taskUid` と選ばれた列だけを入れ、`AM-25` が語も絞りも無しで返すのと同じ順に並べること。<br>もし `columnKeys` か `progressStatuses` が知らない名を持つ場合、`GRS` は、`malformedRequest` で断ること。 | FR-388 |
+| IMPS-2161 | 無いタスク | もし `taskUids` の番号のどれかがタスクを指さない場合、`GRS` は、残りの条件に合うタスクを返し、指さなかった番号を、どの頁の答えでも `missingTaskUids` に入れること。 | FR-388 |
+| IMPS-2176 | 頁 | `GRS` は、`offset` と `limit` を `AM-25` と同じ規則で読み、1 回に最大 100 件のタスクを返すこと。<br>もし `offset` が `matchingTaskCount` 以上の場合、`GRS` は、空の `tasks` と、`null` の `nextOffset` を返すこと。 | FR-388 |
+| IMPS-2162 | 変えないもの | `GRS` は、`readTasks` で、文書・文書刻印・画面・「元に戻す」の段を変えないこと。 | FR-388 |
 
 **ORIGIN**: UC-013.OK
 

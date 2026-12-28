@@ -1,4 +1,4 @@
-# CR-946 —— 備考の一部を直す・基準日を今にする・行を抜き出す・文書を点検する・前の文書との違いを読む
+# CR-946 —— 備考の一部を直す・基準日を今にする・条件に合うタスクを読む・文書を点検する・前の文書との違いを読む
 
 > 状態: 仕様とコードを 1 つの PR に入れた（5 節）。  
 > —— 2026-12-29、Projects の Designer のスレッド。枝: `claude/project-thread-r874cp`。PR 305（`CR-945`）の頭 `6cc8edf5e` から切り、`917895eb6` を取り込んだ。PR 303 と PR 305 が先に入ることを前提にする。  
@@ -27,18 +27,18 @@
 
 - 決定 1: 探す文がちょうど 1 か所に無ければ、バッチの全部を断る。正規表現は受けない（両方の PMO が足りると答えた）。
 - 決定 2: 置き換え、前に足す、後ろに足す、の順に当てる。
-- 決定 3: 条件に合う行に、`offset` と `limit` を足した（決まった引数の外）。`readSearchRows` と同じく 1 回に 100 行まで返す。
+- 決定 3: 条件に合うタスクを読む引数に、`offset` と `limit` を足した（決まった引数の外）。`readSearchRows` と同じく 1 回に 100 件まで返す。
 - 決定 4: `columnKeys` が空なら、備考を除く全部の列を返す。備考は長い。
 - 決定 11: `schemaViolation` と `documentInvalid` は、`Agent API` が同じ意味で使っている拒否の理由と同じ名にした。
 - 決定 12: `documentInvalid` が 1 つ以上あっても、依存の指す先を要る `plannedStartBeforePredecessorFinish` だけを止める。逆向きの実績も文書の決まり（`IV-21`）を破るので、全部を止めると `actualFinishBeforeActualStart` を 1 度も数えられない。
 - 決定 13: `actualDateAfterNow` は、時刻を表示しない文書では日で比べる。コードは、時刻を表示しない文書の実績を既定の始まりと終わりの時刻で保存する（`task-plan-actual.ts` の `textOfStartSide`、`working-calendar.ts` の `defaultStartTimeOf`）。
 - 決定 14: `readDocumentDifferences` は、担当の割り当て（`resourceNames`）とプロジェクトの欄（`changedProjectFields`）も比べる。比べない物は AI 向けの英文に並べる。
 - 決定 15: 基準日の無い文書で `isDelayedOnly` が真なら断る。
-- 決定 16: `readTaskRows` の行に `progressStatusMark` は足さない（β の後に考える）。遅れたタスクは `isDelayedOnly` で引ける。
+- 決定 16: `readTasks` のタスクに `progressStatusMark` は足さない（β の後に考える）。遅れたタスクは `isDelayedOnly` で引ける。
 - 決定 5: 走らせられない点検は 0 件ではなく `hasRun` が偽で返す。
-- 決定 9: `rowCount` は、Codex の 1 つが「返したページの行の数」と読み違えた。それでも、`readTableRows` の答えが同じ意味で同じ名を持つので変えず、説明の文で補う。
+- 決定 9: `matchingTaskCount` は、条件に合うタスクの全ページの合計数を表す。
 - 決定 10: 依存の違いは `changedTasks` に入れず、`changedDependencies` に分ける。同じ違いを 2 度数えない。
-- 決定 6: 「先行が終わる前に始まる行」は、点検の `taskUids` を `readTaskRows` に渡して引く。`readTaskRows` に条件を足さない。
+- 決定 6: 「先行が終わる前に始まるタスク」は、点検の `taskUids` を `readTasks` に渡して引く。`readTasks` に条件を足さない。
 - 決定 8: 完了率の説明の英文は、オーナーが OK した文を 1 字も変えずに使う。スキーマに前からある計算の説明は消さず、後ろに足す。
 - 決定 7: 2 つの書く命令は「元に戻す」の対象にする（`UN-24`・`UN-25`）。
 
@@ -95,7 +95,7 @@
 | `src/use-case/edit-document/edit-task-notes.ts`（`UF-317`） | `editTaskNotes` |
 | `src/use-case/edit-document/edit-project.ts` | `setStatusDateToNow`。時刻は、CR-945 が `createChangeLogEntry` のために作った道で受け取る |
 | `src/entity/document-model/schedule/task-problems.ts`（`UF-316`） | 点検ごとのタスク |
-| `src/adapter/agent-api-endpoint/task-rows-answer.ts`（`UF-318`） | `readTaskRows` と `validateDocument` の答え |
+| `src/adapter/agent-api-endpoint/task-rows-answer.ts`（`UF-318`） | `readTasks` と `validateDocument` の答え |
 | `tools/grs-cli/` | 3 つのツール。違いは PR 298 の `documentDifferencesOf` を広げた。`--dryRun` の答えも同じ形になる |
 | `tools/generate_agent_api.py` | 欄がどれも文字列・数・真偽の型を、MCP の入力に欄の名つきで刷る（`overlapsRange`） |
 
@@ -120,8 +120,8 @@
 命令の名と主な引数の名は決まっている。次の名は、まだオーナーに見せていない。
 
 - 点検の名（GRWB の PMO の案を、Codex の初見の読みで直した物）: `schemaViolation`・`documentInvalid`・`actualFinishBeforeActualStart`・`actualFinishWithoutActualStart`・`actualDateAfterNow`・`plannedStartBeforePredecessorFinish`・`plannedFinishPassedWithoutActualFinish`
-- 答えの鍵: `checks`・`checkKind`・`hasRun`・`problemCount`・`problemTaskUids`、`rows`・`rowCount`・`nextOffset`・`missingTaskUids`、`addedTasks`・`deletedTasks`・`changedTasks`・`addedDependencies`・`deletedDependencies`・`changedDependencies`・`changedProjectFields`、1 件の中の `field`・`before`・`after`
-- `readTaskRows` に足した引数: `offset`・`limit`（`readSearchRows` と同じ名）
+- 答えの鍵: `checks`・`checkKind`・`hasRun`・`problemCount`・`problemTaskUids`、`tasks`・`matchingTaskCount`・`nextOffset`・`missingTaskUids`、`addedTasks`・`deletedTasks`・`changedTasks`・`addedDependencies`・`deletedDependencies`・`changedDependencies`・`changedProjectFields`、1 件の中の `field`・`before`・`after`
+- `readTasks` に足した引数: `offset`・`limit`（`readSearchRows` と同じ名）
 
 AI が読む英文は、`document-commands.json` の `CM-123`・`CM-124` と、`agent-api-members.json` の `AM-39`・`AM-40` の `en` にある。
 

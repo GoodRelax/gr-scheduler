@@ -10,7 +10,7 @@ All tools require a positional `<grs-json-file>` except `newestKnownGrsJsonVersi
 
 A boolean argument without a value means `true`. Boolean arguments also accept explicit `true` and `false`. Array arguments accept comma-separated lists and JSON arrays. For `applyFixProposals`, pass an explicit `[]` to apply the recommended fixes. An empty or blank comma list is a usage error. Object arguments accept a path to a JSON file, `-` for stdin, or an inline JSON object. The CLI validates command-line usage before reading files or stdin. Most tools print JSON answers. `readSchema` prints the Relay schema text.
 
-`readTaskRows` and `validateDocument` answer as the Agent API does. For a file that does not fit the GRS JSON Schema, `validateDocument` counts every fault as `schemaViolation` and prints each fault on stderr. It returns `hasRun: false` for checks that need an open document and exits with 0 after reporting the schema faults. The CLI refuses newer files and older files that cannot be converted.
+`readTasks` and `validateDocument` answer as the Agent API does. In a `readTasks` answer, `tasks` contains the requested page and `matchingTaskCount` counts all matches. For a file that does not fit the GRS JSON Schema, `validateDocument` counts every fault as `schemaViolation` and prints each fault on stderr. The command returns `hasRun: false` for checks that need an open document and exits with 0 after reporting the schema faults. The CLI refuses newer files and older files that cannot be converted.
 
 `readDocumentDifferences` compares the earlier file passed as `--beforeDocument` with the positional file. This tool belongs to GRS CLI. It reads and normalizes both files in memory, so row and key order do not count as differences. It reports differences in tasks, dependencies, resources assigned to tasks, and project fields. A dry run uses the same fields for these differences.
 
@@ -131,7 +131,7 @@ Run the source launcher with repository dependencies installed. Save `changes.js
     node $cli --help
     node $cli readSearchRows 'Plan.json' --word 'Survey' --offset 0 --limit 5
     node $cli readDocument 'Plan.json' --taskUids '2,3' --parts 'tasks'
-    node $cli readTaskRows 'Plan.json' --taskUids '2,3' --columnKeys 'taskName,notes'
+    node $cli readTasks 'Plan.json' --taskUids '2,3' --columnKeys 'taskName,notes'
     node $cli validateDocument 'Plan.json'
     node $cli readDocumentDifferences 'Plan.json' --beforeDocument 'Earlier plan.json'
     node $cli readSchema --part document --defs 'Task'

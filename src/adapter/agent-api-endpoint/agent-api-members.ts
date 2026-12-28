@@ -29,7 +29,7 @@ import {
   type TaskDiagnosisMark,
 } from '../../entity/document-model/schedule/schedule'
 import { selectionAnswerOf, type Selection } from './selection-answer'
-import { checkedConditionsOf, checkKindsWhat, documentChecksOf, taskRowsPageOf, type TaskRowConditions } from './task-rows-answer'
+import { checkedConditionsOf, checkKindsWhat, documentChecksOf, matchingTasksPageOf, type ReadTasksConditions } from './task-rows-answer'
 import type { CommentBoxSearchRow, TaskSearchRow } from './search-answer'
 import { plannedAsSent, withPageExpansions, type PageExpansions, type PlannedBatch } from './planned-batch'
 import {
@@ -433,7 +433,7 @@ export type DelayDiagnosisPartName =
   | 'fixLogEntries'
 
 // Spec: AV-45
-export interface TaskRow {
+export interface ReadTask {
   readonly taskUid: number
   readonly taskName?: string
   readonly resourceNames?: readonly string[]
@@ -442,7 +442,7 @@ export interface TaskRow {
   readonly percentComplete?: number | null
   readonly actualStart?: string | null
   readonly actualFinish?: string | null
-  readonly progressStatus?: ProgressStatusName
+  readonly progressStatus?: ReadTaskProgressStatus
   readonly milestone?: boolean
   readonly taskGroupPath?: readonly string[]
   readonly taskGroupId?: string | null
@@ -450,11 +450,11 @@ export interface TaskRow {
 }
 
 // Spec: AV-46
-export type TaskRowsOutcome =
+export type ReadTasksAnswer =
   | {
       readonly isAccepted: true
-      readonly rows: readonly TaskRow[]
-      readonly rowCount: number
+      readonly tasks: readonly ReadTask[]
+      readonly matchingTaskCount: number
       readonly offset: number
       readonly nextOffset: number | null
       readonly missingTaskUids: readonly number[]
@@ -462,7 +462,7 @@ export type TaskRowsOutcome =
   | { readonly isAccepted: false; readonly refusal: Refusal }
 
 // Spec: AV-47
-export type TaskRowColumnKey =
+export type ReadTaskColumnKey =
   | 'taskName'
   | 'resourceNames'
   | 'start'
@@ -500,13 +500,13 @@ export type ValidationOutcome =
   | { readonly isAccepted: false; readonly refusal: Refusal }
 
 // Spec: AV-51
-export interface TaskPlanRange {
+export interface ReadTaskPlanRange {
   readonly start: string
   readonly finish: string
 }
 
 // Spec: AV-52
-export type ProgressStatusName =
+export type ReadTaskProgressStatus =
   | 'notStarted'
   | 'inProgress'
   | 'finished'
@@ -527,7 +527,7 @@ export interface AgentApi {
   /** @purity semi-pure-mutable */
   readSearchRows(word: string, followsScreenFiltersAndSort: boolean, offset: number, limit: number): SearchWindowPage
   /** @purity semi-pure-mutable */
-  readTaskRows(taskUids: readonly number[], progressStatuses: readonly ProgressStatusName[], overlapsRange: TaskPlanRange, isDelayedOnly: boolean, columnKeys: readonly TaskRowColumnKey[], offset: number, limit: number): TaskRowsOutcome
+  readTasks(taskUids: readonly number[], progressStatuses: readonly ReadTaskProgressStatus[], overlapsRange: ReadTaskPlanRange, isDelayedOnly: boolean, columnKeys: readonly ReadTaskColumnKey[], offset: number, limit: number): ReadTasksAnswer
   /** @purity semi-pure-mutable */
   validateDocument(checkKinds: readonly CheckKind[]): ValidationOutcome
   /** @purity semi-pure-mutable */
@@ -1028,14 +1028,14 @@ function tableRowsOf(wiring: AgentApiWiring, table: AgentTable, look: { readonly
 
 // Spec: AM-39, FR-388, IMPS-2158, IMPS-2159, IMPS-2160
 /** @purity semi-pure-mutable */
-function taskRowsOf(wiring: AgentApiWiring, conditions: TaskRowConditions, offset: number, limit: number): TaskRowsOutcome {
+function readMatchingTasks(wiring: AgentApiWiring, conditions: ReadTasksConditions, offset: number, limit: number): ReadTasksAnswer {
   const snapshot = wiring.source.readSnapshot()
   const checked = checkedConditionsOf(snapshot.document, conditions)
   if (!checked.ok) {
-    const refusal = agentRefusal('readTaskRows', 'malformedRequest', snapshot, checked.what, [])
+    const refusal = agentRefusal('readTasks', 'malformedRequest', snapshot, checked.what, [])
     return { isAccepted: false, refusal: { ...refusal, jsonPointer: checked.jsonPointer } }
   }
-  return frozenCopy(taskRowsPageOf(snapshot.document, conditions, offset, limit))
+  return frozenCopy(matchingTasksPageOf(snapshot.document, conditions, offset, limit))
 }
 
 // Spec: AM-40, FR-389, IMPS-2169
@@ -1107,15 +1107,15 @@ function readingMembersOf(wiring: AgentApiWiring, source: SnapshotSource): Pick<
     readSearchRows: (word: string, followsScreenFiltersAndSort: boolean, offset: number, limit: number): SearchWindowPage =>
       frozenCopy(searchPageOf(source.readSnapshot().document, word, followsScreenFiltersAndSort, offset, limit)),
     /** @purity semi-pure-mutable */
-    readTaskRows: (
+    readTasks: (
       taskUids: readonly number[],
-      progressStatuses: readonly ProgressStatusName[],
-      overlapsRange: TaskPlanRange,
+      progressStatuses: readonly ReadTaskProgressStatus[],
+      overlapsRange: ReadTaskPlanRange,
       isDelayedOnly: boolean,
-      columnKeys: readonly TaskRowColumnKey[],
+      columnKeys: readonly ReadTaskColumnKey[],
       offset: number,
       limit: number,
-    ): TaskRowsOutcome => taskRowsOf(wiring, { taskUids, progressStatuses, overlapsRange, isDelayedOnly, columnKeys }, offset, limit),
+    ): ReadTasksAnswer => readMatchingTasks(wiring, { taskUids, progressStatuses, overlapsRange, isDelayedOnly, columnKeys }, offset, limit),
     /** @purity semi-pure-mutable */
     validateDocument: (checkKinds: readonly CheckKind[]): ValidationOutcome => validationOf(wiring, checkKinds),
     /** @purity semi-pure-mutable */
