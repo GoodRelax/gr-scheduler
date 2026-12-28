@@ -118,7 +118,8 @@ function dependencyDifferencesOf(before: ReadonlyMap<number, JsonRecord>, after:
   }
 }
 
-// Why: the dry run and readDocumentDifferences (CR-946) answer in one shape, so a reader of either never meets two shapes under one name.
+// Spec: IMPS-2171, IMPS-2172
+// Why: the dry run and readDocumentDifferences answer in one shape, so a reader of either never meets two shapes under one name.
 /** @purity pure */
 export function documentDifferencesOf(beforeTasks: readonly unknown[], afterTasks: readonly unknown[]): DocumentDifferences {
   const before = tasksByUid(beforeTasks)

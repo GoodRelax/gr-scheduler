@@ -35,8 +35,11 @@ const EXPECTED_HEADLESS_TOOLS = [
   'readDocument',
   'readStamp',
   'readSearchRows',
+  'readTaskRows',
   'readTableRows',
   'readDelayDiagnosis',
+  'validateDocument',
+  'readDocumentDifferences',
   'applyCommands',
   'applyFixProposals',
   'exportJson',
@@ -248,7 +251,7 @@ function canCreateFileSymlink(): boolean {
 describe('Relay tools and usage',
   /** @purity non-pure */
   () => {
-    it('lists the twelve headless tools and refuses a tool that needs the page',
+    it('lists the fifteen headless tools and refuses a tool that needs the page',
       /** @purity non-pure */
       async () => {
         expect(HEADLESS_TOOLS).toEqual(EXPECTED_HEADLESS_TOOLS)
@@ -268,13 +271,15 @@ describe('Relay tools and usage',
         for (const args of [['--help'], []]) {
           const cli = fixture()
           expect(await cli.run(args)).toBe(0)
-          const [heading, usage, blank, ...toolLines] = cli.stdout.join('\n').split('\n')
+          const [heading, usage, blank, ...lines] = cli.stdout.join('\n').split('\n')
+          const toolLines = lines.slice(0, EXPECTED_HEADLESS_TOOLS.length)
           expect(heading).toBe(TOOL_TITLE)
           expect(usage).toContain(`Usage: ${TOOL_NAME}`)
           expect(blank).toBe('')
           expect(toolLines).toEqual(EXPECTED_HEADLESS_TOOLS.map(
             /** @purity pure */
             (name) => {
+              if (name === 'readDocumentDifferences') return expect.stringMatching(/^ {2}readDocumentDifferences {2}\S/)
               const tool = relayDescriptions.tools.find((definition) => definition.name === name)
               if (tool === undefined) throw new Error(`missing tool ${name}`)
               return `  ${name}  ${tool.description.split('\n', 1)[0]}`

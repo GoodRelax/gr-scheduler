@@ -12,6 +12,8 @@ import {
   type AgentApiWiring,
   type AgentSnapshot,
 } from '../../src/adapter/agent-api-endpoint/agent-api-endpoint'
+import { checksOfUnreadFile } from '../../src/adapter/agent-api-endpoint/task-rows-answer'
+import type { CheckKind } from '../../src/adapter/agent-api-endpoint/agent-api-members'
 import { documentFromJson, jsonFromDocument, writtenVersions } from '../../src/adapter/document-codec/document-codec'
 import {
   schemaToolResultOf,
@@ -45,8 +47,11 @@ export const HEADLESS_TOOLS = [
   'readDocument',
   'readStamp',
   'readSearchRows',
+  'readTaskRows',
   'readTableRows',
   'readDelayDiagnosis',
+  'validateDocument',
+  'readDocumentDifferences',
   'applyCommands',
   'applyFixProposals',
   'exportJson',
@@ -129,12 +134,35 @@ type SnapshotTimes = Pick<AgentSnapshot, 'readAt' | 'localReadAt'>
 
 class UsageError extends Error {}
 class RelayCallError extends Error {}
+class UnreadFileError extends Error {
+  /** @purity pure */
+  constructor(readonly reading: FailedDecoding) {
+    super(decodingMessageOf(reading))
+  }
+}
 
 const { checkVersionTable, detectVersion, newestIndex, convertBetween, withoutBom } =
   versionConverter as VersionConverter
 const VERSIONS = checkVersionTable(versionTableJson)
 const GREATEST_KNOWN = startupTemplateManifest.grsJsonVersion
-const TOOLS: readonly ToolDefinition[] = relayDescriptions.tools
+// Spec: FR-390
+// Why: GRS CLI alone holds this tool: a page holds one document, and GRS Relay reads no file to compare it with.
+const DIFFERENCES_TOOL: ToolDefinition = {
+  name: 'readDocumentDifferences',
+  description: 'Compares an earlier GRS JSON file with the given file and returns the tasks and dependencies that differ.\n' +
+    'addedTasks and addedDependencies are only in the given file; deletedTasks and deletedDependencies are only in the earlier file. ' +
+    'changedTasks and changedDependencies hold one entry for each changed field, with the earlier value (before) and the current value (after); ' +
+    'a value that is absent is left out.\n' +
+    'Tasks are matched by uid; dependencies are matched by predecessorUid, successorUid and type. ' +
+    'Both files are read as GRS opens them, so the order of rows and keys makes no difference. Neither file is written.',
+  inputSchema: {
+    properties: {
+      beforeDocument: { type: 'object', description: 'The earlier GRS JSON file: a file path, - for stdin, or inline JSON' },
+    },
+    required: ['beforeDocument'],
+  },
+}
+const TOOLS: readonly ToolDefinition[] = [...relayDescriptions.tools, DIFFERENCES_TOOL]
 const TOOLS_BY_NAME = new Map(TOOLS.map((tool) => [tool.name, tool] as const))
 const HEADLESS_NAMES: ReadonlySet<string> = new Set(HEADLESS_TOOLS)
 const WRITER_NAME_MAX_LENGTH = documentSchema.$defs.Editor.properties.name.maxLength
@@ -142,9 +170,17 @@ const USER_WRITER_NAME = 'user'
 // Why: the Relay description has no command line, so the CLI adds its own example under it.
 const TOOL_EXAMPLES: Readonly<Record<string, readonly string[]>> = {
   readDocument: ['plan.json --taskUids 710 --parts tasks'],
+  readTaskRows: [
+    'plan.json --taskUids 710,711 --columnKeys taskName,notes',
+    'plan.json --progressStatuses notStarted,inProgress --isDelayedOnly --columnKeys taskName,finish',
+  ],
+  validateDocument: ['plan.json', 'plan.json --checkKinds schemaError,actualDateAfterNow'],
+  readDocumentDifferences: ['plan.json --beforeDocument earlier-plan.json'],
   readSchema: ['--part notes', '--part commands --defs createTask,editTask', '--part document --defs Task'],
   applyCommands: ['plan.json --request changes.json --dryRun', 'plan.json --request -'],
 }
+// Spec: IMPS-2175
+const PERCENT_COMPLETE_HELP = `percentComplete: ${documentSchema.$defs.Task.properties.percentComplete.description}`
 const DECIMAL_NUMBER = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/
 const MAX_REPORTED_DECODING_FAULTS = 5
 const YEAR_DIGITS = 4
@@ -186,7 +222,7 @@ function headlessToolOf(name: string): ToolDefinition {
 /** @purity pure */
 function generalHelp(): string {
   const tools = HEADLESS_TOOLS.map((name) => `  ${name}  ${headlessToolOf(name).description.split('\n', 1)[0]}`)
-  return [USAGE, '', ...tools].join('\n')
+  return [USAGE, '', ...tools, '', PERCENT_COMPLETE_HELP].join('\n')
 }
 
 /** @purity pure */
@@ -519,19 +555,24 @@ function readArguments(cliArguments: readonly CliArgument[], io: CliIo): Record<
   return Object.fromEntries(cliArguments.map((argument) => [argument.name, readArgumentValue(argument, io)]))
 }
 
+/** @purity non-pure */
+function openDocument(original: string, io: CliIo): Document {
+  const { text, notices } = scheduleConversionOf(original)
+  for (const notice of notices) io.writeStderr(notice)
+  const reading = documentFromJson(text, GREATEST_KNOWN)
+  if (!reading.ok) throw new UnreadFileError(reading)
+  // Trap: the codec can open a newer minor or patch version when it understands every field.
+  if (reading.formatVersion === 'newerThanKnown') throw new Error('RS-64')
+  if (reading.recountedCount > 0) io.writeStderr(recountNoticeOf(reading.recountedCount))
+  return reading.document
+}
+
 // Consistency: The canonical schedule path and the bytes read from it.
 /** @purity non-pure */
 function readScheduleFile(path: string, io: CliIo): OpenedSchedule {
   const canonicalPath = io.resolveFilePath(path)
   const original = io.readFile(canonicalPath)
-  const { text, notices } = scheduleConversionOf(original)
-  for (const notice of notices) io.writeStderr(notice)
-  const reading = documentFromJson(text, GREATEST_KNOWN)
-  if (!reading.ok) throw new Error(decodingMessageOf(reading))
-  // Trap: the codec can open a newer minor or patch version when it understands every field.
-  if (reading.formatVersion === 'newerThanKnown') throw new Error('RS-64')
-  if (reading.recountedCount > 0) io.writeStderr(recountNoticeOf(reading.recountedCount))
-  return { path: canonicalPath, original, document: reading.document }
+  return { path: canonicalPath, original, document: openDocument(original, io) }
 }
 
 /** @purity non-pure */
@@ -660,11 +701,50 @@ async function applyScheduleEdit(
   return isRefused(answer) ? 1 : 0
 }
 
+// Spec: FR-390, IMPS-2170, IMPS-2173, IMPS-2174
+/** @purity non-pure */
+function printDifferences(params: Record<string, unknown>, current: OpenedSchedule, io: CliIo): number {
+  let before: Document
+  try {
+    before = openDocument(JSON.stringify(params['beforeDocument']), io)
+  } catch (error) {
+    throw new Error(`cannot read beforeDocument: ${error instanceof Error ? error.message : String(error)}`, { cause: error })
+  }
+  // Why: both sides pass the same write, so a default or an order that only one file spells out is no difference.
+  return printAnswer(documentDifferencesOf(tasksOfJson(savedTextOf(before)), tasksOfJson(savedTextOf(current.document))), io)
+}
+
+// Spec: FR-389, IMPS-2163, IMPS-2168
+// Why: a file that cannot be opened is the finding itself, so the check answers it instead of refusing.
+/** @purity non-pure */
+function printUnreadFileChecks(reading: FailedDecoding, params: Record<string, unknown>, io: CliIo): number {
+  for (const { at, what } of reading.faults) io.writeStderr(at === '' ? what : `${at} ${what}`)
+  const checkKinds = params['checkKinds'] as readonly CheckKind[] | undefined
+  return printAnswer({ isAccepted: true, checks: checksOfUnreadFile(reading.faults.length, checkKinds) }, io)
+}
+
+/** @purity non-pure */
+function readCheckedFile(path: string, io: CliIo): OpenedSchedule | FailedDecoding {
+  try {
+    return readScheduleFile(path, io)
+  } catch (error) {
+    if (error instanceof UnreadFileError && error.reading.faults.length > 0) return error.reading
+    throw error
+  }
+}
+
 /** @purity non-pure */
 async function runInvocation(invocation: Invocation, io: CliIo): Promise<number> {
   const { member, filePath, writerName } = invocation
   const params = readArguments(invocation.cliArguments, io)
+  if (member === 'validateDocument' && filePath !== undefined) {
+    const checked = readCheckedFile(filePath, io)
+    if ('faults' in checked) return printUnreadFileChecks(checked, params, io)
+    const checkedApi = installAgentApi(wiringOf(checked.document, writerName, io.readCurrentTime()))
+    return printAnswer(await callRelay(checkedApi, member, params), io)
+  }
   const schedule = filePath === undefined ? undefined : readScheduleFile(filePath, io)
+  if (schedule !== undefined && member === DIFFERENCES_TOOL.name) return printDifferences(params, schedule, io)
   if (member === 'readSchema') return printSchema(params, io)
   if (schedule !== undefined && isEditing(member)) return applyScheduleEdit(invocation, schedule, params, io)
 

@@ -1,0 +1,168 @@
+// File: grs-cli-rows-checks-and-differences.test: CR-946: the row, check and difference tools, the notes edit and the status date on GRS JSON files.
+
+import { describe, expect, it } from 'vitest'
+
+import sampleSchedule from '../../../sample-schedule/Three-Year Product Plan.json'
+import type { Document } from '../../../src/entity/document-model/document/document'
+import { main, type CliIo } from '../../../tools/grs-cli/grs-cli-core'
+
+const PLAN = 'Plan.json'
+const EARLIER = 'Earlier.json'
+const REQUEST = 'changes.json'
+const NOW = '2028-09-19T10:00:42.765Z'
+const TASK_UID = 2
+const LINKED_UID = 47
+const GONE_UID = 2147483647
+const SAMPLE = JSON.stringify(sampleSchedule)
+const EXPECTED_PERCENT_TEXT = 'To know whether a task is finished, check the actual finish, not `percentComplete`.'
+
+type Loose = Record<string, unknown>
+type Task = NonNullable<Document['scheduleData']['tasks']>[number]
+
+/** @purity pure */
+function withTasks(change: (tasks: readonly Task[]) => readonly Task[]): string {
+  const document = JSON.parse(SAMPLE) as Document
+  return JSON.stringify({ ...document, scheduleData: { ...document.scheduleData, tasks: change(document.scheduleData.tasks ?? []) } })
+}
+
+/** @purity pure */
+function withTask(uid: number, patch: (task: Task) => Task): string {
+  return withTasks((tasks) => tasks.map((task) => task.uid === uid ? patch(task) : task))
+}
+
+/** @purity non-pure */
+function cliOver(texts: Readonly<Record<string, string>>) {
+  const files = new Map(Object.entries({ [PLAN]: SAMPLE, ...texts }))
+  const stdout: string[] = []
+  const stderr: string[] = []
+  const io: CliIo = {
+    resolveFilePath: (path) => path,
+    readStdin: () => '',
+    /** @purity semi-pure-mutable */
+    readFile(path) {
+      const text = files.get(path)
+      if (text === undefined) throw new Error(`missing ${path}`)
+      return text
+    },
+    /** @purity non-pure */
+    writeFileIfUnchanged(path, original, replacement) {
+      if (files.get(path) !== original) return false
+      files.set(path, replacement)
+      return true
+    },
+    writeExport: () => false,
+    writeStdout: (line) => { stdout.push(line) },
+    writeStderr: (line) => { stderr.push(line) },
+    readCurrentTime: () => new Date(NOW),
+  }
+  return {
+    files, stdout, stderr,
+    run: (...args: readonly string[]) => main(args, io),
+    answer: () => JSON.parse(stdout.join('\n')) as Loose,
+  }
+}
+
+const request = (...commands: readonly Loose[]) => ({ [REQUEST]: JSON.stringify({ commands }) })
+const taskIn = (text: string | undefined, uid: number) =>
+  (JSON.parse(text ?? '{}') as Document).scheduleData.tasks?.find((task) => task.uid === uid)
+
+describe('readTaskRows on a file (FR-388)', () => {
+  it('SCN-254 returns the chosen columns of the named tasks and leaves the file alone', async () => {
+    const cli = cliOver({ [PLAN]: withTask(TASK_UID, (task) => ({ ...task, notes: 'Held' })) })
+    const before = cli.files.get(PLAN)
+    expect(await cli.run('readTaskRows', PLAN, '--taskUids', `${TASK_UID},${GONE_UID}`, '--columnKeys', 'notes')).toBe(0)
+    expect(cli.answer()).toMatchObject({ rows: [{ taskUid: TASK_UID, notes: 'Held' }], rowCount: 1, missingTaskUids: [GONE_UID] })
+    expect(cli.files.get(PLAN)).toBe(before)
+  })
+
+  it('takes the range as inline JSON and refuses an unknown column as a usage error', async () => {
+    const cli = cliOver({})
+    expect(await cli.run('readTaskRows', PLAN, '--overlapsRange', '{"start":"1990-01-01T00:00:00","finish":"1990-01-02T00:00:00"}')).toBe(0)
+    expect(cli.answer()).toMatchObject({ rows: [], rowCount: 0 })
+    expect(await cliOver({}).run('readTaskRows', PLAN, '--columnKeys', 'nope')).toBe(2)
+  })
+})
+
+describe('validateDocument on a file (FR-389)', () => {
+  it('SCN-258 counts every schema fault, not the first five, and says the other checks did not run', async () => {
+    const broken = withTasks((tasks) => tasks.map((task, index) => index < 7 ? { ...task, start: 7 } as unknown as Task : task))
+    const cli = cliOver({ [PLAN]: broken })
+    expect(await cli.run('validateDocument', PLAN)).toBe(0)
+    const [schemaError, ...others] = cli.answer()['checks'] as readonly Loose[]
+    expect(schemaError).toMatchObject({ checkKind: 'schemaError', hasRun: true, problemCount: 7 })
+    expect(others).toHaveLength(5)
+    for (const check of others) expect(check).toMatchObject({ hasRun: false, problemCount: null, problemTaskUids: [] })
+    expect(cli.stderr).toHaveLength(7)
+  })
+
+  it('compares an actual date with the clock, not with the status date', async () => {
+    const cli = cliOver({ [PLAN]: withTask(TASK_UID, (task) => ({ ...task, actualStart: '2028-09-25T08:00:00', actualFinish: undefined })) })
+    expect(await cli.run('validateDocument', PLAN, '--checkKinds', 'actualDateAfterNow')).toBe(0)
+    const [check] = cli.answer()['checks'] as readonly Loose[]
+    expect(check?.['problemTaskUids']).toContain(TASK_UID)
+  })
+})
+
+describe('readDocumentDifferences compares two files (FR-390)', () => {
+  it('finds nothing between a file and the same file in another key order and layout', async () => {
+    const { scheduleData, ...rest } = JSON.parse(SAMPLE) as Document
+    const cli = cliOver({ [EARLIER]: `\uFEFF${JSON.stringify({ scheduleData, ...rest }, null, 4)}` })
+    expect(await cli.run('readDocumentDifferences', PLAN, '--beforeDocument', EARLIER)).toBe(0)
+    expect(cli.answer()).toEqual({
+      addedTasks: [], deletedTasks: [], changedTasks: [], addedDependencies: [], deletedDependencies: [], changedDependencies: [],
+    })
+  })
+
+  it('SCN-259 returns the changed field and the added dependency alone, and writes neither file', async () => {
+    const [link] = taskIn(SAMPLE, LINKED_UID)?.predecessorLinks ?? []
+    const name = taskIn(SAMPLE, LINKED_UID)?.name
+    const earlier = withTask(LINKED_UID, ({ predecessorLinks: _links, ...task }) => ({ ...task, name: 'Earlier name' }))
+    const cli = cliOver({ [EARLIER]: earlier })
+    expect(await cli.run('readDocumentDifferences', PLAN, '--beforeDocument', EARLIER)).toBe(0)
+    expect(cli.answer()).toMatchObject({
+      addedTasks: [], deletedTasks: [], deletedDependencies: [], changedDependencies: [],
+      changedTasks: [{ taskUid: LINKED_UID, field: 'name', before: 'Earlier name', after: name }],
+      addedDependencies: [{ predecessorUid: link?.predecessorUid, successorUid: LINKED_UID, type: link?.type }],
+    })
+    expect([cli.files.get(PLAN), cli.files.get(EARLIER)]).toEqual([SAMPLE, earlier])
+  })
+
+  it('refuses an earlier file it cannot read, and never answers it as an empty document', async () => {
+    const cli = cliOver({ [EARLIER]: '{"grsJsonVersion":"2.0.0"}' })
+    expect(await cli.run('readDocumentDifferences', PLAN, '--beforeDocument', EARLIER)).toBe(1)
+    expect(cli.stdout).toEqual([])
+    expect(cli.stderr.join('\n')).toContain('cannot read beforeDocument')
+  })
+
+  it('needs beforeDocument', async () => {
+    expect(await cliOver({}).run('readDocumentDifferences', PLAN)).toBe(2)
+  })
+})
+
+describe('the two commands of applyCommands on a file', () => {
+  it('SCN-250 adds text before the notes and keeps the rest of the file', async () => {
+    const cli = cliOver({
+      [PLAN]: withTask(TASK_UID, (task) => ({ ...task, notes: 'Held' })),
+      ...request({ type: 'editTaskNotes', taskUid: TASK_UID, prependedText: '[12-29 PMO] done' }),
+    })
+    expect(await cli.run('applyCommands', PLAN, '--request', REQUEST)).toBe(0)
+    expect(taskIn(cli.files.get(PLAN), TASK_UID)?.notes).toBe('[12-29 PMO] done\nHeld')
+  })
+
+  it('SCN-253 sets the status date to the clock in the zone of the document, cut to the minute', async () => {
+    const document = JSON.parse(SAMPLE) as Document
+    const zoned = JSON.stringify({ ...document, scheduleData: { ...document.scheduleData, scheduleDataTimeZone: { utcOffset: '+09:00' } } })
+    const cli = cliOver({ [PLAN]: zoned, ...request({ type: 'setStatusDateToNow' }) })
+    expect(await cli.run('applyCommands', PLAN, '--request', REQUEST)).toBe(0)
+    const written = JSON.parse(cli.files.get(PLAN) ?? '{}') as Document
+    expect(written.scheduleData.project?.statusDate).toBe('2028-09-19T19:00:00')
+  })
+})
+
+describe('the explanation of percentComplete (IMPS-2175)', () => {
+  it.each([['--help'], ['readTaskRows', '--help'], ['readSearchRows', '--help']])('is in %s %s', async (...args) => {
+    const cli = cliOver({})
+    expect(await cli.run(...args)).toBe(0)
+    expect(cli.stdout.join('\n')).toContain(EXPECTED_PERCENT_TEXT)
+  })
+})

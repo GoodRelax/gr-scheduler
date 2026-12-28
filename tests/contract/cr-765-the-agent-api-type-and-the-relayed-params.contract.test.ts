@@ -98,6 +98,8 @@ describe('the AgentApi type, member by member (T-107)', () => {
       | 'readStamp'
       | 'readSelection'
       | 'readSearchRows'
+      | 'readTaskRows'
+      | 'validateDocument'
       | 'readTableRows'
       | 'readDrawnTasks'
       | 'readDelayDiagnosis'

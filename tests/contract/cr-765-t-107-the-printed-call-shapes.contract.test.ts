@@ -55,6 +55,21 @@ const EXPECTED_ROWS: readonly (readonly [string, string, readonly string[], stri
   ['AM-5', 'readSelection', [], 'Selection'],
   ['AM-25', 'readSearchRows', ['word: string', 'followsScreenFiltersAndSort: boolean', 'offset: number', 'limit: number'], 'SearchWindowPage'],
   [
+    'AM-39',
+    'readTaskRows',
+    [
+      'taskUids: readonly number[]',
+      'progressStatuses: readonly ProgressStatusName[]',
+      'overlapsRange: TaskPlanRange',
+      'isDelayedOnly: boolean',
+      'columnKeys: readonly TaskRowColumnKey[]',
+      'offset: number',
+      'limit: number',
+    ],
+    'TaskRowsOutcome',
+  ],
+  ['AM-40', 'validateDocument', ['checkKinds: readonly CheckKind[]'], 'ValidationOutcome'],
+  [
     'AM-28',
     'readTableRows',
     [
@@ -109,7 +124,7 @@ describe('T-107 is printed in one place, with the two columns CR-765 adds', () =
   })
 
   it('30 rows, each a distinct row id AM-n and a distinct confirmed name, in the printed order', () => {
-    expect(members).toHaveLength(30)
+    expect(members).toHaveLength(32)
     expect(new Set(members.map((one) => one.id)).size).toBe(30)
     expect(new Set(members.map((one) => one.name)).size).toBe(30)
     expect(members.map((one) => one.id)).toEqual(EXPECTED_ROWS.map(([id]) => id))
