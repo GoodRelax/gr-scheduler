@@ -466,7 +466,7 @@ export interface AgentApi {
   /** @purity non-pure */
   requestOpenFile(): ImportOutcome
   /** @purity non-pure */
-  reopenFile(canDiscardUnsavedEdits: boolean, expectedStamp: DocumentStamp): ReopenOutcome
+  reopenFile(canDiscardUnsavedEdits: boolean, expectedStamp: DocumentStamp): Promise<ReopenOutcome>
   /** @purity non-pure */
   applyFixProposals(expectedStamp: DocumentStamp, fixProposalKeys: readonly string[]): WriteOutcome
 

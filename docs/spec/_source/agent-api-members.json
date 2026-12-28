@@ -834,7 +834,7 @@
       "name": "canDiscardUnsavedEdits",
       "type": "boolean",
       "meaning": {
-       "ja": "未保存の編集を捨ててよいか —— 省けば偽。人がチャットで捨ててよいと答えたときだけ真にする",
+       "ja": "未保存の編集を捨ててよいか —— 省けば偽で、人がチャットで捨ててよいと答えたときだけ真にする",
        "en": "Whether GRS may discard the unsaved edits on the GRS page; false when left out. Pass true only after the person agrees in the chat"
       }
      },
@@ -842,31 +842,37 @@
       "name": "expectedStamp",
       "type": "DocumentStamp",
       "meaning": {
-       "ja": "人に聞くもとになった拒否 `unsavedEditsExist` が運んだ刻印 —— `canDiscardUnsavedEdits` が真のときに要る。人に聞いた後に増えた編集を捨てないために照らし、違えば `unsavedEditsExist` で拒む（表 T-024a の `OP-22` の⑥）",
+       "ja": "人に聞くもとになった拒否 `unsavedEditsExist` が運んだ刻印 —— `canDiscardUnsavedEdits` が真のときに要り、人に聞いた後に編集が増えていれば `unsavedEditsExist` で拒む（表 T-024a の `OP-22` の⑥）",
        "en": "The stamp from the unsavedEditsExist refusal that you asked the person about; needed when canDiscardUnsavedEdits is true. If the document changed after that refusal, GRS refuses with unsavedEditsExist again: ask the person again"
       }
      }
     ],
-    "returns": "ReopenOutcome",
+    "returns": "Promise<ReopenOutcome>",
     "carries": {
      "ja": [
       "人がこのページで開いたファイルをもう一度読み、画面の文書を置き換える（表 T-024a の `OP-22`）。",
       "パスを受けない —— 読むのは、人が開いて `GRS` が上書きする先として持つファイルだけである（`FR-060`）。",
-      "未保存の編集があるときは、何も変えずに `unsavedEditsExist` で拒む —— AI は、捨ててよいかをチャットで人に聞く。先に保存するよう人に頼まない（保存は、ほかのプログラムがファイルに書いた変更を上書きしうる）。",
-      "人が捨ててよいと答えた後だけ、`canDiscardUnsavedEdits` を真にし、拒否 `unsavedEditsExist` が運んだ刻印を `expectedStamp` に添えて呼ぶ。もう一度 `unsavedEditsExist` で拒まれたら、人にもう一度聞く。読み直すと「元に戻す」の履歴も消える。",
-      "人が変えた表示位置と倍率は、この呼び出しでは未保存の編集に数えず、画面のまま保つ（表 T-024a の `OP-23`）。",
-      "ファイルの全部を読めないとき（書きかけを含む）は、何も変えずに `openedFileUnreadable` で拒む。もう一度拒まれたら、AI は、ファイルが無いか壊れていることを人に告げる。",
-      "答えの刻印が、ほかのプログラムがファイルに書いた刻印と違えば、ファイルがもう一度変わったか、ページが持つのが別のファイルである。"
+      "未保存の編集があるときは、何も変えずに `unsavedEditsExist` で拒む —— AI は、捨ててよいかをチャットで人に聞く。",
+      "先に保存するよう人に頼まない（保存は、ほかのプログラムがファイルに書いた変更を上書きしうる）。",
+      "人が捨ててよいと答えた後だけ、`canDiscardUnsavedEdits` を真にし、拒否 `unsavedEditsExist` が運んだ刻印を `expectedStamp` に添えて呼ぶ。",
+      "もう一度 `unsavedEditsExist` で拒まれたら、人にもう一度聞く。",
+      "読み直すと「元に戻す」の履歴も消える。",
+      "人が変えた見え方の値（表示位置・倍率・表示の切り替え・パネルの幅）は、この呼び出しでは未保存の編集に数えず、画面のまま保つ（表 T-024a の `OP-23`）。",
+      "ファイルの全部を読めないとき（書きかけを含む）は、何も変えずに `openedFileUnreadable` で拒む。",
+      "もう一度拒まれたら、AI は、ファイルが無いか壊れていることを人に告げる。",
+      "答えの刻印が、ほかのプログラムがファイルに書いた刻印と違えば、ファイルがもう一度変わったか、ページが持つのが別のファイルである。",
+      "開いたファイルが MSPDI のときの刻印は、読んだ時刻である —— AI は刻印でなく `readDocument` で中身を確かめる。"
      ],
      "en": [
       "Reads again the file that the person opened on the GRS page, and replaces the document on the screen with the content of the file.",
       "Call reopenFile after another program, such as GRS CLI, changed the file. reopenFile takes no path: GRS reads only the file that the person opened.",
       "If the GRS page holds unsaved edits, GRS changes nothing and refuses with unsavedEditsExist. Ask the person in the chat whether to discard the unsaved edits. Do not ask the person to save first: saving can overwrite the change that the other program wrote to the file.",
       "Pass canDiscardUnsavedEdits true only after the person agrees, with the stamp from the unsavedEditsExist refusal as expectedStamp. If GRS refuses with unsavedEditsExist again, the document changed after the earlier refusal: ask the person again before you retry. undoEdit cannot bring the discarded edits back: reopenFile also clears the undo history. To keep a copy, call exportJson with a new fileName before you call reopenFile.",
-      "A scroll position or a zoom that the person changed is not an unsaved edit for reopenFile: GRS keeps the place that the page shows.",
+      "A scroll position, a zoom, a display switch or a panel width that the person changed is not an unsaved edit for reopenFile: GRS keeps what the page shows.",
       "If GRS cannot read the whole file, for example while the other program is still writing the file, GRS changes nothing and refuses with openedFileUnreadable. Call reopenFile again after the other program finishes. If GRS refuses with openedFileUnreadable again, tell the person that the file is missing or broken.",
       "If the answer is noOpenedFile, call requestOpenFile.",
-      "Compare the returned stamp with the stamp that the other program wrote: a different stamp means that the file changed again, or that the GRS page holds another file, even if openedFileName is the same."
+      "Compare the returned stamp with the stamp that the other program wrote: a different stamp means that the file changed again, or that the GRS page holds another file, even if openedFileName is the same.",
+      "When openedFileName ends in .xml (an MSPDI file), the returned stamp is the time when GRS read the file: check the content with readDocument instead of the stamp."
      ]
     },
     "source": {
@@ -2643,7 +2649,7 @@
         "name": "stamp",
         "type": "DocumentStamp",
         "meaning": {
-         "ja": "読み直した文書の刻印 —— ファイルが持つ刻印である（表 T-230 の `RD-4`）"
+         "ja": "読み直した文書の刻印 —— ファイルが持つ刻印であり（表 T-230 の `RD-4`）、刻印を持たない MSPDI では読んだ時刻である"
         }
        },
        {

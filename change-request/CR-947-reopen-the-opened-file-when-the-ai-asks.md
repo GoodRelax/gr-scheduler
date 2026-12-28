@@ -1,9 +1,9 @@
 # CR-947 —— ほかのプログラムが直したファイルを、AI の求めで画面が読み直し（`reopenFile`）、外で変わったファイルを黙って上書きしない
 
 > 状態: 仕様だけを当てた。コードは、本 CR の後に別のスレッドが書く（5 節）。  
-> —— 2026-12-29、Projects の Designer のスレッド。枝: `claude/project-thread-vmkhrq`。PR 303 の頭 `68ba11f71` から切った。  
+> —— 2026-12-29、Projects の Designer のスレッド。枝: `claude/project-thread-vmkhrq`。PR 303 の頭 `68ba11f71` から切り、`626de88ed` を取り込んだ。  
 > 元の求め: 「CLIで直した日程をGRS Relayでシームレスに開けるようにしておけよ。 許可が必要ならチャットで聞かせろ。 いちいちユーザーがブラウザで日程を開き直すのは嫌だろ」（2026-12-29、オーナー）。  
-> 新しい ID: `CR-947`、`AM-38`、`AV-44`、`OP-22`・`OP-23`、`SCN-220`〜`SCN-245`、`IMPS-2140`〜`IMPS-2142`、`QN-21`、ガード `isAgentReopenRoute`・`isReplacePermitted`、出来事 `agentReopenAsked`。どれも 2026-12-29 に、木 `68ba11f71` に無かった。`SCN-` は、並行の CR-945 が `SCN-211` まで、`IMPS-` は `IMPS-2133` まで使うので、間を空けて取った。  
+> 新しい ID: `CR-947`、`AM-38`、`AV-44`、`OP-22`・`OP-23`、`SCN-220`〜`SCN-251`、`IMPS-2140`〜`IMPS-2143`、`QN-21`、ガード `isAgentReopenRoute`・`isReplacePermitted`、出来事 `agentReopenAsked`。どれも 2026-12-29 に、木 `68ba11f71` に無かった。`SCN-` は、並行の CR-945 が `SCN-211` まで、`IMPS-` は `IMPS-2133` まで使うので、間を空けて取った。  
 > 当てる答え: 「a」（2026-12-29、オーナー。`Ctrl` ＋ `S` が、外で変わったファイルを黙って上書きする穴を β で直すか、への答え）。台帳の `JDG-` は統合役が振る。  
 > 外に出る名と、問い `QN-21` の文は確定した（7 節）。残る問い: 0。
 
@@ -29,14 +29,16 @@
 ### ③ 持ち主に**問わずに決めた**こと（**覆してよい**）
 
 1. ⭐ **決定 1: AI が捨てる許しを告げるときは、人に聞くもとになった拒否の刻印を添えさせる。違えば `staleStamp` でなく `unsavedEditsExist` で拒む。** 人に聞いた後に増えた編集を捨てず、AI の次の手を「人にもう一度聞く」の 1 つにするためである。拒んだときの文書を GRS が覚えて中身で比べるので、人が画面を送っただけなら聞き直さない。⚠️ AI が人に聞かずに、新しい拒否の刻印で呼ぶことまでは、GRS は止められない。
-2. ⭐ **決定 2: 人が変えた表示位置と倍率は、未保存の編集に数えず、読み直した後も保つ（`OP-23`）。** 数えると、画面を送るたびに AI が人に聞くことになる。
+2. ⭐ **決定 2: 人が変えた見え方の値（表示位置・倍率・表示の切り替え・パネルの幅）は、未保存の編集に数えず、読み直した後も保つ（`OP-23`）。** 数えると、画面を送るたびに AI が人に聞くことになる。
 3. ⭐ **決定 3: 壊れた所のあるファイルと、`Task` を除かなければ開けないファイルは、拒む。** 除いて開くと、次の保存で、除いた `Task` がファイルからも消える。人は `Ctrl` ＋ `R` で読み直し、画面の問いに答えて開ける。
 4. ⭐ **決定 4: 拒んだとき、画面に何も出さない。** AI がチャットで告げる。
 5. ⭐ **決定 5: 置き換えたとき、画面に新しい知らせを足さない。** 知らせを足すなら、画面の文のオーナーの決めが要る。
 6. ⭐ **決定 6: `Agent API` のバージョンは、本 CR では上げない。** 同じ束の CR-945 ほかと合わせて、束で 1 回上げる（BOSS-Coordinator の指示）。
 7. ⭐ **決定 7: ファイルが変わったかは、中身で比べる。** 時刻で比べると、OneDrive が時刻だけを変えたときや、中身の同じファイルに置き換わったときに、間違って問う。
 8. ⭐ **決定 8: 保存の選択面で開いたファイルを選んだときと、修正の前の上書き保存にも、同じ問いを当てる。** 同じファイルを黙って上書きする道が残ると、穴がふさがらない。
-9. ⭐ **決定 9: 消えたファイルには問わずに書こうとし、読めないファイルには書かない。**
+9. ⭐ **決定 9: ファイルが無いか読めないときは、書かずに `RS-76` を告げる。** ほかのプログラムが置き換える途中では、ファイルが短い間だけ無いことがある。`RS-76` の文で足りるので、新しい文を足さない。
+10. ⭐ **決定 10: 比べる相手は、画面の文書のもとになった中身とする。** 拒んだ読み・取りやめた読み・合流と重ねの読みで替えると、画面に入っていない変更を、次の保存が問わずに消す。
+11. ⭐ **決定 11: 「はい」の後にもう一度比べ、違えば問い直す。**
 
 ---
 
@@ -52,19 +54,19 @@
 | MCP の案内に 1 項 | 「MCP の初期化の答えに載せる案内」 | 同じ |
 | 出来事 `agentReopenAsked`、`documentFileRead` が運ぶ `isReplacePermitted`、ガード 2 つ、枝 3 つ | 表 T-290 の `fileOperationStateMachine` | `docs/spec/_source/state-machines.json` |
 | 用語 5 つ | 用語集 | `docs/spec/_source/glossary.json` |
-| 上書きの前に中身を比べる規則 | 表 T-653 の ⭐`IMPS-2140`〜`IMPS-2142`、`IMPS-967`、表 T-227 の `DI-5` | `docs/spec/spec-ch4-14.md`・`spec-ch4-15.md` |
+| 上書きの前に中身を比べる規則 | 表 T-653 の ⭐`IMPS-2140`〜`IMPS-2143`、`IMPS-967`、表 T-227 の `DI-5` | `docs/spec/spec-ch4-14.md`・`spec-ch4-15.md` |
 | 問いの場面と文 | 表 T-234 の ⭐`QN-21` | `docs/spec/_source/notification-reasons.json`・`display-words.json` |
 | ガード `isOverwriteQuestion` に `QN-21` | 表 T-290 | `docs/spec/_source/state-machines.json` |
-| メンバーの数 30 → 31 | `R2.5` の注 | `docs/spec/spec-ch5-01.md` |
-| 場面 26 | ⭐`SCN-220`〜`SCN-245` | `docs/spec/08-10-test.md` |
+| メンバーの数 30 → 31 | 5 章の、面を分けない理由の注と `UF-28`・`NF-3`・`PI-17` | `docs/spec/spec-ch5-01.md`・`spec-ch5-02.md`・`docs/spec/_source/published-entries.json` |
+| 場面 32 | ⭐`SCN-220`〜`SCN-251` | `docs/spec/08-10-test.md` |
 
 ### 1.1 数の見込み
 
 | 数 | 変わり |
 | --- | --- |
 | 表・図・要求（uid） | 変わらない |
-| 表の行 | 8 行増える（`OP-22`・`OP-23`・`AM-38`・`AV-44`・`IMPS-2140`〜`IMPS-2142`・`QN-21`） |
-| 場面 | 26 増える |
+| 表の行 | 9 行増える（`OP-22`・`OP-23`・`AM-38`・`AV-44`・`IMPS-2140`〜`IMPS-2143`・`QN-21`） |
+| 場面 | 32 増える |
 | ガード ／ 出来事 | 2 増える ／ 1 増える |
 | 問いの文 | 1 つ増える（`QN-21`） |
 | 設定値 | 変わらない |
@@ -109,6 +111,9 @@
 | 新しすぎる形式 | ⑨ | `SCN-235` |
 | 思いがけない失敗 | ⑩ | `SCN-236` |
 | `Ctrl` ＋ `S` が外の変更を上書きする | `IMPS-2140` | `SCN-238`・`SCN-241` |
+| 読んだが画面に入れなかった変更を、次の保存が消す | `IMPS-2140` | `SCN-246`・`SCN-247` |
+| 「はい」の後に、ファイルがもう一度変わる | `IMPS-2140` | `SCN-248` |
+| 保存の瞬間にファイルが無い | `IMPS-2142` | `SCN-249` |
 | 選択面で開いたファイルを選ぶ ／ 修正の前の上書き | `IMPS-2141` | `SCN-243`・`SCN-245` |
 | 今の中身を読めない | `IMPS-2142` | `SCN-244` |
 
@@ -126,7 +131,7 @@
 | `src/framework/single-html-shell/frame-loop.ts` | `Agent API` への結線。`savedDocument` を比べる相手に使う |
 | `src/adapter/agent-api-endpoint/agent-api-members.ts`・`agent-api-answers.ts`・`relayed-call.ts` | メンバーと拒否の値 |
 | `src/use-case/advance-screen-session/file-flow-values.ts` | 手で書いた型 `FileFlowOpenRoute` に `agentReopen`、`FileFlowValuesEventCarried` に `isReplacePermitted`。`importIncomingDocument` の答えを、`agentReopen` でも置き換えにする |
-| `src/framework/file-system-access-file-store/file-system-access-file-store.ts`・`src/adapter/file-gateway/file-store.ts`・`file-gateway.ts` | 最後に読むか書いた中身を持ち、開いたファイルへ書く前に比べる。書く許しは、人の押下が効いている間に、比べる前に求める |
+| `src/framework/file-system-access-file-store/file-system-access-file-store.ts`・`src/adapter/file-gateway/file-store.ts`・`file-gateway.ts` | 画面の文書のもとになった中身を持ち（`adoptFileReadToOpen` と保存の後だけで替える）、開いたファイルへ書く前と「はい」の後に比べる。`isSameEntry`、書く許しの順（`IMPS-2141`・`IMPS-2143`） |
 | `src/framework/single-html-shell/outcome-notifications-and-questions.ts` | `QN-21` を問う関数 |
 | `src/use-case/advance-screen-session/file-flow-values.ts` | 手で書いた問いの型に `QN-21` |
 
