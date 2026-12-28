@@ -19,10 +19,10 @@ const BLANK_MSPDI = mspdiText({ tasks: '' })
 const EMPTY_MSPDI = BLANK_MSPDI.replace('<Tasks></Tasks>', '')
 
 /** @purity pure */
-function groupFreeGrsJson(): Uint8Array {
+function groupFreeGrsJson(isListKept: boolean): Uint8Array {
   const draft = JSON.parse(jsonFromDocument(here())) as Loose
-  // Why: an empty taskGroups list breaks the schema (RS-25) before IV-20 is judged; a file without the list reaches IV-20.
-  delete draft['scheduleData']['taskGroups']
+  if (isListKept) draft['scheduleData']['taskGroups'] = []
+  else delete draft['scheduleData']['taskGroups']
   delete draft['scheduleData']['tasks']
   return UTF8.encode(JSON.stringify(draft))
 }
@@ -64,12 +64,21 @@ describe('Scenario: SCN-204 a task-free MSPDI opens; a GRS JSON with no task gro
   it('hand-made.json (a GRS JSON with no task group) is refused with IV-20 in its words, and the open document stays', async () => {
     const built = await shellStage()
     const before = built.loop.document()
-    await built.open(built.file('hand-made.json', groupFreeGrsJson()))
+    await built.open(built.file('hand-made.json', groupFreeGrsJson(false)))
     expect(raisedReasons(built)).toContain('IV-20')
     const told = JSON.stringify(built.last().notifications)
     expect(told).toContain(IV_20?.['text']['ja'])
     expect(told).toContain(IV_20?.['nextStep']['ja'])
     expect(built.last().openModal, 'no Open As Dialog').toBeNull()
+    expect(built.loop.document()).toBe(before)
+  })
+
+  it('empty-groups.json (an empty taskGroups list) is refused with RS-25 before IV-20, and the open document stays', async () => {
+    const built = await shellStage()
+    const before = built.loop.document()
+    await built.open(built.file('empty-groups.json', groupFreeGrsJson(true)))
+    expect(raisedReasons(built)).toContain('RS-25')
+    expect(raisedReasons(built)).not.toContain('IV-20')
     expect(built.loop.document()).toBe(before)
   })
 })
