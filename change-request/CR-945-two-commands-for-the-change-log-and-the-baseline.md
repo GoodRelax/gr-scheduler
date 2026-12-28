@@ -90,7 +90,7 @@
 5. 原稿と生成器: `document-commands.json` の `CM-121` の `union` を `ChangeLogCommand`、`CM-122` の `union` を `BaselineTaskCommand` に変える。`tools/generate_document_commands.py` の `UNITS` と `source_refs.py` の表に 2 つの組を足し、`source_refs.py` の `UnimplementedDocumentCommand` を `{'TaskGroup'}` に戻す。`components.json` の `EditDocument` の説明に 2 つの集約を足し、新しい import が要る辺（`DocumentStamp` への辺）を足す。`spec-ch5-01.md` の 表 T-075 に 2 つのユニットの行（どちらも `pure`、負う要求は `FR-384`（`OW-1`）と `FR-385`（`OW-1`））を足し、表 T-063 の `UT-2` と `UF-10` のファイルの数と、ユニットの総数を直す。
 6. `Agent API` の版: `agent-api-members.json` の `version` を `4.0.0` から `4.1.0` に上げる（足す変更なのでマイナー、規則 10 の 1 節）。`agent-api-revisions.json` に `{"agentApiVersion": "4.1.0", "whenRelayIsOlder": "recommendUpdate", "whenPageIsOlder": "recommendUpdate"}` を足す。断る下限は `4.0.0` のまま、勧める下限は `4.1.0` になる。
 7. 版の試験: `cr-822-a-call-shape-change-raises-the-agent-api-version.contract.test.ts` に `4.1.0` の対を足す（命令は指紋に入らないので、指紋は `4.0.0` と同じ見込み。走らせて確かめる）。版を字で書いた `cr-765-the-agent-api-type-and-the-relayed-params.contract.test.ts`（62〜65 行）と `cr-882-a-page-without-a-relay-key-connects-to-grs-relay-afterwards.contract.test.ts`（314 行）、2 つの下限を今の版と等しいと置く `tests/contract/relay-page-versions.ts` を直す。どれも `tests/contract/`。
-8. 命令の数や並びを数える試験: `tests/contract/cr-766-*`・`cr-919-*`・`dfc-2642-*`、`tests/unit/uf-297-planned-batch.test.ts` を走らせ、赤になった所だけを見る。
+8. 命令の数や並びを数える試験: `tests/contract/cr-766-*`・`cr-919-*`・`dfc-2642-*`、`tests/unit/uf-297-planned-batch.test.ts` を走らせ、赤になった所だけを見る。`cr-435-every-requirement-names-a-unit` は、`FR-384`・`FR-385` を負うユニットが 表 T-075 に無い間は赤になる（5 の行を足せば戻る）。
 
 ⚠️ 本 PR だけを develop に入れない。コードの PR と一緒に入れる。理由は 2 つ:
 
