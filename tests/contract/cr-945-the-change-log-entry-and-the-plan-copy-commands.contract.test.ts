@@ -106,6 +106,15 @@ describe('createChangeLogEntry adds one entry at the end of the Change Log (FR-3
     expect(page.document()).not.toHaveProperty('changeLogEntries')
   })
 
+  // Spec: UN-22
+  it('Given an entry alone, When one undo runs, Then the held entry is the only one', async () => {
+    const page = await pageOf(withOneEntry(twoTasks(PLAN)))
+    await page.send({ type: 'createChangeLogEntry', changeDescription: 'a' })
+    expect(page.document().changeLogEntries).toHaveLength(2)
+    expect(page.api.undoEdit(page.api.readStamp()).isAccepted).toBe(true)
+    expect(page.document().changeLogEntries).toEqual([{ changedAt: BEFORE, changeDescription: 'Held entry' }])
+  })
+
   // Spec: IMPS-2125, AT-132, AT-228, AT-229, AT-230
   it.each([
     ['SCN-213 an empty changeDescription', { changeDescription: '' }],
@@ -182,6 +191,23 @@ describe('copyPlanToBaselineTasks copies the current plan into baselineTasks (FR
     expect(page.document().scheduleData.tasks?.[0]?.finish).toBe(finish)
   })
 
+  // Spec: IMPS-2134
+  it('Given the copy stands after the edit, Then the plan after the edit is copied', async () => {
+    const page = await pageOf(integrationTest())
+    const finish = '2027-01-15T17:00:00'
+    await page.send({ type: 'editTask', taskUid: BASIC, set: { finish } }, { type: 'copyPlanToBaselineTasks' })
+    expect(page.baseline()?.[0]?.finish).toBe(finish)
+  })
+
+  // Spec: UN-23
+  it('Given a copy alone, When one undo runs, Then the held baseline comes back', async () => {
+    const page = await pageOf(twoTasks(MOVED, earlier))
+    await page.send({ type: 'copyPlanToBaselineTasks' })
+    expect(page.baseline()?.[0]?.finish).toBe(MOVED.finish)
+    expect(page.api.undoEdit(page.api.readStamp()).isAccepted).toBe(true)
+    expect(page.baseline()).toEqual(earlier)
+  })
+
   it('SCN-214 Given a shift after the copy, Then the baseline moves with the plan', async () => {
     const page = await pageOf(integrationTest())
     await page.send({ type: 'copyPlanToBaselineTasks' }, { type: 'shiftScheduleByMinutes', minutes: 1440 })
@@ -207,14 +233,18 @@ describe('copyPlanToBaselineTasks copies the current plan into baselineTasks (FR
   // Spec: IMPS-2135, IV-14
   it.each([
     ['an unreadable date', 'someday'],
+    ['a day the calendar does not hold', '2027-02-30T08:00:00'],
     ['a date before the accepted days', '1800-12-09T08:00:00'],
+    ['a date after the accepted days', '2300-01-01T08:00:00'],
   ])('is refused when the copy brings %s into baselineTasks', async (_name, start) => {
     const base = twoTasks(PLAN)
     const tasks = (base.scheduleData.tasks ?? []).map((task) => (task.uid === DETAIL ? { ...task, start } : task))
     const page = await pageOf({ ...base, scheduleData: { ...base.scheduleData, tasks } })
+    const before = JSON.stringify(page.document())
     const outcome = await page.send({ type: 'copyPlanToBaselineTasks' })
     expect(outcome['isAccepted']).toBe(false)
     expect(refusalsOf(outcome)).toEqual([['copyPlanToBaselineTasks', 'unusableDate']])
+    expect(JSON.stringify(page.document())).toBe(before)
     expect((await page.send({ type: 'copyPlanToBaselineTasks', taskUids: [BASIC] }))['isAccepted']).toBe(true)
   })
 })
