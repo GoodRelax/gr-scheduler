@@ -205,12 +205,16 @@ describe('copyPlanToBaselineTasks copies the current plan into baselineTasks (FR
   })
 
   // Spec: IMPS-2135, IV-14
-  it('is refused when the copy brings an unreadable date into baselineTasks', async () => {
+  it.each([
+    ['an unreadable date', 'someday'],
+    ['a date before the accepted days', '1800-12-09T08:00:00'],
+  ])('is refused when the copy brings %s into baselineTasks', async (_name, start) => {
     const base = twoTasks(PLAN)
-    const tasks = (base.scheduleData.tasks ?? []).map((task) => (task.uid === DETAIL ? { ...task, start: 'someday' } : task))
+    const tasks = (base.scheduleData.tasks ?? []).map((task) => (task.uid === DETAIL ? { ...task, start } : task))
     const page = await pageOf({ ...base, scheduleData: { ...base.scheduleData, tasks } })
     const outcome = await page.send({ type: 'copyPlanToBaselineTasks' })
     expect(outcome['isAccepted']).toBe(false)
+    expect(refusalsOf(outcome)).toEqual([['copyPlanToBaselineTasks', 'unusableDate']])
     expect((await page.send({ type: 'copyPlanToBaselineTasks', taskUids: [BASIC] }))['isAccepted']).toBe(true)
   })
 })

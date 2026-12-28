@@ -2,7 +2,7 @@
 
 > 状態: 仕様だけを当てた。コードは、本 CR の後に別のスレッドが書く（5 節）。  
 > —— 2026-12-29、Projects の Designer のスレッド。枝: `claude/project-thread-logmi2`。PR 303（`CR-944`）の頭 `572f3a120` から切り、`68ba11f71` を取り込んだ。PR 303 が先に入ることを前提にする。  
-> 当てる裁定: `JDG-4955`（2 つの命令の名と中身、BGQA134 の問 2 の a）・`JDG-4956`（β に入れる）。  
+> 当てる裁定: `JDG-4955`（2 つの命令の名と中身、BGQA134 の問 2 の a）・`JDG-4956`（β に入れる）。オーナーは 2026-12-29 に、`copyPlanToBaselineTasks` の説明に「上書きすること」「正式に計画を変えたときだけ使うのを勧めること」「変更前のファイルを控えること」を書くと決めた（`JDG-` の番号は統合役が振る）。  
 > 新しい ID: `CR-945`、`FR-384`・`FR-385`、表 T-754・表 T-755、`IMPS-2125`〜`IMPS-2135`、`UN-22`・`UN-23`、`CM-121`・`CM-122`、`SCN-207`〜`SCN-215`。`FR-384`・`FR-385`・`T-754`・`T-755`・`IMPS-2125`・`UN-22`・`UN-23`・`CM-121`・`CM-122`・`SCN-207`・`CR-945` は、2026-12-29 に、新しい順の 40 の枝（手元と remote）の `docs/spec`・`change-request`・`tests` で 0 件だった。続きの番号（`IMPS-2126` 以降・`SCN-208` 以降）は、木 `572f3a120` で使う最大の番号の次から続けて取った。  
 > 残る問い: 1（7 節の英文を、この文でよいか）。
 
@@ -33,7 +33,8 @@
 - 決定 5: 2 つの命令とも「元に戻す」の対象にする（`UN-22`・`UN-23`）。変更と同じバッチで渡せば、1 度の「元に戻す」で両方が戻る。
 - 決定 6: 変更履歴だけの書き込みは、スケジュールデータの群の刻を動かさない（表 T-052 の `DR-4` で、変更履歴はどちらの群にも入らない）。
 - 決定 7: バッチの中では、先に並ぶ命令を当てた後の予定を写す（`IMPS-2134`）。今の書き込みの道が命令を順に当てるのと同じである。全体をずらす 2 つの命令（`CM-98`・`CM-99`）は前回予定も一緒に動かす（表 T-377 の `BS-1`、表 T-379 の `WH-7`）ので、先に写しても、ずらす前の日付は残らない。本 CR は、ずらす命令の決まりを変えない。
-- 決定 8: 画面に入口を足さない。裁定は、`Agent API`・GRS Relay・GRS CLI の命令だけを言う。
+- 決定 8: 使い方の勧め（正式に承認したときだけ使う・先にファイルを控える・理由を変更履歴に残す）は、説明に書くだけで、`GRS` は確かめない。`GRS` は、計画が承認されたかも、ファイルを控えたかも知る手段を持たない。
+- 決定 9: 画面に入口を足さない。裁定は、`Agent API`・GRS Relay・GRS CLI の命令だけを言う。
 
 ---
 
@@ -89,7 +90,7 @@
 5. 原稿と生成器: `document-commands.json` の `CM-121` の `union` を `ChangeLogCommand`、`CM-122` の `union` を `BaselineTaskCommand` に変える。`tools/generate_document_commands.py` の `UNITS` と `source_refs.py` の表に 2 つの組を足し、`source_refs.py` の `UnimplementedDocumentCommand` を `{'TaskGroup'}` に戻す。`components.json` の `EditDocument` の説明に 2 つの集約を足し、新しい import が要る辺（`DocumentStamp` への辺）を足す。`spec-ch5-01.md` の 表 T-075 に 2 つのユニットの行（どちらも `pure`、負う要求は `FR-384`（`OW-1`）と `FR-385`（`OW-1`））を足し、表 T-063 の `UT-2` と `UF-10` のファイルの数と、ユニットの総数を直す。
 6. `Agent API` の版: `agent-api-members.json` の `version` を `4.0.0` から `4.1.0` に上げる（足す変更なのでマイナー、規則 10 の 1 節）。`agent-api-revisions.json` に `{"agentApiVersion": "4.1.0", "whenRelayIsOlder": "recommendUpdate", "whenPageIsOlder": "recommendUpdate"}` を足す。断る下限は `4.0.0` のまま、勧める下限は `4.1.0` になる。
 7. 版の試験: `cr-822-a-call-shape-change-raises-the-agent-api-version.contract.test.ts` に `4.1.0` の対を足す（命令は指紋に入らないので、指紋は `4.0.0` と同じ見込み。走らせて確かめる）。版を字で書いた `cr-765-the-agent-api-type-and-the-relayed-params.contract.test.ts`（62〜65 行）と `cr-882-a-page-without-a-relay-key-connects-to-grs-relay-afterwards.contract.test.ts`（314 行）、2 つの下限を今の版と等しいと置く `tests/contract/relay-page-versions.ts` を直す。どれも `tests/contract/`。
-8. 命令の数や並びを数える試験: `tests/contract/cr-766-*`・`cr-919-*`・`dfc-2642-*`、`tests/unit/uf-297-planned-batch.test.ts` を走らせ、赤になった所だけを見る。
+8. 命令の数や並びを数える試験: `tests/contract/cr-766-*`・`cr-919-*`・`dfc-2642-*`、`tests/unit/uf-297-planned-batch.test.ts` を走らせ、赤になった所だけを見る。`cr-435-every-requirement-names-a-unit` は、`FR-384`・`FR-385` を負うユニットが 表 T-075 に無い間は赤になる（5 の行を足せば戻る）。
 
 ⚠️ 本 PR だけを develop に入れない。コードの PR と一緒に入れる。理由は 2 つ:
 
@@ -132,6 +133,7 @@ GRS CLI（PR 298）: `tools/grs-cli/grs-cli-core.ts` は `applyCommands` の束�
 `copyPlanToBaselineTasks`:
 
 > Copies `uid`, `name`, `start`, `finish` and `milestone` of tasks into `scheduleData.baselineTasks`, the earlier plan that GRS draws as Baseline Outlines.  
+> `copyPlanToBaselineTasks` overwrites the baseline. Use `copyPlanToBaselineTasks` only when the project officially approves the first plan or a change of the plan, not to follow daily delays. Back up the file before the command. Send `createChangeLogEntry` in the same batch to record the reason.  
 > GRS copies the plan after applying the earlier commands of the same batch. To keep the plan from before an edit of tasks, put `copyPlanToBaselineTasks` before the commands that edit the tasks. `shiftScheduleByMinutes` and `shiftScheduleToStartDay` also move `baselineTasks`, so a copy does not keep the dates from before a shift.  
 > When `taskUids` is absent, GRS copies every task and replaces all rows of `baselineTasks`. When `taskUids` names tasks, GRS writes only the rows of the named tasks and keeps the other rows.  
 > When `taskUids` is empty or a uid in `taskUids` names no task, GRS refuses the command.  
