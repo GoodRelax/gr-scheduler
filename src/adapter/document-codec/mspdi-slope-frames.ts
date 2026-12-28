@@ -233,7 +233,7 @@ export function withSlopesReadToFit(scheduleData: ScheduleData): {
   const within = workingCalendarOf(scheduleData)
   const minutesPerDay = slopeMinutesPerDayOf(project)
   let shortenedSlopeTasks = 0
-  const tasks = (scheduleData.tasks ?? []).map(/** @purity non-pure */ (task): Task => {
+  const tasks = scheduleData.tasks?.map(/** @purity non-pure */ (task): Task => {
     const { passthrough, ...days } = slopeOfPassthrough(task.grs.passthrough, frames)
     const { passthrough: _read, ...grs } = task.grs
     const read = { ...grs, ...minutesOfDays(days, minutesPerDay) }
@@ -243,9 +243,10 @@ export function withSlopesReadToFit(scheduleData: ScheduleData): {
     if (isShortened) shortenedSlopeTasks += 1
     return { ...task, grs: { ...grs, ...minutes, ...(passthrough === undefined ? {} : { passthrough }) } }
   })
-  if (projectPassthrough === undefined || frames.size === 0) return { scheduleData: { ...scheduleData, tasks }, shortenedSlopeTasks }
+  const fitted = tasks === undefined ? scheduleData : { ...scheduleData, tasks }
+  if (projectPassthrough === undefined || frames.size === 0) return { scheduleData: fitted, shortenedSlopeTasks }
   const renamed = { ...project, grs: { ...project.grs, passthrough: withDayAliasesRenamed(projectPassthrough, frames) } }
-  return { scheduleData: { ...scheduleData, project: renamed, tasks }, shortenedSlopeTasks }
+  return { scheduleData: { ...fitted, project: renamed }, shortenedSlopeTasks }
 }
 
 export interface ClaimedFrame {

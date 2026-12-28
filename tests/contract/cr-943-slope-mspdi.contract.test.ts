@@ -2,8 +2,9 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { documentFromMspdi, mspdiFromDocument } from '../../src/adapter/document-codec/document-codec'
+import { documentFromMspdi, jsonFromDocument, mspdiFromDocument } from '../../src/adapter/document-codec/document-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
+import { validateDocument } from '../fixtures/grs-document'
 import { asDocument, mspdiTask, mspdiText, taskOf, taskRow } from '../unit/cr-646-stage'
 import { OPEN_CHOOSER, UTF8, shellStage } from './cr-610-file-flow-stage'
 
@@ -108,6 +109,19 @@ describe('SCN-200 -- slope minutes through MSPDI', () => {
     const found = read(dayFile(0, 0, definitions, value(START_FRAME, 2) + value(FINISH_FRAME, 90)))
     expect(slopesOf(found.document)).toEqual([90, undefined])
     expect(found.shortenedSlopeTasks).toBe(0)
+  })
+
+  // Spec: EX-6
+  it.each([
+    ['no slope frames', mspdiText({ tasks: '' })],
+    ['minute frames', dayFile(0, 0, minuteDefinitions).replace(/<Tasks>.*<\/Tasks>/, '<Tasks></Tasks>')],
+    ['day frames', dayFile(0, 0).replace(/<Tasks>.*<\/Tasks>/, '<Tasks></Tasks>')],
+  ])('SCN-200: a file without tasks and with %s holds no tasks key, and its GRS JSON fits the schema', (_frames, text) => {
+    expect(text).toContain('<Tasks></Tasks>')
+    const found = read(text)
+    expect(found.document.scheduleData).not.toHaveProperty('tasks')
+    expect(found.shortenedSlopeTasks).toBe(0)
+    expect(validateDocument(JSON.parse(jsonFromDocument(found.document))).errors).toEqual([])
   })
 
   it.each([

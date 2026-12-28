@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 622 | 7889 | 9 | 0 | 12 | 4 |
+| `contract` | TS-5 | VT-2 | 622 | 7890 | 9 | 0 | 12 | 4 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 224 | 1482 | 2 | 0 | 0 | 0 |
 | `unit` | TS-6 | - | 331 | 5404 | 0 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 23 | 35 | 0 | 0 | 0 | 0 |
-| **all** | | | 1206 | 14903 | 11 | 1 | 14 | 5 |
+| **all** | | | 1206 | 14904 | 11 | 1 | 14 | 5 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -778,7 +778,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-943-slope-commands-and-opening.contract.test.ts` | 2 | FR-023 | - | - | CM-105, FD-6, FD-7, IV-12 | - | - | - | - |
 | `tests/contract/cr-943-slope-converter.contract.test.ts` | 5 | - | - | - | RS-91 | - | - | - | - |
 | `tests/contract/cr-943-slope-handle.contract.test.ts` | 6 | - | - | T-378 | FD-6 | - | - | - | - |
-| `tests/contract/cr-943-slope-mspdi.contract.test.ts` | 7 | - | - | - | EX-6, EX-8, EX-16, RS-116 | - | - | - | - |
+| `tests/contract/cr-943-slope-mspdi.contract.test.ts` | 8 | - | - | - | EX-6, EX-8, EX-16, RS-116 | - | - | - | - |
 | `tests/contract/cr-943-slope-panel-and-refusal.contract.test.ts` | 10 | FR-023 | - | - | FD-4, FD-5, FD-6, IV-12, RS-86, TX-13 | - | - | - | - |
 | `tests/contract/cr-943-slope-width-and-time-of-day.contract.test.ts` | 1 | FR-158 | - | - | TX-13 | - | - | - | - |
 | `tests/contract/dfc-1000-hf-10-the-open-all-stance-counts-every-placed-task-group.test.ts` | 10 | - | - | T-051, T-109 | HF-2, HF-10, IC-58, IC-74, RS-31 | - | - | - | - |
