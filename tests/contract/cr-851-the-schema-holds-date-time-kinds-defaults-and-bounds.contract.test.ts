@@ -413,8 +413,13 @@ describe('IMPS-1376 -- the schema prints each stored key`s default, read from se
 })
 
 describe('IMPS-1376 -- a bound that names a not-stored constant is printed as that constant`s number', () => {
-  it('settings.json names such bounds (zoomMax, maxGroupDepth, pinnedTaskGroupMax)', () => {
-    expect(constantBounds.map((one) => one.constant).sort()).toEqual(['maxGroupDepth', 'pinnedTaskGroupMax', 'zoomMax'])
+  it('settings.json names such bounds (maxGroupDepth, pinnedTaskGroupMax)', () => {
+    expect(constantBounds.map((one) => one.constant).sort()).toEqual(['maxGroupDepth', 'pinnedTaskGroupMax'])
+  })
+
+  // Spec: S-75, JDG-4933
+  it('S-75: the printed ceiling of dayWidthPx is the number 1440 (24 hours of 60 px)', () => {
+    expect(printedBound('dayWidthPx', 'max')).toBe(24 * 60)
   })
 
   it.each(constantBounds.map((one) => [`${one.id} ${one.key} ${one.side} = ${one.constant}`, one] as const))(
