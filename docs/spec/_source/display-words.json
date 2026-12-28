@@ -5956,6 +5956,13 @@
    }
   },
   {
+   "part": "numberedName",
+   "text": {
+    "ja": "{name} {n}",
+    "en": "Additional Time Zone {n}"
+   }
+  },
+  {
    "part": "shiftUnit",
    "text": {
     "ja": "時間:分（例 -16:00）",
@@ -7286,8 +7293,8 @@
   {
    "part": "none",
    "text": {
-    "ja": "列のフィルターなし",
-    "en": "No column filter"
+    "ja": "探す語も列のフィルターもなし",
+    "en": "No search word, no column filter"
    }
   }
  ],

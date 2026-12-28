@@ -342,11 +342,12 @@ describe(`the base change commands -- ${FR_156_ONE_WRITE}`, () => {
 describe(`FO-15 -- ${FR_156_DISPLAY_ROWS}`, () => {
   const ROWS = ['K-145:1', 'K-145:2', 'K-145:3', 'K-145:4']
 
-  it.each(['ja', 'en'] as const)('%s: four rows named the K-145 word and 1..4, each offering none and all 39 rows', async (language) => {
+  it.each(['ja', 'en'] as const)('%s: four rows named 1..4 (ja the K-145 word, en the singular Additional Time Zone), each offering none and all 39 rows', async (language) => {
     const built = await shiftStage(benchOf(TASKS), language)
     for (const [index, row] of ROWS.entries()) {
       const field = fieldOf(built, row)
-      expect(field.name).toBe(`${settingWord('K-145', language)} ${String(index + 1)}`)
+      const word = language === 'en' ? 'Additional Time Zone' : settingWord('K-145', language)
+      expect(field.name).toBe(`${word} ${String(index + 1)}`)
       const chooser = chooserOf(field)
       // Why: CR-787 (FR-156) -- none first, then every row on two lines, beside choiceValues.
       expect(chooser.choices?.[0]).toContain(timeZoneWord('none', language))

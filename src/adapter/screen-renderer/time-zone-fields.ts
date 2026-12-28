@@ -227,7 +227,8 @@ export function displayTimeZonesFields(settings: DocumentSettings, language: Dis
   return DISPLAY_TIME_ZONE_SLOTS.map(/** @purity semi-pure-immutable */ (slot) => {
     const of = (key: string): string => `${slot}${DISPLAY_TIME_ZONE_SLOT_SEPARATOR}${key}`
     const number = String(slot + 1)
-    const numbered = (word: string): string => `${word} ${number}`
+    // Why: FO-15 -- ja adds the number to the K-145 name, en uses the singular Additional Time Zone.
+    const numbered = (word: string): string => timeZoneFieldWord('numberedName', language).replace('{name}', word).replace('{n}', number)
     const segments = named.nameBreakSegments
     return {
       row: `${row}${DISPLAY_TIME_ZONE_ROW_SEPARATOR}${number}`,
