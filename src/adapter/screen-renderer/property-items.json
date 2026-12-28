@@ -201,12 +201,23 @@
   {
    "specTableRowId": "PR-14",
    "columns": [
-    "grs.startSlopeCalendarDays",
-    "grs.finishSlopeCalendarDays"
+    "grs.startSlopeElapsedMinutes"
    ],
    "inputKinds": [
-    "数値",
-    "数値"
+    "文字"
+   ],
+   "isReadOnly": false,
+   "appliesTo": "Task",
+   "shownFor": "task",
+   "oneInput": false
+  },
+  {
+   "specTableRowId": "PR-57",
+   "columns": [
+    "grs.finishSlopeElapsedMinutes"
+   ],
+   "inputKinds": [
+    "文字"
    ],
    "isReadOnly": false,
    "appliesTo": "Task",

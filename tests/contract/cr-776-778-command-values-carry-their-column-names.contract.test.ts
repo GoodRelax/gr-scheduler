@@ -100,8 +100,9 @@ describe('CR-776 -- the manuscript: a value that writes one column carries that 
     const renamed: [string, string, string, string][] = [
       ['CM-104', 'date', 'statusDate', 'AT-13'],
       ['CM-111', 'hue', 'themeHue', 'S-73'],
-      ['CM-105', 'days', 'startSlopeCalendarDays', 'AT-40'],
-      ['CM-105', 'days', 'finishSlopeCalendarDays', 'AT-41'],
+      // Why: CR-943 counts the slopes in elapsed minutes, so the two slope values carry the column names of today.
+      ['CM-105', 'days', 'startSlopeElapsedMinutes', 'AT-40'],
+      ['CM-105', 'days', 'finishSlopeElapsedMinutes', 'AT-41'],
       ['CM-105', 'parentUid', 'parentTaskUid', 'AT-25'],
       ['CM-106', 'glyph', 'milestoneShape', 'AT-101'],
       ['CM-26', 'label', 'name', 'AT-53'],
@@ -160,7 +161,7 @@ const write = (api: AgentApi, commands: readonly unknown[]) =>
 
 const documentOf = (bench: ShellBench): any => bench.loop.document()
 const groupName = (bench: ShellBench): unknown => documentOf(bench).scheduleData.taskGroups.find((g: any) => g.id === 'g1').name
-const startSlope = (bench: ShellBench): unknown => documentOf(bench).scheduleData.tasks.find((t: any) => t.uid === 1).grs.startSlopeCalendarDays
+const startSlope = (bench: ShellBench): unknown => documentOf(bench).scheduleData.tasks.find((t: any) => t.uid === 1).grs.startSlopeElapsedMinutes
 
 interface Sample {
   readonly title: string
@@ -180,7 +181,7 @@ const SAMPLES: Sample[] = [
   { title: 'editTaskGroup set.name (was setTaskGroupName label) -> AT-53', type: 'editTaskGroup', target: { taskGroupId: 'g1' }, newName: 'name', oldName: 'label', value: 'Renamed group', read: groupName },
   { title: 'editProject set.statusDate (was setStatusDate date) -> AT-13', type: 'editProject', target: {}, newName: 'statusDate', oldName: 'date', value: '2026-04-08T00:00:00', read: (b) => documentOf(b).scheduleData.project.statusDate },
   { title: 'editDocumentSettings set.themeHue (was setThemeHue hue) -> S-73', type: 'editDocumentSettings', target: {}, newName: 'themeHue', oldName: 'hue', value: 'green', read: (b) => documentOf(b).documentSettings.themeHue },
-  { title: 'editTask set.grs.startSlopeCalendarDays (was setTaskFadeInDays days) -> AT-40', type: 'editTask', target: { taskUid: 1 }, newName: 'startSlopeCalendarDays', oldName: 'days', value: 2, read: startSlope, setOf: (key, value) => ({ grs: { [key]: value } }) },
+  { title: 'editTask set.grs.startSlopeElapsedMinutes (was setTaskFadeInDays days) -> AT-40', type: 'editTask', target: { taskUid: 1 }, newName: 'startSlopeElapsedMinutes', oldName: 'days', value: 2880, read: startSlope, setOf: (key, value) => ({ grs: { [key]: value } }) },
   { title: 'editDocumentSettings set.displayScaleRatio (was setDisplayScale scale) -> S-234', type: 'editDocumentSettings', target: {}, newName: 'displayScaleRatio', oldName: 'scale', value: 1.25, read: (b) => documentOf(b).documentSettings.displayScaleRatio },
 ]
 

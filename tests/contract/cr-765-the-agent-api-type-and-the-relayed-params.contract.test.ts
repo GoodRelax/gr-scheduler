@@ -58,11 +58,11 @@ const noNotice = (): void => undefined
 describe('AM-1 and AG-1: the version the AgentApi hands out is the one the table prints', () => {
   // Spec: IMPS-1059
   it('pageAgentApiVersion is the semver the prose of T-107 gives and the manuscript declares (JDG-2741, CR-905)', () => {
-    // Why: 3.0.0 since DFC-4099 narrowed closeWindow (AM-33) to one value, a major change (10-versions.md section 1).
-    expect(installAgentApi(stubbedWiring).pageAgentApiVersion).toBe('3.0.0')
-    expect(MANUSCRIPT.version).toBe('3.0.0')
+    // Why: 4.0.0 since CR-943 renamed the slope values to elapsed minutes, a major change (10-versions.md section 1).
+    expect(installAgentApi(stubbedWiring).pageAgentApiVersion).toBe('4.0.0')
+    expect(MANUSCRIPT.version).toBe('4.0.0')
     expect(MANUSCRIPT.version).toMatch(/^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/)
-    expect(PRINTED).toContain('いまの版は `3.0.0` である（`AM-1` が返す値）')
+    expect(PRINTED).toContain('いまの版は `4.0.0` である（`AM-1` が返す値）')
   })
 
   it('newestKnownGrsJsonVersion is the format version the page was wired with (AM-2)', () => {

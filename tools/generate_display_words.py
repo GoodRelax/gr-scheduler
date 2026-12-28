@@ -96,7 +96,7 @@ ARM_TABLE = 'T-023b'
 # this dictionary. ⛔ Do not let the panel draw the column name itself --
 # that is how `strokeColor` and `fadeInDays` reach the screen (DFC-81,
 # DFC-84).
-# ⚠️ ONE WORD PER ROW, NOT PER COLUMN. PR-14 carries two columns and its
+# ⚠️ ONE WORD PER ROW, NOT PER COLUMN. PR-35 carries two columns and its
 # word has to fit on one line over both, so the word is the row's and is
 # never built by joining the columns'.
 PROPERTY_TABLE = 'T-016'
@@ -377,6 +377,7 @@ COLOR_FIELD_PARTS = ('custom', 'themeHint', 'noFill', 'noLine', 'defaultColor',
 # (JDG-1654).
 PROPERTY_FIELD_PARTS = ('dependencyEnd', 'addResource', 'derivedParent',
                         'undecidedParent', 'noParent', 'pxUnit', 'daysUnit',
+                        'slopeDayHint', 'slopeLimit',
                         'lagDays', 'linkHintFS', 'linkHintSF', 'linkHintFF',
                         'linkHintSS', 'resumeValidHint', 'workingDaysUnit')
 

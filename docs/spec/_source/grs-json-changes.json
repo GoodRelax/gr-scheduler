@@ -34,6 +34,20 @@
    "entity": "Project",
    "column": "xmlns",
    "rule": "EX-19"
+  },
+  {
+   "grsJsonVersion": "2.0.0",
+   "kind": "converted",
+   "entity": "Task",
+   "column": "startSlopeCalendarDays",
+   "rule": "IMPS-2121"
+  },
+  {
+   "grsJsonVersion": "2.0.0",
+   "kind": "converted",
+   "entity": "Task",
+   "column": "finishSlopeCalendarDays",
+   "rule": "IMPS-2121"
   }
  ]
 }

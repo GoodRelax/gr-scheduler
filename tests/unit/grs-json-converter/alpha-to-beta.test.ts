@@ -13,9 +13,15 @@ import { dateTextOf, finishSideDayOf } from '../../../src/entity/document-model/
 import startupTemplateManifest from '../../../src/framework/single-html-shell/startup-template-manifest.json'
 import { ALPHA_SCHEMA_VERSION, convertAlphaToBeta } from '../../../tools/grs-json-converter/alpha-to-beta.mjs'
 import { convertEarlyBetaToSemver } from '../../../tools/grs-json-converter/early-beta-to-semver.mjs'
+import { convertSemver1ToSemver2 } from '../../../tools/grs-json-converter/semver-1-to-2.mjs'
 import { betaOpenRefusals } from './beta-opens'
 
 type Obj = Record<string, any>
+
+// Why: JCR-32 counts one slope day as 1440 elapsed minutes, nights and holidays included.
+const MINUTES_PER_SLOPE_DAY = 1440
+// Why: JCR-33 on the plan 2026-12-01T08:00 to 12-04T17:00 (3 days and 9 hours) with slopes of 2 and 5 days: the start slope is kept, the finish slope gets the rest.
+const CUT_SLOPES_OF_IV_12_CASE: [number, number] = [2 * MINUTES_PER_SLOPE_DAY, 3 * MINUTES_PER_SLOPE_DAY + 9 * 60 - 2 * MINUTES_PER_SLOPE_DAY]
 
 const ROOT = process.cwd()
 const read = (path: string): any => JSON.parse(readFileSync(join(ROOT, path), 'utf8'))
@@ -26,10 +32,11 @@ const ajv = new Ajv2020({ allErrors: true, strict: false, logger: false })
 const validateBeta = ajv.compile(betaSchema)
 
 const generatedChanges: Obj[] = read('docs/spec/_source/grs-document.schema.json')['x-grsChanges'] ?? []
-// Why: JCS-1 writes the early beta (JCV-2): the one ledger row in the instant form; JCS-2 then writes JCV-3 (CR-906).
+// Why: JCS-1 writes the early beta (JCV-2): the one ledger row in the instant form; JCS-2 then writes JCV-3 (CR-906), JCS-3 JCV-4 (CR-943).
 const instantRows = generatedChanges.filter((row: Obj) => typeof row.grsJsonVersion === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(row.grsJsonVersion))
 const BETA_VERSION: string | undefined = instantRows.length === 1 ? instantRows[0]?.grsJsonVersion : undefined
 const SEMVER_VERSION: string | undefined = generatedChanges.find((row: Obj) => typeof row.grsJsonVersion === 'string' && /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(row.grsJsonVersion))?.grsJsonVersion
+const NEWEST_VERSION: string | undefined = generatedChanges.find((row: Obj) => typeof row.grsJsonVersion === 'string' && /^2\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(row.grsJsonVersion))?.grsJsonVersion
 // Why: the other tests run while the row is missing; the version tests below fail then.
 const conversionVersion = BETA_VERSION ?? '1970-01-01T00:00:00Z'
 const convertWith = (alpha: unknown) => convertAlphaToBeta(alpha, conversionVersion)
@@ -80,7 +87,7 @@ const convert = (alpha: unknown): { beta: Obj; notes: string[] } => {
   expect(errorsOf(result.beta)).toEqual([])
   expect(orderBreaks(result.beta, betaSchema, '')).toEqual([])
   // Why: DFC-4029; the schema alone let through files that the beta GRS refuses, so every output must also open.
-  expect(betaOpenRefusals(semverOf(result.beta))).toEqual([])
+  expect(betaOpenRefusals(newestOf(result.beta).doc)).toEqual([])
   return { beta: result.beta as Obj, notes: result.notes }
 }
 
@@ -89,6 +96,12 @@ const semverOf = (earlyBeta: unknown): Obj => {
   if (!done.ok) throw new Error(`JCS-2 refused: ${done.message}`)
   expect(done.notes).toEqual([])
   return done.doc as Obj
+}
+
+const newestOf = (earlyBeta: unknown): { doc: Obj; notes: string[] } => {
+  const done = convertSemver1ToSemver2(semverOf(earlyBeta), NEWEST_VERSION ?? '2.0.0')
+  if (!done.ok) throw new Error(`JCS-3 refused: ${done.message}`)
+  return { doc: done.doc as Obj, notes: done.notes }
 }
 
 
@@ -214,14 +227,19 @@ describe('versions and the mapping table', () => {
     expect(alphaSchema.properties.schemaVersion.const).toBe(ALPHA_SCHEMA_VERSION)
   })
   // Why: CR-906; the running GRS refuses the early beta (RS-91) and opens what JCS-2 writes from the same document.
-  it('JCR-29: the running GRS refuses the JCS-1 output alone with RS-91 and opens the JCS-2 output as a known version', () => {
+  it('JCR-29 / JCR-32: the running GRS refuses the JCS-1 and JCS-2 outputs with RS-91 and opens the JCS-3 output as a known version', () => {
     const early = convert(baseDocument()).beta
     const reading = documentFromJson(JSON.stringify(early), startupTemplateManifest.grsJsonVersion)
     expect(reading.ok).toBe(false)
     if (!reading.ok) expect(reading.reason).toBe('RS-91')
     const semver = semverOf(early)
     expect(semver.grsJsonVersion).toBe(SEMVER_VERSION)
-    const opened = documentFromJson(JSON.stringify(semver), startupTemplateManifest.grsJsonVersion)
+    const older = documentFromJson(JSON.stringify(semver), startupTemplateManifest.grsJsonVersion)
+    expect(older.ok).toBe(false)
+    if (!older.ok) expect(older.reason).toBe('RS-91')
+    const newest = newestOf(early).doc
+    expect(newest.grsJsonVersion).toBe(NEWEST_VERSION)
+    const opened = documentFromJson(JSON.stringify(newest), startupTemplateManifest.grsJsonVersion)
     expect(opened.ok).toBe(true)
     if (opened.ok) expect(opened.formatVersion).toBe('known')
   })
@@ -634,17 +652,17 @@ describe('REVIEW-1 adversarial inputs', () => {
     expect(notes.some((note) => note.includes('The name of task 1 had 516 characters') && note.endsWith(longName))).toBe(true)
   })
 
-  // Why: BGQA76 question 4 and CR-906 1.1 (12); an alpha file always ends as GRS JSON 1.0.0, so the notes name that target.
-  it('BGQA76 q4: an alpha note names the target GRS JSON 1.0.0, and no note or refusal says the beta', () => {
+  // Why: BGQA76 question 4 and CR-906 1.1 (12); an alpha file always ends as GRS JSON 2.0.0 (CR-943), so the notes name that target.
+  it('BGQA76 q4: an alpha note names the target GRS JSON 2.0.0, and no note or refusal says the beta', () => {
     const doc = withTasks(baseDocument(), [alphaTask(1)])
     doc.schedule.project.name = 'P'.repeat(300)
     const { notes } = convert(doc)
-    expect(notes.some((note) => note.includes('project.name had 300 characters, more than GRS JSON 1.0.0 allows'))).toBe(true)
+    expect(notes.some((note) => note.includes('project.name had 300 characters, more than GRS JSON 2.0.0 allows'))).toBe(true)
     expect(notes.join('\n')).not.toMatch(/the beta/i)
     const source = readFileSync(join(ROOT, 'tools/grs-json-converter/alpha-to-beta.mjs'), 'utf8').split('\n')
     const told = source.filter((line) => /(notes\.add|Refusal\()/.test(line)).map((line) => line.replace(/\$\{[^}]*\}/g, ''))
     expect(told.filter((line) => /\bbeta\b/i.test(line))).toEqual([])
-    expect(told.filter((line) => line.includes('GRS JSON 1.0.0')).length).toBe(29)
+    expect(told.filter((line) => line.includes('GRS JSON 2.0.0')).length).toBe(29)
   })
 
   it('a5 (F5): the time of day of scrollDate is ignored, as alpha drew it; the fraction moves whole days', () => {
@@ -893,11 +911,16 @@ describe('DFC-4029: files the alpha GRS opened convert to files the beta GRS ope
     expect(beta.scheduleData.highlightBoxes[0].style.stroke.color).toEqual({ type: 'theme' })
   })
 
-  it('IV-12: slopes longer than the plan are cut as alpha drew a rectangle, the start slope first', () => {
+  it('IV-12: slopes longer than the plan are kept by JCS-1 and cut by JCS-3, the start slope first (JCR-33)', () => {
     const doc = twoTasks()
     doc.schedule.tasks[0] = alphaTask(1, { start: '2026-12-01T08:00:00', finish: '2026-12-04T17:00:00', fadeInDays: 2, fadeOutDays: 5 })
-    const grs = convert(doc).beta.scheduleData.tasks[0].grs
-    expect([grs.startSlopeCalendarDays, grs.finishSlopeCalendarDays]).toEqual([2, 1])
+    const early = convert(doc).beta
+    const written = early.scheduleData.tasks[0].grs
+    expect([written.startSlopeCalendarDays, written.finishSlopeCalendarDays]).toEqual([2, 5])
+    const newest = newestOf(early)
+    const grs = newest.doc.scheduleData.tasks[0].grs
+    expect([grs.startSlopeElapsedMinutes, grs.finishSlopeElapsedMinutes]).toEqual(CUT_SLOPES_OF_IV_12_CASE)
+    expect(newest.notes.some((note) => note.startsWith('The converter shortened the slopes of a task'))).toBe(true)
   })
 
   it('IV-15: an import origin later than the import count, or origins with no count, are brought within it', () => {

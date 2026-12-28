@@ -7,9 +7,9 @@ import {
   actualLastDay,
   dayOf,
   dayOfInstant,
-  finishSideDayOf,
   planDaysOf,
   plannedInstantsOf,
+  slopeRoomMinutesOf,
   MINUTES_PER_CALENDAR_DAY,
   progressStatus,
   startColumnDayOf,
@@ -37,6 +37,7 @@ import {
 } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
 import {
   snappedInstantAtX,
+  taskPlacement,
   type TaskGroupPlacement,
 } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import { pastedUidsOf, type DocumentCommand } from '../../use-case/edit-document/edit-document'
@@ -64,7 +65,6 @@ import {
   snapMinutesOfView,
   isScrollPositionInForce,
   isSwallowedSecondPress,
-  pointerDaySerial,
   scrolledAnchor,
   serialOfDay,
   type ActualEndHold,
@@ -159,7 +159,7 @@ export function commandFromGrab(
       return CONSUMED_ELSEWHERE
     case 'GA-7':
     case 'GA-8':
-      return slopeEndWrite(context, release, uid, grab)
+      return slopeEndWrite(context, press, release, uid, grab)
     case 'GA-1':
     case 'GA-10':
     case 'GA-2':
@@ -818,34 +818,26 @@ function isSameLeaderTarget(held: LeaderTarget, placed: LeaderTarget): boolean {
   return held.type === placed.type
 }
 
-// Spec: FR-016, FD-5, RV-6, IMPS-1585, IMPS-1587, IMPS-1588, IMPS-1903, IMPS-1905, PE-11
-// Why: compared in days, not pixels -- the table forbids a drag threshold; an unset end released on the day it
-// stood on stays unset instead of turning into an explicit 0, which draws flat.
+// Spec: FR-016, FR-103, T-378, FD-5, IMPS-1585, IMPS-1587, IMPS-1588, IMPS-1903, IMPS-1905, PE-11
+// Why: a release compares with the length the handle stood for, so an unset end stays unset (an explicit 0 draws
+// flat) and a held fraction is not rounded away by a press that did not move.
 /** @purity pure */
-function slopeEndWrite(context: InputContext, release: PointerInput, uid: number, grab: 'GA-7' | 'GA-8'): TranslatedInput {
+function slopeEndWrite(context: InputContext, press: PointerPress, release: PointerInput, uid: number, grab: 'GA-7' | 'GA-8'): TranslatedInput {
   const task = taskInContext(context, uid)
-  const start = task === null ? null : startColumnDayOf(task, task.start)
-  const finish = finishSideDayOf(task === null ? null : task.finish)
-  const atPointer = pointerDaySerial(context.layout, release.x)
-  if (task === null || start === null || finish === null || atPointer === null) return CONSUMED_ELSEWHERE
-  const pulled =
-    grab === 'GA-7' ? Math.round(atPointer - serialOfDay(start)) : Math.round(serialOfDay(finish) + 1 - atPointer)
-  const days = clampedSlopeDays(task, grab, pulled, serialOfDay(finish) - serialOfDay(start))
-  const stood = (grab === 'GA-7' ? task.grs.startSlopeCalendarDays : task.grs.finishSlopeCalendarDays) ?? 0
-  if (days === stood) return CONSUMED_ELSEWHERE
-  return changed([
-    grab === 'GA-7'
-      ? { type: 'editTask', taskUid: uid, set: { grs: { startSlopeCalendarDays: days } } }
-      : { type: 'editTask', taskUid: uid, set: { grs: { finishSlopeCalendarDays: days } } },
-  ])
-}
-
-// Spec: FD-6, IV-12, IMPS-1586
-/** @purity pure */
-function clampedSlopeDays(task: Task, grab: 'GA-7' | 'GA-8', pulled: number, span: number): number {
-  const other = grab === 'GA-7' ? task.grs.finishSlopeCalendarDays : task.grs.startSlopeCalendarDays
-  const room = span - (other ?? 0)
-  return Math.min(Math.max(0, pulled), Math.max(0, room))
+  const placed = taskPlacement(context.layout, uid)
+  const planMinutes = task === null ? null : slopeRoomMinutesOf(workingCalendarOf(scheduleDataOf(context)), task)
+  if (task === null || placed === null || planMinutes === null || release.x === press.at.x) return CONSUMED_ELSEWHERE
+  const column = grab === 'GA-7' ? 'startSlopeElapsedMinutes' : 'finishSlopeElapsedMinutes'
+  const other = grab === 'GA-7' ? task.grs.finishSlopeElapsedMinutes : task.grs.startSlopeElapsedMinutes
+  const room = Math.max(0, planMinutes - (other ?? 0))
+  const snap = snapMinutesOfView(context)
+  /** @purity pure */
+  const settledLength = (minutes: number): number => Math.min(Math.max(0, Math.round(minutes / snap) * snap), room)
+  const pulledPx = grab === 'GA-7' ? release.x - placed.x : placed.x + placed.width - release.x
+  const stood = task.grs[column] ?? 0
+  const minutes = settledLength((pulledPx / context.layout.pxPerDay) * MINUTES_PER_CALENDAR_DAY)
+  if (minutes === settledLength(stood) || minutes === stood) return CONSUMED_ELSEWHERE
+  return changed([{ type: 'editTask', taskUid: uid, set: { grs: { [column]: minutes } } }])
 }
 
 // Spec: SL-7, SL-4, MK-16, IMPS-1654

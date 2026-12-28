@@ -1282,6 +1282,23 @@
      }
     },
     {
+     "name": "slopeMinutesPerDayOf",
+     "note": {
+      "ja": [
+       "スロープの 1 日の分数（表 T-456 の `IMPS-2118`）"
+      ]
+     }
+    },
+    {
+     "name": "slopeRoomMinutesOf",
+     "note": {
+      "ja": [
+       "1 つの `Task` の開始と終了のスロープが合わせて持てる分数（`FD-6`・`IV-12`）。",
+       "予定の開始か終了が無ければ `null`"
+      ]
+     }
+    },
+    {
      "name": "minutesPerWorkingDayOf",
      "note": {
       "ja": [

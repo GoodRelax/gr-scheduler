@@ -48,7 +48,7 @@ const FR_103_STATEMENT =
   '`FR-104` の 表 T-266 の掴み代を掴んで離したとき、`GRS` は表 T-245 に従って値を置くこと。'
 
 const FR_103_REFUSALS =
-  '拒むときの規則は既存の条項が持つ —— `finish` が `start` より前になる置き方は `FR-012` の MUST NOT と `05-07-design.md` の 表 T-220 の `IV-10` が、スロープの日数の和が期間を超える置き方は 表 T-220 の `IV-12` が、受け入れる日付の範囲を外れる置き方は 表 T-220 の `IV-14` が拒む。'
+  '拒むときの規則は既存の条項が持つ —— `finish` が `start` より前になる置き方は `FR-012` の MUST NOT と `05-07-design.md` の 表 T-220 の `IV-10` が、スロープの長さの和が期間を超える置き方は 表 T-220 の `IV-12` が、受け入れる日付の範囲を外れる置き方は 表 T-220 の `IV-14` が拒む。'
 
 const FR_012_NOT_BEFORE = '`GRS` は、`finish` が `start` より前の入力を受け付けないこと。'
 
@@ -193,7 +193,7 @@ const aprilDocument = (): Document =>
         name: 'Gamma',
         start: day(6),
         finish: endOfDay(24),
-        grs: { startSlopeCalendarDays: 5, finishSlopeCalendarDays: 5 },
+        grs: { startSlopeElapsedMinutes: 5 * 1440, finishSlopeElapsedMinutes: 5 * 1440 },
       }),
     ],
     [TASK_GROUP_A, TASK_GROUP_B, TASK_GROUP_C],
@@ -414,7 +414,7 @@ describe('FR-103 -- the manuscript this file is driven by', () => {
 
   it('table T-220 still holds IV-10, IV-12 and IV-14 as the refusals FR-103 points at', () => {
     expect(DESIGN).toContain('| IV-10 | `start` と `finish` がともに非 `null` の `Task` で、`finish` が `start` より前でないこと |')
-    expect(DESIGN).toContain('| IV-12 | `startSlopeCalendarDays` と `finishSlopeCalendarDays` の和が、その `Task` の期間を超えないこと。')
+    expect(DESIGN).toContain('| IV-12 | `startSlopeElapsedMinutes` と `finishSlopeElapsedMinutes` の和が、その `Task` の期間を超えないこと。')
     // Why: CR-710 reads date-time columns as instants (IV-14, FR-054).
     expect(DESIGN).toContain('| IV-14 | 日付と日時の列が、日時として読め（時刻は 1 分の単位）、受け入れる日付の範囲に収まること。')
   })
@@ -506,7 +506,7 @@ describe('table T-245 GO-2 -- the plan end', () => {
     expect(taskOf(built.loop, SLOPED_UID).start).toBe(before.start)
   })
 
-  it('IV-12: `startSlopeCalendarDays` と `finishSlopeCalendarDays` の和が、その `Task` の期間を超えないこと -- a finish released inside the slopes lands nothing', () => {
+  it('IV-12: `startSlopeElapsedMinutes` と `finishSlopeElapsedMinutes` の和が、その `Task` の期間を超えないこと -- a finish released inside the slopes lands nothing', () => {
     const built = stage(aprilDocument())
     const before = structuredClone(taskOf(built.loop, SLOPED_UID))
     const releaseX = columnFrom(built.loop, planBox(built.loop, SLOPED_UID).x1, -12)
@@ -519,8 +519,8 @@ describe('table T-245 GO-2 -- the plan end', () => {
     const after = taskOf(built.loop, SLOPED_UID)
     expect(after.finish, 'IV-12 refuses the finish').toBe(before.finish)
     expect(after.start).toBe(before.start)
-    expect(after.grs.startSlopeCalendarDays).toBe(before.grs.startSlopeCalendarDays)
-    expect(after.grs.finishSlopeCalendarDays).toBe(before.grs.finishSlopeCalendarDays)
+    expect(after.grs.startSlopeElapsedMinutes).toBe(before.grs.startSlopeElapsedMinutes)
+    expect(after.grs.finishSlopeElapsedMinutes).toBe(before.grs.finishSlopeElapsedMinutes)
   })
 
   it('GO-2 near the last accepted day, inside table T-214: `finish` ＝ 離した日そのもの', () => {

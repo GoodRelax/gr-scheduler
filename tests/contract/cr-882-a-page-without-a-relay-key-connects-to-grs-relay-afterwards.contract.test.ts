@@ -307,11 +307,11 @@ describe('AG-14 (3) (6) / AG-12 (7): the relay link aims at the pasted address a
     link.hands.openRelaySocket()
     expect(sockets.map((one) => one.address)).toEqual(['ws://127.0.0.1:52011/'])
     sockets[0]?.emit('open')
-    // Why: 3.0.0 refuses an older relay (DFC-4099, a major change), so both lower bounds are 3.0.0.
+    // Why: 4.0.0 refuses an older relay (CR-943, a major change), so both lower bounds are 4.0.0.
     expect(sockets[0]?.sent[0]).toEqual({
       jsonrpc: '2.0',
       method: 'relayKeyPresented',
-      params: { key: KEY, ...PAGE_VERSIONS, minimumRelayAgentApiVersion: '3.0.0', recommendedRelayAgentApiVersion: '3.0.0', pageBuiltAt: null },
+      params: { key: KEY, ...PAGE_VERSIONS, minimumRelayAgentApiVersion: '4.0.0', recommendedRelayAgentApiVersion: '4.0.0', pageBuiltAt: null },
     })
   })
 

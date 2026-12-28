@@ -30,7 +30,7 @@ class UsageError extends Error {}
 
 /** @param {VersionTable} table */
 function usageText(table) {
-  const names = table.versions.filter(isTargetVersion).map((version) => version.name)
+  const names = table.versions.filter((version) => isTargetVersion(table, version)).map((version) => version.name)
   return [
     'Usage:',
     `  ${COMMAND} [--to <version>] --out <folder> [--overwrite] <input>...`,
@@ -79,12 +79,12 @@ function parseArgs(args, table) {
   if (options.to !== undefined) {
     const named = table.versions.find((version) => version.name === options.to)
     if (named === undefined) {
-      throw new UsageError(`--to ${options.to} is not a known version (${table.versions.filter(isTargetVersion).map((version) => version.name).join(', ')})`)
+      throw new UsageError(`--to ${options.to} is not a known version (${table.versions.filter((version) => isTargetVersion(table, version)).map((version) => version.name).join(', ')})`)
     }
     // JCR-31: a version the converter only reads is no target (JCR-7).
-    if (!isTargetVersion(named)) {
+    if (!isTargetVersion(table, named)) {
       const newest = table.versions[newestIndex(table)]?.name ?? ''
-      throw new UsageError(`--to ${named.name}: the converter only reads ${named.name} files and writes no ${named.name} files. Use --to ${newest}.`)
+      throw new UsageError(`--to ${named.name}: the converter only reads ${named.label.en} files and writes no ${named.label.en} files. Use --to ${newest}.`)
     }
   }
   return { to: options.to, out: options.out, overwrite: options.overwrite, inputs: options.inputs }
@@ -183,7 +183,7 @@ function convertOne(file, run) {
   if (found.index > targetIndex) {
     return failed(`the file is ${source.name}, which is newer than ${target.name}; conversion to an older version is not offered`)
   }
-  const outPath = join(options.out, outputNameOf(basename(file), target.name))
+  const outPath = join(options.out, outputNameOf(basename(file), target.name, table))
   const outKey = samePathKey(outPath)
   if (run.inputKeys.has(outKey)) return failed(`the output ${outPath} is one of the inputs`)
   const earlier = run.claimed.get(outKey)

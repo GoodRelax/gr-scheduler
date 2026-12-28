@@ -50,7 +50,7 @@ describe('T-014 ST-8 -- the last stack is never reused to let tasks overlap', ()
 describe('T-012a FD-3 / IMPS-1909 -- both slopes draw a parallelogram, joined point 1 to point 4', () => {
   const SLOPE = 4
   const stage = stageOf(
-    scheduleOf([{ uid: 1, start: 5, finish: 24, shape: 'rectangle', grsExtra: { startSlopeCalendarDays: SLOPE, finishSlopeCalendarDays: SLOPE } }]),
+    scheduleOf([{ uid: 1, start: 5, finish: 24, shape: 'rectangle', grsExtra: { startSlopeElapsedMinutes: SLOPE * 1440, finishSlopeElapsedMinutes: SLOPE * 1440 } }]),
   )
   const placed = stage.placed(1)
   const plan = stage.drawn(1).plan

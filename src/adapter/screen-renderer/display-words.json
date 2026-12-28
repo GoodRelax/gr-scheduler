@@ -1677,8 +1677,15 @@
   {
    "specTableRowId": "PR-14",
    "label": {
-    "ja": "開始/終了のスロープ（日）",
-    "en": "Start/Finish Slope (Days)"
+    "ja": "開始スロープ",
+    "en": "Start Slope"
+   }
+  },
+  {
+   "specTableRowId": "PR-57",
+   "label": {
+    "ja": "終了スロープ",
+    "en": "Finish Slope"
    }
   },
   {
@@ -4459,8 +4466,8 @@
   {
    "specTableRowId": "RS-86",
    "text": {
-    "ja": "スロープの日数の和がタスクの期間より長くなるので、変えられません",
-    "en": "The slope days would add up to more than the task's span, so the change was not made."
+    "ja": "開始スロープと終了スロープの和がタスクの開始から終了までの時間より長くなるので、変えられません",
+    "en": "The start slope plus the finish slope would be longer than the time from the task's start to the task's finish, so the change was not made."
    },
    "nextStep": {
     "ja": "スロープを短くするか、タスクの期間を延ばしてください",
@@ -4743,6 +4750,17 @@
    }
   },
   {
+   "specTableRowId": "RS-116",
+   "text": {
+    "ja": "タスクの期間より長いスロープがあったので、{count} 件のタスクのスロープを期間に収まるように短くしました",
+    "en": "GRS shortened the slopes of {count} tasks, because the slopes were longer than the time from the start to the finish of the tasks."
+   },
+   "nextStep": {
+    "ja": "開始スロープと終了スロープの長さを、プロパティパネルで確かめてください",
+    "en": "Check the Start Slope and the Finish Slope of the tasks in the Properties Panel."
+   }
+  },
+  {
    "specTableRowId": "RS-108",
    "text": {
     "ja": "XML に書けない文字や項目を {count} か所で除いて、MSPDI のファイルに書き出しました",
@@ -4934,8 +4952,8 @@
   {
    "specTableRowId": "IV-12",
    "text": {
-    "ja": "スロープの日数の和がタスクの期間より長いタスクがあるので、このファイルは開けません",
-    "en": "The slope days of a task add up to more than the span of the task, so GRS cannot open the file."
+    "ja": "開始スロープと終了スロープの和がタスクの開始から終了までの時間より長いタスクがあるので、このファイルは開けません",
+    "en": "The start slope plus the finish slope of a task is longer than the time from the task's start to the task's finish, so GRS cannot open the file."
    },
    "nextStep": {
     "ja": "元のファイルでスロープを短くするか期間を延ばしてから開いてください",
@@ -5991,6 +6009,20 @@
    "text": {
     "ja": "日",
     "en": "days"
+   }
+  },
+  {
+   "part": "slopeDayHint",
+   "text": {
+    "ja": "スロープの 1d は 24 時間です。実績期間の 1d は 1 稼働日です",
+    "en": "1d of a slope is 24 hours. 1d of the Actual Duration is one working day."
+   }
+  },
+  {
+   "part": "slopeLimit",
+   "text": {
+    "ja": "このタスクの期間に入るスロープは、開始と終了を合わせて {limit} までです",
+    "en": "The start slope plus the finish slope can be up to {limit} for the time from the task's start to the task's finish."
    }
   },
   {

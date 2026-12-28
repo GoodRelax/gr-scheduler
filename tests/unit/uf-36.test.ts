@@ -476,7 +476,7 @@ function columnOf(holder: object | undefined, name: string): unknown {
   return value === undefined ? null : value
 }
 
-// Why: AT-40 and AT-41 sit in a Task's grs now (startSlopeCalendarDays, finishSlopeCalendarDays).
+// Why: AT-40 and AT-41 sit in a Task's grs now (startSlopeElapsedMinutes, finishSlopeElapsedMinutes).
 function slopeOf(task: object | undefined, prefers: RosterFrame['prefers']): unknown {
   return task === undefined ? undefined : columnOf((task as { readonly grs?: object }).grs ?? {}, prefers)
 }
@@ -1431,12 +1431,12 @@ describe('table T-033 -- writing', () => {
   })
 
   it('EX-6: an extended attribute the file already uses is not overwritten', () => {
-    // Why: no spec row names which extended attribute carries the slope days, so
+    // Why: no spec row names which extended attribute carries the slope minutes, so
     // only the MUST NOT (the partner's value untouched) is asserted.
     const document = accepted(BASE_TEXT)
     const task = instanceOf(document, 'Task')
-    expect(slopeOf(task, 'startSlopeCalendarDays')).toBeNull()
-    expect(slopeOf(task, 'finishSlopeCalendarDays')).toBeNull()
+    expect(slopeOf(task, 'startSlopeElapsedMinutes')).toBeNull()
+    expect(slopeOf(task, 'finishSlopeElapsedMinutes')).toBeNull()
     const carried = carriedElements(task, 'ExtendedAttribute')
     expect(carried).toHaveLength(1)
     const back = writtenInstance(written(document), 'Task')
@@ -1679,7 +1679,7 @@ const ROSTER_PATH = join(process.cwd(), 'docs', 'spec', '_source', 'mspdi-custom
 interface RosterFrame {
   readonly name: string
   readonly fieldId: number
-  readonly prefers: 'startSlopeCalendarDays' | 'finishSlopeCalendarDays'
+  readonly prefers: 'startSlopeElapsedMinutes' | 'finishSlopeElapsedMinutes'
   readonly alias: string
 }
 
@@ -1713,8 +1713,9 @@ function schemaAliasMaxLength(): number {
 
 const SCHEMA_ALIAS_MAX_LENGTH = schemaAliasMaxLength()
 
-const START_SLOPE_DAYS = 3
-const FINISH_SLOPE_DAYS = 2
+const DAY = 1440
+const START_SLOPE_MINUTES = 3 * DAY
+const FINISH_SLOPE_MINUTES = 2 * DAY
 
 function definitionXml(fieldId: number, fieldName: string, alias: string | null): string {
   const aliasPart = alias === null ? '' : `<Alias>${alias}</Alias>`
@@ -1760,26 +1761,26 @@ function slopeFileText(definitions: readonly string[], taskValues: readonly stri
 }
 
 interface SlopeHolder {
-  startSlopeCalendarDays?: number
-  finishSlopeCalendarDays?: number
+  startSlopeElapsedMinutes?: number
+  finishSlopeElapsedMinutes?: number
 }
 
 interface SlopeCopy {
   scheduleData: { tasks?: { uid: number; grs: SlopeHolder }[] }
 }
 
-function setSlopes(grs: SlopeHolder, inDays: number | null, outDays: number | null): void {
-  delete grs.startSlopeCalendarDays
-  delete grs.finishSlopeCalendarDays
-  if (inDays !== null) grs.startSlopeCalendarDays = inDays
-  if (outDays !== null) grs.finishSlopeCalendarDays = outDays
+function setSlopes(grs: SlopeHolder, inMinutes: number | null, outMinutes: number | null): void {
+  delete grs.startSlopeElapsedMinutes
+  delete grs.finishSlopeElapsedMinutes
+  if (inMinutes !== null) grs.startSlopeElapsedMinutes = inMinutes
+  if (outMinutes !== null) grs.finishSlopeElapsedMinutes = outMinutes
 }
 
-function withSlope(document: Document, inDays: number | null, outDays: number | null): Document {
+function withSlope(document: Document, inMinutes: number | null, outMinutes: number | null): Document {
   const copy = JSON.parse(JSON.stringify(document)) as SlopeCopy
   for (const task of copy.scheduleData.tasks ?? []) {
     if (task.uid !== SAMPLE.taskUid) continue
-    setSlopes(task.grs, inDays, outDays)
+    setSlopes(task.grs, inMinutes, outMinutes)
   }
   return copy as unknown as Document
 }
@@ -1825,7 +1826,7 @@ function namesAnItem(notice: MspdiNotice): boolean {
 describe('the slope roster these cases walk', () => {
   it('GIVEN the manuscript roster WHEN read THEN it holds the two frames AT-40 and AT-41 need', () => {
     expect(ROSTER.frames).toHaveLength(2)
-    expect(ROSTER.frames.map((each) => each.prefers)).toEqual(['startSlopeCalendarDays', 'finishSlopeCalendarDays'])
+    expect(ROSTER.frames.map((each) => each.prefers)).toEqual(['startSlopeElapsedMinutes', 'finishSlopeElapsedMinutes'])
     expect(new Set(ROSTER.frames.map((each) => each.fieldId)).size).toBe(2)
     for (const frame of ROSTER.frames) {
       expect(Number.isInteger(frame.fieldId)).toBe(true)
@@ -1927,23 +1928,23 @@ describe('CN-5 -- what GRS writes carries no byte order mark', () => {
 
 describe('EX-6 and DF-2 -- reading a custom-field frame', () => {
   it('GIVEN a frame whose definition Alias is not the roster`s WHEN read THEN it is not interpreted (EX-6 MUST)', () => {
-    const frame = rosterFrame('startSlopeCalendarDays')
+    const frame = rosterFrame('startSlopeElapsedMinutes')
     const text = slopeFileText(
       [definitionXml(frame.fieldId, 'Number1', 'The import source owns this')],
-      [valueXml(frame.fieldId, String(START_SLOPE_DAYS))],
+      [valueXml(frame.fieldId, String(START_SLOPE_MINUTES))],
     )
     const document = accepted(text)
     const task = instanceOf(document, 'Task')
-    expect(slopeOf(task, 'startSlopeCalendarDays')).toBeNull()
-    expect(slopeOf(task, 'finishSlopeCalendarDays')).toBeNull()
+    expect(slopeOf(task, 'startSlopeElapsedMinutes')).toBeNull()
+    expect(slopeOf(task, 'finishSlopeElapsedMinutes')).toBeNull()
     expect(carriedNames(task)).toContain('ExtendedAttribute')
   })
 
   it('GIVEN an unrecognized frame WHEN read THEN it is not gathered at the root (DF-2 MUST NOT)', () => {
-    const frame = rosterFrame('startSlopeCalendarDays')
+    const frame = rosterFrame('startSlopeElapsedMinutes')
     const text = slopeFileText(
       [definitionXml(frame.fieldId, 'Number1', 'The import source owns this')],
-      [valueXml(frame.fieldId, String(START_SLOPE_DAYS))],
+      [valueXml(frame.fieldId, String(START_SLOPE_MINUTES))],
     )
     const document = accepted(text)
     const project = document.scheduleData.project as unknown as Record<string, unknown>
@@ -1952,39 +1953,39 @@ describe('EX-6 and DF-2 -- reading a custom-field frame', () => {
   })
 
   it('GIVEN an unrecognized frame WHEN written back THEN it comes back untouched (DF-2, FR-021)', () => {
-    const frame = rosterFrame('startSlopeCalendarDays')
+    const frame = rosterFrame('startSlopeElapsedMinutes')
     const text = slopeFileText(
       [definitionXml(frame.fieldId, 'Number1', 'The import source owns this')],
-      [valueXml(frame.fieldId, String(START_SLOPE_DAYS))],
+      [valueXml(frame.fieldId, String(START_SLOPE_MINUTES))],
     )
     const root = written(accepted(text))
     const task = writtenInstance(root, 'Task')
-    expect(valueForField(task, frame.fieldId)).toBe(String(START_SLOPE_DAYS))
+    expect(valueForField(task, frame.fieldId)).toBe(String(START_SLOPE_MINUTES))
     const definitions = definitionsOf(root)
     expect(fieldIdsOf(definitions)).toEqual([String(frame.fieldId)])
     expect(textAt(definitions[0] ?? ({} as XmlNode), 'Alias')).toBe('The import source owns this')
   })
 
   it('GIVEN a frame whose definition Alias IS the roster`s WHEN read THEN the roster decides whether it is claimed', () => {
-    const frame = rosterFrame('startSlopeCalendarDays')
+    const frame = rosterFrame('startSlopeElapsedMinutes')
     const text = slopeFileText(
       [definitionXml(frame.fieldId, frame.name, frame.alias)],
-      [valueXml(frame.fieldId, String(START_SLOPE_DAYS))],
+      [valueXml(frame.fieldId, String(START_SLOPE_MINUTES))],
     )
     const task = instanceOf(accepted(text), 'Task')
-    expect(slopeOf(task, 'startSlopeCalendarDays')).toBe(ROSTER_ALIASES_ARE_USABLE ? START_SLOPE_DAYS : null)
+    expect(slopeOf(task, 'startSlopeElapsedMinutes')).toBe(ROSTER_ALIASES_ARE_USABLE ? START_SLOPE_MINUTES : null)
     if (!ROSTER_ALIASES_ARE_USABLE) expect(carriedNames(task)).toContain('ExtendedAttribute')
   })
 
   // Spec: IMPS-1905
   it('GIVEN no frame at all WHEN read THEN the slope columns are null, not zero (AT-40, AT-41)', () => {
     const task = instanceOf(accepted(slopeFileText([], [])), 'Task')
-    expect(slopeOf(task, 'startSlopeCalendarDays')).toBeNull()
-    expect(slopeOf(task, 'finishSlopeCalendarDays')).toBeNull()
+    expect(slopeOf(task, 'startSlopeElapsedMinutes')).toBeNull()
+    expect(slopeOf(task, 'finishSlopeElapsedMinutes')).toBeNull()
   })
 
   it('GIVEN a frame whose value is not a number WHEN read THEN no NaN reaches the column (AT-40)', () => {
-    const frame = rosterFrame('startSlopeCalendarDays')
+    const frame = rosterFrame('startSlopeElapsedMinutes')
     const text = slopeFileText(
       [definitionXml(frame.fieldId, frame.name, frame.alias)],
       [valueXml(frame.fieldId, 'not a number')],
@@ -1994,36 +1995,36 @@ describe('EX-6 and DF-2 -- reading a custom-field frame', () => {
     if (!read.ok) return
     const value = slopeOf(
       (read.document.scheduleData.tasks ?? []).find((each) => each.uid === SAMPLE.taskUid),
-      'startSlopeCalendarDays',
+      'startSlopeElapsedMinutes',
     )
     expect(value === null || Number.isInteger(value)).toBe(true)
   })
 
   it('GIVEN a frame whose value is zero WHEN read THEN zero is told apart from null (AT-40)', () => {
-    const frame = rosterFrame('startSlopeCalendarDays')
+    const frame = rosterFrame('startSlopeElapsedMinutes')
     const text = slopeFileText(
       [definitionXml(frame.fieldId, frame.name, frame.alias)],
       [valueXml(frame.fieldId, '0')],
     )
     const task = instanceOf(accepted(text), 'Task')
-    expect(slopeOf(task, 'startSlopeCalendarDays')).toBe(ROSTER_ALIASES_ARE_USABLE ? 0 : null)
+    expect(slopeOf(task, 'startSlopeElapsedMinutes')).toBe(ROSTER_ALIASES_ARE_USABLE ? 0 : null)
   })
 })
 
-describe('EX-6 -- writing the slope day counts into a frame', () => {
+describe('EX-6 -- writing the slope minute counts into a frame', () => {
   const bothHeld = (): string =>
     slopeFileText(
       [
-        definitionXml(rosterFrame('startSlopeCalendarDays').fieldId, 'Number1', 'Import source first'),
-        definitionXml(rosterFrame('finishSlopeCalendarDays').fieldId, 'Number2', 'Import source second'),
+        definitionXml(rosterFrame('startSlopeElapsedMinutes').fieldId, 'Number1', 'Import source first'),
+        definitionXml(rosterFrame('finishSlopeElapsedMinutes').fieldId, 'Number2', 'Import source second'),
       ],
       [],
     )
 
   it('GIVEN both frames held by the import source WHEN written THEN nothing is written there and the person is told (MUST)', () => {
-    const inFrame = rosterFrame('startSlopeCalendarDays')
-    const outFrame = rosterFrame('finishSlopeCalendarDays')
-    const sloped = withSlope(accepted(bothHeld()), START_SLOPE_DAYS, FINISH_SLOPE_DAYS)
+    const inFrame = rosterFrame('startSlopeElapsedMinutes')
+    const outFrame = rosterFrame('finishSlopeElapsedMinutes')
+    const sloped = withSlope(accepted(bothHeld()), START_SLOPE_MINUTES, FINISH_SLOPE_MINUTES)
     const { root, notices } = writeOf(sloped)
     const task = writtenInstance(root, 'Task')
     expect(valueForField(task, inFrame.fieldId)).toBeNull()
@@ -2033,9 +2034,9 @@ describe('EX-6 -- writing the slope day counts into a frame', () => {
   })
 
   it('GIVEN both frames held by the import source WHEN written THEN neither is overwritten (MUST NOT)', () => {
-    const inFrame = rosterFrame('startSlopeCalendarDays')
-    const outFrame = rosterFrame('finishSlopeCalendarDays')
-    const { root } = writeOf(withSlope(accepted(bothHeld()), START_SLOPE_DAYS, FINISH_SLOPE_DAYS))
+    const inFrame = rosterFrame('startSlopeElapsedMinutes')
+    const outFrame = rosterFrame('finishSlopeElapsedMinutes')
+    const { root } = writeOf(withSlope(accepted(bothHeld()), START_SLOPE_MINUTES, FINISH_SLOPE_MINUTES))
     const definitions = definitionsOf(root)
     expect(fieldIdsOf(definitions)).toEqual([String(inFrame.fieldId), String(outFrame.fieldId)])
     expect(textAt(definitions[0] ?? ({} as XmlNode), 'Alias')).toBe('Import source first')
@@ -2043,7 +2044,7 @@ describe('EX-6 -- writing the slope day counts into a frame', () => {
   })
 
   it('GIVEN nowhere to write the slope WHEN written THEN the rest of the work is not stopped (NT-5)', () => {
-    const encoding = mspdiFromDocument(withSlope(accepted(bothHeld()), START_SLOPE_DAYS, FINISH_SLOPE_DAYS), LAST_SAVED_AT)
+    const encoding = mspdiFromDocument(withSlope(accepted(bothHeld()), START_SLOPE_MINUTES, FINISH_SLOPE_MINUTES), LAST_SAVED_AT)
     expect(encoding.text.length).toBeGreaterThan(0)
     const task = writtenInstance(parseXml(encoding.text), 'Task')
     expect(textAt(task, 'Name')).toBe(SAMPLE.taskName)
@@ -2051,13 +2052,13 @@ describe('EX-6 -- writing the slope day counts into a frame', () => {
   })
 
   it('GIVEN the first frame held by the import source WHEN written THEN it is left alone and the person is told', () => {
-    const inFrame = rosterFrame('startSlopeCalendarDays')
-    const outFrame = rosterFrame('finishSlopeCalendarDays')
+    const inFrame = rosterFrame('startSlopeElapsedMinutes')
+    const outFrame = rosterFrame('finishSlopeElapsedMinutes')
     const text = slopeFileText(
       [definitionXml(inFrame.fieldId, 'Number1', 'Import source first')],
       [],
     )
-    const { root, notices } = writeOf(withSlope(accepted(text), START_SLOPE_DAYS, null))
+    const { root, notices } = writeOf(withSlope(accepted(text), START_SLOPE_MINUTES, null))
     const task = writtenInstance(root, 'Task')
     const held = definitionsOf(root).find(
       (each) => textAt(each, 'FieldID') === String(inFrame.fieldId),
@@ -2067,20 +2068,20 @@ describe('EX-6 -- writing the slope day counts into a frame', () => {
     expect(notices.length).toBeGreaterThan(0)
     expect(notices.some(namesAnItem)).toBe(true)
     expect(valueForField(task, outFrame.fieldId)).toBe(
-      ROSTER_ALIASES_ARE_USABLE ? String(START_SLOPE_DAYS) : null,
+      ROSTER_ALIASES_ARE_USABLE ? String(START_SLOPE_MINUTES) : null,
     )
   })
 
   it('GIVEN both frames free WHEN written THEN the roster order decides which carries which (MUST)', () => {
-    const inFrame = rosterFrame('startSlopeCalendarDays')
-    const outFrame = rosterFrame('finishSlopeCalendarDays')
+    const inFrame = rosterFrame('startSlopeElapsedMinutes')
+    const outFrame = rosterFrame('finishSlopeElapsedMinutes')
     const { root, notices } = writeOf(
-      withSlope(accepted(slopeFileText([], [])), START_SLOPE_DAYS, FINISH_SLOPE_DAYS),
+      withSlope(accepted(slopeFileText([], [])), START_SLOPE_MINUTES, FINISH_SLOPE_MINUTES),
     )
     const task = writtenInstance(root, 'Task')
     if (ROSTER_ALIASES_ARE_USABLE) {
-      expect(valueForField(task, inFrame.fieldId)).toBe(String(START_SLOPE_DAYS))
-      expect(valueForField(task, outFrame.fieldId)).toBe(String(FINISH_SLOPE_DAYS))
+      expect(valueForField(task, inFrame.fieldId)).toBe(String(START_SLOPE_MINUTES))
+      expect(valueForField(task, outFrame.fieldId)).toBe(String(FINISH_SLOPE_MINUTES))
       expect(notices).toEqual([])
     } else {
       expect(valueForField(task, inFrame.fieldId)).toBeNull()
@@ -2096,8 +2097,8 @@ describe('EX-6 -- writing the slope day counts into a frame', () => {
   })
 
   it('GIVEN a slope of zero WHEN written THEN zero is written and null is not (AT-40, AT-41)', () => {
-    const inFrame = rosterFrame('startSlopeCalendarDays')
-    const outFrame = rosterFrame('finishSlopeCalendarDays')
+    const inFrame = rosterFrame('startSlopeElapsedMinutes')
+    const outFrame = rosterFrame('finishSlopeElapsedMinutes')
     const { root } = writeOf(withSlope(accepted(slopeFileText([], [])), 0, null))
     const task = writtenInstance(root, 'Task')
     expect(valueForField(task, inFrame.fieldId)).toBe(ROSTER_ALIASES_ARE_USABLE ? '0' : null)
@@ -2109,9 +2110,9 @@ describe('EX-8 -- the definition collection', () => {
   const writtenDocuments = (): readonly Document[] => [
     accepted(BASE_TEXT),
     accepted(
-      slopeFileText([definitionXml(rosterFrame('startSlopeCalendarDays').fieldId, 'Number1', 'Held')], []),
+      slopeFileText([definitionXml(rosterFrame('startSlopeElapsedMinutes').fieldId, 'Number1', 'Held')], []),
     ),
-    withSlope(accepted(slopeFileText([], [])), START_SLOPE_DAYS, FINISH_SLOPE_DAYS),
+    withSlope(accepted(slopeFileText([], [])), START_SLOPE_MINUTES, FINISH_SLOPE_MINUTES),
     CURRENT,
   ]
 
@@ -2151,7 +2152,7 @@ describe('EX-8 -- the definition collection', () => {
       ].join('\n'),
     )
     const copy = JSON.parse(JSON.stringify(accepted(twoTasks))) as SlopeCopy
-    for (const task of copy.scheduleData.tasks ?? []) setSlopes(task.grs, START_SLOPE_DAYS, FINISH_SLOPE_DAYS)
+    for (const task of copy.scheduleData.tasks ?? []) setSlopes(task.grs, START_SLOPE_MINUTES, FINISH_SLOPE_MINUTES)
     const { root } = writeOf(copy as unknown as Document)
     const ids = fieldIdsOf(definitionsOf(root))
     expect(new Set(ids).size).toBe(ids.length)
@@ -2239,10 +2240,10 @@ describe('the roster the code reads is the roster the manuscript states (rule 04
     )
   })
 
-  it('GIVEN the roster WHEN its order is read THEN startSlopeDays is looked for first (EX-6 MUST)', () => {
+  it('GIVEN the roster WHEN its order is read THEN startSlope is looked for first (EX-6 MUST)', () => {
     expect(GENERATED_ROSTER.frames.map((each) => each.prefers)).toEqual([
-      'startSlopeCalendarDays',
-      'finishSlopeCalendarDays',
+      'startSlopeElapsedMinutes',
+      'finishSlopeElapsedMinutes',
     ])
     expect(new Set(GENERATED_ROSTER.frames.map((each) => each.fieldId)).size).toBe(
       GENERATED_ROSTER.frames.length,
@@ -2250,21 +2251,21 @@ describe('the roster the code reads is the roster the manuscript states (rule 04
   })
 
   it('GIVEN an empty alias in the manuscript WHEN a file offers that frame THEN nothing is claimed on either side (CR-199 section 7)', () => {
-    const frame = rosterFrame('startSlopeCalendarDays')
+    const frame = rosterFrame('startSlopeElapsedMinutes')
     const offered = slopeFileText(
       [definitionXml(frame.fieldId, frame.name, frame.alias)],
-      [valueXml(frame.fieldId, String(START_SLOPE_DAYS))],
+      [valueXml(frame.fieldId, String(START_SLOPE_MINUTES))],
     )
     const imported = instanceOf(accepted(offered), 'Task')
-    const { root } = writeOf(withSlope(accepted(slopeFileText([], [])), START_SLOPE_DAYS, FINISH_SLOPE_DAYS))
+    const { root } = writeOf(withSlope(accepted(slopeFileText([], [])), START_SLOPE_MINUTES, FINISH_SLOPE_MINUTES))
     const rows = valueRowsOf(writtenInstance(root, 'Task'))
     if (ROSTER_ALIASES_ARE_USABLE) {
-      expect(slopeOf(imported, 'startSlopeCalendarDays')).toBe(START_SLOPE_DAYS)
-      expect(rows.get(String(frame.fieldId))).toBe(String(START_SLOPE_DAYS))
+      expect(slopeOf(imported, 'startSlopeElapsedMinutes')).toBe(START_SLOPE_MINUTES)
+      expect(rows.get(String(frame.fieldId))).toBe(String(START_SLOPE_MINUTES))
       return
     }
-    expect(slopeOf(imported, 'startSlopeCalendarDays')).toBeNull()
-    expect(slopeOf(imported, 'finishSlopeCalendarDays')).toBeNull()
+    expect(slopeOf(imported, 'startSlopeElapsedMinutes')).toBeNull()
+    expect(slopeOf(imported, 'finishSlopeElapsedMinutes')).toBeNull()
     for (const each of ROSTER.frames) expect(rows.has(String(each.fieldId))).toBe(false)
   })
 
@@ -2273,8 +2274,8 @@ describe('the roster the code reads is the roster the manuscript states (rule 04
       expect(ROSTER.frames.some((each) => each.alias.trim().length === 0)).toBe(true)
       return
     }
-    const inFrame = rosterFrame('startSlopeCalendarDays')
-    const { root } = writeOf(withSlope(accepted(slopeFileText([], [])), START_SLOPE_DAYS, FINISH_SLOPE_DAYS))
+    const inFrame = rosterFrame('startSlopeElapsedMinutes')
+    const { root } = writeOf(withSlope(accepted(slopeFileText([], [])), START_SLOPE_MINUTES, FINISH_SLOPE_MINUTES))
     const definition = definitionsOf(root).find(
       (each) => textAt(each, 'FieldID') === String(inFrame.fieldId),
     )
@@ -2285,15 +2286,15 @@ describe('the roster the code reads is the roster the manuscript states (rule 04
     expect(textAt(found, 'ElemType')).toBe(String(GENERATED_ROSTER.elemType))
   })
 
-  it('GIVEN a frame GRS claims WHEN the written file is read back THEN the slope day counts survive (FR-021)', () => {
+  it('GIVEN a frame GRS claims WHEN the written file is read back THEN the slope minute counts survive (FR-021)', () => {
     if (!ROSTER_ALIASES_ARE_USABLE) {
       expect(ROSTER.frames.some((each) => each.alias.trim().length === 0)).toBe(true)
       return
     }
-    const sloped = withSlope(accepted(slopeFileText([], [])), START_SLOPE_DAYS, FINISH_SLOPE_DAYS)
+    const sloped = withSlope(accepted(slopeFileText([], [])), START_SLOPE_MINUTES, FINISH_SLOPE_MINUTES)
     const again = instanceOf(accepted(mspdiFromDocument(sloped, LAST_SAVED_AT).text), 'Task')
-    expect(slopeOf(again, 'startSlopeCalendarDays')).toBe(START_SLOPE_DAYS)
-    expect(slopeOf(again, 'finishSlopeCalendarDays')).toBe(FINISH_SLOPE_DAYS)
+    expect(slopeOf(again, 'startSlopeElapsedMinutes')).toBe(START_SLOPE_MINUTES)
+    expect(slopeOf(again, 'finishSlopeElapsedMinutes')).toBe(FINISH_SLOPE_MINUTES)
   })
 })
 
@@ -2361,38 +2362,38 @@ describe('FR-023 -- the boundaries of the leading byte order mark', () => {
 
 describe('EX-6 and EX-1 -- an Alias at and over the bound the official schema states', () => {
   it('GIVEN an arrived Alias exactly at the schema bound WHEN read THEN it is accepted and not claimed', () => {
-    const frame = rosterFrame('startSlopeCalendarDays')
+    const frame = rosterFrame('startSlopeElapsedMinutes')
     const text = slopeFileText(
       [definitionXml(frame.fieldId, frame.name, ALIAS_AT_BOUND)],
-      [valueXml(frame.fieldId, String(START_SLOPE_DAYS))],
+      [valueXml(frame.fieldId, String(START_SLOPE_MINUTES))],
     )
     const read = answered(text)
     expect(read.ok, 'a definition the schema admits is still an MSPDI document').toBe(true)
     if (!read.ok) return
     const task = instanceOf(read.document, 'Task')
-    expect(slopeOf(task, 'startSlopeCalendarDays')).toBeNull()
+    expect(slopeOf(task, 'startSlopeElapsedMinutes')).toBeNull()
     expect(carriedNames(task)).toContain('ExtendedAttribute')
   })
 
   it('GIVEN an arrived Alias one character over the bound WHEN read THEN this unit does not refuse it', () => {
     // Why: the Alias bound is EX-1's rule for what GRS writes and content checks
     // are CP-13's, so this unit does not refuse an over-long arrived Alias.
-    const frame = rosterFrame('startSlopeCalendarDays')
+    const frame = rosterFrame('startSlopeElapsedMinutes')
     const text = slopeFileText(
       [definitionXml(frame.fieldId, frame.name, ALIAS_OVER_BOUND)],
-      [valueXml(frame.fieldId, String(START_SLOPE_DAYS))],
+      [valueXml(frame.fieldId, String(START_SLOPE_MINUTES))],
     )
     const read = answered(text)
     expect(read.ok).toBe(true)
     if (!read.ok) return
-    expect(slopeOf(instanceOf(read.document, 'Task'), 'startSlopeCalendarDays')).toBeNull()
+    expect(slopeOf(instanceOf(read.document, 'Task'), 'startSlopeElapsedMinutes')).toBeNull()
   })
 
   it('GIVEN an over-long arrived Alias WHEN written back THEN it is neither truncated nor dropped (EX-4, DF-2)', () => {
-    const frame = rosterFrame('startSlopeCalendarDays')
+    const frame = rosterFrame('startSlopeElapsedMinutes')
     const text = slopeFileText(
       [definitionXml(frame.fieldId, frame.name, ALIAS_OVER_BOUND)],
-      [valueXml(frame.fieldId, String(START_SLOPE_DAYS))],
+      [valueXml(frame.fieldId, String(START_SLOPE_MINUTES))],
     )
     const { root } = writeOf(accepted(text))
     const definition = definitionsOf(root).find(
@@ -2405,23 +2406,23 @@ describe('EX-6 and EX-1 -- an Alias at and over the bound the official schema st
   it('GIVEN a definition with NO Alias at all WHEN read THEN the frame is not claimed (an empty alias is no alias)', () => {
     // Why: an empty roster alias must not match a definition with no Alias, or
     // GRS would claim every untitled frame.
-    const frame = rosterFrame('startSlopeCalendarDays')
+    const frame = rosterFrame('startSlopeElapsedMinutes')
     const text = slopeFileText(
       [definitionXml(frame.fieldId, frame.name, null)],
-      [valueXml(frame.fieldId, String(START_SLOPE_DAYS))],
+      [valueXml(frame.fieldId, String(START_SLOPE_MINUTES))],
     )
     const task = instanceOf(accepted(text), 'Task')
-    expect(slopeOf(task, 'startSlopeCalendarDays')).toBeNull()
+    expect(slopeOf(task, 'startSlopeElapsedMinutes')).toBeNull()
     expect(carriedNames(task)).toContain('ExtendedAttribute')
   })
 
   it('GIVEN a definition with an empty Alias element WHEN read THEN the frame is not claimed either', () => {
-    const frame = rosterFrame('startSlopeCalendarDays')
+    const frame = rosterFrame('startSlopeElapsedMinutes')
     const text = slopeFileText(
       [definitionXml(frame.fieldId, frame.name, '')],
-      [valueXml(frame.fieldId, String(START_SLOPE_DAYS))],
+      [valueXml(frame.fieldId, String(START_SLOPE_MINUTES))],
     )
-    expect(slopeOf(instanceOf(accepted(text), 'Task'), 'startSlopeCalendarDays')).toBeNull()
+    expect(slopeOf(instanceOf(accepted(text), 'Task'), 'startSlopeElapsedMinutes')).toBeNull()
   })
 })
 
@@ -2431,7 +2432,7 @@ describe('AT-40 and AT-41 -- a Value that is not a whole number', () => {
   it('GIVEN a Value that is not a whole number WHEN read THEN no fraction and no NaN reaches the column', () => {
     // Why: FD-7 refuses rather than rounds, and FR-023 leaves that refusal to
     // CP-13, so this unit is held only to inventing no value.
-    const frame = rosterFrame('startSlopeCalendarDays')
+    const frame = rosterFrame('startSlopeElapsedMinutes')
     for (const value of NOT_WHOLE_DAYS) {
       const read = answered(
         slopeFileText(
@@ -2442,14 +2443,14 @@ describe('AT-40 and AT-41 -- a Value that is not a whole number', () => {
       expect(read.ok, `a Value of ${JSON.stringify(value)} is still an MSPDI document`).toBe(true)
       if (!read.ok) continue
       const held = (read.document.scheduleData.tasks ?? []).find((each) => each.uid === SAMPLE.taskUid)
-      const days = held === undefined ? null : slopeOf(held, 'startSlopeCalendarDays')
-      expect(days === null || Number.isInteger(days), `startSlopeCalendarDays for ${value}`).toBe(true)
+      const days = held === undefined ? null : slopeOf(held, 'startSlopeElapsedMinutes')
+      expect(days === null || Number.isInteger(days), `startSlopeElapsedMinutes for ${value}`).toBe(true)
       expect(Number.isNaN(days), `NaN for ${value}`).toBe(false)
     }
   })
 
   it('GIVEN a Value that is not a whole number WHEN written back THEN it comes back as it arrived (EX-4, FR-021)', () => {
-    const frame = rosterFrame('startSlopeCalendarDays')
+    const frame = rosterFrame('startSlopeElapsedMinutes')
     for (const value of NOT_WHOLE_DAYS) {
       const document = accepted(
         slopeFileText(
@@ -2466,17 +2467,17 @@ describe('AT-40 and AT-41 -- a Value that is not a whole number', () => {
   })
 
   it('GIVEN a Value that IS a whole number WHEN read THEN the manuscript alias still decides (CR-199 section 7)', () => {
-    const frame = rosterFrame('finishSlopeCalendarDays')
+    const frame = rosterFrame('finishSlopeElapsedMinutes')
     const task = instanceOf(
       accepted(
         slopeFileText(
           [definitionXml(frame.fieldId, frame.name, frame.alias)],
-          [valueXml(frame.fieldId, String(FINISH_SLOPE_DAYS))],
+          [valueXml(frame.fieldId, String(FINISH_SLOPE_MINUTES))],
         ),
       ),
       'Task',
     )
-    expect(slopeOf(task, 'finishSlopeCalendarDays')).toBe(ROSTER_ALIASES_ARE_USABLE ? FINISH_SLOPE_DAYS : null)
+    expect(slopeOf(task, 'finishSlopeElapsedMinutes')).toBe(ROSTER_ALIASES_ARE_USABLE ? FINISH_SLOPE_MINUTES : null)
   })
 })
 
@@ -2489,8 +2490,8 @@ describe('DF-2 -- an extension element the tool does not recognize', () => {
 
   it('GIVEN a field no roster frame names WHEN read THEN it is carried on its owner, not interpreted', () => {
     const task = instanceOf(accepted(outsideFrame('42')), 'Task')
-    expect(slopeOf(task, 'startSlopeCalendarDays')).toBeNull()
-    expect(slopeOf(task, 'finishSlopeCalendarDays')).toBeNull()
+    expect(slopeOf(task, 'startSlopeElapsedMinutes')).toBeNull()
+    expect(slopeOf(task, 'finishSlopeElapsedMinutes')).toBeNull()
     expect(carriedNames(task)).toContain('ExtendedAttribute')
   })
 
@@ -2524,11 +2525,11 @@ describe('DF-2 -- an extension element the tool does not recognize', () => {
     const text = slopeFileText(
       [
         definitionXml(OUTSIDE_FIELD_ID, 'Number9', 'Held elsewhere'),
-        definitionXml(rosterFrame('startSlopeCalendarDays').fieldId, 'Number1', 'Import source first'),
+        definitionXml(rosterFrame('startSlopeElapsedMinutes').fieldId, 'Number1', 'Import source first'),
       ],
       [
         valueXml(OUTSIDE_FIELD_ID, '42'),
-        valueXml(rosterFrame('startSlopeCalendarDays').fieldId, String(START_SLOPE_DAYS)),
+        valueXml(rosterFrame('startSlopeElapsedMinutes').fieldId, String(START_SLOPE_MINUTES)),
       ],
     )
     const before = everyNodeName(parseXml(text)).length

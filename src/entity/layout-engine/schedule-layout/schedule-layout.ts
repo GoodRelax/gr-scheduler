@@ -59,6 +59,7 @@ import { labelWidth } from './label-width'
 import { nameLabelOf, nameLabelWidthOf, isPlanSpanningYears } from './name-label'
 import { outsideLabelOf, percentLabelOf } from './percent-label'
 import { liftedTaskGroups, pinnedBandFieldsOf, pinnedBandOf, shiftedPlacements } from './pinned-band'
+import { drawnSlopeOf, placedSlopeOf } from './task-slope'
 import { scrollOffsetOf, scrolledPlacements, scrolledTaskGroups } from './task-group-scroll'
 import {
   actualPlacementOf,
@@ -237,6 +238,7 @@ export interface DayReader {
 // Why: reading is the side a date without a time is read on (FR-054, T-350): a milestone's start and the deadline finish.
 interface EdgeReader {
   edge(text: StoredText, side: 'start' | 'finish', reading: DateTimeSide): number | null
+  planMinutes(task: Task): number | null
   readonly isTimeOfDayVisible: boolean
 }
 
@@ -347,6 +349,12 @@ function dayReaderFor(within: WorkingCalendar, isTimeOfDayVisible: boolean, show
       const held = edges[edgeSlotOf(side, reading)]?.get(text ?? '')
       return held !== undefined ? held : edgeOf({ text, side, reading })
     },
+    /** @purity pure */
+    planMinutes(task: Task): number | null {
+      const start = onSide(task.start, startSideOf(task))
+      const finish = onSide(task.finish, 'finish')
+      return start === null || finish === null ? null : finish - start
+    },
     shown,
     isTimeOfDayVisible,
     day,
@@ -363,44 +371,6 @@ const NO_ASSIGNEE_MARK = '-'
 /** @purity pure */
 function verticalGapOf(settings: DrawnSettings): number {
   return settings.stackGapPx + settings.dependencyWidthPx + settings.stackGapPx
-}
-
-// Spec: FD-6, IV-12, RV-6
-// Why: the slopes share the days from start to finish, not the finish day the bar also covers, so FD-6 clips where IV-12 refuses.
-/** @purity pure */
-function slopeRoomOf(span: number, pxPerDay: number, settings: DrawnSettings): number {
-  return Math.max(span - pxPerDay, settings.minShapeWidthPx)
-}
-
-// Spec: FD-5, FD-6, FD-6b
-/** @purity pure */
-function clampedSlope(task: Task, kind: ShapeKind, span: number, pxPerDay: number): {
-  readonly startSlope: number
-  readonly finishSlope: number
-} {
-  if (kind !== 'rectangle' && kind !== 'chevron') return { startSlope: 0, finishSlope: 0 }
-  const asPixels = (days: number | undefined): number => Math.max(0, (days ?? 0) * pxPerDay)
-  const rawIn = asPixels(task.grs.startSlopeCalendarDays)
-  const rawOut = asPixels(task.grs.finishSlopeCalendarDays)
-  if (rawIn + rawOut <= span) return { startSlope: rawIn, finishSlope: rawOut }
-  if (kind === 'chevron') {
-    const ratio = span / (rawIn + rawOut)
-    return { startSlope: rawIn * ratio, finishSlope: rawOut * ratio }
-  }
-  const startSlope = Math.min(rawIn, span)
-  return { startSlope, finishSlope: Math.min(rawOut, span - startSlope) }
-}
-
-// Spec: FD-4, FD-5, FD-6a
-/** @purity pure */
-function placedSlopeOf(task: Task, slope: { readonly startSlope: number; readonly finishSlope: number }):
-  Pick<TaskPlacement, 'startSlopePx' | 'finishSlopePx' | 'isStartSlopeUnset' | 'isFinishSlopeUnset'> {
-  return {
-    startSlopePx: slope.startSlope,
-    finishSlopePx: slope.finishSlope,
-    isStartSlopeUnset: task.grs.startSlopeCalendarDays === undefined,
-    isFinishSlopeUnset: task.grs.finishSlopeCalendarDays === undefined,
-  }
 }
 
 // Why: the milestone flag decides the kind (AT-100 holds a shape for a span only); a span without one is a rectangle.
@@ -722,7 +692,7 @@ export function documentLayoutOf(
       const named = nameLabelOf(task, reader, isYearShownInDates, settings)
       const font = labelFontSize(kind, settings)
       const text = nameLabelWidthOf(named, font, settings)
-      const slope = clampedSlope(task, kind, slopeRoomOf(span, pxPerDay, settings), pxPerDay)
+      const slope = drawnSlopeOf(task, kind, span, pxPerDay, reader.planMinutes, settings)
       const actual = actualSpanOf(task, reader, originSerial, pxPerDay, originX)
       const actualReach = actual === null ? null : actualReachOf(kind, actual, settings)
       const markerDiameter = markerDiameterOf(kind, font, settings)

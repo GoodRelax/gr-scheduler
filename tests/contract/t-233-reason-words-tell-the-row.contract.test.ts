@@ -155,7 +155,7 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   'RS-84': '0e7ce40d0a0ba296',
   // Why: DFC-4037 (JDG-3913) -- the slope became the slope in the scene and in the words of RS-85 and RS-86; re-read together on 2026-12-08.
   'RS-85': 'b3c925ce118619a7',
-  'RS-86': '68e58c5af7e93fe1',
+  'RS-86': 'efb3f71cfb0218d5',
   'RS-87': 'b6b6bb28f94a91c1',
   'RS-88': '0e1f8f1cef6b1cc1',
   'RS-89': 'a0c4c654769f9c1d',
@@ -199,6 +199,7 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   // MG-4; PF-7 and PF-9 are not told), read with its scene (2026-12-27).
   // Why: CR-930 (BGQA119 Q3 notification, JDG-4519) -- the Japanese words say inpooto (import) in place of torikomi, read again with the scene (2026-12-27).
   'RS-115': '2ebbcafa81124046',
+  'RS-116': '60e87f4c87d0db5e',
 }
 
 const fingerprintOf = (specTableRowId: string): string => {

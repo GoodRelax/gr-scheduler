@@ -659,8 +659,20 @@ function countedText(word: string, affectedCount: number | null): Pick<Notificat
   return { text: word.split(COUNT_SLOT).join(String(affectedCount)), affectedCount: null }
 }
 
+const SLOPE_LIMIT_WORD = displayWords.propertyField.find((entry) => entry.part === 'slopeLimit')?.text
+
+const SLOPE_LIMIT_REASON = 'RS-86'
+
+// Spec: IMPS-2122, TX-13, RS-86
 /** @purity pure */
-function toldNotification(raised: RaisedNotification, language: DisplayLanguage, readings: Pick<ScreenViewReadings, 'relayPageAddress' | 'unusableMspdiValue'>): Notification {
+function slopeLimitLines(reason: string, limit: string | null | undefined, language: DisplayLanguage): readonly string[] {
+  const word = SLOPE_LIMIT_WORD?.[language]
+  if (reason !== SLOPE_LIMIT_REASON || limit == null || word === undefined) return []
+  return [word.replace('{limit}', limit)]
+}
+
+/** @purity pure */
+function toldNotification(raised: RaisedNotification, language: DisplayLanguage, readings: Pick<ScreenViewReadings, 'relayPageAddress' | 'unusableMspdiValue' | 'refusedSlopeLimit'>): Notification {
   const relayPageAddress = readings.relayPageAddress ?? null
   const nextStep = reasonWord(raised.reason, 'nextStep', language, relayPageAddress)
   const link = reasonNextStepLink(raised.reason, language, relayPageAddress)
@@ -671,7 +683,7 @@ function toldNotification(raised: RaisedNotification, language: DisplayLanguage,
     ...reasonsHeadMark([raised], language),
     ...counted,
     text: mspdiValueNamedText(counted.text, readings.unusableMspdiValue),
-    nextSteps: nextStep === NO_WORDS ? NO_NEXT_STEPS : [nextStep],
+    nextSteps: [...slopeLimitLines(raised.reason, readings.refusedSlopeLimit, language), ...(nextStep === NO_WORDS ? NO_NEXT_STEPS : [nextStep])],
     ...(link === null ? {} : { nextStepLinks: [link] }),
     dismissText: dismissText(language),
     dismissKey: dismissKeyOf(raised),

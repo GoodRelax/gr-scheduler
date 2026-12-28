@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import { ALPHA_SCHEMA_VERSION, convertAlphaToBeta } from '../../../tools/grs-json-converter/alpha-to-beta.mjs'
 import { convertEarlyBetaToSemver } from '../../../tools/grs-json-converter/early-beta-to-semver.mjs'
+import { convertSemver1ToSemver2 } from '../../../tools/grs-json-converter/semver-1-to-2.mjs'
 import { betaOpenRefusals } from './beta-opens'
 
 type Obj = Record<string, any>
@@ -23,12 +24,12 @@ const readText = (path: string): string => readFileSync(path, 'utf8').replace(/^
 const readJson = (path: string): any => JSON.parse(readText(path))
 
 const CHANGES: Obj[] = readJson(join(ROOT, 'docs', 'spec', '_source', 'grs-document.schema.json'))['x-grsChanges'] ?? []
-// Why: JCV-2 is the one ledger row in the instant form; JCV-3 is the first ledger row in the semver form (JCR-3, CR-906).
+// Why: JCV-2 is the one ledger row in the instant form; JCV-3 is the first ledger row in the semver form (JCR-3, CR-906), JCV-4 the first of major 2 (CR-943).
 const INSTANT_ROWS: Obj[] = CHANGES.filter((row: Obj) => typeof row.grsJsonVersion === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(row.grsJsonVersion))
 const BETA_VERSION: string = INSTANT_ROWS.length === 1 ? INSTANT_ROWS[0]?.grsJsonVersion : 'not exactly one x-grsChanges row in the UTC instant form'
 const SEMVER_FORM = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/
 const SEMVER_VERSION: string = CHANGES.find((row: Obj) => typeof row.grsJsonVersion === 'string' && SEMVER_FORM.test(row.grsJsonVersion))?.grsJsonVersion ?? 'no x-grsChanges row in the semver form'
-const NEWEST = SEMVER_VERSION
+const NEWEST: string = CHANGES.find((row: Obj) => typeof row.grsJsonVersion === 'string' && SEMVER_FORM.test(row.grsJsonVersion) && row.grsJsonVersion.startsWith('2.'))?.grsJsonVersion ?? 'no x-grsChanges row of major 2'
 const outName = (name: string): string => `${name.replace(/\.json$/i, '')}.${NEWEST}.json`
 
 const ALPHA_SAMPLE = join(ROOT, 'studies', '85-grs-json-converter-page', 'alpha-sample.json')
@@ -48,15 +49,21 @@ const semverOf = (earlyBeta: unknown): Obj => {
   if (!result.ok) throw new Error(`JCS-2 refuses: ${result.message}`)
   return result.doc
 }
+const newestOf = (semver: unknown): { doc: Obj; notes: string[] } => {
+  const result = convertSemver1ToSemver2(semver, NEWEST)
+  if (!result.ok) throw new Error(`JCS-3 refuses: ${result.message}`)
+  return { doc: result.doc, notes: result.notes }
+}
 const textOf = (doc: unknown): string => `${JSON.stringify(doc, null, 2)}\n`
 const expectedConversion = (alphaPath: string): { bytes: Buffer; notes: string[]; doc: Obj } => {
   const early = earlyBetaOf(readJson(alphaPath))
-  const doc = semverOf(early.doc)
-  return { bytes: Buffer.from(textOf(doc), 'utf8'), notes: early.notes, doc }
+  const newest = newestOf(semverOf(early.doc))
+  return { bytes: Buffer.from(textOf(newest.doc), 'utf8'), notes: [...early.notes, ...newest.notes], doc: newest.doc }
 }
 const EARLY_BETA_DOC = earlyBetaOf(ALPHA_DOC).doc
 const EARLY_BETA_TEXT = textOf(EARLY_BETA_DOC)
-const SEMVER_TEXT = expectedConversion(ALPHA_SAMPLE).bytes.toString('utf8')
+const SEMVER_TEXT = textOf(semverOf(EARLY_BETA_DOC))
+const NEWEST_TEXT = expectedConversion(ALPHA_SAMPLE).bytes.toString('utf8')
 
 // Section: spec clauses read at test time
 
@@ -102,7 +109,7 @@ const TABLE_1: VersionRow[] = SPEC_LINES.filter((line) => /^\| `JCV-\d+` \|/.tes
   const tick = (cell: string): string => /`([^`]+)`/.exec(cell)?.[1] ?? cell
   const id = tick(cells[0] ?? '')
   const key = tick(cells[4] ?? '')
-  const value = id === 'JCV-2' ? BETA_VERSION : id === 'JCV-3' ? SEMVER_VERSION : tick(cells[5] ?? '')
+  const value = id === 'JCV-2' ? BETA_VERSION : id === 'JCV-3' ? SEMVER_VERSION : id === 'JCV-4' ? NEWEST : tick(cells[5] ?? '')
   return { id, name: tick(cells[1] ?? ''), screenEn: cells[2] ?? '', screenJa: cells[3] ?? '', key, value }
 })
 
@@ -178,10 +185,11 @@ describe('the specification clauses these cases read are still there', () => {
     expect(SHAPE_FAILED).toBe('failed    <入力の道>: <英語の理由>')
     expect(SHAPE_SUMMARY).toBe('<n> converted, <n> skipped, <n> failed')
     expect(NAME_EXAMPLES).toHaveLength(4)
-    expect(TABLE_1.map((row) => row.name)).toEqual(['alpha', 'beta', '1.0.0'])
+    expect(TABLE_1.map((row) => row.name)).toEqual(['alpha', 'beta', '1.0.0', '2.0.0'])
     expect(BETA_VERSION).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/)
     expect(SEMVER_VERSION).toBe('1.0.0')
-    expect(TABLE_1.map((row) => row.key)).toEqual(['schemaVersion', 'schemaVersionUtc', 'grsJsonVersion'])
+    expect(NEWEST).toBe('2.0.0')
+    expect(TABLE_1.map((row) => row.key)).toEqual(['schemaVersion', 'schemaVersionUtc', 'grsJsonVersion', 'grsJsonVersion'])
     expect(TABLE_1[0]?.value).toBe(ALPHA_SCHEMA_VERSION)
   })
 })
@@ -260,12 +268,12 @@ describe('JCR-25 / JCR-27 / JCB-6 converting one alpha file', () => {
     expect(bytes.equals(expectedConversion(ALPHA_SAMPLE).bytes)).toBe(true)
   })
 
-  it('JCV-3 / JCS-2: the converted file carries grsJsonVersion 1.0.0 and none of schemaVersionUtc, buildVersionUtc and writerBuiltAt', () => {
+  it('JCV-4 / JCS-3: the converted file carries grsJsonVersion 2.0.0 and none of schemaVersionUtc, buildVersionUtc and writerBuiltAt', () => {
     const cwd = freshFolder()
     write(join(cwd, 'plan.json'), ALPHA_TEXT)
     run(['--out', 'out', 'plan.json'], cwd)
     const converted = readJson(join(cwd, 'out', outName('plan.json')))
-    expect(converted.grsJsonVersion).toBe(SEMVER_VERSION)
+    expect(converted.grsJsonVersion).toBe(NEWEST)
     for (const key of ['schemaVersionUtc', 'buildVersionUtc', 'writerBuiltAt']) expect(Object.hasOwn(converted, key), key).toBe(false)
     expect(Object.keys(converted).slice(0, 2)).toEqual(['$schema', 'grsJsonVersion'])
   })
@@ -328,29 +336,29 @@ describe('JCR-8 output names (the example table)', () => {
 describe('JCR-26 / JCR-7 skipped', () => {
   it('JCR-26 / JCB-6: a file already at the newest version is skipped and not written', () => {
     const cwd = freshFolder()
-    const input = write(join(cwd, 'new.json'), SEMVER_TEXT)
+    const input = write(join(cwd, 'new.json'), NEWEST_TEXT)
     const r = run(['--out', 'out', 'new.json'], cwd)
     expect(r.status).toBe(0)
     const p = parse(r.lines)
     expect(p.unknown).toEqual([])
     expect(p.skipped).toHaveLength(1)
     expect(same(p.skipped[0]?.input ?? '', input, cwd)).toBe(true)
-    expect(p.skipped[0]?.version).toBe('1.0.0')
-    expect(r.lines[0]).toBe(SHAPE_SKIPPED.replace('<入力の道>', p.skipped[0]?.input ?? '').replace('<版の名>', '1.0.0'))
+    expect(p.skipped[0]?.version).toBe('2.0.0')
+    expect(r.lines[0]).toBe(SHAPE_SKIPPED.replace('<入力の道>', p.skipped[0]?.input ?? '').replace('<版の名>', '2.0.0'))
     expect(p.summary).toEqual({ converted: 0, skipped: 1, failed: 0 })
     expect(filesIn(join(cwd, 'out'))).toEqual([])
   })
 
-  it('JCR-26: the measuring fixture of the repository is skipped when its grsJsonVersion is the JCV-3 value', () => {
+  it('JCR-26: the measuring fixture of the repository is skipped when its grsJsonVersion is the JCV-4 value', () => {
     const cwd = freshFolder()
     cpSync(BETA_FIXTURE, join(cwd, 'measuring.json'))
     const fixtureVersion = readJson(BETA_FIXTURE).grsJsonVersion
     const r = run(['--out', 'out', 'measuring.json'], cwd)
     const p = parse(r.lines)
-    if (fixtureVersion === SEMVER_VERSION) {
-      expect(p.skipped.map((s) => s.version)).toEqual(['1.0.0'])
+    if (fixtureVersion === NEWEST) {
+      expect(p.skipped.map((s) => s.version)).toEqual(['2.0.0'])
       expect(r.status).toBe(0)
-    } else if (/^1\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(String(fixtureVersion))) {
+    } else if (/^2\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(String(fixtureVersion))) {
       // Why: JCR-28 / JCR-30; a newer minor or patch of the same major is skipped with its own value.
       expect(p.skipped.map((s) => s.version)).toEqual([fixtureVersion])
       expect(r.status).toBe(0)
@@ -362,9 +370,9 @@ describe('JCR-26 / JCR-7 skipped', () => {
     expect(filesIn(join(cwd, 'out'))).toEqual([])
   })
 
-  it.each(['1.10.0', '1.0.1'])('JCR-28 / JCR-30: a newer minor or patch of the same major (%s) is skipped with its own grsJsonVersion', (value) => {
+  it.each(['2.10.0', '2.0.1'])('JCR-28 / JCR-30: a newer minor or patch of the same major (%s) is skipped with its own grsJsonVersion', (value) => {
     const cwd = freshFolder()
-    const input = write(join(cwd, 'newer.json'), JSON.stringify({ ...JSON.parse(SEMVER_TEXT), grsJsonVersion: value }))
+    const input = write(join(cwd, 'newer.json'), JSON.stringify({ ...JSON.parse(NEWEST_TEXT), grsJsonVersion: value }))
     const r = run(['--out', 'out', 'newer.json'], cwd)
     expect(r.status).toBe(0)
     const p = parse(r.lines)
@@ -375,17 +383,17 @@ describe('JCR-26 / JCR-7 skipped', () => {
     expect(filesIn(join(cwd, 'out'))).toEqual([])
   })
 
-  it('JCB-1: --to omitted is the newest version; --to 1.0.0 writes the same bytes', () => {
+  it('JCB-1: --to omitted is the newest version; --to 2.0.0 writes the same bytes', () => {
     const cwd = freshFolder()
     write(join(cwd, 'plan.json'), ALPHA_TEXT)
     run(['--out', 'a', 'plan.json'], cwd)
-    run(['--to', '1.0.0', '--out', 'b', 'plan.json'], cwd)
+    run(['--to', '2.0.0', '--out', 'b', 'plan.json'], cwd)
     expect(readFileSync(join(cwd, 'a', outName('plan.json'))).equals(readFileSync(join(cwd, 'b', outName('plan.json'))))).toBe(true)
   })
 })
 
 describe('JCR-29 / JCS-2 an early beta file', () => {
-  it('JCR-29: an early beta file becomes GRS JSON 1.0.0: grsJsonVersion where schemaVersionUtc stood, the other keys unchanged, no note', () => {
+  it('JCR-29 / JCR-32: an early beta file goes through JCS-2 (grsJsonVersion where schemaVersionUtc stood, the other keys unchanged, no note) and JCS-3', () => {
     const cwd = freshFolder()
     const withBuild = { ...EARLY_BETA_DOC }
     const ordered: Obj = {}
@@ -399,16 +407,21 @@ describe('JCR-29 / JCS-2 an early beta file', () => {
     const p = parse(r.lines)
     expect(p.unknown).toEqual([])
     expect(p.converted.map((c) => c.count)).toEqual([0])
-    expect(filesIn(join(cwd, 'out')), 'JCR-8: the name an earlier converter page gave keeps its .beta').toEqual(['plan.beta.1.0.0.json'])
-    const converted = readJson(join(cwd, 'out', 'plan.beta.1.0.0.json'))
+    expect(filesIn(join(cwd, 'out')), 'JCR-8: the .beta of an earlier converter page is replaced').toEqual(['plan.2.0.0.json'])
+    const written = readJson(join(cwd, 'out', 'plan.2.0.0.json'))
+    const stepTwo = convertEarlyBetaToSemver(ordered, BETA_VERSION, SEMVER_VERSION)
+    if (!stepTwo.ok) throw new Error(`JCS-2 refuses: ${stepTwo.message}`)
+    expect(stepTwo.notes).toEqual([])
+    const converted = stepTwo.doc as Obj
+    expect(written).toEqual(newestOf(converted).doc)
     const expectedKeys = Object.keys(ordered).filter((key) => key !== 'buildVersionUtc').map((key) => (key === 'schemaVersionUtc' ? 'grsJsonVersion' : key))
     expect(Object.keys(converted)).toEqual(expectedKeys)
     expect(converted.grsJsonVersion).toBe(SEMVER_VERSION)
     for (const key of ['schemaVersionUtc', 'buildVersionUtc', 'writerBuiltAt']) expect(Object.hasOwn(converted, key), key).toBe(false)
     for (const key of expectedKeys.filter((one) => one !== 'grsJsonVersion')) expect(converted[key], key).toEqual(ordered[key])
-    expect(betaOpenRefusals(converted), 'the GRS of version 1.0.0 opens the converted file').toEqual([])
+    expect(betaOpenRefusals(written), 'the GRS of version 2.0.0 opens the converted file').toEqual([])
   })
-  it('JCR-6: an alpha file through JCS-1 and JCS-2 gives the same bytes as its early beta file through JCS-2', () => {
+  it('JCR-6: an alpha file through JCS-1 to JCS-3 gives the same bytes as its early beta file through JCS-2 and JCS-3', () => {
     const cwd = freshFolder()
     write(join(cwd, 'a', 'plan.json'), ALPHA_TEXT)
     write(join(cwd, 'b', 'plan.json'), EARLY_BETA_TEXT)
@@ -426,13 +439,14 @@ describe('JCR-29 / JCS-2 an early beta file', () => {
 })
 
 describe('JCR-31 / JCR-24 a version the converter only reads is no target', () => {
-  it.each(['beta', 'alpha'])('JCR-31: --to %s writes nothing and exits 2 with the reason on standard error', (name) => {
+  it.each(['1.0.0', 'beta', 'alpha'])('JCR-31: --to %s writes nothing and exits 2 with the reason on standard error', (name) => {
     const cwd = freshFolder()
     const input = write(join(cwd, 'in', 'plan.json'), ALPHA_TEXT)
     const before = hashOf(input)
     const r = run(['--to', name, '--out', 'out', input], cwd)
     expect(r.status).toBe(2)
-    expect(r.stderr).toContain(`--to ${name}: the converter only reads ${name} files and writes no ${name} files. Use --to 1.0.0.`)
+    const screen = TABLE_1.find((row) => row.name === name)?.screenEn ?? 'no row of table 1'
+    expect(r.stderr).toContain(`--to ${name}: the converter only reads ${screen} files and writes no ${screen} files. Use --to 2.0.0.`)
     expect(r.stderr, 'the usage on standard error').toContain('grs-json-convert.mjs')
     expect(r.stdout).toBe('')
     expect(existsSync(join(cwd, 'out'))).toBe(false)
@@ -454,7 +468,7 @@ describe('JCR-25 / JCB-7 failed inputs: a failed line, nothing written for it, t
     { name: 'an object with none of grsJsonVersion, schemaVersionUtc and schemaVersion', file: 'plain.json', text: () => '{"name":"x"}', reasonHas: () => 'none of grsJsonVersion, schemaVersionUtc, or schemaVersion' },
     { name: 'an unknown version (schemaVersion)', file: 'unknown.json', text: () => JSON.stringify({ ...ALPHA_DOC, schemaVersion: '2020-01-01T00:00:00Z' }), reasonHas: () => '2020-01-01T00:00:00Z' },
     { name: 'an unknown version (schemaVersionUtc)', file: 'future.json', text: () => JSON.stringify({ schemaVersionUtc: '2099-01-01T00:00:00Z' }), reasonHas: () => '2099-01-01T00:00:00Z' },
-    ...['2.0.0', '1.0', '01.0.0', '1.0.0-beta', '2026-12-20T00:00:00Z'].map((value) => ({
+    ...['3.0.0', '1.0', '01.0.0', '1.0.0-beta', '2026-12-20T00:00:00Z'].map((value) => ({
       name: `an unknown version (grsJsonVersion ${value}, JCR-28 does not apply)`, file: 'unknown-semver.json',
       text: () => JSON.stringify({ ...JSON.parse(SEMVER_TEXT), grsJsonVersion: value }), reasonHas: () => `grsJsonVersion ${value}`,
     })),
@@ -582,15 +596,16 @@ describe('JCB-4 inputs', () => {
     expect(p.failed).toEqual([])
     expect(p.summary).toEqual({ converted: 1, skipped: 0, failed: 0 })
   })
-  it('JCB-4 / JCB-6: a mix of alpha, early beta, 1.0.0 and a folder gives converted and skipped lines and exit 0', () => {
+  it('JCB-4 / JCB-6: a mix of alpha, early beta, 1.0.0, 2.0.0 and a folder gives converted and skipped lines and exit 0', () => {
     const cwd = freshFolder()
     write(join(cwd, 'old', 'one.json'), ALPHA_TEXT)
     write(join(cwd, 'old', 'three.json'), SEMVER_TEXT)
     write(join(cwd, 'old', 'two.json'), EARLY_BETA_TEXT)
+    write(join(cwd, 'old', 'four.json'), NEWEST_TEXT)
     const r = run(['--out', 'out', 'old'], cwd)
     expect(r.status).toBe(0)
-    expect(parse(r.lines).summary).toEqual({ converted: 2, skipped: 1, failed: 0 })
-    expect(filesIn(join(cwd, 'out'))).toEqual([outName('one.json'), outName('two.json')])
+    expect(parse(r.lines).summary).toEqual({ converted: 3, skipped: 1, failed: 0 })
+    expect(filesIn(join(cwd, 'out'))).toEqual([outName('one.json'), outName('three.json'), outName('two.json')])
   })
 })
 
@@ -639,9 +654,10 @@ describe('JCR-3 grs-json-versions.json carries table 1', () => {
       }
     }
   })
-  it('JCR-3: the JCV-2 value in the copy is the one UTC instant x-grsChanges row, and the JCV-3 value the first semver row', () => {
+  it('JCR-3: the JCV-2 value in the copy is the one UTC instant x-grsChanges row, the JCV-3 value the first semver row, the JCV-4 value the first of major 2', () => {
     expect(stringsOf(VERSIONS)).toContain(BETA_VERSION)
     expect(stringsOf(VERSIONS)).toContain(SEMVER_VERSION)
+    expect(stringsOf(VERSIONS)).toContain(NEWEST)
   })
 })
 
@@ -718,7 +734,7 @@ describe('JCR-21 build_converter_page.py --check', () => {
     stopsWith((rows) => rows.filter((row) => !SEMVER_FORM.test(String(row.grsJsonVersion))), 'semver')
   })
   it('JCR-3: a first semver row and a last semver row of other majors stop the build with a reason and write nothing', () => {
-    stopsWith((rows) => [...rows, { ...rows[rows.length - 1], grsJsonVersion: '2.0.0' }], 'table 1')
+    stopsWith((rows) => [...rows, { ...rows[rows.length - 1], grsJsonVersion: '3.0.0' }], 'table 1')
   })
   it('JCR-3: an empty x-grsChanges stops the build with a reason and writes no copy', () => {
     const cwd = mirror()

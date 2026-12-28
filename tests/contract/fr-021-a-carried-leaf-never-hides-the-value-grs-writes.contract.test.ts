@@ -18,6 +18,8 @@ const FINISH = '2026-04-10T17:00:00'
 const LAST_SAVED = '2026-04-30T09:00:00'
 const SPAN = [{ fromTime: '09:00:00', toTime: '15:00:00' }]
 
+const DAY = 1440
+
 type Row = Record<string, any>
 
 /** @purity pure */
@@ -63,7 +65,7 @@ function textsAt(text: string, wanted: string): readonly string[] {
 
 /** @purity pure */
 function filledTask(uid: number, more: Row): Row {
-  const grs = { style: {}, taskGroupId: 'g', startSlopeCalendarDays: 1, finishSlopeCalendarDays: 1 }
+  const grs = { style: {}, taskGroupId: 'g', startSlopeElapsedMinutes: DAY, finishSlopeElapsedMinutes: DAY }
   return { uid, name: 'n', start: START, finish: FINISH, siblingIndex: uid, grs, ...more }
 }
 
@@ -274,7 +276,7 @@ describe('FR-021 -- a value set in GRS survives the file it is written to', () =
   })
 
   it('MR-2: a name the schema repeats keeps the carried element beside the one GRS writes', () => {
-    const edited = taskSet({ grs: { startSlopeCalendarDays: 1 } })(read(file({ task: '<ExtendedAttribute/>' })))
+    const edited = taskSet({ grs: { startSlopeElapsedMinutes: DAY } })(read(file({ task: '<ExtendedAttribute/>' })))
     if (!edited.ok) throw new Error('premise: the edit was refused')
     expect(namesOfTask(written(edited.document)).filter((name) => name === 'ExtendedAttribute')).toHaveLength(2)
   })

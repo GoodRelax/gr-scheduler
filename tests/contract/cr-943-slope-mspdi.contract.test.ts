@@ -1,0 +1,111 @@
+// File: cr-943-slope-mspdi.contract.test: CR-943 spec-only cases: slope minutes go through MSPDI and back, and frames a former GRS wrote in days are read as minutes (SCN-200).
+
+import { describe, expect, it } from 'vitest'
+
+import { documentFromMspdi, mspdiFromDocument } from '../../src/adapter/document-codec/document-codec'
+import type { Document } from '../../src/entity/document-model/document/document'
+import { asDocument, mspdiTask, mspdiText, taskOf, taskRow } from '../unit/cr-646-stage'
+import { OPEN_CHOOSER, UTF8, shellStage } from './cr-610-file-flow-stage'
+
+const UID = 1
+const START = '2026-12-07T08:00:00'
+const FINISH = '2026-12-10T07:00:00'
+const SAVED_AT = '2026-12-28T09:00:00'
+const START_FRAME = 188743767
+const FINISH_FRAME = 188743768
+const HOST = asDocument({ tasks: [taskRow(UID, { start: START, finish: FINISH })] })
+
+const definition = (fieldId: number, alias: string): string =>
+  `<ExtendedAttribute><FieldID>${fieldId}</FieldID><ElemType>20</ElemType><CFType>5</CFType><Alias>${alias}</Alias></ExtendedAttribute>`
+const value = (fieldId: number, held: number): string =>
+  `<ExtendedAttribute><FieldID>${fieldId}</FieldID><Value>${held}</Value></ExtendedAttribute>`
+
+const dayFile = (startDays: number, finishDays: number, definitions?: string, values?: string): string =>
+  mspdiText({
+    tasks: mspdiTask(UID, START, FINISH, values ?? value(START_FRAME, startDays) + value(FINISH_FRAME, finishDays)),
+  }).replace(
+    '<Calendars>',
+    `<ExtendedAttributes>${definitions ?? definition(START_FRAME, 'startSlopeCalendarDays') + definition(FINISH_FRAME, 'finishSlopeCalendarDays')}</ExtendedAttributes><Calendars>`,
+  )
+
+const read = (text: string) => {
+  const found = documentFromMspdi(text, HOST)
+  if (!found.ok) throw new Error(`premise: ${JSON.stringify(found)}`)
+  return found
+}
+
+const slopesOf = (document: Document) => {
+  const { grs } = taskOf(document, UID)
+  return [grs.startSlopeElapsedMinutes, grs.finishSlopeElapsedMinutes]
+}
+
+const written = (document: Document): string => mspdiFromDocument(document, SAVED_AT).text
+
+const framesOf = (xml: string) => {
+  const blocks = [...xml.matchAll(/<ExtendedAttribute>([\s\S]*?)<\/ExtendedAttribute>/g)].map((one) => one[1] ?? '')
+  const leaf = (block: string, name: string) => new RegExp(`<${name}>([^<]*)</${name}>`).exec(block)?.[1]
+  return {
+    aliases: blocks.filter((one) => leaf(one, 'Alias') !== undefined).map((one) => [leaf(one, 'FieldID'), leaf(one, 'Alias')]),
+    values: blocks.filter((one) => leaf(one, 'Value') !== undefined).map((one) => [leaf(one, 'FieldID'), leaf(one, 'Value')]),
+  }
+}
+
+const MINUTE_ALIASES = [
+  [String(START_FRAME), 'startSlopeElapsedMinutes'],
+  [String(FINISH_FRAME), 'finishSlopeElapsedMinutes'],
+]
+
+// Spec: EX-6, EX-8, EX-16
+describe('SCN-200 -- slope minutes through MSPDI', () => {
+  it('SCN-200: an export carries 2160 and 45 in minutes, and opening it reads them again', () => {
+    const source = asDocument({
+      tasks: [taskRow(UID, { start: START, finish: FINISH, grs: { startSlopeElapsedMinutes: 2160, finishSlopeElapsedMinutes: 45 } })],
+    })
+    const text = written(source)
+    expect(framesOf(text)).toEqual({ aliases: MINUTE_ALIASES, values: [[String(START_FRAME), '2160'], [String(FINISH_FRAME), '45']] })
+    const back = read(text)
+    expect(slopesOf(back.document)).toEqual([2160, 45])
+    expect(back.shortenedSlopeTasks).toBe(0)
+  })
+
+  it('SCN-200: day frames of 1 and 2 are read as 1440 and 2820, one task counted as shortened, and written back in minutes', () => {
+    const found = read(dayFile(1, 2))
+    expect(slopesOf(found.document)).toEqual([1440, 2820])
+    expect(found.shortenedSlopeTasks).toBe(1)
+    const text = written(found.document)
+    expect(framesOf(text)).toEqual({ aliases: MINUTE_ALIASES, values: [[String(START_FRAME), '1440'], [String(FINISH_FRAME), '2820']] })
+    const again = read(text)
+    expect(slopesOf(again.document)).toEqual([1440, 2820])
+    expect(again.shortenedSlopeTasks).toBe(0)
+  })
+
+  it('SCN-200: day frames that fit are multiplied by 1440 and none is counted', () => {
+    const found = read(dayFile(1, 1))
+    expect(slopesOf(found.document)).toEqual([1440, 1440])
+    expect(found.shortenedSlopeTasks).toBe(0)
+  })
+
+  it('SCN-200: a start slope longer than the span takes the whole span and leaves the finish 0', () => {
+    const found = read(dayFile(5, 2))
+    expect(slopesOf(found.document)).toEqual([4260, 0])
+    expect(found.shortenedSlopeTasks).toBe(1)
+  })
+
+  it('SCN-200: a day frame is not read where a frame of the same end holds the minute alias', () => {
+    const definitions = definition(START_FRAME, 'startSlopeCalendarDays') + definition(FINISH_FRAME, 'startSlopeElapsedMinutes')
+    const found = read(dayFile(0, 0, definitions, value(START_FRAME, 2) + value(FINISH_FRAME, 90)))
+    expect(slopesOf(found.document)).toEqual([90, undefined])
+    expect(found.shortenedSlopeTasks).toBe(0)
+  })
+
+  it('SCN-200: opening the day file through the shell tells RS-116 for 1 task', async () => {
+    const built = await shellStage()
+    await built.open(built.file('old.xml', UTF8.encode(dayFile(1, 2))))
+    if (built.last().openModal !== null) {
+      await built.press(OPEN_CHOOSER(), 'IC-53')
+      if (built.last().confirmation !== null) await built.answer('proceed')
+    }
+    const notices = built.last().notifications.flatMap((one) => one.raisedNotifications).filter((one) => one.reason === 'RS-116')
+    expect(notices.map((one) => one.affectedCount)).toEqual([1])
+  })
+})

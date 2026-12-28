@@ -469,7 +469,7 @@
   },
   "editTask": {
    "type": "object",
-   "description": "Edits the task `taskUid`: the name, notes, planned start and finish, deadline, start and finish slopes, parent task and hyperlink.\n`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay unchanged.\nNothing is copied to a task group. Moving `start` or `finish` recomputes `percentComplete` and the pass-through values that depend on the dates.",
+   "description": "Edits the task `taskUid`: the name, notes, planned start and finish, deadline, start and finish slopes (in elapsed minutes), parent task and hyperlink.\n`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay unchanged.\nNothing is copied to a task group. Moving `start` or `finish` recomputes `percentComplete` and the pass-through values that depend on the dates.",
    "properties": {
     "type": {
      "const": "editTask"
@@ -525,15 +525,15 @@
        "type": "object",
        "minProperties": 1,
        "properties": {
-        "startSlopeCalendarDays": {
+        "startSlopeElapsedMinutes": {
          "type": "integer",
          "minimum": 0,
-         "description": "The Start Slope in calendar days: GRS slants the start edge of the Plan Bar inward, from start toward finish, to mark a start that is not firm, without changing the schedule. GRS counts calendar days from the start date to the finish date, and startSlopeCalendarDays plus finishSlopeCalendarDays stays within the calendar days, so a task that starts and finishes on the same date holds 0 in both keys."
+         "description": "The Start Slope in elapsed minutes: GRS slants the start edge of the Plan Bar inward, from start toward finish, to mark a start that is not firm, without changing the schedule. 1 day is 1440 minutes: GRS counts every minute, nights, weekends and holidays included, and does not use project.minutesPerDay (for example, 2160 is 1 day and 12 hours). 1 day of the Actual Duration is one working day of project.minutesPerDay minutes, so 1 day of a slope is longer. startSlopeElapsedMinutes plus finishSlopeElapsedMinutes must not exceed the elapsed minutes from the planned start to the planned finish (start and finish, not actualStart and actualFinish): a task from 2026-12-07T08:00:00 to 2026-12-09T17:00:00 holds at most 3420 in the two keys together. GRS refuses a document or a command that exceeds the limit, so shorten the slopes when you shorten the task. GRS draws a slope only on a rectangle or a chevron. Omit the key when the start has no slope. 0 is not the same as an omitted key: on a chevron, 0 draws a flat start edge, and an omitted key keeps the usual notch; on a rectangle, both draw a vertical edge. Hiding the time of day on the screen does not change startSlopeElapsedMinutes."
         },
-        "finishSlopeCalendarDays": {
+        "finishSlopeElapsedMinutes": {
          "type": "integer",
          "minimum": 0,
-         "description": "The Finish Slope in calendar days: GRS slants the finish edge of the Plan Bar inward, from finish toward start, to mark a finish that is not firm, without changing the schedule. GRS counts calendar days from the start date to the finish date, and startSlopeCalendarDays plus finishSlopeCalendarDays stays within the calendar days, so a task that starts and finishes on the same date holds 0 in both keys."
+         "description": "The Finish Slope in elapsed minutes: GRS slants the finish edge of the Plan Bar inward, from finish toward start, to mark a finish that is not firm, without changing the schedule. 1 day is 1440 minutes: GRS counts every minute, nights, weekends and holidays included, and does not use project.minutesPerDay (for example, 2160 is 1 day and 12 hours). 1 day of the Actual Duration is one working day of project.minutesPerDay minutes, so 1 day of a slope is longer. startSlopeElapsedMinutes plus finishSlopeElapsedMinutes must not exceed the elapsed minutes from the planned start to the planned finish (start and finish, not actualStart and actualFinish): a task from 2026-12-07T08:00:00 to 2026-12-09T17:00:00 holds at most 3420 in the two keys together. GRS refuses a document or a command that exceeds the limit, so shorten the slopes when you shorten the task. GRS draws a slope only on a rectangle or a chevron. Omit the key when the finish has no slope. 0 is not the same as an omitted key: on a chevron, 0 draws a flat finish edge, and an omitted key keeps the usual tip; on a rectangle, both draw a vertical edge. Hiding the time of day on the screen does not change finishSlopeElapsedMinutes."
         }
        },
        "additionalProperties": false
@@ -553,8 +553,8 @@
        "/parentTaskUid",
        "/hyperlinkAddress",
        "/hyperlink",
-       "/grs/startSlopeCalendarDays",
-       "/grs/finishSlopeCalendarDays"
+       "/grs/startSlopeElapsedMinutes",
+       "/grs/finishSlopeElapsedMinutes"
       ]
      }
     }

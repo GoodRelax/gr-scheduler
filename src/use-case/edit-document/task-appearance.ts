@@ -6,11 +6,11 @@
 import type { Document } from '../../entity/document-model/document/document'
 import {
   COLUMN_SHAPES,
-  calendarDaysBetween,
   type Stroke,
   type Task,
   type TaskStyle,
-  planDaysOf,
+  type WorkingCalendar,
+  slopeRoomMinutesOf,
 } from '../../entity/document-model/schedule/schedule'
 import type { EditResult, Refusal } from './edit-document'
 import { acceptedEdit, editedRecord, refusedEdit, reject, unwrittenEditRefusal, setGroupsOf } from './edit-document'
@@ -18,29 +18,22 @@ import { EDIT_TASK_STYLE_CLEARS, isMilestone, withTask, type EditTaskStyleSet, t
 
 const NO_REFUSALS: readonly Refusal[] = []
 
-// Spec: FD-6, IV-12
-// Trap: count calendar days; worked days would refuse slopes the handle allowed (FD-7).
-/** @purity pure */
-function slopeSpanOf(task: Task): number | null {
-  const days = planDaysOf(task)
-  if (days === null) return null
-  return calendarDaysBetween(days.start, days.finish)
-}
-
-// Spec: FD-7, IV-12, CM-105
+// Spec: FD-7, IV-12, CM-105, IMPS-2122
 // Why: judged on the row as written, so moving the plan and changing a slope meet the same rule.
 /** @purity pure */
-export function slopeRefusals(row: string, task: Task): readonly Refusal[] {
-  const slopes = [task.grs.startSlopeCalendarDays, task.grs.finishSlopeCalendarDays]
-  const broken = slopes.find((days) => days !== undefined && (!Number.isInteger(days) || days < 0))
+export function slopeRefusals(row: string, task: Task, within: WorkingCalendar): readonly Refusal[] {
+  const { startSlopeElapsedMinutes, finishSlopeElapsedMinutes } = task.grs
+  const broken = Object.entries({ startSlopeElapsedMinutes, finishSlopeElapsedMinutes })
+    .find(([, minutes]) => minutes !== undefined && (!Number.isInteger(minutes) || minutes < 0))
   if (broken !== undefined) {
-    return [reject(row, 'FD-7', `slope days must be a whole number of days, not ${broken}`)]
+    return [reject(row, 'FD-7', `${broken[0]} must be a whole number of minutes, 0 or more, not ${broken[1]}`)]
   }
-  const sum = (slopes[0] ?? 0) + (slopes[1] ?? 0)
-  const span = slopeSpanOf(task)
+  const sum = (startSlopeElapsedMinutes ?? 0) + (finishSlopeElapsedMinutes ?? 0)
+  const span = slopeRoomMinutesOf(within, task)
   // Why: a finish before the start is refused by FR-012 alone (RS-58); a slope does not fit a negative span either.
   if (span === null || span < 0 || sum <= span) return NO_REFUSALS
-  return [reject(row, 'IV-12', `slopes of ${sum} days do not fit a plan of ${span}`)]
+  const refusal = reject(row, 'IV-12', `startSlopeElapsedMinutes plus finishSlopeElapsedMinutes is ${sum} minutes, longer than the ${span} minutes from start to finish`)
+  return [{ ...refusal, slopeLimitMinutes: span } as Refusal]
 }
 
 // Spec: CM-106, AT-104, CL-2

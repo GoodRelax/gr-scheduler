@@ -190,10 +190,32 @@ export function changeAudienceOf(partsOf: () => FrameLoopParts, changeWatchers: 
   }
 }
 
+// Spec: IMPS-2122
+// Why: a raised notification carries a reason and a count only, so the limit stands here for the words to read.
 /** @purity non-pure */
-function raiseWriteRefusal(hands: Pick<FrameLoopHands, 'raiseNotification'>, refusal: ChangeRefusal | ReplacementRefusal): void {
+export function refusedSlopeLimitHoldOf() {
+  let minutes: number | null = null
+  return {
+    /** @purity semi-pure-mutable */
+    read: (): number | null => minutes,
+    /** @purity non-pure */
+    note: (limit: number | null): void => void (minutes = limit),
+  }
+}
+
+// Spec: IMPS-2122
+/** @purity pure */
+function slopeLimitOf(refusal: ChangeRefusal | ReplacementRefusal): number | null {
+  if (refusal.step !== 'WS-3' || refusal.reason !== 'refused') return null
+  const limits = refusal.refusals.flatMap((one) => (one.command === undefined ? [] : one.slopeLimitMinutes ?? []))
+  return limits.length === 0 ? null : Math.min(...limits)
+}
+
+/** @purity non-pure */
+function raiseWriteRefusal(hands: Pick<FrameLoopParts, 'raiseNotification' | 'refusedSlopeLimit'>, refusal: ChangeRefusal | ReplacementRefusal): void {
   const reason = reasonOfWriteRefusal(refusal)
   if (reason === null) return
+  hands.refusedSlopeLimit.note(slopeLimitOf(refusal))
   hands.raiseNotification(reason, null)
 }
 

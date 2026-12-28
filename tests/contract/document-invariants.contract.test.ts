@@ -390,7 +390,7 @@ const BREACH: Readonly<Record<string, () => DocumentUnderTest>> = {
 
   // Why: finish is required (AT-29), so the Task left without one is cast; the row judges it all the same.
   'IV-11': () => {
-    const { finish: _finish, ...unfinished } = withGrs(TASK_A, { startSlopeCalendarDays: 1 })
+    const { finish: _finish, ...unfinished } = withGrs(TASK_A, { startSlopeElapsedMinutes: 1440 })
     return withSchedule({ tasks: [unfinished as unknown as Task, TASK_B] })
   },
 
@@ -398,7 +398,7 @@ const BREACH: Readonly<Record<string, () => DocumentUnderTest>> = {
   // (calendar or working days, ends counted or not) leaves them inside it.
   'IV-12': () =>
     withSchedule({
-      tasks: [withGrs(TASK_A, { startSlopeCalendarDays: 100, finishSlopeCalendarDays: 100 }), TASK_B],
+      tasks: [withGrs(TASK_A, { startSlopeElapsedMinutes: 100 * 1440, finishSlopeElapsedMinutes: 100 * 1440 }), TASK_B],
     }),
 
   'IV-14': () => withSchedule({ tasks: [{ ...TASK_A, start: beforeAcceptedDates() }, TASK_B] }),

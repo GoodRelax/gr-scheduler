@@ -124,6 +124,7 @@ docs/spec/_source/grs-json-changes.json (JDG-3765: from beta on, every shape
 change adds its rows there), so the landing seat moves it in one place.
 """
 import copy
+import datetime
 import hashlib
 import io
 import json
@@ -161,6 +162,9 @@ LEDGER_JSON = os.path.join(ROOT, 'docs', 'spec', '_source', 'grs-json-changes.js
 CONVERTER = os.path.join(ROOT, 'tools', 'grs-json-converter', 'alpha-to-beta.mjs')
 # CR-906: step JCS-2 of the converter, early beta -> semver (JCR-29).
 SEMVER_STEP = os.path.join(ROOT, 'tools', 'grs-json-converter', 'early-beta-to-semver.mjs')
+# CR-943: step JCS-3 of the converter, GRS JSON 1.x -> 2.0.0 (JCR-32), and the version step JCS-2 writes (JCV-3).
+SEMVER_2_STEP = os.path.join(ROOT, 'tools', 'grs-json-converter', 'semver-1-to-2.mjs')
+SEMVER_1_VERSION = '1.0.0'
 
 # CR-612 decision 1: the template's container carries an id of its own, never
 # BT-1's `embedded-document`, so a shipped page still opens from BT-4 and an
@@ -4264,14 +4268,13 @@ def check_invariants(document):
         if task.get('start') is not None and task.get('finish') is not None:
             insist(day_of(task['start']) <= day_of(task['finish']),
                    'IV-10: %s finishes before it starts' % task['name'])
-        slopes = [task['grs'].get('startSlopeCalendarDays'),
-                  task['grs'].get('finishSlopeCalendarDays')]
+        slopes = [task['grs'].get('startSlopeElapsedMinutes'),
+                  task['grs'].get('finishSlopeElapsedMinutes')]
         if any(one is not None for one in slopes):
             insist(task.get('finish') is not None,
                    'IV-11: %s slopes and has no finish' % task['name'])
-            span = (day_of(task['finish']) - day_of(task['start'])).days
-            insist(sum(one or 0 for one in slopes) <= span,
-                   'IV-12: %s slopes for more days than it runs' % task['name'])
+            insist(sum(one or 0 for one in slopes) <= elapsed_minutes_between(task['start'], task['finish']),
+                   'IV-12: %s slopes for more minutes than it runs' % task['name'])
 
     count = data.get('mspdiImportCount', 0)
     for task in tasks:
@@ -4281,6 +4284,15 @@ def check_invariants(document):
                    'IV-15: a task origin has been seen after the last import')
 
     check_settings_bounds(settings)
+
+
+def elapsed_minutes_between(start, finish):
+    """The elapsed minutes from one stored date-time to another (FD-6).
+
+    @purity pure
+    """
+    at = [datetime.datetime.strptime(one[:16], '%Y-%m-%dT%H:%M') for one in (start, finish)]
+    return int((at[1] - at[0]).total_seconds() // 60)
 
 
 def painted(side):
@@ -4767,21 +4779,24 @@ def beta_of(alpha, settings):
     """
     script = ("import { readFileSync } from 'node:fs';"
               "import { pathToFileURL } from 'node:url';"
-              "const [mod, step, version, semver] = process.argv.slice(1);"
+              "const [mod, step, next, version, semver, semver2] = process.argv.slice(1);"
               "const { convertAlphaToBeta, ALPHA_SCHEMA_VERSION } ="
               " await import(pathToFileURL(mod).href);"
               "const { convertEarlyBetaToSemver } = await import(pathToFileURL(step).href);"
+              "const { convertSemver1ToSemver2 } = await import(pathToFileURL(next).href);"
               "const alpha = { ...JSON.parse(readFileSync(0, 'utf8')),"
               " schemaVersion: ALPHA_SCHEMA_VERSION };"
               "const early = convertAlphaToBeta(alpha, version);"
               "const done = early.ok ? convertEarlyBetaToSemver(early.beta, version, semver) : null;"
-              "process.stdout.write(JSON.stringify(early.ok && done.ok"
-              " ? { ok: true, beta: done.doc, notes: early.notes.concat(done.notes) }"
-              " : early.ok ? { ok: false, reason: 'JCS-2', message: done.message } : early));")
+              "const last = early.ok && done.ok ? convertSemver1ToSemver2(done.doc, semver2) : null;"
+              "process.stdout.write(JSON.stringify(!early.ok ? early"
+              " : !done.ok ? { ok: false, reason: 'JCS-2', message: done.message }"
+              " : !last.ok ? { ok: false, reason: 'JCS-3', message: last.message }"
+              " : { ok: true, beta: last.doc, notes: early.notes.concat(done.notes, last.notes) }));")
     try:
         ran = subprocess.run(
-            ['node', '--input-type=module', '-e', script, CONVERTER, SEMVER_STEP,
-             PRE_RELEASE_BETA_VERSION, SCHEMA_VERSION],
+            ['node', '--input-type=module', '-e', script, CONVERTER, SEMVER_STEP, SEMVER_2_STEP,
+             PRE_RELEASE_BETA_VERSION, SEMVER_1_VERSION, SCHEMA_VERSION],
             input=json.dumps(alpha, ensure_ascii=False).encode('utf-8'),
             stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False)
     except OSError as why:

@@ -102,7 +102,7 @@ test('DFC-2220: on the start-up screen task 1 starts S-534 right of the Row Area
   )
   // Why: GA-7 stands on the top edge of the plan (the start side), GA-8 on the bottom edge.
   const startHandle = handles.reduce<(typeof handles)[number] | null>((high, one) => (high === null || one.y < high.y ? one : high), null)
-  const slopeOf = async (): Promise<unknown> => (await readDocument(page)).scheduleData.tasks.find((t) => t['uid'] === 1)?.['grs']?.['startSlopeCalendarDays']
+  const slopeOf = async (): Promise<unknown> => (await readDocument(page)).scheduleData.tasks.find((t) => t['uid'] === 1)?.['grs']?.['startSlopeElapsedMinutes']
   const slopeBefore = await slopeOf()
   if (startHandle !== null) {
     await page.mouse.move(startHandle.x, startHandle.y)
@@ -118,7 +118,7 @@ test('DFC-2220: on the start-up screen task 1 starts S-534 right of the Row Area
   }
   test.info().annotations.push({
     type: 'measured',
-    description: `panel right ${panel.right.toFixed(2)}, task-1-plan left ${plan!.x.toFixed(2)} (gap ${(plan!.x - panel.right).toFixed(2)}, S-534 ${margin}); palette ${palette === null ? 'not shown' : `left ${palette.left.toFixed(1)} right ${palette.right.toFixed(1)} top ${palette.top.toFixed(1)}`}, lanes right ${lanes.right.toFixed(1)} top ${lanes.top.toFixed(1)}; fade points ${handles.map((h) => `(${h.x.toFixed(1)}, ${h.y.toFixed(1)}) topmost ${h.top}`).join(', ')}; start fade point pulled 64 px right: startSlopeCalendarDays ${String(slopeBefore)} -> ${String(slopeAfter)}`,
+    description: `panel right ${panel.right.toFixed(2)}, task-1-plan left ${plan!.x.toFixed(2)} (gap ${(plan!.x - panel.right).toFixed(2)}, S-534 ${margin}); palette ${palette === null ? 'not shown' : `left ${palette.left.toFixed(1)} right ${palette.right.toFixed(1)} top ${palette.top.toFixed(1)}`}, lanes right ${lanes.right.toFixed(1)} top ${lanes.top.toFixed(1)}; fade points ${handles.map((h) => `(${h.x.toFixed(1)}, ${h.y.toFixed(1)}) topmost ${h.top}`).join(', ')}; start fade point pulled 64 px right: startSlopeElapsedMinutes ${String(slopeBefore)} -> ${String(slopeAfter)}`,
   })
   expect(Math.abs(plan!.x - panel.right - margin), 'OP-10: the first day starts S-534 right of the Row Area left edge').toBeLessThan(1.5)
   expect(palette, 'premise: the palette is shown').not.toBeNull()

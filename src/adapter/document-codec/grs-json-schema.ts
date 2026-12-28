@@ -339,11 +339,11 @@ const SCHEMA_DEFS: Readonly<Record<string, SchemaNode>> = {
         required: ['style', 'taskGroupId'],
         closed: true,
         properties: {
-          startSlopeCalendarDays: {
+          startSlopeElapsedMinutes: {
             type: ['integer'],
             minimum: 0,
           },
-          finishSlopeCalendarDays: {
+          finishSlopeElapsedMinutes: {
             type: ['integer'],
             minimum: 0,
           },
@@ -2313,10 +2313,10 @@ const SHAPE_OF_COMMAND_KIND: Readonly<Record<string, SchemaNode>> = {
             type: ['object'],
             closed: true,
             properties: {
-              startSlopeCalendarDays: {
+              startSlopeElapsedMinutes: {
                 type: ['integer'],
               },
-              finishSlopeCalendarDays: {
+              finishSlopeElapsedMinutes: {
                 type: ['integer'],
               },
             },
@@ -2326,7 +2326,7 @@ const SHAPE_OF_COMMAND_KIND: Readonly<Record<string, SchemaNode>> = {
       clear: {
         type: ['array'],
         items: {
-          enum: ['/name', '/notes', '/deadline', '/parentTaskUid', '/hyperlinkAddress', '/hyperlink', '/grs/startSlopeCalendarDays', '/grs/finishSlopeCalendarDays'],
+          enum: ['/name', '/notes', '/deadline', '/parentTaskUid', '/hyperlinkAddress', '/hyperlink', '/grs/startSlopeElapsedMinutes', '/grs/finishSlopeElapsedMinutes'],
         },
       },
     },

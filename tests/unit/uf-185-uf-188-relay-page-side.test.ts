@@ -176,11 +176,11 @@ describe('UF-188 openAgentApiRelayLink: when the page connects (AG-12 (2) (7))',
   // directions (AG-12 (7), CR-882, CR-905).
   it('AG-12 (7): on open the first message presents the key from the hash, the page\'s version, the two lower bounds and the build time', () => {
     const { socket, fake } = openedWithKey()
-    // Why: 3.0.0 refuses an older relay (DFC-4099, a major change), so both lower bounds are 3.0.0.
+    // Why: 4.0.0 refuses an older relay (CR-943, a major change), so both lower bounds are 4.0.0.
     expect(socket.sent[0]).toEqual({
       jsonrpc: '2.0',
       method: 'relayKeyPresented',
-      params: { key: A_KEY, pageAgentApiVersion: '9.8.7-fake', minimumRelayAgentApiVersion: '3.0.0', recommendedRelayAgentApiVersion: '3.0.0', pageBuiltAt: null },
+      params: { key: A_KEY, pageAgentApiVersion: '9.8.7-fake', minimumRelayAgentApiVersion: '4.0.0', recommendedRelayAgentApiVersion: '4.0.0', pageBuiltAt: null },
     })
     // Why: the first message carries no GRS JSON version (AG-12 (7), CR-905); this fake holds it as a callable.
     expect(typeof fake.api.newestKnownGrsJsonVersion).toBe('function')

@@ -54,7 +54,7 @@ const OPEN_ALL_NOT_OUTERMOST =
   '`GRS` は、焦点が `Tab` で進む順を、頭の並びの左から右とすること。`GRS` は、`HF-10` の「配下を展開」を並びのいちばん外へ置かないこと。'
 
 // Spec: FR-016, GA-7
-const SLOPE_FROM_POINTER = '`GRS` は、スロープの日数をポインターの位置から求めること。'
+const SLOPE_FROM_POINTER = '`GRS` は、スロープの長さをポインターの位置から求めること。'
 
 const CLAUSES = [
   FONT_SIZE_STEP_FIELD,
@@ -533,7 +533,7 @@ test(`FR-016: ${SLOPE_FROM_POINTER}`, async ({ page }) => {
   await launch(page)
   await enableAgentApi(page)
   const documentBefore = await readDocument(page)
-  const task = documentBefore.scheduleData.tasks.find((one) => one['milestone'] === false && one['parentTaskUid'] !== undefined && one['grs']?.['finishSlopeCalendarDays'] === undefined)
+  const task = documentBefore.scheduleData.tasks.find((one) => one['milestone'] === false && one['parentTaskUid'] !== undefined && one['grs']?.['finishSlopeElapsedMinutes'] === undefined)
   expect(task, 'precondition: a task with a period and no finish-slope').toBeDefined()
   const uid = Number(task!['uid'])
   const plan = await boxOf(page, `[data-figure="task-${uid}-plan"]`)
@@ -572,14 +572,14 @@ test(`FR-016: ${SLOPE_FROM_POINTER}`, async ({ page }) => {
       handle,
     )
     expect(covering, 'precondition: no panel covers the finish-slope grab point').toEqual([])
-    // Step: the press lands off the handle center; the pointer position alone decides the count
+    // Step: the press lands off the handle center; the pointer position alone decides the length
     await page.mouse.move(handle.x - 1, handle.y - 1)
     await page.mouse.down()
     await page.mouse.move(xOfDay(endDay - pointerDays), handle.y - 1, { steps: 8 })
     await page.mouse.up()
     await settle(page)
     const after = (await readDocument(page)).scheduleData.tasks.find((one) => Number(one['uid']) === uid)
-    results.push({ pointer: pointerDays, expected: Math.round(pointerDays), written: after?.['grs']?.['finishSlopeCalendarDays'] })
+    results.push({ pointer: pointerDays, expected: Math.round(pointerDays) * 1440, written: after?.['grs']?.['finishSlopeElapsedMinutes'] })
   }
   expect(results.map((one) => one.written)).toEqual(results.map((one) => one.expected))
 })

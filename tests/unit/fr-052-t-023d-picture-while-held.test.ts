@@ -102,6 +102,7 @@ const SLOPE_START = '2026-04-06'
 const SLOPE_FINISH = '2026-04-20'
 // Why: two different non-zero slopes: FD-4 collapses points 4 and 2 onto the
 // corners at 0, and equal slopes could not tell GA-7's place from GA-8's.
+const DAY = 1440
 const START_SLOPE_DAYS = 2
 const FINISH_SLOPE_DAYS = 5
 
@@ -128,8 +129,8 @@ function fixtureDocument(): Document {
     start: string,
     finish: string,
     name: string,
-    startSlopeCalendarDays: number,
-    finishSlopeCalendarDays: number,
+    startSlopeElapsedMinutes: number,
+    finishSlopeElapsedMinutes: number,
   ): Task =>
     ({
       uid,
@@ -140,7 +141,7 @@ function fixtureDocument(): Document {
       milestone: false,
       percentComplete: 0,
       siblingIndex: 0,
-      grs: { style: blankTaskStyle(false), taskGroupId: ROW_ID, startSlopeCalendarDays, finishSlopeCalendarDays },
+      grs: { style: blankTaskStyle(false), taskGroupId: ROW_ID, startSlopeElapsedMinutes, finishSlopeElapsedMinutes },
     }) as unknown as Task
   const draft = {
     '$schema': template['$schema'],
@@ -159,7 +160,7 @@ function fixtureDocument(): Document {
       highestIssuedUid: 100,
       project,
       calendars: structuredClone(template.scheduleData.calendars),
-      tasks: [task(SLOPED_UID, SLOPE_START, SLOPE_FINISH, 'Sloped', START_SLOPE_DAYS, FINISH_SLOPE_DAYS)],
+      tasks: [task(SLOPED_UID, SLOPE_START, SLOPE_FINISH, 'Sloped', START_SLOPE_DAYS * DAY, FINISH_SLOPE_DAYS * DAY)],
       taskGroups: [{ id: ROW_ID, name: 'Alpha', siblingIndex: 0, style: { color: { type: 'theme' } } }],
     },
   }
@@ -349,7 +350,7 @@ function numberedPoints(points: readonly Point[]): Map<number, Point> {
     const edge = where.y === TOP ? onTop : onBottom
     // Why: on each edge the point whose x names a slope is the inner one; the one
     // naming start or end alone is the outer corner.
-    const isInner = where.x.includes('SlopeCalendarDays')
+    const isInner = where.x.includes('SlopeElapsedMinutes')
     const left = edge[0] as Point
     const right = edge[1] as Point
     if (where.y === TOP) by.set(number, isInner ? left : right)
@@ -364,7 +365,7 @@ function pxPerDay(loop: FrameLoop): number {
   const one = by.get(1) as Point
   const four = by.get(4) as Point
   const task = taskOf(loop, SLOPED_UID)
-  const days = task.grs.startSlopeCalendarDays ?? 0
+  const days = (task.grs.startSlopeElapsedMinutes ?? 0) / DAY
   expect(days, 'the fixture Task must carry a slope for this scale to exist').toBeGreaterThan(0)
   return (four.x - one.x) / days
 }
@@ -432,9 +433,9 @@ describe('the fixture draws what the slope rows are about', () => {
   it('gives the Task two DIFFERENT non-zero slopes, so FD-4 does not collapse the points', () => {
     const built = stage()
     const task = taskOf(built.loop, SLOPED_UID)
-    expect(task.grs.startSlopeCalendarDays).toBeGreaterThan(0)
-    expect(task.grs.finishSlopeCalendarDays).toBeGreaterThan(0)
-    expect(task.grs.startSlopeCalendarDays).not.toBe(task.grs.finishSlopeCalendarDays)
+    expect(task.grs.startSlopeElapsedMinutes).toBeGreaterThan(0)
+    expect(task.grs.finishSlopeElapsedMinutes).toBeGreaterThan(0)
+    expect(task.grs.startSlopeElapsedMinutes).not.toBe(task.grs.finishSlopeElapsedMinutes)
   })
 
   it('draws no grab point until the Task is selected (FR-075, MUST)', () => {
@@ -492,7 +493,7 @@ describe('table T-266: GA-7 sits on 点 4 and GA-8 on 点 2 of table T-012a', ()
     const inOffset = at(4).x - at(1).x
     const outOffset = at(3).x - at(2).x
     expect(inOffset / outOffset).toBeCloseTo(
-      (task.grs.startSlopeCalendarDays as number) / (task.grs.finishSlopeCalendarDays as number),
+      (task.grs.startSlopeElapsedMinutes as number) / (task.grs.finishSlopeElapsedMinutes as number),
       6,
     )
   })
@@ -555,12 +556,12 @@ describe('table T-023d: while GA-7 is held the slope is DRAWN and not WRITTEN', 
     expect(nowAt.x).toBeGreaterThan(wasAt.x)
   })
 
-  it('leaves `startSlopeCalendarDays` in the document untouched while the button is down (MUST NOT)', () => {
+  it('leaves `startSlopeElapsedMinutes` in the document untouched while the button is down (MUST NOT)', () => {
     const built = withSlopeHandles()
-    const before = taskOf(built.loop, SLOPED_UID).grs.startSlopeCalendarDays
+    const before = taskOf(built.loop, SLOPED_UID).grs.startSlopeElapsedMinutes
     dragGrabPoint(built, 0, 3)
     expect(
-      taskOf(built.loop, SLOPED_UID).grs.startSlopeCalendarDays,
+      taskOf(built.loop, SLOPED_UID).grs.startSlopeElapsedMinutes,
       'T-023d: ⛔ 掴んでいるあいだ日数を文書へ書いてはならない（MUST NOT）（FR-031）',
     ).toBe(before)
   })
@@ -592,7 +593,7 @@ describe('table T-023d: while GA-7 is held the slope is DRAWN and not WRITTEN', 
 
   it('carries GA-8 the same way (its own half of the closing rule)', () => {
     const built = withSlopeHandles()
-    const before = taskOf(built.loop, SLOPED_UID).grs.finishSlopeCalendarDays
+    const before = taskOf(built.loop, SLOPED_UID).grs.finishSlopeElapsedMinutes
     const wasAt = slopeHandlesOf(built.loop)[1] as Point
     // Why: leftwards, because point 2 is end minus finishSlope: a longer slope out
     // carries this grab point towards the start.
@@ -603,7 +604,7 @@ describe('table T-023d: while GA-7 is held the slope is DRAWN and not WRITTEN', 
       6,
     )
     expect(now.x).toBeLessThan(wasAt.x)
-    expect(taskOf(built.loop, SLOPED_UID).grs.finishSlopeCalendarDays).toBe(before)
+    expect(taskOf(built.loop, SLOPED_UID).grs.finishSlopeElapsedMinutes).toBe(before)
   })
 })
 
@@ -617,9 +618,9 @@ describe('table T-028 IN-1: the slope is settled on the release', () => {
     built.send(pointer('move', to.x, to.y))
     built.send(pointer('up', to.x, to.y))
     expect(
-      taskOf(built.loop, SLOPED_UID).grs.startSlopeCalendarDays,
+      taskOf(built.loop, SLOPED_UID).grs.startSlopeElapsedMinutes,
       'T-023d: `GA-7` は `start` からの日数 …… 1 日単位に四捨五入する',
-    ).toBe(START_SLOPE_DAYS + 3)
+    ).toBe((START_SLOPE_DAYS + 3) * DAY)
   })
 
   it('draws the settled slope from the document once the button is up', () => {
@@ -634,7 +635,7 @@ describe('table T-028 IN-1: the slope is settled on the release', () => {
     const one = by.get(1) as Point
     const four = by.get(4) as Point
     expect((four.x - one.x) / scale).toBeCloseTo(
-      taskOf(built.loop, SLOPED_UID).grs.startSlopeCalendarDays as number,
+      (taskOf(built.loop, SLOPED_UID).grs.startSlopeElapsedMinutes as number) / DAY,
       6,
     )
   })
@@ -667,7 +668,7 @@ describe('table T-028 IN-1: the slope is settled on the release', () => {
       built.send(pointer('down', from.x, from.y))
       built.send(pointer('move', at, from.y))
       built.send(pointer('up', at, from.y))
-      return taskOf(built.loop, SLOPED_UID).grs.startSlopeCalendarDays as number
+      return taskOf(built.loop, SLOPED_UID).grs.startSlopeElapsedMinutes as number
     }
 
     const justBefore = settledFrom(-A_SLIVER_OF_A_DAY)
@@ -676,11 +677,11 @@ describe('table T-028 IN-1: the slope is settled on the release', () => {
     expect(
       justBefore,
       'T-023d: いずれも 1 日単位に四捨五入する -- a sliver short of the boundary still names its day',
-    ).toBe(START_SLOPE_DAYS + CARRIED)
+    ).toBe((START_SLOPE_DAYS + CARRIED) * DAY)
     expect(
       justAfter,
       'T-023d: いずれも 1 日単位に四捨五入する -- a sliver past the boundary names the same day',
-    ).toBe(START_SLOPE_DAYS + CARRIED)
+    ).toBe((START_SLOPE_DAYS + CARRIED) * DAY)
     expect(justBefore, 'one boundary, two answers').toBe(justAfter)
   })
 })
@@ -696,13 +697,13 @@ describe('FR-031: one whole drag is ONE undo step', () => {
       built.send(pointer('move', insideTheDay(from.x, days, scale), from.y))
     }
     built.send(pointer('up', insideTheDay(from.x, 4, scale), from.y))
-    expect(taskOf(built.loop, SLOPED_UID).grs.startSlopeCalendarDays).toBe(START_SLOPE_DAYS + 4)
+    expect(taskOf(built.loop, SLOPED_UID).grs.startSlopeElapsedMinutes).toBe((START_SLOPE_DAYS + 4) * DAY)
 
     built.send(UNDO())
     expect(
-      taskOf(built.loop, SLOPED_UID).grs.startSlopeCalendarDays,
+      taskOf(built.loop, SLOPED_UID).grs.startSlopeElapsedMinutes,
       'FR-031: 文書を変えるドラッグ 1 回を 1 段にまとめること（MUST）',
-    ).toBe(START_SLOPE_DAYS)
+    ).toBe(START_SLOPE_DAYS * DAY)
   })
 
   it('has nothing of that drag left to undo a second time', () => {
@@ -717,9 +718,9 @@ describe('FR-031: one whole drag is ONE undo step', () => {
     built.send(UNDO())
     built.send(UNDO())
     expect(
-      taskOf(built.loop, SLOPED_UID).grs.startSlopeCalendarDays,
+      taskOf(built.loop, SLOPED_UID).grs.startSlopeElapsedMinutes,
       'FR-031: 押してから離すまでの途中経過を段に刻むと、1 本のバーを動かしただけで履歴が数十段埋まる',
-    ).toBe(START_SLOPE_DAYS)
+    ).toBe(START_SLOPE_DAYS * DAY)
   })
 })
 
@@ -761,7 +762,7 @@ describe('table T-028 IN-1a: a lost pointer abandons the slope drag', () => {
     built.send(pointer('down', from.x, from.y))
     built.send(pointer('move', insideTheDay(from.x, 2, scale), from.y))
     built.send(pointer('up', insideTheDay(from.x, 2, scale), from.y))
-    expect(taskOf(built.loop, SLOPED_UID).grs.startSlopeCalendarDays).toBe(START_SLOPE_DAYS + 2)
+    expect(taskOf(built.loop, SLOPED_UID).grs.startSlopeElapsedMinutes).toBe((START_SLOPE_DAYS + 2) * DAY)
   })
 })
 
@@ -1004,7 +1005,7 @@ describe('table T-027 UN-16: undoing an edit must not take the panel width back'
     built.send(pointer('down', from.x, from.y))
     built.send(pointer('move', from.x + 3 * scale, from.y))
     built.send(pointer('up', from.x + 3 * scale, from.y))
-    expect(taskOf(built.loop, SLOPED_UID).grs.startSlopeCalendarDays).toBe(START_SLOPE_DAYS + 3)
+    expect(taskOf(built.loop, SLOPED_UID).grs.startSlopeElapsedMinutes).toBe((START_SLOPE_DAYS + 3) * DAY)
 
     const at = boundaryOf(built, 'taskGroupPanel')
     const settled = (drawnPanelWidth(built.loop) + 40) / PANEL_SETTLE_RATIO
@@ -1021,46 +1022,42 @@ describe('table T-027 UN-16: undoing an edit must not take the panel width back'
       'T-027 UN-16: 対象外 …… パネル幅（`FR-052`）…… ⚠️ 保存することと戻せることは別である',
     ).toBeCloseTo(settled, 6)
     expect.soft(
-      taskOf(built.loop, SLOPED_UID).grs.startSlopeCalendarDays,
+      taskOf(built.loop, SLOPED_UID).grs.startSlopeElapsedMinutes,
       'UN-3 IS a target, so this is the half of the undo that must happen',
-    ).toBe(START_SLOPE_DAYS)
+    ).toBe(START_SLOPE_DAYS * DAY)
   })
 })
 
 describe('FD-6 and IV-12: the slope a release writes is cut to the Task', () => {
-  const CALENDAR_DAYS = Math.round(
-    (Date.parse(`${SLOPE_FINISH}T00:00:00Z`) - Date.parse(`${SLOPE_START}T00:00:00Z`)) / 86_400_000,
-  )
+  const ELAPSED_MINUTES = (Date.parse(`${SLOPE_FINISH}T17:00:00Z`) - Date.parse(`${SLOPE_START}T08:00:00Z`)) / 60_000
 
-  it('cuts `startSlopeCalendarDays` to the Task\'s own span, however far the pointer went', () => {
+  it('cuts `startSlopeElapsedMinutes` to the Task\'s own span, however far the pointer went', () => {
     const built = withSlopeHandles()
     const scale = pxPerDay(built.loop)
     const from = slopeHandlesOf(built.loop)[0] as Point
-    const far = from.x + (CALENDAR_DAYS + 20) * scale
+    const far = from.x + (ELAPSED_MINUTES / DAY + 20) * scale
     built.send(pointer('down', from.x, from.y))
     built.send(pointer('move', far, from.y))
     built.send(pointer('up', far, from.y))
     expect(
-      taskOf(built.loop, SLOPED_UID).grs.startSlopeCalendarDays as number,
-      'FD-6: `startSlopeCalendarDays` を `[0, 期間]` に丸めた後……本表の「期間」は暦日で数えること（MUST）',
-      // Why: the weaker reading of the span on purpose: FD-6 does not say whether it
-      // counts the finishing day.
-    ).toBeLessThanOrEqual(CALENDAR_DAYS + 1)
+      taskOf(built.loop, SLOPED_UID).grs.startSlopeElapsedMinutes as number,
+      'FD-6: `startSlopeElapsedMinutes` を `[0, 期間]` に丸めた後……「期間」は夜も休日も含めた分で数えること（MUST）',
+    ).toBeLessThanOrEqual(ELAPSED_MINUTES)
   })
 
   it('never lets the two slopes add up to more than the span (IV-12)', () => {
     const built = withSlopeHandles()
     const scale = pxPerDay(built.loop)
     const from = slopeHandlesOf(built.loop)[0] as Point
-    const far = from.x + (CALENDAR_DAYS + 20) * scale
+    const far = from.x + (ELAPSED_MINUTES / DAY + 20) * scale
     built.send(pointer('down', from.x, from.y))
     built.send(pointer('move', far, from.y))
     built.send(pointer('up', far, from.y))
     const task = taskOf(built.loop, SLOPED_UID)
     expect(
-      (task.grs.startSlopeCalendarDays ?? 0) + (task.grs.finishSlopeCalendarDays ?? 0),
-      'IV-12: `startSlopeCalendarDays` と `finishSlopeCalendarDays` の和が、その `Task` の期間を超えないこと',
-    ).toBeLessThanOrEqual(CALENDAR_DAYS + 1)
+      (task.grs.startSlopeElapsedMinutes ?? 0) + (task.grs.finishSlopeElapsedMinutes ?? 0),
+      'IV-12: `startSlopeElapsedMinutes` と `finishSlopeElapsedMinutes` の和が、その `Task` の期間を超えないこと',
+    ).toBeLessThanOrEqual(ELAPSED_MINUTES)
   })
 
   it('never draws the grab point outside the bar it belongs to', () => {
@@ -1071,7 +1068,7 @@ describe('FD-6 and IV-12: the slope a release writes is cut to the Task', () => 
     const from = slopeHandlesOf(built.loop)[0] as Point
     const points = outlineOf(drawnTask(built.loop, SLOPED_UID).plan)
     const right = Math.max(...points.map((one) => one.x))
-    const far = from.x + (CALENDAR_DAYS + 20) * scale
+    const far = from.x + (ELAPSED_MINUTES / DAY + 20) * scale
     built.send(pointer('down', from.x, from.y))
     built.send(pointer('move', far, from.y))
     expect(

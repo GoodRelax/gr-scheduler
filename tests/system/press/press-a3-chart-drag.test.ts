@@ -314,9 +314,13 @@ const slopeHandles = (uid: number): Promise<Point[]> =>
 // Spec: FD-6, IV-12, GA-7, GA-8, FR-016
 test('DFC-1051: with a 4-day finish-slope on a 10-day task, the start-slope point pulled far right stops at 6 days and is written without a refusal', async () => {
   const group = await fresh()
-  // Why: from midnight to midnight, so the span is exactly 10 calendar days (FD-6 counts calendar days).
-  const uid = await makeTask(group, '2026-12-07T00:00:00', '2026-12-17T00:00:00', 'Sloped')
-  await applied([{ type: 'editTask', taskUid: uid, set: { grs: { finishSlopeCalendarDays: 4 } } }], 'a 4-day finish-slope')
+  // Why: FD-6 counts elapsed minutes from start to finish: midnight to midnight ten days apart is 10 x 1440 = 14400,
+  // and a 4-day finish-slope (5760) leaves 8640 (6 days) for the start-slope.
+  const [from, to] = ['2026-12-07T00:00:00', '2026-12-17T00:00:00']
+  const span = (Date.parse(`${to}Z`) - Date.parse(`${from}Z`)) / 60_000
+  const finishSlope = 4 * 1440
+  const uid = await makeTask(group, from, to, 'Sloped')
+  await applied([{ type: 'editTask', taskUid: uid, set: { grs: { finishSlopeElapsedMinutes: finishSlope } } }], 'a 4-day finish-slope')
   await focus(uid)
   await click(await bodyPoint(uid))
   const handles = await slopeHandles(uid)
@@ -327,9 +331,9 @@ test('DFC-1051: with a 4-day finish-slope on a 10-day task, the start-slope poin
   await pull(startSlope, { x: startSlope.x + 420, y: startSlope.y }, [], 12)
   const after = await taskOf(uid)
   const toldAfter = await notifications()
-  test.info().annotations.push({ type: 'measured', description: `start-slope point at (${startSlope.x.toFixed(1)}, ${startSlope.y.toFixed(1)}) pulled 420 px right: startSlope ${String(after['grs']?.['startSlopeCalendarDays'])}, finishSlope ${String(after['grs']?.['finishSlopeCalendarDays'])}; notifications "${told}" -> "${toldAfter}"` })
-  expect(after['grs']?.['startSlopeCalendarDays'], 'the start-slope stops at the span less the finish-slope').toBe(6)
-  expect(after['grs']?.['finishSlopeCalendarDays'], 'the finish-slope is kept').toBe(4)
+  test.info().annotations.push({ type: 'measured', description: `start-slope point at (${startSlope.x.toFixed(1)}, ${startSlope.y.toFixed(1)}) pulled 420 px right: startSlope ${String(after['grs']?.['startSlopeElapsedMinutes'])}, finishSlope ${String(after['grs']?.['finishSlopeElapsedMinutes'])}; notifications "${told}" -> "${toldAfter}"` })
+  expect(after['grs']?.['startSlopeElapsedMinutes'], 'the start-slope stops at the span less the finish-slope').toBe(span - finishSlope)
+  expect(after['grs']?.['finishSlopeElapsedMinutes'], 'the finish-slope is kept').toBe(finishSlope)
   expect(toldAfter, 'IV-12 refuses nothing').toBe(told)
 })
 
@@ -635,15 +639,15 @@ test('DFC-3847: a Ctrl drag pans on the lanes only; the dependency tool links fr
     await settle(page)
   }
   await step(-7)
-  const afterSeven = (await taskOf(two))['grs']?.['finishSlopeCalendarDays']
+  const afterSeven = (await taskOf(two))['grs']?.['finishSlopeElapsedMinutes']
   await step(-5)
-  const afterFive = (await taskOf(two))['grs']?.['finishSlopeCalendarDays']
+  const afterFive = (await taskOf(two))['grs']?.['finishSlopeElapsedMinutes']
   test.info().annotations.push({ type: 'measured', description: `first tick x ${tick0.toFixed(1)}; after Ctrl drags on the Time Ruler and the Task Group Panel ${tick1.toFixed(1)}; after a Ctrl drag on the lanes ${tick2.toFixed(1)}; dependency tool from the label off the bar (${off.x.toFixed(1)}, ${off.y.toFixed(1)}) to the second task: predecessorLinks ${JSON.stringify(linked)}; finish-slope at 8 px a day: after 7 px ${String(afterSeven)}, after 5 px more ${String(afterFive)}` })
   expect(tick1, 'IMPS-1491: no pan from the Time Ruler or the Task Group Panel').toBe(tick0)
   expect(tick2, 'premise: the lanes pan').not.toBe(tick1)
   expect(linked.length, 'IMPS-1528: the label counts as the task for the dependency tool').toBe(1)
-  expect(afterSeven, 'premise: 7 px writes one day').toBe(1)
-  expect(afterFive, 'IMPS-1587: 5 px more (1.5 days in) writes 2').toBe(2)
+  expect(afterSeven, 'premise: 7 px writes one day').toBe(1440)
+  expect(afterFive, 'IMPS-1587: 5 px more (1.5 days in) writes 2 days').toBe(2880)
 })
 
 // Spec: FR-135, SL-1, PTL-11, IMPS-1400, IMPS-695, PK-17

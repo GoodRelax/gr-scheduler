@@ -32,7 +32,7 @@ const WH_6_TIME_KEPT = '日の部分だけを替え、時刻は保つ'
 const WH_6_TEXT_FORM = '時刻の無い字は時刻の無いまま、秒の有無も変えない'
 const WH_6_MIDNIGHT = '終了の側の `00:00`（前の日の終わり —— `FR-054`）は、その前の日を移し、移した日の翌日の `00:00` と書く'
 const WH_7_NOT_EXCEPTIONS = '⛔ ただし `Exception.fromDate`・`toDate`（カレンダー）を除く'
-const WH_8_KEPT = 'カレンダー（`Calendar`・`WeekDay`・`Exception`・時間帯）、`Project.creationDate`（`WT-9`）、量（`Dependency.linkLag`・スロープの日数・進捗）'
+const WH_8_KEPT = 'カレンダー（`Calendar`・`WeekDay`・`Exception`・時間帯）、`Project.creationDate`（`WT-9`）、量（`Dependency.linkLag`・スロープの長さ・進捗）'
 const WH_9_NOTHING = '何も書かず、「元に戻す」の段も残さない'
 const WH_10_IV_14 = '何も書かずに `05-07-design.md` の 表 T-220 の `IV-14` を運ぶ'
 const CM_99_NAME = 'shiftScheduleToStartDay'
@@ -157,11 +157,11 @@ describe(`WH-8 / FR-159 -- ${FR_159_NOT_THE_CALENDAR}`, () => {
     expect(projectOf(after)['creationDate']).toBe(projectOf(before)['creationDate'])
   })
 
-  it('the amounts stay: Dependency.linkLag, the slope days and the progress', () => {
+  it('the amounts stay: Dependency.linkLag, the slope minutes and the progress', () => {
     const was = taskIn(before, TASK_B)
     const now = taskIn(after, TASK_B)
     expect(now['predecessorLinks']).toEqual(was['predecessorLinks'])
-    expect([now['grs']['startSlopeCalendarDays'], now['grs']['finishSlopeCalendarDays']]).toEqual([2, 3])
+    expect([now['grs']['startSlopeElapsedMinutes'], now['grs']['finishSlopeElapsedMinutes']]).toEqual([2 * 1440, 3 * 1440])
     expect(now['percentComplete']).toBe(was['percentComplete'])
     expect(taskIn(after, TASK_A)['percentComplete'], 'premise: Task A holds progress').toBe(100)
   })

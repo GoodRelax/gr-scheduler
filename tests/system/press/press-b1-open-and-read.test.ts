@@ -502,7 +502,7 @@ test('DFC-557: MSPDI reading and writing tell what the reader and writer report 
   expect(await taskNames(), 'premise: the MSPDI with held frames opened').toEqual(['Slope task'])
   const sloped = await page.evaluate(() => {
     const api = (window as any).grSchedulerAgentApi
-    return api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ type: 'editTask', taskUid: 51, set: { grs: { startSlopeCalendarDays: 2 } } }] }).isAccepted
+    return api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ type: 'editTask', taskUid: 51, set: { grs: { startSlopeElapsedMinutes: 2880 } } }] }).isAccepted
   })
   expect(sloped, 'premise: the slope edit was accepted').toBe(true)
   await dismissAll()
@@ -510,7 +510,7 @@ test('DFC-557: MSPDI reading and writing tell what the reader and writer report 
   const frameXml = (await writeOut('IO-1')).text
   expect(frameXml, 'EX-6: the frames of the import source were overwritten').toContain('theirOne')
   expect(frameXml, 'EX-6: the frames of the import source were overwritten').toContain('theirTwo')
-  expect(frameXml, 'EX-6: no free frame, yet the slope was written').not.toContain('startSlopeCalendarDays')
+  expect(frameXml, 'EX-6: no free frame, yet the slope was written').not.toContain('startSlopeElapsedMinutes')
   await expect.poll(seen, { timeout: 5_000, message: 'EX-6: the slope that was not written was not told (RS-15)' }).toContain(reason('RS-15').text.en)
 })
 

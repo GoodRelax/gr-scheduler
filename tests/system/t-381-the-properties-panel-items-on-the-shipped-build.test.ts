@@ -158,14 +158,16 @@ test.describe('T-381 the Properties Panel items', () => {
   test('IMPS-49 IMPS-50 at the narrowest panel a row of two entries wraps and no entry font shrinks', async () => {
     const stage = await openSample(need(), 64)
     try {
-      await openTaskPanel(stage.page)
+      // Why: the fit span row (K-141) of the settings panel is a row that still holds two entries.
+      await stage.page.click('[data-icon="IC-17"]')
+      await settle(stage.page)
       const fonts = await entryFontPx(stage.page)
       await narrowThePanel(stage.page)
       expect(await entryFontPx(stage.page), 'the entry font sizes stay').toEqual(fonts)
-      const [first, second] = await entryBoxes(stage.page, 'PR-14')
-      expect(second, 'premise: PR-14 draws two entries').toBeDefined()
+      const [first, second] = await entryBoxes(stage.page, 'K-141')
+      expect(second, 'premise: K-141 draws two entries').toBeDefined()
       const room = await stage.page.evaluate((panel: string) => {
-        const entry = document.querySelector(`${panel} input[data-field-row="PR-14"]`)
+        const entry = document.querySelector(`${panel} input[data-field-row="K-141"]`)
         return entry?.parentElement?.getBoundingClientRect().width ?? NaN
       }, PROPERTIES)
       const needed = (first?.right ?? 0) - (first?.left ?? 0) + (second?.right ?? 0) - (second?.left ?? 0)

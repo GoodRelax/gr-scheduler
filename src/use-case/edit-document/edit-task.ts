@@ -83,8 +83,8 @@ export interface EditTaskSet {
   readonly hyperlinkAddress?: NonNullable<Task['hyperlinkAddress']>
   readonly hyperlink?: NonNullable<Task['hyperlink']>
   readonly grs?: {
-    readonly startSlopeCalendarDays?: NonNullable<NonNullable<Task['grs']>['startSlopeCalendarDays']>
-    readonly finishSlopeCalendarDays?: NonNullable<NonNullable<Task['grs']>['finishSlopeCalendarDays']>
+    readonly startSlopeElapsedMinutes?: NonNullable<NonNullable<Task['grs']>['startSlopeElapsedMinutes']>
+    readonly finishSlopeElapsedMinutes?: NonNullable<NonNullable<Task['grs']>['finishSlopeElapsedMinutes']>
   }
 }
 export type EditTaskClear =
@@ -94,8 +94,8 @@ export type EditTaskClear =
   | '/parentTaskUid'
   | '/hyperlinkAddress'
   | '/hyperlink'
-  | '/grs/startSlopeCalendarDays'
-  | '/grs/finishSlopeCalendarDays'
+  | '/grs/startSlopeElapsedMinutes'
+  | '/grs/finishSlopeElapsedMinutes'
 const EDIT_TASK_CLEARS: readonly EditTaskClear[] = [
   '/name',
   '/notes',
@@ -103,8 +103,8 @@ const EDIT_TASK_CLEARS: readonly EditTaskClear[] = [
   '/parentTaskUid',
   '/hyperlinkAddress',
   '/hyperlink',
-  '/grs/startSlopeCalendarDays',
-  '/grs/finishSlopeCalendarDays',
+  '/grs/startSlopeElapsedMinutes',
+  '/grs/finishSlopeElapsedMinutes',
 ]
 
 // Spec: T-108, CM-106
@@ -281,7 +281,7 @@ function editTaskFields(
   const faults = [
     ...planDateRefusals('CM-105', next.start, next.finish, task),
     ...deadlineRefusals(next, task),
-    ...slopeRefusals('CM-105', next),
+    ...slopeRefusals('CM-105', next, within),
     ...parentRefusals(document, next, written.setPointers),
     ...hyperlinkRefusals('CM-105', next.hyperlinkAddress),
   ]

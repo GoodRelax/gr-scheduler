@@ -384,6 +384,8 @@ const actualBasis = (scene: Scene) => {
   return { left: band.left, width: band.right - band.left }
 }
 
+const DAY = 1440
+
 describe('T-444 when the labels fit inside the basis', () => {
   // Spec: IMPS-1711, IMPS-1712
   it('fits exactly when S-584 + marker + S-32 + name + S-260 is no wider than the basis, nothing held on the start side', () => {
@@ -405,7 +407,7 @@ describe('T-444 when the labels fit inside the basis', () => {
 
   // Spec: IMPS-1722
   it('with the plan as basis, counts the fit on the width less the slopes', () => {
-    const sloped = { grs: { startSlopeCalendarDays: 2, finishSlopeCalendarDays: 1 } }
+    const sloped = { grs: { startSlopeElapsedMinutes: 2 * DAY, finishSlopeElapsedMinutes: DAY } }
     const build = (w: number): Scene =>
       sceneOf({
         tasks: [taskOf({ name: MEDIUM, start: day(2), finish: day(9), ...sloped })],
@@ -425,7 +427,7 @@ describe('T-444 when the labels fit inside the basis', () => {
 describe('T-444 the name and the slopes', () => {
   const sloped = (startSlope: number, settings: Readonly<Record<string, unknown>>, name: string = SHORT, dayWidthPx = 30): Scene =>
     sceneOf({
-      tasks: [taskOf({ name, start: day(2), finish: day(20), grs: { startSlopeCalendarDays: startSlope, finishSlopeCalendarDays: 2 } })],
+      tasks: [taskOf({ name, start: day(2), finish: day(20), grs: { startSlopeElapsedMinutes: startSlope * DAY, finishSlopeElapsedMinutes: 2 * DAY } })],
       taskShape: 'rectangle',
       settings: { ...NO_ACTUAL, ...settings, dayWidthPx },
     })

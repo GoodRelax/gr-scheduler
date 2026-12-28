@@ -25,11 +25,21 @@
       "id": "JCV-3",
       "name": "1.0.0",
       "label": {
-        "en": "GRS JSON 1.0.0",
-        "ja": "GRS JSON 1.0.0"
+        "en": "GRS JSON 1.x",
+        "ja": "GRS JSON 1.x"
       },
       "key": "grsJsonVersion",
       "value": "1.0.0"
+    },
+    {
+      "id": "JCV-4",
+      "name": "2.0.0",
+      "label": {
+        "en": "GRS JSON 2.x",
+        "ja": "GRS JSON 2.x"
+      },
+      "key": "grsJsonVersion",
+      "value": "2.0.0"
     }
   ]
 }

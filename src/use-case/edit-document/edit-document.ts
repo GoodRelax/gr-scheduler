@@ -121,6 +121,7 @@ export interface RuleRefusal {
     | 'taskParentCycle'
     | 'uidLimitReached'
   readonly what: string
+  readonly slopeLimitMinutes?: number
 }
 
 export type InvariantRow = `IV-${number}`

@@ -132,7 +132,7 @@ class Columns(object):
         return row_id in self.at or row_id in self.s
 
     def name(self, row_id):
-        """`Task.grs.startSlopeCalendarDays` for an AT- row, `scrollPosition.type` for an S- row."""
+        """`Task.grs.startSlopeElapsedMinutes` for an AT- row, `scrollPosition.type` for an S- row."""
         if row_id in self.at:
             return u'%s.%s' % self.at[row_id][:2]
         return self.s[row_id]

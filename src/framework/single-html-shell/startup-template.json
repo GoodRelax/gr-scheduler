@@ -1,6 +1,6 @@
 {
  "$schema": "https://goodrelax.github.io/gr-scheduler/spec/_source/grs-document.schema.json",
- "grsJsonVersion": "1.1.0",
+ "grsJsonVersion": "2.0.0",
  "documentStamp": {
   "scheduleDataUpdatedAt": "2026-08-20T00:00:00Z",
   "documentUpdatedAt": "2026-08-20T00:00:00Z",
@@ -195,7 +195,7 @@
     "parentTaskUid": 1,
     "siblingIndex": 0,
     "grs": {
-     "startSlopeCalendarDays": 5,
+     "startSlopeElapsedMinutes": 7200,
      "style": {
       "taskShape": "chevron",
       "fill": {
@@ -559,7 +559,7 @@
     "parentTaskUid": 1,
     "siblingIndex": 9,
     "grs": {
-     "finishSlopeCalendarDays": 8,
+     "finishSlopeElapsedMinutes": 11520,
      "style": {
       "taskShape": "chevron",
       "fill": {
@@ -28885,8 +28885,8 @@
     "parentTaskUid": 996,
     "siblingIndex": 18,
     "grs": {
-     "startSlopeCalendarDays": 3,
-     "finishSlopeCalendarDays": 4,
+     "startSlopeElapsedMinutes": 4320,
+     "finishSlopeElapsedMinutes": 5760,
      "style": {
       "taskShape": "rectangle",
       "fill": {
@@ -33570,8 +33570,8 @@
     "parentTaskUid": 1000,
     "siblingIndex": 10,
     "grs": {
-     "startSlopeCalendarDays": 3,
-     "finishSlopeCalendarDays": 4,
+     "startSlopeElapsedMinutes": 4320,
+     "finishSlopeElapsedMinutes": 5760,
      "style": {
       "taskShape": "rectangle",
       "fill": {

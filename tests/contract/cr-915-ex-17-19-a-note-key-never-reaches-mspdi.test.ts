@@ -207,23 +207,24 @@ describe('CR-915 EX-15: the imported namespace URI is written as a well-formed a
   })
 })
 
+// Why: since CR-943 a 1.0.0 document arrives through the converter page, which copies xmlns as it is, so the
+// documents here are of the current version and still hold the key (EX-19).
 describe('CR-915 EX-19: the xmlns of a document saved before the # rule is read as #xmlns on every road', () => {
   const beforeTheRule = (extra: Passthrough = {}): string => {
     const root = JSON.parse(saved(imported())) as Record<string, any>
     const project = root['scheduleData']['project']
     const { [GRS_NOTE_KEYS.importedNamespace]: namespace, ...rest } = project.grs.passthrough as Passthrough
     project.grs.passthrough = { ...rest, xmlns: namespace, ...extra }
-    root['grsJsonVersion'] = '1.0.0'
     return JSON.stringify(root)
   }
 
   // Spec: EX-19, EX-15
-  it('opens a 1.0.0 document with xmlns, writes its URI as the root namespace, and saves #xmlns without xmlns', () => {
+  it('opens a document with xmlns, writes its URI as the root namespace, and saves #xmlns without xmlns', () => {
     const document = opened(beforeTheRule())
     const carried = document.scheduleData.project?.grs?.passthrough ?? {}
     expect(carried[GRS_NOTE_KEYS.importedNamespace]).toBe(PARTNER_NAMESPACE)
     expect(Object.hasOwn(carried, 'xmlns'), 'EX-19: the document is held without xmlns').toBe(false)
-    expectNoNoteElement(mspdiFromDocument(document, LAST_SAVED).text, '1.0.0 export')
+    expectNoNoteElement(mspdiFromDocument(document, LAST_SAVED).text, 'xmlns export')
     const project = (JSON.parse(saved(document)) as Record<string, any>)['scheduleData']['project']
     expect(Object.keys(project.grs.passthrough)).toContain(GRS_NOTE_KEYS.importedNamespace)
     expect(Object.keys(project.grs.passthrough)).not.toContain('xmlns')
@@ -305,7 +306,7 @@ describe('CR-915 EX-17 to EX-19 through the Agent API', () => {
   })
 
   // Spec: EX-19, EX-17
-  it('importDocument hands on a 1.0.0 document holding #xmlns only, with every task note kept', async () => {
+  it('importDocument hands on a document with xmlns holding #xmlns only, with every task note kept', async () => {
     let handed: Document | null = null
     const road = ((incoming: Document) => {
       handed = incoming
@@ -316,7 +317,6 @@ describe('CR-915 EX-17 to EX-19 through the Agent API', () => {
     const project = source['scheduleData']['project']
     const { [GRS_NOTE_KEYS.importedNamespace]: namespace, ...rest } = project.grs.passthrough as Passthrough
     project.grs.passthrough = { ...rest, xmlns: namespace }
-    source['grsJsonVersion'] = '1.0.0'
     await api.importDocument({ grsJsonText: JSON.stringify(source) })
     if (handed === null) throw new Error('premise: the road was handed the document')
     const carried = (handed as Document).scheduleData.project?.grs?.passthrough ?? {}

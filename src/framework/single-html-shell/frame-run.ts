@@ -7,11 +7,12 @@ import type { Document } from '../../entity/document-model/document/document'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import type { DualCursorSide } from '../../entity/document-model/screen-state/screen-state'
 import type { Selection } from '../../entity/document-model/selection/selection'
-import { textOfDayEnd, textOfDayStart } from '../../entity/document-model/schedule/schedule'
+import { projectOf, slopeMinutesPerDayOf, textOfDayEnd, textOfDayStart } from '../../entity/document-model/schedule/schedule'
 import { stepCount } from '../../entity/document-model/edit-history/edit-history'
 import { selectionWithinPlacedTaskGroups } from '../../entity/layout-engine/item-hit-area/item-hit-area'
 import {
   drawnTaskGroupDepthLimit,
+  lengthTextOf,
   shownSpanOf,
   type LayoutInView,
 } from '../../entity/layout-engine/schedule-layout/schedule-layout'
@@ -264,6 +265,7 @@ export interface ScreenViewReadingsTaken extends Pick<
   readonly relayAddressHeld: string
   readonly relayPageAddress: string | null
   readonly unusableMspdiValue?: ScreenViewReadings['unusableMspdiValue']
+  readonly refusedSlopeLimit?: ScreenViewReadings['refusedSlopeLimit']
   readonly themePreference: ScreenValues['themePreference']
   readonly hintHolderUnderPointer: HintHolder | null
   readonly iconRowUnderPointer?: string | null
@@ -483,6 +485,13 @@ function layOutFramePicture(
   return { drawnSettings, layout, geometry, shapes: { documentLayout, scheduleGeometry } }
 }
 
+// Spec: IMPS-2122, TX-13
+/** @purity semi-pure-mutable */
+function slopeLimitTextOf(parts: FrameLoopParts): string | null {
+  const limit = parts.refusedSlopeLimit.read()
+  return limit === null ? null : lengthTextOf(limit, slopeMinutesPerDayOf(projectOf(parts.readHeld().document.scheduleData)))
+}
+
 /** @purity non-pure */
 function readScreenViewReadingsTaken(parts: FrameLoopParts, values: FrameValues, pointerRestedMs: number, hintTargetDwellMs: number): ScreenViewReadingsTaken {
   const { underPointer, shownTasks } = parts
@@ -494,6 +503,7 @@ function readScreenViewReadingsTaken(parts: FrameLoopParts, values: FrameValues,
     relayAddressHeld: parts.readRelayAddressHeld(),
     relayPageAddress: parts.readRelayPageAddressTold(),
     unusableMspdiValue: parts.documentFileFlow.readUnusableMspdiValue(),
+    refusedSlopeLimit: slopeLimitTextOf(parts),
     themePreference: parts.readSession().screen.themePreference,
     pointer: underPointer.pointerAt(),
     pointerRestedMs,

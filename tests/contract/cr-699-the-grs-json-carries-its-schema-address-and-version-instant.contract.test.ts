@@ -187,9 +187,9 @@ describe(`Chapter 6.2 -- ${CH_6_2_LEDGER}`, () => {
     expect(S_541).toBe('1.0.0')
     const rows = PUBLISHED_SCHEMA['x-grsChanges'] as readonly { readonly grsJsonVersion: string }[]
     const versions = [...new Set(rows.map((one) => one.grsJsonVersion))]
-    expect(versions, 'the pre-release CR-851 version, 1.0.0, then the known version (CR-915)').toHaveLength(3)
+    expect(versions, 'the pre-release CR-851 version, 1.0.0, 1.1.0 (CR-915), then the known version (CR-943)').toHaveLength(4)
     expect(versions[0]).toMatch(INSTANT_FORM)
-    expect(versions.slice(1)).toEqual(['1.0.0', KNOWN_VERSION])
+    expect(versions.slice(1)).toEqual(['1.0.0', '1.1.0', KNOWN_VERSION])
   })
 
   it(`FR-073 -- the ledger source holds the same CR-851 rows after the S-541 declaration (JDG-3262)`, () => {
