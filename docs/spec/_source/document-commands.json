@@ -1503,6 +1503,40 @@
    }
   },
   {
+   "id": "CM-122",
+   "group": {
+    "ja": "`BaselineTask`"
+   },
+   "name": "copyPlanToBaselineTasks",
+   "union": "UnimplementedDocumentCommand",
+   "bundle": true,
+   "values": [
+    {
+     "name": "taskUids",
+     "key": "AT-24",
+     "list": true,
+     "optional": true,
+     "meaning": {
+      "ja": "予定を写すタスク —— 無いか空なら全部"
+     }
+    }
+   ],
+   "carries": {
+    "ja": [
+     "今の予定を前回予定へ写す（写す列と置き換える行は `FR-385` の 表 T-755）"
+    ],
+    "en": [
+     "Copies the current plan of tasks (`name`, `start`, `finish` and `milestone`) into `scheduleData.baselineTasks`, the earlier plan that GRS draws as Baseline Outlines.",
+     "When `taskUids` is absent or empty, GRS copies every task and replaces all rows of `baselineTasks`. When `taskUids` names tasks, GRS writes only the rows of the named tasks and keeps the other rows.",
+     "When a uid in `taskUids` names no task, GRS refuses the command.",
+     "`copyPlanToBaselineTasks` changes no task and does not show or hide the Baseline Outlines. To show the Baseline Outlines, set `/scheduleCanvasElements/isBaselineOutlineVisible` to true with `editDocumentSettings`."
+    ]
+   },
+   "source": {
+    "ja": "`FR-385`"
+   }
+  },
+  {
    "id": "CM-39",
    "group": {
     "ja": "`Calendar`"
@@ -2333,6 +2367,50 @@
    },
    "source": {
     "ja": "`FR-016` ／ `FR-055`（表 T-262）"
+   }
+  },
+  {
+   "id": "CM-121",
+   "group": {
+    "ja": "`ChangeLogEntry`"
+   },
+   "name": "createChangeLogEntry",
+   "union": "UnimplementedDocumentCommand",
+   "bundle": false,
+   "values": [
+    {
+     "name": "changeDescription",
+     "column": "AT-132"
+    },
+    {
+     "name": "affectedArea",
+     "column": "AT-228",
+     "optional": true
+    },
+    {
+     "name": "reason",
+     "column": "AT-229",
+     "optional": true
+    },
+    {
+     "name": "remarks",
+     "column": "AT-230",
+     "optional": true
+    }
+   ],
+   "carries": {
+    "ja": [
+     "変更履歴の末尾に 1 件足す —— 時刻と書いた者は `GRS` が入れる（`FR-384` の 表 T-754）"
+    ],
+    "en": [
+     "Adds one entry at the end of `changeLogEntries`, the Change Log of the document.",
+     "`changeDescription` says what changed, `affectedArea` names the part of the document that the change affected, and `reason` says why the change was made.",
+     "GRS fills in `changedAt` with the time of the write and `changedBy` with the editor that sends the command.",
+     "Send `createChangeLogEntry` in the same batch as the commands that make the change, so that one undo takes back both."
+    ]
+   },
+   "source": {
+    "ja": "`FR-384`"
    }
   }
  ]

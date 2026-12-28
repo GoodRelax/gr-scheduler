@@ -160,7 +160,7 @@ UNION_ENTITIES = {
     'CalendarCommand': {'Calendar', 'Exception', 'Project', 'WeekDay'},
     'ResourceCommand': {'Resource', 'Assignment'},
     'AnnotationCommand': {'CommentBox', 'HighlightBox'},
-    'UnimplementedDocumentCommand': {'TaskGroup'},
+    'UnimplementedDocumentCommand': {'BaselineTask', 'ChangeLogEntry', 'TaskGroup'},
     'DocumentSettingsCommand': set(),
     'WholeScheduleShiftCommand': set(),
 }

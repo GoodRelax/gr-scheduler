@@ -550,6 +550,18 @@ export function hyperlinkRefusals(command: string, address: string | undefined):
 
 // <generated -- do not edit by hand>
 // From docs/spec/_source/document-commands.json (table T-108, DocumentCommand).
+// Spec: T-108, CM-122, CM-121
+// Why: rows of table T-108 nothing implements yet; editDocument refuses them as no aggregate owns them.
+export type UnimplementedDocumentCommand =
+  | { readonly type: 'copyPlanToBaselineTasks'; readonly taskUids?: readonly NonNullable<Task['uid']>[] }
+  | {
+      readonly type: 'createChangeLogEntry'
+      readonly changeDescription: NonNullable<ChangeLogEntry['changeDescription']>
+      readonly affectedArea?: NonNullable<ChangeLogEntry['affectedArea']>
+      readonly reason?: NonNullable<ChangeLogEntry['reason']>
+      readonly remarks?: NonNullable<ChangeLogEntry['remarks']>
+    }
+
 // Spec: T-108
 export type DocumentCommand =
   | TaskCommand
@@ -561,6 +573,7 @@ export type DocumentCommand =
   | ProjectCommand
   | WholeScheduleShiftCommand
   | DocumentSettingsCommand
+  | UnimplementedDocumentCommand
 
 // Spec: T-108
 // Why: the router reads the commands of each union here rather than a hand copy (check 69).

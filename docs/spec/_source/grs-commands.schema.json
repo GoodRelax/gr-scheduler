@@ -93,6 +93,9 @@
    "$ref": "#/$defs/setDependencyLag"
   },
   {
+   "$ref": "#/$defs/copyPlanToBaselineTasks"
+  },
+  {
    "$ref": "#/$defs/replaceCalendarRules"
   },
   {
@@ -160,6 +163,9 @@
   },
   {
    "$ref": "#/$defs/verticalZoomTo"
+  },
+  {
+   "$ref": "#/$defs/createChangeLogEntry"
   }
  ],
  "$defs": {
@@ -1928,6 +1934,27 @@
     "predecessorUid",
     "successorUid",
     "lag"
+   ],
+   "additionalProperties": false
+  },
+  "copyPlanToBaselineTasks": {
+   "type": "object",
+   "description": "Copies the current plan of tasks (`name`, `start`, `finish` and `milestone`) into `scheduleData.baselineTasks`, the earlier plan that GRS draws as Baseline Outlines.\nWhen `taskUids` is absent or empty, GRS copies every task and replaces all rows of `baselineTasks`. When `taskUids` names tasks, GRS writes only the rows of the named tasks and keeps the other rows.\nWhen a uid in `taskUids` names no task, GRS refuses the command.\n`copyPlanToBaselineTasks` changes no task and does not show or hide the Baseline Outlines. To show the Baseline Outlines, set `/scheduleCanvasElements/isBaselineOutlineVisible` to true with `editDocumentSettings`.",
+   "properties": {
+    "type": {
+     "const": "copyPlanToBaselineTasks"
+    },
+    "taskUids": {
+     "type": "array",
+     "items": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647
+     }
+    }
+   },
+   "required": [
+    "type"
    ],
    "additionalProperties": false
   },
@@ -4860,6 +4887,40 @@
    "required": [
     "type",
     "targetRatio"
+   ],
+   "additionalProperties": false
+  },
+  "createChangeLogEntry": {
+   "type": "object",
+   "description": "Adds one entry at the end of `changeLogEntries`, the Change Log of the document.\n`changeDescription` says what changed, `affectedArea` names the part of the document that the change affected, and `reason` says why the change was made.\nGRS fills in `changedAt` with the time of the write and `changedBy` with the editor that sends the command.\nSend `createChangeLogEntry` in the same batch as the commands that make the change, so that one undo takes back both.",
+   "properties": {
+    "type": {
+     "const": "createChangeLogEntry"
+    },
+    "changeDescription": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 65535
+    },
+    "affectedArea": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 512
+    },
+    "reason": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 65535
+    },
+    "remarks": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 65535
+    }
+   },
+   "required": [
+    "type",
+    "changeDescription"
    ],
    "additionalProperties": false
   }

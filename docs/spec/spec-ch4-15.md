@@ -616,6 +616,35 @@ UC-013 で文書に残す「変更の理由」も、どのバージョンに対�
   **ID**: `FR-063`
   **Role**: `Satisfies`
 
+#### 変更履歴に 1 件足す
+
+**Type**: FUNC_REQ
+**UID**: FR-384
+
+**STATEMENT**: `Agent API` の呼び手が変更履歴に 1 件足す命令（表 T-108 の `CM-121`）を渡したとき、`GRS` は、文書の変更履歴の末尾に `ChangeLogEntry` を 1 つ足すこと。
+
+**表 T-754 — 変更履歴に 1 件足すことの実装仕様**
+
+| 行 ID | 何についてか | 実装仕様 | traces |
+| --- | --- | --- | --- |
+| IMPS-2125 | 呼び手が渡す列 | `GRS` は、命令が運ぶ `changeDescription`・`affectedArea`・`reason`・`remarks` を、足す `ChangeLogEntry` の同じ名の列へ書くこと。<br>もし命令が `affectedArea`・`reason`・`remarks` のどれかを運ばない場合、`GRS` は、同じ名の列を書かないこと。 | FR-384 |
+| IMPS-2126 | 時刻 | `GRS` は、足す `ChangeLogEntry` の `changedAt`（`_assets/fig-erd-detail.md` の `AT-133`）に、同じ書き込みが文書刻印に書く刻（表 T-667 の `IMPS-1063`）と同じ値を書くこと。 | FR-384 |
+| IMPS-2127 | 書いた者 | `GRS` は、足す `ChangeLogEntry` の `changedBy`（`AT-131`）に、同じ書き込みが文書刻印に書く書き手の種類と名（表 T-229）を書くこと。 | FR-384 |
+| IMPS-2128 | 動かす刻 | もし書き込みが変更履歴に足す命令だけから成る場合、`GRS` は、どちらの群であれ動いた刻と最後に書いた者を更新し、スケジュールデータの群の刻を動かさないこと。 | FR-384 |
+
+**ORIGIN**: UC-013.OK
+
+**RATIONALE**: 変更の理由が文書に残らないと、後から計画を読む人と AI エージェントは、なぜ予定が変わったかを知る手段を持たない。  
+`IMPS-2126`・`IMPS-2127` —— 呼び手が時刻と名を書くと、文書刻印と食い違う値や、ほかの書き手の名を書ける。  
+`IMPS-2128` —— 変更履歴は文書の根にあり、どちらの群にも入らない（表 T-052 の `DR-4`）。  
+⚠️ `GRS` は、文書の変更から変更履歴を自動では作らない。
+
+**Relations**:
+
+- **Type**: `Parent`
+  **ID**: `UC-013`
+  **Role**: `Satisfies`
+
 #### `Agent API` の規約
 
 **Type**: FUNC_REQ
