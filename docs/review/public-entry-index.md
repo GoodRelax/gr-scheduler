@@ -26,6 +26,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `actualMinutesOf` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#actualMinutesOf` | PI-1 | 実績の長さ（分）。 |
 | `Assignment` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#Assignment` | PI-1 | 型。 |
 | `BaselineTask` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#BaselineTask` | PI-1 | 型。 |
+| `baselineTaskOf` | entry | function | `src/entity/document-model/schedule/schedule.ts#baselineTaskOf` | PI-1 | タスクの今の予定を写した前回予定の 1 行（表 T-755 の `IMPS-2129`）。 |
 | `blankTaskStyle` | entry | function | `src/entity/document-model/schedule/schedule.ts#blankTaskStyle` | PI-1 | 色も形も誰も選んでいない `Task` の見た目 —— テーマの塗りと線、1 px の線、その種の既定の形（`AT-100`・`AT-101`） |
 | `blockerRowOf` | entry | function | `src/entity/document-model/schedule/delay-diagnosis.ts#blockerRowOf` | PI-1 | 診断阻害の原因の別（`AV-30` の `causeType`）から 表 T-316 の行（`DW-1`〜`DW-3`）を返す。 |
 | `Bottleneck` | entry | interface | `src/entity/document-model/schedule/delay-diagnosis.ts#Bottleneck` | PI-1 | 型。 |
@@ -409,6 +410,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | name | reach | kind | declared in | T-064 | what it is for / its declaration |
 | --- | --- | --- | --- | --- | --- |
 | `advancedStamp` | entry | function | `src/entity/document-model/document-stamp/document-stamp.ts#advancedStamp` | PI-3 | 版を進める |
+| `CHANGE_LOG_TEXT_LENGTHS` | entry | const | `src/entity/document-model/document-stamp/document-stamp.ts#CHANGE_LOG_TEXT_LENGTHS` | PI-3 | 変更履歴の 1 件の文字列の列ごとの字の数の下限と上限。 |
 | `ChangeLogEntry` | entry | interface | `src/entity/document-model/document-stamp/document-stamp.ts#ChangeLogEntry` | PI-3 | 型。 |
 | `DocumentStamp` | entry | interface | `src/entity/document-model/document-stamp/document-stamp.ts#DocumentStamp` | PI-3 | 型。 |
 | `Editor` | entry | type | `src/entity/document-model/document-stamp/document-stamp.ts#Editor` | PI-3 | 型。 |
@@ -739,9 +741,12 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AnnotationCommand` | entry | type | `src/use-case/edit-document/edit-annotation.ts#AnnotationCommand` | -- | type AnnotationCommand = \| |
 | `baseChangeCommandsOf` | entry | function | `src/use-case/edit-document/edit-document-settings.ts#baseChangeCommandsOf` | PI-9 | 選んだタイムゾーンと答え（換算して適用する ／ 換算しない）で基準を変える命令（表 T-108 の `CM-111`、または `CM-94` と `CM-111` の 2 つを 1 回の書き込みで） —— 当てても何も変わらないときは無い（`FR-156`、表 T-369 の `FO-14` の答え） |
 | `BaseChangeWay` | entry | type | `src/use-case/edit-document/edit-document-settings.ts#BaseChangeWay` | -- | type BaseChangeWay = 'keepGlobalTime' \| 'keepLocalTime' |
+| `BaselineTaskCommand` | entry | type | `src/use-case/edit-document/edit-baseline-task.ts#BaselineTaskCommand` | PI-9 | 型。 |
 | `BaseTimeZones` | entry | interface | `src/use-case/edit-document/edit-document-settings.ts#BaseTimeZones` | -- | interface BaseTimeZones |
 | `baseTimeZonesAfterChange` | entry | function | `src/use-case/edit-document/edit-document-settings.ts#baseTimeZonesAfterChange` | -- | function baseTimeZonesAfterChange(held: BaseTimeZones, chosenRegion: string, chosenWay: BaseChangeWay): BaseTimeZones |
 | `CalendarCommand` | entry | type | `src/use-case/edit-document/edit-calendar.ts#CalendarCommand` | -- | type CalendarCommand = \| |
+| `ChangeLogAuthorship` | entry | type | `src/use-case/edit-document/edit-change-log.ts#ChangeLogAuthorship` | PI-9 | 型。 |
+| `ChangeLogCommand` | entry | type | `src/use-case/edit-document/edit-change-log.ts#ChangeLogCommand` | PI-9 | 型。 |
 | `CommandRefusal` | entry | interface | `src/use-case/edit-document/edit-document.ts#CommandRefusal` | PI-9 | 型。 |
 | `commandRefusalOf` | entry | function | `src/use-case/edit-document/edit-document.ts#commandRefusalOf` | PI-9 | 編集の断り 1 つを `AV-22` の形に直す。 |
 | `CommandRefusalReason` | entry | type | `src/use-case/edit-document/edit-document.ts#CommandRefusalReason` | -- | type CommandRefusalReason = \| 'commandRefused' \| 'malformedRequest' \| 'notDrawnYet' \| 'documentInvalid' \| 'duplicateKey' \| 'danglingReference' \| 'taskParentC... |
@@ -833,6 +838,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `EditHighlightBoxSet` | file only | interface | `src/use-case/edit-document/edit-annotation.ts#EditHighlightBoxSet` | -- | interface EditHighlightBoxSet |
 | `NO_DRAWN_TIPS` | file only | const | `src/use-case/edit-document/edit-annotation.ts#NO_DRAWN_TIPS` | -- | const NO_DRAWN_TIPS: DrawnTipLanePercents = new Map() |
 | `ReleasedTargets` | file only | interface | `src/use-case/edit-document/edit-annotation.ts#ReleasedTargets` | -- | interface ReleasedTargets |
+| `editBaselineTask` | file only | function | `src/use-case/edit-document/edit-baseline-task.ts#editBaselineTask` | -- | function editBaselineTask(document: Document, command: BaselineTaskCommand): EditResult |
+| `editChangeLog` | file only | function | `src/use-case/edit-document/edit-change-log.ts#editChangeLog` | -- | function editChangeLog( document: Document, command: ChangeLogCommand, authorship: ChangeLogAuthorship \| undefined, ): EditResult |
 | `Lag` | file only | type | `src/use-case/edit-document/edit-dependency.ts#Lag` | -- | type Lag = \| { readonly type: 'workingDays'; readonly workingDays: number } \| { readonly type: 'duration'; readonly minutes: number; readonly displayUnit: 'd... |
 | `documentWithTableWindowsKept` | file only | function | `src/use-case/edit-document/edit-document-settings.ts#documentWithTableWindowsKept` | -- | function documentWithTableWindowsKept(document: Document): Document |
 | `EditDocumentSettingsClear` | file only | type | `src/use-case/edit-document/edit-document-settings.ts#EditDocumentSettingsClear` | -- | type EditDocumentSettingsClear = '/additionalTimeZones' \| '/fitDayRange' |
@@ -1140,6 +1147,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `dayTextOf` | entry | function | `src/adapter/input-command-translator/scroll-anchors.ts#dayTextOf` | -- | function dayTextOf(day: CalendarDay): string |
 | `diagnosisRowAskedOf` | entry | function | `src/adapter/input-command-translator/screen-state-input.ts#diagnosisRowAskedOf` | PI-18 | 遅延診断レポートの窓が開いているあいだ（最小化を含む）、`DG-1` 〜 `DG-3` で描いた進捗ステータスマーク（表 T-266 の `GA-18`）を押して離した入力で、そのタスクの行にいまの行の印が付いていなければ、その `Task` の `uid` を答える（`FR-134` の 表 T-346 の `...` |
 | `DOCUMENT_TITLE_PART` | entry | const | `src/adapter/input-command-translator/input-command-translator.ts#DOCUMENT_TITLE_PART` | -- | const DOCUMENT_TITLE_PART = 'Project Title' |
+| `drawnViewWrites` | entry | function | `src/adapter/input-command-translator/zoom-and-fit.ts#drawnViewWrites` | -- | function drawnViewWrites(context: InputContext): readonly DocumentCommand[] |
 | `ENTRY` | entry | const | `src/adapter/input-command-translator/icon-entry-commands.ts#ENTRY` | -- | const ENTRY = |
 | `escapeContextOf` | entry | function | `src/adapter/input-command-translator/shortcut-keys.ts#escapeContextOf` | PI-18 | 入力の文脈から `EscapeContext` を詰める（表 T-028 の `IN-4`、表 T-283）。 |
 | `FIELD_CTRL_KEYS` | entry | const | `src/adapter/input-command-translator/input-command-translator.ts#FIELD_CTRL_KEYS` | -- | const FIELD_CTRL_KEYS: ReadonlySet<string> = new Set([KEY.c, KEY.v, KEY.a]) |
@@ -1800,10 +1808,10 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `openDocumentIntoHold` | file only | function | `src/framework/single-html-shell/document-open-flow.ts#openDocumentIntoHold` | -- | async function openDocumentIntoHold( outer: DocumentFileFlowHands, flow: OpeningFlow, store: FileStore \| null, route: OpenRoute, handed: HandedImport \| null ... |
 | `OpenedReading` | file only | interface | `src/framework/single-html-shell/document-open-flow.ts#OpenedReading` | -- | interface OpenedReading |
 | `ReadingTally` | file only | interface | `src/framework/single-html-shell/document-open-flow.ts#ReadingTally` | -- | interface ReadingTally |
-| `readingTallyOf` | file only | function | `src/framework/single-html-shell/document-open-flow.ts#readingTallyOf` | -- | function readingTallyOf(outer: DocumentFileFlowHands): ReadingTally |
+| `readingTallyOf` | file only | function | `src/framework/single-html-shell/document-open-flow.ts#readingTallyOf` | -- | function readingTallyOf(outer: DocumentFileFlowHands, isHandedDocument: boolean): ReadingTally |
 | `reopenDocumentIntoHold` | file only | function | `src/framework/single-html-shell/document-open-flow.ts#reopenDocumentIntoHold` | -- | async function reopenDocumentIntoHold( hands: DocumentFileFlowHands, flow: OpeningFlow, store: FileStore, ): Promise<void> |
 | `ReportedCount` | file only | type | `src/framework/single-html-shell/document-open-flow.ts#ReportedCount` | -- | type ReportedCount = ReportedLines['reportedCounts'][number] & { readonly insertedValues?: InsertedValues } |
-| `ReportedLines` | file only | type | `src/framework/single-html-shell/document-open-flow.ts#ReportedLines` | -- | type ReportedLines = Omit<Extract<SessionEvent, { readonly type: 'documentOpenApplied' }>, 'type' \| 'openedFileName' \| 'openChoice'> |
+| `ReportedLines` | file only | type | `src/framework/single-html-shell/document-open-flow.ts#ReportedLines` | -- | type ReportedLines = Omit<DocumentOpenApplied, 'type' \| 'openedFileName' \| 'openChoice' \| 'isHandedDocument'> |
 | `takeInHandedDocument` | file only | function | `src/framework/single-html-shell/document-open-flow.ts#takeInHandedDocument` | -- | async function takeInHandedDocument( hands: DocumentFileFlowHands, flow: OpeningFlow, incoming: Document, firstReading?: HandedFirstReading, onAsked: (asked:... |
 | `tellImportReport` | file only | function | `src/framework/single-html-shell/document-open-flow.ts#tellImportReport` | -- | function tellImportReport({ hands, insertValues }: Pick<ReadingTally, 'hands' \| 'insertValues'>, report: ImportReport): void |
 | `tellOpenedReading` | file only | function | `src/framework/single-html-shell/document-open-flow.ts#tellOpenedReading` | -- | function tellOpenedReading(hands: Pick<DocumentFileFlowHands, 'raiseNotification'>, reading: OpenedReading, openChoice: OpenChoice): void |
@@ -2299,6 +2307,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `Scrollbar` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#Scrollbar` | -- | interface Scrollbar |
 | `ScrollExtent` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#ScrollExtent` | -- | interface ScrollExtent |
 | `scrollExtentOf` | entry | function | `src/adapter/screen-renderer/screen-frame.ts#scrollExtentOf` | PI-37 | 配置と各部の矩形と全体から `ScreenViewReadings` のスクロールの範囲を答える。 |
+| `ScrollTrackSide` | entry | type | `src/adapter/screen-renderer/screen-frame.ts#ScrollTrackSide` | -- | type ScrollTrackSide = 'beforeThumb' \| 'afterThumb' |
+| `scrollTrackSideOf` | entry | function | `src/adapter/screen-renderer/screen-frame.ts#scrollTrackSideOf` | -- | function scrollTrackSideOf( axis: Scrollbar['axis'], layout: LayoutInView, regions: ScreenRegions, at: { readonly x: number; readonly y: number }, ): ScrollT... |
 | `SEARCH_WINDOW_SURFACE` | entry | const | `src/adapter/screen-renderer/tool-window-arrangement.ts#SEARCH_WINDOW_SURFACE` | PI-37 | 検索の窓の面の名 ⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した） |
 | `SearchColumnHeading` | entry | interface | `src/adapter/screen-renderer/search-table-filters.ts#SearchColumnHeading` | -- | interface SearchColumnHeading |
 | `SearchFilterChange` | entry | type | `src/adapter/screen-renderer/table-window.ts#SearchFilterChange` | PI-37 | 型。 |
@@ -3533,4 +3543,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1532 name(s) leave through a public entry (983 of them published by table T-064), 1676 more are exported by a file and not by its entry.
+Totals: 1540 name(s) leave through a public entry (988 of them published by table T-064), 1678 more are exported by a file and not by its entry.

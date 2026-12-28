@@ -24,6 +24,7 @@ import {
 } from '../../adapter/input-command-translator/input-command-translator'
 import {
   horizontalScrollExtentOf,
+  scrollTrackSideOf,
   verticalScrollExtentOf,
   type HorizontalScrollExtent,
   type ScreenPart,
@@ -105,6 +106,7 @@ export function collectPress(parts: Pick<FrameLoopParts, 'readSession'>, at: Poi
     ? itemAtPointer(frame.geometry, at.x, at.y, grabSizesOf(), 'doubleClick', landedLinkIn(session))
     : pressed
   const pressRow = pressedRowOf({ at, hit }, { screen: session.screen, dualCursorFollowing: dualCursorFollowingIn(session), selection: selectedObjectsIn(session) })
+  const scrollTrackSideAtPress = on?.scrollbarAxis === undefined ? null : scrollTrackSideOf(on.scrollbarAxis, frame.layout, frame.regions, at)
   return {
     at,
     hit,
@@ -113,6 +115,7 @@ export function collectPress(parts: Pick<FrameLoopParts, 'readSession'>, at: Poi
     followedTo: { x: at.x, y: at.y },
     isTaskGroupGrabCarried: false,
     ...measuredAtPress(frame),
+    ...(scrollTrackSideAtPress === null ? {} : { scrollTrackSideAtPress }),
   }
 }
 

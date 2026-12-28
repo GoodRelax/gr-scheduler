@@ -42,6 +42,7 @@ tools/generate_entity_types.py  公開する写しの一覧（`PUBLISHED_READ_BY
 AGENT_API_VALUES_GUARDS              `Agent API` のガードごとの判定（表 T-296 の領域のガードの一覧の式から組む。`tools/generate_state_machine_types.py` が刷る。`CR-767` の波 3）
 AGENT_API_VALUES_INITIAL_AXES        `Agent API` の状態機械の初期の種類（表 T-296 の状態の一覧の初期。`tools/generate_state_machine_types.py` が刷る）
 BLOCKER_ROW_OF_CAUSE                 遅延診断の壁の名ごとの行（表 T-316 の「名」の欄、`AV-30`。`delay-diagnosis.ts` が読む。`CR-919`）
+CHANGE_LOG_TEXT_LENGTHS              変更履歴の 1 件の文字列の列ごとの字の数の下限と上限（`erd.json`。`edit-change-log.ts` が読む。`CR-945`）
 COLOR_NAME_VALUES                   パレット色の名ごとの描く値（表 T-294。`SvgRenderer` が塗る）
 COLUMN_DEFAULTS                      列の既定値（表 T-058 が刷る）
 COLUMN_SHAPES                        列の入力の形・選択肢・下限上限（`erd.json`）

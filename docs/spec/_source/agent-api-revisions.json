@@ -28,6 +28,11 @@
    "agentApiVersion": "4.0.0",
    "whenRelayIsOlder": "refuse",
    "whenPageIsOlder": "refuse"
+  },
+  {
+   "agentApiVersion": "4.1.0",
+   "whenRelayIsOlder": "recommendUpdate",
+   "whenPageIsOlder": "recommendUpdate"
   }
  ]
 }

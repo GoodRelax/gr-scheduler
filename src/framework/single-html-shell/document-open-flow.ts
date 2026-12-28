@@ -166,19 +166,23 @@ export function convertedWithinRange(
   return { document, droppedNames: kept.droppedNames, refusals: after.ok ? null : after.refusals }
 }
 
-export type ReportedLines = Omit<Extract<SessionEvent, { readonly type: 'documentOpenApplied' }>, 'type' | 'openedFileName' | 'openChoice'>
+type DocumentOpenApplied = Extract<SessionEvent, { readonly type: 'documentOpenApplied' }>
+
+export type ReportedLines = Omit<DocumentOpenApplied, 'type' | 'openedFileName' | 'openChoice' | 'isHandedDocument'>
 
 export type ReportedCount = ReportedLines['reportedCounts'][number] & { readonly insertedValues?: InsertedValues }
 
 export interface ReadingTally {
   readonly hands: DocumentFileFlowHands
+  // Why: IMPS-2123 tells a replace with a handed document (no file holds it) from a replace read from a file.
+  readonly isHandedDocument: boolean
   readonly counted: () => readonly ReportedCount[]
   readonly insertValues: (reason: NotificationReason, values: InsertedValues) => void
 }
 
-// Spec: IMPS-1133, T-290
+// Spec: IMPS-1133, T-290, IMPS-2123
 /** @purity non-pure */
-export function readingTallyOf(outer: DocumentFileFlowHands): ReadingTally {
+export function readingTallyOf(outer: DocumentFileFlowHands, isHandedDocument: boolean): ReadingTally {
   const counts = new Map<string, number>()
   const inserted = new Map<string, InsertedValues>()
   /** @purity non-pure */
@@ -194,7 +198,7 @@ export function readingTallyOf(outer: DocumentFileFlowHands): ReadingTally {
     const values = inserted.get(reason)
     return values === undefined ? { reason, count } : { reason, count, insertedValues: values }
   })
-  return { hands: { ...outer, raiseNotification }, counted, insertValues }
+  return { hands: { ...outer, raiseNotification }, isHandedDocument, counted, insertValues }
 }
 
 const OVERLAY_NOT_DRAWN_REASON: Extract<NotificationReason, 'RS-16'> = 'RS-16'
@@ -311,15 +315,17 @@ function handedReadingOf(hands: Pick<DocumentFileFlowHands, 'raiseNotification'>
   }
 }
 
+// Spec: T-290, IMPS-2123
 /** @purity non-pure */
 function applyOpenedDocument(
-  hands: DocumentFileFlowHands,
+  reading: Pick<ReadingTally, 'hands' | 'isHandedDocument'>,
   names: ReportedLines,
   openChoice: OpenChoice,
   newer: OpenedReading,
   openedFileName: string | null = null,
 ): void {
-  hands.sendFromFlow({ type: 'documentOpenApplied', ...names, openedFileName, openChoice })
+  const { hands, isHandedDocument } = reading
+  hands.sendFromFlow({ type: 'documentOpenApplied', ...names, openedFileName, openChoice, isHandedDocument })
   tellOpenedReading(hands, newer, openChoice)
 }
 
@@ -337,7 +343,7 @@ function applyImportedDocument(
   if (report !== null) tellImportReport(reading, report)
   const missingTaskNames = missingTaskNamesOf(request.current, report)
   const lines = { droppedTaskNames, missingTaskNames, exceptionDaysWithUnreadTimes: [], reportedCounts: reading.counted() }
-  applyOpenedDocument(reading.hands, lines, request.choice, newer)
+  applyOpenedDocument(reading, lines, request.choice, newer)
 }
 
 // Spec: FR-060, FR-101, HS-6, T-290, IMPS-968, RS-114
@@ -360,7 +366,7 @@ function applyReplacedDocument(
   }
   const exceptionDaysWithUnreadTimes = newer.exceptionDaysWithUnreadTimes ?? []
   const lines = { droppedTaskNames, missingTaskNames: [], exceptionDaysWithUnreadTimes, reportedCounts: reading.counted() }
-  applyOpenedDocument(reading.hands, lines, 'replace', newer, readIn.fileName)
+  applyOpenedDocument(reading, lines, 'replace', newer, readIn.fileName)
 }
 
 // Spec: OP-18, T-372, FR-046, FR-130, S-445, S-636
@@ -383,7 +389,7 @@ export async function openDocumentIntoHold(
   route: OpenRoute,
   handed: HandedImport | null = null,
 ): Promise<boolean> {
-  const reading = readingTallyOf(outer)
+  const reading = readingTallyOf(outer, handed !== null)
   const hands = reading.hands
   const current = hands.readHeld().document
 

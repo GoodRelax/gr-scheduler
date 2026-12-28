@@ -19,6 +19,8 @@ export type VerticalZoomCommand = Extract<DocumentCommand, { readonly type: 'ver
 export interface PageExpansions {
   readonly pageFitWrites?: (() => readonly DocumentCommand[] | null) | undefined
   readonly pageVerticalZoomWrites?: ((command: VerticalZoomCommand) => readonly DocumentCommand[] | null) | undefined
+  // Spec: OP-21
+  readonly pageDrawnViewWrites?: (() => readonly DocumentCommand[] | null) | undefined
 }
 
 export type ExpandedBatch = { readonly ok: true; readonly batch: PlannedBatch } | { readonly ok: false; readonly undrawnIndex: number }
@@ -26,6 +28,12 @@ export type ExpandedBatch = { readonly ok: true; readonly batch: PlannedBatch } 
 /** @purity pure */
 export function plannedAsSent(commands: readonly DocumentCommand[]): PlannedBatch {
   return { sent: commands, planned: commands, sentIndexOfPlanned: commands.map((_command, at) => at) }
+}
+
+// Spec: OP-21, CM-111
+/** @purity pure */
+function isZoomNamingWrite(command: DocumentCommand): boolean {
+  return command.type === 'editDocumentSettings' && command.set?.dayWidthPx !== undefined
 }
 
 /** @purity pure */
@@ -37,6 +45,22 @@ function isVerticalZoomCommand(command: DocumentCommand): command is VerticalZoo
 // Why: each expansion counts from the screen drawn before the batch, so of two vertical zooms the later one stands.
 /** @purity semi-pure-mutable */
 export function withPageExpansions(page: PageExpansions, commands: readonly DocumentCommand[]): ExpandedBatch {
+  const expanded = withZoomExpansions(page, commands)
+  return expanded.ok ? { ok: true, batch: withDrawnViewAhead(page, expanded.batch) } : expanded
+}
+
+// Spec: OP-21
+// Why: ahead of the batch, so the named axis and a place the batch writes itself still win over the drawn ones.
+/** @purity semi-pure-mutable */
+function withDrawnViewAhead(page: PageExpansions, batch: PlannedBatch): PlannedBatch {
+  const at = batch.sent.findIndex(isZoomNamingWrite)
+  const ahead = at < 0 ? [] : (page.pageDrawnViewWrites?.() ?? [])
+  if (ahead.length === 0) return batch
+  return { sent: batch.sent, planned: [...ahead, ...batch.planned], sentIndexOfPlanned: [...ahead.map(() => at), ...batch.sentIndexOfPlanned] }
+}
+
+/** @purity semi-pure-mutable */
+function withZoomExpansions(page: PageExpansions, commands: readonly DocumentCommand[]): ExpandedBatch {
   if (!commands.some((command) => command.type === 'zoomToFit' || isVerticalZoomCommand(command))) return { ok: true, batch: plannedAsSent(commands) }
   const fit = commands.some((command) => command.type === 'zoomToFit') ? (page.pageFitWrites?.() ?? null) : null
   const planned: DocumentCommand[] = []

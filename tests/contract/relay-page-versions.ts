@@ -16,12 +16,22 @@ export const PAGE_AGENT_API_VERSION: string = (
 ).version
 
 // Spec: AG-12
-// Why: CR-905 took the GRS JSON version out of the first message; a page of the same build as the relay holds its
-// own version as both lower bounds of GRS Relay (agent-api-revisions.json holds one row, 1.0.0, so far).
+// Why: CR-905 took the GRS JSON version out of the first message. The lower bounds are the newest ledger rows that
+// refuse an older relay, and that refuse it or recommend the update, read here from agent-api-revisions.json.
+const REVISIONS = (
+  JSON.parse(readRepoFile('docs/spec/_source/agent-api-revisions.json', 'utf8')) as {
+    readonly revisions: readonly { readonly agentApiVersion: string; readonly whenRelayIsOlder?: string }[]
+  }
+).revisions
+
+/** The newest version whose ledger row does one of the given things to an older relay. */
+const newestRelayBound = (...effects: readonly string[]): string =>
+  REVISIONS.filter((row) => effects.includes(row.whenRelayIsOlder ?? '')).at(-1)?.agentApiVersion ?? '1.0.0'
+
 export const RELAY_PAGE_VERSIONS: RelayPageVersions = {
   pageAgentApiVersion: PAGE_AGENT_API_VERSION,
-  minimumRelayAgentApiVersion: PAGE_AGENT_API_VERSION,
-  recommendedRelayAgentApiVersion: PAGE_AGENT_API_VERSION,
+  minimumRelayAgentApiVersion: newestRelayBound('refuse'),
+  recommendedRelayAgentApiVersion: newestRelayBound('refuse', 'recommendUpdate'),
   pageBuiltAt: null,
 }
 

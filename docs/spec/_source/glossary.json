@@ -37962,6 +37962,57 @@
    ]
   },
   {
+   "key": "copyPlanToBaselineTasks",
+   "label": {
+    "en": "copyPlanToBaselineTasks",
+    "ja": "copyPlanToBaselineTasks"
+   },
+   "definition": {
+    "en": "Copies the current plan of the named tasks, or of every task, into baselineTasks.",
+    "ja": "名指したタスク、またはすべてのタスクの今の予定を baselineTasks へ写す。"
+   },
+   "xGroup": "projectCommands",
+   "checkedBasis": [
+    "JDG-4955"
+   ],
+   "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "commandSchema",
+    "agentApi",
+    "mcpText",
+    "spec"
+   ],
+   "xTags": [
+    "baselineTasks",
+    "plan"
+   ]
+  },
+  {
+   "key": "createChangeLogEntry",
+   "label": {
+    "en": "createChangeLogEntry",
+    "ja": "createChangeLogEntry"
+   },
+   "definition": {
+    "en": "Adds one entry at the end of changeLogEntries; GRS fills in the time and the editor.",
+    "ja": "changeLogEntries の末尾に 1 件足す。時刻と編集者は GRS が入れる。"
+   },
+   "xGroup": "projectCommands",
+   "checkedBasis": [
+    "JDG-4955"
+   ],
+   "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "commandSchema",
+    "agentApi",
+    "mcpText",
+    "spec"
+   ],
+   "xTags": [
+    "changeLogEntries"
+   ]
+  },
+  {
    "key": "replaceCalendarRules",
    "label": {
     "en": "replaceCalendarRules",

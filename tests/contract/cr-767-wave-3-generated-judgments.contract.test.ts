@@ -331,7 +331,7 @@ const CANDIDATES = [{ currentUid: 1, currentName: 'Task A', incomingUid: 7, inco
 const asked = (row: string, owedAction: unknown): Loose => ({ currentConfirmationState: { kind: 'questionAsked', question: question(row), owedAction } })
 const reading = (openRoute: string): Loose => ({ currentFileOperationState: { kind: 'readingDocumentFile', openRoute } })
 const fileRead = (): Loose => ({ type: 'documentFileRead', question: question('QN-5'), incomingFile: INCOMING })
-const landed = (dropped: readonly unknown[], missing: readonly unknown[], counts: readonly unknown[], openChoice = 'merge', days: readonly unknown[] = []): Loose => ({
+const landed = (dropped: readonly unknown[], missing: readonly unknown[], counts: readonly unknown[], openChoice = 'merge', days: readonly unknown[] = [], isHandedDocument = false): Loose => ({
   type: 'documentOpenApplied',
   droppedTaskNames: dropped,
   missingTaskNames: missing,
@@ -339,6 +339,7 @@ const landed = (dropped: readonly unknown[], missing: readonly unknown[], counts
   reportedCounts: counts,
   openedFileName: null,
   openChoice,
+  isHandedDocument,
 })
 const UNSAVED = { currentUnsavedEditsState: { kind: 'editsUnsaved' } }
 const SAVED = { currentUnsavedEditsState: { kind: 'nothingUnsaved' } }
@@ -610,6 +611,15 @@ const GUARD_CASES: readonly GuardCase[] = [
   { region: 'fileFlow', guard: 'isReplaceChoice', machine: 'unsavedEditsStateMachine', state: 'editsUnsaved', scenes: [
     sc('a replace landed', UNSAVED, landed([], [], [], 'replace')),
     sc('a merge landed', UNSAVED, landed([], [], [], 'merge')),
+  ] },
+  // Spec: IMPS-2123
+  { region: 'fileFlow', guard: 'isHandedDocument', machine: 'unsavedEditsStateMachine', state: 'nothingUnsaved', scenes: [
+    sc('a handed document replaced', {}, landed([], [], [], 'replace', [], true)),
+    sc('a chosen file replaced', {}, landed([], [], [], 'replace', [], false)),
+  ] },
+  { region: 'fileFlow', guard: 'isHandedDocument', machine: 'unsavedEditsStateMachine', state: 'editsUnsaved', scenes: [
+    sc('a handed document replaced', UNSAVED, landed([], [], [], 'replace', [], true)),
+    sc('a dropped file replaced', UNSAVED, landed([], [], [], 'replace', [], false)),
   ] },
 
   { region: 'fieldEntry', guard: 'isCreatedTask', machine: 'createdTaskNamingStateMachine', state: 'idle', scenes: [

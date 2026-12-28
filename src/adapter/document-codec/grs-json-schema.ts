@@ -3089,6 +3089,22 @@ const SHAPE_OF_COMMAND_KIND: Readonly<Record<string, SchemaNode>> = {
       },
     },
   },
+  copyPlanToBaselineTasks: {
+    type: ['object'],
+    required: ['type'],
+    closed: true,
+    properties: {
+      type: {
+        enum: ['copyPlanToBaselineTasks'],
+      },
+      taskUids: {
+        type: ['array'],
+        items: {
+          type: ['integer'],
+        },
+      },
+    },
+  },
   replaceCalendarRules: {
     type: ['object'],
     required: ['type'],
@@ -4351,6 +4367,28 @@ const SHAPE_OF_COMMAND_KIND: Readonly<Record<string, SchemaNode>> = {
       },
       targetRatio: {
         type: ['number'],
+      },
+    },
+  },
+  createChangeLogEntry: {
+    type: ['object'],
+    required: ['type', 'changeDescription'],
+    closed: true,
+    properties: {
+      type: {
+        enum: ['createChangeLogEntry'],
+      },
+      changeDescription: {
+        type: ['string'],
+      },
+      affectedArea: {
+        type: ['string'],
+      },
+      reason: {
+        type: ['string'],
+      },
+      remarks: {
+        type: ['string'],
       },
     },
   },

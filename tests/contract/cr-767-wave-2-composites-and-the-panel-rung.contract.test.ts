@@ -400,12 +400,13 @@ describe('5.5, T-285 RA-2: every region\'s guard list is printed as the generate
     expect([...(union as string[])].sort()).toEqual([...guards].sort())
   })
 
-  it('the manuscript defines 74 guards across the regions, isRungPropertiesPanel among them (code seat A added one, CR-856 dropped isLeavingHolidaySettings, DFC-3742 dropped isLeavingDocumentSettings, its S4 added the two window rungs and S5 added the two relay link guards; CR-882 added isRelayConnectionSurface, isTryAimedByDialog and isRefusedForVersion; CR-889 added hasChosenTaskGroups; CR-905 added isRefusedForPageVersion)', () => {
+  it('the manuscript defines 75 guards across the regions, isRungPropertiesPanel among them (code seat A added one, CR-856 dropped isLeavingHolidaySettings, DFC-3742 dropped isLeavingDocumentSettings, its S4 added the two window rungs and S5 added the two relay link guards; CR-882 added isRelayConnectionSurface, isTryAimedByDialog and isRefusedForVersion; CR-889 added hasChosenTaskGroups; CR-905 added isRefusedForPageVersion; CR-944 added isHandedDocument)', () => {
     const all = MANUSCRIPT.regions.flatMap((r) => (r.guards ?? []).map((g) => g.name))
-    expect(all).toHaveLength(74)
+    expect(all).toHaveLength(75)
     expect(all).toContain('isRungPropertiesPanel')
     expect(all).toContain('hasChosenTaskGroups')
     expect(all).toContain('isRefusedForPageVersion')
+    expect(all).toContain('isHandedDocument')
     expect(all).toEqual(expect.arrayContaining(['isRefusedByRelay', 'hasRetryLeft']))
     expect(all).not.toContain('isLeavingDocumentSettings')
   })

@@ -1503,6 +1503,44 @@
    }
   },
   {
+   "id": "CM-122",
+   "group": {
+    "ja": "`BaselineTask`"
+   },
+   "name": "copyPlanToBaselineTasks",
+   "union": "BaselineTaskCommand",
+   "bundle": true,
+   "values": [
+    {
+     "name": "taskUids",
+     "key": "AT-24",
+     "list": true,
+     "optional": true,
+     "meaning": {
+      "ja": "予定を写すタスク —— 省けば全部、空の並びは断る"
+     }
+    }
+   ],
+   "carries": {
+    "ja": [
+     "今の予定を前回予定へ写し、前回予定を上書きする（写す列と置き換える行は `FR-385` の 表 T-755）",
+     "⚠️ 使うのは、プロジェクトが最初の計画か計画の変更を正式に承認したときだけを勧める。",
+     "使う前にファイルを控え、同じバッチで `createChangeLogEntry` を渡して理由を残す"
+    ],
+    "en": [
+     "Copies `uid`, `name`, `start`, `finish` and `milestone` of tasks into `scheduleData.baselineTasks`, the earlier plan that GRS draws as Baseline Outlines.",
+     "`copyPlanToBaselineTasks` overwrites the baseline. Use `copyPlanToBaselineTasks` only when the project officially approves the first plan or a change of the plan, not to follow daily delays. Back up the file before the command. Send `createChangeLogEntry` in the same batch to record the reason.",
+     "GRS copies the plan after applying the earlier commands of the same batch. To make an approved change the new baseline, put `copyPlanToBaselineTasks` after the commands that edit the tasks. To keep the plan from before the edit, put `copyPlanToBaselineTasks` before the commands that edit the tasks. `shiftScheduleByMinutes` and `shiftScheduleToStartDay` also move `baselineTasks`, so a copy does not keep the dates from before a shift.",
+     "When `taskUids` is absent, GRS copies every task and replaces all rows of `baselineTasks`. When `taskUids` names tasks, GRS writes only the rows of the named tasks and keeps the other rows.",
+     "When `taskUids` is empty or a uid in `taskUids` names no task, GRS refuses the command.",
+     "`copyPlanToBaselineTasks` changes no task and leaves `/scheduleCanvasElements/isBaselineOutlineVisible` unchanged. To show the Baseline Outlines, set `/scheduleCanvasElements/isBaselineOutlineVisible` to true with `editDocumentSettings`."
+    ]
+   },
+   "source": {
+    "ja": "`FR-385`"
+   }
+  },
+  {
    "id": "CM-39",
    "group": {
     "ja": "`Calendar`"
@@ -2333,6 +2371,50 @@
    },
    "source": {
     "ja": "`FR-016` ／ `FR-055`（表 T-262）"
+   }
+  },
+  {
+   "id": "CM-121",
+   "group": {
+    "ja": "`ChangeLogEntry`"
+   },
+   "name": "createChangeLogEntry",
+   "union": "ChangeLogCommand",
+   "bundle": false,
+   "values": [
+    {
+     "name": "changeDescription",
+     "column": "AT-132"
+    },
+    {
+     "name": "affectedArea",
+     "column": "AT-228",
+     "optional": true
+    },
+    {
+     "name": "reason",
+     "column": "AT-229",
+     "optional": true
+    },
+    {
+     "name": "remarks",
+     "column": "AT-230",
+     "optional": true
+    }
+   ],
+   "carries": {
+    "ja": [
+     "変更履歴の末尾に 1 件足す —— 時刻と書いた者は `GRS` が入れる（`FR-384` の 表 T-754）"
+    ],
+    "en": [
+     "Adds one entry at the end of `changeLogEntries`, the Change Log of the document.",
+     "`changeDescription` says what changed, `affectedArea` names the part of the document that the change affected, `reason` gives the reason for the change, and `remarks` holds anything else about the change.",
+     "GRS fills in `changedAt` with the time of the write and `changedBy` with the editor that sends the command.",
+     "Send `createChangeLogEntry` in the same batch as the commands that change the schedule, so that one undo reverses the schedule change and removes the new entry."
+    ]
+   },
+   "source": {
+    "ja": "`FR-384`"
    }
   }
  ]
