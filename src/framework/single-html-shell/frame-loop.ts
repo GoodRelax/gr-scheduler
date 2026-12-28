@@ -152,6 +152,7 @@ import {
   refusedSlopeLimitHoldOf,
   replaceHeldDocument,
   replaceHeldDocumentAt,
+  scrollPlaceWrites,
   settingsLimitsOf,
   writeDocument,
 } from './document-write-gate'
@@ -537,8 +538,9 @@ function snapshotSourceOf(parts: FrameLoopParts): AgentApiSeams['source'] {
 /** @purity pure */
 function fitEndWritesOf(drawn: ReturnType<HeldViewPlace['fitDrawnPlaceOf']>): readonly DocumentCommand[] {
   const ratio = drawn?.verticalZoom?.ratio
-  if (drawn?.dayWidthPx === undefined || drawn.scrollPosition === undefined || ratio === undefined) return []
-  return [{ type: 'editDocumentSettings', set: { dayWidthPx: drawn.dayWidthPx, scrollPosition: drawn.scrollPosition } }, { type: 'editVerticalZoom', set: { verticalZoom: { ratio } } }]
+  const place = drawn?.scrollPosition
+  if (drawn?.dayWidthPx === undefined || place?.type !== 'fixed' || ratio === undefined) return []
+  return scrollPlaceWrites(place, { dayWidthPx: drawn.dayWidthPx, verticalZoom: { ratio } })
 }
 
 /** @purity non-pure */
