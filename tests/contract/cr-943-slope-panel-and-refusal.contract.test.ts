@@ -6,7 +6,7 @@ import type { DisplayLanguage, PropertyFieldKey } from '../../src/adapter/screen
 import type { Document } from '../../src/entity/document-model/document/document'
 import { writeDocument, refusedSlopeLimitHoldOf } from '../../src/framework/single-html-shell/document-write-gate'
 import type { FrameLoopParts } from '../../src/framework/single-html-shell/frame-loop'
-import { emptyScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
+import { advanceScreenSession, emptyScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import type { DocumentCommand } from '../../src/use-case/edit-document/edit-document'
 import { drawnTask, restoreAnimationFrames as restore430, stage } from '../unit/cr-430-stage'
 import { asDocument, taskOf, taskRow, visualOf } from '../unit/cr-646-stage'
@@ -219,6 +219,29 @@ describe('SCN-198 -- with the time of day hidden, the limit is still spelled in 
     await type(on, 'PR-14', '1')
     expect(slopesIn(on.loop.document()).start).toBeUndefined()
     expectToldWithLimit(on, '9h', language)
+  })
+
+  // Why: RS-86 without a limit is a replacement whose document breaks IV-12.
+  it.each([[true, 540], [false, null]])('SCN-198: a refusal without a limit, with the told one standing %s, leaves the limit %j', (isStanding, expected) => {
+    const document = asDocument({ tasks: [taskRow(UID, { start: START, finish: '2026-12-07T17:00:00' })] })
+    const hold = refusedSlopeLimitHoldOf()
+    hold.note(540)
+    const raising = { type: 'notificationRaised', reason: 'RS-86', affectedCount: null, callerName: null } as const
+    const session = isStanding ? advanceScreenSession(emptyScreenSession, raising).state : emptyScreenSession
+    const held = { document, history: { done: [], undone: [] } }
+    const raised: string[] = []
+    const parts = {
+      readSession: () => session,
+      readHeld: () => held,
+      documentHolder: { read: () => held, replace: () => undefined },
+      changeAudience: { deliver: () => undefined },
+      refusedSlopeLimit: hold,
+      raiseNotification: (reason: string) => void raised.push(reason),
+    } as unknown as FrameLoopParts
+    const missing = { type: 'editTask', taskUid: 999, set: { name: 'x' } } as unknown as DocumentCommand
+    writeDocument(parts, [missing], stage(document).loop.current()!, true)
+    expect(raised).toHaveLength(1)
+    expect(hold.read()).toBe(expected)
   })
 
   // Why: the smallest span is told whichever refused task comes first.

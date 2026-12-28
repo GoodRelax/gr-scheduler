@@ -91,6 +91,18 @@ describe('SCN-200 -- slope minutes through MSPDI', () => {
     expect(found.shortenedSlopeTasks).toBe(1)
   })
 
+  const minuteDefinitions = definition(START_FRAME, 'startSlopeElapsedMinutes') + definition(FINISH_FRAME, 'finishSlopeElapsedMinutes')
+
+  it.each([
+    [2160, 2100, [2160, 2100], 0],
+    [2160, 2101, [2160, 2100], 1],
+    [4261, 45, [4260, 0], 1],
+  ])('SCN-200: minute frames of %i and %i on a span of 4260 are read as %j, %i task counted as shortened', (start, finish, slopes, count) => {
+    const found = read(dayFile(0, 0, minuteDefinitions, value(START_FRAME, start) + value(FINISH_FRAME, finish)))
+    expect(slopesOf(found.document)).toEqual(slopes)
+    expect(found.shortenedSlopeTasks).toBe(count)
+  })
+
   it('SCN-200: a day frame is not read where a frame of the same end holds the minute alias', () => {
     const definitions = definition(START_FRAME, 'startSlopeCalendarDays') + definition(FINISH_FRAME, 'startSlopeElapsedMinutes')
     const found = read(dayFile(0, 0, definitions, value(START_FRAME, 2) + value(FINISH_FRAME, 90)))
@@ -98,13 +110,17 @@ describe('SCN-200 -- slope minutes through MSPDI', () => {
     expect(found.shortenedSlopeTasks).toBe(0)
   })
 
-  it('SCN-200: opening the day file through the shell tells RS-116 for 1 task', async () => {
+  it.each([
+    ['day', dayFile(1, 2)],
+    ['minute', dayFile(0, 0, minuteDefinitions, value(START_FRAME, 2160) + value(FINISH_FRAME, 2101))],
+  ])('SCN-200: opening the %s file through the shell tells RS-116 for 1 task', async (_unit, text) => {
     const built = await shellStage()
-    await built.open(built.file('old.xml', UTF8.encode(dayFile(1, 2))))
+    await built.open(built.file('old.xml', UTF8.encode(text)))
     if (built.last().openModal !== null) {
       await built.press(OPEN_CHOOSER(), 'IC-53')
       if (built.last().confirmation !== null) await built.answer('proceed')
     }
+    expect(built.last().notifications.flatMap((one) => one.raisedNotifications).map((one) => one.reason)).not.toContain('RS-86')
     const notices = built.last().notifications.flatMap((one) => one.raisedNotifications).filter((one) => one.reason === 'RS-116')
     expect(notices.map((one) => one.affectedCount)).toEqual([1])
   })

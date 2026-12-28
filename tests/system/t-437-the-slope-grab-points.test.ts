@@ -72,3 +72,22 @@ test('IMPS-1587: a finish-slope point pulled less than the S-208 distance still 
   // Why: 5 px more is 1.5 days in, which rounds to 2 days; a threshold of S-208 (6 px) would make it a press, and IMPS-1588 would keep 1440.
   expect(await finishSlopeOf(page, uid)).toBe(2880)
 })
+
+// Spec: IMPS-1585, IMPS-1586, SCN-201
+test('SCN-201: with the time of day hidden, the finish-slope point of a 540 minute task goes from the limit to 0 and back', async ({ page }) => {
+  await opened(page)
+  const uid = await documentWithTask(page, 'Basic design')
+  await applied(page, [
+    { type: 'editDocumentSettings', set: { dayWidthPx: 300, isTimeOfDayVisible: false } },
+    { type: 'editTask', taskUid: uid, set: { start: '2026-12-07T08:00:00', finish: '2026-12-07T17:00:00', grs: { finishSlopeElapsedMinutes: 540 } } },
+  ], 'a 540 minute task whose finish-slope takes all of it')
+  await page.evaluate((uid) => (window as any).grSchedulerAgentApi.focusTask(uid), uid)
+  await settle(page)
+  const { w } = (await figureBox(page, `task-${uid}-plan`))!
+  await pressMoveRelease(page, await selectedFinishSlopeHandle(page, uid), 1)
+  expect(await finishSlopeOf(page, uid), 'one pixel off the press keeps the length').toBe(540)
+  await pressMoveRelease(page, await selectedFinishSlopeHandle(page, uid), Math.round(w))
+  expect(await finishSlopeOf(page, uid), 'pulled to the right end').toBe(0)
+  await pressMoveRelease(page, await selectedFinishSlopeHandle(page, uid), -Math.round(w))
+  expect(await finishSlopeOf(page, uid), 'pulled back to the left end').toBe(540)
+})

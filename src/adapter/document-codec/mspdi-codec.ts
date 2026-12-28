@@ -28,7 +28,7 @@ import {
   type ParentPath,
   type PlacedChild,
 } from './mspdi-child-placement'
-import { claimedFrames, withDaySlopesInMinutes, writtenSlopeDefinitions } from './mspdi-slope-frames'
+import { claimedFrames, withSlopesReadToFit, writtenSlopeDefinitions } from './mspdi-slope-frames'
 import { firstUnusableScheduleValue, mspdiFault, parentsInFileOrder, readXml, writtenXml, type MspdiFault, type MspdiRefusalReason, type UnusableMspdiValue, type XmlElement } from './mspdi-xml'
 import { tasksFromRoot, withStopsFromActualDurations, writtenTasks } from './mspdi-tasks'
 import { calendarsFromRoot, exceptionDaysWithUnreadTimes, type ExceptionDayWithUnreadTimes, writtenCalendars } from './mspdi-calendars'
@@ -310,7 +310,7 @@ export function documentFromMspdi(text: string, current: Document): MspdiDecodin
   const stray = straySummaryFaults(root)
   if (stray.length > 0) return { ok: false, reason: 'strayProjectSummary', faults: stray }
   const run: ImportRun = { notices: [] }
-  const { scheduleData, shortenedSlopeTasks } = withDaySlopesInMinutes(scheduleDataFromRoot(root, reading.rootNamespace, current.scheduleData, run))
+  const { scheduleData, shortenedSlopeTasks } = withSlopesReadToFit(scheduleDataFromRoot(root, reading.rootNamespace, current.scheduleData, run))
   return {
     ok: true,
     notices: run.notices,

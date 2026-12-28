@@ -39,7 +39,7 @@ GRS（GoodRelax Scheduler）は、自分が作られた版の GRS JSON だけを
 |---|---|---|
 | `tools/grs-json-converter/alpha-to-beta.mjs` | 段 `JCS-1` の変換。純粋な関数 `convertAlphaToBeta(alpha, betaSchemaVersionUtc)`。第 2 引数は `JCV-2` の判じる値（先行 β の時刻） | ある |
 | `tools/grs-json-converter/early-beta-to-semver.mjs` | 段 `JCS-2` の変換（`JCR-29`）。純粋な関数 `convertEarlyBetaToSemver(earlyBeta, earlyBetaSchemaVersionUtc, grsJsonVersion)`。第 2 引数は `JCV-2` の判じる値、第 3 引数は書く `grsJsonVersion`（`JCV-3` の判じる値） | ある（`CR-906` で足した） |
-| `tools/grs-json-converter/semver-1-to-2.mjs` | 段 `JCS-3` の変換（`JCR-32`〜`JCR-34`）。純粋な関数 `convertSemver1ToSemver2(document, grsJsonVersion)`。第 2 引数は書く `grsJsonVersion`（`JCV-4` の判じる値） | 無い（`CR-943` のコードの PR が足す） |
+| `tools/grs-json-converter/semver-1-to-2.mjs` | 段 `JCS-3` の変換（`JCR-32`〜`JCR-34`）。純粋な関数 `convertSemver1ToSemver2(document, grsJsonVersion)`。第 2 引数は書く `grsJsonVersion`（`JCV-4` の判じる値） | ある |
 | `tools/grs-json-converter/MAPPING.md` | 段 `JCS-1` のキーごとの対応 | ある |
 | `tools/grs-json-converter/grs-json-versions.json` | 表 1 の機械が読む写し（`JCR-3`） | ある |
 | `tools/grs-json-converter/grs-json-versions.mjs` | 版を判じ（`JCR-4`）、段をつないで変換する（`JCR-6`）。ページとコマンドが共に使う | ある |
