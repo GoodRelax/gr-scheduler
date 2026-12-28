@@ -44,7 +44,7 @@ flowchart LR
 
 3. できた JSON を `schedule-data` に入れて、**開く → Dummy Server**。
 
-α 版で作った GRS JSON は、[GRS JSON バージョンコンバーター](https://goodrelax.github.io/gr-scheduler/grs-json-converter/?lang=ja)で β 版に変換してから `schedule-data` に置きます。
+α 版と先行 β 版の GRS が保存したファイルと、GRS JSON 2.0.0 より前の β 版の GRS が保存したファイル（GRS JSON 1.x）は、今の GRS で開けません。そのファイルは、[GRS JSON バージョンコンバーター](https://goodrelax.github.io/gr-scheduler/grs-json-converter/?lang=ja)で GRS JSON 2.0.0 に変換してから `schedule-data` に置きます。
 
 ## 3. 自分のサーバー
 
