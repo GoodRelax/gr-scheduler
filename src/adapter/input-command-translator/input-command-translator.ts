@@ -51,6 +51,7 @@ import {
   taskGroupTitleFontPxOf,
   type HorizontalScrollExtent,
   type ScreenPart,
+  type ScrollTrackSide,
   type VerticalScrollExtent,
 } from '../screen-renderer/screen-renderer'
 import { settingsOf, type DocumentCommand } from '../../use-case/edit-document/edit-document'
@@ -180,6 +181,8 @@ export interface PointerPress {
   readonly horizontalScrollExtentAtPress?: HorizontalScrollExtent
   // Trap: the vertical twin, for the same reason: the last task group scrolled to the top runs past the content.
   readonly verticalScrollExtentAtPress?: VerticalScrollExtent
+  // Why: a press on the Scroll Track outside the thumb pages one screen toward the press when let go unmoved (IMPS-2124).
+  readonly scrollTrackSideAtPress?: ScrollTrackSide
   // Trap: the picture DRAWN when the press began; the context's geometry follows the held picture (PE-8, DFC-2980).
   readonly geometryAtPress?: DrawnGeometry
 }
