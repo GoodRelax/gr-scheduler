@@ -1,0 +1,163 @@
+# CR-944 —— BGQA132 の 5 つの答えを、凍結の前に仕様へ当てる（本体を動かす時刻・AI の置き換えの未保存・IV-20 の案内・帯のページ送り・全体表示の 1 日の幅）
+
+> 状態: 仕様だけを当てた。コードは、本 CR の後に別のスレッドが書く（5 節）。  
+> —— 2026-12-29、Projects の Designer のスレッド。枝: `claude/project-thread-7mx21t`。`origin/develop` の頭 `49fd23584` から切った。  
+> 当てる裁定: BGQA132（`docs/development-records/owner-qa/goodrelax-qa-b132-grs-cli-and-uat.md`）の問 1「a」・問 2「a」・問 4（U-7）「おかしいなら、まれでもこのくらい直せよ。」・問 5（U-38）「βの前に直す。」・問 6（U-56）「b 変な挙動は直せ。」。台帳の `JDG-` の番号は統合役が振る。  
+> 新しい ID: `CR-944`、`IMPS-2123`・`IMPS-2124`、`OP-21`、`SCN-202`〜`SCN-206`、ガード `isHandedDocument`。どれも 2026-12-29 に、木 `49fd23584` で `git grep -c` が 0 件で、空いている。`CR-944` は、開いている PR と閉じた PR の検索（`gh pr list --state all --search CR-944`）でも 0 件だった。  
+> 残る問い: 1（7 節。AI と人が読む新しい文 3 つの言い回しを、オーナーが 1 行ずつ確かめる）。
+
+---
+
+## 0. ⛔ 立ちどまって答える 3 つ
+
+### ① この変更は `CH-` / `GL-` のどれを前へ進めるか
+
+- `GL-008`（描いた形を直接掴んで動かす）—— 本体を動かしても、タスクの時刻と長さが黙って変わらない（件 1）。帯を押すと 1 画面ぶん送る（件 4）。
+- `GL-004`（構造化データとして出し入れし、情報を落とさない）—— AI が置き換えた文書を、［新規］が問わずに捨てない（件 2）。
+- `CH-8`（AI との連携）—— `Agent API` が読む 1 日の幅が画面と同じになり、書けば画面が描き直す（件 5）。
+
+### ② レビュー観点のどの条項を当て、何が出たか
+
+`docs/development-rules/07-review-standards.md` の **R1b**（文の決まり・食い違い）、**R4**（ステートマシン）、**R2** の **OMPV**、`NDD`（新しい内の名 `isHandedDocument`）、規則 02 の 1 節（`impact.py`・`induced.py`）、規則 07 の文の決まり（代名詞を使わず指す物の名を書く・主語と動詞・受け身）。
+
+出たこと（R1b、食い違い）:
+
+- 件 1: `FR-103` の `IMPS-1601`（日で寄せるときは既定の時刻を書く）と、`FR-107` の `PE-1`（両端を同じ経過時間だけ動かす）・`FR-011` の `IMPS-425`（予定の日付だけをずらす）が食い違っていた。コードは `IMPS-1601` を本体の移動にも当てていた。`IMPS-1601` が本体の移動に当たらないことを書き、`PE-1` に日の数と時刻を保つことを書いた。数え方は `CY-5`（コピーをずらす量）にそろえた。`IMPS-425` はもとから「日付だけをずらす」と書くので変えない。
+- 件 4: 表 T-023d の `GR-21` の注は「帯を押しても動かさない」（持ち主、2026-09-22）と書いていた。BGQA132 の問 5 の答えが新しいので、注を書き替え、`FR-051` に `IMPS-2124` を足した。
+- 件 5: `OP-10` は、表示位置が自動の文書を全体表示の倍率で描くと書くが、`Agent API` の `readDocument`（`AM-3`）は「文書の凍結された複製」で、保存した 15 を返していた。`OP-21` を足し、`AM-3` の説明に 1 文を足した。
+
+出たこと（R4、ステートマシン）:
+
+- 件 2: `unsavedEditsStateMachine` は、置き換えを、開く道を問わずに「未保存の編集なし」にしていた。ファイルの無い置き換え（`Agent API` の `importDocument`、`openRoute` は `handed`）を「未保存の編集あり」にする枝を足した。`documentOpenApplied` が開く道 `openRoute` を運ぶ。`nothingUnsaved` と `editsUnsaved` のどちらの列も、すべての場合を言い切る（生成器が「それ以外 → —」を添える）。
+
+出たこと（NDD）: 内の名 `isHandedDocument` は、ガードの名の形（`is` ＋ 状態）にそろえ、`openRoute` の値 `handed`（`agentDocumentHanded`）と同じ語を使う。外に出る名は足さない。
+
+出たこと（規則 07 の文の決まり）: 足した日本語の文は主語と動詞を持つ。足した英文 2 つ（`IV-20` の次の一手、`AM-3` の説明）は代名詞を使わない。
+
+### ③ 持ち主に**問わずに決めた**こと（**覆してよい**）
+
+1. ⭐ **件 1 は、時刻を表示していて寄せの単位が日の間（目盛が時の段に達していない）にも当てる。** `PE-1` の寄せの単位が日の間をすべて覆い、`CY-5` と同じにした。裁定の場面は「時刻を隠した表示」だが、目盛を縮めた時刻の表示でも同じ食い違いが起きる。
+2. ⭐ **件 1 は、マイルストーンの本体（`PE-6`、`GO-11`）を変えない。** 裁定は「時刻を持つタスクの本体」を言う。マイルストーンは離した位置で読む（`GO-11`）ので、今の仕様に近いほうを残した。
+3. ⭐ **件 1 の端を引く操作（`PE-3`、`GO-1`・`GO-2`）は変えない。** 裁定がそう言う。
+4. ⭐ **件 2 は、`Agent API` が渡した文書で置き換えたときだけを「未保存の編集あり」にする。** ファイルを開いた・読み直した・ドロップした置き換え、起動時の文書、合流・重ねは今のまま。
+5. ⭐ **件 2 で、未保存の印を下ろした時点の文書（`isBackToSavedDocument` が比べる相手）は、AI の置き換えで変えない。** 置き換えは「元に戻す」の履歴を引き継がない（`OP-4`）ので、比べる相手へ戻る手が無い。
+6. ⭐ **件 3 の次の一手は「タスクを 1 つ以上持つファイルを開いてください」「Open a file with at least one task.」とした。** `IV-20` に当たるのは、タスクの無い MSPDI と、手で作ったタスクグループの無い `GRS JSON` である。`GRS` が保存した文書は必ずタスクグループを持つので、「保存したときのファイル」の案内はどちらにも合わない。断りの文（「タスクグループが 1 つも無いので、このファイルは開けません」）と断る動き（`IV-20`）は変えない。
+7. ⭐ **件 4 は、帯を押して動かさずに離したときに 1 画面ぶん送る。** 押して `S-208` を超えて引いたときは、今のとおり `Scroll Thumb` を引いたのと同じに動く（今の仕様に近いほう）。押し続けても繰り返さない —— 繰り返しの間隔は新しい設定値を要する。1 画面は、送る向きでいま見えている範囲の長さとし、重ねる分を設けない（新しい設定値を立てない）。
+8. ⭐ **件 5 は、`dayWidthPx` のほかに `verticalZoom.ratio` にも当てる。** `OP-10` は縦のズームも全体表示に譲るので、同じ食い違いが縦にもある。描いている深さ（`automaticallyShownDepth`）は、書き出す文書が既に描いた深さを持つ（`withShownDepth`）ので変えない。
+9. ⭐ **件 5 で、`Agent API` が倍率を書いたら、値が保存した値と同じでも、全体表示の開きを解く。** AI が読んだ値（画面の値）から見ると、保存した値と同じ値も「変える」書き込みである。文書が変わらなければ未保存の編集は立たない（`IMPS-979`）。
+10. ⭐ **件 5 で全体表示の開きを解いたとき、表示位置は、書く前に画面が描いていた左端の日と上端のタスクグループを保ち、文書の表示位置（`S-631`）を `'automatic'` のまま変えない。** 人が倍率を選んだときと同じく全体表示はやり直さない。開き直せば、文書は今までどおり全体表示で開く。
+11. ⭐ **`Agent API` の版を上げない。** 呼び方（名・引数・戻り値の型）を変えず、説明の文だけを足す（規則 10 の 2 節）。
+
+---
+
+## 1. 対応（仕様の文）
+
+| 件 | 直すこと | 仕様の ID | 置き場 |
+| --- | --- | --- | --- |
+| 1 | 本体を引いて動かすとき、日で寄せても時刻と長さを保ち、日の数だけ動かす | 表 T-270 の `PE-1` とその注、表 T-438 の `IMPS-1601` | `docs/spec/spec-ch4-09.md`、`docs/spec/spec-ch4-08.md` |
+| 1 | 場面 | ⭐`SCN-202` | `docs/spec/08-10-test.md` |
+| 2 | AI が渡した文書で置き換えたら、未保存の編集を立てる | 表 T-655 の ⭐`IMPS-2123` | `docs/spec/spec-ch4-14.md` |
+| 2 | 出来事 `documentOpenApplied` が `openRoute` を運び、ガード ⭐`isHandedDocument` と枝 1 つを足す | 表 T-290 の `unsavedEditsStateMachine` | `docs/spec/_source/state-machines.json`（`tbl-state-machines.md`・図は生成物） |
+| 2 | 場面 | ⭐`SCN-203` | `docs/spec/08-10-test.md` |
+| 3 | `IV-20` の次の一手の文（日英） | 言葉の表の `IV-20` | `docs/spec/_source/display-words.json`（`src/adapter/screen-renderer/display-words.json` は生成物） |
+| 3 | 場面 | ⭐`SCN-204` | `docs/spec/08-10-test.md` |
+| 4 | 帯を押して離したら 1 画面ぶん送る | 表 T-447 の ⭐`IMPS-2124`、表 T-023d の `GR-21` の注 | `docs/spec/spec-ch4-09.md`、`docs/spec/spec-ch4-08.md` |
+| 4 | 場面 | ⭐`SCN-205` | `docs/spec/08-10-test.md` |
+| 5 | 全体表示で開いた間の `Agent API` の読みと書き | 表 T-024a の ⭐`OP-21` | `docs/spec/spec-ch4-14.md` |
+| 5 | `readDocument` の説明に 1 文 | 表 T-107 の `AM-3` | `docs/spec/_source/agent-api-members.json`（`tbl-agent-api-members.md` ほかは生成物） |
+| 5 | 場面 | ⭐`SCN-206` | `docs/spec/08-10-test.md` |
+| — | 変更履歴に 1 行 | — | `docs/development-records/changelog.md` |
+
+### 1.1 数の見込み
+
+| 数 | 前 | 後 |
+| --- | --- | --- |
+| 仕様の表・要求（uid）・図 | — | 変わらない |
+| 仕様の表の行 | — | 3 行増える（`IMPS-2123`・`IMPS-2124`・`OP-21`） |
+| 場面 | — | 5 増える（`SCN-202`〜`SCN-206`） |
+| ステートマシンのガード | — | 1 増える（`isHandedDocument`）。枝が 1 つ増える |
+| 言葉の表・設定値 | — | 行は変わらない（`IV-20` の次の一手の文だけが変わる） |
+
+---
+
+## 2. 影響（`impact.py`・`induced.py`、2026-12-29、木 `49fd23584`）
+
+- `PE-1` は `FR-033`・`FR-107`・`FR-109` と「直接操作の原則」の節から指される。どれも行を指すだけで、時刻を書かない。`CY-5` は `FR-033` と `FR-016` から指され、本 CR は `CY-5` を変えない。
+- `induced.py`（種 `PE-1` `IMPS-1601` `IMPS-425` `CY-5` `FR-100` `OP-10` `GR-21` `FR-051` `IV-20` `AM-3` `FR-103` `FR-107`）の輪は 1 つ（`FR-103`・`FR-107`・`PE-1`）。`PE-1` と `IMPS-1601`（`FR-103` の表の行）を 1 つのコミットで書いた。
+- `FR-100` は 5 章・6 章と表 T-290 の出来事・ガード・状態から指される。足すのは行と枝であり、今の行の意味を変えない。
+- `OP-10` は 5 章・6 章、付録 A.3 の `OPQ-1`、設定値の `S-77`・`S-78`・`S-534` から指される。`OP-10` の文は変えず、`OP-21` が後を受ける。
+- `IV-20` を指すのは 6.1 節の 1 か所だけ。
+- `AM-3` は `FR-087`・`FR-101`・`FR-064` から指される。足す文は値の読み方だけで、呼び方を変えない。
+- 本 CR の前の `bash .claude/skills/spec-graph-check/check.sh`（手元の PC）: `ALL GREEN`。
+
+---
+
+## 3. 変えない範囲
+
+- 端を引いて長さを変える操作（`PE-3`、表 T-245）と、マイルストーンの本体（`PE-6`、`GO-11`）。
+- 表 T-378 の寄せの単位と、`IMPS-1602`・`IMPS-1603` の寄せた日の読み方。
+- ファイルを開いた置き換え・読み直し・ドロップ・起動時の文書・合流・重ねの未保存の扱い。
+- `IV-20` の不変条件と、断りの文（`text`）。
+- `Scroll Thumb` を掴んで引いたときの動き。
+- 保存する文書の値（`S-75`・`S-76`・`S-77`・`S-78`・`S-631`）と、`OP-10` の全体表示の選び方。
+- `Agent API` の版、メンバーの名・引数・戻り値の型。
+
+---
+
+## 4. 名の対応
+
+外に出る名は足さず、変えない。内の名を 1 つ足す。
+
+| 名 | 種類 | 置き場 |
+| --- | --- | --- |
+| `isHandedDocument` | ガード（条件 `event.openRoute == 'handed'`） | `docs/spec/_source/state-machines.json` |
+| `openRoute`（`documentOpenApplied` が運ぶ値） | 出来事の運ぶ値。今ある `documentOpenAsked` の `openRoute` と同じ値の集まり（`chooser`・`drop`・`reopen`・`baseline`・`handed`） | 同じ |
+
+---
+
+## 5. Implementer が直す所（実装を並行の席に分けるための一覧）
+
+件どうしで触るファイルは重ならない。件 2 だけは、生成された型（`npm run gen` が `state-machines.json` から刷る）が変わるので、型検査が赤になる所を直す。
+
+| 件 | 何をする所 | 触る見込みの src（`49fd23584`） | 直すこと |
+| --- | --- | --- | --- |
+| 1 | 本体を引いたときの予定 | `src/adapter/input-command-translator/item-grab.ts`（535 行の `PE-1` の段、513 行の `IMPS-1601` の段）、必要なら `src/entity/document-model/schedule/working-calendar.ts`（972 行） | 寄せの単位が日の間、開始の側の日の数を求め、`start` と `finish` に同じ日の数を足す。既定の時刻を書かない。コピー（664 行の `CY-5`）と同じ数え方の関数を使う |
+| 2 | 置き換えの未保存 | `src/use-case/advance-screen-session/file-flow-values.ts`・`advance-screen-session.ts`（`unsavedEditsStateMachine` の段）、`src/framework/single-html-shell/document-open-flow.ts`（`documentOpenApplied` を送る所）、生成された型 | `documentOpenApplied` に `openRoute` を載せる（`handed` は `agentDocumentHanded` から運ぶ）。`isHandedDocument` の枝 |
+| 3 | `IV-20` の次の一手 | 生成物 `src/adapter/screen-renderer/display-words.json`（本 CR が `npm run gen` で刷った） | コードの直しは無い。`tests/contract/cr-712-the-words-and-the-hidden-rows.contract.test.ts` の `IV-20` の行は本 CR が直した |
+| 4 | 帯の押下 | `src/adapter/input-command-translator/frame-drags.ts`（`GR-21` の段）、`src/framework/single-html-shell/pointer-press-hold.ts`、必要なら `src/adapter/screen-renderer/screen-frame.ts`・`src/framework/dom-screen-surface/dom-screen-surface.ts`（帯と `Scroll Thumb` の矩形） | 押して `S-208` を超えずに離したら、押した点の側へ 1 画面ぶん送る命令を出す。届く範囲の端で止める。引いたときは今のまま |
+| 5 | 全体表示で開いた間の読みと書き | `src/framework/single-html-shell/view-place.ts`（解いた表示の場所）、`src/adapter/agent-api-endpoint/agent-api-members.ts`（440 行の `readDocument`）、`src/framework/single-html-shell/frame-loop.ts`（`applyCommands` の束を当てる所） | `readDocument` の `documentSettings` の `dayWidthPx` と `verticalZoom.ratio` を、全体表示の開きの間は画面の値にする。`editDocumentSettings` の `set` が `/dayWidthPx` か `/verticalZoom` を名指したら、全体表示の開きを解き、書いた倍率と、書く前の左端の日・上端のタスクグループで描き直す |
+
+`src/adapter/mcp-tool-translator/mcp-tool-descriptions.json` など、`agent-api-members.json` から刷る物は本 CR の `npm run gen` が刷った。
+
+---
+
+## 6. 試験（Gherkin は `docs/spec/08-10-test.md`）
+
+| 場面 | 見ること | ほかに要る試験 |
+| --- | --- | --- |
+| `SCN-202` | 時刻を隠した画面で、06:00〜10:00 を 3 日右へ動かすと 06:00〜10:00 のまま。時刻を表示し寄せの単位が日の画面でも同じ | 選んだ 2 つ以上のタスクを動かす（`IMPS-1648`）。`Shift` の縦だけの移動は日付を変えない（`IMPS-1653`） |
+| `SCN-203` | AI の `importDocument` で置き換えた直後に［新規］を押すと `QN-5` を問う | ファイルを開いて置き換えた直後は問わない（今のまま） |
+| `SCN-204` | タスクの無い MSPDI を開くと、断りの文と新しい次の一手を出す | 英語の画面 |
+| `SCN-205` | 帯を押して離すと 1 画面ぶん送り、端で止まる | 縦の帯。押して引いたときは `Scroll Thumb` を引いたのと同じ |
+| `SCN-206` | 全体表示で開いた間、`readDocument` の `dayWidthPx` が画面の値。書けば描き直す | `verticalZoom.ratio`。開き直すと全体表示 |
+
+---
+
+## 7. 外に出る文（❓ オーナーが 1 行ずつ確かめる）
+
+| 置き場 | 前 | 後 |
+| --- | --- | --- |
+| 言葉の表 `IV-20` の次の一手（ja） | 保存したときのファイルをそのまま開いてください | タスクを 1 つ以上持つファイルを開いてください |
+| 言葉の表 `IV-20` の次の一手（en） | Open the file as it was saved. | Open a file with at least one task. |
+| `AM-3` の説明（en、AI が読む） | （無い） | While the fit view sets the view of a document whose scrollPosition is automatic, documentSettings.dayWidthPx and documentSettings.verticalZoom.ratio are the values on the screen, not the saved values. |
+
+`AM-3` の日本語の説明は仕様の表（表 T-107）にだけ出る。リリースノートの下書きは木に無い。次のリリースノートに要る文の案:
+
+- 日本語:「時刻を隠した表示でタスクを横に動かしても、タスクの時刻と長さが変わらなくなりました。スクロールバーの帯を押すと、1 画面ぶん送るようになりました。」
+- 英語: "Moving a task sideways with the time of day hidden now keeps the task's times and length. A press on a scrollbar track now scrolls one screen."
+
+---
+
+## 8. この PR の木で走らせた検査
+
+（9 節は、最後のコミットで書く。）
