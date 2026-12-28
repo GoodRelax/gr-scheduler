@@ -1,7 +1,7 @@
 // File: grs-cli-core.test: Exercises the headless GRS Relay tools and atomic file writes.
 
 import {
-  lstatSync, mkdirSync, mkdtempSync, readdirSync, renameSync, rmSync, symlinkSync, writeFileSync,
+  chmodSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -68,6 +68,10 @@ const FINISHED_TASK_UID = 9
 const STALE_PERCENT_COMPLETE = 40
 const RUNNING_TASK_UID = 3
 const LEAF_TASK_UID = 47
+const READ_ONLY_MODE = 0o444
+const WRITABLE_MODE = 0o644
+const SHARED_MODE = 0o664
+const PERMISSION_BITS = 0o777
 const LEAF_TASK_NAME = 'Stage the avatar picker behind a flag'
 const LEAF_TASK_PREDECESSOR_UID = 46
 const RUNNING_TASK_LATER_FINISH = '2027-12-30T17:00:00'
@@ -134,6 +138,8 @@ function fixture({
       files.set(path, text)
       return true
     },
+    /** @purity pure */
+    isSameFile: (fileName, otherPath) => fileName === otherPath,
     /** @purity non-pure */
     writeStdout: (line) => { stdout.push(line) },
     /** @purity non-pure */
@@ -811,6 +817,23 @@ describe('exports',
       },
     )
 
+    it.each([
+      { args: ['exportMspdi', PLAN, '--fileName', PLAN, '--canOverwrite'], message: 'fileName must end in .xml' },
+      { args: ['exportMspdi', PLAN, '--fileName', 'out.json'], message: 'fileName must end in .xml' },
+      { args: ['exportJson', PLAN, '--fileName', 'out.xml'], message: 'fileName must end in .json' },
+      { args: ['exportJson', PLAN, '--fileName', PLAN, '--canOverwrite'], message: 'fileName must not name the file being read' },
+    ])('refuses $args.0 to $args.3 and leaves every file as it was',
+      /** @purity non-pure */
+      async ({ args, message }) => {
+        const cli = fixture()
+        const before = new Map(cli.files)
+        expect(await cli.run(args)).toBe(1)
+        expect(JSON.parse(cli.stdout.join('\n'))).toMatchObject({ isAccepted: false, refusal: { reason: 'badFileName', message } })
+        expect(cli.writes).toEqual([])
+        expect(cli.files).toEqual(before)
+      },
+    )
+
     it('writes MSPDI to the named file',
       /** @purity non-pure */
       async () => {
@@ -872,6 +895,65 @@ describe('Node.js atomic writes',
           expect(() => io.writeFileIfUnchanged(join(directory, 'missing', PLAN), 'old', 'failed')).toThrow()
           expect(readdirSync(directory)).toEqual([PLAN])
           expect(io.readFile(path)).toBe('new')
+        } finally {
+          rmSync(directory, { force: true, recursive: true })
+        }
+      },
+    )
+
+    it('refuses to write a read-only schedule or overwrite a read-only export, byte for byte unchanged',
+      /** @purity non-pure */
+      () => {
+        const directory = mkdtempSync(join(tmpdir(), 'grs-'))
+        const path = join(directory, PLAN)
+        const exportPath = join(directory, 'out.json')
+        try {
+          const io = nodeIo()
+          writeFileSync(path, 'old', 'utf8')
+          writeFileSync(exportPath, 'old export', 'utf8')
+          chmodSync(path, READ_ONLY_MODE)
+          chmodSync(exportPath, READ_ONLY_MODE)
+          expect(() => io.writeFileIfUnchanged(path, 'old', 'new')).toThrow(/read-only/)
+          expect(() => io.writeExport(exportPath, 'new export', true)).toThrow(/read-only/)
+          expect(readFileSync(path, 'utf8')).toBe('old')
+          expect(readFileSync(exportPath, 'utf8')).toBe('old export')
+          expect(readdirSync(directory).sort()).toEqual(['out.json', PLAN].sort())
+        } finally {
+          chmodSync(path, WRITABLE_MODE)
+          chmodSync(exportPath, WRITABLE_MODE)
+          rmSync(directory, { force: true, recursive: true })
+        }
+      },
+    )
+
+    it('refuses through the command line an export onto the schedule it reads, under the same name or another',
+      /** @purity non-pure */
+      async () => {
+        const directory = mkdtempSync(join(tmpdir(), 'grs-'))
+        const path = join(directory, 'plan.json')
+        try {
+          writeFileSync(path, SAMPLE, 'utf8')
+          const io = { ...nodeIo(), writeStdout: vi.fn(), writeStderr: vi.fn() }
+          expect(await main(['exportMspdi', path, '--fileName', path, '--canOverwrite'], io)).toBe(1)
+          expect(await main(['exportJson', path, '--fileName', path, '--canOverwrite'], io)).toBe(1)
+          expect(readFileSync(path, 'utf8')).toBe(SAMPLE)
+          expect(readdirSync(directory)).toEqual(['plan.json'])
+        } finally {
+          rmSync(directory, { force: true, recursive: true })
+        }
+      },
+    )
+
+    it.skipIf(process.platform === 'win32')('keeps the permissions of the schedule it rewrites',
+      /** @purity non-pure */
+      () => {
+        const directory = mkdtempSync(join(tmpdir(), 'grs-'))
+        try {
+          const path = join(directory, PLAN)
+          writeFileSync(path, 'old', 'utf8')
+          chmodSync(path, SHARED_MODE)
+          expect(nodeIo().writeFileIfUnchanged(path, 'old', 'new')).toBe(true)
+          expect(statSync(path).mode & PERMISSION_BITS).toBe(SHARED_MODE)
         } finally {
           rmSync(directory, { force: true, recursive: true })
         }

@@ -2,8 +2,8 @@
 
 import { randomUUID } from 'node:crypto'
 import {
-  closeSync, fsyncSync, linkSync, lstatSync, openSync, readFileSync,
-  realpathSync, renameSync, rmSync, writeFileSync,
+  accessSync, chmodSync, closeSync, constants, fsyncSync, linkSync, lstatSync, openSync, readFileSync,
+  realpathSync, renameSync, rmSync, statSync, writeFileSync,
 } from 'node:fs'
 import { basename, resolve } from 'node:path'
 import { stdin, stderr, stdout } from 'node:process'
@@ -58,16 +58,40 @@ function writeFileAtomically(path: string, replacement: string, publish: (tempor
 }
 
 // Why: staging the replacement first keeps the content check close to the rename.
+/** @purity semi-pure-mutable */
+function checkWritable(path: string): void {
+  try {
+    accessSync(path, constants.W_OK)
+  } catch (error) {
+    // Why: a rename replaces a read-only file on Linux and macOS, so the CLI asks for write access itself.
+    if (hasErrorCode(error, 'EACCES') || hasErrorCode(error, 'EPERM') || hasErrorCode(error, 'EROFS')) {
+      throw new Error(`${basename(path)} is read-only`)
+    }
+    throw error
+  }
+}
+
 /** @purity non-pure */
 function writeFileIfUnchanged(path: string, original: string, replacement: string): boolean {
+  checkWritable(path)
+  const { mode } = statSync(path)
   return writeFileAtomically(path, replacement,
     /** @purity non-pure */
     (temporaryPath) => {
       if (!checkFileUnchanged(path, original)) return false
+      // Trap: the staged file is made private (0600); without this the rename would change the schedule's permissions.
+      chmodSync(temporaryPath, mode)
       renameSync(temporaryPath, path)
       return true
     },
   )
+}
+
+/** @purity semi-pure-mutable */
+function isSameFile(fileName: string, otherPath: string): boolean {
+  const one = statSync(resolve(fileName), { bigint: true, throwIfNoEntry: false })
+  const other = statSync(otherPath, { bigint: true, throwIfNoEntry: false })
+  return one !== undefined && other !== undefined && one.dev === other.dev && one.ino === other.ino
 }
 
 // Why: a hard link publishes the staged file only if the destination is still free.
@@ -86,6 +110,7 @@ function publishNewExport(temporaryPath: string, path: string): boolean {
 function backUpExistingExport(path: string, backupPath: string): ExportPublicationSourceState {
   const entry = lstatSync(path, { throwIfNoEntry: false })
   if (entry === undefined || entry.isDirectory()) return 'unbacked'
+  checkWritable(path)
   renameSync(path, backupPath)
   return 'backedUp'
 }
@@ -133,6 +158,7 @@ export function nodeIo(): CliIo {
     readStdin: () => readFileSync(stdin.fd, 'utf8'),
     writeFileIfUnchanged,
     writeExport,
+    isSameFile,
     /** @purity non-pure */
     writeStdout(line) {
       stdout.write(`${line}\n`)

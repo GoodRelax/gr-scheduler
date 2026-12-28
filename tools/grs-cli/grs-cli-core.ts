@@ -12,7 +12,7 @@ import {
   type AgentApiWiring,
   type AgentSnapshot,
 } from '../../src/adapter/agent-api-endpoint/agent-api-endpoint'
-import { documentFromJson, jsonFromDocument, writtenVersions } from '../../src/adapter/document-codec/document-codec'
+import { documentFromJson, extensionOfFormat, jsonFromDocument, writtenVersions } from '../../src/adapter/document-codec/document-codec'
 import {
   schemaToolResultOf,
   type SchemaResource,
@@ -59,6 +59,7 @@ export interface CliIo {
   readStdin(): string
   writeFileIfUnchanged(path: string, original: string, replacement: string): boolean
   writeExport(fileName: string, content: string, canOverwrite: boolean): boolean
+  isSameFile(fileName: string, otherPath: string): boolean
   writeStdout(line: string): void
   writeStderr(line: string): void
   readCurrentTime(): Date
@@ -139,6 +140,8 @@ const TOOLS_BY_NAME = new Map(TOOLS.map((tool) => [tool.name, tool] as const))
 const HEADLESS_NAMES: ReadonlySet<string> = new Set(HEADLESS_TOOLS)
 const WRITER_NAME_MAX_LENGTH = documentSchema.$defs.Editor.properties.name.maxLength
 const USER_WRITER_NAME = 'user'
+// Why: the exchange-format rows (table T-024) that the two exports write, so a saved name carries the extension of its format.
+const EXPORT_FORMAT_ROWS: Readonly<Record<string, string>> = { exportJson: 'IO-2', exportMspdi: 'IO-1' }
 // Why: the Relay description has no command line, so the CLI adds its own example under it.
 const TOOL_EXAMPLES: Readonly<Record<string, readonly string[]>> = {
   readDocument: ['plan.json --taskUids 710 --parts tasks'],
@@ -601,10 +604,14 @@ function printSchema(params: Record<string, unknown>, io: CliIo): number {
 }
 
 /** @purity non-pure */
-function saveExport(answer: unknown, params: Record<string, unknown>, io: CliIo): number {
+function saveExport(member: string, answer: unknown, params: Record<string, unknown>, sourcePath: string, io: CliIo): number {
   if (isRefused(answer)) return printAnswer(answer, io)
   const fileName = params['fileName']
   if (typeof fileName !== 'string') throw new Error('--fileName needs a value')
+  const nameProblem = saveNameProblemOf(member, fileName, sourcePath, io)
+  if (nameProblem !== null) {
+    return printAnswer({ isAccepted: false, refusal: { reason: 'badFileName', message: nameProblem, fileName } }, io)
+  }
   if (!io.writeExport(fileName, exportTextOf(answer), params['canOverwrite'] === true)) {
     return printAnswer({
       isAccepted: false,
@@ -612,6 +619,16 @@ function saveExport(answer: unknown, params: Record<string, unknown>, io: CliIo)
     }, io)
   }
   return printAnswer({ isAccepted: true, fileName }, io)
+}
+
+// Spec: AG-12
+// Why: the same rule as GRS Relay's save (badFileName), and a save never lands on the file being read.
+/** @purity semi-pure-mutable */
+function saveNameProblemOf(member: string, fileName: string, sourcePath: string, io: CliIo): string | null {
+  const extension = extensionOfFormat(EXPORT_FORMAT_ROWS[member] ?? '')
+  if (!fileName.toLowerCase().endsWith(extension)) return `fileName must end in ${extension}`
+  if (io.isSameFile(fileName, sourcePath)) return 'fileName must not name the file being read'
+  return null
 }
 
 /** @purity non-pure */
@@ -669,7 +686,7 @@ async function runInvocation(invocation: Invocation, io: CliIo): Promise<number>
   if (schedule !== undefined && isEditing(member)) return applyScheduleEdit(invocation, schedule, params, io)
 
   const api = installAgentApi(wiringOf(schedule?.document ?? emptyDocument, writerName, io.readCurrentTime()))
-  if (isExporting(member)) return saveExport(await callRelay(api, member), params, io)
+  if (isExporting(member) && schedule !== undefined) return saveExport(member, await callRelay(api, member), params, schedule.path, io)
   return printAnswer(await callRelay(api, member, params), io)
 }
 
