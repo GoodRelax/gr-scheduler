@@ -1,4 +1,4 @@
-// File: document-differences: Compares the tasks and dependencies of two GRS JSON documents.
+// File: document-differences: Compares the parts, tasks, and dependencies of two GRS JSON documents.
 
 import { isDeepStrictEqual } from 'node:util'
 
@@ -38,6 +38,8 @@ export interface DocumentDifferences {
 }
 
 const DEPENDENCY_FIELD = 'predecessorLinks'
+// Why: the schedule data is listed part by part, the version has its own grsJsonVersion key in the answer, and the writer's build time is not a change a caller makes.
+const UNLISTED_DOCUMENT_PARTS: ReadonlySet<string> = new Set(['scheduleData', 'grsJsonVersion', 'writerBuiltAt', '$schema'])
 
 /** @purity pure */
 function isJsonRecord(value: unknown): value is JsonRecord {
@@ -116,6 +118,22 @@ function dependencyDifferencesOf(before: ReadonlyMap<number, JsonRecord>, after:
     deletedDependencies: [...beforeLinks].filter(([key]) => !afterLinks.has(key)).map(([, one]) => one.identity),
     changedDependencies,
   }
+}
+
+/** @purity pure */
+export function changedPartsOf(before: unknown, after: unknown): readonly string[] {
+  if (!isJsonRecord(before) || !isJsonRecord(after)) return []
+  const beforeSchedule = before['scheduleData']
+  const afterSchedule = after['scheduleData']
+  const scheduleParts = fieldChangesOf(
+    isJsonRecord(beforeSchedule) ? beforeSchedule : {},
+    isJsonRecord(afterSchedule) ? afterSchedule : {},
+    'tasks',
+  ).map(({ field }) => `scheduleData.${field}`)
+  const documentParts = fieldChangesOf(before, after, 'documentStamp')
+    .filter(({ field }) => !UNLISTED_DOCUMENT_PARTS.has(field))
+    .map(({ field }) => field)
+  return [...documentParts, ...scheduleParts].sort()
 }
 
 // Why: the dry run and readDocumentDifferences (CR-946) answer in one shape, so a reader of either never meets two shapes under one name.

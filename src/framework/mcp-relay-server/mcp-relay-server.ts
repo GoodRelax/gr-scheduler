@@ -506,7 +506,7 @@ function namePartProblemOf(part: string): string | null {
 
 // Spec: AG-12
 /** @purity pure */
-function saveNameProblemOf(fileName: unknown, extension: string): string | null {
+export function saveNameProblemOf(fileName: unknown, extension: string): string | null {
   if (typeof fileName !== 'string' || fileName === '') return 'fileName must be a non-empty string'
   if (FORBIDDEN_CHARACTERS.test(fileName) || PATH_SEPARATORS.test(fileName[0]!)) {
     return 'fileName must be relative to the save folder: no drive, no leading slash, no ":" and none of < > " | ? *'

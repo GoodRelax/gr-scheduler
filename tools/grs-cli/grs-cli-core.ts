@@ -18,7 +18,7 @@ import {
   type SchemaResource,
 } from '../../src/adapter/mcp-tool-translator/mcp-protocol-answers'
 import relayDescriptions from '../../src/adapter/mcp-tool-translator/mcp-tool-descriptions.json'
-import { isPlainRecord, relayedCallOf } from '../../src/adapter/mcp-tool-translator/mcp-tool-translator'
+import { isPlainRecord, relayedCallOf, relayRefusalResult } from '../../src/adapter/mcp-tool-translator/mcp-tool-translator'
 import displayWords from '../../src/adapter/screen-renderer/display-words.json'
 import { DEFAULT_TASK_GROUP_NAME } from '../../src/adapter/screen-renderer/screen-renderer'
 import { RECOUNTED_PERCENT_COMPLETE_REASON } from '../../src/use-case/advance-screen-session/outcome-notification-reasons'
@@ -27,6 +27,7 @@ import { emptyHistory } from '../../src/entity/document-model/edit-history/edit-
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { HISTORY_LIMITS, settingsLimitsOf } from '../../src/framework/single-html-shell/document-write-gate'
 import startupTemplateManifest from '../../src/framework/single-html-shell/startup-template-manifest.json'
+import { saveNameProblemOf } from '../../src/framework/mcp-relay-server/mcp-relay-server'
 import {
   emptyChangeWatchers,
   notifyChangeWatchers,
@@ -35,8 +36,13 @@ import { documentStampedAt } from '../../src/use-case/save-document/save-documen
 import versionTableJson from '../grs-json-converter/grs-json-versions.json'
 // @ts-expect-error -- The JavaScript converter ships without a TypeScript declaration.
 import * as versionConverter from '../grs-json-converter/grs-json-versions.mjs'
-import { documentDifferencesOf } from './document-differences'
+import { CLI_ARGUMENT_DESCRIPTIONS, CLI_OPTIONS_AND_EXIT_CODES, CLI_PUBLICATION_HELP, CLI_TOOL_DESCRIPTIONS } from './cli-help-text'
+import type { CliIo, ScheduleFile } from './cli-io'
+import { changedPartsOf, documentDifferencesOf } from './document-differences'
+import { runNamedFileOperation } from './file-messages'
 import { TOOL_NAME, TOOL_TITLE } from './tool-identity'
+
+export type { CliIo } from './cli-io'
 
 export const HEADLESS_TOOLS = [
   'newestKnownGrsJsonVersion',
@@ -53,20 +59,8 @@ export const HEADLESS_TOOLS = [
   'exportMspdi',
 ] as const
 
-export interface CliIo {
-  resolveFilePath(path: string): string
-  readFile(path: string): string
-  readStdin(): string
-  writeFileIfUnchanged(path: string, original: string, replacement: string): boolean
-  writeExport(fileName: string, content: string, canOverwrite: boolean): boolean
-  isSameFile(fileName: string, otherPath: string): boolean
-  writeStdout(line: string): void
-  writeStderr(line: string): void
-  readCurrentTime(): Date
-}
-
 interface VersionTable {
-  readonly versions: readonly { readonly value: string }[]
+  readonly versions: readonly { readonly name: string; readonly value: string }[]
 }
 
 interface VersionConverter {
@@ -111,11 +105,23 @@ interface Invocation {
 }
 
 interface OpenedSchedule {
-  readonly path: string
+  readonly file: ScheduleFile
   readonly original: string
   readonly document: Document
+  readonly versionName: string
 }
 
+interface ScheduleConversion {
+  readonly text: string
+  readonly notices: readonly string[]
+  readonly versionName?: string
+}
+
+interface ScheduleEdit {
+  readonly saved: Document
+  readonly written: string | null
+  readonly changedParts: readonly string[]
+}
 
 type FailedDecoding = Extract<ReturnType<typeof documentFromJson>, { readonly ok: false }>
 interface TextLayout {
@@ -150,6 +156,8 @@ const TOOL_EXAMPLES: Readonly<Record<string, readonly string[]>> = {
 }
 const DECIMAL_NUMBER = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/
 const MAX_REPORTED_DECODING_FAULTS = 5
+const NEWER_FORMAT_REASON = 'RS-64'
+const FILE_CHANGED_MESSAGE = 'the file changed while editing'
 const YEAR_DIGITS = 4
 const CLOCK_PART_DIGITS = 2
 
@@ -187,9 +195,14 @@ function headlessToolOf(name: string): ToolDefinition {
 }
 
 /** @purity pure */
+function toolDescriptionOf(tool: ToolDefinition): string {
+  return CLI_TOOL_DESCRIPTIONS[tool.name] ?? tool.description
+}
+
+/** @purity pure */
 function generalHelp(): string {
-  const tools = HEADLESS_TOOLS.map((name) => `  ${name}  ${headlessToolOf(name).description.split('\n', 1)[0]}`)
-  return [USAGE, '', ...tools].join('\n')
+  const tools = HEADLESS_TOOLS.map((name) => `  ${name}  ${toolDescriptionOf(headlessToolOf(name)).split('\n', 1)[0]}`)
+  return [USAGE, '', ...tools, '', ...CLI_PUBLICATION_HELP, '', ...CLI_OPTIONS_AND_EXIT_CODES].join('\n')
 }
 
 /** @purity pure */
@@ -201,7 +214,8 @@ function toolHelp(tool: ToolDefinition): string {
     ([name, shape]) => {
       if (shape === undefined) return []
       const type = shape.type === 'array' ? `array of ${shape.items?.type ?? 'values'}` : shape.type
-      const description = shape.description === undefined ? '' : `\n    ${shape.description}`
+      const argumentDescription = CLI_ARGUMENT_DESCRIPTIONS[tool.name]?.[name] ?? shape.description
+      const description = argumentDescription === undefined ? '' : `\n    ${argumentDescription}`
       const isRequired = requiredNames.includes(name) || (isExporting(tool.name) && name === 'fileName')
       return [`  --${name} (${type}, ${isRequired ? 'required' : 'optional'})${description}`]
     },
@@ -211,7 +225,7 @@ function toolHelp(tool: ToolDefinition): string {
   const usage = `Usage: ${TOOL_NAME} ${tool.name} ${file}${argumentsUsage}${editOptions}`
   const examples = TOOL_EXAMPLES[tool.name] ?? []
   const exampleLines = examples.length === 0 ? [] : ['', 'Examples:', ...examples.map((example) => `  ${TOOL_NAME} ${tool.name} ${example}`)]
-  return [usage, ...exampleLines, '', tool.description, ...(argumentLines.length === 0 ? [] : ['', ...argumentLines])].join('\n')
+  return [usage, ...exampleLines, '', toolDescriptionOf(tool), ...(argumentLines.length === 0 ? [] : ['', ...argumentLines])].join('\n')
 }
 
 /** @purity pure */
@@ -301,9 +315,6 @@ function cliArgumentOf(tool: ToolDefinition, name: string, text: string | undefi
     return { name, kind: 'parsed', value: argumentObjectOf(text, option) }
   }
   const value = validatedEnumValue(scalarOrArrayOf(shape, text, option), shape, option)
-  if (isExporting(tool.name) && name === 'fileName' && value === '') {
-    throw new UsageError(`${option} needs a value`)
-  }
   return { name, kind: 'parsed', value }
 }
 
@@ -358,44 +369,53 @@ function invocationOf(tool: ToolDefinition, args: readonly string[]): Invocation
 }
 
 /** @purity pure */
-function scheduleConversionOf(text: string): { readonly text: string; readonly notices: readonly string[] } {
+function scheduleConversionOf(text: string): ScheduleConversion {
   let parsed: unknown
   try {
     parsed = JSON.parse(withoutBom(text))
   } catch {
-    // Why: the codec reports a JSON parse fault in the same form as its schema faults.
     return { text, notices: [] }
   }
 
+  const hasDeclaredVersion = isPlainRecord(parsed) && Object.hasOwn(parsed, 'grsJsonVersion')
+  const declaredVersion = isPlainRecord(parsed) && hasDeclaredVersion ? parsed['grsJsonVersion'] : undefined
   // Trap: a legacy key alongside grsJsonVersion can send a newer file through an older conversion.
-  const version = detectVersion(VERSIONS, isPlainRecord(parsed) && Object.hasOwn(parsed, 'grsJsonVersion')
-    ? { grsJsonVersion: parsed['grsJsonVersion'] }
-    : parsed)
+  const detected = detectVersion(VERSIONS, hasDeclaredVersion ? { grsJsonVersion: declaredVersion } : parsed)
+  const versionName = typeof declaredVersion === 'string' ? declaredVersion
+    : detected.kind === 'version' ? VERSIONS.versions[detected.index]?.name : undefined
+  const sourceVersion = versionName === undefined ? {} : { versionName }
   const newest = newestIndex(VERSIONS)
-  if (version.kind !== 'version' || version.index >= newest) return { text, notices: [] }
-  const converted = convertBetween(VERSIONS, parsed, version.index, newest)
+  if (detected.kind !== 'version' || detected.index >= newest) return { text, notices: [], ...sourceVersion }
+  const converted = convertBetween(VERSIONS, parsed, detected.index, newest)
   if (!converted.ok) throw new Error(`cannot convert: ${converted.message}`)
   const target = VERSIONS.versions[newest]!.value
   return {
     text: JSON.stringify(converted.doc),
-    notices: converted.notes.map((note) => `converted ${version.value} -> ${target}: ${note}`),
+    notices: converted.notes.map((note) => `converted ${detected.value} -> ${target}: ${note}`),
+    ...sourceVersion,
   }
+}
+
+/** @purity pure */
+function reasonTextOf(reasonId: string): string {
+  const words = displayWords.reasons.find((reason) => reason.specTableRowId === reasonId)
+  if (words === undefined) throw new Error(`missing words of ${reasonId}`)
+  return `${reasonId}: ${words.text.en}`
 }
 
 // Spec: RS-52
 /** @purity pure */
 function recountNoticeOf(recountedCount: number): string {
-  const words = displayWords.reasons.find((reason) => reason.specTableRowId === RECOUNTED_PERCENT_COMPLETE_REASON)
-  if (words === undefined) throw new Error(`missing words of ${RECOUNTED_PERCENT_COMPLETE_REASON}`)
-  // Why: the next step speaks of the screen (Undo, a calendar change), which a command line does not have.
-  return `${RECOUNTED_PERCENT_COMPLETE_REASON}: ${words.text.en} affectedCount ${recountedCount}`
+  return `${reasonTextOf(RECOUNTED_PERCENT_COMPLETE_REASON)} affectedCount ${recountedCount}`
 }
 
+// Spec: RS-64
 /** @purity pure */
 function decodingMessageOf(reading: FailedDecoding): string {
+  const reason = reading.reason === NEWER_FORMAT_REASON ? reasonTextOf(NEWER_FORMAT_REASON) : reading.reason
   const faults = reading.faults.slice(0, MAX_REPORTED_DECODING_FAULTS)
     .map(({ at, what }) => at === '' ? what : `${at} ${what}`)
-  return faults.length === 0 ? reading.reason : `${reading.reason}: ${faults.join('; ')}`
+  return faults.length === 0 ? reason : `${reason}: ${faults.join('; ')}`
 }
 
 /** @purity pure */
@@ -468,16 +488,16 @@ function exportTextOf(answer: unknown): string {
   throw new Error('export did not return text')
 }
 
-// Spec: FR-101
 /** @purity pure */
-function savedTextOf(document: Document): string {
-  return jsonFromDocument(document, writtenVersions(GREATEST_KNOWN, null))
+function withoutWriterBuiltAt(document: Document): Document {
+  const { writerBuiltAt: _writerBuiltAt, ...schedule } = document
+  return schedule
 }
 
-// Spec: FR-101
 /** @purity pure */
-function withSavedStamp(answer: Record<string, unknown>, saved: Document): Record<string, unknown> {
-  return saved.documentStamp === undefined ? answer : { ...answer, stamp: saved.documentStamp }
+function unstampedTextOf(document: Document): string {
+  const { documentStamp: _documentStamp, ...unstamped } = document
+  return jsonFromDocument(unstamped)
 }
 
 /** @purity pure */
@@ -508,7 +528,7 @@ function readSnapshotTimes(now: Date): SnapshotTimes {
 /** @purity non-pure */
 function readArgumentValue(argument: CliArgument, io: CliIo): unknown {
   if (argument.kind === 'parsed') return argument.value
-  const text = argument.kind === 'stdin' ? io.readStdin() : io.readFile(argument.path)
+  const text = argument.kind === 'stdin' ? io.readStdin() : runNamedFileOperation(argument.path, [], () => io.readFile(argument.path))
   try {
     return argumentObjectOf(text, `--${argument.name}`)
   } catch (error) {
@@ -522,24 +542,34 @@ function readArguments(cliArguments: readonly CliArgument[], io: CliIo): Record<
   return Object.fromEntries(cliArguments.map((argument) => [argument.name, readArgumentValue(argument, io)]))
 }
 
-// Consistency: The canonical schedule path and the bytes read from it.
+// Consistency: A single open schedule descriptor supplies the bytes, identity, and metadata.
 /** @purity non-pure */
-function readScheduleFile(path: string, io: CliIo): OpenedSchedule {
-  const canonicalPath = io.resolveFilePath(path)
-  const original = io.readFile(canonicalPath)
-  const { text, notices } = scheduleConversionOf(original)
-  for (const notice of notices) io.writeStderr(notice)
-  const reading = documentFromJson(text, GREATEST_KNOWN)
-  if (!reading.ok) throw new Error(decodingMessageOf(reading))
-  // Trap: the codec can open a newer minor or patch version when it understands every field.
-  if (reading.formatVersion === 'newerThanKnown') throw new Error('RS-64')
-  if (reading.recountedCount > 0) io.writeStderr(recountNoticeOf(reading.recountedCount))
-  return { path: canonicalPath, original, document: reading.document }
+function readScheduleFile(givenName: string, io: CliIo): OpenedSchedule {
+  const path = runNamedFileOperation(givenName, [], () => io.resolveFilePath(givenName))
+  return runNamedFileOperation(givenName, [path],
+    /** @purity non-pure */
+    () => {
+      const snapshot = io.readScheduleSnapshot(path)
+      const original = snapshot.bytes.toString('utf8')
+      const { text, notices, versionName } = scheduleConversionOf(original)
+      for (const notice of notices) io.writeStderr(notice)
+      const reading = documentFromJson(text, GREATEST_KNOWN)
+      if (!reading.ok) throw new Error(decodingMessageOf(reading))
+      // Trap: the codec can open a newer minor or patch version when every field is understood.
+      if (reading.formatVersion === 'newerThanKnown') throw new Error(reasonTextOf(NEWER_FORMAT_REASON))
+      if (reading.recountedCount > 0) io.writeStderr(recountNoticeOf(reading.recountedCount))
+      return {
+        file: { path, givenName, snapshot },
+        original,
+        document: reading.document,
+        versionName: versionName ?? reading.document.grsJsonVersion,
+      }
+    },
+  )
 }
 
 /** @purity non-pure */
-function wiringOf(document: Document, writerName: string, now: Date): AgentApiWiring {
-  const times = readSnapshotTimes(now)
+function wiringOf(document: Document, writerName: string, times: SnapshotTimes): AgentApiWiring {
   const settingsLimits = settingsLimitsOf(null)
   const changeWatchers = emptyChangeWatchers()
   let held: ReturnType<AgentApiWiring['holder']['read']> = { document, history: emptyHistory() }
@@ -604,41 +634,134 @@ function printSchema(params: Record<string, unknown>, io: CliIo): number {
 }
 
 /** @purity non-pure */
-function saveExport(member: string, answer: unknown, params: Record<string, unknown>, sourcePath: string, io: CliIo): number {
-  if (isRefused(answer)) return printAnswer(answer, io)
-  const fileName = params['fileName']
-  if (typeof fileName !== 'string') throw new Error('--fileName needs a value')
-  const nameProblem = saveNameProblemOf(member, fileName, sourcePath, io)
-  if (nameProblem !== null) {
-    return printAnswer({ isAccepted: false, refusal: { reason: 'badFileName', message: nameProblem, fileName } }, io)
-  }
-  if (!io.writeExport(fileName, exportTextOf(answer), params['canOverwrite'] === true)) {
-    return printAnswer({
-      isAccepted: false,
-      refusal: { reason: 'fileExists', message: `${fileName} already exists` },
-    }, io)
-  }
-  return printAnswer({ isAccepted: true, fileName }, io)
-}
-
-// Spec: AG-12
-// Why: the same rule as GRS Relay's save (badFileName), and a save never lands on the file being read.
-/** @purity semi-pure-mutable */
-function saveNameProblemOf(member: string, fileName: string, sourcePath: string, io: CliIo): string | null {
-  const extension = extensionOfFormat(EXPORT_FORMAT_ROWS[member] ?? '')
-  if (!fileName.toLowerCase().endsWith(extension)) return `fileName must end in ${extension}`
-  if (io.isSameFile(fileName, sourcePath)) return 'fileName must not name the file being read'
-  return null
+function printRelayRefusal(reason: string, message: string, member: string, io: CliIo, fileName?: string): number {
+  const extra = fileName === undefined ? { member } : { member, fileName }
+  return printAnswer(relayRefusalResult(reason, message, extra).structuredContent, io)
 }
 
 /** @purity non-pure */
-async function callEdit(api: AgentApi, member: string, params: Record<string, unknown>): Promise<unknown> {
+function printKeptBackupWarning(keptBackupName: string, io: CliIo): void {
+  io.writeStderr(`warning: ${keptBackupName} was left in place`)
+}
+
+// Spec: AG-12
+/** @purity non-pure */
+async function saveExport(
+  member: string,
+  api: AgentApi,
+  params: Record<string, unknown>,
+  source: ScheduleFile,
+  io: CliIo,
+): Promise<number> {
+  const fileName = params['fileName']
+  if (typeof fileName !== 'string') throw new Error('--fileName needs a value')
+  const nameProblem = saveNameProblemOf(fileName, extensionOfFormat(EXPORT_FORMAT_ROWS[member] ?? ''))
+  if (nameProblem !== null) {
+    return printRelayRefusal('badFileName', nameProblem.replace('the save folder', 'the current directory'), member, io, fileName)
+  }
+  const answer = await callRelay(api, member)
+  if (isRefused(answer)) return printAnswer(answer, io)
+  const publication = io.writeExport(fileName, exportTextOf(answer), params['canOverwrite'] === true, source)
+  switch (publication.kind) {
+    case 'sourceAlias':
+      return printRelayRefusal('badFileName', 'fileName must not name the file being read', member, io, fileName)
+    case 'sourceChanged':
+      return printRelayRefusal('badFileName', 'the file changed while exporting', member, io, fileName)
+    case 'destinationSymlink':
+      return printRelayRefusal('badFileName', `fileName ${fileName} names a symbolic link`, member, io, fileName)
+    case 'fileExists':
+      return printRelayRefusal('fileExists', `${fileName} already exists`, member, io, fileName)
+    case 'published':
+    case 'publishedWithKeptBackup': {
+      const exitCode = printAnswer({ isAccepted: true, fileName }, io)
+      if (publication.kind === 'publishedWithKeptBackup') printKeptBackupWarning(publication.keptBackupName, io)
+      return exitCode
+    }
+  }
+}
+
+/** @purity pure */
+function dryRunParamsOf(
+  member: string,
+  params: Record<string, unknown>,
+  expectedStamp: ReturnType<typeof stampOf>,
+): Record<string, unknown> {
+  if (member === 'applyFixProposals' && !Object.hasOwn(params, 'expectedStamp')) return { ...params, expectedStamp }
   const request = params['request']
   if (member === 'applyCommands' && isPlainRecord(request) && !Object.hasOwn(request, 'expectedStamp')) {
-    const expectedStamp = await callRelay(api, 'readStamp')
-    return callRelay(api, member, { ...params, request: { ...request, expectedStamp } })
+    return { ...params, request: { ...request, expectedStamp } }
   }
-  return callRelay(api, member, params)
+  return params
+}
+
+/** @purity pure */
+function versionChangeOf(before: string): { readonly before: string; readonly after: string } | undefined {
+  return before === GREATEST_KNOWN ? undefined : { before, after: GREATEST_KNOWN }
+}
+
+// Spec: FR-101
+/** @purity pure */
+function scheduleEditOf(schedule: OpenedSchedule, edited: Document, savedAt: string | null): ScheduleEdit {
+  if (unstampedTextOf(schedule.document) === unstampedTextOf(edited)) {
+    return { saved: schedule.document, written: null, changedParts: [] }
+  }
+  const withoutBuild = withoutWriterBuiltAt(edited)
+  const saved = savedAt === null ? withoutBuild : documentStampedAt(withoutBuild, savedAt)
+  const encoded = jsonFromDocument(saved, writtenVersions(GREATEST_KNOWN, null))
+  const written = validatedEditTextOf(textInLayout(encoded, layoutOf(schedule.original)))
+  const before = jsonFromDocument({ ...schedule.document, grsJsonVersion: schedule.versionName })
+  return { saved, written, changedParts: changedPartsOf(JSON.parse(before), JSON.parse(encoded)) }
+}
+
+/** @purity non-pure */
+function printDryRun(schedule: OpenedSchedule, answer: unknown, edit: ScheduleEdit | null, io: CliIo): number {
+  const openedTasks = tasksOfJson(jsonFromDocument(schedule.document))
+  const editedTasks = typeof edit?.written === 'string' ? tasksOfJson(edit.written) : openedTasks
+  const differences = documentDifferencesOf(openedTasks, editedTasks)
+  const changedTasksOnOpen = documentDifferencesOf(tasksOfJson(schedule.original), openedTasks).changedTasks
+  const grsJsonVersion = versionChangeOf(schedule.versionName)
+  io.writeStdout(JSON.stringify({
+    outcome: answer,
+    expectedStamp: stampOf(schedule.document),
+    ...differences,
+    changedTasksOnOpen,
+    changedParts: edit?.changedParts ?? [],
+    ...(grsJsonVersion === undefined ? {} : { grsJsonVersion }),
+  }, null, 2))
+  return isRefused(answer) ? 1 : 0
+}
+
+/** @purity non-pure */
+function saveScheduleEdit(
+  schedule: OpenedSchedule,
+  edit: ScheduleEdit,
+  answer: Record<string, unknown>,
+  member: string,
+  io: CliIo,
+): number {
+  const { file } = schedule
+  const publication = edit.written === null ? undefined : io.writeFileIfUnchanged(file, edit.written)
+  if (publication?.kind === 'fileChanged') {
+    io.writeStderr(`refused: ${FILE_CHANGED_MESSAGE}`)
+    return printRelayRefusal('fileChanged', FILE_CHANGED_MESSAGE, member, io)
+  }
+
+  const grsJsonVersion = versionChangeOf(schedule.versionName)
+  const upgradeLine = publication === undefined || grsJsonVersion === undefined ? undefined
+    : `The write saves ${file.givenName} as GRS JSON ${grsJsonVersion.after}; ` +
+      `a GRS that knows only GRS JSON ${grsJsonVersion.before} cannot open the file.`
+  const keptBackupName = publication?.kind === 'publishedWithKeptBackup' ? publication.keptBackupName : undefined
+  if (upgradeLine !== undefined) io.writeStderr(upgradeLine)
+  const exitCode = printAnswer({
+    ...answer,
+    stamp: stampOf(edit.saved),
+    changedParts: edit.changedParts,
+    ...(grsJsonVersion === undefined ? {} : { grsJsonVersion }),
+  }, io)
+  if (keptBackupName !== undefined) {
+    printKeptBackupWarning(keptBackupName, io)
+  }
+  return exitCode
 }
 
 /** @purity non-pure */
@@ -649,32 +772,19 @@ async function applyScheduleEdit(
   io: CliIo,
 ): Promise<number> {
   const { document } = schedule
-  // Trap: an unstamped file reads with the template stamp, which the holder must also carry for the write check.
-  const editable = document.documentStamp === undefined ? { ...document, documentStamp: stampOf(document) } : document
-  // Consistency: one clock reading stamps both the edit and the save, as one call of the CLI.
-  const now = io.readCurrentTime()
-  const wiring = wiringOf(editable, invocation.writerName, now)
-  const api = installAgentApi(wiring)
-  const answer = await callEdit(api, invocation.member, params)
-  let written: string | null = null
-  let printed: unknown = answer
-  if (isPlainRecord(answer) && answer['isAccepted'] === true) {
-    const edited = wiring.holder.read().document
-    // Trap: a dry run saves nothing, so its text keeps the save time the file already had.
-    const saved = invocation.isDryRun ? edited : documentStampedAt(edited, readSnapshotTimes(now).readAt)
-    written = validatedEditTextOf(textInLayout(savedTextOf(saved), layoutOf(schedule.original)))
-    if (!invocation.isDryRun && !io.writeFileIfUnchanged(schedule.path, schedule.original, written)) {
-      throw new Error('the file changed while editing')
-    }
-    printed = withSavedStamp(answer, saved)
-  }
-  if (!invocation.isDryRun) return printAnswer(printed, io)
-  const openedTasks = tasksOfJson(savedTextOf(schedule.document))
-  const differences = documentDifferencesOf(openedTasks, written === null ? openedTasks : tasksOfJson(written))
-  // Why: opening recounts and converts values in place, so of its differences only the field changes are listed.
-  const changedTasksOnOpen = documentDifferencesOf(tasksOfJson(schedule.original), openedTasks).changedTasks
-  io.writeStdout(JSON.stringify({ outcome: answer, ...differences, changedTasksOnOpen }, null, 2))
-  return isRefused(answer) ? 1 : 0
+  const { member, isDryRun, writerName } = invocation
+  const expectedStamp = stampOf(document)
+  // Trap: the holder must carry the template stamp handed out for an unstamped file.
+  const editable = document.documentStamp === undefined ? { ...document, documentStamp: expectedStamp } : document
+  // Consistency: One clock reading supplies both the edit time and the save time.
+  const times = readSnapshotTimes(io.readCurrentTime())
+  const wiring = wiringOf(editable, writerName, times)
+  const answer = await callRelay(installAgentApi(wiring), member, isDryRun ? dryRunParamsOf(member, params, expectedStamp) : params)
+  const isAccepted = isPlainRecord(answer) && answer['isAccepted'] === true
+  const edit = isAccepted ? scheduleEditOf(schedule, wiring.holder.read().document, isDryRun ? null : times.readAt) : null
+  if (isDryRun) return printDryRun(schedule, answer, edit, io)
+  if (edit === null || !isPlainRecord(answer)) return printAnswer(answer, io)
+  return saveScheduleEdit(schedule, edit, answer, member, io)
 }
 
 /** @purity non-pure */
@@ -685,8 +795,10 @@ async function runInvocation(invocation: Invocation, io: CliIo): Promise<number>
   if (member === 'readSchema') return printSchema(params, io)
   if (schedule !== undefined && isEditing(member)) return applyScheduleEdit(invocation, schedule, params, io)
 
-  const api = installAgentApi(wiringOf(schedule?.document ?? emptyDocument, writerName, io.readCurrentTime()))
-  if (isExporting(member) && schedule !== undefined) return saveExport(member, await callRelay(api, member), params, schedule.path, io)
+  const document = schedule?.document ?? emptyDocument
+  const exportDocument = member === 'exportJson' ? withoutWriterBuiltAt(document) : document
+  const api = installAgentApi(wiringOf(exportDocument, writerName, readSnapshotTimes(io.readCurrentTime())))
+  if (isExporting(member) && schedule !== undefined) return saveExport(member, api, params, schedule.file, io)
   return printAnswer(await callRelay(api, member, params), io)
 }
 
