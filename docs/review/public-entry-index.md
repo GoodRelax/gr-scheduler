@@ -1516,10 +1516,10 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `comparedGrsJsonVersions` | file only | function | `src/adapter/document-codec/json-codec.ts#comparedGrsJsonVersions` | -- | function comparedGrsJsonVersions(left: GrsJsonVersionParts, right: GrsJsonVersionParts): number |
 | `GrsJsonVersionParts` | file only | interface | `src/adapter/document-codec/json-codec.ts#GrsJsonVersionParts` | -- | interface GrsJsonVersionParts |
 | `grsJsonVersionPartsOf` | file only | function | `src/adapter/document-codec/json-codec.ts#grsJsonVersionPartsOf` | -- | function grsJsonVersionPartsOf(version: unknown): GrsJsonVersionParts \| null |
-| `calendarsFromRoot` | file only | function | `src/adapter/document-codec/mspdi-calendars.ts#calendarsFromRoot` | -- | function calendarsFromRoot(root: XmlElement, run: ImportRun): RowsReading<Calendar> |
+| `calendarsFromRoot` | file only | function | `src/adapter/document-codec/mspdi-calendars.ts#calendarsFromRoot` | -- | function calendarsFromRoot(root: XmlElement): RowsReading<Calendar> |
 | `exceptionDaysWithUnreadTimes` | file only | function | `src/adapter/document-codec/mspdi-calendars.ts#exceptionDaysWithUnreadTimes` | -- | function exceptionDaysWithUnreadTimes(scheduleData: ScheduleData): readonly ExceptionDayWithUnreadTimes[] |
 | `ExceptionDayWithUnreadTimes` | file only | interface | `src/adapter/document-codec/mspdi-calendars.ts#ExceptionDayWithUnreadTimes` | -- | interface ExceptionDayWithUnreadTimes |
-| `writtenCalendars` | file only | function | `src/adapter/document-codec/mspdi-calendars.ts#writtenCalendars` | -- | function writtenCalendars(scheduleData: ScheduleData, run: ExportRun): readonly XmlElement[] |
+| `writtenCalendars` | file only | function | `src/adapter/document-codec/mspdi-calendars.ts#writtenCalendars` | -- | function writtenCalendars(scheduleData: ScheduleData): WrittenElements |
 | `GRS_NOTE_KEYS` | file only | const | `src/adapter/document-codec/mspdi-child-placement.ts#GRS_NOTE_KEYS` | -- | const GRS_NOTE_KEYS = |
 | `HeldValues` | file only | type | `src/adapter/document-codec/mspdi-child-placement.ts#HeldValues` | -- | type HeldValues = Readonly<Record<string, MspdiValue>> |
 | `holdsPj15Only` | file only | function | `src/adapter/document-codec/mspdi-child-placement.ts#holdsPj15Only` | -- | function holdsPj15Only(held: HeldValues, path: string): boolean |
@@ -1548,9 +1548,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ColumnsReading` | file only | interface | `src/adapter/document-codec/mspdi-codec.ts#ColumnsReading` | -- | interface ColumnsReading |
 | `ENDS_BY_FINISH_DATE` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#ENDS_BY_FINISH_DATE` | -- | const ENDS_BY_FINISH_DATE = 0 |
 | `EXCEPTION_COLUMNS` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#EXCEPTION_COLUMNS` | -- | const EXCEPTION_COLUMNS: ColumnPairs = [ |
-| `ExportRun` | file only | interface | `src/adapter/document-codec/mspdi-codec.ts#ExportRun` | -- | interface ExportRun |
 | `grsOfPassthrough` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#grsOfPassthrough` | -- | function grsOfPassthrough(passthrough: Passthrough \| undefined): { readonly grs?: { readonly passthrough: Passthrough } } |
-| `ImportRun` | file only | interface | `src/adapter/document-codec/mspdi-codec.ts#ImportRun` | -- | interface ImportRun |
 | `integerColumn` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#integerColumn` | -- | function integerColumn(element: XmlElement, name: string): number \| null |
 | `isObject` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#isObject` | -- | function isObject(value: unknown): value is Record<string, unknown> |
 | `isProjectSummary` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#isProjectSummary` | -- | function isProjectSummary(element: XmlElement): boolean |
@@ -1568,10 +1566,11 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `PATHS` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#PATHS` | -- | const PATHS = |
 | `PERIOD_COLUMNS` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#PERIOD_COLUMNS` | -- | const PERIOD_COLUMNS: ColumnPairs = [['fromDate', 'FromDate'], ['toDate', 'ToDate']] |
 | `readColumns` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#readColumns` | -- | function readColumns(element: XmlElement, definition: string, pairs: ColumnPairs): ColumnsReading |
-| `rowsFromRoot` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#rowsFromRoot` | -- | function rowsFromRoot<Row>( root: XmlElement, collectionName: string, path: string, run: ImportRun, rowOf: (element: XmlElement, path: string) => RowReading<... |
+| `rowsFromRoot` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#rowsFromRoot` | -- | function rowsFromRoot<Row>( root: XmlElement, collectionName: string, path: string, rowOf: (element: XmlElement, path: string) => RowReading<Row>, ): RowsRea... |
 | `RowsReading` | file only | interface | `src/adapter/document-codec/mspdi-codec.ts#RowsReading` | -- | interface RowsReading<Row> |
+| `ScheduleDataReading` | file only | interface | `src/adapter/document-codec/mspdi-codec.ts#ScheduleDataReading` | -- | interface ScheduleDataReading |
 | `scheduleDatesForCounting` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#scheduleDatesForCounting` | -- | function scheduleDatesForCounting(scheduleData: ScheduleData): |
-| `splicedRows` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#splicedRows` | -- | function splicedRows( rows: readonly WrittenRow[], carried: readonly CarriedRow[], path: string, run: ExportRun, ): readonly XmlElement[] |
+| `splicedRows` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#splicedRows` | -- | function splicedRows( rows: readonly WrittenRow[], carried: readonly CarriedRow[], path: string, ): WrittenElements |
 | `SummaryTarget` | file only | type | `src/adapter/document-codec/mspdi-codec.ts#SummaryTarget` | -- | type SummaryTarget = (element: XmlElement, column: string) => boolean |
 | `summaryTargetOf` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#summaryTargetOf` | -- | function summaryTargetOf(root: XmlElement): SummaryTarget |
 | `TASK_COLUMNS` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#TASK_COLUMNS` | -- | const TASK_COLUMNS: ColumnPairs = [ |
@@ -1583,13 +1582,14 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `withoutLeadingByteOrderMark` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#withoutLeadingByteOrderMark` | -- | function withoutLeadingByteOrderMark(text: string): string |
 | `WORKING_TIME_COLUMNS` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#WORKING_TIME_COLUMNS` | -- | const WORKING_TIME_COLUMNS: ColumnPairs = [['fromTime', 'FromTime'], ['toTime', 'ToTime']] |
 | `writtenColumns` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#writtenColumns` | -- | function writtenColumns(row: object, pairs: ColumnPairs): PlacedChild[] |
+| `WrittenElements` | file only | interface | `src/adapter/document-codec/mspdi-codec.ts#WrittenElements` | -- | interface WrittenElements |
 | `ImportedTaskGroups` | file only | interface | `src/adapter/document-codec/mspdi-imported-task-groups.ts#ImportedTaskGroups` | -- | interface ImportedTaskGroups |
 | `taskGroupsFromTasks` | file only | function | `src/adapter/document-codec/mspdi-imported-task-groups.ts#taskGroupsFromTasks` | -- | function taskGroupsFromTasks(rows: readonly WbsRow[], maxGroupDepth: number): ImportedTaskGroups |
 | `wbsRebuiltUids` | file only | function | `src/adapter/document-codec/mspdi-imported-task-groups.ts#wbsRebuiltUids` | -- | function wbsRebuiltUids(tasks: readonly Task[], tree: WrittenTree, importedKey: string): ReadonlySet<number> |
 | `WbsRow` | file only | interface | `src/adapter/document-codec/mspdi-imported-task-groups.ts#WbsRow` | -- | interface WbsRow |
 | `WrittenTree` | file only | interface | `src/adapter/document-codec/mspdi-imported-task-groups.ts#WrittenTree` | -- | interface WrittenTree |
 | `ClaimedFrame` | file only | interface | `src/adapter/document-codec/mspdi-slope-frames.ts#ClaimedFrame` | -- | interface ClaimedFrame |
-| `claimedFrames` | file only | function | `src/adapter/document-codec/mspdi-slope-frames.ts#claimedFrames` | -- | function claimedFrames(scheduleData: ScheduleData, run: ExportRun): readonly ClaimedFrame[] |
+| `claimedFrames` | file only | function | `src/adapter/document-codec/mspdi-slope-frames.ts#claimedFrames` | -- | function claimedFrames(scheduleData: ScheduleData): FramesClaiming |
 | `SlopeColumn` | file only | type | `src/adapter/document-codec/mspdi-slope-frames.ts#SlopeColumn` | -- | type SlopeColumn = 'startSlopeElapsedMinutes' \| 'finishSlopeElapsedMinutes' |
 | `slopeColumnsByFieldId` | file only | function | `src/adapter/document-codec/mspdi-slope-frames.ts#slopeColumnsByFieldId` | -- | function slopeColumnsByFieldId(root: XmlElement): ReadonlyMap<number, SlopeColumn> |
 | `SlopeDefinitions` | file only | interface | `src/adapter/document-codec/mspdi-slope-frames.ts#SlopeDefinitions` | -- | interface SlopeDefinitions |
@@ -1599,9 +1599,9 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `writtenSlopeDefinitions` | file only | function | `src/adapter/document-codec/mspdi-slope-frames.ts#writtenSlopeDefinitions` | -- | function writtenSlopeDefinitions( frames: readonly ClaimedFrame[], projectPassthrough: Passthrough \| undefined, ): SlopeDefinitions |
 | `WrittenSlopeValues` | file only | interface | `src/adapter/document-codec/mspdi-slope-frames.ts#WrittenSlopeValues` | -- | interface WrittenSlopeValues |
 | `writtenSlopeValues` | file only | function | `src/adapter/document-codec/mspdi-slope-frames.ts#writtenSlopeValues` | -- | function writtenSlopeValues(task: Task, frames: readonly ClaimedFrame[]): WrittenSlopeValues |
-| `tasksFromRoot` | file only | function | `src/adapter/document-codec/mspdi-tasks.ts#tasksFromRoot` | -- | function tasksFromRoot(root: XmlElement, run: ImportRun): TasksReading |
-| `withStopsFromActualDurations` | file only | function | `src/adapter/document-codec/mspdi-tasks.ts#withStopsFromActualDurations` | -- | function withStopsFromActualDurations(scheduleData: ScheduleData, run: ImportRun): ScheduleData |
-| `writtenTasks` | file only | function | `src/adapter/document-codec/mspdi-tasks.ts#writtenTasks` | -- | function writtenTasks(scheduleData: ScheduleData, frames: readonly ClaimedFrame[], run: ExportRun): readonly XmlElement[] |
+| `tasksFromRoot` | file only | function | `src/adapter/document-codec/mspdi-tasks.ts#tasksFromRoot` | -- | function tasksFromRoot(root: XmlElement): TasksReading |
+| `withStopsFromActualDurations` | file only | function | `src/adapter/document-codec/mspdi-tasks.ts#withStopsFromActualDurations` | -- | function withStopsFromActualDurations(scheduleData: ScheduleData): ScheduleDataReading |
+| `writtenTasks` | file only | function | `src/adapter/document-codec/mspdi-tasks.ts#writtenTasks` | -- | function writtenTasks(scheduleData: ScheduleData, frames: readonly ClaimedFrame[]): WrittenElements |
 | `firstUnusableScheduleValue` | file only | function | `src/adapter/document-codec/mspdi-xml.ts#firstUnusableScheduleValue` | -- | function firstUnusableScheduleValue(root: XmlElement): UnusableMspdiValue \| null |
 | `mspdiFault` | file only | function | `src/adapter/document-codec/mspdi-xml.ts#mspdiFault` | -- | function mspdiFault(at: string, what: string): MspdiFault |
 | `parentsInFileOrder` | file only | function* | `src/adapter/document-codec/mspdi-xml.ts#parentsInFileOrder` | -- | function* parentsInFileOrder(root: XmlElement): Generator<PlacedElement> |
