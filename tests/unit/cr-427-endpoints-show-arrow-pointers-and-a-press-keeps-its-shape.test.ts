@@ -97,7 +97,7 @@ const documentAt = (displayScaleRatio: number): Document => {
         topEdgeTaskGroupId: 'g1',
         topEdgeTaskGroupOffsetPercent: 0,
       },
-      dayWidthPx: (SETTINGS_DEFAULTS['dayWidthPx'] as number) * (20 / SETTINGS_CONSTANTS.pxPerDayAt1x),
+      dayWidthPx: (SETTINGS_DEFAULTS['dayWidthPx'] as number) * (12.5 / SETTINGS_CONSTANTS.pxPerDayAt1x),
     },
     scheduleData: {
       scheduleDataTimeZone: structuredClone(TEMPLATE.scheduleData.scheduleDataTimeZone),

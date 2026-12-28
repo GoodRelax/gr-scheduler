@@ -13,7 +13,6 @@ import {
 import { blankTaskStyle, type ScheduleData, type Task, type TaskGroup } from '../../src/entity/document-model/schedule/schedule'
 import { taskGroupPlacesAtZoomY } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import {
-  displayScaleFractionOf,
   regionsFromScreen,
   type ScreenEnvironment,
   type ScreenRegions,
@@ -306,7 +305,7 @@ describe('FR-016 (MUST) -- 「その倍率でのタスクグループの位置�
     expect(ZOOM_HIGH).toBeGreaterThan(FLOOR_BINDS_BELOW)
     const ratio = displayRatioAt(LAYOUT_SETTINGS.displayScaleRatio ?? 1)
     const planDrawn = (zoomY: number): number =>
-      settingNumber('basePlanHeightPx') * zoomY * ratio + settingNumber('planStrokePx') * displayScaleFractionOf(LAYOUT_SETTINGS)
+      settingNumber('basePlanHeightPx') * zoomY * ratio + settingNumber('planStrokePx') * ratio
     expect(VG_2_GAP).toBeGreaterThan(0)
     for (const zoomY of [ZOOM_LOW, ZOOM_HIGH]) {
       expect(placesAt(zoomY)[0]!.height, `LF-2 at zoomY ${zoomY}`).toBeCloseTo(planDrawn(zoomY) + VG_2_GAP, 6)

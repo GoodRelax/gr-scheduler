@@ -85,12 +85,12 @@ const S_578 = thresholdOf('S-578')
 const withTime = (shows: boolean, over: Readonly<Record<string, unknown>> = {}): DocumentSettings =>
   ({ ...DEFAULT_SETTINGS, isTimeOfDayVisible: shows, ...over }) as unknown as DocumentSettings
 
-describe('T-205: the new rows are 288 and 576 and sit in order after the day threshold', () => {
-  it('S-577 is 288 (12 px per hour times 24) and S-578 is 576 (24 px per hour times 24)', () => {
-    expect(S_577).toBe(288)
-    expect(S_578).toBe(576)
-    expect(S_577).toBe(12 * 24)
-    expect(S_578).toBe(24 * 24)
+describe('T-205: the new rows are 180 and 360 and sit in order after the day threshold', () => {
+  it('S-577 is 180 (7.5 px per hour times 24) and S-578 is 360 (15 px per hour times 24)', () => {
+    expect(S_577).toBe(180)
+    expect(S_578).toBe(360)
+    expect(S_577).toBe(7.5 * 24)
+    expect(S_578).toBe(15 * 24)
   })
 
   it('the thresholds rise from the month to the day, the hour and the half hour', () => {
@@ -304,7 +304,7 @@ describe('FR-016: the zoomX ceiling while the time of day is shown', () => {
 
   // Spec: IMPS-1464
   it('is 24 times the width of an hour at S-579, over S-1 as stored', () => {
-    expect(S_579).toBe(60)
+    expect(S_579).toBe(37.5)
     const ceiling = zoomXCeiling({} as never, true)
     expect(ceiling).not.toBeNull()
     expect(ceiling as number).toBeCloseTo((24 * S_579) / S_1, 9)

@@ -25,7 +25,6 @@ const colourOf = (id: string, theme: 'light' | 'dark', hue: number): string => {
   return bare(cell).replace(/\bH\b/g, String(hue))
 }
 
-const DRAW_RATIO = s206('S-236')
 const SUBPIXEL_PX = 0.5
 
 let page: Page
@@ -181,9 +180,9 @@ test('DFC-2131: the drawn arrow head of a dependency line has S-300 as its base 
     return out
   })
   const baseCell = rowOf(specTable('T-201'), 'S-300').by[DEFAULT_201] ?? ''
-  const base = (/S-19/.test(baseCell) ? s201('S-19') : numberIn(baseCell)) * DRAW_RATIO
-  const length = s201('S-19') * DRAW_RATIO
-  test.info().annotations.push({ type: 'measured', description: `${heads.length} arrow heads: base ${[...new Set(heads.map((h) => h.base.toFixed(2)))].join('/')} px, length ${[...new Set(heads.map((h) => h.length.toFixed(2)))].join('/')} px; S-300 ${base} px, S-19 ${length} px (x ${DRAW_RATIO})` })
+  const base = /S-19/.test(baseCell) ? s201('S-19') : numberIn(baseCell)
+  const length = s201('S-19')
+  test.info().annotations.push({ type: 'measured', description: `${heads.length} arrow heads: base ${[...new Set(heads.map((h) => h.base.toFixed(2)))].join('/')} px, length ${[...new Set(heads.map((h) => h.length.toFixed(2)))].join('/')} px; S-300 ${base} px, S-19 ${length} px` })
   expect(heads.length, 'premise: arrow heads are drawn').toBeGreaterThan(0)
   for (const h of heads) {
     expect(Math.abs(h.base - base), `${h.name}: base S-300`).toBeLessThanOrEqual(0.05)

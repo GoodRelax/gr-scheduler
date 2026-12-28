@@ -19,9 +19,6 @@ const numberIn = (cell: string): number => {
 }
 
 // Spec: T-206
-export const S_236 = numberIn(bare(rowOf('T-206', 'S-236').by[DEFAULT_COLUMN] ?? ''))
-
-// Spec: T-206
 export const S_235 = numberIn(bare(rowOf('T-206', 'S-235').by[DEFAULT_COLUMN] ?? ''))
 
 // Spec: T-202
@@ -32,10 +29,10 @@ export const DISPLAY_SCALE_STEPS: readonly number[] = bareAll(
 // Spec: T-202
 export const DEFAULT_DISPLAY_SCALE = numberIn(bare(rowOf('T-202', 'S-234').by[DEFAULT_COLUMN] ?? ''))
 
-// Spec: FR-039
+// Spec: FR-039, IMPS-1223
 /** @purity pure */
 export function displayRatioAt(displayScaleRatio: number): number {
-  return displayScaleRatio * S_236
+  return displayScaleRatio
 }
 
 // Spec: FR-039

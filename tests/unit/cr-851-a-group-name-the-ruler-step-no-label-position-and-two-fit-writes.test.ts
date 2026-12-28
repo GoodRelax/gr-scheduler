@@ -72,15 +72,13 @@ describe(`IMPS-176 -- ${IMPS_176}`, () => {
   })
 })
 
-// Spec: S-8, S-3, S-236, S-83, S-84, S-85, S-577
+// Spec: S-8, S-3, S-83, S-84, S-85, S-577
 const S_8 = numberIn(rowOf('T-201', 'S-8').by['既定値'] ?? '')
-// Why: the effective ruler font is S-3 times the drawing ratio, 0.625 at displayScaleRatio 1 (S-236, IMPS-706).
-const S_236 = numberIn(rowOf('T-206', 'S-236').by['既定'] ?? '')
 const thresholdOf = (id: string): number => numberIn(rowOf('T-205', id).by['既定'] ?? '')
-// Why: S-3 is derived, not stored (its row sits in the not-stored table T-201); its value cell spells the three steps "S = 18 / M = 21 / L = 24".
+// Why: S-3 is derived, not stored (its row sits in the not-stored table T-201); its value cell spells the three steps "S = 11.25 / M = 13.125 / L = 15".
 const rulerFontOf = (step: 'S' | 'M' | 'L'): number => {
   const cell = Object.values(rowOf('T-201', 'S-3').by).map(unbroken).find((one) => one.includes('M = '))
-  const found = new RegExp(`${step} = (\\d+)`).exec(cell ?? '')
+  const found = new RegExp(`${step} = (\\d+(?:\\.\\d+)?)`).exec(cell ?? '')
   if (found === null) throw new Error(`premise: S-3 spells the ${step} ruler font`)
   return Number(found[1])
 }
@@ -100,20 +98,21 @@ const STEPS: readonly { readonly threshold: string; readonly coarser: Tier; read
   { threshold: 'S-577', coarser: 'yearMonthDayWeekday', finer: 'dayHour', timed: true },
 ]
 const JUST_BELOW = 0.999
+// Why: the border is worked out here in floating point, one rounding away from the one the ruler works out.
+const ON_THE_BORDER = 1 + 1e-12
 
 describe(`IMPS-704 / IMPS-706 -- ${IMPS_704}`, () => {
-  it('premise: S-8 is 12px, the drawing ratio at 1 is 0.625 and the ruler fonts are 18 / 21 / 24', () => {
-    expect(S_8).toBe(12)
-    expect(S_236).toBe(0.625)
-    expect([rulerFontOf('S'), rulerFontOf('M'), rulerFontOf('L')]).toEqual([18, 21, 24])
+  it('premise: S-8 is 7.5px and the ruler fonts are 11.25 / 13.125 / 15', () => {
+    expect(S_8).toBe(7.5)
+    expect([rulerFontOf('S'), rulerFontOf('M'), rulerFontOf('L')]).toEqual([11.25, 13.125, 15])
   })
 
   for (const step of ['S', 'M', 'L'] as const) {
     describe(`font step ${step}`, () => {
       it.each(STEPS)('at $threshold the labels fit and the ruler is $finer; just below it is one step coarser, $coarser', (row) => {
         const settings = settingsAt(step, row.timed)
-        const border = thresholdOf(row.threshold) * ((rulerFontOf(step) * S_236) / S_8)
-        expect(rulerTierOf(border, settings)).toBe(row.finer)
+        const border = thresholdOf(row.threshold) * (rulerFontOf(step) / S_8)
+        expect(rulerTierOf(border * ON_THE_BORDER, settings)).toBe(row.finer)
         expect(rulerTierOf(border * JUST_BELOW, settings)).toBe(row.coarser)
       })
     })

@@ -1,4 +1,4 @@
-// File: cr-409-the-display-scale-counts-the-new-look-as-100.test: CR-409: the display scale steps run 50 .. 200 around a default of 100, drawn at S-234 / 100 x S-236.
+// File: cr-409-the-display-scale-counts-the-new-look-as-100.test: CR-409: the display scale steps run 50 .. 200 around a default of 100, drawn at S-234 / 100.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
@@ -19,22 +19,22 @@ import {
 import { layoutFromSchedule } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import { frameLoop, type FrameEnvironment } from '../../src/framework/single-html-shell/frame-loop'
 import { bare, specTable, unbroken } from '../contract/spec-table'
-import { DEFAULT_DISPLAY_SCALE, DISPLAY_SCALE_STEPS, S_236, displayRatioAt } from '../fixtures/display-scale'
+import { DEFAULT_DISPLAY_SCALE, DISPLAY_SCALE_STEPS, displayRatioAt } from '../fixtures/display-scale'
 
 const REQUIREMENTS = unbroken(
   readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'),
 )
 
 const FR_039_THE_RATIO =
-  '`GRS` は、描く比を、`_assets/tbl-settings.md` の 表 T-202 の `S-234` を 100 で割り、同書の 表 T-206 の `S-236` を掛けた値とすること。'
+  '`GRS` は、描く比を、`_assets/tbl-settings.md` の 表 T-202 の `S-234`（表示の倍率の比）の値とすること。'
 const FR_039_OPEN_AT_THE_STORED_STEP = '文書を開いたとき、`GRS` は、既定の 100 に置き換えずに、文書が保存している `S-234` の値で描くこと。'
 const FR_039_NO_ROUNDING_TO_A_STEP = '`GRS` は、`S-234` の型の欄の段に無い値を、近い段へ読み替えないこと'
 const FR_077_FIVE_EIGHTHS_OF_THE_SHIPPED_BUILD =
-  '既定の倍率で字を 2026-09-16 の出荷ビルドの 5/8 まで縮めることを利用者が定めた（既定の 100 の描く比は `_assets/tbl-settings.md` の 表 T-206 の `S-236` の 0.625）'
+  '既定の倍率で字を 2026-09-16 の出荷ビルドの 5/8 まで縮めることを利用者が定めた（`_assets/tbl-settings.md` の 表 T-201 の `S-8` は、和文の可読の下限として置いた 12px の 5/8 の 7.5px である）'
 
 describe('CR-409 -- the manuscript these cases are driven by', () => {
   it.each([
-    ['FR-039 (MUST) -- the drawn ratio is S-234 / 100 x S-236, 0.625 at the default (CR-417)', FR_039_THE_RATIO],
+    ['FR-039 (MUST) -- the drawn ratio is S-234 itself, 1 at the default (JDG-3277)', FR_039_THE_RATIO],
     ['FR-039 (MUST) -- a document opens at the step it stored', FR_039_OPEN_AT_THE_STORED_STEP],
     ['FR-039 (MUST NOT) -- a value off the steps is not read as a near step', FR_039_NO_ROUNDING_TO_A_STEP],
     ['FR-077 -- the default is five eighths of the shipped build (CR-417)', FR_077_FIVE_EIGHTHS_OF_THE_SHIPPED_BUILD],
@@ -53,8 +53,9 @@ describe('S-234 -- the steps and the default of table T-202', () => {
     expect(SETTINGS_DEFAULTS['displayScaleRatio']).toBe(DEFAULT_DISPLAY_SCALE)
   })
 
-  it('holds S-236 at exactly 0.625, the 5/8 of CR-417 with no rounding', () => {
-    expect(S_236).toBe(5 / 8)
+  it('holds the legible floor S-8 at exactly 5/8 of 12px, the ratio of CR-417 with no rounding', () => {
+    const s8 = Number(bare(specTable('T-201').rows.find((one) => one.id === 'S-8')?.by['既定値'] ?? '').replace(/[^\d.]/g, ''))
+    expect(s8).toBe(12 * (5 / 8))
   })
 
   it('carries the same ten steps as the enum of the GRS JSON schema', () => {
@@ -77,9 +78,9 @@ const ENV: FrameEnvironment = { width: 1200, height: 700, appHeaderHeight: 56, s
 describe('FR-039 (MUST) -- the drawn ratio', () => {
   // Spec: IMPS-1223
   it.each([
-    [DEFAULT_DISPLAY_SCALE, 0.625],
-    [2, 1.25],
-    [0.5, 0.3125],
+    [DEFAULT_DISPLAY_SCALE, 1],
+    [2, 2],
+    [0.5, 0.5],
   ])('answers %s -> %s', (scale, ratio) => {
     expect(displayRatioAt(scale), 'the manuscript alone').toBeCloseTo(ratio, 12)
     const settings = { ...(TEMPLATE.documentSettings as object), displayScaleRatio: scale } as unknown as DocumentSettings
@@ -106,7 +107,7 @@ describe('FR-039 (MUST) -- the drawn ratio', () => {
 
 describe('FR-039 (MUST) -- a document opens at the step it stored', () => {
   // Spec: IMPS-1202, IMPS-1228
-  it.each([1.5, DEFAULT_DISPLAY_SCALE])('reads a stored %s as that step and draws it at S-234 x S-236', (stored) => {
+  it.each([1.5, DEFAULT_DISPLAY_SCALE])('reads a stored %s as that step and draws it at S-234', (stored) => {
     const read = documentFromJson(textWith({ displayScaleRatio: stored }))
     if (!read.ok) throw new Error(`${FR_039_OPEN_AT_THE_STORED_STEP} -- refused: ${JSON.stringify(read.faults)}`)
     expect(read.document.documentSettings?.displayScaleRatio, FR_039_OPEN_AT_THE_STORED_STEP).toBe(stored)

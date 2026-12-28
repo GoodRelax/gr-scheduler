@@ -6,8 +6,8 @@ import { applied, middle, opened } from './manual-scenarios-stage'
 import { drag, figureBox, openByDrop, readDocument, settle, VIEWPORT } from '../use-case/uc-harness'
 import { groupIdFor, scenarioDocument, settingDefault } from '../use-case/uc-scenario-document'
 
-// Spec: S-49, S-236
-const FLOOR_PX = Number(settingDefault('T-201', 'S-49')) * 0.625
+// Spec: S-49
+const FLOOR_PX = Number(settingDefault('T-201', 'S-49'))
 
 // Why: no actual bar and no dummy, so a press on the plan reaches the plan itself.
 const SHAPES = scenarioDocument({

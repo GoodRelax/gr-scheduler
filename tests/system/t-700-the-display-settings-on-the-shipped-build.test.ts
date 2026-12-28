@@ -3,7 +3,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
 import { bare, specTable } from '../contract/spec-table'
-import { S_236 } from '../fixtures/display-scale'
+import { displayRatioAt } from '../fixtures/display-scale'
 import { VIEWPORT, dayAxis, elementBox, figureBox, openByDrop, press, readDocument, settle } from '../use-case/uc-harness'
 import { applied, documentWithTask, opened } from './manual-scenarios-stage'
 import { taskGroupsDocument } from './w3-t1-stage'
@@ -32,7 +32,7 @@ const STEP_PX: Readonly<Record<string, number>> = {
 // Spec: S-3
 const RULER_TIMES = Number(/×\s*([\d.]+)/.exec(cellOf('T-201', 'S-3', '既定値'))?.[1] ?? '')
 
-const drawnRatio = (displayScale: number): number => displayScale * S_236
+const drawnRatio = (displayScale: number): number => displayRatioAt(displayScale)
 
 /** @purity non-pure */
 async function rulerFontPx(page: Page): Promise<number> {

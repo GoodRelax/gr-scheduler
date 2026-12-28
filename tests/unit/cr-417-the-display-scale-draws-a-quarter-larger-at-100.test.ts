@@ -1,4 +1,4 @@
-// File: cr-417-the-display-scale-draws-a-quarter-larger-at-100.test: CR-417: the display scale draws at S-236 = 0.625 per 100, while the App Header and the Command Palette keep their S-235 size.
+// File: cr-417-the-display-scale-draws-a-quarter-larger-at-100.test: CR-417: the display scale draws the T-201 sizes, which carry the 5/8, times S-234, while the App Header and the Command Palette keep their S-235 size.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
@@ -34,7 +34,7 @@ import {
   wiringOf,
   type FakeElement,
 } from '../fixtures/fake-browser'
-import { DEFAULT_DISPLAY_SCALE, DISPLAY_SCALE_STEPS, S_235, S_236 } from '../fixtures/display-scale'
+import { DEFAULT_DISPLAY_SCALE, DISPLAY_SCALE_STEPS, S_235 } from '../fixtures/display-scale'
 
 // Spec: S-75
 const DAY_WIDTH_AT_ZOOM_ONE = SETTINGS_DEFAULTS['dayWidthPx'] as number
@@ -42,9 +42,9 @@ const DAY_WIDTH_AT_ZOOM_ONE = SETTINGS_DEFAULTS['dayWidthPx'] as number
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 const FR_039_THE_DRAWN_RATIO =
-  '`GRS` は、描く比を、`_assets/tbl-settings.md` の 表 T-202 の `S-234` を 100 で割り、同書の 表 T-206 の `S-236` を掛けた値とすること。'
+  '`GRS` は、描く比を、`_assets/tbl-settings.md` の 表 T-202 の `S-234`（表示の倍率の比）の値とすること。'
 const FR_039_HEADER_AND_PALETTE_KEEP_THEIR_SIZE =
-  '⚠️ `App Header` と `Command Palette` の大きさは描く比を読まないので、`S-236` を変えても動かない'
+  '⚠️ `App Header` と `Command Palette` の大きさは描く比を読まないので、表示の倍率を変えても動かない'
 const FR_077_THE_FLOOR =
   '`GRS` は、可読の下限を、`_assets/tbl-settings.md` の 表 T-201 の `S-8` に、`FR-039` の表示の倍率の描く比を掛けた値とすること'
 
@@ -67,15 +67,14 @@ const ENTRANCE_OUTER_WIDTH = (S_138 + S_141 * 2 + S_237 * 2) * S_235
 
 describe('CR-417 -- the manuscript these cases are driven by', () => {
   it.each([
-    ['FR-039 (MUST) -- the drawn ratio, 0.625 at 100 and 1.25 at 200', FR_039_THE_DRAWN_RATIO],
+    ['FR-039 (MUST) -- the drawn ratio, 1 at 100 and 2 at 200', FR_039_THE_DRAWN_RATIO],
     ['FR-039 -- the header and the palette do not read the ratio', FR_039_HEADER_AND_PALETTE_KEEP_THEIR_SIZE],
     ['FR-077 (MUST) -- the legible floor is S-8 x the drawn ratio', FR_077_THE_FLOOR],
   ])('still says it, word for word: %s', (_name, clause) => {
     expect(REQUIREMENTS).toContain(clause)
   })
 
-  it('holds S-236 at 0.625 and keeps S-235 at 0.6667', () => {
-    expect(S_236).toBe(0.625)
+  it('keeps S-235 at 0.6667', () => {
     expect(S_235).toBe(0.6667)
   })
 
@@ -131,38 +130,95 @@ const ONE_TASK: ScheduleData = {
   taskGroups: [{ id: 'g1', siblingIndex: 0 }],
 }
 
+// Why: the left number is the value the row held before JDG-3277 folded the 5/8 into it; the drawn size must not move.
+const BEFORE_THE_FOLD: readonly (readonly [string, number])[] = [
+  ['S-1', 6],
+  ['S-135', 2],
+  ['S-136', 2],
+  ['S-179', 3],
+  ['S-4', 28],
+  ['S-6', 16],
+  ['S-8', 12],
+  ['S-10', 2],
+  ['S-18', 2.4],
+  ['S-19', 6.4],
+  ['S-298', 4.8],
+  ['S-299', 9.6],
+  ['S-22', 22.4],
+  ['S-24', 1.3],
+  ['S-28', 3],
+  ['S-29', 2],
+  ['S-309', 1.92],
+  ['S-31', 9.6],
+  ['S-32', 9.6],
+  ['S-301', 9.6],
+  ['S-302', 14.4],
+  ['S-584', 8],
+  ['S-36', 19.5],
+  ['S-37', 16],
+  ['S-304', 2.8],
+  ['S-305', 5.6],
+  ['S-306', 5.6],
+  ['S-307', 6.4],
+  ['S-49', 6.4],
+  ['S-50', 2],
+  ['S-51', 6],
+  ['S-181', 3],
+  ['S-196', 2],
+  ['S-360', 9.6],
+  ['S-361', 19.2],
+  ['S-362', 3.2],
+  ['S-83', 0.602857142857143],
+  ['S-84', 2.411428571428572],
+  ['S-85', 17.5],
+  ['S-577', 288],
+  ['S-578', 576],
+  ['S-579', 60],
+  ['S-121', 12],
+  ['S-122', 14],
+  ['S-123', 16],
+]
+const MANUSCRIPT_ROWS = (
+  JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'settings.json'), 'utf8')) as {
+    blocks: { rows?: { id: string; default?: { num?: string }; value?: { num?: string } }[] }[]
+  }
+).blocks.flatMap((block) => block.rows ?? [])
+
+describe('JDG-3277 -- the 5/8 of CR-417 is folded into the sizes', () => {
+  it.each(BEFORE_THE_FOLD)('%s holds %d x 5/8, unrounded', (id, before) => {
+    const row = MANUSCRIPT_ROWS.find((one) => one.id === id)
+    expect(Number(row?.default?.num ?? row?.value?.num), id).toBeCloseTo((before * 5) / 8, 12)
+  })
+})
+
 describe(`FR-039 (MUST) -- ${FR_039_THE_DRAWN_RATIO}`, () => {
   it.each([
-    [100, 0.625],
-    [200, 1.25],
-    [50, 0.3125],
+    [100, 1],
+    [200, 2],
+    [50, 0.5],
   ])('answers display scale %s with the drawn ratio %s', (scale, ratio) => {
-    expect((scale / 100) * S_236, 'the manuscript alone').toBeCloseTo(ratio, 12)
     expect(displayRatioOf(settingsOf({ displayScaleRatio: scale / 100 })), FR_039_THE_DRAWN_RATIO).toBeCloseTo(ratio, 12)
   })
 
   // Spec: IMPS-1226, IMPS-700
-  it.each(DISPLAY_SCALE_STEPS)('draws one day at S-1 x zoomX x (step / 100 x S-236), at step %s', (scale) => {
+  it.each(DISPLAY_SCALE_STEPS)('draws one day at S-1 x zoomX x step, at step %s', (scale) => {
     const settings = settingsOf({ displayScaleRatio: scale, dayWidthPx: DAY_WIDTH_AT_ZOOM_ONE })
     const layout = layoutFromSchedule(ONE_TASK, settings, regionsFromScreen(ENV, settings, 0))
     const one = xFromDay(layout, dayOf('2026-01-06')!) - xFromDay(layout, dayOf('2026-01-05')!)
-    expect(one, FR_039_THE_DRAWN_RATIO).toBeCloseTo(S_1 * (scale * S_236), 6)
+    expect(one, FR_039_THE_DRAWN_RATIO).toBeCloseTo(S_1 * scale, 6)
   })
 })
 
 describe(`FR-077 (MUST) -- ${FR_077_THE_FLOOR}`, () => {
   // Spec: IMPS-1899, IMPS-800, IMPS-802
-  it('lets a name fall to S-8 x 0.625 = 7.5px at the default step, and no further', () => {
-    expect(S_8 * displayRatioOf(settingsOf()), FR_077_THE_FLOOR).toBeCloseTo(
-      S_8 * S_236,
-      9,
-    )
+  it('lets a name fall to S-8 = 7.5px at the default step, and no further', () => {
+    expect(S_8 * displayRatioOf(settingsOf()), FR_077_THE_FLOOR).toBeCloseTo(7.5, 9)
     // Why: S-7 is a constant since CR-572, so no document squeezes the name onto the floor; the drawn view is squeezed here.
     const drawn = drawnSettingsOf(settingsOf({ verticalZoom: { ratio: VERTICAL_ZOOM_FLOOR } }))
-    expect(labelFontSize('rectangle', { ...drawn, actualMinPx: 0, basePlanHeightPx: 0 }), FR_077_THE_FLOOR).toBeCloseTo(S_8 * S_236, 6)
+    expect(labelFontSize('rectangle', { ...drawn, actualMinPx: 0, basePlanHeightPx: 0 }), FR_077_THE_FLOOR).toBeCloseTo(S_8, 6)
     const settings = settingsOf({ verticalZoom: { ratio: VERTICAL_ZOOM_FLOOR } })
     const layout = layoutFromSchedule(ONE_TASK, settings, regionsFromScreen(ENV, settings, 0))
-    expect(taskPlacement(layout, 1)!.labelFontSize, FR_077_THE_FLOOR).toBeGreaterThanOrEqual(S_8 * S_236)
+    expect(taskPlacement(layout, 1)!.labelFontSize, FR_077_THE_FLOOR).toBeGreaterThanOrEqual(S_8)
   })
 })
 
@@ -171,7 +227,7 @@ describe('FR-039 -- a document saved at display scale 100 opens at the new ratio
     readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
   ) as Record<string, any>
 
-  it('reads displayScale 100 back as 100 and draws it at 0.625', () => {
+  it('reads displayScale 100 back as 100 and draws it at 1', () => {
     const text = JSON.stringify({
       ...template,
       documentSettings: { ...template.documentSettings, displayScaleRatio: 1 },
@@ -180,7 +236,7 @@ describe('FR-039 -- a document saved at display scale 100 opens at the new ratio
     expect(read.ok, JSON.stringify(read.ok ? '' : read.faults)).toBe(true)
     if (!read.ok) return
     expect(read.document.documentSettings?.displayScaleRatio, 'the stored value is not rewritten').toBe(1)
-    expect(displayRatioOf(read.document.documentSettings ?? {}), FR_039_THE_DRAWN_RATIO).toBeCloseTo(0.625, 12)
+    expect(displayRatioOf(read.document.documentSettings ?? {}), FR_039_THE_DRAWN_RATIO).toBeCloseTo(1, 12)
   })
 })
 

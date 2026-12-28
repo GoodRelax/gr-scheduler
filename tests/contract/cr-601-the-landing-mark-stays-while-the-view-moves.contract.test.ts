@@ -97,7 +97,7 @@ const T206 = (id: string): number => numberIn(cellOf('T-206', id, '既定'))
 const S_159_LIGHT = cellOf('T-236', 'S-159', '明るいテーマ').replace(/`/g, '').trim().toLowerCase()
 
 // Spec: FR-039, T-252
-const ratioAt = (displayScale: number): number => (T206('S-236') * displayScale) / 100
+const ratioAt = (displayScale: number): number => displayScale / 100
 // Spec: SL-8, EL-16, S-447
 const EMPHASIZED_WIDTH = (displayScale: number): number => T201('S-18') * ratioAt(displayScale) + T206('S-447')
 
