@@ -47,7 +47,7 @@ const PARAMS_OF: Readonly<Record<string, Record<string, unknown>>> = {
   readDelayDiagnosis: { parts: ['findings'], limit: 2 },
   applyCommands: { request: { expectedStamp: A_STAMP, commands: [{ type: 'editProject', set: { title: 'x' } }] } },
   importDocument: { source: { text: '{}' } },
-  // Spec: AM-38 (CR-947)
+  // Spec: AM-38
   reopenFile: { canDiscardUnsavedEdits: true, expectedStamp: A_STAMP },
   applyFixProposals: { expectedStamp: A_STAMP, fixProposalKeys: ['FA-11:1'] },
   undoEdit: { expectedStamp: A_STAMP },

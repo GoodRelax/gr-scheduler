@@ -106,8 +106,6 @@ export interface FileFlowValuesStateCarried {
 export interface FileFlowValuesEventCarried {
   readonly openRoute: Exclude<FileFlowOpenRoute, 'handed' | 'agentReopen'>
   readonly isHandedDocument: boolean
-  // Spec: OP-22, AM-38
-  // Why: read on the agentReopen road only; every other road carries false.
   readonly isReplacePermitted: boolean
   readonly writeForm: FileFlowWriteForm
   readonly openChoice: FileFlowOpenChoice
@@ -770,15 +768,12 @@ function askedQuestionOf(
   }
 }
 
-// Spec: T-290, OP-22, AM-38
-// Why: a road an event opens: a person's open names its own, an Agent API hand-over is handed, an Agent API reopen is agentReopen.
 /** @purity pure */
 function openRouteAskedBy(event: Extract<FileFlowValuesEvent, { readonly type: 'documentOpenAsked' | 'agentDocumentHanded' | 'agentReopenAsked' | 'documentFileWriteAsked' }>): FileFlowOpenRoute {
   if (event.type === 'documentOpenAsked') return event.openRoute
   return event.type === 'agentReopenAsked' ? 'agentReopen' : 'handed'
 }
 
-// Spec: OP-22, RD-4
 // Why: the agentReopen road replaces as the reopen and the drop do, though the table keeps it apart from isReplaceWithoutChooser.
 /** @purity pure */
 function isReplacedWithoutChooser(values: FileFlowValues): boolean {

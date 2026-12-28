@@ -558,7 +558,6 @@ function agentApiSeamsOf(parts: FrameLoopParts, snapshotSource: AgentApiSeams['s
     rasterizer: parts.rasterizer,
     appShell: parts.appShell,
     takeInDocument: (incoming, reading, onAsked) => takeInHandedDocument(parts, documentFileFlow, incoming, reading, onAsked),
-    // Spec: AM-38, OP-22
     reopenOpenedFile: (permission) => reopenOpenedFileForAgent({ hands: parts, flow: documentFileFlow, readSavedDocument: parts.readSavedDocument }, permission),
     changeWatchers,
     shownTasks: landingAgentHolder(parts.shownTasks.agentHolder(), parts.owedJump.owe, frameValues.read),

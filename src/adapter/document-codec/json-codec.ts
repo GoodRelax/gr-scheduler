@@ -72,8 +72,6 @@ export type JsonDecoding =
       readonly faults: readonly JsonFault[]
       // Why: present only when every fault is a broken spot of a same-version document (FR-382).
       readonly repair?: BrokenSpotsRepair
-      // Spec: OP-22
-      // Why: the text is no JSON at all (empty or written partway), apart from a JSON that breaks the schema.
       readonly isNotJson?: true
     }
 

@@ -54,7 +54,7 @@ const EXPECTED_TYPES = [
   ['AV-11', 'WatchOutcome'],
   ['AV-14', 'ChangeNotice'],
   ['AV-15', 'ImportOutcome'],
-  // Spec: AV-44 (CR-947) -- printed beside AV-15, the import outcome it mirrors
+  // Spec: AV-44
   ['AV-44', 'ReopenOutcome'],
   ['AV-16', 'SearchWindowPage'],
   ['AV-17', 'TableColumn'],

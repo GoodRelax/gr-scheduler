@@ -491,7 +491,7 @@ const SAMPLES: Readonly<Record<string, Readonly<Record<string, Sample>>>> = {
       event: { type: 'agentDocumentHanded' },
       lands: ['readingDocumentFile'],
     },
-    // Spec: OP-22 (CR-947)
+    // Spec: OP-22
     'agentReopenAsked @ idle #0': {
       region: 'fileFlow',
       field: 'currentFileOperationState',
@@ -530,7 +530,7 @@ const SAMPLES: Readonly<Record<string, Readonly<Record<string, Sample>>>> = {
       event: { type: 'documentFileRead', question: QN_5, incomingFile: { fileName: 'next.json', byteLength: 120, documentTitle: null } },
       lands: ['importingDocument'],
     },
-    // Spec: OP-22 (CR-947) -- the agentReopen road replaces when the second check permits, and else goes back to idle
+    // Spec: OP-22
     'documentFileRead @ readingDocumentFile #3': {
       region: 'fileFlow',
       field: 'currentFileOperationState',
@@ -597,7 +597,7 @@ const SAMPLES: Readonly<Record<string, Readonly<Record<string, Sample>>>> = {
       event: { type: 'documentFileRead', question: QN_5, incomingFile: { fileName: 'next.json', byteLength: 120, documentTitle: null } },
       lands: ['importingDocument'],
     },
-    // Spec: OP-22 (CR-947)
+    // Spec: OP-22
     'documentFileRead @ readingDocumentFile #3': {
       region: 'fileFlow',
       field: 'currentFileOperationState',

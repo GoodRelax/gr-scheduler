@@ -87,7 +87,6 @@ export const OPENED_FILE_KNOWN = {
 
 const DIAGNOSTIC_FIX_BACKUP_SAVED: SessionEvent = { type: 'diagnosticFixBackupSaved' }
 export const AGENT_DOCUMENT_HANDED: SessionEvent = { type: 'agentDocumentHanded' }
-// Spec: AM-38, OP-22
 export const AGENT_REOPEN_ASKED: SessionEvent = { type: 'agentReopenAsked' }
 export const DOCUMENT_OPEN_FAILED: SessionEvent = { type: 'documentOpenFailed' }
 export const DOCUMENT_FILE_WRITE_ENDED: SessionEvent = { type: 'documentFileWriteEnded' }

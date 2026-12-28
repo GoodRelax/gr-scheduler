@@ -35,8 +35,6 @@ export interface DecodedIntake {
 export interface RefusedIntake {
   readonly refusal: JsonRefusalReason | typeof NOT_OPENABLE_HTML_REASON | typeof NOT_MSPDI_SCHEMA_REASON | typeof UNUSABLE_MSPDI_VALUE_REASON
   readonly unusableValue?: UnusableMspdiValue
-  // Spec: OP-22
-  // Why: the text is no JSON or XML at all; the Agent API reopen tells it apart from a schema fault.
   readonly isNotParsed?: true
 }
 

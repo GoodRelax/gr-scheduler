@@ -873,7 +873,7 @@ export function asOpenedForTheCheck(incoming: Document): Document {
 }
 
 // Spec: OP-22
-// Why: the document of the last unsavedEditsExist refusal (⑥); its stamp is the one the refusal handed out.
+// Why: the document of the last unsavedEditsExist refusal (OP-22); its stamp is the one the refusal handed out.
 /** @purity non-pure */
 export function unsavedEditsRefusalHoldOf() {
   let refused: Document | null = null
@@ -920,7 +920,7 @@ function busyReasonOf(session: ReturnType<DocumentFileFlowHands['readSession']>)
 }
 
 // Spec: OP-22, OP-23, FR-100, IMPS-979
-// Why: asked before the read and again just before the replace (⑦), for the person may start editing while the file is read.
+// Why: asked before the read and again just before the replace (OP-22), for the person may start editing while the file is read.
 /** @purity non-pure */
 function refusalBeforeReplacing(road: ReopenRoad, permission: ReopenPermission): ReopenRefusal | null {
   const busy = busyReasonOf(road.hands.readSession())
@@ -944,7 +944,7 @@ const REOPEN_REASON_OF_INTAKE_REFUSAL: Readonly<Record<RefusedIntake['refusal'],
 }
 
 // Spec: OP-22, FR-382, MR-4
-// Why: no FR-382 question and no notification: the person answers broken spots on a Ctrl+R of their own (⑧).
+// Why: no FR-382 question and no notification: the person answers broken spots on a Ctrl+R of their own (OP-22).
 /** @purity pure */
 function refusalOfDecoding(decoded: DecodedIntake | RefusedIntake | UnreadableMspdi | BrokenIntake): ReopenRefusal | null {
   if ('unlistedFaultCount' in decoded || 'repaired' in decoded) return reopenRefused('openedFileUnreadable', NOT_WHOLE_MESSAGE)
@@ -1005,7 +1005,7 @@ function keepViewValues(hands: DocumentFileFlowHands, changed: ChangedViewValues
   if (commands.length > 0) hands.writeDocument(commands, frame)
 }
 
-// Why: a notification raised while reading waits for the replace; a refusal shows nothing on the screen (⑪).
+// Why: a notification raised while reading waits for the replace; a refusal shows nothing on the screen (OP-22).
 /** @purity non-pure */
 function heldBackNotificationsOf(outer: DocumentFileFlowHands) {
   const held: [NotificationReason, number | null][] = []
@@ -1019,7 +1019,7 @@ function heldBackNotificationsOf(outer: DocumentFileFlowHands) {
 }
 
 // Spec: OP-22, OP-23, RD-4, IMPS-2140, FR-076, T-233
-// Why: told as SK-21 tells a reopen (⑫); the view values are taken before the replace, from the document the person saw.
+// Why: told as SK-21 tells a reopen (OP-22); the view values are taken before the replace, from the document the person saw.
 /** @purity non-pure */
 function replacedByReading(road: ReopenRoad, store: FileStore, read: ReadForReopen): ReopenApplied {
   const { hands, flow } = road
@@ -1064,7 +1064,7 @@ async function reopenedFromFile(road: ReopenRoad, store: FileStore, permission: 
 }
 
 // Spec: AM-38, OP-22, OP-23, OP-13, OP-8, AG-9, T-290
-// Why: answers when the reopen ends, replaced or refused; it raises no question, and a refusal changes nothing on the page (⑪).
+// Why: answers when the reopen ends, replaced or refused; it raises no question, and a refusal changes nothing on the page (OP-22).
 /** @purity non-pure */
 export async function reopenOpenedFileForAgent(road: ReopenRoad, permission: ReopenPermission): Promise<ReopenApplied> {
   const { hands } = road

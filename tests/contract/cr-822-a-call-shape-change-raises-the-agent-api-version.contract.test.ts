@@ -89,9 +89,8 @@ const VERSION_FINGERPRINTS: readonly { readonly version: string; readonly finger
   // Why: CR-943 renames the two slope values of a task to elapsed minutes, a major change; they are command values,
   // not a listed call shape, so the print stays.
   { version: '4.0.0', fingerprint: '4f3b04f346c5adc7c988a47b823456389b00f50693638edde604c1b8e9a26308' },
-  // Why: CR-945 adds two commands, a minor change (10-versions.md section 1); commands are not a listed call shape.
-  // CR-947 adds reopenFile (AM-38) and ReopenOutcome (AV-44), a minor change; 4.1.0 is not released and CR-945, CR-946
-  // and CR-947 share the one raise (as 2.0.0 held CR-919's last shapes), so the pair holds the last call shapes.
+  // Why: CR-945 adds two commands and CR-947 adds AM-38 and AV-44, both minor; 4.1.0 is not released and the CRs
+  // share the one raise (as 2.0.0 held CR-919's last shapes), so the pair holds the last call shapes.
   { version: '4.1.0', fingerprint: '026ace57e73f9afbd482066cb7d364386992b0fd175351dcc26ffd839c4ea8dd' },
 ]
 

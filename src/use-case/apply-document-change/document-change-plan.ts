@@ -156,14 +156,12 @@ export function withViewValuesOf(document: Document, leaving: Document): Documen
   return { ...document, documentSettings: settings }
 }
 
-// Spec: IMPS-216, IMPS-979
 /** @purity pure */
 function keepingColumnsOutsideHistory(restored: HeldDocument, leaving: Document): HeldDocument {
   const document = withViewValuesOf(restored.document, leaving)
   return document === restored.document ? restored : { document, history: restored.history }
 }
 
-// Spec: OP-22, OP-23
 // Why: two documents that differ only in the values a write outside the history writes hold the same schedule; no unsaved edit lies between them.
 /** @purity pure */
 export function isSameApartFromViewValues(one: Document, other: Document): boolean {
@@ -171,15 +169,13 @@ export function isSameApartFromViewValues(one: Document, other: Document): boole
 }
 
 // Spec: OP-22
-// Why: a discard is taken only against the last unsavedEditsExist refusal: its stamp, and its schedule apart from the view values,
-// so an edit made after the person was asked is never discarded (SCN-223), and a scroll alone asks nothing again (SCN-222).
+// Why: a discard holds only against the last unsavedEditsExist refusal, so an edit made after the person was asked stays (SCN-223).
 /** @purity pure */
 export function isUnsavedEditsDiscardAgreed(held: Document, refused: Document | null, expectedStamp: DocumentStamp | null): boolean {
   if (refused === null || expectedStamp === null) return false
   return refusalOfStamp(expectedStamp, refused.documentStamp ?? TEMPLATE_STAMP) === null && isSameApartFromViewValues(held, refused)
 }
 
-// Why: a document no one wrote yet reads as the template's (ET-23), as the Agent API hands its stamp out.
 const TEMPLATE_STAMP: DocumentStamp = { lastEditedBy: { type: 'template' } }
 
 type VerticalZoom = NonNullable<DocumentSettings['verticalZoom']>
@@ -189,7 +185,6 @@ export interface ChangedViewValues {
   readonly verticalZoom: Partial<VerticalZoom>
 }
 
-// Spec: OP-23
 // Why: the view values the person or the Agent API moved since the unsaved edits went away; a value taken away is not kept.
 /** @purity pure */
 export function changedViewValuesOf(current: Document, saved: Document): ChangedViewValues {

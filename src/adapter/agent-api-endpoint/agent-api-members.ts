@@ -150,27 +150,23 @@ export type ImportApplied =
   | { readonly applied: false; readonly broke: true }
 
 // Spec: OP-22, AV-44, AV-4
-// Why: the reasons the page itself finds; the shape checks and the busy page are refused here before the page is asked.
 export type ReopenRefusalReason = Extract<
   RefusalReason,
   | 'noOpenedFile' | 'dragInProgress' | 'inPlaceEditInProgress' | 'questionInProgress' | 'importNotApplied' | 'unsavedEditsExist'
   | 'openedFileUnreadable' | 'documentInvalid' | 'schemaViolation' | 'grsJsonVersionTooNew' | 'grsJsonVersionTooOld'
 >
 
-// Spec: OP-22, AM-38
 export type ReopenApplied =
   | { readonly isReplaced: true; readonly openedFileName: string }
   | { readonly isReplaced: false; readonly reason: ReopenRefusalReason; readonly what: string; readonly refusals?: readonly ReopenFault[] }
 
 // Spec: OP-22, FR-023
-// Why: the import check names its row as a string; a row no command reason knows falls to documentInvalid (AV-4).
 export interface ReopenFault {
   readonly rule: string
   readonly at: string
   readonly what: string
 }
 
-// Spec: OP-22
 // Why: expectedStamp is null when canDiscardUnsavedEdits is false: nothing is discarded, so no stamp is compared.
 export interface ReopenPermission {
   readonly canDiscardUnsavedEdits: boolean
@@ -581,7 +577,6 @@ export interface AgentApiWiring {
   // Why: optional: absent, the holder is stepped through the same use case; the shell's steps also land the screen (FR-100).
   readonly historySteps?: HistoryStepper | undefined
   readonly askToOpenFile?: (() => void) | undefined
-  // Spec: AM-38, OP-22
   readonly reopenOpenedFile?: ((permission: ReopenPermission) => Promise<ReopenApplied>) | undefined
   readonly converterUrl?: string | undefined
   readonly pageFitWrites?: PageExpansions['pageFitWrites']
@@ -859,11 +854,9 @@ function askToOpenFileThrough(wiring: AgentApiWiring): ImportOutcome {
   return { isAccepted: true, pendingQuestion: OPEN_FILE_QUESTION, stamp: frozenCopy(stampOf(snapshot.documentAsWritten)) }
 }
 
-// Spec: OP-22, AV-44
 const REOPEN_BROKE_MESSAGE = 'GRS did not reopen the file: the reopen broke partway for an unexpected reason, and the reopen changed nothing'
 
-// Spec: OP-22
-// Why: canDiscardUnsavedEdits is a boolean or left out, and true needs the stamp of the refusal the person was asked about (⑥).
+// Why: canDiscardUnsavedEdits is a boolean or left out, and true needs the stamp of the refusal the person was asked about (OP-22).
 /** @purity pure */
 function malformedReopenWhat(canDiscardUnsavedEdits: unknown, expectedStamp: unknown): string | null {
   if (canDiscardUnsavedEdits !== undefined && canDiscardUnsavedEdits !== null && typeof canDiscardUnsavedEdits !== 'boolean') {
@@ -875,7 +868,6 @@ function malformedReopenWhat(canDiscardUnsavedEdits: unknown, expectedStamp: unk
     : 'reopenFile with canDiscardUnsavedEdits true takes expectedStamp, the stamp of the unsavedEditsExist refusal you asked the person about'
 }
 
-// Spec: AV-44, AV-3, AV-4
 /** @purity semi-pure-mutable */
 function reopenOutcomeOf(wiring: AgentApiWiring, applied: ReopenApplied, after: AgentSnapshot): ReopenOutcome {
   if (applied.isReplaced) return { isAccepted: true, stamp: frozenCopy(stampOf(after.documentAsWritten)), openedFileName: applied.openedFileName }

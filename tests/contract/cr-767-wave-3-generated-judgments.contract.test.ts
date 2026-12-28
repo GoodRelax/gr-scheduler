@@ -567,7 +567,7 @@ const GUARD_CASES: readonly GuardCase[] = [
       sc('drop route, edits unsaved', { ...reading('drop'), ...UNSAVED }, fileRead()),
       sc('drop route, nothing unsaved', { ...reading('drop'), ...SAVED }, fileRead()),
     ] })),
-  // Spec: OP-22 (CR-947) -- the Agent API reopen road, and the replacing the second check permits
+  // Spec: OP-22
   { region: 'fileFlow', guard: 'isAgentReopenRoute', machine: 'fileOperationStateMachine', state: 'readingDocumentFile', scenes: [
     sc('agentReopen route, replace permitted', { ...reading('agentReopen'), ...SAVED }, { ...fileRead(), isReplacePermitted: true }),
     sc('reopen route, nothing unsaved', { ...reading('reopen'), ...SAVED }, { ...fileRead(), isReplacePermitted: false }),
