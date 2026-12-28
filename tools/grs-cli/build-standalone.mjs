@@ -23,8 +23,8 @@ function standaloneEntryPlugin() {
     load(id) {
       if (id !== STANDALONE_ENTRY_ID) return undefined
       return [
-        `import { main, nodeIo } from ${JSON.stringify(ENTRY_PATH.replaceAll('\\', '/'))}`,
-        'process.exitCode = await main(process.argv.slice(2), nodeIo())',
+        `import { main, createNodeIo } from ${JSON.stringify(ENTRY_PATH.replaceAll('\\', '/'))}`,
+        'process.exitCode = await main(process.argv.slice(2), createNodeIo())',
       ].join('\n')
     },
   }

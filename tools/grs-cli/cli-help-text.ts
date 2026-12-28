@@ -11,7 +11,14 @@ const EXPORT_NAME_HELP =
   'Use a name relative to the current directory with no drive, leading slash, colon, device name, or ".." part. ' +
   'The export and backup names cannot point to the source file.'
 
-export const CLI_PUBLICATION_HELP = Object.freeze([EDIT_SAFETY_HELP, EXPORT_NAME_HELP])
+const READ_ONLY_HELP =
+  'Read-only commands need Node.js 20.19 or later on the 20.x line, or Node.js 22.12 or later. ' +
+  'Schedule reads use the named file. readDocumentDifferences also reads the supplied comparison input. ' +
+  'Version and schema commands read no schedule file. Validation can use the system clock. ' +
+  'The standalone bundle includes the schemas and needs no GRS page, Relay, or network access. ' +
+  'The source launcher also needs repository dependencies, including Rolldown, and a writable temporary directory.'
+
+export const CLI_PUBLICATION_HELP = Object.freeze([EDIT_HELP, EXPORT_NAME_HELP, READ_ONLY_HELP])
 
 export const CLI_TOOL_DESCRIPTIONS: Readonly<Record<string, string>> = Object.freeze({
   applyCommands: `Applies a batch and saves the schedule in place after a .bak copy.\n${EDIT_HELP}`,

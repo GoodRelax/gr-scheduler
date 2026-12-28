@@ -54,8 +54,9 @@ export interface DocumentDifferences {
 
 const DEPENDENCY_FIELD = 'predecessorLinks'
 const RESOURCE_NAMES_FIELD = 'resourceNames'
-// Why: the schedule data is listed part by part, the version has its own grsJsonVersion key in the answer, and the writer's build time is not a change a caller makes.
-const UNLISTED_DOCUMENT_PARTS: readonly string[] = Object.freeze(['scheduleData', 'grsJsonVersion', 'writerBuiltAt', '$schema'])
+const UNLISTED_DOCUMENT_PARTS: readonly string[] = Object.freeze([
+  'scheduleData', 'schedule', 'grsJsonVersion', 'schemaVersion', 'schemaVersionUtc', 'writerBuiltAt', 'buildVersionUtc', '$schema',
+])
 
 /** @purity pure */
 function isJsonRecord(value: unknown): value is JsonRecord {
@@ -161,14 +162,17 @@ function dependencyDifferencesOf(before: ReadonlyMap<number, JsonRecord>, after:
 /** @purity pure */
 export function changedPartsOf(before: unknown, after: unknown): readonly string[] {
   if (!isJsonRecord(before) || !isJsonRecord(after)) return []
-  const beforeSchedule = before['scheduleData']
+  const beforeSchedule = before['scheduleData'] ?? before['schedule']
   const afterSchedule = after['scheduleData']
   const scheduleParts = fieldChangesOf(
     isJsonRecord(beforeSchedule) ? beforeSchedule : {},
     isJsonRecord(afterSchedule) ? afterSchedule : {},
     'tasks',
   ).map(({ field }) => `scheduleData.${field}`)
-  const documentParts = fieldChangesOf(before, after, 'documentStamp')
+  const { changeLog, ...originalParts } = before
+  const beforeParts = changeLog === undefined || Object.hasOwn(originalParts, 'changeLogEntries')
+    ? originalParts : { ...originalParts, changeLogEntries: changeLog }
+  const documentParts = fieldChangesOf(beforeParts, after, 'documentStamp')
     .filter(({ field }) => !UNLISTED_DOCUMENT_PARTS.includes(field))
     .map(({ field }) => field)
   return [...documentParts, ...scheduleParts].sort()

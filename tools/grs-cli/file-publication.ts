@@ -1,6 +1,6 @@
 // File: file-publication: Publishes staged files and tracks backup recovery.
 
-import { renameSync, rmSync } from 'node:fs'
+import { lstatSync, renameSync, rmSync } from 'node:fs'
 import { isAbsolute, parse, relative } from 'node:path'
 
 import type { PublishedFileOutcome } from './cli-io'
@@ -97,9 +97,21 @@ function isPublicationSourceState(state: ExportPublicationState): state is Expor
 }
 
 /** @purity pure */
-function backupNameFromPath(directory: string, path: string): string {
+export function publicationFileNameOf(directory: string, path: string): string {
   const name = relative(directory, path)
   return isAbsolute(name) ? relative(parse(path).root, path) : name
+}
+
+export class PublicationRecoveryError extends Error {
+  /** @purity pure */
+  constructor(
+    primaryMessage: string,
+    readonly primaryError: unknown,
+    readonly recoveryMessage: string,
+    recoveryError: unknown,
+  ) {
+    super(`${primaryMessage}. ${recoveryMessage}`, { cause: recoveryError })
+  }
 }
 
 /** @purity pure */
@@ -111,12 +123,13 @@ function incompletePublicationErrorOf(
 ): Error {
   const backupPath = `${files.path}${BACKUP_SUFFIX}`
   const keptPath = `${files.stagedPath}${BACKUP_SUFFIX}`
-  const backupName = backupNameFromPath(files.directory, backupPath)
-  const keptName = backupNameFromPath(files.directory, keptPath)
-  const cause = fileErrorMessageOf(firstError, files.givenName, [files.path, files.stagedPath, keptPath, backupPath])
+  const backupName = publicationFileNameOf(files.directory, backupPath)
+  const keptName = publicationFileNameOf(files.directory, keptPath)
+  const primaryMessage = fileErrorMessageOf(firstError, files.givenName, [files.path, files.stagedPath, keptPath, backupPath])
   const retainedBackupNames = state === 'restoringDestinationWithPreviousBackup' ? `${backupName} and ${keptName}`
     : state === 'restoringDestination' ? backupName : keptName
-  return new Error(`${cause}. Backup recovery failed. Backup content remains at ${retainedBackupNames}.`, { cause: lastError })
+  const recoveryMessage = `Backup recovery failed. Backup content remains at ${retainedBackupNames}.`
+  return new PublicationRecoveryError(primaryMessage, firstError, recoveryMessage, lastError)
 }
 
 /** @purity pure */
@@ -131,7 +144,12 @@ function publicationEffectsOf(backupPath: string, keptPath: string, actions: Pub
     /** @purity non-pure */
     keepPreviousBackup: () => renameSync(backupPath, keptPath),
     /** @purity non-pure */
-    restorePreviousBackup: () => renameSync(keptPath, backupPath),
+    restorePreviousBackup() {
+      if (lstatSync(backupPath, { throwIfNoEntry: false }) !== undefined) {
+        throw new Error('backup name is occupied during recovery')
+      }
+      renameSync(keptPath, backupPath)
+    },
     /** @purity non-pure */
     discardPreviousBackup: () => rmSync(keptPath, { force: true }),
   }
@@ -167,7 +185,7 @@ export function publishStagedFile(
     currentExportPublicationState = next
   }
   if (currentExportPublicationState === 'publishedWithKeptBackup') {
-    return { kind: currentExportPublicationState, keptBackupName: backupNameFromPath(files.directory, keptPath) }
+    return { kind: currentExportPublicationState, keptBackupName: publicationFileNameOf(files.directory, keptPath) }
   }
   if (firstFailure !== undefined) throw firstFailure.error
   return { kind: 'published' }

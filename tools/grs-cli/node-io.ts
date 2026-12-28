@@ -5,22 +5,31 @@ import {
   accessSync, chmodSync, chownSync, closeSync, constants, fstatSync, fsyncSync, linkSync, lstatSync,
   openSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync, type BigIntStats,
 } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { cwd, stdin, stderr, stdout } from 'node:process'
 
 import {
-  isSameFileIdentity, isSameFileOwner, type CliIo, type ExportWriteOutcome, type FileIdentity,
-  type PublishedFileOutcome, type ScheduleFile, type ScheduleFileSnapshot, type ScheduleWriteOutcome,
+  FILE_CHANGED_MESSAGE, isSameFileIdentity, isSameFileOwner, type CliIo, type ExportWriteOutcome, type FileIdentity,
+  type KeptPublicationFiles, type PublishedFileOutcome, type ScheduleBackupKind, type ScheduleFile,
+  type ScheduleFileSnapshot, type ScheduleWriteOutcome,
 } from './cli-io'
-import { hasErrorCode, runNamedFileOperation } from './file-messages'
-import { BACKUP_SUFFIX, publishStagedFile, type PublicationFiles } from './file-publication'
+import { fileErrorMessageOf, hasErrorCode, runNamedFileOperation } from './file-messages'
+import {
+  BACKUP_SUFFIX, PublicationRecoveryError, publicationFileNameOf, publishStagedFile, type PublicationFiles,
+} from './file-publication'
 
 const TEMPORARY_FILE_MODE = 0o600
 const WRITE_MODE_BITS = 0o222
 const PERMISSION_MODE_BITS = 0o7777
+const VERSION_ONE_BACKUP_SUFFIX = '.v1.bak'
 const isPosix = process.platform !== 'win32'
 
-class ScheduleChangedError extends Error {}
+class ScheduleChangedError extends Error {
+  /** @purity pure */
+  constructor() {
+    super(FILE_CHANGED_MESSAGE)
+  }
+}
 
 interface ExportSource {
   readonly file: ScheduleFile
@@ -47,10 +56,24 @@ function scheduleMetadataOf(entry: BigIntStats): Omit<ScheduleFileSnapshot, 'byt
 }
 
 /** @purity pure */
-function isScheduleMetadataUnchanged(entry: BigIntStats | undefined, snapshot: ScheduleFileSnapshot): boolean {
+function isScheduleMetadataUnchanged(entry: BigIntStats | undefined, snapshot: ScheduleFileSnapshot): entry is BigIntStats {
   if (entry === undefined || !entry.isFile()) return false
   const { identity, mode, owner } = scheduleMetadataOf(entry)
   return isSameFileIdentity(snapshot.identity, identity) && snapshot.mode === mode && isSameFileOwner(snapshot.owner, owner)
+}
+
+/** @purity pure */
+function isSameFileEntry(before: BigIntStats | undefined, after: BigIntStats | undefined): boolean {
+  if (before === undefined || after === undefined) return before === after
+  return isSameFileIdentity(identityOf(before), identityOf(after))
+    && before.mode === after.mode && isSameFileOwner(before, after)
+    && before.size === after.size && before.mtimeNs === after.mtimeNs && before.ctimeNs === after.ctimeNs
+}
+
+/** @purity pure */
+function isExportPathInside(directory: string, path: string): boolean {
+  const fromDirectory = relative(directory, path)
+  return fromDirectory !== '' && fromDirectory !== '..' && !fromDirectory.startsWith(`..${sep}`) && !isAbsolute(fromDirectory)
 }
 
 /** @purity semi-pure-mutable */
@@ -61,6 +84,11 @@ function readFileEntry(path: string): BigIntStats | undefined {
     if (hasErrorCode(error, 'ENOTDIR')) return undefined
     throw error
   }
+}
+
+/** @purity semi-pure-mutable */
+function readDirectoryEntry(path: string): BigIntStats | undefined {
+  return lstatSync(path, { bigint: true, throwIfNoEntry: false })
 }
 
 /** @purity semi-pure-mutable */
@@ -92,9 +120,20 @@ function checkWritable(path: string, givenName: string, mode: number): void {
 }
 
 /** @purity semi-pure-mutable */
+function checkSchedulePaths(path: string, namedPath: string): void {
+  try {
+    if (realpathSync(namedPath) === path && realpathSync(path) === path) return
+  } catch (error) {
+    if (!hasErrorCode(error, 'ENOENT') && !hasErrorCode(error, 'ENOTDIR') && !hasErrorCode(error, 'ELOOP')) throw error
+  }
+  throw new ScheduleChangedError()
+}
+
+/** @purity semi-pure-mutable */
 function checkScheduleUnchanged(file: ScheduleFile, namedPath: string, hasPassedWritableCheck = false): void {
   const { path, givenName, snapshot } = file
-  if (!isScheduleMetadataUnchanged(readFileEntry(path), snapshot)
+  const entry = readFileEntry(path)
+  if (!isScheduleMetadataUnchanged(entry, snapshot)
     || !isSameFileIdentity(snapshot.identity, readFileIdentity(namedPath))) {
     throw new ScheduleChangedError()
   }
@@ -116,6 +155,10 @@ function checkScheduleUnchanged(file: ScheduleFile, namedPath: string, hasPassed
     }
     throw error
   }
+  checkSchedulePaths(path, namedPath)
+  if (!isSameFileEntry(entry, readFileEntry(namedPath)) || !isSameFileEntry(entry, readFileEntry(path))) {
+    throw new ScheduleChangedError()
+  }
 }
 
 /** @purity semi-pure-mutable */
@@ -124,8 +167,8 @@ function chooseTemporaryFilePath(path: string): string {
 }
 
 /** @purity semi-pure-mutable */
-function readBackupEntry(path: string, givenName: string): ReturnType<typeof lstatSync> | undefined {
-  const backup = lstatSync(`${path}${BACKUP_SUFFIX}`, { throwIfNoEntry: false })
+function readBackupEntry(path: string, givenName: string): BigIntStats | undefined {
+  const backup = readDirectoryEntry(`${path}${BACKUP_SUFFIX}`)
   if (backup?.isDirectory()) throw new Error(`${givenName}${BACKUP_SUFFIX}: is a directory`)
   return backup
 }
@@ -143,7 +186,46 @@ function checkExportSource(path: string, source: ExportSource): 'sourceChanged' 
 // Section: File publication
 
 /** @purity non-pure */
-function stageAndPublishFile<T>(path: string, content: string | Buffer, publish: () => T, prepare?: () => void): T {
+function removeOwnedFile(path: string, identity: FileIdentity): void {
+  const entry = readDirectoryEntry(path)
+  if (entry !== undefined && isSameFileIdentity(identity, identityOf(entry))) rmSync(path, { force: true })
+}
+
+/** @purity non-pure */
+function runFilePublication<T extends object>(
+  files: PublicationFiles,
+  resolvedPaths: readonly string[],
+  publish: (keepFile: (path: string) => void) => T,
+): T & KeptPublicationFiles {
+  const { givenName, directory } = files
+  const keptFileNames: string[] = []
+  /** @purity non-pure */
+  const keepFile = (path: string): void => {
+    keptFileNames.push(publicationFileNameOf(directory, path))
+  }
+  return runNamedFileOperation(givenName, resolvedPaths,
+    /** @purity non-pure */
+    () => {
+      try {
+        const outcome = publish(keepFile)
+        return keptFileNames.length === 0 ? outcome : { ...outcome, keptFileNames }
+      } catch (error) {
+        if (keptFileNames.length === 0) throw error
+        const message = fileErrorMessageOf(error, givenName, resolvedPaths)
+        throw new Error(`${message}. Cleanup failed. Files remain at ${keptFileNames.join(', ')}.`, { cause: error })
+      }
+    },
+  )
+}
+
+/** @purity non-pure */
+function stageAndPublishFile<T>(
+  path: string,
+  content: string | Buffer,
+  publish: () => T,
+  keepFile: (path: string) => void,
+  prepare?: () => void,
+): T {
   const descriptor = openSync(path, 'wx', TEMPORARY_FILE_MODE)
   try {
     try {
@@ -155,7 +237,11 @@ function stageAndPublishFile<T>(path: string, content: string | Buffer, publish:
     }
     return publish()
   } finally {
-    rmSync(path, { force: true })
+    try {
+      rmSync(path, { force: true })
+    } catch {
+      keepFile(path)
+    }
   }
 }
 
@@ -178,42 +264,81 @@ function publishSchedule(
   file: ScheduleFile,
   namedPath: string,
   stagedBackupPath: string,
+  versionedBackupPath: string | undefined,
+  keepFile: (path: string) => void,
 ): PublishedFileOutcome {
   const { path, givenName, stagedPath } = files
-  const previousBackup = readBackupEntry(path, givenName)
+  const backupIdentity = identityOf(lstatSync(stagedBackupPath, { bigint: true }))
   checkScheduleUnchanged(file, namedPath, true)
+  const previousBackup = readBackupEntry(path, givenName)
+  let hasPublishedVersionedBackup = false
   return publishStagedFile(files, previousBackup === undefined ? 'backingUp' : 'keepingPreviousBackup', {
     /** @purity non-pure */
-    backUpDestination: (backupPath) => renameSync(stagedBackupPath, backupPath),
+    backUpDestination(backupPath) {
+      if (versionedBackupPath === undefined) renameSync(stagedBackupPath, backupPath)
+      else linkSync(stagedBackupPath, backupPath)
+    },
     /** @purity non-pure */
     publishDestination() {
+      if (versionedBackupPath !== undefined) {
+        try {
+          linkSync(stagedBackupPath, versionedBackupPath)
+          hasPublishedVersionedBackup = true
+        } catch (error) {
+          if (hasErrorCode(error, 'EEXIST')) throw new Error(`${givenName}${VERSION_ONE_BACKUP_SUFFIX} already exists`, { cause: error })
+          throw error
+        }
+      }
       checkScheduleUnchanged(file, namedPath, true)
       renameSync(stagedPath, path)
     },
     /** @purity non-pure */
-    restoreDestination: (backupPath) => rmSync(backupPath, { force: true }),
+    restoreDestination(backupPath) {
+      if (versionedBackupPath !== undefined && hasPublishedVersionedBackup) {
+        try {
+          removeOwnedFile(versionedBackupPath, backupIdentity)
+        } catch {
+          keepFile(versionedBackupPath)
+        }
+      }
+      removeOwnedFile(backupPath, backupIdentity)
+    },
   })
 }
 
 /** @purity non-pure */
-function writeFileIfUnchanged(file: ScheduleFile, directory: string, replacement: string): ScheduleWriteOutcome {
+function writeFileIfUnchanged(
+  file: ScheduleFile,
+  directory: string,
+  replacement: string,
+  backupKind: ScheduleBackupKind = 'ordinary',
+): ScheduleWriteOutcome {
   const { path, givenName, snapshot } = file
   const namedPath = resolve(directory, givenName)
   const stagedPath = chooseTemporaryFilePath(path)
   const stagedBackupPath = chooseTemporaryFilePath(path)
+  const versionedBackupPath = backupKind === 'withVersionOneCopy' ? `${path}${VERSION_ONE_BACKUP_SUFFIX}` : undefined
   const files = { path, givenName, stagedPath, directory }
   const resolvedPaths = [path, namedPath, `${path}${BACKUP_SUFFIX}`, stagedPath, stagedBackupPath, `${stagedPath}${BACKUP_SUFFIX}`]
-  return runNamedFileOperation(givenName, resolvedPaths,
+  if (versionedBackupPath !== undefined) resolvedPaths.push(versionedBackupPath)
+  return runFilePublication<ScheduleWriteOutcome>(files, resolvedPaths,
     /** @purity non-pure */
-    () => {
+    (keepFile) => {
       try {
         checkScheduleUnchanged(file, namedPath)
         return stageAndPublishFile(stagedPath, replacement,
-          () => stageAndPublishFile(stagedBackupPath, snapshot.bytes, () => publishSchedule(files, file, namedPath, stagedBackupPath)),
+          () => stageAndPublishFile(stagedBackupPath, snapshot.bytes,
+            () => publishSchedule(files, file, namedPath, stagedBackupPath, versionedBackupPath, keepFile),
+            keepFile,
+          ),
+          keepFile,
           () => keepScheduleMetadata(file, stagedPath),
         )
       } catch (error) {
         if (error instanceof ScheduleChangedError) return { kind: 'fileChanged' }
+        if (error instanceof PublicationRecoveryError && error.primaryError instanceof ScheduleChangedError) {
+          return { kind: 'fileChanged', recoveryMessage: error.recoveryMessage }
+        }
         throw error
       }
     },
@@ -223,7 +348,7 @@ function writeFileIfUnchanged(file: ScheduleFile, directory: string, replacement
 /** @purity non-pure */
 function publishExport(files: PublicationFiles, canOverwrite: boolean, source: ExportSource): ExportWriteOutcome {
   const { path, givenName, stagedPath } = files
-  const existing = lstatSync(path, { throwIfNoEntry: false })
+  const existing = readDirectoryEntry(path)
   if (existing?.isSymbolicLink()) return { kind: 'destinationSymlink' }
   const sourceProblem = checkExportSource(path, source)
   if (sourceProblem !== undefined) return { kind: sourceProblem }
@@ -231,15 +356,22 @@ function publishExport(files: PublicationFiles, canOverwrite: boolean, source: E
   const shouldBackUp = canOverwrite && existing !== undefined
   const backupPath = `${path}${BACKUP_SUFFIX}`
   const previousBackup = shouldBackUp ? readBackupEntry(path, givenName) : undefined
+  const writableBackup = previousBackup === undefined ? undefined : statSync(backupPath, { bigint: true })
   if (shouldBackUp) {
     if (existing.isDirectory()) throw new Error(`${givenName}: is a directory`)
-    checkWritable(path, givenName, statSync(path).mode)
-    if (previousBackup !== undefined) checkWritable(backupPath, `${givenName}${BACKUP_SUFFIX}`, statSync(backupPath).mode)
+    checkWritable(path, givenName, Number(existing.mode))
+    if (writableBackup !== undefined) checkWritable(backupPath, `${givenName}${BACKUP_SUFFIX}`, Number(writableBackup.mode))
   }
-  const initialState = !shouldBackUp ? 'unbacked' : previousBackup === undefined ? 'backingUp' : 'keepingPreviousBackup'
-  if (lstatSync(path, { throwIfNoEntry: false })?.isSymbolicLink()) return { kind: 'destinationSymlink' }
   const finalSourceProblem = checkExportSource(path, source)
   if (finalSourceProblem !== undefined) return { kind: finalSourceProblem }
+  const finalDestination = readDirectoryEntry(path)
+  if (finalDestination?.isSymbolicLink()) return { kind: 'destinationSymlink' }
+  if (shouldBackUp && (!isSameFileEntry(existing, finalDestination)
+    || !isSameFileEntry(previousBackup, readDirectoryEntry(backupPath))
+    || !isSameFileEntry(writableBackup, readFileEntry(backupPath)))) {
+    throw new Error(`${givenName}: export destination or backup changed during writable checks`)
+  }
+  const initialState = !shouldBackUp ? 'unbacked' : previousBackup === undefined ? 'backingUp' : 'keepingPreviousBackup'
   try {
     return publishStagedFile(files, initialState, {
       /** @purity non-pure */
@@ -260,17 +392,23 @@ function publishExport(files: PublicationFiles, canOverwrite: boolean, source: E
 
 /** @purity non-pure */
 function writeExport(directory: string, givenName: string, content: string, canOverwrite: boolean, source: ExportSource): ExportWriteOutcome {
-  const path = resolve(directory, givenName.replaceAll('\\', '/'))
+  const namedPath = resolve(directory, givenName)
+  const namedParent = dirname(namedPath)
+  const { realDirectory, realParent } = runNamedFileOperation(givenName, [directory, namedParent],
+    () => ({ realDirectory: realpathSync(directory), realParent: realpathSync(namedParent) }),
+  )
+  const path = join(realParent, basename(namedPath))
+  if (!isExportPathInside(realDirectory, path)) return { kind: 'destinationOutsideDirectory' }
   const stagedPath = chooseTemporaryFilePath(path)
-  const files = { path, givenName, stagedPath, directory }
+  const files = { path, givenName, stagedPath, directory: realDirectory }
   const resolvedPaths = [path, `${path}${BACKUP_SUFFIX}`, stagedPath, `${stagedPath}${BACKUP_SUFFIX}`, source.namedPath, source.file.path]
-  return runNamedFileOperation(givenName, resolvedPaths,
-    () => stageAndPublishFile(stagedPath, content, () => publishExport(files, canOverwrite, source)),
+  return runFilePublication(files, resolvedPaths,
+    (keepFile) => stageAndPublishFile(stagedPath, content, () => publishExport(files, canOverwrite, source), keepFile),
   )
 }
 
 /** @purity semi-pure-mutable */
-export function nodeIo(workingDirectory = cwd()): CliIo {
+export function createNodeIo(workingDirectory = cwd()): CliIo {
   const directory = resolve(workingDirectory)
   return {
     /** @purity semi-pure-mutable */
@@ -281,7 +419,7 @@ export function nodeIo(workingDirectory = cwd()): CliIo {
     /** @purity non-pure */
     readStdin: () => readFileSync(stdin.fd, 'utf8'),
     /** @purity non-pure */
-    writeFileIfUnchanged: (file, replacement) => writeFileIfUnchanged(file, directory, replacement),
+    writeFileIfUnchanged: (file, replacement, backupKind) => writeFileIfUnchanged(file, directory, replacement, backupKind),
     /** @purity non-pure */
     writeExport(fileName, content, canOverwrite, file) {
       const source = { file, namedPath: resolve(directory, file.givenName) }

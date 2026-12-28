@@ -17,14 +17,18 @@ const BUNDLE_FILE_ERROR_CAUSES = Object.freeze({
 
 /** @purity pure */
 export function launcherFailureMessageOf(error) {
-  if (!(error instanceof Error)) return String(error)
-  if ('syscall' in error || 'path' in error || 'dest' in error) {
-    const cause = Object.hasOwn(BUNDLE_FILE_ERROR_CAUSES, error.code)
-      ? BUNDLE_FILE_ERROR_CAUSES[error.code]
-      : 'filesystem operation failed'
-    return `${BUNDLE_FILE_NAME}: ${cause}`
+  if (error instanceof Error) {
+    if ('syscall' in error || 'path' in error || 'dest' in error) {
+      const cause = Object.hasOwn(BUNDLE_FILE_ERROR_CAUSES, error.code)
+        ? BUNDLE_FILE_ERROR_CAUSES[error.code]
+        : 'filesystem operation failed'
+      return `${BUNDLE_FILE_NAME}: ${cause}`
+    }
+    if (error.code === 'ERR_MODULE_NOT_FOUND' || error.code === 'MODULE_NOT_FOUND') {
+      return `${BUNDLE_FILE_NAME}: CLI module unavailable. Install the repository dependencies or use the standalone bundle.`
+    }
   }
-  return error.message
+  return `${BUNDLE_FILE_NAME}: CLI bundle build or load failed`
 }
 
 // @purity non-pure
@@ -60,7 +64,7 @@ async function launchCli() {
     await reportFailure(launcherFailureMessageOf(error))
     return
   }
-  process.exitCode = await cli.main(process.argv.slice(2), cli.nodeIo())
+  process.exitCode = await cli.main(process.argv.slice(2), cli.createNodeIo())
 }
 
 if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {

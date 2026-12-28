@@ -39,7 +39,7 @@ import versionTableJson from '../grs-json-converter/grs-json-versions.json'
 // @ts-expect-error -- The JavaScript converter ships without a TypeScript declaration.
 import * as versionConverter from '../grs-json-converter/grs-json-versions.mjs'
 import { CLI_ARGUMENT_DESCRIPTIONS, CLI_OPTIONS_AND_EXIT_CODES, CLI_PUBLICATION_HELP, CLI_TOOL_DESCRIPTIONS } from './cli-help-text'
-import type { CliIo, ScheduleFile } from './cli-io'
+import { FILE_CHANGED_MESSAGE, type CliIo, type ScheduleFile } from './cli-io'
 import { changedPartsOf, documentDifferencesOf, type ComparedSchedule } from './document-differences'
 import { runNamedFileOperation } from './file-messages'
 import { TOOL_NAME, TOOL_TITLE } from './tool-identity'
@@ -197,7 +197,7 @@ const PERCENT_COMPLETE_HELP = `percentComplete: ${documentSchema.$defs.Task.prop
 const DECIMAL_NUMBER = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/
 const MAX_REPORTED_DECODING_FAULTS = 5
 const NEWER_FORMAT_REASON = 'RS-64'
-const FILE_CHANGED_MESSAGE = 'the file changed while editing'
+const VERSION_ONE_PREFIX = '1.'
 const YEAR_DIGITS = 4
 const CLOCK_PART_DIGITS = 2
 
@@ -603,7 +603,7 @@ function readScheduleFile(givenName: string, io: CliIo): OpenedSchedule {
 }
 
 /** @purity non-pure */
-function wiringOf(document: Document, writerName: string, times: SnapshotTimes): AgentApiWiring {
+function createAgentApiWiring(document: Document, writerName: string, times: SnapshotTimes): AgentApiWiring {
   const settingsLimits = settingsLimitsOf(null)
   const changeWatchers = emptyChangeWatchers()
   let held: ReturnType<AgentApiWiring['holder']['read']> = { document, history: emptyHistory() }
@@ -674,8 +674,8 @@ function printRelayRefusal(reason: string, message: string, member: string, io: 
 }
 
 /** @purity non-pure */
-function printKeptBackupWarning(keptBackupName: string, io: CliIo): void {
-  io.writeStderr(`warning: ${keptBackupName} was left in place`)
+function printKeptFileWarning(keptFileName: string, io: CliIo): void {
+  io.writeStderr(`warning: ${keptFileName} was left in place`)
 }
 
 // Spec: AG-12
@@ -696,7 +696,10 @@ async function saveExport(
   const answer = await callRelay(api, member)
   if (isRefused(answer)) return printAnswer(answer, io)
   const publication = io.writeExport(fileName, exportTextOf(answer), params['canOverwrite'] === true, source)
+  for (const keptFileName of publication.keptFileNames ?? []) printKeptFileWarning(keptFileName, io)
   switch (publication.kind) {
+    case 'destinationOutsideDirectory':
+      return printRelayRefusal('badFileName', `fileName ${fileName} leads out of the current directory`, member, io, fileName)
     case 'sourceAlias':
       return printRelayRefusal('badFileName', 'fileName must not name the file being read', member, io, fileName)
     case 'sourceChanged':
@@ -708,7 +711,7 @@ async function saveExport(
     case 'published':
     case 'publishedWithKeptBackup': {
       const exitCode = printAnswer({ isAccepted: true, fileName }, io)
-      if (publication.kind === 'publishedWithKeptBackup') printKeptBackupWarning(publication.keptBackupName, io)
+      if (publication.kind === 'publishedWithKeptBackup') printKeptFileWarning(publication.keptBackupName, io)
       return exitCode
     }
   }
@@ -743,8 +746,8 @@ function scheduleEditOf(schedule: OpenedSchedule, edited: Document, savedAt: str
   const saved = savedAt === null ? withoutBuild : documentStampedAt(withoutBuild, savedAt)
   const encoded = jsonFromDocument(saved, writtenVersions(GREATEST_KNOWN, null))
   const written = validatedEditTextOf(textInLayout(encoded, layoutOf(schedule.original)))
-  const before = jsonFromDocument({ ...schedule.document, grsJsonVersion: schedule.versionName })
-  return { saved, written, changedParts: changedPartsOf(JSON.parse(before), JSON.parse(encoded)) }
+  const before: unknown = JSON.parse(withoutBom(schedule.original))
+  return { saved, written, changedParts: changedPartsOf(before, JSON.parse(encoded)) }
 }
 
 /** @purity non-pure */
@@ -776,15 +779,18 @@ function saveScheduleEdit(
   io: CliIo,
 ): number {
   const { file } = schedule
-  const publication = edit.written === null ? undefined : io.writeFileIfUnchanged(file, edit.written)
+  const grsJsonVersion = versionChangeOf(schedule.versionName)
+  const backupKind = grsJsonVersion?.before.startsWith(VERSION_ONE_PREFIX) ? 'withVersionOneCopy' : 'ordinary'
+  const publication = edit.written === null ? undefined : io.writeFileIfUnchanged(file, edit.written, backupKind)
+  for (const keptFileName of publication?.keptFileNames ?? []) printKeptFileWarning(keptFileName, io)
   if (publication?.kind === 'fileChanged') {
     io.writeStderr(`refused: ${FILE_CHANGED_MESSAGE}`)
+    if (publication.recoveryMessage !== undefined) io.writeStderr(`warning: ${publication.recoveryMessage}`)
     return printRelayRefusal('fileChanged', FILE_CHANGED_MESSAGE, member, io)
   }
 
-  const grsJsonVersion = versionChangeOf(schedule.versionName)
   const upgradeLine = publication === undefined || grsJsonVersion === undefined ? undefined
-    : `The write saves ${file.givenName} as GRS JSON ${grsJsonVersion.after}; ` +
+    : `This write saves ${file.givenName} as GRS JSON ${grsJsonVersion.after}; ` +
       `a GRS that knows only GRS JSON ${grsJsonVersion.before} cannot open the file.`
   const keptBackupName = publication?.kind === 'publishedWithKeptBackup' ? publication.keptBackupName : undefined
   if (upgradeLine !== undefined) io.writeStderr(upgradeLine)
@@ -795,7 +801,7 @@ function saveScheduleEdit(
     ...(grsJsonVersion === undefined ? {} : { grsJsonVersion }),
   }, io)
   if (keptBackupName !== undefined) {
-    printKeptBackupWarning(keptBackupName, io)
+    printKeptFileWarning(keptBackupName, io)
   }
   return exitCode
 }
@@ -814,7 +820,7 @@ async function applyScheduleEdit(
   const editable = document.documentStamp === undefined ? { ...document, documentStamp: expectedStamp } : document
   // Consistency: One clock reading supplies both the edit time and the save time.
   const times = readSnapshotTimes(io.readCurrentTime())
-  const wiring = wiringOf(editable, writerName, times)
+  const wiring = createAgentApiWiring(editable, writerName, times)
   const answer = await callRelay(installAgentApi(wiring), member, isDryRun ? dryRunParamsOf(member, params, expectedStamp) : params)
   const isAccepted = isPlainRecord(answer) && answer['isAccepted'] === true
   const edit = isAccepted ? scheduleEditOf(schedule, wiring.holder.read().document, isDryRun ? null : times.readAt) : null
@@ -866,7 +872,7 @@ async function runInvocation(invocation: Invocation, io: CliIo): Promise<number>
   if (member === 'validateDocument' && filePath !== undefined) {
     const checked = readCheckedFile(filePath, io)
     if ('faults' in checked) return printUnreadFileChecks(checked, params, io)
-    const checkedApi = installAgentApi(wiringOf(checked.document, writerName, readSnapshotTimes(io.readCurrentTime())))
+    const checkedApi = installAgentApi(createAgentApiWiring(checked.document, writerName, readSnapshotTimes(io.readCurrentTime())))
     return printAnswer(await callRelay(checkedApi, member, params), io)
   }
   const schedule = filePath === undefined ? undefined : readScheduleFile(filePath, io)
@@ -876,7 +882,7 @@ async function runInvocation(invocation: Invocation, io: CliIo): Promise<number>
 
   const document = schedule?.document ?? emptyDocument
   const exportDocument = member === 'exportJson' ? withoutWriterBuiltAt(document) : document
-  const api = installAgentApi(wiringOf(exportDocument, writerName, readSnapshotTimes(io.readCurrentTime())))
+  const api = installAgentApi(createAgentApiWiring(exportDocument, writerName, readSnapshotTimes(io.readCurrentTime())))
   if (isExporting(member) && schedule !== undefined) return saveExport(member, api, params, schedule.file, io)
   return printAnswer(await callRelay(api, member, params), io)
 }

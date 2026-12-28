@@ -4,6 +4,8 @@ GRS CLI runs [GRS Relay tools](../../src/adapter/mcp-tool-translator/mcp-tool-de
 
     grs-cli <tool> [<grs-json-file>] [--<argument> <value>]... [--dryRun] [--writerName NAME]
 
+Read-only commands need Node.js 20.19 or later on the 20.x line, or Node.js 22.12 or later. Schedule reads use the named file, and `readDocumentDifferences` also reads the supplied comparison input. Version and schema commands read no schedule file. Validation can use the system clock for `actualDateAfterNow`. The standalone bundle includes the schemas and needs no GRS page, Relay, or network access. The source launcher also needs repository dependencies, including Rolldown, and a writable temporary directory.
+
 All tools require a positional `<grs-json-file>` except `newestKnownGrsJsonVersion`, `pageAgentApiVersion`, and `readSchema`. For a symbolic link, the CLI reads and edits the target and leaves the link in place. Opening an older file converts the schedule in memory and prints conversion notes on stderr. Newer formats and files refused by the codec exit with an error.
 
 A boolean argument without a value means `true`. Boolean arguments also accept explicit `true` and `false`. Array arguments accept comma-separated lists and JSON arrays. For `applyFixProposals`, pass an explicit `[]` to apply the recommended fixes. An empty or blank comma list is a usage error. Object arguments accept a path to a JSON file, `-` for stdin, or an inline JSON object. The CLI validates command-line usage before reading files or stdin. Most tools print JSON answers. `readSchema` prints the Relay schema text.
@@ -16,13 +18,13 @@ A boolean argument without a value means `true`. Boolean arguments also accept e
 
 `applyCommands` requires `expectedStamp` in the request object for a write. `applyFixProposals` requires `--expectedStamp` for a write. Use the stamp returned by `readStamp` or by a dry run. A dry run fills a missing stamp from the file and returns the original stamp as `expectedStamp`, even when the caller supplies a stamp.
 
-An accepted edit with content changes is encoded and read back through the codec. Before replacing the schedule, the CLI stages a copy of the original bytes and renames the copy to `<file>.bak`, replacing any older backup after successful publication. For a symbolic link, the backup sits beside the target. A dry run, an unchanged edit, or a refused write makes no backup. A backup failure aborts the schedule write. The final check verifies the original bytes, file identity, and permissions before publication. A concurrent change produces a `fileChanged` refusal. A read-only schedule is refused.
+An accepted edit with content changes is encoded and read back through the codec. Before replacing the schedule, the CLI stages the original bytes and publishes `<file>.bak`, replacing any previous `.bak` on success. When a write upgrades GRS JSON 1.x, the CLI also keeps the original bytes at `<file>.v1.bak`. An existing `<file>.v1.bak` blocks the upgrade. Later same-version writes replace only `<file>.bak`. For a symbolic link, backups sit beside the target. A dry run or unchanged edit creates no backup. A backup failure aborts the schedule write. The final check verifies the original bytes, file identity, and permissions before publication. A concurrent change produces a `fileChanged` refusal even if recovery fails. A read-only schedule is refused.
 
 A saved schedule keeps the original indentation, line endings, final line ending, and mode. On POSIX, the CLI preserves the owner and group or refuses the write. The CLI does not preserve ACLs. The codec orders rows and keys as in a GRS save. A successful write sets `documentStamp.fileSavedAt` to the save time and omits `writerBuiltAt`. An unchanged edit preserves the original file and save time. Atomic rename does not lock the schedule. Two writers at the same moment can race between the final check and the rename and lose one edit and one `.bak`. A GRS page holding the same file open is another writer.
 
 An edit of an older file saves the newest GRS JSON version. A GRS version with support limited to the older format cannot open the upgraded file. The write and dry-run answers report `grsJsonVersion: { before, after }` for an older file. The write also prints the following line on stderr.
 
-    The write saves <given name> as GRS JSON <newest>; a GRS that knows only GRS JSON <old> cannot open the file.
+    This write saves <given name> as GRS JSON <newest>; a GRS that knows only GRS JSON <old> cannot open the file.
 
 If the write succeeds and backup cleanup fails, the CLI prints the upgrade line on stderr before the JSON answer and reports the retained backup on stderr after the answer.
 
@@ -33,7 +35,7 @@ If the write succeeds and backup cleanup fails, the CLI prints the upgrade line 
 - `addedDependencies` and `deletedDependencies` identify dependencies by `predecessorUid`, `successorUid`, and `type`. `changedDependencies` adds `field`, `before`, and `after` and counts changed fields. `linkLag` is stored in tenths of a minute.
 - `changedProjectFields` lists one entry per changed project field, with `field`, `before`, and `after`.
 - `changedTasksOnOpen` lists task field changes made during opening, such as conversion or percent-complete recounting. A field can change again during the edit and also appear in `changedTasks`.
-- `changedParts` lists changed document paths in sorted order, such as `documentSettings`, `changeLogEntries`, and `scheduleData.project`. The list omits `scheduleData.tasks`, `documentStamp`, `grsJsonVersion`, `writerBuiltAt`, and `$schema`. The write answer also contains `changedParts`.
+- `changedParts` compares the original file with the proposed save and includes changes made during opening. The sorted paths include `documentSettings`, `changeLogEntries`, and `scheduleData.project` when those parts change. The list omits `scheduleData.tasks`, `documentStamp`, `grsJsonVersion`, `writerBuiltAt`, `$schema`, and legacy version and build fields. The write answer also contains `changedParts`.
 
 `--writerName NAME` sets the agent name in the edit stamp and defaults to `grs-cli`. The name must fit the document schema. The name `user` is reserved for the schedule editor in GRS.
 
@@ -41,9 +43,9 @@ If the write succeeds and backup cleanup fails, the CLI prints the upgrade line 
 
 ## Exports
 
-`exportJson` and `exportMspdi` require `--fileName` ending in `.json` and `.xml`, respectively. The name is relative to the current directory. Relay's name rules disallow drives, leading slashes, colons, device names, empty parts, `.` and `..` parts, and other invalid filename characters. An export refuses to overwrite the source through either the destination or the destination's `.bak`, including hard-link aliases. An export also refuses if the source identity changes after opening. The success answer contains `isAccepted` and `fileName`.
+`exportJson` and `exportMspdi` require `--fileName` ending in `.json` and `.xml`, respectively. The name uses native path separators and is relative to the current directory. The resolved destination must stay within the current directory, including paths through symbolic links or junctions. Relay's name rules disallow drives, leading slashes, colons, device names, empty parts, `.` and `..` parts, and other invalid filename characters. An export refuses to overwrite the source through either the destination or the destination's `.bak`, including hard-link aliases. An export also refuses if the source identity changes after opening. The success answer contains `isAccepted` and `fileName`.
 
-An export refuses a symbolic-link destination. Without `--canOverwrite`, an existing regular file produces `fileExists`. An approved overwrite requires a writable destination and a writable existing `<fileName>.bak`. The CLI keeps the previous `.bak` under a temporary name, moves the destination to `.bak`, and publishes the staged export. Successful publication removes the kept previous backup. Failed publication restores the destination and the previous backup. If recovery fails, the CLI reports the retained backup names. If cleanup of the kept backup fails after an export or schedule write, the CLI reports success and prints `warning: <relative name of the kept file> was left in place` on stderr.
+An export refuses a symbolic-link destination. Without `--canOverwrite`, an existing regular file produces `fileExists`. An approved overwrite requires a writable destination and a writable existing `<fileName>.bak`. Changes to either entry during the writable checks abort the overwrite. The CLI keeps the previous `.bak` under a temporary name, moves the destination to `.bak`, and publishes the staged export. Successful publication removes the kept previous backup. Failed publication attempts to restore the destination and the previous backup. Recovery of a previous backup requires a vacant `.bak` name. If recovery fails, the CLI reports the retained backup names. After a successful export or schedule write, cleanup failures leave the success answer intact and produce `warning: <relative name of the kept file> was left in place` on stderr. After a failed publication, cleanup failures are reported alongside the primary failure.
 
 The `exportPublicationStateMachine` table governs publication and backup recovery. New exports start in `unbacked`. Replacement starts in `backingUp` when no previous backup exists and in `keepingPreviousBackup` when a previous backup exists. For a schedule edit, backing up publishes the staged copy of the original bytes, and restoring removes the new copy before restoring the previous backup. The table is authoritative. Unlisted event crossings are `ignore`. `published`, `publishedWithKeptBackup`, `failed`, and `recoveryFailed` are final states.
 
@@ -93,8 +95,9 @@ stateDiagram-v2
 
 ## PowerShell examples
 
-Run the source launcher with repository dependencies installed. `changes.json` contains a JSON object with `commands`. Both invocations use the same in-memory request. The write uses the `expectedStamp` from the accepted dry run.
+Run the source launcher with repository dependencies installed. Save `changes.json` as UTF-8 with a JSON object containing `commands`. Both invocations use the same in-memory request. The write uses the `expectedStamp` from the accepted dry run. The encoding settings preserve non-ASCII JSON in native command pipelines, including Windows PowerShell 5.1.
 
+    $OutputEncoding = [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
     $cli = 'tools/grs-cli/grs-cli.mjs'
     node $cli --help
     node $cli readSearchRows 'Plan.json' --word 'Survey' --offset 0 --limit 5
@@ -103,7 +106,7 @@ Run the source launcher with repository dependencies installed. `changes.json` c
     node $cli validateDocument 'Plan.json'
     node $cli readDocumentDifferences 'Plan.json' --beforeDocument 'Earlier plan.json'
     node $cli readSchema --part document --defs 'Task'
-    $request = Get-Content 'changes.json' -Raw | ConvertFrom-Json
+    $request = Get-Content 'changes.json' -Raw -Encoding UTF8 | ConvertFrom-Json
     $previewJson = $request | ConvertTo-Json -Depth 100 | node $cli applyCommands 'Plan.json' --request - --dryRun | Out-String
     if ($LASTEXITCODE -ne 0) { throw 'Dry run failed' }
     $preview = $previewJson | ConvertFrom-Json
