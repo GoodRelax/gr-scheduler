@@ -5,7 +5,7 @@
 > 元の求め: 「CLIで直した日程をGRS Relayでシームレスに開けるようにしておけよ。 許可が必要ならチャットで聞かせろ。 いちいちユーザーがブラウザで日程を開き直すのは嫌だろ」（2026-12-29、オーナー）。  
 > 新しい ID: `CR-947`、`AM-38`、`AV-44`、`OP-22`・`OP-23`、`SCN-220`〜`SCN-245`、`IMPS-2140`〜`IMPS-2142`、`QN-21`、ガード `isAgentReopenRoute`・`isReplacePermitted`、出来事 `agentReopenAsked`。どれも 2026-12-29 に、木 `68ba11f71` に無かった。`SCN-` は、並行の CR-945 が `SCN-211` まで、`IMPS-` は `IMPS-2133` まで使うので、間を空けて取った。  
 > 当てる答え: 「a」（2026-12-29、オーナー。`Ctrl` ＋ `S` が、外で変わったファイルを黙って上書きする穴を β で直すか、への答え）。台帳の `JDG-` は統合役が振る。  
-> ⚠️ 外に出る名と、問い `QN-21` の文は仮である。オーナーの答えを待っている（7 節）。
+> ⚠️ 外に出る名は仮である。オーナーの答えを待っている（7 節）。問い `QN-21` の文は確定した。
 
 ---
 
@@ -156,9 +156,9 @@
 | 断る理由 | `noOpenedFile`・`unsavedEditsExist`・`openedFileUnreadable` |
 
 - 道具の説明の英文は `agent-api-members.json` の `AM-38` の `en` にある。
-- 画面に出る新しい文は `QN-21` の 1 つである。
+- 画面に出る新しい文は `QN-21` の 1 つである。✅ オーナーが次の文で「a」（よい）と決めた（2026-12-29）。
 
-| 言葉 | 文の案 |
+| 言葉 | 決まった文 |
 | --- | --- |
 | 日本語 | 開いたファイルの中身が、このページの外で変わっています。上書きしますか？ 上書きすると、このページの外での変更は失われます |
 | 英語 | The content of the opened file changed outside this page. Overwrite the file? Overwriting loses the changes made outside this page. |
