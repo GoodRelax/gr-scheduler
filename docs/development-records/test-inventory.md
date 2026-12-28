@@ -1240,7 +1240,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/system/t-428-binding-parents-on-the-shipped-build.test.ts` | 3 | - | - | T-428 | HM-4, NT-1, PK-17, RS-95 | - | - | - | - |
 | `tests/system/t-430-the-task-group-under-the-pointer-stays-on-a-zoom.test.ts` | 1 | FR-016 | - | T-430 | - | - | - | - | - |
 | `tests/system/t-431-the-press-order-holds-on-the-drawing-only.test.ts` | 1 | FR-016 | - | T-023a, T-431 | PTD-1 | - | - | - | - |
-| `tests/system/t-432-the-arm-stays-after-a-placement.test.ts` | 1 | FR-016 | - | T-432 | - | - | - | - | - |
+| `tests/system/t-432-the-arm-stays-after-a-placement.test.ts` | 1 | FR-016 | - | T-432 | OP-21 | - | - | - | - |
 | `tests/system/t-433-a-plain-wheel-past-the-ends.test.ts` | 1 | FR-016 | - | T-433 | MK-1, OPQ-1 | - | - | - | - |
 | `tests/system/t-433-one-line-and-one-notch-everywhere-more.test.ts` | 2 | FR-016 | - | T-206, T-433 | MK-3, S-514 | - | - | - | - |
 | `tests/system/t-434-the-grab-order-on-the-shipped-build.test.ts` | 6 | FR-016 | - | T-023d, T-206, T-212, T-434 | EZ-6, GR-14, GR-23, HB-11, IC-7, S-230, S-439 | - | - | - | - |
