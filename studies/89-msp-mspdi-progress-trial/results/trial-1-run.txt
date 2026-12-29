@@ -80,7 +80,7 @@ FileSaveAs with named arguments: returned
   PercentWorkComplete = 0
   ActualDuration = PT0H0M0S
   RemainingDuration = PT80H0M0S
-OK: C:\GrsRelayTest\msp-trial-1.xml
+OK: msp-trial-1.xml
 **********************
 Windows PowerShell トランスクリプト終了
 終了時刻: 20261229134212

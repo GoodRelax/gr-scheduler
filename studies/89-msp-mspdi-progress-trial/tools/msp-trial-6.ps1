@@ -257,9 +257,10 @@ try {
     foreach ($c in $cases) { Edit-Task $xml $c }
     $sent = Join-Path $dir 'sent.xml'
     $xml.Save($sent)
-    Say 'Part B: sent.xml is ready. Project may now show its import wizard: keep "as a new project" and press Finish.'
+    Say 'Part B: sent.xml is ready.'
     $before = $app.Projects.Count
-    Invoke-Named 'FileOpenEx' @($sent, 'MSProject.XML') @('Name', 'FormatID') | Out-Null
+    # Merge = 0 (do not merge) answers the import wizard beforehand, so nobody has to press Finish.
+    Invoke-Named 'FileOpenEx' @($sent, 0, 'MSProject.XML') @('Name', 'Merge', 'FormatID') | Out-Null
     if ($app.Projects.Count -le $before) { throw 'Project did not open sent.xml' }
     foreach ($t in @($app.ActiveProject.Tasks)) { if ($null -ne $t) { Show-Live $t $t.Name } }
     $resaved = Join-Path $dir 'resaved.xml'

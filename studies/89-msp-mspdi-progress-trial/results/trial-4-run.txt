@@ -1003,7 +1003,7 @@ Opened as: sent
     RemainingWork : PT5H0M0S -> PT5H0M0S
     Cost : 8000000 -> 8000000
   * ActualCost : (none) -> 7500000
-OK: C:\GrsRelayTest\msp-trial-4\20261229-134827
+OK: 20261229-134827
 **********************
 Windows PowerShell トランスクリプト終了
 終了時刻: 20261229134927

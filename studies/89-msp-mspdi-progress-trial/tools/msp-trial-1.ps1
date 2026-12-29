@@ -1,9 +1,11 @@
 ﻿#Requires -Version 5.1
 # MSP trial 1: create a NEW project, enter progress, export MSPDI, print the progress elements.
 # Existing projects are not edited. A previous export is renamed, not deleted.
+param([Parameter(Mandatory = $true)][string]$OutputDir)
 $ErrorActionPreference = 'Stop'
-$target = 'C:\GrsRelayTest\msp-trial-1.xml'
-$log = 'C:\GrsRelayTest\msp-trial-1.log'
+New-Item -ItemType Directory -Path $OutputDir -Force | Out-Null
+$target = [string](Join-Path $OutputDir 'msp-trial-1.xml')
+$log = [string](Join-Path $OutputDir 'msp-trial-1.log')
 $app = $null
 $project = $null
 $tasks = $null
@@ -82,7 +84,7 @@ try {
             Write-Host ("  {0} = {1}" -f $f, $v)
         }
     }
-    Write-Host "OK: $target"
+    Write-Host "OK: $(Split-Path $target -Leaf)"
 } catch {
     $exitCode = 1
     Write-Host "NG (line $($_.InvocationInfo.ScriptLineNumber)): $($_.Exception.Message)"

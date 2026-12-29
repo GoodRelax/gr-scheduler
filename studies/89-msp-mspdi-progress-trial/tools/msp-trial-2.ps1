@@ -4,8 +4,9 @@
 #   sent.xml    : base.xml edited by this script into the form of tables T-762 to T-764 (NOT written by GRS)
 #   resaved.xml : sent.xml opened by Project and saved again
 # Each run uses its own folder. Existing projects are not edited.
+param([Parameter(Mandatory = $true)][string]$OutputDir)
 $ErrorActionPreference = 'Stop'
-$dir = Join-Path 'C:\GrsRelayTest\msp-trial-2' (Get-Date -Format 'yyyyMMdd-HHmmss')
+$dir = Join-Path $OutputDir (Get-Date -Format 'yyyyMMdd-HHmmss')
 New-Item -ItemType Directory -Path $dir -Force | Out-Null
 $exitCode = 0
 $app = $null
@@ -85,7 +86,8 @@ $fields = 'Start','Finish','Duration','ActualStart','ActualFinish','Stop','Resum
 $live = 'Finish','Duration','ActualFinish','PercentComplete','PercentWorkComplete','ActualDuration','RemainingDuration','ActualWork','ActualCost'
 function Test-Open($sent, $resaved, $names) {
     $before = $app.Projects.Count
-    Invoke-Named 'FileOpenEx' @($sent, 'MSProject.XML') @('Name', 'FormatID') | Out-Null
+    # Merge = 0 (do not merge) answers the import wizard beforehand, so nobody has to press Finish.
+    Invoke-Named 'FileOpenEx' @($sent, 0, 'MSProject.XML') @('Name', 'Merge', 'FormatID') | Out-Null
     if ($app.Projects.Count -le $before) { throw "Project did not open $sent" }
     $opened = $app.ActiveProject
     Write-Host "Opened as: $($opened.Name)"
@@ -153,7 +155,7 @@ try {
     $xml.Save($sent)
     try {
         Test-Open $sent (Join-Path $dir 'resaved.xml') $names
-        Write-Host "OK: $dir"
+        Write-Host "OK: run folder $(Split-Path $dir -Leaf)"
     } catch {
         Write-Host "The file with all cases failed (line $($_.InvocationInfo.ScriptLineNumber)): $($_.Exception.GetBaseException().Message)"
         Write-Host 'Trying one case per file.'
