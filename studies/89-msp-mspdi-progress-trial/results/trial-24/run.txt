@@ -1,0 +1,3288 @@
+﻿MSP trial 23
+NS=not started IP=in progress S=suspended O=past planned finish C=complete
+w=working boundary exception b=23:59 finish x=24:00 finish
+F0=GRS project calendar only
+F1=task calendar, IgnoreResourceCalendar 0
+F2=task calendar, IgnoreResourceCalendar 1
+F3=F2 plus inherited resource calendars
+F4=F2 with fixed duration
+F5=F2 without ConstraintType and ConstraintDate
+Resume and ResumeValid are ignored. Added Stop on complete tasks is ignored.
+PeakUnits is accepted when Units is absent.
+EQUIV retains a changed date with no working-time difference.
+ROUND is limited to O progress fields and 0.5 percent of task duration.
+Matrix preference is HOLD, ROUND, EQUIV, then CHANGED.
+OPENFAIL counts are retained separately in forms.tsv.
+Matrix CHANGED means that no form qualified as HOLD, ROUND or EQUIV.
+FIXTURES situations=28 states=5 forms=1 cells=140 files=6
+Calendar and progress fixture checks passed.
+Project version: 16.0 build 16.0.20729; was running: False
+FILE day-F2 tasks=75
+BUILD A1-NS start=2026-02-12T08:00:00 planned=2026-02-17T17:00:00 stop=(none) finish=2026-02-17T17:00:00
+  minutes=1920 actual=0 remaining=1920 percent=0 work=1920 people=1
+BUILD A1-IP start=2026-02-12T08:00:00 planned=2026-02-17T17:00:00 stop=2026-02-13T17:00:00 finish=2026-02-17T17:00:00
+  minutes=1920 actual=960 remaining=960 percent=50 work=1920 people=1
+BUILD A1-S start=2026-02-12T08:00:00 planned=2026-02-17T17:00:00 stop=2026-02-13T17:00:00 finish=2026-02-17T17:00:00
+  minutes=1920 actual=960 remaining=960 percent=50 work=1920 people=1
+BUILD A1-O start=2026-02-12T08:00:00 planned=2026-02-17T17:00:00 stop=2026-02-19T17:00:00 finish=2026-02-20T17:00:00
+  minutes=3360 actual=2880 remaining=480 percent=85 work=3360 people=1
+BUILD A1-C start=2026-02-12T08:00:00 planned=2026-02-17T17:00:00 stop=(none) finish=2026-02-17T17:00:00
+  minutes=1920 actual=1920 remaining=0 percent=100 work=1920 people=1
+BUILD A2-NS start=2026-02-12T08:00:00 planned=2026-02-17T17:00:00 stop=(none) finish=2026-02-17T17:00:00
+  minutes=1920 actual=0 remaining=1920 percent=0 work=3840 people=2
+BUILD A2-IP start=2026-02-12T08:00:00 planned=2026-02-17T17:00:00 stop=2026-02-13T17:00:00 finish=2026-02-17T17:00:00
+  minutes=1920 actual=960 remaining=960 percent=50 work=3840 people=2
+BUILD A2-S start=2026-02-12T08:00:00 planned=2026-02-17T17:00:00 stop=2026-02-13T17:00:00 finish=2026-02-17T17:00:00
+  minutes=1920 actual=960 remaining=960 percent=50 work=3840 people=2
+BUILD A2-O start=2026-02-12T08:00:00 planned=2026-02-17T17:00:00 stop=2026-02-19T17:00:00 finish=2026-02-20T17:00:00
+  minutes=3360 actual=2880 remaining=480 percent=85 work=6720 people=2
+BUILD A2-C start=2026-02-12T08:00:00 planned=2026-02-17T17:00:00 stop=(none) finish=2026-02-17T17:00:00
+  minutes=1920 actual=1920 remaining=0 percent=100 work=3840 people=2
+BUILD A3-NS start=2026-02-12T08:00:00 planned=2026-02-17T17:00:00 stop=(none) finish=2026-02-17T17:00:00
+  minutes=1920 actual=0 remaining=1920 percent=0 work=5760 people=3
+BUILD A3-IP start=2026-02-12T08:00:00 planned=2026-02-17T17:00:00 stop=2026-02-13T17:00:00 finish=2026-02-17T17:00:00
+  minutes=1920 actual=960 remaining=960 percent=50 work=5760 people=3
+BUILD A3-S start=2026-02-12T08:00:00 planned=2026-02-17T17:00:00 stop=2026-02-13T17:00:00 finish=2026-02-17T17:00:00
+  minutes=1920 actual=960 remaining=960 percent=50 work=5760 people=3
+BUILD A3-O start=2026-02-12T08:00:00 planned=2026-02-17T17:00:00 stop=2026-02-19T17:00:00 finish=2026-02-20T17:00:00
+  minutes=3360 actual=2880 remaining=480 percent=85 work=10080 people=3
+BUILD A3-C start=2026-02-12T08:00:00 planned=2026-02-17T17:00:00 stop=(none) finish=2026-02-17T17:00:00
+  minutes=1920 actual=1920 remaining=0 percent=100 work=5760 people=3
+BUILD AJ-NS start=2026-02-12T08:00:00 planned=2026-02-17T17:00:00 stop=(none) finish=2026-02-17T17:00:00
+  minutes=1920 actual=0 remaining=1920 percent=0 work=2880 people=2
+BUILD AJ-IP start=2026-02-12T08:00:00 planned=2026-02-17T17:00:00 stop=2026-02-13T17:00:00 finish=2026-02-17T17:00:00
+  minutes=1920 actual=960 remaining=960 percent=50 work=2880 people=2
+BUILD AJ-S start=2026-02-12T08:00:00 planned=2026-02-17T17:00:00 stop=2026-02-13T17:00:00 finish=2026-02-17T17:00:00
+  minutes=1920 actual=960 remaining=960 percent=50 work=2880 people=2
+BUILD AJ-O start=2026-02-12T08:00:00 planned=2026-02-17T17:00:00 stop=2026-02-19T17:00:00 finish=2026-02-20T17:00:00
+  minutes=3360 actual=2880 remaining=480 percent=85 work=3840 people=2
+BUILD AJ-C start=2026-02-12T08:00:00 planned=2026-02-17T17:00:00 stop=(none) finish=2026-02-17T17:00:00
+  minutes=1920 actual=1920 remaining=0 percent=100 work=2880 people=2
+BUILD H1-NS start=2026-02-09T08:00:00 planned=2026-02-13T17:00:00 stop=(none) finish=2026-02-13T17:00:00
+  minutes=1920 actual=0 remaining=1920 percent=0 work=1920 people=1
+BUILD H1-IP start=2026-02-09T08:00:00 planned=2026-02-13T17:00:00 stop=2026-02-10T17:00:00 finish=2026-02-13T17:00:00
+  minutes=1920 actual=960 remaining=960 percent=50 work=1920 people=1
+BUILD H1-S start=2026-02-09T08:00:00 planned=2026-02-13T17:00:00 stop=2026-02-10T17:00:00 finish=2026-02-13T17:00:00
+  minutes=1920 actual=960 remaining=960 percent=50 work=1920 people=1
+BUILD H1-O start=2026-02-09T08:00:00 planned=2026-02-13T17:00:00 stop=2026-02-17T17:00:00 finish=2026-02-18T17:00:00
+  minutes=3360 actual=2880 remaining=480 percent=85 work=3360 people=1
+BUILD H1-C start=2026-02-09T08:00:00 planned=2026-02-13T17:00:00 stop=(none) finish=2026-02-13T17:00:00
+  minutes=1920 actual=1920 remaining=0 percent=100 work=1920 people=1
+BUILD H2-NS start=2026-02-05T08:00:00 planned=2026-02-10T17:00:00 stop=(none) finish=2026-02-10T17:00:00
+  minutes=1920 actual=0 remaining=1920 percent=0 work=1920 people=1
+BUILD H2-IP start=2026-02-05T08:00:00 planned=2026-02-10T17:00:00 stop=2026-02-06T17:00:00 finish=2026-02-10T17:00:00
+  minutes=1920 actual=960 remaining=960 percent=50 work=1920 people=1
+BUILD H2-S start=2026-02-05T08:00:00 planned=2026-02-10T17:00:00 stop=2026-02-06T17:00:00 finish=2026-02-10T17:00:00
+  minutes=1920 actual=960 remaining=960 percent=50 work=1920 people=1
+BUILD H2-O start=2026-02-05T08:00:00 planned=2026-02-10T17:00:00 stop=2026-02-13T17:00:00 finish=2026-02-16T17:00:00
+  minutes=3360 actual=2880 remaining=480 percent=85 work=3360 people=1
+BUILD H2-C start=2026-02-05T08:00:00 planned=2026-02-10T17:00:00 stop=(none) finish=2026-02-10T17:00:00
+  minutes=1920 actual=1920 remaining=0 percent=100 work=1920 people=1
+BUILD H3-NS start=2026-02-24T08:00:00 planned=2026-02-26T17:00:00 stop=(none) finish=2026-02-26T17:00:00
+  minutes=1200 actual=0 remaining=1200 percent=0 work=1200 people=1
+BUILD H3-IP start=2026-02-24T08:00:00 planned=2026-02-26T17:00:00 stop=2026-02-25T10:00:00 finish=2026-02-26T17:00:00
+  minutes=1200 actual=600 remaining=600 percent=50 work=1200 people=1
+BUILD H3-S start=2026-02-24T08:00:00 planned=2026-02-26T17:00:00 stop=2026-02-25T10:00:00 finish=2026-02-26T17:00:00
+  minutes=1200 actual=600 remaining=600 percent=50 work=1200 people=1
+BUILD H3-O start=2026-02-24T08:00:00 planned=2026-02-26T17:00:00 stop=2026-02-27T17:00:00 finish=2026-03-02T17:00:00
+  minutes=2160 actual=1680 remaining=480 percent=77 work=2160 people=1
+BUILD H3-C start=2026-02-24T08:00:00 planned=2026-02-26T17:00:00 stop=(none) finish=2026-02-26T17:00:00
+  minutes=1200 actual=1200 remaining=0 percent=100 work=1200 people=1
+BUILD HS-NS start=2026-02-11T08:00:00 planned=2026-02-13T17:00:00 stop=(none) finish=2026-02-13T17:00:00
+  minutes=960 actual=0 remaining=960 percent=0 work=960 people=1
+BUILD HS-IP start=2026-02-11T08:00:00 planned=2026-02-13T17:00:00 stop=2026-02-12T17:00:00 finish=2026-02-13T17:00:00
+  minutes=960 actual=480 remaining=480 percent=50 work=960 people=1
+BUILD HS-S start=2026-02-11T08:00:00 planned=2026-02-13T17:00:00 stop=2026-02-12T17:00:00 finish=2026-02-13T17:00:00
+  minutes=960 actual=480 remaining=480 percent=50 work=960 people=1
+BUILD HS-O start=2026-02-11T08:00:00 planned=2026-02-13T17:00:00 stop=2026-02-18T17:00:00 finish=2026-02-19T17:00:00
+  minutes=2880 actual=2400 remaining=480 percent=83 work=2880 people=1
+BUILD HS-C start=2026-02-11T08:00:00 planned=2026-02-13T17:00:00 stop=(none) finish=2026-02-13T17:00:00
+  minutes=960 actual=960 remaining=0 percent=100 work=960 people=1
+BUILD WS-NS start=2026-02-07T08:00:00 planned=2026-02-10T17:00:00 stop=(none) finish=2026-02-10T17:00:00
+  minutes=960 actual=0 remaining=960 percent=0 work=960 people=1
+BUILD WS-IP start=2026-02-07T08:00:00 planned=2026-02-10T17:00:00 stop=2026-02-09T17:00:00 finish=2026-02-10T17:00:00
+  minutes=960 actual=480 remaining=480 percent=50 work=960 people=1
+BUILD WS-S start=2026-02-07T08:00:00 planned=2026-02-10T17:00:00 stop=2026-02-09T17:00:00 finish=2026-02-10T17:00:00
+  minutes=960 actual=480 remaining=480 percent=50 work=960 people=1
+BUILD WS-O start=2026-02-07T08:00:00 planned=2026-02-10T17:00:00 stop=2026-02-17T17:00:00 finish=2026-02-18T17:00:00
+  minutes=3360 actual=2880 remaining=480 percent=85 work=3360 people=1
+BUILD WS-C start=2026-02-07T08:00:00 planned=2026-02-10T17:00:00 stop=(none) finish=2026-02-10T17:00:00
+  minutes=960 actual=960 remaining=0 percent=100 work=960 people=1
+BUILD HE-NS start=2026-02-05T08:00:00 planned=2026-02-11T17:00:00 stop=(none) finish=2026-02-11T17:00:00
+  minutes=1920 actual=0 remaining=1920 percent=0 work=1920 people=1
+BUILD HE-IP start=2026-02-05T08:00:00 planned=2026-02-11T17:00:00 stop=2026-02-06T17:00:00 finish=2026-02-11T17:00:00
+  minutes=1920 actual=960 remaining=960 percent=50 work=1920 people=1
+BUILD HE-S start=2026-02-05T08:00:00 planned=2026-02-11T17:00:00 stop=2026-02-06T17:00:00 finish=2026-02-11T17:00:00
+  minutes=1920 actual=960 remaining=960 percent=50 work=1920 people=1
+BUILD HE-O start=2026-02-05T08:00:00 planned=2026-02-06T17:00:00 stop=2026-02-09T17:00:00 finish=2026-02-11T17:00:00
+  minutes=1920 actual=1440 remaining=480 percent=75 work=1920 people=1
+BUILD HE-C start=2026-02-05T08:00:00 planned=2026-02-11T17:00:00 stop=(none) finish=2026-02-11T17:00:00
+  minutes=1920 actual=1920 remaining=0 percent=100 work=1920 people=1
+BUILD WE-NS start=2026-02-02T08:00:00 planned=2026-02-07T17:00:00 stop=(none) finish=2026-02-07T17:00:00
+  minutes=2400 actual=0 remaining=2400 percent=0 work=2400 people=1
+BUILD WE-IP start=2026-02-02T08:00:00 planned=2026-02-07T17:00:00 stop=2026-02-04T12:00:00 finish=2026-02-07T17:00:00
+  minutes=2400 actual=1200 remaining=1200 percent=50 work=2400 people=1
+BUILD WE-S start=2026-02-02T08:00:00 planned=2026-02-07T17:00:00 stop=2026-02-04T12:00:00 finish=2026-02-07T17:00:00
+  minutes=2400 actual=1200 remaining=1200 percent=50 work=2400 people=1
+BUILD WE-O start=2026-02-02T08:00:00 planned=2026-02-03T17:00:00 stop=2026-02-05T17:00:00 finish=2026-02-07T17:00:00
+  minutes=2400 actual=1920 remaining=480 percent=80 work=2400 people=1
+BUILD WE-C start=2026-02-02T08:00:00 planned=2026-02-07T17:00:00 stop=(none) finish=2026-02-07T17:00:00
+  minutes=2400 actual=2400 remaining=0 percent=100 work=2400 people=1
+BUILD Y1-NS start=2026-02-02T20:00:00 planned=2026-02-05T02:00:00 stop=(none) finish=2026-02-05T02:00:00
+  minutes=960 actual=0 remaining=960 percent=0 work=960 people=1
+BUILD Y1-IP start=2026-02-02T20:00:00 planned=2026-02-05T02:00:00 stop=2026-02-03T17:00:00 finish=2026-02-05T02:00:00
+  minutes=960 actual=480 remaining=480 percent=50 work=960 people=1
+BUILD Y1-S start=2026-02-02T20:00:00 planned=2026-02-05T02:00:00 stop=2026-02-03T17:00:00 finish=2026-02-05T02:00:00
+  minutes=960 actual=480 remaining=480 percent=50 work=960 people=1
+BUILD Y1-O start=2026-02-02T20:00:00 planned=2026-02-05T02:00:00 stop=2026-02-10T17:00:00 finish=2026-02-13T02:00:00
+  minutes=3360 actual=2880 remaining=480 percent=85 work=3360 people=1
+BUILD Y1-C start=2026-02-02T20:00:00 planned=2026-02-05T02:00:00 stop=(none) finish=2026-02-05T02:00:00
+  minutes=960 actual=960 remaining=0 percent=100 work=960 people=1
+BUILD Y2-NS start=2026-02-02T08:00:00 planned=2026-02-05T00:00:00 stop=(none) finish=2026-02-05T00:00:00
+  minutes=1440 actual=0 remaining=1440 percent=0 work=1440 people=1
+BUILD Y2-IP start=2026-02-02T08:00:00 planned=2026-02-05T00:00:00 stop=2026-02-03T12:00:00 finish=2026-02-05T00:00:00
+  minutes=1440 actual=720 remaining=720 percent=50 work=1440 people=1
+BUILD Y2-S start=2026-02-02T08:00:00 planned=2026-02-05T00:00:00 stop=2026-02-03T12:00:00 finish=2026-02-05T00:00:00
+  minutes=1440 actual=720 remaining=720 percent=50 work=1440 people=1
+BUILD Y2-O start=2026-02-02T08:00:00 planned=2026-02-05T00:00:00 stop=2026-02-09T17:00:00 finish=2026-02-11T00:00:00
+  minutes=3360 actual=2880 remaining=480 percent=85 work=3360 people=1
+BUILD Y2-C start=2026-02-02T08:00:00 planned=2026-02-05T00:00:00 stop=(none) finish=2026-02-05T00:00:00
+  minutes=1440 actual=1440 remaining=0 percent=100 work=1440 people=1
+BUILD Y2b-NS start=2026-02-02T08:00:00 planned=2026-02-04T23:59:00 stop=(none) finish=2026-02-04T23:59:00
+  minutes=1440 actual=0 remaining=1440 percent=0 work=1440 people=1
+BUILD Y2b-IP start=2026-02-02T08:00:00 planned=2026-02-04T23:59:00 stop=2026-02-03T12:00:00 finish=2026-02-04T23:59:00
+  minutes=1440 actual=720 remaining=720 percent=50 work=1440 people=1
+BUILD Y2b-S start=2026-02-02T08:00:00 planned=2026-02-04T23:59:00 stop=2026-02-03T12:00:00 finish=2026-02-04T23:59:00
+  minutes=1440 actual=720 remaining=720 percent=50 work=1440 people=1
+BUILD Y2b-O start=2026-02-02T08:00:00 planned=2026-02-04T23:59:00 stop=2026-02-09T17:00:00 finish=2026-02-10T23:59:00
+  minutes=3360 actual=2880 remaining=480 percent=85 work=3360 people=1
+BUILD Y2b-C start=2026-02-02T08:00:00 planned=2026-02-04T23:59:00 stop=(none) finish=2026-02-04T23:59:00
+  minutes=1440 actual=1440 remaining=0 percent=100 work=1440 people=1
+BUILD Y3-NS start=2026-02-02T00:00:00 planned=2026-02-05T17:00:00 stop=(none) finish=2026-02-05T17:00:00
+  minutes=1920 actual=0 remaining=1920 percent=0 work=1920 people=1
+BUILD Y3-IP start=2026-02-02T00:00:00 planned=2026-02-05T17:00:00 stop=2026-02-03T17:00:00 finish=2026-02-05T17:00:00
+  minutes=1920 actual=960 remaining=960 percent=50 work=1920 people=1
+BUILD Y3-S start=2026-02-02T00:00:00 planned=2026-02-05T17:00:00 stop=2026-02-03T17:00:00 finish=2026-02-05T17:00:00
+  minutes=1920 actual=960 remaining=960 percent=50 work=1920 people=1
+BUILD Y3-O start=2026-02-02T00:00:00 planned=2026-02-05T17:00:00 stop=2026-02-09T17:00:00 finish=2026-02-10T17:00:00
+  minutes=3360 actual=2880 remaining=480 percent=85 work=3360 people=1
+BUILD Y3-C start=2026-02-02T00:00:00 planned=2026-02-05T17:00:00 stop=(none) finish=2026-02-05T17:00:00
+  minutes=1920 actual=1920 remaining=0 percent=100 work=1920 people=1
+[A1-NS F2] SENT -> SAVED
+  SAME Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Finish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Duration : PT32H0M0S -> PT32H0M0S
+  SAME ActualStart : (none) -> (none)
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : (none) -> (none)
+  SAME PercentComplete : 0 -> 0
+  SAME ActualDuration : PT0H0M0S -> PT0H0M0S
+  SAME RemainingDuration : PT32H0M0S -> PT32H0M0S
+  SAME Work : PT32H0M0S -> PT32H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 1 -> 1
+  SAME Assignment1/Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Assignment1/Finish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Assignment1/Work : PT32H0M0S -> PT32H0M0S
+  SAME Assignment1/ActualWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork : PT32H0M0S -> PT32H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE A1-NS F2 HOLD
+[A1-IP F2] SENT -> SAVED
+  SAME Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Finish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Duration : PT32H0M0S -> PT32H0M0S
+  SAME ActualStart : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-13T17:00:00 -> 2026-02-13T17:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT16H0M0S -> PT16H0M0S
+  SAME RemainingDuration : PT16H0M0S -> PT16H0M0S
+  SAME Work : PT32H0M0S -> PT32H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 2 -> 2
+  SAME Assignment1/Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Assignment1/Finish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Assignment1/Work : PT32H0M0S -> PT32H0M0S
+  SAME Assignment1/ActualWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/RemainingWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE A1-IP F2 HOLD
+[A1-S F2] SENT -> SAVED
+  SAME Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Finish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Duration : PT32H0M0S -> PT32H0M0S
+  SAME ActualStart : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-13T17:00:00 -> 2026-02-13T17:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT16H0M0S -> PT16H0M0S
+  SAME RemainingDuration : PT16H0M0S -> PT16H0M0S
+  SAME Work : PT32H0M0S -> PT32H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 3 -> 3
+  SAME Assignment1/Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Assignment1/Finish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Assignment1/Work : PT32H0M0S -> PT32H0M0S
+  SAME Assignment1/ActualWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/RemainingWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE A1-S F2 HOLD
+[A1-O F2] SENT -> SAVED
+  SAME Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Finish : 2026-02-20T17:00:00 -> 2026-02-20T17:00:00
+  SAME Duration : PT56H0M0S -> PT56H0M0S
+  SAME ActualStart : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  ROUND Stop : 2026-02-19T17:00:00 -> 2026-02-20T08:09:36
+  CHANGED PercentComplete : 85 -> 86
+  ROUND ActualDuration : PT48H0M0S -> PT48H9M36S
+  ROUND RemainingDuration : PT8H0M0S -> PT7H50M24S
+  SAME Work : PT56H0M0S -> PT56H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 4 -> 4
+  SAME Assignment1/Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Assignment1/Finish : 2026-02-20T17:00:00 -> 2026-02-20T17:00:00
+  SAME Assignment1/Work : PT56H0M0S -> PT56H0M0S
+  ROUND Assignment1/ActualWork : PT48H0M0S -> PT48H9M36S
+  ROUND Assignment1/RemainingWork : PT8H0M0S -> PT7H50M24S
+  SAME Assignment1/Units : 1 -> 1
+CASE A1-O F2 CHANGED
+[A1-C F2] SENT -> SAVED
+  SAME Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Finish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Duration : PT32H0M0S -> PT32H0M0S
+  SAME ActualStart : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME ActualFinish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Stop : (none) -> 2026-02-17T17:00:00
+  SAME PercentComplete : 100 -> 100
+  SAME ActualDuration : PT32H0M0S -> PT32H0M0S
+  SAME RemainingDuration : PT0H0M0S -> PT0H0M0S
+  SAME Work : PT32H0M0S -> PT32H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 5 -> 5
+  SAME Assignment1/Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Assignment1/Finish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Assignment1/Work : PT32H0M0S -> PT32H0M0S
+  SAME Assignment1/ActualWork : PT32H0M0S -> PT32H0M0S
+  SAME Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE A1-C F2 HOLD
+[A2-NS F2] SENT -> SAVED
+  SAME Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Finish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Duration : PT32H0M0S -> PT32H0M0S
+  SAME ActualStart : (none) -> (none)
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : (none) -> (none)
+  SAME PercentComplete : 0 -> 0
+  SAME ActualDuration : PT0H0M0S -> PT0H0M0S
+  SAME RemainingDuration : PT32H0M0S -> PT32H0M0S
+  SAME Work : PT64H0M0S -> PT64H0M0S
+  SAME AssignmentCount : 2 -> 2
+  SAME Assignment1/ResourceUID : 6 -> 6
+  SAME Assignment1/Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Assignment1/Finish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Assignment1/Work : PT32H0M0S -> PT32H0M0S
+  SAME Assignment1/ActualWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork : PT32H0M0S -> PT32H0M0S
+  SAME Assignment1/Units : 1 -> 1
+  SAME Assignment2/ResourceUID : 7 -> 7
+  SAME Assignment2/Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Assignment2/Finish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Assignment2/Work : PT32H0M0S -> PT32H0M0S
+  SAME Assignment2/ActualWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment2/RemainingWork : PT32H0M0S -> PT32H0M0S
+  SAME Assignment2/Units : 1 -> 1
+CASE A2-NS F2 HOLD
+[A2-IP F2] SENT -> SAVED
+  SAME Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Finish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Duration : PT32H0M0S -> PT32H0M0S
+  SAME ActualStart : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-13T17:00:00 -> 2026-02-13T17:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT16H0M0S -> PT16H0M0S
+  SAME RemainingDuration : PT16H0M0S -> PT16H0M0S
+  SAME Work : PT64H0M0S -> PT64H0M0S
+  SAME AssignmentCount : 2 -> 2
+  SAME Assignment1/ResourceUID : 8 -> 8
+  SAME Assignment1/Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Assignment1/Finish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Assignment1/Work : PT32H0M0S -> PT32H0M0S
+  SAME Assignment1/ActualWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/RemainingWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/Units : 1 -> 1
+  SAME Assignment2/ResourceUID : 9 -> 9
+  SAME Assignment2/Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Assignment2/Finish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Assignment2/Work : PT32H0M0S -> PT32H0M0S
+  SAME Assignment2/ActualWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment2/RemainingWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment2/Units : 1 -> 1
+CASE A2-IP F2 HOLD
+[A2-S F2] SENT -> SAVED
+  SAME Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Finish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Duration : PT32H0M0S -> PT32H0M0S
+  SAME ActualStart : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-13T17:00:00 -> 2026-02-13T17:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT16H0M0S -> PT16H0M0S
+  SAME RemainingDuration : PT16H0M0S -> PT16H0M0S
+  SAME Work : PT64H0M0S -> PT64H0M0S
+  SAME AssignmentCount : 2 -> 2
+  SAME Assignment1/ResourceUID : 10 -> 10
+  SAME Assignment1/Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Assignment1/Finish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Assignment1/Work : PT32H0M0S -> PT32H0M0S
+  SAME Assignment1/ActualWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/RemainingWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/Units : 1 -> 1
+  SAME Assignment2/ResourceUID : 11 -> 11
+  SAME Assignment2/Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Assignment2/Finish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Assignment2/Work : PT32H0M0S -> PT32H0M0S
+  SAME Assignment2/ActualWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment2/RemainingWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment2/Units : 1 -> 1
+CASE A2-S F2 HOLD
+[A2-O F2] SENT -> SAVED
+  SAME Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Finish : 2026-02-20T17:00:00 -> 2026-02-20T17:00:00
+  SAME Duration : PT56H0M0S -> PT56H0M0S
+  SAME ActualStart : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  ROUND Stop : 2026-02-19T17:00:00 -> 2026-02-20T08:09:36
+  CHANGED PercentComplete : 85 -> 86
+  ROUND ActualDuration : PT48H0M0S -> PT48H9M36S
+  ROUND RemainingDuration : PT8H0M0S -> PT7H50M24S
+  SAME Work : PT112H0M0S -> PT112H0M0S
+  SAME AssignmentCount : 2 -> 2
+  SAME Assignment1/ResourceUID : 12 -> 12
+  SAME Assignment1/Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Assignment1/Finish : 2026-02-20T17:00:00 -> 2026-02-20T17:00:00
+  SAME Assignment1/Work : PT56H0M0S -> PT56H0M0S
+  ROUND Assignment1/ActualWork : PT48H0M0S -> PT48H9M36S
+  ROUND Assignment1/RemainingWork : PT8H0M0S -> PT7H50M24S
+  SAME Assignment1/Units : 1 -> 1
+  SAME Assignment2/ResourceUID : 13 -> 13
+  SAME Assignment2/Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Assignment2/Finish : 2026-02-20T17:00:00 -> 2026-02-20T17:00:00
+  SAME Assignment2/Work : PT56H0M0S -> PT56H0M0S
+  ROUND Assignment2/ActualWork : PT48H0M0S -> PT48H9M36S
+  ROUND Assignment2/RemainingWork : PT8H0M0S -> PT7H50M24S
+  SAME Assignment2/Units : 1 -> 1
+CASE A2-O F2 CHANGED
+[A2-C F2] SENT -> SAVED
+  SAME Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Finish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Duration : PT32H0M0S -> PT32H0M0S
+  SAME ActualStart : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME ActualFinish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Stop : (none) -> 2026-02-17T17:00:00
+  SAME PercentComplete : 100 -> 100
+  SAME ActualDuration : PT32H0M0S -> PT32H0M0S
+  SAME RemainingDuration : PT0H0M0S -> PT0H0M0S
+  SAME Work : PT64H0M0S -> PT64H0M0S
+  SAME AssignmentCount : 2 -> 2
+  SAME Assignment1/ResourceUID : 14 -> 14
+  SAME Assignment1/Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Assignment1/Finish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Assignment1/Work : PT32H0M0S -> PT32H0M0S
+  SAME Assignment1/ActualWork : PT32H0M0S -> PT32H0M0S
+  SAME Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/Units : 1 -> 1
+  SAME Assignment2/ResourceUID : 15 -> 15
+  SAME Assignment2/Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Assignment2/Finish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Assignment2/Work : PT32H0M0S -> PT32H0M0S
+  SAME Assignment2/ActualWork : PT32H0M0S -> PT32H0M0S
+  SAME Assignment2/RemainingWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment2/Units : 1 -> 1
+CASE A2-C F2 HOLD
+[A3-NS F2] SENT -> SAVED
+  SAME Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Finish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Duration : PT32H0M0S -> PT32H0M0S
+  SAME ActualStart : (none) -> (none)
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : (none) -> (none)
+  SAME PercentComplete : 0 -> 0
+  SAME ActualDuration : PT0H0M0S -> PT0H0M0S
+  SAME RemainingDuration : PT32H0M0S -> PT32H0M0S
+  SAME Work : PT96H0M0S -> PT96H0M0S
+  SAME AssignmentCount : 3 -> 3
+  SAME Assignment1/ResourceUID : 16 -> 16
+  SAME Assignment1/Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Assignment1/Finish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Assignment1/Work : PT32H0M0S -> PT32H0M0S
+  SAME Assignment1/ActualWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork : PT32H0M0S -> PT32H0M0S
+  SAME Assignment1/Units : 1 -> 1
+  SAME Assignment2/ResourceUID : 17 -> 17
+  SAME Assignment2/Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Assignment2/Finish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Assignment2/Work : PT32H0M0S -> PT32H0M0S
+  SAME Assignment2/ActualWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment2/RemainingWork : PT32H0M0S -> PT32H0M0S
+  SAME Assignment2/Units : 1 -> 1
+  SAME Assignment3/ResourceUID : 18 -> 18
+  SAME Assignment3/Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Assignment3/Finish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Assignment3/Work : PT32H0M0S -> PT32H0M0S
+  SAME Assignment3/ActualWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment3/RemainingWork : PT32H0M0S -> PT32H0M0S
+  SAME Assignment3/Units : 1 -> 1
+CASE A3-NS F2 HOLD
+[A3-IP F2] SENT -> SAVED
+  SAME Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Finish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Duration : PT32H0M0S -> PT32H0M0S
+  SAME ActualStart : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-13T17:00:00 -> 2026-02-13T17:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT16H0M0S -> PT16H0M0S
+  SAME RemainingDuration : PT16H0M0S -> PT16H0M0S
+  SAME Work : PT96H0M0S -> PT96H0M0S
+  SAME AssignmentCount : 3 -> 3
+  SAME Assignment1/ResourceUID : 19 -> 19
+  SAME Assignment1/Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Assignment1/Finish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Assignment1/Work : PT32H0M0S -> PT32H0M0S
+  SAME Assignment1/ActualWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/RemainingWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/Units : 1 -> 1
+  SAME Assignment2/ResourceUID : 20 -> 20
+  SAME Assignment2/Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Assignment2/Finish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Assignment2/Work : PT32H0M0S -> PT32H0M0S
+  SAME Assignment2/ActualWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment2/RemainingWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment2/Units : 1 -> 1
+  SAME Assignment3/ResourceUID : 21 -> 21
+  SAME Assignment3/Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Assignment3/Finish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Assignment3/Work : PT32H0M0S -> PT32H0M0S
+  SAME Assignment3/ActualWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment3/RemainingWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment3/Units : 1 -> 1
+CASE A3-IP F2 HOLD
+[A3-S F2] SENT -> SAVED
+  SAME Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Finish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Duration : PT32H0M0S -> PT32H0M0S
+  SAME ActualStart : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-13T17:00:00 -> 2026-02-13T17:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT16H0M0S -> PT16H0M0S
+  SAME RemainingDuration : PT16H0M0S -> PT16H0M0S
+  SAME Work : PT96H0M0S -> PT96H0M0S
+  SAME AssignmentCount : 3 -> 3
+  SAME Assignment1/ResourceUID : 22 -> 22
+  SAME Assignment1/Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Assignment1/Finish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Assignment1/Work : PT32H0M0S -> PT32H0M0S
+  SAME Assignment1/ActualWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/RemainingWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/Units : 1 -> 1
+  SAME Assignment2/ResourceUID : 23 -> 23
+  SAME Assignment2/Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Assignment2/Finish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Assignment2/Work : PT32H0M0S -> PT32H0M0S
+  SAME Assignment2/ActualWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment2/RemainingWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment2/Units : 1 -> 1
+  SAME Assignment3/ResourceUID : 24 -> 24
+  SAME Assignment3/Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Assignment3/Finish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Assignment3/Work : PT32H0M0S -> PT32H0M0S
+  SAME Assignment3/ActualWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment3/RemainingWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment3/Units : 1 -> 1
+CASE A3-S F2 HOLD
+[A3-O F2] SENT -> SAVED
+  SAME Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Finish : 2026-02-20T17:00:00 -> 2026-02-20T17:00:00
+  SAME Duration : PT56H0M0S -> PT56H0M0S
+  SAME ActualStart : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  ROUND Stop : 2026-02-19T17:00:00 -> 2026-02-20T08:09:36
+  CHANGED PercentComplete : 85 -> 86
+  ROUND ActualDuration : PT48H0M0S -> PT48H9M36S
+  ROUND RemainingDuration : PT8H0M0S -> PT7H50M24S
+  SAME Work : PT168H0M0S -> PT168H0M0S
+  SAME AssignmentCount : 3 -> 3
+  SAME Assignment1/ResourceUID : 25 -> 25
+  SAME Assignment1/Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Assignment1/Finish : 2026-02-20T17:00:00 -> 2026-02-20T17:00:00
+  SAME Assignment1/Work : PT56H0M0S -> PT56H0M0S
+  ROUND Assignment1/ActualWork : PT48H0M0S -> PT48H9M36S
+  ROUND Assignment1/RemainingWork : PT8H0M0S -> PT7H50M24S
+  SAME Assignment1/Units : 1 -> 1
+  SAME Assignment2/ResourceUID : 26 -> 26
+  SAME Assignment2/Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Assignment2/Finish : 2026-02-20T17:00:00 -> 2026-02-20T17:00:00
+  SAME Assignment2/Work : PT56H0M0S -> PT56H0M0S
+  ROUND Assignment2/ActualWork : PT48H0M0S -> PT48H9M36S
+  ROUND Assignment2/RemainingWork : PT8H0M0S -> PT7H50M24S
+  SAME Assignment2/Units : 1 -> 1
+  SAME Assignment3/ResourceUID : 27 -> 27
+  SAME Assignment3/Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Assignment3/Finish : 2026-02-20T17:00:00 -> 2026-02-20T17:00:00
+  SAME Assignment3/Work : PT56H0M0S -> PT56H0M0S
+  ROUND Assignment3/ActualWork : PT48H0M0S -> PT48H9M36S
+  ROUND Assignment3/RemainingWork : PT8H0M0S -> PT7H50M24S
+  SAME Assignment3/Units : 1 -> 1
+CASE A3-O F2 CHANGED
+[A3-C F2] SENT -> SAVED
+  SAME Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Finish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Duration : PT32H0M0S -> PT32H0M0S
+  SAME ActualStart : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME ActualFinish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Stop : (none) -> 2026-02-17T17:00:00
+  SAME PercentComplete : 100 -> 100
+  SAME ActualDuration : PT32H0M0S -> PT32H0M0S
+  SAME RemainingDuration : PT0H0M0S -> PT0H0M0S
+  SAME Work : PT96H0M0S -> PT96H0M0S
+  SAME AssignmentCount : 3 -> 3
+  SAME Assignment1/ResourceUID : 28 -> 28
+  SAME Assignment1/Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Assignment1/Finish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Assignment1/Work : PT32H0M0S -> PT32H0M0S
+  SAME Assignment1/ActualWork : PT32H0M0S -> PT32H0M0S
+  SAME Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/Units : 1 -> 1
+  SAME Assignment2/ResourceUID : 29 -> 29
+  SAME Assignment2/Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Assignment2/Finish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Assignment2/Work : PT32H0M0S -> PT32H0M0S
+  SAME Assignment2/ActualWork : PT32H0M0S -> PT32H0M0S
+  SAME Assignment2/RemainingWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment2/Units : 1 -> 1
+  SAME Assignment3/ResourceUID : 30 -> 30
+  SAME Assignment3/Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Assignment3/Finish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Assignment3/Work : PT32H0M0S -> PT32H0M0S
+  SAME Assignment3/ActualWork : PT32H0M0S -> PT32H0M0S
+  SAME Assignment3/RemainingWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment3/Units : 1 -> 1
+CASE A3-C F2 HOLD
+[AJ-NS F2] SENT -> SAVED
+  SAME Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Finish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Duration : PT32H0M0S -> PT32H0M0S
+  SAME ActualStart : (none) -> (none)
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : (none) -> (none)
+  SAME PercentComplete : 0 -> 0
+  SAME ActualDuration : PT0H0M0S -> PT0H0M0S
+  SAME RemainingDuration : PT32H0M0S -> PT32H0M0S
+  SAME Work : PT48H0M0S -> PT48H0M0S
+  SAME AssignmentCount : 2 -> 2
+  SAME Assignment1/ResourceUID : 31 -> 31
+  SAME Assignment1/Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Assignment1/Finish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Assignment1/Work : PT32H0M0S -> PT32H0M0S
+  SAME Assignment1/ActualWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork : PT32H0M0S -> PT32H0M0S
+  SAME Assignment1/Units : 1 -> 1
+  SAME Assignment2/ResourceUID : 32 -> 32
+  SAME Assignment2/Start : 2026-02-16T08:00:00 -> 2026-02-16T08:00:00
+  SAME Assignment2/Finish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Assignment2/Work : PT16H0M0S -> PT16H0M0S
+  SAME Assignment2/ActualWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment2/RemainingWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment2/Units : 1 -> 1
+CASE AJ-NS F2 HOLD
+[AJ-IP F2] SENT -> SAVED
+  SAME Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Finish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Duration : PT32H0M0S -> PT32H0M0S
+  SAME ActualStart : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-13T17:00:00 -> 2026-02-13T17:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT16H0M0S -> PT16H0M0S
+  SAME RemainingDuration : PT16H0M0S -> PT16H0M0S
+  SAME Work : PT48H0M0S -> PT48H0M0S
+  SAME AssignmentCount : 2 -> 2
+  SAME Assignment1/ResourceUID : 33 -> 33
+  SAME Assignment1/Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Assignment1/Finish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Assignment1/Work : PT32H0M0S -> PT32H0M0S
+  SAME Assignment1/ActualWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/RemainingWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/Units : 1 -> 1
+  SAME Assignment2/ResourceUID : 34 -> 34
+  SAME Assignment2/Start : 2026-02-16T08:00:00 -> 2026-02-16T08:00:00
+  SAME Assignment2/Finish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Assignment2/Work : PT16H0M0S -> PT16H0M0S
+  SAME Assignment2/ActualWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment2/RemainingWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment2/Units : 1 -> 1
+CASE AJ-IP F2 HOLD
+[AJ-S F2] SENT -> SAVED
+  SAME Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Finish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Duration : PT32H0M0S -> PT32H0M0S
+  SAME ActualStart : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-13T17:00:00 -> 2026-02-13T17:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT16H0M0S -> PT16H0M0S
+  SAME RemainingDuration : PT16H0M0S -> PT16H0M0S
+  SAME Work : PT48H0M0S -> PT48H0M0S
+  SAME AssignmentCount : 2 -> 2
+  SAME Assignment1/ResourceUID : 35 -> 35
+  SAME Assignment1/Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Assignment1/Finish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Assignment1/Work : PT32H0M0S -> PT32H0M0S
+  SAME Assignment1/ActualWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/RemainingWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/Units : 1 -> 1
+  SAME Assignment2/ResourceUID : 36 -> 36
+  SAME Assignment2/Start : 2026-02-16T08:00:00 -> 2026-02-16T08:00:00
+  SAME Assignment2/Finish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Assignment2/Work : PT16H0M0S -> PT16H0M0S
+  SAME Assignment2/ActualWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment2/RemainingWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment2/Units : 1 -> 1
+CASE AJ-S F2 HOLD
+[AJ-O F2] SENT -> SAVED
+  SAME Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Finish : 2026-02-20T17:00:00 -> 2026-02-20T17:00:00
+  SAME Duration : PT56H0M0S -> PT56H0M0S
+  SAME ActualStart : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  ROUND Stop : 2026-02-19T17:00:00 -> 2026-02-20T08:09:36
+  CHANGED PercentComplete : 85 -> 93
+  CHANGED ActualDuration : PT48H0M0S -> PT52H4M48S
+  CHANGED RemainingDuration : PT8H0M0S -> PT3H55M12S
+  CHANGED Work : PT64H0M0S -> PT64H0M0.86S
+  SAME AssignmentCount : 2 -> 2
+  SAME Assignment1/ResourceUID : 37 -> 37
+  SAME Assignment1/Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Assignment1/Finish : 2026-02-20T17:00:00 -> 2026-02-20T17:00:00
+  CHANGED Assignment1/Work : PT56H0M0S -> PT56H0M0.86S
+  ROUND Assignment1/ActualWork : PT48H0M0S -> PT48H9M36.86S
+  ROUND Assignment1/RemainingWork : PT8H0M0S -> PT7H50M24S
+  SAME Assignment1/Units : 1 -> 1
+  SAME Assignment2/ResourceUID : 38 -> 38
+  SAME Assignment2/Start : 2026-02-20T08:00:00 -> 2026-02-20T08:00:00
+  SAME Assignment2/Finish : 2026-02-20T17:00:00 -> 2026-02-20T17:00:00
+  SAME Assignment2/Work : PT8H0M0S -> PT8H0M0S
+  CHANGED Assignment2/ActualWork : PT0H0M0S -> PT8H0M0S
+  CHANGED Assignment2/RemainingWork : PT8H0M0S -> PT0H0M0S
+  SAME Assignment2/Units : 1 -> 1
+CASE AJ-O F2 CHANGED
+[AJ-C F2] SENT -> SAVED
+  SAME Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Finish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Duration : PT32H0M0S -> PT32H0M0S
+  SAME ActualStart : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME ActualFinish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Stop : (none) -> 2026-02-17T17:00:00
+  SAME PercentComplete : 100 -> 100
+  SAME ActualDuration : PT32H0M0S -> PT32H0M0S
+  SAME RemainingDuration : PT0H0M0S -> PT0H0M0S
+  SAME Work : PT48H0M0S -> PT48H0M0S
+  SAME AssignmentCount : 2 -> 2
+  SAME Assignment1/ResourceUID : 39 -> 39
+  SAME Assignment1/Start : 2026-02-12T08:00:00 -> 2026-02-12T08:00:00
+  SAME Assignment1/Finish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Assignment1/Work : PT32H0M0S -> PT32H0M0S
+  SAME Assignment1/ActualWork : PT32H0M0S -> PT32H0M0S
+  SAME Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/Units : 1 -> 1
+  SAME Assignment2/ResourceUID : 40 -> 40
+  SAME Assignment2/Start : 2026-02-16T08:00:00 -> 2026-02-16T08:00:00
+  SAME Assignment2/Finish : 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Assignment2/Work : PT16H0M0S -> PT16H0M0S
+  SAME Assignment2/ActualWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment2/RemainingWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment2/Units : 1 -> 1
+CASE AJ-C F2 HOLD
+[H1-NS F2] SENT -> SAVED
+  SAME Start : 2026-02-09T08:00:00 -> 2026-02-09T08:00:00
+  SAME Finish : 2026-02-13T17:00:00 -> 2026-02-13T17:00:00
+  SAME Duration : PT32H0M0S -> PT32H0M0S
+  SAME ActualStart : (none) -> (none)
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : (none) -> (none)
+  SAME PercentComplete : 0 -> 0
+  SAME ActualDuration : PT0H0M0S -> PT0H0M0S
+  SAME RemainingDuration : PT32H0M0S -> PT32H0M0S
+  SAME Work : PT32H0M0S -> PT32H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 41 -> 41
+  SAME Assignment1/Start : 2026-02-09T08:00:00 -> 2026-02-09T08:00:00
+  SAME Assignment1/Finish : 2026-02-13T17:00:00 -> 2026-02-13T17:00:00
+  SAME Assignment1/Work : PT32H0M0S -> PT32H0M0S
+  SAME Assignment1/ActualWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork : PT32H0M0S -> PT32H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE H1-NS F2 HOLD
+[H1-IP F2] SENT -> SAVED
+  SAME Start : 2026-02-09T08:00:00 -> 2026-02-09T08:00:00
+  SAME Finish : 2026-02-13T17:00:00 -> 2026-02-13T17:00:00
+  SAME Duration : PT32H0M0S -> PT32H0M0S
+  SAME ActualStart : 2026-02-09T08:00:00 -> 2026-02-09T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT16H0M0S -> PT16H0M0S
+  SAME RemainingDuration : PT16H0M0S -> PT16H0M0S
+  SAME Work : PT32H0M0S -> PT32H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 42 -> 42
+  SAME Assignment1/Start : 2026-02-09T08:00:00 -> 2026-02-09T08:00:00
+  SAME Assignment1/Finish : 2026-02-13T17:00:00 -> 2026-02-13T17:00:00
+  SAME Assignment1/Work : PT32H0M0S -> PT32H0M0S
+  SAME Assignment1/ActualWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/RemainingWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE H1-IP F2 HOLD
+[H1-S F2] SENT -> SAVED
+  SAME Start : 2026-02-09T08:00:00 -> 2026-02-09T08:00:00
+  SAME Finish : 2026-02-13T17:00:00 -> 2026-02-13T17:00:00
+  SAME Duration : PT32H0M0S -> PT32H0M0S
+  SAME ActualStart : 2026-02-09T08:00:00 -> 2026-02-09T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT16H0M0S -> PT16H0M0S
+  SAME RemainingDuration : PT16H0M0S -> PT16H0M0S
+  SAME Work : PT32H0M0S -> PT32H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 43 -> 43
+  SAME Assignment1/Start : 2026-02-09T08:00:00 -> 2026-02-09T08:00:00
+  SAME Assignment1/Finish : 2026-02-13T17:00:00 -> 2026-02-13T17:00:00
+  SAME Assignment1/Work : PT32H0M0S -> PT32H0M0S
+  SAME Assignment1/ActualWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/RemainingWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE H1-S F2 HOLD
+[H1-O F2] SENT -> SAVED
+  SAME Start : 2026-02-09T08:00:00 -> 2026-02-09T08:00:00
+  SAME Finish : 2026-02-18T17:00:00 -> 2026-02-18T17:00:00
+  SAME Duration : PT56H0M0S -> PT56H0M0S
+  SAME ActualStart : 2026-02-09T08:00:00 -> 2026-02-09T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  ROUND Stop : 2026-02-17T17:00:00 -> 2026-02-18T08:09:36
+  CHANGED PercentComplete : 85 -> 86
+  ROUND ActualDuration : PT48H0M0S -> PT48H9M36S
+  ROUND RemainingDuration : PT8H0M0S -> PT7H50M24S
+  SAME Work : PT56H0M0S -> PT56H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 44 -> 44
+  SAME Assignment1/Start : 2026-02-09T08:00:00 -> 2026-02-09T08:00:00
+  SAME Assignment1/Finish : 2026-02-18T17:00:00 -> 2026-02-18T17:00:00
+  SAME Assignment1/Work : PT56H0M0S -> PT56H0M0S
+  ROUND Assignment1/ActualWork : PT48H0M0S -> PT48H9M36S
+  ROUND Assignment1/RemainingWork : PT8H0M0S -> PT7H50M24S
+  SAME Assignment1/Units : 1 -> 1
+CASE H1-O F2 CHANGED
+[H1-C F2] SENT -> SAVED
+  SAME Start : 2026-02-09T08:00:00 -> 2026-02-09T08:00:00
+  SAME Finish : 2026-02-13T17:00:00 -> 2026-02-13T17:00:00
+  SAME Duration : PT32H0M0S -> PT32H0M0S
+  SAME ActualStart : 2026-02-09T08:00:00 -> 2026-02-09T08:00:00
+  SAME ActualFinish : 2026-02-13T17:00:00 -> 2026-02-13T17:00:00
+  SAME Stop : (none) -> 2026-02-13T17:00:00
+  SAME PercentComplete : 100 -> 100
+  SAME ActualDuration : PT32H0M0S -> PT32H0M0S
+  SAME RemainingDuration : PT0H0M0S -> PT0H0M0S
+  SAME Work : PT32H0M0S -> PT32H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 45 -> 45
+  SAME Assignment1/Start : 2026-02-09T08:00:00 -> 2026-02-09T08:00:00
+  SAME Assignment1/Finish : 2026-02-13T17:00:00 -> 2026-02-13T17:00:00
+  SAME Assignment1/Work : PT32H0M0S -> PT32H0M0S
+  SAME Assignment1/ActualWork : PT32H0M0S -> PT32H0M0S
+  SAME Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE H1-C F2 HOLD
+[H2-NS F2] SENT -> SAVED
+  SAME Start : 2026-02-05T08:00:00 -> 2026-02-05T08:00:00
+  SAME Finish : 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME Duration : PT32H0M0S -> PT32H0M0S
+  SAME ActualStart : (none) -> (none)
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : (none) -> (none)
+  SAME PercentComplete : 0 -> 0
+  SAME ActualDuration : PT0H0M0S -> PT0H0M0S
+  SAME RemainingDuration : PT32H0M0S -> PT32H0M0S
+  SAME Work : PT32H0M0S -> PT32H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 46 -> 46
+  SAME Assignment1/Start : 2026-02-05T08:00:00 -> 2026-02-05T08:00:00
+  SAME Assignment1/Finish : 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME Assignment1/Work : PT32H0M0S -> PT32H0M0S
+  SAME Assignment1/ActualWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork : PT32H0M0S -> PT32H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE H2-NS F2 HOLD
+[H2-IP F2] SENT -> SAVED
+  SAME Start : 2026-02-05T08:00:00 -> 2026-02-05T08:00:00
+  SAME Finish : 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME Duration : PT32H0M0S -> PT32H0M0S
+  SAME ActualStart : 2026-02-05T08:00:00 -> 2026-02-05T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-06T17:00:00 -> 2026-02-06T17:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT16H0M0S -> PT16H0M0S
+  SAME RemainingDuration : PT16H0M0S -> PT16H0M0S
+  SAME Work : PT32H0M0S -> PT32H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 47 -> 47
+  SAME Assignment1/Start : 2026-02-05T08:00:00 -> 2026-02-05T08:00:00
+  SAME Assignment1/Finish : 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME Assignment1/Work : PT32H0M0S -> PT32H0M0S
+  SAME Assignment1/ActualWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/RemainingWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE H2-IP F2 HOLD
+[H2-S F2] SENT -> SAVED
+  SAME Start : 2026-02-05T08:00:00 -> 2026-02-05T08:00:00
+  SAME Finish : 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME Duration : PT32H0M0S -> PT32H0M0S
+  SAME ActualStart : 2026-02-05T08:00:00 -> 2026-02-05T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-06T17:00:00 -> 2026-02-06T17:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT16H0M0S -> PT16H0M0S
+  SAME RemainingDuration : PT16H0M0S -> PT16H0M0S
+  SAME Work : PT32H0M0S -> PT32H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 48 -> 48
+  SAME Assignment1/Start : 2026-02-05T08:00:00 -> 2026-02-05T08:00:00
+  SAME Assignment1/Finish : 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME Assignment1/Work : PT32H0M0S -> PT32H0M0S
+  SAME Assignment1/ActualWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/RemainingWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE H2-S F2 HOLD
+[H2-O F2] SENT -> SAVED
+  SAME Start : 2026-02-05T08:00:00 -> 2026-02-05T08:00:00
+  SAME Finish : 2026-02-16T17:00:00 -> 2026-02-16T17:00:00
+  SAME Duration : PT56H0M0S -> PT56H0M0S
+  SAME ActualStart : 2026-02-05T08:00:00 -> 2026-02-05T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  ROUND Stop : 2026-02-13T17:00:00 -> 2026-02-16T08:09:36
+  CHANGED PercentComplete : 85 -> 86
+  ROUND ActualDuration : PT48H0M0S -> PT48H9M36S
+  ROUND RemainingDuration : PT8H0M0S -> PT7H50M24S
+  SAME Work : PT56H0M0S -> PT56H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 49 -> 49
+  SAME Assignment1/Start : 2026-02-05T08:00:00 -> 2026-02-05T08:00:00
+  SAME Assignment1/Finish : 2026-02-16T17:00:00 -> 2026-02-16T17:00:00
+  SAME Assignment1/Work : PT56H0M0S -> PT56H0M0S
+  ROUND Assignment1/ActualWork : PT48H0M0S -> PT48H9M36S
+  ROUND Assignment1/RemainingWork : PT8H0M0S -> PT7H50M24S
+  SAME Assignment1/Units : 1 -> 1
+CASE H2-O F2 CHANGED
+[H2-C F2] SENT -> SAVED
+  SAME Start : 2026-02-05T08:00:00 -> 2026-02-05T08:00:00
+  SAME Finish : 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME Duration : PT32H0M0S -> PT32H0M0S
+  SAME ActualStart : 2026-02-05T08:00:00 -> 2026-02-05T08:00:00
+  SAME ActualFinish : 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME Stop : (none) -> 2026-02-10T17:00:00
+  SAME PercentComplete : 100 -> 100
+  SAME ActualDuration : PT32H0M0S -> PT32H0M0S
+  SAME RemainingDuration : PT0H0M0S -> PT0H0M0S
+  SAME Work : PT32H0M0S -> PT32H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 50 -> 50
+  SAME Assignment1/Start : 2026-02-05T08:00:00 -> 2026-02-05T08:00:00
+  SAME Assignment1/Finish : 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME Assignment1/Work : PT32H0M0S -> PT32H0M0S
+  SAME Assignment1/ActualWork : PT32H0M0S -> PT32H0M0S
+  SAME Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE H2-C F2 HOLD
+[H3-NS F2] SENT -> SAVED
+  SAME Start : 2026-02-24T08:00:00 -> 2026-02-24T08:00:00
+  SAME Finish : 2026-02-26T17:00:00 -> 2026-02-26T17:00:00
+  SAME Duration : PT20H0M0S -> PT20H0M0S
+  SAME ActualStart : (none) -> (none)
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : (none) -> (none)
+  SAME PercentComplete : 0 -> 0
+  SAME ActualDuration : PT0H0M0S -> PT0H0M0S
+  SAME RemainingDuration : PT20H0M0S -> PT20H0M0S
+  SAME Work : PT20H0M0S -> PT20H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 51 -> 51
+  SAME Assignment1/Start : 2026-02-24T08:00:00 -> 2026-02-24T08:00:00
+  SAME Assignment1/Finish : 2026-02-26T17:00:00 -> 2026-02-26T17:00:00
+  SAME Assignment1/Work : PT20H0M0S -> PT20H0M0S
+  SAME Assignment1/ActualWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork : PT20H0M0S -> PT20H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE H3-NS F2 HOLD
+[H3-IP F2] SENT -> SAVED
+  SAME Start : 2026-02-24T08:00:00 -> 2026-02-24T08:00:00
+  SAME Finish : 2026-02-26T17:00:00 -> 2026-02-26T17:00:00
+  SAME Duration : PT20H0M0S -> PT20H0M0S
+  SAME ActualStart : 2026-02-24T08:00:00 -> 2026-02-24T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-25T10:00:00 -> 2026-02-25T10:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT10H0M0S -> PT10H0M0S
+  SAME RemainingDuration : PT10H0M0S -> PT10H0M0S
+  SAME Work : PT20H0M0S -> PT20H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 52 -> 52
+  SAME Assignment1/Start : 2026-02-24T08:00:00 -> 2026-02-24T08:00:00
+  SAME Assignment1/Finish : 2026-02-26T17:00:00 -> 2026-02-26T17:00:00
+  SAME Assignment1/Work : PT20H0M0S -> PT20H0M0S
+  SAME Assignment1/ActualWork : PT10H0M0S -> PT10H0M0S
+  SAME Assignment1/RemainingWork : PT10H0M0S -> PT10H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE H3-IP F2 HOLD
+[H3-S F2] SENT -> SAVED
+  SAME Start : 2026-02-24T08:00:00 -> 2026-02-24T08:00:00
+  SAME Finish : 2026-02-26T17:00:00 -> 2026-02-26T17:00:00
+  SAME Duration : PT20H0M0S -> PT20H0M0S
+  SAME ActualStart : 2026-02-24T08:00:00 -> 2026-02-24T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-25T10:00:00 -> 2026-02-25T10:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT10H0M0S -> PT10H0M0S
+  SAME RemainingDuration : PT10H0M0S -> PT10H0M0S
+  SAME Work : PT20H0M0S -> PT20H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 53 -> 53
+  SAME Assignment1/Start : 2026-02-24T08:00:00 -> 2026-02-24T08:00:00
+  SAME Assignment1/Finish : 2026-02-26T17:00:00 -> 2026-02-26T17:00:00
+  SAME Assignment1/Work : PT20H0M0S -> PT20H0M0S
+  SAME Assignment1/ActualWork : PT10H0M0S -> PT10H0M0S
+  SAME Assignment1/RemainingWork : PT10H0M0S -> PT10H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE H3-S F2 HOLD
+[H3-O F2] SENT -> SAVED
+  SAME Start : 2026-02-24T08:00:00 -> 2026-02-24T08:00:00
+  SAME Finish : 2026-03-02T17:00:00 -> 2026-03-02T17:00:00
+  SAME Duration : PT36H0M0S -> PT36H0M0S
+  SAME ActualStart : 2026-02-24T08:00:00 -> 2026-02-24T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  ROUND Stop : 2026-02-27T17:00:00 -> 2026-03-02T08:04:48
+  CHANGED PercentComplete : 77 -> 78
+  ROUND ActualDuration : PT28H0M0S -> PT28H4M48S
+  ROUND RemainingDuration : PT8H0M0S -> PT7H55M12S
+  SAME Work : PT36H0M0S -> PT36H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 54 -> 54
+  SAME Assignment1/Start : 2026-02-24T08:00:00 -> 2026-02-24T08:00:00
+  SAME Assignment1/Finish : 2026-03-02T17:00:00 -> 2026-03-02T17:00:00
+  SAME Assignment1/Work : PT36H0M0S -> PT36H0M0S
+  ROUND Assignment1/ActualWork : PT28H0M0S -> PT28H4M48S
+  ROUND Assignment1/RemainingWork : PT8H0M0S -> PT7H55M12S
+  SAME Assignment1/Units : 1 -> 1
+CASE H3-O F2 CHANGED
+[H3-C F2] SENT -> SAVED
+  SAME Start : 2026-02-24T08:00:00 -> 2026-02-24T08:00:00
+  SAME Finish : 2026-02-26T17:00:00 -> 2026-02-26T17:00:00
+  SAME Duration : PT20H0M0S -> PT20H0M0S
+  SAME ActualStart : 2026-02-24T08:00:00 -> 2026-02-24T08:00:00
+  SAME ActualFinish : 2026-02-26T17:00:00 -> 2026-02-26T17:00:00
+  SAME Stop : (none) -> 2026-02-26T17:00:00
+  SAME PercentComplete : 100 -> 100
+  SAME ActualDuration : PT20H0M0S -> PT20H0M0S
+  SAME RemainingDuration : PT0H0M0S -> PT0H0M0S
+  SAME Work : PT20H0M0S -> PT20H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 55 -> 55
+  SAME Assignment1/Start : 2026-02-24T08:00:00 -> 2026-02-24T08:00:00
+  SAME Assignment1/Finish : 2026-02-26T17:00:00 -> 2026-02-26T17:00:00
+  SAME Assignment1/Work : PT20H0M0S -> PT20H0M0S
+  SAME Assignment1/ActualWork : PT20H0M0S -> PT20H0M0S
+  SAME Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE H3-C F2 HOLD
+[HS-NS F2] SENT -> SAVED
+  SAME Start : 2026-02-11T08:00:00 -> 2026-02-11T08:00:00
+  SAME Finish : 2026-02-13T17:00:00 -> 2026-02-13T17:00:00
+  SAME Duration : PT16H0M0S -> PT16H0M0S
+  SAME ActualStart : (none) -> (none)
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : (none) -> (none)
+  SAME PercentComplete : 0 -> 0
+  SAME ActualDuration : PT0H0M0S -> PT0H0M0S
+  SAME RemainingDuration : PT16H0M0S -> PT16H0M0S
+  SAME Work : PT16H0M0S -> PT16H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 56 -> 56
+  EQUIV Assignment1/Start : 2026-02-11T08:00:00 -> 2026-02-12T08:00:00
+  SAME Assignment1/Finish : 2026-02-13T17:00:00 -> 2026-02-13T17:00:00
+  SAME Assignment1/Work : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/ActualWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE HS-NS F2 EQUIV
+[HS-IP F2] SENT -> SAVED
+  SAME Start : 2026-02-11T08:00:00 -> 2026-02-11T08:00:00
+  SAME Finish : 2026-02-13T17:00:00 -> 2026-02-13T17:00:00
+  SAME Duration : PT16H0M0S -> PT16H0M0S
+  SAME ActualStart : 2026-02-11T08:00:00 -> 2026-02-11T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-12T17:00:00 -> 2026-02-12T17:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT8H0M0S -> PT8H0M0S
+  SAME RemainingDuration : PT8H0M0S -> PT8H0M0S
+  SAME Work : PT16H0M0S -> PT16H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 57 -> 57
+  EQUIV Assignment1/Start : 2026-02-11T08:00:00 -> 2026-02-12T08:00:00
+  SAME Assignment1/Finish : 2026-02-13T17:00:00 -> 2026-02-13T17:00:00
+  SAME Assignment1/Work : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/ActualWork : PT8H0M0S -> PT8H0M0S
+  SAME Assignment1/RemainingWork : PT8H0M0S -> PT8H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE HS-IP F2 EQUIV
+[HS-S F2] SENT -> SAVED
+  SAME Start : 2026-02-11T08:00:00 -> 2026-02-11T08:00:00
+  SAME Finish : 2026-02-13T17:00:00 -> 2026-02-13T17:00:00
+  SAME Duration : PT16H0M0S -> PT16H0M0S
+  SAME ActualStart : 2026-02-11T08:00:00 -> 2026-02-11T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-12T17:00:00 -> 2026-02-12T17:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT8H0M0S -> PT8H0M0S
+  SAME RemainingDuration : PT8H0M0S -> PT8H0M0S
+  SAME Work : PT16H0M0S -> PT16H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 58 -> 58
+  EQUIV Assignment1/Start : 2026-02-11T08:00:00 -> 2026-02-12T08:00:00
+  SAME Assignment1/Finish : 2026-02-13T17:00:00 -> 2026-02-13T17:00:00
+  SAME Assignment1/Work : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/ActualWork : PT8H0M0S -> PT8H0M0S
+  SAME Assignment1/RemainingWork : PT8H0M0S -> PT8H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE HS-S F2 EQUIV
+[HS-O F2] SENT -> SAVED
+  SAME Start : 2026-02-11T08:00:00 -> 2026-02-11T08:00:00
+  SAME Finish : 2026-02-19T17:00:00 -> 2026-02-19T17:00:00
+  SAME Duration : PT48H0M0S -> PT48H0M0S
+  SAME ActualStart : 2026-02-11T08:00:00 -> 2026-02-11T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  ROUND Stop : 2026-02-18T17:00:00 -> 2026-02-18T16:50:24
+  SAME PercentComplete : 83 -> 83
+  ROUND ActualDuration : PT40H0M0S -> PT39H50M24S
+  ROUND RemainingDuration : PT8H0M0S -> PT8H9M36S
+  SAME Work : PT48H0M0S -> PT48H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 59 -> 59
+  EQUIV Assignment1/Start : 2026-02-11T08:00:00 -> 2026-02-12T08:00:00
+  SAME Assignment1/Finish : 2026-02-19T17:00:00 -> 2026-02-19T17:00:00
+  SAME Assignment1/Work : PT48H0M0S -> PT48H0M0S
+  ROUND Assignment1/ActualWork : PT40H0M0S -> PT39H50M24S
+  ROUND Assignment1/RemainingWork : PT8H0M0S -> PT8H9M36S
+  SAME Assignment1/Units : 1 -> 1
+CASE HS-O F2 EQUIV
+[HS-C F2] SENT -> SAVED
+  SAME Start : 2026-02-11T08:00:00 -> 2026-02-11T08:00:00
+  SAME Finish : 2026-02-13T17:00:00 -> 2026-02-13T17:00:00
+  SAME Duration : PT16H0M0S -> PT16H0M0S
+  SAME ActualStart : 2026-02-11T08:00:00 -> 2026-02-11T08:00:00
+  SAME ActualFinish : 2026-02-13T17:00:00 -> 2026-02-13T17:00:00
+  SAME Stop : (none) -> 2026-02-13T17:00:00
+  SAME PercentComplete : 100 -> 100
+  SAME ActualDuration : PT16H0M0S -> PT16H0M0S
+  SAME RemainingDuration : PT0H0M0S -> PT0H0M0S
+  SAME Work : PT16H0M0S -> PT16H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 60 -> 60
+  EQUIV Assignment1/Start : 2026-02-11T08:00:00 -> 2026-02-12T08:00:00
+  SAME Assignment1/Finish : 2026-02-13T17:00:00 -> 2026-02-13T17:00:00
+  SAME Assignment1/Work : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/ActualWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE HS-C F2 EQUIV
+[WS-NS F2] SENT -> SAVED
+  SAME Start : 2026-02-07T08:00:00 -> 2026-02-07T08:00:00
+  SAME Finish : 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME Duration : PT16H0M0S -> PT16H0M0S
+  SAME ActualStart : (none) -> (none)
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : (none) -> (none)
+  SAME PercentComplete : 0 -> 0
+  SAME ActualDuration : PT0H0M0S -> PT0H0M0S
+  SAME RemainingDuration : PT16H0M0S -> PT16H0M0S
+  SAME Work : PT16H0M0S -> PT16H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 61 -> 61
+  EQUIV Assignment1/Start : 2026-02-07T08:00:00 -> 2026-02-09T08:00:00
+  SAME Assignment1/Finish : 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME Assignment1/Work : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/ActualWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE WS-NS F2 EQUIV
+[WS-IP F2] SENT -> SAVED
+  SAME Start : 2026-02-07T08:00:00 -> 2026-02-07T08:00:00
+  SAME Finish : 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME Duration : PT16H0M0S -> PT16H0M0S
+  SAME ActualStart : 2026-02-07T08:00:00 -> 2026-02-07T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-09T17:00:00 -> 2026-02-09T17:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT8H0M0S -> PT8H0M0S
+  SAME RemainingDuration : PT8H0M0S -> PT8H0M0S
+  SAME Work : PT16H0M0S -> PT16H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 62 -> 62
+  EQUIV Assignment1/Start : 2026-02-07T08:00:00 -> 2026-02-09T08:00:00
+  SAME Assignment1/Finish : 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME Assignment1/Work : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/ActualWork : PT8H0M0S -> PT8H0M0S
+  SAME Assignment1/RemainingWork : PT8H0M0S -> PT8H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE WS-IP F2 EQUIV
+[WS-S F2] SENT -> SAVED
+  SAME Start : 2026-02-07T08:00:00 -> 2026-02-07T08:00:00
+  SAME Finish : 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME Duration : PT16H0M0S -> PT16H0M0S
+  SAME ActualStart : 2026-02-07T08:00:00 -> 2026-02-07T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-09T17:00:00 -> 2026-02-09T17:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT8H0M0S -> PT8H0M0S
+  SAME RemainingDuration : PT8H0M0S -> PT8H0M0S
+  SAME Work : PT16H0M0S -> PT16H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 63 -> 63
+  EQUIV Assignment1/Start : 2026-02-07T08:00:00 -> 2026-02-09T08:00:00
+  SAME Assignment1/Finish : 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME Assignment1/Work : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/ActualWork : PT8H0M0S -> PT8H0M0S
+  SAME Assignment1/RemainingWork : PT8H0M0S -> PT8H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE WS-S F2 EQUIV
+[WS-O F2] SENT -> SAVED
+  SAME Start : 2026-02-07T08:00:00 -> 2026-02-07T08:00:00
+  SAME Finish : 2026-02-18T17:00:00 -> 2026-02-18T17:00:00
+  SAME Duration : PT56H0M0S -> PT56H0M0S
+  SAME ActualStart : 2026-02-07T08:00:00 -> 2026-02-07T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  ROUND Stop : 2026-02-17T17:00:00 -> 2026-02-18T08:09:36
+  CHANGED PercentComplete : 85 -> 86
+  ROUND ActualDuration : PT48H0M0S -> PT48H9M36S
+  ROUND RemainingDuration : PT8H0M0S -> PT7H50M24S
+  SAME Work : PT56H0M0S -> PT56H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 64 -> 64
+  EQUIV Assignment1/Start : 2026-02-07T08:00:00 -> 2026-02-09T08:00:00
+  SAME Assignment1/Finish : 2026-02-18T17:00:00 -> 2026-02-18T17:00:00
+  SAME Assignment1/Work : PT56H0M0S -> PT56H0M0S
+  ROUND Assignment1/ActualWork : PT48H0M0S -> PT48H9M36S
+  ROUND Assignment1/RemainingWork : PT8H0M0S -> PT7H50M24S
+  SAME Assignment1/Units : 1 -> 1
+CASE WS-O F2 CHANGED
+[WS-C F2] SENT -> SAVED
+  SAME Start : 2026-02-07T08:00:00 -> 2026-02-07T08:00:00
+  SAME Finish : 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME Duration : PT16H0M0S -> PT16H0M0S
+  SAME ActualStart : 2026-02-07T08:00:00 -> 2026-02-07T08:00:00
+  SAME ActualFinish : 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME Stop : (none) -> 2026-02-10T17:00:00
+  SAME PercentComplete : 100 -> 100
+  SAME ActualDuration : PT16H0M0S -> PT16H0M0S
+  SAME RemainingDuration : PT0H0M0S -> PT0H0M0S
+  SAME Work : PT16H0M0S -> PT16H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 65 -> 65
+  EQUIV Assignment1/Start : 2026-02-07T08:00:00 -> 2026-02-09T08:00:00
+  SAME Assignment1/Finish : 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME Assignment1/Work : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/ActualWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE WS-C F2 EQUIV
+[HE-NS F2] SENT -> SAVED
+  SAME Start : 2026-02-05T08:00:00 -> 2026-02-05T08:00:00
+  EQUIV Finish : 2026-02-11T17:00:00 -> 2026-02-10T17:00:00
+  SAME Duration : PT32H0M0S -> PT32H0M0S
+  SAME ActualStart : (none) -> (none)
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : (none) -> (none)
+  SAME PercentComplete : 0 -> 0
+  SAME ActualDuration : PT0H0M0S -> PT0H0M0S
+  SAME RemainingDuration : PT32H0M0S -> PT32H0M0S
+  SAME Work : PT32H0M0S -> PT32H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 66 -> 66
+  SAME Assignment1/Start : 2026-02-05T08:00:00 -> 2026-02-05T08:00:00
+  EQUIV Assignment1/Finish : 2026-02-11T17:00:00 -> 2026-02-10T17:00:00
+  SAME Assignment1/Work : PT32H0M0S -> PT32H0M0S
+  SAME Assignment1/ActualWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork : PT32H0M0S -> PT32H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE HE-NS F2 EQUIV
+[HE-IP F2] SENT -> SAVED
+  SAME Start : 2026-02-05T08:00:00 -> 2026-02-05T08:00:00
+  EQUIV Finish : 2026-02-11T17:00:00 -> 2026-02-10T17:00:00
+  SAME Duration : PT32H0M0S -> PT32H0M0S
+  SAME ActualStart : 2026-02-05T08:00:00 -> 2026-02-05T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-06T17:00:00 -> 2026-02-06T17:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT16H0M0S -> PT16H0M0S
+  SAME RemainingDuration : PT16H0M0S -> PT16H0M0S
+  SAME Work : PT32H0M0S -> PT32H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 67 -> 67
+  SAME Assignment1/Start : 2026-02-05T08:00:00 -> 2026-02-05T08:00:00
+  EQUIV Assignment1/Finish : 2026-02-11T17:00:00 -> 2026-02-10T17:00:00
+  SAME Assignment1/Work : PT32H0M0S -> PT32H0M0S
+  SAME Assignment1/ActualWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/RemainingWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE HE-IP F2 EQUIV
+[HE-S F2] SENT -> SAVED
+  SAME Start : 2026-02-05T08:00:00 -> 2026-02-05T08:00:00
+  EQUIV Finish : 2026-02-11T17:00:00 -> 2026-02-10T17:00:00
+  SAME Duration : PT32H0M0S -> PT32H0M0S
+  SAME ActualStart : 2026-02-05T08:00:00 -> 2026-02-05T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-06T17:00:00 -> 2026-02-06T17:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT16H0M0S -> PT16H0M0S
+  SAME RemainingDuration : PT16H0M0S -> PT16H0M0S
+  SAME Work : PT32H0M0S -> PT32H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 68 -> 68
+  SAME Assignment1/Start : 2026-02-05T08:00:00 -> 2026-02-05T08:00:00
+  EQUIV Assignment1/Finish : 2026-02-11T17:00:00 -> 2026-02-10T17:00:00
+  SAME Assignment1/Work : PT32H0M0S -> PT32H0M0S
+  SAME Assignment1/ActualWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/RemainingWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE HE-S F2 EQUIV
+[HE-O F2] SENT -> SAVED
+  SAME Start : 2026-02-05T08:00:00 -> 2026-02-05T08:00:00
+  EQUIV Finish : 2026-02-11T17:00:00 -> 2026-02-10T17:00:00
+  SAME Duration : PT32H0M0S -> PT32H0M0S
+  SAME ActualStart : 2026-02-05T08:00:00 -> 2026-02-05T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-09T17:00:00 -> 2026-02-09T17:00:00
+  SAME PercentComplete : 75 -> 75
+  SAME ActualDuration : PT24H0M0S -> PT24H0M0S
+  SAME RemainingDuration : PT8H0M0S -> PT8H0M0S
+  SAME Work : PT32H0M0S -> PT32H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 69 -> 69
+  SAME Assignment1/Start : 2026-02-05T08:00:00 -> 2026-02-05T08:00:00
+  EQUIV Assignment1/Finish : 2026-02-11T17:00:00 -> 2026-02-10T17:00:00
+  SAME Assignment1/Work : PT32H0M0S -> PT32H0M0S
+  SAME Assignment1/ActualWork : PT24H0M0S -> PT24H0M0S
+  SAME Assignment1/RemainingWork : PT8H0M0S -> PT8H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE HE-O F2 EQUIV
+[HE-C F2] SENT -> SAVED
+  SAME Start : 2026-02-05T08:00:00 -> 2026-02-05T08:00:00
+  EQUIV Finish : 2026-02-11T17:00:00 -> 2026-02-10T17:00:00
+  SAME Duration : PT32H0M0S -> PT32H0M0S
+  SAME ActualStart : 2026-02-05T08:00:00 -> 2026-02-05T08:00:00
+  EQUIV ActualFinish : 2026-02-11T17:00:00 -> 2026-02-10T17:00:00
+  SAME Stop : (none) -> 2026-02-10T17:00:00
+  SAME PercentComplete : 100 -> 100
+  SAME ActualDuration : PT32H0M0S -> PT32H0M0S
+  SAME RemainingDuration : PT0H0M0S -> PT0H0M0S
+  SAME Work : PT32H0M0S -> PT32H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 70 -> 70
+  SAME Assignment1/Start : 2026-02-05T08:00:00 -> 2026-02-05T08:00:00
+  EQUIV Assignment1/Finish : 2026-02-11T17:00:00 -> 2026-02-10T17:00:00
+  SAME Assignment1/Work : PT32H0M0S -> PT32H0M0S
+  SAME Assignment1/ActualWork : PT32H0M0S -> PT32H0M0S
+  SAME Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE HE-C F2 EQUIV
+[WE-NS F2] SENT -> SAVED
+  SAME Start : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  EQUIV Finish : 2026-02-07T17:00:00 -> 2026-02-06T17:00:00
+  SAME Duration : PT40H0M0S -> PT40H0M0S
+  SAME ActualStart : (none) -> (none)
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : (none) -> (none)
+  SAME PercentComplete : 0 -> 0
+  SAME ActualDuration : PT0H0M0S -> PT0H0M0S
+  SAME RemainingDuration : PT40H0M0S -> PT40H0M0S
+  SAME Work : PT40H0M0S -> PT40H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 71 -> 71
+  SAME Assignment1/Start : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  EQUIV Assignment1/Finish : 2026-02-07T17:00:00 -> 2026-02-06T17:00:00
+  SAME Assignment1/Work : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE WE-NS F2 EQUIV
+[WE-IP F2] SENT -> SAVED
+  SAME Start : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  EQUIV Finish : 2026-02-07T17:00:00 -> 2026-02-06T17:00:00
+  SAME Duration : PT40H0M0S -> PT40H0M0S
+  SAME ActualStart : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-04T12:00:00 -> 2026-02-04T12:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT20H0M0S -> PT20H0M0S
+  SAME RemainingDuration : PT20H0M0S -> PT20H0M0S
+  SAME Work : PT40H0M0S -> PT40H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 72 -> 72
+  SAME Assignment1/Start : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  EQUIV Assignment1/Finish : 2026-02-07T17:00:00 -> 2026-02-06T17:00:00
+  SAME Assignment1/Work : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork : PT20H0M0S -> PT20H0M0S
+  SAME Assignment1/RemainingWork : PT20H0M0S -> PT20H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE WE-IP F2 EQUIV
+[WE-S F2] SENT -> SAVED
+  SAME Start : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  EQUIV Finish : 2026-02-07T17:00:00 -> 2026-02-06T17:00:00
+  SAME Duration : PT40H0M0S -> PT40H0M0S
+  SAME ActualStart : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-04T12:00:00 -> 2026-02-04T12:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT20H0M0S -> PT20H0M0S
+  SAME RemainingDuration : PT20H0M0S -> PT20H0M0S
+  SAME Work : PT40H0M0S -> PT40H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 73 -> 73
+  SAME Assignment1/Start : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  EQUIV Assignment1/Finish : 2026-02-07T17:00:00 -> 2026-02-06T17:00:00
+  SAME Assignment1/Work : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork : PT20H0M0S -> PT20H0M0S
+  SAME Assignment1/RemainingWork : PT20H0M0S -> PT20H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE WE-S F2 EQUIV
+[WE-O F2] SENT -> SAVED
+  SAME Start : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  EQUIV Finish : 2026-02-07T17:00:00 -> 2026-02-06T17:00:00
+  SAME Duration : PT40H0M0S -> PT40H0M0S
+  SAME ActualStart : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-05T17:00:00 -> 2026-02-05T17:00:00
+  SAME PercentComplete : 80 -> 80
+  SAME ActualDuration : PT32H0M0S -> PT32H0M0S
+  SAME RemainingDuration : PT8H0M0S -> PT8H0M0S
+  SAME Work : PT40H0M0S -> PT40H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 74 -> 74
+  SAME Assignment1/Start : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  EQUIV Assignment1/Finish : 2026-02-07T17:00:00 -> 2026-02-06T17:00:00
+  SAME Assignment1/Work : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork : PT32H0M0S -> PT32H0M0S
+  SAME Assignment1/RemainingWork : PT8H0M0S -> PT8H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE WE-O F2 EQUIV
+[WE-C F2] SENT -> SAVED
+  SAME Start : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  EQUIV Finish : 2026-02-07T17:00:00 -> 2026-02-06T17:00:00
+  SAME Duration : PT40H0M0S -> PT40H0M0S
+  SAME ActualStart : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  EQUIV ActualFinish : 2026-02-07T17:00:00 -> 2026-02-06T17:00:00
+  SAME Stop : (none) -> 2026-02-06T17:00:00
+  SAME PercentComplete : 100 -> 100
+  SAME ActualDuration : PT40H0M0S -> PT40H0M0S
+  SAME RemainingDuration : PT0H0M0S -> PT0H0M0S
+  SAME Work : PT40H0M0S -> PT40H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 75 -> 75
+  SAME Assignment1/Start : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  EQUIV Assignment1/Finish : 2026-02-07T17:00:00 -> 2026-02-06T17:00:00
+  SAME Assignment1/Work : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE WE-C F2 EQUIV
+[Y1-NS F2] SENT -> SAVED
+  SAME Start : 2026-02-02T20:00:00 -> 2026-02-02T20:00:00
+  EQUIV Finish : 2026-02-05T02:00:00 -> 2026-02-04T17:00:00
+  SAME Duration : PT16H0M0S -> PT16H0M0S
+  SAME ActualStart : (none) -> (none)
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : (none) -> (none)
+  SAME PercentComplete : 0 -> 0
+  SAME ActualDuration : PT0H0M0S -> PT0H0M0S
+  SAME RemainingDuration : PT16H0M0S -> PT16H0M0S
+  SAME Work : PT16H0M0S -> PT16H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 76 -> 76
+  EQUIV Assignment1/Start : 2026-02-02T20:00:00 -> 2026-02-03T08:00:00
+  EQUIV Assignment1/Finish : 2026-02-05T02:00:00 -> 2026-02-04T17:00:00
+  SAME Assignment1/Work : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/ActualWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE Y1-NS F2 EQUIV
+[Y1-IP F2] SENT -> SAVED
+  SAME Start : 2026-02-02T20:00:00 -> 2026-02-02T20:00:00
+  EQUIV Finish : 2026-02-05T02:00:00 -> 2026-02-04T17:00:00
+  SAME Duration : PT16H0M0S -> PT16H0M0S
+  SAME ActualStart : 2026-02-02T20:00:00 -> 2026-02-02T20:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-03T17:00:00 -> 2026-02-03T17:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT8H0M0S -> PT8H0M0S
+  SAME RemainingDuration : PT8H0M0S -> PT8H0M0S
+  SAME Work : PT16H0M0S -> PT16H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 77 -> 77
+  EQUIV Assignment1/Start : 2026-02-02T20:00:00 -> 2026-02-03T08:00:00
+  EQUIV Assignment1/Finish : 2026-02-05T02:00:00 -> 2026-02-04T17:00:00
+  SAME Assignment1/Work : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/ActualWork : PT8H0M0S -> PT8H0M0S
+  SAME Assignment1/RemainingWork : PT8H0M0S -> PT8H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE Y1-IP F2 EQUIV
+[Y1-S F2] SENT -> SAVED
+  SAME Start : 2026-02-02T20:00:00 -> 2026-02-02T20:00:00
+  EQUIV Finish : 2026-02-05T02:00:00 -> 2026-02-04T17:00:00
+  SAME Duration : PT16H0M0S -> PT16H0M0S
+  SAME ActualStart : 2026-02-02T20:00:00 -> 2026-02-02T20:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-03T17:00:00 -> 2026-02-03T17:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT8H0M0S -> PT8H0M0S
+  SAME RemainingDuration : PT8H0M0S -> PT8H0M0S
+  SAME Work : PT16H0M0S -> PT16H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 78 -> 78
+  EQUIV Assignment1/Start : 2026-02-02T20:00:00 -> 2026-02-03T08:00:00
+  EQUIV Assignment1/Finish : 2026-02-05T02:00:00 -> 2026-02-04T17:00:00
+  SAME Assignment1/Work : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/ActualWork : PT8H0M0S -> PT8H0M0S
+  SAME Assignment1/RemainingWork : PT8H0M0S -> PT8H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE Y1-S F2 EQUIV
+[Y1-O F2] SENT -> SAVED
+  SAME Start : 2026-02-02T20:00:00 -> 2026-02-02T20:00:00
+  EQUIV Finish : 2026-02-13T02:00:00 -> 2026-02-12T17:00:00
+  SAME Duration : PT56H0M0S -> PT56H0M0S
+  SAME ActualStart : 2026-02-02T20:00:00 -> 2026-02-02T20:00:00
+  SAME ActualFinish : (none) -> (none)
+  ROUND Stop : 2026-02-10T17:00:00 -> 2026-02-12T08:09:36
+  CHANGED PercentComplete : 85 -> 86
+  ROUND ActualDuration : PT48H0M0S -> PT48H9M36S
+  ROUND RemainingDuration : PT8H0M0S -> PT7H50M24S
+  SAME Work : PT56H0M0S -> PT56H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 79 -> 79
+  EQUIV Assignment1/Start : 2026-02-02T20:00:00 -> 2026-02-03T08:00:00
+  EQUIV Assignment1/Finish : 2026-02-13T02:00:00 -> 2026-02-12T17:00:00
+  SAME Assignment1/Work : PT56H0M0S -> PT56H0M0S
+  ROUND Assignment1/ActualWork : PT48H0M0S -> PT48H9M36S
+  ROUND Assignment1/RemainingWork : PT8H0M0S -> PT7H50M24S
+  SAME Assignment1/Units : 1 -> 1
+CASE Y1-O F2 CHANGED
+[Y1-C F2] SENT -> SAVED
+  SAME Start : 2026-02-02T20:00:00 -> 2026-02-02T20:00:00
+  EQUIV Finish : 2026-02-05T02:00:00 -> 2026-02-04T17:00:00
+  SAME Duration : PT16H0M0S -> PT16H0M0S
+  SAME ActualStart : 2026-02-02T20:00:00 -> 2026-02-02T20:00:00
+  EQUIV ActualFinish : 2026-02-05T02:00:00 -> 2026-02-04T17:00:00
+  SAME Stop : (none) -> 2026-02-04T17:00:00
+  SAME PercentComplete : 100 -> 100
+  SAME ActualDuration : PT16H0M0S -> PT16H0M0S
+  SAME RemainingDuration : PT0H0M0S -> PT0H0M0S
+  SAME Work : PT16H0M0S -> PT16H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 80 -> 80
+  EQUIV Assignment1/Start : 2026-02-02T20:00:00 -> 2026-02-03T08:00:00
+  EQUIV Assignment1/Finish : 2026-02-05T02:00:00 -> 2026-02-04T17:00:00
+  SAME Assignment1/Work : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/ActualWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE Y1-C F2 EQUIV
+[Y2-NS F2] SENT -> SAVED
+  SAME Start : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  EQUIV Finish : 2026-02-05T00:00:00 -> 2026-02-04T17:00:00
+  SAME Duration : PT24H0M0S -> PT24H0M0S
+  SAME ActualStart : (none) -> (none)
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : (none) -> (none)
+  SAME PercentComplete : 0 -> 0
+  SAME ActualDuration : PT0H0M0S -> PT0H0M0S
+  SAME RemainingDuration : PT24H0M0S -> PT24H0M0S
+  SAME Work : PT24H0M0S -> PT24H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 81 -> 81
+  SAME Assignment1/Start : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  EQUIV Assignment1/Finish : 2026-02-05T00:00:00 -> 2026-02-04T17:00:00
+  SAME Assignment1/Work : PT24H0M0S -> PT24H0M0S
+  SAME Assignment1/ActualWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork : PT24H0M0S -> PT24H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE Y2-NS F2 EQUIV
+[Y2-IP F2] SENT -> SAVED
+  SAME Start : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  EQUIV Finish : 2026-02-05T00:00:00 -> 2026-02-04T17:00:00
+  SAME Duration : PT24H0M0S -> PT24H0M0S
+  SAME ActualStart : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-03T12:00:00 -> 2026-02-03T12:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT12H0M0S -> PT12H0M0S
+  SAME RemainingDuration : PT12H0M0S -> PT12H0M0S
+  SAME Work : PT24H0M0S -> PT24H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 82 -> 82
+  SAME Assignment1/Start : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  EQUIV Assignment1/Finish : 2026-02-05T00:00:00 -> 2026-02-04T17:00:00
+  SAME Assignment1/Work : PT24H0M0S -> PT24H0M0S
+  SAME Assignment1/ActualWork : PT12H0M0S -> PT12H0M0S
+  SAME Assignment1/RemainingWork : PT12H0M0S -> PT12H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE Y2-IP F2 EQUIV
+[Y2-S F2] SENT -> SAVED
+  SAME Start : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  EQUIV Finish : 2026-02-05T00:00:00 -> 2026-02-04T17:00:00
+  SAME Duration : PT24H0M0S -> PT24H0M0S
+  SAME ActualStart : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-03T12:00:00 -> 2026-02-03T12:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT12H0M0S -> PT12H0M0S
+  SAME RemainingDuration : PT12H0M0S -> PT12H0M0S
+  SAME Work : PT24H0M0S -> PT24H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 83 -> 83
+  SAME Assignment1/Start : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  EQUIV Assignment1/Finish : 2026-02-05T00:00:00 -> 2026-02-04T17:00:00
+  SAME Assignment1/Work : PT24H0M0S -> PT24H0M0S
+  SAME Assignment1/ActualWork : PT12H0M0S -> PT12H0M0S
+  SAME Assignment1/RemainingWork : PT12H0M0S -> PT12H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE Y2-S F2 EQUIV
+[Y2-O F2] SENT -> SAVED
+  SAME Start : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  EQUIV Finish : 2026-02-11T00:00:00 -> 2026-02-10T17:00:00
+  SAME Duration : PT56H0M0S -> PT56H0M0S
+  SAME ActualStart : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  ROUND Stop : 2026-02-09T17:00:00 -> 2026-02-10T08:09:36
+  CHANGED PercentComplete : 85 -> 86
+  ROUND ActualDuration : PT48H0M0S -> PT48H9M36S
+  ROUND RemainingDuration : PT8H0M0S -> PT7H50M24S
+  SAME Work : PT56H0M0S -> PT56H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 84 -> 84
+  SAME Assignment1/Start : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  EQUIV Assignment1/Finish : 2026-02-11T00:00:00 -> 2026-02-10T17:00:00
+  SAME Assignment1/Work : PT56H0M0S -> PT56H0M0S
+  ROUND Assignment1/ActualWork : PT48H0M0S -> PT48H9M36S
+  ROUND Assignment1/RemainingWork : PT8H0M0S -> PT7H50M24S
+  SAME Assignment1/Units : 1 -> 1
+CASE Y2-O F2 CHANGED
+[Y2-C F2] SENT -> SAVED
+  SAME Start : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  EQUIV Finish : 2026-02-05T00:00:00 -> 2026-02-04T17:00:00
+  SAME Duration : PT24H0M0S -> PT24H0M0S
+  SAME ActualStart : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  EQUIV ActualFinish : 2026-02-05T00:00:00 -> 2026-02-04T17:00:00
+  SAME Stop : (none) -> 2026-02-04T17:00:00
+  SAME PercentComplete : 100 -> 100
+  SAME ActualDuration : PT24H0M0S -> PT24H0M0S
+  SAME RemainingDuration : PT0H0M0S -> PT0H0M0S
+  SAME Work : PT24H0M0S -> PT24H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 85 -> 85
+  SAME Assignment1/Start : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  EQUIV Assignment1/Finish : 2026-02-05T00:00:00 -> 2026-02-04T17:00:00
+  SAME Assignment1/Work : PT24H0M0S -> PT24H0M0S
+  SAME Assignment1/ActualWork : PT24H0M0S -> PT24H0M0S
+  SAME Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE Y2-C F2 EQUIV
+[Y2b-NS F2] SENT -> SAVED
+  SAME Start : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  EQUIV Finish : 2026-02-04T23:59:00 -> 2026-02-04T17:00:00
+  SAME Duration : PT24H0M0S -> PT24H0M0S
+  SAME ActualStart : (none) -> (none)
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : (none) -> (none)
+  SAME PercentComplete : 0 -> 0
+  SAME ActualDuration : PT0H0M0S -> PT0H0M0S
+  SAME RemainingDuration : PT24H0M0S -> PT24H0M0S
+  SAME Work : PT24H0M0S -> PT24H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 86 -> 86
+  SAME Assignment1/Start : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  EQUIV Assignment1/Finish : 2026-02-04T23:59:00 -> 2026-02-04T17:00:00
+  SAME Assignment1/Work : PT24H0M0S -> PT24H0M0S
+  SAME Assignment1/ActualWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork : PT24H0M0S -> PT24H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE Y2b-NS F2 EQUIV
+[Y2b-IP F2] SENT -> SAVED
+  SAME Start : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  EQUIV Finish : 2026-02-04T23:59:00 -> 2026-02-04T17:00:00
+  SAME Duration : PT24H0M0S -> PT24H0M0S
+  SAME ActualStart : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-03T12:00:00 -> 2026-02-03T12:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT12H0M0S -> PT12H0M0S
+  SAME RemainingDuration : PT12H0M0S -> PT12H0M0S
+  SAME Work : PT24H0M0S -> PT24H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 87 -> 87
+  SAME Assignment1/Start : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  EQUIV Assignment1/Finish : 2026-02-04T23:59:00 -> 2026-02-04T17:00:00
+  SAME Assignment1/Work : PT24H0M0S -> PT24H0M0S
+  SAME Assignment1/ActualWork : PT12H0M0S -> PT12H0M0S
+  SAME Assignment1/RemainingWork : PT12H0M0S -> PT12H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE Y2b-IP F2 EQUIV
+[Y2b-S F2] SENT -> SAVED
+  SAME Start : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  EQUIV Finish : 2026-02-04T23:59:00 -> 2026-02-04T17:00:00
+  SAME Duration : PT24H0M0S -> PT24H0M0S
+  SAME ActualStart : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-03T12:00:00 -> 2026-02-03T12:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT12H0M0S -> PT12H0M0S
+  SAME RemainingDuration : PT12H0M0S -> PT12H0M0S
+  SAME Work : PT24H0M0S -> PT24H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 88 -> 88
+  SAME Assignment1/Start : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  EQUIV Assignment1/Finish : 2026-02-04T23:59:00 -> 2026-02-04T17:00:00
+  SAME Assignment1/Work : PT24H0M0S -> PT24H0M0S
+  SAME Assignment1/ActualWork : PT12H0M0S -> PT12H0M0S
+  SAME Assignment1/RemainingWork : PT12H0M0S -> PT12H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE Y2b-S F2 EQUIV
+[Y2b-O F2] SENT -> SAVED
+  SAME Start : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  EQUIV Finish : 2026-02-10T23:59:00 -> 2026-02-10T17:00:00
+  SAME Duration : PT56H0M0S -> PT56H0M0S
+  SAME ActualStart : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  ROUND Stop : 2026-02-09T17:00:00 -> 2026-02-10T08:09:36
+  CHANGED PercentComplete : 85 -> 86
+  ROUND ActualDuration : PT48H0M0S -> PT48H9M36S
+  ROUND RemainingDuration : PT8H0M0S -> PT7H50M24S
+  SAME Work : PT56H0M0S -> PT56H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 89 -> 89
+  SAME Assignment1/Start : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  EQUIV Assignment1/Finish : 2026-02-10T23:59:00 -> 2026-02-10T17:00:00
+  SAME Assignment1/Work : PT56H0M0S -> PT56H0M0S
+  ROUND Assignment1/ActualWork : PT48H0M0S -> PT48H9M36S
+  ROUND Assignment1/RemainingWork : PT8H0M0S -> PT7H50M24S
+  SAME Assignment1/Units : 1 -> 1
+CASE Y2b-O F2 CHANGED
+[Y2b-C F2] SENT -> SAVED
+  SAME Start : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  EQUIV Finish : 2026-02-04T23:59:00 -> 2026-02-04T17:00:00
+  SAME Duration : PT24H0M0S -> PT24H0M0S
+  SAME ActualStart : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  EQUIV ActualFinish : 2026-02-04T23:59:00 -> 2026-02-04T17:00:00
+  SAME Stop : (none) -> 2026-02-04T17:00:00
+  SAME PercentComplete : 100 -> 100
+  SAME ActualDuration : PT24H0M0S -> PT24H0M0S
+  SAME RemainingDuration : PT0H0M0S -> PT0H0M0S
+  SAME Work : PT24H0M0S -> PT24H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 90 -> 90
+  SAME Assignment1/Start : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  EQUIV Assignment1/Finish : 2026-02-04T23:59:00 -> 2026-02-04T17:00:00
+  SAME Assignment1/Work : PT24H0M0S -> PT24H0M0S
+  SAME Assignment1/ActualWork : PT24H0M0S -> PT24H0M0S
+  SAME Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE Y2b-C F2 EQUIV
+[Y3-NS F2] SENT -> SAVED
+  SAME Start : 2026-02-02T00:00:00 -> 2026-02-02T00:00:00
+  SAME Finish : 2026-02-05T17:00:00 -> 2026-02-05T17:00:00
+  SAME Duration : PT32H0M0S -> PT32H0M0S
+  SAME ActualStart : (none) -> (none)
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : (none) -> (none)
+  SAME PercentComplete : 0 -> 0
+  SAME ActualDuration : PT0H0M0S -> PT0H0M0S
+  SAME RemainingDuration : PT32H0M0S -> PT32H0M0S
+  SAME Work : PT32H0M0S -> PT32H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 91 -> 91
+  EQUIV Assignment1/Start : 2026-02-02T00:00:00 -> 2026-02-02T08:00:00
+  SAME Assignment1/Finish : 2026-02-05T17:00:00 -> 2026-02-05T17:00:00
+  SAME Assignment1/Work : PT32H0M0S -> PT32H0M0S
+  SAME Assignment1/ActualWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork : PT32H0M0S -> PT32H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE Y3-NS F2 EQUIV
+[Y3-IP F2] SENT -> SAVED
+  SAME Start : 2026-02-02T00:00:00 -> 2026-02-02T00:00:00
+  SAME Finish : 2026-02-05T17:00:00 -> 2026-02-05T17:00:00
+  SAME Duration : PT32H0M0S -> PT32H0M0S
+  SAME ActualStart : 2026-02-02T00:00:00 -> 2026-02-02T00:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-03T17:00:00 -> 2026-02-03T17:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT16H0M0S -> PT16H0M0S
+  SAME RemainingDuration : PT16H0M0S -> PT16H0M0S
+  SAME Work : PT32H0M0S -> PT32H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 92 -> 92
+  EQUIV Assignment1/Start : 2026-02-02T00:00:00 -> 2026-02-02T08:00:00
+  SAME Assignment1/Finish : 2026-02-05T17:00:00 -> 2026-02-05T17:00:00
+  SAME Assignment1/Work : PT32H0M0S -> PT32H0M0S
+  SAME Assignment1/ActualWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/RemainingWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE Y3-IP F2 EQUIV
+[Y3-S F2] SENT -> SAVED
+  SAME Start : 2026-02-02T00:00:00 -> 2026-02-02T00:00:00
+  SAME Finish : 2026-02-05T17:00:00 -> 2026-02-05T17:00:00
+  SAME Duration : PT32H0M0S -> PT32H0M0S
+  SAME ActualStart : 2026-02-02T00:00:00 -> 2026-02-02T00:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-03T17:00:00 -> 2026-02-03T17:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT16H0M0S -> PT16H0M0S
+  SAME RemainingDuration : PT16H0M0S -> PT16H0M0S
+  SAME Work : PT32H0M0S -> PT32H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 93 -> 93
+  EQUIV Assignment1/Start : 2026-02-02T00:00:00 -> 2026-02-02T08:00:00
+  SAME Assignment1/Finish : 2026-02-05T17:00:00 -> 2026-02-05T17:00:00
+  SAME Assignment1/Work : PT32H0M0S -> PT32H0M0S
+  SAME Assignment1/ActualWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/RemainingWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE Y3-S F2 EQUIV
+[Y3-O F2] SENT -> SAVED
+  SAME Start : 2026-02-02T00:00:00 -> 2026-02-02T00:00:00
+  SAME Finish : 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME Duration : PT56H0M0S -> PT56H0M0S
+  SAME ActualStart : 2026-02-02T00:00:00 -> 2026-02-02T00:00:00
+  SAME ActualFinish : (none) -> (none)
+  ROUND Stop : 2026-02-09T17:00:00 -> 2026-02-10T08:09:36
+  CHANGED PercentComplete : 85 -> 86
+  ROUND ActualDuration : PT48H0M0S -> PT48H9M36S
+  ROUND RemainingDuration : PT8H0M0S -> PT7H50M24S
+  SAME Work : PT56H0M0S -> PT56H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 94 -> 94
+  EQUIV Assignment1/Start : 2026-02-02T00:00:00 -> 2026-02-02T08:00:00
+  SAME Assignment1/Finish : 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME Assignment1/Work : PT56H0M0S -> PT56H0M0S
+  ROUND Assignment1/ActualWork : PT48H0M0S -> PT48H9M36S
+  ROUND Assignment1/RemainingWork : PT8H0M0S -> PT7H50M24S
+  SAME Assignment1/Units : 1 -> 1
+CASE Y3-O F2 CHANGED
+[Y3-C F2] SENT -> SAVED
+  SAME Start : 2026-02-02T00:00:00 -> 2026-02-02T00:00:00
+  SAME Finish : 2026-02-05T17:00:00 -> 2026-02-05T17:00:00
+  SAME Duration : PT32H0M0S -> PT32H0M0S
+  SAME ActualStart : 2026-02-02T00:00:00 -> 2026-02-02T00:00:00
+  SAME ActualFinish : 2026-02-05T17:00:00 -> 2026-02-05T17:00:00
+  SAME Stop : (none) -> 2026-02-05T17:00:00
+  SAME PercentComplete : 100 -> 100
+  SAME ActualDuration : PT32H0M0S -> PT32H0M0S
+  SAME RemainingDuration : PT0H0M0S -> PT0H0M0S
+  SAME Work : PT32H0M0S -> PT32H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 95 -> 95
+  EQUIV Assignment1/Start : 2026-02-02T00:00:00 -> 2026-02-02T08:00:00
+  SAME Assignment1/Finish : 2026-02-05T17:00:00 -> 2026-02-05T17:00:00
+  SAME Assignment1/Work : PT32H0M0S -> PT32H0M0S
+  SAME Assignment1/ActualWork : PT32H0M0S -> PT32H0M0S
+  SAME Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE Y3-C F2 EQUIV
+SUMMARY day-F2 HOLD=28 ROUND=0 EQUIV=35 CHANGED=12 OPENFAIL=0 seconds=2.6
+FILE holiday-work-F2 tasks=10
+BUILD HSw-NS start=2026-02-11T08:00:00 planned=2026-02-13T17:00:00 stop=(none) finish=2026-02-13T17:00:00
+  minutes=1440 actual=0 remaining=1440 percent=0 work=1440 people=1
+BUILD HSw-IP start=2026-02-11T08:00:00 planned=2026-02-13T17:00:00 stop=2026-02-12T12:00:00 finish=2026-02-13T17:00:00
+  minutes=1440 actual=720 remaining=720 percent=50 work=1440 people=1
+BUILD HSw-S start=2026-02-11T08:00:00 planned=2026-02-13T17:00:00 stop=2026-02-12T12:00:00 finish=2026-02-13T17:00:00
+  minutes=1440 actual=720 remaining=720 percent=50 work=1440 people=1
+BUILD HSw-O start=2026-02-11T08:00:00 planned=2026-02-13T17:00:00 stop=2026-02-18T17:00:00 finish=2026-02-19T17:00:00
+  minutes=3360 actual=2880 remaining=480 percent=85 work=3360 people=1
+BUILD HSw-C start=2026-02-11T08:00:00 planned=2026-02-13T17:00:00 stop=(none) finish=2026-02-13T17:00:00
+  minutes=1440 actual=1440 remaining=0 percent=100 work=1440 people=1
+BUILD HEw-NS start=2026-02-05T08:00:00 planned=2026-02-11T17:00:00 stop=(none) finish=2026-02-11T17:00:00
+  minutes=2400 actual=0 remaining=2400 percent=0 work=2400 people=1
+BUILD HEw-IP start=2026-02-05T08:00:00 planned=2026-02-11T17:00:00 stop=2026-02-09T12:00:00 finish=2026-02-11T17:00:00
+  minutes=2400 actual=1200 remaining=1200 percent=50 work=2400 people=1
+BUILD HEw-S start=2026-02-05T08:00:00 planned=2026-02-11T17:00:00 stop=2026-02-09T12:00:00 finish=2026-02-11T17:00:00
+  minutes=2400 actual=1200 remaining=1200 percent=50 work=2400 people=1
+BUILD HEw-O start=2026-02-05T08:00:00 planned=2026-02-06T17:00:00 stop=2026-02-10T17:00:00 finish=2026-02-11T17:00:00
+  minutes=2400 actual=1920 remaining=480 percent=80 work=2400 people=1
+BUILD HEw-C start=2026-02-05T08:00:00 planned=2026-02-11T17:00:00 stop=(none) finish=2026-02-11T17:00:00
+  minutes=2400 actual=2400 remaining=0 percent=100 work=2400 people=1
+[HSw-NS F2] SENT -> SAVED
+  SAME Start : 2026-02-11T08:00:00 -> 2026-02-11T08:00:00
+  SAME Finish : 2026-02-13T17:00:00 -> 2026-02-13T17:00:00
+  SAME Duration : PT24H0M0S -> PT24H0M0S
+  SAME ActualStart : (none) -> (none)
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : (none) -> (none)
+  SAME PercentComplete : 0 -> 0
+  SAME ActualDuration : PT0H0M0S -> PT0H0M0S
+  SAME RemainingDuration : PT24H0M0S -> PT24H0M0S
+  SAME Work : PT24H0M0S -> PT24H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 1 -> 1
+  SAME Assignment1/Start : 2026-02-11T08:00:00 -> 2026-02-11T08:00:00
+  SAME Assignment1/Finish : 2026-02-13T17:00:00 -> 2026-02-13T17:00:00
+  SAME Assignment1/Work : PT24H0M0S -> PT24H0M0S
+  SAME Assignment1/ActualWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork : PT24H0M0S -> PT24H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE HSw-NS F2 HOLD
+[HSw-IP F2] SENT -> SAVED
+  SAME Start : 2026-02-11T08:00:00 -> 2026-02-11T08:00:00
+  SAME Finish : 2026-02-13T17:00:00 -> 2026-02-13T17:00:00
+  SAME Duration : PT24H0M0S -> PT24H0M0S
+  SAME ActualStart : 2026-02-11T08:00:00 -> 2026-02-11T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-12T12:00:00 -> 2026-02-12T12:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT12H0M0S -> PT12H0M0S
+  SAME RemainingDuration : PT12H0M0S -> PT12H0M0S
+  SAME Work : PT24H0M0S -> PT24H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 2 -> 2
+  SAME Assignment1/Start : 2026-02-11T08:00:00 -> 2026-02-11T08:00:00
+  SAME Assignment1/Finish : 2026-02-13T17:00:00 -> 2026-02-13T17:00:00
+  SAME Assignment1/Work : PT24H0M0S -> PT24H0M0S
+  SAME Assignment1/ActualWork : PT12H0M0S -> PT12H0M0S
+  SAME Assignment1/RemainingWork : PT12H0M0S -> PT12H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE HSw-IP F2 HOLD
+[HSw-S F2] SENT -> SAVED
+  SAME Start : 2026-02-11T08:00:00 -> 2026-02-11T08:00:00
+  SAME Finish : 2026-02-13T17:00:00 -> 2026-02-13T17:00:00
+  SAME Duration : PT24H0M0S -> PT24H0M0S
+  SAME ActualStart : 2026-02-11T08:00:00 -> 2026-02-11T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-12T12:00:00 -> 2026-02-12T12:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT12H0M0S -> PT12H0M0S
+  SAME RemainingDuration : PT12H0M0S -> PT12H0M0S
+  SAME Work : PT24H0M0S -> PT24H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 3 -> 3
+  SAME Assignment1/Start : 2026-02-11T08:00:00 -> 2026-02-11T08:00:00
+  SAME Assignment1/Finish : 2026-02-13T17:00:00 -> 2026-02-13T17:00:00
+  SAME Assignment1/Work : PT24H0M0S -> PT24H0M0S
+  SAME Assignment1/ActualWork : PT12H0M0S -> PT12H0M0S
+  SAME Assignment1/RemainingWork : PT12H0M0S -> PT12H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE HSw-S F2 HOLD
+[HSw-O F2] SENT -> SAVED
+  SAME Start : 2026-02-11T08:00:00 -> 2026-02-11T08:00:00
+  SAME Finish : 2026-02-19T17:00:00 -> 2026-02-19T17:00:00
+  SAME Duration : PT56H0M0S -> PT56H0M0S
+  SAME ActualStart : 2026-02-11T08:00:00 -> 2026-02-11T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  ROUND Stop : 2026-02-18T17:00:00 -> 2026-02-19T08:09:36
+  CHANGED PercentComplete : 85 -> 86
+  ROUND ActualDuration : PT48H0M0S -> PT48H9M36S
+  ROUND RemainingDuration : PT8H0M0S -> PT7H50M24S
+  SAME Work : PT56H0M0S -> PT56H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 4 -> 4
+  SAME Assignment1/Start : 2026-02-11T08:00:00 -> 2026-02-11T08:00:00
+  SAME Assignment1/Finish : 2026-02-19T17:00:00 -> 2026-02-19T17:00:00
+  SAME Assignment1/Work : PT56H0M0S -> PT56H0M0S
+  ROUND Assignment1/ActualWork : PT48H0M0S -> PT48H9M36S
+  ROUND Assignment1/RemainingWork : PT8H0M0S -> PT7H50M24S
+  SAME Assignment1/Units : 1 -> 1
+CASE HSw-O F2 CHANGED
+[HSw-C F2] SENT -> SAVED
+  SAME Start : 2026-02-11T08:00:00 -> 2026-02-11T08:00:00
+  SAME Finish : 2026-02-13T17:00:00 -> 2026-02-13T17:00:00
+  SAME Duration : PT24H0M0S -> PT24H0M0S
+  SAME ActualStart : 2026-02-11T08:00:00 -> 2026-02-11T08:00:00
+  SAME ActualFinish : 2026-02-13T17:00:00 -> 2026-02-13T17:00:00
+  SAME Stop : (none) -> 2026-02-13T17:00:00
+  SAME PercentComplete : 100 -> 100
+  SAME ActualDuration : PT24H0M0S -> PT24H0M0S
+  SAME RemainingDuration : PT0H0M0S -> PT0H0M0S
+  SAME Work : PT24H0M0S -> PT24H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 5 -> 5
+  SAME Assignment1/Start : 2026-02-11T08:00:00 -> 2026-02-11T08:00:00
+  SAME Assignment1/Finish : 2026-02-13T17:00:00 -> 2026-02-13T17:00:00
+  SAME Assignment1/Work : PT24H0M0S -> PT24H0M0S
+  SAME Assignment1/ActualWork : PT24H0M0S -> PT24H0M0S
+  SAME Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE HSw-C F2 HOLD
+[HEw-NS F2] SENT -> SAVED
+  SAME Start : 2026-02-05T08:00:00 -> 2026-02-05T08:00:00
+  SAME Finish : 2026-02-11T17:00:00 -> 2026-02-11T17:00:00
+  SAME Duration : PT40H0M0S -> PT40H0M0S
+  SAME ActualStart : (none) -> (none)
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : (none) -> (none)
+  SAME PercentComplete : 0 -> 0
+  SAME ActualDuration : PT0H0M0S -> PT0H0M0S
+  SAME RemainingDuration : PT40H0M0S -> PT40H0M0S
+  SAME Work : PT40H0M0S -> PT40H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 6 -> 6
+  SAME Assignment1/Start : 2026-02-05T08:00:00 -> 2026-02-05T08:00:00
+  SAME Assignment1/Finish : 2026-02-11T17:00:00 -> 2026-02-11T17:00:00
+  SAME Assignment1/Work : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE HEw-NS F2 HOLD
+[HEw-IP F2] SENT -> SAVED
+  SAME Start : 2026-02-05T08:00:00 -> 2026-02-05T08:00:00
+  SAME Finish : 2026-02-11T17:00:00 -> 2026-02-11T17:00:00
+  SAME Duration : PT40H0M0S -> PT40H0M0S
+  SAME ActualStart : 2026-02-05T08:00:00 -> 2026-02-05T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-09T12:00:00 -> 2026-02-09T12:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT20H0M0S -> PT20H0M0S
+  SAME RemainingDuration : PT20H0M0S -> PT20H0M0S
+  SAME Work : PT40H0M0S -> PT40H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 7 -> 7
+  SAME Assignment1/Start : 2026-02-05T08:00:00 -> 2026-02-05T08:00:00
+  SAME Assignment1/Finish : 2026-02-11T17:00:00 -> 2026-02-11T17:00:00
+  SAME Assignment1/Work : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork : PT20H0M0S -> PT20H0M0S
+  SAME Assignment1/RemainingWork : PT20H0M0S -> PT20H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE HEw-IP F2 HOLD
+[HEw-S F2] SENT -> SAVED
+  SAME Start : 2026-02-05T08:00:00 -> 2026-02-05T08:00:00
+  SAME Finish : 2026-02-11T17:00:00 -> 2026-02-11T17:00:00
+  SAME Duration : PT40H0M0S -> PT40H0M0S
+  SAME ActualStart : 2026-02-05T08:00:00 -> 2026-02-05T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-09T12:00:00 -> 2026-02-09T12:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT20H0M0S -> PT20H0M0S
+  SAME RemainingDuration : PT20H0M0S -> PT20H0M0S
+  SAME Work : PT40H0M0S -> PT40H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 8 -> 8
+  SAME Assignment1/Start : 2026-02-05T08:00:00 -> 2026-02-05T08:00:00
+  SAME Assignment1/Finish : 2026-02-11T17:00:00 -> 2026-02-11T17:00:00
+  SAME Assignment1/Work : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork : PT20H0M0S -> PT20H0M0S
+  SAME Assignment1/RemainingWork : PT20H0M0S -> PT20H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE HEw-S F2 HOLD
+[HEw-O F2] SENT -> SAVED
+  SAME Start : 2026-02-05T08:00:00 -> 2026-02-05T08:00:00
+  SAME Finish : 2026-02-11T17:00:00 -> 2026-02-11T17:00:00
+  SAME Duration : PT40H0M0S -> PT40H0M0S
+  SAME ActualStart : 2026-02-05T08:00:00 -> 2026-02-05T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME PercentComplete : 80 -> 80
+  SAME ActualDuration : PT32H0M0S -> PT32H0M0S
+  SAME RemainingDuration : PT8H0M0S -> PT8H0M0S
+  SAME Work : PT40H0M0S -> PT40H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 9 -> 9
+  SAME Assignment1/Start : 2026-02-05T08:00:00 -> 2026-02-05T08:00:00
+  SAME Assignment1/Finish : 2026-02-11T17:00:00 -> 2026-02-11T17:00:00
+  SAME Assignment1/Work : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork : PT32H0M0S -> PT32H0M0S
+  SAME Assignment1/RemainingWork : PT8H0M0S -> PT8H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE HEw-O F2 HOLD
+[HEw-C F2] SENT -> SAVED
+  SAME Start : 2026-02-05T08:00:00 -> 2026-02-05T08:00:00
+  SAME Finish : 2026-02-11T17:00:00 -> 2026-02-11T17:00:00
+  SAME Duration : PT40H0M0S -> PT40H0M0S
+  SAME ActualStart : 2026-02-05T08:00:00 -> 2026-02-05T08:00:00
+  SAME ActualFinish : 2026-02-11T17:00:00 -> 2026-02-11T17:00:00
+  SAME Stop : (none) -> 2026-02-11T17:00:00
+  SAME PercentComplete : 100 -> 100
+  SAME ActualDuration : PT40H0M0S -> PT40H0M0S
+  SAME RemainingDuration : PT0H0M0S -> PT0H0M0S
+  SAME Work : PT40H0M0S -> PT40H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 10 -> 10
+  SAME Assignment1/Start : 2026-02-05T08:00:00 -> 2026-02-05T08:00:00
+  SAME Assignment1/Finish : 2026-02-11T17:00:00 -> 2026-02-11T17:00:00
+  SAME Assignment1/Work : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE HEw-C F2 HOLD
+SUMMARY holiday-work-F2 HOLD=9 ROUND=0 EQUIV=0 CHANGED=1 OPENFAIL=0 seconds=0.7
+FILE saturday-work-F2 tasks=10
+BUILD WSw-NS start=2026-02-07T08:00:00 planned=2026-02-10T17:00:00 stop=(none) finish=2026-02-10T17:00:00
+  minutes=1440 actual=0 remaining=1440 percent=0 work=1440 people=1
+BUILD WSw-IP start=2026-02-07T08:00:00 planned=2026-02-10T17:00:00 stop=2026-02-09T12:00:00 finish=2026-02-10T17:00:00
+  minutes=1440 actual=720 remaining=720 percent=50 work=1440 people=1
+BUILD WSw-S start=2026-02-07T08:00:00 planned=2026-02-10T17:00:00 stop=2026-02-09T12:00:00 finish=2026-02-10T17:00:00
+  minutes=1440 actual=720 remaining=720 percent=50 work=1440 people=1
+BUILD WSw-O start=2026-02-07T08:00:00 planned=2026-02-10T17:00:00 stop=2026-02-17T17:00:00 finish=2026-02-18T17:00:00
+  minutes=3840 actual=3360 remaining=480 percent=87 work=3840 people=1
+BUILD WSw-C start=2026-02-07T08:00:00 planned=2026-02-10T17:00:00 stop=(none) finish=2026-02-10T17:00:00
+  minutes=1440 actual=1440 remaining=0 percent=100 work=1440 people=1
+BUILD WEw-NS start=2026-02-02T08:00:00 planned=2026-02-07T17:00:00 stop=(none) finish=2026-02-07T17:00:00
+  minutes=2880 actual=0 remaining=2880 percent=0 work=2880 people=1
+BUILD WEw-IP start=2026-02-02T08:00:00 planned=2026-02-07T17:00:00 stop=2026-02-04T17:00:00 finish=2026-02-07T17:00:00
+  minutes=2880 actual=1440 remaining=1440 percent=50 work=2880 people=1
+BUILD WEw-S start=2026-02-02T08:00:00 planned=2026-02-07T17:00:00 stop=2026-02-04T17:00:00 finish=2026-02-07T17:00:00
+  minutes=2880 actual=1440 remaining=1440 percent=50 work=2880 people=1
+BUILD WEw-O start=2026-02-02T08:00:00 planned=2026-02-03T17:00:00 stop=2026-02-06T17:00:00 finish=2026-02-07T17:00:00
+  minutes=2880 actual=2400 remaining=480 percent=83 work=2880 people=1
+BUILD WEw-C start=2026-02-02T08:00:00 planned=2026-02-07T17:00:00 stop=(none) finish=2026-02-07T17:00:00
+  minutes=2880 actual=2880 remaining=0 percent=100 work=2880 people=1
+[WSw-NS F2] SENT -> SAVED
+  SAME Start : 2026-02-07T08:00:00 -> 2026-02-07T08:00:00
+  SAME Finish : 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME Duration : PT24H0M0S -> PT24H0M0S
+  SAME ActualStart : (none) -> (none)
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : (none) -> (none)
+  SAME PercentComplete : 0 -> 0
+  SAME ActualDuration : PT0H0M0S -> PT0H0M0S
+  SAME RemainingDuration : PT24H0M0S -> PT24H0M0S
+  SAME Work : PT24H0M0S -> PT24H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 1 -> 1
+  SAME Assignment1/Start : 2026-02-07T08:00:00 -> 2026-02-07T08:00:00
+  SAME Assignment1/Finish : 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME Assignment1/Work : PT24H0M0S -> PT24H0M0S
+  SAME Assignment1/ActualWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork : PT24H0M0S -> PT24H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE WSw-NS F2 HOLD
+[WSw-IP F2] SENT -> SAVED
+  SAME Start : 2026-02-07T08:00:00 -> 2026-02-07T08:00:00
+  SAME Finish : 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME Duration : PT24H0M0S -> PT24H0M0S
+  SAME ActualStart : 2026-02-07T08:00:00 -> 2026-02-07T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-09T12:00:00 -> 2026-02-09T12:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT12H0M0S -> PT12H0M0S
+  SAME RemainingDuration : PT12H0M0S -> PT12H0M0S
+  SAME Work : PT24H0M0S -> PT24H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 2 -> 2
+  SAME Assignment1/Start : 2026-02-07T08:00:00 -> 2026-02-07T08:00:00
+  SAME Assignment1/Finish : 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME Assignment1/Work : PT24H0M0S -> PT24H0M0S
+  SAME Assignment1/ActualWork : PT12H0M0S -> PT12H0M0S
+  SAME Assignment1/RemainingWork : PT12H0M0S -> PT12H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE WSw-IP F2 HOLD
+[WSw-S F2] SENT -> SAVED
+  SAME Start : 2026-02-07T08:00:00 -> 2026-02-07T08:00:00
+  SAME Finish : 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME Duration : PT24H0M0S -> PT24H0M0S
+  SAME ActualStart : 2026-02-07T08:00:00 -> 2026-02-07T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-09T12:00:00 -> 2026-02-09T12:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT12H0M0S -> PT12H0M0S
+  SAME RemainingDuration : PT12H0M0S -> PT12H0M0S
+  SAME Work : PT24H0M0S -> PT24H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 3 -> 3
+  SAME Assignment1/Start : 2026-02-07T08:00:00 -> 2026-02-07T08:00:00
+  SAME Assignment1/Finish : 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME Assignment1/Work : PT24H0M0S -> PT24H0M0S
+  SAME Assignment1/ActualWork : PT12H0M0S -> PT12H0M0S
+  SAME Assignment1/RemainingWork : PT12H0M0S -> PT12H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE WSw-S F2 HOLD
+[WSw-O F2] SENT -> SAVED
+  SAME Start : 2026-02-07T08:00:00 -> 2026-02-07T08:00:00
+  SAME Finish : 2026-02-18T17:00:00 -> 2026-02-18T17:00:00
+  SAME Duration : PT64H0M0S -> PT64H0M0S
+  SAME ActualStart : 2026-02-07T08:00:00 -> 2026-02-07T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  ROUND Stop : 2026-02-17T17:00:00 -> 2026-02-18T08:19:12
+  CHANGED PercentComplete : 87 -> 88
+  ROUND ActualDuration : PT56H0M0S -> PT56H19M12S
+  ROUND RemainingDuration : PT8H0M0S -> PT7H40M48S
+  SAME Work : PT64H0M0S -> PT64H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 4 -> 4
+  SAME Assignment1/Start : 2026-02-07T08:00:00 -> 2026-02-07T08:00:00
+  SAME Assignment1/Finish : 2026-02-18T17:00:00 -> 2026-02-18T17:00:00
+  SAME Assignment1/Work : PT64H0M0S -> PT64H0M0S
+  ROUND Assignment1/ActualWork : PT56H0M0S -> PT56H19M12S
+  ROUND Assignment1/RemainingWork : PT8H0M0S -> PT7H40M48S
+  SAME Assignment1/Units : 1 -> 1
+CASE WSw-O F2 CHANGED
+[WSw-C F2] SENT -> SAVED
+  SAME Start : 2026-02-07T08:00:00 -> 2026-02-07T08:00:00
+  SAME Finish : 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME Duration : PT24H0M0S -> PT24H0M0S
+  SAME ActualStart : 2026-02-07T08:00:00 -> 2026-02-07T08:00:00
+  SAME ActualFinish : 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME Stop : (none) -> 2026-02-10T17:00:00
+  SAME PercentComplete : 100 -> 100
+  SAME ActualDuration : PT24H0M0S -> PT24H0M0S
+  SAME RemainingDuration : PT0H0M0S -> PT0H0M0S
+  SAME Work : PT24H0M0S -> PT24H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 5 -> 5
+  SAME Assignment1/Start : 2026-02-07T08:00:00 -> 2026-02-07T08:00:00
+  SAME Assignment1/Finish : 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME Assignment1/Work : PT24H0M0S -> PT24H0M0S
+  SAME Assignment1/ActualWork : PT24H0M0S -> PT24H0M0S
+  SAME Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE WSw-C F2 HOLD
+[WEw-NS F2] SENT -> SAVED
+  SAME Start : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  SAME Finish : 2026-02-07T17:00:00 -> 2026-02-07T17:00:00
+  SAME Duration : PT48H0M0S -> PT48H0M0S
+  SAME ActualStart : (none) -> (none)
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : (none) -> (none)
+  SAME PercentComplete : 0 -> 0
+  SAME ActualDuration : PT0H0M0S -> PT0H0M0S
+  SAME RemainingDuration : PT48H0M0S -> PT48H0M0S
+  SAME Work : PT48H0M0S -> PT48H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 6 -> 6
+  SAME Assignment1/Start : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  SAME Assignment1/Finish : 2026-02-07T17:00:00 -> 2026-02-07T17:00:00
+  SAME Assignment1/Work : PT48H0M0S -> PT48H0M0S
+  SAME Assignment1/ActualWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork : PT48H0M0S -> PT48H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE WEw-NS F2 HOLD
+[WEw-IP F2] SENT -> SAVED
+  SAME Start : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  SAME Finish : 2026-02-07T17:00:00 -> 2026-02-07T17:00:00
+  SAME Duration : PT48H0M0S -> PT48H0M0S
+  SAME ActualStart : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-04T17:00:00 -> 2026-02-04T17:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT24H0M0S -> PT24H0M0S
+  SAME RemainingDuration : PT24H0M0S -> PT24H0M0S
+  SAME Work : PT48H0M0S -> PT48H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 7 -> 7
+  SAME Assignment1/Start : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  SAME Assignment1/Finish : 2026-02-07T17:00:00 -> 2026-02-07T17:00:00
+  SAME Assignment1/Work : PT48H0M0S -> PT48H0M0S
+  SAME Assignment1/ActualWork : PT24H0M0S -> PT24H0M0S
+  SAME Assignment1/RemainingWork : PT24H0M0S -> PT24H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE WEw-IP F2 HOLD
+[WEw-S F2] SENT -> SAVED
+  SAME Start : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  SAME Finish : 2026-02-07T17:00:00 -> 2026-02-07T17:00:00
+  SAME Duration : PT48H0M0S -> PT48H0M0S
+  SAME ActualStart : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-04T17:00:00 -> 2026-02-04T17:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT24H0M0S -> PT24H0M0S
+  SAME RemainingDuration : PT24H0M0S -> PT24H0M0S
+  SAME Work : PT48H0M0S -> PT48H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 8 -> 8
+  SAME Assignment1/Start : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  SAME Assignment1/Finish : 2026-02-07T17:00:00 -> 2026-02-07T17:00:00
+  SAME Assignment1/Work : PT48H0M0S -> PT48H0M0S
+  SAME Assignment1/ActualWork : PT24H0M0S -> PT24H0M0S
+  SAME Assignment1/RemainingWork : PT24H0M0S -> PT24H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE WEw-S F2 HOLD
+[WEw-O F2] SENT -> SAVED
+  SAME Start : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  SAME Finish : 2026-02-07T17:00:00 -> 2026-02-07T17:00:00
+  SAME Duration : PT48H0M0S -> PT48H0M0S
+  SAME ActualStart : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  ROUND Stop : 2026-02-06T17:00:00 -> 2026-02-06T16:50:24
+  SAME PercentComplete : 83 -> 83
+  ROUND ActualDuration : PT40H0M0S -> PT39H50M24S
+  ROUND RemainingDuration : PT8H0M0S -> PT8H9M36S
+  SAME Work : PT48H0M0S -> PT48H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 9 -> 9
+  SAME Assignment1/Start : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  SAME Assignment1/Finish : 2026-02-07T17:00:00 -> 2026-02-07T17:00:00
+  SAME Assignment1/Work : PT48H0M0S -> PT48H0M0S
+  ROUND Assignment1/ActualWork : PT40H0M0S -> PT39H50M24S
+  ROUND Assignment1/RemainingWork : PT8H0M0S -> PT8H9M36S
+  SAME Assignment1/Units : 1 -> 1
+CASE WEw-O F2 ROUND
+[WEw-C F2] SENT -> SAVED
+  SAME Start : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  SAME Finish : 2026-02-07T17:00:00 -> 2026-02-07T17:00:00
+  SAME Duration : PT48H0M0S -> PT48H0M0S
+  SAME ActualStart : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  SAME ActualFinish : 2026-02-07T17:00:00 -> 2026-02-07T17:00:00
+  SAME Stop : (none) -> 2026-02-07T17:00:00
+  SAME PercentComplete : 100 -> 100
+  SAME ActualDuration : PT48H0M0S -> PT48H0M0S
+  SAME RemainingDuration : PT0H0M0S -> PT0H0M0S
+  SAME Work : PT48H0M0S -> PT48H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 10 -> 10
+  SAME Assignment1/Start : 2026-02-02T08:00:00 -> 2026-02-02T08:00:00
+  SAME Assignment1/Finish : 2026-02-07T17:00:00 -> 2026-02-07T17:00:00
+  SAME Assignment1/Work : PT48H0M0S -> PT48H0M0S
+  SAME Assignment1/ActualWork : PT48H0M0S -> PT48H0M0S
+  SAME Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE WEw-C F2 HOLD
+SUMMARY saturday-work-F2 HOLD=8 ROUND=1 EQUIV=0 CHANGED=1 OPENFAIL=0 seconds=0.8
+FILE night-F2 tasks=20
+BUILD N1-NS start=2026-02-02T22:00:00 planned=2026-02-03T06:00:00 stop=(none) finish=2026-02-03T06:00:00
+  minutes=480 actual=0 remaining=480 percent=0 work=480 people=1
+BUILD N1-IP start=2026-02-02T22:00:00 planned=2026-02-03T06:00:00 stop=2026-02-03T02:00:00 finish=2026-02-03T06:00:00
+  minutes=480 actual=240 remaining=240 percent=50 work=480 people=1
+BUILD N1-S start=2026-02-02T22:00:00 planned=2026-02-03T06:00:00 stop=2026-02-03T02:00:00 finish=2026-02-03T06:00:00
+  minutes=480 actual=240 remaining=240 percent=50 work=480 people=1
+BUILD N1-O start=2026-02-02T22:00:00 planned=2026-02-03T06:00:00 stop=2026-02-05T00:00:00 finish=2026-02-06T00:00:00
+  minutes=1560 actual=1080 remaining=480 percent=69 work=1560 people=1
+BUILD N1-C start=2026-02-02T22:00:00 planned=2026-02-03T06:00:00 stop=(none) finish=2026-02-03T06:00:00
+  minutes=480 actual=480 remaining=0 percent=100 work=480 people=1
+BUILD N2-NS start=2026-02-02T22:00:00 planned=2026-02-04T00:00:00 stop=(none) finish=2026-02-04T00:00:00
+  minutes=600 actual=0 remaining=600 percent=0 work=600 people=1
+BUILD N2-IP start=2026-02-02T22:00:00 planned=2026-02-04T00:00:00 stop=2026-02-03T03:00:00 finish=2026-02-04T00:00:00
+  minutes=600 actual=300 remaining=300 percent=50 work=600 people=1
+BUILD N2-S start=2026-02-02T22:00:00 planned=2026-02-04T00:00:00 stop=2026-02-03T03:00:00 finish=2026-02-04T00:00:00
+  minutes=600 actual=300 remaining=300 percent=50 work=600 people=1
+BUILD N2-O start=2026-02-02T22:00:00 planned=2026-02-04T00:00:00 stop=2026-02-06T00:00:00 finish=2026-02-07T00:00:00
+  minutes=2040 actual=1560 remaining=480 percent=76 work=2040 people=1
+BUILD N2-C start=2026-02-02T22:00:00 planned=2026-02-04T00:00:00 stop=(none) finish=2026-02-04T00:00:00
+  minutes=600 actual=600 remaining=0 percent=100 work=600 people=1
+BUILD N2b-NS start=2026-02-02T22:00:00 planned=2026-02-03T23:59:00 stop=(none) finish=2026-02-03T23:59:00
+  minutes=599 actual=0 remaining=599 percent=0 work=599 people=1
+BUILD N2b-IP start=2026-02-02T22:00:00 planned=2026-02-03T23:59:00 stop=2026-02-03T02:59:00 finish=2026-02-03T23:59:00
+  minutes=599 actual=299 remaining=300 percent=49 work=599 people=1
+BUILD N2b-S start=2026-02-02T22:00:00 planned=2026-02-03T23:59:00 stop=2026-02-03T02:59:00 finish=2026-02-03T23:59:00
+  minutes=599 actual=299 remaining=300 percent=49 work=599 people=1
+BUILD N2b-O start=2026-02-02T22:00:00 planned=2026-02-03T23:59:00 stop=2026-02-05T23:59:00 finish=2026-02-06T23:59:00
+  minutes=2039 actual=1559 remaining=480 percent=76 work=2039 people=1
+BUILD N2b-C start=2026-02-02T22:00:00 planned=2026-02-03T23:59:00 stop=(none) finish=2026-02-03T23:59:00
+  minutes=599 actual=599 remaining=0 percent=100 work=599 people=1
+BUILD N3-NS start=2026-02-03T00:00:00 planned=2026-02-03T06:00:00 stop=(none) finish=2026-02-03T06:00:00
+  minutes=360 actual=0 remaining=360 percent=0 work=360 people=1
+BUILD N3-IP start=2026-02-03T00:00:00 planned=2026-02-03T06:00:00 stop=2026-02-03T03:00:00 finish=2026-02-03T06:00:00
+  minutes=360 actual=180 remaining=180 percent=50 work=360 people=1
+BUILD N3-S start=2026-02-03T00:00:00 planned=2026-02-03T06:00:00 stop=2026-02-03T03:00:00 finish=2026-02-03T06:00:00
+  minutes=360 actual=180 remaining=180 percent=50 work=360 people=1
+BUILD N3-O start=2026-02-03T00:00:00 planned=2026-02-03T06:00:00 stop=2026-02-05T00:00:00 finish=2026-02-06T00:00:00
+  minutes=1440 actual=960 remaining=480 percent=66 work=1440 people=1
+BUILD N3-C start=2026-02-03T00:00:00 planned=2026-02-03T06:00:00 stop=(none) finish=2026-02-03T06:00:00
+  minutes=360 actual=360 remaining=0 percent=100 work=360 people=1
+[N1-NS F2] SENT -> SAVED
+  SAME Start : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  SAME Finish : 2026-02-03T06:00:00 -> 2026-02-03T06:00:00
+  SAME Duration : PT8H0M0S -> PT8H0M0S
+  SAME ActualStart : (none) -> (none)
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : (none) -> (none)
+  SAME PercentComplete : 0 -> 0
+  SAME ActualDuration : PT0H0M0S -> PT0H0M0S
+  SAME RemainingDuration : PT8H0M0S -> PT8H0M0S
+  SAME Work : PT8H0M0S -> PT8H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 1 -> 1
+  SAME Assignment1/Start : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  SAME Assignment1/Finish : 2026-02-03T06:00:00 -> 2026-02-03T06:00:00
+  SAME Assignment1/Work : PT8H0M0S -> PT8H0M0S
+  SAME Assignment1/ActualWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork : PT8H0M0S -> PT8H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE N1-NS F2 HOLD
+[N1-IP F2] SENT -> SAVED
+  SAME Start : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  SAME Finish : 2026-02-03T06:00:00 -> 2026-02-03T06:00:00
+  SAME Duration : PT8H0M0S -> PT8H0M0S
+  SAME ActualStart : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-03T02:00:00 -> 2026-02-03T02:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT4H0M0S -> PT4H0M0S
+  SAME RemainingDuration : PT4H0M0S -> PT4H0M0S
+  SAME Work : PT8H0M0S -> PT8H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 2 -> 2
+  SAME Assignment1/Start : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  SAME Assignment1/Finish : 2026-02-03T06:00:00 -> 2026-02-03T06:00:00
+  SAME Assignment1/Work : PT8H0M0S -> PT8H0M0S
+  SAME Assignment1/ActualWork : PT4H0M0S -> PT4H0M0S
+  SAME Assignment1/RemainingWork : PT4H0M0S -> PT4H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE N1-IP F2 HOLD
+[N1-S F2] SENT -> SAVED
+  SAME Start : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  SAME Finish : 2026-02-03T06:00:00 -> 2026-02-03T06:00:00
+  SAME Duration : PT8H0M0S -> PT8H0M0S
+  SAME ActualStart : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-03T02:00:00 -> 2026-02-03T02:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT4H0M0S -> PT4H0M0S
+  SAME RemainingDuration : PT4H0M0S -> PT4H0M0S
+  SAME Work : PT8H0M0S -> PT8H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 3 -> 3
+  SAME Assignment1/Start : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  SAME Assignment1/Finish : 2026-02-03T06:00:00 -> 2026-02-03T06:00:00
+  SAME Assignment1/Work : PT8H0M0S -> PT8H0M0S
+  SAME Assignment1/ActualWork : PT4H0M0S -> PT4H0M0S
+  SAME Assignment1/RemainingWork : PT4H0M0S -> PT4H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE N1-S F2 HOLD
+[N1-O F2] SENT -> SAVED
+  SAME Start : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  SAME Finish : 2026-02-06T00:00:00 -> 2026-02-06T00:00:00
+  SAME Duration : PT26H0M0S -> PT26H0M0S
+  SAME ActualStart : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  SAME ActualFinish : (none) -> (none)
+  ROUND Stop : 2026-02-05T00:00:00 -> 2026-02-04T23:56:24
+  SAME PercentComplete : 69 -> 69
+  ROUND ActualDuration : PT18H0M0S -> PT17H56M24S
+  ROUND RemainingDuration : PT8H0M0S -> PT8H3M36S
+  SAME Work : PT26H0M0S -> PT26H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 4 -> 4
+  SAME Assignment1/Start : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  SAME Assignment1/Finish : 2026-02-06T00:00:00 -> 2026-02-06T00:00:00
+  SAME Assignment1/Work : PT26H0M0S -> PT26H0M0S
+  ROUND Assignment1/ActualWork : PT18H0M0S -> PT17H56M24S
+  ROUND Assignment1/RemainingWork : PT8H0M0S -> PT8H3M36S
+  SAME Assignment1/Units : 1 -> 1
+CASE N1-O F2 ROUND
+[N1-C F2] SENT -> SAVED
+  SAME Start : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  SAME Finish : 2026-02-03T06:00:00 -> 2026-02-03T06:00:00
+  SAME Duration : PT8H0M0S -> PT8H0M0S
+  SAME ActualStart : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  SAME ActualFinish : 2026-02-03T06:00:00 -> 2026-02-03T06:00:00
+  SAME Stop : (none) -> 2026-02-03T06:00:00
+  SAME PercentComplete : 100 -> 100
+  SAME ActualDuration : PT8H0M0S -> PT8H0M0S
+  SAME RemainingDuration : PT0H0M0S -> PT0H0M0S
+  SAME Work : PT8H0M0S -> PT8H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 5 -> 5
+  SAME Assignment1/Start : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  SAME Assignment1/Finish : 2026-02-03T06:00:00 -> 2026-02-03T06:00:00
+  SAME Assignment1/Work : PT8H0M0S -> PT8H0M0S
+  SAME Assignment1/ActualWork : PT8H0M0S -> PT8H0M0S
+  SAME Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE N1-C F2 HOLD
+[N2-NS F2] SENT -> SAVED
+  SAME Start : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  SAME Finish : 2026-02-04T00:00:00 -> 2026-02-04T00:00:00
+  SAME Duration : PT10H0M0S -> PT10H0M0S
+  SAME ActualStart : (none) -> (none)
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : (none) -> (none)
+  SAME PercentComplete : 0 -> 0
+  SAME ActualDuration : PT0H0M0S -> PT0H0M0S
+  SAME RemainingDuration : PT10H0M0S -> PT10H0M0S
+  SAME Work : PT10H0M0S -> PT10H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 6 -> 6
+  SAME Assignment1/Start : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  SAME Assignment1/Finish : 2026-02-04T00:00:00 -> 2026-02-04T00:00:00
+  SAME Assignment1/Work : PT10H0M0S -> PT10H0M0S
+  SAME Assignment1/ActualWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork : PT10H0M0S -> PT10H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE N2-NS F2 HOLD
+[N2-IP F2] SENT -> SAVED
+  SAME Start : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  SAME Finish : 2026-02-04T00:00:00 -> 2026-02-04T00:00:00
+  SAME Duration : PT10H0M0S -> PT10H0M0S
+  SAME ActualStart : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-03T03:00:00 -> 2026-02-03T03:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT5H0M0S -> PT5H0M0S
+  SAME RemainingDuration : PT5H0M0S -> PT5H0M0S
+  SAME Work : PT10H0M0S -> PT10H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 7 -> 7
+  SAME Assignment1/Start : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  SAME Assignment1/Finish : 2026-02-04T00:00:00 -> 2026-02-04T00:00:00
+  SAME Assignment1/Work : PT10H0M0S -> PT10H0M0S
+  SAME Assignment1/ActualWork : PT5H0M0S -> PT5H0M0S
+  SAME Assignment1/RemainingWork : PT5H0M0S -> PT5H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE N2-IP F2 HOLD
+[N2-S F2] SENT -> SAVED
+  SAME Start : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  SAME Finish : 2026-02-04T00:00:00 -> 2026-02-04T00:00:00
+  SAME Duration : PT10H0M0S -> PT10H0M0S
+  SAME ActualStart : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-03T03:00:00 -> 2026-02-03T03:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT5H0M0S -> PT5H0M0S
+  SAME RemainingDuration : PT5H0M0S -> PT5H0M0S
+  SAME Work : PT10H0M0S -> PT10H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 8 -> 8
+  SAME Assignment1/Start : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  SAME Assignment1/Finish : 2026-02-04T00:00:00 -> 2026-02-04T00:00:00
+  SAME Assignment1/Work : PT10H0M0S -> PT10H0M0S
+  SAME Assignment1/ActualWork : PT5H0M0S -> PT5H0M0S
+  SAME Assignment1/RemainingWork : PT5H0M0S -> PT5H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE N2-S F2 HOLD
+[N2-O F2] SENT -> SAVED
+  SAME Start : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  SAME Finish : 2026-02-07T00:00:00 -> 2026-02-07T00:00:00
+  SAME Duration : PT34H0M0S -> PT34H0M0S
+  SAME ActualStart : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  SAME ActualFinish : (none) -> (none)
+  ROUND Stop : 2026-02-06T00:00:00 -> 2026-02-05T23:50:24
+  SAME PercentComplete : 76 -> 76
+  ROUND ActualDuration : PT26H0M0S -> PT25H50M24S
+  ROUND RemainingDuration : PT8H0M0S -> PT8H9M36S
+  SAME Work : PT34H0M0S -> PT34H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 9 -> 9
+  SAME Assignment1/Start : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  SAME Assignment1/Finish : 2026-02-07T00:00:00 -> 2026-02-07T00:00:00
+  SAME Assignment1/Work : PT34H0M0S -> PT34H0M0S
+  ROUND Assignment1/ActualWork : PT26H0M0S -> PT25H50M24S
+  ROUND Assignment1/RemainingWork : PT8H0M0S -> PT8H9M36S
+  SAME Assignment1/Units : 1 -> 1
+CASE N2-O F2 ROUND
+[N2-C F2] SENT -> SAVED
+  SAME Start : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  SAME Finish : 2026-02-04T00:00:00 -> 2026-02-04T00:00:00
+  SAME Duration : PT10H0M0S -> PT10H0M0S
+  SAME ActualStart : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  SAME ActualFinish : 2026-02-04T00:00:00 -> 2026-02-04T00:00:00
+  SAME Stop : (none) -> 2026-02-04T00:00:00
+  SAME PercentComplete : 100 -> 100
+  SAME ActualDuration : PT10H0M0S -> PT10H0M0S
+  SAME RemainingDuration : PT0H0M0S -> PT0H0M0S
+  SAME Work : PT10H0M0S -> PT10H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 10 -> 10
+  SAME Assignment1/Start : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  SAME Assignment1/Finish : 2026-02-04T00:00:00 -> 2026-02-04T00:00:00
+  SAME Assignment1/Work : PT10H0M0S -> PT10H0M0S
+  SAME Assignment1/ActualWork : PT10H0M0S -> PT10H0M0S
+  SAME Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE N2-C F2 HOLD
+[N2b-NS F2] SENT -> SAVED
+  SAME Start : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  SAME Finish : 2026-02-03T23:59:00 -> 2026-02-03T23:59:00
+  SAME Duration : PT9H59M0S -> PT9H59M0S
+  SAME ActualStart : (none) -> (none)
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : (none) -> (none)
+  SAME PercentComplete : 0 -> 0
+  SAME ActualDuration : PT0H0M0S -> PT0H0M0S
+  SAME RemainingDuration : PT9H59M0S -> PT9H59M0S
+  SAME Work : PT9H59M0S -> PT9H59M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 11 -> 11
+  SAME Assignment1/Start : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  SAME Assignment1/Finish : 2026-02-03T23:59:00 -> 2026-02-03T23:59:00
+  SAME Assignment1/Work : PT9H59M0S -> PT9H59M0S
+  SAME Assignment1/ActualWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork : PT9H59M0S -> PT9H59M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE N2b-NS F2 HOLD
+[N2b-IP F2] SENT -> SAVED
+  SAME Start : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  SAME Finish : 2026-02-03T23:59:00 -> 2026-02-03T23:59:00
+  SAME Duration : PT9H59M0S -> PT9H59M0S
+  SAME ActualStart : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  SAME ActualFinish : (none) -> (none)
+  CHANGED Stop : 2026-02-03T02:59:00 -> 2026-02-03T02:59:30
+  CHANGED PercentComplete : 49 -> 50
+  CHANGED ActualDuration : PT4H59M0S -> PT4H59M30S
+  CHANGED RemainingDuration : PT5H0M0S -> PT4H59M30S
+  SAME Work : PT9H59M0S -> PT9H59M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 12 -> 12
+  SAME Assignment1/Start : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  SAME Assignment1/Finish : 2026-02-03T23:59:00 -> 2026-02-03T23:59:00
+  SAME Assignment1/Work : PT9H59M0S -> PT9H59M0S
+  CHANGED Assignment1/ActualWork : PT4H59M0S -> PT4H59M30S
+  CHANGED Assignment1/RemainingWork : PT5H0M0S -> PT4H59M30S
+  SAME Assignment1/Units : 1 -> 1
+CASE N2b-IP F2 CHANGED
+[N2b-S F2] SENT -> SAVED
+  SAME Start : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  SAME Finish : 2026-02-03T23:59:00 -> 2026-02-03T23:59:00
+  SAME Duration : PT9H59M0S -> PT9H59M0S
+  SAME ActualStart : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  SAME ActualFinish : (none) -> (none)
+  CHANGED Stop : 2026-02-03T02:59:00 -> 2026-02-03T02:59:30
+  CHANGED PercentComplete : 49 -> 50
+  CHANGED ActualDuration : PT4H59M0S -> PT4H59M30S
+  CHANGED RemainingDuration : PT5H0M0S -> PT4H59M30S
+  SAME Work : PT9H59M0S -> PT9H59M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 13 -> 13
+  SAME Assignment1/Start : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  SAME Assignment1/Finish : 2026-02-03T23:59:00 -> 2026-02-03T23:59:00
+  SAME Assignment1/Work : PT9H59M0S -> PT9H59M0S
+  CHANGED Assignment1/ActualWork : PT4H59M0S -> PT4H59M30S
+  CHANGED Assignment1/RemainingWork : PT5H0M0S -> PT4H59M30S
+  SAME Assignment1/Units : 1 -> 1
+CASE N2b-S F2 CHANGED
+[N2b-O F2] SENT -> SAVED
+  SAME Start : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  SAME Finish : 2026-02-06T23:59:00 -> 2026-02-06T23:59:00
+  SAME Duration : PT33H59M0S -> PT33H59M0S
+  SAME ActualStart : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  SAME ActualFinish : (none) -> (none)
+  ROUND Stop : 2026-02-05T23:59:00 -> 2026-02-05T23:49:36
+  SAME PercentComplete : 76 -> 76
+  ROUND ActualDuration : PT25H59M0S -> PT25H49M36S
+  ROUND RemainingDuration : PT8H0M0S -> PT8H9M24S
+  SAME Work : PT33H59M0S -> PT33H59M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 14 -> 14
+  SAME Assignment1/Start : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  SAME Assignment1/Finish : 2026-02-06T23:59:00 -> 2026-02-06T23:59:00
+  SAME Assignment1/Work : PT33H59M0S -> PT33H59M0S
+  ROUND Assignment1/ActualWork : PT25H59M0S -> PT25H49M36S
+  ROUND Assignment1/RemainingWork : PT8H0M0S -> PT8H9M24S
+  SAME Assignment1/Units : 1 -> 1
+CASE N2b-O F2 ROUND
+[N2b-C F2] SENT -> SAVED
+  SAME Start : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  SAME Finish : 2026-02-03T23:59:00 -> 2026-02-03T23:59:00
+  SAME Duration : PT9H59M0S -> PT9H59M0S
+  SAME ActualStart : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  SAME ActualFinish : 2026-02-03T23:59:00 -> 2026-02-03T23:59:00
+  SAME Stop : (none) -> 2026-02-03T23:59:00
+  SAME PercentComplete : 100 -> 100
+  SAME ActualDuration : PT9H59M0S -> PT9H59M0S
+  SAME RemainingDuration : PT0H0M0S -> PT0H0M0S
+  SAME Work : PT9H59M0S -> PT9H59M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 15 -> 15
+  SAME Assignment1/Start : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  SAME Assignment1/Finish : 2026-02-03T23:59:00 -> 2026-02-03T23:59:00
+  SAME Assignment1/Work : PT9H59M0S -> PT9H59M0S
+  SAME Assignment1/ActualWork : PT9H59M0S -> PT9H59M0S
+  SAME Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE N2b-C F2 HOLD
+[N3-NS F2] SENT -> SAVED
+  SAME Start : 2026-02-03T00:00:00 -> 2026-02-03T00:00:00
+  SAME Finish : 2026-02-03T06:00:00 -> 2026-02-03T06:00:00
+  SAME Duration : PT6H0M0S -> PT6H0M0S
+  SAME ActualStart : (none) -> (none)
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : (none) -> (none)
+  SAME PercentComplete : 0 -> 0
+  SAME ActualDuration : PT0H0M0S -> PT0H0M0S
+  SAME RemainingDuration : PT6H0M0S -> PT6H0M0S
+  SAME Work : PT6H0M0S -> PT6H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 16 -> 16
+  SAME Assignment1/Start : 2026-02-03T00:00:00 -> 2026-02-03T00:00:00
+  SAME Assignment1/Finish : 2026-02-03T06:00:00 -> 2026-02-03T06:00:00
+  SAME Assignment1/Work : PT6H0M0S -> PT6H0M0S
+  SAME Assignment1/ActualWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork : PT6H0M0S -> PT6H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE N3-NS F2 HOLD
+[N3-IP F2] SENT -> SAVED
+  SAME Start : 2026-02-03T00:00:00 -> 2026-02-03T00:00:00
+  SAME Finish : 2026-02-03T06:00:00 -> 2026-02-03T06:00:00
+  SAME Duration : PT6H0M0S -> PT6H0M0S
+  SAME ActualStart : 2026-02-03T00:00:00 -> 2026-02-03T00:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-03T03:00:00 -> 2026-02-03T03:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT3H0M0S -> PT3H0M0S
+  SAME RemainingDuration : PT3H0M0S -> PT3H0M0S
+  SAME Work : PT6H0M0S -> PT6H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 17 -> 17
+  SAME Assignment1/Start : 2026-02-03T00:00:00 -> 2026-02-03T00:00:00
+  SAME Assignment1/Finish : 2026-02-03T06:00:00 -> 2026-02-03T06:00:00
+  SAME Assignment1/Work : PT6H0M0S -> PT6H0M0S
+  SAME Assignment1/ActualWork : PT3H0M0S -> PT3H0M0S
+  SAME Assignment1/RemainingWork : PT3H0M0S -> PT3H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE N3-IP F2 HOLD
+[N3-S F2] SENT -> SAVED
+  SAME Start : 2026-02-03T00:00:00 -> 2026-02-03T00:00:00
+  SAME Finish : 2026-02-03T06:00:00 -> 2026-02-03T06:00:00
+  SAME Duration : PT6H0M0S -> PT6H0M0S
+  SAME ActualStart : 2026-02-03T00:00:00 -> 2026-02-03T00:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-03T03:00:00 -> 2026-02-03T03:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT3H0M0S -> PT3H0M0S
+  SAME RemainingDuration : PT3H0M0S -> PT3H0M0S
+  SAME Work : PT6H0M0S -> PT6H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 18 -> 18
+  SAME Assignment1/Start : 2026-02-03T00:00:00 -> 2026-02-03T00:00:00
+  SAME Assignment1/Finish : 2026-02-03T06:00:00 -> 2026-02-03T06:00:00
+  SAME Assignment1/Work : PT6H0M0S -> PT6H0M0S
+  SAME Assignment1/ActualWork : PT3H0M0S -> PT3H0M0S
+  SAME Assignment1/RemainingWork : PT3H0M0S -> PT3H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE N3-S F2 HOLD
+[N3-O F2] SENT -> SAVED
+  SAME Start : 2026-02-03T00:00:00 -> 2026-02-03T00:00:00
+  SAME Finish : 2026-02-06T00:00:00 -> 2026-02-06T00:00:00
+  SAME Duration : PT24H0M0S -> PT24H0M0S
+  SAME ActualStart : 2026-02-03T00:00:00 -> 2026-02-03T00:00:00
+  SAME ActualFinish : (none) -> (none)
+  ROUND Stop : 2026-02-05T00:00:00 -> 2026-02-05T00:04:48
+  CHANGED PercentComplete : 66 -> 67
+  ROUND ActualDuration : PT16H0M0S -> PT16H4M48S
+  ROUND RemainingDuration : PT8H0M0S -> PT7H55M12S
+  SAME Work : PT24H0M0S -> PT24H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 19 -> 19
+  SAME Assignment1/Start : 2026-02-03T00:00:00 -> 2026-02-03T00:00:00
+  SAME Assignment1/Finish : 2026-02-06T00:00:00 -> 2026-02-06T00:00:00
+  SAME Assignment1/Work : PT24H0M0S -> PT24H0M0S
+  ROUND Assignment1/ActualWork : PT16H0M0S -> PT16H4M48S
+  ROUND Assignment1/RemainingWork : PT8H0M0S -> PT7H55M12S
+  SAME Assignment1/Units : 1 -> 1
+CASE N3-O F2 CHANGED
+[N3-C F2] SENT -> SAVED
+  SAME Start : 2026-02-03T00:00:00 -> 2026-02-03T00:00:00
+  SAME Finish : 2026-02-03T06:00:00 -> 2026-02-03T06:00:00
+  SAME Duration : PT6H0M0S -> PT6H0M0S
+  SAME ActualStart : 2026-02-03T00:00:00 -> 2026-02-03T00:00:00
+  SAME ActualFinish : 2026-02-03T06:00:00 -> 2026-02-03T06:00:00
+  SAME Stop : (none) -> 2026-02-03T06:00:00
+  SAME PercentComplete : 100 -> 100
+  SAME ActualDuration : PT6H0M0S -> PT6H0M0S
+  SAME RemainingDuration : PT0H0M0S -> PT0H0M0S
+  SAME Work : PT6H0M0S -> PT6H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 20 -> 20
+  SAME Assignment1/Start : 2026-02-03T00:00:00 -> 2026-02-03T00:00:00
+  SAME Assignment1/Finish : 2026-02-03T06:00:00 -> 2026-02-03T06:00:00
+  SAME Assignment1/Work : PT6H0M0S -> PT6H0M0S
+  SAME Assignment1/ActualWork : PT6H0M0S -> PT6H0M0S
+  SAME Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE N3-C F2 HOLD
+SUMMARY night-F2 HOLD=14 ROUND=3 EQUIV=0 CHANGED=3 OPENFAIL=0 seconds=1.0
+FILE full-F2 tasks=20
+BUILD D1-NS start=2026-02-02T18:00:00 planned=2026-02-03T06:00:00 stop=(none) finish=2026-02-03T06:00:00
+  minutes=720 actual=0 remaining=720 percent=0 work=720 people=1
+BUILD D1-IP start=2026-02-02T18:00:00 planned=2026-02-03T06:00:00 stop=2026-02-03T00:00:00 finish=2026-02-03T06:00:00
+  minutes=720 actual=360 remaining=360 percent=50 work=720 people=1
+BUILD D1-S start=2026-02-02T18:00:00 planned=2026-02-03T06:00:00 stop=2026-02-03T00:00:00 finish=2026-02-03T06:00:00
+  minutes=720 actual=360 remaining=360 percent=50 work=720 people=1
+BUILD D1-O start=2026-02-02T18:00:00 planned=2026-02-03T06:00:00 stop=2026-02-05T00:00:00 finish=2026-02-06T00:00:00
+  minutes=4680 actual=3240 remaining=1440 percent=69 work=4680 people=1
+BUILD D1-C start=2026-02-02T18:00:00 planned=2026-02-03T06:00:00 stop=(none) finish=2026-02-03T06:00:00
+  minutes=720 actual=720 remaining=0 percent=100 work=720 people=1
+BUILD D2-NS start=2026-02-02T12:00:00 planned=2026-02-04T00:00:00 stop=(none) finish=2026-02-04T00:00:00
+  minutes=2160 actual=0 remaining=2160 percent=0 work=2160 people=1
+BUILD D2-IP start=2026-02-02T12:00:00 planned=2026-02-04T00:00:00 stop=2026-02-03T06:00:00 finish=2026-02-04T00:00:00
+  minutes=2160 actual=1080 remaining=1080 percent=50 work=2160 people=1
+BUILD D2-S start=2026-02-02T12:00:00 planned=2026-02-04T00:00:00 stop=2026-02-03T06:00:00 finish=2026-02-04T00:00:00
+  minutes=2160 actual=1080 remaining=1080 percent=50 work=2160 people=1
+BUILD D2-O start=2026-02-02T12:00:00 planned=2026-02-04T00:00:00 stop=2026-02-07T00:00:00 finish=2026-02-08T00:00:00
+  minutes=7920 actual=6480 remaining=1440 percent=81 work=7920 people=1
+BUILD D2-C start=2026-02-02T12:00:00 planned=2026-02-04T00:00:00 stop=(none) finish=2026-02-04T00:00:00
+  minutes=2160 actual=2160 remaining=0 percent=100 work=2160 people=1
+BUILD D2b-NS start=2026-02-02T12:00:00 planned=2026-02-03T23:59:00 stop=(none) finish=2026-02-03T23:59:00
+  minutes=2159 actual=0 remaining=2159 percent=0 work=2159 people=1
+BUILD D2b-IP start=2026-02-02T12:00:00 planned=2026-02-03T23:59:00 stop=2026-02-03T05:59:00 finish=2026-02-03T23:59:00
+  minutes=2159 actual=1079 remaining=1080 percent=49 work=2159 people=1
+BUILD D2b-S start=2026-02-02T12:00:00 planned=2026-02-03T23:59:00 stop=2026-02-03T05:59:00 finish=2026-02-03T23:59:00
+  minutes=2159 actual=1079 remaining=1080 percent=49 work=2159 people=1
+BUILD D2b-O start=2026-02-02T12:00:00 planned=2026-02-03T23:59:00 stop=2026-02-06T23:59:00 finish=2026-02-07T23:59:00
+  minutes=7919 actual=6479 remaining=1440 percent=81 work=7919 people=1
+BUILD D2b-C start=2026-02-02T12:00:00 planned=2026-02-03T23:59:00 stop=(none) finish=2026-02-03T23:59:00
+  minutes=2159 actual=2159 remaining=0 percent=100 work=2159 people=1
+BUILD D3-NS start=2026-02-03T00:00:00 planned=2026-02-03T12:00:00 stop=(none) finish=2026-02-03T12:00:00
+  minutes=720 actual=0 remaining=720 percent=0 work=720 people=1
+BUILD D3-IP start=2026-02-03T00:00:00 planned=2026-02-03T12:00:00 stop=2026-02-03T06:00:00 finish=2026-02-03T12:00:00
+  minutes=720 actual=360 remaining=360 percent=50 work=720 people=1
+BUILD D3-S start=2026-02-03T00:00:00 planned=2026-02-03T12:00:00 stop=2026-02-03T06:00:00 finish=2026-02-03T12:00:00
+  minutes=720 actual=360 remaining=360 percent=50 work=720 people=1
+BUILD D3-O start=2026-02-03T00:00:00 planned=2026-02-03T12:00:00 stop=2026-02-06T00:00:00 finish=2026-02-07T00:00:00
+  minutes=5760 actual=4320 remaining=1440 percent=75 work=5760 people=1
+BUILD D3-C start=2026-02-03T00:00:00 planned=2026-02-03T12:00:00 stop=(none) finish=2026-02-03T12:00:00
+  minutes=720 actual=720 remaining=0 percent=100 work=720 people=1
+[D1-NS F2] SENT -> SAVED
+  SAME Start : 2026-02-02T18:00:00 -> 2026-02-02T18:00:00
+  SAME Finish : 2026-02-03T06:00:00 -> 2026-02-03T06:00:00
+  SAME Duration : PT12H0M0S -> PT12H0M0S
+  SAME ActualStart : (none) -> (none)
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : (none) -> (none)
+  SAME PercentComplete : 0 -> 0
+  SAME ActualDuration : PT0H0M0S -> PT0H0M0S
+  SAME RemainingDuration : PT12H0M0S -> PT12H0M0S
+  SAME Work : PT12H0M0S -> PT12H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 1 -> 1
+  SAME Assignment1/Start : 2026-02-02T18:00:00 -> 2026-02-02T18:00:00
+  SAME Assignment1/Finish : 2026-02-03T06:00:00 -> 2026-02-03T06:00:00
+  SAME Assignment1/Work : PT12H0M0S -> PT12H0M0S
+  SAME Assignment1/ActualWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork : PT12H0M0S -> PT12H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE D1-NS F2 HOLD
+[D1-IP F2] SENT -> SAVED
+  SAME Start : 2026-02-02T18:00:00 -> 2026-02-02T18:00:00
+  SAME Finish : 2026-02-03T06:00:00 -> 2026-02-03T06:00:00
+  SAME Duration : PT12H0M0S -> PT12H0M0S
+  SAME ActualStart : 2026-02-02T18:00:00 -> 2026-02-02T18:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-03T00:00:00 -> 2026-02-03T00:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT6H0M0S -> PT6H0M0S
+  SAME RemainingDuration : PT6H0M0S -> PT6H0M0S
+  SAME Work : PT12H0M0S -> PT12H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 2 -> 2
+  SAME Assignment1/Start : 2026-02-02T18:00:00 -> 2026-02-02T18:00:00
+  SAME Assignment1/Finish : 2026-02-03T06:00:00 -> 2026-02-03T06:00:00
+  SAME Assignment1/Work : PT12H0M0S -> PT12H0M0S
+  SAME Assignment1/ActualWork : PT6H0M0S -> PT6H0M0S
+  SAME Assignment1/RemainingWork : PT6H0M0S -> PT6H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE D1-IP F2 HOLD
+[D1-S F2] SENT -> SAVED
+  SAME Start : 2026-02-02T18:00:00 -> 2026-02-02T18:00:00
+  SAME Finish : 2026-02-03T06:00:00 -> 2026-02-03T06:00:00
+  SAME Duration : PT12H0M0S -> PT12H0M0S
+  SAME ActualStart : 2026-02-02T18:00:00 -> 2026-02-02T18:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-03T00:00:00 -> 2026-02-03T00:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT6H0M0S -> PT6H0M0S
+  SAME RemainingDuration : PT6H0M0S -> PT6H0M0S
+  SAME Work : PT12H0M0S -> PT12H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 3 -> 3
+  SAME Assignment1/Start : 2026-02-02T18:00:00 -> 2026-02-02T18:00:00
+  SAME Assignment1/Finish : 2026-02-03T06:00:00 -> 2026-02-03T06:00:00
+  SAME Assignment1/Work : PT12H0M0S -> PT12H0M0S
+  SAME Assignment1/ActualWork : PT6H0M0S -> PT6H0M0S
+  SAME Assignment1/RemainingWork : PT6H0M0S -> PT6H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE D1-S F2 HOLD
+[D1-O F2] SENT -> SAVED
+  SAME Start : 2026-02-02T18:00:00 -> 2026-02-02T18:00:00
+  SAME Finish : 2026-02-06T00:00:00 -> 2026-02-06T00:00:00
+  SAME Duration : PT78H0M0S -> PT78H0M0S
+  SAME ActualStart : 2026-02-02T18:00:00 -> 2026-02-02T18:00:00
+  SAME ActualFinish : (none) -> (none)
+  ROUND Stop : 2026-02-05T00:00:00 -> 2026-02-04T23:49:12
+  SAME PercentComplete : 69 -> 69
+  ROUND ActualDuration : PT54H0M0S -> PT53H49M12S
+  ROUND RemainingDuration : PT24H0M0S -> PT24H10M48S
+  SAME Work : PT78H0M0S -> PT78H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 4 -> 4
+  SAME Assignment1/Start : 2026-02-02T18:00:00 -> 2026-02-02T18:00:00
+  SAME Assignment1/Finish : 2026-02-06T00:00:00 -> 2026-02-06T00:00:00
+  SAME Assignment1/Work : PT78H0M0S -> PT78H0M0S
+  ROUND Assignment1/ActualWork : PT54H0M0S -> PT53H49M12S
+  ROUND Assignment1/RemainingWork : PT24H0M0S -> PT24H10M48S
+  SAME Assignment1/Units : 1 -> 1
+CASE D1-O F2 ROUND
+[D1-C F2] SENT -> SAVED
+  SAME Start : 2026-02-02T18:00:00 -> 2026-02-02T18:00:00
+  SAME Finish : 2026-02-03T06:00:00 -> 2026-02-03T06:00:00
+  SAME Duration : PT12H0M0S -> PT12H0M0S
+  SAME ActualStart : 2026-02-02T18:00:00 -> 2026-02-02T18:00:00
+  SAME ActualFinish : 2026-02-03T06:00:00 -> 2026-02-03T06:00:00
+  SAME Stop : (none) -> 2026-02-03T06:00:00
+  SAME PercentComplete : 100 -> 100
+  SAME ActualDuration : PT12H0M0S -> PT12H0M0S
+  SAME RemainingDuration : PT0H0M0S -> PT0H0M0S
+  SAME Work : PT12H0M0S -> PT12H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 5 -> 5
+  SAME Assignment1/Start : 2026-02-02T18:00:00 -> 2026-02-02T18:00:00
+  SAME Assignment1/Finish : 2026-02-03T06:00:00 -> 2026-02-03T06:00:00
+  SAME Assignment1/Work : PT12H0M0S -> PT12H0M0S
+  SAME Assignment1/ActualWork : PT12H0M0S -> PT12H0M0S
+  SAME Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE D1-C F2 HOLD
+[D2-NS F2] SENT -> SAVED
+  SAME Start : 2026-02-02T12:00:00 -> 2026-02-02T12:00:00
+  SAME Finish : 2026-02-04T00:00:00 -> 2026-02-04T00:00:00
+  SAME Duration : PT36H0M0S -> PT36H0M0S
+  SAME ActualStart : (none) -> (none)
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : (none) -> (none)
+  SAME PercentComplete : 0 -> 0
+  SAME ActualDuration : PT0H0M0S -> PT0H0M0S
+  SAME RemainingDuration : PT36H0M0S -> PT36H0M0S
+  SAME Work : PT36H0M0S -> PT36H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 6 -> 6
+  SAME Assignment1/Start : 2026-02-02T12:00:00 -> 2026-02-02T12:00:00
+  SAME Assignment1/Finish : 2026-02-04T00:00:00 -> 2026-02-04T00:00:00
+  SAME Assignment1/Work : PT36H0M0S -> PT36H0M0S
+  SAME Assignment1/ActualWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork : PT36H0M0S -> PT36H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE D2-NS F2 HOLD
+[D2-IP F2] SENT -> SAVED
+  SAME Start : 2026-02-02T12:00:00 -> 2026-02-02T12:00:00
+  SAME Finish : 2026-02-04T00:00:00 -> 2026-02-04T00:00:00
+  SAME Duration : PT36H0M0S -> PT36H0M0S
+  SAME ActualStart : 2026-02-02T12:00:00 -> 2026-02-02T12:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-03T06:00:00 -> 2026-02-03T06:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT18H0M0S -> PT18H0M0S
+  SAME RemainingDuration : PT18H0M0S -> PT18H0M0S
+  SAME Work : PT36H0M0S -> PT36H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 7 -> 7
+  SAME Assignment1/Start : 2026-02-02T12:00:00 -> 2026-02-02T12:00:00
+  SAME Assignment1/Finish : 2026-02-04T00:00:00 -> 2026-02-04T00:00:00
+  SAME Assignment1/Work : PT36H0M0S -> PT36H0M0S
+  SAME Assignment1/ActualWork : PT18H0M0S -> PT18H0M0S
+  SAME Assignment1/RemainingWork : PT18H0M0S -> PT18H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE D2-IP F2 HOLD
+[D2-S F2] SENT -> SAVED
+  SAME Start : 2026-02-02T12:00:00 -> 2026-02-02T12:00:00
+  SAME Finish : 2026-02-04T00:00:00 -> 2026-02-04T00:00:00
+  SAME Duration : PT36H0M0S -> PT36H0M0S
+  SAME ActualStart : 2026-02-02T12:00:00 -> 2026-02-02T12:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-03T06:00:00 -> 2026-02-03T06:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT18H0M0S -> PT18H0M0S
+  SAME RemainingDuration : PT18H0M0S -> PT18H0M0S
+  SAME Work : PT36H0M0S -> PT36H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 8 -> 8
+  SAME Assignment1/Start : 2026-02-02T12:00:00 -> 2026-02-02T12:00:00
+  SAME Assignment1/Finish : 2026-02-04T00:00:00 -> 2026-02-04T00:00:00
+  SAME Assignment1/Work : PT36H0M0S -> PT36H0M0S
+  SAME Assignment1/ActualWork : PT18H0M0S -> PT18H0M0S
+  SAME Assignment1/RemainingWork : PT18H0M0S -> PT18H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE D2-S F2 HOLD
+[D2-O F2] SENT -> SAVED
+  SAME Start : 2026-02-02T12:00:00 -> 2026-02-02T12:00:00
+  SAME Finish : 2026-02-08T00:00:00 -> 2026-02-08T00:00:00
+  SAME Duration : PT132H0M0S -> PT132H0M0S
+  SAME ActualStart : 2026-02-02T12:00:00 -> 2026-02-02T12:00:00
+  SAME ActualFinish : (none) -> (none)
+  ROUND Stop : 2026-02-07T00:00:00 -> 2026-02-07T00:14:24
+  CHANGED PercentComplete : 81 -> 82
+  ROUND ActualDuration : PT108H0M0S -> PT108H14M24S
+  ROUND RemainingDuration : PT24H0M0S -> PT23H45M36S
+  SAME Work : PT132H0M0S -> PT132H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 9 -> 9
+  SAME Assignment1/Start : 2026-02-02T12:00:00 -> 2026-02-02T12:00:00
+  SAME Assignment1/Finish : 2026-02-08T00:00:00 -> 2026-02-08T00:00:00
+  SAME Assignment1/Work : PT132H0M0S -> PT132H0M0S
+  ROUND Assignment1/ActualWork : PT108H0M0S -> PT108H14M24S
+  ROUND Assignment1/RemainingWork : PT24H0M0S -> PT23H45M36S
+  SAME Assignment1/Units : 1 -> 1
+CASE D2-O F2 CHANGED
+[D2-C F2] SENT -> SAVED
+  SAME Start : 2026-02-02T12:00:00 -> 2026-02-02T12:00:00
+  SAME Finish : 2026-02-04T00:00:00 -> 2026-02-04T00:00:00
+  SAME Duration : PT36H0M0S -> PT36H0M0S
+  SAME ActualStart : 2026-02-02T12:00:00 -> 2026-02-02T12:00:00
+  SAME ActualFinish : 2026-02-04T00:00:00 -> 2026-02-04T00:00:00
+  SAME Stop : (none) -> 2026-02-04T00:00:00
+  SAME PercentComplete : 100 -> 100
+  SAME ActualDuration : PT36H0M0S -> PT36H0M0S
+  SAME RemainingDuration : PT0H0M0S -> PT0H0M0S
+  SAME Work : PT36H0M0S -> PT36H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 10 -> 10
+  SAME Assignment1/Start : 2026-02-02T12:00:00 -> 2026-02-02T12:00:00
+  SAME Assignment1/Finish : 2026-02-04T00:00:00 -> 2026-02-04T00:00:00
+  SAME Assignment1/Work : PT36H0M0S -> PT36H0M0S
+  SAME Assignment1/ActualWork : PT36H0M0S -> PT36H0M0S
+  SAME Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE D2-C F2 HOLD
+[D2b-NS F2] SENT -> SAVED
+  SAME Start : 2026-02-02T12:00:00 -> 2026-02-02T12:00:00
+  SAME Finish : 2026-02-03T23:59:00 -> 2026-02-03T23:59:00
+  SAME Duration : PT35H59M0S -> PT35H59M0S
+  SAME ActualStart : (none) -> (none)
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : (none) -> (none)
+  SAME PercentComplete : 0 -> 0
+  SAME ActualDuration : PT0H0M0S -> PT0H0M0S
+  SAME RemainingDuration : PT35H59M0S -> PT35H59M0S
+  SAME Work : PT35H59M0S -> PT35H59M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 11 -> 11
+  SAME Assignment1/Start : 2026-02-02T12:00:00 -> 2026-02-02T12:00:00
+  SAME Assignment1/Finish : 2026-02-03T23:59:00 -> 2026-02-03T23:59:00
+  SAME Assignment1/Work : PT35H59M0S -> PT35H59M0S
+  SAME Assignment1/ActualWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork : PT35H59M0S -> PT35H59M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE D2b-NS F2 HOLD
+[D2b-IP F2] SENT -> SAVED
+  SAME Start : 2026-02-02T12:00:00 -> 2026-02-02T12:00:00
+  SAME Finish : 2026-02-03T23:59:00 -> 2026-02-03T23:59:00
+  SAME Duration : PT35H59M0S -> PT35H59M0S
+  SAME ActualStart : 2026-02-02T12:00:00 -> 2026-02-02T12:00:00
+  SAME ActualFinish : (none) -> (none)
+  CHANGED Stop : 2026-02-03T05:59:00 -> 2026-02-03T05:59:30
+  CHANGED PercentComplete : 49 -> 50
+  CHANGED ActualDuration : PT17H59M0S -> PT17H59M30S
+  CHANGED RemainingDuration : PT18H0M0S -> PT17H59M30S
+  SAME Work : PT35H59M0S -> PT35H59M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 12 -> 12
+  SAME Assignment1/Start : 2026-02-02T12:00:00 -> 2026-02-02T12:00:00
+  SAME Assignment1/Finish : 2026-02-03T23:59:00 -> 2026-02-03T23:59:00
+  SAME Assignment1/Work : PT35H59M0S -> PT35H59M0S
+  CHANGED Assignment1/ActualWork : PT17H59M0S -> PT17H59M30S
+  CHANGED Assignment1/RemainingWork : PT18H0M0S -> PT17H59M30S
+  SAME Assignment1/Units : 1 -> 1
+CASE D2b-IP F2 CHANGED
+[D2b-S F2] SENT -> SAVED
+  SAME Start : 2026-02-02T12:00:00 -> 2026-02-02T12:00:00
+  SAME Finish : 2026-02-03T23:59:00 -> 2026-02-03T23:59:00
+  SAME Duration : PT35H59M0S -> PT35H59M0S
+  SAME ActualStart : 2026-02-02T12:00:00 -> 2026-02-02T12:00:00
+  SAME ActualFinish : (none) -> (none)
+  CHANGED Stop : 2026-02-03T05:59:00 -> 2026-02-03T05:59:30
+  CHANGED PercentComplete : 49 -> 50
+  CHANGED ActualDuration : PT17H59M0S -> PT17H59M30S
+  CHANGED RemainingDuration : PT18H0M0S -> PT17H59M30S
+  SAME Work : PT35H59M0S -> PT35H59M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 13 -> 13
+  SAME Assignment1/Start : 2026-02-02T12:00:00 -> 2026-02-02T12:00:00
+  SAME Assignment1/Finish : 2026-02-03T23:59:00 -> 2026-02-03T23:59:00
+  SAME Assignment1/Work : PT35H59M0S -> PT35H59M0S
+  CHANGED Assignment1/ActualWork : PT17H59M0S -> PT17H59M30S
+  CHANGED Assignment1/RemainingWork : PT18H0M0S -> PT17H59M30S
+  SAME Assignment1/Units : 1 -> 1
+CASE D2b-S F2 CHANGED
+[D2b-O F2] SENT -> SAVED
+  SAME Start : 2026-02-02T12:00:00 -> 2026-02-02T12:00:00
+  SAME Finish : 2026-02-07T23:59:00 -> 2026-02-07T23:59:00
+  SAME Duration : PT131H59M0S -> PT131H59M0S
+  SAME ActualStart : 2026-02-02T12:00:00 -> 2026-02-02T12:00:00
+  SAME ActualFinish : (none) -> (none)
+  ROUND Stop : 2026-02-06T23:59:00 -> 2026-02-07T00:13:36
+  CHANGED PercentComplete : 81 -> 82
+  ROUND ActualDuration : PT107H59M0S -> PT108H13M36S
+  ROUND RemainingDuration : PT24H0M0S -> PT23H45M24S
+  SAME Work : PT131H59M0S -> PT131H59M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 14 -> 14
+  SAME Assignment1/Start : 2026-02-02T12:00:00 -> 2026-02-02T12:00:00
+  SAME Assignment1/Finish : 2026-02-07T23:59:00 -> 2026-02-07T23:59:00
+  SAME Assignment1/Work : PT131H59M0S -> PT131H59M0S
+  ROUND Assignment1/ActualWork : PT107H59M0S -> PT108H13M36S
+  ROUND Assignment1/RemainingWork : PT24H0M0S -> PT23H45M24S
+  SAME Assignment1/Units : 1 -> 1
+CASE D2b-O F2 CHANGED
+[D2b-C F2] SENT -> SAVED
+  SAME Start : 2026-02-02T12:00:00 -> 2026-02-02T12:00:00
+  SAME Finish : 2026-02-03T23:59:00 -> 2026-02-03T23:59:00
+  SAME Duration : PT35H59M0S -> PT35H59M0S
+  SAME ActualStart : 2026-02-02T12:00:00 -> 2026-02-02T12:00:00
+  SAME ActualFinish : 2026-02-03T23:59:00 -> 2026-02-03T23:59:00
+  SAME Stop : (none) -> 2026-02-03T23:59:00
+  SAME PercentComplete : 100 -> 100
+  SAME ActualDuration : PT35H59M0S -> PT35H59M0S
+  SAME RemainingDuration : PT0H0M0S -> PT0H0M0S
+  SAME Work : PT35H59M0S -> PT35H59M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 15 -> 15
+  SAME Assignment1/Start : 2026-02-02T12:00:00 -> 2026-02-02T12:00:00
+  SAME Assignment1/Finish : 2026-02-03T23:59:00 -> 2026-02-03T23:59:00
+  SAME Assignment1/Work : PT35H59M0S -> PT35H59M0S
+  SAME Assignment1/ActualWork : PT35H59M0S -> PT35H59M0S
+  SAME Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE D2b-C F2 HOLD
+[D3-NS F2] SENT -> SAVED
+  SAME Start : 2026-02-03T00:00:00 -> 2026-02-03T00:00:00
+  SAME Finish : 2026-02-03T12:00:00 -> 2026-02-03T12:00:00
+  SAME Duration : PT12H0M0S -> PT12H0M0S
+  SAME ActualStart : (none) -> (none)
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : (none) -> (none)
+  SAME PercentComplete : 0 -> 0
+  SAME ActualDuration : PT0H0M0S -> PT0H0M0S
+  SAME RemainingDuration : PT12H0M0S -> PT12H0M0S
+  SAME Work : PT12H0M0S -> PT12H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 16 -> 16
+  SAME Assignment1/Start : 2026-02-03T00:00:00 -> 2026-02-03T00:00:00
+  SAME Assignment1/Finish : 2026-02-03T12:00:00 -> 2026-02-03T12:00:00
+  SAME Assignment1/Work : PT12H0M0S -> PT12H0M0S
+  SAME Assignment1/ActualWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork : PT12H0M0S -> PT12H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE D3-NS F2 HOLD
+[D3-IP F2] SENT -> SAVED
+  SAME Start : 2026-02-03T00:00:00 -> 2026-02-03T00:00:00
+  SAME Finish : 2026-02-03T12:00:00 -> 2026-02-03T12:00:00
+  SAME Duration : PT12H0M0S -> PT12H0M0S
+  SAME ActualStart : 2026-02-03T00:00:00 -> 2026-02-03T00:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-03T06:00:00 -> 2026-02-03T06:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT6H0M0S -> PT6H0M0S
+  SAME RemainingDuration : PT6H0M0S -> PT6H0M0S
+  SAME Work : PT12H0M0S -> PT12H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 17 -> 17
+  SAME Assignment1/Start : 2026-02-03T00:00:00 -> 2026-02-03T00:00:00
+  SAME Assignment1/Finish : 2026-02-03T12:00:00 -> 2026-02-03T12:00:00
+  SAME Assignment1/Work : PT12H0M0S -> PT12H0M0S
+  SAME Assignment1/ActualWork : PT6H0M0S -> PT6H0M0S
+  SAME Assignment1/RemainingWork : PT6H0M0S -> PT6H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE D3-IP F2 HOLD
+[D3-S F2] SENT -> SAVED
+  SAME Start : 2026-02-03T00:00:00 -> 2026-02-03T00:00:00
+  SAME Finish : 2026-02-03T12:00:00 -> 2026-02-03T12:00:00
+  SAME Duration : PT12H0M0S -> PT12H0M0S
+  SAME ActualStart : 2026-02-03T00:00:00 -> 2026-02-03T00:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-03T06:00:00 -> 2026-02-03T06:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT6H0M0S -> PT6H0M0S
+  SAME RemainingDuration : PT6H0M0S -> PT6H0M0S
+  SAME Work : PT12H0M0S -> PT12H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 18 -> 18
+  SAME Assignment1/Start : 2026-02-03T00:00:00 -> 2026-02-03T00:00:00
+  SAME Assignment1/Finish : 2026-02-03T12:00:00 -> 2026-02-03T12:00:00
+  SAME Assignment1/Work : PT12H0M0S -> PT12H0M0S
+  SAME Assignment1/ActualWork : PT6H0M0S -> PT6H0M0S
+  SAME Assignment1/RemainingWork : PT6H0M0S -> PT6H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE D3-S F2 HOLD
+[D3-O F2] SENT -> SAVED
+  SAME Start : 2026-02-03T00:00:00 -> 2026-02-03T00:00:00
+  SAME Finish : 2026-02-07T00:00:00 -> 2026-02-07T00:00:00
+  SAME Duration : PT96H0M0S -> PT96H0M0S
+  SAME ActualStart : 2026-02-03T00:00:00 -> 2026-02-03T00:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-06T00:00:00 -> 2026-02-06T00:00:00
+  SAME PercentComplete : 75 -> 75
+  SAME ActualDuration : PT72H0M0S -> PT72H0M0S
+  SAME RemainingDuration : PT24H0M0S -> PT24H0M0S
+  SAME Work : PT96H0M0S -> PT96H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 19 -> 19
+  SAME Assignment1/Start : 2026-02-03T00:00:00 -> 2026-02-03T00:00:00
+  SAME Assignment1/Finish : 2026-02-07T00:00:00 -> 2026-02-07T00:00:00
+  SAME Assignment1/Work : PT96H0M0S -> PT96H0M0S
+  SAME Assignment1/ActualWork : PT72H0M0S -> PT72H0M0S
+  SAME Assignment1/RemainingWork : PT24H0M0S -> PT24H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE D3-O F2 HOLD
+[D3-C F2] SENT -> SAVED
+  SAME Start : 2026-02-03T00:00:00 -> 2026-02-03T00:00:00
+  SAME Finish : 2026-02-03T12:00:00 -> 2026-02-03T12:00:00
+  SAME Duration : PT12H0M0S -> PT12H0M0S
+  SAME ActualStart : 2026-02-03T00:00:00 -> 2026-02-03T00:00:00
+  SAME ActualFinish : 2026-02-03T12:00:00 -> 2026-02-03T12:00:00
+  SAME Stop : (none) -> 2026-02-03T12:00:00
+  SAME PercentComplete : 100 -> 100
+  SAME ActualDuration : PT12H0M0S -> PT12H0M0S
+  SAME RemainingDuration : PT0H0M0S -> PT0H0M0S
+  SAME Work : PT12H0M0S -> PT12H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 20 -> 20
+  SAME Assignment1/Start : 2026-02-03T00:00:00 -> 2026-02-03T00:00:00
+  SAME Assignment1/Finish : 2026-02-03T12:00:00 -> 2026-02-03T12:00:00
+  SAME Assignment1/Work : PT12H0M0S -> PT12H0M0S
+  SAME Assignment1/ActualWork : PT12H0M0S -> PT12H0M0S
+  SAME Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE D3-C F2 HOLD
+SUMMARY full-F2 HOLD=15 ROUND=1 EQUIV=0 CHANGED=4 OPENFAIL=0 seconds=0.9
+FILE night-x-F2 tasks=5
+BUILD N2x-NS start=2026-02-02T22:00:00 planned=2026-02-04T00:00:00 stop=(none) finish=2026-02-03T24:00:00
+  minutes=600 actual=0 remaining=600 percent=0 work=600 people=1
+BUILD N2x-IP start=2026-02-02T22:00:00 planned=2026-02-04T00:00:00 stop=2026-02-03T03:00:00 finish=2026-02-03T24:00:00
+  minutes=600 actual=300 remaining=300 percent=50 work=600 people=1
+BUILD N2x-S start=2026-02-02T22:00:00 planned=2026-02-04T00:00:00 stop=2026-02-03T03:00:00 finish=2026-02-03T24:00:00
+  minutes=600 actual=300 remaining=300 percent=50 work=600 people=1
+BUILD N2x-O start=2026-02-02T22:00:00 planned=2026-02-04T00:00:00 stop=2026-02-06T00:00:00 finish=2026-02-06T24:00:00
+  minutes=2040 actual=1560 remaining=480 percent=76 work=2040 people=1
+BUILD N2x-C start=2026-02-02T22:00:00 planned=2026-02-04T00:00:00 stop=(none) finish=2026-02-03T24:00:00
+  minutes=600 actual=600 remaining=0 percent=100 work=600 people=1
+[N2x-NS F2] SENT -> SAVED
+  SAME Start : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  EQUIV Finish : 2026-02-03T24:00:00 -> 2026-02-04T00:00:00
+  SAME Duration : PT10H0M0S -> PT10H0M0S
+  SAME ActualStart : (none) -> (none)
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : (none) -> (none)
+  SAME PercentComplete : 0 -> 0
+  SAME ActualDuration : PT0H0M0S -> PT0H0M0S
+  SAME RemainingDuration : PT10H0M0S -> PT10H0M0S
+  SAME Work : PT10H0M0S -> PT10H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 1 -> 1
+  SAME Assignment1/Start : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  EQUIV Assignment1/Finish : 2026-02-03T24:00:00 -> 2026-02-04T00:00:00
+  SAME Assignment1/Work : PT10H0M0S -> PT10H0M0S
+  SAME Assignment1/ActualWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork : PT10H0M0S -> PT10H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE N2x-NS F2 EQUIV
+[N2x-IP F2] SENT -> SAVED
+  SAME Start : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  EQUIV Finish : 2026-02-03T24:00:00 -> 2026-02-04T00:00:00
+  SAME Duration : PT10H0M0S -> PT10H0M0S
+  SAME ActualStart : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-03T03:00:00 -> 2026-02-03T03:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT5H0M0S -> PT5H0M0S
+  SAME RemainingDuration : PT5H0M0S -> PT5H0M0S
+  SAME Work : PT10H0M0S -> PT10H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 2 -> 2
+  SAME Assignment1/Start : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  EQUIV Assignment1/Finish : 2026-02-03T24:00:00 -> 2026-02-04T00:00:00
+  SAME Assignment1/Work : PT10H0M0S -> PT10H0M0S
+  SAME Assignment1/ActualWork : PT5H0M0S -> PT5H0M0S
+  SAME Assignment1/RemainingWork : PT5H0M0S -> PT5H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE N2x-IP F2 EQUIV
+[N2x-S F2] SENT -> SAVED
+  SAME Start : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  EQUIV Finish : 2026-02-03T24:00:00 -> 2026-02-04T00:00:00
+  SAME Duration : PT10H0M0S -> PT10H0M0S
+  SAME ActualStart : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-02-03T03:00:00 -> 2026-02-03T03:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT5H0M0S -> PT5H0M0S
+  SAME RemainingDuration : PT5H0M0S -> PT5H0M0S
+  SAME Work : PT10H0M0S -> PT10H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 3 -> 3
+  SAME Assignment1/Start : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  EQUIV Assignment1/Finish : 2026-02-03T24:00:00 -> 2026-02-04T00:00:00
+  SAME Assignment1/Work : PT10H0M0S -> PT10H0M0S
+  SAME Assignment1/ActualWork : PT5H0M0S -> PT5H0M0S
+  SAME Assignment1/RemainingWork : PT5H0M0S -> PT5H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE N2x-S F2 EQUIV
+[N2x-O F2] SENT -> SAVED
+  SAME Start : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  EQUIV Finish : 2026-02-06T24:00:00 -> 2026-02-07T00:00:00
+  SAME Duration : PT34H0M0S -> PT34H0M0S
+  SAME ActualStart : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  SAME ActualFinish : (none) -> (none)
+  ROUND Stop : 2026-02-06T00:00:00 -> 2026-02-05T23:50:24
+  SAME PercentComplete : 76 -> 76
+  ROUND ActualDuration : PT26H0M0S -> PT25H50M24S
+  ROUND RemainingDuration : PT8H0M0S -> PT8H9M36S
+  SAME Work : PT34H0M0S -> PT34H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 4 -> 4
+  SAME Assignment1/Start : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  EQUIV Assignment1/Finish : 2026-02-06T24:00:00 -> 2026-02-07T00:00:00
+  SAME Assignment1/Work : PT34H0M0S -> PT34H0M0S
+  ROUND Assignment1/ActualWork : PT26H0M0S -> PT25H50M24S
+  ROUND Assignment1/RemainingWork : PT8H0M0S -> PT8H9M36S
+  SAME Assignment1/Units : 1 -> 1
+CASE N2x-O F2 EQUIV
+[N2x-C F2] SENT -> SAVED
+  SAME Start : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  EQUIV Finish : 2026-02-03T24:00:00 -> 2026-02-04T00:00:00
+  SAME Duration : PT10H0M0S -> PT10H0M0S
+  SAME ActualStart : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  EQUIV ActualFinish : 2026-02-03T24:00:00 -> 2026-02-04T00:00:00
+  SAME Stop : (none) -> 2026-02-04T00:00:00
+  SAME PercentComplete : 100 -> 100
+  SAME ActualDuration : PT10H0M0S -> PT10H0M0S
+  SAME RemainingDuration : PT0H0M0S -> PT0H0M0S
+  SAME Work : PT10H0M0S -> PT10H0M0S
+  SAME AssignmentCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 5 -> 5
+  SAME Assignment1/Start : 2026-02-02T22:00:00 -> 2026-02-02T22:00:00
+  EQUIV Assignment1/Finish : 2026-02-03T24:00:00 -> 2026-02-04T00:00:00
+  SAME Assignment1/Work : PT10H0M0S -> PT10H0M0S
+  SAME Assignment1/ActualWork : PT10H0M0S -> PT10H0M0S
+  SAME Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/Units : 1 -> 1
+CASE N2x-C F2 EQUIV
+SUMMARY night-x-F2 HOLD=0 ROUND=0 EQUIV=5 CHANGED=0 OPENFAIL=0 seconds=0.6
+Elapsed seconds before final tables: 11.2
+OK
+
+matrix.tsv
+situation	NS	IP	S	O	C
+A1	FORM F2	FORM F2	FORM F2	CHANGED	FORM F2
+A2	FORM F2	FORM F2	FORM F2	CHANGED	FORM F2
+A3	FORM F2	FORM F2	FORM F2	CHANGED	FORM F2
+AJ	FORM F2	FORM F2	FORM F2	CHANGED	FORM F2
+H1	FORM F2	FORM F2	FORM F2	CHANGED	FORM F2
+H2	FORM F2	FORM F2	FORM F2	CHANGED	FORM F2
+H3	FORM F2	FORM F2	FORM F2	CHANGED	FORM F2
+HS	EQUIV F2	EQUIV F2	EQUIV F2	EQUIV F2	EQUIV F2
+HSw	FORM F2	FORM F2	FORM F2	CHANGED	FORM F2
+WS	EQUIV F2	EQUIV F2	EQUIV F2	CHANGED	EQUIV F2
+WSw	FORM F2	FORM F2	FORM F2	CHANGED	FORM F2
+HE	EQUIV F2	EQUIV F2	EQUIV F2	EQUIV F2	EQUIV F2
+HEw	FORM F2	FORM F2	FORM F2	FORM F2	FORM F2
+WE	EQUIV F2	EQUIV F2	EQUIV F2	EQUIV F2	EQUIV F2
+WEw	FORM F2	FORM F2	FORM F2	ROUND F2	FORM F2
+N1	FORM F2	FORM F2	FORM F2	ROUND F2	FORM F2
+N2	FORM F2	FORM F2	FORM F2	ROUND F2	FORM F2
+N2b	FORM F2	CHANGED	CHANGED	ROUND F2	FORM F2
+N2x	EQUIV F2	EQUIV F2	EQUIV F2	EQUIV F2	EQUIV F2
+N3	FORM F2	FORM F2	FORM F2	CHANGED	FORM F2
+D1	FORM F2	FORM F2	FORM F2	ROUND F2	FORM F2
+D2	FORM F2	FORM F2	FORM F2	CHANGED	FORM F2
+D2b	FORM F2	CHANGED	CHANGED	CHANGED	FORM F2
+D3	FORM F2	FORM F2	FORM F2	FORM F2	FORM F2
+Y1	EQUIV F2	EQUIV F2	EQUIV F2	CHANGED	EQUIV F2
+Y2	EQUIV F2	EQUIV F2	EQUIV F2	CHANGED	EQUIV F2
+Y2b	EQUIV F2	EQUIV F2	EQUIV F2	CHANGED	EQUIV F2
+Y3	EQUIV F2	EQUIV F2	EQUIV F2	CHANGED	EQUIV F2
+
+forms.tsv
+form	HOLD	ROUND	EQUIV	CHANGED	OPENFAIL	TOTAL
+F2	74	5	40	21	0	140
