@@ -617,7 +617,9 @@
    "carries": {
     "ja": [
      "タスクの名・備考・AI Usage Note・予定の日時・期限・スロープ（夜も休日も含めた分、1 日は 1440 分）・親・リンクを直す。",
-     "AI Usage Note は `set.grs.aiUsageNote` に 1〜1024 字の文字列で書く。改行できる。消すときは `clear` に `/grs/aiUsageNote` を入れる。",
+     "AI Usage Note は `set.grs.aiUsageNote` に 1〜1024 字の文字列で書く。",
+     "AI Usage Note は改行できる。",
+     "AI Usage Note を消すときは `clear` に `/grs/aiUsageNote` を入れる。",
      "`set` は並べたプロパティを書き、`clear` は並べた任意のプロパティを消す（どちらも編集する物の中の JSON Pointer）。",
      "両方に書いたプロパティは断る。",
      "どちらにも無いプロパティは触らない。",

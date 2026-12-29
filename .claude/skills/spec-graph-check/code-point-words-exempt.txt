@@ -12,7 +12,6 @@
 #
 # MEASURED 2026-10-11 on 70af1cb2: 113 spellings in 41 files, 6 not in
 # docs/spec, all six encoding or data samples, listed below.
-tests/contract/cr-663-the-tooltip-labels-assignee-and-progress.test.ts | \u{20bb7} | TL-7 sample: one character outside the basic plane, chosen for its width in code units, not a word
 tests/unit/uf-37-38.test.ts | \u65e5\u7a0b \u2014 \u00dc | CN-5 UTF-8 round-trip sample (project name with non-ASCII text), not an on-screen word
 tests/unit/uf-37-38.test.ts | \u0000 \u65e5\u7a0b | sample of text hostile to HTML (NUL beside non-ASCII) carried through the embedded-HTML codec
 tests/unit/uf-41-42.test.ts | \u65e5\u7a0b \u2014 \u00dc | UTF-8 encoding sample read back and written out as the same text
