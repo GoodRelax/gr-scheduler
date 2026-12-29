@@ -44405,8 +44405,8 @@
     "ja": "WriteBackToWbsMaster"
    },
    "definition": {
-    "en": "The use case UC-023: tells a document that holds work values (CP-65). (src/use-case/write-back-to-wbs-master)",
-    "ja": "UC-023 のユースケース。作業量の値を持つ文書を見分ける（CP-65）。（src/use-case/write-back-to-wbs-master）"
+    "en": "The use case UC-023 determines whether omitted original values on tasks with changed progress require an export notice (CP-65). (src/use-case/write-back-to-wbs-master)",
+    "ja": "UC-023 のユースケース。進捗が変わったタスクで原値を省いたために通知する文書を見分ける（CP-65）。（src/use-case/write-back-to-wbs-master）"
    },
    "xGroup": "usecaseComponents",
    "xUses": [

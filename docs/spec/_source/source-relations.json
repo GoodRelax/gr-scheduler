@@ -1124,7 +1124,7 @@
   {
    "from": "docs/spec/_source/notification-reasons.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 317
+   "count": 319
   },
   {
    "from": "docs/spec/_source/notification-reasons.json",
@@ -1664,7 +1664,7 @@
    "EL": 21,
    "EN": 9,
    "EP": 25,
-   "EX": 36,
+   "EX": 37,
    "EZ": 12,
    "FA": 26,
    "FD": 9,

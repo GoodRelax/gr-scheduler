@@ -737,11 +737,11 @@ flowchart TB
 ADR-004 — 日付が進捗を決め、`MSPDI` の元の値は相手の記録として残す  
 Dates decide progress, and the original MSPDI values stay as the other party's record
 
-**Context** —— `MSPDI` の完了率は、日付から求めた完了率と異なる場合がある。  
-`GRS` が `MSPDI` の完了率を採用すると、日付とカレンダーが同じでも、インポート形式によって完了率が変わる。
+**Context** —— `MSPDI` の完了率（`PercentComplete`）は、日付から求めた完了率と異なる場合がある。  
+`GRS` が `MSPDI` の完了率（`PercentComplete`）を採用すると、日付とカレンダーが同じでも、インポート形式によって完了率が変わる。
 
-The MSPDI percentage can differ from the percentage calculated from dates.  
-Accepting the MSPDI percentage makes the displayed percentage depend on the import format even for identical dates and calendars.
+The MSPDI percentage of duration completed, 完了率（`PercentComplete`）, can differ from the percentage calculated from dates.  
+Accepting the MSPDI value of 完了率（`PercentComplete`） makes the displayed percentage depend on the import format even for identical dates and calendars.
 
 **Decision** —— **`GRS` の中では日付だけを進捗の正とする。**  
 `GRS` はプロジェクトのカレンダーに従って日付から完了率を求める。  
@@ -749,6 +749,9 @@ Accepting the MSPDI percentage makes the displayed percentage depend on the impo
 エクスポート時に `GRS` はタスクごとに現在の進捗をインポート時の `GRS` の進捗と比べる。  
 全項目が一致すれば `GRS` は相手の記録を書き戻す。  
 1 項目でも異なれば `GRS` は現在の `GRS` の進捗を書き戻す。  
+完了率（`PercentComplete`）は期間の進み具合で、変更ありのタスクでは `GRS` の値を書く。  
+作業の完了率（`PercentWorkComplete`）は作業時間の進み具合で、`GRS` が計算しないため、変更ありのタスクでは書かない。  
+進捗が変わったタスクでは、`GRS` は、`GRS` が計算しない進捗の値を書かず、人が見積もった予定工数の原値を保つ。  
 カレンダーの変更は日付を変えずに `percentComplete` と `actualWorkingMinutes` を変え得るため、`GRS` は両方の計算値を求め直して比較に含める。
 
 **Dates are the sole authority for progress inside GRS.**  
@@ -756,6 +759,8 @@ GRS calculates percent complete from dates under the project calendar.
 GRS keeps the original MSPDI values in `progressInMspdiFile` solely as the other party's record and stores GRS progress at import in `grsProgressAtImport`.  
 At export, GRS compares current progress with GRS progress at import for each task.  
 GRS writes back the other party's record on a complete match and current GRS progress on any difference.  
+For a task with changed progress, GRS writes the GRS percentage of duration completed to 完了率（`PercentComplete`） and omits 作業の完了率（`PercentWorkComplete`） because GRS does not calculate the percentage of work completed.  
+For a task with changed progress, GRS omits progress values that GRS does not calculate and preserves the original planned work estimates.  
 GRS recalculates and compares `percentComplete` and `actualWorkingMinutes` because a calendar change can alter both calculated values without changing dates.
 
 **Status** —— `Accepted`。  
