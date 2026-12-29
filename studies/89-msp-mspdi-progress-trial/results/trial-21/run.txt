@@ -1,0 +1,537 @@
+﻿Project version: 16.0 build 16.0.20729; was running: False
+Case verdict uses task and assignment dates, assignees and task PercentComplete.
+A new Resume date counts as a date change.
+Work, duration, units and ResumeValid are diagnostic fields.
+FILE normal cases=5 variants=1,2
+BUILD S-mid planned=2026-04-17T17:00:00 stop=2026-04-10T17:00:00 finish=2026-04-17T17:00:00
+  minutes=4800 actual=2400 remaining=2400 percent=50
+BUILD S-start planned=2026-04-07T17:00:00 stop=2026-04-06T08:00:00 finish=2026-04-07T17:00:00
+  minutes=960 actual=0 remaining=960 percent=0
+BUILD S-early planned=2026-04-17T17:00:00 stop=2026-04-06T12:00:00 finish=2026-04-17T17:00:00
+  minutes=4800 actual=240 remaining=4560 percent=5
+BUILD S-over planned=2026-04-17T17:00:00 stop=2026-04-21T17:00:00 finish=2026-04-22T17:00:00
+  minutes=6240 actual=5760 remaining=480 percent=92
+BUILD S-at planned=2026-04-17T17:00:00 stop=2026-04-17T17:00:00 finish=2026-04-20T17:00:00
+  minutes=5280 actual=4800 remaining=480 percent=91
+[S-mid-1] SENT -> SAVED
+  SAME Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Duration : PT80H0M0S -> PT80H0M0S
+  SAME ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  DIFF Resume : (none) -> 2026-04-13T08:00:00
+  DIFF ResumeValid : (none) -> 0
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT40H0M0S -> PT40H0M0S
+  SAME RemainingDuration : PT40H0M0S -> PT40H0M0S
+  SAME AssigneeCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 1 -> 1
+  SAME Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment1/ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/ActualFinish : (none) -> (none)
+  SAME Assignment1/Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  DIFF Assignment1/Resume : (none) -> 2026-04-13T08:00:00
+  SAME Assignment1/ResumeValid : (none) -> (none)
+  SAME Assignment1/Units : 1 -> 1
+  SAME Assignment1/Work : PT80H0M0S -> PT80H0M0S
+  SAME Assignment1/ActualWork : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/RemainingWork : PT40H0M0S -> PT40H0M0S
+CASE S-mid-1 CHANGED: Resume, Assignment1/Resume
+[S-mid-2] SENT -> SAVED
+  SAME Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Duration : PT80H0M0S -> PT80H0M0S
+  SAME ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  DIFF Resume : (none) -> 2026-04-13T08:00:00
+  DIFF ResumeValid : (none) -> 0
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT40H0M0S -> PT40H0M0S
+  SAME RemainingDuration : PT40H0M0S -> PT40H0M0S
+  SAME AssigneeCount : 2 -> 2
+  SAME Assignment1/ResourceUID : 2 -> 2
+  SAME Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment1/ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/ActualFinish : (none) -> (none)
+  SAME Assignment1/Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  DIFF Assignment1/Resume : (none) -> 2026-04-13T08:00:00
+  SAME Assignment1/ResumeValid : (none) -> (none)
+  SAME Assignment1/Units : 1 -> 1
+  SAME Assignment1/Work : PT80H0M0S -> PT80H0M0S
+  SAME Assignment1/ActualWork : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/RemainingWork : PT40H0M0S -> PT40H0M0S
+  SAME Assignment2/ResourceUID : 3 -> 3
+  SAME Assignment2/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment2/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment2/ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment2/ActualFinish : (none) -> (none)
+  SAME Assignment2/Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  DIFF Assignment2/Resume : (none) -> 2026-04-13T08:00:00
+  SAME Assignment2/ResumeValid : (none) -> (none)
+  SAME Assignment2/Units : 1 -> 1
+  SAME Assignment2/Work : PT80H0M0S -> PT80H0M0S
+  SAME Assignment2/ActualWork : PT40H0M0S -> PT40H0M0S
+  SAME Assignment2/RemainingWork : PT40H0M0S -> PT40H0M0S
+CASE S-mid-2 CHANGED: Resume, Assignment1/Resume, Assignment2/Resume
+[S-start-1] SENT -> SAVED
+  SAME Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Finish : 2026-04-07T17:00:00 -> 2026-04-07T17:00:00
+  SAME Duration : PT16H0M0S -> PT16H0M0S
+  SAME ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  DIFF Resume : (none) -> 2026-04-06T08:00:00
+  DIFF ResumeValid : (none) -> 0
+  SAME PercentComplete : 0 -> 0
+  SAME ActualDuration : PT0H0M0S -> PT0H0M0S
+  SAME RemainingDuration : PT16H0M0S -> PT16H0M0S
+  SAME AssigneeCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 4 -> 4
+  SAME Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish : 2026-04-07T17:00:00 -> 2026-04-07T17:00:00
+  SAME Assignment1/ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/ActualFinish : (none) -> (none)
+  SAME Assignment1/Stop : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  DIFF Assignment1/Resume : (none) -> 2026-04-06T08:00:00
+  SAME Assignment1/ResumeValid : (none) -> (none)
+  SAME Assignment1/Units : 1 -> 1
+  SAME Assignment1/Work : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/ActualWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork : PT16H0M0S -> PT16H0M0S
+CASE S-start-1 CHANGED: Resume, Assignment1/Resume
+[S-start-2] SENT -> SAVED
+  SAME Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Finish : 2026-04-07T17:00:00 -> 2026-04-07T17:00:00
+  SAME Duration : PT16H0M0S -> PT16H0M0S
+  SAME ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  DIFF Resume : (none) -> 2026-04-06T08:00:00
+  DIFF ResumeValid : (none) -> 0
+  SAME PercentComplete : 0 -> 0
+  SAME ActualDuration : PT0H0M0S -> PT0H0M0S
+  SAME RemainingDuration : PT16H0M0S -> PT16H0M0S
+  SAME AssigneeCount : 2 -> 2
+  SAME Assignment1/ResourceUID : 5 -> 5
+  SAME Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish : 2026-04-07T17:00:00 -> 2026-04-07T17:00:00
+  SAME Assignment1/ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/ActualFinish : (none) -> (none)
+  SAME Assignment1/Stop : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  DIFF Assignment1/Resume : (none) -> 2026-04-06T08:00:00
+  SAME Assignment1/ResumeValid : (none) -> (none)
+  SAME Assignment1/Units : 1 -> 1
+  SAME Assignment1/Work : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/ActualWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment2/ResourceUID : 6 -> 6
+  SAME Assignment2/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment2/Finish : 2026-04-07T17:00:00 -> 2026-04-07T17:00:00
+  SAME Assignment2/ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment2/ActualFinish : (none) -> (none)
+  SAME Assignment2/Stop : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  DIFF Assignment2/Resume : (none) -> 2026-04-06T08:00:00
+  SAME Assignment2/ResumeValid : (none) -> (none)
+  SAME Assignment2/Units : 1 -> 1
+  SAME Assignment2/Work : PT16H0M0S -> PT16H0M0S
+  SAME Assignment2/ActualWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment2/RemainingWork : PT16H0M0S -> PT16H0M0S
+CASE S-start-2 CHANGED: Resume, Assignment1/Resume, Assignment2/Resume
+[S-early-1] SENT -> SAVED
+  SAME Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Duration : PT80H0M0S -> PT80H0M0S
+  SAME ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-04-06T12:00:00 -> 2026-04-06T12:00:00
+  DIFF Resume : (none) -> 2026-04-06T13:00:00
+  DIFF ResumeValid : (none) -> 0
+  SAME PercentComplete : 5 -> 5
+  SAME ActualDuration : PT4H0M0S -> PT4H0M0S
+  SAME RemainingDuration : PT76H0M0S -> PT76H0M0S
+  SAME AssigneeCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 7 -> 7
+  SAME Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment1/ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/ActualFinish : (none) -> (none)
+  SAME Assignment1/Stop : 2026-04-06T12:00:00 -> 2026-04-06T12:00:00
+  DIFF Assignment1/Resume : (none) -> 2026-04-06T13:00:00
+  SAME Assignment1/ResumeValid : (none) -> (none)
+  SAME Assignment1/Units : 1 -> 1
+  SAME Assignment1/Work : PT80H0M0S -> PT80H0M0S
+  SAME Assignment1/ActualWork : PT4H0M0S -> PT4H0M0S
+  SAME Assignment1/RemainingWork : PT76H0M0S -> PT76H0M0S
+CASE S-early-1 CHANGED: Resume, Assignment1/Resume
+[S-early-2] SENT -> SAVED
+  SAME Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Duration : PT80H0M0S -> PT80H0M0S
+  SAME ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-04-06T12:00:00 -> 2026-04-06T12:00:00
+  DIFF Resume : (none) -> 2026-04-06T13:00:00
+  DIFF ResumeValid : (none) -> 0
+  SAME PercentComplete : 5 -> 5
+  SAME ActualDuration : PT4H0M0S -> PT4H0M0S
+  SAME RemainingDuration : PT76H0M0S -> PT76H0M0S
+  SAME AssigneeCount : 2 -> 2
+  SAME Assignment1/ResourceUID : 8 -> 8
+  SAME Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment1/ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/ActualFinish : (none) -> (none)
+  SAME Assignment1/Stop : 2026-04-06T12:00:00 -> 2026-04-06T12:00:00
+  DIFF Assignment1/Resume : (none) -> 2026-04-06T13:00:00
+  SAME Assignment1/ResumeValid : (none) -> (none)
+  SAME Assignment1/Units : 1 -> 1
+  SAME Assignment1/Work : PT80H0M0S -> PT80H0M0S
+  SAME Assignment1/ActualWork : PT4H0M0S -> PT4H0M0S
+  SAME Assignment1/RemainingWork : PT76H0M0S -> PT76H0M0S
+  SAME Assignment2/ResourceUID : 9 -> 9
+  SAME Assignment2/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment2/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment2/ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment2/ActualFinish : (none) -> (none)
+  SAME Assignment2/Stop : 2026-04-06T12:00:00 -> 2026-04-06T12:00:00
+  DIFF Assignment2/Resume : (none) -> 2026-04-06T13:00:00
+  SAME Assignment2/ResumeValid : (none) -> (none)
+  SAME Assignment2/Units : 1 -> 1
+  SAME Assignment2/Work : PT80H0M0S -> PT80H0M0S
+  SAME Assignment2/ActualWork : PT4H0M0S -> PT4H0M0S
+  SAME Assignment2/RemainingWork : PT76H0M0S -> PT76H0M0S
+CASE S-early-2 CHANGED: Resume, Assignment1/Resume, Assignment2/Resume
+[S-over-1] SENT -> SAVED
+  SAME Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Finish : 2026-04-22T17:00:00 -> 2026-04-22T17:00:00
+  SAME Duration : PT104H0M0S -> PT104H0M0S
+  SAME ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  DIFF Stop : 2026-04-21T17:00:00 -> 2026-04-21T16:40:48
+  DIFF Resume : (none) -> 2026-04-21T16:40:48
+  DIFF ResumeValid : (none) -> 0
+  SAME PercentComplete : 92 -> 92
+  DIFF ActualDuration : PT96H0M0S -> PT95H40M48S
+  DIFF RemainingDuration : PT8H0M0S -> PT8H19M12S
+  SAME AssigneeCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 10 -> 10
+  SAME Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish : 2026-04-22T17:00:00 -> 2026-04-22T17:00:00
+  SAME Assignment1/ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/ActualFinish : (none) -> (none)
+  DIFF Assignment1/Stop : 2026-04-21T17:00:00 -> 2026-04-21T16:40:48
+  DIFF Assignment1/Resume : (none) -> 2026-04-21T16:40:48
+  SAME Assignment1/ResumeValid : (none) -> (none)
+  SAME Assignment1/Units : 1 -> 1
+  SAME Assignment1/Work : PT104H0M0S -> PT104H0M0S
+  DIFF Assignment1/ActualWork : PT96H0M0S -> PT95H40M48S
+  DIFF Assignment1/RemainingWork : PT8H0M0S -> PT8H19M12S
+CASE S-over-1 CHANGED: Stop, Resume, Assignment1/Stop, Assignment1/Resume
+[S-over-2] SENT -> SAVED
+  SAME Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Finish : 2026-04-22T17:00:00 -> 2026-04-22T17:00:00
+  SAME Duration : PT104H0M0S -> PT104H0M0S
+  SAME ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  DIFF Stop : 2026-04-21T17:00:00 -> 2026-04-21T16:40:48
+  DIFF Resume : (none) -> 2026-04-21T16:40:48
+  DIFF ResumeValid : (none) -> 0
+  SAME PercentComplete : 92 -> 92
+  DIFF ActualDuration : PT96H0M0S -> PT95H40M48S
+  DIFF RemainingDuration : PT8H0M0S -> PT8H19M12S
+  SAME AssigneeCount : 2 -> 2
+  SAME Assignment1/ResourceUID : 11 -> 11
+  SAME Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish : 2026-04-22T17:00:00 -> 2026-04-22T17:00:00
+  SAME Assignment1/ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/ActualFinish : (none) -> (none)
+  DIFF Assignment1/Stop : 2026-04-21T17:00:00 -> 2026-04-21T16:40:48
+  DIFF Assignment1/Resume : (none) -> 2026-04-21T16:40:48
+  SAME Assignment1/ResumeValid : (none) -> (none)
+  SAME Assignment1/Units : 1 -> 1
+  SAME Assignment1/Work : PT104H0M0S -> PT104H0M0S
+  DIFF Assignment1/ActualWork : PT96H0M0S -> PT95H40M48S
+  DIFF Assignment1/RemainingWork : PT8H0M0S -> PT8H19M12S
+  SAME Assignment2/ResourceUID : 12 -> 12
+  SAME Assignment2/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment2/Finish : 2026-04-22T17:00:00 -> 2026-04-22T17:00:00
+  SAME Assignment2/ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment2/ActualFinish : (none) -> (none)
+  DIFF Assignment2/Stop : 2026-04-21T17:00:00 -> 2026-04-21T16:40:48
+  DIFF Assignment2/Resume : (none) -> 2026-04-21T16:40:48
+  SAME Assignment2/ResumeValid : (none) -> (none)
+  SAME Assignment2/Units : 1 -> 1
+  SAME Assignment2/Work : PT104H0M0S -> PT104H0M0S
+  DIFF Assignment2/ActualWork : PT96H0M0S -> PT95H40M48S
+  DIFF Assignment2/RemainingWork : PT8H0M0S -> PT8H19M12S
+CASE S-over-2 CHANGED: Stop, Resume, Assignment1/Stop, Assignment1/Resume, Assignment2/Stop, Assignment2/Resume
+[S-at-1] SENT -> SAVED
+  SAME Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Finish : 2026-04-20T17:00:00 -> 2026-04-20T17:00:00
+  SAME Duration : PT88H0M0S -> PT88H0M0S
+  SAME ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  DIFF Stop : 2026-04-17T17:00:00 -> 2026-04-20T08:04:48
+  DIFF Resume : (none) -> 2026-04-20T08:04:48
+  DIFF ResumeValid : (none) -> 0
+  SAME PercentComplete : 91 -> 91
+  DIFF ActualDuration : PT80H0M0S -> PT80H4M48S
+  DIFF RemainingDuration : PT8H0M0S -> PT7H55M12S
+  SAME AssigneeCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 13 -> 13
+  SAME Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish : 2026-04-20T17:00:00 -> 2026-04-20T17:00:00
+  SAME Assignment1/ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/ActualFinish : (none) -> (none)
+  DIFF Assignment1/Stop : 2026-04-17T17:00:00 -> 2026-04-20T08:04:48
+  DIFF Assignment1/Resume : (none) -> 2026-04-20T08:04:48
+  SAME Assignment1/ResumeValid : (none) -> (none)
+  SAME Assignment1/Units : 1 -> 1
+  SAME Assignment1/Work : PT88H0M0S -> PT88H0M0S
+  DIFF Assignment1/ActualWork : PT80H0M0S -> PT80H4M48S
+  DIFF Assignment1/RemainingWork : PT8H0M0S -> PT7H55M12S
+CASE S-at-1 CHANGED: Stop, Resume, Assignment1/Stop, Assignment1/Resume
+[S-at-2] SENT -> SAVED
+  SAME Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Finish : 2026-04-20T17:00:00 -> 2026-04-20T17:00:00
+  SAME Duration : PT88H0M0S -> PT88H0M0S
+  SAME ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  DIFF Stop : 2026-04-17T17:00:00 -> 2026-04-20T08:04:48
+  DIFF Resume : (none) -> 2026-04-20T08:04:48
+  DIFF ResumeValid : (none) -> 0
+  SAME PercentComplete : 91 -> 91
+  DIFF ActualDuration : PT80H0M0S -> PT80H4M48S
+  DIFF RemainingDuration : PT8H0M0S -> PT7H55M12S
+  SAME AssigneeCount : 2 -> 2
+  SAME Assignment1/ResourceUID : 14 -> 14
+  SAME Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish : 2026-04-20T17:00:00 -> 2026-04-20T17:00:00
+  SAME Assignment1/ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/ActualFinish : (none) -> (none)
+  DIFF Assignment1/Stop : 2026-04-17T17:00:00 -> 2026-04-20T08:04:48
+  DIFF Assignment1/Resume : (none) -> 2026-04-20T08:04:48
+  SAME Assignment1/ResumeValid : (none) -> (none)
+  SAME Assignment1/Units : 1 -> 1
+  SAME Assignment1/Work : PT88H0M0S -> PT88H0M0S
+  DIFF Assignment1/ActualWork : PT80H0M0S -> PT80H4M48S
+  DIFF Assignment1/RemainingWork : PT8H0M0S -> PT7H55M12S
+  SAME Assignment2/ResourceUID : 15 -> 15
+  SAME Assignment2/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment2/Finish : 2026-04-20T17:00:00 -> 2026-04-20T17:00:00
+  SAME Assignment2/ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment2/ActualFinish : (none) -> (none)
+  DIFF Assignment2/Stop : 2026-04-17T17:00:00 -> 2026-04-20T08:04:48
+  DIFF Assignment2/Resume : (none) -> 2026-04-20T08:04:48
+  SAME Assignment2/ResumeValid : (none) -> (none)
+  SAME Assignment2/Units : 1 -> 1
+  SAME Assignment2/Work : PT88H0M0S -> PT88H0M0S
+  DIFF Assignment2/ActualWork : PT80H0M0S -> PT80H4M48S
+  DIFF Assignment2/RemainingWork : PT8H0M0S -> PT7H55M12S
+CASE S-at-2 CHANGED: Stop, Resume, Assignment1/Stop, Assignment1/Resume, Assignment2/Stop, Assignment2/Resume
+SUMMARY normal HOLD 0/10
+FILE holiday cases=3 variants=1,2
+BUILD S-hol-before planned=2026-04-15T17:00:00 stop=2026-04-10T17:00:00 finish=2026-04-15T17:00:00
+  minutes=1680 actual=960 remaining=720 percent=57
+BUILD S-hol-actual planned=2026-04-15T17:00:00 stop=2026-04-14T12:00:00 finish=2026-04-15T17:00:00
+  minutes=1680 actual=1200 remaining=480 percent=71
+BUILD S-hol-over planned=2026-04-14T12:00:00 stop=2026-04-15T17:00:00 finish=2026-04-20T17:00:00
+  minutes=2160 actual=1680 remaining=480 percent=78
+[S-hol-before-1] SENT -> SAVED
+  SAME Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  DIFF Finish : 2026-04-15T17:00:00 -> 2026-04-14T12:00:00
+  SAME Duration : PT28H0M0S -> PT28H0M0S
+  SAME ActualStart : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  DIFF Stop : 2026-04-10T17:00:00 -> 2026-04-10T16:57:36
+  DIFF Resume : (none) -> 2026-04-10T16:57:36
+  DIFF ResumeValid : (none) -> 0
+  SAME PercentComplete : 57 -> 57
+  DIFF ActualDuration : PT16H0M0S -> PT15H57M36S
+  DIFF RemainingDuration : PT12H0M0S -> PT12H2M24S
+  SAME AssigneeCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 1 -> 1
+  SAME Assignment1/Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  DIFF Assignment1/Finish : 2026-04-15T17:00:00 -> 2026-04-14T12:00:00
+  SAME Assignment1/ActualStart : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  SAME Assignment1/ActualFinish : (none) -> (none)
+  DIFF Assignment1/Stop : 2026-04-10T17:00:00 -> 2026-04-10T16:57:36
+  DIFF Assignment1/Resume : (none) -> 2026-04-10T16:57:36
+  SAME Assignment1/ResumeValid : (none) -> (none)
+  SAME Assignment1/Units : 1 -> 1
+  SAME Assignment1/Work : PT28H0M0S -> PT28H0M0S
+  DIFF Assignment1/ActualWork : PT16H0M0S -> PT15H57M36S
+  DIFF Assignment1/RemainingWork : PT12H0M0S -> PT12H2M24S
+CASE S-hol-before-1 CHANGED: Finish, Stop, Resume, Assignment1/Finish, Assignment1/Stop, Assignment1/Resume
+[S-hol-before-2] SENT -> SAVED
+  SAME Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  DIFF Finish : 2026-04-15T17:00:00 -> 2026-04-14T12:00:00
+  SAME Duration : PT28H0M0S -> PT28H0M0S
+  SAME ActualStart : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  DIFF Stop : 2026-04-10T17:00:00 -> 2026-04-10T16:57:36
+  DIFF Resume : (none) -> 2026-04-10T16:57:36
+  DIFF ResumeValid : (none) -> 0
+  SAME PercentComplete : 57 -> 57
+  DIFF ActualDuration : PT16H0M0S -> PT15H57M36S
+  DIFF RemainingDuration : PT12H0M0S -> PT12H2M24S
+  SAME AssigneeCount : 2 -> 2
+  SAME Assignment1/ResourceUID : 2 -> 2
+  SAME Assignment1/Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  DIFF Assignment1/Finish : 2026-04-15T17:00:00 -> 2026-04-14T12:00:00
+  SAME Assignment1/ActualStart : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  SAME Assignment1/ActualFinish : (none) -> (none)
+  DIFF Assignment1/Stop : 2026-04-10T17:00:00 -> 2026-04-10T16:57:36
+  DIFF Assignment1/Resume : (none) -> 2026-04-10T16:57:36
+  SAME Assignment1/ResumeValid : (none) -> (none)
+  SAME Assignment1/Units : 1 -> 1
+  SAME Assignment1/Work : PT28H0M0S -> PT28H0M0S
+  DIFF Assignment1/ActualWork : PT16H0M0S -> PT15H57M36S
+  DIFF Assignment1/RemainingWork : PT12H0M0S -> PT12H2M24S
+  SAME Assignment2/ResourceUID : 3 -> 3
+  SAME Assignment2/Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  DIFF Assignment2/Finish : 2026-04-15T17:00:00 -> 2026-04-14T12:00:00
+  SAME Assignment2/ActualStart : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  SAME Assignment2/ActualFinish : (none) -> (none)
+  DIFF Assignment2/Stop : 2026-04-10T17:00:00 -> 2026-04-10T16:57:36
+  DIFF Assignment2/Resume : (none) -> 2026-04-10T16:57:36
+  SAME Assignment2/ResumeValid : (none) -> (none)
+  SAME Assignment2/Units : 1 -> 1
+  SAME Assignment2/Work : PT28H0M0S -> PT28H0M0S
+  DIFF Assignment2/ActualWork : PT16H0M0S -> PT15H57M36S
+  DIFF Assignment2/RemainingWork : PT12H0M0S -> PT12H2M24S
+CASE S-hol-before-2 CHANGED: Finish, Stop, Resume, Assignment1/Finish, Assignment1/Stop, Assignment1/Resume, Assignment2/Finish, Assignment2/Stop, Assignment2/Resume
+[S-hol-actual-1] SENT -> SAVED
+  SAME Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  DIFF Finish : 2026-04-15T17:00:00 -> 2026-04-15T16:12:00
+  DIFF Duration : PT28H0M0S -> PT39H12M0S
+  SAME ActualStart : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  DIFF Stop : 2026-04-14T12:00:00 -> 2026-04-14T11:49:54
+  DIFF Resume : (none) -> 2026-04-14T11:49:54
+  DIFF ResumeValid : (none) -> 0
+  SAME PercentComplete : 71 -> 71
+  DIFF ActualDuration : PT20H0M0S -> PT27H49M54S
+  DIFF RemainingDuration : PT8H0M0S -> PT11H22M6S
+  SAME AssigneeCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 4 -> 4
+  SAME Assignment1/Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  DIFF Assignment1/Finish : 2026-04-15T17:00:00 -> 2026-04-15T16:12:00
+  SAME Assignment1/ActualStart : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  SAME Assignment1/ActualFinish : (none) -> (none)
+  DIFF Assignment1/Stop : 2026-04-14T12:00:00 -> 2026-04-14T11:49:54
+  DIFF Assignment1/Resume : (none) -> 2026-04-14T11:49:54
+  SAME Assignment1/ResumeValid : (none) -> (none)
+  DIFF Assignment1/Units : 1 -> 0.71429
+  SAME Assignment1/Work : PT28H0M0S -> PT28H0M0S
+  DIFF Assignment1/ActualWork : PT20H0M0S -> PT19H52M47.52S
+  DIFF Assignment1/RemainingWork : PT8H0M0S -> PT8H7M12.48S
+CASE S-hol-actual-1 CHANGED: Finish, Stop, Resume, Assignment1/Finish, Assignment1/Stop, Assignment1/Resume
+[S-hol-actual-2] SENT -> SAVED
+  SAME Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  DIFF Finish : 2026-04-15T17:00:00 -> 2026-04-15T16:12:00
+  DIFF Duration : PT28H0M0S -> PT39H12M0S
+  SAME ActualStart : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  DIFF Stop : 2026-04-14T12:00:00 -> 2026-04-14T11:49:54
+  DIFF Resume : (none) -> 2026-04-14T11:49:54
+  DIFF ResumeValid : (none) -> 0
+  SAME PercentComplete : 71 -> 71
+  DIFF ActualDuration : PT20H0M0S -> PT27H49M54S
+  DIFF RemainingDuration : PT8H0M0S -> PT11H22M6S
+  SAME AssigneeCount : 2 -> 2
+  SAME Assignment1/ResourceUID : 5 -> 5
+  SAME Assignment1/Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  DIFF Assignment1/Finish : 2026-04-15T17:00:00 -> 2026-04-15T16:12:00
+  SAME Assignment1/ActualStart : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  SAME Assignment1/ActualFinish : (none) -> (none)
+  DIFF Assignment1/Stop : 2026-04-14T12:00:00 -> 2026-04-14T11:49:54
+  DIFF Assignment1/Resume : (none) -> 2026-04-14T11:49:54
+  SAME Assignment1/ResumeValid : (none) -> (none)
+  DIFF Assignment1/Units : 1 -> 0.71429
+  SAME Assignment1/Work : PT28H0M0S -> PT28H0M0S
+  DIFF Assignment1/ActualWork : PT20H0M0S -> PT19H52M47.52S
+  DIFF Assignment1/RemainingWork : PT8H0M0S -> PT8H7M12.48S
+  SAME Assignment2/ResourceUID : 6 -> 6
+  SAME Assignment2/Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  DIFF Assignment2/Finish : 2026-04-15T17:00:00 -> 2026-04-15T16:12:00
+  SAME Assignment2/ActualStart : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  SAME Assignment2/ActualFinish : (none) -> (none)
+  DIFF Assignment2/Stop : 2026-04-14T12:00:00 -> 2026-04-14T11:49:54
+  DIFF Assignment2/Resume : (none) -> 2026-04-14T11:49:54
+  SAME Assignment2/ResumeValid : (none) -> (none)
+  DIFF Assignment2/Units : 1 -> 0.71429
+  SAME Assignment2/Work : PT28H0M0S -> PT28H0M0S
+  DIFF Assignment2/ActualWork : PT20H0M0S -> PT19H52M47.52S
+  DIFF Assignment2/RemainingWork : PT8H0M0S -> PT8H7M12.48S
+CASE S-hol-actual-2 CHANGED: Finish, Stop, Resume, Assignment1/Finish, Assignment1/Stop, Assignment1/Resume, Assignment2/Finish, Assignment2/Stop, Assignment2/Resume
+[S-hol-over-1] SENT -> SAVED
+  SAME Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  DIFF Finish : 2026-04-20T17:00:00 -> 2026-04-17T11:25:42
+  DIFF Duration : PT36H0M0S -> PT51H25M42S
+  SAME ActualStart : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  DIFF Stop : 2026-04-15T17:00:00 -> 2026-04-16T08:06:48
+  DIFF Resume : (none) -> 2026-04-16T08:06:48
+  DIFF ResumeValid : (none) -> 0
+  SAME PercentComplete : 78 -> 78
+  DIFF ActualDuration : PT28H0M0S -> PT40H6M48S
+  DIFF RemainingDuration : PT8H0M0S -> PT11H18M54S
+  SAME AssigneeCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 7 -> 7
+  SAME Assignment1/Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  DIFF Assignment1/Finish : 2026-04-20T17:00:00 -> 2026-04-17T11:25:42
+  SAME Assignment1/ActualStart : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  SAME Assignment1/ActualFinish : (none) -> (none)
+  DIFF Assignment1/Stop : 2026-04-15T17:00:00 -> 2026-04-16T08:06:48
+  DIFF Assignment1/Resume : (none) -> 2026-04-16T08:06:48
+  SAME Assignment1/ResumeValid : (none) -> (none)
+  DIFF Assignment1/Units : 1 -> 0.7
+  DIFF Assignment1/Work : PT36H0M0S -> PT36H0M0.53S
+  DIFF Assignment1/ActualWork : PT28H0M0S -> PT28H4M46.18S
+  DIFF Assignment1/RemainingWork : PT8H0M0S -> PT7H55M14.34S
+CASE S-hol-over-1 CHANGED: Finish, Stop, Resume, Assignment1/Finish, Assignment1/Stop, Assignment1/Resume
+[S-hol-over-2] SENT -> SAVED
+  SAME Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  DIFF Finish : 2026-04-20T17:00:00 -> 2026-04-17T11:25:42
+  DIFF Duration : PT36H0M0S -> PT51H25M42S
+  SAME ActualStart : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  DIFF Stop : 2026-04-15T17:00:00 -> 2026-04-16T08:06:48
+  DIFF Resume : (none) -> 2026-04-16T08:06:48
+  DIFF ResumeValid : (none) -> 0
+  SAME PercentComplete : 78 -> 78
+  DIFF ActualDuration : PT28H0M0S -> PT40H6M48S
+  DIFF RemainingDuration : PT8H0M0S -> PT11H18M54S
+  SAME AssigneeCount : 2 -> 2
+  SAME Assignment1/ResourceUID : 8 -> 8
+  SAME Assignment1/Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  DIFF Assignment1/Finish : 2026-04-20T17:00:00 -> 2026-04-17T11:25:42
+  SAME Assignment1/ActualStart : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  SAME Assignment1/ActualFinish : (none) -> (none)
+  DIFF Assignment1/Stop : 2026-04-15T17:00:00 -> 2026-04-16T08:06:48
+  DIFF Assignment1/Resume : (none) -> 2026-04-16T08:06:48
+  SAME Assignment1/ResumeValid : (none) -> (none)
+  DIFF Assignment1/Units : 1 -> 0.7
+  DIFF Assignment1/Work : PT36H0M0S -> PT36H0M0.53S
+  DIFF Assignment1/ActualWork : PT28H0M0S -> PT28H4M46.18S
+  DIFF Assignment1/RemainingWork : PT8H0M0S -> PT7H55M14.34S
+  SAME Assignment2/ResourceUID : 9 -> 9
+  SAME Assignment2/Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  DIFF Assignment2/Finish : 2026-04-20T17:00:00 -> 2026-04-17T11:25:42
+  SAME Assignment2/ActualStart : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  SAME Assignment2/ActualFinish : (none) -> (none)
+  DIFF Assignment2/Stop : 2026-04-15T17:00:00 -> 2026-04-16T08:06:48
+  DIFF Assignment2/Resume : (none) -> 2026-04-16T08:06:48
+  SAME Assignment2/ResumeValid : (none) -> (none)
+  DIFF Assignment2/Units : 1 -> 0.7
+  DIFF Assignment2/Work : PT36H0M0S -> PT36H0M0.53S
+  DIFF Assignment2/ActualWork : PT28H0M0S -> PT28H4M46.18S
+  DIFF Assignment2/RemainingWork : PT8H0M0S -> PT7H55M14.34S
+CASE S-hol-over-2 CHANGED: Finish, Stop, Resume, Assignment1/Finish, Assignment1/Stop, Assignment1/Resume, Assignment2/Finish, Assignment2/Stop, Assignment2/Resume
+SUMMARY holiday HOLD 0/6
+OK
