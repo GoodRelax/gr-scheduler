@@ -5779,7 +5779,7 @@
    "name": "duration",
    "exchange": "Task/Duration",
    "source": {
-    "ja": "`start` から `finish` までの、プロジェクトカレンダーの稼働時間の合計（分、`01-04-requirements.md` の `FR-054`）を `PTnHnMnS` で書く。マイルストーン（`Task.milestone` が真）は `PT0H0M0S`。⭐ 交換相手の `Duration` の定義（稼働する時間の合計）と同じであり、公式の例は、水曜の `08:00:00` に始まり木曜の `17:00:00` に終わるタスクを `PT16H0M0S` と書く（Microsoft Learn の Project XML の `Task` の要素の例）。**人が編集していないタスクは受け取った値をそのまま返す**"
+    "ja": "`start` から `finish` までの、プロジェクトカレンダーの稼働時間の合計（分、`01-04-requirements.md` の `FR-054`）を `PTnHnMnS` で書く。マイルストーン（`Task.milestone` が真）は `PT0H0M0S`。⭐ 交換相手の `Duration` の定義（稼働する時間の合計）と同じであり、公式の例は、水曜の `08:00:00` に始まり木曜の `17:00:00` に終わるタスクを `PT16H0M0S` と書く（Microsoft Learn の Project XML の `Task` の要素の例）。持ち越した値を作り直す条件は表 T-033 の `EX-12`"
    }
   },
   {
@@ -5788,7 +5788,7 @@
    "name": "actualDuration",
    "exchange": "Task/ActualDuration",
    "source": {
-    "ja": "`FR-011` が日時から数えた実績の長さ（分）。**人がそのタスクの実績を編集していないあいだは、インポートした原値をそのまま返す**（表 T-019 の注記）"
+    "ja": "`FR-011` が日時から数えた実績の長さ（分）。書き戻す値は表 T-764 の `EX-32`"
    }
   },
   {

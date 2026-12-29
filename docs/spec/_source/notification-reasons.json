@@ -1078,13 +1078,35 @@
    "display": "show"
   },
   {
-   "id": "RS-77",
+   "id": "RS-118",
    "scene": {
-    "ja": "**工数を持つ文書を `MSPDI` へエクスポートし、工数を書き換えなかった**（表 T-033 の `EX-3`）"
+    "ja": "**`GRS` が MSPDI のインポートで実績の日付を補った**。<br>英語（1 件）: GRS filled in missing actual dates for 1 task."
    },
    "manner": "NT-5",
    "source": {
-    "ja": "表 T-033 の `EX-3`"
+    "ja": "表 T-762"
+   },
+   "display": "report"
+  },
+  {
+   "id": "RS-119",
+   "scene": {
+    "ja": "**MSPDI ファイルで `PercentComplete` が 100 で `ActualFinish` が無い**。<br>英語（1 件）: 1 task is 100% complete in the MSPDI file but has no actual finish date. GRS treats the task as in progress."
+   },
+   "manner": "NT-5",
+   "source": {
+    "ja": "表 T-762"
+   },
+   "display": "report"
+  },
+  {
+   "id": "RS-77",
+   "scene": {
+    "ja": "**`MSPDI` へのエクスポートで、表 T-763 で変更ありと判じたタスクまたはその割り当てから、`GRS` が表 T-764 に従い、原値が 0 でない `ActualWork`・`ActualOvertimeWork`・`ActualCost`・`ActualOvertimeCost` のいずれかを 1 つ以上省いた**"
+   },
+   "manner": "NT-5",
+   "source": {
+    "ja": "表 T-764 の `EX-36`"
    },
    "display": "autoDismiss"
   },

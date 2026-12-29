@@ -376,7 +376,7 @@
   {
    "name": "WriteBackToWbsMaster",
    "shape": "component",
-   "description": "Tells a document that holds work values apart (UC-023).",
+   "description": "Determines whether export omitted nonzero original actual work or actual cost, including overtime, from a task with changed progress or one of its assignments (UC-023).",
    "remark": "UC-023"
   },
   {

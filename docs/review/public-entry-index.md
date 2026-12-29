@@ -3585,7 +3585,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 
 | name | reach | kind | declared in | T-064 | what it is for / its declaration |
 | --- | --- | --- | --- | --- | --- |
-| `holdsWorkValues` | entry | function | `src/use-case/write-back-to-wbs-master/write-back-to-wbs-master.ts#holdsWorkValues` | PI-65 | 作業量の値を持つ文書か（表 T-033 の `EX-3`） |
+| `holdsWorkValues` | entry | function | `src/use-case/write-back-to-wbs-master/write-back-to-wbs-master.ts#holdsWorkValues` | PI-65 | 進捗が変わったタスクまたはその割り当てで、原値が 0 でない実績工数か実績費用（時間外を含む）を省いた文書か（表 T-764 の `EX-36`） |
 
 ## FoldTaskGroups (PI-66, `src/use-case/fold-task-groups/fold-task-groups.ts`)
 

@@ -4706,14 +4706,36 @@
    }
   },
   {
-   "specTableRowId": "RS-77",
+   "specTableRowId": "RS-118",
    "text": {
-    "ja": "工数は書き換えていません",
-    "en": "The work values were not rewritten."
+    "ja": "GRS が、{count} 件のタスクで、足りない実績の日付を補いました",
+    "en": "GRS filled in missing actual dates for {count} tasks."
    },
    "nextStep": {
-    "ja": "相手側のアプリで工数を更新してください",
-    "en": "Update the work in the other application."
+    "ja": "",
+    "en": ""
+   }
+  },
+  {
+   "specTableRowId": "RS-119",
+   "text": {
+    "ja": "MSPDI ファイルで完了率が 100% なのに、実績の終了日が無いタスクが {count} 件あります。GRS は、該当するタスクを進行中として扱います",
+    "en": "{count} tasks are 100% complete in the MSPDI file but have no actual finish date. GRS treats the tasks as in progress."
+   },
+   "nextStep": {
+    "ja": "",
+    "en": ""
+   }
+  },
+  {
+   "specTableRowId": "RS-77",
+   "text": {
+    "ja": "進捗が変わった {count} 件のタスクで、GRS は実績の作業時間と費用を MSPDI ファイルに書きませんでした。必要なら、MSPDI ファイルを開いたアプリで入れ直してください",
+    "en": "GRS left the actual work and actual cost out of the MSPDI file for {count} tasks with changed progress. If you need the values, enter the values again in the app that opens the MSPDI file."
+   },
+   "nextStep": {
+    "ja": "",
+    "en": ""
    }
   },
   {

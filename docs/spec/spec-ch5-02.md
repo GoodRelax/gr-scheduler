@@ -404,7 +404,7 @@ stateDiagram-v2
 層も、コンポーネントの境界も、宣言されたインターフェースも要らない。  
 ⚠️ ただし `FR-150` だけは、ブラウザーの外で待ち受けるプロセスを要するので（`FR-150` の RATIONALE）、最小の構成も、呼び出しと答えを運ぶだけのプログラムを 1 つ、表 T-007 の `DEV-6` に持つ。
 
-**Decision** —— **表 T-070 の 9 つを増やした。**
+**Decision** —— **表 T-070 に挙げたものを増やした。**
 
 **Status** —— `Accepted`。
 
@@ -424,6 +424,7 @@ stateDiagram-v2
 | MN-7 | ⭐ **画面のモデルを `Entity` に置いた**（`CP-35` / `CP-36`） | 描く直前にその場で割り付ける | **`LR-6` により、矩形も画面の値もブラウザー無しで決まる。<br>** エクスポートが文書だけの純粋関数になり、エクスポートが通る値（`CP-35`）と画面にしか要らない値（`CP-36`）が 2 小層の境目で分かれる | 現在値は `Framework` が持つので（`LY-5`）、毎フレーム引数で内側へ渡す |
 | MN-8 | ⭐ **`Schedule Canvas` の外側の UI パーツを組み立てるコンポーネントを立てた**（`CP-37` / `CP-38`） | 描画が 1 つで `Schedule Canvas` も外側も描く | 表 T-075 の `UF-61` 〜 `UF-69` が受ける要求を、組み立てる側で受けるコンポーネントが 1 つも無かった。<br> `FR-080` の `WY-2` が除外を持つのは透かしの層だけなので、外側を `Schedule Canvas` と同じ出口に混ぜられない | コンポーネントが 2 つ、層をまたぐインターフェースが 1 本増えた |
 | MN-9 | 保存しない状態をステートマシンで持つ（ADR-002） | シェルのクロージャが値を直に持つ | 同じガードがコピーで並び、`await` をまたいで現在値を読み書きする形が残る（`R4`）。<br>遷移を図と試験で確かめられない | 出来事と副作用の型を書く手間。<br>原稿と遷移の関数を契約試験で結ぶ手間 |
+| MN-10 | `MSPDI` の元の進捗とインポート時の `GRS` の進捗をタスクごとに記録する（ADR-004） | `GRS` が常に計算値を書き戻す | `GRS` が日付から進捗を決め、進捗に変更のないタスクでは相手の記録を保つ | 記録の分だけ `GRS JSON` が大きくなる。<br>計算方法を変えるときに記録の変換が要る |
 
 `R2.20`（MUST）が、キャッシュを用いる場合に 4 点を本節の ADR に置くことを求めている。
 
@@ -749,6 +750,60 @@ MSPDI の `Stop` は実績部分が終わる日を表す。
 
 **Consequences** —— 人が非稼働日に置いた実績バーの端は、計算し直してもその日に残る。  
 `GRS` から MSPDI に書き出して取り込み直しても、`stop` の日付は残る。
+
+ADR-004 — 日付が進捗を決め、`MSPDI` の元の値は相手の記録として残す  
+Dates decide progress, and the original MSPDI values stay as the other party's record
+
+**Context** —— `MSPDI` の完了率（`PercentComplete`）は、日付から求めた完了率と異なる場合がある。  
+`GRS` が `MSPDI` の完了率（`PercentComplete`）を採用すると、日付とカレンダーが同じでも、インポート形式によって完了率が変わる。
+
+The MSPDI percentage of duration completed, 完了率（`PercentComplete`）, can differ from the percentage calculated from dates.  
+Accepting the MSPDI value of 完了率（`PercentComplete`） makes the displayed percentage depend on the import format even for identical dates and calendars.
+
+**Decision** —— **`GRS` の中では日付だけを進捗の正とする。**  
+`GRS` はプロジェクトのカレンダーに従って日付から完了率を求める。  
+`GRS` は `MSPDI` の元の値を相手の記録としてだけ `progressInMspdiFile` に残し、インポート時の `GRS` の進捗を `grsProgressAtImport` に残す。  
+エクスポート時に `GRS` はタスクごとに現在の進捗をインポート時の `GRS` の進捗と比べる。  
+全項目が一致すれば `GRS` は相手の記録を書き戻す。  
+1 項目でも異なれば `GRS` は現在の `GRS` の進捗を書き戻す。  
+完了率（`PercentComplete`）は期間の進み具合で、変更ありのタスクでは `GRS` の値を書く。  
+作業の完了率（`PercentWorkComplete`）は作業時間の進み具合で、`GRS` が計算しないため、変更ありのタスクでは書かない。  
+進捗が変わったタスクとその割り当てでは、`GRS` は表 T-764 に従い、計算しない進捗・実績・残りの値を書かない。  
+割り当ての実績と残りの工数の `TimephasedData` も省く。  
+割り当て自体、`Units`、予定工数・予定費用、固定費用とその計上方法、基準計画、予定の `TimephasedData` は保つ。  
+省いた原値も文書に残す。  
+変更ありのタスクまたはその割り当てで、原値が 0 でない実績工数か実績費用（時間外を含む）を省いたときに限り、`GRS` はエクスポートの後に `EX-36` の通知を 1 回出す。  
+カレンダーの変更は日付を変えずに `percentComplete` と `actualWorkingMinutes` を変え得るため、`GRS` は両方の計算値を求め直して比較に含める。
+
+**Dates are the sole authority for progress inside GRS.**  
+GRS calculates percent complete from dates under the project calendar.  
+GRS keeps the original MSPDI values in `progressInMspdiFile` solely as the other party's record and stores GRS progress at import in `grsProgressAtImport`.  
+At export, GRS compares current progress with GRS progress at import for each task.  
+GRS writes back the other party's record on a complete match and current GRS progress on any difference.  
+For a task with changed progress, GRS writes the GRS percentage of duration completed to 完了率（`PercentComplete`） and omits 作業の完了率（`PercentWorkComplete`） because GRS does not calculate the percentage of work completed.  
+For a task with changed progress and its assignments, GRS omits the progress, actual and remaining values that it does not calculate, as specified in table T-764. This includes assignment `TimephasedData` for actual and remaining work.  
+GRS preserves each assignment, `Units`, planned work and cost, fixed cost and its accrual method, baselines and planned `TimephasedData`. The document retains the omitted originals.  
+GRS gives the `EX-36` notice once after export only if it omitted a nonzero original actual work or actual cost value, including overtime, from a task with changed progress or one of its assignments.  
+GRS recalculates and compares `percentComplete` and `actualWorkingMinutes` because a calendar change can alter both calculated values without changing dates.
+
+**Status** —— `Accepted`。  
+ADR-004 は `JDG-1196` の `MSPDI` に関する判断と `IMPS-469` を改める。  
+ADR-004 revises the MSPDI part of `JDG-1196` and `IMPS-469`.
+
+**Consequences** —— `GRS` は次の 3 案を採らない。  
+A 案では `GRS` が常に計算値を書き戻すため、誰も変更していないタスクまで書き換える。  
+ほかの人のタスクも書き換える。  
+B 案では 1 件の修正で `GRS` が全タスクの計算値を書き戻すため、修正の影響が全タスクに及ぶ。  
+C 案では編集のたびに「変更した」という印を付けるため、印の付け忘れが書き戻しの不具合になる。  
+計算方法が変わると、比較の結果が全タスクで「変更あり」になり得る。  
+計算方法を変えるときは `GRS JSON` の版を上げ、変換処理がインポート時の `GRS` の記録を新しい計算方法に合わせる。
+
+GRS rejects three alternatives.  
+Option A always writes GRS values and rewrites untouched tasks, including other people's tasks.  
+Option B writes GRS values for every task after a single correction and extends the effect of one correction to every task.  
+Option C requires a "touched" flag on every edit. A missed flag causes incorrect write-back.  
+A change in the calculation method can make every task appear changed.  
+A calculation change requires a `GRS JSON` version increase and a conversion to align the GRS import records with the new calculation method.
 
 **描かなかった図と、描かなかった理由を 表 T-072 に示す。**
 
