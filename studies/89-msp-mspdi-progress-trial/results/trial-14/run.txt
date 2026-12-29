@@ -1,0 +1,150 @@
+Trial 14. Design simulator. XML namespace http://schemas.microsoft.com/project
+SAME and DIFF compare spec expectations with saved values. INFO is observational.
+Missing Stop estimates are INFO. Original plan dates are separate from exported dates.
+EX-12 counts working time between endpoints. Chapter 7 remaining time starts after Stop.
+Percent uses nearest integer with ties away from zero. Unfinished percent is capped at 99.
+Project version=16.0 build=16.0.20729 started=True
+BEGIN work-sent.xml work-saved.xml
+COM work is in minutes. Costs and rates are raw live values.
+P01 Task Work=480 ActualWork=0 RemainingWork=480 Cost=40400 Cost-wire/live=0.9900990099009900990099009901 ActualCost=0 RemainingCost=40400 RemainingCost-wire/live=0.9900990099009900990099009901 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=0 Duration=960
+P01 Assignment[1] Units=0.5 Work=480 ActualWork=0 RemainingWork=480 Cost=40000 Cost-wire/live=1.0 ActualCost=0 RemainingCost=40000 RemainingCost-wire/live=1.0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0
+P01 Resource[1] StandardRate=(NA) OvertimeRate=(NA)
+P02 Task Work=420 ActualWork=180.6 RemainingWork=239.4 Cost=-4650 Cost-wire/live=-7.5268817204301075268817204301 ActualCost=-1999.5 ActualCost-wire/live=-7.5018754688672168042010502626 RemainingCost=-2650.5 RemainingCost-wire/live=-7.5457460856442180720618751179 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=43 Duration=840
+P02 Assignment[2] Units=0.5 Work=420 ActualWork=180.6 RemainingWork=239.4 Cost=35000 Cost-wire/live=1.0 ActualCost=15050 ActualCost-wire/live=0.996677740863787375415282392 RemainingCost=19950 RemainingCost-wire/live=1.0025062656641604010025062657 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0
+P02 Resource[2] StandardRate=(NA) OvertimeRate=(NA)
+P03 Task Work=720 ActualWork=482.4 RemainingWork=237.6 Cost=600 Cost-wire/live=100.0 ActualCost=402.000000000005 ActualCost-wire/live=99.50248756218781713323927627 RemainingCost=198.000000000002 RemainingCost-wire/live=101.01010101009998979695949394 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=67 Duration=1440
+P03 Assignment[3] Units=0.5 Work=720 ActualWork=482.4 RemainingWork=237.6 Cost=60000 Cost-wire/live=1.0 ActualCost=40200 ActualCost-wire/live=0.995024875621890547263681592 RemainingCost=19800 RemainingCost-wire/live=1.0101010101010101010101010101 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0
+P03 Resource[3] StandardRate=(NA) OvertimeRate=(NA)
+P04 Task Work=480 ActualWork=480 RemainingWork=0 Cost=500 Cost-wire/live=100.0 ActualCost=500 ActualCost-wire/live=100 RemainingCost=0 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=100 Duration=960
+P04 Assignment[4] Units=0.5 Work=480 ActualWork=480 RemainingWork=0 Cost=40000 Cost-wire/live=1.25 ActualCost=40000 ActualCost-wire/live=1.25 RemainingCost=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0
+P04 Resource[4] StandardRate=(NA) OvertimeRate=(NA)
+P05 Task Work=240 ActualWork=0 RemainingWork=240 Cost=-19800 Cost-wire/live=-1.0101010101010101010101010101 ActualCost=0 RemainingCost=-19800 RemainingCost-wire/live=-1.0101010101010101010101010101 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=0 Duration=480
+P05 Assignment[5] Units=0.5 Work=240 ActualWork=0 RemainingWork=240 Cost=20000 Cost-wire/live=1.0 ActualCost=0 RemainingCost=20000 RemainingCost-wire/live=1.0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0
+P05 Resource[5] StandardRate=(NA) OvertimeRate=(NA)
+P06 Task Work=0 ActualWork=0 RemainingWork=0 Cost=0 ActualCost=0 RemainingCost=0 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=0 Duration=0
+P06 Assignment[6] Units=0 Work=0 ActualWork=0 RemainingWork=0 Cost=0 ActualCost=0 RemainingCost=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0
+P06 Resource[6] StandardRate=(NA) OvertimeRate=(NA)
+P07 Task Work=180 ActualWork=180 RemainingWork=0 Cost=15150 Cost-wire/live=0.9900990099009900990099009901 ActualCost=15150 ActualCost-wire/live=0.9900990099009900990099009901 RemainingCost=0 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=100 Duration=480
+P07 Assignment[7] Units=0.375 Work=180 ActualWork=180 RemainingWork=0 Cost=15000 Cost-wire/live=1 ActualCost=15000 ActualCost-wire/live=1 RemainingCost=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0
+P07 Resource[7] StandardRate=(NA) OvertimeRate=(NA)
+P08 Task Work=480 ActualWork=480 RemainingWork=0 Cost=40000 Cost-wire/live=0.0 ActualCost=40000 ActualCost-wire/live=0 RemainingCost=0 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=100 Duration=960
+P08 Assignment[8] Units=0 Work=480 ActualWork=480 RemainingWork=0 Cost=40000 Cost-wire/live=0.0 ActualCost=40000 ActualCost-wire/live=0 RemainingCost=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0
+P08 Resource[8] StandardRate=(NA) OvertimeRate=(NA)
+P09 Task Work=960 ActualWork=720 RemainingWork=240 Cost=800 Cost-wire/live=100.0 ActualCost=599.999999999991 ActualCost-wire/live=100.00000000000150000000000002 RemainingCost=200 RemainingCost-wire/live=100.0 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=75 Duration=1920
+P09 Assignment[9] Units=0.5 Work=960 ActualWork=720 RemainingWork=240 Cost=80000 Cost-wire/live=1.0 ActualCost=60000 ActualCost-wire/live=1 RemainingCost=20000 RemainingCost-wire/live=1.0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0
+P09 Resource[9] StandardRate=(NA) OvertimeRate=(NA)
+P10 Task Work=1260 ActualWork=541.8 RemainingWork=718.2 Cost=-10230 Cost-wire/live=-7.5268817204301075268817204301 ActualCost=-4398.9 ActualCost-wire/live=-7.5018754688672168042010502626 RemainingCost=-5831.1 RemainingCost-wire/live=-7.5457460856442180720618751179 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=43 Duration=840
+P10 Assignment[10] Units=0.5 Work=420 ActualWork=180.6 RemainingWork=239.4 Cost=35000 Cost-wire/live=1.0 ActualCost=15050 ActualCost-wire/live=0.996677740863787375415282392 RemainingCost=19950 RemainingCost-wire/live=1.0025062656641604010025062657 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0
+P10 Assignment[11] Units=1 Work=840 ActualWork=361.2 RemainingWork=478.8 Cost=42000 Cost-wire/live=1 ActualCost=18060 ActualCost-wire/live=0.996677740863787375415282392 RemainingCost=23940 RemainingCost-wire/live=1.0025062656641604010025062657 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0
+P10 Resource[10] StandardRate=(NA) OvertimeRate=(NA)
+P10 Resource[11] StandardRate=(NA) OvertimeRate=(NA)
+P11 Task Work=660 ActualWork=180.6 RemainingWork=479.4 Cost=-16530 Cost-wire/live=-2.8433151845130066545674531155 ActualCost=1708.7 ActualCost-wire/live=8.7786036167846901152923275 RemainingCost=-18238.7 RemainingCost-wire/live=-1.754511012298025626826473378 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=21 Duration=840
+P11 Assignment[12] Units=0.5 Work=420 ActualWork=180.6 RemainingWork=239.4 Cost=35000 Cost-wire/live=1.0 ActualCost=15050 ActualCost-wire/live=0.996677740863787375415282392 RemainingCost=19950 RemainingCost-wire/live=1.0025062656641604010025062657 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0
+P11 Assignment[13] Units=0.5 Work=240 ActualWork=0 RemainingWork=240 Cost=12000 Cost-wire/live=1.0 ActualCost=0 RemainingCost=12000 RemainingCost-wire/live=1.0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0
+P11 Resource[12] StandardRate=(NA) OvertimeRate=(NA)
+P11 Resource[13] StandardRate=(NA) OvertimeRate=(NA)
+P12 Task Work=1380 ActualWork=541.8 RemainingWork=838.2 Cost=-18546 Cost-wire/live=-4.6047665264747115280923110105 ActualCost=-5350.02 ActualCost-wire/live=-6.1682012403691948815144616282 RemainingCost=-13195.98 RemainingCost-wire/live=-3.9709062911583679272020721462 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=37 Duration=840
+P12 Assignment[14] Units=0.5 Work=420 ActualWork=180.6 RemainingWork=239.4 Cost=35000 Cost-wire/live=1.0 ActualCost=15050 ActualCost-wire/live=0.996677740863787375415282392 RemainingCost=19950 RemainingCost-wire/live=1.0025062656641604010025062657 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0
+P12 Assignment[15] Units=1 Work=840 ActualWork=361.2 RemainingWork=478.8 Cost=42000 Cost-wire/live=1 ActualCost=18060 ActualCost-wire/live=0.996677740863787375415282392 RemainingCost=23940 RemainingCost-wire/live=1.0025062656641604010025062657 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0
+P12 Assignment[16] Units=0.25 Work=120 ActualWork=0 RemainingWork=120 Cost=8400 Cost-wire/live=1.00 ActualCost=0 RemainingCost=8400 RemainingCost-wire/live=1.00 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0
+P12 Resource[14] StandardRate=(NA) OvertimeRate=(NA)
+P12 Resource[15] StandardRate=(NA) OvertimeRate=(NA)
+P12 Resource[16] StandardRate=(NA) OvertimeRate=(NA)
+P13 Task Work=480 ActualWork=480 RemainingWork=0 Cost=500 Cost-wire/live=100.0 ActualCost=500 ActualCost-wire/live=100 RemainingCost=0 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=100 Duration=960
+P13 Assignment[17] Units=0.5 Work=480 ActualWork=480 RemainingWork=0 Cost=40000 Cost-wire/live=1.25 ActualCost=40000 ActualCost-wire/live=1.25 RemainingCost=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0
+P13 Assignment[18] Units=0 Work=0 ActualWork=0 RemainingWork=0 Cost=0 ActualCost=0 RemainingCost=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0
+P13 Resource[17] StandardRate=(NA) OvertimeRate=(NA)
+P13 Resource[18] StandardRate=(NA) OvertimeRate=(NA)
+P14 Task Work=1140 ActualWork=535.75 RemainingWork=604.25 Cost=-4050 Cost-wire/live=-23.456790123456790123456790123 ActualCost=-1907.66666666666 ActualCost-wire/live=-23.589026734230381230217488137 RemainingCost=-2142.33333333333 RemainingCost-wire/live=-23.339038431616653709410971863 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=47 Duration=912
+P14 Assignment[19] Units=1.25 Work=1140 ActualWork=535.75 RemainingWork=604.25 Cost=95000 Cost-wire/live=1.00 ActualCost=44645.8333333333 ActualCost-wire/live=1.0079328044797021057827751598 RemainingCost=50354.1666666667 RemainingCost-wire/live=0.9929664873810502322108482376 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0
+P14 Resource[19] StandardRate=(NA) OvertimeRate=(NA)
+P15 Task Work=420 ActualWork=180.6 RemainingWork=239.4 Cost=0 ActualCost=0 RemainingCost=0 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=43 Duration=840
+P15 Assignment[20] Units=0.5 Work=420 ActualWork=180.6 RemainingWork=239.4 Cost=0 ActualCost=0 RemainingCost=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0
+P15 Resource[20] StandardRate=(NA) OvertimeRate=(NA)
+P16 Task Work=900 ActualWork=180 RemainingWork=720 Cost=-4250.00000000001 Cost-wire/live=-17.647058823529370242214532872 ActualCost=-4020 ActualCost-wire/live=-3.7313432835820895522388059701 RemainingCost=-230.000000000009 RemainingCost-wire/live=-260.86956521738109640831758074 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=24 Duration=1520
+P16 Assignment[21] Units=0.75 Work=900 ActualWork=180 RemainingWork=720 Cost=75000 Cost-wire/live=1.0 ActualCost=15000 ActualCost-wire/live=1 RemainingCost=60000 RemainingCost-wire/live=1.0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0
+P16 Resource[21] StandardRate=(NA) OvertimeRate=(NA)
+P17 Task Work=420 ActualWork=180.6 RemainingWork=239.4 Cost=-4650 Cost-wire/live=-7.5268817204301075268817204301 ActualCost=-1999.5 ActualCost-wire/live=-7.5018754688672168042010502626 RemainingCost=-2650.5 RemainingCost-wire/live=-7.5457460856442180720618751179 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=43 Duration=840
+P17 Assignment[22] Units=0.5 Work=420 ActualWork=180.6 RemainingWork=239.4 Cost=35000 Cost-wire/live=1.0 ActualCost=15050 ActualCost-wire/live=0.996677740863787375415282392 RemainingCost=19950 RemainingCost-wire/live=1.0025062656641604010025062657 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0
+P17 Resource[22] StandardRate=(NA) OvertimeRate=(NA)
+P18 Task Work=315 ActualWork=135.45 RemainingWork=179.55 Cost=-3487.5 Cost-wire/live=-7.5268817204301075268817204301 ActualCost=-1499.625 ActualCost-wire/live=-7.5018754688672168042010502626 RemainingCost=-1987.875 RemainingCost-wire/live=-7.5457460856442180720618751179 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=43 Duration=840
+P18 Assignment[23] Units=0.375 Work=315 ActualWork=135.45 RemainingWork=179.55 Cost=26250 Cost-wire/live=1.000 ActualCost=11287.5 ActualCost-wire/live=0.996677740863787375415282392 RemainingCost=14962.5 RemainingCost-wire/live=1.0025062656641604010025062657 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0
+P18 Resource[23] StandardRate=(NA) OvertimeRate=(NA)
+END work
+BEGIN types-cost1-sent.xml types-cost1-saved.xml
+COM work is in minutes. Costs and rates are raw live values.
+T01 Task Work=420 ActualWork=180.6 RemainingWork=239.4 Cost=-4650 Cost-wire/live=-7.5268817204301075268817204301 ActualCost=-1999.5 ActualCost-wire/live=-7.5018754688672168042010502626 RemainingCost=-2650.5 RemainingCost-wire/live=-7.5457460856442180720618751179 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=43 Duration=840
+T01 Assignment[1] Units=0.5 Work=420 ActualWork=180.6 RemainingWork=239.4 Cost=35000 Cost-wire/live=1.0 ActualCost=15050 ActualCost-wire/live=0.996677740863787375415282392 RemainingCost=19950 RemainingCost-wire/live=1.0025062656641604010025062657 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0
+T01 Resource[1] StandardRate=(NA) OvertimeRate=(NA)
+T02 Task Work=420 ActualWork=180.6 RemainingWork=239.4 Cost=35350 Cost-wire/live=0.9900990099009900990099009901 ActualCost=15200.5 ActualCost-wire/live=0.9868096444195914608072102891 RemainingCost=20149.5 RemainingCost-wire/live=0.9925804610536241594084220452 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=43 Duration=960
+T02 Assignment[2] Units=0.5 Work=420 ActualWork=180.6 RemainingWork=239.4 Cost=35000 Cost-wire/live=1.0 ActualCost=15050 ActualCost-wire/live=0.996677740863787375415282392 RemainingCost=19950 RemainingCost-wire/live=1.0025062656641604010025062657 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0
+T02 Resource[2] StandardRate=(NA) OvertimeRate=(NA)
+T03 Task Work=420 ActualWork=180.6 RemainingWork=239.4 Cost=-4650 Cost-wire/live=-7.5268817204301075268817204301 ActualCost=-10326 ActualCost-wire/live=-1.4526438117373619988378849506 RemainingCost=5676 RemainingCost-wire/live=3.5236081747709654686398872445 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=64 Duration=440
+T03 Assignment[3] Units=0.5 Work=420 ActualWork=180.6 RemainingWork=239.4 Cost=35000 Cost-wire/live=1.0 ActualCost=15050 ActualCost-wire/live=0.996677740863787375415282392 RemainingCost=19950 RemainingCost-wire/live=1.0025062656641604010025062657 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0
+T03 Resource[3] StandardRate=(NA) OvertimeRate=(NA)
+T04 Task Work=1260 ActualWork=541.8 RemainingWork=718.2 Cost=-10230 Cost-wire/live=-7.5268817204301075268817204301 ActualCost=-4398.9 ActualCost-wire/live=-7.5018754688672168042010502626 RemainingCost=-5831.1 RemainingCost-wire/live=-7.5457460856442180720618751179 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=43 Duration=840
+T04 Assignment[4] Units=0.5 Work=420 ActualWork=180.6 RemainingWork=239.4 Cost=35000 Cost-wire/live=1.0 ActualCost=15050 ActualCost-wire/live=0.996677740863787375415282392 RemainingCost=19950 RemainingCost-wire/live=1.0025062656641604010025062657 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0
+T04 Assignment[5] Units=1 Work=840 ActualWork=361.2 RemainingWork=478.8 Cost=42000 Cost-wire/live=1 ActualCost=18060 ActualCost-wire/live=0.996677740863787375415282392 RemainingCost=23940 RemainingCost-wire/live=1.0025062656641604010025062657 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0
+T04 Resource[4] StandardRate=(NA) OvertimeRate=(NA)
+T04 Resource[5] StandardRate=(NA) OvertimeRate=(NA)
+T05 Task Work=1260 ActualWork=541.8 RemainingWork=718.2 Cost=77770 Cost-wire/live=0.9900990099009900990099009901 ActualCost=33441.1 ActualCost-wire/live=0.9868096444195914608072102891 RemainingCost=44328.9 RemainingCost-wire/live=0.9925804610536241594084220452 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=43 Duration=960
+T05 Assignment[6] Units=0.5 Work=420 ActualWork=180.6 RemainingWork=239.4 Cost=35000 Cost-wire/live=1.0 ActualCost=15050 ActualCost-wire/live=0.996677740863787375415282392 RemainingCost=19950 RemainingCost-wire/live=1.0025062656641604010025062657 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0
+T05 Assignment[7] Units=1 Work=840 ActualWork=361.2 RemainingWork=478.8 Cost=42000 Cost-wire/live=1 ActualCost=18060 ActualCost-wire/live=0.996677740863787375415282392 RemainingCost=23940 RemainingCost-wire/live=1.0025062656641604010025062657 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0
+T05 Resource[6] StandardRate=(NA) OvertimeRate=(NA)
+T05 Resource[7] StandardRate=(NA) OvertimeRate=(NA)
+T06 Task Work=1260 ActualWork=541.8 RemainingWork=718.2 Cost=-10230 Cost-wire/live=-7.5268817204301075268817204301 ActualCost=-22717.2 ActualCost-wire/live=-1.4526438117373619988378849506 RemainingCost=12487.2 RemainingCost-wire/live=3.5236081747709654686398872445 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=64 Duration=440
+T06 Assignment[8] Units=0.5 Work=420 ActualWork=180.6 RemainingWork=239.4 Cost=35000 Cost-wire/live=1.0 ActualCost=15050 ActualCost-wire/live=0.996677740863787375415282392 RemainingCost=19950 RemainingCost-wire/live=1.0025062656641604010025062657 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0
+T06 Assignment[9] Units=1 Work=840 ActualWork=361.2 RemainingWork=478.8 Cost=42000 Cost-wire/live=1 ActualCost=18060 ActualCost-wire/live=0.996677740863787375415282392 RemainingCost=23940 RemainingCost-wire/live=1.0025062656641604010025062657 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0
+T06 Resource[8] StandardRate=(NA) OvertimeRate=(NA)
+T06 Resource[9] StandardRate=(NA) OvertimeRate=(NA)
+T07 Task Work=420 ActualWork=180.6 RemainingWork=239.4 Cost=-4650 Cost-wire/live=-7.5268817204301075268817204301 ActualCost=-1999.5 ActualCost-wire/live=-7.5018754688672168042010502626 RemainingCost=-2650.5 RemainingCost-wire/live=-7.5457460856442180720618751179 Cost1=12345 Cost1-wire/live=100 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=43 Duration=840
+T07 Assignment[10] Units=0.5 Work=420 ActualWork=180.6 RemainingWork=239.4 Cost=35000 Cost-wire/live=1.0 ActualCost=15050 ActualCost-wire/live=0.996677740863787375415282392 RemainingCost=19950 RemainingCost-wire/live=1.0025062656641604010025062657 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0
+T07 Resource[10] StandardRate=(NA) OvertimeRate=(NA)
+T08 Task Work=480 ActualWork=0 RemainingWork=480 Cost=40400 Cost-wire/live=0.9900990099009900990099009901 ActualCost=0 RemainingCost=40400 RemainingCost-wire/live=0.9900990099009900990099009901 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=0 Duration=960
+T08 Assignment[11] Units=0.5 Work=480 ActualWork=0 RemainingWork=480 Cost=40000 Cost-wire/live=1.0 ActualCost=0 RemainingCost=40000 RemainingCost-wire/live=1.0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0
+T08 Resource[11] StandardRate=(NA) OvertimeRate=(NA)
+T09 Task Work=480 ActualWork=480 RemainingWork=0 Cost=500 Cost-wire/live=100.0 ActualCost=500 ActualCost-wire/live=100 RemainingCost=0 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=100 Duration=960
+T09 Assignment[12] Units=0.5 Work=480 ActualWork=480 RemainingWork=0 Cost=40000 Cost-wire/live=1.25 ActualCost=40000 ActualCost-wire/live=1.25 RemainingCost=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0
+T09 Resource[12] StandardRate=(NA) OvertimeRate=(NA)
+T10 Task Work=720 ActualWork=482.4 RemainingWork=237.6 Cost=40600 Cost-wire/live=1.477832512315270935960591133 ActualCost=27202 ActualCost-wire/live=1.4704801117564884934931255055 RemainingCost=13398 RemainingCost-wire/live=1.4927601134497686221824152859 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=67 Duration=1440
+T10 Assignment[13] Units=0.5 Work=720 ActualWork=482.4 RemainingWork=237.6 Cost=60000 Cost-wire/live=1.0 ActualCost=40200 ActualCost-wire/live=0.995024875621890547263681592 RemainingCost=19800 RemainingCost-wire/live=1.0101010101010101010101010101 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0
+T10 Resource[13] StandardRate=(NA) OvertimeRate=(NA)
+END types-cost1
+BEGIN premium-sent.xml premium-saved.xml
+COM work is in minutes. Costs and rates are raw live values.
+H01 Task Work=480 ActualWork=480 RemainingWork=0 Cost=675 Cost-wire/live=100.0 ActualCost=675 ActualCost-wire/live=100 RemainingCost=0 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=100 Duration=960
+H01 Assignment[1] Units=0.5 Work=480 ActualWork=480 RemainingWork=0 Cost=54000 Cost-wire/live=1.25 ActualCost=54000 ActualCost-wire/live=1.25 RemainingCost=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0
+H01 Resource[1] StandardRate=(NA) OvertimeRate=(NA)
+H02 Task Work=240 ActualWork=240 RemainingWork=0 Cost=675 Cost-wire/live=100.0 ActualCost=675 ActualCost-wire/live=100 RemainingCost=0 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=100 Duration=480
+H02 Assignment[2] Units=0.5 Work=240 ActualWork=240 RemainingWork=0 Cost=27000 Cost-wire/live=2.5 ActualCost=27000 ActualCost-wire/live=2.5 RemainingCost=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0
+H02 Resource[2] StandardRate=(NA) OvertimeRate=(NA)
+H03 Task Work=1080 ActualWork=1080 RemainingWork=0 Cost=-26425 Cost-wire/live=-4.0681173131504257332071901608 ActualCost=-26425 ActualCost-wire/live=-4.0681173131504257332071901608 RemainingCost=0 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=100 Duration=1200
+H03 Assignment[3] Units=1 Work=480 ActualWork=480 RemainingWork=0 Cost=40000 Cost-wire/live=1 ActualCost=40000 ActualCost-wire/live=1 RemainingCost=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0
+H03 Assignment[4] Units=0.5 Work=600 ActualWork=600 RemainingWork=0 Cost=67500 Cost-wire/live=1.0 ActualCost=67500 ActualCost-wire/live=1 RemainingCost=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0
+H03 Resource[3] StandardRate=(NA) OvertimeRate=(NA)
+H03 Resource[4] StandardRate=(NA) OvertimeRate=(NA)
+H04 Task Work=600 ActualWork=600 RemainingWork=0 Cost=68175 Cost-wire/live=0.9900990099009900990099009901 ActualCost=68175 ActualCost-wire/live=0.9900990099009900990099009901 RemainingCost=0 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=100 Duration=960
+H04 Assignment[5] Units=0.625 Work=600 ActualWork=600 RemainingWork=0 Cost=67500 Cost-wire/live=1 ActualCost=67500 ActualCost-wire/live=1 RemainingCost=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0
+H04 Resource[5] StandardRate=(NA) OvertimeRate=(NA)
+H05 Task Work=960 ActualWork=604.791666666667 RemainingWork=355.208333333334 Cost=-25920 Cost-wire/live=-4.1666666666666666666666666667 ActualCost=-12312.9375 ActualCost-wire/live=-5.4820387092844416695853446832 RemainingCost=-13607.0625 RemainingCost-wire/live=-2.9763955298948615838282509542 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=60 Duration=2112
+H05 Assignment[6] Units=0.416666666666667 Work=960 ActualWork=604.791666666667 RemainingWork=355.208333333334 Cost=108000 Cost-wire/live=1.0 ActualCost=68039.0625 ActualCost-wire/live=0.9920771615570099896658629004 RemainingCost=39960.9375 RemainingCost-wire/live=1.0134897360703812316715542522 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0
+H05 Resource[6] StandardRate=(NA) OvertimeRate=(NA)
+H06 Task Work=720 ActualWork=597.625 RemainingWork=122.375 Cost=-12690 Cost-wire/live=-6.3829787234042553191489361702 ActualCost=-11466.7875 ActualCost-wire/live=-5.8865658755776192765410538915 RemainingCost=-1223.2125 RemainingCost-wire/live=-11.036512462061988411661914835 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=84 Duration=1200
+H06 Assignment[7] Units=0.625 Work=720 ActualWork=597.625 RemainingWork=122.375 Cost=81000 Cost-wire/live=1.0 ActualCost=67232.8125 ActualCost-wire/live=1.0039740640033465802133444886 RemainingCost=13767.1875 RemainingCost-wire/live=0.9805924412665985699693564862 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0
+H06 Resource[7] StandardRate=(NA) OvertimeRate=(NA)
+H07 Task Work=720 ActualWork=597.625 RemainingWork=122.375 Cost=-12690 Cost-wire/live=-6.3829787234042553191489361702 ActualCost=-11466.7875 ActualCost-wire/live=-5.8865658755776192765410538915 RemainingCost=-1223.2125 RemainingCost-wire/live=-11.036512462061988411661914835 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=84 Duration=1200
+H07 Assignment[8] Units=0.625 Work=720 ActualWork=597.625 RemainingWork=122.375 Cost=81000 Cost-wire/live=1.0 ActualCost=67232.8125 ActualCost-wire/live=1.0039740640033465802133444886 RemainingCost=13767.1875 RemainingCost-wire/live=0.9805924412665985699693564862 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0
+H07 Resource[8] StandardRate=(NA) OvertimeRate=(NA)
+H08 Task Work=720 ActualWork=720 RemainingWork=0 Cost=65650 Cost-wire/live=0.9900990099009900990099009901 ActualCost=65650 ActualCost-wire/live=0.9900990099009900990099009901 RemainingCost=0 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=100 Duration=480
+H08 Assignment[9] Units=1 Work=480 ActualWork=480 RemainingWork=0 Cost=40000 Cost-wire/live=1 ActualCost=40000 ActualCost-wire/live=1 RemainingCost=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0
+H08 Assignment[10] Units=0.25 Work=240 ActualWork=240 RemainingWork=0 Cost=25000 Cost-wire/live=1.00 ActualCost=25000 ActualCost-wire/live=1 RemainingCost=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0
+H08 Resource[9] StandardRate=(NA) OvertimeRate=(NA)
+H08 Resource[10] StandardRate=(NA) OvertimeRate=(NA)
+H09 Task Work=360 ActualWork=0 RemainingWork=360 Cost=-94095 Cost-wire/live=-0.4304160688665710186513629842 ActualCost=0 RemainingCost=-94095 RemainingCost-wire/live=-0.4304160688665710186513629842 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=0 Duration=960
+H09 Assignment[11] Units=0.375 Work=360 ActualWork=0 RemainingWork=360 Cost=40500 Cost-wire/live=1.0 ActualCost=0 RemainingCost=40500 RemainingCost-wire/live=1.0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0
+H09 Resource[11] StandardRate=(NA) OvertimeRate=(NA)
+H10 Task Work=480 ActualWork=0 RemainingWork=480 Cost=54540 Cost-wire/live=0.9900990099009900990099009901 ActualCost=0 RemainingCost=54540 RemainingCost-wire/live=0.9900990099009900990099009901 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=0 Duration=960
+H10 Assignment[12] Units=0.5 Work=480 ActualWork=0 RemainingWork=480 Cost=54000 Cost-wire/live=1.0 ActualCost=0 RemainingCost=54000 RemainingCost-wire/live=1.0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0
+H10 Resource[12] StandardRate=(NA) OvertimeRate=(NA)
+END premium
+Finished differences=988 operationFailure=False

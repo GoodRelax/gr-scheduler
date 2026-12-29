@@ -1007,14 +1007,16 @@ function Get-AbsoluteProjectName($Project) {
     if ($null -eq $Project) { return $null }
     try {
         $name = [string]$Project.FullName
-        if (-not [IO.Path]::IsPathRooted($name)) { return $null }
+        # Project gives an XML project a FullName without folder and extension.
+        if (-not [IO.Path]::IsPathRooted($name)) { return $name }
         return [IO.Path]::GetFullPath($name)
     } catch { return $null }
 }
 
 function Test-TrialPath($Left, $Right) {
     if (-not $Left -or -not $Right) { return $false }
-    return [string]::Equals([IO.Path]::GetFullPath($Left), [IO.Path]::GetFullPath($Right), [StringComparison]::OrdinalIgnoreCase)
+    if (-not [IO.Path]::IsPathRooted($Left)) { $Right = [IO.Path]::GetFileNameWithoutExtension($Right) }
+    return [string]::Equals($Left, $Right, [StringComparison]::OrdinalIgnoreCase)
 }
 
 function Start-ProjectSession($Sent, $Saved) {
@@ -1036,6 +1038,7 @@ function Test-OwnedProject($Project) {
     if ($null -eq $script:session -or $null -eq $Project) { return $false }
     $id = Get-ProjectIdentity $Project
     if ($script:session.Protected.ContainsKey($id)) { return $false }
+    if ($script:session.Owned.ContainsKey($id)) { return $true }
     $path = Get-AbsoluteProjectName $Project
     return ((Test-TrialPath $path $script:session.Sent) -or (Test-TrialPath $path $script:session.Saved))
 }
@@ -1045,7 +1048,8 @@ function Assert-ActiveProject($Project, $RequiredPath = $null) {
     $active = $script:app.ActiveProject
     if ((Get-ProjectIdentity $active) -cne (Get-ProjectIdentity $Project)) { throw 'Active project changed.' }
     $full = Get-AbsoluteProjectName $active
-    if ($RequiredPath -and -not (Test-TrialPath $full $RequiredPath)) { throw 'Active project path mismatch.' }
+    $isKnown = $script:session.Owned.ContainsKey((Get-ProjectIdentity $active))
+    if ($RequiredPath -and -not $isKnown -and $full -ne $RequiredPath -and -not (Test-TrialPath $full $RequiredPath)) { throw 'Active project path mismatch.' }
     if (-not (Test-OwnedProject $active)) { throw 'Active project is not owned.' }
 }
 
@@ -1088,7 +1092,9 @@ function New-OwnedProject($Path) {
     if ($result -is [bool] -and -not $result) { throw 'Initial save failed.' }
     if (-not [IO.File]::Exists($Path)) { throw 'Initial XML missing.' }
     if ((Get-ProjectIdentity $script:app.ActiveProject) -cne $id) { throw 'New project identity changed.' }
-    return (Register-ActiveProject $Path)
+    # FileNew gave this project and it was not open before, so it is ours even if its name did not change.
+    $script:session.Owned[$id] = $p
+    return $p
 }
 
 function Close-OwnedProject($Project) {
@@ -1199,16 +1205,13 @@ function Invoke-TrialGroup($Group, $Directory) {
         Start-ProjectSession $sentPath $savedPath
         if ($Group.Native) {
             $stage = 'native-create'
-            $p = New-OwnedProject $sentPath
+            $p = New-OwnedProject (Join-Path $Directory "$label-seed.xml")
             $stage = 'native-edit'
             Set-NativeShapes $p $Group
             Assert-ActiveProject $p $sentPath
             $stage = 'native-save'
-            # The first SaveAs established ownership. FileSave updates that
-            # same XML after adding the native tasks, without a second name.
-            $result = $script:app.FileSave()
-            if ($result -is [bool] -and -not $result) { throw 'Native FileSave failed.' }
-            Assert-ActiveProject $p $sentPath
+            # FileSave refuses an XML project, so the filled project is saved under its own name.
+            Save-TrialProject $p $sentPath
             Close-OwnedProject $p
             Protect-TrialXml $sentPath
             $testDoc = Read-TrialXml $sentPath
