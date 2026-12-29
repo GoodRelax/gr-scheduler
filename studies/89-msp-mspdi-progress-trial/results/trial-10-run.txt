@@ -1,0 +1,40 @@
+﻿Project version: 16.0 build 16.0.20729; was running: False
+  [X approved: baseline saved] Start..Finish=04-06 08:00..04-17 17:00; Baseline=04-06 08:00..04-17 17:00; Start1..Finish1=N/A..N/A; Actual=N/A..N/A; Percent=0; FinishVariance=0h
+  [X plan moved one week, not started] Start..Finish=04-13 08:00..04-24 17:00; Baseline=04-06 08:00..04-17 17:00; Start1..Finish1=N/A..N/A; Actual=N/A..N/A; Percent=0; FinishVariance=40h
+  [X interim plan saved into Start1 / Finish1] Start..Finish=04-13 08:00..04-24 17:00; Baseline=04-06 08:00..04-17 17:00; Start1..Finish1=04-13 08:00..04-24 17:00; Actual=N/A..N/A; Percent=0; FinishVariance=40h
+  [X started on 04-15, 50 %] Start..Finish=04-15 08:00..04-28 17:00; Baseline=04-06 08:00..04-17 17:00; Start1..Finish1=04-13 08:00..04-24 17:00; Actual=04-15 08:00..N/A; Percent=50; FinishVariance=56h
+  [Y: P2 joins on 04-15] Start..Finish=04-06 08:00..04-28 17:00; Baseline=04-06 08:00..04-17 17:00; Start1..Finish1=04-06 08:00..04-17 17:00; Actual=N/A..N/A; Percent=0; FinishVariance=56h
+      P1: 04-06 08:00..04-17 17:00; Work=80h
+      P2: 04-15 08:00..04-28 17:00; Work=80h
+  XML interim.xml [X]
+      definition: FieldID=188743732; FieldName=開始日 1; Alias=(none)
+      definition: FieldID=188743733; FieldName=終了日 1; Alias=(none)
+      Task: Start=2026-04-15T08:00:00; Finish=2026-04-28T17:00:00; ActualStart=2026-04-15T08:00:00; PercentComplete=50
+      ExtendedAttribute: FieldID=188743732; Value=2026-04-13T08:00:00
+      ExtendedAttribute: FieldID=188743733; Value=2026-04-24T17:00:00
+      Baseline: Number=0; Interim=(none); Start=2026-04-06T08:00:00; Finish=2026-04-17T17:00:00
+      Assignment: ResourceUID=1; Start=2026-04-15T08:00:00; Finish=2026-04-28T17:00:00
+  XML interim.xml [Y]
+      definition: FieldID=188743732; FieldName=開始日 1; Alias=(none)
+      definition: FieldID=188743733; FieldName=終了日 1; Alias=(none)
+      Task: Start=2026-04-06T08:00:00; Finish=2026-04-28T17:00:00; ActualStart=(none); PercentComplete=0
+      ExtendedAttribute: FieldID=188743732; Value=2026-04-06T08:00:00
+      ExtendedAttribute: FieldID=188743733; Value=2026-04-17T17:00:00
+      Baseline: Number=0; Interim=(none); Start=2026-04-06T08:00:00; Finish=2026-04-17T17:00:00
+      Assignment: ResourceUID=1; Start=2026-04-06T08:00:00; Finish=2026-04-17T17:00:00
+      Assignment: ResourceUID=2; Start=2026-04-15T08:00:00; Finish=2026-04-28T17:00:00
+  XML no-interim.xml [Z]
+      Task: Start=2026-04-15T08:00:00; Finish=2026-04-28T17:00:00; ActualStart=2026-04-15T08:00:00; PercentComplete=50
+      Baseline: Number=0; Interim=(none); Start=2026-04-06T08:00:00; Finish=2026-04-17T17:00:00
+      Assignment: ResourceUID=1; Start=2026-04-15T08:00:00; Finish=2026-04-28T17:00:00
+  [Z after Project opened the edited XML] Start..Finish=04-15 08:00..04-28 17:00; Baseline=04-06 08:00..04-17 17:00; Start1..Finish1=04-13 08:00..04-24 17:00; Actual=04-15 08:00..N/A; Percent=50; FinishVariance=56h
+  XML added-interim-resaved.xml [Z]
+      definition: FieldID=188743732; FieldName=開始日 1; Alias=(none)
+      definition: FieldID=188743733; FieldName=終了日 1; Alias=(none)
+      Task: Start=2026-04-15T08:00:00; Finish=2026-04-28T17:00:00; ActualStart=2026-04-15T08:00:00; PercentComplete=50
+      ExtendedAttribute: FieldID=188743732; Value=2026-04-13T08:00:00
+      ExtendedAttribute: FieldID=188743733; Value=2026-04-24T17:00:00
+      Baseline: Number=0; Interim=(none); Start=2026-04-06T08:00:00; Finish=2026-04-17T17:00:00
+      Assignment: ResourceUID=1; Start=2026-04-15T08:00:00; Finish=2026-04-28T17:00:00
+  [Z after the person copies Start1 / Finish1 into the baseline] Start..Finish=04-15 08:00..04-28 17:00; Baseline=04-13 08:00..04-24 17:00; Start1..Finish1=04-13 08:00..04-24 17:00; Actual=04-15 08:00..N/A; Percent=50; FinishVariance=16h
+OK: run folder 20261229-211347
