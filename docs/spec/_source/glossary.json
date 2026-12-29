@@ -36437,10 +36437,10 @@
    ]
   },
   {
-   "key": "readScheduleConversionPrompt",
+   "key": "readHowToConvertScheduleToGrsJson",
    "label": {
-    "en": "readScheduleConversionPrompt",
-    "ja": "readScheduleConversionPrompt"
+    "en": "readHowToConvertScheduleToGrsJson",
+    "ja": "readHowToConvertScheduleToGrsJson"
    },
    "definition": {
     "en": "Returns the instructions that have an AI turn a schedule made in another tool (an Excel workbook, PowerPoint slides, a PDF or an image) into GRS JSON: the English prompt that IC-115 copies, with a part before the prompt for an AI that reads the prompt through a tool and the steps for handing the GRS JSON over through GRS CLI or GRS Relay. GRS Relay and GRS CLI answer the member without a page and without a file.",

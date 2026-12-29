@@ -1048,7 +1048,7 @@ URL で指さないのは、造りとバージョンがずれるからである�
 **Type**: FUNC_REQ
 **UID**: FR-392
 
-**STATEMENT**: AI が GRS CLI か GRS Relay で 表 T-107 の `AM-42`（`readScheduleConversionPrompt`）を呼んだとき、`GRS` は、`FR-068` のプロンプトと同じ原稿から作った、スケジュールの原本を `GRS JSON` に変える指示を返すこと。
+**STATEMENT**: AI が GRS CLI か GRS Relay で 表 T-107 の `AM-42`（`readHowToConvertScheduleToGrsJson`）を呼んだとき、`GRS` は、`FR-068` のプロンプトと同じ原稿から作った、スケジュールの原本を `GRS JSON` に変える指示を返すこと。
 
 **表 T-761 — 日程を `GRS JSON` に変える指示を AI に渡すの実装仕様**
 

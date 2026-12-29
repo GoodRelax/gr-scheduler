@@ -50,8 +50,8 @@ You are an expert at reading and converting schedules. Read the attached schedul
    - For a milestone (a one-day mark such as ◇ ▼ ★), set milestone to true and start and finish to the same day. Otherwise leave out milestone.
    - Set parentTaskUid to the parent's uid only when the original clearly draws parent and child (a summary bar and its child bars). Otherwise leave it out. siblingIndex is the position among tasks with the same parent (from 0). Never make a cycle.
    - When actuals are drawn (a bar separate from the plan, a filled part, a done mark and so on):
-     - Done: dates in actualStart and actualFinish, percentComplete is 100.
-     - In progress: dates in actualStart and stop (the last day the actual has reached), percentComplete as read (left out if unreadable).
+     - Done: dates in actualStart and actualFinish. Leave out percentComplete (GRS counts it from the dates).
+     - In progress: dates in actualStart and stop (the last day the actual has reached). Leave out percentComplete (GRS counts it from the dates).
      - Not started, or no actuals drawn: leave out actualStart, stop, actualFinish and percentComplete.
      - GRS counts percentComplete again from these dates and the plan when GRS opens the document, and replaces a value that differs (GRS then tells how many tasks GRS recounted).
      - The last day of the actual must not be before actualStart.

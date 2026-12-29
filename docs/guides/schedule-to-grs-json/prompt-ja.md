@@ -70,8 +70,8 @@
    - マイルストーン（◇ ▼ ★ など 1 日の印）は milestone を true にし、start と finish を同じ日にする。それ以外は milestone を書かない。
    - parentTaskUid は、原本に親タスクと子タスク（まとめのバーと子のバー）がはっきり描かれているときだけ親の uid を入れる。無ければ書かない。siblingIndex は同じ親の下での並び（0 から）。親タスクと子タスクの関係を循環させない。
    - 実績が描かれているとき（予定と別のバー、塗りつぶし、完了の印など）:
-     - 完了: actualStart と actualFinish に日付、percentComplete は 100。
-     - 進行中: actualStart と stop（いま実績が届いている最後の日）に日付、percentComplete は読み取れた値（読めなければ書かない）。
+     - 完了: actualStart と actualFinish に日付。percentComplete は書かない（GRS が日付から数える）。
+     - 進行中: actualStart と stop（いま実績が届いている最後の日）に日付。percentComplete は書かない（GRS が日付から数える）。
      - 未着手・実績が描かれていない: actualStart・stop・actualFinish・percentComplete を書かない。
      - GRS は、文書を開くときに percentComplete をこれらの日付と予定から数え直し、違う値を置き換える（置き換えたタスクの数を GRS が知らせる）。
      - 実績の最後の日を actualStart より前にしない。
@@ -151,7 +151,6 @@
       "finish": "2026-04-24T17:00:00",
       "actualStart": "2026-04-06T08:00:00",
       "actualFinish": "2026-04-24T17:00:00",
-      "percentComplete": 100,
       "siblingIndex": 0,
       "grs": {
         "finishSlopeElapsedMinutes": 7200,
