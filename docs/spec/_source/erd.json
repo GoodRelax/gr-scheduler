@@ -2405,10 +2405,10 @@
      "origin": "Own",
      "exchange": "Task/PercentComplete",
      "meaning": {
-      "ja": "完了率。実績の稼働時間（actualStart から actualFinish か stop まで）を予定の稼働時間で割り、100 を掛けて丸める。GRS は上限で抑えない。予定の稼働時間が無いとき、この値は actualFinish があれば 100、なければ 0 である。actualStart があり、actualFinish も stop も無いタスクは、実績の稼働時間を 0 と数える。`percentComplete` は計算した値である —— 実績の稼働時間を予定の稼働時間で割る。完了したタスクの値は 100 より小さいことも大きいこともある。例えば 200 は、予定の 2 倍の稼働時間が掛かったことを表す。タスクが完了したかは、`percentComplete` ではなく実績の終わりで見る。"
+      "ja": "完了率。実績の稼働時間（actualStart から actualFinish か stop まで）を予定の稼働時間で割り、100 を掛けて丸める。GRS は上限で抑えない。マイルストーンなど、予定の稼働時間が 0 のとき、この値は `actualFinish` があれば 100、なければ 0 である。actualStart があり、actualFinish も stop も無いタスクは、実績の稼働時間を 0 と数える。`percentComplete` は計算した値である —— 実績の稼働時間を予定の稼働時間で割る。完了したタスクの値は 100 より小さいことも大きいこともある。例えば 200 は、予定の 2 倍の稼働時間が掛かったことを表す。タスクが完了するのは `actualStart` と `actualFinish` の両方が値を持つときに限る。`stop` はそれまでに実際に作業した最後の日を表し、完了や中断を意味しない。"
      },
      "schemaNote": {
-      "en": "Actual working time (actualStart to actualFinish or stop) over planned working time, times 100, rounded, uncapped. Without planned working time, the value is 100 after actualFinish, else 0. A task with actualStart and neither actualFinish nor stop counts 0 actual working time. `percentComplete` is calculated: actual working time divided by planned working time. The value of a finished task can be below or above 100. For example, 200 means that the task took twice the planned working time. To know whether a task is finished, check the actual finish, not `percentComplete`."
+      "en": "Actual working time (actualStart to actualFinish or stop) over planned working time, times 100, rounded, uncapped. When the planned working time is zero, as for a milestone, the value is 100 if the task has an actual finish, and 0 if not. A task with actualStart and neither actualFinish nor stop counts 0 actual working time. `percentComplete` is calculated: actual working time divided by planned working time. The value of a finished task can be below or above 100. For example, 200 means that the task took twice the planned working time. A task is finished only when both `actualStart` and `actualFinish` have values. `stop` is the last day of actual work so far. `stop` does not mean that the task is finished or suspended."
      },
      "schema": {
       "type": "integer",

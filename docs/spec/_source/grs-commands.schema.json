@@ -653,7 +653,7 @@
   },
   "setTaskProgressStatus": {
    "type": "object",
-   "description": "Puts the task `taskUid` into one progress status and writes the actual date-times that the progress status needs.\n`actualStart` is given unless the status is `notStarted`; `stop` for `inProgress` and both suspended statuses; `resume` only for `suspendedWithResumeDate`; `actualFinish` only for `finished`. The dates a status does not hold are removed.",
+   "description": "Puts the task `taskUid` into one progress status and writes the actual date-times that the progress status needs.\n`actualStart` is given unless the status is `notStarted`; `stop` for `inProgress` and both suspended statuses; `resume` only for `suspendedWithResumeDate`; `actualFinish` only for `finished`. The dates a status does not hold are removed.\nA task is finished only when both `actualStart` and `actualFinish` have values. `stop` is the last day of actual work so far. `stop` does not mean that the task is finished or suspended.",
    "properties": {
     "type": {
      "const": "setTaskProgressStatus"
