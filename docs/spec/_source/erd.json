@@ -2621,6 +2621,26 @@
        }
       },
       {
+       "seat": 244,
+       "name": "aiUsageNote",
+       "type": "文字列（1〜1024 字）",
+       "required": false,
+       "key": "",
+       "origin": "GRS",
+       "exchange": "",
+       "meaning": {
+        "ja": "AI Usage Note。AI の使用量と料金の見積もりや実績を自由に書く欄（改行可）"
+       },
+       "schemaNote": {
+        "en": "AI Usage Note for a task or milestone. Use one string for estimated and actual AI usage and charges. Line breaks are allowed. Omit the key when empty. GRS stores the text without calculations. Example: 'Estimate: 5% of the weekly limit. Actual: 7% of the weekly limit, 340,000 tokens, USD 1.20.'"
+       },
+       "schema": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1024
+       }
+      },
+      {
        "seat": 209,
        "name": "style",
        "type": "`TaskStyle`",
