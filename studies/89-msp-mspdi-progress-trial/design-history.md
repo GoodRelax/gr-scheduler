@@ -186,3 +186,40 @@ MSPDI にエクスポートするとき（β 版） / Export to MSPDI (Beta)
 | 完了 | 実績開始日 | 実績終了日 |
 
 インポートでは、`Start`・`Finish` をいつも予定として読む。変なファイルの扱いは、5 章の表のとおり。
+
+## 11. GRS JSON の名前（β）
+
+持ち主は、次の 3 つの改名を選んだ（問 4-16）。どれも `scheduleData.tasks[]` の項目で、位置と型は変わらない。割合の持ち方と API の命令の名前は、まだ答えを待つ。
+
+| 今の key | 新しい key | 変わる物 |
+|:---|:---|:---|
+| `stop` | `actualStop` | 名前だけ |
+| `resume` | `plannedResume` | 名前だけ。英語の画面の Resume Date も Planned Resume にする |
+| `resumeValid` | `isSuspended` | 名前と定義。今は `false` が「再開日が未定の中断」。これからは `true` が「中断中」 |
+
+| 新しい key | 選んだ理由 | 退けた名前 |
+|:---|:---|:---|
+| `actualStop` | 画面の Actual Stop と同じ。`actualStart`・`actualFinish` と形がそろう | `actualWorkedUntil`（形がそろわない） |
+| `plannedResume` | 画面の「予定」と同じ。実績の日付と間違えない | `expectedResume`（予測と読める） |
+| `isSuspended` | 中断中かどうかを、そのまま表す | `isPaused`（中断を suspend と pause の 2 語で呼ぶことになる） |
+
+### タスクの状態の表し方
+
+| 状態 | `actualStart` | `actualStop` | `isSuspended` | `plannedResume` | `actualFinish` |
+|:---|:---|:---|:---|:---|:---|
+| 着手前 | − | − | − | − | − |
+| 進行中 | 書く | 書く | − | − | − |
+| 中断（再開予定日あり） | 書く | 書く | `true` | 書く | − |
+| 中断（再開日は未定） | 書く | 書く | `true` | − | − |
+| 完了 | 書く | − | − | − | 書く |
+
+「−」は、key を書かない印である。食い違う JSON（中断していないのに再開予定日がある、など）は、理由を出して読み込みを断る。
+
+### MSPDI との対応
+
+| GRS JSON | MSPDI |
+|:---|:---|
+| `actualStop` | `Stop` |
+| `isSuspended`: 無し（進行中） | `Resume` = `Stop` の次の稼働時間、`ResumeValid` = `0` |
+| `isSuspended`: `true`、`plannedResume`: あり | `Resume` = 再開予定日、`ResumeValid` = `1` |
+| `isSuspended`: `true`、`plannedResume`: 無し | `Resume` は書かない、`ResumeValid` = `0` |
