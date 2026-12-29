@@ -4,17 +4,17 @@
 1 年後に「どうしてこうなった？」と聞かれた時に、答えるための記録。決定の正本は `rulings.md` であり、この記録ではない。
 案は、Claude と Codex（毎回、前の案を見せない新しい席）が別々に考え、持ち主が選んだ。実物の試しは [README.md](README.md) にある。
 
-状態の印: **決定** は、持ち主が選んだ物。**方向だけ** は、持ち主が方向を示し、細かい所の答えを待つ物。
+状態の印: **決定** は、持ち主が選んだ物。
 
 ## 1. 選んだ物の一覧
 
 | 題 | 選んだ案 | 状態 |
 |:---|:---|:---|
-| 予定を MSPDI でどう受け渡すか | 中間計画を使わない。`Start`・`Finish` だけで受け渡す | 方向だけ（問 4-14-5） |
-| 制限をどう知らせるか | データを調べず、いつも同じ制限事項の一覧を出す | 方向だけ（問 4-14-5） |
-| 変なファイルをどう扱うか | 正常・準正常・異常に分け、結果を全部決める | 方向だけ（問 4-14-5） |
+| 予定を MSPDI でどう受け渡すか | 中間計画を使わない。`Start`・`Finish` だけで受け渡す | 決定（問 4-14-5） |
+| 制限をどう知らせるか | データを調べず、いつも同じ制限事項の一覧を出す | 決定（問 4-14-5） |
+| 変なファイルをどう扱うか | 正常・準正常・異常に分け、結果を全部決める | 決定（問 4-14-5） |
 | 作業時間の持ち方（β の後） | 単価・作業割合・実績作業時間の 3 つだけを入力する | 決定（問 4-18） |
-| お金をもらうための MSPDI（β の後） | GRS が時間と費用を計算して書く。読み戻さない | 決定（問 4-18）。残りの作業時間の計算だけは答え待ち（問 4-18-2） |
+| お金をもらうための MSPDI（β の後） | GRS が時間と費用を計算して書く。読み戻さない | 決定（問 4-18、問 4-18-2） |
 | 残業・休日・夜勤の割増（β の後） | 割増の単価の担当を、担当表に足す | 決定（問 4-18） |
 
 ## 2. 選ぶ時に守った条件
@@ -39,6 +39,8 @@
 | **6. `Start`・`Finish` を、いつも予定として読む** | 着手後は、実績開始日と予定終了日を書く | **選んだ案** |
 
 **失う物**: MSPDI で往復すると、着手後のタスクの予定は、相手の予測に置き換わる。元の予定は GRS JSON に残す。変わらない比較の相手は、前回予定である。
+
+**持ち主が案 6 と 4・5 章の案を選んだ理由**: 「これが一般的なユースケースと KISS/YAGNIのバランス点と判断した。」
 
 案 4 までは、Claude と Codex が勧めた。持ち主が「MSP に過剰に合わせ込むべきではない」と退け、案 6 になった。
 
@@ -116,6 +118,7 @@ Codex は、予定終了日を過ぎた進行中のタスクが 1 つでもあ�
 
 - 出来高で請求する人のために、請負金額（`scheduleData.tasks[].contractAmount`）を任意で足す。`Cost1` で渡す案だが、P6 で読めなければ、書くのをやめる。
 - 出来高の率は、日付から計算しない。日数が過ぎても、工事が進んだとは限らない。
+- 残りの作業時間は、実績最終日の次から予定終了日までの稼働時間 × 作業割合である。日付から出すので、遅れている仕事の「本当の残り」は表せない。持ち主は「遅れている仕事があるならPMが予定を延ばすべき。遅延があれば早めに現実的な日程を引くべき。」と判断し、手で入れる欄を足さなかった。
 
 参考: [Oracle の P6 対応表](https://docs.oracle.com/cd/G18294_01/English/Mapping_and_Schema/ms_project_import_export_data_map_xml/ms_project_import_export_data_map_xml.pdf)、[米国防総省の工事標準仕様書](https://www.wbdg.org/FFC/DOD/UFGS/UFGS%2001%2032%2001.00%2010.pdf)
 
@@ -146,3 +149,40 @@ Codex は、予定終了日を過ぎた進行中のタスクが 1 つでもあ�
 - 作業割合が 0% の担当に実績だけがある時や、完了したタスクの作業時間が 0 の時に、MSP と P6 がどう扱うか。
 - P6 の実物では、何も試していない。P6 を持つ人に 1 回試してもらうまで、「P6 で請求に使える」と案内しない。
 - 6〜8 章の参考の資料は、Codex がウェブで調べた。
+
+## 10. 決まった規則（β）
+
+### 制限事項の文
+
+いつも同じ文を、実行ボタンの上に出す。
+
+MSPDI をインポートするとき（β 版） / Import from MSPDI (Beta)
+
+| | 日本語 | English |
+|:---|:---|:---|
+| 1 | 前回予定は、Baseline 番号 0 だけをインポートします。 | Only Baseline 0 is imported as the Baseline. |
+| 2 | 実績開始日が無いタスクに実績があるときは、予定開始日を実績開始日にします。 | If a task has progress but no Actual Start, Planned Start is used as Actual Start. |
+| 3 | 完了率が 100% でも、実績終了日が無いタスクは、進行中としてインポートします。 | A task with no Actual Finish is imported as in progress, even at 100%. |
+| 4 | 作業時間と費用は、インポートできません。 | Work (Work Time) and costs are not imported. |
+| 5 | 無効なタスクは除いてインポートし、一覧に出します。 | Invalid tasks are skipped and listed. |
+
+MSPDI にエクスポートするとき（β 版） / Export to MSPDI (Beta)
+
+| | 日本語 | English |
+|:---|:---|:---|
+| 1 | 実績開始日があるタスクの予定開始日は、実績開始日に変更して出力します。 | For a task with an Actual Start, the Planned Start is exported as the Actual Start date. |
+| 2 | 実績終了日があるタスクの予定終了日は、実績終了日に変更して出力します。 | For a task with an Actual Finish, the Planned Finish is exported as the Actual Finish date. |
+| 3 | 予定終了日まで作業しても終わっていないタスクの予定終了日は、実績最終日の次の稼働日に変更して出力します。 | For an unfinished task worked up to or past the Planned Finish, the Planned Finish is exported as the next working day after the Actual Stop. |
+| 4 | 作業時間と費用は、出力できません。 | Work (Work Time) and costs are not exported. |
+| 5 | 担当は、今の担当だけを出力します。いつ変えたかは出力できません。 | Only current assignees are exported. The dates of assignment changes are not included. |
+
+### エクスポートする日付
+
+| タスクの状態 | `Start` に書く | `Finish` に書く |
+|:---|:---|:---|
+| 着手前 | 予定開始日 | 予定終了日 |
+| 進行中・中断 | 実績開始日 | 予定終了日 |
+| 進行中・中断で、実績最終日が予定終了日以後 | 実績開始日 | 実績最終日の次の稼働日 |
+| 完了 | 実績開始日 | 実績終了日 |
+
+インポートでは、`Start`・`Finish` をいつも予定として読む。変なファイルの扱いは、5 章の表のとおり。
