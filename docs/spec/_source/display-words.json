@@ -3978,6 +3978,28 @@
    }
   },
   {
+   "specTableRowId": "RS-118",
+   "text": {
+    "ja": "GRS が、{count} 件のタスクで、足りない実績の日付を補いました",
+    "en": "GRS filled in missing actual dates for {count} tasks."
+   },
+   "nextStep": {
+    "ja": "",
+    "en": ""
+   }
+  },
+  {
+   "specTableRowId": "RS-119",
+   "text": {
+    "ja": "MSPDI ファイルで完了率が 100% なのに、実績の終了日が無いタスクが {count} 件あります。GRS は、そのタスクを進行中として扱います",
+    "en": "{count} tasks are 100% complete in the MSPDI file but have no actual finish date. GRS treats the tasks as in progress."
+   },
+   "nextStep": {
+    "ja": "",
+    "en": ""
+   }
+  },
+  {
    "specTableRowId": "RS-77",
    "text": {
     "ja": "工数は書き換えていません",

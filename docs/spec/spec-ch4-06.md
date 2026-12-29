@@ -71,7 +71,7 @@
 | IMPS-466 | 数え直しの書き込み | 稼働日のカレンダーが変わったとき、`GRS` は、完了率の数え直しをカレンダーの変更と同じ書き込みの中で行うこと。 | FR-012 |
 | IMPS-467 | 書き込みを分けない | `GRS` は、完了率の数え直しを、カレンダーの変更と別の書き込みに分けないこと。 | FR-012 |
 | IMPS-468 | `GRS JSON` を読んだとき | `GRS` が `GRS JSON` を読んだとき、`GRS` は、格納済みの完了率を日付から数え直すこと。<br>`GRS HTML` に埋め込んだもの（表 T-024 の `IO-7`）と、`Agent API` が受け取ったもの（表 T-107 の `AM-8`）を含む。 | FR-012 |
-| IMPS-469 | `MSPDI` を読んだとき | `GRS` は、`MSPDI` を読んだときに完了率を数え直さないこと。 | FR-012 |
+| IMPS-469 | `MSPDI` を読んだとき | `GRS` は、表 T-762 で置いた日付から完了率を数え直すこと。 | FR-012 |
 | IMPS-470 | 読んで数え直したことを告げる | `GRS` が `GRS JSON` を読んで完了率を数え直したとき、`GRS` は、数え直したことを、値が変わった `Task` の件数を添えて告げること（作法と理由は `IMPS-465` と同じ `NT-3` と `RS-52`）。 | FR-012 |
 | IMPS-471 | 未保存の編集 | `GRS` は、完了率の数え直しだけを理由に、未保存の編集（`FR-100`）を立てないこと。 | FR-012 |
 | IMPS-472 | 置き換えで開いた文書の状態 | `GRS` は、読んで完了率を数え直して置き換えで開いた文書を、表 T-290 の `unsavedEditsStateMachine` の `nothingUnsaved` へ移すこと（読んで範囲へ収めた設定値（表 T-233 の `RS-51`）と同じ）。 | FR-012 |
@@ -104,7 +104,6 @@
 `IMPS-464` —— 分子も分母もプロジェクトカレンダーの稼働時間で数えるので、カレンダーが変われば日付が 1 日も動かなくても正しい値が変わる。  
 `IMPS-467` —— カレンダーの変更は元に戻せるので、分けると「元に戻す」がカレンダーだけを戻し、数え直した完了率が残る。  
 `IMPS-468` —— 日付が正である —— 人に入れさせない値を、ファイルを経て入れる道を残さない。  
-`IMPS-469` —— インポートした値を保つ（`FR-021`）。  
 `IMPS-474` —— 予定 100 日のタスクを 80 日で終えれば 80、120 日かかれば 120 である。  
 `IMPS-475` —— エクスポートした完了率を受け取った側がどう解釈するかは未検証であり（`LM-7`）、後から式を変える判断があり得る。  
 `IMPS-477` —— 積み順（`ST-2`）・遅れの量（表 T-021b）・完了率のいずれもが `start` と `finish` の両方の存在を前提にしている。  
@@ -522,7 +521,7 @@ MSPDI も `Project/StatusDate` だけを持ち、`Project/CurrentDate` は使わ
 | VC-2 | `selfDependency` | 1 | 同じ `Task` を先行と後続にする依存（自己依存） | 同上 | FR-131 |
 | VC-3 | `duplicateDependency` | 1 | 同じ先行から同じ後続への依存（同じ向きの線）が 2 本以上ある。<br>⭐ 向きの違う線は数えない —— 2 つの `Task` の間に向きを違えた線が 1 本ずつあるだけなら本行は立たず、その循環は `VC-1` が告げる。<br>⭐ 逆向きの線は重なりではなく循環であり、残す 1 本を選ぶ問いにならない（利用者が定めた） | 同上 | FR-131 |
 | VC-4 | `milestoneStartDiffersFromFinish` | 2 | `milestone` が真なのに `start` ≠ `finish` | `milestone` ・ `start` ・ `finish` | FR-131 |
-| VC-5 | `percentCompleteWithoutActualStart` | 3 | `percentComplete` が 0 より大きいのに `actualStart` が無い。<br>⚠️ `GRS JSON` から読んだ文書では、完了率を日付から数え直すので（`FR-012`）、本行が立つのは `VC-6` も立つ期間 0 の `Task` だけである —— 主に `MSPDI` からインポートした値に当たる | その 2 列 | FR-131 |
+| VC-5 | `percentCompleteWithoutActualStart` | 3 | `percentComplete` が 0 より大きいのに `actualStart` が無い（`FR-012`） | `percentComplete`・`actualStart` | FR-131 |
 | VC-6 | `actualFinishWithoutActualStart` | 3 | `actualFinish` があるのに `actualStart` が無い | その 2 列 | FR-131 |
 | VC-7 | `stopOrResumeWithoutActualStart` | 3 | 未着手（`percentComplete` が 0 かつ `actualStart` が無い）なのに `stop` または `resume` を持つ | その 4 列 | FR-131 |
 | VC-8 | （欠番） | （欠番 —— CR-919 で消した —— 実績の終了を持つ `Task` の `resumeValid` は指摘しない、利用者が指摘も観点の名も要らないと定めた（JDG-4786）） | — | — | — |

@@ -10005,7 +10005,8 @@
      "note": {
       "ja": [
        "表 T-107 の `AM-42` が返す、日程を `GRS JSON` に変える指示の全文を、道（GRS CLI か GRS Relay）と版で組む（表 T-761 の `IMPS-2188`）。",
-       "`FR-392` —— `McpRelayServer` が取次で答えるために公開した。GRS CLI も同じ入口を呼ぶ"
+       "`FR-392` —— `McpRelayServer` が取次で答えるために公開した。",
+       "GRS CLI も同じ入口を呼ぶ"
       ]
      }
     }
