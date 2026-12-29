@@ -1,0 +1,755 @@
+Project version: 16.0 build 16.0.20729
+Part A: Project alone. The baseline and Start10 / Finish10 were saved before any edit.
+  [A1 after moving the unstarted task to 05-11] Start=05/11/2026 08:00:00; Finish=05/22/2026 17:00:00; Duration=4800; ActualStart=N/A; ActualFinish=N/A; Stop=N/A; Resume=N/A; PercentComplete=0; ActualDuration=0; RemainingDuration=4800; BaselineStart=04/06/2026 08:00:00; BaselineFinish=04/17/2026 17:00:00; Work=4800; ActualWork=0; RemainingWork=4800; Start10=04/06/2026 08:00:00; Finish10=04/17/2026 17:00:00
+      Person: Work=4800; ActualWork=0; RemainingWork=4800; Units=1
+  [A1 after ActualStart = 05-12] Start=05/12/2026 08:00:00; Finish=05/25/2026 17:00:00; Duration=4800; ActualStart=05/12/2026 08:00:00; ActualFinish=N/A; Stop=05/12/2026 08:00:00; Resume=05/12/2026 08:00:00; PercentComplete=0; ActualDuration=0; RemainingDuration=4800; BaselineStart=04/06/2026 08:00:00; BaselineFinish=04/17/2026 17:00:00; Work=4800; ActualWork=0; RemainingWork=4800; Start10=04/06/2026 08:00:00; Finish10=04/17/2026 17:00:00
+      Person: Work=4800; ActualWork=0; RemainingWork=4800; Units=1
+  [A2 after Work = 20 h and ActualWork = 10 h, no assignee] Start=04/06/2026 08:00:00; Finish=04/17/2026 17:00:00; Duration=4800; ActualStart=04/06/2026 08:00:00; ActualFinish=N/A; Stop=04/10/2026 17:00:00; Resume=04/13/2026 08:00:00; PercentComplete=50; ActualDuration=2400; RemainingDuration=2400; BaselineStart=04/06/2026 08:00:00; BaselineFinish=04/17/2026 17:00:00; Work=1200; ActualWork=600; RemainingWork=600; Start10=04/06/2026 08:00:00; Finish10=04/17/2026 17:00:00
+  [A2 after adding Person] Start=04/06/2026 08:00:00; Finish=04/10/2026 17:00:00; Duration=2400; ActualStart=04/06/2026 08:00:00; ActualFinish=N/A; Stop=04/06/2026 08:00:00; Resume=04/06/2026 08:00:00; PercentComplete=0; ActualDuration=0; RemainingDuration=2400; BaselineStart=04/06/2026 08:00:00; BaselineFinish=04/17/2026 17:00:00; Work=600; ActualWork=0; RemainingWork=600; Start10=04/06/2026 08:00:00; Finish10=04/17/2026 17:00:00
+      Person: Work=600; ActualWork=0; RemainingWork=600; Units=0.25
+  [A3 after 50 % and Resume = 04-20] Start=04/06/2026 08:00:00; Finish=04/24/2026 17:00:00; Duration=4800; ActualStart=04/06/2026 08:00:00; ActualFinish=N/A; Stop=04/10/2026 17:00:00; Resume=04/20/2026 08:00:00; PercentComplete=50; ActualDuration=2400; RemainingDuration=2400; BaselineStart=04/06/2026 08:00:00; BaselineFinish=04/17/2026 17:00:00; Work=4800; ActualWork=2400; RemainingWork=2400; Start10=04/06/2026 08:00:00; Finish10=04/17/2026 17:00:00
+      Person: Work=4800; ActualWork=2400; RemainingWork=2400; Units=1
+  [A3 after 75 %] Start=04/06/2026 08:00:00; Finish=04/24/2026 17:00:00; Duration=4800; ActualStart=04/06/2026 08:00:00; ActualFinish=N/A; Stop=04/22/2026 12:00:00; Resume=04/22/2026 13:00:00; PercentComplete=75; ActualDuration=3600; RemainingDuration=1200; BaselineStart=04/06/2026 08:00:00; BaselineFinish=04/17/2026 17:00:00; Work=4800; ActualWork=3600; RemainingWork=1200; Start10=04/06/2026 08:00:00; Finish10=04/17/2026 17:00:00
+      Person: Work=4800; ActualWork=3600; RemainingWork=1200; Units=1
+  XML resource Person: Type=1; IsCostResource=0
+  XML resource Test machine: Type=1; IsCostResource=0
+  XML resource Material: Type=0; IsCostResource=0
+  XML resource Cost: Type=0; IsCostResource=1
+  XML custom fields [A1 plan moved, then started] 開始日 10=2026-04-06T08:00:00; 終了日 10=2026-04-17T17:00:00
+  XML custom fields [A2 work without an assignee, then an assignee] 開始日 10=2026-04-06T08:00:00; 終了日 10=2026-04-17T17:00:00
+  XML custom fields [A3 suspended with a resume date, then resumed] 開始日 10=2026-04-06T08:00:00; 終了日 10=2026-04-17T17:00:00
+Part B: sent.xml is ready. Project may now show its import wizard: keep "as a new project" and press Finish.
+[C01 finished, 128 h long, work 96 h, Units 0.75]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-27T17:00:00 -> 2026-04-27T17:00:00
+    Duration : PT128H0M0S -> PT128H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    ActualFinish : 2026-04-27T17:00:00 -> 2026-04-27T17:00:00
+  * Stop : (none) -> 2026-04-27T17:00:00
+  * Resume : (none) -> 2026-04-27T17:00:00
+    ResumeValid : 0 -> 0
+    PercentComplete : 100 -> 100
+    PercentWorkComplete : 100 -> 100
+    ActualDuration : PT128H0M0S -> PT128H0M0S
+    RemainingDuration : PT0H0M0S -> PT0H0M0S
+    StartVariance : 0 -> 0
+    FinishVariance : 0 -> 0
+    Work : PT96H0M0S -> PT96H0M0S
+    ActualWork : PT96H0M0S -> PT96H0M0S
+    RemainingWork : PT0H0M0S -> PT0H0M0S
+  * Cost : (none) -> 9600000
+  * ActualCost : (none) -> 9600000
+    Custom fields : 開始日 10=2026-04-06T08:00:00; 終了日 10=2026-04-17T17:00:00 -> 開始日 10=2026-04-06T08:00:00; 終了日 10=2026-04-17T17:00:00
+    Baseline/Start : (none) -> (none)
+    Baseline/Finish : (none) -> (none)
+    Baseline/Duration : (none) -> (none)
+    Baseline/Work : (none) -> (none)
+    Assignment1/ResourceUID : 1 -> 1
+    Assignment1/Units : 0.75 -> 0.75
+    Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Assignment1/Finish : 2026-04-27T17:00:00 -> 2026-04-27T17:00:00
+    Assignment1/ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Assignment1/ActualFinish : 2026-04-27T17:00:00 -> 2026-04-27T17:00:00
+  * Assignment1/Stop : (none) -> 2026-04-27T17:00:00
+  * Assignment1/Resume : (none) -> 2026-04-27T17:00:00
+    Assignment1/Work : PT96H0M0S -> PT96H0M0S
+    Assignment1/ActualWork : PT96H0M0S -> PT96H0M0S
+    Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+    Assignment1/PercentWorkComplete : 100 -> 100
+  * Assignment1/ActualCost : (none) -> 9600000
+    Assignment1/Baseline/Work : (none) -> (none)
+[C02 finished, 128 h long, work 160 h, Units 1.25]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-27T17:00:00 -> 2026-04-27T17:00:00
+    Duration : PT128H0M0S -> PT128H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    ActualFinish : 2026-04-27T17:00:00 -> 2026-04-27T17:00:00
+  * Stop : (none) -> 2026-04-27T17:00:00
+  * Resume : (none) -> 2026-04-27T17:00:00
+    ResumeValid : 0 -> 0
+    PercentComplete : 100 -> 100
+    PercentWorkComplete : 100 -> 100
+    ActualDuration : PT128H0M0S -> PT128H0M0S
+    RemainingDuration : PT0H0M0S -> PT0H0M0S
+    StartVariance : 0 -> 0
+    FinishVariance : 0 -> 0
+    Work : PT160H0M0S -> PT160H0M0S
+    ActualWork : PT160H0M0S -> PT160H0M0S
+    RemainingWork : PT0H0M0S -> PT0H0M0S
+  * Cost : (none) -> 16000000
+  * ActualCost : (none) -> 16000000
+    Custom fields : 開始日 10=2026-04-06T08:00:00; 終了日 10=2026-04-17T17:00:00 -> 開始日 10=2026-04-06T08:00:00; 終了日 10=2026-04-17T17:00:00
+    Baseline/Start : (none) -> (none)
+    Baseline/Finish : (none) -> (none)
+    Baseline/Duration : (none) -> (none)
+    Baseline/Work : (none) -> (none)
+    Assignment1/ResourceUID : 1 -> 1
+    Assignment1/Units : 1.25 -> 1.25
+    Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Assignment1/Finish : 2026-04-27T17:00:00 -> 2026-04-27T17:00:00
+    Assignment1/ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Assignment1/ActualFinish : 2026-04-27T17:00:00 -> 2026-04-27T17:00:00
+  * Assignment1/Stop : (none) -> 2026-04-27T17:00:00
+  * Assignment1/Resume : (none) -> 2026-04-27T17:00:00
+    Assignment1/Work : PT160H0M0S -> PT160H0M0S
+    Assignment1/ActualWork : PT160H0M0S -> PT160H0M0S
+    Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+    Assignment1/PercentWorkComplete : 100 -> 100
+  * Assignment1/ActualCost : (none) -> 16000000
+    Assignment1/Baseline/Work : (none) -> (none)
+[C03 going on, work 30+10 h, Units 0.5]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Duration : PT80H0M0S -> PT80H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    ActualFinish : (none) -> (none)
+    Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+    Resume : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+    ResumeValid : 0 -> 0
+    PercentComplete : 50 -> 50
+    PercentWorkComplete : 75 -> 75
+    ActualDuration : PT40H0M0S -> PT40H0M0S
+    RemainingDuration : PT40H0M0S -> PT40H0M0S
+    StartVariance : 0 -> 0
+    FinishVariance : 0 -> 0
+    Work : PT40H0M0S -> PT40H0M0S
+    ActualWork : PT30H0M0S -> PT30H0M0S
+    RemainingWork : PT10H0M0S -> PT10H0M0S
+  * Cost : (none) -> 4000000
+  * ActualCost : (none) -> 3000000
+    Custom fields : 開始日 10=2026-04-06T08:00:00; 終了日 10=2026-04-17T17:00:00 -> 開始日 10=2026-04-06T08:00:00; 終了日 10=2026-04-17T17:00:00
+    Baseline/Start : (none) -> (none)
+    Baseline/Finish : (none) -> (none)
+    Baseline/Duration : (none) -> (none)
+    Baseline/Work : (none) -> (none)
+    Assignment1/ResourceUID : 1 -> 1
+    Assignment1/Units : 0.5 -> 0.5
+    Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Assignment1/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Assignment1/ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Assignment1/ActualFinish : (none) -> (none)
+    Assignment1/Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+    Assignment1/Resume : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+    Assignment1/Work : PT40H0M0S -> PT40H0M0S
+    Assignment1/ActualWork : PT30H0M0S -> PT30H0M0S
+    Assignment1/RemainingWork : PT10H0M0S -> PT10H0M0S
+    Assignment1/PercentWorkComplete : 75 -> 75
+  * Assignment1/ActualCost : (none) -> 3000000
+    Assignment1/Baseline/Work : (none) -> (none)
+[C04 going on, work 30+10 h, Units 1]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Duration : PT80H0M0S -> PT80H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    ActualFinish : (none) -> (none)
+    Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+    Resume : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+    ResumeValid : 0 -> 0
+    PercentComplete : 50 -> 50
+    PercentWorkComplete : 75 -> 75
+    ActualDuration : PT40H0M0S -> PT40H0M0S
+    RemainingDuration : PT40H0M0S -> PT40H0M0S
+    StartVariance : 0 -> 0
+    FinishVariance : 0 -> 0
+    Work : PT40H0M0S -> PT40H0M0S
+    ActualWork : PT30H0M0S -> PT30H0M0S
+    RemainingWork : PT10H0M0S -> PT10H0M0S
+  * Cost : (none) -> 4000000
+  * ActualCost : (none) -> 3000000
+    Custom fields : 開始日 10=2026-04-06T08:00:00; 終了日 10=2026-04-17T17:00:00 -> 開始日 10=2026-04-06T08:00:00; 終了日 10=2026-04-17T17:00:00
+    Baseline/Start : (none) -> (none)
+    Baseline/Finish : (none) -> (none)
+    Baseline/Duration : (none) -> (none)
+    Baseline/Work : (none) -> (none)
+    Assignment1/ResourceUID : 1 -> 1
+    Assignment1/Units : 1 -> 1
+    Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Assignment1/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Assignment1/ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Assignment1/ActualFinish : (none) -> (none)
+    Assignment1/Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+    Assignment1/Resume : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+    Assignment1/Work : PT40H0M0S -> PT40H0M0S
+    Assignment1/ActualWork : PT30H0M0S -> PT30H0M0S
+    Assignment1/RemainingWork : PT10H0M0S -> PT10H0M0S
+    Assignment1/PercentWorkComplete : 75 -> 75
+  * Assignment1/ActualCost : (none) -> 3000000
+    Assignment1/Baseline/Work : (none) -> (none)
+[C05 going on, work 30+50 h, Units 1]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Duration : PT80H0M0S -> PT80H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    ActualFinish : (none) -> (none)
+    Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+    Resume : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+    ResumeValid : 0 -> 0
+    PercentComplete : 50 -> 50
+  * PercentWorkComplete : 37 -> 38
+    ActualDuration : PT40H0M0S -> PT40H0M0S
+    RemainingDuration : PT40H0M0S -> PT40H0M0S
+    StartVariance : 0 -> 0
+    FinishVariance : 0 -> 0
+    Work : PT80H0M0S -> PT80H0M0S
+    ActualWork : PT30H0M0S -> PT30H0M0S
+    RemainingWork : PT50H0M0S -> PT50H0M0S
+  * Cost : (none) -> 8000000
+  * ActualCost : (none) -> 3000000
+    Custom fields : 開始日 10=2026-04-06T08:00:00; 終了日 10=2026-04-17T17:00:00 -> 開始日 10=2026-04-06T08:00:00; 終了日 10=2026-04-17T17:00:00
+    Baseline/Start : (none) -> (none)
+    Baseline/Finish : (none) -> (none)
+    Baseline/Duration : (none) -> (none)
+    Baseline/Work : (none) -> (none)
+    Assignment1/ResourceUID : 1 -> 1
+    Assignment1/Units : 1 -> 1
+    Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Assignment1/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Assignment1/ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Assignment1/ActualFinish : (none) -> (none)
+    Assignment1/Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+    Assignment1/Resume : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+    Assignment1/Work : PT80H0M0S -> PT80H0M0S
+    Assignment1/ActualWork : PT30H0M0S -> PT30H0M0S
+    Assignment1/RemainingWork : PT50H0M0S -> PT50H0M0S
+  * Assignment1/PercentWorkComplete : 37 -> 38
+  * Assignment1/ActualCost : (none) -> 3000000
+    Assignment1/Baseline/Work : (none) -> (none)
+[C06 not started, work 40 h, Units 0.5]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Duration : PT80H0M0S -> PT80H0M0S
+    ActualStart : (none) -> (none)
+    ActualFinish : (none) -> (none)
+    Stop : (none) -> (none)
+    Resume : (none) -> (none)
+    ResumeValid : 0 -> 0
+    PercentComplete : 0 -> 0
+    PercentWorkComplete : 0 -> 0
+    ActualDuration : PT0H0M0S -> PT0H0M0S
+    RemainingDuration : PT80H0M0S -> PT80H0M0S
+    StartVariance : 0 -> 0
+    FinishVariance : 0 -> 0
+    Work : PT40H0M0S -> PT40H0M0S
+    ActualWork : PT0H0M0S -> PT0H0M0S
+    RemainingWork : PT40H0M0S -> PT40H0M0S
+  * Cost : (none) -> 4000000
+  * ActualCost : (none) -> 0
+    Custom fields : 開始日 10=2026-04-06T08:00:00; 終了日 10=2026-04-17T17:00:00 -> 開始日 10=2026-04-06T08:00:00; 終了日 10=2026-04-17T17:00:00
+    Baseline/Start : (none) -> (none)
+    Baseline/Finish : (none) -> (none)
+    Baseline/Duration : (none) -> (none)
+    Baseline/Work : (none) -> (none)
+    Assignment1/ResourceUID : 1 -> 1
+    Assignment1/Units : 0.5 -> 0.5
+    Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Assignment1/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Assignment1/ActualStart : (none) -> (none)
+    Assignment1/ActualFinish : (none) -> (none)
+    Assignment1/Stop : (none) -> (none)
+    Assignment1/Resume : (none) -> (none)
+    Assignment1/Work : PT40H0M0S -> PT40H0M0S
+    Assignment1/ActualWork : PT0H0M0S -> PT0H0M0S
+    Assignment1/RemainingWork : PT40H0M0S -> PT40H0M0S
+    Assignment1/PercentWorkComplete : 0 -> 0
+  * Assignment1/ActualCost : (none) -> 0
+    Assignment1/Baseline/Work : (none) -> (none)
+[C07 not started, work 40 h, Units 1]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Duration : PT80H0M0S -> PT80H0M0S
+    ActualStart : (none) -> (none)
+    ActualFinish : (none) -> (none)
+    Stop : (none) -> (none)
+    Resume : (none) -> (none)
+    ResumeValid : 0 -> 0
+    PercentComplete : 0 -> 0
+    PercentWorkComplete : 0 -> 0
+    ActualDuration : PT0H0M0S -> PT0H0M0S
+    RemainingDuration : PT80H0M0S -> PT80H0M0S
+    StartVariance : 0 -> 0
+    FinishVariance : 0 -> 0
+    Work : PT40H0M0S -> PT40H0M0S
+    ActualWork : PT0H0M0S -> PT0H0M0S
+    RemainingWork : PT40H0M0S -> PT40H0M0S
+  * Cost : (none) -> 4000000
+  * ActualCost : (none) -> 0
+    Custom fields : 開始日 10=2026-04-06T08:00:00; 終了日 10=2026-04-17T17:00:00 -> 開始日 10=2026-04-06T08:00:00; 終了日 10=2026-04-17T17:00:00
+    Baseline/Start : (none) -> (none)
+    Baseline/Finish : (none) -> (none)
+    Baseline/Duration : (none) -> (none)
+    Baseline/Work : (none) -> (none)
+    Assignment1/ResourceUID : 1 -> 1
+    Assignment1/Units : 1 -> 1
+    Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Assignment1/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Assignment1/ActualStart : (none) -> (none)
+    Assignment1/ActualFinish : (none) -> (none)
+    Assignment1/Stop : (none) -> (none)
+    Assignment1/Resume : (none) -> (none)
+    Assignment1/Work : PT40H0M0S -> PT40H0M0S
+    Assignment1/ActualWork : PT0H0M0S -> PT0H0M0S
+    Assignment1/RemainingWork : PT40H0M0S -> PT40H0M0S
+    Assignment1/PercentWorkComplete : 0 -> 0
+  * Assignment1/ActualCost : (none) -> 0
+    Assignment1/Baseline/Work : (none) -> (none)
+[C08 finished, one assignee ended on the first day, own dates]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Duration : PT80H0M0S -> PT80H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    ActualFinish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  * Stop : (none) -> 2026-04-17T17:00:00
+  * Resume : (none) -> 2026-04-17T17:00:00
+    ResumeValid : 0 -> 0
+    PercentComplete : 100 -> 100
+    PercentWorkComplete : 100 -> 100
+    ActualDuration : PT80H0M0S -> PT80H0M0S
+    RemainingDuration : PT0H0M0S -> PT0H0M0S
+    StartVariance : 0 -> 0
+    FinishVariance : 0 -> 0
+    Work : PT88H0M0S -> PT88H0M0S
+    ActualWork : PT88H0M0S -> PT88H0M0S
+    RemainingWork : PT0H0M0S -> PT0H0M0S
+  * Cost : (none) -> 24800000
+  * ActualCost : (none) -> 24800000
+    Custom fields : 開始日 10=2026-04-06T08:00:00; 終了日 10=2026-04-17T17:00:00 -> 開始日 10=2026-04-06T08:00:00; 終了日 10=2026-04-17T17:00:00
+    Baseline/Start : (none) -> (none)
+    Baseline/Finish : (none) -> (none)
+    Baseline/Duration : (none) -> (none)
+    Baseline/Work : (none) -> (none)
+    Assignment1/ResourceUID : 1 -> 1
+    Assignment1/Units : 1 -> 1
+    Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Assignment1/Finish : 2026-04-06T17:00:00 -> 2026-04-06T17:00:00
+    Assignment1/ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Assignment1/ActualFinish : 2026-04-06T17:00:00 -> 2026-04-06T17:00:00
+  * Assignment1/Stop : (none) -> 2026-04-06T17:00:00
+  * Assignment1/Resume : (none) -> 2026-04-06T17:00:00
+    Assignment1/Work : PT8H0M0S -> PT8H0M0S
+    Assignment1/ActualWork : PT8H0M0S -> PT8H0M0S
+    Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+    Assignment1/PercentWorkComplete : 100 -> 100
+  * Assignment1/ActualCost : (none) -> 800000
+    Assignment1/Baseline/Work : (none) -> (none)
+    Assignment2/ResourceUID : 2 -> 2
+    Assignment2/Units : 1 -> 1
+    Assignment2/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Assignment2/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Assignment2/ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Assignment2/ActualFinish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  * Assignment2/Stop : (none) -> 2026-04-17T17:00:00
+  * Assignment2/Resume : (none) -> 2026-04-17T17:00:00
+    Assignment2/Work : PT80H0M0S -> PT80H0M0S
+    Assignment2/ActualWork : PT80H0M0S -> PT80H0M0S
+    Assignment2/RemainingWork : PT0H0M0S -> PT0H0M0S
+    Assignment2/PercentWorkComplete : 100 -> 100
+  * Assignment2/ActualCost : (none) -> 24000000
+    Assignment2/Baseline/Work : (none) -> (none)
+[C09 finished, one assignee worked 8 h, task dates on both]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Duration : PT80H0M0S -> PT80H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    ActualFinish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  * Stop : (none) -> 2026-04-17T17:00:00
+  * Resume : (none) -> 2026-04-17T17:00:00
+    ResumeValid : 0 -> 0
+    PercentComplete : 100 -> 100
+    PercentWorkComplete : 100 -> 100
+    ActualDuration : PT80H0M0S -> PT80H0M0S
+    RemainingDuration : PT0H0M0S -> PT0H0M0S
+    StartVariance : 0 -> 0
+    FinishVariance : 0 -> 0
+    Work : PT88H0M0S -> PT88H0M0S
+    ActualWork : PT88H0M0S -> PT88H0M0S
+    RemainingWork : PT0H0M0S -> PT0H0M0S
+  * Cost : (none) -> 24800000
+  * ActualCost : (none) -> 24800000
+    Custom fields : 開始日 10=2026-04-06T08:00:00; 終了日 10=2026-04-17T17:00:00 -> 開始日 10=2026-04-06T08:00:00; 終了日 10=2026-04-17T17:00:00
+    Baseline/Start : (none) -> (none)
+    Baseline/Finish : (none) -> (none)
+    Baseline/Duration : (none) -> (none)
+    Baseline/Work : (none) -> (none)
+    Assignment1/ResourceUID : 1 -> 1
+    Assignment1/Units : 0.1 -> 0.1
+    Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Assignment1/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Assignment1/ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Assignment1/ActualFinish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  * Assignment1/Stop : (none) -> 2026-04-17T17:00:00
+  * Assignment1/Resume : (none) -> 2026-04-17T17:00:00
+    Assignment1/Work : PT8H0M0S -> PT8H0M0S
+    Assignment1/ActualWork : PT8H0M0S -> PT8H0M0S
+    Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+    Assignment1/PercentWorkComplete : 100 -> 100
+  * Assignment1/ActualCost : (none) -> 800000
+    Assignment1/Baseline/Work : (none) -> (none)
+    Assignment2/ResourceUID : 2 -> 2
+    Assignment2/Units : 1 -> 1
+    Assignment2/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Assignment2/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Assignment2/ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Assignment2/ActualFinish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  * Assignment2/Stop : (none) -> 2026-04-17T17:00:00
+  * Assignment2/Resume : (none) -> 2026-04-17T17:00:00
+    Assignment2/Work : PT80H0M0S -> PT80H0M0S
+    Assignment2/ActualWork : PT80H0M0S -> PT80H0M0S
+    Assignment2/RemainingWork : PT0H0M0S -> PT0H0M0S
+    Assignment2/PercentWorkComplete : 100 -> 100
+  * Assignment2/ActualCost : (none) -> 24000000
+    Assignment2/Baseline/Work : (none) -> (none)
+[C10 finished, no dates on the assignments]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Duration : PT80H0M0S -> PT80H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    ActualFinish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  * Stop : (none) -> 2026-04-17T17:00:00
+  * Resume : (none) -> 2026-04-17T17:00:00
+    ResumeValid : 0 -> 0
+    PercentComplete : 100 -> 100
+    PercentWorkComplete : 100 -> 100
+    ActualDuration : PT80H0M0S -> PT80H0M0S
+    RemainingDuration : PT0H0M0S -> PT0H0M0S
+    StartVariance : 0 -> 0
+    FinishVariance : 0 -> 0
+    Work : PT88H0M0S -> PT88H0M0S
+    ActualWork : PT88H0M0S -> PT88H0M0S
+    RemainingWork : PT0H0M0S -> PT0H0M0S
+  * Cost : (none) -> 24800000
+  * ActualCost : (none) -> 24800000
+    Custom fields : 開始日 10=2026-04-06T08:00:00; 終了日 10=2026-04-17T17:00:00 -> 開始日 10=2026-04-06T08:00:00; 終了日 10=2026-04-17T17:00:00
+    Baseline/Start : (none) -> (none)
+    Baseline/Finish : (none) -> (none)
+    Baseline/Duration : (none) -> (none)
+    Baseline/Work : (none) -> (none)
+    Assignment1/ResourceUID : 1 -> 1
+    Assignment1/Units : 0.1 -> 0.1
+    Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Assignment1/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  * Assignment1/ActualStart : (none) -> 2026-04-06T08:00:00
+  * Assignment1/ActualFinish : (none) -> 2026-04-17T17:00:00
+  * Assignment1/Stop : (none) -> 2026-04-17T17:00:00
+  * Assignment1/Resume : (none) -> 2026-04-17T17:00:00
+    Assignment1/Work : PT8H0M0S -> PT8H0M0S
+    Assignment1/ActualWork : PT8H0M0S -> PT8H0M0S
+    Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+    Assignment1/PercentWorkComplete : 100 -> 100
+  * Assignment1/ActualCost : (none) -> 800000
+    Assignment1/Baseline/Work : (none) -> (none)
+    Assignment2/ResourceUID : 2 -> 2
+    Assignment2/Units : 1 -> 1
+    Assignment2/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Assignment2/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  * Assignment2/ActualStart : (none) -> 2026-04-06T08:00:00
+  * Assignment2/ActualFinish : (none) -> 2026-04-17T17:00:00
+  * Assignment2/Stop : (none) -> 2026-04-17T17:00:00
+  * Assignment2/Resume : (none) -> 2026-04-17T17:00:00
+    Assignment2/Work : PT80H0M0S -> PT80H0M0S
+    Assignment2/ActualWork : PT80H0M0S -> PT80H0M0S
+    Assignment2/RemainingWork : PT0H0M0S -> PT0H0M0S
+    Assignment2/PercentWorkComplete : 100 -> 100
+  * Assignment2/ActualCost : (none) -> 24000000
+    Assignment2/Baseline/Work : (none) -> (none)
+[C11 going on, no dates on the assignments]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Duration : PT80H0M0S -> PT80H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    ActualFinish : (none) -> (none)
+  * Stop : 2026-04-10T17:00:00 -> 2026-04-06T08:00:00
+  * Resume : 2026-04-13T08:00:00 -> 2026-04-06T08:00:00
+    ResumeValid : 0 -> 0
+  * PercentComplete : 50 -> 25
+    PercentWorkComplete : 25 -> 25
+  * ActualDuration : PT40H0M0S -> PT20H0M0S
+  * RemainingDuration : PT40H0M0S -> PT60H0M0S
+    StartVariance : 0 -> 0
+    FinishVariance : 0 -> 0
+    Work : PT120H0M0S -> PT120H0M0S
+    ActualWork : PT30H0M0S -> PT30H0M0S
+    RemainingWork : PT90H0M0S -> PT90H0M0S
+  * Cost : (none) -> 20000000
+  * ActualCost : (none) -> 3000000
+    Custom fields : 開始日 10=2026-04-06T08:00:00; 終了日 10=2026-04-17T17:00:00 -> 開始日 10=2026-04-06T08:00:00; 終了日 10=2026-04-17T17:00:00
+    Baseline/Start : (none) -> (none)
+    Baseline/Finish : (none) -> (none)
+    Baseline/Duration : (none) -> (none)
+    Baseline/Work : (none) -> (none)
+    Assignment1/ResourceUID : 1 -> 1
+    Assignment1/Units : 1 -> 1
+    Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Assignment1/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  * Assignment1/ActualStart : (none) -> 2026-04-06T08:00:00
+    Assignment1/ActualFinish : (none) -> (none)
+  * Assignment1/Stop : (none) -> 2026-04-09T15:00:00
+  * Assignment1/Resume : (none) -> 2026-04-09T15:00:00
+    Assignment1/Work : PT80H0M0S -> PT80H0M0S
+    Assignment1/ActualWork : PT30H0M0S -> PT30H0M0S
+    Assignment1/RemainingWork : PT50H0M0S -> PT50H0M0S
+  * Assignment1/PercentWorkComplete : 37 -> 38
+  * Assignment1/ActualCost : (none) -> 3000000
+    Assignment1/Baseline/Work : (none) -> (none)
+    Assignment2/ResourceUID : 2 -> 2
+    Assignment2/Units : 0.5 -> 0.5
+    Assignment2/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Assignment2/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Assignment2/ActualStart : (none) -> (none)
+    Assignment2/ActualFinish : (none) -> (none)
+    Assignment2/Stop : (none) -> (none)
+    Assignment2/Resume : (none) -> (none)
+    Assignment2/Work : PT40H0M0S -> PT40H0M0S
+    Assignment2/ActualWork : PT0H0M0S -> PT0H0M0S
+    Assignment2/RemainingWork : PT40H0M0S -> PT40H0M0S
+    Assignment2/PercentWorkComplete : 0 -> 0
+  * Assignment2/ActualCost : (none) -> 0
+    Assignment2/Baseline/Work : (none) -> (none)
+[C12 going on, second assignee has not begun]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Duration : PT80H0M0S -> PT80H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    ActualFinish : (none) -> (none)
+  * Stop : 2026-04-10T17:00:00 -> 2026-04-06T08:00:00
+  * Resume : 2026-04-13T08:00:00 -> 2026-04-06T08:00:00
+    ResumeValid : 0 -> 0
+  * PercentComplete : 50 -> 33
+    PercentWorkComplete : 33 -> 33
+  * ActualDuration : PT40H0M0S -> PT26H40M0S
+  * RemainingDuration : PT40H0M0S -> PT53H20M0S
+    StartVariance : 0 -> 0
+    FinishVariance : 0 -> 0
+    Work : PT120H0M0S -> PT120H0M0S
+    ActualWork : PT40H0M0S -> PT40H0M0S
+    RemainingWork : PT80H0M0S -> PT80H0M0S
+  * Cost : (none) -> 20000000
+  * ActualCost : (none) -> 4000000
+    Custom fields : 開始日 10=2026-04-06T08:00:00; 終了日 10=2026-04-17T17:00:00 -> 開始日 10=2026-04-06T08:00:00; 終了日 10=2026-04-17T17:00:00
+    Baseline/Start : (none) -> (none)
+    Baseline/Finish : (none) -> (none)
+    Baseline/Duration : (none) -> (none)
+    Baseline/Work : (none) -> (none)
+    Assignment1/ResourceUID : 1 -> 1
+    Assignment1/Units : 1 -> 1
+    Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Assignment1/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Assignment1/ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Assignment1/ActualFinish : (none) -> (none)
+    Assignment1/Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+    Assignment1/Resume : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+    Assignment1/Work : PT80H0M0S -> PT80H0M0S
+    Assignment1/ActualWork : PT40H0M0S -> PT40H0M0S
+    Assignment1/RemainingWork : PT40H0M0S -> PT40H0M0S
+    Assignment1/PercentWorkComplete : 50 -> 50
+  * Assignment1/ActualCost : (none) -> 4000000
+    Assignment1/Baseline/Work : (none) -> (none)
+    Assignment2/ResourceUID : 2 -> 2
+    Assignment2/Units : 0.5 -> 0.5
+    Assignment2/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Assignment2/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Assignment2/ActualStart : (none) -> (none)
+    Assignment2/ActualFinish : (none) -> (none)
+    Assignment2/Stop : (none) -> (none)
+    Assignment2/Resume : (none) -> (none)
+    Assignment2/Work : PT40H0M0S -> PT40H0M0S
+    Assignment2/ActualWork : PT0H0M0S -> PT0H0M0S
+    Assignment2/RemainingWork : PT40H0M0S -> PT40H0M0S
+    Assignment2/PercentWorkComplete : 0 -> 0
+  * Assignment2/ActualCost : (none) -> 0
+    Assignment2/Baseline/Work : (none) -> (none)
+[C13 going on, baseline work 60 h on task and assignment]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Duration : PT80H0M0S -> PT80H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    ActualFinish : (none) -> (none)
+    Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+    Resume : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+    ResumeValid : 0 -> 0
+    PercentComplete : 50 -> 50
+    PercentWorkComplete : 50 -> 50
+    ActualDuration : PT40H0M0S -> PT40H0M0S
+    RemainingDuration : PT40H0M0S -> PT40H0M0S
+    StartVariance : 0 -> 0
+    FinishVariance : 0 -> 0
+    Work : PT80H0M0S -> PT80H0M0S
+    ActualWork : PT40H0M0S -> PT40H0M0S
+    RemainingWork : PT40H0M0S -> PT40H0M0S
+  * Cost : (none) -> 8000000
+  * ActualCost : (none) -> 4000000
+    Custom fields : 開始日 10=2026-04-06T08:00:00; 終了日 10=2026-04-17T17:00:00 -> 開始日 10=2026-04-06T08:00:00; 終了日 10=2026-04-17T17:00:00
+    Baseline/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Baseline/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Baseline/Duration : PT80H0M0S -> PT80H0M0S
+    Baseline/Work : PT60H0M0S -> PT60H0M0S
+    Assignment1/ResourceUID : 1 -> 1
+    Assignment1/Units : 1 -> 1
+    Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Assignment1/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Assignment1/ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Assignment1/ActualFinish : (none) -> (none)
+    Assignment1/Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+    Assignment1/Resume : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+    Assignment1/Work : PT80H0M0S -> PT80H0M0S
+    Assignment1/ActualWork : PT40H0M0S -> PT40H0M0S
+    Assignment1/RemainingWork : PT40H0M0S -> PT40H0M0S
+    Assignment1/PercentWorkComplete : 50 -> 50
+  * Assignment1/ActualCost : (none) -> 4000000
+    Assignment1/Baseline/Work : PT60H0M0S -> PT60H0M0S
+[C14 going on, baseline work 60 h on the task only]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Duration : PT80H0M0S -> PT80H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    ActualFinish : (none) -> (none)
+    Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+    Resume : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+    ResumeValid : 0 -> 0
+    PercentComplete : 50 -> 50
+    PercentWorkComplete : 50 -> 50
+    ActualDuration : PT40H0M0S -> PT40H0M0S
+    RemainingDuration : PT40H0M0S -> PT40H0M0S
+    StartVariance : 0 -> 0
+    FinishVariance : 0 -> 0
+    Work : PT80H0M0S -> PT80H0M0S
+    ActualWork : PT40H0M0S -> PT40H0M0S
+    RemainingWork : PT40H0M0S -> PT40H0M0S
+  * Cost : (none) -> 8000000
+  * ActualCost : (none) -> 4000000
+    Custom fields : 開始日 10=2026-04-06T08:00:00; 終了日 10=2026-04-17T17:00:00 -> 開始日 10=2026-04-06T08:00:00; 終了日 10=2026-04-17T17:00:00
+    Baseline/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Baseline/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Baseline/Duration : PT80H0M0S -> PT80H0M0S
+    Baseline/Work : PT60H0M0S -> PT60H0M0S
+    Assignment1/ResourceUID : 1 -> 1
+    Assignment1/Units : 1 -> 1
+    Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Assignment1/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Assignment1/ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Assignment1/ActualFinish : (none) -> (none)
+    Assignment1/Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+    Assignment1/Resume : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+    Assignment1/Work : PT80H0M0S -> PT80H0M0S
+    Assignment1/ActualWork : PT40H0M0S -> PT40H0M0S
+    Assignment1/RemainingWork : PT40H0M0S -> PT40H0M0S
+    Assignment1/PercentWorkComplete : 50 -> 50
+  * Assignment1/ActualCost : (none) -> 4000000
+    Assignment1/Baseline/Work : (none) -> (none)
+[C15 going on, baseline work 60 h on the assignment only]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Duration : PT80H0M0S -> PT80H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    ActualFinish : (none) -> (none)
+    Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+    Resume : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+    ResumeValid : 0 -> 0
+    PercentComplete : 50 -> 50
+    PercentWorkComplete : 50 -> 50
+    ActualDuration : PT40H0M0S -> PT40H0M0S
+    RemainingDuration : PT40H0M0S -> PT40H0M0S
+    StartVariance : 0 -> 0
+    FinishVariance : 0 -> 0
+    Work : PT80H0M0S -> PT80H0M0S
+    ActualWork : PT40H0M0S -> PT40H0M0S
+    RemainingWork : PT40H0M0S -> PT40H0M0S
+  * Cost : (none) -> 8000000
+  * ActualCost : (none) -> 4000000
+    Custom fields : 開始日 10=2026-04-06T08:00:00; 終了日 10=2026-04-17T17:00:00 -> 開始日 10=2026-04-06T08:00:00; 終了日 10=2026-04-17T17:00:00
+    Baseline/Start : (none) -> (none)
+    Baseline/Finish : (none) -> (none)
+    Baseline/Duration : (none) -> (none)
+    Baseline/Work : (none) -> (none)
+    Assignment1/ResourceUID : 1 -> 1
+    Assignment1/Units : 1 -> 1
+    Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Assignment1/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Assignment1/ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Assignment1/ActualFinish : (none) -> (none)
+    Assignment1/Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+    Assignment1/Resume : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+    Assignment1/Work : PT80H0M0S -> PT80H0M0S
+    Assignment1/ActualWork : PT40H0M0S -> PT40H0M0S
+    Assignment1/RemainingWork : PT40H0M0S -> PT40H0M0S
+    Assignment1/PercentWorkComplete : 50 -> 50
+  * Assignment1/ActualCost : (none) -> 4000000
+    Assignment1/Baseline/Work : PT60H0M0S -> PT60H0M0S
+[C16 going on, 1 minute left, 99 %]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Duration : PT80H0M0S -> PT80H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    ActualFinish : (none) -> (none)
+    Stop : 2026-04-17T16:59:00 -> 2026-04-17T16:59:00
+    Resume : 2026-04-17T16:59:00 -> 2026-04-17T16:59:00
+    ResumeValid : 0 -> 0
+    PercentComplete : 99 -> 99
+    PercentWorkComplete : 99 -> 99
+    ActualDuration : PT79H59M0S -> PT79H59M0S
+    RemainingDuration : PT0H1M0S -> PT0H1M0S
+    StartVariance : 0 -> 0
+    FinishVariance : 0 -> 0
+    Work : PT80H0M0S -> PT80H0M0S
+    ActualWork : PT79H59M0S -> PT79H59M0S
+    RemainingWork : PT0H1M0S -> PT0H1M0S
+  * Cost : (none) -> 8000000
+  * ActualCost : (none) -> 7998333.33
+    Custom fields : 開始日 10=2026-04-06T08:00:00; 終了日 10=2026-04-17T17:00:00 -> 開始日 10=2026-04-06T08:00:00; 終了日 10=2026-04-17T17:00:00
+    Baseline/Start : (none) -> (none)
+    Baseline/Finish : (none) -> (none)
+    Baseline/Duration : (none) -> (none)
+    Baseline/Work : (none) -> (none)
+    Assignment1/ResourceUID : 1 -> 1
+    Assignment1/Units : 1 -> 1
+    Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Assignment1/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Assignment1/ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Assignment1/ActualFinish : (none) -> (none)
+    Assignment1/Stop : 2026-04-17T16:59:00 -> 2026-04-17T16:59:00
+    Assignment1/Resume : 2026-04-17T16:59:00 -> 2026-04-17T16:59:00
+    Assignment1/Work : PT80H0M0S -> PT80H0M0S
+    Assignment1/ActualWork : PT79H59M0S -> PT79H59M0S
+    Assignment1/RemainingWork : PT0H1M0S -> PT0H1M0S
+    Assignment1/PercentWorkComplete : 99 -> 99
+  * Assignment1/ActualCost : (none) -> 7998333.33
+    Assignment1/Baseline/Work : (none) -> (none)
+[C17 going on, 30-minute task, 60 min done, 30 min left]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-06T09:30:00 -> 2026-04-06T09:30:00
+    Duration : PT1H30M0S -> PT1H30M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    ActualFinish : (none) -> (none)
+    Stop : 2026-04-06T09:00:00 -> 2026-04-06T09:00:00
+    Resume : 2026-04-06T09:00:00 -> 2026-04-06T09:00:00
+    ResumeValid : 0 -> 0
+    PercentComplete : 67 -> 67
+  * PercentWorkComplete : 66 -> 67
+    ActualDuration : PT1H0M0S -> PT1H0M0S
+    RemainingDuration : PT0H30M0S -> PT0H30M0S
+    StartVariance : 0 -> 0
+    FinishVariance : 0 -> 0
+    Work : PT1H30M0S -> PT1H30M0S
+    ActualWork : PT1H0M0S -> PT1H0M0S
+    RemainingWork : PT0H30M0S -> PT0H30M0S
+  * Cost : (none) -> 150000
+  * ActualCost : (none) -> 100000
+    Custom fields : 開始日 10=2026-04-06T08:00:00; 終了日 10=2026-04-17T17:00:00 -> 開始日 10=2026-04-06T08:00:00; 終了日 10=2026-04-17T17:00:00
+    Baseline/Start : (none) -> (none)
+    Baseline/Finish : (none) -> (none)
+    Baseline/Duration : (none) -> (none)
+    Baseline/Work : (none) -> (none)
+    Assignment1/ResourceUID : 1 -> 1
+    Assignment1/Units : 1 -> 1
+    Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Assignment1/Finish : 2026-04-06T09:30:00 -> 2026-04-06T09:30:00
+    Assignment1/ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Assignment1/ActualFinish : (none) -> (none)
+    Assignment1/Stop : 2026-04-06T09:00:00 -> 2026-04-06T09:00:00
+    Assignment1/Resume : 2026-04-06T09:00:00 -> 2026-04-06T09:00:00
+    Assignment1/Work : PT1H30M0S -> PT1H30M0S
+    Assignment1/ActualWork : PT1H0M0S -> PT1H0M0S
+    Assignment1/RemainingWork : PT0H30M0S -> PT0H30M0S
+  * Assignment1/PercentWorkComplete : 66 -> 67
+  * Assignment1/ActualCost : (none) -> 100000
+    Assignment1/Baseline/Work : (none) -> (none)
+OK: run folder 20261229-164953

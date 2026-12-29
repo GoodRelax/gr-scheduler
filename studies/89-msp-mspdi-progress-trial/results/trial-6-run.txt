@@ -1,0 +1,640 @@
+Project version: 16.0 build 16.0.20729
+Resource types: Person=0, Test machine=0 (0 = work, 1 = material, 2 = cost)
+Part A: Project alone. The baseline was saved before any edit.
+  [A1 before] Start=04/06/2026 08:00:00; Finish=04/17/2026 17:00:00; Duration=4800; ActualStart=N/A; ActualFinish=N/A; Stop=N/A; Resume=N/A; PercentComplete=0; ActualDuration=0; RemainingDuration=4800; BaselineStart=04/06/2026 08:00:00; BaselineFinish=04/17/2026 17:00:00; Work=4800; ActualWork=0; RemainingWork=4800
+      Person: Work=4800; ActualWork=0; RemainingWork=4800; Units=1
+  [A1 after ActualStart = 04-08] Start=04/08/2026 08:00:00; Finish=04/21/2026 17:00:00; Duration=4800; ActualStart=04/08/2026 08:00:00; ActualFinish=N/A; Stop=04/08/2026 08:00:00; Resume=04/08/2026 08:00:00; PercentComplete=0; ActualDuration=0; RemainingDuration=4800; BaselineStart=04/06/2026 08:00:00; BaselineFinish=04/17/2026 17:00:00; Work=4800; ActualWork=0; RemainingWork=4800
+      Person: Work=4800; ActualWork=0; RemainingWork=4800; Units=1
+  [A2 before] Start=04/06/2026 08:00:00; Finish=04/17/2026 17:00:00; Duration=4800; ActualStart=N/A; ActualFinish=N/A; Stop=N/A; Resume=N/A; PercentComplete=0; ActualDuration=0; RemainingDuration=4800; BaselineStart=04/06/2026 08:00:00; BaselineFinish=04/17/2026 17:00:00; Work=4800; ActualWork=0; RemainingWork=4800
+      Person: Work=4800; ActualWork=0; RemainingWork=4800; Units=1
+  [A2 after ActualFinish = 04-27] Start=04/06/2026 08:00:00; Finish=04/27/2026 17:00:00; Duration=7680; ActualStart=04/06/2026 08:00:00; ActualFinish=04/27/2026 17:00:00; Stop=04/27/2026 17:00:00; Resume=04/27/2026 17:00:00; PercentComplete=100; ActualDuration=7680; RemainingDuration=0; BaselineStart=04/06/2026 08:00:00; BaselineFinish=04/17/2026 17:00:00; Work=7680; ActualWork=7680; RemainingWork=0
+      Person: Work=7680; ActualWork=7680; RemainingWork=0; Units=1
+  [A3 before] Start=04/06/2026 08:00:00; Finish=04/17/2026 17:00:00; Duration=4800; ActualStart=N/A; ActualFinish=N/A; Stop=N/A; Resume=N/A; PercentComplete=0; ActualDuration=0; RemainingDuration=4800; BaselineStart=04/06/2026 08:00:00; BaselineFinish=04/17/2026 17:00:00; Work=9600; ActualWork=0; RemainingWork=9600
+      Person: Work=4800; ActualWork=0; RemainingWork=4800; Units=1
+      Test machine: Work=4800; ActualWork=0; RemainingWork=4800; Units=1
+  [A3 after typing Work = 100 h on the task] Start=04/06/2026 08:00:00; Finish=04/14/2026 10:00:00; Duration=3000; ActualStart=N/A; ActualFinish=N/A; Stop=N/A; Resume=N/A; PercentComplete=0; ActualDuration=0; RemainingDuration=3000; BaselineStart=04/06/2026 08:00:00; BaselineFinish=04/17/2026 17:00:00; Work=6000; ActualWork=0; RemainingWork=6000
+      Person: Work=3000; ActualWork=0; RemainingWork=3000; Units=1
+      Test machine: Work=3000; ActualWork=0; RemainingWork=3000; Units=1
+  [A3 after typing ActualWork = 30 h on the task] Start=04/06/2026 08:00:00; Finish=04/14/2026 10:00:00; Duration=3000; ActualStart=04/06/2026 08:00:00; ActualFinish=N/A; Stop=04/07/2026 16:00:00; Resume=04/07/2026 16:00:00; PercentComplete=30; ActualDuration=900; RemainingDuration=2100; BaselineStart=04/06/2026 08:00:00; BaselineFinish=04/17/2026 17:00:00; Work=6000; ActualWork=1800; RemainingWork=4200
+      Person: Work=3000; ActualWork=900; RemainingWork=2100; Units=1
+      Test machine: Work=3000; ActualWork=900; RemainingWork=2100; Units=1
+  [A4 after two splits] Start=04/06/2026 08:00:00; Finish=04/23/2026 17:00:00; Duration=4800; ActualStart=N/A; ActualFinish=N/A; Stop=N/A; Resume=N/A; PercentComplete=0; ActualDuration=0; RemainingDuration=4800; BaselineStart=04/06/2026 08:00:00; BaselineFinish=04/17/2026 17:00:00; Work=4800; ActualWork=0; RemainingWork=4800
+      Person: Work=4800; ActualWork=0; RemainingWork=4800; Units=1
+      part: 04/06/2026 08:00:00 - 04/07/2026 17:00:00
+      part: 04/10/2026 08:00:00 - 04/13/2026 17:00:00
+      part: 04/16/2026 08:00:00 - 04/23/2026 17:00:00
+  [A5 before] Start=04/06/2026 08:00:00; Finish=04/17/2026 17:00:00; Duration=4800; ActualStart=N/A; ActualFinish=N/A; Stop=N/A; Resume=N/A; PercentComplete=0; ActualDuration=0; RemainingDuration=4800; BaselineStart=04/06/2026 08:00:00; BaselineFinish=04/17/2026 17:00:00; Work=0; ActualWork=0; RemainingWork=0
+  [A5 after typing Work = 20 h] Start=04/06/2026 08:00:00; Finish=04/17/2026 17:00:00; Duration=4800; ActualStart=N/A; ActualFinish=N/A; Stop=N/A; Resume=N/A; PercentComplete=0; ActualDuration=0; RemainingDuration=4800; BaselineStart=04/06/2026 08:00:00; BaselineFinish=04/17/2026 17:00:00; Work=1200; ActualWork=0; RemainingWork=1200
+Part B: sent.xml is ready. Project may now show its import wizard: keep "as a new project" and press Finish.
+  [B01 in progress, Start and Finish stay at the plan] Start=04/08/2026 08:00:00; Finish=04/17/2026 17:00:00; Duration=3840; ActualStart=04/08/2026 08:00:00; ActualFinish=N/A; Stop=04/14/2026 17:00:00; Resume=04/15/2026 08:00:00; PercentComplete=63; ActualDuration=2400; RemainingDuration=1440; BaselineStart=N/A; BaselineFinish=N/A; Work=4800; ActualWork=2400; RemainingWork=2400
+      Person: Work=4800; ActualWork=2400; RemainingWork=2400; Units=1
+  [B02 in progress, Start and Finish follow the actual] Start=04/08/2026 08:00:00; Finish=04/21/2026 17:00:00; Duration=4800; ActualStart=04/08/2026 08:00:00; ActualFinish=N/A; Stop=04/14/2026 17:00:00; Resume=04/15/2026 08:00:00; PercentComplete=50; ActualDuration=2400; RemainingDuration=2400; BaselineStart=N/A; BaselineFinish=N/A; Work=4800; ActualWork=2400; RemainingWork=2400
+      Person: Work=4800; ActualWork=2400; RemainingWork=2400; Units=1
+  [B03 as B01 + task baseline] Start=04/08/2026 08:00:00; Finish=04/17/2026 17:00:00; Duration=3840; ActualStart=04/08/2026 08:00:00; ActualFinish=N/A; Stop=04/14/2026 17:00:00; Resume=04/15/2026 08:00:00; PercentComplete=63; ActualDuration=2400; RemainingDuration=1440; BaselineStart=04/06/2026 08:00:00; BaselineFinish=04/17/2026 17:00:00; Work=4800; ActualWork=2400; RemainingWork=2400
+      Person: Work=4800; ActualWork=2400; RemainingWork=2400; Units=1
+  [B04 as B02 + task baseline] Start=04/08/2026 08:00:00; Finish=04/21/2026 17:00:00; Duration=4800; ActualStart=04/08/2026 08:00:00; ActualFinish=N/A; Stop=04/14/2026 17:00:00; Resume=04/15/2026 08:00:00; PercentComplete=50; ActualDuration=2400; RemainingDuration=2400; BaselineStart=04/06/2026 08:00:00; BaselineFinish=04/17/2026 17:00:00; Work=4800; ActualWork=2400; RemainingWork=2400
+      Person: Work=4800; ActualWork=2400; RemainingWork=2400; Units=1
+  [B05 as B02 + task and assignment baseline] Start=04/08/2026 08:00:00; Finish=04/21/2026 17:00:00; Duration=4800; ActualStart=04/08/2026 08:00:00; ActualFinish=N/A; Stop=04/14/2026 17:00:00; Resume=04/15/2026 08:00:00; PercentComplete=50; ActualDuration=2400; RemainingDuration=2400; BaselineStart=04/06/2026 08:00:00; BaselineFinish=04/17/2026 17:00:00; Work=4800; ActualWork=2400; RemainingWork=2400
+      Person: Work=4800; ActualWork=2400; RemainingWork=2400; Units=1
+  [B06 finished late, Start and Finish stay at the plan + baseline] Start=04/08/2026 08:00:00; Finish=04/29/2026 17:00:00; Duration=7680; ActualStart=04/08/2026 08:00:00; ActualFinish=04/29/2026 17:00:00; Stop=04/29/2026 17:00:00; Resume=04/29/2026 17:00:00; PercentComplete=100; ActualDuration=7680; RemainingDuration=0; BaselineStart=04/06/2026 08:00:00; BaselineFinish=04/17/2026 17:00:00; Work=7680; ActualWork=7680; RemainingWork=0
+      Person: Work=7680; ActualWork=7680; RemainingWork=0; Units=1
+  [B07 finished late, Start and Finish follow the actual + baseline] Start=04/08/2026 08:00:00; Finish=04/29/2026 17:00:00; Duration=7680; ActualStart=04/08/2026 08:00:00; ActualFinish=04/29/2026 17:00:00; Stop=04/29/2026 17:00:00; Resume=04/29/2026 17:00:00; PercentComplete=100; ActualDuration=7680; RemainingDuration=0; BaselineStart=04/06/2026 08:00:00; BaselineFinish=04/17/2026 17:00:00; Work=7680; ActualWork=7680; RemainingWork=0
+      Person: Work=7680; ActualWork=7680; RemainingWork=0; Units=1
+  [B08 finished early + baseline] Start=04/08/2026 08:00:00; Finish=04/13/2026 17:00:00; Duration=1920; ActualStart=04/08/2026 08:00:00; ActualFinish=04/13/2026 17:00:00; Stop=04/13/2026 17:00:00; Resume=04/13/2026 17:00:00; PercentComplete=100; ActualDuration=1920; RemainingDuration=0; BaselineStart=04/06/2026 08:00:00; BaselineFinish=04/17/2026 17:00:00; Work=1920; ActualWork=1920; RemainingWork=0
+      Person: Work=1920; ActualWork=1920; RemainingWork=0; Units=1
+  [B09 no assignment, in progress + baseline] Start=04/08/2026 08:00:00; Finish=04/21/2026 17:00:00; Duration=4800; ActualStart=04/08/2026 08:00:00; ActualFinish=N/A; Stop=04/14/2026 17:00:00; Resume=04/15/2026 08:00:00; PercentComplete=50; ActualDuration=2400; RemainingDuration=2400; BaselineStart=04/06/2026 08:00:00; BaselineFinish=04/17/2026 17:00:00; Work=0; ActualWork=0; RemainingWork=0
+  [B10 no assignment, finished late + baseline] Start=04/08/2026 08:00:00; Finish=04/29/2026 17:00:00; Duration=7680; ActualStart=04/08/2026 08:00:00; ActualFinish=04/29/2026 17:00:00; Stop=04/29/2026 17:00:00; Resume=04/29/2026 17:00:00; PercentComplete=100; ActualDuration=7680; RemainingDuration=0; BaselineStart=04/06/2026 08:00:00; BaselineFinish=04/17/2026 17:00:00; Work=0; ActualWork=0; RemainingWork=0
+  [B11 no assignment, finished early + baseline] Start=04/08/2026 08:00:00; Finish=04/13/2026 17:00:00; Duration=1920; ActualStart=04/08/2026 08:00:00; ActualFinish=04/13/2026 17:00:00; Stop=04/13/2026 17:00:00; Resume=04/13/2026 17:00:00; PercentComplete=100; ActualDuration=1920; RemainingDuration=0; BaselineStart=04/06/2026 08:00:00; BaselineFinish=04/17/2026 17:00:00; Work=0; ActualWork=0; RemainingWork=0
+  [B12 person 80 h and machine 20 h, finished] Start=04/06/2026 08:00:00; Finish=04/17/2026 17:00:00; Duration=4800; ActualStart=04/06/2026 08:00:00; ActualFinish=04/17/2026 17:00:00; Stop=04/17/2026 17:00:00; Resume=04/17/2026 17:00:00; PercentComplete=100; ActualDuration=4800; RemainingDuration=0; BaselineStart=N/A; BaselineFinish=N/A; Work=6000; ActualWork=6000; RemainingWork=0
+      Person: Work=4800; ActualWork=4800; RemainingWork=0; Units=1
+      Test machine: Work=1200; ActualWork=1200; RemainingWork=0; Units=1
+  [B13 person 30+50 h and machine 10+5 h, in progress] Start=04/06/2026 08:00:00; Finish=04/17/2026 17:00:00; Duration=4800; ActualStart=04/06/2026 08:00:00; ActualFinish=N/A; Stop=04/10/2026 17:00:00; Resume=04/13/2026 08:00:00; PercentComplete=50; ActualDuration=2400; RemainingDuration=2400; BaselineStart=N/A; BaselineFinish=N/A; Work=5700; ActualWork=2400; RemainingWork=3300
+      Person: Work=4800; ActualWork=1800; RemainingWork=3000; Units=1
+      Test machine: Work=900; ActualWork=600; RemainingWork=300; Units=1
+  [B14 person 30+50 h, in progress] Start=04/06/2026 08:00:00; Finish=04/17/2026 17:00:00; Duration=4800; ActualStart=04/06/2026 08:00:00; ActualFinish=N/A; Stop=04/10/2026 17:00:00; Resume=04/13/2026 08:00:00; PercentComplete=50; ActualDuration=2400; RemainingDuration=2400; BaselineStart=N/A; BaselineFinish=N/A; Work=4800; ActualWork=1800; RemainingWork=3000
+      Person: Work=4800; ActualWork=1800; RemainingWork=3000; Units=1
+  [B15 duration 128 h, work 96 h, finished] Start=04/06/2026 08:00:00; Finish=04/27/2026 17:00:00; Duration=5760; ActualStart=04/06/2026 08:00:00; ActualFinish=04/27/2026 17:00:00; Stop=04/27/2026 17:00:00; Resume=04/27/2026 17:00:00; PercentComplete=100; ActualDuration=5760; RemainingDuration=0; BaselineStart=N/A; BaselineFinish=N/A; Work=5760; ActualWork=5760; RemainingWork=0
+      Person: Work=5760; ActualWork=5760; RemainingWork=0; Units=1
+  [B16 no assignment, work 10+10 h on the task only] Start=04/06/2026 08:00:00; Finish=04/17/2026 17:00:00; Duration=4800; ActualStart=04/06/2026 08:00:00; ActualFinish=N/A; Stop=04/10/2026 17:00:00; Resume=04/13/2026 08:00:00; PercentComplete=50; ActualDuration=2400; RemainingDuration=2400; BaselineStart=N/A; BaselineFinish=N/A; Work=1200; ActualWork=600; RemainingWork=600
+  [B17 placeholder assignment, work 10+10 h] Start=04/06/2026 08:00:00; Finish=04/17/2026 17:00:00; Duration=4800; ActualStart=04/06/2026 08:00:00; ActualFinish=N/A; Stop=04/10/2026 17:00:00; Resume=04/13/2026 08:00:00; PercentComplete=50; ActualDuration=2400; RemainingDuration=2400; BaselineStart=N/A; BaselineFinish=N/A; Work=1200; ActualWork=600; RemainingWork=600
+# The log was read by another program here and the script stopped. The comparison below was made from the saved XML files.
+[B01 in progress, Start and Finish stay at the plan]
+  * Start : 2026-04-06T08:00:00 -> 2026-04-08T08:00:00
+    Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  * Duration : PT80H0M0S -> PT64H0M0S
+    ActualStart : 2026-04-08T08:00:00 -> 2026-04-08T08:00:00
+    ActualFinish : (none) -> (none)
+    Stop : 2026-04-14T17:00:00 -> 2026-04-14T17:00:00
+    Resume : 2026-04-15T08:00:00 -> 2026-04-15T08:00:00
+    ResumeValid : 0 -> 0
+  * PercentComplete : 50 -> 63
+    PercentWorkComplete : 50 -> 50
+    ActualDuration : PT40H0M0S -> PT40H0M0S
+  * RemainingDuration : PT40H0M0S -> PT24H0M0S
+    StartVariance : 0 -> 0
+    FinishVariance : 0 -> 0
+    Work : PT80H0M0S -> PT80H0M0S
+    ActualWork : PT40H0M0S -> PT40H0M0S
+    RemainingWork : PT40H0M0S -> PT40H0M0S
+    Cost : 8000000 -> 8000000
+  * ActualCost : (none) -> 4000000
+    Baseline/Start : (none) -> (none)
+    Baseline/Finish : (none) -> (none)
+    Baseline/Duration : (none) -> (none)
+    Baseline/Work : (none) -> (none)
+    Assignment1/ResourceUID : 1 -> 1
+    Assignment1/Units : 1 -> 1
+  * Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-08T08:00:00
+    Assignment1/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Assignment1/Work : PT80H0M0S -> PT80H0M0S
+    Assignment1/ActualWork : PT40H0M0S -> PT40H0M0S
+    Assignment1/RemainingWork : PT40H0M0S -> PT40H0M0S
+    Assignment1/PercentWorkComplete : 50 -> 50
+  * Assignment1/ActualCost : (none) -> 4000000
+[B02 in progress, Start and Finish follow the actual]
+    Start : 2026-04-08T08:00:00 -> 2026-04-08T08:00:00
+    Finish : 2026-04-21T17:00:00 -> 2026-04-21T17:00:00
+    Duration : PT80H0M0S -> PT80H0M0S
+    ActualStart : 2026-04-08T08:00:00 -> 2026-04-08T08:00:00
+    ActualFinish : (none) -> (none)
+    Stop : 2026-04-14T17:00:00 -> 2026-04-14T17:00:00
+    Resume : 2026-04-15T08:00:00 -> 2026-04-15T08:00:00
+    ResumeValid : 0 -> 0
+    PercentComplete : 50 -> 50
+    PercentWorkComplete : 50 -> 50
+    ActualDuration : PT40H0M0S -> PT40H0M0S
+    RemainingDuration : PT40H0M0S -> PT40H0M0S
+    StartVariance : 0 -> 0
+    FinishVariance : 0 -> 0
+    Work : PT80H0M0S -> PT80H0M0S
+    ActualWork : PT40H0M0S -> PT40H0M0S
+    RemainingWork : PT40H0M0S -> PT40H0M0S
+    Cost : 8000000 -> 8000000
+  * ActualCost : (none) -> 4000000
+    Baseline/Start : (none) -> (none)
+    Baseline/Finish : (none) -> (none)
+    Baseline/Duration : (none) -> (none)
+    Baseline/Work : (none) -> (none)
+    Assignment1/ResourceUID : 1 -> 1
+    Assignment1/Units : 1 -> 1
+    Assignment1/Start : 2026-04-08T08:00:00 -> 2026-04-08T08:00:00
+    Assignment1/Finish : 2026-04-21T17:00:00 -> 2026-04-21T17:00:00
+    Assignment1/Work : PT80H0M0S -> PT80H0M0S
+    Assignment1/ActualWork : PT40H0M0S -> PT40H0M0S
+    Assignment1/RemainingWork : PT40H0M0S -> PT40H0M0S
+    Assignment1/PercentWorkComplete : 50 -> 50
+  * Assignment1/ActualCost : (none) -> 4000000
+[B03 as B01 + task baseline]
+  * Start : 2026-04-06T08:00:00 -> 2026-04-08T08:00:00
+    Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  * Duration : PT80H0M0S -> PT64H0M0S
+    ActualStart : 2026-04-08T08:00:00 -> 2026-04-08T08:00:00
+    ActualFinish : (none) -> (none)
+    Stop : 2026-04-14T17:00:00 -> 2026-04-14T17:00:00
+    Resume : 2026-04-15T08:00:00 -> 2026-04-15T08:00:00
+    ResumeValid : 0 -> 0
+  * PercentComplete : 50 -> 63
+    PercentWorkComplete : 50 -> 50
+    ActualDuration : PT40H0M0S -> PT40H0M0S
+  * RemainingDuration : PT40H0M0S -> PT24H0M0S
+  * StartVariance : 0 -> 9600
+    FinishVariance : 0 -> 0
+    Work : PT80H0M0S -> PT80H0M0S
+    ActualWork : PT40H0M0S -> PT40H0M0S
+    RemainingWork : PT40H0M0S -> PT40H0M0S
+    Cost : 8000000 -> 8000000
+  * ActualCost : (none) -> 4000000
+    Baseline/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Baseline/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Baseline/Duration : PT80H0M0S -> PT80H0M0S
+    Baseline/Work : PT80H0M0S -> PT80H0M0S
+    Assignment1/ResourceUID : 1 -> 1
+    Assignment1/Units : 1 -> 1
+  * Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-08T08:00:00
+    Assignment1/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Assignment1/Work : PT80H0M0S -> PT80H0M0S
+    Assignment1/ActualWork : PT40H0M0S -> PT40H0M0S
+    Assignment1/RemainingWork : PT40H0M0S -> PT40H0M0S
+    Assignment1/PercentWorkComplete : 50 -> 50
+  * Assignment1/ActualCost : (none) -> 4000000
+[B04 as B02 + task baseline]
+    Start : 2026-04-08T08:00:00 -> 2026-04-08T08:00:00
+    Finish : 2026-04-21T17:00:00 -> 2026-04-21T17:00:00
+    Duration : PT80H0M0S -> PT80H0M0S
+    ActualStart : 2026-04-08T08:00:00 -> 2026-04-08T08:00:00
+    ActualFinish : (none) -> (none)
+    Stop : 2026-04-14T17:00:00 -> 2026-04-14T17:00:00
+    Resume : 2026-04-15T08:00:00 -> 2026-04-15T08:00:00
+    ResumeValid : 0 -> 0
+    PercentComplete : 50 -> 50
+    PercentWorkComplete : 50 -> 50
+    ActualDuration : PT40H0M0S -> PT40H0M0S
+    RemainingDuration : PT40H0M0S -> PT40H0M0S
+  * StartVariance : 0 -> 9600
+  * FinishVariance : 0 -> 9600
+    Work : PT80H0M0S -> PT80H0M0S
+    ActualWork : PT40H0M0S -> PT40H0M0S
+    RemainingWork : PT40H0M0S -> PT40H0M0S
+    Cost : 8000000 -> 8000000
+  * ActualCost : (none) -> 4000000
+    Baseline/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Baseline/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Baseline/Duration : PT80H0M0S -> PT80H0M0S
+    Baseline/Work : PT80H0M0S -> PT80H0M0S
+    Assignment1/ResourceUID : 1 -> 1
+    Assignment1/Units : 1 -> 1
+    Assignment1/Start : 2026-04-08T08:00:00 -> 2026-04-08T08:00:00
+    Assignment1/Finish : 2026-04-21T17:00:00 -> 2026-04-21T17:00:00
+    Assignment1/Work : PT80H0M0S -> PT80H0M0S
+    Assignment1/ActualWork : PT40H0M0S -> PT40H0M0S
+    Assignment1/RemainingWork : PT40H0M0S -> PT40H0M0S
+    Assignment1/PercentWorkComplete : 50 -> 50
+  * Assignment1/ActualCost : (none) -> 4000000
+[B05 as B02 + task and assignment baseline]
+    Start : 2026-04-08T08:00:00 -> 2026-04-08T08:00:00
+    Finish : 2026-04-21T17:00:00 -> 2026-04-21T17:00:00
+    Duration : PT80H0M0S -> PT80H0M0S
+    ActualStart : 2026-04-08T08:00:00 -> 2026-04-08T08:00:00
+    ActualFinish : (none) -> (none)
+    Stop : 2026-04-14T17:00:00 -> 2026-04-14T17:00:00
+    Resume : 2026-04-15T08:00:00 -> 2026-04-15T08:00:00
+    ResumeValid : 0 -> 0
+    PercentComplete : 50 -> 50
+    PercentWorkComplete : 50 -> 50
+    ActualDuration : PT40H0M0S -> PT40H0M0S
+    RemainingDuration : PT40H0M0S -> PT40H0M0S
+  * StartVariance : 0 -> 9600
+  * FinishVariance : 0 -> 9600
+    Work : PT80H0M0S -> PT80H0M0S
+    ActualWork : PT40H0M0S -> PT40H0M0S
+    RemainingWork : PT40H0M0S -> PT40H0M0S
+    Cost : 8000000 -> 8000000
+  * ActualCost : (none) -> 4000000
+    Baseline/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Baseline/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Baseline/Duration : PT80H0M0S -> PT80H0M0S
+    Baseline/Work : PT80H0M0S -> PT80H0M0S
+    Assignment1/ResourceUID : 1 -> 1
+    Assignment1/Units : 1 -> 1
+    Assignment1/Start : 2026-04-08T08:00:00 -> 2026-04-08T08:00:00
+    Assignment1/Finish : 2026-04-21T17:00:00 -> 2026-04-21T17:00:00
+    Assignment1/Work : PT80H0M0S -> PT80H0M0S
+    Assignment1/ActualWork : PT40H0M0S -> PT40H0M0S
+    Assignment1/RemainingWork : PT40H0M0S -> PT40H0M0S
+    Assignment1/PercentWorkComplete : 50 -> 50
+  * Assignment1/ActualCost : (none) -> 4000000
+[B06 finished late, Start and Finish stay at the plan + baseline]
+  * Start : 2026-04-06T08:00:00 -> 2026-04-08T08:00:00
+  * Finish : 2026-04-17T17:00:00 -> 2026-04-29T17:00:00
+  * Duration : PT80H0M0S -> PT128H0M0S
+    ActualStart : 2026-04-08T08:00:00 -> 2026-04-08T08:00:00
+    ActualFinish : 2026-04-29T17:00:00 -> 2026-04-29T17:00:00
+  * Stop : (none) -> 2026-04-29T17:00:00
+  * Resume : (none) -> 2026-04-29T17:00:00
+    ResumeValid : 0 -> 0
+    PercentComplete : 100 -> 100
+    PercentWorkComplete : 100 -> 100
+    ActualDuration : PT128H0M0S -> PT128H0M0S
+    RemainingDuration : PT0H0M0S -> PT0H0M0S
+  * StartVariance : 0 -> 9600
+  * FinishVariance : 0 -> 38400
+    Work : PT128H0M0S -> PT128H0M0S
+    ActualWork : PT128H0M0S -> PT128H0M0S
+    RemainingWork : PT0H0M0S -> PT0H0M0S
+  * Cost : 8000000 -> 12800000
+  * ActualCost : (none) -> 12800000
+    Baseline/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Baseline/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Baseline/Duration : PT80H0M0S -> PT80H0M0S
+    Baseline/Work : PT80H0M0S -> PT80H0M0S
+    Assignment1/ResourceUID : 1 -> 1
+    Assignment1/Units : 1 -> 1
+  * Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-08T08:00:00
+  * Assignment1/Finish : 2026-04-17T17:00:00 -> 2026-04-29T17:00:00
+    Assignment1/Work : PT128H0M0S -> PT128H0M0S
+    Assignment1/ActualWork : PT128H0M0S -> PT128H0M0S
+    Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+    Assignment1/PercentWorkComplete : 100 -> 100
+  * Assignment1/ActualCost : (none) -> 12800000
+[B07 finished late, Start and Finish follow the actual + baseline]
+    Start : 2026-04-08T08:00:00 -> 2026-04-08T08:00:00
+    Finish : 2026-04-29T17:00:00 -> 2026-04-29T17:00:00
+    Duration : PT128H0M0S -> PT128H0M0S
+    ActualStart : 2026-04-08T08:00:00 -> 2026-04-08T08:00:00
+    ActualFinish : 2026-04-29T17:00:00 -> 2026-04-29T17:00:00
+  * Stop : (none) -> 2026-04-29T17:00:00
+  * Resume : (none) -> 2026-04-29T17:00:00
+    ResumeValid : 0 -> 0
+    PercentComplete : 100 -> 100
+    PercentWorkComplete : 100 -> 100
+    ActualDuration : PT128H0M0S -> PT128H0M0S
+    RemainingDuration : PT0H0M0S -> PT0H0M0S
+  * StartVariance : 0 -> 9600
+  * FinishVariance : 0 -> 38400
+    Work : PT128H0M0S -> PT128H0M0S
+    ActualWork : PT128H0M0S -> PT128H0M0S
+    RemainingWork : PT0H0M0S -> PT0H0M0S
+  * Cost : 8000000 -> 12800000
+  * ActualCost : (none) -> 12800000
+    Baseline/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Baseline/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Baseline/Duration : PT80H0M0S -> PT80H0M0S
+    Baseline/Work : PT80H0M0S -> PT80H0M0S
+    Assignment1/ResourceUID : 1 -> 1
+    Assignment1/Units : 1 -> 1
+    Assignment1/Start : 2026-04-08T08:00:00 -> 2026-04-08T08:00:00
+    Assignment1/Finish : 2026-04-29T17:00:00 -> 2026-04-29T17:00:00
+    Assignment1/Work : PT128H0M0S -> PT128H0M0S
+    Assignment1/ActualWork : PT128H0M0S -> PT128H0M0S
+    Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+    Assignment1/PercentWorkComplete : 100 -> 100
+  * Assignment1/ActualCost : (none) -> 12800000
+[B08 finished early + baseline]
+    Start : 2026-04-08T08:00:00 -> 2026-04-08T08:00:00
+    Finish : 2026-04-13T17:00:00 -> 2026-04-13T17:00:00
+    Duration : PT32H0M0S -> PT32H0M0S
+    ActualStart : 2026-04-08T08:00:00 -> 2026-04-08T08:00:00
+    ActualFinish : 2026-04-13T17:00:00 -> 2026-04-13T17:00:00
+  * Stop : (none) -> 2026-04-13T17:00:00
+  * Resume : (none) -> 2026-04-13T17:00:00
+    ResumeValid : 0 -> 0
+    PercentComplete : 100 -> 100
+    PercentWorkComplete : 100 -> 100
+    ActualDuration : PT32H0M0S -> PT32H0M0S
+    RemainingDuration : PT0H0M0S -> PT0H0M0S
+  * StartVariance : 0 -> 9600
+  * FinishVariance : 0 -> -19200
+    Work : PT32H0M0S -> PT32H0M0S
+    ActualWork : PT32H0M0S -> PT32H0M0S
+    RemainingWork : PT0H0M0S -> PT0H0M0S
+  * Cost : 8000000 -> 3200000
+  * ActualCost : (none) -> 3200000
+    Baseline/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Baseline/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Baseline/Duration : PT80H0M0S -> PT80H0M0S
+    Baseline/Work : PT80H0M0S -> PT80H0M0S
+    Assignment1/ResourceUID : 1 -> 1
+    Assignment1/Units : 1 -> 1
+    Assignment1/Start : 2026-04-08T08:00:00 -> 2026-04-08T08:00:00
+    Assignment1/Finish : 2026-04-13T17:00:00 -> 2026-04-13T17:00:00
+    Assignment1/Work : PT32H0M0S -> PT32H0M0S
+    Assignment1/ActualWork : PT32H0M0S -> PT32H0M0S
+    Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+    Assignment1/PercentWorkComplete : 100 -> 100
+  * Assignment1/ActualCost : (none) -> 3200000
+[B09 no assignment, in progress + baseline]
+    Start : 2026-04-08T08:00:00 -> 2026-04-08T08:00:00
+    Finish : 2026-04-21T17:00:00 -> 2026-04-21T17:00:00
+    Duration : PT80H0M0S -> PT80H0M0S
+    ActualStart : 2026-04-08T08:00:00 -> 2026-04-08T08:00:00
+    ActualFinish : (none) -> (none)
+    Stop : 2026-04-14T17:00:00 -> 2026-04-14T17:00:00
+    Resume : 2026-04-15T08:00:00 -> 2026-04-15T08:00:00
+    ResumeValid : 0 -> 0
+    PercentComplete : 50 -> 50
+  * PercentWorkComplete : (none) -> 0
+    ActualDuration : PT40H0M0S -> PT40H0M0S
+    RemainingDuration : PT40H0M0S -> PT40H0M0S
+  * StartVariance : 0 -> 9600
+  * FinishVariance : 0 -> 9600
+    Work : PT0H0M0S -> PT0H0M0S
+  * ActualWork : (none) -> PT0H0M0S
+  * RemainingWork : (none) -> PT0H0M0S
+    Cost : 0 -> 0
+  * ActualCost : (none) -> 0
+    Baseline/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Baseline/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Baseline/Duration : PT80H0M0S -> PT80H0M0S
+    Baseline/Work : PT80H0M0S -> PT80H0M0S
+  * Assignment1/ResourceUID : (none) -> -65535
+  * Assignment1/Units : (none) -> 1
+  * Assignment1/Start : (none) -> 2026-04-08T08:00:00
+  * Assignment1/Finish : (none) -> 2026-04-21T17:00:00
+  * Assignment1/Work : (none) -> PT80H0M0S
+  * Assignment1/ActualWork : (none) -> PT40H0M0S
+  * Assignment1/RemainingWork : (none) -> PT40H0M0S
+  * Assignment1/PercentWorkComplete : (none) -> 50
+  * Assignment1/ActualCost : (none) -> 0
+[B10 no assignment, finished late + baseline]
+    Start : 2026-04-08T08:00:00 -> 2026-04-08T08:00:00
+    Finish : 2026-04-29T17:00:00 -> 2026-04-29T17:00:00
+    Duration : PT128H0M0S -> PT128H0M0S
+    ActualStart : 2026-04-08T08:00:00 -> 2026-04-08T08:00:00
+    ActualFinish : 2026-04-29T17:00:00 -> 2026-04-29T17:00:00
+  * Stop : (none) -> 2026-04-29T17:00:00
+  * Resume : (none) -> 2026-04-29T17:00:00
+    ResumeValid : 0 -> 0
+    PercentComplete : 100 -> 100
+  * PercentWorkComplete : (none) -> 100
+    ActualDuration : PT128H0M0S -> PT128H0M0S
+    RemainingDuration : PT0H0M0S -> PT0H0M0S
+  * StartVariance : 0 -> 9600
+  * FinishVariance : 0 -> 38400
+    Work : PT0H0M0S -> PT0H0M0S
+  * ActualWork : (none) -> PT0H0M0S
+  * RemainingWork : (none) -> PT0H0M0S
+    Cost : 0 -> 0
+  * ActualCost : (none) -> 0
+    Baseline/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Baseline/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Baseline/Duration : PT80H0M0S -> PT80H0M0S
+    Baseline/Work : PT80H0M0S -> PT80H0M0S
+  * Assignment1/ResourceUID : (none) -> -65535
+  * Assignment1/Units : (none) -> 1
+  * Assignment1/Start : (none) -> 2026-04-08T08:00:00
+  * Assignment1/Finish : (none) -> 2026-04-29T17:00:00
+  * Assignment1/Work : (none) -> PT128H0M0S
+  * Assignment1/ActualWork : (none) -> PT128H0M0S
+  * Assignment1/RemainingWork : (none) -> PT0H0M0S
+  * Assignment1/PercentWorkComplete : (none) -> 100
+  * Assignment1/ActualCost : (none) -> 0
+[B11 no assignment, finished early + baseline]
+    Start : 2026-04-08T08:00:00 -> 2026-04-08T08:00:00
+    Finish : 2026-04-13T17:00:00 -> 2026-04-13T17:00:00
+    Duration : PT32H0M0S -> PT32H0M0S
+    ActualStart : 2026-04-08T08:00:00 -> 2026-04-08T08:00:00
+    ActualFinish : 2026-04-13T17:00:00 -> 2026-04-13T17:00:00
+  * Stop : (none) -> 2026-04-13T17:00:00
+  * Resume : (none) -> 2026-04-13T17:00:00
+    ResumeValid : 0 -> 0
+    PercentComplete : 100 -> 100
+  * PercentWorkComplete : (none) -> 100
+    ActualDuration : PT32H0M0S -> PT32H0M0S
+    RemainingDuration : PT0H0M0S -> PT0H0M0S
+  * StartVariance : 0 -> 9600
+  * FinishVariance : 0 -> -19200
+    Work : PT0H0M0S -> PT0H0M0S
+  * ActualWork : (none) -> PT0H0M0S
+  * RemainingWork : (none) -> PT0H0M0S
+    Cost : 0 -> 0
+  * ActualCost : (none) -> 0
+    Baseline/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Baseline/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Baseline/Duration : PT80H0M0S -> PT80H0M0S
+    Baseline/Work : PT80H0M0S -> PT80H0M0S
+  * Assignment1/ResourceUID : (none) -> -65535
+  * Assignment1/Units : (none) -> 1
+  * Assignment1/Start : (none) -> 2026-04-08T08:00:00
+  * Assignment1/Finish : (none) -> 2026-04-13T17:00:00
+  * Assignment1/Work : (none) -> PT32H0M0S
+  * Assignment1/ActualWork : (none) -> PT32H0M0S
+  * Assignment1/RemainingWork : (none) -> PT0H0M0S
+  * Assignment1/PercentWorkComplete : (none) -> 100
+  * Assignment1/ActualCost : (none) -> 0
+[B12 person 80 h and machine 20 h, finished]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Duration : PT80H0M0S -> PT80H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    ActualFinish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  * Stop : (none) -> 2026-04-17T17:00:00
+  * Resume : (none) -> 2026-04-17T17:00:00
+    ResumeValid : 0 -> 0
+    PercentComplete : 100 -> 100
+    PercentWorkComplete : 100 -> 100
+    ActualDuration : PT80H0M0S -> PT80H0M0S
+    RemainingDuration : PT0H0M0S -> PT0H0M0S
+    StartVariance : 0 -> 0
+    FinishVariance : 0 -> 0
+    Work : PT100H0M0S -> PT100H0M0S
+    ActualWork : PT100H0M0S -> PT100H0M0S
+    RemainingWork : PT0H0M0S -> PT0H0M0S
+  * Cost : 32000000 -> 14000000
+  * ActualCost : (none) -> 14000000
+    Baseline/Start : (none) -> (none)
+    Baseline/Finish : (none) -> (none)
+    Baseline/Duration : (none) -> (none)
+    Baseline/Work : (none) -> (none)
+    Assignment1/ResourceUID : 1 -> 1
+    Assignment1/Units : 1 -> 1
+    Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Assignment1/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Assignment1/Work : PT80H0M0S -> PT80H0M0S
+    Assignment1/ActualWork : PT80H0M0S -> PT80H0M0S
+    Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+    Assignment1/PercentWorkComplete : 100 -> 100
+  * Assignment1/ActualCost : (none) -> 8000000
+    Assignment2/ResourceUID : 2 -> 2
+    Assignment2/Units : 1 -> 1
+    Assignment2/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  * Assignment2/Finish : 2026-04-17T17:00:00 -> 2026-04-08T12:00:00
+    Assignment2/Work : PT20H0M0S -> PT20H0M0S
+    Assignment2/ActualWork : PT20H0M0S -> PT20H0M0S
+    Assignment2/RemainingWork : PT0H0M0S -> PT0H0M0S
+    Assignment2/PercentWorkComplete : 100 -> 100
+  * Assignment2/ActualCost : (none) -> 6000000
+[B13 person 30+50 h and machine 10+5 h, in progress]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Duration : PT80H0M0S -> PT80H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    ActualFinish : (none) -> (none)
+    Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+    Resume : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+    ResumeValid : 0 -> 0
+    PercentComplete : 50 -> 50
+    PercentWorkComplete : 42 -> 42
+    ActualDuration : PT40H0M0S -> PT40H0M0S
+    RemainingDuration : PT40H0M0S -> PT40H0M0S
+    StartVariance : 0 -> 0
+    FinishVariance : 0 -> 0
+    Work : PT95H0M0S -> PT95H0M0S
+    ActualWork : PT40H0M0S -> PT40H0M0S
+    RemainingWork : PT55H0M0S -> PT55H0M0S
+  * Cost : 32000000 -> 12500000
+  * ActualCost : (none) -> 6000000
+    Baseline/Start : (none) -> (none)
+    Baseline/Finish : (none) -> (none)
+    Baseline/Duration : (none) -> (none)
+    Baseline/Work : (none) -> (none)
+    Assignment1/ResourceUID : 1 -> 1
+    Assignment1/Units : 1 -> 1
+    Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Assignment1/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Assignment1/Work : PT80H0M0S -> PT80H0M0S
+    Assignment1/ActualWork : PT30H0M0S -> PT30H0M0S
+    Assignment1/RemainingWork : PT50H0M0S -> PT50H0M0S
+    Assignment1/PercentWorkComplete : 38 -> 38
+  * Assignment1/ActualCost : (none) -> 3000000
+    Assignment2/ResourceUID : 2 -> 2
+    Assignment2/Units : 1 -> 1
+    Assignment2/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Assignment2/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Assignment2/Work : PT15H0M0S -> PT15H0M0S
+    Assignment2/ActualWork : PT10H0M0S -> PT10H0M0S
+    Assignment2/RemainingWork : PT5H0M0S -> PT5H0M0S
+    Assignment2/PercentWorkComplete : 67 -> 67
+  * Assignment2/ActualCost : (none) -> 3000000
+[B14 person 30+50 h, in progress]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Duration : PT80H0M0S -> PT80H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    ActualFinish : (none) -> (none)
+    Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+    Resume : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+    ResumeValid : 0 -> 0
+    PercentComplete : 50 -> 50
+    PercentWorkComplete : 38 -> 38
+    ActualDuration : PT40H0M0S -> PT40H0M0S
+    RemainingDuration : PT40H0M0S -> PT40H0M0S
+    StartVariance : 0 -> 0
+    FinishVariance : 0 -> 0
+    Work : PT80H0M0S -> PT80H0M0S
+    ActualWork : PT30H0M0S -> PT30H0M0S
+    RemainingWork : PT50H0M0S -> PT50H0M0S
+    Cost : 8000000 -> 8000000
+  * ActualCost : (none) -> 3000000
+    Baseline/Start : (none) -> (none)
+    Baseline/Finish : (none) -> (none)
+    Baseline/Duration : (none) -> (none)
+    Baseline/Work : (none) -> (none)
+    Assignment1/ResourceUID : 1 -> 1
+    Assignment1/Units : 1 -> 1
+    Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Assignment1/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Assignment1/Work : PT80H0M0S -> PT80H0M0S
+    Assignment1/ActualWork : PT30H0M0S -> PT30H0M0S
+    Assignment1/RemainingWork : PT50H0M0S -> PT50H0M0S
+    Assignment1/PercentWorkComplete : 38 -> 38
+  * Assignment1/ActualCost : (none) -> 3000000
+[B15 duration 128 h, work 96 h, finished]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-27T17:00:00 -> 2026-04-27T17:00:00
+  * Duration : PT128H0M0S -> PT96H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    ActualFinish : 2026-04-27T17:00:00 -> 2026-04-27T17:00:00
+  * Stop : (none) -> 2026-04-27T17:00:00
+  * Resume : (none) -> 2026-04-27T17:00:00
+    ResumeValid : 0 -> 0
+    PercentComplete : 100 -> 100
+    PercentWorkComplete : 100 -> 100
+  * ActualDuration : PT128H0M0S -> PT96H0M0S
+    RemainingDuration : PT0H0M0S -> PT0H0M0S
+    StartVariance : 0 -> 0
+    FinishVariance : 0 -> 0
+    Work : PT96H0M0S -> PT96H0M0S
+    ActualWork : PT96H0M0S -> PT96H0M0S
+    RemainingWork : PT0H0M0S -> PT0H0M0S
+  * Cost : 8000000 -> 9600000
+  * ActualCost : (none) -> 9600000
+    Baseline/Start : (none) -> (none)
+    Baseline/Finish : (none) -> (none)
+    Baseline/Duration : (none) -> (none)
+    Baseline/Work : (none) -> (none)
+    Assignment1/ResourceUID : 1 -> 1
+    Assignment1/Units : 1 -> 1
+    Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  * Assignment1/Finish : 2026-04-27T17:00:00 -> 2026-04-21T17:00:00
+    Assignment1/Work : PT96H0M0S -> PT96H0M0S
+    Assignment1/ActualWork : PT96H0M0S -> PT96H0M0S
+    Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+    Assignment1/PercentWorkComplete : 100 -> 100
+  * Assignment1/ActualCost : (none) -> 9600000
+[B16 no assignment, work 10+10 h on the task only]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Duration : PT80H0M0S -> PT80H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    ActualFinish : (none) -> (none)
+    Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+    Resume : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+    ResumeValid : 0 -> 0
+    PercentComplete : 50 -> 50
+  * PercentWorkComplete : (none) -> 50
+    ActualDuration : PT40H0M0S -> PT40H0M0S
+    RemainingDuration : PT40H0M0S -> PT40H0M0S
+    StartVariance : 0 -> 0
+    FinishVariance : 0 -> 0
+    Work : PT20H0M0S -> PT20H0M0S
+    ActualWork : PT10H0M0S -> PT10H0M0S
+    RemainingWork : PT10H0M0S -> PT10H0M0S
+    Cost : 0 -> 0
+  * ActualCost : (none) -> 0
+    Baseline/Start : (none) -> (none)
+    Baseline/Finish : (none) -> (none)
+    Baseline/Duration : (none) -> (none)
+    Baseline/Work : (none) -> (none)
+  * Assignment1/ResourceUID : (none) -> -65535
+  * Assignment1/Units : (none) -> 0.25
+  * Assignment1/Start : (none) -> 2026-04-06T08:00:00
+  * Assignment1/Finish : (none) -> 2026-04-17T17:00:00
+  * Assignment1/Work : (none) -> PT20H0M0S
+  * Assignment1/ActualWork : (none) -> PT10H0M0S
+  * Assignment1/RemainingWork : (none) -> PT10H0M0S
+  * Assignment1/PercentWorkComplete : (none) -> 50
+  * Assignment1/ActualCost : (none) -> 0
+[B17 placeholder assignment, work 10+10 h]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Duration : PT80H0M0S -> PT80H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    ActualFinish : (none) -> (none)
+    Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+    Resume : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+    ResumeValid : 0 -> 0
+    PercentComplete : 50 -> 50
+    PercentWorkComplete : 50 -> 50
+    ActualDuration : PT40H0M0S -> PT40H0M0S
+    RemainingDuration : PT40H0M0S -> PT40H0M0S
+    StartVariance : 0 -> 0
+    FinishVariance : 0 -> 0
+    Work : PT20H0M0S -> PT20H0M0S
+    ActualWork : PT10H0M0S -> PT10H0M0S
+    RemainingWork : PT10H0M0S -> PT10H0M0S
+    Cost : 0 -> 0
+  * ActualCost : (none) -> 0
+    Baseline/Start : (none) -> (none)
+    Baseline/Finish : (none) -> (none)
+    Baseline/Duration : (none) -> (none)
+    Baseline/Work : (none) -> (none)
+    Assignment1/ResourceUID : -65535 -> -65535
+    Assignment1/Units : 1 -> 1
+    Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Assignment1/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Assignment1/Work : PT20H0M0S -> PT20H0M0S
+    Assignment1/ActualWork : PT10H0M0S -> PT10H0M0S
+    Assignment1/RemainingWork : PT10H0M0S -> PT10H0M0S
+    Assignment1/PercentWorkComplete : 50 -> 50
+  * Assignment1/ActualCost : (none) -> 0
+OK: compared 17 cases
