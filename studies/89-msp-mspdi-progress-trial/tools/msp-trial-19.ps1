@@ -15,6 +15,8 @@ New-Item -ItemType Directory -Path $OutputDir -Force | Out-Null
 if (@(Get-ChildItem -LiteralPath $OutputDir).Count -gt 0) { throw 'OutputDir must be empty.' }
 $log = Join-Path $OutputDir 'run.txt'
 $running = @(Get-Process -Name WINPROJ -ErrorAction SilentlyContinue).Count -gt 0
+# A person may be using Project. Then this script does nothing at all.
+if ($running) { throw 'Project is already running. Close Project, then run this script again.' }
 $app = $null; $exitCode = 0
 function Say($text) { Write-Host $text; Add-Content -LiteralPath $log -Value $text -Encoding UTF8 }
 function Invoke-Named($name, $values, $argNames) {
@@ -91,6 +93,7 @@ try {
         $sent = Join-Path $OutputDir "$($job[0])-sent.xml"; $saved = Join-Path $OutputDir "$($job[0])-saved.xml"
         $x.Save($sent)
         $before = $app.Projects.Count
+        if ($app.Projects.Count -ne 0) { throw 'Another project is open in Project. The trial stops.' }
         Invoke-Named 'FileOpenEx' @([IO.Path]::GetFullPath($sent), '0', 'MSProject.XML') @('Name', 'Merge', 'FormatID') | Out-Null
         # Project names an opened XML after the file, without folder and extension.
         if ($app.Projects.Count -le $before -or $app.ActiveProject.FullName -ne "$($job[0])-sent") { throw 'The opened project is not ours.' }
@@ -112,6 +115,6 @@ try {
     Say 'OK'
 } catch { $exitCode = 1; Say "NG (line $($_.InvocationInfo.ScriptLineNumber)): $($_.Exception.GetBaseException().GetType().Name)" }
 finally {
-    if ($null -ne $app) { try { $app.DisplayAlerts = $alerts } catch {}; if (-not $running) { try { $app.Quit(0) | Out-Null } catch { Say 'NG: Project did not quit' } } }
+    if ($null -ne $app) { try { $app.DisplayAlerts = $alerts } catch {}; if (-not $running) { try { if ($app.Projects.Count -eq 0) { $app.Quit(0) | Out-Null } } catch { Say 'NG: Project did not quit' } } }
 }
 exit $exitCode

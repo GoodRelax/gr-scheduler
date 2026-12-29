@@ -1075,6 +1075,7 @@ function Register-ActiveProject($RequiredPath) {
 
 function Open-TrialProject($Path) {
     $count = $script:app.Projects.Count
+    if ($app.Projects.Count -ne 0) { throw 'Another project is open in Project. The trial stops.' }
     $result = Invoke-ProjectNamed 'FileOpenEx' @($Path, '0', 'MSProject.XML') @('Name','Merge','FormatID')
     if ($result -is [bool] -and -not $result) { throw 'FileOpenEx returned false.' }
     if ($script:app.Projects.Count -le $count) { throw 'No new project.' }
@@ -1325,6 +1326,8 @@ function Invoke-TrialRun($OutputDir, $Number) {
     Write-TrialLog 'EX-12 counts working time between endpoints. Chapter 7 remaining time starts after Stop.'
     Write-TrialLog 'Percent uses nearest integer with ties away from zero. Unfinished percent is capped at 99.'
     $running = @(Get-Process -Name WINPROJ -ErrorAction SilentlyContinue).Count -gt 0
+    # A person may be using Project. Then this script does nothing at all.
+    if ($running) { throw 'Project is already running. Close Project, then run this script again.' }
     try {
         if ($running) {
             try { $script:app = [Runtime.InteropServices.Marshal]::GetActiveObject('MSProject.Application') }
@@ -1358,7 +1361,7 @@ function Invoke-TrialRun($OutputDir, $Number) {
                 catch { $script:bad = $true; Write-TrialFailure 'restore-alerts' $_ }
             }
             if ($script:started) {
-                try { $script:app.Quit(0) | Out-Null }
+                try { if ($script:app.Projects.Count -eq 0) { $script:app.Quit(0) | Out-Null } }
                 catch { $script:bad = $true; Write-TrialFailure 'quit' $_ }
             }
         }

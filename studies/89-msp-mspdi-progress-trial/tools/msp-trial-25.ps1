@@ -41,6 +41,8 @@ if (@(Get-ChildItem -LiteralPath $OutputDir -Force).Count -gt 0) {
 $log = Join-Path $OutputDir 'run.txt'
 $tablePath = Join-Path $OutputDir 'parents.tsv'
 $running = @(Get-Process -Name WINPROJ -ErrorAction SilentlyContinue).Count -gt 0
+# A person may be using Project. Then this script does nothing at all.
+if ($running) { throw 'Project is already running. Close Project, then run this script again.' }
 $app = $null
 $alerts = $null
 $haveAlerts = $false
@@ -1092,6 +1094,7 @@ function Invoke-ProjectFile($sent, $saved, $probe) {
         $probe.Phase = 'OPEN'
 
         try {
+            if ($app.Projects.Count -ne 0) { throw 'Another project is open in Project. The trial stops.' }
             $ok = Invoke-Named 'FileOpenEx' @(
                 [IO.Path]::GetFullPath($sent), '0', 'MSProject.XML'
             ) @('Name','Merge','FormatID')
