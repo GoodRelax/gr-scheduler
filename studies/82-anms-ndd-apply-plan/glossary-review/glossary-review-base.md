@@ -8,28 +8,30 @@
 
 | 区分 | 語の数 |
 | --- | ---: |
-| 画面に出る語 | 0 |
+| 画面に出る語 | 1 |
 | MCP の説明だけに出る語 | 0 |
-| 外との約束の群にあり、凍結した契約で突き合わなかった語 | 1 |
+| 外との約束の群にあり、凍結した契約で突き合わなかった語 | 2 |
 | 仕様とコードの中だけの語 | 452 |
 | 確かめ済み（拠り所あり） | 1289 |
-| 計 | 1742 |
+| 計 | 1744 |
 
-## 画面に出る語（0 語）
+## 画面に出る語（1 語）
 
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
+| 1 | `taskAiUsageNoteField` | AI Usage Note | AI Usage Note | Task | プロパティパネルの欄 | The Properties Panel field for editing the AI Usage Note of a task or milestone. |
 
 ## MCP の説明だけに出る語（0 語）
 
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
 
-## 外との約束の群にあり、凍結した契約で突き合わなかった語（1 語）
+## 外との約束の群にあり、凍結した契約で突き合わなかった語（2 語）
 
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
-| 1 | `openAsQuestion` | openAsQuestion | openAsQuestion | pendingQuestion | 受け渡す値の型 | The question that the Open As Dialog puts to the person: how to open the document that the AI handed over, by replace, merge or overlay as the baseline. |
+| 1 | `aiUsageNote` | aiUsageNote | aiUsageNote |  | タスクと依存 | Free text in `Task.grs` for estimated and actual AI usage and charges. Omit the key when empty. |
+| 2 | `openAsQuestion` | openAsQuestion | openAsQuestion | pendingQuestion | 受け渡す値の型 | The question that the Open As Dialog puts to the person: how to open the document that the AI handed over, by replace, merge or overlay as the baseline. |
 
 ## 仕様とコードの中だけの語（452 語）
 

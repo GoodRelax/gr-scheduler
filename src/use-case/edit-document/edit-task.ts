@@ -79,20 +79,22 @@ export interface PastePlacement {
 export interface EditTaskSet {
   readonly name?: NonNullable<Task['name']>
   readonly notes?: NonNullable<Task['notes']>
+  readonly grs?: {
+    readonly aiUsageNote?: NonNullable<NonNullable<Task['grs']>['aiUsageNote']>
+    readonly startSlopeElapsedMinutes?: NonNullable<NonNullable<Task['grs']>['startSlopeElapsedMinutes']>
+    readonly finishSlopeElapsedMinutes?: NonNullable<NonNullable<Task['grs']>['finishSlopeElapsedMinutes']>
+  }
   readonly start?: NonNullable<Task['start']>
   readonly finish?: NonNullable<Task['finish']>
   readonly deadline?: NonNullable<Task['deadline']>
   readonly parentTaskUid?: NonNullable<Task['parentTaskUid']>
   readonly hyperlinkAddress?: NonNullable<Task['hyperlinkAddress']>
   readonly hyperlink?: NonNullable<Task['hyperlink']>
-  readonly grs?: {
-    readonly startSlopeElapsedMinutes?: NonNullable<NonNullable<Task['grs']>['startSlopeElapsedMinutes']>
-    readonly finishSlopeElapsedMinutes?: NonNullable<NonNullable<Task['grs']>['finishSlopeElapsedMinutes']>
-  }
 }
 export type EditTaskClear =
   | '/name'
   | '/notes'
+  | '/grs/aiUsageNote'
   | '/deadline'
   | '/parentTaskUid'
   | '/hyperlinkAddress'
@@ -102,6 +104,7 @@ export type EditTaskClear =
 const EDIT_TASK_CLEARS: readonly EditTaskClear[] = [
   '/name',
   '/notes',
+  '/grs/aiUsageNote',
   '/deadline',
   '/parentTaskUid',
   '/hyperlinkAddress',
