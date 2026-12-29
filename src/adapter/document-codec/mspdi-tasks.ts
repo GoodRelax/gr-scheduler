@@ -8,6 +8,7 @@ import {
   actualInstantsOf,
   actualMinutesOf,
   blankTaskStyle,
+  DaySpanTooWide,
   instantAfterWorkingMinutes,
   instantOf,
   instantOnSide,
@@ -22,7 +23,10 @@ import {
   tasksInTreeOrder,
   textOfInstant,
   workingCalendarOf,
+  workingTimeCounterOf,
+  type WorkingTimeCounter,
 } from '../../entity/document-model/schedule/schedule'
+import { recountedPercentComplete } from '../../use-case/edit-document/edit-document'
 import {
   GRS_NOTE_KEYS,
   mspdiElementOf,
@@ -67,20 +71,26 @@ import {
   TASK_REBUILT,
   TASKS_ELEMENT,
   textColumn,
+  wholeNumberOf,
   writtenColumns,
   type WrittenElements,
 } from './mspdi-codec'
 
 // Section: tasks
 
+type MspdiImport = NonNullable<Task['grs']['mspdiImport']>
+type ProgressInMspdiFile = MspdiImport['progressInMspdiFile']
+
 interface TasksReading extends RowsReading<Task> {
   readonly outlineBase: number
   readonly taskGroups: NonNullable<ScheduleData['taskGroups']>
+  readonly fileProgressByTaskUid: ReadonlyMap<number, ProgressInMspdiFile>
 }
 
 interface TaskDraft {
   readonly row: Omit<Task, 'grs'> & { readonly grs: Omit<Task['grs'], 'taskGroupId'> }
   readonly uid: number
+  readonly progressInMspdiFile: ProgressInMspdiFile
 }
 
 interface PlacingDraft {
@@ -92,7 +102,9 @@ interface PlacingDraft {
 /** @purity pure */
 export function tasksFromRoot(root: XmlElement): TasksReading {
   const collection = childOf(root, TASKS_ELEMENT)
-  if (collection === null) return { rows: [], carried: [], notices: [], outlineBase: 1, taskGroups: [] }
+  if (collection === null) {
+    return { rows: [], carried: [], notices: [], outlineBase: 1, taskGroups: [], fileProgressByTaskUid: new Map() }
+  }
   const outlineBase = outlineBaseOf(collection)
   const ofFile: TaskColumnsOfFile = { slopeColumns: slopeColumnsByFieldId(root), summaryTarget: summaryTargetOf(root) }
   const drafts = rowsFromRoot<PlacingDraft>(root, TASKS_ELEMENT, PATHS.task, /** @purity pure */ (element, path) => {
@@ -108,7 +120,8 @@ export function tasksFromRoot(root: XmlElement): TasksReading {
     ...draft,
     grs: { ...draft.grs, taskGroupId: groups.taskGroupIdOfTask.get(draft.uid) ?? '' },
   }))
-  return { rows, carried: drafts.carried, notices: drafts.notices, outlineBase, taskGroups: groups.taskGroups }
+  const fileProgressByTaskUid = new Map(drafts.rows.map(({ draft }) => [draft.uid, draft.progressInMspdiFile] as const))
+  return { rows, carried: drafts.carried, notices: drafts.notices, outlineBase, taskGroups: groups.taskGroups, fileProgressByTaskUid }
 }
 
 /** @purity pure */
@@ -156,6 +169,21 @@ interface TaskColumnsOfFile {
   readonly summaryTarget: SummaryTarget
 }
 
+const MSPDI_PROGRESS_ELEMENTS = Object.freeze([
+  'ActualStart', 'ActualFinish', 'Stop', 'Resume', 'ResumeValid', 'PercentComplete', 'ActualDuration',
+] as const satisfies readonly (keyof ProgressInMspdiFile)[])
+
+// Spec: T-762
+/** @purity pure */
+function progressInMspdiFileOf(element: XmlElement): ProgressInMspdiFile {
+  const progress: Partial<Record<keyof ProgressInMspdiFile, string>> = {}
+  for (const name of MSPDI_PROGRESS_ELEMENTS) {
+    const child = childOf(element, name)
+    if (child !== null) progress[name] = child.text
+  }
+  return progress
+}
+
 // Spec: IMPS-418, IMPS-419, IMPS-478, IMPS-479, EX-5, AT-24, AT-28, AT-29
 // Why: only an empty row (EX-5) is carried whole; a named row without a start or finish stays for FR-023 to refuse (RS-81).
 /** @purity pure */
@@ -169,10 +197,12 @@ function taskDraftOf(element: XmlElement, path: string, ofFile: TaskColumnsOfFil
   const withLinks = links.carried.length === 0 ? read : { ...read, PredecessorLink: links.carried }
   const slope = slopeOfPassthrough(withLinks, ofFile.slopeColumns)
   const { passthrough, ...slopes } = slope
+  const { percentComplete: _filePercentComplete, ...taskColumns } = columns.values
   return {
     uid,
+    progressInMspdiFile: progressInMspdiFileOf(element),
     row: {
-      ...(columns.values as Pick<Task, 'uid' | 'start' | 'finish'>),
+      ...(taskColumns as Pick<Task, 'uid' | 'start' | 'finish'>),
       ...(links.predecessorLinks.length === 0 ? {} : { predecessorLinks: links.predecessorLinks }),
       // Why: no MSPDI element holds a look, so every Task holds the blank style (IV-23).
       grs: {
@@ -223,44 +253,105 @@ interface StopCounting {
   readonly notices: readonly MspdiNotice[]
 }
 
-// Spec: FR-011, AT-141
+const COMPLETE_PERCENT = 100
+
+// Spec: MR-7, IMPS-421, IMPS-460, IMPS-461
 /** @purity pure */
-function stopCountedFrom(task: Task, within: WorkingCalendar): StopCounting {
+function stopCountedFrom(
+  task: Task,
+  fileProgress: ProgressInMspdiFile,
+  filePercentComplete: number | null,
+  within: WorkingCalendar,
+  count: WorkingTimeCounter,
+): StopCounting {
+  if (fileProgress.Stop !== undefined || task.actualFinish !== undefined) return { stop: undefined, notices: [] }
   const start = instantOnSide(within, task.actualStart, startSideOf(task))
-  if (task.actualFinish !== undefined || start === null) return { stop: undefined, notices: [] }
+  if (start === null) return { stop: undefined, notices: [] }
   const at = `/Project/Tasks/Task[uid=${task.uid}]`
-  const carried = task.grs.passthrough?.['ActualDuration']
-  const actual = minutesOfActualDuration(typeof carried === 'string' ? carried : null, at)
-  if (actual.minutes === null) return { stop: undefined, notices: actual.notices }
+  const actual = minutesOfActualDuration(fileProgress.ActualDuration ?? null, at)
   try {
-    return { stop: textOfInstant(instantAfterWorkingMinutes(within, start, actual.minutes)), notices: actual.notices }
+    let minutes = actual.minutes
+    if (fileProgress.ActualDuration === undefined && filePercentComplete !== null && filePercentComplete >= 1) {
+      const plannedMinutes = count.plannedLengthMinutes(task)
+      if (plannedMinutes !== null && plannedMinutes >= 0) {
+        minutes = Math.round((plannedMinutes * filePercentComplete) / COMPLETE_PERCENT)
+      }
+    }
+    if (minutes === null) return { stop: undefined, notices: actual.notices }
+    return { stop: textOfInstant(instantAfterWorkingMinutes(within, start, minutes)), notices: actual.notices }
   } catch (why) {
     const told = notice(`${at}/Stop`, `could not be counted: ${why instanceof Error ? why.message : String(why)}`)
     return { stop: undefined, notices: [...actual.notices, told] }
   }
 }
 
-// Spec: IMPS-420, IMPS-423
+// Spec: T-763, FR-011
 /** @purity pure */
-export function withStopsFromActualDurations(scheduleData: ScheduleData): ScheduleDataReading {
-  if (scheduleData.tasks === undefined) return { scheduleData, notices: [] }
-  const { workingCalendar, taskWithDatesAsRead } = scheduleDatesForCounting(scheduleData)
-  const notices: MspdiNotice[] = []
-  const tasks = scheduleData.tasks.map(/** @purity non-pure */ (task) => {
-    if (task.stop !== undefined) return task
-    const counted = stopCountedFrom(taskWithDatesAsRead(task), workingCalendar)
-    notices.push(...counted.notices)
-    return counted.stop === undefined ? task : withStopCountedFrom({ ...task, stop: counted.stop })
-  })
-  return { scheduleData: { ...scheduleData, tasks }, notices }
+function progressAtImportOf(task: Task, count: WorkingTimeCounter): MspdiImport['grsProgressAtImport'] {
+  const { start, finish, milestone, actualStart, actualFinish, stop, resume, resumeValid, percentComplete } = task
+  let actualWorkingMinutes: number | null = null
+  try {
+    actualWorkingMinutes = count.actualLengthMinutes(task)
+  } catch (error) {
+    if (!(error instanceof DaySpanTooWide)) throw error
+  }
+  return {
+    start,
+    finish,
+    ...(milestone === undefined ? {} : { milestone }),
+    ...(actualStart === undefined ? {} : { actualStart }),
+    ...(actualFinish === undefined ? {} : { actualFinish }),
+    ...(stop === undefined ? {} : { stop }),
+    ...(resume === undefined ? {} : { resume }),
+    ...(resumeValid === undefined ? {} : { resumeValid }),
+    percentComplete: percentComplete ?? 0,
+    ...(actualWorkingMinutes === null ? {} : { actualWorkingMinutes }),
+  }
 }
 
-// Spec: IMPS-423, GK-2
-// Why: the stop stays unwritten only while the ActualDuration it was counted from is still carried unchanged.
+// Spec: MR-5, MR-6, MR-8, FR-012
 /** @purity pure */
-function withStopCountedFrom(task: Task): Task {
-  const passthrough = { ...task.grs.passthrough, [GRS_NOTE_KEYS.stopCountedFrom]: task.grs.passthrough?.['ActualDuration'] ?? '' }
-  return { ...task, grs: { ...task.grs, passthrough } }
+export function withStopsFromActualDurations(
+  scheduleData: ScheduleData,
+  fileProgressByTaskUid: ReadonlyMap<number, ProgressInMspdiFile>,
+): ScheduleDataReading {
+  const filledActualDateTaskUids: number[] = []
+  const missingActualFinishTaskUids: number[] = []
+  const mspdiProgressNotices = { filledActualDateTaskUids, missingActualFinishTaskUids }
+  if (scheduleData.tasks === undefined) return { scheduleData, notices: [], mspdiProgressNotices }
+
+  const datesForCounting = scheduleDatesForCounting(scheduleData)
+  const { workingCalendar, taskWithDatesAsRead } = datesForCounting
+  const count = workingTimeCounterOf(workingCalendar)
+  const notices: MspdiNotice[] = []
+  const tasks: Task[] = []
+  for (const task of scheduleData.tasks) {
+    const fileProgress = fileProgressByTaskUid.get(task.uid)
+    if (fileProgress === undefined) {
+      tasks.push(task)
+      continue
+    }
+    const filePercentComplete = wholeNumberOf(fileProgress.PercentComplete)
+    const startToFill = fileProgress.ActualStart === undefined && filePercentComplete !== null && filePercentComplete >= 1
+      ? taskWithDatesAsRead(task).start
+      : undefined
+    const withStart = startToFill === undefined ? task : { ...task, actualStart: startToFill }
+    const counted = stopCountedFrom(taskWithDatesAsRead(withStart), fileProgress, filePercentComplete, workingCalendar, count)
+    notices.push(...counted.notices)
+    if (startToFill !== undefined || counted.stop !== undefined) filledActualDateTaskUids.push(task.uid)
+    if (filePercentComplete === COMPLETE_PERCENT && fileProgress.ActualFinish === undefined) missingActualFinishTaskUids.push(task.uid)
+    const withDates = counted.stop === undefined ? withStart : { ...withStart, stop: counted.stop }
+    tasks.push({ ...withDates, percentComplete: 0 })
+  }
+
+  const { schedule } = recountedPercentComplete({ ...scheduleData, tasks }, datesForCounting)
+  const recordedTasks = (schedule.tasks ?? []).map(/** @purity pure */ (task) => {
+    const progressInMspdiFile = fileProgressByTaskUid.get(task.uid)
+    if (progressInMspdiFile === undefined) return task
+    const grsProgressAtImport = progressAtImportOf(taskWithDatesAsRead(task), count)
+    return { ...task, grs: { ...task.grs, mspdiImport: { progressInMspdiFile, grsProgressAtImport } } }
+  })
+  return { scheduleData: { ...schedule, tasks: recordedTasks }, notices, mspdiProgressNotices }
 }
 
 interface ActualDurationReading {

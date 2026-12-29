@@ -1297,6 +1297,46 @@
       "passthrough": {
        "description": "The MSPDI values of the task that GRS does not use, keyed by element name as in Passthrough; GRS keeps the values to write the values back to MSPDI. A key that starts with # is a note that GRS keeps for itself, not an MSPDI element. No XML element name can contain #, so the key never collides with an MSPDI element. GRS never writes a key that starts with # to MSPDI. Do not add, rename, change or delete a key that starts with # or the value of the key.",
        "$ref": "#/$defs/Passthrough"
+      },
+      "mspdiImport": {
+       "description": "Progress records kept by GRS for a task imported from MSPDI. Preserve both records as stored.",
+       "type": "object",
+       "properties": {
+        "progressInMspdiFile": {
+         "description": "Original MSPDI element text. A key is present only when its element was present in the file.",
+         "type": "object",
+         "properties": {
+          "ActualStart": { "type": "string" },
+          "ActualFinish": { "type": "string" },
+          "Stop": { "type": "string" },
+          "Resume": { "type": "string" },
+          "ResumeValid": { "type": "string" },
+          "PercentComplete": { "type": "string" },
+          "ActualDuration": { "type": "string" }
+         },
+         "additionalProperties": false
+        },
+        "grsProgressAtImport": {
+         "description": "GRS values captured after date filling and progress calculation. Actual working minutes are absent when either end of the actual span is missing.",
+         "type": "object",
+         "properties": {
+          "start": { "$ref": "#/$defs/DateTime" },
+          "finish": { "$ref": "#/$defs/DateTime" },
+          "milestone": { "type": "boolean" },
+          "actualStart": { "$ref": "#/$defs/DateTime" },
+          "actualFinish": { "$ref": "#/$defs/DateTime" },
+          "stop": { "$ref": "#/$defs/DateTime" },
+          "resume": { "$ref": "#/$defs/DateTime" },
+          "resumeValid": { "type": "boolean" },
+          "percentComplete": { "type": "integer", "minimum": 0 },
+          "actualWorkingMinutes": { "type": "integer" }
+         },
+         "required": ["start", "finish", "percentComplete"],
+         "additionalProperties": false
+        }
+       },
+       "required": ["progressInMspdiFile", "grsProgressAtImport"],
+       "additionalProperties": false
       }
      },
      "required": [

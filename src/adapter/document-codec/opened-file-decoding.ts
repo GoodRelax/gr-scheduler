@@ -9,7 +9,7 @@ import { withLostLeaderLinesRemoved } from '../../use-case/edit-document/edit-do
 import type { ExchangeFormat } from './document-codec'
 import { documentFromEmbeddedHtml } from './embedded-html-codec'
 import { documentFromJson, type JsonRefusalReason } from './json-codec'
-import { documentFromMspdi } from './mspdi-codec'
+import { documentFromMspdi, type MspdiProgressNoticeTasks } from './mspdi-codec'
 import type { UnusableMspdiValue } from './mspdi-xml'
 
 const NOT_OPENABLE_HTML_REASON: 'RS-67' = 'RS-67'
@@ -25,6 +25,7 @@ export interface DecodedIntake {
   readonly duplicateLeaves: number
   readonly droppedHyperlinks: number
   readonly shortenedSlopeTasks: number
+  readonly mspdiProgressNotices?: MspdiProgressNoticeTasks
   readonly removedLeaderLines: number
   readonly unlistedNoticeCount: number
   readonly isNewerFormat: boolean
@@ -97,6 +98,7 @@ export function decodedDocument(
     document: { ...read.document, scheduleData: dropped.scheduleData },
     droppedHyperlinks: dropped.droppedHyperlinks,
     shortenedSlopeTasks: read.shortenedSlopeTasks,
+    mspdiProgressNotices: read.mspdiProgressNotices,
     removedLeaderLines: 0,
     clampedCount: 0,
     recountedCount: 0,

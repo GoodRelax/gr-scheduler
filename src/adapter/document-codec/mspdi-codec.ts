@@ -49,12 +49,18 @@ export interface MspdiNotice {
   readonly what: string
 }
 
+export interface MspdiProgressNoticeTasks {
+  readonly filledActualDateTaskUids: readonly number[]
+  readonly missingActualFinishTaskUids: readonly number[]
+}
+
 export type MspdiDecoding =
   | {
       readonly ok: true
       readonly document: Document
       readonly notices: readonly MspdiNotice[]
       readonly duplicateLeaves: number
+      readonly mspdiProgressNotices: MspdiProgressNoticeTasks
       // Spec: RS-116
       readonly shortenedSlopeTasks: number
       // Spec: RS-114
@@ -367,6 +373,7 @@ export function documentFromMspdi(text: string, current: Document): MspdiDecodin
     ok: true,
     notices: read.notices,
     duplicateLeaves: duplicateLeafCount(root),
+    mspdiProgressNotices: read.mspdiProgressNotices,
     shortenedSlopeTasks,
     exceptionDaysWithUnreadTimes: exceptionDaysWithUnreadTimes(withExceptionDatesAsRead(scheduleData)),
     document: mspdiDocumentOf(current, scheduleData),
@@ -435,6 +442,7 @@ function withListKeys(
 export interface ScheduleDataReading {
   readonly scheduleData: ScheduleData
   readonly notices: readonly MspdiNotice[]
+  readonly mspdiProgressNotices: MspdiProgressNoticeTasks
 }
 
 // Spec: FR-021, MR-4, DF-3, AT-20, AT-139, AT-143
@@ -466,14 +474,15 @@ function scheduleDataFromRoot(
     ...lists,
     ...(tasks.taskGroups.length === 0 ? {} : { taskGroups: tasks.taskGroups }),
   } as ScheduleData
-  const withStops = withStopsFromActualDurations(read)
+  const withProgress = withStopsFromActualDurations(read, tasks.fileProgressByTaskUid)
   return {
     scheduleData: {
-      ...withStops.scheduleData,
-      sourceFormat: mspdiVersionOf(withStops.scheduleData),
-      highestIssuedUid: highestUidRead(withStops.scheduleData, 0),
+      ...withProgress.scheduleData,
+      sourceFormat: mspdiVersionOf(withProgress.scheduleData),
+      highestIssuedUid: highestUidRead(withProgress.scheduleData, 0),
     },
-    notices: [...calendars.notices, ...tasks.notices, ...resources.notices, ...assignments.notices, ...withStops.notices],
+    notices: [...calendars.notices, ...tasks.notices, ...resources.notices, ...assignments.notices, ...withProgress.notices],
+    mspdiProgressNotices: withProgress.mspdiProgressNotices,
   }
 }
 

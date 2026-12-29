@@ -303,12 +303,34 @@ export function answerOpenChoice(hands: DocumentFileFlowHands, openChoice: OpenC
 }
 
 // Why: RS-114 lists the exception days of a replace only, so they ride with the reading of the file.
-type ApplyingReading = OpenedReading & Partial<Pick<ReportedLines, 'exceptionDaysWithUnreadTimes'>>
+type ApplyingReading = OpenedReading
+  & Partial<Pick<ReportedLines, 'exceptionDaysWithUnreadTimes'>>
+  & Pick<DecodedIntake, 'mspdiProgressNotices'>
 
 /** @purity pure */
 function applyingReadingOf(decoded: DecodedIntake): ApplyingReading {
-  const { isNewerFormat, removedLeaderLines, exceptionDaysWithUnreadTimes } = decoded
-  return { isNewerFormat, removedLeaderLines, exceptionDaysWithUnreadTimes }
+  const { isNewerFormat, removedLeaderLines, exceptionDaysWithUnreadTimes, mspdiProgressNotices } = decoded
+  return {
+    isNewerFormat,
+    removedLeaderLines,
+    exceptionDaysWithUnreadTimes,
+    ...(mspdiProgressNotices === undefined ? {} : { mspdiProgressNotices }),
+  }
+}
+
+// Spec: MR-8, U-62
+/** @purity non-pure */
+function tellImportedMspdiProgress(
+  hands: Pick<DocumentFileFlowHands, 'raiseNotification'>,
+  accepted: Document,
+  notices: ApplyingReading['mspdiProgressNotices'],
+): void {
+  if (notices === undefined) return
+  const acceptedTaskUids = new Set((accepted.scheduleData.tasks ?? []).map((task) => task.uid))
+  const filledCount = notices.filledActualDateTaskUids.filter((uid) => acceptedTaskUids.has(uid)).length
+  const missingFinishCount = notices.missingActualFinishTaskUids.filter((uid) => acceptedTaskUids.has(uid)).length
+  if (filledCount > 0) hands.raiseNotification('RS-118', filledCount)
+  if (missingFinishCount > 0) hands.raiseNotification('RS-119', missingFinishCount)
 }
 
 // Spec: FR-076, T-220, NT-3, NT-1, IMPS-1134, IMPS-1135
@@ -354,11 +376,14 @@ function applyImportedDocument(
   reading: ReadingTally,
   request: ImportRequest,
   droppedTaskNames: readonly (string | null)[],
-  newer: OpenedReading,
+  newer: ApplyingReading,
 ): void {
   const outcome = importDocument(request)
   const report = outcome.ok ? outcome.report : null
-  if (report !== null) tellImportReport(reading, report)
+  if (report !== null) {
+    tellImportReport(reading, report)
+    tellImportedMspdiProgress(reading.hands, request.incoming, newer.mspdiProgressNotices)
+  }
   const missingTaskNames = missingTaskNamesOf(request.current, report)
   const lines = { droppedTaskNames, missingTaskNames, exceptionDaysWithUnreadTimes: [], reportedCounts: reading.counted() }
   applyOpenedDocument(reading, lines, request.choice, newer)
@@ -479,8 +504,11 @@ export async function openDocumentIntoHold(
   if (choice === 'replace') {
     const converted = convertedForApplying(telling, incoming, { current, choice, format: readIn.format })
     const replaced = hands.replaceHeldDocument({ row: 'RD-4', importing: { ...importing, incoming: documentAsOpened(converted), choice } })
-    if (replaced) applyReplacedDocument(reading, flow, store, droppedNames, newer, readIn, converted)
-    if (replaced) tellOpenedCalendar(hands, converted)
+    if (replaced) {
+      tellImportedMspdiProgress(hands, converted, newer.mspdiProgressNotices)
+      applyReplacedDocument(reading, flow, store, droppedNames, newer, readIn, converted)
+      tellOpenedCalendar(hands, converted)
+    }
     return replaced
   }
   // Spec: MG-4, MG-12
@@ -509,7 +537,7 @@ function applyMergedDocument(
     readonly request: ImportRequest & { readonly choice: 'merge' | 'baseline' }
     readonly byteLength: number
     readonly droppedNames: readonly (string | null)[]
-    readonly newer: OpenedReading
+    readonly newer: ApplyingReading
   },
 ): boolean {
   const { request: asked, byteLength } = applying
@@ -949,6 +977,7 @@ function replacedByReading(road: ReopenRoad, store: FileStore, read: ReadForReop
   }
   if (!hands.replaceHeldDocument({ row: 'RD-4', importing })) return reopenRefused('importNotApplied', REOPEN_BROKE_MESSAGE)
   waiting.release()
+  tellImportedMspdiProgress(tally.hands, converted, read.intake.mspdiProgressNotices)
   applyReplacedDocument({ ...tally, hands: { ...tally.hands, raiseNotification: hands.raiseNotification } }, flow, store, [], applyingReadingOf(read.intake), read.readIn, converted)
   tellOpenedCalendar(hands, converted)
   keepViewValues(hands, changedViews)

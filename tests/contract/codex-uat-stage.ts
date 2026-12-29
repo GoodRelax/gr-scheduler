@@ -242,5 +242,5 @@ export async function openedStage(destinationName: string, beforeClose?: () => P
   const api = installAgentApi({
     ...loop.agentApiSeams(), writerName: 'repro', schemaVersion: empty.grsJsonVersion,
   })
-  return { api, loop, written, original, destination, savePicker, key, replace, flush, last, opens }
+  return { api, loop, written, original, destination, savePicker, key, press, replace, flush, last, opens }
 }

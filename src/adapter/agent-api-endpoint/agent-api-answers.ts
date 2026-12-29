@@ -71,7 +71,7 @@ export function writtenVersionsOf(wiring: Pick<AgentApiWiring, 'schemaVersion' |
 const NO_DROPPED_KEYS: ReadonlySet<string> = new Set()
 
 const PASSTHROUGH_KEYS: ReadonlySet<string> = new Set([
-  'passthrough', 'passthroughCalendars', 'passthroughTasks', 'passthroughResources', 'passthroughAssignments',
+  'passthrough', 'passthroughCalendars', 'passthroughTasks', 'passthroughResources', 'passthroughAssignments', 'mspdiImport',
 ])
 
 // Why: AT-172 is optional; a document no one wrote yet reads as the template's (ET-23).

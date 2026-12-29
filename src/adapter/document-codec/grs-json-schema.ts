@@ -359,6 +359,43 @@ const SCHEMA_DEFS: Readonly<Record<string, SchemaNode>> = {
           passthrough: {
             ref: 'Passthrough',
           },
+          mspdiImport: {
+            type: ['object'],
+            required: ['progressInMspdiFile', 'grsProgressAtImport'],
+            closed: true,
+            properties: {
+              progressInMspdiFile: {
+                type: ['object'],
+                closed: true,
+                properties: {
+                  ActualStart: { type: ['string'] },
+                  ActualFinish: { type: ['string'] },
+                  Stop: { type: ['string'] },
+                  Resume: { type: ['string'] },
+                  ResumeValid: { type: ['string'] },
+                  PercentComplete: { type: ['string'] },
+                  ActualDuration: { type: ['string'] },
+                },
+              },
+              grsProgressAtImport: {
+                type: ['object'],
+                required: ['start', 'finish', 'percentComplete'],
+                closed: true,
+                properties: {
+                  start: { ref: 'DateTime' },
+                  finish: { ref: 'DateTime' },
+                  milestone: { type: ['boolean'] },
+                  actualStart: { ref: 'DateTime' },
+                  actualFinish: { ref: 'DateTime' },
+                  stop: { ref: 'DateTime' },
+                  resume: { ref: 'DateTime' },
+                  resumeValid: { type: ['boolean'] },
+                  percentComplete: { type: ['integer'], minimum: 0 },
+                  actualWorkingMinutes: { type: ['integer'] },
+                },
+              },
+            },
+          },
         },
       },
       predecessorLinks: {

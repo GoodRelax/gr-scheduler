@@ -246,6 +246,19 @@ export interface Task {
     readonly importOrigin?: ImportOrigin
     /** AT-43 */
     readonly passthrough?: Passthrough
+    readonly mspdiImport?: {
+      readonly progressInMspdiFile: Readonly<Partial<Record<
+        'ActualStart' | 'ActualFinish' | 'Stop' | 'Resume' | 'ResumeValid' | 'PercentComplete' | 'ActualDuration',
+        string
+      >>>
+      readonly grsProgressAtImport: Readonly<Pick<
+        Task,
+        'start' | 'finish' | 'milestone' | 'actualStart' | 'actualFinish' | 'stop' | 'resume' | 'resumeValid'
+      >> & {
+        readonly percentComplete: number
+        readonly actualWorkingMinutes?: number
+      }
+    }
   }
   /** AT-42 */
   readonly predecessorLinks?: readonly PredecessorLink[]

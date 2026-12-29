@@ -4,6 +4,7 @@
 // @purity    pure
 // @publishes table T-064 row PI-64
 
+import grsDocumentSchema from '../../../docs/spec/_source/grs-document.schema.json'
 import imageToJsonPrompt from './image-to-grs-json-prompt.json'
 
 const JSON_FENCE_OPEN = '```json\n'
@@ -21,7 +22,7 @@ export function imageToJsonPromptText(language: 'ja' | 'en', grsJsonVersion: str
 // Spec: FR-068, IO-10, IMPS-1080
 /** @purity pure */
 export function imageToJsonSchemaFile(): { readonly fileName: string; readonly text: string } {
-  return { fileName: imageToJsonPrompt.schemaFileName, text: imageToJsonPrompt.schema + '\n' }
+  return { fileName: imageToJsonPrompt.schemaFileName, text: JSON.stringify(grsDocumentSchema) + '\n' }
 }
 
 // Spec: FR-392, IMPS-2185, IMPS-2188, IMPS-2189, IMPS-2192
