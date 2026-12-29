@@ -173,8 +173,9 @@ MSPDI にエクスポートするとき（β 版） / Export to MSPDI (Beta)
 | 1 | 実績開始日があるタスクの予定開始日は、実績開始日に変更して出力します。 | For a task with an Actual Start, the Planned Start is exported as the Actual Start date. |
 | 2 | 実績終了日があるタスクの予定終了日は、実績終了日に変更して出力します。 | For a task with an Actual Finish, the Planned Finish is exported as the Actual Finish date. |
 | 3 | 予定終了日まで作業しても終わっていないタスクの予定終了日は、実績最終日の次の稼働日に変更して出力します。 | For an unfinished task worked up to or past the Planned Finish, the Planned Finish is exported as the next working day after the Actual Stop. |
-| 4 | 作業時間と費用は、出力できません。 | Work (Work Time) and costs are not exported. |
+| 4 | 作業時間は、期間から計算した値を出力します。担当が実際に働いた時間ではありません。費用は、出力できません。 | Work (Work Time) is calculated from the task duration. The exported value is not the time that the assignees actually worked. Costs are not exported. |
 | 5 | 担当は、今の担当だけを出力します。いつ変えたかは出力できません。 | Only current assignees are exported. The dates of assignment changes are not included. |
+| 6 | 中断中のタスクは、進行中のタスクとして出力します。再開予定日は、出力できません。 | Suspended tasks are exported as tasks in progress. Planned Resume dates are not exported. |
 
 ### エクスポートする日付
 
@@ -217,12 +218,9 @@ MSPDI にエクスポートするとき（β 版） / Export to MSPDI (Beta)
 
 ### MSPDI との対応
 
-| GRS JSON | MSPDI |
-|:---|:---|
-| `actualStop` | `Stop` |
-| `isSuspended`: 無し（進行中） | `Resume` = `Stop` の次の稼働時間、`ResumeValid` = `0` |
-| `isSuspended`: `true`、`plannedResume`: あり | `Resume` = 再開予定日、`ResumeValid` = `1` |
-| `isSuspended`: `true`、`plannedResume`: 無し | `Resume` は書かない、`ResumeValid` = `0` |
+GRS は、`actualStop` を `Stop` に書く。GRS は、中断中のタスクも進行中のタスクと同じ形で書き、`Resume` と `ResumeValid` を書かない（理由は 15 章）。
+
+GRS は、MSPDI を読む時に、`Resume` から中断を読み取る。`Stop` のすぐ次の稼働時間に再開するタスクは、進行中として読む。
 
 ## 12. 予実期間比と完了率（β）
 
@@ -263,4 +261,40 @@ MSPDI にエクスポートするとき（β 版） / Export to MSPDI (Beta)
 
 ## 14. 設計の完了の条件
 
-持ち主は、β と β の後の両方の仕様を MSP の実物で網羅して試し、その後に設計の完了とすると決めた。試しは、まだ済んでいない。
+持ち主は、β と β の後の両方の仕様を MSP の実物で網羅して試し、その後に設計の完了とすると決めた。試しの 1 回目（試し 13〜19）は済んだ。15 章の場合の試しが残っている。
+
+## 15. 担当と中断を MSPDI にどう書くか（β）
+
+試し 13〜19 で、台本が GRS の代わりに MSPDI を作り、MSP がその MSPDI を開いて保存した。例は、予定 4/6〜4/17（80 時間）、担当 1 人、4/10 まで作業して 50% のタスクである。証拠は `full-trial-report.md`（PR 312）にある。
+
+### 担当と作業時間（問 5）
+
+| 案 | MSP がした事 | 選ばなかった理由 |
+|:---|:---|:---|
+| 1. GRS は担当を書き、作業時間を書かない（前の決め） | MSP は、期間を 80 時間から 0 時間に変えた | MSP が日程を変える |
+| **2. GRS は担当と、期間から計算した作業時間（1 人 100%）を書く** | MSP は、日付・担当・50% を変えなかった | **選んだ案** |
+| 3. GRS は担当も作業時間も書かない | MSP は、日付と 50% を変えなかった | MSP の利用者が担当を見られない |
+
+**失う物**: MSP の利用者が、計算した作業時間を、担当が実際に働いた時間と誤解する恐れがある。GRS は、制限事項の 4 で知らせる。
+
+### 中断と再開予定日（問 6）
+
+例のタスクで、担当は 4/10 に作業を止め、4/15 に再開する予定である。
+
+| 案 | MSP がした事 | 選ばなかった理由 |
+|:---|:---|:---|
+| 1. GRS は担当と再開予定日を書く（前の決め） | MSP は、実績最終日を 4/21 に、終了日を 4/24 に、完了率を 58% に変えた | MSP が日程を変える |
+| **2. GRS は、中断中のタスクを進行中と同じ形で書く** | MSP は、日付・担当・50% を変えなかった | **選んだ案** |
+| 3. GRS は再開予定日を書き、中断中のタスクだけ担当を書かない | MSP は、終了日を 4/21 に変えた | MSP の利用者が担当を見られない。PM が決めた予定終了日を MSP が変える |
+
+**失う物**: MSPDI を読む人は、中断と再開予定日を見られない。GRS JSON には残る。
+
+### 期間の書き方
+
+- GRS は、全部のタスクに `RemainingDuration` を書く。GRS が書かないと、MSP は 50% を 25% に変える。
+- GRS は、着手した直後のタスクに、実績の期間 0 と、残りの期間の全部を書く。
+- GRS は、完了したタスクに、残りの期間 0 を書く。
+
+### まだ試していない場合
+
+持ち主は、次の場合をそれぞれ試すように決めた: 担当が複数人、休日をまたぐ、休日に始まり平日に終わる、平日に始まり休日に終わる、深夜をまたぐ、深夜に終わる、深夜に始まる。MSP は、着手後のタスクが祝日をまたぐと、終了日を延ばす。原因は分かっていない。
