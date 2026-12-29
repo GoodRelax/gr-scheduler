@@ -738,8 +738,10 @@ ADR-003 — 実績は日付で持ち、長さは日付から求める
 **Context** —— 実績の長さだけを持つと、計算し直したときに、人が非稼働日に置いた実績バーの端がどの日だったか分からなくなる（`JDG-67`、`JDG-69`、`CR-376`）。
 
 **Decision** —— `GRS` は、実績開始日を `actualStart` に、着手してから完了するまでの実績最終日を `stop` に、実績終了日を `actualFinish` に持つ。  
-MSPDI の `Stop` は実績部分が終わる日を表す。`GRS` は `stop` を同じ意味で使う。  
-着手したタスクが完了したかどうかは、`actualFinish` の有無だけで見分ける。`actualStart` と `actualFinish` の両方に値があるときだけ完了とする。  
+MSPDI の `Stop` は実績部分が終わる日を表す。  
+`GRS` は `stop` を同じ意味で使う。  
+着手したタスクが完了したかどうかは、`actualFinish` の有無だけで見分ける。  
+`actualStart` と `actualFinish` の両方に値があるときだけ完了とする。  
 着手済みで完了していないタスクでは、`resume`（再開予定日）と `resumeValid`（再開日確定）の組だけで中断を見分ける。  
 `stop` は実績最終日を、`percentComplete` は完了率を表す。
 

@@ -377,7 +377,7 @@ describe('RS-52 (NT-3): opening a GRS JSON that disagrees with its dates tells t
     const text = JSON.stringify(documentObject([RUNNING_WITHOUT_PERCENT_COMPLETE, unstartedWithoutPercentComplete]))
     const { loop, notifications, reportLines } = await openedByReplacing(text, 'incoming.json')
     expect(taskOf(loop.document(), 5).percentComplete).toBe(60)
-    expect(taskOf(loop.document(), 6).percentComplete).toBe(0)
+    expect(taskOf(loop.document(), 6).percentComplete ?? 0).toBe(0)
     expect(notifications().find((one) => one.text === reasonTextOf('RS-52'))).toBeUndefined()
     expect(reportLines().find((one) => one.reason === 'RS-52')).toBeUndefined()
   })

@@ -77,7 +77,8 @@ export function recountedPercentComplete(
     // Why: a finish before its start counts below 0; FR-023 drops that Task (IV-10), so it is not told.
     if (percentComplete !== undefined && percentComplete < 0) return task
     if (datesForCounting?.fillsMissingPercentComplete && task.percentComplete === undefined) {
-      if (percentComplete === undefined) return task
+      // Why: an absent percentComplete reads as 0 (AT-39), so storing a 0 for it would change what a save writes.
+      if (percentComplete === undefined || percentComplete === 0) return task
       hasNewPercentCompleteValues = true
       return withPercentComplete(task, percentComplete)
     }
