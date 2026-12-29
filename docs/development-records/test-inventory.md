@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 635 | 8038 | 9 | 0 | 12 | 4 |
+| `contract` | TS-5 | VT-2 | 637 | 8053 | 9 | 0 | 12 | 4 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 224 | 1482 | 2 | 0 | 0 | 0 |
-| `unit` | TS-6 | - | 336 | 5511 | 0 | 1 | 2 | 3 |
+| `unit` | TS-6 | - | 336 | 5514 | 0 | 1 | 2 | 3 |
 | `use-case` | TS-1 | VT-1 | 23 | 35 | 0 | 0 | 0 | 0 |
-| **all** | | | 1224 | 15159 | 11 | 1 | 14 | 7 |
+| **all** | | | 1226 | 15177 | 11 | 1 | 14 | 7 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -37,7 +37,7 @@ Nodes with the prefixes `FR`, `NFR`, `UC`, `SWS`. A node named only in a test of
 
 | prefix | nodes | named by a test | named by none |
 | --- | --: | --: | --- |
-| FR | 166 | 155 | FR-040, FR-301, FR-321, FR-322, FR-324, FR-342, FR-344, FR-362, FR-363, FR-364, FR-381 |
+| FR | 167 | 156 | FR-040, FR-301, FR-321, FR-322, FR-324, FR-342, FR-344, FR-362, FR-363, FR-364, FR-381 |
 | NFR | 17 | 15 | NFR-008, NFR-012 |
 | UC | 24 | 24 | - |
 | SWS | 8 | 8 | - |
@@ -151,7 +151,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-631-wbs-parent-hits-and-hands.test.ts` | advanceScreenSession (pure), armedByEntry (pure), commandFromInput (pure), emptySelection (pure), grabSizesOf (pure), isParentPickingCtrlClick (pure), itemAtPointer (untagged), itemsInMarquee (pure), notificationReasonOfRefusals (pure), pressedRowOf (pure), selectionFromInput (pure), selectionOfAll (pure), statedOrDerivedParentsOf (pure) | - | FR-135, T-023a, T-023b, T-023c, T-023d, T-351 |
 | `tests/unit/cr-631-wbs-parent-palette-chooser-and-picture.test.ts` | advanceScreenSession (pure), choiceStepOf (pure), commandPaletteFromSession (pure), confirmationFromSession (pure), drawnSettingsOf (pure), emptySelection (pure), grabSizesOf (pure), isMixedParentPick (pure), itemAtPointer (untagged), parentTaskHoldOf (non-pure), parentTaskParts (pure), pointerImageOf (pure), pointerRowOf (pure), selectionOfAll (pure), selectionOfParentChoice (pure) | - | FR-135, T-076, T-109, T-234, T-269, T-280, T-351 |
 | `tests/unit/cr-644-the-lag-is-stored-in-tenths-of-a-minute-and-shown-in-working-days.test.ts` | diagnoseDelay (pure), documentFromJson (pure), editDependency (pure), workingCalendarOf (pure) | yes | FR-009, FR-054, T-075, T-209, T-213, T-314, T-375 |
-| `tests/unit/cr-645-a-grs-json-read-recounts-the-percent-complete.test.ts` | blankTaskStyle (pure), documentFromEmbeddedHtml (pure), documentFromJson (pure), documentFromMspdi (pure), frameLoop (non-pure), jsonFromDocument (pure), mspdiFromDocument (pure) | - | FR-011, FR-012, FR-021, FR-054, FR-100, T-024a, T-036, T-103, T-233, T-350 |
+| `tests/unit/cr-645-a-grs-json-read-recounts-the-percent-complete.test.ts` | blankTaskStyle (pure), documentFromEmbeddedHtml (pure), documentFromJson (pure), documentFromMspdi (pure), frameLoop (non-pure), jsonFromDocument (pure), mspdiFromDocument (pure) | - | FR-011, FR-012, FR-021, FR-054, FR-100, UC-018, T-024a, T-036, T-103, T-233, T-350 |
 | `tests/unit/cr-646-edits-write-side-times.test.ts` | dayOf (pure), editDocument (pure), textOfDay (pure) | yes | FR-013, FR-019, FR-054, FR-083, T-245, T-270, T-350 |
 | `tests/unit/cr-646-grs-json-shape.test.ts` | documentFromJson (pure), importDocument (pure), jsonFromDocument (pure), scheduleViolations (pure), validateImportedDocument (pure) | yes | FR-022, FR-073, T-224, T-297 |
 | `tests/unit/cr-646-mspdi-times-and-last-saved.test.ts` | blankTaskStyle (pure), dayOf (pure), documentFromMspdi (pure), editDocument (pure), mspdiFromDocument (pure), readLocalMoment (semi-pure-mutable) | - | FR-021, FR-101, T-059, T-220, T-228 |
@@ -623,7 +623,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-764-rw-19-the-row-uncovered-and-marked.contract.test.ts` | 23 | - | - | T-346, T-347 | DG-1, DG-3, DG-4, DT-1, DT-5, DT-6, DT-8, PI-18, RW-11, RW-19, SJ-0 | - | - | - | - |
 | `tests/contract/cr-765-t-107-the-printed-call-shapes.contract.test.ts` | 17 | - | - | T-107 | AG-12, AM-3, AM-11, AM-12, AM-13, AM-14, AM-15, AM-17, AM-19, AM-25, AM-28, AM-38, AV-21, AV-40 | - | - | - | - |
 | `tests/contract/cr-765-t-400-the-value-types.contract.test.ts` | 15 | - | - | T-064, T-107, T-220, T-233, T-400 | AG-2, AG-6, AM-25, AM-38, AM-39, AM-40, AV-1, AV-2, AV-3, AV-4, AV-5, AV-9, AV-11, AV-14, AV-15, AV-16, AV-17, AV-18, AV-19, AV-20, AV-21, AV-22, AV-23, AV-24, AV-25, AV-26, AV-27, AV-28, AV-29, AV-30, AV-31, AV-32, AV-33, AV-34, AV-35, AV-36, AV-37, AV-38, AV-39, AV-40, AV-41, AV-42, AV-43, AV-44, AV-46, AV-48, AV-50, AV-52, PI-1, PI-9 | - | - | - | - |
-| `tests/contract/cr-765-the-agent-api-type-and-the-relayed-params.contract.test.ts` | 17 | - | - | T-107, T-400 | AG-1, AG-12, AM-1, AM-2, AM-3, AM-19, AM-25, AM-30, AM-36, AM-37, AV-3, AV-4, AV-42, AV-43 | - | - | - | - |
+| `tests/contract/cr-765-the-agent-api-type-and-the-relayed-params.contract.test.ts` | 17 | - | - | T-107, T-400 | AG-1, AM-1, AM-2, AM-3, AM-19, AM-25, AM-30, AM-36, AM-37, AM-42, AV-3, AV-4, AV-42, AV-43 | - | - | - | - |
 | `tests/contract/cr-765-the-clauses-that-point-at-t-107.contract.test.ts` | 7 | - | - | T-064, T-107, T-400 | AM-8, AV-7, OP-16, PI-17 | - | - | - | - |
 | `tests/contract/cr-765-the-generators-check-the-tree-against-the-manuscript.contract.test.ts` | 10 | - | - | T-107, T-400 | - | - | - | - | - |
 | `tests/contract/cr-765-the-mcp-tool-inputs-are-the-printed-arguments.contract.test.ts` | 15 | - | - | T-107, T-108, T-400 | AG-12, AG-15, AM-7, AM-11, AM-12, AM-13, AM-14, AM-15, AM-17, AM-19, AM-25, AM-33, AV-42, AV-43, AV-51 | - | - | - | - |
@@ -674,7 +674,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-796-s1-calls-that-wait-on-a-person-return-at-once.contract.test.ts` | 18 | - | - | T-233 | AG-12, AM-8, AM-17, AV-15, RS-90 | - | - | - | - |
 | `tests/contract/cr-796-s1-the-relay-answers-a-silent-page-after-its-deadline.contract.test.ts` | 9 | - | - | - | AG-12, AM-17 | - | - | - | - |
 | `tests/contract/cr-796-s2-tool-inputs-every-client-keeps.contract.test.ts` | 17 | - | - | T-107, T-108, T-372 | AG-12, AM-7, AM-27, CM-120, TV-5, TV-8 | - | - | - | - |
-| `tests/contract/cr-796-s3-the-ai-reads-english-without-row-ids.contract.test.ts` | 14 | - | - | T-107, T-108 | AG-12, CM-120 | - | - | - | - |
+| `tests/contract/cr-796-s3-the-ai-reads-english-without-row-ids.contract.test.ts` | 15 | - | - | T-107, T-108 | AG-12, CM-120 | - | - | - | - |
 | `tests/contract/cr-796-s4-the-ai-reads-in-small-pieces.contract.test.ts` | 43 | - | - | T-331, T-372 | AG-2, AG-6, AM-3, AM-25, AV-3, AV-14, AV-16, AV-17, AV-40, AV-41, SQ-1, SQ-3, SQ-4, SQ-11 | - | - | - | - |
 | `tests/contract/cr-796-s4b-the-ai-reads-the-report-and-the-resource-list.contract.test.ts` | 38 | - | - | T-347, T-371, T-372 | AM-19, AM-25, AM-28, AV-4, AV-17, AV-18, AV-19, AV-20, DL-1, DT-1, DT-4, DT-5, DT-10, RQ-1, RQ-2, RQ-3, RQ-4, RQ-5 | - | - | - | - |
 | `tests/contract/cr-796-s5-the-ai-undoes-only-its-own-step.contract.test.ts` | 17 | - | - | - | AG-2, AG-10, AM-9, AM-10, AV-3, AV-4, ED-1, ED-2, RD-1, RD-2 | - | - | - | - |
@@ -801,6 +801,8 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-946-notes-status-date-rows-and-checks.contract.test.ts` | 31 | FR-386, FR-387, FR-388, FR-389 | - | - | AM-39, AM-40, AV-45, AV-46, AV-48, AV-49, CM-123, CM-124, UN-24, UN-25 | - | - | - | - |
 | `tests/contract/cr-947-a-save-asks-before-writing-over-an-outside-change.contract.test.ts` | 22 | FR-155 | - | - | DI-5, DI-6, IC-157, OP-22, QN-4, QN-21, RS-76, RS-117 | - | - | - | - |
 | `tests/contract/cr-947-the-ai-reopens-the-opened-file.contract.test.ts` | 23 | FR-060, FR-382 | - | - | AG-9, AM-38, AV-4, AV-44, IV-14, OP-22, OP-23, RS-64, SK-21 | - | - | - | - |
+| `tests/contract/cr-948-schedule-conversion-instructions.contract.test.ts` | 6 | FR-392 | - | - | - | - | - | - | - |
+| `tests/contract/cr-948b-conversion-instruction-rows.contract.test.ts` | 8 | FR-392 | - | - | - | - | - | - | - |
 | `tests/contract/dfc-1000-hf-10-the-open-all-stance-counts-every-placed-task-group.test.ts` | 10 | - | - | T-051, T-109 | HF-2, HF-10, IC-58, IC-74, RS-31 | - | - | - | - |
 | `tests/contract/dfc-1013-tl-12-the-delay-days-are-told-only-in-the-ez-6-tip.test.ts` | 8 | FR-047 | - | T-038, T-348 | DG-4, DX-10, EZ-6, OC-8, TL-12 | - | - | - | - |
 | `tests/contract/dfc-1015-fr-019-a-hidden-end-task-group-shrinks-the-frame.test.ts` | 5 | FR-019, UC-008 | - | - | - | - | - | - | - |
@@ -851,7 +853,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/dfc-2449-wt-4-a-stop-from-actual-duration-keeps-its-instant.test.ts` | 3 | FR-011 | - | T-350 | WT-4 | - | - | - | - |
 | `tests/contract/dfc-2458-a-push-out-counts-against-s-397-in-whole-working-days.contract.test.ts` | 12 | FR-132 | - | T-206, T-314 | BD-1, DX-9, S-128, S-397 | - | - | - | - |
 | `tests/contract/dfc-2463-fr-156-the-pc-standard-time-and-no-notice.contract.test.ts` | 12 | FR-023, FR-156 | - | T-220, T-376 | BK-4, IC-71, IC-72, IC-73, IC-98, IV-7, MG-4, PF-1, PF-8, ZN-57, ZN-61, ZN-62 | - | - | - | - |
-| `tests/contract/dfc-2641-an-mcp-tool-call-reaches-its-member-under-the-manuscript-argument-names.test.ts` | 5 | - | - | T-107 | AG-12, AM-30, AM-36, AM-37 | - | - | - | - |
+| `tests/contract/dfc-2641-an-mcp-tool-call-reaches-its-member-under-the-manuscript-argument-names.test.ts` | 5 | - | - | T-107 | AG-12, AM-30, AM-36, AM-37, AM-42 | - | - | - | - |
 | `tests/contract/dfc-2642-every-t-108-command-takes-the-values-its-manuscript-row-names.test.ts` | 16 | FR-028 | - | T-019, T-058, T-108, T-202, T-203, T-376 | AG-3, AG-9a, AM-7, AV-4, CM-13, CM-38, CM-107, CM-120, PI-20, S-574 | - | - | - | - |
 | `tests/contract/dfc-271-d-345-st-7-tells-on-the-screen-and-after-the-export.test.ts` | 19 | FR-025, FR-080, FR-096 | - | T-014, T-036, T-037, T-103, T-109, T-233 | CS-2, IC-3, IO-1, IO-2, IO-3, IO-6, IO-7, NT-3, NT-3a, RS-24, S-89, SK-12, SK-16, SK-19, SK-21, ST-3, ST-7, ST-10, WY-2 | - | - | - | - |
 | `tests/contract/dfc-2765-bl-2-the-outline-uses-the-plan-bars-conversion.contract.test.ts` | 5 | FR-015, FR-054 | - | T-339 | BL-2 | - | - | - | - |
@@ -1357,7 +1359,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-631-wbs-parent-hits-and-hands.test.ts` | 28 | FR-135 | - | T-023a, T-023b, T-023c, T-023d, T-351 | AR-7, CM-105, HM-4, IC-142, IP-2, PTD-3, PTD-5, PTL-1, PTL-2, PTL-3, PTL-4, PTL-5, PTL-6, PTL-7, PTL-8, PTL-10, PTL-11, PTL-12, RS-55, RS-69, RS-70, RS-95, SK-3, SL-1, SL-4 | - | - | - | - |
 | `tests/unit/cr-631-wbs-parent-palette-chooser-and-picture.test.ts` | 28 | FR-135 | - | T-076, T-109, T-234, T-269, T-280, T-351 | AR-7, IC-81, IC-141, IC-142, PK-17, PK-18, PTL-13, PTL-14, QN-12, S-249, S-389, S-398, S-445, S-447, S-484, S-486, SL-8, VO-4 | - | - | - | - |
 | `tests/unit/cr-644-the-lag-is-stored-in-tenths-of-a-minute-and-shown-in-working-days.test.ts` | 30 | FR-009, FR-054 | - | T-075, T-209, T-213, T-314, T-375 | AT-48, BD-2, CM-36, CM-38, PR-42, S-117, S-118, S-128, TX-3, TX-10, UF-128, VC-15 | - | - | - | - |
-| `tests/unit/cr-645-a-grs-json-read-recounts-the-percent-complete.test.ts` | 14 | FR-011, FR-012, FR-021, FR-054, FR-100 | - | T-024a, T-036, T-103, T-233, T-350 | IO-7, NT-3, OP-3, OP-4, OP-6, RS-52, VC-5 | - | - | - | - |
+| `tests/unit/cr-645-a-grs-json-read-recounts-the-percent-complete.test.ts` | 16 | FR-011, FR-012, FR-021, FR-054, FR-100, UC-018 | - | T-024a, T-036, T-103, T-233, T-350 | IO-7, NT-3, OP-3, OP-4, OP-6, RS-52, VC-5 | - | - | - | - |
 | `tests/unit/cr-646-edits-write-side-times.test.ts` | 24 | FR-013, FR-019, FR-054, FR-083 | - | T-245, T-270, T-350 | AT-154, AT-155, CM-14, CM-15, CM-109, EX-4, GA-9, GA-18, GO-1, GO-2, GO-3, GO-5, GO-7, GO-8, GO-10, GO-11, IC-23, IC-35, IC-36, PE-1, PE-3, S-77, S-208, S-482, S-483, S-584, WT-1, WT-2, WT-3, WT-4, WT-5, WT-6, WT-7, WT-8, WT-10, X-1, X-2, X-3, X-4 | - | - | - | - |
 | `tests/unit/cr-646-grs-json-shape.test.ts` | 29 | FR-022, FR-073 | - | T-224, T-297 | AT-154, AT-155, BK-4, CP-13, IV-23, MG-4, NT-1, OP-5, PF-1, PF-9, PI-13, RS-25, S-58, S-482, S-483, ST-5, ST-6, WT-9, WT-10 | - | - | - | - |
 | `tests/unit/cr-646-mspdi-times-and-last-saved.test.ts` | 26 | FR-021, FR-101 | - | T-059, T-220, T-228 | AT-154, AT-155, DV-12, EX-4, EX-10, EX-11, EX-12, IV-23, NR-1, NR-7, S-482, UF-36, WT-1, WT-9, WT-10, X-5, X-6 | - | - | - | - |
@@ -1486,7 +1488,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/grs-cli/cli-review.test.ts` | 5 | - | - | - | - | - | - | - | - |
 | `tests/unit/grs-cli/file-publication.test.ts` | 1 | - | - | - | - | - | - | - | - |
 | `tests/unit/grs-cli/grs-cli-core.test.ts` | 75 | FR-101 | - | - | AM-3, AM-19, AM-28, AM-32, RS-52 | - | - | - | - |
-| `tests/unit/grs-cli/grs-cli-rows-checks-and-differences.test.ts` | 13 | FR-388, FR-389, FR-390 | - | - | - | - | - | - | - |
+| `tests/unit/grs-cli/grs-cli-rows-checks-and-differences.test.ts` | 14 | FR-388, FR-389, FR-390 | - | - | - | - | - | - | - |
 | `tests/unit/grs-json-converter/alpha-to-beta.test.ts` | 67 | - | - | T-220 | IV-1, IV-2, IV-4, IV-5, IV-6, IV-7, IV-9, IV-12, IV-14, IV-15, IV-18, IV-19, IV-20, IV-25, RS-91, S-483, WT-2, WT-4, WT-5 | - | - | - | - |
 | `tests/unit/grs-json-converter/grs-json-convert.test.ts` | 41 | - | - | T-220 | IV-4, IV-17 | - | - | - | - |
 | `tests/unit/grs-json-converter/semver-1-to-2.test.ts` | 9 | - | - | - | - | - | - | - | - |
@@ -1587,7 +1589,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/uf-246-text-entry-surfaces.test.ts` | 5 | - | - | - | AG-14, RS-41, RS-99, SF-12, U-60, U-69, UF-246, WM-8, WM-9, WM-10 | - | - | - | - |
 | `tests/unit/uf-257-web-socket-link.test.ts` | 11 | - | - | - | AG-12, UF-257 | - | - | - | - |
 | `tests/unit/uf-269-transient-cues.test.ts` | 13 | - | - | T-206 | CU-3, DC-3, EL-17, OP-17, S-557, S-558, S-559, SE-4, SE-5, SJ-10, UF-269 | - | - | - | - |
-| `tests/unit/uf-27-28-29.test.ts` | 84 | FR-012, FR-021, FR-022, FR-025, FR-027, FR-028, FR-031, FR-035, FR-039, FR-052, FR-063, FR-065, FR-080, NFR-011, UC-012 | - | T-024, T-027, T-037, T-060, T-107, T-203, T-204, T-332 | AG-1, AG-2, AG-3, AG-4, AG-6, AG-7, AG-8, AG-9, AG-9a, AG-10, AG-12, AM-1, AM-2, AM-3, AM-4, AM-5, AM-7, AM-8, AM-11, AM-12, AM-13, AM-14, AM-15, AM-16, AM-17, AM-30, AM-36, AM-37, AM-38, AT-140, AV-3, AV-14, AV-22, AV-39, BO-1, BT-4, CS-1, CS-2, CS-3, DR-4, IF-6, IF-7, IF-8, IN-1a, IO-3, IO-4, LY-5, NT-1, PI-15, PI-17, S-77, S-78, S-81, S-94, S-95, S-97, S-98, S-217, S-428, SF-10, SJ-2, SJ-5, SJ-6, SL-7b, U-61, UF-27, UF-28, UF-29, UN-8, UN-9, UN-13, UN-16, WS-1, WS-2, WS-3, WS-4, WS-5, WS-7, WY-2 | - | - | - | - |
+| `tests/unit/uf-27-28-29.test.ts` | 84 | FR-012, FR-021, FR-022, FR-025, FR-027, FR-028, FR-031, FR-035, FR-039, FR-052, FR-063, FR-065, FR-080, NFR-011, UC-012 | - | T-024, T-027, T-037, T-060, T-107, T-203, T-204, T-332 | AG-1, AG-2, AG-3, AG-4, AG-6, AG-7, AG-8, AG-9, AG-9a, AG-10, AM-1, AM-2, AM-3, AM-4, AM-5, AM-7, AM-8, AM-11, AM-12, AM-13, AM-14, AM-15, AM-16, AM-17, AM-38, AT-140, AV-3, AV-14, AV-22, AV-39, BO-1, BT-4, CS-1, CS-2, CS-3, DR-4, IF-6, IF-7, IF-8, IN-1a, IO-3, IO-4, LY-5, NT-1, PI-15, PI-17, S-77, S-78, S-81, S-94, S-95, S-97, S-98, S-217, S-428, SF-10, SJ-2, SJ-5, SJ-6, SL-7b, U-61, UF-27, UF-28, UF-29, UN-8, UN-9, UN-13, UN-16, WS-1, WS-2, WS-3, WS-4, WS-5, WS-7, WY-2 | - | - | - | - |
 | `tests/unit/uf-275-table-window-grid.test.ts` | 9 | - | - | - | RW-9, SQ-5, SV-18, UF-182, UF-275 | - | - | - | - |
 | `tests/unit/uf-276-table-window-reading.test.ts` | 8 | - | - | - | IC-122, IF-9, SJ-1, SV-5, SV-7, SV-10, SV-18, UF-276 | - | - | - | - |
 | `tests/unit/uf-277-converted-within-range.test.ts` | 3 | FR-341 | - | - | RS-50, UF-277 | - | - | - | - |
