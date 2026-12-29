@@ -1,0 +1,87 @@
+﻿**********************
+Windows PowerShell トランスクリプト開始
+開始時刻: 20261229134210
+構成名: 
+プロセス ID: 11148
+PSVersion: 5.1.26100.10248
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Project version: 16.0 build 16.0.20729
+New project: Project3; calendar: 標準; hours per day: 8
+FileSaveAs with named arguments: returned
+[A 進行中]
+  Start = 2026-04-06T08:00:00
+  Finish = 2026-04-17T17:00:00
+  Duration = PT80H0M0S
+  ActualStart = 2026-04-06T08:00:00
+  ActualFinish = (none)
+  Stop = 2026-04-10T17:00:00
+  Resume = 2026-04-13T08:00:00
+  ResumeValid = 0
+  PercentComplete = 50
+  PercentWorkComplete = 0
+  ActualDuration = PT40H0M0S
+  RemainingDuration = PT40H0M0S
+[B 着手だけ]
+  Start = 2026-04-06T08:00:00
+  Finish = 2026-04-17T17:00:00
+  Duration = PT80H0M0S
+  ActualStart = 2026-04-06T08:00:00
+  ActualFinish = (none)
+  Stop = 2026-04-06T08:00:00
+  Resume = 2026-04-06T08:00:00
+  ResumeValid = 0
+  PercentComplete = 0
+  PercentWorkComplete = 0
+  ActualDuration = PT0H0M0S
+  RemainingDuration = PT80H0M0S
+[C 分割]
+  Start = 2026-04-06T08:00:00
+  Finish = 2026-04-24T17:00:00
+  Duration = PT80H0M0S
+  ActualStart = 2026-04-06T08:00:00
+  ActualFinish = (none)
+  Stop = 2026-04-10T17:00:00
+  Resume = 2026-04-20T08:00:00
+  ResumeValid = 1
+  PercentComplete = 50
+  PercentWorkComplete = 0
+  ActualDuration = PT40H0M0S
+  RemainingDuration = PT40H0M0S
+[D 完了]
+  Start = 2026-04-06T08:00:00
+  Finish = 2026-04-17T17:00:00
+  Duration = PT80H0M0S
+  ActualStart = 2026-04-06T08:00:00
+  ActualFinish = 2026-04-17T17:00:00
+  Stop = 2026-04-17T17:00:00
+  Resume = 2026-04-17T17:00:00
+  ResumeValid = 0
+  PercentComplete = 100
+  PercentWorkComplete = 100
+  ActualDuration = PT80H0M0S
+  RemainingDuration = PT0H0M0S
+[E 未着手]
+  Start = 2026-04-06T08:00:00
+  Finish = 2026-04-17T17:00:00
+  Duration = PT80H0M0S
+  ActualStart = (none)
+  ActualFinish = (none)
+  Stop = (none)
+  Resume = (none)
+  ResumeValid = 0
+  PercentComplete = 0
+  PercentWorkComplete = 0
+  ActualDuration = PT0H0M0S
+  RemainingDuration = PT80H0M0S
+OK: C:\GrsRelayTest\msp-trial-1.xml
+**********************
+Windows PowerShell トランスクリプト終了
+終了時刻: 20261229134212
+**********************

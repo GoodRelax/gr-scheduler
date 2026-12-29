@@ -1,0 +1,782 @@
+﻿**********************
+Windows PowerShell トランスクリプト開始
+開始時刻: 20261229135249
+構成名: 
+プロセス ID: 1780
+PSVersion: 5.1.26100.10248
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Project version: 16.0 build 16.0.20729
+Base saved.
+Opened as: sent
+  SCREEN [担当なし 変更なし25] Finish=04/17/2026 17:00:00; Duration=4800; ActualFinish=N/A; PercentComplete=25; PercentWorkComplete=0; ActualDuration=1200; RemainingDuration=3600; ActualWork=0; ActualCost=0
+  SCREEN [担当あり 変更なし25] Finish=04/17/2026 17:00:00; Duration=4800; ActualFinish=N/A; PercentComplete=25; PercentWorkComplete=25; ActualDuration=1200; RemainingDuration=3600; ActualWork=1200; ActualCost=20000
+  SCREEN [担当なし D01 割当なし 着手だけ] Finish=04/17/2026 17:00:00; Duration=4800; ActualFinish=N/A; PercentComplete=0; PercentWorkComplete=0; ActualDuration=0; RemainingDuration=4800; ActualWork=0; ActualCost=0
+  SCREEN [担当なし D02 割当なし 再開日未定50] Finish=04/17/2026 17:00:00; Duration=4800; ActualFinish=N/A; PercentComplete=50; PercentWorkComplete=0; ActualDuration=2400; RemainingDuration=2400; ActualWork=0; ActualCost=0
+  SCREEN [担当なし D03 割当なし 完了100] Finish=04/17/2026 17:00:00; Duration=4800; ActualFinish=04/17/2026 17:00:00; PercentComplete=100; PercentWorkComplete=100; ActualDuration=4800; RemainingDuration=0; ActualWork=0; ActualCost=0
+  SCREEN [担当なし D04 割当なし 完了60] Finish=04/17/2026 17:00:00; Duration=4800; ActualFinish=N/A; PercentComplete=60; PercentWorkComplete=0; ActualDuration=2880; RemainingDuration=1920; ActualWork=0; ActualCost=0
+  SCREEN [担当なし D05 割当なし 完了160] Finish=04/17/2026 17:00:00; Duration=4800; ActualFinish=04/17/2026 17:00:00; PercentComplete=100; PercentWorkComplete=100; ActualDuration=4800; RemainingDuration=0; ActualWork=0; ActualCost=0
+  SCREEN [担当なし D06 割当なし 完了160+期間も実績] Finish=04/27/2026 17:00:00; Duration=7680; ActualFinish=04/27/2026 17:00:00; PercentComplete=100; PercentWorkComplete=100; ActualDuration=7680; RemainingDuration=0; ActualWork=0; ActualCost=0
+  SCREEN [担当なし D07 割当なし 進行中160] Finish=04/17/2026 17:00:00; Duration=4800; ActualFinish=04/17/2026 17:00:00; PercentComplete=100; PercentWorkComplete=100; ActualDuration=4800; RemainingDuration=0; ActualWork=0; ActualCost=0
+  SCREEN [担当なし D08 割当なし 進行中160+残存8時間] Finish=04/17/2026 17:00:00; Duration=4800; ActualFinish=04/17/2026 17:00:00; PercentComplete=100; PercentWorkComplete=100; ActualDuration=4800; RemainingDuration=0; ActualWork=0; ActualCost=0
+  SCREEN [担当なし S01 着手だけ 日付作業] Finish=04/17/2026 17:00:00; Duration=4800; ActualFinish=N/A; PercentComplete=0; PercentWorkComplete=0; ActualDuration=0; RemainingDuration=4800; ActualWork=0; ActualCost=0
+  SCREEN [担当なし S02 再開日未定50 日付作業] Finish=04/17/2026 17:00:00; Duration=4800; ActualFinish=N/A; PercentComplete=50; PercentWorkComplete=0; ActualDuration=2400; RemainingDuration=2400; ActualWork=0; ActualCost=0
+  SCREEN [担当なし S03 完了100 日付作業] Finish=04/17/2026 17:00:00; Duration=4800; ActualFinish=04/17/2026 17:00:00; PercentComplete=100; PercentWorkComplete=100; ActualDuration=4800; RemainingDuration=0; ActualWork=0; ActualCost=0
+  SCREEN [担当なし E11 完了60 日付作業 残存期間なし] Finish=04/13/2026 17:00:00; Duration=2880; ActualFinish=04/13/2026 17:00:00; PercentComplete=100; PercentWorkComplete=100; ActualDuration=2880; RemainingDuration=0; ActualWork=0; ActualCost=0
+  SCREEN [担当なし E12 完了60 日付だけ] Finish=04/13/2026 17:00:00; Duration=2880; ActualFinish=04/13/2026 17:00:00; PercentComplete=100; PercentWorkComplete=100; ActualDuration=2880; RemainingDuration=0; ActualWork=0; ActualCost=0
+  SCREEN [担当なし L11 完了160 日付作業80] Finish=04/17/2026 17:00:00; Duration=4800; ActualFinish=04/17/2026 17:00:00; PercentComplete=100; PercentWorkComplete=100; ActualDuration=4800; RemainingDuration=0; ActualWork=0; ActualCost=0
+  SCREEN [担当なし L12 完了160 日付だけ] Finish=04/17/2026 17:00:00; Duration=4800; ActualFinish=04/17/2026 17:00:00; PercentComplete=100; PercentWorkComplete=100; ActualDuration=4800; RemainingDuration=0; ActualWork=0; ActualCost=0
+  SCREEN [担当なし L13 完了160 日付作業80+割当終了] Finish=04/17/2026 17:00:00; Duration=4800; ActualFinish=04/17/2026 17:00:00; PercentComplete=100; PercentWorkComplete=100; ActualDuration=4800; RemainingDuration=0; ActualWork=0; ActualCost=0
+  SCREEN [担当なし L14 完了160 日付作業80+割当終了+期間] Finish=04/17/2026 17:00:00; Duration=4800; ActualFinish=04/17/2026 17:00:00; PercentComplete=100; PercentWorkComplete=100; ActualDuration=4800; RemainingDuration=0; ActualWork=0; ActualCost=0
+  SCREEN [担当なし L15 完了160 実績作業128] Finish=04/27/2026 17:00:00; Duration=7680; ActualFinish=04/27/2026 17:00:00; PercentComplete=100; PercentWorkComplete=100; ActualDuration=7680; RemainingDuration=0; ActualWork=0; ActualCost=0
+  SCREEN [担当なし L16 完了160 作業も128] Finish=04/27/2026 17:00:00; Duration=7680; ActualFinish=04/27/2026 17:00:00; PercentComplete=100; PercentWorkComplete=100; ActualDuration=7680; RemainingDuration=0; ActualWork=0; ActualCost=0
+  SCREEN [担当なし L17 完了160 作業も128+割当終了+期間] Finish=04/27/2026 17:00:00; Duration=7680; ActualFinish=04/27/2026 17:00:00; PercentComplete=100; PercentWorkComplete=100; ActualDuration=7680; RemainingDuration=0; ActualWork=0; ActualCost=0
+  SCREEN [担当なし O11 進行中160 日付作業80] Finish=04/27/2026 17:00:00; Duration=7680; ActualFinish=04/27/2026 17:00:00; PercentComplete=100; PercentWorkComplete=100; ActualDuration=7680; RemainingDuration=0; ActualWork=0; ActualCost=0
+  SCREEN [担当なし O12 進行中160 残存8時間 作業75と5] Finish=04/28/2026 14:00:00; Duration=7980; ActualFinish=N/A; PercentComplete=96; PercentWorkComplete=0; ActualDuration=7680; RemainingDuration=300; ActualWork=0; ActualCost=0
+  SCREEN [担当なし O13 進行中160 作業128と8] Finish=04/28/2026 17:00:00; Duration=8160; ActualFinish=N/A; PercentComplete=94; PercentWorkComplete=0; ActualDuration=7680; RemainingDuration=480; ActualWork=0; ActualCost=0
+  SCREEN [担当あり S01 着手だけ 日付作業] Finish=04/17/2026 17:00:00; Duration=4800; ActualFinish=N/A; PercentComplete=0; PercentWorkComplete=0; ActualDuration=0; RemainingDuration=4800; ActualWork=0; ActualCost=0
+  SCREEN [担当あり S02 再開日未定50 日付作業] Finish=04/17/2026 17:00:00; Duration=4800; ActualFinish=N/A; PercentComplete=50; PercentWorkComplete=50; ActualDuration=2400; RemainingDuration=2400; ActualWork=2400; ActualCost=40000
+  SCREEN [担当あり S03 完了100 日付作業] Finish=04/17/2026 17:00:00; Duration=4800; ActualFinish=04/17/2026 17:00:00; PercentComplete=100; PercentWorkComplete=100; ActualDuration=4800; RemainingDuration=0; ActualWork=4800; ActualCost=80000
+  SCREEN [担当あり E11 完了60 日付作業 残存期間なし] Finish=04/13/2026 17:00:00; Duration=2880; ActualFinish=04/13/2026 17:00:00; PercentComplete=100; PercentWorkComplete=100; ActualDuration=2880; RemainingDuration=0; ActualWork=2880; ActualCost=48000
+  SCREEN [担当あり E12 完了60 日付だけ] Finish=04/13/2026 17:00:00; Duration=2880; ActualFinish=04/13/2026 17:00:00; PercentComplete=100; PercentWorkComplete=100; ActualDuration=2880; RemainingDuration=0; ActualWork=2880; ActualCost=48000
+  SCREEN [担当あり L11 完了160 日付作業80] Finish=04/27/2026 17:00:00; Duration=7680; ActualFinish=N/A; PercentComplete=63; PercentWorkComplete=63; ActualDuration=4800; RemainingDuration=2880; ActualWork=4800; ActualCost=80000
+  SCREEN [担当あり L12 完了160 日付だけ] Finish=04/27/2026 17:00:00; Duration=7680; ActualFinish=N/A; PercentComplete=63; PercentWorkComplete=63; ActualDuration=4800; RemainingDuration=2880; ActualWork=4800; ActualCost=80000
+  SCREEN [担当あり L13 完了160 日付作業80+割当終了] Finish=04/27/2026 17:00:00; Duration=7680; ActualFinish=N/A; PercentComplete=63; PercentWorkComplete=63; ActualDuration=4800; RemainingDuration=2880; ActualWork=4800; ActualCost=80000
+  SCREEN [担当あり L14 完了160 日付作業80+割当終了+期間] Finish=04/27/2026 17:00:00; Duration=4800; ActualFinish=04/27/2026 17:00:00; PercentComplete=100; PercentWorkComplete=100; ActualDuration=4800; RemainingDuration=0; ActualWork=4800; ActualCost=80000
+  SCREEN [担当あり L15 完了160 実績作業128] Finish=04/27/2026 17:00:00; Duration=7680; ActualFinish=04/27/2026 17:00:00; PercentComplete=100; PercentWorkComplete=100; ActualDuration=7680; RemainingDuration=0; ActualWork=7680; ActualCost=128000
+  SCREEN [担当あり L16 完了160 作業も128] Finish=04/27/2026 17:00:00; Duration=7680; ActualFinish=04/27/2026 17:00:00; PercentComplete=100; PercentWorkComplete=100; ActualDuration=7680; RemainingDuration=0; ActualWork=7680; ActualCost=128000
+  SCREEN [担当あり L17 完了160 作業も128+割当終了+期間] Finish=04/27/2026 17:00:00; Duration=7680; ActualFinish=04/27/2026 17:00:00; PercentComplete=100; PercentWorkComplete=100; ActualDuration=7680; RemainingDuration=0; ActualWork=7680; ActualCost=128000
+  SCREEN [担当あり O11 進行中160 日付作業80] Finish=04/27/2026 17:00:00; Duration=7680; ActualFinish=04/27/2026 17:00:00; PercentComplete=100; PercentWorkComplete=100; ActualDuration=7680; RemainingDuration=0; ActualWork=4800; ActualCost=80000
+  SCREEN [担当あり O12 進行中160 残存8時間 作業75と5] Finish=04/28/2026 14:00:00; Duration=7980; ActualFinish=N/A; PercentComplete=96; PercentWorkComplete=94; ActualDuration=7680; RemainingDuration=300; ActualWork=4500; ActualCost=75000
+  SCREEN [担当あり O13 進行中160 作業128と8] Finish=04/28/2026 17:00:00; Duration=8160; ActualFinish=N/A; PercentComplete=94; PercentWorkComplete=94; ActualDuration=7680; RemainingDuration=480; ActualWork=7680; ActualCost=128000
+[担当なし 変更なし25]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Duration : PT80H0M0S -> PT80H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    ActualFinish : (none) -> (none)
+    Stop : 2026-04-08T12:00:00 -> 2026-04-08T12:00:00
+    Resume : 2026-04-08T13:00:00 -> 2026-04-08T13:00:00
+    ResumeValid : 0 -> 0
+    PercentComplete : 25 -> 25
+    PercentWorkComplete : 0 -> 0
+    ActualDuration : PT20H0M0S -> PT20H0M0S
+    RemainingDuration : PT60H0M0S -> PT60H0M0S
+    Work : PT0H0M0S -> PT0H0M0S
+    ActualWork : PT0H0M0S -> PT0H0M0S
+    RemainingWork : PT0H0M0S -> PT0H0M0S
+    Cost : 0 -> 0
+    ActualCost : 0 -> 0
+[担当あり 変更なし25]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Duration : PT80H0M0S -> PT80H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    ActualFinish : (none) -> (none)
+    Stop : 2026-04-08T12:00:00 -> 2026-04-08T12:00:00
+    Resume : 2026-04-08T13:00:00 -> 2026-04-08T13:00:00
+    ResumeValid : 0 -> 0
+    PercentComplete : 25 -> 25
+    PercentWorkComplete : 25 -> 25
+    ActualDuration : PT20H0M0S -> PT20H0M0S
+    RemainingDuration : PT60H0M0S -> PT60H0M0S
+    Work : PT80H0M0S -> PT80H0M0S
+    ActualWork : PT20H0M0S -> PT20H0M0S
+    RemainingWork : PT60H0M0S -> PT60H0M0S
+    Cost : 8000000 -> 8000000
+    ActualCost : 2000000 -> 2000000
+[担当なし D01 割当なし 着手だけ]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Duration : PT80H0M0S -> PT80H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    ActualFinish : (none) -> (none)
+    Stop : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  * Resume : (none) -> 2026-04-06T08:00:00
+    ResumeValid : 1 -> 1
+    PercentComplete : 0 -> 0
+  * PercentWorkComplete : (none) -> 0
+    ActualDuration : PT0H0M0S -> PT0H0M0S
+  * RemainingDuration : (none) -> PT80H0M0S
+    Work : PT0H0M0S -> PT0H0M0S
+  * ActualWork : (none) -> PT0H0M0S
+  * RemainingWork : (none) -> PT0H0M0S
+    Cost : 0 -> 0
+  * ActualCost : (none) -> 0
+[担当なし D02 割当なし 再開日未定50]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Duration : PT80H0M0S -> PT80H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    ActualFinish : (none) -> (none)
+    Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  * Resume : (none) -> 2026-04-13T08:00:00
+    ResumeValid : 0 -> 0
+    PercentComplete : 50 -> 50
+  * PercentWorkComplete : (none) -> 0
+    ActualDuration : PT40H0M0S -> PT40H0M0S
+  * RemainingDuration : (none) -> PT40H0M0S
+    Work : PT0H0M0S -> PT0H0M0S
+  * ActualWork : (none) -> PT0H0M0S
+  * RemainingWork : (none) -> PT0H0M0S
+    Cost : 0 -> 0
+  * ActualCost : (none) -> 0
+[担当なし D03 割当なし 完了100]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Duration : PT80H0M0S -> PT80H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    ActualFinish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  * Stop : (none) -> 2026-04-17T17:00:00
+  * Resume : (none) -> 2026-04-17T17:00:00
+    ResumeValid : 1 -> 1
+    PercentComplete : 100 -> 100
+  * PercentWorkComplete : (none) -> 100
+    ActualDuration : PT80H0M0S -> PT80H0M0S
+  * RemainingDuration : (none) -> PT0H0M0S
+    Work : PT0H0M0S -> PT0H0M0S
+  * ActualWork : (none) -> PT0H0M0S
+  * RemainingWork : (none) -> PT0H0M0S
+    Cost : 0 -> 0
+  * ActualCost : (none) -> 0
+[担当なし D04 割当なし 完了60]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Duration : PT80H0M0S -> PT80H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  * ActualFinish : 2026-04-13T17:00:00 -> (none)
+  * Stop : (none) -> 2026-04-13T17:00:00
+  * Resume : (none) -> 2026-04-14T08:00:00
+    ResumeValid : 1 -> 1
+    PercentComplete : 60 -> 60
+  * PercentWorkComplete : (none) -> 0
+    ActualDuration : PT48H0M0S -> PT48H0M0S
+  * RemainingDuration : (none) -> PT32H0M0S
+    Work : PT0H0M0S -> PT0H0M0S
+  * ActualWork : (none) -> PT0H0M0S
+  * RemainingWork : (none) -> PT0H0M0S
+    Cost : 0 -> 0
+  * ActualCost : (none) -> 0
+[担当なし D05 割当なし 完了160]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Duration : PT80H0M0S -> PT80H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  * ActualFinish : 2026-04-27T17:00:00 -> 2026-04-17T17:00:00
+  * Stop : (none) -> 2026-04-17T17:00:00
+  * Resume : (none) -> 2026-04-17T17:00:00
+    ResumeValid : 1 -> 1
+  * PercentComplete : 160 -> 100
+  * PercentWorkComplete : (none) -> 100
+  * ActualDuration : PT128H0M0S -> PT80H0M0S
+  * RemainingDuration : (none) -> PT0H0M0S
+    Work : PT0H0M0S -> PT0H0M0S
+  * ActualWork : (none) -> PT0H0M0S
+  * RemainingWork : (none) -> PT0H0M0S
+    Cost : 0 -> 0
+  * ActualCost : (none) -> 0
+[担当なし D06 割当なし 完了160+期間も実績]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-27T17:00:00 -> 2026-04-27T17:00:00
+    Duration : PT128H0M0S -> PT128H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    ActualFinish : 2026-04-27T17:00:00 -> 2026-04-27T17:00:00
+  * Stop : (none) -> 2026-04-27T17:00:00
+  * Resume : (none) -> 2026-04-27T17:00:00
+    ResumeValid : 1 -> 1
+  * PercentComplete : 160 -> 100
+  * PercentWorkComplete : (none) -> 100
+    ActualDuration : PT128H0M0S -> PT128H0M0S
+  * RemainingDuration : (none) -> PT0H0M0S
+    Work : PT0H0M0S -> PT0H0M0S
+  * ActualWork : (none) -> PT0H0M0S
+  * RemainingWork : (none) -> PT0H0M0S
+    Cost : 0 -> 0
+  * ActualCost : (none) -> 0
+[担当なし D07 割当なし 進行中160]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Duration : PT80H0M0S -> PT80H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  * ActualFinish : (none) -> 2026-04-17T17:00:00
+  * Stop : 2026-04-27T17:00:00 -> 2026-04-17T17:00:00
+  * Resume : (none) -> 2026-04-17T17:00:00
+    ResumeValid : 1 -> 1
+  * PercentComplete : 160 -> 100
+  * PercentWorkComplete : (none) -> 100
+  * ActualDuration : PT128H0M0S -> PT80H0M0S
+  * RemainingDuration : (none) -> PT0H0M0S
+    Work : PT0H0M0S -> PT0H0M0S
+  * ActualWork : (none) -> PT0H0M0S
+  * RemainingWork : (none) -> PT0H0M0S
+    Cost : 0 -> 0
+  * ActualCost : (none) -> 0
+[担当なし D08 割当なし 進行中160+残存8時間]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Duration : PT80H0M0S -> PT80H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  * ActualFinish : (none) -> 2026-04-17T17:00:00
+  * Stop : 2026-04-27T17:00:00 -> 2026-04-17T17:00:00
+  * Resume : (none) -> 2026-04-17T17:00:00
+    ResumeValid : 1 -> 1
+  * PercentComplete : 160 -> 100
+  * PercentWorkComplete : (none) -> 100
+  * ActualDuration : PT128H0M0S -> PT80H0M0S
+  * RemainingDuration : PT8H0M0S -> PT0H0M0S
+    Work : PT0H0M0S -> PT0H0M0S
+  * ActualWork : (none) -> PT0H0M0S
+  * RemainingWork : (none) -> PT0H0M0S
+    Cost : 0 -> 0
+  * ActualCost : (none) -> 0
+[担当なし S01 着手だけ 日付作業]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Duration : PT80H0M0S -> PT80H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    ActualFinish : (none) -> (none)
+    Stop : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  * Resume : (none) -> 2026-04-06T08:00:00
+    ResumeValid : 1 -> 1
+    PercentComplete : 0 -> 0
+  * PercentWorkComplete : (none) -> 0
+    ActualDuration : PT0H0M0S -> PT0H0M0S
+  * RemainingDuration : (none) -> PT80H0M0S
+    Work : PT0H0M0S -> PT0H0M0S
+  * ActualWork : (none) -> PT0H0M0S
+  * RemainingWork : (none) -> PT0H0M0S
+    Cost : 0 -> 0
+  * ActualCost : (none) -> 0
+[担当なし S02 再開日未定50 日付作業]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Duration : PT80H0M0S -> PT80H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    ActualFinish : (none) -> (none)
+    Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  * Resume : (none) -> 2026-04-13T08:00:00
+    ResumeValid : 0 -> 0
+    PercentComplete : 50 -> 50
+  * PercentWorkComplete : (none) -> 0
+    ActualDuration : PT40H0M0S -> PT40H0M0S
+  * RemainingDuration : (none) -> PT40H0M0S
+    Work : PT0H0M0S -> PT0H0M0S
+  * ActualWork : (none) -> PT0H0M0S
+  * RemainingWork : (none) -> PT0H0M0S
+    Cost : 0 -> 0
+  * ActualCost : (none) -> 0
+[担当なし S03 完了100 日付作業]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Duration : PT80H0M0S -> PT80H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    ActualFinish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  * Stop : (none) -> 2026-04-17T17:00:00
+  * Resume : (none) -> 2026-04-17T17:00:00
+    ResumeValid : 1 -> 1
+    PercentComplete : 100 -> 100
+  * PercentWorkComplete : (none) -> 100
+    ActualDuration : PT80H0M0S -> PT80H0M0S
+  * RemainingDuration : (none) -> PT0H0M0S
+    Work : PT0H0M0S -> PT0H0M0S
+  * ActualWork : (none) -> PT0H0M0S
+  * RemainingWork : (none) -> PT0H0M0S
+    Cost : 0 -> 0
+  * ActualCost : (none) -> 0
+[担当なし E11 完了60 日付作業 残存期間なし]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  * Finish : 2026-04-17T17:00:00 -> 2026-04-13T17:00:00
+  * Duration : PT80H0M0S -> PT48H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    ActualFinish : 2026-04-13T17:00:00 -> 2026-04-13T17:00:00
+  * Stop : (none) -> 2026-04-13T17:00:00
+  * Resume : (none) -> 2026-04-13T17:00:00
+    ResumeValid : 1 -> 1
+  * PercentComplete : 60 -> 100
+  * PercentWorkComplete : (none) -> 100
+    ActualDuration : PT48H0M0S -> PT48H0M0S
+  * RemainingDuration : (none) -> PT0H0M0S
+    Work : PT0H0M0S -> PT0H0M0S
+  * ActualWork : (none) -> PT0H0M0S
+  * RemainingWork : (none) -> PT0H0M0S
+    Cost : 0 -> 0
+  * ActualCost : (none) -> 0
+[担当なし E12 完了60 日付だけ]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  * Finish : 2026-04-17T17:00:00 -> 2026-04-13T17:00:00
+  * Duration : PT80H0M0S -> PT48H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    ActualFinish : 2026-04-13T17:00:00 -> 2026-04-13T17:00:00
+  * Stop : (none) -> 2026-04-13T17:00:00
+  * Resume : (none) -> 2026-04-13T17:00:00
+    ResumeValid : 1 -> 1
+  * PercentComplete : 60 -> 100
+  * PercentWorkComplete : (none) -> 100
+    ActualDuration : PT48H0M0S -> PT48H0M0S
+  * RemainingDuration : (none) -> PT0H0M0S
+    Work : PT0H0M0S -> PT0H0M0S
+  * ActualWork : (none) -> PT0H0M0S
+  * RemainingWork : (none) -> PT0H0M0S
+    Cost : 0 -> 0
+  * ActualCost : (none) -> 0
+[担当なし L11 完了160 日付作業80]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Duration : PT80H0M0S -> PT80H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  * ActualFinish : 2026-04-27T17:00:00 -> 2026-04-17T17:00:00
+  * Stop : (none) -> 2026-04-17T17:00:00
+  * Resume : (none) -> 2026-04-17T17:00:00
+    ResumeValid : 1 -> 1
+  * PercentComplete : 160 -> 100
+  * PercentWorkComplete : (none) -> 100
+  * ActualDuration : PT128H0M0S -> PT80H0M0S
+  * RemainingDuration : (none) -> PT0H0M0S
+    Work : PT0H0M0S -> PT0H0M0S
+  * ActualWork : (none) -> PT0H0M0S
+  * RemainingWork : (none) -> PT0H0M0S
+    Cost : 0 -> 0
+  * ActualCost : (none) -> 0
+[担当なし L12 完了160 日付だけ]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Duration : PT80H0M0S -> PT80H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  * ActualFinish : 2026-04-27T17:00:00 -> 2026-04-17T17:00:00
+  * Stop : (none) -> 2026-04-17T17:00:00
+  * Resume : (none) -> 2026-04-17T17:00:00
+    ResumeValid : 1 -> 1
+  * PercentComplete : 160 -> 100
+  * PercentWorkComplete : (none) -> 100
+  * ActualDuration : PT128H0M0S -> PT80H0M0S
+  * RemainingDuration : (none) -> PT0H0M0S
+    Work : PT0H0M0S -> PT0H0M0S
+  * ActualWork : (none) -> PT0H0M0S
+  * RemainingWork : (none) -> PT0H0M0S
+    Cost : 0 -> 0
+  * ActualCost : (none) -> 0
+[担当なし L13 完了160 日付作業80+割当終了]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Duration : PT80H0M0S -> PT80H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  * ActualFinish : 2026-04-27T17:00:00 -> 2026-04-17T17:00:00
+  * Stop : (none) -> 2026-04-17T17:00:00
+  * Resume : (none) -> 2026-04-17T17:00:00
+    ResumeValid : 1 -> 1
+  * PercentComplete : 160 -> 100
+  * PercentWorkComplete : (none) -> 100
+  * ActualDuration : PT128H0M0S -> PT80H0M0S
+  * RemainingDuration : (none) -> PT0H0M0S
+    Work : PT0H0M0S -> PT0H0M0S
+  * ActualWork : (none) -> PT0H0M0S
+  * RemainingWork : (none) -> PT0H0M0S
+    Cost : 0 -> 0
+  * ActualCost : (none) -> 0
+[担当なし L14 完了160 日付作業80+割当終了+期間]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  * Finish : 2026-04-27T17:00:00 -> 2026-04-17T17:00:00
+  * Duration : PT128H0M0S -> PT80H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  * ActualFinish : 2026-04-27T17:00:00 -> 2026-04-17T17:00:00
+  * Stop : (none) -> 2026-04-17T17:00:00
+  * Resume : (none) -> 2026-04-17T17:00:00
+    ResumeValid : 1 -> 1
+  * PercentComplete : 160 -> 100
+  * PercentWorkComplete : (none) -> 100
+  * ActualDuration : PT128H0M0S -> PT80H0M0S
+  * RemainingDuration : (none) -> PT0H0M0S
+    Work : PT0H0M0S -> PT0H0M0S
+  * ActualWork : (none) -> PT0H0M0S
+  * RemainingWork : (none) -> PT0H0M0S
+    Cost : 0 -> 0
+  * ActualCost : (none) -> 0
+[担当なし L15 完了160 実績作業128]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  * Finish : 2026-04-17T17:00:00 -> 2026-04-27T17:00:00
+  * Duration : PT80H0M0S -> PT128H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    ActualFinish : 2026-04-27T17:00:00 -> 2026-04-27T17:00:00
+  * Stop : (none) -> 2026-04-27T17:00:00
+  * Resume : (none) -> 2026-04-27T17:00:00
+    ResumeValid : 1 -> 1
+  * PercentComplete : 160 -> 100
+  * PercentWorkComplete : (none) -> 100
+    ActualDuration : PT128H0M0S -> PT128H0M0S
+  * RemainingDuration : (none) -> PT0H0M0S
+    Work : PT0H0M0S -> PT0H0M0S
+  * ActualWork : (none) -> PT0H0M0S
+  * RemainingWork : (none) -> PT0H0M0S
+    Cost : 0 -> 0
+  * ActualCost : (none) -> 0
+[担当なし L16 完了160 作業も128]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  * Finish : 2026-04-17T17:00:00 -> 2026-04-27T17:00:00
+  * Duration : PT80H0M0S -> PT128H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    ActualFinish : 2026-04-27T17:00:00 -> 2026-04-27T17:00:00
+  * Stop : (none) -> 2026-04-27T17:00:00
+  * Resume : (none) -> 2026-04-27T17:00:00
+    ResumeValid : 1 -> 1
+  * PercentComplete : 160 -> 100
+  * PercentWorkComplete : (none) -> 100
+    ActualDuration : PT128H0M0S -> PT128H0M0S
+  * RemainingDuration : (none) -> PT0H0M0S
+    Work : PT0H0M0S -> PT0H0M0S
+  * ActualWork : (none) -> PT0H0M0S
+  * RemainingWork : (none) -> PT0H0M0S
+    Cost : 0 -> 0
+  * ActualCost : (none) -> 0
+[担当なし L17 完了160 作業も128+割当終了+期間]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-27T17:00:00 -> 2026-04-27T17:00:00
+    Duration : PT128H0M0S -> PT128H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    ActualFinish : 2026-04-27T17:00:00 -> 2026-04-27T17:00:00
+  * Stop : (none) -> 2026-04-27T17:00:00
+  * Resume : (none) -> 2026-04-27T17:00:00
+    ResumeValid : 1 -> 1
+  * PercentComplete : 160 -> 100
+  * PercentWorkComplete : (none) -> 100
+    ActualDuration : PT128H0M0S -> PT128H0M0S
+  * RemainingDuration : (none) -> PT0H0M0S
+    Work : PT0H0M0S -> PT0H0M0S
+  * ActualWork : (none) -> PT0H0M0S
+  * RemainingWork : (none) -> PT0H0M0S
+    Cost : 0 -> 0
+  * ActualCost : (none) -> 0
+[担当なし O11 進行中160 日付作業80]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  * Finish : 2026-04-17T17:00:00 -> 2026-04-27T17:00:00
+  * Duration : PT80H0M0S -> PT128H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  * ActualFinish : (none) -> 2026-04-27T17:00:00
+    Stop : 2026-04-27T17:00:00 -> 2026-04-27T17:00:00
+  * Resume : (none) -> 2026-04-27T17:00:00
+    ResumeValid : 1 -> 1
+  * PercentComplete : 160 -> 100
+  * PercentWorkComplete : (none) -> 100
+    ActualDuration : PT128H0M0S -> PT128H0M0S
+  * RemainingDuration : (none) -> PT0H0M0S
+    Work : PT0H0M0S -> PT0H0M0S
+  * ActualWork : (none) -> PT0H0M0S
+  * RemainingWork : (none) -> PT0H0M0S
+    Cost : 0 -> 0
+  * ActualCost : (none) -> 0
+[担当なし O12 進行中160 残存8時間 作業75と5]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  * Finish : 2026-04-17T17:00:00 -> 2026-04-28T14:00:00
+  * Duration : PT80H0M0S -> PT133H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    ActualFinish : (none) -> (none)
+    Stop : 2026-04-27T17:00:00 -> 2026-04-27T17:00:00
+  * Resume : (none) -> 2026-04-28T08:00:00
+    ResumeValid : 1 -> 1
+  * PercentComplete : 160 -> 96
+  * PercentWorkComplete : (none) -> 0
+    ActualDuration : PT128H0M0S -> PT128H0M0S
+  * RemainingDuration : PT8H0M0S -> PT5H0M0S
+    Work : PT0H0M0S -> PT0H0M0S
+  * ActualWork : (none) -> PT0H0M0S
+  * RemainingWork : (none) -> PT0H0M0S
+    Cost : 0 -> 0
+  * ActualCost : (none) -> 0
+[担当なし O13 進行中160 作業128と8]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  * Finish : 2026-04-17T17:00:00 -> 2026-04-28T17:00:00
+  * Duration : PT80H0M0S -> PT136H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    ActualFinish : (none) -> (none)
+    Stop : 2026-04-27T17:00:00 -> 2026-04-27T17:00:00
+  * Resume : (none) -> 2026-04-28T08:00:00
+    ResumeValid : 1 -> 1
+  * PercentComplete : 160 -> 94
+  * PercentWorkComplete : (none) -> 0
+    ActualDuration : PT128H0M0S -> PT128H0M0S
+    RemainingDuration : PT8H0M0S -> PT8H0M0S
+    Work : PT0H0M0S -> PT0H0M0S
+  * ActualWork : (none) -> PT0H0M0S
+  * RemainingWork : (none) -> PT0H0M0S
+    Cost : 0 -> 0
+  * ActualCost : (none) -> 0
+[担当あり S01 着手だけ 日付作業]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Duration : PT80H0M0S -> PT80H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    ActualFinish : (none) -> (none)
+    Stop : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  * Resume : (none) -> 2026-04-06T08:00:00
+    ResumeValid : 1 -> 1
+    PercentComplete : 0 -> 0
+  * PercentWorkComplete : (none) -> 0
+    ActualDuration : PT0H0M0S -> PT0H0M0S
+  * RemainingDuration : (none) -> PT80H0M0S
+    Work : PT80H0M0S -> PT80H0M0S
+  * ActualWork : (none) -> PT0H0M0S
+  * RemainingWork : (none) -> PT80H0M0S
+    Cost : 8000000 -> 8000000
+  * ActualCost : (none) -> 0
+[担当あり S02 再開日未定50 日付作業]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Duration : PT80H0M0S -> PT80H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    ActualFinish : (none) -> (none)
+    Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  * Resume : (none) -> 2026-04-13T08:00:00
+    ResumeValid : 0 -> 0
+    PercentComplete : 50 -> 50
+  * PercentWorkComplete : (none) -> 50
+    ActualDuration : PT40H0M0S -> PT40H0M0S
+  * RemainingDuration : (none) -> PT40H0M0S
+    Work : PT80H0M0S -> PT80H0M0S
+  * ActualWork : (none) -> PT40H0M0S
+  * RemainingWork : (none) -> PT40H0M0S
+    Cost : 8000000 -> 8000000
+  * ActualCost : (none) -> 4000000
+[担当あり S03 完了100 日付作業]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Duration : PT80H0M0S -> PT80H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    ActualFinish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  * Stop : (none) -> 2026-04-17T17:00:00
+  * Resume : (none) -> 2026-04-17T17:00:00
+    ResumeValid : 1 -> 1
+    PercentComplete : 100 -> 100
+  * PercentWorkComplete : (none) -> 100
+    ActualDuration : PT80H0M0S -> PT80H0M0S
+  * RemainingDuration : (none) -> PT0H0M0S
+    Work : PT80H0M0S -> PT80H0M0S
+  * ActualWork : (none) -> PT80H0M0S
+  * RemainingWork : (none) -> PT0H0M0S
+    Cost : 8000000 -> 8000000
+  * ActualCost : (none) -> 8000000
+[担当あり E11 完了60 日付作業 残存期間なし]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  * Finish : 2026-04-17T17:00:00 -> 2026-04-13T17:00:00
+  * Duration : PT80H0M0S -> PT48H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    ActualFinish : 2026-04-13T17:00:00 -> 2026-04-13T17:00:00
+  * Stop : (none) -> 2026-04-13T17:00:00
+  * Resume : (none) -> 2026-04-13T17:00:00
+  * ResumeValid : 1 -> 0
+  * PercentComplete : 60 -> 100
+  * PercentWorkComplete : (none) -> 100
+    ActualDuration : PT48H0M0S -> PT48H0M0S
+  * RemainingDuration : (none) -> PT0H0M0S
+  * Work : PT80H0M0S -> PT48H0M0S
+  * ActualWork : (none) -> PT48H0M0S
+  * RemainingWork : (none) -> PT0H0M0S
+  * Cost : 8000000 -> 4800000
+  * ActualCost : (none) -> 4800000
+[担当あり E12 完了60 日付だけ]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  * Finish : 2026-04-17T17:00:00 -> 2026-04-13T17:00:00
+  * Duration : PT80H0M0S -> PT48H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    ActualFinish : 2026-04-13T17:00:00 -> 2026-04-13T17:00:00
+  * Stop : (none) -> 2026-04-13T17:00:00
+  * Resume : (none) -> 2026-04-13T17:00:00
+  * ResumeValid : 1 -> 0
+  * PercentComplete : 60 -> 100
+  * PercentWorkComplete : (none) -> 100
+    ActualDuration : PT48H0M0S -> PT48H0M0S
+  * RemainingDuration : (none) -> PT0H0M0S
+  * Work : PT80H0M0S -> PT48H0M0S
+  * ActualWork : (none) -> PT48H0M0S
+  * RemainingWork : (none) -> PT0H0M0S
+  * Cost : 8000000 -> 4800000
+  * ActualCost : (none) -> 4800000
+[担当あり L11 完了160 日付作業80]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  * Finish : 2026-04-17T17:00:00 -> 2026-04-27T17:00:00
+  * Duration : PT80H0M0S -> PT128H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  * ActualFinish : 2026-04-27T17:00:00 -> (none)
+  * Stop : (none) -> 2026-04-27T17:00:00
+  * Resume : (none) -> 2026-04-27T17:00:00
+    ResumeValid : 1 -> 1
+  * PercentComplete : 160 -> 63
+  * PercentWorkComplete : (none) -> 63
+  * ActualDuration : PT128H0M0S -> PT80H0M0S
+  * RemainingDuration : (none) -> PT48H0M0S
+  * Work : PT80H0M0S -> PT128H0M0S
+  * ActualWork : (none) -> PT80H0M0S
+  * RemainingWork : (none) -> PT48H0M0S
+  * Cost : 8000000 -> 12800000
+  * ActualCost : (none) -> 8000000
+[担当あり L12 完了160 日付だけ]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  * Finish : 2026-04-17T17:00:00 -> 2026-04-27T17:00:00
+  * Duration : PT80H0M0S -> PT128H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  * ActualFinish : 2026-04-27T17:00:00 -> (none)
+  * Stop : (none) -> 2026-04-27T17:00:00
+  * Resume : (none) -> 2026-04-27T17:00:00
+    ResumeValid : 1 -> 1
+  * PercentComplete : 160 -> 63
+  * PercentWorkComplete : (none) -> 63
+  * ActualDuration : PT128H0M0S -> PT80H0M0S
+  * RemainingDuration : (none) -> PT48H0M0S
+  * Work : PT80H0M0S -> PT128H0M0S
+  * ActualWork : (none) -> PT80H0M0S
+  * RemainingWork : (none) -> PT48H0M0S
+  * Cost : 8000000 -> 12800000
+  * ActualCost : (none) -> 8000000
+[担当あり L13 完了160 日付作業80+割当終了]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  * Finish : 2026-04-17T17:00:00 -> 2026-04-27T17:00:00
+  * Duration : PT80H0M0S -> PT128H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  * ActualFinish : 2026-04-27T17:00:00 -> (none)
+  * Stop : (none) -> 2026-04-27T17:00:00
+  * Resume : (none) -> 2026-04-27T17:00:00
+    ResumeValid : 1 -> 1
+  * PercentComplete : 160 -> 63
+  * PercentWorkComplete : (none) -> 63
+  * ActualDuration : PT128H0M0S -> PT80H0M0S
+  * RemainingDuration : (none) -> PT48H0M0S
+  * Work : PT80H0M0S -> PT128H0M0S
+  * ActualWork : (none) -> PT80H0M0S
+  * RemainingWork : (none) -> PT48H0M0S
+  * Cost : 8000000 -> 12800000
+  * ActualCost : (none) -> 8000000
+[担当あり L14 完了160 日付作業80+割当終了+期間]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-27T17:00:00 -> 2026-04-27T17:00:00
+  * Duration : PT128H0M0S -> PT80H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    ActualFinish : 2026-04-27T17:00:00 -> 2026-04-27T17:00:00
+  * Stop : (none) -> 2026-04-27T17:00:00
+  * Resume : (none) -> 2026-04-27T17:00:00
+    ResumeValid : 1 -> 1
+  * PercentComplete : 160 -> 100
+  * PercentWorkComplete : (none) -> 100
+  * ActualDuration : PT128H0M0S -> PT80H0M0S
+  * RemainingDuration : (none) -> PT0H0M0S
+    Work : PT80H0M0S -> PT80H0M0S
+  * ActualWork : (none) -> PT80H0M0S
+  * RemainingWork : (none) -> PT0H0M0S
+    Cost : 8000000 -> 8000000
+  * ActualCost : (none) -> 8000000
+[担当あり L15 完了160 実績作業128]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  * Finish : 2026-04-17T17:00:00 -> 2026-04-27T17:00:00
+  * Duration : PT80H0M0S -> PT128H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    ActualFinish : 2026-04-27T17:00:00 -> 2026-04-27T17:00:00
+  * Stop : (none) -> 2026-04-27T17:00:00
+  * Resume : (none) -> 2026-04-27T17:00:00
+  * ResumeValid : 1 -> 0
+  * PercentComplete : 160 -> 100
+  * PercentWorkComplete : (none) -> 100
+    ActualDuration : PT128H0M0S -> PT128H0M0S
+  * RemainingDuration : (none) -> PT0H0M0S
+  * Work : PT80H0M0S -> PT128H0M0S
+  * ActualWork : (none) -> PT128H0M0S
+  * RemainingWork : (none) -> PT0H0M0S
+  * Cost : 8000000 -> 12800000
+  * ActualCost : (none) -> 12800000
+[担当あり L16 完了160 作業も128]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  * Finish : 2026-04-17T17:00:00 -> 2026-04-27T17:00:00
+  * Duration : PT80H0M0S -> PT128H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    ActualFinish : 2026-04-27T17:00:00 -> 2026-04-27T17:00:00
+  * Stop : (none) -> 2026-04-27T17:00:00
+  * Resume : (none) -> 2026-04-27T17:00:00
+  * ResumeValid : 1 -> 0
+  * PercentComplete : 160 -> 100
+  * PercentWorkComplete : (none) -> 100
+    ActualDuration : PT128H0M0S -> PT128H0M0S
+  * RemainingDuration : (none) -> PT0H0M0S
+  * Work : PT80H0M0S -> PT128H0M0S
+  * ActualWork : (none) -> PT128H0M0S
+  * RemainingWork : (none) -> PT0H0M0S
+  * Cost : 8000000 -> 12800000
+  * ActualCost : (none) -> 12800000
+[担当あり L17 完了160 作業も128+割当終了+期間]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-27T17:00:00 -> 2026-04-27T17:00:00
+    Duration : PT128H0M0S -> PT128H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    ActualFinish : 2026-04-27T17:00:00 -> 2026-04-27T17:00:00
+  * Stop : (none) -> 2026-04-27T17:00:00
+  * Resume : (none) -> 2026-04-27T17:00:00
+    ResumeValid : 1 -> 1
+  * PercentComplete : 160 -> 100
+  * PercentWorkComplete : (none) -> 100
+    ActualDuration : PT128H0M0S -> PT128H0M0S
+  * RemainingDuration : (none) -> PT0H0M0S
+  * Work : PT80H0M0S -> PT128H0M0S
+  * ActualWork : (none) -> PT128H0M0S
+  * RemainingWork : (none) -> PT0H0M0S
+  * Cost : 8000000 -> 12800000
+  * ActualCost : (none) -> 12800000
+[担当あり O11 進行中160 日付作業80]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  * Finish : 2026-04-17T17:00:00 -> 2026-04-27T17:00:00
+  * Duration : PT80H0M0S -> PT128H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  * ActualFinish : (none) -> 2026-04-27T17:00:00
+    Stop : 2026-04-27T17:00:00 -> 2026-04-27T17:00:00
+  * Resume : (none) -> 2026-04-27T17:00:00
+  * ResumeValid : 1 -> 0
+  * PercentComplete : 160 -> 100
+  * PercentWorkComplete : (none) -> 100
+    ActualDuration : PT128H0M0S -> PT128H0M0S
+  * RemainingDuration : (none) -> PT0H0M0S
+    Work : PT80H0M0S -> PT80H0M0S
+  * ActualWork : (none) -> PT80H0M0S
+  * RemainingWork : (none) -> PT0H0M0S
+    Cost : 8000000 -> 8000000
+  * ActualCost : (none) -> 8000000
+[担当あり O12 進行中160 残存8時間 作業75と5]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  * Finish : 2026-04-17T17:00:00 -> 2026-04-28T14:00:00
+  * Duration : PT80H0M0S -> PT133H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    ActualFinish : (none) -> (none)
+    Stop : 2026-04-27T17:00:00 -> 2026-04-27T17:00:00
+  * Resume : (none) -> 2026-04-28T08:00:00
+    ResumeValid : 1 -> 1
+  * PercentComplete : 160 -> 96
+  * PercentWorkComplete : (none) -> 94
+    ActualDuration : PT128H0M0S -> PT128H0M0S
+  * RemainingDuration : PT8H0M0S -> PT5H0M0S
+    Work : PT80H0M0S -> PT80H0M0S
+  * ActualWork : (none) -> PT75H0M0S
+  * RemainingWork : (none) -> PT5H0M0S
+    Cost : 8000000 -> 8000000
+  * ActualCost : (none) -> 7500000
+[担当あり O13 進行中160 作業128と8]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  * Finish : 2026-04-17T17:00:00 -> 2026-04-28T17:00:00
+  * Duration : PT80H0M0S -> PT136H0M0S
+    ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    ActualFinish : (none) -> (none)
+    Stop : 2026-04-27T17:00:00 -> 2026-04-27T17:00:00
+  * Resume : (none) -> 2026-04-28T08:00:00
+    ResumeValid : 1 -> 1
+  * PercentComplete : 160 -> 94
+  * PercentWorkComplete : (none) -> 94
+    ActualDuration : PT128H0M0S -> PT128H0M0S
+    RemainingDuration : PT8H0M0S -> PT8H0M0S
+  * Work : PT80H0M0S -> PT136H0M0S
+  * ActualWork : (none) -> PT128H0M0S
+  * RemainingWork : (none) -> PT8H0M0S
+  * Cost : 8000000 -> 13600000
+  * ActualCost : (none) -> 12800000
+OK: C:\GrsRelayTest\msp-trial-5\20261229-135249
+**********************
+Windows PowerShell トランスクリプト終了
+終了時刻: 20261229135312
+**********************
