@@ -70,11 +70,11 @@ function Add-Baseline($element, $pairs) {
 
 
 $running = @(Get-Process -Name WINPROJ -ErrorAction SilentlyContinue).Count -gt 0
-function H($m) { if ("$m" -match '^-?[\d.]+$') { [string][math]::Round([double]$m / 60, 2) + 'h' } else { "$m" } }
+function Format-Hours($m) { if ("$m" -match '^-?[\d.]+$') { [string][math]::Round([double]$m / 60, 2) + 'h' } else { "$m" } }
 function D($d) { if ($d -is [datetime]) { $d.ToString('MM-dd HH:mm') } else { "$d" } }
 function Show-Sand($t, $label) {
-    Say "  [$label] Percent=$($t.PercentComplete); PercentWork=$($t.PercentWorkComplete); Work=$(H $t.Work); Done=$(H $t.ActualWork); Left=$(H $t.RemainingWork); Duration=$(H $t.Duration); ActualDuration=$(H $t.ActualDuration); Start=$(D $t.Start); Finish=$(D $t.Finish); Stop=$(D $t.Stop); Resume=$(D $t.Resume); BaselineFinish=$(D $t.BaselineFinish); BaselineWork=$(H $t.BaselineWork)"
-    foreach ($a in @($t.Assignments)) { Say "      $($a.ResourceName): Work=$(H $a.Work); Done=$(H $a.ActualWork); Left=$(H $a.RemainingWork); Units=$($a.Units); Start=$(D $a.Start); Finish=$(D $a.Finish); ActualStart=$(D $a.ActualStart)" }
+    Say "  [$label] Percent=$($t.PercentComplete); PercentWork=$($t.PercentWorkComplete); Work=$(Format-Hours $t.Work); Done=$(Format-Hours $t.ActualWork); Left=$(Format-Hours $t.RemainingWork); Duration=$(Format-Hours $t.Duration); ActualDuration=$(Format-Hours $t.ActualDuration); Start=$(D $t.Start); Finish=$(D $t.Finish); Stop=$(D $t.Stop); Resume=$(D $t.Resume); BaselineFinish=$(D $t.BaselineFinish); BaselineWork=$(Format-Hours $t.BaselineWork)"
+    foreach ($a in @($t.Assignments)) { Say "      $($a.ResourceName): Work=$(Format-Hours $a.Work); Done=$(Format-Hours $a.ActualWork); Left=$(Format-Hours $a.RemainingWork); Units=$($a.Units); Start=$(D $a.Start); Finish=$(D $a.Finish); ActualStart=$(D $a.ActualStart)" }
 }
 function Open-Xml($path) {
     $before = $app.Projects.Count
@@ -189,7 +189,7 @@ try {
     Say 'Part C: Number 0 is the user baseline, Number 10 was added by the script'
     foreach ($n in 'B1 half done', 'B2 not started') {
         $t = Find-Task $q $n
-        Say "  [$n] live: Start=$(D $t.Start); Finish=$(D $t.Finish); FinishVariance=$(H $t.FinishVariance); Baseline=$(D $t.BaselineStart)..$(D $t.BaselineFinish); Baseline10=$(D $t.Baseline10Start)..$(D $t.Baseline10Finish)"
+        Say "  [$n] live: Start=$(D $t.Start); Finish=$(D $t.Finish); FinishVariance=$(Format-Hours $t.FinishVariance); Baseline=$(D $t.BaselineStart)..$(D $t.BaselineFinish); Baseline10=$(D $t.Baseline10Start)..$(D $t.Baseline10Finish)"
         foreach ($e in @((Get-TaskElement $r $n).ChildNodes)) {
             if ($e.LocalName -eq 'Baseline') { Say "      saved Baseline Number=$(Get-Leaf $e 'Number'): $(Get-Leaf $e 'Start') .. $(Get-Leaf $e 'Finish'); Duration=$(Get-Leaf $e 'Duration'); Work=$(Get-Leaf $e 'Work')" }
         }
