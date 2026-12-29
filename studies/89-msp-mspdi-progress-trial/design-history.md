@@ -189,7 +189,7 @@ MSPDI にエクスポートするとき（β 版） / Export to MSPDI (Beta)
 
 ## 11. GRS JSON の名前（β）
 
-持ち主は、次の 3 つの改名を選んだ（問 4-16）。どれも `scheduleData.tasks[]` の項目で、位置と型は変わらない。API の命令の名前は、まだ答えを待つ。
+持ち主は、次の 3 つの改名を選んだ（問 4-16）。どれも `scheduleData.tasks[]` の項目で、位置と型は変わらない。API の命令の名前は 13 章にある。
 
 | 今の key | 新しい key | 変わる物 |
 |:---|:---|:---|
@@ -247,3 +247,20 @@ MSPDI にエクスポートするとき（β 版） / Export to MSPDI (Beta)
 「完了率 / % Complete」は、完了の割合と誤解される。「予実期間比 [ 120 ] % / Actual to Planned Duration [ 120 ] %」に変える。`Ratio` は `%` と意味が重なるので入れない。
 
 あわせて変わる key: 棒の横のラベルを出す設定 `isPercentCompleteLabelVisible` → `isActualToPlannedDurationLabelVisible`、表の絞り込みと並べ替えの列の名前 `percentComplete` → `actualToPlannedDurationPercent`。
+
+## 13. 進捗の状態を変える API の命令（β）
+
+| 今 | 新しい形 | AI 向けの API |
+|:---|:---|:---|
+| `setTaskProgressStatus` の引数 `stop`・`resume` | `actualStop`・`plannedResume` | 出す |
+| `readTasks`・`readSearchRows` と、表の絞り込み・並べ替えの `percentComplete` | `actualToPlannedDurationPercent` | 出す |
+| `cycleTaskProgressStatus` | `switchTaskToNextProgressStatus` | 外す。画面の中だけで使う |
+| 上の命令の引数 `removedActual` | `actualToRestore` | 外す。画面の中だけで使う |
+
+- 今の `cycle` は、依存の循環の検出と読み違えられた。`advance` は、中断から着手前へ戻る動きと合わない。`change` は、行き先を名指す `set` との違いが読めない。
+- AI は行き先の状態と日付を名指しできるので、「次へ進める」命令は要らない。持ち主が「setがあれば足りる」と考え、Claude も賛成した。
+- 着手前に戻した時、AI には外した実績の日付が残らない。AI は `undoEdit` を使うか、日付を渡し直す。
+
+## 14. 設計の完了の条件
+
+持ち主は、β と β の後の両方の仕様を MSP の実物で網羅して試し、その後に設計の完了とすると決めた。試しは、まだ済んでいない。
