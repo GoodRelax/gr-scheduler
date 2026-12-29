@@ -1,0 +1,678 @@
+﻿Project version: 16.0 build 16.0.20729; was running: False
+[S1-G-1]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Duration : PT80H0M0S -> PT80H0M0S
+    Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  * Resume : (none) -> 2026-04-13T08:00:00
+  * ResumeValid : (none) -> 0
+    PercentComplete : 50 -> 50
+    RemainingDuration : PT40H0M0S -> PT40H0M0S
+    ActualFinish : (none) -> (none)
+    Assignment1/Units : 1 -> 1
+    Assignment1/Work : PT80H0M0S -> PT80H0M0S
+    Assignment1/ActualWork : PT40H0M0S -> PT40H0M0S
+    Assignment1/RemainingWork : PT40H0M0S -> PT40H0M0S
+  * Assignment1/Cost : (none) -> 0
+  * Assignment1/ActualCost : (none) -> 0
+  * Assignment1/RemainingCost : (none) -> 0
+[S1-G-H]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Duration : PT80H0M0S -> PT80H0M0S
+    Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  * Resume : (none) -> 2026-04-13T08:00:00
+  * ResumeValid : (none) -> 0
+    PercentComplete : 50 -> 50
+    RemainingDuration : PT40H0M0S -> PT40H0M0S
+    ActualFinish : (none) -> (none)
+    Assignment1/Units : 0.5 -> 0.5
+    Assignment1/Work : PT40H0M0S -> PT40H0M0S
+    Assignment1/ActualWork : PT20H0M0S -> PT20H0M0S
+    Assignment1/RemainingWork : PT20H0M0S -> PT20H0M0S
+  * Assignment1/Cost : (none) -> 0
+  * Assignment1/ActualCost : (none) -> 0
+  * Assignment1/RemainingCost : (none) -> 0
+[S1-K-1]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  * Finish : 2026-04-17T17:00:00 -> 2026-04-24T09:36:00
+  * Duration : PT80H0M0S -> PT57H36M0S
+  * Stop : 2026-04-10T17:00:00 -> 2026-04-21T09:36:00
+  * Resume : 2026-04-15T08:00:00 -> 2026-04-21T09:36:00
+  * ResumeValid : 1 -> 0
+  * PercentComplete : 50 -> 58
+  * RemainingDuration : PT40H0M0S -> PT24H0M0S
+    ActualFinish : (none) -> (none)
+  * Assignment1/Units : 1 -> 1.66667
+    Assignment1/Work : PT80H0M0S -> PT80H0M0S
+    Assignment1/ActualWork : PT40H0M0S -> PT40H0M0S
+    Assignment1/RemainingWork : PT40H0M0S -> PT40H0M0S
+  * Assignment1/Cost : (none) -> 0
+  * Assignment1/ActualCost : (none) -> 0
+  * Assignment1/RemainingCost : (none) -> 0
+[S1-K-H]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  * Finish : 2026-04-17T17:00:00 -> 2026-04-24T09:36:00
+  * Duration : PT80H0M0S -> PT57H36M0S
+  * Stop : 2026-04-10T17:00:00 -> 2026-04-21T09:36:00
+  * Resume : 2026-04-15T08:00:00 -> 2026-04-21T09:36:00
+  * ResumeValid : 1 -> 0
+  * PercentComplete : 50 -> 58
+  * RemainingDuration : PT40H0M0S -> PT24H0M0S
+    ActualFinish : (none) -> (none)
+  * Assignment1/Units : 0.5 -> 0.83333
+    Assignment1/Work : PT40H0M0S -> PT40H0M0S
+    Assignment1/ActualWork : PT20H0M0S -> PT20H0M0S
+    Assignment1/RemainingWork : PT20H0M0S -> PT20H0M0S
+  * Assignment1/Cost : (none) -> 0
+  * Assignment1/ActualCost : (none) -> 0
+  * Assignment1/RemainingCost : (none) -> 0
+[S1-U-1]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Duration : PT80H0M0S -> PT80H0M0S
+    Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  * Resume : (none) -> 2026-04-13T08:00:00
+    ResumeValid : 0 -> 0
+    PercentComplete : 50 -> 50
+    RemainingDuration : PT40H0M0S -> PT40H0M0S
+    ActualFinish : (none) -> (none)
+    Assignment1/Units : 1 -> 1
+    Assignment1/Work : PT80H0M0S -> PT80H0M0S
+    Assignment1/ActualWork : PT40H0M0S -> PT40H0M0S
+    Assignment1/RemainingWork : PT40H0M0S -> PT40H0M0S
+  * Assignment1/Cost : (none) -> 0
+  * Assignment1/ActualCost : (none) -> 0
+  * Assignment1/RemainingCost : (none) -> 0
+[S1-U-H]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Duration : PT80H0M0S -> PT80H0M0S
+    Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  * Resume : (none) -> 2026-04-13T08:00:00
+    ResumeValid : 0 -> 0
+    PercentComplete : 50 -> 50
+    RemainingDuration : PT40H0M0S -> PT40H0M0S
+    ActualFinish : (none) -> (none)
+    Assignment1/Units : 0.5 -> 0.5
+    Assignment1/Work : PT40H0M0S -> PT40H0M0S
+    Assignment1/ActualWork : PT20H0M0S -> PT20H0M0S
+    Assignment1/RemainingWork : PT20H0M0S -> PT20H0M0S
+  * Assignment1/Cost : (none) -> 0
+  * Assignment1/ActualCost : (none) -> 0
+  * Assignment1/RemainingCost : (none) -> 0
+[S1-O-1]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-22T17:00:00 -> 2026-04-22T17:00:00
+    Duration : PT104H0M0S -> PT104H0M0S
+  * Stop : 2026-04-21T17:00:00 -> 2026-04-21T16:40:48
+  * Resume : (none) -> 2026-04-21T16:40:48
+  * ResumeValid : (none) -> 0
+    PercentComplete : 92 -> 92
+  * RemainingDuration : PT8H0M0S -> PT8H19M12S
+    ActualFinish : (none) -> (none)
+    Assignment1/Units : 1 -> 1
+    Assignment1/Work : PT104H0M0S -> PT104H0M0S
+  * Assignment1/ActualWork : PT96H0M0S -> PT95H40M48S
+  * Assignment1/RemainingWork : PT8H0M0S -> PT8H19M12S
+  * Assignment1/Cost : (none) -> 0
+  * Assignment1/ActualCost : (none) -> 0
+  * Assignment1/RemainingCost : (none) -> 0
+[S1-O-H]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-22T17:00:00 -> 2026-04-22T17:00:00
+    Duration : PT104H0M0S -> PT104H0M0S
+  * Stop : 2026-04-21T17:00:00 -> 2026-04-21T16:40:48
+  * Resume : (none) -> 2026-04-21T16:40:48
+  * ResumeValid : (none) -> 0
+    PercentComplete : 92 -> 92
+  * RemainingDuration : PT8H0M0S -> PT8H19M12S
+    ActualFinish : (none) -> (none)
+    Assignment1/Units : 0.5 -> 0.5
+    Assignment1/Work : PT52H0M0S -> PT52H0M0S
+  * Assignment1/ActualWork : PT48H0M0S -> PT47H50M24S
+  * Assignment1/RemainingWork : PT4H0M0S -> PT4H9M36S
+  * Assignment1/Cost : (none) -> 0
+  * Assignment1/ActualCost : (none) -> 0
+  * Assignment1/RemainingCost : (none) -> 0
+[S1-Z-1]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-07T17:00:00 -> 2026-04-07T17:00:00
+    Duration : PT16H0M0S -> PT16H0M0S
+    Stop : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  * Resume : (none) -> 2026-04-06T08:00:00
+  * ResumeValid : (none) -> 0
+    PercentComplete : 0 -> 0
+    RemainingDuration : PT16H0M0S -> PT16H0M0S
+    ActualFinish : (none) -> (none)
+    Assignment1/Units : 1 -> 1
+    Assignment1/Work : PT16H0M0S -> PT16H0M0S
+    Assignment1/ActualWork : PT0H0M0S -> PT0H0M0S
+    Assignment1/RemainingWork : PT16H0M0S -> PT16H0M0S
+  * Assignment1/Cost : (none) -> 0
+  * Assignment1/ActualCost : (none) -> 0
+  * Assignment1/RemainingCost : (none) -> 0
+[S1-Z-H]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-07T17:00:00 -> 2026-04-07T17:00:00
+    Duration : PT16H0M0S -> PT16H0M0S
+    Stop : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  * Resume : (none) -> 2026-04-06T08:00:00
+  * ResumeValid : (none) -> 0
+    PercentComplete : 0 -> 0
+    RemainingDuration : PT16H0M0S -> PT16H0M0S
+    ActualFinish : (none) -> (none)
+    Assignment1/Units : 0.5 -> 0.5
+    Assignment1/Work : PT8H0M0S -> PT8H0M0S
+    Assignment1/ActualWork : PT0H0M0S -> PT0H0M0S
+    Assignment1/RemainingWork : PT8H0M0S -> PT8H0M0S
+  * Assignment1/Cost : (none) -> 0
+  * Assignment1/ActualCost : (none) -> 0
+  * Assignment1/RemainingCost : (none) -> 0
+[S1-G-1]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Duration : PT80H0M0S -> PT80H0M0S
+    Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  * Resume : (none) -> 2026-04-13T08:00:00
+    ResumeValid : 0 -> 0
+    PercentComplete : 50 -> 50
+    RemainingDuration : PT40H0M0S -> PT40H0M0S
+    ActualFinish : (none) -> (none)
+    Assignment1/Units : 1 -> 1
+    Assignment1/Work : PT80H0M0S -> PT80H0M0S
+    Assignment1/ActualWork : PT40H0M0S -> PT40H0M0S
+    Assignment1/RemainingWork : PT40H0M0S -> PT40H0M0S
+  * Assignment1/Cost : (none) -> 0
+  * Assignment1/ActualCost : (none) -> 0
+  * Assignment1/RemainingCost : (none) -> 0
+[S1-G-H]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Duration : PT80H0M0S -> PT80H0M0S
+    Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  * Resume : (none) -> 2026-04-13T08:00:00
+    ResumeValid : 0 -> 0
+    PercentComplete : 50 -> 50
+    RemainingDuration : PT40H0M0S -> PT40H0M0S
+    ActualFinish : (none) -> (none)
+    Assignment1/Units : 0.5 -> 0.5
+    Assignment1/Work : PT40H0M0S -> PT40H0M0S
+    Assignment1/ActualWork : PT20H0M0S -> PT20H0M0S
+    Assignment1/RemainingWork : PT20H0M0S -> PT20H0M0S
+  * Assignment1/Cost : (none) -> 0
+  * Assignment1/ActualCost : (none) -> 0
+  * Assignment1/RemainingCost : (none) -> 0
+[S1-K-1]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  * Finish : 2026-04-21T17:00:00 -> 2026-04-28T17:00:00
+    Duration : PT80H0M0S -> PT80H0M0S
+  * Stop : 2026-04-10T17:00:00 -> 2026-04-21T17:00:00
+  * Resume : 2026-04-15T08:00:00 -> 2026-04-22T08:00:00
+  * ResumeValid : 1 -> 0
+    PercentComplete : 50 -> 50
+    RemainingDuration : PT40H0M0S -> PT40H0M0S
+    ActualFinish : (none) -> (none)
+    Assignment1/Units : 1 -> 1
+    Assignment1/Work : PT80H0M0S -> PT80H0M0S
+    Assignment1/ActualWork : PT40H0M0S -> PT40H0M0S
+    Assignment1/RemainingWork : PT40H0M0S -> PT40H0M0S
+  * Assignment1/Cost : (none) -> 0
+  * Assignment1/ActualCost : (none) -> 0
+  * Assignment1/RemainingCost : (none) -> 0
+[S1-K-H]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  * Finish : 2026-04-21T17:00:00 -> 2026-04-28T17:00:00
+    Duration : PT80H0M0S -> PT80H0M0S
+  * Stop : 2026-04-10T17:00:00 -> 2026-04-21T17:00:00
+  * Resume : 2026-04-15T08:00:00 -> 2026-04-22T08:00:00
+  * ResumeValid : 1 -> 0
+    PercentComplete : 50 -> 50
+    RemainingDuration : PT40H0M0S -> PT40H0M0S
+    ActualFinish : (none) -> (none)
+    Assignment1/Units : 0.5 -> 0.5
+    Assignment1/Work : PT40H0M0S -> PT40H0M0S
+    Assignment1/ActualWork : PT20H0M0S -> PT20H0M0S
+    Assignment1/RemainingWork : PT20H0M0S -> PT20H0M0S
+  * Assignment1/Cost : (none) -> 0
+  * Assignment1/ActualCost : (none) -> 0
+  * Assignment1/RemainingCost : (none) -> 0
+[S1-U-1]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Duration : PT80H0M0S -> PT80H0M0S
+    Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  * Resume : (none) -> 2026-04-13T08:00:00
+    ResumeValid : 0 -> 0
+    PercentComplete : 50 -> 50
+    RemainingDuration : PT40H0M0S -> PT40H0M0S
+    ActualFinish : (none) -> (none)
+    Assignment1/Units : 1 -> 1
+    Assignment1/Work : PT80H0M0S -> PT80H0M0S
+    Assignment1/ActualWork : PT40H0M0S -> PT40H0M0S
+    Assignment1/RemainingWork : PT40H0M0S -> PT40H0M0S
+  * Assignment1/Cost : (none) -> 0
+  * Assignment1/ActualCost : (none) -> 0
+  * Assignment1/RemainingCost : (none) -> 0
+[S1-U-H]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+    Duration : PT80H0M0S -> PT80H0M0S
+    Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  * Resume : (none) -> 2026-04-13T08:00:00
+    ResumeValid : 0 -> 0
+    PercentComplete : 50 -> 50
+    RemainingDuration : PT40H0M0S -> PT40H0M0S
+    ActualFinish : (none) -> (none)
+    Assignment1/Units : 0.5 -> 0.5
+    Assignment1/Work : PT40H0M0S -> PT40H0M0S
+    Assignment1/ActualWork : PT20H0M0S -> PT20H0M0S
+    Assignment1/RemainingWork : PT20H0M0S -> PT20H0M0S
+  * Assignment1/Cost : (none) -> 0
+  * Assignment1/ActualCost : (none) -> 0
+  * Assignment1/RemainingCost : (none) -> 0
+[S1-O-1]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-22T17:00:00 -> 2026-04-22T17:00:00
+    Duration : PT104H0M0S -> PT104H0M0S
+  * Stop : 2026-04-21T17:00:00 -> 2026-04-21T16:40:48
+  * Resume : (none) -> 2026-04-21T16:40:48
+    ResumeValid : 0 -> 0
+    PercentComplete : 92 -> 92
+  * RemainingDuration : PT8H0M0S -> PT8H19M12S
+    ActualFinish : (none) -> (none)
+    Assignment1/Units : 1 -> 1
+    Assignment1/Work : PT104H0M0S -> PT104H0M0S
+  * Assignment1/ActualWork : PT96H0M0S -> PT95H40M48S
+  * Assignment1/RemainingWork : PT8H0M0S -> PT8H19M12S
+  * Assignment1/Cost : (none) -> 0
+  * Assignment1/ActualCost : (none) -> 0
+  * Assignment1/RemainingCost : (none) -> 0
+[S1-O-H]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-22T17:00:00 -> 2026-04-22T17:00:00
+    Duration : PT104H0M0S -> PT104H0M0S
+  * Stop : 2026-04-21T17:00:00 -> 2026-04-21T16:40:48
+  * Resume : (none) -> 2026-04-21T16:40:48
+    ResumeValid : 0 -> 0
+    PercentComplete : 92 -> 92
+  * RemainingDuration : PT8H0M0S -> PT8H19M12S
+    ActualFinish : (none) -> (none)
+    Assignment1/Units : 0.5 -> 0.5
+    Assignment1/Work : PT52H0M0S -> PT52H0M0S
+  * Assignment1/ActualWork : PT48H0M0S -> PT47H50M24S
+  * Assignment1/RemainingWork : PT4H0M0S -> PT4H9M36S
+  * Assignment1/Cost : (none) -> 0
+  * Assignment1/ActualCost : (none) -> 0
+  * Assignment1/RemainingCost : (none) -> 0
+[S1-Z-1]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-07T17:00:00 -> 2026-04-07T17:00:00
+    Duration : PT16H0M0S -> PT16H0M0S
+    Stop : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  * Resume : (none) -> 2026-04-06T08:00:00
+    ResumeValid : 0 -> 0
+    PercentComplete : 0 -> 0
+    RemainingDuration : PT16H0M0S -> PT16H0M0S
+    ActualFinish : (none) -> (none)
+    Assignment1/Units : 1 -> 1
+    Assignment1/Work : PT16H0M0S -> PT16H0M0S
+    Assignment1/ActualWork : PT0H0M0S -> PT0H0M0S
+    Assignment1/RemainingWork : PT16H0M0S -> PT16H0M0S
+  * Assignment1/Cost : (none) -> 0
+  * Assignment1/ActualCost : (none) -> 0
+  * Assignment1/RemainingCost : (none) -> 0
+[S1-Z-H]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-07T17:00:00 -> 2026-04-07T17:00:00
+    Duration : PT16H0M0S -> PT16H0M0S
+    Stop : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  * Resume : (none) -> 2026-04-06T08:00:00
+    ResumeValid : 0 -> 0
+    PercentComplete : 0 -> 0
+    RemainingDuration : PT16H0M0S -> PT16H0M0S
+    ActualFinish : (none) -> (none)
+    Assignment1/Units : 0.5 -> 0.5
+    Assignment1/Work : PT8H0M0S -> PT8H0M0S
+    Assignment1/ActualWork : PT0H0M0S -> PT0H0M0S
+    Assignment1/RemainingWork : PT8H0M0S -> PT8H0M0S
+  * Assignment1/Cost : (none) -> 0
+  * Assignment1/ActualCost : (none) -> 0
+  * Assignment1/RemainingCost : (none) -> 0
+[C1-P01]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-07T17:00:00 -> 2026-04-07T17:00:00
+    Duration : PT16H0M0S -> PT16H0M0S
+    Stop : (none) -> (none)
+    Resume : (none) -> (none)
+  * ResumeValid : (none) -> 0
+    PercentComplete : 0 -> 0
+    RemainingDuration : PT16H0M0S -> PT16H0M0S
+    ActualFinish : (none) -> (none)
+    Assignment1/Units : 0.5 -> 0.5
+    Assignment1/Work : PT8H0M0S -> PT8H0M0S
+    Assignment1/ActualWork : PT0H0M0S -> PT0H0M0S
+    Assignment1/RemainingWork : PT8H0M0S -> PT8H0M0S
+  * Assignment1/Cost : 4000000.0 -> 4000000
+    Assignment1/ActualCost : 0 -> 0
+  * Assignment1/RemainingCost : 4000000.0 -> 4000000
+[C1-P02]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  * Finish : 2026-04-07T17:00:00 -> 2026-04-07T15:00:00
+  * Duration : PT16H0M0S -> PT14H0M0S
+  * Stop : 2026-04-06T17:00:00 -> 2026-04-06T15:01:12
+  * Resume : (none) -> 2026-04-06T15:01:12
+    ResumeValid : 0 -> 0
+  * PercentComplete : 50 -> 43
+  * RemainingDuration : PT8H0M0S -> PT7H58M48S
+    ActualFinish : (none) -> (none)
+    Assignment1/Units : 0.5 -> 0.5
+    Assignment1/Work : PT7H0M0S -> PT7H0M0S
+  * Assignment1/ActualWork : PT3H0M0S -> PT3H0M36S
+  * Assignment1/RemainingWork : PT4H0M0S -> PT3H59M24S
+  * Assignment1/Cost : 3500000.0 -> 3500000
+  * Assignment1/ActualCost : 1500000 -> 1505000
+  * Assignment1/RemainingCost : 2000000.0 -> 1995000
+[C1-P03]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-08T17:00:00 -> 2026-04-08T17:00:00
+    Duration : PT24H0M0S -> PT24H0M0S
+  * Stop : 2026-04-07T17:00:00 -> 2026-04-08T08:04:48
+  * Resume : (none) -> 2026-04-08T08:04:48
+    ResumeValid : 0 -> 0
+    PercentComplete : 67 -> 67
+  * RemainingDuration : PT8H0M0S -> PT7H55M12S
+    ActualFinish : (none) -> (none)
+    Assignment1/Units : 0.5 -> 0.5
+    Assignment1/Work : PT12H0M0S -> PT12H0M0S
+  * Assignment1/ActualWork : PT8H0M0S -> PT8H2M24S
+  * Assignment1/RemainingWork : PT4H0M0S -> PT3H57M36S
+  * Assignment1/Cost : 6000000.0 -> 6000000
+  * Assignment1/ActualCost : 4000000 -> 4020000
+  * Assignment1/RemainingCost : 2000000.0 -> 1980000
+[C1-P04]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-07T17:00:00 -> 2026-04-07T17:00:00
+    Duration : PT16H0M0S -> PT16H0M0S
+  * Stop : (none) -> 2026-04-07T17:00:00
+  * Resume : (none) -> 2026-04-07T17:00:00
+  * ResumeValid : (none) -> 0
+    PercentComplete : 100 -> 100
+    RemainingDuration : PT0H0M0S -> PT0H0M0S
+    ActualFinish : 2026-04-07T17:00:00 -> 2026-04-07T17:00:00
+    Assignment1/Units : 0.625 -> 0.625
+    Assignment1/Work : PT10H0M0S -> PT10H0M0S
+    Assignment1/ActualWork : PT10H0M0S -> PT10H0M0S
+    Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+  * Assignment1/Cost : 5000000.0 -> 5000000
+    Assignment1/ActualCost : 5000000 -> 5000000
+  * Assignment1/RemainingCost : 0.0 -> 0
+[C1-P05]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-07T17:00:00 -> 2026-04-07T17:00:00
+  * Duration : PT16H0M0S -> PT8H0M0S
+  * Stop : 2026-04-06T17:00:00 -> (none)
+    Resume : (none) -> (none)
+    ResumeValid : 0 -> 0
+  * PercentComplete : 50 -> 0
+    RemainingDuration : PT8H0M0S -> PT8H0M0S
+    ActualFinish : (none) -> (none)
+    Assignment1/Units : 0.5 -> 0.5
+    Assignment1/Work : PT4H0M0S -> PT4H0M0S
+    Assignment1/ActualWork : PT0H0M0S -> PT0H0M0S
+    Assignment1/RemainingWork : PT4H0M0S -> PT4H0M0S
+  * Assignment1/Cost : 2000000.0 -> 2000000
+    Assignment1/ActualCost : 0 -> 0
+  * Assignment1/RemainingCost : 2000000.0 -> 2000000
+[C1-P07]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  * Finish : 2026-04-07T17:00:00 -> 2026-04-06T17:00:00
+  * Duration : PT16H0M0S -> PT8H0M0S
+    Stop : 2026-04-06T17:00:00 -> 2026-04-06T17:00:00
+  * Resume : (none) -> 2026-04-06T17:00:00
+    ResumeValid : 0 -> 0
+  * PercentComplete : 50 -> 100
+  * RemainingDuration : PT8H0M0S -> PT0H0M0S
+  * ActualFinish : (none) -> 2026-04-06T17:00:00
+  * Assignment1/Units : 0 -> 0.375
+    Assignment1/Work : PT3H0M0S -> PT3H0M0S
+    Assignment1/ActualWork : PT3H0M0S -> PT3H0M0S
+    Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+    Assignment1/Cost : 1500000 -> 1500000
+    Assignment1/ActualCost : 1500000 -> 1500000
+    Assignment1/RemainingCost : 0 -> 0
+[C1-P08]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-07T17:00:00 -> 2026-04-07T17:00:00
+    Duration : PT16H0M0S -> PT16H0M0S
+  * Stop : (none) -> 2026-04-07T17:00:00
+  * Resume : (none) -> 2026-04-07T17:00:00
+  * ResumeValid : (none) -> 0
+    PercentComplete : 100 -> 100
+    RemainingDuration : PT0H0M0S -> PT0H0M0S
+    ActualFinish : 2026-04-07T17:00:00 -> 2026-04-07T17:00:00
+    Assignment1/Units : 0 -> 0
+  * Assignment1/Work : PT0H0M0S -> PT16H0M0S
+  * Assignment1/ActualWork : PT0H0M0S -> PT16H0M0S
+    Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+  * Assignment1/Cost : 0.0 -> 8000000
+  * Assignment1/ActualCost : 0 -> 8000000
+  * Assignment1/RemainingCost : 0.0 -> 0
+[C1-P09]
+    Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+    Finish : 2026-04-09T17:00:00 -> 2026-04-09T17:00:00
+    Duration : PT32H0M0S -> PT32H0M0S
+    Stop : 2026-04-08T17:00:00 -> 2026-04-08T17:00:00
+  * Resume : (none) -> 2026-04-09T08:00:00
+    ResumeValid : 0 -> 0
+    PercentComplete : 75 -> 75
+    RemainingDuration : PT8H0M0S -> PT8H0M0S
+    ActualFinish : (none) -> (none)
+    Assignment1/Units : 0.5 -> 0.5
+    Assignment1/Work : PT16H0M0S -> PT16H0M0S
+    Assignment1/ActualWork : PT12H0M0S -> PT12H0M0S
+    Assignment1/RemainingWork : PT4H0M0S -> PT4H0M0S
+  * Assignment1/Cost : 8000000.0 -> 8000000
+    Assignment1/ActualCost : 6000000 -> 6000000
+  * Assignment1/RemainingCost : 2000000.0 -> 2000000
+[K01]
+    Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  * Finish : 2026-04-17T17:00:00 -> 2026-04-23T12:00:00
+  * Duration : PT28H0M0S -> PT56H0M0S
+    Stop : 2026-04-14T12:00:00 -> 2026-04-14T12:00:00
+    Resume : 2026-04-15T08:00:00 -> 2026-04-15T08:00:00
+    ResumeValid : 0 -> 0
+  * PercentComplete : 71 -> 36
+  * RemainingDuration : PT8H0M0S -> PT36H0M0S
+    ActualFinish : (none) -> (none)
+[K02]
+    Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  * Finish : 2026-04-17T17:00:00 -> 2026-04-23T12:00:00
+  * Duration : PT28H0M0S -> PT56H0M0S
+    Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+    Resume : 2026-04-14T08:00:00 -> 2026-04-14T08:00:00
+    ResumeValid : 0 -> 0
+  * PercentComplete : 57 -> 29
+  * RemainingDuration : PT12H0M0S -> PT40H0M0S
+    ActualFinish : (none) -> (none)
+[K03]
+    Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  * Finish : 2026-04-14T12:00:00 -> 2026-04-15T17:00:00
+  * Duration : PT20H0M0S -> PT28H0M0S
+    Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+    Resume : 2026-04-14T08:00:00 -> 2026-04-14T08:00:00
+    ResumeValid : 0 -> 0
+  * PercentComplete : 80 -> 57
+  * RemainingDuration : PT4H0M0S -> PT12H0M0S
+    ActualFinish : (none) -> (none)
+[K04]
+    Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  * Finish : 2026-04-15T17:00:00 -> 2026-04-21T12:00:00
+  * Duration : PT28H0M0S -> PT40H0M0S
+    Stop : 2026-04-14T12:00:00 -> 2026-04-14T12:00:00
+    Resume : 2026-04-15T08:00:00 -> 2026-04-15T08:00:00
+    ResumeValid : 0 -> 0
+  * PercentComplete : 71 -> 50
+  * RemainingDuration : PT8H0M0S -> PT20H0M0S
+    ActualFinish : (none) -> (none)
+[K05]
+    Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  * Finish : 2026-04-15T17:00:00 -> 2026-04-21T12:00:00
+  * Duration : PT28H0M0S -> PT40H0M0S
+    Stop : 2026-04-14T10:00:00 -> 2026-04-14T10:00:00
+    Resume : 2026-04-14T10:00:00 -> 2026-04-14T10:00:00
+    ResumeValid : 0 -> 0
+  * PercentComplete : 64 -> 45
+  * RemainingDuration : PT10H0M0S -> PT22H0M0S
+    ActualFinish : (none) -> (none)
+[K06]
+    Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  * Finish : 2026-04-20T17:00:00 -> 2026-04-24T17:00:00
+  * Duration : PT36H0M0S -> PT64H0M0S
+    Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+    Resume : 2026-04-15T08:00:00 -> 2026-04-15T08:00:00
+    ResumeValid : 1 -> 1
+  * PercentComplete : 44 -> 25
+  * RemainingDuration : PT20H0M0S -> PT48H0M0S
+    ActualFinish : (none) -> (none)
+[K07N]
+    Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+    Finish : 2026-04-20T17:00:00 -> 2026-04-20T17:00:00
+    Duration : PT36H0M0S -> PT36H0M0S
+    Stop : (none) -> (none)
+    Resume : (none) -> (none)
+  * ResumeValid : (none) -> 0
+    PercentComplete : 0 -> 0
+    RemainingDuration : PT36H0M0S -> PT36H0M0S
+    ActualFinish : (none) -> (none)
+[K08]
+    Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  * Finish : 2026-04-15T17:00:00 -> 2026-04-21T12:00:00
+  * Duration : PT28H0M0S -> PT40H0M0S
+  * Stop : (none) -> 2026-04-21T12:00:00
+  * Resume : (none) -> 2026-04-21T12:00:00
+  * ResumeValid : (none) -> 0
+    PercentComplete : 100 -> 100
+    RemainingDuration : PT0H0M0S -> PT0H0M0S
+  * ActualFinish : 2026-04-15T17:00:00 -> 2026-04-21T12:00:00
+[K09]
+    Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  * Finish : 2026-04-20T17:00:00 -> 2026-04-24T12:00:00
+  * Duration : PT36H0M0S -> PT64H0M0S
+    Stop : 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+    Resume : 2026-04-20T08:00:00 -> 2026-04-20T08:00:00
+    ResumeValid : 0 -> 0
+  * PercentComplete : 78 -> 44
+  * RemainingDuration : PT8H0M0S -> PT36H0M0S
+    ActualFinish : (none) -> (none)
+[K10]
+    Start : 2026-04-14T08:00:00 -> 2026-04-14T08:00:00
+    Finish : 2026-04-14T12:00:00 -> 2026-04-14T12:00:00
+    Duration : PT4H0M0S -> PT4H0M0S
+    Stop : (none) -> (none)
+    Resume : (none) -> (none)
+  * ResumeValid : (none) -> 0
+    PercentComplete : 0 -> 0
+    RemainingDuration : PT4H0M0S -> PT4H0M0S
+    ActualFinish : (none) -> (none)
+[K01]
+    Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  * Finish : 2026-04-17T17:00:00 -> 2026-04-23T12:00:00
+  * Duration : PT28H0M0S -> PT56H0M0S
+    Stop : 2026-04-14T12:00:00 -> 2026-04-14T12:00:00
+    Resume : 2026-04-15T08:00:00 -> 2026-04-15T08:00:00
+    ResumeValid : 0 -> 0
+  * PercentComplete : 71 -> 36
+  * RemainingDuration : PT8H0M0S -> PT36H0M0S
+    ActualFinish : (none) -> (none)
+[K02]
+    Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  * Finish : 2026-04-17T17:00:00 -> 2026-04-23T12:00:00
+  * Duration : PT28H0M0S -> PT56H0M0S
+    Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+    Resume : 2026-04-14T08:00:00 -> 2026-04-14T08:00:00
+    ResumeValid : 0 -> 0
+  * PercentComplete : 57 -> 29
+  * RemainingDuration : PT12H0M0S -> PT40H0M0S
+    ActualFinish : (none) -> (none)
+[K03]
+    Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  * Finish : 2026-04-14T12:00:00 -> 2026-04-15T17:00:00
+  * Duration : PT20H0M0S -> PT28H0M0S
+    Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+    Resume : 2026-04-14T08:00:00 -> 2026-04-14T08:00:00
+    ResumeValid : 0 -> 0
+  * PercentComplete : 80 -> 57
+  * RemainingDuration : PT4H0M0S -> PT12H0M0S
+    ActualFinish : (none) -> (none)
+[K04]
+    Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  * Finish : 2026-04-15T17:00:00 -> 2026-04-21T12:00:00
+  * Duration : PT28H0M0S -> PT40H0M0S
+    Stop : 2026-04-14T12:00:00 -> 2026-04-14T12:00:00
+    Resume : 2026-04-15T08:00:00 -> 2026-04-15T08:00:00
+    ResumeValid : 0 -> 0
+  * PercentComplete : 71 -> 50
+  * RemainingDuration : PT8H0M0S -> PT20H0M0S
+    ActualFinish : (none) -> (none)
+[K05]
+    Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  * Finish : 2026-04-15T17:00:00 -> 2026-04-21T12:00:00
+  * Duration : PT28H0M0S -> PT40H0M0S
+    Stop : 2026-04-14T10:00:00 -> 2026-04-14T10:00:00
+    Resume : 2026-04-14T10:00:00 -> 2026-04-14T10:00:00
+    ResumeValid : 0 -> 0
+  * PercentComplete : 64 -> 45
+  * RemainingDuration : PT10H0M0S -> PT22H0M0S
+    ActualFinish : (none) -> (none)
+[K06]
+    Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  * Finish : 2026-04-20T17:00:00 -> 2026-04-24T17:00:00
+  * Duration : PT36H0M0S -> PT64H0M0S
+    Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+    Resume : 2026-04-15T08:00:00 -> 2026-04-15T08:00:00
+    ResumeValid : 1 -> 1
+  * PercentComplete : 44 -> 25
+  * RemainingDuration : PT20H0M0S -> PT48H0M0S
+    ActualFinish : (none) -> (none)
+[K07N]
+    Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+    Finish : 2026-04-20T17:00:00 -> 2026-04-20T17:00:00
+    Duration : PT36H0M0S -> PT36H0M0S
+    Stop : (none) -> (none)
+    Resume : (none) -> (none)
+  * ResumeValid : (none) -> 0
+    PercentComplete : 0 -> 0
+    RemainingDuration : PT36H0M0S -> PT36H0M0S
+    ActualFinish : (none) -> (none)
+[K08]
+    Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  * Finish : 2026-04-15T17:00:00 -> 2026-04-21T12:00:00
+  * Duration : PT28H0M0S -> PT40H0M0S
+  * Stop : (none) -> 2026-04-21T12:00:00
+  * Resume : (none) -> 2026-04-21T12:00:00
+  * ResumeValid : (none) -> 0
+    PercentComplete : 100 -> 100
+    RemainingDuration : PT0H0M0S -> PT0H0M0S
+  * ActualFinish : 2026-04-15T17:00:00 -> 2026-04-21T12:00:00
+[K09]
+    Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  * Finish : 2026-04-20T17:00:00 -> 2026-04-24T12:00:00
+  * Duration : PT36H0M0S -> PT64H0M0S
+    Stop : 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+    Resume : 2026-04-20T08:00:00 -> 2026-04-20T08:00:00
+    ResumeValid : 0 -> 0
+  * PercentComplete : 78 -> 44
+  * RemainingDuration : PT8H0M0S -> PT36H0M0S
+    ActualFinish : (none) -> (none)
+[K10]
+    Start : 2026-04-14T08:00:00 -> 2026-04-14T08:00:00
+    Finish : 2026-04-14T12:00:00 -> 2026-04-14T12:00:00
+    Duration : PT4H0M0S -> PT4H0M0S
+    Stop : (none) -> (none)
+    Resume : (none) -> (none)
+  * ResumeValid : (none) -> 0
+    PercentComplete : 0 -> 0
+    RemainingDuration : PT4H0M0S -> PT4H0M0S
+    ActualFinish : (none) -> (none)
+OK
