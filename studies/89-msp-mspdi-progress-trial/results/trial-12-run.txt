@@ -1,0 +1,48 @@
+﻿Project version: 16.0 build 16.0.20729; was running: False
+  [after ten saves] Start=04-17 08:00; saved starts: 1=04-06 08:00; 2=04-07 08:00; 3=04-08 08:00; 4=04-09 08:00; 5=04-10 08:00; 6=04-13 08:00; 7=04-14 08:00; 8=04-15 08:00; 9=04-16 08:00; 10=04-17 08:00
+  [eleventh save, into number 1 again] Start=04-20 08:00; saved starts: 1=04-20 08:00; 2=04-07 08:00; 3=04-08 08:00; 4=04-09 08:00; 5=04-10 08:00; 6=04-13 08:00; 7=04-14 08:00; 8=04-15 08:00; 9=04-16 08:00; 10=04-17 08:00
+  XML eleven.xml [X]
+      definition: FieldID=188743732; FieldName=開始日 1; Alias=(none)
+      definition: FieldID=188743733; FieldName=終了日 1; Alias=(none)
+      definition: FieldID=188743735; FieldName=開始日 2; Alias=(none)
+      definition: FieldID=188743736; FieldName=終了日 2; Alias=(none)
+      definition: FieldID=188743738; FieldName=開始日 3; Alias=(none)
+      definition: FieldID=188743739; FieldName=終了日 3; Alias=(none)
+      definition: FieldID=188743741; FieldName=開始日 4; Alias=(none)
+      definition: FieldID=188743742; FieldName=終了日 4; Alias=(none)
+      definition: FieldID=188743744; FieldName=開始日 5; Alias=(none)
+      definition: FieldID=188743745; FieldName=終了日 5; Alias=(none)
+      definition: FieldID=188743962; FieldName=開始日 6; Alias=(none)
+      definition: FieldID=188743963; FieldName=終了日 6; Alias=(none)
+      definition: FieldID=188743964; FieldName=開始日 7; Alias=(none)
+      definition: FieldID=188743965; FieldName=終了日 7; Alias=(none)
+      definition: FieldID=188743966; FieldName=開始日 8; Alias=(none)
+      definition: FieldID=188743967; FieldName=終了日 8; Alias=(none)
+      definition: FieldID=188743968; FieldName=開始日 9; Alias=(none)
+      definition: FieldID=188743969; FieldName=終了日 9; Alias=(none)
+      definition: FieldID=188743970; FieldName=開始日 10; Alias=(none)
+      definition: FieldID=188743971; FieldName=終了日 10; Alias=(none)
+      Task: Start=2026-04-20T08:00:00; Finish=2026-05-01T17:00:00; ActualStart=(none); PercentComplete=0
+      ExtendedAttribute: FieldID=188743732; Value=2026-04-20T08:00:00
+      ExtendedAttribute: FieldID=188743735; Value=2026-04-07T08:00:00
+      ExtendedAttribute: FieldID=188743738; Value=2026-04-08T08:00:00
+      ExtendedAttribute: FieldID=188743741; Value=2026-04-09T08:00:00
+      ExtendedAttribute: FieldID=188743744; Value=2026-04-10T08:00:00
+      ExtendedAttribute: FieldID=188743962; Value=2026-04-13T08:00:00
+      ExtendedAttribute: FieldID=188743964; Value=2026-04-14T08:00:00
+      ExtendedAttribute: FieldID=188743966; Value=2026-04-15T08:00:00
+      ExtendedAttribute: FieldID=188743968; Value=2026-04-16T08:00:00
+      ExtendedAttribute: FieldID=188743970; Value=2026-04-17T08:00:00
+      ExtendedAttribute: FieldID=188743733; Value=2026-05-01T17:00:00
+      ExtendedAttribute: FieldID=188743736; Value=2026-04-20T17:00:00
+      ExtendedAttribute: FieldID=188743739; Value=2026-04-21T17:00:00
+      ExtendedAttribute: FieldID=188743742; Value=2026-04-22T17:00:00
+      ExtendedAttribute: FieldID=188743745; Value=2026-04-23T17:00:00
+      ExtendedAttribute: FieldID=188743963; Value=2026-04-24T17:00:00
+      ExtendedAttribute: FieldID=188743965; Value=2026-04-27T17:00:00
+      ExtendedAttribute: FieldID=188743967; Value=2026-04-28T17:00:00
+      ExtendedAttribute: FieldID=188743969; Value=2026-04-29T17:00:00
+      ExtendedAttribute: FieldID=188743971; Value=2026-04-30T17:00:00
+      Assignment: ResourceUID=1; Start=2026-04-20T08:00:00; Finish=2026-05-01T17:00:00
+  Project elements about baselines or saving: LastSaved=2026-12-29T21:48:00; BaselineForEarnedValue=0
+OK: run folder 20261229-214844
