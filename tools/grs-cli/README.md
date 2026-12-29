@@ -6,7 +6,9 @@ GRS CLI runs [GRS Relay tools](../../src/adapter/mcp-tool-translator/mcp-tool-de
 
 Read-only commands need Node.js 20.19 or later on the 20.x line, or Node.js 22.12 or later. Schedule reads use the named file, and `readDocumentDifferences` also reads the supplied comparison input. Version and schema commands read no schedule file. Validation can use the system clock for `actualDateAfterNow`. The standalone bundle includes the schemas and needs no GRS page, Relay, or network access. The source launcher also needs repository dependencies, including Rolldown, and a writable temporary directory.
 
-All tools require a positional `<grs-json-file>` except `newestKnownGrsJsonVersion`, `pageAgentApiVersion`, and `readSchema`. For a symbolic link, the CLI reads and edits the target and leaves the link in place. Opening an older file converts the schedule in memory and prints conversion notes on stderr. Newer formats and files refused by the codec exit with an error.
+All tools require a positional `<grs-json-file>` except `newestKnownGrsJsonVersion`, `pageAgentApiVersion`, `readSchema`, and `readHowToConvertScheduleToGrsJson`. For a symbolic link, the CLI reads and edits the target and leaves the link in place. Opening an older file converts the schedule in memory and prints conversion notes on stderr. Newer formats and files refused by the codec exit with an error.
+
+Run `grs-cli readHowToConvertScheduleToGrsJson` with no arguments to print instructions for converting a schedule from Excel, PowerPoint, PDF or an image to GRS JSON. The instructions show how to write the file and check it with `validateDocument`.
 
 A boolean argument without a value means `true`. Boolean arguments also accept explicit `true` and `false`. Array arguments accept comma-separated lists and JSON arrays. For `applyFixProposals`, pass an explicit `[]` to apply the recommended fixes. An empty or blank comma list is a usage error. Object arguments accept a path to a JSON file, `-` for stdin, or an inline JSON object. The CLI validates command-line usage before reading files or stdin. Most tools print JSON answers. `readSchema` prints the Relay schema text.
 

@@ -42,6 +42,7 @@ import {
   admittedParamsOf,
   connectionStatusOf,
 } from '../../adapter/mcp-tool-translator/mcp-tool-translator'
+import { imageToJsonPromptTextForAgent } from '../../use-case/import-schedule-from-image/import-schedule-from-image'
 import { openPageResultOf, type DefaultBrowserOptions } from './default-browser'
 import { CLOSE_GOING_AWAY, CLOSE_POLICY_VIOLATION, closeWebSocket, openWebSocket, receiveChunk, sendPing, sendText, type WebSocketLink } from './web-socket-link'
 
@@ -109,12 +110,13 @@ const UNANSWERED_PINGS_TO_DROP = 2
 const HELD_PAGE_PROBE_MS = 5_000
 
 // <generated -- do not edit by hand>
-// From docs/spec/_source/agent-api-members.json (table T-107, the members AM-36, AM-37, AM-30 the relay answers, the MCP-only keys of AM-17 and AM-11, AM-12, AM-13, AM-14, AM-15, AM-34).
-// Spec: AM-36, AM-37, AM-30, AG-12
+// From docs/spec/_source/agent-api-members.json (table T-107, the members AM-36, AM-37, AM-30, AM-42 the relay answers, the MCP-only keys of AM-17 and AM-11, AM-12, AM-13, AM-14, AM-15, AM-34).
+// Spec: AM-36, AM-37, AM-30, AM-42, AG-12
 // Why: the relay answers the members named below from what it carries, so the members work before a page is connected (AG-12 (4)).
 const READ_PAGE_URL = 'readPageUrl'
 const OPEN_PAGE_IN_BROWSER = 'openPageInBrowser'
 const READ_SCHEMA = 'readSchema'
+const READ_HOW_TO_CONVERT_SCHEDULE_TO_GRS_JSON = 'readHowToConvertScheduleToGrsJson'
 // Spec: AM-17, AG-12
 const WATCH_CHANGES = 'watchChanges'
 const WAIT_MS_KEY = 'waitMilliseconds'
@@ -712,11 +714,22 @@ function namesOutsideTheEnum(toolName: string, toolArguments: unknown): McpToolR
   return null
 }
 
+// Spec: IMPS-2194
+/** @purity pure */
+function scheduleConversionInstructionsResultOf(toolArguments: unknown): McpToolResult {
+  if (toolArguments !== undefined && (!isPlainRecord(toolArguments) || Object.keys(toolArguments).length !== 0)) {
+    const member = READ_HOW_TO_CONVERT_SCHEDULE_TO_GRS_JSON
+    return relayRefusalResult('malformedRequest', `${member} takes no arguments`, { member })
+  }
+  return { content: [{ type: 'text', text: imageToJsonPromptTextForAgent('relay') }] }
+}
+
 /** @purity non-pure */
 async function toolCallReplyOf(state: RelayState, id: unknown, params: unknown): Promise<McpReply | null> {
   const name = isPlainRecord(params) ? params['name'] : undefined
   const toolArguments = isPlainRecord(params) ? params['arguments'] : undefined
   if (typeof name !== 'string') return { error: { code: INVALID_PARAMS, message: 'tools/call needs a tool name' } }
+  if (name === READ_HOW_TO_CONVERT_SCHEDULE_TO_GRS_JSON) return { result: scheduleConversionInstructionsResultOf(toolArguments) }
   if (name === READ_SCHEMA) return { result: schemaToolResultOf(state.options, toolArguments) }
   if (name === READ_PAGE_URL) return { result: mcpToolResultOf(name, { result: { pageUrl: state.pageUrl, ...connectionStatusOf(state.admissions, state.page !== null) } }) }
   if (name === OPEN_PAGE_IN_BROWSER) return { result: await openPageResultOf(state, OPEN_PAGE_IN_BROWSER, () => connectionStatusOf(state.admissions, state.page !== null)) }

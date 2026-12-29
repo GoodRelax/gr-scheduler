@@ -10,10 +10,10 @@
 | --- | ---: |
 | 画面に出る語 | 0 |
 | MCP の説明だけに出る語 | 0 |
-| 外との約束の群にあり、凍結した契約で突き合わなかった語 | 6 |
+| 外との約束の群にあり、凍結した契約で突き合わなかった語 | 7 |
 | 仕様とコードの中だけの語 | 452 |
 | 確かめ済み（拠り所あり） | 1294 |
-| 計 | 1752 |
+| 計 | 1753 |
 
 ## 画面に出る語（0 語）
 
@@ -25,7 +25,7 @@
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
 
-## 外との約束の群にあり、凍結した契約で突き合わなかった語（6 語）
+## 外との約束の群にあり、凍結した契約で突き合わなかった語（7 語）
 
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
@@ -34,7 +34,8 @@
 | 3 | `reasonUnsavedEditsExist` | unsavedEditsExist | unsavedEditsExist | reason | 断りと理由 | The GRS page holds unsaved edits, and canDiscardUnsavedEdits true was not given, or the document changed after the refusal that the caller asked the person about. |
 | 4 | `reasonOpenedFileUnreadable` | openedFileUnreadable | openedFileUnreadable | reason | 断りと理由 | GRS could not read the whole file that the person opened: the file is gone, moved, empty, half written, or broken in some places. |
 | 5 | `canDiscardUnsavedEdits` | canDiscardUnsavedEdits | canDiscardUnsavedEdits |  | 断りと理由 | Whether reopenFile may discard the unsaved edits on the GRS page; ask the person first. |
-| 6 | `reopenFile` | reopenFile | reopenFile |  | メンバ | Reads again the file that the person opened on the GRS page, and replaces the document on the screen with the content of the file. |
+| 6 | `readHowToConvertScheduleToGrsJson` | readHowToConvertScheduleToGrsJson | readHowToConvertScheduleToGrsJson |  | メンバ | Returns the instructions that have an AI turn a schedule made in another tool (an Excel workbook, PowerPoint slides, a PDF or an image) into GRS JSON: the English prompt that IC-115 copies, with a part before the prompt for an AI that reads the prompt through a tool and the steps for handing the GRS JSON over through GRS CLI or GRS Relay. GRS Relay and GRS CLI answer the member without a page and without a file. |
+| 7 | `reopenFile` | reopenFile | reopenFile |  | メンバ | Reads again the file that the person opened on the GRS page, and replaces the document on the screen with the content of the file. |
 
 ## 仕様とコードの中だけの語（452 語）
 

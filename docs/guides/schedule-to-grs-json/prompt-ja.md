@@ -151,6 +151,7 @@
       "finish": "2026-04-24T17:00:00",
       "actualStart": "2026-04-06T08:00:00",
       "actualFinish": "2026-04-24T17:00:00",
+      "percentComplete": 100,
       "siblingIndex": 0,
       "grs": {
         "finishSlopeElapsedMinutes": 7200,

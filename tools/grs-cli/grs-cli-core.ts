@@ -30,6 +30,7 @@ import { emptySelection } from '../../src/entity/document-model/selection/select
 import { HISTORY_LIMITS, settingsLimitsOf } from '../../src/framework/single-html-shell/document-write-gate'
 import startupTemplateManifest from '../../src/framework/single-html-shell/startup-template-manifest.json'
 import { saveNameProblemOf } from '../../src/framework/mcp-relay-server/mcp-relay-server'
+import { imageToJsonPromptTextForAgent } from '../../src/use-case/import-schedule-from-image/import-schedule-from-image'
 import {
   emptyChangeWatchers,
   notifyChangeWatchers,
@@ -46,10 +47,13 @@ import { TOOL_NAME, TOOL_TITLE } from './tool-identity'
 
 export type { CliIo } from './cli-io'
 
+const READ_HOW_TO_CONVERT_SCHEDULE_TO_GRS_JSON = 'readHowToConvertScheduleToGrsJson'
+
 export const HEADLESS_TOOLS = [
   'newestKnownGrsJsonVersion',
   'pageAgentApiVersion',
   'readSchema',
+  READ_HOW_TO_CONVERT_SCHEDULE_TO_GRS_JSON,
   'readDocument',
   'readStamp',
   'readSearchRows',
@@ -213,7 +217,8 @@ const emptyDocument: Document = {
 
 /** @purity pure */
 function isFileNeeded(member: string): boolean {
-  return member !== 'newestKnownGrsJsonVersion' && member !== 'pageAgentApiVersion' && member !== 'readSchema'
+  return member !== 'newestKnownGrsJsonVersion' && member !== 'pageAgentApiVersion'
+    && member !== 'readSchema' && member !== READ_HOW_TO_CONVERT_SCHEDULE_TO_GRS_JSON
 }
 
 /** @purity pure */
@@ -260,9 +265,10 @@ function toolHelp(tool: ToolDefinition): string {
       return [`  --${name} (${type}, ${isRequired ? 'required' : 'optional'})${description}`]
     },
   )
+  const fileUsage = tool.name === READ_HOW_TO_CONVERT_SCHEDULE_TO_GRS_JSON ? '' : ` ${file}`
   const argumentsUsage = argumentLines.length === 0 ? '' : ' [--<argument> <value>]...'
   const editOptions = isEditing(tool.name) ? ' [--dryRun] [--writerName NAME]' : ''
-  const usage = `Usage: ${TOOL_NAME} ${tool.name} ${file}${argumentsUsage}${editOptions}`
+  const usage = `Usage: ${TOOL_NAME} ${tool.name}${fileUsage}${argumentsUsage}${editOptions}`
   const examples = TOOL_EXAMPLES[tool.name] ?? []
   const exampleLines = examples.length === 0 ? [] : ['', 'Examples:', ...examples.map((example) => `  ${TOOL_NAME} ${tool.name} ${example}`)]
   return [usage, ...exampleLines, '', toolDescriptionOf(tool), ...(argumentLines.length === 0 ? [] : ['', ...argumentLines])].join('\n')
@@ -383,6 +389,9 @@ function validatedInvocation(invocation: Invocation, tool: ToolDefinition): Invo
 /** @purity pure */
 function invocationOf(tool: ToolDefinition, args: readonly string[]): Invocation {
   const filePath = args[0]?.startsWith('--') === false ? args[0] : undefined
+  if (filePath !== undefined && tool.name === READ_HOW_TO_CONVERT_SCHEDULE_TO_GRS_JSON) {
+    throw new UsageError(`unexpected argument ${filePath}`)
+  }
   if (!filePath && isFileNeeded(tool.name)) throw new UsageError(`${tool.name} needs a file`)
   const isEditTool = isEditing(tool.name)
   const cliArguments: CliArgument[] = []
@@ -868,6 +877,10 @@ function readCheckedFile(path: string, io: CliIo): OpenedSchedule | FailedDecodi
 /** @purity non-pure */
 async function runInvocation(invocation: Invocation, io: CliIo): Promise<number> {
   const { member, filePath, writerName } = invocation
+  if (member === READ_HOW_TO_CONVERT_SCHEDULE_TO_GRS_JSON) {
+    io.writeStdout(imageToJsonPromptTextForAgent('cli'))
+    return 0
+  }
   const params = readArguments(invocation.cliArguments, io)
   if (member === 'validateDocument' && filePath !== undefined) {
     const checked = readCheckedFile(filePath, io)

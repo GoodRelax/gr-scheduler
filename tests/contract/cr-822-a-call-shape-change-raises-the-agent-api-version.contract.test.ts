@@ -91,7 +91,7 @@ const VERSION_FINGERPRINTS: readonly { readonly version: string; readonly finger
   { version: '4.0.0', fingerprint: '4f3b04f346c5adc7c988a47b823456389b00f50693638edde604c1b8e9a26308' },
   // Why: CR-945 and CR-946 add commands and two members (AM-39, AM-40), a minor change (10-versions.md section 1).
   // 4.1.0 is not released, so the pair holds the last call shapes of the CRs that share it.
-  { version: '4.1.0', fingerprint: '0f34fca69f1fca3741b13884befa79efec78be6f109c1bd3e251d6d5a6ebadf7' },
+  { version: '4.1.0', fingerprint: '80065f6142e08f496d48a82d6b306b44607974105a15ffac8894fc4a7728ed39' },
 ]
 
 const NEWEST = VERSION_FINGERPRINTS[VERSION_FINGERPRINTS.length - 1]!

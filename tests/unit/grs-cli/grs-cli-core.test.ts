@@ -43,6 +43,7 @@ const EXPECTED_HEADLESS_TOOLS = [
   'newestKnownGrsJsonVersion',
   'pageAgentApiVersion',
   'readSchema',
+  'readHowToConvertScheduleToGrsJson',
   'readDocument',
   'readStamp',
   'readSearchRows',
@@ -278,7 +279,7 @@ function canCreateFileSymlink(): boolean {
 describe('Relay tools and usage',
   /** @purity non-pure */
   () => {
-    it('lists the fifteen headless tools and refuses a tool that needs the page',
+    it('lists the sixteen headless tools and refuses a tool that needs the page',
       /** @purity non-pure */
       async () => {
         expect(HEADLESS_TOOLS).toEqual(EXPECTED_HEADLESS_TOOLS)

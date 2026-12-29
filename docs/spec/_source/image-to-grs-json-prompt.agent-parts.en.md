@@ -5,6 +5,7 @@ A GRS tool handed you the prompt below, so the prompt was not written for you by
 - The blanks in [ ] under "Attachments" and "Assumptions" are for a person to fill. Fill each blank from the files the person gave you and from the words of the person. Before you write the GRS JSON, ask the person about each blank that the files and the words do not answer and that has no default. Keep the default of a blank that names a default, unless the person said otherwise.
 - No schema file is attached. Read the GRS JSON Schema with the readSchema tool instead: first with part 'notes', then with part 'document' and the defs you need (for example Task, TaskGroup, PredecessorLink, Resource and Assignment), or with part 'document' and returnsWholeSchema true.
 - Step 3 of "Output" changes: do not put the GRS JSON in your answer. Hand the GRS JSON over as "Handing over the GRS JSON" at the end says.
+- When the original has a date or a person's name that you cannot read, or a bar whose dates you cannot place on the time scale, do not fill the date or the name with a guess: ask the person, and write the GRS JSON after the person answers. When the original shows no people, do not ask about people.
 - Write the tables, the lists and the questions for the person in the language the person writes in.
 <!-- part: cli -->
 # Handing over the GRS JSON (GRS CLI)

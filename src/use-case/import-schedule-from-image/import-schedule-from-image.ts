@@ -23,3 +23,13 @@ export function imageToJsonPromptText(language: 'ja' | 'en', grsJsonVersion: str
 export function imageToJsonSchemaFile(): { readonly fileName: string; readonly text: string } {
   return { fileName: imageToJsonPrompt.schemaFileName, text: imageToJsonPrompt.schema + '\n' }
 }
+
+// Spec: FR-392, IMPS-2188
+/** @purity pure */
+export function imageToJsonPromptTextForAgent(
+  route: 'cli' | 'relay',
+  grsJsonVersion: string = imageToJsonPrompt.schemaVersion,
+): string {
+  const { agentParts } = imageToJsonPrompt
+  return [agentParts.before, imageToJsonPromptText('en', grsJsonVersion).trimEnd(), agentParts[route]].join('\n\n')
+}
