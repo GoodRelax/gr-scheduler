@@ -189,7 +189,7 @@ MSPDI にエクスポートするとき（β 版） / Export to MSPDI (Beta)
 
 ## 11. GRS JSON の名前（β）
 
-持ち主は、次の 3 つの改名を選んだ（問 4-16）。どれも `scheduleData.tasks[]` の項目で、位置と型は変わらない。割合の持ち方と API の命令の名前は、まだ答えを待つ。
+持ち主は、次の 3 つの改名を選んだ（問 4-16）。どれも `scheduleData.tasks[]` の項目で、位置と型は変わらない。API の命令の名前は、まだ答えを待つ。
 
 | 今の key | 新しい key | 変わる物 |
 |:---|:---|:---|
@@ -223,3 +223,27 @@ MSPDI にエクスポートするとき（β 版） / Export to MSPDI (Beta)
 | `isSuspended`: 無し（進行中） | `Resume` = `Stop` の次の稼働時間、`ResumeValid` = `0` |
 | `isSuspended`: `true`、`plannedResume`: あり | `Resume` = 再開予定日、`ResumeValid` = `1` |
 | `isSuspended`: `true`、`plannedResume`: 無し | `Resume` は書かない、`ResumeValid` = `0` |
+
+## 12. 予実期間比と完了率（β）
+
+今の `percentComplete` は、名前は MSPDI の完了率と同じだが、中身は違う値だった。持ち主は、2 つの値を分けた（問 4-16）。
+
+| | 予実期間比 | 完了率 |
+|:---|:---|:---|
+| 式 | 実績の期間 ÷ 予定の期間 | 実績の期間 ÷（実績の期間 + 残りの期間） |
+| 出す所 | 画面と API（`actualToPlannedDurationPercent`） | MSPDI の `PercentComplete` だけ |
+| 100 を超えるか | 超える | 超えない。未完了は 99 まで、完了は 100 |
+| 例: 予定 10 日、実績 12 日で未完了（残り 1 日） | 120% | 92%（12 ÷ 13） |
+
+### GRS JSON に予実期間比を書くか
+
+| 案 | 選ばなかった理由 |
+|:---|:---|
+| 書き、読み込まない | AI がファイルの日付だけを直すと、GRS で開いて保存するまで古い値が残る。持ち主は「SSOTに反する。 必要ならAPIで読めってことで。」と退けた |
+| **書かない。画面と API にだけ出す** | **選んだ案** |
+
+### 画面の言葉
+
+「完了率 / % Complete」は、完了の割合と誤解される。「予実期間比 [ 120 ] % / Actual to Planned Duration [ 120 ] %」に変える。`Ratio` は `%` と意味が重なるので入れない。
+
+あわせて変わる key: 棒の横のラベルを出す設定 `isPercentCompleteLabelVisible` → `isActualToPlannedDurationLabelVisible`、表の絞り込みと並べ替えの列の名前 `percentComplete` → `actualToPlannedDurationPercent`。
