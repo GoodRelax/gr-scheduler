@@ -751,7 +751,11 @@ Accepting the MSPDI value of 完了率（`PercentComplete`） makes the displaye
 1 項目でも異なれば `GRS` は現在の `GRS` の進捗を書き戻す。  
 完了率（`PercentComplete`）は期間の進み具合で、変更ありのタスクでは `GRS` の値を書く。  
 作業の完了率（`PercentWorkComplete`）は作業時間の進み具合で、`GRS` が計算しないため、変更ありのタスクでは書かない。  
-進捗が変わったタスクでは、`GRS` は、`GRS` が計算しない進捗の値を書かず、人が見積もった予定工数の原値を保つ。  
+進捗が変わったタスクとその割り当てでは、`GRS` は表 T-764 に従い、計算しない進捗・実績・残りの値を書かない。  
+割り当ての実績と残りの工数の `TimephasedData` も省く。  
+割り当て自体、`Units`、予定工数・予定費用、固定費用とその計上方法、基準計画、予定の `TimephasedData` は保つ。  
+省いた原値も文書に残す。  
+変更ありのタスクまたはその割り当てで、原値が 0 でない実績工数か実績費用（時間外を含む）を省いたときに限り、`GRS` はエクスポートの後に `EX-36` の通知を 1 回出す。  
 カレンダーの変更は日付を変えずに `percentComplete` と `actualWorkingMinutes` を変え得るため、`GRS` は両方の計算値を求め直して比較に含める。
 
 **Dates are the sole authority for progress inside GRS.**  
@@ -760,7 +764,9 @@ GRS keeps the original MSPDI values in `progressInMspdiFile` solely as the other
 At export, GRS compares current progress with GRS progress at import for each task.  
 GRS writes back the other party's record on a complete match and current GRS progress on any difference.  
 For a task with changed progress, GRS writes the GRS percentage of duration completed to 完了率（`PercentComplete`） and omits 作業の完了率（`PercentWorkComplete`） because GRS does not calculate the percentage of work completed.  
-For a task with changed progress, GRS omits progress values that GRS does not calculate and preserves the original planned work estimates.  
+For a task with changed progress and its assignments, GRS omits the progress, actual and remaining values that it does not calculate, as specified in table T-764. This includes assignment `TimephasedData` for actual and remaining work.  
+GRS preserves each assignment, `Units`, planned work and cost, fixed cost and its accrual method, baselines and planned `TimephasedData`. The document retains the omitted originals.  
+GRS gives the `EX-36` notice once after export only if it omitted a nonzero original actual work or actual cost value, including overtime, from a task with changed progress or one of its assignments.  
 GRS recalculates and compares `percentComplete` and `actualWorkingMinutes` because a calendar change can alter both calculated values without changing dates.
 
 **Status** —— `Accepted`。  

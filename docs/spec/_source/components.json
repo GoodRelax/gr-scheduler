@@ -377,7 +377,7 @@
   {
    "name": "WriteBackToWbsMaster",
    "shape": "component",
-   "description": "Determines whether omitted original values on tasks with changed progress require an export notice (UC-023).",
+   "description": "Determines whether export omitted nonzero original actual work or actual cost, including overtime, from a task with changed progress or one of its assignments (UC-023).",
    "remark": "UC-023"
   },
   {

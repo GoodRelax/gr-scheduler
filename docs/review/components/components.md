@@ -65,7 +65,7 @@
 | usecase | ShiftWholeSchedule | Tells whether a bundle of writes is a whole schedule shift (UC-020). | UC-020 |
 | usecase | SearchTasks | Makes the writes that open the task group of a jump target and its ancestors and bring it into view (UC-021). | UC-021 |
 | usecase | ImportScheduleFromImage | Builds the prompt that has an AI turn a schedule image into GRS JSON, and the schema file sent with it (UC-022). | UC-022 |
-| usecase | WriteBackToWbsMaster | Determines whether omitted original values on tasks with changed progress require an export notice (UC-023). | UC-023 |
+| usecase | WriteBackToWbsMaster | Determines whether export omitted nonzero original actual work or actual cost, including overtime, from a task with changed progress or one of its assignments (UC-023). | UC-023 |
 | usecase | FoldTaskGroups | Names EditDocument's table T-328 judgment as the entry that opens and closes the task group tree (UC-024). | UC-024 |
 
 ## Edges

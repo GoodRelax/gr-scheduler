@@ -1102,7 +1102,7 @@
   {
    "id": "RS-77",
    "scene": {
-    "ja": "**`MSPDI` へのエクスポートで、進捗が変わったタスクのうち、`GRS` が `EX-33`〜`EX-35` の原値を 1 つ以上書かなかったタスクが 1 件以上あった**"
+    "ja": "**`MSPDI` へのエクスポートで、表 T-763 で変更ありと判じたタスクまたはその割り当てから、`GRS` が表 T-764 に従い、原値が 0 でない `ActualWork`・`ActualOvertimeWork`・`ActualCost`・`ActualOvertimeCost` のいずれかを 1 つ以上省いた**"
    },
    "manner": "NT-5",
    "source": {

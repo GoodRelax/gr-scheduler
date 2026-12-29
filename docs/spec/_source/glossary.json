@@ -44405,8 +44405,8 @@
     "ja": "WriteBackToWbsMaster"
    },
    "definition": {
-    "en": "The use case UC-023 determines whether omitted original values on tasks with changed progress require an export notice (CP-65). (src/use-case/write-back-to-wbs-master)",
-    "ja": "UC-023 のユースケース。進捗が変わったタスクで原値を省いたために通知する文書を見分ける（CP-65）。（src/use-case/write-back-to-wbs-master）"
+    "en": "The use case UC-023 determines whether export omitted nonzero original actual work or actual cost, including overtime, from a task with changed progress or one of its assignments (CP-65). (src/use-case/write-back-to-wbs-master)",
+    "ja": "UC-023 のユースケース。進捗が変わったタスクまたはその割り当てで、原値が 0 でない実績工数か実績費用（時間外を含む）を省いた文書を見分ける（CP-65）。（src/use-case/write-back-to-wbs-master）"
    },
    "xGroup": "usecaseComponents",
    "xUses": [

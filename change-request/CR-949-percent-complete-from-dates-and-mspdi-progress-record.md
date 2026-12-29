@@ -2,7 +2,7 @@
 
 > 状態: 仕様だけを当てた。実装と試験は別の作業で行う。  
 > 根拠: 2026-12-29、持ち主の裁定（`_cr949-draft.md` の付録 A・B）。  
-> 新しい ID: `CR-949`、表 T-762〜T-764、`MR-5`〜`MR-8`、`EX-21`〜`EX-37`、`RS-118`・`RS-119`。
+> 新しい ID: `CR-949`、表 T-762〜T-764、`MR-5`〜`MR-8`、`EX-21`〜`EX-43`、`RS-118`・`RS-119`。
 
 ---
 
@@ -62,26 +62,22 @@
 
 ### 表 T-764 —— エクスポート
 
-`GRS` は表 T-763 でタスクごとに変更の有無を判じる。
-変更なしなら、`EX-26`〜`EX-32` は `progressInMspdiFile` から、`EX-33`〜`EX-35` と `EX-37` は `grs.passthrough` から原値を戻す。
-元のファイルに無かった要素は無いまま戻す。
+`GRS` は表 T-763 の判定をタスクとその全割り当てに当てる。
+変更なしなら `EX-26`〜`EX-32` は `progressInMspdiFile` から、ほかの対象要素は各 `grs.passthrough` から原値を戻す。`Units` は `EX-14` に従う。
 
-変更ありなら、`GRS` が作ったタスクと同じ形で進捗を書く。
-`EX-26`〜`EX-32` には現在の `GRS` の値を使う。
-完了率（`PercentComplete`）は期間の進み具合で、変更ありのタスクでは `GRS` の値を書く。作業の完了率（`PercentWorkComplete`）は作業時間の進み具合で、`GRS` が計算しないため、変更ありのタスクでは書かない。
-経過した稼働時間だけでは、残りの期間も、担当者が費やした工数も決まらない。
-新しい進捗と古い値が並ぶのを防ぐため、`GRS` は、`Task` 直下の次の要素をエクスポートするファイルに書かない。
+変更ありなら `EX-26`〜`EX-32` に現在の進捗を書く。`PercentComplete` は 100 を超えてもそのまま書く。
+経過した稼働時間だけでは担当者の工数や費用は決まらない。`GRS` は計算しない次の値を省く。
 
-- `EX-33` —— `RemainingDuration`。
-- `EX-34` —— 作業の完了率（`PercentWorkComplete`）・`PhysicalPercentComplete`。
-- `EX-35` —— `ActualWork`・`RemainingWork`・`ActualOvertimeWork`・`RemainingOvertimeWork`。
+- `Task`（`EX-33`・`EX-34`）—— `RemainingDuration`・`PercentWorkComplete`・`PhysicalPercentComplete`。
+- `Task` と `Assignment`（`EX-35`・`EX-38`）—— `ActualWork`・`RemainingWork`・`ActualOvertimeWork`・`RemainingOvertimeWork`。
+- `Assignment`（`EX-39`・`EX-40`）—— `PercentWorkComplete`・`ActualStart`・`ActualFinish`・`Stop`・`Resume` と、残り・実績・時間外実績の工数の `TimephasedData`（`Type` は順に `1`・`2`・`3`）。
+- `Task` と `Assignment`（`EX-42`）—— `ActualCost`・`RemainingCost`・`ActualOvertimeCost`・`RemainingOvertimeCost`。
 
-`EX-37` の `Work` と `OvertimeWork` は人が見積もった予定工数なので、変更ありでも原値を戻す。
-エクスポートで省いた値も文書には残す。進捗をインポート時の値に戻せば、元の値を書き戻せる。
+`EX-37`・`EX-41`・`EX-43` は割り当て自体、`Units`、予定工数・予定費用（時間外を含む）、固定費用とその計上方法、基準計画、予定の `TimephasedData` を保つ。
+省いた原値も文書に残し、進捗を復元すれば書き戻す。
 
-`EX-36` では、変更ありのタスクで `EX-33`〜`EX-35` の原値を 1 つ以上書かなかったときに限り、エクスポートの後に `RS-77` を 1 回出す。
-原値が 0 でも省いた値に数える。元の要素が無い場合や予定工数しか無い場合は数えない。
-今回変えるのは通知の条件だけである。掲載中の文と次の操作は変えない。
+`EX-36` は変更ありのタスクまたはその割り当てで、原値が 0 でない `ActualWork`・`ActualOvertimeWork`・`ActualCost`・`ActualOvertimeCost` のいずれかを省いたときに限り、エクスポート後に `RS-77` を 1 回出す。
+原値が無い場合、0 の場合、ほかの要素だけを省いた場合は数えない。掲載中の文と次の操作は変えない。
 
 ## 3. 控えの扱い
 
@@ -103,14 +99,15 @@
 - インポートの報告、エクスポートの通知、`Agent API`、GRS CLI、GRS Relay。
 - 後続の作業で、スキーマと命令の説明、実装、生成物、互換の判定と試験を合わせる。版の規則は `docs/development-rules/10-versions.md` が持つ。
 - 試験は表 T-762 の全組、表 T-763 の各値の単独の変更と復元、表 T-764 の両列、元の要素の有無、通知の 0 件・1 件・複数件・両方、以前の文書、予定の長さだけが変わる例を含める。
-- `EX-33`〜`EX-35` の各要素について、原値が無い場合、0 の場合、0 以外の場合を試す。変更なしでは原値と要素の有無を保ち、変更ありでは要素を省く。進捗を復元した後の書き戻しも試す。
-- `EX-37` の各要素について、変更の有無によらず原値と要素の有無を保つことを試す。
-- `RS-77` は、全タスクが変更なしの場合、変更ありのタスクに省く原値が無い場合、予定工数だけがある場合には出ないことを試す。変更なしのタスクだけに省く対象の原値がある場合も含める。
-- `RS-77` は、変更ありのタスクで対象の原値を 1 つ省いた場合、複数の要素や複数のタスクで省いた場合のいずれも 1 回だけ出ることを試す。
+- `EX-33`〜`EX-35`・`EX-38`〜`EX-40`・`EX-42` は各要素の有無、数値と工数の 0・非 0、変更時の省略と復元後の書き戻しを試す。同じタスクの複数の割り当てと別のタスクを混ぜる。
+- `EX-37`・`EX-41`・`EX-43` は両列で原値を保つことと `Units` の既定値を試す。`TimephasedData` は `Type` が `1`・`2`・`3` の各要素とほかの種類を混ぜ、基準計画の中身も照合する。
+- `RS-77` は対象の実績が無い、すべて 0、変更なしのタスクだけに非 0 の実績がある、残りの期間・工数・費用や完了率・日時・`TimephasedData` だけを省く場合に出ないことを試す。
+- `RS-77` は対象の 4 要素をタスクと割り当てで 1 つずつ単独で非 0 にして試す。複数の要素・割り当て・タスクが該当しても 1 回だけ出ることを試す。
 
 ## 6. 注記
 
-### Provisional RS-77 sentence (owner has not seen it)
+### RS-77 の文（オーナー承認済み 2026-12-29）
 
-- ja — GRS は、進捗が変わったタスクについて、元の進捗や工数の一部を MSPDI ファイルに書きませんでした。
-- en — GRS omitted some original progress or work values from the MSPDI file for tasks with changed progress.
+- ja — 進捗が変わった {count} 件のタスクで、GRS は実績の作業時間と費用を MSPDI ファイルに書きませんでした。必要なら、MSPDI ファイルを開いたアプリで入れ直してください
+- en — GRS left the actual work and actual cost out of the MSPDI file for {count} tasks with changed progress. If you need the values, enter the values again in the app that opens the MSPDI file.
+- 件数 {count} を渡すコードと、`display-words.json` の文は、後続の実装の席が合わせる。この CR では文を `display-words.json` に入れたが、`{count}` を渡すコードはまだ無い。
