@@ -26,8 +26,7 @@ const memberNamed = (name: string): PrintedMember => {
 const GLOSSARY = unbroken(readRepoFile(join(SPEC, '_assets', 'tbl-glossary.md'), 'utf8'))
 
 const GLOSSARY_POINTER = '表 T-107（`Agent API` のメンバ）と、その呼び方（引数・型・戻り値）は `_assets/tbl-agent-api-members.md` が持つ'
-// Why: CR-945 adds two commands, a minor change (10-versions.md section 1): 4.1.0.
-const VERSION_SENTENCE = 'いまの版は `4.1.0` である（`AM-1` が返す値）。'
+const VERSION_SENTENCE = '\u3044\u307e\u306e\u7248\u306f `4.2.0` \u3067\u3042\u308b\uff08`AM-1` \u304c\u8fd4\u3059\u5024\uff09\u3002'
 // Why: CR-822 (JDG-2985) keeps the promise here; when and how the version is raised is docs/development-rules/10-versions.md.
 const CHANGE_RAISES_VERSION =
   '版は、文書の形式の版（`FR-073`）と同じ書式の semver（`MAJOR.MINOR.PATCH`）である —— 呼び方が変われば、版はそれまでのどの版よりも大きくなる（表 T-035 の `AG-1`）。'
