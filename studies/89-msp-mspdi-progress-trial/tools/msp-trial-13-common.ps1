@@ -415,6 +415,12 @@ function New-TrialModel($Case, $Calendar, $Index, $Counters) {
                 $a.Start = Format-DateValue $remainingStart
                 foreach ($name in @('ActualStart','ActualFinish','Stop','Resume')) { $a.Remove($name) }
             }
+            if ($script:trialNumber -eq 17) {
+                # MSPDI monetary amounts use hundredths of a currency unit.
+                # Scale before aggregation. StandardRate stays unchanged.
+                $ac *= [decimal]100
+                $rc *= [decimal]100
+            }
             Set-TrialAmounts $a $actualMinutes $remainingMinutes $ac $rc
             $sumDone += $actualMinutes
             $sumLeft += $remainingMinutes
@@ -557,6 +563,7 @@ function New-SentProject($Group, $Path) {
     $doc = New-Object Xml.XmlDocument
     $doc.XmlResolver = $null
     [void]$doc.AppendChild($doc.CreateXmlDeclaration('1.0','utf-8',$null))
+    if ($script:trialNumber -eq 17) { Set-Trial17Project $Group $project }
     Add-OrderedElement $doc $doc 'Project' $project
     $doc.Save($Path)
 }
@@ -897,6 +904,9 @@ function Compare-TrialCase($Case, $SentDoc, $SavedDoc, $SentCalendar, $SavedCale
     if ($c.Kind -eq 'info') {
         Write-Check $c 'readDocument' $SentDecision $SentDecision $SavedDecision $false '5/document'
     }
+    if ($script:trialNumber -eq 17) {
+        Compare-Trial17Details $c $SentDoc $SavedDoc $sm $rm
+    }
     if ($script:trialNumber -eq 15) {
         $shape = $c.Shape
         Write-Check $c 'nativeSetup' $null $shape $shape $false '5/native'
@@ -1154,6 +1164,15 @@ function Write-LiveValues($Case, $Object, $Prefix, $Model, $Fields) {
             $wire = $expected
             $promised = $Case.Options.ContainsKey('Contract')
         }
+        if ($script:trialNumber -eq 17 -and $promised -and $null -ne $expected) {
+            # Retain the XML wire amount in the sent column. Live COM costs
+            # are compared in currency units and durations in minutes.
+            if ($field -in @('Cost','ActualCost','RemainingCost','Cost1')) {
+                $expected = [decimal]::Parse([string]$wire, $script:inv) / [decimal]100
+            } elseif ($field -eq 'Duration') {
+                $expected = Convert-DurationMinutes $wire
+            }
+        }
         if ($value -is [string] -and $value -like '(*') { $promised = $false }
         Write-Check $Case "$Prefix/live/$field" $expected $wire $value $promised '7/COM'
         if ($field -match 'Cost$|^Cost1$|^StandardRate$' -and $value -is [decimal] -and $value -ne 0 -and $null -ne $wire) {
@@ -1222,7 +1241,7 @@ function Invoke-TrialGroup($Group, $Directory) {
         }
         $stage = 'open'
         $p = Open-TrialProject $sentPath
-        if ($script:trialNumber -eq 14) {
+        if ($script:trialNumber -eq 14 -or ($script:trialNumber -eq 17 -and $Group.Cases[0].Post)) {
             $stage = 'live'
             try { Write-PostLive $p $Group }
             catch { $script:bad = $true; Write-TrialFailure "$label live" $_ }
