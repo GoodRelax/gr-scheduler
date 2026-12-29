@@ -415,7 +415,7 @@ function New-TrialModel($Case, $Calendar, $Index, $Counters) {
                 $a.Start = Format-DateValue $remainingStart
                 foreach ($name in @('ActualStart','ActualFinish','Stop','Resume')) { $a.Remove($name) }
             }
-            if ($script:trialNumber -eq 17) {
+            if ($script:trialNumber -in @(17,18)) {
                 # MSPDI monetary amounts use hundredths of a currency unit.
                 # Scale before aggregation. StandardRate stays unchanged.
                 $ac *= [decimal]100
@@ -564,6 +564,7 @@ function New-SentProject($Group, $Path) {
     $doc.XmlResolver = $null
     [void]$doc.AppendChild($doc.CreateXmlDeclaration('1.0','utf-8',$null))
     if ($script:trialNumber -eq 17) { Set-Trial17Project $Group $project }
+    if ($script:trialNumber -eq 18) { Set-Trial18Project $Group $project }
     Add-OrderedElement $doc $doc 'Project' $project
     $doc.Save($Path)
 }
@@ -842,7 +843,9 @@ function Compare-TrialCase($Case, $SentDoc, $SavedDoc, $SentCalendar, $SavedCale
         $key = [string]$resource.UID
         $sr = Find-ChildByValue (Get-ChildNode $SentDoc.DocumentElement 'Resources') 'Resource' 'UID' $key
         $rr = Find-ChildByValue (Get-ChildNode $SavedDoc.DocumentElement 'Resources') 'Resource' 'UID' $key
-        foreach ($field in @('UID','Name','Type','StandardRate','StandardRateFormat','OvertimeRate')) {
+        $resourceFields = @('UID','Name','Type','StandardRate','StandardRateFormat','OvertimeRate')
+        if ($script:trialNumber -eq 18) { $resourceFields += 'AccrueAt' }
+        foreach ($field in $resourceFields) {
             Write-Check $c "Resource[$key]/$field" $resource[$field] (Get-TrialLeaf $sr $field) (Get-TrialLeaf $rr $field) ($resource.ContainsKey($field))
         }
     }
@@ -1151,6 +1154,11 @@ function Get-LiveNumber($Object, $Property) {
 }
 
 function Write-LiveValues($Case, $Object, $Prefix, $Model, $Fields) {
+    if ($script:trialNumber -eq 18) {
+        if ($Prefix -eq 'Task') { $Fields += @('FixedCost','FixedCostAccrual','RemainingOvertimeCost') }
+        if ($Prefix.StartsWith('Assignment[')) { $Fields += 'RemainingOvertimeCost' }
+        if ($Prefix.StartsWith('Resource[')) { $Fields += 'AccrueAt' }
+    }
     $pieces = @()
     foreach ($field in $Fields) {
         $value = Get-LiveNumber $Object $field
@@ -1164,14 +1172,20 @@ function Write-LiveValues($Case, $Object, $Prefix, $Model, $Fields) {
             $wire = $expected
             $promised = $Case.Options.ContainsKey('Contract')
         }
-        if ($script:trialNumber -eq 17 -and $promised -and $null -ne $expected) {
+        if ($script:trialNumber -in @(17,18) -and $promised -and $null -ne $expected) {
             # Retain the XML wire amount in the sent column. Live COM costs
             # are compared in currency units and durations in minutes.
-            if ($field -in @('Cost','ActualCost','RemainingCost','Cost1')) {
+            if ($field -in @('Cost','ActualCost','RemainingCost','Cost1') -or
+                ($script:trialNumber -eq 18 -and $field -in @('FixedCost','OvertimeCost','ActualOvertimeCost','RemainingOvertimeCost'))) {
                 $expected = [decimal]::Parse([string]$wire, $script:inv) / [decimal]100
             } elseif ($field -eq 'Duration') {
                 $expected = Convert-DurationMinutes $wire
             }
+        }
+        if ($script:trialNumber -eq 18 -and $Case.Wire18.ContainsKey($Prefix)) {
+            # Retain calculated expectations for deliberately omitted costs.
+            # The sent column and wire/live ratios use actual wire presence.
+            $wire = $Case.Wire18[$Prefix][$field]
         }
         if ($value -is [string] -and $value -like '(*') { $promised = $false }
         Write-Check $Case "$Prefix/live/$field" $expected $wire $value $promised '7/COM'
@@ -1241,7 +1255,7 @@ function Invoke-TrialGroup($Group, $Directory) {
         }
         $stage = 'open'
         $p = Open-TrialProject $sentPath
-        if ($script:trialNumber -eq 14 -or ($script:trialNumber -eq 17 -and $Group.Cases[0].Post)) {
+        if ($script:trialNumber -eq 14 -or ($script:trialNumber -in @(17,18) -and $Group.Cases[0].Post)) {
             $stage = 'live'
             try { Write-PostLive $p $Group }
             catch { $script:bad = $true; Write-TrialFailure "$label live" $_ }
