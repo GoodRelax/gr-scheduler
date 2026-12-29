@@ -1,0 +1,1702 @@
+﻿MSP trial 29: assignment costs and premium hours
+W writes assignment costs. X uses rate-based expectations marked ~.
+Case 9 includes the custom Cost1 field in W and X.
+Work and duration are hours. Costs are yen. COM work is minutes.
+HOLD precision is 0.0001 hours and 0.01 yen.
+ROUND requires differences below one minute and one yen.
+Resume fields and complete-task Stop changes are ignored.
+Differences are observations. COM measurement errors give PARTIAL status.
+Project version: 16.0 build 16.0.20729; was running: False
+
+================ FILE 1w-W ================
+BUILD start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop= hours=80 done=0 left=80 percent=0
+  Tan: units=1 work=80 actual=0 remaining=80 finish=2026-04-17T17:00:00 actualFinish= cost100=24000000
+  Tan-holiday: units=0 work=0 actual=0 remaining=0 finish=2026-04-17T17:00:00 actualFinish= cost100=0
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work=4800
+  COM ProjectSummaryTask.ActualWork=0
+  COM ProjectSummaryTask.Cost=240000
+  COM ProjectSummaryTask.ActualCost=0
+SAVE OK
+SENT -> SAVED
+  SAME Task.Count 1 -> 1
+  SAME Task.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Task.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Task.Duration 80 -> 80
+  SAME Task.Stop - -> -
+  SAME Task.ActualFinish - -> -
+  SAME Task.PercentComplete 0 -> 0
+  SAME Task.RemainingDuration 80 -> 80
+  SAME Task.AssignmentCount 2 -> 2
+  SAME Tan.Units 1 -> 1
+  SAME Tan.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Tan.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Tan.Work 80 -> 80
+  SAME Tan.ActualWork 0 -> 0
+  SAME Tan.RemainingWork 80 -> 80
+  SAME Tan.Cost 240000 -> 240000
+  SAME Tan.ActualCost 0 -> 0
+  SAME Tan.RemainingCost 240000 -> 240000
+  SAME Tan-holiday.Units 0 -> 0
+  SAME Tan-holiday.Start 04-06T08:00:00 -> 04-06T08:00:00
+  CHANGED Tan-holiday.Finish 04-17T17:00:00 -> 04-06T08:00:00
+  SAME Tan-holiday.Work 0 -> 0
+  SAME Tan-holiday.ActualWork 0 -> 0
+  SAME Tan-holiday.RemainingWork 0 -> 0
+  SAME Tan-holiday.Cost 0 -> 0
+  SAME Tan-holiday.ActualCost 0 -> 0
+  SAME Tan-holiday.RemainingCost 0 -> 0
+  SAME Total.Work 80 -> 80
+  SAME Task.Work 80 -> 80
+  SAME Total.ActualWork 0 -> 0
+  SAME Task.ActualWork 0 -> 0
+  SAME Total.Cost 240000 -> 240000
+  SAME Task.Cost 240000 -> 240000
+  SAME Total.ActualCost 0 -> 0
+  SAME Task.ActualCost 0 -> 0
+CLASS=CHANGED
+FILE 1w-W STATUS=OK
+
+================ FILE 1w-X ================
+BUILD start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop= hours=80 done=0 left=80 percent=0
+  Tan: units=1 work=80 actual=0 remaining=80 finish=2026-04-17T17:00:00 actualFinish= cost100=
+  Tan-holiday: units=0 work=0 actual=0 remaining=0 finish=2026-04-17T17:00:00 actualFinish= cost100=
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work=4800
+  COM ProjectSummaryTask.ActualWork=0
+  COM ProjectSummaryTask.Cost=240000
+  COM ProjectSummaryTask.ActualCost=0
+SAVE OK
+SENT -> SAVED
+  SAME Task.Count 1 -> 1
+  SAME Task.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Task.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Task.Duration 80 -> 80
+  SAME Task.Stop - -> -
+  SAME Task.ActualFinish - -> -
+  SAME Task.PercentComplete 0 -> 0
+  SAME Task.RemainingDuration 80 -> 80
+  SAME Task.AssignmentCount 2 -> 2
+  SAME Tan.Units 1 -> 1
+  SAME Tan.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Tan.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Tan.Work 80 -> 80
+  SAME Tan.ActualWork 0 -> 0
+  SAME Tan.RemainingWork 80 -> 80
+  SAME Tan.Cost ~240000 -> 240000
+  SAME Tan.ActualCost ~0 -> 0
+  SAME Tan.RemainingCost ~240000 -> 240000
+  SAME Tan-holiday.Units 0 -> 0
+  SAME Tan-holiday.Start 04-06T08:00:00 -> 04-06T08:00:00
+  CHANGED Tan-holiday.Finish 04-17T17:00:00 -> 04-06T08:00:00
+  SAME Tan-holiday.Work 0 -> 0
+  SAME Tan-holiday.ActualWork 0 -> 0
+  SAME Tan-holiday.RemainingWork 0 -> 0
+  SAME Tan-holiday.Cost ~0 -> 0
+  SAME Tan-holiday.ActualCost ~0 -> 0
+  SAME Tan-holiday.RemainingCost ~0 -> 0
+  SAME Total.Work 80 -> 80
+  SAME Task.Work 80 -> 80
+  SAME Total.ActualWork 0 -> 0
+  SAME Task.ActualWork 0 -> 0
+  SAME Total.Cost ~240000 -> 240000
+  SAME Task.Cost ~240000 -> 240000
+  SAME Total.ActualCost ~0 -> 0
+  SAME Task.ActualCost ~0 -> 0
+CLASS=CHANGED
+FILE 1w-X STATUS=OK
+
+================ FILE 1o-W ================
+BUILD start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop= hours=80 done=0 left=80 percent=0
+  Tan: units=1 work=80 actual=0 remaining=80 finish=2026-04-17T17:00:00 actualFinish= cost100=24000000
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work=4800
+  COM ProjectSummaryTask.ActualWork=0
+  COM ProjectSummaryTask.Cost=240000
+  COM ProjectSummaryTask.ActualCost=0
+SAVE OK
+SENT -> SAVED
+  SAME Task.Count 1 -> 1
+  SAME Task.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Task.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Task.Duration 80 -> 80
+  SAME Task.Stop - -> -
+  SAME Task.ActualFinish - -> -
+  SAME Task.PercentComplete 0 -> 0
+  SAME Task.RemainingDuration 80 -> 80
+  SAME Task.AssignmentCount 1 -> 1
+  SAME Tan.Units 1 -> 1
+  SAME Tan.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Tan.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Tan.Work 80 -> 80
+  SAME Tan.ActualWork 0 -> 0
+  SAME Tan.RemainingWork 80 -> 80
+  SAME Tan.Cost 240000 -> 240000
+  SAME Tan.ActualCost 0 -> 0
+  SAME Tan.RemainingCost 240000 -> 240000
+  SAME Total.Work 80 -> 80
+  SAME Task.Work 80 -> 80
+  SAME Total.ActualWork 0 -> 0
+  SAME Task.ActualWork 0 -> 0
+  SAME Total.Cost 240000 -> 240000
+  SAME Task.Cost 240000 -> 240000
+  SAME Total.ActualCost 0 -> 0
+  SAME Task.ActualCost 0 -> 0
+CLASS=HOLD
+FILE 1o-W STATUS=OK
+
+================ FILE 1o-X ================
+BUILD start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop= hours=80 done=0 left=80 percent=0
+  Tan: units=1 work=80 actual=0 remaining=80 finish=2026-04-17T17:00:00 actualFinish= cost100=
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work=4800
+  COM ProjectSummaryTask.ActualWork=0
+  COM ProjectSummaryTask.Cost=240000
+  COM ProjectSummaryTask.ActualCost=0
+SAVE OK
+SENT -> SAVED
+  SAME Task.Count 1 -> 1
+  SAME Task.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Task.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Task.Duration 80 -> 80
+  SAME Task.Stop - -> -
+  SAME Task.ActualFinish - -> -
+  SAME Task.PercentComplete 0 -> 0
+  SAME Task.RemainingDuration 80 -> 80
+  SAME Task.AssignmentCount 1 -> 1
+  SAME Tan.Units 1 -> 1
+  SAME Tan.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Tan.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Tan.Work 80 -> 80
+  SAME Tan.ActualWork 0 -> 0
+  SAME Tan.RemainingWork 80 -> 80
+  SAME Tan.Cost ~240000 -> 240000
+  SAME Tan.ActualCost ~0 -> 0
+  SAME Tan.RemainingCost ~240000 -> 240000
+  SAME Total.Work 80 -> 80
+  SAME Task.Work 80 -> 80
+  SAME Total.ActualWork 0 -> 0
+  SAME Task.ActualWork 0 -> 0
+  SAME Total.Cost ~240000 -> 240000
+  SAME Task.Cost ~240000 -> 240000
+  SAME Total.ActualCost ~0 -> 0
+  SAME Task.ActualCost ~0 -> 0
+CLASS=HOLD
+FILE 1o-X STATUS=OK
+
+================ FILE 2-W ================
+BUILD start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-17T17:00:00 hours=80 done=80 left=0 percent=100
+  Tan: units=1 work=80 actual=80 remaining=0 finish=2026-04-17T17:00:00 actualFinish=2026-04-17T17:00:00 cost100=24000000
+  Tan-holiday: units=0.125 work=10 actual=10 remaining=0 finish=2026-04-17T17:00:00 actualFinish=2026-04-17T17:00:00 cost100=4050000
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work=5400
+  COM ProjectSummaryTask.ActualWork=5400
+  COM ProjectSummaryTask.Cost=280500
+  COM ProjectSummaryTask.ActualCost=280500
+SAVE OK
+SENT -> SAVED
+  SAME Task.Count 1 -> 1
+  SAME Task.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Task.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Task.Duration 80 -> 80
+  SAME Task.ActualFinish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Task.PercentComplete 100 -> 100
+  SAME Task.RemainingDuration 0 -> 0
+  SAME Task.AssignmentCount 2 -> 2
+  SAME Tan.Units 1 -> 1
+  SAME Tan.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Tan.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Tan.Work 80 -> 80
+  SAME Tan.ActualWork 80 -> 80
+  SAME Tan.RemainingWork 0 -> 0
+  SAME Tan.Cost 240000 -> 240000
+  SAME Tan.ActualCost 240000 -> 240000
+  SAME Tan.RemainingCost 0 -> 0
+  SAME Tan-holiday.Units 0.125 -> 0.125
+  SAME Tan-holiday.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Tan-holiday.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Tan-holiday.Work 10 -> 10
+  SAME Tan-holiday.ActualWork 10 -> 10
+  SAME Tan-holiday.RemainingWork 0 -> 0
+  SAME Tan-holiday.Cost 40500 -> 40500
+  SAME Tan-holiday.ActualCost 40500 -> 40500
+  SAME Tan-holiday.RemainingCost 0 -> 0
+  SAME Total.Work 90 -> 90
+  SAME Task.Work 90 -> 90
+  SAME Total.ActualWork 90 -> 90
+  SAME Task.ActualWork 90 -> 90
+  SAME Total.Cost 280500 -> 280500
+  SAME Task.Cost 280500 -> 280500
+  SAME Total.ActualCost 280500 -> 280500
+  SAME Task.ActualCost 280500 -> 280500
+CLASS=HOLD
+FILE 2-W STATUS=OK
+
+================ FILE 2-X ================
+BUILD start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-17T17:00:00 hours=80 done=80 left=0 percent=100
+  Tan: units=1 work=80 actual=80 remaining=0 finish=2026-04-17T17:00:00 actualFinish=2026-04-17T17:00:00 cost100=
+  Tan-holiday: units=0.125 work=10 actual=10 remaining=0 finish=2026-04-17T17:00:00 actualFinish=2026-04-17T17:00:00 cost100=
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work=5400
+  COM ProjectSummaryTask.ActualWork=5400
+  COM ProjectSummaryTask.Cost=280500
+  COM ProjectSummaryTask.ActualCost=280500
+SAVE OK
+SENT -> SAVED
+  SAME Task.Count 1 -> 1
+  SAME Task.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Task.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Task.Duration 80 -> 80
+  SAME Task.ActualFinish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Task.PercentComplete 100 -> 100
+  SAME Task.RemainingDuration 0 -> 0
+  SAME Task.AssignmentCount 2 -> 2
+  SAME Tan.Units 1 -> 1
+  SAME Tan.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Tan.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Tan.Work 80 -> 80
+  SAME Tan.ActualWork 80 -> 80
+  SAME Tan.RemainingWork 0 -> 0
+  SAME Tan.Cost ~240000 -> 240000
+  SAME Tan.ActualCost ~240000 -> 240000
+  SAME Tan.RemainingCost ~0 -> 0
+  SAME Tan-holiday.Units 0.125 -> 0.125
+  SAME Tan-holiday.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Tan-holiday.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Tan-holiday.Work 10 -> 10
+  SAME Tan-holiday.ActualWork 10 -> 10
+  SAME Tan-holiday.RemainingWork 0 -> 0
+  SAME Tan-holiday.Cost ~40500 -> 40500
+  SAME Tan-holiday.ActualCost ~40500 -> 40500
+  SAME Tan-holiday.RemainingCost ~0 -> 0
+  SAME Total.Work 90 -> 90
+  SAME Task.Work 90 -> 90
+  SAME Total.ActualWork 90 -> 90
+  SAME Task.ActualWork 90 -> 90
+  SAME Total.Cost ~280500 -> 280500
+  SAME Task.Cost ~280500 -> 280500
+  SAME Total.ActualCost ~280500 -> 280500
+  SAME Task.ActualCost ~280500 -> 280500
+CLASS=HOLD
+FILE 2-X STATUS=OK
+
+================ FILE 3-W ================
+BUILD start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-17T17:00:00 hours=80 done=80 left=0 percent=100
+  Tan: units=1 work=80 actual=80 remaining=0 finish=2026-04-17T17:00:00 actualFinish=2026-04-17T17:00:00 cost100=24000000
+  Tan-holiday: units=0.125 work=10 actual=10 remaining=0 finish=2026-04-17T17:00:00 actualFinish=2026-04-17T17:00:00 cost100=4050000
+  Tan-night: units=0.075 work=6 actual=6 remaining=0 finish=2026-04-17T17:00:00 actualFinish=2026-04-17T17:00:00 cost100=2250000
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work=5760
+  COM ProjectSummaryTask.ActualWork=5760
+  COM ProjectSummaryTask.Cost=303000
+  COM ProjectSummaryTask.ActualCost=303000
+SAVE OK
+SENT -> SAVED
+  SAME Task.Count 1 -> 1
+  SAME Task.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Task.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Task.Duration 80 -> 80
+  SAME Task.ActualFinish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Task.PercentComplete 100 -> 100
+  SAME Task.RemainingDuration 0 -> 0
+  SAME Task.AssignmentCount 3 -> 3
+  SAME Tan.Units 1 -> 1
+  SAME Tan.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Tan.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Tan.Work 80 -> 80
+  SAME Tan.ActualWork 80 -> 80
+  SAME Tan.RemainingWork 0 -> 0
+  SAME Tan.Cost 240000 -> 240000
+  SAME Tan.ActualCost 240000 -> 240000
+  SAME Tan.RemainingCost 0 -> 0
+  SAME Tan-holiday.Units 0.125 -> 0.125
+  SAME Tan-holiday.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Tan-holiday.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Tan-holiday.Work 10 -> 10
+  SAME Tan-holiday.ActualWork 10 -> 10
+  SAME Tan-holiday.RemainingWork 0 -> 0
+  SAME Tan-holiday.Cost 40500 -> 40500
+  SAME Tan-holiday.ActualCost 40500 -> 40500
+  SAME Tan-holiday.RemainingCost 0 -> 0
+  SAME Tan-night.Units 0.075 -> 0.075
+  SAME Tan-night.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Tan-night.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Tan-night.Work 6 -> 6
+  SAME Tan-night.ActualWork 6 -> 6
+  SAME Tan-night.RemainingWork 0 -> 0
+  SAME Tan-night.Cost 22500 -> 22500
+  SAME Tan-night.ActualCost 22500 -> 22500
+  SAME Tan-night.RemainingCost 0 -> 0
+  SAME Total.Work 96 -> 96
+  SAME Task.Work 96 -> 96
+  SAME Total.ActualWork 96 -> 96
+  SAME Task.ActualWork 96 -> 96
+  SAME Total.Cost 303000 -> 303000
+  SAME Task.Cost 303000 -> 303000
+  SAME Total.ActualCost 303000 -> 303000
+  SAME Task.ActualCost 303000 -> 303000
+CLASS=HOLD
+FILE 3-W STATUS=OK
+
+================ FILE 3-X ================
+BUILD start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-17T17:00:00 hours=80 done=80 left=0 percent=100
+  Tan: units=1 work=80 actual=80 remaining=0 finish=2026-04-17T17:00:00 actualFinish=2026-04-17T17:00:00 cost100=
+  Tan-holiday: units=0.125 work=10 actual=10 remaining=0 finish=2026-04-17T17:00:00 actualFinish=2026-04-17T17:00:00 cost100=
+  Tan-night: units=0.075 work=6 actual=6 remaining=0 finish=2026-04-17T17:00:00 actualFinish=2026-04-17T17:00:00 cost100=
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work=5760
+  COM ProjectSummaryTask.ActualWork=5760
+  COM ProjectSummaryTask.Cost=303000
+  COM ProjectSummaryTask.ActualCost=303000
+SAVE OK
+SENT -> SAVED
+  SAME Task.Count 1 -> 1
+  SAME Task.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Task.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Task.Duration 80 -> 80
+  SAME Task.ActualFinish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Task.PercentComplete 100 -> 100
+  SAME Task.RemainingDuration 0 -> 0
+  SAME Task.AssignmentCount 3 -> 3
+  SAME Tan.Units 1 -> 1
+  SAME Tan.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Tan.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Tan.Work 80 -> 80
+  SAME Tan.ActualWork 80 -> 80
+  SAME Tan.RemainingWork 0 -> 0
+  SAME Tan.Cost ~240000 -> 240000
+  SAME Tan.ActualCost ~240000 -> 240000
+  SAME Tan.RemainingCost ~0 -> 0
+  SAME Tan-holiday.Units 0.125 -> 0.125
+  SAME Tan-holiday.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Tan-holiday.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Tan-holiday.Work 10 -> 10
+  SAME Tan-holiday.ActualWork 10 -> 10
+  SAME Tan-holiday.RemainingWork 0 -> 0
+  SAME Tan-holiday.Cost ~40500 -> 40500
+  SAME Tan-holiday.ActualCost ~40500 -> 40500
+  SAME Tan-holiday.RemainingCost ~0 -> 0
+  SAME Tan-night.Units 0.075 -> 0.075
+  SAME Tan-night.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Tan-night.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Tan-night.Work 6 -> 6
+  SAME Tan-night.ActualWork 6 -> 6
+  SAME Tan-night.RemainingWork 0 -> 0
+  SAME Tan-night.Cost ~22500 -> 22500
+  SAME Tan-night.ActualCost ~22500 -> 22500
+  SAME Tan-night.RemainingCost ~0 -> 0
+  SAME Total.Work 96 -> 96
+  SAME Task.Work 96 -> 96
+  SAME Total.ActualWork 96 -> 96
+  SAME Task.ActualWork 96 -> 96
+  SAME Total.Cost ~303000 -> 303000
+  SAME Task.Cost ~303000 -> 303000
+  SAME Total.ActualCost ~303000 -> 303000
+  SAME Task.ActualCost ~303000 -> 303000
+CLASS=HOLD
+FILE 3-X STATUS=OK
+
+================ FILE 4a-W ================
+BUILD start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-10T17:00:00 hours=80 done=40 left=40 percent=50
+  Tan: units=1 work=80 actual=40 remaining=40 finish=2026-04-17T17:00:00 actualFinish= cost100=24000000
+  Tan-holiday: units=0.125 work=10 actual=10 remaining=0 finish=2026-04-17T17:00:00 actualFinish= cost100=4050000
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work=5400
+  COM ProjectSummaryTask.ActualWork=3000
+  COM ProjectSummaryTask.Cost=280500
+  COM ProjectSummaryTask.ActualCost=160500
+SAVE OK
+SENT -> SAVED
+  SAME Task.Count 1 -> 1
+  SAME Task.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Task.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Task.Duration 80 -> 80
+  SAME Task.Stop 04-10T17:00:00 -> 04-10T17:00:00
+  SAME Task.ActualFinish - -> -
+  SAME Task.PercentComplete 50 -> 50
+  SAME Task.RemainingDuration 40 -> 40
+  SAME Task.AssignmentCount 2 -> 2
+  SAME Tan.Units 1 -> 1
+  SAME Tan.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Tan.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Tan.Work 80 -> 80
+  SAME Tan.ActualWork 40 -> 40
+  SAME Tan.RemainingWork 40 -> 40
+  SAME Tan.Cost 240000 -> 240000
+  SAME Tan.ActualCost 120000 -> 120000
+  SAME Tan.RemainingCost 120000 -> 120000
+  CHANGED Tan-holiday.Units 0.125 -> 0.25
+  SAME Tan-holiday.Start 04-06T08:00:00 -> 04-06T08:00:00
+  CHANGED Tan-holiday.Finish 04-17T17:00:00 -> 04-10T17:00:00
+  SAME Tan-holiday.Work 10 -> 10
+  SAME Tan-holiday.ActualWork 10 -> 10
+  SAME Tan-holiday.RemainingWork 0 -> 0
+  SAME Tan-holiday.Cost 40500 -> 40500
+  SAME Tan-holiday.ActualCost 40500 -> 40500
+  SAME Tan-holiday.RemainingCost 0 -> 0
+  SAME Total.Work 90 -> 90
+  SAME Task.Work 90 -> 90
+  SAME Total.ActualWork 50 -> 50
+  SAME Task.ActualWork 50 -> 50
+  SAME Total.Cost 280500 -> 280500
+  SAME Task.Cost 280500 -> 280500
+  SAME Total.ActualCost 160500 -> 160500
+  SAME Task.ActualCost 160500 -> 160500
+CLASS=CHANGED
+FILE 4a-W STATUS=OK
+
+================ FILE 4a-X ================
+BUILD start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-10T17:00:00 hours=80 done=40 left=40 percent=50
+  Tan: units=1 work=80 actual=40 remaining=40 finish=2026-04-17T17:00:00 actualFinish= cost100=
+  Tan-holiday: units=0.125 work=10 actual=10 remaining=0 finish=2026-04-17T17:00:00 actualFinish= cost100=
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work=5400
+  COM ProjectSummaryTask.ActualWork=3000
+  COM ProjectSummaryTask.Cost=280500
+  COM ProjectSummaryTask.ActualCost=160500
+SAVE OK
+SENT -> SAVED
+  SAME Task.Count 1 -> 1
+  SAME Task.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Task.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Task.Duration 80 -> 80
+  SAME Task.Stop 04-10T17:00:00 -> 04-10T17:00:00
+  SAME Task.ActualFinish - -> -
+  SAME Task.PercentComplete 50 -> 50
+  SAME Task.RemainingDuration 40 -> 40
+  SAME Task.AssignmentCount 2 -> 2
+  SAME Tan.Units 1 -> 1
+  SAME Tan.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Tan.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Tan.Work 80 -> 80
+  SAME Tan.ActualWork 40 -> 40
+  SAME Tan.RemainingWork 40 -> 40
+  SAME Tan.Cost ~240000 -> 240000
+  SAME Tan.ActualCost ~120000 -> 120000
+  SAME Tan.RemainingCost ~120000 -> 120000
+  CHANGED Tan-holiday.Units 0.125 -> 0.25
+  SAME Tan-holiday.Start 04-06T08:00:00 -> 04-06T08:00:00
+  CHANGED Tan-holiday.Finish 04-17T17:00:00 -> 04-10T17:00:00
+  SAME Tan-holiday.Work 10 -> 10
+  SAME Tan-holiday.ActualWork 10 -> 10
+  SAME Tan-holiday.RemainingWork 0 -> 0
+  SAME Tan-holiday.Cost ~40500 -> 40500
+  SAME Tan-holiday.ActualCost ~40500 -> 40500
+  SAME Tan-holiday.RemainingCost ~0 -> 0
+  SAME Total.Work 90 -> 90
+  SAME Task.Work 90 -> 90
+  SAME Total.ActualWork 50 -> 50
+  SAME Task.ActualWork 50 -> 50
+  SAME Total.Cost ~280500 -> 280500
+  SAME Task.Cost ~280500 -> 280500
+  SAME Total.ActualCost ~160500 -> 160500
+  SAME Task.ActualCost ~160500 -> 160500
+CLASS=CHANGED
+FILE 4a-X STATUS=OK
+
+================ FILE 4b-W ================
+BUILD start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-10T17:00:00 hours=80 done=40 left=40 percent=50
+  Tan: units=1 work=80 actual=40 remaining=40 finish=2026-04-17T17:00:00 actualFinish= cost100=24000000
+  Tan-holiday: units=0.25 work=10 actual=10 remaining=0 finish=2026-04-10T17:00:00 actualFinish=2026-04-10T17:00:00 cost100=4050000
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work=5400
+  COM ProjectSummaryTask.ActualWork=3000
+  COM ProjectSummaryTask.Cost=280500
+  COM ProjectSummaryTask.ActualCost=160500
+SAVE OK
+SENT -> SAVED
+  SAME Task.Count 1 -> 1
+  SAME Task.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Task.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Task.Duration 80 -> 80
+  SAME Task.Stop 04-10T17:00:00 -> 04-10T17:00:00
+  SAME Task.ActualFinish - -> -
+  SAME Task.PercentComplete 50 -> 50
+  SAME Task.RemainingDuration 40 -> 40
+  SAME Task.AssignmentCount 2 -> 2
+  SAME Tan.Units 1 -> 1
+  SAME Tan.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Tan.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Tan.Work 80 -> 80
+  SAME Tan.ActualWork 40 -> 40
+  SAME Tan.RemainingWork 40 -> 40
+  SAME Tan.Cost 240000 -> 240000
+  SAME Tan.ActualCost 120000 -> 120000
+  SAME Tan.RemainingCost 120000 -> 120000
+  SAME Tan-holiday.Units 0.25 -> 0.25
+  SAME Tan-holiday.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Tan-holiday.Finish 04-10T17:00:00 -> 04-10T17:00:00
+  SAME Tan-holiday.Work 10 -> 10
+  SAME Tan-holiday.ActualWork 10 -> 10
+  SAME Tan-holiday.RemainingWork 0 -> 0
+  SAME Tan-holiday.Cost 40500 -> 40500
+  SAME Tan-holiday.ActualCost 40500 -> 40500
+  SAME Tan-holiday.RemainingCost 0 -> 0
+  SAME Total.Work 90 -> 90
+  SAME Task.Work 90 -> 90
+  SAME Total.ActualWork 50 -> 50
+  SAME Task.ActualWork 50 -> 50
+  SAME Total.Cost 280500 -> 280500
+  SAME Task.Cost 280500 -> 280500
+  SAME Total.ActualCost 160500 -> 160500
+  SAME Task.ActualCost 160500 -> 160500
+CLASS=HOLD
+FILE 4b-W STATUS=OK
+
+================ FILE 4b-X ================
+BUILD start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-10T17:00:00 hours=80 done=40 left=40 percent=50
+  Tan: units=1 work=80 actual=40 remaining=40 finish=2026-04-17T17:00:00 actualFinish= cost100=
+  Tan-holiday: units=0.25 work=10 actual=10 remaining=0 finish=2026-04-10T17:00:00 actualFinish=2026-04-10T17:00:00 cost100=
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work=5400
+  COM ProjectSummaryTask.ActualWork=3000
+  COM ProjectSummaryTask.Cost=280500
+  COM ProjectSummaryTask.ActualCost=160500
+SAVE OK
+SENT -> SAVED
+  SAME Task.Count 1 -> 1
+  SAME Task.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Task.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Task.Duration 80 -> 80
+  SAME Task.Stop 04-10T17:00:00 -> 04-10T17:00:00
+  SAME Task.ActualFinish - -> -
+  SAME Task.PercentComplete 50 -> 50
+  SAME Task.RemainingDuration 40 -> 40
+  SAME Task.AssignmentCount 2 -> 2
+  SAME Tan.Units 1 -> 1
+  SAME Tan.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Tan.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Tan.Work 80 -> 80
+  SAME Tan.ActualWork 40 -> 40
+  SAME Tan.RemainingWork 40 -> 40
+  SAME Tan.Cost ~240000 -> 240000
+  SAME Tan.ActualCost ~120000 -> 120000
+  SAME Tan.RemainingCost ~120000 -> 120000
+  SAME Tan-holiday.Units 0.25 -> 0.25
+  SAME Tan-holiday.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Tan-holiday.Finish 04-10T17:00:00 -> 04-10T17:00:00
+  SAME Tan-holiday.Work 10 -> 10
+  SAME Tan-holiday.ActualWork 10 -> 10
+  SAME Tan-holiday.RemainingWork 0 -> 0
+  SAME Tan-holiday.Cost ~40500 -> 40500
+  SAME Tan-holiday.ActualCost ~40500 -> 40500
+  SAME Tan-holiday.RemainingCost ~0 -> 0
+  SAME Total.Work 90 -> 90
+  SAME Task.Work 90 -> 90
+  SAME Total.ActualWork 50 -> 50
+  SAME Task.ActualWork 50 -> 50
+  SAME Total.Cost ~280500 -> 280500
+  SAME Task.Cost ~280500 -> 280500
+  SAME Total.ActualCost ~160500 -> 160500
+  SAME Task.ActualCost ~160500 -> 160500
+CLASS=HOLD
+FILE 4b-X STATUS=OK
+
+================ FILE 4c-W ================
+BUILD start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-10T17:00:00 hours=80 done=40 left=40 percent=50
+  Tan: units=1 work=80 actual=40 remaining=40 finish=2026-04-17T17:00:00 actualFinish= cost100=24000000
+  Tan-holiday: units=0.125 work=10 actual=10 remaining=0 finish=2026-04-10T17:00:00 actualFinish=2026-04-10T17:00:00 cost100=4050000
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work=5400
+  COM ProjectSummaryTask.ActualWork=3000
+  COM ProjectSummaryTask.Cost=280500
+  COM ProjectSummaryTask.ActualCost=160500
+SAVE OK
+SENT -> SAVED
+  SAME Task.Count 1 -> 1
+  SAME Task.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Task.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Task.Duration 80 -> 80
+  SAME Task.Stop 04-10T17:00:00 -> 04-10T17:00:00
+  SAME Task.ActualFinish - -> -
+  SAME Task.PercentComplete 50 -> 50
+  SAME Task.RemainingDuration 40 -> 40
+  SAME Task.AssignmentCount 2 -> 2
+  SAME Tan.Units 1 -> 1
+  SAME Tan.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Tan.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Tan.Work 80 -> 80
+  SAME Tan.ActualWork 40 -> 40
+  SAME Tan.RemainingWork 40 -> 40
+  SAME Tan.Cost 240000 -> 240000
+  SAME Tan.ActualCost 120000 -> 120000
+  SAME Tan.RemainingCost 120000 -> 120000
+  CHANGED Tan-holiday.Units 0.125 -> 0.25
+  SAME Tan-holiday.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Tan-holiday.Finish 04-10T17:00:00 -> 04-10T17:00:00
+  SAME Tan-holiday.Work 10 -> 10
+  SAME Tan-holiday.ActualWork 10 -> 10
+  SAME Tan-holiday.RemainingWork 0 -> 0
+  SAME Tan-holiday.Cost 40500 -> 40500
+  SAME Tan-holiday.ActualCost 40500 -> 40500
+  SAME Tan-holiday.RemainingCost 0 -> 0
+  SAME Total.Work 90 -> 90
+  SAME Task.Work 90 -> 90
+  SAME Total.ActualWork 50 -> 50
+  SAME Task.ActualWork 50 -> 50
+  SAME Total.Cost 280500 -> 280500
+  SAME Task.Cost 280500 -> 280500
+  SAME Total.ActualCost 160500 -> 160500
+  SAME Task.ActualCost 160500 -> 160500
+CLASS=CHANGED
+FILE 4c-W STATUS=OK
+
+================ FILE 4c-X ================
+BUILD start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-10T17:00:00 hours=80 done=40 left=40 percent=50
+  Tan: units=1 work=80 actual=40 remaining=40 finish=2026-04-17T17:00:00 actualFinish= cost100=
+  Tan-holiday: units=0.125 work=10 actual=10 remaining=0 finish=2026-04-10T17:00:00 actualFinish=2026-04-10T17:00:00 cost100=
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work=5400
+  COM ProjectSummaryTask.ActualWork=3000
+  COM ProjectSummaryTask.Cost=280500
+  COM ProjectSummaryTask.ActualCost=160500
+SAVE OK
+SENT -> SAVED
+  SAME Task.Count 1 -> 1
+  SAME Task.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Task.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Task.Duration 80 -> 80
+  SAME Task.Stop 04-10T17:00:00 -> 04-10T17:00:00
+  SAME Task.ActualFinish - -> -
+  SAME Task.PercentComplete 50 -> 50
+  SAME Task.RemainingDuration 40 -> 40
+  SAME Task.AssignmentCount 2 -> 2
+  SAME Tan.Units 1 -> 1
+  SAME Tan.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Tan.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Tan.Work 80 -> 80
+  SAME Tan.ActualWork 40 -> 40
+  SAME Tan.RemainingWork 40 -> 40
+  SAME Tan.Cost ~240000 -> 240000
+  SAME Tan.ActualCost ~120000 -> 120000
+  SAME Tan.RemainingCost ~120000 -> 120000
+  CHANGED Tan-holiday.Units 0.125 -> 0.25
+  SAME Tan-holiday.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Tan-holiday.Finish 04-10T17:00:00 -> 04-10T17:00:00
+  SAME Tan-holiday.Work 10 -> 10
+  SAME Tan-holiday.ActualWork 10 -> 10
+  SAME Tan-holiday.RemainingWork 0 -> 0
+  SAME Tan-holiday.Cost ~40500 -> 40500
+  SAME Tan-holiday.ActualCost ~40500 -> 40500
+  SAME Tan-holiday.RemainingCost ~0 -> 0
+  SAME Total.Work 90 -> 90
+  SAME Task.Work 90 -> 90
+  SAME Total.ActualWork 50 -> 50
+  SAME Task.ActualWork 50 -> 50
+  SAME Total.Cost ~280500 -> 280500
+  SAME Task.Cost ~280500 -> 280500
+  SAME Total.ActualCost ~160500 -> 160500
+  SAME Task.ActualCost ~160500 -> 160500
+CLASS=CHANGED
+FILE 4c-X STATUS=OK
+
+================ FILE 4d-W ================
+BUILD start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-10T17:00:00 hours=80 done=40 left=40 percent=50
+  Tan: units=1 work=80 actual=40 remaining=40 finish=2026-04-17T17:00:00 actualFinish= cost100=24000000
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work=4800
+  COM ProjectSummaryTask.ActualWork=2400
+  COM ProjectSummaryTask.Cost=240000
+  COM ProjectSummaryTask.ActualCost=120000
+SAVE OK
+SENT -> SAVED
+  SAME Task.Count 1 -> 1
+  SAME Task.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Task.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Task.Duration 80 -> 80
+  SAME Task.Stop 04-10T17:00:00 -> 04-10T17:00:00
+  SAME Task.ActualFinish - -> -
+  SAME Task.PercentComplete 50 -> 50
+  SAME Task.RemainingDuration 40 -> 40
+  SAME Task.AssignmentCount 1 -> 1
+  SAME Tan.Units 1 -> 1
+  SAME Tan.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Tan.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Tan.Work 80 -> 80
+  SAME Tan.ActualWork 40 -> 40
+  SAME Tan.RemainingWork 40 -> 40
+  SAME Tan.Cost 240000 -> 240000
+  SAME Tan.ActualCost 120000 -> 120000
+  SAME Tan.RemainingCost 120000 -> 120000
+  SAME Total.Work 80 -> 80
+  SAME Task.Work 80 -> 80
+  SAME Total.ActualWork 40 -> 40
+  SAME Task.ActualWork 40 -> 40
+  SAME Total.Cost 240000 -> 240000
+  SAME Task.Cost 240000 -> 240000
+  SAME Total.ActualCost 120000 -> 120000
+  SAME Task.ActualCost 120000 -> 120000
+CLASS=HOLD
+FILE 4d-W STATUS=OK
+
+================ FILE 4d-X ================
+BUILD start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-10T17:00:00 hours=80 done=40 left=40 percent=50
+  Tan: units=1 work=80 actual=40 remaining=40 finish=2026-04-17T17:00:00 actualFinish= cost100=
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work=4800
+  COM ProjectSummaryTask.ActualWork=2400
+  COM ProjectSummaryTask.Cost=240000
+  COM ProjectSummaryTask.ActualCost=120000
+SAVE OK
+SENT -> SAVED
+  SAME Task.Count 1 -> 1
+  SAME Task.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Task.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Task.Duration 80 -> 80
+  SAME Task.Stop 04-10T17:00:00 -> 04-10T17:00:00
+  SAME Task.ActualFinish - -> -
+  SAME Task.PercentComplete 50 -> 50
+  SAME Task.RemainingDuration 40 -> 40
+  SAME Task.AssignmentCount 1 -> 1
+  SAME Tan.Units 1 -> 1
+  SAME Tan.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Tan.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Tan.Work 80 -> 80
+  SAME Tan.ActualWork 40 -> 40
+  SAME Tan.RemainingWork 40 -> 40
+  SAME Tan.Cost ~240000 -> 240000
+  SAME Tan.ActualCost ~120000 -> 120000
+  SAME Tan.RemainingCost ~120000 -> 120000
+  SAME Total.Work 80 -> 80
+  SAME Task.Work 80 -> 80
+  SAME Total.ActualWork 40 -> 40
+  SAME Task.ActualWork 40 -> 40
+  SAME Total.Cost ~240000 -> 240000
+  SAME Task.Cost ~240000 -> 240000
+  SAME Total.ActualCost ~120000 -> 120000
+  SAME Task.ActualCost ~120000 -> 120000
+CLASS=HOLD
+FILE 4d-X STATUS=OK
+
+================ FILE 5a-W ================
+BUILD start=2026-04-06T08:00:00 finish=2026-04-20T17:00:00 stop=2026-04-17T17:00:00 hours=88 done=80 left=8 percent=91
+  Tan: units=1 work=88 actual=80 remaining=8 finish=2026-04-20T17:00:00 actualFinish= cost100=26400000
+  Tan-holiday: units=0.1136363636 work=10 actual=10 remaining=0 finish=2026-04-20T17:00:00 actualFinish= cost100=4050000
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work=5880
+  COM ProjectSummaryTask.ActualWork=5404.8
+  COM ProjectSummaryTask.Cost=304500
+  COM ProjectSummaryTask.ActualCost=280740
+SAVE OK
+SENT -> SAVED
+  SAME Task.Count 1 -> 1
+  SAME Task.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Task.Finish 04-20T17:00:00 -> 04-20T17:00:00
+  SAME Task.Duration 88 -> 88
+  CHANGED Task.Stop 04-17T17:00:00 -> 04-20T08:04:48
+  SAME Task.ActualFinish - -> -
+  SAME Task.PercentComplete 91 -> 91
+  CHANGED Task.RemainingDuration 8 -> 7.92
+  SAME Task.AssignmentCount 2 -> 2
+  SAME Tan.Units 1 -> 1
+  SAME Tan.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Tan.Finish 04-20T17:00:00 -> 04-20T17:00:00
+  SAME Tan.Work 88 -> 88
+  CHANGED Tan.ActualWork 80 -> 80.08
+  CHANGED Tan.RemainingWork 8 -> 7.92
+  SAME Tan.Cost 264000 -> 264000
+  CHANGED Tan.ActualCost 240000 -> 240240
+  CHANGED Tan.RemainingCost 24000 -> 23760
+  CHANGED Tan-holiday.Units 0.1136363636 -> 0.125
+  SAME Tan-holiday.Start 04-06T08:00:00 -> 04-06T08:00:00
+  CHANGED Tan-holiday.Finish 04-20T17:00:00 -> 04-17T17:00:00
+  SAME Tan-holiday.Work 10 -> 10
+  SAME Tan-holiday.ActualWork 10 -> 10
+  SAME Tan-holiday.RemainingWork 0 -> 0
+  SAME Tan-holiday.Cost 40500 -> 40500
+  SAME Tan-holiday.ActualCost 40500 -> 40500
+  SAME Tan-holiday.RemainingCost 0 -> 0
+  SAME Total.Work 98 -> 98
+  SAME Task.Work 98 -> 98
+  CHANGED Total.ActualWork 90 -> 90.08
+  CHANGED Task.ActualWork 90 -> 90.08
+  SAME Total.Cost 304500 -> 304500
+  SAME Task.Cost 304500 -> 304500
+  CHANGED Total.ActualCost 280500 -> 280740
+  CHANGED Task.ActualCost 280500 -> 280740
+CLASS=CHANGED
+FILE 5a-W STATUS=OK
+
+================ FILE 5a-X ================
+BUILD start=2026-04-06T08:00:00 finish=2026-04-20T17:00:00 stop=2026-04-17T17:00:00 hours=88 done=80 left=8 percent=91
+  Tan: units=1 work=88 actual=80 remaining=8 finish=2026-04-20T17:00:00 actualFinish= cost100=
+  Tan-holiday: units=0.1136363636 work=10 actual=10 remaining=0 finish=2026-04-20T17:00:00 actualFinish= cost100=
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work=5880
+  COM ProjectSummaryTask.ActualWork=5404.8
+  COM ProjectSummaryTask.Cost=304500
+  COM ProjectSummaryTask.ActualCost=280740
+SAVE OK
+SENT -> SAVED
+  SAME Task.Count 1 -> 1
+  SAME Task.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Task.Finish 04-20T17:00:00 -> 04-20T17:00:00
+  SAME Task.Duration 88 -> 88
+  CHANGED Task.Stop 04-17T17:00:00 -> 04-20T08:04:48
+  SAME Task.ActualFinish - -> -
+  SAME Task.PercentComplete 91 -> 91
+  CHANGED Task.RemainingDuration 8 -> 7.92
+  SAME Task.AssignmentCount 2 -> 2
+  SAME Tan.Units 1 -> 1
+  SAME Tan.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Tan.Finish 04-20T17:00:00 -> 04-20T17:00:00
+  SAME Tan.Work 88 -> 88
+  CHANGED Tan.ActualWork 80 -> 80.08
+  CHANGED Tan.RemainingWork 8 -> 7.92
+  SAME Tan.Cost ~264000 -> 264000
+  CHANGED Tan.ActualCost ~240000 -> 240240
+  CHANGED Tan.RemainingCost ~24000 -> 23760
+  CHANGED Tan-holiday.Units 0.1136363636 -> 0.125
+  SAME Tan-holiday.Start 04-06T08:00:00 -> 04-06T08:00:00
+  CHANGED Tan-holiday.Finish 04-20T17:00:00 -> 04-17T17:00:00
+  SAME Tan-holiday.Work 10 -> 10
+  SAME Tan-holiday.ActualWork 10 -> 10
+  SAME Tan-holiday.RemainingWork 0 -> 0
+  SAME Tan-holiday.Cost ~40500 -> 40500
+  SAME Tan-holiday.ActualCost ~40500 -> 40500
+  SAME Tan-holiday.RemainingCost ~0 -> 0
+  SAME Total.Work 98 -> 98
+  SAME Task.Work 98 -> 98
+  CHANGED Total.ActualWork 90 -> 90.08
+  CHANGED Task.ActualWork 90 -> 90.08
+  SAME Total.Cost ~304500 -> 304500
+  SAME Task.Cost ~304500 -> 304500
+  CHANGED Total.ActualCost ~280500 -> 280740
+  CHANGED Task.ActualCost ~280500 -> 280740
+CLASS=CHANGED
+FILE 5a-X STATUS=OK
+
+================ FILE 5b-W ================
+BUILD start=2026-04-06T08:00:00 finish=2026-04-20T17:00:00 stop=2026-04-17T17:00:00 hours=88 done=80 left=8 percent=91
+  Tan: units=1 work=88 actual=80 remaining=8 finish=2026-04-20T17:00:00 actualFinish= cost100=26400000
+  Tan-holiday: units=0.125 work=10 actual=10 remaining=0 finish=2026-04-17T17:00:00 actualFinish=2026-04-17T17:00:00 cost100=4050000
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work=5880
+  COM ProjectSummaryTask.ActualWork=5404.8
+  COM ProjectSummaryTask.Cost=304500
+  COM ProjectSummaryTask.ActualCost=280740
+SAVE OK
+SENT -> SAVED
+  SAME Task.Count 1 -> 1
+  SAME Task.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Task.Finish 04-20T17:00:00 -> 04-20T17:00:00
+  SAME Task.Duration 88 -> 88
+  CHANGED Task.Stop 04-17T17:00:00 -> 04-20T08:04:48
+  SAME Task.ActualFinish - -> -
+  SAME Task.PercentComplete 91 -> 91
+  CHANGED Task.RemainingDuration 8 -> 7.92
+  SAME Task.AssignmentCount 2 -> 2
+  SAME Tan.Units 1 -> 1
+  SAME Tan.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Tan.Finish 04-20T17:00:00 -> 04-20T17:00:00
+  SAME Tan.Work 88 -> 88
+  CHANGED Tan.ActualWork 80 -> 80.08
+  CHANGED Tan.RemainingWork 8 -> 7.92
+  SAME Tan.Cost 264000 -> 264000
+  CHANGED Tan.ActualCost 240000 -> 240240
+  CHANGED Tan.RemainingCost 24000 -> 23760
+  SAME Tan-holiday.Units 0.125 -> 0.125
+  SAME Tan-holiday.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Tan-holiday.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Tan-holiday.Work 10 -> 10
+  SAME Tan-holiday.ActualWork 10 -> 10
+  SAME Tan-holiday.RemainingWork 0 -> 0
+  SAME Tan-holiday.Cost 40500 -> 40500
+  SAME Tan-holiday.ActualCost 40500 -> 40500
+  SAME Tan-holiday.RemainingCost 0 -> 0
+  SAME Total.Work 98 -> 98
+  SAME Task.Work 98 -> 98
+  CHANGED Total.ActualWork 90 -> 90.08
+  CHANGED Task.ActualWork 90 -> 90.08
+  SAME Total.Cost 304500 -> 304500
+  SAME Task.Cost 304500 -> 304500
+  CHANGED Total.ActualCost 280500 -> 280740
+  CHANGED Task.ActualCost 280500 -> 280740
+CLASS=CHANGED
+FILE 5b-W STATUS=OK
+
+================ FILE 5b-X ================
+BUILD start=2026-04-06T08:00:00 finish=2026-04-20T17:00:00 stop=2026-04-17T17:00:00 hours=88 done=80 left=8 percent=91
+  Tan: units=1 work=88 actual=80 remaining=8 finish=2026-04-20T17:00:00 actualFinish= cost100=
+  Tan-holiday: units=0.125 work=10 actual=10 remaining=0 finish=2026-04-17T17:00:00 actualFinish=2026-04-17T17:00:00 cost100=
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work=5880
+  COM ProjectSummaryTask.ActualWork=5404.8
+  COM ProjectSummaryTask.Cost=304500
+  COM ProjectSummaryTask.ActualCost=280740
+SAVE OK
+SENT -> SAVED
+  SAME Task.Count 1 -> 1
+  SAME Task.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Task.Finish 04-20T17:00:00 -> 04-20T17:00:00
+  SAME Task.Duration 88 -> 88
+  CHANGED Task.Stop 04-17T17:00:00 -> 04-20T08:04:48
+  SAME Task.ActualFinish - -> -
+  SAME Task.PercentComplete 91 -> 91
+  CHANGED Task.RemainingDuration 8 -> 7.92
+  SAME Task.AssignmentCount 2 -> 2
+  SAME Tan.Units 1 -> 1
+  SAME Tan.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Tan.Finish 04-20T17:00:00 -> 04-20T17:00:00
+  SAME Tan.Work 88 -> 88
+  CHANGED Tan.ActualWork 80 -> 80.08
+  CHANGED Tan.RemainingWork 8 -> 7.92
+  SAME Tan.Cost ~264000 -> 264000
+  CHANGED Tan.ActualCost ~240000 -> 240240
+  CHANGED Tan.RemainingCost ~24000 -> 23760
+  SAME Tan-holiday.Units 0.125 -> 0.125
+  SAME Tan-holiday.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Tan-holiday.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Tan-holiday.Work 10 -> 10
+  SAME Tan-holiday.ActualWork 10 -> 10
+  SAME Tan-holiday.RemainingWork 0 -> 0
+  SAME Tan-holiday.Cost ~40500 -> 40500
+  SAME Tan-holiday.ActualCost ~40500 -> 40500
+  SAME Tan-holiday.RemainingCost ~0 -> 0
+  SAME Total.Work 98 -> 98
+  SAME Task.Work 98 -> 98
+  CHANGED Total.ActualWork 90 -> 90.08
+  CHANGED Task.ActualWork 90 -> 90.08
+  SAME Total.Cost ~304500 -> 304500
+  SAME Task.Cost ~304500 -> 304500
+  CHANGED Total.ActualCost ~280500 -> 280740
+  CHANGED Task.ActualCost ~280500 -> 280740
+CLASS=CHANGED
+FILE 5b-X STATUS=OK
+
+================ FILE 6w-W ================
+BUILD start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-17T17:00:00 hours=80 done=80 left=0 percent=100
+  Tan: units=1 work=80 actual=80 remaining=0 finish=2026-04-17T17:00:00 actualFinish=2026-04-17T17:00:00 cost100=24000000
+  Second: units=0 work=0 actual=0 remaining=0 finish=2026-04-17T17:00:00 actualFinish=2026-04-17T17:00:00 cost100=0
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work=4800
+  COM ProjectSummaryTask.ActualWork=4800
+  COM ProjectSummaryTask.Cost=240000
+  COM ProjectSummaryTask.ActualCost=240000
+SAVE OK
+SENT -> SAVED
+  SAME Task.Count 1 -> 1
+  SAME Task.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Task.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Task.Duration 80 -> 80
+  SAME Task.ActualFinish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Task.PercentComplete 100 -> 100
+  SAME Task.RemainingDuration 0 -> 0
+  SAME Task.AssignmentCount 2 -> 2
+  SAME Second.Units 0 -> 0
+  SAME Second.Start 04-06T08:00:00 -> 04-06T08:00:00
+  CHANGED Second.Finish 04-17T17:00:00 -> 04-06T08:00:00
+  SAME Second.Work 0 -> 0
+  SAME Second.ActualWork 0 -> 0
+  SAME Second.RemainingWork 0 -> 0
+  SAME Second.Cost 0 -> 0
+  SAME Second.ActualCost 0 -> 0
+  SAME Second.RemainingCost 0 -> 0
+  SAME Tan.Units 1 -> 1
+  SAME Tan.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Tan.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Tan.Work 80 -> 80
+  SAME Tan.ActualWork 80 -> 80
+  SAME Tan.RemainingWork 0 -> 0
+  SAME Tan.Cost 240000 -> 240000
+  SAME Tan.ActualCost 240000 -> 240000
+  SAME Tan.RemainingCost 0 -> 0
+  SAME Total.Work 80 -> 80
+  SAME Task.Work 80 -> 80
+  SAME Total.ActualWork 80 -> 80
+  SAME Task.ActualWork 80 -> 80
+  SAME Total.Cost 240000 -> 240000
+  SAME Task.Cost 240000 -> 240000
+  SAME Total.ActualCost 240000 -> 240000
+  SAME Task.ActualCost 240000 -> 240000
+CLASS=CHANGED
+FILE 6w-W STATUS=OK
+
+================ FILE 6w-X ================
+BUILD start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-17T17:00:00 hours=80 done=80 left=0 percent=100
+  Tan: units=1 work=80 actual=80 remaining=0 finish=2026-04-17T17:00:00 actualFinish=2026-04-17T17:00:00 cost100=
+  Second: units=0 work=0 actual=0 remaining=0 finish=2026-04-17T17:00:00 actualFinish=2026-04-17T17:00:00 cost100=
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work=4800
+  COM ProjectSummaryTask.ActualWork=4800
+  COM ProjectSummaryTask.Cost=240000
+  COM ProjectSummaryTask.ActualCost=240000
+SAVE OK
+SENT -> SAVED
+  SAME Task.Count 1 -> 1
+  SAME Task.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Task.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Task.Duration 80 -> 80
+  SAME Task.ActualFinish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Task.PercentComplete 100 -> 100
+  SAME Task.RemainingDuration 0 -> 0
+  SAME Task.AssignmentCount 2 -> 2
+  SAME Second.Units 0 -> 0
+  SAME Second.Start 04-06T08:00:00 -> 04-06T08:00:00
+  CHANGED Second.Finish 04-17T17:00:00 -> 04-06T08:00:00
+  SAME Second.Work 0 -> 0
+  SAME Second.ActualWork 0 -> 0
+  SAME Second.RemainingWork 0 -> 0
+  SAME Second.Cost ~0 -> 0
+  SAME Second.ActualCost ~0 -> 0
+  SAME Second.RemainingCost ~0 -> 0
+  SAME Tan.Units 1 -> 1
+  SAME Tan.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Tan.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Tan.Work 80 -> 80
+  SAME Tan.ActualWork 80 -> 80
+  SAME Tan.RemainingWork 0 -> 0
+  SAME Tan.Cost ~240000 -> 240000
+  SAME Tan.ActualCost ~240000 -> 240000
+  SAME Tan.RemainingCost ~0 -> 0
+  SAME Total.Work 80 -> 80
+  SAME Task.Work 80 -> 80
+  SAME Total.ActualWork 80 -> 80
+  SAME Task.ActualWork 80 -> 80
+  SAME Total.Cost ~240000 -> 240000
+  SAME Task.Cost ~240000 -> 240000
+  SAME Total.ActualCost ~240000 -> 240000
+  SAME Task.ActualCost ~240000 -> 240000
+CLASS=CHANGED
+FILE 6w-X STATUS=OK
+
+================ FILE 6v-W ================
+BUILD start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-17T17:00:00 hours=80 done=80 left=0 percent=100
+  Tan: units=1 work=80 actual=80 remaining=0 finish=2026-04-17T17:00:00 actualFinish=2026-04-17T17:00:00 cost100=24000000
+  Second: units=1 work=0 actual=0 remaining=0 finish=2026-04-17T17:00:00 actualFinish=2026-04-17T17:00:00 cost100=0
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work=4800
+  COM ProjectSummaryTask.ActualWork=4800
+  COM ProjectSummaryTask.Cost=240000
+  COM ProjectSummaryTask.ActualCost=240000
+SAVE OK
+SENT -> SAVED
+  SAME Task.Count 1 -> 1
+  SAME Task.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Task.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Task.Duration 80 -> 80
+  SAME Task.ActualFinish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Task.PercentComplete 100 -> 100
+  SAME Task.RemainingDuration 0 -> 0
+  SAME Task.AssignmentCount 2 -> 2
+  CHANGED Second.Units 1 -> 0
+  SAME Second.Start 04-06T08:00:00 -> 04-06T08:00:00
+  CHANGED Second.Finish 04-17T17:00:00 -> 04-06T08:00:00
+  SAME Second.Work 0 -> 0
+  SAME Second.ActualWork 0 -> 0
+  SAME Second.RemainingWork 0 -> 0
+  SAME Second.Cost 0 -> 0
+  SAME Second.ActualCost 0 -> 0
+  SAME Second.RemainingCost 0 -> 0
+  SAME Tan.Units 1 -> 1
+  SAME Tan.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Tan.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Tan.Work 80 -> 80
+  SAME Tan.ActualWork 80 -> 80
+  SAME Tan.RemainingWork 0 -> 0
+  SAME Tan.Cost 240000 -> 240000
+  SAME Tan.ActualCost 240000 -> 240000
+  SAME Tan.RemainingCost 0 -> 0
+  SAME Total.Work 80 -> 80
+  SAME Task.Work 80 -> 80
+  SAME Total.ActualWork 80 -> 80
+  SAME Task.ActualWork 80 -> 80
+  SAME Total.Cost 240000 -> 240000
+  SAME Task.Cost 240000 -> 240000
+  SAME Total.ActualCost 240000 -> 240000
+  SAME Task.ActualCost 240000 -> 240000
+CLASS=CHANGED
+FILE 6v-W STATUS=OK
+
+================ FILE 6v-X ================
+BUILD start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-17T17:00:00 hours=80 done=80 left=0 percent=100
+  Tan: units=1 work=80 actual=80 remaining=0 finish=2026-04-17T17:00:00 actualFinish=2026-04-17T17:00:00 cost100=
+  Second: units=1 work=0 actual=0 remaining=0 finish=2026-04-17T17:00:00 actualFinish=2026-04-17T17:00:00 cost100=
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work=4800
+  COM ProjectSummaryTask.ActualWork=4800
+  COM ProjectSummaryTask.Cost=240000
+  COM ProjectSummaryTask.ActualCost=240000
+SAVE OK
+SENT -> SAVED
+  SAME Task.Count 1 -> 1
+  SAME Task.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Task.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Task.Duration 80 -> 80
+  SAME Task.ActualFinish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Task.PercentComplete 100 -> 100
+  SAME Task.RemainingDuration 0 -> 0
+  SAME Task.AssignmentCount 2 -> 2
+  CHANGED Second.Units 1 -> 0
+  SAME Second.Start 04-06T08:00:00 -> 04-06T08:00:00
+  CHANGED Second.Finish 04-17T17:00:00 -> 04-06T08:00:00
+  SAME Second.Work 0 -> 0
+  SAME Second.ActualWork 0 -> 0
+  SAME Second.RemainingWork 0 -> 0
+  SAME Second.Cost ~0 -> 0
+  SAME Second.ActualCost ~0 -> 0
+  SAME Second.RemainingCost ~0 -> 0
+  SAME Tan.Units 1 -> 1
+  SAME Tan.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Tan.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Tan.Work 80 -> 80
+  SAME Tan.ActualWork 80 -> 80
+  SAME Tan.RemainingWork 0 -> 0
+  SAME Tan.Cost ~240000 -> 240000
+  SAME Tan.ActualCost ~240000 -> 240000
+  SAME Tan.RemainingCost ~0 -> 0
+  SAME Total.Work 80 -> 80
+  SAME Task.Work 80 -> 80
+  SAME Total.ActualWork 80 -> 80
+  SAME Task.ActualWork 80 -> 80
+  SAME Total.Cost ~240000 -> 240000
+  SAME Task.Cost ~240000 -> 240000
+  SAME Total.ActualCost ~240000 -> 240000
+  SAME Task.ActualCost ~240000 -> 240000
+CLASS=CHANGED
+FILE 6v-X STATUS=OK
+
+================ FILE 6o-W ================
+BUILD start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-17T17:00:00 hours=80 done=80 left=0 percent=100
+  Tan: units=1 work=80 actual=80 remaining=0 finish=2026-04-17T17:00:00 actualFinish=2026-04-17T17:00:00 cost100=24000000
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work=4800
+  COM ProjectSummaryTask.ActualWork=4800
+  COM ProjectSummaryTask.Cost=240000
+  COM ProjectSummaryTask.ActualCost=240000
+SAVE OK
+SENT -> SAVED
+  SAME Task.Count 1 -> 1
+  SAME Task.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Task.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Task.Duration 80 -> 80
+  SAME Task.ActualFinish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Task.PercentComplete 100 -> 100
+  SAME Task.RemainingDuration 0 -> 0
+  SAME Task.AssignmentCount 1 -> 1
+  SAME Tan.Units 1 -> 1
+  SAME Tan.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Tan.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Tan.Work 80 -> 80
+  SAME Tan.ActualWork 80 -> 80
+  SAME Tan.RemainingWork 0 -> 0
+  SAME Tan.Cost 240000 -> 240000
+  SAME Tan.ActualCost 240000 -> 240000
+  SAME Tan.RemainingCost 0 -> 0
+  SAME Total.Work 80 -> 80
+  SAME Task.Work 80 -> 80
+  SAME Total.ActualWork 80 -> 80
+  SAME Task.ActualWork 80 -> 80
+  SAME Total.Cost 240000 -> 240000
+  SAME Task.Cost 240000 -> 240000
+  SAME Total.ActualCost 240000 -> 240000
+  SAME Task.ActualCost 240000 -> 240000
+CLASS=HOLD
+FILE 6o-W STATUS=OK
+
+================ FILE 6o-X ================
+BUILD start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-17T17:00:00 hours=80 done=80 left=0 percent=100
+  Tan: units=1 work=80 actual=80 remaining=0 finish=2026-04-17T17:00:00 actualFinish=2026-04-17T17:00:00 cost100=
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work=4800
+  COM ProjectSummaryTask.ActualWork=4800
+  COM ProjectSummaryTask.Cost=240000
+  COM ProjectSummaryTask.ActualCost=240000
+SAVE OK
+SENT -> SAVED
+  SAME Task.Count 1 -> 1
+  SAME Task.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Task.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Task.Duration 80 -> 80
+  SAME Task.ActualFinish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Task.PercentComplete 100 -> 100
+  SAME Task.RemainingDuration 0 -> 0
+  SAME Task.AssignmentCount 1 -> 1
+  SAME Tan.Units 1 -> 1
+  SAME Tan.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Tan.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Tan.Work 80 -> 80
+  SAME Tan.ActualWork 80 -> 80
+  SAME Tan.RemainingWork 0 -> 0
+  SAME Tan.Cost ~240000 -> 240000
+  SAME Tan.ActualCost ~240000 -> 240000
+  SAME Tan.RemainingCost ~0 -> 0
+  SAME Total.Work 80 -> 80
+  SAME Task.Work 80 -> 80
+  SAME Total.ActualWork 80 -> 80
+  SAME Task.ActualWork 80 -> 80
+  SAME Total.Cost ~240000 -> 240000
+  SAME Task.Cost ~240000 -> 240000
+  SAME Total.ActualCost ~240000 -> 240000
+  SAME Task.ActualCost ~240000 -> 240000
+CLASS=HOLD
+FILE 6o-X STATUS=OK
+
+================ FILE 7w-W ================
+BUILD start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-17T17:00:00 hours=80 done=80 left=0 percent=100
+  Tan: units=0 work=0 actual=0 remaining=0 finish=2026-04-17T17:00:00 actualFinish=2026-04-17T17:00:00 cost100=0
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work=4800
+  COM ProjectSummaryTask.ActualWork=4800
+  COM ProjectSummaryTask.Cost=240000
+  COM ProjectSummaryTask.ActualCost=240000
+SAVE OK
+SENT -> SAVED
+  SAME Task.Count 1 -> 1
+  SAME Task.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Task.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Task.Duration 80 -> 80
+  SAME Task.ActualFinish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Task.PercentComplete 100 -> 100
+  SAME Task.RemainingDuration 0 -> 0
+  SAME Task.AssignmentCount 1 -> 1
+  SAME Tan.Units 0 -> 0
+  SAME Tan.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Tan.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  CHANGED Tan.Work 0 -> 80
+  CHANGED Tan.ActualWork 0 -> 80
+  SAME Tan.RemainingWork 0 -> 0
+  CHANGED Tan.Cost 0 -> 240000
+  CHANGED Tan.ActualCost 0 -> 240000
+  SAME Tan.RemainingCost 0 -> 0
+  CHANGED Total.Work 0 -> 80
+  CHANGED Task.Work 0 -> 80
+  CHANGED Total.ActualWork 0 -> 80
+  CHANGED Task.ActualWork 0 -> 80
+  CHANGED Total.Cost 0 -> 240000
+  CHANGED Task.Cost 0 -> 240000
+  CHANGED Total.ActualCost 0 -> 240000
+  CHANGED Task.ActualCost 0 -> 240000
+CLASS=CHANGED
+FILE 7w-W STATUS=OK
+
+================ FILE 7w-X ================
+BUILD start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-17T17:00:00 hours=80 done=80 left=0 percent=100
+  Tan: units=0 work=0 actual=0 remaining=0 finish=2026-04-17T17:00:00 actualFinish=2026-04-17T17:00:00 cost100=
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work=4800
+  COM ProjectSummaryTask.ActualWork=4800
+  COM ProjectSummaryTask.Cost=240000
+  COM ProjectSummaryTask.ActualCost=240000
+SAVE OK
+SENT -> SAVED
+  SAME Task.Count 1 -> 1
+  SAME Task.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Task.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Task.Duration 80 -> 80
+  SAME Task.ActualFinish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Task.PercentComplete 100 -> 100
+  SAME Task.RemainingDuration 0 -> 0
+  SAME Task.AssignmentCount 1 -> 1
+  SAME Tan.Units 0 -> 0
+  SAME Tan.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Tan.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  CHANGED Tan.Work 0 -> 80
+  CHANGED Tan.ActualWork 0 -> 80
+  SAME Tan.RemainingWork 0 -> 0
+  CHANGED Tan.Cost ~0 -> 240000
+  CHANGED Tan.ActualCost ~0 -> 240000
+  SAME Tan.RemainingCost ~0 -> 0
+  CHANGED Total.Work 0 -> 80
+  CHANGED Task.Work 0 -> 80
+  CHANGED Total.ActualWork 0 -> 80
+  CHANGED Task.ActualWork 0 -> 80
+  CHANGED Total.Cost ~0 -> 240000
+  CHANGED Task.Cost ~0 -> 240000
+  CHANGED Total.ActualCost ~0 -> 240000
+  CHANGED Task.ActualCost ~0 -> 240000
+CLASS=CHANGED
+FILE 7w-X STATUS=OK
+
+================ FILE 7v-W ================
+BUILD start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-17T17:00:00 hours=80 done=80 left=0 percent=100
+  Tan: units=1 work=0 actual=0 remaining=0 finish=2026-04-17T17:00:00 actualFinish=2026-04-17T17:00:00 cost100=0
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work=4800
+  COM ProjectSummaryTask.ActualWork=4800
+  COM ProjectSummaryTask.Cost=240000
+  COM ProjectSummaryTask.ActualCost=240000
+SAVE OK
+SENT -> SAVED
+  SAME Task.Count 1 -> 1
+  SAME Task.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Task.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Task.Duration 80 -> 80
+  SAME Task.ActualFinish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Task.PercentComplete 100 -> 100
+  SAME Task.RemainingDuration 0 -> 0
+  SAME Task.AssignmentCount 1 -> 1
+  CHANGED Tan.Units 1 -> 0
+  SAME Tan.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Tan.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  CHANGED Tan.Work 0 -> 80
+  CHANGED Tan.ActualWork 0 -> 80
+  SAME Tan.RemainingWork 0 -> 0
+  CHANGED Tan.Cost 0 -> 240000
+  CHANGED Tan.ActualCost 0 -> 240000
+  SAME Tan.RemainingCost 0 -> 0
+  CHANGED Total.Work 0 -> 80
+  CHANGED Task.Work 0 -> 80
+  CHANGED Total.ActualWork 0 -> 80
+  CHANGED Task.ActualWork 0 -> 80
+  CHANGED Total.Cost 0 -> 240000
+  CHANGED Task.Cost 0 -> 240000
+  CHANGED Total.ActualCost 0 -> 240000
+  CHANGED Task.ActualCost 0 -> 240000
+CLASS=CHANGED
+FILE 7v-W STATUS=OK
+
+================ FILE 7v-X ================
+BUILD start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-17T17:00:00 hours=80 done=80 left=0 percent=100
+  Tan: units=1 work=0 actual=0 remaining=0 finish=2026-04-17T17:00:00 actualFinish=2026-04-17T17:00:00 cost100=
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work=4800
+  COM ProjectSummaryTask.ActualWork=4800
+  COM ProjectSummaryTask.Cost=240000
+  COM ProjectSummaryTask.ActualCost=240000
+SAVE OK
+SENT -> SAVED
+  SAME Task.Count 1 -> 1
+  SAME Task.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Task.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Task.Duration 80 -> 80
+  SAME Task.ActualFinish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Task.PercentComplete 100 -> 100
+  SAME Task.RemainingDuration 0 -> 0
+  SAME Task.AssignmentCount 1 -> 1
+  CHANGED Tan.Units 1 -> 0
+  SAME Tan.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Tan.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  CHANGED Tan.Work 0 -> 80
+  CHANGED Tan.ActualWork 0 -> 80
+  SAME Tan.RemainingWork 0 -> 0
+  CHANGED Tan.Cost ~0 -> 240000
+  CHANGED Tan.ActualCost ~0 -> 240000
+  SAME Tan.RemainingCost ~0 -> 0
+  CHANGED Total.Work 0 -> 80
+  CHANGED Task.Work 0 -> 80
+  CHANGED Total.ActualWork 0 -> 80
+  CHANGED Task.ActualWork 0 -> 80
+  CHANGED Total.Cost ~0 -> 240000
+  CHANGED Task.Cost ~0 -> 240000
+  CHANGED Total.ActualCost ~0 -> 240000
+  CHANGED Task.ActualCost ~0 -> 240000
+CLASS=CHANGED
+FILE 7v-X STATUS=OK
+
+================ FILE 7o-W ================
+BUILD start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-17T17:00:00 hours=80 done=80 left=0 percent=100
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work=0
+  COM ProjectSummaryTask.ActualWork=0
+  COM ProjectSummaryTask.Cost=0
+  COM ProjectSummaryTask.ActualCost=0
+SAVE OK
+  Placeholder assignment ignored
+SENT -> SAVED
+  SAME Task.Count 1 -> 1
+  SAME Task.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Task.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Task.Duration 80 -> 80
+  SAME Task.ActualFinish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Task.PercentComplete 100 -> 100
+  SAME Task.RemainingDuration 0 -> 0
+  SAME Task.AssignmentCount 0 -> 0
+  SAME Total.Work 0 -> 0
+  SAME Task.Work 0 -> 0
+  SAME Total.ActualWork 0 -> 0
+  SAME Task.ActualWork 0 -> 0
+  SAME Total.Cost 0 -> 0
+  SAME Task.Cost 0 -> 0
+  SAME Total.ActualCost 0 -> 0
+  SAME Task.ActualCost 0 -> 0
+CLASS=HOLD
+FILE 7o-W STATUS=OK
+
+================ FILE 7o-X ================
+BUILD start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-17T17:00:00 hours=80 done=80 left=0 percent=100
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work=0
+  COM ProjectSummaryTask.ActualWork=0
+  COM ProjectSummaryTask.Cost=0
+  COM ProjectSummaryTask.ActualCost=0
+SAVE OK
+  Placeholder assignment ignored
+SENT -> SAVED
+  SAME Task.Count 1 -> 1
+  SAME Task.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Task.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Task.Duration 80 -> 80
+  SAME Task.ActualFinish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Task.PercentComplete 100 -> 100
+  SAME Task.RemainingDuration 0 -> 0
+  SAME Task.AssignmentCount 0 -> 0
+  SAME Total.Work 0 -> 0
+  SAME Task.Work 0 -> 0
+  SAME Total.ActualWork 0 -> 0
+  SAME Task.ActualWork 0 -> 0
+  SAME Total.Cost ~0 -> 0
+  SAME Task.Cost ~0 -> 0
+  SAME Total.ActualCost ~0 -> 0
+  SAME Task.ActualCost ~0 -> 0
+CLASS=HOLD
+FILE 7o-X STATUS=OK
+
+================ FILE 8-W ================
+BUILD start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-10T17:00:00 hours=80 done=40 left=40 percent=50
+  Frac: units=0.33 work=26.4 actual=13.2 remaining=13.2 finish=2026-04-17T17:00:00 actualFinish= cost100=8799120
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work=1584
+  COM ProjectSummaryTask.ActualWork=792
+  COM ProjectSummaryTask.Cost=87991.2
+  COM ProjectSummaryTask.ActualCost=43995.6
+SAVE OK
+SENT -> SAVED
+  SAME Task.Count 1 -> 1
+  SAME Task.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Task.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Task.Duration 80 -> 80
+  SAME Task.Stop 04-10T17:00:00 -> 04-10T17:00:00
+  SAME Task.ActualFinish - -> -
+  SAME Task.PercentComplete 50 -> 50
+  SAME Task.RemainingDuration 40 -> 40
+  SAME Task.AssignmentCount 1 -> 1
+  SAME Frac.Units 0.33 -> 0.33
+  SAME Frac.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Frac.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Frac.Work 26.4 -> 26.4
+  SAME Frac.ActualWork 13.2 -> 13.2
+  SAME Frac.RemainingWork 13.2 -> 13.2
+  SAME Frac.Cost 87991.2 -> 87991.2
+  SAME Frac.ActualCost 43995.6 -> 43995.6
+  SAME Frac.RemainingCost 43995.6 -> 43995.6
+  SAME Total.Work 26.4 -> 26.4
+  SAME Task.Work 26.4 -> 26.4
+  SAME Total.ActualWork 13.2 -> 13.2
+  SAME Task.ActualWork 13.2 -> 13.2
+  SAME Total.Cost 87991.2 -> 87991.2
+  SAME Task.Cost 87991.2 -> 87991.2
+  SAME Total.ActualCost 43995.6 -> 43995.6
+  SAME Task.ActualCost 43995.6 -> 43995.6
+CLASS=HOLD
+FILE 8-W STATUS=OK
+
+================ FILE 8-X ================
+BUILD start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-10T17:00:00 hours=80 done=40 left=40 percent=50
+  Frac: units=0.33 work=26.4 actual=13.2 remaining=13.2 finish=2026-04-17T17:00:00 actualFinish= cost100=
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work=1584
+  COM ProjectSummaryTask.ActualWork=792
+  COM ProjectSummaryTask.Cost=87991.2
+  COM ProjectSummaryTask.ActualCost=43995.6
+SAVE OK
+SENT -> SAVED
+  SAME Task.Count 1 -> 1
+  SAME Task.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Task.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Task.Duration 80 -> 80
+  SAME Task.Stop 04-10T17:00:00 -> 04-10T17:00:00
+  SAME Task.ActualFinish - -> -
+  SAME Task.PercentComplete 50 -> 50
+  SAME Task.RemainingDuration 40 -> 40
+  SAME Task.AssignmentCount 1 -> 1
+  SAME Frac.Units 0.33 -> 0.33
+  SAME Frac.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Frac.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Frac.Work 26.4 -> 26.4
+  SAME Frac.ActualWork 13.2 -> 13.2
+  SAME Frac.RemainingWork 13.2 -> 13.2
+  SAME Frac.Cost ~87991.2 -> 87991.2
+  SAME Frac.ActualCost ~43995.6 -> 43995.6
+  SAME Frac.RemainingCost ~43995.6 -> 43995.6
+  SAME Total.Work 26.4 -> 26.4
+  SAME Task.Work 26.4 -> 26.4
+  SAME Total.ActualWork 13.2 -> 13.2
+  SAME Task.ActualWork 13.2 -> 13.2
+  SAME Total.Cost ~87991.2 -> 87991.2
+  SAME Task.Cost ~87991.2 -> 87991.2
+  SAME Total.ActualCost ~43995.6 -> 43995.6
+  SAME Task.ActualCost ~43995.6 -> 43995.6
+CLASS=HOLD
+FILE 8-X STATUS=OK
+
+================ FILE 9-W ================
+BUILD start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-17T17:00:00 hours=80 done=80 left=0 percent=100
+  Tan: units=1 work=80 actual=80 remaining=0 finish=2026-04-17T17:00:00 actualFinish=2026-04-17T17:00:00 cost100=24000000
+  Tan-holiday: units=0.125 work=10 actual=10 remaining=0 finish=2026-04-17T17:00:00 actualFinish=2026-04-17T17:00:00 cost100=4050000
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work=5400
+  COM ProjectSummaryTask.ActualWork=5400
+  COM ProjectSummaryTask.Cost=280500
+  COM ProjectSummaryTask.ActualCost=280500
+  COM Task.Cost1=1234500 expected=1234500
+SAVE OK
+SENT -> SAVED
+  SAME Task.Count 1 -> 1
+  SAME Task.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Task.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Task.Duration 80 -> 80
+  SAME Task.ActualFinish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Task.PercentComplete 100 -> 100
+  SAME Task.RemainingDuration 0 -> 0
+  SAME Task.AssignmentCount 2 -> 2
+  SAME Task.Cost1 1234500 -> 1234500
+  SAME Tan.Units 1 -> 1
+  SAME Tan.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Tan.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Tan.Work 80 -> 80
+  SAME Tan.ActualWork 80 -> 80
+  SAME Tan.RemainingWork 0 -> 0
+  SAME Tan.Cost 240000 -> 240000
+  SAME Tan.ActualCost 240000 -> 240000
+  SAME Tan.RemainingCost 0 -> 0
+  SAME Tan-holiday.Units 0.125 -> 0.125
+  SAME Tan-holiday.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Tan-holiday.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Tan-holiday.Work 10 -> 10
+  SAME Tan-holiday.ActualWork 10 -> 10
+  SAME Tan-holiday.RemainingWork 0 -> 0
+  SAME Tan-holiday.Cost 40500 -> 40500
+  SAME Tan-holiday.ActualCost 40500 -> 40500
+  SAME Tan-holiday.RemainingCost 0 -> 0
+  SAME Total.Work 90 -> 90
+  SAME Task.Work 90 -> 90
+  SAME Total.ActualWork 90 -> 90
+  SAME Task.ActualWork 90 -> 90
+  SAME Total.Cost 280500 -> 280500
+  SAME Task.Cost 280500 -> 280500
+  SAME Total.ActualCost 280500 -> 280500
+  SAME Task.ActualCost 280500 -> 280500
+CLASS=HOLD
+FILE 9-W STATUS=OK
+
+================ FILE 9-X ================
+BUILD start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-17T17:00:00 hours=80 done=80 left=0 percent=100
+  Tan: units=1 work=80 actual=80 remaining=0 finish=2026-04-17T17:00:00 actualFinish=2026-04-17T17:00:00 cost100=
+  Tan-holiday: units=0.125 work=10 actual=10 remaining=0 finish=2026-04-17T17:00:00 actualFinish=2026-04-17T17:00:00 cost100=
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work=5400
+  COM ProjectSummaryTask.ActualWork=5400
+  COM ProjectSummaryTask.Cost=280500
+  COM ProjectSummaryTask.ActualCost=280500
+  COM Task.Cost1=1234500 expected=1234500
+SAVE OK
+SENT -> SAVED
+  SAME Task.Count 1 -> 1
+  SAME Task.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Task.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Task.Duration 80 -> 80
+  SAME Task.ActualFinish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Task.PercentComplete 100 -> 100
+  SAME Task.RemainingDuration 0 -> 0
+  SAME Task.AssignmentCount 2 -> 2
+  SAME Task.Cost1 1234500 -> 1234500
+  SAME Tan.Units 1 -> 1
+  SAME Tan.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Tan.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Tan.Work 80 -> 80
+  SAME Tan.ActualWork 80 -> 80
+  SAME Tan.RemainingWork 0 -> 0
+  SAME Tan.Cost ~240000 -> 240000
+  SAME Tan.ActualCost ~240000 -> 240000
+  SAME Tan.RemainingCost ~0 -> 0
+  SAME Tan-holiday.Units 0.125 -> 0.125
+  SAME Tan-holiday.Start 04-06T08:00:00 -> 04-06T08:00:00
+  SAME Tan-holiday.Finish 04-17T17:00:00 -> 04-17T17:00:00
+  SAME Tan-holiday.Work 10 -> 10
+  SAME Tan-holiday.ActualWork 10 -> 10
+  SAME Tan-holiday.RemainingWork 0 -> 0
+  SAME Tan-holiday.Cost ~40500 -> 40500
+  SAME Tan-holiday.ActualCost ~40500 -> 40500
+  SAME Tan-holiday.RemainingCost ~0 -> 0
+  SAME Total.Work 90 -> 90
+  SAME Task.Work 90 -> 90
+  SAME Total.ActualWork 90 -> 90
+  SAME Task.ActualWork 90 -> 90
+  SAME Total.Cost ~280500 -> 280500
+  SAME Task.Cost ~280500 -> 280500
+  SAME Total.ActualCost ~280500 -> 280500
+  SAME Task.ActualCost ~280500 -> 280500
+CLASS=HOLD
+FILE 9-X STATUS=OK
+
+SUMMARY attempted=36/36 PARTIAL=0 FAILED=0
+HOLD=18
+ROUND=0
+CHANGED=18
+OK
+
+RESULTS
+Case	CostForm	Class	Changes
+1w	W	CHANGED	Tan-holiday.Finish 04-17T17:00:00>04-06T08:00:00
+1w	X	CHANGED	Tan-holiday.Finish 04-17T17:00:00>04-06T08:00:00
+1o	W	HOLD	
+1o	X	HOLD	
+2	W	HOLD	
+2	X	HOLD	
+3	W	HOLD	
+3	X	HOLD	
+4a	W	CHANGED	Tan-holiday.Units 0.125>0.25; Tan-holiday.Finish 04-17T17:00:00>04-10T17:00:00
+4a	X	CHANGED	Tan-holiday.Units 0.125>0.25; Tan-holiday.Finish 04-17T17:00:00>04-10T17:00:00
+4b	W	HOLD	
+4b	X	HOLD	
+4c	W	CHANGED	Tan-holiday.Units 0.125>0.25
+4c	X	CHANGED	Tan-holiday.Units 0.125>0.25
+4d	W	HOLD	
+4d	X	HOLD	
+5a	W	CHANGED	Task.Stop 04-17T17:00:00>04-20T08:04:48; Task.RemainingDuration 8>7.92; Tan.ActualWork 80>80.08; Tan.RemainingWork 8>7.92; Tan.ActualCost 240000>240240; Tan.RemainingCost 24000>23760; Tan-holiday.Units 0.1136363636>0.125; Tan-holiday.Finish 04-20T17:00:00>04-17T17:00:00; Total.ActualWork 90>90.08; Task.ActualWork 90>90.08; Total.ActualCost 280500>280740; Task.ActualCost 280500>280740
+5a	X	CHANGED	Task.Stop 04-17T17:00:00>04-20T08:04:48; Task.RemainingDuration 8>7.92; Tan.ActualWork 80>80.08; Tan.RemainingWork 8>7.92; Tan.ActualCost ~240000>240240; Tan.RemainingCost ~24000>23760; Tan-holiday.Units 0.1136363636>0.125; Tan-holiday.Finish 04-20T17:00:00>04-17T17:00:00; Total.ActualWork 90>90.08; Task.ActualWork 90>90.08; Total.ActualCost ~280500>280740; Task.ActualCost ~280500>280740
+5b	W	CHANGED	Task.Stop 04-17T17:00:00>04-20T08:04:48; Task.RemainingDuration 8>7.92; Tan.ActualWork 80>80.08; Tan.RemainingWork 8>7.92; Tan.ActualCost 240000>240240; Tan.RemainingCost 24000>23760; Total.ActualWork 90>90.08; Task.ActualWork 90>90.08; Total.ActualCost 280500>280740; Task.ActualCost 280500>280740
+5b	X	CHANGED	Task.Stop 04-17T17:00:00>04-20T08:04:48; Task.RemainingDuration 8>7.92; Tan.ActualWork 80>80.08; Tan.RemainingWork 8>7.92; Tan.ActualCost ~240000>240240; Tan.RemainingCost ~24000>23760; Total.ActualWork 90>90.08; Task.ActualWork 90>90.08; Total.ActualCost ~280500>280740; Task.ActualCost ~280500>280740
+6w	W	CHANGED	Second.Finish 04-17T17:00:00>04-06T08:00:00
+6w	X	CHANGED	Second.Finish 04-17T17:00:00>04-06T08:00:00
+6v	W	CHANGED	Second.Units 1>0; Second.Finish 04-17T17:00:00>04-06T08:00:00
+6v	X	CHANGED	Second.Units 1>0; Second.Finish 04-17T17:00:00>04-06T08:00:00
+6o	W	HOLD	
+6o	X	HOLD	
+7w	W	CHANGED	Tan.Work 0>80; Tan.ActualWork 0>80; Tan.Cost 0>240000; Tan.ActualCost 0>240000; Total.Work 0>80; Task.Work 0>80; Total.ActualWork 0>80; Task.ActualWork 0>80; Total.Cost 0>240000; Task.Cost 0>240000; Total.ActualCost 0>240000; Task.ActualCost 0>240000
+7w	X	CHANGED	Tan.Work 0>80; Tan.ActualWork 0>80; Tan.Cost ~0>240000; Tan.ActualCost ~0>240000; Total.Work 0>80; Task.Work 0>80; Total.ActualWork 0>80; Task.ActualWork 0>80; Total.Cost ~0>240000; Task.Cost ~0>240000; Total.ActualCost ~0>240000; Task.ActualCost ~0>240000
+7v	W	CHANGED	Tan.Units 1>0; Tan.Work 0>80; Tan.ActualWork 0>80; Tan.Cost 0>240000; Tan.ActualCost 0>240000; Total.Work 0>80; Task.Work 0>80; Total.ActualWork 0>80; Task.ActualWork 0>80; Total.Cost 0>240000; Task.Cost 0>240000; Total.ActualCost 0>240000; Task.ActualCost 0>240000
+7v	X	CHANGED	Tan.Units 1>0; Tan.Work 0>80; Tan.ActualWork 0>80; Tan.Cost ~0>240000; Tan.ActualCost ~0>240000; Total.Work 0>80; Task.Work 0>80; Total.ActualWork 0>80; Task.ActualWork 0>80; Total.Cost ~0>240000; Task.Cost ~0>240000; Total.ActualCost ~0>240000; Task.ActualCost ~0>240000
+7o	W	HOLD	
+7o	X	HOLD	
+8	W	HOLD	
+8	X	HOLD	
+9	W	HOLD	
+9	X	HOLD	
