@@ -250,6 +250,7 @@ const IS_GESTURE_EVENT: { readonly [T in GestureValuesEvent['type']]: true } = {
 const IS_FILE_FLOW_EVENT: { readonly [T in FileFlowValuesEvent['type']]: true } = {
   documentOpenAsked: true,
   agentDocumentHanded: true,
+  agentReopenAsked: true,
   documentFileWriteAsked: true,
   openChoiceAnswered: true,
   mergeMappingAnswered: true,

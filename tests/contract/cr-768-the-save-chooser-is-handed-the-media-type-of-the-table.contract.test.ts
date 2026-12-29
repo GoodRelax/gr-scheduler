@@ -11,6 +11,10 @@ import { windowStage } from './cr-731-window-stage'
 import { extensionOf, fileRows, mediaTypeOf, offeredRows, requirementText } from './cr-768-table-t-024'
 import { specTable } from './spec-table'
 
+// Spec: IMPS-2140
+// Why: these files do not change outside the page, so a QN-21 asked here is a failure of the test.
+const NO_OUTSIDE_CHANGE_ASKED = (): Promise<boolean> => Promise.reject(new Error('QN-21 was asked, though nothing changed outside the page'))
+
 // Spec: IMPS-1036
 const FR_096_NAME_ENDS_WITH = '`GRS` は、エクスポートした先の名前が、選んだ行の拡張子で終わることを保証すること。'
 const FR_096_MEDIA_TYPE_FROM_TABLE =
@@ -50,6 +54,7 @@ describe(`FR-096 "${FR_096_MEDIA_TYPE_FROM_TABLE}" -- the store hands the choose
         extension,
         isBecomingOpenedFile: false,
         askToWriteOver: () => Promise.resolve(true),
+        askToWriteOverChange: NO_OUTSIDE_CHANGE_ASKED,
       }
       await store.writeChosenFile(write)
       const options = browser.saveOptions[0]
@@ -69,6 +74,7 @@ describe(`FR-096 "${FR_096_MEDIA_TYPE_FROM_TABLE}" -- the store hands the choose
       extension: '.zzz',
       isBecomingOpenedFile: false,
       askToWriteOver: () => Promise.resolve(true),
+      askToWriteOverChange: NO_OUTSIDE_CHANGE_ASKED,
     })
     expect(fileRows().map((one) => one.extension)).not.toContain('.zzz')
     expect(browser.saveOptions[0]?.['types']).toBeUndefined()

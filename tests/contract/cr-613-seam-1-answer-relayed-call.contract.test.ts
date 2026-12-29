@@ -49,6 +49,8 @@ const PARAMS_OF: Readonly<Record<string, Record<string, unknown>>> = {
   readDelayDiagnosis: { parts: ['findings'], limit: 2 },
   applyCommands: { request: { expectedStamp: A_STAMP, commands: [{ type: 'editProject', set: { title: 'x' } }] } },
   importDocument: { source: { text: '{}' } },
+  // Spec: AM-38
+  reopenFile: { canDiscardUnsavedEdits: true, expectedStamp: A_STAMP },
   applyFixProposals: { expectedStamp: A_STAMP, fixProposalKeys: ['FA-11:1'] },
   undoEdit: { expectedStamp: A_STAMP },
   redoEdit: { expectedStamp: A_STAMP },
@@ -136,7 +138,7 @@ describe('SEAM-1: the fake is built from table T-107', () => {
   })
 
   // Spec: AM-3, AM-25
-  it('the argument column gives fourteen members arguments the relay carries, in their order', () => {
+  it('the argument column gives fifteen members arguments the relay carries, in their order', () => {
     expect(Object.entries(PARAM_KEYS).filter(([, keys]) => keys.length > 0)).toEqual([
       ['readDocument', ['includesPassthrough', 'taskUids', 'parts']],
       ['readSearchRows', ['word', 'followsScreenFiltersAndSort', 'offset', 'limit']],
@@ -146,6 +148,7 @@ describe('SEAM-1: the fake is built from table T-107', () => {
       ['readDelayDiagnosis', ['parts', 'limit']],
       ['applyCommands', ['request']],
       ['importDocument', ['source']],
+      ['reopenFile', ['canDiscardUnsavedEdits', 'expectedStamp']],
       ['applyFixProposals', ['expectedStamp', 'fixProposalKeys']],
       ['undoEdit', ['expectedStamp']],
       ['redoEdit', ['expectedStamp']],

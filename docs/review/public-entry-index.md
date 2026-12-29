@@ -713,6 +713,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ApplyOutcome` | entry | type | `src/use-case/apply-document-change/apply-document-change.ts#ApplyOutcome` | -- | type ApplyOutcome = \| { readonly ok: false; readonly refusal: ChangeRefusal } \| |
 | `BatchRefusal` | entry | type | `src/use-case/apply-document-change/document-change-plan.ts#BatchRefusal` | PI-8 | 型。 |
 | `ChangeAudience` | entry | interface | `src/use-case/apply-document-change/apply-document-change.ts#ChangeAudience` | PI-8 | 型。 |
+| `ChangedViewValues` | entry | interface | `src/use-case/apply-document-change/document-change-plan.ts#ChangedViewValues` | -- | interface ChangedViewValues |
+| `changedViewValuesOf` | entry | function | `src/use-case/apply-document-change/document-change-plan.ts#changedViewValuesOf` | -- | function changedViewValuesOf(current: Document, saved: Document): ChangedViewValues |
 | `ChangeRefusal` | entry | type | `src/use-case/apply-document-change/document-change-plan.ts#ChangeRefusal` | PI-8 | 型。 |
 | `ChangeStep` | entry | interface | `src/use-case/undo-edit/undo-edit.ts#ChangeStep` | -- | interface ChangeStep |
 | `DocumentCommand` | entry | type | `src/use-case/edit-document/edit-document.ts#DocumentCommand` | PI-8 | 型。 |
@@ -720,6 +722,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `EditReport` | entry | interface | `src/use-case/edit-document/edit-document.ts#EditReport` | -- | interface EditReport |
 | `HeldDocument` | entry | interface | `src/use-case/undo-edit/undo-edit.ts#HeldDocument` | PI-8 | 型。 |
 | `ImportCall` | entry | type | `src/use-case/apply-document-change/document-change-plan.ts#ImportCall` | -- | type ImportCall<TChoice extends ImportRequest['choice']> = Omit< |
+| `isSameApartFromViewValues` | entry | function | `src/use-case/apply-document-change/document-change-plan.ts#isSameApartFromViewValues` | -- | function isSameApartFromViewValues(one: Document, other: Document): boolean |
+| `isUnsavedEditsDiscardAgreed` | entry | function | `src/use-case/apply-document-change/document-change-plan.ts#isUnsavedEditsDiscardAgreed` | -- | function isUnsavedEditsDiscardAgreed(held: Document, refused: Document \| null, expectedStamp: DocumentStamp \| null): boolean |
 | `PlanInput` | entry | interface | `src/use-case/apply-document-change/document-change-plan.ts#PlanInput` | PI-8 | 型。 |
 | `replaceDocument` | entry | function | `src/use-case/apply-document-change/apply-document-change.ts#replaceDocument` | PI-8 | `non-pure`。 |
 | `ReplacementCall` | entry | type | `src/use-case/apply-document-change/document-change-plan.ts#ReplacementCall` | PI-8 | 型。 |
@@ -735,6 +739,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ReplacementPlan` | file only | type | `src/use-case/apply-document-change/document-change-plan.ts#ReplacementPlan` | -- | type ReplacementPlan = \| { readonly ok: false; readonly refusal: ReplacementRefusal } \| |
 | `StampRefusal` | file only | type | `src/use-case/apply-document-change/document-change-plan.ts#StampRefusal` | -- | type StampRefusal = { readonly step: 'WS-1'; readonly reason: 'staleStamp' } |
 | `StepOwnerRefusal` | file only | type | `src/use-case/apply-document-change/document-change-plan.ts#StepOwnerRefusal` | -- | type StepOwnerRefusal = { readonly step: 'WS-3'; readonly reason: 'noStepToMove' \| 'notOwnStep' } |
+| `withViewValuesOf` | file only | function | `src/use-case/apply-document-change/document-change-plan.ts#withViewValuesOf` | -- | function withViewValuesOf(document: Document, leaving: Document): Document |
 
 ## EditDocument (PI-9, `src/use-case/edit-document/edit-document.ts`)
 
@@ -1109,6 +1114,11 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ReadTaskPlanRange` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#ReadTaskPlanRange` | -- | interface ReadTaskPlanRange |
 | `ReadTaskProgressStatus` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#ReadTaskProgressStatus` | -- | type ReadTaskProgressStatus = \| 'notStarted' \| 'inProgress' \| 'finished' \| 'suspendedWithoutResumeDate' \| 'suspendedWithResumeDate' // Spec: T-107 export int... |
 | `ReadTasksAnswer` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#ReadTasksAnswer` | -- | type ReadTasksAnswer = \| |
+| `ReopenApplied` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#ReopenApplied` | -- | type ReopenApplied = \| { readonly isReplaced: true; readonly openedFileName: string } \| { readonly isReplaced: false; readonly reason: ReopenRefusalReason; r... |
+| `ReopenFault` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#ReopenFault` | -- | interface ReopenFault |
+| `ReopenOutcome` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#ReopenOutcome` | -- | type ReopenOutcome = \| { readonly isAccepted: true; readonly stamp: DocumentStamp; readonly openedFileName: string } \| { readonly isAccepted: false; readonly... |
+| `ReopenPermission` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#ReopenPermission` | -- | interface ReopenPermission |
+| `ReopenRefusalReason` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#ReopenRefusalReason` | -- | type ReopenRefusalReason = Extract< |
 | `SavedFile` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#SavedFile` | -- | interface SavedFile |
 | `SearchWindowPage` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#SearchWindowPage` | -- | interface SearchWindowPage |
 | `TableCell` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#TableCell` | -- | interface TableCell |
@@ -1661,6 +1671,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 
 | name | reach | kind | declared in | T-064 | what it is for / its declaration |
 | --- | --- | --- | --- | --- | --- |
+| `ChangedFileAsk` | entry | type | `src/adapter/file-gateway/file-store.ts#ChangedFileAsk` | -- | type ChangedFileAsk = () => Promise<boolean> |
 | `ChosenFileSaveRequest` | entry | interface | `src/adapter/file-gateway/file-gateway.ts#ChosenFileSaveRequest` | PI-22 | 型。 |
 | `ChosenFileWrite` | entry | interface | `src/adapter/file-gateway/file-store.ts#ChosenFileWrite` | PI-22 | 型。 |
 | `ChosenWriteDestination` | entry | type | `src/adapter/file-gateway/file-store.ts#ChosenWriteDestination` | PI-22 | 型。 |
@@ -1788,6 +1799,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ReportOutlets` | file only | interface | `src/framework/single-html-shell/delay-diagnosis-report-window.ts#ReportOutlets` | -- | interface ReportOutlets |
 | `withoutDelayFixes` | file only | function | `src/framework/single-html-shell/delay-diagnosis-report-window.ts#withoutDelayFixes` | -- | function withoutDelayFixes(window: DelayDiagnosisReportWindow): DelayDiagnosisReportWindow |
 | `AGENT_DOCUMENT_HANDED` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#AGENT_DOCUMENT_HANDED` | -- | const AGENT_DOCUMENT_HANDED: SessionEvent = { type: 'agentDocumentHanded' } |
+| `AGENT_REOPEN_ASKED` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#AGENT_REOPEN_ASKED` | -- | const AGENT_REOPEN_ASKED: SessionEvent = { type: 'agentReopenAsked' } |
 | `answerSettledFormat` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#answerSettledFormat` | -- | function answerSettledFormat(hands: DocumentFileFlowHands, format: ExportFormatId): boolean |
 | `askToOpenDroppedFile` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#askToOpenDroppedFile` | -- | function askToOpenDroppedFile(hands: DocumentFileFlowHands): void |
 | `CarriedFixBundle` | file only | type | `src/framework/single-html-shell/document-file-flow.ts#CarriedFixBundle` | -- | type CarriedFixBundle = Extract<SessionEffect, { readonly type: 'issueDelayFixBundle' }>['fixBundle'] |
@@ -1798,10 +1810,15 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `documentFileFlowOf` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#documentFileFlowOf` | -- | function documentFileFlowOf( hands: DocumentFileFlowHands, viewPlace: Pick<HeldViewPlace, 'documentToWrite'>, ) |
 | `EMBEDDED_DOCUMENT_ELEMENT_ID` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#EMBEDDED_DOCUMENT_ELEMENT_ID` | -- | const EMBEDDED_DOCUMENT_ELEMENT_ID = 'embedded-document' |
 | `EXPORT_CHOOSER_ROW` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#EXPORT_CHOOSER_ROW` | -- | const EXPORT_CHOOSER_ROW = 'U-54' |
+| `FILE_OPERATION_RUNNING_MESSAGE` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#FILE_OPERATION_RUNNING_MESSAGE` | -- | const FILE_OPERATION_RUNNING_MESSAGE = 'another open or save is running on the page; try again shortly' |
 | `FileSavedReading` | file only | interface | `src/framework/single-html-shell/document-file-flow.ts#FileSavedReading` | -- | interface FileSavedReading |
 | `GREATEST_KNOWN_SCHEMA_VERSION` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#GREATEST_KNOWN_SCHEMA_VERSION` | -- | const GREATEST_KNOWN_SCHEMA_VERSION: string = startupTemplateManifest.grsJsonVersion |
+| `heldBackNotificationsOf` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#heldBackNotificationsOf` | -- | function heldBackNotificationsOf<THands extends Pick<DocumentFileFlowHands, 'raiseNotification'>>(outer: THands) |
 | `IncomingFile` | file only | type | `src/framework/single-html-shell/document-file-flow.ts#IncomingFile` | -- | type IncomingFile = Extract<FileOperationState, { readonly kind: 'awaitingOpenChoice' }>['incomingFile'] |
+| `keepViewValues` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#keepViewValues` | -- | function keepViewValues(hands: Pick<DocumentFileFlowHands, 'readValues' \| 'readHeld' \| 'writeDocument'>, changed: ChangedViewValues): void |
 | `NO_FILE_SAVED` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#NO_FILE_SAVED` | -- | const NO_FILE_SAVED: FileSavedReading = { fileSavedAt: null, fileSavedByteLength: null } |
+| `NO_OPENED_FILE_MESSAGE` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#NO_OPENED_FILE_MESSAGE` | -- | const NO_OPENED_FILE_MESSAGE = 'the page holds no file the person opened; call requestOpenFile' |
+| `NOT_WHOLE_MESSAGE` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#NOT_WHOLE_MESSAGE` | -- | const NOT_WHOLE_MESSAGE = 'GRS could not read the whole file: the file is missing, empty, written partway or broken' |
 | `OPEN_ROUTE_FROM_CHOOSER` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#OPEN_ROUTE_FROM_CHOOSER` | -- | const OPEN_ROUTE_FROM_CHOOSER: OpenRoute = 'chooser' |
 | `OPEN_ROUTE_FROM_DROP` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#OPEN_ROUTE_FROM_DROP` | -- | const OPEN_ROUTE_FROM_DROP: OpenRoute = 'drop' |
 | `OPEN_ROUTE_REOPEN` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#OPEN_ROUTE_REOPEN` | -- | const OPEN_ROUTE_REOPEN: OpenRoute = 'reopen' |
@@ -1809,6 +1826,13 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `pageBuiltAt` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#pageBuiltAt` | -- | function pageBuiltAt(): string \| null |
 | `pngOrNotification` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#pngOrNotification` | -- | async function pngOrNotification(hands: Pick<DocumentFileFlowHands, 'raiseNotification'>, seam: Rasterizer, scene: ExportScene): Promise<Uint8Array \| null> |
 | `readPageBuiltAt` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#readPageBuiltAt` | -- | function readPageBuiltAt(): string \| null |
+| `refusalBeforeReplacing` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#refusalBeforeReplacing` | -- | function refusalBeforeReplacing(road: ReopenCheckRoad, permission: ReopenPermission): ReopenRefusal \| null |
+| `refusalOfDecoding` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#refusalOfDecoding` | -- | function refusalOfDecoding(decoded: DecodedIntake \| RefusedIntake \| UnreadableMspdi \| BrokenIntake): ReopenRefusal \| null |
+| `REOPEN_BROKE_MESSAGE` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#REOPEN_BROKE_MESSAGE` | -- | const REOPEN_BROKE_MESSAGE = 'GRS did not reopen the file: the reopen broke partway for an unexpected reason, and the reopen changed nothing' |
+| `ReopenCheckRoad` | file only | interface | `src/framework/single-html-shell/document-file-flow.ts#ReopenCheckRoad` | -- | interface ReopenCheckRoad |
+| `ReopenReason` | file only | type | `src/framework/single-html-shell/document-file-flow.ts#ReopenReason` | -- | type ReopenReason = ReopenRefusal['reason'] |
+| `ReopenRefusal` | file only | type | `src/framework/single-html-shell/document-file-flow.ts#ReopenRefusal` | -- | type ReopenRefusal = Extract<ReopenApplied, { readonly isReplaced: false }> |
+| `reopenRefused` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#reopenRefused` | -- | function reopenRefused(reason: ReopenReason, what: string, refusals?: ReopenRefusal['refusals']): ReopenRefusal |
 | `STARTUP_TEMPLATE_ELEMENT_ID` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#STARTUP_TEMPLATE_ELEMENT_ID` | -- | const STARTUP_TEMPLATE_ELEMENT_ID: string = startupTemplateManifest.containerElementId |
 | `tellUnlisted` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#tellUnlisted` | -- | function tellUnlisted(hands: Pick<DocumentFileFlowHands, 'raiseNotification'>, count: number): void |
 | `UNLISTED_REASON` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#UNLISTED_REASON` | -- | const UNLISTED_REASON: NotificationReason = 'RS-15' |
@@ -1830,6 +1854,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ReadingTally` | file only | interface | `src/framework/single-html-shell/document-open-flow.ts#ReadingTally` | -- | interface ReadingTally |
 | `readingTallyOf` | file only | function | `src/framework/single-html-shell/document-open-flow.ts#readingTallyOf` | -- | function readingTallyOf(outer: DocumentFileFlowHands, isHandedDocument: boolean): ReadingTally |
 | `reopenDocumentIntoHold` | file only | function | `src/framework/single-html-shell/document-open-flow.ts#reopenDocumentIntoHold` | -- | async function reopenDocumentIntoHold( hands: DocumentFileFlowHands, flow: OpeningFlow, store: FileStore, ): Promise<void> |
+| `reopenOpenedFileForAgent` | file only | function | `src/framework/single-html-shell/document-open-flow.ts#reopenOpenedFileForAgent` | -- | async function reopenOpenedFileForAgent(road: ReopenRoad, permission: ReopenPermission): Promise<ReopenApplied> |
+| `ReopenRoad` | file only | interface | `src/framework/single-html-shell/document-open-flow.ts#ReopenRoad` | -- | interface ReopenRoad |
 | `ReportedCount` | file only | type | `src/framework/single-html-shell/document-open-flow.ts#ReportedCount` | -- | type ReportedCount = ReportedLines['reportedCounts'][number] & { readonly insertedValues?: InsertedValues } |
 | `ReportedLines` | file only | type | `src/framework/single-html-shell/document-open-flow.ts#ReportedLines` | -- | type ReportedLines = Omit<DocumentOpenApplied, 'type' \| 'openedFileName' \| 'openChoice' \| 'isHandedDocument'> |
 | `takeInHandedDocument` | file only | function | `src/framework/single-html-shell/document-open-flow.ts#takeInHandedDocument` | -- | async function takeInHandedDocument( hands: DocumentFileFlowHands, flow: OpeningFlow, incoming: Document, firstReading?: HandedFirstReading, onAsked: (asked:... |
@@ -1927,6 +1953,9 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `PointerRow` | file only | type | `src/framework/single-html-shell/pointer-shape.ts#PointerRow` | -- | type PointerRow = \| 'PK-1' \| 'PK-3' \| 'PK-4' \| 'PK-5' \| 'PK-7' \| 'PK-8' \| 'PK-9' \| 'PK-10' \| 'PK-11' \| 'PK-12' \| 'PK-13' |
 | `pointerRowOf` | file only | function | `src/framework/single-html-shell/pointer-shape.ts#pointerRowOf` | -- | function pointerRowOf(hit: Grabbed \| null, isArmed: boolean): PointerRow \| null |
 | `PointerShape` | file only | type | `src/framework/single-html-shell/pointer-shape.ts#PointerShape` | -- | type PointerShape = \| 'default' \| 'copy' \| 'grabbing' \| 'grab' \| 'pointer' \| 'col-resize' \| 'move' \| 'ew-resize' \| 'ns-resize' \| 'nwse-resize' \| 'nesw-resize' |
+| `ReopenApplied` | file only | type | `src/framework/single-html-shell/frame-loop.ts#ReopenApplied` | -- | type ReopenApplied = Awaited<ReturnType<ReopenRoadOf>> |
+| `ReopenPermission` | file only | type | `src/framework/single-html-shell/frame-loop.ts#ReopenPermission` | -- | type ReopenPermission = Parameters<ReopenRoadOf>[0] |
+| `ReopenRoadOf` | file only | type | `src/framework/single-html-shell/frame-loop.ts#ReopenRoadOf` | -- | type ReopenRoadOf = NonNullable<AgentApiSeams['reopenOpenedFile']> |
 | `ScreenLink` | file only | interface | `src/framework/single-html-shell/frame-loop.ts#ScreenLink` | -- | interface ScreenLink |
 | `ScreenWiring` | file only | interface | `src/framework/single-html-shell/frame-loop.ts#ScreenWiring` | -- | interface ScreenWiring |
 | `SEAM_ABSENT_REASON` | file only | const | `src/use-case/advance-screen-session/outcome-notification-reasons.ts#SEAM_ABSENT_REASON` | -- | const SEAM_ABSENT_REASON: NotificationReason = 'RS-3' |
@@ -3174,7 +3203,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `FileFlowValuesEffectName` | file only | type | `src/use-case/advance-screen-session/file-flow-values.ts#FileFlowValuesEffectName` | -- | type FileFlowValuesEffectName = \| 'raiseFlowSurface' \| 'readDocumentFile' \| 'raiseNotification' \| 'writeDocumentFile' \| 'importIncomingDocument' \| 'discardIn... |
 | `FileFlowValuesEvent` | file only | type | `src/use-case/advance-screen-session/file-flow-values.ts#FileFlowValuesEvent` | -- | type FileFlowValuesEvent = \| { readonly type: 'documentOpenAsked'; readonly openRoute: FileFlowValuesEventCarried['openRoute'] } \| { readonly type: 'agentDoc... |
 | `FileFlowValuesEventCarried` | file only | interface | `src/use-case/advance-screen-session/file-flow-values.ts#FileFlowValuesEventCarried` | -- | interface FileFlowValuesEventCarried |
-| `FileFlowValuesGuardName` | file only | type | `src/use-case/advance-screen-session/file-flow-values.ts#FileFlowValuesGuardName` | -- | type FileFlowValuesGuardName = \| 'hasAnythingToReport' \| 'isBackToSavedDocument' \| 'isBaselineRoute' \| 'isDifferenceReviewSurface' \| 'isFileOperationQuestion... |
+| `FileFlowValuesGuardName` | file only | type | `src/use-case/advance-screen-session/file-flow-values.ts#FileFlowValuesGuardName` | -- | type FileFlowValuesGuardName = \| 'hasAnythingToReport' \| 'isBackToSavedDocument' \| 'isAgentReopenRoute' \| 'isBaselineRoute' \| 'isDifferenceReviewSurface' \| '... |
 | `FileFlowValuesKey` | file only | type | `src/use-case/advance-screen-session/file-flow-values.ts#FileFlowValuesKey` | -- | type FileFlowValuesKey = \| 'fileFlow' \| 'fileOperationStateMachine.idle' \| 'fileOperationStateMachine.readingDocumentFile' \| 'fileOperationStateMachine.await... |
 | `FileFlowValuesStateCarried` | file only | interface | `src/use-case/advance-screen-session/file-flow-values.ts#FileFlowValuesStateCarried` | -- | interface FileFlowValuesStateCarried |
 | `stepFileFlowValues` | file only | function | `src/use-case/advance-screen-session/file-flow-values.ts#stepFileFlowValues` | -- | function stepFileFlowValues(values: FileFlowValues, event: FileFlowValuesEvent): FileFlowStep |
@@ -3563,4 +3592,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1544 name(s) leave through a public entry (994 of them published by table T-064), 1694 more are exported by a file and not by its entry.
+Totals: 1549 name(s) leave through a public entry (994 of them published by table T-064), 1718 more are exported by a file and not by its entry.

@@ -112,7 +112,7 @@ describe('SEAM-2 mcpToolList: the tools are table T-107, row for row (AG-12 (4))
   })
 
   // Spec: AM-3, AM-25
-  it('the argument column of T-107 names the fourteen members with arguments and the MCP-only keys of the export rows and watchChanges', () => {
+  it('the argument column of T-107 names the fifteen members with arguments and the MCP-only keys of the export rows and watchChanges', () => {
     expect(Object.entries(PARAM_KEYS).filter(([, keys]) => keys.length > 0)).toEqual([
       ['readSchema', ['part', 'defs', 'returnsWholeSchema', 'requestedGrsJsonVersion']],
       ['readDocument', ['includesPassthrough', 'taskUids', 'parts']],
@@ -123,6 +123,7 @@ describe('SEAM-2 mcpToolList: the tools are table T-107, row for row (AG-12 (4))
       ['readDelayDiagnosis', ['parts', 'limit']],
       ['applyCommands', ['request']],
       ['importDocument', ['source']],
+      ['reopenFile', ['canDiscardUnsavedEdits', 'expectedStamp']],
       ['applyFixProposals', ['expectedStamp', 'fixProposalKeys']],
       ['undoEdit', ['expectedStamp']],
       ['redoEdit', ['expectedStamp']],

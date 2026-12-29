@@ -91,6 +91,7 @@ NOT_STORED_LIMITS                    取り消しの段数と上限（`S-94` / `
 NOT_STORED_PALETTE_GROUP_RULE_SIZES  パレットの群の境目の線（`S-143`）
 NOT_STORED_PALETTE_ROW_CAP           パレットの 1 つの群が 1 段に並べる入口の数の上限（`S-488`、`CR-652`）
 NOT_STORED_ARMED_LABEL_SIZES         パレットの、いま構えているものの名称ラベルの字の大きさ（`S-489`、`CR-652`）
+NOT_STORED_OPENED_FILE_READ_DEADLINE 保存の選択面を出す前に、開いているファイルの中身を読む長さの上限（`S-657`）
 NOT_STORED_PALETTE_OPENING_SHARE     頁を開いたときにパレットを最小化して出す、`Task Group Lanes` を覆う割合の境（`S-649`、表 T-449 の `IMPS-2092`、`CR-904`）
 NOT_STORED_PANEL_DIVIDER_SIZES       `Panel Divider` の掴み帯（`S-134`）
 NOT_STORED_PROPERTIES_PANEL_SIZES    `Properties Panel` が開く幅（`S-171`）

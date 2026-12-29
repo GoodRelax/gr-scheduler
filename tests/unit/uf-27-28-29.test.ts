@@ -74,6 +74,8 @@ const T_107 = [
   { row: 'AM-7', name: 'applyCommands', isProperty: false },
   { row: 'AM-8', name: 'importDocument', isProperty: false },
   { row: 'AM-29', name: 'requestOpenFile', isProperty: false },
+  // Spec: AM-38
+  { row: 'AM-38', name: 'reopenFile', isProperty: false },
   { row: 'AM-32', name: 'applyFixProposals', isProperty: false },
   { row: 'AM-9', name: 'undoEdit', isProperty: false },
   { row: 'AM-10', name: 'redoEdit', isProperty: false },

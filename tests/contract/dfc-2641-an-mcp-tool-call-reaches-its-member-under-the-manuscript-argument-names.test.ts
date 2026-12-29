@@ -65,9 +65,9 @@ describe('DFC-2641 -- the specification these cases are driven by', () => {
     expect(RELAY_DESIGN).toContain(RELAY_ANSWERS_READ_SCHEMA)
   })
 
-  // Why: T-107 gained AM-36 readPageUrl (CR-846) and AM-37 openPageInBrowser (CR-880), so the manuscript holds 30 members; each is walked row by row below.
-  it('the manuscript holds the 32 members of T-107, AM-30 is readSchema, AM-36 is readPageUrl and AM-37 is openPageInBrowser', () => {
-    expect(MEMBERS).toHaveLength(32)
+  // Why: T-107 gained AM-36 readPageUrl (CR-846) and AM-37 openPageInBrowser (CR-880), so the manuscript holds 33 members; each is walked row by row below.
+  it('the manuscript holds the 33 members of T-107, AM-30 is readSchema, AM-36 is readPageUrl and AM-37 is openPageInBrowser', () => {
+    expect(MEMBERS).toHaveLength(33)
     expect(MEMBERS.find((member) => member.id === 'AM-30')?.name).toBe(READ_SCHEMA)
     expect(MEMBERS.find((member) => member.id === 'AM-36')?.name).toBe(READ_PAGE_URL)
     expect(MEMBERS.find((member) => member.id === 'AM-37')?.name).toBe(OPEN_PAGE_IN_BROWSER)

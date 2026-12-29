@@ -48,6 +48,10 @@ import {
 } from '../../src/framework/file-system-access-file-store/file-system-access-file-store'
 import { bare, specTable, unbroken } from './spec-table'
 
+// Spec: IMPS-2140
+// Why: these files do not change outside the page, so a QN-21 asked here is a failure of the test.
+const NO_OUTSIDE_CHANGE_ASKED = (): Promise<boolean> => Promise.reject(new Error('QN-21 was asked, though nothing changed outside the page'))
+
 /* eslint-disable @typescript-eslint/no-explicit-any -- the store watch patches untyped browser globals */
 
 // Why: check 39 counts a clause held only when its text stands verbatim in a file under tests/,
@@ -283,7 +287,7 @@ describe('FR-060 -- the overwrite target is this run’s, and nobody else’s', 
       await store.readFileToOpen('chooser')
       store.adoptFileReadToOpen()
       await store.readOpenedFileState()
-      await store.overwriteOpenedFile(new Uint8Array([0x7b, 0x7d]))
+      await store.overwriteOpenedFile(new Uint8Array([0x7b, 0x7d]), NO_OUTSIDE_CHANGE_ASKED)
 
       expect(
         watch.touches,
