@@ -53,7 +53,7 @@
      - 完了: actualStart と actualFinish に日付。percentComplete は書かない（GRS が日付から数える）。
      - 進行中: actualStart と stop（いま実績が届いている最後の日）に日付。percentComplete は書かない（GRS が日付から数える）。
      - 未着手・実績が描かれていない: actualStart・stop・actualFinish・percentComplete を書かない。
-     - GRS は、文書を開くときに percentComplete をこれらの日付と予定から数え直し、違う値を置き換える（置き換えたタスクの数を GRS が知らせる）。
+     - GRS は、文書を開くときに percentComplete をこれらの日付と予定から算出する。ファイルに書かれていた値が変わったときだけ、値が変わったタスクの数を知らせる。
      - 実績の最後の日を actualStart より前にしない。
    - resume・resumeValid・deadline・notes・calendarUid は書かない。
    - 依存（矢印でタスクどうしがつながっている）は、後のタスクの predecessorLinks に {"predecessorUid": 前のタスクの uid, "type": 1, "linkLag": 0, "lagFormat": 7} を入れる。type は 0 = 終了→終了、1 = 終了→開始、2 = 開始→終了、3 = 開始→開始。linkLag の単位は、lagFormat が何であっても 0.1 分である（lagFormat 7 は、日で表示することだけを言う）。1 日は project.minutesPerDay 分で、無ければ {{S-128}} 分 —— ラグが無ければ 0、2 日のラグは 2 × 1 日の分数 × 10（project.minutesPerDay が無ければ 2 × {{S-128}} × 10）。矢印が入ってこないタスクは predecessorLinks を持たない。

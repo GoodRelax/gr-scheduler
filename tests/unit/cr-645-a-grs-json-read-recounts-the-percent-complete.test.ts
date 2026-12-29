@@ -98,9 +98,19 @@ const POINT_FINISHED_WRITTEN_30 = taskRow(3, {
   percentComplete: 30,
 })
 const AGREEING = taskRow(4, { percentComplete: 0 })
+const RUNNING_WRITTEN_40 = taskRow(5, {
+  finish: storedEnd(9),
+  actualStart: stored(5),
+  stop: storedEnd(7),
+  resumeValid: true,
+  percentComplete: 40,
+})
+const { percentComplete: _runningPercentComplete, ...RUNNING_WITHOUT_PERCENT_COMPLETE } = RUNNING_WRITTEN_40
 
 const disagreeingText = (): string =>
-  JSON.stringify(documentObject([UNSTARTED_WRITTEN_70, RUNNING_WRITTEN_0, POINT_FINISHED_WRITTEN_30, AGREEING]))
+  JSON.stringify(documentObject([
+    UNSTARTED_WRITTEN_70, RUNNING_WRITTEN_0, POINT_FINISHED_WRITTEN_30, AGREEING, RUNNING_WITHOUT_PERCENT_COMPLETE,
+  ]))
 
 const taskOf = (document: Document, uid: number): Task => {
   const found = (document.scheduleData.tasks ?? []).find((one) => one.uid === uid)
@@ -160,6 +170,7 @@ describe('FR-012: documentFromJson recounts percentComplete from the dates', () 
 
   it('RS-52: the reading counts the Tasks whose value moved, and only those', () => {
     expect(taskOf(read.document, 4).percentComplete).toBe(0)
+    expect(taskOf(read.document, 5).percentComplete).toBe(60)
     expect(read.recountedCount).toBe(3)
   })
 
@@ -358,6 +369,27 @@ describe('RS-52 (NT-3): opening a GRS JSON that disagrees with its dates tells t
     const told = reportLines().find((one) => one.reason === 'RS-52')
     expect(told?.text).toBe(reasonTextOf('RS-52'))
     expect(told?.count).toBe(3)
+  })
+
+  // Spec: IMPS-468, IMPS-470
+  it('SCN-280 GRS fills missing percent complete without a recount notice @UC-018.OK', async () => {
+    const { percentComplete: _unstartedPercentComplete, ...unstartedWithoutPercentComplete } = taskRow(6, {})
+    const text = JSON.stringify(documentObject([RUNNING_WITHOUT_PERCENT_COMPLETE, unstartedWithoutPercentComplete]))
+    const { loop, notifications, reportLines } = await openedByReplacing(text, 'incoming.json')
+    expect(taskOf(loop.document(), 5).percentComplete).toBe(60)
+    expect(taskOf(loop.document(), 6).percentComplete).toBe(0)
+    expect(notifications().find((one) => one.text === reasonTextOf('RS-52'))).toBeUndefined()
+    expect(reportLines().find((one) => one.reason === 'RS-52')).toBeUndefined()
+  })
+
+  // Spec: IMPS-470
+  it('SCN-281 GRS tells the recount for a written percent complete that changes @UC-018.OK', async () => {
+    const text = JSON.stringify(documentObject([RUNNING_WRITTEN_40]))
+    const { loop, reportLines } = await openedByReplacing(text, 'incoming.json')
+    expect(taskOf(loop.document(), 5).percentComplete).toBe(60)
+    const told = reportLines().find((one) => one.reason === 'RS-52')
+    expect(told?.text).toBe(reasonTextOf('RS-52'))
+    expect(told?.count).toBe(1)
   })
 
   // Spec: IMPS-471, IMPS-472

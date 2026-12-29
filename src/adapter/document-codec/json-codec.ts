@@ -525,13 +525,16 @@ function settledSettings(settings: DocumentSettings | undefined, scheduleData: S
     : { settings: clamp.settings, clampedCount: clamp.clamped.length + cutCount }
 }
 
-// Spec: FR-012, OP-6, RS-51, RS-52, IMPS-468
+// Spec: FR-012, OP-6, RS-51, RS-52, IMPS-468, IMPS-470
 /** @purity pure */
 function settledReading(
   read: Document,
   formatVersion: FormatVersionReading,
 ): JsonDecoding {
-  const recount = recountedPercentComplete(read.scheduleData, scheduleDatesForCounting(read.scheduleData))
+  const recount = recountedPercentComplete(read.scheduleData, {
+    ...scheduleDatesForCounting(read.scheduleData),
+    fillsMissingPercentComplete: true,
+  })
   const scheduleData: ScheduleData = recount.schedule
   const settling = settledSettings(read.documentSettings, scheduleData)
   const recounted = scheduleData === read.scheduleData ? read : { ...read, scheduleData }
