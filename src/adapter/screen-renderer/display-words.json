@@ -4719,7 +4719,7 @@
   {
    "specTableRowId": "RS-119",
    "text": {
-    "ja": "MSPDI ファイルで完了率が 100% なのに、実績の終了日が無いタスクが {count} 件あります。GRS は、そのタスクを進行中として扱います",
+    "ja": "MSPDI ファイルで完了率が 100% なのに、実績の終了日が無いタスクが {count} 件あります。GRS は、該当するタスクを進行中として扱います",
     "en": "{count} tasks are 100% complete in the MSPDI file but have no actual finish date. GRS treats the tasks as in progress."
    },
    "nextStep": {

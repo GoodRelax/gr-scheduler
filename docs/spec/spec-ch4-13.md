@@ -273,27 +273,16 @@
 
 `GRS` は、`MSPDI` から作った `Task` に限り、`grs.mspdiImport` に `progressInMspdiFile` と `grsProgressAtImport` を保存すること。  
 `progressInMspdiFile` は、表 T-764 の `EX-26`〜`EX-32` の要素の名を鍵とし、ファイルにある要素だけをファイルの字のまま持つ。  
-`GRS` は、次の表で日付を置き、表 T-019a で進捗ステータスを判じ、`FR-012` で完了率を日付から数え直すこと。
+`GRS` は、タスクごとに表 T-762 の規則を上から順に当てること。
 
-| 行 ID | `PercentComplete` | `ActualStart` | `Stop` | `ActualDuration` | `ActualFinish` | `actualStart` | `stop` | `actualFinish` | 進捗ステータス | 完了率 | 通知（0〜99） | 通知（100） | traces |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| MR-5 | 0 | 無 | 任意 | 任意 | 任意 | 空 | 原値 | 原値 | 未着手 | `FR-012` | — | — | FR-021 |
-| MR-6 | 0 | 有 | 任意 | 任意 | 有 | 原値 | 原値 | 原値 | 完了 | `FR-012` | — | — | FR-021 |
-| MR-7 | 0 | 有 | 任意 | 任意 | 無 | 原値 | 原値 | 空 | 進行中・中断 | `FR-012` | — | — | FR-021 |
-| MR-8 | 1〜100 | 有 | 任意 | 任意 | 有 | 原値 | 原値 | 原値 | 完了 | `FR-012` | — | — | FR-021 |
-| MR-9 | 1〜100 | 無 | 任意 | 任意 | 有 | `start` | 原値 | 原値 | 完了 | `FR-012` | `RS-118` | `RS-118` | FR-021 |
-| MR-10 | 1〜100 | 有 | 有 | 任意 | 無 | 原値 | 原値 | 空 | 進行中・中断 | `FR-012` | — | `RS-119` | FR-021 |
-| MR-11 | 1〜100 | 無 | 有 | 任意 | 無 | `start` | 原値 | 空 | 進行中・中断 | `FR-012` | `RS-118` | `RS-118`・`RS-119` | FR-021 |
-| MR-12 | 1〜100 | 有 | 無 | 有 | 無 | 原値 | 実績の長さから | 空 | 進行中・中断 | `FR-012` | `RS-118` | `RS-118`・`RS-119` | FR-021 |
-| MR-13 | 1〜100 | 無 | 無 | 有 | 無 | `start` | 実績の長さから | 空 | 進行中・中断 | `FR-012` | `RS-118` | `RS-118`・`RS-119` | FR-021 |
-| MR-14 | 1〜100 | 有 | 無 | 無 | 無 | 原値 | 完了率から | 空 | 進行中・中断 | `FR-012` | `RS-118` | `RS-118`・`RS-119` | FR-021 |
-| MR-15 | 1〜100 | 無 | 無 | 無 | 無 | `start` | 完了率から | 空 | 進行中・中断 | `FR-012` | `RS-118` | `RS-118`・`RS-119` | FR-021 |
+| 行 ID | 値 | 規則 | 通知 | traces |
+| --- | --- | --- | --- | --- |
+| MR-5 | `actualStart` | `GRS` は、`ActualStart` があれば `actualStart` に `ActualStart` の値を置くこと。<br>`GRS` は、`ActualStart` が無く、`PercentComplete` が 1 以上なら `actualStart` に予定の開始日（`start`）を補い、ほかの場合は `actualStart` を空にすること。 | 補ったときは `RS-118` | FR-021 |
+| MR-6 | `actualFinish` | `GRS` は、`ActualFinish` があれば `actualFinish` に `ActualFinish` の値を置くこと。<br>`GRS` は、`ActualFinish` が無ければ、`PercentComplete` が 100 でも `actualFinish` を空にすること。 | — | FR-021 |
+| MR-7 | `stop` | `GRS` は、`Stop` があれば `stop` に `Stop` の値を置くこと。<br>`GRS` は、`Stop` が無く、`actualFinish` が空で、`actualStart` が決まっている場合に限り、`actualStart` からプロジェクトカレンダーの稼働時間を進めて `stop` を補うこと（`IMPS-421`・`IV-21`）。<br>`GRS` は、`ActualDuration` があれば、`PercentComplete` が 0 のときも無いときも含め、`PercentComplete` の値や有無にかかわらず `ActualDuration` だけ進めること。<br>`GRS` は、`ActualDuration` が 0 なら `stop` を `actualStart` に置き、負なら稼働時間を戻すこと。<br>`GRS` は、`ActualDuration` が無く、`PercentComplete` が 1 以上なら `round(予定の期間（分） × PercentComplete ÷ 100)` 分だけ進めること（`IMPS-460`・`IMPS-461`）。<br>`GRS` は、`Stop` が無く、補う条件を満たさない場合は `stop` を空にすること。 | 補ったときは `RS-118` | FR-021 |
+| MR-8 | 通知 | `GRS` は、受け付けたタスクのうち、`MR-5` または `MR-7` で日付を補ったタスクを `RS-118` に、ファイルの `PercentComplete` が 100 で `ActualFinish` が無いタスクを `RS-119` に数えること。<br>`GRS` は、タスクごとに各理由を 1 回だけ数え、1 件以上の理由だけを `U-62` で告げること。 | `RS-118`・`RS-119` | FR-021 |
 
-任意は有・無の両方、原値は対応する日付（無なら空）、進行中・中断は `PS-3`・`PS-4` に当たれば中断、ほかは進行中（`PS-5`）。  
-`PercentComplete` が無いときも日付を補わない。  
-`GRS` は、`actualStart` から、実績の長さからなら `ActualDuration`、完了率からなら `round(予定の期間（分） × PercentComplete ÷ 100)`（`IMPS-460`・`IMPS-461`）だけプロジェクトカレンダーの稼働時間を進めて `stop` を置くこと（0 は開始、負は戻す。  
-`IMPS-421`・`IV-21`）。  
-`GRS` は、ファイルの `PercentComplete` で通知の列を選び、受け付けたタスクを理由ごとに 1 回数え、1 件以上の理由だけを `U-62` で告げること。
+`GRS` は、表 T-019a で進捗ステータスを判じ、`FR-012` で完了率を日付から数え直すこと。
 
 **表 T-053 — 文書の形**
 
