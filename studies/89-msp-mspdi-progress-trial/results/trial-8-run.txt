@@ -1,0 +1,134 @@
+﻿Project version: 16.0 build 16.0.20729; was running: False
+Default of a new task: Type=0; EffortDriven=False
+[S1 fixed units, EffortDriven on] Type=0; EffortDriven=True
+  [plan] Percent=0; PercentWork=0; Work=100h; Done=0h; Left=100h; Duration=50h; ActualDuration=0h; Start=04-06 08:00; Finish=04-14 10:00; Stop=N/A; Resume=N/A; BaselineFinish=04-14 10:00; BaselineWork=100h
+      P1: Work=50h; Done=0h; Left=50h; Units=1; Start=04-06 08:00; Finish=04-14 10:00; ActualStart=N/A
+      P2: Work=50h; Done=0h; Left=50h; Units=1; Start=04-06 08:00; Finish=04-14 10:00; ActualStart=N/A
+  [50 % done by two] Percent=50; PercentWork=50; Work=100h; Done=50h; Left=50h; Duration=50h; ActualDuration=25h; Start=04-06 08:00; Finish=04-14 10:00; Stop=04-09 09:00; Resume=04-09 09:00; BaselineFinish=04-14 10:00; BaselineWork=100h
+      P1: Work=50h; Done=25h; Left=25h; Units=1; Start=04-06 08:00; Finish=04-14 10:00; ActualStart=04-06 08:00
+      P2: Work=50h; Done=25h; Left=25h; Units=1; Start=04-06 08:00; Finish=04-14 10:00; ActualStart=04-06 08:00
+  [third added] Percent=60; PercentWork=50; Work=100h; Done=50h; Left=50h; Duration=41.67h; ActualDuration=25h; Start=04-06 08:00; Finish=04-13 09:40; Stop=04-09 09:00; Resume=04-09 09:00; BaselineFinish=04-14 10:00; BaselineWork=100h
+      P1: Work=41.67h; Done=25h; Left=16.67h; Units=1; Start=04-06 08:00; Finish=04-13 09:40; ActualStart=04-06 08:00
+      P2: Work=41.67h; Done=25h; Left=16.67h; Units=1; Start=04-06 08:00; Finish=04-13 09:40; ActualStart=04-06 08:00
+      P3: Work=16.67h; Done=0h; Left=16.67h; Units=1; Start=04-09 09:00; Finish=04-13 09:40; ActualStart=N/A
+[S2 fixed units, EffortDriven off] Type=0; EffortDriven=False
+  [plan] Percent=0; PercentWork=0; Work=100h; Done=0h; Left=100h; Duration=50h; ActualDuration=0h; Start=04-06 08:00; Finish=04-14 10:00; Stop=N/A; Resume=N/A; BaselineFinish=04-14 10:00; BaselineWork=100h
+      P1: Work=50h; Done=0h; Left=50h; Units=1; Start=04-06 08:00; Finish=04-14 10:00; ActualStart=N/A
+      P2: Work=50h; Done=0h; Left=50h; Units=1; Start=04-06 08:00; Finish=04-14 10:00; ActualStart=N/A
+  [50 % done by two] Percent=50; PercentWork=50; Work=100h; Done=50h; Left=50h; Duration=50h; ActualDuration=25h; Start=04-06 08:00; Finish=04-14 10:00; Stop=04-09 09:00; Resume=04-09 09:00; BaselineFinish=04-14 10:00; BaselineWork=100h
+      P1: Work=50h; Done=25h; Left=25h; Units=1; Start=04-06 08:00; Finish=04-14 10:00; ActualStart=04-06 08:00
+      P2: Work=50h; Done=25h; Left=25h; Units=1; Start=04-06 08:00; Finish=04-14 10:00; ActualStart=04-06 08:00
+  [third added] Percent=50; PercentWork=40; Work=125h; Done=50h; Left=75h; Duration=50h; ActualDuration=25h; Start=04-06 08:00; Finish=04-14 10:00; Stop=04-09 09:00; Resume=04-09 09:00; BaselineFinish=04-14 10:00; BaselineWork=100h
+      P1: Work=50h; Done=25h; Left=25h; Units=1; Start=04-06 08:00; Finish=04-14 10:00; ActualStart=04-06 08:00
+      P2: Work=50h; Done=25h; Left=25h; Units=1; Start=04-06 08:00; Finish=04-14 10:00; ActualStart=04-06 08:00
+      P3: Work=25h; Done=0h; Left=25h; Units=1; Start=04-09 09:00; Finish=04-14 10:00; ActualStart=N/A
+[S3 fixed duration, EffortDriven on] Type=1; EffortDriven=True
+  [plan] Percent=0; PercentWork=0; Work=100h; Done=0h; Left=100h; Duration=50h; ActualDuration=0h; Start=04-06 08:00; Finish=04-14 10:00; Stop=N/A; Resume=N/A; BaselineFinish=04-14 10:00; BaselineWork=100h
+      P1: Work=50h; Done=0h; Left=50h; Units=1; Start=04-06 08:00; Finish=04-14 10:00; ActualStart=N/A
+      P2: Work=50h; Done=0h; Left=50h; Units=1; Start=04-06 08:00; Finish=04-14 10:00; ActualStart=N/A
+  [50 % done by two] Percent=50; PercentWork=50; Work=100h; Done=50h; Left=50h; Duration=50h; ActualDuration=25h; Start=04-06 08:00; Finish=04-14 10:00; Stop=04-09 09:00; Resume=04-09 09:00; BaselineFinish=04-14 10:00; BaselineWork=100h
+      P1: Work=50h; Done=25h; Left=25h; Units=1; Start=04-06 08:00; Finish=04-14 10:00; ActualStart=04-06 08:00
+      P2: Work=50h; Done=25h; Left=25h; Units=1; Start=04-06 08:00; Finish=04-14 10:00; ActualStart=04-06 08:00
+  [third added] Percent=50; PercentWork=50; Work=100h; Done=50h; Left=50h; Duration=50h; ActualDuration=25h; Start=04-06 08:00; Finish=04-14 10:00; Stop=04-09 09:00; Resume=04-09 09:00; BaselineFinish=04-14 10:00; BaselineWork=100h
+      P1: Work=41.67h; Done=25h; Left=16.67h; Units=1; Start=04-06 08:00; Finish=04-14 10:00; ActualStart=04-06 08:00
+      P2: Work=41.67h; Done=25h; Left=16.67h; Units=1; Start=04-06 08:00; Finish=04-14 10:00; ActualStart=04-06 08:00
+      P3: Work=16.67h; Done=0h; Left=16.67h; Units=0.666666666666667; Start=04-09 09:00; Finish=04-14 10:00; ActualStart=N/A
+[S4 fixed duration, EffortDriven off] Type=1; EffortDriven=False
+  [plan] Percent=0; PercentWork=0; Work=100h; Done=0h; Left=100h; Duration=50h; ActualDuration=0h; Start=04-06 08:00; Finish=04-14 10:00; Stop=N/A; Resume=N/A; BaselineFinish=04-14 10:00; BaselineWork=100h
+      P1: Work=50h; Done=0h; Left=50h; Units=1; Start=04-06 08:00; Finish=04-14 10:00; ActualStart=N/A
+      P2: Work=50h; Done=0h; Left=50h; Units=1; Start=04-06 08:00; Finish=04-14 10:00; ActualStart=N/A
+  [50 % done by two] Percent=50; PercentWork=50; Work=100h; Done=50h; Left=50h; Duration=50h; ActualDuration=25h; Start=04-06 08:00; Finish=04-14 10:00; Stop=04-09 09:00; Resume=04-09 09:00; BaselineFinish=04-14 10:00; BaselineWork=100h
+      P1: Work=50h; Done=25h; Left=25h; Units=1; Start=04-06 08:00; Finish=04-14 10:00; ActualStart=04-06 08:00
+      P2: Work=50h; Done=25h; Left=25h; Units=1; Start=04-06 08:00; Finish=04-14 10:00; ActualStart=04-06 08:00
+  [third added] Percent=50; PercentWork=40; Work=125h; Done=50h; Left=75h; Duration=50h; ActualDuration=25h; Start=04-06 08:00; Finish=04-14 10:00; Stop=04-09 09:00; Resume=04-09 09:00; BaselineFinish=04-14 10:00; BaselineWork=100h
+      P1: Work=50h; Done=25h; Left=25h; Units=1; Start=04-06 08:00; Finish=04-14 10:00; ActualStart=04-06 08:00
+      P2: Work=50h; Done=25h; Left=25h; Units=1; Start=04-06 08:00; Finish=04-14 10:00; ActualStart=04-06 08:00
+      P3: Work=25h; Done=0h; Left=25h; Units=1; Start=04-09 09:00; Finish=04-14 10:00; ActualStart=N/A
+[S5 fixed work] Type=2; EffortDriven=True
+  [plan] Percent=0; PercentWork=0; Work=100h; Done=0h; Left=100h; Duration=50h; ActualDuration=0h; Start=04-06 08:00; Finish=04-14 10:00; Stop=N/A; Resume=N/A; BaselineFinish=04-14 10:00; BaselineWork=100h
+      P1: Work=50h; Done=0h; Left=50h; Units=1; Start=04-06 08:00; Finish=04-14 10:00; ActualStart=N/A
+      P2: Work=50h; Done=0h; Left=50h; Units=1; Start=04-06 08:00; Finish=04-14 10:00; ActualStart=N/A
+  [50 % done by two] Percent=50; PercentWork=50; Work=100h; Done=50h; Left=50h; Duration=50h; ActualDuration=25h; Start=04-06 08:00; Finish=04-14 10:00; Stop=04-09 09:00; Resume=04-09 09:00; BaselineFinish=04-14 10:00; BaselineWork=100h
+      P1: Work=50h; Done=25h; Left=25h; Units=1; Start=04-06 08:00; Finish=04-14 10:00; ActualStart=04-06 08:00
+      P2: Work=50h; Done=25h; Left=25h; Units=1; Start=04-06 08:00; Finish=04-14 10:00; ActualStart=04-06 08:00
+  [third added] Percent=60; PercentWork=50; Work=100h; Done=50h; Left=50h; Duration=41.67h; ActualDuration=25h; Start=04-06 08:00; Finish=04-13 09:40; Stop=04-09 09:00; Resume=04-09 09:00; BaselineFinish=04-14 10:00; BaselineWork=100h
+      P1: Work=41.67h; Done=25h; Left=16.67h; Units=1; Start=04-06 08:00; Finish=04-13 09:40; ActualStart=04-06 08:00
+      P2: Work=41.67h; Done=25h; Left=16.67h; Units=1; Start=04-06 08:00; Finish=04-13 09:40; ActualStart=04-06 08:00
+      P3: Work=16.67h; Done=0h; Left=16.67h; Units=1; Start=04-09 09:00; Finish=04-13 09:40; ActualStart=N/A
+[S6 like S1, the third joins before the start]
+  [third added] Percent=0; PercentWork=0; Work=100h; Done=0h; Left=100h; Duration=33.33h; ActualDuration=0h; Start=04-06 08:00; Finish=04-10 09:20; Stop=N/A; Resume=N/A; BaselineFinish=04-14 10:00; BaselineWork=100h
+      P1: Work=33.33h; Done=0h; Left=33.33h; Units=1; Start=04-06 08:00; Finish=04-10 09:20; ActualStart=N/A
+      P2: Work=33.33h; Done=0h; Left=33.33h; Units=1; Start=04-06 08:00; Finish=04-10 09:20; ActualStart=N/A
+      P3: Work=33.33h; Done=0h; Left=33.33h; Units=1; Start=04-06 08:00; Finish=04-10 09:20; ActualStart=N/A
+  [50 %] Percent=50; PercentWork=50; Work=100h; Done=50h; Left=50h; Duration=33.33h; ActualDuration=16.67h; Start=04-06 08:00; Finish=04-10 09:20; Stop=04-08 08:40; Resume=04-08 08:40; BaselineFinish=04-14 10:00; BaselineWork=100h
+      P1: Work=33.33h; Done=16.67h; Left=16.67h; Units=1; Start=04-06 08:00; Finish=04-10 09:20; ActualStart=04-06 08:00
+      P2: Work=33.33h; Done=16.67h; Left=16.67h; Units=1; Start=04-06 08:00; Finish=04-10 09:20; ActualStart=04-06 08:00
+      P3: Work=33.33h; Done=16.67h; Left=16.67h; Units=1; Start=04-06 08:00; Finish=04-10 09:20; ActualStart=04-06 08:00
+[S7 like S2, the third joins before the start]
+  [third added] Percent=0; PercentWork=0; Work=150h; Done=0h; Left=150h; Duration=50h; ActualDuration=0h; Start=04-06 08:00; Finish=04-14 10:00; Stop=N/A; Resume=N/A; BaselineFinish=04-14 10:00; BaselineWork=100h
+      P1: Work=50h; Done=0h; Left=50h; Units=1; Start=04-06 08:00; Finish=04-14 10:00; ActualStart=N/A
+      P2: Work=50h; Done=0h; Left=50h; Units=1; Start=04-06 08:00; Finish=04-14 10:00; ActualStart=N/A
+      P3: Work=50h; Done=0h; Left=50h; Units=1; Start=04-06 08:00; Finish=04-14 10:00; ActualStart=N/A
+  [50 %] Percent=50; PercentWork=50; Work=150h; Done=75h; Left=75h; Duration=50h; ActualDuration=25h; Start=04-06 08:00; Finish=04-14 10:00; Stop=04-09 09:00; Resume=04-09 09:00; BaselineFinish=04-14 10:00; BaselineWork=100h
+      P1: Work=50h; Done=25h; Left=25h; Units=1; Start=04-06 08:00; Finish=04-14 10:00; ActualStart=04-06 08:00
+      P2: Work=50h; Done=25h; Left=25h; Units=1; Start=04-06 08:00; Finish=04-14 10:00; ActualStart=04-06 08:00
+      P3: Work=50h; Done=25h; Left=25h; Units=1; Start=04-06 08:00; Finish=04-14 10:00; ActualStart=04-06 08:00
+Part B: opened as-is.xml
+  [S1 fixed units, EffortDriven on] Percent=60; PercentWork=50; Work=100h; Done=50h; Left=50h; Duration=41.67h; ActualDuration=25h; Start=04-06 08:00; Finish=04-13 09:40; Stop=04-09 09:00; Resume=04-09 09:00; BaselineFinish=04-14 10:00; BaselineWork=100h
+      P1: Work=41.67h; Done=25h; Left=16.67h; Units=1; Start=04-06 08:00; Finish=04-13 09:40; ActualStart=04-06 08:00
+      P2: Work=41.67h; Done=25h; Left=16.67h; Units=1; Start=04-06 08:00; Finish=04-13 09:40; ActualStart=04-06 08:00
+      P3: Work=16.67h; Done=0h; Left=16.67h; Units=1; Start=04-09 09:00; Finish=04-13 09:40; ActualStart=N/A
+  [S2 fixed units, EffortDriven off] Percent=50; PercentWork=40; Work=125h; Done=50h; Left=75h; Duration=50h; ActualDuration=25h; Start=04-06 08:00; Finish=04-14 10:00; Stop=04-09 09:00; Resume=04-09 09:00; BaselineFinish=04-14 10:00; BaselineWork=100h
+      P1: Work=50h; Done=25h; Left=25h; Units=1; Start=04-06 08:00; Finish=04-14 10:00; ActualStart=04-06 08:00
+      P2: Work=50h; Done=25h; Left=25h; Units=1; Start=04-06 08:00; Finish=04-14 10:00; ActualStart=04-06 08:00
+      P3: Work=25h; Done=0h; Left=25h; Units=1; Start=04-09 09:00; Finish=04-14 10:00; ActualStart=N/A
+  [S3 fixed duration, EffortDriven on] Percent=50; PercentWork=50; Work=100h; Done=50h; Left=50h; Duration=50h; ActualDuration=25h; Start=04-06 08:00; Finish=04-14 10:00; Stop=04-09 09:00; Resume=04-09 09:00; BaselineFinish=04-14 10:00; BaselineWork=100h
+      P1: Work=41.67h; Done=25h; Left=16.67h; Units=1; Start=04-06 08:00; Finish=04-14 10:00; ActualStart=04-06 08:00
+      P2: Work=41.67h; Done=25h; Left=16.67h; Units=1; Start=04-06 08:00; Finish=04-14 10:00; ActualStart=04-06 08:00
+      P3: Work=16.67h; Done=0h; Left=16.67h; Units=0.66667; Start=04-09 09:00; Finish=04-14 10:00; ActualStart=N/A
+  [S4 fixed duration, EffortDriven off] Percent=50; PercentWork=40; Work=125h; Done=50h; Left=75h; Duration=50h; ActualDuration=25h; Start=04-06 08:00; Finish=04-14 10:00; Stop=04-09 09:00; Resume=04-09 09:00; BaselineFinish=04-14 10:00; BaselineWork=100h
+      P1: Work=50h; Done=25h; Left=25h; Units=1; Start=04-06 08:00; Finish=04-14 10:00; ActualStart=04-06 08:00
+      P2: Work=50h; Done=25h; Left=25h; Units=1; Start=04-06 08:00; Finish=04-14 10:00; ActualStart=04-06 08:00
+      P3: Work=25h; Done=0h; Left=25h; Units=1; Start=04-09 09:00; Finish=04-14 10:00; ActualStart=N/A
+  [S5 fixed work] Percent=60; PercentWork=50; Work=100h; Done=50h; Left=50h; Duration=41.67h; ActualDuration=25h; Start=04-06 08:00; Finish=04-13 09:40; Stop=04-09 09:00; Resume=04-09 09:00; BaselineFinish=04-14 10:00; BaselineWork=100h
+      P1: Work=41.67h; Done=25h; Left=16.67h; Units=1; Start=04-06 08:00; Finish=04-13 09:40; ActualStart=04-06 08:00
+      P2: Work=41.67h; Done=25h; Left=16.67h; Units=1; Start=04-06 08:00; Finish=04-13 09:40; ActualStart=04-06 08:00
+      P3: Work=16.67h; Done=0h; Left=16.67h; Units=1; Start=04-09 09:00; Finish=04-13 09:40; ActualStart=N/A
+Part B: opened bare.xml
+  [S1 fixed units, EffortDriven on] Percent=60; PercentWork=50; Work=100h; Done=50h; Left=50h; Duration=41.67h; ActualDuration=25h; Start=04-06 08:00; Finish=04-13 09:40; Stop=04-09 09:00; Resume=04-09 09:00; BaselineFinish=04-14 10:00; BaselineWork=100h
+      P1: Work=41.67h; Done=25h; Left=16.67h; Units=1; Start=04-06 08:00; Finish=04-13 09:40; ActualStart=04-06 08:00
+      P2: Work=41.67h; Done=25h; Left=16.67h; Units=1; Start=04-06 08:00; Finish=04-13 09:40; ActualStart=04-06 08:00
+      P3: Work=16.67h; Done=0h; Left=16.67h; Units=1; Start=04-09 09:00; Finish=04-13 09:40; ActualStart=N/A
+  [S2 fixed units, EffortDriven off] Percent=50; PercentWork=40; Work=125h; Done=50h; Left=75h; Duration=50h; ActualDuration=25h; Start=04-06 08:00; Finish=04-14 10:00; Stop=04-09 09:00; Resume=04-09 09:00; BaselineFinish=04-14 10:00; BaselineWork=100h
+      P1: Work=50h; Done=25h; Left=25h; Units=1; Start=04-06 08:00; Finish=04-14 10:00; ActualStart=04-06 08:00
+      P2: Work=50h; Done=25h; Left=25h; Units=1; Start=04-06 08:00; Finish=04-14 10:00; ActualStart=04-06 08:00
+      P3: Work=25h; Done=0h; Left=25h; Units=1; Start=04-09 09:00; Finish=04-14 10:00; ActualStart=N/A
+  [S3 fixed duration, EffortDriven on] Percent=50; PercentWork=50; Work=100h; Done=50h; Left=50h; Duration=50h; ActualDuration=25h; Start=04-06 08:00; Finish=04-14 10:00; Stop=04-09 09:00; Resume=04-09 09:00; BaselineFinish=04-14 10:00; BaselineWork=100h
+      P1: Work=41.67h; Done=25h; Left=16.67h; Units=1; Start=04-06 08:00; Finish=04-14 10:00; ActualStart=04-06 08:00
+      P2: Work=41.67h; Done=25h; Left=16.67h; Units=1; Start=04-06 08:00; Finish=04-14 10:00; ActualStart=04-06 08:00
+      P3: Work=16.67h; Done=0h; Left=16.67h; Units=0.66667; Start=04-09 09:00; Finish=04-14 10:00; ActualStart=N/A
+  [S4 fixed duration, EffortDriven off] Percent=50; PercentWork=40; Work=125h; Done=50h; Left=75h; Duration=50h; ActualDuration=25h; Start=04-06 08:00; Finish=04-14 10:00; Stop=04-09 09:00; Resume=04-09 09:00; BaselineFinish=04-14 10:00; BaselineWork=100h
+      P1: Work=50h; Done=25h; Left=25h; Units=1; Start=04-06 08:00; Finish=04-14 10:00; ActualStart=04-06 08:00
+      P2: Work=50h; Done=25h; Left=25h; Units=1; Start=04-06 08:00; Finish=04-14 10:00; ActualStart=04-06 08:00
+      P3: Work=25h; Done=0h; Left=25h; Units=1; Start=04-09 09:00; Finish=04-14 10:00; ActualStart=N/A
+  [S5 fixed work] Percent=60; PercentWork=50; Work=100h; Done=50h; Left=50h; Duration=41.67h; ActualDuration=25h; Start=04-06 08:00; Finish=04-13 09:40; Stop=04-09 09:00; Resume=04-09 09:00; BaselineFinish=04-14 10:00; BaselineWork=100h
+      P1: Work=41.67h; Done=25h; Left=16.67h; Units=1; Start=04-06 08:00; Finish=04-13 09:40; ActualStart=04-06 08:00
+      P2: Work=41.67h; Done=25h; Left=16.67h; Units=1; Start=04-06 08:00; Finish=04-13 09:40; ActualStart=04-06 08:00
+      P3: Work=16.67h; Done=0h; Left=16.67h; Units=1; Start=04-09 09:00; Finish=04-13 09:40; ActualStart=N/A
+Part B2: the third person carries 10
+  [S1 fixed units, EffortDriven on] Percent=68; PercentWork=60; Work=100h; Done=60h; Left=40h; Duration=41.67h; ActualDuration=28.33h; Start=04-06 08:00; Finish=04-13 09:40; Stop=04-09 09:00; Resume=04-09 09:00; BaselineFinish=04-14 10:00; BaselineWork=100h
+      P1: Work=41.67h; Done=25h; Left=16.67h; Units=1; Start=04-06 08:00; Finish=04-13 09:40; ActualStart=04-06 08:00
+      P2: Work=41.67h; Done=25h; Left=16.67h; Units=1; Start=04-06 08:00; Finish=04-13 09:40; ActualStart=04-06 08:00
+      P3: Work=16.67h; Done=10h; Left=6.67h; Units=1; Start=04-09 09:00; Finish=04-13 09:40; ActualStart=04-09 09:00
+  [S2 fixed units, EffortDriven off] Percent=57; PercentWork=48; Work=125h; Done=60h; Left=65h; Duration=50h; ActualDuration=28.33h; Start=04-06 08:00; Finish=04-14 10:00; Stop=04-09 09:00; Resume=04-09 09:00; BaselineFinish=04-14 10:00; BaselineWork=100h
+      P1: Work=50h; Done=25h; Left=25h; Units=1; Start=04-06 08:00; Finish=04-14 10:00; ActualStart=04-06 08:00
+      P2: Work=50h; Done=25h; Left=25h; Units=1; Start=04-06 08:00; Finish=04-14 10:00; ActualStart=04-06 08:00
+      P3: Work=25h; Done=10h; Left=15h; Units=1; Start=04-09 09:00; Finish=04-14 10:00; ActualStart=04-09 09:00
+Part C: Number 0 is the user baseline, Number 10 was added by the script
+  [B1 half done] live: Start=04-06 08:00; Finish=04-17 17:00; FinishVariance=0h; Baseline=04-06 08:00..04-17 17:00; Baseline10=05-11 08:00..05-22 17:00
+      saved Baseline Number=0: 2026-04-06T08:00:00 .. 2026-04-17T17:00:00; Duration=PT80H0M0S; Work=PT80H0M0S
+      saved Baseline Number=10: 2026-05-11T08:00:00 .. 2026-05-22T17:00:00; Duration=PT80H0M0S; Work=PT80H0M0S
+  [B2 not started] live: Start=04-06 08:00; Finish=04-17 17:00; FinishVariance=0h; Baseline=04-06 08:00..04-17 17:00; Baseline10=05-11 08:00..05-22 17:00
+      saved Baseline Number=0: 2026-04-06T08:00:00 .. 2026-04-17T17:00:00; Duration=PT80H0M0S; Work=PT80H0M0S
+      saved Baseline Number=10: 2026-05-11T08:00:00 .. 2026-05-22T17:00:00; Duration=PT80H0M0S; Work=PT80H0M0S
+OK: run folder 20261229-190151
