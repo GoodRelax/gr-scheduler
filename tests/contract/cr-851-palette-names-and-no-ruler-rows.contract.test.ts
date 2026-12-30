@@ -117,7 +117,8 @@ const CV_6_STROKE = '`GRS` は、`TaskStyle.stroke.color` の色で予定バー�
 const CV_6_BAND = '`GRS` は、`TaskGroup.style.color` の色を、タスクグループの帯の値で描くこと。'
 const IMPS_1316 = 'もしスケジュールデータの群がスキーマに合わない場合、`GRS` は文書ごと拒むこと'
 const IMPS_1314 = '`GRS JSON` を読むとき、`GRS` は、`documentSettings` の群の鍵を理由に文書を拒まないこと。'
-const OP_6_NO_WRITE_BACK = '`GRS` は、捨てた鍵を書き戻さないこと'
+// Spec: OP-6
+const OP_6_NO_WRITE_BACK = '`GRS` は、捨てたキーを出力から省くこと（`FR-024`）。'
 const JDG_3294 = '`rulerFontSizePx`・`rulerHeightPx` を文書から外し'
 const JDG_3294_RN_5 = '表 T-380 の `RN-5` の読むだけの 2 行も除く。'
 

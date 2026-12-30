@@ -42,13 +42,18 @@ const FR_011_DO_NOT_READ_RIGHT_END_AS_FINISH =
 const FR_011_MILESTONE =
   '`GRS` は、マイルストーンの実績の終了日を、`actualStart` と同じ日にすること（`IMPS-407`・`IMPS-408` の読みをマイルストーンに当てない）。'
 
-const PV_1_ACTUAL_FINISH =
-  'もし覚えている実績が無い場合、`GRS` は、`actualStart` ＝ `start`、`stop` ＝ `FR-011` の床の日（`actualStart` の後に来る稼働日を `_assets/tbl-settings.md` の 表 T-201 の `S-129` − 1 個数えた日）を置くこと。'
+// Spec: PV-1
+const PV_1_ACTUAL_STOP =
+  '`ScreenState` に実績がなく `GRS` が時刻を表示しない間、`GRS` は `actualStart` に `start` の日と表 T-350 の既定の開始時刻を置くこと（仮の決め `OPQ-22`）。' +
+  '`ScreenState` に実績がなく `GRS` が時刻を表示しない間、`GRS` は `actualStop` に `FR-011` の床の日を置くこと。'
 
-const PV_1_OWN_READING = '覚えている実績とは、`PV-4` で外して `ScreenState` が持っている実績のことである。'
+const PV_1_OWN_READING =
+  '`ScreenState` が `PV-4` で外した実績を覚えている間、`GRS` は `actualToRestore` から `actualStart` と `actualStop` を戻すこと。'
 
+// Spec: PV-2
 const PV_2_CELL =
-  '`GRS` は、`actualFinish` ＝ `stop`、`stop` ＝ 空 を置くこと（`FR-011`）。`actualFinish` は実績の最後の日そのものであり、実績バーの右端の位置ではない。`GRS` は、`PV-2` の 2 つの置き換えを 1 回の置き換えで行うこと。`GRS` は、`resumeValid` を `false` にすること。`GRS` は、実績の左端も右端も動かさないこと。'
+  '`GRS` は、`actualStart` を保ち、変更前の `actualStop` を `actualFinish` とする `PA-5` の組み合わせを 1 回の置き換えで記録すること。' +
+  '`GRS` は実績バーの両端を動かさないこと。'
 
 const T_021A = specTable('T-021a')
 
@@ -183,8 +188,11 @@ describe('DFC-572 premises: the clauses and the calendar still read this way', (
   })
 
   it('table T-021a PV-1 and PV-2 still name the last day, not the right end', () => {
-    expect(cellOfRow('PV-1')).toContain(PV_1_ACTUAL_FINISH)
+    // Spec: PV-1, PV-2, IMPS-400, IMPS-395
+    expect(cellOfRow('PV-1')).toContain(PV_1_ACTUAL_STOP)
     expect(cellOfRow('PV-1')).toContain(PV_1_OWN_READING)
+    expect(REQUIREMENTS).toContain('`GRS` は、`actualStart` の後に来る稼働日を `_assets/tbl-settings.md` の表 T-201 の `S-129` − 1 個数えた日を床の日とすること。')
+    expect(REQUIREMENTS).toContain('タスクが完了している間、`GRS` は実績の最後の日に `actualFinish` を使うこと。')
     expect(cellOfRow('PV-2')).toBe(PV_2_CELL)
   })
 
@@ -201,10 +209,8 @@ describe('DFC-572 premises: the clauses and the calendar still read this way', (
 })
 
 describe('DFC-572 table T-021a PV-1: not started -> in progress writes the floor day', () => {
-  // Why: CR-430 lengthened the cycle, so `PV-1` writes its floor day to `stop`
-  // and not `actualFinish`; the day is the actual's last, not the bar's end.
-  // Spec: IMPS-452, IMPS-433
-  it('⭐ 実績の開始と終わりが同じ日の 08:00 〜 17:00 であるとき、その実績は 480 分（1d）である -- PV-1 on a Monday writes stop = actualStart', () => {
+  // Spec: PV-1, IMPS-400, IMPS-407
+  it('PV-1 on a Monday writes actualStop on the day of actualStart', () => {
     const task = pressed(documentWith(taskOf({ start: stored(ymd(5)), finish: stored(ymd(9)) })))
     expect(task.actualStart).toBe(startSide(ymd(5)))
     expect(task.actualFinish, 'PV-1: actualFinish stays empty until PV-2').toBeUndefined()
@@ -224,8 +230,8 @@ describe('DFC-572 table T-021a PV-1: not started -> in progress writes the floor
     expect(task.actualStop, 'MUST NOT: the right end (Saturday)').not.toBe(stored(ymd(10)))
   })
 
-  // Spec: IMPS-409
-  it('⚠️ マイルストーンにはこの読みを当てない —— 長さを持たない点なので（`S-130`、表 T-012 の `SH-5`）、実績の終了日は `actualStart` と同じ日である。 -- PV-1 on a milestone', () => {
+  // Spec: PV-5, IMPS-409
+  it('PV-5 on a milestone places actualStart and actualFinish on the same day', () => {
     const task = pressed(
       // Why: a milestone's start and finish are finish-side date-times (WT-5, CR-940); 00:00:00 would be the end of the 8th.
       documentWith(taskOf({ name: 'Ship', start: finishSide(ymd(9)), finish: finishSide(ymd(9)), milestone: true })),
@@ -286,8 +292,8 @@ describe('DFC-572 table T-021a PV-2: in progress -> finished moves stop to actua
           start: stored(ymd(7)),
           finish: stored(ymd(7)),
           milestone: true,
-          actualStart: stored(ymd(9)),
-          actualStop: stored(ymd(9)),
+          actualStart: finishSide(ymd(9)),
+          actualFinish: finishSide(ymd(9)),
         })),
     )
     // Why: CR-430 gives a milestone two states, one of them carrying an actual,

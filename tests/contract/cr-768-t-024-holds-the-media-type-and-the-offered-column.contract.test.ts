@@ -25,8 +25,9 @@ const FR_096_MEDIA_TYPE_FROM_TABLE =
 const FR_096_NO_COPY_OF_MEDIA_TYPE = '⚠️ 媒体の型は本要求と子の要求（`FR-362`・`FR-363`）に書き写さない —— 拡張子と同じく、正は 表 T-024 ただ 1 か所である。'
 const FR_096_MEDIA_TYPE_IS_OURS =
   '⭐ 媒体の型は `GRS` が決める値である —— 宿主がよく知る型を渡すと、宿主はその型に結び付いたほかの拡張子まで選択面に並べる（利用者が `.html` だけと定めた）ので、`.svg`・`.html`・`.md` には `GRS` の `x-` の型を渡す。'
+// Spec: IMPS-1033
 const FR_096_CHOOSES_BY_THE_COLUMN =
-  '作成者がエクスポートを選んだとき、`GRS` は、表 T-024 のうち「`IC-2` に出す」の欄が「出す」の形式から、作成者に形式を選ばせること。'
+  '作成者がエクスポートを選んだとき、`GRS` は、表 T-024 の「`IC-2` に出す」の欄が「出す」の形式から作成者に形式を選ばせること。'
 const FR_096_NO_CLIPBOARD =
   '`GRS` は、`IO-6`（クリップボード）を、エクスポートの選択面に出さないこと。'
 const FR_096_OLD_BAN = '媒体型を、本書のどの表にも持たせてはならない'
@@ -46,7 +47,7 @@ const SX_2_BY_THE_COLUMN = '表 T-024 のうち「`IC-2` に出す」の欄が�
 const MEDIA_TYPE_SHAPE = /^[a-z]+\/[a-z0-9.+-]+$/
 const PRODUCT_OWN_TYPE = /^[a-z]+\/x-[-a-z0-9]+$/
 
-// Spec: FR-096, T-024, RW-7, SX-2, T-346, T-340
+// Spec: IMPS-1033, IMPS-1035, IMPS-1037, T-024, RW-7, SX-2
 describe('CR-768 -- the manuscript these cases read', () => {
   it('FR-096 chooses by the offered column, tells the host the table media type and forbids copying it', () => {
     for (const clause of [
