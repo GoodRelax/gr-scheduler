@@ -769,6 +769,11 @@
   },
   {
    "from": "docs/spec/_source/agent-api-members.json",
+   "to": "docs/spec/A-appendix.md",
+   "count": 1
+  },
+  {
+   "from": "docs/spec/_source/agent-api-members.json",
    "to": "docs/spec/_source/document-commands.json",
    "count": 11
   },
@@ -1135,7 +1140,7 @@
   {
    "from": "docs/spec/_source/notification-reasons.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 357
+   "count": 361
   },
   {
    "from": "docs/spec/_source/notification-reasons.json",
@@ -1370,7 +1375,7 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec UIDs",
-   "count": 26
+   "count": 27
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1400,12 +1405,12 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/_source/glossary.json",
-   "count": 110
+   "count": 111
   },
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/_source/notification-reasons.json",
-   "count": 87
+   "count": 89
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1872,7 +1877,7 @@
    "DPC": 35
   },
   "docs/spec/A-appendix.md": {
-   "OPQ": 21
+   "OPQ": 22
   },
   "docs/spec/_source/agent-api-members.json": {
    "AM": 34,

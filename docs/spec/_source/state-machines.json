@@ -3479,7 +3479,7 @@
        "QN-30"
       ],
       "note": {
-       "ja": "`importingDocument` の途中で、読んだファイルのタスクが、取り込むタスクに無いタスクを親か先行として指すのを見つけた（`IMPS-2320`）—— 置き換えと合流で、前回予定の問い（`QN-22`）より先に `QN-30` を運んで来る。前回予定の重ねでは来ない。`agentReopen` では来ない（`removesMissingReferences` が無ければ `isReplacePermitted` が偽で読み直しをやめ、有れば問わずに引数どおり進む —— `IMPS-2320`、`OP-22` の⑨）。開く経路は問いを 1 つずつ出すので、この問いは、ほかの問いが答えを待つ間（`confirmationStateMachine` が `questionAsked` にいる間）には来ない"
+       "ja": "`importingDocument` の途中で、読んだファイルのタスクが、取り込むタスクに無いタスクを親か先行として指すのを見つけた（`IMPS-2320`）—— 置き換えと合流で、前回予定の問い（`QN-22`）より先に `QN-30` を運んで来る。前回予定の重ねでは来ない。`agentReopen` では来ない（`removesMissingReferences` が無ければ `isReplacePermitted` が偽で読み直しをやめ、有れば問わずに引数どおり進む —— `IMPS-2320`、`OP-22` の⑨）。開く経路は問いを 1 つずつ出すので、この問いは、ほかの問いが答えを待つ間には来ない。前の問い（`QN-5`・`U-61` の答えや `FR-382` の問い）の答えと同じ入力で来て、`confirmationStateMachine` が答えを受ける前に着いたときだけ `questionAsked` で受け、自己遷移で問いを `QN-30` に差し替える（`baselineQuestionRaised` と同じ）"
       }
      },
      "carries": [
