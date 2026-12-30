@@ -149,8 +149,9 @@ function remainingMinutesOf(facts: Facts, task: Task, actualStart: number, lengt
   const floorEnd = task.milestone === true ? actualStart
     : facts.reader.instantAfter(actualStart, SETTINGS_CONSTANTS.actualInitialWorkingDays * facts.minutesPerDay)
   const actualLength = facts.reader.actualMinutes(actualStart, facts.onSide(task.actualStop, 'finish') ?? floorEnd)
-  // Why: a task that used up its planned minutes is still not finished, so at least one day (1d, FR-054) is left.
-  return Math.max(facts.minutesPerDay, length - actualLength)
+  const plannedMinutesLeft = length - actualLength
+  // Why: a task that used up its planned minutes is still not finished; its true rest is unknown, so the shorter of 1d (FR-054) and the plan stands in.
+  return plannedMinutesLeft > 0 ? plannedMinutesLeft : Math.min(facts.minutesPerDay, length)
 }
 
 // Spec: BD-1, PS-4, WT-5

@@ -30,6 +30,7 @@ import {
 // each answer that moved is recorded as before, after and the finish-side 00:00:00 that moved it.
 // Why: CR-949 renamed stop to actualStop; the measuring records and the ten-times digest equal the old ones translated name for name.
 // Why: CR-949 gave each started seed Task its actualStop (T-019), so the seed inputs changed and the seed digests were recorded again.
+// Why: CR-953 (JDG-4974) changed the time left of BD-1; 38 seed digests were recorded again after every moved answer was traced to that rule.
 interface MeasuringRecords {
   readonly statusDateShiftedByDays: Readonly<Record<string, string>>
   readonly fixRows: { readonly noneChecked: string; readonly everyRowChecked: string }
