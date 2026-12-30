@@ -3181,6 +3181,26 @@
        "note": {
         "ja": "続けたときに捨てる `Task` の名前（配下のタスクを含む）。副作用の実行が詰める"
        }
+      },
+      {
+       "name": "cutTexts",
+       "rows": [
+        "FR-382",
+        "FR-396"
+       ],
+       "note": {
+        "ja": "続けたときに後ろを切る文（表 T-660 の `IMPS-2012` の ③）。1 つにつき、物の種類・物の名前（名前の無い物は並びの順）・列の鍵・今の字の数・上限"
+       }
+      },
+      {
+       "name": "leftOutHyperlinkUrls",
+       "rows": [
+        "FR-382",
+        "FR-396"
+       ],
+       "note": {
+        "ja": "続けたときに外す、上限を超えたハイパーリンクの URL。形は `cutTexts` と同じ"
+       }
       }
      ]
     },
@@ -9256,6 +9276,20 @@
        "name": "leftOutTaskNames",
        "rows": [
         "FR-382"
+       ]
+      },
+      {
+       "name": "cutTexts",
+       "rows": [
+        "FR-382",
+        "FR-396"
+       ]
+      },
+      {
+       "name": "leftOutHyperlinkUrls",
+       "rows": [
+        "FR-382",
+        "FR-396"
        ]
       }
      ],

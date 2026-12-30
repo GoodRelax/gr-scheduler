@@ -4774,6 +4774,55 @@
     "ja": "捨てるタスク（配下を含む）",
     "en": "Tasks left out (with the tasks under each)"
    }
+  },
+  {
+   "part": "brokenSpotsCutNextStep",
+   "text": {
+    "ja": "続けて開くと、下に並べた文の後ろを切り、下に並べた URL を外して開きます。切りたくないときは、インポートをやめて、ファイルの文を短くしてから開いてください",
+    "en": "If you continue, GRS cuts the end of the text listed below, leaves out the URLs listed below, and opens the file. To keep the whole text, cancel the import, shorten the text in the file, and then open the file."
+   }
+  },
+  {
+   "part": "cutTextsHeading",
+   "text": {
+    "ja": "後ろを切る文",
+    "en": "Text cut to the character limit"
+   }
+  },
+  {
+   "part": "leftOutHyperlinkUrlsHeading",
+   "text": {
+    "ja": "外すハイパーリンク URL",
+    "en": "Hyperlink URLs left out"
+   }
+  },
+  {
+   "part": "cutTextRow",
+   "text": {
+    "ja": "{object}の{item}: {count} 字（上限 {limit} 字）",
+    "en": "{item} of {object}: {count} characters (limit {limit})"
+   }
+  },
+  {
+   "part": "namedHolder",
+   "text": {
+    "ja": "{entity}「{name}」",
+    "en": "the {entity} \"{name}\""
+   }
+  },
+  {
+   "part": "numberedHolder",
+   "text": {
+    "ja": "上から {number} 番目の{entity}",
+    "en": "{entity} {number} from the top"
+   }
+  },
+  {
+   "part": "resource",
+   "text": {
+    "ja": "担当",
+    "en": "resource"
+   }
   }
  ],
  "arms": [

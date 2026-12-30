@@ -3,7 +3,13 @@
 // @component DocumentCodec, layer Adapter (table T-062)
 // @purity    pure
 
-import type { Document } from '../../entity/document-model/document/document'
+import {
+  TEXT_COLUMN_LENGTHS,
+  codePointCountOf,
+  firstCharactersWithin,
+  type Document,
+  type TextColumn,
+} from '../../entity/document-model/document/document'
 import {
   SETTINGS_DEFAULTS,
   clampedSettings,
@@ -15,6 +21,7 @@ import {
   collectSchemaFaults,
   inSchemaOrder,
   isMissingKeyFault,
+  isOverLongFault,
   isUnknownKeyFault,
   jsonFault,
   type JsonFault,
@@ -82,6 +89,19 @@ export interface BrokenSpotsRepair {
   readonly reading: Extract<JsonDecoding, { readonly ok: true }>
   readonly unknownColumns: readonly string[]
   readonly brokenTaskUids: readonly number[]
+  readonly cutTexts: readonly OverLongText[]
+  readonly leftOutHyperlinkUrls: readonly OverLongText[]
+}
+
+// Spec: IMPS-2012, IMPS-2014
+// Why: a holder with no name is told by its place among its kind; holderNumber counts from 1.
+export interface OverLongText {
+  readonly holderKind: string
+  readonly holderName: string | null
+  readonly holderNumber: number
+  readonly column: TextColumn
+  readonly characterCount: number
+  readonly characterLimit: number
 }
 
 export interface WrittenVersions {
@@ -138,6 +158,25 @@ function refusal(faults: readonly JsonFault[], reason: JsonRefusalReason = SCHEM
 const SCHEDULE_DATA_PREFIX = '/scheduleData/'
 
 const TASK_ROW_PREFIX = '/scheduleData/tasks/'
+
+// Spec: IMPS-2012, IMPS-2220
+// Why: each text place of the scheduleData group as a pattern; '*' stands for one list index.
+const SCHEDULE_TEXT_PLACES: readonly { readonly form: RegExp; readonly column: TextColumn }[] = (
+  Object.keys(TEXT_COLUMN_LENGTHS) as TextColumn[]
+).flatMap(/** @purity pure */ (column) =>
+  TEXT_COLUMN_LENGTHS[column].places
+    .filter(/** @purity pure */ (place: string) => place.startsWith(SCHEDULE_DATA_PREFIX))
+    .map(/** @purity pure */ (place: string) => ({ form: new RegExp(`^${place.replace(/\*/g, '\\d+')}$`), column })),
+)
+
+// Spec: IMPS-2015
+const URL_COLUMN_SUFFIX = '.hyperlinkAddress'
+
+/** @purity pure */
+function overLongColumnOf(one: JsonFault): TextColumn | null {
+  if (!isOverLongFault(one)) return null
+  return SCHEDULE_TEXT_PLACES.find(/** @purity pure */ (place) => place.form.test(one.at))?.column ?? null
+}
 
 // Spec: IMPS-2012, IMPS-2013
 // Why: the index of the Task row a fault sits strictly inside; a fault on the row itself names no column.
@@ -196,6 +235,8 @@ interface BrokenSpots {
   readonly shaped: unknown
   readonly unknownColumns: readonly string[]
   readonly brokenTaskUids: readonly number[]
+  readonly cutTexts: readonly OverLongText[]
+  readonly leftOutHyperlinkUrls: readonly OverLongText[]
 }
 
 // Spec: FR-382, IMPS-2012, IMPS-2013, IMPS-2018
@@ -205,6 +246,7 @@ function brokenSpotsOf(shaped: unknown, refusing: readonly JsonFault[]): BrokenS
   const tasks = rawTasksOf(shaped)
   const bared = new Map<number, number>()
   for (const one of refusing) {
+    if (overLongColumnOf(one) !== null) continue
     if (isUnknownKeyFault(one)) {
       if (!one.at.startsWith(SCHEDULE_DATA_PREFIX)) return null
       continue
@@ -215,17 +257,79 @@ function brokenSpotsOf(shaped: unknown, refusing: readonly JsonFault[]): BrokenS
     if (uid === null) return null
     bared.set(index, uid)
   }
-  const columnFaults = refusing.filter(/** @purity pure */ (one) => {
-    if (!isUnknownKeyFault(one)) return false
+  const isKept = (one: JsonFault): boolean => {
     const index = taskRowIndexOf(one.at)
     return index === null || !bared.has(index)
-  })
+  }
+  const columnFaults = refusing.filter(/** @purity pure */ (one) => isUnknownKeyFault(one) && isKept(one))
   const unbared = columnFaults.reduce((value, one) => withoutKeyAt(value, segmentsOf(one.at)), shaped)
+  const overLong = overLongTextsOf(unbared, refusing.filter(isKept))
   return {
-    shaped: withTaskRowsBared(unbared, bared),
+    shaped: withTaskRowsBared(overLong.shaped, bared),
     unknownColumns: [...new Set(columnFaults.map((one) => columnOf(one.at)))],
     brokenTaskUids: [...new Set(bared.values())],
+    cutTexts: overLong.cutTexts,
+    leftOutHyperlinkUrls: overLong.leftOutHyperlinkUrls,
   }
+}
+
+// Spec: IMPS-2012, IMPS-2014, IMPS-2015, IMPS-2221
+// Why: a text is cut at its limit; a URL is never cut, because a cut URL points to another page.
+/** @purity pure */
+function overLongTextsOf(
+  shaped: unknown,
+  faults: readonly JsonFault[],
+): Pick<BrokenSpots, 'shaped' | 'cutTexts' | 'leftOutHyperlinkUrls'> {
+  let value = shaped
+  const cutTexts: OverLongText[] = []
+  const leftOutHyperlinkUrls: OverLongText[] = []
+  for (const one of faults) {
+    const column = overLongColumnOf(one)
+    const segments = segmentsOf(one.at)
+    const text = valueAt(value, segments)
+    if (column === null || typeof text !== 'string') continue
+    const limit = TEXT_COLUMN_LENGTHS[column].max
+    const told = { ...holderOf(value, segments, column), column, characterCount: codePointCountOf(text), characterLimit: limit }
+    const isUrl = column.endsWith(URL_COLUMN_SUFFIX)
+    value = isUrl ? withoutKeyAt(value, segments) : withTextAt(value, segments, firstCharactersWithin(text, limit))
+    ;(isUrl ? leftOutHyperlinkUrls : cutTexts).push(told)
+  }
+  return { shaped: value, cutTexts, leftOutHyperlinkUrls }
+}
+
+// Why: the holder is the row the last list index names, or the one object the column sits in.
+/** @purity pure */
+function holderOf(
+  shaped: unknown,
+  segments: readonly string[],
+  column: TextColumn,
+): Pick<OverLongText, 'holderKind' | 'holderName' | 'holderNumber'> {
+  const lastIndexAt = segments.reduce((found, segment, at) => (/^\d+$/.test(segment) ? at : found), -1)
+  const holderSegments = lastIndexAt < 0 ? segments.slice(0, 2) : segments.slice(0, lastIndexAt + 1)
+  const holder = valueAt(shaped, holderSegments)
+  const name = isObject(holder) ? holder['name'] : undefined
+  return {
+    holderKind: column.slice(0, column.indexOf('.')),
+    holderName: typeof name === 'string' && name !== '' ? name : null,
+    holderNumber: lastIndexAt < 0 ? 1 : Number(segments[lastIndexAt]) + 1,
+  }
+}
+
+/** @purity pure */
+function valueAt(value: unknown, segments: readonly string[]): unknown {
+  return segments.reduce<unknown>(
+    /** @purity pure */ (inside, segment) => (Array.isArray(inside) ? inside[Number(segment)] : isObject(inside) ? inside[segment] : undefined),
+    value,
+  )
+}
+
+/** @purity pure */
+function withTextAt(value: unknown, segments: readonly string[], text: string): unknown {
+  const [head, ...rest] = segments
+  if (head === undefined) return text
+  if (Array.isArray(value)) return value.map((element, at) => (at === Number(head) ? withTextAt(element, rest, text) : element))
+  if (!isObject(value) || !Object.hasOwn(value, head)) return value
+  return { ...value, [head]: withTextAt(value[head], rest, text) }
 }
 
 /** @purity pure */
@@ -404,7 +508,8 @@ export function documentFromJson(
     if (broken === null) return refusal(refusing)
     const reading = settledReading(withCountedHighestIssuedUid(broken.shaped as Document), formatVersion)
     if (!reading.ok) return refusal(refusing)
-    const repair = { reading, unknownColumns: broken.unknownColumns, brokenTaskUids: broken.brokenTaskUids }
+    const { unknownColumns, brokenTaskUids, cutTexts, leftOutHyperlinkUrls } = broken
+    const repair = { reading, unknownColumns, brokenTaskUids, cutTexts, leftOutHyperlinkUrls }
     return { ok: false, reason: SCHEMA_REFUSAL_REASON, faults: refusing, repair }
   }
 

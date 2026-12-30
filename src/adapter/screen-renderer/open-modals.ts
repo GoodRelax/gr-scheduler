@@ -4,6 +4,7 @@
 // @purity    pure
 
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
+import { codePointCountOf, firstCharactersWithin } from '../../entity/document-model/document/document'
 import {
   NOTIFICATION_DISPLAY_OF_REASON,
   type ScreenSession,
@@ -24,6 +25,7 @@ import type {
   OpenModal,
   OpenSurface,
   ConfirmationAnswer,
+  OverLongTextReading,
   ScreenViewReadings,
 } from './screen-renderer'
 import { displayLanguageOf } from './screen-renderer'
@@ -34,6 +36,7 @@ import { defaultWorkingTimesText } from './holiday-settings'
 import { fixedFitSpanOf } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import iconRoster from './icon-roster.json'
 import exportFormats from './export-formats.json'
+import propertyItems from './property-items.json'
 import displayWords from './display-words.json'
 import helpRoster from './help-roster.json'
 import license from './license.json'
@@ -461,23 +464,110 @@ export interface RelayConnectionModal extends OpenSurface {
 export interface BrokenSpotsWords {
   readonly text: string
   readonly nextStep: string
+  // Why: told after nextStep, and alone when nothing but over-long text is listed (IMPS-2014).
+  readonly cutNextStep: string
   readonly columnsHeading: string
   readonly tasksHeading: string
   readonly leftOutTaskNames: readonly (string | null)[]
+  readonly cutTextsHeading: string
+  readonly cutTextLines: readonly string[]
+  readonly leftOutHyperlinkUrlsHeading: string
+  readonly leftOutHyperlinkUrlLines: readonly string[]
 }
 
 /** @purity pure */
 function brokenSpotsWordsOf(readings: ScreenViewReadings, language: DisplayLanguage): BrokenSpotsWords | null {
   const leftOutTaskNames = readings.leftOutTaskNames ?? null
   if (leftOutTaskNames === null) return null
-  const word = (part: string): string => DIFFERENCE_REVIEW_WORDS_BY_PART.get(part)?.text[language] ?? NO_WORDS
+  const word = (part: string): string => differenceReviewWord(part, language)
+  const cutTexts = readings.cutTexts ?? []
+  const urls = readings.leftOutHyperlinkUrls ?? []
+  const isLeavingOut = (readings.unreadColumns ?? []).length > 0 || leftOutTaskNames.length > 0
   return {
     text: word('brokenSpotsText'),
-    nextStep: word('brokenSpotsNextStep'),
+    nextStep: isLeavingOut ? word('brokenSpotsNextStep') : NO_WORDS,
+    cutNextStep: cutTexts.length + urls.length > 0 ? word('brokenSpotsCutNextStep') : NO_WORDS,
     columnsHeading: word('leftOutColumnsHeading'),
     tasksHeading: word('leftOutTasksHeading'),
     leftOutTaskNames,
+    cutTextsHeading: word('cutTextsHeading'),
+    cutTextLines: cutTexts.map(/** @purity pure */ (one) => overLongTextLine(one, language)),
+    leftOutHyperlinkUrlsHeading: word('leftOutHyperlinkUrlsHeading'),
+    leftOutHyperlinkUrlLines: urls.map(/** @purity pure */ (one) => overLongTextLine(one, language)),
   }
+}
+
+/** @purity pure */
+function differenceReviewWord(part: string, language: DisplayLanguage): string {
+  return DIFFERENCE_REVIEW_WORDS_BY_PART.get(part)?.text[language] ?? NO_WORDS
+}
+
+// Spec: IMPS-2014
+const SHOWN_NAME_LENGTH = 20
+
+const CUT_NAME_MARK = '…'
+
+// Spec: IMPS-2014, T-016, T-224
+// Why: the item word of each text column; a column no item shows is told by its key.
+const ITEM_ROW_OF_TEXT_COLUMN: ReadonlyMap<string, string> = new Map([
+  ...propertyItems.items.map(/** @purity pure */ (item) => [`${item.appliesTo}.${item.columns.join('/')}`, item.specTableRowId] as const),
+  ['Project.name', 'PF-1'],
+  ['Project.subject', 'PF-2'],
+  ['Project.category', 'PF-3'],
+  ['Project.company', 'PF-4'],
+  ['Project.manager', 'PF-5'],
+  ['Project.author', 'PF-6'],
+  ['Resource.name', 'RQ-2'],
+])
+
+// Why: datePlaces already names each holder kind; the resource has its own differenceReview part.
+const HOLDER_PART_OF_KIND: Readonly<Record<string, string>> = {
+  Task: 'task',
+  TaskGroup: 'taskGroup',
+  CommentBox: 'commentBox',
+  BaselineTask: 'baselineTask',
+  Calendar: 'calendar',
+  Exception: 'exceptionDay',
+  Project: 'project',
+}
+
+const ITEM_WORDS = new Map([
+  ...displayWords.properties.map((entry) => [entry.specTableRowId, entry.label] as const),
+  ...displayWords.documentInfoItems.map((entry) => [entry.specTableRowId, entry.text] as const),
+  ...displayWords.resourceListColumns.map((entry) => [entry.specTableRowId, entry.text] as const),
+])
+
+const HOLDER_WORDS = new Map(displayWords.datePlaces.map((entry) => [entry.part, entry.text]))
+
+// Spec: IMPS-2014
+/** @purity pure */
+function overLongTextLine(one: OverLongTextReading, language: DisplayLanguage): string {
+  const row = ITEM_ROW_OF_TEXT_COLUMN.get(one.column)
+  const item = (row === undefined ? undefined : ITEM_WORDS.get(row)?.[language]) ?? one.column.slice(one.column.indexOf('.') + 1)
+  return slotsFilled(differenceReviewWord('cutTextRow', language), {
+    object: holderText(one, language),
+    item,
+    count: String(one.characterCount),
+    limit: String(one.characterLimit),
+  })
+}
+
+/** @purity pure */
+function holderText(one: OverLongTextReading, language: DisplayLanguage): string {
+  const part = HOLDER_PART_OF_KIND[one.holderKind]
+  const entity = (part === undefined ? undefined : HOLDER_WORDS.get(part)?.[language])
+    ?? (one.holderKind === 'Resource' ? differenceReviewWord('resource', language) : one.holderKind)
+  if (one.holderKind === 'Project' || one.holderKind === 'ScheduleData') return entity
+  if (one.holderName === null) return slotsFilled(differenceReviewWord('numberedHolder', language), { entity, number: String(one.holderNumber) })
+  const shown = firstCharactersWithin(one.holderName, SHOWN_NAME_LENGTH)
+  const name = codePointCountOf(shown) < codePointCountOf(one.holderName) ? `${shown}${CUT_NAME_MARK}` : shown
+  return slotsFilled(differenceReviewWord('namedHolder', language), { entity, name })
+}
+
+// Why: one pass, so a brace a name holds is never read as a slot.
+/** @purity pure */
+function slotsFilled(word: string, slots: Readonly<Record<string, string>>): string {
+  return word.replace(/\{(\w+)\}/g, /** @purity pure */ (whole: string, slot: string) => slots[slot] ?? whole)
 }
 
 // Spec: IMPS-2020, FR-022

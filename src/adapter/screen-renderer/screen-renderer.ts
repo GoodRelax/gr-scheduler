@@ -722,6 +722,17 @@ export interface GuideCursorLabel {
   readonly at: { readonly x: number; readonly y: number }
 }
 
+// Spec: FR-382, IMPS-2014
+// Why: the file flow's FileFlowOverLongText again; an Adapter may not read a UseCase type (table T-061).
+export interface OverLongTextReading {
+  readonly holderKind: string
+  readonly holderName: string | null
+  readonly holderNumber: number
+  readonly column: string
+  readonly characterCount: number
+  readonly characterLimit: number
+}
+
 export interface ScreenViewReadings {
   readonly openedFileName: string | null
   // Why: the page's build version (grs-built-at, null on a page that was not built) and the newest GRS JSON shape the GRS knows.
@@ -761,6 +772,8 @@ export interface ScreenViewReadings {
   readonly mergeCandidates?: readonly MergeCandidateLine[]
   readonly unreadColumns?: readonly string[]
   readonly leftOutTaskNames?: readonly (string | null)[] | null
+  readonly cutTexts?: readonly OverLongTextReading[]
+  readonly leftOutHyperlinkUrls?: readonly OverLongTextReading[]
   readonly droppedTaskNames?: readonly (string | null)[]
   readonly missingTaskNames?: readonly (string | null)[]
   // Spec: RS-114
