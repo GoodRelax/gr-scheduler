@@ -397,3 +397,52 @@ test('Codex 3: a composition over the URL limit put in place of chosen character
     expect(FIELDS[3]!.read(await taskOf(page, uid))).toBe(start)
   })
 })
+
+// Spec: IMPS-2225, IN-6, CM-105
+// Why: an emptied field clears its column through clear, so the refusal of an empty text never meets it (Codex 5).
+for (const field of FIELDS) {
+  test(`${field.row} -- an emptied field clears its column, refused by nothing`, async ({ page }) => {
+    await launch(page)
+    await enableAgentApi(page)
+    const uid = await openTaskPanel(page)
+    const target = fieldOf(page, field.row)
+    await test.step('Given the field holds a short text, settled', async () => {
+      await target.click()
+      await target.fill(baseOf(field, false))
+      await pressOutside(page)
+      await settle(page)
+      expect(field.read(await taskOf(page, uid))).toBe(baseOf(field, false))
+    })
+    await test.step('When the person empties the field and presses Tab', async () => {
+      await target.click()
+      await page.keyboard.press('Control+A')
+      await page.keyboard.press('Delete')
+      await page.keyboard.press('Tab')
+      await settle(page)
+    })
+    await test.step('Then the column is gone from the document, the field is empty, and no notice stands', async () => {
+      expect(field.read(await taskOf(page, uid))).toBe('')
+      expect(await target.inputValue()).toBe('')
+      expect(await isNoticeStanding(page), 'no refusal is told').toBe(false)
+    })
+  })
+}
+
+// Spec: IMPS-2225, IMPS-312
+test('the document title emptied and left by Tab keeps the title it had, refused by nothing', async ({ page }) => {
+  await launch(page)
+  await enableAgentApi(page)
+  const before = await titleOf(page)
+  await test.step('When the person empties the title field and presses Tab', async () => {
+    await openTitleField(page)
+    await page.keyboard.press('Control+A')
+    await page.keyboard.press('Delete')
+    await page.keyboard.press('Tab')
+    await settle(page)
+  })
+  await test.step('Then the title is what it was, shown and held, and no notice stands', async () => {
+    expect(await titleOf(page)).toBe(before)
+    expect(await shownTitle(page)).toBe(before)
+    expect(await isNoticeStanding(page)).toBe(false)
+  })
+})

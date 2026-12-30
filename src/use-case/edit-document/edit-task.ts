@@ -108,7 +108,7 @@ export type EditTaskClear =
   | '/hyperlink'
   | '/grs/startSlopeElapsedMinutes'
   | '/grs/finishSlopeElapsedMinutes'
-const EDIT_TASK_CLEARS: readonly EditTaskClear[] = [
+export const EDIT_TASK_CLEARS: readonly EditTaskClear[] = [
   '/name',
   '/notes',
   '/grs/aiUsageNote',

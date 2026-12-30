@@ -77,14 +77,14 @@ export {
   tableWindowsKeptIn,
 } from './edit-document-settings'
 
-import { editTask, type TaskCommand } from './edit-task'
+import { EDIT_TASK_CLEARS, editTask, type TaskCommand } from './edit-task'
 import { actualOrderRefusalOf } from './task-plan-actual'
-import { editTaskGroup, type TaskGroupCommand } from './edit-task-group'
+import { EDIT_TASK_GROUP_CLEARS, editTaskGroup, type TaskGroupCommand } from './edit-task-group'
 import { editDependency, type DependencyCommand } from './edit-dependency'
-import { editAnnotation, NO_DRAWN_TIPS, type AnnotationCommand, type DrawnTipLanePercents } from './edit-annotation'
-import { editResource, type ResourceCommand } from './edit-resource'
+import { commentBoxClears, editAnnotation, NO_DRAWN_TIPS, type AnnotationCommand, type DrawnTipLanePercents } from './edit-annotation'
+import { EDIT_RESOURCE_CLEARS, editResource, type ResourceCommand } from './edit-resource'
 import { editCalendar, type CalendarCommand } from './edit-calendar'
-import { editProject, type ProjectCommand } from './edit-project'
+import { EDIT_PROJECT_CLEARS, editProject, type ProjectCommand } from './edit-project'
 import { wholeScheduleShifted, type WholeScheduleShiftCommand } from './whole-schedule-shift'
 import { editBaselineTask, type BaselineTaskCommand } from './edit-baseline-task'
 import { editChangeLog, type ChangeLogAuthorship, type ChangeLogCommand } from './edit-change-log'
@@ -778,19 +778,26 @@ function keyPathJoined(keyPath: string, step: string): string {
 // Spec: IMPS-2225
 // Why: the key path of the first text over the limit, with nesting joined by '.' and an item of a list named '[n]'.
 /** @purity pure */
-function overLongTextKeyOf(value: unknown, path: readonly string[], max: number, keyPath: string): string | null {
+function overLongTextKeyOf(value: unknown, path: readonly string[], bounds: TextBounds, keyPath: string): string | null {
   const [step, ...rest] = path
-  if (step === undefined) return typeof value === 'string' && codePointCountOf(value) > max ? keyPath : null
+  if (step === undefined) return typeof value === 'string' && !isWithinBounds(codePointCountOf(value), bounds) ? keyPath : null
   if (step === '*') {
     if (!Array.isArray(value)) return null
     for (let index = 0; index < value.length; index += 1) {
-      const found = overLongTextKeyOf(value[index], rest, max, `${keyPath}[${index}]`)
+      const found = overLongTextKeyOf(value[index], rest, bounds, `${keyPath}[${index}]`)
       if (found !== null) return found
     }
     return null
   }
   if (value === null || typeof value !== 'object' || !Object.hasOwn(value, step)) return null
-  return overLongTextKeyOf((value as Readonly<Record<string, unknown>>)[step], rest, max, keyPathJoined(keyPath, step))
+  return overLongTextKeyOf((value as Readonly<Record<string, unknown>>)[step], rest, bounds, keyPathJoined(keyPath, step))
+}
+
+type TextBounds = { readonly min: number; readonly max: number }
+
+/** @purity pure */
+function isWithinBounds(count: number, { min, max }: TextBounds): boolean {
+  return count >= min && count <= max
 }
 
 // Spec: IMPS-2225, AG-3, AG-9a
@@ -799,10 +806,32 @@ function overLongTextKeyOf(value: unknown, path: readonly string[], max: number,
 function overLongTextRefusals(command: DocumentCommand): readonly Refusal[] {
   for (const { path, column } of COMMAND_TEXTS[command.type] ?? []) {
     const { min, max } = TEXT_COLUMN_LENGTHS[column]
-    const keyPath = overLongTextKeyOf(command, path, max, '')
-    if (keyPath !== null) return [reject(command.type, 'IMPS-2225', `${keyPath} must hold ${min} to ${max} characters`, 'malformedRequest')]
+    const keyPath = overLongTextKeyOf(command, path, { min, max }, '')
+    if (keyPath === null) continue
+    const what = `${keyPath} must hold ${min} to ${max} characters${removalHintOf(command, path, keyPath)}`
+    return [reject(command.type, 'IMPS-2225', what, 'malformedRequest')]
   }
   return []
+}
+
+// Why: read when asked, not at load: edit-task-group imports this module back.
+/** @purity pure */
+function clearsOf(type: string): readonly string[] {
+  if (type === 'editTask') return EDIT_TASK_CLEARS
+  if (type === 'editTaskGroup') return EDIT_TASK_GROUP_CLEARS
+  if (type === 'editCommentBox') return commentBoxClears()
+  if (type === 'editResource') return EDIT_RESOURCE_CLEARS
+  return type === 'editProject' ? EDIT_PROJECT_CLEARS : []
+}
+
+// Spec: IMPS-2225
+// Why: an empty text never clears a column (OMPV); the refusal names the clear that does, when the command has one.
+/** @purity pure */
+function removalHintOf(command: DocumentCommand, path: readonly string[], keyPath: string): string {
+  const [step, ...rest] = path
+  const clearPath = `/${rest.join('/')}`
+  const isClearable = step === COMMAND_SET_KEY && clearsOf(command.type).includes(clearPath)
+  return isClearable && valueAtPath(command, path) === '' ? `; to remove ${keyPath}, list ${clearPath} in clear` : ''
 }
 
 /** @purity pure */
@@ -904,21 +933,6 @@ function commandInDocumentTimeZone(document: Document, command: DocumentCommand)
   return days.reduce<unknown>((one, path) => withCellConverted(one, path, toDay), converted) as DocumentCommand
 }
 
-// Spec: IMPS-2225, CM-105, IMPS-2197
-// Why: an empty text clears the column, as an emptied field does (Codex 5); IMPS-2197 refuses an empty AI Usage Note itself.
-/** @purity pure */
-function withEmptyTextsCleared(command: DocumentCommand): DocumentCommand {
-  const keys = (COMMAND_TEXTS[command.type] ?? []).flatMap(/** @purity pure */ ({ path, column }) => {
-    const [step, key] = path
-    const isEmptied = step === COMMAND_SET_KEY && key !== undefined && path.length === 2 && valueAtPath(command, path) === ''
-    return isEmptied && TEXT_COLUMN_LENGTHS[column].min > 0 ? [key] : []
-  })
-  if (keys.length === 0) return command
-  const set = Object.fromEntries(Object.entries(valueAtPath(command, [COMMAND_SET_KEY]) as object).filter(([key]) => !keys.includes(key)))
-  const clear = (valueAtPath(command, ['clear']) as readonly string[] | undefined) ?? []
-  return { ...command, set, clear: [...clear, ...keys.map((key) => `/${key}`)] } as DocumentCommand
-}
-
 // Spec: CP-9, T-108, IMPS-2225, IMPS-2228
 /** @purity pure */
 export function editDocument(
@@ -943,7 +957,7 @@ export function editDocument(
   }
   const overLong = overLongTextRefusals(command)
   if (overLong.length > 0) return refusedEdit(overLong)
-  const inDocumentZone = commandInDocumentTimeZone(document, withEmptyTextsCleared(command))
+  const inDocumentZone = commandInDocumentTimeZone(document, command)
   const result = run(document, inDocumentZone, limits, defaultTaskGroupName, drawnTips, authorship)
   const unheld = result.ok ? { ...result, document: withWrittenColumnsUnheld(result.document, inDocumentZone) } : result
   return withCarriedPositionsKept(document, withinUidCeiling(inDocumentZone, withinActualOrder(document, inDocumentZone, unheld)))

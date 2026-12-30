@@ -249,6 +249,23 @@ describe('SCN-386 a command at the limit is written, and the saved file opens ag
   })
 })
 
+// Spec: IMPS-2225, SCN-387
+describe('SCN-387 an empty name is refused with the clear named, clear removes the notes, and createTaskGroup names none', () => {
+  it('refuses editTask name "", clears the notes by clear, and refuses createTaskGroup name "" with the first half only', async () => {
+    const api = agentApiOf(await windowStage(asDocument({ tasks: [taskRow(UID, { name: 'Design', notes: 'n' } as never)] })))
+    const empty = applied(api, [{ type: 'editTask', taskUid: UID, set: { name: '' } }])
+    expect(empty.isAccepted).toBe(false)
+    expect(empty.refusal?.commandRefusals?.[0]).toMatchObject({ reason: 'malformedRequest', message: 'name must hold 1 to 512 characters; to remove name, list /name in clear' })
+    expect(applied(api, [{ type: 'editTask', taskUid: UID, clear: ['/notes'] }]).isAccepted).toBe(true)
+    const document = api.readDocument(true, [], []) as unknown as Document
+    expect(taskOf(document, UID).name).toBe('Design')
+    expect(taskOf(document, UID).notes).toBeUndefined()
+    const group = applied(api, [{ type: 'createTaskGroup', id: '95100000-0000-4000-8000-000000000003', siblingIndex: 0, name: '' }])
+    expect(group.isAccepted).toBe(false)
+    expect(group.refusal?.commandRefusals?.[0]?.message).toBe('name must hold 1 to 512 characters')
+  })
+})
+
 // Spec: IMPS-2225
 describe('SCN-387 a command one character over the limit is refused and writes nothing', () => {
   it('refuses name 513, notes 65,536, a project name of 256 and a resource of 513', async () => {
@@ -596,28 +613,43 @@ describe('IMPS-2228 a written column leaves no empty passthrough, and the saved 
   })
 })
 
-// Spec: IMPS-2225, CM-105
-// Why: the screen clears a column whose field is emptied; a command carrying an empty text does the same, so no column
-// holds fewer characters than its least (Codex 5): the saved file then opens with the task.
-describe('IMPS-2225 an empty text a command sets clears the column, as an emptied field does (Codex 5)', () => {
+// Spec: IMPS-2225, CM-105, IMPS-2197
+// Why: an empty text carries no meaning of its own (OMPV, JDG-3224): a column with a least of one character refuses it,
+// so no saved file holds fewer characters than the least (Codex 5); the caller clears a column with clear.
+describe('IMPS-2225 an empty text a command carries into a column with a least of one is refused (Codex 5)', () => {
+  const start = () =>
+    asDocument({ tasks: [taskRow(UID, { name: 'Design', notes: 'n', hyperlink: 'h', hyperlinkAddress: 'https://example.com/', grs: { aiUsageNote: 'a' } } as never)] })
+
   it.each([
-    ['name', { name: '' }],
-    ['notes', { notes: '' }],
-    ['hyperlink', { hyperlink: '' }],
-    ['hyperlinkAddress', { hyperlinkAddress: '' }],
-  ])('Given a task with a %s, When editTask sets it to an empty text, Then the column is cleared and the saved file keeps the task', (_key, set) => {
-    const start = asDocument({ tasks: [taskRow(UID, { name: 'Design', notes: 'n', hyperlink: 'h', hyperlinkAddress: 'https://example.com/', grs: { aiUsageNote: 'a' } } as never)] })
-    const result = editDocument(start, { type: 'editTask', taskUid: UID, set } as never, LIMITS, 'Group')
-    if (!result.ok) throw new Error(JSON.stringify(result.refusals))
-    const opened = taskOf(reopened(result.document), UID)
-    const written = { ...opened, ...opened.grs } as Record<string, unknown>
-    expect(written[_key]).toBeUndefined()
+    ['name', { name: '' }, 512, '/name'],
+    ['notes', { notes: '' }, 65535, '/notes'],
+    ['hyperlink', { hyperlink: '' }, 512, '/hyperlink'],
+    ['hyperlinkAddress', { hyperlinkAddress: '' }, 512, '/hyperlinkAddress'],
+    ['grs.aiUsageNote', { grs: { aiUsageNote: '' } }, 1024, '/grs/aiUsageNote'],
+  ])('Given a task with a %s, When editTask sets it to an empty text, Then the command is refused, names the clear, and the task keeps it', (key, set, max, clearPath) => {
+    const result = editDocument(start(), { type: 'editTask', taskUid: UID, set } as never, LIMITS, 'Group')
+    expect(result.ok).toBe(false)
+    expect(result.ok ? [] : result.refusals.map((one) => one.what)).toEqual([`${key} must hold 1 to ${max} characters; to remove ${key}, list ${clearPath} in clear`])
   })
 
-  it('Given a task with an AI Usage Note, When editTask sets it to an empty text, Then IMPS-2197 refuses it as before', () => {
-    const start = asDocument({ tasks: [taskRow(UID, { name: 'Design', grs: { aiUsageNote: 'a' } } as never)] })
-    const result = editDocument(start, { type: 'editTask', taskUid: UID, set: { grs: { aiUsageNote: '' } } } as never, LIMITS, 'Group')
-    expect(result.ok).toBe(false)
+  it('Given a text one over the limit, When it is refused, Then the sentence names no clear: only an empty text has one', () => {
+    const result = editDocument(start(), { type: 'editTask', taskUid: UID, set: { name: text(513) } } as never, LIMITS, 'Group')
+    expect(result.ok ? [] : result.refusals.map((one) => one.what)).toEqual(['name must hold 1 to 512 characters'])
+  })
+
+  it('Given a task with notes, When editTask names them in clear, Then the notes are cleared and the saved file keeps the task', () => {
+    const result = editDocument(start(), { type: 'editTask', taskUid: UID, clear: ['/notes'] } as never, LIMITS, 'Group')
+    if (!result.ok) throw new Error(JSON.stringify(result.refusals))
+    expect(taskOf(reopened(result.document), UID).notes).toBeUndefined()
+  })
+
+  it.each([
+    ['createTaskGroup', { type: 'createTaskGroup', name: '' }, 'name'],
+    ['createResource', { type: 'createResource', name: '' }, null],
+  ])('Given %s with an empty name, When it is applied, Then a column with a least of one refuses it and one with none takes it', (_type, command, refusedKey) => {
+    const result = editDocument(start(), command as never, LIMITS, 'Group')
+    const lengthRefusals = result.ok ? [] : result.refusals.filter((one) => one.rule === 'IMPS-2225').map((one) => one.what)
+    expect(lengthRefusals).toEqual(refusedKey === null ? [] : [`${refusedKey} must hold 1 to 512 characters`])
   })
 })
 
