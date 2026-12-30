@@ -78,7 +78,7 @@ const CLOCK_TIME = /^(\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?
  * @property {(actualStart: unknown) => unknown} calculatedStop
  */
 
-/** @param {unknown} value @returns {value is Record<string, unknown>} */
+/** @param {unknown} value @returns {value is Record<string, unknown>} @purity pure */
 function isFields(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
 }
@@ -87,6 +87,7 @@ function isFields(value) {
  * The same fields in the same order, with some keys renamed and some values replaced.
  * @param {Record<string, unknown>} fields
  * @param {(key: string, value: unknown) => readonly [string, unknown]} entryOf
+ * @purity pure
  */
 function mapped(fields, entryOf) {
   return Object.fromEntries(Object.entries(fields).map(([key, value]) => entryOf(key, value)))
@@ -95,6 +96,7 @@ function mapped(fields, entryOf) {
 /**
  * The minutes since 1970 of a local date-time, or null where the value is not one. The seconds are ignored, as GRS does.
  * @param {unknown} value
+ * @purity pure
  */
 function minutesOfDateTime(value) {
   if (typeof value !== 'string' || !LOCAL_DATE_TIME.test(value)) return null
@@ -104,12 +106,12 @@ function minutesOfDateTime(value) {
   return Number.isFinite(minutes) && dateTimeOfMinutes(minutes).slice(0, 16) === value.slice(0, 16) ? minutes : null
 }
 
-/** @param {number} minutes */
+/** @param {number} minutes @purity pure */
 function dateTimeOfMinutes(minutes) {
   return new Date(minutes * MS_PER_MINUTE).toISOString().slice(0, 19)
 }
 
-/** @param {unknown} value */
+/** @param {unknown} value @purity pure */
 function daySerialOf(value) {
   const minutes = typeof value === 'string' ? minutesOfDateTime(`${value.trim().slice(0, 10)}T00:00`) : null
   return minutes === null ? null : minutes / MINUTES_PER_DAY
@@ -118,6 +120,7 @@ function daySerialOf(value) {
 /**
  * The elapsed minutes from start to finish, 0 where the finish stands before the start, or null where one of them is not a local date-time.
  * @param {Record<string, unknown>} task
+ * @purity pure
  */
 function planMinutesOf(task) {
   const start = minutesOfDateTime(task['start'])
@@ -125,7 +128,7 @@ function planMinutesOf(task) {
   return start === null || finish === null ? null : Math.max(finish - start, 0)
 }
 
-/** @param {unknown} days */
+/** @param {unknown} days @purity pure */
 function inMinutes(days) {
   return typeof days === 'number' ? days * MINUTES_PER_DAY : days
 }
@@ -133,10 +136,11 @@ function inMinutes(days) {
 /**
  * @param {Record<string, unknown>} task
  * @param {NotedUids} noted
+ * @purity non-pure
  */
 function withSlopesInMinutes(task, noted) {
   if (!isFields(task['grs'])) return task
-  const grs = mapped(task['grs'], (key, value) => {
+  const grs = mapped(task['grs'], /** @purity pure */ (key, value) => {
     const renamed = Object.hasOwn(NEW_KEY_OF, key) ? NEW_KEY_OF[key] : undefined
     return renamed === undefined ? [key, value] : [renamed, inMinutes(value)]
   })
@@ -158,12 +162,12 @@ function withSlopesInMinutes(task, noted) {
 
 const DAYS_WALKED_AT_MOST = Number(daySerialOf(LAST_DAY)) - Number(daySerialOf(FIRST_DAY))
 
-/** @param {unknown} value @returns {Record<string, unknown>[]} */
+/** @param {unknown} value @returns {Record<string, unknown>[]} @purity pure */
 function rowsOf(value) {
   return Array.isArray(value) ? value.filter(isFields) : []
 }
 
-/** @param {unknown} value @param {boolean} isEnd */
+/** @param {unknown} value @param {boolean} isEnd @purity pure */
 function minuteOfDay(value, isEnd) {
   const hit = typeof value === 'string' ? CLOCK_TIME.exec(value.trim()) : null
   if (hit === null) return null
@@ -171,16 +175,16 @@ function minuteOfDay(value, isEnd) {
   return isEnd && minute === 0 ? MINUTES_PER_DAY : minute
 }
 
-/** @param {unknown} workingTimes @returns {readonly Span[]} */
+/** @param {unknown} workingTimes @returns {readonly Span[]} @purity pure */
 function spansOf(workingTimes) {
-  return rowsOf(workingTimes).flatMap((one) => {
+  return rowsOf(workingTimes).flatMap(/** @purity pure */ (one) => {
     const from = minuteOfDay(one['fromTime'], false)
     const to = minuteOfDay(one['toTime'], true)
     return from !== null && to !== null && from < to ? [{ from, to }] : []
   }).sort((a, b) => a.from - b.from)
 }
 
-/** @param {Record<string, unknown>} day a weekday or an exception @returns {readonly Span[]} */
+/** @param {Record<string, unknown>} day a weekday or an exception @returns {readonly Span[]} @purity pure */
 function spansWorked(day) {
   if (day['dayWorking'] !== true) return []
   const own = spansOf(day['workingTimes'])
@@ -192,6 +196,7 @@ function spansWorked(day) {
  * @param {Record<string, unknown>[]} weekDays
  * @param {unknown} weekStartDay
  * @returns {readonly Span[]}
+ * @purity pure
  */
 function usualSpansOf(weekDays, weekStartDay) {
   const firstDayType = (typeof weekStartDay === 'number' ? weekStartDay : DEFAULT_WEEK_START_DAY) + 1
@@ -206,14 +211,14 @@ function usualSpansOf(weekDays, weekStartDay) {
   return others.reduce((usual, spans) => (daysWith(spans) > daysWith(usual) ? spans : usual), first)
 }
 
-/** @param {Record<string, unknown>} exception */
+/** @param {Record<string, unknown>} exception @purity pure */
 function isOneOff(exception) {
   const type = exception['type'] ?? null
   const period = exception['period'] ?? null
   return type === null || type === 9 || (type === 1 && (period === null || period === 1))
 }
 
-/** @param {unknown} scheduleData @returns {ProjectCalendar} */
+/** @param {unknown} scheduleData @returns {ProjectCalendar} @purity pure */
 function projectCalendarOf(scheduleData) {
   const data = isFields(scheduleData) ? scheduleData : {}
   const project = isFields(data['project']) ? data['project'] : {}
@@ -222,12 +227,12 @@ function projectCalendarOf(scheduleData) {
   const calendar = named ?? calendars.find((one) => one['isBaseCalendar'] === true) ?? { weekDays: DEFAULT_WEEK_DAYS }
   const weekDays = rowsOf(calendar['weekDays'])
   const spansOfDayType = [1, 2, 3, 4, 5, 6, 7].map((dayType) => spansWorked(weekDays.find((one) => one['dayType'] === dayType) ?? {}))
-  const exceptions = rowsOf(calendar['exceptions']).filter(isOneOff).flatMap((one) => {
+  const exceptions = rowsOf(calendar['exceptions']).filter(isOneOff).flatMap(/** @purity pure */ (one) => {
     const from = daySerialOf(one['fromDate'])
     return from === null ? [] : [{ from, toInclusive: daySerialOf(one['toDate']) ?? from, spans: spansWorked(one) }]
   })
   return {
-    spansOn: (daySerial) => {
+    spansOn: /** @purity pure */ (daySerial) => {
       const exception = exceptions.find((one) => daySerial >= one.from && daySerial <= one.toInclusive)
       // Why: day 0, 1970-01-01, was a Thursday, dayType 5.
       return exception?.spans ?? spansOfDayType[(daySerial + 4) % 7] ?? []
@@ -241,6 +246,7 @@ function projectCalendarOf(scheduleData) {
  * @param {ProjectCalendar} calendar
  * @param {number} daySerial
  * @param {readonly number[]} edgeDays
+ * @purity pure
  */
 function spansWithEdges(calendar, daySerial, edgeDays) {
   const spans = calendar.spansOn(daySerial)
@@ -252,6 +258,7 @@ function spansWithEdges(calendar, daySerial, edgeDays) {
  * @param {ProjectCalendar} calendar
  * @param {number} from
  * @param {number} to
+ * @purity pure
  */
 function workingMinutesBetween(calendar, from, to) {
   const firstDay = Math.floor(from / MINUTES_PER_DAY)
@@ -272,6 +279,7 @@ function workingMinutesBetween(calendar, from, to) {
  * @param {ProjectCalendar} calendar
  * @param {number} from
  * @param {number} minutes more than 0
+ * @purity pure
  */
 function instantAfterWorkingMinutes(calendar, from, minutes) {
   const firstDay = Math.floor(from / MINUTES_PER_DAY)
@@ -294,6 +302,7 @@ function instantAfterWorkingMinutes(calendar, from, minutes) {
  * @param {unknown} actualStart
  * @param {number} percent
  * @param {ProjectCalendar} calendar
+ * @purity pure
  */
 function calculatedStopOf(task, actualStart, percent, calendar) {
   const [start, finish, from] = [task['start'], task['finish'], actualStart].map(minutesOfDateTime)
@@ -329,18 +338,30 @@ const FILL_ROWS = [
   { fits: (held) => held.isPercentUsable, dates: (held) => ({ actualStart: held.start, actualStop: held.calculatedStop(held.start) }) }, // JCA-9
 ]
 
-/** @param {unknown} value */
+/** @param {unknown} value @purity pure */
 function has(value) {
   return value !== undefined
+}
+
+/**
+ * A milestone table 7 treats as one: a milestone whose Planned Finish is later than its Planned Start, both with a time, has a
+ * duration and is filled as any other task (JCR-37), as the MSPDI import reads it (MR-14).
+ * @param {Record<string, unknown>} task
+ * @purity pure
+ */
+function isMilestoneOfNoDuration(task) {
+  const [start, finish] = [minutesOfDateTime(task['start']), minutesOfDateTime(task['finish'])]
+  return task['milestone'] === true && !(start !== null && finish !== null && finish > start)
 }
 
 /**
  * @param {Record<string, unknown>} task
  * @param {() => ProjectCalendar} calendar
  * @returns {OldProgress}
+ * @purity pure
  */
 function oldProgressOf(task, calendar) {
-  const isMilestone = task['milestone'] === true
+  const isMilestone = isMilestoneOfNoDuration(task)
   const percent = task['percentComplete'] ?? undefined
   const isPercentUsable = !isMilestone && Number.isInteger(percent) && Number(percent) >= 1 && Number(percent) <= 100
   return {
@@ -352,7 +373,7 @@ function oldProgressOf(task, calendar) {
     percentComplete: percent,
     start: task['start'],
     isPercentUsable,
-    isStartedByPlan: (end) => {
+    isStartedByPlan: /** @purity pure */ (end) => {
       const [startMinutes, endMinutes] = [minutesOfDateTime(task['start']), minutesOfDateTime(end)]
       return !isMilestone && startMinutes !== null && endMinutes !== null && startMinutes <= endMinutes
     },
@@ -364,6 +385,7 @@ function oldProgressOf(task, calendar) {
  * @param {Record<string, unknown>} task
  * @param {() => ProjectCalendar} calendar
  * @param {NotedUids} noted
+ * @purity non-pure
  */
 function withNewProgressKeys(task, calendar, noted) {
   const place = Object.keys(task).find((key) => OLD_PROGRESS_KEYS.includes(key))
@@ -388,19 +410,19 @@ function withNewProgressKeys(task, calendar, noted) {
 
 // ---- the setting and the column of the percentage (JCR-39)
 
-/** @param {unknown} holder a column filter or a column sort */
+/** @param {unknown} holder a column filter or a column sort @purity pure */
 function withColumnRenamed(holder) {
   if (!isFields(holder) || holder['column'] !== OLD_PERCENT_COLUMN) return holder
   return mapped(holder, (key, value) => [key, key === 'column' ? NEW_PERCENT_COLUMN : value])
 }
 
-/** @param {unknown} tableWindow */
+/** @param {unknown} tableWindow @purity pure */
 function withColumnsRenamed(tableWindow) {
   const filtersRenamed = changedAt(tableWindow, ['columnFilters'], (filters) => (Array.isArray(filters) ? filters.map(withColumnRenamed) : filters))
   return changedAt(filtersRenamed, ['columnSort'], withColumnRenamed)
 }
 
-/** @param {unknown} document */
+/** @param {unknown} document @purity pure */
 function withPercentNamesRenamed(document) {
   const labelRenamed = changedAt(document, ['documentSettings', 'scheduleCanvasElements'], (elements) =>
     (isFields(elements) ? mapped(elements, (key, value) => [key === OLD_LABEL_SETTING ? NEW_LABEL_SETTING : key, value]) : elements))
@@ -408,7 +430,7 @@ function withPercentNamesRenamed(document) {
     (isFields(windows) ? mapped(windows, (key, value) => [key, withColumnsRenamed(value)]) : windows))
 }
 
-/** @param {unknown} definition */
+/** @param {unknown} definition @purity pure */
 function convertedDefinition(definition) {
   if (!isFields(definition) || !SLOPE_FIELD_IDS.includes(String(definition['FieldID']))) return definition
   const alias = definition['Alias']
@@ -422,6 +444,7 @@ function convertedDefinition(definition) {
  * @param {readonly string[]} path
  * @param {(held: unknown) => unknown} change
  * @returns {unknown}
+ * @purity pure
  */
 function changedAt(value, path, change) {
   const [step, ...rest] = path
@@ -430,7 +453,7 @@ function changedAt(value, path, change) {
   return mapped(value, (key, held) => [key, key === step ? changedAt(held, rest, change) : held])
 }
 
-/** @param {string} what @param {readonly string[]} uids */
+/** @param {string} what @param {readonly string[]} uids @purity pure */
 function noteOf(what, uids) {
   if (uids.length === 0) return []
   const where = `${uids.length > EXAMPLES_SHOWN ? 'for example ' : ''}${uids.slice(0, EXAMPLES_SHOWN).join(', ')}`
@@ -442,6 +465,7 @@ function noteOf(what, uids) {
  * @param {unknown} document the parsed JSON of the GRS JSON 1.x file
  * @param {string} grsJsonVersion the grsJsonVersion to write (the JCV-4 value)
  * @returns {Semver2Converted | Semver2Refused}
+ * @purity pure
  */
 export function convertSemver1ToSemver2(document, grsJsonVersion) {
   if (typeof grsJsonVersion !== 'string' || grsJsonVersion === '') {
