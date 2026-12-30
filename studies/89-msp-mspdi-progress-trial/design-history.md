@@ -430,6 +430,6 @@ GRS は、了承の画面で、計算した時間と費用を担当ごとに示�
 | 8 | 進行中のタスクの実績最終日は、他のソフトの自動スケジュール機能で、次の稼働日の朝まで移動する場合があります。実績作業時間と実績費用も、少し変わる場合があります。 | Automatic scheduling in other software may move the Actual Stop of a task in progress to as late as the morning of the next working day. The actual work and actual cost may also change slightly. |
 | 10 | 作業時間（実績と残りの合計）が 0 時間の担当は、そのタスクの担当として出力しません。担当名は、担当の一覧にだけ出力します。実績作業時間が空白の担当は、GRS が計算した作業時間で出力します。GRS の中の担当は変わりません。 | Assignees whose total work (actual plus remaining) is 0 hours are not exported as assignees of the task. The names of these assignees appear only in the resource list. Assignees with blank actual work are exported with the work that GRS calculates. The assignees in GRS do not change. |
 
-10 の文は、持ち主の指摘で書き直した案であり、持ち主の OK を待つ。
+10 の文は、はじめ「作業時間が 0 時間の担当は、出力できません。」だった。何を出力しないかが分からないと持ち主が指摘し、上の文に変えた。
 
 ヘルプには、計算の式、途中参加の直し方（実績作業時間を入れる）、休日出勤と残業の入れ方（担当を分ける）を書く。
