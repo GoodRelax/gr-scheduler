@@ -269,6 +269,14 @@ export type ReopenRoadOf = NonNullable<AgentApiSeams['reopenOpenedFile']>
 export type ReopenPermission = Parameters<ReopenRoadOf>[0]
 export type ReopenApplied = Awaited<ReturnType<ReopenRoadOf>>
 
+// Why: DomScreenSurface's TextLimitTold again; a type of that folder is no member table T-064 publishes.
+interface TextLimitNotice {
+  readonly reason: NotificationReason
+  readonly fieldName: string
+  readonly characterLimit: number
+  readonly leftOutCount: number | null
+}
+
 export interface FrameLoop {
   hasUnsavedEdits(): boolean
   holdDocument(call: HeldDocumentCall): void
@@ -318,6 +326,9 @@ export interface FrameLoop {
   expectStartupRelayAdmission(): void
   /** @purity non-pure */
   raiseStartupNotification(reason: StartupNotificationReason, affectedCount?: number | null, insertedValues?: OffsetDateValueTold): void
+  // Spec: IMPS-2222, IMPS-2223, IMPS-2224
+  /** @purity non-pure */
+  raiseTextLimitNotification(told: TextLimitNotice): void
   /** @purity non-pure */
   fullScreenChanged(isFullScreen: boolean): void
   // Spec: IMPS-2092
@@ -742,7 +753,7 @@ export function frameLoop(
   // Spec: FR-076, NT-3, T-233, T-286
   /** @purity non-pure */
   function raiseNotification(reason: NotificationReason, affectedCount: number | null): void {
-    sendToSession({ type: 'notificationRaised', reason, affectedCount, callerName: CALLER_NAMED_REASONS.has(reason) ? relayConnection.readRelayCallerName() : null }, null)
+    sendToSession({ type: 'notificationRaised', reason, affectedCount, callerName: CALLER_NAMED_REASONS.has(reason) ? relayConnection.readRelayCallerName() : null, fieldName: null, characterLimit: null }, null)
     if (isSizeSettled(environment)) ask(parts)
   }
 
@@ -830,6 +841,12 @@ export function frameLoop(
       if (isAgentApiEnabledIn(session)) watch(true, false)
     },
     ...relayConnection.loopMembers,
+    /** @purity non-pure */
+    raiseTextLimitNotification(told: TextLimitNotice): void {
+      const { reason, leftOutCount, fieldName, characterLimit } = told
+      sendToSession({ type: 'notificationRaised', reason, affectedCount: leftOutCount, callerName: null, fieldName, characterLimit }, null)
+      if (isSizeSettled(environment)) ask(parts)
+    },
     /** @purity non-pure */
     raiseStartupNotification(reason: StartupNotificationReason, affectedCount: number | null = null, insertedValues?: OffsetDateValueTold): void {
       if (NOTIFICATION_DISPLAY_OF_REASON[reason] !== 'report') return raiseNotification(reason, affectedCount)

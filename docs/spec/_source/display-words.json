@@ -4106,6 +4106,39 @@
    }
   },
   {
+   "specTableRowId": "RS-130",
+   "text": {
+    "ja": "{field}は {limit} 字までです",
+    "en": "{field} holds up to {limit} characters."
+   },
+   "nextStep": {
+    "ja": "",
+    "en": ""
+   }
+  },
+  {
+   "specTableRowId": "RS-131",
+   "text": {
+    "ja": "{field}は {limit} 字までです。GRS は、入りきらない {count} 字を入れませんでした",
+    "en": "{field} holds up to {limit} characters. GRS did not enter the {count} characters that did not fit."
+   },
+   "nextStep": {
+    "ja": "",
+    "en": ""
+   }
+  },
+  {
+   "specTableRowId": "RS-132",
+   "text": {
+    "ja": "{field}は {limit} 字までです。切った URL は別のページを指すので、GRS は、貼り付けた URL を入れませんでした",
+    "en": "{field} holds up to {limit} characters. GRS did not enter the pasted URL, because a cut URL points to another page."
+   },
+   "nextStep": {
+    "ja": "",
+    "en": ""
+   }
+  },
+  {
    "specTableRowId": "RS-15",
    "text": {
     "ja": "操作を終えられませんでした",

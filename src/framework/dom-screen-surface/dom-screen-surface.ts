@@ -28,7 +28,7 @@ import {
 import { appHeaderStyle, markSurfaceStanding } from './app-header-drawing'
 import { confirmationElement, notificationElement } from './notifications-drawing'
 import { fillCommandPalette, paletteBandWatch, type PaletteOpeningJudge } from './command-palette-drawing'
-import { fieldEditingOf, fieldMarksOf } from './field-editing'
+import { fieldEditingOf, fieldMarksOf, type TextLimitHands } from './field-editing'
 import {
   hyperlinkMarkPartOf,
   keepTooltipsInside,
@@ -440,6 +440,8 @@ export interface ScreenSurfaceWiring {
   // Why: on the wiring, not the seam: the focus and the settled filter changes are no member IF-9 lists.
   readonly holdWindowReaders?: (readers: WindowReaders) => void
   readonly readTheme: () => ScreenTheme
+  // Spec: IMPS-2222
+  readonly textLimits?: TextLimitHands
 }
 
 // Why: stacking comes from each element's z-index (markZOrder), not the order of the tree.
@@ -817,6 +819,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
         fieldEditing.holdDocumentTitle(
           fillCappedAppHeader(host, appHeader, view.appHeaderItems, anchorsOf('appHeaderItems')),
           view.appHeaderItems.documentTitle ?? '',
+          view.appHeaderItems.documentTitleLimit,
         )
       }
     }
@@ -886,7 +889,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
     root.setAttribute('style', STYLE.rootShown + typefaceStyle() + themeStyle(readTheme()))
   }
 
-  const fieldEditing = fieldEditingOf(host, propertiesPanel, fieldMarks)
+  const fieldEditing = fieldEditingOf(host, propertiesPanel, fieldMarks, wiring.textLimits)
 
   // Spec: IF-9, GR-20, GR-21, IMPS-1750
   /** @purity semi-pure-mutable */

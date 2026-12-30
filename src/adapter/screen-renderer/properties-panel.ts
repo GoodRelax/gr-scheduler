@@ -4,6 +4,7 @@
 // @purity    pure
 
 import { SETTINGS_CONSTANTS, type DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
+import { TEXT_COLUMN_LENGTHS, type TextColumn } from '../../entity/document-model/document/document'
 import {
   COLUMN_SHAPES,
   DATE_COLUMNS,
@@ -42,6 +43,7 @@ import type {
   PropertyField,
   PropertyFieldKey,
   ScreenViewReadings,
+  TextLimit,
 } from './screen-renderer'
 import { displayLanguageOf } from './screen-renderer'
 import { iconLabel } from './tooltips'
@@ -502,6 +504,40 @@ export function controlOf(
 }
 
 export const COUNT_SLOT = '{n}'
+
+// Spec: IMPS-2220, IMPS-2222
+// Why: the entity whose text column a field writes; the assignee field adds a resource by its name.
+const TEXT_ENTITY_OF_HOLDER: Readonly<Record<string, string>> = {
+  task: 'Task',
+  taskGroup: 'TaskGroup',
+  commentBox: 'CommentBox',
+  project: 'Project',
+  assignment: 'Resource',
+  calendarDraft: 'Exception',
+}
+
+/** @purity pure */
+export function textLimitOf(key: PropertyFieldKey, fieldName: string): TextLimit | undefined {
+  const entity = TEXT_ENTITY_OF_HOLDER[key.holder]
+  const column = `${entity ?? ''}.${key.holder === 'assignment' ? 'name' : key.column}`
+  if (entity === undefined || !Object.hasOwn(TEXT_COLUMN_LENGTHS, column)) return undefined
+  return { characterLimit: TEXT_COLUMN_LENGTHS[column as TextColumn].max, fieldName, isUrl: key.column === 'hyperlinkAddress' }
+}
+
+const TEXT_KINDS: ReadonlySet<PropertyControl['kind']> = new Set(['text', 'multiline'])
+
+// Why: every typed text field of the panel learns its column's limit here, wherever its control was made.
+/** @purity pure */
+function withTextLimits(fields: readonly PropertyField[]): readonly PropertyField[] {
+  return fields.map(/** @purity pure */ (field) => ({
+    ...field,
+    controls: field.controls.map(/** @purity pure */ (control) => {
+      const isTyped = (TEXT_KINDS.has(control.kind) && control.isSizedAsDate !== true) || control.assignee !== undefined
+      const limit = isTyped ? textLimitOf(control.key, field.name) : undefined
+      return limit === undefined ? control : { ...control, textLimit: limit }
+    }),
+  }))
+}
 
 // Spec: PTL-15, SQ-1
 // Why: an empty name would draw a link with nothing to press, so the uid stands in for it.
@@ -971,7 +1007,7 @@ export function propertiesPanelFromSelection(
     return {
       showing: 'documentSettings',
       isSubjectGone: false,
-      fields: settingsFields(settings, schedule, session.screen, language, readings),
+      fields: withTextLimits(settingsFields(settings, schedule, session.screen, language, readings)),
       commands: panelCommands(language),
       headEntry: commandItemOf(GRS_RESET_ENTRY, language),
       documentInfoGroup: documentInfoGroupOf(language),
@@ -998,7 +1034,7 @@ export function propertiesPanelFromSelection(
   return {
     showing: 'selection',
     isSubjectGone,
-    fields: fields ?? [],
+    fields: withTextLimits(fields ?? []),
     commands: panelCommands(language),
   }
 }

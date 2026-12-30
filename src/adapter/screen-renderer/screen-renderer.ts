@@ -207,6 +207,7 @@ export interface AppHeaderItems {
   readonly appHeaderMaxHeightPx?: number
   readonly documentTitleLeftPx?: number
   readonly documentTitle: string | null
+  readonly documentTitleLimit?: TextLimit
   readonly openedFileName: string | null
   readonly fileSavedAt: string | null
   readonly fileSavedByteLength: number | null
@@ -382,6 +383,15 @@ export interface PropertyControl {
   readonly link?: PropertyLink
   readonly badge?: PropertyBadge
   readonly lag?: string
+  readonly textLimit?: TextLimit
+}
+
+// Spec: IMPS-2222, IMPS-2223, IMPS-2224
+// Why: the field name is the item word drawn beside the field, told in RS-130 to RS-132.
+export interface TextLimit {
+  readonly characterLimit: number
+  readonly fieldName: string
+  readonly isUrl: boolean
 }
 
 export interface PropertyLink {

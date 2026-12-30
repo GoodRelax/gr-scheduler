@@ -633,6 +633,19 @@ const CALLER_NAME_SLOT = '{name}'
 
 export interface NotificationCallerName {
   readonly callerName?: string | null
+  readonly fieldName?: string | null
+  readonly characterLimit?: number | null
+}
+
+// Spec: IMPS-2222, IMPS-2223, IMPS-2224, SCN-381, SCN-384
+const LIMIT_FORMAT = new Intl.NumberFormat('en-US')
+
+/** @purity pure */
+function fieldLimitText(word: string, raised: NotificationCallerName): string {
+  if (raised.fieldName == null || raised.characterLimit == null) return word
+  const limited = word.split('{limit}').join(LIMIT_FORMAT.format(raised.characterLimit))
+  const name = raised.fieldName
+  return limited.replace(/\{field\}(.?)/gu, (_whole, next: string) => (/[A-Za-z0-9]$/.test(name) && /[^\x00-\x7F]/.test(next) ? `${name} ${next}` : `${name}${next}`))
 }
 
 const UNNAMED_CALLER_WORD = displayWords.defaultNames.find((entry) => entry.use === 'caller')?.text
@@ -676,13 +689,14 @@ function toldNotification(raised: RaisedNotification, language: DisplayLanguage,
   const relayPageAddress = readings.relayPageAddress ?? null
   const nextStep = reasonWord(raised.reason, 'nextStep', language, relayPageAddress)
   const link = reasonNextStepLink(raised.reason, language, relayPageAddress)
-  const counted = countedText(callerNamedText(reasonWord(raised.reason, 'text', language), raised.callerName ?? null, language), raised.affectedCount)
+  const named = callerNamedText(reasonWord(raised.reason, 'text', language), raised.callerName ?? null, language)
+  const counted = countedText(named, raised.affectedCount)
   return {
     manner: raised.manner,
     mannerText: mannerText(raised.manner, language),
     ...reasonsHeadMark([raised], language),
     ...counted,
-    text: mspdiValueNamedText(counted.text, readings.unusableMspdiValue),
+    text: fieldLimitText(mspdiValueNamedText(counted.text, readings.unusableMspdiValue), raised),
     nextSteps: [...slopeLimitLines(raised.reason, readings.refusedSlopeLimit, language), ...(nextStep === NO_WORDS ? NO_NEXT_STEPS : [nextStep])],
     ...(link === null ? {} : { nextStepLinks: [link] }),
     dismissText: dismissText(language),
@@ -724,6 +738,8 @@ export function raisedNotificationsOf(session: ScreenSession): readonly RaisedNo
     reason: one.reason,
     affectedCount: one.affectedCount,
     ...(one.callerName == null ? {} : { callerName: one.callerName }),
+    ...(one.fieldName == null ? {} : { fieldName: one.fieldName }),
+    ...(one.characterLimit == null ? {} : { characterLimit: one.characterLimit }),
   }))
 }
 

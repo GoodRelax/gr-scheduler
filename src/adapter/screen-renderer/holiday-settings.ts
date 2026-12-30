@@ -19,7 +19,7 @@ import {
 import type { ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
 import type { CommandItem, DisplayLanguage, IconId, PropertyControl, PropertyFieldKey } from './screen-renderer'
 import { displayLanguageOf } from './screen-renderer'
-import { dateEntryWidthOf, widthOf } from './properties-panel'
+import { dateEntryWidthOf, textLimitOf, widthOf } from './properties-panel'
 import { dateText, windowSizeModeAfterEntry, windowTitleEntriesOf, wordOf } from './table-window'
 import { DEFAULT_WINDOW_PLACE, windowPlaceInRange, type WindowPlace, type WindowSizeMode } from './window-box'
 import { iconHint, iconLabel } from './tooltips'
@@ -355,8 +355,10 @@ function exceptionLineOf(exception: Exception, index: number, isRefused: boolean
   }
   const isWorking = exception.dayWorking === true
   const kindWord = isWorking ? holidayWord('dayWorking', language) : iconLabel(EXCEPTION_KIND_ENTRY, language)
+  const named = cell('name', name, false)
+  const textLimit = textLimitOf(named.control.key, holidayWord('exceptionName', language))
   return {
-    name: cell('name', name, false),
+    name: textLimit === undefined ? named : { ...named, control: { ...named.control, textLimit } },
     from: cell('fromDate', dateFieldTextOf(exception.fromDate), isRefused),
     to: cell('toDate', dateFieldTextOf(exception.toDate), isRefused),
     kind: entryOf(EXCEPTION_KIND_ENTRY, language, { target, word: kindWord, isPressed: isWorking }),

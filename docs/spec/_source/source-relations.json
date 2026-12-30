@@ -214,12 +214,12 @@
    "to": "docs/spec/_source/notification-reasons.json",
    "family": "RS",
    "fields": {
-    "specTableRowId": 98
+    "specTableRowId": 101
    },
    "prefixes": [
     "RS"
    ],
-   "count": 98
+   "count": 101
   },
   {
    "from": "docs/spec/_source/display-words.json",
@@ -323,13 +323,13 @@
    "family": "rows",
    "fields": {
     "evidence": 118,
-    "rows": 113,
+    "rows": 115,
     "xEvidence": 171
    },
    "prefixes": [
     "FR"
    ],
-   "count": 402
+   "count": 404
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1134,7 +1134,7 @@
   {
    "from": "docs/spec/_source/notification-reasons.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 315
+   "count": 325
   },
   {
    "from": "docs/spec/_source/notification-reasons.json",
@@ -1154,7 +1154,7 @@
   {
    "from": "docs/spec/_source/notification-reasons.json",
    "to": "docs/spec/_source/property-items.json",
-   "count": 8
+   "count": 9
   },
   {
    "from": "docs/spec/_source/notification-reasons.json",
@@ -1374,7 +1374,7 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 148
+   "count": 149
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1404,7 +1404,7 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/_source/notification-reasons.json",
-   "count": 60
+   "count": 68
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1623,6 +1623,13 @@
    "token": "S-572",
    "status": "retired",
    "count": 1
+  },
+  {
+   "from": "docs/spec/_source/state-machines.json",
+   "field": "rows",
+   "token": "IMPS-2222",
+   "status": "malformed",
+   "count": 2
   }
  ],
  "definedRows": {
@@ -1862,7 +1869,7 @@
   },
   "docs/spec/_source/notification-reasons.json": {
    "QN": 18,
-   "RS": 103
+   "RS": 106
   },
   "docs/spec/_source/property-items.json": {
    "PR": 52

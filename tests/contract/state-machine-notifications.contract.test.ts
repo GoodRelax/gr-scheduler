@@ -336,12 +336,12 @@ describe('isSameReasonStanding (NT-3): a notification with a reason already stan
   const session = withNotifications({ currentNotificationDisplayState: { kind: 'shown', standing: [OLDEST, NEWEST] } })
 
   it('isSameReasonStanding: the bundled notification becomes the newest, and no second notification for the reason is stacked', () => {
-    const after = standingOf(notificationsOf(step(session, { type: 'notificationRaised', reason: OLDEST.reason, affectedCount: 2, callerName: null }).state))
+    const after = standingOf(notificationsOf(step(session, { type: 'notificationRaised', reason: OLDEST.reason, affectedCount: 2, callerName: null, fieldName: null, characterLimit: null }).state))
     expect(after.map((n) => n.reason)).toEqual([NEWEST.reason, OLDEST.reason])
   })
 
   it('isSameReasonStanding: with both counts given, the count grows by the raised count', () => {
-    const after = standingOf(notificationsOf(step(session, { type: 'notificationRaised', reason: OLDEST.reason, affectedCount: 2, callerName: null }).state))
+    const after = standingOf(notificationsOf(step(session, { type: 'notificationRaised', reason: OLDEST.reason, affectedCount: 2, callerName: null, fieldName: null, characterLimit: null }).state))
     expect(after.at(-1)?.affectedCount).toBe(5)
   })
 
@@ -350,7 +350,7 @@ describe('isSameReasonStanding (NT-3): a notification with a reason already stan
     ['standing null, raised 4', NEWEST.reason, 4, null],
     ['standing null, raised null', NEWEST.reason, null, null],
   ] as const)('isSameReasonStanding: the count grows (%s)', (_, reason, raised, standingCount) => {
-    const after = standingOf(notificationsOf(step(session, { type: 'notificationRaised', reason, affectedCount: raised, callerName: null }).state))
+    const after = standingOf(notificationsOf(step(session, { type: 'notificationRaised', reason, affectedCount: raised, callerName: null, fieldName: null, characterLimit: null }).state))
     const bundled = after.at(-1)
     expect(bundled?.reason).toBe(reason)
     expect(bundled?.affectedCount).toBeGreaterThan(standingCount ?? 0)

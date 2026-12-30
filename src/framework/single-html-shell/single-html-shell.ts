@@ -10,7 +10,7 @@ import { NOT_STORED_SCROLLBAR_SIZES, watchScrollbarProbe } from './frame-loop'
 import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
 import { browserClipboard } from '../browser-clipboard/browser-clipboard'
 import { canvasRasterizer } from '../canvas-rasterizer/canvas-rasterizer'
-import type { Document } from '../../entity/document-model/document/document'
+import { codePointCountOf, firstCharactersWithin, type Document } from '../../entity/document-model/document/document'
 import type { WindowName } from '../../entity/document-model/screen-state/screen-state'
 import { installAgentApi } from '../../adapter/agent-api-endpoint/agent-api-endpoint'
 import {
@@ -679,6 +679,12 @@ function boot(): void {
     holdReadWatermarkUnlockAnswer: (read) => void (readWatermarkUnlockAnswerHeld = read),
     /** @purity non-pure */
     holdWindowReaders: (readers) => void (windowReadersHeld = readers),
+    // Spec: IMPS-2221, IMPS-2222
+    textLimits: {
+      measure: { countOf: codePointCountOf, headWithin: firstCharactersWithin },
+      /** @purity non-pure */
+      tell: (told) => loop?.raiseTextLimitNotification(told),
+    },
     /** @purity non-pure */
     onSearchWordTyped: () => loop?.pressContinued(),
     /** @purity non-pure */

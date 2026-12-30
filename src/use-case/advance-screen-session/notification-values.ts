@@ -11,6 +11,8 @@ export interface StandingNotification {
   readonly reason: string
   readonly affectedCount: number | null
   readonly callerName?: string | null
+  readonly fieldName?: string | null
+  readonly characterLimit?: number | null
 }
 
 export interface NotificationValuesStateCarried {
@@ -21,6 +23,8 @@ export interface NotificationValuesEventCarried {
   readonly reason: string
   readonly affectedCount: number | null
   readonly callerName: string | null
+  readonly fieldName: string | null
+  readonly characterLimit: number | null
   readonly silentWatchers: number
 }
 
@@ -59,7 +63,7 @@ export interface NotificationValues {
 export type NotificationValuesAxes = Omit<NotificationValues, never>
 
 export type NotificationValuesEvent =
-  | { readonly type: 'notificationRaised'; readonly reason: NotificationValuesEventCarried['reason']; readonly affectedCount: NotificationValuesEventCarried['affectedCount']; readonly callerName: NotificationValuesEventCarried['callerName'] }
+  | { readonly type: 'notificationRaised'; readonly reason: NotificationValuesEventCarried['reason']; readonly affectedCount: NotificationValuesEventCarried['affectedCount']; readonly callerName: NotificationValuesEventCarried['callerName']; readonly fieldName: NotificationValuesEventCarried['fieldName']; readonly characterLimit: NotificationValuesEventCarried['characterLimit'] }
   | { readonly type: 'notificationTimeElapsed'; readonly reason: NotificationValuesEventCarried['reason'] }
   | { readonly type: 'newestNotificationDismissAsked' }
   | { readonly type: 'notificationDismissPressed'; readonly reason: NotificationValuesEventCarried['reason']; readonly callerName: NotificationValuesEventCarried['callerName'] }
@@ -323,6 +327,9 @@ export type ReasonRow =
   | 'RS-100'
   | 'RS-102'
   | 'RS-103'
+  | 'RS-130'
+  | 'RS-131'
+  | 'RS-132'
   | 'RS-15'
 
 // Spec: T-220
@@ -488,6 +495,9 @@ export const NOTIFICATION_MANNER_OF_REASON: Readonly<Record<NotificationReason, 
   'RS-100': 'NT-3a',
   'RS-102': 'NT-5',
   'RS-103': 'NT-5',
+  'RS-130': 'NT-1',
+  'RS-131': 'NT-5',
+  'RS-132': 'NT-1',
   'RS-15': 'NT-3a',
   'IV-1': 'NT-1',
   'IV-2': 'NT-1',
@@ -618,6 +628,9 @@ export const NOTIFICATION_DISPLAY_OF_REASON: Readonly<Record<NotificationReason,
   'RS-100': 'show',
   'RS-102': 'show',
   'RS-103': 'show',
+  'RS-130': 'autoDismiss',
+  'RS-131': 'autoDismiss',
+  'RS-132': 'show',
   'RS-15': 'show',
   'IV-1': 'show',
   'IV-2': 'show',
@@ -748,6 +761,9 @@ export const NOTIFICATION_WORDS_ROW_OF_REASON: Readonly<Record<NotificationReaso
   'RS-100': 'RS-100',
   'RS-102': 'RS-102',
   'RS-103': 'RS-103',
+  'RS-130': 'RS-130',
+  'RS-131': 'RS-131',
+  'RS-132': 'RS-132',
   'RS-15': 'RS-15',
   'IV-1': 'IV-1',
   'IV-2': 'IV-2',
@@ -832,7 +848,11 @@ function standingAfter(values: NotificationValues, event: Extract<NotificationVa
   switch (event.type) {
     case 'notificationRaised': {
       if (NOTIFICATION_VALUES_GUARDS.isHiddenReason(event)) return standing
-      const named = event.callerName == null ? {} : { callerName: event.callerName }
+      const named = {
+        ...(event.callerName == null ? {} : { callerName: event.callerName }),
+        ...(event.fieldName == null ? {} : { fieldName: event.fieldName }),
+        ...(event.characterLimit == null ? {} : { characterLimit: event.characterLimit }),
+      }
       const raised = { reason: event.reason, affectedCount: event.affectedCount, ...named }
       const key = standingKey(event.reason, event.callerName)
       const same = standing.find((one) => standingKey(one.reason, one.callerName) === key)
