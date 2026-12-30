@@ -214,9 +214,9 @@ function actualsOf(pick: Pick, window: Window, start: number, statusMinute: numb
       plannedResume: window.text(statusMinute + pick.int(-2, 8) * MINUTES_PER_DAY + 480),
       isSuspended: true,
     })
-    // Spec: PA-3, PA-4
-    // Why: three in ten suspensions hold no plannedResume (the draw was resumeValid before CR-949).
-    if (!pick.chance(0.7)) delete values['plannedResume']
+    // Spec: PA-3
+    // Why: the resumeValid draw stays, so later picks are unchanged; each suspension keeps its plannedResume as recorded.
+    pick.chance(0.7)
   }
   if (shape === 3 && pick.chance(0.3)) Object.assign(values, { actualFinish: window.text(actualStart - MINUTES_PER_DAY) })
   return values

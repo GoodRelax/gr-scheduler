@@ -56,7 +56,8 @@ const digestOf = (rows: ReturnType<typeof proposeDelayFixes>): string => createH
 
 // Why: the digests of the rows that develop 5dacd286 gave, when the index was built again for every row. CR-919 (JDG-3285, JDG-4842)
 // renamed the rows, so the digests were taken again only after those rows, translated name for name, equalled the new ones.
-const ROWS_BUILT_PER_ROW = { picksKept: { rows: 103, digest: 'c9109fc3f6a86d17' }, everyRowChecked: { rows: 99, checked: 28, digest: '669b06f7be5da23d' } }
+// Why: CR-949 renamed stop to actualStop; the rows translated back name for name give the old digests c9109fc3f6a86d17 and 669b06f7be5da23d.
+const ROWS_BUILT_PER_ROW = { picksKept: { rows: 103, digest: '7d9e7a7272f2a806' }, everyRowChecked: { rows: 99, checked: 28, digest: '7ab2d0b3041e33f9' } }
 
 // Spec: IMPS-2065, NFR-016, SCN-119
 describe('IMPS-2065 -- the fixes of one diagnosis read one index of the document', () => {

@@ -28,6 +28,8 @@ import {
 // Trap: never record the reports again to make this green; a report that differs means the code is wrong (CR-893 section 5).
 // Why: CR-940 (MSPDI, the owner's ruling) reads a finish-side 00:00:00 as the day before, so the seeds were recorded again;
 // each answer that moved is recorded as before, after and the finish-side 00:00:00 that moved it.
+// Why: CR-949 renamed stop to actualStop; the measuring records and the ten-times digest equal the old ones translated name for name.
+// Why: CR-949 gave each started seed Task its actualStop (T-019), so the seed inputs changed and the seed digests were recorded again.
 interface MeasuringRecords {
   readonly statusDateShiftedByDays: Readonly<Record<string, string>>
   readonly fixRows: { readonly noneChecked: string; readonly everyRowChecked: string }
