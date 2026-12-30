@@ -351,7 +351,7 @@ MSPDI にエクスポートするとき（β 版） / Export to MSPDI (Beta)
 
 | 行 ID | 何についてか | 実装仕様 | traces |
 | --- | --- | --- | --- |
-| IMPS-1033 | 形式の選択と MSPDI の制限事項 | 作成者がエクスポートを選んだとき、`GRS` は、表 T-024 の「`IC-2` に出す」の欄が「出す」の形式から作成者に形式を選ばせること。<br>作成者が `IC-2` の選択面で `MSPDI XML`（`IO-1`）を選んだとき、`GRS` は、ファイルを書く前に制限事項の画面を示すこと。<br>`GRS` は、画面のタイトルに `IMPS-1033` の見出しを、本文に 9 項目を記載順に、`FR-038` の辞書から表示言語で示すこと。<br>`GRS` は、画面に、インポートの制限事項の画面（表 T-024a の `OP-24`）と同じ OK と取りやめの 2 つのボタンを置くこと。<br>作成者が OK を押したとき、`GRS` は、MSPDI のファイルを書くこと。<br>作成者が取りやめを押したとき、`GRS` は、ファイルを書かずにエクスポートを終えること。<br>`GRS` は、ほかの形式を選んだときに、制限事項の画面を示さないこと。<br>`GRS` は、`Agent API` の `exportMspdi` と GRS CLI の書き出しで、制限事項の画面を示さないこと —— 画面の前に人がいない。 | FR-096 |
+| IMPS-1033 | 形式の選択と MSPDI の制限事項 | 作成者がエクスポートを選んだとき、`GRS` は、表 T-024 の「`IC-2` に出す」の欄が「出す」の形式から作成者に形式を選ばせること。<br>作成者が `IC-2` の選択面で `MSPDI XML`（`IO-1`）を選んだとき、`GRS` は、ファイルを書く前に制限事項の画面（`MSPDI Limitations Dialog`、`U-72`）を示すこと。<br>`GRS` は、画面のタイトルに `IMPS-1033` の見出しを、本文に 9 項目を記載順に、`FR-038` の辞書から表示言語で示すこと。<br>`GRS` は、画面に、インポートの制限事項の画面（表 T-024a の `OP-24`）と同じ OK とキャンセルの 2 つのボタンを置くこと。<br>作成者が OK を押したとき、`GRS` は、MSPDI のファイルを書くこと。<br>作成者がキャンセルを押したとき、`GRS` は、ファイルを書かずにエクスポートを終えること。<br>`GRS` は、ほかの形式を選んだときに、制限事項の画面を示さないこと。<br>`GRS` は、`Agent API` の `exportMspdi` と GRS CLI の書き出しで、制限事項の画面を示さないこと —— 画面の前に人がいない。 | FR-096 |
 | IMPS-1034 | 入口 | `GRS` は、エクスポートの入口を、表 T-109 の `IC-2` の 1 つとすること。 | FR-096 |
 | IMPS-1035 | クリップボード | `GRS` は、`IO-6`（クリップボード）を、エクスポートの選択面に出さないこと。 | FR-096 |
 | IMPS-1036 | 提案する名 | `GRS` は、選択面が提案する名を、文書名（`FR-035`）を 表 T-352 で整えた名に 表 T-024 が定める拡張子を付けた名とすること。<br>もし整えた名が空の場合、`GRS` は、表 T-352 の `FN-5` の名に拡張子を付けて提案すること。<br>`GRS` は、エクスポートした先の名前が、選んだ行の拡張子で終わることを保証すること。<br>`GRS` は、選択面が提案した名の名前の部分を、作成者が書き換えられるようにすること。 | FR-096 |
@@ -768,8 +768,8 @@ UC-013 で文書に残す「変更の理由」も、どのバージョンに対�
 | 行 ID | 何についてか | 実装仕様 | traces |
 | --- | --- | --- | --- |
 | IMPS-2163 | `schemaViolation` | `GRS CLI` は、ファイルを開く検査（`FR-023`）が挙げるスキーマに合わない所を、JSON Pointer の所ごとに 1 つと数えること。<br>`GRS` のページは、開いている文書について 0 を返すこと。<br>`GRS` は、`problemTaskUids` を空にすること。 | FR-389 |
-| IMPS-2177 | `documentInvalid` | `GRS` は、`FR-023` の検証で、`05-07-design.md` の表 T-220 の違反と日付の範囲の違反を箇所ごとに 1 件と数えること。<br>`GRS JSON` のタスクが表 T-019 のどの状態にも合わない場合、`GRS` は、`IMPS-388` の違反をタスクごとに 1 件と数えること。<br>タスクが違反を含む場合、`GRS` は、タスクの `uid` を `problemTaskUids` に 1 度だけ入れること。 | FR-389 |
-| IMPS-2164 | `actualFinishBeforeActualStart` と `actualFinishWithoutActualStart` | `GRS` は、`actualFinish` の瞬間が `actualStart` の瞬間より前のタスクを前者に、`actualFinish` を持ち `actualStart` を持たないタスクを後者に数えること。 | FR-389 |
+| IMPS-2177 | `documentInvalid` | `GRS` は、`FR-023` の検証で、`05-07-design.md` の表 T-220 の違反と日付の範囲の違反を箇所ごとに 1 件と数えること。<br>タスクが違反を含む場合、`GRS` は、タスクの `uid` を `problemTaskUids` に 1 度だけ入れること。 | FR-389 |
+| IMPS-2164 | `actualFinishBeforeActualStart` と `actualFinishWithoutActualStart` | `GRS` は、実績の終わり（完了したタスクでは `actualFinish`、完了していないタスクでは `actualStop`）の瞬間が `actualStart` の瞬間より前のタスクを前者に（`AV-4` と同じ範囲）、`actualFinish` を持ち `actualStart` を持たないタスクを後者に数えること。 | FR-389 |
 | IMPS-2165 | `actualDateAfterNow` | `GRS` は、`actualStart`・`actualStop`・`actualFinish` のうち 1 つ以上が `scheduleData.scheduleDataTimeZone` での現在日時より後のタスクを 1 件ずつ数えること。<br>`S-576` が真の場合、`GRS` は、日時が表す瞬間を比べること。<br>`S-576` が偽の場合、`GRS` は、`IMPS-766` に従って実績の日と現在の日を比べること。<br>`GRS` は、再開予定日（`plannedResume`）を実績の日付の点検から外すこと。 | FR-389 |
 | IMPS-2166 | `plannedStartBeforePredecessorFinish` | `GRS` は、未着手のタスクのうち、FS の依存の先行の終わり（完了なら `actualFinish`、ほかは `finish`）にラグを足した瞬間が自分の `start` より後のタスクを数えること。<br>`GRS` は、ラグを 表 T-310 の `VC-15` と同じく稼働時間で進め、`GRS` が解さない形式のラグを持つ依存を数えないこと。<br>もし `documentInvalid` が 1 つ以上ある場合、`GRS` は、`hasRun` を偽とすること。 | FR-389 |
 | IMPS-2167 | `plannedFinishPassedWithoutActualFinish` | `GRS` は、`actualFinish` を持たず、`finish` が基準日より前のタスクを数えること。<br>`GRS` は、親タスクと中断のタスクも数えること。 | FR-389 |

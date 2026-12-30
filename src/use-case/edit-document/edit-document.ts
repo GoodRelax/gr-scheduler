@@ -580,7 +580,7 @@ const COMMAND_KINDS_BY_UNION = {
     'editTaskNotes',
     'setTaskProgressStatus',
     'beginTaskActual',
-    'switchTaskToNextProgressStatus',
+    'cycleTaskProgressStatus',
     'moveTaskToTaskGroup',
     'editTaskStyle',
   ],

@@ -600,7 +600,7 @@ erDiagram
 
 | 行 ID | エンティティ | 交換相手での名前 | 交換相手の要素 | 何から作るか |
 | --- | --- | --- | --- | --- |
-| DV-1 | `Project` | `finishDate` | `Project/FinishDate` | 最も遅い `Task.finish` の字面をそのまま書く —— 終了の側の時刻（`01-04-requirements.md` の 表 T-350）を継ぐ |
+| DV-1 | `Project` | `finishDate` | `Project/FinishDate` | 表 T-764 で決めた `Task/Finish`（`EX-44`〜`EX-47`）のうち最も遅い日時を書く（`EX-7`） —— 予定超過で延ばした終了（`EX-46`）も含む。終了の側の時刻（`01-04-requirements.md` の 表 T-350）を継ぐ |
 | DV-12 | `Project` | `lastSaved` | `Project/LastSaved` | エクスポートするその瞬間の、その場所の時刻（帯を持たず秒まで）。文書には持たない —— ファイルへ書けた時刻は `AT-140` だけが持つ（`FR-101`）。往復の突き合わせでは比べない（`05-07-design.md` の 表 T-228 の `NR-7`） |
 | DV-2 | `Project` | `saveVersion` | `Project/SaveVersion` | インポートした値をそのまま返す。インポートせずに作った文書は `12`（`EX-1`） |
 | DV-3 | `Project` | `currencyCode` | `Project/CurrencyCode` | `passthrough` に控えた原値 |
@@ -617,7 +617,7 @@ erDiagram
 | DV-14 | `Exception` | `enteredByOccurrences` | `…/Exception/EnteredByOccurrences` | `passthrough` に控えた原値。無く、行が `EX-13` に当たるときは `0`（範囲を終わりの日で決める） |
 | DV-15 | `Assignment` | `units` | `Assignment/Units` | GRS は 100 を担当数で割った商の整数部分を各担当の百分率とし、余りを先頭の担当に加える（`EX-14`）。GRS は各担当の百分率を 100 で割って Units を求める。 |
 | DV-18 | `Task` | `mspdiCompletionPercent` | `Task/PercentComplete` | GRS は完了時に 100% を書く。GRS は未完了時に実績の期間を実績の期間と残りの期間の和で割った百分率を 99% を上限に書く（`EX-31`）。 |
-| DV-19 | `Task` | `remainingDurationMinutes` | `Task/RemainingDuration` | GRS は全タスクの残りの期間を分で求めて `EX-9` の形式で書く（`EX-33`）。GRS は着手直後に予定の期間の全体、完了時に 0 分を書く。 |
+| DV-19 | `Task` | `remainingDurationMinutes` | `Task/RemainingDuration` | GRS は全タスクの残りの期間を分で求めて `EX-9` の形式で書く（`EX-33`）。GRS は着手直後に `actualStop` から出力する `Finish` までの稼働時間の全部、完了時に 0 分を書く。 |
 | DV-20 | `Task` | `isResourceCalendarIgnored` | `Task/IgnoreResourceCalendar` | GRS は全タスクで担当のカレンダーを無視する指定を 1 と書く（`FR-057`）。 |
 | DV-21 | `Task` | `contact` | `Task/Contact` | GRS は `EX-50` に従って子を持つ親タスクの担当名を 255 文字まで書く。 |
 | DV-22 | `Assignment` | `actualWorkMinutes` | `Assignment/ActualWork` | GRS は実績の期間（分）に `DV-15` の値を掛ける（`EX-38`）。 |

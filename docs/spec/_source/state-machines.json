@@ -2653,7 +2653,10 @@
      },
      {
       "name": "skippedPredecessorLinks",
-      "rows": ["U-62", "RS-121"]
+      "rows": [
+       "U-62",
+       "RS-121"
+      ]
      },
      {
       "name": "missingTaskNames",
@@ -3066,7 +3069,8 @@
        "rows": [
         "U-56",
         "U-61",
-        "U-62"
+        "U-62",
+        "U-72"
        ]
       }
      ]
@@ -3111,6 +3115,16 @@
        ],
        "note": {
         "ja": "`openRoute` が `agentReopen` のときだけ読む —— `OP-22` の⑤と⑥を、読み終えた時点で満たせば真。ほかの道では偽を運ぶ"
+       }
+      },
+      {
+       "name": "documentFormat",
+       "rows": [
+        "OP-12",
+        "IO-1"
+       ],
+       "note": {
+        "ja": "`OP-12` が判じた形式。`IO-1`（MSPDI XML）のときだけ、人が開く道で `OP-24` の制限事項の画面を出す"
        }
       }
      ]
@@ -3206,6 +3220,21 @@
      "carries": []
     },
     {
+     "key": "limitationsAccepted",
+     "source": {
+      "kind": "input",
+      "rows": [
+       "OP-24",
+       "FR-057",
+       "NT-8"
+      ],
+      "note": {
+       "ja": "`MSPDI Limitations Dialog`（`U-72`）の OK"
+      }
+     },
+     "carries": []
+    },
+    {
      "key": "documentOpenApplied",
      "source": {
       "kind": "effectResult",
@@ -3229,8 +3258,12 @@
       },
       {
        "name": "skippedPredecessorLinks",
-       "rows": ["RS-121"],
-       "note": {"ja": "イベントは除いた先行の指定ごとに対象タスクの UID と先行タスクの UID の組を運ぶ。指定を一つも除かなかったとき、イベントは空の配列を運ぶ。"}
+       "rows": [
+        "RS-121"
+       ],
+       "note": {
+        "ja": "イベントは除いた先行の指定ごとに対象タスクの UID と先行タスクの UID の組を運ぶ。指定を一つも除かなかったとき、イベントは空の配列を運ぶ。"
+       }
       },
       {
        "name": "missingTaskNames",
@@ -3566,6 +3599,32 @@
      "note": {
       "ja": "読み直す（`OP-13`）か、ファイルをドロップした（`OP-19`）。どちらも `Open As Dialog` を出さずに置き換えに定める"
      }
+    },
+    {
+     "name": "isLimitationsSurface",
+     "condition": "event.surfaceName == 'U-72'",
+     "evidence": [
+      "U-72",
+      "OP-24",
+      "FR-057"
+     ]
+    },
+    {
+     "name": "isMspdiDocument",
+     "condition": "event.documentFormat == 'IO-1'",
+     "evidence": [
+      "OP-12",
+      "OP-24",
+      "IO-1"
+     ]
+    },
+    {
+     "name": "isMspdiExport",
+     "condition": "event.writeForm == 'IO-1'",
+     "evidence": [
+      "FR-057",
+      "IO-1"
+     ]
     }
    ]
   },
@@ -9141,12 +9200,14 @@
    "states": [
     "idle",
     "readingDocumentFile",
+    "awaitingImportLimitationsAcceptance",
     "awaitingOpenChoice",
     "awaitingDiscardAnswer",
     "importingDocument",
     "awaitingMergeMapping",
     "awaitingBrokenSpotsAnswer",
     "leavingOutBrokenSpots",
+    "awaitingExportLimitationsAcceptance",
     "writingDocumentFile"
    ],
    "xStates": {
@@ -9184,6 +9245,40 @@
        "AM-8"
       ]
      }
+    },
+    "awaitingImportLimitationsAcceptance": {
+     "carries": [
+      {
+       "name": "openRoute",
+       "rows": [
+        "OP-2",
+        "OP-13",
+        "OP-15"
+       ],
+       "note": {
+        "ja": "OK のときに続ける開く道"
+       }
+      },
+      {
+       "name": "incomingFile",
+       "rows": [
+        "OP-16"
+       ]
+      },
+      {
+       "name": "question",
+       "rows": [
+        "QN-5"
+       ],
+       "note": {
+        "ja": "OK の後に置き換えで立てる問い"
+       }
+      }
+     ],
+     "evidence": [
+      "OP-24",
+      "U-72"
+     ]
     },
     "awaitingOpenChoice": {
      "carries": [
@@ -9292,6 +9387,24 @@
      ],
      "evidence": [
       "FR-382"
+     ]
+    },
+    "awaitingExportLimitationsAcceptance": {
+     "carries": [
+      {
+       "name": "writeForm",
+       "rows": [
+        "FR-096",
+        "FR-057"
+       ],
+       "note": {
+        "ja": "OK のときに書く形式（`IO-1`）"
+       }
+      }
+     ],
+     "evidence": [
+      "FR-057",
+      "U-72"
      ]
     },
     "writingDocumentFile": {
@@ -9453,6 +9566,10 @@
      "guard": [
       {
        "in": "confirmationStateMachine.notAsked"
+      },
+      {
+       "name": "isMspdiExport",
+       "not": true
       }
      ],
      "effect": "writeDocumentFile",
@@ -9554,6 +9671,10 @@
       },
       {
        "in": "unsavedEditsStateMachine.editsUnsaved"
+      },
+      {
+       "name": "isMspdiDocument",
+       "not": true
       }
      ],
      "xEvidence": [
@@ -9572,6 +9693,10 @@
       },
       {
        "in": "unsavedEditsStateMachine.nothingUnsaved"
+      },
+      {
+       "name": "isMspdiDocument",
+       "not": true
       }
      ],
      "xEvidence": [
@@ -9591,6 +9716,10 @@
      "guard": [
       {
        "name": "isBaselineRoute"
+      },
+      {
+       "name": "isMspdiDocument",
+       "not": true
       }
      ],
      "xEvidence": [
@@ -9656,6 +9785,10 @@
       },
       {
        "name": "isAgentReopenRoute",
+       "not": true
+      },
+      {
+       "name": "isMspdiDocument",
        "not": true
       }
      ],
@@ -10094,6 +10227,232 @@
       "OP-5",
       "OP-13",
       "FR-382"
+     ]
+    },
+    {
+     "source": "readingDocumentFile",
+     "target": "awaitingImportLimitationsAcceptance",
+     "trigger": "documentFileRead",
+     "guard": [
+      {
+       "name": "isMspdiDocument"
+      },
+      {
+       "name": "isAgentReopenRoute",
+       "not": true
+      }
+     ],
+     "effect": "raiseFlowSurface",
+     "xEffectArgument": "U-72",
+     "xEvidence": [
+      "OP-24",
+      "OP-12",
+      "U-72"
+     ],
+     "xNote": {
+      "ja": "人が開く道で MSPDI を読んだ。取り込み方法を選ぶ前と文書に反映する前に制限事項を示す（BGQA136 の問 2）"
+     }
+    },
+    {
+     "source": "awaitingImportLimitationsAcceptance",
+     "target": "awaitingDiscardAnswer",
+     "trigger": "limitationsAccepted",
+     "guard": [
+      {
+       "name": "isReplaceWithoutChooser"
+      },
+      {
+       "in": "unsavedEditsStateMachine.editsUnsaved"
+      }
+     ],
+     "xEvidence": [
+      "OP-24",
+      "OP-13",
+      "OP-19",
+      "OP-4"
+     ]
+    },
+    {
+     "source": "awaitingImportLimitationsAcceptance",
+     "target": "importingDocument",
+     "trigger": "limitationsAccepted",
+     "guard": [
+      {
+       "name": "isReplaceWithoutChooser"
+      },
+      {
+       "in": "unsavedEditsStateMachine.nothingUnsaved"
+      }
+     ],
+     "xEvidence": [
+      "OP-24",
+      "OP-13",
+      "OP-19",
+      "QN-5",
+      "RD-4"
+     ],
+     "xNote": {
+      "ja": "保存していない編集が無いので問わずに置き換える（表 T-234 の `QN-5` の問うか）"
+     }
+    },
+    {
+     "source": "awaitingImportLimitationsAcceptance",
+     "target": "importingDocument",
+     "trigger": "limitationsAccepted",
+     "guard": [
+      {
+       "name": "isBaselineRoute"
+      }
+     ],
+     "xEvidence": [
+      "OP-24",
+      "OP-15",
+      "OP-9",
+      "RD-3"
+     ]
+    },
+    {
+     "source": "awaitingImportLimitationsAcceptance",
+     "target": "awaitingOpenChoice",
+     "trigger": "limitationsAccepted",
+     "guard": [
+      {
+       "name": "isReplaceWithoutChooser",
+       "not": true
+      },
+      {
+       "name": "isBaselineRoute",
+       "not": true
+      },
+      {
+       "name": "isAgentReopenRoute",
+       "not": true
+      }
+     ],
+     "effect": "raiseFlowSurface",
+     "xEffectArgument": "U-56",
+     "xEvidence": [
+      "OP-24",
+      "OP-3",
+      "OP-5"
+     ]
+    },
+    {
+     "source": "awaitingImportLimitationsAcceptance",
+     "target": "idle",
+     "trigger": "flowSurfaceClosed",
+     "guard": [
+      {
+       "name": "isLimitationsSurface"
+      }
+     ],
+     "effect": "discardIncomingDocument",
+     "xEvidence": [
+      "OP-24",
+      "IC-52",
+      "IN-4"
+     ],
+     "xNote": {
+      "ja": "キャンセル・`×`・`Esc`。いまの文書を変えずに開く道を終える"
+     }
+    },
+    {
+     "source": "awaitingImportLimitationsAcceptance",
+     "target": "awaitingImportLimitationsAcceptance",
+     "trigger": "documentOpenAsked",
+     "effect": "raiseNotification",
+     "xEffectArgument": "RS-27",
+     "xBuiltCarries": [
+      "openRoute"
+     ],
+     "xEvidence": [
+      "OP-8"
+     ]
+    },
+    {
+     "source": "awaitingImportLimitationsAcceptance",
+     "target": "awaitingImportLimitationsAcceptance",
+     "trigger": "documentFileWriteAsked",
+     "effect": "raiseNotification",
+     "xEffectArgument": "RS-27",
+     "xEvidence": [
+      "OP-8"
+     ]
+    },
+    {
+     "source": "idle",
+     "target": "awaitingExportLimitationsAcceptance",
+     "trigger": "documentFileWriteAsked",
+     "guard": [
+      {
+       "in": "confirmationStateMachine.notAsked"
+      },
+      {
+       "name": "isMspdiExport"
+      }
+     ],
+     "effect": "raiseFlowSurface",
+     "xEffectArgument": "U-72",
+     "xEvidence": [
+      "FR-057",
+      "U-72"
+     ],
+     "xNote": {
+      "ja": "`U-54` で `MSPDI XML`（`IO-1`）を選んだ。書く前に制限事項を示す（BGQA136 の問 2）"
+     }
+    },
+    {
+     "source": "awaitingExportLimitationsAcceptance",
+     "target": "writingDocumentFile",
+     "trigger": "limitationsAccepted",
+     "effect": "writeDocumentFile",
+     "xBuiltCarries": [
+      "fixBundle"
+     ],
+     "xEvidence": [
+      "FR-057",
+      "FR-096"
+     ],
+     "xNote": {
+      "ja": "運んだ `writeForm` で書く。`fixBundle` は `null`"
+     }
+    },
+    {
+     "source": "awaitingExportLimitationsAcceptance",
+     "target": "idle",
+     "trigger": "flowSurfaceClosed",
+     "guard": [
+      {
+       "name": "isLimitationsSurface"
+      }
+     ],
+     "xEvidence": [
+      "FR-057",
+      "IC-52",
+      "IN-4"
+     ],
+     "xNote": {
+      "ja": "キャンセル・`×`・`Esc`。何も書かずにエクスポートを終える"
+     }
+    },
+    {
+     "source": "awaitingExportLimitationsAcceptance",
+     "target": "awaitingExportLimitationsAcceptance",
+     "trigger": "documentOpenAsked",
+     "effect": "raiseNotification",
+     "xEffectArgument": "RS-27",
+     "xEvidence": [
+      "OP-8"
+     ]
+    },
+    {
+     "source": "awaitingExportLimitationsAcceptance",
+     "target": "awaitingExportLimitationsAcceptance",
+     "trigger": "documentFileWriteAsked",
+     "effect": "raiseNotification",
+     "xEffectArgument": "RS-27",
+     "xEvidence": [
+      "OP-8"
      ]
     }
    ],
@@ -10660,6 +11019,191 @@
     },
     {
      "source": "leavingOutBrokenSpots",
+     "trigger": "openChoiceAnswered",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingImportLimitationsAcceptance",
+     "trigger": "agentDocumentHanded",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingImportLimitationsAcceptance",
+     "trigger": "agentReopenAsked",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingImportLimitationsAcceptance",
+     "trigger": "documentFileRead",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingImportLimitationsAcceptance",
+     "trigger": "documentOpenFailed",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingImportLimitationsAcceptance",
+     "trigger": "confirmationAnswered",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingImportLimitationsAcceptance",
+     "trigger": "mergeMappingAsked",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingImportLimitationsAcceptance",
+     "trigger": "mergeMappingAnswered",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingImportLimitationsAcceptance",
+     "trigger": "documentOpenApplied",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingImportLimitationsAcceptance",
+     "trigger": "documentFileSaved",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingImportLimitationsAcceptance",
+     "trigger": "diagnosticFixBackupSaved",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingImportLimitationsAcceptance",
+     "trigger": "documentFileWriteEnded",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingImportLimitationsAcceptance",
+     "trigger": "brokenSpotsAsked",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingImportLimitationsAcceptance",
+     "trigger": "brokenSpotsAccepted",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingExportLimitationsAcceptance",
+     "trigger": "agentDocumentHanded",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingExportLimitationsAcceptance",
+     "trigger": "agentReopenAsked",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingExportLimitationsAcceptance",
+     "trigger": "documentFileRead",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingExportLimitationsAcceptance",
+     "trigger": "documentOpenFailed",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingExportLimitationsAcceptance",
+     "trigger": "confirmationAnswered",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingExportLimitationsAcceptance",
+     "trigger": "mergeMappingAsked",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingExportLimitationsAcceptance",
+     "trigger": "mergeMappingAnswered",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingExportLimitationsAcceptance",
+     "trigger": "documentOpenApplied",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingExportLimitationsAcceptance",
+     "trigger": "documentFileSaved",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingExportLimitationsAcceptance",
+     "trigger": "diagnosticFixBackupSaved",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingExportLimitationsAcceptance",
+     "trigger": "documentFileWriteEnded",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingExportLimitationsAcceptance",
+     "trigger": "brokenSpotsAsked",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingExportLimitationsAcceptance",
+     "trigger": "brokenSpotsAccepted",
+     "handling": "ignore"
+    },
+    {
+     "source": "idle",
+     "trigger": "limitationsAccepted",
+     "handling": "ignore"
+    },
+    {
+     "source": "readingDocumentFile",
+     "trigger": "limitationsAccepted",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingOpenChoice",
+     "trigger": "limitationsAccepted",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingDiscardAnswer",
+     "trigger": "limitationsAccepted",
+     "handling": "ignore"
+    },
+    {
+     "source": "importingDocument",
+     "trigger": "limitationsAccepted",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingMergeMapping",
+     "trigger": "limitationsAccepted",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingBrokenSpotsAnswer",
+     "trigger": "limitationsAccepted",
+     "handling": "ignore"
+    },
+    {
+     "source": "leavingOutBrokenSpots",
+     "trigger": "limitationsAccepted",
+     "handling": "ignore"
+    },
+    {
+     "source": "writingDocumentFile",
+     "trigger": "limitationsAccepted",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingImportLimitationsAcceptance",
+     "trigger": "openChoiceAnswered",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingExportLimitationsAcceptance",
      "trigger": "openChoiceAnswered",
      "handling": "ignore"
     }

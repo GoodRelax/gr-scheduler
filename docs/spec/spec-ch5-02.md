@@ -318,7 +318,7 @@ stateDiagram-v2
 | RV-4 | 遅れの量 | 表 T-021b の起点と終点から稼働日で数える | `Schedule` | `FR-047` |
 | RV-5 | 進捗の記号 | 表 T-021。<br>`PM-4` が成立するときは `PM-4` を出す | `ScheduleGeometry` | `FR-013` |
 | RV-6 | 予定バーの右端 | `finish` の日の翌暦日の列の左端 —— 帯は `start` の日の列の左端から `finish` の日の列までを、両端を含めて覆う（`RV-1` と同じ求め方）。<br>開始日と終了日が同じなら 1 日の列を覆う。<br>マイルストーンには当たらない —— 菱形は `start` の日の列の左端を中心に立つ<br>時刻を表示しているとき（`01-04-requirements.md` の `FR-158`）は、右端は終わりの瞬間の位置、左端は開始の瞬間の位置、マイルストーンの菱形は開始の瞬間の位置を中心に立つ。<br>時刻を表示しないときは、本行のとおり日の列で描く（終わりの日は同書の `FR-054` の終了の側の日） | `ScheduleLayout` | `FR-018` |
-| RV-7 | 予実期間比 | `FR-012` の式と予定の期間が 0 のときの規則 | `Schedule` | `FR-012` |
+| RV-7 | 予実期間比 | `FR-012` の式と予定の期間が 0 のときの規則 | `EditDocument`（表 T-075 の `UF-75`） | `FR-012` |
 
 GRS は表 T-069 の値を必要な時点で求める。  
 GRS は計算結果を文書に保存しない。
@@ -327,7 +327,7 @@ GRS は計算結果を文書に保存しない。
 公開する名前は 表 T-064 の `PI-1` が持つ。
 
 ⚠️ **稼働日の数え上げも同じ理由で `Schedule`（`CP-1`）が持つ**（`FR-054`）—— カレンダーはスケジュールデータの群の中にある（表 T-052 の `DR-2`）。  
-`ScheduleLayout`（`RV-1`）、`Schedule`（`RV-7`）と実績の終了を置き直す処理（`GO-3`・`GO-9`）は `FR-054` の稼働時間の計算を共用する。
+`ScheduleLayout`（`RV-1`）、`EditDocument`（`RV-7`）と実績の終了を置き直す処理（`GO-3`・`GO-9`）は `FR-054` の稼働時間の計算を共用する。
 
 起動の順序を 表 T-077 に示す。  
 正は `NFR-011` である。
@@ -772,7 +772,7 @@ GRS はファイル全体の検証に成功したときだけ文書に結果を�
 GRS derives progress status from dates. GRS reads `Start` and `Finish` as the plan for replacements and merges, reserves Baseline 0 for `scheduleData.baselineTasks` and asks before replacing the baseline. GRS validates input separately within resource limits, lists skipped tasks and missing predecessor links under table T-762 and commits only after successful file validation.
 
 GRS は編集の有無を問わず表 T-764 で出力値を決める。  
-GRS は未着手なら予定の両端、進行中と中断中なら実績開始日と予定終了日、完了後なら実績の両端を書く。  
+GRS は未着手なら予定の両端、進行中と中断中なら実績開始日と予定終了日（実績最終日が予定終了日以後なら実績最終日の次の稼働日）、完了後なら実績の両端を書く。  
 GRS は全タスクに `RemainingDuration` と `CalendarUID` を書き、`IgnoreResourceCalendar` に 1 を書く。  
 GRS は終了の側の深夜 0 時を翌日の `00:00:00` と書く。  
 GRS は進捗の控えと変更の比較を廃止する。  
@@ -781,7 +781,7 @@ GRS はスロープの枠を含む残りの持ち回りを保つ。
 GRS は実行前に同じ制限事項を毎回示す。  
 GRS は着手後の担当の交代を許し、交代を通知しない。
 
-GRS uses table T-764 for every export regardless of edits. GRS exports planned dates before work starts, actual start and planned finish during work and actual dates on completion. GRS writes remaining duration, calendar UID and the instruction to ignore resource calendars on every task and writes midnight finishes as the start of the following day. GRS drops progress snapshots and comparisons, suppresses conflicting originals even in `grs.passthrough` and preserves unrelated content including slope fields. GRS always shows the same limitations before execution and permits reassignment after work starts without a notice.
+GRS uses table T-764 for every export regardless of edits. GRS exports planned dates before work starts, actual start and planned finish during work (the next working day after the actual stop when the actual stop is at or after the planned finish) and actual dates on completion. GRS writes remaining duration, calendar UID and the instruction to ignore resource calendars on every task and writes midnight finishes as the start of the following day. GRS drops progress snapshots and comparisons, suppresses conflicting originals even in `grs.passthrough` and preserves unrelated content including slope fields. GRS always shows the same limitations before execution and permits reassignment after work starts without a notice.
 
 **Status** —— `Accepted`。  
 持ち主は 2026-12-29 に RS-77 の文を承認した。  

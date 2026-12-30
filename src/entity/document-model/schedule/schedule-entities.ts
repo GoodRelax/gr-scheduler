@@ -205,13 +205,15 @@ export interface Task {
   /** AT-29 */
   readonly finish: DateTime
   /** AT-141 */
-  readonly actualStop?: DateTime
+  readonly stop?: DateTime
   /** AT-37 */
-  readonly plannedResume?: DateTime
+  readonly resume?: DateTime
   /** AT-38 */
-  readonly isSuspended?: true
+  readonly resumeValid?: boolean
   /** AT-30 */
   readonly milestone?: boolean
+  /** AT-39 */
+  readonly percentComplete?: number
   /** AT-34 */
   readonly actualStart?: DateTime
   /** AT-36 */
@@ -659,7 +661,7 @@ export const DATE_COLUMNS: {
 } = {
   Project: ['creationDate', 'startDate', 'statusDate'],
   Exception: ['fromDate', 'toDate'],
-  Task: ['start', 'finish', 'actualStop', 'plannedResume', 'actualStart', 'actualFinish', 'deadline'],
+  Task: ['start', 'finish', 'stop', 'resume', 'actualStart', 'actualFinish', 'deadline'],
   BaselineTask: ['start', 'finish'],
   HighlightBox: ['firstDay', 'lastDay'],
   LeaderTarget: ['dateTime'],
@@ -724,10 +726,11 @@ export const COLUMN_SHAPES: {
     name: { kind: 'string', choices: null, min: null, max: null, isRequired: false },
     start: { kind: 'string', choices: null, min: null, max: null, isRequired: true },
     finish: { kind: 'string', choices: null, min: null, max: null, isRequired: true },
-    actualStop: { kind: 'string', choices: null, min: null, max: null, isRequired: false },
-    plannedResume: { kind: 'string', choices: null, min: null, max: null, isRequired: false },
-    isSuspended: { kind: 'boolean', choices: [true], min: null, max: null, isRequired: false },
+    stop: { kind: 'string', choices: null, min: null, max: null, isRequired: false },
+    resume: { kind: 'string', choices: null, min: null, max: null, isRequired: false },
+    resumeValid: { kind: 'boolean', choices: null, min: null, max: null, isRequired: false },
     milestone: { kind: 'boolean', choices: null, min: null, max: null, isRequired: false },
+    percentComplete: { kind: 'integer', choices: null, min: 0, max: null, isRequired: false },
     actualStart: { kind: 'string', choices: null, min: null, max: null, isRequired: false },
     actualFinish: { kind: 'string', choices: null, min: null, max: null, isRequired: false },
     calendarUid: { kind: 'integer', choices: null, min: 1, max: 2147483647, isRequired: false },

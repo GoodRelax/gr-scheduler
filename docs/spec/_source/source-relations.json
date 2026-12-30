@@ -312,23 +312,23 @@
    "to": "docs/spec UIDs",
    "family": "rows",
    "fields": {
-    "evidence": 118,
-    "rows": 105,
-    "xEvidence": 171
+    "evidence": 121,
+    "rows": 108,
+    "xEvidence": 175
    },
    "prefixes": [
     "FR"
    ],
-   "count": 394
+   "count": 404
   },
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/01-04-requirements.md",
    "family": "rows",
    "fields": {
-    "evidence": 295,
-    "rows": 235,
-    "xEvidence": 448
+    "evidence": 301,
+    "rows": 243,
+    "xEvidence": 470
    },
    "prefixes": [
     "AG",
@@ -380,7 +380,7 @@
     "WM",
     "ZE"
    ],
-   "count": 978
+   "count": 1014
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -389,7 +389,7 @@
    "fields": {
     "evidence": 22,
     "rows": 25,
-    "xEvidence": 41
+    "xEvidence": 43
    },
    "prefixes": [
     "CA",
@@ -400,7 +400,7 @@
     "RD",
     "WS"
    ],
-   "count": 88
+   "count": 90
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -450,12 +450,12 @@
    "fields": {
     "evidence": 30,
     "rows": 107,
-    "xEvidence": 57
+    "xEvidence": 59
    },
    "prefixes": [
     "IC"
    ],
-   "count": 194
+   "count": 196
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -463,15 +463,15 @@
    "family": "U",
    "fields": {
     "effectArgument": 1,
-    "evidence": 17,
-    "rows": 37,
-    "xEffectArgument": 4,
-    "xEvidence": 3
+    "evidence": 20,
+    "rows": 38,
+    "xEffectArgument": 7,
+    "xEvidence": 5
    },
    "prefixes": [
     "U"
    ],
-   "count": 62
+   "count": 71
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -479,13 +479,13 @@
    "family": "QN",
    "fields": {
     "evidence": 15,
-    "rows": 36,
-    "xEvidence": 28
+    "rows": 37,
+    "xEvidence": 29
    },
    "prefixes": [
     "QN"
    ],
-   "count": 79
+   "count": 81
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -494,13 +494,13 @@
    "fields": {
     "evidence": 10,
     "rows": 11,
-    "xEffectArgument": 35,
+    "xEffectArgument": 39,
     "xEvidence": 20
    },
    "prefixes": [
     "RS"
    ],
-   "count": 76
+   "count": 80
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -794,7 +794,7 @@
   {
    "from": "docs/spec/_source/components.json",
    "to": "docs/spec UIDs",
-   "count": 105
+   "count": 106
   },
   {
    "from": "docs/spec/_source/components.json",
@@ -884,7 +884,7 @@
   {
    "from": "docs/spec/_source/document-commands.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 82
+   "count": 83
   },
   {
    "from": "docs/spec/_source/document-commands.json",
@@ -929,7 +929,7 @@
   {
    "from": "docs/spec/_source/erd.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 53
+   "count": 58
   },
   {
    "from": "docs/spec/_source/erd.json",
@@ -969,12 +969,12 @@
   {
    "from": "docs/spec/_source/glossary-tables.json",
    "to": "docs/spec UIDs",
-   "count": 53
+   "count": 57
   },
   {
    "from": "docs/spec/_source/glossary-tables.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 97
+   "count": 108
   },
   {
    "from": "docs/spec/_source/glossary-tables.json",
@@ -999,12 +999,12 @@
   {
    "from": "docs/spec/_source/glossary-tables.json",
    "to": "docs/spec/_source/glossary.json",
-   "count": 60
+   "count": 62
   },
   {
    "from": "docs/spec/_source/glossary-tables.json",
    "to": "docs/spec/_source/notification-reasons.json",
-   "count": 15
+   "count": 27
   },
   {
    "from": "docs/spec/_source/glossary-tables.json",
@@ -1364,7 +1364,7 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 151
+   "count": 158
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1389,12 +1389,12 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/_source/glossary.json",
-   "count": 79
+   "count": 82
   },
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/_source/notification-reasons.json",
-   "count": 60
+   "count": 62
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1853,7 +1853,7 @@
    "K": 129,
    "N": 15,
    "P": 21,
-   "U": 68,
+   "U": 69,
    "VK": 8,
    "X": 6
   },

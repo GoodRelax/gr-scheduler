@@ -505,7 +505,7 @@ src/
 | UF-72 | `EditDocument` | `task-create.ts` | `pure` | 構えている図形で、期間を持つタスクを 1 つ立てる | `FR-001`（`OW-2`）・`FR-160`（`OW-2`） |
 | UF-73 | `EditDocument` | `task-paste.ts` | `pure` | 選んだタスクだけをコピーし、選ばれていない配下のタスクはコピーしない | `FR-033`（`OW-2`） |
 | UF-74 | `EditDocument` | `task-plan-actual.ts` | `pure` | 予定と実績の日付を、表 T-245・表 T-019・表 T-021a に従って置く | `FR-011`（`OW-2`）・`FR-044`（`OW-2`）・`FR-103`（`OW-2`） |
-| UF-75 | `EditDocument` | `percent-complete.ts` | `pure` | `UF-75` は、予定と実績の日付とプロジェクトカレンダーから予実期間比（`actualToPlannedDurationPercent`）を求める（`FR-012`）。<br>`GRS` は、画面、`readTasks`、`readSearchRows`、表の絞り込みと並べ替えで `UF-75` の式を使う（`IMPS-475`・`IMPS-476`）。<br>作成者がプロジェクトカレンダーを編集したときだけ、`UF-75` は全タスクの編集前後の予実期間比を比べ、値が変わったタスクの件数を `UF-16` に返す（`IMPS-465`・`RS-52`）。 | `FR-012`（`OW-2`） |
+| UF-75 | `EditDocument` | `actual-to-planned-duration-percent.ts` | `pure` | `UF-75` は、予定と実績の日付とプロジェクトカレンダーから予実期間比（`actualToPlannedDurationPercent`）を求める（`FR-012`）。<br>`GRS` は、画面、`readTasks`、`readSearchRows`、表の絞り込みと並べ替えで `UF-75` の式を使う（`IMPS-475`・`IMPS-476`）。<br>作成者がプロジェクトカレンダーを編集したときだけ、`UF-75` は全タスクの編集前後の予実期間比を比べ、値が変わったタスクの件数を `UF-16` に返す（`IMPS-465`・`RS-52`）。 | `FR-012`（`OW-2`） |
 | UF-76 | `EditDocument` | `task-appearance.ts` | `pure` | タスクの見た目 —— 形・図形・色・線の太さ・名の置き場・スロープの長さ —— を書き換える | `FR-083`（`OW-2`）・`FR-161`（`OW-2`） |
 | UF-12 | `EditDocument` | `edit-task-group.ts` | `pure` | `TaskGroup` の命令を受け、要求を負う規則は兄弟のユニットへ委ねて、新しい文書を返す | `FR-111`（`OW-2`） |
 | UF-77 | `EditDocument` | `task-group-naming.ts` | `pure` | タスクグループを、名か由来を持つものとして立て、名を付け替える | `FR-058`（`OW-2`）・`FR-085`（`OW-2`） |

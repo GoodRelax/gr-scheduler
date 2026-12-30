@@ -5518,7 +5518,7 @@
    }
   },
   {
-   "part": "suspensionHint",
+   "part": "resumeValidHint",
    "text": {
     "ja": "再開予定日が未定でも、チェックは中断中を示します",
     "en": "The check mark indicates suspension even without a planned resume date."
@@ -7059,7 +7059,7 @@
    }
   },
   {
-   "part": "taskActualStop",
+   "part": "taskStop",
    "text": {
     "ja": "実績最終日",
     "en": "Actual Stop"
@@ -7632,7 +7632,7 @@
    }
   },
   {
-   "part": "actualStop",
+   "part": "stop",
    "text": {
     "ja": "実績最終日",
     "en": "Actual Stop"

@@ -788,12 +788,14 @@
    "carries": {
     "ja": [
      "GRS は表 T-019 に従って指定の状態に必要な日時を置き、不要な日時を消す。",
-     "GRS は中断の 2 状態でだけ `isSuspended` に true を書き、ほかの状態ではキーを省く。"
+     "GRS は中断の 2 状態でだけ `isSuspended` に true を書き、ほかの状態ではキーを省く。",
+  "GRS は、指定の状態に要る日時の引数が欠ける命令と、指定の状態に要らない日時の引数を渡す命令を断る（表 T-019a の組）。"
     ],
     "en": [
      "GRS sets the progress status of task `taskUid` and removes dates outside the target status.",
      "The caller supplies no dates for `notStarted`, `actualStart` and `actualFinish` for `finished`, and `actualStart` and `actualStop` for `inProgress` and either suspended status. Only `suspendedWithResumeDate` also requires `plannedResume`.",
-     "Completion requires `actualStart` and `actualFinish`. `actualStop` marks the last instant of actual work so far. GRS writes `isSuspended` as true only for suspended tasks and omits the key otherwise."
+     "Completion requires `actualStart` and `actualFinish`. `actualStop` marks the last instant of actual work so far. GRS writes `isSuspended` as true only for suspended tasks and omits the key otherwise.",
+  "GRS refuses the command when a date argument that the target status requires is missing, or when a date argument outside the target status is supplied."
     ]
    },
    "source": {
@@ -806,6 +808,7 @@
     "ja": "`Task`"
    },
    "name": "beginTaskActual",
+   "agent": false,
    "union": "TaskCommand",
    "bundle": true,
    "values": [

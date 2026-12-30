@@ -471,7 +471,7 @@ export interface ReadTask {
   readonly resourceNames?: readonly string[]
   readonly start?: string | null
   readonly finish?: string | null
-  readonly actualToPlannedDurationPercent?: number
+  readonly percentComplete?: number | null
   readonly actualStart?: string | null
   readonly actualFinish?: string | null
   readonly progressStatus?: ReadTaskProgressStatus
@@ -499,7 +499,7 @@ export type ReadTaskColumnKey =
   | 'resourceNames'
   | 'start'
   | 'finish'
-  | 'actualToPlannedDurationPercent'
+  | 'percentComplete'
   | 'actualStart'
   | 'actualFinish'
   | 'progressStatus'
@@ -636,7 +636,7 @@ const ELSEWHERE_DECLARED_FIELDS_MATCH: [
   SameFieldNames<DelayFixChoice, 'key' | 'action' | 'predecessorUid' | 'successorUid' | 'dateTime' | 'taskGroupName' | 'after' | 'commands'>,
   SameFieldNames<DelayFixLink, 'predecessorUid' | 'successorUid' | 'type' | 'linkLag'>,
   SameFieldNames<Selection, 'selectedItems' | 'isInSelectionOrder'>,
-  SameFieldNames<TaskSearchRow, 'taskUid' | 'taskName' | 'resourceNames' | 'start' | 'finish' | 'actualToPlannedDurationPercent' | 'actualStart' | 'actualFinish' | 'progressStatus' | 'progressStatusMark' | 'milestone' | 'taskGroupPath' | 'taskGroupId'>,
+  SameFieldNames<TaskSearchRow, 'taskUid' | 'taskName' | 'resourceNames' | 'start' | 'finish' | 'percentComplete' | 'actualStart' | 'actualFinish' | 'progressStatus' | 'progressStatusMark' | 'milestone' | 'taskGroupPath' | 'taskGroupId'>,
   SameFieldNames<CommentBoxSearchRow, 'commentBoxId' | 'text' | 'taskGroupName' | 'leaderTargetDay' | 'taskGroupId'>,
 ] = [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
 void ELSEWHERE_DECLARED_FIELDS_MATCH

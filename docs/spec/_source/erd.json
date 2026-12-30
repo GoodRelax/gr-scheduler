@@ -512,7 +512,7 @@
      "An MSPDI object keeps the values that only GRS uses under the key grs of the same MSPDI object.",
      "GRS counts working days using a single calendar: the calendar that project.calendarUid names.",
      "GRS keeps other MSPDI values in grs.passthrough and whole elements in passthrough lists. GRS skips original values that export rules replace or omit.",
-     "A key that starts with # is a note that GRS keeps for itself, not an MSPDI element. No XML element name can contain #, so the key never collides with an MSPDI element. GRS never writes a key that starts with # to MSPDI. Do not add, rename, change or delete a key that starts with # or the value of the key.",
+     "A key that starts with # is a note that GRS keeps for GRS, not an MSPDI element. No XML element name can contain #, so the key never collides with an MSPDI element. GRS never writes a key that starts with # to MSPDI. Do not add, rename, change or delete a key that starts with # or the value of the key.",
      "GRS derives task progress from actualStart, actualStop, actualFinish, isSuspended and plannedResume. GRS calculates the actual to planned duration percentage for display and API queries only.",
      "Delay Diagnosis: GRS never stores Delay Diagnosis results in a GRS JSON file, because a stored result goes out of date as soon as the Schedule Document changes.",
      "A key whose name ends in Px holds a length in screen pixels (CSS pixels).",
@@ -5691,7 +5691,7 @@
    "name": "finishDate",
    "exchange": "Project/FinishDate",
    "source": {
-    "ja": "最も遅い `Task.finish` の字面をそのまま書く —— 終了の側の時刻（`01-04-requirements.md` の 表 T-350）を継ぐ"
+    "ja": "表 T-764 で決めた `Task/Finish`（`EX-44`〜`EX-47`）のうち最も遅い日時を書く（`EX-7`） —— 予定超過で延ばした終了（`EX-46`）も含む。終了の側の時刻（`01-04-requirements.md` の 表 T-350）を継ぐ"
    }
   },
   {
@@ -5844,7 +5844,7 @@
    "name": "remainingDurationMinutes",
    "exchange": "Task/RemainingDuration",
    "source": {
-    "ja": "GRS は全タスクの残りの期間を分で求めて `EX-9` の形式で書く（`EX-33`）。GRS は着手直後に予定の期間の全体、完了時に 0 分を書く。"
+    "ja": "GRS は全タスクの残りの期間を分で求めて `EX-9` の形式で書く（`EX-33`）。GRS は着手直後に `actualStop` から出力する `Finish` までの稼働時間の全部、完了時に 0 分を書く。"
    }
   },
   {

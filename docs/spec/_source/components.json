@@ -377,7 +377,7 @@
   {
    "name": "WriteBackToWbsMaster",
    "shape": "component",
-   "description": "Determines whether export omitted nonzero original actual work or actual cost, including overtime, from a task with changed progress or one of its assignments (UC-023).",
+   "description": "Runs the MSPDI export that writes the schedule back to an external WBS master by FR-057 (UC-023).",
    "remark": "UC-023"
   },
   {

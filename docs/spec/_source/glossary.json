@@ -14619,6 +14619,24 @@
    ]
   },
   {
+   "key": "mspdiLimitationsDialog",
+   "label": {
+    "en": "MSPDI Limitations Dialog",
+    "ja": "MSPDI 制限事項ダイアログ"
+   },
+   "definition": {
+    "en": "The MSPDI Limitations Dialog: shows the fixed limitations of MSPDI import or export before GRS reads or writes an MSPDI file. It has OK and Cancel.",
+    "ja": "MSPDI 制限事項ダイアログ: GRS が MSPDI ファイルを読む前か書く前に、インポートかエクスポートの決まった制限事項を示す。OK とキャンセルを持つ。"
+   },
+   "xGroup": "screenAreas",
+   "xParent": "dialog",
+   "xSpecTableRowId": "U-72",
+   "xUses": [
+    "screen",
+    "spec"
+   ]
+  },
+  {
    "key": "messageBox",
    "label": {
     "en": "Message Box",
