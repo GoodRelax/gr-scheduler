@@ -3,13 +3,11 @@
 import { closeSync, fstatSync, openSync, readdirSync, readFileSync, type BigIntStats } from 'node:fs'
 import { dirname, join, parse } from 'node:path'
 
-import { readLocalClockText, type Clock, type FileIdentity } from './cli-io'
+import { AUTO_BACKUP_MARK, backupPathOf, readLocalClockText, type Clock, type FileIdentity } from './cli-io'
 import { isSameFileEntry, placeWithoutReplacing, readDirectoryEntry, removeFile } from './file-entries'
 import { fileErrorMessageOf, hasErrorCode } from './file-messages'
 
 const MS_PER_SECOND = 1000
-// Spec: IMPS-2252
-const AUTO_BACKUP_INFIX = '-auto-bak-'
 const NAMED_TIME = /^(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})$/
 // Spec: IMPS-2253
 const RECENT_BACKUP_MS = 15 * 60 * MS_PER_SECOND
@@ -25,9 +23,8 @@ interface AutoBackupFile {
 // Spec: IMPS-2252
 /** @purity pure */
 function autoBackupPathOf(path: string, localClockText: string): string {
-  const { dir, name, ext } = parse(path)
   const [day, time] = localClockText.replace(/[-:]/g, '').split('T')
-  return join(dir, `${name}${AUTO_BACKUP_INFIX}${day}-${time}${ext}`)
+  return backupPathOf(path, `-${day}-${time}`)
 }
 
 // Spec: IMPS-2253
@@ -35,7 +32,7 @@ function autoBackupPathOf(path: string, localClockText: string): string {
 /** @purity semi-pure-mutable */
 function readNamedTime(path: string, fileName: string): number | undefined {
   const { name, ext } = parse(path)
-  const start = `${name}${AUTO_BACKUP_INFIX}`
+  const start = `${name}${AUTO_BACKUP_MARK}-`
   if (!fileName.startsWith(start) || !fileName.endsWith(ext)) return undefined
   const parts = NAMED_TIME.exec(fileName.slice(start.length, fileName.length - ext.length))
   if (parts === null) return undefined
@@ -57,7 +54,7 @@ function readFolderNames(folder: string): readonly string[] {
 // Why: an entry that the OS does not show counts as no backup, so an edit keeps one more backup and deletes none.
 // Trap: a stop on a file system without hard links can leave an empty file under a dated name, and an empty file is no backup.
 /** @purity semi-pure-mutable */
-function hasBackupContent(path: string): boolean {
+function checkBackupContent(path: string): boolean {
   try {
     const entry = readDirectoryEntry(path)
     return entry !== undefined && entry.isFile() && entry.size > 0n
@@ -73,13 +70,13 @@ function readAutoBackups(path: string): readonly AutoBackupFile[] {
   return readFolderNames(folder).flatMap(/** @purity semi-pure-mutable */ (fileName) => {
     const savedAt = readNamedTime(path, fileName)
     const backupPath = join(folder, fileName)
-    return savedAt !== undefined && hasBackupContent(backupPath) ? [{ path: backupPath, savedAt }] : []
+    return savedAt !== undefined && checkBackupContent(backupPath) ? [{ path: backupPath, savedAt }] : []
   })
 }
 
 // Spec: IMPS-2253
 /** @purity semi-pure-mutable */
-export function hasRecentAutoBackup(path: string, now: Date): boolean {
+export function checkRecentAutoBackup(path: string, now: Date): boolean {
   const time = now.getTime()
   return readAutoBackups(path).some(({ savedAt }) => savedAt > time - RECENT_BACKUP_MS && savedAt <= time)
 }

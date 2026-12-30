@@ -311,7 +311,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--line);
     <li><b>On:</b> GRS Relay first refuses to replace the file, and Claude asks you whether Claude may replace the file. The file is replaced only after you say yes.</li>
     <li><b>Off:</b> the file is replaced without asking.</li>
   </ul>
-  <p>Either way, the previous version of the file is kept in the same folder as the original name plus <code>.bak</code> (for example <code>plan.json.bak</code>). Only one <code>.bak</code> file is kept: the next replacement turns the newer old file into the <code>.bak</code>.</p>
+  <p>Either way, the previous version of the file is kept in the same folder with <code>-auto-bak</code> added to the name (for example <code>plan-auto-bak.json</code>). GRS Relay keeps only one such backup for each file, and the next replacement replaces the backup.</p>
 </div>
 
 <div class="note"><b>Each time Claude Desktop starts GRS Relay again (for example when the app restarts), the address changes and the tab disconnects.</b> Ask Claude for the address again (step 5), open the address, open your file, and click <span class="menu">Agent API</span> again (steps 6 to 8). Save your work before you quit Claude Desktop.</div>
@@ -364,7 +364,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--line);
   <li><b>Listening:</b> GRS Relay waits for connections only on <code>127.0.0.1</code> (your own PC), on a free port number that changes at each start. GRS Relay serves only the GRS page at the address <code>/</code>, and connects only a GRS page that presents the secret key of the current start.</li>
   <li><b>Connections out:</b> GRS Relay connects neither to the internet nor to another computer. The Node.js modules that GRS Relay uses are <code>http</code> (the server side only, for the web server inside your PC), <code>fs</code> (files), <code>crypto</code> (the secret key), <code>os</code> and <code>path</code> (folder paths), and <code>child_process</code> (starting the browser).</li>
   <li><b>The GRS page:</b> The Content-Security-Policy of the GRS page limits the connections of the GRS page to the address that the GRS page came from and to <code>127.0.0.1</code>.</li>
-  <li><b>Files:</b> GRS Relay writes files only inside the save folder (<a href="#save-folder">above</a>): the file that Claude saves, the previous version as <code>.bak</code>, and a temporary <code>.tmp</code> file during the save. GRS Relay makes the save folder when the save folder is missing, and inside the save folder makes the folders that the file name names. GRS Relay refuses a file name that leads out of the save folder. GRS Relay reads the contents of no file on your PC; the GRS page and the schemas are built into GRS Relay.</li>
+  <li><b>Files:</b> GRS Relay writes files only inside the save folder (<a href="#save-folder">above</a>): the file that Claude saves, the previous version with <code>-auto-bak</code> added to the name, and a temporary <code>.tmp</code> file during the save. GRS Relay makes the save folder when the save folder is missing, and inside the save folder makes the folders that the file name names. GRS Relay refuses a file name that leads out of the save folder. GRS Relay reads the contents of no file on your PC; the GRS page and the schemas are built into GRS Relay.</li>
   <li><b>Other programs:</b> GRS Relay starts another program only when Claude asks GRS Relay to open the GRS page in your browser. On Windows, <code>rundll32.exe</code> hands the GRS page address to your default browser; on macOS, <code>open</code> does the same.</li>
   <li><b>What GRS Relay hands to Claude:</b> GRS Relay hands to Claude Desktop the answers that Claude asks for: the schedule contents, search results, the Delay Diagnosis Report, exported schedules, and the full path of each file that GRS Relay saved. The full path holds the user name of your PC (for example <code>C:\Users\&lt;name&gt;\Documents\GRS\plan.json</code>).</li>
   <li><b>What reaches the AI company:</b> What GRS Relay hands to Claude becomes part of your chat. Claude Desktop sends the schedule contents that Claude read to Anthropic, the company that runs Claude, in the same way as the text you type. Another AI app can also send the schedule contents to the company behind the AI app. Let an AI read only a schedule that you would also paste into the chat.</li>
@@ -468,8 +468,8 @@ Please tell me the address of the page to open.
 <p><a class="get" href="grs-cli.mjs" download="grs-cli.mjs"><svg aria-hidden="true"><use href="#ic-download"/></svg>Download grs-cli.mjs</a></p>
 <p><code>node grs-cli.mjs --help</code> shows how to use GRS CLI.</p>
 <p>Use <a href="grs-cli.mjs.sha256" download="grs-cli.mjs.sha256">grs-cli.mjs.sha256</a> to check that grs-cli.mjs arrived unchanged. The steps are the same as for <a href="#relay-hash-en">grs-relay.mcpb</a>.</p>
-<p>Before GRS CLI edits a file, GRS CLI keeps the original file in the same folder as <code>&lt;file name&gt;.bak</code>. GRS CLI keeps only one <code>.bak</code>, and the next edit replaces the <code>.bak</code>.</p>
-<p>GRS CLI also keeps dated backups in the same folder (for example <code>plan-auto-bak-20261230-235100.json</code>). GRS CLI makes a dated backup at the first edit, when 15 minutes or more have passed since the last dated backup, and whenever GRS CLI converts a file in an older format. GRS CLI keeps dated backups for 30 days and deletes older dated backups at the next edit. The 10 newest dated backups and the backups of files in an older format stay after 30 days.</p>
+<p>Before GRS CLI edits a file, GRS CLI keeps the original file in the same folder with <code>-auto-bak</code> added to the name (for example <code>plan-auto-bak.json</code>). GRS CLI keeps only one such backup for each file, and the next edit replaces the backup.</p>
+<p>GRS CLI also keeps dated backups in the same folder (for example <code>plan-auto-bak-20261230-235100.json</code>). GRS CLI makes a dated backup at the first edit, and when 15 minutes or more have passed since the last dated backup. GRS CLI keeps dated backups for 30 days and deletes older dated backups at the next edit. The 10 newest dated backups stay after 30 days.</p>
 <p>In Claude Code and Cowork, one plugin installs both GRS Relay and GRS CLI.</p>
 
 <footer class="small">The download page holds every step of the setup. You do not need another manual.</footer>
@@ -542,7 +542,7 @@ Please tell me the address of the page to open.
     <li><b>オン:</b> GRS Relay はいったん置き換えを断り、Claude が「置き換えてよいか」をあなたに尋ねます。あなたが許したときだけ置き換えます。</li>
     <li><b>オフ:</b> 尋ねずに置き換えます。</li>
   </ul>
-  <p>どちらでも、置き換える前のファイルは、同じフォルダに「元の名前＋<code>.bak</code>」（例: <code>plan.json.bak</code>）として残ります。残る <code>.bak</code> は 1 つだけで、次に置き換えると、置き換える直前のファイルが新しい <code>.bak</code> になります。</p>
+  <p>どちらでも、置き換える前のファイルは、同じフォルダに、名前に <code>-auto-bak</code> を付けて（例: <code>plan-auto-bak.json</code>）残ります。GRS Relay が残すバックアップは、ファイルごとに 1 つだけで、次の置き換えで新しい物に替わります。</p>
 </div>
 
 <div class="note"><b>Claude Desktop が GRS Relay を再起動するたびに（アプリを再起動したときなど）、アドレスが変わり、タブとの接続が切れます。</b>もう一度 Claude にアドレスを尋ね（手順 5）、アドレスを開き、ファイルを開き、<span class="menu">Agent API</span> をもう一度クリックしてください（手順 6〜8）。Claude Desktop を終える前に、作業を保存してください。</div>
@@ -595,7 +595,7 @@ Please tell me the address of the page to open.
   <li><b>待ち受け:</b> GRS Relay は <code>127.0.0.1</code>（あなたの PC）でだけ接続を待ち受けます。ポート番号は空いている番号で、起動のたびに変わります。GRS Relay が出すのはアドレス <code>/</code> の GRS のページだけで、GRS Relay が接続するのは、起動ごとの秘密の鍵を示した GRS のページだけです。</li>
   <li><b>外への接続:</b> GRS Relay は、インターネットにも、ほかのコンピューターにも接続しません。GRS Relay が使う Node.js のモジュールは、<code>http</code>（サーバーの側だけ。PC の中の Web サーバーに使う）・<code>fs</code>（ファイル）・<code>crypto</code>（秘密の鍵）・<code>os</code> と <code>path</code>（フォルダのパス）・<code>child_process</code>（ブラウザーの起動）だけです。</li>
   <li><b>GRS のページ:</b> GRS のページの Content-Security-Policy は、GRS のページが接続できる先を、GRS のページを出したアドレスと <code>127.0.0.1</code> だけに限ります。</li>
-  <li><b>ファイル:</b> GRS Relay がファイルを書くのは、保存先のフォルダ（<a href="#save-folder-ja">上</a>）の中だけです。GRS Relay が書くのは、Claude が保存するファイル、置き換える前のファイル（<code>.bak</code>）、保存の途中の一時ファイル（<code>.tmp</code>）です。保存先のフォルダが無いときは、GRS Relay が保存先のフォルダを作ります。GRS Relay は、保存先のフォルダの中に、ファイル名が示すフォルダも作ります。保存先のフォルダの外へ出るファイル名を、GRS Relay は断ります。GRS Relay は PC のファイルの中身を読みません。GRS のページとスキーマは GRS Relay の中に入っています。</li>
+  <li><b>ファイル:</b> GRS Relay がファイルを書くのは、保存先のフォルダ（<a href="#save-folder-ja">上</a>）の中だけです。GRS Relay が書くのは、Claude が保存するファイル、置き換える前のファイル（名前に <code>-auto-bak</code> が付く）、保存の途中の一時ファイル（<code>.tmp</code>）です。保存先のフォルダが無いときは、GRS Relay が保存先のフォルダを作ります。GRS Relay は、保存先のフォルダの中に、ファイル名が示すフォルダも作ります。保存先のフォルダの外へ出るファイル名を、GRS Relay は断ります。GRS Relay は PC のファイルの中身を読みません。GRS のページとスキーマは GRS Relay の中に入っています。</li>
   <li><b>ほかのプログラム:</b> GRS Relay がほかのプログラムを起動するのは、GRS のページをブラウザーで開くよう Claude が頼んだときだけです。Windows では <code>rundll32.exe</code>、macOS では <code>open</code> が、GRS のページのアドレスを既定のブラウザーへ渡します。</li>
   <li><b>GRS Relay が Claude へ渡すもの:</b> GRS Relay は、Claude が頼んだ答え（スケジュールの中身・検索の結果・遅延診断のレポート・エクスポートしたスケジュール・GRS Relay が保存したファイルのフルパス）を Claude Desktop へ渡します。フルパスには PC のユーザー名が入ります（例: <code>C:\Users\&lt;name&gt;\Documents\GRS\plan.json</code>）。</li>
   <li><b>AI の会社へ届くもの:</b> GRS Relay が Claude へ渡した中身は、チャットの一部になります。Claude Desktop は、Claude が読んだスケジュールの中身を、あなたが打った文と同じように、Claude を運営する会社の Anthropic へ送ります。ほかの AI アプリも、スケジュールの中身を AI アプリの会社へ送ることがあります。チャットに貼ってもよいスケジュールだけを AI に読ませてください。</li>
@@ -699,8 +699,8 @@ GRS のスケジュールを読み書きしてもらうために、GRS のペー
 <p><a class="get" href="grs-cli.mjs" download="grs-cli.mjs"><svg aria-hidden="true"><use href="#ic-download"/></svg>grs-cli.mjs をダウンロードする</a></p>
 <p>使い方は <code>node grs-cli.mjs --help</code> で表示します。</p>
 <p>ダウンロードした grs-cli.mjs が壊れずに届いたかは、<a href="grs-cli.mjs.sha256" download="grs-cli.mjs.sha256">grs-cli.mjs.sha256</a> で確かめられます。確かめ方は <a href="#relay-hash-ja">grs-relay.mcpb</a> と同じです。</p>
-<p>GRS CLI は、ファイルを編集する前に、元のファイルを同じフォルダに <code>&lt;ファイル名&gt;.bak</code> として残します。<code>.bak</code> は 1 つだけで、次の編集で置き換わります。</p>
-<p>GRS CLI は、日時を付けたバックアップ（例 <code>計画-auto-bak-20261230-235100.json</code>）も同じフォルダに残します。残すのは、初めて編集するとき、前の日時付きのバックアップから 15 分以上たって編集するとき、古い形式のファイルを変換するときです。GRS CLI は、日時付きのバックアップを 30 日分だけ残し、30 日より古い物を次の編集のときに消します。ただし、新しい 10 個と、古い形式のファイルのバックアップは、30 日を過ぎても残します。</p>
+<p>GRS CLI は、ファイルを編集する前に、元のファイルを同じフォルダに、名前に <code>-auto-bak</code> を付けて（例 <code>計画-auto-bak.json</code>）残します。GRS CLI が残すバックアップは、ファイルごとに 1 つだけで、次の編集で新しい物に替わります。</p>
+<p>GRS CLI は、日時を付けたバックアップ（例 <code>計画-auto-bak-20261230-235100.json</code>）も同じフォルダに残します。残すのは、初めて編集するときと、前の日時付きのバックアップから 15 分以上たって編集するときです。GRS CLI は、日時付きのバックアップを 30 日分だけ残し、30 日より古い物を次の編集のときに消します。ただし、新しい 10 個は、30 日を過ぎても残します。</p>
 <p>Claude Code か Cowork では、プラグインをインストールすると、GRS Relay と GRS CLI の両方を使えます。</p>
 
 <footer class="small">ダウンロードページに、インストールの手順がすべて載っています。ほかの説明書は不要です。</footer>

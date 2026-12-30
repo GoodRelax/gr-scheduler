@@ -1,5 +1,7 @@
 // File: cli-io: Defines the file snapshots and I/O operations used by the CLI.
 
+import { parse } from 'node:path'
+
 export interface FileIdentity {
   readonly device: bigint
   readonly inode: bigint
@@ -27,7 +29,17 @@ export type PublishedFileOutcome =
   | { readonly kind: 'published' }
   | { readonly kind: 'publishedWithKeptBackup'; readonly keptBackupName: string }
 
-export const BACKUP_SUFFIX = '.bak'
+// Spec: IMPS-2243, IMPS-2252
+export const AUTO_BACKUP_MARK = '-auto-bak'
+
+// Spec: IMPS-2243, IMPS-2252, IMPS-2257
+// Why: the end of the name stays, so GRS opens a backup as it is; the text before the name stays, so a relative name stays relative.
+/** @purity pure */
+export function backupPathOf(path: string, namedTime = ''): string {
+  const { ext } = parse(path)
+  return `${path.slice(0, path.length - ext.length)}${AUTO_BACKUP_MARK}${namedTime}${ext}`
+}
+
 export const FILE_CHANGED_MESSAGE = 'the file changed while editing'
 
 // Why: a conversion keeps a dated backup whatever the age of the last one; another edit keeps one after 15 minutes (IMPS-2253).

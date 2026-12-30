@@ -4,7 +4,7 @@ import {
   lstatSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, realpathSync, rmdirSync, symlinkSync, unlinkSync, writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { basename, dirname, join, resolve } from 'node:path'
+import { basename, dirname, join, parse, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 import sample from '../../sample-schedule/Three-Year Product Plan.json'
@@ -21,6 +21,13 @@ export const UNIT_TEST = '\u5358\u4f53\u8a66\u9a13'
 export const CURRENT_VERSION: string = sample.grsJsonVersion
 
 const folders: string[] = []
+
+// Spec: IMPS-2243
+/** @purity pure */
+export function bakOf(path: string): string {
+  const { ext } = parse(path)
+  return `${path.slice(0, path.length - ext.length)}-auto-bak${ext}`
+}
 
 // Why: the build tools are plain JavaScript without type declarations, so they are loaded by path.
 /** @purity non-pure */

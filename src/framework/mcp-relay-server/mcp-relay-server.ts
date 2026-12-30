@@ -11,7 +11,7 @@ import { lstat, mkdir, realpath, rename, unlink, writeFile } from 'node:fs/promi
 import { createServer, STATUS_CODES, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
 import type { AddressInfo, Socket } from 'node:net'
 import { homedir } from 'node:os'
-import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
+import { basename, dirname, isAbsolute, join, parse, relative, resolve, sep } from 'node:path'
 
 import {
   backupNotRestoredMessage,
@@ -492,7 +492,7 @@ const DEVICE_NAME = /^(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³]|conin\$|con
 const FORBIDDEN_CHARACTERS = /[<>:"|?*\u0000-\u001f]/
 const PATH_SEPARATORS = /[\\/]/
 const LONGEST_NAME_PART = 255
-const BAK_SUFFIX = '.bak'
+const BACKUP_MARK = '-auto-bak'
 const TEMP_NAME_BYTES = 6
 // Why: the page hands a PNG over as base64 (AM-14 in relayed-call.ts); every other format is text.
 const BASE64_EXTENSION = '.png'
@@ -568,7 +568,7 @@ function fileExistsResult(member: string, target: SaveTarget): McpToolResult {
     member,
     'fileExists',
     `${target.path} already exists. Ask the person whether to replace the file, ` +
-      'then call again with canOverwrite true; the old file is kept as .bak.',
+      'then call again with canOverwrite true; the old file is kept in the same folder with -auto-bak added to the name (for example plan-auto-bak.json).',
     { existingFilePath: target.path },
   )
 }
@@ -584,12 +584,20 @@ async function lstatOrAbsent(path: string): Promise<Awaited<ReturnType<typeof ls
   }
 }
 
+// Spec: AG-12, AV-21
+// Why: the end of the name stays, so a program that opens the old file opens the backup too.
+/** @purity pure */
+function backupPathOf(path: string): string {
+  const { dir, name, ext } = parse(path)
+  return join(dir, `${name}${BACKUP_MARK}${ext}`)
+}
+
 // Spec: NFR-017, IMPS-2112, AG-12, AV-21
 // Why: the new bytes go to a temporary file first, so a write that stops half way leaves the old file whole.
 /** @purity non-pure */
 async function writeSaveTarget(member: string, target: SaveTarget, bytes: Buffer): Promise<McpToolResult> {
   const temporary = join(dirname(target.path), `.${basename(target.path)}.${randomBytes(TEMP_NAME_BYTES).toString('hex')}.tmp`)
-  const backup = `${target.path}${BAK_SUFFIX}`
+  const backup = backupPathOf(target.path)
   let isMovedToBackup = false
   try {
     await writeFile(temporary, bytes, { flag: 'wx' })
@@ -611,7 +619,7 @@ async function writeSaveTarget(member: string, target: SaveTarget, bytes: Buffer
 }
 
 // Spec: AG-12, AM-11, AM-12, AM-13, AM-14, AM-15, IMPS-2112
-// Trap: saves take turns, and the target is judged again in its turn: a file may have appeared, and a failing save puts its .bak back.
+// Trap: saves take turns, and the target is judged again in its turn: a file may have appeared, and a failing save puts its backup back.
 /** @purity non-pure */
 async function saveResultOf(
   state: RelayState,

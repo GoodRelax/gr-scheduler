@@ -46,7 +46,7 @@ it('previews UTF-8 stdin notes and writes the same notes using the returned stam
     expect(await main([...args, '--writerName', 'Planner'], io)).toBe(0)
     const saved = JSON.parse(readFileSync(path, 'utf8')) as typeof sampleSchedule
     expect(saved.scheduleData.tasks.find((task) => task.uid === taskUid)).toMatchObject({ notes })
-    expect(readFileSync(`${path}.bak`, 'utf8')).toBe(original)
+    expect(readFileSync(join(directory, 'Plan-auto-bak.json'), 'utf8')).toBe(original)
   } finally {
     rmSync(directory, { force: true, recursive: true })
   }

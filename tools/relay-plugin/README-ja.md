@@ -41,7 +41,7 @@ Claude Code で、次の 2 つのコマンドを実行します。
 | 設定 | 既定 | 意味 |
 |---|---|---|
 | 保存先のフォルダ（`saveFolder`） | 空: ドキュメントのフォルダの中の GRS フォルダ | Claude は、このフォルダの中にだけファイルを保存します。最初の保存のときに {{displayName}} がフォルダを作ります。 |
-| 上書きの前に確認（`confirmsBeforeOverwrite`） | true | Claude があなたに尋ねるまで、{{displayName}} は既にあるファイルの置き換えを断ります。どちらの場合も、古いファイルは .bak として残ります。 |
+| 上書きの前に確認（`confirmsBeforeOverwrite`） | true | Claude があなたに尋ねるまで、{{displayName}} は既にあるファイルの置き換えを断ります。どちらの場合も、古いファイルは、同じフォルダに、名前に -auto-bak を付けて（例 計画-auto-bak.json）残ります。 |
 
 プラグインを有効にするとき、Claude Code が設定を尋ねます。Claude は、どちらの設定も変えられません。
 
@@ -53,7 +53,7 @@ Claude Code で、次の 2 つのコマンドを実行します。
 - **待ち受け:** {{displayName}} は 127.0.0.1（あなたの PC）でだけ接続を待ち受けます。ポート番号は空いている番号で、起動のたびに変わります。{{displayName}} が出すのはアドレス `/` の GRS のページだけで、{{displayName}} が接続するのは、起動ごとの秘密の鍵を示した GRS のページだけです。
 - **外への接続:** {{displayName}} は、インターネットにも、ほかのコンピューターにも接続しません。{{displayName}} が使う Node.js のモジュールは、http（サーバーの側だけ。PC の中の Web サーバーに使う）・fs（ファイル）・crypto（秘密の鍵）・os と path（フォルダのパス）・child_process（ブラウザーの起動）だけです。
 - **GRS のページ:** GRS のページの Content-Security-Policy は、GRS のページが接続できる先を、GRS のページを出したアドレスと 127.0.0.1 だけに限ります。
-- **ファイル:** {{displayName}} がファイルを書くのは、保存先のフォルダの中だけです。{{displayName}} が書くのは、Claude が保存するファイル、置き換える前のファイル（.bak）、保存の途中の一時ファイル（.tmp）です。保存先のフォルダが無いときは、{{displayName}} が保存先のフォルダを作ります。保存先のフォルダの外へ出るファイル名を、{{displayName}} は断ります。{{displayName}} は PC のファイルの中身を読みません。GRS のページとスキーマは `server/grs-relay.mjs` の中に入っています。
+- **ファイル:** {{displayName}} がファイルを書くのは、保存先のフォルダの中だけです。{{displayName}} が書くのは、Claude が保存するファイル、置き換える前のファイル（名前に -auto-bak が付く。例 計画-auto-bak.json）、保存の途中の一時ファイル（.tmp）です。保存先のフォルダが無いときは、{{displayName}} が保存先のフォルダを作ります。保存先のフォルダの外へ出るファイル名を、{{displayName}} は断ります。{{displayName}} は PC のファイルの中身を読みません。GRS のページとスキーマは `server/grs-relay.mjs` の中に入っています。
 - **ほかのプログラム:** {{displayName}} がほかのプログラムを起動するのは、GRS のページをブラウザーで開くよう Claude が頼んだときだけです。Windows では rundll32.exe、macOS では open が、GRS のページのアドレスを既定のブラウザーへ渡します。
 - **{{displayName}} が Claude へ渡すもの:** {{displayName}} は、Claude が頼んだ答え（スケジュールの中身・検索の結果・遅延診断のレポート・エクスポートしたスケジュール）を Claude へ渡します。
 - **AI の会社へ届くもの:** {{displayName}} が Claude へ渡した中身は、会話の一部になります。Claude は、Claude が読んだスケジュールの中身を、あなたが打った文と同じように、Claude を運営する会社の Anthropic へ送ります。会話に貼ってもよいスケジュールだけを Claude に読ませてください。

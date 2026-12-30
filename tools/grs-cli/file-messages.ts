@@ -2,7 +2,7 @@
 
 import { isAbsolute } from 'node:path'
 
-import { BACKUP_SUFFIX } from './cli-io'
+import { backupPathOf } from './cli-io'
 
 const FILE_ERROR_CAUSES = Object.freeze({
   ENOENT: 'no such file',
@@ -46,11 +46,10 @@ function isAbsolutePath(path: string | undefined): path is string {
   return path !== undefined && isAbsolute(path)
 }
 
-// Why: a message that gives a .bak the name of the schedule hides which file the OS refused.
+// Why: a message that gives a backup the name of the schedule hides which file the OS refused.
 /** @purity pure */
 function givenNameOf(path: string, givenName: string, resolvedPaths: readonly string[]): string {
-  const isBackup = path.endsWith(BACKUP_SUFFIX) && resolvedPaths.includes(path.slice(0, -BACKUP_SUFFIX.length))
-  return isBackup ? `${givenName}${BACKUP_SUFFIX}` : givenName
+  return resolvedPaths.some((resolvedPath) => backupPathOf(resolvedPath) === path) ? backupPathOf(givenName) : givenName
 }
 
 /** @purity pure */

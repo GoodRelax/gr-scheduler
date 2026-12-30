@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import {
   CURRENT_VERSION, DESIGN, JOINT_TEST, PLAN, UNIT_TEST, answerOf, documentOf, folderOf, makeFolder, refusalOf, removeFolders,
-  renameOf, requestOf, runCli, stampOfFile, taskOf, textOf, type Loose, type Ran, type RunOptions,
+  renameOf, requestOf, runCli, stampOfFile, taskOf, textOf, type Loose, type Ran, type RunOptions, bakOf,
 } from './cr-954-grs-cli-fixtures'
 
 afterEach(removeFolders)
@@ -138,8 +138,8 @@ const CASES: readonly Case[] = [
     args: applyOf(), refusedBy: 'relay', reason: 'saveFolderUnavailable', details: (folder) => ({ saveFolderPath: folder }),
   },
   {
-    given: 'a read-only .bak', files: { [PLAN]: CURRENT, [`${PLAN}.bak`]: 'earlier' },
-    prepare: (folder) => chmodSync(join(folder, `${PLAN}.bak`), 0o444),
+    given: 'a read-only plain backup', files: { [PLAN]: CURRENT, [bakOf(PLAN)]: 'earlier' },
+    prepare: (folder) => chmodSync(join(folder, bakOf(PLAN)), 0o444),
     args: applyOf(), refusedBy: 'relay', reason: 'saveFolderUnavailable', details: (folder) => ({ saveFolderPath: folder }),
   },
   ...['[]', 'no-such-key'].map((keys): Case => ({
@@ -148,7 +148,7 @@ const CASES: readonly Case[] = [
     details: () => ({ stamp: { scheduleDataUpdatedAt: STAMP.scheduleDataUpdatedAt, documentUpdatedAt: STAMP.documentUpdatedAt } }),
   })),
   {
-    given: 'a .bak that cannot be written', files: { [PLAN]: CURRENT }, prepare: (folder) => mkdirSync(join(folder, `${PLAN}.bak`)),
+    given: 'a plain backup that cannot be written', files: { [PLAN]: CURRENT }, prepare: (folder) => mkdirSync(join(folder, bakOf(PLAN))),
     args: applyOf(), refusedBy: 'relay', reason: 'saveFolderUnavailable', details: (folder) => ({ saveFolderPath: folder }),
   },
 ]
@@ -218,12 +218,12 @@ describe('GRS CLI refuses in the shape of GRS Relay (FR-399)', () => {
     })
 
   // Spec: IMPS-2243, IMPS-2269
-  it('IMPS-2243 the refusal about a read-only .bak names the .bak, not the schedule', async () => {
-    const folder = makeFolder({ [PLAN]: CURRENT, [`${PLAN}.bak`]: 'earlier' })
-    chmodSync(join(folder, `${PLAN}.bak`), 0o444)
+  it('IMPS-2243 the refusal about a read-only plain backup names the plain backup, not the schedule', async () => {
+    const folder = makeFolder({ [PLAN]: CURRENT, [bakOf(PLAN)]: 'earlier' })
+    chmodSync(join(folder, bakOf(PLAN)), 0o444)
     const ran = await runCli(folder, applyOf())
-    expect(refusalOf(ran)['message']).toContain(`${PLAN}.bak`)
-    expect(ran.stderr).toContain(`${PLAN}.bak`)
+    expect(refusalOf(ran)['message']).toContain(bakOf(PLAN))
+    expect(ran.stderr).toContain(bakOf(PLAN))
   })
 
   it('AV-3 a newer major version is refused without documentFaults', async () => {

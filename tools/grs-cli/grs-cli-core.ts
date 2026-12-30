@@ -843,7 +843,7 @@ function exportRefusalOf(
     case 'sourceChanged':
       return { cause: 'scheduleChanged', message: 'the file changed while exporting' }
     case 'fileExists':
-      return { cause: 'exportExists', message: `${outcome.path} already exists. Ask the person whether to replace the file, then call again with canOverwrite true; the old file is kept as .bak.`, details: { existingFilePath: outcome.path } }
+      return { cause: 'exportExists', message: `${outcome.path} already exists. Ask the person whether to replace the file, then call again with canOverwrite true; the old file is kept in the same folder with -auto-bak added to the name (for example plan-auto-bak.json).`, details: { existingFilePath: outcome.path } }
   }
 }
 

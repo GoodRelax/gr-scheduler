@@ -4,7 +4,7 @@
 const EDIT_SAFETY_HELP =
   'A write requires expectedStamp. A --dryRun returns the file stamp as expectedStamp and makes no backup.\n' +
   'An edit of an older file saves the newest GRS JSON version. A GRS that knows only an older major version cannot open the saved file.\n' +
-  'Before each edit, GRS CLI keeps the previous content beside the file as <file>.bak, and the next edit replaces the .bak.\n' +
+  'Before each edit, GRS CLI keeps the previous content beside the file with -auto-bak added to the name (for example plan-auto-bak.json), and the next edit replaces that backup.\n' +
   'GRS CLI also keeps a dated backup beside the file, for example plan-auto-bak-20261230-235100.json. GRS CLI makes a dated backup when no dated backup is newer than 15 minutes, and whenever GRS CLI converts a file in an older format.\n' +
   'After an edit, GRS CLI deletes the dated backups older than 30 days. The 10 newest dated backups and the backups of files in an older format stay.\n' +
   'GRS CLI refuses an edit and writes no file when GRS cannot open the edited schedule. GRS CLI reads only UTF-8 text.'
@@ -32,8 +32,8 @@ const REFUSAL_HELP =
 export const CLI_PUBLICATION_HELP = Object.freeze([EDIT_HELP, EXPORT_NAME_HELP, READ_ONLY_HELP, REFUSAL_HELP])
 
 export const CLI_TOOL_DESCRIPTIONS: Readonly<Record<string, string>> = Object.freeze({
-  applyCommands: `Applies a batch and saves the schedule in place after a .bak copy.\n${EDIT_HELP}`,
-  applyFixProposals: `Applies Delay Diagnosis fixes as a batch and saves the schedule in place after a .bak copy.\n${EDIT_HELP}`,
+  applyCommands: `Applies a batch and saves the schedule in place after a backup copy.\n${EDIT_HELP}`,
+  applyFixProposals: `Applies Delay Diagnosis fixes as a batch and saves the schedule in place after a backup copy.\n${EDIT_HELP}`,
   exportJson: `Writes GRS JSON to --fileName ending in .json. The answer holds savedFilePath, savedFileBytes and backupFilePath, or a refusal.\n${EXPORT_NAME_HELP}`,
   exportMspdi: `Writes Microsoft Project XML to --fileName ending in .xml. The answer holds savedFilePath, savedFileBytes and backupFilePath, or a refusal.\n${EXPORT_NAME_HELP}`,
   newestKnownGrsJsonVersion: 'Returns the newest GRS JSON version supported by the CLI as a JSON string.',
@@ -42,7 +42,7 @@ export const CLI_TOOL_DESCRIPTIONS: Readonly<Record<string, string>> = Object.fr
 
 const EXPORT_ARGUMENT_DESCRIPTIONS = Object.freeze({
   fileName: EXPORT_NAME_HELP,
-  canOverwrite: 'Allow replacement of an existing export after moving the old export to <fileName>.bak.',
+  canOverwrite: 'Allow replacement of an existing export after a backup copy of the old export with -auto-bak added to the name (for example plan-auto-bak.json).',
 })
 
 export const CLI_ARGUMENT_DESCRIPTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = Object.freeze({

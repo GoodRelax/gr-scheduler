@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import {
-  PLAN, answerOf, apply, documentIn, documentOf, fakeClock, folderOf, loadTool, makeFolder, platformMode, refusalOf,
+  PLAN, answerOf, apply, bakOf, documentIn, documentOf, fakeClock, folderOf, loadTool, makeFolder, platformMode, refusalOf,
   removeFolders, renameOf, requestOf, runCli, stampOfFile, taskIn, taskOf, textOf, type Loose, type Ran,
 } from './cr-954-grs-cli-fixtures'
 
@@ -17,6 +17,7 @@ const hooks = vi.hoisted(() => ({
   after: undefined as ((call: string, to: string) => void) | undefined,
   refusesLinks: false,
   refusedLinks: 0,
+  opened: new Map<number, { path: string; isReservation: boolean }>(),
 }))
 
 vi.mock('node:fs',
@@ -41,8 +42,22 @@ vi.mock('node:fs',
         hooks.before?.(flags === 'wx' ? 'place' : 'look', path)
         if (flags !== 'wx') hooks.before?.('open', path)
         const descriptor = fs.openSync(path, flags, mode)
+        hooks.opened.set(descriptor, { path: String(path), isReservation: flags === 'wx' })
         if (flags === 'wx') hooks.after?.('place', path)
         return descriptor
+      },
+      /** @purity non-pure */
+      fstatSync: (descriptor: number, options?: Parameters<typeof fs.fstatSync>[1]) => {
+        const opened = hooks.opened.get(descriptor)
+        if (opened !== undefined) hooks.before?.(opened.isReservation ? 'fstatReserved' : 'fstat', opened.path)
+        return fs.fstatSync(descriptor, options)
+      },
+      /** @purity non-pure */
+      closeSync: (descriptor: number) => {
+        const opened = hooks.opened.get(descriptor)
+        hooks.opened.delete(descriptor)
+        fs.closeSync(descriptor)
+        if (opened !== undefined && !opened.isReservation) hooks.after?.('close', opened.path)
       },
       /** @purity non-pure */
       lstatSync: (path: string, options?: Parameters<typeof fs.lstatSync>[1]) => {
@@ -61,7 +76,7 @@ vi.mock('node:fs',
       },
       /** @purity non-pure */
       renameSync: (from: string, to: string) => {
-        hooks.before?.('rename', to)
+        hooks.before?.('rename', to, from)
         fs.renameSync(from, to)
         hooks.after?.('rename', to)
       },
@@ -72,7 +87,7 @@ vi.mock('node:fs',
 const STOP_EXIT_CODE = 99
 const MOST_CALLS = 80
 const STOPS_TIMEOUT_MS = 240_000
-const BAK = `${PLAN}.bak`
+const BAK = bakOf(PLAN)
 const OUT = '\u66f8\u304d\u51fa\u3057.json'
 const CURRENT = textOf(documentOf())
 const EARLIER_BAK = 'the earlier backup'
@@ -139,7 +154,11 @@ beforeAll(async () => {
   preloadUrl = pathToFileURL(join(tools, 'stop.mjs')).href
 }, STOPS_TIMEOUT_MS)
 
-afterEach(() => { Object.assign(hooks, { before: undefined, after: undefined, refusesLinks: false, refusedLinks: 0 }) })
+afterEach(() => {
+  Object.assign(hooks, { before: undefined, after: undefined, refusesLinks: false, refusedLinks: 0 })
+  moved.length = 0
+  hooks.opened.clear()
+})
 
 afterAll(removeFolders)
 
@@ -180,7 +199,7 @@ describe('GRS CLI beside another writer (IMPS-2245, IMPS-2250)', () => {
   /** @purity non-pure */
   async function twoExports(at: 'before' | 'after', call: string, name: string, once: string | undefined, hasEarlier: boolean) {
     const files: Record<string, string> = { [PLAN]: CURRENT, [OTHER]: OTHER_PLAN, [OUT]: EARLIER_EXPORT }
-    if (hasEarlier) files[`${OUT}.bak`] = OLDER_BAK
+    if (hasEarlier) files[bakOf(OUT)] = OLDER_BAK
     const folder = makeFolder(files)
     let second: Ran | undefined
     let isArmed = once === undefined
@@ -207,11 +226,11 @@ describe('GRS CLI beside another writer (IMPS-2245, IMPS-2250)', () => {
 
   // Spec: IMPS-2257, IMPS-2258, IMPS-2250
   it.each([
-    { moment: 'just before the first places .bak', at: 'before' as const, call: 'place', name: `${OUT}.bak`, once: undefined },
-    { moment: 'just after the first placed .bak', at: 'after' as const, call: 'place', name: `${OUT}.bak`, once: undefined },
-    { moment: 'when the first next looks at the export after placing .bak', at: 'before' as const, call: 'look', name: OUT, once: `${OUT}.bak` },
+    { moment: 'just before the first places plain backup', at: 'before' as const, call: 'place', name: bakOf(OUT), once: undefined },
+    { moment: 'just after the first placed plain backup', at: 'after' as const, call: 'place', name: bakOf(OUT), once: undefined },
+    { moment: 'when the first next looks at the export after placing plain backup', at: 'before' as const, call: 'look', name: OUT, once: bakOf(OUT) },
   ].flatMap((row) => [{ ...row, hasEarlier: true }, { ...row, hasEarlier: false }]))(
-    'IMPS-2257 a second overwriting export $moment (earlier .bak: $hasEarlier): one wins and its .bak stays',
+    'IMPS-2257 a second overwriting export $moment (earlier backup: $hasEarlier): one wins and its plain backup stays',
     async ({ at, call, name, once, hasEarlier }) => {
       const { folder, first, second } = await twoExports(at, call, name, once, hasEarlier)
       const said = `${first.stderr}\n${second.stderr}`
@@ -221,31 +240,31 @@ describe('GRS CLI beside another writer (IMPS-2245, IMPS-2250)', () => {
       expect(answerOf(loser)['isAccepted']).toBe(false)
       expect(refusalOf(loser)['reason']).toEqual(expect.any(String))
       expect(withoutStamp(bytesIn(folder, OUT))).toEqual(await exportedFrom(winner))
-      expect(readdirSync(folder), said).toContain(`${OUT}.bak`)
-      expect(bytesIn(folder, `${OUT}.bak`)).toBe(EARLIER_EXPORT)
-      for (const entry of readdirSync(folder).filter((left) => ![PLAN, OTHER, OUT, `${OUT}.bak`].includes(left))) {
+      expect(readdirSync(folder), said).toContain(bakOf(OUT))
+      expect(bytesIn(folder, bakOf(OUT))).toBe(EARLIER_EXPORT)
+      for (const entry of readdirSync(folder).filter((left) => ![PLAN, OTHER, OUT, bakOf(OUT)].includes(left))) {
         expect(said, entry).toContain(entry)
         expect([OLDER_BAK, EARLIER_EXPORT], entry).toContain(bytesIn(folder, entry))
       }
     })
 
-  // Why: GRS CLI holds no lock between the last check and the rename, so only the .bak of a successful export is demanded here.
+  // Why: GRS CLI holds no lock between the last check and the rename, so only the plain backup of a successful export is demanded here.
   it.each([
     { moment: 'at the rename of the first', call: 'rename', name: OUT, once: undefined },
-    { moment: 'at the last look of the first at the schedule', call: 'look', name: PLAN, once: `${OUT}.bak` },
+    { moment: 'at the last look of the first at the schedule', call: 'look', name: PLAN, once: bakOf(OUT) },
   ].flatMap((row) => [{ ...row, hasEarlier: true }, { ...row, hasEarlier: false }]))(
-    'IMPS-2257 a second overwriting export $moment (earlier .bak: $hasEarlier) loses no .bak of a success',
+    'IMPS-2257 a second overwriting export $moment (earlier backup: $hasEarlier) loses no plain backup of a success',
     async ({ call, name, once, hasEarlier }) => {
       const { folder, first, second } = await twoExports('before', call, name, once, hasEarlier)
       expect([first.code, second.code], `${first.stderr}\n${second.stderr}`).toContain(0)
-      expect(readdirSync(folder)).toContain(`${OUT}.bak`)
-      expect(bytesIn(folder, `${OUT}.bak`)).toBe(EARLIER_EXPORT)
+      expect(readdirSync(folder)).toContain(bakOf(OUT))
+      expect(bytesIn(folder, bakOf(OUT))).toBe(EARLIER_EXPORT)
     })
 
   // Spec: IMPS-2256, IMPS-2250
   it.each([
-    { form: 'an overwriting export (earlier .bak: true)', earlier: { [OUT]: EARLIER_EXPORT, [`${OUT}.bak`]: OLDER_BAK }, flags: ['--canOverwrite', 'true'], during: 'place' },
-    { form: 'an overwriting export (earlier .bak: false)', earlier: { [OUT]: EARLIER_EXPORT }, flags: ['--canOverwrite', 'true'], during: 'place' },
+    { form: 'an overwriting export (earlier backup: true)', earlier: { [OUT]: EARLIER_EXPORT, [bakOf(OUT)]: OLDER_BAK }, flags: ['--canOverwrite', 'true'], during: 'place' },
+    { form: 'an overwriting export (earlier backup: false)', earlier: { [OUT]: EARLIER_EXPORT }, flags: ['--canOverwrite', 'true'], during: 'place' },
     { form: 'a new export', earlier: {}, flags: [], during: 'write' },
   ])('IMPS-2256 a schedule changed while $form is being prepared is fileChanged and nothing is exported', async ({ earlier, flags, during }) => {
     const folder = makeFolder({ [PLAN]: CURRENT, ...earlier as Record<string, string> })
@@ -253,7 +272,7 @@ describe('GRS CLI beside another writer (IMPS-2245, IMPS-2250)', () => {
     let isChanged = false
     hooks.after = (made, to) => {
       // Why: an overwrite changes at its backup step; a new export has none and changes when its bytes are written.
-      if (isChanged || made !== during || (during === 'place' && resolve(to) !== join(folder, `${OUT}.bak`))) return
+      if (isChanged || made !== during || (during === 'place' && resolve(to) !== join(folder, bakOf(OUT)))) return
       isChanged = true
       writeFileSync(join(folder, PLAN), `${CURRENT}\n`)
     }
@@ -269,7 +288,7 @@ describe('GRS CLI beside another writer (IMPS-2245, IMPS-2250)', () => {
   // Spec: IMPS-2253, IMPS-2250
   it.each([
     { moment: 'after our dated backup', isDated: true },
-    { moment: 'after our .bak', isDated: false },
+    { moment: 'after our plain backup', isDated: false },
   ])('IMPS-2253 another GRS CLI writes $moment: our fileChanged keeps our dated backup and names it', async ({ isDated }) => {
     const folder = makeFolder({ [PLAN]: CURRENT })
     const stamp = await stampOfFile(folder)
@@ -319,7 +338,7 @@ describe('GRS CLI beside another writer (IMPS-2245, IMPS-2250)', () => {
 
   // Spec: IMPS-2250
   it.each([true, false])(
-    'IMPS-2250 a rename onto the schedule that fails after our dated backup removes it (earlier .bak: %s)',
+    'IMPS-2250 a rename onto the schedule that fails after our dated backup removes it (earlier backup: %s)',
     async (hasEarlier) => {
       const folder = makeFolder(hasEarlier ? { [PLAN]: CURRENT, [BAK]: EARLIER_BAK } : { [PLAN]: CURRENT })
       const before = folderOf(folder)
@@ -339,11 +358,11 @@ describe('GRS CLI beside another writer (IMPS-2245, IMPS-2250)', () => {
     })
 
   it.each([
-    { moment: 'just before the first places .bak', at: 'before', call: 'place', name: BAK, once: undefined },
-    { moment: 'just after the first placed .bak', at: 'after', call: 'place', name: BAK, once: undefined },
-    { moment: 'when the first next looks at the schedule after placing .bak', at: 'before', call: 'look', name: PLAN, once: BAK },
+    { moment: 'just before the first places plain backup', at: 'before', call: 'place', name: BAK, once: undefined },
+    { moment: 'just after the first placed plain backup', at: 'after', call: 'place', name: BAK, once: undefined },
+    { moment: 'when the first next looks at the schedule after placing plain backup', at: 'before', call: 'look', name: PLAN, once: BAK },
   ].flatMap((row) => [{ ...row, hasEarlier: true }, { ...row, hasEarlier: false }]))(
-    'IMPS-2245 a second edit $moment (earlier .bak: $hasEarlier): one succeeds, the other is fileChanged',
+    'IMPS-2245 a second edit $moment (earlier backup: $hasEarlier): one succeeds, the other is fileChanged',
     async ({ at, call, name, once, hasEarlier }) => {
       const folder = makeFolder(hasEarlier ? { [PLAN]: CURRENT, [BAK]: EARLIER_BAK } : { [PLAN]: CURRENT })
       const stamp = await stampOfFile(folder)
@@ -372,7 +391,7 @@ describe('GRS CLI beside another writer (IMPS-2245, IMPS-2250)', () => {
           expect(bytesIn(folder, entry), entry).toBe(CURRENT)
           continue
         }
-        expect(entry.endsWith('.tmp.bak'), entry).toBe(true)
+        expect(entry.endsWith('-auto-bak.tmp'), entry).toBe(true)
         expect(hasEarlier ? [EARLIER_BAK, CURRENT] : [CURRENT], entry).toContain(bytesIn(folder, entry))
         expect(`${first.stderr}\n${second!.stderr}`, entry).toContain(entry)
       }
@@ -411,7 +430,7 @@ describe('GRS CLI stopped at any file change (IMPS-2250, IMPS-2252, IMPS-2258)',
   ]
 
   it.each(STOPS.flatMap((stop) => [{ ...stop, hasEarlier: true }, { ...stop, hasEarlier: false }]))(
-    'IMPS-2250 an edit stopped $how (earlier .bak: $hasEarlier) leaves a whole schedule and whole dated backups',
+    'IMPS-2250 an edit stopped $how (earlier backup: $hasEarlier) leaves a whole schedule and whole dated backups',
     async ({ isHalf, hasEarlier }) => {
       const done = makeFolder({ [PLAN]: CURRENT })
       expect((await apply(done, [renameOf(2, NEW_NAME)])).code).toBe(0)
@@ -459,7 +478,7 @@ describe('GRS CLI stopped at any file change (IMPS-2250, IMPS-2252, IMPS-2258)',
     const whole = withoutStamp(bytesIn(done, OUT))
 
     const stops = await stoppedEverywhere(
-      { [PLAN]: CURRENT, [OUT]: EARLIER_EXPORT, [`${OUT}.bak`]: 'older still' },
+      { [PLAN]: CURRENT, [OUT]: EARLIER_EXPORT, [bakOf(OUT)]: 'older still' },
       async () => exported,
       isHalf,
       async (folder) => {
@@ -497,7 +516,7 @@ describe('GRS CLI stopped at any file change where hard links are refused (IMPS-
   }
 
   it.each(STOPS.flatMap((stop) => [{ ...stop, hasEarlier: true }, { ...stop, hasEarlier: false }]))(
-    'IMPS-2243 an edit stopped $how (earlier .bak: $hasEarlier) leaves every name absent, empty or whole',
+    'IMPS-2243 an edit stopped $how (earlier backup: $hasEarlier) leaves every name absent, empty or whole',
     async ({ isHalf, hasEarlier }) => {
       const done = makeFolder({ [PLAN]: CURRENT })
       expect((await apply(done, [renameOf(2, NEW_NAME)])).code).toBe(0)
@@ -535,14 +554,14 @@ describe('GRS CLI stopped at any file change where hard links are refused (IMPS-
     }, STOPS_TIMEOUT_MS)
 
   it.each(STOPS.flatMap((stop) => [{ ...stop, hasEarlier: true }, { ...stop, hasEarlier: false }]))(
-    'IMPS-2258 an overwriting export stopped $how (earlier .bak: $hasEarlier) leaves a whole export and no partial .bak',
+    'IMPS-2258 an overwriting export stopped $how (earlier backup: $hasEarlier) leaves a whole export and no partial plain backup',
     async ({ isHalf, hasEarlier }) => {
       const exported = ['exportJson', PLAN, '--fileName', OUT, '--canOverwrite', 'true']
       const done = makeFolder({ [PLAN]: CURRENT })
       expect((await runCli(done, exported)).code).toBe(0)
       const whole = withoutStamp(bytesIn(done, OUT))
       const files: Record<string, string> = { [PLAN]: CURRENT, [OUT]: EARLIER_EXPORT }
-      if (hasEarlier) files[`${OUT}.bak`] = 'older still'
+      if (hasEarlier) files[bakOf(OUT)] = 'older still'
 
       const stops = await stoppedEverywhere(
         files,
@@ -552,7 +571,7 @@ describe('GRS CLI stopped at any file change where hard links are refused (IMPS-
           expect(readdirSync(folder)).toContain(OUT)
           const held = bytesIn(folder, OUT)
           if (held !== EARLIER_EXPORT) expect(withoutStamp(held)).toEqual(whole)
-          expectAbsentEmptyOrWhole(folder, `${OUT}.bak`, [EARLIER_EXPORT, 'older still'])
+          expectAbsentEmptyOrWhole(folder, bakOf(OUT), [EARLIER_EXPORT, 'older still'])
           expect(bytesIn(folder, PLAN)).toBe(CURRENT)
           const next = await runCli(folder, exported)
           expect(next.code, next.stderr).toBe(0)
@@ -622,7 +641,7 @@ describe('GRS CLI on a file system without hard links (IMPS-2243, IMPS-2252, IMP
     return ran
   }
 
-  it.each([true, false])('IMPS-2243 an edit with linkSync refused (earlier .bak: %s) keeps the same backups', async (hasEarlier) => {
+  it.each([true, false])('IMPS-2243 an edit with linkSync refused (earlier backup: %s) keeps the same backups', async (hasEarlier) => {
     const files: Record<string, string> = hasEarlier ? { [PLAN]: CURRENT, [BAK]: EARLIER_BAK } : { [PLAN]: CURRENT }
     const ran = await sameWithAndWithoutLinks(files, (folder) => apply(folder, [renameOf(2, 'Acceptance')]))
     expect(ran.code).toBe(0)
@@ -635,9 +654,9 @@ describe('GRS CLI on a file system without hard links (IMPS-2243, IMPS-2252, IMP
     expect(answerOf(ran)['isAccepted']).toBe(true)
   })
 
-  it.each([true, false])('IMPS-2257 an overwriting export with linkSync refused (earlier .bak: %s) keeps the old export in .bak', async (hasEarlier) => {
+  it.each([true, false])('IMPS-2257 an overwriting export with linkSync refused (earlier backup: %s) keeps the old export in plain backup', async (hasEarlier) => {
     const files: Record<string, string> = { [PLAN]: CURRENT, [OUT]: EARLIER_EXPORT }
-    if (hasEarlier) files[`${OUT}.bak`] = 'older still'
+    if (hasEarlier) files[bakOf(OUT)] = 'older still'
     let written = ''
     const ran = await sameWithAndWithoutLinks(files, async (folder) => {
       const answered = await runCli(folder, ['exportJson', PLAN, '--fileName', OUT, '--canOverwrite', 'true'])
@@ -646,7 +665,7 @@ describe('GRS CLI on a file system without hard links (IMPS-2243, IMPS-2252, IMP
     })
     expect(ran.code).toBe(0)
     expect(hooks.refusedLinks).toBeGreaterThan(0)
-    expect(bytesIn(written, `${OUT}.bak`)).toBe(EARLIER_EXPORT)
+    expect(bytesIn(written, bakOf(OUT))).toBe(EARLIER_EXPORT)
     expect(documentIn(written, OUT)['scheduleData'].tasks).toHaveLength(3)
   })
 
@@ -665,6 +684,8 @@ const DATED_NOW = PLAN.replace(/\.json$/, '-auto-bak-20261230-235100.json')
 const DATED_NEXT_SECOND = PLAN.replace(/\.json$/, '-auto-bak-20261230-235101.json')
 const DATED_RECENT = PLAN.replace(/\.json$/, '-auto-bak-20261230-235000.json')
 const THEIRS = 'written by another program'
+const MOVED_AWAY = 'moved-away.part'
+const moved: string[] = []
 const WHOLE_SECOND = 1_700_000_000
 
 /** @purity pure */
@@ -680,7 +701,16 @@ function replaceByAnother(folder: string, name: string, content: string, seconds
   const made = join(folder, 'theirs.part')
   writeFileSync(made, content)
   if (seconds !== undefined) utimesSync(made, seconds, seconds)
+  // Trap: Windows refuses a rename over a file that GRS CLI holds open, and allows that file to be moved to a free name.
+  const movedAway = join(folder, MOVED_AWAY)
+  renameSync(join(folder, name), movedAway)
   renameSync(made, join(folder, name))
+  moved.push(movedAway)
+}
+
+/** @purity non-pure */
+function removeMovedAway(): void {
+  for (const path of moved.splice(0)) unlinkSync(path)
 }
 
 /** @purity non-pure */
@@ -707,11 +737,11 @@ describe('GRS CLI never takes the file of another program for its own (IMPS-2243
     { call: 'an edit', target: PLAN, kept: CURRENT, reason: 'fileChanged' },
     { call: 'an overwriting export', target: OUT, kept: EARLIER_EXPORT, reason: 'saveFolderUnavailable' },
   ])(
-    'IMPS-2257 without hard links, $call keeps a .bak of another program that has the size and time of its own .bak',
+    'IMPS-2257 without hard links, $call keeps a plain backup of another program that has the size and time of its own plain backup',
     async ({ target, kept, reason }) => {
       const folder = makeFolder(target === OUT ? { [PLAN]: CURRENT, [OUT]: EARLIER_EXPORT } : { [PLAN]: CURRENT })
       const stamp = await stampOfFile(folder)
-      const bak = `${target}.bak`
+      const bak = bakOf(target)
       const theirs = 'x'.repeat(Buffer.byteLength(kept))
       hooks.refusesLinks = true
       hooks.before = (made, to, from) => {
@@ -720,6 +750,7 @@ describe('GRS CLI never takes the file of another program for its own (IMPS-2243
       const came = once(folder, 'rename', bak, () => replaceByAnother(folder, bak, theirs, WHOLE_SECOND))
       const ran = await runCli(folder, target === OUT ? OVERWRITE : editOf(stamp))
       expect(came(), 'the chosen moment came').toBe(true)
+      removeMovedAway()
       expect(ran.code, ran.stderr).toBe(1)
       expect(refusalOf(ran)['reason']).toBe(reason)
       expect(readdirSync(folder), ran.stderr).toContain(bak)
@@ -745,7 +776,7 @@ describe('GRS CLI never takes the file of another program for its own (IMPS-2243
 
   // Spec: IMPS-2243, IMPS-2250
   it.each([true, false])(
-    'IMPS-2243 without hard links, a reserved .bak that another program writes into is fileChanged (earlier .bak: %s)',
+    'IMPS-2243 without hard links, a reserved plain backup that another program writes into is fileChanged (earlier backup: %s)',
     async (hasEarlier) => {
       const folder = makeFolder(hasEarlier ? { [PLAN]: CURRENT, [BAK]: EARLIER_BAK } : { [PLAN]: CURRENT })
       const stamp = await stampOfFile(folder)
@@ -781,7 +812,7 @@ describe('GRS CLI never takes the file of another program for its own (IMPS-2243
 
   // Spec: IMPS-2243, IMPS-2245, IMPS-2250
   it.each(LOSSES)(
-    'IMPS-2243 an edit whose new .bak another program $how is fileChanged and keeps the schedule (earlier .bak: $hasEarlier)',
+    'IMPS-2243 an edit whose new plain backup another program $how is fileChanged and keeps the schedule (earlier backup: $hasEarlier)',
     async ({ isReplaced, hasEarlier }) => {
       const folder = makeFolder(hasEarlier ? { [PLAN]: CURRENT, [BAK]: EARLIER_BAK } : { [PLAN]: CURRENT })
       const stamp = await stampOfFile(folder)
@@ -791,6 +822,7 @@ describe('GRS CLI never takes the file of another program for its own (IMPS-2243
       })
       const ran = await runCli(folder, editOf(stamp))
       expect(came(), 'the chosen moment came').toBe(true)
+      removeMovedAway()
       expect(ran.code, ran.stderr).toBe(1)
       expect(refusalOf(ran)['reason']).toBe('fileChanged')
       expect(bytesIn(folder, PLAN)).toBe(CURRENT)
@@ -809,9 +841,9 @@ describe('GRS CLI never takes the file of another program for its own (IMPS-2243
 
   // Spec: IMPS-2257, IMPS-2258, IMPS-2250
   it.each(LOSSES)(
-    'IMPS-2257 an overwriting export whose new .bak another program $how keeps the export (earlier .bak: $hasEarlier)',
+    'IMPS-2257 an overwriting export whose new plain backup another program $how keeps the export (earlier backup: $hasEarlier)',
     async ({ isReplaced, hasEarlier }) => {
-      const bak = `${OUT}.bak`
+      const bak = bakOf(OUT)
       const folder = makeFolder(hasEarlier
         ? { [PLAN]: CURRENT, [OUT]: EARLIER_EXPORT, [bak]: EARLIER_BAK }
         : { [PLAN]: CURRENT, [OUT]: EARLIER_EXPORT })
@@ -821,6 +853,7 @@ describe('GRS CLI never takes the file of another program for its own (IMPS-2243
       })
       const ran = await runCli(folder, OVERWRITE)
       expect(came(), 'the chosen moment came').toBe(true)
+      removeMovedAway()
       expect(ran.code, ran.stderr).toBe(1)
       expect(refusalOf(ran)).toMatchObject({ refusedBy: 'relay', reason: 'saveFolderUnavailable' })
       expect(refusalOf(ran)['message']).toContain(`another program changed ${bak}`)
@@ -841,7 +874,7 @@ describe('GRS CLI never takes the file of another program for its own (IMPS-2243
 describe('GRS CLI checks the dated backups and the writers again before it answers (IMPS-2245, IMPS-2253)', () => {
   // Spec: IMPS-2253
   it.each([true, false])(
-    'IMPS-2253 an edit whose counted dated backup is gone before the replacement makes its own (earlier .bak: %s)',
+    'IMPS-2253 an edit whose counted dated backup is gone before the replacement makes its own (earlier backup: %s)',
     async (hasEarlier) => {
       const files: Record<string, string> = { [PLAN]: CURRENT, [DATED_RECENT]: 'the dated backup of another GRS CLI' }
       if (hasEarlier) files[BAK] = EARLIER_BAK
@@ -860,7 +893,7 @@ describe('GRS CLI checks the dated backups and the writers again before it answe
 
   // Spec: IMPS-2245, IMPS-2250
   it.each([true, false])(
-    'SCN-492 a failed rename after another program wrote the schedule is fileChanged and keeps the dated backup (earlier .bak: %s)',
+    'SCN-492 a failed rename after another program wrote the schedule is fileChanged and keeps the dated backup (earlier backup: %s)',
     async (hasEarlier) => {
       const folder = makeFolder(hasEarlier ? { [PLAN]: CURRENT, [BAK]: EARLIER_BAK } : { [PLAN]: CURRENT })
       const stamp = await stampOfFile(folder)
@@ -922,4 +955,194 @@ describe('GRS CLI names the file that the OS refuses during an export (IMPS-2269
     const message = String(refusalOf(ran)['message'])
     expect(message.startsWith(`${OUT}: in use by another program`), message).toBe(true)
   })
+})
+
+// Spec: IMPS-2243, IMPS-2250, IMPS-2258
+describe('GRS CLI after the rename that places a file where hard links are refused (IMPS-2250, IMPS-2258)', () => {
+  /** @purity non-pure */
+  function failOnSourceAfterRename(target: string, failing: 'fstat' | 'close'): () => boolean {
+    let source: string | undefined
+    let hasFailed = false
+    /** @purity non-pure */
+    const fail = (made: string, path: string): void => {
+      if (hasFailed || made !== failing || source === undefined || resolve(path) !== source) return
+      hasFailed = true
+      throw Object.assign(new Error(`EIO: ${failing} refused by the test`), { code: 'EIO' })
+    }
+    hooks.before = (made, to, from) => {
+      if (made === 'rename' && resolve(to) === target) source = resolve(from!)
+      fail(made, to)
+    }
+    hooks.after = fail
+    return () => hasFailed
+  }
+
+  it.each(['fstat', 'close'] as const)(
+    'IMPS-2258 a new export whose %s of the source fails after the rename answers success with a whole file',
+    async (failing) => {
+      const done = makeFolder({ [PLAN]: CURRENT })
+      expect((await runCli(done, ['exportJson', PLAN, '--fileName', OUT])).code).toBe(0)
+      const folder = makeFolder({ [PLAN]: CURRENT })
+      hooks.refusesLinks = true
+      const failed = failOnSourceAfterRename(join(folder, OUT), failing)
+      const ran = await runCli(folder, ['exportJson', PLAN, '--fileName', OUT])
+      expect(failed(), 'the chosen failure came').toBe(true)
+      expect(ran.code, ran.stderr).toBe(0)
+      expect(answerOf(ran)['isAccepted']).toBe(true)
+      expect(readdirSync(folder).sort()).toEqual([PLAN, OUT].sort())
+      expect(withoutStamp(bytesIn(folder, OUT))).toEqual(withoutStamp(bytesIn(done, OUT)))
+    })
+
+  it.each([
+    { failing: 'fstat' as const, placed: 'plain backup', name: BAK },
+    { failing: 'close' as const, placed: 'plain backup', name: BAK },
+    { failing: 'fstat' as const, placed: 'dated backup', name: DATED_NOW },
+    { failing: 'close' as const, placed: 'dated backup', name: DATED_NOW },
+  ])('IMPS-2250 an edit whose $failing of the source fails after the rename of the $placed succeeds',
+    async ({ failing, name }) => {
+      const folder = makeFolder({ [PLAN]: CURRENT, [BAK]: EARLIER_BAK })
+      const stamp = await stampOfFile(folder)
+      hooks.refusesLinks = true
+      const failed = failOnSourceAfterRename(join(folder, name), failing)
+      const ran = await runCli(folder, editOf(stamp))
+      expect(failed(), 'the chosen failure came').toBe(true)
+      expect(ran.code, `${ran.stdout}\n${ran.stderr}`).toBe(0)
+      expect(readdirSync(folder).sort()).toEqual([PLAN, BAK, DATED_NOW].sort())
+      expect(bytesIn(folder, BAK)).toBe(CURRENT)
+      expect(bytesIn(folder, DATED_NOW)).toBe(CURRENT)
+      expect(taskIn(folder, 2)['name']).toBe('by this call')
+    })
+})
+
+describe('GRS CLI where the reserved empty name meets a failure or a change (IMPS-2250, IMPS-2256)', () => {
+  // Spec: IMPS-2256
+  it('IMPS-2256 without hard links, a schedule changed after the export name is reserved is fileChanged', async () => {
+    const folder = makeFolder({ [PLAN]: CURRENT })
+    hooks.refusesLinks = true
+    const came = once(folder, 'place', OUT, () => writeFileSync(join(folder, PLAN), `${CURRENT}\n`))
+    const ran = await runCli(folder, ['exportJson', PLAN, '--fileName', OUT])
+    expect(came(), 'the chosen moment came').toBe(true)
+    expect(ran.code, ran.stderr).toBe(1)
+    expect(refusalOf(ran)).toMatchObject({ refusedBy: 'relay', reason: 'fileChanged' })
+    expect(readdirSync(folder)).toEqual([PLAN])
+    expect(bytesIn(folder, PLAN)).toBe(`${CURRENT}\n`)
+  })
+
+  // Spec: IMPS-2250, IMPS-2252
+  it.each([
+    { call: 'an edit', placed: 'plain backup', name: BAK, hasEarlier: false },
+    { call: 'an edit', placed: 'plain backup', name: BAK, hasEarlier: true },
+    { call: 'an edit', placed: 'dated backup', name: DATED_NOW, hasEarlier: false },
+    { call: 'a new export', placed: 'export', name: OUT, hasEarlier: false },
+  ].flatMap((row) => [{ ...row, content: '' }, { ...row, content: THEIRS }]))(
+    'IMPS-2250 $call whose fstat of the reserved $placed fails refuses and keeps that file (earlier: $hasEarlier, content: "$content")',
+    async ({ call, name, hasEarlier, content }) => {
+      const folder = makeFolder(hasEarlier ? { [PLAN]: CURRENT, [BAK]: EARLIER_BAK } : { [PLAN]: CURRENT })
+      const stamp = await stampOfFile(folder)
+      hooks.refusesLinks = true
+      let hasFailed = false
+      hooks.before = (made, to) => {
+        if (hasFailed || made !== 'fstatReserved' || resolve(to) !== join(folder, name)) return
+        hasFailed = true
+        if (content !== '') writeFileSync(join(folder, name), content)
+        throw Object.assign(new Error('EIO: fstat refused by the test'), { code: 'EIO' })
+      }
+      const ran = await runCli(folder, call === 'a new export' ? ['exportJson', PLAN, '--fileName', OUT] : editOf(stamp))
+      expect(hasFailed, 'the chosen failure came').toBe(true)
+      expect(ran.code, ran.stderr).toBe(1)
+      expect(refusalOf(ran)).toMatchObject({ refusedBy: 'relay', reason: 'saveFolderUnavailable' })
+      expect(refusalOf(ran)['message']).toContain(name)
+      expect(bytesIn(folder, PLAN)).toBe(CURRENT)
+      expect(readdirSync(folder)).toContain(name)
+      expect(bytesIn(folder, name)).toBe(content)
+      if (hasEarlier) expectKeptElsewhere(folder, ran, EARLIER_BAK)
+    })
+})
+
+describe('GRS CLI judges again at the replacement (IMPS-2243, IMPS-2245, IMPS-2253)', () => {
+  // Spec: IMPS-2245, IMPS-2250
+  it.each([
+    { writer: 'another writer', reason: 'fileChanged', hasEarlier: true },
+    { writer: 'another writer', reason: 'fileChanged', hasEarlier: false },
+    { writer: 'no other writer', reason: 'saveFolderUnavailable', hasEarlier: true },
+    { writer: 'no other writer', reason: 'saveFolderUnavailable', hasEarlier: false },
+  ])('IMPS-2245 with a recent dated backup, EIO on the rename and $writer is $reason (earlier: $hasEarlier)',
+    async ({ writer, reason, hasEarlier }) => {
+      const files: Record<string, string> = { [PLAN]: CURRENT, [DATED_RECENT]: 'a recent dated backup' }
+      if (hasEarlier) files[BAK] = EARLIER_BAK
+      const folder = makeFolder(files)
+      const before = folderOf(folder)
+      const stamp = await stampOfFile(folder)
+      const theirs = writer === 'another writer' ? `${CURRENT}\n` : CURRENT
+      let hasFailed = false
+      hooks.before = (made, to) => {
+        if (hasFailed || made !== 'rename' || resolve(to) !== join(folder, PLAN)) return
+        hasFailed = true
+        if (theirs !== CURRENT) writeFileSync(join(folder, PLAN), theirs)
+        throw Object.assign(new Error('EIO: refused by the test'), { code: 'EIO' })
+      }
+      const ran = await runCli(folder, editOf(stamp))
+      expect(hasFailed, 'the chosen failure came').toBe(true)
+      expect(ran.code, ran.stderr).toBe(1)
+      expect(refusalOf(ran)['reason']).toBe(reason)
+      expect(bytesIn(folder, PLAN)).toBe(theirs)
+      expect(folderOf(folder)).toEqual({ ...before, [PLAN]: folderOf(folder)[PLAN] })
+    })
+
+  // Spec: IMPS-2253
+  it.each([
+    { age: '14 minutes 59 seconds', moved: 13 * 60_000 + 59_000, made: [] as string[] },
+    { age: '15 minutes', moved: 14 * 60_000, made: [PLAN.replace(/\.json$/, '-auto-bak-20261231-000500.json')] },
+  ])('IMPS-2253 a dated backup that is $age old at the replacement decides whether the edit makes its own',
+    async ({ moved: milliseconds, made }) => {
+      const folder = makeFolder({ [PLAN]: CURRENT, [DATED_RECENT]: 'recent at the start' })
+      const stamp = await stampOfFile(folder)
+      const clock = fakeClock()
+      const came = once(folder, 'place', BAK, () => clock.wait(milliseconds))
+      const ran = await runCli(folder, editOf(stamp), { clock })
+      expect(came(), 'the chosen moment came').toBe(true)
+      expect(ran.code, `${ran.stdout}\n${ran.stderr}`).toBe(0)
+      expect(readdirSync(folder).sort()).toEqual([PLAN, BAK, DATED_RECENT, ...made].sort())
+      for (const name of made) expect(bytesIn(folder, name)).toBe(CURRENT)
+    })
+
+  // Spec: IMPS-2243, IMPS-2245, IMPS-2250
+  it.each([true, false])(
+    'IMPS-2243 the plain backup removed during the last read of the schedule is fileChanged (earlier: %s)',
+    async (hasEarlier) => {
+      const files: Record<string, string> = hasEarlier ? { [PLAN]: CURRENT, [BAK]: EARLIER_BAK } : { [PLAN]: CURRENT }
+      let reads = 0
+
+      /** @purity non-pure */
+      async function editWithReads(atRead: number, act: (folder: string) => void) {
+        const folder = makeFolder(files)
+        const stamp = await stampOfFile(folder)
+        let isRenamed = false
+        reads = 0
+        hooks.before = (made, to) => {
+          if (made === 'rename' && resolve(to) === join(folder, PLAN)) isRenamed = true
+          if (isRenamed || made !== 'open' || resolve(to) !== join(folder, PLAN)) return
+          reads += 1
+          if (reads === atRead) act(folder)
+        }
+        const ran = await runCli(folder, editOf(stamp))
+        hooks.before = undefined
+        return { folder, ran }
+      }
+
+      expect((await editWithReads(0, () => {})).ran.code).toBe(0)
+      const last = reads
+      expect(last).toBeGreaterThan(0)
+      let hasRemoved = false
+      const { folder, ran } = await editWithReads(last, (at) => {
+        unlinkSync(join(at, BAK))
+        hasRemoved = true
+      })
+      expect(hasRemoved, 'the plain backup was placed and then removed').toBe(true)
+      expect(ran.code, `${ran.stdout}\n${ran.stderr}`).toBe(1)
+      expect(refusalOf(ran)['reason']).toBe('fileChanged')
+      expect(bytesIn(folder, PLAN)).toBe(CURRENT)
+      expect(readdirSync(folder).sort()).toEqual([PLAN, DATED_NOW, ...(hasEarlier ? [BAK] : [])].sort())
+      if (hasEarlier) expect(bytesIn(folder, BAK)).toBe(EARLIER_BAK)
+    })
 })

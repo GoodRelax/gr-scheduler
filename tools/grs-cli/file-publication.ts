@@ -3,8 +3,8 @@
 import { renameSync } from 'node:fs'
 import { isAbsolute, parse, relative } from 'node:path'
 
-import { BACKUP_SUFFIX, type FileIdentity, type PublishedFileOutcome } from './cli-io'
-import { isOwnedFile, placeWithoutReplacing, removeFile, removeOwnedFile } from './file-entries'
+import { backupPathOf, type FileIdentity, type PublishedFileOutcome } from './cli-io'
+import { checkFileOwned, placeWithoutReplacing, removeFile, removeOwnedFile } from './file-entries'
 import { fileErrorMessageOf, hasErrorCode } from './file-messages'
 
 export interface PublicationFiles {
@@ -16,13 +16,14 @@ export interface PublicationFiles {
 
 interface PublicationActions {
   readonly backupSourcePath: string
-  publishDestination(): void
+  // Why: the caller runs the check of the new backup last, so the rename follows the check at once.
+  publishDestination(checkNewBackup: () => void): void
 }
 
 export class BackupConflictError extends Error {
   /** @purity pure */
   constructor(givenName: string, options?: ErrorOptions) {
-    super(`another program changed ${givenName}${BACKUP_SUFFIX}`, options)
+    super(`another program changed ${backupPathOf(givenName)}`, options)
   }
 }
 
@@ -137,8 +138,8 @@ function incompletePublicationErrorOf(
   lastError: unknown,
 ): Error {
   const backupPaths = {
-    ordinary: `${files.path}${BACKUP_SUFFIX}`,
-    previous: `${files.stagedPath}${BACKUP_SUFFIX}`,
+    ordinary: backupPathOf(files.path),
+    previous: backupPathOf(files.stagedPath),
   }
   const primaryMessage = fileErrorMessageOf(firstError, files.givenName, [files.path, files.stagedPath, ...Object.values(backupPaths)])
   const retainedBackupNames = retainedBackups.map(
@@ -174,10 +175,9 @@ function publicationEffectsOf(
     },
     // Spec: IMPS-2243, IMPS-2257
     /** @purity non-pure */
-    publishDestination() {
-      if (newBackupIdentity !== undefined && !isOwnedFile(backupPath, newBackupIdentity)) throw new BackupConflictError(givenName)
-      actions.publishDestination()
-    },
+    publishDestination: () => actions.publishDestination(/** @purity semi-pure-mutable */ () => {
+      if (newBackupIdentity !== undefined && !checkFileOwned(backupPath, newBackupIdentity)) throw new BackupConflictError(givenName)
+    }),
     /** @purity non-pure */
     removeNewBackup() {
       if (newBackupIdentity !== undefined) removeOwnedFile(backupPath, newBackupIdentity)
@@ -200,8 +200,8 @@ export function publishStagedFile(
   initialState: InitialPublicationState,
   actions: PublicationActions,
 ): PublishedFileOutcome {
-  const backupPath = `${files.path}${BACKUP_SUFFIX}`
-  const keptPath = `${files.stagedPath}${BACKUP_SUFFIX}`
+  const backupPath = backupPathOf(files.path)
+  const keptPath = backupPathOf(files.stagedPath)
   const effects = publicationEffectsOf(files.givenName, backupPath, keptPath, actions)
   let currentExportPublicationState: ExportPublicationState = initialState
   let firstFailure: { readonly error: unknown } | undefined

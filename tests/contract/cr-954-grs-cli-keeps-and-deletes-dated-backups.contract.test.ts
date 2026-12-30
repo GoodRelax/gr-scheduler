@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import {
   CURRENT_VERSION, PLAN, answerOf, apply, documentOf, fakeClock, folderOf, linkFile, linkSchedule, makeFolder, removeFolders,
-  renameOf, requestOf, runCli, taskIn, taskOf, textOf, type Loose, type Ran,
+  renameOf, requestOf, runCli, taskIn, taskOf, textOf, type Loose, type Ran, bakOf,
 } from './cr-954-grs-cli-fixtures'
 
 const deletion = vi.hoisted(() => ({ refusedPath: '', silentPath: '', unreadablePath: '', isArmed: false, attempts: 0 }))
@@ -309,10 +309,10 @@ describe('GRS CLI keeps a dated backup when none is younger than 15 minutes (FR-
     const folder = makeFolder({ [PLAN]: CURRENT, ...(earlier ? { [MADE]: 'the earlier backup' } : {}) })
     const before = entriesOf(folder)
     await edit(folder, PLAN, clockAt(...at))
-    const added = entriesOf(folder).filter((name) => !before.includes(name) && name !== `${PLAN}.bak`)
+    const added = entriesOf(folder).filter((name) => !before.includes(name) && name !== bakOf(PLAN))
     expect(added).toEqual(made === undefined ? [] : [dated(`20261230-${made}`)])
     for (const name of added) expect(readFileSync(join(folder, name), 'utf8')).toBe(CURRENT)
-    expect(readFileSync(join(folder, `${PLAN}.bak`), 'utf8')).toBe(CURRENT)
+    expect(readFileSync(join(folder, bakOf(PLAN)), 'utf8')).toBe(CURRENT)
     if (earlier) expect(readFileSync(join(folder, MADE), 'utf8')).toBe('the earlier backup')
   })
 
@@ -445,4 +445,28 @@ describe('GRS CLI cleans old dated backups (FR-397)', () => {
       const listed = entriesOf(folder)
       expectOnlyDeleted(await edit(folder), folder, listed, [CONTROL])
     })
+})
+
+// Spec: IMPS-2253, IMPS-2254
+describe('GRS CLI never takes the plain backup for a dated backup (IMPS-2253, IMPS-2254)', () => {
+  it('IMPS-2253 a plain backup written a moment ago is not counted, so the edit keeps a dated backup', async () => {
+    const folder = makeFolder({ [PLAN]: CURRENT, [bakOf(PLAN)]: CURRENT })
+    utimesSync(join(folder, bakOf(PLAN)), new Date(2026, 11, 30, 9, 59, 0), new Date(2026, 11, 30, 9, 59, 0))
+    await edit(folder)
+    expect(readFileSync(join(folder, MADE), 'utf8')).toBe(CURRENT)
+  })
+
+  it('IMPS-2254 old plain backups stay while the cleanup deletes old dated backups', async () => {
+    const others = [bakOf('out.json'), bakOf('other.json')]
+    const folder = crowded(filesOf([CANDIDATE, ...others]))
+    const old = new Date(2026, 9, 1)
+    for (const name of others) utimesSync(join(folder, name), old, old)
+    const before = entriesOf(folder)
+    const ran = await edit(folder)
+    expectOnlyDeleted(ran, folder, before, [CONTROL, CANDIDATE])
+    for (const name of [...others, bakOf(PLAN)]) {
+      expect(readFileSync(join(folder, name), 'utf8'), name).toBe(CURRENT)
+      expect(ran.stderr).not.toContain(name)
+    }
+  })
 })

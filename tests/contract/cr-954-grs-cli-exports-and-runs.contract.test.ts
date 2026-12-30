@@ -10,7 +10,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 import { readRepoFile } from '../spec-files'
 import {
   CURRENT_VERSION, DESIGN, JOINT_TEST, PLAN, answerOf, documentOf, folderOf, linkFile, linkFolder, loadTool, makeFolder,
-  refusalOf, removeFolders, renameOf, requestOf, runCli, taskOf, textOf, type Loose,
+  refusalOf, removeFolders, renameOf, requestOf, runCli, taskOf, textOf, type Loose, bakOf,
 } from './cr-954-grs-cli-fixtures'
 
 const refusedDestination = vi.hoisted(() => ({ path: '', times: 0 }))
@@ -187,7 +187,7 @@ describe('GRS CLI exports into the folder where GRS CLI was launched (FR-398)', 
     expect(second.code).toBe(1)
     expect(refusalOf(second)).toMatchObject({ reason: 'fileExists', existingFilePath: path })
     expect(refusalOf(second)['message']).toBe(
-      `${path} already exists. Ask the person whether to replace the file, then call again with canOverwrite true; the old file is kept as .bak.`,
+      `${path} already exists. Ask the person whether to replace the file, then call again with canOverwrite true; the old file is kept in the same folder with -auto-bak added to the name (for example plan-auto-bak.json).`,
     )
   })
 
@@ -203,20 +203,20 @@ describe('GRS CLI exports into the folder where GRS CLI was launched (FR-398)', 
   })
 
   // Spec: IMPS-2257
-  it('SCN-441 an allowed overwrite keeps the previous file in one .bak generation', async () => {
-    const folder = launched({ [XML]: 'the earlier export', [`${XML}.bak`]: 'older still' })
+  it('SCN-441 an allowed overwrite keeps the previous file in one plain backup generation', async () => {
+    const folder = launched({ [XML]: 'the earlier export', [bakOf(XML)]: 'older still' })
     const ran = await runCli(folder, exportOf('exportMspdi', XML, '--canOverwrite', 'true'))
     expect(ran.code).toBe(0)
     const written = readFileSync(join(folder, XML), 'utf8')
     expect(written).toContain('<Project')
     expect(written).toContain(JOINT_TEST)
-    expect(readFileSync(join(folder, `${XML}.bak`), 'utf8')).toBe('the earlier export')
-    expect(answerOf(ran)['backupFilePath']).toBe(join(folder, `${XML}.bak`))
-    expect(Object.keys(folderOf(folder))).toEqual([PLAN, XML, `${XML}.bak`].sort())
+    expect(readFileSync(join(folder, bakOf(XML)), 'utf8')).toBe('the earlier export')
+    expect(answerOf(ran)['backupFilePath']).toBe(join(folder, bakOf(XML)))
+    expect(Object.keys(folderOf(folder))).toEqual([PLAN, XML, bakOf(XML)].sort())
   })
 
-  it.each([true, false])('IMPS-2258 an export replacement refused once (earlier .bak: %s) restores the folder', async (backup) => {
-    const earlier: Record<string, string> = backup ? { [XML]: 'previous', [`${XML}.bak`]: 'older' } : { [XML]: 'previous' }
+  it.each([true, false])('IMPS-2258 an export replacement refused once (earlier backup: %s) restores the folder', async (backup) => {
+    const earlier: Record<string, string> = backup ? { [XML]: 'previous', [bakOf(XML)]: 'older' } : { [XML]: 'previous' }
     const folder = launched(earlier)
     const before = folderOf(folder)
     Object.assign(refusedDestination, { path: join(folder, XML), times: 1 })
@@ -234,7 +234,7 @@ describe('GRS CLI exports into the folder where GRS CLI was launched (FR-398)', 
     expect(holders.some((name) => ran.stderr.includes(name))).toBe(true)
   })
 
-  it.each([COPY, `${COPY}.bak`])('SCN-450 %s as a hard link of the schedule refuses the export', async (name) => {
+  it.each([COPY, bakOf(COPY)])('SCN-450 %s as a hard link of the schedule refuses the export', async (name) => {
     const folder = launched(name === COPY ? {} : { [COPY]: 'previous' })
     linkSync(join(folder, PLAN), join(folder, name))
     const before = folderOf(folder)
@@ -358,7 +358,7 @@ describe('GRS CLI runs a tool without the page (FR-399)', () => {
     const ran = await runCli(folder, ['--help'])
     expect(ran.code).toBe(0)
     for (const name of heldNames) expect(ran.stdout).toContain(name)
-    for (const rule of [/expectedStamp/, /\.bak/, /version/i, /exit codes?/i]) expect(ran.stdout).toMatch(rule)
+    for (const rule of [/expectedStamp/, /-auto-bak added to the name/, /version/i, /exit codes?/i]) expect(ran.stdout).toMatch(rule)
     const own = await runCli(folder, ['readTasks', '--help'])
     for (const name of ['taskUids', 'progressStatuses', 'columnKeys', 'offset', 'limit']) expect(own.stdout).toContain(`--${name}`)
     expect(folderOf(folder)).toEqual({})
