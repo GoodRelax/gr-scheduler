@@ -14625,8 +14625,8 @@
     "ja": "MSPDI 制限事項ダイアログ"
    },
    "definition": {
-    "en": "The MSPDI Limitations Dialog: shows the fixed limitations of MSPDI import or export before GRS reads or writes an MSPDI file. It has OK and Cancel.",
-    "ja": "MSPDI 制限事項ダイアログ: GRS が MSPDI ファイルを読む前か書く前に、インポートかエクスポートの決まった制限事項を示す。OK とキャンセルを持つ。"
+    "en": "The MSPDI Limitations Dialog: shows the fixed limitations of MSPDI import after GRS has read and checked an MSPDI file and before GRS asks how to import it, or of MSPDI export before GRS writes an MSPDI file. The MSPDI Limitations Dialog has the buttons OK and Cancel.",
+    "ja": "MSPDI 制限事項ダイアログ: GRS が MSPDI ファイルを読んで検証した後、取り込み方法を尋ねる前にインポートの決まった制限事項を示し、MSPDI ファイルを書く前にエクスポートの決まった制限事項を示す。OK とキャンセルを持つ。"
    },
    "xGroup": "screenAreas",
    "xParent": "dialog",
@@ -38665,9 +38665,6 @@
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
-    "commandSchema",
-    "agentApi",
-    "mcpText",
     "spec",
     "src"
    ],
@@ -38708,9 +38705,6 @@
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
-    "commandSchema",
-    "agentApi",
-    "mcpText",
     "spec",
     "src"
    ]
@@ -38882,9 +38876,6 @@
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
-    "commandSchema",
-    "agentApi",
-    "mcpText",
     "spec",
     "src"
    ]
@@ -38907,9 +38898,6 @@
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
-    "commandSchema",
-    "agentApi",
-    "mcpText",
     "spec",
     "src"
    ]

@@ -5790,7 +5790,7 @@
    "name": "actualDuration",
    "exchange": "Task/ActualDuration",
    "source": {
-    "ja": "GRS は `IMPS-412` の実績の長さを表 T-764 の `EX-32` に従って書く。"
+    "ja": "GRS は表 T-764 の `EX-32` に従い、`actualStart` から実績の終わりまでの稼働時間を、非稼働日の端の日を数えずに書く —— `IMPS-412` の実績の長さとは違う（`LM-22`）。"
    }
   },
   {

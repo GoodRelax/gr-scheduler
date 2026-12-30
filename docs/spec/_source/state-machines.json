@@ -802,7 +802,9 @@
        "OP-3",
        "U-56",
        "U-61",
-       "U-62"
+       "U-62",
+       "U-72",
+       "OP-24"
       ],
       "note": {
        "ja": "ファイルの領域が面を立てる"
@@ -827,10 +829,12 @@
        "IC-97",
        "IC-170",
        "OP-3",
-       "FR-022"
+       "FR-022",
+       "OP-24",
+       "NT-8"
       ],
       "note": {
-       "ja": "`U-56` ・ `U-61` の答えの入口。呼び手は同じ入力から領域 `fileFlow` の答えの出来事も作る"
+       "ja": "`U-56` ・ `U-61` の答えと、`U-72` の OK（`NT-8`）の入口。呼び手は同じ入力から領域 `fileFlow` の答えの出来事（`U-72` では `limitationsAccepted`）も作る。`U-72` のキャンセルは `U-56` の取りやめ（`OP-16`）と同じく `IC-52` の入口であり、`×`・`Esc` と同じ `surfaceCloseAsked` になる"
       }
      },
      "carries": [
@@ -5317,7 +5321,8 @@
         "U-60",
         "U-61",
         "U-62",
-        "U-69"
+        "U-69",
+        "U-72"
        ]
       }
      ],
@@ -10453,7 +10458,13 @@
      "xEffectArgument": "RS-27",
      "xEvidence": [
       "OP-8"
-     ]
+     ],
+     "xBuiltCarries": [
+      "writeForm"
+     ],
+     "xNote": {
+      "ja": "了承を待つあいだの別の書き出しは断る。選んだ形式（`writeForm`）は、新しい要求の形式で上書きせずに保つ"
+     }
     }
    ],
    "unhandled": [
@@ -11403,6 +11414,10 @@
       },
       {
        "in": "unsavedEditsStateMachine.editsUnsaved"
+      },
+      {
+       "name": "isMspdiDocument",
+       "not": true
       }
      ],
      "xEvidence": [
@@ -11424,6 +11439,10 @@
       },
       {
        "in": "unsavedEditsStateMachine.editsUnsaved"
+      },
+      {
+       "name": "isMspdiDocument",
+       "not": true
       }
      ],
      "xBuiltCarries": [
@@ -11485,6 +11504,56 @@
       "OP-4",
       "QN-5",
       "FR-382"
+     ]
+    },
+    {
+     "source": "notAsked",
+     "target": "questionAsked",
+     "trigger": "limitationsAccepted",
+     "guard": [
+      {
+       "name": "isReplaceWithoutChooser"
+      },
+      {
+       "in": "fileOperationStateMachine.awaitingImportLimitationsAcceptance"
+      },
+      {
+       "in": "unsavedEditsStateMachine.editsUnsaved"
+      }
+     ],
+     "xEvidence": [
+      "OP-24",
+      "OP-13",
+      "OP-19",
+      "QN-5"
+     ],
+     "xNote": {
+      "ja": "MSPDI を読み直すか落としたときは、制限事項の画面（`U-72`）の OK の後に `QN-5` を問う —— `fileOperationStateMachine` の `awaitingImportLimitationsAcceptance` から `awaitingDiscardAnswer` へ移る行と対になる。`U-72` と `QN-5` を同時に立てない"
+     }
+    },
+    {
+     "source": "questionAsked",
+     "target": "questionAsked",
+     "trigger": "limitationsAccepted",
+     "guard": [
+      {
+       "name": "isReplaceWithoutChooser"
+      },
+      {
+       "in": "fileOperationStateMachine.awaitingImportLimitationsAcceptance"
+      },
+      {
+       "in": "unsavedEditsStateMachine.editsUnsaved"
+      }
+     ],
+     "xBuiltCarries": [
+      "owedAction"
+     ],
+     "xEvidence": [
+      "OP-24",
+      "OP-13",
+      "OP-19",
+      "QN-5"
      ]
     },
     {

@@ -19,7 +19,7 @@
 
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
-| 1 | `mspdiLimitationsDialog` | MSPDI Limitations Dialog | MSPDI 制限事項ダイアログ |  | 画面の大きな区分 | The MSPDI Limitations Dialog: shows the fixed limitations of MSPDI import or export before GRS reads or writes an MSPDI file. It has OK and Cancel. |
+| 1 | `mspdiLimitationsDialog` | MSPDI Limitations Dialog | MSPDI 制限事項ダイアログ |  | 画面の大きな区分 | The MSPDI Limitations Dialog: shows the fixed limitations of MSPDI import after GRS has read and checked an MSPDI file and before GRS asks how to import it, or of MSPDI export before GRS writes an MSPDI file. The MSPDI Limitations Dialog has the buttons OK and Cancel. |
 
 ## MCP の説明だけに出る語（0 語）
 

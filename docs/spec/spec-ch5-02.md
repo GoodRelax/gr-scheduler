@@ -740,9 +740,9 @@ GRS cannot recover an endpoint on a nonworking day from duration alone.
 **Decision** —— GRS は `Task.actualStart` から、完了前は `Task.actualStop` まで、完了後は `Task.actualFinish` までを一つの区間として記録する。  
 GRS は中断中も区間内の稼働時間を実績に数える。  
 GRS は中断中だけ `Task.isSuspended` に `true` を持ち、再開予定日が決まったときだけ `Task.plannedResume` を持つ。  
-GRS は表 T-019a の組に合わない GRS JSON の読み込みを理由付きで断る。
+GRS は、実績と中断のキーの組み合わせが表 T-019 のどの行にも合わない GRS JSON の読み込みを、理由付きで断る（`IMPS-388`）。
 
-GRS records one interval from `Task.actualStart` to `Task.actualStop` before completion or `Task.actualFinish` after completion. GRS counts working time during suspensions. Only suspended tasks carry `Task.isSuspended` set to `true` and optionally `Task.plannedResume`. GRS rejects inconsistent combinations with a reason under table T-019a.
+GRS records one interval from `Task.actualStart` to `Task.actualStop` before completion or `Task.actualFinish` after completion. GRS counts working time during suspensions. Only suspended tasks carry `Task.isSuspended` set to `true` and optionally `Task.plannedResume`. GRS rejects, with a reason, a GRS JSON whose combination of actual and suspension keys matches no row of table T-019 (IMPS-388).
 
 **Status** —— `Accepted`。  
 持ち主は BGQA135 で実績の表し方を決めた。  
@@ -831,12 +831,12 @@ GRS は実績最終日と勤務時間外の日時が動く危険を知らせる�
 MSP shifted an April 17 finish to April 24 with a planned resume and assignee and to April 21 with a planned resume alone. GRS saves suspension details in GRS JSON and exports suspended tasks as in progress. MSP changed 50% to 25% without remaining duration and extended a finish across a holiday without a task calendar. Forcing integer percentages can shift finishes. Changing shared holidays affects other tasks. Separate calendars multiply and fail for nighttime work on day shifts. GRS warns about shifts in actual stops and dates outside working hours.
 
 `GRS` は、担当別の日ごとの作業時間と時間外の作業時間、タスク全体の作業時間、固定費用、担当の単価の原値を戻さない（BGQA136 の問 1）。  
-`GRS` は、作成者が MSPDI を選んだときだけ、読む前と書く前に制限事項の画面を示す（BGQA136 の問 2）。  
+`GRS` は、作成者が MSPDI を選んだときだけ、取り込む前と書く前に制限事項の画面を示す（BGQA136 の問 2）—— 取り込む前とは、読んで形式を判じ検証を通した後、取り込み方法の選択より前である（`OP-24`）。  
 持ち主は「MSPDIに関する制限事項は、ユーザーがMSPDIを選択した時だけに出すべきであり、GRS JSONしか使わないユーザーには無用な情報。」と判断した。  
 前回予定の確認文は、持ち主が決める（未決: OPQ-93）。
 
 GRS does not write back the original assignment time series, overtime work, task work, fixed costs or resource rates.  
-GRS shows the limitation screen only when the author chooses MSPDI, before reading and before writing, because the limitations mean nothing to an author who uses GRS JSON alone.  
+GRS shows the limitation screen only when the author chooses MSPDI, before importing (after reading and checking the file, before the import choice, OP-24) and before writing, because the limitations mean nothing to an author who uses GRS JSON alone.  
 The owner will decide the wording of the baseline confirmation.
 
 ADR-005 — 実績、再開予定、予実期間比と命令の名前 / Names for actuals, planned resumption, duration comparisons and commands
