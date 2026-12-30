@@ -72,7 +72,8 @@ describe('refusalOfDecoding -- what a decoded file is refused as', () => {
     [{ refusal: 'RS-96', isNotParsed: true }, 'openedFileUnreadable'],
     [{ refusal: 'RS-67' }, 'openedFileUnreadable'],
     [{ refusal: 'RS-109' }, 'documentInvalid'],
-    [{ unlistedFaultCount: 2 }, 'openedFileUnreadable'],
+    [{ unlistedFaultCount: 2, structureRefusals: [] }, 'openedFileUnreadable'],
+    [{ unlistedFaultCount: 0, structureRefusals: [{ rule: 'IV-2', at: '/Project/Tasks/Task[2]', what: 'no parent' }] }, 'documentInvalid'],
     [{ repaired: {} }, 'openedFileUnreadable'],
   ])('%j is refused as %s', (decoded, reason) => {
     expect(refusalOfDecoding(decoded as never)?.reason).toBe(reason)

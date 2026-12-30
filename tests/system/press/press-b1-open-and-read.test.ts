@@ -11,6 +11,7 @@ import {
   HOST_STUB,
   VIEWPORT,
   answerConfirmation,
+  countedPercentOf,
   enableAgentApi,
   icon,
   press,
@@ -386,7 +387,7 @@ test('DFC-2455: date-only strings read as the first and last working moments, so
   await openFile('press-2455.json', JSON.stringify(d))
   const read = await readDocument(page)
   expect(read.scheduleData.tasks.map((one) => one['name']), 'premise: the date-only document opened').toEqual(['Dates only'])
-  expect(read.scheduleData.tasks[0]?.['percentComplete'], 'FR-012 / IMPS-767: the percent complete is not 100').toBe(100)
+  expect(await countedPercentOf(page, 1), 'FR-012 / IMPS-767: the Actual to Planned Duration is not 100').toBe(100)
   const xml = (await writeOut('IO-1')).text
   const block = /<Task>(?:(?!<\/Task>)[\s\S])*?<Name>Dates only<\/Name>[\s\S]*?<\/Task>/.exec(xml)?.[0] ?? ''
   expect(/<Duration>([^<]*)<\/Duration>/.exec(block)?.[1], 'IMPS-767: the plan is not three working days (PT24H0M0S)').toBe('PT24H0M0S')

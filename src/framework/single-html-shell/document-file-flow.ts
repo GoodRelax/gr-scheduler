@@ -859,6 +859,9 @@ const REOPEN_REASON_OF_INTAKE_REFUSAL: Readonly<Record<RefusedIntake['refusal'],
 // Why: no FR-382 question and no notification: the person answers broken spots on a Ctrl+R of their own (OP-22).
 /** @purity pure */
 export function refusalOfDecoding(decoded: DecodedIntake | RefusedIntake | UnreadableMspdi | BrokenIntake): ReopenRefusal | null {
+  if ('unlistedFaultCount' in decoded && decoded.structureRefusals.length > 0) {
+    return reopenRefused('documentInvalid', 'GRS did not reopen the file: the task structure was refused (MR-10)', decoded.structureRefusals)
+  }
   if ('unlistedFaultCount' in decoded || 'repaired' in decoded) return reopenRefused('openedFileUnreadable', NOT_WHOLE_MESSAGE)
   if (!('refusal' in decoded)) return null
   if (decoded.isNotParsed === true) return reopenRefused('openedFileUnreadable', NOT_WHOLE_MESSAGE)

@@ -589,7 +589,7 @@ test.describe('B4 -- the saved stamp, the fix-log TSV and the build version', ()
     const json = JSON.parse((await writeOut(page, 'IO-2')).text) as GrsDocument
     const [one, two] = json.scheduleData.tasks
     two!['actualStart'] = '2027-05-28T08:00:00'
-    two!['percentComplete'] = 30
+    two!['actualStop'] = '2027-05-28T17:00:00'
     two!['predecessorLinks'] = [{ predecessorUid: one!['uid'], type: 1 }]
     await page.evaluate((text) => {
       ;(window as any).__grsNextOpen = { name: 'fix-log-plan.json', text }

@@ -244,6 +244,7 @@ function draftProgressOf(
     finish,
     deadline: typeof deadline === 'string' ? deadline : undefined,
     isMilestone: columns.values['milestone'] === true,
+    isZeroDurationMilestone: columns.values['milestone'] === true && isZeroFileDuration(textColumn(element, 'Duration'), start, finish),
     actualStart: textColumn(element, 'ActualStart'),
     actualFinish: textColumn(element, 'ActualFinish'),
     stop: textColumn(element, 'Stop'),
@@ -389,6 +390,16 @@ function linksOfTask(
 interface ActualDurationReading {
   readonly minutes: number | null
   readonly notices: readonly MspdiNotice[]
+}
+
+// Spec: MR-14, MR-6
+// Why: an unreadable Duration counts as no Duration, so the planned ends judge the task.
+/** @purity pure */
+function isZeroFileDuration(raw: string | null, start: string, finish: string): boolean {
+  const minutes = raw === null ? null : minutesOfDuration(raw)
+  if (minutes !== null) return Math.trunc(minutes) <= 0
+  const startInstant = Date.parse(start)
+  return Number.isNaN(startInstant) ? start === finish : startInstant === Date.parse(finish)
 }
 
 // Spec: MR-7, IMPS-756, IMPS-765, FR-303

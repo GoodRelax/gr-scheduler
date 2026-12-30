@@ -811,7 +811,6 @@ function progressSpreadDrafts(context: FixContext, finding: DelayFinding): reado
   return [draftOf({ related: descendantsOf(context, finding.taskUid) })]
 }
 
-
 // Spec: FA-24, VO-3
 /** @purity pure */
 function finishOmissionDrafts(context: FixContext, finding: DelayFinding): readonly FixDraft[] {

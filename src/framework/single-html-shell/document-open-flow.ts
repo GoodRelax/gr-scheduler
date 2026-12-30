@@ -147,7 +147,7 @@ export function convertedForApplying(
   const isIntoCurrent = applying.choice !== 'replace'
   const zone = isIntoCurrent ? scheduleDataZoneKeyOf(applying.current.scheduleData) : incomingZone
   const fromZone = isIntoCurrent && applying.format === 'mspdi' ? zone : incomingZone
-  const done = withDateTimesConverted(incoming, zone, zoneClockOf(fromZone).offsetMinutes, appliedPlacesOf(applying.current.scheduleData, applying.choice))
+  const done = withDateTimesConverted(incoming, zone, zoneClockOf(fromZone).offsetMinutes, appliedPlacesOf(applying.current.scheduleData, applying.choice, applying.format))
   if (done.told !== null) {
     telling.insertValues(OFFSET_DATES_CONVERTED_REASON, done.told)
     telling.raiseNotification(OFFSET_DATES_CONVERTED_REASON, done.count)
@@ -254,7 +254,6 @@ const SEVERAL_FILES_DROPPED_REASON: NotificationReason = 'RS-14'
 
 const SETTINGS_CLAMPED_REASON: NotificationReason = 'RS-51'
 
-
 const DUPLICATE_LEAVES_REASON: NotificationReason = 'RS-60'
 
 // Spec: IO-7
@@ -272,6 +271,7 @@ function acceptedIntake(
   decoded: DecodedIntake | RefusedIntake | UnreadableMspdi | BrokenIntake,
 ): DecodedIntake | BrokenIntake | null {
   if ('unlistedFaultCount' in decoded) {
+    tellImportRefusals(hands, decoded.structureRefusals)
     tellUnlisted(hands, decoded.unlistedFaultCount)
     return null
   }
@@ -284,7 +284,6 @@ function acceptedIntake(
 type OpeningFlow = Pick<DocumentFileFlow, 'askHowToOpen' | 'askWhichFileToTakeFrom' | 'askWhetherToLeaveOutBrokenSpots' | 'askWhetherToTakeMspdiBaseline' | 'noteFileOpened' | 'forgetOpenedFile' | 'noteUnusableMspdiValue'>
 
 const DOCUMENT_FORMAT_OF: { readonly [F in ImportedFormat]: FileFlowDocumentFormat } = { grsJson: 'IO-2', mspdi: 'IO-1' }
-
 
 interface ReadInFile {
   readonly format: ImportedFormat
@@ -830,11 +829,11 @@ const ANNOTATION_AT = /^\/scheduleData\/(commentBoxes|highlightBoxes)\/(\d+)\//
 
 const CALENDAR_AT = /^\/scheduleData\/calendars\/(\d+)\//
 
-// Spec: RS-112, RS-113, MG-4, MG-5, MG-12, OP-9, FR-015
-// Why: RS-112 and RS-113 count, and RS-112 names, only a value that enters the document; a merge keeps the open project's dates, statusDate,
-// baseline, annotations of a shared id or of no place and a calendar of held content; an overlay takes only a held task's start and finish.
+// Spec: RS-112, RS-113, MG-4, MG-5, MG-12, OP-9, FR-015, IMPS-2110, QN-22
+// Why: only a value that enters is counted; a merge keeps the open dates, statusDate, held annotations and calendars, and a GRS JSON baseline;
+// a GRS JSON overlay takes a held task's start and finish, an MSPDI overlay only its Baseline 0; a merged MSPDI baseline is left only on a Yes.
 /** @purity pure */
-export function appliedPlacesOf(current: ScheduleData, choice: ApplyChoice): AppliedPlaces {
+export function appliedPlacesOf(current: ScheduleData, choice: ApplyChoice, format: ImportRequest['format'] = 'grsJson'): AppliedPlaces {
   if (choice === 'replace') return isEveryPlaceApplied
   const taskUids = new Set((current.tasks ?? []).map((task) => task.uid))
   const project: Readonly<Record<string, unknown>> = { ...current.project }
@@ -854,9 +853,12 @@ export function appliedPlacesOf(current: ScheduleData, choice: ApplyChoice): App
   const isTaskPlace = (place: DatePlace): boolean => place.entity === 'task' || place.entity === 'milestone'
   /** @purity pure */
   const isOverlaid = (place: DatePlace): boolean => isTaskPlace(place) && taskUids.has(place.uid ?? Number.NaN) && BASELINE_DATE_COLUMNS.has(place.column)
+  /** @purity pure */
+  const isHeldBaseline = (place: DatePlace): boolean => place.entity === 'baselineTask' && taskUids.has(place.uid ?? Number.NaN)
+  const isMspdi = format === 'mspdi'
   return /** @purity pure */ (place, converted) => {
-    if (choice === 'baseline') return isOverlaid(place)
-    if (place.entity === 'baselineTask') return false
+    if (choice === 'baseline') return isMspdi ? isHeldBaseline(place) : isOverlaid(place)
+    if (place.entity === 'baselineTask') return isMspdi
     if (place.entity === 'project') return PROFILE_DATE_COLUMNS.has(place.column) && (project[place.column] ?? '') === ''
     const calendar = CALENDAR_AT.exec(place.at)
     const held = calendar === null ? undefined : converted.calendars?.[Number(calendar[1])]
@@ -897,6 +899,20 @@ interface ReadForReopen {
   readonly intake: DecodedIntake
 }
 
+// Spec: OP-22, RS-50, RS-121, MR-14, MR-15
+// Why: a reopen that left a task or a link out would lose it from the file at the next save, so nothing is left out.
+/** @purity pure */
+function exclusionRefusalOf(exclusions: DecodedIntake['exclusions']): ReopenRefusal | null {
+  const tasks = exclusions.droppedTaskNames.map(/** @purity pure */ (name) => name ?? '(no name)')
+  const links = exclusions.skippedPredecessorLinks.map(/** @purity pure */ (link) => `${link.successorName ?? '(no name)'} <- UID ${String(link.predecessorUid)}`)
+  if (tasks.length === 0 && links.length === 0) return null
+  const told = [
+    ...(tasks.length === 0 ? [] : [`${String(tasks.length)} task(s) (RS-50): ${tasks.join(', ')}`]),
+    ...(links.length === 0 ? [] : [`${String(links.length)} predecessor link(s) (RS-121): ${links.join(', ')}`]),
+  ]
+  return reopenRefused('documentInvalid', `GRS did not reopen the file: opening it would leave out ${told.join('; ')}`)
+}
+
 // Spec: OP-22, OP-12, FR-023, OP-13
 /** @purity non-pure */
 async function readForReopen(hands: DocumentFileFlowHands, store: FileStore): Promise<ReadForReopen | ReopenRefusal> {
@@ -909,6 +925,8 @@ async function readForReopen(hands: DocumentFileFlowHands, store: FileStore): Pr
   const refused = refusalOfDecoding(reading.decoded)
   if (refused !== null) return refused
   const intake = reading.decoded as DecodedIntake
+  const excluded = exclusionRefusalOf(intake.exclusions)
+  if (excluded !== null) return excluded
   const readIn = reading.readIn
   const incoming = stampedAsRead(intake.document, reading.format, readInstantOfWrite(), current)
   const checked = validateImportedDocument({ byteLength: file.byteLength, emptyRowTaskUids: [], fileFormat: readIn.format, document: asOpenedForTheCheck(incoming) })

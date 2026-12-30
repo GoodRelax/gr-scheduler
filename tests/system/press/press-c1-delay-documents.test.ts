@@ -98,10 +98,11 @@ const documentOf = (plan: Plan): string => {
       start: milestone ? closing(task.start) : opening(task.start),
       finish: milestone ? closing(task.start) : closing(task.finish ?? task.start),
       milestone,
-      percentComplete: task.actualFinish !== undefined ? 100 : task.actualStart !== undefined ? 50 : 0,
       ...(task.actualStart === undefined ? {} : { actualStart: milestone ? closing(task.actualStart) : opening(task.actualStart) }),
       ...(task.actualFinish === undefined ? {} : { actualFinish: closing(task.actualFinish) }),
       ...(task.actualStop === undefined ? {} : { actualStop: closing(task.actualStop) }),
+      // Why: T-019 gives a started, unfinished task its actualStop; a plan line without one has just started (PA-2).
+      ...(task.actualStop !== undefined || task.actualStart === undefined || task.actualFinish !== undefined || milestone ? {} : { actualStop: opening(task.actualStart) }),
       ...(task.plannedResume === undefined ? {} : { plannedResume: opening(task.plannedResume), isSuspended: true }),
       ...(task.parent === undefined ? {} : { parentTaskUid: task.parent }),
       ...(task.links === undefined
