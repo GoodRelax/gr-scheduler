@@ -1,0 +1,38 @@
+import { test, expect } from '@playwright/test'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { VIEWPORT, launch, openByDrop, enableAgentApi, settle, press, figureBox, readDocument } from '../use-case/uc-harness'
+test.use({ viewport: VIEWPORT, locale: 'ja-JP', colorScheme: 'light', deviceScaleFactor: 1 })
+const OUT = '/tmp/b124/grs3/'
+const PANEL = '[data-role="Properties Panel"] '
+async function typeInto(page: any, uid: number, row: string, text: string) {
+  const plan = (await figureBox(page, 'task-' + uid + '-plan'))!
+  await page.mouse.dblclick(plan.x + plan.w / 2, plan.y + plan.h / 2)
+  await settle(page)
+  const sel = PANEL + 'input[data-field-row="' + row + '"] >> nth=0'
+  const n = await page.locator(PANEL + 'input[data-field-row="' + row + '"]').count()
+  const rows = await page.evaluate(() => [...document.querySelectorAll('[data-role="Properties Panel"] [data-field-row]')].map((e) => e.tagName + ':' + e.getAttribute('data-field-row') + '=' + ((e as HTMLInputElement).value ?? '')).join(' '))
+  if (n === 0) return 'no field ' + row + ' | ' + rows
+  await page.fill(sel, text); await page.keyboard.press('Tab'); await settle(page)
+  const after = await page.evaluate(() => [...document.querySelectorAll('[data-role="Properties Panel"] input[data-field-row]')].map((e) => e.getAttribute('data-field-row') + '=' + (e as HTMLInputElement).value).join(' '))
+  await page.mouse.click(600, 600); await settle(page)
+  return 'typed ' + row + ' ' + text + ' | ' + after
+}
+test('typed', async ({ page }) => {
+  test.setTimeout(120_000)
+  await launch(page)
+  await openByDrop(page, 'look3.xml', readFileSync('/tmp/b124/look3/look3-started.xml', 'utf8'))
+  await settle(page); await enableAgentApi(page)
+  const r = await page.evaluate(() => { const api = (window as any).grSchedulerAgentApi; return api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ type: 'editDocumentSettings', set: { isTimeOfDayVisible: false, fitDayRange: { type: 'fixed', firstDay: '2027-01-05', lastDay: '2027-01-10' } } }] }) })
+  expect(r.isAccepted).toBe(true)
+  await settle(page); await press(page, 'IC-10'); await settle(page)
+  const log: string[] = []
+  log.push(await typeInto(page, 9, 'PR-10', '2027-01-08'))
+  log.push(await typeInto(page, 10, 'PR-6', '2027-01-08'))
+  log.push(await typeInto(page, 9, 'PR-47', '2027-01-08'))
+  const doc = await readDocument(page)
+  const notes = await page.evaluate(() => [...document.querySelectorAll('[data-notification-box]')].map((e) => e.getAttribute('data-notification-box') + ':' + (e.textContent ?? '').slice(0, 120)))
+  const pick = doc.scheduleData.tasks.filter((t: any) => [9, 10].includes(t.uid)).map((t: any) => ({ uid: t.uid, name: t.name, start: t.start, finish: t.finish, actualStart: t.actualStart, actualFinish: t.actualFinish, stop: t.stop, resume: t.resume, deadline: t.deadline, pc: t.percentComplete }))
+  await press(page, 'IC-117'); await settle(page)
+  await page.screenshot({ path: OUT + 'grs3-typed.png' })
+  writeFileSync(OUT + 'grs3-typed.json', JSON.stringify({ log, notes, pick }, null, 1))
+})
