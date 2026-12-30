@@ -1,23 +1,27 @@
-// File: refusals: Decides the reason and the answer of every refusal that GRS CLI makes itself.
+// File: refusals: Decides the side, the reason and the answer of every refusal that GRS CLI makes itself.
 
 import type { Refusal } from '../../src/adapter/agent-api-endpoint/agent-api-members'
-import { relayRefusalResult } from '../../src/adapter/mcp-tool-translator/mcp-tool-translator'
 
-// Spec: IMPS-2242, IMPS-2245, IMPS-2255, IMPS-2256, IMPS-2257, IMPS-2267
-const REASON_OF_CAUSE = Object.freeze({
-  scheduleNotUtf8: 'openedFileUnreadable',
-  argumentNotUtf8: 'malformedRequest',
-  editedScheduleInvalid: 'documentInvalid',
-  scheduleChanged: 'fileChanged',
-  exportNameRefused: 'badFileName',
-  exportExists: 'fileExists',
-})
+// Spec: IMPS-2269
+const REFUSAL_OF_CAUSE = Object.freeze({
+  scheduleUnreadable: { refusedBy: 'page', reason: 'openedFileUnreadable' },
+  scheduleSchemaInvalid: { refusedBy: 'page', reason: 'schemaViolation' },
+  scheduleVersionTooNew: { refusedBy: 'page', reason: 'grsJsonVersionTooNew' },
+  editedScheduleInvalid: { refusedBy: 'page', reason: 'documentInvalid' },
+  argumentMalformed: { refusedBy: 'relay', reason: 'malformedRequest' },
+  exportNameRefused: { refusedBy: 'relay', reason: 'badFileName' },
+  exportExists: { refusedBy: 'relay', reason: 'fileExists' },
+  scheduleChanged: { refusedBy: 'relay', reason: 'fileChanged' },
+  fileNotWritten: { refusedBy: 'relay', reason: 'saveFolderUnavailable' },
+} as const)
+
+type RefusalDetails = Partial<Pick<Refusal,
+  'stamp' | 'documentFaults' | 'newestKnownGrsJsonVersion' | 'jsonPointer' | 'fileName' | 'existingFilePath' | 'saveFolderPath'>>
 
 export interface CliRefusal {
-  readonly cause: keyof typeof REASON_OF_CAUSE
+  readonly cause: keyof typeof REFUSAL_OF_CAUSE
   readonly message: string
-  readonly fileName?: string
-  readonly documentFaults?: NonNullable<Refusal['documentFaults']>
+  readonly details?: RefusalDetails
 }
 
 export class CliRefusalError extends Error {
@@ -27,8 +31,8 @@ export class CliRefusalError extends Error {
   }
 }
 
-// Temporary: the refusal shape of GRS Relay with refusedBy relay. Until: the owner answers BGQA142 question 1-2 and IMPS-2264 holds the shape.
 /** @purity pure */
-export function refusalAnswerOf({ cause, message, ...details }: CliRefusal, member: string): Readonly<Record<string, unknown>> {
-  return relayRefusalResult(REASON_OF_CAUSE[cause], message, { member, ...details }).structuredContent ?? {}
+export function refusalAnswerOf({ cause, message, details = {} }: CliRefusal, member: string) {
+  const { refusedBy, reason } = REFUSAL_OF_CAUSE[cause]
+  return { isAccepted: false, refusal: { refusedBy, member, reason, message, ...details } }
 }

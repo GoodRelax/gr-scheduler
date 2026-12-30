@@ -537,7 +537,8 @@ describe('AV-4: the reasons a refusal carries, and what the relay returns of the
 
   it('the one reason the relay makes itself is pageNotConnected, which design 5 names and AV-4 lists', () => {
     const URL = 'http://127.0.0.1:50123/#abcdefABCDEF0123456789_-'
-    const refusal = pageNotConnectedResult(URL).structuredContent?.['refusal'] as { reason: string; member: string; stamp?: unknown }
+    const refusal = pageNotConnectedResult(URL, 'readStamp').structuredContent?.['refusal'] as { reason: string; member: string; stamp?: unknown }
+    expect(refusal.member).toBe('readStamp')
     expect(refusal.reason).toBe('pageNotConnected')
     expect(printed).toContain(refusal.reason)
     expect(DESIGN).toContain('理由の区分は `pageNotConnected` とし、開く URL を添える')

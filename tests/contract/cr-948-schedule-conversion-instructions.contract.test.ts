@@ -61,6 +61,7 @@ function cliWithoutFiles() {
     readScheduleSnapshot: unexpectedIo,
     readStdin: unexpectedIo,
     writeFileIfUnchanged: unexpectedIo,
+    deleteOldAutoBackups: unexpectedIo,
     writeExport: unexpectedIo,
     readCurrentTime: unexpectedIo,
     writeStdout: (line) => { stdout.push(line) },
@@ -160,14 +161,17 @@ describe('FR-392 through GRS CLI', () => {
     expect(agentParts.cli).toContain('Tell the person the counts and the task uids of the other checks')
   })
 
-  // Spec: IMPS-2194
+  // Spec: IMPS-2194, IMPS-2263, IMPS-2269
   it.each([
     { args: ['Plan.json'], message: 'unexpected argument Plan.json' },
     { args: ['--extra', 'value'], message: 'unknown argument --extra' },
   ])('given $args, when the AI calls the tool, then the CLI reports a usage error', async ({ args, message }) => {
     const cli = cliWithoutFiles()
     expect(await cli.run(MEMBER, ...args)).toBe(2)
-    expect(cli.stdout).toEqual([])
+    expect(JSON.parse(cli.stdout.join('\n'))).toMatchObject({
+      isAccepted: false,
+      refusal: { member: MEMBER, refusedBy: 'relay', reason: 'malformedRequest' },
+    })
     expect(cli.stderr.join('\n')).toContain(message)
   })
 

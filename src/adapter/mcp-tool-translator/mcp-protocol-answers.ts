@@ -169,10 +169,10 @@ export function schemaToolResultOf(options: SchemaTexts, toolArguments: unknown)
   const { part, defs, returnsWholeSchema, requestedGrsJsonVersion } = given
   const isSchema = typeof part === 'string' && Object.hasOwn(SCHEMA_TEXT_OF, part)
   if (!isSchema && part !== NOTES) {
-    return relayRefusalResult('malformedRequest', "readSchema takes part: 'document', 'commands' or 'notes'")
+    return relayRefusalResult('readSchema', 'malformedRequest', "readSchema takes part: 'document', 'commands' or 'notes'")
   }
   if ((defs !== undefined && !isStringList(defs)) || (returnsWholeSchema !== undefined && typeof returnsWholeSchema !== 'boolean')) {
-    return relayRefusalResult('malformedRequest', 'readSchema takes defs as a list of names and returnsWholeSchema as true or false')
+    return relayRefusalResult('readSchema', 'malformedRequest', 'readSchema takes defs as a list of names and returnsWholeSchema as true or false')
   }
   const requested = requestedVersionReading(grsJsonVersionOf(options.documentSchema), requestedGrsJsonVersion)
   if (requested.kind === 'refused') return requested.result

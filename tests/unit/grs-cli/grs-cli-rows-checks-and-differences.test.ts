@@ -66,6 +66,7 @@ function cliOver(texts: Readonly<Record<string, string>>) {
       files.set(path, replacement)
       return { kind: 'published' }
     },
+    deleteOldAutoBackups: () => ({ deletedNames: [], undeletedNames: [] }),
     /** @purity pure */
     writeExport() {
       throw new Error('unexpected export')
@@ -179,11 +180,14 @@ describe('readDocumentDifferences compares two files (FR-390)', () => {
     ])
   })
 
-  it('refuses an earlier file it cannot read, and never answers it as an empty document', async () => {
+  it('IMPS-2173, IMPS-2269: refuses an earlier file it cannot read, and never answers it as an empty document', async () => {
     const cli = cliOver({ [EARLIER]: '{"grsJsonVersion":"2.0.0"}' })
     expect(await cli.run('readDocumentDifferences', PLAN, '--beforeDocument', EARLIER)).toBe(1)
-    expect(cli.stdout).toEqual([])
-    expect(cli.stderr.join('\n')).toContain('cannot read beforeDocument')
+    expect(cli.answer()).toMatchObject({
+      isAccepted: false, refusal: { refusedBy: 'page', member: 'readDocumentDifferences', reason: 'schemaViolation' },
+    })
+    expect(Object.keys(cli.answer()).sort()).toEqual(['isAccepted', 'refusal'])
+    expect(cli.stderr.join('\n')).toContain('beforeDocument')
   })
 
   it('needs beforeDocument', async () => {

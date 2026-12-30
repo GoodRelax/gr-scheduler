@@ -29,7 +29,15 @@ export type PublishedFileOutcome =
 
 export const FILE_CHANGED_MESSAGE = 'the file changed while editing'
 
+// Why: a conversion keeps a dated backup whatever the age of the last one; another edit keeps one after 15 minutes (IMPS-2253).
 export type ScheduleBackupKind = 'ordinary' | 'withConversionBackup'
+
+export class FileNotWrittenError extends Error {
+  /** @purity pure */
+  constructor(message: string, readonly folderPath: string, options?: ErrorOptions) {
+    super(message, options)
+  }
+}
 
 export interface Clock {
   readCurrentTime(): Date
@@ -40,14 +48,21 @@ export interface KeptPublicationFiles {
   readonly keptFileNames?: readonly string[]
 }
 
-export interface ConversionBackup {
-  readonly conversionBackupName?: string
+export interface AutoBackup {
+  readonly autoBackupName?: string
 }
 
-export type ScheduleWriteOutcome = KeptPublicationFiles & ((PublishedFileOutcome & ConversionBackup)
+export interface AutoBackupCleanup {
+  readonly deletedNames: readonly string[]
+  readonly undeletedNames: readonly string[]
+}
+
+export type ScheduleWriteOutcome = KeptPublicationFiles & ((PublishedFileOutcome & AutoBackup)
   | { readonly kind: 'fileChanged'; readonly recoveryMessage?: string })
-export type ExportWriteOutcome = KeptPublicationFiles & (PublishedFileOutcome
-  | { readonly kind: 'fileExists' | 'sourceAlias' | 'sourceChanged' | 'destinationSymlink' | 'destinationOutsideDirectory' })
+export type ExportWriteOutcome = KeptPublicationFiles & (
+  | (PublishedFileOutcome & { readonly path: string; readonly backupPath: string | null })
+  | { readonly kind: 'fileExists'; readonly path: string }
+  | { readonly kind: 'sourceAlias' | 'sourceChanged' | 'destinationNotFile' | 'destinationOutsideDirectory' })
 
 export interface CliIo {
   resolveFilePath(path: string): string
@@ -55,6 +70,7 @@ export interface CliIo {
   readScheduleSnapshot(path: string): ScheduleFileSnapshot
   readStdin(): string
   writeFileIfUnchanged(file: ScheduleFile, replacement: string, backupKind?: ScheduleBackupKind): ScheduleWriteOutcome
+  deleteOldAutoBackups(file: ScheduleFile, isCurrentFormat: (bytes: Buffer) => boolean): AutoBackupCleanup
   writeExport(fileName: string, content: string, canOverwrite: boolean, source: ScheduleFile): ExportWriteOutcome
   writeStdout(line: string): void
   writeStderr(line: string): void

@@ -1,7 +1,7 @@
-// File: cr-954-grs-cli-exports-and-runs.contract.test: CR-954: SCN-430, 431, 440 to 442, 449 to 451, 453, 455 and 456, exports, usage and readTasks.
+// File: cr-954-grs-cli-exports-and-runs.contract.test: CR-954: SCN-430, 431, 440 to 442, 449 to 451, 453, 455, 456 and 481, exports, usage and readTasks.
 
 import { spawnSync } from 'node:child_process'
-import { linkSync, mkdirSync, readFileSync, renameSync, symlinkSync, writeFileSync } from 'node:fs'
+import { chmodSync, linkSync, mkdirSync, readFileSync, renameSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
@@ -121,11 +121,78 @@ describe('GRS CLI exports into the folder where GRS CLI was launched (FR-398)', 
     expect([folderOf(folder), folderOf(outside)]).toEqual(before)
   })
 
-  it('IMPS-2259 a written export answers isAccepted and fileName and leaves the schedule as it was', async () => {
+  it('IMPS-2255 a missing folder behind a link that leads outside is refused as badFileName and is not made', async () => {
+    const outside = makeFolder({ 'far.json': 'far' })
+    const folder = launched()
+    symlinkSync(outside, join(folder, 'link'))
+    const before = [folderOf(folder), folderOf(outside)]
+    const ran = await runCli(folder, exportOf('exportJson', 'link/new/out.json'))
+    expect(ran.code).toBe(1)
+    expect(refusalOf(ran)['reason']).toBe('badFileName')
+    expect([folderOf(folder), folderOf(outside)]).toEqual(before)
+  })
+
+  it('IMPS-2255 a missing folder behind a link that stays inside the launch folder is made', async () => {
+    const folder = launched()
+    mkdirSync(join(folder, 'held'))
+    symlinkSync('held', join(folder, 'link'))
+    const ran = await runCli(folder, exportOf('exportJson', 'link/new/out.json'))
+    expect(ran.code).toBe(0)
+    expect(answerOf(ran)['isAccepted']).toBe(true)
+    expect(JSON.parse(readFileSync(join(folder, 'held', 'new', 'out.json'), 'utf8')).grsJsonVersion).toBe(CURRENT_VERSION)
+  })
+
+  it('IMPS-2257 a folder as the destination is refused as badFileName', async () => {
+    const folder = launched()
+    mkdirSync(join(folder, 'taken.json'))
+    const before = folderOf(folder)
+    const ran = await runCli(folder, exportOf('exportJson', 'taken.json', '--canOverwrite', 'true'))
+    expect(ran.code).toBe(1)
+    expect(refusalOf(ran)).toMatchObject({ reason: 'badFileName', fileName: 'taken.json' })
+    expect(folderOf(folder)).toEqual(before)
+  })
+
+  it('IMPS-2255 a folder that cannot be made is refused as saveFolderUnavailable with its absolute path', async () => {
+    const folder = launched({ blocker: 'a file where a folder is needed' })
+    const before = folderOf(folder)
+    const ran = await runCli(folder, exportOf('exportJson', 'blocker/out.json'))
+    expect(ran.code).toBe(1)
+    expect(refusalOf(ran)).toMatchObject({ reason: 'saveFolderUnavailable', saveFolderPath: join(folder, 'blocker') })
+    expect(folderOf(folder)).toEqual(before)
+  })
+
+  it('IMPS-2257 a read-only existing export is not replaced even with canOverwrite', async () => {
+    const folder = launched({ [XML]: 'the earlier export' })
+    chmodSync(join(folder, XML), 0o444)
+    const before = folderOf(folder)
+    const ran = await runCli(folder, exportOf('exportMspdi', XML, '--canOverwrite', 'true'))
+    expect(ran.code).toBe(1)
+    expect(refusalOf(ran)).toMatchObject({ reason: 'saveFolderUnavailable', saveFolderPath: folder })
+    expect(folderOf(folder)).toEqual(before)
+  })
+
+  // Spec: IMPS-2255, IMPS-2257, IMPS-2259
+  it('SCN-481 a missing folder is made, the answer names the written file, and a second export is fileExists', async () => {
+    const folder = launched()
+    const name = '\u6708\u6b21/\u8a08\u753b.xml'
+    const first = await runCli(folder, exportOf('exportMspdi', name))
+    const path = join(folder, name)
+    expect(first.code).toBe(0)
+    expect(answerOf(first)).toEqual({
+      isAccepted: true, savedFilePath: path, savedFileBytes: statSync(path).size, backupFilePath: null,
+    })
+    const second = await runCli(folder, exportOf('exportMspdi', name))
+    expect(second.code).toBe(1)
+    expect(refusalOf(second)).toMatchObject({ reason: 'fileExists', existingFilePath: path })
+  })
+
+  it('IMPS-2259 a written export answers a SavedFile and leaves the schedule as it was', async () => {
     const folder = launched()
     const ran = await runCli(folder, exportOf('exportJson', COPY))
     expect(ran.code).toBe(0)
-    expect(answerOf(ran)).toMatchObject({ isAccepted: true, fileName: COPY })
+    expect(answerOf(ran)).toEqual({
+      isAccepted: true, savedFilePath: join(folder, COPY), savedFileBytes: statSync(join(folder, COPY)).size, backupFilePath: null,
+    })
     expect(readFileSync(join(folder, PLAN), 'utf8')).toBe(CURRENT)
     expect(JSON.parse(readFileSync(join(folder, COPY), 'utf8')).grsJsonVersion).toBe(CURRENT_VERSION)
   })
@@ -139,6 +206,7 @@ describe('GRS CLI exports into the folder where GRS CLI was launched (FR-398)', 
     expect(written).toContain('<Project')
     expect(written).toContain(JOINT_TEST)
     expect(readFileSync(join(folder, `${XML}.bak`), 'utf8')).toBe('the earlier export')
+    expect(answerOf(ran)['backupFilePath']).toBe(join(folder, `${XML}.bak`))
     expect(Object.keys(folderOf(folder))).toEqual([PLAN, XML, `${XML}.bak`].sort())
   })
 
@@ -217,16 +285,22 @@ describe('GRS CLI runs a tool without the page (FR-399)', () => {
 
   // Spec: IMPS-2263, IMPS-2265
   it.each([
-    { call: 'exportPng', args: ['exportPng', PLAN] },
-    { call: 'readTasks --noSuchArgument 1', args: ['readTasks', PLAN, '--noSuchArgument', '1'] },
-    { call: 'readTasks --limit abc', args: ['readTasks', PLAN, '--limit', 'abc'] },
-    { call: 'exportJson without --fileName', args: ['exportJson', PLAN] },
-    { call: 'applyCommands --request - --noSuchArgument', args: ['applyCommands', PLAN, '--request', '-', '--noSuchArgument'] },
-  ])('SCN-442 $call is a usage error before any read', async ({ args }) => {
+    { call: 'exportPng', args: ['exportPng', PLAN], at: 'exportPng', member: null },
+    { call: 'fooBar', args: ['fooBar', PLAN], at: 'fooBar', member: null },
+    { call: 'readTasks --noSuchArgument 1', args: ['readTasks', PLAN, '--noSuchArgument', '1'], at: 'noSuchArgument', member: 'readTasks' },
+    { call: 'readTasks --limit abc', args: ['readTasks', PLAN, '--limit', 'abc'], at: 'limit', member: 'readTasks' },
+    { call: 'readTasks --columnKeys fooBar', args: ['readTasks', PLAN, '--columnKeys', 'fooBar'], at: 'columnKeys', member: 'readTasks' },
+    { call: 'readTasks --columnKeys ["fooBar"]', args: ['readTasks', PLAN, '--columnKeys', '["fooBar"]'], at: 'columnKeys', member: 'readTasks' },
+    { call: 'applyCommands with a missing request file', args: ['applyCommands', PLAN, '--request', '\u7121\u3044.json'], at: '\u7121\u3044.json', member: 'applyCommands' },
+    { call: 'exportJson without --fileName', args: ['exportJson', PLAN], at: 'fileName', member: 'exportJson' },
+    { call: 'applyCommands --request - --noSuchArgument', args: ['applyCommands', PLAN, '--request', '-', '--noSuchArgument'], at: 'noSuchArgument', member: 'applyCommands' },
+  ])('SCN-442 $call is a usage error before any read', async ({ args, at, member }) => {
     const folder = makeFolder()
     const ran = await runCli(folder, args, { stdin: () => { throw new Error('standard input was read') } })
-    expect([ran.code, ran.stdout]).toEqual([2, ''])
-    expect(ran.stderr).not.toBe('')
+    expect(ran.code).toBe(2)
+    expect(ran.stderr).toContain(at)
+    if (member === null) expect(ran.stdout).toBe('')
+    else expect(refusalOf(ran)).toMatchObject({ refusedBy: 'relay', member, reason: 'malformedRequest' })
     expect(folderOf(folder)).toEqual({})
   })
 
@@ -278,8 +352,8 @@ describe('GRS CLI runs a tool without the page (FR-399)', () => {
     const before = folderOf(folder)
     const ran = spawnSync(process.execPath, [bundlePath, 'applyCommands', PLAN, '--request', request], { cwd: folder, input: bytes })
     const seen = { code: ran.status!, stdout: ran.stdout.toString('utf8').trim(), stderr: ran.stderr.toString('utf8') }
-    expect(seen.code).toBe(1)
-    expect(refusalOf(seen)['reason']).toBe('malformedRequest')
+    expect(seen.code).toBe(2)
+    expect(refusalOf(seen)).toMatchObject({ refusedBy: 'relay', member: 'applyCommands', reason: 'malformedRequest' })
     expect(folderOf(folder)).toEqual(before)
   })
 

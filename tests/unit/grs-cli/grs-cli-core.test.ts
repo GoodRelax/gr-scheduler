@@ -5,7 +5,7 @@ import {
   readdirSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 
 import { describe, expect, it, vi } from 'vitest'
 
@@ -95,10 +95,15 @@ const LEAF_TASK_PREDECESSOR_UID = 46
 const RUNNING_TASK_LATER_FINISH = '2027-12-30T17:00:00'
 const EARLIER_SAVED_AT = '2028-01-01T00:00:00Z'
 const OLDER_MINOR_VERSION = '2.0.0'
-const DATED_BACKUP = 'Plan-bak-20261230-235100.json'
-const NEXT_DATED_BACKUP = 'Plan-bak-20261230-235101.json'
-const FREE_DATED_BACKUP = 'Plan-bak-20261230-235102.json'
-const HELP_DATED_BACKUP = 'plan-bak-20261230-235100.json'
+const DATED_BACKUP = 'Plan-auto-bak-20261230-235100.json'
+const NEXT_DATED_BACKUP = 'Plan-auto-bak-20261230-235101.json'
+const FREE_DATED_BACKUP = 'Plan-auto-bak-20261230-235102.json'
+const RECENT_DATED_BACKUP = 'Plan-auto-bak-20261230-235000.json'
+const DATED_BACKUP_PATTERN = /^Plan-auto-bak-\d{8}-\d{6}\.json$/
+const HELP_DATED_BACKUP = 'plan-auto-bak-20261230-235100.json'
+const FAKE_FOLDER = '/work'
+const DELETED_BACKUPS = ['Plan-auto-bak-20280101-100000.json', 'Plan-auto-bak-20280102-100000.json']
+const UNDELETED_BACKUP = 'Plan-auto-bak-20280103-100000.json'
 const OLD_MAJOR_CANNOT_OPEN = 'knows only an older major version cannot open the saved file'
 const MINUTE_MILLISECONDS = 60000
 
@@ -135,6 +140,7 @@ function fixture({
   const writes: string[] = []
   const resolveFilePath = vi.fn((path: string) => path)
   const readStdin = vi.fn(() => notesRequestOf(STDIN_NOTES))
+  const deleteOldAutoBackups = vi.fn<CliIo['deleteOldAutoBackups']>(() => ({ deletedNames: [], undeletedNames: [] }))
   const readFile = vi.fn(
     /** @purity semi-pure-mutable */
     (path: string) => {
@@ -144,7 +150,7 @@ function fixture({
     },
   )
   const io: CliIo = {
-    resolveFilePath, readFile, readStdin,
+    resolveFilePath, readFile, readStdin, deleteOldAutoBackups,
     /** @purity semi-pure-mutable */
     readScheduleSnapshot(path) {
       return {
@@ -167,13 +173,15 @@ function fixture({
     /** @purity non-pure */
     writeExport(path, text, canOverwrite, source) {
       if (path === source.path || `${path}.bak` === source.path) return { kind: 'sourceAlias' }
+      let backupPath: string | null = null
       if (files.has(path)) {
-        if (!canOverwrite) return { kind: 'fileExists' }
+        if (!canOverwrite) return { kind: 'fileExists', path: `${FAKE_FOLDER}/${path}` }
         files.set(`${path}.bak`, files.get(path)!)
+        backupPath = `${FAKE_FOLDER}/${path}.bak`
       }
       writes.push(path)
       files.set(path, text)
-      return { kind: 'published' }
+      return { kind: 'published', path: `${FAKE_FOLDER}/${path}`, backupPath }
     },
     /** @purity non-pure */
     writeStdout: (line) => { stdout.push(line) },
@@ -182,7 +190,23 @@ function fixture({
     /** @purity pure */
     readCurrentTime: () => new Date(now),
   }
-  return { files, stdout, stderr, writes, resolveFilePath, readFile, readStdin, run: (args: readonly string[]) => main(args, io) }
+  return {
+    files, stdout, stderr, writes, resolveFilePath, readFile, readStdin, deleteOldAutoBackups,
+    run: (args: readonly string[]) => main(args, io),
+  }
+}
+
+/** @purity pure */
+function writeRefusalOf(member: string, saveFolderPath: string) {
+  return {
+    isAccepted: false,
+    refusal: { refusedBy: 'relay', member, reason: 'saveFolderUnavailable', message: expect.any(String), saveFolderPath },
+  }
+}
+
+/** @purity pure */
+function savedFileOf(savedFilePath: string, content: string, backupFilePath: string | null = null) {
+  return { isAccepted: true, savedFilePath, savedFileBytes: Buffer.byteLength(content), backupFilePath }
 }
 
 // Why: a file in the order the GRS save writes, with notes on the edited task and a save time, laid out as given.
@@ -303,10 +327,34 @@ describe('Relay tools and usage',
       },
     )
 
-    it('prints the imported names and first lines for --help and no arguments',
+    it('IMPS-2263: ends a call with no tool name as a usage error with empty standard output',
       /** @purity non-pure */
       async () => {
-        for (const args of [['--help'], []]) {
+        const cli = fixture()
+        expect(await cli.run([])).toBe(2)
+        expect(cli.stdout).toEqual([])
+        expect(cli.stderr.join('\n')).toContain('Usage:')
+        expect(cli.readFile).not.toHaveBeenCalled()
+        expect(cli.writes).toEqual([])
+      },
+    )
+
+    it.each([['fooBar', PLAN], ['exportPng', PLAN], ['focusTask', PLAN]])(
+      'IMPS-2263: writes nothing to standard output for the unheld tool %s',
+      /** @purity non-pure */
+      async (...args) => {
+        const cli = fixture()
+        expect(await cli.run(args)).toBe(2)
+        expect(cli.stdout).toEqual([])
+        expect(cli.stderr.join('\n')).toContain(args[0])
+        expect(cli.readFile).not.toHaveBeenCalled()
+      },
+    )
+
+    it('IMPS-2266: prints the imported names and first lines for --help',
+      /** @purity non-pure */
+      async () => {
+        for (const args of [['--help']]) {
           const cli = fixture()
           expect(await cli.run(args)).toBe(0)
           const [heading, usage, blank, ...lines] = cli.stdout.join('\n').split('\n')
@@ -328,14 +376,16 @@ describe('Relay tools and usage',
           ))
           expect(listedTools.find((line) => line.startsWith('  applyCommands  '))).toContain('.bak')
           const helpDetails = lines.slice(EXPECTED_HEADLESS_TOOLS.length).join('\n')
-          expect(helpDetails).toContain('0 success, 1 refusal or runtime error, 2 usage error, 3 bundle failure')
+          expect(helpDetails).toContain(
+            '0 success, 1 refusal or runtime error, 2 usage error (a missing or unknown command, or a wrong argument), 3 bundle failure',
+          )
           expect(helpDetails).toContain('--dryRun')
           expect(helpDetails).toContain('--writerName')
         }
       },
     )
 
-    it('includes the stamp and version upgrade rules in general help',
+    it('IMPS-2266: includes the stamp, dated backup, version upgrade and refusal rules in general help',
       /** @purity non-pure */
       async () => {
         const cli = fixture()
@@ -349,7 +399,12 @@ describe('Relay tools and usage',
         expect(help).toContain('A write reports the outcome and changedParts.')
         expect(help).toContain('A dry run reports the outcome, expectedStamp, the task, dependency and project field differences, changedTasksOnOpen, and changedParts.')
         expect(help).toContain('For an older file, the write and the dry run also report grsJsonVersion.')
-        expect(help).toContain('GRS CLI answers in the same shape as GRS Relay. When GRS CLI refuses a call, the refusal holds refusedBy relay. The value relay means that GRS CLI refused the call, not a GRS page.')
+        expect(help).toContain('newer than 15 minutes')
+        expect(help).toContain('older than 30 days')
+        expect(help).toContain('The 10 newest dated backups')
+        expect(help).toContain('GRS CLI answers in the same shape as GRS Relay')
+        expect(help).toContain('refusedBy page means that GRS CLI could not open the schedule file, or that the schedule or a command broke a rule.')
+        expect(help).toContain('refusedBy relay means that an argument or a file name broke a rule, that another program changed the file, or that GRS CLI could not write a file.')
       },
     )
 
@@ -487,6 +542,10 @@ describe('Relay tools and usage',
       async ({ args, message }) => {
         const cli = fixture()
         expect(await cli.run(args)).toBe(2)
+        // Spec: IMPS-2263, IMPS-2269
+        expect(JSON.parse(cli.stdout.join('\n'))).toMatchObject({
+          isAccepted: false, refusal: { refusedBy: 'relay', member: args[0], reason: 'malformedRequest' },
+        })
         expect(cli.stderr.join('\n')).toContain(message)
         expect(cli.stderr.join('\n')).toContain('Usage:')
         expect(cli.resolveFilePath).not.toHaveBeenCalled()
@@ -496,12 +555,16 @@ describe('Relay tools and usage',
       },
     )
 
-    it('reports invalid JSON from a request file as a runtime refusal',
+    it('IMPS-2263: refuses invalid JSON from a request file as a usage error',
       /** @purity non-pure */
       async () => {
         const cli = fixture({ request: '{' })
-        expect(await cli.run(APPLY)).toBe(1)
-        expect(cli.stderr).toEqual(['refused: --request needs valid JSON'])
+        expect(await cli.run(APPLY)).toBe(2)
+        expect(JSON.parse(cli.stdout.join('\n'))).toMatchObject({
+          isAccepted: false, refusal: { refusedBy: 'relay', member: 'applyCommands', reason: 'malformedRequest' },
+        })
+        expect(cli.stderr.join('\n')).toContain('--request needs valid JSON')
+        expect(cli.stderr.join('\n')).toContain('Usage:')
         expect(cli.readFile.mock.calls).toEqual([[REQUEST]])
         expect(cli.writes).toEqual([])
       },
@@ -638,7 +701,7 @@ describe('schedule writes',
       },
     )
 
-    it.each([[], ['--dryRun']])('refuses the edit when the exported stamp fails read-back with flags %j',
+    it.each([[], ['--dryRun']])('IMPS-2242, IMPS-2269: refuses the edit when the exported stamp fails read-back with flags %j',
       /** @purity non-pure */
       async (...flags: string[]) => {
         const cli = fixture({ now: '+010000-01-02T10:00:00.000Z' })
@@ -646,7 +709,7 @@ describe('schedule writes',
         const answer = JSON.parse(cli.stdout.join('\n'))
         const outcome = flags.includes('--dryRun') ? answer.outcome : answer
         expect(outcome).toMatchObject({
-          isAccepted: false, refusal: { refusedBy: 'relay', member: 'applyCommands', reason: 'documentInvalid' },
+          isAccepted: false, refusal: { refusedBy: 'page', member: 'applyCommands', reason: 'documentInvalid' },
         })
         const faults = outcome.refusal.documentFaults as readonly { readonly jsonPointer: string }[]
         expect(faults.length).toBeGreaterThan(0)
@@ -677,8 +740,20 @@ describe('schedule writes',
       },
     )
 
+    it('IMPS-2263: refuses applyCommands without --request as a usage error before reading',
+      /** @purity non-pure */
+      async () => {
+        const cli = fixture()
+        expect(await cli.run(['applyCommands', PLAN])).toBe(2)
+        expect(JSON.parse(cli.stdout.join('\n'))).toMatchObject({
+          isAccepted: false, refusal: { refusedBy: 'relay', member: 'applyCommands', reason: 'malformedRequest' },
+        })
+        expect(cli.readFile).not.toHaveBeenCalled()
+        expect(cli.writes).toEqual([])
+      },
+    )
+
     it.each([
-      ['applyCommands', PLAN],
       ['applyFixProposals', PLAN, '--expectedStamp', JSON.stringify(SAMPLE_DOCUMENT.documentStamp)],
     ])('lets the Agent API refuse missing edit arguments for %s',
       /** @purity non-pure */
@@ -967,6 +1042,52 @@ describe('schedule writes',
       },
     )
 
+    it('IMPS-2254: deletes the old dated backups once after a published write',
+      /** @purity non-pure */
+      async () => {
+        const cli = fixture()
+        expect(await cli.run(APPLY)).toBe(0)
+        expect(cli.deleteOldAutoBackups).toHaveBeenCalledTimes(1)
+        expect(cli.deleteOldAutoBackups.mock.calls[0]![0].path).toBe(PLAN)
+        expect(cli.writes).toEqual([PLAN])
+      },
+    )
+
+    it.each([
+      { label: 'a dry run', args: [...APPLY, '--dryRun'], request: notesRequestOf(FILE_NOTES), exitCode: 0 },
+      {
+        label: 'a stale stamp refusal', args: APPLY, exitCode: 1,
+        request: notesRequestOf(FILE_NOTES, { ...stampOf(SAMPLE_DOCUMENT), documentUpdatedAt: '2000-01-01T00:00:00Z' }),
+      },
+      {
+        label: 'an unchanged edit', args: APPLY, exitCode: 0,
+        request: JSON.stringify({ expectedStamp: stampOf(SAMPLE_DOCUMENT), commands: [] }),
+      },
+    ])('IMPS-2254: deletes no dated backup on $label',
+      /** @purity non-pure */
+      async ({ args, request, exitCode }) => {
+        const cli = fixture({ request })
+        expect(await cli.run(args)).toBe(exitCode)
+        expect(cli.deleteOldAutoBackups).not.toHaveBeenCalled()
+        expect(cli.writes).toEqual([])
+      },
+    )
+
+    it.each([
+      { label: 'deleted', cleanup: { deletedNames: DELETED_BACKUPS, undeletedNames: [] } },
+      { label: 'could not delete', cleanup: { deletedNames: [], undeletedNames: [UNDELETED_BACKUP] } },
+    ])('IMPS-2254: names on standard error the dated backups it $label and still succeeds',
+      /** @purity non-pure */
+      async ({ cleanup }) => {
+        const cli = fixture()
+        cli.deleteOldAutoBackups.mockReturnValue(cleanup)
+        expect(await cli.run(APPLY)).toBe(0)
+        expect(JSON.parse(cli.stdout.join('\n'))).toMatchObject({ isAccepted: true })
+        for (const name of [...cleanup.deletedNames, ...cleanup.undeletedNames]) expect(cli.stderr.join('\n')).toContain(name)
+        expect(cli.writes).toEqual([PLAN])
+      },
+    )
+
     it('refuses a concurrent edit during the write check',
       /** @purity non-pure */
       async () => {
@@ -1083,14 +1204,14 @@ describe('delay diagnosis and fixes',
 describe('exports',
   /** @purity non-pure */
   () => {
-    it('writes GRS JSON and requires permission to overwrite it',
+    it('IMPS-2259, IMPS-2257: writes GRS JSON and requires permission to overwrite it',
       /** @purity non-pure */
       async () => {
         const cli = fixture()
         const fileName = 'out.json'
         const args = ['exportJson', PLAN, '--fileName', fileName]
         expect(await cli.run(args)).toBe(0)
-        expect(JSON.parse(cli.stdout.join('\n'))).toEqual({ isAccepted: true, fileName })
+        expect(JSON.parse(cli.stdout.join('\n'))).toEqual(savedFileOf(`${FAKE_FOLDER}/${fileName}`, cli.files.get(fileName)!))
         expect(decodedScheduleOf(cli.files.get(fileName)).grsJsonVersion).toBe(VERSION)
 
         cli.files.set(fileName, 'original export')
@@ -1098,13 +1219,18 @@ describe('exports',
         expect(await cli.run(args)).toBe(1)
         expect(JSON.parse(cli.stdout.join('\n'))).toMatchObject({
           isAccepted: false,
-          refusal: { refusedBy: 'relay', member: 'exportJson', reason: 'fileExists', message: `${fileName} already exists`, fileName },
+          refusal: {
+            refusedBy: 'relay', member: 'exportJson', reason: 'fileExists', message: `${fileName} already exists`,
+            existingFilePath: `${FAKE_FOLDER}/${fileName}`,
+          },
         })
         expect(cli.files.get(fileName)).toBe('original export')
 
         cli.stdout.length = 0
         expect(await cli.run([...args, '--canOverwrite'])).toBe(0)
-        expect(JSON.parse(cli.stdout.join('\n'))).toEqual({ isAccepted: true, fileName })
+        expect(JSON.parse(cli.stdout.join('\n'))).toEqual(savedFileOf(
+          `${FAKE_FOLDER}/${fileName}`, cli.files.get(fileName)!, `${FAKE_FOLDER}/${fileName}.bak`,
+        ))
         expect(decodedScheduleOf(cli.files.get(fileName)).grsJsonVersion).toBe(VERSION)
         expect(cli.files.get(`${fileName}.bak`)).toBe('original export')
         expect(cli.files.get(PLAN)).toBe(SAMPLE)
@@ -1136,13 +1262,13 @@ describe('exports',
       },
     )
 
-    it('writes MSPDI to the named file',
+    it('IMPS-2259: writes MSPDI to the named file',
       /** @purity non-pure */
       async () => {
         const cli = fixture()
         const fileName = 'out.xml'
         expect(await cli.run(['exportMspdi', PLAN, '--fileName', fileName])).toBe(0)
-        expect(JSON.parse(cli.stdout.join('\n'))).toEqual({ isAccepted: true, fileName })
+        expect(JSON.parse(cli.stdout.join('\n'))).toEqual(savedFileOf(`${FAKE_FOLDER}/${fileName}`, cli.files.get(fileName)!))
         expect(cli.files.get(fileName)).toContain('<Project')
         expect(cli.writes).toEqual([fileName])
       },
@@ -1185,20 +1311,21 @@ describe('file versions and codec refusals',
       },
     )
 
-    it('IMPS-2244: tells a minor version rise without the major version warning and keeps no dated backup',
+    it('IMPS-2244, IMPS-2253: tells a minor version rise without the major version warning and keeps no dated backup beside a recent one',
       /** @purity non-pure */
       async () => {
         const directory = mkdtempSync(join(tmpdir(), 'grs-'))
         try {
           const schedule = JSON.stringify({ ...SAMPLE_DOCUMENT, grsJsonVersion: OLDER_MINOR_VERSION })
           writeFileSync(join(directory, PLAN), schedule, 'utf8')
-          const io = recordedNodeIo(directory)
+          writeFileSync(join(directory, RECENT_DATED_BACKUP), 'recent dated backup', 'utf8')
+          const io = recordedNodeIo(directory, fakeClock())
           expect(await main(['applyCommands', PLAN, '--request', notesRequestOf(FILE_NOTES)], io)).toBe(0)
           expect(JSON.parse(io.writeStdout.mock.calls[0]![0]).grsJsonVersion)
             .toEqual({ before: OLDER_MINOR_VERSION, after: VERSION })
           expect(io.writeStderr.mock.calls).toEqual([[`GRS CLI saves ${PLAN} as GRS JSON ${VERSION}.`]])
           expect(io.readFile(`${PLAN}.bak`)).toBe(schedule)
-          expect(readdirSync(directory).sort()).toEqual([PLAN, `${PLAN}.bak`].sort())
+          expect(readdirSync(directory).sort()).toEqual([PLAN, `${PLAN}.bak`, RECENT_DATED_BACKUP].sort())
         } finally {
           rmSync(directory, { force: true, recursive: true })
         }
@@ -1218,15 +1345,20 @@ describe('file versions and codec refusals',
     )
 
     it.each([
-      ['invalid JSON', '{', 'RS-25'],
+      ['invalid JSON', '{', 'openedFileUnreadable', 'is not JSON'],
       ['a newer major version', JSON.stringify({ ...SAMPLE_DOCUMENT, grsJsonVersion: '99.0.0' }),
-        'RS-64: The document is in a newer format, and the running version of GRS cannot open the document.'],
-    ])('refuses %s',
+        'grsJsonVersionTooNew', 'newer format'],
+    ])('IMPS-2269, IMPS-2244: refuses %s',
       /** @purity non-pure */
-      async (_label, schedule, reason) => {
+      async (_label, schedule, reason, words) => {
         const cli = fixture({ schedule })
         expect(await cli.run(['readSearchRows', PLAN])).toBe(1)
-        expect(cli.stderr[0]).toMatch(new RegExp(`^refused: ${reason}`))
+        const answer = JSON.parse(cli.stdout.join('\n'))
+        expect(answer).toMatchObject({ isAccepted: false, refusal: { refusedBy: 'page', member: 'readSearchRows', reason } })
+        expect(answer.refusal).not.toHaveProperty('stamp')
+        if (reason === 'grsJsonVersionTooNew') expect(answer.refusal.newestKnownGrsJsonVersion).toBe(VERSION)
+        expect(cli.stderr[0]).toMatch(/^refused: /)
+        expect(cli.stderr[0]).toContain(words)
         expect(cli.writes).toEqual([])
       },
     )
@@ -1299,10 +1431,14 @@ describe('Node.js atomic writes',
           const original = Buffer.from([0x6f, 0x6c, 0x64, 0xff])
           writeFileSync(path, original)
           const opened = readScheduleFile(io, PLAN)
-          expect(io.writeFileIfUnchanged(opened, 'new')).toEqual({ kind: 'published' })
+          // Spec: IMPS-2243, IMPS-2253
+          const outcome = io.writeFileIfUnchanged(opened, 'new')
+          expect(outcome).toEqual({ kind: 'published', autoBackupName: expect.stringMatching(DATED_BACKUP_PATTERN) })
+          const datedName = (outcome as { readonly autoBackupName: string }).autoBackupName
+          expect(readFileSync(join(directory, datedName))).toEqual(original)
           expect(io.readFile(path)).toBe('new')
           expect(io.writeFileIfUnchanged(opened, 'stale')).toEqual({ kind: 'fileChanged' })
-          expect(readdirSync(directory).sort()).toEqual([PLAN, `${PLAN}.bak`].sort())
+          expect(readdirSync(directory).sort()).toEqual([PLAN, `${PLAN}.bak`, datedName].sort())
           expect(readFileSync(`${path}.bak`)).toEqual(original)
           expect(io.readFile(path)).toBe('new')
         } finally {
@@ -1392,17 +1528,19 @@ describe('Node.js atomic writes',
     it.skipIf(process.platform === 'win32')('gives a new export the mode of a plain new file and keeps the mode of an export it replaces',
       /** @purity non-pure */
       () => {
-        const directory = mkdtempSync(join(tmpdir(), 'grs-'))
+        const directory = mkdtempSync(join(realpathSync(tmpdir()), 'grs-'))
         try {
           writeFileSync(join(directory, PLAN), SAMPLE, 'utf8')
           writeFileSync(join(directory, 'plain.txt'), '', 'utf8')
           const plainMode = statSync(join(directory, 'plain.txt')).mode & PERMISSION_BITS
           const io = createNodeIo(directory)
           const file = readScheduleFile(io, PLAN)
-          expect(io.writeExport('out.json', 'first', false, file)).toEqual({ kind: 'published' })
+          const exportPath = join(directory, 'out.json')
+          expect(io.writeExport('out.json', 'first', false, file)).toEqual({ kind: 'published', path: exportPath, backupPath: null })
           expect(statSync(join(directory, 'out.json')).mode & PERMISSION_BITS).toBe(plainMode)
           chmodSync(join(directory, 'out.json'), SHARED_MODE)
-          expect(io.writeExport('out.json', 'second', true, file)).toEqual({ kind: 'published' })
+          expect(io.writeExport('out.json', 'second', true, file))
+            .toEqual({ kind: 'published', path: exportPath, backupPath: `${exportPath}.bak` })
           expect(readFileSync(join(directory, 'out.json'), 'utf8')).toBe('second')
           expect(statSync(join(directory, 'out.json')).mode & PERMISSION_BITS).toBe(SHARED_MODE)
         } finally {
@@ -1420,7 +1558,8 @@ describe('Node.js atomic writes',
           writeFileSync(path, 'old', 'utf8')
           chmodSync(path, SHARED_MODE)
           const io = createNodeIo(directory)
-          expect(io.writeFileIfUnchanged(readScheduleFile(io, PLAN), 'new')).toEqual({ kind: 'published' })
+          expect(io.writeFileIfUnchanged(readScheduleFile(io, PLAN), 'new'))
+            .toEqual({ kind: 'published', autoBackupName: expect.stringMatching(DATED_BACKUP_PATTERN) })
           expect(statSync(path).mode & PERMISSION_BITS).toBe(SHARED_MODE)
         } finally {
           rmSync(directory, { force: true, recursive: true })
@@ -1437,7 +1576,8 @@ describe('Node.js atomic writes',
           const path = join(directory, PLAN)
           writeFileSync(path, 'original schedule', 'utf8')
           writeFileSync(`${path}.bak`, 'previous backup', 'utf8')
-          const io = createNodeIo(directory)
+          writeFileSync(join(directory, RECENT_DATED_BACKUP), 'recent dated backup', 'utf8')
+          const io = createNodeIo(directory, fakeClock())
           const file = readScheduleFile(io, PLAN)
           const { uid, gid } = file.snapshot.owner
           const chown = vi.mocked(chownSync).mockClear()
@@ -1463,7 +1603,7 @@ describe('Node.js atomic writes',
           expect(chown.mock.calls).toEqual(isChownBlocked ? [stagedCall] : [stagedCall, stagedCall])
           expect(io.readFile(PLAN)).toBe(isChownBlocked ? 'original schedule' : 'replacement')
           expect(io.readFile(`${PLAN}.bak`)).toBe(isChownBlocked ? 'previous backup' : 'original schedule')
-          expect(readdirSync(directory).sort()).toEqual([PLAN, `${PLAN}.bak`].sort())
+          expect(readdirSync(directory).sort()).toEqual([PLAN, `${PLAN}.bak`, RECENT_DATED_BACKUP].sort())
         } finally {
           rmSync(directory, { force: true, recursive: true })
         }
@@ -1473,23 +1613,25 @@ describe('Node.js atomic writes',
     it('publishes exports atomically, refuses an unapproved overwrite, and replaces an older backup',
       /** @purity non-pure */
       () => {
-        const directory = mkdtempSync(join(tmpdir(), 'grs-'))
+        const directory = mkdtempSync(join(realpathSync(tmpdir()), 'grs-'))
         try {
           const fileName = 'out.json'
           const path = join(directory, fileName)
           const io = createNodeIo(directory)
           writeFileSync(join(directory, PLAN), SAMPLE, 'utf8')
           const source = readScheduleFile(io, PLAN)
-          expect(io.writeExport(fileName, 'first', true, source)).toEqual({ kind: 'published' })
+          expect(io.writeExport(fileName, 'first', true, source)).toEqual({ kind: 'published', path, backupPath: null })
           expect(readdirSync(directory).sort()).toEqual([PLAN, fileName].sort())
-          expect(io.writeExport(fileName, 'second', false, source)).toEqual({ kind: 'fileExists' })
+          expect(io.writeExport(fileName, 'second', false, source)).toEqual({ kind: 'fileExists', path })
           expect(io.readFile(fileName)).toBe('first')
           writeFileSync(`${path}.bak`, 'older backup', 'utf8')
-          expect(io.writeExport(fileName, 'second', true, source)).toEqual({ kind: 'published' })
+          expect(io.writeExport(fileName, 'second', true, source))
+            .toEqual({ kind: 'published', path, backupPath: `${path}.bak` })
           expect(io.readFile(fileName)).toBe('second')
           expect(io.readFile(`${fileName}.bak`)).toBe('first')
           expect(readdirSync(directory).sort()).toEqual([PLAN, fileName, `${fileName}.bak`].sort())
-          expect(io.writeExport('new.json', 'new', false, source)).toEqual({ kind: 'published' })
+          expect(io.writeExport('new.json', 'new', false, source))
+            .toEqual({ kind: 'published', path: join(directory, 'new.json'), backupPath: null })
         } finally {
           rmSync(directory, { force: true, recursive: true })
         }
@@ -1628,7 +1770,9 @@ describe('Node.js atomic writes',
         writeFileSync(nested, 'nested export', 'utf8')
         const io = recordedNodeIo(directory)
         expect(await main(['exportJson', PLAN, '--fileName', fileName, '--canOverwrite'], io)).toBe(0)
-        expect(JSON.parse(io.writeStdout.mock.calls[0]![0])).toEqual({ isAccepted: true, fileName })
+        expect(JSON.parse(io.writeStdout.mock.calls[0]![0])).toEqual(savedFileOf(
+          join(directory, fileName), io.readFile(fileName), join(directory, `${fileName}.bak`),
+        ))
         expect(decodedScheduleOf(io.readFile(fileName)).grsJsonVersion).toBe(VERSION)
         expect(io.readFile(`${fileName}.bak`)).toBe('original export')
         expect(readFileSync(nested, 'utf8')).toBe('nested export')
@@ -1660,13 +1804,14 @@ describe('Node.js atomic writes',
         const stagedNames = readdirSync(directory).filter((name) => name.endsWith('.tmp'))
         expect(stagedNames).toHaveLength(1)
         if (isRecoveryBlocked) {
-          expect(io.writeStdout).not.toHaveBeenCalled()
+          // Spec: IMPS-2258, IMPS-2269
+          expect(JSON.parse(io.writeStdout.mock.calls[0]![0])).toEqual(writeRefusalOf('exportJson', directory))
           expect(io.writeStderr).toHaveBeenLastCalledWith(
             `refused: publication blocked. Backup recovery failed. Backup content remains at ${fileName}.bak. Cleanup failed. Files remain at ${stagedNames[0]}.`,
           )
           expect(io.readFile(`${fileName}.bak`)).toBe('original export')
         } else {
-          expect(JSON.parse(io.writeStdout.mock.calls[0]![0])).toEqual({ isAccepted: true, fileName })
+          expect(JSON.parse(io.writeStdout.mock.calls[0]![0])).toEqual(savedFileOf(path, io.readFile(fileName)))
           expect(io.writeStderr).toHaveBeenLastCalledWith(`warning: ${stagedNames[0]} was left in place`)
           expect(decodedScheduleOf(io.readFile(fileName)).grsJsonVersion).toBe(VERSION)
         }
@@ -1694,7 +1839,9 @@ describe('Node.js atomic writes',
           )
           const keptNames = readdirSync(directory).filter((name) => name.endsWith('.tmp.bak'))
           expect(keptNames).toHaveLength(1)
-          expect(JSON.parse(io.writeStdout.mock.calls[0]![0])).toEqual({ isAccepted: true, fileName })
+          const savedPath = io.resolveFilePath(fileName)
+          expect(JSON.parse(io.writeStdout.mock.calls[0]![0]))
+            .toEqual(savedFileOf(savedPath, io.readFile(fileName), `${savedPath}.bak`))
           expect(io.writeStderr.mock.calls).toEqual([[`warning: ${keptNames[0]} was left in place`]])
           expect(decodedScheduleOf(io.readFile(fileName)).grsJsonVersion).toBe(VERSION)
           expect(io.readFile(backupName)).toBe('original export')
@@ -1706,7 +1853,7 @@ describe('Node.js atomic writes',
       },
     )
 
-    it('leaves an export destination directory and its contents in place after a failed publish',
+    it('IMPS-2257: leaves an export destination directory and its contents in place after a refused publish',
       /** @purity non-pure */
       () => {
         const directory = mkdtempSync(join(tmpdir(), 'grs-'))
@@ -1717,7 +1864,8 @@ describe('Node.js atomic writes',
           const io = createNodeIo(directory)
           writeFileSync(join(directory, PLAN), SAMPLE, 'utf8')
           const source = readScheduleFile(io, PLAN)
-          expect(() => io.writeExport('out.json', 'replacement', true, source)).toThrow('out.json: is a directory')
+          // Spec: IMPS-2257
+          expect(io.writeExport('out.json', 'replacement', true, source)).toEqual({ kind: 'destinationNotFile' })
           expect(io.readFile(join(path, 'keep'))).toBe('directory contents')
           expect(readdirSync(directory).sort()).toEqual([PLAN, 'out.json'].sort())
         } finally {
@@ -1865,14 +2013,23 @@ describe('Node.js atomic writes',
         try {
           const io = recordedNodeIo(directory)
           expect(await main(['readStamp', 'nofile.json'], io)).toBe(1)
-          expect(io.writeStderr.mock.calls).toEqual([['refused: nofile.json: no such file']])
+          expect(io.writeStderr.mock.calls).toEqual([['refused: GRS CLI cannot read a schedule: nofile.json: no such file.']])
+          // Spec: IMPS-2269
+          expect(JSON.parse(io.writeStdout.mock.calls[0]![0])).toEqual({
+            isAccepted: false,
+            refusal: {
+              refusedBy: 'page', member: 'readStamp', reason: 'openedFileUnreadable',
+              message: 'GRS CLI cannot read a schedule: nofile.json: no such file.',
+            },
+          })
+          expect(io.writeStdout.mock.calls[0]![0]).not.toContain(directory)
         } finally {
           rmSync(directory, { force: true, recursive: true })
         }
       },
     )
 
-    it.each([false, true])('IMPS-2252: replaces the ordinary backup and keeps the dated copy when upgrading = %s', async (isUpgrade) => {
+    it.each([false, true])('IMPS-2252, IMPS-2253: replaces the ordinary backup and keeps the dated copy when upgrading = %s', async (isUpgrade) => {
       const directory = mkdtempSync(join(realpathSync(tmpdir()), 'grs-'))
       try {
         const path = join(directory, PLAN)
@@ -1886,8 +2043,8 @@ describe('Node.js atomic writes',
         const firstSave = readFileSync(path, 'utf8')
         expect(readFileSync(`${path}.bak`, 'utf8')).toBe(original)
         expect(decodedScheduleOf(firstSave).grsJsonVersion).toBe(VERSION)
-        if (isUpgrade) expect(readFileSync(datedPath, 'utf8')).toBe(original)
-        expect(io.writeStderr.mock.calls.flat().some((line) => line.includes(DATED_BACKUP))).toBe(isUpgrade)
+        expect(readFileSync(datedPath, 'utf8')).toBe(original)
+        expect(io.writeStderr.mock.calls.flat().some((line) => line.includes(DATED_BACKUP))).toBe(true)
 
         clock.wait(MINUTE_MILLISECONDS)
         const secondRequest = notesRequestOf(INLINE_NOTES, stampOf(decodedScheduleOf(firstSave)))
@@ -1895,10 +2052,8 @@ describe('Node.js atomic writes',
         expect(readFileSync(`${path}.bak`, 'utf8')).toBe(firstSave)
         expect(decodedScheduleOf(io.readFile(PLAN)).scheduleData.tasks?.find((task) => task.uid === TASK_UID)?.notes)
           .toBe(INLINE_NOTES)
-        if (isUpgrade) expect(readFileSync(datedPath, 'utf8')).toBe(original)
-        expect(readdirSync(directory).sort()).toEqual(
-          (isUpgrade ? [PLAN, `${PLAN}.bak`, DATED_BACKUP] : [PLAN, `${PLAN}.bak`]).sort(),
-        )
+        expect(readFileSync(datedPath, 'utf8')).toBe(original)
+        expect(readdirSync(directory).sort()).toEqual([PLAN, `${PLAN}.bak`, DATED_BACKUP].sort())
       } finally {
         rmSync(directory, { force: true, recursive: true })
       }
@@ -2025,7 +2180,7 @@ describe('Node.js atomic writes',
           )
           expect(io.readFile(PLAN)).toBe(original)
           expect(io.readFile(backupName)).toBe('previous backup')
-          expect(io.writeStdout).not.toHaveBeenCalled()
+          expect(JSON.parse(io.writeStdout.mock.calls[0]![0])).toEqual(writeRefusalOf('applyCommands', directory))
           const retainedNames = [PLAN, backupName]
           if (isDatedRemovalBlocked) {
             retainedNames.push(DATED_BACKUP)
@@ -2059,7 +2214,8 @@ describe('Node.js atomic writes',
             },
           )
           expect(io.writeStderr.mock.calls).toEqual([[`refused: backup rename failed from ${PLAN} to ${PLAN}`]])
-          expect(io.writeStdout).not.toHaveBeenCalled()
+          // Spec: IMPS-2250, IMPS-2269
+          expect(JSON.parse(io.writeStdout.mock.calls[0]![0])).toEqual(writeRefusalOf('applyCommands', realpathSync(directory)))
           expect(readFileSync(path, 'utf8')).toBe(SAMPLE)
           expect(readdirSync(directory)).toEqual([PLAN])
           expect(lstatSync(backupPath, { throwIfNoEntry: false })).toBeUndefined()
@@ -2385,7 +2541,7 @@ describe('Node.js atomic writes',
           expect(io.writeStderr).toHaveBeenLastCalledWith(
             `refused: schedule publication failed. Backup recovery failed. Backup content remains at ${actualName}.bak and ${keptName}.`,
           )
-          expect(io.writeStdout).not.toHaveBeenCalled()
+          expect(JSON.parse(io.writeStdout.mock.calls[0]![0])).toEqual(writeRefusalOf('applyCommands', dirname(resolvedPath)))
           expect(io.readFile(givenName)).toBe(SAMPLE)
           expect(io.readFile(`${actualName}.bak`)).toBe(SAMPLE)
           expect(io.readFile(keptName)).toBe('previous backup')
@@ -2421,7 +2577,11 @@ describe('Node.js atomic writes',
           const saved = decodedScheduleOf(io.readFile(path))
           expect(saved.scheduleData.tasks?.find((task: Task) => task.uid === TASK_UID)?.notes).toBe(INLINE_NOTES)
           expect(readFileSync(`${path}.bak`, 'utf8')).toBe(SAMPLE)
-          expect(readdirSync(directory).sort()).toEqual([PLAN, `${PLAN}.bak`, 'link.json'].sort())
+          // Spec: IMPS-2246, IMPS-2253
+          const datedNames = readdirSync(directory).filter((name) => DATED_BACKUP_PATTERN.test(name))
+          expect(datedNames).toHaveLength(1)
+          expect(readFileSync(join(directory, datedNames[0]!), 'utf8')).toBe(SAMPLE)
+          expect(readdirSync(directory).sort()).toEqual([PLAN, `${PLAN}.bak`, 'link.json', datedNames[0]].sort())
         } finally {
           rmSync(directory, { force: true, recursive: true })
         }

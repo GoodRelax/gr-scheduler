@@ -466,7 +466,7 @@ type PageReply = { readonly answer: RelayedAnswer } | { readonly unanswered: Mcp
 /** @purity non-pure */
 function pageReplyOf(state: RelayState, call: RelayedCall, canceled: Promise<null>): Promise<PageReply> {
   const page = state.page
-  if (page === null) return Promise.resolve({ unanswered: pageNotConnectedResult(state.pageUrl) })
+  if (page === null) return Promise.resolve({ unanswered: pageNotConnectedResult(state.pageUrl, call.member) })
   const callId = state.nextPageCallId
   state.nextPageCallId += 1
   const deadlineMs = state.options.callDeadlineMs ?? NOT_STORED_RELAY_CALL_DEADLINE['S-654']
@@ -475,7 +475,7 @@ function pageReplyOf(state: RelayState, call: RelayedCall, canceled: Promise<nul
   sendText(page, JSON.stringify({ jsonrpc: JSON_RPC_VERSION, id: callId, method: call.member, params: call.params, ...caller }))
   return answer.then(/** @purity non-pure */ (received): PageReply => {
     if (received === 'timedOut') return { unanswered: relayTimedOutResult(call.member, deadlineMs) }
-    if (received === null) return { unanswered: pageNotConnectedResult(state.pageUrl) }
+    if (received === null) return { unanswered: pageNotConnectedResult(state.pageUrl, call.member) }
     if ('error' in received) logAt(state, 'error', `${call.member} failed in the page: ${received.error.message}`)
     return { answer: received }
   })
@@ -533,38 +533,39 @@ interface SaveTarget {
 }
 
 /** @purity non-pure */
-async function realFolderOf(folder: string): Promise<string | McpToolResult> {
+async function realFolderOf(member: string, folder: string): Promise<string | McpToolResult> {
   try {
     await mkdir(folder, { recursive: true })
     return await realpath(folder)
   } catch (error) {
-    return relayRefusalResult('saveFolderUnavailable', `The save folder ${folder} cannot be made or read: ${String(error)}`, { saveFolderPath: folder })
+    return relayRefusalResult(member, 'saveFolderUnavailable', `The save folder ${folder} cannot be made or read: ${String(error)}`, { saveFolderPath: folder })
   }
 }
 
 // Spec: AG-12
 // Trap: the real path is checked, not the name: a link or junction inside the folder can lead out of it.
 /** @purity non-pure */
-async function saveTargetOf(options: McpRelayOptions, fileName: string): Promise<SaveTarget | McpToolResult> {
-  const folder = await realFolderOf(resolve(options.saveFolder || join(homedir(), 'Documents', 'GRS')))
+async function saveTargetOf(options: McpRelayOptions, member: string, fileName: string): Promise<SaveTarget | McpToolResult> {
+  const folder = await realFolderOf(member, resolve(options.saveFolder || join(homedir(), 'Documents', 'GRS')))
   if (typeof folder !== 'string') return folder
   const named = resolve(folder, fileName)
-  const leadsOut = relayRefusalResult('badFileName', `fileName ${fileName} leads out of the save folder`, { fileName })
+  const leadsOut = relayRefusalResult(member, 'badFileName', `fileName ${fileName} leads out of the save folder`, { fileName })
   if (!isInside(folder, named)) return leadsOut
-  const parent = await realFolderOf(dirname(named))
+  const parent = await realFolderOf(member, dirname(named))
   if (typeof parent !== 'string') return parent
   const path = join(parent, basename(named))
   if (!isInside(folder, path)) return leadsOut
   const held = await lstatOrAbsent(path)
   if (held !== null && !held.isFile()) {
-    return relayRefusalResult('badFileName', `fileName ${fileName} names a folder or a link, not a file`, { fileName })
+    return relayRefusalResult(member, 'badFileName', `fileName ${fileName} names a folder or a link, not a file`, { fileName })
   }
   return { path, isExisting: held !== null }
 }
 
 /** @purity pure */
-function fileExistsResult(target: SaveTarget): McpToolResult {
+function fileExistsResult(member: string, target: SaveTarget): McpToolResult {
   return relayRefusalResult(
+    member,
     'fileExists',
     `${target.path} already exists. Ask the person whether to replace the file, ` +
       'then call again with canOverwrite true; the old file is kept as .bak.',
@@ -586,7 +587,7 @@ async function lstatOrAbsent(path: string): Promise<Awaited<ReturnType<typeof ls
 // Spec: NFR-017, IMPS-2112, AG-12, AV-21
 // Why: the new bytes go to a temporary file first, so a write that stops half way leaves the old file whole.
 /** @purity non-pure */
-async function writeSaveTarget(target: SaveTarget, bytes: Buffer): Promise<McpToolResult> {
+async function writeSaveTarget(member: string, target: SaveTarget, bytes: Buffer): Promise<McpToolResult> {
   const temporary = join(dirname(target.path), `.${basename(target.path)}.${randomBytes(TEMP_NAME_BYTES).toString('hex')}.tmp`)
   const backup = `${target.path}${BAK_SUFFIX}`
   let isMovedToBackup = false
@@ -603,7 +604,7 @@ async function writeSaveTarget(target: SaveTarget, bytes: Buffer): Promise<McpTo
     await unlink(temporary).catch(() => undefined)
     const failure = `${target.path} could not be written: ${String(error)}`
     const message = isLeftInBackup ? backupNotRestoredMessage(failure, basename(target.path), backup) : failure
-    return relayRefusalResult('saveFolderUnavailable', message, { saveFolderPath: dirname(target.path) })
+    return relayRefusalResult(member, 'saveFolderUnavailable', message, { saveFolderPath: dirname(target.path) })
   }
   const saved = { isAccepted: true, savedFilePath: target.path, savedFileBytes: bytes.length, backupFilePath: target.isExisting ? backup : null }
   return { content: [{ type: 'text', text: JSON.stringify(saved) }], structuredContent: saved }
@@ -621,12 +622,12 @@ async function saveResultOf(
   const extension = SAVED_EXTENSION_OF[call.member]!
   const fileName = toolArguments[FILE_NAME_KEY]
   const problem = saveNameProblemOf(fileName, extension)
-  if (problem !== null) return relayRefusalResult('badFileName', problem, typeof fileName === 'string' ? { fileName } : {})
+  if (problem !== null) return relayRefusalResult(call.member, 'badFileName', problem, typeof fileName === 'string' ? { fileName } : {})
   const mayReplace = toolArguments[OVERWRITE_KEY] === true || state.options.confirmsBeforeOverwrite === false
   /** @purity non-pure */
   const judged = async (): Promise<SaveTarget | McpToolResult> => {
-    const target = await saveTargetOf(state.options, fileName as string)
-    return 'path' in target && target.isExisting && !mayReplace ? fileExistsResult(target) : target
+    const target = await saveTargetOf(state.options, call.member, fileName as string)
+    return 'path' in target && target.isExisting && !mayReplace ? fileExistsResult(call.member, target) : target
   }
   const before = await judged()
   if (!('path' in before)) return before
@@ -637,7 +638,7 @@ async function saveResultOf(
   if (exported['isAccepted'] !== true || typeof value !== 'string') return mcpToolResultOf(call.member, reply.answer)
   const turn = state.lastSave.then(/** @purity non-pure */ async () => {
     const target = await judged()
-    return 'path' in target ? writeSaveTarget(target, Buffer.from(value, extension === BASE64_EXTENSION ? 'base64' : 'utf8')) : target
+    return 'path' in target ? writeSaveTarget(call.member, target, Buffer.from(value, extension === BASE64_EXTENSION ? 'base64' : 'utf8')) : target
   })
   state.lastSave = turn.catch(() => undefined)
   return turn
@@ -673,18 +674,19 @@ async function watchResultOf(
   canceled: Promise<null>,
 ): Promise<McpToolResult> {
   const page = state.page
-  if (page === null) return pageNotConnectedResult(state.pageUrl)
+  const notConnected = pageNotConnectedResult(state.pageUrl, call.member)
+  if (page === null) return notConnected
   if (!state.isWatchSubscribed) {
     state.isWatchSubscribed = true
     const subscribed = await pageResultOf(state, call, canceled)
-    if (state.page !== page) return pageNotConnectedResult(state.pageUrl)
+    if (state.page !== page) return notConnected
     if (subscribed.isError === true || subscribed.structuredContent?.['isAccepted'] === false) {
       state.isWatchSubscribed = false
       return subscribed
     }
   }
   if (state.notices.length === 0 && waitMilliseconds > 0) await noticeOrTimeout(state, waitMilliseconds, canceled)
-  if (state.page !== page) return pageNotConnectedResult(state.pageUrl)
+  if (state.page !== page) return notConnected
   const notices = state.notices
   state.notices = []
   state.isDroppingNotices = false
@@ -709,7 +711,7 @@ function namesOutsideTheEnum(toolName: string, toolArguments: unknown): McpToolR
     const message = outside === null
       ? `${key} is ${JSON.stringify(given)}, not a list of the names ${toolName} takes: ${listed.join(', ')}.`
       : `${key} holds ${named}, which ${outside.length === 1 ? 'is' : 'are'} not among the names ${toolName} takes: ${listed.join(', ')}.`
-    return relayRefusalResult('malformedRequest', message, { member: toolName, jsonPointer: `/${key}` })
+    return relayRefusalResult(toolName, 'malformedRequest', message, { jsonPointer: `/${key}` })
   }
   return null
 }
@@ -719,7 +721,7 @@ function namesOutsideTheEnum(toolName: string, toolArguments: unknown): McpToolR
 function scheduleConversionInstructionsResultOf(toolArguments: unknown): McpToolResult {
   if (toolArguments !== undefined && (!isPlainRecord(toolArguments) || Object.keys(toolArguments).length !== 0)) {
     const member = READ_HOW_TO_CONVERT_SCHEDULE_TO_GRS_JSON
-    return relayRefusalResult('malformedRequest', `${member} takes no arguments`, { member })
+    return relayRefusalResult(member, 'malformedRequest', `${member} takes no arguments`)
   }
   return { content: [{ type: 'text', text: imageToJsonPromptTextForAgent('relay') }] }
 }

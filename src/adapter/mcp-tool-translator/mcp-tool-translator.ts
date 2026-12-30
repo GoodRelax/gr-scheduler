@@ -111,10 +111,10 @@ export function mcpToolResultOf(member: string, answer: RelayedAnswer): McpToolR
 }
 
 // Why: the relay has no page to ask, so its refusals carry no stamp; no refusal carries a document (AG-2, AV-3).
-// Trap: the member rides in extra ({ member }); a caller that leaves it out sends an empty member name.
+// Spec: AV-3
 /** @purity pure */
-export function relayRefusalResult(reason: string, message: string, extra: Record<string, unknown> = {}): McpToolResult {
-  const refusal = { refusedBy: 'relay', member: '', reason, message, ...extra }
+export function relayRefusalResult(member: string, reason: string, message: string, extra: Record<string, unknown> = {}): McpToolResult {
+  const refusal = { refusedBy: 'relay', member, reason, message, ...extra }
   const structuredContent = { isAccepted: false, refusal }
   return { content: [{ type: 'text', text: JSON.stringify(structuredContent) }], structuredContent }
 }
@@ -130,9 +130,9 @@ function filledText(text: string, slots: Readonly<Record<string, string>>): stri
 
 // Spec: AG-12
 /** @purity pure */
-export function pageNotConnectedResult(pageUrl: string, member = ''): McpToolResult {
+export function pageNotConnectedResult(pageUrl: string, member: string): McpToolResult {
   const message = filledText(toolDescriptions.relayRefusals.pageNotConnected, { pageUrl })
-  return relayRefusalResult('pageNotConnected', message, { member, pageUrl })
+  return relayRefusalResult(member, 'pageNotConnected', message, { pageUrl })
 }
 
 // Spec: AG-12
@@ -140,7 +140,7 @@ export function pageNotConnectedResult(pageUrl: string, member = ''): McpToolRes
 export function relayTimedOutResult(member: string, deadlineMs: number): McpToolResult {
   const seconds = String(deadlineMs / MS_PER_SECOND)
   const message = filledText(toolDescriptions.relayRefusals.relayTimedOut, { member, seconds })
-  return relayRefusalResult('relayTimedOut', message, { member, waitedSeconds: deadlineMs / MS_PER_SECOND })
+  return relayRefusalResult(member, 'relayTimedOut', message, { waitedSeconds: deadlineMs / MS_PER_SECOND })
 }
 
 // Spec: IMPS-2112, AG-12
@@ -161,5 +161,5 @@ export function pageReconnectedNote(time: string, address: string): string {
 /** @purity pure */
 export function browserNotOpenedResult(pageUrl: string, member: string): McpToolResult {
   const message = filledText(toolDescriptions.relayRefusals.browserNotOpened, { pageUrl })
-  return relayRefusalResult('browserNotOpened', message, { member, pageUrl })
+  return relayRefusalResult(member, 'browserNotOpened', message, { pageUrl })
 }
