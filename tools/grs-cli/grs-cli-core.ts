@@ -177,6 +177,7 @@ const DIFFERENCES_TOOL: ToolDefinition = {
     required: ['beforeDocument'],
   },
 }
+// Spec: IMPS-2193
 const TOOLS: readonly ToolDefinition[] = [...relayDescriptions.tools, DIFFERENCES_TOOL]
 const TOOLS_BY_NAME = new Map(TOOLS.map((tool) => [tool.name, tool] as const))
 const HEADLESS_NAMES: ReadonlySet<string> = new Set(HEADLESS_TOOLS)
@@ -874,6 +875,7 @@ function readCheckedFile(path: string, io: CliIo): OpenedSchedule | FailedDecodi
   }
 }
 
+// Spec: IMPS-2186, IMPS-2187
 /** @purity non-pure */
 async function runInvocation(invocation: Invocation, io: CliIo): Promise<number> {
   const { member, filePath, writerName } = invocation

@@ -714,7 +714,7 @@ function namesOutsideTheEnum(toolName: string, toolArguments: unknown): McpToolR
   return null
 }
 
-// Spec: IMPS-2194
+// Spec: IMPS-2186, IMPS-2187, IMPS-2194
 /** @purity pure */
 function scheduleConversionInstructionsResultOf(toolArguments: unknown): McpToolResult {
   if (toolArguments !== undefined && (!isPlainRecord(toolArguments) || Object.keys(toolArguments).length !== 0)) {
@@ -725,14 +725,21 @@ function scheduleConversionInstructionsResultOf(toolArguments: unknown): McpTool
 }
 
 /** @purity non-pure */
-async function toolCallReplyOf(state: RelayState, id: unknown, params: unknown): Promise<McpReply | null> {
-  const name = isPlainRecord(params) ? params['name'] : undefined
-  const toolArguments = isPlainRecord(params) ? params['arguments'] : undefined
-  if (typeof name !== 'string') return { error: { code: INVALID_PARAMS, message: 'tools/call needs a tool name' } }
+async function relayOwnToolReplyOf(state: RelayState, name: string, toolArguments: unknown): Promise<McpReply | undefined> {
   if (name === READ_HOW_TO_CONVERT_SCHEDULE_TO_GRS_JSON) return { result: scheduleConversionInstructionsResultOf(toolArguments) }
   if (name === READ_SCHEMA) return { result: schemaToolResultOf(state.options, toolArguments) }
   if (name === READ_PAGE_URL) return { result: mcpToolResultOf(name, { result: { pageUrl: state.pageUrl, ...connectionStatusOf(state.admissions, state.page !== null) } }) }
   if (name === OPEN_PAGE_IN_BROWSER) return { result: await openPageResultOf(state, OPEN_PAGE_IN_BROWSER, () => connectionStatusOf(state.admissions, state.page !== null)) }
+  return undefined
+}
+
+/** @purity non-pure */
+async function toolCallReplyOf(state: RelayState, id: unknown, params: unknown): Promise<McpReply | null> {
+  const name = isPlainRecord(params) ? params['name'] : undefined
+  const toolArguments = isPlainRecord(params) ? params['arguments'] : undefined
+  if (typeof name !== 'string') return { error: { code: INVALID_PARAMS, message: 'tools/call needs a tool name' } }
+  const local = await relayOwnToolReplyOf(state, name, toolArguments)
+  if (local !== undefined) return local
   const outsideTheEnum = namesOutsideTheEnum(name, toolArguments)
   if (outsideTheEnum !== null) return { result: outsideTheEnum }
   const isSaving = Object.prototype.hasOwnProperty.call(SAVED_EXTENSION_OF, name)
@@ -760,6 +767,7 @@ async function toolCallReplyOf(state: RelayState, id: unknown, params: unknown):
   }
 }
 
+// Spec: IMPS-2193
 /** @purity non-pure */
 function mcpReplyOf(state: RelayState, id: unknown, method: string, params: unknown): McpReply | Promise<McpReply | null> {
   switch (method) {

@@ -734,6 +734,23 @@ flowchart TB
 | RA-7 | シェルへの結線 | `SingleHtmlShell` の値をその領域の現在値へ置き換え、副作用を実行して結果を出来事として戻す | `SF-6`、`SF-7`、内側の 3 層の可変状態の検査、コンポーネントの辺の検査 |
 | RA-8 | 性能 | 領域を新しく足すたびに、`LM-19` の手順で 1 フレームの時間を測る（既にある領域を共有の関数へ移すときは、ADR-002 の Consequences のとおり束ごとに測る）。<br>`LM-19` が記す 2026-09-14 の実測より悪くしない | `LM-19`、ADR-002 の Consequences |
 
+ADR-003 — 実績は日付で持ち、長さは日付から求める
+
+**Context** —— 実績の長さだけを持つと、計算し直したときに、人が非稼働日に置いた実績バーの端がどの日だったか分からなくなる（`JDG-67`、`JDG-69`、CR-376）。
+
+**Decision** —— `GRS` は、実績開始日を `actualStart` に、着手してから完了するまでの実績最終日を `stop` に、実績終了日を `actualFinish` に持つ。  
+MSPDI の `Stop` は実績部分が終わる日を表す。  
+`GRS` は `stop` を同じ意味で使う。  
+着手したタスクが完了したかどうかは、`actualFinish` の有無だけで見分ける。  
+`actualStart` と `actualFinish` の両方に値があるときだけ完了とする。  
+着手済みで完了していないタスクでは、`resume`（再開予定日）と `resumeValid`（再開日確定）の組だけで中断を見分ける。  
+`stop` は実績最終日を、`percentComplete` は完了率を表す。
+
+**Status** —— `Accepted`。
+
+**Consequences** —— 人が非稼働日に置いた実績バーの端は、計算し直してもその日に残る。  
+`GRS` から MSPDI に書き出して取り込み直しても、`stop` の日付は残る。
+
 ADR-004 — 日付が進捗を決め、`MSPDI` の元の値は相手の記録として残す  
 Dates decide progress, and the original MSPDI values stay as the other party's record
 
@@ -796,7 +813,7 @@ A calculation change requires a `GRS JSON` version increase and a conversion to 
 | --- | --- | --- |
 | NF-1 | Chapter 5.3（ファイル構成）の図 | **ディレクトリ木はコードブロックで足りる。<br>** 図にすると生成物が 1 つ増え、原稿と食い違う余地が生まれる |
 | NF-2 | Chapter 5.5 の相互作用のシーケンス図 | **表 T-067 と 表 T-077 が順序を持つ。<br>** どちらも順ごとに担い手を書いているので、**図にしても表以上の情報が出ない** |
-| NF-3 | `Agent API` の 33 メンバの図 | **表 T-107 が全数を持つ。<br>** 図に書き写すと 2 か所で管理することになる（表 T-064 の `PI-17` が MUST NOT で禁じている） |
+| NF-3 | `Agent API` の 34 メンバの図 | **表 T-107 が全数を持つ。<br>** 図に書き写すと 2 か所で管理することになる（表 T-064 の `PI-17` が MUST NOT で禁じている） |
 | NF-4 | 図の席番号 F-008 と F-009 | ⚠️ **欠番のままとする。<br>** 使われないまま残った席番号であり、**別のものに割り当て直してはならない（MUST NOT）** —— F-002 〜 F-007 の封印と同じ扱いである |
 
 **意図して払う代償の全数を 表 T-073 に示す。**

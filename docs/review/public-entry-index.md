@@ -713,8 +713,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ApplyOutcome` | entry | type | `src/use-case/apply-document-change/apply-document-change.ts#ApplyOutcome` | -- | type ApplyOutcome = \| { readonly ok: false; readonly refusal: ChangeRefusal } \| |
 | `BatchRefusal` | entry | type | `src/use-case/apply-document-change/document-change-plan.ts#BatchRefusal` | PI-8 | 型。 |
 | `ChangeAudience` | entry | interface | `src/use-case/apply-document-change/apply-document-change.ts#ChangeAudience` | PI-8 | 型。 |
-| `ChangedViewValues` | entry | interface | `src/use-case/apply-document-change/document-change-plan.ts#ChangedViewValues` | -- | interface ChangedViewValues |
-| `changedViewValuesOf` | entry | function | `src/use-case/apply-document-change/document-change-plan.ts#changedViewValuesOf` | -- | function changedViewValuesOf(current: Document, saved: Document): ChangedViewValues |
+| `ChangedViewValues` | entry | interface | `src/use-case/apply-document-change/document-change-plan.ts#ChangedViewValues` | PI-8 | 型。 |
+| `changedViewValuesOf` | entry | function | `src/use-case/apply-document-change/document-change-plan.ts#changedViewValuesOf` | PI-8 | `non-pure`。 |
 | `ChangeRefusal` | entry | type | `src/use-case/apply-document-change/document-change-plan.ts#ChangeRefusal` | PI-8 | 型。 |
 | `ChangeStep` | entry | interface | `src/use-case/undo-edit/undo-edit.ts#ChangeStep` | -- | interface ChangeStep |
 | `DocumentCommand` | entry | type | `src/use-case/edit-document/edit-document.ts#DocumentCommand` | PI-8 | 型。 |
@@ -722,8 +722,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `EditReport` | entry | interface | `src/use-case/edit-document/edit-document.ts#EditReport` | -- | interface EditReport |
 | `HeldDocument` | entry | interface | `src/use-case/undo-edit/undo-edit.ts#HeldDocument` | PI-8 | 型。 |
 | `ImportCall` | entry | type | `src/use-case/apply-document-change/document-change-plan.ts#ImportCall` | -- | type ImportCall<TChoice extends ImportRequest['choice']> = Omit< |
-| `isSameApartFromViewValues` | entry | function | `src/use-case/apply-document-change/document-change-plan.ts#isSameApartFromViewValues` | -- | function isSameApartFromViewValues(one: Document, other: Document): boolean |
-| `isUnsavedEditsDiscardAgreed` | entry | function | `src/use-case/apply-document-change/document-change-plan.ts#isUnsavedEditsDiscardAgreed` | -- | function isUnsavedEditsDiscardAgreed(held: Document, refused: Document \| null, expectedStamp: DocumentStamp \| null): boolean |
+| `isSameApartFromViewValues` | entry | function | `src/use-case/apply-document-change/document-change-plan.ts#isSameApartFromViewValues` | PI-8 | `non-pure`。 |
+| `isUnsavedEditsDiscardAgreed` | entry | function | `src/use-case/apply-document-change/document-change-plan.ts#isUnsavedEditsDiscardAgreed` | PI-8 | `non-pure`。 |
 | `PlanInput` | entry | interface | `src/use-case/apply-document-change/document-change-plan.ts#PlanInput` | PI-8 | 型。 |
 | `replaceDocument` | entry | function | `src/use-case/apply-document-change/apply-document-change.ts#replaceDocument` | PI-8 | `non-pure`。 |
 | `ReplacementCall` | entry | type | `src/use-case/apply-document-change/document-change-plan.ts#ReplacementCall` | PI-8 | 型。 |
@@ -795,7 +795,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `isCommandDay` | entry | function | `src/use-case/edit-document/edit-document.ts#isCommandDay` | -- | function isCommandDay(value: unknown): value is string |
 | `isDayType` | entry | function | `src/use-case/edit-document/edit-calendar.ts#isDayType` | PI-9 | 数が曜日の種類（1 〜 7、1 は日曜、`AT-73`）か。 |
 | `isRefusedHyperlinkAddress` | entry | function | `src/use-case/edit-document/edit-document.ts#isRefusedHyperlinkAddress` | -- | function isRefusedHyperlinkAddress(address: string): boolean |
-| `isSameValue` | entry | function | `src/use-case/edit-document/edit-document.ts#isSameValue` | -- | function isSameValue(left: unknown, right: unknown): boolean |
+| `isSameValue` | entry | function | `src/use-case/edit-document/edit-document.ts#isSameValue` | PI-9 | `non-pure`。 |
 | `keyOutsideOf` | entry | function | `src/use-case/edit-document/edit-document.ts#keyOutsideOf` | -- | function keyOutsideOf(row: object, allowed: object): string \| undefined |
 | `listsOf` | entry | function | `src/use-case/edit-document/edit-document.ts#listsOf` | PI-9 | スケジュールデータの並びを、無い鍵を空の並びとして読む |
 | `MilestoneShape` | entry | type | `src/use-case/edit-document/edit-task.ts#MilestoneShape` | -- | type MilestoneShape = NonNullable<TaskStyle['milestoneShape']> |
@@ -1671,7 +1671,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 
 | name | reach | kind | declared in | T-064 | what it is for / its declaration |
 | --- | --- | --- | --- | --- | --- |
-| `ChangedFileAsk` | entry | type | `src/adapter/file-gateway/file-store.ts#ChangedFileAsk` | -- | type ChangedFileAsk = () => Promise<boolean> |
+| `ChangedFileAsk` | entry | type | `src/adapter/file-gateway/file-store.ts#ChangedFileAsk` | PI-22 | 型。 |
 | `ChosenFileSaveRequest` | entry | interface | `src/adapter/file-gateway/file-gateway.ts#ChosenFileSaveRequest` | PI-22 | 型。 |
 | `ChosenFileWrite` | entry | interface | `src/adapter/file-gateway/file-store.ts#ChosenFileWrite` | PI-22 | 型。 |
 | `ChosenWriteDestination` | entry | type | `src/adapter/file-gateway/file-store.ts#ChosenWriteDestination` | PI-22 | 型。 |
@@ -3593,4 +3593,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1550 name(s) leave through a public entry (995 of them published by table T-064), 1718 more are exported by a file and not by its entry.
+Totals: 1550 name(s) leave through a public entry (1001 of them published by table T-064), 1718 more are exported by a file and not by its entry.

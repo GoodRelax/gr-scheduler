@@ -15,7 +15,13 @@ const TASK_UID = 2
 const LINKED_UID = 47
 const GONE_UID = 2147483647
 const SAMPLE = JSON.stringify(sampleSchedule)
-const EXPECTED_PERCENT_TEXT = 'To know whether a task is finished, check the actual finish, not `percentComplete`.'
+const EXPECTED_PERCENT_COMPLETE_SENTENCES = [
+  'A task is finished only when both `actualStart` and `actualFinish` have values.',
+  '`stop` is the last day of actual work so far.',
+  '`stop` does not mean that the task is finished or suspended.',
+  'When the planned working time is zero, as for a milestone, the value is 100 if the task has an actual finish, and 0 if not.',
+]
+const EXPECTED_READ_TASKS_SENTENCE = 'In the answer of `readTasks`, `progressStatus` is `finished` for a finished task.'
 
 type Loose = Record<string, unknown>
 type Task = NonNullable<Document['scheduleData']['tasks']>[number]
@@ -210,6 +216,15 @@ describe('the explanation of percentComplete (IMPS-2175)', () => {
   it.each([['--help'], ['readTasks', '--help'], ['readSearchRows', '--help']])('is in %s %s', async (...args) => {
     const cli = cliOver({})
     expect(await cli.run(...args)).toBe(0)
-    expect(cli.stdout.join('\n')).toContain(EXPECTED_PERCENT_TEXT)
+    const helpText = cli.stdout.join('\n')
+    for (const sentence of EXPECTED_PERCENT_COMPLETE_SENTENCES) {
+      expect(helpText.split(sentence), sentence).toHaveLength(2)
+    }
+  })
+
+  it.each([['--help'], ['readTasks', '--help']])('explains the finished status in %s %s', async (...args) => {
+    const cli = cliOver({})
+    expect(await cli.run(...args)).toBe(0)
+    expect(cli.stdout.join('\n').split(EXPECTED_READ_TASKS_SENTENCE)).toHaveLength(2)
   })
 })

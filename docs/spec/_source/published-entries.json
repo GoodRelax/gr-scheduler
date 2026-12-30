@@ -3843,6 +3843,42 @@
        "⭐ `AdvanceScreenSession`・`OperateThroughAgentApi`・`SingleHtmlShell` が読むために公開した（CR-935）"
       ]
      }
+    },
+    {
+     "name": "ChangedViewValues",
+     "note": {
+      "ja": [
+       "型。",
+       "保存した文書と現在の文書で値が違う表示の設定の名の並び"
+      ]
+     }
+    },
+    {
+     "name": "changedViewValuesOf",
+     "note": {
+      "ja": [
+       "`non-pure`。",
+       "現在の文書と保存した文書を比べて、値が違う表示の設定を `ChangedViewValues` で返す"
+      ]
+     }
+    },
+    {
+     "name": "isSameApartFromViewValues",
+     "note": {
+      "ja": [
+       "`non-pure`。",
+       "2 つの文書が、表示の設定の値を除いて同じかを返す"
+      ]
+     }
+    },
+    {
+     "name": "isUnsavedEditsDiscardAgreed",
+     "note": {
+      "ja": [
+       "`non-pure`。",
+       "保存していない編集を捨てることに人が同意した状態かを返す"
+      ]
+     }
     }
    ]
   },
@@ -4244,6 +4280,15 @@
        "⭐ `InputCommandTranslator` が読むために公開した（CR-935）"
       ]
      }
+    },
+    {
+     "name": "isSameValue",
+     "note": {
+      "ja": [
+       "`non-pure`。",
+       "2 つの値が、文書の値として等しいかを返す"
+      ]
+     }
     }
    ]
   },
@@ -4522,7 +4567,7 @@
      "after": {
       "ja": [
        "。",
-       "⚠️ 外へ公開する 33 メンバの名前は `_assets/tbl-agent-api-members.md` の 表 T-107 が持つ。",
+       "⚠️ 外へ公開する 34 メンバの名前は `_assets/tbl-agent-api-members.md` の 表 T-107 が持つ。",
        "本表に書き写さない（MUST NOT）"
       ]
      }
@@ -5879,6 +5924,15 @@
      "after": {
       "ja": [
        "⭐ `SingleHtmlShell` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "ChangedFileAsk",
+     "note": {
+      "ja": [
+       "型。",
+       "ファイルが開いた後に変わっていたとき、上書きしてよいかを人に問う関数"
       ]
      }
     }

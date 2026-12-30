@@ -67,7 +67,7 @@
     "Dependencies. A dependency sits in the predecessorLinks list of the later task and names the earlier task by predecessorUid.",
     "PredecessorLink.type is a number: 0 finish-to-finish, 1 finish-to-start, 2 start-to-finish, 3 start-to-start.",
     "linkLag is in tenths of a minute whatever lagFormat says: one working day of lag is project.minutesPerDay x 10.",
-    "Progress. percentComplete follows from the dates: to record progress write actualStart and actualFinish, or stop while the task is unfinished. `percentComplete` is calculated: actual working time divided by planned working time. The value of a finished task can be below or above 100. For example, 200 means that the task took twice the planned working time. To know whether a task is finished, check the actual finish, not `percentComplete`.",
+    "Progress. percentComplete follows from the dates: to record progress write actualStart and actualFinish, or stop while the task is unfinished. `percentComplete` is calculated: actual working time divided by planned working time. When the planned working time is zero, as for a milestone, the value is 100 if the task has an actual finish, and 0 if not. The value of a finished task can be below or above 100. For example, 200 means that the task took twice the planned working time. A task is finished only when both `actualStart` and `actualFinish` have values. `stop` is the last day of actual work so far. `stop` does not mean that the task is finished or suspended.",
     "New uids. Tasks, resources, assignments and calendars share one counter: a new uid is scheduleData.highestIssuedUid plus 1, and uids are never reused. In one applyCommands batch each create takes the next number, so a later command of the same batch can name the new uid.",
     "Milestones. Task.milestone is the fact; the task style draws the milestone: a milestone has milestoneShape, any other task has taskShape.",
     "Absent values. A value that is not there is a property left out, never null; to remove an optional property, name the property in the clear list of an edit command.",
@@ -177,7 +177,7 @@
   },
   "before": {
    "ja": [
-    "**`Agent API` は 1 つの面に 33 のメンバをフラットに並べる。**",
+    "**`Agent API` は 1 つの面に 34 のメンバをフラットに並べる。**",
     "用途別に分けない理由は Chapter 5.2 が持つ（`R2.5`）。",
     "いまの版は `{version}` である（`AM-1` が返す値）。",
     "版は、文書の形式の版（`FR-073`）と同じ書式の semver（`MAJOR.MINOR.PATCH`）である —— 呼び方が変われば、版はそれまでのどの版よりも大きくなる（表 T-035 の `AG-1`）。",
@@ -561,7 +561,7 @@
       "With followsScreenFiltersAndSort true (the default) the column filters and sort the person has set on the task table are applied, so you get the same rows in the same order as on screen. To change the filters and sort as the person would, send editTableWindow through applyCommands; the person's table changes too.",
       "Up to limit task rows (at most 100) are returned from offset. The answer lists the task table's columns (columnKey, on-screen names, value type), the total task row count (taskRowCount) and the next offset. taskRowCount counts every task row the word and the filters keep, milestones and parent tasks included; a milestone row has milestone true.",
       "Plan and actual: in a task row, start and finish are the plan (the columns Planned Start and Planned Finish; the finish of a milestone row is the same as the start), and percentComplete, actualStart and actualFinish are the actual (the columns Progress, Actual Start and Actual Finish).",
-      "`percentComplete` is calculated: actual working time divided by planned working time. The value of a finished task can be below or above 100. For example, 200 means that the task took twice the planned working time. To know whether a task is finished, check the actual finish, not `percentComplete`.",
+      "`percentComplete` is calculated: actual working time divided by planned working time. When the planned working time is zero, as for a milestone, the value is 100 if the task has an actual finish, and 0 if not. The value of a finished task can be below or above 100. For example, 200 means that the task took twice the planned working time. A task is finished only when both `actualStart` and `actualFinish` have values. `stop` is the last day of actual work so far. `stop` does not mean that the task is finished or suspended.",
       "The status column only compares dates with the status date; for the exact delay analysis call readDelayDiagnosis."
      ]
     },
@@ -639,15 +639,16 @@
     "carries": {
      "ja": [
       "条件の全部に当たるタスクを、選んだ列だけで返す（`FR-388` の 表 T-758）。",
+      "`progressStatus` の列を返すとき、完了したタスクの値は `finished` となる。",
       "画面の列のフィルターと並べ替えには従わず、画面も文書も変えない。"
      ],
      "en": [
-      "Returns the tasks that meet every condition given, with the chosen columns and always taskUid.",
+      "Returns the tasks that meet every condition given, with the chosen columns and always taskUid. In the answer of `readTasks`, `progressStatus` is `finished` for a finished task.",
       "readTasks does not follow the column filters and sort of the screen, and changes neither the screen nor the document.",
       "matchingTaskCount is the number of tasks that meet the conditions across all pages.",
       "A task is Delayed when the task is unfinished and, compared with the status date, is in progress past the planned finish, not started past the planned start, or suspended past the planned resume date. GRS refuses isDelayedOnly true when the document has no status date.",
       "missingTaskUids lists the uids in taskUids that name no task in the document; a task that another condition leaves out is not listed.",
-      "`percentComplete` is calculated: actual working time divided by planned working time. The value of a finished task can be below or above 100. For example, 200 means that the task took twice the planned working time. To know whether a task is finished, check the actual finish, not `percentComplete`.",
+      "`percentComplete` is calculated: actual working time divided by planned working time. When the planned working time is zero, as for a milestone, the value is 100 if the task has an actual finish, and 0 if not. The value of a finished task can be below or above 100. For example, 200 means that the task took twice the planned working time. A task is finished only when both `actualStart` and `actualFinish` have values. `stop` is the last day of actual work so far. `stop` does not mean that the task is finished or suspended.",
       "To search by a word, call readSearchRows."
      ]
     },

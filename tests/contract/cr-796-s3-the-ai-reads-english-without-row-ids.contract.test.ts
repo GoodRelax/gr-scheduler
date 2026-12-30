@@ -197,6 +197,55 @@ describe('CR-796 slice 3 -- grs-commands.schema.json reads English', () => {
   })
 })
 
+const TASK_PROGRESS_SENTENCES = [
+  'A task is finished only when both `actualStart` and `actualFinish` have values.',
+  '`stop` is the last day of actual work so far.',
+  '`stop` does not mean that the task is finished or suspended.',
+]
+const PERCENT_COMPLETE_SENTENCES = [
+  ...TASK_PROGRESS_SENTENCES,
+  'When the planned working time is zero, as for a milestone, the value is 100 if the task has an actual finish, and 0 if not.',
+]
+const READ_TASKS_SENTENCES = [
+  ...PERCENT_COMPLETE_SENTENCES,
+  'In the answer of `readTasks`, `progressStatus` is `finished` for a finished task.',
+]
+const OLD_PERCENT_COMPLETE_SENTENCE = 'To know whether a task is finished, check the actual finish, not `percentComplete`.'
+const OLD_ZERO_PLANNED_TIME_SENTENCE = 'Without planned working time, the value is 100 after actualFinish, else 0.'
+
+const erd = readJson('docs/spec/_source/erd.json') as {
+  readonly entities: readonly {
+    readonly name: string
+    readonly columns: readonly { readonly name: string; readonly schemaNote?: { readonly en: string } }[]
+  }[]
+}
+const percentCompleteColumn = erd.entities.find((entity) => entity.name === 'Task')
+  ?.columns.find((column) => column.name === 'percentComplete')
+const documentSchema = readJson('docs/spec/_source/grs-document.schema.json')
+
+// Spec: IMPS-2175
+describe('the descriptions of task progress', () => {
+  it.each([
+    ['Task.percentComplete manuscript', percentCompleteColumn?.schemaNote?.en, PERCENT_COMPLETE_SENTENCES],
+    ['Task.percentComplete schema', documentSchema.$defs.Task.properties.percentComplete.description, PERCENT_COMPLETE_SENTENCES],
+    ['GRS JSON notes manuscript', members.schemaNotes.text.en.join('\n'), PERCENT_COMPLETE_SENTENCES],
+    ['Relay GRS JSON notes', descriptions.schemaNotes, PERCENT_COMPLETE_SENTENCES],
+    ['readTasks manuscript', memberRows.find((member) => member.name === 'readTasks')?.carries.en.join('\n'), READ_TASKS_SENTENCES],
+    ['Relay readTasks', tools.find((tool) => tool.name === 'readTasks')?.description, READ_TASKS_SENTENCES],
+    ['readSearchRows manuscript', memberRows.find((member) => member.name === 'readSearchRows')?.carries.en.join('\n'), PERCENT_COMPLETE_SENTENCES],
+    ['Relay readSearchRows', tools.find((tool) => tool.name === 'readSearchRows')?.description, PERCENT_COMPLETE_SENTENCES],
+    ['setTaskProgressStatus manuscript', commandRows.find((row) => row.name === 'setTaskProgressStatus')?.carries.en.join('\n'), TASK_PROGRESS_SENTENCES],
+    ['setTaskProgressStatus schema', commandsSchema.$defs.setTaskProgressStatus.description, TASK_PROGRESS_SENTENCES],
+  ] as const)('%s gives each required sentence exactly once', (_name, description, requiredSentences) => {
+    expect(typeof description).toBe('string')
+    for (const sentence of requiredSentences) {
+      expect(description.split(sentence), sentence).toHaveLength(2)
+    }
+    expect(description).not.toContain(OLD_PERCENT_COMPLETE_SENTENCE)
+    expect(description).not.toContain(OLD_ZERO_PLANNED_TIME_SENTENCE)
+  })
+})
+
 describe('CR-796 slice 3 -- the printed tables stay Japanese', () => {
   it('tbl-agent-api-members.md still holds its Japanese words', () => {
     expect(readText('docs/spec/_assets/tbl-agent-api-members.md')).toContain('一括の書き込み')
