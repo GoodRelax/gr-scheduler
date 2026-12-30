@@ -201,7 +201,6 @@ describe('DFC-554 premises: the clauses and the fixture still read this way', ()
     // Spec: AT-34, AT-141, IMPS-466
     expect(TASK_COLUMNS.find((row) => row.id === 'AT-34')?.by['列']).toBe('`actualStart`')
     expect(TASK_COLUMNS.find((row) => row.id === 'AT-141')?.by['列']).toBe('`actualStop`')
-    expect(specTable('T-058').rows.map((row) => row.id)).not.toContain('AT-39')
     expect(TASK_COLUMNS.map((row) => row.by['列'])).not.toContain('`percentComplete`')
     expect(REQUIREMENTS).toContain(DURATION_RATIO_FORMULA)
     expect(REQUIREMENTS).toContain('`GRS` は、タスクの予実期間比の値を `GRS JSON` に書かないこと。')

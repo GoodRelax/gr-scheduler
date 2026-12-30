@@ -103,12 +103,8 @@ function rowWords(list: readonly RowWords[], id: string): RowWords {
   return found
 }
 
-describe('E-08 -- the words of the reasons the review rewrote', () => {
-  // Spec: EX-3, IMPS-1033
-  it('RS-77 has no dictionary entry after retirement', () => {
-    expect(DICTIONARY.reasons).not.toContainEqual(expect.objectContaining({ specTableRowId: 'RS-77' }))
-  })
 
+describe('E-08 -- the words of the reasons the review rewrote', () => {
   it.each(REASON_WORDS)('%s says what CR-712 chose', (id, textJa, textEn, nextJa, nextEn) => {
     const words = rowWords(DICTIONARY.reasons, id)
     expect(words.text).toEqual({ ja: textJa, en: textEn })

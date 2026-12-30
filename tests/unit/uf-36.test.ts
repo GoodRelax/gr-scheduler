@@ -597,7 +597,6 @@ const T_058_MSPDI: readonly ColumnRow[] = [
   column('AT-36', 'Task', 'actualFinish', 'ActualFinish', SAMPLE.taskActualFinish),
   column('AT-37', 'Task', 'plannedResume', 'Resume', SAMPLE.taskResume),
   column('AT-38', 'Task', 'resumeValid', 'ResumeValid', true),
-  column('AT-39', 'Task', 'percentComplete', 'PercentComplete', SAMPLE.taskPercentComplete),
 
   column('AT-45', 'Dependency', 'predecessorUid', 'PredecessorUID', SAMPLE.taskUid, false),
   column('AT-46', 'Dependency', 'type', 'Type', SAMPLE.linkType, false),

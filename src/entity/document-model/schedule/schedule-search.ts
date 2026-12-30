@@ -42,7 +42,7 @@ export type TaskSearchRow = {
 function progressOf(task: Task, percentOf: ActualToPlannedDurationPercentOf | null):
   Pick<TaskSearchRow, 'actualToPlannedDurationPercent' | 'actualStart' | 'actualFinish'> {
   return {
-    actualToPlannedDurationPercent: percentOf === null ? null : percentOf(task),
+    actualToPlannedDurationPercent: percentOf?.(task) ?? null,
     actualStart: task.actualStart ?? null,
     actualFinish: task.actualFinish ?? null,
   }

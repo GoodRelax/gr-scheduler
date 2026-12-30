@@ -108,8 +108,8 @@ function unfinishedDatesOf(task: Task, within: WorkingCalendar): MspdiTaskDates 
 /** @purity pure */
 function finishedDatesOf(task: Task, within: WorkingCalendar): MspdiTaskDates {
   if (task.actualStart === undefined || task.actualFinish === undefined) return plannedDatesOf(task, within)
-  const actualStart = mspdiDateTimeOf(task.actualStart, within, startSideOf(task))
   const actualFinish = mspdiDateTimeOf(task.actualFinish, within, 'finish')
+  const actualStart = mspdiDateTimeOf(task.actualStart, within, startSideOf(task))
   return { start: actualStart, finish: actualFinish, actualStart, actualFinish, actualStop: undefined }
 }
 

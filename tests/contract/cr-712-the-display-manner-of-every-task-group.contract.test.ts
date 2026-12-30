@@ -209,6 +209,10 @@ function invariantRows(): readonly string[] {
   return out
 }
 
+
+// Why: CR-949 retired the reason row that told the work written back; the cases pin that it stays retired.
+const RETIRED_WORK_REASON = 'RS-77'
+
 describe('FR-076: the display column is the one place that decides', () => {
   it('FR-076 reads as CR-712 E-02 and E-06 wrote it', () => {
     expect(REQUIREMENTS).toContain(FR_076_THE_COLUMN_HOLDS_IT)
@@ -267,10 +271,10 @@ describe(`T-233 display column -- ${FR_076_THE_COLUMN_HOLDS_IT}`, () => {
   })
 
   // Spec: EX-3, IMPS-1033, T-233
-  it('RS-77 is retired from the reason roster and its dictionary', () => {
-    expect(ROSTER.reasons).not.toContainEqual(expect.objectContaining({ id: 'RS-77' }))
-    expect(WORDS.reasons).not.toContainEqual(expect.objectContaining({ specTableRowId: 'RS-77' }))
-    expect(specTable('T-233').rows).not.toContainEqual(expect.objectContaining({ id: 'RS-77' }))
+  it(`${RETIRED_WORK_REASON} is retired from the reason roster and its dictionary`, () => {
+    expect(ROSTER.reasons).not.toContainEqual(expect.objectContaining({ id: RETIRED_WORK_REASON }))
+    expect(WORDS.reasons).not.toContainEqual(expect.objectContaining({ specTableRowId: RETIRED_WORK_REASON }))
+    expect(specTable('T-233').rows).not.toContainEqual(expect.objectContaining({ id: RETIRED_WORK_REASON }))
   })
 
   // Spec: RS-52, RS-120, RS-121, RS-122
@@ -292,7 +296,7 @@ describe(`T-233 display column -- ${FR_076_THE_COLUMN_HOLDS_IT}`, () => {
     const ex3 = specTable('T-033').rows.find((one) => one.id === 'EX-3')
     expect(ex3, 'table T-033 has EX-3').toBeDefined()
     expect((ex3?.cells ?? []).join(' ')).toContain('`GRS` は、作業時間と費用の制限を実行前の一覧だけで知らせること（`IMPS-1033`）。')
-    expect((ex3?.cells ?? []).join(' ')).not.toContain('RS-77')
+    expect((ex3?.cells ?? []).join(' ')).not.toContain(RETIRED_WORK_REASON)
     expect(REQUIREMENTS).toContain('作成者が `IC-2` の選択面で `MSPDI XML`（`IO-1`）を選んだとき、`GRS` は、ファイルを書く前に制限事項の画面（`MSPDI Export Limitations Dialog`、`U-73`）を示すこと。')
   })
 

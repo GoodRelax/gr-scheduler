@@ -508,11 +508,14 @@ export async function openDocumentIntoHold(
   const choice = await flow.askHowToOpen(current, incomingFileOf(readIn, incoming), DOCUMENT_FORMAT_OF[readIn.format])
   if (choice === null) return false
   const isDiscardConfirmed = choice === 'replace'
-  if (choice !== 'merge') {
+  // Why: a replace or an overlay asks about Baseline 0 at once; a merge asks after its mapping question (QN-22).
+  /** @purity non-pure */
+  const isBaselineChosen = async (): Promise<boolean> => {
     const chosen = await incomingWithBaselineChoice(hands, flow, { format: readIn.format, choice, incoming })
-    if (chosen === null) return false
-    incoming = chosen
+    if (chosen !== null) incoming = chosen
+    return chosen !== null
   }
+  if (choice !== 'merge' && !(await isBaselineChosen())) return false
 
   const importing = {
     incoming,
@@ -543,14 +546,10 @@ export async function openDocumentIntoHold(
     if (mapping.kind === 'cancelImport') return false
     mergeAnswers = { mapping }
   }
-  if (choice === 'merge') {
-    const chosen = await incomingWithBaselineChoice(hands, flow, { format: readIn.format, choice, incoming })
-    if (chosen === null) return false
-    incoming = chosen
-  }
+  if (choice === 'merge' && !(await isBaselineChosen())) return false
 
-  // Trap: read again here, not current, which predates the waits.
-  const request = { ...importing, choice, merge: mergeAnswers, current: hands.readHeld().document }
+  // Trap: read again here, not current, which predates the waits; incoming may have lost its baseline to QN-22.
+  const request = { ...importing, incoming, choice, merge: mergeAnswers, current: hands.readHeld().document }
   return applyMergedDocument(outer, reading, { request, byteLength: readIn.byteLength, droppedNames, newer })
 }
 

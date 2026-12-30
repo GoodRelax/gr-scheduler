@@ -475,14 +475,14 @@ const DONE = 2
 // Why: a ring of predecessor links refuses an MSPDI file; a GRS JSON document keeps such a ring for VC-1 to find.
 /** @purity pure */
 function predecessorCycleFault(tasks: readonly Task[]): TaskStructureFault | null {
-  const byUid = new Map(tasks.map((task) => [task.uid, task] as const))
+  const predecessorsOf = new Map(tasks.map((task) => [task.uid, task.predecessorLinks?.map((link) => link.predecessorUid) ?? []] as const))
   const state = new Map<number, number>()
   for (const first of tasks) {
     if ((state.get(first.uid) ?? UNSEEN) !== UNSEEN) continue
     const path: { readonly uid: number; readonly next: readonly number[]; at: number }[] = []
     const enter = (uid: number): void => {
       state.set(uid, ON_PATH)
-      path.push({ uid, next: (byUid.get(uid)?.predecessorLinks ?? []).map((link) => link.predecessorUid), at: 0 })
+      path.push({ uid, next: predecessorsOf.get(uid) ?? [], at: 0 })
     }
     enter(first.uid)
     while (path.length > 0) {
@@ -494,7 +494,7 @@ function predecessorCycleFault(tasks: readonly Task[]): TaskStructureFault | nul
         continue
       }
       top.at += 1
-      if (!byUid.has(next)) continue
+      if (!predecessorsOf.has(next)) continue
       const seen = state.get(next) ?? UNSEEN
       if (seen === ON_PATH) {
         return { reason: 'predecessorCycle', fault: mspdiFault(`/${PATHS.task}[uid=${String(top.uid)}]`, `predecessor Task UID ${String(next)} closes a ring of predecessor links`) }
