@@ -58,7 +58,6 @@ OPQ の番号は使い回さない。
 | OPQ-22 | 時刻を表示していないとき、進捗ステータスマークの 1 押し（`PV-1`）で実績の開始に何を書くか | `PV-1`・`GO-7`・表 T-350 の `WT-1`・`WT-5` | 持ち主 | 予定の開始の日に既定の開始時刻を付けた値を書く。<br>時刻を表示しないときのダミーの掴み（`GO-7`）も既定の開始時刻を書くので、2 つの入口が同じ値を書く | ダミーの実績の契約の試験（`cr-756`） | D | `PV-1` |
 | OPQ-24 | 取次（GRS Relay）が自分で断ったときの答えの形を、仕様のどこに書くか | 表 T-400 の `AV-3`・`AV-4`・`design-mcp-relay.md` の 5 節・`UF-186` | 持ち主 | 推奨は取次の拒否を表 T-400 の別の行に足す形（取次の拒否はページが無いときの答えで、持てる値が違う） | `tests/contract/cr-765-t-400-the-value-types.contract.test.ts` | E | `AV-4` |
 | OPQ-80 | 操作の記録をクリップボードへ渡せなかったとき、残した行をもう一度渡す道を持たせるか、持たせるならどの形にするか | `FR-102` の 表 T-623 の `IMPS-822`・表 T-233 の `RS-15`・`_assets/tbl-state-machines.md` の `interactionRecordingStateMachine`（`interactionRecordHandOutFailed` と `interactionRecordToggled` の升）・BGQA22 の問 2 | 持ち主 | β では今のまま —— 渡せなかったら `RS-15` で告げ、記録の溜めを空にせずに残すが、渡し直す入口は持たず、次に `IC-76` で記録を始めると `beginInteractionRecord` が溜めを空にする（持ち主の答え a、2026-12-06）。<br>β の後に決める候補は 2 つ: 次に記録を始めても前の行を消さずに続けて足し、次に渡せたとき前の分も一緒に渡す（行の上限 `S-207` の中で、入口は増えない）／渡せなかった知らせに「もう一度渡す」入口を足す（画面の入口が増える） | `tests/contract/state-machine-interaction-record.contract.test.ts` | C | `IMPS-822` `RS-15` `IC-76` `S-207` |
-| OPQ-93 | GRS は重ねで前回予定の置き換えをどの文で尋ねるか | `OP-4`、BGQA135、BGQA136 の問 3-1 | 持ち主 | 置き換えと合流の問いは `QN-22` に決まった（BGQA136 の問 3-3）。<br>重ねの確認文だけが残る。 | 前回予定の確認 | C | `FR-015` `FR-021` |
 
 ## A.4 Changelog (変更履歴)
 

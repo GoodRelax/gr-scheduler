@@ -3085,7 +3085,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `isDeliveringNoticesIn` | entry | function | `src/use-case/advance-screen-session/session-readings.ts#isDeliveringNoticesIn` | PI-39 | 変更を届けている最中か（表 T-286） ⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した） |
 | `isEditingFieldIn` | entry | function | `src/use-case/advance-screen-session/session-readings.ts#isEditingFieldIn` | PI-39 | 入力欄を編集している最中か（表 T-292） ⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した） |
 | `isFilteredByChecks` | entry | function | `src/use-case/advance-screen-session/schedule-filter.ts#isFilteredByChecks` | PI-39 | 表の表示で日程抽出（表 T-353）が掛かっているか ⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した） |
-| `isFlowSurface` | entry | function | `src/use-case/advance-screen-session/session-readings.ts#isFlowSurface` | PI-39 | 面の名がファイルの流れの面（`U-56`・`U-61`・`U-62`・`U-72`）か ⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した） |
+| `isFlowSurface` | entry | function | `src/use-case/advance-screen-session/session-readings.ts#isFlowSurface` | PI-39 | 面の名がファイルの流れの面（`U-56`・`U-61`・`U-62`・`U-72`・`U-73`）か ⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した） |
 | `isHelpStandingIn` | entry | function | `src/use-case/advance-screen-session/screen-values.ts#isHelpStandingIn` | PI-39 | ヘルプが立っているか（`helpDisplayStateMachine` が `shown.normal` か `shown.maximized`）。 |
 | `isQuestionAskedIn` | entry | function | `src/use-case/advance-screen-session/session-readings.ts#isQuestionAskedIn` | PI-39 | 問いを出している最中か（表 T-290） ⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した） |
 | `isRecordingInteractionsIn` | entry | function | `src/use-case/advance-screen-session/session-readings.ts#isRecordingInteractionsIn` | PI-39 | 操作を記録している最中か（表 T-295） ⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した） |

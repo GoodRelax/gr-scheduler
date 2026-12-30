@@ -834,7 +834,7 @@ MSP shifted an April 17 finish to April 24 with a planned resume and assignee an
 `GRS` は、担当別の日ごとの作業時間と時間外の作業時間、タスク全体の作業時間、固定費用、担当の単価の原値を戻さない（BGQA136 の問 1）。  
 `GRS` は、作成者が MSPDI を選んだときだけ、取り込む前と書く前に制限事項の画面を示す（BGQA136 の問 2）—— 取り込む前とは、読んで形式を判じ検証を通した後、取り込み方法の選択より前である（`OP-24`）。  
 持ち主は「MSPDIに関する制限事項は、ユーザーがMSPDIを選択した時だけに出すべきであり、GRS JSONしか使わないユーザーには無用な情報。」と判断した。  
-重ねで前回予定を置き換える確認文は、持ち主が決める（未決: OPQ-93）。  
+重ねで前回予定を置き換える確認文は `QN-23` である（BGQA137 の問 7-1）。  
 置き換えと合流で MSPDI の前回予定も反映するかの問いは `QN-22` である（BGQA136 の問 3-3）。
 
 GRS does not write back the original assignment time series, overtime work, task work, fixed costs or resource rates.  
@@ -854,9 +854,9 @@ A false `resumeValid` meant suspension without a date. `percentComplete` used a 
 `expectedResume` は予測に読める。  
 `isSuspended` は中断中を真で表す。  
 `isPaused` は中断に別の語を足す。  
-`actualStop` と `plannedResume` は日時の鍵なので、`start`・`actualStart` と同じく名に単位を入れない —— 単位を名に入れるのは、分や日の量を持つ鍵（例 `startSlopeElapsedMinutes`）だけである（BGQA135 の問 4-5）。
+`actualStop` と `plannedResume` は日時の鍵なので、`start`・`actualStart` と同じく名に単位を入れない —— 単位を名に入れるのは、量を持つ鍵（例 `startSlopeElapsedMinutes`・`actualToPlannedDurationPercent`）であり、単位の語は用語集の `unitSuffixes` に従う（BGQA135 の問 4-5）。
 
-The owner chose `actualStop` to match `actualStart` over `actualWorkedUntil`, `plannedResume` and Planned Resume to distinguish plans from forecasts such as `expectedResume`, and `isSuspended` to avoid a second verb in `isPaused`. `actualStop` and `plannedResume` hold instants, so their names carry no unit, like `start` and `actualStart`; only keys that hold an amount of minutes or days carry a unit.
+The owner chose `actualStop` to match `actualStart` over `actualWorkedUntil`, `plannedResume` and Planned Resume to distinguish plans from forecasts such as `expectedResume`, and `isSuspended` to avoid a second verb in `isPaused`. `actualStop` and `plannedResume` hold instants. The names `actualStop` and `plannedResume` carry no unit, like `start` and `actualStart`. A key that holds an amount carries a unit from the glossary entry `unitSuffixes`.
 
 画面と API は `actualToPlannedDurationPercent` を使う。  
 GRS は実績の期間を、予実期間比では予定の期間で、MSPDI の完了率では実績の期間と残りの期間の和で割る。  

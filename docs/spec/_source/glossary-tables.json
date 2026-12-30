@@ -828,9 +828,16 @@
     },
     {
      "id": "U-72",
-     "name": "`MSPDI Limitations Dialog`",
+     "name": "`MSPDI Import Limitations Dialog`",
      "japanese": {
-      "ja": "MSPDI 制限事項ダイアログ。<br>`GRS` は、作成者が画面の操作で MSPDI のファイルを開くとき（表 T-024a の `OP-24`）と、`MSPDI XML` へエクスポートするとき（`FR-096` の `IMPS-1033`）だけ、`MSPDI Limitations Dialog` を立てる —— インポートでは `OP-12` で形式を判じて検証を通した後、取り込み方法の選択より前に、エクスポートではファイルを書く前に立てる。<br>`GRS` は、見出しと決まった制限事項（インポートは 5 項目、エクスポートは 9 項目）を `FR-038` の辞書の `mspdiImportLimitations`・`mspdiExportLimitations` から示す。<br>ボタンは `NT-8` の `OK` と、`OP-16` と同じキャンセルの語（「キャンセル」/ \"Cancel\"）の 2 つである（BGQA136 の問 2）。<br>⚠️ `MSPDI Limitations Dialog` は Yes / No の問いではない —— `GRS` は、制限事項を読ませてから先へ進める。<br>⚠️ 面の名は仮である（持ち主の裁定を待つ）"
+      "ja": "MSPDI インポート制限事項ダイアログ。<br>`GRS` は、作成者が画面の操作で MSPDI のファイルを開くとき（表 T-024a の `OP-24`）だけ、`MSPDI Import Limitations Dialog` を立てる —— `OP-12` で形式を判じて検証を通した後、取り込み方法の選択より前に立てる。<br>`GRS` は、決まった 5 項目の制限事項を `FR-038` の辞書の `mspdiImportLimitations` から示す。<br>見出しの語は、ほかの面と同じく辞書の `surfaces` が持つ —— 字は `mspdiImportLimitations` の見出しと同じ「MSPDI をインポートするとき（β 版）」である。<br>ボタンは `NT-8` の `OK` と、`OP-16` と同じキャンセルの語（「キャンセル」/ \"Cancel\"）の 2 つである（BGQA136 の問 2）。<br>⚠️ `MSPDI Import Limitations Dialog` は Yes / No の問いではない —— `GRS` は、制限事項を読ませてから先へ進める。<br>⭐ 面の名は持ち主の裁定による（BGQA137 の問 3 の a） —— エクスポートの側の面は `U-73` である"
+     }
+    },
+    {
+     "id": "U-73",
+     "name": "`MSPDI Export Limitations Dialog`",
+     "japanese": {
+      "ja": "MSPDI エクスポート制限事項ダイアログ。<br>`GRS` は、`MSPDI XML` へエクスポートするとき（`FR-096` の `IMPS-1033`）だけ、ファイルを書く前に `MSPDI Export Limitations Dialog` を立てる。<br>`GRS` は、決まった 9 項目の制限事項を `FR-038` の辞書の `mspdiExportLimitations` から示す。<br>見出しの語は、ほかの面と同じく辞書の `surfaces` が持つ —— 字は `mspdiExportLimitations` の見出しと同じ「MSPDI にエクスポートするとき（β 版）」である。<br>ボタンは `U-72` と同じく、`NT-8` の `OK` とキャンセルの 2 つである（BGQA136 の問 2）。<br>⚠️ `MSPDI Export Limitations Dialog` は Yes / No の問いではない。<br>⭐ 面の名は持ち主の裁定による（BGQA137 の問 3 の a）"
      }
     },
     {

@@ -2949,6 +2949,20 @@
     "ja": "インポート結果",
     "en": "Import Report"
    }
+  },
+  {
+   "name": "MSPDI Import Limitations Dialog",
+   "heading": {
+    "ja": "MSPDI をインポートするとき（β 版）",
+    "en": "Import from MSPDI (Beta)"
+   }
+  },
+  {
+   "name": "MSPDI Export Limitations Dialog",
+   "heading": {
+    "ja": "MSPDI にエクスポートするとき（β 版）",
+    "en": "Export to MSPDI (Beta)"
+   }
   }
  ],
  "notifications": [
@@ -3548,6 +3562,11 @@
    "nextStep": {"ja": "元のファイルで先行タスクの UID を確かめてから、もう一度インポートしてください", "en": "Check the predecessor UIDs in the source file, then import the file again."}
   },
   {
+   "specTableRowId": "RS-122",
+   "text": {"ja": "MSPDI ファイルに前回予定が無いので、重ねませんでした", "en": "The MSPDI file has no Baseline, so GRS did not overlay the file."},
+   "nextStep": {"ja": "MSPDI ファイルを作った道具で前回予定を保存してから、もう一度重ねてください", "en": "Save a Baseline in the tool that made the MSPDI file, then overlay the file again."}
+  },
+  {
    "specTableRowId": "RS-51",
    "text": {
     "ja": "読んだ設定値が範囲の外だったので、範囲に収めました",
@@ -3561,12 +3580,12 @@
   {
    "specTableRowId": "RS-52",
    "text": {
-    "ja": "プロジェクトカレンダーの編集でタスクの予実期間比が変わりました",
-    "en": "The project calendar edit changed the actual to planned duration percentage."
+    "ja": "プロジェクトカレンダーの編集で、タスクの予実期間比が変わりました",
+    "en": "Editing the project calendar changed the Actual to Planned Duration of tasks."
    },
    "nextStep": {
-    "ja": "「元に戻す」はプロジェクトカレンダーと予実期間比を編集前に戻します",
-    "en": "Undo restores the previous project calendar and percentages."
+    "ja": "「元に戻す」で、プロジェクトカレンダーと予実期間比を編集の前に戻せます",
+    "en": "Undo restores the project calendar and the Actual to Planned Duration."
    }
   },
   {
@@ -4234,6 +4253,13 @@
    "text": {
     "ja": "MSPDI ファイルには前回予定があります。GRS が今回の予定に加えて、MSPDI ファイルの前回予定も文書に反映しますか？",
     "en": "The MSPDI file contains a Baseline. Should GRS apply the Baseline from the MSPDI file to the document along with the current schedule?"
+   }
+  },
+  {
+   "specTableRowId": "QN-23",
+   "text": {
+    "ja": "前回予定を、MSPDI ファイルの前回予定で置き換えますか？",
+    "en": "Replace the Baseline with the Baseline from the MSPDI file?"
    }
   },
   {
@@ -5525,7 +5551,7 @@
    }
   },
   {
-   "part": "resumeValidHint",
+   "part": "isSuspendedHint",
    "text": {
     "ja": "再開予定日が未定でも、チェックは中断中を示します",
     "en": "The check mark indicates suspension even without a planned resume date."

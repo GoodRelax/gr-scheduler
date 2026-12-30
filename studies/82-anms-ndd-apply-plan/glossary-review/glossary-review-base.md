@@ -8,25 +8,26 @@
 
 | 区分 | 語の数 |
 | --- | ---: |
-| 画面に出る語 | 1 |
+| 画面に出る語 | 2 |
 | MCP の説明だけに出る語 | 0 |
-| 外との約束の群にあり、凍結した契約で突き合わなかった語 | 13 |
+| 外との約束の群にあり、凍結した契約で突き合わなかった語 | 15 |
 | 仕様とコードの中だけの語 | 462 |
 | 確かめ済み（拠り所あり） | 1305 |
-| 計 | 1781 |
+| 計 | 1784 |
 
-## 画面に出る語（1 語）
+## 画面に出る語（2 語）
 
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
-| 1 | `mspdiLimitationsDialog` | MSPDI Limitations Dialog | MSPDI 制限事項ダイアログ |  | 画面の大きな区分 | The MSPDI Limitations Dialog: shows the fixed limitations of MSPDI import after GRS has read and checked an MSPDI file and before GRS asks how to import it, or of MSPDI export before GRS writes an MSPDI file. The MSPDI Limitations Dialog has the buttons OK and Cancel. |
+| 1 | `mspdiImportLimitationsDialog` | MSPDI Import Limitations Dialog | MSPDI インポート制限事項ダイアログ |  | 画面の大きな区分 | The MSPDI Import Limitations Dialog: shows the fixed limitations of MSPDI import after GRS has read and checked an MSPDI file and before GRS asks how to import it. The MSPDI Import Limitations Dialog has the buttons OK and Cancel. |
+| 2 | `mspdiExportLimitationsDialog` | MSPDI Export Limitations Dialog | MSPDI エクスポート制限事項ダイアログ |  | 画面の大きな区分 | The MSPDI Export Limitations Dialog: shows the fixed limitations of MSPDI export before GRS writes an MSPDI file. The MSPDI Export Limitations Dialog has the buttons OK and Cancel. |
 
 ## MCP の説明だけに出る語（0 語）
 
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
 
-## 外との約束の群にあり、凍結した契約で突き合わなかった語（13 語）
+## 外との約束の群にあり、凍結した契約で突き合わなかった語（15 語）
 
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
@@ -35,14 +36,16 @@
 | 3 | `reasonUnsavedEditsExist` | unsavedEditsExist | unsavedEditsExist | reason | 断りと理由 | The GRS page holds unsaved edits, and canDiscardUnsavedEdits true was not given, or the document changed after the refusal that the caller asked the person about. |
 | 4 | `reasonOpenedFileUnreadable` | openedFileUnreadable | openedFileUnreadable | reason | 断りと理由 | GRS could not read the whole file that the person opened: the file is gone, moved, empty, half written, or broken in some places. |
 | 5 | `canDiscardUnsavedEdits` | canDiscardUnsavedEdits | canDiscardUnsavedEdits |  | 断りと理由 | Whether reopenFile may discard the unsaved edits on the GRS page; ask the person first. |
-| 6 | `readTasksMatchingTaskCount` | matchingTaskCount | matchingTaskCount | readTasks | メンバ | The number of tasks that meet the conditions of readTasks, across all pages. |
-| 7 | `readHowToConvertScheduleToGrsJson` | readHowToConvertScheduleToGrsJson | readHowToConvertScheduleToGrsJson |  | メンバ | Returns the instructions that have an AI turn a schedule made in another tool (an Excel workbook, PowerPoint slides, a PDF or an image) into GRS JSON: the English prompt that IC-115 copies, with a part before the prompt for an AI that reads the prompt through a tool and the steps for handing the GRS JSON over through GRS CLI or GRS Relay. GRS Relay and GRS CLI answer the member without a page and without a file. |
-| 8 | `validateDocumentChecks` | checks | checks | validateDocument | メンバ | The results of validateDocument, one for each check: checkKind, hasRun, problemCount and problemTaskUids. |
-| 9 | `validateDocumentCheckKind` | checkKind | checkKind | validateDocument | メンバ | The name of one check of validateDocument, such as actualDateAfterNow. |
-| 10 | `validateDocumentHasRun` | hasRun | hasRun | validateDocument | メンバ | Whether GRS ran the check. false means that GRS could not run the check on the document. |
-| 11 | `validateDocumentProblemCount` | problemCount | problemCount | validateDocument | メンバ | The number of problems that the check found. problemCount is null when hasRun is false, never 0. |
-| 12 | `validateDocumentProblemTaskUids` | problemTaskUids | problemTaskUids | validateDocument | メンバ | The uids of the tasks with the problem, in ascending order. |
-| 13 | `reopenFile` | reopenFile | reopenFile |  | メンバ | Reads again the file that the person opened on the GRS page, and replaces the document on the screen with the content of the file. |
+| 6 | `appliesMspdiBaseline` | appliesMspdiBaseline | appliesMspdiBaseline |  | 断りと理由 | Whether reopenFile also applies the Baseline from the MSPDI file; ask the person first. |
+| 7 | `causeMspdiBaselineChoiceNeeded` | mspdiBaselineChoiceNeeded | mspdiBaselineChoiceNeeded | cause | 断りと理由 | The MSPDI file has a Baseline, so GRS needs the answer whether GRS also applies the Baseline from the MSPDI file. |
+| 8 | `readTasksMatchingTaskCount` | matchingTaskCount | matchingTaskCount | readTasks | メンバ | The number of tasks that meet the conditions of readTasks, across all pages. |
+| 9 | `readHowToConvertScheduleToGrsJson` | readHowToConvertScheduleToGrsJson | readHowToConvertScheduleToGrsJson |  | メンバ | Returns the instructions that have an AI turn a schedule made in another tool (an Excel workbook, PowerPoint slides, a PDF or an image) into GRS JSON: the English prompt that IC-115 copies, with a part before the prompt for an AI that reads the prompt through a tool and the steps for handing the GRS JSON over through GRS CLI or GRS Relay. GRS Relay and GRS CLI answer the member without a page and without a file. |
+| 10 | `validateDocumentChecks` | checks | checks | validateDocument | メンバ | The results of validateDocument, one for each check: checkKind, hasRun, problemCount and problemTaskUids. |
+| 11 | `validateDocumentCheckKind` | checkKind | checkKind | validateDocument | メンバ | The name of one check of validateDocument, such as actualDateAfterNow. |
+| 12 | `validateDocumentHasRun` | hasRun | hasRun | validateDocument | メンバ | Whether GRS ran the check. false means that GRS could not run the check on the document. |
+| 13 | `validateDocumentProblemCount` | problemCount | problemCount | validateDocument | メンバ | The number of problems that the check found. problemCount is null when hasRun is false, never 0. |
+| 14 | `validateDocumentProblemTaskUids` | problemTaskUids | problemTaskUids | validateDocument | メンバ | The uids of the tasks with the problem, in ascending order. |
+| 15 | `reopenFile` | reopenFile | reopenFile |  | メンバ | Reads again the file that the person opened on the GRS page, and replaces the document on the screen with the content of the file. |
 
 ## 仕様とコードの中だけの語（462 語）
 
@@ -562,7 +565,7 @@
 | K-83 | `isTaskGroupGridLinesVisible` | `isGroupGridLinesVisible` | `isTaskGroupGridLinesVisible` | JDG-3745 |
 | K-73 | `taskPlacementDirection` | `stackDirection` | `taskPlacementDirection` | JDG-3731 |
 
-## 仕様の表が辞書に無い名で書く名（51 件）
+## 仕様の表が辞書に無い名で書く名（52 件）
 
 `glossary-tables.json` の名の欄が、置き換えの印（`{written:キー}` ほか）でなく、名をじかに書いている。辞書はこの名を、語の名としても `renames[].from` としても持たない。辞書が改名か語を持てば、CR-855 が欄を置き換えの印に直す。
 
@@ -601,7 +604,8 @@
 | U-60 | `Watermark Unlock` | `watermarkUnlockDialog`: `watermarkUnlockDialog` |
 | U-61 | `Difference Review Dialog` | `differenceReviewDialog`: `differenceReviewDialog` |
 | U-62 | `Import Report Dialog` | `importReportDialog`: `importReportDialog` |
-| U-72 | `MSPDI Limitations Dialog` | `mspdiLimitationsDialog`: `mspdiLimitationsDialog` |
+| U-72 | `MSPDI Import Limitations Dialog` | `mspdiImportLimitationsDialog`: `mspdiImportLimitationsDialog` |
+| U-73 | `MSPDI Export Limitations Dialog` | `mspdiExportLimitationsDialog`: `mspdiExportLimitationsDialog` |
 | U-64 | `Search Window` | `searchWindow`: `searchWindow` |
 | U-65 | `Holiday Settings` | `holidaySettingsWindow`: `holidaySettingsWindow` |
 | U-66 | `Delay Diagnosis Report` | `delayDiagnosisReportWindow`: `delayDiagnosisReportWindow` |

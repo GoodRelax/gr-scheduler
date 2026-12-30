@@ -1006,6 +1006,14 @@
        "ja": "人に聞くもとになった拒否 `unsavedEditsExist` が運んだ刻印 —— `canDiscardUnsavedEdits` が真のときに要り、人に聞いた後に編集が増えていれば `unsavedEditsExist` で拒む（表 T-024a の `OP-22` の⑥）",
        "en": "The stamp from the unsavedEditsExist refusal that you asked the person about; needed when canDiscardUnsavedEdits is true. If the document changed after the refusal, GRS refuses with unsavedEditsExist again: ask the person again"
       }
+     },
+     {
+      "name": "appliesMspdiBaseline",
+      "type": "boolean",
+      "meaning": {
+       "ja": "MSPDI ファイルの前回予定も反映するか —— 省けば未定で、前回予定を持つ MSPDI ファイルの読み直しを `importNotApplied`（訳 `mspdiBaselineChoiceNeeded`）で拒む —— 人がチャットで答えた後だけ渡す（表 T-024a の `OP-4`、BGQA137 の問 8 の b）",
+       "en": "Whether GRS also applies the Baseline from the MSPDI file; undecided when left out. Pass appliesMspdiBaseline only after the person answers in the chat"
+      }
      }
     ],
     "returns": "Promise<ReopenOutcome>",
@@ -1022,7 +1030,8 @@
       "ファイルの全部を読めないとき（書きかけを含む）は、何も変えずに `openedFileUnreadable` で拒む。",
       "もう一度拒まれたら、AI は、ファイルが無いか壊れていることを人に告げる。",
       "答えの刻印が、ほかのプログラムがファイルに書いた刻印と違えば、ファイルがもう一度変わったか、ページが持つのが別のファイルである。",
-      "開いたファイルが MSPDI のときの刻印は、読んだ時刻である —— AI は刻印でなく `readDocument` で中身を確かめる。"
+      "開いたファイルが MSPDI のときの刻印は、読んだ時刻である —— AI は刻印でなく `readDocument` で中身を確かめる。",
+      "前回予定を持つ MSPDI ファイルを `appliesMspdiBaseline` なしで読み直すと、何も変えずに `importNotApplied`（訳 `mspdiBaselineChoiceNeeded`）で拒む —— AI は、MSPDI ファイルの前回予定も反映するかをチャットで人に聞き、答えを `appliesMspdiBaseline` に渡して呼び直す。"
      ],
      "en": [
       "Reads again the file that the person opened on the GRS page, and replaces the document on the screen with the content of the file.",
@@ -1033,7 +1042,8 @@
       "If GRS cannot read the whole file, for example while the other program is still writing the file, GRS changes nothing and refuses with openedFileUnreadable. Call reopenFile again after the other program finishes. If GRS refuses with openedFileUnreadable again, tell the person that the file is missing or broken.",
       "If the answer is noOpenedFile, call requestOpenFile.",
       "Compare the returned stamp with the stamp that the other program wrote: a different stamp means that the file changed again, or that the GRS page holds another file, even if openedFileName is the same.",
-      "When openedFileName ends in .xml (an MSPDI file), the returned stamp is the time when GRS read the file: check the content with readDocument instead of the stamp."
+      "When openedFileName ends in .xml (an MSPDI file), the returned stamp is the time when GRS read the file: check the content with readDocument instead of the stamp.",
+      "If the MSPDI file has a Baseline and you leave out appliesMspdiBaseline, GRS changes nothing and refuses with importNotApplied and the cause mspdiBaselineChoiceNeeded. Ask the person in the chat whether GRS should also apply the Baseline from the MSPDI file, then call reopenFile again with the answer as appliesMspdiBaseline."
      ]
     },
     "source": {
@@ -1871,7 +1881,7 @@
      },
      {
       "name": "cause",
-      "type": "'openInProgress' | 'documentInvalid' | 'canceledByUser'",
+      "type": "'openInProgress' | 'documentInvalid' | 'canceledByUser' | 'mspdiBaselineChoiceNeeded'",
       "meaning": {
        "ja": "GRS がインポートを文書に反映しなかった訳（`importNotApplied` のとき）—— 途中で思いがけない理由で失敗したときは省く（`FR-087` の 表 T-024a の `OP-20`）"
       },
