@@ -416,7 +416,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | name | reach | kind | declared in | T-064 | what it is for / its declaration |
 | --- | --- | --- | --- | --- | --- |
 | `advancedStamp` | entry | function | `src/entity/document-model/document-stamp/document-stamp.ts#advancedStamp` | PI-3 | 版を進める |
-| `CHANGE_LOG_TEXT_LENGTHS` | entry | const | `src/entity/document-model/document-stamp/document-stamp.ts#CHANGE_LOG_TEXT_LENGTHS` | PI-3 | 変更履歴の 1 件の文字列の列ごとの字の数の下限と上限。 |
+| `CHANGE_LOG_TEXT_LENGTHS` | entry | const | `src/entity/document-model/document-stamp/document-stamp.ts#CHANGE_LOG_TEXT_LENGTHS` | -- | const CHANGE_LOG_TEXT_LENGTHS = |
 | `ChangeLogEntry` | entry | interface | `src/entity/document-model/document-stamp/document-stamp.ts#ChangeLogEntry` | PI-3 | 型。 |
 | `DocumentStamp` | entry | interface | `src/entity/document-model/document-stamp/document-stamp.ts#DocumentStamp` | PI-3 | 型。 |
 | `Editor` | entry | type | `src/entity/document-model/document-stamp/document-stamp.ts#Editor` | PI-3 | 型。 |
@@ -3593,4 +3593,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1550 name(s) leave through a public entry (1001 of them published by table T-064), 1718 more are exported by a file and not by its entry.
+Totals: 1550 name(s) leave through a public entry (1000 of them published by table T-064), 1718 more are exported by a file and not by its entry.

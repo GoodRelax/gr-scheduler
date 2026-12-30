@@ -1204,7 +1204,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec UIDs",
-   "count": 254
+   "count": 255
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1224,7 +1224,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/document-commands.json",
-   "count": 46
+   "count": 45
   },
   {
    "from": "docs/spec/_source/published-entries.json",

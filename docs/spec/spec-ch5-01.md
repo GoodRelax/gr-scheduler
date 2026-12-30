@@ -661,7 +661,7 @@ src/
 | UF-53 | `BrowserClipboard` | `browser-clipboard.ts` | `non-pure` | `CP-30` | — |
 | UF-54 | `CanvasRasterizer` | `canvas-rasterizer.ts` | `semi-pure-mutable` | `CP-31` | — |
 | UF-55 | `Selection` | `selection.ts` | `pure` | `CP-32` | `FR-081`（`OW-1`） |
-| UF-57 | `Document` | `document.ts` | `pure` | `CP-34` | — |
+| UF-57 | `Document` | `document.ts` | `pure` | `CP-34` | `FR-396`（`OW-1`） |
 | UF-58 | `ScreenRegions` | `screen-regions.ts` | `pure` | `CP-35` | `FR-051`（`OW-2`） |
 | UF-59 | `ScreenState` | `screen-state.ts` | `pure` | `CP-36` | — |
 | UF-60 | `ScreenRenderer` | `screen-renderer.ts` | `pure` | 同じコンポーネントのほかのファイルを束ねて公開し、画面の言語とヘルプの言語を運ぶ（`FR-038`） | `FR-029`（`OW-3`）・`FR-038`（`OW-3`）・`FR-380`（`OW-3`）・`FR-381`（`OW-3`） |
@@ -746,8 +746,8 @@ src/
 
 **「負う要求」の欄の結び。**
 
-`01-04-requirements.md` が持つ要求は 184 件である（`FR` が 167 件、`NFR` が 17 件）。  
-そのうち 161 件は、上の欄が起点のユニットを名指している。
+`01-04-requirements.md` が持つ要求は 185 件である（`FR` が 168 件、`NFR` が 17 件）。  
+そのうち 162 件は、上の欄が起点のユニットを名指している。
 
 ⛔ **起点のユニットを持たない要求が 9 件ある** —— どれも 表 T-277 の `OW-5` である。  
 `OW-5` は表 T-075 の欄に立たないので、確かめる手立てを本段が名指す。
