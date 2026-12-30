@@ -330,9 +330,15 @@ function primaryErrorOf(error: unknown): unknown {
   return error instanceof PublicationRecoveryError ? error.primaryError : error
 }
 
+// Why: when only the backup changed, the message names the backup, so the person looks at the right file.
 /** @purity pure */
 function fileChangedOutcomeOf(error: unknown): FileChangedOutcome {
-  return error instanceof PublicationRecoveryError ? { kind: 'fileChanged', recoveryMessage: error.recoveryMessage } : { kind: 'fileChanged' }
+  const primaryError = primaryErrorOf(error)
+  return {
+    kind: 'fileChanged',
+    ...(primaryError instanceof BackupConflictError ? { message: primaryError.message } : {}),
+    ...(error instanceof PublicationRecoveryError ? { recoveryMessage: error.recoveryMessage } : {}),
+  }
 }
 
 // Spec: IMPS-2245, IMPS-2252

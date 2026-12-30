@@ -1,4 +1,4 @@
-// File: cr-954-grs-cli-ships-with-grs-relay.contract.test: CR-954: SCN-443 to 445 and 452, GRS CLI ships as one file beside GRS Relay.
+// File: cr-954-grs-cli-ships-with-grs-relay.contract.test: CR-954: SCN-443 to 445 and 452, GRS CLI ships as one file beside GRS Relay, with its skill.
 
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -12,6 +12,9 @@ import { PLAN, documentOf, linkFolder, loadTool, makeFolder, removeFolders, rena
 const ROOT = resolve('.')
 const BUILD = join(ROOT, 'tools', 'grs-cli', 'build-standalone.mjs')
 const BUILD_TIMEOUT_MS = 120_000
+const SKILL = 'skills/gr-scheduler-cli/SKILL.md'
+const DOCUMENTED_TOOLS = ['readSchema', 'applyCommands', 'applyFixProposals', 'exportJson', 'exportMspdi']
+const NOT_TOOLS = ['expectedStamp', 'staleStamp', 'fileChanged', 'fileExists']
 
 let built = ''
 let root = ''
@@ -34,6 +37,36 @@ function filesUnder(folder: string, prefix = ''): string[] {
     const name = prefix === '' ? entry.name : `${prefix}/${entry.name}`
     return entry.isDirectory() ? filesUnder(folder, name) : [name]
   })
+}
+
+/** @purity semi-pure-mutable */
+function pluginText(name: string): string {
+  return readFileSync(join(pluginFolder, name), 'utf8')
+}
+
+/** @purity semi-pure-mutable */
+function skillParts(): { front: Record<string, string>; body: string } {
+  const found = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(pluginText(SKILL))
+  if (found === null) throw new Error(`${SKILL} has no front matter`)
+  const front = Object.fromEntries(found[1]!.split('\n').map((line) => {
+    const at = line.indexOf(':')
+    return [line.slice(0, at).trim(), line.slice(at + 1).trim()]
+  }))
+  return { front, body: found[2]! }
+}
+
+/** @purity pure */
+function namesNodeVersions(text: string): boolean {
+  return text.split('\n').some((line) => ['Node.js', '20.19', '20.x', '22.12'].every((part) => line.includes(part)))
+}
+
+/** @purity semi-pure-mutable */
+function cliSectionOfDownloadPage(language: 'en' | 'ja'): string {
+  const page = readFileSync(join(ROOT, 'docs/download/index.html'), 'utf8')
+  const block = page.split(/(?=<div data-lang="(?:en|ja)" )/).find((part) => part.startsWith(`<div data-lang="${language}" `))
+  const section = block?.split(/(?=<h2[\s>])/).find((part) => /^<h2[^>]*>[^<]*GRS CLI[^<]*<\/h2>/.test(part))
+  if (section === undefined) throw new Error(`the download page has no GRS CLI section in ${language}`)
+  return section
 }
 
 beforeAll(async () => {
@@ -145,14 +178,16 @@ describe('the plugin of GRS Relay and GRS CLI (FR-400)', () => {
 
   it('IMPS-2270 the plugin holds the relay in server/ and GRS CLI in cli/, and nothing in bin/', () => {
     const files = filesUnder(pluginFolder)
-    expect(files).toEqual(expect.arrayContaining(['.claude-plugin/plugin.json', 'server/grs-relay.mjs', 'cli/grs-cli.mjs']))
+    expect(files).toEqual(expect.arrayContaining([
+      '.claude-plugin/plugin.json', '.mcp.json', 'server/grs-relay.mjs', 'cli/grs-cli.mjs', SKILL, 'README.md', 'README-ja.md', 'LICENSE', 'NOTICE',
+    ]))
     expect(files.filter((name) => name.startsWith('bin/'))).toEqual([])
     const bundled = plugin.entriesOfZip(readFileSync(join(root, 'dist-relay/grs-relay.mcpb'))).get('server/grs-relay.mjs')!
     expect(readFileSync(join(pluginFolder, 'server/grs-relay.mjs')).equals(bundled)).toBe(true)
   })
 
   // Spec: IMPS-2271
-  it.each(['cli/grs-cli.mjs', 'server/grs-relay.mjs'])('SCN-452 one changed byte in the plugin %s fails the check, which names the file', (name) => {
+  it.each(['cli/grs-cli.mjs', 'server/grs-relay.mjs', SKILL])('SCN-452 one changed byte in the plugin %s fails the check, which names the file', (name) => {
     expect(plugin.pluginProblemsOf(root)).toEqual([])
     const path = join(pluginFolder, name)
     const original = readFileSync(path)
@@ -162,5 +197,99 @@ describe('the plugin of GRS Relay and GRS CLI (FR-400)', () => {
     const problems = plugin.pluginProblemsOf(root)
     writeFileSync(path, original)
     expect((problems as string[]).join('\n')).toContain(name)
+  })
+})
+
+describe('the GRS CLI skill and the texts of the plugin (FR-400)', () => {
+  // Spec: IMPS-2270
+  it('IMPS-2270 the plugin holds one skill, whose front matter names its folder and describes it', () => {
+    expect(filesUnder(pluginFolder).filter((name) => name.startsWith('skills/') || name.endsWith('SKILL.md'))).toEqual([SKILL])
+    const { front } = skillParts()
+    expect(front['name']).toBe(SKILL.split('/')[1])
+    expect(front['description'] ?? '').not.toBe('')
+    expect(front['description']!.length).toBeLessThan(1536)
+  })
+
+  it('IMPS-2270 the skill tells the launch command, the dry run before a write, and when to use the MCP server instead', () => {
+    const { body } = skillParts()
+    expect(body).toContain('node "${CLAUDE_PLUGIN_ROOT}/cli/grs-cli.mjs"')
+    expect(existsSync(join(pluginFolder, 'cli/grs-cli.mjs'))).toBe(true)
+
+    const dryRun = body.indexOf('with `--dryRun`')
+    const write = body.indexOf('without `--dryRun`')
+    expect(dryRun).toBeGreaterThanOrEqual(0)
+    expect(write).toBeGreaterThan(dryRun)
+    expect(body.slice(dryRun, write)).toContain('differences')
+    expect(body.slice(dryRun, write)).toContain('`expectedStamp`')
+
+    const servers = Object.keys((JSON.parse(pluginText('.mcp.json')) as Loose)['mcpServers'])
+    expect(servers).toHaveLength(1)
+    const rule = body.split('\n').find((line) => /GRS page has the same file open/.test(line) && /do not use GRS CLI/i.test(line))
+    expect(rule).toMatch(/tools of the MCP server/)
+    expect(rule).toContain(`\`${servers[0]}\``)
+  })
+
+  it('IMPS-2270 no generated text file of the plugin keeps a {{placeholder}}', () => {
+    const texts = filesUnder(pluginFolder).filter((name) => !name.startsWith('server/') && !name.startsWith('cli/'))
+    expect(texts).toEqual(expect.arrayContaining(['.claude-plugin/plugin.json', SKILL, 'README.md', 'README-ja.md']))
+    for (const path of [...texts.map((name) => join(pluginFolder, name)), join(root, '.claude-plugin/marketplace.json')]) {
+      expect(readFileSync(path, 'utf8'), path).not.toMatch(/\{\{[^{}\n]*\}\}/)
+    }
+  })
+
+  // Spec: IMPS-2275
+  it.each(['README.md', 'README-ja.md', SKILL])('IMPS-2275 the plugin %s names Node.js 20.19 on the 20.x line and 22.12', (name) => {
+    expect(namesNodeVersions(pluginText(name))).toBe(true)
+  })
+
+  it.each(['README.md', 'README-ja.md'])('IMPS-2275 the plugin %s does not say Node.js 18', (name) => {
+    expect(pluginText(name)).not.toMatch(/Node(?:\.js)?\s*(?:v|version\s*)?18\b/i)
+  })
+
+  it.each(['en', 'ja'] as const)('IMPS-2275 the GRS CLI section of the download page names the Node.js versions (%s)', (language) => {
+    expect(namesNodeVersions(cliSectionOfDownloadPage(language))).toBe(true)
+  })
+
+  // Spec: IMPS-2270
+  it('IMPS-2270 plugin.json and the marketplace entry carry one description, which names GRS Relay and GRS CLI', () => {
+    const manifest = JSON.parse(pluginText('.claude-plugin/plugin.json')) as Loose
+    const marketplace = JSON.parse(readFileSync(join(root, '.claude-plugin/marketplace.json'), 'utf8')) as Loose
+    const entry = (marketplace['plugins'] as Loose[]).find((one) => one['name'] === manifest['name'])
+    expect(entry?.['description']).toBe(manifest['description'])
+    expect(manifest['description']).toContain('GRS Relay')
+    expect(manifest['description']).toContain('GRS CLI')
+  })
+
+  it('IMPS-2270 --help of the plugin copy lists every tool that the skill names', () => {
+    const named = [...skillParts().body.matchAll(/`([a-z]+[A-Z][A-Za-z]*)`/g)].map((found) => found[1]!)
+    const tools = [...new Set(named)].filter((name) => !NOT_TOOLS.includes(name))
+    expect(tools).toEqual(expect.arrayContaining(DOCUMENTED_TOOLS))
+    const help = node(makeFolder(), [join(pluginFolder, 'cli/grs-cli.mjs'), '--help'])
+    expect(help.status).toBe(0)
+    const listed = [...help.stdout.matchAll(/^ {2}([a-z][A-Za-z]*) {2}/gm)].map((found) => found[1]!)
+    expect(tools.filter((name) => !listed.includes(name))).toEqual([])
+  })
+
+  it('IMPS-2270 the dry run, then the write with its expectedStamp, works with the plugin copy from another folder', () => {
+    const before = textOf(documentOf())
+    const folder = makeFolder({ [PLAN]: before, 'changes.json': requestOf([renameOf(2, 'Acceptance')]) })
+    const run = (...args: string[]) => node(folder, [join(pluginFolder, 'cli/grs-cli.mjs'), ...args])
+
+    const dry = run('applyCommands', PLAN, '--request', 'changes.json', '--dryRun')
+    expect([dry.status, dry.status === 0 ? '' : dry.stderr]).toEqual([0, ''])
+    const { expectedStamp } = JSON.parse(dry.stdout) as Loose
+    expect(expectedStamp).toBeDefined()
+    expect(readFileSync(join(folder, PLAN), 'utf8')).toBe(before)
+
+    writeFileSync(join(folder, 'changes.json'), requestOf([renameOf(2, 'Acceptance')], expectedStamp))
+    const written = run('applyCommands', PLAN, '--request', 'changes.json')
+    expect([written.status, written.status === 0 ? '' : written.stdout]).toEqual([0, ''])
+    const after = readFileSync(join(folder, PLAN), 'utf8')
+    expect((JSON.parse(after) as Loose)['scheduleData'].tasks[1].name).toBe('Acceptance')
+
+    const stale = run('applyCommands', PLAN, '--request', 'changes.json')
+    expect(stale.status).toBe(1)
+    expect(stale.stdout).toContain('staleStamp')
+    expect(readFileSync(join(folder, PLAN), 'utf8')).toBe(after)
   })
 })

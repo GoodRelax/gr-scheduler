@@ -991,7 +991,7 @@ function saveScheduleEdit(
   const publication = written === null ? undefined : runScheduleWrite(() => io.writeFileIfUnchanged(file, written, backupKind))
   for (const keptFileName of publication?.keptFileNames ?? []) printKeptFileWarning(keptFileName, io)
   if (publication?.kind === 'fileChanged') {
-    const exitCode = printRefusal({ cause: 'scheduleChanged', message: FILE_CHANGED_MESSAGE }, member, io)
+    const exitCode = printRefusal({ cause: 'scheduleChanged', message: publication.message ?? FILE_CHANGED_MESSAGE }, member, io)
     if (publication.recoveryMessage !== undefined) io.writeStderr(`warning: ${publication.recoveryMessage}`)
     if (publication.autoBackupName !== undefined) {
       io.writeStderr(`GRS CLI keeps the content that GRS CLI read from ${file.givenName} at ${publication.autoBackupName}.`)

@@ -6,9 +6,9 @@
 // Nothing here builds the relay or GRS CLI again. The plugin's MCP server is the very file server/grs-relay.mjs inside
 // dist-relay/grs-relay.mcpb (the bundle the Integrator commits after a passing GT-2), copied byte for byte,
 // so the plugin and the bundle of one version run the same code. cli/grs-cli.mjs is the committed
-// dist-relay/grs-cli.mjs, copied byte for byte too, and its version must be the bundle's. The version, the description and the two
-// settings come from the bundle's manifest.json for the same reason. The outward names come from
-// tools/relay-plugin/names.json alone, and the two READMEs from the templates beside it.
+// dist-relay/grs-cli.mjs, copied byte for byte too, and its version must be the bundle's. The version and the two
+// settings come from the bundle's manifest.json for the same reason. The outward names and the
+// description come from tools/relay-plugin/names.json alone, and the two READMEs and the skill from the templates beside it.
 //
 // The plugin layout follows https://code.claude.com/docs/en/plugins/manifest-reference and the directory's
 // pre-submission checklist (https://claude.com/docs/plugins/pre-submission-checklist): the MCP server starts as
@@ -32,8 +32,6 @@ const REPOSITORY = 'https://github.com/GoodRelax/gr-scheduler'
 const HOMEPAGE = 'https://goodrelax.github.io/gr-scheduler/'
 const LICENSE_ID = 'Apache-2.0'
 const KEYWORDS = ['schedule', 'gantt', 'project-management', 'mcp']
-// The bundle's description starts with "Built <instant>. "; the plugin carries the version and the instant elsewhere.
-const BUILT_PREFIX = /^Built \S+\. /
 // The bundle's default save folder uses an MCPB variable a plugin cannot use; an empty value
 // makes the relay take its own default, the folder GRS in the Documents folder.
 const PLUGIN_SAVE_FOLDER_DEFAULT = ''
@@ -110,12 +108,12 @@ function filled(template, values) {
 
 /** @purity pure */
 export function checkedNames(names) {
-  for (const key of ['pluginName', 'serverName', 'marketplaceName']) {
+  for (const key of ['pluginName', 'serverName', 'marketplaceName', 'skillName']) {
     if (!NAME_PATTERN.test(names[key] ?? '')) {
       throw new Error(`names.json ${key} "${names[key]}" is not lowercase letters, digits and hyphens of up to 64 characters`)
     }
   }
-  for (const key of ['displayName', 'ownerName']) {
+  for (const key of ['displayName', 'ownerName', 'description']) {
     if (typeof names[key] !== 'string' || names[key].trim() === '') throw new Error(`names.json ${key} is empty`)
   }
   return names
@@ -144,7 +142,7 @@ export function pluginManifestOf(names, manifest) {
     name: names.pluginName,
     displayName: names.displayName,
     version: manifest.version,
-    description: manifest.description.replace(BUILT_PREFIX, ''),
+    description: names.description,
     author: { name: names.ownerName },
     homepage: HOMEPAGE,
     repository: REPOSITORY,
@@ -165,7 +163,7 @@ export function mcpConfigOf(names, manifest) {
 }
 
 /** @purity pure */
-export function marketplaceOf(names, manifest) {
+export function marketplaceOf(names) {
   return {
     name: names.marketplaceName,
     owner: { name: names.ownerName },
@@ -174,7 +172,7 @@ export function marketplaceOf(names, manifest) {
       {
         name: names.pluginName,
         source: `./${PLUGINS_FOLDER}/${names.pluginName}`,
-        description: manifest.description.replace(BUILT_PREFIX, ''),
+        description: names.description,
       },
     ],
   }
@@ -187,8 +185,7 @@ function committedBytesOf(root, path) {
   return readFileSync(absolute)
 }
 
-// Spec: FR-400, IMPS-2270, IMPS-2271, IMPS-2274
-// Temporary: skills/ and the GRS CLI words of the READMEs and descriptions are absent. Until: the owner settles the texts.
+// Spec: FR-400, IMPS-2270, IMPS-2271, IMPS-2274, IMPS-2275
 /** @purity semi-pure-mutable */
 export function pluginFilesOf(root) {
   const template = (name) => textOf(committedBytesOf(root, `${TEMPLATES}/${name}`))
@@ -206,6 +203,7 @@ export function pluginFilesOf(root) {
     displayName: names.displayName,
     serverName: names.serverName,
     marketplaceName: names.marketplaceName,
+    skillName: names.skillName,
     version: manifest.version,
     builtAt: builtAtOf(manifest.description),
   }
@@ -215,11 +213,12 @@ export function pluginFilesOf(root) {
     [`${plugin}/.mcp.json`, Buffer.from(jsonText(mcpConfigOf(names, manifest)), 'utf8')],
     [`${plugin}/${SERVER_ENTRY}`, server],
     [`${plugin}/${CLI_ENTRY}`, cli],
+    [`${plugin}/skills/${names.skillName}/SKILL.md`, Buffer.from(filled(template('SKILL.md'), values), 'utf8')],
     [`${plugin}/README.md`, Buffer.from(filled(template('README.md'), values), 'utf8')],
     [`${plugin}/README-ja.md`, Buffer.from(filled(template('README-ja.md'), values), 'utf8')],
     [`${plugin}/LICENSE`, Buffer.from(textOf(committedBytesOf(root, 'LICENSE')), 'utf8')],
     [`${plugin}/NOTICE`, Buffer.from(textOf(committedBytesOf(root, 'NOTICE')), 'utf8')],
-    [MARKETPLACE_FILE, Buffer.from(jsonText(marketplaceOf(names, manifest)), 'utf8')],
+    [MARKETPLACE_FILE, Buffer.from(jsonText(marketplaceOf(names)), 'utf8')],
   ])
 }
 

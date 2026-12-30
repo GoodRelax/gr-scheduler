@@ -330,6 +330,7 @@ describe('GRS CLI beside another writer (IMPS-2245, IMPS-2250)', () => {
     expect(isChanged, 'the chosen moment came').toBe(true)
     expect(ran.code, ran.stderr).toBe(1)
     expect(refusalOf(ran)['reason']).toBe('fileChanged')
+    expectRefusedSaying(ran, 'the file changed while editing')
     expect(readdirSync(folder).sort()).toEqual([PLAN, OUR_DATED].sort())
     expect(bytesIn(folder, OUR_DATED)).toBe(CURRENT)
     expect(ran.stderr).toContain(OUR_DATED)
@@ -731,6 +732,12 @@ function expectKeptElsewhere(folder: string, ran: Ran, content: string): void {
   expect(ran.stderr).toContain(holders[0])
 }
 
+/** @purity pure */
+function expectRefusedSaying(ran: Ran, message: string): void {
+  expect(refusalOf(ran)['message']).toBe(message)
+  expect(ran.stderr.split('\n')).toContain(`refused: ${message}`)
+}
+
 describe('GRS CLI never takes the file of another program for its own (IMPS-2243, IMPS-2250, IMPS-2257)', () => {
   // Spec: IMPS-2243, IMPS-2250, IMPS-2257
   it.each([
@@ -825,6 +832,8 @@ describe('GRS CLI never takes the file of another program for its own (IMPS-2243
       removeMovedAway()
       expect(ran.code, ran.stderr).toBe(1)
       expect(refusalOf(ran)['reason']).toBe('fileChanged')
+      // Spec: IMPS-2245, IMPS-2269
+      expectRefusedSaying(ran, `another program changed ${BAK}`)
       expect(bytesIn(folder, PLAN)).toBe(CURRENT)
       expect(bytesIn(folder, DATED_NOW)).toBe(CURRENT)
       expect(ran.stderr).toContain(DATED_NOW)

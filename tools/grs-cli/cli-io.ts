@@ -71,7 +71,7 @@ export interface AutoBackupCleanup {
 }
 
 export type ScheduleWriteOutcome = KeptPublicationFiles & ((PublishedFileOutcome & AutoBackup)
-  | (AutoBackup & { readonly kind: 'fileChanged'; readonly recoveryMessage?: string }))
+  | (AutoBackup & { readonly kind: 'fileChanged'; readonly message?: string; readonly recoveryMessage?: string }))
 export type ExportWriteOutcome = KeptPublicationFiles & (
   | (PublishedFileOutcome & { readonly path: string; readonly backupPath: string | null })
   | { readonly kind: 'fileExists'; readonly path: string }
