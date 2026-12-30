@@ -2690,6 +2690,20 @@
       ]
      },
      {
+      "name": "removedParentReferences",
+      "rows": [
+       "U-62",
+       "RS-142"
+      ]
+     },
+     {
+      "name": "skippedBaselines",
+      "rows": [
+       "U-62",
+       "RS-141"
+      ]
+     },
+     {
       "name": "missingTaskNames",
       "rows": [
        "U-62",
@@ -2744,10 +2758,12 @@
         "RS-73",
         "RS-114",
         "FR-101",
-        "FR-076"
+        "FR-076",
+        "RS-141",
+        "RS-142"
        ],
        "note": {
-        "ja": "`GRS` は `droppedTaskNames`・`skippedPredecessorLinks`・`missingTaskNames`・`exceptionDaysWithUnreadTimes`・`reportedCounts` を更新する。イベントがファイル名を持つときだけ、`GRS` は `openedFileName` を更新する。"
+        "ja": "`GRS` は `droppedTaskNames`・`skippedPredecessorLinks`・`removedParentReferences`・`skippedBaselines`・`missingTaskNames`・`exceptionDaysWithUnreadTimes`・`reportedCounts` を更新する。イベントがファイル名を持つときだけ、`GRS` は `openedFileName` を更新する。"
        }
       },
       {
@@ -2776,7 +2792,7 @@
        "IC-52"
       ],
       "note": {
-       "ja": "`GRS` は `droppedTaskNames`・`skippedPredecessorLinks`・`missingTaskNames`・`exceptionDaysWithUnreadTimes`・`reportedCounts` を空にする。"
+       "ja": "`GRS` は `droppedTaskNames`・`skippedPredecessorLinks`・`removedParentReferences`・`skippedBaselines`・`missingTaskNames`・`exceptionDaysWithUnreadTimes`・`reportedCounts` を空にする。"
       }
      },
      "newDocumentApplied": {
@@ -3323,6 +3339,24 @@
        }
       },
       {
+       "name": "removedParentReferences",
+       "rows": [
+        "RS-142"
+       ],
+       "note": {
+        "ja": "イベントは除いた親の指定ごとに、子タスクの名前（`childName`。名前を持たないタスクでは `null`）と親の `UID`（`parentUid`。すぐ上の深さに親になる行が無い子では `null`）の組を運ぶ —— `U-62` に並べる中身（`MR-18`・`IMPS-2320`）と同じである。指定を一つも除かなかったとき、イベントは空の配列を運ぶ。"
+       }
+      },
+      {
+       "name": "skippedBaselines",
+       "rows": [
+        "RS-141"
+       ],
+       "note": {
+        "ja": "イベントは取り込まなかった前回予定ごとに、タスクの名前（`taskName`。名前を持たないタスクでは `null`）と、使えなかった開始の字（`start`）と終了の字（`finish`）の組を運ぶ —— 使えた方は `null`。`U-62` に並べる中身（`MR-16`・`MR-18`）と同じである。作成者が `QN-22` に No と答えたときと、取り込まなかった前回予定が無いとき、イベントは空の配列を運ぶ。"
+       }
+      },
+      {
        "name": "missingTaskNames",
        "rows": [
         "RS-73",
@@ -3444,7 +3478,7 @@
        "QN-30"
       ],
       "note": {
-       "ja": "`importingDocument` の途中で、読んだファイルのタスクが、ファイルに無いタスクを親か先行として指すのを見つけた（`IMPS-2320`）—— 置き換えと合流で、前回予定の問い（`QN-22`）より先に `QN-30` を運んで来る。前回予定の重ねでは来ない。`agentReopen` では来ない（`OP-22` の⑨）"
+       "ja": "`importingDocument` の途中で、読んだファイルのタスクが、ファイルに無いタスクを親か先行として指すのを見つけた（`IMPS-2320`）—— 置き換えと合流で、前回予定の問い（`QN-22`）より先に `QN-30` を運んで来る。前回予定の重ねでは来ない。`agentReopen` では来ない（`OP-22` の⑨）。開く経路は問いを 1 つずつ出すので、この問いは、ほかの問いが答えを待つ間（`confirmationStateMachine` が `questionAsked` にいる間）には来ない"
       }
      },
      "carries": [
@@ -3574,14 +3608,16 @@
    "guards": [
     {
      "name": "hasAnythingToReport",
-     "condition": "event.droppedTaskNames.length > 0 || event.skippedPredecessorLinks.length > 0 || event.missingTaskNames.length > 0 || event.exceptionDaysWithUnreadTimes.length > 0 || event.reportedCounts.length > 0",
+     "condition": "event.droppedTaskNames.length > 0 || event.skippedPredecessorLinks.length > 0 || event.removedParentReferences.length > 0 || event.skippedBaselines.length > 0 || event.missingTaskNames.length > 0 || event.exceptionDaysWithUnreadTimes.length > 0 || event.reportedCounts.length > 0",
      "evidence": [
       "FR-023",
       "MG-14",
       "U-62",
       "FR-076",
       "RS-121",
-      "RS-114"
+      "RS-114",
+      "RS-141",
+      "RS-142"
      ]
     },
     {

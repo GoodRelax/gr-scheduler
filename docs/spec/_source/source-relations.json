@@ -475,14 +475,14 @@
    "fields": {
     "effectArgument": 1,
     "evidence": 23,
-    "rows": 43,
+    "rows": 45,
     "xEffectArgument": 7,
     "xEvidence": 5
    },
    "prefixes": [
     "U"
    ],
-   "count": 79
+   "count": 81
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -503,15 +503,15 @@
    "to": "docs/spec/_source/notification-reasons.json",
    "family": "RS",
    "fields": {
-    "evidence": 10,
-    "rows": 18,
+    "evidence": 14,
+    "rows": 22,
     "xEffectArgument": 39,
     "xEvidence": 20
    },
    "prefixes": [
     "RS"
    ],
-   "count": 87
+   "count": 95
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -985,7 +985,7 @@
   {
    "from": "docs/spec/_source/glossary-tables.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 110
+   "count": 112
   },
   {
    "from": "docs/spec/_source/glossary-tables.json",
@@ -1015,7 +1015,7 @@
   {
    "from": "docs/spec/_source/glossary-tables.json",
    "to": "docs/spec/_source/notification-reasons.json",
-   "count": 26
+   "count": 28
   },
   {
    "from": "docs/spec/_source/glossary-tables.json",
@@ -1135,12 +1135,17 @@
   {
    "from": "docs/spec/_source/notification-reasons.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 356
+   "count": 357
   },
   {
    "from": "docs/spec/_source/notification-reasons.json",
    "to": "docs/spec/05-07-design.md",
    "count": 43
+  },
+  {
+   "from": "docs/spec/_source/notification-reasons.json",
+   "to": "docs/spec/A-appendix.md",
+   "count": 2
   },
   {
    "from": "docs/spec/_source/notification-reasons.json",
@@ -1375,7 +1380,7 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 171
+   "count": 174
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1400,12 +1405,12 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/_source/glossary.json",
-   "count": 108
+   "count": 110
   },
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/_source/notification-reasons.json",
-   "count": 86
+   "count": 87
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1872,7 +1877,7 @@
    "DPC": 35
   },
   "docs/spec/A-appendix.md": {
-   "OPQ": 21
+   "OPQ": 23
   },
   "docs/spec/_source/agent-api-members.json": {
    "AM": 34,
