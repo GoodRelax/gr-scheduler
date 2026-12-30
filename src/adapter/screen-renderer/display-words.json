@@ -3954,6 +3954,10 @@
    "nextStep": {
     "ja": "元のファイルで先行の関係の循環を解いてから開いてください",
     "en": "Break the circular predecessor relationships in the original file, then open the file."
+   },
+   "line": {
+    "ja": "・{taskName}",
+    "en": "• {taskName}"
    }
   },
   {

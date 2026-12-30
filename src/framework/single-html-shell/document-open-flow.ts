@@ -85,7 +85,7 @@ import {
   heldBackNotificationsOf,
   keepViewValues,
   refusalBeforeReplacing,
-  exclusionRefusalOf,
+  reopenIntakeOf,
   refusalOfDecoding,
   reopenRefused,
   tellUnlisted,
@@ -115,16 +115,21 @@ export function tellOpenedReading(hands: Pick<DocumentFileFlowHands, 'raiseNotif
   if (removed > 0) hands.raiseNotification('RS-110', removed)
 }
 
-// Spec: IMPS-2108, RS-109
-// Why: a raised notification carries a reason and a count only, so the element and value stand here for the words to read.
+// Spec: IMPS-2108, RS-109, RS-140
+// Why: a raised notification carries a reason and a count only, so the value and the ring's names stand here for the words to read.
 /** @purity non-pure */
 export function unusableMspdiValueHoldOf() {
   let told: UnusableMspdiValue | null = null
+  let ring: readonly (string | null)[] | null = null
   return {
     /** @purity semi-pure-mutable */
     readUnusableMspdiValue: (): UnusableMspdiValue | null => told,
     /** @purity non-pure */
     noteUnusableMspdiValue: (value: UnusableMspdiValue): void => void (told = value),
+    /** @purity semi-pure-mutable */
+    readPredecessorLoopTaskNames: (): readonly (string | null)[] | null => ring,
+    /** @purity non-pure */
+    notePredecessorLoopTaskNames: (names: readonly (string | null)[]): void => void (ring = names),
   }
 }
 
@@ -268,10 +273,11 @@ function importedFormatOf(format: ExchangeFormat): ImportedFormat {
 /** @purity non-pure */
 function acceptedIntake(
   hands: Pick<DocumentFileFlowHands, 'raiseNotification'>,
-  flow: Pick<OpeningFlow, 'noteUnusableMspdiValue'>,
+  flow: Pick<OpeningFlow, 'noteUnusableMspdiValue' | 'notePredecessorLoopTaskNames'>,
   decoded: DecodedIntake | RefusedIntake | UnreadableMspdi | BrokenIntake,
 ): DecodedIntake | BrokenIntake | null {
   if ('unlistedFaultCount' in decoded) {
+    if (decoded.loopTaskNames !== undefined) flow.notePredecessorLoopTaskNames(decoded.loopTaskNames)
     tellImportRefusals(hands, decoded.structureRefusals)
     tellUnlisted(hands, decoded.unlistedFaultCount)
     return null
@@ -282,7 +288,7 @@ function acceptedIntake(
   return null
 }
 
-type OpeningFlow = Pick<DocumentFileFlow, 'askHowToOpen' | 'askWhichFileToTakeFrom' | 'askWhetherToLeaveOutBrokenSpots' | 'askWhetherToTakeMspdiBaseline' | 'askWhetherToRemoveMissingReferences' | 'noteFileOpened' | 'forgetOpenedFile' | 'noteUnusableMspdiValue'>
+type OpeningFlow = Pick<DocumentFileFlow, 'askHowToOpen' | 'askWhichFileToTakeFrom' | 'askWhetherToLeaveOutBrokenSpots' | 'askWhetherToTakeMspdiBaseline' | 'askWhetherToRemoveMissingReferences' | 'noteFileOpened' | 'forgetOpenedFile' | 'noteUnusableMspdiValue' | 'notePredecessorLoopTaskNames'>
 
 const DOCUMENT_FORMAT_OF: { readonly [F in ImportedFormat]: FileFlowDocumentFormat } = { grsJson: 'IO-2', mspdi: 'IO-1' }
 
@@ -880,7 +886,7 @@ interface ReadForReopen {
 
 // Spec: OP-22, OP-12, FR-023, OP-13
 /** @purity non-pure */
-async function readForReopen(hands: DocumentFileFlowHands, store: FileStore): Promise<ReadForReopen | ReopenRefusal> {
+async function readForReopen(hands: DocumentFileFlowHands, store: FileStore, permission: ReopenPermission): Promise<ReadForReopen | ReopenRefusal> {
   const opening = await openDocumentFile(store, OPEN_ROUTE_REOPEN)
   if (!opening.ok) return reopenRefused(opening.fault.reason === 'canceled' ? 'noOpenedFile' : 'openedFileUnreadable', NOT_WHOLE_MESSAGE)
   const file = opening.file
@@ -889,9 +895,8 @@ async function readForReopen(hands: DocumentFileFlowHands, store: FileStore): Pr
   if (!reading.ok) return reopenRefused('openedFileUnreadable', NOT_WHOLE_MESSAGE)
   const refused = refusalOfDecoding(reading.decoded)
   if (refused !== null) return refused
-  const intake = reading.decoded as DecodedIntake
-  const excluded = exclusionRefusalOf(intake.exclusions)
-  if (excluded !== null) return excluded
+  const intake = reopenIntakeOf(reading.decoded as DecodedIntake, permission.removesMissingReferences)
+  if ('isReplaced' in intake) return intake
   const readIn = reading.readIn
   const incoming = stampedAsRead(intake.document, reading.format, readInstantOfWrite(), current)
   const checked = validateImportedDocument({ byteLength: file.byteLength, emptyRowTaskUids: [], fileFormat: readIn.format, document: asOpenedForTheCheck(incoming) })
@@ -935,7 +940,7 @@ function replacedByReading(road: ReopenRoad, store: FileStore, read: ReadForReop
 /** @purity non-pure */
 async function reopenedFromFile(road: ReopenRoad, store: FileStore, permission: ReopenPermission): Promise<ReopenApplied> {
   const { hands } = road
-  const read = await readForReopen(hands, store)
+  const read = await readForReopen(hands, store, permission)
   if ('isReplaced' in read) return read
   const last = refusalBeforeReplacing(road, permission) ?? baselineChoiceRefusalOf(read, permission)
   const incomingFile = incomingFileOf(read.readIn, read.incoming)

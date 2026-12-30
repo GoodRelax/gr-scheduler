@@ -86,7 +86,7 @@ import { storedNamesAPlace } from '../../adapter/input-command-translator/input-
 import { isSizeSettled } from './frame-run'
 import { DOCUMENT_EDIT_APPLIED, EDITED_BY_SCREEN } from './document-write-gate'
 import { readInstantOfWrite, readLocalMoment } from './clock-readers'
-import { baselineQuestionAskerOf, NOTIFICATION_REASON_OF_RASTER_FAULT, overwriteQuestionAskersOf } from './outcome-notifications-and-questions'
+import { absentReferencesOf, baselineQuestionAskerOf, NOTIFICATION_REASON_OF_RASTER_FAULT, overwriteQuestionAskersOf } from './outcome-notifications-and-questions'
 import { openDocumentIntoHold, reopenDocumentIntoHold, unusableMspdiValueHoldOf } from './document-open-flow'
 import type { HeldViewPlace } from './view-place'
 import { writePageLog } from './page-log'
@@ -855,19 +855,25 @@ const REOPEN_REASON_OF_INTAKE_REFUSAL: Readonly<Record<RefusedIntake['refusal'],
 }
 
 // Spec: OP-22, RS-50, RS-121, RS-142, MR-14, MR-15, IMPS-2320
-// Why: a reopen that left a task or a link out would lose it from the file at the next save, so nothing is left out.
+// Why: a task left out is lost from the file at the next save; a reference goes only on the AI's removesMissingReferences (BGQA143 Q8).
 /** @purity pure */
-export function exclusionRefusalOf(exclusions: DecodedIntake['exclusions']): ReopenRefusal | null {
-  const tasks = exclusions.droppedTaskNames.map(/** @purity pure */ (name) => name ?? '(no name)')
-  const links = exclusions.skippedPredecessorLinks.map(/** @purity pure */ (link) => `${link.successorName ?? '(no name)'} <- UID ${String(link.predecessorUid)}`)
-  const parents = exclusions.removedParentReferences.map(/** @purity pure */ (one) => `${one.childName ?? '(no name)'} -> ${one.parentUid === null ? 'no parent row' : `UID ${String(one.parentUid)}`}`)
-  if (tasks.length === 0 && links.length === 0 && parents.length === 0) return null
+export function reopenIntakeOf(intake: DecodedIntake, removesMissingReferences: boolean | null): DecodedIntake | ReopenRefusal {
+  const tasks = intake.exclusions.droppedTaskNames.map(/** @purity pure */ (name) => name ?? '(no name)')
+  if (tasks.length > 0) return reopenRefused('documentInvalid', `GRS did not reopen the file: opening it would leave out ${String(tasks.length)} task(s) (RS-50): ${tasks.join(', ')}`)
+  const absent = absentReferencesOf(intake.document)
+  const links = [...intake.exclusions.skippedPredecessorLinks, ...absent.references.skippedPredecessorLinks]
+  const parents = [...intake.exclusions.removedParentReferences, ...absent.references.removedParentReferences]
+  if (links.length === 0 && parents.length === 0) return intake
+  if (removesMissingReferences === true) {
+    return { ...intake, document: absent.document, exclusions: { ...intake.exclusions, skippedPredecessorLinks: links, removedParentReferences: parents } }
+  }
   const told = [
-    ...(tasks.length === 0 ? [] : [`${String(tasks.length)} task(s) (RS-50): ${tasks.join(', ')}`]),
-    ...(links.length === 0 ? [] : [`${String(links.length)} predecessor link(s) (RS-121): ${links.join(', ')}`]),
-    ...(parents.length === 0 ? [] : [`${String(parents.length)} parent reference(s) (RS-142): ${parents.join(', ')}`]),
-  ]
-  return reopenRefused('documentInvalid', `GRS did not reopen the file: opening it would leave out ${told.join('; ')}`)
+    ...links.map(/** @purity pure */ (link) => `${link.successorName ?? '(no name)'} <- UID ${String(link.predecessorUid)} (RS-121)`),
+    ...parents.map(/** @purity pure */ (one) => `${one.childName ?? '(no name)'} -> ${one.parentUid === null ? 'no parent row' : `UID ${String(one.parentUid)}`} (RS-142)`),
+  ].join(', ')
+  const what = `GRS did not reopen the file: tasks refer to tasks that are not in the file: ${told}`
+  if (removesMissingReferences === false) return reopenRefused('documentInvalid', what)
+  return { ...reopenRefused('importNotApplied', `${what}; ask the person whether GRS removes the references, then call again with removesMissingReferences`), cause: 'missingReferenceChoiceNeeded' }
 }
 
 // Spec: OP-22, FR-382, MR-4

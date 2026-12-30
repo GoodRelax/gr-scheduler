@@ -782,10 +782,6 @@ export function summaryContactOf(scheduleData: ScheduleData, resourceNames: Read
   return { hasAssignments: true, text: contactOf(names) }
 }
 
-const UNSEEN = 0
-const ON_PATH = 1
-const DONE = 2
-
 // Spec: MR-10
 /** @purity pure */
 function filePredecessorUidsOf(element: XmlElement): readonly number[] {
@@ -793,39 +789,55 @@ function filePredecessorUidsOf(element: XmlElement): readonly number[] {
     .map((child) => integerColumn(child, 'PredecessorUID')).filter((uid): uid is number => uid !== null)
 }
 
-// Spec: MR-10
+// Spec: MR-10, RS-140
+// Why: Tarjan's strongly connected parts, walked without recursion; a task is on a ring when its part holds two tasks or it names itself.
+/** @purity pure */
+function ringTaskUidsOf(predecessorsOf: ReadonlyMap<number, readonly number[]>): ReadonlySet<number> {
+  const order = new Map<number, number>()
+  const low = new Map<number, number>()
+  const stack: number[] = []
+  const onStack = new Set<number>()
+  const onRing = new Set<number>()
+  for (const root of predecessorsOf.keys()) {
+    if (order.has(root)) continue
+    const walk: { readonly uid: number; at: number }[] = [{ uid: root, at: 0 }]
+    order.set(root, order.size); low.set(root, order.size - 1); stack.push(root); onStack.add(root)
+    while (walk.length > 0) {
+      const top = walk[walk.length - 1] as (typeof walk)[number]
+      const next = (predecessorsOf.get(top.uid) ?? [])[top.at]
+      if (next !== undefined) {
+        top.at += 1
+        if (!predecessorsOf.has(next)) continue
+        if (!order.has(next)) { order.set(next, order.size); low.set(next, order.size - 1); stack.push(next); onStack.add(next); walk.push({ uid: next, at: 0 }) }
+        else if (onStack.has(next)) low.set(top.uid, Math.min(low.get(top.uid) ?? 0, order.get(next) ?? 0))
+        continue
+      }
+      walk.pop()
+      const parent = walk[walk.length - 1]
+      if (parent !== undefined) low.set(parent.uid, Math.min(low.get(parent.uid) ?? 0, low.get(top.uid) ?? 0))
+      if (low.get(top.uid) !== order.get(top.uid)) continue
+      const part = stack.splice(stack.lastIndexOf(top.uid))
+      for (const uid of part) onStack.delete(uid)
+      const isRing = part.length > 1 || (predecessorsOf.get(top.uid) ?? []).includes(top.uid)
+      if (isRing) for (const uid of part) onRing.add(uid)
+    }
+  }
+  return onRing
+}
+
+// Spec: MR-10, RS-140
 // Why: a ring of predecessor links refuses an MSPDI file; a GRS JSON document keeps such a ring for VC-1 to find.
 /** @purity pure */
 function predecessorCycleFault(tasks: readonly PlacedDraft[]): TaskStructureFault | null {
-  const predecessorsOf = new Map(tasks.map((task) => [task.uid, filePredecessorUidsOf(task.element)] as const))
-  const state = new Map<number, number>()
-  for (const first of tasks) {
-    if ((state.get(first.uid) ?? UNSEEN) !== UNSEEN) continue
-    const path: { readonly uid: number; readonly next: readonly number[]; at: number }[] = []
-    let entered: number | null = first.uid
-    while (entered !== null || path.length > 0) {
-      if (entered !== null) {
-        state.set(entered, ON_PATH)
-        path.push({ uid: entered, next: predecessorsOf.get(entered) ?? [], at: 0 })
-        entered = null
-      }
-      const top = path[path.length - 1] as (typeof path)[number]
-      const next = top.next[top.at]
-      if (next === undefined) {
-        state.set(top.uid, DONE)
-        path.pop()
-        continue
-      }
-      top.at += 1
-      if (!predecessorsOf.has(next)) continue
-      const seen = state.get(next) ?? UNSEEN
-      if (seen === ON_PATH) {
-        return { reason: 'predecessorCycle', fault: mspdiFault(`/${PATHS.task}[uid=${String(top.uid)}]`, `predecessor Task UID ${String(next)} closes a ring of predecessor links`) }
-      }
-      if (seen === UNSEEN) entered = next
-    }
+  const onRing = ringTaskUidsOf(new Map(tasks.map((task) => [task.uid, filePredecessorUidsOf(task.element)] as const)))
+  const ring = tasks.filter(/** @purity pure */ (task) => onRing.has(task.uid))
+  const first = ring[0]
+  if (first === undefined) return null
+  return {
+    reason: 'predecessorCycle',
+    fault: mspdiFault(`/${PATHS.task}[uid=${String(first.uid)}]`, `Task UID ${ring.map((task) => String(task.uid)).join(', ')} close a ring of predecessor links`),
+    loopTaskNames: ring.map(/** @purity pure */ (task) => fileNameOf(task.element)),
   }
-  return null
 }
 
 export interface MspdiAssignees {

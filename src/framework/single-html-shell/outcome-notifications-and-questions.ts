@@ -189,7 +189,7 @@ function withReferencesTo(task: Task, uids: ReadonlySet<number>, topIndex: () =>
 
 // Spec: IMPS-2320, MR-15, OP-5
 /** @purity pure */
-function withAbsentReferencesRemoved(incoming: Document): { readonly document: Document; readonly references: ImportReferences } {
+export function absentReferencesOf(incoming: Document): { readonly document: Document; readonly references: ImportReferences } {
   const tasks = listsOf(incoming.scheduleData).tasks
   const uids = new Set(tasks.map(/** @purity pure */ (task) => task.uid))
   const removedParentReferences = tasks
@@ -220,7 +220,7 @@ export function keptForOpening(
   isAsking: boolean,
   checked: (document: Document) => Verdict,
 ) {
-  const absent = isAsking ? withAbsentReferencesRemoved(incoming) : { document: incoming, references: NO_REFERENCES }
+  const absent = isAsking ? absentReferencesOf(incoming) : { document: incoming, references: NO_REFERENCES }
   const verdict = checked(absent.document)
   const dropping = withUnusableDatesDropped(hands, absent.document, verdict)
   const isDropped = dropping.droppedNames.length > 0

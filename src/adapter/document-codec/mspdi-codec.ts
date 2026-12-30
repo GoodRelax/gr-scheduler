@@ -73,6 +73,8 @@ export type MspdiDecoding =
       readonly reason: MspdiRefusalReason
       readonly faults: readonly MspdiFault[]
       readonly unusableValue?: UnusableMspdiValue
+      // Spec: RS-140
+      readonly loopTaskNames?: readonly (string | null)[]
       // Spec: OP-22
       // Why: the text is no XML at all (written partway), apart from an XML that breaks the MSPDI schema.
       readonly isNotXml?: true
@@ -379,7 +381,7 @@ export function documentFromMspdi(text: string, current: Document): MspdiDecodin
   const stray = straySummaryFaults(root)
   if (stray.length > 0) return { ok: false, reason: 'strayProjectSummary', faults: stray }
   const read = scheduleDataFromRoot(root, reading.rootNamespace, current.scheduleData)
-  if ('fault' in read) return { ok: false, reason: read.reason, faults: [read.fault] }
+  if ('fault' in read) return { ok: false, reason: read.reason, faults: [read.fault], ...(read.loopTaskNames === undefined ? {} : { loopTaskNames: read.loopTaskNames }) }
   const { scheduleData, shortenedSlopeTasks } = withSlopesReadToFit(read.scheduleData)
   return {
     ok: true,
@@ -462,6 +464,7 @@ export interface ScheduleDataReading extends MspdiExclusions {
 export interface TaskStructureFault {
   readonly reason: 'duplicateTaskUid' | 'missingParentTask' | 'predecessorCycle'
   readonly fault: MspdiFault
+  readonly loopTaskNames?: readonly (string | null)[]
 }
 
 // Spec: MR-4, MR-17, IMPS-936

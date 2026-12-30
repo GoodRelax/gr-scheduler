@@ -690,8 +690,15 @@ function slopeLimitLines(reason: string, limit: string | null | undefined, langu
   return [word.replace('{limit}', limit)]
 }
 
+// Spec: RS-140, MR-10
 /** @purity pure */
-function toldNotification(raised: RaisedNotification, language: DisplayLanguage, readings: Pick<ScreenViewReadings, 'relayPageAddress' | 'unusableMspdiValue' | 'refusedSlopeLimit'>): Notification {
+function loopTaskLines(reason: string, names: ScreenViewReadings['predecessorLoopTaskNames'], language: DisplayLanguage): readonly string[] {
+  if (reason !== 'RS-140' || names == null) return []
+  return names.map(/** @purity pure */ (name) => filledOnce(lineWordOf('RS-140', 'line', language), { taskName: shownNameOf(name, language) }))
+}
+
+/** @purity pure */
+function toldNotification(raised: RaisedNotification, language: DisplayLanguage, readings: Pick<ScreenViewReadings, 'relayPageAddress' | 'unusableMspdiValue' | 'refusedSlopeLimit' | 'predecessorLoopTaskNames'>): Notification {
   const relayPageAddress = readings.relayPageAddress ?? null
   const nextStep = reasonWord(raised.reason, 'nextStep', language, relayPageAddress)
   const link = reasonNextStepLink(raised.reason, language, relayPageAddress)
@@ -703,7 +710,11 @@ function toldNotification(raised: RaisedNotification, language: DisplayLanguage,
     ...reasonsHeadMark([raised], language),
     ...counted,
     text: fieldLimitText(mspdiValueNamedText(counted.text, readings.unusableMspdiValue), raised),
-    nextSteps: [...slopeLimitLines(raised.reason, readings.refusedSlopeLimit, language), ...(nextStep === NO_WORDS ? NO_NEXT_STEPS : [nextStep])],
+    nextSteps: [
+      ...loopTaskLines(raised.reason, readings.predecessorLoopTaskNames, language),
+      ...slopeLimitLines(raised.reason, readings.refusedSlopeLimit, language),
+      ...(nextStep === NO_WORDS ? NO_NEXT_STEPS : [nextStep]),
+    ],
     ...(link === null ? {} : { nextStepLinks: [link] }),
     dismissText: dismissText(language),
     dismissKey: dismissKeyOf(raised),
@@ -801,6 +812,7 @@ export interface ImportReferenceReadings {
   readonly skippedPredecessorLinks?: readonly { readonly successorName: string | null; readonly predecessorUid: number }[]
   readonly removedParentReferences?: readonly { readonly childName: string | null; readonly parentUid: number | null }[]
   readonly skippedBaselines?: readonly { readonly taskName: string | null; readonly start: string | null; readonly finish: string | null }[]
+  readonly predecessorLoopTaskNames?: readonly (string | null)[] | null | undefined
 }
 
 /** @purity pure */

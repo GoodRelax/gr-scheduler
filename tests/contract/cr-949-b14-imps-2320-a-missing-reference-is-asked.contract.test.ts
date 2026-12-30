@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { Document } from '../../src/entity/document-model/document/document'
-import { confirmationFromSession } from '../../src/adapter/screen-renderer/notifications'
+import { confirmationFromSession, notificationsFromSession } from '../../src/adapter/screen-renderer/notifications'
 import { openModalFromSession } from '../../src/adapter/screen-renderer/open-modals'
 import type { OpenModal, ScreenViewReadings } from '../../src/adapter/screen-renderer/screen-renderer'
 import { emptyScreenSession, type ScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
@@ -175,11 +175,29 @@ describe('SCN-529 -- an MSPDI predecessor ring is refused by RS-140', () => {
     expect(reasons).toContain('RS-140')
     expect(reasons).not.toContain('RS-15')
     expect(built.loop.document()).toBe(before)
+    const told = built.last().notifications.find(/** @purity pure */ (one) => one.raisedNotifications.some(/** @purity pure */ (raised) => raised.reason === 'RS-140'))
+    expect(told?.nextSteps.slice(0, 2), 'BGQA143 Q7-4: the names on the ring follow the words, in file order').toEqual(['・M1', '・M2'])
   })
 
-  it('the English words of RS-140 are the words of the scenario', () => {
+  // Spec: MR-10, RS-140
+  it('a task that only follows the ring is not on it, and a task that names itself is', async () => {
+    const built = await shellStage()
+    const link = (uid: number): string => MISSING_LINK.replace('99', String(uid))
+    const tasks = mspdiTask(1, START, FINISH, link(3)) + mspdiTask(2, START, FINISH, link(2)) + mspdiTask(3, START, FINISH, link(1)) + mspdiTask(4, START, FINISH, link(1))
+    await built.open(built.file('master.xml', UTF8.encode(mspdiText({ tasks }))))
+    const told = built.last().notifications.find(/** @purity pure */ (one) => one.raisedNotifications.some(/** @purity pure */ (raised) => raised.reason === 'RS-140'))
+    expect(told?.nextSteps.filter(/** @purity pure */ (step) => step.startsWith('・'))).toEqual(['・M1', '・M2', '・M3'])
+  })
+
+  it('the English words of RS-140 are the words of the scenario, and the names follow as English lines', () => {
     const words = displayWords.reasons.find(/** @purity pure */ (one) => one.specTableRowId === 'RS-140')
     expect(words?.text.en).toBe('Some tasks have circular predecessor relationships, so GRS cannot open the file.')
+    const told = notificationsFromSession(englishSession(null), {
+      notifications: [{ manner: 'NT-1', reason: 'RS-140', affectedCount: null }],
+      predecessorLoopTaskNames: ['設計', null],
+    } as unknown as ScreenViewReadings)
+    expect(told[0]?.text).toBe('Some tasks have circular predecessor relationships, so GRS cannot open the file.')
+    expect(told[0]?.nextSteps.slice(0, 2)).toEqual(['• 設計', '• (No name)'])
   })
 })
 
@@ -196,7 +214,7 @@ function englishSession(surface: string | null): ScreenSession {
   } as ScreenSession
 }
 
-// Spec: MR-18, U-62, QN-30, RS-121, RS-141, RS-142, SCN-526
+// Spec: MR-18, U-62, QN-30, RS-121, RS-141, RS-142, SCN-526, SCN-531
 describe('SCN-526 -- an English screen shows no Japanese GRS words in the import report', () => {
   const readings = {
     skippedPredecessorLinks: [{ successorName: 'Inspection', predecessorUid: 99 }, { successorName: null, predecessorUid: 99 }],
@@ -221,10 +239,11 @@ describe('SCN-526 -- an English screen shows no Japanese GRS words in the import
         items: [
           { name: 'Inspection', isShownOnAnotherTaskGroup: false, reference: { kind: 'predecessor', uid: 99 } },
           { name: null, isShownOnAnotherTaskGroup: false, reference: { kind: 'parent', uid: null } },
+          { name: '基本設計', isShownOnAnotherTaskGroup: false, reference: { kind: 'parent', uid: null } },
         ],
       },
     } as unknown as ScreenViewReadings)
-    expect(confirmation?.items.map((item) => item.name)).toEqual(['Inspection (predecessor UID 99)', '(No name) (parent row missing)'])
+    expect(confirmation?.items.map((item) => item.name)).toEqual(['Inspection (predecessor UID 99)', '(No name) (parent row missing)', '基本設計 (parent row missing)'])
     expect(confirmation?.text).not.toMatch(JAPANESE)
   })
 })

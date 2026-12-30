@@ -53,6 +53,8 @@ export interface BrokenIntake {
 export interface UnreadableMspdi {
   readonly unlistedFaultCount: number
   readonly structureRefusals: readonly MspdiStructureRefusal[]
+  // Spec: RS-140
+  readonly loopTaskNames?: readonly (string | null)[]
 }
 
 interface MspdiStructureRefusal {
@@ -76,7 +78,8 @@ function unreadableMspdiOf(read: Extract<ReturnType<typeof documentFromMspdi>, {
     return { unlistedFaultCount: read.faults.length, structureRefusals: [] }
   }
   const rule = STRUCTURE_RULE_OF[reason]
-  return { unlistedFaultCount: 0, structureRefusals: read.faults.map(/** @purity pure */ (fault) => ({ rule, at: fault.at, what: fault.what })) }
+  const structureRefusals = read.faults.map(/** @purity pure */ (fault) => ({ rule, at: fault.at, what: fault.what }))
+  return { unlistedFaultCount: 0, structureRefusals, ...(read.loopTaskNames === undefined ? {} : { loopTaskNames: read.loopTaskNames }) }
 }
 
 // Spec: IMPS-2109

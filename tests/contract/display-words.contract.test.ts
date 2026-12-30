@@ -2587,6 +2587,11 @@ const IMPORT_REPORT_LINES = frameWith({
     skippedBaselines: [{ taskName: 'a task', start: '2027-02-30T08:00:00', finish: '2027-02-30T08:00:00' }],
   }),
 })
+// Spec: RS-140, MR-10
+const PREDECESSOR_LOOP_TELLING = frameWith({
+  readings: sessionWith({ notifications: [{ manner: 'NT-1', reason: 'RS-140', affectedCount: null }], predecessorLoopTaskNames: ['a task'] }),
+})
+const LINE_FRAMES: ReadonlySet<Frame> = new Set([IMPORT_REPORT_LINES, PREDECESSOR_LOOP_TELLING])
 const isReportLineField = (cell: { readonly section: string; readonly field: string }): boolean =>
   cell.section === 'reasons' && /^line/.test(cell.field)
 const reportLineFramesShowing = (field: string, word: string, language: string): readonly { readonly what: string; readonly frame: Frame }[] => {
@@ -2594,7 +2599,7 @@ const reportLineFramesShowing = (field: string, word: string, language: string):
   const body = escaped.replace(/\{([A-Za-z]+)\}/g, (slot: string, name: string) =>
     name === 'items' ? '.+' : (REPORT_LINE_SLOTS[name] ?? slot).replace(/[.*+?^$()|[\]\\]/g, '\\$&'))
   const pattern = new RegExp(field === 'line' || field === 'lineNoParent' ? `^${body}$` : body, 'u')
-  return FRAMES.filter((one) => one.frame === IMPORT_REPORT_LINES && stringsOfView(viewOf(screenViewFromRegions, one.frame, language)).some((text) => pattern.test(text)))
+  return FRAMES.filter((one) => LINE_FRAMES.has(one.frame) && stringsOfView(viewOf(screenViewFromRegions, one.frame, language)).some((text) => pattern.test(text)))
 }
 
 // Why: one frame is counted once however many places stand on it, by identity: the acceptance
@@ -2617,6 +2622,7 @@ const FRAMES: readonly { readonly what: string; readonly frame: Frame }[] = (() 
       frame: TELLING(IMPORT_REFUSAL_MANNER, row),
     })),
     { what: 'the Import Report Dialog listing one line of each form (MR-18)', frame: IMPORT_REPORT_LINES },
+    { what: 'the RS-140 refusal naming a task on the ring (MR-10)', frame: PREDECESSOR_LOOP_TELLING },
     { what: 'a picked task group that is placed (MH-3 of table T-338)', frame: TASK_GROUP_PLACED },
     { what: 'the QN-12 chooser while parent tasks are armed', frame: PARENT_TASK_CHOICE(true) },
     { what: 'the QN-12 chooser while nothing is armed', frame: PARENT_TASK_CHOICE(false) },
