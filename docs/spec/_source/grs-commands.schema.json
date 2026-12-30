@@ -562,7 +562,7 @@
       "hyperlinkAddress": {
        "type": "string",
        "minLength": 1,
-       "maxLength": 512
+       "maxLength": 2048
       },
       "hyperlink": {
        "type": "string",
@@ -1500,7 +1500,7 @@
       "hyperlinkAddress": {
        "type": "string",
        "minLength": 1,
-       "maxLength": 512
+       "maxLength": 2048
       },
       "hyperlink": {
        "type": "string",
@@ -3123,7 +3123,7 @@
       "hyperlinkAddress": {
        "type": "string",
        "minLength": 1,
-       "maxLength": 512
+       "maxLength": 2048
       },
       "hyperlink": {
        "type": "string",

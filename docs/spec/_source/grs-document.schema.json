@@ -1263,7 +1263,7 @@
     "hyperlinkAddress": {
      "type": "string",
      "minLength": 1,
-     "maxLength": 512
+     "maxLength": 2048
     },
     "notes": {
      "type": "string",
@@ -1591,7 +1591,7 @@
     "hyperlinkAddress": {
      "type": "string",
      "minLength": 1,
-     "maxLength": 512
+     "maxLength": 2048
     },
     "hyperlink": {
      "description": "The title of the task group link, not the address.",
@@ -1725,7 +1725,7 @@
     "hyperlinkAddress": {
      "type": "string",
      "minLength": 1,
-     "maxLength": 512
+     "maxLength": 2048
     },
     "hyperlink": {
      "description": "The title of the Comment Box link, not the address.",

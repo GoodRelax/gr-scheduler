@@ -2501,7 +2501,7 @@
     {
      "seat": 207,
      "name": "hyperlinkAddress",
-     "type": "文字列（1〜512 字）",
+     "type": "文字列（1〜2048 字）",
      "required": false,
      "key": "",
      "origin": "Own",
@@ -2512,7 +2512,7 @@
      "schema": {
       "type": "string",
       "minLength": 1,
-      "maxLength": 512
+      "maxLength": 2048
      }
     },
     {
@@ -3363,7 +3363,7 @@
     {
      "seat": 214,
      "name": "hyperlinkAddress",
-     "type": "文字列（1〜512 字）",
+     "type": "文字列（1〜2048 字）",
      "required": false,
      "key": "",
      "origin": "GRS",
@@ -3374,7 +3374,7 @@
      "schema": {
       "type": "string",
       "minLength": 1,
-      "maxLength": 512
+      "maxLength": 2048
      }
     },
     {
@@ -3795,7 +3795,7 @@
     {
      "seat": 221,
      "name": "hyperlinkAddress",
-     "type": "文字列（1〜512 字）",
+     "type": "文字列（1〜2048 字）",
      "required": false,
      "key": "",
      "origin": "GRS",
@@ -3806,7 +3806,7 @@
      "schema": {
       "type": "string",
       "minLength": 1,
-      "maxLength": 512
+      "maxLength": 2048
      }
     },
     {

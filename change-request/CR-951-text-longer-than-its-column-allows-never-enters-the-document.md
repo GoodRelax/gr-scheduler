@@ -339,3 +339,66 @@
 | 軽-E `SCN-391` の Then の後の Given | 直した。2 つの文書を 1 つの Given にまとめ、URL の結果を And に置いた |
 | 軽-F 答えの出た BGQA138 が PR に無い | 本 PR では直さない。GQA を `owner-qa/` に置いて commit する所は、統合役と調整役が決める（手元の PC の票が正本） |
 
+
+---
+
+## 11. 続き: ハイパーリンク URL の上限を 2,048 字に広げる（BGQA146 の答え a、2026-12-30）
+
+> 枝: `claude/hyperlink-url-2048-1798671606`。develop `025911c6` から切った（PR 316 は develop に入った）。束 14 の分。  
+> 新しい ID: `EX-60`、`SCN-534`・`SCN-535`。2026-12-30 に、develop と開いている PR の頭で `EX-` の最大は `EX-52` だった。`SCN-534` から使うことは調整役が渡した。  
+> 触ったファイル: `erd.json`、`spec-ch4-13.md`、`08-10-test.md`、変換のページの仕様、本 CR、`changelog.md`、生成物（下の 11.3）。
+
+### 11.1 決まったこと
+
+- オーナーは BGQA143 の問 3 で「512 字は短すぎる。1024 字でどうか」と書き、BGQA146 で推奨の 2,048 字（a）を選んだ。日本語のフォルダ名は URL の中で 1 字が 9 字に延び、1,024 字では名前の合計が約 100 字までしか入らない。
+- タスク・タスクグループ・コメントボックスの `hyperlinkAddress` の上限を 512 字から 2,048 字にする（`erd.json` の 3 列の `schema.maxLength` と型の欄）。タイトル（`hyperlink`）は 512 字のまま。
+- 形式の版は上げず、台帳（`grs-json-changes.json`）にも行を足さない。束 13 が規則 10 の 1 節を「互換を判じる版は `main` へ公開するときだけ変える。開発中のコミットや変更要求ごとには上げない」に直し、公開のときに `GRS JSON` と `Agent API` をともに `2.0.0` にそろえる（調整役の指示、2026-12-30）。上限を広げるのは `IMPS-1013` のマイナーに当たる変更で、公開する調整役が段を決める。古い文書の URL はどれも新しい上限に収まるので、読むときに変える値は無い。
+- 画面の欄の守り（`IMPS-2222`〜`IMPS-2224`）、命令の断り（`IMPS-2225`）、開くときの問い（`IMPS-2012` の ③）は、上限の表（`TEXT_COLUMN_LENGTHS`）を読むので、文は変えない。断りの文は「hyperlinkAddress must hold 1 to 2048 characters」になる。
+- 変換のページ（`JCR-35`）: URL の上限は書く版のスキーマから読む。1.x の文書の 513〜2,048 字の URL は変えない。注の版の名（「2.0.0」）は変えない。
+- MSPDI の書き出し（`EX-60`）: MS Project の `HyperlinkAddress` は 512 字まで（Microsoft Learn の Project 2007 の資料、BGQA146 の調べ）。GRS は、512 字を超える URL を切らずに書き出しから外し、タイトルは書き、外した数を告げる。文書の値は変えない。MSPDI から読む道は変えない（MS Project は 512 字を超える URL を書かない。ほかの道具が書いた 513〜2,048 字は、列に読める）。
+
+### 11.2 知らせの文（❓ オーナーの裁定待ち）
+
+今ある `RS-108`（「XML に書けない文字や項目を {count} か所で除いて、MSPDI のファイルに書き出しました」）は、外す理由（MS Project が持てない長さ）を言えないので、新しい理由の行が要る。案:
+
+| | 日本語 | 英語 |
+| --- | --- | --- |
+| 文（`text`） | 「MS Project が持てない 512 字を超えるハイパーリンク URL を {count} か所で外して、MSPDI のファイルに書き出しました」 | "Exported the MSPDI file without the hyperlink URLs longer than 512 characters, which MS Project cannot hold (places left out: {count})." |
+| 次の手段（`nextStep`） | 「GRS の文書には URL を残しています。MS Project で使うときは、短いリンク（SharePoint の［リンクのコピー］など）に替えてください」 | "The GRS document keeps the URLs. To use the links in MS Project, replace the links with shorter ones, such as a link from Copy link in SharePoint." |
+
+- 作法は `NT-5`、表示の仕方は「時間で消す」（`RS-108` と同じ）。`{count}` は既存の差し込みの名。
+- 行の ID は理由の行を足すときに取る（2026-12-30 の最大は `RS-122` と、CR-951 が決めた `RS-130`〜`RS-132`）。
+
+### 11.3 生成物と、コードの席が直す所
+
+`npm run gen` で作り直した生成物（本 PR に入れた）: `grs-document.schema.json`・`grs-commands.schema.json`・`fig-erd-detail.md`・`tbl-row-id-prefixes.md`・`source-relations.json`、`src/adapter/document-codec/grs-json-schema.ts`、`src/entity/document-model/document/document.ts`（`TEXT_COLUMN_LENGTHS` の 3 列が 2048）、`image-to-grs-json-prompt.json`、変換のページ（`docs/grs-json-converter/index.html`・`grs-json-versions.json`、`build_converter_page.py` で作った）。
+
+コードの席が直す所（本 PR の木で、単体試験 9 件が落ちる。どれもコードの側の試験で、古い URL の上限か古いスキーマの指紋を持つ）:
+
+| 試験のファイル | 落ちる件数 | 直し方 |
+| --- | --- | --- |
+| `tests/contract/dfc-2950-fr-073-a-shape-change-raises-the-format-version.contract.test.ts` | 1 | `VERSION_FINGERPRINTS` の最後の対（まだ公開していない `2.1.0`）の指紋だけを新しくする。版は変えない（束 13 と同じ扱い） |
+| `tests/contract/cr-951-over-long-file-opens-after-a-question.contract.test.ts` | 3 | `SCN-389` の URL を 2,100 字にする |
+| `tests/contract/cr-951-screen-field-limit.contract.test.ts` | 3 | `SCN-383`・`SCN-384` の URL を 2,049 字にし、告げる文の上限を 2,048 にする |
+| `tests/contract/cr-951-text-length-limit.contract.test.ts` | 2 | `SCN-391` の URL（2,049 字は外し、1,000 字は残す）と、空の文字の断りの文の上限 |
+
+足すコード: `EX-60`（`src/adapter/document-codec/mspdi-codec.ts` の書き出しで、512 字を超える `hyperlinkAddress` を書かず数える。MS Project の上限 512 は定数 1 つにする）、理由の行（`notification-reasons.json` と辞書、語は 11.2 の裁定の後）、`SCN-534`・`SCN-535` の試験。
+
+### 11.4 検査（2026-12-30、この枝）
+
+| 検査 | 結果 |
+| --- | --- |
+| `bash .claude/skills/spec-graph-check/check.sh` | `red: 58 85 97` |
+| `npm run gen:check` | exit 0 |
+| `npm run typecheck` | exit 0 |
+| `npm test` | `Test Files  4 failed \| 964 passed (968)`、`Tests  9 failed \| 75026 passed \| 28 expected fail \| 24 skipped \| 10 todo (75097)`（落ちる 9 件は 11.3 の表） |
+
+- 58: クラウドに `msedge` が無い。
+- 85: 作り直した生成物が `grsApp`・`grsRelay` の入力を変えたので、ビルドの時刻の bump が要る（統合役の仕事）。
+- 97: `below-unbuilt: 391 > 390`。増えた 1 は `EX-60` で、コードがまだ無い。
+
+### 11.5 他の PR との重なり
+
+- PR 321・324（`CR-955`、古いファイルを 2.0.0 へ変換する）: 変換のページと `grs-json-versions.json` を触る。後に入る側が `build_converter_page.py` で作り直す。
+- PR 315・323（`CR-949`、MSPDI）: `spec-ch4-13.md` の 表 T-033 に `EX-` の行を足す。本 PR の `EX-60` は間を空けた。後に入る側が `mspdi-codec.ts` の書き出しを合わせる。
+- 束 13（スキーマと規範の表を変える）が develop に入ったら、本枝に取り込み、台帳の版の順と生成物を合わせ直す。
