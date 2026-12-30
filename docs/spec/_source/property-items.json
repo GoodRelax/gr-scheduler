@@ -119,7 +119,7 @@
    ],
    "shownFor": "task",
    "note": {
-    "ja": ""
+    "ja": "未着手のタスクに実績開始日を入れたとき、GRS は、入れた日時を `actualStart` として、表 T-245 の `GO-6` と同じ規則で `actualStop` を求め、`actualStart` と `actualStop` を 1 回の `CM-13` で置いて進行中（表 T-019 の `PA-2`）にする —— 実績開始日だけを持つタスクは無い（`PA-2` は `actualStop` を要る）。<br>マイルストーンは `PR-36` に従う。"
    },
    "mspdi": {
     "ja": "`Task/ActualStart`"

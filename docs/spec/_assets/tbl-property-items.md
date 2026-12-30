@@ -38,7 +38,7 @@
 | PR-3 | `start` | 日時 | `Task` | `task` | **予定**の開始日 | `Task/Start`（入力は予定、出力は表 T-764） |
 | PR-47 | `finish` | 日時 | `Task` | `task` | **予定**の終了日。<br>⭐ 開始日と別の行にする —— 1 行に 2 つの日付を並べると、名が 2 つの値を兼ね、狭いパネルで折り返す | `Task/Finish`（入力は予定、出力は表 T-764） |
 | PR-35 | `start` / `finish` | 日時（1 つの入力） | `Task` | `milestone` | マイルストーンの**予定**の日。<br>1 つの入力で `start` と `finish` へ同じ日を書く（表 T-108 の `CM-105`） —— MSPDI のマイルストーンは開始と終了が同じ日である。<br>空のまま確定したときの扱いは `FR-006` の `start` ／ `finish` の欄と同じ | `Task/Start`・`Task/Finish`（入力は予定、出力は表 T-764） |
-| PR-4 | `actualStart` | 日時 | `Task` | `task` |  | `Task/ActualStart` |
+| PR-4 | `actualStart` | 日時 | `Task` | `task` | 未着手のタスクに実績開始日を入れたとき、GRS は、入れた日時を `actualStart` として、表 T-245 の `GO-6` と同じ規則で `actualStop` を求め、`actualStart` と `actualStop` を 1 回の `CM-13` で置いて進行中（表 T-019 の `PA-2`）にする —— 実績開始日だけを持つタスクは無い（`PA-2` は `actualStop` を要る）。<br>マイルストーンは `PR-36` に従う。 | `Task/ActualStart` |
 | PR-6 | `actualFinish` | 日時 | `Task` | `task` | 完了したときだけ入る | `Task/ActualFinish` |
 | PR-36 | `actualStart` / `actualFinish` | 日時（1 つの入力） | `Task` | `milestone` | マイルストーンの実績の日。<br>1 つの入力で `actualStart` と `actualFinish` へ同じ日を書き、表 T-019 の `PA-5`（完了）に置く。<br>空にしたときは両方を空にして `PA-1`（未着手）に置く（どちらも 表 T-108 の `CM-13`） | `Task/ActualStart` `Task/ActualFinish`（同じ日） |
 | PR-5 | `actualDuration` | 数値 | `Task` | `task` | GRS は `IMPS-412`〜`IMPS-414` に従って実績の長さを分で求める。<br>GRS は時刻を表示する間は `d`・`h`・`m`、時刻を隠す間は整数の稼働日で入力を読む（`FR-158`・`TX-3`・`TX-10`）。<br>GRS は `Task.actualStart` から入力分の稼働時間を進めて、完了時は `Task.actualFinish`、進行中と中断中は `Task.actualStop` を決める。<br>GRS は日付欄と同じ幅の入力欄の右に単位を示す（`FR-006`）。 | —（`Task/ActualDuration` は `EX-32` の期間を表し、非稼働日の端の日を数えない —— `LM-22`。<br>） |
