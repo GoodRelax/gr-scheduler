@@ -39,6 +39,7 @@
 - 決定 19: `fileChanged` の `refusedBy` は `relay` とする。ファイルを書く側の断りであり、票の「呼び方とファイルの読み書きを調べて断った」に当たる。
 - 決定 23: 同じ 1 秒の 2 度の更新が同じ刻印になる穴は、更新の刻を 1 秒進めて閉じる（`IMPS-2260`）。刻印の値の形も、`Agent API` の呼び方も変わらない。中身のハッシュを刻印に足す案は、`DocumentStamp` の形と `GRS JSON` のスキーマが変わるので採らなかった。GRS CLI が次の秒まで待つ案は、GRS のページの穴が残るので採らなかった。MSPDI を開く道（`document-open-flow.ts` の `stampedAsRead`）は、読んだ刻が今の文書の刻と等しいときだけ 1 秒進める。`IMPS-2260` の後は 2 度目の更新が 1 秒先の刻を持つので、等しいかだけを見ると 1 度目の刻がもう 1 度現れる。このため、開く道にも同じ決まりを当てる。先の刻を数える上限は 1 日とする。1 時間だと、GRS Relay で毎秒 10 件ずつ続けて書くスクリプトが約 6 分半で上限に届き、同じ穴が戻る（確かめの席の測定）。
 - 決定 24: `AG-2` の「同じ刻に 2 度書かれたときは後から来たほうが残る」を消した。穴を認める注であり、台帳に裁定は無い。GRS CLI・GRS Relay・GRS のページのどれでも、古い刻印の書き込みが通ることを走らせて確かめた（9 節）。
+- 決定 28: 読み取り専用の `.bak` があれば、GRS CLI は編集も上書きのエクスポートも `saveFolderUnavailable` で断る（`IMPS-2243`・`IMPS-2257`、`SCN-446` の例）。読み取り専用は、人が残したいと示した印だからである。GRS Relay は、2026-12-31 の時点では読み取り専用の `.bak` も置き換える。
 - 決定 27: コードを書いて分かった 2 つの扱いを行に書いた。中身が空の控えは数えない（`IMPS-2253`）。`fileChanged` で断る GRS CLI は、作った日時付きの控えを残す（`IMPS-2250`、`SCN-492`）。後者は「失敗した呼び出しが作った控えを消す」の例外で、先に書けた別の GRS CLI が、その控えを数えて自分の控えを作っていないことがあるためである。
 - 決定 26: 省くと必ず断られる引数は、要る引数とする（`IMPS-2263`）。`readTableRows` の `table` と `applyFixProposals` の `fixProposalKeys` を同じに扱い、ファイルを読む前に終了コード 2 で断る。BGQA142 の問 1-2 の「要る引数の不足」に当たる。
 - 決定 25: 人が作った `<ファイル名>.bak` の上書きは、BGQA142 の問 9 で問う。`.bak` を 1 世代残すのは `JDG-2763` と BGQA142 の問 2 の答えであり、「これなら友人のBakは消えないだろ」（問 2-2 の答え）と両立しない。答えまで `IMPS-2243` は変えない。
@@ -135,7 +136,7 @@
 | `tools/grs-cli/grs-cli-core.ts`・`cli-help-text.ts`・`README.md` | `Spec:` の行（`FR-397`〜`FR-399` と行の ID。検査 97 が読む）、`columnKeys` の説明、BGQA142 の答え（`refusedBy`・版の見せ方・仮の名の印） |
 | `tools/build_relay_plugin.mjs`・`tools/relay-plugin/`（PR 304） | `cli/` と `skills/` を写す、README の Node.js の版（今は 18 以上）と GRS CLI の段、`plugin.json` と `marketplace.json` の説明文（BGQA142 の問 5）、写しの点検 |
 | `src/framework/mcp-relay-server/`・`src/adapter/` の MCP の答えを作る所 | 取次が自分で断るときの `member` に、呼ばれた道具の名を入れる（表 T-400 の `AV-3`、`SCN-482`）。空の所は `pageNotConnected`・`readSchema` を含む 16 か所（確かめの席の数え） |
-| `src/entity/document-model/document-stamp/document-stamp.ts`・`src/use-case/apply-document-change/document-change-plan.ts`・`src/framework/single-html-shell/clock-readers.ts`・`document-open-flow.ts`（`stampedAsRead`） | 更新の刻を、前に書いた刻と重ねない（`IMPS-2260`、`SCN-488`〜`SCN-492`）。ページは「元に戻す」で戻した更新の刻も数えるので、文書の刻印だけを見る作りでは足りない |
+| `src/entity/document-model/document-stamp/document-stamp.ts`・`src/use-case/apply-document-change/document-change-plan.ts`・`src/framework/single-html-shell/clock-readers.ts`・`document-open-flow.ts`（`stampedAsRead`） | 更新の刻を、前に書いた刻と重ねない（`IMPS-2260`、`SCN-488`〜`SCN-491`）。ページは「元に戻す」で戻した更新の刻も数えるので、文書の刻印だけを見る作りでは足りない |
 | `package.json`・`.gitignore` | GRS CLI の組み立ての命令、`dist-relay/grs-cli.mjs` を追跡する |
 | `tools/artifact-versions.json`・`tools/artifact_versions.mjs` | GRS CLI の入力を `grsRelay` の入力に足す（版の bump は統合役） |
 | `tools/check_reproducible_artifacts.mjs` | GRS CLI を 2 度、違うフォルダから組み立てて比べる |
