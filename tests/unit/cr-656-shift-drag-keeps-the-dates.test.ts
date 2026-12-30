@@ -405,7 +405,7 @@ const UNSTARTED = {
   actualStop: undefined,
   actualFinish: undefined,
   plannedResume: undefined,
-  isSuspended: true,
+  isSuspended: undefined,
   hasActualDuration: false,
 }
 

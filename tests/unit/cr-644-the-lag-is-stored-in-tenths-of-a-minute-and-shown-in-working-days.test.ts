@@ -219,7 +219,6 @@ function planDocument(plan: Plan): Document {
       start: day(6, 8),
       finish: plan.aFinish,
       ...(isDone ? { actualStart: day(6, 8), actualFinish: plan.aActualFinish } : {}),
-      percentComplete: isDone ? 100 : 0,
       grs: { taskGroupId: R0 },
     }),
     taskOf(B, {

@@ -41,7 +41,8 @@ const task = (uid: number, name: string, start: string, extra: Record<string, un
 const SCHEDULE = {
   tasks: [
     task(1, 'Alpha', '2026-03-02'),
-    task(2, 'Bravo', '2026-01-05', { actualStart: '2026-01-05T08:00:00' }),
+    // Why: 192 of the 480 planned minutes are worked, so UF-75 counts 40 (DT-3).
+    task(2, 'Bravo', '2026-01-05', { actualStart: '2026-01-05T08:00:00', actualStop: '2026-01-05T11:12:00' }),
     task(3, 'Charlie', '2026-02-02'),
     task(4, 'Delta', '2026-01-01'),
     task(5, 'Echo', '2026-01-01', { actualStart: '2026-01-01T08:00:00', actualFinish: '2026-01-09T17:00:00' }),

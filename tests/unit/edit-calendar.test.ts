@@ -347,7 +347,7 @@ const documentWithAPricedTask = (): Document =>
         actualStop: WORKED_LAST_DAY,
       }),
       // Why: FR-012 counts only the tasks whose value changed, so a task the change leaves alone must be in
-      // the document for the count to be a claim; the EX-5 row keeps its stored figure.
+      // the document for the count to be a claim; the EX-5 row has no actual, so UF-75 counts 0 for it.
       taskOf({ uid: 11, name: '中身のない行 (EX-5)' }),
     ],
   })
@@ -392,7 +392,7 @@ describe('FR-012 -- カレンダーを編集したときの完了率の数え直
     expect(result.report.recountedTaskUids).toEqual([10])
     // Why: uid 11's figure did not move, so counting it would report more than FR-012 asks for.
     expect(result.report.recountedTaskUids).not.toContain(11)
-    expect(percentOf(result.document, 11), 'EX-5 の中身のない行 keeps what it holds').toBe(99)
+    expect(percentOf(result.document, 11), 'EX-5 の中身のない行 has no actual, so UF-75 counts 0 before and after').toBe(0)
   })
 
   it('GIVEN a calendar edit that moves no figure WHEN it is accepted THEN the report is empty', () => {
@@ -455,14 +455,14 @@ describe('FR-012 -- カレンダーを編集したときの完了率の数え直
   })
 })
 
-// Why: 99 is a figure no calendar in this file counts to, so a build that re-counts on every write,
-// not only on FR-012's two occasions, shows by repairing it.
-const documentWithADisagreeingFigure = (): Document =>
+// Why: GRS JSON holds no figure since CR-949 (UF-75 counts it from the dates), so these cases pin that a
+// write which is neither of FR-012's occasions leaves the counted figure where it was and names no task.
+const documentWithAStartedTask = (): Document =>
   documentOf({
     tasks: [
       taskOf({
         uid: 10,
-        name: 'a figure an exchange partner stored',
+        name: 'a started task',
         start: PLAN_START,
         finish: PLAN_FINISH,
         actualStart: PLAN_START,
@@ -490,23 +490,24 @@ describe('FR-012 -- the controls on the recount (DFC-353)', () => {
   it('ⓐ GIVEN a calendar command that moves only the week start WHEN it lands THEN nothing is counted again', () => {
     // Why: the week start is no input to working days (FR-054, AT-17), so this write is neither of FR-012's
     // occasions; a build that re-counted on every write would repair the figure and name uid 10.
-    const document = documentWithADisagreeingFigure()
+    const document = documentWithAStartedTask()
     const result = editCalendar(document, { type: 'replaceCalendarRules', weekStartDay: 4 })
     expect(result.ok).toBe(true)
     if (!result.ok) return
     expect(result.document.scheduleData.project?.weekStartDay, 'the half that DID move').toBe(4)
-    expect(percentOf(result.document, 10)).toBe(99)
+    expect(percentOf(result.document, 10)).toBe(percentOf(document, 10))
     expect(result.report.recountedTaskUids).toEqual([])
   })
 
   it('ⓐ GIVEN a write that is not a calendar edit at all WHEN it lands THEN nothing is counted again', () => {
-    const plan = planOf(documentWithADisagreeingFigure(), [
+    const before = documentWithAStartedTask()
+    const plan = planOf(before, [
       { type: 'editTask', taskUid: 10, set: { name: 'renamed' } } as DocumentCommand,
     ])
     expect(plan.ok).toBe(true)
     if (!plan.ok) return
     expect(plan.document.scheduleData.tasks?.[0]?.name).toBe('renamed')
-    expect(percentOf(plan.document, 10)).toBe(99)
+    expect(percentOf(plan.document, 10)).toBe(percentOf(before, 10))
     expect(plan.report.recountedTaskUids).toEqual([])
   })
 
