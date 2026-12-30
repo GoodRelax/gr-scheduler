@@ -36,6 +36,11 @@ function actualEndPlacement(
   const isStartHeld = ACTUAL_START_HOLDS.includes(grab)
   // Why: an actual start not moved keeps its text as it stands (T-350 WT-10).
   const actualStart = isStartHeld || grab === 'GA-16' ? released.start : heldText
+  // Why: GO-4 finishes the milestone on the released instant (PA-5), whatever progress status it held before.
+  if (grab === 'GA-16') {
+    const { actualStop: _stop, plannedResume: _resume, isSuspended: _suspended, ...unsuspended } = task
+    return placementAt({ ...unsuspended, actualStart, actualFinish: actualStart })
+  }
   // Why: GO-5 keeps the last day; the end holds put the released place itself, not a working day (GO-3).
   const lastDay = isStartHeld ? null : released.finish
   const lastDayColumn = progressStatus(task) === 'finished' ? 'actualFinish' : 'actualStop'
