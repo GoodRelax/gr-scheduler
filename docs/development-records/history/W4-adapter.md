@@ -738,6 +738,7 @@ CR-196  AM-13 の結線             ✅  **2026-08-23 に閉じた。赤 2 件�
 | UF-156 | `mspdi-imported-task-groups.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-274 | `mspdi-calendars.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-273 | `mspdi-tasks.ts` | 内部 | pure |  | 🔧 実装済 |
+| UF-319 | `mspdi-progress-reading.ts` | 内部 | pure |  | 🔧 実装済（`CR-949` —— ファイルは `CR-949` の実装の枝が書く） |
 | UF-293 | `opened-file-decoding.ts` | 内部 | pure |  | 🔧 実装済（`CR-921` の波 2a —— `document-intake.ts` から割った） |
 | UF-289 | `saved-file-encoding.ts` | 内部 | pure |  | 🔧 実装済（`CR-921` の波 2a —— `document-file-flow.ts` から割った） |
 
