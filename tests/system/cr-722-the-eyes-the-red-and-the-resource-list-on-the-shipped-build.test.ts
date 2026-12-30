@@ -100,7 +100,6 @@ const taskRow = (uid: number, from: number, to: number): Record<string, unknown>
   start: day(from),
   finish: day(to, '17:00:00'),
   milestone: false,
-  percentComplete: 0,
   siblingIndex: uid - 1,
   grs: {
     style: { taskShape: 'rectangle', fill: { color: THEME, opacityPercent: 100 }, stroke: { color: THEME, opacityPercent: 100, widthPx: 1 } },

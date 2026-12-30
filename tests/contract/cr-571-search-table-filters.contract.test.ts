@@ -87,6 +87,7 @@ const task = (
     plannedFinish: plannedStart,
     actualStart: null,
     actualFinish: null,
+    actualToPlannedDurationPercent: null,
     progressStatus,
     progressMarker: MARKER_OF[progressStatus],
     milestone: false,

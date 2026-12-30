@@ -64,7 +64,7 @@ test('DFC-3850: hovering darkens only the grab area that answers, and the depend
     { uid: 1, group: 1, start: '2026-04-06T08:00:00', finish: '2026-04-17T17:00:00', shape: 'rectangle' },
     { uid: 2, group: 2, start: '2026-04-06T08:00:00', finish: '2026-04-17T17:00:00', shape: 'arrow' },
     { uid: 3, group: 3, start: '2026-04-21T08:00:00', finish: '2026-04-30T17:00:00', shape: 'rectangle' },
-    { uid: 4, group: 4, start: '2026-04-06T08:00:00', finish: '2026-04-17T17:00:00', actualStart: '2026-04-06T08:00:00', percentComplete: 40, shape: 'rectangle' },
+    { uid: 4, group: 4, start: '2026-04-06T08:00:00', finish: '2026-04-17T17:00:00', actualStart: '2026-04-06T08:00:00', shape: 'rectangle' },
   ])
   const lines: string[] = []
   const marker = await boxOf('[data-figure="task-1-marker"]')

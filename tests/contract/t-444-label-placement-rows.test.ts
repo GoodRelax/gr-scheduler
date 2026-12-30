@@ -78,10 +78,10 @@ const must = <T>(value: T | null | undefined, what: string): T => {
   return value as T
 }
 
-const WIDE = { actualStart: day(2), actualFinish: day(26), percentComplete: 60 }
-const NARROW = { actualStart: day(2), actualFinish: day(5), percentComplete: 20 }
-const UNDECIDED = { actualStart: day(2), stop: day(6), resumeValid: false, percentComplete: 20 }
-const DATED = { actualStart: day(2), stop: day(6), resume: day(12), resumeValid: true, percentComplete: 20 }
+const WIDE = { actualStart: day(2), actualFinish: day(26) }
+const NARROW = { actualStart: day(2), actualFinish: day(5) }
+const UNDECIDED = { actualStart: day(2), actualStop: day(6), isSuspended: true }
+const DATED = { actualStart: day(2), actualStop: day(6), plannedResume: day(12), isSuspended: true }
 
 const planBand = (scene: Scene): Band => bandOf(must(scene.taskOf(1).plan, 'a plan is drawn'))
 const actualBand = (scene: Scene): Band => bandOf(must(scene.taskOf(1).actual, 'an actual is drawn'))
@@ -177,7 +177,7 @@ describe('T-444 the three tiers of a line-only shape (XS-4 .. XS-7)', () => {
   // Spec: IMPS-1699
   it('arrow: holds the tiers where they are when a short arrow caps its head width', () => {
     const long = one('arrow', WIDE)
-    const short = one('arrow', { actualStart: day(2), actualFinish: day(2), percentComplete: 50 }, { dayWidthPx: 4 })
+    const short = one('arrow', { actualStart: day(2), actualFinish: day(2) }, { dayWidthPx: 4 })
     const head = must(short.taskOf(1).actual, 'a short actual')
     if (head.form !== 'line' || head.head === null) throw new Error('premise: the short actual is an arrow with a head')
     const headLength = Math.max(...(head.head ?? []).map((pt) => pt.x)) - Math.min(...(head.head ?? []).map((pt) => pt.x))
@@ -188,7 +188,7 @@ describe('T-444 the three tiers of a line-only shape (XS-4 .. XS-7)', () => {
 
   // Spec: IMPS-1698
   it('dumbbell: plan and actual starting the same day keep their tiers and their dots may overlap across S-10', () => {
-    const scene = one('dumbbell', { actualStart: day(2), actualFinish: day(20), percentComplete: 50 })
+    const scene = one('dumbbell', { actualStart: day(2), actualFinish: day(20) })
     const plan = must(scene.taskOf(1).plan, 'a plan line')
     const actual = must(scene.taskOf(1).actual, 'an actual line')
     if (plan.form !== 'line' || actual.form !== 'line') throw new Error('premise: both are lines')
@@ -231,7 +231,7 @@ describe('T-444 the tiers of table T-271', () => {
   // Spec: IMPS-1684
   it('milestone: the plan diamond h wide and tall and the actual diamond h x S-5 on its center (XS-8, XS-9)', () => {
     const scene = sceneOf({
-      tasks: [taskOf({ name: SHORT, start: day(6), finish: day(6), milestone: true, actualStart: day(6), actualFinish: day(6), percentComplete: 100 })],
+      tasks: [taskOf({ name: SHORT, start: day(6), finish: day(6), milestone: true, actualStart: day(6), actualFinish: day(6) })],
       settings: MARK,
     })
     const plan = bandOf(must(scene.taskOf(1).plan, 'a plan diamond'))
@@ -279,7 +279,7 @@ describe('T-444 the resume icon of a line-only shape', () => {
 
   // Spec: IMPS-1703
   it('arrow: the stem is not counted as a drawn edge, so the task group keeps its height', () => {
-    const running = one('arrow', { actualStart: day(2), actualFinish: day(6), percentComplete: 20 })
+    const running = one('arrow', { actualStart: day(2), actualFinish: day(6) })
     for (const stopped of [one('arrow', DATED), one('arrow', UNDECIDED)]) {
       expect(stopped.taskOf(1).resume, 'premise: a resume icon is drawn').not.toBeNull()
       expect(groupOf(stopped).height).toBeCloseTo(groupOf(running).height, 6)
@@ -470,7 +470,7 @@ describe('T-444 the assignee and percent label', () => {
   const milestone = (plan: number, actual: number, settings: Readonly<Record<string, unknown>> = {}): Scene =>
     sceneOf({
       tasks: [
-        taskOf({ name: SHORT, start: day(plan), finish: day(plan), milestone: true, actualStart: day(actual), actualFinish: day(actual), percentComplete: 100, predecessorLinks: [{ predecessorUid: 2, type: 1 }] }),
+        taskOf({ name: SHORT, start: day(plan), finish: day(plan), milestone: true, actualStart: day(actual), actualFinish: day(actual), predecessorLinks: [{ predecessorUid: 2, type: 1 }] }),
         taskOf({ uid: 2, name: SHORT, start: day(2), finish: day(9) }),
       ],
       assignedTaskUids: [1],
@@ -529,7 +529,7 @@ describe('T-444 the assignee and percent label', () => {
   for (const shape of LINE_SHAPES) {
     // Spec: IMPS-1717
     it(`${shape}: stands on tier 1, S-302 left of the basis start`, () => {
-      const scene = one(shape, { actualStart: day(4), actualFinish: day(20), percentComplete: 30 }, LABELS)
+      const scene = one(shape, { actualStart: day(4), actualFinish: day(20) }, LABELS)
       const label = bandOfRect(must(scene.taskOf(1).assigneeLabel, 'an assignee label'))
       expect(label.right).toBeCloseTo(actualBand(scene).left - ASSIGNEE_GAP - placementOf(scene, 1).labelFontSize * HALO_REACH_OF_FONT, 6)
       expect(label.top).toBeCloseTo(tierTopOf(scene), 6)
@@ -594,7 +594,7 @@ describe('T-444 the ink of the name and the labels', () => {
 describe('T-444 the labels of two Tasks', () => {
   // Spec: IMPS-1727, IMPS-1686
   it('does not shift a label put outside to the right when it meets another Task; stacking keeps them apart', () => {
-    const first = { uid: 1, name: LONG, start: day(2), finish: day(4), actualStart: day(2), actualFinish: day(3), percentComplete: 50 }
+    const first = { uid: 1, name: LONG, start: day(2), finish: day(4), actualStart: day(2), actualFinish: day(3) }
     const alone = sceneOf({ tasks: [taskOf(first)], taskShape: 'rectangle', settings: MARK })
     const both = sceneOf({
       tasks: [taskOf(first), taskOf({ uid: 2, name: SHORT, start: day(6), finish: day(20) })],
@@ -613,7 +613,7 @@ describe('T-444 when a resume icon is drawn', () => {
   // Spec: IMPS-1728
   it('draws the resume icon only while the Task is stopped', () => {
     expect(one('rectangle', WIDE).taskOf(1).resume).toBeNull()
-    expect(one('rectangle', { actualStart: day(2), actualFinish: day(9), resumeValid: false, percentComplete: 100 }).taskOf(1).resume).toBeNull()
+    expect(one('rectangle', { actualStart: day(2), actualFinish: day(9) }).taskOf(1).resume).toBeNull()
     expect(one('rectangle', UNDECIDED).taskOf(1).resume).not.toBeNull()
     expect(one('rectangle', DATED).taskOf(1).resume).not.toBeNull()
   })
@@ -631,9 +631,9 @@ describe('T-444 when a resume icon is drawn', () => {
 
   // Spec: IMPS-1731
   it('never draws a resume icon on a milestone', () => {
-    for (const stop of [{ stop: day(6), resumeValid: false }, { stop: day(6), resume: day(9), resumeValid: true }]) {
+    for (const stop of [{ actualStop: day(6), isSuspended: true }, { actualStop: day(6), plannedResume: day(9), isSuspended: true }]) {
       const scene = sceneOf({
-        tasks: [taskOf({ name: SHORT, start: day(6), finish: day(6), milestone: true, actualStart: day(6), percentComplete: 20, ...stop })],
+        tasks: [taskOf({ name: SHORT, start: day(6), finish: day(6), milestone: true, actualStart: day(6), ...stop })],
         settings: MARK,
       })
       expect(scene.taskOf(1).resume).toBeNull()

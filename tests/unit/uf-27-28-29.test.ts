@@ -143,7 +143,6 @@ const taskOf = (uid: number, siblingIndex: number, taskGroupId: string, start: s
   finish,
   milestone: false,
   // Why: what the dates give an unstarted Task; a GRS JSON read recounts any other value (FR-012).
-  percentComplete: 0,
   siblingIndex,
   grs: { style: ((templateTasks[0] as Loose)['grs'] as Loose)['style'], taskGroupId },
 })

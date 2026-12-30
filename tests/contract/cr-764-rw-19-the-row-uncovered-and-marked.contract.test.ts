@@ -80,7 +80,6 @@ const reportTask = (uid: number, name: string, start: string, extra: Loose = {})
   start: `${start}T08:00:00`,
   finish: `${start}T17:00:00`,
   milestone: false,
-  percentComplete: 0,
   ...extra,
 })
 
@@ -88,10 +87,10 @@ const reportTask = (uid: number, name: string, start: string, extra: Loose = {})
 const SCHEDULE = {
   tasks: [
     reportTask(1, 'Alpha', '2026-03-02'),
-    reportTask(2, 'Bravo', '2026-01-05', { percentComplete: 40, actualStart: '2026-01-05T08:00:00' }),
+    reportTask(2, 'Bravo', '2026-01-05', { actualStart: '2026-01-05T08:00:00' }),
     reportTask(3, 'Charlie', '2026-02-02', { percentComplete: 25 }),
     reportTask(4, 'Delta', '2026-01-01', { percentComplete: 7 }),
-    reportTask(5, 'Echo', '2026-01-01', { actualStart: '2026-01-01T08:00:00', actualFinish: '2026-01-09T17:00:00', percentComplete: 100 }),
+    reportTask(5, 'Echo', '2026-01-01', { actualStart: '2026-01-01T08:00:00', actualFinish: '2026-01-09T17:00:00' }),
   ],
   scheduleDataTimeZone: TEMPLATE.scheduleData['scheduleDataTimeZone'],
   project: {},

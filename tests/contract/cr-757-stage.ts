@@ -130,8 +130,8 @@ export interface TaskSpec {
   readonly deadline?: string | null
   readonly actualStart?: string | null
   readonly actualFinish?: string | null
-  readonly stop?: string | null
-  readonly resume?: string | null
+  readonly actualStop?: string | null
+  readonly plannedResume?: string | null
   readonly percentComplete?: number
   readonly startSlopeDays?: number | null
   readonly finishSlopeDays?: number | null
@@ -182,9 +182,9 @@ function taskText(one: TaskSpec, siblingIndex: number): Loose {
     name: one.name ?? `Task ${String(one.uid)}`,
     start: one.start,
     finish: one.finish,
-    ...present('stop', one.stop),
-    ...present('resume', one.resume),
-    ...(one.resume === undefined || one.resume === null ? {} : { resumeValid: true }),
+    ...present('actualStop', one.actualStop),
+    ...present('plannedResume', one.plannedResume),
+    ...(one.plannedResume === undefined || one.plannedResume === null ? {} : { isSuspended: true }),
     milestone: one.milestone === true,
     percentComplete: one.percentComplete ?? 0,
     ...present('actualStart', one.actualStart),
@@ -319,10 +319,9 @@ export const WORKED = (): Document =>
         start: '2028-04-04T08:00:00',
         finish: '2028-04-07T17:00:00',
         actualStart: '2028-04-04T08:00:00',
-        stop: '2028-04-05T17:00:00',
-        resume: '2028-04-06T08:00:00',
+        actualStop: '2028-04-05T17:00:00',
+        plannedResume: '2028-04-06T08:00:00',
         actualFinish: '2028-04-07T17:00:00',
-        percentComplete: 100,
       },
       { uid: MILESTONE_M, name: 'Milestone M', start: '2028-04-14T17:00:00', finish: '2028-04-14T17:00:00', milestone: true },
       {
@@ -331,7 +330,6 @@ export const WORKED = (): Document =>
         start: '2028-05-01T08:00:00',
         finish: '2028-05-02T17:00:00',
         deadline: '2028-05-06T17:00:00',
-        percentComplete: 40,
         startSlopeDays: 2,
         finishSlopeDays: 3,
         after: [[TASK_A, 4800]],

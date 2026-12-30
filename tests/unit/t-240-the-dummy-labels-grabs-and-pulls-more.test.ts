@@ -71,6 +71,6 @@ describe('T-240 the dummy of an unstarted Task', () => {
     const task = taskIn(one.loop, FRESH_UID)
     expect(dayPart(task.actualStart)).toBe(dayPart(task.start))
     expect(dayPart(task.actualStop ?? task.actualFinish)).toBe('2026-04-14')
-    expect(task.resumeValid).toBe(true)
+    expect(task.isSuspended).toBeUndefined()
   })
 })

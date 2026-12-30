@@ -95,10 +95,9 @@ export interface TaskSpec {
   readonly parent?: number
   readonly actualStart?: string
   readonly actualFinish?: string
-  readonly stop?: string
-  readonly resume?: string
-  readonly resumeValid?: boolean
-  readonly percentComplete?: number
+  readonly actualStop?: string
+  readonly plannedResume?: string
+  readonly isSuspended?: true
   readonly milestone?: boolean
   readonly after?: readonly (readonly [number, number, number?])[]
   readonly readOnly?: boolean
@@ -144,11 +143,10 @@ export function documentOf(tasks: readonly TaskSpec[], spec: DocumentSpec): Docu
       name: one.name ?? `Task ${String(one.uid)}`,
       start: one.start,
       finish: one.finish,
-      stop: one.stop,
-      resume: one.resume,
-      resumeValid: one.resumeValid,
+      actualStop: one.actualStop,
+      plannedResume: one.plannedResume,
+      isSuspended: one.isSuspended,
       milestone: one.milestone === true,
-      percentComplete: one.percentComplete ?? 0,
       actualStart: one.actualStart,
       actualFinish: one.actualFinish,
       parentTaskUid: one.parent,

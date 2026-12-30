@@ -71,7 +71,6 @@ function chainDocument(statusDate: string | null): Document {
       start: S(6),
       finish: F(8),
       actualStart: S(6),
-      percentComplete: 40,
       grs: { taskGroupId: R1 },
     }),
     taskOf(102, {
@@ -233,7 +232,7 @@ describe(`AM-19 readDelayDiagnosis -- ${AM_19_RETURNS}`, () => {
   it('a finding answers its values under the Agent API names and in the stored spelling, never in screen words', () => {
     const read = readDelayDiagnosisOf(bench(F(15)).api) as { readonly findings: readonly Loose[] }
     const finding = read.findings.find((one) => one['findingReason'] === 'finishPassedWithoutActualFinishOrStop' && one['taskUid'] === 101)
-    expect(finding?.['values']).toEqual({ finish: F(8), actualStart: S(6), actualFinish: null, stop: null })
+    expect(finding?.['values']).toEqual({ finish: F(8), actualStart: S(6), actualFinish: null, actualStop: null })
   })
 
   it('with no status date it still answers the report (FR-130 DX-1), not a throw', () => {

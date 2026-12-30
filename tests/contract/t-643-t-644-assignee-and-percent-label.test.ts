@@ -14,13 +14,13 @@ const RESOURCES = [
   { uid: 3, name: 'Travel budget', type: 1, isCostResource: true },
   { uid: 4, name: '', type: 1 },
 ]
-const started = { actualStart: day(20), percentComplete: 40 }
+const started = { actualStart: day(20) }
 const seeds: readonly TaskSeed[] = [
   { uid: 1, start: 20, finish: 30, name: 'Material only', extra: started },
   { uid: 2, start: 20, finish: 30, name: 'Cost only', extra: started },
   { uid: 3, start: 20, finish: 30, name: 'Unnamed only', extra: started },
   { uid: 4, start: 20, finish: 30, name: 'Not started', extra: { percentComplete: 0 } },
-  { uid: 5, start: 20, finish: 30, name: 'Started at zero', extra: { actualStart: day(20), percentComplete: 0 } },
+  { uid: 5, start: 20, finish: 30, name: 'Started at zero', extra: { actualStart: day(20) } },
 ]
 const schedule = scheduleOf(seeds, {
   resources: RESOURCES,

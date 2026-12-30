@@ -15,7 +15,8 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, workingCalendarOf } from '../../src/entity/document-model/schedule/schedule'
+import { actualToPlannedDurationPercent } from '../../src/use-case/edit-document/actual-to-planned-duration-percent'
 import { regionsFromScreen, type ScreenEnvironment } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { emptyScreenSession, type ScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 
@@ -158,7 +159,7 @@ describe(`FR-012 (MUST): ${FR_012_PLAN_BY_FR_011}`, () => {
   // Spec: IMPS-460, IMPS-461, IMPS-474, IMPS-485, IMPS-486
   it.each(CASES)('$name', ({ row, expected }) => {
     const task = document.scheduleData.tasks?.find((one) => one.uid === row['uid'])
-    expect(task?.percentComplete).toBe(expected)
+    expect(task === undefined ? undefined : actualToPlannedDurationPercent(workingCalendarOf(document.scheduleData), task)).toBe(expected)
   })
 })
 
@@ -323,6 +324,7 @@ describe('FR-012 (MUST): the percent complete is round(actual / plan x 100), nei
   if (!read.ok) throw new Error(`the fixture was refused: ${JSON.stringify(read.faults).slice(0, 400)}`)
   // Spec: IMPS-473
   it.each(ROUNDING_CASES)('$name', ({ row, expected }) => {
-    expect(read.document.scheduleData.tasks?.find((one) => one.uid === row['uid'])?.percentComplete).toBe(expected)
+    const task = read.document.scheduleData.tasks?.find((one) => one.uid === row['uid'])
+    expect(task === undefined ? undefined : actualToPlannedDurationPercent(workingCalendarOf(read.document.scheduleData), task)).toBe(expected)
   })
 })

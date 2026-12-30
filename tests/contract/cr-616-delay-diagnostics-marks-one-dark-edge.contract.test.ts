@@ -108,8 +108,8 @@ function stageOf(monochrome: boolean): Stage {
     inGroup(2, late),
     inGroup(3, late),
     inGroup(4, late),
-    inGroup(DONE, { ...late, actualStart: late.start, actualFinish: late.finish, percentComplete: 100 }),
-    inGroup(SUSPENDED, { ...late, finish: '2026-06-19T17:00:00', actualStart: late.start, percentComplete: 10, resumeValid: false }),
+    inGroup(DONE, { ...late, actualStart: late.start, actualFinish: late.finish }),
+    inGroup(SUSPENDED, { ...late, finish: '2026-06-19T17:00:00', actualStart: late.start, isSuspended: true }),
   ]
   const decoded = documentFromJson(JSON.stringify(raw))
   if (!decoded.ok) throw new Error(`the stage does not decode: ${JSON.stringify(decoded.faults)}`)

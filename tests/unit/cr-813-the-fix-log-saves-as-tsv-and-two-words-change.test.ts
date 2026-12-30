@@ -52,7 +52,6 @@ const task = (uid: number, name: string, start: string) => ({
   milestone: false,
   actualStart: null,
   actualFinish: null,
-  percentComplete: 0,
 })
 
 const SCHEDULE = {

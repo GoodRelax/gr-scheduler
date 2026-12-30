@@ -701,10 +701,10 @@ describe('Scenario: The late check and the progress line read a held 00:00:00 as
 const PAUSED = 10
 
 /** @purity pure */
-function pausedMilestoneDocument(plannedResume: string): Document {
+function pausedMilestoneDocument(resume: string): Document {
   return asDocument({
     tasks: [taskRow(PAUSED, { name: 'Paused', start: '2027-01-11T17:00:00', finish: '2027-01-11T17:00:00', milestone: true,
-      actualStart: '2027-01-05T17:00:00', actualStop: '2027-01-06T17:00:00', resume })],
+      actualStart: '2027-01-05T17:00:00', actualStop: '2027-01-06T17:00:00', plannedResume: resume, isSuspended: true })],
     project: { startDate: '2027-01-01T08:00:00', defaultStartTime: '08:00:00', defaultFinishTime: '17:00:00', statusDate: `${ENTERED}T17:00:00` },
     scheduleData: { scheduleDataTimeZone: { utcOffset: '+09:00' } },
     settings: { isTimeOfDayVisible: false, scrollPosition: JANUARY_SCROLL },
@@ -727,7 +727,7 @@ describe('Scenario: A paused milestone reads its resume on the finish side (WT-5
   }
 
   it('the estimated finish of a milestone resumed on 2027-01-12 is the same whether the resume is the day alone or the day at the finish time', () => {
-    const estimateOf = (plannedResume: string): string | undefined => {
+    const estimateOf = (resume: string): string | undefined => {
       const document = pausedMilestoneDocument(resume)
       return estimatedFinishesOf(diagnoseDelay(document, workingCalendarOf(document.scheduleData))).get(PAUSED)
     }
@@ -757,10 +757,10 @@ describe('Scenario: The resume icon reads its day on the side of its task (WT-5)
         scheduleData: { scheduleDataTimeZone: { utcOffset: '+09:00' } },
         settings: { isTimeOfDayVisible: false, scrollPosition: JANUARY_SCROLL },
       }))
-      const stem = drawnTask(built.loop, RESUMED_BAR).plannedResume?.arm[0]
+      const stem = drawnTask(built.loop, RESUMED_BAR).resume?.arm[0]
       if (stem === undefined) throw new Error('premise: the resume icon of the bar is drawn')
       expect(daysAround(built, stem.x)).toEqual(['2027-01-06', '2027-01-07'])
-      expect(drawnTask(built.loop, PAUSED).plannedResume).toBeNull()
+      expect(drawnTask(built.loop, PAUSED).resume).toBeNull()
     })
   }
 })

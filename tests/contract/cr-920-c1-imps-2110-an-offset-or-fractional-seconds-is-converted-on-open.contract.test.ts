@@ -222,7 +222,7 @@ describe('IMPS-2110: the place of the first converted value is told in words the
   })
 
   it('a task stop (BGQA111): 実績最終日 / the Actual Stop', () => {
-    const told = toldOf({ zone: '+09:00', tasks: [{ ...designWith('2027-01-04T09:00:00'), name: 'Basic Design', stop: '2027-01-06T17:00:00Z' }] })
+    const told = toldOf({ zone: '+09:00', tasks: [{ ...designWith('2027-01-04T09:00:00'), name: 'Basic Design', actualStop: '2027-01-06T17:00:00Z' }] })
     expect(datePlaceText(told!.place, 'en')).toBe('the Actual Stop of the task "Basic Design" (UID 12)')
     expect(datePlaceText(told!.place, 'ja')).toBe('タスク「Basic Design」（UID 12）の実績最終日')
   })

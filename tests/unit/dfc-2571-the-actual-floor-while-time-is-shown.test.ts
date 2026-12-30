@@ -29,8 +29,8 @@ const finishedAt = (actualFinish: string): TaskCommand => ({
   type: 'setTaskProgressStatus', taskUid: TIMED_UID, progressStatus: 'finished', actualStart: ACTUAL_START, actualFinish,
 })
 
-const stoppedAt = (actualStop: string): TaskCommand => ({
-  type: 'setTaskProgressStatus', taskUid: TIMED_UID, progressStatus: 'inProgress', actualStart: ACTUAL_START, stop,
+const stoppedAt = (stop: string): TaskCommand => ({
+  type: 'setTaskProgressStatus', taskUid: TIMED_UID, progressStatus: 'inProgress', actualStart: ACTUAL_START, actualStop: stop,
 })
 
 const lastOf = (one: Written): string | null | undefined =>

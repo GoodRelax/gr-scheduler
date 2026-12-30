@@ -139,7 +139,6 @@ function fixtureDocument(): Document {
       // Why: an end is written at the day's close (WT-2); a date alone is read by FR-054 as the day before (RV-6).
       finish: `${finish}T17:00:00`,
       milestone: false,
-      percentComplete: 0,
       siblingIndex: 0,
       grs: { style: blankTaskStyle(false), taskGroupId: ROW_ID, startSlopeElapsedMinutes, finishSlopeElapsedMinutes },
     }) as unknown as Task

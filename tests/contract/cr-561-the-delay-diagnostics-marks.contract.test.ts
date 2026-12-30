@@ -124,7 +124,6 @@ const STAGE: Stage = (() => {
       start: '2026-04-27T08:00:00',
       finish: '2026-05-29T17:00:00',
       actualStart: '2026-04-27T08:00:00',
-      percentComplete: 40,
       grs: { taskGroupId: groupOf(GOING) },
     }),
     taskOf(LATER, { name: 'Later', start: '2026-06-01T08:00:00', finish: '2026-06-19T17:00:00', grs: { taskGroupId: groupOf(LATER) } }),

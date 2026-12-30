@@ -12,10 +12,10 @@ const PLAN = 'scheduleCanvasElements.isPlanBarVisible'
 const ACTUAL = 'scheduleCanvasElements.isActualBarVisible'
 const MARKS = 'scheduleCanvasElements.isProgressStatusMarkVisible'
 
-const STOPPED = { actualStart: day(5), stop: day(8), resume: day(15), resumeValid: true }
+const STOPPED = { actualStart: day(5), actualStop: day(8), plannedResume: day(15), isSuspended: true }
 const seeds: readonly TaskSeed[] = [
   { uid: 1, start: 5, finish: 10, name: 'Basic design', shape: 'rectangle', extra: STOPPED },
-  { uid: 2, start: 5, finish: 20, name: 'Integration test', shape: 'arrow', extra: { actualStart: day(3), stop: day(9), resume: day(24), resumeValid: true } },
+  { uid: 2, start: 5, finish: 20, name: 'Integration test', shape: 'arrow', extra: { actualStart: day(3), actualStop: day(9), plannedResume: day(24), isSuspended: true } },
   { uid: 3, start: 6, finish: 18, name: 'Not started', shape: 'chevron' },
   { uid: 4, start: 12, finish: 12, name: 'Review', milestone: true },
 ]
@@ -66,7 +66,7 @@ describe('T-243 IMPS-1948 / IMPS-1951 -- one switch for both marks, and no room 
       const drawn = stage.drawn(uid)
       if (drawn.marker === null || drawn.label === null || drawn.resume === null) throw new Error(`premise: task ${uid} draws all three`)
       expect(drawn.label.x, `task ${uid}`).toBeCloseTo(drawn.marker.center.x + drawn.marker.radius + S_32, 6)
-      const later = stageOf(scheduleOf(seeds.map((one) => (one.uid === uid ? { ...one, extra: { ...one.extra, resume: day(40) } } : one))))
+      const later = stageOf(scheduleOf(seeds.map((one) => (one.uid === uid ? { ...one, extra: { ...one.extra, plannedResume: day(40) } } : one))))
       expect(later.drawn(uid).label?.x, `task ${uid}: moving the icon does not move the name`).toBeCloseTo(drawn.label.x, 6)
     }
   })
@@ -158,7 +158,7 @@ describe('T-243 IMPS-1949 / T-632 IMPS-866 -- hidden plan and actual keep their 
 
   // Spec: OC-2, IMPS-1946, IMPS-1717
   it('OC-2 / IMPS-1946: an arrow counts its percent label at both S-228 places in every view, and never starts right of its plan', () => {
-    const arrow = scheduleOf([{ uid: 7, start: 10, finish: 20, name: 'Arrow', shape: 'arrow', extra: { actualStart: day(14), percentComplete: 40 } }])
+    const arrow = scheduleOf([{ uid: 7, start: 10, finish: 20, name: 'Arrow', shape: 'arrow', extra: { actualStart: day(14) } }])
     const labelOn = { 'scheduleCanvasElements.isPercentCompleteLabelVisible': true }
     const held = stageOf(arrow, labelOn).drawn(7).assigneeLabel
     if (held === null) throw new Error('premise: the percent label is drawn with everything shown')

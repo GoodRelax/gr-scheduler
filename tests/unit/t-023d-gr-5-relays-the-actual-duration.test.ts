@@ -43,6 +43,7 @@ import {
 import { specTable } from '../contract/spec-table'
 import { validateDocument } from '../fixtures/grs-document'
 import { DEFAULT_DISPLAY_RATIO } from '../fixtures/display-scale'
+import { percentOfUid } from '../fixtures/actual-to-planned-duration-percent'
 
 const T_245 = specTable('T-245')
 
@@ -476,13 +477,14 @@ describe('表 T-245 GO-5 -- grabbing the actual bar left end', () => {
     expect(dayPart(taskOf(built.loop, PLAIN_UID).actualStart)).toBe(released)
   })
 
-  it('prices the length FR-011 counts from the new start into percentComplete (FR-012)', () => {
+  // Spec: UF-75, FR-012 -- the percent is counted from the dates the drag wrote
+  it('counts the percent from the length FR-011 counts from the new start (FR-012)', () => {
     const built = stage()
 
     dragBy(built, { x: actualBox(built.loop, PLAIN_UID).x0, y: midY(actualBox(built.loop, PLAIN_UID)) }, 2)
 
     const after = taskOf(built.loop, PLAIN_UID)
-    expect(after.percentComplete).toBe(Math.round((lengthOf(after) / planSpanOf(after)) * 100))
+    expect(percentOfUid(built.loop.document(), PLAIN_UID)).toBe(Math.round((lengthOf(after) / planSpanOf(after)) * 100))
   })
 
   it('moves no plan date and no other actual column (FR-011)', () => {

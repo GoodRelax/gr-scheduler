@@ -126,7 +126,6 @@ const task = (over: Omit<Partial<Task>, 'grs'> & { readonly uid: number }, taskG
   ({
     siblingIndex: over.uid - 1,
     milestone: false,
-    percentComplete: 0,
     ...over,
     grs: { style: blankTaskStyle(over.milestone === true), taskGroupId },
   }) as Task

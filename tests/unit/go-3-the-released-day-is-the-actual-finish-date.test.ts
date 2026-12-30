@@ -401,7 +401,7 @@ describe('GO-3: 離した所は実績の終わりとして置き、時刻を表�
     const { released, after } = actualEndReleasedOn(FINISHED_UID, '2026-04-20')
     expect(released, 'premise').toBe('2026-04-20')
     expect(dayPart(after.actualFinish), GO_3_WHICH_COLUMN).toBe(released)
-    expect(after.resumeValid).toBe(false)
+    expect(after.isSuspended).toBeUndefined()
   })
 
   it('running, lengthened to Mon 20: `stop` holds the released day and `actualFinish` stays empty', () => {

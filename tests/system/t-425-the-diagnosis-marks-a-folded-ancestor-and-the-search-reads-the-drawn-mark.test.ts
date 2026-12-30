@@ -65,8 +65,8 @@ test.describe('T-425 -- the marks of the delay diagnosis on the shipped build', 
       leftEdgeDay: '2026-11-30',
       dayWidthPx: 40,
       tasks: [
-        { uid: 1, name: 'Design', group: 'Design', start: '2026-12-01', finish: '2026-12-04', actualStart: '2026-12-01', stop: '2026-12-02' },
-        { uid: 2, name: 'Basic design', group: 'Basic design', start: '2026-12-01', finish: '2026-12-04', actualStart: '2026-12-01', stop: '2026-12-02', parent: 1 },
+        { uid: 1, name: 'Design', group: 'Design', start: '2026-12-01', finish: '2026-12-04', actualStart: '2026-12-01', actualStop: '2026-12-02' },
+        { uid: 2, name: 'Basic design', group: 'Basic design', start: '2026-12-01', finish: '2026-12-04', actualStart: '2026-12-01', actualStop: '2026-12-02', parent: 1 },
       ],
       extra: (scheduleData) => {
         ;(scheduleData['taskGroups'] as Array<Record<string, unknown>>)[1]!['parentTaskGroupId'] = groupIdFor(0)

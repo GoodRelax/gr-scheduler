@@ -408,7 +408,7 @@ describe('table T-245 GO-3 -- a finished Task, its actual end grabbed', () => {
     const { before, after } = actualEndReleasedAt(FINISHED_UID, 5)
     expect(after.actualStart, 'GO-3 据え置く値: `actualStart`').toBe(before.actualStart)
     expect(after.actualFinish).not.toBeUndefined()
-    expect(after.resumeValid).toBe(false)
+    expect(after.isSuspended).toBeUndefined()
   })
 
   it('control, GO-3 on a running Task: the released day goes to `stop` and `actualFinish` stays empty', () => {
@@ -440,7 +440,7 @@ describe('table T-245 GO-4 -- a finished milestone, its actual figure grabbed', 
     const { released, after } = milestoneReleasedAt(-2)
     expect(released, 'premise').toBe('2026-04-15')
     expect(dayPart(after.actualFinish), GO_4_LAST_DAY).toBe(dayPart(after.actualStart))
-    expect(after.resumeValid).toBe(false)
+    expect(after.isSuspended).toBeUndefined()
   })
 })
 

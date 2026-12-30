@@ -41,6 +41,7 @@ interface Told {
 }
 
 // Why: the finished sentences the owner accepted (BGQA104 table C, the omission aspects by BGQA106), one per finding reason that shows values.
+// Why: VC-5, VC-6, VC-7 and VO-2 are retired by CR-949 (table T-019 admits none of their combinations), so their reasons are gone from the list.
 const TOLD: readonly Told[] = [
   {
     findingReason: 'dependencyCycle',
@@ -65,24 +66,6 @@ const TOLD: readonly Told[] = [
     values: { milestone: true, start: S('03-01'), finish: F('03-03') },
     ja: 'マイルストーンなのに開始と終了が違う（予定開始日: 2027/03/01、予定終了日: 2027/03/03）',
     en: 'A milestone whose start and finish differ (Planned Start: 2027/03/01; Planned Finish: 2027/03/03)',
-  },
-  {
-    findingReason: 'percentCompleteWithoutActualStart',
-    values: { actualStart: null },
-    ja: '完了率が 0 より大きいのに実績開始が無い（完了率: 30%、実績開始日: （空白））',
-    en: 'Progress above 0 but no actual start (% Complete: 30%; Actual Start: (Blanks))',
-  },
-  {
-    findingReason: 'actualFinishWithoutActualStart',
-    values: { actualFinish: F('03-10'), actualStart: null },
-    ja: '実績終了があるのに実績開始が無い（実績終了日: 2027/03/10、実績開始日: （空白））',
-    en: 'An actual finish but no actual start (Actual Finish: 2027/03/10; Actual Start: (Blanks))',
-  },
-  {
-    findingReason: 'stopOrResumeWithoutActualStart',
-    values: { actualStart: null, actualStop: null, plannedResume: S('03-15') },
-    ja: '未着手なのに中断または再開の日を持つ（完了率: 0%、実績開始日: （空白）、中断日: （空白）、再開予定日: 2027/03/15）',
-    en: 'Not started but has a stop or resume date (% Complete: 0%; Actual Start: (Blanks); Stop Date: (Blanks); Resume Date: 2027/03/15)',
   },
   {
     findingReason: 'parentFinishedChildUnfinished',
@@ -167,12 +150,6 @@ const TOLD: readonly Told[] = [
     values: { start: S('03-01'), actualStart: null },
     ja: '実績開始が入力されていない（予定開始日: 2027/03/01、実績開始日: （空白））',
     en: 'Actual start not entered (Planned Start: 2027/03/01; Actual Start: (Blanks))',
-  },
-  {
-    findingReason: 'finishPassedWithoutActualFinishOrStop',
-    values: { finish: F('03-10'), actualStart: S('03-02'), actualFinish: null, actualStop: null },
-    ja: '予定終了日を過ぎたのに、実績終了も中断も入力されていない（予定終了日: 2027/03/10、実績開始日: 2027/03/02、実績終了日: （空白）、中断日: （空白））',
-    en: 'Past the planned finish but no actual finish or stop entered (Planned Finish: 2027/03/10; Actual Start: 2027/03/02; Actual Finish: (Blanks); Stop Date: (Blanks))',
   },
   {
     findingReason: 'successorStartedPredecessorUnfinished',

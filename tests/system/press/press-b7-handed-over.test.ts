@@ -733,7 +733,7 @@ test.describe('B7 -- opening files and the new-document question', () => {
     ] as const) {
       await openFile('press-b7-stop-' + label + '.xml', mspdi(duration))
       const task = (await readDoc(page)).scheduleData.tasks.find((one) => one['uid'] === 1)
-      stops[label] = task?.['stop'] ?? null
+      stops[label] = task?.['actualStop'] ?? null
       await dismissAll()
     }
     expect(stops, 'IMPS-421: the earliest instant -- 12:00 (not 13:00) and 17:00 (not the next day 08:00)').toEqual({ '240': '2026-01-07T12:00:00', '480': '2026-01-07T17:00:00' })

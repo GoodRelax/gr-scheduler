@@ -188,7 +188,7 @@ const textOf = (what: string, schedule: ScheduleData, over: Readonly<Record<stri
 // Why: a lowered actual is told apart only where it runs past its plan end, the crossing OC-6 leaves; any other is plain.
 const loweredOf = (schedule: ScheduleData): number[] =>
   (schedule.tasks ?? [])
-    .filter((task: any) => ['arrow', 'dumbbell'].includes(task.grs.style.taskShape) && (task.stop ?? task.actualFinish ?? '') > task.finish)
+    .filter((task: any) => ['arrow', 'dumbbell'].includes(task.grs.style.taskShape) && (task.actualStop ?? task.actualFinish ?? '') > task.finish)
     .map((task) => task.uid)
 
 const sweepSheets = (view: (scene: SweepScene) => Readonly<Record<string, unknown>>, zooms: readonly number[], viewName: string, leftEdgeDay = dayText(-5)): Sheet[] =>

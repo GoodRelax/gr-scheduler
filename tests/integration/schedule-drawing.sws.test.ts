@@ -1484,13 +1484,13 @@ describe('SWS-4 -- make the vertices of what is drawn (FR-094)', () => {
       sws: 'SWS-4',
       level: 'Integration',
       covers: ['LF-13', 'LF-11'],
-      given: 'a suspended Task, once with resumeValid true and once false',
+      given: 'a suspended Task, once with a plannedResume (PA-3) and once without one (PA-4)',
       when: 'geometryFromLayout draws the resume icon',
-      then: 'the L sits markerGap past the marker, its arm and head scale off the marker, and a false resumeValid shrinks the side',
+      then: 'the L sits markerGap past the marker, its arm and head scale off the marker, and a suspension without plannedResume shrinks the side',
     }),
     () => {
       mentions(T221, 'LF-13', 'resumeArmOfMarker', 'resumeHeadOfMarker', 'resumeScaleUndecided')
-      for (const resumeValid of [true, false]) {
+      for (const isResumeDecided of [true, false]) {
         const drawn = draw(
           [
             task({
@@ -1500,8 +1500,8 @@ describe('SWS-4 -- make the vertices of what is drawn (FR-094)', () => {
               finish: endOfDay(10),
               actualStart: day(2),
               actualStop: endOfDay(4),
-              plannedResume: day(8),
-              resumeValid,
+              ...(isResumeDecided ? { plannedResume: day(8) } : {}),
+              isSuspended: true,
             }),
           ],
           ['g1'],
@@ -1510,13 +1510,13 @@ describe('SWS-4 -- make the vertices of what is drawn (FR-094)', () => {
           day(10),
         )
         const marker = geometryOf(drawn, 1).marker
-        const resume = geometryOf(drawn, 1).plannedResume
-        expect(marker, `resumeValid ${resumeValid}`).not.toBeNull()
-        expect(resume, `resumeValid ${resumeValid}`).not.toBeNull()
+        const resume = geometryOf(drawn, 1).resume
+        expect(marker, `isResumeDecided ${isResumeDecided}`).not.toBeNull()
+        expect(resume, `isResumeDecided ${isResumeDecided}`).not.toBeNull()
         if (marker === null || resume === null) continue
 
-        expect(resume.isValid).toBe(resumeValid)
-        const side = resumeValid
+        expect(resume.isUndecided).toBe(!isResumeDecided)
+        const side = isResumeDecided
           ? SETTINGS_CONSTANTS.markerSizePx * DISPLAY_RATIO
           : SETTINGS_CONSTANTS.markerSizePx * DISPLAY_RATIO * SETTINGS_CONSTANTS.resumeScaleUndecided
 
@@ -1528,10 +1528,12 @@ describe('SWS-4 -- make the vertices of what is drawn (FR-094)', () => {
         }
         // Why: the icon stands on the resume day, not past the marker, so GA-20 can move it;
         // the marker is LF-11's fallback only where no resume is held.
-        expect(foot.x, 'standing on the resume day').toBeCloseTo(
-          xOfDay(8, drawn.regions, drawn.layout.pxPerDay),
-          6,
-        )
+        if (isResumeDecided) {
+          expect(foot.x, 'standing on the resume day').toBeCloseTo(
+            xOfDay(8, drawn.regions, drawn.layout.pxPerDay),
+            6,
+          )
+        }
         // Why: XS-10 centers the icon's box on the actual band's center line, and
         // resumeScaleUndecided shrinks only what is drawn, so the foot follows the side.
         expect(foot.y, 'its foot on the bottom of the drawn figure').toBeCloseTo(

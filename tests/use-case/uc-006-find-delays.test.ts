@@ -21,7 +21,7 @@ const kindOf = (task: Record<string, any>, statusDay: number): Kind => {
   const day = (iso: string | null) => (iso ? Date.parse(iso.slice(0, 10) + 'T00:00:00Z') : NaN)
   if (task.milestone) return 'other'
   if (task.actualStart == null) return day(task.start) < statusDay ? 'late-waiting' : 'waiting'
-  if (task.actualFinish != null || task.resumeValid === false || task.resume != null) return 'other'
+  if (task.actualFinish != null || task.resumeValid === false || task.plannedResume != null) return 'other'
   return day(task.finish) < statusDay ? 'late-running' : 'running'
 }
 const statusDayOf = (doc: GrsDocument): number => Date.parse(String(doc.scheduleData.project['statusDate']).slice(0, 10) + 'T00:00:00Z')

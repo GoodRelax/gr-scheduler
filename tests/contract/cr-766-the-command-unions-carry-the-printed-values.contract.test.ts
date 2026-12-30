@@ -70,8 +70,8 @@ const PRINTED_VALUES = {
     'taskUid:key:Task.uid:',
     'progressStatus:own::',
     'actualStart:column:Task.actualStart:optional',
-    'stop:column:Task.actualStop:optional',
-    'resume:column:Task.plannedResume:optional',
+    'actualStop:column:Task.actualStop:optional',
+    'plannedResume:column:Task.plannedResume:optional',
     'actualFinish:column:Task.actualFinish:optional',
   ],
   beginTaskActual: [
@@ -88,7 +88,6 @@ const PRINTED_VALUES = {
     'actualToRestore.actualStart:column:Task.actualStart:optional',
     'actualToRestore.actualFinish:column:Task.actualFinish:optional',
     'actualToRestore.actualStop:column:Task.actualStop:optional',
-    'actualToRestore.passthroughActualDuration:own::optional',
     'snapMinutes:own::optional',
   ],
   moveTaskToTaskGroup: ['taskUid:key:Task.uid:', 'taskGroupId:column:Task.grs.taskGroupId:'],

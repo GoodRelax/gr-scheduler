@@ -148,7 +148,7 @@ const owns = (record: Loose, uid: number): boolean => Object.values(flat(record)
 // Why: the answer names each mark, finding and wall (no row id); the cases still speak of the rows of the tables, so each row reads as the names the answer gives it, under the field that holds that name.
 const ROW_OF_MARK: Readonly<Record<string, string>> = { unreliable: 'DG-1', bottleneck: 'DG-2', bottleneckPath: 'DG-3', delay: 'DG-4' }
 const NAMES_OF_ROW: Readonly<Record<string, { readonly field: string; readonly names: readonly string[] }>> = {
-  'VC-5': { field: 'findingReason', names: ['percentCompleteWithoutActualStart'] },
+  'VC-4': { field: 'findingReason', names: ['milestoneStartDiffersFromFinish'] },
   'VC-14': { field: 'findingReason', names: ['milestoneFinishedPredecessorUnfinished'] },
   'VS-1': { field: 'findingReason', names: ['dependencyBetweenParentAndChild'] },
   'VO-1': { field: 'findingReason', names: ['actualStartMissing'] },
@@ -248,7 +248,7 @@ interface Row {
 const uuidOfRow = (id: string): string =>
   `00000000-0000-4000-8000-${[...id].map((one) => one.charCodeAt(0).toString(16)).join('').padStart(12, '0')}`
 
-function documentOf(statusDate: string | null, rows: readonly Row[], keepsWrittenPercent = false): Document {
+function documentOf(statusDate: string | null, rows: readonly Row[]): Document {
   const raw = taskGroupDocument(
     rows.map((row) => ({ id: uuidOfRow(row.id), parentId: row.parentId === null ? null : uuidOfRow(row.parentId) })),
   )
@@ -260,16 +260,7 @@ function documentOf(statusDate: string | null, rows: readonly Row[], keepsWritte
   )
   const decoded = documentFromJson(JSON.stringify(raw))
   if (!decoded.ok) throw new Error(`the schedule does not decode: ${JSON.stringify(decoded.faults)}`)
-  if (!keepsWrittenPercent) return decoded.document
-  // Why: a GRS JSON read recounts percentComplete (FR-012); VC-5 stands on a value an MSPDI import keeps (FR-021).
-  const written = new Map(raw.scheduleData.tasks.map((task: Loose) => [task['uid'], task['percentComplete']]))
-  const tasks = (decoded.document.scheduleData.tasks ?? []).map((task) => ({
-    ...task,
-    ...(((written.get(task.uid) as number | undefined) ?? task.percentComplete) === undefined
-      ? {}
-      : { percentComplete: (written.get(task.uid) as number | undefined) ?? task.percentComplete }),
-  }))
-  return { ...decoded.document, scheduleData: { ...decoded.document.scheduleData, tasks } }
+  return decoded.document
 }
 
 const STATUS = F(15)
@@ -330,12 +321,13 @@ const E = 133
 const FF = 134
 const TRUST = (statusDate: string | null): Document =>
   documentOf(statusDate, [
-    { id: 'r0', parentId: null, tasks: [taskOf(R, { name: 'Release', start: S(6), finish: F(14), actualStart: S(6) })] },
+    { id: 'r0', parentId: null, tasks: [taskOf(R, { name: 'Release', start: S(6), finish: F(14), actualStart: S(6), actualStop: F(8) })] },
     {
       id: 'r1',
       parentId: 'r0',
       tasks: [
-        taskOf(C, { name: 'Contract', parentTaskUid: R, start: S(6), finish: F(8) }),
+        // Why: VC-5 is retired (CR-949); a milestone whose start differs from its finish is the layer-2 contradiction now (VC-4).
+        taskOf(C, { name: 'Contract', parentTaskUid: R, start: S(6), finish: F(8), milestone: true }),
         taskOf(D, { name: 'Delivery', parentTaskUid: R, start: S(9), finish: F(10), predecessorLinks: [after(C)] }),
         taskOf(E, { name: 'Acceptance', parentTaskUid: R, start: S(13), finish: F(14), predecessorLinks: [after(D)] }),
         taskOf(FF, {
@@ -348,7 +340,7 @@ const TRUST = (statusDate: string | null): Document =>
         }),
       ],
     },
-  ], true)
+  ])
 
 const K = 140
 const L = 141
@@ -659,13 +651,13 @@ describe(`FR-132 -- ${FR_132_NOT_DONE}`, () => {
 describe(`FR-131 -- ${FR_131_ONE_EACH}`, () => {
   const report = (): Report => diagnose(TRUST(STATUS))
 
-  it('VC-5 (T-310): one finding names C by uid and name, at the layer T-310 gives, with the values it read', () => {
-    const found = namesTask(report(), 'VC-5', C)
+  // Spec: VC-4 (VC-5 is retired by CR-949)
+  it('VC-4 (T-310): one finding names C by uid and name, at the layer T-310 gives', () => {
+    const found = namesTask(report(), 'VC-4', C)
     expect(found.length).toBeGreaterThan(0)
-    const layer = numberIn(cellOf('T-310', 'VC-5', '層'))
+    const layer = numberIn(cellOf('T-310', 'VC-4', '層'))
     expect(found.some((one) => leavesOf(one).includes('Contract'))).toBe(true)
     expect(found.some((one) => holdsNumber(one, layer - 1))).toBe(true)
-    expect(found.some((one) => holdsNumber(one, 50))).toBe(true)
   })
 
   // Spec: IMPS-599

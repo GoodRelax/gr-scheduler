@@ -175,7 +175,7 @@ describe(`HT-3 -- within one step the type order of table T-268 decides: ${HT_3_
     const ROWS = sceneOf(
       'rectangle',
       { scheduleCanvasElements: { isProgressStatusMarkVisible: true } },
-      { stop: PLAN_START, resume: undefined, resumeValid: undefined },
+      { actualStop: PLAN_START, plannedResume: undefined, resumeValid: undefined },
     )
     const marker = markerOf(ROWS.started)
     const plan = boxOf((ROWS.started as unknown as { plan: unknown }).plan)

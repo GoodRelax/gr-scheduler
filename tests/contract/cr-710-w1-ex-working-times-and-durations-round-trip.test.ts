@@ -35,6 +35,7 @@ import {
   spansOf,
   type CalendarParts,
 } from './cr-710-w1-stage'
+import { percentOfUid } from '../fixtures/actual-to-planned-duration-percent'
 
 const ERD = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '_assets', 'fig-erd-detail.md'), 'utf8'))
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
@@ -393,16 +394,17 @@ describe('FR-012: reading GRS JSON counts the stored completion again from the i
     ],
   )
 
-  it('keeps the PercentComplete of an MSPDI file as it was written', () => {
+  // Spec: MR-12, IMPS-469 -- the percent is counted from the dates; the file's PercentComplete only fills a missing actual
+  it('counts the percent of an MSPDI task from its dates, not from the PercentComplete written in the file', () => {
     const extra = `<ActualStart>${april(8, '08:00')}</ActualStart><Stop>${april(8, '12:00')}</Stop><PercentComplete>10</PercentComplete>`
     const read = readDocument(mspdiOf(taskXml(1, april(8, '08:00'), april(8, '17:00'), extra), '', STANDARD_WEEK))
-    expect((read.scheduleData.tasks ?? []).find((one) => one.uid === 1)?.percentComplete).toBe(10)
+    expect(percentOfUid(read, 1)).toBe(50)
   })
 
   it('stores the share of the plan the actual covers', () => {
     const read = documentFromJson(jsonFromDocument(stale))
     expect(read.ok, JSON.stringify(read)).toBe(true)
-    if (read.ok) expect((read.document.scheduleData.tasks ?? []).find((one) => one.uid === 1)?.percentComplete).toBe(50)
+    if (read.ok) expect(percentOfUid(read.document, 1)).toBe(50)
   })
 })
 

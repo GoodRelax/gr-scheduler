@@ -209,7 +209,6 @@ describe(`${says('ZO-8')} (PND-312, table T-029 CU-2)`, () => {
         start: day(2),
         finish: day(24),
         actualStart: day(2),
-        percentComplete: 40,
       })
     const withCursor = sceneOf({
       tasks: [inProgress()],

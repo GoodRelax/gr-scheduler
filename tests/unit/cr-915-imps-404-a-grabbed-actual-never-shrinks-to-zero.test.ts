@@ -13,10 +13,10 @@ import { documentOf, TIMED_UID } from '../contract/cr-756-stage'
 const LIMITS = { zoomMin: 0.02, zoomMax: 240, taskGroupLanesWidthWithoutTaskGroupPanel: 1000 }
 const PX_PER_DAY = 400
 
-const running = (isTimeOfDayVisible: boolean, actualStart: string, actualStop: string): Document => {
+const running = (isTimeOfDayVisible: boolean, actualStart: string, stop: string): Document => {
   const document = documentOf({ isTimeOfDayVisible, pxPerDay: PX_PER_DAY })
   const tasks = (document.scheduleData.tasks ?? []).map((task) =>
-    task.uid === TIMED_UID ? { ...task, actualStart, stop } : task)
+    task.uid === TIMED_UID ? { ...task, actualStart, actualStop: stop } : task)
   return { ...document, scheduleData: { ...document.scheduleData, tasks } }
 }
 

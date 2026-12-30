@@ -123,7 +123,6 @@ describe('FR-068 (MUST): the guide prompt example opens in GRS', () => {
     for (const task of exampleTasks) expect(task).not.toHaveProperty('percentComplete')
     expect((decoded.document.scheduleData.tasks ?? []).length).toBe(exampleTasks.length)
     expect(decoded.clampedCount).toBe(0)
-    expect(decoded.recountedCount).toBe(0)
   })
 })
 

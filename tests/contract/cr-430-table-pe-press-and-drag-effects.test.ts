@@ -421,7 +421,7 @@ describe('PE-13 -- 再開マーク', () => {
     dragTo(one, at(one, PAUSED_UID, 'GA-20'), xOfDay(one.loop, april(22)))
     const after = taskIn(one.loop, PAUSED_UID)
     expect(dayPart(after.plannedResume), cellOf('PE-13', SIDEWAYS)).toBe('2026-04-22')
-    expect(after.resumeValid, cellOf('PE-13', SIDEWAYS)).toBe(true)
+    expect(after.isSuspended, cellOf('PE-13', SIDEWAYS)).toBe(true)
   })
 })
 

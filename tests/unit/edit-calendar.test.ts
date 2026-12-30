@@ -15,6 +15,7 @@ import { planDocumentChange } from '../../src/use-case/apply-document-change/doc
 import { editCalendar, type CalendarCommand } from '../../src/use-case/edit-document/edit-calendar'
 import { calendarDraftOf } from '../../src/use-case/advance-screen-session/calendar-draft'
 import { undoEdit } from '../../src/use-case/undo-edit/undo-edit'
+import { percentOfUid } from '../fixtures/actual-to-planned-duration-percent'
 
 const DEFAULT_TASK_GROUP_NAME_FIXTURE = 'fixture default task group name'
 
@@ -99,7 +100,7 @@ const taskOf = (part: Record<string, unknown>): unknown => ({
 })
 
 const percentOf = (document: Document, uid: number): number | null =>
-  (document.scheduleData.tasks ?? []).find((one) => one.uid === uid)?.percentComplete ?? null
+  percentOfUid(document, uid) ?? null
 
 // Spec: UF-16, CM-39, AG-9a, FR-088, FR-054, S-106, S-108, IV-17, AT-17, AT-73, UN-13
 // Why: the exception-day half of FR-088 is not tested: CalendarCommand has no field for it, and no rule

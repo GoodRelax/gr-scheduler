@@ -72,7 +72,7 @@ test('SCN-18 SCN-21 UC-005 record actuals (FR-043, FR-011, FR-012, FR-013 T-021 
     expect(first.actualStart).toBeDefined()
     const actual = (await figureBox(page, 'task-' + uid + '-actual'))!
     await drag(page, { x: actual.x + actual.w - 1, y: actual.y + actual.h / 2 }, { x: actual.x + actual.w + 79, y: actual.y + actual.h / 2 })
-    expect(Date.parse((await task()).stop)).toBeGreaterThan(Date.parse(first.stop))
+    expect(Date.parse((await task()).actualStop)).toBeGreaterThan(Date.parse(first.actualStop))
   })
 
   await test.step('SCN-18 UC-005.OK: actual start and duration are stored, and percentComplete is worked out from the dates (FR-012)', async () => {
@@ -82,7 +82,7 @@ test('SCN-18 SCN-21 UC-005 record actuals (FR-043, FR-011, FR-012, FR-013 T-021 
     expect(now.actualStart).toBe(now.start)
     expect(now.actualFinish).toBeUndefined()
     // Why: FR-012 counts the plan by FR-011's rule too, so a plan start on a rest day is one day.
-    const expected = Math.round((actualLength(now.actualStart, now.stop, calendar) / actualLength(now.start, now.finish, calendar)) * 100)
+    const expected = Math.round((actualLength(now.actualStart, now.actualStop, calendar) / actualLength(now.start, now.finish, calendar)) * 100)
     expect(Math.abs(now.percentComplete - expected)).toBeLessThanOrEqual(1)
     const actual = (await figureBox(page, 'task-' + uid + '-actual'))!
     const plan = (await figureBox(page, 'task-' + uid + '-plan'))!
@@ -95,8 +95,8 @@ test('SCN-18 SCN-21 UC-005 record actuals (FR-043, FR-011, FR-012, FR-013 T-021 
     const before = await task()
     await pressMarker(page, uid)
     const after = await task()
-    expect(after.actualFinish).toBe(before.stop)
-    expect(after.stop).toBeUndefined()
+    expect(after.actualFinish).toBe(before.actualStop)
+    expect(after.actualStop).toBeUndefined()
     expect(after.resumeValid).toBe(false)
     expect(after.actualStart).toBe(before.actualStart)
   })
@@ -106,19 +106,19 @@ test('SCN-18 SCN-21 UC-005 record actuals (FR-043, FR-011, FR-012, FR-013 T-021 
     const complete = await task()
     await pressMarker(page, uid)
     const interrupted = await task()
-    expect(interrupted.stop).toBe(complete.actualFinish)
+    expect(interrupted.actualStop).toBe(complete.actualFinish)
     expect(interrupted.actualFinish).toBeUndefined()
-    expect(interrupted.resume).toBeUndefined()
+    expect(interrupted.plannedResume).toBeUndefined()
     expect(interrupted.resumeValid).toBe(false)
     shapes.push(await markerShape(page, uid))
     await pressMarker(page, uid)
     const notStarted = await task()
     expect(notStarted.actualStart).toBeUndefined()
-    expect(notStarted.stop).toBeUndefined()
+    expect(notStarted.actualStop).toBeUndefined()
     await pressMarker(page, uid)
     const restarted = await task()
     expect(restarted.actualStart).toBe(interrupted.actualStart)
-    expect(restarted.stop).toBe(interrupted.stop)
+    expect(restarted.actualStop).toBe(interrupted.actualStop)
     expect(restarted.resumeValid).toBe(true)
     expect(new Set(shapes).size).toBe(3)
   })

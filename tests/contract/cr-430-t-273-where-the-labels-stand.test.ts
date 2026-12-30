@@ -104,8 +104,8 @@ const basisOf = (one: Scene): Band => {
 const markerOf = (one: Scene) => mustBe(one.taskOf(1).marker, 'a marker is drawn')
 const nameStartOf = (one: Scene): number => mustBe(one.taskOf(1).label, 'a name is drawn').x
 
-const WIDE_ACTUAL = { actualStart: day(2), actualFinish: day(26), percentComplete: 60 }
-const NARROW_ACTUAL = { actualStart: day(4), actualFinish: day(5), percentComplete: 20 }
+const WIDE_ACTUAL = { actualStart: day(2), actualFinish: day(26) }
+const NARROW_ACTUAL = { actualStart: day(4), actualFinish: day(5) }
 const NO_MARKER = { 'scheduleCanvasElements.isProgressStatusMarkVisible': false }
 
 describe(`T-273 LP-1 -- ${says('LP-1')}`, () => {
@@ -144,7 +144,7 @@ describe(`T-273 LP-2 -- ${says('LP-2')}`, () => {
 
   it('switches from LP-1 to LP-2 once and never back as the basis narrows', () => {
     const frames = Array.from({ length: 24 }, (_, index) => 25 - index).map((lastDay) => {
-      const scene = rectangle({ actualStart: day(2), actualFinish: day(lastDay), percentComplete: 50 }, {}, LONG)
+      const scene = rectangle({ actualStart: day(2), actualFinish: day(lastDay) }, {}, LONG)
       const basis = basisOf(scene)
       const marker = markerOf(scene)
       return { lastDay, inside: Math.abs(marker.center.x - marker.radius - (basis.left + EDGE_GAP)) <= EPS }
@@ -213,7 +213,7 @@ describe(`T-273 LP-6 -- ${says('LP-6')}`, () => {
 describe(`T-273 LP-7 -- ${says('LP-7')}`, () => {
   // Spec: LP-7, IMPS-1716
   it('stands the marker S-584 right of the drawn plan or basis diamond, whichever reaches further right, and the name S-301 right of it', () => {
-    const scene = milestone({ actualStart: day(6), actualFinish: day(6), percentComplete: 100 })
+    const scene = milestone({ actualStart: day(6), actualFinish: day(6) })
     const basis = basisOf(scene)
     const plan = bandOf(mustBe(scene.taskOf(1).plan ?? scene.taskOf(1).milestoneFigure, 'a plan diamond'))
     const marker = markerOf(scene)
@@ -230,7 +230,7 @@ describe(`T-273 LP-7 -- ${says('LP-7')}`, () => {
 
   // Spec: LP-7, S-227
   it('with the plan hidden, weighs only the basis diamond', () => {
-    const scene = milestone({ actualStart: day(6), actualFinish: day(6), percentComplete: 100 }, { 'scheduleCanvasElements.isPlanBarVisible': false })
+    const scene = milestone({ actualStart: day(6), actualFinish: day(6) }, { 'scheduleCanvasElements.isPlanBarVisible': false })
     expect(scene.taskOf(1).plan, 'premise: the plan is not drawn').toBeNull()
     const marker = markerOf(scene)
     expect(marker.center.x - marker.radius, says('LP-7')).toBeCloseTo(basisOf(scene).right + EDGE_GAP, 6)
@@ -239,7 +239,7 @@ describe(`T-273 LP-7 -- ${says('LP-7')}`, () => {
 
 describe(`T-273 LP-8 -- ${says('LP-8')}`, () => {
   it('starts the name S-303 of the way across the basis diamond', () => {
-    const scene = milestone({ actualStart: day(6), actualFinish: day(6), percentComplete: 100 }, NO_MARKER)
+    const scene = milestone({ actualStart: day(6), actualFinish: day(6) }, NO_MARKER)
     const basis = basisOf(scene)
     expect(scene.taskOf(1).marker, `premise: ${says('LP-8')}`).toBeNull()
     expect(nameStartOf(scene), says('LP-8')).toBeCloseTo(basis.left + (basis.right - basis.left) * S_303, 6)
@@ -250,7 +250,7 @@ describe('T-273 the closing rules of the table', () => {
   // Spec: IMPS-1720, IMPS-1721
   it(LP_NEVER_THE_NAME_LEFT_OF_THE_MARKER, () => {
     const frames = Array.from({ length: 24 }, (_, index) => 25 - index).map((lastDay) =>
-      rectangle({ actualStart: day(2), actualFinish: day(lastDay), percentComplete: 50 }, {}, LONG),
+      rectangle({ actualStart: day(2), actualFinish: day(lastDay) }, {}, LONG),
     )
     for (const scene of frames) {
       const marker = markerOf(scene)
@@ -292,7 +292,7 @@ describe('T-273 the closing rules of the table', () => {
   // Spec: IMPS-1730, IMPS-1734, IMPS-1735, OR-2
   it(`${LP_THE_RESUME_ICON_IS_OUT_OF_THE_ROW} ${LP_WHEN_IT_DOES_NOT_FIT_AND_THE_ICON_IS_REACHED}`, () => {
     const undecided = rectangle(
-      { actualStart: day(2), stop: day(4), resumeValid: false, percentComplete: 20 },
+      { actualStart: day(2), actualStop: day(4), isSuspended: true },
       {},
       LONG,
     )

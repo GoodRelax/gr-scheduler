@@ -65,8 +65,8 @@ interface Task {
   readonly milestone?: boolean
   readonly actualStart?: string
   readonly actualFinish?: string
-  readonly stop?: string
-  readonly resume?: string
+  readonly actualStop?: string
+  readonly plannedResume?: string
   readonly parent?: number
   // Why: [predecessorUid, MSPDI link type (0 FF, 1 FS, 2 SF, 3 SS), linkLag in tenths of a minute]
   readonly links?: readonly (readonly [number, number?, number?])[]
@@ -101,8 +101,8 @@ const documentOf = (plan: Plan): string => {
       percentComplete: task.actualFinish !== undefined ? 100 : task.actualStart !== undefined ? 50 : 0,
       ...(task.actualStart === undefined ? {} : { actualStart: milestone ? closing(task.actualStart) : opening(task.actualStart) }),
       ...(task.actualFinish === undefined ? {} : { actualFinish: closing(task.actualFinish) }),
-      ...(task.stop === undefined ? {} : { stop: closing(task.stop) }),
-      ...(task.resume === undefined ? {} : { resume: opening(task.resume), resumeValid: true }),
+      ...(task.actualStop === undefined ? {} : { actualStop: closing(task.actualStop) }),
+      ...(task.plannedResume === undefined ? {} : { plannedResume: opening(task.plannedResume), isSuspended: true }),
       ...(task.parent === undefined ? {} : { parentTaskUid: task.parent }),
       ...(task.links === undefined
         ? {}
@@ -410,8 +410,8 @@ test('DFC-1631: a started task is not held by its unfinished predecessor -- the 
     leftEdgeDay: '2027-04-30',
     rows: [{ name: 'Lane' }],
     tasks: [
-      { uid: 1, name: 'Alpha', row: 'Lane', start: '2027-05-03', finish: '2027-05-07', actualStart: '2027-05-03', stop: '2027-05-05' },
-      { uid: 2, name: 'Bravo', row: 'Lane', start: '2027-05-10', finish: '2027-05-14', actualStart: '2027-05-10', stop: '2027-05-12', links: [[1]] },
+      { uid: 1, name: 'Alpha', row: 'Lane', start: '2027-05-03', finish: '2027-05-07', actualStart: '2027-05-03', actualStop: '2027-05-05' },
+      { uid: 2, name: 'Bravo', row: 'Lane', start: '2027-05-10', finish: '2027-05-14', actualStart: '2027-05-10', actualStop: '2027-05-12', links: [[1]] },
       { uid: 3, name: 'Charlie', row: 'Lane', start: '2027-05-17', finish: '2027-05-21', links: [[2]] },
     ],
   })
@@ -454,8 +454,8 @@ test('DFC-1633: a predecessor whose finish the started successor says is missing
     leftEdgeDay: '2027-04-30',
     rows: [{ name: 'Lane' }, { name: 'Side' }],
     tasks: [
-      { uid: 1, name: 'Alpha', row: 'Lane', start: '2027-05-03', finish: '2027-05-07', actualStart: '2027-05-03', stop: '2027-05-07' },
-      { uid: 2, name: 'Bravo', row: 'Lane', start: '2027-05-10', finish: '2027-05-14', actualStart: '2027-05-10', stop: '2027-05-12', links: [[1]] },
+      { uid: 1, name: 'Alpha', row: 'Lane', start: '2027-05-03', finish: '2027-05-07', actualStart: '2027-05-03', actualStop: '2027-05-07' },
+      { uid: 2, name: 'Bravo', row: 'Lane', start: '2027-05-10', finish: '2027-05-14', actualStart: '2027-05-10', actualStop: '2027-05-12', links: [[1]] },
       { uid: 3, name: 'Delta', row: 'Side', start: '2027-05-10', finish: '2027-05-14', links: [[1]] },
     ],
   })
@@ -475,11 +475,11 @@ test('DFC-1660: VC-13 and VS-3 look at the link type -- SS done after a started 
     leftEdgeDay: '2027-04-30',
     rows: [{ name: 'Lane' }, { name: 'Pair' }, { name: 'Ward' }],
     tasks: [
-      { uid: 1, name: 'Alpha', row: 'Lane', start: '2027-05-03', finish: '2027-05-14', actualStart: '2027-05-03', stop: '2027-05-12' },
+      { uid: 1, name: 'Alpha', row: 'Lane', start: '2027-05-03', finish: '2027-05-14', actualStart: '2027-05-03', actualStop: '2027-05-12' },
       { uid: 2, name: 'Bravo', row: 'Lane', start: '2027-05-04', finish: '2027-05-07', actualStart: '2027-05-04', actualFinish: '2027-05-07', links: [[1, 3]] },
       { uid: 3, name: 'Charlie', row: 'Pair', start: '2027-05-10', finish: '2027-05-14' },
-      { uid: 4, name: 'Echo', row: 'Pair', start: '2027-05-10', finish: '2027-05-14', actualStart: '2027-05-10', stop: '2027-05-12', links: [[3, 0]] },
-      { uid: 5, name: 'Foxtrot', row: 'Ward', start: '2027-05-17', finish: '2027-05-21', actualStart: '2027-05-17', stop: '2027-05-19', links: [[3, 1]] },
+      { uid: 4, name: 'Echo', row: 'Pair', start: '2027-05-10', finish: '2027-05-14', actualStart: '2027-05-10', actualStop: '2027-05-12', links: [[3, 0]] },
+      { uid: 5, name: 'Foxtrot', row: 'Ward', start: '2027-05-17', finish: '2027-05-21', actualStart: '2027-05-17', actualStop: '2027-05-19', links: [[3, 1]] },
     ],
   })
   await diagnose()
@@ -496,7 +496,7 @@ test('DFC-1661: a paused task to resume after the status date is estimated to fi
     statusDate: '2027-05-18',
     leftEdgeDay: '2027-05-03',
     rows: [{ name: 'Lane' }],
-    tasks: [{ uid: 1, name: 'Paused', row: 'Lane', start: '2027-05-10', finish: '2027-05-14', actualStart: '2027-05-10', stop: '2027-05-11', resume: '2027-05-24' }],
+    tasks: [{ uid: 1, name: 'Paused', row: 'Lane', start: '2027-05-10', finish: '2027-05-14', actualStart: '2027-05-10', actualStop: '2027-05-11', plannedResume: '2027-05-24' }],
   })
   await diagnose()
   const rows = await reportRows()
@@ -531,7 +531,7 @@ test('DFC-1663: a started unfinished task is estimated to finish the remaining w
     statusDate: '2027-05-21',
     leftEdgeDay: '2027-04-30',
     rows: [{ name: 'Lane' }],
-    tasks: [{ uid: 1, name: 'Estimate', row: 'Lane', start: '2027-05-03', finish: '2027-05-19', actualStart: '2027-05-03', stop: '2027-05-12' }],
+    tasks: [{ uid: 1, name: 'Estimate', row: 'Lane', start: '2027-05-03', finish: '2027-05-19', actualStart: '2027-05-03', actualStop: '2027-05-12' }],
   })
   await diagnose()
   const rows = await reportRows()
@@ -707,7 +707,7 @@ test('DFC-2459: with the time of day shown, the bottleneck reason uses the words
     leftEdgeDay: '2027-04-30',
     timeShown: true,
     rows: [{ name: 'Lane' }],
-    tasks: [{ uid: 1, name: 'Late work', row: 'Lane', start: '2027-05-03', finish: '2027-05-07', actualStart: '2027-05-03', stop: '2027-05-05' }],
+    tasks: [{ uid: 1, name: 'Late work', row: 'Lane', start: '2027-05-03', finish: '2027-05-07', actualStart: '2027-05-03', actualStop: '2027-05-05' }],
   })
   await diagnose()
   const rows = await reportRows()

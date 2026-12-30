@@ -467,7 +467,7 @@ function markerOf(loop: FrameLoop, uid: number) {
 }
 
 function resumeOf(loop: FrameLoop, uid: number) {
-  const found = drawnTask(loop, uid).plannedResume
+  const found = drawnTask(loop, uid).resume
   if (found === null) throw new Error(`Task ${uid} has no resume icon drawn`)
   return found
 }
@@ -1008,7 +1008,7 @@ describe('table T-028 IN-1: GA-20 settles the resume date on the release', () =>
     ).toBe(true)
   })
 
-  it('leaves `resumeValid` true, so the suspension does not silently come undone', () => {
+  it('leaves `isSuspended` true, so the suspension does not silently come undone', () => {
     const built = stage()
     const at = resumePoint(built.loop, SUSPENDED_UID)
     const travel = TRAVEL_DAYS * pxPerDay(built.loop)
@@ -1016,8 +1016,8 @@ describe('table T-028 IN-1: GA-20 settles the resume date on the release', () =>
     built.send(pointer('move', at.x + travel, at.y))
     built.send(pointer('up', at.x + travel, at.y))
     expect(
-      taskOf(built.loop, SUSPENDED_UID).resumeValid,
-      'FR-044: 再開予定日を置いたとき、`resumeValid` を `true` にすること（MUST）',
+      taskOf(built.loop, SUSPENDED_UID).isSuspended,
+      'IMPS-454: タスクが中断中の間、`GRS` は再開予定日の有無にかかわらず `isSuspended` を `true` に保つこと。',
     ).toBe(true)
   })
 })

@@ -136,7 +136,6 @@ describe('CR-794 TL-13 -- Tooltip.rows parts: their join is the value, the value
   const FULL = {
     ...RANGE,
     actualStart: '2026-04-24T00:00:00',
-    percentComplete: 40,
     deadline: '2026-05-01T00:00:00',
   }
 
@@ -176,7 +175,6 @@ describe('CR-794 TL-13 -- Tooltip.rows parts: their join is the value, the value
       start: '2026-04-23T00:00:00',
       finish: '2026-04-23T00:00:00',
       actualStart: '2026-04-24T00:00:00',
-      percentComplete: 100,
     }
     const tip = tipOf(milestone, 'en')
     expect(labeledOf(tip, 'Plan:').parts).toEqual(['2026/04/23', ' (Thu)'])
@@ -188,7 +186,7 @@ describe('CR-794 TL-13 -- Tooltip.rows parts: their join is the value, the value
   })
 
   it('an actual that has finished has both days', () => {
-    const tip = tipOf({ ...FULL, actualFinish: '2026-04-25T00:00:00', percentComplete: 100 }, 'en')
+    const tip = tipOf({ ...FULL, actualFinish: '2026-04-25T00:00:00' }, 'en')
     expect(labeledOf(tip, 'Actual:').parts).toEqual(['2026/04/24', ' (Fri)', ' -', ' 2026/04/25', ' (Sat)'])
   })
 
@@ -204,7 +202,6 @@ describe('CR-794 TL-13 -- tooltipElement and keepTooltipsInside line the same pa
   const WITH_ACTUAL = {
     ...RANGE_WITH_TIME,
     actualStart: '2026-04-24T09:00:00',
-    percentComplete: 40,
     deadline: '2026-05-01T17:00:00',
   }
 

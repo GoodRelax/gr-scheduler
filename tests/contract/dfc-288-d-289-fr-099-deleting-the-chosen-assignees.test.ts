@@ -138,7 +138,6 @@ function documentWithRoster(): Document {
       start: `${start}T00:00:00`,
       finish: `${finish}T00:00:00`,
       milestone: false,
-      percentComplete: 0,
       siblingIndex,
       grs: {
         style: {

@@ -263,8 +263,8 @@ const EVERY_DAY_WORKED = {
 // Why: day(n) is the day's 00:00, which FR-054 reads as the END of the day before when it stands on a finish side;
 // GRS writes an end at the day's close, so the scene does too and an end named day(n) is drawn on day n.
 // Why: the deadline is a finish-side column (WT-2), and a milestone's start side is its finish side (WT-5, CR-940).
-const FINISH_SIDE_COLUMNS: readonly string[] = ['finish', 'actualFinish', 'stop', 'deadline', 'statusDate']
-const MILESTONE_FINISH_SIDE_COLUMNS: readonly string[] = ['start', 'actualStart', 'resume']
+const FINISH_SIDE_COLUMNS: readonly string[] = ['finish', 'actualFinish', 'actualStop', 'deadline', 'statusDate']
+const MILESTONE_FINISH_SIDE_COLUMNS: readonly string[] = ['start', 'actualStart', 'plannedResume']
 const DAY_OPEN = 'T00:00:00'
 const DAY_CLOSE = 'T17:00:00'
 

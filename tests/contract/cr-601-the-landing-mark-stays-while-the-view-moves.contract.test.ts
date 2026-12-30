@@ -276,7 +276,6 @@ const shellTask = (uid: number, start: string, finish: string, links: readonly n
   start: `${start}T08:00:00`,
   finish: `${finish}T17:00:00`,
   milestone: false,
-  percentComplete: 0,
   ...(links.length === 0 ? {} : { predecessorLinks: links.map((predecessorUid) => ({ predecessorUid, type: 1 })) }),
 })
 

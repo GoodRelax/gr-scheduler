@@ -249,7 +249,7 @@ describe('DFC-572 table T-021a PV-2: in progress -> finished moves stop to actua
     expect(task.actualFinish, 'MUST NOT: the right end').not.toBe(stored(rightEndOf(ymd(7))))
     expect(task.actualStart).toBe(stored(ymd(5)))
     expect(task.actualStop, 'PV-2: stop = empty').toBeUndefined()
-    expect(task.resumeValid).toBe(false)
+    expect(task.isSuspended).toBeUndefined()
     expect(progressStatus(task)).toBe('finished')
   })
 

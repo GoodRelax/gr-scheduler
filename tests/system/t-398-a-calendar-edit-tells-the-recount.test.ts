@@ -13,9 +13,9 @@ const DOCUMENT = scenarioDocument({
   leftEdgeDay: '2026-11-30',
   dayWidthPx: 30,
   tasks: [
-    { uid: 1, name: 'Basic design', group: 'Lane', start: '2026-12-07', finish: '2026-12-11', actualStart: '2026-12-07', stop: '2026-12-08' },
-    { uid: 2, name: 'Detailed design', group: 'Lane', start: '2026-12-14', finish: '2026-12-15', actualStart: '2026-12-14', stop: '2026-12-14' },
-    { uid: 3, name: 'Integration test', group: 'Lane', start: '2026-12-01', finish: '2026-12-11', actualStart: '2026-12-01', stop: '2026-12-03' },
+    { uid: 1, name: 'Basic design', group: 'Lane', start: '2026-12-07', finish: '2026-12-11', actualStart: '2026-12-07', actualStop: '2026-12-08' },
+    { uid: 2, name: 'Detailed design', group: 'Lane', start: '2026-12-14', finish: '2026-12-15', actualStart: '2026-12-14', actualStop: '2026-12-14' },
+    { uid: 3, name: 'Integration test', group: 'Lane', start: '2026-12-01', finish: '2026-12-11', actualStart: '2026-12-01', actualStop: '2026-12-03' },
   ],
 })
 

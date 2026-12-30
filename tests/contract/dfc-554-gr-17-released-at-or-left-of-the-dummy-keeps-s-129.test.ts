@@ -21,6 +21,7 @@ import {
 } from '../../src/entity/document-model/schedule/schedule'
 import { editTask, type EditResult } from '../../src/use-case/edit-document/edit-document'
 import { specTable, unbroken } from './spec-table'
+import { percentOfUid } from '../fixtures/actual-to-planned-duration-percent'
 
 const DEFAULT_TASK_GROUP_NAME_FIXTURE = 'fixture default task group name'
 
@@ -213,10 +214,11 @@ describe('DFC-554 table T-266 GA-6: released on the dummy day', () => {
     expect(task.actualStart, 'T-245 GO-7: actualStart is the plan start day').toBe(startSide(DUMMY_DAY))
     expect(task.actualStop, 'FR-011 (MUST): stop is not before the floor day').toBe(finishSide(DUMMY_DAY))
     expect(signedLength(DUMMY_DAY, DUMMY_DAY), 'FR-043 / FR-011: same start and last day is one day, not zero').toBe(1)
-    expect(task.resumeValid).toBe(true)
-    if (task.percentComplete !== undefined) {
-      expect(task.percentComplete, 'AT-39: integer, 0 or more').toBeGreaterThanOrEqual(0)
-    }
+    expect(task.isSuspended).toBeUndefined()
+    // Spec: UF-75, IMPS-459 -- the percent is counted, never stored (CR-949)
+    const percent = percentOfUid(result.document, task.uid)
+    expect(percent, 'UF-75: integer, 0 or more').toBeGreaterThanOrEqual(0)
+    expect(Number.isInteger(percent)).toBe(true)
   })
 })
 

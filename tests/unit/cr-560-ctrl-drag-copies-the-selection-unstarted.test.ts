@@ -453,7 +453,7 @@ const actualsOf = (one: Task) => ({
   actualStop: one.actualStop,
   actualFinish: one.actualFinish,
   plannedResume: one.plannedResume,
-  resumeValid: one.resumeValid,
+  isSuspended: one.isSuspended,
   hasActualDuration: Object.prototype.hasOwnProperty.call(one.grs.passthrough ?? {}, ACTUAL_DURATION),
 })
 

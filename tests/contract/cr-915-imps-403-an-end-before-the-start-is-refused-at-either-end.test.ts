@@ -43,8 +43,8 @@ const taskOf = (result: EditResult, uid: number = TIMED_UID): Task => {
 
 const refusedRules = (result: EditResult): readonly string[] => (result.ok ? [] : result.refusals.map((one) => one.rule))
 
-const inProgress = (actualStart: string, actualStop: string): DocumentCommand =>
-  ({ type: 'setTaskProgressStatus', taskUid: TIMED_UID, progressStatus: 'inProgress', actualStart, stop }) as DocumentCommand
+const inProgress = (actualStart: string, stop: string): DocumentCommand =>
+  ({ type: 'setTaskProgressStatus', taskUid: TIMED_UID, progressStatus: 'inProgress', actualStart, actualStop: stop }) as DocumentCommand
 
 const minutesBetween = (from: string, to: string): number => (Date.parse(`${to}Z`) - Date.parse(`${from}Z`)) / 60_000
 

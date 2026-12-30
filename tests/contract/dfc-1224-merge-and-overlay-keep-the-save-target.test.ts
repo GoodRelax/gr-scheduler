@@ -112,7 +112,7 @@ function documentWith(title: string, rowId: string, uids: readonly number[]): Do
       tasks: uids.map((uid, index) => ({
         uid, name: `Task ${uid}`,
         start: '2026-04-01T00:00:00', finish: '2026-04-10T00:00:00', milestone: false,
-        percentComplete: 0, siblingIndex: index,
+        siblingIndex: index,
         grs: { style: structuredClone(PLAIN_TASK_STYLE), taskGroupId: rowId },
       })),
       taskGroups: [{ id: rowId, name: title, siblingIndex: 0, style: { color: { type: 'theme' } } }],

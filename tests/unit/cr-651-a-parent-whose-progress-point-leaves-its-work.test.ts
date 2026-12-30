@@ -159,8 +159,8 @@ const G = 400
 const C1 = 401
 const C2 = 402
 
-const inProgress = (uid: number, name: string, start: string, finish: string, actualStop: string, extra: Loose = {}): Loose =>
-  taskOf(uid, { name, start, finish, actualStart: start, stop, ...extra })
+const inProgress = (uid: number, name: string, start: string, finish: string, stop: string, extra: Loose = {}): Loose =>
+  taskOf(uid, { name, start, finish, actualStart: start, actualStop: stop, ...extra })
 
 // Why: G's point is 05-06 (Thu, after its last day 05-05). The leaves' points are 05-12 (Wed) and 05-19 (Wed).
 // From 05-06 to 05-12 lie 4 working days (Thu, Fri, Mon, Tue) and 6 calendar days -- the weekend sits in the gap.
@@ -242,7 +242,7 @@ describe('CR-651 FR-014 T-022 -- progressPointDayOf answers the day the vertex i
     ['resume on the status date -> null (strictly before)', S(5, 21), null],
     ['resume after the status date -> null', S(5, 24), null],
   ] as const)('PL-3 suspended with a resume day: %s', (_name, resume, expected) => {
-    expect(pointOf({ ...plan, actualStart: S(5, 3), actualStop: F(5, 5), resume })).toBe(
+    expect(pointOf({ ...plan, actualStart: S(5, 3), actualStop: F(5, 5), plannedResume: resume, isSuspended: true })).toBe(
       expected,
     )
   })
@@ -260,7 +260,7 @@ describe('CR-651 FR-014 T-022 -- progressPointDayOf answers the day the vertex i
     ['last day Wednesday 05-12 -> Thursday 05-13', F(5, 12), D(5, 13)],
     ['last day Friday 05-14 -> Saturday 05-15 (the next calendar day, RV-1, not the next working day)', F(5, 14), D(5, 15)],
   ] as const)('PL-5 in progress: %s', (_name, stop, expected) => {
-    expect(pointOf({ ...plan, actualStart: S(5, 3), stop })).toBe(expected)
+    expect(pointOf({ ...plan, actualStart: S(5, 3), actualStop: stop })).toBe(expected)
   })
 })
 
@@ -309,7 +309,7 @@ describe('CR-651 FR-131 T-311 VS-6 -- the parent point against the points of its
 
   it('VS-6 S-487 0: a parent point one working day right of the rightmost leaf is told; inside the range is not', () => {
     // Why: leaves at 05-12 and 05-13; a parent whose last day is 05-13 strikes 05-14 (one working day right).
-    const make = (actualStop: string): Document =>
+    const make = (stop: string): Document =>
       documentOf(
         familyOf(inProgress(G, 'Parent', S(5, 3), F(5, 28), stop), [
           inProgress(C1, 'Leaf one', S(5, 3), F(5, 14), F(5, 11), { parentTaskUid: G }),

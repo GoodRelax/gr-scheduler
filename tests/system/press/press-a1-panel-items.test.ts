@@ -71,7 +71,6 @@ const fixtureText = (): string => {
     start,
     finish,
     milestone: false,
-    percentComplete: 0,
     siblingIndex: 0,
     grs: { style, taskGroupId: group },
     ...more,

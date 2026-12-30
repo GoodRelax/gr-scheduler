@@ -72,7 +72,6 @@ function documentOf(asked: Asked): Document {
     start: '2026-04-01T08:00:00',
     finish: isMilestone ? '2026-04-01T08:00:00' : '2026-04-10T17:00:00',
     milestone: isMilestone,
-    percentComplete: 0,
     siblingIndex,
     grs: { style, taskGroupId },
   })

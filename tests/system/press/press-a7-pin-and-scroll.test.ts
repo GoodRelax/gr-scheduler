@@ -101,7 +101,6 @@ const taskOn = (uid: number, taskGroupId: string, start: string, finish: string,
   start: `${start}T08:00:00`,
   finish: `${finish}T17:00:00`,
   milestone: false,
-  percentComplete: 0,
   siblingIndex: uid,
   grs: { style: STYLE(), taskGroupId },
 })

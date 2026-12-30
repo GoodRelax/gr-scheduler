@@ -95,7 +95,7 @@ function filledDocument(sourceFormat: 'grs' | 'mspdi12'): { readonly scheduleDat
       ],
       tasks: [
         filledTask(3, {
-          stop: START, resume: FINISH, resumeValid: true, milestone: false, percentComplete: 10, actualStart: START, actualFinish: START,
+          actualStop: START, plannedResume: FINISH, milestone: false, actualStart: START, actualFinish: START,
           calendarUid: 1, deadline: FINISH, hyperlink: 'h', hyperlinkAddress: 'https://example.com/', notes: 'n',
         }),
         filledTask(4, { predecessorLinks: [{ predecessorUid: 3, type: 1, linkLag: 480, lagFormat: 7 }] }),

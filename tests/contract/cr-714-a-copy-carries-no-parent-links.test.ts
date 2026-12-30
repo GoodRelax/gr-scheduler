@@ -61,7 +61,7 @@ function baseDocument(): Document {
   const sample = read.document.scheduleData.tasks?.[0] as Task
   const ridesOn = new Map<number, string>([[Q, G_Q], [P, G_P], [C, G_P], [X, G_X], [Y, G_X], [D, G_X]])
   // Why: a figure task holds no record and no links; the template's first task holds both.
-  const { actualStart: _a, actualStop: _s, actualFinish: _f, plannedResume: _r, resumeValid: _v, predecessorLinks: _l, parentTaskUid: _p, ...bare } =
+  const { actualStart: _a, actualStop: _s, actualFinish: _f, plannedResume: _r, isSuspended: _v, predecessorLinks: _l, parentTaskUid: _p, ...bare } =
     sample
   const task = (uid: number, parentTaskUid: number | null, name: string): Task => ({
     ...bare,

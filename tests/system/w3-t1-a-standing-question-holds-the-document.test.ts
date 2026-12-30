@@ -66,7 +66,6 @@ function fixture(): string {
           start: day(5),
           finish: day(7, '17:00:00'),
           milestone: false,
-          percentComplete: 0,
           siblingIndex: 0,
           grs: {
             style: { taskShape: 'rectangle', fill: { color: THEME, opacityPercent: 100 }, stroke: { color: THEME, opacityPercent: 100, widthPx: 1 } },

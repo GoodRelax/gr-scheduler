@@ -196,14 +196,13 @@ const STATUS_DATE = '2026-10-18T17:00:00'
 // Why: 701 and 702 are started and past their planned finish with no actual finish (DL-1); 703 is finished.
 function delayedDocument(): Document {
   const tasks = [
-    task(701, 'Late one', { start: D('2026-03-02'), finish: D('2026-03-06'), actualStart: D('2026-03-02'), percentComplete: 40 }),
-    task(702, 'Late two', { start: D('2026-02-02'), finish: D('2026-02-06'), actualStart: D('2026-02-02'), percentComplete: 20 }),
+    task(701, 'Late one', { start: D('2026-03-02'), finish: D('2026-03-06'), actualStart: D('2026-03-02') }),
+    task(702, 'Late two', { start: D('2026-02-02'), finish: D('2026-02-06'), actualStart: D('2026-02-02') }),
     task(703, 'Done', {
       start: D('2026-03-02'),
       finish: D('2026-03-06'),
       actualStart: D('2026-03-02'),
       actualFinish: D('2026-03-06'),
-      percentComplete: 100,
     }),
   ]
   return withStamp({

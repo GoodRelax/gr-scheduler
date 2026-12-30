@@ -261,8 +261,9 @@ describe('CR-633 T-313 BD-1 -- a started task ends the remaining days after the 
     expect(terminalDelayOf(report, T)).toBe(0)
   })
 
-  const suspended = (plannedResume: Loose): DelayDiagnosisReport =>
-    single(F(5, 19), { start: S(5, 10), finish: F(5, 14), actualStart: S(5, 10), actualStop: F(5, 11), ...plannedResume })
+  // Spec: T-019 PA-3 / PA-4 -- a suspension carries isSuspended true, with or without plannedResume
+  const suspended = (resumePart: Loose): DelayDiagnosisReport =>
+    single(F(5, 19), { start: S(5, 10), finish: F(5, 14), actualStart: S(5, 10), actualStop: F(5, 11), isSuspended: true, ...resumePart })
 
   it('PS-4: a resume after the status date counts the 3 remaining days from it -- ends 05-26', () => {
     expect(terminalDelayOf(suspended({ plannedResume: S(5, 24) }), T)).toBe(8)
@@ -274,7 +275,7 @@ describe('CR-633 T-313 BD-1 -- a started task ends the remaining days after the 
 
   it.each([
     ['a resume before the status date', { plannedResume: S(5, 17) }],
-    ['PS-3, resumeValid false', { plannedResume: S(5, 24), isSuspended: true }],
+    ['PS-3, suspended without plannedResume (PA-4)', {}],
   ] as const)('%s is not read -- the status date + 3 days, 05-24', (_name, resume) => {
     expect(terminalDelayOf(suspended(resume), T)).toBe(6)
   })

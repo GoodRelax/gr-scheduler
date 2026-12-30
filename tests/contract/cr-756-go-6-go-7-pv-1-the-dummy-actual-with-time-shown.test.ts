@@ -125,7 +125,7 @@ describe(`T-245 GO-6 (beginTaskActual, GA-5): ${GO_6_S_585_WORKING_MINUTES}`, ()
   ])('snap $snap min, released $released: $start to $last ($why)', ({ snap, released, start, last }) => {
     const task = begun(true, 'barDummyStart', released, snap)
     expect(written(task), GO_6_S_585_WORKING_MINUTES).toEqual({ actualStart: start, last })
-    expect(task.resumeValid, '⭐ 片端だけが決まった状態を作らないこと（MUST）').toBe(true)
+    expect(task.isSuspended, '⭐ 片端だけが決まった状態を作らないこと（MUST）').toBeUndefined()
   })
 
   // Spec: IMPS-401
@@ -167,7 +167,7 @@ describe(`T-021a PV-1 (switchTaskToNextProgressStatus): ${PV_1_NOT_ROUNDED}`, ()
   ])(`snap $snap min: actualStart is the 10:30 start, ${PV_1_THE_STOP}`, ({ snap, last }) => {
     const task = pressed(true, snap)
     expect(written(task), PV_1_THE_STOP).toEqual({ actualStart: '2026-04-06T10:30', last })
-    expect(task.resumeValid).toBe(true)
+    expect(task.isSuspended).toBeUndefined()
   })
 
   it('no snap unit given (the day unit): the start instant still, and the floor day', () => {

@@ -181,7 +181,7 @@ describe(`GO-6 -- ダミーの開始: ${cellOf('GO-6', PUTS)}`, () => {
     const task = taskIn(one.loop, uid)
     expect(dayPart(task.actualStart), `${what}: ${cellOf('GO-6', PUTS)}`).toBe('2026-04-15')
     expect(lastActualDayOf(one, uid), `${what}: ${cellOf('GO-6', PUTS)}`).toBe(floorDayAfter('2026-04-15'))
-    expect(task.resumeValid, `${what}: ${cellOf('GO-6', PUTS)}`).toBe(true)
+    expect(task.isSuspended, `${what}: ${cellOf('GO-6', PUTS)}`).toBeUndefined()
   })
 
   it('GO-6 leaves no end undecided', () => {
@@ -209,7 +209,7 @@ describe(`GO-7 -- ダミーの終了: ${cellOf('GO-7', PUTS)}`, () => {
     const task = taskIn(one.loop, uid)
     expect(lastActualDayOf(one, uid), `${what}: ${cellOf('GO-7', PUTS)}`).toBe('2026-04-16')
     expect(dayPart(task.actualStart), `${what}: ${cellOf('GO-7', PUTS)}`).toBe(planStart)
-    expect(task.resumeValid, `${what}: ${cellOf('GO-7', PUTS)}`).toBe(true)
+    expect(task.isSuspended, `${what}: ${cellOf('GO-7', PUTS)}`).toBeUndefined()
   })
 
   // Spec: IMPS-441
@@ -228,7 +228,7 @@ describe(`GO-8 -- マイルストーンのダミー: ${cellOf('GO-8', PUTS)}`, (
     const task = taskIn(one.loop, FRESH_MILESTONE_UID)
     expect(dayPart(task.actualStart), cellOf('GO-8', PUTS)).toBe('2026-04-16')
     expect(lastActualDayOf(one, FRESH_MILESTONE_UID), cellOf('GO-8', PUTS)).toBe('2026-04-16')
-    expect(task.resumeValid, cellOf('GO-8', PUTS)).toBe(true)
+    expect(task.isSuspended, cellOf('GO-8', PUTS)).toBeUndefined()
   })
 
   it('GO-8: S-130 keeps the milestone actual a point', () => {
@@ -269,12 +269,12 @@ describe(`GO-9 -- 進捗ステータスマークを引く: ${cellOf('GO-9', PUTS
 
 describe(`GO-10 -- 再開マークを引く: ${cellOf('GO-10', PUTS)}`, () => {
   // Spec: IMPS-453
-  it('GO-10: resume is the released day and resumeValid is true', () => {
+  it('GO-10: plannedResume is the released day and isSuspended is true', () => {
     const one = built()
     dragTo(one, at(one, PAUSED_UID, 'GA-20'), xOfDay(one.loop, april(22)))
     const task = taskIn(one.loop, PAUSED_UID)
     expect(dayPart(task.plannedResume), cellOf('GO-10', PUTS)).toBe('2026-04-22')
-    expect(task.resumeValid, cellOf('GO-10', PUTS)).toBe(true)
+    expect(task.isSuspended, cellOf('GO-10', PUTS)).toBe(true)
   })
 
   // Spec: IMPS-1733
@@ -284,7 +284,7 @@ describe(`GO-10 -- 再開マークを引く: ${cellOf('GO-10', PUTS)}`, () => {
     dragTo(one, at(one, PAUSED_UID, 'GA-20'), xOfDay(one.loop, april(8)))
     const task = taskIn(one.loop, PAUSED_UID)
     expect(dayPart(task.plannedResume), cellOf('GO-10', PUTS)).toBe(nextDay(stopDay ?? ''))
-    expect(task.resumeValid, `${cellOf('GO-10', PUTS)} / ${T_245_NO_NEW_REFUSALS}`).toBe(true)
+    expect(task.isSuspended, `${cellOf('GO-10', PUTS)} / ${T_245_NO_NEW_REFUSALS}`).toBe(true)
   })
 
   it(`GO-10: the actual dates stand: ${cellOf('GO-10', KEEPS)}`, () => {

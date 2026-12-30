@@ -10,17 +10,18 @@ const S_25 = settingNumber('T-201', 'S-25')
 const S_26 = settingNumber('T-201', 'S-26')
 const S_27 = settingNumber('T-201', 'S-27')
 
-const stopped = (resumeValid: boolean) => ({
+// Spec: T-019 PA-3 (suspended with plannedResume), PA-4 (suspended without it, the undecided icon)
+const stopped = (isResumeDecided: boolean) => ({
   actualStart: day(5),
   actualStop: day(8),
-  plannedResume: day(12),
-  resumeValid,
+  ...(isResumeDecided ? { plannedResume: day(12) } : {}),
+  isSuspended: true as const,
 })
-const seeds = (resumeValid: boolean): readonly TaskSeed[] => [
-  { uid: 1, start: 5, finish: 20, name: 'Basic design', shape: 'rectangle', extra: stopped(resumeValid) },
-  { uid: 2, start: 5, finish: 20, name: 'Detailed design', shape: 'chevron', extra: stopped(resumeValid) },
-  { uid: 3, start: 5, finish: 20, name: 'Integration test', shape: 'arrow', extra: stopped(resumeValid) },
-  { uid: 4, start: 5, finish: 20, name: 'System test', shape: 'dumbbell', extra: stopped(resumeValid) },
+const seeds = (isResumeDecided: boolean): readonly TaskSeed[] => [
+  { uid: 1, start: 5, finish: 20, name: 'Basic design', shape: 'rectangle', extra: stopped(isResumeDecided) },
+  { uid: 2, start: 5, finish: 20, name: 'Detailed design', shape: 'chevron', extra: stopped(isResumeDecided) },
+  { uid: 3, start: 5, finish: 20, name: 'Integration test', shape: 'arrow', extra: stopped(isResumeDecided) },
+  { uid: 4, start: 5, finish: 20, name: 'System test', shape: 'dumbbell', extra: stopped(isResumeDecided) },
 ]
 const valid = stageOf(scheduleOf(seeds(true)))
 const invalid = stageOf(scheduleOf(seeds(false)))
@@ -31,7 +32,7 @@ const markerOf = (stage: typeof valid, uid: number) => {
   return marker
 }
 const resumeOf = (stage: typeof valid, uid: number): ResumeGeometry => {
-  const resume = stage.drawn(uid).plannedResume
+  const resume = stage.drawn(uid).resume
   if (resume === null) throw new Error(`premise: task ${uid} draws its resume icon`)
   return resume
 }
@@ -39,7 +40,7 @@ const spanX = (path: readonly { readonly x: number }[]): number =>
   Math.max(...path.map((one) => one.x)) - Math.min(...path.map((one) => one.x))
 
 // Why: the arm runs from its corner to the head's base, the head from its base to its tip (S-26, S-27 are of the marker).
-const armAndHead = (plannedResume: ResumeGeometry) => ({ arm: spanX(resume.arm), head: spanX(resume.head) })
+const armAndHead = (resume: ResumeGeometry) => ({ arm: spanX(resume.arm), head: spanX(resume.head) })
 
 describe('T-455 IMPS-1897 -- the marker is S-22 and the resume icon follows S-25 .. S-27', () => {
   // Spec: IMPS-1897
@@ -52,7 +53,7 @@ describe('T-455 IMPS-1897 -- the marker is S-22 and the resume icon follows S-25
       expect(armAndHead(resume).arm, `task ${uid}: S-26`).toBeCloseTo(S_26 * diameter, 6)
       expect(armAndHead(resume).head, `task ${uid}: S-27`).toBeCloseTo(S_27 * diameter, 6)
       const undecided = resumeOf(invalid, uid)
-      expect(undecided.isValid, 'premise: resumeValid false draws the undecided icon').toBe(false)
+      expect(undecided.isUndecided, 'premise: a suspension without plannedResume (PA-4) draws the undecided icon').toBe(true)
       expect(armAndHead(undecided).arm, `task ${uid}: S-25 shrinks the undecided arm`).toBeCloseTo(S_25 * S_26 * diameter, 6)
       expect(armAndHead(undecided).head, `task ${uid}: S-25 shrinks the undecided head`).toBeCloseTo(S_25 * S_27 * diameter, 6)
     }

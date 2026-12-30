@@ -200,7 +200,7 @@ test('DFC-2572: with the time shown at the hour tier, the marker of a not-starte
   await page.mouse.up()
   await settle(page)
   const task = await taskOf(uid)
-  const end = String(task['stop'] ?? task['actualFinish'] ?? '')
+  const end = String(task['actualStop'] ?? task['actualFinish'] ?? '')
   test.info().annotations.push({ type: 'measured', description: `marker pulled to 13:08 at the hour tier: actualStart ${String(task['actualStart'])}, end of the actual ${end}` })
   expect(end, 'premise: the actual is written').not.toBe('')
   expect(minuteOf(end) % 15, 'the end is an instant snapped to the unit of T-378').toBe(0)

@@ -40,7 +40,7 @@ const T_266_WHERE = '掴む所'
 const FAMILY_WORDS: readonly (readonly [string, string])[] = [
   ['slope', 'スロープ'],
   ['marker', '進捗ステータスマーク'],
-  ['resume', '再開マーク'],
+  ['plannedResume', '再開マーク'],
   ['dependency', '依存線'],
   ['dummy', 'ダミー'],
   ['actual', '実績'],
@@ -141,8 +141,8 @@ const taskOf = (turn: Turn): Task => {
     turn.shape === 'dummy'
       ? {}
       : turn.actualIsEarly
-        ? { actualStart: '2026-04-02T00:00:00', stop: milestone ? '2026-04-02T17:00:00' : '2026-04-12T17:00:00', resumeValid: true }
-        : { actualStart: '2026-04-10T00:00:00', stop: milestone ? '2026-04-10T17:00:00' : '2026-04-28T17:00:00', resumeValid: true }
+        ? { actualStart: '2026-04-02T00:00:00', actualStop: milestone ? '2026-04-02T17:00:00' : '2026-04-12T17:00:00' }
+        : { actualStart: '2026-04-10T00:00:00', actualStop: milestone ? '2026-04-10T17:00:00' : '2026-04-28T17:00:00' }
   return {
     uid: TASK_UID,
     siblingIndex: 0,
@@ -150,7 +150,6 @@ const taskOf = (turn: Turn): Task => {
     start: PLAN_START,
     finish: milestone ? PLAN_START : PLAN_FINISH,
     milestone,
-    percentComplete: 40,
     grs: { style: styleOf(turn), taskGroupId: ROW_ID },
     ...actual,
   } as unknown as Task
@@ -282,7 +281,7 @@ const allowedIn = (scene: Scene): ReadonlySet<string> => {
     if (family === 'plan' && turn.isPlanVisible) out.add(row)
     if ((family === 'actual' || family === 'dummy') && turn.isActualVisible) out.add(row)
     if (family === 'marker' && turn.isProgressMarkerVisible) out.add(row)
-    if (family === 'resume' && turn.isProgressMarkerVisible && turn.isActualVisible) out.add(row)
+    if (family === 'plannedResume' && turn.isProgressMarkerVisible && turn.isActualVisible) out.add(row)
   }
   return out
 }

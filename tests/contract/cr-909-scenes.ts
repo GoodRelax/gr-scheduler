@@ -94,12 +94,12 @@ const SHAPES = ['rectangle', 'chevron', 'arrow', 'dumbbell', 'milestone'] as con
 const extraOf = (kind: string, shape: SceneTask['shape'], start: number, length: number): Record<string, unknown> => {
   const point = shape === 'milestone'
   if (kind === 'early') {
-    return { actualStart: `${dayText(start - 2)}T00:00:00`, stop: `${dayText(point ? start - 2 : start + Math.max(0, length - 3))}T17:00:00`, resumeValid: true }
+    return { actualStart: `${dayText(start - 2)}T00:00:00`, actualStop: `${dayText(point ? start - 2 : start + Math.max(0, length - 3))}T17:00:00` }
   }
   if (kind === 'late') {
-    return { actualStart: `${dayText(start + 2)}T00:00:00`, stop: `${dayText(point ? start + 2 : start + length + 3)}T17:00:00`, resumeValid: true }
+    return { actualStart: `${dayText(start + 2)}T00:00:00`, actualStop: `${dayText(point ? start + 2 : start + length + 3)}T17:00:00` }
   }
-  if (kind === 'partial') return { actualStart: `${dayText(start)}T00:00:00`, stop: `${dayText(start + Math.floor(length / 3))}T17:00:00` }
+  if (kind === 'partial') return { actualStart: `${dayText(start)}T00:00:00`, actualStop: `${dayText(start + Math.floor(length / 3))}T17:00:00` }
   if (kind === 'deadline') return { deadline: `${dayText(start + length + 2)}T17:00:00` }
   return {}
 }

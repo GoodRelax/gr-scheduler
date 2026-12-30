@@ -79,7 +79,6 @@ export function taskOf(uid: number, part: Record<string, unknown> = {}): Record<
     start: '2026-04-06T08:00:00',
     finish: '2026-04-10T17:00:00',
     milestone: false,
-    percentComplete: 0,
     siblingIndex: uid - 1,
     ...part,
     grs: { style: blankTaskStyle(part['milestone'] === true), ...grs },

@@ -208,13 +208,15 @@ describe('Schedule (PI-1) -- table T-019a', () => {
 
   // Spec: IMPS-391, IMPS-392
   it('is total: the task that suspended and then finished still lands on a row', () => {
-    // Why: an actualFinish together with resume and resumeValid is the combination an earlier rule set matched to no row.
+    // Why: an actualFinish together with plannedResume and isSuspended is the combination an earlier rule set matched to no row;
+    // T-019a judges finished before suspended, so the steps stay total even for a combination outside T-019.
     expect(
       progressStatus({
         ...emptyTask,
         actualStart: '2026-08-01',
         actualFinish: '2026-08-10',
         plannedResume: '2026-08-05',
+        isSuspended: true,
       }),
     ).toBe('finished')
   })

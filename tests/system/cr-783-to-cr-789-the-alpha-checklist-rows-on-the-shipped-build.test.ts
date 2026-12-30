@@ -197,7 +197,7 @@ test.describe('CR-784: the in-progress progress marker is drawn as (->) (FR-013,
           .join(',')
       }, uid)
     const tasks = (await readDocument(page)).scheduleData.tasks
-    const leaves = tasks.filter((one) => one.actualStart && !one.actualFinish && !one.resume && !tasks.some((child) => child.parentTaskUid === one.uid))
+    const leaves = tasks.filter((one) => one.actualStart && !one.actualFinish && !one.plannedResume && !tasks.some((child) => child.parentTaskUid === one.uid))
     let uid = -1
     for (const one of leaves) {
       if ((await markerOf(one.uid)).includes('arrow')) {

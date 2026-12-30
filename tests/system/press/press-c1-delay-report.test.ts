@@ -322,7 +322,7 @@ const apiDocument = async (): Promise<Record<string, any>> => {
 const taskOf = async (uid: string): Promise<string> => {
   const doc = await apiDocument()
   const task = (doc['scheduleData']['tasks'] as Record<string, any>[]).find((one) => String(one['uid']) === uid) ?? {}
-  return JSON.stringify([task['actualStart'], task['actualFinish'], task['stop'], task['resume'], task['resumeValid']])
+  return JSON.stringify([task['actualStart'], task['actualFinish'], task['actualStop'], task['plannedResume'], task['isSuspended']])
 }
 
 // Spec: T-029a, DC-3, CU-3, IC-45

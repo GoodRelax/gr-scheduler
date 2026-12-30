@@ -142,7 +142,7 @@ describe(`TY-2 / TY-3 -- the marker outside the actual and the resume icon answe
     const SHORT = sceneOf(
       'rectangle',
       { scheduleCanvasElements: { isProgressStatusMarkVisible: true } },
-      { stop: PLAN_START, resume: undefined, resumeValid: undefined },
+      { actualStop: PLAN_START, plannedResume: undefined, resumeValid: undefined },
     )
     const marker = markerOf(SHORT.started)
     const plan = boxOf((SHORT.started as unknown as { plan: unknown }).plan)

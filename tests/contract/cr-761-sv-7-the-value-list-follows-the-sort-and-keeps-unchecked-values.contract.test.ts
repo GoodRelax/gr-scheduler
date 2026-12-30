@@ -99,8 +99,8 @@ const STATE_FIELDS: Readonly<Record<State, Loose>> = {
   notStarted: {},
   inProgress: { actualStart: D('2026-03-30') },
   finished: { actualStart: D('2026-03-30'), actualFinish: D('2026-04-08') },
-  resumePlanned: { actualStart: D('2026-03-30'), stop: D('2026-04-02'), resume: D('2026-05-01'), resumeValid: true },
-  resumeUnknown: { actualStart: D('2026-03-30'), stop: D('2026-04-02'), resumeValid: false },
+  resumePlanned: { actualStart: D('2026-03-30'), actualStop: D('2026-04-02'), plannedResume: D('2026-05-01'), isSuspended: true },
+  resumeUnknown: { actualStart: D('2026-03-30'), actualStop: D('2026-04-02'), isSuspended: true },
 }
 
 const THEME = { type: 'theme' }
@@ -413,7 +413,6 @@ const reportTask = (uid: number, name: string, start: string, extra: Loose = {})
   start: `${start}T08:00:00`,
   finish: `${start}T17:00:00`,
   milestone: false,
-  percentComplete: 0,
   grs: { style: BAR_STYLE, taskGroupId: G_ONE },
   ...extra,
 })
@@ -422,10 +421,10 @@ const reportTask = (uid: number, name: string, start: string, extra: Loose = {})
 const REPORT_SCHEDULE = {
   tasks: [
     reportTask(1, 'Alpha', '2026-03-02'),
-    reportTask(2, 'Bravo', '2026-01-05', { percentComplete: 40, actualStart: '2026-01-05T08:00:00' }),
+    reportTask(2, 'Bravo', '2026-01-05', { actualStart: '2026-01-05T08:00:00' }),
     reportTask(3, 'Charlie', '2026-02-02', { percentComplete: 25 }),
     reportTask(4, 'Delta', '2026-01-01', { percentComplete: 7 }),
-    reportTask(5, 'Echo', '2026-01-01', { actualStart: '2026-01-01T08:00:00', actualFinish: '2026-01-09T17:00:00', percentComplete: 100 }),
+    reportTask(5, 'Echo', '2026-01-01', { actualStart: '2026-01-01T08:00:00', actualFinish: '2026-01-09T17:00:00' }),
     reportTask(6, '', '2026-04-01'),
   ],
   project: {},
@@ -627,7 +626,6 @@ const RESOURCE_SCHEDULE = {
     start: D(`2026-04-0${String(uid)}`),
     finish: D(`2026-04-0${String(uid)}`),
     milestone: false,
-    percentComplete: 0,
     siblingIndex: uid - 1,
     grs: { style: BAR_STYLE, taskGroupId: G_ONE },
   })),

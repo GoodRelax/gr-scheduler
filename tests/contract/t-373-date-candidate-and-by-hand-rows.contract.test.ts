@@ -34,14 +34,13 @@ const zeroLengthDone = (actualFinishDay: string): Document =>
         start: START_OF('2027-05-10'),
         finish: START_OF('2027-05-10'),
         actualFinish: FINISH_OF(actualFinishDay),
-        percentComplete: 100,
       },
     ],
     { statusDate: AFTER_MAY },
   )
 
 const finishedWithoutStart = (actualFinishDay: string): Document =>
-  documentOf([span(1, '05-10', '05-14', { actualFinish: FINISH_OF(actualFinishDay), percentComplete: 100 })], {
+  documentOf([span(1, '05-10', '05-14', { actualFinish: FINISH_OF(actualFinishDay) })], {
     statusDate: AFTER_MAY,
   })
 
@@ -52,7 +51,6 @@ const successorDoneBeforePredecessor = (predecessorFrom: string, linkType: numbe
       span(2, '05-17', '05-21', {
         actualStart: START_OF('2027-05-18'),
         actualFinish: FINISH_OF('2027-05-21'),
-        percentComplete: 100,
         after: [[1, linkType]],
       }),
     ],
@@ -63,7 +61,7 @@ const successorStartedFirst = (predecessorFrom: string): Document =>
   documentOf(
     [
       span(1, predecessorFrom, '05-28'),
-      span(2, '05-17', '05-21', { actualStart: START_OF('2027-05-18'), percentComplete: 20, after: [[1, FS]] }),
+      span(2, '05-17', '05-21', { actualStart: START_OF('2027-05-18'), after: [[1, FS]] }),
     ],
     { statusDate: '2027-05-20T00:00:00' },
   )
