@@ -10,11 +10,11 @@ All tools require a positional `<grs-json-file>` except `newestKnownGrsJsonVersi
 
 Run `grs-cli readHowToConvertScheduleToGrsJson` with no arguments to print instructions for converting a schedule from Excel, PowerPoint, PDF or an image to GRS JSON. The instructions show how to write the file and check it with `validateDocument`.
 
-A boolean argument without a value means `true`. Boolean arguments also accept explicit `true` and `false`. Array arguments accept comma-separated lists and JSON arrays. For `applyFixProposals`, pass an explicit `[]` to apply the recommended fixes. An empty or blank comma list is a usage error. Object arguments accept a path to a JSON file, `-` for stdin, or an inline JSON object. The CLI validates command-line usage before reading files or stdin. Most tools print JSON answers. `readSchema` prints the Relay schema text.
+A boolean argument without a value means `true`. Boolean arguments also accept explicit `true` and `false`. Array arguments accept comma-separated lists and JSON arrays. For `applyFixProposals`, pass an explicit `[]` to apply the recommended fixes. An empty or blank comma list is a usage error. Object arguments accept a path to a JSON file, `-` for stdin, or an inline JSON object. The CLI validates command-line usage before reading files or stdin. Most tools print JSON answers. `readSchema` prints the Relay schema text. GRS CLI answers in the same shape as GRS Relay. When GRS CLI refuses a call, the refusal holds `refusedBy` `relay`. The value `relay` means that GRS CLI refused the call, not a GRS page.
 
 `readTasks` and `validateDocument` answer as the Agent API does. In a `readTasks` answer, `tasks` contains the requested page and `matchingTaskCount` counts all matches. For a file that does not fit the GRS JSON Schema, `validateDocument` counts every fault as `schemaViolation` and prints each fault on stderr. The command returns `hasRun: false` for checks that need an open document and exits with 0 after reporting the schema faults. The CLI refuses newer files and older files that cannot be converted.
 
-`readDocumentDifferences` compares the earlier file passed as `--beforeDocument` with the positional file. This tool belongs to GRS CLI. It reads and normalizes both files in memory, so row and key order do not count as differences. It reports differences in tasks, dependencies, resources assigned to tasks, and project fields. A dry run uses the same fields for these differences.
+`readDocumentDifferences` compares the earlier file passed as `--beforeDocument` with the positional file. GRS CLI alone holds `readDocumentDifferences`; GRS Relay does not. `readDocumentDifferences` reads and normalizes both files in memory, so row and key order do not count as differences. `readDocumentDifferences` reports differences in tasks, dependencies, resources assigned to tasks, and project fields. A dry run uses the same fields for these differences.
 
 ## Schedule edits
 
@@ -26,7 +26,7 @@ A saved schedule keeps the original indentation, line endings, final line ending
 
 An edit of an older file saves the newest GRS JSON version. A GRS version with support limited to the older format cannot open the upgraded file. The write and dry-run answers report `grsJsonVersion: { before, after }` for an older file. The write also prints the following line on stderr.
 
-    This write saves <given name> as GRS JSON <newest>; a GRS that knows only GRS JSON <old> cannot open the file.
+    GRS CLI saves <given name> as GRS JSON <newest>; a GRS that knows only GRS JSON <old> cannot open the file.
 
 If the write succeeds and backup cleanup fails, the CLI prints the upgrade line on stderr before the JSON answer and reports the retained backup on stderr after the answer.
 

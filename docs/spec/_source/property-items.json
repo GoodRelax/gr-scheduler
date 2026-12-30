@@ -355,6 +355,22 @@
    }
   },
   {
+   "id": "PR-58",
+   "columns": [
+    "grs.aiUsageNote"
+   ],
+   "inputKinds": [
+    "複数行"
+   ],
+   "shownFor": "both",
+   "note": {
+    "ja": "AI の使用量と料金の見積もりや実績（`AT-244`）。空にして確定するとキーを除く（表 T-381 の `IMPS-2195`）"
+   },
+   "mspdi": {
+    "ja": "無い（`GRS JSON` のみ）"
+   }
+  },
+  {
    "id": "PR-51",
    "columns": [
     "hyperlinkAddress"

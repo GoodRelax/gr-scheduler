@@ -230,7 +230,15 @@ function mergedGrsOf(task: Task, uid: number, context: MergeContext): Task['grs'
     mspdiImportCountWhenLastIncluded: context.mspdiImportCount,
   }
   if (request.format === 'grsJson' || kept === undefined) return { ...task.grs, importOrigin }
-  return { ...task.grs, style: styleFollowingMilestone(kept.grs.style, task), taskGroupId: kept.grs.taskGroupId, importOrigin }
+  const { aiUsageNote, style, taskGroupId } = kept.grs
+  const { aiUsageNote: _ignored, ...incoming } = task.grs
+  return {
+    ...incoming,
+    ...(aiUsageNote === undefined ? {} : { aiUsageNote }),
+    style: styleFollowingMilestone(style, task),
+    taskGroupId,
+    importOrigin,
+  }
 }
 
 // Spec: T-032, MG-5, MG-8, IV-2

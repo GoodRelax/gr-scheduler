@@ -335,7 +335,7 @@ function missingVersionFault(parsed: Readonly<Record<string, unknown>>): JsonFau
 // Why: a file with none of the three version marks is no GRS JSON of any age (IMPS-2096); the converter refuses it too.
 const UNMARKED_FAULT = jsonFault('', `has none of ${VERSION_KEY}, ${PRE_RELEASE_VERSION_KEY} or ${ALPHA_VERSION_KEY}`)
 
-// Spec: FR-073, IMPS-1001, IMPS-2094, IMPS-2095, IMPS-2096, IMPS-2097
+// Spec: FR-073, IMPS-1001, IMPS-2094, IMPS-2095, IMPS-2096, IMPS-2097, IMPS-2199
 // Why: the version is judged before the contents; an older minor of the same major reads as known.
 /** @purity pure */
 function versionReading(parsed: unknown, greatestKnownSchemaVersion: string | undefined): VersionReading {

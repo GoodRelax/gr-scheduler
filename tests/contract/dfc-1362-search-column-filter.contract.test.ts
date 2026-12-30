@@ -52,7 +52,7 @@ const EXAMPLE_KATAKANA = 'レビュー'
 const SV_4_EMPTY = '語が空の間、`GRS` は、すべての行を載せること。'
 const SV_4_NAMELESS = '`GRS` は、名前が空のタスクを、名前の側では空の語にだけ当てること。'
 const FR_151_NOT_SEARCHED =
-  '`GRS` は、語を比べる相手に `Task.notes`（`_assets/fig-erd-detail.md` の `AT-32`）とタスクグループ名（`AT-53`）を含めないこと。'
+  '`GRS` \u306f\u3001\u8a9e\u3092\u6bd4\u3079\u308b\u76f8\u624b\u306b `Task.notes`\uff08`_assets/fig-erd-detail.md` \u306e `AT-32`\uff09\u30fb`Task.grs.aiUsageNote`\uff08`AT-244`\uff09\u30fb\u30bf\u30b9\u30af\u30b0\u30eb\u30fc\u30d7\u540d\uff08`AT-53`\uff09\u3092\u542b\u3081\u306a\u3044\u3053\u3068\u3002'
 
 const SV_7_ENTRY = '`IC-122` を押したとき、`GRS` は、押した列のフィルターを開くこと。'
 const SV_7_CONTENTS =
