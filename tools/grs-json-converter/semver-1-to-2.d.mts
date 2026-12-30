@@ -4,5 +4,15 @@ export type Semver2ConversionResult =
   | { readonly ok: true; readonly doc: Record<string, unknown>; readonly notes: string[] }
   | { readonly ok: false; readonly message: string }
 
-// grsJsonVersion: the JCV-4 value to write (JCR-32).
-export declare function convertSemver1ToSemver2(document: unknown, grsJsonVersion: string): Semver2ConversionResult
+export interface Semver2TextColumn {
+  readonly place: string
+  readonly maxLength: number
+  readonly isUrl: boolean
+}
+
+// grsJsonVersion: the JCV-4 value to write (JCR-32); textColumns: the limits of JCR-35 (grs-json-versions.json).
+export declare function convertSemver1ToSemver2(
+  document: unknown,
+  grsJsonVersion: string,
+  textColumns?: readonly Semver2TextColumn[],
+): Semver2ConversionResult

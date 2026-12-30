@@ -15,6 +15,13 @@ const GROUPS = setGroupsOf<EditTaskGroupSet>()()
 
 const NOT_IMPLEMENTED_POINTER = '/allowedEditorGroupName'
 
+// Spec: IMPS-2225, FR-111
+// Why: an empty-text refusal names only a clear the command takes; this pointer's clear is refused too.
+/** @purity pure */
+export function acceptedTaskGroupClears(): readonly string[] {
+  return EDIT_TASK_GROUP_CLEARS.filter((pointer) => pointer !== NOT_IMPLEMENTED_POINTER)
+}
+
 // Spec: CM-107, FR-111
 // Why: GRS alone holds no group of people, so the key is not written or cleared by a command yet.
 /** @purity pure */

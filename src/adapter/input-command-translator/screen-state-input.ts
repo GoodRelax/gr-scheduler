@@ -110,7 +110,7 @@ const TIME_SHIFT_ENTRY_PRESSED: ScreenValuesEvent = { type: 'timeShiftEntryPress
 
 const WHOLE_SCHEDULE_SHIFT_ENTRY_PRESSED: ScreenValuesEvent = { type: 'wholeScheduleShiftEntryPressed' }
 
-const UNREADABLE_DAY_TOLD: SessionEvent = { type: 'notificationRaised', reason: 'RS-87', affectedCount: null, callerName: null }
+const UNREADABLE_DAY_TOLD: SessionEvent = { type: 'notificationRaised', reason: 'RS-87', affectedCount: null, callerName: null, fieldName: null, characterLimit: null }
 
 const EARLIEST_ACCEPTED_DAY = dayOf(SETTINGS_CONSTANTS.importMinDate)
 const LATEST_ACCEPTED_DAY = dayOf(SETTINGS_CONSTANTS.importMaxDate)

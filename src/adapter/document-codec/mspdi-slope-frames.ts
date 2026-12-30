@@ -3,6 +3,7 @@
 // @component DocumentCodec, layer Adapter (table T-062)
 // @purity    pure
 
+import { codePointCountOf } from '../../entity/document-model/document/document'
 import {
   slopeMinutesPerDayOf,
   slopeRoomMinutesOf,
@@ -64,8 +65,7 @@ function aliasOfColumn(column: SlopeColumn): string {
 // Spec: EX-6
 /** @purity pure */
 function isAliasUsable(alias: string): boolean {
-  // Trap: count code points, as xsd:maxLength does; alias.length counts UTF-16 units.
-  return alias !== '' && [...alias].length <= customFields.aliasMaxLength
+  return alias !== '' && codePointCountOf(alias) <= customFields.aliasMaxLength
 }
 
 /** @purity pure */

@@ -14,6 +14,7 @@ import {
   fieldIdentityOf,
   isEnterTyped,
 } from './field-editing'
+import { markTextLimit } from './text-limit-guard'
 import { LINES_PER_CHOICE, closedFieldOf } from './two-line-choice-drawing'
 import { FIELD_LINE_HEIGHT, fieldSizes, propertyControlStyle } from './properties-panel-drawing'
 
@@ -178,6 +179,7 @@ function assigneeFilterOf(host: Document, row: string, control: PropertyControl,
   const filter = made(host, 'input', propertyControlStyle(control.widthInFontSizes)) as HTMLInputElement
   filter.setAttribute('type', 'text')
   filter.setAttribute('data-assignee-filter', row)
+  markTextLimit(filter, control.textLimit)
   filter.value = openAssigneeList.typed
   // Why: a text entry (T-292): while it holds the focus its keys are its own, not the single-key shortcuts.
   marks.typedControls.add(filter)
