@@ -958,6 +958,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `OpenChoice` | entry | type | `src/use-case/import-document/import-document.ts#OpenChoice` | PI-10 | 型。 |
 | `OriginMatch` | entry | interface | `src/use-case/import-document/import-document.ts#OriginMatch` | -- | interface OriginMatch |
 | `PROFILE_COLUMNS` | entry | const | `src/use-case/import-document/import-document.ts#PROFILE_COLUMNS` | -- | const PROFILE_COLUMNS: readonly { readonly row: string; readonly key: keyof Project; readonly isTold: boolean }[] = [ |
+| `SkippedPredecessorLink` | entry | interface | `src/use-case/import-document/import-document.ts#SkippedPredecessorLink` | -- | interface SkippedPredecessorLink |
 | `SourceJudgment` | entry | type | `src/use-case/import-document/import-document.ts#SourceJudgment` | -- | type SourceJudgment = 'sameMaster' \| 'differentMaster' \| 'undecidable' \| 'notJudged' |
 | `TaskMapping` | entry | type | `src/use-case/import-document/import-document.ts#TaskMapping` | -- | type TaskMapping = 'same' \| 'different' |
 | `TaskMappingDecision` | entry | interface | `src/use-case/import-document/import-document.ts#TaskMappingDecision` | -- | interface TaskMappingDecision |
@@ -1115,7 +1116,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ReadTaskPlanRange` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#ReadTaskPlanRange` | -- | interface ReadTaskPlanRange |
 | `ReadTaskProgressStatus` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#ReadTaskProgressStatus` | -- | type ReadTaskProgressStatus = \| 'notStarted' \| 'inProgress' \| 'finished' \| 'suspendedWithoutResumeDate' \| 'suspendedWithResumeDate' // Spec: T-107 export int... |
 | `ReadTasksAnswer` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#ReadTasksAnswer` | -- | type ReadTasksAnswer = \| |
-| `ReopenApplied` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#ReopenApplied` | -- | type ReopenApplied = \| { readonly isReplaced: true; readonly openedFileName: string } \| { readonly isReplaced: false; readonly reason: ReopenRefusalReason; r... |
+| `ReopenApplied` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#ReopenApplied` | -- | type ReopenApplied = \| { readonly isReplaced: true; readonly openedFileName: string } \| |
 | `ReopenFault` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#ReopenFault` | -- | interface ReopenFault |
 | `ReopenOutcome` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#ReopenOutcome` | -- | type ReopenOutcome = \| { readonly isAccepted: true; readonly stamp: DocumentStamp; readonly openedFileName: string } \| { readonly isAccepted: false; readonly... |
 | `ReopenPermission` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#ReopenPermission` | -- | interface ReopenPermission |
@@ -1528,7 +1529,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `JsonFault` | entry | interface | `src/adapter/document-codec/grs-json-schema.ts#JsonFault` | -- | interface JsonFault |
 | `jsonFromDocument` | entry | function | `src/adapter/document-codec/json-codec.ts#jsonFromDocument` | PI-20 | function jsonFromDocument(document: Document, versions?: WrittenVersions): string |
 | `JsonRefusalReason` | entry | type | `src/adapter/document-codec/json-codec.ts#JsonRefusalReason` | -- | type JsonRefusalReason = 'RS-25' \| 'RS-64' \| 'RS-91' \| 'RS-120' |
-| `MspdiDecoding` | entry | type | `src/adapter/document-codec/mspdi-codec.ts#MspdiDecoding` | -- | type MspdiDecoding = \| |
+| `MspdiDecoding` | entry | type | `src/adapter/document-codec/mspdi-codec.ts#MspdiDecoding` | -- | type MspdiDecoding = \| (MspdiExclusions & |
 | `MspdiEncoding` | entry | interface | `src/adapter/document-codec/mspdi-codec.ts#MspdiEncoding` | -- | interface MspdiEncoding |
 | `MspdiFault` | entry | interface | `src/adapter/document-codec/mspdi-xml.ts#MspdiFault` | -- | interface MspdiFault |
 | `mspdiFromDocument` | entry | function | `src/adapter/document-codec/mspdi-codec.ts#mspdiFromDocument` | PI-20 | function mspdiFromDocument(document: Document, lastSaved: string): MspdiEncoding |
@@ -1592,12 +1593,15 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `integerColumn` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#integerColumn` | -- | function integerColumn(element: XmlElement, name: string): number \| null |
 | `isObject` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#isObject` | -- | function isObject(value: unknown): value is Record<string, unknown> |
 | `isProjectSummary` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#isProjectSummary` | -- | function isProjectSummary(element: XmlElement): boolean |
+| `isSummaryElement` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#isSummaryElement` | -- | function isSummaryElement(element: MspdiElement): boolean |
 | `isTrue` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#isTrue` | -- | function isTrue(element: XmlElement, name: string): boolean |
 | `leaf` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#leaf` | -- | function leaf(name: string, text: string): PlacedChild |
 | `LINK_COLUMNS` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#LINK_COLUMNS` | -- | const LINK_COLUMNS: ColumnPairs = [ |
 | `minutesOfDuration` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#minutesOfDuration` | -- | function minutesOfDuration(raw: string): number \| null |
 | `MSPDI_NAMESPACE` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#MSPDI_NAMESPACE` | -- | const MSPDI_NAMESPACE = 'http://schemas.microsoft.com/project/2007' |
-| `MspdiRefusalReason` | file only | type | `src/adapter/document-codec/mspdi-xml.ts#MspdiRefusalReason` | -- | type MspdiRefusalReason = 'notConformingToSchema' \| 'strayProjectSummary' \| 'unusableScheduleValue' |
+| `MspdiAssignees` | file only | interface | `src/adapter/document-codec/mspdi-codec.ts#MspdiAssignees` | -- | interface MspdiAssignees |
+| `MspdiExclusions` | file only | interface | `src/adapter/document-codec/mspdi-codec.ts#MspdiExclusions` | -- | interface MspdiExclusions |
+| `MspdiRefusalReason` | file only | type | `src/adapter/document-codec/mspdi-xml.ts#MspdiRefusalReason` | -- | type MspdiRefusalReason = \| 'notConformingToSchema' \| 'strayProjectSummary' \| 'unusableScheduleValue' \| 'duplicateTaskUid' \| 'missingParentTask' \| 'predecess... |
 | `mspdiVersionOf` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#mspdiVersionOf` | -- | function mspdiVersionOf(scheduleData: ScheduleData): 'mspdi12' \| 'mspdi15' |
 | `notice` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#notice` | -- | function notice(at: string, what: string): MspdiNotice |
 | `ONE_OCCURRENCE` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#ONE_OCCURRENCE` | -- | const ONE_OCCURRENCE = 1 |
@@ -1606,16 +1610,18 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `PATHS` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#PATHS` | -- | const PATHS = |
 | `PERIOD_COLUMNS` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#PERIOD_COLUMNS` | -- | const PERIOD_COLUMNS: ColumnPairs = [['fromDate', 'FromDate'], ['toDate', 'ToDate']] |
 | `readColumns` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#readColumns` | -- | function readColumns(element: XmlElement, definition: string, pairs: ColumnPairs): ColumnsReading |
-| `rowsFromRoot` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#rowsFromRoot` | -- | function rowsFromRoot<Row>( root: XmlElement, collectionName: string, path: string, rowOf: (element: XmlElement, path: string) => RowReading<Row>, ): RowsRea... |
+| `rowsFromRoot` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#rowsFromRoot` | -- | function rowsFromRoot<Row>( root: XmlElement, collectionName: string, path: string, rowOf: (element: XmlElement, path: string) => RowReading<Row>, isIncluded... |
 | `RowsReading` | file only | interface | `src/adapter/document-codec/mspdi-codec.ts#RowsReading` | -- | interface RowsReading<Row> |
-| `ScheduleDataReading` | file only | interface | `src/adapter/document-codec/mspdi-codec.ts#ScheduleDataReading` | -- | interface ScheduleDataReading |
+| `ScheduleDataReading` | file only | interface | `src/adapter/document-codec/mspdi-codec.ts#ScheduleDataReading` | -- | interface ScheduleDataReading extends MspdiExclusions |
 | `scheduleDatesForCounting` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#scheduleDatesForCounting` | -- | function scheduleDatesForCounting(scheduleData: ScheduleData): |
 | `splicedRows` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#splicedRows` | -- | function splicedRows( rows: readonly WrittenRow[], carried: readonly CarriedRow[], path: string, ): WrittenElements |
 | `SummaryTarget` | file only | type | `src/adapter/document-codec/mspdi-codec.ts#SummaryTarget` | -- | type SummaryTarget = (element: XmlElement, column: string) => boolean |
 | `summaryTargetOf` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#summaryTargetOf` | -- | function summaryTargetOf(root: XmlElement): SummaryTarget |
 | `TASK_COLUMNS` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#TASK_COLUMNS` | -- | const TASK_COLUMNS: ColumnPairs = [ |
-| `TASK_REBUILT` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#TASK_REBUILT` | -- | const TASK_REBUILT: readonly string[] = ['ID', 'OutlineLevel', 'OutlineNumber', 'Summary', 'PredecessorLink'] |
+| `TASK_PLAN_COLUMNS` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#TASK_PLAN_COLUMNS` | -- | const TASK_PLAN_COLUMNS: ColumnPairs = [ |
+| `TASK_REBUILT` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#TASK_REBUILT` | -- | const TASK_REBUILT: readonly string[] = [ |
 | `TASKS_ELEMENT` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#TASKS_ELEMENT` | -- | const TASKS_ELEMENT = 'Tasks' |
+| `TaskStructureFault` | file only | interface | `src/adapter/document-codec/mspdi-codec.ts#TaskStructureFault` | -- | interface TaskStructureFault |
 | `textColumn` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#textColumn` | -- | function textColumn(element: XmlElement, name: string): string \| null |
 | `WEEKDAY_COLUMNS` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#WEEKDAY_COLUMNS` | -- | const WEEKDAY_COLUMNS: ColumnPairs = [['dayType', 'DayType'], ['dayWorking', 'DayWorking']] |
 | `wholeNumberOf` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#wholeNumberOf` | -- | function wholeNumberOf(raw: string \| null \| undefined): number \| null |
@@ -1628,6 +1634,17 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `wbsRebuiltUids` | file only | function | `src/adapter/document-codec/mspdi-imported-task-groups.ts#wbsRebuiltUids` | -- | function wbsRebuiltUids(tasks: readonly Task[], tree: WrittenTree, importedKey: string): ReadonlySet<number> |
 | `WbsRow` | file only | interface | `src/adapter/document-codec/mspdi-imported-task-groups.ts#WbsRow` | -- | interface WbsRow |
 | `WrittenTree` | file only | interface | `src/adapter/document-codec/mspdi-imported-task-groups.ts#WrittenTree` | -- | interface WrittenTree |
+| `baselineDatesOf` | file only | function | `src/adapter/document-codec/mspdi-progress-reading.ts#baselineDatesOf` | -- | function baselineDatesOf( start: string, finish: string, calendar: MspdiCalendar, ): Pick<BaselineTask, 'start' \| 'finish' \| 'milestone'> \| undefined |
+| `ImportedProgress` | file only | type | `src/adapter/document-codec/mspdi-progress-reading.ts#ImportedProgress` | -- | type ImportedProgress = \| ProgressWith<never> \| ProgressWith<'actualStart' \| 'actualStop'> \| ProgressWith<'actualStart' \| 'actualStop' \| 'isSuspended' \| 'pla... |
+| `MspdiCalendar` | file only | interface | `src/adapter/document-codec/mspdi-progress-reading.ts#MspdiCalendar` | -- | interface MspdiCalendar |
+| `mspdiCalendarOf` | file only | function | `src/adapter/document-codec/mspdi-progress-reading.ts#mspdiCalendarOf` | -- | function mspdiCalendarOf(workingCalendar: WorkingCalendar, offsetMinutes: number): MspdiCalendar |
+| `ProgressInputs` | file only | interface | `src/adapter/document-codec/mspdi-progress-reading.ts#ProgressInputs` | -- | interface ProgressInputs |
+| `taskProgressOf` | file only | function | `src/adapter/document-codec/mspdi-progress-reading.ts#taskProgressOf` | -- | function taskProgressOf(inputs: ProgressInputs, calendar: MspdiCalendar): ImportedProgress \| undefined |
+| `mspdiDateTimeOf` | file only | function | `src/adapter/document-codec/mspdi-progress-writing.ts#mspdiDateTimeOf` | -- | function mspdiDateTimeOf(text: string, within: WorkingCalendar, side: DateTimeSide): string |
+| `MspdiDurations` | file only | interface | `src/adapter/document-codec/mspdi-progress-writing.ts#MspdiDurations` | -- | interface MspdiDurations |
+| `MspdiProgress` | file only | interface | `src/adapter/document-codec/mspdi-progress-writing.ts#MspdiProgress` | -- | interface MspdiProgress |
+| `mspdiProgressOf` | file only | function | `src/adapter/document-codec/mspdi-progress-writing.ts#mspdiProgressOf` | -- | function mspdiProgressOf(task: Task, within: WorkingCalendar): MspdiProgress |
+| `MspdiTaskDates` | file only | interface | `src/adapter/document-codec/mspdi-progress-writing.ts#MspdiTaskDates` | -- | interface MspdiTaskDates |
 | `ClaimedFrame` | file only | interface | `src/adapter/document-codec/mspdi-slope-frames.ts#ClaimedFrame` | -- | interface ClaimedFrame |
 | `claimedFrames` | file only | function | `src/adapter/document-codec/mspdi-slope-frames.ts#claimedFrames` | -- | function claimedFrames(scheduleData: ScheduleData): FramesClaiming |
 | `SlopeColumn` | file only | type | `src/adapter/document-codec/mspdi-slope-frames.ts#SlopeColumn` | -- | type SlopeColumn = 'startSlopeElapsedMinutes' \| 'finishSlopeElapsedMinutes' |
@@ -1639,9 +1656,9 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `writtenSlopeDefinitions` | file only | function | `src/adapter/document-codec/mspdi-slope-frames.ts#writtenSlopeDefinitions` | -- | function writtenSlopeDefinitions( frames: readonly ClaimedFrame[], projectPassthrough: Passthrough \| undefined, ): SlopeDefinitions |
 | `WrittenSlopeValues` | file only | interface | `src/adapter/document-codec/mspdi-slope-frames.ts#WrittenSlopeValues` | -- | interface WrittenSlopeValues |
 | `writtenSlopeValues` | file only | function | `src/adapter/document-codec/mspdi-slope-frames.ts#writtenSlopeValues` | -- | function writtenSlopeValues(task: Task, frames: readonly ClaimedFrame[]): WrittenSlopeValues |
-| `tasksFromRoot` | file only | function | `src/adapter/document-codec/mspdi-tasks.ts#tasksFromRoot` | -- | function tasksFromRoot(root: XmlElement): TasksReading |
-| `withStopsFromActualDurations` | file only | function | `src/adapter/document-codec/mspdi-tasks.ts#withStopsFromActualDurations` | -- | function withStopsFromActualDurations(scheduleData: ScheduleData): ScheduleDataReading |
-| `writtenTasks` | file only | function | `src/adapter/document-codec/mspdi-tasks.ts#writtenTasks` | -- | function writtenTasks(scheduleData: ScheduleData, frames: readonly ClaimedFrame[]): WrittenElements |
+| `tasksFromRoot` | file only | function | `src/adapter/document-codec/mspdi-tasks.ts#tasksFromRoot` | -- | function tasksFromRoot(root: XmlElement, calendar: MspdiCalendar): TasksReading \| TaskStructureFault |
+| `withStopsFromActualDurations` | file only | function | `src/adapter/document-codec/mspdi-tasks.ts#withStopsFromActualDurations` | -- | function withStopsFromActualDurations( drafts: readonly PlacedDraft[], calendar: MspdiCalendar, ): AcceptedTasks \| TaskStructureFault |
+| `writtenTasks` | file only | function | `src/adapter/document-codec/mspdi-tasks.ts#writtenTasks` | -- | function writtenTasks( scheduleData: ScheduleData, frames: readonly ClaimedFrame[], assignees: MspdiAssignees, within: WorkingCalendar, ): WrittenTasks |
 | `firstUnusableScheduleValue` | file only | function | `src/adapter/document-codec/mspdi-xml.ts#firstUnusableScheduleValue` | -- | function firstUnusableScheduleValue(root: XmlElement): UnusableMspdiValue \| null |
 | `mspdiFault` | file only | function | `src/adapter/document-codec/mspdi-xml.ts#mspdiFault` | -- | function mspdiFault(at: string, what: string): MspdiFault |
 | `parentsInFileOrder` | file only | function* | `src/adapter/document-codec/mspdi-xml.ts#parentsInFileOrder` | -- | function* parentsInFileOrder(root: XmlElement): Generator<PlacedElement> |
@@ -1801,6 +1818,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `withoutDelayFixes` | file only | function | `src/framework/single-html-shell/delay-diagnosis-report-window.ts#withoutDelayFixes` | -- | function withoutDelayFixes(window: DelayDiagnosisReportWindow): DelayDiagnosisReportWindow |
 | `AGENT_DOCUMENT_HANDED` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#AGENT_DOCUMENT_HANDED` | -- | const AGENT_DOCUMENT_HANDED: SessionEvent = { type: 'agentDocumentHanded' } |
 | `AGENT_REOPEN_ASKED` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#AGENT_REOPEN_ASKED` | -- | const AGENT_REOPEN_ASKED: SessionEvent = { type: 'agentReopenAsked' } |
+| `answerLimitations` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#answerLimitations` | -- | function answerLimitations(hands: DocumentFileFlowHands, isProceeding: boolean, frame: FrameValues): boolean |
 | `answerSettledFormat` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#answerSettledFormat` | -- | function answerSettledFormat(hands: DocumentFileFlowHands, format: ExportFormatId): boolean |
 | `askToOpenDroppedFile` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#askToOpenDroppedFile` | -- | function askToOpenDroppedFile(hands: DocumentFileFlowHands): void |
 | `CarriedFixBundle` | file only | type | `src/framework/single-html-shell/document-file-flow.ts#CarriedFixBundle` | -- | type CarriedFixBundle = Extract<SessionEffect, { readonly type: 'issueDelayFixBundle' }>['fixBundle'] |
@@ -1827,7 +1845,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `pageBuiltAt` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#pageBuiltAt` | -- | function pageBuiltAt(): string \| null |
 | `pngOrNotification` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#pngOrNotification` | -- | async function pngOrNotification(hands: Pick<DocumentFileFlowHands, 'raiseNotification'>, seam: Rasterizer, scene: ExportScene): Promise<Uint8Array \| null> |
 | `readPageBuiltAt` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#readPageBuiltAt` | -- | function readPageBuiltAt(): string \| null |
-| `refusalBeforeReplacing` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#refusalBeforeReplacing` | -- | function refusalBeforeReplacing(road: ReopenCheckRoad, permission: ReopenPermission): ReopenRefusal \| null |
+| `refusalBeforeReplacing` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#refusalBeforeReplacing` | -- | function refusalBeforeReplacing( road: ReopenCheckRoad, permission: Pick<ReopenPermission, 'canDiscardUnsavedEdits' \| 'expectedStamp'>, ): ReopenRefusal \| null |
 | `refusalOfDecoding` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#refusalOfDecoding` | -- | function refusalOfDecoding(decoded: DecodedIntake \| RefusedIntake \| UnreadableMspdi \| BrokenIntake): ReopenRefusal \| null |
 | `REOPEN_BROKE_MESSAGE` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#REOPEN_BROKE_MESSAGE` | -- | const REOPEN_BROKE_MESSAGE = 'GRS did not reopen the file: the reopen broke partway for an unexpected reason, and the reopen changed nothing' |
 | `ReopenCheckRoad` | file only | interface | `src/framework/single-html-shell/document-file-flow.ts#ReopenCheckRoad` | -- | interface ReopenCheckRoad |
@@ -2001,6 +2019,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `recordHappening` | file only | function | `src/framework/single-html-shell/interaction-record.ts#recordHappening` | -- | function recordHappening( hands: InteractionRecordHands, recorder: Pick<InteractionRecorder, 'appendRecordedLine'>, input: HumanInput, ): void |
 | `recordLine` | file only | function | `src/framework/single-html-shell/interaction-record.ts#recordLine` | -- | function recordLine( hands: InteractionRecordHands, recorder: Pick<InteractionRecorder, 'appendRecordedLine'>, what: string, detail: string, ): void |
 | `AGENT_OPEN_FILE_ASKED` | file only | const | `src/framework/single-html-shell/outcome-notifications-and-questions.ts#AGENT_OPEN_FILE_ASKED` | -- | const AGENT_OPEN_FILE_ASKED: SessionEvent = |
+| `baselineQuestionAskerOf` | file only | function | `src/framework/single-html-shell/outcome-notifications-and-questions.ts#baselineQuestionAskerOf` | -- | function baselineQuestionAskerOf(hands: Pick<DocumentFileFlowHands, 'sendFromFlow'>) |
 | `BROWSER_STORAGE_REFUSED_REASON` | file only | const | `src/framework/single-html-shell/outcome-notifications-and-questions.ts#BROWSER_STORAGE_REFUSED_REASON` | -- | const BROWSER_STORAGE_REFUSED_REASON: NotificationReason = 'RS-92' |
 | `GRS_RESET_ENTRY` | file only | const | `src/framework/single-html-shell/outcome-notifications-and-questions.ts#GRS_RESET_ENTRY` | -- | const GRS_RESET_ENTRY: IconId = 'IC-139' |
 | `mergeCandidateLineOf` | file only | function | `src/framework/single-html-shell/outcome-notifications-and-questions.ts#mergeCandidateLineOf` | -- | function mergeCandidateLineOf(candidate: MappingRefusal['candidates'][number]): MergeCandidateLine |
@@ -2530,6 +2549,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `BrokenSpotsWords` | file only | interface | `src/adapter/screen-renderer/open-modals.ts#BrokenSpotsWords` | -- | interface BrokenSpotsWords |
 | `exportNameBodyOf` | file only | function | `src/adapter/screen-renderer/open-modals.ts#exportNameBodyOf` | -- | function exportNameBodyOf(documentName: string): string |
 | `helpWindowFromSession` | file only | function | `src/adapter/screen-renderer/open-modals.ts#helpWindowFromSession` | -- | function helpWindowFromSession( session: ScreenSession, area: HelpWindowArea, versions: HelpVersions = NO_VERSIONS, |
+| `LimitationsModal` | file only | interface | `src/adapter/screen-renderer/open-modals.ts#LimitationsModal` | -- | interface LimitationsModal extends OpenSurface |
 | `openModalFromSession` | file only | function | `src/adapter/screen-renderer/open-modals.ts#openModalFromSession` | -- | function openModalFromSession( session: ScreenSession, readings: ScreenViewReadings, settings: DocumentSettings, ): OpenModal \| null |
 | `RelayConnectionModal` | file only | interface | `src/adapter/screen-renderer/open-modals.ts#RelayConnectionModal` | -- | interface RelayConnectionModal extends OpenSurface |
 | `WatermarkUnlockModal` | file only | interface | `src/adapter/screen-renderer/open-modals.ts#WatermarkUnlockModal` | -- | interface WatermarkUnlockModal extends OpenSurface, HeadMarked |
@@ -3067,10 +3087,12 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `EscapeTarget` | entry | type | `src/entity/document-model/screen-state/screen-state.ts#EscapeTarget` | PI-39 | 型。 |
 | `exceptionsInStartOrder` | entry | function | `src/use-case/advance-screen-session/calendar-draft.ts#exceptionsInStartOrder` | PI-39 | 例外日の行を始まりの日の順に並べたもの —— `WC-4` |
 | `fieldFocusWantedIn` | entry | function | `src/use-case/advance-screen-session/session-readings.ts#fieldFocusWantedIn` | PI-39 | 焦点を求めている入力欄の行、無ければ `null`（表 T-292） ⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した） |
+| `FileFlowDocumentFormat` | entry | type | `src/use-case/advance-screen-session/file-flow-values.ts#FileFlowDocumentFormat` | -- | type FileFlowDocumentFormat = 'IO-1' \| 'IO-2' \| 'IO-7' |
 | `FileFlowImportAnswer` | entry | type | `src/use-case/advance-screen-session/file-flow-values.ts#FileFlowImportAnswer` | PI-39 | 型。 |
 | `FileFlowOpenRoute` | entry | type | `src/use-case/advance-screen-session/file-flow-values.ts#FileFlowOpenRoute` | PI-39 | 型。 |
 | `FileFlowOwedAction` | entry | type | `src/use-case/advance-screen-session/file-flow-values.ts#FileFlowOwedAction` | PI-39 | 型。 |
 | `FileFlowQuestion` | entry | interface | `src/use-case/advance-screen-session/file-flow-values.ts#FileFlowQuestion` | PI-39 | 型。 |
+| `FileFlowSkippedPredecessorLink` | entry | interface | `src/use-case/advance-screen-session/file-flow-values.ts#FileFlowSkippedPredecessorLink` | -- | interface FileFlowSkippedPredecessorLink |
 | `FileFlowSurfaceName` | entry | type | `src/use-case/advance-screen-session/file-flow-values.ts#FileFlowSurfaceName` | PI-39 | 型。 |
 | `FileFlowWriteForm` | entry | type | `src/use-case/advance-screen-session/file-flow-values.ts#FileFlowWriteForm` | PI-39 | 型。 |
 | `fileOperationKindIn` | entry | function | `src/use-case/advance-screen-session/session-readings.ts#fileOperationKindIn` | PI-39 | ファイル操作の状態の種類（表 T-290） ⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した） |
@@ -3594,4 +3616,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1552 name(s) leave through a public entry (999 of them published by table T-064), 1717 more are exported by a file and not by its entry.
+Totals: 1555 name(s) leave through a public entry (999 of them published by table T-064), 1736 more are exported by a file and not by its entry.
