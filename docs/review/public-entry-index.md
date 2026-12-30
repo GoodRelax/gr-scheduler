@@ -215,7 +215,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `Stroke` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#Stroke` | PI-1 | 型。 |
 | `SystemTimeZone` | entry | interface | `src/entity/document-model/schedule/time-zone.ts#SystemTimeZone` | PI-1 | 型。 |
 | `Task` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#Task` | PI-1 | 型。 |
-| `TASK_NOTES_MAX_LENGTH` | entry | const | `src/entity/document-model/schedule/schedule-entities.ts#TASK_NOTES_MAX_LENGTH` | PI-1 | 備考の字の数の上限。 |
 | `taskByUid` | entry | function | `src/entity/document-model/schedule/schedule.ts#taskByUid` | PI-1 | `uid` で引く。 |
 | `TaskDelay` | entry | interface | `src/entity/document-model/schedule/delay-diagnosis.ts#TaskDelay` | PI-1 | 型。 |
 | `TaskDiagnosisMark` | entry | interface | `src/entity/document-model/schedule/delay-diagnosis.ts#TaskDiagnosisMark` | PI-1 | 型。 |
@@ -416,7 +415,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | name | reach | kind | declared in | T-064 | what it is for / its declaration |
 | --- | --- | --- | --- | --- | --- |
 | `advancedStamp` | entry | function | `src/entity/document-model/document-stamp/document-stamp.ts#advancedStamp` | PI-3 | 版を進める |
-| `CHANGE_LOG_TEXT_LENGTHS` | entry | const | `src/entity/document-model/document-stamp/document-stamp.ts#CHANGE_LOG_TEXT_LENGTHS` | PI-3 | 変更履歴の 1 件の文字列の列ごとの字の数の下限と上限。 |
 | `ChangeLogEntry` | entry | interface | `src/entity/document-model/document-stamp/document-stamp.ts#ChangeLogEntry` | PI-3 | 型。 |
 | `DocumentStamp` | entry | interface | `src/entity/document-model/document-stamp/document-stamp.ts#DocumentStamp` | PI-3 | 型。 |
 | `Editor` | entry | type | `src/entity/document-model/document-stamp/document-stamp.ts#Editor` | PI-3 | 型。 |
@@ -2160,10 +2158,14 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 
 | name | reach | kind | declared in | T-064 | what it is for / its declaration |
 | --- | --- | --- | --- | --- | --- |
+| `codePointCountOf` | entry | function | `src/entity/document-model/document/document.ts#codePointCountOf` | PI-34 | 文の字の数（Unicode の符号位置の数、`IMPS-2221`） |
 | `Document` | entry | type | `src/entity/document-model/document/document.ts#Document` | PI-34 | 型。 |
 | `DocumentViolation` | entry | interface | `src/entity/document-model/document/document.ts#DocumentViolation` | -- | interface DocumentViolation |
 | `documentViolations` | entry | function | `src/entity/document-model/document/document.ts#documentViolations` | PI-34 | `DR-1` に反する箇所 |
+| `firstCharactersWithin` | entry | function | `src/entity/document-model/document/document.ts#firstCharactersWithin` | PI-34 | 文の頭から、上限以下で最も後ろの書記素の境までを返す（`IMPS-2221`） |
 | `ScheduleDocument` | entry | interface | `src/entity/document-model/document/document.ts#ScheduleDocument` | PI-34 | 型。 |
+| `TEXT_COLUMN_LENGTHS` | entry | const | `src/entity/document-model/document/document.ts#TEXT_COLUMN_LENGTHS` | PI-34 | 文字の列（表 T-768 の `IMPS-2220`）ごとの字の数の下限と上限。 |
+| `TextColumn` | entry | type | `src/entity/document-model/document/document.ts#TextColumn` | PI-34 | 型。 |
 
 ## ScreenRegions (PI-35, `src/entity/layout-engine/screen-regions/screen-regions.ts`)
 
@@ -3593,4 +3595,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1550 name(s) leave through a public entry (1001 of them published by table T-064), 1718 more are exported by a file and not by its entry.
+Totals: 1552 name(s) leave through a public entry (1003 of them published by table T-064), 1718 more are exported by a file and not by its entry.

@@ -2047,6 +2047,20 @@
    "arrow": "dependency",
    "label": "calls",
    "description": "WriteBackToWbsMaster calls what Document publishes"
+  },
+  {
+   "source": "ScreenRenderer",
+   "target": "Document",
+   "arrow": "dependency",
+   "label": "text column limits",
+   "description": "reads the limit of each text column a screen field writes (IMPS-2222)"
+  },
+  {
+   "source": "McpToolTranslator",
+   "target": "Document",
+   "arrow": "dependency",
+   "label": "text column limits",
+   "description": "reads the limit of the caller name and counts its characters (IMPS-2226)"
   }
  ],
  "layout": {
