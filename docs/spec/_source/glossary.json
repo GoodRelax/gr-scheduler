@@ -36202,6 +36202,9 @@
    "xGroup": "members",
    "xParent": "readDocumentDifferences",
    "xOwner": "readDocumentDifferences",
+   "checkedBasis": [
+    "JDG-4972"
+   ],
    "xSince": "2026-12-29T00:00:00Z",
    "xUses": [
     "spec"
@@ -36220,6 +36223,9 @@
    "xGroup": "members",
    "xParent": "readDocumentDifferences",
    "xOwner": "readDocumentDifferences",
+   "checkedBasis": [
+    "JDG-4972"
+   ],
    "xSince": "2026-12-29T00:00:00Z",
    "xUses": [
     "spec"
@@ -36238,6 +36244,9 @@
    "xGroup": "members",
    "xParent": "readDocumentDifferences",
    "xOwner": "readDocumentDifferences",
+   "checkedBasis": [
+    "JDG-4972"
+   ],
    "xSince": "2026-12-29T00:00:00Z",
    "xUses": [
     "spec"
@@ -36256,6 +36265,9 @@
    "xGroup": "members",
    "xParent": "readDocumentDifferences",
    "xOwner": "readDocumentDifferences",
+   "checkedBasis": [
+    "JDG-4972"
+   ],
    "xSince": "2026-12-29T00:00:00Z",
    "xUses": [
     "spec"
@@ -36274,6 +36286,9 @@
    "xGroup": "members",
    "xParent": "readDocumentDifferences",
    "xOwner": "readDocumentDifferences",
+   "checkedBasis": [
+    "JDG-4972"
+   ],
    "xSince": "2026-12-29T00:00:00Z",
    "xUses": [
     "spec"
@@ -36292,6 +36307,9 @@
    "xGroup": "members",
    "xParent": "readDocumentDifferences",
    "xOwner": "readDocumentDifferences",
+   "checkedBasis": [
+    "JDG-4972"
+   ],
    "xSince": "2026-12-29T00:00:00Z",
    "xUses": [
     "spec"
@@ -36310,6 +36328,9 @@
    "xGroup": "members",
    "xParent": "readDocumentDifferences",
    "xOwner": "readDocumentDifferences",
+   "checkedBasis": [
+    "JDG-4972"
+   ],
    "xSince": "2026-12-29T00:00:00Z",
    "xUses": [
     "spec"
@@ -36344,6 +36365,9 @@
    },
    "xGroup": "members",
    "xOwner": "GrsCli",
+   "checkedBasis": [
+    "JDG-4967"
+   ],
    "xSince": "2026-12-29T00:00:00Z",
    "xUses": [
     "spec"
@@ -36495,6 +36519,10 @@
    "xGroup": "members",
    "xParent": "readTasks",
    "xOwner": "readTasks",
+   "checkedBasis": [
+    "JDG-4970",
+    "JDG-4972"
+   ],
    "xSince": "2026-12-29T00:00:00Z",
    "xUses": [
     "agentApi",
@@ -36757,6 +36785,9 @@
     "ja": "別のソフトで作った日程（Excel・PowerPoint・PDF・画像）を AI に GRS JSON へ変えさせる指示を返す。IC-115 がコピーする英語のプロンプトに、道具から読む AI のための前書きと、GRS CLI か GRS Relay で GRS JSON を渡す手順を添えたもの。GRS Relay と GRS CLI は、ページもファイルも無しに答える。"
    },
    "xGroup": "members",
+   "checkedBasis": [
+    "JDG-4971"
+   ],
    "xSince": "2026-12-29T00:00:00Z",
    "xUses": [
     "agentApi",
@@ -37211,6 +37242,9 @@
    "xGroup": "members",
    "xParent": "validateDocument",
    "xOwner": "validateDocument",
+   "checkedBasis": [
+    "JDG-4972"
+   ],
    "xSince": "2026-12-29T00:00:00Z",
    "xUses": [
     "agentApi",
@@ -37231,6 +37265,9 @@
    "xGroup": "members",
    "xParent": "validateDocument",
    "xOwner": "validateDocument",
+   "checkedBasis": [
+    "JDG-4972"
+   ],
    "xSince": "2026-12-29T00:00:00Z",
    "xUses": [
     "agentApi",
@@ -37251,6 +37288,9 @@
    "xGroup": "members",
    "xParent": "validateDocument",
    "xOwner": "validateDocument",
+   "checkedBasis": [
+    "JDG-4972"
+   ],
    "xSince": "2026-12-29T00:00:00Z",
    "xUses": [
     "agentApi",
@@ -37271,6 +37311,9 @@
    "xGroup": "members",
    "xParent": "validateDocument",
    "xOwner": "validateDocument",
+   "checkedBasis": [
+    "JDG-4972"
+   ],
    "xSince": "2026-12-29T00:00:00Z",
    "xUses": [
     "agentApi",
@@ -37291,6 +37334,9 @@
    "xGroup": "members",
    "xParent": "validateDocument",
    "xOwner": "validateDocument",
+   "checkedBasis": [
+    "JDG-4972"
+   ],
    "xSince": "2026-12-29T00:00:00Z",
    "xUses": [
     "agentApi",
@@ -37672,6 +37718,10 @@
     "ja": "人がこのページで開いたファイルをもう一度読み、画面の文書をファイルの中身で置き換える。"
    },
    "xGroup": "members",
+   "checkedBasis": [
+    "JDG-4961",
+    "JDG-4962"
+   ],
    "xSince": "2026-12-29T00:00:00Z",
    "xUses": [
     "agentApi",
