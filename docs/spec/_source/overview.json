@@ -392,7 +392,7 @@
    "target": "documentModel",
    "arrow": "dependency",
    "label": "converts",
-   "description": "backed by 18 component edge(s): SvgRenderer -> DocumentSettings; AgentApiEndpoint -> Selection; AgentApiEndpoint -> Schedule; SvgRenderer -> Selection; SvgRenderer -> Schedule; InputCommandTranslator -> Selection; DocumentCodec -> Document; AgentApiEndpoint -> Document; InputCommandTranslator -> ScreenState; ScreenRenderer -> Schedule; ScreenRenderer -> DocumentSettings; ScreenRenderer -> Selection; DocumentCodec -> DocumentSettings; DocumentCodec -> Schedule; ImageExporter -> DocumentSettings; InputCommandTranslator -> Document; InputCommandTranslator -> DocumentSettings; InputCommandTranslator -> Schedule"
+   "description": "backed by 20 component edge(s): SvgRenderer -> DocumentSettings; AgentApiEndpoint -> Selection; AgentApiEndpoint -> Schedule; SvgRenderer -> Selection; SvgRenderer -> Schedule; InputCommandTranslator -> Selection; DocumentCodec -> Document; AgentApiEndpoint -> Document; InputCommandTranslator -> ScreenState; ScreenRenderer -> Schedule; ScreenRenderer -> DocumentSettings; ScreenRenderer -> Selection; DocumentCodec -> DocumentSettings; DocumentCodec -> Schedule; ImageExporter -> DocumentSettings; InputCommandTranslator -> Document; InputCommandTranslator -> DocumentSettings; InputCommandTranslator -> Schedule; ScreenRenderer -> Document; McpToolTranslator -> Document"
   },
   {
    "source": "adapter",

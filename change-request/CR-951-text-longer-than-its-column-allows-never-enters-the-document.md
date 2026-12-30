@@ -40,6 +40,9 @@
 | 変換の注「{所} had {N} characters, more than GRS JSON 2.0.0 allows, and was left out, because a cut URL points to another page; the full URL was: …」 | 外の文（変換のページの注。新しい） | 合 | 合 | 合 | 合 —— 上の注と同じ形で、切る代わりに除くことだけを言う。規則 07 を当て、代名詞を使っていない | AI（既存の注の形に倣う。URL を外す扱いは BGQA138 の問 2 の答え a で決まった） | 合 |
 | 画面で字を入れなかったときの告げる文「{欄の名}は {上限} 字までです」「GRS は、入りきらない {N} 字を入れませんでした」「切った URL は別のページを指すので、GRS は、貼り付けた URL を入れませんでした」と英語の対 | 外の文（画面） | 合 —— 欄の名と上限と入れなかった字の数を言う | 合 | 合 | 合 —— 項目名は表 T-016・表 T-224 の語をそのまま使う。規則 07 を当て、主語は `GRS`、代名詞を使っていない | オーナー（BGQA138 の問 1 の答え a） | 合 |
 | 壊れた所の問いの見出し「後ろを切る文」「外すハイパーリンク URL」、行「{物}の{項目名}: {今の字の数} 字（上限 {上限} 字）」、次にすることの文と英語の対 | 外の文（画面） | 合 —— 既存の見出し「捨てる列」と並ぶ | 合 | 合 | 合 —— 既存の `brokenSpotsNextStep` と同じ形で、切ることと外すことだけを言う | オーナー（BGQA138 の問 2 の答え a） | 合 |
+| `cutTexts`・`leftOutHyperlinkUrls` | 仕様の名（状態機械の運ぶもの、外に出ない） | 合 —— 続けたときに後ろを切る文と、外す URL | 合 | 合 —— 既存の `leftOutTaskNames`・`unreadColumns` と同じ複数形の名詞 | 合 —— `state-machines.json` に同じ名が無い（`grep` で 0 件） | AI（コードの席の案を採った） | 合 |
+| 理由の行 `RS-130`〜`RS-132` と差し込み `{field}`・`{limit}`・`{count}` | 外の文（画面の通知） | 合 | 合 | 合 | 合 —— 語は問 1 でオーナーが認めた文。`{count}` は既存の差し込みと同じ名 | オーナー（語）、AI（行と作法） | 合 |
+| `TEXT_COLUMN_LENGTHS`・`TextColumn`・`codePointCountOf`・`firstCharactersWithin` | 刊行する名（表 T-064、外に出ない） | 合 | 合 | 合 | 合 —— 表 T-064 に同じ名が無い | Implementer（5 節の名の案を採った） | 合 |
 
 内部の名（5 節で Implementer に渡す名の案）は、Implementer が付け、別の AI が確かめる（07 の「名前の候補と確かめ」）。本 CR は名を案として書くだけで、仕様に書かない。
 
@@ -72,7 +75,8 @@
 | `08-10-test.md` | `SCN-380`〜`SCN-392` を足した |
 | `tools/grs-json-converter/spec/grs-json-converter-spec-ja.md` | `JCR-35` を足し、`JCR-32` の「変えない」の例外と、段 `JCS-3` の行の範囲を `JCR-35` まで広げた |
 | `docs/development-records/changelog.md` | 1 行足した |
-| 生成物 | `tbl-row-id-prefixes.md`（`IMPS` の表に T-768、行 1997 → 2008）、`test-inventory.md`（`FR` 161 → 162） |
+| 生成物 | `tbl-row-id-prefixes.md`（`IMPS` の表に T-768、行 1997 → 2008）、`test-inventory.md`（`FR` 161 → 162）、`tbl-published-entries.md`、`overview.json` |
+| `spec-ch5-01.md`・`published-entries.json`・`components.json` | `UF-57` に `FR-396`、表 T-064 の `PI-34` と `PI-3`、辺 2 本（5 節の 12） |
 
 ### 1.1 数の見込み
 
@@ -190,7 +194,29 @@
 7. 開く路（`IMPS-2012` の ③・`IMPS-2014`・`IMPS-2015`）。`json-codec.ts` の読む路で、スケジュールデータの群の「is longer than」の不一致を壊れた所に数え、問いに並べ、続けたら 2 の関数で切る。
 8. 変換のページ（`JCR-35`）。`semver-1-to-2.mjs` が `alpha-to-beta.mjs` の `text()` と同じに切り、注を出す。上限は 2.0.0 のスキーマから読む。
 9. `MSPDI` の `passthrough` の要素（`IMPS-2228` の 3 文目）。作成者か AI エージェントが列に値を書いたとき、同じ名の要素を `passthrough` から捨てる（決定 13、`SCN-392`）。
-10. 画面の語。`IMPS-2222`〜`IMPS-2224` の告げる文 3 つと、`IMPS-2014` の見出し 2 つ・行の形・次にすることの文を、日本語と英語の対で `docs/spec/_source/display-words.json` に足し、`npm run gen` で作り直す（部品の名は Implementer が付け、別の AI が確かめる。名の案: `textLimitNotice`・`textNotEnteredNotice`・`hyperlinkUrlNotEnteredNotice`・`cutTextHeading`・`leftOutHyperlinkUrlsHeading`・`cutTextRow`・`brokenSpotsCutNextStep`）。本 CR は語を仕様の行に書いただけで、辞書には足していない（辞書に足すと生成物の `src/` の写しも変わり、Designer の持ち場を出る）。
+10. 画面の語（コードの席の問い 3 への答え、2026-12-30）。画面が文を告げる道は表 T-233 の理由だけなので、理由の行を 3 つ足す。行の ID は `RS-130`〜`RS-132` を使う（2026-12-30 に、develop と開いている PR の頭で最大が `RS-122` だった）。
+
+    | 行 | 場面 | 作法 | 表示の仕方 | 語（`text`、`nextStep` は空） |
+    | --- | --- | --- | --- | --- |
+    | `RS-130` | 1 字だけを入れる操作で字を入れなかった（`IMPS-2222`）。欄の編集 1 回に 1 度だけ | `NT-1` | 時間で消す | 「{field}は {limit} 字までです」／"{field} holds up to {limit} characters." |
+    | `RS-131` | 2 字以上が一度に入る操作で、入りきらない字を入れなかった（`IMPS-2223`） | `NT-5` | 時間で消す | 「{field}は {limit} 字までです。GRS は、入りきらない {count} 字を入れませんでした」／"{field} holds up to {limit} characters. GRS did not enter the {count} characters that did not fit." |
+    | `RS-132` | 上限を超える URL を入れなかった（`IMPS-2224`） | `NT-1` | 出す | 「{field}は {limit} 字までです。切った URL は別のページを指すので、GRS は、貼り付けた URL を入れませんでした」／"{field} holds up to {limit} characters. GRS did not enter the pasted URL, because a cut URL points to another page." |
+
+    - 差し込みは 3 つ: `{field}` は画面の項目名（表 T-016・表 T-224 の語）、`{limit}` は列の上限、`{count}` は入れなかった字の数。`{count}` は既存の理由と同じ名である。場面の欄に、`RS-102` と同じく差し込む値を書く。
+    - `nextStep` は空にする（`RS-68` が前例）。語はオーナーが BGQA138 の問 1 で認めた文そのままで、上限の数が直す手がかりを兼ねる。次の手段の文を足すと、オーナーの認めていない外の文が増える。
+    - 作法: 字を入れなかった 2 つ（`RS-130`・`RS-132`）は入力を受け付けない `NT-1`、入る分を入れた `RS-131` は注意付きで受け付けた `NT-5`。打つ手を止めないよう、`RS-130`・`RS-131` は時間で消す（`NT-2` が読み終える前に消さない）。`RS-132` は貼り付けた URL がどこにも入らないので、人が消すまで出す。
+    - `IMPS-2014` の見出し 2 つ・行の形・次にすることの文は、`DIFFERENCE_REVIEW_PARTS`（`tools/generate_display_words.py`）に部品を足し、辞書の `differenceReview` に置く（名の案: `cutTextsHeading`・`leftOutHyperlinkUrlsHeading`・`cutTextRow`・`brokenSpotsCutNextStep`）。
+    - 行を足すとき、Implementer は `IMPS-2222`〜`IMPS-2224` の「告げる文を「…」とする」の文を「告げる理由を表 T-233 の `RS-130`（語は `FR-038` の辞書）とする」の形に書き換える。行がまだ無いので、本 CR は行の ID を仕様の行に書いていない（書くと検査が無い行を指すと断る）。
+11. 状態機械（コードの席の問い 1 への答え）。`docs/spec/_source/state-machines.json` の出来事 `brokenSpotsAsked` と状態 `awaitingBrokenSpotsAnswer` の `carries` に、2 つを足す。
+    - `cutTexts`（rows: `FR-382`・`FR-396`。注: 「続けたときに後ろを切る文（表 T-660 の `IMPS-2012` の ③）。1 つにつき、物の種類・物の名前（名前の無い物は並びの順）・列の鍵・今の字の数・上限」）。
+    - `leftOutHyperlinkUrls`（rows: `FR-382`・`FR-396`。注: 「続けたときに外す、上限を超えたハイパーリンクの URL。形は `cutTexts` と同じ」）。
+    - 名は既存の `leftOutTaskNames`・`unreadColumns`（運ぶものの複数形の名詞）と、画面の見出し「後ろを切る文」「外すハイパーリンク URL」にそろえた。1 つの値の中の鍵の名（物の種類など）は Implementer が付け、別の AI が確かめる。
+    - `brokenSpotsAccepted` と `leavingOutBrokenSpots` には足さない。今の `leftOutTaskNames` と同じく、続けた後の読む路が文書から求め直す。
+    - 生成する型（`npm run machines`）が変わり、出来事を作るコードが同時に要るので、仕様の原稿と生成物とコードを Implementer の PR で 1 度に入れる。
+12. 上限の表のユニット（コードの席の問い 2 への答え）。`UF-57`（`Document`、`document.ts`）に置く。`spec-ch5-01.md` の `UF-57` の行に `FR-396`（`OW-1`）を書き、5.3 の結びの数（名指す 158 件、起点をまだ書いていない 14 件、ユニットを決めていない 6 件）を直した（`cr-435` は `Tests  11 passed (11)`）。表 T-064 の `PI-34`（`Document`）に `TEXT_COLUMN_LENGTHS`・`TextColumn`・`codePointCountOf`・`firstCharactersWithin` を足し、`PI-3`（`DocumentStamp`）から `CHANGE_LOG_TEXT_LENGTHS` を外した。`components.json` に `ScreenRenderer` → `Document`（`IMPS-2222`）と `McpToolTranslator` → `Document`（`IMPS-2226`）の辺を足した。
+    - ⚠️ 本 PR だけを取り込むと、検査 26b（刊行する名）と `EG-5`（辺）がコードの無い名と辺を赤にする。検査 97 と同じく、本 PR はコードの PR と一緒に取り込む。
+    - ⚠️ `TASK_NOTES_MAX_LENGTH`（`PI-1`）は PR 313 が足す名で、本 PR の木には無い。PR 313 と本 PR のうち後に入る側が `PI-1` から外す（8 節）。
+    - 部品図（`fig-components` と view の図）と `docs/review/components/components.md` は、クラウドに draw.io と表の道具が無いので作り直していない。統合役が手元で `npm run gen:components` を打つ。`overview.json` は作り直した。
 
 ---
 
@@ -241,7 +267,7 @@
 | --- | --- | --- |
 | PR 315（`CR-949`） | `spec-ch6-7.md`・`08-10-test.md`・`spec-ch5-01.md`・`changelog.md`・`test-inventory.md`・`tbl-row-id-prefixes.md` | ⚠️ `IMPS-1319` は同じ行である。PR 315 は `IMPS-1319` を書き直した。PR 315 が先に入ったら、本 PR は develop を取り込み、PR 315 の新しい `IMPS-1319` の最後の文（作成者が続行を選んだときの文、`IMPS-2015` を引く文）に「文字の列の上限を超えた文の後ろを切り、上限を超えたハイパーリンクの URL を除くこと」を足し直し、traces に `FR-396` を足す。`08-10-test.md` は UC-012 の末尾の同じ所に場面を足したので、両方の場面を残す。`spec-ch5-01.md` の 5.3 の数（要求の件数・起点を名指す件数・起点を書いていない件数と内訳）は、取り込んだ後に `cr-435` を走らせて数え直す（PR 315 は 184/167、本 PR は +1）。`changelog.md` は両方の行を版の順に残す。生成物 2 つは `npm run gen` で作り直す |
 | PR 310 | `spec-ch5-01.md`・`changelog.md`・`test-inventory.md`・`tbl-row-id-prefixes.md` | 数の行と生成物だけ。上と同じく数え直し、作り直す |
-| PR 313（`CR-950`） | `spec-ch5-01.md`・`changelog.md`・`test-inventory.md`・`tbl-row-id-prefixes.md` | 数の行と生成物だけ。内容は食い違わない（PR 313 の `IMPS-2195` は上限を超えたときの振る舞いを言わない）。5 節の 4 で、PR 313 の専用の検査を置き換える |
+| PR 313（`CR-950`） | `spec-ch5-01.md`・`changelog.md`・`test-inventory.md`・`tbl-row-id-prefixes.md` | 数の行と生成物だけ。内容は食い違わない（PR 313 の `IMPS-2195` は上限を超えたときの振る舞いを言わない）。5 節の 4 で、PR 313 の専用の検査を置き換える。PR 313 が表 T-064 の `PI-1` に足す `TASK_NOTES_MAX_LENGTH` は、上限の表に畳むので、後に入る側が外す |
 
 ---
 
