@@ -103,7 +103,10 @@ export async function widthsOf(page: Page, window: string): Promise<Readonly<Rec
 
 /** @purity non-pure */
 export async function openFilter(page: Page, window: string, column: string): Promise<void> {
-  await pressSelector(page, `${window} thead th[data-column="${column}"] [data-icon="IC-122"]`)
+  const entry = `${window} thead th[data-column="${column}"] [data-icon="IC-122"]`
+  // Why: SV-18 measures the default widths from the words, so a later column can start past the right edge of the window.
+  await page.evaluate((wanted: string) => document.querySelector(wanted)?.scrollIntoView({ block: 'nearest', inline: 'nearest' }), entry)
+  await pressSelector(page, entry)
 }
 
 /** @purity semi-pure-mutable */
@@ -157,6 +160,9 @@ export async function dragBorder(
   column: string,
   dx: number,
 ): Promise<{ readonly start: number; readonly held: number; readonly after: number; readonly others: readonly number[]; readonly othersAfter: readonly number[] }> {
+  // Why: a border on the right edge of the window is pressed as the window's edge (GR-25), so the column is centered first.
+  await page.evaluate((wanted: string) => document.querySelector(wanted)?.scrollIntoView({ block: 'nearest', inline: 'center' }), `${window} thead th[data-column="${column}"]`)
+  await settle(page)
   const before = await headingColumns(page, window)
   const cell = before.find((one) => one.column === column)
   if (cell === undefined) throw new Error(`${window} draws no ${column} heading`)

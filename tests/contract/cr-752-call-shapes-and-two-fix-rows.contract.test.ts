@@ -46,6 +46,8 @@ const SOURCE = JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_sou
 
 // Why: the two openings the brief names, written as escapes so this file stays ASCII: "yobikata:" (how to call) and "ran:" (fields).
 const HOW_TO_CALL = '\u547c\u3073\u65b9:'
+// Why: CR-949 wrote the call shape of workingTimeCounterOf as a sentence on its caller, not as a call-shape line.
+const THE_CALLER = '\u547c\u3073\u51fa\u3057\u5143\u306f'
 const FIELDS = '\u6b04:'
 
 interface Member {
@@ -82,7 +84,7 @@ function printedEntryOf(name: string): string {
 // Spec: PI-1
 describe('T-064 PI-1 -- the generated table holds the call-shape sentences of the four names', () => {
   const CASES: readonly (readonly [string, string, readonly string[]])[] = [
-    ['workingTimeCounterOf', HOW_TO_CALL, ['`WorkingCalendar`', '`workingCalendarOf`']],
+    ['workingTimeCounterOf', THE_CALLER, ['`WorkingCalendar`', '`workingCalendarOf`']],
     ['WorkingTimeCounter', HOW_TO_CALL, ['`plannedLengthMinutes`', '`actualLengthMinutes`', '`Task`']],
     ['finishSideDayFrom', HOW_TO_CALL, ['`dayOf`', '`finishSideDayOf`']],
     ['DelayFixCheck', FIELDS, ['`key`', '`checked`', '`choice`', '`date`', '`FixProposalRow`', '`choices`', 'yyyy-mm-dd']],

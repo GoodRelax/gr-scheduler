@@ -3983,6 +3983,15 @@
      }
     },
     {
+     "name": "actualToPlannedDurationPercentCounterOf",
+     "note": {
+      "ja": [
+       "GRS は、1 つの文書について予実期間比（%）を数える数え手を 1 つ作り、暦の索引を全タスクで共有する（`FR-012`）。",
+       "`AgentApiEndpoint` の検索と `ScreenRenderer` が読む（`IMPS-462`・`IMPS-486`）"
+      ]
+     }
+    },
+    {
      "name": "showModeWritesFor",
      "note": {
       "ja": [
@@ -4374,6 +4383,24 @@
      "after": {
       "ja": [
        "⭐ `ApplyDocumentChange` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "hasMspdiBaseline",
+     "note": {
+      "ja": [
+       "GRS は、MSPDI から読んだ文書が前回予定を持つかを答える（表 T-762 の `MR-16`）。",
+       "`SingleHtmlShell` が、前回予定の問い（`QN-22`）を出すかを決めるために読む（表 T-024a の `OP-4`）"
+      ]
+     }
+    },
+    {
+     "name": "withoutBaseline",
+     "note": {
+      "ja": [
+       "GRS は、読んだ文書から前回予定を外した文書を返す。",
+       "`SingleHtmlShell` が、`QN-22` に No と答えたときに読む（表 T-024a の `OP-4`）"
       ]
      }
     }
@@ -8517,6 +8544,16 @@
      }
     },
     {
+     "name": "FileFlowDocumentFormat",
+     "note": {
+      "ja": [
+       "型。",
+       "読んだ内容の扱い方を選ぶ面（`U-56`）が扱う形式の行 ID（表 T-024 の `IO-1`・`IO-2`・`IO-7`）。",
+       "`SingleHtmlShell` が読む"
+      ]
+     }
+    },
+    {
      "name": "CreatedSubject",
      "note": {
       "ja": [
@@ -10074,10 +10111,11 @@
    "component": "WriteBackToWbsMaster",
    "members": [
     {
-     "name": "writeBackToWbsMaster",
-     "note": {
+     "text": {
       "ja": [
-       "GRS は `UC-023` でタスクの状態から MSPDI に書く日付を決め、持ち回りの対象を選ぶ（`FR-057`、表 T-764）。"
+       "**他のコンポーネントから呼ばれるメンバを持たない**。",
+       "MSPDI へ書く値は、`DocumentCodec` が表 T-764 に従って決める（表 T-075 の `UF-273`・`UF-320`）。",
+       "CR-949 が、実績工数を省いた文書を見分ける規則を退けたので、公開する名が無くなった"
       ]
      }
     }

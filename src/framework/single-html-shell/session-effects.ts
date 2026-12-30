@@ -227,7 +227,6 @@ export function effectRunnersOf(hands: ScreenEffectHands): EffectRunners<Session
     answerBaselineQuestion: (effect) => hands.answerBaselineQuestion(effect.isProceeding),
     carryOutOwedAction: (effect, frame) => hands.carryOutOwedAction(effect.owedAction, frame),
     issueDelayFixBundle: (effect, frame) => hands.issueDelayFixBundle(effect.fixBundle, frame),
-
     bringCreatedTaskGroupIntoSight: (effect) => hands.bringCreatedTaskGroupIntoSight(effect.taskGroupId),
 
     beginInteractionRecord: () => hands.beginInteractionRecord(),

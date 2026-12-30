@@ -6,7 +6,6 @@
 import {
   CONFIRMATION_MANNER,
   type ConfirmationQuestion,
-  type FileFlowQuestion,
   type NotificationReason,
   type SessionEvent,
 } from '../../use-case/advance-screen-session/advance-screen-session'
@@ -91,8 +90,7 @@ export function overwriteQuestionAskersOf(hands: Pick<DocumentFileFlowHands, 'se
   function askToWriteOver(asked: ConfirmationQuestion): Promise<boolean> {
     return new Promise<boolean>(/** @purity non-pure */ (answer) => {
       settleOverwrite = answer
-      const question: FileFlowQuestion = { manner: CONFIRMATION_MANNER, question: asked, items: [] }
-      hands.sendFromFlow({ type: 'overwriteQuestionRaised', question })
+      hands.sendFromFlow({ type: 'overwriteQuestionRaised', question: { manner: CONFIRMATION_MANNER, question: asked, items: [] } })
     })
   }
 
@@ -129,8 +127,7 @@ export function baselineQuestionAskerOf(hands: Pick<DocumentFileFlowHands, 'send
   function askWhetherToTakeMspdiBaseline(asked: 'QN-22' | 'QN-23'): Promise<boolean> {
     return new Promise<boolean>(/** @purity non-pure */ (answer) => {
       settleBaseline = answer
-      const question: FileFlowQuestion = { manner: CONFIRMATION_MANNER, question: asked, items: [] }
-      hands.sendFromFlow({ type: 'baselineQuestionRaised', question })
+      hands.sendFromFlow({ type: 'baselineQuestionRaised', question: { manner: CONFIRMATION_MANNER, question: asked, items: [] } })
     })
   }
 

@@ -33,10 +33,12 @@ import { taskUidsWithAnUnusableDate } from '../../use-case/import-from-wbs-maste
 import {
   annotationIdsDroppedByMerge,
   calendarContentKey,
+  hasMspdiBaseline,
   importDocument,
   type ImportReport,
   type ImportRequest,
   type OpenChoice,
+  withoutBaseline,
 } from '../../use-case/import-document/import-document'
 import { missingTaskNamesOf } from '../../use-case/merge-schedules/merge-schedules'
 import { hasNoWorkingWeekday, validateImportedDocument } from '../../use-case/validate-imported-document/validate-imported-document'
@@ -86,8 +88,13 @@ import {
   refusalOfDecoding,
   reopenRefused,
   tellUnlisted,
+  askingOpeningFlow,
+  baselineChoiceRefusalOf,
+  incomingWithBaselineChoice,
+  OPEN_AS_QUESTION,
   type DocumentFileFlow,
   type DocumentFileFlowHands,
+  type ImportedFormat,
   type IncomingFile,
   type ReopenRefusal,
 } from './document-file-flow'
@@ -250,8 +257,6 @@ const SETTINGS_CLAMPED_REASON: NotificationReason = 'RS-51'
 
 const DUPLICATE_LEAVES_REASON: NotificationReason = 'RS-60'
 
-type ImportedFormat = Exclude<ExchangeFormat, 'singleHtml'>
-
 // Spec: IO-7
 // Why: the document a single .html carries is a GRS JSON, and is taken in as a GRS JSON file is.
 /** @purity pure */
@@ -280,44 +285,6 @@ type OpeningFlow = Pick<DocumentFileFlow, 'askHowToOpen' | 'askWhichFileToTakeFr
 
 const DOCUMENT_FORMAT_OF: { readonly [F in ImportedFormat]: FileFlowDocumentFormat } = { grsJson: 'IO-2', mspdi: 'IO-1' }
 
-const NO_MSPDI_BASELINE_REASON: NotificationReason = 'RS-122'
-
-// Spec: MR-16, OP-4, OP-9
-/** @purity pure */
-function hasMspdiBaseline(format: ImportedFormat, incoming: Document): boolean {
-  return format === 'mspdi' && (incoming.scheduleData.baselineTasks?.length ?? 0) > 0
-}
-
-// Spec: OP-4, QN-22
-/** @purity pure */
-function withoutBaseline(incoming: Document): Document {
-  const { baselineTasks: _left, ...scheduleData } = incoming.scheduleData
-  return { ...incoming, scheduleData }
-}
-
-// Spec: OP-4, OP-9, QN-22, QN-23, RS-122
-// Why: a replace or a merge asks QN-22 and goes on either way; an overlay stops on no Baseline 0 (RS-122) or on a No to QN-23.
-/** @purity non-pure */
-async function incomingWithBaselineChoice(
-  hands: Pick<DocumentFileFlowHands, 'raiseNotification' | 'readHeld'>,
-  flow: Pick<OpeningFlow, 'askWhetherToTakeMspdiBaseline'>,
-  applying: { readonly format: ImportedFormat; readonly choice: OpenChoice; readonly incoming: Document },
-): Promise<Document | null> {
-  const { format, choice, incoming } = applying
-  if (format !== 'mspdi') return incoming
-  const hasBaseline = hasMspdiBaseline(format, incoming)
-  if (choice !== 'baseline') {
-    if (!hasBaseline) return incoming
-    return (await flow.askWhetherToTakeMspdiBaseline('QN-22')) ? incoming : withoutBaseline(incoming)
-  }
-  if (!hasBaseline) {
-    hands.raiseNotification(NO_MSPDI_BASELINE_REASON, null)
-    return null
-  }
-  const isBaselineHeld = (hands.readHeld().document.scheduleData.baselineTasks?.length ?? 0) > 0
-  if (!isBaselineHeld) return incoming
-  return (await flow.askWhetherToTakeMspdiBaseline('QN-23')) ? incoming : null
-}
 
 interface ReadInFile {
   readonly format: ImportedFormat
@@ -470,9 +437,8 @@ export async function openDocumentIntoHold(
       return false
     }
     if (opening.ignoredFileCount > 0) return refusedWith(hands, SEVERAL_FILES_DROPPED_REASON)
-    const file = opening.file
 
-    const reading = fileReadingOf(file, current)
+    const reading = fileReadingOf(opening.file, current)
     if (!reading.ok) {
       hands.raiseNotification(NOTIFICATION_REASON_OF_FORMAT_MISMATCH[reading.mismatch], null)
       return false
@@ -507,19 +473,21 @@ export async function openDocumentIntoHold(
 
   const choice = await flow.askHowToOpen(current, incomingFileOf(readIn, incoming), DOCUMENT_FORMAT_OF[readIn.format])
   if (choice === null) return false
-  const isDiscardConfirmed = choice === 'replace'
-  if (choice !== 'merge') {
+  // Why: a replace or an overlay asks about Baseline 0 at once; a merge asks after its mapping question (QN-22).
+  /** @purity non-pure */
+  const isBaselineChosen = async (): Promise<boolean> => {
     const chosen = await incomingWithBaselineChoice(hands, flow, { format: readIn.format, choice, incoming })
-    if (chosen === null) return false
-    incoming = chosen
+    if (chosen !== null) incoming = chosen
+    return chosen !== null
   }
+  if (choice !== 'merge' && !(await isBaselineChosen())) return false
 
   const importing = {
     incoming,
     format: readIn.format,
     isValidationPassed: true,
     isAnotherOpenInProgress: false,
-    isUnsavedEditsDiscardConfirmed: isDiscardConfirmed,
+    isUnsavedEditsDiscardConfirmed: choice === 'replace',
     merge: null,
     defaultSettings: DEFAULT_DOCUMENT_SETTINGS,
     importSessionId: crypto.randomUUID(),
@@ -533,25 +501,24 @@ export async function openDocumentIntoHold(
     if (replaced) tellOpenedCalendar(hands, converted)
     return replaced
   }
-  // Spec: MG-4, MG-12
-  let mergeAnswers: MergeChoices | null = null
-  const asked =
-    choice === 'merge' ? importDocument({ ...importing, choice, current: hands.readHeld().document }) : null
-  if (asked !== null && !asked.ok && asked.refusal.reason === 'mappingNotChosen') {
-    const mapping = await flow.askWhichFileToTakeFrom(asked.refusal.candidates.map(mergeCandidateLineOf))
-    if (mapping === null) return false
-    if (mapping.kind === 'cancelImport') return false
-    mergeAnswers = { mapping }
-  }
-  if (choice === 'merge') {
-    const chosen = await incomingWithBaselineChoice(hands, flow, { format: readIn.format, choice, incoming })
-    if (chosen === null) return false
-    incoming = chosen
-  }
+  const mergeAnswers = choice === 'merge' ? await askedMergeAnswers(flow, { ...importing, choice, current: hands.readHeld().document }) : null
+  if (mergeAnswers === false) return false
+  if (choice === 'merge' && !(await isBaselineChosen())) return false
 
-  // Trap: read again here, not current, which predates the waits.
-  const request = { ...importing, choice, merge: mergeAnswers, current: hands.readHeld().document }
+  // Trap: read again here, not current, which predates the waits; incoming may have lost its baseline to QN-22.
+  const request = { ...importing, incoming, choice, merge: mergeAnswers, current: hands.readHeld().document }
   return applyMergedDocument(outer, reading, { request, byteLength: readIn.byteLength, droppedNames, newer })
+}
+
+// Spec: MG-4, MG-12
+// Why: false is a canceled mapping question; null is a merge that needed no mapping.
+/** @purity non-pure */
+async function askedMergeAnswers(flow: Pick<OpeningFlow, 'askWhichFileToTakeFrom'>, request: ImportRequest): Promise<MergeChoices | null | false> {
+  const asked = importDocument(request)
+  if (asked.ok || asked.refusal.reason !== 'mappingNotChosen') return null
+  const mapping = await flow.askWhichFileToTakeFrom(asked.refusal.candidates.map(mergeCandidateLineOf))
+  if (mapping === null || mapping.kind === 'cancelImport') return false
+  return { mapping }
 }
 
 // Spec: FR-015, FR-022, IMPS-764, FR-341
@@ -668,34 +635,10 @@ function tellDecodedIntake(hands: Pick<DocumentFileFlowHands, 'raiseNotification
 }
 type HandedFirstReading = Pick<HandedImport, 'isNewerFormat'>
 
-// Spec: AV-15
-// Why: the answer names the question by its unchanging English name, never a row id (BGQA122 Q11).
-const OPEN_AS_QUESTION = 'openAsQuestion'
-
 // Why: a break before the replace is no cancel; the AI hears which one it was (BGQA122 Q8).
 // Spec: AV-4, OP-20
 type HandedTakeIn = boolean | { readonly applied: false; readonly broke: true }
 const IMPORT_BROKE: HandedTakeIn = Object.freeze({ applied: false, broke: true } as const)
-
-// Spec: AG-12, AV-15, OP-3, U-61, IMPS-905
-/** @purity non-pure */
-function askingOpeningFlow<F extends OpeningFlow>(flow: F, onAsked: (asked: typeof OPEN_AS_QUESTION) => void): F {
-  return {
-    ...flow,
-    /** @purity non-pure */
-    askHowToOpen: (discarded, incomingFile, documentFormat) => {
-      const answer = flow.askHowToOpen(discarded, incomingFile, documentFormat)
-      onAsked(OPEN_AS_QUESTION)
-      return answer
-    },
-    /** @purity non-pure */
-    askWhichFileToTakeFrom: (mergeCandidates) => {
-      const answer = flow.askWhichFileToTakeFrom(mergeCandidates)
-      onAsked(OPEN_AS_QUESTION)
-      return answer
-    },
-  }
-}
 
 // Spec: AM-8, FR-022, FR-073, IMPS-904, IMPS-905, OP-20, IMPS-1057
 // Trap: the handed document was read once already; a caller holding that reading passes it.
@@ -1019,17 +962,6 @@ async function reopenedFromFile(road: ReopenRoad, store: FileStore, permission: 
   if (hands.readSession().fileFlow.currentFileOperationState.kind !== 'importingDocument') return reopenRefused('importNotApplied', FILE_OPERATION_RUNNING_MESSAGE)
   const isBaselineLeftOut = hasMspdiBaseline(read.readIn.format, read.incoming) && permission.appliesMspdiBaseline === false
   return replacedByReading(road, store, isBaselineLeftOut ? { ...read, incoming: withoutBaseline(read.incoming) } : read)
-}
-
-const MSPDI_BASELINE_CHOICE_MESSAGE =
-  'GRS did not reopen the file: the MSPDI file holds a Baseline; ask the person whether GRS also applies the Baseline, then call again with appliesMspdiBaseline'
-
-// Spec: OP-4, AM-38
-// Why: the Agent API road asks no QN-22 on the screen; a Baseline 0 with the argument left out refuses the reopen (BGQA137 Q8 b).
-/** @purity pure */
-function baselineChoiceRefusalOf(read: ReadForReopen, permission: ReopenPermission): ReopenRefusal | null {
-  if (!hasMspdiBaseline(read.readIn.format, read.incoming) || permission.appliesMspdiBaseline !== null) return null
-  return { ...reopenRefused('importNotApplied', MSPDI_BASELINE_CHOICE_MESSAGE), cause: 'mspdiBaselineChoiceNeeded' }
 }
 
 // Spec: AM-38, OP-22, OP-23, OP-13, OP-8, AG-9, T-290

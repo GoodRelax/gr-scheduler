@@ -64,7 +64,7 @@ function documentWith(rows: number, parentTaskOf: Record<number, number>, dates:
     task['finish'] = `${given.finish}T17:00:00`
     if (given.actualStart !== undefined) {
       task['actualStart'] = `${given.actualStart}T08:00:00`
-      task['percentComplete'] = 30
+      task['actualStop'] = `${given.actualStart}T17:00:00`
     }
     const predecessorLinks = links[uid] ?? []
     if (predecessorLinks.length > 0) task['predecessorLinks'] = predecessorLinks

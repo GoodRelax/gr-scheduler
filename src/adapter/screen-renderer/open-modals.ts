@@ -87,7 +87,7 @@ const MSPDI_IMPORT_LIMITATIONS = 'MSPDI Import Limitations Dialog'
 
 const MSPDI_EXPORT_LIMITATIONS = 'MSPDI Export Limitations Dialog'
 
-const LIMITATIONS_HEADING_PART = 'heading'
+const LIMITATIONS_HEADINGS = new Map(displayWords.surfaces.map((entry) => [entry.name, entry.heading]))
 
 const LIMITATIONS_WORDS_OF_SURFACE: ReadonlyMap<string, readonly { readonly part: string; readonly text: Readonly<Record<DisplayLanguage, string>> }[]> = new Map([
   [MSPDI_IMPORT_LIMITATIONS, displayWords.mspdiImportLimitations],
@@ -496,9 +496,9 @@ function limitationsModalOf(surface: LimitationsModal['surface'], commands: read
   const words = LIMITATIONS_WORDS_OF_SURFACE.get(surface) ?? []
   return {
     surface,
-    heading: words.find((entry) => entry.part === LIMITATIONS_HEADING_PART)?.text[language] ?? NO_WORDS,
+    heading: LIMITATIONS_HEADINGS.get(surface)?.[language] ?? NO_WORDS,
     commands,
-    limitations: words.filter((entry) => entry.part !== LIMITATIONS_HEADING_PART).map((entry) => entry.text[language]),
+    limitations: words.map((entry) => entry.text[language]),
     answers: [
       { answer: 'proceed', text: NT_8_OK_WORDS?.[language] ?? NO_WORDS, isKeyAnswered: false },
       { answer: 'cancel', text: CANCEL_WORDS?.[language] ?? NO_WORDS, isKeyAnswered: false },

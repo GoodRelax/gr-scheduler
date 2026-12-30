@@ -5598,13 +5598,6 @@
  ],
  "mspdiImportLimitations": [
   {
-   "part": "heading",
-   "text": {
-    "ja": "MSPDI をインポートするとき（β 版）",
-    "en": "Import from MSPDI (Beta)"
-   }
-  },
-  {
    "part": "baseline",
    "text": {
     "ja": "前回予定は、Baseline 番号 0 だけをインポートします。",
@@ -5641,13 +5634,6 @@
   }
  ],
  "mspdiExportLimitations": [
-  {
-   "part": "heading",
-   "text": {
-    "ja": "MSPDI にエクスポートするとき（β 版）",
-    "en": "Export to MSPDI (Beta)"
-   }
-  },
   {
    "part": "actualStart",
    "text": {

@@ -1074,7 +1074,7 @@ function fixableDocumentText(): string {
     task['finish'] = `${given[1]}T17:00:00`
     if (given[2] !== undefined) {
       task['actualStart'] = `${given[2]}T08:00:00`
-      task['percentComplete'] = 30
+      task['actualStop'] = `${given[2]}T17:00:00`
     }
     if (task['uid'] === 2) task['predecessorLinks'] = [{ predecessorUid: 1, type: 1 }]
   }

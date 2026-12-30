@@ -558,9 +558,9 @@ DIFFERENCE_REVIEW_PARTS = ('separateNote', 'originMatchNote', 'brokenSpotsText',
 # as rows, so they are HELD HERE, the same move as DIFFERENCE_REVIEW_PARTS.
 # KEYS, not words. Two sections: the import and the export screens list
 # different lines.
-MSPDI_IMPORT_LIMITATIONS_PARTS = ('heading', 'baseline', 'actualStart', 'completion',
+MSPDI_IMPORT_LIMITATIONS_PARTS = ('baseline', 'actualStart', 'completion',
                                   'workAndCost', 'invalidTasks')
-MSPDI_EXPORT_LIMITATIONS_PARTS = ('heading', 'actualStart', 'actualFinish', 'overrun',
+MSPDI_EXPORT_LIMITATIONS_PARTS = ('actualStart', 'actualFinish', 'overrun',
                                   'workAndCost', 'assignees', 'suspension', 'parentTasks',
                                   'actualStop', 'workingHours')
 # CR-677: the one line the Save As Dialog (U-54, FR-096) shows under its

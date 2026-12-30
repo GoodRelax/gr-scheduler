@@ -1,6 +1,6 @@
 // File: uc-003-edit-task-attributes.test: Use-case test for UC-003 (edit the attributes of a task), table T-334 row VT-1.
 import { expect, test, type Page } from '@playwright/test'
-import { DROP_STEPS, VIEWPORT, drag, enableAgentApi, figureBox, launch, press, readDocument, settle, type GrsDocument } from './uc-harness'
+import { DROP_STEPS, VIEWPORT, countedPercentOf, drag, enableAgentApi, figureBox, launch, press, readDocument, settle, type GrsDocument } from './uc-harness'
 
 test.use({ viewport: VIEWPORT, locale: 'en-US' })
 
@@ -77,7 +77,7 @@ test('SCN-9 SCN-10 SCN-13 SCN-82 UC-003 edit the attributes of a task (FR-072, T
     if (doc.documentSettings.scheduleCanvasElements.isActualToPlannedDurationLabelVisible) await press(page, 'IC-80')
     await expect(tag).toHaveText(resource.name)
     await press(page, 'IC-80')
-    await expect(tag).toHaveText(resource.name + ' : ' + String(taskOf(doc).percentComplete) + '%')
+    await expect(tag).toHaveText(resource.name + ' : ' + String(await countedPercentOf(page, TASK)) + '%')
     await press(page, 'IC-79')
     await press(page, 'IC-80')
     await expect(tag).toHaveCount(0)

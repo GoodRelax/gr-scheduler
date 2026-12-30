@@ -6,7 +6,7 @@ import { emptySelection, selectionWith } from '../../src/entity/document-model/s
 import { grabSizesOf, itemAtPointer } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
 import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { layoutFromSchedule } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
-import { actualToPlannedDurationPercentReaderOf } from '../../src/use-case/edit-document/actual-to-planned-duration-percent'
+import { actualToPlannedDurationPercentCounterOf } from '../../src/use-case/edit-document/actual-to-planned-duration-percent'
 import { regionsFromScreen } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { specTable, type SpecRow } from '../contract/spec-table'
 
@@ -267,7 +267,7 @@ const built = (shapeKind: ShapeKind, groups: readonly string[], part: Loose, sta
     groups,
   )
   // Why: the screen hands the layout the UF-75 reader, so the Actual to Planned Duration Label shows its percent.
-  const layout = layoutFromSchedule(schedule, settings, regions, undefined, undefined, null, actualToPlannedDurationPercentReaderOf(schedule))
+  const layout = layoutFromSchedule(schedule, settings, regions, undefined, undefined, null, actualToPlannedDurationPercentCounterOf(schedule))
   const selection = selectionWith(emptySelection(), { kind: 'task', uid: STARTED_UID } as never)
   const geometry = geometryFromLayout(schedule, settings, layout, regions, selection, null)
   return {

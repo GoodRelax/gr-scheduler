@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import { bare, specTable, type SpecRow, type SpecTable } from '../contract/spec-table'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
 import { expectDeclarationsUsable, rowOf, swsRegistry } from './sws-case'
+import { acceptExportLimitations } from '../use-case/uc-harness'
 
 const registry = swsRegistry()
 const { swsCase } = registry
@@ -69,6 +70,9 @@ const OUT_OF_REACH: Readonly<Record<string, string>> = {
     'the step needs the exchange partner schema to know which value carries which type, and ' +
     'the local copy Chapter 6.2 points at is untracked and absent from this tree',
   'NR-5': 'the same, for the one type the step singles out',
+  'NR-8':
+    'the round trip of FR-021 is pressed by tests/use-case/uc-010, which leaves the rebuilt and omitted items of ' +
+    'tables T-762 and T-764 out of the exact match; the cases here normalize values and make no round trip',
 }
 
 // Why: named by row ID; the format name is not shown in the running
@@ -242,6 +246,7 @@ async function writeOutOnce(page: Page): Promise<WrittenFile> {
       'which FR-096 (MUST) has the author choose there',
   ).toHaveCount(1)
   await choice.click()
+  await acceptExportLimitations(page)
 
   await expect
     .poll(

@@ -3,14 +3,14 @@
 // @component ScheduleLayout, layer layoutEngine (table T-062)
 // @purity    pure
 
-import { progressStatus, type ActualToPlannedDurationPercentOf, type Task } from '../../document-model/schedule/schedule'
+import { progressStatus, type Task } from '../../document-model/schedule/schedule'
 
 const PERCENT_MARK = '%'
 
 // Spec: FR-090, FR-012, IMPS-921, IMPS-923
 // Why: the value comes from UF-75 through percentOf; a layout made without the reader draws no percent.
 /** @purity pure */
-export function percentLabelOf(task: Task, percentOf: ActualToPlannedDurationPercentOf | null): string {
+export function percentLabelOf(task: Task, percentOf: ((task: Task) => number) | null): string {
   if (percentOf === null || progressStatus(task) === 'notStarted') return ''
   return `${percentOf(task)}${PERCENT_MARK}`
 }

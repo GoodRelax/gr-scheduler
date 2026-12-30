@@ -5,7 +5,7 @@ import { readRepoFile } from '../spec-files'
 import { readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { bare, specTable, unbroken } from '../contract/spec-table'
-import { VIEWPORT, enableAgentApi, idOfTaskGroupNamed, launch, nextPaint, press, readDocument, savedFiles, settle, type GrsDocument } from '../use-case/uc-harness'
+import { VIEWPORT, enableAgentApi, idOfTaskGroupNamed, launch, nextPaint, passImportLimitations, press, readDocument, savedFiles, settle, type GrsDocument } from '../use-case/uc-harness'
 import { rowOf } from './sws-case'
 import { rowIdOf, taskGroupsDocument } from './w3-t1-stage'
 
@@ -118,6 +118,7 @@ async function openFile(page: Page, name: string, text: string): Promise<void> {
   }, { name, text })
   const toldBefore = await notificationsOf(page)
   await press(page, 'IC-1')
+  if (name.endsWith('.xml')) await passImportLimitations(page)
   await expect
     .poll(async () => (await page.locator('[data-role="Open As Dialog"]').count()) > 0 || (await notificationsOf(page)) !== toldBefore, { timeout: 10_000 })
     .toBe(true)

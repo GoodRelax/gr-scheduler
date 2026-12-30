@@ -1251,8 +1251,7 @@ export function agentApiMembers(wiring: AgentApiWiring): AgentApi {
     requestOpenFile: (): ImportOutcome => askToOpenFileThrough(wiring),
 
     /** @purity non-pure */
-    reopenFile: (canDiscardUnsavedEdits: boolean, expectedStamp: DocumentStamp, appliesMspdiBaseline: boolean): Promise<ReopenOutcome> =>
-      reopenFileThrough(wiring, canDiscardUnsavedEdits, expectedStamp, appliesMspdiBaseline),
+    reopenFile: (canDiscardUnsavedEdits, expectedStamp, appliesMspdiBaseline) => reopenFileThrough(wiring, canDiscardUnsavedEdits, expectedStamp, appliesMspdiBaseline),
 
     /** @purity non-pure */
     applyFixProposals: (expectedStamp: DocumentStamp, fixProposalKeys: readonly string[]): WriteOutcome =>
