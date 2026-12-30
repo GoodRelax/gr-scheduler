@@ -4,7 +4,8 @@
 > —— 2026-12-30、Projects の Designer のスレッド。枝: `claude/project-thread-royhyx`。develop `4f9d26c0` から切った。  
 > 当てる裁定: `JDG-3287`（上限の数と、数え方は Unicode の文字の数、文字は打ったまま保存する）。  
 > 新しい ID: `CR-951`、`FR-396`、表 T-768、`IMPS-2220`〜`IMPS-2230`、`SCN-380`〜`SCN-392`、変換のページの `JCR-35`。`CR-951` と `DFC-4142` は統合役が渡した。`FR-396`・`T-768`・`IMPS-2220`〜`IMPS-2230`・`SCN-380`〜`SCN-392`・`JCR-35` は、2026-12-30 に、develop `4f9d26c0` と開いている PR の頭 29 本の `docs/spec`・`change-request`・`tests` で 0 件だった（そのときの最大は `FR-392`・表 T-764・`IMPS-2199`・`SCN-371`。他の PR と当たらないよう間を空けた）。  
-> 残る問い: 2（7 節。BGQA138 の下書きは `/mnt/project-files/text-length-limit/`）。
+> 残る問い: 0。BGQA138 の問 1〜3 は、2026-12-30 にオーナーが 3 つとも推す案 a で答えた（7 節）。  
+> 直し: 2026-12-30 の Reviewer の指摘（`/mnt/project-files/text-length-limit/review-findings.md`）を 10 節のとおり当てた。
 
 ---
 
@@ -36,8 +37,9 @@
 | 字の数 | 仕様の語 | 合 —— 符号位置の数（`IMPS-2221`） | 合 | 合 | 合 —— `IMPS-2125` が既に使う | 既存 | 合 |
 | `malformedRequest` と「{鍵} must hold {下限} to {上限} characters」 | 外の名（断りの区分と文） | 合 | 合 | 合 | 合 —— 新しく作らない。`IMPS-2125` と PR 313 が既に出す形をそのまま使う | 既存（`CR-945`） | 合 |
 | 変換の注「{所} had {N} characters, more than GRS JSON 2.0.0 allows, and was cut to the first {M}; the full text was: …」 | 外の文（変換のページの注） | 合 | 合 | 合 | 合 —— `alpha-to-beta.mjs` が既に出す注と同じ文を、段 `JCS-3` でも使う | 既存 | 合（新しい文ではないので裁定を求めない） |
-| 画面で字を入れなかったときの告げる文 | 外の文（画面） | — | — | — | — | ❓ オーナー（7 節の問 1） | 答え待ち |
-| 壊れた所の問いの ③ の見出しと行の形 | 外の文（画面） | — | — | — | — | ❓ オーナー（7 節の問 2） | 答え待ち |
+| 変換の注「{所} had {N} characters, more than GRS JSON 2.0.0 allows, and was left out, because a cut URL points to another page; the full URL was: …」 | 外の文（変換のページの注。新しい） | 合 | 合 | 合 | 合 —— 上の注と同じ形で、切る代わりに除くことだけを言う。規則 07 を当て、代名詞を使っていない | AI（既存の注の形に倣う。URL を外す扱いは BGQA138 の問 2 の答え a で決まった） | 合 |
+| 画面で字を入れなかったときの告げる文「{欄の名}は {上限} 字までです」「GRS は、入りきらない {N} 字を入れませんでした」「切った URL は別のページを指すので、GRS は、貼り付けた URL を入れませんでした」と英語の対 | 外の文（画面） | 合 —— 欄の名と上限と入れなかった字の数を言う | 合 | 合 | 合 —— 項目名は表 T-016・表 T-224 の語をそのまま使う。規則 07 を当て、主語は `GRS`、代名詞を使っていない | オーナー（BGQA138 の問 1 の答え a） | 合 |
+| 壊れた所の問いの見出し「後ろを切る文」「外すハイパーリンク URL」、行「{物}の{項目名}: {今の字の数} 字（上限 {上限} 字）」、次にすることの文と英語の対 | 外の文（画面） | 合 —— 既存の見出し「捨てる列」と並ぶ | 合 | 合 | 合 —— 既存の `brokenSpotsNextStep` と同じ形で、切ることと外すことだけを言う | オーナー（BGQA138 の問 2 の答え a） | 合 |
 
 内部の名（5 節で Implementer に渡す名の案）は、Implementer が付け、別の AI が確かめる（07 の「名前の候補と確かめ」）。本 CR は名を案として書くだけで、仕様に書かない。
 
@@ -51,6 +53,11 @@
 - 決定 6: ハイパーリンクの URL は、上限を超えれば切らずに書かない（`IMPS-2224`）。頭から切った URL は別の頁を指す。タイトルは、ほかの文字の欄と同じに入る分だけ入れる。
 - 決定 7: 呼び手の名が上限を超えれば、名を申告しなかった呼び手と同じに扱う（`IMPS-2226`）。`MCP` の取次の今のコードと同じ振る舞いである。ただし取次の今のコードは UTF-16 の単位で数えるので、Implementer が符号位置にそろえる（5 節）。
 - 決定 8: `MSPDI` の路は今のまま、上限を超える要素を列に読まずに `passthrough` に残す（`IMPS-2228`）。今のコードの振る舞いを仕様に書いた。MS Project の XSD が同じ上限を持つので（`JDG-3287` の上限は `MSPDI` から取った）、MS Project が書いたファイルでは起きない。告げる文は足さない。
+- 決定 10: 識別子の列（`Project.uid`・`ImportOrigin.sourceProjectUid`）は文字の列に入れない（`IMPS-2220`）。切った識別子は別の物を指し、`sourceProjectUid` を切ると再インポートの照合が黙って外れる。上限を超えた識別子を持つ文書は、開く路でも変換でも切らず、今のとおり文書ごと拒む。
+- 決定 11: 開く路と変換のページは、上限を超えたハイパーリンクの URL を切らずに鍵ごと除く（`IMPS-2015`・`JCR-35`）。画面の `IMPS-2224` と同じく、頭から切った URL は別の頁を指す。タイトル（`hyperlink`）は文なので後ろを切る。
+- 決定 12: 文を切るときは、上限以下で最も後ろの書記素の境で切る（`IMPS-2221`）。数え方は `JDG-3287` のまま符号位置である。切る所だけを戻すので、残る字の数は上限以下に収まる。
+- 決定 13: `MSPDI` から `passthrough` に残した要素は、作成者か AI エージェントが同じ列に値を書いたときに捨てる（`IMPS-2228`）。残すと書き出しが同じ要素を 2 つ書く。
+- 決定 14: GRS CLI が 1.x のファイルを変換するとき、`JCR-35` の注（全文を含む）を今の注と同じく標準エラーに出す。全文が最大 65,535 字でも、注は作成者が全文を取り戻す唯一の道である。
 - 決定 9: 文書刻印と変更履歴（スケジュールデータの群の外）の上限を超えた文は、壊れた所に数えず、今のとおり文書ごと拒む。`FR-382` の `STATEMENT` がスケジュールデータの群だけを言うので、広げない。本 CR の後は、上限を超える呼び手の名も変更履歴の文も文書に入らない。
 
 ---
@@ -86,13 +93,13 @@
 
 | 列 | 上限 | 画面の入口 | 命令 | 本 CR の前の検査 | 本 CR の後 |
 | --- | --: | --- | --- | --- | --- |
-| `Task.name` | 512 | `PR-1` | `createTask`・`editTask` | 無い | `IMPS-2222`・`IMPS-2225` |
+| `Task.name` | 512 | `PR-1` | `editTask`（`createTask` は名前を運ばない） | 無い | `IMPS-2222`・`IMPS-2225` |
 | `Task.notes` | 65,535 | `PR-2` | `editTask` | 無い | 同じ |
 | `Task.hyperlinkAddress`・`hyperlink` | 512 | `PR-51`・`PR-52`、リンクの貼り付け | `editTask` | 無い | 同じ ＋ `IMPS-2224` |
 | `TaskGroup.name` | 512 | `PR-18` | `createTaskGroup`・`editTaskGroup` | 無い | 同じ |
 | `TaskGroup.hyperlinkAddress`・`hyperlink` | 512 | `PR-55`・`PR-56` | `editTaskGroup` | 無い | 同じ |
 | `TaskGroup.allowedEditorGroupName` | 512 | `PR-33`（書く道が無い） | `editTaskGroup` が `notImplemented` で断る | — | 書く道ができたら `IMPS-2225` が当たる |
-| `CommentBox.text` | 65,535 | `PR-21` | `editCommentBox` ほか | 空だけ | `IMPS-2222`・`IMPS-2225` |
+| `CommentBox.text` | 65,535 | `PR-21` | `editCommentBox`（`createCommentBox` は本文を運ばない） | 空だけ | `IMPS-2222`・`IMPS-2225` |
 | `CommentBox.hyperlinkAddress`・`hyperlink` | 512 | `PR-53`・`PR-54` | `editCommentBox` | 無い | 同じ |
 | `Resource.name`（担当の名前） | 512 | 担当を足す欄（`PR-16`） | `createResource`・`editResource` | 無い | 同じ |
 | `Project.name` | 255 | `PF-1` | `editProject`（`CM-104`） | 無い | 同じ |
@@ -103,31 +110,37 @@
 | `BaselineTask.name` | 512 | 無い | 前回予定への写し | `Task.name` を写すだけ | `IMPS-2227` |
 | `ChangeLogEntry` の `affectedArea`・`changeDescription`・`reason`・`remarks` | 512・65,535 | 無い | `createChangeLogEntry` | 有る（`IMPS-2125`） | 変えない（`IMPS-2220` の表から読む） |
 | `Editor.name`・`ChangeLogEntry.changedBy.name` | 512 | 無い | 呼び手の名（`ED-2`） | 取次だけ（UTF-16） | `IMPS-2226` |
-| `ColumnFilter.hiddenValues` の要素 | 65,535 | 表の窓のフィルター（今ある値から選ぶ） | `editTableWindow` | 型だけ | 今ある値を選ぶので超えない（`documentSettings` の群は `IMPS-1315` で拒まない） |
+| `ColumnFilter.hiddenValues` の要素 | 65,535 | 表の窓のフィルター（今ある値から選ぶ） | `editTableWindow`（任意の文を運べる） | 型だけ | 画面は今ある値を選ぶので超えない。命令は `IMPS-2225` で断る（5 節の 3）。開くときに超えても `documentSettings` の群は捨てるだけ（`OP-6`） |
 | `scheduleData.lastMspdiImport.fileName` | 255 | 無い | 無い | 書く道が無い | — |
-| `Project.uid`・`ImportOrigin.sourceProjectUid` | 16 | 無い | 無い | `MSPDI` の路と、読む路の照合を通った文書だけ | — |
+| `Project.uid`・`ImportOrigin.sourceProjectUid` | 16 | 無い | 無い | `MSPDI` の路と、読む路の照合を通った文書だけ | 識別子の列なので文字の列に入れない（決定 10）。切らない |
 | `Task.grs.aiUsageNote`（PR 313） | 1,024 | `PR-58` | `editTask` | 専用の検査 | `IMPS-2220` の表から読む（5 節の 4） |
 
 ### 1.3 文字が入る道（問いの 2）
 
 | 道 | 本 CR の前 | 本 CR の後 |
 | --- | --- | --- |
-| 画面で打つ | 黙って受け、保存し、開けない（DFC-4142） | 上限で止め、告げる（`IMPS-2222`、❓ 問 1） |
-| 画面で貼り付ける | 同じ | 入る分だけ入れ、入れなかった字の数を告げる。クリップボードは変えない（`IMPS-2223`、❓ 問 1） |
+| 画面で打つ | 黙って受け、保存し、開けない（DFC-4142） | 上限で止め、欄の編集 1 回に 1 度だけ告げる（`IMPS-2222`、問 1 の a） |
+| 画面で貼り付ける・ドロップ・自動の入力と候補・欄の中の取り消しとやり直し・音声の入力 | 同じ | 入る分だけ入れ、入れなかった字の数を告げる。クリップボードは変えない（`IMPS-2222`・`IMPS-2223`、問 1 の a） |
+| 上限ちょうどの欄で選んだ字を打ち替える | — | 選んだ字を除いた後の字の数で判じるので、打ち替えられる（`IMPS-2222`） |
 | リンクの貼り付け（URL とタイトル） | 同じ | URL は切らずに書かない。タイトルは入る分だけ（`IMPS-2224`） |
 | AI の命令・`Agent API`・GRS Relay・GRS CLI・MCP | 黙って受ける（変更履歴の命令と AI Usage Note だけ断る） | 断る。切らない（`IMPS-2225`） |
 | 呼び手の名 | 取次は UTF-16 で 512 を超える名を捨てる。ページは見ない | 符号位置で見て、名を申告しなかった呼び手と同じに扱う（`IMPS-2226`） |
 | `MSPDI` のインポートと合流 | 列に読まず `passthrough` に残す | 変えない（`IMPS-2228` に書いた） |
 | タスクとタスクグループの複製・貼り付け、前回予定への写し、文書の合流 | 字を足さずに写す | 変えない（`IMPS-2227` に書いた）。入口が守れば超えない |
 | 画像からのインポート | AI が作った `GRS JSON` を読む路で開く | 変えない（読む路の照合と問 2 の道） |
-| 既に上限を超えて保存されたファイル（2.x） | 文書ごと拒む | 壊れた所の問いに並べ、続ければ後ろを切って開く（`IMPS-2012` の ③、❓ 問 2） |
-| 公開の β が保存したファイル（1.x） | β も 2.x も開けない | 変換のページが後ろを切り、注に全文を出す（`JCR-35`） |
+| `Agent API` の `importDocument` | 文書ごと拒む（`IMPS-2019`） | 変えない。呼び手は `documentFaults` を受けて直せる |
+| 文書の元に戻すとやり直す（画面・`undoEdit`・`redoEdit`） | 戻す先の値は入口を通った値 | 変えない（`IMPS-2227`）。呼び手の名は `IMPS-2226` が当たる |
+| GRS CLI（PR 313）で 1.x のファイルを編集する | 変換の関数で 2.0.0 にしてから編集する | `JCR-35` が当たり、切ったことと全文を標準エラーの注に出す。元のファイルは `<file>.bak.v1` に残る（決定 14） |
+| GRS CLI で 2.x の上限を超えたファイルを編集する | 読む路が断る | 変えない。CLI には壊れた所の問いが無いので、断る |
+| 既に上限を超えて保存されたファイル（2.x） | 文書ごと拒む | 壊れた所の問いに並べ、続ければ後ろを切り、URL は除いて開く。識別子が超えていれば今のとおり拒む（`IMPS-2012` の ③、問 2 の a） |
+| 公開の β が保存したファイル（1.x） | β も 2.x も開けない。今の変換のページも直せない（1.4） | 変換のページが後ろを切り、URL は除き、注に全文を出す（`JCR-35`）。公開中の β は直さず、2.0.0 と `JCR-35` のコードを入れた変換のページを一緒に公開して直す（問 3 の a） |
 
 ### 1.4 公開の β（問いの 3 の後半）
 
 - main の `docs/grs-beta.html`（2026-12-26 の GT-2 の組み立て）は、刊行するスキーマに同じ上限（512 が 22、65,535 が 6）を持ち、読むときに「is longer than the N characters allowed」で断る（`grep -o 'maxLength:[0-9]*' docs/grs-beta.html | sort | uniq -c` で数えた）。
 - 2026-12-30 に、クラウドの Chromium で β を開き、`PR-1` に 513 字を入れて Enter を押した。欄は 513 字を持ち続け、告げる文は出なかった。β の保存（`別名で保存` → `GRS JSON`）は、クラウドのブラウザーが「この環境ではファイルへの書き込みが行えません」と断ったので、保存と開き直しは試せなかった。
 - develop `4f9d26c0` では、`findings.md` の再現（`zz-probe-lengths.contract.test.ts`）を走らせ、`findings.md` と同じ 7 欄で「受ける → 読み直すと断る」を確かめた。
+- 2026-12-30 に、513 字のタスク名と 513 字の `hyperlinkAddress` を持つ 1.1.0 の文書を、今の `semver-1-to-2.mjs` で 2.0.0 に変換した。結果は 513 字のままで、注は無く、GRS の読む路の照合（`betaOpenRefusals`）は 2 つの列を「is longer than the 512 characters allowed」で断った。今の変換のページは作業を戻せない。
 - よって β にも同じ不具合がある。β の文書は `grsJsonVersion` 1.x で、2.x の `GRS` は変換のページへ案内する（`IMPS-2095`）。変換のページが切らないと、変換した文書も開けないので、`JCR-35` を足した。
 
 ---
@@ -159,17 +172,25 @@
 
 ---
 
+## 4. 編集の計画
+
+- 対象ごとに 1 度で書いた。`FR-396` と `FR-382` は輪を成す（2.1）ので、同じ編集で書いた。
+- 2026-12-30 の直しでは、`FR-396` の節を 1 度で書き直し、表 T-660 の 3 行と `IMPS-1319` と `JCR-35` をそれぞれ 1 度で書き直した。
+
+---
+
 ## 5. Implementer が直す所
 
 1. 上限の表を生成する。`tools/generate_entity_types.py` が `erd.json` の全部の文字の列の `maxLength`（と `minLength`）を 1 つの表に書く（名の案: `TEXT_COLUMN_LENGTHS`、鍵は `'Task.name'` の形）。`CHANGE_LOG_TEXT_LENGTHS` は、この表に畳む。
-2. 字を数える関数を 1 つにする（名の案: `codePointCountOf(text)`、`@purity pure`）。`[...text].length` の写し（`grs-json-schema.ts`・`edit-change-log.ts`・`mspdi-slope-frames.ts`・PR 313 の `edit-task.ts`）をこの関数に寄せる。頭から切る関数も 1 つ（名の案: `firstCodePoints(text, count)`）。
-3. 命令の計画で上限を見る（`IMPS-2225`）。`createTask`・`editTask`・`createTaskGroup`・`editTaskGroup`・コメントボックスの命令・`createResource`・`editResource`・`editProject`・`replaceCalendarRules`。断りの文は `IMPS-2125` と同じ形。
+2. 字を数える関数を 1 つにする（名の案: `codePointCountOf(text)`、`@purity pure`）。`[...text].length` の写し（`grs-json-schema.ts`・`edit-change-log.ts`・`mspdi-slope-frames.ts`・PR 313 の `edit-task.ts`）と、手書きの上限（`mspdi-imported-task-groups.ts` の `NAME_MAX_LENGTH = 512`、`mcp-protocol-answers.ts` の 512）をこの関数と 1 の表に寄せる。頭から切る関数も 1 つ（名の案: `firstCharactersWithin(text, limit)`。`IMPS-2221` の書記素の境で切る。`Intl.Segmenter` で書記素を数える）。
+3. 命令の計画で上限を見る（`IMPS-2225`）。文書の文字の列へ書く値を運ぶ命令 10 個: `editTask`・`createTaskGroup`・`editTaskGroup`・`editCommentBox`・`createResource`・`editResource`・`editProject`・`replaceCalendarRules`・`createChangeLogEntry`・`editTableWindow`。断りの文は `IMPS-2225` の形（{鍵} は鍵の道、{下限} は `minLength` か 0）。
 4. PR 313 の `AI_USAGE_NOTE_LENGTH` を 1 の表に置き換える。`grs.aiUsageNote` は `erd.json` で `maxLength` 1024 を持つので、1 の表に入る。`edit-task.ts` の専用の検査は 3 の共通の検査になる。`PR-58` の欄は、今の「断って欄を空に戻す」（`findings.md` の 1 の表）をやめ、`IMPS-2222`・`IMPS-2223` に従う。
 5. 画面の欄（`IMPS-2222`〜`IMPS-2224`）。`field-commit.ts` と `field-editing.ts` の文字の欄と複数行の欄、見出しの題名の欄、担当を足す欄、休日の設定の名前の升。HTML の `maxlength` は使わない（UTF-16 で数える）。`beforeinput` と `paste` で符号位置を数え、`compositionend` の後に切る。
 6. 呼び手の名（`IMPS-2226`）。`agent-api-relay-link.ts` の `callerName` と、`mcp-protocol-answers.ts` の取次の判定を、1 の表の `Editor.name` と 2 の関数にそろえる（取次は今 UTF-16 で数える）。
 7. 開く路（`IMPS-2012` の ③・`IMPS-2014`・`IMPS-2015`）。`json-codec.ts` の読む路で、スケジュールデータの群の「is longer than」の不一致を壊れた所に数え、問いに並べ、続けたら 2 の関数で切る。
 8. 変換のページ（`JCR-35`）。`semver-1-to-2.mjs` が `alpha-to-beta.mjs` の `text()` と同じに切り、注を出す。上限は 2.0.0 のスキーマから読む。
-9. ⚠️ 確かめること: `MSPDI` で列に読まず `passthrough` に残した `Name` があるタスクに、後で作成者が名前を書いたとき、書き出しが `Name` を 2 つ書かないか（調べた子が決められなかった。`findings.md` の外の調べ）。2 つ書くなら DFC 行を立てる。
+9. `MSPDI` の `passthrough` の要素（`IMPS-2228` の 3 文目）。作成者か AI エージェントが列に値を書いたとき、同じ名の要素を `passthrough` から捨てる（決定 13、`SCN-392`）。
+10. 画面の語。`IMPS-2222`〜`IMPS-2224` の告げる文 3 つと、`IMPS-2014` の見出し 2 つ・行の形・次にすることの文を、日本語と英語の対で `docs/spec/_source/display-words.json` に足し、`npm run gen` で作り直す（部品の名は Implementer が付け、別の AI が確かめる。名の案: `textLimitNotice`・`textNotEnteredNotice`・`hyperlinkUrlNotEnteredNotice`・`cutTextHeading`・`leftOutHyperlinkUrlsHeading`・`cutTextRow`・`brokenSpotsCutNextStep`）。本 CR は語を仕様の行に書いただけで、辞書には足していない（辞書に足すと生成物の `src/` の写しも変わり、Designer の持ち場を出る）。
 
 ---
 
@@ -177,40 +198,50 @@
 
 | 場面 | 何を確かめるか | 境界 |
 | --- | --- | --- |
-| `SCN-380` | 画面のタスク名 | 512 字ちょうどは入る、513 字目は入らない |
+| `SCN-380` | 画面のタスク名 | 512 字ちょうどは入る、513 字目は入らない、選んだ 3 字を 1 字に打ち替えると 510 字 |
 | `SCN-381` | 画面の備考に貼り付け | 65,535 字に収まる分だけ入る |
 | `SCN-382` | 数え方 | 補助面の字を 1 字、改行を 1 字 |
 | `SCN-383` | 変換中の字 | 確定した後に切る |
-| `SCN-384` | URL の貼り付け | 513 字の URL は書かない |
+| `SCN-384` | URL の貼り付け | 513 字の URL は入れない。タイトルも自動で入れない |
 | `SCN-385` | 画面で上限ちょうどまで書いて保存し、開き直す | 7 つの列 |
-| `SCN-386` | 命令で上限ちょうど | 512・65,535 |
-| `SCN-387` | 命令で 1 字超え | 513・65,536、バッチの全部を断る |
-| `SCN-388` | 呼び手の名 | 513 字 |
-| `SCN-389`・`SCN-390` | 上限を超えたファイルを開く（続ける・やめる） | 600 字・513 字 |
-| `SCN-391` | 1.x のファイルを変換のページで変換 | 513 字と 512 字 |
-| `SCN-392` | `MSPDI` の 513 字の `Name` | 往復で残る |
+| `SCN-386` | 命令で上限ちょうど | 512・65,535・担当 512・プロジェクト名 255 |
+| `SCN-387` | 命令で 1 字超え | 513・65,536・プロジェクト名 256（{下限} が 0）・担当 513、バッチの全部を断る |
+| `SCN-388` | 呼び手の名 | 513 字。`undoEdit` も同じ |
+| `SCN-389`・`SCN-390` | 上限を超えたファイルを開く（続ける・やめる） | 600 字・513 字、URL 600 字を除く |
+| `SCN-391` | 1.x のファイルを変換のページで変換 | 513 字と 512 字、URL 513 字を除く |
+| `SCN-392` | `MSPDI` の 513 字の `Name` | 往復で残る。後で名前を書くと `Name` は 1 つ |
 
 ⭐ 単体試験は、1 の表の全部の列について、命令で上限ちょうどを受けて保存し読み直せることと、1 字超えを断ることを、表を歩いて確かめる（列を足しても試験を書き足さずに済む）。
 
 ---
 
-## 7. オーナーに問うこと（❓ BGQA138 の答え待ち）
+## 7. オーナーの答え（BGQA138、2026-12-30）
 
-下書き: `/mnt/project-files/text-length-limit/goodrelax-qa-b138-text-length-limit.md`。
+オーナーは、3 つの問いに、3 つとも推す案 a で答えた（問 2 は「a 推奨通り。」、自由欄は空）。仕様の行は答えを前提に書いてあったので、答えを待っていた印を外し、決まった語を行に書いた。
 
-- 問 1: 画面の欄で上限に当たったときの振る舞いと、告げる文（推す案: 上限で止め、入れなかった字の数を告げる）。
-- 問 2: 既に上限を超えて保存されたファイルを開くときの振る舞いと、問いの面の ③ の見出しと行の形（推す案: 壊れた所の問いに並べ、続ければ後ろを切る）。
+| 問 | 答え | 決まったこと | 書いた所 |
+| --- | --- | --- | --- |
+| 問 1 画面の欄で上限に当たったとき | a | `GRS` は上限で入力を止める。貼り付けなど 2 字以上が入る操作は、頭から入る分だけ入れ、入れなかった字の数を告げる。打つ操作は欄の編集 1 回に 1 度だけ上限を告げる。上限を超える URL は入れない。クリップボードは変えない。告げる文は GQA の案のとおり | `IMPS-2222`〜`IMPS-2224`、`SCN-380`・`SCN-381`・`SCN-384` |
+| 問 2 上限を超える文を持つ 2.x のファイル | a | `GRS` は壊れた所の問いに並べ、作成者が続ければ後ろを切り、URL を外して開く。見出し・行の形・次にすることの文は GQA の案のとおり | `IMPS-2014`・`IMPS-2230`、`SCN-389` |
+| 問 3 公開中の β | a | 公開中の β は直さない。2.0.0 と一緒に、`JCR-35` のコードを入れた変換のページを公開し、β のファイルを戻す。main への PR は増えない | 1.3 の表。仕様の行は変わらない |
 
-答えに関わらない所（命令・数え方・`MSPDI`・写す道・変換のページ・上限の表）は、答えを待たずに Implementer が進められる。
+⭐ 台帳（`rulings.md`）に書いてほしい文（統合役へ。`JDG-` の番号は統合役が振る）:
+
+- BGQA138 の問 1 は a: 画面の文字の欄は上限で入力を止め、入りきらない字の数を告げ、上限を超える URL は入れない（`CR-951`、`IMPS-2222`〜`IMPS-2224`）。
+- BGQA138 の問 2 は a: 上限を超える文を持つ 2.x のファイルは、壊れた所の問いに並べ、続ければ後ろを切り、URL を外して開く（`CR-951`、`IMPS-2012` の ③・`IMPS-2014`・`IMPS-2015`）。
+- BGQA138 の問 3 は a: 公開中の β は直さず、2.0.0 の公開で、`JCR-35` のコードを入れた変換のページと一緒に直す（`CR-951`）。
 
 ---
 
 ## 8. 他の PR との重なり
 
-| PR | 重なるファイル | 重なり方 |
+試しの取り込み（Reviewer、PR 316 の頭の上に各 PR を `git merge --no-commit`）で当たったファイルと、解き方。PR 315 が先に入る前提で書く。
+
+| PR | 当たるファイル | 解き方 |
 | --- | --- | --- |
-| PR 315（`CR-949`） | `spec-ch4-13.md`・`spec-ch4-15.md`・`spec-ch6-7.md`・`08-10-test.md`・`tbl-row-id-prefixes.md` | 同じファイルの別の所。本 CR は `spec-ch4-13.md` の末尾に足し、`spec-ch4-15.md` の表 T-660 の 3 行と `spec-ch6-7.md` の `IMPS-1319` の 1 行を書き換える。`tbl-row-id-prefixes.md` は生成物なので、後に入る側が `npm run gen` で作り直す |
-| PR 313（`CR-950`） | `spec-ch4-13.md`・`spec-ch6-7.md`・`08-10-test.md` | 同じファイルの別の所。5 節の 4 で、PR 313 の専用の検査を置き換える |
+| PR 315（`CR-949`） | `spec-ch6-7.md`・`08-10-test.md`・`spec-ch5-01.md`・`changelog.md`・`test-inventory.md`・`tbl-row-id-prefixes.md` | ⚠️ `IMPS-1319` は同じ行である。PR 315 は `IMPS-1319` を書き直した。PR 315 が先に入ったら、本 PR は develop を取り込み、PR 315 の新しい `IMPS-1319` の最後の文（作成者が続行を選んだときの文、`IMPS-2015` を引く文）に「文字の列の上限を超えた文の後ろを切り、上限を超えたハイパーリンクの URL を除くこと」を足し直し、traces に `FR-396` を足す。`08-10-test.md` は UC-012 の末尾の同じ所に場面を足したので、両方の場面を残す。`spec-ch5-01.md` の 5.3 の数（要求の件数・起点を名指す件数・起点を書いていない件数と内訳）は、取り込んだ後に `cr-435` を走らせて数え直す（PR 315 は 184/167、本 PR は +1）。`changelog.md` は両方の行を版の順に残す。生成物 2 つは `npm run gen` で作り直す |
+| PR 310 | `spec-ch5-01.md`・`changelog.md`・`test-inventory.md`・`tbl-row-id-prefixes.md` | 数の行と生成物だけ。上と同じく数え直し、作り直す |
+| PR 313（`CR-950`） | `spec-ch5-01.md`・`changelog.md`・`test-inventory.md`・`tbl-row-id-prefixes.md` | 数の行と生成物だけ。内容は食い違わない（PR 313 の `IMPS-2195` は上限を超えたときの振る舞いを言わない）。5 節の 4 で、PR 313 の専用の検査を置き換える |
 
 ---
 
@@ -226,3 +257,33 @@
 
 - 58: クラウドに `msedge` が無い（CLAUDE.md の 3.4）。
 - 97: `below-unbuilt: 401 > 390 held`。増えた 11 は本 CR の `IMPS-2220`〜`IMPS-2230` で、コードがまだ無い。⭐ 統合役への頼み: コードが入るまで、`.claude/skills/spec-graph-check/trace-gaps-baseline.txt` の `below-unbuilt` を 390 から 401 に上げる（または本 PR をコードの PR と一緒に取り込む）。
+
+---
+
+## 10. Reviewer の指摘への答え（2026-12-30）
+
+| 指摘 | 答え |
+| --- | --- |
+| 中-1 開く路と変換が URL を切る | 直した。開く路と変換は URL を切らずに鍵ごと除く（`IMPS-2015`・`IMPS-2014`・`IMPS-1319`・`JCR-35`、決定 11、`SCN-389`・`SCN-391`）。問 2 にも書いた |
+| 中-2 識別子を切る | 直した。`IMPS-2220` が識別子の列を文字の列から除く。`IMPS-2012` の ③ は識別子を数えず、文書ごと拒む。`JCR-35` も切らない（決定 10） |
+| 中-3 字が入る操作が打つと貼り付けだけ | 直した。`IMPS-2222` を、字が入るすべての操作（`beforeinput` の種類を問わない）にした。2 字以上が入る操作は `IMPS-2223` |
+| 中-4 選んだ字を打ち替えられない | 直した。`IMPS-2222` を「入れた後の字の数」で判じる形にし、`SCN-380` に打ち替えを足した |
+| 中-5 推す案 a を前提にした行 | 直した。オーナーが 3 つとも a で答えたので、答えを待つ印を外し、決まった語を行に書いた（7 節） |
+| 中-6 PR 315・310・313 とのぶつかり | 8 節と PR の本文に、PR 315 が先に入る前提の解き方を書いた。PR 310 を足した |
+| 中-7 次にすることの文 | 直した。`IMPS-2014` に、後ろを切る文か外す URL があるときの文を足すと書いた。語は問 2 の答えで決まり、`IMPS-2014` に書いた |
+| 中-8 GRS CLI と `importDocument` | 直した。1.3 に GRS CLI の 2 行と `importDocument` を足した（決定 14） |
+| 軽-1 断りの文の形 | 直した。`IMPS-2225` に形を書いた（{鍵} は鍵の道、{下限} は `minLength` か 0）。`IMPS-2125` も同じ文とした |
+| 軽-2 `editTableWindow` | 直した。1.2 の行を直し、5 節の 3 の命令に足した |
+| 軽-3 `NAME_MAX_LENGTH` | 直した。5 節の 2 に足した |
+| 軽-4 `IMPS-2227` の 2 文目 | 直した。組み立てる所が無いので消した |
+| 軽-5 物の示し方 | 直した。`IMPS-2014` に、種類と名前、名前の無い物は並びの順、名前は頭の 20 字と「…」と書いた |
+| 軽-6 書記素の境で切る | 直した。`IMPS-2221` に切り方を足し、`IMPS-2015`・`IMPS-2223`・`JCR-35` から引いた（決定 12） |
+| 軽-7 Gherkin | 直した。「そのファイル」を「保存したファイル」に、`SCN-382` の Given を When にした。場面を足した（タイトル・打ち替え・担当・プロジェクト名 255・`undoEdit`） |
+| 軽-8 元に戻すとやり直す | 直した。1.3 に行を足し、`IMPS-2226`・`IMPS-2227` に元に戻すとやり直すを書いた |
+| 軽-9 否定形の `STATEMENT` | 直した。`FR-396` の `STATEMENT` と `IMPS-2229` を肯定で書いた |
+| 軽-10 `SCN-392` の `Name` の優先 | 直した。`IMPS-2228` の 3 文目（列に書いたら `passthrough` の要素を捨てる）を足し、`SCN-392` に場面を足した（決定 13） |
+| 軽-11 4 節が無い | 直した。4 節（編集の計画）を足した |
+| 軽-12 `createTask`・`createCommentBox` | 直した。1.2 と 5 節の 3 から外した |
+
+直さなかった指摘: 無い。
+
