@@ -1,6 +1,6 @@
 // @ts-check
 // Converts a GRS JSON 1.x document into GRS JSON 2.0.0. It is step JCS-3 of the GRS JSON Version
-// Converter (spec/grs-json-converter-spec-ja.md, JCR-32 to JCR-34, CR-943; JCR-36 to JCR-40, CR-955).
+// Converter (spec/grs-json-converter-spec-ja.md, JCR-32 to JCR-34, CR-943; JCR-36 to JCR-41, CR-955).
 //
 // GRS JSON 2.0.0 holds the slopes of a task in elapsed minutes: startSlopeCalendarDays becomes
 // startSlopeElapsedMinutes and finishSlopeCalendarDays becomes finishSlopeElapsedMinutes, 1440 minutes for each
@@ -24,19 +24,21 @@ const MS_PER_MINUTE = 60000
 const NEW_KEY_OF = { startSlopeCalendarDays: 'startSlopeElapsedMinutes', finishSlopeCalendarDays: 'finishSlopeElapsedMinutes' }
 /** The FieldID values of the MSPDI frames Number1 and Number2, which carry the slopes (JCR-34). */
 const SLOPE_FIELD_IDS = ['188743767', '188743768']
-const LOCAL_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?$/
+const LOCAL_DATE = /^\d{4}-\d{2}-\d{2}$/
+const LOCAL_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::[0-5]\d)?$/
 const CUT_NOTE = 'The converter shortened the slopes of a task, because the start slope plus the finish slope was longer than the time from the start to the finish of the task. The converter kept as much of the start slope as fits, and then as much of the finish slope as fits'
 const NOT_COMPARED_NOTE = 'The converter did not compare the slopes of a task with the time from the start to the finish of the task, because the start or the finish of the task holds a time zone offset or fractional seconds. If the slopes are longer than the time from the start to the finish, GRS refuses the file: shorten the slopes in the file'
 /**
- * The notes N1 to N5 of JCR-40, in the order they are listed.
+ * The notes N1 to N6 of JCR-40, in the order they are listed.
  * Why: the owner has yet to approve the sentences (BGQA144 question 2), so they stand here alone.
  */
 const PROGRESS_NOTES = {
-  startFilled: 'A task had progress but no Actual Start. The converter set the Actual Start to the Planned Start. For a milestone, or if the Planned Start was later than the Actual Finish (or than the Actual Stop, if the task had no Actual Finish), the converter set the Actual Start to the Actual Finish or the Actual Stop',
-  stopFilled: 'A started task had no Actual Stop. The converter calculated the Actual Stop from the % Complete. If the % Complete was missing, 0 or not usable, the converter set the Actual Stop to the Actual Start',
-  percentRemoved: 'DATA LOSS: A task had a % Complete but no actual dates, and the converter could not calculate dates from the % Complete, because the task is a milestone or the % Complete is over 100. The converter removed the % Complete and kept the task as not started',
+  startFilled: 'A task had progress but no Actual Start. The converter set the Actual Start to the Planned Start. For a milestone without a duration, or if the Planned Start was later than the Actual Finish (or than the Actual Stop, if the task had no Actual Finish), the converter set the Actual Start to the Actual Finish or the Actual Stop',
+  stopFilled: 'A started task had no Actual Stop. The converter calculated the Actual Stop from the % Complete. If the % Complete was missing or 0, or if the converter could not calculate the Actual Stop from the % Complete, the converter set the Actual Stop to the Actual Start',
+  percentRemoved: 'DATA LOSS: A task had a % Complete but no actual dates, and the converter could not calculate dates from the % Complete, because the task is a milestone without a duration or the % Complete is over 100. The converter removed the % Complete and kept the task as not started',
   resumeRemoved: 'DATA LOSS: The converter removed the Resume Date of a task, because only a suspended task with a confirmed Resume Date can have a Planned Resume',
   stopRemoved: 'DATA LOSS: The converter removed the Actual Stop of a finished task, because a finished task has only an Actual Start and an Actual Finish',
+  percentChanged: 'DATA LOSS: The converter removed the % Complete of a started task, because the % Complete was different from the Actual to Planned Duration. GRS calculates the Actual to Planned Duration from the dates of the task',
 }
 const EXAMPLES_SHOWN = 5
 
@@ -60,6 +62,7 @@ const CLOCK_TIME = /^(\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?
  * @typedef {{ ok: true, doc: Record<string, unknown>, notes: string[] }} Semver2Converted
  * @typedef {{ ok: false, message: string }} Semver2Refused
  * @typedef {Record<'cut' | 'notCompared' | keyof typeof PROGRESS_NOTES, string[]>} NotedUids the uids each note names
+ * @typedef {'start' | 'finish'} DateSide which end of its day a date without a time stands for (table T-350)
  * @typedef {{ readonly from: number, readonly to: number }} Span minutes of one day
  * @typedef {{ readonly spansOn: (daySerial: number) => readonly Span[], readonly usualSpans: readonly Span[] }} ProjectCalendar
  * @typedef {{ readonly actualStart?: unknown, readonly actualStop?: unknown, readonly actualFinish?: unknown }} ActualDates
@@ -76,6 +79,8 @@ const CLOCK_TIME = /^(\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?
  * @property {boolean} isPercentUsable
  * @property {(end: unknown) => boolean} isStartedByPlan whether the planned start can stand before this end of the actual
  * @property {(actualStart: unknown) => unknown} calculatedStop
+ * @property {unknown} startAsEnd the Actual Start as the end of an actual of no length
+ * @property {(end: unknown) => unknown} endAsStart an end of the actual as the start of an actual of no length
  */
 
 /** @param {unknown} value @returns {value is Record<string, unknown>} @purity pure */
@@ -231,11 +236,18 @@ function projectCalendarOf(scheduleData) {
     const from = daySerialOf(one['fromDate'])
     return from === null ? [] : [{ from, toInclusive: daySerialOf(one['toDate']) ?? from, spans: spansWorked(one) }]
   })
+  // Why: every task walks the same days; read once, a file of 50,000 tasks converts in seconds.
+  /** @type {Map<number, readonly Span[]>} */
+  const spansRead = new Map()
   return {
-    spansOn: /** @purity pure */ (daySerial) => {
+    spansOn: /** @purity non-pure */ (daySerial) => {
+      const held = spansRead.get(daySerial)
+      if (held !== undefined) return held
       const exception = exceptions.find((one) => daySerial >= one.from && daySerial <= one.toInclusive)
       // Why: day 0, 1970-01-01, was a Thursday, dayType 5.
-      return exception?.spans ?? spansOfDayType[(daySerial + 4) % 7] ?? []
+      const spans = exception?.spans ?? spansOfDayType[(daySerial + 4) % 7] ?? []
+      spansRead.set(daySerial, spans)
+      return spans
     },
     usualSpans: usualSpansOf(weekDays, project['weekStartDay']),
   }
@@ -297,7 +309,48 @@ function instantAfterWorkingMinutes(calendar, from, minutes) {
 }
 
 /**
- * The Actual Stop a percentage gives: that share of the planned working time after the Actual Start, or the Actual Start where it cannot be counted (JCR-38).
+ * The instant GRS reads in a date-time (JCR-41), or null where it reads none. A date without a time is the start of the working
+ * time of its day on a start side and the end of it on a finish side.
+ * @param {ProjectCalendar} calendar
+ * @param {unknown} value
+ * @param {DateSide} side
+ * @purity pure
+ */
+function instantOnSide(calendar, value, side) {
+  if (typeof value !== 'string') return null
+  const text = value.trim()
+  if (!LOCAL_DATE.test(text)) return minutesOfDateTime(text.replace(' ', 'T'))
+  const daySerial = daySerialOf(text)
+  if (daySerial === null) return null
+  const [first, last] = [0, -1].map((place) => spansWithEdges(calendar, daySerial, [daySerial]).at(place))
+  const edge = side === 'start' ? first?.from ?? 0 : last?.to ?? MINUTES_PER_DAY
+  return daySerial * MINUTES_PER_DAY + edge
+}
+
+/**
+ * The side of a start: a milestone starts at the end of the working time of its day (WT-5).
+ * @param {Record<string, unknown>} task
+ * @returns {DateSide}
+ * @purity pure
+ */
+function startSideOf(task) {
+  return task['milestone'] === true ? 'finish' : 'start'
+}
+
+/**
+ * A date for a key of the other side: a date without a time is written as the instant it was read as, because the other side reads another instant in it (JCR-37).
+ * @param {ProjectCalendar} calendar
+ * @param {unknown} value
+ * @param {DateSide} side the side the value was read on
+ * @purity pure
+ */
+function writtenOnOtherSide(calendar, value, side) {
+  const instant = typeof value === 'string' && LOCAL_DATE.test(value.trim()) ? instantOnSide(calendar, value, side) : null
+  return instant === null ? value : dateTimeOfMinutes(instant)
+}
+
+/**
+ * The Actual Stop a percentage gives: that share of the planned working time after the Actual Start, or the instant of the Actual Start where it cannot be counted (JCR-38).
  * @param {Record<string, unknown>} task
  * @param {unknown} actualStart
  * @param {number} percent
@@ -305,14 +358,36 @@ function instantAfterWorkingMinutes(calendar, from, minutes) {
  * @purity pure
  */
 function calculatedStopOf(task, actualStart, percent, calendar) {
-  const [start, finish, from] = [task['start'], task['finish'], actualStart].map(minutesOfDateTime)
-  if (typeof start !== 'number' || typeof finish !== 'number' || typeof from !== 'number') return actualStart
+  const side = startSideOf(task)
+  const [start, finish, from] = [instantOnSide(calendar, task['start'], side), instantOnSide(calendar, task['finish'], 'finish'), instantOnSide(calendar, actualStart, side)]
+  const atStart = writtenOnOtherSide(calendar, actualStart, side)
+  if (start === null || finish === null || from === null) return atStart
   const planned = workingMinutesBetween(calendar, start, finish)
   const worked = planned === null ? 0 : Math.round(planned * percent / 100)
   const stop = worked === 0 ? null : instantAfterWorkingMinutes(calendar, from, worked)
-  if (stop === null) return actualStart
+  if (stop === null) return atStart
   const text = dateTimeOfMinutes(stop)
-  return text.slice(0, 10) >= FIRST_DAY && text.slice(0, 10) <= LAST_DAY ? text : actualStart
+  return text.slice(0, 10) >= FIRST_DAY && text.slice(0, 10) <= LAST_DAY ? text : atStart
+}
+
+/**
+ * The Actual to Planned Duration GRS shows for a started task (FR-012): the actual working time in percent of the planned one.
+ * @param {Record<string, unknown>} task
+ * @param {ActualDates} actual
+ * @param {ProjectCalendar} calendar
+ * @purity pure
+ */
+function actualToPlannedDurationPercentOf(task, actual, calendar) {
+  const side = startSideOf(task)
+  /** @param {unknown} from @param {unknown} to @purity pure */
+  const minutesOf = (from, to) => {
+    const [start, finish] = [instantOnSide(calendar, from, side), instantOnSide(calendar, to, 'finish')]
+    return start === null || finish === null ? null : workingMinutesBetween(calendar, start, finish)
+  }
+  const planned = minutesOf(task['start'], task['finish'])
+  if (planned === null) return 0
+  if (planned === 0 || task['milestone'] === true) return has(actual.actualFinish) ? 100 : 0
+  return Math.round((minutesOf(actual.actualStart, actual.actualFinish ?? actual.actualStop) ?? 0) * 100 / planned)
 }
 
 // ---- the progress of a task (JCR-36, JCR-37, JCR-40)
@@ -330,11 +405,11 @@ const FILL_ROWS = [
   { fits: (held) => has(held.actualStart) && has(held.actualFinish), dates: (held) => ({ actualStart: held.actualStart, actualFinish: held.actualFinish }) }, // JCA-1
   { fits: (held) => has(held.actualStart) && has(held.stop), dates: (held) => ({ actualStart: held.actualStart, actualStop: held.stop }) }, // JCA-2
   { fits: (held) => has(held.actualStart) && held.isPercentUsable, dates: (held) => ({ actualStart: held.actualStart, actualStop: held.calculatedStop(held.actualStart) }) }, // JCA-3
-  { fits: (held) => has(held.actualStart), dates: (held) => ({ actualStart: held.actualStart, actualStop: held.actualStart }) }, // JCA-4
+  { fits: (held) => has(held.actualStart), dates: (held) => ({ actualStart: held.actualStart, actualStop: held.startAsEnd }) }, // JCA-4
   { fits: (held) => has(held.actualFinish) && held.isStartedByPlan(held.actualFinish), dates: (held) => ({ actualStart: held.start, actualFinish: held.actualFinish }) }, // JCA-5
-  { fits: (held) => has(held.actualFinish), dates: (held) => ({ actualStart: held.actualFinish, actualFinish: held.actualFinish }) }, // JCA-6
+  { fits: (held) => has(held.actualFinish), dates: (held) => ({ actualStart: held.endAsStart(held.actualFinish), actualFinish: held.actualFinish }) }, // JCA-6
   { fits: (held) => has(held.stop) && held.isStartedByPlan(held.stop), dates: (held) => ({ actualStart: held.start, actualStop: held.stop }) }, // JCA-7
-  { fits: (held) => has(held.stop), dates: (held) => ({ actualStart: held.stop, actualStop: held.stop }) }, // JCA-8
+  { fits: (held) => has(held.stop), dates: (held) => ({ actualStart: held.endAsStart(held.stop), actualStop: held.stop }) }, // JCA-8
   { fits: (held) => held.isPercentUsable, dates: (held) => ({ actualStart: held.start, actualStop: held.calculatedStop(held.start) }) }, // JCA-9
 ]
 
@@ -344,28 +419,31 @@ function has(value) {
 }
 
 /**
- * A milestone table 7 treats as one: a milestone whose Planned Finish is later than its Planned Start, both with a time, has a
- * duration and is filled as any other task (JCR-37), as the MSPDI import reads it (MR-14).
+ * Whether table 7 treats a task as a milestone. A milestone whose Planned Finish is later than its Planned Start has a duration
+ * and is filled as any other task (JCR-37), as the MSPDI import reads it (MR-14).
  * @param {Record<string, unknown>} task
+ * @param {ProjectCalendar} calendar
  * @purity pure
  */
-function isMilestoneOfNoDuration(task) {
-  const [start, finish] = [minutesOfDateTime(task['start']), minutesOfDateTime(task['finish'])]
-  return task['milestone'] === true && !(start !== null && finish !== null && finish > start)
+function isMilestoneWithoutDuration(task, calendar) {
+  if (task['milestone'] !== true) return false
+  const [start, finish] = [task['start'], task['finish']].map((one) => instantOnSide(calendar, one, 'finish'))
+  return !(typeof start === 'number' && typeof finish === 'number' && finish > start)
 }
 
 /**
  * @param {Record<string, unknown>} task
- * @param {() => ProjectCalendar} calendar
+ * @param {ProjectCalendar} calendar
  * @returns {OldProgress}
  * @purity pure
  */
 function oldProgressOf(task, calendar) {
-  const isMilestone = isMilestoneOfNoDuration(task)
+  const isMilestone = isMilestoneWithoutDuration(task, calendar)
+  const actualStart = task['actualStart'] ?? undefined
   const percent = task['percentComplete'] ?? undefined
   const isPercentUsable = !isMilestone && Number.isInteger(percent) && Number(percent) >= 1 && Number(percent) <= 100
   return {
-    actualStart: task['actualStart'] ?? undefined,
+    actualStart,
     stop: task['stop'] ?? undefined,
     resume: task['resume'] ?? undefined,
     resumeValid: task['resumeValid'] ?? undefined,
@@ -374,10 +452,12 @@ function oldProgressOf(task, calendar) {
     start: task['start'],
     isPercentUsable,
     isStartedByPlan: /** @purity pure */ (end) => {
-      const [startMinutes, endMinutes] = [minutesOfDateTime(task['start']), minutesOfDateTime(end)]
-      return !isMilestone && startMinutes !== null && endMinutes !== null && startMinutes <= endMinutes
+      const [startInstant, endInstant] = [instantOnSide(calendar, task['start'], startSideOf(task)), instantOnSide(calendar, end, 'finish')]
+      return !isMilestone && startInstant !== null && endInstant !== null && startInstant <= endInstant
     },
-    calculatedStop: (actualStart) => calculatedStopOf(task, actualStart, Number(percent), calendar()),
+    calculatedStop: (from) => calculatedStopOf(task, from, Number(percent), calendar),
+    startAsEnd: writtenOnOtherSide(calendar, actualStart, startSideOf(task)),
+    endAsStart: (end) => writtenOnOtherSide(calendar, end, 'finish'),
   }
 }
 
@@ -390,8 +470,9 @@ function oldProgressOf(task, calendar) {
 function withNewProgressKeys(task, calendar, noted) {
   const place = Object.keys(task).find((key) => OLD_PROGRESS_KEYS.includes(key))
   if (place === undefined) return task
-  const held = oldProgressOf(task, calendar)
-  const { actualStart, actualStop, actualFinish } = FILL_ROWS.find((one) => one.fits(held))?.dates(held) ?? {}
+  const held = oldProgressOf(task, calendar())
+  const actual = FILL_ROWS.find((one) => one.fits(held))?.dates(held) ?? {}
+  const { actualStart, actualStop, actualFinish } = actual
   const isSuspended = has(actualStop) && (held.resumeValid === false || has(held.resume))
   const plannedResume = isSuspended && held.resumeValid !== false ? held.resume : undefined
 
@@ -401,6 +482,7 @@ function withNewProgressKeys(task, calendar, noted) {
   if (!has(actualStart) && Number(held.percentComplete) > 0) noted.percentRemoved.push(uid)
   if (has(held.resume) && !has(plannedResume)) noted.resumeRemoved.push(uid)
   if (has(held.stop) && has(actualFinish) && held.stop !== actualFinish) noted.stopRemoved.push(uid)
+  if (has(actualStart) && has(held.percentComplete) && held.percentComplete !== actualToPlannedDurationPercentOf(task, actual, calendar())) noted.percentChanged.push(uid)
 
   const progress = Object.entries({ actualStart, actualStop, isSuspended: isSuspended ? true : undefined, plannedResume, actualFinish })
     .filter(([, value]) => has(value))
@@ -461,7 +543,7 @@ function noteOf(what, uids) {
 }
 
 /**
- * Converts one GRS JSON 1.x document (JCR-32 to JCR-34, JCR-36 to JCR-40).
+ * Converts one GRS JSON 1.x document (JCR-32 to JCR-34, JCR-36 to JCR-41).
  * @param {unknown} document the parsed JSON of the GRS JSON 1.x file
  * @param {string} grsJsonVersion the grsJsonVersion to write (the JCV-4 value)
  * @returns {Semver2Converted | Semver2Refused}
@@ -476,7 +558,7 @@ export function convertSemver1ToSemver2(document, grsJsonVersion) {
     return { ok: false, message: 'The file is not a GRS JSON 1.x file: the major version of grsJsonVersion is not 1.' }
   }
   /** @type {NotedUids} */
-  const noted = { cut: [], notCompared: [], startFilled: [], stopFilled: [], percentRemoved: [], resumeRemoved: [], stopRemoved: [] }
+  const noted = { cut: [], notCompared: [], startFilled: [], stopFilled: [], percentRemoved: [], resumeRemoved: [], stopRemoved: [], percentChanged: [] }
   /** @type {ProjectCalendar | undefined} */
   let read
   const calendar = () => (read ??= projectCalendarOf(document['scheduleData']))

@@ -34,9 +34,13 @@ Rules that hold for every row (not repeated in the rows):
   after D when `project.defaultFinishTime` is `00:00:00`. The day the alpha GRS showed follows how it read the
   column. A task's `finish`, `actualFinish` and `stop`, and the baseline `finish` of a task, were read on the
   finish side: a date alone is its day, and `00:00:00` is the end of the day before (`IMPS-766`). The
-  `project.statusDate`, a `deadline`, the `start`, `finish`, `actualStart`, `actualFinish` and `resume` of a
+  `project.statusDate`, a `deadline`, the `start`, `finish`, `actualStart`, `stop`, `actualFinish` and `resume` of a
   milestone and the baseline `start` and `finish` of a milestone were read by their date part (`dayOf`): a
-  date alone and `00:00:00` are both that day. Any other time keeps its day and time. An exception `toDate` keeps `23:59:00` (the GRS day end, `textOfDayEnd`), as a
+  date alone and `00:00:00` are both that day. Any other time keeps its day and time. When a finish written this way
+  would stand before its start although the file held the two in order (`start` and `finish`, `actualStart` and `stop`
+  or `actualFinish`, and the baseline `start` and `finish`), the finish takes `00:00:00` of the day after its day,
+  which is the end of the same day, and a milestone's start whose time was filled takes the finish; the GRS refuses
+  a reversed pair (`IV-10`, `IV-21`). An exception `toDate` keeps `23:59:00` (the GRS day end, `textOfDayEnd`), as a
   whole-day range (JDG-3342) (DFC-4029). A task
   date-time the alpha GRS could not read is dropped with a `DATA LOSS` note, and a missing planned end is
   filled as F2 fills it (the alpha open deleted such a task with its WBS subtree; the converter keeps the
@@ -227,7 +231,7 @@ Rules that hold for every row (not repeated in the rows):
 | `/$defs/Calendar/weekDays` | `scheduleData.calendars[].weekDays[]` | Order by `ordinal` | JDG-3550 |
 | `/$defs/Calendar/exceptions` | `scheduleData.calendars[].exceptions[]` | Order by `ordinal` | JDG-3550 |
 | `/$defs/WeekDay/ordinal` | (array order) | Used to order, then dropped | JDG-3611 |
-| `/$defs/WeekDay/dayType` | `scheduleData.calendars[].weekDays[].dayType` | Copied; required: a week day without one goes whole to the calendar's `grs.passthrough.WeekDays` (note) (seat choice) | JDG-3550 |
+| `/$defs/WeekDay/dayType` | `scheduleData.calendars[].weekDays[].dayType` | Copied; required: a week day without one goes whole, with its working times, to the calendar's `grs.passthrough.WeekDays` (note) (seat choice) | JDG-3550 |
 | `/$defs/WeekDay/dayWorking` | `scheduleData.calendars[].weekDays[].dayWorking` | Copied | JDG-3550 |
 | `/$defs/WeekDay/workingTimes` | `scheduleData.calendars[].weekDays[].workingTimes[]` | Order by `ordinal` | S-580 |
 | `/$defs/WeekDay/carry` | `scheduleData.calendars[].weekDays[].grs.passthrough` | R9 | JDG-3606, JDG-3748 |

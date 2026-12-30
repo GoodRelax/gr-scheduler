@@ -86,7 +86,7 @@ failed    old-files/other.json: <the reason>
 | `alpha-to-beta.mjs` | The conversion from alpha to early beta (step JCS-1) |
 | `MAPPING.md` | The rules of the alpha-to-early-beta conversion, key by key |
 | `early-beta-to-semver.mjs` | The conversion from early beta to GRS JSON 1.0.0 (step JCS-2): renames the top-level key `schemaVersionUtc` to `grsJsonVersion` and drops `buildVersionUtc` |
-| `semver-1-to-2.mjs` | The conversion from GRS JSON 1.x to GRS JSON 2.0.0 (step JCS-3): writes the slopes of a task in elapsed minutes (`startSlopeElapsedMinutes`, `finishSlopeElapsedMinutes`) instead of calendar days, 1440 minutes for each day; gives the actual dates of a task the GRS JSON 2.0.0 names (`stop` becomes `actualStop`), and fills an Actual Start or Actual Stop that the task does not have but GRS JSON 2.0.0 needs, with a note |
+| `semver-1-to-2.mjs` | The conversion from GRS JSON 1.x to GRS JSON 2.0.0 (step JCS-3): writes the slopes of a task in elapsed minutes (`startSlopeElapsedMinutes`, `finishSlopeElapsedMinutes`) instead of calendar days, 1440 minutes for each day; gives the actual dates of a task the GRS JSON 2.0.0 names (`stop` becomes `actualStop`), and fills an Actual Start or Actual Stop that the task does not have but GRS JSON 2.0.0 needs, with a note; and tells in a note every % Complete that differs from the Actual to Planned Duration GRS shows |
 | `grs-json-versions.json`, `grs-json-versions.mjs` | The known versions, how a file's version is recognized, and how the steps are chained |
 | `grs-json-convert.mjs` | The batch command |
 | `build_converter_page.py` | Writes the converter page (`docs/grs-json-converter/index.html`) and `grs-json-versions.json` |
