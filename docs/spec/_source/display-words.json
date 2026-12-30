@@ -7632,7 +7632,7 @@
    }
   },
   {
-   "part": "stop",
+   "part": "actualStop",
    "text": {
     "ja": "実績最終日",
     "en": "Actual Stop"
