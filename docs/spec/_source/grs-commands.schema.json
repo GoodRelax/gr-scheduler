@@ -647,7 +647,7 @@
   },
   "setTaskProgressStatus": {
    "type": "object",
-   "description": "GRS sets the progress status of task `taskUid` and removes dates outside the target status.\nThe caller supplies no dates for `notStarted`, `actualStart` and `actualFinish` for `finished`, and `actualStart` and `actualStop` for `inProgress` and either suspended status. Only `suspendedWithResumeDate` also requires `plannedResume`.\nCompletion requires `actualStart` and `actualFinish`. `actualStop` marks the last instant of actual work so far. GRS writes `isSuspended` as true only for suspended tasks and omits the key otherwise.\nGRS refuses the command when a date argument that the target status requires is missing, or when a date argument outside the target status is supplied.",
+   "description": "GRS sets the progress status of task `taskUid` and removes dates outside the target status.\nThe caller supplies no dates for `notStarted`, `actualStart` and `actualFinish` for `finished`, and `actualStart` and `actualStop` for `inProgress` and either suspended status. Only `suspendedWithResumeDate` also requires `plannedResume`.\nA task reaches completion only when `actualStart` and `actualFinish` have values. `actualStop` marks the last instant of actual work on an unfinished task. Only a suspended task has `isSuspended` set to true.\nGRS refuses the command when a date argument that the target status requires is missing, or when a date argument outside the target status is supplied.",
    "properties": {
     "type": {
      "const": "setTaskProgressStatus"
@@ -673,7 +673,7 @@
     "actualStop": {
      "type": "string",
      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))?$",
-     "description": "actualStop marks the last instant of actual work so far. On MSPDI export, GRS writes actualStop to the MSPDI Stop element for tasks in progress or suspended."
+     "description": "actualStop marks the last instant of actual work on an unfinished task. On MSPDI export, GRS writes actualStop to the MSPDI Stop element for tasks in progress or suspended."
     },
     "plannedResume": {
      "type": "string",
@@ -683,7 +683,7 @@
     "actualFinish": {
      "type": "string",
      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))?$",
-     "description": "Only finished tasks have actualFinish. Completion requires actualStart and actualFinish."
+     "description": "Only finished tasks have actualFinish. A task reaches completion only when actualStart and actualFinish have values."
     }
    },
    "required": [

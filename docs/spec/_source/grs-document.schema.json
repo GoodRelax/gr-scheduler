@@ -1235,7 +1235,7 @@
      "$ref": "#/$defs/DateTime"
     },
     "actualStop": {
-     "description": "actualStop marks the last instant of actual work so far. On MSPDI export, GRS writes actualStop to the MSPDI Stop element for tasks in progress or suspended.",
+     "description": "actualStop marks the last instant of actual work on an unfinished task. On MSPDI export, GRS writes actualStop to the MSPDI Stop element for tasks in progress or suspended.",
      "$ref": "#/$defs/DateTime"
     },
     "plannedResume": {
@@ -1255,7 +1255,7 @@
      "$ref": "#/$defs/DateTime"
     },
     "actualFinish": {
-     "description": "Only finished tasks have actualFinish. Completion requires actualStart and actualFinish.",
+     "description": "Only finished tasks have actualFinish. A task reaches completion only when actualStart and actualFinish have values.",
      "$ref": "#/$defs/DateTime"
     },
     "calendarUid": {
