@@ -1,8 +1,8 @@
 # GRS JSON バージョンコンバーター —— 仕様書
 
-- 版: 0.3（2026-12-28。0.2 は 2026-12-20、0.1 は 2026-12-04）
+- 版: 0.4（2026-12-31。0.3 は 2026-12-28、0.2 は 2026-12-20、0.1 は 2026-12-04）
 - 書き手: GRS JSON バージョンコンバーターの見本と仕様の子セッション（計画 C3）
-- 拠り所: オーナーの指示（2026-12-03）と BGQA18 の答え（2026-12-04、`docs/development-records/rulings.md` の `JDG-4330`〜`JDG-4336`）。0.2 は `CR-906`（`change-request/CR-906-the-converter-takes-alpha-and-pre-release-beta-files-and-writes-grs-json-1-0-0.md`）と BGQA76 の答え（2026-12-20、`docs/development-records/owner-qa/goodrelax-qa-b76-converter-version-names.md`）。0.3 は `CR-943`（`GRS JSON` の `2.0.0`、スロープを夜も休日も含めた分で持つ、`JDG-4929`）。見本は `studies/85-grs-json-converter-page/sample.html`
+- 拠り所: オーナーの指示（2026-12-03）と BGQA18 の答え（2026-12-04、`docs/development-records/rulings.md` の `JDG-4330`〜`JDG-4336`）。0.2 は `CR-906`（`change-request/CR-906-the-converter-takes-alpha-and-pre-release-beta-files-and-writes-grs-json-1-0-0.md`）と BGQA76 の答え（2026-12-20、`docs/development-records/owner-qa/goodrelax-qa-b76-converter-version-names.md`）。0.3 は `CR-943`（`GRS JSON` の `2.0.0`、スロープを夜も休日も含めた分で持つ、`JDG-4929`）。0.4 は `CR-955`（実績と中断の鍵の換算と補い、BGQA135 の問 4-14-5）。見本は `studies/85-grs-json-converter-page/sample.html`
 - 読む人: 実装の子セッション（計画 C4）と試験の子セッション（計画 C5）。**この 2 つの子セッションは本書だけを読んで作り、試す。** 見本は構成の参考で、本書と食い違うときは本書が勝つ
 
 ⭐ 本書は GRS 本体の仕様書（`docs/spec/`）と分けてある（オーナーの指示「変換スクリプトの仕様書はGRS本体の仕様書と分ける」）。GRS 本体の検査も行 ID の登録簿も本書を読まない。本書の行 ID は本書の中だけで意味を持つ。
@@ -29,6 +29,7 @@ GRS（GoodRelax Scheduler）は、自分が作られた版の GRS JSON だけを
 | `JCP` | ページの部品（表 3） | 4 節 |
 | `JCW` | ページの語（表 4） | 4 節 |
 | `JCB` | バッチのコマンドのオプションと終了コード（表 5・表 6） | 5 節 |
+| `JCA` | 足りない実績の補い（表 7） | 3 節 |
 | `JCR` | 要求 | 各節 |
 
 行を消すときは番号を欠番にし、使い回さない。
@@ -39,7 +40,7 @@ GRS（GoodRelax Scheduler）は、自分が作られた版の GRS JSON だけを
 |---|---|---|
 | `tools/grs-json-converter/alpha-to-beta.mjs` | 段 `JCS-1` の変換。純粋な関数 `convertAlphaToBeta(alpha, betaSchemaVersionUtc)`。第 2 引数は `JCV-2` の判じる値（先行 β の時刻） | ある |
 | `tools/grs-json-converter/early-beta-to-semver.mjs` | 段 `JCS-2` の変換（`JCR-29`）。純粋な関数 `convertEarlyBetaToSemver(earlyBeta, earlyBetaSchemaVersionUtc, grsJsonVersion)`。第 2 引数は `JCV-2` の判じる値、第 3 引数は書く `grsJsonVersion`（`JCV-3` の判じる値） | ある（`CR-906` で足した） |
-| `tools/grs-json-converter/semver-1-to-2.mjs` | 段 `JCS-3` の変換（`JCR-32`〜`JCR-34`）。純粋な関数 `convertSemver1ToSemver2(document, grsJsonVersion)`。第 2 引数は書く `grsJsonVersion`（`JCV-4` の判じる値） | ある |
+| `tools/grs-json-converter/semver-1-to-2.mjs` | 段 `JCS-3` の変換（`JCR-32`〜`JCR-34`、`JCR-36`〜`JCR-40`）。純粋な関数 `convertSemver1ToSemver2(document, grsJsonVersion)`。第 2 引数は書く `grsJsonVersion`（`JCV-4` の判じる値） | ある |
 | `tools/grs-json-converter/MAPPING.md` | 段 `JCS-1` のキーごとの対応 | ある |
 | `tools/grs-json-converter/grs-json-versions.json` | 表 1 の機械が読む写し（`JCR-3`） | ある |
 | `tools/grs-json-converter/grs-json-versions.mjs` | 版を判じ（`JCR-4`）、段をつないで変換する（`JCR-6`）。ページとコマンドが共に使う | ある |
@@ -59,6 +60,9 @@ GRS（GoodRelax Scheduler）は、自分が作られた版の GRS JSON だけを
 | 版の名 | 版を指す短い名。英小文字の名（`alpha`、`beta`）か、semver の版（`1.0.0`・`2.0.0`）。出力のファイル名（`JCR-8`）とコマンドの `--to`（`JCB-1`）に使う |
 | 判じるキー・値 | 文書の一番上のキーと、その値。版を見分ける（`JCR-4`）。`grsJsonVersion` の行は、同じメジャーの新しい値も判じる（`JCR-28`） |
 | 段 | 隣り合う 2 つの版の間の変換（表 2 の 1 行） |
+| 実績開始日・実績最終日・実績終了日 | `GRS JSON` `2.0.0` のタスクのキー `actualStart`・`actualStop`・`actualFinish` の値。1.x の `stop` は実績最終日を指す |
+| 実績の終わり | 1.x のタスクの `actualFinish` の値。`actualFinish` が無ければ `stop` の値 |
+| 着手済み | 実績開始日を持つこと（`JCR-37` が補った実績開始日を含む） |
 | 変換の注 | 段が出す英語の文の並び。意味を変えた値や、新しい版に置き場の無い値を知らせる |
 
 ## 2. 版
@@ -91,14 +95,50 @@ GRS（GoodRelax Scheduler）は、自分が作られた版の GRS JSON だけを
 |---|---|---|---|---|
 | `JCS-1` | `JCV-1` | `JCV-2` | `alpha-to-beta.mjs` の `convertAlphaToBeta(alpha, betaSchemaVersionUtc)`。第 2 引数は `JCV-2` の判じる値 | `MAPPING.md` |
 | `JCS-2` | `JCV-2` | `JCV-3` | `JCR-29` | `JCR-29` |
-| `JCS-3` | `JCV-3` | `JCV-4` | `JCR-32` | `JCR-32`〜`JCR-34` |
+| `JCS-3` | `JCV-3` | `JCV-4` | `JCR-32` | `JCR-32`〜`JCR-34`、`JCR-36`〜`JCR-40` |
 
 - `JCR-29` 先行 β → `1.0.0` —— 段 `JCS-2` は、文書のルートの `schemaVersionUtc` を、同じ位置のキー `grsJsonVersion` に替えること。<br>段 `JCS-2` は、`grsJsonVersion` の値を `JCV-3` の判じる値（`1.0.0`）にすること。<br>段 `JCS-2` は、ルートの `buildVersionUtc` を消し、`writerBuiltAt` を書かないこと（`CR-906` の 0 節 ③ の 3）。<br>段 `JCS-2` は、ほかのキーの名・値・並びを変えないこと。<br>段 `JCS-2` は、変換の注を出さないこと。<br>もし文書のルートの `schemaVersionUtc` が `JCV-2` の判じる値でない場合、段 `JCS-2` は、英語の理由「The file is not an early beta GRS JSON file: schemaVersionUtc is not {JCV-2 の値}.」 で断ること（`JCR-6` が段の前に版を判じるので、通常は起きない。`JCS-1` の `notAlphaDocument` と同じ守り）。
 - ⭐ `JCS-2` の「ほかのキーを変えない」の根拠は、`CR-905` の頭の「凍結を開ける範囲」（ファイルの根の 2 つのキーの名とキーの説明に限る）。`1.0.0` のスキーマで別のキーが変わっていたら、`JCS-2` の範囲を広げずに Designer に戻す。
 
-- `JCR-32` `1.x` → `2.0.0` —— 段 `JCS-3` は、GRS 本体の仕様の `IMPS-2121`（`docs/spec/spec-ch6-7.md` の 表 T-738）の換算を行うこと。<br>段 `JCS-3` は、`scheduleData.tasks[].grs` の `startSlopeCalendarDays` を、同じ位置のキー `startSlopeElapsedMinutes` に替え、値を 1440 倍にすること。<br>段 `JCS-3` は、`finishSlopeCalendarDays` を、同じ位置のキー `finishSlopeElapsedMinutes` に替え、値を 1440 倍にすること。<br>段 `JCS-3` は、値 `0` を `0` のまま書き、キーの無いタスクにキーを足さないこと。<br>段 `JCS-3` は、`grsJsonVersion` の値を `JCV-4` の判じる値（`2.0.0`）にすること。<br>段 `JCS-3` は、`JCR-34` の値を除き、ほかのキーの名・値・並びを変えないこと。
+- `JCR-32` `1.x` → `2.0.0` —— 段 `JCS-3` は、GRS 本体の仕様の `IMPS-2121`（`docs/spec/spec-ch6-7.md` の 表 T-738）の換算を行うこと。<br>段 `JCS-3` は、`scheduleData.tasks[].grs` の `startSlopeCalendarDays` を、同じ位置のキー `startSlopeElapsedMinutes` に替え、値を 1440 倍にすること。<br>段 `JCS-3` は、`finishSlopeCalendarDays` を、同じ位置のキー `finishSlopeElapsedMinutes` に替え、値を 1440 倍にすること。<br>段 `JCS-3` は、値 `0` を `0` のまま書き、キーの無いタスクにキーを足さないこと。<br>段 `JCS-3` は、`grsJsonVersion` の値を `JCV-4` の判じる値（`2.0.0`）にすること。<br>段 `JCS-3` は、`JCR-34`・`JCR-36`〜`JCR-39` のキーと値を除き、ほかのキーの名・値・並びを変えないこと。
 - `JCR-33` 期間に入らないスロープ —— もし換算した 2 つの値の和が、タスクの `start` から `finish` までの分（期間。0 分より短いときは 0 分と数える）を超える場合、段 `JCS-3` は、開始のスロープを `min(開始のスロープ, 期間)` に、終了のスロープを `min(終了のスロープ, 期間 − 短くした後の開始のスロープ)` にすること。<br>値を短くしたとき、段 `JCS-3` は、変換の注「The converter shortened the slopes of a task, because the start slope plus the finish slope was longer than the time from the start to the finish of the task. The converter kept as much of the start slope as fits, and then as much of the finish slope as fits」を、短くしたタスクの uid を添えて出すこと（uid の添え方は `JCS-1` の注と同じ）。<br>段 `JCS-3` は、期間を、`start` と `finish` がどちらも `YYYY-MM-DDTHH:MM` か `YYYY-MM-DDTHH:MM:SS` の形（時差も小数秒も付かない）のときだけ数えること。<br>もしスロープの和が 0 より大きいタスクの `start` か `finish` がほかの形である場合、段 `JCS-3` は、値を短くせずに 1440 倍だけを行い、変換の注「The converter did not compare the slopes of a task with the time from the start to the finish of the task, because the start or the finish of the task holds a time zone offset or fractional seconds. If the slopes are longer than the time from the start to the finish, GRS refuses the file: shorten the slopes in the file」を、タスクの uid を添えて出すこと —— GRS が開くときに `IV-12` で判じる。
 - `JCR-34` MSPDI の枠の見出し —— 段 `JCS-3` は、`scheduleData.project.grs.passthrough.ExtendedAttributes.ExtendedAttribute` の要素（1 つの物か、物の並び）のうち、`FieldID` が `188743767` か `188743768` の要素の `Alias` の値 `startSlopeCalendarDays` を `startSlopeElapsedMinutes` に、`finishSlopeCalendarDays` を `finishSlopeElapsedMinutes` に替えること。<br>替えないと、GRS は枠をほかの道具の枠と読み（GRS 本体の仕様の `EX-6`）、MSPDI へ書き出すときにスロープを書けない。
+- `JCR-36` 実績と中断のキー —— 段 `JCS-3` は、`scheduleData.tasks[]` の 6 つの古いキー `actualStart`・`stop`・`resume`・`resumeValid`・`actualFinish`・`percentComplete` を、GRS 本体の仕様の 表 T-019（`PA-1`〜`PA-5`）の 5 つのキー `actualStart`・`actualStop`・`isSuspended`・`plannedResume`・`actualFinish` に換えること（GRS 本体の仕様の `IMPS-2290`、`docs/spec/spec-ch6-7.md` の 表 T-738）。<br>段 `JCS-3` は、値が `null` の古いキーを、無いキーとして扱うこと。<br>段 `JCS-3` は、`actualStart`・`actualStop`・`actualFinish` を `JCR-37` で決めること。<br>着手済みで実績終了日の無いタスクの `resumeValid` が `false` であるとき、段 `JCS-3` は、`isSuspended` に `true` を書き、`plannedResume` を書かないこと（`PA-4`）。<br>着手済みで実績終了日の無いタスクが `resume` を持ち、`resumeValid` が `false` でないとき、段 `JCS-3` は、`isSuspended` に `true`、`plannedResume` に `resume` の値を書くこと（`PA-3`）。<br>段 `JCS-3` は、補った実績最終日が `resume` の日より後になるタスクも、中断中のまま残すこと。<br>段 `JCS-3` は、ほかのタスクに `isSuspended` と `plannedResume` を書かないこと。<br>段 `JCS-3` は、古いキーから写す日時の字を変えないこと。<br>段 `JCS-3` は、5 つのキーのうち書くものを、`actualStart`・`actualStop`・`isSuspended`・`plannedResume`・`actualFinish` の順で、6 つの古いキーのうちタスクの中で最初に現れるキーの位置に続けて書くこと。
+- `JCR-37` 足りない実績の補い —— 段 `JCS-3` は、タスクごとに、表 7 の行を上から見て、条件の全部に最初に当たる 1 行だけを使い、行が示す実績開始日と、実績最終日か実績終了日を書くこと。<br>段 `JCS-3` は、表 7 の「無い」のキーを書かないこと。<br>段 `JCS-3` は、`grs.passthrough` の値（例 `ActualDuration`）を補いに使わないこと。
+
+  **表 7 —— 足りない実績の補い**（条件の「—」は、どの値でもよい）
+
+  | ID | `actualStart` | `actualFinish` | `stop` | ほかの条件 | 書く `actualStart` | 書く `actualStop` | 書く `actualFinish` |
+  |---|---|---|---|---|---|---|---|
+  | `JCA-1` | ある | ある | — | — | `actualStart` の値 | 無い | `actualFinish` の値 |
+  | `JCA-2` | ある | 無い | ある | — | `actualStart` の値 | `stop` の値 | 無い |
+  | `JCA-3` | ある | 無い | 無い | 完了率を使える | `actualStart` の値 | `JCR-38` の値 | 無い |
+  | `JCA-4` | ある | 無い | 無い | — | `actualStart` の値 | `actualStart` の値 | 無い |
+  | `JCA-5` | 無い | ある | — | マイルストーンでなく、`start` が `actualFinish` より後でない | `start` の値 | 無い | `actualFinish` の値 |
+  | `JCA-6` | 無い | ある | — | — | `actualFinish` の値 | 無い | `actualFinish` の値 |
+  | `JCA-7` | 無い | 無い | ある | マイルストーンでなく、`start` が `stop` より後でない | `start` の値 | `stop` の値 | 無い |
+  | `JCA-8` | 無い | 無い | ある | — | `stop` の値 | `stop` の値 | 無い |
+  | `JCA-9` | 無い | 無い | 無い | 完了率を使える | `start` の値 | `JCR-38` の値 | 無い |
+  | `JCA-10` | 無い | 無い | 無い | — | 無い | 無い | 無い |
+
+  - 「マイルストーン」は `milestone` が `true` のタスクである。
+  - 「完了率を使える」は、マイルストーンでなく、`percentComplete` が 1 から 100 までの整数であることである。
+  - 「より後でない」は、2 つの値がどちらも `YYYY-MM-DDTHH:MM` か `YYYY-MM-DDTHH:MM:SS` の形で、`start` の瞬間が、比べる値の瞬間と同じか前にあることである。
+  - 根拠: `JCA-1`〜`JCA-5`・`JCA-7`・`JCA-9` の値と、マイルストーンの `JCA-6` の値は、GRS 本体の仕様の 表 T-762 の `MR-5`〜`MR-7`（MSPDI の読み込みの補い。BGQA135 の問 4-14-5）と同じである。時刻が 0:00 のタスクの補いも `MR-7` と同じ値にする —— 長さが 0 分の実績を画面でどう見せるかは、GRS 本体の仕様が決める。
+  - 表 T-762 の `MR-14` が除くタスクを、変換は残す（`CR-955` の決定 2。オーナーの答え待ち、BGQA144 の問 1）。残す形は 4 つある: `start` が実績の終わりより後のタスク（`JCA-6`・`JCA-8`）、完了率だけのマイルストーン（`JCA-10`）、実績終了日の無い着手済みのマイルストーン（`JCA-2`・`JCA-4`・`JCA-8`）、`actualFinish` か `stop` が `actualStart` より前のタスク（`JCA-1`・`JCA-2`）。
+- `JCR-38` 完了率からの実績最終日 —— 段 `JCS-3` は、`JCA-3`・`JCA-9` の `actualStop` を、表 7 で決めた実績開始日から `round(予定の期間（分） × percentComplete ÷ 100)` 分の稼働時間を進めた瞬間とすること（GRS 本体の仕様の `MR-7`。`round` は小数第 1 位を四捨五入する、`IMPS-473`）。<br>段 `JCS-3` は、予定の期間を、`start` から `finish` までの稼働時間とすること。端の日が非稼働日なら、段 `JCS-3` は、端の日を稼働日の時間帯で稼働したものとして数え、間の非稼働日を数えないこと（`IMPS-460`・`IMPS-413`）。<br>段 `JCS-3` は、稼働時間を、GRS 本体の仕様の `IMPS-762` が選ぶ 1 つのプロジェクトカレンダー（`Project.calendarUid` が指すカレンダー。指す先が無ければ `isBaseCalendar` が `true` で `ordinal` が最小のカレンダー。どちらも無ければ 表 T-209 の既定）で数えること。<br>同じ稼働時間に当たる瞬間が複数あるとき、段 `JCS-3` は、最も早い瞬間を使うこと（`IMPS-421`）。<br>段 `JCS-3` は、計算した瞬間を `YYYY-MM-DDTHH:MM:SS` で書くこと。<br>もし次のどれかである場合、段 `JCS-3` は、`JCA-3`・`JCA-9` の `actualStop` に、書く実績開始日と同じ値を書くこと: 計算した分が 0 である。`start`・`finish`・実績開始日のどれかが `YYYY-MM-DDTHH:MM` でも `YYYY-MM-DDTHH:MM:SS` でもない。カレンダーに稼働時間が無い。計算した瞬間が GRS 本体の仕様の 表 T-214 の範囲を外れる。<br>段 `JCS-3` の計算は、GRS の `working-calendar.ts` の `actualMinutesOf` と `instantAfterWorkingMinutes` と同じ値を返すこと。
+- `JCR-39` 設定と列の名 —— 段 `JCS-3` は、`documentSettings.scheduleCanvasElements` の `isPercentCompleteLabelVisible` を、同じ位置のキー `isActualToPlannedDurationLabelVisible` に替え、値を変えないこと（GRS 本体の仕様の `IMPS-2291`）。<br>段 `JCS-3` は、`documentSettings.tableWindows` のすべての窓の `columnFilters[].column` と `columnSort.column` の値 `percentComplete` を、`actualToPlannedDurationPercent` に替えること。
+- `JCR-40` 実績の換算の注 —— 段 `JCS-3` は、次のときに変換の注を出し、当たったタスクの uid を添えること（uid の添え方は `JCS-1` の注と同じ。1 つの注に当たったタスクは 1 行にまとめる）。段 `JCS-3` は、変換の注を、`JCR-33` の注の後に、下の表の行の順で並べること。<br>段 `JCS-3` は、キーの名だけを換えたとき、`JCR-39` の換算をしたとき、`resumeValid` を外したとき、`stop` か `actualFinish` があるタスクの `percentComplete` を外したとき、`percentComplete` の値 `0` を外したとき、対象の換算についての注を出さないこと。
+
+  | 注 | 出すとき | 文 |
+  |---|---|---|
+  | N1 | `JCA-5`〜`JCA-9` を使った | `A task had progress but no Actual Start. The converter set the Actual Start to the Planned Start. For a milestone, or if the Planned Start was later than the Actual Finish (or than the Actual Stop, if the task had no Actual Finish), the converter set the Actual Start to the Actual Finish or the Actual Stop` |
+  | N2 | `JCA-3`・`JCA-4`・`JCA-9` を使った | `A started task had no Actual Stop. The converter calculated the Actual Stop from the % Complete. If the % Complete was missing, 0 or not usable, the converter set the Actual Stop to the Actual Start` |
+  | N3 | `JCA-10` を使ったタスクの、0 より大きい `percentComplete` を外した | `DATA LOSS: A task had a % Complete but no actual dates, and the converter could not calculate dates from the % Complete, because the task is a milestone or the % Complete is over 100. The converter removed the % Complete and kept the task as not started` |
+  | N4 | `resume` を `plannedResume` に書かずに外した（未着手・完了のタスクと、`resumeValid` が `false` のタスク） | `DATA LOSS: The converter removed the Resume Date of a task, because only a suspended task with a confirmed Resume Date can have a Planned Resume` |
+  | N5 | `JCA-1`・`JCA-5`・`JCA-6` を使ったタスクの、`actualFinish` と値の違う `stop` を外した | `DATA LOSS: The converter removed the Actual Stop of a finished task, because a finished task has only an Actual Start and an Actual Finish` |
+
+  ⚠️ N1〜N5 の文は、オーナーの答え（BGQA144 の問 2）を待つ案である。
 
 - `JCR-6` 元の版から先の版へは、表 2 の段を古い順に 1 つずつ当てる。1 つの段が断れば、そこで止めて変換全体を断る（断った段の英語の理由を出す）。変換の注は段の順につないで 1 つの並びにする。
 - `JCR-7` 変換器は、先の版に、最新の版だけを選ばせること（`JDG-4335`、`CR-906` の 0 節 ③ の 1、`CR-943`） —— 最新でない `grsJsonVersion` の版（`1.0.0`）へ変換しても、今の GRS は開けない。<br>もし元の版が最新の版である場合、変換器は、変換せずに `JCW-20` を出すこと（コマンドは `skipped`）。

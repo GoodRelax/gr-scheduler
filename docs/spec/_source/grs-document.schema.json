@@ -60,9 +60,31 @@
   },
   {
    "grsJsonVersion": "2.0.0",
-   "kind": "removed",
+   "kind": "converted",
    "entity": "Task",
-   "column": "percentComplete"
+   "column": "resumeValid",
+   "rule": "IMPS-2290"
+  },
+  {
+   "grsJsonVersion": "2.0.0",
+   "kind": "converted",
+   "entity": "Task",
+   "column": "percentComplete",
+   "rule": "IMPS-2290"
+  },
+  {
+   "grsJsonVersion": "2.0.0",
+   "kind": "converted",
+   "entity": "documentSettings",
+   "column": "scheduleCanvasElements",
+   "rule": "IMPS-2291"
+  },
+  {
+   "grsJsonVersion": "2.0.0",
+   "kind": "converted",
+   "entity": "documentSettings",
+   "column": "tableWindows",
+   "rule": "IMPS-2291"
   }
  ],
  "type": "object",
