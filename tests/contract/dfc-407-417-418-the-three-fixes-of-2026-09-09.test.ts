@@ -146,8 +146,7 @@ describe('DFC-417: the progress marker reads S-24 for its stroke, and S-24 x S-3
         start: day(2),
         finish: day(12),
         actualStart: day(2),
-        stop: day(5),
-        percentComplete: 50,
+        actualStop: day(5),
       })],
       [{ taskShape: 'rectangle' }],
     )

@@ -59,7 +59,6 @@ export function taskGroupsDocument(asked: TaskGroupsDocument): string {
           start: startOf(index),
           finish: milestone ? startOf(index) : finishOf(index),
           milestone,
-          percentComplete: 0,
           ...(parentTaskUid === undefined ? {} : { parentTaskUid }),
           siblingIndex: siblingIndexOf(index),
           grs: {

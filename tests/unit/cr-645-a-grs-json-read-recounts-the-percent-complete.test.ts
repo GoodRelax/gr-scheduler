@@ -1,4 +1,4 @@
-// File: cr-645-a-grs-json-read-recounts-the-percent-complete.test: CR-645: reading a GRS JSON recounts percentComplete from the dates and tells RS-52; MSPDI keeps its value (FR-012, FR-021).
+// File: cr-645-a-grs-json-read-recounts-the-percent-complete.test: CR-645 as CR-949 left it: GRS JSON holds no percent; reading counts the actual to planned duration percent from the dates and tells no RS-52 (FR-012, IMPS-468).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
@@ -12,7 +12,11 @@ import type { ChosenFileWrite, FileReading, FileStore } from '../../src/adapter/
 import type { InputModifiers, KeyInput, PointerInput, PointerPhase } from '../../src/adapter/input-command-translator/input-command-translator'
 import type { Notification, ScreenPart, ScreenSurface, ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { blankTaskStyle, type Task } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, workingCalendarOf, type Task } from '../../src/entity/document-model/schedule/schedule'
+import {
+  actualToPlannedDurationPercent,
+  actualToPlannedDurationPercentCounterOf,
+} from '../../src/use-case/edit-document/actual-to-planned-duration-percent'
 import {
   frameLoop,
   type FrameEnvironment,
@@ -23,8 +27,6 @@ import { bare, specTable, type SpecRow, type SpecTable } from '../contract/spec-
 
 const LAST_SAVED_AT = '2026-10-03T09:00:00'
 
-const SPEC_DIR = join(process.cwd(), 'docs', 'spec')
-const REQUIREMENTS = readRepoFile(join(SPEC_DIR, '01-04-requirements.md'), 'utf8').replace(/\r\n/g, '\n')
 
 const TEMPLATE = JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
@@ -36,13 +38,6 @@ function rowOf(table: SpecTable, id: string): SpecRow {
   return found
 }
 
-// Spec: FR-012
-function statementOfFr012(): string {
-  const begin = REQUIREMENTS.indexOf('**UID**: FR-012')
-  const end = REQUIREMENTS.indexOf('**Relations**', begin)
-  if (begin < 0 || end < 0) throw new Error('FR-012 is not where the requirements keep it')
-  return REQUIREMENTS.slice(begin, end)
-}
 
 // Why: the times GRS writes (T-350), so each day is whole under FR-054's instant reading (CR-710).
 const stored = (dayOfMonth: number): string => `2026-01-${String(dayOfMonth).padStart(2, '0')}T08:00:00`
@@ -57,7 +52,6 @@ const taskRow = (uid: number, part: Record<string, unknown>): Record<string, unk
   start: stored(5),
   finish: storedEnd(12),
   milestone: false,
-  percentComplete: 0,
   grs: { style: blankTaskStyle(false), taskGroupId: ROW },
   ...part,
 })
@@ -85,38 +79,34 @@ const documentObject = (tasks: readonly Record<string, unknown>[]): Record<strin
 }
 
 // Why: Mon 5 Jan to Mon 12 Jan 2026 is a plan of 6 working days (FR-012 since CR-667: both end days count).
-const UNSTARTED_WRITTEN_70 = taskRow(1, { percentComplete: 70 })
+const UNSTARTED = taskRow(1, {})
 // Why: begun Mon 5, stopped Tue 6 = 2 working days held (FR-011 counts both end days), so round(2 / 6 x 100) = 33.
-const RUNNING_WRITTEN_0 = taskRow(2, { actualStart: stored(5), stop: storedEnd(6), resumeValid: true })
-// Why: a one-day plan finished in its one day is 100 whatever was written (FR-012, CR-667).
-const POINT_FINISHED_WRITTEN_30 = taskRow(3, {
+const RUNNING_33 = taskRow(2, { actualStart: stored(5), actualStop: storedEnd(6) })
+// Why: a one-day plan finished in its one day is 100 (FR-012, CR-667).
+const POINT_FINISHED = taskRow(3, {
   start: stored(7),
   finish: storedEnd(7),
   actualStart: stored(7),
   actualFinish: storedEnd(7),
-  resumeValid: false,
-  percentComplete: 30,
 })
-const AGREEING = taskRow(4, { percentComplete: 0 })
-const RUNNING_WRITTEN_40 = taskRow(5, {
+// Why: a plan Mon 5 .. Fri 9 of 5 working days, stopped Wed 7 = 3 days held, so 60.
+const RUNNING_60 = taskRow(5, {
   finish: storedEnd(9),
   actualStart: stored(5),
-  stop: storedEnd(7),
-  resumeValid: true,
-  percentComplete: 40,
+  actualStop: storedEnd(7),
 })
-const { percentComplete: _runningPercentComplete, ...RUNNING_WITHOUT_PERCENT_COMPLETE } = RUNNING_WRITTEN_40
 
-const disagreeingText = (): string =>
-  JSON.stringify(documentObject([
-    UNSTARTED_WRITTEN_70, RUNNING_WRITTEN_0, POINT_FINISHED_WRITTEN_30, AGREEING, RUNNING_WITHOUT_PERCENT_COMPLETE,
-  ]))
+const datesOnlyText = (): string => JSON.stringify(documentObject([UNSTARTED, RUNNING_33, POINT_FINISHED, RUNNING_60]))
 
 const taskOf = (document: Document, uid: number): Task => {
   const found = (document.scheduleData.tasks ?? []).find((one) => one.uid === uid)
   if (found === undefined) throw new Error(`no Task ${uid}`)
   return found
 }
+
+// Spec: UF-75
+const percentOf = (document: Document, uid: number): number =>
+  actualToPlannedDurationPercent(workingCalendarOf(document.scheduleData), taskOf(document, uid))
 
 const greatest = (): string => TEMPLATE['grsJsonVersion'] as string
 
@@ -129,83 +119,83 @@ function currentDocument(): Document {
   return read.document
 }
 
-describe('CR-645 the clauses as the manuscript holds them', () => {
-  it('FR-012: a GRS JSON read recounts, an MSPDI read keeps, and the recount is told', () => {
-    const statement = statementOfFr012()
-    expect(statement).toContain('`GRS` が `GRS JSON` を読んだとき、`GRS` は、格納済みの完了率を日付から数え直すこと。')
-    expect(statement).toContain('`GRS` は、`MSPDI` を読んだときに完了率を数え直さないこと。')
-    expect(statement).toContain('`NT-3` と `RS-52`')
-    expect(statement).toContain('`GRS` は、完了率の数え直しだけを理由に、未保存の編集（`FR-100`）を立てないこと。')
+describe('CR-645 the clauses as the manuscript holds them after CR-949', () => {
+  // Spec: FR-012, IMPS-468
+  it('IMPS-468: a GRS JSON read counts the percent from the dates and the calendar, and tells no RS-52', () => {
+    const cells = rowOf(specTable('T-398'), 'IMPS-468').cells.join(' | ')
+    expect(cells).toContain('`GRS` は文書の日付とプロジェクトカレンダーから予実期間比を求めること')
+    expect(cells).toContain('`GRS` は、文書を開いたときの計算を `RS-52` で知らせないこと。')
   })
 
-  it('OP-6: percentComplete is not restored but recounted', () => {
-    const cells = rowOf(specTable('T-024a'), 'OP-6').cells.join(' | ')
-    expect(cells).toContain('`GRS` は、`Task` の `percentComplete` を、文書の値から復元する代わりに、日付から数え直すこと')
-  })
-
-  it('RS-52 (NT-3): the reason names both a calendar change and a GRS JSON read', () => {
+  // Spec: RS-52, IMPS-465
+  it('RS-52 (NT-3): the reason names a calendar edit only, not a GRS JSON read', () => {
     const row = rowOf(specTable('T-233'), 'RS-52')
     expect(bare(row.by['作法'] ?? '')).toBe('NT-3')
-    expect(row.cells.join(' | ')).toContain('`GRS JSON` を読んだとき')
+    expect(row.cells.join(' | ')).toContain('プロジェクトカレンダーを編集して')
+    expect(row.cells.join(' | ')).not.toContain('`GRS JSON` を読んだとき')
   })
-
 })
 
-describe('FR-012: documentFromJson recounts percentComplete from the dates', () => {
-  const read = documentFromJson(disagreeingText(), greatest())
+describe('FR-012: documentFromJson gives a document whose percent is counted from the dates', () => {
+  const read = documentFromJson(datesOnlyText(), greatest())
   if (!read.ok) throw new Error(`refused: ${JSON.stringify(read.faults).slice(0, 400)}`)
 
-  it('an unstarted Task written as 70 reads as 0', () => {
-    expect(taskOf(read.document, 1).percentComplete).toBe(0)
+  // Spec: IMPS-459
+  it('an unstarted Task reads as 0', () => {
+    expect(percentOf(read.document, 1)).toBe(0)
   })
 
   // Spec: IMPS-468
-  it('a running Task written as 0 reads as its worked days over its plan, 33', () => {
-    expect(taskOf(read.document, 2).percentComplete).toBe(33)
+  it('a running Task reads as its worked days over its plan, 33', () => {
+    expect(percentOf(read.document, 2)).toBe(33)
   })
 
-  it('a finished one-day Task written as 30 reads as 100', () => {
-    expect(taskOf(read.document, 3).percentComplete).toBe(100)
+  it('a finished one-day Task reads as 100', () => {
+    expect(percentOf(read.document, 3)).toBe(100)
   })
 
-  it('RS-52: the reading counts the Tasks whose value moved, and only those', () => {
-    expect(taskOf(read.document, 4).percentComplete).toBe(0)
-    expect(taskOf(read.document, 5).percentComplete).toBe(60)
-    expect(read.recountedCount).toBe(3)
+  it('a Task stopped after 3 of 5 planned days reads as 60', () => {
+    expect(percentOf(read.document, 5)).toBe(60)
   })
 
-  it('a document whose values agree with its dates reads with nothing recounted', () => {
-    const again = documentFromJson(jsonFromDocument((read.document) as never), greatest())
-    if (!again.ok) throw new Error('the recounted document was refused')
-    expect(again.recountedCount).toBe(0)
+  // Spec: FR-012, IMPS-459
+  // Why: No percent is stored, so a write and a read give the same document.
+  it('a document written and read again holds no percent key and counts the same percents', () => {
+    const written = jsonFromDocument((read.document) as never)
+    expect(written).not.toContain('percentComplete')
+    expect(written).not.toContain('actualToPlannedDurationPercent')
+    const again = documentFromJson(written, greatest())
+    if (!again.ok) throw new Error('the written document was refused')
+    expect([1, 2, 3, 5].map((uid) => percentOf(again.document, uid))).toEqual([0, 33, 100, 60])
   })
 
-  it('VC-5: after the recount a positive value without actualStart is left nowhere', () => {
-    const standing = (read.document.scheduleData.tasks ?? []).filter(
-      (one) => (one.percentComplete ?? 0) > 0 && one.actualStart === undefined,
-    )
-    expect(standing).toEqual([])
+  // Spec: IMPS-475, IMPS-476
+  // Why: the per-document counter the search and the report read is the same formula as the one-Task call.
+  it('the counter of a whole document gives every Task the percent of the one-Task call', () => {
+    const counted = actualToPlannedDurationPercentCounterOf(read.document.scheduleData)
+    const uids = [1, 2, 3, 5]
+    expect(uids.map((uid) => counted(taskOf(read.document, uid)))).toEqual(uids.map((uid) => percentOf(read.document, uid)))
   })
 })
 
-describe('FR-012 / IO-7: a GRS JSON embedded in a single .html is recounted too', () => {
-  it('the embedded document reads with the same recount', () => {
-    const html = `<!doctype html><html><head></head><body><script type="application/json" id="grs-document">${disagreeingText()}</script></body></html>`
+describe('FR-012 / IO-7: a GRS JSON embedded in a single .html counts the same percent', () => {
+  // Spec: IMPS-468, IO-7
+  it('the embedded document reads with the same percents', () => {
+    const html = `<!doctype html><html><head></head><body><script type="application/json" id="grs-document">${datesOnlyText()}</script></body></html>`
     const read = documentFromEmbeddedHtml(html, ['grs-document'], greatest())
     if (!read.ok) throw new Error(`refused: ${JSON.stringify(read).slice(0, 400)}`)
-    expect(taskOf(read.document, 1).percentComplete).toBe(0)
-    expect(read.recountedCount).toBe(3)
+    expect([1, 2, 3, 5].map((uid) => percentOf(read.document, uid))).toEqual([0, 33, 100, 60])
   })
 })
 
-describe('FR-012 / FR-021: an MSPDI read keeps the value it carried', () => {
+describe('FR-012 / FR-021: an MSPDI read counts the percent from the dates it reads', () => {
   // Spec: IMPS-469
-  it('a Task written as 70 with no actuals still reads as 70', () => {
-    const source = documentObject([UNSTARTED_WRITTEN_70, AGREEING]) as unknown as Document
+  it('an unstarted Task with no actuals reads as 0', () => {
+    const source = documentObject([UNSTARTED]) as unknown as Document
     const text = mspdiFromDocument(source, LAST_SAVED_AT).text
     const read = documentFromMspdi(text, source)
     if (!read.ok) throw new Error(`refused: ${JSON.stringify(read.faults).slice(0, 400)}`)
-    expect(taskOf(read.document, 1).percentComplete).toBe(70)
+    expect(percentOf(read.document, 1)).toBe(0)
   })
 })
 
@@ -339,6 +329,11 @@ async function openedByReplacing(text: string, fileName: string): Promise<Opened
   answer({ ok: true, file: { bytes: new TextEncoder().encode(text), fileName } })
   await settle()
   runFrames()
+  if (views[views.length - 1]?.openModal?.surface === partNameOf('U-72')) {
+    press({ part: partNameOf('U-72'), confirmationAnswer: 'proceed' })
+    await settle()
+    runFrames()
+  }
   press({ part: partNameOf('U-56'), entry: 'IC-71' })
   await settle()
   runFrames()
@@ -360,48 +355,28 @@ async function openedByReplacing(text: string, fileName: string): Promise<Opened
   }
 }
 
-describe('RS-52 (NT-3): opening a GRS JSON that disagrees with its dates tells the recount on the Import Report Dialog (CR-712)', () => {
-  // Spec: IMPS-470
-  it('the Import Report Dialog line carries the number of Tasks whose value moved, and the opened document holds the recount', async () => {
-    const { loop, notifications, reportLines } = await openedByReplacing(disagreeingText(), 'incoming.json')
-    expect(taskOf(loop.document(), 1).percentComplete).toBe(0)
-    expect(notifications().find((one) => one.text === reasonTextOf('RS-52'))).toBeUndefined()
-    const told = reportLines().find((one) => one.reason === 'RS-52')
-    expect(told?.text).toBe(reasonTextOf('RS-52'))
-    expect(told?.count).toBe(3)
-  })
-
-  // Spec: IMPS-468, IMPS-470
-  it('SCN-280 GRS fills missing percent complete without a recount notice @UC-018.OK', async () => {
-    const { percentComplete: _unstartedPercentComplete, ...unstartedWithoutPercentComplete } = taskRow(6, {})
-    const text = JSON.stringify(documentObject([RUNNING_WITHOUT_PERCENT_COMPLETE, unstartedWithoutPercentComplete]))
+describe('IMPS-468: opening a GRS JSON counts the percent and tells no RS-52 (CR-949)', () => {
+  // Spec: IMPS-468, SCN-280
+  it('SCN-280 GRS は日付から予実期間比を示す @UC-018.OK', async () => {
+    const text = JSON.stringify(documentObject([RUNNING_60, UNSTARTED]))
     const { loop, notifications, reportLines } = await openedByReplacing(text, 'incoming.json')
-    expect(taskOf(loop.document(), 5).percentComplete).toBe(60)
-    expect(taskOf(loop.document(), 6).percentComplete ?? 0).toBe(0)
+    expect(percentOf(loop.document(), 5)).toBe(60)
+    expect(percentOf(loop.document(), 1)).toBe(0)
     expect(notifications().find((one) => one.text === reasonTextOf('RS-52'))).toBeUndefined()
     expect(reportLines().find((one) => one.reason === 'RS-52')).toBeUndefined()
   })
 
-  // Spec: IMPS-470
-  it('SCN-281 GRS tells the recount for a written percent complete that changes @UC-018.OK', async () => {
-    const text = JSON.stringify(documentObject([RUNNING_WRITTEN_40]))
-    const { loop, reportLines } = await openedByReplacing(text, 'incoming.json')
-    expect(taskOf(loop.document(), 5).percentComplete).toBe(60)
-    const told = reportLines().find((one) => one.reason === 'RS-52')
-    expect(told?.text).toBe(reasonTextOf('RS-52'))
-    expect(told?.count).toBe(1)
-  })
-
   // Spec: IMPS-471, IMPS-472
-  it('FR-012 / FR-100: a recount alone leaves no unsaved edits after a replacing open', async () => {
-    const { loop } = await openedByReplacing(disagreeingText(), 'incoming.json')
+  it('FR-012 / FR-100: counting the percent leaves no unsaved edits after a replacing open', async () => {
+    const { loop } = await openedByReplacing(datesOnlyText(), 'incoming.json')
     expect(loop.hasUnsavedEdits()).toBe(false)
   })
 
-  it('FR-012 / FR-021: opening an MSPDI with the same value tells no recount and keeps 70', async () => {
-    const source = documentObject([UNSTARTED_WRITTEN_70, AGREEING]) as unknown as Document
+  // Spec: IMPS-469
+  it('FR-012 / FR-021: opening an MSPDI tells no RS-52 and counts 0 for an unstarted Task', async () => {
+    const source = documentObject([UNSTARTED]) as unknown as Document
     const { loop, notifications, reportLines } = await openedByReplacing(mspdiFromDocument(source, LAST_SAVED_AT).text, 'incoming.xml')
-    expect(taskOf(loop.document(), 1).percentComplete).toBe(70)
+    expect(percentOf(loop.document(), 1)).toBe(0)
     expect(notifications().find((one) => one.text === reasonTextOf('RS-52'))).toBeUndefined()
     expect(reportLines().find((one) => one.reason === 'RS-52')).toBeUndefined()
   })

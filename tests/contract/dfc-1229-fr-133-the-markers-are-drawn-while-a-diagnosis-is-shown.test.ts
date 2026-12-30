@@ -53,7 +53,7 @@ const documentWith = (isProgressMarkerVisible: boolean): Document => {
       tasks: [
         {
           uid: 1, name: 'Held', start: '2026-04-06T00:00:00', finish: '2026-04-20T00:00:00',
-          milestone: false, percentComplete: 0, siblingIndex: 0,
+          milestone: false, siblingIndex: 0,
           grs: {
             style: {
               taskShape: 'rectangle',

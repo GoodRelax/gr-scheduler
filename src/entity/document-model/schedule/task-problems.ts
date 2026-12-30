@@ -42,11 +42,11 @@ export function tasksWithActualAfter(schedule: ScheduleData, now: string, isTime
   if (nowInstant === null || today === null) return NO_ROWS
   if (!isTimeOfDayVisible) {
     return uidsOf(schedule.tasks ?? NO_ROWS, (task) =>
-      [dayOnSideOf(task.actualStart, startSideOf(task)), dayOnSideOf(task.actualFinish, 'finish'), dayOnSideOf(task.stop, 'finish')]
+      [dayOnSideOf(task.actualStart, startSideOf(task)), dayOnSideOf(task.actualFinish, 'finish'), dayOnSideOf(task.actualStop, 'finish')]
         .some((day) => day !== null && compareDays(day, today) > 0))
   }
   return uidsOf(schedule.tasks ?? NO_ROWS, (task) =>
-    [task.actualStart, task.actualFinish, task.stop].some((text) => (instantOf(text) ?? nowInstant) > nowInstant))
+    [task.actualStart, task.actualFinish, task.actualStop].some((text) => (instantOf(text) ?? nowInstant) > nowInstant))
 }
 
 // Why: a lag that runs out of the accepted days ends beyond every start, on the side the lag points to.

@@ -12,7 +12,7 @@ import {
   HOST_STUB,
   VIEWPORT,
   answerConfirmation,
-  dismissStandingNotification,
+  acceptExportLimitations,
   enableAgentApi,
   openByDrop,
   openThroughIc1,
@@ -36,9 +36,9 @@ async function writeOut(page: Page, format: string): Promise<Written> {
   const before = (await savedFiles(page)).length
   await press(page, 'IC-2')
   await page.click('[data-role="Save As Dialog"] [data-format="' + format + '"]')
+  if (format === 'IO-1') await acceptExportLimitations(page)
   await expect.poll(async () => (await savedFiles(page)).length, { message: 'the ' + format + ' file is written' }).toBe(before + 1)
   await settle(page)
-  await dismissStandingNotification(page, 'RS-77')
   return (await savedFiles(page))[before]!
 }
 
@@ -72,9 +72,37 @@ async function newDocument(page: Page): Promise<void> {
   await expect.poll(async () => ((await readDoc(page)).scheduleData.tasks ?? []).length, { message: 'premise: N leaves the empty document' }).toBe(0)
 }
 
+const WORK_AND_COST = [
+  'Work', 'RegularWork', 'OvertimeWork', 'ActualWork', 'ActualOvertimeWork', 'ActualWorkProtected',
+  'ActualOvertimeWorkProtected', 'RemainingWork', 'RemainingOvertimeWork', 'WorkVariance', 'BudgetWork',
+  'Cost', 'OvertimeCost', 'ActualCost', 'ActualOvertimeCost', 'RemainingCost', 'RemainingOvertimeCost',
+  'FixedCost', 'FixedCostAccrual', 'CostVariance', 'BudgetCost', 'ACWP', 'BCWS', 'BCWP', 'CV', 'SV', 'VAC',
+  'StandardRate', 'OvertimeRate', 'CostPerUse', 'Rates', 'TimephasedData',
+]
+
+// Spec: NR-7, IMPS-878, T-762, T-764, FR-057
+// Why: keyed by parent and element name; the children listed are rebuilt by the export and checked against their rows elsewhere.
+const REBUILT_BY_EXPORT: Readonly<Record<string, readonly string[]>> = {
+  '>Project': ['FinishDate', 'CalendarUID'],
+  'Tasks>Task': [
+    'Start', 'Finish', 'Duration', 'ActualStart', 'ActualFinish', 'Stop', 'Resume', 'ResumeValid', 'PercentComplete',
+    'ActualDuration', 'RemainingDuration', 'PercentWorkComplete', 'PhysicalPercentComplete', 'CalendarUID',
+    'IgnoreResourceCalendar', ...WORK_AND_COST,
+  ],
+  // Spec: EX-11, EX-12
+  'ex11Target>Task': ['ConstraintType', 'ConstraintDate', 'ManualStart', 'ManualFinish', 'ManualDuration', 'FreeSlack', 'TotalSlack', 'StartSlack', 'FinishSlack'],
+  // Spec: EX-50
+  'parent>Task': ['Contact'],
+  'Assignments>Assignment': ['Start', 'Finish', 'ActualStart', 'ActualFinish', 'Stop', 'Resume', 'PercentWorkComplete', 'Units', ...WORK_AND_COST],
+  'Resources>Resource': WORK_AND_COST,
+  'Task>Baseline': WORK_AND_COST,
+  'Resource>Baseline': WORK_AND_COST,
+  'Assignment>Baseline': WORK_AND_COST,
+}
+
 // Spec: T-228, NR-2, NR-3, NR-4, NR-5, NR-6, NR-7
 // Why: FR-021 compares children by (namespace URI, local name), same-named siblings in order, typed values as values,
-// durations as amounts, LastSaved dropped; byUid / skip* serve the cases that add a task.
+// durations as amounts, LastSaved and the NR-7 rebuilt items dropped; byUid / skip* serve the cases that add a task.
 async function mspdiDifferences(
   page: Page,
   left: string,
@@ -82,7 +110,7 @@ async function mspdiDifferences(
   options: { byUid?: boolean; skipUids?: string[]; skipTaskLeaves?: string[] } = {},
 ): Promise<string[]> {
   return page.evaluate(
-    ({ left, right, options }) => {
+    ({ left, right, options, rebuilt }) => {
       const parse = (text: string): Element => {
         const root = new DOMParser().parseFromString(text, 'application/xml').documentElement
         for (const made of [...root.children].filter((k) => k.localName === 'LastSaved')) made.remove()
@@ -103,7 +131,17 @@ async function mspdiDifferences(
       const out: string[] = []
       const walk = (a: Element, b: Element, path: string): void => {
         if (out.length > 200) return
-        const keep = (parent: Element) => (k: Element) => !(parent.localName === 'Task' && skipLeaves.has(k.localName)) && !(k.localName === 'Task' && skipUids.has(uidOf(k)))
+        const isRebuilt = (parent: Element, k: Element): boolean => {
+          const listed = rebuilt[(parent.parentElement?.localName ?? '') + '>' + parent.localName] ?? []
+          if (listed.includes(k.localName)) return true
+          const isTask = parent.parentElement?.localName === 'Tasks'
+          if (isTask && ex11Targets.has(uidOf(parent)) && (rebuilt['ex11Target>Task'] ?? []).includes(k.localName)) return true
+          if (isTask && parents.has(uidOf(parent)) && (rebuilt['parent>Task'] ?? []).includes(k.localName)) return true
+          const number = [...k.children].find((c) => c.localName === 'Number')?.textContent
+          return parent.parentElement?.localName === 'Tasks' && k.localName === 'Baseline' && number === '0'
+        }
+        const keep = (parent: Element) => (k: Element) =>
+          !isRebuilt(parent, k) && !(parent.localName === 'Task' && skipLeaves.has(k.localName)) && !(k.localName === 'Task' && skipUids.has(uidOf(k)))
         const kidsA = [...a.children].filter(keep(a))
         const kidsB = [...b.children].filter(keep(b))
         if (kidsA.length === 0 && kidsB.length === 0) {
@@ -139,10 +177,26 @@ async function mspdiDifferences(
           for (let i = 0; i < Math.min(la.length, lb.length); i++) walk(la[i]!, lb[i]!, path + '/' + local + '[' + i + ']')
         }
       }
-      walk(parse(left), parse(right), '')
+      const leftRoot = parse(left)
+      const rightRoot = parse(right)
+      // Why: EX-11 rewrites only a task whose written Start or Finish moved; EX-50 rebuilds only a parent's Contact.
+      const tasksIn = (root: Element): Element[] => [...root.children].filter((k) => k.localName === 'Tasks').flatMap((k) => [...k.children])
+      const leafOf = (task: Element, name: string): string => [...task.children].find((k) => k.localName === name)?.textContent ?? ''
+      const leftByUid = new Map(tasksIn(leftRoot).map((t) => [uidOf(t), t]))
+      const ex11Targets = new Set<string>()
+      const parents = new Set<string>()
+      const rightTasks = tasksIn(rightRoot)
+      rightTasks.forEach((task, at) => {
+        const before = leftByUid.get(uidOf(task))
+        const moved = (name: string): boolean => before === undefined || Date.parse(leafOf(task, name)) !== Date.parse(leafOf(before, name))
+        if (moved('Start') || moved('Finish')) ex11Targets.add(uidOf(task))
+        const next = rightTasks[at + 1]
+        if (next !== undefined && Number(leafOf(next, 'OutlineLevel')) > Number(leafOf(task, 'OutlineLevel'))) parents.add(uidOf(task))
+      })
+      walk(leftRoot, rightRoot, '')
       return out
     },
-    { left, right, options },
+    { left, right, options, rebuilt: REBUILT_BY_EXPORT },
   )
 }
 
@@ -212,14 +266,15 @@ test.describe('B3 -- MSPDI and GRS JSON exports on the shipped build', () => {
     check((await writeOut(page, 'IO-2')).text, 'the imported MSPDI')
   })
 
-  // Spec: FR-021, T-228, NR-1, NR-3, NR-7, EX-15, FR-011
-  test('DFC-1017: an MSPDI written without an edit keeps the root namespace URI, adds no Stop and equals the file after T-228 normalization', async () => {
+  // Spec: FR-021, T-228, NR-1, NR-3, NR-7, EX-15, EX-28, IMPS-422
+  test('DFC-1017: an MSPDI written without an edit keeps the root namespace URI, writes Stop for each in-progress or suspended task and equals the file after T-228 normalization', async () => {
     const original = readSample(SMALL)
     await openMspdi(page, SMALL, original)
+    const unfinished = ((await readDoc(page)).scheduleData.tasks ?? []).filter((one) => one.actualStart !== undefined && one.actualFinish === undefined)
     const written = await writeOut(page, 'IO-1')
     const namespaceOf = (text: string): string => /<Project[^>]*\sxmlns="([^"]*)"/.exec(text)?.[1] ?? ''
     expect(namespaceOf(written.text), 'EX-15: the root keeps the namespace URI the source named').toBe(namespaceOf(original))
-    expect((written.text.match(/<Stop>/g) ?? []).length, 'FR-011: a task without Stop gets none while its actual is unedited').toBe((original.match(/<Stop>/g) ?? []).length)
+    expect((written.text.match(/<Task>[\s\S]*?<\/Task>/g) ?? []).filter((one) => one.includes('<Stop>')).length, 'EX-28: one Stop for each in-progress or suspended task, unedited too').toBe(unfinished.length)
     expect(await mspdiDifferences(page, original, written.text), 'FR-021: equal after the normalization of table T-228').toEqual([])
   })
 
@@ -275,7 +330,7 @@ test.describe('B3 -- MSPDI and GRS JSON exports on the shipped build', () => {
     expect(moved, 'DV-4: the IDs before the added task stay; the IDs after it move by one').toEqual([])
   })
 
-  // Spec: DV-8, EX-11, EX-12, FR-054, IMPS-760, S-580
+  // Spec: DV-8, EX-11, EX-12, EX-32, EX-47, CM-13, FR-054, IMPS-760, S-580
   test('DFC-666: a date-edited and a GRS-made task carry a Duration rebuilt from start, finish and the calendar; unedited tasks keep theirs', async () => {
     const original = readSample(SMALL)
     await openMspdi(page, SMALL, original)
@@ -283,9 +338,10 @@ test.describe('B3 -- MSPDI and GRS JSON exports on the shipped build', () => {
     expect(/<FromDate>2026-06-/.test(original), 'premise: no exception in June 2026').toBe(false)
     const group = (await readDoc(page)).scheduleData.tasks.find((t) => t['uid'] === 4)!['grs']['taskGroupId']
     const before = (await readDoc(page)).scheduleData.tasks.map((t) => String(t['uid']))
+    // Why: tasks 3 and 5 are finished, so EX-47 writes their actual dates and EX-12 rebuilds Duration from them (EX-32).
     const edited = await apply(page, [
-      { type: 'editTask', taskUid: 3, set: { start: '2026-06-11T08:00:00' } },
-      { type: 'editTask', taskUid: 5, set: { finish: '2026-06-19T17:00:00' } },
+      { type: 'setTaskProgressStatus', taskUid: 3, progressStatus: 'finished', actualStart: '2026-06-11T08:00:00', actualFinish: '2026-06-15T17:00:00' },
+      { type: 'setTaskProgressStatus', taskUid: 5, progressStatus: 'finished', actualStart: '2026-06-16T08:00:00', actualFinish: '2026-06-19T17:00:00' },
       { type: 'createTask', taskShape: 'rectangle', start: '2026-06-22T08:00:00', finish: '2026-06-26T17:00:00', taskGroupId: group },
     ])
     expect(edited.isAccepted, 'premise: the edits are accepted').toBe(true)

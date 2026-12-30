@@ -43,8 +43,8 @@ const START_SCROLL = {
 } as const
 
 function documentWithPinned(pinned: readonly string[]): Document {
-  const { parentTaskUid: _parent, actualStart: _start, stop: _stop, actualFinish: _finish, resume: _resume,
-    resumeValid: _valid, percentComplete: _percent, predecessorLinks: _links, grs, ...kept } = templateTasks[0] as Loose
+  const { parentTaskUid: _parent, actualStart: _start, actualStop: _stop, actualFinish: _finish, plannedResume: _resume,
+    resumeValid: _valid, predecessorLinks: _links, grs, ...kept } = templateTasks[0] as Loose
   const task: Loose = {
     ...kept,
     uid: TARGET_UID,

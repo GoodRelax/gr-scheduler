@@ -186,8 +186,9 @@ describe(`a timed card leaves on its deadline -- ${NT_2_GONE_AFTER_S_542}`, () =
     expect(standingReasons(after)).toEqual(['RS-1'])
   })
 
-  it('RS-77, the new timed row, goes the same way', () => {
-    const after = stepped(emptyScreenSession, [raised('RS-77'), elapsed('RS-77')])
+  // Why: the timed row this case used left with CR-949; RS-116, a timed row of the MSPDI import, stands for a later one.
+  it('RS-116, a later timed row, goes the same way', () => {
+    const after = stepped(emptyScreenSession, [raised('RS-116'), elapsed('RS-116')])
     expect(after.notifications.currentNotificationDisplayState.kind).toBe('hidden')
   })
 

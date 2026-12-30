@@ -243,6 +243,8 @@ export type ReasonRow =
   | 'RS-79'
   | 'RS-80'
   | 'RS-81'
+  | 'RS-120'
+  | 'RS-122'
   | 'RS-96'
   | 'RS-109'
   | 'RS-112'
@@ -276,6 +278,7 @@ export type ReasonRow =
   | 'RS-91'
   | 'RS-49'
   | 'RS-50'
+  | 'RS-121'
   | 'RS-51'
   | 'RS-52'
   | 'RS-89'
@@ -316,9 +319,6 @@ export type ReasonRow =
   | 'RS-75'
   | 'RS-76'
   | 'RS-117'
-  | 'RS-118'
-  | 'RS-119'
-  | 'RS-77'
   | 'RS-92'
   | 'RS-97'
   | 'RS-98'
@@ -382,6 +382,8 @@ export type QuestionRow =
   | 'QN-19'
   | 'QN-20'
   | 'QN-21'
+  | 'QN-22'
+  | 'QN-23'
   | 'QN-8'
 
 // Spec: T-037
@@ -413,6 +415,8 @@ export const NOTIFICATION_MANNER_OF_REASON: Readonly<Record<NotificationReason, 
   'RS-79': 'NT-6',
   'RS-80': 'NT-6',
   'RS-81': 'NT-1',
+  'RS-120': 'NT-1',
+  'RS-122': 'NT-1',
   'RS-96': 'NT-1',
   'RS-109': 'NT-1',
   'RS-112': 'NT-5',
@@ -446,6 +450,7 @@ export const NOTIFICATION_MANNER_OF_REASON: Readonly<Record<NotificationReason, 
   'RS-91': 'NT-1',
   'RS-49': 'NT-3',
   'RS-50': 'NT-5',
+  'RS-121': 'NT-5',
   'RS-51': 'NT-5',
   'RS-52': 'NT-3',
   'RS-89': 'NT-3',
@@ -486,9 +491,6 @@ export const NOTIFICATION_MANNER_OF_REASON: Readonly<Record<NotificationReason, 
   'RS-75': 'NT-3a',
   'RS-76': 'NT-3a',
   'RS-117': 'NT-3a',
-  'RS-118': 'NT-5',
-  'RS-119': 'NT-5',
-  'RS-77': 'NT-5',
   'RS-92': 'NT-5',
   'RS-97': 'NT-1',
   'RS-98': 'NT-5',
@@ -548,6 +550,8 @@ export const NOTIFICATION_DISPLAY_OF_REASON: Readonly<Record<NotificationReason,
   'RS-79': 'show',
   'RS-80': 'show',
   'RS-81': 'show',
+  'RS-120': 'show',
+  'RS-122': 'show',
   'RS-96': 'show',
   'RS-109': 'show',
   'RS-112': 'report',
@@ -581,8 +585,9 @@ export const NOTIFICATION_DISPLAY_OF_REASON: Readonly<Record<NotificationReason,
   'RS-91': 'show',
   'RS-49': 'hide',
   'RS-50': 'report',
+  'RS-121': 'report',
   'RS-51': 'report',
-  'RS-52': 'report',
+  'RS-52': 'show',
   'RS-89': 'show',
   'RS-90': 'show',
   'RS-104': 'show',
@@ -621,9 +626,6 @@ export const NOTIFICATION_DISPLAY_OF_REASON: Readonly<Record<NotificationReason,
   'RS-75': 'show',
   'RS-76': 'show',
   'RS-117': 'show',
-  'RS-118': 'report',
-  'RS-119': 'report',
-  'RS-77': 'autoDismiss',
   'RS-92': 'autoDismiss',
   'RS-97': 'show',
   'RS-98': 'autoDismiss',
@@ -683,6 +685,8 @@ export const NOTIFICATION_WORDS_ROW_OF_REASON: Readonly<Record<NotificationReaso
   'RS-79': 'RS-79',
   'RS-80': 'RS-80',
   'RS-81': 'RS-81',
+  'RS-120': 'RS-120',
+  'RS-122': 'RS-122',
   'RS-96': 'RS-96',
   'RS-109': 'RS-109',
   'RS-112': 'RS-112',
@@ -716,6 +720,7 @@ export const NOTIFICATION_WORDS_ROW_OF_REASON: Readonly<Record<NotificationReaso
   'RS-91': 'RS-91',
   'RS-49': 'RS-49',
   'RS-50': 'RS-50',
+  'RS-121': 'RS-121',
   'RS-51': 'RS-51',
   'RS-52': 'RS-52',
   'RS-89': 'RS-89',
@@ -756,9 +761,6 @@ export const NOTIFICATION_WORDS_ROW_OF_REASON: Readonly<Record<NotificationReaso
   'RS-75': 'RS-75',
   'RS-76': 'RS-76',
   'RS-117': 'RS-117',
-  'RS-118': 'RS-118',
-  'RS-119': 'RS-119',
-  'RS-77': 'RS-77',
   'RS-92': 'RS-92',
   'RS-97': 'RS-97',
   'RS-98': 'RS-98',

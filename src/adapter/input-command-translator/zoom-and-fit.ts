@@ -28,7 +28,7 @@ import {
   withVerticalZoomRatio,
   type DocumentSettings,
 } from '../../entity/document-model/document-settings/document-settings'
-import { showModeWritesFor, type DocumentCommand } from '../../use-case/edit-document/edit-document'
+import { actualToPlannedDurationPercentCounterOf, showModeWritesFor, type DocumentCommand } from '../../use-case/edit-document/edit-document'
 import type { ShowModeEvent } from '../../use-case/edit-document/edit-document'
 import { isPlaceNamed } from '../../use-case/show-range/show-range'
 import {
@@ -604,7 +604,8 @@ function laidAtZoomOf(context: InputContext, settings: DocumentSettings, zoomY: 
     taskGroupControlsHeightPx: context.taskGroupControlsHeightPx,
     shownTaskUids: null,
   }
-  const documentLayout = documentLayoutOf(laidWith.schedule, laidWith.settings, laidWith.regions, undefined, laidWith.taskGroupControlsHeightPx)
+  const documentLayout = documentLayoutOf(laidWith.schedule, laidWith.settings, laidWith.regions, undefined, laidWith.taskGroupControlsHeightPx,
+                                          null, actualToPlannedDurationPercentCounterOf(laidWith.schedule))
   return { documentLayout, laidWith }
 }
 
@@ -793,7 +794,8 @@ function fitOf(
   shownTaskUids: ReadonlySet<number> | null,
 ) {
   const bounds = { step: context.zoomStep, min: context.zoomMin, max: context.zoomMax }
-  return fitZoom(schedule, settings, context.regions, bounds, context.taskGroupControlsHeightPx, shownTaskUids)
+  return fitZoom(schedule, settings, context.regions, bounds, context.taskGroupControlsHeightPx, shownTaskUids,
+                 actualToPlannedDurationPercentCounterOf(schedule))
 }
 
 // Spec: OP-10, FR-055

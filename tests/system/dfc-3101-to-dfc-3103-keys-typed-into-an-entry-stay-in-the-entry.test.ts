@@ -5,7 +5,7 @@ import { resolve } from 'node:path'
 
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
-import { answerConfirmation, enableAgentApi, launch, nextPaint, press, readDocument, settle, VIEWPORT } from '../use-case/uc-harness'
+import { answerConfirmation, enableAgentApi, launch, nextPaint, passImportLimitations, press, readDocument, settle, VIEWPORT } from '../use-case/uc-harness'
 
 test.use({ viewport: VIEWPORT, locale: 'ja-JP' })
 
@@ -20,6 +20,7 @@ async function openSmallSample(page: Page): Promise<void> {
     ;(window as unknown as { __grsNextOpen: unknown }).__grsNextOpen = { name: 'small.xml', text }
   }, text)
   await press(page, 'IC-1')
+  await passImportLimitations(page)
   for (let i = 0; i < 3; i += 1) {
     if ((await page.locator('[data-role="Open As Dialog"] [data-icon="IC-71"]').count()) > 0) await press(page, 'IC-71', '[data-role="Open As Dialog"]')
     if ((await page.locator('[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]').count()) > 0) await answerConfirmation(page, 'proceed')

@@ -124,7 +124,7 @@ const styleOf = (one: Figure): Json => ({
 })
 
 // Why: the task fields a figure leaves unset; the template's first task holds dates of its record that would draw.
-const RECORD_FIELDS = ['parentTaskUid', 'deadline', 'actualStart', 'stop', 'actualFinish', 'resume', 'resumeValid', 'predecessorLinks']
+const RECORD_FIELDS = ['parentTaskUid', 'deadline', 'actualStart', 'actualStop', 'actualFinish', 'plannedResume', 'resumeValid', 'predecessorLinks']
 
 function sceneJson(): Json {
   const json = JSON.parse(TEMPLATE_TEXT) as Json
@@ -140,7 +140,6 @@ function sceneJson(): Json {
     siblingIndex: one.uid,
     name: `figure ${one.uid}`,
     milestone: false,
-    percentComplete: 0,
     grs: { style: styleOf(one), taskGroupId: taskGroupIdOf(one.uid) },
   }))
   schedule['taskGroups'] = FIGURES.map((one, order) => ({

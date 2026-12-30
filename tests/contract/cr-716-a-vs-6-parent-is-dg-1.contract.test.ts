@@ -73,7 +73,7 @@ const findingCount = (report: DelayDiagnosisReport, row: string, uid: number): n
 const dg1Count = (report: DelayDiagnosisReport): number => report.diagnosisMarks.filter((one) => one.diagnosisMark === 'unreliable').length
 
 const inProgress = (uid: number, name: string, start: string, finish: string, stop: string, extra: Loose = {}): Loose =>
-  taskOf(uid, { name, start, finish, actualStart: start, stop, percentComplete: 30, resumeValid: true, ...extra })
+  taskOf(uid, { name, start, finish, actualStart: start, actualStop: stop, ...extra })
 
 const G = 400
 const C1 = 401
@@ -220,7 +220,7 @@ describe('CR-716 T-311 -- the other rows of T-311 do not make DG-1', () => {
           id: 'r0',
           parentId: null,
           tasks: [
-            taskOf(300, { name: 'Done', start: S(5, 3), finish: F(5, 7), actualStart: S(5, 3), actualFinish: F(5, 10), percentComplete: 100 }),
+            taskOf(300, { name: 'Done', start: S(5, 3), finish: F(5, 7), actualStart: S(5, 3), actualFinish: F(5, 10) }),
             inProgress(301, 'Early start', S(5, 10), F(5, 14), F(5, 11), { actualStart: S(5, 7), predecessorLinks: [after(300)] }),
           ],
         },
@@ -283,7 +283,7 @@ describe('CR-716 DX-7 -- the count not analyzed equals the number of DG-1 tasks'
         [
           taskOf(SUCCESSOR_ONE, { name: 'After one', start: S(6, 30), finish: F(7, 2), predecessorLinks: [after(C1)] }),
           taskOf(SUCCESSOR_TWO, { name: 'After two', start: S(6, 30), finish: F(7, 2), predecessorLinks: [after(C2)] }),
-          taskOf(330, { name: 'Done', start: S(5, 3), finish: F(5, 7), actualStart: S(5, 3), actualFinish: F(5, 7), percentComplete: 100 }),
+          taskOf(330, { name: 'Done', start: S(5, 3), finish: F(5, 7), actualStart: S(5, 3), actualFinish: F(5, 7) }),
           taskOf(331, { name: 'Gate', milestone: true, start: S(5, 10), finish: S(5, 10), predecessorLinks: [after(330)] }),
         ],
       ),

@@ -203,7 +203,7 @@ const taskOf = (wish: TaskWish): Loose => ({
   ...(wish.days === 0 ? { milestone: true } : {}),
   ...(wish.actual === undefined
     ? {}
-    : { actualStart: iso(wish.actual[0]), actualFinish: iso(wish.actual[1]), percentComplete: 100 }),
+    : { actualStart: iso(wish.actual[0]), actualFinish: iso(wish.actual[1]) }),
   ...((wish.links ?? []).length === 0
     ? {}
     : { predecessorLinks: (wish.links ?? []).map((predecessorUid) => ({ predecessorUid, type: 1 })) }),

@@ -51,9 +51,11 @@ import { bare, specTable, unbroken } from '../contract/spec-table'
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 const RULING_2026_09_23 = 'user ruling 2026-09-23: Delete or Backspace while editing a date empties the whole date'
+// Spec: IMPS-477
 const JDG_366_NO_DATELESS_TASK =
-  '⚠️ 日付を欠くタスクは不変条件 `IV-10` が許すが、今は作る道も開く道も無い（画面から作るタスクは必ず両方の日付を持ち、日付を欠くタスクを含むファイルは開けない）。'
-const FR_044_CLEARING_RESUME = '置いた再開日を消したとき、`GRS` は、`resumeValid` を `false` に戻すこと。'
+  '`GRS` は、`start` または `finish` を持たない `Task` を、画面に出す `Task` として受け付けないこと。'
+// Spec: IMPS-455
+const FR_044_CLEARING_RESUME = '作成者が再開予定日を消したとき、`GRS` はタスクから `plannedResume` だけを外すこと（表 T-019 の `PA-4`）。'
 
 const T_016 = specTable('T-016')
 const columnsOf = (id: string): readonly string[] =>
@@ -172,7 +174,7 @@ const DATE_ITEMS = [
   ['PR-47', 'finish'],
   ['PR-4', 'actualStart'],
   ['PR-6', 'actualFinish'],
-  ['PR-7', 'resume'],
+  ['PR-7', 'plannedResume'],
   ['PR-10', 'deadline'],
 ] as const
 
@@ -239,7 +241,6 @@ const taskOf = (part: Record<string, unknown>): Task =>
     start: '2026-04-06',
     finish: '2026-04-24',
     milestone: false,
-    percentComplete: 0,
     grs: { style: blankTaskStyle(false), taskGroupId: 'g1' },
     ...part,
   }) as unknown as Task
@@ -324,13 +325,19 @@ function emptied(task: Task, row: string, column: string): Settled {
 
 const PLANNED = taskOf({})
 const DEADLINED = taskOf({ deadline: '2026-05-01' })
-const IN_PROGRESS = taskOf({ actualStart: '2026-04-06', percentComplete: 30 })
-const COMPLETED = taskOf({ actualStart: '2026-04-06', actualFinish: '2026-04-20', percentComplete: 100 })
-const RESUME_SET = taskOf({ actualStart: '2026-04-06', stop: '2026-04-10', resume: '2026-05-11', resumeValid: true })
+const IN_PROGRESS = taskOf({ actualStart: '2026-04-06', actualStop: '2026-04-06' })
+const COMPLETED = taskOf({ actualStart: '2026-04-06', actualFinish: '2026-04-20' })
+const RESUME_SET = taskOf({ actualStart: '2026-04-06', actualStop: '2026-04-10', plannedResume: '2026-05-11', isSuspended: true })
 
 describe('the manuscript the emptied commit answers to', () => {
-  it('JDG-366 (EX-12 note) and FR-044 still say it, word for word', () => {
+  // Spec: IV-10, IMPS-907, IMPS-477, IMPS-478, IMPS-454, IMPS-455
+  it('IMPS-477 and FR-044 still require both plan dates and preserve suspension when the resume date is cleared', () => {
+    expect(REQUIREMENTS).toContain('`IV-10` は日付を欠くタスクを許す。')
+    expect(REQUIREMENTS).toContain('`GRS` は、予定の両端を持つタスクを画面で作る。')
     expect(REQUIREMENTS).toContain(JDG_366_NO_DATELESS_TASK)
+    expect(REQUIREMENTS).toContain('もし MSPDI の表示対象のタスクに `Start` か `Finish` がない場合、`GRS` は表 T-762 に従ってタスクを除くこと。')
+    expect(REQUIREMENTS).toContain('もし `GRS JSON` の表示対象のタスクに `start` か `finish` がない場合、`GRS` は `FR-023` に従って文書を断ること。')
+    expect(REQUIREMENTS).toContain('タスクが中断中の間、`GRS` は再開予定日の有無にかかわらず `isSuspended` を `true` に保つこと。')
     expect(REQUIREMENTS).toContain(FR_044_CLEARING_RESUME)
   })
 })
@@ -358,6 +365,7 @@ describe('an emptied date -- what the commit writes', () => {
     const settled = emptied(IN_PROGRESS, 'PR-4', 'actualStart')
     expect(settled.accepted, 'premise: the commit asks for an edit').toBeGreaterThan(0)
     expect(settled.task['actualStart']).toBeUndefined()
+    expect(settled.task['actualStop']).toBeUndefined()
   })
 
   it('PR-6 actualFinish emptied becomes null', () => {
@@ -366,10 +374,14 @@ describe('an emptied date -- what the commit writes', () => {
     expect(settled.task['actualFinish']).toBeUndefined()
   })
 
-  it('PR-7 resume emptied becomes null, and resumeValid goes back to false (FR-044)', () => {
-    const settled = emptied(RESUME_SET, 'PR-7', 'resume')
+  // Spec: PR-7, IMPS-454, IMPS-455, PA-3, PA-4
+  it('PR-7: clearing plannedResume keeps the task suspended without a resume date', () => {
+    const settled = emptied(RESUME_SET, 'PR-7', 'plannedResume')
     expect(settled.accepted, 'premise: the commit asks for an edit').toBeGreaterThan(0)
-    expect(settled.task['resume']).toBeUndefined()
-    expect(settled.task['resumeValid'], FR_044_CLEARING_RESUME).toBe(false)
+    expect(settled.task['plannedResume']).toBeUndefined()
+    expect(settled.task['isSuspended'], FR_044_CLEARING_RESUME).toBe(true)
+    expect(settled.task['actualStart']).toBe(RESUME_SET.actualStart)
+    expect(settled.task['actualStop']).toBe(RESUME_SET.actualStop)
+    expect(settled.task['actualFinish']).toBeUndefined()
   })
 })

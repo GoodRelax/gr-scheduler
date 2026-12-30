@@ -26,9 +26,9 @@ const IR_3_ROW_ID =
   '`GRS` は、出ている通知ごとに、通知の理由の行 ID（表 T-233 の `RS-` の行、または Chapter 6.1 の 表 T-220 の行）を書くこと'
 const IR_3_READABLE =
   '⚠️ インポートを拒んだ通知は 表 T-220 の行を運ぶ（`FR-076`、表 T-035 の `AG-9a`）—— 記録からも、検証のどの行で拒んだかが読める'
-// Spec: T-233
+// Spec: IMPS-1134
 const T_233_CARRIES_THE_ROW =
-  'もしインポートの検証が拒んだ場合、`GRS` は `NT-1` の通知に、拒んだ Chapter 6.1 の 表 T-220 の行の行 ID を理由として運ぶこと。'
+  '`GRS` が `FR-023` の検証で表 T-220 の違反を理由に文書を断るとき、`GRS` は、`NT-1` の通知と `Agent API` の拒否（表 T-035 の `AG-9a`）に違反した行の ID を使うこと。`GRS` は、表 T-220 の行 ID で `FR-038` の辞書から理由と次の一手を取り、表 T-233 の行に振り替えないこと。'
 
 const rowOf = (table: string, id: string) => {
   const found = specTable(table).rows.find((one) => one.id === id)

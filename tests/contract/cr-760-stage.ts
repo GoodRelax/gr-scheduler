@@ -75,7 +75,7 @@ export interface MarkerTask {
   readonly spec: TaskSpec
 }
 
-const started = (day: string): Partial<TaskSpec> => ({ actualStart: START_OF(`2027-${day}`), percentComplete: 10 })
+const started = (day: string): Partial<TaskSpec> => ({ actualStart: START_OF(`2027-${day}`) })
 
 // Why: Done's finish lies before the status date, so a finished task that is never late is seen (T-021 PM-4).
 export const MARKER_TASKS: readonly MarkerTask[] = [
@@ -88,7 +88,7 @@ export const MARKER_TASKS: readonly MarkerTask[] = [
     name: 'Done',
     state: 'PS-2',
     late: null,
-    spec: span(4, 'Done', '04-05', '04-09', { actualStart: START_OF('2027-04-05'), actualFinish: FINISH_OF('2027-04-09'), percentComplete: 100 }),
+    spec: span(4, 'Done', '04-05', '04-09', { actualStart: START_OF('2027-04-05'), actualFinish: FINISH_OF('2027-04-09') }),
   },
   { uid: 12, name: 'Holder', state: 'PS-5', late: null, spec: span(12, 'Holder', '05-10', '05-20', started('05-10')) },
   { uid: 5, name: 'Running', state: 'PS-5', late: null, spec: span(5, 'Running', '05-10', '05-20', { parent: 12, ...started('05-10') }) },
@@ -97,34 +97,31 @@ export const MARKER_TASKS: readonly MarkerTask[] = [
     name: 'Planned pause',
     state: 'PS-4',
     late: null,
-    spec: span(6, 'Planned pause', '05-10', '05-20', { ...started('05-10'), stop: FINISH_OF('2027-05-11'), resume: START_OF('2027-05-20'), resumeValid: true }),
+    spec: span(6, 'Planned pause', '05-10', '05-20', { ...started('05-10'), actualStop: FINISH_OF('2027-05-11'), plannedResume: START_OF('2027-05-20'), isSuspended: true }),
   },
   {
     uid: 7,
     name: 'Open pause',
     state: 'PS-3',
     late: null,
-    spec: span(7, 'Open pause', '05-10', '05-20', { ...started('05-10'), stop: FINISH_OF('2027-05-11'), resumeValid: false }),
+    spec: span(7, 'Open pause', '05-10', '05-20', { ...started('05-10'), actualStop: FINISH_OF('2027-05-11'), isSuspended: true }),
   },
   {
     uid: 8,
     name: 'Late resume',
     state: 'PS-4',
     late: 'DL-3',
-    spec: span(8, 'Late resume', '05-03', '05-20', { ...started('05-03'), stop: FINISH_OF('2027-05-04'), resume: START_OF('2027-05-10'), resumeValid: true }),
+    spec: span(8, 'Late resume', '05-03', '05-20', { ...started('05-03'), actualStop: FINISH_OF('2027-05-04'), plannedResume: START_OF('2027-05-10'), isSuspended: true }),
   },
   { uid: 9, name: 'Late start', state: 'PS-1', late: 'DL-2', spec: span(9, 'Late start', '05-05', '05-20') },
   { uid: 11, name: 'Odd', state: 'PS-1', late: 'DL-2', spec: span(11, 'Odd', '05-10', '05-14', { milestone: true }) },
-  {
-    uid: 17,
-    name: 'Stopped start',
-    state: 'PS-1',
-    late: 'DL-2',
-    spec: span(17, 'Stopped start', '05-05', '05-20', { resume: START_OF('2027-05-25'), resumeValid: true }),
-  },
   { uid: 16, name: 'Feeder', state: 'PS-1', late: null, spec: span(16, 'Feeder', '05-17', '05-19') },
   { uid: 15, name: 'Clash', state: 'PS-5', late: null, spec: span(15, 'Clash', '05-10', '05-20', { after: [[16, 1]], ...started('05-10') }) },
 ]
+
+// Why: the row 'Stopped start' (uid 17, unstarted with a resume day) left the bench with CR-949: table T-019 refuses that
+// shape (RS-120, VC-7 retired), so cr-760-a pins the refusal instead.
+export const STOPPED_START_SPEC: TaskSpec = span(17, 'Stopped start', '05-05', '05-20', { plannedResume: START_OF('2027-05-25'), isSuspended: true })
 
 export const markerDocument = (): Document => documentOf(MARKER_TASKS.map((one) => one.spec), { statusDate: MARKER_STATUS_DATE })
 

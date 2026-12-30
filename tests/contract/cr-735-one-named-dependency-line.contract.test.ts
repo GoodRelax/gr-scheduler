@@ -423,8 +423,8 @@ const VIEWPOINTS: readonly (readonly [string, Pair])[] = [
   [
     'VC-9',
     [
-      { actualStart: START_OF('2027-05-10'), actualFinish: FINISH_OF('2027-05-28'), percentComplete: 100 },
-      { actualStart: START_OF('2027-05-12'), percentComplete: 40 },
+      { actualStart: START_OF('2027-05-10'), actualFinish: FINISH_OF('2027-05-28') },
+      { actualStart: START_OF('2027-05-12') },
       { statusDate: AFTER_MAY },
     ],
   ],
@@ -432,14 +432,14 @@ const VIEWPOINTS: readonly (readonly [string, Pair])[] = [
     'VC-10',
     [
       {},
-      { actualStart: START_OF('2027-05-12'), actualFinish: FINISH_OF('2027-05-14'), percentComplete: 100 },
+      { actualStart: START_OF('2027-05-12'), actualFinish: FINISH_OF('2027-05-14') },
       { statusDate: AFTER_MAY },
     ],
   ],
   ['VC-11', [{}, {}, { statusDate: BEFORE_ALL }]],
   [
     'VC-12',
-    [{ actualStart: START_OF('2027-05-10') }, { actualStart: START_OF('2027-05-12'), percentComplete: 40 }, { statusDate: AFTER_MAY }],
+    [{ actualStart: START_OF('2027-05-10') }, { actualStart: START_OF('2027-05-12') }, { statusDate: AFTER_MAY }],
   ],
 ]
 

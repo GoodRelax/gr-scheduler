@@ -100,7 +100,7 @@ describe('T-388 -- a task drawn by one figure only', () => {
   it('IMPS-230: with the plan hidden, pressing the drawn actual selects the Task', () => {
     const built = benchOf(
       [{ id: 'g1', parentId: null }],
-      [{ uid: 1, on: 'g1', part: { actualStart: '2026-04-06T08:00:00', actualFinish: '2026-04-10T17:00:00', percentComplete: 100 } }],
+      [{ uid: 1, on: 'g1', part: { actualStart: '2026-04-06T08:00:00', actualFinish: '2026-04-10T17:00:00' } }],
       { scheduleCanvasElements: { ...TEMPLATE.documentSettings.scheduleCanvasElements, isPlanBarVisible: false } },
     )
     const drawn = built.loop.current()?.geometry.tasks.find((one) => one.taskUid === 1) as { plan: never; actual: never } | undefined
@@ -114,7 +114,7 @@ describe('T-388 -- a task drawn by one figure only', () => {
 
   // Spec: IMPS-231
   it('IMPS-231: the SL-8 frame of a Task whose plan is hidden is built from the drawn actual, not from the hidden plan', () => {
-    const task = sceneTaskOf({ uid: 1, name: 'Basic design', start: day(2), finish: day(20), actualStart: day(2), actualFinish: day(5), percentComplete: 100 })
+    const task = sceneTaskOf({ uid: 1, name: 'Basic design', start: day(2), finish: day(20), actualStart: day(2), actualFinish: day(5) })
     const shown = sceneOf({ tasks: [task], selectTaskUid: 1 })
     const hidden = sceneOf({ tasks: [task], selectTaskUid: 1, settings: { 'scheduleCanvasElements.isPlanBarVisible': false } })
     const widthOf = (svg: string): number => Number(figuresKeyed(svg, 'task-1-frame')[0]?.['width'] ?? NaN)

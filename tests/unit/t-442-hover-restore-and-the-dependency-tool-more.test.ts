@@ -35,7 +35,7 @@ afterEach(() => {
 const TEMPLATE = readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8')
 const ELEMENTS = (JSON.parse(TEMPLATE) as Record<string, any>)['documentSettings']['scheduleCanvasElements'] as Record<string, unknown>
 const shown = (over: Record<string, unknown> = {}) => ({
-  scheduleCanvasElements: { ...ELEMENTS, isProgressStatusMarkVisible: true, isDependencyLineVisible: true, isPercentCompleteLabelVisible: true, ...over },
+  scheduleCanvasElements: { ...ELEMENTS, isProgressStatusMarkVisible: true, isDependencyLineVisible: true, isActualToPlannedDurationLabelVisible: true, ...over },
 })
 
 const boxCenter = (box: Box | null, what: string): Point => {
@@ -229,7 +229,7 @@ const stopWritten = (one: Stage): string | null =>
 
 const actualOf = (one: Stage) => {
   const task = (one.loop.document().scheduleData.tasks ?? []).find((t) => t.uid === 1)!
-  return { start: task.actualStart ?? null, finish: task.actualFinish ?? null, stop: task.stop ?? null }
+  return { start: task.actualStart ?? null, finish: task.actualFinish ?? null, actualStop: task.actualStop ?? null }
 }
 
 const pressMarker = (one: Stage): void => {
@@ -240,17 +240,19 @@ const pressMarker = (one: Stage): void => {
 }
 
 describe('T-442 an actual taken off and given back by the press ring', () => {
-  // Spec: IMPS-1671
-  it('an imported actual taken off and given back unchanged counts as unedited: the export still writes no Stop', () => {
+  // Spec: IMPS-1670, EX-28
+  // Why: CR-949 retired IMPS-1671 (no comparison with the imported progress); EX-28 writes Stop for every running Task.
+  it('an imported actual taken off and given back unchanged writes the same Stop as before the ring', () => {
     const one = importedStage()
-    expect(stopWritten(one), 'premise: the import brought no Stop, and none is written while unedited').toBeNull()
+    const stopBefore = stopWritten(one)
+    expect(stopBefore, 'premise: EX-28 writes the Stop of the running Task').not.toBeNull()
     const before = actualOf(one)
     expect(before.start, 'premise: the Task has started').not.toBeNull()
     pressMarker(one)
     expect(actualOf(one).start, 'premise: the ring took the actual off').toBeNull()
     pressMarker(one)
     expect(actualOf(one), 'premise: the ring gave the same actual back').toEqual(before)
-    expect(stopWritten(one)).toBeNull()
+    expect(stopWritten(one)).toBe(stopBefore)
   })
 
   // Spec: IMPS-1670
@@ -263,7 +265,7 @@ describe('T-442 an actual taken off and given back by the press ring', () => {
     one.send(pointer('move', { x: toX, y: end.y }))
     one.send(pointer('up', { x: toX, y: end.y }))
     const placed = actualOf(one)
-    expect(placed.stop?.slice(0, 10), 'premise: the person moved the last actual day').toBe('2026-04-14')
+    expect(placed.actualStop?.slice(0, 10), 'premise: the person moved the last actual day').toBe('2026-04-14')
     pressMarker(one)
     expect(actualOf(one).start, 'premise: the ring took the actual off').toBeNull()
     pressMarker(one)

@@ -16,8 +16,11 @@ const VERSION_TABLE = unbroken(READ('docs', 'development-rules', '10-versions.md
 
 const AG_1_PROMISE =
   '`GRS` は、`Agent API` にバージョンを持たせること。`Agent API` の呼び方が変わったとき、`GRS` は、バージョンを、それまでのどのバージョンよりも大きいバージョンにすること（大小は `FR-073` の 表 T-660 の `IMPS-1012` の比べ方）。'
-// Why: CR-905 rewrote JDG-2986 (any change raises the version) as one step of semver.
-const TABLE_ANY_CHANGE = '壊すならメジャー、足すならマイナー、説明だけならパッチを上げる'
+const TABLE_ANY_CHANGE = [
+  '| メジャー | 今あるものを壊す変更 —— 項目の意味か名を変える・項目を消す・必須の鍵を足す・値の幅を狭める（`Agent API` では、呼び方を壊す変更） |',
+  '| マイナー | 足す変更 —— 無くても今の意味が保たれる任意の鍵を足す・今ある鍵に値を足すか値の幅を広げる（`Agent API` では、メンバーか任意の引数を足す変更） |',
+  '| パッチ | 説明だけの変更 —— スキーマの説明・道具の説明だけを変える |',
+].join('\n')
 
 const AGENT_API_VERSION = String(MEMBERS['version'])
 const INSTANT_FORM = /^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$/
@@ -110,8 +113,12 @@ describe('CR-822 the clauses these cases hold are the words of the specification
     expect(REQUIREMENTS).toContain(AG_1_PROMISE)
   })
 
-  it('the version table still says any call-shape change raises the version', () => {
-    expect(VERSION_TABLE).toContain(TABLE_ANY_CHANGE)
+  it('the version table assigns each published call-shape change its semver increment', () => {
+    expect(VERSION_TABLE.replace(/\r\n/g, '\n')).toContain(TABLE_ANY_CHANGE)
+    expect(VERSION_TABLE).toContain('互換を判じる版は `main` へ公開するときだけ変える。')
+    expect(VERSION_TABLE).toContain('直前に公開した `main` と公開する内容を比べ、版ごとに当たる最も上の数を 1 回だけ上げ、下の数を 0 にする。')
+    expect(VERSION_TABLE).toContain('差が無ければ公開済みの版を保つ。開発中のコミットや変更要求ごとには上げない。')
+    expect(VERSION_TABLE).toContain('`Agent API` は `GRS JSON` の変更に必要な段以上を上げる。')
   })
 })
 

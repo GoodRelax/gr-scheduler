@@ -29,9 +29,9 @@ const says = (row: string): string =>
 const FR_110_ONE_TABLE_DECIDES =
   '`GRS` は、`Schedule Canvas` に描くものの前後（どれが手前に見えるか）を 1 つの表で決めること（MUST）。'
 const FR_110_LABELS_IN_FRONT_OF_LINES =
-  '`GRS` は、名称・担当と進捗・進捗ステータスマークを、イナズマ線と選んだ依存線を除く線と形より手前に描くこと。'
+  '`GRS` は、名称・担当と予実期間比のラベル・進捗ステータスマークを、イナズマ線と選んだ依存線を除く線と形より手前に描くこと。'
 const FR_110_THE_THREE_IN_FRONT =
-  '`GRS` は、選択の枠・選んだ依存線（表 T-023c の `SL-8`）・構えて引いている仮の依存線・範囲選択の矩形を、名称・担当と進捗・進捗ステータスマークよりさらに手前に描くこと。'
+  '`GRS` は、選択の枠・選んだ依存線（表 T-023c の `SL-8`）・構えて引いている仮の依存線・範囲選択の矩形を、名称・担当と予実期間比のラベル・進捗ステータスマークよりさらに手前に描くこと。'
 const ZO_THE_ACTUAL_NEVER_COVERS_THE_NAME = '**実績バーが名称ラベルを覆ってはならない（MUST NOT）。**'
 const ZO_6_ONLY_WHILE_HELD =
   '⛔ **握っているあいだだけ描き、離したら消すこと（MUST）** —— **離した時点で残るのは選択そのものであり、矩形ではない**'
@@ -97,10 +97,9 @@ const RICH: SceneWish = {
         start: day(2),
         finish: day(8),
         actualStart: day(12),
-        stop: day(16),
-        resume: day(22),
-        resumeValid: true,
-        percentComplete: 40,
+        actualStop: day(16),
+        plannedResume: day(22),
+        isSuspended: true,
         deadline: day(6),
       }),
       taskOf({
@@ -110,7 +109,6 @@ const RICH: SceneWish = {
         finish: day(24),
         actualStart: day(10),
         actualFinish: day(18),
-        percentComplete: 70,
         predecessorLinks: [{ predecessorUid: 1, type: 1 }],
       }),
     ],

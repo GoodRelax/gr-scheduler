@@ -29,7 +29,7 @@ const FR_024_NO_KEY_WRITTEN_BACK = '`GRS` は、読んだ文書が持ってい�
 // Spec: IMPS-943
 const FR_024_OWN_VERSION = '`GRS` は、載せる形式のバージョンを、この造りのバージョンとすること。'
 // Spec: OP-6
-const OP_6_DROPPED_NOT_WRITTEN_BACK = '範囲へ収めること（表 T-233 の `RS-51`）。`GRS` は、捨てた鍵を書き戻さないこと'
+const OP_6_DROPPED_NOT_WRITTEN_BACK = 'もし設定値が範囲を外れる場合、`GRS` は、設定値を範囲内に収めること（`RS-51`）。`GRS` は、捨てたキーを出力から省くこと（`FR-024`）。'
 // Spec: FR-073, IMPS-1002
 const FR_073_NOT_REFUSED_FOR_BEING_NEWER = 'もし開いた文書の形式のバージョンが読めないバージョンであり、読めなかった列（`IMPS-1004`）が 1 つも無い場合、`GRS` は文書を受けて開くこと。'
 const FR_073_NOT_OPENED_SILENTLY = '`GRS` は、読めないバージョンの文書を黙って開かないこと。'

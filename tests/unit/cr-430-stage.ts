@@ -60,7 +60,6 @@ function task(over: Omit<Partial<Task>, 'grs'> & { readonly uid: number; readonl
   return {
     siblingIndex: over.uid - 1,
     milestone: false,
-    percentComplete: 0,
     ...rest,
     grs: { style, taskGroupId: taskGroupIdOf(over.uid), ...grs },
   } as Task
@@ -92,15 +91,15 @@ const LONG_NAME = 'Alpha that will not fit inside its own actual'
 /** @purity pure */
 function benchTasks(): readonly Task[] {
   return [
-    task({ uid: BAR_UID, name: LONG_NAME, start: april(6), finish: april(24), actualStart: april(8), stop: april(10), resumeValid: true, percentComplete: 29 }),
-    task({ uid: MILESTONE_UID, name: 'B', start: april(13), finish: april(13), milestone: true, actualStart: april(17), stop: april(17), resumeValid: true }),
+    task({ uid: BAR_UID, name: LONG_NAME, start: april(6), finish: april(24), actualStart: april(8), actualStop: april(10) }),
+    task({ uid: MILESTONE_UID, name: 'B', start: april(13), finish: april(13), milestone: true, actualStart: april(17), actualStop: april(17) }),
     task({ uid: FRESH_UID, name: LONG_NAME, start: april(6), finish: april(24), predecessorLinks: [{ predecessorUid: BAR_UID, type: 1, linkLag: 0, lagFormat: 7 }] }),
     task({ uid: FRESH_MILESTONE_UID, name: 'D', start: april(13), finish: april(13), milestone: true }),
-    task({ uid: PAUSED_UID, name: LONG_NAME, start: april(6), finish: april(24), actualStart: april(8), stop: april(10), resume: april(20), resumeValid: true }),
-    task({ uid: DONE_UID, name: 'F', start: april(6), finish: april(24), actualStart: april(8), actualFinish: april(14), resumeValid: false }),
-    task({ uid: ARROW_UID, name: 'G', start: april(6), finish: april(24), actualStart: april(8), stop: april(14), resumeValid: true }),
+    task({ uid: PAUSED_UID, name: LONG_NAME, start: april(6), finish: april(24), actualStart: april(8), actualStop: april(10), plannedResume: april(20), isSuspended: true }),
+    task({ uid: DONE_UID, name: 'F', start: april(6), finish: april(24), actualStart: april(8), actualFinish: april(14) }),
+    task({ uid: ARROW_UID, name: 'G', start: april(6), finish: april(24), actualStart: april(8), actualStop: april(14) }),
     task({ uid: SLOPED_UID, name: 'H', start: april(6), finish: april(24), grs: { startSlopeElapsedMinutes: 3 * 1440, finishSlopeElapsedMinutes: 3 * 1440 } }),
-    task({ uid: WIDE_UID, name: 'I', start: april(2), finish: april(28), actualStart: april(3), stop: april(26), resumeValid: true }),
+    task({ uid: WIDE_UID, name: 'I', start: april(2), finish: april(28), actualStart: april(3), actualStop: april(26) }),
     task({ uid: FRESH_ARROW_UID, name: 'J', start: april(6), finish: april(24) }),
   ]
 }

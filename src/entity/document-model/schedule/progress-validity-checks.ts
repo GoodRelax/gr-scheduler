@@ -54,23 +54,14 @@ function dependencyShapeContradictions(facts: Facts): readonly DelayFinding[] {
   return found
 }
 
-// Spec: VC-4, VC-5, VC-6, VC-7, IMPS-578
+// Spec: VC-4, IMPS-578
+// Why: VC-5, VC-6 and VC-7 retired with CR-949; RS-120 refuses those key combinations when the GRS JSON is read.
 /** @purity pure */
 function columnContradictions(facts: Facts, task: Task): readonly DelayFinding[] {
   const found: DelayFinding[] = []
   const ends = facts.ends.planned(task)
   if (task.milestone === true && ends.start !== null && ends.finish !== null && !sameDay(ends.start, ends.finish)) {
     found.push(findingOf('milestoneStartDiffersFromFinish', task, columnsOf(task, ['milestone', 'start', 'finish'])))
-  }
-  const progress = task.percentComplete ?? 0
-  if (progress > 0 && task.actualStart === undefined) {
-    found.push(findingOf('percentCompleteWithoutActualStart', task, columnsOf(task, ['percentComplete', 'actualStart'])))
-  }
-  if (task.actualFinish !== undefined && task.actualStart === undefined) {
-    found.push(findingOf('actualFinishWithoutActualStart', task, columnsOf(task, ['actualFinish', 'actualStart'])))
-  }
-  if (progress === 0 && task.actualStart === undefined && (task.stop !== undefined || task.resume !== undefined)) {
-    found.push(findingOf('stopOrResumeWithoutActualStart', task, columnsOf(task, ['percentComplete', 'actualStart', 'stop', 'resume'])))
   }
   return found
 }
@@ -255,16 +246,17 @@ export function suspicionsOf(facts: Facts, toleranceDays: number): readonly Dela
       found.push(findingOf('milestoneHasChildren', task, { ...columnsOf(task, ['milestone']), childTaskUids: children.map((one) => one.uid) }))
     }
     const actual = facts.ends.actual(task)
-    const actualDays = [actual.start, facts.ends.day(task.stop, 'finish'), actual.finish]
+    const actualDays = [actual.start, facts.ends.day(task.actualStop, 'finish'), actual.finish]
     if (actualDays.some((day) => isBefore(facts.statusDate, day))) {
-      found.push(findingOf('actualDateAfterStatusDate', task, columnsOf(task, ['actualStart', 'stop', 'actualFinish'])))
+      found.push(findingOf('actualDateAfterStatusDate', task, columnsOf(task, ['actualStart', 'actualStop', 'actualFinish'])))
     }
     found.push(...progressSpreadSuspicion(facts, task, toleranceDays))
   }
   return found
 }
 
-// Spec: VO-1, VO-2, FR-054, IMPS-583
+// Spec: VO-1, FR-054, IMPS-583
+// Why: VO-2 retired with CR-949; T-019 gives every started, unfinished task an actualStop.
 /** @purity pure */
 function rowOmissions(facts: Facts, task: Task): readonly DelayFinding[] {
   const found: DelayFinding[] = []
@@ -276,10 +268,6 @@ function rowOmissions(facts: Facts, task: Task): readonly DelayFinding[] {
   const ends = facts.ends.planned(task)
   if (isBefore(ends.start, facts.statusDate) && task.actualStart === undefined && isStartFree) {
     found.push(findingOf('actualStartMissing', task, columnsOf(task, ['start', 'actualStart'])))
-  }
-  if (isBefore(ends.finish, facts.statusDate) && task.actualStart !== undefined
-    && task.actualFinish === undefined && task.stop === undefined) {
-    found.push(findingOf('finishPassedWithoutActualFinishOrStop', task, columnsOf(task, ['finish', 'actualStart', 'actualFinish', 'stop'])))
   }
   return found
 }

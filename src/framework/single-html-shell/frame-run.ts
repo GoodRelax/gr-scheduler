@@ -281,6 +281,7 @@ export interface ScreenViewReadingsTaken extends Pick<
   readonly cutTexts: Exclude<ScreenViewReadings['cutTexts'], undefined>
   readonly leftOutHyperlinkUrls: Exclude<ScreenViewReadings['leftOutHyperlinkUrls'], undefined>
   readonly droppedTaskNames: readonly (string | null)[]
+  readonly skippedPredecessorLinks?: ScreenSession['fileFlow']['skippedPredecessorLinks']
   readonly missingTaskNames: ScreenSession['fileFlow']['missingTaskNames']
   readonly exceptionDaysWithUnreadTimes?: ScreenSession['fileFlow']['exceptionDaysWithUnreadTimes']
   readonly reportedCounts?: ScreenSession['fileFlow']['reportedCounts']

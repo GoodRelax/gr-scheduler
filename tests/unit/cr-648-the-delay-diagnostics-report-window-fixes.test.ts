@@ -46,7 +46,6 @@ const task = (uid: number, name: string, start: string, extra: Record<string, un
   start: `${start}T08:00:00`,
   finish: `${start}T17:00:00`,
   milestone: false,
-  percentComplete: 0,
   ...extra,
 })
 

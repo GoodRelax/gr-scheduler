@@ -84,7 +84,6 @@ const taskOf = (part: Partial<Task> & { readonly uid: number }): Task => ({
   start: '2026-01-05T00:00:00',
   finish: '2026-01-06T00:00:00',
   milestone: false,
-  percentComplete: 0,
   siblingIndex: part.uid,
   ...part,
   grs: { style: blankTaskStyle(false), taskGroupId: G1 },

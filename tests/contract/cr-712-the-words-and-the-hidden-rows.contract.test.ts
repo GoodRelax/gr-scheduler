@@ -37,8 +37,9 @@ const DICTIONARY = JSON.parse(readRepoFile(join(SPEC, '_source', 'display-words.
 const MG_10_ALWAYS_ON_U_61 =
   '`GRS` は、「別のものとしてインポートする」を選ばせる面（`_assets/tbl-glossary.md` の `U-61`）に、別のものとしてインポートするタスクが元の外部 WBS マスタへ戻せなくなることを、選ぶ前から常に示すこと'
 const MG_10_NOT_A_NOTIFICATION = '`GRS` は、戻せなくなることを通知では告げないこと —— 選ぶ人が選ぶ前に読むものであり、`OK` を押させるものではない'
+// Spec: IMPS-1134
 const T_233_REFUSAL_CARRIES_THE_ROW =
-  'もしインポートの検証が拒んだ場合、`GRS` は `NT-1` の通知に、拒んだ Chapter 6.1 の 表 T-220 の行の行 ID を理由として運ぶこと。'
+  '`GRS` が `FR-023` の検証で表 T-220 の違反を理由に文書を断るとき、`GRS` は、`NT-1` の通知と `Agent API` の拒否（表 T-035 の `AG-9a`）に違反した行の ID を使うこと。'
 const FR_029_CARRY_THE_REASON = '利用者が薄く描いた入口を押したときに限り、`GRS` は行えない理由を通知の仕組みへ運ぶこと'
 const FR_029_THE_COLUMN_DECIDES =
   '行えない理由を画面に出すかどうかは 表 T-233 の表示の仕方の欄が決める —— 薄さが行えないことを既に示しているので、多くの行は出さない'
@@ -63,7 +64,8 @@ const REASON_WORDS: readonly (readonly [string, string, string, string | null, s
   ['RS-8', 'いまは変更を受け付けられなかったので、行っていません', 'GRS could not accept the change just now, so GRS did not make the change.', '先に [Enter] で編集を確定するか、[Esc] で取りやめてください', 'First press Enter to commit the edit, or press Esc to cancel the edit.'],
   ['RS-11', 'このファイルは GRS が読める形式（GRS JSON・MSPDI XML・GRS の .html）ではありません', 'The file is not in a format GRS can read (GRS JSON, MSPDI XML, or a GRS .html).', '形式とファイルが壊れていないかを確かめてください', 'Check the format, and whether the file is intact.'],
   ['RS-69', 'マイルストーンは期間を持たないので、親タスクにはできません', 'A milestone has no span, so a milestone cannot be a parent task.', null, null],
-  ['RS-77', '工数は書き換えていません', 'The work values were not rewritten.', '相手側のアプリで工数を更新してください', 'Update the work in the other application.'],
+  // Spec: RS-120, IMPS-388
+  ['RS-120', '実績と中断の組み合わせが合わないタスクがあるので、このファイルは開けません', 'A task has actual dates and suspension fields that do not match, so GRS cannot open the file.', '元のファイルで、タスクの進捗の状態に合うように実績と中断を直してから開いてください', 'Correct the actual dates and suspension fields in the source file to match the progress status of the task, then open the file.'],
 ]
 
 // Why: the E-09 words copied from CR-712 section 4 without its annotations; IV-17 rides on RS-21 and has none.
@@ -100,6 +102,7 @@ function rowWords(list: readonly RowWords[], id: string): RowWords {
   if (found === undefined) throw new Error(`display-words.json holds no ${id}`)
   return found
 }
+
 
 describe('E-08 -- the words of the reasons the review rewrote', () => {
   it.each(REASON_WORDS)('%s says what CR-712 chose', (id, textJa, textEn, nextJa, nextEn) => {

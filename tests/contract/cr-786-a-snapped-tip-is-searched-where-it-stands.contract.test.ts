@@ -32,7 +32,8 @@ const MS_PER_MINUTE = 60_000
 const ALL_ROWS = ''
 
 const SQ_9_CELL = '線先が立つ日時（`FR-019`） —— 吸着していれば吸着先のその点の日時、そうでなければ `LeaderTarget.dateTime`（`AT-113`）'
-const SJ_6_CELL = 'コメントボックスは `SQ-9` と同じ線先が立つ日時'
+// Spec: SJ-6, SQ-9
+const SJ_6_CELL = '`GRS` は、飛ぶ先の日付として、タスクでは `AT-28`、コメントボックスでは `SQ-9` の線先の日時を使うこと。'
 
 // Spec: LF-15
 const LEFT_POINTS: readonly SnapPoint[] = ['topLeftCorner', 'leftMiddle', 'bottomLeftCorner']

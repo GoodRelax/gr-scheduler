@@ -132,7 +132,6 @@ const SCHEDULE = {
       milestone: false,
       actualStart: null,
       actualFinish: null,
-      percentComplete: 0,
     },
   ],
   project: { minutesPerDay: null },

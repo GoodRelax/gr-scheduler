@@ -83,7 +83,7 @@ function oneTaskDocument(): Document {
       tasks: [
         {
           uid: TASK_UID, siblingIndex: 0, name: 'Held', start: '2026-04-06', finish: '2026-04-20',
-          milestone: false, percentComplete: 0,
+          milestone: false,
           grs: { style: blankTaskStyle(false), taskGroupId: ROW_ID },
         },
       ],

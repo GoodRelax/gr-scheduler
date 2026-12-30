@@ -51,11 +51,12 @@ describe('bareAll -- every value a cell states', () => {
     ])
   })
 
-  it('gives all eight surfaces 表 T-109 IC-52 stands on', () => {
+  // Why: CR-949 added the two MSPDI limitation dialogs (U-72, U-73) to the surfaces IC-52 closes, so the cell names ten.
+  it('gives all ten surfaces 表 T-109 IC-52 stands on', () => {
     const surfaces = bareAll(rowOf('T-109', 'IC-52')['面'] ?? '')
-    expect(surfaces).toHaveLength(8)
+    expect(surfaces).toHaveLength(10)
     expect(surfaces[0]).toBe('Help Window')
-    expect(surfaces.at(-1)).toBe('Holiday Settings')
+    expect(surfaces.at(-1)).toBe('MSPDI Export Limitations Dialog')
   })
 
   // Spec: T-075, UF-41
@@ -82,7 +83,7 @@ describe('bare -- the single value a cell states', () => {
   })
 
   it('⛔ REFUSES an enumerating cell rather than returning the first of several (DFC-351)', () => {
-    expect(() => bare(rowOf('T-109', 'IC-52')['面'] ?? '')).toThrow(/states 8 values/)
+    expect(() => bare(rowOf('T-109', 'IC-52')['面'] ?? '')).toThrow(/states 10 values/)
     expect(() => bare(rowOf('T-036', 'SK-3')['割当'] ?? '')).toThrow(/states 2 values/)
     expect(() => bare(rowOf('T-075', 'UF-41')['純粋性'] ?? '')).toThrow(/states 2 values/)
   })

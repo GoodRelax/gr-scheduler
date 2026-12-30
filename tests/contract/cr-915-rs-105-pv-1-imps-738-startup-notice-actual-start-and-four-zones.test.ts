@@ -82,7 +82,7 @@ describe('CR-915 RS-105: GRS tells at startup that the Agent API is on from an e
 describe('CR-915 PV-1: with the time of day hidden, actualStart takes the start day at the default start time', () => {
   const cycled = (isTimeOfDayVisible: boolean): Task => {
     const document = documentOf({ isTimeOfDayVisible, pxPerDay: 400 })
-    const result = editDocument(document, { type: 'cycleTaskProgressStatus', taskUid: TIMED_UID } as DocumentCommand, LIMITS, 'fixture default task group name')
+    const result = editDocument(document, { type: 'switchTaskToNextProgressStatus', taskUid: TIMED_UID } as DocumentCommand, LIMITS, 'fixture default task group name')
     if (!result.ok) throw new Error(`refused: ${result.refusals.map((one) => one.what).join('; ')}`)
     const task = result.document.scheduleData.tasks?.find((one) => one.uid === TIMED_UID)
     if (task === undefined) throw new Error('the task left the document')

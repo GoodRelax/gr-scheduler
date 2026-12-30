@@ -8,13 +8,16 @@ import type { RememberedActual } from '../../entity/document-model/screen-state/
 import {
   compareDays,
   dayOf,
-  instantOf,
+  instantOnSideReader,
+  startSideOf,
   taskByUid,
   textOfDay,
   textOfInstant,
   viewTimeZoneInEffectOf,
   scheduleDataZoneKeyOf,
   type CalendarDay,
+  type ScheduleData,
+  type Task,
 } from '../../entity/document-model/schedule/schedule'
 import { snapMinutesOf } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import {
@@ -32,7 +35,7 @@ import {
   type ScreenValuesEvent,
   type SessionEvent,
 } from '../../use-case/advance-screen-session/advance-screen-session'
-import { cycleTaskProgressStatus } from '../../use-case/edit-document/edit-document'
+import { switchTaskToNextProgressStatus } from '../../use-case/edit-document/edit-document'
 import { UI_PART_NAMES, type FieldCommit, type ScreenPart } from '../screen-renderer/screen-renderer'
 import type {
   HumanInput,
@@ -335,7 +338,7 @@ function screenEventAfterMarkerPress(
   if (task === null) return null
   const remembered = rememberedActualIn(context, uid)
   const snapAt = snapMinutesOf(context.layout.pxPerDay, settingsOf(context.document))
-  const turned = cycleTaskProgressStatus(task, remembered, {
+  const turned = switchTaskToNextProgressStatus(task, remembered, {
     startSide: task.start,
     floorDay: task.start,
     milestone: task.milestone === true,
@@ -346,19 +349,21 @@ function screenEventAfterMarkerPress(
     rememberedActual: turned.remembered,
     writes: [
       remembered === null
-        ? { type: 'cycleTaskProgressStatus', taskUid: uid, snapMinutes: snapAt }
-        : { type: 'cycleTaskProgressStatus', taskUid: uid, removedActual: inCommandForm(remembered), snapMinutes: snapAt },
+        ? { type: 'switchTaskToNextProgressStatus', taskUid: uid, snapMinutes: snapAt }
+        : { type: 'switchTaskToNextProgressStatus', taskUid: uid, actualToRestore: inCommandForm(remembered, task, context.document.scheduleData), snapMinutes: snapAt },
     ],
   }
 }
 
-// Spec: CM-15, JDG-3261
-// Why: a file may hold another readable form (a zone, no seconds); the command takes the GRS JSON form only.
+// Spec: CM-15, JDG-3261, IMPS-766, IMPS-767, WT-5
+// Why: a file may hold another readable form (a zone, no seconds, a date alone); the command takes the GRS JSON form only,
+// so a date alone takes the time of its side, never midnight.
 /** @purity pure */
-function inCommandForm(remembered: RememberedActual): RememberedActual {
-  return (['actualStart', 'stop', 'actualFinish'] as const).reduce<RememberedActual>(/** @purity pure */ (formed, column) => {
+export function inCommandForm(remembered: RememberedActual, task: Task, schedule: ScheduleData): RememberedActual {
+  const onSide = instantOnSideReader(schedule)
+  return (['actualStart', 'actualStop', 'actualFinish'] as const).reduce<RememberedActual>(/** @purity pure */ (formed, column) => {
     const text = formed[column]
-    const instant = text === undefined ? null : instantOf(text)
+    const instant = text === undefined ? null : onSide(text, column === 'actualStart' ? startSideOf(task) : 'finish')
     return instant === null ? formed : { ...formed, [column]: textOfInstant(instant) }
   }, remembered)
 }

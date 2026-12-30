@@ -250,7 +250,6 @@ const taskOf = (uid: number): Record<string, unknown> => ({
   start: day(2),
   finish: day(28),
   milestone: false,
-  percentComplete: 0,
   grs: { style: blankTaskStyle(false), taskGroupId: ROW[LETTERS[uid - 1]!] },
 })
 

@@ -16,10 +16,11 @@ import { specTable, unbroken } from './spec-table'
 
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
+// Spec: IMPS-1134
 const AN_IMPORT_REFUSAL_CARRIES_ITS_T_220_ROW =
-  'もしインポートの検証が拒んだ場合、`GRS` は `NT-1` の通知に、拒んだ Chapter 6.1 の 表 T-220 の行の行 ID を理由として運ぶこと。⚠️ `FR-038` の辞書は、インポートの検証が拒んだときの語と次の一手を、表 T-220 の行 ID で持つ。'
+  '`GRS` が `FR-023` の検証で表 T-220 の違反を理由に文書を断るとき、`GRS` は、`NT-1` の通知と `Agent API` の拒否（表 T-035 の `AG-9a`）に違反した行の ID を使うこと。'
 const NO_FALL_TO_A_T_233_ROW =
-  '`GRS` は、インポートの検証が拒んだ通知を、表 T-233 の行（`RS-15` を含む）へ振り替えないこと。'
+  '`GRS` は、表 T-220 の行 ID で `FR-038` の辞書から理由と次の一手を取り、表 T-233 の行に振り替えないこと。'
 const A_REFUSAL_VALUE_CARRIES_THE_ROW_ID =
   'インポートの検証（`FR-023`）が拒んだとき、`GRS` は、理由の区分を、拒んだ `05-07-design.md` の 表 T-220 の行の行 ID とすること'
 const IV_10 = '`start` と `finish` がともに非 `null` の `Task` で、`finish` が `start` より前でないこと'
@@ -137,14 +138,16 @@ describe(`IV-14 -- a date before importMinDate (${IMPORT_MIN_DATE}) is refused u
   })
 })
 
+// Spec: IMPS-1135, IMPS-478, RS-81
 const AN_UNOWNED_IMPORT_REFUSAL_CARRIES_ITS_T_233_ROW =
-  '`GRS` は 表 T-233 のうち出典の欄がその上限か `FR-012` を名指す行を運ぶこと'
+  '`GRS JSON` の表示対象のタスクが `start` か `finish` を欠くとき、`GRS` は、`IMPS-478` に従い、`RS-81` で文書を断ること。'
 
 describe('FR-076 (CR-719) -- a Task with no start is refused under the T-233 row whose 正 names FR-012', () => {
   it(AN_UNOWNED_IMPORT_REFUSAL_CARRIES_ITS_T_233_ROW, () => {
     expect(REQUIREMENTS).toContain(AN_UNOWNED_IMPORT_REFUSAL_CARRIES_ITS_T_233_ROW)
-    const owner = specTable('T-233').rows.find((one) => (one.by['正'] ?? '').trim() === '`FR-012`')
-    expect(owner, 'table T-233 has a row whose 正 is FR-012').toBeDefined()
+    const owner = specTable('T-233').rows.find((one) => one.id === 'RS-81')
+    expect(owner, 'table T-233 has RS-81').toBeDefined()
+    expect(owner?.by['正']?.trim()).toBe('`FR-012`')
     const rules = rulesOf(verdictOf(documentOf([taskOf({ uid: 1, name: 't1', finish: '2026-01-09T17:00:00' })])))
     expect(rules, JSON.stringify(rules)).toContain(owner?.id)
     expect(rules).not.toContain('FR-012')

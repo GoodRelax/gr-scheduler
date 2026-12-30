@@ -38,21 +38,19 @@ import {
 import { commentBoxesReleasedFrom, NO_DRAWN_TIPS, type DrawnTipLanePercents } from './edit-annotation'
 import { documentWithTableWindowsKept, type SettingsLimits } from './edit-document-settings'
 import { taskGroupsReleasedFrom, tasksRankedByTheTaskGroupTree, wbsSubtreesOf } from './edit-task-group'
-import { repriced } from './percent-complete'
 import { createTask } from './task-create'
 import { pasteTasks } from './task-paste'
 import {
   actualOrderRefusalOf,
   beginTaskActual,
-  cycleTaskProgressStatusInDocument,
+  switchTaskToNextProgressStatusInDocument,
   planDatesEdited,
   setTaskProgressStatus,
 } from './task-plan-actual'
 import { editTaskStyle, slopeRefusals } from './task-appearance'
 import { editTaskNotes } from './edit-task-notes'
 
-export { cycleTaskProgressStatus, type CycleSurroundings, type CycledPlanActual } from './task-plan-actual'
-export { repriced } from './percent-complete'
+export { switchTaskToNextProgressStatus, type CycleSurroundings, type CycledPlanActual } from './task-plan-actual'
 
 // Spec: T-108
 export type TaskCommandOf<K extends TaskCommand['type']> = Extract<TaskCommand, { readonly type: K }>
@@ -164,8 +162,8 @@ export type TaskCommand =
       readonly taskUid: NonNullable<Task['uid']>
       readonly progressStatus: 'notStarted' | 'inProgress' | 'suspendedWithResumeDate' | 'suspendedWithoutResumeDate' | 'finished'
       readonly actualStart?: NonNullable<Task['actualStart']>
-      readonly stop?: NonNullable<Task['stop']>
-      readonly resume?: NonNullable<Task['resume']>
+      readonly actualStop?: NonNullable<Task['actualStop']>
+      readonly plannedResume?: NonNullable<Task['plannedResume']>
       readonly actualFinish?: NonNullable<Task['actualFinish']>
     }
   | {
@@ -176,9 +174,9 @@ export type TaskCommand =
       readonly snapMinutes: number
     }
   | {
-      readonly type: 'cycleTaskProgressStatus'
+      readonly type: 'switchTaskToNextProgressStatus'
       readonly taskUid: NonNullable<Task['uid']>
-      readonly removedActual?: RememberedActual
+      readonly actualToRestore?: RememberedActual
       readonly snapMinutes?: number
     }
   | {
@@ -199,7 +197,7 @@ type SameFieldNames<TValue, TNames extends PropertyKey> = [keyof TValue] extends
   ? ([TNames] extends [keyof TValue] ? true : false)
   : false
 const SHAPE_FIELDS_MATCH: [
-  SameFieldNames<RememberedActual, 'actualStart' | 'actualFinish' | 'stop' | 'passthroughActualDuration'>,
+  SameFieldNames<RememberedActual, 'actualStart' | 'actualFinish' | 'actualStop'>,
 ] = [true]
 void SHAPE_FIELDS_MATCH
 // </generated>
@@ -334,7 +332,7 @@ function editTaskFields(
   ]
   if (faults.length > 0) return refusedEdit(faults)
   const isPlanMoved = next.start !== task.start || next.finish !== task.finish
-  const settled = isPlanMoved ? repriced(within, planDatesEdited(next, document.scheduleData, within)) : next
+  const settled = isPlanMoved ? planDatesEdited(next, document.scheduleData, within) : next
   return acceptedEdit(withTask(document, settled))
 }
 
@@ -391,8 +389,8 @@ function editHeldTask(document: Document, command: HeldTaskCommand, task: Task, 
       return setTaskProgressStatus(document, command, task, within)
     case 'beginTaskActual':
       return beginTaskActual(document, command, task, within)
-    case 'cycleTaskProgressStatus':
-      return cycleTaskProgressStatusInDocument(document, command, task, within)
+    case 'switchTaskToNextProgressStatus':
+      return switchTaskToNextProgressStatusInDocument(document, command, task, within)
     case 'moveTaskToTaskGroup':
       return moveTaskToTaskGroup(document, command, task)
     case 'editTaskStyle':
@@ -434,7 +432,7 @@ const TABLE_T108_ROWS: Readonly<Record<TaskCommandType, string>> = {
   editTask: 'CM-105',
   setTaskProgressStatus: 'CM-13',
   beginTaskActual: 'CM-14',
-  cycleTaskProgressStatus: 'CM-15',
+  switchTaskToNextProgressStatus: 'CM-15',
   moveTaskToTaskGroup: 'CM-19',
   editTaskStyle: 'CM-106',
 }

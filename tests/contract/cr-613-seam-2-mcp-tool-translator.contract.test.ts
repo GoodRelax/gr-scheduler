@@ -123,7 +123,7 @@ describe('SEAM-2 mcpToolList: the tools are table T-107, row for row (AG-12 (4))
       ['readDelayDiagnosis', ['parts', 'limit']],
       ['applyCommands', ['request']],
       ['importDocument', ['source']],
-      ['reopenFile', ['canDiscardUnsavedEdits', 'expectedStamp']],
+      ['reopenFile', ['canDiscardUnsavedEdits', 'expectedStamp', 'appliesMspdiBaseline']],
       ['applyFixProposals', ['expectedStamp', 'fixProposalKeys']],
       ['undoEdit', ['expectedStamp']],
       ['redoEdit', ['expectedStamp']],

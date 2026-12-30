@@ -172,7 +172,6 @@ function twoTaskGroupDocument(): Document {
       start,
       finish,
       milestone: false,
-      percentComplete: 0,
       ...(parentTaskUid === null ? {} : { parentTaskUid }),
       siblingIndex: 0,
       grs: { style: blankTaskStyle(false), taskGroupId },

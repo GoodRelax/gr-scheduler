@@ -46,6 +46,8 @@ const SOURCE = JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_sou
 
 // Why: the two openings the brief names, written as escapes so this file stays ASCII: "yobikata:" (how to call) and "ran:" (fields).
 const HOW_TO_CALL = '\u547c\u3073\u65b9:'
+// Why: CR-949 wrote the call shape of workingTimeCounterOf as a sentence on its caller, not as a call-shape line.
+const THE_CALLER = '\u547c\u3073\u51fa\u3057\u5143\u306f'
 const FIELDS = '\u6b04:'
 
 interface Member {
@@ -82,7 +84,7 @@ function printedEntryOf(name: string): string {
 // Spec: PI-1
 describe('T-064 PI-1 -- the generated table holds the call-shape sentences of the four names', () => {
   const CASES: readonly (readonly [string, string, readonly string[]])[] = [
-    ['workingTimeCounterOf', HOW_TO_CALL, ['`WorkingCalendar`', '`workingCalendarOf`']],
+    ['workingTimeCounterOf', THE_CALLER, ['`WorkingCalendar`', '`workingCalendarOf`']],
     ['WorkingTimeCounter', HOW_TO_CALL, ['`plannedLengthMinutes`', '`actualLengthMinutes`', '`Task`']],
     ['finishSideDayFrom', HOW_TO_CALL, ['`dayOf`', '`finishSideDayOf`']],
     ['DelayFixCheck', FIELDS, ['`key`', '`checked`', '`choice`', '`date`', '`FixProposalRow`', '`choices`', 'yyyy-mm-dd']],
@@ -102,8 +104,8 @@ const CALENDAR_DOCUMENT = documentOf(
   [
     { uid: 1, start: START_OF('2027-05-10'), finish: FINISH_OF('2027-05-14') },
     { uid: 2, start: START_OF('2027-05-17'), finish: FINISH_OF('2027-05-17'), milestone: true },
-    { uid: 3, start: START_OF('2027-05-10'), finish: FINISH_OF('2027-05-21'), actualStart: START_OF('2027-05-10'), stop: FINISH_OF('2027-05-12'), percentComplete: 30 },
-    { uid: 4, start: START_OF('2027-05-10'), finish: FINISH_OF('2027-05-21'), actualStart: START_OF('2027-05-11'), actualFinish: FINISH_OF('2027-05-19'), percentComplete: 100 },
+    { uid: 3, start: START_OF('2027-05-10'), finish: FINISH_OF('2027-05-21'), actualStart: START_OF('2027-05-10'), actualStop: FINISH_OF('2027-05-12') },
+    { uid: 4, start: START_OF('2027-05-10'), finish: FINISH_OF('2027-05-21'), actualStart: START_OF('2027-05-11'), actualFinish: FINISH_OF('2027-05-19') },
     { uid: 5, start: START_OF('2027-05-14'), finish: FINISH_OF('2027-05-18') },
   ],
   { statusDate: BEFORE_ALL },
@@ -111,8 +113,8 @@ const CALENDAR_DOCUMENT = documentOf(
 const CALENDAR = workingCalendarOf(CALENDAR_DOCUMENT.scheduleData)
 const documentTask = (uid: number): Task => taskIn(CALENDAR_DOCUMENT, uid) as unknown as Task
 
-const looseTask = (fields: Partial<Record<'start' | 'finish' | 'actualStart' | 'stop' | 'actualFinish', string | null>>, milestone = false): Task =>
-  ({ start: null, finish: null, actualStart: null, stop: null, actualFinish: null, milestone, ...fields }) as unknown as Task
+const looseTask = (fields: Partial<Record<'start' | 'finish' | 'actualStart' | 'actualStop' | 'actualFinish', string | null>>, milestone = false): Task =>
+  ({ start: null, finish: null, actualStart: null, actualStop: null, actualFinish: null, milestone, ...fields }) as unknown as Task
 
 const actualByParts = (task: Task): number | null => {
   const instants = actualInstantsOf(CALENDAR, task)
@@ -167,8 +169,8 @@ describe('T-064 PI-1 workingTimeCounterOf -- called with one calendar, the answe
 
   it.each([
     ['a task not started', documentTask(1)],
-    ['an actual start that cannot be read', looseTask({ actualStart: 'not a date', stop: FINISH_OF('2027-05-12') })],
-    ['a stop that cannot be read', looseTask({ actualStart: START_OF('2027-05-10'), stop: 'not a date' })],
+    ['an actual start that cannot be read', looseTask({ actualStart: 'not a date', actualStop: FINISH_OF('2027-05-12') })],
+    ['a stop that cannot be read', looseTask({ actualStart: START_OF('2027-05-10'), actualStop: 'not a date' })],
     ['a started task with no stop', looseTask({ actualStart: START_OF('2027-05-10') })],
   ])('actualLengthMinutes gives null for %s (the ends of the actual cannot be read)', (_name, task) => {
     expect(workingTimeCounterOf(CALENDAR).actualLengthMinutes(task)).toBeNull()

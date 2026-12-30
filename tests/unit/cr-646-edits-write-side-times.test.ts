@@ -45,16 +45,15 @@ const TASKS = [
     start: april(6, STALE),
     finish: april(17, STALE),
     actualStart: april(7, STALE),
-    stop: april(8, STALE),
-    resumeValid: true,
+    actualStop: april(8, STALE),
   }),
   taskRow(PAUSED, {
     start: april(6, STALE),
     finish: april(24, STALE),
     actualStart: april(7, STALE),
-    stop: april(8, STALE),
-    resume: april(14, STALE),
-    resumeValid: true,
+    actualStop: april(8, STALE),
+    plannedResume: april(14, STALE),
+    isSuspended: true,
   }),
   taskRow(FRESH_MILESTONE, { start: april(15, STALE), finish: april(15, STALE), milestone: true }),
 ]
@@ -201,7 +200,7 @@ describe('X-1 WT-3 / WT-4 / WT-5: actuals placed by their grab areas take the si
     grabAndRelease(built, BAR, 'GA-6', 8)
     const task = taskOf(built.loop.document(), BAR)
     expect(task.actualStart, 'premise: the actual was begun').not.toBeNull()
-    const last = task.actualFinish ?? task.stop
+    const last = task.actualFinish ?? task.actualStop
     expect([timeOf(task.actualStart), timeOf(last)]).toEqual([S_482, S_483])
   })
 
@@ -209,7 +208,7 @@ describe('X-1 WT-3 / WT-4 / WT-5: actuals placed by their grab areas take the si
     const built = stage(grsDocument())
     grabAndRelease(built, RUNNING, 'GA-4', 10)
     const task = taskOf(built.loop.document(), RUNNING)
-    const last = task.actualFinish ?? task.stop
+    const last = task.actualFinish ?? task.actualStop
     expect(last?.slice(0, 10), 'premise: the last actual day moved').toBe('2026-04-10')
     expect(timeOf(last)).toBe(S_483)
   })
@@ -226,8 +225,8 @@ describe('X-1 WT-3 / WT-4 / WT-5: actuals placed by their grab areas take the si
     const built = stage(grsDocument())
     grabAndRelease(built, PAUSED, 'GA-20', 16)
     const task = taskOf(built.loop.document(), PAUSED)
-    expect(task.resume?.slice(0, 10), 'premise: resume moved').toBe('2026-04-16')
-    expect(timeOf(task.resume)).toBe(S_482)
+    expect(task.plannedResume?.slice(0, 10), 'premise: resume moved').toBe('2026-04-16')
+    expect(timeOf(task.plannedResume)).toBe(S_482)
   })
 
   it('GO-8 / WT-5: a milestone dummy released writes its actual start and last day at the finish time', () => {
@@ -235,7 +234,7 @@ describe('X-1 WT-3 / WT-4 / WT-5: actuals placed by their grab areas take the si
     grabAndRelease(built, FRESH_MILESTONE, 'GA-17', 16)
     const task = taskOf(built.loop.document(), FRESH_MILESTONE)
     expect(task.actualStart?.slice(0, 10), 'premise: the milestone actual was placed').toBe('2026-04-16')
-    expect([timeOf(task.actualStart), timeOf(task.actualFinish ?? task.stop)]).toEqual([S_483, S_483])
+    expect([timeOf(task.actualStart), timeOf(task.actualFinish ?? task.actualStop)]).toEqual([S_483, S_483])
   })
 })
 
@@ -267,17 +266,17 @@ describe('X-1 WT-3 / WT-4 through the use case: the actual columns a command mak
     } as const
     const after = taskOf(edited(grsDocument(), begin), BAR)
     expect(after.actualStart, 'premise: the actual was begun').not.toBeUndefined()
-    expect([timeOf(after.actualStart), timeOf(after.actualFinish ?? after.stop)]).toEqual([S_482, S_483])
+    expect([timeOf(after.actualStart), timeOf(after.actualFinish ?? after.actualStop)]).toEqual([S_482, S_483])
   })
 
-  it('CM-15 cycleTaskProgressStatus / WT-3 / WT-4 / WT-10: every actual column the cycle writes takes its side time', () => {
+  it('CM-15 switchTaskToNextProgressStatus / WT-3 / WT-4 / WT-10: every actual column the cycle writes takes its side time', () => {
     let document = grsDocument()
-    const startSide = ['actualStart', 'resume'] as const
-    const finishSide = ['actualFinish', 'stop'] as const
+    const startSide = ['actualStart', 'plannedResume'] as const
+    const finishSide = ['actualFinish', 'actualStop'] as const
     const seen: string[] = []
     for (let turn = 0; turn < 4; turn += 1) {
       const before = taskOf(document, BAR)
-      document = edited(document, { type: 'cycleTaskProgressStatus', taskUid: BAR })
+      document = edited(document, { type: 'switchTaskToNextProgressStatus', taskUid: BAR })
       const after = taskOf(document, BAR)
       for (const column of startSide) {
         if (after[column] !== undefined && changed(before, after, column)) seen.push(`${column}=${timeOf(after[column])}`)
@@ -287,7 +286,7 @@ describe('X-1 WT-3 / WT-4 through the use case: the actual columns a command mak
       }
     }
     expect(seen.length, 'premise: the cycle wrote at least one actual column').toBeGreaterThan(0)
-    const wanted = seen.map((one) => (one.startsWith('actualStart') || one.startsWith('resume') ? `${one.split('=')[0]}=${S_482}` : `${one.split('=')[0]}=${S_483}`))
+    const wanted = seen.map((one) => (one.startsWith('actualStart') || one.startsWith('plannedResume') ? `${one.split('=')[0]}=${S_482}` : `${one.split('=')[0]}=${S_483}`))
     expect(seen).toEqual(wanted)
   })
 })

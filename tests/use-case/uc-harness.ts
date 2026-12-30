@@ -143,6 +143,10 @@ export const enableAgentApi = async (page: Page): Promise<void> => {
 
 export const readDocument = (page: Page): Promise<GrsDocument> => page.evaluate(() => (window as any).grSchedulerAgentApi.readDocument())
 
+// Why: FR-012 counts the Actual to Planned Duration and stores none, so readTasks hands the counted value.
+export const countedPercentOf = (page: Page, uid: number): Promise<number> =>
+  page.evaluate((one) => (window as any).grSchedulerAgentApi.readTasks([one], undefined, undefined, false, ['actualToPlannedDurationPercent'], 0, 1).tasks[0].actualToPlannedDurationPercent, uid)
+
 export const answerConfirmation = async (page: Page, answer: 'proceed' | 'cancel'): Promise<void> => {
   const button = page.locator('[data-role="Confirmation Message"] [data-confirmation-answer="' + answer + '"]')
   await button.click()
@@ -173,13 +177,61 @@ export const dropFile = async (page: Page, name: string, text: string): Promise<
     .waitForFunction(() => (window as unknown as { __grsDropChanged: boolean }).__grsDropChanged, undefined, { timeout: DROP_ANSWER_MS })
     .catch(() => undefined)
   await settle(page)
+  await acceptLimitations(page, IMPORT_LIMITATIONS)
+}
+
+const IMPORT_LIMITATIONS = 'MSPDI Import Limitations Dialog'
+const EXPORT_LIMITATIONS = 'MSPDI Export Limitations Dialog'
+const PROCEED_SELECTOR = '[data-confirmation-answer="proceed"]'
+const ASKED_PROCEED = '[data-role="Confirmation Message"] ' + PROCEED_SELECTOR
+const QUESTION_ROUNDS = 3
+
+// Spec: OP-24, IMPS-1033, U-72, U-73
+// Why: an MSPDI open or write stops at its limitations dialog first; the author reads the list and presses OK (BGQA136 Q2).
+const acceptLimitations = async (page: Page, surface: string): Promise<void> => {
+  const ok = page.locator('[data-role="' + surface + '"] ' + PROCEED_SELECTOR)
+  if ((await ok.count()) === 0) return
+  await ok.click()
+  await settle(page)
+}
+
+const LIMITATIONS_WAIT_MS = 5_000
+
+// Spec: OP-24, U-72
+// Why: an MSPDI file opened through IC-1 shows U-72 before U-56; callers that may open GRS JSON check the name first.
+export const passImportLimitations = async (page: Page): Promise<void> => {
+  await page.waitForSelector('[data-role="Open As Dialog"], [data-role="' + IMPORT_LIMITATIONS + '"]', { timeout: LIMITATIONS_WAIT_MS }).catch(() => undefined)
+  await acceptLimitations(page, IMPORT_LIMITATIONS)
+}
+
+// Spec: OP-19, OP-24, U-72
+// Why: a drop of an MSPDI file asks no U-56 but still shows U-72 first, so the wait is for U-72 itself.
+export const acceptImportLimitations = async (page: Page): Promise<void> => {
+  await page.waitForSelector('[data-role="' + IMPORT_LIMITATIONS + '"]')
+  await acceptLimitations(page, IMPORT_LIMITATIONS)
+}
+
+// Spec: IMPS-1033, U-73
+// Why: every MSPDI write shows U-73, so the wait is for the dialog before its OK is pressed.
+export const acceptExportLimitations = async (page: Page): Promise<void> => {
+  await page.waitForSelector('[data-role="' + EXPORT_LIMITATIONS + '"]')
+  await acceptLimitations(page, EXPORT_LIMITATIONS)
+}
+
+// Spec: NT-7, QN-5, QN-22
+// Why: an MSPDI with Baseline 0 asks QN-22, and an unsaved document then asks QN-5; the author answers Yes to each.
+export const proceedThroughQuestions = async (page: Page): Promise<void> => {
+  for (let round = 0; round < QUESTION_ROUNDS; round += 1) {
+    if ((await page.locator(ASKED_PROCEED).count()) === 0) return
+    await answerConfirmation(page, 'proceed')
+  }
 }
 
 // Spec: OP-2, OP-4, OP-19
 // Why: a drop only replaces; to merge or overlay, open the file through IC-1 (openThroughIc1).
 export const openByDrop = async (page: Page, name: string, text: string): Promise<void> => {
   await dropFile(page, name, text)
-  if (await page.locator('[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]').count()) await answerConfirmation(page, 'proceed')
+  await proceedThroughQuestions(page)
   await settle(page)
 }
 
@@ -198,6 +250,7 @@ export const openThroughIc1 = async (
     { name, text },
   )
   await press(page, 'IC-1')
+  await passImportLimitations(page)
   await page.waitForSelector('[data-role="Open As Dialog"]')
   if (choice === null) return
   await page.click(icon(choice, '[data-role="Open As Dialog"]'))
@@ -205,7 +258,7 @@ export const openThroughIc1 = async (
     () => document.querySelector('[data-role="Open As Dialog"]') === null || document.querySelector('[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]') !== null,
   )
   await nextPaint(page)
-  if (await page.locator('[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]').count()) await answerConfirmation(page, 'proceed')
+  await proceedThroughQuestions(page)
   await settle(page)
 }
 

@@ -36,9 +36,14 @@ function actualEndPlacement(
   const isStartHeld = ACTUAL_START_HOLDS.includes(grab)
   // Why: an actual start not moved keeps its text as it stands (T-350 WT-10).
   const actualStart = isStartHeld || grab === 'GA-16' ? released.start : heldText
+  // Why: GO-4 finishes the milestone on the released instant (PA-5), whatever progress status it held before.
+  if (grab === 'GA-16') {
+    const { actualStop: _stop, plannedResume: _resume, isSuspended: _suspended, ...unsuspended } = task
+    return placementAt({ ...unsuspended, actualStart, actualFinish: actualStart })
+  }
   // Why: GO-5 keeps the last day; the end holds put the released place itself, not a working day (GO-3).
   const lastDay = isStartHeld ? null : released.finish
-  const lastDayColumn = progressStatus(task) === 'finished' ? 'actualFinish' : 'stop'
+  const lastDayColumn = progressStatus(task) === 'finished' ? 'actualFinish' : 'actualStop'
   const moved: Task = lastDay === null
     ? { ...task, actualStart }
     : { ...task, actualStart, [lastDayColumn]: lastDay }
@@ -51,7 +56,7 @@ function actualEndPlacement(
 function snapFlooredPlacement(context: InputContext, task: Task, place: PlacedPlanActual): PlacedPlanActual {
   const snap = snapMinutesOfView(context)
   if (snap >= MINUTES_PER_CALENDAR_DAY || task.milestone === true || place.actualStart === undefined) return place
-  const column = place.actualFinish === undefined ? 'stop' : 'actualFinish'
+  const column = place.actualFinish === undefined ? 'actualStop' : 'actualFinish'
   const last = place[column]
   const within = workingCalendarOf(scheduleDataOf(context))
   const from = instantOnSide(within, place.actualStart, 'start')

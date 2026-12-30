@@ -22,9 +22,9 @@ const ELEMENT = '要素'
 const FR_110_ONE_TABLE =
   '`GRS` は、`Schedule Canvas` に描くものの前後（どれが手前に見えるか）を 1 つの表で決めること。'
 const FR_110_EXCEPT_THE_PROGRESS_LINE =
-  '`GRS` は、名称・担当と進捗・進捗ステータスマークを、イナズマ線と選んだ依存線を除く線と形より手前に描くこと。'
+  '`GRS` は、名称・担当と予実期間比のラベル・進捗ステータスマークを、イナズマ線と選んだ依存線を除く線と形より手前に描くこと。'
 const ZO_16_PLACE =
-  '`GRS` は、イナズマ線を、進捗ステータスマーク（`ZO-3`）と名称ラベル・担当と進捗のラベル（`ZO-5`）より手前、コメントボックス（`ZO-9`）より奥に描くこと。'
+  '`GRS` は、イナズマ線を、`ZO-3` と `ZO-5` より手前、コメントボックス（`ZO-9`）より奥に描くこと。'
 const ZO_8_HOLDS =
   '基準日線・デュアルカーソル・ガイドカーソル・ハイライトボックスの枠・飛んだ先の印の囲み（`FR-151` の 表 T-332 の `SJ-10`、関係するタスクの囲み `RW-13` も）' +
   ' —— 飛んだ先の囲みを進捗ステータスマーク（`ZO-3`）とラベル（`ZO-5`）より奥に置くのは、形のすぐ外に立つマークとラベルを囲みの線が横切らないためである（利用者が定めた —— マークは囲みの外）'
@@ -62,7 +62,6 @@ const SCENE: SceneWish = {
       start: day(2),
       finish: day(12),
       actualStart: day(2),
-      percentComplete: 30,
     }),
     taskOf({
       uid: 2,
@@ -70,7 +69,6 @@ const SCENE: SceneWish = {
       start: day(6),
       finish: day(20),
       actualStart: day(6),
-      percentComplete: 60,
       predecessorLinks: [{ predecessorUid: 1, type: 1 }],
     }),
   ],

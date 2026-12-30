@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
 import { bare, specTable } from '../../contract/spec-table'
 import { validateDocument } from '../../fixtures/grs-document'
-import { VIEWPORT, enableAgentApi, launch, openByDrop, press, readDocument, settle, type GrsDocument } from '../../use-case/uc-harness'
+import { VIEWPORT, countedPercentOf, enableAgentApi, launch, openByDrop, press, readDocument, settle, type GrsDocument } from '../../use-case/uc-harness'
 
 test.describe.configure({ mode: 'serial' })
 test.use({ locale: 'ja-JP' })
@@ -71,7 +71,6 @@ const fixtureText = (): string => {
     start,
     finish,
     milestone: false,
-    percentComplete: 0,
     siblingIndex: 0,
     grs: { style, taskGroupId: group },
     ...more,
@@ -287,21 +286,23 @@ test.afterAll(async () => {
 })
 
 // Spec: FR-012, IMPS-460, IMPS-462, IMPS-468
-test('DFC-682: 23 of 40 working days (57.5) is stored and shown as 58, the round() of FR-012', async () => {
-  const stored = (await taskOf(101))['percentComplete']
+test('DFC-682: 23 of 40 working days (57.5) is counted and shown as 58, the round() of FR-012', async () => {
+  expect(await taskOf(101), 'FR-012: the document stores no Actual to Planned Duration').not.toHaveProperty('actualToPlannedDurationPercent')
+  const stored = await countedPercentOf(page, 101)
   await openTask(101)
   const shown = await readRow('PR-9')
-  test.info().annotations.push({ type: 'measured', description: `task 101 planned Mon 2027-03-01..Fri 04-23 (40 working days), actual 03-01..03-31 (23): stored percentComplete ${stored}; PR-9 shows values ${JSON.stringify(shown?.values)} text "${shown?.text}"` })
+  test.info().annotations.push({ type: 'measured', description: `task 101 planned Mon 2027-03-01..Fri 04-23 (40 working days), actual 03-01..03-31 (23): counted actualToPlannedDurationPercent ${stored}; PR-9 shows values ${JSON.stringify(shown?.values)} text "${shown?.text}"` })
   expect(stored).toBe(58)
   expect([...(shown?.values ?? []), shown?.text ?? ''].join(' ')).toMatch(/(^|\D)58(\D|$)/)
 })
 
 // Spec: FR-012, IMPS-460
 test('DFC-2067: a two-day task done exactly as planned reads 100, not 200', async () => {
-  const stored = (await taskOf(102))['percentComplete']
+  expect(await taskOf(102), 'FR-012: the document stores no Actual to Planned Duration').not.toHaveProperty('actualToPlannedDurationPercent')
+  const stored = await countedPercentOf(page, 102)
   await openTask(102)
   const shown = await readRow('PR-9')
-  test.info().annotations.push({ type: 'measured', description: `task 102 planned and done Mon 2027-05-03..Tue 05-04: stored percentComplete ${stored}; PR-9 shows ${JSON.stringify(shown?.values)} "${shown?.text}"` })
+  test.info().annotations.push({ type: 'measured', description: `task 102 planned and done Mon 2027-05-03..Tue 05-04: counted actualToPlannedDurationPercent ${stored}; PR-9 shows ${JSON.stringify(shown?.values)} "${shown?.text}"` })
   expect(stored).toBe(100)
   expect([...(shown?.values ?? []), shown?.text ?? ''].join(' ')).toMatch(/(^|\D)100(\D|$)/)
 })

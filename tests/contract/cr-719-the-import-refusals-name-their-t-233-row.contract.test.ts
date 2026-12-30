@@ -23,18 +23,25 @@ const FR_023_LIMITS_CARRY_THEIR_ROW =
 const FR_023_OVER_LIMIT_IS_NOT_TAKEN =
   'もし入力が資源の上限（ファイルサイズ・件数・WBS のネストの深さ・解釈しない要素のネストの深さ）を超える場合、`GRS` は、その入力をインポートしないこと。'
 const FR_023_LIMITS_HELD_BY_T_211 = '`GRS` は、資源の上限を `_assets/tbl-settings.md` の表 T-211 に従って持つこと。'
-const FR_023_NO_PARTIAL_APPLY = '`GRS` は、インポートしない入力を部分的に適用しないこと。'
+// Spec: IMPS-933
+const FR_023_NO_PARTIAL_APPLY = '`GRS` は、ファイル全体の検証に成功し、表 T-024a と表 T-762 の反映条件を満たしたときだけ、取り込み結果を 1 回で文書に反映すること。'
+// Spec: IMPS-1135
 const FR_076_UNOWNED_REFUSALS_CARRY_THE_OWNING_ROW =
-  'インポートの拒否が 表 T-220 に行を持たないとき（資源の上限（`_assets/tbl-settings.md` の 表 T-211）と、`start` か `finish` を持たない `Task`（`FR-012`））、`GRS` は 表 T-233 のうち出典の欄がその上限か `FR-012` を名指す行を運ぶこと（`IMPS-1134` の例外に当たらない）。'
+  '`GRS` が `_assets/tbl-settings.md` の表 T-211 の上限を理由にインポートを断るとき、`GRS` は、表 T-233 の出典の欄が上限を名指す行を使うこと。' +
+  '`GRS JSON` の表示対象のタスクが `start` か `finish` を欠くとき、`GRS` は、`IMPS-478` に従い、`RS-81` で文書を断ること。' +
+  '`MSPDI` の表示対象のタスクが `Start` か `Finish` を欠くとき、`GRS` は、表 T-762 に従ってタスクを除き、`MR-15` で親子関係を検査すること。' +
+  '`GRS` は、`IMPS-479` が挙げる表 T-033 の `EX-5` の行を予定日の検査から外すこと。'
 const AG_9A_THE_REASON_IS_THE_T_233_ROW_ID =
   '同表に行を持たない拒否（資源の上限と、`start` か `finish` を持たない `Task`）のとき、`GRS` は、理由の区分を、`FR-076` が運ばせる 表 T-233 の行の行 ID とすること'
 const AG_9A_NO_COLLAPSE = '`GRS` は、理由の区分を 1 つの値へ潰さないこと'
+// Spec: IMPS-1134
 const FR_076_NO_FALL_TO_A_T_233_ROW =
-  '`GRS` は、インポートの検証が拒んだ通知を、表 T-233 の行（`RS-15` を含む）へ振り替えないこと。'
+  '`GRS` は、表 T-220 の行 ID で `FR-038` の辞書から理由と次の一手を取り、表 T-233 の行に振り替えないこと。'
 const NT_6_SAYS_WHAT_CAN_BE_DONE = '上限に達したとき、`GRS` は、続けられないことと、いま何ができるかを示すこと'
 const FR_012_NO_TASK_WITHOUT_AN_END =
   '`GRS` は、`start` または `finish` を持たない `Task` を、画面に出す `Task` として受け付けないこと。'
-const FR_012_EX_5_IS_EXEMPT = '`GRS` は、表 T-033 の `EX-5` が定める「中身のない行」を、`IMPS-477` の禁止の対象外とすること。'
+// Spec: IMPS-479
+const FR_012_EX_5_IS_EXEMPT = '`GRS` は、表 T-033 の `EX-5` が定める中身のない行とプロジェクトの要約タスクを `IMPS-477`・`IMPS-478` の対象から外すこと。'
 
 const NEVER_THE_KEY_OF_A_SETTING_OR_A_REQUIREMENT = ['S-113', 'S-114', 'S-115', 'FR-012', 'FR-023', 'RS-15'] as const
 
@@ -44,7 +51,10 @@ describe('FR-023 / FR-076 / AG-9a -- the clauses this file is driven by still st
     FR_023_OVER_LIMIT_IS_NOT_TAKEN,
     FR_023_LIMITS_HELD_BY_T_211,
     FR_023_NO_PARTIAL_APPLY,
+    'もし検証が失敗した場合、`GRS` は、失敗の理由を `FR-076` に従って知らせること。',
+    'もし検証が失敗した場合、`GRS` は、現在の文書を保つこと。',
     FR_076_UNOWNED_REFUSALS_CARRY_THE_OWNING_ROW,
+    '`GRS` が表 T-019 の状態の矛盾で `GRS JSON` を断るとき、`GRS` は、`IMPS-388` に従い、表 T-233 の `RS-120` を使うこと。',
     AG_9A_THE_REASON_IS_THE_T_233_ROW_ID,
     AG_9A_NO_COLLAPSE,
     FR_076_NO_FALL_TO_A_T_233_ROW,

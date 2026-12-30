@@ -4817,8 +4817,44 @@ def beta_of(alpha, settings):
     beta['documentSettings'] = ordered_like(settings, shape)
     tasks = beta.get('scheduleData', {}).get('tasks')
     if tasks:
-        beta['scheduleData']['tasks'] = tasks_depth_first(tasks)
+        beta['scheduleData']['tasks'] = tasks_depth_first(
+            [progress_keys_of_table_t019(task) for task in tasks])
     return beta
+
+
+def progress_keys_of_table_t019(task):
+    """One converted task with its progress keys in the shape of table T-019 (CR-949).
+
+    ⭐ The alpha-to-beta converter still writes the progress keys of the main
+    beta (`stop`, `resume`, `resumeValid`, `percentComplete`); the rules that
+    rename them in the converter belong to the converter's own change
+    (CR-949 section 6, BGQA137 Q1). Until that change lands, this step gives
+    the template the keys GRS JSON holds now: `actualStop`, `plannedResume`,
+    `isSuspended` (true only while suspended) and no stored percent
+    (IMPS-466). The step is a rename, not a recount: a suspension is read
+    from `resumeValid` false or a resume date, as table T-019a read it
+    before CR-949.
+
+    @purity pure
+    """
+    started = 'actualStart' in task
+    finished = started and 'actualFinish' in task
+    suspended = (started and not finished
+                 and (task.get('resumeValid') is False or 'resume' in task))
+    out = {}
+    for key, value in task.items():
+        if key == 'stop':
+            if started and not finished:
+                out['actualStop'] = value
+        elif key == 'resume':
+            if suspended:
+                out['plannedResume'] = value
+        elif key == 'resumeValid':
+            if suspended:
+                out['isSuspended'] = True
+        elif key != 'percentComplete':
+            out[key] = value
+    return out
 
 
 def tasks_depth_first(tasks):

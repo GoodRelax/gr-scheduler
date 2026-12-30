@@ -7,11 +7,18 @@ import { assertReadable, filled, firstTask, grsJsonOf, LIMITS, BYTES_PER_MEGABYT
 import { specTable } from './spec-table'
 
 const FR_076_NO_COPIED_SETTING_VALUE = '⚠️ `FR-038` の辞書は、設定値を理由の語に書き写さない。'
-const FR_023_NO_PARTIAL_APPLY = '`GRS` は、インポートしない入力を部分的に適用しないこと。'
+// Spec: IMPS-933
+const FR_023_NO_PARTIAL_APPLY = '`GRS` は、ファイル全体の検証に成功し、表 T-024a と表 T-762 の反映条件を満たしたときだけ、取り込み結果を 1 回で文書に反映すること。'
 const NT_1_SAYS_WHY_IN_WORDS = 'もし入力を受け付けない場合、`GRS` は、どの項目が、なぜ誤りかを文字で示すこと'
 
 describe('FR-076 / FR-023 -- the clauses this file is driven by still stand', () => {
-  it.each([FR_076_NO_COPIED_SETTING_VALUE, FR_023_NO_PARTIAL_APPLY, NT_1_SAYS_WHY_IN_WORDS])('%s', (clause) => {
+  it.each([
+    FR_076_NO_COPIED_SETTING_VALUE,
+    FR_023_NO_PARTIAL_APPLY,
+    'もし検証が失敗した場合、`GRS` は、失敗の理由を `FR-076` に従って知らせること。',
+    'もし検証が失敗した場合、`GRS` は、現在の文書を保つこと。',
+    NT_1_SAYS_WHY_IN_WORDS,
+  ])('%s', (clause) => {
     expect(REQUIREMENTS).toContain(clause)
   })
 

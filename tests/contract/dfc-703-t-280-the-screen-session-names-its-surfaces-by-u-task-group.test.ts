@@ -97,10 +97,10 @@ async function withDifferenceReview(): Promise<PaletteStage> {
 }
 
 describe('DFC-703 -- the manuscript these cases are driven by', () => {
-  it('T-280: the open state carries a U row of T-103, and the flow-closed event carries U-56, U-61 and U-62 among them', () => {
+  it('T-280: the open state carries a U row of T-103, and the flow-closed event carries U-56, U-61, U-62, U-72 and U-73 among them', () => {
     expect(OPEN_STATE_ROWS.length).toBeGreaterThan(0)
     for (const row of OPEN_STATE_ROWS) expect(specTable('T-103').rows.some((one) => one.id === row), row).toBe(true)
-    expect(FLOW_CLOSED_ROWS).toEqual(['U-56', 'U-61', 'U-62'])
+    expect(FLOW_CLOSED_ROWS).toEqual(['U-56', 'U-61', 'U-62', 'U-72', 'U-73'])
     for (const row of FLOW_CLOSED_ROWS) expect(OPEN_STATE_ROWS).toContain(row)
   })
 })

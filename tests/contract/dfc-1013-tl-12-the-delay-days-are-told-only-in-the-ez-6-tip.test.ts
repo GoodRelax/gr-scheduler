@@ -54,9 +54,9 @@ const ON_TIME = 3
 const FINISHED = 4
 
 const tasks = () => [
-  taskOf({ uid: NOT_STARTED_LATE, name: 'not started', start: day(2), finish: day(4), milestone: false, percentComplete: 0 }),
-  taskOf({ uid: IN_PROGRESS_LATE, name: 'in progress', start: day(1), finish: day(3), milestone: false, actualStart: day(1), percentComplete: 50 }),
-  taskOf({ uid: ON_TIME, name: 'on time', start: day(12), finish: day(15), milestone: false, percentComplete: 0 }),
+  taskOf({ uid: NOT_STARTED_LATE, name: 'not started', start: day(2), finish: day(4), milestone: false }),
+  taskOf({ uid: IN_PROGRESS_LATE, name: 'in progress', start: day(1), finish: day(3), milestone: false, actualStart: day(1) }),
+  taskOf({ uid: ON_TIME, name: 'on time', start: day(12), finish: day(15), milestone: false }),
   taskOf({
     uid: FINISHED,
     name: 'finished',
@@ -65,7 +65,6 @@ const tasks = () => [
     milestone: false,
     actualStart: day(1),
     actualFinish: day(3),
-    percentComplete: 100,
   }),
 ]
 

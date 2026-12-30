@@ -123,7 +123,6 @@ export function taskRow(uid: number, part: Record<string, unknown> = {}): Record
     start: april(6, S_482),
     finish: april(10, S_483),
     milestone: false,
-    percentComplete: 0,
     ...part,
   })
 }

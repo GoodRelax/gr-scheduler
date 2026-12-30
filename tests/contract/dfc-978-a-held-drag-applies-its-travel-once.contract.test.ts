@@ -66,7 +66,6 @@ const oneTaskDocument = (): Document => {
           start: `${PLAN_START}T${DEFAULT_CALENDAR_VALUES['S-482']}`,
           finish: `${PLAN_FINISH}T${DEFAULT_CALENDAR_VALUES['S-483']}`,
           milestone: false,
-          percentComplete: 0,
           siblingIndex: 0,
           grs: { style: blankTaskStyle(false), taskGroupId: ROW_ID },
         } as Task,

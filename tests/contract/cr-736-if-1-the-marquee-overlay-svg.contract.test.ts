@@ -266,7 +266,6 @@ function shellTask(uid: number, name: string, start: number, finish: number, tas
     start: shellDay(start),
     finish: shellDay(finish),
     milestone: false,
-    percentComplete: 0,
     siblingIndex: uid,
     grs: {
       style: {

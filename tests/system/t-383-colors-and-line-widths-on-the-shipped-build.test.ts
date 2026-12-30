@@ -57,7 +57,7 @@ function colorDocument(fillOf: (index: number) => unknown, settings?: Readonly<R
   return documentOf(ROWS, (doc) => {
     doc.scheduleData.tasks.forEach((task: any, index: number) => {
       task.actualStart = task.start
-      task.percentComplete = 50
+      task.actualStop = `${task.start.slice(0, 10)}T17:00:00`
       task.grs.style.fill.color = fillOf(index) ?? { type: 'theme' }
     })
   }, settings)

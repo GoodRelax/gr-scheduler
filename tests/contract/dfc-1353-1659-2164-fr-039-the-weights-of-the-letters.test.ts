@@ -171,8 +171,8 @@ const TEMPLATE = JSON.parse(
 const firstOf = (key: string): Loose => ((TEMPLATE.scheduleData[key] as readonly Loose[])[0] ?? {}) as Loose
 
 const plainTaskOf = (): Loose => {
-  const { parentTaskUid: _parent, actualStart: _start, stop: _stop, actualFinish: _finish, resume: _resume, resumeValid: _valid,
-    percentComplete: _percent, predecessorLinks: _links, grs: _grs, ...rest } = firstOf('tasks')
+  const { parentTaskUid: _parent, actualStart: _start, actualStop: _stop, actualFinish: _finish, plannedResume: _resume, resumeValid: _valid,
+    predecessorLinks: _links, grs: _grs, ...rest } = firstOf('tasks')
   return rest
 }
 

@@ -304,7 +304,7 @@ test('DFC-2524: with times shown, the dummy actual of a timed task stands at the
 
 // Spec: RV-1, RV-6, FR-054
 test('DFC-2450: without times, a bar whose end is written at 00:00:00 ends at the right edge of the day before', async () => {
-  await open([{ uid: 1, name: 'Ends at midnight', start: '2026-04-06T08:00:00', finish: '2026-04-09T00:00:00', actualStart: '2026-04-06T08:00:00', actualFinish: '2026-04-09T00:00:00', percentComplete: 100 }], { isTimeOfDayVisible: false, dayWidthPx: 40 }, '2026-04-01')
+  await open([{ uid: 1, name: 'Ends at midnight', start: '2026-04-06T08:00:00', finish: '2026-04-09T00:00:00', actualStart: '2026-04-06T08:00:00', actualFinish: '2026-04-09T00:00:00' }], { isTimeOfDayVisible: false, dayWidthPx: 40 }, '2026-04-01')
   const axis = await dayAxis(page)
   const read = await page.evaluate(() =>
     ['plan', 'actual'].map((part) => {
@@ -401,7 +401,7 @@ test('DFC-1964: a repeating exception day neither shades the chart nor takes day
     weekDays: [1, 2, 3, 4, 5, 6, 7].map((dayType) => ({ dayType, dayWorking: dayType !== 1 && dayType !== 7 })),
     exceptions: [{ name: 'Yearly day', fromDate: '2020-04-08T00:00:00', toDate: '2030-04-08T23:59:00', dayWorking: false, type: 2 }],
   }
-  await open([{ uid: 1, name: 'Done in one week', start: '2026-04-06T08:00:00', finish: '2026-04-10T17:00:00', actualStart: '2026-04-06T08:00:00', actualFinish: '2026-04-10T17:00:00', percentComplete: 100 }], { isTimeOfDayVisible: false, dayWidthPx: 40 }, '2026-04-01', [calendar])
+  await open([{ uid: 1, name: 'Done in one week', start: '2026-04-06T08:00:00', finish: '2026-04-10T17:00:00', actualStart: '2026-04-06T08:00:00', actualFinish: '2026-04-10T17:00:00' }], { isTimeOfDayVisible: false, dayWidthPx: 40 }, '2026-04-01', [calendar])
   const axis = await dayAxis(page)
   const area = await lanes()
   const days = ['2026-04-07', '2026-04-08', '2026-04-09', '2026-04-11'].map(dayNumber)

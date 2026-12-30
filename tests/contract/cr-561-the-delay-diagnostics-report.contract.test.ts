@@ -148,7 +148,7 @@ const owns = (record: Loose, uid: number): boolean => Object.values(flat(record)
 // Why: the answer names each mark, finding and wall (no row id); the cases still speak of the rows of the tables, so each row reads as the names the answer gives it, under the field that holds that name.
 const ROW_OF_MARK: Readonly<Record<string, string>> = { unreliable: 'DG-1', bottleneck: 'DG-2', bottleneckPath: 'DG-3', delay: 'DG-4' }
 const NAMES_OF_ROW: Readonly<Record<string, { readonly field: string; readonly names: readonly string[] }>> = {
-  'VC-5': { field: 'findingReason', names: ['percentCompleteWithoutActualStart'] },
+  'VC-4': { field: 'findingReason', names: ['milestoneStartDiffersFromFinish'] },
   'VC-14': { field: 'findingReason', names: ['milestoneFinishedPredecessorUnfinished'] },
   'VS-1': { field: 'findingReason', names: ['dependencyBetweenParentAndChild'] },
   'VO-1': { field: 'findingReason', names: ['actualStartMissing'] },
@@ -248,7 +248,7 @@ interface Row {
 const uuidOfRow = (id: string): string =>
   `00000000-0000-4000-8000-${[...id].map((one) => one.charCodeAt(0).toString(16)).join('').padStart(12, '0')}`
 
-function documentOf(statusDate: string | null, rows: readonly Row[], keepsWrittenPercent = false): Document {
+function documentOf(statusDate: string | null, rows: readonly Row[]): Document {
   const raw = taskGroupDocument(
     rows.map((row) => ({ id: uuidOfRow(row.id), parentId: row.parentId === null ? null : uuidOfRow(row.parentId) })),
   )
@@ -260,16 +260,7 @@ function documentOf(statusDate: string | null, rows: readonly Row[], keepsWritte
   )
   const decoded = documentFromJson(JSON.stringify(raw))
   if (!decoded.ok) throw new Error(`the schedule does not decode: ${JSON.stringify(decoded.faults)}`)
-  if (!keepsWrittenPercent) return decoded.document
-  // Why: a GRS JSON read recounts percentComplete (FR-012); VC-5 stands on a value an MSPDI import keeps (FR-021).
-  const written = new Map(raw.scheduleData.tasks.map((task: Loose) => [task['uid'], task['percentComplete']]))
-  const tasks = (decoded.document.scheduleData.tasks ?? []).map((task) => ({
-    ...task,
-    ...(((written.get(task.uid) as number | undefined) ?? task.percentComplete) === undefined
-      ? {}
-      : { percentComplete: (written.get(task.uid) as number | undefined) ?? task.percentComplete }),
-  }))
-  return { ...decoded.document, scheduleData: { ...decoded.document.scheduleData, tasks } }
+  return decoded.document
 }
 
 const STATUS = F(15)
@@ -295,7 +286,7 @@ const CHAIN_TASK_GROUPS = (statusDate: string | null): Document =>
       id: 'r1',
       parentId: 'r0',
       tasks: [
-        taskOf(A, { name: 'Design', parentTaskUid: P, start: S(6), finish: F(8), actualStart: S(6), percentComplete: 40 }),
+        taskOf(A, { name: 'Design', parentTaskUid: P, start: S(6), finish: F(8), actualStart: S(6) }),
         taskOf(B, { name: 'Build', parentTaskUid: P, start: S(9), finish: F(13), predecessorLinks: [after(A)] }),
       ],
     },
@@ -310,7 +301,6 @@ const CHAIN_TASK_GROUPS = (statusDate: string | null): Document =>
           finish: F(8),
           actualStart: S(6),
           actualFinish: F(10),
-          percentComplete: 100,
         }),
         taskOf(B2, {
           name: 'Report',
@@ -318,7 +308,6 @@ const CHAIN_TASK_GROUPS = (statusDate: string | null): Document =>
           start: S(9),
           finish: F(13),
           actualStart: S(13),
-          percentComplete: 30,
           predecessorLinks: [after(A2)],
         }),
       ],
@@ -332,12 +321,13 @@ const E = 133
 const FF = 134
 const TRUST = (statusDate: string | null): Document =>
   documentOf(statusDate, [
-    { id: 'r0', parentId: null, tasks: [taskOf(R, { name: 'Release', start: S(6), finish: F(14), actualStart: S(6) })] },
+    { id: 'r0', parentId: null, tasks: [taskOf(R, { name: 'Release', start: S(6), finish: F(14), actualStart: S(6), actualStop: F(8) })] },
     {
       id: 'r1',
       parentId: 'r0',
       tasks: [
-        taskOf(C, { name: 'Contract', parentTaskUid: R, start: S(6), finish: F(8), percentComplete: 50 }),
+        // Why: VC-5 is retired (CR-949); a milestone whose start differs from its finish is the layer-2 contradiction now (VC-4).
+        taskOf(C, { name: 'Contract', parentTaskUid: R, start: S(6), finish: F(8), milestone: true }),
         taskOf(D, { name: 'Delivery', parentTaskUid: R, start: S(9), finish: F(10), predecessorLinks: [after(C)] }),
         taskOf(E, { name: 'Acceptance', parentTaskUid: R, start: S(13), finish: F(14), predecessorLinks: [after(D)] }),
         taskOf(FF, {
@@ -347,11 +337,10 @@ const TRUST = (statusDate: string | null): Document =>
           finish: F(8),
           actualStart: S(6),
           actualFinish: F(8),
-          percentComplete: 100,
         }),
       ],
     },
-  ], true)
+  ])
 
 const K = 140
 const L = 141
@@ -388,7 +377,7 @@ const DERIVED = documentOf(STATUS, [
   {
     id: 'r2',
     parentId: 'r1',
-    tasks: [taskOf(Y, { name: 'Yard', start: S(6), finish: F(8), actualStart: S(6), percentComplete: 40 })],
+    tasks: [taskOf(Y, { name: 'Yard', start: S(6), finish: F(8), actualStart: S(6) })],
   },
 ])
 
@@ -451,7 +440,6 @@ const ACHIEVED = documentOf(STATUS, [
         finish: F(8),
         actualStart: S(6),
         actualFinish: F(8),
-        percentComplete: 100,
       }),
       taskOf(T2, {
         name: 'Trial two',
@@ -460,7 +448,6 @@ const ACHIEVED = documentOf(STATUS, [
         finish: F(9),
         actualStart: S(6),
         actualFinish: F(9),
-        percentComplete: 100,
       }),
       taskOf(M1, { name: 'Gate one', parentTaskUid: W5, milestone: true, start: S(10), finish: S(10) }),
     ],
@@ -485,7 +472,6 @@ const EARLY_GATE = documentOf(STATUS, [
         finish: S(10),
         actualStart: S(10),
         actualFinish: S(10),
-        percentComplete: 100,
       }),
     ],
   },
@@ -530,7 +516,14 @@ describe('CR-561 -- the clauses these cases are driven by', () => {
       'DX-11',
       'DX-12',
     ])
-    expect(cellOf('T-313', 'BD-1', '何をするか')).toContain('`GRS` は、着手済みで未完了の `Task` の終了見込みを 基準日 ＋ 残り（基準日の瞬間（`Project.statusDate`）から残りの分だけプロジェクトカレンダーの稼働時間を進めた瞬間）とすること。')
+    // Spec: BD-1
+    expect(cellOf('T-313', 'BD-1', '何をするか')).toContain(
+      'タスクが着手済みで未完了の間、`GRS` は診断に使う残りの期間を `max(1d, 計画期間 − 実績の期間)` とすること（`FR-054` の `1d`、`FR-011` の実績の期間、単位は稼働時間の分）。' +
+      'タスクが着手済みで未完了の間、`GRS` は計算の起点から残りの期間だけプロジェクトカレンダーの稼働時間を進めた瞬間と `finish` の遅い方を終了見込みとすること。' +
+      '`GRS` は、計算の起点を基準日の瞬間（`Project.statusDate`）とすること。' +
+      'タスクが中断中で `plannedResume` が基準日より後の間、`GRS` は計算の起点を `plannedResume` に替えること。',
+    )
+    expect(cellOf('T-313', 'BD-1', '何をするか')).toContain('`GRS` は、終了見込みの計算に予実期間比を使わないこと。')
     expect(cellOf('T-314', 'DQ-3', '定義')).toContain('max(0, `DQ-1` − (最早開始 ＋ 計画期間))')
     expect(cellOf('T-316', 'DW-1', '紫（表 T-315 の `DG-1`）を付けるタスク')).toBe('原因の `Task` と、その依存の下流すべて')
     expect(cellOf('T-316', 'DW-2', '紫（表 T-315 の `DG-1`）を付けるタスク')).toContain('候補が 0 のときは原因だけ')
@@ -665,13 +658,14 @@ describe(`FR-132 -- ${FR_132_NOT_DONE}`, () => {
 describe(`FR-131 -- ${FR_131_ONE_EACH}`, () => {
   const report = (): Report => diagnose(TRUST(STATUS))
 
-  it('VC-5 (T-310): one finding names C by uid and name, at the layer T-310 gives, with the values it read', () => {
-    const found = namesTask(report(), 'VC-5', C)
+  // Spec: VC-4
+  // Why: VC-5 is retired by CR-949.
+  it('VC-4 (T-310): one finding names C by uid and name, at the layer T-310 gives', () => {
+    const found = namesTask(report(), 'VC-4', C)
     expect(found.length).toBeGreaterThan(0)
-    const layer = numberIn(cellOf('T-310', 'VC-5', '層'))
+    const layer = numberIn(cellOf('T-310', 'VC-4', '層'))
     expect(found.some((one) => leavesOf(one).includes('Contract'))).toBe(true)
     expect(found.some((one) => holdsNumber(one, layer - 1))).toBe(true)
-    expect(found.some((one) => holdsNumber(one, 50))).toBe(true)
   })
 
   // Spec: IMPS-599
@@ -696,8 +690,15 @@ describe(`FR-131 -- ${FR_131_ONE_EACH}`, () => {
     expect(namesTask(diagnose(DOUBT), 'VO-1', M).length).toBeGreaterThan(0)
   })
 
-  it('VO-2 (T-312): A was due to finish, has started, and has neither actualFinish nor stop', () => {
-    expect(namesTask(diagnose(CHAIN_TASK_GROUPS(STATUS)), 'VO-2', A).length).toBeGreaterThan(0)
+  // Spec: VO-2, PA-2, IMPS-388
+  it('VO-2 (T-312): the missing actual end finding is retired for a started task with actualStop', () => {
+    expect(cellOf('T-312', 'VO-2', '名')).toBe(
+      '（欠番 —— CR-949 で消した —— 表 T-019 の組により、着手済みのタスクは必ず実績最終日か実績終了日を持ち、実績の日付の記載漏れは起きない —— 席番号を別の物に割り当て直さない）',
+    )
+    expect(cellOf('T-312', 'VO-2', '観点')).toBe('—')
+    const document = CHAIN_TASK_GROUPS(STATUS)
+    expect(document.scheduleData.tasks?.find((task) => task.uid === A)).toMatchObject({ actualStart: S(6), actualStop: F(6) })
+    expect(namesTask(diagnose(document), 'VO-2', A)).toHaveLength(0)
   })
 
   // Spec: IMPS-582

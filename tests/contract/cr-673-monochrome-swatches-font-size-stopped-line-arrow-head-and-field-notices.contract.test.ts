@@ -64,8 +64,10 @@ const FR_041_SWATCH_GRAY_WHY =
 const FR_041_NO_EXCEPTION = '⚠️ `IMPS-168` に例外を置かない —— テーマ色の欄の見本も灰で描く（`IMPS-159`）。'
 const FR_109_STOPPED =
   '`GRS` は、実績を隠しているときも実績が無いときも、3 段目を取っておくこと。'
+// Spec: IMPS-1701
 const FR_109_STOPPED_LINE =
-  '`Task` が中断している間、`GRS` は、線だけの形の実績の線を、停止日で矢じり（ダンベルは終わりの点）を付けずに止めること。'
+  'タスクが中断中の間、`GRS` は、線だけの形の実績の線を実績最終日（`actualStop`）で止めること。' +
+  'タスクが中断中の間、`GRS` は、実績の矢じりとダンベルの終わりの点を描かないこと。'
 const IF_9_NOTIFICATIONS = '文字入力を受ける欄で編集が始まったことと終わったことを、その欄が名乗る行 ID とともに知らせ'
 const IF_9_HAND_OVER =
   '`WS-2`）は、この状態を読み、宿主に問わない。⛔ 読む側は、状態を読む前に届いている知らせをすべてステートマシンへ渡すこと（MUST）'
@@ -341,11 +343,11 @@ const uidOf = (shape: Shape, state: State): number => (SHAPES.indexOf(shape) * S
 function actualsFor(state: State): Partial<Task> {
   switch (state) {
     case 'PS-3':
-      return { actualStart: ACTUAL_START, stop: STOP_DAY, resumeValid: false, percentComplete: 30 }
+      return { actualStart: ACTUAL_START, actualStop: STOP_DAY, isSuspended: true }
     case 'PS-4':
-      return { actualStart: ACTUAL_START, stop: STOP_DAY, resume: '2026-04-13', resumeValid: true, percentComplete: 30 }
+      return { actualStart: ACTUAL_START, actualStop: STOP_DAY, plannedResume: '2026-04-13', isSuspended: true }
     case 'PS-2':
-      return { actualStart: ACTUAL_START, actualFinish: STOP_DAY, resumeValid: false, percentComplete: 100 }
+      return { actualStart: ACTUAL_START, actualFinish: STOP_DAY }
   }
 }
 
@@ -358,7 +360,6 @@ function taskFor(shape: Shape, state: State): Task {
     start: '2026-04-06',
     finish: '2026-04-17',
     milestone: false,
-    percentComplete: 0,
     ...actualsFor(state),
     grs: { style: { ...blankTaskStyle(false), taskShape: shape }, taskGroupId: taskGroupIdOf(uid) },
   } as unknown as Task

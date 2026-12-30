@@ -631,12 +631,12 @@
   {
    "specTableRowId": "IC-80",
    "label": {
-    "ja": "完了率ラベル",
-    "en": "Percent Complete Label"
+    "ja": "予実期間比ラベル",
+    "en": "Actual to Planned Duration Label"
    },
    "hint": {
-    "ja": "完了率ラベルを表示する。もう一度押すと非表示にする",
-    "en": "Show or hide the Percent Complete Label"
+    "ja": "ボタンは予実期間比ラベルの表示と非表示を切り替える。",
+    "en": "The button shows or hides the Actual to Planned Duration Label."
    }
   },
   {
@@ -1642,22 +1642,22 @@
   {
    "specTableRowId": "PR-9",
    "label": {
-    "ja": "完了率",
-    "en": "% Complete"
+    "ja": "予実期間比",
+    "en": "Actual to Planned Duration"
    }
   },
   {
    "specTableRowId": "PR-7",
    "label": {
     "ja": "再開予定日",
-    "en": "Resume Date"
+    "en": "Planned Resume"
    }
   },
   {
    "specTableRowId": "PR-8",
    "label": {
-    "ja": "再開日確定",
-    "en": "Resume Date Confirmed"
+    "ja": "中断中",
+    "en": "Suspended"
    }
   },
   {
@@ -2301,7 +2301,7 @@
     "assigneeLabelGapPx"
    ],
    "label": {
-    "ja": "担当と進捗のラベルを開始から離す隙間",
+    "ja": "担当ラベルと予実期間比ラベルをタスクの開始から離す隙間",
     "en": "assigneeLabelGapPx"
    }
   },
@@ -2824,11 +2824,11 @@
   {
    "specTableRowId": "K-76",
    "keys": [
-    "isPercentCompleteVisible"
+    "isActualToPlannedDurationLabelVisible"
    ],
    "label": {
-    "ja": "完了率ラベル",
-    "en": "Percent Complete Label"
+    "ja": "予実期間比ラベル",
+    "en": "Actual to Planned Duration Label"
    }
   },
   {
@@ -3468,6 +3468,20 @@
    }
   },
   {
+   "name": "MSPDI Import Limitations Dialog",
+   "heading": {
+    "ja": "MSPDI をインポートするとき（β 版）",
+    "en": "Import from MSPDI (Beta)"
+   }
+  },
+  {
+   "name": "MSPDI Export Limitations Dialog",
+   "heading": {
+    "ja": "MSPDI にエクスポートするとき（β 版）",
+    "en": "Export to MSPDI (Beta)"
+   }
+  },
+  {
    "name": "Watermark Unlock",
    "heading": {
     "ja": "透かし解除",
@@ -3921,6 +3935,28 @@
    }
   },
   {
+   "specTableRowId": "RS-120",
+   "text": {
+    "ja": "実績と中断の組み合わせが合わないタスクがあるので、このファイルは開けません",
+    "en": "A task has actual dates and suspension fields that do not match, so GRS cannot open the file."
+   },
+   "nextStep": {
+    "ja": "元のファイルで、タスクの進捗の状態に合うように実績と中断を直してから開いてください",
+    "en": "Correct the actual dates and suspension fields in the source file to match the progress status of the task, then open the file."
+   }
+  },
+  {
+   "specTableRowId": "RS-122",
+   "text": {
+    "ja": "MSPDI ファイルに前回予定が無いので、重ねませんでした",
+    "en": "The MSPDI file has no Baseline, so GRS did not overlay the file."
+   },
+   "nextStep": {
+    "ja": "MSPDI ファイルを作った道具で前回予定を保存してから、もう一度重ねてください",
+    "en": "Save a Baseline in the tool that made the MSPDI file, then overlay the file again."
+   }
+  },
+  {
    "specTableRowId": "RS-96",
    "text": {
     "ja": "読み込んだファイルは MSPDI のスキーマに準拠していないので、開けません",
@@ -4264,12 +4300,23 @@
   {
    "specTableRowId": "RS-50",
    "text": {
-    "ja": "下記の無効なタスクを削除してインポートしました",
-    "en": "The invalid tasks listed below were removed, and the rest was imported."
+    "ja": "GRS は一覧のタスクを除いてインポートしました",
+    "en": "GRS skipped the listed tasks during import."
    },
    "nextStep": {
-    "ja": "元のファイルの日付を直して読み直すか、「元に戻す」でインポートの前へ戻せます",
-    "en": "Fix the dates in the original file and read the file again, or undo to get back to before the import."
+    "ja": "作成者は元のファイルでタスクを修正して再度インポートできます。「元に戻す」はインポート前の文書を復元します",
+    "en": "The author can correct the tasks in the source file and import the file again. Undo restores the document before import."
+   }
+  },
+  {
+   "specTableRowId": "RS-121",
+   "text": {
+    "ja": "GRS は、見つからない先行タスクを指す一覧の先行の指定を除いてインポートしました",
+    "en": "GRS skipped the listed predecessor links during import because GRS could not find the predecessor tasks."
+   },
+   "nextStep": {
+    "ja": "元のファイルで先行タスクの UID を確かめてから、もう一度インポートしてください",
+    "en": "Check the predecessor UIDs in the source file, then import the file again."
    }
   },
   {
@@ -4286,12 +4333,12 @@
   {
    "specTableRowId": "RS-52",
    "text": {
-    "ja": "完了率を日付から数え直しました",
-    "en": "The percent complete was counted again from the dates."
+    "ja": "プロジェクトカレンダーの編集で、タスクの予実期間比が変わりました",
+    "en": "Editing the project calendar changed the Actual to Planned Duration of tasks."
    },
    "nextStep": {
-    "ja": "カレンダーを変えたときは、「元に戻す」でカレンダーごと戻せます。ファイルを開いたときは、元の値が日付と食い違っていました",
-    "en": "After a calendar change, Undo restores the calendar and the percent complete together. After opening a file, the percent complete stored in the file disagreed with the task dates."
+    "ja": "「元に戻す」で、プロジェクトカレンダーと予実期間比を編集の前に戻せます",
+    "en": "Undo restores the project calendar and the Actual to Planned Duration."
    }
   },
   {
@@ -4710,39 +4757,6 @@
    "nextStep": {
     "ja": "ダウンロードしたファイルを確かめ、元のファイルと置き換えてください",
     "en": "Check the downloaded file, then replace the original file with the downloaded file."
-   }
-  },
-  {
-   "specTableRowId": "RS-118",
-   "text": {
-    "ja": "GRS が、{count} 件のタスクで、足りない実績の日付を補いました",
-    "en": "GRS filled in missing actual dates for {count} tasks."
-   },
-   "nextStep": {
-    "ja": "",
-    "en": ""
-   }
-  },
-  {
-   "specTableRowId": "RS-119",
-   "text": {
-    "ja": "MSPDI ファイルで完了率が 100% なのに、実績の終了日が無いタスクが {count} 件あります。GRS は、該当するタスクを進行中として扱います",
-    "en": "{count} tasks are 100% complete in the MSPDI file but have no actual finish date. GRS treats the tasks as in progress."
-   },
-   "nextStep": {
-    "ja": "",
-    "en": ""
-   }
-  },
-  {
-   "specTableRowId": "RS-77",
-   "text": {
-    "ja": "進捗が変わった {count} 件のタスクで、GRS は実績の作業時間と費用を MSPDI ファイルに書きませんでした。必要なら、MSPDI ファイルを開いたアプリで入れ直してください",
-    "en": "GRS left the actual work and actual cost out of the MSPDI file for {count} tasks with changed progress. If you need the values, enter the values again in the app that opens the MSPDI file."
-   },
-   "nextStep": {
-    "ja": "",
-    "en": ""
    }
   },
   {
@@ -5265,6 +5279,20 @@
    }
   },
   {
+   "specTableRowId": "QN-22",
+   "text": {
+    "ja": "MSPDI ファイルには前回予定があります。GRS が今回の予定に加えて、MSPDI ファイルの前回予定も文書に反映しますか？",
+    "en": "The MSPDI file contains a Baseline. Should GRS apply the Baseline from the MSPDI file to the document along with the current schedule?"
+   }
+  },
+  {
+   "specTableRowId": "QN-23",
+   "text": {
+    "ja": "前回予定を、MSPDI ファイルの前回予定で置き換えますか？",
+    "en": "Replace the Baseline with the Baseline from the MSPDI file?"
+   }
+  },
+  {
    "specTableRowId": "QN-8",
    "text": {
     "ja": "この操作を続けますか？ 元に戻せない変更が起きます",
@@ -5654,6 +5682,108 @@
    "text": {
     "ja": "担当",
     "en": "assignee"
+   }
+  }
+ ],
+ "mspdiImportLimitations": [
+  {
+   "part": "baseline",
+   "text": {
+    "ja": "前回予定は、Baseline 番号 0 だけをインポートします。",
+    "en": "Only Baseline 0 is imported as the Baseline."
+   }
+  },
+  {
+   "part": "actualStart",
+   "text": {
+    "ja": "実績開始日が無いタスクに実績があるときは、予定開始日を実績開始日にします。",
+    "en": "If a task has progress but no Actual Start, Planned Start is used as Actual Start."
+   }
+  },
+  {
+   "part": "completion",
+   "text": {
+    "ja": "完了率が 100% でも、実績終了日が無いタスクは、進行中としてインポートします。",
+    "en": "A task with no Actual Finish is imported as in progress, even at 100%."
+   }
+  },
+  {
+   "part": "workAndCost",
+   "text": {
+    "ja": "作業時間と費用は、インポートできません。",
+    "en": "Work (Work Time) and costs are not imported."
+   }
+  },
+  {
+   "part": "invalidTasks",
+   "text": {
+    "ja": "無効なタスクは除いてインポートし、一覧に出します。",
+    "en": "Invalid tasks are skipped and listed."
+   }
+  }
+ ],
+ "mspdiExportLimitations": [
+  {
+   "part": "actualStart",
+   "text": {
+    "ja": "実績開始日があるタスクの予定開始日は、実績開始日に変更して出力します。",
+    "en": "For a task with an Actual Start, the Planned Start is exported as the Actual Start date."
+   }
+  },
+  {
+   "part": "actualFinish",
+   "text": {
+    "ja": "実績終了日があるタスクの予定終了日は、実績終了日に変更して出力します。",
+    "en": "For a task with an Actual Finish, the Planned Finish is exported as the Actual Finish date."
+   }
+  },
+  {
+   "part": "overrun",
+   "text": {
+    "ja": "予定終了日まで作業しても終わっていないタスクの予定終了日は、実績最終日の次の稼働日に変更して出力します。",
+    "en": "For an unfinished task worked up to or past the Planned Finish, the Planned Finish is exported as the next working day after the Actual Stop."
+   }
+  },
+  {
+   "part": "workAndCost",
+   "text": {
+    "ja": "作業時間は、期間から計算した値を出力します。担当が実際に働いた時間ではありません。費用は、出力できません。",
+    "en": "Work (Work Time) is calculated from the task duration. The exported value is not the time that the assignees actually worked. Costs are not exported."
+   }
+  },
+  {
+   "part": "assignees",
+   "text": {
+    "ja": "担当は、今の担当だけを出力します。いつ変えたかは出力できません。",
+    "en": "Only current assignees are exported. The dates of assignment changes are not included."
+   }
+  },
+  {
+   "part": "suspension",
+   "text": {
+    "ja": "中断中のタスクは、進行中のタスクとして出力します。再開予定日は、出力できません。",
+    "en": "Suspended tasks are exported as tasks in progress. Planned Resume dates are not exported."
+   }
+  },
+  {
+   "part": "parentTasks",
+   "text": {
+    "ja": "子タスクがある親タスクの担当は、「連絡先」に担当名だけを出力します。親タスクの日付と進捗は、他のソフトの自動スケジュール機能で、子タスクから計算し直される場合があります。",
+    "en": "For parent tasks, only the assignee names are exported, in the Contact field. Automatic scheduling in other software may recalculate the dates and progress of parent tasks from the child tasks."
+   }
+  },
+  {
+   "part": "actualStop",
+   "text": {
+    "ja": "進行中のタスクの実績最終日は、他のソフトの自動スケジュール機能で、次の稼働日の朝まで移動する場合があります。",
+    "en": "Automatic scheduling in other software may move the Actual Stop of a task in progress to as late as the morning of the next working day."
+   }
+  },
+  {
+   "part": "workingHours",
+   "text": {
+    "ja": "休日や勤務時間の外に始まる、または終わるタスクの日付は、他のソフトの自動スケジュール機能で、勤務時間の中に移動する場合があります。",
+    "en": "Automatic scheduling in other software may move task dates that fall on non-working days or outside working hours into working hours."
    }
   }
  ],
@@ -6190,10 +6320,10 @@
    }
   },
   {
-   "part": "resumeValidHint",
+   "part": "isSuspendedHint",
    "text": {
-    "ja": "再開予定日が決まっている。外すと再開日が未定の中断",
-    "en": "The resume date is decided. Clear the resume date for an interruption with no resume date."
+    "ja": "再開予定日が未定でも、チェックは中断中を示します",
+    "en": "The check mark indicates suspension even without a planned resume date."
    }
   },
   {
@@ -7396,8 +7526,8 @@
   {
    "specTableRowId": "SQ-11",
    "text": {
-    "ja": "完了率",
-    "en": "% Complete"
+    "ja": "予実期間比",
+    "en": "Actual to Planned Duration"
    }
   },
   {
@@ -7888,8 +8018,8 @@
   {
    "specTableRowId": "DT-3",
    "text": {
-    "ja": "完了率",
-    "en": "% Complete"
+    "ja": "予実期間比",
+    "en": "Actual to Planned Duration"
    }
   },
   {
@@ -8197,27 +8327,6 @@
    }
   },
   {
-   "specTableRowId": "VC-5",
-   "text": {
-    "ja": "完了率が 0 より大きいのに実績開始が無い",
-    "en": "Progress above 0 but no actual start"
-   }
-  },
-  {
-   "specTableRowId": "VC-6",
-   "text": {
-    "ja": "実績終了があるのに実績開始が無い",
-    "en": "An actual finish but no actual start"
-   }
-  },
-  {
-   "specTableRowId": "VC-7",
-   "text": {
-    "ja": "未着手なのに中断または再開の日を持つ",
-    "en": "Not started but has a stop or resume date"
-   }
-  },
-  {
    "specTableRowId": "VC-9",
    "text": {
     "ja": "親が完了なのに、子に未完了がある",
@@ -8309,13 +8418,6 @@
    }
   },
   {
-   "specTableRowId": "VO-2",
-   "text": {
-    "ja": "予定終了日を過ぎたのに、実績終了も中断も入力されていない",
-    "en": "Past the planned finish but no actual finish or stop entered"
-   }
-  },
-  {
    "specTableRowId": "VO-3",
    "text": {
     "ja": "後続が着手しているのに、実績終了が入力されていない",
@@ -8360,24 +8462,10 @@
    }
   },
   {
-   "part": "percentComplete",
+   "part": "actualStop",
    "text": {
-    "ja": "完了率",
-    "en": "% Complete"
-   }
-  },
-  {
-   "part": "resume",
-   "text": {
-    "ja": "再開予定日",
-    "en": "Resume Date"
-   }
-  },
-  {
-   "part": "stop",
-   "text": {
-    "ja": "中断日",
-    "en": "Stop Date"
+    "ja": "実績最終日",
+    "en": "Actual Stop"
    }
   },
   {
@@ -8702,20 +8790,6 @@
    }
   },
   {
-   "part": "clearSuspensionValues",
-   "text": {
-    "ja": "中断の値を外す",
-    "en": "Clear the Stop and Resume Dates"
-   }
-  },
-  {
-   "part": "markStarted",
-   "text": {
-    "ja": "着手したことにする",
-    "en": "Mark as Started"
-   }
-  },
-  {
    "part": "clearParentActualFinish",
    "text": {
     "ja": "親の実績終了日を外す",
@@ -8762,20 +8836,6 @@
    "text": {
     "ja": "基準日を実績の日へ進める",
     "en": "Move the Status Date to the Actual Date"
-   }
-  },
-  {
-   "part": "markFinished",
-   "text": {
-    "ja": "完了にする",
-    "en": "Mark as Finished"
-   }
-  },
-  {
-   "part": "markStillInProgress",
-   "text": {
-    "ja": "まだ作業中とする",
-    "en": "Mark as Still in Progress"
    }
   },
   {

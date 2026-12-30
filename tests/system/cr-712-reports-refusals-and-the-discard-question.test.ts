@@ -28,11 +28,11 @@ const WORDS = JSON.parse(readRepoFile(join(SPEC, '_source', 'display-words.json'
 
 // Spec: IMPS-1133
 const FR_076_REPORT_ROWS_GO_TO_U_62 =
-  '表示の仕方が「`U-62` に並べる」の理由が 1 回のインポート（開く・開き直す・合流させる・重ねる、起動時に渡された文書を読む 表 T-024a の `OP-14` を含む）の中で上がったとき、`GRS` は理由を通知の欄に立てないこと。`GRS` がインポートを文書に反映したとき、`GRS` はインポートの中で上がった「`U-62` に並べる」の理由を `_assets/tbl-glossary.md` の `U-62` に 1 行として並べること。'
+  '`GRS` が文書を開くとき、開き直すとき、合流させるとき、重ねるとき、または表 T-024a の `OP-14` で起動時に文書を読むとき、`GRS` は、表 T-233 が「`U-62` に並べる」と定める理由を通知の欄に出さないこと。`GRS` がインポートの結果を文書に反映したとき、`GRS` は、1 回のインポートで集めた理由を `U-62` に理由ごとに 1 行ずつ並べること。'
 const MG_10_ALWAYS_ON_U_61 =
   '`GRS` は、「別のものとしてインポートする」を選ばせる面（`_assets/tbl-glossary.md` の `U-61`）に、別のものとしてインポートするタスクが元の外部 WBS マスタへ戻せなくなることを、選ぶ前から常に示すこと'
 const T_233_REFUSAL_CARRIES_THE_ROW =
-  'もしインポートの検証が拒んだ場合、`GRS` は `NT-1` の通知に、拒んだ Chapter 6.1 の 表 T-220 の行の行 ID を理由として運ぶこと。'
+  '`GRS` が `FR-023` の検証で表 T-220 の違反を理由に文書を断るとき、`GRS` は、`NT-1` の通知と `Agent API` の拒否（表 T-035 の `AG-9a`）に違反した行の ID を使うこと。'
 const FR_095_ASK_ONLY_WITH_EDITS = '保存していない編集がある間、作成者が新しく始めることを選んだとき、`GRS` は、開いている文書を捨てる前に、表 T-024a の `OP-4` と同じ確認を求めること。'
 const NT_7_DROPPED_AS_RS_27 =
   '問いが立っている間、`GRS` は、画面からの書き込み（「元に戻す」・やり直しを含む）を 表 T-233 の `RS-27` として捨てること —— 同行は出さない行であり、問いが画面に立っているので、受けなかったことは見える。問いが立っている間、`GRS` は、`Agent API` の書き込みを 表 T-035 の `AG-9` のとおり拒むこと'
@@ -190,31 +190,21 @@ test.describe(`FR-076 (MUST): ${FR_076_REPORT_ROWS_GO_TO_U_62.slice(-60)}`, () =
     expect(saysAny(await textOf(page, NOTIFICATION_AREA), reasonWords('RS-51')), 'RS-51 is not in the start-up notification').toBe(false)
   })
 
-  // Spec: FR-012, RS-52, JDG-1196
-  test('a document handed at start-up whose percent complete disagrees with its dates reports RS-52 with the count in U-62 (DFC-1816)', async ({ page }) => {
+  // Spec: FR-012, IMPS-468, RS-52
+  // Why: DFC-1816 left with CR-949; the Actual to Planned Duration is counted on opening and no longer stored, so nothing is recounted.
+  test('a document handed at start-up counts its Actual to Planned Duration and reports no RS-52 (IMPS-468)', async ({ page }) => {
     await launch(page)
     const written = await writeOutHtml(page)
     const found = EMBEDDED.exec(written)
     expect(found, 'premise: the written .html embeds its document').not.toBeNull()
     const embedded = JSON.parse(found![2]!) as { scheduleData: { tasks: Array<Record<string, unknown>> } }
-    const tasks = embedded.scheduleData.tasks
-    const parents = new Set(tasks.map((one) => one['parentTaskUid']))
-    // Why: an unstarted leaf Task recounts to 0 (FR-012), so the 70 written here moves on reading.
-    const unstarted = tasks.filter((one) => !('actualStart' in one) && one['milestone'] !== true && !parents.has(one['uid'])).slice(0, 2)
-    expect(unstarted, 'premise: the written document has two unstarted leaf tasks').toHaveLength(2)
-    for (const one of unstarted) one['percentComplete'] = 70
-    const handed = written.replace(EMBEDDED, `$1${JSON.stringify(embedded).replace(/</g, '\\u003c')}$3`)
+    expect(embedded.scheduleData.tasks.some((one) => 'actualStart' in one), 'premise: the written document has a started task').toBe(true)
     const path = test.info().outputPath('dfc-1816-handed.html')
-    writeFileSync(path, handed)
+    writeFileSync(path, written)
     await page.goto(pathToFileURL(path).href)
     await page.waitForSelector('[data-role="Schedule Canvas"]')
     await settle(page)
-    expect(await waitForWords(page, IMPORT_REPORT, reasonWords('RS-52')), 'RS-52 is a line of U-62 at start-up').toBe(true)
-    const parts = await page.evaluate(
-      (wanted: string) => Array.from(document.querySelectorAll(`${wanted} span`)).map((one) => one.textContent ?? ''),
-      `${IMPORT_REPORT} [data-report-reason="RS-52"]`,
-    )
-    expect(parts, 'the line carries the number of Tasks whose value moved').toContain('2')
+    expect(saysAny(await textOf(page, IMPORT_REPORT), reasonWords('RS-52')), 'RS-52 is not a line of U-62 at start-up').toBe(false)
     expect(saysAny(await textOf(page, NOTIFICATION_AREA), reasonWords('RS-52')), 'RS-52 is not in the start-up notification').toBe(false)
   })
 })

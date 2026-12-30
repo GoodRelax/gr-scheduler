@@ -3,7 +3,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { join } from 'node:path'
 import { readRepoFile } from '../../spec-files'
-import { APP_URL, HOST_STUB, VIEWPORT, answerConfirmation, enableAgentApi, icon, nextPaint, openByDrop, press, readDocument, readSample, savedFiles, settle } from '../../use-case/uc-harness'
+import { APP_URL, HOST_STUB, VIEWPORT, answerConfirmation, enableAgentApi, icon, nextPaint, openByDrop, passImportLimitations, press, proceedThroughQuestions, readDocument, readSample, savedFiles, settle } from '../../use-case/uc-harness'
 
 const WORDS = JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {
   readonly fileStatus: readonly { readonly state: string; readonly text: { readonly ja: string; readonly en: string } }[]
@@ -89,6 +89,8 @@ async function openWithIc1(page: Page, name: string, text: string, choice: 'IC-7
     ;(window as any).__grsNextOpen = given
   }, { name, text })
   await press(page, 'IC-1')
+  // Why: an MSPDI open shows U-72 before U-56 (OP-24).
+  await passImportLimitations(page)
   await page.waitForSelector(OPEN_AS)
   await page.click(icon(choice, OPEN_AS))
   await page.waitForFunction(
@@ -97,6 +99,8 @@ async function openWithIc1(page: Page, name: string, text: string, choice: 'IC-7
   )
   await nextPaint(page)
   await settle(page)
+  // Why: an MSPDI overlay with Baseline 0 asks QN-23 before the baseline is replaced (MR-16, NT-7).
+  await proceedThroughQuestions(page)
 }
 
 /** @purity non-pure */

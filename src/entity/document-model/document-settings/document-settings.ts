@@ -120,7 +120,7 @@ export interface DocumentSettings {
     readonly isActualBarVisible?: boolean
     readonly isBaselineOutlineVisible?: boolean
     readonly isAssigneeLabelVisible?: boolean
-    readonly isPercentCompleteLabelVisible?: boolean
+    readonly isActualToPlannedDurationLabelVisible?: boolean
     readonly isProgressStatusMarkVisible?: boolean
     readonly isPlanDatesVisible?: boolean
     readonly isDependencyLineVisible?: boolean
@@ -152,7 +152,7 @@ export type ColumnFilter =
       readonly type: 'values'
       readonly column:
         | 'progressStatus'
-        | 'percentComplete'
+        | 'actualToPlannedDurationPercent'
         | 'taskType'
         | 'taskName'
         | 'resourceNames'
@@ -180,7 +180,7 @@ export type ColumnFilter =
       readonly type: 'dateRange'
       readonly column:
         | 'progressStatus'
-        | 'percentComplete'
+        | 'actualToPlannedDurationPercent'
         | 'taskType'
         | 'taskName'
         | 'resourceNames'
@@ -270,11 +270,11 @@ export const SETTINGS_DEFAULTS: Readonly<Record<string, unknown>> = {
   'isThemeMonochrome': false,
   'isTimeOfDayVisible': false,
   'scheduleCanvasElements.isActualBarVisible': true,
+  'scheduleCanvasElements.isActualToPlannedDurationLabelVisible': false,
   'scheduleCanvasElements.isAssigneeLabelVisible': false,
   'scheduleCanvasElements.isBaselineOutlineVisible': false,
   'scheduleCanvasElements.isDateGridLinesVisible': false,
   'scheduleCanvasElements.isDependencyLineVisible': true,
-  'scheduleCanvasElements.isPercentCompleteLabelVisible': false,
   'scheduleCanvasElements.isPlanBarVisible': true,
   'scheduleCanvasElements.isPlanDatesVisible': false,
   'scheduleCanvasElements.isProgressLineVisible': false,

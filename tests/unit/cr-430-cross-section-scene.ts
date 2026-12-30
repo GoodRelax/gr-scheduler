@@ -1,5 +1,6 @@
 // File: cr-430-cross-section-scene: Shared bench for CR-430 tables T-271, T-272, T-273 and T-020.
 
+import { actualToPlannedDurationPercentCounterOf } from '../../src/use-case/edit-document/actual-to-planned-duration-percent'
 import { marqueeOverlaySvg, svgFromSchedule } from '../../src/adapter/svg-renderer/svg-renderer'
 import {
   SETTINGS_DEFAULTS,
@@ -263,8 +264,8 @@ const EVERY_DAY_WORKED = {
 // Why: day(n) is the day's 00:00, which FR-054 reads as the END of the day before when it stands on a finish side;
 // GRS writes an end at the day's close, so the scene does too and an end named day(n) is drawn on day n.
 // Why: the deadline is a finish-side column (WT-2), and a milestone's start side is its finish side (WT-5, CR-940).
-const FINISH_SIDE_COLUMNS: readonly string[] = ['finish', 'actualFinish', 'stop', 'deadline', 'statusDate']
-const MILESTONE_FINISH_SIDE_COLUMNS: readonly string[] = ['start', 'actualStart', 'resume']
+const FINISH_SIDE_COLUMNS: readonly string[] = ['finish', 'actualFinish', 'actualStop', 'deadline', 'statusDate']
+const MILESTONE_FINISH_SIDE_COLUMNS: readonly string[] = ['start', 'actualStart', 'plannedResume']
 const DAY_OPEN = 'T00:00:00'
 const DAY_CLOSE = 'T17:00:00'
 
@@ -377,7 +378,7 @@ export const sceneOf = (wish: SceneWish): Scene => {
   })
   const schedule = scheduleOf(wish)
   const regions = regionsFromScreen(SCREEN, settings, 0)
-  const layout = layoutFromSchedule(schedule, settings, regions)
+  const layout = layoutFromSchedule(schedule, settings, regions, undefined, undefined, null, actualToPlannedDurationPercentCounterOf(schedule))
   const selection =
     wish.selectTaskUid == null
       ? emptySelection()

@@ -221,7 +221,6 @@ function smallDocument(part: Fixture): Record<string, any> {
     start: '2026-04-01T08:00:00',
     finish: '2026-04-10T17:00:00',
     milestone: false,
-    percentComplete: 0,
     siblingIndex: uid - 1,
     grs: { style: blankTaskStyle(false), taskGroupId },
   })
