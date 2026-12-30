@@ -70,9 +70,6 @@ const OUT_OF_REACH: Readonly<Record<string, string>> = {
     'the step needs the exchange partner schema to know which value carries which type, and ' +
     'the local copy Chapter 6.2 points at is untracked and absent from this tree',
   'NR-5': 'the same, for the one type the step singles out',
-  'NR-8':
-    'the round trip of FR-021 is pressed by tests/use-case/uc-010, which leaves the rebuilt and omitted items of ' +
-    'tables T-762 and T-764 out of the exact match; the cases here normalize values and make no round trip',
 }
 
 // Why: named by row ID; the format name is not shown in the running
@@ -164,25 +161,37 @@ async function watchWrittenFiles(context: BrowserContext): Promise<void> {
       Reflect.set(
         globalThis,
         'showSaveFilePicker',
-        /** @purity non-pure */ async (options?: { suggestedName?: string }) => ({
-          kind: 'file',
-          name: options?.suggestedName ?? '',
-          // Why: DI-4 (MUST) has the overwrite check read the destination
-          // before writing; DI-6 settles that a fresh handle reads as empty.
-          /** @purity non-pure */
-          getFile: async () => new File([], options?.suggestedName ?? ''),
-          createWritable: async () => ({
+        /** @purity non-pure */ async (options?: { suggestedName?: string }) => {
+          // Why: the handle reads back what was last written through it, as a real file does; GRS compares
+          // that content before writing the opened file again (IMPS-2140).
+          let content = ''
+          return {
+            kind: 'file',
+            name: options?.suggestedName ?? '',
+            // Why: DI-4 (MUST) has the overwrite check read the destination
+            // before writing; DI-6 settles that a fresh handle reads as empty.
             /** @purity non-pure */
-            write: async (chunk: unknown): Promise<void> => {
-              written.push({
-                suggestedName: options?.suggestedName ?? '',
-                text: await readChunk(chunk),
-              })
+            getFile: async () => new File([content], options?.suggestedName ?? ''),
+            createWritable: async () => {
+              let text = ''
+              return {
+                /** @purity non-pure */
+                write: async (chunk: unknown): Promise<void> => {
+                  const part = await readChunk(chunk)
+                  text += part
+                  written.push({
+                    suggestedName: options?.suggestedName ?? '',
+                    text: part,
+                  })
+                },
+                /** @purity non-pure */
+                close: async (): Promise<void> => {
+                  content = text
+                },
+              }
             },
-            /** @purity non-pure */
-            close: async (): Promise<void> => {},
-          }),
-        }),
+          }
+        },
       )
     },
     WRITTEN_FILES,

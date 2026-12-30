@@ -63,6 +63,13 @@
    "kind": "removed",
    "entity": "Task",
    "column": "percentComplete"
+  },
+  {
+   "grsJsonVersion": "2.1.0",
+   "kind": "converted",
+   "entity": "Task",
+   "column": "grs",
+   "rule": "IMPS-2199"
   }
  ],
  "type": "object",
@@ -1300,6 +1307,12 @@
        "description": "The Finish Slope in elapsed minutes: GRS slants the finish edge of the Plan Bar inward, from finish toward start, to mark a finish that is not firm, without changing the schedule. 1 day is 1440 minutes: GRS counts every minute, nights, weekends and holidays included, and does not use project.minutesPerDay (for example, 2160 is 1 day and 12 hours). 1 day of the Actual Duration is one working day of project.minutesPerDay minutes, so 1 day of a slope is longer. startSlopeElapsedMinutes plus finishSlopeElapsedMinutes must not exceed the elapsed minutes from the planned start to the planned finish (start and finish, not actualStart and actualFinish): a task from 2026-12-07T08:00:00 to 2026-12-09T17:00:00 holds at most 3420 in the two keys together. GRS refuses a document or a command that exceeds the limit, so shorten the slopes when you shorten the task. GRS draws a slope only on a rectangle or a chevron. Omit the key when the finish has no slope. 0 is not the same as an omitted key: on a chevron, 0 draws a flat finish edge, and an omitted key keeps the usual tip; on a rectangle, both draw a vertical edge. Hiding the time of day on the screen does not change finishSlopeElapsedMinutes.",
        "type": "integer",
        "minimum": 0
+      },
+      "aiUsageNote": {
+       "description": "AI Usage Note for a task or milestone. Use one string for estimated and actual AI usage and charges. GRS keeps line breaks. Omit the key when the note is empty. GRS stores the text without calculations. Example: 'Estimate: 5% of the weekly limit. Actual: 7% of the weekly limit, 340,000 tokens, USD 1.20.'",
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 1024
       },
       "style": {
        "$ref": "#/$defs/TaskStyle"

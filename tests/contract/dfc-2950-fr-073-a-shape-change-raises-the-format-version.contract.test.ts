@@ -121,6 +121,7 @@ const VERSION_FINGERPRINTS: readonly { readonly version: string; readonly finger
   { version: '1.1.0', fingerprint: '188b5782f37d77ec2940b23a384d096fb8836a807d77ef50de9bda13443198a4' },
   // Why: CR-943 renames the two slope keys of a task (AT-40, AT-41) and changes their unit from days to minutes.
   { version: '2.0.0', fingerprint: '1b1dc49c369cc58d10591e5b261cdf50e0526503b01048b701704d7e19a7ef0a' },
+  { version: '2.1.0', fingerprint: '0a09fba19b28534263526fdf9d32a56a70f09a9363e1d73c3c3e357b8ac740b5' },
 ]
 
 const NEWEST = VERSION_FINGERPRINTS[VERSION_FINGERPRINTS.length - 1]!

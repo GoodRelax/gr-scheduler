@@ -483,38 +483,44 @@ async function openStubbedPage(screen: { width: number; height: number } = BASE_
       if (part instanceof ArrayBuffer) return new TextDecoder().decode(new Uint8Array(part))
       return ''
     }
-    const handleNamed = (name: string): unknown => ({
-      kind: 'file',
-      name,
-      async createWritable() {
-        const parts: unknown[] = []
-        return {
-          async write(part: unknown) {
-            parts.push(part)
-          },
-          async close() {
-            let text = ''
-            for (const part of parts) text += await decoded(part)
-            // Trap: write the separator as the escape, never the raw NUL byte: a raw one makes this file
-            // binary to grep, and the pre-publish sweep cannot read it.
-            written.push(`${name}\0${text}`)
-          },
-          async abort() {},
-        }
-      },
-      async queryPermission() {
-        return 'granted'
-      },
-      async requestPermission() {
-        return 'granted'
-      },
-      async getFile() {
-        return new File([''], name)
-      },
-      async isSameEntry() {
-        return false
-      },
-    })
+    // Why: a real file handle reads back what was last written to it; GRS compares that content before the next
+    // save (IMPS-2140), so a handle that always read empty would look changed outside the page and be asked about.
+    const handleNamed = (name: string): unknown => {
+      let content = ''
+      return {
+        kind: 'file',
+        name,
+        async createWritable() {
+          const parts: unknown[] = []
+          return {
+            async write(part: unknown) {
+              parts.push(part)
+            },
+            async close() {
+              let text = ''
+              for (const part of parts) text += await decoded(part)
+              // Trap: write the separator as the escape, never the raw NUL byte: a raw one makes this file
+              // binary to grep, and the pre-publish sweep cannot read it.
+              written.push(`${name}\0${text}`)
+              content = text
+            },
+            async abort() {},
+          }
+        },
+        async queryPermission() {
+          return 'granted'
+        },
+        async requestPermission() {
+          return 'granted'
+        },
+        async getFile() {
+          return new File([content], name)
+        },
+        async isSameEntry() {
+          return false
+        },
+      }
+    }
     ;(window as unknown as { showSaveFilePicker: unknown }).showSaveFilePicker = async () => {
       asked += 1
       minted += 1
