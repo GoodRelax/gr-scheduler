@@ -1646,9 +1646,12 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `WbsRow` | file only | interface | `src/adapter/document-codec/mspdi-imported-task-groups.ts#WbsRow` | -- | interface WbsRow |
 | `WrittenTree` | file only | interface | `src/adapter/document-codec/mspdi-imported-task-groups.ts#WrittenTree` | -- | interface WrittenTree |
 | `baselineDatesOf` | file only | function | `src/adapter/document-codec/mspdi-progress-reading.ts#baselineDatesOf` | -- | function baselineDatesOf( start: string, finish: string, calendar: MspdiCalendar, ): Pick<BaselineTask, 'start' \| 'finish' \| 'milestone'> \| undefined |
-| `ImportedProgress` | file only | type | `src/adapter/document-codec/mspdi-progress-reading.ts#ImportedProgress` | -- | type ImportedProgress = \| ProgressWith<never> \| ProgressWith<'actualStart' \| 'actualStop'> \| ProgressWith<'actualStart' \| 'actualStop' \| 'isSuspended' \| 'pla... |
+| `ImportedProgress` | file only | type | `src/adapter/document-codec/mspdi-progress-reading.ts#ImportedProgress` | -- | type ImportedProgress = ProgressOf<ProgressColumnSet> |
 | `MspdiCalendar` | file only | interface | `src/adapter/document-codec/mspdi-progress-reading.ts#MspdiCalendar` | -- | interface MspdiCalendar |
 | `mspdiCalendarOf` | file only | function | `src/adapter/document-codec/mspdi-progress-reading.ts#mspdiCalendarOf` | -- | function mspdiCalendarOf(workingCalendar: WorkingCalendar, offsetMinutes: number): MspdiCalendar |
+| `PROGRESS_COLUMN_SETS` | file only | const | `src/adapter/document-codec/mspdi-progress-reading.ts#PROGRESS_COLUMN_SETS` | -- | const PROGRESS_COLUMN_SETS: readonly ProgressColumnSet[] = [ |
+| `ProgressColumn` | file only | type | `src/adapter/document-codec/mspdi-progress-reading.ts#ProgressColumn` | -- | type ProgressColumn = \| 'actualStop' \| 'plannedResume' \| 'isSuspended' \| 'actualStart' \| 'actualFinish' // Spec: T-019 export type ProgressColumnSet = \| read... |
+| `ProgressColumnSet` | file only | type | `src/adapter/document-codec/mspdi-progress-reading.ts#ProgressColumnSet` | -- | type ProgressColumnSet = \| readonly [] \| readonly ['actualStop', 'actualStart'] \| readonly ['actualStart', 'actualFinish'] \| readonly ['actualStop', 'isSuspe... |
 | `ProgressInputs` | file only | interface | `src/adapter/document-codec/mspdi-progress-reading.ts#ProgressInputs` | -- | interface ProgressInputs |
 | `taskProgressOf` | file only | function | `src/adapter/document-codec/mspdi-progress-reading.ts#taskProgressOf` | -- | function taskProgressOf(given: ProgressInputs, calendar: MspdiCalendar): ImportedProgress \| undefined |
 | `FULL_ASSIGNMENT_PERCENT` | file only | const | `src/adapter/document-codec/mspdi-progress-writing.ts#FULL_ASSIGNMENT_PERCENT` | -- | const FULL_ASSIGNMENT_PERCENT = 100 |
@@ -1673,7 +1676,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `contactOf` | file only | function | `src/adapter/document-codec/mspdi-tasks.ts#contactOf` | -- | function contactOf(names: readonly string[]): string \| undefined |
 | `MspdiAssignees` | file only | interface | `src/adapter/document-codec/mspdi-tasks.ts#MspdiAssignees` | -- | interface MspdiAssignees |
 | `mspdiAssigneesOf` | file only | function | `src/adapter/document-codec/mspdi-tasks.ts#mspdiAssigneesOf` | -- | function mspdiAssigneesOf(scheduleData: ScheduleData): MspdiAssignees |
-| `predecessorCycleFault` | file only | function | `src/adapter/document-codec/mspdi-tasks.ts#predecessorCycleFault` | -- | function predecessorCycleFault(tasks: readonly Task[]): TaskStructureFault \| null |
 | `SkippedPredecessorLink` | file only | interface | `src/adapter/document-codec/mspdi-tasks.ts#SkippedPredecessorLink` | -- | interface SkippedPredecessorLink |
 | `SummaryContact` | file only | type | `src/adapter/document-codec/mspdi-tasks.ts#SummaryContact` | -- | type SummaryContact = \| { readonly hasAssignments: false } \| { readonly hasAssignments: true; readonly text: string \| undefined } // Spec: EX-50 /** @purity ... |
 | `summaryContactOf` | file only | function | `src/adapter/document-codec/mspdi-tasks.ts#summaryContactOf` | -- | function summaryContactOf(scheduleData: ScheduleData, resourceNames: ReadonlyMap<number, string \| undefined>): SummaryContact |
@@ -3666,4 +3668,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1559 name(s) leave through a public entry (1006 of them published by table T-064), 1782 more are exported by a file and not by its entry.
+Totals: 1559 name(s) leave through a public entry (1006 of them published by table T-064), 1784 more are exported by a file and not by its entry.

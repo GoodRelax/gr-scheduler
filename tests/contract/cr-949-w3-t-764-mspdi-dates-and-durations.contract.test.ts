@@ -109,6 +109,13 @@ describe('MSPDI dates and project calendar', () => {
     expect(elementTexts(xml, 'Finish')).toEqual([FRIDAY_FINISH])
   })
 
+  // Spec: IMPS-907, EX-11, EX-12
+  it('E-1c should keep the manual dates of a copy held only in memory without its start, and not throw', () => {
+    const xml = taskXmlOf({ start: undefined, grs: { passthrough: { ManualStart: MONDAY_START, ManualFinish: FRIDAY_FINISH } } })
+    expect(elementTexts(xml, 'Start')).toEqual([])
+    expect(elementTexts(xml, 'ManualStart')).toEqual([MONDAY_START])
+  })
+
   it('E-2 should place both ends of an unstarted milestone at the finish time', () => {
     const xml = taskXmlOf({ milestone: true, start: '2026-04-06', finish: '2026-04-06' })
     expectDates(xml, MONDAY_FINISH, MONDAY_FINISH)

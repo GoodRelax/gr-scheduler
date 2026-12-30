@@ -378,7 +378,7 @@ test('DFC-2179: the planned start and the planned finish stand on two rows, one 
 })
 
 // Spec: T-016, PR-8, FR-038
-test('DFC-2184: the resumeValid row is named "resume date confirmed" and stands right after the resume date', async () => {
+test('DFC-2184: the isSuspended row carries the PR-8 words and stands right after the plannedResume date', async () => {
   await openTask(101)
   const lang = await language()
   const order = await panelRows()
@@ -669,6 +669,9 @@ test('DFC-1850: an explicit parent is a blue underlined link with an x; the link
   const jumped = (await selection()).ids
   const panelName = (await readRow('PR-1'))?.values
   await openFixture()
+  // Why: the reopen's Escape closes the panel now that IMPS-468 shows no RS-52 to take it, and a double click on task 104
+  // opens no closed panel, so task 101 opens the panel first and the panel then follows the selection to 104.
+  await openTask(101)
   await openTask(104)
   const cross = page.locator(`${PANEL} div[data-field-row="PR-15"] button:not([data-link-task-uid])`).first()
   await cross.click()

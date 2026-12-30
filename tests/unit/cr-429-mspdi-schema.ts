@@ -522,18 +522,34 @@ function instantOf(text: string | null): number | null {
   return Number.isNaN(at) ? null : at
 }
 
+// Why: a date alone stands at its side's working time (IMPS-767), which the writer spells out on that same day.
+function isSameEnd(written: string | null, source: string | null): boolean {
+  if (source !== null && source.length === 10) return written !== null && written.slice(0, 10) === source
+  return instantOf(written) === instantOf(source)
+}
+
+// Why: EX-50 rebuilds the Contact of a parent that holds an assignee only, one whose resource the file holds.
+function assignedTaskUidsOf(source: XmlNode): ReadonlySet<string> {
+  const childrenOf = (name: string): readonly XmlNode[] => source.children.find((child) => child.name === name)?.children ?? []
+  const resourceUids = new Set(childrenOf('Resources').map((resource) => textAt(resource, 'UID')))
+  return new Set(childrenOf('Assignments').filter((row) => resourceUids.has(textAt(row, 'ResourceUID')))
+    .map((row) => textAt(row, 'TaskUID') ?? ''))
+}
+
 function rebuiltTasksOf(source: XmlNode, written: XmlNode): RebuiltTasks {
   const sourceByUid = new Map(tasksOf(source).map((task) => [textAt(task, 'UID') ?? '', task] as const))
+  const assigned = assignedTaskUidsOf(source)
   const ex11Targets = new Set<string>()
   const parents = new Set<string>()
   const writtenTasks = tasksOf(written)
   writtenTasks.forEach((task, at) => {
     const uid = textAt(task, 'UID') ?? ''
     const before = sourceByUid.get(uid)
-    const moved = (name: string): boolean => before === undefined || instantOf(textAt(task, name)) !== instantOf(textAt(before, name))
+    const moved = (name: string): boolean => before === undefined || !isSameEnd(textAt(task, name), textAt(before, name))
     if (moved('Start') || moved('Finish')) ex11Targets.add(uid)
     const next = writtenTasks[at + 1]
-    if (next !== undefined && Number(textAt(next, 'OutlineLevel')) > Number(textAt(task, 'OutlineLevel'))) parents.add(uid)
+    const isParent = next !== undefined && Number(textAt(next, 'OutlineLevel')) > Number(textAt(task, 'OutlineLevel'))
+    if (isParent && assigned.has(uid)) parents.add(uid)
   })
   return { ex11Targets, parents }
 }

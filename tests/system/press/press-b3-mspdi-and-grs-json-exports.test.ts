@@ -179,19 +179,26 @@ async function mspdiDifferences(
       }
       const leftRoot = parse(left)
       const rightRoot = parse(right)
-      // Why: EX-11 rewrites only a task whose written Start or Finish moved; EX-50 rebuilds only a parent's Contact.
-      const tasksIn = (root: Element): Element[] => [...root.children].filter((k) => k.localName === 'Tasks').flatMap((k) => [...k.children])
+      // Why: EX-11 rewrites only a task whose written Start or Finish moved; EX-50 rebuilds only an assigned parent's Contact.
+      const rowsIn = (root: Element, name: string): Element[] => [...root.children].filter((k) => k.localName === name).flatMap((k) => [...k.children])
+      const tasksIn = (root: Element): Element[] => rowsIn(root, 'Tasks')
       const leafOf = (task: Element, name: string): string => [...task.children].find((k) => k.localName === name)?.textContent ?? ''
+      const resourceUids = new Set(rowsIn(leftRoot, 'Resources').map((row) => leafOf(row, 'UID')))
+      const assigned = new Set(rowsIn(leftRoot, 'Assignments').filter((row) => resourceUids.has(leafOf(row, 'ResourceUID'))).map((row) => leafOf(row, 'TaskUID')))
+      // Why: a date alone stands at its side's working time (IMPS-767), which the writer spells out on that same day.
+      const isSameEnd = (written: string, source: string): boolean =>
+        source.length === 10 ? written.slice(0, 10) === source : Date.parse(written) === Date.parse(source)
       const leftByUid = new Map(tasksIn(leftRoot).map((t) => [uidOf(t), t]))
       const ex11Targets = new Set<string>()
       const parents = new Set<string>()
       const rightTasks = tasksIn(rightRoot)
       rightTasks.forEach((task, at) => {
         const before = leftByUid.get(uidOf(task))
-        const moved = (name: string): boolean => before === undefined || Date.parse(leafOf(task, name)) !== Date.parse(leafOf(before, name))
+        const moved = (name: string): boolean => before === undefined || !isSameEnd(leafOf(task, name), leafOf(before, name))
         if (moved('Start') || moved('Finish')) ex11Targets.add(uidOf(task))
         const next = rightTasks[at + 1]
-        if (next !== undefined && Number(leafOf(next, 'OutlineLevel')) > Number(leafOf(task, 'OutlineLevel'))) parents.add(uidOf(task))
+        const isParent = next !== undefined && Number(leafOf(next, 'OutlineLevel')) > Number(leafOf(task, 'OutlineLevel'))
+        if (isParent && assigned.has(uidOf(task))) parents.add(uidOf(task))
       })
       walk(leftRoot, rightRoot, '')
       return out

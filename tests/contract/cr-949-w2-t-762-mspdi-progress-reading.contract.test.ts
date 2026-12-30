@@ -358,12 +358,36 @@ describe('T-762 MSPDI progress reading', () => {
     expect(delivered).toMatchObject({ milestone: true, actualStart: '2027-01-04T08:00:00', actualFinish: '2027-01-08T17:00:00' })
   })
 
+  // Spec: MR-14, FR-303
+  it('I-33l should keep a started milestone whose Duration this reader cannot measure, and tell the Duration', () => {
+    const tasks = taskXml(START_LEAF.replace(ACTUAL_START, MILESTONE_DATE), true).replace('<Duration>PT0M</Duration>', '<Duration>P1M</Duration>')
+    const reading = readingOf(tasks)
+    expect(reading.droppedTaskNames, 'MR-14: P1M is a Duration, neither 0 minutes nor absent').toEqual([])
+    expect(JSON.stringify(reading), 'FR-303').toContain('/Duration","what":"is not a length this reader measures: P1M')
+  })
+
   // Spec: WT-5, IMPS-766, MR-7
   it('I-33h should count the stop of a dated milestone from the finish side of its date-only start', () => {
     const tasks = mspdiTask(TASK_UID, '2027-01-04T08:00:00', '2027-01-08T17:00:00', '<ActualStart>2027-01-04</ActualStart><ActualDuration>PT1H0M0S</ActualDuration>')
       .replace('<Milestone>0</Milestone>', '<Milestone>1</Milestone>')
     const task = readingOf(tasks).document.scheduleData.tasks?.[0]
     expect(task).toMatchObject({ milestone: true, actualStart: '2027-01-04', actualStop: '2027-01-05T09:00:00' })
+  })
+
+  // Spec: MR-13, WT-5, IMPS-766, IMPS-767, PA-2, PA-3
+  it('I-33k should read the Resume of a dated milestone on the finish side, so a date-only Resume ends its day', () => {
+    const suspendedBy = (stop: string, resume: string): Task | undefined => readingOf(
+      mspdiTask(TASK_UID, '2027-01-04T08:00:00', '2027-01-08T17:00:00', `<ActualStart>2027-01-04T17:00:00</ActualStart><Stop>${stop}</Stop><Resume>${resume}</Resume>`)
+        .replace('<Milestone>0</Milestone>', '<Milestone>1</Milestone>'),
+    ).document.scheduleData.tasks?.[0]
+    for (const resume of ['2027-01-06', '2027-01-06T17:00:00']) {
+      const task = suspendedBy('2027-01-05T17:00:00', resume)
+      expect(task === undefined ? undefined : progressStatus(task), `IMPS-767: ${resume} is the end of 6 January`).toBe('suspendedWithResumeDate')
+      expect(task).toMatchObject({ milestone: true, isSuspended: true, plannedResume: resume })
+    }
+    const midnight = suspendedBy('2027-01-06T12:00:00', '2027-01-07T00:00:00')
+    expect(midnight === undefined ? undefined : progressStatus(midnight), 'IMPS-766: the finish-side day of 7 January 00:00 is 6 January, the stop day').toBe('inProgress')
+    expect(midnight?.plannedResume).toBeUndefined()
   })
 
   // Spec: MR-14, IMPS-764, SCN-521
@@ -481,6 +505,21 @@ describe('T-762 references and task values', () => {
       mspdiTask(1, PLANNED_START, PLANNED_FINISH, link(1)),
     ]
     for (const tasks of rings) expect(documentFromMspdi(mspdiText({ tasks }), HOST)).toMatchObject({ ok: false, reason: 'predecessorCycle' })
+  })
+
+  it('MR-10 should refuse a ring that passes through a task MR-11 leaves out, judging the file before exclusion', () => {
+    const link = (uid: number): string => `<PredecessorLink><PredecessorUID>${String(uid)}</PredecessorUID><Type>1</Type></PredecessorLink>`
+    const tasks = mspdiTask(1, PLANNED_START, PLANNED_FINISH, link(2)) + mspdiTask(2, PLANNED_FINISH, PLANNED_START, link(1))
+    expect(documentFromMspdi(mspdiText({ tasks }), HOST)).toMatchObject({ ok: false, reason: 'predecessorCycle' })
+  })
+
+  // Spec: MR-11, MR-18, IMPS-937, IMPS-2228
+  it('MR-18 should list a left-out task by a name over the column limit, which the document keeps only in passthrough', () => {
+    const overLimit = 'z'.repeat(513)
+    const named = (start: string, finish: string): string => mspdiTask(1, start, finish).replace(/<Name>[^<]*<\/Name>/, `<Name>${overLimit}</Name>`)
+    expect(readingOf(named(PLANNED_FINISH, PLANNED_START)).droppedTaskNames, 'a finish before the start').toEqual([overLimit])
+    const dateless = named(PLANNED_START, PLANNED_FINISH).replace(/<Start>[^<]*<\/Start>/, '').replace(/<Finish>[^<]*<\/Finish>/, '')
+    expect(readingOf(dateless).droppedTaskNames, 'a named row without dates is no empty row').toEqual([overLimit])
   })
 
   it('MR-10 should read a chain and a diamond of predecessor links, which close no ring', () => {

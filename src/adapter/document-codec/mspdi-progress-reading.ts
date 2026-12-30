@@ -40,7 +40,7 @@ export interface ProgressInputs {
   readonly finish: string
   readonly deadline: string | undefined
   readonly isMilestone: boolean
-  // Why: null when the file holds no readable Duration; MR-14 then judges by the planned ends.
+  // Why: null when the file holds no Duration, NaN when this reader cannot measure it (MR-14).
   readonly fileDurationMinutes: number | null
   readonly actualStart: string | null
   readonly actualFinish: string | null
@@ -50,16 +50,44 @@ export interface ProgressInputs {
   readonly resumeText: () => string | null
 }
 
-type ProgressKeys = 'actualStart' | 'actualStop' | 'actualFinish' | 'isSuspended' | 'plannedResume'
+// <generated -- do not edit by hand>
+// Single source of truth:
+//   docs/spec/_source/erd.json (the column order of Task)
+//   docs/spec/_source/grs-document.schema.json (the presence rule of Task, table T-019)
+// Rebuild: npm run gen   ||   npm run gen:check fails on drift.
+// Spec: T-019, T-220
+export type ProgressColumn =
+  | 'actualStop'
+  | 'plannedResume'
+  | 'isSuspended'
+  | 'actualStart'
+  | 'actualFinish'
 
-type ProgressWith<Keys extends ProgressKeys> =
-  Required<Pick<Task, Keys>> & Partial<Record<Exclude<ProgressKeys, Keys>, never>>
+// Spec: T-019
+export type ProgressColumnSet =
+  | readonly []
+  | readonly ['actualStop', 'actualStart']
+  | readonly ['actualStart', 'actualFinish']
+  | readonly ['actualStop', 'isSuspended', 'actualStart']
+  | readonly ['actualStop', 'plannedResume', 'isSuspended', 'actualStart']
 
-export type ImportedProgress =
-  | ProgressWith<never>
-  | ProgressWith<'actualStart' | 'actualStop'>
-  | ProgressWith<'actualStart' | 'actualStop' | 'isSuspended' | 'plannedResume'>
-  | ProgressWith<'actualStart' | 'actualFinish'>
+// Spec: T-019
+export const PROGRESS_COLUMN_SETS: readonly ProgressColumnSet[] = [
+  [],
+  ['actualStop', 'actualStart'],
+  ['actualStart', 'actualFinish'],
+  ['actualStop', 'isSuspended', 'actualStart'],
+  ['actualStop', 'plannedResume', 'isSuspended', 'actualStart'],
+]
+// </generated>
+
+type ProgressWith<Keys extends ProgressColumn> =
+  Required<Pick<Task, Keys>> & Partial<Record<Exclude<ProgressColumn, Keys>, never>>
+
+// Spec: T-019
+type ProgressOf<Held> = Held extends readonly ProgressColumn[] ? ProgressWith<Held[number]> : never
+
+export type ImportedProgress = ProgressOf<ProgressColumnSet>
 
 const FULL_COMPLETION_PERCENT = 100
 const DATE_ONLY_LENGTH = 'YYYY-MM-DD'.length
@@ -161,24 +189,25 @@ function actualStopOf(
   return { text: textOfInstant(instantMinutes), instantMinutes }
 }
 
-// Spec: MR-13, PA-2, PA-3, IMPS-766
+// Spec: MR-13, PA-2, PA-3, IMPS-766, IMPS-767, WT-5
 /** @purity pure */
 function unfinishedProgressOf(
   actualStart: string,
   stop: { readonly text: string; readonly instantMinutes: number },
   completionPercent: number | undefined,
-  resumeText: ProgressInputs['resumeText'],
+  inputs: Pick<ProgressInputs, 'resumeText' | 'isMilestone'>,
   calendar: MspdiCalendar,
 ): ImportedProgress | undefined {
   const underway = { actualStart, actualStop: stop.text }
   if (completionPercent === FULL_COMPLETION_PERCENT) return underway
-  const plannedResume = resumeText()
+  const plannedResume = inputs.resumeText()
   if (plannedResume === null) return underway
-  const resumeMinutes = acceptedInstantOf(plannedResume, 'start', calendar)
+  // Why: a milestone's plannedResume is a finish-side column, as its actualStart is (WT-5, IMPS-766).
+  const resumeMinutes = acceptedInstantOf(plannedResume, inputs.isMilestone ? 'finish' : 'start', calendar)
   if (resumeMinutes === null) return undefined
   const stopDay = finishSideDayOf(textOfInstant(stop.instantMinutes))
-  if (stopDay === null) return undefined
-  const resumeDay = dayOfInstant(resumeMinutes)
+  const resumeDay = inputs.isMilestone ? finishSideDayOf(textOfInstant(resumeMinutes)) : dayOfInstant(resumeMinutes)
+  if (stopDay === null || resumeDay === null) return undefined
   if (compareDays(resumeDay, stopDay) <= 0) return underway
   if (workingMinutesBetween(calendar.workingCalendar, stop.instantMinutes, resumeMinutes) <= 0) return underway
   return { ...underway, isSuspended: true, plannedResume }
@@ -247,7 +276,7 @@ function startedProgressOf(
     if (stop === undefined) return undefined
     const startText = convertedTextOf(actualStart, calendar)
     const isAtTimedStart = inputs.stop === null && stop.instantMinutes === startMinutes && startText !== null && SECONDS_PATTERN.test(startText)
-    return unfinishedProgressOf(actualStart, isAtTimedStart ? { ...stop, text: startText } : stop, completionPercent, inputs.resumeText, calendar)
+    return unfinishedProgressOf(actualStart, isAtTimedStart ? { ...stop, text: startText } : stop, completionPercent, inputs, calendar)
   } catch (failure) {
     if (failure instanceof NoWorkingDayReached || failure instanceof DaySpanTooWide) return undefined
     throw failure

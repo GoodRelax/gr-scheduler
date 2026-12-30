@@ -263,6 +263,13 @@ describe('DV-11: a task a person made writes ActualDuration as the working time 
     expect(actualOf({ actualStart: jan(JAN_FRIDAY, '08:00'), actualStop: jan(JAN_SATURDAY, '17:00') })).toEqual(['PT8H0M0S'])
   })
 
+  // Spec: IMPS-416, IMPS-412, IMPS-413
+  it('IMPS-416: the counted percent takes the actual length of IMPS-412, which counts the Saturday end, not the 480 minutes EX-32 writes', () => {
+    const plan = { start: jan(JAN_FRIDAY, '08:00'), finish: jan(JAN_MONDAY, '17:00') }
+    const document = documentWith(standard, [taskRow(1, { ...plan, actualStart: jan(JAN_FRIDAY, '08:00'), actualStop: jan(JAN_SATURDAY, '17:00') })])
+    expect(percentOfUid(document, 1), 'IMPS-412: Friday and the non-working Saturday end, 960 of the planned 960 minutes').toBe(100)
+  })
+
   it('writes the length of a finished actual from its actualFinish', () => {
     expect(actualOf({ actualStart: jan(JAN_WEDNESDAY, '08:00'), actualFinish: jan(JAN_WEDNESDAY, '17:00') })).toEqual(['PT8H0M0S'])
   })
@@ -284,8 +291,8 @@ describe('FR-011: a file with an ActualStart and an ActualDuration but no Stop g
     expect(stopOf(duration)).toBe(stop)
   })
 
-  // Spec: IMPS-422, EX-28, EX-32
-  // Why: CR-949 made IMPS-422 follow EX-28, so the unedited in-progress task writes the stop GRS placed.
+  // Spec: IMPS-422, IMPS-423, EX-28, EX-32
+  // Why: CR-949 made IMPS-422 follow EX-28, so the unedited in-progress task writes the stop GRS placed; no note of a source Stop is kept (IMPS-423).
   it('writes the Stop it placed back while a person has not edited the actual', () => {
     const extra = `<ActualStart>${april(8, '08:00')}</ActualStart><ActualDuration>PT16H0M0S</ActualDuration>`
     const document = readDocument(mspdiOf(taskXml(1, april(8, '08:00'), april(10, '17:00'), extra), '', STANDARD_WEEK))

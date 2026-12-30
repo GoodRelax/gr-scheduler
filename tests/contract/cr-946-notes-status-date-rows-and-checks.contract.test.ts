@@ -314,6 +314,21 @@ describe('validateDocument counts the problems of each check (FR-389)', () => {
     expect(checks.get('plannedStartBeforePredecessorFinish')).toMatchObject({ hasRun: false, problemCount: null, problemTaskUids: [] })
   })
 
+  // Spec: IMPS-2164, IMPS-2165, IMPS-767
+  it('reads the actual end of an unfinished task at actualStop, and a date alone at the time of its side', () => {
+    const shown = twoTasks({
+      basic: { actualStart: '2026-12-22T18:00:00', actualStop: '2026-12-22T17:30:00' },
+      test: { actualStart: '2026-12-30' },
+    })
+    const document: Document = { ...shown, documentSettings: { ...shown.documentSettings, isTimeOfDayVisible: true } }
+    const checks = new Map(documentChecksOf(document, [], NOW).map((check) => [check.checkKind, check]))
+    expect(checks.get('actualFinishBeforeActualStart'), 'IMPS-2164: actualStop ends the actual of an unfinished task').toMatchObject({ problemTaskUids: [BASIC] })
+    expect(checks.get('actualDateAfterNow'), 'IMPS-767: 30 December alone starts at 08:00, after 05:15').toMatchObject({ problemTaskUids: [TEST] })
+    const dated = twoTasks({ basic: { actualStart: '2026-12-22T10:00:00', actualFinish: '2026-12-22' } })
+    const finished = new Map(documentChecksOf(dated, ['actualFinishBeforeActualStart'], NOW).map((check) => [check.checkKind, check]))
+    expect(finished.get('actualFinishBeforeActualStart'), 'IMPS-767: 22 December alone finishes at 17:00').toMatchObject({ problemCount: 0 })
+  })
+
   it('counts a date-time that is no real date in documentInvalid and compares it in no other check', () => {
     const unreal = '2026-02-30T08:00:00'
     const document = twoTasks({ statusDate: '2027-06-01T17:00:00' })

@@ -29,6 +29,7 @@ import {
 import { GRS_NOTE_KEYS } from './mspdi-child-placement'
 import { isObject, withoutLeadingByteOrderMark } from './mspdi-codec'
 import { rowsInTreeOrder, tasksInTreeOrder } from '../../entity/document-model/schedule/schedule'
+import { PROGRESS_COLUMN_SETS, type ProgressColumn } from './mspdi-progress-reading'
 
 export type { JsonFault } from './grs-json-schema'
 
@@ -529,15 +530,9 @@ export function documentFromJson(
 }
 
 // Spec: T-019
-const PROGRESS_KEYS = ['actualStart', 'actualStop', 'isSuspended', 'plannedResume', 'actualFinish'] as const
+const PROGRESS_COLUMNS: readonly ProgressColumn[] = [...new Set(PROGRESS_COLUMN_SETS.flat())]
 
-const PROGRESS_STATE_ROWS: readonly string[] = [
-  '',
-  'actualStart actualStop',
-  'actualStart actualStop isSuspended plannedResume',
-  'actualStart actualStop isSuspended',
-  'actualStart actualFinish',
-]
+const PROGRESS_STATE_ROWS: readonly string[] = PROGRESS_COLUMN_SETS.map((held) => [...held].sort().join(' '))
 
 // Spec: IMPS-388, RS-120, T-019, UF-35
 /** @purity pure */
@@ -547,7 +542,7 @@ function progressStateFaultsOf(shaped: unknown): readonly JsonFault[] {
   const faults: JsonFault[] = []
   tasks.forEach(/** @purity non-pure */ (task: unknown, index) => {
     if (!isObject(task)) return
-    const held = PROGRESS_KEYS.filter((key) => task[key] !== undefined).join(' ')
+    const held = PROGRESS_COLUMNS.filter((key) => task[key] !== undefined).sort().join(' ')
     if (PROGRESS_STATE_ROWS.includes(held)) return
     faults.push(jsonFault(`${TASK_ROW_PREFIX}${index}`, `holds ${held} together, which matches no row of table T-019`))
   })
