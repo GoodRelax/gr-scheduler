@@ -50,7 +50,7 @@
 | `spec-ch5-01.md` | 要求の数を 188 に、起点のユニットを持たない要求を 13 に直し、`FR-397`〜`FR-400` の確かめる手立てを書いた |
 | `_source/agent-api-members.json` | `AM-39` の `columnKeys` の説明、`AV-45`・`AV-47` に `aiUsageNote` |
 | `_source/glossary.json` | `columnKeys` の説明を直し、`GRS CLI`・`fileChanged`・`writerName` を足した |
-| `08-10-test.md` | `UC-013` に `SCN-430`〜`SCN-455` を足した |
+| `08-10-test.md` | `UC-013` に `SCN-430`〜`SCN-456` を足した |
 | 生成物 | `tbl-agent-api-members.md`・`tbl-row-id-prefixes.md`・`agent-api-members.ts`・`mcp-tool-descriptions.json`・`test-inventory.md`・用語集の確かめの 2 つの表（`npm run gen` の各段） |
 
 `docs/spec/A-appendix.md` は変えていない。変更履歴の行は `docs/development-records/changelog.md` にあり、10 節に文を添える。
@@ -63,11 +63,11 @@
 | 表 | +4 | 421 → 425 |
 | 表の行（`IMPS-`） | +33（13・5・7・8） | 登録簿の歩いた行 5995 → 6028 |
 | 図 | 0 | 33 → 33 |
-| 場面 | +26 | `SCN-430`〜`SCN-455` |
+| 場面 | +27 | `SCN-430`〜`SCN-456` |
 
 ### 1.2 新しい ID
 
-`FR-397`〜`FR-400`、表 T-769〜表 T-772、`IMPS-2240`〜`IMPS-2252`・`IMPS-2255`〜`IMPS-2259`・`IMPS-2262`〜`IMPS-2268`・`IMPS-2270`〜`IMPS-2277`、`SCN-430`〜`SCN-455`。2026-12-30 に当てる直前に、取得した枝の全部を `git grep` で調べ、どの枝の番号とも重ならないことを確かめた（CR-951 が `FR-396`・`T-768`・`IMPS-2230` まで、CR-953 が `SCN-423` までを使う）。
+`FR-397`〜`FR-400`、表 T-769〜表 T-772、`IMPS-2240`〜`IMPS-2252`・`IMPS-2255`〜`IMPS-2259`・`IMPS-2262`〜`IMPS-2268`・`IMPS-2270`〜`IMPS-2277`、`SCN-430`〜`SCN-456`。2026-12-30 に当てる直前に、取得した枝の全部を `git grep` で調べ、どの枝の番号とも重ならないことを確かめた（CR-951 が `FR-396`・`T-768`・`IMPS-2230` まで、CR-953 が `SCN-423` までを使う）。
 
 ---
 
@@ -143,6 +143,7 @@
 | `IMPS-2273` | 起動したフォルダが違うと違うバイト列になる | 同じバイト列 |
 | `IMPS-2274`・`IMPS-2268` | 版を持たず、`--version` に `needs the GRS page` と答える | `grsRelayBuiltAt` の版を `--version` で示す（BGQA142 の問 3） |
 | `IMPS-2267` | UTF-8 でないファイルを断らず、読めない文字を `U+FFFD` に替えて読み、書く。元の文字は `.bak` だけに残り、次の書き込みで消える | `openedFileUnreadable` で断る |
+| `IMPS-2267` | `--request` のファイルと標準入力も、UTF-8 でないと断らず、タスクの名を `U+FFFD` に替えて書き、終了コード 0 を返す | `malformedRequest` で断る |
 | `IMPS-2242` | スキーマだけを見る。`2027-02-30T08:00:00` を持つファイルを受け入れて書く | `FR-023` と同じ検査に通し、`documentInvalid` で断る |
 | 断りの答え | 読み取り専用・控えを書けない・ファイルが無いなどの断りは、標準エラーの文だけで、JSON も `reason` も無い | BGQA142 の問 1 の答えの後に `IMPS-2264` に書く。答えまでは手を付けない |
 
@@ -158,7 +159,7 @@
 | `SCN-437`・`SCN-439` | ほかの書き手、書く途中の失敗 | `file-publication.test.ts` に近い試験がある |
 | `SCN-440`〜`SCN-442` | エクスポートの名、上書き、使い方の誤り | `grs-cli-core.test.ts` に近い試験がある |
 | `SCN-443`〜`SCN-445`・`SCN-452` | 配る物、組み立ての点検 | 無い。`SCN-444` は `--version` の答えを見る |
-| `SCN-453`〜`SCN-455` | UTF-8 でないファイル、無い日付、`--version` | 無い |
+| `SCN-453`〜`SCN-456` | UTF-8 でないファイル、無い日付、`--version`、UTF-8 でない引数 | 無い |
 | `SCN-446`〜`SCN-451` | 読み取り専用、リンク、ファイルの形、断られた `--dryRun`、別の名のエクスポート、途中の変化 | リンク・許可・別の名は近い試験がある |
 
 ---
@@ -178,7 +179,7 @@
 
 | 今の名 | 新しい名 | 本 CR の中の所 |
 | --- | --- | --- |
-| `GRS CLI` | GoodRelax Scheduler Command Line Interface | `FR-397`〜`FR-400` と 表 T-769〜表 T-772 の全部、`SCN-432`〜`SCN-455`、`design-mcp-relay.md` の 6、`spec-ch5-01.md` の 4 行、用語集の `grsCli`・`grsCliFileChanged`・`grsCliWriterName` |
+| `GRS CLI` | GoodRelax Scheduler Command Line Interface | `FR-397`〜`FR-400` と 表 T-769〜表 T-772 の全部、`SCN-432`〜`SCN-456`、`design-mcp-relay.md` の 6、`spec-ch5-01.md` の 4 行、用語集の `grsCli`・`grsCliFileChanged`・`grsCliWriterName` |
 | `GRS Relay` | GoodRelax Scheduler Relay | `FR-400` の題・文・`IMPS-2274`、`SCN-444`、用語集の `grsCli` |
 | スキルの名（本 CR は書いていない） | `gr-scheduler-cli`（BGQA139） | `IMPS-2270` のスキルを作るコードの PR |
 | `grs-cli`（`--writerName` の既定） | `gr-scheduler-cli` | `IMPS-2248`、`SCN-432` |
@@ -218,7 +219,7 @@ GRS CLI の動きは、`node tools/grs-cli/build-standalone.mjs --out <file>` �
 
 ## 10. 統合役に書いてほしい台帳の文
 
-- `changelog.md` —— 「⭐ **GRS CLI の書き込みの決まりと配り方の仕様を書いた（`CR-954`）** —— `FR-397`〜`FR-400`、表 T-769〜表 T-772、場面 `SCN-430`〜`SCN-455`。`readTasks` の列に `aiUsageNote` を足した（`AV-45`・`AV-47`、空の `columnKeys` では返さない）。コードは別の PR」。
+- `changelog.md` —— 「⭐ **GRS CLI の書き込みの決まりと配り方の仕様を書いた（`CR-954`）** —— `FR-397`〜`FR-400`、表 T-769〜表 T-772、場面 `SCN-430`〜`SCN-456`。`readTasks` の列に `aiUsageNote` を足した（`AV-45`・`AV-47`、空の `columnKeys` では返さない）。コードは別の PR」。
 - `FR-400` の根拠は `BGQA139` を引く。統合役が BGQA139 の答えに `JDG-` の番号を付けたら、`FR-400` の根拠の番号を差し替える。
 - `rulings.md` の `JDG-4945`・`JDG-4950`・`JDG-4953`・`JDG-4967` —— 着地の欄に「仕様は CR-954（`FR-397`・`FR-400`）。コードは CR-954 のコードの PR」。
 - `defects.md` に足す行の案 1 —— 「GRS CLI の断りの `refusedBy` が、命令の断りでは `page`、ファイルの断りでは `relay` になり、GRS CLI のヘルプ（`relay` は GRS CLI が断ったことを示す）と食い違う。読み取り専用や無いファイルの断りは JSON の答えを返さない。BGQA142 の問 1 の答えで直す」。
