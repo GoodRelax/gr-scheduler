@@ -1093,7 +1093,7 @@ function writtenAssignmentColumns(progress: MspdiProgress, unitsPercent: number)
   ]
 }
 
-// Spec: EX-5, EX-14, EX-38, EX-39, EX-41
+// Spec: EX-5, EX-14, EX-38, EX-39, EX-41, DF-3
 /** @purity pure */
 function writtenAssignments(
   scheduleData: ScheduleData,
@@ -1114,10 +1114,7 @@ function writtenAssignments(
   }
   const carried = carriedRowsOf(scheduleData.passthroughAssignments, 'precedingAssignmentUid').filter(
     /** @purity pure */
-    (row) => {
-      const taskUid = carriedIntegerOf(row.mspdiElement, 'TaskUID')
-      return taskUid !== PROJECT_SUMMARY_UID && (taskUid === null || !progressByUid.has(taskUid))
-    },
+    (row) => carriedIntegerOf(row.mspdiElement, 'TaskUID') !== PROJECT_SUMMARY_UID,
   )
   return splicedRows(rows, carried, PATHS.assignment)
 }

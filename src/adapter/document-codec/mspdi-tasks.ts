@@ -602,40 +602,36 @@ function writtenTaskColumns(task: Task, progress: MspdiProgress, writing: TaskWr
 const MINUTES_PER_HOUR = 60
 const SECONDS_PER_MINUTE = 60
 
+const MANUAL_DURATION_UNITS = [
+  { letter: 'D', minutes: MINUTES_PER_CALENDAR_DAY, isTime: false, held: /^P[^T]*\d(?:\.\d+)?D/ },
+  { letter: 'H', minutes: MINUTES_PER_HOUR, isTime: true, held: /T.*\d(?:\.\d+)?H/ },
+  { letter: 'M', minutes: 1, isTime: true, held: /T.*\d(?:\.\d+)?M/ },
+] as const
+
 // Spec: EX-4, EX-12
 /** @purity pure */
 function manualDurationOf(original: string, durationMinutes: number): string {
   const originalMinutes = minutesOfDuration(original)
   if (originalMinutes === durationMinutes) return original
   const text = original.trim()
-  if (originalMinutes !== null) {
-    let remainingMinutes = durationMinutes
-    let dayPart = ''
-    let timePart = ''
-    if (text.includes('D')) {
-      dayPart = `${Math.floor(remainingMinutes / MINUTES_PER_CALENDAR_DAY)}D`
-      remainingMinutes %= MINUTES_PER_CALENDAR_DAY
-    }
-    if (text.includes('H')) {
-      timePart += `${Math.floor(remainingMinutes / MINUTES_PER_HOUR)}H`
-      remainingMinutes %= MINUTES_PER_HOUR
-    }
-    if (text.includes('M')) {
-      timePart += `${remainingMinutes}M`
-      remainingMinutes = 0
-    }
-    if (text.includes('S')) {
-      timePart += `${remainingMinutes * SECONDS_PER_MINUTE}S`
-      remainingMinutes = 0
-    }
-    if (remainingMinutes === 0 && (dayPart !== '' || timePart !== '')) {
-      return `P${dayPart}${timePart === '' ? '' : `T${timePart}`}`
-    }
-  }
-  if (/^PT\d+H$/.test(text)) {
-    return `PT${Math.floor(durationMinutes / MINUTES_PER_HOUR)}H${durationMinutes % MINUTES_PER_HOUR}M`
-  }
-  return isoDurationTextOfMinutes(durationMinutes)
+  if (originalMinutes === null) return isoDurationTextOfMinutes(durationMinutes)
+  const hasSeconds = /T.*\d(?:\.\d+)?S/.test(text)
+  const heldAt = MANUAL_DURATION_UNITS.map((unit) => unit.held.test(text))
+  const smallestHeld = heldAt.lastIndexOf(true)
+  let remainingMinutes = durationMinutes
+  let dayPart = ''
+  let timePart = ''
+  MANUAL_DURATION_UNITS.forEach((unit, at) => {
+    const count = Math.floor(remainingMinutes / unit.minutes)
+    const isAdded = !hasSeconds && at > smallestHeld && count > 0
+    if (!heldAt[at] && !isAdded) return
+    remainingMinutes -= count * unit.minutes
+    if (unit.isTime) timePart += `${count}${unit.letter}`
+    else dayPart += `${count}${unit.letter}`
+  })
+  if (hasSeconds) timePart += `${remainingMinutes * SECONDS_PER_MINUTE}S`
+  if (dayPart === '' && timePart === '') return isoDurationTextOfMinutes(durationMinutes)
+  return `P${dayPart}${timePart === '' ? '' : `T${timePart}`}`
 }
 
 // Spec: EX-4, EX-12

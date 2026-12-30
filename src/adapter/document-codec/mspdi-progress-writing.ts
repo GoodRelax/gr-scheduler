@@ -1,5 +1,7 @@
 // File: DocumentCodec: Determines the dates and durations of an exported task.
-// @component DocumentCodec, layer Adapter
+// @unit      UF-320  (docs/spec/05-07-design.md, table T-075)
+// @component DocumentCodec, layer Adapter (table T-062)
+// @purity    pure
 
 import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
 import {

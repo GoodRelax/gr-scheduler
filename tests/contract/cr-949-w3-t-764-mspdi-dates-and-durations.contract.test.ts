@@ -155,6 +155,19 @@ describe('MSPDI dates and project calendar', () => {
     }
   })
 
+  // Spec: EX-12
+  it('EX-12 should add the hour, minute or second units a value needs below the smallest original unit', () => {
+    const cases = [
+      { original: 'PT40H', finish: april(6, '09:30:00'), expected: 'PT1H30M' },
+      { original: 'P1D', finish: april(6, '09:30:00'), expected: 'P0DT1H30M' },
+      { original: 'P1D', finish: april(6, '08:30:00'), expected: 'P0DT30M' },
+    ]
+    for (const { original, finish, expected } of cases) {
+      const xml = taskXmlOf({ finish, grs: { passthrough: { ManualDuration: original } } })
+      expect(elementTexts(xml, 'ManualDuration'), original).toEqual([expected])
+    }
+  })
+
   it('E-4 should omit resume elements for either suspended status', () => {
     for (const resume of [{ plannedResume: april(9, '08:00:00') }, {}]) {
       const xml = taskXmlOf({
