@@ -73,7 +73,7 @@ const SV_18_ROWS =
 const RW_9_ROWS = '`GRS` は、列の既定の幅を `_assets/tbl-settings.md` の 表 T-206 の `S-475` 〜 `S-481`（`DT-1` 〜 `DT-7` の順）と `S-596`（`DT-9`）とすること。'
 const SQ_5_GLYPHS =
   '未着手は `PM-1a`、進行中は `PM-1`、完了は `PM-2`、中断の 2 つは `PM-3`、遅れは `PM-4`、信用できない・要修正は `DG-1`、ボトルネックは `DG-2` の炎、ボトルネック経路は `DG-3`。'
-const SQ_5_DG_WINS = '値が 表 T-315 の `DG-1` 〜 `DG-3` か 表 T-021 の `PM-4` ならその行'
+const SQ_5_DG_WINS = '値が 表 T-315 の `DG-1` 〜 `DG-3` か 表 T-021 の `PM-4` なら値の行'
 const DT_1_GLYPHS = '`DG-1` は `?`、`DG-2` は炎、`DG-3` は `!!`、`DG-4` は 表 T-021 の `PM-4` の `!`'
 const DT_1_NO_GLYPH = '疑義と記載漏れと確定はマークを持たないので絵を描かず、絵の幅だけ空けて語の頭をそろえる。'
 const RW_4_GLYPHS = '`DT-1` の窓の絵と同じ —— 疑義と記載漏れと確定は絵の幅だけ空け'

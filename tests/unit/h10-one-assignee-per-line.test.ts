@@ -76,7 +76,7 @@ const FR_059_MARK =
 const FR_059_NO_COUNT = '`GRS` は、担当ラベルに、材料資源・費用資源・名前が空の資源を出さないこと。`GRS` は、担当ラベルに残りの人数を出さないこと。'
 const FR_059_WORK_ONLY =
   '担当ラベルを描くとき、`GRS` は、**作業資源だけ**を対象とすること。'
-const PR_16_POINTS_AT_T_225 = '入口と選び方は `FR-008` の表 T-225 が持つ。'
+const PR_16_POINTS_AT_T_225 = '利用者は着手後も担当を変更できる（`FR-008`・表 T-225）。'
 const UN_15_TARGET = '**担当（資源）と割当の追加・改名・解除**（`FR-008`）'
 const SK_3_ROW =
   '| SK-3 | 選択しているものを削除する（対象の全数は表 T-023c の SL-1） | `Delete` ／ `Backspace` | — |'
