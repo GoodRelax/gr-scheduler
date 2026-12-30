@@ -194,10 +194,11 @@ function manyResourcesDocument(count: number): Document {
 const STATUS_DATE = '2026-10-18T17:00:00'
 
 // Why: 701 and 702 are started and past their planned finish with no actual finish (DL-1); 703 is finished.
+// The stop of 701 gives 12.8 of 32 planned hours, so its counted percent is 40 (FR-012, UF-75).
 function delayedDocument(): Document {
   const tasks = [
-    task(701, 'Late one', { start: D('2026-03-02'), finish: D('2026-03-06'), actualStart: D('2026-03-02') }),
-    task(702, 'Late two', { start: D('2026-02-02'), finish: D('2026-02-06'), actualStart: D('2026-02-02') }),
+    task(701, 'Late one', { start: D('2026-03-02'), finish: D('2026-03-06'), actualStart: D('2026-03-02'), actualStop: '2026-03-03T13:48:00' }),
+    task(702, 'Late two', { start: D('2026-02-02'), finish: D('2026-02-06'), actualStart: D('2026-02-02'), actualStop: '2026-02-03T17:00:00' }),
     task(703, 'Done', {
       start: D('2026-03-02'),
       finish: D('2026-03-06'),

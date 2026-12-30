@@ -121,7 +121,7 @@ interface TaskSpec {
 // Why: three values and a blank per list show a reversal with the blank kept last; the progress values sort
 // differently as text and as numbers.
 // Spec: FR-012, PA-1, PA-2, PA-3, PA-4, PA-5
-// Why: each task stands in one T-019 row; a plan runs through its finish day on 8-hour days (8, 7, 7, 8 for uid 2 .. 5).
+// Why: each task stands in one T-019 row; the plans of uid 2 .. 5 hold 64, 56, 56 and 64 working hours.
 const TASKS: readonly TaskSpec[] = [
   // Why: not started reads 0% (IMPS-462).
   { uid: 1, name: 'Delta', actual: {}, resources: [ANN] },

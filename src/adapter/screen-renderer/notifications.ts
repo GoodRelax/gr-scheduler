@@ -195,14 +195,14 @@ type ColumnWords = Readonly<Partial<Record<DatePlaceEntity, Readonly<Record<stri
 
 // Why: the field the properties panel shows for the column (table T-016); a milestone shows one date field for start and finish.
 const PROPERTY_ROW_OF_DATE_COLUMN: ColumnWords = {
-  task: { start: 'PR-3', finish: 'PR-47', actualStart: 'PR-4', actualFinish: 'PR-6', resume: 'PR-7', deadline: 'PR-10' },
-  milestone: { start: 'PR-35', finish: 'PR-35', actualStart: 'PR-36', actualFinish: 'PR-36', resume: 'PR-7', deadline: 'PR-10' },
+  task: { start: 'PR-3', finish: 'PR-47', actualStart: 'PR-4', actualFinish: 'PR-6', plannedResume: 'PR-7', deadline: 'PR-10' },
+  milestone: { start: 'PR-35', finish: 'PR-35', actualStart: 'PR-36', actualFinish: 'PR-36', plannedResume: 'PR-7', deadline: 'PR-10' },
   baselineTask: { start: 'PR-3', finish: 'PR-47' },
 }
 
 const DATE_PLACE_PART_OF_COLUMN: ColumnWords = {
-  task: { stop: 'taskStop' },
-  milestone: { stop: 'taskStop' },
+  task: { actualStop: 'taskStop' },
+  milestone: { actualStop: 'taskStop' },
   project: { startDate: 'projectStartDate', statusDate: 'projectStatusDate', creationDate: 'projectCreationDate' },
   commentBox: { dateTime: 'leaderTargetDateTime' },
   exceptionDay: { fromDate: 'exceptionFromDate', toDate: 'exceptionToDate' },

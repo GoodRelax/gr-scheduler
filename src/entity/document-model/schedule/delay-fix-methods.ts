@@ -680,7 +680,7 @@ function milestoneActualDrafts(context: FixContext, finding: DelayFinding): read
   const open = tasksOf(context, numbersIn(finding, 'predecessorUids'))
     .filter((task) => !isFinishedTask(task))
   if (finish === undefined || open.length === 0) return []
-  const asEmptiedField = { actualStart: undefined, stop: undefined, actualFinish: undefined, resume: undefined }
+  const asEmptiedField: Actuals = { actualStart: undefined, actualStop: undefined, actualFinish: undefined, plannedResume: undefined, isSuspended: undefined }
   const cleared = actualsOutcome(milestone, asEmptiedField, datesValue([null, null]))
   const choices = [
     ...(cleared === null ? [] : [choiceOf('clearMilestoneActuals', 'clearMilestoneActuals', {}, cleared)]),

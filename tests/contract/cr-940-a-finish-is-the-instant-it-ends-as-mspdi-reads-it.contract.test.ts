@@ -717,7 +717,7 @@ describe('Scenario: A paused milestone reads its resume on the finish side (WT-5
   for (const kind of [NORMAL, MIDNIGHT_8]) {
     it(`defaultFinishTime ${kind.finishTime}: a milestone paused to resume on 2027-01-07 is late on 2027-01-08, and its progress point stands on 2027-01-07`, () => {
       const paused = pausedTask({ start: endOf(kind, '2027-01-11'), finish: endOf(kind, '2027-01-11'), actualStart: endOf(kind, '2027-01-05'),
-        actualStop: endOf(kind, '2027-01-06'), plannedResume: endOf(kind, '2027-01-07') })
+        actualStop: endOf(kind, '2027-01-06'), plannedResume: endOf(kind, '2027-01-07'), isSuspended: true })
       const statusDay = finishSideDayOf(endOf(kind, ENTERED))
       if (statusDay === null) throw new Error('premise: the status date reads')
       expect(isDelayed(paused, statusDay)).toBe(true)
