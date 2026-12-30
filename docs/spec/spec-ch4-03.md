@@ -25,7 +25,7 @@
 | 行 ID | 何についてか | 実装仕様 | traces |
 | --- | --- | --- | --- |
 | IMPS-1 | 出す項目 | プロパティパネルが選択を出している間、`GRS` は、表 T-016 の項目をプロパティパネルに出すこと。 | FR-006 |
-| IMPS-2195 | AI Usage Note の編集 | プロパティパネルがタスクかマイルストーンを出している間、`GRS` は、表 T-016 の `PR-58` に、選んだ `Task` の `grs.aiUsageNote`（`_assets/fig-erd-detail.md` の `AT-244`）を複数行で編集できる欄を 1 つ出すこと。<br>キーが無いとき、`GRS` は、欄を空にすること。<br>作成者が `AT-244` の字数に収まる文を確定したとき、`GRS` は、改行と空白を含めて入力した文を `grs.aiUsageNote` に書くこと。<br>作成者が空の欄を確定したとき、`GRS` は、`grs.aiUsageNote` のキーを除くこと。 | FR-006 |
+| IMPS-2195 | AI Usage Note の編集 | プロパティパネルがタスクかマイルストーンを出している間、`GRS` は、表 T-016 の `PR-58` に、選んだ `Task` の `grs.aiUsageNote`（`_assets/fig-erd-detail.md` の `AT-244`）を複数行で編集できる欄を 1 つ出すこと。<br>キーが無いとき、`GRS` は、欄を空にすること。<br>作成者が `AT-244` の字数に収まる文を確定したとき、`GRS` は、改行と空白を含めて入力した文を `grs.aiUsageNote` に書くこと。<br>作成者が、空の欄か、空白と改行だけの欄を確定したとき、`GRS` は、`grs.aiUsageNote` のキーを除くこと。 | FR-006 |
 | IMPS-2196 | AI Usage Note に書くもの | `GRS` は、AI の使用量の割合・トークン数・料金の見積もりと実績を、作成者が `PR-58` の 1 つの欄に自由に書けるようにすること。<br>`GRS` は、文の中の数・単位・通貨を解釈せず、計算・合計・換算をしないこと。<br>`GRS` は、担当ごとの単価を使って `grs.aiUsageNote` を書き換えないこと。 | FR-006 |
 | IMPS-2197 | AI Usage Note の字数と命令 | `GRS` は、`grs.aiUsageNote` の字数を Unicode の符号位置 1 つにつき 1 字とし、改行も数えること。<br>もし作成者が `AT-244` の上限を超える文を確定しようとした場合、`GRS` は、確定を断り、文書の値を変えないこと。<br>もし 表 T-108 の `CM-105` の `set.grs.aiUsageNote` が `AT-244` の型か字数に外れる場合、`GRS` は、命令を断ること。<br>`CM-105` の `clear` が `/grs/aiUsageNote` を名指したとき、`GRS` は、キーを除くこと。 | FR-006, FR-064 |
 | IMPS-2198 | AI Usage Note を使わない所 | `GRS` は、`grs.aiUsageNote` の値をタスクのツールチップ（表 T-348）・表の窓・検索結果・差分確認に出さないこと。<br>`GRS` は、`grs.aiUsageNote` の値を検索する語や絞り込みの条件と比べないこと。<br>`GRS` は、`grs.aiUsageNote` を MSPDI に書かないこと。 | FR-006, FR-021, FR-056, FR-092, FR-151 |
