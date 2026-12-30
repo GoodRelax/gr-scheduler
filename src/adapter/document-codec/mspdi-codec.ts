@@ -1116,7 +1116,6 @@ function writtenAssignments(
     /** @purity pure */
     (row) => {
       const taskUid = carriedIntegerOf(row.mspdiElement, 'TaskUID')
-      // TODO(spec): EX-41 Does EX-41 override EX-3 and DF-3 when a carried TaskUID is absent or names no written task?
       return taskUid !== PROJECT_SUMMARY_UID && (taskUid === null || !progressByUid.has(taskUid))
     },
   )

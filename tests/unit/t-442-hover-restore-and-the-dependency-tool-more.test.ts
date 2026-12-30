@@ -240,17 +240,19 @@ const pressMarker = (one: Stage): void => {
 }
 
 describe('T-442 an actual taken off and given back by the press ring', () => {
-  // Spec: IMPS-1671
-  it('an imported actual taken off and given back unchanged counts as unedited: the export still writes no Stop', () => {
+  // Spec: IMPS-1670, EX-28
+  // Why: CR-949 retired IMPS-1671 (no comparison with the imported progress); EX-28 writes Stop for every running Task.
+  it('an imported actual taken off and given back unchanged writes the same Stop as before the ring', () => {
     const one = importedStage()
-    expect(stopWritten(one), 'premise: the import brought no Stop, and none is written while unedited').toBeNull()
+    const stopBefore = stopWritten(one)
+    expect(stopBefore, 'premise: EX-28 writes the Stop of the running Task').not.toBeNull()
     const before = actualOf(one)
     expect(before.start, 'premise: the Task has started').not.toBeNull()
     pressMarker(one)
     expect(actualOf(one).start, 'premise: the ring took the actual off').toBeNull()
     pressMarker(one)
     expect(actualOf(one), 'premise: the ring gave the same actual back').toEqual(before)
-    expect(stopWritten(one)).toBeNull()
+    expect(stopWritten(one)).toBe(stopBefore)
   })
 
   // Spec: IMPS-1670

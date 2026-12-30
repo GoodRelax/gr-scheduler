@@ -15,7 +15,7 @@ import {
   type Exception,
 } from '../../src/entity/document-model/schedule/schedule'
 import { specTable } from '../contract/spec-table'
-import { ERD_DETAIL, REQUIREMENTS, asDocument, documentObject, elementTexts, mspdiText } from './cr-646-stage'
+import { ERD_DETAIL, REQUIREMENTS, asDocument, documentObject, elementTexts, mspdiText, taskRow } from './cr-646-stage'
 
 const A_MOMENT = '2026-10-04T09:00:00'
 const RECURRING_NOTICE = 'repeats, and repeating exception days are not spread over real dates'
@@ -186,18 +186,29 @@ describe('EX-13 / DFC-1960: an added exception goes out in the official one-off 
   })
 })
 
+// Spec: EX-14, EX-41, AS-13
 describe('EX-14 / DFC-1962: an assignment goes out with Units', () => {
-  const assignment = (carry: Record<string, string>): Record<string, unknown> => ({
-    uid: 1, ...(Object.keys(carry).length === 0 ? {} : { grs: { passthrough: carry } }),
+  const PEOPLE = [{ uid: 11, name: 'Ann' }, { uid: 12, name: 'Bob' }, { uid: 13, name: 'Cy' }]
+  const assigned = (count: number, carry: Record<string, string> = {}): Document => asDocument({
+    tasks: [taskRow(1)],
+    scheduleData: {
+      resources: PEOPLE,
+      assignments: PEOPLE.slice(0, count).map((person, at) => ({
+        uid: 21 + at, taskUid: 1, resourceUid: person.uid,
+        ...(Object.keys(carry).length === 0 ? {} : { grs: { passthrough: carry } }),
+      })),
+    },
   })
 
-  it('EX-14: an assignment with no Units in its carry writes Units 1', () => {
-    const [written] = writtenElements(documentHolding([], [assignment({})]), 'Assignment')
-    expect(elementTexts(written ?? '', 'Units')).toEqual(['1'])
+  it('EX-14: the sole assignee of a Task writes Units 1', () => {
+    expect(writtenElements(assigned(1), 'Assignment').map((one) => elementTexts(one, 'Units'))).toEqual([['1']])
   })
 
-  it('EX-14: a carried Units goes back as read', () => {
-    const [written] = writtenElements(documentHolding([], [assignment({ Units: '0.5' })]), 'Assignment')
-    expect(elementTexts(written ?? '', 'Units')).toEqual(['0.5'])
+  it('EX-14: a carried Units is not written back -- the share is counted from the current assignees', () => {
+    expect(writtenElements(assigned(1, { Units: '0.5' }), 'Assignment').map((one) => elementTexts(one, 'Units'))).toEqual([['1']])
+  })
+
+  it('EX-14: three assignees share 100 as 34, 33 and 33, the remainder going to the primary (AS-13)', () => {
+    expect(writtenElements(assigned(3), 'Assignment').map((one) => elementTexts(one, 'Units'))).toEqual([['0.34'], ['0.33'], ['0.33']])
   })
 })

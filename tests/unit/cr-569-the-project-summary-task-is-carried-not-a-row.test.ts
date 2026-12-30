@@ -71,6 +71,14 @@ const SUMMARY_TASK_XML =
 const ASSIGNMENT_TO_SUMMARY_XML =
   '<Assignment><UID>7</UID><TaskUID>0</TaskUID><ResourceUID>1</ResourceUID><Units>1</Units></Assignment>'
 
+// Why: the 11 work and 20 cost elements EX-52 names; the summary task goes back without them.
+const WORK_OR_COST_ELEMENT = new RegExp(`<(${[
+  'Work', 'RegularWork', 'OvertimeWork', 'ActualWork', 'ActualOvertimeWork', 'ActualWorkProtected', 'ActualOvertimeWorkProtected',
+  'RemainingWork', 'RemainingOvertimeWork', 'WorkVariance', 'BudgetWork', 'Cost', 'OvertimeCost', 'ActualCost', 'ActualOvertimeCost',
+  'RemainingCost', 'RemainingOvertimeCost', 'FixedCost', 'FixedCostAccrual', 'CostVariance', 'BudgetCost', 'ACWP', 'BCWS', 'BCWP',
+  'CV', 'SV', 'VAC', 'StandardRate', 'OvertimeRate', 'CostPerUse', 'Rates',
+].join('|')})>[^<]*</\\1>`)
+
 const ASSIGNMENT_TO_TASK_XML =
   '<Assignment><UID>8</UID><TaskUID>2</TaskUID><ResourceUID>1</ResourceUID><Units>1</Units></Assignment>'
 
@@ -276,17 +284,18 @@ describe('CR-569 -- EX-5 and JDG-582 on the way back out', () => {
   const document = accepted(MS_PROJECT_FILE)
   const out = written(document)
 
-  it('writes the summary task back first in Tasks, in the form it came in (EX-5, FR-021)', () => {
+  it('writes the summary task back first in Tasks, in the form it came in, with the held assignee as Contact (EX-5, FR-021)', () => {
     const blocks = taskBlocks(out)
-    expect(blocks[0]).toBe(squeezed(SUMMARY_TASK_XML))
+    expect(blocks[0]).toBe(squeezed(SUMMARY_TASK_XML.replace('</Name>', '</Name><Contact>Person</Contact>')))
     expect(blocks.filter((each) => fieldOf(each, 'UID') === '0')).toHaveLength(1)
     expect(blocks.map((each) => fieldOf(each, 'UID'))).toEqual(['0', '1', '2', '3', '4'])
   })
 
-  it('writes the assignment on the summary task back as it came (JDG-582)', () => {
+  // Spec: EX-5
+  it('writes no assignment on the summary task back -- the work would count twice (EX-5, BGQA137 Q6)', () => {
     const assignments = blocksNamed(out, 'Assignment')
-    expect(assignments).toContain(squeezed(ASSIGNMENT_TO_SUMMARY_XML))
-    expect(assignments.map((each) => fieldOf(each, 'TaskUID')).sort()).toEqual(['0', '2'])
+    expect(assignments).not.toContain(squeezed(ASSIGNMENT_TO_SUMMARY_XML))
+    expect(assignments.map((each) => fieldOf(each, 'TaskUID'))).toEqual(['2'])
   })
 
   it(`writes the dependency on the summary task back as it came (JDG-582); ${MR_4_ORDER_NOTE}`, () => {
@@ -348,12 +357,14 @@ describe('CR-569 -- JDG-580 on sample-schedule/sample-large-erp-program.ja.xml',
     expect(names).toEqual(levelOne)
   })
 
-  it('carries the project summary task and writes it back first, unchanged', () => {
+  // Spec: EX-5, EX-52
+  it('carries the project summary task and writes it back first, unchanged but for the work and cost values', () => {
     expect((document.scheduleData.tasks ?? []).some((each) => each.uid === 0)).toBe(false)
     expect(holding(passthroughOf(document, 'passthroughTasks'), 'UID', '0')).toHaveLength(1)
     const before = taskBlocks(text)[0]
     const after = taskBlocks(written(document))[0]
     expect(before === undefined ? null : fieldOf(before, 'UID')).toBe('0')
-    expect(after).toBe(before)
+    expect(before).toMatch(WORK_OR_COST_ELEMENT)
+    expect(after).toBe(before?.replace(new RegExp(WORK_OR_COST_ELEMENT.source, 'g'), ''))
   })
 })

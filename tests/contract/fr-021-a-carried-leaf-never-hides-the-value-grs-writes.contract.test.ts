@@ -95,10 +95,10 @@ function filledDocument(sourceFormat: 'grs' | 'mspdi12'): { readonly scheduleDat
       ],
       tasks: [
         filledTask(3, {
-          actualStop: START, plannedResume: FINISH, milestone: false, actualStart: START, actualFinish: START,
+          milestone: false, actualStart: START, actualFinish: START,
           calendarUid: 1, deadline: FINISH, hyperlink: 'h', hyperlinkAddress: 'https://example.com/', notes: 'n',
         }),
-        filledTask(4, { predecessorLinks: [{ predecessorUid: 3, type: 1, linkLag: 480, lagFormat: 7 }] }),
+        filledTask(4, { actualStart: START, actualStop: START, predecessorLinks: [{ predecessorUid: 3, type: 1, linkLag: 480, lagFormat: 7 }] }),
       ],
       resources: [{ uid: 5, name: 'r', type: 1, isCostResource: false, calendarUid: 1 }],
       assignments: [{ uid: 6, taskUid: 3, resourceUid: 5 }],
@@ -140,10 +140,13 @@ function columnElementsOf(entity: string, path: string): readonly string[] {
   })
 }
 
-// Spec: FR-021, MR-3, IMPS-878
+// Why: EX-29 leaves Resume out of every Task, so no row of the sweep can write it.
+const NEVER_WRITTEN: ReadonlySet<string> = new Set(['Resume'])
+
+// Spec: FR-021, MR-3, IMPS-878, EX-28, EX-29
 describe.each(OWNERS)('FR-021 -- a leaf carried under $path', ({ entity, path, rowOf }) => {
   it('FR-021: the sweep covers every element table T-058 names for the row', () => {
-    const names = columnElementsOf(entity, path)
+    const names = columnElementsOf(entity, path).filter((name) => !NEVER_WRITTEN.has(name))
     expect(names.length).toBeGreaterThan(0)
     expect([...namesWrittenAt(path, written(filledDocument('mspdi12') as unknown as Document))]).toEqual(expect.arrayContaining([...names]))
   })

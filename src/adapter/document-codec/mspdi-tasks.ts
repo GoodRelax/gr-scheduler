@@ -503,7 +503,6 @@ const MUST_START_ON = '2'
 /** @purity pure */
 function shouldPinStart(task: Task, progress: MspdiProgress, writing: TaskWriting): boolean {
   if ((writing.scheduleData.sourceFormat ?? 'grs') === 'grs') return true
-  // TODO(spec): EX-11 How should an earlier date edit be identified after a calendar change without a stored edit mark?
   const start = mspdiDateTimeOf(task.start, writing.within, startSideOf(task))
   const finish = mspdiDateTimeOf(task.finish, writing.within, 'finish')
   return instantOf(progress.dates.start) !== instantOf(start) || instantOf(progress.dates.finish) !== instantOf(finish)
@@ -633,7 +632,6 @@ function manualDurationOf(original: string, durationMinutes: number): string {
       return `P${dayPart}${timePart === '' ? '' : `T${timePart}`}`
     }
   }
-  // TODO(spec): EX-12 Which lexical form should replace a manual duration whose original units cannot express the new value?
   if (/^PT\d+H$/.test(text)) {
     return `PT${Math.floor(durationMinutes / MINUTES_PER_HOUR)}H${durationMinutes % MINUTES_PER_HOUR}M`
   }

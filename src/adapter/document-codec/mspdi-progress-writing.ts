@@ -136,7 +136,6 @@ function durationsOf(dates: MspdiTaskDates, isMilestone: boolean, within: Workin
   if (startMinutes === null || finishMinutes === null || progressEndMinutes === null) return undefined
   const isFinished = dates.actualFinish !== undefined
   const isStarted = dates.actualStart !== undefined
-  // TODO(spec): EX-32 Should an unfinished milestone with distinct actual instants always have zero actual duration?
   const mspdiActualDurationMinutes = !isStarted || (isMilestone && !isFinished)
     ? 0
     : Math.max(0, workingMinutesBetween(within, startMinutes, progressEndMinutes))
