@@ -1448,6 +1448,14 @@ async function simulateInheritedStagedGroup(run: () => Promise<void>): Promise<v
   )
 }
 
+/** @purity semi-pure */
+function keptDatedBackupIn(folder: string, pattern: RegExp = DATED_BACKUP_PATTERN): string {
+  const names = readdirSync(folder).filter((name) => pattern.test(name))
+  expect(names).toHaveLength(1)
+  expect(readFileSync(join(folder, names[0]!), 'utf8')).toBe(SAMPLE)
+  return names[0]!
+}
+
 describe('Node.js atomic writes',
   /** @purity non-pure */
   () => {
@@ -2457,7 +2465,14 @@ describe('Node.js atomic writes',
           expect(JSON.parse(io.writeStdout.mock.calls[0]![0])).toMatchObject({ isAccepted: false, refusal: { reason } })
           expect(readFileSync(reservedPath, 'utf8')).toBe('made by another program')
           expect(readFileSync(join(directory, PLAN), 'utf8')).toBe(SAMPLE)
-          expect(readdirSync(directory).sort()).toEqual([PLAN, reservedName].sort())
+          // Spec: IMPS-2250
+          if (isEdit) {
+            const dated = keptDatedBackupIn(directory)
+            expect(io.writeStderr.mock.calls.flat().join('\n')).toContain(dated)
+            expect(readdirSync(directory).sort()).toEqual([PLAN, reservedName, dated].sort())
+          } else {
+            expect(readdirSync(directory).sort()).toEqual([PLAN, reservedName].sort())
+          }
         } finally {
           rmSync(directory, { force: true, recursive: true })
         }
@@ -2732,10 +2747,13 @@ describe('Node.js atomic writes',
             },
           )
           expect(JSON.parse(io.writeStdout.mock.calls[0]![0])).toMatchObject({ refusal: { reason: 'fileChanged' } })
-          expect(io.writeStderr).toHaveBeenLastCalledWith('refused: the file changed while editing')
+          // Spec: IMPS-2250
+          const dated = keptDatedBackupIn(directory)
+          expect(io.writeStderr.mock.calls.flat())
+            .toEqual(['refused: the file changed while editing', expect.stringContaining(dated)])
           expect(readFileSync(path, 'utf8')).toBe(changed)
           expect(readFileSync(backupPath, 'utf8')).toBe('previous schedule backup')
-          expect(readdirSync(directory).sort()).toEqual([PLAN, `${PLAN}.bak`].sort())
+          expect(readdirSync(directory).sort()).toEqual([PLAN, `${PLAN}.bak`, dated].sort())
         } finally {
           rmSync(directory, { force: true, recursive: true })
         }
@@ -2816,7 +2834,10 @@ describe('Node.js atomic writes',
         expect(JSON.parse(io.writeStdout.mock.calls[0]![0])).toMatchObject({ refusal: { reason: 'fileChanged' } })
         expect(readFileSync(path, 'utf8')).toBe(replacement)
         expect(readFileSync(movedSchedulePath, 'utf8')).toBe(SAMPLE)
-        expect(readdirSync(directory).sort()).toEqual([PLAN, movedScheduleName].sort())
+        // Spec: IMPS-2250
+        const dated = keptDatedBackupIn(directory)
+        expect(io.writeStderr.mock.calls.flat().join('\n')).toContain(dated)
+        expect(readdirSync(directory).sort()).toEqual([PLAN, movedScheduleName, dated].sort())
       } finally {
         rmSync(directory, { force: true, recursive: true })
       }
@@ -2846,9 +2867,12 @@ describe('Node.js atomic writes',
         const keptNames = readdirSync(directory).filter((name) => name.endsWith('.tmp.bak'))
         expect(keptNames).toHaveLength(1)
         expect(JSON.parse(io.writeStdout.mock.calls[0]![0])).toMatchObject({ refusal: { reason: 'fileChanged' } })
+        // Spec: IMPS-2250
+        const dated = keptDatedBackupIn(directory)
         expect(io.writeStderr.mock.calls).toEqual([
           ['refused: the file changed while editing'],
           [`warning: Backup recovery failed. Backup content remains at ${PLAN}.bak and ${keptNames[0]}.`],
+          [expect.stringContaining(dated)],
         ])
         expect(io.readFile(PLAN)).toBe(changed)
         expect(io.readFile(`${PLAN}.bak`)).toBe(SAMPLE)
@@ -2911,6 +2935,9 @@ describe('Node.js atomic writes',
             expect(io.readFile(keptNames[0]!)).toBe('previous backup')
             stderr.push(`warning: Backup recovery failed. Backup content remains at ${backupName} and ${keptNames[0]}.`)
           }
+          // Spec: IMPS-2250
+          const dated = keptDatedBackupIn(join(directory, 'plans'), /^target-auto-bak-\d{8}-\d{6}\.json$/)
+          stderr.push(expect.stringContaining(dated) as string)
           expect(io.writeStderr.mock.calls.flat()).toEqual(stderr)
         } finally {
           rmSync(directory, { force: true, recursive: true })
@@ -2944,10 +2971,13 @@ describe('Node.js atomic writes',
             },
           )
           expect(JSON.parse(io.writeStdout.mock.calls[0]![0])).toMatchObject({ refusal: { reason: 'fileChanged' } })
-          expect(io.writeStderr).toHaveBeenLastCalledWith('refused: the file changed while editing')
+          // Spec: IMPS-2250
+          const dated = keptDatedBackupIn(directory)
+          expect(io.writeStderr.mock.calls.flat())
+            .toEqual(['refused: the file changed while editing', expect.stringContaining(dated)])
           expect(readFileSync(join(path, 'keep'), 'utf8')).toBe('directory contents')
           expect(readFileSync(movedPath, 'utf8')).toBe(SAMPLE)
-          expect(readdirSync(directory).sort()).toEqual([PLAN, 'moved.json'].sort())
+          expect(readdirSync(directory).sort()).toEqual([PLAN, 'moved.json', dated].sort())
         } finally {
           rmSync(directory, { force: true, recursive: true })
         }
@@ -2976,10 +3006,13 @@ describe('Node.js atomic writes',
             },
           )
           expect(JSON.parse(io.writeStdout.mock.calls[0]![0])).toMatchObject({ refusal: { reason: 'fileChanged' } })
-          expect(io.writeStderr).toHaveBeenLastCalledWith('refused: the file changed while editing')
+          // Spec: IMPS-2250
+          const dated = keptDatedBackupIn(directory)
+          expect(io.writeStderr.mock.calls.flat())
+            .toEqual(['refused: the file changed while editing', expect.stringContaining(dated)])
           expect(readFileSync(path, 'utf8')).toBe(SAMPLE)
           expect(statSync(path).mode & PERMISSION_BITS).toBe(READ_ONLY_MODE)
-          expect(readdirSync(directory)).toEqual([PLAN])
+          expect(readdirSync(directory).sort()).toEqual([PLAN, dated].sort())
         } finally {
           chmodSync(join(directory, PLAN), WRITABLE_MODE)
           rmSync(directory, { force: true, recursive: true })

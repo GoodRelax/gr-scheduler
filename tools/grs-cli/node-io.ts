@@ -327,29 +327,12 @@ function otherWriterOutcomeOf(error: unknown): Extract<ScheduleWriteOutcome, { r
   return error instanceof PublicationRecoveryError ? { kind: 'fileChanged', recoveryMessage: error.recoveryMessage } : { kind: 'fileChanged' }
 }
 
-// Spec: IMPS-2253
-// Why: a .bak with the bytes of this call shows that another GRS CLI wrote the schedule, and that GRS CLI can have counted
-// Why: the dated backup of this call and made none, so the dated backup may be the only one of the write that landed.
-/** @purity semi-pure-mutable */
-function hasOtherWriterBackup({ path, snapshot }: ScheduleFile, stagedBackupPath: string): boolean {
-  const backupPath = `${path}${BACKUP_SUFFIX}`
-  try {
-    const staged = readFileIdentity(stagedBackupPath)
-    // Trap: a .bak of this call that the OS did not remove holds the same bytes.
-    if (staged !== undefined && isSameFileIdentity(staged, readFileIdentity(backupPath))) return false
-    return readFileSync(backupPath).equals(snapshot.bytes)
-  } catch {
-    return false
-  }
-}
-
 // Spec: IMPS-2250, IMPS-2252
 // Why: the dated name appears only on complete bytes, so a stopped GRS CLI leaves no half-written dated backup.
 /** @purity non-pure */
 function keepAutoBackup<T extends object>(
   file: ScheduleFile,
   stagedPath: string,
-  stagedBackupPath: string,
   directory: string,
   clock: Clock,
   keepFile: (path: string) => void,
@@ -362,7 +345,8 @@ function keepAutoBackup<T extends object>(
     try {
       return { ...publish(), autoBackupName: nameOf(backupPath) }
     } catch (error) {
-      if (isOtherWriterError(primaryErrorOf(error)) && hasOtherWriterBackup(file, stagedBackupPath)) throw new AutoBackupKeptError(nameOf(backupPath), error)
+      // Why: another GRS CLI can have counted this dated backup and made none, so the backup may be the only one of the write that landed.
+      if (isOtherWriterError(primaryErrorOf(error))) throw new AutoBackupKeptError(nameOf(backupPath), error)
       try {
         removeOwnedFile(backupPath, identity)
       } catch {
@@ -400,7 +384,7 @@ function writeFileIfUnchanged(
         const publish = (): PublishedFileOutcome => publishSchedule(files, file, namedPath, stagedBackupPath)
         return stageAndPublishFile(stagedPath, replacement,
           () => stageAndPublishFile(stagedBackupPath, snapshot.bytes,
-            () => isAutoBackupNeeded ? keepAutoBackup(file, stagedAutoBackupPath, stagedBackupPath, directory, clock, keepFile, publish) : publish(),
+            () => isAutoBackupNeeded ? keepAutoBackup(file, stagedAutoBackupPath, directory, clock, keepFile, publish) : publish(),
             keepFile,
             () => keepScheduleMetadata(file, stagedBackupPath),
           ),

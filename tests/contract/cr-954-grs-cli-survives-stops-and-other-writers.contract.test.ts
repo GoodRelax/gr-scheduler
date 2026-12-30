@@ -290,23 +290,50 @@ describe('GRS CLI beside another writer (IMPS-2245, IMPS-2250)', () => {
     expect(first.stderr).toContain(dated[0])
   })
 
-  // Spec: IMPS-2245, IMPS-2250
-  it('IMPS-2250 a change by another program after our dated backup removes the dated backup of the failed call', async () => {
+  // Why: the fixed clock of runCli reads 2026-12-30 23:51:00, so the name of the dated backup is known.
+  const OUR_DATED = PLAN.replace(/\.json$/, '-auto-bak-20261230-235100.json')
+
+  // Spec: IMPS-2245, IMPS-2250, IMPS-2253
+  it('SCN-492 another program that writes after our dated backup: fileChanged keeps the dated backup and names it', async () => {
     const folder = makeFolder({ [PLAN]: CURRENT })
     const stamp = await stampOfFile(folder)
     let isChanged = false
     hooks.after = (made, to) => {
-      if (isChanged || made !== 'place' || !to.includes(DATED_MARK)) return
+      if (isChanged || made !== 'place' || resolve(to) !== join(folder, OUR_DATED)) return
       isChanged = true
+      expect(bytesIn(folder, PLAN), 'the schedule is not replaced yet').toBe(CURRENT)
       writeFileSync(join(folder, PLAN), `${CURRENT}\n`)
     }
     const ran = await runCli(folder, ['applyCommands', PLAN, '--request', requestOf([renameOf(2, FIRST)], stamp)])
     expect(isChanged, 'the chosen moment came').toBe(true)
     expect(ran.code, ran.stderr).toBe(1)
     expect(refusalOf(ran)['reason']).toBe('fileChanged')
-    expect(readdirSync(folder)).toEqual([PLAN])
+    expect(readdirSync(folder).sort()).toEqual([PLAN, OUR_DATED].sort())
+    expect(bytesIn(folder, OUR_DATED)).toBe(CURRENT)
+    expect(ran.stderr).toContain(OUR_DATED)
     expect(bytesIn(folder, PLAN)).toBe(`${CURRENT}\n`)
   })
+
+  // Spec: IMPS-2250
+  it.each([true, false])(
+    'IMPS-2250 a rename onto the schedule that fails after our dated backup removes it (earlier .bak: %s)',
+    async (hasEarlier) => {
+      const folder = makeFolder(hasEarlier ? { [PLAN]: CURRENT, [BAK]: EARLIER_BAK } : { [PLAN]: CURRENT })
+      const before = folderOf(folder)
+      const stamp = await stampOfFile(folder)
+      let hasFailed = false
+      hooks.before = (made, to) => {
+        if (hasFailed || made !== 'rename' || resolve(to) !== join(folder, PLAN)) return
+        hasFailed = true
+        expect(bytesIn(folder, OUR_DATED), 'the dated backup is made').toBe(CURRENT)
+        throw Object.assign(new Error('EIO: refused by the test'), { code: 'EIO' })
+      }
+      const ran = await runCli(folder, ['applyCommands', PLAN, '--request', requestOf([renameOf(2, FIRST)], stamp)])
+      expect(hasFailed, 'the chosen failure came').toBe(true)
+      expect(ran.code, ran.stderr).toBe(1)
+      expect(refusalOf(ran)['reason']).toBe('saveFolderUnavailable')
+      expect(folderOf(folder)).toEqual(before)
+    })
 
   it.each([
     { moment: 'just before the first places .bak', at: 'before', call: 'place', name: BAK, once: undefined },
