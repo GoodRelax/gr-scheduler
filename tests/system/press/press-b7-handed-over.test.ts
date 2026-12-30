@@ -15,7 +15,9 @@ import {
   enableAgentApi,
   icon,
   openByDrop,
+  passImportLimitations,
   press,
+  proceedThroughQuestions,
   readSample,
   savedFiles,
   settle,
@@ -589,12 +591,14 @@ test.describe('B7 -- opening files and the new-document question', () => {
   const openFile = async (name: string, text: string): Promise<void> => {
     await page.evaluate((given) => void ((window as any).__grsNextOpen = given), { name, text })
     await press(page, 'IC-1')
+    // Why: an MSPDI open shows U-72 before U-56 (OP-24), and QN-22 may come before QN-5 (OP-4).
+    await passImportLimitations(page)
     await page.waitForSelector(OPEN_AS, { timeout: 1_500 }).catch(() => undefined)
     if (await page.locator(OPEN_AS).count()) {
       await page.click(icon('IC-71', OPEN_AS))
       await page.waitForFunction((s) => document.querySelector(s.open) === null || document.querySelector(s.confirm) !== null, { open: OPEN_AS, confirm: CONFIRM })
     }
-    if (await page.locator(CONFIRM).count()) await answerConfirmation(page, 'proceed')
+    await proceedThroughQuestions(page)
     await settle(page)
   }
   const newDocument = async (): Promise<void> => {

@@ -470,6 +470,51 @@ export function normalizedMspdi(text: string): Normalized {
   return normalizedNode(root, root.name, false)
 }
 
+// Spec: EX-52
+const WORK_AND_COST = [
+  'Work', 'RegularWork', 'OvertimeWork', 'ActualWork', 'ActualOvertimeWork', 'ActualWorkProtected',
+  'ActualOvertimeWorkProtected', 'RemainingWork', 'RemainingOvertimeWork', 'WorkVariance', 'BudgetWork',
+  'Cost', 'OvertimeCost', 'ActualCost', 'ActualOvertimeCost', 'RemainingCost', 'RemainingOvertimeCost',
+  'FixedCost', 'FixedCostAccrual', 'CostVariance', 'BudgetCost', 'ACWP', 'BCWS', 'BCWP', 'CV', 'SV', 'VAC',
+  'StandardRate', 'OvertimeRate', 'CostPerUse', 'Rates', 'TimephasedData',
+]
+
+// Spec: NR-7, T-764, EX-7, EX-11, EX-12, EX-14, EX-26, EX-27, EX-28, EX-29, EX-30, EX-31, EX-32, EX-33, EX-34, EX-39, EX-48, EX-49, EX-50, EX-51, EX-52
+// Why: the elements an export makes or makes again, per parent path; NR-7 takes them out of the comparison with the original values.
+const REBUILT_BY_EXPORT: ReadonlyMap<string, ReadonlySet<string>> = new Map([
+  ['Project', new Set(['FinishDate', 'CalendarUID'])],
+  ['Project/Tasks/Task', new Set([
+    'Start', 'Finish', 'Duration', 'ActualStart', 'ActualFinish', 'Stop', 'Resume', 'ResumeValid', 'PercentComplete',
+    'ActualDuration', 'RemainingDuration', 'PercentWorkComplete', 'PhysicalPercentComplete', 'ConstraintType',
+    'ConstraintDate', 'ManualStart', 'ManualFinish', 'ManualDuration', 'FreeSlack', 'TotalSlack', 'StartSlack',
+    'FinishSlack', 'CalendarUID', 'IgnoreResourceCalendar', 'Contact', ...WORK_AND_COST,
+  ])],
+  ['Project/Assignments/Assignment', new Set([
+    'Start', 'Finish', 'ActualStart', 'ActualFinish', 'Stop', 'Resume', 'PercentWorkComplete', 'Units', ...WORK_AND_COST,
+  ])],
+  ['Project/Resources/Resource', new Set(WORK_AND_COST)],
+  ['Project/Tasks/Task/Baseline', new Set(WORK_AND_COST)],
+  ['Project/Resources/Resource/Baseline', new Set(WORK_AND_COST)],
+  ['Project/Assignments/Assignment/Baseline', new Set(WORK_AND_COST)],
+])
+
+// Summary: The helper shall drop, at every depth, the children of REBUILT_BY_EXPORT and the Baseline 0 EX-51 writes again.
+function withoutRebuilt(node: XmlNode, path: string): XmlNode {
+  const rebuilt = REBUILT_BY_EXPORT.get(path)
+  const kept = node.children.filter((child) => {
+    if (rebuilt?.has(child.name) === true) return false
+    return !(child.name === 'Baseline' && path === 'Project/Tasks/Task' && textAt(child, 'Number') === '0')
+  })
+  return { ...node, children: kept.map((child) => withoutRebuilt(child, `${path}/${child.name}`)) }
+}
+
+// Spec: T-228, NR-7, FR-021, IMPS-878
+// Why: FR-021 promises the original values of IMPS-878 only; the rebuilt elements are checked against their rows elsewhere.
+export function normalizedRoundTrip(text: string): Normalized {
+  const root = withoutRebuilt(withoutMadeAtWrite(parseXml(text)), 'Project')
+  return normalizedNode(root, root.name, false)
+}
+
 // Why: NR-6 forgets the order EX-10 decides, so outputs that must be written alike are compared ordered.
 export function orderedMspdi(text: string): Normalized {
   const root = withoutMadeAtWrite(parseXml(text))

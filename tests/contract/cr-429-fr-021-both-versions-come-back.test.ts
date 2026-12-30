@@ -11,6 +11,7 @@ import {
   holdsPj15OnlyElement,
   mspdiText,
   normalizedMspdi,
+  normalizedRoundTrip,
   parseXml,
   pathsIn,
   pj15OnlyPaths,
@@ -22,7 +23,11 @@ import {
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 // Spec: IMPS-878
-const FR_021_READS_BY_T_265 = '`GRS` は、インポートするときの読み方を表 T-265 に従わせること。'
+const FR_021_READS_BY_T_265 = '`GRS` は、表 T-265 と表 T-762 に従って MSPDI を読むこと。'
+
+// Spec: IMPS-878, NR-7
+const IMPS_878_REBUILT_ITEMS = '`GRS` は、表 T-762 で除く項目と表 T-033・表 T-764 で作り直すか省く項目を除き、持ち回った項目を元の値で書き戻すこと。'
+const NR_7_REBUILT_OUT = '表 T-762・表 T-764 と `FR-057` が補完、再計算、置き換え、出力の省略を定める項目も、入力と出力の原値の一致判定から外す。'
 
 const EX_1_BOTH_VERSIONS =
   'エクスポートするものが pj15 だけが持つ要素を含まないとき、`GRS` は、エクスポートするものを pj12 に妥当にすること。エクスポートするものが pj15 だけが持つ要素を含むとき、`GRS` は、エクスポートするものを pj15 に妥当にすること。'
@@ -44,6 +49,8 @@ function roundTrip(text: string): string {
 describe('the rows these cases answer to', () => {
   it('FR-021, EX-1, NR-6: the clauses are still where the cases found them', () => {
     expect(REQUIREMENTS).toContain(FR_021_READS_BY_T_265)
+    expect(REQUIREMENTS).toContain(IMPS_878_REBUILT_ITEMS)
+    expect(rowText('T-228', 'NR-7')).toContain(NR_7_REBUILT_OUT)
     expect(rowText('T-033', 'EX-1')).toContain(EX_1_BOTH_VERSIONS)
     expect(rowText('T-228', 'NR-6')).toContain(NR_6_NAMES)
     expect(rowText('T-228', 'NR-6')).toContain(NR_6_SAME_NAME)
@@ -72,7 +79,7 @@ describe('FR-021 -- a pj12 file, read and written without an edit', () => {
 
   it('FR-021, NR-6: comes back equal to the file once T-228 has normalized both', () => {
     const text = mspdiText(pj12Fixture())
-    expect(normalizedMspdi(roundTrip(text))).toEqual(normalizedMspdi(text))
+    expect(normalizedRoundTrip(roundTrip(text))).toEqual(normalizedRoundTrip(text))
   })
 
   it('DV-2: SaveVersion comes back as it arrived', () => {
@@ -87,7 +94,7 @@ describe('FR-021 -- a pj12 file, read and written without an edit', () => {
 
   it('FR-021, NR-6 (DFC-563): the OutlineCode file comes back equal as well', () => {
     const text = mspdiText(pj12Fixture({ outlineCodes: true }))
-    expect(normalizedMspdi(roundTrip(text))).toEqual(normalizedMspdi(text))
+    expect(normalizedRoundTrip(roundTrip(text))).toEqual(normalizedRoundTrip(text))
   })
 })
 
@@ -109,7 +116,7 @@ describe('FR-021 -- a pj15 file holding every element pj15 adds, read and writte
 
   it('FR-021, NR-6: comes back equal to the file once T-228 has normalized both', () => {
     const text = mspdiText(pj15Fixture())
-    expect(normalizedMspdi(roundTrip(text))).toEqual(normalizedMspdi(text))
+    expect(normalizedRoundTrip(roundTrip(text))).toEqual(normalizedRoundTrip(text))
   })
 
   it('DV-2: SaveVersion 14 comes back as it arrived', () => {

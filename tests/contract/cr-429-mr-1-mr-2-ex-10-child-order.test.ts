@@ -13,7 +13,7 @@ import {
   mspdiText,
   node,
   nodeAt,
-  normalizedMspdi,
+  normalizedRoundTrip,
   orderedMspdi,
   parseXml,
   reversedByName,
@@ -156,10 +156,12 @@ describe('MR-1 and EX-10 -- a file whose children are out of the declared order'
 
 // Spec: MR-2
 describe('MR-2 -- children of one name keep the order they arrived in', () => {
-  it('MR-2: definitions, weekdays, working times, outline values, links and timephased rows come back in their order', () => {
+  // Spec: MR-2, NR-7, EX-52
+  // Why: EX-52 writes no TimephasedData back, so NR-7 leaves the timephased rows out of the comparison.
+  it('MR-2: definitions, weekdays, working times, outline values and links come back in their order', () => {
     const text = mspdiText(withSameNameReversed(pj12Fixture({ outlineCodes: true })))
     expect(text).toContain('<DayType>7</DayType>')
-    expect(normalizedMspdi(roundTrip(text))).toEqual(normalizedMspdi(text))
+    expect(normalizedRoundTrip(roundTrip(text))).toEqual(normalizedRoundTrip(text))
   })
 
   it('MR-2: the order is the arrived one and not a sorted one -- the links of task 4 read 3 then 2', () => {
@@ -199,11 +201,14 @@ describe('EX-10 -- an element neither schema declares stays after the element it
     expect(schemaFaults(back, 'pj12', [PROBE])).toEqual([])
   })
 
-  it('EX-10: inside a timephased row a task carries', () => {
-    const text = mspdiText(withProbe(pj12Fixture(), 'Project/Tasks/Task/TimephasedData', 'UID'))
+  // Spec: EX-10, EX-52
+  // Why: EX-52 writes no TimephasedData back, so the carried element of a task is its custom field value.
+  it('EX-10: inside a custom field value a task carries', () => {
+    const text = mspdiText(withProbe(pj12Fixture(), 'Project/Tasks/Task/ExtendedAttribute', 'FieldID'))
     const back = parseXml(roundTrip(text))
     const task = nodeAt(back, 'Tasks')?.children.find((each) => nodeAt(each, 'UID')?.text === '2') ?? null
-    expect(nextAfter(task === null ? null : nodeAt(task, 'TimephasedData'), 'UID')).toBe(PROBE)
+    expect(nextAfter(task === null ? null : nodeAt(task, 'ExtendedAttribute'), 'FieldID')).toBe(PROBE)
+    expect(task === null ? null : nodeAt(task, 'TimephasedData'), 'EX-52').toBeNull()
   })
 
   it('EX-10: inside an outline code', () => {
@@ -221,9 +226,11 @@ describe('EX-10 -- under a row GRS holds, an undeclared child rides with the car
     expect(rowText('T-033', 'EX-10')).toContain(EX_10_TASK_GROUP_CHILD_ENDS)
   })
 
+  // Spec: EX-10, EX-12
+  // Why: EX-12 writes Duration, so the first carried leaf after Name is DurationFormat.
   it('EX-10: under a Task, after its Name -- no carried leaf came before it, so just before the first after it', () => {
     const task = writtenTask2(withProbe(pj12Fixture(), 'Project/Tasks/Task', 'Name'))
-    expect(nextAfter(task, PROBE)).toBe('Duration')
+    expect(nextAfter(task, PROBE)).toBe('DurationFormat')
   })
 
   it('EX-10: under the Project, after its Title -- just after SaveVersion, the last carried leaf before it', () => {
@@ -254,7 +261,8 @@ describe('EX-10 -- under a row GRS holds, an undeclared child rides with the car
     const one = withProbe(pj12Fixture(), 'Project/Tasks/Task', 'Name')
     const two = changedAt(one, 'Project/Tasks/Task', (children) => insertedAfter(children, PROBE, leaf(SECOND_PROBE, 'kept')))
     const task = writtenTask2(two)
-    expect([nextAfter(task, PROBE), nextAfter(task, SECOND_PROBE)]).toEqual([SECOND_PROBE, 'Duration'])
+    // Why: EX-12 writes Duration, so the first carried leaf after Name is DurationFormat.
+    expect([nextAfter(task, PROBE), nextAfter(task, SECOND_PROBE)]).toEqual([SECOND_PROBE, 'DurationFormat'])
   })
 
   it('EX-10: an element with children, after a Name -- no carried element came before it, so before the first after', () => {

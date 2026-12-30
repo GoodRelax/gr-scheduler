@@ -368,7 +368,7 @@ function applyImportedDocument(
   const report = outcome.ok ? outcome.report : null
   if (report !== null) tellImportReport(reading, report)
   const missingTaskNames = missingTaskNamesOf(request.current, report)
-  const skippedPredecessorLinks = request.choice === 'merge' ? newer.skippedPredecessorLinks ?? [] : []
+  const skippedPredecessorLinks = newer.skippedPredecessorLinks ?? []
   const lines = { droppedTaskNames, skippedPredecessorLinks, missingTaskNames, exceptionDaysWithUnreadTimes: [], reportedCounts: reading.counted() }
   applyOpenedDocument(reading, lines, request.choice, newer)
 }

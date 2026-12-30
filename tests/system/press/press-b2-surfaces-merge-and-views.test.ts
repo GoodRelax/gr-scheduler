@@ -6,7 +6,7 @@ import { readRepoFile } from '../../spec-files'
 import { dismissImportReport } from '../import-report'
 import { minorAfter } from '../../fixtures/grs-json-version'
 import { bare, specTable } from '../../contract/spec-table'
-import { APP_URL, HOST_STUB, VIEWPORT, answerConfirmation, enableAgentApi, icon, nextPaint, openByDrop, press, readDocument, readSample, savedFiles, settle } from '../../use-case/uc-harness'
+import { APP_URL, HOST_STUB, VIEWPORT, answerConfirmation, enableAgentApi, icon, nextPaint, openByDrop, passImportLimitations, press, proceedThroughQuestions, readDocument, readSample, savedFiles, settle } from '../../use-case/uc-harness'
 
 type Words = { readonly ja: string; readonly en: string }
 const WORDS = JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {
@@ -91,6 +91,8 @@ async function handNextOpen(page: Page, name: string, text: string): Promise<voi
 async function openWithIc1(page: Page, name: string, text: string, choice: 'IC-71' | 'IC-72' | 'IC-73'): Promise<void> {
   await handNextOpen(page, name, text)
   await press(page, 'IC-1')
+  // Why: an MSPDI open shows U-72 before U-56 (OP-24).
+  await passImportLimitations(page)
   await page.waitForSelector(OPEN_AS)
   await page.click(icon(choice, OPEN_AS))
   await page.waitForFunction(
@@ -99,7 +101,8 @@ async function openWithIc1(page: Page, name: string, text: string, choice: 'IC-7
   )
   await nextPaint(page)
   await settle(page)
-  if (await page.locator(`${CONFIRMATION} [data-confirmation-answer="proceed"]`).count()) await answerConfirmation(page, 'proceed')
+  // Why: QN-22 may come before QN-5 (OP-4).
+  await proceedThroughQuestions(page)
 }
 
 // Spec: IC-1, FR-360
@@ -197,6 +200,7 @@ test.describe('B2 the save and open surfaces and the help sentence', () => {
   test('DFC-1324: the Open As Dialog stacks heading, file (size), document name, IC-71..73 with their hints and a cancel row in one column', async () => {
     await handNextOpen(page, 'small.xml', SMALL_XML)
     await press(page, 'IC-1')
+    await passImportLimitations(page)
     await page.waitForSelector(OPEN_AS)
     const heading = await headingRow(page, OPEN_AS)
     expect(heading.title, 'OP-16 (1): the heading word').toBe(headingOf('Open As Dialog'))
@@ -271,6 +275,7 @@ test.describe('B2 the save and open surfaces and the help sentence', () => {
       [OPEN_AS, async (): Promise<void> => {
         await handNextOpen(page, 'small.xml', SMALL_XML)
         await press(page, 'IC-1')
+        await passImportLimitations(page)
       }],
     ] as const) {
       await open()

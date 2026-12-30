@@ -41,22 +41,23 @@ const ERD = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '_assets',
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 // Spec: DV-8, DV-11, AT-158, AT-159
+// Why: CR-949 made DV-8 the sum of EX-32 and EX-33 and DV-11 the working time of EX-32, which counts no non-working end day.
 const CLAUSES = [
-  '`start` から `finish` までの、プロジェクトカレンダーの稼働時間の合計（分、`01-04-requirements.md` の `FR-054`）を `PTnHnMnS` で書く。マイルストーン（`Task.milestone` が真）は `PT0H0M0S`。',
-  '公式の例は、水曜の `08:00:00` に始まり木曜の `17:00:00` に終わるタスクを `PT16H0M0S` と書く',
-  '`FR-011` が日時から数えた実績の長さ（分）。',
+  'GRS は `EX-12` に従って `ActualDuration` と `RemainingDuration` の和を書く（`FR-054`）。未着手のマイルストーンでは和が 0 分になる。',
+  'GRS は表 T-764 の `EX-32` に従い、`actualStart` から実績の終わりまでの稼働時間を、非稼働日の端の日を数えずに書く',
   '稼働の時間帯。workingTimes の無い稼働日では、GRS は 08:00-12:00 と 13:00-17:00 を使う',
 ]
 
+// Spec: MR-7
 const STOP_FROM_DURATION =
-  '交換相手からインポートするとき、もし完了していない `Task` が `Stop` を持たない場合、`GRS` は、`actualStart` から `ActualDuration` の分だけ稼働時間を進めた瞬間を `stop` に置くこと'
+  '着手済みで未完了のタスクが `Stop` を欠くとき、`GRS` は、実績開始日から実績最終日までの稼働時間を 0 分でない `ActualDuration`、有効な完了率から求める `round(予定の期間（分） × 完了率 ÷ 100)`（`IMPS-460`・`IMPS-461`・`IMPS-473`）、0 分の順で最初に得た値とすること。'
 
 describe('the clauses these cases are built from still read as quoted', () => {
   it.each(CLAUSES)('%s', (clause) => {
     expect(ERD).toContain(clause)
   })
 
-  it('FR-011 still puts the stop at the ActualDuration', () => {
+  it('MR-7 still puts the stop at the ActualDuration', () => {
     expect(REQUIREMENTS).toContain(STOP_FROM_DURATION)
   })
 })
@@ -249,17 +250,17 @@ describe('DV-8: a task a person made writes Duration as the working time between
   })
 })
 
-// Spec: DV-11, FR-011
-describe('DV-11: a task a person made writes ActualDuration as the actual length FR-011 counts', () => {
+// Spec: DV-11, EX-32, LM-22
+describe('DV-11: a task a person made writes ActualDuration as the working time EX-32 counts', () => {
   const standard = { working: MONDAY_TO_FRIDAY_WITH_SPANS }
   const actualOf = (part: Record<string, unknown>): string[] => {
     const document = documentWith(standard, [taskRow(1, { start: jan(JAN_FRIDAY, '08:00'), finish: jan(JAN_MONDAY, '17:00'), ...part })])
     return elementTexts(taskElementOf(mspdiFromDocument(document, SAVED_AT).text, 1), 'ActualDuration')
   }
 
-  // Spec: IMPS-416
-  it('writes 960 minutes for a Friday 08:00 to Saturday 17:00 actual', () => {
-    expect(actualOf({ actualStart: jan(JAN_FRIDAY, '08:00'), actualStop: jan(JAN_SATURDAY, '17:00') })).toEqual(['PT16H0M0S'])
+  // Spec: EX-32, LM-22
+  it('writes 480 minutes for a Friday 08:00 to Saturday 17:00 actual -- the non-working Saturday is not counted', () => {
+    expect(actualOf({ actualStart: jan(JAN_FRIDAY, '08:00'), actualStop: jan(JAN_SATURDAY, '17:00') })).toEqual(['PT8H0M0S'])
   })
 
   it('writes the length of a finished actual from its actualFinish', () => {
@@ -283,12 +284,13 @@ describe('FR-011: a file with an ActualStart and an ActualDuration but no Stop g
     expect(stopOf(duration)).toBe(stop)
   })
 
-  // Spec: IMPS-422, IMPS-423
-  it('writes no Stop back while a person has not edited the actual', () => {
+  // Spec: IMPS-422, EX-28, EX-32
+  // Why: CR-949 made IMPS-422 follow EX-28, so the unedited in-progress task writes the stop GRS placed.
+  it('writes the Stop it placed back while a person has not edited the actual', () => {
     const extra = `<ActualStart>${april(8, '08:00')}</ActualStart><ActualDuration>PT16H0M0S</ActualDuration>`
     const document = readDocument(mspdiOf(taskXml(1, april(8, '08:00'), april(10, '17:00'), extra), '', STANDARD_WEEK))
     const written = taskElementOf(mspdiFromDocument(document, SAVED_AT).text, 1)
-    expect(elementTexts(written, 'Stop')).toEqual([])
+    expect(elementTexts(written, 'Stop')).toEqual([april(9, '17:00')])
     expect(elementTexts(written, 'ActualDuration')).toEqual(['PT16H0M0S'])
   })
 })

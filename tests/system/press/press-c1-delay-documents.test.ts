@@ -814,7 +814,8 @@ test('DFC-2425: lines both ways between two tasks are a loop (VC-1, no VC-3); a 
   expect(bToA, 'the reverse line stays').toBe(1)
 })
 
-// Why: A plan with one row of each fix method: FA-11 automatic, FA-20 one choice, FA-23 two choices, FA-22 suggested dates.
+// Why: A plan with one row of each fix method: FA-11 automatic, FA-20 one choice, FA-15 two choices, FA-22 suggested dates.
+// CR-949 retired FA-23 with VO-2, so the two-choice row is a plan that starts before its FS predecessor ends (VC-15).
 const FIX_PLAN: Plan = {
   statusDate: '2027-05-21',
   leftEdgeDay: '2027-04-30',
@@ -823,11 +824,11 @@ const FIX_PLAN: Plan = {
     { uid: 1, name: 'Parent', row: 'Phase', start: '2027-05-03', finish: '2027-05-14' },
     { uid: 2, name: 'Child', row: 'Work', start: '2027-05-04', finish: '2027-05-07', parent: 1 },
     { uid: 3, name: 'Reported late', row: 'Report', start: '2027-05-03', finish: '2027-05-07', actualStart: '2027-05-03', actualFinish: '2027-05-25' },
-    { uid: 4, name: 'Left open', row: 'Open', start: '2027-05-03', finish: '2027-05-07', actualStart: '2027-05-03' },
+    { uid: 4, name: 'Ahead of its predecessor', row: 'Open', start: '2027-05-05', finish: '2027-05-07', links: [[2]] },
   ],
 }
 
-// Spec: RW-18, IC-166, FM-1, FM-8, IMPS-666
+// Spec: RW-18, IC-166, FM-1, FM-8, IMPS-666, FA-15, FA-23
 test('DFC-2603: Check All Recommended checks the automatic and one-choice rows only; a one-choice row shows its choice, not a list', async () => {
   await opened('press-c1-fixes.json', FIX_PLAN)
   await diagnose()
@@ -859,7 +860,7 @@ test('DFC-2603: Check All Recommended checks the automatic and one-choice rows o
   expect(suggested.every((one) => !one.checked), 'suggested-date rows are untouched').toBe(true)
 })
 
-// Spec: FM-1, RW-12
+// Spec: FM-1, RW-12, FA-15
 test('DFC-2612: pressing the box of a row of two choices before choosing leaves it unchecked and moves to its choice list', async () => {
   if ((await page.locator(REPORT).count()) === 0) {
     await opened('press-c1-fixes.json', FIX_PLAN)
@@ -869,7 +870,7 @@ test('DFC-2612: pressing the box of a row of two choices before choosing leaves 
   const placeholder = wordOf('delayFixes', 'choosePlaceholder').ja
   const rows = await fixRows()
   const two = rows.find((one) => one.choices && !one.checked)
-  expect(two, 'premise: a row of two choices (FA-23)').toBeDefined()
+  expect(two, 'premise: a row of two choices (FA-15)').toBeDefined()
   const countBefore = await fixCount()
   await pressSelector(await fixBoxSelector(two?.finding ?? '\u0000', two?.task ?? ''))
   const after = (await fixRows()).find((one) => one.finding === two?.finding && one.task === two?.task)
