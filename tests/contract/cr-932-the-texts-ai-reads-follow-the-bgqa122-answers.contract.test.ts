@@ -1,4 +1,4 @@
-// File: cr-932-the-texts-ai-reads-follow-the-bgqa122-answers.contract.test: CR-932 (BGQA122 Q8, Q11) and CR-930 4.1: the values and the texts the AI reads from importDocument and beginTaskActual.
+// File: cr-932-the-texts-ai-reads-follow-the-bgqa122-answers.contract.test: CR-932 (BGQA122 Q8, Q11) and CR-930 4.1: the values and the texts the AI reads from importDocument and setTaskProgressStatus.
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -178,14 +178,15 @@ async function begun(start: string, finish: string): Promise<{ readonly answer: 
   const api = installAgentApi({ ...built.loop.agentApiSeams(), writerName: 'cr-932-agent', schemaVersion: SCHEMA_VERSION } as never)
   const answer = api.applyCommands({
     expectedStamp: api.readStamp(),
-    commands: [{ type: 'beginTaskActual', taskUid: 1, grabbedPoint: 'barDummyStart', releasedPlace: { start, finish }, snapMinutes: 30 }],
+    commands: [{ type: 'setTaskProgressStatus', taskUid: 1, progressStatus: 'inProgress', actualStart: start, actualStop: finish }],
   } as never) as unknown as Applied
   await settle()
   return { answer, task: built.loop.document().scheduleData.tasks?.find((one) => one.uid === 1) }
 }
 
-describe('Scenario: an offset on releasedPlace is converted to the time zone of the document (CR-930 4.1, IMPS-764, IV-14)', () => {
-  it('releasedPlace start "2027-01-04T09:00:00+05:30" and finish "2027-01-05T09:00:00.500Z" give actualStart "2027-01-04T12:30:00"', async () => {
+// Why: CR-949 took beginTaskActual and its releasedPlace off the AI's commands (SCN-330); setTaskProgressStatus carries the dates now.
+describe('Scenario: an offset on a setTaskProgressStatus date is converted to the time zone of the document (CR-930 4.1, IMPS-764, IV-14)', () => {
+  it('actualStart "2027-01-04T09:00:00+05:30" and actualStop "2027-01-05T09:00:00.500Z" give actualStart "2027-01-04T12:30:00"', async () => {
     const { answer, task } = await begun('2027-01-04T09:00:00+05:30', '2027-01-05T09:00:00.500Z')
     expect(answer.refusal?.reason, 'the answer is not refused with unusableDate').not.toBe('unusableDate')
     expect(answer.isAccepted).toBe(true)
@@ -196,7 +197,7 @@ describe('Scenario: an offset on releasedPlace is converted to the time zone of 
     ['an offset', '2027-01-04T09:00:00+05:30'],
     ['Z', '2027-01-04T01:30:00Z'],
     ['fractional seconds', '2027-01-04T10:30:00.500'],
-  ])('releasedPlace.start with %s (%s) lands where convertedDateTimeOf puts it', async (_what, start) => {
+  ])('actualStart with %s (%s) lands where convertedDateTimeOf puts it', async (_what, start) => {
     const { answer, task } = await begun(start, start)
     expect(answer.isAccepted).toBe(true)
     expect(task?.actualStart).toBe(convertedDateTimeOf(start, JAPAN_MINUTES, JAPAN_MINUTES).text)

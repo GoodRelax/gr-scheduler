@@ -15,11 +15,13 @@ const TASK_UID = 2
 const LINKED_UID = 47
 const GONE_UID = 2147483647
 const SAMPLE = JSON.stringify(sampleSchedule)
+// Spec: IMPS-2175
+// Why: the CR-949 manuscript words (actualStop, isSuspended); each sentence is printed once in a help text.
 const EXPECTED_PERCENT_COMPLETE_SENTENCES = [
-  'A task is finished only when both `actualStart` and `actualFinish` have values.',
-  '`stop` is the last day of actual work so far.',
-  '`stop` does not mean that the task is finished or suspended.',
-  'When the planned working time is zero, as for a milestone, the value is 100 if the task has an actual finish, and 0 if not.',
+  'A task reaches completion only when `actualStart` and `actualFinish` have values.',
+  '`actualStop` marks the last instant of actual work on an unfinished task.',
+  'Only a suspended task has `isSuspended` set to true.',
+  'When planned duration is zero, a finished task has a value of 100 and an unfinished task has a value of 0.',
 ]
 const EXPECTED_READ_TASKS_SENTENCE = 'In the answer of `readTasks`, `progressStatus` is `finished` for a finished task.'
 
@@ -117,7 +119,8 @@ describe('validateDocument on a file (FR-389)', () => {
   })
 
   it('compares an actual date with the clock, not with the status date', async () => {
-    const cli = cliOver({ [PLAN]: withTask(TASK_UID, ({ actualFinish: _finish, ...task }) => ({ ...task, actualStart: '2028-09-25T08:00:00' })) })
+    // Why: a started Task holds actualStop beside actualStart (T-019 PA-2), so the future start comes with its last actual day.
+    const cli = cliOver({ [PLAN]: withTask(TASK_UID, ({ actualFinish: _finish, ...task }) => ({ ...task, actualStart: '2028-09-25T08:00:00', actualStop: '2028-09-25T17:00:00' })) })
     expect(await cli.run('validateDocument', PLAN, '--checkKinds', 'actualDateAfterNow')).toBe(0)
     const [check] = cli.answer()['checks'] as readonly Loose[]
     expect(check?.['problemTaskUids']).toContain(TASK_UID)
