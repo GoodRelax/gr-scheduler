@@ -33289,8 +33289,8 @@
     "ja": "page"
    },
    "definition": {
-    "en": "The GRS page refused the call.",
-    "ja": "GRS のページが断った。"
+    "en": "The GRS page refused the call. In an answer of GRS CLI, GRS CLI could not open the schedule file, or the schedule or a command broke a rule.",
+    "ja": "GRS のページが断った。GRS CLI の答えでは、GRS CLI がスケジュールのファイルを開けなかったか、スケジュールか命令が決まりに合わなかった。"
    },
    "xGroup": "refusals",
    "xParent": "refusedBy",
@@ -33314,8 +33314,8 @@
     "ja": "relay"
    },
    "definition": {
-    "en": "The relay refused the call itself.",
-    "ja": "取次が自分で断った。"
+    "en": "The relay refused the call itself. In an answer of GRS CLI, an argument or a file name broke a rule, or GRS CLI could not write a file.",
+    "ja": "取次が自分で断った。GRS CLI の答えでは、引数かファイルの名が決まりに合わなかったか、GRS CLI がファイルを書けなかった。"
    },
    "xGroup": "refusals",
    "xParent": "refusedBy",
@@ -34306,8 +34306,8 @@
     "ja": "saveFolderUnavailable"
    },
    "definition": {
-    "en": "The save folder cannot be made, read or written.",
-    "ja": "保存先のフォルダを作れない、読めない、または書けない。"
+    "en": "The save folder cannot be made, read or written. In GRS CLI, the save folder is the folder of the file that GRS CLI writes.",
+    "ja": "保存先のフォルダを作れない、読めない、または書けない。GRS CLI では、GRS CLI が書くファイルのフォルダ。"
    },
    "xGroup": "refusals",
    "xParent": "agentApiReason",
