@@ -22,8 +22,9 @@ const SETTINGS = readJson('_source', 'settings.json')
 const T_108_HOLDS_THE_VALUES = '⭐ **命令が運ぶ値（名・型・意味）は本表が持つ**'
 const T_108_COLUMN_RULES = '文書の列を書く値は、その列（表 T-058 の `AT-` の行、見せ方の群は 表 T-202 ・表 T-203 の `S-` の行）を指し、型と上下限はその行に従う。'
 const T_108_OPTIONAL_WORD = '省いてよい'
-const PI_20_SHAPE = '命令 1 つが 表 T-108 の形（種類・要る値・持てない値・値の型）に合うかを答える。'
-const PI_20_USE = '`applyCommands` が外れたバッチを表 T-035 の `AG-9a` の `malformedRequest` で断るのに使う（`FR-028`）'
+// Spec: PI-20, AG-9a
+const PI_20_SHAPE = 'GRS は命令の種類、引数の過不足、値の型を表 T-108 の公開範囲に照らして調べる。'
+const PI_20_USE = '`applyCommands` は画面専用の命令や引数を含むバッチを `malformedRequest` で断る（`FR-028`、`AG-9a`）。'
 const AV_4_MALFORMED = "`'malformedRequest'` —— 呼び方・命令の形がスキーマに合わない（`FR-028`）"
 const AG_3_ATOMIC = 'もし一括の書き込みの途中で 1 つでも拒否された場合、`GRS` は、全部を元に戻すこと —— 半端に適用された文書を残さない'
 const UNIMPLEMENTED_WORD = '⚠️ まだ実装していない —— 受けても断る'
@@ -338,7 +339,7 @@ describe('DFC-2642 -- the specification these cases are driven by', () => {
     expect(REQUIREMENTS_TEXT).toContain(AG_3_ATOMIC)
   })
 
-  it('the manuscript holds 57 commands, none of them in the not-implemented union, and no value is named notCarriedByT108', () => {
+  it('T-108: all 57 commands are implemented and none carries a value named notCarriedByT108', () => {
     expect(ROWS).toHaveLength(57)
     expect(ROWS.filter(isUnimplemented).map((row) => row.id)).toEqual([])
     expect(allValueNames().has(NOT_CARRIED)).toBe(false)
@@ -352,13 +353,18 @@ describe('DFC-2642 -- the specification these cases are driven by', () => {
   })
 })
 
-describe('CM-120, the one screen-only row, is never taken from the AI (CR-919)', () => {
-  it('the manuscript marks exactly CM-120 editVerticalZoom as agent: false', () => {
-    expect(SCREEN_ONLY.map((row) => [row.id, row.name])).toEqual([['CM-120', 'editVerticalZoom']])
+// Spec: CM-14, CM-15, CM-120, PI-20
+describe('the screen-only rows are never taken from the AI (CR-919)', () => {
+  it('CM-15: the screen-only commands are CM-14, CM-15 and CM-120', () => {
+    expect(SCREEN_ONLY.map((row) => [row.id, row.name])).toEqual([
+      ['CM-14', 'beginTaskActual'],
+      ['CM-15', 'switchTaskToNextProgressStatus'],
+      ['CM-120', 'editVerticalZoom'],
+    ])
   })
 
   it.each(SCREEN_ONLY.map((row) => [row.id, row.name, row] as const))(
-    '%s %s (PI-20): the command its row prints is a fault at /type',
+    '%s: PI-20 reports a fault at /type for the screen-only command %s',
     (_id, _name, row) => {
       const faults = commandShapeFaults(minimalCommand(row))
       expect(faults.map((fault) => fault.at)).toContain('/type')
@@ -366,7 +372,7 @@ describe('CM-120, the one screen-only row, is never taken from the AI (CR-919)',
   )
 
   it.each(SCREEN_ONLY.map((row) => [row.id, row.name, row] as const))(
-    '%s %s (AV-4, AG-3): applyCommands refuses the command its row prints as malformedRequest and nothing changes',
+    '%s: applyCommands refuses the screen-only command %s as malformedRequest and preserves the document',
     (_id, _name, row) => {
       const { api, bench } = stage()
       const documentBefore = JSON.stringify(bench.loop.document())
@@ -404,7 +410,7 @@ describe('PI-20 commandShapeFaults, T-108 row by row', () => {
     expect(commandShapeFaults({ ...minimalCommand(row), [name]: valueOf(value) })).toEqual([])
   })
 
-  it('CM-13 (T-108, T-019): each progress status the row names is a placement the command takes', () => {
+  it('CM-13: the command accepts each progress status named in T-019', () => {
     const row = ROWS.find((one) => one.id === 'CM-13')
     const status = row?.values?.find((value) => value.name === 'progressStatus')
     if (row === undefined || status?.values === undefined) throw new Error('CM-13 or its progressStatus is gone')
