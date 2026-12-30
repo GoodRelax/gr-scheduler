@@ -98,6 +98,12 @@ describe('IMPS-2221 a character is a code point, and a cut falls on a grapheme b
     expect(firstCharactersWithin(text(511) + 'e\u0301', 512)).toBe(text(511))
     expect(codePointCountOf(firstCharactersWithin(text(510) + family, 512))).toBeLessThanOrEqual(512)
   })
+
+  it('SCN-382 cuts one grapheme longer than the limit at the code point limit, never to an empty text', () => {
+    const longGrapheme = 'a' + '\u0301'.repeat(600)
+    expect(firstCharactersWithin(longGrapheme, 512)).toBe('a' + '\u0301'.repeat(511))
+    expect(firstCharactersWithin(text(3) + longGrapheme, 512)).toBe(text(3))
+  })
 })
 
 interface CommandText {
@@ -404,6 +410,13 @@ describe('SCN-391 the converter cuts a text of a 1.x document to the 2.0.0 limit
     expect(result.notes).toContain(
       `/scheduleData/tasks/0/name had 513 characters, more than GRS JSON 2.0.0 allows, and was cut to the first 512; the full text was: ${long}`,
     )
+    expect(betaOpenRefusals(result.doc)).toEqual([])
+  })
+
+  it('cuts a name of one grapheme of 601 code points at the code point limit, never to an empty name', () => {
+    const longGrapheme = 'a' + '\u0301'.repeat(600)
+    const result = convertedFrom(oneDocument([{ name: longGrapheme }]))
+    expect(result.doc.scheduleData.tasks[0]?.['name']).toBe('a' + '\u0301'.repeat(511))
     expect(betaOpenRefusals(result.doc)).toEqual([])
   })
 

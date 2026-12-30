@@ -141,7 +141,8 @@ export function codePointCountOf(text: string): number {
 const GRAPHEME_SEGMENTER = new Intl.Segmenter([], { granularity: 'grapheme' })
 
 // Spec: IMPS-2221
-// Why: the cut falls on the last grapheme boundary within the limit, so an emoji sequence, a flag or a combined letter is never split.
+// Why: the cut falls on the last grapheme boundary within the limit, so an emoji sequence, a flag or a combined letter is never split;
+// a first grapheme longer than the limit is cut at the code point limit, so the text never becomes empty.
 /** @purity pure */
 export function firstCharactersWithin(text: string, limit: number): string {
   if (codePointCountOf(text) <= limit) return text
@@ -153,5 +154,5 @@ export function firstCharactersWithin(text: string, limit: number): string {
     keptCount += segmentCount
     keptEnd = index + segment.length
   }
-  return text.slice(0, keptEnd)
+  return keptEnd === 0 ? [...text].slice(0, limit).join('') : text.slice(0, keptEnd)
 }

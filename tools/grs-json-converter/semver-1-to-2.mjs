@@ -113,7 +113,8 @@ function changedAt(value, path, change) {
 const GRAPHEMES = new Intl.Segmenter([], { granularity: 'grapheme' })
 
 /**
- * JCR-35: the first characters of a text, ending on the last grapheme boundary within the limit (GRS IMPS-2221).
+ * JCR-35: the first characters of a text, ending on the last grapheme boundary within the limit, or at the code point
+ * limit when the first grapheme is longer than the limit (GRS IMPS-2221).
  * @param {string} text @param {number} limit
  */
 function firstCharactersWithin(text, limit) {
@@ -125,7 +126,7 @@ function firstCharactersWithin(text, limit) {
     keptCount += segmentCount
     keptEnd = index + segment.length
   }
-  return text.slice(0, keptEnd)
+  return keptEnd === 0 ? [...text].slice(0, limit).join('') : text.slice(0, keptEnd)
 }
 
 /**
