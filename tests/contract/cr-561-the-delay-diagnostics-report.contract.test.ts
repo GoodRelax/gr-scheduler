@@ -516,7 +516,14 @@ describe('CR-561 -- the clauses these cases are driven by', () => {
       'DX-11',
       'DX-12',
     ])
-    expect(cellOf('T-313', 'BD-1', '何をするか')).toContain('`GRS` は、着手済みで未完了の `Task` の終了見込みを 基準日 ＋ 残り（基準日の瞬間（`Project.statusDate`）から残りの分だけプロジェクトカレンダーの稼働時間を進めた瞬間）とすること。')
+    // Spec: BD-1
+    expect(cellOf('T-313', 'BD-1', '何をするか')).toContain(
+      'タスクが着手済みで未完了の間、`GRS` は診断に使う残りの期間を `max(1d, 計画期間 − 実績の期間)` とすること（`FR-054` の `1d`、`FR-011` の実績の期間、単位は稼働時間の分）。' +
+      'タスクが着手済みで未完了の間、`GRS` は計算の起点から残りの期間だけプロジェクトカレンダーの稼働時間を進めた瞬間と `finish` の遅い方を終了見込みとすること。' +
+      '`GRS` は、計算の起点を基準日の瞬間（`Project.statusDate`）とすること。' +
+      'タスクが中断中で `plannedResume` が基準日より後の間、`GRS` は計算の起点を `plannedResume` に替えること。',
+    )
+    expect(cellOf('T-313', 'BD-1', '何をするか')).toContain('`GRS` は、終了見込みの計算に予実期間比を使わないこと。')
     expect(cellOf('T-314', 'DQ-3', '定義')).toContain('max(0, `DQ-1` − (最早開始 ＋ 計画期間))')
     expect(cellOf('T-316', 'DW-1', '紫（表 T-315 の `DG-1`）を付けるタスク')).toBe('原因の `Task` と、その依存の下流すべて')
     expect(cellOf('T-316', 'DW-2', '紫（表 T-315 の `DG-1`）を付けるタスク')).toContain('候補が 0 のときは原因だけ')
@@ -682,8 +689,15 @@ describe(`FR-131 -- ${FR_131_ONE_EACH}`, () => {
     expect(namesTask(diagnose(DOUBT), 'VO-1', M).length).toBeGreaterThan(0)
   })
 
-  it('VO-2 (T-312): A was due to finish, has started, and has neither actualFinish nor stop', () => {
-    expect(namesTask(diagnose(CHAIN_TASK_GROUPS(STATUS)), 'VO-2', A).length).toBeGreaterThan(0)
+  // Spec: VO-2, PA-2, IMPS-388
+  it('VO-2 (T-312): the missing actual end finding is retired for a started task with actualStop', () => {
+    expect(cellOf('T-312', 'VO-2', '名')).toBe(
+      '（欠番 —— CR-949 で消した —— 表 T-019 の組により、着手済みのタスクは必ず実績最終日か実績終了日を持ち、実績の日付の記載漏れは起きない —— 席番号を別の物に割り当て直さない）',
+    )
+    expect(cellOf('T-312', 'VO-2', '観点')).toBe('—')
+    const document = CHAIN_TASK_GROUPS(STATUS)
+    expect(document.scheduleData.tasks?.find((task) => task.uid === A)).toMatchObject({ actualStart: S(6), actualStop: F(6) })
+    expect(namesTask(diagnose(document), 'VO-2', A)).toHaveLength(0)
   })
 
   // Spec: IMPS-582

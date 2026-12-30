@@ -17,9 +17,9 @@ const FR_013_PAUSE_BAR =
 const FR_013_BANG_BAR = '`GRS` は、遅れの記号 `(!)` の縦棒の太さを、`S-24` に 表 T-206 の `S-328` を掛けた値とすること。'
 // Spec: T-021
 const PM_3_STATES = ['中断・再開予定あり', '中断・再開日未定']
-// Spec: T-019a
-const PS_3_CONDITION = '`resumeValid` が `false`'
-const PS_4_CONDITION = '`resume` に日付がある'
+// Spec: PS-3, PS-4, PA-4, PA-3
+const PS_3_CONDITION = '`isSuspended` が `true` で `plannedResume` がない（`PA-4`）'
+const PS_4_CONDITION = '`isSuspended` が `true` で `plannedResume` がある（`PA-3`）'
 
 const PAUSE_SYMBOL = '( − )'
 const OLD_PAUSE_SYMBOL = '( \\ )'

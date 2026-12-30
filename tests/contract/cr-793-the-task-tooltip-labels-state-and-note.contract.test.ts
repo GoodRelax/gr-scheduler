@@ -26,9 +26,10 @@ const LANGUAGES = ['ja', 'en'] as const
 
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
-const TL_8_FORM = '`GRS` は、完了率の語、`:`、半角空白 1 つ、`percentComplete`、半角空白 1 つ、`(`、状態の語、`)` の順に書くこと'
-const TL_8_SAME_AS_SQ_5 = '`GRS` は、状態の語を、検索ウィンドウの 表 T-331 の `SQ-5` と同じ判定で選んだ状態の語とすること'
-const TL_8_NO_NEW_WORD = '`GRS` は、状態の語を、`SQ-5` と同じ辞書の語から取ること'
+// Spec: TL-8, SQ-5, DT-3
+const TL_8_FORM = 'タスクが `actualStart` を持つ間、`GRS` は、予実期間比の語、`:`、半角空白 1 つ、予実期間比の整数、`%`、半角空白 1 つ、`(`、状態の語、`)` の順に書くこと。'
+const TL_8_SAME_AS_SQ_5 = '`GRS` は、表 T-331 の `SQ-5` と同じ判定順と辞書で状態の語を選ぶこと（`予実期間比: 120% (ボトルネック)` / `Actual to Planned Duration: 120% (Bottleneck)`）。'
+const TL_8_NO_NEW_WORD = '`GRS` は、`FR-038` の辞書の `delayReportColumns` の `DT-3` から予実期間比の語を取ること。'
 const TL_9_FORM = '`GRS` は、期限の語、`:`、半角空白 1 つ、`deadline` の日（`TL-10`）の順に書くこと'
 const TL_12_FORM = '遅れの語、`:`、半角空白 1 つ、日数、半角空白 1 つ、稼働日の語 の順に、1 行で書くこと'
 const TL_13_TWO_COLUMNS =
@@ -39,7 +40,8 @@ const TL_14_BODY = '`GRS` は、`notes`（`_assets/fig-erd-detail.md` の `AT-32
 const TL_14_CLAMP =
   '`GRS` は、備考を `_assets/tbl-settings.md` の 表 T-206 の `S-621` の幅で折り返すこと。画面に並ぶ行が `S-622` を超えるとき、`GRS` は、`S-622` 行で止め、最後の行の末尾を `…` で切ること'
 const TL_14_NO_LINE = '`notes` が `null`、空、または空白と改行だけのとき、`GRS` は、備考の行を出さないこと'
-const TL_1_NOTE_UNDER_PROGRESS = '`TL-8` の完了率・`TL-14` の備考・`TL-9` の期限を、この順に 1 行ずつ出すこと'
+// Spec: TL-1
+const TL_1_NOTE_UNDER_PROGRESS = '`GRS` は、上から名前（`TL-4`）、予定（`TL-5`）、実績（`TL-6`）、担当（`TL-7`）、予実期間比（`TL-8`）、備考（`TL-14`）、期限（`TL-9`）、遅れ（`TL-12`）の順に 1 行ずつ出すこと。'
 
 interface Worded {
   readonly specTableRowId?: string
@@ -133,7 +135,8 @@ interface Wish {
 }
 
 const BASE_TASK = { uid: THE_UID, name: 'a named task', start: day(2), finish: day(8) }
-const IN_PROGRESS = { actualStart: day(2) }
+// Spec: PA-2, IMPS-462
+const IN_PROGRESS = { finish: day(5), actualStart: day(2), actualStop: day(3) }
 
 const scheduleFor = (wish: Wish): ScheduleData => {
   const task = taskOf({ ...BASE_TASK, ...wish.task })
@@ -185,6 +188,8 @@ describe('CR-793 -- the manuscript these cases are driven by', () => {
     TL_8_FORM,
     TL_8_SAME_AS_SQ_5,
     TL_8_NO_NEW_WORD,
+    '`actualStart` が空の間、`GRS` は予実期間比の行を出さないこと。',
+    '`GRS` は、`FR-090` の `IMPS-921` と同じく、`FR-012` が定める `actualToPlannedDurationPercent` を再び丸めず、0% も 100% を超える値も示すこと。',
     TL_9_FORM,
     TL_12_FORM,
     TL_13_TWO_COLUMNS,
@@ -199,9 +204,9 @@ describe('CR-793 -- the manuscript these cases are driven by', () => {
   })
 
   it('TL-1 still puts the note right under the progress line, the deadline after it', () => {
-    expect(REQUIREMENTS).toContain('`TL-8` の完了率')
-    expect(REQUIREMENTS).toContain('`TL-14` の備考')
-    expect(REQUIREMENTS).toContain('⚠️ 備考の行を完了率の行の直下に置くのは利用者の指示である')
+    expect(REQUIREMENTS).toContain(TL_1_NOTE_UNDER_PROGRESS)
+    expect(REQUIREMENTS).toContain('`GRS` は、`TL-5` 〜 `TL-9` と `TL-12` のラベルと値を `TL-13` に従って列に揃えること。')
+    expect(REQUIREMENTS).toContain('`GRS` は、値を持たない行を省いて行間を詰めること。')
   })
 
   it('premise: the two languages print different words', () => {
@@ -254,13 +259,13 @@ describe('CR-793 TL-8 -- the progress line ends with the SQ-5 state word in pare
       const finished = { actualStart: day(2), actualFinish: day(6) }
       const task = taskOf({ ...BASE_TASK, ...finished })
       expect(progressLineOf({ task: finished }, language)).toBe(
-        `${PROGRESS_WORD(language)}: 100% (${STATE_WORD('PS-2', language)})`,
+        `${PROGRESS_WORD(language)}: 71% (${STATE_WORD('PS-2', language)})`,
       )
       expect(STATE_WORD('PS-2', language)).toBe(taskStateWordOf(task, null, undefined, language))
     })
 
     it(`TL-8 「${TL_8_SAME_AS_SQ_5}」: a late task (PM-4) tells the DG-4 word, with no diagnostics shown (${language})`, () => {
-      const late = { start: day(1), finish: day(3), actualStart: day(1) }
+      const late = { start: day(2), finish: day(3), actualStart: day(2), actualStop: day(2) }
       const wish: Wish = { task: late, statusDate: STATUS_DATE }
       expect(lateDaysOf(wish), 'premise: the task is late').toBeGreaterThan(0)
       const task = taskOf({ ...BASE_TASK, ...late })
@@ -288,17 +293,22 @@ describe('CR-793 TL-8 -- the progress line ends with the SQ-5 state word in pare
       )
     })
 
-    it(`TL-8: the progress line is still absent for a task not started or without a percent (${language})`, () => {
-      expect(progressLineOf({ task: { percentComplete: 30 } }, language)).toBeUndefined()
-      expect(progressLineOf({ task: { actualStart: day(2) } }, language)).toBeUndefined()
+    // Spec: TL-8, PA-1, PA-2, IMPS-462
+    it(`TL-8: an unstarted task omits the line and a started task shows zero duration (${language})`, () => {
+      expect(progressLineOf({ task: {} }, language)).toBeUndefined()
+      const actualStart = '2026-03-02T08:00:00'
+      expect(progressLineOf({ task: { actualStart, actualStop: actualStart } }, language)).toBe(
+        `${PROGRESS_WORD(language)}: 0% (${STATE_WORD('PS-5', language)})`,
+      )
     })
   }
 
-  it('TL-8 e.g. 完了率: 30% (ボトルネック) / % Complete: 30% (Bottleneck)', () => {
+  // Spec: TL-8, IMPS-462
+  it('TL-8: the bilingual bottleneck example shows 120%', () => {
     const diagnosed = new Map<number, 'DG-1' | 'DG-2' | 'DG-3'>([[THE_UID, 'DG-2']])
-    const task = { actualStart: day(2) }
-    expect(progressLineOf({ task, diagnosed }, 'ja')).toBe('完了率: 30% (ボトルネック)')
-    expect(progressLineOf({ task, diagnosed }, 'en')).toBe('% Complete: 30% (Bottleneck)')
+    const task = { finish: day(6), actualStart: day(2), actualStop: day(7) }
+    expect(progressLineOf({ task, diagnosed }, 'ja')).toBe('予実期間比: 120% (ボトルネック)')
+    expect(progressLineOf({ task, diagnosed }, 'en')).toBe('Actual to Planned Duration: 120% (Bottleneck)')
   })
 })
 
@@ -319,7 +329,7 @@ describe('CR-793 TL-9 -- the deadline line inside the task tip is labelled', () 
 
 describe('CR-793 TL-12 -- the late line is the DG-4 word, the days and the working-days word', () => {
   const LATE: Wish = {
-    task: { start: day(1), finish: day(3), actualStart: day(1), deadline: day(20) },
+    task: { start: day(1), finish: day(3), actualStart: day(1), actualStop: day(2), deadline: day(20) },
     statusDate: STATUS_DATE,
   }
 
@@ -392,9 +402,10 @@ describe('CR-793 TL-13 -- Tooltip.rows: the labelled lines as label and value, t
   const FULL: Wish = {
     task: {
       ...IN_PROGRESS,
-      start: day(1),
+      start: day(2),
       finish: day(3),
-      actualStart: day(1),
+      actualStart: day(2),
+      actualStop: day(2),
       notes: 'a note',
       deadline: day(20),
     },
@@ -441,7 +452,7 @@ describe('CR-793 TL-13 -- Tooltip.rows: the labelled lines as label and value, t
       'Plan:',
       'Actual:',
       'Assignee:',
-      '% Complete:',
+      'Actual to Planned Duration:',
       'note',
       'Deadline:',
       'Delayed:',
@@ -452,12 +463,12 @@ describe('CR-793 TL-13 -- Tooltip.rows: the labelled lines as label and value, t
 describe('CR-793 TL-13 -- tooltipElement draws one box per line, the labels aligned', () => {
   const EN: Tooltip = {
     anchor: { kind: 'task', taskUid: THE_UID },
-    text: 'a named task\nPlan: 3/1 (Sun) - 3/3 (Tue)\nAssignee: Ada\n% Complete: 50% (In progress)\nshort note',
+    text: 'a named task\nPlan: 3/1 (Sun) - 3/3 (Tue)\nAssignee: Ada\nActual to Planned Duration: 50% (In progress)\nshort note',
     rows: [
       { kind: 'whole', text: 'a named task' },
       { kind: 'labeled', label: 'Plan:', value: '3/1 (Sun) - 3/3 (Tue)' },
       { kind: 'labeled', label: 'Assignee:', value: 'Ada' },
-      { kind: 'labeled', label: '% Complete:', value: '50% (In progress)' },
+      { kind: 'labeled', label: 'Actual to Planned Duration:', value: '50% (In progress)' },
       { kind: 'note', text: 'short note' },
     ],
     assignment: null,
@@ -505,8 +516,8 @@ describe('CR-793 TL-13 -- tooltipElement draws one box per line, the labels alig
     const root = tooltipElement(built.host, EN, () => undefined, marks) as unknown as FakeElement
     const layer = built.host.createElement('div') as unknown as FakeElement
     layer.append(root)
-    const widths: Record<string, number> = { 'Plan:': 40, 'Assignee:': 72, '% Complete:': 64 }
-    const labels = ['Plan:', 'Assignee:', '% Complete:'].map((word) => cellWith(root, word))
+    const widths: Record<string, number> = { 'Plan:': 40, 'Assignee:': 72, 'Actual to Planned Duration:': 64 }
+    const labels = ['Plan:', 'Assignee:', 'Actual to Planned Duration:'].map((word) => cellWith(root, word))
     labels.forEach((label, at) => {
       const width = Object.values(widths)[at] as number
       ;(label as unknown as { getBoundingClientRect: () => unknown }).getBoundingClientRect = () => ({

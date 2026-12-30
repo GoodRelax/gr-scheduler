@@ -45,10 +45,11 @@ const LP_2_MARKER_AT_END_WHEN_IT_DOES_NOT = '| LP-2 | `===` | 出す | 入らな
 const RF_1_REFERENCE_IS_THE_ACTUAL =
   '| RF-1 | する | 実績（ダミーを含む —— まだ始まっていない実績はダミーであり、幅は 表 T-240 の `DM-3`、マイルストーンはダミーの菱形） |'
 
-const GO_9_ROW_START = '| GO-9 | 進捗ステータスマークを引く（`FR-107` の 表 T-270 の `PE-8`） |'
-const GO_9_ACTUAL_RIGHT = '実績の右に立つときは、実績の最後の日 ＝ 離した所そのもの（`GO-3` と同じ所作）'
-const GO_9_DUMMY_RIGHT = '進捗ステータスマークが未着手のダミーの右に立つとき、`GRS` は、`actualStart` ＝ 予定の開始日（時刻を表示しているときは予定の開始の瞬間 —— 表 T-240 の `DM-1`）、実績の最後の日 ＝ 離した所そのもの、と置くこと。'
-const GO_9_LEFT_OF_PLAN_START = '予定の開始より左で離したとき、`GRS` は、予定の開始に 表 T-240 の `DM-2` の長さの実績を置くこと（時刻を表示しているときは `GO-6` の時刻の段と同じ長さ）。'
+// Spec: GO-9
+const GO_9_ROW_START = '| GO-9 | 進捗ステータスマークを引く（`FR-107` の表 T-270 の `PE-8`） |'
+const GO_9_ACTUAL_RIGHT = '作成者が `PE-8` の実績バーの右のマークを引いて離したとき、`GRS` は、`GO-3` に従って実績の終了を置くこと。'
+const GO_9_DUMMY_RIGHT = '作成者が未着手のバーのダミーの右のマークを予定の開始以後に離したとき、`GRS` は、`GO-7` に従って実績を置くこと。'
+const GO_9_LEFT_OF_PLAN_START = '作成者が未着手のバーのダミーの右のマークを予定の開始より前に離したとき、`GRS` は、`DM-1` の位置から `GO-6` の長さの実績を置くこと（`DM-2`）。'
 
 // Spec: S-208
 const DRAG_THRESHOLD_PX = (() => {
@@ -75,12 +76,19 @@ describe('DFC-2980 -- the manuscript these cases are driven by', () => {
     GO_9_ACTUAL_RIGHT,
     GO_9_DUMMY_RIGHT,
     GO_9_LEFT_OF_PLAN_START,
+    // Spec: GO-3, GO-7, GO-6
+    '作成者が実績の終了を離したとき、`GRS` は、離した位置の日時を、完了（`PA-5`）なら `actualFinish` に、進行中または中断中（`PA-2` 〜 `PA-4`）なら `actualStop` に置くこと。',
+    '作成者がダミーの終了を離したとき、`GRS` は、表 T-240 の `DM-1` の位置を `actualStart` に、離した位置を `actualStop` に一度に置くこと（進行中、`PA-2`、`FR-011`）。',
+    '時刻を表示しない間、`GRS` は、予定開始日の既定の開始時刻を `actualStart` とすること。',
+    '時刻を表示する間、`GRS` は、予定の開始の瞬間を `actualStart` とすること。',
+    '時刻を表示しない間、`GRS` は、`actualStop` を `FR-011` の床の日とすること。',
+    '時刻を表示する間、`GRS` は、`actualStart` から表 T-206 の `S-585` の稼働時間を進めた瞬間と `FR-011` の床のうち、遅い方を `actualStop` とすること。',
   ])('still says it, word for word: %s', (clause) => {
     expect(REQUIREMENTS).toContain(clause)
   })
 
   it('control -- a quotation can go red: one character off is not in the manuscript', () => {
-    expect(REQUIREMENTS).not.toContain(GO_9_ACTUAL_RIGHT.replace('離した所そのもの', ' 離した所そのもの'))
+    expect(REQUIREMENTS).not.toContain(GO_9_ACTUAL_RIGHT.replace('引いて離したとき', '引いて 離したとき'))
   })
 
   it('S-208 states the pull distance in pixels', () => {

@@ -21,12 +21,16 @@ const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 
 
 // Spec: IMPS-1133
 const FR_076_REPORT_ROWS_GO_TO_U_62 =
-  '表示の仕方が「`U-62` に並べる」の理由が 1 回のインポート（開く・開き直す・合流させる・重ねる、起動時に渡された文書を読む 表 T-024a の `OP-14` を含む）の中で上がったとき、`GRS` は理由を通知の欄に立てないこと。`GRS` がインポートを文書に反映したとき、`GRS` はインポートの中で上がった「`U-62` に並べる」の理由を `_assets/tbl-glossary.md` の `U-62` に 1 行として並べること。'
+  '`GRS` が文書を開くとき、開き直すとき、合流させるとき、重ねるとき、または表 T-024a の `OP-14` で起動時に文書を読むとき、`GRS` は、表 T-233 が「`U-62` に並べる」と定める理由を通知の欄に出さないこと。' +
+  '`GRS` がインポートの結果を文書に反映したとき、`GRS` は、1 回のインポートで集めた理由を `U-62` に理由ごとに 1 行ずつ並べること。'
+// Spec: IMPS-1133, IMPS-465, IMPS-468
 const FR_076_OUTSIDE_A_READING_IT_IS_A_NOTIFICATION =
-  '表示の仕方が「`U-62` に並べる」の理由がインポートの外で上がったとき、`GRS` は「出す」と同じ 1 枚の通知を立てること（例: カレンダーを変えて完了率を数え直したとき（`RS-52`、`FR-012`））。'
+  'インポート以外で「`U-62` に並べる」の理由が生じたとき、`GRS` は、「出す」と同じく通知を 1 枚出すこと。' +
+  '作成者がプロジェクトカレンダーを編集して予実期間比が変わったときだけ、`GRS` は、値が変わったタスクの件数を `NT-3` に従って `RS-52` で知らせること（`IMPS-465`・`IMPS-468`）。'
 const U_62_WHAT_IT_IS = '1 回のインポート（開く・開き直す・合流させる・重ねる・起動時に渡された文書を読む）の結果を、理由ごとに並べて告げる面。'
+// Spec: U-62
 const U_62_A_COUNT_ROW =
-  '件数を持つ理由（`RS-14`・`RS-16`・`RS-51`・`RS-52`・`RS-60`・`RS-71`・`RS-72`）は、その理由の語と件数と次の一手を 1 行に並べる。'
+  '件数を持つ理由（`RS-14`・`RS-16`・`RS-51`・`RS-60`・`RS-71`・`RS-72`）は、その理由の語と件数と次の一手を 1 行に並べる。'
 const U_62_A_NAME_TASK_GROUP = '名前を持つ理由（`RS-50`・`RS-73`）は、その理由の語の下に名前を並べる。'
 const U_62_ONCE_ON_APPLYING =
   '`GRS` がインポートを文書に反映したときに 1 度だけ立てる —— 途中で上がった理由は反映まで運び、`GRS` が文書に反映しなかったインポート（取りやめ・拒否）の理由は捨てる。'
@@ -124,6 +128,7 @@ describe('FR-076, U-62, MG-14, RS-51 and EP-22 read as CR-712 E-05 wrote them', 
     expect(u62).toContain(U_62_WHAT_IT_IS)
     expect(u62).toContain(U_62_A_COUNT_ROW)
     expect(u62).toContain(U_62_A_NAME_TASK_GROUP)
+    expect(u62).toContain('除いた先行の指定を持つ理由（`RS-121`）は、その理由の語の下に、除いた指定を 1 行ずつ並べる（`MR-15`・`MR-18`）。')
     expect(u62).toContain(U_62_ONCE_ON_APPLYING)
     expect(u62).toContain(U_62_NO_ZERO_COUNT)
   })

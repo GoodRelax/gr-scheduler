@@ -24,7 +24,7 @@ const S_301 = settingNumber('T-201', 'S-301')
 // Why: with no assignment the label is the no-assignee mark alone (AS-2), which is label enough for the rules here.
 const LABELS = {
   'scheduleCanvasElements.isAssigneeLabelVisible': true,
-  'scheduleCanvasElements.isPercentCompleteLabelVisible': false,
+  'scheduleCanvasElements.isActualToPlannedDurationLabelVisible': false,
   'scheduleCanvasElements.isProgressStatusMarkVisible': true,
 }
 const NO_LABEL = { ...LABELS, 'scheduleCanvasElements.isAssigneeLabelVisible': false }
@@ -56,7 +56,8 @@ function crossesBox(points: DrawnDependency['points'], box: { x: number; y: numb
 
 describe('CR-915 -- the manuscript these cases are driven by', () => {
   it('T-222 RP-1 and T-273 LP-7 still say what the cases press', () => {
-    expect(RP_1).toContain('入口辺の手前に後続の担当と進捗のラベル')
+    // Spec: RP-1, S-61
+    expect(RP_1).toContain('先行と後続が同じ積み段にあり、入口辺と出口辺の間隔が入口の走り以上で、入口辺の手前に後続の担当と予実期間比のラベルがない場合（`IMPS-1715`〜`IMPS-1717`）')
     expect(LP_7).toContain('描いている予定の菱形と描いている基準の菱形のうち右端が右にあるほうの右端から `S-584` だけ右（隠した菱形は測らない')
     expect(LP_7).toContain('予定も実績も隠している間は、`IMPS-1710` のとおり予定の菱形の位置から測る')
   })

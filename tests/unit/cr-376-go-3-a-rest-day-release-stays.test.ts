@@ -201,10 +201,11 @@ function releasedOn(uid: number, target: string): { readonly released: string; r
 }
 
 describe('GO-3 premises', () => {
-  it('GO-3 names stop and actualFinish, and the fixture calendar rests on Saturday 11 and 18', () => {
+  // Spec: GO-3
+  it('GO-3 names actualStop and actualFinish, and the fixture calendar rests on Saturday 11 and 18', () => {
     const cell = specTable('T-245').rows.find((one) => one.id === 'GO-3')?.by['置く値'] ?? ''
-    expect(cell).toContain('`stop`')
-    expect(cell).toContain('`actualFinish`')
+    expect(cell).toContain('作成者が実績の終了を離したとき、`GRS` は、離した位置の日時を、完了（`PA-5`）なら `actualFinish` に、進行中または中断中（`PA-2` 〜 `PA-4`）なら `actualStop` に置くこと。')
+    expect(cell).toContain('作成者が非稼働日に実績の終了を置いたときも、`GRS` は、離した日を実績の最後の日とすること。')
     expect(isWorkingDay(CALENDAR, dayValue('2026-04-10'))).toBe(true)
     expect(isWorkingDay(CALENDAR, dayValue('2026-04-11'))).toBe(false)
     expect(isWorkingDay(CALENDAR, dayValue('2026-04-18'))).toBe(false)

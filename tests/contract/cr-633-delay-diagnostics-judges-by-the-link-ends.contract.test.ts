@@ -103,9 +103,12 @@ describe('CR-633 -- the rows these cases are driven by', () => {
     ['T-312', 'VO-1', '観点', 'FS は先行が完了、SS は先行が着手'],
     ['T-312', 'VO-3', '観点', '先行は 表 T-315 の `DG-1`（`?`）とし、ボトルネック（`DG-2`）としない'],
     ['T-312', 'VO-5', '観点', '「このマイルストーンは達成してるのでは？」'],
-    // Why: CR-710 reads BD-1 and BD-2 by instants and working minutes; the sentences follow the new wording.
-    ['T-313', 'BD-1', '何をするか', '`GRS` は、着手済みで未完了の `Task` の終了見込みを 基準日 ＋ 残り（基準日の瞬間（`Project.statusDate`）から残りの分だけプロジェクトカレンダーの稼働時間を進めた瞬間）とすること。'],
-    ['T-313', 'BD-1', '何をするか', '`GRS` は、着手済みで未完了の `Task` の終了見込みを `finish` より前にしないこと。'],
+    // Spec: BD-1
+    ['T-313', 'BD-1', '何をするか', 'タスクが着手済みで未完了の間、`GRS` は診断に使う残りの期間を `max(1d, 計画期間 − 実績の期間)` とすること（`FR-054` の `1d`、`FR-011` の実績の期間、単位は稼働時間の分）。'],
+    ['T-313', 'BD-1', '何をするか', 'タスクが着手済みで未完了の間、`GRS` は計算の起点から残りの期間だけプロジェクトカレンダーの稼働時間を進めた瞬間と `finish` の遅い方を終了見込みとすること。'],
+    ['T-313', 'BD-1', '何をするか', '`GRS` は、計算の起点を基準日の瞬間（`Project.statusDate`）とすること。'],
+    ['T-313', 'BD-1', '何をするか', 'タスクが中断中で `plannedResume` が基準日より後の間、`GRS` は計算の起点を `plannedResume` に替えること。'],
+    ['T-313', 'BD-1', '何をするか', '`GRS` は、終了見込みの計算に予実期間比を使わないこと。'],
     ['T-313', 'BD-2', '何をするか', '課す瞬間が `actualStart` より後のものを最早開始に使わない'],
     ['T-313', 'BD-2', '何をするか', '`GRS` は、未着手の `Task` の最早開始を、基準日で押し上げないこと。'],
     ['T-315', 'DG-1', '条件', '表 T-312 の `VO-3`（先行の側）か `VO-5` の指摘を持つ'],
@@ -251,8 +254,9 @@ describe('CR-633 T-313 BD-1 -- a started task ends the remaining days after the 
     expect(terminalDelayOf(report, T)).toBe(13)
   })
 
-  it('FR-011: with no stop the actual counts to the floor day (1 day), so 6 of 7 days remain -- ends 06-14', () => {
-    const report = single(F(6, 4), { start: S(5, 31), finish: F(6, 8), actualStart: S(5, 31) })
+  // Spec: PA-2, IMPS-395, IMPS-412, BD-1
+  it('FR-011: actualStop at the end of the first day leaves 6 of 7 days -- ends 06-14', () => {
+    const report = single(F(6, 4), { start: S(5, 31), finish: F(6, 8), actualStart: S(5, 31), actualStop: F(5, 31) })
     expect(terminalDelayOf(report, T)).toBe(4)
   })
 

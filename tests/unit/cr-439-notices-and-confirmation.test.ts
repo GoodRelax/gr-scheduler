@@ -45,7 +45,8 @@ const rowText = (table: string, id: string): string => unbroken(rowOf(table, id)
 const englishName = (id: string): string => bare(rowOf('T-103', id).by['確定名（英）'] ?? '')
 
 const NT_3_COUNT = '対象の**件数**を添えること'
-const NT_5_TELL_APART = '`GRS` は、その面を、`NT-1`（受け付けないとき）と見分けがつく形にすること'
+// Spec: NT-5
+const NT_5_TELL_APART = '`GRS` は、通知の頭に表 T-747 の印を置き、`NT-1` の拒否と区別すること。'
 const NT_7_WORD_BUTTONS = '`GRS` は、答えの入口を、図形ではなく語のボタンとすること。'
 const NT_7_BOLD_INITIAL = '`GRS` は、答えの入口の頭の 1 文字（`Y` と `N`）を太字にすること'
 const NT_7_NAMES = '消えるもの・解かれるものがあるとき、`GRS` は、その名前を挙げること'

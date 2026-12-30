@@ -8,19 +8,16 @@ import {
   actualInstantsOf,
   actualMinutesOf,
   blankTaskStyle,
-  instantAfterWorkingMinutes,
+  type BaselineTask,
   instantOf,
-  instantOnSide,
   isoDurationTextOfMinutes,
   type MspdiElement,
   type Passthrough,
   plannedDurationMinutesOf,
   type PredecessorLink,
   type ScheduleData,
-  startSideOf,
   type Task,
   tasksInTreeOrder,
-  textOfInstant,
   workingCalendarOf,
 } from '../../entity/document-model/schedule/schedule'
 import {
@@ -32,17 +29,19 @@ import {
 } from './mspdi-child-placement'
 import {
   type ClaimedFrame,
-  type SlopeColumn,
   slopeColumnsByFieldId,
   slopeOfPassthrough,
   writtenSlopeValues,
 } from './mspdi-slope-frames'
 import { taskGroupsFromTasks, wbsRebuiltUids } from './mspdi-imported-task-groups'
-import type { XmlElement } from './mspdi-xml'
+import { mspdiFault, type XmlElement } from './mspdi-xml'
+import { baselineDatesOf, taskProgressOf, type MspdiCalendar } from './mspdi-progress-reading'
+import type { SkippedPredecessorLink } from '../../use-case/import-document/import-document'
 import {
   carriedReading,
   carriedRowsOf,
   childOf,
+  type ColumnsReading,
   grsOfPassthrough,
   integerColumn,
   isProjectSummary,
@@ -50,6 +49,7 @@ import {
   leaf,
   LINK_COLUMNS,
   minutesOfDuration,
+  type MspdiExclusions,
   type MspdiNotice,
   notice,
   optionalLeaf,
@@ -58,13 +58,13 @@ import {
   readColumns,
   rowsFromRoot,
   type RowsReading,
-  type ScheduleDataReading,
-  scheduleDatesForCounting,
   splicedRows,
   type SummaryTarget,
   summaryTargetOf,
   TASK_COLUMNS,
+  TASK_PLAN_COLUMNS,
   TASK_REBUILT,
+  type TaskStructureFault,
   TASKS_ELEMENT,
   textColumn,
   writtenColumns,
@@ -73,113 +73,246 @@ import {
 
 // Section: tasks
 
-interface TasksReading extends RowsReading<Task> {
+interface TasksReading extends RowsReading<Task>, MspdiExclusions {
   readonly outlineBase: number
   readonly taskGroups: NonNullable<ScheduleData['taskGroups']>
+  readonly baselineTasks: readonly BaselineTask[]
+  readonly excludedTaskUids: ReadonlySet<number>
 }
 
 interface TaskDraft {
-  readonly row: Omit<Task, 'grs'> & { readonly grs: Omit<Task['grs'], 'taskGroupId'> }
   readonly uid: number
-}
-
-interface PlacingDraft {
-  readonly draft: TaskDraft
+  readonly element: XmlElement
+  readonly columns: ColumnsReading
   readonly level: number | null
 }
 
-// Spec: DF-3, FR-021, MR-4, FR-058, IMPS-874, IMPS-914, IMPS-1975, IMPS-1976
-/** @purity pure */
-export function tasksFromRoot(root: XmlElement): TasksReading {
-  const collection = childOf(root, TASKS_ELEMENT)
-  if (collection === null) return { rows: [], carried: [], notices: [], outlineBase: 1, taskGroups: [] }
-  const outlineBase = outlineBaseOf(collection)
-  const ofFile: TaskColumnsOfFile = { slopeColumns: slopeColumnsByFieldId(root), summaryTarget: summaryTargetOf(root) }
-  const drafts = rowsFromRoot<PlacingDraft>(root, TASKS_ELEMENT, PATHS.task, /** @purity pure */ (element, path) => {
-    // Why: the summary is not stacked on levels, so the file's OutlineLevel 1 tasks find no parent.
-    if (isTrue(element, 'IsNull') || isProjectSummary(element)) return { kind: 'carried' }
-    const draft = taskDraftOf(element, path, ofFile)
-    if (draft === null) return carriedReading(element, 'a task')
-    return { kind: 'row', uid: draft.uid, row: { draft, level: integerColumn(element, 'OutlineLevel') } }
-  })
-  const placed = rowsPlacedInTree(drafts.rows, outlineBase)
-  const groups = taskGroupsFromTasks(placed, SETTINGS_CONSTANTS.maxGroupDepth)
-  const rows = placed.map((draft): Task => ({
-    ...draft,
-    grs: { ...draft.grs, taskGroupId: groups.taskGroupIdOfTask.get(draft.uid) ?? '' },
-  }))
-  return { rows, carried: drafts.carried, notices: drafts.notices, outlineBase, taskGroups: groups.taskGroups }
+interface PlacedDraft extends TaskDraft {
+  readonly parentTaskUid?: number
 }
 
+interface AcceptedTask {
+  readonly draft: PlacedDraft
+  readonly row: Omit<Task, 'grs'>
+}
+
+interface AcceptedTasks {
+  readonly rows: readonly AcceptedTask[]
+  readonly notices: readonly MspdiNotice[]
+  readonly excludedTaskUids: ReadonlySet<number>
+  readonly droppedTaskNames: readonly (string | null)[]
+}
+
+const ROOT_DEPTH = 1
+const PREVIOUS_PLAN_NUMBER = 0
+
+// Spec: MR-4, MR-11, MR-14, MR-15, MR-16, MR-18
 /** @purity pure */
-function rowsPlacedInTree(placing: readonly PlacingDraft[], outlineBase: number): readonly TaskDraft['row'][] {
-  const levels: number[] = []
-  const uids: number[] = []
-  const rows: TaskDraft['row'][] = []
-  for (const { draft, level } of placing) {
-    const shifted = level === null ? 1 : level - outlineBase + 1
-    const depth = shifted < 1 ? 1 : shifted
-    const parentIndex = lastIndexShallowerThan(levels, depth)
-    const parentTaskUid = parentIndex === null ? undefined : uids[parentIndex]
-    const siblingIndex = countOfChildrenSoFar(levels, parentIndex, depth)
-    levels.push(depth)
-    uids.push(draft.uid)
-    rows.push({ ...draft.row, ...(parentTaskUid === undefined ? {} : { parentTaskUid }), siblingIndex })
+export function tasksFromRoot(root: XmlElement, calendar: MspdiCalendar): TasksReading | TaskStructureFault {
+  const collection = childOf(root, TASKS_ELEMENT)
+  const outlineBase = collection === null ? ROOT_DEPTH : outlineBaseOf(collection)
+  const drafts = rowsFromRoot<TaskDraft>(root, TASKS_ELEMENT, PATHS.task, taskDraftOf)
+  const placed = rowsPlacedInTree(drafts.rows, outlineBase)
+  if ('fault' in placed) return placed
+  const accepted = withStopsFromActualDurations(placed, calendar)
+  if ('fault' in accepted) return accepted
+  const groups = taskGroupsFromTasks(accepted.rows.map(({ row }) => row), SETTINGS_CONSTANTS.maxGroupDepth)
+  const acceptedUids = new Set(accepted.rows.map(({ row }) => row.uid))
+  const summaryTarget = summaryTargetOf(root)
+  const slopeColumns = slopeColumnsByFieldId(root)
+  const rows: Task[] = []
+  const baselineTasks: BaselineTask[] = []
+  const skippedPredecessorLinks: SkippedPredecessorLink[] = []
+  for (const { draft, row } of accepted.rows) {
+    const links = linksOfTask(draft.element, summaryTarget, acceptedUids, row.name)
+    for (const skippedLink of links.skippedPredecessorLinks) skippedPredecessorLinks.push(skippedLink)
+    const baselines = baselinesOfTask(draft.element, row, calendar)
+    if (baselines.baselineTask !== undefined) baselineTasks.push(baselines.baselineTask)
+    const carried = passthroughOf(draft.element, PATHS.task, [...draft.columns.consumed, ...TASK_REBUILT])
+    const read = withImportedOutlineNumber(carried, draft.element)
+    const withLinks = links.carried.length === 0 ? read : { ...read, PredecessorLink: links.carried }
+    const withBaselines = baselines.carried.length === 0 ? withLinks : { ...withLinks, Baseline: baselines.carried }
+    const slope = slopeOfPassthrough(withBaselines, slopeColumns)
+    const { passthrough, ...slopes } = slope
+    rows.push({
+      ...row,
+      ...(links.predecessorLinks.length === 0 ? {} : { predecessorLinks: links.predecessorLinks }),
+      grs: {
+        ...slopes,
+        style: blankTaskStyle(row.milestone === true),
+        taskGroupId: groups.taskGroupIdOfTask.get(row.uid) ?? '',
+        ...(passthrough === undefined ? {} : { passthrough }),
+      },
+    })
+  }
+  return {
+    rows,
+    carried: carriedTasksOf(drafts, acceptedUids),
+    notices: [...drafts.notices, ...accepted.notices],
+    outlineBase,
+    taskGroups: groups.taskGroups,
+    baselineTasks,
+    excludedTaskUids: accepted.excludedTaskUids,
+    droppedTaskNames: accepted.droppedTaskNames,
+    skippedPredecessorLinks,
+  }
+}
+
+// Spec: AT-187
+/** @purity pure */
+function carriedTasksOf(
+  drafts: RowsReading<TaskDraft>,
+  acceptedUids: ReadonlySet<number>,
+): RowsReading<Task>['carried'] {
+  if (drafts.carried.length === 0 || drafts.rows.length === acceptedUids.size) return drafts.carried
+  const precedingTaskUids = new Map<number, number | undefined>()
+  let precedingTaskUid: number | undefined
+  for (const { uid } of drafts.rows) {
+    if (acceptedUids.has(uid)) precedingTaskUid = uid
+    else precedingTaskUids.set(uid, precedingTaskUid)
+  }
+  return drafts.carried.map(/** @purity pure */ (carried) => {
+    if (carried.precedingUid === undefined || !precedingTaskUids.has(carried.precedingUid)) return carried
+    const precedingUid = precedingTaskUids.get(carried.precedingUid)
+    return precedingUid === undefined ? { mspdiElement: carried.mspdiElement } : { ...carried, precedingUid }
+  })
+}
+
+// Spec: MR-4, MR-11, EX-5
+/** @purity pure */
+function taskDraftOf(element: XmlElement) {
+  if (isTrue(element, 'IsNull') || isProjectSummary(element)) return { kind: 'carried' } as const
+  const columns = readColumns(element, 'Task', TASK_PLAN_COLUMNS)
+  const { uid, name, start, finish } = columns.values
+  const isEmptyRow = typeof start !== 'string' && typeof finish !== 'string' && (typeof name !== 'string' || name === '')
+  if (typeof uid !== 'number' || isEmptyRow) return carriedReading(element, 'a task')
+  const row: TaskDraft = { uid, element, columns, level: integerColumn(element, 'OutlineLevel') }
+  return { kind: 'row', uid, row } as const
+}
+
+// Spec: MR-10, MR-15
+/** @purity pure */
+function rowsPlacedInTree(
+  drafts: readonly TaskDraft[],
+  outlineBase: number,
+): readonly PlacedDraft[] | TaskStructureFault {
+  const ancestors: { readonly uid: number; readonly depth: number }[] = []
+  const seenUids = new Set<number>()
+  const rows: PlacedDraft[] = []
+  for (const draft of drafts) {
+    const { uid, level } = draft
+    const at = `/${PATHS.task}[uid=${uid}]`
+    if (seenUids.has(uid)) {
+      return { reason: 'duplicateTaskUid', fault: mspdiFault(at, `duplicate Task UID ${uid}`) }
+    }
+    seenUids.add(uid)
+    const depth = level === null ? ROOT_DEPTH : Math.max(ROOT_DEPTH, level - outlineBase + ROOT_DEPTH)
+    while (ancestors.length > 0 && (ancestors.at(-1)?.depth ?? 0) >= depth) ancestors.pop()
+    const parent = ancestors.at(-1)
+    if (depth > ROOT_DEPTH && (parent === undefined || parent.depth + 1 !== depth)) {
+      return { reason: 'missingParentTask', fault: mspdiFault(at, `no parent at outline depth ${depth - 1}`) }
+    }
+    rows.push({ ...draft, ...(parent === undefined ? {} : { parentTaskUid: parent.uid }) })
+    ancestors.push({ uid, depth })
   }
   return rows
 }
 
+// Spec: MR-5, MR-7, MR-11, MR-14, MR-15, IMPS-393
 /** @purity pure */
-function lastIndexShallowerThan(levels: readonly number[], depth: number): number | null {
-  for (let index = levels.length - 1; index >= 0; index -= 1) {
-    const level = levels[index]
-    if (level !== undefined && level < depth) return index
-  }
-  return null
-}
-
-/** @purity pure */
-function countOfChildrenSoFar(levels: readonly number[], parentIndex: number | null, depth: number): number {
-  let counted = 0
-  const from = parentIndex === null ? 0 : parentIndex + 1
-  for (let index = from; index < levels.length; index += 1) {
-    const level = levels[index]
-    if (level === undefined) continue
-    if (level < depth) break
-    if (level === depth) counted += 1
-  }
-  return counted
-}
-
-interface TaskColumnsOfFile {
-  readonly slopeColumns: ReadonlyMap<number, SlopeColumn>
-  readonly summaryTarget: SummaryTarget
-}
-
-// Spec: IMPS-418, IMPS-419, IMPS-478, IMPS-479, EX-5, AT-24, AT-28, AT-29
-// Why: only an empty row (EX-5) is carried whole; a named row without a start or finish stays for FR-023 to refuse (RS-81).
-/** @purity pure */
-function taskDraftOf(element: XmlElement, path: string, ofFile: TaskColumnsOfFile): TaskDraft | null {
-  const columns = readColumns(element, 'Task', TASK_COLUMNS)
-  const { uid, name, start, finish } = columns.values
-  const isEmptyRow = typeof start !== 'string' && typeof finish !== 'string' && (typeof name !== 'string' || name === '')
-  if (typeof uid !== 'number' || isEmptyRow) return null
-  const links = linksOfTask(element, ofFile.summaryTarget)
-  const read = withImportedOutlineNumber(passthroughOf(element, path, [...columns.consumed, ...TASK_REBUILT]), element)
-  const withLinks = links.carried.length === 0 ? read : { ...read, PredecessorLink: links.carried }
-  const slope = slopeOfPassthrough(withLinks, ofFile.slopeColumns)
-  const { passthrough, ...slopes } = slope
-  return {
-    uid,
-    row: {
-      ...(columns.values as Pick<Task, 'uid' | 'start' | 'finish'>),
-      ...(links.predecessorLinks.length === 0 ? {} : { predecessorLinks: links.predecessorLinks }),
-      // Why: no MSPDI element holds a look, so every Task holds the blank style (IV-23).
-      grs: {
-        ...slopes,
-        style: blankTaskStyle(columns.values['milestone'] === true),
-        ...(passthrough === undefined ? {} : { passthrough }),
+export function withStopsFromActualDurations(
+  drafts: readonly PlacedDraft[],
+  calendar: MspdiCalendar,
+): AcceptedTasks | TaskStructureFault {
+  const rows: AcceptedTask[] = []
+  const notices: MspdiNotice[] = []
+  const excludedTaskUids = new Set<number>()
+  const droppedTaskNames: (string | null)[] = []
+  const siblingCounts = new Map<number | undefined, number>()
+  for (const draft of drafts) {
+    const { uid, element, columns, parentTaskUid } = draft
+    const { start, finish, name, deadline } = columns.values
+    const at = `/${PATHS.task}[uid=${uid}]`
+    const actualDuration = minutesOfActualDuration(textColumn(element, 'ActualDuration'), at)
+    notices.push(...actualDuration.notices)
+    const progress = typeof start !== 'string' || typeof finish !== 'string' ? undefined : taskProgressOf({
+      start,
+      finish,
+      deadline: typeof deadline === 'string' ? deadline : undefined,
+      isMilestone: columns.values['milestone'] === true,
+      actualStart: textColumn(element, 'ActualStart'),
+      actualFinish: textColumn(element, 'ActualFinish'),
+      stop: textColumn(element, 'Stop'),
+      actualDurationMinutes: actualDuration.minutes ?? 0,
+      completionPercent: integerColumn(element, 'PercentComplete'),
+      resumeText: () => textColumn(element, 'Resume'),
+    }, calendar)
+    if (progress === undefined || typeof start !== 'string' || typeof finish !== 'string') {
+      excludedTaskUids.add(uid)
+      droppedTaskNames.push(typeof name === 'string' ? name : null)
+      continue
+    }
+    if (parentTaskUid !== undefined && excludedTaskUids.has(parentTaskUid)) {
+      return {
+        reason: 'missingParentTask',
+        fault: mspdiFault(at, `parent Task UID ${parentTaskUid} was excluded`),
+      }
+    }
+    const siblingIndex = siblingCounts.get(parentTaskUid) ?? 0
+    siblingCounts.set(parentTaskUid, siblingIndex + 1)
+    rows.push({
+      draft,
+      row: {
+        ...columns.values,
+        uid,
+        start,
+        finish,
+        ...progress,
+        ...(parentTaskUid === undefined ? {} : { parentTaskUid }),
+        siblingIndex,
       },
+    })
+  }
+  return { rows, notices, excludedTaskUids, droppedTaskNames }
+}
+
+interface BaselinesReading {
+  readonly baselineTask?: BaselineTask
+  readonly carried: readonly MspdiElement[]
+}
+
+// Spec: MR-2, MR-16, IMPS-878
+/** @purity pure */
+function baselinesOfTask(
+  element: XmlElement,
+  task: Pick<Task, 'uid' | 'name'>,
+  calendar: MspdiCalendar,
+): BaselinesReading {
+  const carried: MspdiElement[] = []
+  let firstPreviousPlan: XmlElement | undefined
+  for (const child of element.children) {
+    if (child.name !== 'Baseline') continue
+    const number = integerColumn(child, 'Number')
+    if (number === null) continue
+    if (number === PREVIOUS_PLAN_NUMBER) {
+      firstPreviousPlan ??= child
+      continue
+    }
+    const baseline = mspdiElementOf(child, `${PATHS.task}/Baseline`)
+    if (baseline !== undefined) carried.push(baseline)
+  }
+  if (firstPreviousPlan === undefined) return { carried }
+  const start = textColumn(firstPreviousPlan, 'Start')
+  const finish = textColumn(firstPreviousPlan, 'Finish')
+  if (start === null || finish === null) return { carried }
+  const dates = baselineDatesOf(start, finish, calendar)
+  if (dates === undefined) return { carried }
+  return {
+    carried,
+    baselineTask: {
+      uid: task.uid,
+      ...(task.name === undefined ? {} : { name: task.name }),
+      ...dates,
     },
   }
 }
@@ -195,80 +328,48 @@ function withImportedOutlineNumber(read: Passthrough | undefined, element: XmlEl
 interface LinksReading {
   readonly predecessorLinks: readonly PredecessorLink[]
   readonly carried: readonly MspdiElement[]
+  readonly skippedPredecessorLinks: readonly SkippedPredecessorLink[]
 }
 
-// Spec: MR-4, IMPS-362, DF-4, IMPS-345
+// Spec: MR-4, MR-15, MR-18, RS-121
 /** @purity pure */
-function linksOfTask(element: XmlElement, summaryTarget: SummaryTarget): LinksReading {
+function linksOfTask(
+  element: XmlElement,
+  summaryTarget: SummaryTarget,
+  acceptedUids: ReadonlySet<number>,
+  successorName: string | undefined,
+): LinksReading {
   const predecessorLinks: PredecessorLink[] = []
   const carried: MspdiElement[] = []
+  const skippedPredecessorLinks: SkippedPredecessorLink[] = []
   for (const child of element.children) {
     if (child.name !== 'PredecessorLink') continue
+    const isSummaryTarget = summaryTarget(child, 'PredecessorUID')
+    const predecessorUid = integerColumn(child, 'PredecessorUID')
+    if (!isSummaryTarget && predecessorUid !== null && !acceptedUids.has(predecessorUid)) {
+      skippedPredecessorLinks.push({ successorName: successorName ?? null, predecessorUid })
+      continue
+    }
     const columns = readColumns(child, 'PredecessorLink', LINK_COLUMNS)
     const isHeld = typeof columns.values['predecessorUid'] === 'number' && typeof columns.values['type'] === 'number'
-    if (summaryTarget(child, 'PredecessorUID') || !isHeld) {
+    if (isSummaryTarget || !isHeld) {
       carried.push(...[mspdiElementOf(child, PATHS.dependency)].filter((one) => one !== undefined))
       continue
     }
     const passthrough = passthroughOf(child, PATHS.dependency, columns.consumed)
     predecessorLinks.push({ ...columns.values, ...grsOfPassthrough(passthrough) } as PredecessorLink)
   }
-  return { predecessorLinks, carried }
+  return { predecessorLinks, carried, skippedPredecessorLinks }
 }
 
 type WorkingCalendar = ReturnType<typeof workingCalendarOf>
-
-interface StopCounting {
-  readonly stop: string | undefined
-  readonly notices: readonly MspdiNotice[]
-}
-
-// Spec: FR-011, AT-141
-/** @purity pure */
-function stopCountedFrom(task: Task, within: WorkingCalendar): StopCounting {
-  const start = instantOnSide(within, task.actualStart, startSideOf(task))
-  if (task.actualFinish !== undefined || start === null) return { stop: undefined, notices: [] }
-  const at = `/Project/Tasks/Task[uid=${task.uid}]`
-  const carried = task.grs.passthrough?.['ActualDuration']
-  const actual = minutesOfActualDuration(typeof carried === 'string' ? carried : null, at)
-  if (actual.minutes === null) return { stop: undefined, notices: actual.notices }
-  try {
-    return { stop: textOfInstant(instantAfterWorkingMinutes(within, start, actual.minutes)), notices: actual.notices }
-  } catch (why) {
-    const told = notice(`${at}/Stop`, `could not be counted: ${why instanceof Error ? why.message : String(why)}`)
-    return { stop: undefined, notices: [...actual.notices, told] }
-  }
-}
-
-// Spec: IMPS-420, IMPS-423
-/** @purity pure */
-export function withStopsFromActualDurations(scheduleData: ScheduleData): ScheduleDataReading {
-  if (scheduleData.tasks === undefined) return { scheduleData, notices: [] }
-  const { workingCalendar, taskWithDatesAsRead } = scheduleDatesForCounting(scheduleData)
-  const notices: MspdiNotice[] = []
-  const tasks = scheduleData.tasks.map(/** @purity non-pure */ (task) => {
-    if (task.actualStop !== undefined) return task
-    const counted = stopCountedFrom(taskWithDatesAsRead(task), workingCalendar)
-    notices.push(...counted.notices)
-    return counted.stop === undefined ? task : withStopCountedFrom({ ...task, actualStop: counted.stop })
-  })
-  return { scheduleData: { ...scheduleData, tasks }, notices }
-}
-
-// Spec: IMPS-423, GK-2
-// Why: the stop stays unwritten only while the ActualDuration it was counted from is still carried unchanged.
-/** @purity pure */
-function withStopCountedFrom(task: Task): Task {
-  const passthrough = { ...task.grs.passthrough, [GRS_NOTE_KEYS.stopCountedFrom]: task.grs.passthrough?.['ActualDuration'] ?? '' }
-  return { ...task, grs: { ...task.grs, passthrough } }
-}
 
 interface ActualDurationReading {
   readonly minutes: number | null
   readonly notices: readonly MspdiNotice[]
 }
 
-// Spec: IMPS-756, FR-303
+// Spec: MR-7, IMPS-756, IMPS-765
 /** @purity pure */
 function minutesOfActualDuration(raw: string | null, at: string): ActualDurationReading {
   if (raw === null || raw.trim() === '') return { minutes: null, notices: [] }
@@ -276,7 +377,7 @@ function minutesOfActualDuration(raw: string | null, at: string): ActualDuration
   if (minutes === null) {
     return { minutes: null, notices: [notice(`${at}/ActualDuration`, `is not a length this reader measures: ${raw}`)] }
   }
-  return { minutes: Math.round(minutes), notices: [] }
+  return { minutes: Math.trunc(minutes), notices: [] }
 }
 
 interface TaskWriting {
