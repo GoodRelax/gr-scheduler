@@ -8,32 +8,34 @@
 
 | 区分 | 語の数 |
 | --- | ---: |
-| 画面に出る語 | 0 |
+| 画面に出る語 | 1 |
 | MCP の説明だけに出る語 | 0 |
-| 外との約束の群にあり、凍結した契約で突き合わなかった語 | 5 |
+| 外との約束の群にあり、凍結した契約で突き合わなかった語 | 6 |
 | 仕様とコードの中だけの語 | 454 |
 | 確かめ済み（拠り所あり） | 1321 |
-| 計 | 1780 |
+| 計 | 1782 |
 
-## 画面に出る語（0 語）
+## 画面に出る語（1 語）
 
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
+| 1 | `taskAiUsageNoteField` | AI Usage Note | AI Usage Note | Task | プロパティパネルの欄 | The Properties Panel field that shows and edits the AI Usage Note of the selected task or milestone. |
 
 ## MCP の説明だけに出る語（0 語）
 
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
 
-## 外との約束の群にあり、凍結した契約で突き合わなかった語（5 語）
+## 外との約束の群にあり、凍結した契約で突き合わなかった語（6 語）
 
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
-| 1 | `openAsQuestion` | openAsQuestion | openAsQuestion | pendingQuestion | 受け渡す値の型 | The question that the Open As Dialog puts to the person: how to open the document that the AI handed over, by replace, merge or overlay as the baseline. |
-| 2 | `reasonNoOpenedFile` | noOpenedFile | noOpenedFile | reason | 断りと理由 | The GRS page holds no file that GRS can read again. |
-| 3 | `reasonUnsavedEditsExist` | unsavedEditsExist | unsavedEditsExist | reason | 断りと理由 | The GRS page holds unsaved edits, and canDiscardUnsavedEdits true was not given, or the document changed after the refusal that the caller asked the person about. |
-| 4 | `reasonOpenedFileUnreadable` | openedFileUnreadable | openedFileUnreadable | reason | 断りと理由 | GRS could not read the whole file that the person opened: the file is gone, moved, empty, half written, or broken in some places. |
-| 5 | `canDiscardUnsavedEdits` | canDiscardUnsavedEdits | canDiscardUnsavedEdits |  | 断りと理由 | Whether reopenFile may discard the unsaved edits on the GRS page; ask the person first. |
+| 1 | `aiUsageNote` | aiUsageNote | aiUsageNote |  | タスクと依存 | Free text in `Task.grs` for estimated and actual AI usage and charges. Omit the key when empty. |
+| 2 | `openAsQuestion` | openAsQuestion | openAsQuestion | pendingQuestion | 受け渡す値の型 | The question that the Open As Dialog puts to the person: how to open the document that the AI handed over, by replace, merge or overlay as the baseline. |
+| 3 | `reasonNoOpenedFile` | noOpenedFile | noOpenedFile | reason | 断りと理由 | The GRS page holds no file that GRS can read again. |
+| 4 | `reasonUnsavedEditsExist` | unsavedEditsExist | unsavedEditsExist | reason | 断りと理由 | The GRS page holds unsaved edits, and canDiscardUnsavedEdits true was not given, or the document changed after the refusal that the caller asked the person about. |
+| 5 | `reasonOpenedFileUnreadable` | openedFileUnreadable | openedFileUnreadable | reason | 断りと理由 | GRS could not read the whole file that the person opened: the file is gone, moved, empty, half written, or broken in some places. |
+| 6 | `canDiscardUnsavedEdits` | canDiscardUnsavedEdits | canDiscardUnsavedEdits |  | 断りと理由 | Whether reopenFile may discard the unsaved edits on the GRS page; ask the person first. |
 
 ## 仕様とコードの中だけの語（454 語）
 

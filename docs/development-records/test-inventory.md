@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 637 | 8053 | 9 | 0 | 12 | 4 |
+| `contract` | TS-5 | VT-2 | 638 | 8065 | 9 | 0 | 12 | 4 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 224 | 1482 | 2 | 0 | 0 | 0 |
-| `unit` | TS-6 | - | 336 | 5514 | 0 | 1 | 2 | 3 |
+| `unit` | TS-6 | - | 336 | 5515 | 0 | 1 | 2 | 3 |
 | `use-case` | TS-1 | VT-1 | 23 | 35 | 0 | 0 | 0 | 0 |
-| **all** | | | 1226 | 15177 | 11 | 1 | 14 | 7 |
+| **all** | | | 1227 | 15190 | 11 | 1 | 14 | 7 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -763,7 +763,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-919-every-selected-item-shape-answers-its-manuscript-fields.contract.test.ts` | 3 | - | - | T-400 | AM-5, AV-39, SL-7b, UF-295 | - | - | - | - |
 | `tests/contract/cr-919-imps-556-fm-4-a-held-reason-keeps-its-words-and-each-fix-row-tells-its-own-finding.contract.test.ts` | 6 | - | - | T-751 | AV-34, DT-7, FM-4, FV-16, RW-17 | - | - | - | - |
 | `tests/contract/cr-919-t-751-a-finding-tells-its-values-in-screen-words.contract.test.ts` | 15 | - | - | T-751, T-752 | AV-9, AV-25, DT-7, FK-1, FK-2, FK-3, FK-4, FK-5, FK-6, FK-7, FK-8, FK-9, FK-10, FK-11, FK-12, FK-13, FK-14, FK-15, FK-16, FK-17, FK-18, FK-19, FK-20, FK-21, FM-4, FV-1, FV-2, FV-3, FV-4, FV-5, FV-6, FV-7, FV-8, FV-9, FV-10, FV-11, FV-12, FV-13, FV-14, FV-15, FV-16, FV-17, FV-18, RW-6, RW-17, RW-20, SQ-1, TX-3, TX-7, TX-10 | - | - | - | - |
-| `tests/contract/cr-919-the-ai-reads-the-names-the-manuscript-gives.contract.test.ts` | 23 | - | - | T-108, T-331, T-371, T-400, T-749 | AG-12, AG-15, AM-3, AM-19, AM-33, AV-2, AV-3, AV-5, AV-7, AV-16, AV-17, AV-18, AV-19, AV-20, AV-22, AV-39, AV-40, AV-41, AV-42, AV-43, UK-1, UK-13 | - | - | - | - |
+| `tests/contract/cr-919-the-ai-reads-the-names-the-manuscript-gives.contract.test.ts` | 23 | - | - | T-108, T-331, T-371, T-400, T-749 | AG-12, AG-15, AM-3, AM-19, AV-2, AV-3, AV-5, AV-7, AV-16, AV-17, AV-18, AV-19, AV-20, AV-22, AV-39, AV-40, AV-41, AV-42, AV-43, UK-1, UK-13 | - | - | - | - |
 | `tests/contract/cr-919-the-ai-zooms-the-vertical-axis-like-a-person.contract.test.ts` | 25 | - | VT-2 | T-328 | AV-4, CM-111, CM-117, CM-118, CM-119, CM-120, EL-10, FO-13, IC-5, IC-10, IC-14, IC-15, MK-2, S-76, S-629, SJ-1, UN-8, WS-2, ZE-4, ZE-7, ZE-9, ZE-10, ZE-11, ZE-12 | - | - | - | - |
 | `tests/contract/cr-919-the-names-read-back-as-their-rows.contract.test.ts` | 6 | - | - | T-016, T-310, T-311, T-312, T-315, T-316 | AV-25, AV-30, AV-31, AV-34, DG-1, DG-4, DW-1, DW-3, VC-8, VC-13 | - | - | - | - |
 | `tests/contract/cr-920-c1-imps-2110-an-offset-or-fractional-seconds-is-converted-on-open.contract.test.ts` | 26 | FR-156, FR-341 | - | T-036, T-103, T-233 | IV-14, NT-5, RS-50, RS-112, RS-113, U-62 | - | - | - | - |
@@ -803,6 +803,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-947-the-ai-reopens-the-opened-file.contract.test.ts` | 23 | FR-060, FR-382 | - | - | AG-9, AM-38, AV-4, AV-44, IV-14, OP-22, OP-23, RS-64, SK-21 | - | - | - | - |
 | `tests/contract/cr-948-schedule-conversion-instructions.contract.test.ts` | 6 | FR-392 | - | - | - | - | - | - | - |
 | `tests/contract/cr-948b-conversion-instruction-rows.contract.test.ts` | 8 | FR-392 | - | - | - | - | - | - | - |
+| `tests/contract/cr-950-ai-usage-note.contract.test.ts` | 12 | FR-038, FR-068 | - | - | AG-3, AM-7, AT-32, AT-244, CM-8, CM-28, CM-105, DU-1, MG-8, MG-8a, MG-12, PR-58, SK-4, SK-5, SK-6, SK-7 | - | - | - | - |
 | `tests/contract/dfc-1000-hf-10-the-open-all-stance-counts-every-placed-task-group.test.ts` | 10 | - | - | T-051, T-109 | HF-2, HF-10, IC-58, IC-74, RS-31 | - | - | - | - |
 | `tests/contract/dfc-1013-tl-12-the-delay-days-are-told-only-in-the-ez-6-tip.test.ts` | 8 | FR-047 | - | T-038, T-348 | DG-4, DX-10, EZ-6, OC-8, TL-12 | - | - | - | - |
 | `tests/contract/dfc-1015-fr-019-a-hidden-end-task-group-shrinks-the-frame.test.ts` | 5 | FR-019, UC-008 | - | - | - | - | - | - | - |
@@ -1488,7 +1489,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/grs-cli/cli-review.test.ts` | 5 | - | - | - | - | - | - | - | - |
 | `tests/unit/grs-cli/file-publication.test.ts` | 1 | - | - | - | - | - | - | - | - |
 | `tests/unit/grs-cli/grs-cli-core.test.ts` | 75 | FR-101 | - | - | AM-3, AM-19, AM-28, AM-32, RS-52 | - | - | - | - |
-| `tests/unit/grs-cli/grs-cli-rows-checks-and-differences.test.ts` | 14 | FR-388, FR-389, FR-390 | - | - | - | - | - | - | - |
+| `tests/unit/grs-cli/grs-cli-rows-checks-and-differences.test.ts` | 15 | FR-388, FR-389, FR-390 | - | - | AT-244, CM-105 | - | - | - | - |
 | `tests/unit/grs-json-converter/alpha-to-beta.test.ts` | 67 | - | - | T-220 | IV-1, IV-2, IV-4, IV-5, IV-6, IV-7, IV-9, IV-12, IV-14, IV-15, IV-18, IV-19, IV-20, IV-25, RS-91, S-483, WT-2, WT-4, WT-5 | - | - | - | - |
 | `tests/unit/grs-json-converter/grs-json-convert.test.ts` | 41 | - | - | T-220 | IV-4, IV-17 | - | - | - | - |
 | `tests/unit/grs-json-converter/semver-1-to-2.test.ts` | 9 | - | - | - | - | - | - | - | - |

@@ -590,10 +590,8 @@ describe('AM-1 / AM-2 -- the two versions', () => {
     expect(version).toMatch(/^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/)
   })
 
-  it('AM-1 is 4.1.0 (CR-945) -- the tripwire rule 06 asks PND-60 to leave behind', () => {
-    // Why: no table states the value, so this case is the tripwire that falls over when the version is raised without
-    // a ruling (CR-905 1.0.0, CR-915 1.1.0, JDG-4780 2.0.0, DFC-4099 3.0.0: closeWindow narrowed to one value, major; CR-943 4.0.0: slopes in elapsed minutes, major; CR-945 4.1.0: two commands, minor).
-    expect(bench().api.pageAgentApiVersion).toBe('4.1.0')
+  it('AM-1 is 4.2.0 (CR-950) -- the tripwire rule 06 asks PND-60 to leave behind', () => {
+    expect(bench().api.pageAgentApiVersion).toBe('4.2.0')
   })
 
   it("AM-2 answers the build's version, not the open document's (T-107 AM-2)", () => {

@@ -20,6 +20,7 @@ import startupTemplateManifest from '../../../src/framework/single-html-shell/st
 import { HEADLESS_TOOLS, main, type CliIo } from '../../../tools/grs-cli/grs-cli-core'
 import { CLI_TOOL_DESCRIPTIONS } from '../../../tools/grs-cli/cli-help-text'
 import { isSameFileOwner } from '../../../tools/grs-cli/cli-io'
+import convertedVersions from '../../../tools/grs-json-converter/grs-json-versions.json'
 import { createNodeIo, hasWriteModeBits } from '../../../tools/grs-cli/node-io'
 import { TOOL_NAME, TOOL_TITLE } from '../../../tools/grs-cli/tool-identity'
 
@@ -64,6 +65,8 @@ const MISSING_REQUEST = 'missing-request.json'
 const SAMPLE = JSON.stringify(sampleSchedule)
 const SAMPLE_DOCUMENT = JSON.parse(SAMPLE) as Document
 const VERSION = startupTemplateManifest.grsJsonVersion
+// Why: a minor version needs no conversion, so the converter stops at the newest version of its own table.
+const CONVERTED_VERSION = convertedVersions.versions.at(-1)!.value
 const WORD = 'Survey phase'
 const TASK_UID = 2
 const FILE_NOTES = 'Notes from the request file'
@@ -1136,7 +1139,7 @@ describe('file versions and codec refusals',
         const original = oldSchedule()
         const cli = fixture({ schedule: original })
         expect(await cli.run(['readSearchRows', PLAN, '--word', WORD])).toBe(0)
-        expect(cli.stderr[0]).toMatch(new RegExp(`^converted 1\\.0\\.0 -> ${VERSION.replaceAll('.', '\\.')}: `))
+        expect(cli.stderr[0]).toMatch(new RegExp(`^converted 1\\.0\\.0 -> ${CONVERTED_VERSION.replaceAll('.', '\\.')}: `))
         expect((JSON.parse(cli.stdout.join('\n')) as SearchPage).taskRows.map((row) => row.taskUid)).toEqual([TASK_UID])
         expect(cli.files.get(PLAN)).toBe(original)
       },

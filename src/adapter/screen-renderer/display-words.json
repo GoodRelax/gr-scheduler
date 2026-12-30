@@ -1717,6 +1717,13 @@
    }
   },
   {
+   "specTableRowId": "PR-58",
+   "label": {
+    "ja": "AI Usage Note",
+    "en": "AI Usage Note"
+   }
+  },
+  {
    "specTableRowId": "PR-51",
    "label": {
     "ja": "ハイパーリンク URL",

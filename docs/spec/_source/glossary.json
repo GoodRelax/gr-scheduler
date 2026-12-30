@@ -1774,8 +1774,8 @@
     "ja": "名は体を表す"
    },
    "definition": {
-    "en": "Priority 9: a name says what it points at. The rule applies NEIM (Name Explaining Its Meaning, rule 07) to the names of GRS JSON. The only abbreviations are `uid`, `id`, Px, Utc and Url, and the words of web standards dx, dy, min, max and hex. The format name MSPDI is a proper name and counts as no abbreviation. The rule wins over `ownerFreeKeys`: `scheduleDataTimeZone` keeps the owner name so that a reader reads it right.",
-    "ja": "優先 9: 名は、指すものを言う。規則 07 の NEIM（名前から意味を読み取れること）を GRS JSON の名に当てた決まり。略は `uid`・`id`・Px・Utc・Url と、Web の決まりが使う語 dx・dy・min・max・hex だけ。形式の名 MSPDI は固有の名で、略に数えない。`ownerFreeKeys` に勝つ: `scheduleDataTimeZone` は、読み違えないよう持ち主の名を残す。"
+    "en": "Priority 9: a name says what it points at. The rule applies NEIM (Name Explaining Its Meaning, rule 07) to the names of GRS JSON. The only abbreviations are `uid`, `id`, Px, Utc, Url and Ai, and the words of web standards dx, dy, min, max and hex. The format name MSPDI is a proper name and counts as no abbreviation. The rule wins over `ownerFreeKeys`: `scheduleDataTimeZone` keeps the owner name so that a reader reads it right.",
+    "ja": "優先 9: 名は、指すものを言う。規則 07 の NEIM（名前から意味を読み取れること）を GRS JSON の名に当てた決まり。略は `uid`・`id`・Px・Utc・Url・Ai と、Web の決まりが使う語 dx・dy・min・max・hex だけ。形式の名 MSPDI は固有の名で、略に数えない。`ownerFreeKeys` に勝つ: `scheduleDataTimeZone` は、読み違えないよう持ち主の名を残す。"
    },
    "xGroup": "designPrinciples",
    "xParent": "namingRules",
@@ -6959,6 +6959,27 @@
    ],
    "xSpecTableRowId": "P-2",
    "xSince": "2026-11-01T00:00:00Z",
+   "xUses": [
+    "grsJsonSchema",
+    "spec",
+    "src",
+    "commandSchema",
+    "mcpText"
+   ]
+  },
+  {
+   "key": "aiUsageNote",
+   "label": {
+    "en": "aiUsageNote",
+    "ja": "aiUsageNote"
+   },
+   "definition": {
+    "en": "Free text in `Task.grs` for estimated and actual AI usage and charges. Omit the key when empty.",
+    "ja": "AI の使用量と料金の見積もりや実績を自由に書く `Task.grs` の文字列。空ならキーを省く。"
+   },
+   "xGroup": "task",
+   "xSpecTableRowId": "P-24",
+   "xSince": "2.1.0",
    "xUses": [
     "grsJsonSchema",
     "spec",
@@ -22299,6 +22320,28 @@
    ],
    "xTags": [
     "notes"
+   ]
+  },
+  {
+   "key": "taskAiUsageNoteField",
+   "label": {
+    "en": "AI Usage Note",
+    "ja": "AI Usage Note"
+   },
+   "definition": {
+    "en": "The Properties Panel field that shows and edits the AI Usage Note of the selected task or milestone.",
+    "ja": "選んだタスクかマイルストーンの AI Usage Note を表示し編集する、プロパティパネルの欄。"
+   },
+   "xGroup": "propertiesPanelFields",
+   "xIdentifier": "aiUsageNoteField",
+   "xOwner": "Task",
+   "xSpecTableRowId": "PR-58",
+   "xUses": [
+    "screen",
+    "spec"
+   ],
+   "xTags": [
+    "aiUsageNote"
    ]
   },
   {
