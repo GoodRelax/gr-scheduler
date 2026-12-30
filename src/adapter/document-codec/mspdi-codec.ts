@@ -17,9 +17,10 @@ import type {
 import {
   DATE_COLUMNS,
   convertedDateTimeOf,
-  instantOnSide,
+  instantOf,
   scheduleDataZoneKeyOf,
   workingCalendarOf,
+  workingTimeSetOf,
   zoneClockOf,
 } from '../../entity/document-model/schedule/schedule'
 import { columnKindOf, isColumnValue } from './grs-json-schema'
@@ -41,6 +42,7 @@ import { claimedFrames, withSlopesReadToFit, writtenSlopeDefinitions } from './m
 import { firstUnusableScheduleValue, mspdiFault, parentsInFileOrder, readXml, writtenXml, type MspdiFault, type MspdiRefusalReason, type UnusableMspdiValue, type XmlElement } from './mspdi-xml'
 import { tasksFromRoot, writtenTasks } from './mspdi-tasks'
 import { mspdiCalendarOf } from './mspdi-progress-reading'
+import { mspdiDateTimeOf, type MspdiProgress } from './mspdi-progress-writing'
 import type { SkippedPredecessorLink } from '../../use-case/import-document/import-document'
 import { calendarsFromRoot, exceptionDaysWithUnreadTimes, type ExceptionDayWithUnreadTimes, writtenCalendars } from './mspdi-calendars'
 
@@ -202,7 +204,11 @@ export function optionalLeaf(name: string, value: unknown): PlacedChild[] {
   return []
 }
 
-const WHOLE_UNITS = 1
+const FULL_ASSIGNMENT_PERCENT = 100
+const CONTACT_MAX_CODE_POINTS = 255
+const MINUTES_PER_HOUR = 60
+const SECONDS_PER_MINUTE = 60
+const COST_FIELD_KIND = 0
 export const ONE_OCCURRENCE = 1
 export const ENDS_BY_FINISH_DATE = 0
 
@@ -788,45 +794,205 @@ export function collection(name: string, rows: readonly XmlElement[]): PlacedChi
   return { element: { name, text: '', children: rows } }
 }
 
-// Spec: IMPS-876, DV-12, DV-1, EX-8
+// Spec: EX-48, IMPS-762
+/** @purity pure */
+function scheduleWithExportCalendar(scheduleData: ScheduleData): ScheduleData {
+  const within = workingCalendarOf(scheduleData)
+  const project = scheduleData.project ?? {}
+  const calendars = scheduleData.calendars ?? []
+  if (calendars.includes(within.calendar)) {
+    return { ...scheduleData, project: { ...project, calendarUid: within.calendar.uid } }
+  }
+  const usedUids = new Set([
+    ...calendars.map((calendar) => calendar.uid),
+    ...(scheduleData.passthroughCalendars ?? []).map(uidOfCarried),
+  ])
+  let calendarUid = 1
+  while (usedUids.has(calendarUid)) calendarUid += 1
+  const { workingTimes } = workingTimeSetOf(within)
+  const weekDays = within.weekDays.map((day) => day.dayWorking === true ? { ...day, workingTimes } : day)
+  return {
+    ...scheduleData,
+    project: { ...project, calendarUid },
+    calendars: [...calendars, { uid: calendarUid, isBaseCalendar: true, weekDays }],
+  }
+}
+
+type SummaryContact =
+  | { readonly hasAssignments: false }
+  | { readonly hasAssignments: true; readonly text: string | undefined }
+
+export interface MspdiAssignees {
+  readonly parentUids: ReadonlySet<number>
+  // Why: an assigned parent whose assignees have no name holds undefined, so its carried Contact is left out too (EX-50).
+  readonly contactsByTaskUid: ReadonlyMap<number, string | undefined>
+  readonly unitsPercentByAssignmentUid: ReadonlyMap<number, number>
+  readonly summaryContact: SummaryContact
+}
+
+/** @purity pure */
+function carriedIntegerOf(element: MspdiElement, name: string): number | null {
+  const value = element[name]
+  return wholeNumberOf(typeof value === 'string' ? value : null)
+}
+
+// Spec: EX-50
+/** @purity pure */
+function contactOf(names: readonly string[]): string | undefined {
+  const contactNames = names.filter((name) => name.trim().length > 0)
+  if (contactNames.length === 0) return undefined
+  return Array.from(contactNames.join(', ')).slice(0, CONTACT_MAX_CODE_POINTS).join('')
+}
+
+// Spec: EX-5, MR-4
+/** @purity pure */
+function summaryContactOf(scheduleData: ScheduleData, resourceNames: ReadonlyMap<number, string | undefined>): SummaryContact {
+  const held = (scheduleData.passthroughAssignments ?? [])
+    .filter((row) => carriedIntegerOf(row.mspdiElement, 'TaskUID') === PROJECT_SUMMARY_UID)
+  if (held.length === 0) return { hasAssignments: false }
+  const names: string[] = []
+  for (const { mspdiElement } of held) {
+    const uid = carriedIntegerOf(mspdiElement, 'ResourceUID')
+    if (uid === null) continue
+    const name = resourceNames.get(uid)
+    if (name !== undefined) names.push(name)
+  }
+  return { hasAssignments: true, text: contactOf(names) }
+}
+
+// Spec: EX-14, EX-41, EX-50, AS-13
+/** @purity pure */
+function mspdiAssigneesOf(scheduleData: ScheduleData): MspdiAssignees {
+  const parentUids = new Set<number>()
+  for (const task of scheduleData.tasks ?? []) {
+    if (task.parentTaskUid !== undefined) parentUids.add(task.parentTaskUid)
+  }
+  const resourceNames = new Map((scheduleData.resources ?? []).map((resource) => [resource.uid, resource.name] as const))
+  for (const { mspdiElement } of scheduleData.passthroughResources ?? []) {
+    const uid = carriedIntegerOf(mspdiElement, 'UID')
+    const name = mspdiElement['Name']
+    if (uid !== null && typeof name === 'string' && !resourceNames.has(uid)) resourceNames.set(uid, name)
+  }
+  const assignmentsByTaskUid = new Map<number, Map<number, Assignment>>()
+  for (const assignment of scheduleData.assignments ?? []) {
+    const { taskUid, resourceUid } = assignment
+    if (taskUid === undefined || resourceUid === undefined || !resourceNames.has(resourceUid)) continue
+    const assignments = assignmentsByTaskUid.get(taskUid) ?? new Map<number, Assignment>()
+    if (!assignments.has(resourceUid)) assignments.set(resourceUid, assignment)
+    assignmentsByTaskUid.set(taskUid, assignments)
+  }
+  const contactsByTaskUid = new Map<number, string | undefined>()
+  const unitsPercentByAssignmentUid = new Map<number, number>()
+  for (const [taskUid, assignments] of assignmentsByTaskUid) {
+    if (parentUids.has(taskUid)) {
+      const names: string[] = []
+      for (const resourceUid of assignments.keys()) {
+        const name = resourceNames.get(resourceUid)
+        if (name !== undefined) names.push(name)
+      }
+      contactsByTaskUid.set(taskUid, contactOf(names))
+      continue
+    }
+    const sharePercent = Math.floor(FULL_ASSIGNMENT_PERCENT / assignments.size)
+    const remainderPercent = FULL_ASSIGNMENT_PERCENT - sharePercent * assignments.size
+    const primary = assignments.values().next().value
+    for (const assignment of assignments.values()) {
+      unitsPercentByAssignmentUid.set(assignment.uid, sharePercent + (assignment === primary ? remainderPercent : 0))
+    }
+  }
+  return {
+    parentUids,
+    contactsByTaskUid,
+    unitsPercentByAssignmentUid,
+    summaryContact: summaryContactOf(scheduleData, resourceNames),
+  }
+}
+
+// Spec: EX-52
+/** @purity pure */
+function withoutCostFieldValues(elements: readonly XmlElement[]): readonly XmlElement[] {
+  const costFieldIds = new Set<string>()
+  const costDefinitions = new Set<XmlElement>()
+  const definitions = elements.flatMap((element) => element.name === 'ExtendedAttributes' ? element.children : [])
+  for (const definition of definitions) {
+    if (definition.name !== 'ExtendedAttribute' || integerColumn(definition, 'CFType') !== COST_FIELD_KIND) continue
+    costDefinitions.add(definition)
+    const fieldId = textColumn(definition, 'FieldID')
+    if (fieldId !== null && fieldId.trim().length > 0) costFieldIds.add(fieldId)
+  }
+  if (costDefinitions.size === 0) return elements
+  /** @purity pure */
+  const isCostField = (element: XmlElement): boolean => {
+    if (element.name !== 'ExtendedAttribute') return false
+    const fieldId = textColumn(element, 'FieldID')
+    return fieldId !== null && costFieldIds.has(fieldId)
+  }
+  return elements.map(
+    /** @purity pure */
+    (element) => {
+      if (element.name === 'ExtendedAttributes') {
+        const children = element.children.map((definition) => costDefinitions.has(definition)
+          ? { ...definition, children: definition.children.filter((child) => child.name !== 'ValueList') }
+          : definition)
+        return { ...element, children }
+      }
+      if (!['Tasks', 'Resources', 'Assignments'].includes(element.name)) return element
+      const children = element.children.map((row) => ['Task', 'Resource', 'Assignment'].includes(row.name)
+        ? { ...row, children: row.children.filter((child) => !isCostField(child)) }
+        : row)
+      return { ...element, children }
+    },
+  )
+}
+
+// Spec: IMPS-876, DV-12, DV-1, EX-7, EX-8, EX-48
 /** @purity pure */
 function writtenProjectChildren(scheduleData: ScheduleData, lastSaved: string): WrittenElements {
-  const project = scheduleData.project ?? {}
-  const { frames, notices: frameNotices } = claimedFrames(scheduleData)
+  const schedule = scheduleWithExportCalendar(scheduleData)
+  const project = schedule.project ?? {}
+  const { frames, notices: frameNotices } = claimedFrames(schedule)
   const definitions = writtenSlopeDefinitions(frames, project.grs?.passthrough)
-  const carried = definitions.passthrough
+  const { FinishDate: _originalFinish, ...carried } = definitions.passthrough ?? {}
+  const assignees = mspdiAssigneesOf(schedule)
+  const within = workingCalendarOf(schedule)
+  const tasks = writtenTasks(schedule, frames, assignees, within)
   const named: PlacedChild[] = [
     ...absentLeaf(carried, 'SaveVersion', GRS_SAVE_VERSION),
     ...absentLeaf(carried, 'CurrencyCode', UNSTATED_CURRENCY_CODE),
-    ...writtenColumns(project, PROJECT_COLUMNS),
+    ...writtenColumns({
+      ...project,
+      startDate: project.startDate === undefined ? undefined : mspdiDateTimeOf(project.startDate, within, 'start'),
+      statusDate: project.statusDate === undefined ? undefined : mspdiDateTimeOf(project.statusDate, within, 'finish'),
+    }, PROJECT_COLUMNS),
     leaf('LastSaved', lastSaved),
-    ...(carried?.['FinishDate'] === undefined ? optionalLeaf('FinishDate', latestTaskFinish(scheduleData)) : []),
+    ...optionalLeaf('FinishDate', latestTaskFinish(tasks.progressByUid)),
     ...definitions.named,
   ]
   const lists = [
-    ['Calendars', writtenCalendars(scheduleData)],
-    ['Tasks', writtenTasks(scheduleData, frames)],
-    ['Resources', writtenResources(scheduleData)],
-    ['Assignments', writtenAssignments(scheduleData)],
+    ['Calendars', writtenCalendars(schedule)],
+    ['Tasks', tasks],
+    ['Resources', writtenResources(schedule)],
+    ['Assignments', writtenAssignments(schedule, assignees, tasks.progressByUid)],
   ] as const
   const listed = writtenLists(lists.map(([name, written]) => [name, written.elements] as const), carried)
+  const elements = writtenChildren(PATHS.project, [...named, ...listed.collections], listed.rest)
   return {
-    elements: writtenChildren(PATHS.project, [...named, ...listed.collections], listed.rest),
+    elements: withoutCostFieldValues(elements),
     notices: [...frameNotices, ...lists.flatMap(([, written]) => written.notices)],
   }
 }
 
+// Spec: EX-7, DV-1
 /** @purity pure */
-function latestTaskFinish(scheduleData: ScheduleData): string | null {
+function latestTaskFinish(progressByUid: ReadonlyMap<number, MspdiProgress>): string | null {
   let latest: string | null = null
   let latestInstant: number | null = null
-  const within = workingCalendarOf(scheduleData)
-  for (const task of scheduleData.tasks ?? []) {
-    const instant = instantOnSide(within, task.finish, 'finish')
+  for (const { dates } of progressByUid.values()) {
+    const instant = instantOf(dates.finish)
     if (instant === null) continue
     if (latestInstant === null || instant > latestInstant) {
       latestInstant = instant
-      latest = task.finish
+      latest = dates.finish
     }
   }
   return latest
@@ -867,8 +1033,9 @@ export function splicedRows(
 }
 
 /** @purity pure */
-function isSummaryElement(element: MspdiElement): boolean {
-  return element['UID'] === String(PROJECT_SUMMARY_UID) && element['OutlineLevel'] === String(PROJECT_SUMMARY_OUTLINE_LEVEL)
+export function isSummaryElement(element: MspdiElement): boolean {
+  return carriedIntegerOf(element, 'UID') === PROJECT_SUMMARY_UID
+    && carriedIntegerOf(element, 'OutlineLevel') === PROJECT_SUMMARY_OUTLINE_LEVEL
 }
 
 /** @purity pure */
@@ -892,14 +1059,66 @@ function writtenResources(scheduleData: ScheduleData): WrittenElements {
   return splicedRows(rows, carriedRowsOf(scheduleData.passthroughResources, 'precedingResourceUid'), PATHS.resource)
 }
 
-// Spec: EX-14, DV-15
+const ASSIGNMENT_DATE_COLUMNS: ColumnPairs = [
+  ['start', 'Start'], ['finish', 'Finish'], ['actualStart', 'ActualStart'], ['actualFinish', 'ActualFinish'],
+]
+
+const EXCLUDED_ASSIGNMENT_PASSTHROUGH_CHILDREN: ReadonlySet<string> = new Set([
+  'Units', 'Start', 'Finish', 'ActualStart', 'ActualFinish', 'Stop', 'Resume', 'ResumeValid', 'PercentWorkComplete',
+])
+
+// Spec: EX-9, EX-38
 /** @purity pure */
-function writtenAssignments(scheduleData: ScheduleData): WrittenElements {
-  const rows = (scheduleData.assignments ?? []).map(/** @purity pure */ (assignment) => {
-    const carried = assignment.grs?.passthrough
-    const named = [...writtenColumns(assignment, ASSIGNMENT_COLUMNS), ...absentLeaf(carried, 'Units', String(WHOLE_UNITS))]
+function workTextOf(durationMinutes: number, unitsPercent: number): string {
+  const hundredthsOfMinute = durationMinutes * unitsPercent
+  const wholeMinutes = Math.floor(hundredthsOfMinute / FULL_ASSIGNMENT_PERCENT)
+  const seconds = (hundredthsOfMinute % FULL_ASSIGNMENT_PERCENT) * SECONDS_PER_MINUTE / FULL_ASSIGNMENT_PERCENT
+  return `PT${Math.floor(wholeMinutes / MINUTES_PER_HOUR)}H${wholeMinutes % MINUTES_PER_HOUR}M${seconds}S`
+}
+
+// Spec: EX-38, EX-39, DV-22, DV-23, DV-24
+/** @purity pure */
+function writtenAssignmentColumns(progress: MspdiProgress, unitsPercent: number): PlacedChild[] {
+  const named = [
+    leaf('Units', String(unitsPercent / FULL_ASSIGNMENT_PERCENT)),
+    ...writtenColumns(progress.dates, ASSIGNMENT_DATE_COLUMNS),
+  ]
+  const durations = progress.durations
+  if (durations === undefined) return named
+  return [
+    ...named,
+    leaf('ActualWork', workTextOf(durations.mspdiActualDurationMinutes, unitsPercent)),
+    leaf('RemainingWork', workTextOf(durations.remainingDurationMinutes, unitsPercent)),
+    leaf('Work', workTextOf(durations.durationMinutes, unitsPercent)),
+  ]
+}
+
+// Spec: EX-5, EX-14, EX-38, EX-39, EX-41
+/** @purity pure */
+function writtenAssignments(
+  scheduleData: ScheduleData,
+  assignees: MspdiAssignees,
+  progressByUid: ReadonlyMap<number, MspdiProgress>,
+): WrittenElements {
+  const rows: WrittenRow[] = []
+  for (const assignment of scheduleData.assignments ?? []) {
+    const unitsPercent = assignees.unitsPercentByAssignmentUid.get(assignment.uid)
+    if (assignment.taskUid === undefined || unitsPercent === undefined) continue
+    const progress = progressByUid.get(assignment.taskUid)
+    if (progress === undefined) continue
+    const carried = Object.fromEntries(Object.entries(assignment.grs?.passthrough ?? {})
+      .filter(([name]) => !EXCLUDED_ASSIGNMENT_PASSTHROUGH_CHILDREN.has(name)))
+    const named = [...writtenColumns(assignment, ASSIGNMENT_COLUMNS), ...writtenAssignmentColumns(progress, unitsPercent)]
     const children = writtenChildren(PATHS.assignment, named, carried)
-    return { uid: assignment.uid, element: { name: 'Assignment', text: '', children } }
-  })
-  return splicedRows(rows, carriedRowsOf(scheduleData.passthroughAssignments, 'precedingAssignmentUid'), PATHS.assignment)
+    rows.push({ uid: assignment.uid, element: { name: 'Assignment', text: '', children } })
+  }
+  const carried = carriedRowsOf(scheduleData.passthroughAssignments, 'precedingAssignmentUid').filter(
+    /** @purity pure */
+    (row) => {
+      const taskUid = carriedIntegerOf(row.mspdiElement, 'TaskUID')
+      // TODO(spec): EX-41 Does EX-41 override EX-3 and DF-3 when a carried TaskUID is absent or names no written task?
+      return taskUid !== PROJECT_SUMMARY_UID && (taskUid === null || !progressByUid.has(taskUid))
+    },
+  )
+  return splicedRows(rows, carried, PATHS.assignment)
 }

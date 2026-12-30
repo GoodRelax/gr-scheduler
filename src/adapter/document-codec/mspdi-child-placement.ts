@@ -135,10 +135,37 @@ function elementsOfValue(name: string, value: MspdiValue, path: string): XmlElem
   return [{ name, text: '', children: placedChildren(at, elementsOfHeld(value, at), [], 'siblings') }]
 }
 
+const ORIGINAL_WORK_AND_COST: ReadonlySet<string> = new Set([
+  'Work', 'RegularWork', 'OvertimeWork', 'ActualWork', 'ActualOvertimeWork',
+  'ActualWorkProtected', 'ActualOvertimeWorkProtected', 'RemainingWork',
+  'RemainingOvertimeWork', 'WorkVariance', 'BudgetWork',
+  'Cost', 'OvertimeCost', 'ActualCost', 'ActualOvertimeCost', 'RemainingCost',
+  'RemainingOvertimeCost', 'FixedCost', 'FixedCostAccrual', 'CostVariance',
+  'BudgetCost', 'ACWP', 'BCWS', 'BCWP', 'CV', 'SV', 'VAC',
+  'StandardRate', 'OvertimeRate', 'CostPerUse', 'Rates', 'TimephasedData',
+])
+
+const WORK_AND_COST_PARENTS: ReadonlySet<string> = new Set([
+  'Project/Tasks/Task',
+  'Project/Tasks/Task/Baseline',
+  'Project/Resources/Resource',
+  'Project/Resources/Resource/Baseline',
+  'Project/Assignments/Assignment',
+  'Project/Assignments/Assignment/Baseline',
+])
+
+// Spec: IMPS-878, EX-3, EX-42, EX-43, EX-52
+/** @purity pure */
+function canCarryChild(path: string, name: string): boolean {
+  if (isGrsNoteKey(name) || !isXmlElementName(name)) return false
+  if (!WORK_AND_COST_PARENTS.has(path)) return true
+  return !ORIGINAL_WORK_AND_COST.has(name)
+}
+
 /** @purity pure */
 function elementsOfHeld(held: HeldValues, path: string): XmlElement[] {
   return Object.entries(held)
-    .filter(([name]) => !isGrsNoteKey(name) && isXmlElementName(name))
+    .filter(([name]) => canCarryChild(path, name))
     .flatMap(([name, value]) => elementsOfValue(name, value, path))
 }
 
