@@ -206,6 +206,8 @@
     - `nextStep` は空にする（`RS-68` が前例）。語はオーナーが BGQA138 の問 1 で認めた文そのままで、上限の数が直す手がかりを兼ねる。次の手段の文を足すと、オーナーの認めていない外の文が増える。
     - 作法: 字を入れなかった 2 つ（`RS-130`・`RS-132`）は入力を受け付けない `NT-1`、入る分を入れた `RS-131` は注意付きで受け付けた `NT-5`。打つ手を止めないよう、`RS-130`・`RS-131` は時間で消す（`NT-2` が読み終える前に消さない）。`RS-132` は貼り付けた URL がどこにも入らないので、人が消すまで出す。
     - `IMPS-2014` の見出し 2 つ・行の形・次にすることの文は、`DIFFERENCE_REVIEW_PARTS`（`tools/generate_display_words.py`）に部品を足し、辞書の `differenceReview` に置く（名の案: `cutTextsHeading`・`leftOutHyperlinkUrlsHeading`・`cutTextRow`・`brokenSpotsCutNextStep`）。
+    - 差し込みを運ぶ値（コードの席の問い 5）: 知らせの状態機械の出来事 `notificationRaised` と、出している知らせの状態の `carries` に、`fieldName`（画面に描いた欄の項目名、描いた言語の語、無いときは `null`）と `characterLimit`（列の上限、無いときは `null`）を足す。`{count}` は `affectedCount` が運ぶ。名は既存の `callerName`・`affectedCount` にそろえ、`state-machines.json` にも `src/` の名にも同じ名が無い（`fieldName` は描き手の書式の鍵にだけある）。11 と同じく Implementer の PR で入れる。
+    - `IMPS-2014` の行の物の示し方の語（コードの席の知らせ 6）: 名前のある物は「{entity}「{name}」」／"the {entity} \"{name}\""。名前の無い物は、オーナーが問 2 で認めた例の形「名前の無い{entity}（上から {number} 番目）」／"the unnamed {entity} ({ordinal} from the top)" に従う。担当の物の種類の語は、辞書に既にある「担当」／"Assignee" に合わせ、文の中では "assignee" と書く（"resource" は使わない）。どれも認めた例か既存の語の形なので、新しい裁定は要らない。
     - 行を足すとき、Implementer は `IMPS-2222`〜`IMPS-2224` の「告げる文を「…」とする」の文を「告げる理由を表 T-233 の `RS-130`（語は `FR-038` の辞書）とする」の形に書き換える。行がまだ無いので、本 CR は行の ID を仕様の行に書いていない（書くと検査が無い行を指すと断る）。
 11. 状態機械（コードの席の問い 1 への答え）。`docs/spec/_source/state-machines.json` の出来事 `brokenSpotsAsked` と状態 `awaitingBrokenSpotsAnswer` の `carries` に、2 つを足す。
     - `cutTexts`（rows: `FR-382`・`FR-396`。注: 「続けたときに後ろを切る文（表 T-660 の `IMPS-2012` の ③）。1 つにつき、物の種類・物の名前（名前の無い物は並びの順）・列の鍵・今の字の数・上限」）。
