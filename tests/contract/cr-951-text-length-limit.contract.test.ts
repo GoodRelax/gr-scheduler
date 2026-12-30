@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { documentFromJson, jsonFromDocument } from '../../src/adapter/document-codec/document-codec'
+import { clientNameOf } from '../../src/adapter/mcp-tool-translator/mcp-protocol-answers'
 import {
   TEXT_COLUMN_LENGTHS,
   codePointCountOf,
@@ -10,10 +11,13 @@ import {
   type Document,
   type TextColumn,
 } from '../../src/entity/document-model/document/document'
+import { relayPageAdmittedOf } from '../../src/framework/single-html-shell/agent-api-relay-link'
 import { editDocument } from '../../src/use-case/edit-document/edit-document'
 import { readRepoFile } from '../spec-files'
 import { asDocument, taskOf, taskRow } from '../unit/cr-646-stage'
 import { agentApiOf, windowStage } from './cr-760-stage'
+import { openRelayLinkThroughSession } from './relay-link-harness'
+import { PAGE_AGENT_API_VERSION } from './relay-page-versions'
 
 const UID = 12
 const BUILT = '2.1.0'
@@ -38,7 +42,7 @@ function applied(api: ReturnType<typeof agentApiOf>, commands: readonly unknown[
 
 // Spec: IMPS-2220
 describe('IMPS-2220 the text columns and their limits come from the published schema alone', () => {
-  const schema = JSON.parse(readRepoFile('docs/spec/_source/grs-document.schema.json')) as Record<string, unknown>
+  const schema = JSON.parse(readRepoFile('docs/spec/_source/grs-document.schema.json', 'utf8')) as Record<string, unknown>
 
   function boundedTexts(node: unknown, found: number[]): number[] {
     if (Array.isArray(node)) node.forEach((one) => boundedTexts(one, found))
@@ -242,7 +246,7 @@ describe('SCN-387 a command one character over the limit is refused and writes n
   it('refuses the whole batch when one command of it carries a text over the limit', async () => {
     const api = agentApiOf(await windowStage(plan()))
     const before = JSON.stringify(api.readDocument(true, [], []))
-    const group = (api.readDocument(true, [], []) as unknown as Document).scheduleData.taskGroups[0]!.id
+    const group = (api.readDocument(true, [], []) as unknown as Document).scheduleData.taskGroups?.[0]?.id
     const result = applied(api, [
       { type: 'editTaskGroup', taskGroupId: group, set: { name: text(513) } },
       { type: 'editTask', taskUid: UID, set: { name: 'Design 2' } },
@@ -264,5 +268,62 @@ describe('SCN-385 a document with every text column at its limit opens again aft
     expect(taskOf(back, UID).name).toBe(text(512))
     expect(taskOf(back, UID).hyperlink).toBe(text(512))
     expect(back.scheduleData.project?.name).toBe(text(255))
+  })
+})
+
+// Spec: IMPS-2226, ED-2
+describe('SCN-388 a caller name over the Editor name limit is no name, never cut', () => {
+  const over = text(512, '\u{1F600}') + 'x'
+  const atLimit = text(512, '\u{1F600}')
+
+  it('the relay takes a name of 512 characters, 1024 UTF-16 units, and drops one of 513', () => {
+    expect(clientNameOf({ clientInfo: { name: atLimit } })).toBe(atLimit)
+    expect(clientNameOf({ clientInfo: { name: over } })).toBeNull()
+  })
+
+  it('the page reads a name over the limit in the admission as no name', () => {
+    const word = (callerName: string) => JSON.stringify({ jsonrpc: '2.0', method: 'relayPageAdmitted', params: { callerName } })
+    expect(relayPageAdmittedOf(word(atLimit))?.callerName).toBe(atLimit)
+    expect(relayPageAdmittedOf(word(over))?.callerName).toBeNull()
+  })
+
+  it('the page answers a request carrying a name over the limit with the Agent API for no name', async () => {
+    const asked: (string | null)[] = []
+    const sockets: { emit: (type: string, event?: unknown) => void }[] = []
+    const api = new Proxy({} as Record<string, unknown>, {
+      get: (_held, member) => {
+        if (member === 'pageAgentApiVersion') return PAGE_AGENT_API_VERSION
+        if (member === 'newestKnownGrsJsonVersion') return BUILT
+        if (member === 'then') return undefined
+        return () => ({ isAccepted: true, stamp: 'stamp-1' })
+      },
+    })
+    openRelayLinkThroughSession(
+      (caller) => (asked.push(caller), api as never),
+      { hash: '#a-key-for-the-page-link-0123456789', host: '127.0.0.1:1' },
+      () => {
+        const listeners = new Map<string, ((event: unknown) => void)[]>()
+        const socket = {
+          onopen: null, onmessage: null, onclose: null, onerror: null,
+          addEventListener: (type: string, listener: (event: unknown) => void) => void listeners.set(type, [...(listeners.get(type) ?? []), listener]),
+          removeEventListener: () => undefined,
+          send: () => undefined,
+          close: () => undefined,
+          emit: (type: string, event: unknown = {}) => {
+            for (const listener of listeners.get(type) ?? []) listener(event)
+            const property = (socket as unknown as Record<string, unknown>)[`on${type}`]
+            if (typeof property === 'function') property(event)
+          },
+        }
+        sockets.push(socket)
+        return socket as unknown as WebSocket
+      },
+    )
+    const socket = sockets[0]!
+    socket.emit('open')
+    socket.emit('message', { data: JSON.stringify({ jsonrpc: '2.0', id: 5, method: 'readStamp', params: {}, callerName: over }) })
+    for (let step = 0; step < 20; step += 1) await Promise.resolve()
+    expect(asked.length).toBeGreaterThan(1)
+    expect(asked.every((one) => one === null)).toBe(true)
   })
 })
