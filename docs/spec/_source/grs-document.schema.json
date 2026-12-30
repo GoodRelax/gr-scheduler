@@ -1292,7 +1292,7 @@
        "minimum": 0
       },
       "aiUsageNote": {
-       "description": "AI Usage Note for a task or milestone. Use one string for estimated and actual AI usage and charges. Line breaks are allowed. Omit the key when empty. GRS stores the text without calculations. Example: 'Estimate: 5% of the weekly limit. Actual: 7% of the weekly limit, 340,000 tokens, USD 1.20.'",
+       "description": "AI Usage Note for a task or milestone. Use one string for estimated and actual AI usage and charges. GRS keeps line breaks. Omit the key when the note is empty. GRS stores the text without calculations. Example: 'Estimate: 5% of the weekly limit. Actual: 7% of the weekly limit, 340,000 tokens, USD 1.20.'",
        "type": "string",
        "minLength": 1,
        "maxLength": 1024

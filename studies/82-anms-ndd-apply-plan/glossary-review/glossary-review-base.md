@@ -19,7 +19,7 @@
 
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
-| 1 | `taskAiUsageNoteField` | AI Usage Note | AI Usage Note | Task | プロパティパネルの欄 | The Properties Panel field for editing the AI Usage Note of a task or milestone. |
+| 1 | `taskAiUsageNoteField` | AI Usage Note | AI Usage Note | Task | プロパティパネルの欄 | The Properties Panel field that shows and edits the AI Usage Note of the selected task or milestone. |
 
 ## MCP の説明だけに出る語（0 語）
 

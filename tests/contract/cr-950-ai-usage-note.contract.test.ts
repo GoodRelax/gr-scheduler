@@ -224,6 +224,9 @@ it('SCN-364 advertises, sets, keeps and clears the note through the relay and Ag
   expect(read().name).toBe(rename.set.name)
   expect(api.applyCommands({ expectedStamp: api.readStamp(), commands: [setNote(LIMIT)] }).isAccepted).toBe(true)
   expect(read().grs.aiUsageNote).toBe(LIMIT)
+  const blank = '  \n '
+  expect(api.applyCommands({ expectedStamp: api.readStamp(), commands: [setNote(blank)] }).isAccepted).toBe(true)
+  expect(read().grs.aiUsageNote).toBe(blank)
 })
 
 // Spec: SCN-365, IMPS-2197, AG-3

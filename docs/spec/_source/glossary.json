@@ -22329,7 +22329,7 @@
     "ja": "AI Usage Note"
    },
    "definition": {
-    "en": "The Properties Panel field for editing the AI Usage Note of a task or milestone.",
+    "en": "The Properties Panel field that shows and edits the AI Usage Note of the selected task or milestone.",
     "ja": "選んだタスクかマイルストーンの AI Usage Note を表示し編集する、プロパティパネルの欄。"
    },
    "xGroup": "propertiesPanelFields",
