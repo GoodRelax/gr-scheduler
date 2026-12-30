@@ -5,6 +5,7 @@
 // @publishes table T-064 row PI-22
 
 import type {
+  ChangedFileAsk,
   ChosenFileWrite,
   ChosenWriteDestination,
   FileStore,
@@ -26,6 +27,7 @@ import {
 } from './file-gateway-results'
 
 export type {
+  ChangedFileAsk,
   ChosenFileWrite,
   ChosenWriteDestination,
   FileReading,
@@ -80,6 +82,8 @@ export type DocumentFileSaveRequest =
       readonly destination: 'openedFile'
       readonly content: SaveFileContent
       readonly form: SaveFileForm
+      // Spec: IMPS-2140, QN-21
+      readonly confirmChangedOverwrite: ChangedFileAsk
     }
   | ChosenFileSaveRequest
 
@@ -92,6 +96,8 @@ export interface ChosenFileSaveRequest {
   readonly identity: DocumentIdentity
   projectIdentityFromText(text: string): ProjectIdentity | null
   confirmOverwrite(): Promise<boolean>
+  // Spec: IMPS-2141, QN-21
+  confirmChangedOverwrite: ChangedFileAsk
 }
 
 export type DocumentFileSaving =
@@ -132,7 +138,7 @@ async function askToWriteOver(
   return await request.confirmOverwrite()
 }
 
-// Spec: FR-060, FR-096, IMPS-969
+// Spec: FR-060, FR-096, IMPS-969, IMPS-2140, IMPS-2141
 /** @purity non-pure */
 export async function saveDocumentFile(
   store: FileStore,
@@ -148,6 +154,7 @@ export async function saveDocumentFile(
       isBecomingOpenedFile: isRoundTripForm(request.form),
       // Why: asked by the store once the destination is open, so it is read only once.
       askToWriteOver: (destination) => askToWriteOver(request, destination),
+      askToWriteOverChange: request.confirmChangedOverwrite,
     }
     return savingOfWriting(await store.writeChosenFile(write))
   }
@@ -161,7 +168,7 @@ export async function saveDocumentFile(
       ),
     }
   }
-  return savingOfWriting(await store.overwriteOpenedFile(bytes))
+  return savingOfWriting(await store.overwriteOpenedFile(bytes, request.confirmChangedOverwrite))
 }
 
 // <generated -- do not edit by hand>

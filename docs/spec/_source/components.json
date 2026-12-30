@@ -1448,6 +1448,13 @@
   },
   {
    "source": "McpRelayServer",
+   "target": "ImportScheduleFromImage",
+   "arrow": "dependency",
+   "label": "calls",
+   "description": "McpRelayServer calls what ImportScheduleFromImage publishes, to answer readHowToConvertScheduleToGrsJson itself (AG-12 (4), FR-392)"
+  },
+  {
+   "source": "McpRelayServer",
    "target": "McpToolTranslator",
    "arrow": "dependency",
    "label": "translate tool calls",
@@ -1508,6 +1515,20 @@
    "arrow": "dependency",
    "label": "calls",
    "description": "AgentApiEndpoint calls what SearchTasks publishes"
+  },
+  {
+   "source": "AgentApiEndpoint",
+   "target": "DocumentSettings",
+   "arrow": "dependency",
+   "label": "time of day shown",
+   "description": "reads whether the document shows the time of day, for the check of actual dates"
+  },
+  {
+   "source": "AgentApiEndpoint",
+   "target": "ValidateImportedDocument",
+   "arrow": "dependency",
+   "label": "document rules",
+   "description": "counts the rules that the document breaks, for validateDocument"
   },
   {
    "source": "AnnotateSchedule",

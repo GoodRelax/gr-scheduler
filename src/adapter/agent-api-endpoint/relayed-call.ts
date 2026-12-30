@@ -8,10 +8,14 @@
 import { base64Of, isMemberName, isParameterized, messageOf } from './agent-api-answers'
 import type {
   AgentApi,
+  CheckKind,
   DelayDiagnosisPartName,
   DocumentPartName,
   ExportOutcome,
   ImportSource,
+  ReadTaskColumnKey,
+  ReadTaskPlanRange,
+  ReadTaskProgressStatus,
   WriteRequest,
 } from './agent-api-members'
 
@@ -27,12 +31,15 @@ export interface RelayedParams {
   readStamp: {}
   readSelection: {}
   readSearchRows: { word: string; followsScreenFiltersAndSort: boolean; offset: number; limit: number }
+  readTasks: { taskUids: readonly number[]; progressStatuses: readonly ReadTaskProgressStatus[]; overlapsRange: ReadTaskPlanRange; isDelayedOnly: boolean; columnKeys: readonly ReadTaskColumnKey[]; offset: number; limit: number }
+  validateDocument: { checkKinds: readonly CheckKind[] }
   readTableRows: { table: 'delayDiagnosisReport' | 'resourceList' | 'fixProposals' | 'fixLog'; word: string; followsScreenFiltersAndSort: boolean; offset: number; limit: number }
   readDrawnTasks: {}
   readDelayDiagnosis: { parts: readonly DelayDiagnosisPartName[]; limit: number }
   applyCommands: { request: WriteRequest }
   importDocument: { source: ImportSource }
   requestOpenFile: {}
+  reopenFile: { canDiscardUnsavedEdits: boolean; expectedStamp: DocumentStamp }
   applyFixProposals: { expectedStamp: DocumentStamp; fixProposalKeys: readonly string[] }
   undoEdit: { expectedStamp: DocumentStamp }
   redoEdit: { expectedStamp: DocumentStamp }
@@ -61,10 +68,13 @@ export interface RelayedParams {
 const MEMBER_PARAMETERS = {
   readDocument: ['includesPassthrough', 'taskUids', 'parts'],
   readSearchRows: ['word', 'followsScreenFiltersAndSort', 'offset', 'limit'],
+  readTasks: ['taskUids', 'progressStatuses', 'overlapsRange', 'isDelayedOnly', 'columnKeys', 'offset', 'limit'],
+  validateDocument: ['checkKinds'],
   readTableRows: ['table', 'word', 'followsScreenFiltersAndSort', 'offset', 'limit'],
   readDelayDiagnosis: ['parts', 'limit'],
   applyCommands: ['request'],
   importDocument: ['source'],
+  reopenFile: ['canDiscardUnsavedEdits', 'expectedStamp'],
   applyFixProposals: ['expectedStamp', 'fixProposalKeys'],
   undoEdit: ['expectedStamp'],
   redoEdit: ['expectedStamp'],

@@ -8,6 +8,7 @@ import {
   compareDays,
   DATE_COLUMNS,
   dayOf,
+  convertedDateTimeOf,
   instantOf,
   instantOnSideReader,
   isNonDaylightTimeZoneKey,
@@ -15,9 +16,11 @@ import {
   sideOfTaskColumn,
   standardTimeZoneKeyOf,
   startSideOf,
+  scheduleDataZoneKeyOf,
   textOfInstant,
   workingCalendarOf,
   workingSpansReader,
+  zoneClockOf,
   type BaselineTask,
   type CalendarDay,
   type DateTimeSide,
@@ -88,6 +91,7 @@ export type ProjectCommand =
       readonly set?: EditProjectSet
       readonly clear?: readonly EditProjectClear[]
     }
+  | { readonly type: 'setStatusDateToNow' }
   | {
       readonly type: 'setScheduleDataTimeZone'
       readonly scheduleDataTimeZone: NonNullable<ScheduleData['scheduleDataTimeZone']>
@@ -103,10 +107,23 @@ const NO_PROJECT: Project = {}
 
 // Spec: CM-104, CM-94, CM-98, IMPS-312
 /** @purity pure */
-export function editProject(document: Document, command: ProjectCommand): EditResult {
+export function editProject(document: Document, command: ProjectCommand, writtenAt?: string): EditResult {
   if (command.type === 'editProject') return projectEdited(document, command)
+  if (command.type === 'setStatusDateToNow') return statusDateSetToNow(document, writtenAt)
   if (command.type === 'setScheduleDataTimeZone') return withScheduleDataTimeZone(document, command.scheduleDataTimeZone)
   return withScheduleTimesShifted(document, command.minutes)
+}
+
+// Spec: FR-387, CM-124, UN-25, IMPS-2155, IMPS-2156
+// Why: the write hands over the time it stamps the document with, so the status date and the stamp name one moment.
+/** @purity pure */
+function statusDateSetToNow(document: Document, writtenAt: string | undefined): EditResult {
+  const zoneMinutes = zoneClockOf(scheduleDataZoneKeyOf(document.scheduleData)).offsetMinutes
+  const now = writtenAt === undefined ? null : instantOf(convertedDateTimeOf(writtenAt, zoneMinutes, zoneMinutes).text)
+  if (now === null) return refusedEdit([reject('CM-124', 'IMPS-2155', 'the write hands over no time for the status date')])
+  const project: Project = { ...(document.scheduleData.project ?? NO_PROJECT), statusDate: textOfInstant(now) }
+  const refusal = statusDateRefusal(project, 'CM-124')
+  return refusal === null ? acceptedEdit(withScheduleData(document, { project })) : refusedEdit([refusal])
 }
 
 type ProjectRule = (project: Project) => Refusal | null
@@ -115,15 +132,15 @@ type ProjectRule = (project: Project) => Refusal | null
 const PROJECT_RULES: Readonly<Partial<Record<string, ProjectRule>>> = {
   '/title': (project) => (project.title === '' ? reject('CM-104', 'FR-035', 'the document name may not be an empty string') : null),
   '/startDate': (project) => (isCommandDateTime(project.startDate) ? null : reject('CM-104', 'PF-8', `startDate is not a date: ${String(project.startDate)}`)),
-  '/statusDate': statusDateRefusal,
+  '/statusDate': (project) => statusDateRefusal(project, 'CM-104'),
 }
 
 /** @purity pure */
-function statusDateRefusal(project: Project): Refusal | null {
+function statusDateRefusal(project: Project, row: string): Refusal | null {
   const statusDay = isCommandDateTime(project.statusDate) ? dayOf(project.statusDate) : null
-  if (statusDay === null) return reject('CM-104', 'FR-046', `not a date: ${String(project.statusDate)}`)
+  if (statusDay === null) return reject(row, 'FR-046', `not a date: ${String(project.statusDate)}`)
   if (isAcceptedDay(statusDay)) return null
-  return reject('CM-104', 'IV-14', `the status date leaves the accepted days: ${String(project.statusDate)}`)
+  return reject(row, 'IV-14', `the status date leaves the accepted days: ${String(project.statusDate)}`)
 }
 
 // Spec: CM-104, FR-074, PF-1, PF-2, PF-3, PF-4, PF-5, PF-6, PF-7, PF-9, IMPS-1097

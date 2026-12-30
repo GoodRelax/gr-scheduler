@@ -33911,6 +33911,66 @@
    ]
   },
   {
+   "key": "reasonNoOpenedFile",
+   "label": {
+    "en": "noOpenedFile",
+    "ja": "noOpenedFile"
+   },
+   "definition": {
+    "en": "The GRS page holds no file that GRS can read again.",
+    "ja": "ページが、読み直すファイルを持たない。"
+   },
+   "xGroup": "refusals",
+   "xParent": "agentApiReason",
+   "xOwner": "reason",
+   "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec"
+   ]
+  },
+  {
+   "key": "reasonUnsavedEditsExist",
+   "label": {
+    "en": "unsavedEditsExist",
+    "ja": "unsavedEditsExist"
+   },
+   "definition": {
+    "en": "The GRS page holds unsaved edits, and canDiscardUnsavedEdits true was not given, or the document changed after the refusal that the caller asked the person about.",
+    "ja": "ページに未保存の編集があり、canDiscardUnsavedEdits が真で渡されていないか、人に聞くもとになった拒否の後に文書が変わった。"
+   },
+   "xGroup": "refusals",
+   "xParent": "agentApiReason",
+   "xOwner": "reason",
+   "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec"
+   ]
+  },
+  {
+   "key": "reasonOpenedFileUnreadable",
+   "label": {
+    "en": "openedFileUnreadable",
+    "ja": "openedFileUnreadable"
+   },
+   "definition": {
+    "en": "GRS could not read the whole file that the person opened: the file is gone, moved, empty, half written, or broken in some places.",
+    "ja": "人が開いたファイルの全部を GRS が読めなかった。ファイルが消えたか、動いたか、空か、書きかけか、壊れた所がある。"
+   },
+   "xGroup": "refusals",
+   "xParent": "agentApiReason",
+   "xOwner": "reason",
+   "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec"
+   ]
+  },
+  {
    "key": "reasonSchemaViolation",
    "label": {
     "en": "schemaViolation",
@@ -35721,6 +35781,24 @@
    ]
   },
   {
+   "key": "canDiscardUnsavedEdits",
+   "label": {
+    "en": "canDiscardUnsavedEdits",
+    "ja": "canDiscardUnsavedEdits"
+   },
+   "definition": {
+    "en": "Whether reopenFile may discard the unsaved edits on the GRS page; ask the person first.",
+    "ja": "reopenFile が、ページの未保存の編集を捨ててよいか。先に人に聞く。"
+   },
+   "xGroup": "refusals",
+   "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec"
+   ]
+  },
+  {
    "key": "existingFilePath",
    "label": {
     "en": "existingFilePath",
@@ -36112,6 +36190,362 @@
    ]
   },
   {
+   "key": "readDocumentDifferences",
+   "label": {
+    "en": "readDocumentDifferences",
+    "ja": "readDocumentDifferences"
+   },
+   "definition": {
+    "en": "Returns the tasks, dependencies, assigned resources and project fields that differ between an earlier document and the current document.",
+    "ja": "前の文書と今の文書で違うタスク・依存・担当の割り当て・プロジェクトの欄を返す。"
+   },
+   "xGroup": "members",
+   "checkedBasis": [
+    "JDG-4957"
+   ],
+   "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "spec"
+   ],
+   "xTags": [
+    "task"
+   ]
+  },
+  {
+   "key": "readDocumentDifferencesBeforeDocument",
+   "label": {
+    "en": "beforeDocument",
+    "ja": "beforeDocument"
+   },
+   "definition": {
+    "en": "The earlier GRS JSON file that readDocumentDifferences compares with the given file.",
+    "ja": "readDocumentDifferences が、渡したファイルと比べる前の GRS JSON のファイル。"
+   },
+   "xGroup": "members",
+   "xParent": "readDocumentDifferences",
+   "xOwner": "readDocumentDifferences",
+   "checkedBasis": [
+    "JDG-4962"
+   ],
+   "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "spec"
+   ]
+  },
+  {
+   "key": "documentDifferencesAddedTasks",
+   "label": {
+    "en": "addedTasks",
+    "ja": "addedTasks"
+   },
+   "definition": {
+    "en": "The tasks that only the later document holds. readDocumentDifferences and the dry run of GRS CLI return addedTasks.",
+    "ja": "後の文書だけが持つタスク。readDocumentDifferences と GRS CLI の dry run が返す。"
+   },
+   "xGroup": "members",
+   "xParent": "readDocumentDifferences",
+   "xOwner": "readDocumentDifferences",
+   "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "spec"
+   ]
+  },
+  {
+   "key": "documentDifferencesDeletedTasks",
+   "label": {
+    "en": "deletedTasks",
+    "ja": "deletedTasks"
+   },
+   "definition": {
+    "en": "The tasks that only the earlier document holds.",
+    "ja": "前の文書だけが持つタスク。"
+   },
+   "xGroup": "members",
+   "xParent": "readDocumentDifferences",
+   "xOwner": "readDocumentDifferences",
+   "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "spec"
+   ]
+  },
+  {
+   "key": "documentDifferencesChangedTasks",
+   "label": {
+    "en": "changedTasks",
+    "ja": "changedTasks"
+   },
+   "definition": {
+    "en": "One entry for each changed field of a task: taskUid, field, the earlier value (before) and the later value (after). For the resources assigned to a task, field is resourceNames.",
+    "ja": "タスクの変わった欄ごとに 1 つ。taskUid・field・前の値（before）・後の値（after）を持つ。タスクの担当では、field は resourceNames である。"
+   },
+   "xGroup": "members",
+   "xParent": "readDocumentDifferences",
+   "xOwner": "readDocumentDifferences",
+   "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "spec"
+   ]
+  },
+  {
+   "key": "documentDifferencesAddedDependencies",
+   "label": {
+    "en": "addedDependencies",
+    "ja": "addedDependencies"
+   },
+   "definition": {
+    "en": "The dependencies that only the later document holds, named by predecessorUid, successorUid and type.",
+    "ja": "後の文書だけが持つ依存。predecessorUid・successorUid・type で指す。"
+   },
+   "xGroup": "members",
+   "xParent": "readDocumentDifferences",
+   "xOwner": "readDocumentDifferences",
+   "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "spec"
+   ]
+  },
+  {
+   "key": "documentDifferencesDeletedDependencies",
+   "label": {
+    "en": "deletedDependencies",
+    "ja": "deletedDependencies"
+   },
+   "definition": {
+    "en": "The dependencies that only the earlier document holds. The dependencies of a deleted task are in deletedDependencies too.",
+    "ja": "前の文書だけが持つ依存。消したタスクの依存も deletedDependencies に入る。"
+   },
+   "xGroup": "members",
+   "xParent": "readDocumentDifferences",
+   "xOwner": "readDocumentDifferences",
+   "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "spec"
+   ]
+  },
+  {
+   "key": "documentDifferencesChangedDependencies",
+   "label": {
+    "en": "changedDependencies",
+    "ja": "changedDependencies"
+   },
+   "definition": {
+    "en": "One entry for each changed field of a dependency, with field, before and after.",
+    "ja": "依存の変わった欄ごとに 1 つ。field・before・after を持つ。"
+   },
+   "xGroup": "members",
+   "xParent": "readDocumentDifferences",
+   "xOwner": "readDocumentDifferences",
+   "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "spec"
+   ]
+  },
+  {
+   "key": "documentDifferencesChangedProjectFields",
+   "label": {
+    "en": "changedProjectFields",
+    "ja": "changedProjectFields"
+   },
+   "definition": {
+    "en": "One entry for each changed field of the project, such as statusDate, with field, before and after.",
+    "ja": "プロジェクトの変わった欄ごとに 1 つ（例: statusDate）。field・before・after を持つ。"
+   },
+   "xGroup": "members",
+   "xParent": "readDocumentDifferences",
+   "xOwner": "readDocumentDifferences",
+   "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "spec"
+   ]
+  },
+  {
+   "key": "grsCliDryRun",
+   "label": {
+    "en": "dryRun",
+    "ja": "dryRun"
+   },
+   "definition": {
+    "en": "The GRS CLI option that runs an edit and validates the result without writing the file. The answer lists the differences that the write would make.",
+    "ja": "編集を走らせて結果を点検し、ファイルを書かない GRS CLI のオプション。答えは、書いたときに出る違いを並べる。"
+   },
+   "xGroup": "members",
+   "xOwner": "GrsCli",
+   "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "spec"
+   ]
+  },
+  {
+   "key": "grsCliChangedTasksOnOpen",
+   "label": {
+    "en": "changedTasksOnOpen",
+    "ja": "changedTasksOnOpen"
+   },
+   "definition": {
+    "en": "The task fields that GRS changed while GRS CLI opened the file, such as a conversion of an older file or a recount of percentComplete. The dry run of GRS CLI returns changedTasksOnOpen.",
+    "ja": "GRS CLI がファイルを開く間に GRS が変えたタスクの欄（古いファイルの変換や percentComplete の数え直しなど）。GRS CLI の dry run が返す。"
+   },
+   "xGroup": "members",
+   "xOwner": "GrsCli",
+   "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "spec"
+   ]
+  },
+  {
+   "key": "grsCliChangedParts",
+   "label": {
+    "en": "changedParts",
+    "ja": "changedParts"
+   },
+   "definition": {
+    "en": "The parts of the file that a write of GRS CLI changes, such as documentSettings, changeLogEntries and scheduleData.project. The write and the dry run of GRS CLI return changedParts.",
+    "ja": "GRS CLI の書き込みが変えるファイルの部分（documentSettings・changeLogEntries・scheduleData.project など）。GRS CLI の書き込みと dry run が返す。"
+   },
+   "xGroup": "members",
+   "xOwner": "GrsCli",
+   "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "spec"
+   ]
+  },
+  {
+   "key": "readTasks",
+   "label": {
+    "en": "readTasks",
+    "ja": "readTasks"
+   },
+   "definition": {
+    "en": "Returns the chosen columns of the tasks that meet every condition given. The tasks field holds one page of matches. matchingTaskCount counts all matching tasks.",
+    "ja": "条件の全部に当たるタスクの、選んだ列を返す。tasks は条件に合うタスクの 1 ページを持つ。matchingTaskCount は条件に合うタスクの全ページの合計数を表す。"
+   },
+   "xGroup": "members",
+   "checkedBasis": [
+    "JDG-4957"
+   ],
+   "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec"
+   ],
+   "xTags": [
+    "task"
+   ]
+  },
+  {
+   "key": "readTasksProgressStatuses",
+   "label": {
+    "en": "progressStatuses",
+    "ja": "progressStatuses"
+   },
+   "definition": {
+    "en": "The progress statuses of the tasks that readTasks keeps. An empty list narrows nothing.",
+    "ja": "readTasks が残すタスクの進捗の状態。空の並びは絞らない。"
+   },
+   "xGroup": "members",
+   "xParent": "readTasks",
+   "xOwner": "readTasks",
+   "checkedBasis": [
+    "JDG-4962"
+   ],
+   "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec"
+   ]
+  },
+  {
+   "key": "readTasksOverlapsRange",
+   "label": {
+    "en": "overlapsRange",
+    "ja": "overlapsRange"
+   },
+   "definition": {
+    "en": "A range from start to finish. readTasks keeps the tasks whose plan overlaps the range.",
+    "ja": "start から finish までの期間。readTasks は、予定が期間に重なるタスクを残す。"
+   },
+   "xGroup": "members",
+   "xParent": "readTasks",
+   "xOwner": "readTasks",
+   "checkedBasis": [
+    "JDG-4962"
+   ],
+   "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec"
+   ]
+  },
+  {
+   "key": "readTasksIsDelayedOnly",
+   "label": {
+    "en": "isDelayedOnly",
+    "ja": "isDelayedOnly"
+   },
+   "definition": {
+    "en": "When true, readTasks keeps only the Delayed tasks. GRS refuses true when the document has no status date.",
+    "ja": "真のとき、readTasks は遅れたタスクだけを残す。文書が基準日を持たなければ、GRS は真を断る。"
+   },
+   "xGroup": "members",
+   "xParent": "readTasks",
+   "xOwner": "readTasks",
+   "checkedBasis": [
+    "JDG-4962"
+   ],
+   "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec"
+   ]
+  },
+  {
+   "key": "readTasksColumnKeys",
+   "label": {
+    "en": "columnKeys",
+    "ja": "columnKeys"
+   },
+   "definition": {
+    "en": "The columns that readTasks returns. An empty list returns every column except notes.",
+    "ja": "readTasks が返す列。空の並びは、notes を除く全部の列を返す。"
+   },
+   "xGroup": "members",
+   "xParent": "readTasks",
+   "xOwner": "readTasks",
+   "checkedBasis": [
+    "JDG-4962"
+   ],
+   "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec"
+   ]
+  },
+  {
+   "key": "readTasksMatchingTaskCount",
+   "label": {
+    "en": "matchingTaskCount",
+    "ja": "matchingTaskCount"
+   },
+   "definition": {
+    "en": "The number of tasks that meet the conditions of readTasks, across all pages.",
+    "ja": "readTasks の条件に合うタスクの、全ページの合計数。"
+   },
+   "xGroup": "members",
+   "xParent": "readTasks",
+   "xOwner": "readTasks",
+   "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec"
+   ]
+  },
+  {
    "key": "relayKeyPresentedPageAgentApiVersion",
    "label": {
     "en": "pageAgentApiVersion",
@@ -36353,6 +36787,29 @@
     "mcpText",
     "spec",
     "src"
+   ]
+  },
+  {
+   "key": "readHowToConvertScheduleToGrsJson",
+   "label": {
+    "en": "readHowToConvertScheduleToGrsJson",
+    "ja": "readHowToConvertScheduleToGrsJson"
+   },
+   "definition": {
+    "en": "Returns the instructions that have an AI turn a schedule made in another tool (an Excel workbook, PowerPoint slides, a PDF or an image) into GRS JSON: the English prompt that IC-115 copies, with a part before the prompt for an AI that reads the prompt through a tool and the steps for handing the GRS JSON over through GRS CLI or GRS Relay. GRS Relay and GRS CLI answer the member without a page and without a file.",
+    "ja": "別のソフトで作った日程（Excel・PowerPoint・PDF・画像）を AI に GRS JSON へ変えさせる指示を返す。IC-115 がコピーする英語のプロンプトに、道具から読む AI のための前書きと、GRS CLI か GRS Relay で GRS JSON を渡す手順を添えたもの。GRS Relay と GRS CLI は、ページもファイルも無しに答える。"
+   },
+   "xGroup": "members",
+   "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec",
+    "src"
+   ],
+   "xTags": [
+    "readSchema",
+    "importDocument"
    ]
   },
   {
@@ -36738,6 +37195,153 @@
    ]
   },
   {
+   "key": "validateDocument",
+   "label": {
+    "en": "validateDocument",
+    "ja": "validateDocument"
+   },
+   "definition": {
+    "en": "Runs checks on the document and returns the number of problems and the tasks for each check.",
+    "ja": "文書に点検を走らせ、点検ごとに問題の数とタスクを返す。"
+   },
+   "xGroup": "members",
+   "checkedBasis": [
+    "JDG-4957"
+   ],
+   "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec"
+   ],
+   "xTags": [
+    "task"
+   ]
+  },
+  {
+   "key": "validateDocumentCheckKinds",
+   "label": {
+    "en": "checkKinds",
+    "ja": "checkKinds"
+   },
+   "definition": {
+    "en": "The checks that validateDocument runs. An empty list runs every check.",
+    "ja": "validateDocument が走らせる点検。空の並びは全部の点検を走らせる。"
+   },
+   "xGroup": "members",
+   "xParent": "validateDocument",
+   "xOwner": "validateDocument",
+   "checkedBasis": [
+    "JDG-4962"
+   ],
+   "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec"
+   ]
+  },
+  {
+   "key": "validateDocumentChecks",
+   "label": {
+    "en": "checks",
+    "ja": "checks"
+   },
+   "definition": {
+    "en": "The results of validateDocument, one for each check: checkKind, hasRun, problemCount and problemTaskUids.",
+    "ja": "validateDocument の結果。点検ごとに 1 つで、checkKind・hasRun・problemCount・problemTaskUids を持つ。"
+   },
+   "xGroup": "members",
+   "xParent": "validateDocument",
+   "xOwner": "validateDocument",
+   "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec"
+   ]
+  },
+  {
+   "key": "validateDocumentCheckKind",
+   "label": {
+    "en": "checkKind",
+    "ja": "checkKind"
+   },
+   "definition": {
+    "en": "The name of one check of validateDocument, such as actualDateAfterNow.",
+    "ja": "validateDocument の 1 つの点検の名。例: actualDateAfterNow。"
+   },
+   "xGroup": "members",
+   "xParent": "validateDocument",
+   "xOwner": "validateDocument",
+   "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec"
+   ]
+  },
+  {
+   "key": "validateDocumentHasRun",
+   "label": {
+    "en": "hasRun",
+    "ja": "hasRun"
+   },
+   "definition": {
+    "en": "Whether GRS ran the check. false means that GRS could not run the check on the document.",
+    "ja": "GRS が点検を走らせたか。偽は、GRS がその文書に点検を走らせられなかったことを言う。"
+   },
+   "xGroup": "members",
+   "xParent": "validateDocument",
+   "xOwner": "validateDocument",
+   "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec"
+   ]
+  },
+  {
+   "key": "validateDocumentProblemCount",
+   "label": {
+    "en": "problemCount",
+    "ja": "problemCount"
+   },
+   "definition": {
+    "en": "The number of problems that the check found. problemCount is null when hasRun is false, never 0.",
+    "ja": "点検が見つけた問題の数。hasRun が偽のとき、problemCount は 0 でなく null である。"
+   },
+   "xGroup": "members",
+   "xParent": "validateDocument",
+   "xOwner": "validateDocument",
+   "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec"
+   ]
+  },
+  {
+   "key": "validateDocumentProblemTaskUids",
+   "label": {
+    "en": "problemTaskUids",
+    "ja": "problemTaskUids"
+   },
+   "definition": {
+    "en": "The uids of the tasks with the problem, in ascending order.",
+    "ja": "問題のあるタスクの uid。小さい順。"
+   },
+   "xGroup": "members",
+   "xParent": "validateDocument",
+   "xOwner": "validateDocument",
+   "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec"
+   ]
+  },
+  {
    "key": "word",
    "label": {
     "en": "word",
@@ -37098,6 +37702,24 @@
     "mcpText",
     "spec",
     "src"
+   ]
+  },
+  {
+   "key": "reopenFile",
+   "label": {
+    "en": "reopenFile",
+    "ja": "reopenFile"
+   },
+   "definition": {
+    "en": "Reads again the file that the person opened on the GRS page, and replaces the document on the screen with the content of the file.",
+    "ja": "人がこのページで開いたファイルをもう一度読み、画面の文書をファイルの中身で置き換える。"
+   },
+   "xGroup": "members",
+   "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec"
    ]
   },
   {
@@ -37779,6 +38401,31 @@
    ]
   },
   {
+   "key": "setStatusDateToNow",
+   "label": {
+    "en": "setStatusDateToNow",
+    "ja": "setStatusDateToNow"
+   },
+   "definition": {
+    "en": "Sets the status date to the time of the write, cut down to the minute.",
+    "ja": "基準日を書き込みの時刻（分で切り捨て）にする。"
+   },
+   "xGroup": "projectCommands",
+   "checkedBasis": [
+    "JDG-4957"
+   ],
+   "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "commandSchema",
+    "agentApi",
+    "mcpText",
+    "spec"
+   ],
+   "xTags": [
+    "statusDate"
+   ]
+  },
+  {
    "key": "shiftScheduleByMinutes",
    "label": {
     "en": "shiftScheduleByMinutes",
@@ -38072,6 +38719,151 @@
    "xTags": [
     "taskUid",
     "taskType"
+   ]
+  },
+  {
+   "key": "editTaskNotes",
+   "label": {
+    "en": "editTaskNotes",
+    "ja": "editTaskNotes"
+   },
+   "definition": {
+    "en": "Replaces parts of the notes of a task and adds text before and after the notes.",
+    "ja": "タスクの備考の一部を置き換え、前と後ろに文を足す。"
+   },
+   "xGroup": "taskCommands",
+   "checkedBasis": [
+    "JDG-4957"
+   ],
+   "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "commandSchema",
+    "agentApi",
+    "mcpText",
+    "spec"
+   ],
+   "xTags": [
+    "notes"
+   ]
+  },
+  {
+   "key": "editTaskNotesPrependedText",
+   "label": {
+    "en": "prependedText",
+    "ja": "prependedText"
+   },
+   "definition": {
+    "en": "The text that editTaskNotes adds before the notes of the task.",
+    "ja": "editTaskNotes が、タスクの備考の先頭に足す文。"
+   },
+   "xGroup": "taskCommands",
+   "xParent": "editTaskNotes",
+   "xOwner": "editTaskNotes",
+   "checkedBasis": [
+    "JDG-4962"
+   ],
+   "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "commandSchema",
+    "agentApi",
+    "mcpText",
+    "spec"
+   ]
+  },
+  {
+   "key": "editTaskNotesAppendedText",
+   "label": {
+    "en": "appendedText",
+    "ja": "appendedText"
+   },
+   "definition": {
+    "en": "The text that editTaskNotes adds after the notes of the task.",
+    "ja": "editTaskNotes が、タスクの備考の末尾に足す文。"
+   },
+   "xGroup": "taskCommands",
+   "xParent": "editTaskNotes",
+   "xOwner": "editTaskNotes",
+   "checkedBasis": [
+    "JDG-4962"
+   ],
+   "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "commandSchema",
+    "agentApi",
+    "mcpText",
+    "spec"
+   ]
+  },
+  {
+   "key": "editTaskNotesReplacements",
+   "label": {
+    "en": "replacements",
+    "ja": "replacements"
+   },
+   "definition": {
+    "en": "The replacements that editTaskNotes makes in the notes, in the order of the list. Each replacement holds oldText and newText.",
+    "ja": "editTaskNotes が備考の中で行う置き換え。並びの順に当てる。置き換えは 1 つずつ oldText と newText を持つ。"
+   },
+   "xGroup": "taskCommands",
+   "xParent": "editTaskNotes",
+   "xOwner": "editTaskNotes",
+   "checkedBasis": [
+    "JDG-4962"
+   ],
+   "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "commandSchema",
+    "agentApi",
+    "mcpText",
+    "spec"
+   ]
+  },
+  {
+   "key": "editTaskNotesOldText",
+   "label": {
+    "en": "oldText",
+    "ja": "oldText"
+   },
+   "definition": {
+    "en": "The text to replace in the notes. The text occurs exactly once in the notes, or GRS refuses the command.",
+    "ja": "備考の中で置き換える文。備考にちょうど 1 回現れなければ、GRS は命令を断る。"
+   },
+   "xGroup": "taskCommands",
+   "xParent": "editTaskNotesReplacements",
+   "xOwner": "NotesReplacement",
+   "checkedBasis": [
+    "JDG-4962"
+   ],
+   "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "commandSchema",
+    "agentApi",
+    "mcpText",
+    "spec"
+   ]
+  },
+  {
+   "key": "editTaskNotesNewText",
+   "label": {
+    "en": "newText",
+    "ja": "newText"
+   },
+   "definition": {
+    "en": "The text that takes the place of oldText. An empty newText removes oldText from the notes.",
+    "ja": "oldText の代わりに置く文。空の newText は、備考から oldText を消す。"
+   },
+   "xGroup": "taskCommands",
+   "xParent": "editTaskNotesReplacements",
+   "xOwner": "NotesReplacement",
+   "checkedBasis": [
+    "JDG-4962"
+   ],
+   "xSince": "2026-12-29T00:00:00Z",
+   "xUses": [
+    "commandSchema",
+    "agentApi",
+    "mcpText",
+    "spec"
    ]
   },
   {

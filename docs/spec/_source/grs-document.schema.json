@@ -1237,7 +1237,7 @@
      "default": false
     },
     "percentComplete": {
-     "description": "Actual working time (actualStart to actualFinish or stop) over planned working time, times 100, rounded, uncapped. Without planned working time, the value is 100 after actualFinish, else 0. A task with actualStart and neither actualFinish nor stop counts 0 actual working time.",
+     "description": "Actual working time (actualStart to actualFinish or stop) over planned working time, times 100, rounded, uncapped. When the planned working time is zero, as for a milestone, the value is 100 if the task has an actual finish, and 0 if not. A task with actualStart and neither actualFinish nor stop counts 0 actual working time. `percentComplete` is calculated: actual working time divided by planned working time. The value of a finished task can be below or above 100. For example, 200 means that the task took twice the planned working time. A task is finished only when both `actualStart` and `actualFinish` have values. `stop` is the last day of actual work so far. `stop` does not mean that the task is finished or suspended.",
      "type": "integer",
      "minimum": 0
     },

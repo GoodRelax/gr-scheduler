@@ -56,32 +56,38 @@ export interface PercentCompleteRecount {
 
 const NO_TASKS: readonly Task[] = []
 
-// Spec: FR-012, RS-52
-// Why: the calendar edit and the GRS JSON read recount through this one place (EZ-5).
+// Spec: FR-012, IMPS-470, RS-52
 /** @purity pure */
 export function recountedPercentComplete(
   schedule: ScheduleData,
   datesForCounting?: {
     readonly workingCalendar: WorkingCalendar
     readonly taskWithDatesAsRead: (task: Task) => Task
+    readonly fillsMissingPercentComplete?: boolean
   },
 ): PercentCompleteRecount {
   // Why: one counter for the whole pass, so the calendar index is built once, not once per Task (DFC-2472).
   const count = workingTimeCounterOf(datesForCounting?.workingCalendar ?? workingCalendarOf(schedule))
   const movedTaskUids: number[] = []
+  let hasNewPercentCompleteValues = false
 
   const tasks: Task[] = (schedule.tasks ?? NO_TASKS).map(/** @purity non-pure */ (task) => {
     const taskForCounting = datesForCounting?.taskWithDatesAsRead(task) ?? task
     const percentComplete = percentCompleteRecountedOrHeld(count, taskForCounting)
-    // Why: an absent percentComplete reads as 0 (AT-39), so a 0 counted for it is no change.
-    if (percentComplete === (task.percentComplete ?? 0)) return task
     // Why: a finish before its start counts below 0; FR-023 drops that Task (IV-10), so it is not told.
     if (percentComplete !== undefined && percentComplete < 0) return task
+    if (datesForCounting?.fillsMissingPercentComplete && task.percentComplete === undefined) {
+      // Why: an absent percentComplete reads as 0 (AT-39), so storing a 0 for it would change what a save writes.
+      if (percentComplete === undefined || percentComplete === 0) return task
+      hasNewPercentCompleteValues = true
+      return withPercentComplete(task, percentComplete)
+    }
+    if (percentComplete === (task.percentComplete ?? 0)) return task
     movedTaskUids.push(task.uid)
     return withPercentComplete(task, percentComplete)
   })
 
-  // Trap: keep the old reference when nothing moved; document-change-plan.ts reads a new one as a change.
-  if (movedTaskUids.length === 0) return { schedule, movedTaskUids: [] }
+  // Trap: a new schedule reference signals a document change to document-change-plan.ts.
+  if (movedTaskUids.length === 0 && !hasNewPercentCompleteValues) return { schedule, movedTaskUids }
   return { schedule: { ...schedule, tasks }, movedTaskUids }
 }

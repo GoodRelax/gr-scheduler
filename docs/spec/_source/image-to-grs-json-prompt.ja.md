@@ -50,10 +50,10 @@
    - マイルストーン（◇ ▼ ★ など 1 日の印）は milestone を true にし、start と finish を同じ日にする。それ以外は milestone を書かない。
    - parentTaskUid は、原本に親タスクと子タスク（まとめのバーと子のバー）がはっきり描かれているときだけ親の uid を入れる。無ければ書かない。siblingIndex は同じ親の下での並び（0 から）。親タスクと子タスクの関係を循環させない。
    - 実績が描かれているとき（予定と別のバー、塗りつぶし、完了の印など）:
-     - 完了: actualStart と actualFinish に日付、percentComplete は 100。
-     - 進行中: actualStart と stop（いま実績が届いている最後の日）に日付、percentComplete は読み取れた値（読めなければ書かない）。
+     - 完了: actualStart と actualFinish に日付。percentComplete は書かない（GRS が日付から数える）。
+     - 進行中: actualStart と stop（いま実績が届いている最後の日）に日付。percentComplete は書かない（GRS が日付から数える）。
      - 未着手・実績が描かれていない: actualStart・stop・actualFinish・percentComplete を書かない。
-     - GRS は、文書を開くときに percentComplete をこれらの日付と予定から数え直し、違う値を置き換える（置き換えたタスクの数を GRS が知らせる）。
+     - GRS は、文書を開くときに percentComplete をこれらの日付と予定から算出する。ファイルに書かれていた値が変わったときだけ、値が変わったタスクの数を知らせる。
      - 実績の最後の日を actualStart より前にしない。
    - resume・resumeValid・deadline・notes・calendarUid は書かない。
    - 依存（矢印でタスクどうしがつながっている）は、後のタスクの predecessorLinks に {"predecessorUid": 前のタスクの uid, "type": 1, "linkLag": 0, "lagFormat": 7} を入れる。type は 0 = 終了→終了、1 = 終了→開始、2 = 開始→終了、3 = 開始→開始。linkLag の単位は、lagFormat が何であっても 0.1 分である（lagFormat 7 は、日で表示することだけを言う）。1 日は project.minutesPerDay 分で、無ければ {{S-128}} 分 —— ラグが無ければ 0、2 日のラグは 2 × 1 日の分数 × 10（project.minutesPerDay が無ければ 2 × {{S-128}} × 10）。矢印が入ってこないタスクは predecessorLinks を持たない。
@@ -93,6 +93,8 @@
 - 同じ高さに並んでいるかは、物の縦の中心の位置で判じる。わずかにずれて見えても、原本の意図が 1 列なら 1 列とする。
 - 色は、影と光沢を除いた、その物の主な色で判じる。グラデーションは 6. と 8. のとおりに扱う。
 - 読み取れない所を作り話で埋めない。推定したものは必ず「推定したこと」に書く。
+- 原本が日付や名前をセルや文字として持つファイル（表・スライド・PDF）のときは、日付と名前をセルや文字から読み、色・形状・端のスロープ・横並びをファイルの見た目から読む。
+- 原本にあるのに読めない日付や担当の名前と、時間の目盛りに置けないバーは、推定で埋めずに人に尋ね、人の答えを受けてから GRS JSON を作る。原本に担当が無いときは、担当を尋ねない。
 - 原本に無い見出し・タスク・依存を足さない（4. で作る子のタスクグループは足してよい）。
 
 # 出力

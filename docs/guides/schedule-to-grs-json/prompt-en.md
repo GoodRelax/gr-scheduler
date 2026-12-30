@@ -70,10 +70,10 @@ You are an expert at reading and converting schedules. Read the attached schedul
    - For a milestone (a one-day mark such as ◇ ▼ ★), set milestone to true and start and finish to the same day. Otherwise leave out milestone.
    - Set parentTaskUid to the parent's uid only when the original clearly draws parent and child (a summary bar and its child bars). Otherwise leave it out. siblingIndex is the position among tasks with the same parent (from 0). Never make a cycle.
    - When actuals are drawn (a bar separate from the plan, a filled part, a done mark and so on):
-     - Done: dates in actualStart and actualFinish, percentComplete is 100.
-     - In progress: dates in actualStart and stop (the last day the actual has reached), percentComplete as read (left out if unreadable).
+     - Done: dates in actualStart and actualFinish. Leave out percentComplete (GRS counts it from the dates).
+     - In progress: dates in actualStart and stop (the last day the actual has reached). Leave out percentComplete (GRS counts it from the dates).
      - Not started, or no actuals drawn: leave out actualStart, stop, actualFinish and percentComplete.
-     - GRS counts percentComplete again from these dates and the plan when GRS opens the document, and replaces a value that differs (GRS then tells how many tasks GRS recounted).
+     - When GRS opens the document, GRS calculates percentComplete from these dates and the plan. GRS reports a recount only when a value written in the file changes, and gives the number of tasks whose written values changed.
      - The last day of the actual must not be before actualStart.
    - Leave out resume, resumeValid, deadline, notes and calendarUid.
    - For a dependency (an arrow joining two tasks), add {"predecessorUid": uid of the earlier task, "type": 1, "linkLag": 0, "lagFormat": 7} to the later task's predecessorLinks. type is 0 = finish to finish, 1 = finish to start, 2 = start to finish, 3 = start to start. linkLag is in tenths of a minute whatever lagFormat says (lagFormat 7 only says it is shown in days). A day is project.minutesPerDay minutes, 480 when it is absent: no lag is 0, and a lag of 2 days is 2 × the minutes of a day × 10 (2 × 480 × 10 when project.minutesPerDay is absent). A task with no arrow into it has no predecessorLinks.
@@ -113,6 +113,8 @@ You are an expert at reading and converting schedules. Read the attached schedul
 - Judge whether items sit at the same height by their vertical centers. If they look slightly off but the original clearly means one line, treat them as one line.
 - Judge a color by the item's main color, ignoring shadows and gloss. Handle gradients as in steps 6 and 8.
 - Never invent what cannot be read. Always list estimates under "Estimates".
+- When the original is a file that holds the dates and names as cells or text (a spreadsheet, slides or a PDF), read the dates and names from the cells or text, and read the colors, shapes, slanted ends and horizontal lines from how the file looks.
+- When the original has a date or a person's name that you cannot read, or a bar whose dates you cannot place on the time scale, do not fill the date or the name with a guess: ask the person, and write the GRS JSON after the person answers. When the original shows no people, do not ask about people.
 - Do not add headings, tasks or dependencies the original does not have (the child task groups of step 4 may be added).
 
 # Output
@@ -150,7 +152,6 @@ Merged into `grs-skeleton.json` (its `scheduleData` takes these two lists), it v
       "finish": "2026-04-24T17:00:00",
       "actualStart": "2026-04-06T08:00:00",
       "actualFinish": "2026-04-24T17:00:00",
-      "percentComplete": 100,
       "siblingIndex": 0,
       "grs": {
         "finishSlopeElapsedMinutes": 7200,

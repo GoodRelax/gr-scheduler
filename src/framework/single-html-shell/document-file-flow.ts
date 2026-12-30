@@ -12,7 +12,7 @@ import {
   type FixProposalRow,
   type Project,
 } from '../../entity/document-model/schedule/schedule'
-import { editDocument } from '../../use-case/edit-document/edit-document'
+import { editDocument, isSameValue, settingsOf } from '../../use-case/edit-document/edit-document'
 import { holdsWorkValues } from '../../use-case/write-back-to-wbs-master/write-back-to-wbs-master'
 import { documentStampedAt } from '../../use-case/save-document/save-document'
 import type { OpenChoice } from '../../use-case/import-document/import-document'
@@ -21,6 +21,9 @@ import {
   SEAM_ABSENT_REASON,
   STACK_SAFETY_CAP_REASON,
   discardQuestionOf,
+  isChangingDocumentIn,
+  isEditingFieldIn,
+  isQuestionAskedIn,
   notificationReasonOfRefusals,
   type FileFlowImportAnswer,
   type FileFlowOpenRoute,
@@ -38,6 +41,10 @@ import {
   savedDocumentText,
   writtenVersions,
   type ExportedText,
+  type BrokenIntake,
+  type DecodedIntake,
+  type RefusedIntake,
+  type UnreadableMspdi,
   type WrittenVersions,
 } from '../../adapter/document-codec/document-codec'
 import {
@@ -64,7 +71,16 @@ import type {
   FrameValues,
   MergeCandidateLine,
   MergeMapping,
+  ReopenApplied,
+  ReopenPermission,
 } from './frame-loop'
+import {
+  isSameApartFromViewValues,
+  isUnsavedEditsDiscardAgreed,
+  type ChangedViewValues,
+  type DocumentCommand,
+} from '../../use-case/apply-document-change/apply-document-change'
+import { storedNamesAPlace } from '../../adapter/input-command-translator/input-command-translator'
 import { isSizeSettled } from './frame-run'
 import { DOCUMENT_EDIT_APPLIED, EDITED_BY_SCREEN } from './document-write-gate'
 import { readInstantOfWrite, readLocalMoment } from './clock-readers'
@@ -87,6 +103,7 @@ export const OPENED_FILE_KNOWN = {
 
 const DIAGNOSTIC_FIX_BACKUP_SAVED: SessionEvent = { type: 'diagnosticFixBackupSaved' }
 export const AGENT_DOCUMENT_HANDED: SessionEvent = { type: 'agentDocumentHanded' }
+export const AGENT_REOPEN_ASKED: SessionEvent = { type: 'agentReopenAsked' }
 export const DOCUMENT_OPEN_FAILED: SessionEvent = { type: 'documentOpenFailed' }
 export const DOCUMENT_FILE_WRITE_ENDED: SessionEvent = { type: 'documentFileWriteEnded' }
 
@@ -334,7 +351,7 @@ function incomingDocumentQuestionAskersOf(hands: DocumentFileFlowHands) {
   function askHowToOpen(discarded: Document, incomingFile: IncomingFile) {
     return new Promise<OpenChoice | null>(/** @purity non-pure */ (answer) => {
       settleOpenChoice = answer
-      hands.sendFromFlow({ type: 'documentFileRead', question: discardQuestionOf(discarded.scheduleData.project?.title ?? null), incomingFile })
+      hands.sendFromFlow({ type: 'documentFileRead', question: discardQuestionOf(discarded.scheduleData.project?.title ?? null), incomingFile, isReplacePermitted: false })
     })
   }
 
@@ -403,7 +420,8 @@ export function documentFileFlowOf(
   /** @purity non-pure */
   function beginReadingDocumentFile(openRoute: FileFlowOpenRoute): void {
     const store = hands.files
-    if (openRoute === 'handed') return
+    // Why: the Agent API roads read by their own caller, which awaits the outcome (AM-8, AM-38).
+    if (openRoute === 'handed' || openRoute === 'agentReopen') return
     if (store === undefined) return hands.endFileOperation(DOCUMENT_OPEN_FAILED)
     const opening = openRoute === 'reopen' ? reopenDocumentIntoHold(hands, flow, store) : openDocumentIntoHold(hands, flow, store, openRoute)
     void opening
@@ -440,6 +458,7 @@ export function documentFileFlowOf(
     beginWritingDocumentFile,
     ...fileSavedReadingOf(hands),
     ...unusableMspdiValueHoldOf(),
+    ...unsavedEditsRefusalHoldOf(),
     ...delayFixBundleHoldOf(hands),
   }
   return flow
@@ -479,7 +498,7 @@ async function writeGrsJson(
 /** @purity non-pure */
 async function saveHeldDocumentToFile(
   hands: DocumentFileFlowHands,
-  flow: Pick<DocumentFileFlow, 'askToWriteOverDestination' | 'noteFileSaved' | 'forgetOpenedFile' | 'isOpenedFileSaved'>,
+  flow: Pick<DocumentFileFlow, 'askToWriteOverDestination' | 'noteFileSaved' | 'forgetOpenedFile' | 'isOpenedFileSaved' | 'askToWriteOverChangedFile'>,
   store: FileStore,
   { asked: saved, began, isForCurrentDocument }: AskedWrite,
 ): Promise<void> {
@@ -488,7 +507,7 @@ async function saveHeldDocumentToFile(
   const openedFile = await store.readOpenedFileState()
   const request: SaveRequest = !isOverwritableOpenedFile(openedFile, flow.isOpenedFileSaved())
     ? chosenFileSave(flow, { text }, saved.scheduleData.project ?? {}, SAVE_FORM)
-    : { destination: 'openedFile', content: { text }, form: SAVE_FORM }
+    : { destination: 'openedFile', content: { text }, form: SAVE_FORM, confirmChangedOverwrite: flow.askToWriteOverChangedFile }
   return writeGrsJson(hands, flow, { store, request }, { began, isForCurrentDocument, text, savedAt })
 }
 
@@ -497,7 +516,7 @@ async function saveHeldDocumentToFile(
 /** @purity non-pure */
 async function backupHeldDocumentToFile(
   hands: DocumentFileFlowHands,
-  flow: Pick<DocumentFileFlow, 'askToWriteOverOtherFile'>,
+  flow: Pick<DocumentFileFlow, 'askToWriteOverOtherFile' | 'askToWriteOverChangedFile'>,
   store: FileStore,
   saved: Document,
 ): Promise<void> {
@@ -508,6 +527,7 @@ async function backupHeldDocumentToFile(
     extension,
     isBecomingOpenedFile: false,
     askToWriteOver: flow.askToWriteOverOtherFile,
+    askToWriteOverChange: flow.askToWriteOverChangedFile,
   })
   if (writing.ok) return hands.sendFromFlow(DIAGNOSTIC_FIX_BACKUP_SAVED)
   hands.raiseFileFault(writing.fault)
@@ -520,7 +540,7 @@ type DelayFileWriteForm = Extract<FileFlowWriteForm, { readonly kind: 'delayRepo
 /** @purity non-pure */
 async function writeDelayFile(
   hands: Pick<DocumentFileFlowHands, 'raiseFileFault'>,
-  flow: Pick<DocumentFileFlow, 'askToWriteOverOtherFile'>,
+  flow: Pick<DocumentFileFlow, 'askToWriteOverOtherFile' | 'askToWriteOverChangedFile'>,
   store: FileStore,
   writeForm: DelayFileWriteForm,
 ): Promise<void> {
@@ -530,6 +550,7 @@ async function writeDelayFile(
     extension: writeForm.kind === 'delayReportExport' ? DELAY_DIAGNOSIS_REPORT_EXTENSION : DELAY_FIX_LOG_EXTENSION,
     isBecomingOpenedFile: false,
     askToWriteOver: flow.askToWriteOverOtherFile,
+    askToWriteOverChange: flow.askToWriteOverChangedFile,
   })
   if (!writing.ok) hands.raiseFileFault(writing.fault)
 }
@@ -547,7 +568,7 @@ interface AskedWrite {
 /** @purity non-pure */
 function documentFileWriting(
   hands: DocumentFileFlowHands,
-  flow: Pick<DocumentFileFlow, 'askToWriteOverDestination' | 'askToWriteOverOtherFile' | 'noteFileSaved' | 'forgetOpenedFile' | 'isOpenedFileSaved' | 'readFileSaved'>,
+  flow: Pick<DocumentFileFlow, 'askToWriteOverDestination' | 'askToWriteOverOtherFile' | 'noteFileSaved' | 'forgetOpenedFile' | 'isOpenedFileSaved' | 'readFileSaved' | 'askToWriteOverChangedFile'>,
   store: FileStore,
   write: AskedWrite,
   writeForm: FileFlowWriteForm,
@@ -570,7 +591,7 @@ function documentFileWriting(
 /** @purity non-pure */
 async function exportHeldDocumentToFile(
   hands: DocumentFileFlowHands,
-  flow: Pick<DocumentFileFlow, 'askToWriteOverDestination' | 'noteFileSaved' | 'forgetOpenedFile' | 'readFileSaved'>,
+  flow: Pick<DocumentFileFlow, 'askToWriteOverDestination' | 'noteFileSaved' | 'forgetOpenedFile' | 'readFileSaved' | 'askToWriteOverChangedFile'>,
   store: FileStore,
   { asked: written, began, isForCurrentDocument }: AskedWrite,
   format: ExportFormatId,
@@ -702,7 +723,7 @@ async function embeddedHtmlContent(
 // Spec: FR-096, DI-1
 /** @purity pure */
 function chosenFileSave(
-  flow: Pick<DocumentFileFlow, 'askToWriteOverDestination'>,
+  flow: Pick<DocumentFileFlow, 'askToWriteOverDestination' | 'askToWriteOverChangedFile'>,
   content: ChosenFileSaveRequest['content'],
   project: Project,
   form: SaveFileForm,
@@ -717,6 +738,7 @@ function chosenFileSave(
     identity: { fileName: null, projectName: project.name ?? null, projectId: project.uid ?? null },
     projectIdentityFromText: /** @purity pure */ (text) => projectIdentityFromText(text, GREATEST_KNOWN_SCHEMA_VERSION),
     confirmOverwrite: flow.askToWriteOverDestination,
+    confirmChangedOverwrite: flow.askToWriteOverChangedFile,
   }
 }
 
@@ -743,3 +765,115 @@ export function askToOpenDroppedFile(hands: DocumentFileFlowHands): void {
 // Spec: T-024, FR-096
 const SAVE_FILE_FORMS: readonly SaveFileForm[] = ['IO-2', 'IO-1', 'IO-7', 'IO-3', 'IO-4']
 // </generated>
+
+// Spec: OP-22
+// Why: the document of the last unsavedEditsExist refusal (OP-22); its stamp is the one the refusal handed out.
+/** @purity non-pure */
+function unsavedEditsRefusalHoldOf() {
+  let refused: Document | null = null
+  return {
+    /** @purity semi-pure-mutable */
+    readUnsavedEditsRefusal: (): Document | null => refused,
+    /** @purity non-pure */
+    noteUnsavedEditsRefusal: (document: Document): void => void (refused = document),
+  }
+}
+
+export type ReopenRefusal = Extract<ReopenApplied, { readonly isReplaced: false }>
+
+export type ReopenReason = ReopenRefusal['reason']
+
+export interface ReopenCheckRoad {
+  readonly hands: Pick<DocumentFileFlowHands, 'readSession' | 'readHeld'>
+  readonly flow: Pick<DocumentFileFlow, 'readUnsavedEditsRefusal' | 'noteUnsavedEditsRefusal'>
+  readonly readSavedDocument: () => Document
+}
+
+export const NO_OPENED_FILE_MESSAGE = 'the page holds no file the person opened; call requestOpenFile'
+export const FILE_OPERATION_RUNNING_MESSAGE = 'another open or save is running on the page; try again shortly'
+const PERSON_BUSY_MESSAGE = 'the person is busy on the page; try again shortly'
+const UNSAVED_EDITS_MESSAGE =
+  'the page holds unsaved edits; ask the person whether to discard them, then call again with canDiscardUnsavedEdits true and the stamp of this refusal'
+export const REOPEN_BROKE_MESSAGE = 'GRS did not reopen the file: the reopen broke partway for an unexpected reason, and the reopen changed nothing'
+export const NOT_WHOLE_MESSAGE = 'GRS could not read the whole file: the file is missing, empty, written partway or broken'
+
+/** @purity pure */
+export function reopenRefused(reason: ReopenReason, what: string, refusals?: ReopenRefusal['refusals']): ReopenRefusal {
+  return refusals === undefined ? { isReplaced: false, reason, what } : { isReplaced: false, reason, what, refusals }
+}
+
+// Spec: OP-22, AG-9
+/** @purity pure */
+function busyReasonOf(session: ReturnType<DocumentFileFlowHands['readSession']>): ReopenReason | null {
+  if (isChangingDocumentIn(session)) return 'dragInProgress'
+  if (isEditingFieldIn(session)) return 'inPlaceEditInProgress'
+  return isQuestionAskedIn(session) ? 'questionInProgress' : null
+}
+
+// Spec: OP-22, OP-23, FR-100, IMPS-979
+// Why: asked before the read and again just before the replace (OP-22), for the person may start editing while the file is read.
+/** @purity non-pure */
+export function refusalBeforeReplacing(road: ReopenCheckRoad, permission: ReopenPermission): ReopenRefusal | null {
+  const busy = busyReasonOf(road.hands.readSession())
+  if (busy !== null) return reopenRefused(busy, PERSON_BUSY_MESSAGE)
+  const held = road.hands.readHeld().document
+  if (isSameApartFromViewValues(held, road.readSavedDocument())) return null
+  const refused = road.flow.readUnsavedEditsRefusal()
+  if (permission.canDiscardUnsavedEdits && isUnsavedEditsDiscardAgreed(held, refused, permission.expectedStamp)) return null
+  road.flow.noteUnsavedEditsRefusal(held)
+  return reopenRefused('unsavedEditsExist', UNSAVED_EDITS_MESSAGE)
+}
+
+const REOPEN_REASON_OF_INTAKE_REFUSAL: Readonly<Record<RefusedIntake['refusal'], ReopenReason>> = {
+  'RS-25': 'schemaViolation',
+  'RS-64': 'grsJsonVersionTooNew',
+  'RS-91': 'grsJsonVersionTooOld',
+  'RS-67': 'openedFileUnreadable',
+  'RS-96': 'schemaViolation',
+  'RS-109': 'documentInvalid',
+}
+
+// Spec: OP-22, FR-382, MR-4
+// Why: no FR-382 question and no notification: the person answers broken spots on a Ctrl+R of their own (OP-22).
+/** @purity pure */
+export function refusalOfDecoding(decoded: DecodedIntake | RefusedIntake | UnreadableMspdi | BrokenIntake): ReopenRefusal | null {
+  if ('unlistedFaultCount' in decoded || 'repaired' in decoded) return reopenRefused('openedFileUnreadable', NOT_WHOLE_MESSAGE)
+  if (!('refusal' in decoded)) return null
+  if (decoded.isNotParsed === true) return reopenRefused('openedFileUnreadable', NOT_WHOLE_MESSAGE)
+  const reason = REOPEN_REASON_OF_INTAKE_REFUSAL[decoded.refusal]
+  return reopenRefused(reason, `GRS did not reopen the file: the file was refused as ${reason}`)
+}
+
+// Spec: OP-23, OP-10, UN-7, UN-8, UN-16
+// Why: written as the person's own view writes, after the replace, so the saved document stays the document read and the unsaved mark stands.
+/** @purity non-pure */
+export function keepViewValues(hands: Pick<DocumentFileFlowHands, 'readValues' | 'readHeld' | 'writeDocument'>, changed: ChangedViewValues): void {
+  const frame = hands.readValues()
+  if (frame === null) return
+  const asRead = hands.readHeld().document
+  const read = settingsOf(asRead)
+  const kept: Record<string, unknown> = { ...changed.settings }
+  const place = changed.settings.scrollPosition
+  if (place !== undefined && !storedNamesAPlace(asRead, { ...read, scrollPosition: place })) delete kept['scrollPosition']
+  const readValues = read as Readonly<Record<string, unknown>>
+  const set = Object.fromEntries(Object.entries(kept).filter(([key, value]) => !isSameValue(value, readValues[key])))
+  const readZoom: Readonly<Record<string, unknown>> = read.verticalZoom ?? {}
+  const zoom = Object.fromEntries(Object.entries(changed.verticalZoom).filter(([key, value]) => !isSameValue(value, readZoom[key])))
+  const commands: DocumentCommand[] = []
+  if (Object.keys(set).length > 0) commands.push({ type: 'editDocumentSettings', set } as DocumentCommand)
+  if (Object.keys(zoom).length > 0) commands.push({ type: 'editVerticalZoom', set: { verticalZoom: zoom } } as DocumentCommand)
+  if (commands.length > 0) hands.writeDocument(commands, frame)
+}
+
+// Why: a notification raised while reading waits for the replace; a refusal shows nothing on the screen (OP-22).
+/** @purity non-pure */
+export function heldBackNotificationsOf<THands extends Pick<DocumentFileFlowHands, 'raiseNotification'>>(outer: THands) {
+  const held: [NotificationReason, number | null][] = []
+  return {
+    hands: { ...outer, raiseNotification: /** @purity non-pure */ (reason: NotificationReason, count: number | null) => void held.push([reason, count]) },
+    /** @purity non-pure */
+    release: (): void => {
+      for (const [reason, count] of held) outer.raiseNotification(reason, count)
+    },
+  }
+}
