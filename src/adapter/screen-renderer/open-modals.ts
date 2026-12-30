@@ -538,10 +538,22 @@ const ITEM_WORDS = new Map([
 ])
 
 // Spec: IMPS-2014
+// Why: the document title and an exception name have no item row; the line uses the words the screen gives those fields.
+type PartWords = readonly { readonly part: string; readonly text: { readonly ja: string; readonly en: string } }[]
+const UNROWED_COLUMN_WORDS: readonly (readonly [string, string, PartWords])[] = [
+  ['Project.title', 'documentName', displayWords.delayReportMarkdown],
+  ['Exception.name', 'exceptionName', displayWords.holidaySettings],
+]
+const ITEM_WORDS_OF_UNROWED_COLUMN = new Map(
+  UNROWED_COLUMN_WORDS.map(/** @purity pure */ ([column, part, words]) => [column, words.find((entry) => entry.part === part)?.text] as const),
+)
+
+// Spec: IMPS-2014
 /** @purity pure */
 function overLongTextLine(one: OverLongTextReading, language: DisplayLanguage): string {
   const row = ITEM_ROW_OF_TEXT_COLUMN.get(one.column)
-  const item = (row === undefined ? undefined : ITEM_WORDS.get(row)?.[language]) ?? one.column.slice(one.column.indexOf('.') + 1)
+  const words = row === undefined ? ITEM_WORDS_OF_UNROWED_COLUMN.get(one.column) : ITEM_WORDS.get(row)
+  const item = words?.[language] ?? one.column.slice(one.column.indexOf('.') + 1)
   return filledOnce(differenceReviewWord('cutTextRow', language), {
     object: holderText(one, language),
     item,

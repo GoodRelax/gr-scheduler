@@ -151,6 +151,25 @@ describe('IMPS-2014 -- a holder with no name is told by its place', () => {
   })
 })
 
+// Spec: IMPS-2014
+describe('IMPS-2014 -- the document title and an exception name are told by the words the screen gives them', () => {
+  it('Given a title, an exception name and a calendar name of 513 When the file is opened Then the lines say 文書名, 名前 and the key name', async () => {
+    const root = longRoot()
+    const data = root['scheduleData'] as Group
+    data['tasks'] = [data['tasks'][0]]
+    data['taskGroups'][0]['hyperlink'] = 'ok'
+    data['project']['title'] = 't'.repeat(513)
+    data['calendars'][0]['exceptions'][0]['name'] = 'e'.repeat(513)
+    data['calendars'][0]['name'] = 'c'.repeat(513)
+    const built = await shellStage()
+    await built.open(built.file('titled.json', UTF8.encode(JSON.stringify(root))))
+    const lines = modalOf(built)?.brokenSpots?.cutTextLines ?? []
+    expect(lines).toContain('プロジェクトの文書名: 513 字（上限 512 字）')
+    expect(lines.filter((one) => one.endsWith('の名前: 513 字（上限 512 字）') && one.startsWith('例外日'))).toHaveLength(1)
+    expect(lines.filter((one) => one.endsWith('のname: 513 字（上限 512 字）') && one.startsWith('カレンダー'))).toHaveLength(1)
+  })
+})
+
 // Spec: SCN-390, IMPS-2016
 describe('SCN-390 -- cancelling the question keeps the open document', () => {
   it('Given the question When Cancel Import is pressed Then the open document stays and nothing is told', async () => {
