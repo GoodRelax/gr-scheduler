@@ -2,12 +2,12 @@
 
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from 'node:fs'
+import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-import { PLAN, documentOf, loadTool, makeFolder, removeFolders, renameOf, requestOf, textOf, type Loose } from './cr-954-grs-cli-fixtures'
+import { PLAN, documentOf, linkFolder, loadTool, makeFolder, removeFolders, renameOf, requestOf, textOf, type Loose } from './cr-954-grs-cli-fixtures'
 
 const ROOT = resolve('.')
 const BUILD = join(ROOT, 'tools', 'grs-cli', 'build-standalone.mjs')
@@ -103,6 +103,17 @@ describe('one file that needs nothing but Node.js (FR-400)', () => {
 
   it('IMPS-2273 the bytes hold no absolute path of this checkout', () => {
     expect(readFileSync(built, 'utf8')).not.toContain(ROOT)
+    expect(readFileSync(built, 'utf8')).not.toContain(ROOT.replaceAll('\\', '/'))
+  })
+
+  // Why: rmSync of Node.js 24 on Windows stops the process for a path with Japanese text, so no handed-out tool calls it.
+  it('IMPS-2250 no source of GRS CLI and no line of the file handed out calls rmSync', () => {
+    const sources = readdirSync(join(ROOT, 'tools', 'grs-cli')).filter((name) => /\.(ts|mjs)$/.test(name))
+    expect(sources).toContain('grs-cli-core.ts')
+    for (const path of [...sources.map((name) => join(ROOT, 'tools', 'grs-cli', name)), built]) {
+      const code = readFileSync(path, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1')
+      expect(code, path).not.toMatch(/\brmSync\s*\(/)
+    }
   })
 
   it('SCN-445 builds from two places and from another folder give the same bytes', () => {
@@ -114,7 +125,7 @@ describe('one file that needs nothing but Node.js (FR-400)', () => {
     for (const name of ['tools', 'src', 'docs/spec', 'sample-schedule', 'package.json', 'package-lock.json', 'tsconfig.json']) {
       if (existsSync(join(ROOT, name))) cpSync(join(ROOT, name), join(checkout, name), { recursive: true })
     }
-    symlinkSync(join(ROOT, 'node_modules'), join(checkout, 'node_modules'))
+    linkFolder(join(ROOT, 'node_modules'), join(checkout, 'node_modules'))
     const copied = join(checkout, 'copied.mjs')
     const run = node(checkout, [join(checkout, 'tools/grs-cli/build-standalone.mjs'), '--out', copied])
     expect([run.status, run.status === 0 ? '' : run.stderr]).toEqual([0, ''])

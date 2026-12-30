@@ -8,6 +8,7 @@ const REFUSAL_OF_CAUSE = Object.freeze({
   scheduleSchemaInvalid: { refusedBy: 'page', reason: 'schemaViolation' },
   scheduleVersionTooNew: { refusedBy: 'page', reason: 'grsJsonVersionTooNew' },
   editedScheduleInvalid: { refusedBy: 'page', reason: 'documentInvalid' },
+  stampMissing: { refusedBy: 'page', reason: 'malformedRequest' },
   argumentMalformed: { refusedBy: 'relay', reason: 'malformedRequest' },
   exportNameRefused: { refusedBy: 'relay', reason: 'badFileName' },
   exportExists: { refusedBy: 'relay', reason: 'fileExists' },

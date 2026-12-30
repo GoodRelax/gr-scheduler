@@ -1,10 +1,11 @@
 // File: file-publication: Publishes staged files and tracks backup recovery.
 
-import { lstatSync, renameSync, rmSync } from 'node:fs'
+import { renameSync } from 'node:fs'
 import { isAbsolute, parse, relative } from 'node:path'
 
-import type { PublishedFileOutcome } from './cli-io'
-import { fileErrorMessageOf } from './file-messages'
+import type { FileIdentity, PublishedFileOutcome } from './cli-io'
+import { placeWithoutReplacing, readDirectoryEntry, removeFile, removeOwnedFile } from './file-entries'
+import { fileErrorMessageOf, hasErrorCode } from './file-messages'
 
 export const BACKUP_SUFFIX = '.bak'
 
@@ -16,9 +17,15 @@ export interface PublicationFiles {
 }
 
 interface PublicationActions {
-  backUpDestination(backupPath: string): void
+  readonly backupSourcePath: string
   publishDestination(): void
-  restoreDestination(backupPath: string): void
+}
+
+export class BackupConflictError extends Error {
+  /** @purity pure */
+  constructor(givenName: string, options: ErrorOptions) {
+    super(`another program changed ${givenName}${BACKUP_SUFFIX}`, options)
+  }
 }
 
 const exportPublicationStateMachine = {
@@ -45,22 +52,22 @@ const exportPublicationStateMachine = {
   backedUp: {
     effect: 'publishDestination',
     success: ['Published', 'published'],
-    failure: ['PublishFailed', 'restoringDestination'],
+    failure: ['PublishFailed', 'removingNewBackup'],
   },
   backedUpWithPreviousBackup: {
     effect: 'publishDestination',
     success: ['Published', 'discardingPreviousBackup'],
-    failure: ['PublishFailed', 'restoringDestinationWithPreviousBackup'],
+    failure: ['PublishFailed', 'removingNewBackupWithPreviousBackup'],
   },
-  restoringDestination: {
-    effect: 'restoreDestination',
-    success: ['DestinationRestored', 'failed'],
-    failure: ['DestinationRestoreFailed', 'recoveryFailed', ['ordinary']],
+  removingNewBackup: {
+    effect: 'removeNewBackup',
+    success: ['NewBackupRemoved', 'failed'],
+    failure: ['NewBackupRemoveFailed', 'recoveryFailed', ['ordinary']],
   },
-  restoringDestinationWithPreviousBackup: {
-    effect: 'restoreDestination',
-    success: ['DestinationRestored', 'restoringPreviousBackup'],
-    failure: ['DestinationRestoreFailed', 'recoveryFailed', ['ordinary', 'previous']],
+  removingNewBackupWithPreviousBackup: {
+    effect: 'removeNewBackup',
+    success: ['NewBackupRemoved', 'restoringPreviousBackup'],
+    failure: ['NewBackupRemoveFailed', 'recoveryFailed', ['ordinary', 'previous']],
   },
   restoringPreviousBackup: {
     effect: 'restorePreviousBackup',
@@ -144,30 +151,44 @@ function incompletePublicationErrorOf(
   return new PublicationRecoveryError(primaryMessage, firstError, recoveryMessage, lastError)
 }
 
+// Why: a backup name that another program takes or empties shows a second writer, and a backup of that writer stays.
+/** @purity non-pure */
+function runBackupStep<T>(givenName: string, conflictCode: 'EEXIST' | 'ENOENT', step: () => T): T {
+  try {
+    return step()
+  } catch (error) {
+    throw hasErrorCode(error, conflictCode) ? new BackupConflictError(givenName, { cause: error }) : error
+  }
+}
+
 /** @purity pure */
 function publicationEffectsOf(
+  givenName: string,
   backupPath: string,
   keptPath: string,
   actions: PublicationActions,
 ) {
+  let newBackupIdentity: FileIdentity | undefined
   return {
     /** @purity non-pure */
-    backUpDestination: () => actions.backUpDestination(backupPath),
+    backUpDestination() {
+      newBackupIdentity = runBackupStep(givenName, 'EEXIST', () => placeWithoutReplacing(actions.backupSourcePath, backupPath))
+    },
     /** @purity non-pure */
     publishDestination: () => actions.publishDestination(),
     /** @purity non-pure */
-    restoreDestination: () => actions.restoreDestination(backupPath),
+    removeNewBackup() {
+      if (newBackupIdentity !== undefined) removeOwnedFile(backupPath, newBackupIdentity)
+    },
     /** @purity non-pure */
-    keepPreviousBackup: () => renameSync(backupPath, keptPath),
+    keepPreviousBackup: () => runBackupStep(givenName, 'ENOENT', () => renameSync(backupPath, keptPath)),
     /** @purity non-pure */
     restorePreviousBackup() {
-      if (lstatSync(backupPath, { throwIfNoEntry: false }) !== undefined) {
-        throw new Error('backup name is occupied during recovery')
-      }
+      if (readDirectoryEntry(backupPath) !== undefined) throw new Error('backup name is occupied during recovery')
       renameSync(keptPath, backupPath)
     },
     /** @purity non-pure */
-    discardPreviousBackup: () => rmSync(keptPath, { force: true }),
+    discardPreviousBackup: () => removeFile(keptPath),
   }
 }
 
@@ -179,7 +200,7 @@ export function publishStagedFile(
 ): PublishedFileOutcome {
   const backupPath = `${files.path}${BACKUP_SUFFIX}`
   const keptPath = `${files.stagedPath}${BACKUP_SUFFIX}`
-  const effects = publicationEffectsOf(backupPath, keptPath, actions)
+  const effects = publicationEffectsOf(files.givenName, backupPath, keptPath, actions)
   let currentExportPublicationState: ExportPublicationState = initialState
   let firstFailure: { readonly error: unknown } | undefined
   let lastError: unknown

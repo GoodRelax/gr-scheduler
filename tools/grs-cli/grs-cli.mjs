@@ -1,6 +1,6 @@
 // File: grs-cli: Bundles and launches the CLI from the repository.
 
-import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, realpathSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -46,12 +46,14 @@ async function loadCli() {
   const { bundleCli } = await import('./build-standalone.mjs')
   const bundleSource = await bundleCli()
   const bundleDirectory = mkdtempSync(join(tmpdir(), 'grs-'))
+  const bundlePath = join(bundleDirectory, BUNDLE_FILE_NAME)
   try {
-    const bundlePath = join(bundleDirectory, BUNDLE_FILE_NAME)
     writeFileSync(bundlePath, bundleSource, 'utf8')
     return await import(pathToFileURL(bundlePath).href)
   } finally {
-    rmSync(bundleDirectory, { recursive: true, force: true })
+    // Trap: rmSync of Node.js 24 on Windows stops the process when the temporary folder holds Japanese text.
+    if (existsSync(bundlePath)) unlinkSync(bundlePath)
+    rmdirSync(bundleDirectory)
   }
 }
 

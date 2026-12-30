@@ -1,8 +1,10 @@
 // File: cr-954-grs-cli-fixtures: Real folders, a fake clock and a small schedule for the GRS CLI contract tests.
 
-import { lstatSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  lstatSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, realpathSync, rmdirSync, symlinkSync, unlinkSync, writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 import sample from '../../sample-schedule/Three-Year Product Plan.json'
@@ -34,9 +36,62 @@ export function makeFolder(files: Record<string, string | Buffer> = {}): string 
   return folder
 }
 
+// Trap: rmSync of Node.js 24 on Windows stops the process or removes nothing for a path with Japanese text.
+/** @purity non-pure */
+function removeTree(path: string): void {
+  if (lstatSync(path).isDirectory()) {
+    for (const name of readdirSync(path)) removeTree(join(path, name))
+    rmdirSync(path)
+  } else unlinkSync(path)
+}
+
 /** @purity non-pure */
 export function removeFolders(): void {
-  for (const folder of folders.splice(0)) rmSync(folder, { recursive: true, force: true })
+  for (const folder of folders.splice(0)) removeTree(folder)
+}
+
+export const IS_WINDOWS = process.platform === 'win32'
+
+// Why: a symbolic link needs extra rights on Windows, and a junction to a folder needs none and is a link to lstat.
+/** @purity non-pure */
+export function linkFolder(target: string, path: string): void {
+  if (IS_WINDOWS) symlinkSync(resolve(dirname(path), target), path, 'junction')
+  else symlinkSync(target, path)
+}
+
+/** @purity non-pure */
+export function linkFile(target: string, path: string): void {
+  if (IS_WINDOWS) linkFolder(dirname(resolve(dirname(path), target)), path)
+  else symlinkSync(target, path)
+}
+
+export interface LinkedSchedule {
+  readonly given: string
+  readonly entry: string
+  readonly pointsTo: string
+}
+
+// Why: on Windows a schedule opened through a link is a path through a junction folder.
+/** @purity non-pure */
+export function linkSchedule(target: string, folder: string, name: string): LinkedSchedule {
+  if (!IS_WINDOWS) {
+    symlinkSync(target, join(folder, name))
+    return { given: name, entry: name, pointsTo: target }
+  }
+  linkFolder(dirname(target), join(folder, 'via'))
+  return { given: join('via', basename(target)), entry: 'via', pointsTo: dirname(target) }
+}
+
+/** @purity semi-pure-mutable */
+export function linkTargetOf(path: string): string {
+  return resolve(dirname(path), readlinkSync(path))
+}
+
+// Why: Windows keeps only the read-only bit of a mode.
+/** @purity pure */
+export function platformMode(mode: number): number {
+  if (!IS_WINDOWS) return mode
+  return (mode & 0o200) === 0 ? 0o444 : 0o666
 }
 
 /** @purity pure */

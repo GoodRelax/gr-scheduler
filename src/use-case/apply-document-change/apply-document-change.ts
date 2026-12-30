@@ -12,9 +12,11 @@ import {
   isUnsavedEditsDiscardAgreed,
   planDocumentChange,
   planDocumentReplacement,
+  updateTimeAfterEarlierOnes,
   type ChangePlan,
   type PlanInput,
   type ChangeRefusal,
+  type ReplacementCall,
   type ReplacementInput,
   type ReplacementPlan,
   type ReplacementRefusal,
@@ -83,7 +85,16 @@ function replaceThenTell(
   audience.deliver(next.document, isScheduleDataUpdated)
 }
 
-// Spec: CP-8, T-067
+// Spec: IMPS-2260
+/** @purity pure */
+function heldAfterWrite(held: HeldDocument, next: HeldDocument, writtenAt: string | null): HeldDocument {
+  const times = held.writtenUpdateTimes ?? []
+  if (writtenAt === null) return { ...next, writtenUpdateTimes: times }
+  const later = times.filter((time) => Date.parse(time) > Date.parse(writtenAt))
+  return { ...next, writtenUpdateTimes: [...later, writtenAt] }
+}
+
+// Spec: CP-8, T-067, IMPS-2260
 /** @purity non-pure */
 export function applyDocumentChange(
   input: Omit<PlanInput, 'document' | 'history'>,
@@ -91,16 +102,20 @@ export function applyDocumentChange(
   audience: ChangeAudience,
 ): ApplyOutcome {
   const held = holder.read()
+  const updatedAt = updateTimeAfterEarlierOnes(input.updatedAt, held)
   const plan: ChangePlan = planDocumentChange({
     ...input,
+    updatedAt,
     document: held.document,
     history: held.history,
   })
   // Why: a refused plan is already the refused outcome, so it is handed back as it is.
   if (!plan.ok) return plan
 
+  // Why: a write that only moves the view keeps the stamp, so it writes no update time.
+  const isStamped = plan.document.documentStamp !== held.document.documentStamp
   replaceThenTell(
-    { document: plan.document, history: plan.history },
+    heldAfterWrite(held, { document: plan.document, history: plan.history }, isStamped ? updatedAt : null),
     plan.isScheduleDataUpdated,
     holder,
     audience,
@@ -113,7 +128,13 @@ export function applyDocumentChange(
   }
 }
 
-// Spec: T-230
+/** @purity pure */
+function callUpdatedAfter(call: ReplacementCall, held: HeldDocument): ReplacementCall {
+  if (!('updatedAt' in call) || call.updatedAt === undefined) return call
+  return { ...call, updatedAt: updateTimeAfterEarlierOnes(call.updatedAt, held) }
+}
+
+// Spec: T-230, IMPS-2260
 /** @purity non-pure */
 export function replaceDocument(
   input: Omit<ReplacementInput, 'held'>,
@@ -121,12 +142,15 @@ export function replaceDocument(
   audience: ChangeAudience,
 ): ReplaceOutcome {
   const held = holder.read()
+  const call = callUpdatedAfter(input.call, held)
   const plan: ReplacementPlan = planDocumentReplacement({
     ...input,
+    call,
     held,
   })
   if (!plan.ok) return plan
 
-  replaceThenTell(plan.next, plan.isScheduleDataUpdated, holder, audience)
+  const next = heldAfterWrite(held, plan.next, 'updatedAt' in call ? call.updatedAt ?? null : null)
+  replaceThenTell(next, plan.isScheduleDataUpdated, holder, audience)
   return { ok: true, document: plan.next.document, isScheduleDataUpdated: plan.isScheduleDataUpdated }
 }

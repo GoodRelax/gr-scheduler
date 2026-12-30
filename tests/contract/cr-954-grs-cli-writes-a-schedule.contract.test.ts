@@ -1,7 +1,7 @@
 // File: cr-954-grs-cli-writes-a-schedule.contract.test: CR-954: SCN-432 to SCN-439, 446 to 448 and 454, GRS CLI edits the schedule file.
 
-import { chmodSync, lstatSync, mkdirSync, readFileSync, readlinkSync, renameSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { chmodSync, lstatSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -9,33 +9,41 @@ import { convertAlphaToBeta } from '../../tools/grs-json-converter/alpha-to-beta
 import { convertEarlyBetaToSemver } from '../../tools/grs-json-converter/early-beta-to-semver.mjs'
 import {
   CURRENT_VERSION, DESIGN, JOINT_TEST, PLAN, UNIT_TEST, answerOf, apply, documentIn, documentOf, fakeClock, fileText, folderOf,
-  makeFolder, refusalOf, removeFolders, renameOf, requestOf, runCli, stampOfFile, taskIn, taskOf, textOf, type Loose,
+  linkSchedule, linkTargetOf, makeFolder, platformMode, refusalOf, removeFolders, renameOf, requestOf, runCli, stampOfFile,
+  taskIn, taskOf, textOf, type Loose,
 } from './cr-954-grs-cli-fixtures'
 
 const refusedDestination = vi.hoisted(() => ({ path: '', namesAtRefusal: [] as string[] }))
 const refusedDatedBackup = vi.hoisted(() => ({ isOn: false, attempts: 0 }))
+// Why: a staged file may carry the dated name inside a longer name, so only the final name is matched.
+const DATED_FILE = vi.hoisted(() => /-auto-bak-\d{8}-\d{6}\.json$/)
 
 vi.mock('node:fs',
   /** @purity non-pure */
   async (importOriginal) => {
     const fs = await importOriginal<typeof import('node:fs')>()
+    /** @purity non-pure */
+    const refuseDatedName = (path: string): void => {
+      if (!refusedDatedBackup.isOn || !path.includes('-auto-bak-')) return
+      refusedDatedBackup.attempts += 1
+      throw Object.assign(new Error('refused by the test'), { code: 'EACCES' })
+    }
     return {
       ...fs,
       /** @purity non-pure */
       renameSync: (from: string, to: string) => {
-        if (to === refusedDestination.path) {
+        if (resolve(to) === refusedDestination.path) {
           refusedDestination.namesAtRefusal = fs.readdirSync(dirname(to))
           throw Object.assign(new Error('refused by the test'), { code: 'EPERM' })
         }
         fs.renameSync(from, to)
       },
       /** @purity non-pure */
-      openSync: (...args: Parameters<typeof fs.openSync>) => {
-        if (refusedDatedBackup.isOn && String(args[0]).includes('-auto-bak-') && args[1] !== 'r') {
-          refusedDatedBackup.attempts += 1
-          throw Object.assign(new Error('refused by the test'), { code: 'EACCES' })
-        }
-        return fs.openSync(...args)
+      linkSync: (from: string, to: string) => { refuseDatedName(to); fs.linkSync(from, to) },
+      /** @purity non-pure */
+      openSync: (path: string, flags: string | number, mode?: number) => {
+        if (flags === 'wx' && DATED_FILE.test(path)) refuseDatedName(path)
+        return fs.openSync(path, flags, mode)
       },
     }
   },
@@ -236,7 +244,7 @@ describe('GRS CLI refuses or does nothing and leaves the folder as it was (FR-39
             writeFileSync(`${path}.theirs`, theirs)
             renameSync(`${path}.theirs`, path)
           }
-          if (what === 'permission') chmodSync(path, 0o600)
+          if (what === 'permission') chmodSync(path, 0o444)
           after = folderOf(folder)
           return real.writeFileIfUnchanged(...args)
         },
@@ -301,7 +309,9 @@ describe('GRS CLI refuses or does nothing and leaves the folder as it was (FR-39
     if (state === 'the file is read-only') chmodSync(join(folder, PLAN), 0o444)
     else mkdirSync(join(folder, `${PLAN}.bak`))
     const before = folderOf(folder)
-    expect((await apply(folder, [renameOf(2, NEW_NAME)])).code).toBe(1)
+    const ran = await apply(folder, [renameOf(2, NEW_NAME)])
+    expect(ran.code).toBe(1)
+    expect(refusalOf(ran)['reason']).toBe('saveFolderUnavailable')
     expect(folderOf(folder)).toEqual(before)
   })
 
@@ -309,15 +319,14 @@ describe('GRS CLI refuses or does nothing and leaves the folder as it was (FR-39
   it('SCN-447 a symbolic link stays a link, and its target is edited with the backup beside it', async () => {
     const other = makeFolder({ [PLAN]: CURRENT })
     const folder = makeFolder()
-    const link = 'link.json'
-    symlinkSync(join(other, PLAN), join(folder, link))
-    expect((await apply(folder, [renameOf(2, NEW_NAME)], {}, link)).code).toBe(0)
+    const link = linkSchedule(join(other, PLAN), folder, 'link.json')
+    expect((await apply(folder, [renameOf(2, NEW_NAME)], {}, link.given)).code).toBe(0)
     expect(taskIn(other, 2)['name']).toBe(NEW_NAME)
     expect(readFileSync(join(other, `${PLAN}.bak`), 'utf8')).toBe(CURRENT)
     expect(readFileSync(join(other, DATED), 'utf8')).toBe(CURRENT)
-    expect(lstatSync(join(folder, link)).isSymbolicLink()).toBe(true)
-    expect(readlinkSync(join(folder, link))).toBe(join(other, PLAN))
-    expect(Object.keys(folderOf(folder))).toEqual([link])
+    expect(lstatSync(join(folder, link.entry)).isSymbolicLink()).toBe(true)
+    expect(linkTargetOf(join(folder, link.entry))).toBe(resolve(link.pointsTo))
+    expect(Object.keys(folderOf(folder))).toEqual([link.entry])
   })
 
   it('SCN-448 the byte order mark, the missing final line end and the permission are kept', async () => {
@@ -327,8 +336,8 @@ describe('GRS CLI refuses or does nothing and leaves the folder as it was (FR-39
     const written = readFileSync(join(folder, PLAN), 'utf8')
     expect(written.startsWith(BOM)).toBe(true)
     expect(written.endsWith('}')).toBe(true)
-    expect(statSync(join(folder, PLAN)).mode & 0o777).toBe(0o640)
-    expect(statSync(join(folder, `${PLAN}.bak`)).mode & 0o777).toBe(0o640)
+    expect(statSync(join(folder, PLAN)).mode & 0o777).toBe(platformMode(0o640))
+    expect(statSync(join(folder, `${PLAN}.bak`)).mode & 0o777).toBe(platformMode(0o640))
   })
 
   it('SCN-454 a schedule with a date that does not exist is not written until the date is fixed', async () => {
@@ -371,5 +380,171 @@ describe('GRS CLI refuses or does nothing and leaves the folder as it was (FR-39
     expect(ran.code).toBe(1)
     expect(refusalOf(ran)['reason']).toBe('documentInvalid')
     expect(folderOf(folder)).toEqual(before)
+  })
+})
+
+describe('GRS CLI works in a folder and on a file with Japanese names (FR-397, FR-398)', () => {
+  // Spec: IMPS-2243, IMPS-2250, IMPS-2252, IMPS-2254, IMPS-2257
+  it('IMPS-2250 edits, the cleanup and exports leave exactly the expected names and no temporary file', async () => {
+    const folder = join(makeFolder(), '\u57fa\u672c\u8a2d\u8a08')
+    mkdirSync(folder)
+    writeFileSync(join(folder, PLAN), CURRENT)
+    const bak = `${PLAN}.bak`
+    const made = '\u8a08\u753b-auto-bak-20261230-100000.json'
+    const old = '\u8a08\u753b-auto-bak-20261101-100000.json'
+    const newer = Array.from({ length: 9 }, (_, at) => `\u8a08\u753b-auto-bak-202612${String(20 + at)}-100000.json`)
+    const names = (): string[] => readdirSync(folder).sort()
+    const at = (minute: number) => ({ clock: fakeClock(new Date(2026, 11, 30, 10, minute, 0)) })
+
+    expect((await apply(folder, [renameOf(2, NEW_NAME)], at(0))).code).toBe(0)
+    expect(names()).toEqual([PLAN, bak, made].sort())
+    expect((await apply(folder, [renameOf(2, `${NEW_NAME} 2`)], at(5))).code).toBe(0)
+    expect(names()).toEqual([PLAN, bak, made].sort())
+
+    for (const name of [old, ...newer]) writeFileSync(join(folder, name), CURRENT)
+    expect((await apply(folder, [renameOf(2, `${NEW_NAME} 3`)], at(6))).code).toBe(0)
+    expect(names()).toEqual([PLAN, bak, made, ...newer].sort())
+    expect(taskIn(folder, 2)['name']).toBe(`${NEW_NAME} 3`)
+
+    const out = '\u66f8\u304d\u51fa\u3057.xml'
+    const exported = ['exportMspdi', PLAN, '--fileName', out]
+    expect((await runCli(folder, exported)).code).toBe(0)
+    expect(names()).toEqual([PLAN, bak, made, ...newer, out].sort())
+    const first = readFileSync(join(folder, out), 'utf8')
+    expect((await runCli(folder, [...exported, '--canOverwrite', 'true'])).code).toBe(0)
+    expect(names()).toEqual([PLAN, bak, made, ...newer, out, `${out}.bak`].sort())
+    expect(readFileSync(join(folder, `${out}.bak`), 'utf8')).toBe(first)
+  })
+})
+
+describe('GRS CLI writes no fix without the stamp of the caller (FR-397)', () => {
+  const PARENT_FINISH = '2027-05-21T17:00:00'
+  /** @purity pure */
+  function planWithFixes(): Loose {
+    const spans = [
+      taskOf(1, DESIGN, { finish: PARENT_FINISH }),
+      taskOf(2, JOINT_TEST, { parentTaskUid: 1 }),
+      taskOf(3, UNIT_TEST, { parentTaskUid: 1, start: '2027-05-17T08:00:00', finish: '2027-05-26T17:00:00' }),
+    ]
+    const plan = documentOf(spans)
+    plan['scheduleData'].project.statusDate = '2027-05-01T00:00:00'
+    for (const group of plan['scheduleData'].taskGroups.slice(1)) {
+      Object.assign(group, { parentTaskGroupId: plan['scheduleData'].taskGroups[0].id, showMode: 'shown' })
+    }
+    return plan
+  }
+
+  /** @purity pure */
+  function planWithoutFixes(): Loose {
+    const plan = documentOf()
+    plan['scheduleData'].project.statusDate = '2027-05-01T00:00:00'
+    return plan
+  }
+
+  it.each([
+    { which: 'with fixes', plan: planWithFixes(), hasFixes: true },
+    { which: 'without fixes', plan: planWithoutFixes(), hasFixes: false },
+  ])('IMPS-2240 applyFixProposals without expectedStamp on a schedule $which is refused as malformedRequest', async ({ plan, hasFixes }) => {
+    const folder = makeFolder({ [PLAN]: textOf(plan) })
+    const found = answerOf(await runCli(folder, ['readDelayDiagnosis', PLAN, '--parts', 'fixProposals']))
+    expect(found['fixProposals'].length > 0).toBe(hasFixes)
+    const before = folderOf(folder)
+    const ran = await runCli(folder, ['applyFixProposals', PLAN, '--fixProposalKeys', '[]'])
+    expect(ran.code).toBe(1)
+    expect(refusalOf(ran)).toMatchObject({ refusedBy: 'page', member: 'applyFixProposals', reason: 'malformedRequest' })
+    expect(folderOf(folder)).toEqual(before)
+  })
+})
+
+describe('GRS CLI never writes the same update time twice (FR-063, FR-064)', () => {
+  const NOW = '2026-12-30T10:00:00Z'
+  const NEXT_SECOND = '2026-12-30T10:00:01Z'
+
+  /** @purity pure */
+  function planStamped(times: Loose): string {
+    const plan = documentOf()
+    Object.assign(plan['documentStamp'], times)
+    return textOf(plan)
+  }
+
+  // Why: the fake clock moves only on a wait, so every call of one test reads the same second.
+  /** @purity non-pure */
+  function stoppedClock(): { clock: ReturnType<typeof fakeClock> } {
+    return { clock: fakeClock(new Date(NOW)) }
+  }
+
+  // Spec: IMPS-2260
+  it('SCN-488 after two edits in the same second, the stamp of the first edit is refused as staleStamp', async () => {
+    const folder = makeFolder({ [PLAN]: planStamped({ documentUpdatedAt: '2026-12-30T09:00:00Z' }) })
+    const at = stoppedClock()
+    expect((await apply(folder, [renameOf(2, NEW_NAME)], at)).code).toBe(0)
+    const afterFirst = await stampOfFile(folder)
+    const request = requestOf([renameOf(2, `${NEW_NAME} 2`)], afterFirst)
+    const second = await runCli(folder, ['applyCommands', PLAN, '--request', request], at)
+    expect(second.code, second.stderr).toBe(0)
+    expect(documentIn(folder)['documentStamp'].documentUpdatedAt).toBe(NEXT_SECOND)
+    const before = folderOf(folder)
+    const late = requestOf([renameOf(2, `${NEW_NAME} 3`)], afterFirst)
+    const third = await runCli(folder, ['applyCommands', PLAN, '--request', late], at)
+    expect(third.code).toBe(1)
+    expect(refusalOf(third)['reason']).toBe('staleStamp')
+    expect(taskIn(folder, 2)['name']).toBe(`${NEW_NAME} 2`)
+    expect(folderOf(folder)).toEqual(before)
+  })
+
+  // Spec: IMPS-2260
+  it.each([
+    { earlier: '2026-12-30T10:00:05Z', written: '2026-12-30T10:00:06Z' },
+    { earlier: '2026-12-31T10:00:00Z', written: '2026-12-31T10:00:01Z' },
+    { earlier: '2030-01-01T00:00:00Z', written: NOW },
+  ])('SCN-490 an edit of a file stamped $earlier writes documentUpdatedAt $written', async ({ earlier, written }) => {
+    const folder = makeFolder({ [PLAN]: planStamped({ documentUpdatedAt: earlier }) })
+    const ran = await apply(folder, [renameOf(2, NEW_NAME)], stoppedClock())
+    expect(ran.code, ran.stderr).toBe(0)
+    expect(documentIn(folder)['documentStamp'].documentUpdatedAt).toBe(written)
+  })
+
+  // Spec: IMPS-2260
+  it.each([
+    { label: 'exactly now', times: { documentUpdatedAt: NOW }, written: NEXT_SECOND },
+    { label: 'one second before now', times: { documentUpdatedAt: '2026-12-30T09:59:59Z' }, written: NOW },
+    { label: 'exactly now plus 1 day', times: { documentUpdatedAt: '2026-12-31T10:00:00Z' }, written: '2026-12-31T10:00:01Z' },
+    { label: 'now plus 1 day and 1 second', times: { documentUpdatedAt: '2026-12-31T10:00:01Z' }, written: NOW },
+    {
+      label: 'a scheduleDataUpdatedAt later than its documentUpdatedAt',
+      times: { documentUpdatedAt: '2026-12-30T09:00:00Z', scheduleDataUpdatedAt: '2026-12-30T10:00:05Z' },
+      written: '2026-12-30T10:00:06Z',
+    },
+  ])('IMPS-2260 a file stamped with $label is written with $written', async ({ times, written }) => {
+    const folder = makeFolder({ [PLAN]: planStamped(times) })
+    const ran = await apply(folder, [renameOf(2, NEW_NAME)], stoppedClock())
+    expect(ran.code, ran.stderr).toBe(0)
+    expect(documentIn(folder)['documentStamp']).toMatchObject({ documentUpdatedAt: written, scheduleDataUpdatedAt: written })
+  })
+})
+
+describe('GRS CLI deletes an old backup of the same major version with a newer minor version (FR-397)', () => {
+  // Spec: IMPS-2254
+  it('IMPS-2254 condition 4: a newer minor version of the same major is deleted, and another major stays', async () => {
+    const [major, minor] = CURRENT_VERSION.split('.').map(Number) as [number, number]
+    const newerMinor = '\u8a08\u753b-auto-bak-20261101-100000.json'
+    const otherMajor = '\u8a08\u753b-auto-bak-20261102-100000.json'
+    const older = '\u8a08\u753b-auto-bak-20261103-100000.json'
+    const newest = Array.from({ length: 10 }, (_, at) => `\u8a08\u753b-auto-bak-202612${String(20 + at)}-100000.json`)
+    const folder = makeFolder({
+      [PLAN]: CURRENT,
+      [newerMinor]: textOf({ ...documentOf(), grsJsonVersion: `${major}.${minor + 1}.0` }),
+      [otherMajor]: textOf({ ...documentOf(), grsJsonVersion: `${major + 1}.0.0` }),
+      [older]: CURRENT,
+      ...Object.fromEntries(newest.map((name) => [name, CURRENT])),
+    })
+    const ran = await apply(folder, [renameOf(2, NEW_NAME)])
+    expect(ran.code, ran.stderr).toBe(0)
+    const left = readdirSync(folder)
+    expect(left).not.toContain(newerMinor)
+    expect(left).not.toContain(older)
+    expect(left).toContain(otherMajor)
+    expect(ran.stderr).toContain(newerMinor)
+    expect(ran.stderr).not.toContain(otherMajor)
   })
 })

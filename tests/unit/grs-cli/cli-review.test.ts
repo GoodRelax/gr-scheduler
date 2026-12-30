@@ -95,9 +95,8 @@ it('executes file publication once and publishes the staged bytes', () => {
     const stagedPath = join(directory, 'staged')
     writeFileSync(stagedPath, 'scheduled work', 'utf8')
     const publish = vi.fn(() => publishStagedFile({ directory, givenName, path, stagedPath }, 'unbacked', {
-      backUpDestination: vi.fn(),
+      backupSourcePath: path,
       publishDestination: () => renameSync(stagedPath, path),
-      restoreDestination: vi.fn(),
     }))
     expect(runNamedFileOperation(givenName, [path, stagedPath], publish)).toEqual({ kind: 'published' })
     expect(publish).toHaveBeenCalledTimes(1)
@@ -118,9 +117,8 @@ it('leaves the destination untouched when backing up fails', () => {
     writeFileSync(stagedPath, 'replacement schedule', 'utf8')
     const publishDestination = vi.fn()
     expect(() => publishStagedFile({ directory, givenName, path, stagedPath }, 'backingUp', {
-      backUpDestination: () => renameSync(join(directory, 'missing'), `${path}.bak`),
+      backupSourcePath: join(directory, 'missing'),
       publishDestination,
-      restoreDestination: vi.fn(),
     })).toThrow()
     expect(publishDestination).not.toHaveBeenCalled()
     expect(readFileSync(path, 'utf8')).toBe('original schedule')

@@ -2,10 +2,10 @@
 
 import {
   accessSync, chmodSync, chownSync, linkSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync,
-  readdirSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync,
+  openSync, readdirSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, unlinkSync, writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { basename, dirname, join, relative, resolve } from 'node:path'
 
 import { describe, expect, it, vi } from 'vitest'
 
@@ -32,10 +32,12 @@ vi.mock('node:fs',
       ...fs,
       accessSync: vi.fn(fs.accessSync),
       chownSync: vi.fn(fs.chownSync),
+      linkSync: vi.fn(fs.linkSync),
+      openSync: vi.fn(fs.openSync),
       readFileSync: vi.fn(fs.readFileSync),
       renameSync: vi.fn(fs.renameSync),
-      rmSync: vi.fn(fs.rmSync),
       statSync: vi.fn(fs.statSync),
+      unlinkSync: vi.fn(fs.unlinkSync),
     }
   },
 )
@@ -310,6 +312,23 @@ function canCreateFileSymlink(): boolean {
   }
 }
 
+// Why: a file symlink needs rights on Windows, so a path through a junction folder stands for the link there.
+/** @purity non-pure */
+function linkToFile(linkPath: string, targetPath: string): string {
+  if (process.platform !== 'win32') {
+    symlinkSync(targetPath, linkPath, 'file')
+    return linkPath
+  }
+  symlinkSync(dirname(targetPath), linkPath, 'junction')
+  return join(linkPath, basename(targetPath))
+}
+
+/** @purity non-pure */
+function loopLink(linkPath: string): void {
+  unlinkSync(linkPath)
+  symlinkSync(linkPath, linkPath, process.platform === 'win32' ? 'junction' : 'file')
+}
+
 describe('Relay tools and usage',
   /** @purity non-pure */
   () => {
@@ -376,9 +395,11 @@ describe('Relay tools and usage',
           ))
           expect(listedTools.find((line) => line.startsWith('  applyCommands  '))).toContain('.bak')
           const helpDetails = lines.slice(EXPECTED_HEADLESS_TOOLS.length).join('\n')
+          // Spec: IMPS-2265
           expect(helpDetails).toContain(
-            '0 success, 1 refusal or runtime error, 2 usage error (a missing or unknown command, or a wrong argument), 3 bundle failure',
+            '0 success, 1 refusal or runtime error, 2 usage error (a missing or unknown command, or a wrong argument)',
           )
+          expect(helpDetails).not.toContain('bundle failure')
           expect(helpDetails).toContain('--dryRun')
           expect(helpDetails).toContain('--writerName')
         }
@@ -425,11 +446,11 @@ describe('Relay tools and usage',
       const cli = fixture()
       expect(await cli.run(['--help'])).toBe(0)
       const help = cli.stdout.join('\n')
-      expect(help).toContain('Node.js 20.19')
+      expect(help).toContain('GRS CLI needs Node.js 20.19 or later on the 20.x line, or Node.js 22.12 or later.')
       expect(help).toContain('readDocumentDifferences also reads the supplied comparison input')
       expect(help).toContain('Validation can use the system clock')
-      expect(help).toContain('standalone bundle includes the schemas')
-      expect(help).toContain('source launcher also needs repository dependencies, including Rolldown')
+      expect(help).not.toContain('Rolldown')
+      expect(help).not.toContain('source launcher')
       expect(cli.readFile).not.toHaveBeenCalled()
       expect(cli.resolveFilePath).not.toHaveBeenCalled()
     })
@@ -525,6 +546,7 @@ describe('Relay tools and usage',
       { args: ['readDocument', PLAN, '--taskUids', '[1.5]'], message: 'array of integers' },
       { args: ['readDocument', PLAN, '--parts', 'nope'], message: '--parts takes' },
       { args: ['readTableRows', PLAN, '--table', 'nope'], message: '--table takes' },
+      { args: ['readTableRows', PLAN], message: '--table' },
       { args: ['readSchema', '--part', 'bad'], message: '--part takes' },
       { args: ['readStamp', PLAN, '--dryRun'], message: 'unknown argument --dryRun' },
       { args: ['readStamp', PLAN, '--writerName', 'X'], message: 'unknown argument --writerName' },
@@ -755,14 +777,16 @@ describe('schedule writes',
 
     it.each([
       ['applyFixProposals', PLAN, '--expectedStamp', JSON.stringify(SAMPLE_DOCUMENT.documentStamp)],
-    ])('lets the Agent API refuse missing edit arguments for %s',
+    ])('IMPS-2263: refuses missing edit arguments before reading for %s',
       /** @purity non-pure */
       async (...args: string[]) => {
         const cli = fixture()
-        expect(await cli.run(args)).toBe(1)
+        expect(await cli.run(args)).toBe(2)
         expect(JSON.parse(cli.stdout.join('\n'))).toMatchObject({
-          isAccepted: false, refusal: { reason: 'malformedRequest' },
+          isAccepted: false, refusal: { refusedBy: 'relay', member: args[0], reason: 'malformedRequest' },
         })
+        expect(cli.stderr.join('\n')).toContain('--fixProposalKeys')
+        expect(cli.readFile).not.toHaveBeenCalled()
         expect(cli.writes).toEqual([])
       },
     )
@@ -1180,13 +1204,18 @@ describe('delay diagnosis and fixes',
       async () => {
         const schedule = delaySchedule()
         const args = ['applyFixProposals', PLAN, '--fixProposalKeys', '[]']
-        const refused = fixture({ schedule })
-        expect(await refused.run(args)).toBe(1)
-        expect(JSON.parse(refused.stdout.join('\n'))).toMatchObject({
-          isAccepted: false,
-          refusal: { member: 'applyFixProposals', reason: 'staleStamp' },
-        })
-        expect(refused.files.has(`${PLAN}.bak`)).toBe(false)
+        // Spec: IMPS-2240
+        for (const held of [schedule, SAMPLE]) {
+          const refused = fixture({ schedule: held })
+          expect(await refused.run(args)).toBe(1)
+          expect(JSON.parse(refused.stdout.join('\n'))).toMatchObject({
+            isAccepted: false,
+            refusal: { refusedBy: 'page', member: 'applyFixProposals', reason: 'malformedRequest' },
+          })
+          expect(refused.files.get(PLAN)).toBe(held)
+          expect(refused.files.has(`${PLAN}.bak`)).toBe(false)
+          expect(refused.writes).toEqual([])
+        }
 
         const dry = fixture({ schedule })
         expect(await dry.run([...args, '--dryRun'])).toBe(0)
@@ -1220,7 +1249,8 @@ describe('exports',
         expect(JSON.parse(cli.stdout.join('\n'))).toMatchObject({
           isAccepted: false,
           refusal: {
-            refusedBy: 'relay', member: 'exportJson', reason: 'fileExists', message: `${fileName} already exists`,
+            refusedBy: 'relay', member: 'exportJson', reason: 'fileExists',
+            message: `${FAKE_FOLDER}/${fileName} already exists. Ask the person whether to replace the file, then call again with canOverwrite true; the old file is kept as .bak.`,
             existingFilePath: `${FAKE_FOLDER}/${fileName}`,
           },
         })
@@ -1390,12 +1420,12 @@ function recordedNodeIo(directory: string, clock?: ReturnType<typeof fakeClock>)
 
 /** @purity non-pure */
 async function blockRetainedBackupCleanup(run: () => Promise<void>): Promise<void> {
-  const { rmSync: removeOnDisk } = await vi.importActual<typeof import('node:fs')>('node:fs')
-  await vi.mocked(rmSync).withImplementation(
+  const { unlinkSync: unlinkOnDisk } = await vi.importActual<typeof import('node:fs')>('node:fs')
+  await vi.mocked(unlinkSync).withImplementation(
     /** @purity non-pure */
-    (path, options) => {
+    (path) => {
       if (typeof path === 'string' && path.endsWith('.tmp.bak')) throw new Error('backup cleanup failed')
-      removeOnDisk(path, options)
+      unlinkOnDisk(path)
     },
     run,
   )
@@ -1666,29 +1696,30 @@ describe('Node.js atomic writes',
       },
     )
 
-    it.skipIf(!canCreateFileSymlink())('checks export identity again after the final writable check',
+    it('checks export identity again after the final writable check',
       /** @purity non-pure */
       async () => {
         const { accessSync: accessOnDisk } = await vi.importActual<typeof import('node:fs')>('node:fs')
-        const directory = mkdtempSync(join(tmpdir(), 'grs-'))
+        const directory = mkdtempSync(join(realpathSync(tmpdir()), 'grs-'))
         try {
           const fileName = 'out.json'
           const backupName = `${fileName}.bak`
           const backupPath = join(directory, backupName)
-          const linkName = 'source.json'
-          const linkPath = join(directory, linkName)
-          writeFileSync(join(directory, PLAN), SAMPLE, 'utf8')
+          const linkPath = join(directory, 'source.json')
+          const sourcePath = join(directory, 'plans', fileName)
+          mkdirSync(join(directory, 'plans'))
+          writeFileSync(sourcePath, SAMPLE, 'utf8')
           writeFileSync(join(directory, fileName), 'original export', 'utf8')
           writeFileSync(backupPath, 'previous backup', 'utf8')
-          symlinkSync(PLAN, linkPath, 'file')
+          const linkName = linkToFile(linkPath, sourcePath)
           const io = recordedNodeIo(directory)
           await vi.mocked(accessSync).withImplementation(
             /** @purity non-pure */
             (path, mode) => {
               accessOnDisk(path, mode)
               if (path === backupPath) {
-                rmSync(linkPath)
-                symlinkSync(fileName, linkPath, 'file')
+                unlinkSync(linkPath)
+                linkToFile(linkPath, join(directory, fileName))
               }
             },
             /** @purity non-pure */
@@ -1702,8 +1733,9 @@ describe('Node.js atomic writes',
           expect(answer.refusal).not.toHaveProperty('fileName')
           expect(io.readFile(linkName)).toBe('original export')
           expect(io.readFile(backupName)).toBe('previous backup')
-          expect(io.readFile(PLAN)).toBe(SAMPLE)
-          expect(readdirSync(directory).sort()).toEqual([PLAN, fileName, backupName, linkName].sort())
+          expect(io.readFile(sourcePath)).toBe(SAMPLE)
+          expect(readdirSync(directory).sort()).toEqual(['plans', fileName, backupName, basename(linkPath)].sort())
+          expect(readdirSync(join(directory, 'plans'))).toEqual([fileName])
         } finally {
           rmSync(directory, { force: true, recursive: true })
         }
@@ -1791,12 +1823,13 @@ describe('Node.js atomic writes',
         if (isRecoveryBlocked) writeFileSync(path, 'original export', 'utf8')
         const io = recordedNodeIo(directory)
         await vi.mocked(renameSync).withImplementation((from, to) => {
-          if (to === path) throw new Error(from === `${path}.bak` ? 'restore blocked' : 'publication blocked')
+          if (to === path) throw new Error('publication blocked')
           fs.renameSync(from, to)
         }, async () => {
-          await vi.mocked(rmSync).withImplementation((name, options) => {
+          await vi.mocked(unlinkSync).withImplementation((name) => {
             if (String(name).endsWith('.tmp')) throw new Error('staging cleanup blocked')
-            fs.rmSync(name, options)
+            if (name === `${path}.bak`) throw new Error('new backup removal blocked')
+            fs.unlinkSync(name)
           }, async () => {
             expect(await main(['exportJson', PLAN, '--fileName', fileName, '--canOverwrite'], io)).toBe(isRecoveryBlocked ? 1 : 0)
           })
@@ -1810,6 +1843,7 @@ describe('Node.js atomic writes',
             `refused: publication blocked. Backup recovery failed. Backup content remains at ${fileName}.bak. Cleanup failed. Files remain at ${stagedNames[0]}.`,
           )
           expect(io.readFile(`${fileName}.bak`)).toBe('original export')
+          expect(io.readFile(fileName)).toBe('original export')
         } else {
           expect(JSON.parse(io.writeStdout.mock.calls[0]![0])).toEqual(savedFileOf(path, io.readFile(fileName)))
           expect(io.writeStderr).toHaveBeenLastCalledWith(`warning: ${stagedNames[0]} was left in place`)
@@ -1877,8 +1911,8 @@ describe('Node.js atomic writes',
     it.each([{ isRestoreBlocked: false }, { isRestoreBlocked: true }])('cleans up after a backed-up export fails, with rollback blocked = $isRestoreBlocked',
       /** @purity non-pure */
       async ({ isRestoreBlocked }) => {
-        const { renameSync: renameOnDisk } = await vi.importActual<typeof import('node:fs')>('node:fs')
-        const directory = mkdtempSync(join(tmpdir(), 'grs-'))
+        const { renameSync: renameOnDisk, unlinkSync: unlinkOnDisk } = await vi.importActual<typeof import('node:fs')>('node:fs')
+        const directory = mkdtempSync(join(realpathSync(tmpdir()), 'grs-'))
         try {
           const path = join(directory, 'out.json')
           const backupPath = `${path}.bak`
@@ -1891,23 +1925,30 @@ describe('Node.js atomic writes',
           const source = readScheduleFile(io, PLAN)
           vi.mocked(renameSync).withImplementation(
             /** @purity non-pure */
-            (from, to) => {
-              const isRestoration = from === backupPath
-              return renameOnDisk(from, to === path && (!isRestoration || isRestoreBlocked) ? blockedPath : to)
-            },
+            (from, to) => renameOnDisk(from, to === path ? blockedPath : to),
             /** @purity non-pure */
             () => {
-              if (isRestoreBlocked) {
-                expect(() => io.writeExport('out.json', 'replacement', true, source)).toThrow(/remains at out\.json\.bak/)
-              } else {
-                expect(() => io.writeExport('out.json', 'replacement', true, source)).toThrow()
-              }
+              vi.mocked(unlinkSync).withImplementation(
+                /** @purity non-pure */
+                (name) => {
+                  if (isRestoreBlocked && name === backupPath) throw new Error('new backup removal blocked')
+                  unlinkOnDisk(name)
+                },
+                /** @purity non-pure */
+                () => {
+                  if (isRestoreBlocked) {
+                    expect(() => io.writeExport('out.json', 'replacement', true, source)).toThrow(/remains at out\.json\.bak/)
+                  } else {
+                    expect(() => io.writeExport('out.json', 'replacement', true, source)).toThrow()
+                  }
+                },
+              )
             },
           )
-          expect(io.readFile(isRestoreBlocked ? backupPath : path)).toBe('original export')
-          if (!isRestoreBlocked) expect(io.readFile('out.json.bak')).toBe('older export')
-          const exportFiles = isRestoreBlocked ? ['out.json.bak'] : ['out.json', 'out.json.bak']
-          expect(readdirSync(directory).sort()).toEqual([PLAN, 'blocked', ...exportFiles].sort())
+          // Spec: IMPS-2250, IMPS-2258
+          expect(io.readFile(path)).toBe('original export')
+          expect(io.readFile('out.json.bak')).toBe(isRestoreBlocked ? 'original export' : 'older export')
+          expect(readdirSync(directory).sort()).toEqual([PLAN, 'blocked', 'out.json', 'out.json.bak'].sort())
         } finally {
           rmSync(directory, { force: true, recursive: true })
         }
@@ -2165,11 +2206,11 @@ describe('Node.js atomic writes',
             },
             /** @purity non-pure */
             async () => {
-              await vi.mocked(rmSync).withImplementation(
+              await vi.mocked(unlinkSync).withImplementation(
                 /** @purity non-pure */
-                (name, options) => {
+                (name) => {
                   if (isDatedRemovalBlocked && name === datedPath) throw new Error('dated removal blocked')
-                  fs.rmSync(name, options)
+                  fs.unlinkSync(name)
                 },
                 /** @purity non-pure */
                 async () => {
@@ -2199,21 +2240,41 @@ describe('Node.js atomic writes',
     it('refuses a schedule write when the backup cannot be published and masks resolved paths',
       /** @purity non-pure */
       async () => {
-        const directory = mkdtempSync(join(tmpdir(), 'grs-'))
+        const fs = await vi.importActual<typeof import('node:fs')>('node:fs')
+        const directory = mkdtempSync(join(realpathSync(tmpdir()), 'grs-'))
         try {
           const path = join(directory, PLAN)
           const backupPath = `${path}.bak`
           writeFileSync(path, SAMPLE, 'utf8')
           const io = recordedNodeIo(directory)
-          await vi.mocked(renameSync).withImplementation(
+          let linkedFrom = ''
+          await vi.mocked(linkSync).withImplementation(
             /** @purity non-pure */
-            (from, to) => { throw new Error(`backup rename failed from ${String(from)} to ${String(to)}`) },
+            (from, to) => {
+              if (to === backupPath) {
+                linkedFrom = String(from)
+                throw new Error(`backup link failed from ${String(from)} to ${String(to)}`)
+              }
+              fs.linkSync(from, to)
+            },
             /** @purity non-pure */
             async () => {
-              expect(await main(['applyCommands', PLAN, '--request', notesRequestOf(FILE_NOTES)], io)).toBe(1)
+              await vi.mocked(openSync).withImplementation(
+                /** @purity non-pure */
+                (name, flags, mode) => {
+                  if (name === backupPath && flags === 'wx') {
+                    throw new Error(`backup create failed from ${linkedFrom} to ${String(name)}`)
+                  }
+                  return fs.openSync(name, flags, mode)
+                },
+                /** @purity non-pure */
+                async () => {
+                  expect(await main(['applyCommands', PLAN, '--request', notesRequestOf(FILE_NOTES)], io)).toBe(1)
+                },
+              )
             },
           )
-          expect(io.writeStderr.mock.calls).toEqual([[`refused: backup rename failed from ${PLAN} to ${PLAN}`]])
+          expect(io.writeStderr.mock.calls).toEqual([[`refused: backup create failed from ${PLAN} to ${PLAN}`]])
           // Spec: IMPS-2250, IMPS-2269
           expect(JSON.parse(io.writeStdout.mock.calls[0]![0])).toEqual(writeRefusalOf('applyCommands', realpathSync(directory)))
           expect(readFileSync(path, 'utf8')).toBe(SAMPLE)
@@ -2228,8 +2289,8 @@ describe('Node.js atomic writes',
     it('checks file content again after publishing the backup and restores the older backup on refusal',
       /** @purity non-pure */
       async () => {
-        const { renameSync: renameOnDisk } = await vi.importActual<typeof import('node:fs')>('node:fs')
-        const directory = mkdtempSync(join(tmpdir(), 'grs-'))
+        const { linkSync: linkOnDisk } = await vi.importActual<typeof import('node:fs')>('node:fs')
+        const directory = mkdtempSync(join(realpathSync(tmpdir()), 'grs-'))
         try {
           const path = join(directory, PLAN)
           const backupPath = `${path}.bak`
@@ -2237,10 +2298,10 @@ describe('Node.js atomic writes',
           writeFileSync(path, SAMPLE, 'utf8')
           writeFileSync(backupPath, 'previous schedule backup', 'utf8')
           const io = recordedNodeIo(directory)
-          await vi.mocked(renameSync).withImplementation(
+          await vi.mocked(linkSync).withImplementation(
             /** @purity non-pure */
             (from, to) => {
-              renameOnDisk(from, to)
+              linkOnDisk(from, to)
               if (to === backupPath) writeFileSync(path, changed, 'utf8')
             },
             /** @purity non-pure */
@@ -2271,17 +2332,24 @@ describe('Node.js atomic writes',
         const firstWriter = recordedNodeIo(directory)
         const secondWriter = createNodeIo(directory)
         let hasRunSecondWriter = false
-        await vi.mocked(renameSync).withImplementation((from, to) => {
-          fs.renameSync(from, to)
-          if (to === backupPath && !hasRunSecondWriter) {
-            hasRunSecondWriter = true
-            writeFileSync(path, secondOriginal, 'utf8')
-            expect(secondWriter.writeFileIfUnchanged(readScheduleFile(secondWriter, PLAN), 'second writer save'))
-              .toEqual({ kind: 'published' })
-          }
-        }, async () => {
-          expect(await main(['applyCommands', PLAN, '--request', notesRequestOf(FILE_NOTES)], firstWriter)).toBe(1)
-        })
+        // Why: the final check reads the schedule by descriptor once the .bak of the first writer holds the opened bytes.
+        await vi.mocked(readFileSync).withImplementation(
+          /** @purity non-pure */
+          (...args) => {
+            if (typeof args[0] === 'number' && !hasRunSecondWriter && fs.existsSync(backupPath) && fs.readFileSync(backupPath, 'utf8') === SAMPLE) {
+              hasRunSecondWriter = true
+              writeFileSync(path, secondOriginal, 'utf8')
+              expect(secondWriter.writeFileIfUnchanged(readScheduleFile(secondWriter, PLAN), 'second writer save'))
+                .toEqual({ kind: 'published' })
+            }
+            return fs.readFileSync(...args)
+          },
+          /** @purity non-pure */
+          async () => {
+            expect(await main(['applyCommands', PLAN, '--request', notesRequestOf(FILE_NOTES)], firstWriter)).toBe(1)
+          },
+        )
+        expect(hasRunSecondWriter).toBe(true)
         expect(JSON.parse(firstWriter.writeStdout.mock.calls[0]![0])).toMatchObject({ refusal: { reason: 'fileChanged' } })
         expect(readFileSync(path, 'utf8')).toBe('second writer save')
         expect(readFileSync(backupPath, 'utf8')).toBe(secondOriginal)
@@ -2342,13 +2410,13 @@ describe('Node.js atomic writes',
         writeFileSync(path, SAMPLE, 'utf8')
         writeFileSync(backupPath, 'previous backup', 'utf8')
         const io = recordedNodeIo(directory)
-        await vi.mocked(renameSync).withImplementation((from, to) => {
-          fs.renameSync(from, to)
+        await vi.mocked(linkSync).withImplementation((from, to) => {
+          fs.linkSync(from, to)
           if (to === backupPath) writeFileSync(path, changed, 'utf8')
         }, async () => {
-          await vi.mocked(rmSync).withImplementation((name, options) => {
+          await vi.mocked(unlinkSync).withImplementation((name) => {
             if (name === backupPath) throw new Error('backup removal blocked')
-            fs.rmSync(name, options)
+            fs.unlinkSync(name)
           }, async () => {
             expect(await main(['applyCommands', PLAN, '--request', notesRequestOf(FILE_NOTES)], io)).toBe(1)
           })
@@ -2368,42 +2436,41 @@ describe('Node.js atomic writes',
       }
     })
 
-    it.skipIf(!canCreateFileSymlink()).each([false, true])(
+    it.each([false, true])(
       'reports fileChanged for a symbolic link loop after backup publication with recovery blocked = %s',
       /** @purity non-pure */
       async (isRecoveryBlocked) => {
         const fs = await vi.importActual<typeof import('node:fs')>('node:fs')
         const directory = mkdtempSync(join(realpathSync(tmpdir()), 'grs-'))
         try {
-          const targetName = 'target.json'
+          const targetName = join('plans', 'target.json')
           const targetPath = join(directory, targetName)
-          const namedPath = join(directory, PLAN)
+          const linkPath = join(directory, 'linked')
+          mkdirSync(join(directory, 'plans'))
           const backupName = `${targetName}.bak`
           const backupPath = join(directory, backupName)
           writeFileSync(targetPath, SAMPLE, 'utf8')
           writeFileSync(backupPath, 'previous backup', 'utf8')
-          symlinkSync(targetName, namedPath, 'file')
+          const namedPath = linkToFile(linkPath, targetPath)
+          const givenName = relative(directory, namedPath)
           const io = recordedNodeIo(directory)
-          await vi.mocked(renameSync).withImplementation(
+          await vi.mocked(linkSync).withImplementation(
             /** @purity non-pure */
             (from, to) => {
-              fs.renameSync(from, to)
-              if (to === backupPath && from !== targetPath && !String(from).endsWith('.tmp.bak')) {
-                fs.rmSync(namedPath)
-                fs.symlinkSync(PLAN, namedPath, 'file')
-              }
+              fs.linkSync(from, to)
+              if (to === backupPath) loopLink(linkPath)
             },
             /** @purity non-pure */
             async () => {
-              await vi.mocked(rmSync).withImplementation(
+              await vi.mocked(unlinkSync).withImplementation(
                 /** @purity non-pure */
-                (name, options) => {
+                (name) => {
                   if (isRecoveryBlocked && name === backupPath) throw new Error('backup removal blocked')
-                  fs.rmSync(name, options)
+                  fs.unlinkSync(name)
                 },
                 /** @purity non-pure */
                 async () => {
-                  expect(await main(['applyCommands', PLAN, '--request', notesRequestOf(FILE_NOTES)], io)).toBe(1)
+                  expect(await main(['applyCommands', givenName, '--request', notesRequestOf(FILE_NOTES)], io)).toBe(1)
                 },
               )
             },
@@ -2411,9 +2478,10 @@ describe('Node.js atomic writes',
           expect(JSON.parse(io.writeStdout.mock.calls[0]![0])).toMatchObject({
             refusal: { reason: 'fileChanged', message: 'the file changed while editing' },
           })
-          expect(readlinkSync(namedPath)).toBe(PLAN)
+          expect(resolve(dirname(linkPath), readlinkSync(linkPath))).toBe(linkPath)
           expect(io.readFile(targetName)).toBe(SAMPLE)
-          const keptNames = readdirSync(directory).filter((name) => name.endsWith('.tmp.bak'))
+          const keptNames = readdirSync(join(directory, 'plans')).filter((name) => name.endsWith('.tmp.bak'))
+            .map((name) => join('plans', name))
           expect(keptNames).toHaveLength(isRecoveryBlocked ? 1 : 0)
           expect(io.readFile(backupName)).toBe(isRecoveryBlocked ? SAMPLE : 'previous backup')
           const stderr = ['refused: the file changed while editing']
@@ -2431,17 +2499,17 @@ describe('Node.js atomic writes',
     it('reports fileChanged when a directory replaces the schedule before the final check',
       /** @purity non-pure */
       async () => {
-        const { renameSync: renameOnDisk } = await vi.importActual<typeof import('node:fs')>('node:fs')
-        const directory = mkdtempSync(join(tmpdir(), 'grs-'))
+        const { linkSync: linkOnDisk, renameSync: renameOnDisk } = await vi.importActual<typeof import('node:fs')>('node:fs')
+        const directory = mkdtempSync(join(realpathSync(tmpdir()), 'grs-'))
         try {
           const path = join(directory, PLAN)
           const movedPath = join(directory, 'moved.json')
           writeFileSync(path, SAMPLE, 'utf8')
           const io = recordedNodeIo(directory)
-          await vi.mocked(renameSync).withImplementation(
+          await vi.mocked(linkSync).withImplementation(
             /** @purity non-pure */
             (from, to) => {
-              renameOnDisk(from, to)
+              linkOnDisk(from, to)
               if (to === `${path}.bak`) {
                 renameOnDisk(path, movedPath)
                 mkdirSync(path)
@@ -2464,20 +2532,20 @@ describe('Node.js atomic writes',
       },
     )
 
-    it.skipIf(process.platform === 'win32')('reports fileChanged when the schedule becomes read-only before the final check',
+    it('reports fileChanged when the schedule becomes read-only before the final check',
       /** @purity non-pure */
       async () => {
-        const { renameSync: renameOnDisk } = await vi.importActual<typeof import('node:fs')>('node:fs')
-        const directory = mkdtempSync(join(tmpdir(), 'grs-'))
+        const { linkSync: linkOnDisk } = await vi.importActual<typeof import('node:fs')>('node:fs')
+        const directory = mkdtempSync(join(realpathSync(tmpdir()), 'grs-'))
         try {
           const path = join(directory, PLAN)
           writeFileSync(path, SAMPLE, 'utf8')
           chmodSync(path, WRITABLE_MODE)
           const io = recordedNodeIo(directory)
-          await vi.mocked(renameSync).withImplementation(
+          await vi.mocked(linkSync).withImplementation(
             /** @purity non-pure */
             (from, to) => {
-              renameOnDisk(from, to)
+              linkOnDisk(from, to)
               if (to === `${path}.bak`) chmodSync(path, READ_ONLY_MODE)
             },
             /** @purity non-pure */
@@ -2491,25 +2559,24 @@ describe('Node.js atomic writes',
           expect(statSync(path).mode & PERMISSION_BITS).toBe(READ_ONLY_MODE)
           expect(readdirSync(directory)).toEqual([PLAN])
         } finally {
+          chmodSync(join(directory, PLAN), WRITABLE_MODE)
           rmSync(directory, { force: true, recursive: true })
         }
       },
     )
 
-    it.skipIf(!canCreateFileSymlink())('reports retained backups beside the resolved schedule after failed recovery',
+    it('reports retained backups beside the resolved schedule after failed recovery',
       /** @purity non-pure */
       async () => {
         const fs = await vi.importActual<typeof import('node:fs')>('node:fs')
-        const directory = mkdtempSync(join(tmpdir(), 'grs-'))
+        const directory = mkdtempSync(join(realpathSync(tmpdir()), 'grs-'))
         try {
-          const givenName = join('links', 'plan.json')
           const actualName = join('plans', 'actual.json')
-          const namedPath = join(directory, givenName)
           const actualPath = join(directory, actualName)
           mkdirSync(join(directory, 'links'))
           mkdirSync(join(directory, 'plans'))
           writeFileSync(actualPath, SAMPLE, 'utf8')
-          symlinkSync(actualPath, namedPath, 'file')
+          const givenName = relative(directory, linkToFile(join(directory, 'links', 'linked'), actualPath))
           const io = recordedNodeIo(directory)
           const resolvedPath = io.resolveFilePath(givenName)
           const backupPath = `${resolvedPath}.bak`
@@ -2522,11 +2589,11 @@ describe('Node.js atomic writes',
             },
             /** @purity non-pure */
             async () => {
-              await vi.mocked(rmSync).withImplementation(
+              await vi.mocked(unlinkSync).withImplementation(
                 /** @purity non-pure */
-                (path, options) => {
+                (path) => {
                   if (path === backupPath) throw new Error('backup recovery failed')
-                  fs.rmSync(path, options)
+                  fs.unlinkSync(path)
                 },
                 /** @purity non-pure */
                 async () => {
@@ -2545,23 +2612,25 @@ describe('Node.js atomic writes',
           expect(io.readFile(givenName)).toBe(SAMPLE)
           expect(io.readFile(`${actualName}.bak`)).toBe(SAMPLE)
           expect(io.readFile(keptName)).toBe('previous backup')
-          expect(readdirSync(join(directory, 'links'))).toEqual(['plan.json'])
+          expect(readdirSync(join(directory, 'links'))).toEqual(['linked'])
         } finally {
           rmSync(directory, { force: true, recursive: true })
         }
       },
     )
 
-    // Why: creating a file symlink can require privileges on the test platform.
-    it.skipIf(!canCreateFileSymlink())('edits the target and keeps the symbolic link',
+    // Spec: IMPS-2246
+    it('edits the target and keeps the symbolic link',
       /** @purity non-pure */
       async () => {
         const directory = mkdtempSync(join(tmpdir(), 'grs-'))
         try {
-          const path = join(directory, PLAN)
-          const link = join(directory, 'link.json')
+          const targetFolder = join(directory, 'plans')
+          const path = join(targetFolder, PLAN)
+          const linkPath = join(directory, 'linked')
+          mkdirSync(targetFolder)
           writeFileSync(path, SAMPLE, 'utf8')
-          symlinkSync(PLAN, link, 'file')
+          const link = linkToFile(linkPath, path)
           const io = createNodeIo()
           const resolveFilePath = vi.fn(io.resolveFilePath)
           expect(await main(['applyCommands', link, '--request', notesRequestOf(INLINE_NOTES)], {
@@ -2573,15 +2642,16 @@ describe('Node.js atomic writes',
             writeStderr() {},
           })).toBe(0)
           expect(resolveFilePath.mock.calls).toEqual([[link]])
-          expect(lstatSync(link).isSymbolicLink()).toBe(true)
+          expect(lstatSync(linkPath).isSymbolicLink()).toBe(true)
           const saved = decodedScheduleOf(io.readFile(path))
           expect(saved.scheduleData.tasks?.find((task: Task) => task.uid === TASK_UID)?.notes).toBe(INLINE_NOTES)
           expect(readFileSync(`${path}.bak`, 'utf8')).toBe(SAMPLE)
           // Spec: IMPS-2246, IMPS-2253
-          const datedNames = readdirSync(directory).filter((name) => DATED_BACKUP_PATTERN.test(name))
+          const datedNames = readdirSync(targetFolder).filter((name) => DATED_BACKUP_PATTERN.test(name))
           expect(datedNames).toHaveLength(1)
-          expect(readFileSync(join(directory, datedNames[0]!), 'utf8')).toBe(SAMPLE)
-          expect(readdirSync(directory).sort()).toEqual([PLAN, `${PLAN}.bak`, 'link.json', datedNames[0]].sort())
+          expect(readFileSync(join(targetFolder, datedNames[0]!), 'utf8')).toBe(SAMPLE)
+          expect(readdirSync(targetFolder).sort()).toEqual([PLAN, `${PLAN}.bak`, datedNames[0]].sort())
+          expect(readdirSync(directory).sort()).toEqual(['linked', 'plans'])
         } finally {
           rmSync(directory, { force: true, recursive: true })
         }

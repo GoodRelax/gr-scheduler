@@ -87,7 +87,7 @@ interface VersionConverter {
   newestIndex(table: VersionTable): number
   convertBetween(table: VersionTable, document: unknown, from: number, to: number):
     | { readonly ok: true; readonly doc: unknown; readonly notes: readonly string[] }
-    | { readonly ok: false; readonly message: string }
+    | { readonly ok: false; readonly message: string; readonly fault?: { readonly jsonPointer: string; readonly message: string } }
   withoutBom(text: string): string
 }
 
@@ -227,9 +227,11 @@ const STANDARD_INPUT_NAME = 'standard input'
 // Why: the Relay definitions mark no argument as required, because the page refuses a call without the argument.
 const REQUIRED_ARGUMENTS: Readonly<Record<string, readonly string[]>> = {
   applyCommands: ['request'],
+  applyFixProposals: ['fixProposalKeys'],
   exportJson: ['fileName'],
   exportMspdi: ['fileName'],
   readSchema: ['part'],
+  readTableRows: ['table'],
 }
 
 const USAGE = `${TOOL_TITLE}\nUsage: ${TOOL_NAME} <tool> [<grs-json-file>] ` +
@@ -459,8 +461,19 @@ function invocationOf(tool: ToolDefinition, args: readonly string[]): Invocation
   return validatedInvocation({ member: tool.name, filePath, cliArguments, isDryRun, writerName }, tool)
 }
 
+// Spec: IMPS-2269
+// Trap: the message of the converter quotes values of the schedule, so only the fault without a value goes on.
 /** @purity pure */
-function scheduleConversionOf(text: string): ScheduleConversion {
+function conversionRefusalOf(givenName: string, fault = { jsonPointer: '', message: 'The converter stopped on an unexpected value.' }): CliRefusal {
+  return {
+    cause: 'scheduleSchemaInvalid',
+    message: `GRS CLI cannot convert ${givenName} to GRS JSON ${GREATEST_KNOWN}. ${fault.message}`,
+    details: { documentFaults: [{ ...fault, reason: 'schemaViolation' }] },
+  }
+}
+
+/** @purity pure */
+function scheduleConversionOf(text: string, givenName: string): ScheduleConversion {
   let parsed: unknown
   try {
     parsed = JSON.parse(withoutBom(text))
@@ -478,7 +491,7 @@ function scheduleConversionOf(text: string): ScheduleConversion {
   const newest = newestIndex(VERSIONS)
   if (detected.kind !== 'version' || detected.index >= newest) return { text, notices: [], ...sourceVersion }
   const converted = convertBetween(VERSIONS, parsed, detected.index, newest)
-  if (!converted.ok) throw new CliRefusalError({ cause: 'scheduleSchemaInvalid', message: `GRS CLI cannot convert the file: ${converted.message}` })
+  if (!converted.ok) throw new CliRefusalError(conversionRefusalOf(givenName, converted.fault))
   const target = VERSIONS.versions[newest]!.value
   return {
     text: JSON.stringify(converted.doc),
@@ -689,7 +702,7 @@ function readArguments(cliArguments: readonly CliArgument[], io: CliIo): Record<
 // Spec: IMPS-2244
 /** @purity non-pure */
 function openDocument(original: string, givenName: string, io: CliIo): Pick<OpenedSchedule, 'document' | 'versionName'> {
-  const { text, notices, versionName } = scheduleConversionOf(original)
+  const { text, notices, versionName } = scheduleConversionOf(original, givenName)
   const reading = documentFromJson(text, GREATEST_KNOWN)
   if (!reading.ok && reading.reason === NEWER_FORMAT_REASON) throw new CliRefusalError(newerFormatRefusalOf(givenName, reading.faults))
   for (const notice of notices) io.writeStderr(notice)
@@ -834,7 +847,7 @@ function exportRefusalOf(
     case 'sourceChanged':
       return { cause: 'scheduleChanged', message: 'the file changed while exporting' }
     case 'fileExists':
-      return { cause: 'exportExists', message: `${fileName} already exists`, details: { existingFilePath: outcome.path } }
+      return { cause: 'exportExists', message: `${outcome.path} already exists. Ask the person whether to replace the file, then call again with canOverwrite true; the old file is kept as .bak.`, details: { existingFilePath: outcome.path } }
   }
 }
 
@@ -947,10 +960,10 @@ function printDryRun(schedule: OpenedSchedule, answer: unknown, edit: ScheduleEd
 
 // Spec: IMPS-2254
 // Why: the codec refuses every other major version, so a backup from before a conversion never counts as current.
-/** @purity semi-pure-mutable */
+/** @purity pure */
 function isCurrentFormat(bytes: Buffer): boolean {
   try {
-    return documentFromJson(withoutBom(utf8TextOf(bytes)), GREATEST_KNOWN).ok
+    return documentFromJson(utf8TextOf(bytes), GREATEST_KNOWN).ok
   } catch {
     return false
   }
@@ -1014,6 +1027,11 @@ async function applyScheduleEdit(
   const { document } = schedule
   const { member, isDryRun, writerName } = invocation
   const expectedStamp = stampOf(document)
+  // Trap: the Agent API reads the fixes before the stamp, and reports a missing stamp as a stale stamp.
+  if (!isDryRun && member === 'applyFixProposals' && params['expectedStamp'] === undefined) {
+    const message = 'applyFixProposals needs expectedStamp. readStamp and --dryRun return the stamp of the file.'
+    return printRefusal({ cause: 'stampMissing', message, details: { jsonPointer: '/expectedStamp', stamp: expectedStamp } }, member, io)
+  }
   // Trap: the holder must carry the template stamp handed out for an unstamped file.
   const editable = document.documentStamp === undefined ? { ...document, documentStamp: expectedStamp } : document
   // Consistency: One clock reading supplies both the edit time and the save time.

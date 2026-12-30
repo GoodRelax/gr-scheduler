@@ -1,33 +1,43 @@
 // File: cr-954-grs-cli-keeps-and-deletes-dated-backups.contract.test: CR-954: SCN-457 to SCN-459, 478, 479, when GRS CLI keeps and deletes dated backups.
 
-import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, utimesSync, writeFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import {
-  CURRENT_VERSION, PLAN, apply, documentOf, fakeClock, folderOf, makeFolder, removeFolders, renameOf, requestOf, runCli,
-  taskIn, taskOf, textOf, type Loose, type Ran,
+  CURRENT_VERSION, PLAN, answerOf, apply, documentOf, fakeClock, folderOf, linkFile, linkSchedule, makeFolder, removeFolders,
+  renameOf, requestOf, runCli, taskIn, taskOf, textOf, type Loose, type Ran,
 } from './cr-954-grs-cli-fixtures'
 
-const deletion = vi.hoisted(() => ({ refusedPath: '', attempts: 0 }))
+const deletion = vi.hoisted(() => ({ refusedPath: '', silentPath: '', unreadablePath: '', isArmed: false, attempts: 0 }))
 
 vi.mock('node:fs',
   /** @purity non-pure */
   async (importOriginal) => {
     const fs = await importOriginal<typeof import('node:fs')>()
     /** @purity non-pure */
-    const refuse = (path: unknown): void => {
-      if (String(path) !== deletion.refusedPath) return
+    const refuse = (path: unknown, refusedPath: string): void => {
+      if (refusedPath === '' || resolve(String(path)) !== refusedPath) return
       deletion.attempts += 1
       throw Object.assign(new Error('refused by the test'), { code: 'EPERM' })
     }
     return {
       ...fs,
       /** @purity non-pure */
-      unlinkSync: (path: string) => { refuse(path); fs.unlinkSync(path) },
+      unlinkSync: (path: string) => {
+        refuse(path, deletion.refusedPath)
+        if (deletion.silentPath !== '' && resolve(path) === deletion.silentPath) {
+          deletion.attempts += 1
+          return
+        }
+        fs.unlinkSync(path)
+      },
       /** @purity non-pure */
-      rmSync: (path: string, options?: object) => { refuse(path); fs.rmSync(path, options) },
+      lstatSync: (...args: Parameters<typeof fs.lstatSync>) => {
+        if (deletion.isArmed) refuse(args[0], deletion.unreadablePath)
+        return fs.lstatSync(...args)
+      },
     }
   },
 )
@@ -35,8 +45,7 @@ vi.mock('node:fs',
 const ZONE = process.env['TZ']
 
 afterEach(() => {
-  deletion.refusedPath = ''
-  deletion.attempts = 0
+  Object.assign(deletion, { refusedPath: '', silentPath: '', unreadablePath: '', isArmed: false, attempts: 0 })
   if (ZONE === undefined) delete process.env['TZ']
   else process.env['TZ'] = ZONE
   removeFolders()
@@ -160,7 +169,7 @@ describe('IMPS-2254 only a file that meets all four conditions is deleted', () =
     const other = where === 'the same folder' ? folder : makeFolder()
     const target = join(other, 'target.json')
     writeFileSync(target, CURRENT)
-    symlinkSync(target, join(folder, CANDIDATE))
+    linkFile(target, join(folder, CANDIDATE))
     await expectKeptBesideControl(folder, CANDIDATE)
     expect(lstatSync(join(folder, CANDIDATE)).isSymbolicLink()).toBe(true)
     expect(readFileSync(target, 'utf8')).toBe(CURRENT)
@@ -211,7 +220,7 @@ describe('IMPS-2254 only a file that meets all four conditions is deleted', () =
         dated('20261225-100000', '\u5225\u306e\u8a08\u753b'), dated('20261225-100000 2')]),
     })
     mkdirSync(join(folder, dated('20261226-100000')))
-    symlinkSync(join(folder, PLAN), join(folder, dated('20261227-100000')))
+    linkFile(join(folder, PLAN), join(folder, dated('20261227-100000')))
     const before = entriesOf(folder)
     expectOnlyDeleted(await edit(folder), folder, before, [names[0]!])
   })
@@ -244,23 +253,23 @@ describe('IMPS-2254 only a file that meets all four conditions is deleted', () =
 describe('GRS CLI deletes only the backups of the file it wrote (IMPS-2246, IMPS-2253, IMPS-2254)', () => {
   it('IMPS-2254 a plan opened through a symbolic link cleans the folder of the target, not of the link', async () => {
     const target = crowded()
-    const linkFolder = makeFolder({
+    const aliasFolder = makeFolder({
       ...filesOf([...RECENT, CONTROL]),
       ...filesOf([...daily('12', 20, 10, 'link'), dated('20261101-100000', 'link')]),
     })
-    symlinkSync(join(target, PLAN), join(linkFolder, 'link.json'))
+    const link = linkSchedule(join(target, PLAN), aliasFolder, 'link.json')
     writeFileSync(join(target, dated('20261101-100000', 'link')), CURRENT)
-    const untouched = folderOf(linkFolder)
+    const untouched = folderOf(aliasFolder)
     const before = entriesOf(target)
-    expectOnlyDeleted(await edit(linkFolder, 'link.json'), target, before, [CONTROL])
+    expectOnlyDeleted(await edit(aliasFolder, link.given), target, before, [CONTROL])
     expect(existsSync(join(target, MADE))).toBe(true)
-    expect(folderOf(linkFolder)).toEqual(untouched)
+    expect(folderOf(aliasFolder)).toEqual(untouched)
   })
 
   it.each([
-    { stem: 'plan (v1.2) [a+b]*', extension: '.json', others: ['plan (v1x2) [a+b]*', 'plan v1.2 a', 'plan (v1.2) [a+b]'] },
+    { stem: 'plan (v1.2) [a+b]{2}', extension: '.json', others: ['plan (v1x2) [a+b]{2}', 'plan v1.2 a', 'plan (v1.2) [a+b]'] },
     { stem: 'a.b', extension: '.json', others: ['axb', 'a', 'b'] },
-    { stem: '^x$|y', extension: '.json', others: ['x', 'y'] },
+    { stem: '^x$.y+', extension: '.json', others: ['x', 'y', 'x$.y'] },
     { stem: 'a-auto-bak-b', extension: '.json', others: ['a', 'b', 'a-auto-bak'] },
     { stem: 'a', extension: '.json', others: ['a-auto-bak-b', 'aa', 'xa'] },
     { stem: 'plan', extension: '', others: ['plan.json'] },
@@ -311,7 +320,7 @@ describe('GRS CLI keeps a dated backup when none is younger than 15 minutes (FR-
     const folder = makeFolder({ [PLAN]: CURRENT })
     const recent = dated('20261230-095900')
     if (kind === 'folder') mkdirSync(join(folder, recent))
-    if (kind === 'symbolic link') symlinkSync(join(folder, PLAN), join(folder, recent))
+    if (kind === 'symbolic link') linkFile(join(folder, PLAN), join(folder, recent))
     if (kind === 'impossible date') writeFileSync(join(folder, dated('20261230-095960')), CURRENT)
     if (kind === 'other plan') writeFileSync(join(folder, dated('20261230-095900', 'other')), CURRENT)
     await edit(folder)
@@ -364,6 +373,50 @@ describe('GRS CLI cleans old dated backups (FR-397)', () => {
     expect(ran.stderr).toContain(CONTROL)
     expect(readFileSync(join(folder, CONTROL), 'utf8')).toBe(CURRENT)
     expectOnlyDeleted(ran, folder, before, [CANDIDATE])
+  })
+
+  // Why: with the new backup, 11 old ones give two deletions; a refused one among the newest leaves only one.
+  it.each([
+    { which: 'the oldest', at: 0, deleted: [1] },
+    { which: 'the newest of the old ones', at: 10, deleted: [0] },
+  ])('IMPS-2254 a backup whose entry the OS refuses to read after the write, $which, counts as no backup', async ({ at, deleted }) => {
+    const names = daily('11', 1, 11)
+    const folder = makeFolder({ [PLAN]: CURRENT, ...filesOf(names) })
+    const refused = names[at]!
+    deletion.unreadablePath = join(folder, refused)
+    const before = entriesOf(folder)
+    const ran = await apply(folder, [renameOf(2, NEW_NAME)], {
+      clock: clockAt(),
+      wrap: (real) => ({
+        /** @purity non-pure */
+        deleteOldAutoBackups: (...args) => {
+          deletion.isArmed = true
+          return real.deleteOldAutoBackups(...args)
+        },
+      }),
+    })
+    deletion.isArmed = false
+    expect(deletion.attempts).toBeGreaterThan(0)
+    expect(ran.code).toBe(0)
+    expect(answerOf(ran)['isAccepted']).toBe(true)
+    expect(taskIn(folder, 2)['name']).toBe(NEW_NAME)
+    expect(readFileSync(join(folder, refused), 'utf8')).toBe(CURRENT)
+    expectOnlyDeleted(ran, folder, before, deleted.map((index) => names[index]!))
+  })
+
+  it('IMPS-2254 a removal that silently removes nothing is told as not deleted, never as deleted', async () => {
+    const folder = crowded({ [CANDIDATE]: CURRENT })
+    deletion.silentPath = join(folder, CONTROL)
+    const ran = await edit(folder)
+    expect(deletion.attempts).toBeGreaterThan(0)
+    expect(answerOf(ran)['isAccepted']).toBe(true)
+    expect(readFileSync(join(folder, CONTROL), 'utf8')).toBe(CURRENT)
+    const lines = ran.stderr.split('\n')
+    const deletedLine = lines.find((line) => line.includes(CANDIDATE))!
+    const aboutControl = lines.filter((line) => line.includes(CONTROL))
+    expect(aboutControl).not.toEqual([])
+    expect(aboutControl).not.toContain(deletedLine.replace(CANDIDATE, CONTROL))
+    for (const line of aboutControl) expect(line).toMatch(/\bnot\b|cannot/i)
   })
 
   it.each(['a --dryRun call', 'a call with a stale stamp', 'a command that changes nothing'])(

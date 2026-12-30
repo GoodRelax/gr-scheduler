@@ -6,6 +6,7 @@ import type { Document } from '../../src/entity/document-model/document/document
 import type { EditHistory } from '../../src/entity/document-model/edit-history/edit-history'
 import {
   applyDocumentChange,
+  replaceDocument,
   type ChangeAudience,
   type ChangeStep,
   type DocumentCommand,
@@ -676,5 +677,168 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
     // Why: that delivery ended, badly but it ended -- Chapter 5.5 refuses
     // writes during a delivery, not for the rest of the run.
     expect(writeOf('C', { deliver: () => undefined }).ok).toBe(true)
+  })
+})
+
+// Spec: IMPS-2260, IMPS-1063, WS-5
+describe('IMPS-2260 -- the page writes no update time twice', () => {
+  const SECOND = '2026-12-30T10:00:00Z'
+  const ONE_LATER = '2026-12-30T10:00:01Z'
+  const TWO_LATER = '2026-12-30T10:00:02Z'
+
+  /** @purity pure */
+  const stampedAt = (time: string): Document => ({
+    ...documentOf(),
+    documentStamp: { scheduleDataUpdatedAt: time, documentUpdatedAt: time, lastEditedBy: { type: 'user' } },
+  })
+
+  /** @purity semi-pure-mutable */
+  const pageOf = (document: Document = documentOf()) => {
+    let held: HeldDocument = { document, history: EMPTY_HISTORY }
+    const holder: DocumentHolder = {
+      read: () => held,
+      replace: (next) => {
+        held = next
+      },
+    }
+    const audience: ChangeAudience = { deliver: () => {} }
+    /** @purity non-pure */
+    const write = (command: DocumentCommand, now: string): Document => {
+      const outcome = applyDocumentChange(
+        {
+          defaultTaskGroupName: DEFAULT_TASK_GROUP_NAME_FIXTURE,
+          newTaskGroupId: '00000000-0000-4000-8000-0000000000f1',
+          expectedStamp: held.document.documentStamp,
+          commands: [command],
+          moment: CALM,
+          historyLimits: HISTORY_LIMITS,
+          settingsLimits: LIMITS,
+          editedBy: 'user',
+          updatedAt: now,
+        },
+        holder,
+        audience,
+      )
+      expect(outcome.ok, JSON.stringify(outcome)).toBe(true)
+      return held.document
+    }
+    return {
+      write,
+      document: () => held.document,
+      retitle: (title: string, now: string = SECOND): string =>
+        write({ type: 'editProject', set: { title } }, now).documentStamp!.documentUpdatedAt!,
+      undo: (): void => {
+        const outcome = replaceDocument(
+          {
+            defaultTaskGroupName: DEFAULT_TASK_GROUP_NAME_FIXTURE,
+            newTaskGroupId: '00000000-0000-4000-8000-0000000000f1',
+            expectedStamp: held.document.documentStamp,
+            moment: CALM,
+            call: { row: 'RD-1' },
+          },
+          holder,
+          audience,
+        )
+        expect(outcome.ok, JSON.stringify(outcome)).toBe(true)
+      },
+    }
+  }
+
+  it('IMPS-2260: a second change in the same second gets now + 1 s, a third now + 2 s, on both times', () => {
+    const page = pageOf()
+    for (const [title, time] of [['B', SECOND], ['C', ONE_LATER], ['D', TWO_LATER]] as const) {
+      expect(page.retitle(title)).toBe(time)
+      expect(page.document().documentStamp!.scheduleDataUpdatedAt).toBe(time)
+    }
+  })
+
+  // Spec: IMPS-2126
+  it('IMPS-2260: the Change Log entry written with a change carries the same time as the stamp', () => {
+    const page = pageOf()
+    page.retitle('B')
+
+    const document = page.write({ type: 'createChangeLogEntry', changeDescription: 'a' } as DocumentCommand, SECOND)
+
+    expect(document.documentStamp!.documentUpdatedAt).toBe(ONE_LATER)
+    expect(document.changeLogEntries?.[0]?.changedAt).toBe(ONE_LATER)
+  })
+
+  it('IMPS-2260: edit, undo, edit in one second -- the third stamp is not the first one again', () => {
+    const page = pageOf()
+    const first = page.retitle('B')
+    page.undo()
+
+    const third = page.retitle('C')
+
+    expect(third).not.toBe(first)
+    expect(third).toBe(ONE_LATER)
+  })
+
+  it('IMPS-2260: edit, edit, undo, undo, edit in one second -- the last time is after every one written', () => {
+    const page = pageOf()
+    page.retitle('B')
+    page.retitle('C')
+    page.undo()
+    page.undo()
+
+    expect(page.retitle('D')).toBe(TWO_LATER)
+  })
+
+  // Spec: T-027, UN-8
+  it('IMPS-2260: a write that only moves the view writes no update time', () => {
+    const page = pageOf()
+    const before = page.document().documentStamp
+    const moved = page.write({ type: 'editDocumentSettings', set: { taskGroupPanelWidthPx: 333 } }, SECOND)
+    expect(moved.documentStamp, 'premise: the view write did not advance the stamp').toEqual(before)
+
+    expect(page.retitle('B')).toBe(SECOND)
+  })
+
+  it.each([
+    ['the same second as now', SECOND, ONE_LATER],
+    ['5 s after now', '2026-12-30T10:00:05Z', '2026-12-30T10:00:06Z'],
+    ['1 day after now, not more', '2026-12-31T10:00:00Z', '2026-12-31T10:00:01Z'],
+    ['1 day and 1 s after now', '2026-12-31T10:00:01Z', SECOND],
+    ['years after now', '2030-01-01T00:00:00Z', SECOND],
+  ])('IMPS-2260: the open stamp is %s (%s) -- the change writes %s', (_name, held, written) => {
+    const page = pageOf(stampedAt(held))
+
+    expect(page.retitle('B')).toBe(written)
+  })
+
+  it('IMPS-2260: a stamp more than 1 day ahead -- two changes in one second write now and now + 1 s', () => {
+    const page = pageOf(stampedAt('2030-01-01T00:00:00Z'))
+
+    expect(page.retitle('B')).toBe(SECOND)
+    expect(page.retitle('C')).toBe(ONE_LATER)
+  })
+
+  it('IMPS-2260: a stamp more than 1 day ahead -- edit, undo, edit in one second still differ', () => {
+    const page = pageOf(stampedAt('2030-01-01T00:00:00Z'))
+
+    expect(page.retitle('B')).toBe(SECOND)
+    page.undo()
+    expect(page.retitle('C')).toBe(ONE_LATER)
+  })
+
+  it('IMPS-2260: a time too far ahead is not forgotten -- it counts again once the clock is back', () => {
+    const page = pageOf()
+    const ahead = '2027-01-05T10:00:00Z'
+    expect(page.retitle('B', ahead)).toBe(ahead)
+    page.undo()
+    expect(page.retitle('C', SECOND)).toBe(SECOND)
+    page.undo()
+
+    expect(page.retitle('D', ahead)).toBe('2027-01-05T10:00:01Z')
+  })
+
+  it('IMPS-2260: the clock goes back after a write -- the update time still moves forward', () => {
+    const page = pageOf()
+    expect(page.retitle('B', '2026-12-30T10:00:10Z')).toBe('2026-12-30T10:00:10Z')
+    expect(page.retitle('C', '2026-12-30T10:00:05Z')).toBe('2026-12-30T10:00:11Z')
+    page.undo()
+    page.undo()
+
+    expect(page.retitle('D', SECOND)).toBe('2026-12-30T10:00:12Z')
   })
 })

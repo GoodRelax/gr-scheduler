@@ -27,7 +27,7 @@ import {
   type SessionEvent,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import { listsOf, settingsOf, withTaskSubtreesDropped } from '../../use-case/edit-document/edit-document'
-import { changedViewValuesOf } from '../../use-case/apply-document-change/apply-document-change'
+import { changedViewValuesOf, type ReplacementCall } from '../../use-case/apply-document-change/apply-document-change'
 import { taskUidsWithAnUnusableDate } from '../../use-case/import-from-wbs-master/import-from-wbs-master'
 import {
   annotationIdsDroppedByMerge,
@@ -414,6 +414,7 @@ export async function openDocumentIntoHold(
   let handedIn: ReadInFile | null = null
   let incoming: Document
   let newer: ApplyingReading = NOT_NEWER
+  let readTime: ReadTime = {}
   if (handed !== null) {
     const read = handedReadingOf(hands, handed)
     ;({ readIn: handedIn, incoming, newer } = read)
@@ -436,7 +437,8 @@ export async function openDocumentIntoHold(
     const decoded = await brokenSpotsLeftOut(hands, flow, acceptedIntake(hands, flow, reading.decoded))
     if (decoded === null) return false
     handedIn = reading.readIn
-    incoming = stampedAsRead(decoded.document, reading.format, readInstantOfWrite(), current)
+    incoming = decoded.document
+    readTime = updateTimeOfReading(reading.format)
     tellDecodedIntake(hands, decoded)
     newer = applyingReadingOf(decoded)
   }
@@ -462,14 +464,13 @@ export async function openDocumentIntoHold(
 
   const choice = await flow.askHowToOpen(current, incomingFileOf(readIn, incoming))
   if (choice === null) return false
-  const isDiscardConfirmed = choice === 'replace'
 
   const importing = {
     incoming,
     format: readIn.format,
     isValidationPassed: true,
     isAnotherOpenInProgress: false,
-    isUnsavedEditsDiscardConfirmed: isDiscardConfirmed,
+    isUnsavedEditsDiscardConfirmed: choice === 'replace',
     merge: null,
     defaultSettings: DEFAULT_DOCUMENT_SETTINGS,
     importSessionId: crypto.randomUUID(),
@@ -478,7 +479,7 @@ export async function openDocumentIntoHold(
   const telling = { raiseNotification: hands.raiseNotification, insertValues: reading.insertValues }
   if (choice === 'replace') {
     const converted = convertedForApplying(telling, incoming, { current, choice, format: readIn.format })
-    const replaced = hands.replaceHeldDocument({ row: 'RD-4', importing: { ...importing, incoming: documentAsOpened(converted), choice } })
+    const replaced = hands.replaceHeldDocument({ row: 'RD-4', importing: { ...importing, incoming: documentAsOpened(converted), choice }, ...readTime })
     if (replaced) applyReplacedDocument(reading, flow, store, droppedNames, newer, readIn, converted)
     if (replaced) tellOpenedCalendar(hands, converted)
     return replaced
@@ -573,8 +574,6 @@ function withSystemTimeZone(document: Document): Document {
   return { ...document, scheduleData: { ...document.scheduleData, scheduleDataTimeZone: { utcOffset } } }
 }
 
-const MS_PER_SECOND = 1000
-
 // Spec: OP-12, IMPS-764
 // Why: the format judged, the text decoded in the zone it is read in, and the file as read in -- for every road that reads a file.
 /** @purity semi-pure-mutable */
@@ -586,14 +585,13 @@ function fileReadingOf(file: { readonly fileName: string; readonly text: string;
   return { ok: true as const, format: reading.format, decoded: decodedDocument(reading.format, file.text, zoned, OPENED_FILE_KNOWN), readIn }
 }
 
-// Spec: AT-172, IMPS-1067, WS-1
+type ReadTime = Pick<Extract<ReplacementCall, { readonly row: 'RD-4' }>, 'updatedAt'>
+
+// Spec: AT-172, IMPS-1067, IMPS-2260
 // Why: an MSPDI file brings no stamp; without one of its own, a write read against the replaced document would land.
-// Trap: a read in the same second as the held stamp would match it, so that read is stamped one second later.
-/** @purity pure */
-function stampedAsRead(document: Document, format: ExchangeFormat, readAt: string, held: Document): Document {
-  if (format !== 'mspdi') return document
-  const at = held.documentStamp?.documentUpdatedAt === readAt ? new Date(Date.parse(readAt) + MS_PER_SECOND).toISOString().replace(/\.\d+Z$/, 'Z') : readAt
-  return { ...document, documentStamp: { scheduleDataUpdatedAt: at, documentUpdatedAt: at, lastEditedBy: { type: 'user' } } }
+/** @purity semi-pure-mutable */
+function updateTimeOfReading(format: ExchangeFormat): ReadTime {
+  return format === 'mspdi' ? { updatedAt: readInstantOfWrite() } : {}
 }
 
 // Spec: FR-304
@@ -902,6 +900,7 @@ interface ReadForReopen {
   readonly readIn: ReadInFile & { readonly fileName: string }
   readonly incoming: Document
   readonly intake: DecodedIntake
+  readonly readTime: ReadTime
 }
 
 // Spec: OP-22, OP-12, FR-023, OP-13
@@ -917,11 +916,11 @@ async function readForReopen(hands: DocumentFileFlowHands, store: FileStore): Pr
   if (refused !== null) return refused
   const intake = reading.decoded as DecodedIntake
   const readIn = reading.readIn
-  const incoming = stampedAsRead(intake.document, reading.format, readInstantOfWrite(), current)
+  const incoming = intake.document
   const checked = validateImportedDocument({ byteLength: file.byteLength, emptyRowTaskUids: [], fileFormat: readIn.format, document: asOpenedForTheCheck(incoming) })
   if (!checked.ok) return reopenRefused('documentInvalid', 'GRS did not reopen the file: the import check refused the document; GRS leaves out no task', checked.refusals)
   if (noWorkingWeekdayReason(hasNoWorkingWeekday(incoming)) !== null) return reopenRefused('documentInvalid', 'GRS did not reopen the file: the calendar has no working weekday')
-  return { readIn, incoming, intake }
+  return { readIn, incoming, intake, readTime: updateTimeOfReading(reading.format) }
 }
 
 // Spec: OP-22, OP-23, RD-4, IMPS-2140, FR-076, T-233
@@ -947,7 +946,7 @@ function replacedByReading(road: ReopenRoad, store: FileStore, read: ReadForReop
     importSessionId: crypto.randomUUID(),
     choice: 'replace' as const,
   }
-  if (!hands.replaceHeldDocument({ row: 'RD-4', importing })) return reopenRefused('importNotApplied', REOPEN_BROKE_MESSAGE)
+  if (!hands.replaceHeldDocument({ row: 'RD-4', importing, ...read.readTime })) return reopenRefused('importNotApplied', REOPEN_BROKE_MESSAGE)
   waiting.release()
   applyReplacedDocument({ ...tally, hands: { ...tally.hands, raiseNotification: hands.raiseNotification } }, flow, store, [], applyingReadingOf(read.intake), read.readIn, converted)
   tellOpenedCalendar(hands, converted)

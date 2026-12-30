@@ -18,11 +18,10 @@ const EXPORT_NAME_HELP =
   'The export and backup names cannot point to the source file. GRS CLI makes the missing folders of the name.'
 
 const READ_ONLY_HELP =
-  'Read-only commands need Node.js 20.19 or later on the 20.x line, or Node.js 22.12 or later. ' +
+  'GRS CLI needs Node.js 20.19 or later on the 20.x line, or Node.js 22.12 or later. ' +
   'Schedule reads use the named file. readDocumentDifferences also reads the supplied comparison input. ' +
   'Version and schema commands read no schedule file. Validation can use the system clock. ' +
-  'The standalone bundle includes the schemas and needs no GRS page, Relay, or network access. ' +
-  'The source launcher also needs repository dependencies, including Rolldown, and a writable temporary directory.'
+  'GRS CLI needs no GRS page, no GRS Relay and no network access.'
 
 // Spec: IMPS-2266, IMPS-2269
 const REFUSAL_HELP =
@@ -62,5 +61,5 @@ export const CLI_OPTIONS_AND_EXIT_CODES = Object.freeze([
   '  --dryRun  Preview an edit and return expectedStamp without writing.',
   '  --writerName NAME  Set the editor name in the schedule stamp. Default: grs-cli.',
   '  --version  Print the build version of GRS CLI and read no file. Use --version alone.',
-  'Exit codes: 0 success, 1 refusal or runtime error, 2 usage error (a missing or unknown command, or a wrong argument), 3 bundle failure.',
+  'Exit codes: 0 success, 1 refusal or runtime error, 2 usage error (a missing or unknown command, or a wrong argument).',
 ])

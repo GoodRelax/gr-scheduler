@@ -1,10 +1,10 @@
-// File: auto-backups: Names, finds, opens and deletes the dated backups beside a schedule.
+// File: auto-backups: Names, finds, places and deletes the dated backups beside a schedule.
 
-import { closeSync, fstatSync, openSync, readdirSync, readFileSync } from 'node:fs'
+import { closeSync, fstatSync, openSync, readdirSync, readFileSync, type BigIntStats } from 'node:fs'
 import { dirname, join, parse } from 'node:path'
 
 import { readLocalClockText, type Clock, type FileIdentity } from './cli-io'
-import { identityOf, readDirectoryEntry, removeOwnedFile } from './file-entries'
+import { isSameFileEntry, placeWithoutReplacing, readDirectoryEntry, removeFile } from './file-entries'
 
 const MS_PER_SECOND = 1000
 // Spec: IMPS-2252
@@ -53,6 +53,16 @@ function readFolderNames(folder: string): readonly string[] {
   }
 }
 
+// Why: an entry that the OS does not show counts as no backup, so an edit keeps one more backup and deletes none.
+/** @purity semi-pure-mutable */
+function isRegularFile(path: string): boolean {
+  try {
+    return readDirectoryEntry(path)?.isFile() === true
+  } catch {
+    return false
+  }
+}
+
 // Spec: IMPS-2253
 /** @purity semi-pure-mutable */
 function readAutoBackups(path: string): readonly AutoBackupFile[] {
@@ -60,7 +70,7 @@ function readAutoBackups(path: string): readonly AutoBackupFile[] {
   return readFolderNames(folder).flatMap(/** @purity semi-pure-mutable */ (fileName) => {
     const savedAt = readNamedTime(path, fileName)
     const backupPath = join(folder, fileName)
-    return savedAt !== undefined && readDirectoryEntry(backupPath)?.isFile() === true ? [{ path: backupPath, savedAt }] : []
+    return savedAt !== undefined && isRegularFile(backupPath) ? [{ path: backupPath, savedAt }] : []
   })
 }
 
@@ -72,14 +82,13 @@ export function hasRecentAutoBackup(path: string, now: Date): boolean {
 }
 
 // Spec: IMPS-2252
-// Why: an exclusive create needs no hard link, which some file systems lack, and shares no bytes with <file>.bak.
 /** @purity non-pure */
-export function openAutoBackup(path: string, mode: number, clock: Clock): { readonly backupPath: string; readonly descriptor: number } {
+export function placeAutoBackup(path: string, stagedPath: string, clock: Clock): { readonly backupPath: string; readonly identity: FileIdentity } {
   for (;;) {
     const now = clock.readCurrentTime()
     const backupPath = autoBackupPathOf(path, readLocalClockText(now))
     try {
-      return { backupPath, descriptor: openSync(backupPath, 'wx', mode) }
+      return { backupPath, identity: placeWithoutReplacing(stagedPath, backupPath) }
     } catch (error) {
       if (readDirectoryEntry(backupPath) === undefined) throw error
     }
@@ -88,11 +97,11 @@ export function openAutoBackup(path: string, mode: number, clock: Clock): { read
 }
 
 /** @purity semi-pure-mutable */
-function readFileWithIdentity(path: string): { readonly bytes: Buffer; readonly identity: FileIdentity } | undefined {
+function readBackupFile(path: string): { readonly bytes: Buffer; readonly entry: BigIntStats } | undefined {
   try {
     const descriptor = openSync(path, 'r')
     try {
-      return { bytes: readFileSync(descriptor), identity: identityOf(fstatSync(descriptor, { bigint: true })) }
+      return { entry: fstatSync(descriptor, { bigint: true }), bytes: readFileSync(descriptor) }
     } finally {
       closeSync(descriptor)
     }
@@ -113,10 +122,13 @@ export function deleteOldAutoBackups(
   const newestFirst = [...readAutoBackups(path)].sort((first, second) => second.savedAt - first.savedAt)
   const isOld = ({ savedAt }: AutoBackupFile): boolean => savedAt < now.getTime() - OLD_BACKUP_MS
   for (const backup of newestFirst.slice(NEWEST_BACKUPS_KEPT).filter(isOld)) {
-    const file = readFileWithIdentity(backup.path)
+    const file = readBackupFile(backup.path)
     if (file === undefined || !isCurrentFormat(file.bytes)) continue
     try {
-      if (removeOwnedFile(backup.path, file.identity)) deletedPaths.push(backup.path)
+      // Trap: another program can write the file after the check, so the entry is compared once more.
+      if (!isSameFileEntry(file.entry, readDirectoryEntry(backup.path))) continue
+      removeFile(backup.path)
+      deletedPaths.push(backup.path)
     } catch {
       undeletedPaths.push(backup.path)
     }

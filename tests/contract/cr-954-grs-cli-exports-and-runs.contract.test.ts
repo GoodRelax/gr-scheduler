@@ -1,15 +1,16 @@
 // File: cr-954-grs-cli-exports-and-runs.contract.test: CR-954: SCN-430, 431, 440 to 442, 449 to 451, 453, 455, 456 and 481, exports, usage and readTasks.
 
 import { spawnSync } from 'node:child_process'
-import { chmodSync, linkSync, mkdirSync, readFileSync, renameSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { chmodSync, linkSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
 
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { readRepoFile } from '../spec-files'
 import {
-  CURRENT_VERSION, DESIGN, JOINT_TEST, PLAN, answerOf, documentOf, folderOf, loadTool, makeFolder, refusalOf, removeFolders,
-  renameOf, requestOf, runCli, taskOf, textOf, type Loose,
+  CURRENT_VERSION, DESIGN, JOINT_TEST, PLAN, answerOf, documentOf, folderOf, linkFile, linkFolder, loadTool, makeFolder,
+  refusalOf, removeFolders, renameOf, requestOf, runCli, taskOf, textOf, type Loose,
 } from './cr-954-grs-cli-fixtures'
 
 const refusedDestination = vi.hoisted(() => ({ path: '', times: 0 }))
@@ -22,7 +23,7 @@ vi.mock('node:fs',
       ...fs,
       /** @purity non-pure */
       renameSync: (from: string, to: string) => {
-        if (to === refusedDestination.path && refusedDestination.times > 0) {
+        if (resolve(to) === refusedDestination.path && refusedDestination.times > 0) {
           refusedDestination.times -= 1
           throw Object.assign(new Error('refused by the test'), { code: 'EPERM' })
         }
@@ -100,7 +101,7 @@ describe('GRS CLI exports into the folder where GRS CLI was launched (FR-398)', 
     { tool: 'exportJson', name: PLAN, reason: 'badFileName' },
     { tool: 'exportMspdi', name: XML, reason: 'fileExists' },
     { tool: 'exportMspdi', name: 'out.json', reason: 'badFileName' },
-    { tool: 'exportJson', name: '/tmp/grs-954-absolute.json', reason: 'badFileName' },
+    { tool: 'exportJson', name: join(tmpdir(), 'grs-954-absolute.json'), reason: 'badFileName' },
   ])('SCN-440 $tool to $name is refused as $reason', async ({ tool, name, reason }) => {
     const folder = launched({ [XML]: 'the earlier export' })
     const before = folderOf(folder)
@@ -114,7 +115,8 @@ describe('GRS CLI exports into the folder where GRS CLI was launched (FR-398)', 
     const outside = makeFolder({ 'far.json': 'far' })
     const folder = launched({ 'near.json': 'near' })
     const isLeaf = what === 'a destination that is a symbolic link'
-    symlinkSync(isLeaf ? 'near.json' : outside, join(folder, isLeaf ? 'link.json' : 'out'))
+    if (isLeaf) linkFile('near.json', join(folder, 'link.json'))
+    else linkFolder(outside, join(folder, 'out'))
     const before = [folderOf(folder), folderOf(outside)]
     const ran = await runCli(folder, exportOf('exportJson', isLeaf ? 'link.json' : 'out/far.json', '--canOverwrite', 'true'))
     expect(refusalOf(ran)['reason']).toBe('badFileName')
@@ -124,7 +126,7 @@ describe('GRS CLI exports into the folder where GRS CLI was launched (FR-398)', 
   it('IMPS-2255 a missing folder behind a link that leads outside is refused as badFileName and is not made', async () => {
     const outside = makeFolder({ 'far.json': 'far' })
     const folder = launched()
-    symlinkSync(outside, join(folder, 'link'))
+    linkFolder(outside, join(folder, 'link'))
     const before = [folderOf(folder), folderOf(outside)]
     const ran = await runCli(folder, exportOf('exportJson', 'link/new/out.json'))
     expect(ran.code).toBe(1)
@@ -135,7 +137,7 @@ describe('GRS CLI exports into the folder where GRS CLI was launched (FR-398)', 
   it('IMPS-2255 a missing folder behind a link that stays inside the launch folder is made', async () => {
     const folder = launched()
     mkdirSync(join(folder, 'held'))
-    symlinkSync('held', join(folder, 'link'))
+    linkFolder('held', join(folder, 'link'))
     const ran = await runCli(folder, exportOf('exportJson', 'link/new/out.json'))
     expect(ran.code).toBe(0)
     expect(answerOf(ran)['isAccepted']).toBe(true)
@@ -184,6 +186,9 @@ describe('GRS CLI exports into the folder where GRS CLI was launched (FR-398)', 
     const second = await runCli(folder, exportOf('exportMspdi', name))
     expect(second.code).toBe(1)
     expect(refusalOf(second)).toMatchObject({ reason: 'fileExists', existingFilePath: path })
+    expect(refusalOf(second)['message']).toBe(
+      `${path} already exists. Ask the person whether to replace the file, then call again with canOverwrite true; the old file is kept as .bak.`,
+    )
   })
 
   it('IMPS-2259 a written export answers a SavedFile and leaves the schedule as it was', async () => {
@@ -292,6 +297,7 @@ describe('GRS CLI runs a tool without the page (FR-399)', () => {
     { call: 'readTasks --columnKeys fooBar', args: ['readTasks', PLAN, '--columnKeys', 'fooBar'], at: 'columnKeys', member: 'readTasks' },
     { call: 'readTasks --columnKeys ["fooBar"]', args: ['readTasks', PLAN, '--columnKeys', '["fooBar"]'], at: 'columnKeys', member: 'readTasks' },
     { call: 'applyCommands with a missing request file', args: ['applyCommands', PLAN, '--request', '\u7121\u3044.json'], at: '\u7121\u3044.json', member: 'applyCommands' },
+    { call: 'applyFixProposals without --fixProposalKeys', args: ['applyFixProposals', PLAN], at: 'fixProposalKeys', member: 'applyFixProposals' },
     { call: 'exportJson without --fileName', args: ['exportJson', PLAN], at: 'fileName', member: 'exportJson' },
     { call: 'applyCommands --request - --noSuchArgument', args: ['applyCommands', PLAN, '--request', '-', '--noSuchArgument'], at: 'noSuchArgument', member: 'applyCommands' },
   ])('SCN-442 $call is a usage error before any read', async ({ args, at, member }) => {
@@ -302,6 +308,33 @@ describe('GRS CLI runs a tool without the page (FR-399)', () => {
     if (member === null) expect(ran.stdout).toBe('')
     else expect(refusalOf(ran)).toMatchObject({ refusedBy: 'relay', member, reason: 'malformedRequest' })
     expect(folderOf(folder)).toEqual({})
+  })
+
+  it('IMPS-2263 readTableRows without --table is a usage error before the missing file is read', async () => {
+    const folder = makeFolder()
+    const ran = await runCli(folder, ['readTableRows', PLAN])
+    expect(ran.code).toBe(2)
+    expect(ran.stderr).toContain('table')
+    expect(refusalOf(ran)).toMatchObject({ refusedBy: 'relay', member: 'readTableRows', reason: 'malformedRequest' })
+    expect(folderOf(folder)).toEqual({})
+  })
+
+  it('SCN-442 applyFixProposals --help shows --fixProposalKeys as required', async () => {
+    const ran = await runCli(makeFolder(), ['applyFixProposals', '--help'])
+    expect(ran.code).toBe(0)
+    expect(ran.stdout).toMatch(/--fixProposalKeys \([^)]*, required\)/)
+  })
+
+  // Spec: IMPS-2265, IMPS-2266
+  it('IMPS-2266 --help tells the Node.js versions, the exit codes 0 to 2 and the two refusing sides', async () => {
+    const help = (await runCli(makeFolder(), ['--help'])).stdout
+    expect(help).toContain('GRS CLI needs Node.js 20.19 or later on the 20.x line, or Node.js 22.12 or later.')
+    expect(help).not.toMatch(/rolldown|source launcher/i)
+    const exitLines = help.split('\n').filter((line) => /exit codes?/i.test(line))
+    expect(exitLines).toHaveLength(1)
+    expect(exitLines[0]!.match(/\d+/g)).toEqual(['0', '1', '2'])
+    expect(help).toMatch(/refusedBy page means/)
+    expect(help).toMatch(/refusedBy relay means/)
   })
 
   it('IMPS-2264 an older file is answered as JSON on standard output, with the notes on standard error', async () => {

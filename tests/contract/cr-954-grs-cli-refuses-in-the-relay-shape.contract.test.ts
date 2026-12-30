@@ -1,6 +1,6 @@
 // File: cr-954-grs-cli-refuses-in-the-relay-shape.contract.test: CR-954: SCN-480 and 483, every refusal of GRS CLI has the shape of GRS Relay.
 
-import { chmodSync, mkdirSync, writeFileSync } from 'node:fs'
+import { chmodSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -226,6 +226,51 @@ describe('GRS CLI refuses in the shape of GRS Relay (FR-399)', () => {
     expect(answerOf(ran)).not.toHaveProperty('refusal')
     expect(ran.stdout).toMatch(/"problemCount":\s*[1-9]/)
     expect(ran.stdout).not.toContain(SECRET)
+    expect(folderOf(folder)).toEqual(before)
+  })
+})
+
+describe('GRS CLI tells where a conversion refusal stands and quotes no value (FR-399)', () => {
+  const ALPHA = readFileSync('tests/fixtures/alpha/sample-small-website-renewal.ja.json', 'utf8').replace(/^\uFEFF/, '')
+  const BAD = 'planted-secret-bad-value'
+
+  /** @purity pure */
+  function valueAt(document: unknown, jsonPointer: string): unknown {
+    return jsonPointer.split('/').slice(1).reduce<unknown>(
+      /** @purity pure */
+      (held, part) => (held as Loose | undefined)?.[part.replaceAll('~1', '/').replaceAll('~0', '~')],
+      document,
+    )
+  }
+
+  // Spec: IMPS-2269
+  it.each<{ place: string; holder: string; plant: (alpha: Loose) => void }>([
+    { place: 'schedule.project.startDate', holder: '/schedule/project', plant: (alpha) => { alpha['schedule'].project.startDate = BAD } },
+    // Why: a text that is no UUID is replaced by the conversion, so the unusable id is a value that is no text.
+    { place: 'a task group id', holder: '/schedule/taskGroups/0', plant: (alpha) => { alpha['schedule'].taskGroups[0].id = [BAD] } },
+    {
+      place: 'a changeLog changedAt', holder: '/changeLog/0',
+      plant: (alpha) => { alpha['changeLog'] = [{ ordinal: 0, changedAt: BAD, editedBy: 'user', explanation: 'made' }] },
+    },
+    {
+      place: 'a baseline start', holder: '/schedule/baselineTasks/0',
+      plant: (alpha) => { alpha['schedule'].baselineTasks = [{ uid: 1, start: BAD, finish: '2026-06-24T17:00:00' }] },
+    },
+  ])('IMPS-2269 an alpha file with an unusable value in $place is refused with a pointer and without the value', async ({ holder, plant }) => {
+    const alpha = JSON.parse(ALPHA) as Loose
+    plant(alpha)
+    const folder = makeFolder({ [PLAN]: textOf(alpha) })
+    const before = folderOf(folder)
+    const ran = await runCli(folder, ['readTasks', PLAN])
+    const refusal = expectRefused(ran, 'readTasks', 'page', 'schemaViolation', 1)
+    const faults = refusal['documentFaults'] as Loose[]
+    expect(faults).not.toEqual([])
+    for (const fault of faults) {
+      expect(fault['message']).toEqual(expect.any(String))
+      expect(fault['jsonPointer'].startsWith(holder), fault['jsonPointer']).toBe(true)
+      expect(JSON.stringify(valueAt(alpha, fault['jsonPointer']))).toContain(BAD)
+    }
+    expect(ran.stdout).not.toContain(BAD)
     expect(folderOf(folder)).toEqual(before)
   })
 })

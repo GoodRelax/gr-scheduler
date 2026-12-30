@@ -425,6 +425,21 @@ const WRITE_CHECKED_ROWS = [UNREADABLE_DATE_ROW, 'IV-10', 'IV-12', 'IV-19'] as c
 
 type KeyedRefusal = InvariantRefusal & { readonly key: string }
 
+const MS_PER_SECOND = 1000
+const MS_PER_DAY = 86_400_000
+
+// Spec: IMPS-2260, AG-2
+/** @purity pure */
+export function updateTimeAfterEarlierOnes(now: string, held: HeldDocument): string {
+  const nowMs = Date.parse(now)
+  const { scheduleDataUpdatedAt, documentUpdatedAt } = stampOf(held.document)
+  const earlier = [scheduleDataUpdatedAt, documentUpdatedAt, ...(held.writtenUpdateTimes ?? [])]
+    .map((time) => Date.parse(time ?? ''))
+    .filter((time) => time >= nowMs && time <= nowMs + MS_PER_DAY)
+  if (earlier.length === 0) return now
+  return new Date(Math.max(...earlier) + MS_PER_SECOND).toISOString().replace(/\.\d+Z$/, 'Z')
+}
+
 // Spec: T-067, AG-3, AG-10, FR-063, IMPS-212, IMPS-213, IMPS-217, IMPS-1064, IMPS-575, IMPS-2113, CV-3
 /** @purity pure */
 export function planDocumentChange(input: PlanInput): ChangePlan {
@@ -490,7 +505,8 @@ export type ReplacementCall =
       readonly editedBy: string
       readonly updatedAt: string
     }
-  | { readonly row: 'RD-4'; readonly importing: ImportCall<'replace'> }
+  // Why: updatedAt is the time of reading, handed only for a file that brings no stamp (AT-172, IMPS-1067).
+  | { readonly row: 'RD-4'; readonly importing: ImportCall<'replace'>; readonly updatedAt?: string }
   | { readonly row: 'RD-6'; readonly document: Document }
   | {
       readonly row: 'RD-7'
@@ -558,6 +574,12 @@ function startedAfresh(outgoing: Document, call: Extract<ReplacementCall, { read
   return { ...call.document, documentStamp }
 }
 
+/** @purity pure */
+function stampedAsRead(document: Document, readAt: string | undefined): Document {
+  if (readAt === undefined) return document
+  return { ...document, documentStamp: advancedStamp(NO_STAMP, NO_STAMP.lastEditedBy, readAt, { isScheduleDataUpdated: true }) }
+}
+
 // Spec: AM-9, AM-10, AG-10, ED-2
 /** @purity pure */
 function refusalOfStepOwner(held: HeldDocument, call: ReplacementCall): StepOwnerRefusal | null {
@@ -617,7 +639,7 @@ function importStepPlanOf(
       stampOf(outcome.document),
       editorOf(call.editedBy),
       call.updatedAt,
-      { isScheduleDataUpdated: hasUpdatedScheduleGroup(held.document, outcome.document) },
+      { isScheduleDataUpdated: !isSameValue(held.document.scheduleData, outcome.document.scheduleData) },
     ),
   }
   return replacementSettled(held, { document, history }, input)
@@ -653,7 +675,7 @@ export function planDocumentReplacement(input: ReplacementInput): ReplacementPla
       if (!outcome.ok) return importRefused(outcome.refusal)
       return replacementSettled(
         held,
-        { document: outcome.document, history: emptyHistory() },
+        { document: stampedAsRead(outcome.document, call.updatedAt), history: emptyHistory() },
         input,
       )
     }

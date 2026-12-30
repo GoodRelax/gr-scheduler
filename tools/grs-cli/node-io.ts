@@ -2,22 +2,24 @@
 
 import { randomUUID } from 'node:crypto'
 import {
-  accessSync, chmodSync, chownSync, closeSync, constants, fstatSync, fsyncSync, linkSync, lstatSync,
-  mkdirSync, openSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync, type BigIntStats,
+  accessSync, chmodSync, chownSync, closeSync, constants, fstatSync, fsyncSync,
+  mkdirSync, openSync, readFileSync, realpathSync, renameSync, statSync, writeFileSync, type BigIntStats,
 } from 'node:fs'
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { cwd, stdin, stderr, stdout } from 'node:process'
 
-import { deleteOldAutoBackups, hasRecentAutoBackup, openAutoBackup } from './auto-backups'
+import { deleteOldAutoBackups, hasRecentAutoBackup, placeAutoBackup } from './auto-backups'
 import {
   FILE_CHANGED_MESSAGE, FileNotWrittenError, isSameFileIdentity, isSameFileOwner, type AutoBackup, type CliIo, type Clock,
   type ExportWriteOutcome, type FileIdentity, type KeptPublicationFiles, type PublishedFileOutcome, type ScheduleBackupKind,
   type ScheduleFile, type ScheduleFileSnapshot, type ScheduleWriteOutcome,
 } from './cli-io'
-import { identityOf, readDirectoryEntry, removeOwnedFile } from './file-entries'
+import {
+  identityOf, isSameFileEntry, placeWithoutReplacing, readDirectoryEntry, removeFile, removeOwnedFile,
+} from './file-entries'
 import { fileErrorMessageOf, hasErrorCode, runNamedFileOperation, utf8TextOf } from './file-messages'
 import {
-  BACKUP_SUFFIX, PublicationRecoveryError,
+  BACKUP_SUFFIX, BackupConflictError, PublicationRecoveryError,
   publicationFileNameOf, publishStagedFile, type PublicationFiles,
 } from './file-publication'
 
@@ -59,14 +61,6 @@ function isScheduleMetadataUnchanged(entry: BigIntStats | undefined, snapshot: S
   if (entry === undefined || !entry.isFile()) return false
   const { identity, mode, owner } = scheduleMetadataOf(entry)
   return isSameFileIdentity(snapshot.identity, identity) && snapshot.mode === mode && isSameFileOwner(snapshot.owner, owner)
-}
-
-/** @purity pure */
-function isSameFileEntry(before: BigIntStats | undefined, after: BigIntStats | undefined): boolean {
-  if (before === undefined || after === undefined) return before === after
-  return isSameFileIdentity(identityOf(before), identityOf(after))
-    && before.mode === after.mode && isSameFileOwner(before, after)
-    && before.size === after.size && before.mtimeNs === after.mtimeNs && before.ctimeNs === after.ctimeNs
 }
 
 /** @purity pure */
@@ -262,7 +256,7 @@ function stageAndPublishFile<T>(
     return publish()
   } finally {
     try {
-      rmSync(path, { force: true })
+      removeFile(path)
     } catch {
       keepFile(path)
     }
@@ -290,50 +284,48 @@ function publishSchedule(
   stagedBackupPath: string,
 ): PublishedFileOutcome {
   const { path, givenName, stagedPath } = files
-  const backupIdentity = identityOf(lstatSync(stagedBackupPath, { bigint: true }))
   checkScheduleUnchanged(file, namedPath, true)
   const previousBackup = readBackupEntry(path, givenName)
   return publishStagedFile(files, previousBackup === undefined ? 'backingUp' : 'keepingPreviousBackup', {
-    /** @purity non-pure */
-    backUpDestination: (backupPath) => renameSync(stagedBackupPath, backupPath),
+    backupSourcePath: stagedBackupPath,
     /** @purity non-pure */
     publishDestination() {
       checkScheduleUnchanged(file, namedPath, true)
       renameSync(stagedPath, path)
     },
-    /** @purity non-pure */
-    restoreDestination: (backupPath) => removeOwnedFile(backupPath, backupIdentity),
   })
 }
 
 // Spec: IMPS-2250, IMPS-2252
+// Why: the dated name appears only on complete bytes, so a stopped GRS CLI leaves no half-written dated backup.
 /** @purity non-pure */
 function keepAutoBackup<T extends object>(
   file: ScheduleFile,
+  stagedPath: string,
   directory: string,
   clock: Clock,
   keepFile: (path: string) => void,
   publish: () => T,
 ): T & AutoBackup {
-  const { backupPath, descriptor } = openAutoBackup(file.path, TEMPORARY_FILE_MODE, clock)
-  const identity = identityOf(fstatSync(descriptor, { bigint: true }))
-  try {
+  return stageAndPublishFile(stagedPath, file.snapshot.bytes, /** @purity non-pure */ () => {
+    const { backupPath, identity } = placeAutoBackup(file.path, stagedPath, clock)
     try {
-      writeFileSync(descriptor, file.snapshot.bytes)
-      keepScheduleMetadata(file, backupPath)
-      fsyncSync(descriptor)
-    } finally {
-      closeSync(descriptor)
+      return { ...publish(), autoBackupName: publicationFileNameOf(directory, backupPath) }
+    } catch (error) {
+      try {
+        removeOwnedFile(backupPath, identity)
+      } catch {
+        keepFile(backupPath)
+      }
+      throw error
     }
-    return { ...publish(), autoBackupName: publicationFileNameOf(directory, backupPath) }
-  } catch (error) {
-    try {
-      removeOwnedFile(backupPath, identity)
-    } catch {
-      keepFile(backupPath)
-    }
-    throw error
-  }
+  }, keepFile, () => keepScheduleMetadata(file, stagedPath))
+}
+
+// Spec: IMPS-2245
+/** @purity pure */
+function isOtherWriterError(error: unknown): boolean {
+  return error instanceof ScheduleChangedError || error instanceof BackupConflictError
 }
 
 /** @purity non-pure */
@@ -348,8 +340,11 @@ function writeFileIfUnchanged(
   const namedPath = resolve(directory, givenName)
   const stagedPath = chooseTemporaryFilePath(path)
   const stagedBackupPath = chooseTemporaryFilePath(path)
+  const stagedAutoBackupPath = chooseTemporaryFilePath(path)
   const files = { path, givenName, stagedPath, directory }
-  const resolvedPaths = [path, namedPath, `${path}${BACKUP_SUFFIX}`, stagedPath, stagedBackupPath, `${stagedPath}${BACKUP_SUFFIX}`]
+  const resolvedPaths = [
+    path, namedPath, `${path}${BACKUP_SUFFIX}`, stagedPath, stagedBackupPath, stagedAutoBackupPath, `${stagedPath}${BACKUP_SUFFIX}`,
+  ]
   return runFilePublication<ScheduleWriteOutcome>(files, resolvedPaths,
     /** @purity non-pure */
     (keepFile) => {
@@ -360,7 +355,7 @@ function writeFileIfUnchanged(
         const publish = (): PublishedFileOutcome => publishSchedule(files, file, namedPath, stagedBackupPath)
         return stageAndPublishFile(stagedPath, replacement,
           () => stageAndPublishFile(stagedBackupPath, snapshot.bytes,
-            () => isAutoBackupNeeded ? keepAutoBackup(file, directory, clock, keepFile, publish) : publish(),
+            () => isAutoBackupNeeded ? keepAutoBackup(file, stagedAutoBackupPath, directory, clock, keepFile, publish) : publish(),
             keepFile,
             () => keepScheduleMetadata(file, stagedBackupPath),
           ),
@@ -368,8 +363,8 @@ function writeFileIfUnchanged(
           () => keepScheduleMetadata(file, stagedPath),
         )
       } catch (error) {
-        if (error instanceof ScheduleChangedError) return { kind: 'fileChanged' }
-        if (error instanceof PublicationRecoveryError && error.primaryError instanceof ScheduleChangedError) {
+        if (isOtherWriterError(error)) return { kind: 'fileChanged' }
+        if (error instanceof PublicationRecoveryError && isOtherWriterError(error.primaryError)) {
           return { kind: 'fileChanged', recoveryMessage: error.recoveryMessage }
         }
         throw error
@@ -407,15 +402,14 @@ function publishExport(files: PublicationFiles, canOverwrite: boolean, source: E
   const initialState = !shouldBackUp ? 'unbacked' : previousBackup === undefined ? 'backingUp' : 'keepingPreviousBackup'
   try {
     const outcome = publishStagedFile(files, initialState, {
-      /** @purity non-pure */
-      backUpDestination: (backup) => renameSync(path, backup),
+      // Why: the old export keeps its name until the new export takes the name, so a stop between the steps loses no file.
+      backupSourcePath: path,
       /** @purity non-pure */
       publishDestination() {
-        if (shouldBackUp) renameSync(stagedPath, path)
-        else linkSync(stagedPath, path)
+        if (!shouldBackUp) placeWithoutReplacing(stagedPath, path)
+        else if (isSameFileIdentity(identityOf(existing), readFileIdentity(path))) renameSync(stagedPath, path)
+        else throw new Error(`${givenName}: another program changed the export`)
       },
-      /** @purity non-pure */
-      restoreDestination: (backup) => renameSync(backup, path),
     })
     return { ...outcome, path, backupPath: shouldBackUp ? backupPath : null }
   } catch (error) {

@@ -1063,6 +1063,139 @@ describe('DFC-4029: files the alpha GRS opened convert to files the beta GRS ope
 })
 
 // Section: DFC-4029 guard
+// Spec: IMPS-2269
+describe('every refusal carries the place of the fault without quoting the schedule', () => {
+  const BAD = 'SECRET text'
+  const H1 = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+  const C1 = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc'
+  const exception = (more: Obj): Obj => ({
+    ordinal: 0, name: 'Closed', fromDate: '2026-12-07T00:00:00', toDate: '2026-12-07T23:59:00', dayWorking: false, recurrenceKind: 1,
+    workingTimes: [], carry: {}, carryElements: [], ...more,
+  })
+  const highlightBox = (more: Obj): Obj => ({
+    id: H1, start: '2026-12-01T00:00:00', finish: '2026-12-05T00:00:00', topTaskGroupId: G1, bottomTaskGroupId: G1,
+    strokeColor: null, cornerRadiusPx: null, strokeWidthPx: null, fillColor: null, fillTransparencyPercent: null, ...more,
+  })
+  const commentBox = (more: Obj): Obj => ({
+    id: C1, leaderShapeKind: null, text: 'note', anchorDate: '2026-12-03T00:00:00', anchorTaskGroupId: G1, bodyOffsetPx: null,
+    anchorBandFraction: null, anchorTaskUid: null, anchorTaskFigure: null, anchorHighlightBoxId: null, anchorSnapPoint: null,
+    strokeColor: null, strokeWidthPx: null, fillColor: null, fillTransparencyPercent: null, textColor: null, fontSizePx: null, ...more,
+  })
+  const at = (doc: unknown, pointer: string): unknown =>
+    pointer.split('/').slice(1).reduce((node: any, key) => node?.[key.replaceAll('~1', '/').replaceAll('~0', '~')], doc)
+
+  // Why: each message is the one the converter printed before it carried a fault.
+  const CASES: { label: string; row: string; spoil: (doc: Obj) => void; message: string }[] = [
+    {
+      label: 'project.startDate', row: '/schedule/project', message: 'project.startDate holds the date-time "SECRET text", which the GRS JSON 2.0.0 shape cannot hold (the GRS JSON 2.0.0 shape needs YYYY-MM-DDTHH:MM:SS with a four-digit year).',
+      spoil: (doc) => {
+        doc.schedule.project.startDate = BAD
+      },
+    },
+    {
+      label: 'project.defaultStartTime', row: '/schedule/project', message: 'project.defaultStartTime holds the time "SECRET text", which the GRS JSON 2.0.0 shape cannot hold (the GRS JSON 2.0.0 shape needs HH:MM:SS).',
+      spoil: (doc) => {
+        doc.schedule.project.defaultStartTime = BAD
+      },
+    },
+    {
+      label: 'project.scheduleDataTimeZone', row: '/schedule/project', message: 'The time zone "SECRET text" is not an alpha time zone key.',
+      spoil: (doc) => {
+        doc.schedule.project.scheduleDataTimeZone = BAD
+      },
+    },
+    {
+      label: 'documentStamp.fileSavedAt', row: '/documentStamp', message: 'documentStamp.fileSavedAt holds the UTC time "SECRET text", which the GRS JSON 2.0.0 shape cannot hold.',
+      spoil: (doc) => {
+        doc.documentStamp.fileSavedAt = BAD
+      },
+    },
+    {
+      label: 'changeLog[1].changedAt', row: '/changeLog/1', message: 'changeLog.changedAt holds the UTC time "SECRET text", which the GRS JSON 2.0.0 shape cannot hold.',
+      spoil: (doc) => {
+        doc.changeLog = [
+        { ordinal: 0, editedBy: 'user', explanation: 'First', changedAt: '2026-10-01T00:00:00Z' },
+        { ordinal: 1, editedBy: 'user', explanation: 'Second', changedAt: BAD },
+      ]
+      },
+    },
+    {
+      label: 'a task group id', row: '/schedule/taskGroups/1', message: 'A task group id holds ["SECRET text"], which is not a UUID.',
+      spoil: (doc) => {
+        doc.schedule.taskGroups.push(alphaGroup(G2, { id: [BAD], order: 1 }))
+      },
+    },
+    {
+      label: 'a calendar exception fromDate', row: '/schedule/calendars/0', message: 'calendar 1 exception fromDate holds the date-time "SECRET text", which the GRS JSON 2.0.0 shape cannot hold (the GRS JSON 2.0.0 shape needs YYYY-MM-DDTHH:MM:SS with a four-digit year).',
+      spoil: (doc) => {
+        doc.schedule.calendars[0].exceptions = [exception({ fromDate: BAD })]
+      },
+    },
+    {
+      label: 'a calendar exception working time', row: '/schedule/calendars/0', message: 'calendar 1 exception fromTime holds the time "SECRET text", which the GRS JSON 2.0.0 shape cannot hold (the GRS JSON 2.0.0 shape needs HH:MM:SS).',
+      spoil: (doc) => {
+        doc.schedule.calendars[0].exceptions = [
+        exception({ dayWorking: true, workingTimes: [{ ordinal: 0, fromTime: BAD, toTime: '12:00:00' }] }),
+      ]
+      },
+    },
+    {
+      label: 'a baseline start', row: '/schedule/baselineTasks/0', message: 'The baseline start of task 1 holds the date-time "SECRET text", which the GRS JSON 2.0.0 shape cannot hold (the GRS JSON 2.0.0 shape needs YYYY-MM-DDTHH:MM:SS with a four-digit year).',
+      spoil: (doc) => {
+        doc.schedule.baselineTasks = [{ uid: 1, name: 'B', start: BAD, finish: '2026-12-02T17:00:00', milestone: false }]
+      },
+    },
+    {
+      label: 'a highlight box start', row: '/schedule/highlightBoxes/0', message: 'The start of highlight box aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa holds the date-time "SECRET text", which the GRS JSON 2.0.0 shape cannot hold (the GRS JSON 2.0.0 shape needs YYYY-MM-DDTHH:MM:SS with a four-digit year).',
+      spoil: (doc) => {
+        doc.schedule.highlightBoxes = [highlightBox({ start: BAD })]
+      },
+    },
+    {
+      label: 'a comment box anchorDate', row: '/schedule/commentBoxes/0', message: 'The anchor date of comment box cccccccc-cccc-4ccc-8ccc-cccccccccccc holds the date-time "SECRET text", which the GRS JSON 2.0.0 shape cannot hold (the GRS JSON 2.0.0 shape needs YYYY-MM-DDTHH:MM:SS with a four-digit year).',
+      spoil: (doc) => {
+        doc.schedule.commentBoxes = [commentBox({ anchorDate: BAD })]
+      },
+    },
+  ]
+
+  it.each(CASES)('IMPS-2269: a bad value in $label is refused at its row and the fault does not quote it', ({ row, spoil, message }) => {
+    const doc = baseDocument()
+    spoil(doc)
+    const refused = convertWith(doc)
+    if (refused.ok) throw new Error('the converter accepted the value')
+    expect(refused.message).toBe(message)
+    expect(refused.fault).toEqual({ jsonPointer: expect.any(String), message: expect.stringMatching(/\S/) })
+    expect(refused.fault.message).not.toContain('SECRET')
+    const { jsonPointer } = refused.fault
+    expect(jsonPointer === row || jsonPointer.startsWith(`${row}/`), jsonPointer).toBe(true)
+    expect(JSON.stringify(at(doc, jsonPointer))).toContain(BAD)
+  })
+
+  // Why: the converter repairs these values as the alpha GRS drew them, so no refusal and no fault arises.
+  it.each<[string, (doc: Obj) => void]>([
+    ['a task group parentId', (doc) => { doc.schedule.taskGroups.push(alphaGroup(G2, { parentId: BAD, order: 1 })) }],
+    ['a taskGroupMembers taskGroupId', (doc) => { doc.schedule.taskGroupMembers[0].taskGroupId = BAD }],
+    ['a task uid that is text', (doc) => { doc.schedule.tasks = [alphaTask(1, { uid: BAD })] }],
+  ])('DFC-4029: a bad value in %s is repaired, not refused, and the output does not hold it', (_label, spoil) => {
+    const doc = baseDocument()
+    spoil(doc)
+    expect(JSON.stringify(convert(doc).beta)).not.toContain('SECRET')
+  })
+
+  it.each([
+    ['a value that is not an object', 3],
+    ['a document without a schemaVersion', { schedule: {} }],
+    ['a document of another schemaVersion', { ...baseDocument(), schemaVersion: BAD }],
+  ])('IMPS-2269: %s is refused with a fault that does not quote it', (_label, doc) => {
+    const refused = convertWith(doc)
+    if (refused.ok) throw new Error('the converter accepted the value')
+    expect(refused.fault).toEqual({ jsonPointer: expect.any(String), message: expect.stringMatching(/\S/) })
+    expect(refused.fault.message).not.toContain('SECRET')
+    expect(at(doc, refused.fault.jsonPointer)).toBeDefined()
+  })
+})
+
 // Why: a new T-220 row or foreign key fails here until a case above, or proof the alpha GRS refused it, is added.
 describe('DFC-4029 guard: every beta refusal rule is answered for', () => {
   const ALPHA_REFUSED_TOO = 'the alpha GRS refused such a file too (checked by the differential run)'

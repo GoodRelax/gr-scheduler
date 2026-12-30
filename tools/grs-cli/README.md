@@ -4,7 +4,7 @@ GRS CLI runs [GRS Relay tools](../../src/adapter/mcp-tool-translator/mcp-tool-de
 
     grs-cli <tool> [<grs-json-file>] [--<argument> <value>]... [--dryRun] [--writerName NAME]
 
-Read-only commands need Node.js 20.19 or later on the 20.x line, or Node.js 22.12 or later. Schedule reads use the named file, and `readDocumentDifferences` also reads the supplied comparison input. Version and schema commands read no schedule file. Validation can use the system clock for `actualDateAfterNow`. The standalone bundle includes the schemas and needs no GRS page, Relay, or network access. The source launcher also needs repository dependencies, including Rolldown, and a writable temporary directory.
+GRS CLI needs Node.js 20.19 or later on the 20.x line, or Node.js 22.12 or later. Schedule reads use the named file, and `readDocumentDifferences` also reads the supplied comparison input. Version and schema commands read no schedule file. Validation can use the system clock for `actualDateAfterNow`. The standalone bundle includes the schemas and needs no GRS page, Relay, or network access. The source launcher also needs repository dependencies, including Rolldown, and a writable temporary directory.
 
 All tools require a positional `<grs-json-file>` except `newestKnownGrsJsonVersion`, `pageAgentApiVersion`, `readSchema`, and `readHowToConvertScheduleToGrsJson`. For a symbolic link, the CLI reads and edits the target and leaves the link in place. Opening an older file converts the schedule in memory and prints conversion notes on stderr. GRS CLI refuses a file in a newer format with `grsJsonVersionTooNew`, also when only the minor or patch version is newer.
 
@@ -52,7 +52,7 @@ After a write, the CLI deletes a dated backup only when all of the following con
 
 If the CLI cannot delete a backup, the CLI prints the name on stderr and still reports the successful write. A dry run, a refusal and an unchanged edit delete nothing.
 
-A saved schedule keeps the original indentation, line endings, final line ending, and mode. On POSIX, the CLI preserves the owner and group or refuses the write. The CLI does not preserve ACLs. The codec orders rows and keys as in a GRS save. A successful write sets `documentStamp.fileSavedAt` to the save time and omits `writerBuiltAt`. An unchanged edit preserves the original file and save time. Atomic rename does not lock the schedule. Two writers at the same moment can race between the final check and the rename and lose one edit and one `.bak`. A GRS page holding the same file open is another writer.
+A saved schedule keeps the original indentation, line endings, final line ending, and mode. On POSIX, the CLI preserves the owner and group or refuses the write. The CLI does not preserve ACLs. The codec orders rows and keys as in a GRS save. A successful write sets `documentStamp.fileSavedAt` to the save time and omits `writerBuiltAt`. The CLI never writes an update time twice: when the clock is not later than the update times in the stamp of the file, the CLI writes the latest of the update times plus one second. An update time more than one day ahead of the clock does not count. An unchanged edit preserves the original file and save time. Atomic rename does not lock the schedule. Two writers at the same moment can race between the final check and the rename and lose one edit and one `.bak`. A GRS page holding the same file open is another writer.
 
 An edit of an older file saves the newest GRS JSON version. A GRS that knows only an older major version cannot open the saved file. The write and dry-run answers report `grsJsonVersion: { before, after }` for an older file. The write also prints the following line on stderr.
 
@@ -73,15 +73,13 @@ If the write succeeds and backup cleanup fails, the CLI prints the upgrade line 
 
 `--writerName NAME` sets the agent name in the edit stamp and defaults to `grs-cli`. The name must fit the document schema. The name `user` is reserved for the schedule editor in GRS.
 
-`changedParts`, `--dryRun`, `--writerName`, the positional schedule file, and `fileChanged` remain provisional.
-
 ## Exports
 
 `exportJson` and `exportMspdi` require `--fileName` ending in `.json` and `.xml`, respectively. The name uses native path separators and is relative to the current directory. The resolved destination must stay within the current directory, including paths through symbolic links or junctions. Relay's name rules disallow drives, leading slashes, colons, device names, empty parts, `.` and `..` parts, and other invalid filename characters. An export refuses to overwrite the source through either the destination or the destination's `.bak`, including hard-link aliases. If the source file changes after opening, the export refuses with `fileChanged`. The CLI makes the missing folders of the name inside the current directory. The success answer contains `isAccepted`, `savedFilePath` (the absolute path), `savedFileBytes` and `backupFilePath` (`null` when the export replaced no file), as in GRS Relay.
 
-An export refuses a symbolic link or a folder as the destination with `badFileName`. Without `--canOverwrite`, an existing regular file produces `fileExists`. An approved overwrite requires a writable destination and a writable existing `<fileName>.bak`. Changes to either entry during the writable checks abort the overwrite. The CLI keeps the previous `.bak` under a temporary name, moves the destination to `.bak`, and publishes the staged export. Successful publication removes the kept previous backup. Failed publication attempts to restore the destination and the previous backup. Recovery of a previous backup requires a vacant `.bak` name. If recovery fails, the CLI reports the retained backup names. After a successful export or schedule write, cleanup failures leave the success answer intact and produce `warning: <relative name of the kept file> was left in place` on stderr. After a failed publication, cleanup failures are reported alongside the primary failure.
+An export refuses a symbolic link or a folder as the destination with `badFileName`. Without `--canOverwrite`, an existing regular file produces `fileExists`. An approved overwrite requires a writable destination and a writable existing `<fileName>.bak`. Changes to either entry during the writable checks abort the overwrite. The CLI keeps the previous `.bak` under a temporary name, gives the existing export the second name `.bak`, and replaces the export with the staged export in one rename. The existing export keeps its name until the rename, so a stopped CLI leaves the export under its name. Successful publication removes the kept previous backup. Failed publication removes the new `.bak` and attempts to restore the previous backup. Recovery of a previous backup requires a vacant `.bak` name. If recovery fails, the CLI reports the retained backup names. After a successful export or schedule write, cleanup failures leave the success answer intact and produce `warning: <relative name of the kept file> was left in place` on stderr. After a failed publication, cleanup failures are reported alongside the primary failure.
 
-The `exportPublicationStateMachine` table governs publication and backup recovery. New exports start in `unbacked`. Replacement starts in `backingUp` when no previous backup exists and in `keepingPreviousBackup` when a previous backup exists. For a schedule edit, backing up publishes the staged copy of the original bytes, and restoring removes the new copy before restoring the previous backup. The dated backup is outside the table: the CLI writes the dated backup before the first state and removes the dated backup when the publication fails. If the removal fails, the CLI reports the name of the dated backup. The CLI deletes old dated backups only after `published` or `publishedWithKeptBackup`. The table is authoritative. Unlisted event crossings are `ignore`. `published`, `publishedWithKeptBackup`, `failed`, and `recoveryFailed` are final states.
+The `exportPublicationStateMachine` table governs publication and backup recovery. New exports start in `unbacked`. Replacement starts in `backingUp` when no previous backup exists and in `keepingPreviousBackup` when a previous backup exists. For a schedule edit, the new `.bak` is the staged copy of the original bytes; for an export, the new `.bak` is a hard link to the existing export. On a file system without hard links, the CLI makes an exclusive copy. A new `.bak` never replaces a `.bak` that another program made in the meantime: a schedule edit then refuses with `fileChanged`, and the `.bak` of the other program stays. The dated backup is outside the table: the CLI writes the dated backup before the first state and removes the dated backup when the publication fails. The CLI writes the bytes under a temporary name first, so the dated name never holds a half-written backup. If the removal fails, the CLI reports the name of the dated backup. The CLI deletes old dated backups only after `published` or `publishedWithKeptBackup`. The table is authoritative. Unlisted event crossings are `ignore`. `published`, `publishedWithKeptBackup`, `failed`, and `recoveryFailed` are final states.
 
 | Current state | Success event and next state | Failure event and next state |
 | --- | --- | --- |
@@ -89,10 +87,10 @@ The `exportPublicationStateMachine` table governs publication and backup recover
 | `keepingPreviousBackup` | `PreviousBackupKept` -> `backingUpWithPreviousBackup` | `PreviousBackupKeepFailed` -> `failed` |
 | `backingUp` | `DestinationBackedUp` -> `backedUp` | `DestinationBackupFailed` -> `failed` |
 | `backingUpWithPreviousBackup` | `DestinationBackedUp` -> `backedUpWithPreviousBackup` | `DestinationBackupFailed` -> `restoringPreviousBackup` |
-| `backedUp` | `Published` -> `published` | `PublishFailed` -> `restoringDestination` |
-| `backedUpWithPreviousBackup` | `Published` -> `discardingPreviousBackup` | `PublishFailed` -> `restoringDestinationWithPreviousBackup` |
-| `restoringDestination` | `DestinationRestored` -> `failed` | `DestinationRestoreFailed` -> `recoveryFailed` |
-| `restoringDestinationWithPreviousBackup` | `DestinationRestored` -> `restoringPreviousBackup` | `DestinationRestoreFailed` -> `recoveryFailed` |
+| `backedUp` | `Published` -> `published` | `PublishFailed` -> `removingNewBackup` |
+| `backedUpWithPreviousBackup` | `Published` -> `discardingPreviousBackup` | `PublishFailed` -> `removingNewBackupWithPreviousBackup` |
+| `removingNewBackup` | `NewBackupRemoved` -> `failed` | `NewBackupRemoveFailed` -> `recoveryFailed` |
+| `removingNewBackupWithPreviousBackup` | `NewBackupRemoved` -> `restoringPreviousBackup` | `NewBackupRemoveFailed` -> `recoveryFailed` |
 | `restoringPreviousBackup` | `PreviousBackupRestored` -> `failed` | `PreviousBackupRestoreFailed` -> `recoveryFailed` |
 | `discardingPreviousBackup` | `PreviousBackupDiscarded` -> `published` | `PreviousBackupDiscardFailed` -> `publishedWithKeptBackup` |
 
@@ -110,13 +108,13 @@ stateDiagram-v2
     backingUpWithPreviousBackup --> backedUpWithPreviousBackup: DestinationBackedUp
     backingUpWithPreviousBackup --> restoringPreviousBackup: DestinationBackupFailed
     backedUp --> published: Published
-    backedUp --> restoringDestination: PublishFailed
+    backedUp --> removingNewBackup: PublishFailed
     backedUpWithPreviousBackup --> discardingPreviousBackup: Published
-    backedUpWithPreviousBackup --> restoringDestinationWithPreviousBackup: PublishFailed
-    restoringDestination --> failed: DestinationRestored
-    restoringDestination --> recoveryFailed: DestinationRestoreFailed
-    restoringDestinationWithPreviousBackup --> restoringPreviousBackup: DestinationRestored
-    restoringDestinationWithPreviousBackup --> recoveryFailed: DestinationRestoreFailed
+    backedUpWithPreviousBackup --> removingNewBackupWithPreviousBackup: PublishFailed
+    removingNewBackup --> failed: NewBackupRemoved
+    removingNewBackup --> recoveryFailed: NewBackupRemoveFailed
+    removingNewBackupWithPreviousBackup --> restoringPreviousBackup: NewBackupRemoved
+    removingNewBackupWithPreviousBackup --> recoveryFailed: NewBackupRemoveFailed
     restoringPreviousBackup --> failed: PreviousBackupRestored
     restoringPreviousBackup --> recoveryFailed: PreviousBackupRestoreFailed
     discardingPreviousBackup --> published: PreviousBackupDiscarded
