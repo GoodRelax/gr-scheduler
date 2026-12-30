@@ -87,7 +87,7 @@ export interface FileFlowSkippedPredecessorLink {
 }
 
 // Spec: OP-12, T-024
-export type FileFlowDocumentFormat = 'IO-1' | 'IO-2' | 'IO-7'
+export type FileFlowDocumentFormat = string
 
 // Spec: RS-114, IMPS-2117
 export interface FileFlowExceptionDay {

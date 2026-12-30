@@ -378,7 +378,7 @@ test('DFC-2179: the planned start and the planned finish stand on two rows, one 
 })
 
 // Spec: T-016, PR-8, FR-038
-test('DFC-2184: the resumeValid row is named "resume date confirmed" and stands right after the resume date', async () => {
+test('DFC-2184: the isSuspended row carries the PR-8 words and stands right after the plannedResume date', async () => {
   await openTask(101)
   const lang = await language()
   const order = await panelRows()

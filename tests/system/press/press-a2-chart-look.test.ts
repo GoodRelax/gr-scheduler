@@ -62,7 +62,7 @@ const agent = async (): Promise<void> => {
   await cancelRelayConnectionDialog(page)
   await expect.poll(() => page.evaluate(() => typeof (window as unknown as { grSchedulerAgentApi?: unknown }).grSchedulerAgentApi)).toBe('object')
 }
-type Task = { uid: number; name?: string; start: string; finish: string; milestone?: boolean; actualStart?: string; actualFinish?: string; actualStop?: string; plannedResume?: string; resumeValid?: boolean; percentComplete?: number; deadline?: string; parentTaskUid?: number; grs?: { taskGroupId?: string; style?: { taskShape?: string } } }
+type Task = { uid: number; name?: string; start: string; finish: string; milestone?: boolean; actualStart?: string; actualFinish?: string; actualStop?: string; plannedResume?: string; isSuspended?: true; deadline?: string; parentTaskUid?: number; grs?: { taskGroupId?: string; style?: { taskShape?: string } } }
 type Doc = { scheduleData: { tasks: Task[]; taskGroups: { id: string; name: string }[]; project: { statusDate?: string } }; documentSettings: Record<string, unknown> }
 const readDocument = async (): Promise<Doc> => {
   await agent()

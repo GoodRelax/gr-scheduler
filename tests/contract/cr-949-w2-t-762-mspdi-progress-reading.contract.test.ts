@@ -366,6 +366,22 @@ describe('T-762 MSPDI progress reading', () => {
     expect(task).toMatchObject({ milestone: true, actualStart: '2027-01-04', actualStop: '2027-01-05T09:00:00' })
   })
 
+  // Spec: MR-13, WT-5, IMPS-766, IMPS-767, PA-2, PA-3
+  it('I-33k should read the Resume of a dated milestone on the finish side, so a date-only Resume ends its day', () => {
+    const suspendedBy = (stop: string, resume: string): Task | undefined => readingOf(
+      mspdiTask(TASK_UID, '2027-01-04T08:00:00', '2027-01-08T17:00:00', `<ActualStart>2027-01-04T17:00:00</ActualStart><Stop>${stop}</Stop><Resume>${resume}</Resume>`)
+        .replace('<Milestone>0</Milestone>', '<Milestone>1</Milestone>'),
+    ).document.scheduleData.tasks?.[0]
+    for (const resume of ['2027-01-06', '2027-01-06T17:00:00']) {
+      const task = suspendedBy('2027-01-05T17:00:00', resume)
+      expect(task === undefined ? undefined : progressStatus(task), `IMPS-767: ${resume} is the end of 6 January`).toBe('suspendedWithResumeDate')
+      expect(task).toMatchObject({ milestone: true, isSuspended: true, plannedResume: resume })
+    }
+    const midnight = suspendedBy('2027-01-06T12:00:00', '2027-01-07T00:00:00')
+    expect(midnight === undefined ? undefined : progressStatus(midnight), 'IMPS-766: the finish-side day of 7 January 00:00 is 6 January, the stop day').toBe('inProgress')
+    expect(midnight?.plannedResume).toBeUndefined()
+  })
+
   // Spec: MR-14, IMPS-764, SCN-521
   it('I-33g should judge equal ends without a Duration in the schedule zone and to the minute, not by the host clock', () => {
     const host = { ...HOST, scheduleData: { ...HOST.scheduleData, scheduleDataTimeZone: { utcOffset: '+09:00' } } } as typeof HOST
