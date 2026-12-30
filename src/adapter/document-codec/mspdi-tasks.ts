@@ -5,27 +5,28 @@
 
 import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
 import {
-  actualInstantsOf,
-  actualMinutesOf,
   blankTaskStyle,
   type BaselineTask,
   instantOf,
   isoDurationTextOfMinutes,
+  MINUTES_PER_CALENDAR_DAY,
   type MspdiElement,
   type Passthrough,
-  plannedDurationMinutesOf,
   type PredecessorLink,
   type ScheduleData,
+  startSideOf,
   type Task,
   tasksInTreeOrder,
-  workingCalendarOf,
+  type WorkingCalendar,
 } from '../../entity/document-model/schedule/schedule'
 import {
   GRS_NOTE_KEYS,
+  isHeldValues,
   mspdiElementOf,
   passthroughOf,
   type PlacedChild,
   writtenChildren,
+  writtenMspdiElement,
 } from './mspdi-child-placement'
 import {
   type ClaimedFrame,
@@ -36,6 +37,7 @@ import {
 import { taskGroupsFromTasks, wbsRebuiltUids } from './mspdi-imported-task-groups'
 import { mspdiFault, type XmlElement } from './mspdi-xml'
 import { baselineDatesOf, taskProgressOf, type MspdiCalendar } from './mspdi-progress-reading'
+import { mspdiDateTimeOf, mspdiProgressOf, type MspdiProgress } from './mspdi-progress-writing'
 import type { SkippedPredecessorLink } from '../../use-case/import-document/import-document'
 import {
   carriedReading,
@@ -45,10 +47,12 @@ import {
   grsOfPassthrough,
   integerColumn,
   isProjectSummary,
+  isSummaryElement,
   isTrue,
   leaf,
   LINK_COLUMNS,
   minutesOfDuration,
+  type MspdiAssignees,
   type MspdiExclusions,
   type MspdiNotice,
   notice,
@@ -61,12 +65,12 @@ import {
   splicedRows,
   type SummaryTarget,
   summaryTargetOf,
-  TASK_COLUMNS,
   TASK_PLAN_COLUMNS,
   TASK_REBUILT,
   type TaskStructureFault,
   TASKS_ELEMENT,
   textColumn,
+  wholeNumberOf,
   writtenColumns,
   type WrittenElements,
 } from './mspdi-codec'
@@ -362,8 +366,6 @@ function linksOfTask(
   return { predecessorLinks, carried, skippedPredecessorLinks }
 }
 
-type WorkingCalendar = ReturnType<typeof workingCalendarOf>
-
 interface ActualDurationReading {
   readonly minutes: number | null
   readonly notices: readonly MspdiNotice[]
@@ -386,7 +388,8 @@ interface TaskWriting {
   readonly outlineLevels: ReadonlyMap<number, number>
   readonly numbers: ReadonlyMap<number, string>
   readonly wbsRebuilt: ReadonlySet<number>
-  readonly hasChildren: ReadonlySet<number>
+  readonly assignees: MspdiAssignees
+  readonly baselinesByUid: ReadonlyMap<number, BaselineTask>
   readonly frames: readonly ClaimedFrame[]
   readonly within: WorkingCalendar
 }
@@ -394,17 +397,21 @@ interface TaskWriting {
 interface WrittenTask {
   readonly element: XmlElement
   readonly notices: readonly MspdiNotice[]
+  readonly progress: MspdiProgress
 }
 
-interface WrittenChildren {
-  readonly children: readonly PlacedChild[]
-  readonly notices: readonly MspdiNotice[]
+interface WrittenTasks extends WrittenElements {
+  readonly progressByUid: ReadonlyMap<number, MspdiProgress>
 }
 
-const NOTHING_WRITTEN: WrittenChildren = { children: [], notices: [] }
-
+// Spec: EX-2, EX-5, EX-48, EX-50, EX-51
 /** @purity pure */
-export function writtenTasks(scheduleData: ScheduleData, frames: readonly ClaimedFrame[]): WrittenElements {
+export function writtenTasks(
+  scheduleData: ScheduleData,
+  frames: readonly ClaimedFrame[],
+  assignees: MspdiAssignees,
+  within: WorkingCalendar,
+): WrittenTasks {
   const ordered = tasksInTreeOrder(scheduleData.tasks ?? [])
   const base = scheduleData.importedTopTaskOutlineLevel ?? 1
   const outlineLevels = new Map<number, number>()
@@ -416,13 +423,31 @@ export function writtenTasks(scheduleData: ScheduleData, frames: readonly Claime
     outlineLevels,
     numbers,
     wbsRebuilt: wbsRebuiltUids(ordered, { numbers, levels: outlineLevels }, GRS_NOTE_KEYS.importedOutlineNumber),
-    hasChildren: new Set(ordered.flatMap((task) => (task.parentTaskUid === undefined ? [] : [task.parentTaskUid]))),
+    assignees,
+    baselinesByUid: new Map((scheduleData.baselineTasks ?? []).map((baseline) => [baseline.uid, baseline] as const)),
     frames,
-    within: workingCalendarOf(scheduleData),
+    within,
   }
   const rows = ordered.map((task, index) => ({ uid: task.uid, ...writtenTask(task, index, writing) }))
-  const spliced = splicedRows(rows, carriedRowsOf(scheduleData.passthroughTasks, 'precedingTaskUid'), PATHS.task)
-  return { elements: spliced.elements, notices: [...rows.flatMap((row) => row.notices), ...spliced.notices] }
+  const carried = carriedRowsOf(scheduleData.passthroughTasks, 'precedingTaskUid').map(
+    /** @purity pure */
+    (row) => {
+      if (!isSummaryElement(row.mspdiElement)) return row
+      const { summaryContact } = assignees
+      const contact = summaryContact.hasAssignments ? summaryContact.text : row.mspdiElement['Contact']
+      if (contact === undefined || (typeof contact === 'string' && contact.trim().length === 0)) {
+        const { Contact: _contact, ...mspdiElement } = row.mspdiElement
+        return { ...row, mspdiElement }
+      }
+      return { ...row, mspdiElement: { ...row.mspdiElement, Contact: contact } }
+    },
+  )
+  const spliced = splicedRows(rows, carried, PATHS.task)
+  return {
+    elements: spliced.elements,
+    notices: [...rows.flatMap((row) => row.notices), ...spliced.notices],
+    progressByUid: new Map(rows.map((row) => [row.uid, row.progress] as const)),
+  }
 }
 
 /** @purity pure */
@@ -462,36 +487,55 @@ function outlineNumbers(tasks: readonly Task[], base: number): ReadonlyMap<numbe
   return numbers
 }
 
-// Spec: IMPS-1976
-// Why: GRS writes these for a grs document and would write each twice if a merged task carried them too.
-const CONSTRAINT_LEAVES: readonly string[] = ['ConstraintType', 'ConstraintDate']
+const EXCLUDED_TASK_PASSTHROUGH_CHILDREN: ReadonlySet<string> = new Set([
+  'Start', 'Finish', 'ActualStart', 'ActualFinish', 'Stop', 'Resume', 'ResumeValid',
+  'Duration', 'ActualDuration', 'RemainingDuration', 'PercentComplete',
+  'PercentWorkComplete', 'PhysicalPercentComplete', 'CalendarUID', 'IgnoreResourceCalendar', 'Baseline',
+])
 
+const PINNED_TASK_LEAVES: ReadonlySet<string> = new Set([
+  'ConstraintType', 'ConstraintDate', 'FreeSlack', 'TotalSlack', 'StartSlack', 'FinishSlack',
+])
+
+const MUST_START_ON = '2'
+
+// Spec: EX-11
 /** @purity pure */
-function isGrsSourced(scheduleData: ScheduleData): boolean {
-  return (scheduleData.sourceFormat ?? 'grs') === 'grs'
+function shouldPinStart(task: Task, progress: MspdiProgress, writing: TaskWriting): boolean {
+  if ((writing.scheduleData.sourceFormat ?? 'grs') === 'grs') return true
+  // TODO(spec): EX-11 How should an earlier date edit be identified after a calendar change without a stored edit mark?
+  const start = mspdiDateTimeOf(task.start, writing.within, startSideOf(task))
+  const finish = mspdiDateTimeOf(task.finish, writing.within, 'finish')
+  return instantOf(progress.dates.start) !== instantOf(start) || instantOf(progress.dates.finish) !== instantOf(finish)
 }
 
+// Spec: EX-2, EX-11, EX-12, EX-49, EX-50
 /** @purity pure */
 function writtenTask(task: Task, index: number, writing: TaskWriting): WrittenTask {
   const slope = writtenSlopeValues(task, writing.frames)
-  const actual = writtenActualDuration(task, writing.within)
-  const constraint = writtenConstraintOfGrs(task, writing)
+  const progress = mspdiProgressOf(task, writing.within)
+  const isPinned = shouldPinStart(task, progress, writing)
+  const contact = writing.assignees.contactsByTaskUid.get(task.uid)
   const named: PlacedChild[] = [
-    ...writtenTaskColumns(task),
-    // Why: ID, OutlineNumber, OutlineLevel and Summary are values of the order and the tree, not of the task (EX-2).
+    ...writtenTaskColumns(task, progress, writing),
     leaf('ID', String(index + writing.base)),
     ...optionalLeaf('OutlineNumber', writing.numbers.get(task.uid)),
     ...optionalLeaf('OutlineLevel', writing.outlineLevels.get(task.uid)),
-    leaf('Summary', writing.hasChildren.has(task.uid) ? '1' : '0'),
-    ...actual.children,
+    leaf('Summary', writing.assignees.parentUids.has(task.uid) ? '1' : '0'),
+    ...optionalLeaf('Contact', contact),
     ...(task.predecessorLinks ?? []).map(writtenDependency),
     ...slope.appended,
-    ...constraint.children,
+    ...(isPinned ? [leaf('ConstraintType', MUST_START_ON), leaf('ConstraintDate', progress.dates.start)] : []),
   ]
-  const carried = withRebuiltWbs(writtenTaskPassthrough(slope.passthrough, writing), task.uid, writing)
+  const isAssignedParent = writing.assignees.contactsByTaskUid.has(task.uid)
+  const held = writtenTaskPassthrough(slope.passthrough, progress, isPinned, isAssignedParent)
+  const carried = withRebuiltWbs(held, task.uid, writing)
   return {
     element: { name: 'Task', text: '', children: writtenChildren(PATHS.task, named, carried) },
-    notices: [...actual.notices, ...constraint.notices],
+    notices: progress.durations === undefined
+      ? [notice(`/Project/Tasks/Task[uid=${task.uid}]/Duration`, 'the working duration could not be counted')]
+      : [],
+    progress,
   }
 }
 
@@ -504,64 +548,130 @@ function withRebuiltWbs(carried: Passthrough | undefined, uid: number, writing: 
   return { ...carried, WBS: number, ...(level === undefined ? {} : { WBSLevel: String(level) }) }
 }
 
-// Spec: IMPS-410, IMPS-422, IMPS-423
+// Spec: EX-10, EX-51, EX-52
 /** @purity pure */
-function writtenTaskColumns(task: Task): PlacedChild[] {
-  const countedFrom = task.grs.passthrough?.[GRS_NOTE_KEYS.stopCountedFrom]
-  const isStopCounted = countedFrom !== undefined && countedFrom === (task.grs.passthrough?.['ActualDuration'] ?? '')
-  return writtenColumns(task, isStopCounted ? TASK_COLUMNS.filter(([column]) => column !== 'actualStop') : TASK_COLUMNS)
-}
-
-// Spec: IMPS-1976, EX-18
-// Why: a note ('#') is never left out here by name; the writer leaves every note out by its first character.
-/** @purity pure */
-function writtenTaskPassthrough(carried: Passthrough | undefined, writing: TaskWriting): Passthrough | undefined {
-  if (carried === undefined || !isGrsSourced(writing.scheduleData)) return carried
-  return withoutKeys(carried, CONSTRAINT_LEAVES)
-}
-
-const MUST_START_ON = '2'
-
-// Spec: EX-11, EX-12, DV-8
-// Why: a document read from MSPDI gets these when a task is edited, never on write (EX-2).
-/** @purity pure */
-function writtenConstraintOfGrs(task: Task, writing: TaskWriting): WrittenChildren {
-  if (!isGrsSourced(writing.scheduleData) || instantOf(task.start) === null || instantOf(task.finish) === null) return NOTHING_WRITTEN
-  const constraint = [leaf('ConstraintType', MUST_START_ON), leaf('ConstraintDate', task.start)]
-  if (task.grs.passthrough?.['Duration'] !== undefined) return { children: constraint, notices: [] }
-  try {
-    const minutes = plannedDurationMinutesOf(writing.within, task)
-    return { children: minutes === null ? constraint : [...constraint, leaf('Duration', isoDurationTextOfMinutes(minutes))], notices: [] }
-  } catch (why) {
-    const told = notice(
-      `/Project/Tasks/Task[uid=${task.uid}]/Duration`,
-      `could not be counted: ${why instanceof Error ? why.message : String(why)}`,
-    )
-    return { children: constraint, notices: [told] }
+function writtenBaselines(task: Task, baseline: BaselineTask | undefined, within: WorkingCalendar): PlacedChild[] {
+  const original = task.grs.passthrough?.['Baseline']
+  const baselines: PlacedChild[] = []
+  const path = `${PATHS.task}/Baseline`
+  if (baseline !== undefined) {
+    const previousPlan = {
+      Number: String(PREVIOUS_PLAN_NUMBER),
+      Start: mspdiDateTimeOf(baseline.start, within, startSideOf(baseline)),
+      Finish: mspdiDateTimeOf(baseline.finish, within, 'finish'),
+    }
+    baselines.push({ element: { name: 'Baseline', text: '', children: writtenChildren(path, [], previousPlan) } })
   }
+  for (const held of [original ?? []].flat()) {
+    if (!isHeldValues(held)) continue
+    const raw = held['Number']
+    const number = wholeNumberOf(typeof raw === 'string' ? raw : null)
+    if (number !== null && number !== PREVIOUS_PLAN_NUMBER) {
+      baselines.push({ element: writtenMspdiElement('Baseline', held, path) })
+    }
+  }
+  return baselines
 }
 
+// Spec: EX-9, EX-12, EX-26, EX-27, EX-28, EX-31, EX-32, EX-33, EX-48, EX-49
 /** @purity pure */
-function withoutKeys(passthrough: Passthrough, names: readonly string[]): Passthrough | undefined {
-  const kept = Object.fromEntries(Object.entries(passthrough).filter(([name]) => !names.includes(name)))
+function writtenTaskColumns(task: Task, progress: MspdiProgress, writing: TaskWriting): PlacedChild[] {
+  const { dates, durations } = progress
+  const columns = writtenColumns({
+    ...task,
+    start: dates.start,
+    finish: dates.finish,
+    calendarUid: writing.within.calendar.uid,
+    deadline: task.deadline === undefined ? undefined : mspdiDateTimeOf(task.deadline, writing.within, 'finish'),
+  }, TASK_PLAN_COLUMNS)
+  return [
+    ...columns,
+    ...optionalLeaf('ActualStart', dates.actualStart),
+    ...optionalLeaf('ActualFinish', dates.actualFinish),
+    ...optionalLeaf('Stop', dates.actualStop),
+    leaf('IgnoreResourceCalendar', '1'),
+    ...writtenBaselines(task, writing.baselinesByUid.get(task.uid), writing.within),
+    ...(durations === undefined ? [] : [
+      leaf('ActualDuration', isoDurationTextOfMinutes(durations.mspdiActualDurationMinutes)),
+      leaf('RemainingDuration', isoDurationTextOfMinutes(durations.remainingDurationMinutes)),
+      leaf('Duration', isoDurationTextOfMinutes(durations.durationMinutes)),
+      leaf('PercentComplete', String(durations.mspdiCompletionPercent)),
+    ]),
+  ]
+}
+
+const MINUTES_PER_HOUR = 60
+const SECONDS_PER_MINUTE = 60
+
+// Spec: EX-4, EX-12
+/** @purity pure */
+function manualDurationOf(original: string, durationMinutes: number): string {
+  const originalMinutes = minutesOfDuration(original)
+  if (originalMinutes === durationMinutes) return original
+  const text = original.trim()
+  if (originalMinutes !== null) {
+    let remainingMinutes = durationMinutes
+    let dayPart = ''
+    let timePart = ''
+    if (text.includes('D')) {
+      dayPart = `${Math.floor(remainingMinutes / MINUTES_PER_CALENDAR_DAY)}D`
+      remainingMinutes %= MINUTES_PER_CALENDAR_DAY
+    }
+    if (text.includes('H')) {
+      timePart += `${Math.floor(remainingMinutes / MINUTES_PER_HOUR)}H`
+      remainingMinutes %= MINUTES_PER_HOUR
+    }
+    if (text.includes('M')) {
+      timePart += `${remainingMinutes}M`
+      remainingMinutes = 0
+    }
+    if (text.includes('S')) {
+      timePart += `${remainingMinutes * SECONDS_PER_MINUTE}S`
+      remainingMinutes = 0
+    }
+    if (remainingMinutes === 0 && (dayPart !== '' || timePart !== '')) {
+      return `P${dayPart}${timePart === '' ? '' : `T${timePart}`}`
+    }
+  }
+  // TODO(spec): EX-12 Which lexical form should replace a manual duration whose original units cannot express the new value?
+  if (/^PT\d+H$/.test(text)) {
+    return `PT${Math.floor(durationMinutes / MINUTES_PER_HOUR)}H${durationMinutes % MINUTES_PER_HOUR}M`
+  }
+  return isoDurationTextOfMinutes(durationMinutes)
+}
+
+// Spec: EX-4, EX-12
+/** @purity pure */
+function manualDateOf(original: string, written: string): string {
+  if (instantOf(original) === instantOf(written) && instantOf(written) !== null) return original
+  const minutePrecision = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/
+  if (minutePrecision.test(original) && written.endsWith(':00')) return written.slice(0, original.length)
+  return written
+}
+
+// Spec: EX-3, EX-11, EX-12, EX-29, EX-30, EX-34, EX-51, GK-2
+/** @purity pure */
+function writtenTaskPassthrough(
+  carried: Passthrough | undefined,
+  progress: MspdiProgress,
+  isPinned: boolean,
+  isAssignedParent: boolean,
+): Passthrough | undefined {
+  if (carried === undefined) return undefined
+  const kept = Object.fromEntries(Object.entries(carried).filter(([name]) =>
+    !EXCLUDED_TASK_PASSTHROUGH_CHILDREN.has(name) && !(isPinned && PINNED_TASK_LEAVES.has(name))
+    && !(isAssignedParent && name === 'Contact')))
+  if (isPinned) {
+    const start = kept['ManualStart']
+    const finish = kept['ManualFinish']
+    const duration = kept['ManualDuration']
+    if (typeof start === 'string') kept['ManualStart'] = manualDateOf(start, progress.dates.start)
+    if (typeof finish === 'string') kept['ManualFinish'] = manualDateOf(finish, progress.dates.finish)
+    if (typeof duration === 'string' && progress.durations !== undefined) {
+      kept['ManualDuration'] = manualDurationOf(duration, progress.durations.durationMinutes)
+    }
+  }
   return Object.keys(kept).length === 0 ? undefined : kept
-}
-
-// Spec: IMPS-416, IMPS-393, IMPS-394
-/** @purity pure */
-function writtenActualDuration(task: Task, within: WorkingCalendar): WrittenChildren {
-  if (task.grs.passthrough?.['ActualDuration'] !== undefined) return NOTHING_WRITTEN
-  const actual = actualInstantsOf(within, task)
-  if (actual === null) return NOTHING_WRITTEN
-  try {
-    return { children: [leaf('ActualDuration', isoDurationTextOfMinutes(actualMinutesOf(within, actual[0], actual[1])))], notices: [] }
-  } catch (why) {
-    const told = notice(
-      `/Project/Tasks/Task[uid=${task.uid}]/ActualDuration`,
-      `could not be counted: ${why instanceof Error ? why.message : String(why)}`,
-    )
-    return { children: [], notices: [told] }
-  }
 }
 
 // Spec: IMPS-362
