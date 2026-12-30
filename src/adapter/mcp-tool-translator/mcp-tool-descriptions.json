@@ -237,10 +237,11 @@
         "milestone",
         "taskGroupPath",
         "taskGroupId",
-        "notes"
+        "notes",
+        "aiUsageNote"
        ]
       },
-      "description": "The columns to return; an empty list returns every column except notes"
+      "description": "The columns to return; an empty list returns every column except notes and aiUsageNote"
      },
      "offset": {
       "type": "number",

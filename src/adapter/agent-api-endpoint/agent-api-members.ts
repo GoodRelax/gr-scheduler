@@ -479,6 +479,7 @@ export interface ReadTask {
   readonly taskGroupPath?: readonly string[]
   readonly taskGroupId?: string | null
   readonly notes?: string | null
+  readonly aiUsageNote?: string | null
 }
 
 // Spec: AV-46
@@ -507,6 +508,7 @@ export type ReadTaskColumnKey =
   | 'taskGroupPath'
   | 'taskGroupId'
   | 'notes'
+  | 'aiUsageNote'
 
 // Spec: AV-48
 export type CheckKind =

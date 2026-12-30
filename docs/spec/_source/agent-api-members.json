@@ -614,8 +614,8 @@
       "name": "columnKeys",
       "type": "readonly ReadTaskColumnKey[]",
       "meaning": {
-       "ja": "返す列 —— 空なら `notes` を除く全部",
-       "en": "The columns to return; an empty list returns every column except notes"
+       "ja": "返す列 —— 空なら `notes` と `aiUsageNote` を除く全部",
+       "en": "The columns to return; an empty list returns every column except notes and aiUsageNote"
       }
      },
      {
@@ -4505,6 +4505,14 @@
        "ja": "備考 —— 選ばなかった列は持たない"
       },
       "optional": true
+     },
+     {
+      "name": "aiUsageNote",
+      "type": "string | null",
+      "meaning": {
+       "ja": "AI Usage Note（`Task.grs` の `aiUsageNote`） —— 選ばなかった列は持たない"
+      },
+      "optional": true
      }
     ],
     "source": {
@@ -4669,6 +4677,12 @@
       "type": "'notes'",
       "meaning": {
        "ja": "`AV-45` の `notes`"
+      }
+     },
+     {
+      "type": "'aiUsageNote'",
+      "meaning": {
+       "ja": "`AV-45` の `aiUsageNote`"
       }
      }
     ],

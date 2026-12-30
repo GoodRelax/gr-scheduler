@@ -36434,6 +36434,43 @@
    ]
   },
   {
+   "key": "grsCliFileChanged",
+   "label": {
+    "en": "fileChanged",
+    "ja": "fileChanged"
+   },
+   "definition": {
+    "en": "The reason of a GRS CLI refusal: another program changed the file after GRS CLI opened the file. GRS CLI keeps the content that the other program wrote.",
+    "ja": "GRS CLI の断りの理由。GRS CLI がファイルを開いた後に、ほかのプログラムがファイルを変えた。GRS CLI は、ほかのプログラムが書いた中身を残す。"
+   },
+   "xGroup": "members",
+   "xOwner": "GrsCli",
+   "xSince": "2026-12-30T00:00:00Z",
+   "xUses": [
+    "spec"
+   ]
+  },
+  {
+   "key": "grsCliWriterName",
+   "label": {
+    "en": "writerName",
+    "ja": "writerName"
+   },
+   "definition": {
+    "en": "The GRS CLI option that sets the name of the agent in the lastEditedBy stamp of the saved file.",
+    "ja": "保存するファイルの刻印 lastEditedBy に書くエージェントの名を決める GRS CLI のオプション。"
+   },
+   "xGroup": "members",
+   "xOwner": "GrsCli",
+   "checkedBasis": [
+    "JDG-4945"
+   ],
+   "xSince": "2026-12-30T00:00:00Z",
+   "xUses": [
+    "spec"
+   ]
+  },
+  {
    "key": "readTasks",
    "label": {
     "en": "readTasks",
@@ -36533,8 +36570,8 @@
     "ja": "columnKeys"
    },
    "definition": {
-    "en": "The columns that readTasks returns. An empty list returns every column except notes.",
-    "ja": "readTasks が返す列。空の並びは、notes を除く全部の列を返す。"
+    "en": "The columns that readTasks returns. An empty list returns every column except notes and aiUsageNote.",
+    "ja": "readTasks が返す列。空の並びは、notes と aiUsageNote を除く全部の列を返す。"
    },
    "xGroup": "members",
    "xParent": "readTasks",
@@ -41312,6 +41349,25 @@
    "xParent": "grsRelay",
    "xUses": [
     "spec"
+   ]
+  },
+  {
+   "key": "grsCli",
+   "label": {
+    "en": "GRS CLI",
+    "ja": "GRS CLI"
+   },
+   "definition": {
+    "en": "GRS CLI: the command-line program (grs-cli.mjs) that reads, checks, edits and exports a GRS JSON file on Node.js without a browser, a GRS page or GRS Relay.",
+    "ja": "GRS CLI: ブラウザーも GRS のページも GRS Relay も使わずに、Node.js の上で GRS JSON のファイルを読み、点検し、直し、エクスポートするコマンドラインのプログラム（grs-cli.mjs）。"
+   },
+   "xGroup": "deliverables",
+   "xSince": "2026-12-30T00:00:00Z",
+   "xUses": [
+    "spec"
+   ],
+   "xTags": [
+    "agentApi"
    ]
   },
   {
