@@ -886,7 +886,6 @@ def schedule_block(erd):
     if defaults:
         out.append(defaults)
     out.append(default_calendar_block())
-    out.append(task_notes_length_block(by_name['Task']))
     return '\n\n'.join(out)
 
 
@@ -894,29 +893,75 @@ def stamp_block(erd):
     """The stamp, its editor and the change log entry (DR-4)."""
     by_name = entities_of(erd)
     body = '\n\n'.join(entity_block(by_name[name]) for name in STAMP_ENTITIES)
-    return (local_scalar_aliases(erd, body, STAMP_ENTITIES, ())
-            + '\n\n' + change_log_text_lengths_block(by_name['ChangeLogEntry']))
+    return local_scalar_aliases(erd, body, STAMP_ENTITIES, ())
 
 
-# The texts createChangeLogEntry carries (table T-754, IMPS-2125). The command
-# shapes hold no text length, so EditDocument reads the bounds of the columns.
-CHANGE_LOG_TEXT_COLUMNS = ('changeDescription', 'affectedArea', 'reason', 'remarks')
+# Spec: IMPS-2220
+# Why: an identifier cut short names another thing, so the two identifier
+# columns stay out of the text columns and a document over their limit is
+# refused whole (IMPS-2012).
+IDENTIFIER_TEXT_COLUMNS = ('Project.uid', 'ImportOrigin.sourceProjectUid')
+
+# The root properties the schema writes inline rather than as a $defs row,
+# named by the entity erd.json gives them.
+INLINE_ROOT_OWNERS = {'scheduleData': 'ScheduleData'}
 
 
-def task_notes_length_block(entity):
-    """The most characters of a task's notes, which editTaskNotes judges (IMPS-2153)."""
-    node = resolved_value_node(dict(flat_columns(entity['columns']))['notes']['schema'])
-    return '\n'.join(['// Spec: IMPS-2153, P-2', 'export const TASK_NOTES_MAX_LENGTH = %d' % node['maxLength']])
+def text_column_places(node, at, owner, column, seen, found):
+    """(column key, place, minLength, maxLength) of every text column the
+    schema bounds, walked from `node`; a place spells each array element `*`.
+
+    @purity semi-pure-mutable
+    """
+    if not isinstance(node, dict):
+        return
+    ref = node.get('$ref', '')
+    if ref.startswith(DEFS_PREFIX) and '/' not in ref[len(DEFS_PREFIX):]:
+        name = ref[len(DEFS_PREFIX):]
+        if name not in seen:
+            text_column_places(shape_definitions()[name], at, name, '', seen | {name}, found)
+    for key in ('allOf', 'anyOf', 'oneOf'):
+        for one in node.get(key, []):
+            text_column_places(one, at, owner, column, seen, found)
+    if 'maxLength' in node:
+        found.append(('%s.%s' % (owner, column), at, node.get('minLength', 0), node['maxLength']))
+    for key, inner in node.get('properties', {}).items():
+        inner_owner, inner_column = owner, (column + '.' + key if column else key)
+        if owner is None:
+            inner_owner, inner_column = INLINE_ROOT_OWNERS.get(key), ''
+        if inner_owner is None:
+            text_column_places(inner, at + '/' + key, None, '', seen, found)
+        else:
+            text_column_places(inner, at + '/' + key, inner_owner, inner_column, seen, found)
+    if 'items' in node:
+        text_column_places(node['items'], at + '/*', owner, column, seen, found)
 
 
-def change_log_text_lengths_block(entity):
-    """The least and the most characters of each text of a change log entry."""
-    columns = dict(flat_columns(entity['columns']))
-    out = ['// Spec: IMPS-2125, AT-132, AT-228, AT-229, AT-230',
-           'export const CHANGE_LOG_TEXT_LENGTHS = {']
-    for name in CHANGE_LOG_TEXT_COLUMNS:
-        node = resolved_value_node(columns[name]['schema'])
-        out.append('  %s: { min: %d, max: %d },' % (name, node['minLength'], node['maxLength']))
+def text_column_lengths_block():
+    """Each text column's least and most characters, with the places the
+    document holds the column (IMPS-2220). An array of texts bounds each
+    element (ColumnFilter.hiddenValues).
+
+    @purity semi-pure-mutable
+    """
+    schema = json.load(io.open(SCHEMA, encoding='utf-8'),
+                       object_pairs_hook=collections.OrderedDict)
+    found = []
+    text_column_places(schema, '', None, '', frozenset(), found)
+    columns = collections.OrderedDict()
+    for key, at, least, most in found:
+        if key in IDENTIFIER_TEXT_COLUMNS:
+            continue
+        held = columns.setdefault(key, (least, most, []))
+        if (held[0], held[1]) != (least, most):
+            raise SystemExit('generate_entity_types: %s holds two lengths' % key)
+        held[2].append(at)
+    out = ['// Spec: IMPS-2220',
+           '// Why: the one place the screen, the commands and the reading road take a text column\'s limit from.',
+           'export const TEXT_COLUMN_LENGTHS = {']
+    for key, (least, most, places) in columns.items():
+        out.append("  '%s': { min: %d, max: %d, places: [%s] }," % (
+            key, least, most, ', '.join("'%s'" % at for at in places)))
     out.append('} as const')
     return '\n'.join(out)
 
@@ -929,7 +974,7 @@ def root_block(erd):
     """The root interface (DR-1), then the root keys in the schema's order."""
     body = entity_block(entities_of(erd)[ROOT_ENTITY])
     body = local_scalar_aliases(erd, body, (ROOT_ENTITY,), ROOT_IMPORTS)
-    return body + NEWLINE * 2 + root_keys_block()
+    return body + NEWLINE * 2 + root_keys_block() + NEWLINE * 2 + text_column_lengths_block()
 
 
 def shape_definitions():
@@ -4399,8 +4444,8 @@ PUBLISHED_READ_BY_SRC = {
         'SETTINGS_DEFAULTS',
         'SETTINGS_DERIVED',
     ),
-    'src/entity/document-model/document-stamp/document-stamp.ts': (
-        'CHANGE_LOG_TEXT_LENGTHS',
+    'src/entity/document-model/document/document.ts': (
+        'TEXT_COLUMN_LENGTHS',
     ),
     'src/entity/document-model/edit-history/edit-history.ts': (
         'NOT_STORED_LIMITS',
@@ -4414,7 +4459,6 @@ PUBLISHED_READ_BY_SRC = {
         'DATE_COLUMNS',
         'DEFAULT_CALENDAR_VALUES',
         'ENTITY_ROWS',
-        'TASK_NOTES_MAX_LENGTH',
     ),
     'src/entity/layout-engine/schedule-layout/label-placement.ts': (
         'NOT_STORED_SIZES',

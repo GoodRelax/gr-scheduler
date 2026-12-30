@@ -167,7 +167,7 @@ describe('DocumentStamp (PI-3)', () => {
 
   it('PI-3 publishes no member that answers which of two stamps is newer', () => {
     // Why: FR-063 forbids reading stamps as an order, and a caller cannot reach for a member that is not published.
-    expect(Object.keys(documentStampModule).sort()).toEqual(['CHANGE_LOG_TEXT_LENGTHS', 'advancedStamp', 'isStampMatched'])
+    expect(Object.keys(documentStampModule).sort()).toEqual(['advancedStamp', 'isStampMatched'])
   })
 })
 

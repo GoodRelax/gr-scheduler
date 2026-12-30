@@ -3,8 +3,8 @@
 // @component EditDocument, layer UseCase (table T-062)
 // @purity    pure
 
-import type { Document } from '../../entity/document-model/document/document'
-import { CHANGE_LOG_TEXT_LENGTHS, type ChangeLogEntry } from '../../entity/document-model/document-stamp/document-stamp'
+import { TEXT_COLUMN_LENGTHS, codePointCountOf, type Document } from '../../entity/document-model/document/document'
+import type { ChangeLogEntry } from '../../entity/document-model/document-stamp/document-stamp'
 import type { EditResult } from './edit-document'
 import { acceptedEdit, refusedEdit, reject } from './edit-document'
 
@@ -25,16 +25,24 @@ export type ChangeLogCommand =
 // Why: the write hands over the time and the editor it writes into the stamp, so the entry and the stamp agree.
 export type ChangeLogAuthorship = Required<Pick<ChangeLogEntry, 'changedAt' | 'changedBy'>>
 
-type TextColumn = keyof typeof CHANGE_LOG_TEXT_LENGTHS
+// Spec: IMPS-2125, IMPS-2220
+// Why: the texts the command carries, each with the ChangeLogEntry column it writes.
+const CHANGE_LOG_TEXT_COLUMNS = {
+  changeDescription: 'ChangeLogEntry.changeDescription',
+  affectedArea: 'ChangeLogEntry.affectedArea',
+  reason: 'ChangeLogEntry.reason',
+  remarks: 'ChangeLogEntry.remarks',
+} as const satisfies Record<Exclude<keyof ChangeLogCommand, 'type'>, keyof typeof TEXT_COLUMN_LENGTHS>
 
-const TEXT_COLUMNS = Object.keys(CHANGE_LOG_TEXT_LENGTHS) as readonly TextColumn[]
+type ChangeLogText = keyof typeof CHANGE_LOG_TEXT_COLUMNS
 
-// Trap: count code points, as JSON Schema maxLength does; text.length counts UTF-16 units.
+const CHANGE_LOG_TEXTS = Object.keys(CHANGE_LOG_TEXT_COLUMNS) as readonly ChangeLogText[]
+
 /** @purity pure */
-function isWithinLength(column: TextColumn, text: string | undefined): boolean {
-  if (text === undefined) return true
-  const { min, max } = CHANGE_LOG_TEXT_LENGTHS[column]
-  const length = [...text].length
+function isWithinLength(text: ChangeLogText, value: string | undefined): boolean {
+  if (value === undefined) return true
+  const { min, max } = TEXT_COLUMN_LENGTHS[CHANGE_LOG_TEXT_COLUMNS[text]]
+  const length = codePointCountOf(value)
   return length >= min && length <= max
 }
 
@@ -49,9 +57,9 @@ export function editChangeLog(
     return refusedEdit([reject(command.type, 'IMPS-2126', 'the write hands over no time and no editor for the entry')])
   }
   const { type, ...texts } = command
-  const misfit = TEXT_COLUMNS.find((column) => !isWithinLength(column, texts[column]))
+  const misfit = CHANGE_LOG_TEXTS.find((text) => !isWithinLength(text, texts[text]))
   if (misfit !== undefined) {
-    const { min, max } = CHANGE_LOG_TEXT_LENGTHS[misfit]
+    const { min, max } = TEXT_COLUMN_LENGTHS[CHANGE_LOG_TEXT_COLUMNS[misfit]]
     return refusedEdit([reject(type, 'IMPS-2125', `${misfit} must hold ${min} to ${max} characters`, 'malformedRequest')])
   }
   const entry: ChangeLogEntry = { ...authorship, ...texts }

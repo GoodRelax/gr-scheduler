@@ -6,7 +6,7 @@
 // The region at the foot is generated from docs/spec/_source/settings.json (table T-206);
 // do not edit by hand inside it: rebuild with npm run gen.
 
-import type { Document } from '../../entity/document-model/document/document'
+import { TEXT_COLUMN_LENGTHS, codePointCountOf, type Document, type TextColumn } from '../../entity/document-model/document/document'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import {
   COLUMN_SHAPES,
@@ -716,6 +716,93 @@ const COMMAND_CALENDAR_DAYS: Readonly<Record<string, readonly (readonly string[]
   shiftScheduleToStartDay: [['newStartDay']],
 }
 
+interface CommandText {
+  readonly path: readonly string[]
+  readonly column: TextColumn
+}
+
+// Spec: IMPS-2225, T-108
+// Why: the texts a command carries into a text column of the document, each with the column whose limit it meets; '*' is each item of a list.
+const COMMAND_TEXTS: Readonly<Record<string, readonly CommandText[]>> = {
+  editTask: [
+    { path: ['set', 'name'], column: 'Task.name' },
+    { path: ['set', 'notes'], column: 'Task.notes' },
+    { path: ['set', 'grs', 'aiUsageNote'], column: 'Task.grs.aiUsageNote' },
+    { path: ['set', 'hyperlinkAddress'], column: 'Task.hyperlinkAddress' },
+    { path: ['set', 'hyperlink'], column: 'Task.hyperlink' },
+  ],
+  createTaskGroup: [{ path: ['name'], column: 'TaskGroup.name' }],
+  editTaskGroup: [
+    { path: ['set', 'name'], column: 'TaskGroup.name' },
+    { path: ['set', 'allowedEditorGroupName'], column: 'TaskGroup.allowedEditorGroupName' },
+    { path: ['set', 'hyperlinkAddress'], column: 'TaskGroup.hyperlinkAddress' },
+    { path: ['set', 'hyperlink'], column: 'TaskGroup.hyperlink' },
+  ],
+  editCommentBox: [
+    { path: ['set', 'text'], column: 'CommentBox.text' },
+    { path: ['set', 'hyperlinkAddress'], column: 'CommentBox.hyperlinkAddress' },
+    { path: ['set', 'hyperlink'], column: 'CommentBox.hyperlink' },
+  ],
+  createResource: [{ path: ['name'], column: 'Resource.name' }],
+  editResource: [{ path: ['set', 'name'], column: 'Resource.name' }],
+  editProject: [
+    { path: ['set', 'title'], column: 'Project.title' },
+    { path: ['set', 'name'], column: 'Project.name' },
+    { path: ['set', 'subject'], column: 'Project.subject' },
+    { path: ['set', 'category'], column: 'Project.category' },
+    { path: ['set', 'company'], column: 'Project.company' },
+    { path: ['set', 'manager'], column: 'Project.manager' },
+    { path: ['set', 'author'], column: 'Project.author' },
+  ],
+  replaceCalendarRules: [{ path: ['exceptions', '*', 'name'], column: 'Exception.name' }],
+  createChangeLogEntry: [
+    { path: ['changeDescription'], column: 'ChangeLogEntry.changeDescription' },
+    { path: ['affectedArea'], column: 'ChangeLogEntry.affectedArea' },
+    { path: ['reason'], column: 'ChangeLogEntry.reason' },
+    { path: ['remarks'], column: 'ChangeLogEntry.remarks' },
+  ],
+  editTableWindow: [{ path: ['set', 'columnFilters', '*', 'hiddenValues', '*'], column: 'ColumnFilter.hiddenValues' }],
+}
+
+// Why: the key the refusal names starts inside 'set', as the caller wrote the column (grs.aiUsageNote).
+const COMMAND_SET_KEY = 'set'
+
+/** @purity pure */
+function keyPathJoined(keyPath: string, step: string): string {
+  if (keyPath === '' && step === COMMAND_SET_KEY) return ''
+  return keyPath === '' ? step : `${keyPath}.${step}`
+}
+
+// Spec: IMPS-2225
+// Why: the key path of the first text over the limit, with nesting joined by '.' and an item of a list named '[n]'.
+/** @purity pure */
+function overLongTextKeyOf(value: unknown, path: readonly string[], max: number, keyPath: string): string | null {
+  const [step, ...rest] = path
+  if (step === undefined) return typeof value === 'string' && codePointCountOf(value) > max ? keyPath : null
+  if (step === '*') {
+    if (!Array.isArray(value)) return null
+    for (let index = 0; index < value.length; index += 1) {
+      const found = overLongTextKeyOf(value[index], rest, max, `${keyPath}[${index}]`)
+      if (found !== null) return found
+    }
+    return null
+  }
+  if (value === null || typeof value !== 'object' || !Object.hasOwn(value, step)) return null
+  return overLongTextKeyOf((value as Readonly<Record<string, unknown>>)[step], rest, max, keyPathJoined(keyPath, step))
+}
+
+// Spec: IMPS-2225, AG-3, AG-9a
+// Why: the command is refused, never cut: a caller told nothing would not know the text was shortened.
+/** @purity pure */
+function overLongTextRefusals(command: DocumentCommand): readonly Refusal[] {
+  for (const { path, column } of COMMAND_TEXTS[command.type] ?? []) {
+    const { min, max } = TEXT_COLUMN_LENGTHS[column]
+    const keyPath = overLongTextKeyOf(command, path, max, '')
+    if (keyPath !== null) return [reject(command.type, 'IMPS-2225', `${keyPath} must hold ${min} to ${max} characters`, 'malformedRequest')]
+  }
+  return []
+}
+
 /** @purity pure */
 function withCellConverted(value: unknown, path: readonly string[], convert: (text: string) => string | null): unknown {
   const [key, ...rest] = path
@@ -745,7 +832,7 @@ function commandInDocumentTimeZone(document: Document, command: DocumentCommand)
   return days.reduce<unknown>((one, path) => withCellConverted(one, path, toDay), converted) as DocumentCommand
 }
 
-// Spec: CP-9, T-108
+// Spec: CP-9, T-108, IMPS-2225
 /** @purity pure */
 export function editDocument(
   document: Document,
@@ -767,6 +854,8 @@ export function editDocument(
       },
     ])
   }
+  const overLong = overLongTextRefusals(command)
+  if (overLong.length > 0) return refusedEdit(overLong)
   const inDocumentZone = commandInDocumentTimeZone(document, command)
   const result = run(document, inDocumentZone, limits, defaultTaskGroupName, drawnTips, authorship)
   return withCarriedPositionsKept(document, withinUidCeiling(inDocumentZone, withinActualOrder(document, inDocumentZone, result)))

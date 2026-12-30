@@ -1,0 +1,268 @@
+// File: cr-951-text-length-limit.contract.test: text longer than its column allows never enters the document (CR-951).
+
+import { describe, expect, it } from 'vitest'
+
+import { documentFromJson, jsonFromDocument } from '../../src/adapter/document-codec/document-codec'
+import {
+  TEXT_COLUMN_LENGTHS,
+  codePointCountOf,
+  firstCharactersWithin,
+  type Document,
+  type TextColumn,
+} from '../../src/entity/document-model/document/document'
+import { editDocument } from '../../src/use-case/edit-document/edit-document'
+import { readRepoFile } from '../spec-files'
+import { asDocument, taskOf, taskRow } from '../unit/cr-646-stage'
+import { agentApiOf, windowStage } from './cr-760-stage'
+
+const UID = 12
+const BUILT = '2.1.0'
+const LIMITS = { taskGroupDepth: 8 } as never
+
+const text = (count: number, unit = 'x') => unit.repeat(count)
+
+const plan = () => asDocument({ tasks: [taskRow(UID, { name: 'Design' })] })
+
+function reopened(document: Document): Document {
+  const read = documentFromJson(jsonFromDocument(document), BUILT)
+  if (!read.ok) throw new Error(JSON.stringify(read.faults))
+  return read.document
+}
+
+function applied(api: ReturnType<typeof agentApiOf>, commands: readonly unknown[]) {
+  return api.applyCommands({ expectedStamp: api.readStamp(), commands: commands as never }) as {
+    readonly isAccepted: boolean
+    readonly refusal?: { readonly commandRefusals?: readonly { readonly reason: string; readonly message: string }[] }
+  }
+}
+
+// Spec: IMPS-2220
+describe('IMPS-2220 the text columns and their limits come from the published schema alone', () => {
+  const schema = JSON.parse(readRepoFile('docs/spec/_source/grs-document.schema.json')) as Record<string, unknown>
+
+  function boundedTexts(node: unknown, found: number[]): number[] {
+    if (Array.isArray(node)) node.forEach((one) => boundedTexts(one, found))
+    else if (node !== null && typeof node === 'object') {
+      const record = node as Record<string, unknown>
+      if (typeof record['maxLength'] === 'number') found.push(record['maxLength'])
+      Object.values(record).forEach((one) => boundedTexts(one, found))
+    }
+    return found
+  }
+
+  it('holds every column the schema bounds but the two identifier columns', () => {
+    const bounded = boundedTexts(schema, [])
+    const identifiers = 2
+    expect(Object.keys(TEXT_COLUMN_LENGTHS)).toHaveLength(bounded.length - identifiers)
+    expect(Object.keys(TEXT_COLUMN_LENGTHS)).not.toContain('Project.uid')
+    expect(Object.keys(TEXT_COLUMN_LENGTHS)).not.toContain('ImportOrigin.sourceProjectUid')
+  })
+
+  it('reads the limits the schema gives', () => {
+    expect(TEXT_COLUMN_LENGTHS['Task.name']).toMatchObject({ min: 1, max: 512 })
+    expect(TEXT_COLUMN_LENGTHS['Task.notes']).toMatchObject({ min: 1, max: 65535 })
+    expect(TEXT_COLUMN_LENGTHS['Project.name']).toMatchObject({ min: 0, max: 255 })
+    expect(TEXT_COLUMN_LENGTHS['Task.grs.aiUsageNote']).toMatchObject({ min: 1, max: 1024 })
+  })
+})
+
+// Spec: IMPS-2221
+describe('IMPS-2221 a character is a code point, and a cut falls on a grapheme boundary', () => {
+  it('SCN-382 counts a supplementary character and a line feed as one character each', () => {
+    expect(codePointCountOf('\u{1F600}' + text(511))).toBe(512)
+    expect(('\u{1F600}' + text(511)).length).toBe(513)
+    expect(codePointCountOf('a\n'.repeat(3))).toBe(6)
+    expect(codePointCountOf('e\u0301')).toBe(2)
+  })
+
+  it('keeps a text within the limit as it is', () => {
+    expect(firstCharactersWithin(text(512), 512)).toBe(text(512))
+  })
+
+  it('cuts the end of a longer text to the limit', () => {
+    expect(firstCharactersWithin(text(600), 512)).toBe(text(512))
+  })
+
+  it('never splits a surrogate pair, an emoji sequence or a combined letter', () => {
+    const family = '\u{1F468}\u200D\u{1F469}\u200D\u{1F467}'
+    expect(firstCharactersWithin(text(510) + '\u{1F600}\u{1F600}', 512)).toBe(text(510) + '\u{1F600}\u{1F600}')
+    expect(firstCharactersWithin(text(511) + '\u{1F600}\u{1F600}', 512)).toBe(text(511) + '\u{1F600}')
+    expect(firstCharactersWithin(text(510) + family, 512)).toBe(text(510))
+    expect(firstCharactersWithin(text(511) + 'e\u0301', 512)).toBe(text(511))
+    expect(codePointCountOf(firstCharactersWithin(text(510) + family, 512))).toBeLessThanOrEqual(512)
+  })
+})
+
+interface CommandText {
+  readonly command: string
+  readonly path: readonly string[]
+  readonly keyPath: string
+  readonly column: TextColumn
+}
+
+// Why: the commands of table T-108 that carry a text into a text column (CR-951 section 5, item 3).
+const COMMAND_TEXTS: readonly CommandText[] = [
+  { command: 'editTask', path: ['set', 'name'], keyPath: 'name', column: 'Task.name' },
+  { command: 'editTask', path: ['set', 'notes'], keyPath: 'notes', column: 'Task.notes' },
+  { command: 'editTask', path: ['set', 'grs', 'aiUsageNote'], keyPath: 'grs.aiUsageNote', column: 'Task.grs.aiUsageNote' },
+  { command: 'editTask', path: ['set', 'hyperlinkAddress'], keyPath: 'hyperlinkAddress', column: 'Task.hyperlinkAddress' },
+  { command: 'editTask', path: ['set', 'hyperlink'], keyPath: 'hyperlink', column: 'Task.hyperlink' },
+  { command: 'createTaskGroup', path: ['name'], keyPath: 'name', column: 'TaskGroup.name' },
+  { command: 'editTaskGroup', path: ['set', 'name'], keyPath: 'name', column: 'TaskGroup.name' },
+  { command: 'editTaskGroup', path: ['set', 'allowedEditorGroupName'], keyPath: 'allowedEditorGroupName', column: 'TaskGroup.allowedEditorGroupName' },
+  { command: 'editTaskGroup', path: ['set', 'hyperlinkAddress'], keyPath: 'hyperlinkAddress', column: 'TaskGroup.hyperlinkAddress' },
+  { command: 'editTaskGroup', path: ['set', 'hyperlink'], keyPath: 'hyperlink', column: 'TaskGroup.hyperlink' },
+  { command: 'editCommentBox', path: ['set', 'text'], keyPath: 'text', column: 'CommentBox.text' },
+  { command: 'editCommentBox', path: ['set', 'hyperlinkAddress'], keyPath: 'hyperlinkAddress', column: 'CommentBox.hyperlinkAddress' },
+  { command: 'editCommentBox', path: ['set', 'hyperlink'], keyPath: 'hyperlink', column: 'CommentBox.hyperlink' },
+  { command: 'createResource', path: ['name'], keyPath: 'name', column: 'Resource.name' },
+  { command: 'editResource', path: ['set', 'name'], keyPath: 'name', column: 'Resource.name' },
+  { command: 'editProject', path: ['set', 'title'], keyPath: 'title', column: 'Project.title' },
+  { command: 'editProject', path: ['set', 'name'], keyPath: 'name', column: 'Project.name' },
+  { command: 'editProject', path: ['set', 'subject'], keyPath: 'subject', column: 'Project.subject' },
+  { command: 'editProject', path: ['set', 'category'], keyPath: 'category', column: 'Project.category' },
+  { command: 'editProject', path: ['set', 'company'], keyPath: 'company', column: 'Project.company' },
+  { command: 'editProject', path: ['set', 'manager'], keyPath: 'manager', column: 'Project.manager' },
+  { command: 'editProject', path: ['set', 'author'], keyPath: 'author', column: 'Project.author' },
+  { command: 'replaceCalendarRules', path: ['exceptions', '1', 'name'], keyPath: 'exceptions[1].name', column: 'Exception.name' },
+  { command: 'createChangeLogEntry', path: ['changeDescription'], keyPath: 'changeDescription', column: 'ChangeLogEntry.changeDescription' },
+  { command: 'createChangeLogEntry', path: ['affectedArea'], keyPath: 'affectedArea', column: 'ChangeLogEntry.affectedArea' },
+  { command: 'createChangeLogEntry', path: ['reason'], keyPath: 'reason', column: 'ChangeLogEntry.reason' },
+  { command: 'createChangeLogEntry', path: ['remarks'], keyPath: 'remarks', column: 'ChangeLogEntry.remarks' },
+  {
+    command: 'editTableWindow',
+    path: ['set', 'columnFilters', '0', 'hiddenValues', '2'],
+    keyPath: 'columnFilters[0].hiddenValues[2]',
+    column: 'ColumnFilter.hiddenValues',
+  },
+]
+
+// Why: the text columns no command writes; a column the schema adds must land in one of the two lists.
+const COLUMNS_NO_COMMAND_WRITES: readonly TextColumn[] = [
+  'Editor.name',
+  'ScheduleData.lastMspdiImport.fileName',
+  'Calendar.name',
+  'BaselineTask.name',
+  'ChangeLogEntry.changedBy.name',
+]
+
+/** @purity pure */
+function commandCarrying(entry: CommandText, value: string): Record<string, unknown> {
+  const command: Record<string, unknown> = { type: entry.command }
+  let at: Record<string, unknown> | unknown[] = command
+  entry.path.forEach((step, index) => {
+    const isLast = index === entry.path.length - 1
+    const next = entry.path[index + 1]
+    const holder = at as Record<string, unknown>
+    if (isLast) holder[step] = value
+    else {
+      const made: Record<string, unknown> | unknown[] = next !== undefined && /^\d+$/.test(next) ? Array.from({ length: Number(next) + 1 }, () => 'held') : {}
+      if (Array.isArray(made) && entry.path[index + 2] !== undefined) made.forEach((_one, slot) => (made[slot] = {}))
+      holder[step] = made
+      at = made
+    }
+  })
+  return command
+}
+
+/** @purity pure */
+function lengthRefusalsOf(command: Record<string, unknown>) {
+  const result = editDocument(plan(), command as never, LIMITS, 'Group')
+  return result.ok ? [] : result.refusals.filter((one) => one.rule === 'IMPS-2225')
+}
+
+// Spec: IMPS-2225, AG-3, AG-9a
+describe('IMPS-2225 a command carrying a text over its column limit is refused, never cut', () => {
+  it('lists every text column either with the commands that write it or as written by no command', () => {
+    const covered = new Set<string>([...COMMAND_TEXTS.map((one) => one.column), ...COLUMNS_NO_COMMAND_WRITES])
+    expect([...covered].sort()).toEqual(Object.keys(TEXT_COLUMN_LENGTHS).sort())
+  })
+
+  for (const entry of COMMAND_TEXTS) {
+    const { min, max } = TEXT_COLUMN_LENGTHS[entry.column]
+    it(`${entry.command} ${entry.keyPath}: the limit ${max} passes, one more is refused`, () => {
+      expect(lengthRefusalsOf(commandCarrying(entry, text(max)))).toEqual([])
+      const refused = lengthRefusalsOf(commandCarrying(entry, text(max + 1)))
+      expect(refused).toHaveLength(1)
+      expect(refused[0]).toMatchObject({
+        command: entry.command,
+        reasonCategory: 'malformedRequest',
+        what: `${entry.keyPath} must hold ${min} to ${max} characters`,
+      })
+    })
+  }
+
+  it('counts the limit in code points: 512 characters of 513 UTF-16 units pass', () => {
+    const entry = COMMAND_TEXTS[0]!
+    expect(lengthRefusalsOf(commandCarrying(entry, '\u{1F600}' + text(511)))).toEqual([])
+  })
+})
+
+// Spec: IMPS-2225, IMPS-2229, FR-396
+describe('SCN-386 a command at the limit is written, and the saved file opens again', () => {
+  it('writes name 512, notes 65,535 and a 512 character URL, then a resource of 512 and a project name of 255', async () => {
+    const api = agentApiOf(await windowStage(plan()))
+    const url = 'https://example.com/' + text(492)
+    expect(codePointCountOf(url)).toBe(512)
+    const edit = { type: 'editTask', taskUid: UID, set: { name: text(512, '\u3042'), notes: text(65535), hyperlinkAddress: url } }
+    expect(applied(api, [edit]).isAccepted).toBe(true)
+    expect(applied(api, [{ type: 'createResource', name: text(512) }, { type: 'editProject', set: { name: text(255) } }]).isAccepted).toBe(true)
+    const document = api.readDocument(true, [], []) as unknown as Document
+    const back = reopened(document)
+    expect(taskOf(back, UID).name).toBe(text(512, '\u3042'))
+    expect(taskOf(back, UID).notes).toBe(text(65535))
+    expect(taskOf(back, UID).hyperlinkAddress).toBe(url)
+    expect(back.scheduleData.project?.name).toBe(text(255))
+    expect(back.scheduleData.resources?.some((one) => one.name === text(512))).toBe(true)
+  })
+})
+
+// Spec: IMPS-2225
+describe('SCN-387 a command one character over the limit is refused and writes nothing', () => {
+  it('refuses name 513, notes 65,536, a project name of 256 and a resource of 513', async () => {
+    const api = agentApiOf(await windowStage(plan()))
+    const refusalOf = (commands: readonly unknown[]) => {
+      const result = applied(api, commands)
+      expect(result.isAccepted).toBe(false)
+      return result.refusal?.commandRefusals?.[0]
+    }
+    expect(refusalOf([{ type: 'editTask', taskUid: UID, set: { name: text(513) } }])).toMatchObject({
+      reason: 'malformedRequest',
+      message: 'name must hold 1 to 512 characters',
+    })
+    expect(refusalOf([{ type: 'editTask', taskUid: UID, set: { notes: text(65536) } }])?.reason).toBe('malformedRequest')
+    expect(refusalOf([{ type: 'editProject', set: { name: text(256) } }])?.message).toBe('name must hold 0 to 255 characters')
+    expect(refusalOf([{ type: 'createResource', name: text(513) }])?.reason).toBe('malformedRequest')
+    const document = api.readDocument(true, [], []) as unknown as Document
+    expect(taskOf(document, UID).name).toBe('Design')
+    expect(taskOf(document, UID).notes).toBeUndefined()
+    expect(document.scheduleData.resources ?? []).toEqual([])
+  })
+
+  it('refuses the whole batch when one command of it carries a text over the limit', async () => {
+    const api = agentApiOf(await windowStage(plan()))
+    const before = JSON.stringify(api.readDocument(true, [], []))
+    const group = (api.readDocument(true, [], []) as unknown as Document).scheduleData.taskGroups[0]!.id
+    const result = applied(api, [
+      { type: 'editTaskGroup', taskGroupId: group, set: { name: text(513) } },
+      { type: 'editTask', taskUid: UID, set: { name: 'Design 2' } },
+    ])
+    expect(result.isAccepted).toBe(false)
+    expect(JSON.stringify(api.readDocument(true, [], []))).toBe(before)
+  })
+})
+
+// Spec: IMPS-2229, FR-396
+describe('SCN-385 a document with every text column at its limit opens again after a save', () => {
+  it('writes each place as it is and reads it back unchanged', () => {
+    const document = asDocument({
+      tasks: [taskRow(UID, { name: text(512), hyperlink: text(512), notes: text(65535) })],
+      project: { name: text(255), title: text(512) },
+      commentBoxes: [],
+    })
+    const back = reopened(document)
+    expect(taskOf(back, UID).name).toBe(text(512))
+    expect(taskOf(back, UID).hyperlink).toBe(text(512))
+    expect(back.scheduleData.project?.name).toBe(text(255))
+  })
+})
