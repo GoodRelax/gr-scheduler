@@ -208,6 +208,9 @@
     - `IMPS-2014` の見出し 2 つ・行の形・次にすることの文は、`DIFFERENCE_REVIEW_PARTS`（`tools/generate_display_words.py`）に部品を足し、辞書の `differenceReview` に置く（名の案: `cutTextsHeading`・`leftOutHyperlinkUrlsHeading`・`cutTextRow`・`brokenSpotsCutNextStep`）。
     - 差し込みを運ぶ値（コードの席の問い 5）: 知らせの状態機械の出来事 `notificationRaised` と、出している知らせの状態の `carries` に、`fieldName`（画面に描いた欄の項目名、描いた言語の語、無いときは `null`）と `characterLimit`（列の上限、無いときは `null`）を足す。`{count}` は `affectedCount` が運ぶ。名は既存の `callerName`・`affectedCount` にそろえ、`state-machines.json` にも `src/` の名にも同じ名が無い（`fieldName` は描き手の書式の鍵にだけある）。11 と同じく Implementer の PR で入れる。
     - `IMPS-2014` の行の物の示し方の語（コードの席の知らせ 6）: 名前のある物は「{entity}「{name}」」／"the {entity} \"{name}\""。名前の無い物は、オーナーが問 2 で認めた例の形「名前の無い{entity}（上から {number} 番目）」／"the unnamed {entity} ({ordinal} from the top)" に従う。担当の物の種類の語は、辞書に既にある「担当」／"Assignee" に合わせ、文の中では "assignee" と書く（"resource" は使わない）。どれも認めた例か既存の語の形なので、新しい裁定は要らない。
+    - まとめ方（PR 318 の確かめの中-1）: `RS-130`・`RS-131` は件数を足さず、前の知らせを今の欄の名・上限・数に置き換える（`NT-3` の 2 文目の例外、`IMPS-2222`・`IMPS-2223`、`SCN-381` の最後の 2 手順）。足すと別の欄の数が混ざる。表 T-233 の 2 行の「まとめ方」の欄に、PR 318 で同じことを書く。
+    - 書記素 1 つが上限より長い文（軽-1）: `IMPS-2221` の最後の文で、符号位置の上限で切る（`SCN-382` の最後の 2 手順）。空にすると `minLength` 1 の列で開き直せなくなる。
+    - 問いの行の項目名（軽-2）: `IMPS-2014` で、`Project.title` は `U-27` の語、例外日の名前は `WC-4` の欄の語を使う。カレンダーの名前は画面の欄が無いので鍵のまま。どれも既存の語なので、新しい裁定は要らない。
     - 行を足すとき、Implementer は `IMPS-2222`〜`IMPS-2224` の「告げる文を「…」とする」の文を「告げる理由を表 T-233 の `RS-130`（語は `FR-038` の辞書）とする」の形に書き換える。行がまだ無いので、本 CR は行の ID を仕様の行に書いていない（書くと検査が無い行を指すと断る）。
 11. 状態機械（コードの席の問い 1 への答え）。`docs/spec/_source/state-machines.json` の出来事 `brokenSpotsAsked` と状態 `awaitingBrokenSpotsAnswer` の `carries` に、2 つを足す。
     - `cutTexts`（rows: `FR-382`・`FR-396`。注: 「続けたときに後ろを切る文（表 T-660 の `IMPS-2012` の ③）。1 つにつき、物の種類・物の名前（名前の無い物は並びの順）・列の鍵・今の字の数・上限」）。
