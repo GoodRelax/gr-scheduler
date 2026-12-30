@@ -946,7 +946,9 @@ flowchart LR
 5. 閲覧者は `GRS` に重ねる前回予定を伝える。
 6. `GRS` は前回予定を重ねた `Task Group Lanes` を閲覧者に示す。
 
-**REJECTION**: —
+**REJECTION**:
+
+- RJ1（手順 5）もし重ねる MSPDI ファイルが取り込める前回予定を持たない場合、`GRS` は重ねをやめ、今の前回予定を変えずに、重ねなかったことを知らせる。
 
 **Relations**:
 

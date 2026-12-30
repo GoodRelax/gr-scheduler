@@ -5551,7 +5551,7 @@
    }
   },
   {
-   "part": "resumeValidHint",
+   "part": "isSuspendedHint",
    "text": {
     "ja": "再開予定日が未定でも、チェックは中断中を示します",
     "en": "The check mark indicates suspension even without a planned resume date."
