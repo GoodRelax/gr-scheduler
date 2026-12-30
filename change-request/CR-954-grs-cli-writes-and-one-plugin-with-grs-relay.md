@@ -4,7 +4,7 @@
 >
 > 根拠　`JDG-4950`・`JDG-4953`（β から GRS CLI を GRS Relay と一緒に配り、未審査のプラグインとしても公開する）、BGQA139（1 つのプラグインに両方を入れる。CLI は `cli/` に置く）、`JDG-4945`（`--dryRun`・`--writerName`・`changedTasks`）、`JDG-4967`（`changedTasksOnOpen`）、`JDG-4962`・`JDG-4970`（`readTasks`）、確かめの指摘 F-2・F-14・D7・D17。
 >
-> 土台　`integ/batch-11` の頭 `32ebb7015`。
+> 土台　`integ/batch-11` の頭 `32ebb7015`。2026-12-31 に develop の `025911c68` を取り込んだ。
 >
 > 残る問い　3（BGQA142 の問 5-2・8・9）。問 1〜4・6・7 は 2026-12-31 までに答えが届いた。答えに関わる所は仕様に書いていない（7 節）。
 
@@ -39,6 +39,7 @@
 - 決定 19: `fileChanged` の `refusedBy` は `relay` とする。ファイルを書く側の断りであり、票の「呼び方とファイルの読み書きを調べて断った」に当たる。
 - 決定 23: 同じ 1 秒の 2 度の更新が同じ刻印になる穴は、更新の刻を 1 秒進めて閉じる（`IMPS-2260`）。刻印の値の形も、`Agent API` の呼び方も変わらない。中身のハッシュを刻印に足す案は、`DocumentStamp` の形と `GRS JSON` のスキーマが変わるので採らなかった。GRS CLI が次の秒まで待つ案は、GRS のページの穴が残るので採らなかった。MSPDI を開く道（`document-open-flow.ts` の `stampedAsRead`）は、読んだ刻が今の文書の刻と等しいときだけ 1 秒進める。`IMPS-2260` の後は 2 度目の更新が 1 秒先の刻を持つので、等しいかだけを見ると 1 度目の刻がもう 1 度現れる。このため、開く道にも同じ決まりを当てる。先の刻を数える上限は 1 日とする。1 時間だと、GRS Relay で毎秒 10 件ずつ続けて書くスクリプトが約 6 分半で上限に届き、同じ穴が戻る（確かめの席の測定）。
 - 決定 24: `AG-2` の「同じ刻に 2 度書かれたときは後から来たほうが残る」を消した。穴を認める注であり、台帳に裁定は無い。GRS CLI・GRS Relay・GRS のページのどれでも、古い刻印の書き込みが通ることを走らせて確かめた（9 節）。
+- 決定 27: コードを書いて分かった 2 つの扱いを行に書いた。中身が空の控えは数えない（`IMPS-2253`）。`fileChanged` で断る GRS CLI は、作った日時付きの控えを残す（`IMPS-2250`、`SCN-492`）。後者は「失敗した呼び出しが作った控えを消す」の例外で、先に書けた別の GRS CLI が、その控えを数えて自分の控えを作っていないことがあるためである。
 - 決定 26: 省くと必ず断られる引数は、要る引数とする（`IMPS-2263`）。`readTableRows` の `table` と `applyFixProposals` の `fixProposalKeys` を同じに扱い、ファイルを読む前に終了コード 2 で断る。BGQA142 の問 1-2 の「要る引数の不足」に当たる。
 - 決定 25: 人が作った `<ファイル名>.bak` の上書きは、BGQA142 の問 9 で問う。`.bak` を 1 世代残すのは `JDG-2763` と BGQA142 の問 2 の答えであり、「これなら友人のBakは消えないだろ」（問 2-2 の答え）と両立しない。答えまで `IMPS-2243` は変えない。
 - 決定 22: マイナーかパッチだけが新しいファイルも、GRS CLI は断る（`IMPS-2244`）。今の GRS CLI の動きと同じである。`GRS` のページは読めない列を告げて開くが、GRS CLI の呼び手には読めない列が消えることを確かめる人がいない。
@@ -61,10 +62,10 @@
 | `spec-ch4-15.md` | `FR-397`（書き込み、表 T-769）・`FR-398`（エクスポート、表 T-770）・`FR-399`（走らせ方、表 T-771）・`FR-400`（配り方、表 T-772）を足した。`IMPS-2157` に空の並び、`IMPS-2160` に既定の列と `aiUsageNote` を足した |
 | `spec-ch4-15.md` の 表 T-667・`AG-2` | 同じ刻を 2 度書かない決まり（`IMPS-2260`）を足し、`AG-2` の「後から来たほうが残る」の注を直した。GRS のページにも効く |
 | `_assets/design-mcp-relay.md` の 6 | 配り方の持ち主として 表 T-772 を指し、入手する所のページの中身に GRS CLI の段を足した |
-| `spec-ch5-01.md` | 要求の数を 188 に、起点のユニットを持たない要求を 13 に直し、`FR-397`〜`FR-400` の確かめる手立てを書いた |
+| `spec-ch5-01.md` | 要求の数を 189 に、起点のユニットを持たない要求を 13 に直し、`FR-397`〜`FR-400` の確かめる手立てを書いた |
 | `_source/agent-api-members.json` | `AM-39` の `columnKeys` の説明、`AV-45`・`AV-47` に `aiUsageNote`。`AV-3`・`AV-4`・`AV-21` に、GRS CLI も同じ値と形で答えることを足した |
 | `_source/glossary.json` | `columnKeys` の説明を直し、`GRS CLI`・`fileChanged`・`writerName` を足した。`refusedBy` の `page`・`relay` と `saveFolderUnavailable` に、GRS CLI での意味を足した |
-| `08-10-test.md` | `UC-013` に `SCN-430`〜`SCN-459`・`SCN-478`〜`SCN-483`・`SCN-488`〜`SCN-491` を足した |
+| `08-10-test.md` | `UC-013` に `SCN-430`〜`SCN-459`・`SCN-478`〜`SCN-483`・`SCN-488`〜`SCN-492` を足した |
 | 生成物 | `tbl-agent-api-members.md`・`tbl-row-id-prefixes.md`・`agent-api-members.ts`・`mcp-tool-descriptions.json`・`test-inventory.md`・用語集の確かめの 2 つの表（`npm run gen` の各段） |
 
 `docs/spec/A-appendix.md` は変えていない。変更履歴の行は `docs/development-records/changelog.md` にあり、10 節に文を添える。
@@ -73,15 +74,15 @@
 
 | 数 | 見込み | 実測（`check.sh` の前と後） |
 | --- | --- | --- |
-| 要求（uid） | +4 | 247 → 251 |
-| 表 | +4 | 421 → 425 |
-| 表の行（`IMPS-`） | +37（15・5・8・8 と、表 T-667 の 1） | 登録簿の歩いた行 5995 → 6032 |
+| 要求（uid） | +4 | 248 → 252 |
+| 表 | +4 | 422 → 426 |
+| 表の行（`IMPS-`） | +37（15・5・8・8 と、表 T-667 の 1） | 登録簿の歩いた行 6011 → 6048 |
 | 図 | 0 | 33 → 33 |
-| 場面 | +40 | `SCN-430`〜`SCN-459`・`SCN-478`〜`SCN-483`・`SCN-488`〜`SCN-491` |
+| 場面 | +41 | `SCN-430`〜`SCN-459`・`SCN-478`〜`SCN-483`・`SCN-488`〜`SCN-492` |
 
 ### 1.2 新しい ID
 
-`FR-397`〜`FR-400`、表 T-769〜表 T-772、`IMPS-2240`〜`IMPS-2260`・`IMPS-2262`〜`IMPS-2277`、`SCN-430`〜`SCN-459`・`SCN-478`〜`SCN-483`・`SCN-488`〜`SCN-491`。2026-12-30 に当てる直前に、取得した枝の全部を `git grep` で調べ、どの枝の番号とも重ならないことを確かめた（CR-951 が `FR-396`・`T-768`・`IMPS-2230` まで、CR-953 が `SCN-423` までを使う）。`SCN-460`〜`SCN-477` は枝 `claude/project-thread-ier6jm` が使うので飛ばした。`SCN-484`〜`SCN-487` も、ほかの 2 つの枝が使うので飛ばした。
+`FR-397`〜`FR-400`、表 T-769〜表 T-772、`IMPS-2240`〜`IMPS-2260`・`IMPS-2262`〜`IMPS-2277`、`SCN-430`〜`SCN-459`・`SCN-478`〜`SCN-483`・`SCN-488`〜`SCN-492`。2026-12-30 に当てる直前に、取得した枝の全部を `git grep` で調べ、どの枝の番号とも重ならないことを確かめた（CR-951 が `FR-396`・`T-768`・`IMPS-2230` まで、CR-953 が `SCN-423` までを使う）。`SCN-460`〜`SCN-477` は枝 `claude/project-thread-ier6jm` が使うので飛ばした。`SCN-484`〜`SCN-487` も、ほかの 2 つの枝が使うので飛ばした。
 
 ---
 
@@ -134,7 +135,7 @@
 | `tools/grs-cli/grs-cli-core.ts`・`cli-help-text.ts`・`README.md` | `Spec:` の行（`FR-397`〜`FR-399` と行の ID。検査 97 が読む）、`columnKeys` の説明、BGQA142 の答え（`refusedBy`・版の見せ方・仮の名の印） |
 | `tools/build_relay_plugin.mjs`・`tools/relay-plugin/`（PR 304） | `cli/` と `skills/` を写す、README の Node.js の版（今は 18 以上）と GRS CLI の段、`plugin.json` と `marketplace.json` の説明文（BGQA142 の問 5）、写しの点検 |
 | `src/framework/mcp-relay-server/`・`src/adapter/` の MCP の答えを作る所 | 取次が自分で断るときの `member` に、呼ばれた道具の名を入れる（表 T-400 の `AV-3`、`SCN-482`）。空の所は `pageNotConnected`・`readSchema` を含む 16 か所（確かめの席の数え） |
-| `src/entity/document-model/document-stamp/document-stamp.ts`・`src/use-case/apply-document-change/document-change-plan.ts`・`src/framework/single-html-shell/clock-readers.ts`・`document-open-flow.ts`（`stampedAsRead`） | 更新の刻を、前に書いた刻と重ねない（`IMPS-2260`、`SCN-488`〜`SCN-491`）。ページは「元に戻す」で戻した更新の刻も数えるので、文書の刻印だけを見る作りでは足りない |
+| `src/entity/document-model/document-stamp/document-stamp.ts`・`src/use-case/apply-document-change/document-change-plan.ts`・`src/framework/single-html-shell/clock-readers.ts`・`document-open-flow.ts`（`stampedAsRead`） | 更新の刻を、前に書いた刻と重ねない（`IMPS-2260`、`SCN-488`〜`SCN-492`）。ページは「元に戻す」で戻した更新の刻も数えるので、文書の刻印だけを見る作りでは足りない |
 | `package.json`・`.gitignore` | GRS CLI の組み立ての命令、`dist-relay/grs-cli.mjs` を追跡する |
 | `tools/artifact-versions.json`・`tools/artifact_versions.mjs` | GRS CLI の入力を `grsRelay` の入力に足す（版の bump は統合役） |
 | `tools/check_reproducible_artifacts.mjs` | GRS CLI を 2 度、違うフォルダから組み立てて比べる |
@@ -179,7 +180,7 @@
 | `SCN-432`〜`SCN-434`・`SCN-438` | 控え、刻印、`--dryRun`、変わらない命令 | `grs-cli-core.test.ts` に近い試験がある。場面の番号を付ける |
 | `SCN-435`・`SCN-436` | 変換前の中身を持つ控え（α 版・先行 β 版・1.0.0）、同じ秒の名 | 1.x だけ `grs-cli-core.test.ts` にある。α 版と先行 β 版は無い |
 | `SCN-457`〜`SCN-459`・`SCN-478`・`SCN-479` | 15 分、時計の戻り、消す条件、人の控え、消せないとき、書かない呼び出し | 無い |
-| `SCN-488`〜`SCN-491` | 同じ 1 秒の 2 度の更新、先の刻を持つファイル | 無い |
+| `SCN-488`〜`SCN-492` | 同じ 1 秒の 2 度の更新、先の刻を持つファイル、ほかの書き手に負けたときの控え | 無い |
 | `SCN-480`〜`SCN-483` | 断りの JSON、`readSchema` の断り、書き出しの答え、取次の `member` | 無い |
 | `SCN-437`・`SCN-439` | ほかの書き手、書く途中の失敗 | `file-publication.test.ts` に近い試験がある |
 | `SCN-440`〜`SCN-442` | エクスポートの名、上書き、使い方の誤り | `grs-cli-core.test.ts` に近い試験がある |
@@ -217,7 +218,7 @@
 
 - PR 304（プラグイン）—— 仕様は触らない。本 CR の `IMPS-2270`〜`IMPS-2275` は、PR 304 の組み立てに `cli/` と `skills/` を足す。
 - PR 315（CR-949）—— `agent-api-members.json` の `AV-45`・`AV-47`（`percentComplete` の改名）、`design-mcp-relay.md`、`glossary.json`、`08-10-test.md`、`spec-ch5-01.md` を直す。`AV-45`・`AV-47` は隣の行を直すので、後に入る側が生成し直す。
-- PR 316（CR-951）・PR 317（CR-953）—— `08-10-test.md` に場面を足すが、別の `Feature` か別の行である。`spec-ch5-01.md` の要求の数（188・171・13）は、`FR-396` が入った分だけ、後に入る側が数え直す。
+- PR 316（CR-951）・PR 317（CR-953）—— `08-10-test.md` に場面を足すが、別の `Feature` か別の行である。`spec-ch5-01.md` の要求の数は、PR 316 が develop に入ったので、`FR-396` を含めて数え直した（189・172・13）。PR 317 が後に入るときは、PR 317 が数え直す。
 
 ---
 
