@@ -59,11 +59,13 @@ const GO_3_PUTS = cellOf('GO-3', '置く値')
 const GO_3_HELD = cellOf('GO-3', '据え置く値')
 const GO_4_PUTS = cellOf('GO-4', '置く値')
 
-const GO_5_LAST_DAY_STANDS = '実績の最後の日（`actualFinish` または `stop`）'
+// Spec: GO-5
+const GO_5_LAST_DAY_STANDS = '完了なら `actualFinish`、進行中または中断中なら `actualStop`'
 
-const GO_5_NO_LENGTH_COLUMN = '長さは `FR-011` が日付から数え直す'
+const GO_5_NO_LENGTH_COLUMN = '`GRS` は、実績の長さを `FR-011` に従って数え直すこと。'
 
-const GO_4_LAST_DAY = '`GRS` は、持っているほうの最後の日（`actualFinish` または `stop`）も、置き直した `actualStart` と同じ日にすること'
+// Spec: GO-4
+const GO_4_LAST_DAY = '作成者が実績のマイルストーンを離したとき、`GRS` は、離した位置の同じ日時を `actualStart` と `actualFinish` に置くこと（`PA-5`、`S-130`）。'
 
 const TEMPLATE_PATH = join(
   process.cwd(),
@@ -161,7 +163,7 @@ function fixtureDocument(): Document {
           finish: MILESTONE_DAY,
           milestone: true,
           actualStart: MILESTONE_ACTUAL_START,
-          actualStop: MILESTONE_ACTUAL_START,
+          actualFinish: MILESTONE_ACTUAL_START,
         }, TASK_GROUP_B),
       ],
       taskGroups: [group(TASK_GROUP_A, 0, 'A'), group(TASK_GROUP_B, 1, 'B')],
@@ -351,29 +353,37 @@ function dragBy(built: Stage, at: Point, days: number): void {
 }
 
 describe('表 T-245 -- the rows this file is driven by', () => {
+  // Spec: GO-5
   it('GO-5 still says `actualStart` changes and the last day stands still (MUST)', () => {
-    expect(GO_5_PUTS).toContain('`actualStart` ＝ 離した所そのもの')
-    expect(GO_5_HELD).toContain(GO_5_LAST_DAY_STANDS)
+    expect(GO_5_PUTS).toContain('作成者が実績の開始を離したとき、`GRS` は、離した位置の日時を `actualStart` に置くこと。')
+    expect(GO_5_HELD).toBe(GO_5_LAST_DAY_STANDS)
   })
 
+  // Spec: GO-5, IMPS-1599
   it('GO-5 still forbids moving the actual bar bodily (MUST NOT)', () => {
-    expect(GO_5_PUTS).toContain('`GRS` は、実績の開始を掴んで離したとき、実績を平行移動させないこと')
+    expect(specTable('T-438').rows.find((one) => one.id === 'IMPS-1599')?.by['実装仕様']).toBe('`GRS` は、表 T-245 が据え置くとする値を変えないこと。')
+    expect(GO_5_HELD).toBe(GO_5_LAST_DAY_STANDS)
   })
 
+  // Spec: GO-5, IMPS-417
   it('GO-5 still holds no length column of its own', () => {
     expect(GO_5_PUTS).toContain(GO_5_NO_LENGTH_COLUMN)
+    expect(specTable('T-396').rows.find((one) => one.id === 'IMPS-417')?.by['実装仕様']).toBe('`GRS` は、実績の長さを `GRS JSON` に書かないこと。')
   })
 
+  // Spec: GO-3
   it('GO-3 still changes the last day and holds `actualStart`', () => {
-    expect(GO_3_PUTS).toContain('実績の最後の日 ＝ 離した所そのもの')
-    expect(GO_3_PUTS).toContain('`actualFinish` を持つとき')
-    expect(GO_3_HELD).toContain('actualStart')
+    expect(GO_3_PUTS).toContain('作成者が実績の終了を離したとき、`GRS` は、離した位置の日時を、完了（`PA-5`）なら `actualFinish` に、進行中または中断中（`PA-2` 〜 `PA-4`）なら `actualStop` に置くこと。')
+    expect(GO_3_PUTS).toContain('作成者が非稼働日に実績の終了を置いたときも、`GRS` は、離した日を実績の最後の日とすること。')
+    expect(GO_3_HELD).toBe('`actualStart`')
   })
 
+  // Spec: GO-4, IMPS-409, S-130
   it('GO-4 still moves `actualStart` and still says a milestone holds no length', () => {
-    expect(GO_4_PUTS).toContain('`actualStart` ＝ 離した所')
-    expect(GO_4_PUTS).toContain('マイルストーンは長さを持たない点')
-    expect(GO_4_PUTS).toContain(GO_4_LAST_DAY)
+    expect(GO_4_PUTS).toBe(GO_4_LAST_DAY)
+    expect(specTable('T-396').rows.find((one) => one.id === 'IMPS-409')?.by['実装仕様']).toBe('`GRS` は、マイルストーンの実績の終了日を、`actualStart` と同じ日にすること（`IMPS-407`・`IMPS-408` の読みをマイルストーンに当てない）。')
+    expect(specTable('T-201').rows.find((row) => row.id === 'S-130')?.by['範囲の理由']).toContain('**点なので長さを持たない** （表 T-012 の `SH-5`）。')
+    expect(MILESTONE_ACTUAL_WORKING_DAYS).toBe(0)
   })
 })
 
@@ -533,6 +543,9 @@ describe('表 T-245 GO-4 -- grabbing a milestone actual figure', () => {
     expect(lastDayOf(after), GO_4_LAST_DAY).toBe(
       dayPart(after.actualStart),
     )
+    expect(after.actualFinish).toBe(after.actualStart)
+    expect(after.actualStop).toBeUndefined()
+    expect(after.isSuspended).toBeUndefined()
   })
 
   it('moves the whole figure -- its day is the day the pointer was let go on', () => {

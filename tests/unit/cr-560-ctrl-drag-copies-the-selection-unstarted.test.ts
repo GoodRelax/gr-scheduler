@@ -99,15 +99,17 @@ describe('CR-560 premises: the clauses read this way', () => {
     )
   })
 
+  // Spec: DU-1, PA-1, IMPS-393, IMPS-462, IMPS-466
   it('T-223 DU-1: a copy is made unstarted on every road', () => {
     const du1 = cellsOf('T-223', 'DU-1')
-    expect(du1).toContain('`GRS` は、実績を複製しないこと。')
-    expect(du1).toContain('`resumeValid` を `false`')
-    expect(du1).toContain('`ActualDuration`')
-    expect(du1).toContain('`percentComplete` を 0 にすること')
-    expect(du1).toContain('`CM-28` は `DU-2` から `DU-1` へ連鎖する')
-    expect(du1).toContain('`Ctrl` ドラッグ（表 T-308）')
-    expect(du1).toContain('`Task`（マイルストーンを含む）をコピーするすべての道に当てること')
+    expect(du1).toContain('`GRS` は `ImportOrigin` と実績を複製しないこと。')
+    expect(du1).toContain('`GRS` はコピーを未着手（表 T-019 の `PA-1`）として作ること。')
+    expect(du1).toContain('`GRS` はコピーに `actualStart`・`actualStop`・`isSuspended`・`plannedResume`・`actualFinish` を書かないこと。')
+    expect(du1).toContain('`GRS` はマイルストーンを含む `Task` の複製に `DU-1` を適用すること（`SK-4`・`SK-5` の貼り付け、`DU-2` によるタスクグループの複製、`Agent API` の `AM-7` が運ぶ `CM-8`・`CM-28`、表 T-308 の `Ctrl` ドラッグ）。')
+    expect(du1).toContain('`GRS` はコピー元の実績をコピーに復元する手段を提供しないこと。')
+    expect(cellsOf('T-395', 'IMPS-393')).toContain('`GRS` は、MSPDI から読んだ `ActualDuration` の原値をエクスポート用に保存しないこと。')
+    expect(REQUIREMENTS).toContain('`GRS` は、未着手のタスクの予実期間比を 0% とすること。')
+    expect(REQUIREMENTS).toContain('`GRS` は、タスクの予実期間比の値を `GRS JSON` に書かないこと。')
   })
 
   it('T-269 PK-16 is the copy shape and IN-2 gives it to the held copy drag, crosshair to arming', () => {
@@ -439,12 +441,13 @@ const copyNamed = (before: readonly Task[], after: readonly Task[], name: string
 
 const day = (value: string | null): string | null => (value === null ? null : value.slice(0, 10))
 
+// Spec: DU-1, PA-1
 const UNSTARTED = {
   actualStart: undefined,
   actualStop: undefined,
   actualFinish: undefined,
   plannedResume: undefined,
-  isSuspended: true,
+  isSuspended: undefined,
   hasActualDuration: false,
 }
 
@@ -837,7 +840,10 @@ describe('T-223 DU-1: every road makes an unstarted copy and leaves the source',
 
   const expectUnstarted = (before: readonly Task[], after: readonly Task[], names: readonly string[]): void => {
     for (const name of names) {
-      expect(actualsOf(copyNamed(before, after, name)), `the copy of ${name}`).toEqual(UNSTARTED)
+      const copy = copyNamed(before, after, name)
+      expect(actualsOf(copy), `the copy of ${name}`).toEqual(UNSTARTED)
+      expect(copy).not.toHaveProperty('isSuspended')
+      expect(copy).not.toHaveProperty('percentComplete')
     }
     expect(after.filter((one) => before.some((old) => old.uid === one.uid)), 'the sources keep their actuals').toEqual(before)
   }

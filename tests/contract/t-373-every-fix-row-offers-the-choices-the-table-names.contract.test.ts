@@ -2,8 +2,10 @@
 
 import { describe, expect, it } from 'vitest'
 
+import { documentFromJson } from '../../src/adapter/document-codec/document-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
 import {
+  BUILT_VERSION,
   FINISH_OF,
   FS,
   START_OF,
@@ -81,18 +83,10 @@ const CASES: readonly RowCase[] = [
   { fixRow: 'FA-3', viewpoint: 'VC-3', taskUid: 2, make: () => documentOf([span(1, '05-10', '05-11'), span(2, '05-12', '05-13', { after: [[1, FS], [1, FS]] })], { statusDate: BEFORE_MAY }) },
   { fixRow: 'FA-4', viewpoint: 'VC-4', taskUid: 1, make: () => documentOf([span(1, '05-10', '05-14', { milestone: true })], { statusDate: BEFORE_MAY }) },
   {
-    fixRow: 'FA-5',
-    viewpoint: 'VC-5',
-    taskUid: 1,
-    // Why: a GRS JSON read recounts percentComplete (FR-012), so VC-5 stands on a zero-length task only (T-310).
-    make: () => documentOf([{ uid: 1, start: S('05-10'), finish: S('05-10'), actualFinish: F('05-10') }], { statusDate: AFTER_MAY }),
-  },
-  { fixRow: 'FA-6', viewpoint: 'VC-6', taskUid: 1, make: () => documentOf([span(1, '05-10', '05-14', { actualFinish: F('05-14') })], { statusDate: AFTER_MAY }) },
-  { fixRow: 'FA-7', viewpoint: 'VC-7', taskUid: 1, make: () => documentOf([span(1, '05-10', '05-14', { actualStop: F('05-12') })], { statusDate: AFTER_MAY }) },
-  {
     fixRow: 'FA-9',
     viewpoint: 'VC-9',
     taskUid: 1,
+    choices: 2,
     make: () => documentOf([
       span(1, '05-10', '05-21', { actualStart: S('05-10'), actualFinish: F('05-21') }),
       span(2, '05-10', '05-14', { parent: 1, actualStart: S('05-10') }),
@@ -157,7 +151,6 @@ const CASES: readonly RowCase[] = [
     make: () => documentOf([span(1, '05-10', '05-28', { actualStart: S('05-10'), actualStop: F('05-26') }), span(2, '05-10', '05-28', { parent: 1 })], { statusDate: '2027-05-14T17:00:00' }),
   },
   { fixRow: 'FA-22', viewpoint: 'VO-1', taskUid: 1, make: () => documentOf([span(1, '05-10', '05-14')], { statusDate: AFTER_MAY }) },
-  { fixRow: 'FA-23', viewpoint: 'VO-2', taskUid: 1, make: () => documentOf([span(1, '05-10', '05-14', { actualStart: S('05-10') })], { statusDate: AFTER_MAY }) },
   {
     fixRow: 'FA-24',
     viewpoint: 'VO-3',
@@ -190,16 +183,12 @@ const FIX_KIND_OF_WORD: Readonly<Record<string, FixRow['fixKind']>> = {
   手で修正: 'byHand',
 }
 
-// Spec: FA-3, FA-7
-// Why: FA-3 and FA-7 name their type by their content. The case of FA-3 has two lines of the same kind and lag, so the
-// machine mends it; the case of FA-7 raises no VC-6, so the person chooses (BGQA98 question 1 a).
+// Spec: FA-3
+// Why: The two links in this case have the same kind and lag.
+/** @purity semi-pure-mutable */
 function fixKindOf(fixRow: string): FixRow['fixKind'] {
   const type = cellOf('T-373', fixRow, '修正方法').trim()
   if (fixRow === 'FA-3') return 'automatic'
-  if (fixRow === 'FA-7') {
-    expect(type, 'T-373 FA-7 names both types').toMatch(/VC-6.*選ぶ.*手で修正/)
-    return 'choose'
-  }
   const kind = FIX_KIND_OF_WORD[type]
   if (kind === undefined) throw new Error(`T-373 ${fixRow} names no fix type of the four`)
   return kind
@@ -220,7 +209,58 @@ function rowOf(rows: readonly FixRow[], one: RowCase): FixRow {
 
 const commandListOf = (row: FixRow): readonly unknown[] => (row['commands'] as readonly unknown[] | undefined) ?? []
 
+/** @purity pure */
+function singleTaskJsonWithActuals(document: Document, actuals: Readonly<Record<string, string>>): string {
+  const tasks = document.scheduleData.tasks
+  if (tasks?.length !== 1 || tasks[0] === undefined) {
+    throw new Error('Expected exactly one task when adding actuals')
+  }
+  return JSON.stringify({
+    ...document,
+    scheduleData: {
+      ...document.scheduleData,
+      tasks: [{ ...tasks[0], ...actuals }],
+    },
+  })
+}
+
 describe('T-373 -- the cases cover every fix row of the table', () => {
+  it('T-373: the single-task fixture rejects empty and multiple-task documents', () => {
+    const document = documentOf([span(1, '05-10', '05-14'), span(2, '05-11', '05-15')], { statusDate: AFTER_MAY })
+    const emptyDocument = { ...document, scheduleData: { ...document.scheduleData, tasks: [] } }
+    expect(() => singleTaskJsonWithActuals(emptyDocument, {})).toThrow('Expected exactly one task')
+    expect(() => singleTaskJsonWithActuals(document, {})).toThrow('Expected exactly one task')
+  })
+
+  // Spec: FA-5, FA-6, FA-7, FA-23, VC-5, VC-6, VC-7, VO-2, IMPS-388, RS-120
+  it.each([
+    ['FA-5', 'T-310', 'VC-5', S('05-10'), { actualFinish: F('05-10') }],
+    ['FA-6', 'T-310', 'VC-6', F('05-14'), { actualFinish: F('05-14') }],
+    ['FA-7', 'T-310', 'VC-7', F('05-14'), { actualStop: F('05-12') }],
+    ['FA-23', 'T-312', 'VO-2', F('05-14'), { actualStart: S('05-10') }],
+  ] as const)('%s: the viewpoint is retired and the invalid actuals are refused before diagnosis', (fixRow, table, viewpoint, finish, actuals) => {
+    expect(cellOf('T-373', fixRow, '観点')).toBe(`（欠番 —— CR-949 で消した —— \`${viewpoint}\` を廃止したため —— 席番号を別の物に割り当て直さない）`)
+    expect(cellOf('T-373', fixRow, '修正方法')).toBe('—')
+    expect(cellOf('T-373', fixRow, '直し（修正後）')).toBe('—')
+    expect(cellOf('T-373', fixRow, '命令')).toBe('—')
+    expect(cellOf('T-373', fixRow, '開く欄')).toBe('—')
+    expect(cellOf(table, viewpoint, '名')).toMatch(/^（欠番/)
+    const document = documentOf([{ uid: 1, start: S('05-10'), finish }], { statusDate: AFTER_MAY })
+    expect(documentFromJson(singleTaskJsonWithActuals(document, actuals), BUILT_VERSION)).toMatchObject({
+      ok: false,
+      reason: 'RS-120',
+      faults: [{ at: '/scheduleData/tasks/0' }],
+    })
+  })
+
+  // Spec: FA-9, PA-2
+  it('FA-9: the two choices reopen the parent or finish its unfinished children', () => {
+    const outcomes = cellOf('T-373', 'FA-9', '直し（修正後）')
+    expect(outcomes).toContain('作成者が親の完了を取り消す案を選んだとき、`GRS` は、親の `actualStart` を保ち、`actualFinish` の値を `actualStop` に移して親を進行中（`PA-2`）にすること。')
+    expect(outcomes).toContain('作成者が子を完了にする案を選んだとき、`GRS` は、未完了の子をすべて親の `actualFinish` の日で完了にすること。')
+    expect(outcomes).toContain('`GRS` がマイルストーンでない未着手の子を完了にするとき、`GRS` は、子の `start` と親の `actualFinish` の早い方の日を子の `actualStart` に置くこと。')
+  })
+
   it('every FA row of T-373 has one case here, so a new row with no case goes red', () => {
     // Why: a retired row keeps its id and holds no fix (CR-919 retired FA-8 with VC-8, JDG-4786).
     const live = specTable('T-373').rows.filter((row) => !(row.by['観点'] ?? '').startsWith('（欠番'))
@@ -341,45 +381,52 @@ describe('FA-14 -- a milestone finished before its predecessor: clear the milest
   })
 })
 
-// Spec: FA-7, FA-6, VC-6, VC-7, IMPS-665
-// Why: BGQA98 question 1 a -- with VC-6 standing too, "clear the pause values" would leave actualFinish without
-// actualStart, which no T-019 state holds, and "mark as started" alone would count as recommended.
+// Spec: FA-7, FA-6, VC-6, VC-7, IMPS-388, RS-120, PA-5
 describe('FA-7 -- pause values on a task that also has an actual finish and no actual start', () => {
-  const PAUSED_AND_FINISHED = (): Document =>
-    documentOf([span(1, '05-10', '05-14', { actualStop: F('05-12'), actualFinish: F('05-14') })], { statusDate: AFTER_MAY })
-  const FA_7: RowCase = { fixRow: 'FA-7', viewpoint: 'VC-7', taskUid: 1, make: PAUSED_AND_FINISHED }
+  const PAUSED_AND_FINISHED = { actualStop: F('05-12'), actualFinish: F('05-14') }
 
-  it('T-373 FA-7 makes the row by hand while VC-6 stands on the same task', () => {
-    expect(cellOf('T-373', 'FA-7', '修正方法')).toMatch(/VC-6.*手で修正/)
+  it('FA-7: neither retired fix offers a manual edit or a date candidate', () => {
+    for (const fixRow of ['FA-6', 'FA-7']) {
+      expect(cellOf('T-373', fixRow, '修正方法')).toBe('—')
+      expect(cellOf('T-373', fixRow, '直し（修正後）')).toBe('—')
+      expect(cellOf('T-373', fixRow, '命令')).toBe('—')
+      expect(cellOf('T-373', fixRow, '開く欄')).toBe('—')
+    }
   })
 
-  it('given VC-6 and VC-7 on one task, the FA-7 row is by hand: no choice, no command, no box, and it opens PR-4', () => {
-    const document = PAUSED_AND_FINISHED()
-    expect(findingReasonRowsOf(document), 'the document premise').toEqual(expect.arrayContaining(['VC-6', 'VC-7']))
-    const row = rowOf(proposed(document), FA_7)
-    expect(row.fixKind).toBe('byHand')
-    expect(row.choices ?? []).toEqual([])
-    expect(commandListOf(row)).toEqual([])
-    expect(row['isCheckable']).toBe(false)
-    expect(row['manualEditTarget']).toEqual({ taskUid: 1, propertyField: 'actualStartField' })
-    expect(row.before).toEqual({ type: 'dateTimes', dateTimes: [F('05-12'), null] })
+  it('RS-120: a stop and finish without an actual start are refused before a fix can be offered', () => {
+    const document = documentOf([span(1, '05-10', '05-14')], { statusDate: AFTER_MAY })
+    const refused = documentFromJson(singleTaskJsonWithActuals(document, PAUSED_AND_FINISHED), BUILT_VERSION)
+    expect(refused).toMatchObject({
+      ok: false,
+      reason: 'RS-120',
+      faults: [{ at: '/scheduleData/tasks/0' }],
+    })
+    expect(refused).not.toHaveProperty('document')
+    expect(refused).not.toHaveProperty('repair')
   })
 
-  it('adopt-all and the Agent API default take no row of the task: FA-7 is by hand and FA-6 is a date candidate', () => {
-    const rows = proposed(PAUSED_AND_FINISHED()).filter((row) => row.taskUid === 1)
-    expect(rows.filter((row) => seam('isRecommendedDelayFix')(row) === true)).toEqual([])
+  it('IMPS-388: adding the missing start alone still leaves no document for adopt-all or the Agent API', () => {
+    const document = documentOf([span(1, '05-10', '05-14')], { statusDate: AFTER_MAY })
+    const refused = documentFromJson(singleTaskJsonWithActuals(document, { actualStart: S('05-10'), ...PAUSED_AND_FINISHED }), BUILT_VERSION)
+    expect(refused).toMatchObject({ ok: false, reason: 'RS-120', faults: [{ at: '/scheduleData/tasks/0' }] })
+    expect(refused).not.toHaveProperty('document')
+    expect(refused).not.toHaveProperty('repair')
   })
 
-  it('when the person checks the FA-6 row, the task finishes on its actual finish, the stop goes, and VC-6 and VC-7 are gone', () => {
-    const document = PAUSED_AND_FINISHED()
-    const key = rowOf(proposed(document), { fixRow: 'FA-6', viewpoint: 'VC-6', taskUid: 1, make: PAUSED_AND_FINISHED }).key as string
-    const rows = proposed(document, [{ key, checked: true, choice: null, date: null }])
-    const next = written(heldOf(document), commandsOf(rows)).document
+  it('PA-5: a finished task with the start restored and the stop removed has neither finding nor fix', () => {
+    const next = documentOf([span(1, '05-10', '05-14', { actualStart: S('05-10'), actualFinish: F('05-14') })], { statusDate: AFTER_MAY })
     const task = taskIn(next, 1)
     expect(task['actualStart']).toBe(S('05-10'))
     expect(task['actualFinish']).toBe(F('05-14'))
     expect(task['actualStop']).toBeUndefined()
-    expect(findingReasonRowsOf(next)).not.toEqual(expect.arrayContaining(['VC-6']))
+    expect(task['plannedResume']).toBeUndefined()
+    expect(task['isSuspended']).toBeUndefined()
+    expect(findingReasonRowsOf(next)).not.toContain('VC-6')
     expect(findingReasonRowsOf(next)).not.toContain('VC-7')
+    const rows = proposed(next).filter((row) => row.taskUid === 1)
+    expect(rows.map((row) => row.fixRow)).not.toContain('FA-6')
+    expect(rows.map((row) => row.fixRow)).not.toContain('FA-7')
+    expect(rows.filter((row) => seam('isRecommendedDelayFix')(row) === true)).toEqual([])
   })
 })
