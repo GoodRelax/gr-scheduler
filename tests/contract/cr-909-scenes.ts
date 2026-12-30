@@ -130,7 +130,7 @@ export const SWEEP_SCENES: readonly SweepScene[] = (() => {
       [`${SHOWN}isActualBarVisible`]: random() < 0.5,
       [`${SHOWN}isProgressStatusMarkVisible`]: random() < 0.5,
       [`${SHOWN}isAssigneeLabelVisible`]: random() < 0.3,
-      [`${SHOWN}isPercentCompleteLabelVisible`]: random() < 0.3,
+      [`${SHOWN}isActualToPlannedDurationLabelVisible`]: random() < 0.3,
       [`${SHOWN}isPlanDatesVisible`]: random() < 0.3,
     }
     return { number, schedule: scheduleOf(tasks), toggles }

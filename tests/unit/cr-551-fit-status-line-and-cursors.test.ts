@@ -243,7 +243,7 @@ describe('FR-055 -- the fit leaves a margin on each side', () => {
 
   it('FR-055: 行き着く縦の倍率で描いた絵で測る -- the margins hold with the OC-2 labels and the markers shown', () => {
     // Spec: FR-055, OC-2
-    const built = fitted({ isPercentCompleteLabelVisible: true, isProgressStatusMarkVisible: true, isPlanDatesVisible: true })
+    const built = fitted({ isActualToPlannedDurationLabelVisible: true, isProgressStatusMarkVisible: true, isPlanDatesVisible: true })
     const area = taskGroupLanesOf(built.loop)
     const margin = area.width * S_332
     const { left, right } = extentOf(built.loop)

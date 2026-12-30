@@ -115,16 +115,13 @@ export const MARKER_TASKS: readonly MarkerTask[] = [
   },
   { uid: 9, name: 'Late start', state: 'PS-1', late: 'DL-2', spec: span(9, 'Late start', '05-05', '05-20') },
   { uid: 11, name: 'Odd', state: 'PS-1', late: 'DL-2', spec: span(11, 'Odd', '05-10', '05-14', { milestone: true }) },
-  {
-    uid: 17,
-    name: 'Stopped start',
-    state: 'PS-1',
-    late: 'DL-2',
-    spec: span(17, 'Stopped start', '05-05', '05-20', { plannedResume: START_OF('2027-05-25'), isSuspended: true }),
-  },
   { uid: 16, name: 'Feeder', state: 'PS-1', late: null, spec: span(16, 'Feeder', '05-17', '05-19') },
   { uid: 15, name: 'Clash', state: 'PS-5', late: null, spec: span(15, 'Clash', '05-10', '05-20', { after: [[16, 1]], ...started('05-10') }) },
 ]
+
+// Why: the row 'Stopped start' (uid 17, unstarted with a resume day) left the bench with CR-949: table T-019 refuses that
+// shape (RS-120, VC-7 retired), so cr-760-a pins the refusal instead.
+export const STOPPED_START_SPEC: TaskSpec = span(17, 'Stopped start', '05-05', '05-20', { plannedResume: START_OF('2027-05-25'), isSuspended: true })
 
 export const markerDocument = (): Document => documentOf(MARKER_TASKS.map((one) => one.spec), { statusDate: MARKER_STATUS_DATE })
 

@@ -105,7 +105,7 @@ const settingsOf = (): DocumentSettings => {
     scheduleCanvasElements: {
       ...((defaults['scheduleCanvasElements'] as Record<string, unknown> | undefined) ?? {}),
       isAssigneeLabelVisible: true,
-      isPercentCompleteLabelVisible: true,
+      isActualToPlannedDurationLabelVisible: true,
     },
   } as unknown as DocumentSettings
 }

@@ -1,4 +1,4 @@
-// File: t-373-date-candidate-and-by-hand-rows.contract.test: T-373 spec-only cases: the date-candidate rows FA-5, FA-6, FA-13, FA-18 and the by-hand row FA-17 of the delay fix proposals
+// File: t-373-date-candidate-and-by-hand-rows.contract.test: T-373 spec-only cases: the date-candidate rows FA-13, FA-18, the by-hand row FA-17 of the delay fix proposals, and the retired FA-5 and FA-6
 
 import { describe, expect, it } from 'vitest'
 
@@ -14,6 +14,7 @@ import {
   type FixRow,
   type TaskSpec,
 } from './cr-731-stage'
+import { specTable, unbroken } from './spec-table'
 
 const AFTER_MAY = '2027-06-01T00:00:00'
 const SS = 3
@@ -25,8 +26,14 @@ const span = (uid: number, from: string, to: string, extra: Partial<TaskSpec> = 
   ...extra,
 })
 
-// Why: a GRS JSON document recounts percentComplete from the dates (FR-012), so VC-5 stands on a zero-length task only (T-310).
-const zeroLengthDone = (actualFinishDay: string): Document =>
+// Why: VC-5 and VC-6 stood on a finish without a start; table T-019 (PA-1 .. PA-5) now refuses that document as a whole
+// (RS-120, IMPS-388), so the bench cannot lay it down and the fix rows FA-5 and FA-6 are retired.
+const finishedWithoutStart = (actualFinishDay: string): Document =>
+  documentOf([span(1, '05-10', '05-14', { actualFinish: FINISH_OF(actualFinishDay) })], {
+    statusDate: AFTER_MAY,
+  })
+
+const zeroLengthFinishedWithoutStart = (actualFinishDay: string): Document =>
   documentOf(
     [
       {
@@ -38,11 +45,6 @@ const zeroLengthDone = (actualFinishDay: string): Document =>
     ],
     { statusDate: AFTER_MAY },
   )
-
-const finishedWithoutStart = (actualFinishDay: string): Document =>
-  documentOf([span(1, '05-10', '05-14', { actualFinish: FINISH_OF(actualFinishDay) })], {
-    statusDate: AFTER_MAY,
-  })
 
 const successorDoneBeforePredecessor = (predecessorFrom: string, linkType: number): Document =>
   documentOf(
@@ -82,44 +84,21 @@ const dayIn = (placement: Record<string, unknown>, field: string): string | null
   return typeof value === 'string' ? value.slice(0, 10) : null
 }
 
-describe('FA-5 -- VC-5: actualStart is a date candidate, start or the earlier actualFinish', () => {
-  // Spec: FA-5
-  it('with actualFinish before start, the candidate is the actualFinish day', () => {
-    const document = zeroLengthDone('2027-05-07')
-    expect(findingReasonRowsOf(document)).toContain('VC-5')
-    const row = oneRow(proposed(document), 'VC-5', 1)
-    expect(row.fixRow).toBe('FA-5')
-    expect(row.fixKind).toBe('suggestedDate')
-    expect(row.column).toBe('PR-4')
-    expect(dayOfValue(row.after)).toBe('2027-05-07')
-    expect(dayIn(placementOf(row), 'actualStart')).toBe('2027-05-07')
+// Spec: FA-5, FA-6, VC-5, VC-6, PA-5, RS-120, IMPS-388
+describe('FA-5 / FA-6 -- retired by CR-949: a finish without a start never reaches the diagnosis', () => {
+  it.each(['FA-5', 'FA-6'])('%s reads as a retired row of table T-373', (fixRow) => {
+    expect(unbroken(specTable('T-373').rows.find((one) => one.id === fixRow)?.cells.join(' | ') ?? '')).toContain('（欠番 —— CR-949 で消した')
   })
 
-  // Spec: FA-5
-  it('with actualFinish after start, the candidate is start', () => {
-    const row = oneRow(proposed(zeroLengthDone('2027-05-12')), 'VC-5', 1)
-    expect(row.fixRow).toBe('FA-5')
-    expect(dayOfValue(row.after)).toBe('2027-05-10')
-    expect(row['manualEditTargetRow']).toEqual({ taskUid: 1, field: 'PR-4' })
-  })
-})
-
-describe('FA-6 -- VC-6: actualStart is a date candidate, start or the actualFinish day when start is later', () => {
-  // Spec: FA-6
-  it('start before actualFinish: the candidate is start and checked by no one', () => {
-    const row = oneRow(proposed(finishedWithoutStart('2027-05-14')), 'VC-6', 1)
-    expect(row.fixRow).toBe('FA-6')
-    expect(row.fixKind).toBe('suggestedDate')
-    expect(row['checked']).toBe(false)
-    expect(dayOfValue(row.after)).toBe('2027-05-10')
-    expect(row['manualEditTargetRow']).toEqual({ taskUid: 1, field: 'PR-4' })
+  it.each(['VC-5', 'VC-6'])('%s reads as a retired row of table T-310', (findingRow) => {
+    expect(unbroken(specTable('T-310').rows.find((one) => one.id === findingRow)?.cells.join(' | ') ?? '')).toContain('（欠番 —— CR-949 で消した')
   })
 
-  // Spec: FA-6
-  it('start after actualFinish: the candidate is the actualFinish day', () => {
-    const row = oneRow(proposed(finishedWithoutStart('2027-05-06')), 'VC-6', 1)
-    expect(dayOfValue(row.after)).toBe('2027-05-06')
-    expect(dayIn(placementOf(row), 'actualStart')).toBe('2027-05-06')
+  it.each([
+    ['a task with a planned span', () => finishedWithoutStart('2027-05-14')],
+    ['a zero-length task', () => zeroLengthFinishedWithoutStart('2027-05-07')],
+  ])('%s holding actualFinish without actualStart is refused by table T-019', (_name, laid) => {
+    expect(laid).toThrow(/matches no row of table T-019/)
   })
 })
 

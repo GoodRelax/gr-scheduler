@@ -74,7 +74,7 @@ test('SCN-9 SCN-10 SCN-13 SCN-82 UC-003 edit the attributes of a task (FR-072, T
     expect(plan.w).toBeGreaterThan(0)
     const tag = page.locator('[data-figure="task-' + TASK + '-oc2-label"]')
     if (!doc.documentSettings.scheduleCanvasElements.isAssigneeLabelVisible) await press(page, 'IC-79')
-    if (doc.documentSettings.scheduleCanvasElements.isPercentCompleteLabelVisible) await press(page, 'IC-80')
+    if (doc.documentSettings.scheduleCanvasElements.isActualToPlannedDurationLabelVisible) await press(page, 'IC-80')
     await expect(tag).toHaveText(resource.name)
     await press(page, 'IC-80')
     await expect(tag).toHaveText(resource.name + ' : ' + String(taskOf(doc).percentComplete) + '%')

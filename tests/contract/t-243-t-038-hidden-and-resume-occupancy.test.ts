@@ -159,7 +159,7 @@ describe('T-243 IMPS-1949 / T-632 IMPS-866 -- hidden plan and actual keep their 
   // Spec: OC-2, IMPS-1946, IMPS-1717
   it('OC-2 / IMPS-1946: an arrow counts its percent label at both S-228 places in every view, and never starts right of its plan', () => {
     const arrow = scheduleOf([{ uid: 7, start: 10, finish: 20, name: 'Arrow', shape: 'arrow', extra: { actualStart: day(14) } }])
-    const labelOn = { 'scheduleCanvasElements.isPercentCompleteLabelVisible': true }
+    const labelOn = { 'scheduleCanvasElements.isActualToPlannedDurationLabelVisible': true }
     const held = stageOf(arrow, labelOn).drawn(7).assigneeLabel
     if (held === null) throw new Error('premise: the percent label is drawn with everything shown')
     for (const over of [{}, { [ACTUAL]: false }, { [PLAN]: false }, { [PLAN]: false, [ACTUAL]: false }]) {

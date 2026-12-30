@@ -35,7 +35,7 @@ afterEach(() => {
 const TEMPLATE = readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8')
 const ELEMENTS = (JSON.parse(TEMPLATE) as Record<string, any>)['documentSettings']['scheduleCanvasElements'] as Record<string, unknown>
 const shown = (over: Record<string, unknown> = {}) => ({
-  scheduleCanvasElements: { ...ELEMENTS, isProgressStatusMarkVisible: true, isDependencyLineVisible: true, isPercentCompleteLabelVisible: true, ...over },
+  scheduleCanvasElements: { ...ELEMENTS, isProgressStatusMarkVisible: true, isDependencyLineVisible: true, isActualToPlannedDurationLabelVisible: true, ...over },
 })
 
 const boxCenter = (box: Box | null, what: string): Point => {

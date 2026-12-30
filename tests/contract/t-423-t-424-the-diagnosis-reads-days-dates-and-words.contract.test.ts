@@ -123,7 +123,8 @@ describe('T-423 IMPS-583 -- VO-1 and VO-2 read "before the status date" by day',
     expect(count(diagnose(unstarted(at('2027-05-20', 8))), 'VO-1', 1)).toBe(1)
   })
 
-  // Spec: VO-2 (retired by CR-949), T-019
+  // Spec: VO-2, T-019
+  // Why: VO-2 is retired by CR-949.
   it('VO-2 is retired: a started task past its finish draws no VO-2, on the status day or the day before', () => {
     const started = (finish: string): Document =>
       documentOf(STATUS_AT_NOON, [taskOf(1, { start: at('2027-05-17', 8), finish, actualStart: at('2027-05-17', 8), actualStop: at('2027-05-17', 17) })])
@@ -164,14 +165,20 @@ describe('T-423 IMPS-566 -- the actual to planned duration percent does not make
   })
 })
 
-describe('T-310 VC-7 (retired by CR-949) -- an unstarted task with a stop or a resume date draws no finding', () => {
-  // Spec: VC-7 (retired), T-019, IMPS-388 -- such a GRS JSON is refused (RS-120), so the diagnosis never meets it
+describe('T-310 VC-7 (retired by CR-949) -- an unstarted task with a stop or a resume date never reaches the diagnosis', () => {
+  // Spec: VC-7, T-019, IMPS-388, RS-120
+  // Why: such a GRS JSON is refused as a whole, so VC-7 has nothing left to find.
   it.each([
     ['a stop', { actualStop: at('2027-05-12', 17) }],
     ['a resume date', { plannedResume: at('2027-05-24', 8), isSuspended: true }],
-    ['neither', {}],
-  ] as const)('unstarted with %s: no VC-7 finding', (_name, extra) => {
-    const document = documentOf(STATUS_AT_NOON, [taskOf(1, { start: at('2027-05-24', 8), finish: at('2027-05-28', 17), ...extra })])
+  ] as const)('unstarted with %s: the document is refused by table T-019', (_name, extra) => {
+    expect(() => documentOf(STATUS_AT_NOON, [taskOf(1, { start: at('2027-05-24', 8), finish: at('2027-05-28', 17), ...extra })])).toThrow(
+      /matches no row of table T-019/,
+    )
+  })
+
+  it('unstarted with neither: no VC-7 finding', () => {
+    const document = documentOf(STATUS_AT_NOON, [taskOf(1, { start: at('2027-05-24', 8), finish: at('2027-05-28', 17) })])
     expect(count(diagnose(document), 'VC-7', 1)).toBe(0)
   })
 })
@@ -180,7 +187,6 @@ describe('T-310 VC-7 (retired by CR-949) -- an unstarted task with a stop or a r
 describe('T-423 IMPS-569 / IMPS-581 -- an omission other than VO-5 is told by the aspect word of its own row', () => {
   const ASPECT_OF: Readonly<Record<string, string>> = {
     'VO-1': '実績開始が入力されていない',
-    'VO-2': '予定終了日を過ぎたのに、実績終了も中断も入力されていない',
     'VO-3': '後続が着手しているのに、実績終了が入力されていない',
     'VO-4': '親タスクが 1 つに決まらない',
   }
@@ -198,11 +204,13 @@ describe('T-423 IMPS-569 / IMPS-581 -- an omission other than VO-5 is told by th
     expect(aspectOf(reasonOf(document, 1))).toBe(ASPECT_OF['VO-1'])
   })
 
-  // Spec: IMPS-569, IMPS-581
-  it('VO-2 (started, finish passed, no end) is told as exactly its own aspect word', () => {
-    const document = documentOf(STATUS_AT_NOON, [taskOf(1, { start: at('2027-05-10', 8), finish: at('2027-05-14', 17), actualStart: at('2027-05-10', 8) })])
-    expect(count(diagnose(document), 'VO-2', 1), 'premise: VO-2 stands').toBe(1)
-    expect(aspectOf(reasonOf(document, 1))).toBe(ASPECT_OF['VO-2'])
+  // Spec: VO-2, T-019
+  // Why: VO-2 is retired by CR-949; a started task holds actualStop or actualFinish, so the dictionary keeps no aspect for it.
+  it('VO-2 (retired) draws no finding on a started task past its finish', () => {
+    const document = documentOf(STATUS_AT_NOON, [
+      taskOf(1, { start: at('2027-05-10', 8), finish: at('2027-05-14', 17), actualStart: at('2027-05-10', 8), actualStop: at('2027-05-12', 17) }),
+    ])
+    expect(count(diagnose(document), 'VO-2', 1)).toBe(0)
   })
 
   // Spec: IMPS-569, IMPS-581

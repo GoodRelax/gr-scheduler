@@ -122,7 +122,7 @@ const settingsOf = (turn: Turn): DocumentSettings => {
     scheduleCanvasElements: {
       ...(defaults['scheduleCanvasElements'] as Record<string, unknown>),
       isAssigneeLabelVisible: true,
-      isPercentCompleteLabelVisible: true,
+      isActualToPlannedDurationLabelVisible: true,
       isPlanBarVisible: turn.isPlanVisible,
       isActualBarVisible: turn.isActualVisible,
       isProgressStatusMarkVisible: turn.isProgressMarkerVisible,
