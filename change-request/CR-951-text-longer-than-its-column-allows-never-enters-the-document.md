@@ -218,6 +218,12 @@
 12. 上限の表のユニット（コードの席の問い 2 への答え）。`UF-57`（`Document`、`document.ts`）に置く。`spec-ch5-01.md` の `UF-57` の行に `FR-396`（`OW-1`）を書き、5.3 の結びの数（名指す 158 件、起点をまだ書いていない 14 件、ユニットを決めていない 6 件）を直した（`cr-435` は `Tests  11 passed (11)`）。表 T-064 の `PI-34`（`Document`）に `TEXT_COLUMN_LENGTHS`・`TextColumn`・`codePointCountOf`・`firstCharactersWithin` を足し、`PI-3`（`DocumentStamp`）から `CHANGE_LOG_TEXT_LENGTHS` を外した。`components.json` に `ScreenRenderer` → `Document`（`IMPS-2222`）と `McpToolTranslator` → `Document`（`IMPS-2226`）の辺を足した。
     - ⚠️ 本 PR だけを取り込むと、検査 26b（刊行する名）と `EG-5`（辺）がコードの無い名と辺を赤にする。検査 97 と同じく、本 PR はコードの PR と一緒に取り込む。
     - ⚠️ `TASK_NOTES_MAX_LENGTH`（`PI-1`）は PR 313 が足す名で、本 PR の木には無い。PR 313 と本 PR のうち後に入る側が `PI-1` から外す（8 節）。
+    - 1,000 行を超えるファイルを割る（コードの席の頼み 7、検査 100、`CR-921` の前例）。表 T-075 に 2 行を足す。行とファイルが同時に無いと `tests/contract/units.contract.test.ts` と検査 18 が赤になるので、行はファイルと一緒に Implementer の PR で入れる。
+      - `UF-319` | `DomScreenSurface` | `text-limit-guard.ts` | `non-pure` | 文字の列に書く画面の欄で、列の上限を超える字を入れない（`beforeinput`・貼り付け・ドロップ・変換の確定、`IMPS-2222`〜`IMPS-2224`）。欄に上限の印を付け、字を入れなかったことを告げる手を呼ぶ | — |
+      - `UF-320` | `ScreenRenderer` | `text-limits.ts` | `pure` | 欄の行 ID から書く文字の列を引き、列の上限と項目名を欄に添える（`TextLimit`、`IMPS-2220`・`IMPS-2222`） | — |
+      - 最後の欄は「—」にする。1 つの要求を名指すユニットは 1 つだけで（`cr-435` の「at most once」）、`FR-396` は `UF-57` が名指す。5.3 の結びの数は動かない。
+      - 同じ PR で、`SU-3` のユニットの数（290 → 292）、`changelog.md` の「2 つより多いユニットを持つのは」の文の `ScreenRenderer`（25 → 26）と `DomScreenSurface`（23 → 24）、開発の記録の `W4-adapter.md`・`W5-framework.md` の行、`source-relations.json`（`npm run gen:relations`）を直す（検査 24・33 と `gen:check`、2026-12-30 にこの枝で試して測った）。
+      - 行の文の中で `RS-130`〜`RS-132` を名指さない。理由の行が入るまで、検査 7 が無い行を指すと断る。
     - 部品図（`fig-components` と view の図）と `docs/review/components/components.md` は、クラウドに draw.io と表の道具が無いので作り直していない。統合役が手元で `npm run gen:components` を打つ。`overview.json` は作り直した。
 
 ---
