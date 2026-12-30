@@ -2,8 +2,9 @@
 
 const EDIT_SAFETY_HELP =
   'A write requires expectedStamp. A --dryRun returns the file stamp as expectedStamp and makes no backup.\n' +
-  'An upgrade from GRS JSON 1.x keeps the original bytes at <file>.bak.v1. An existing <file>.bak.v1 blocks the upgrade.\n' +
-  'An edit of an older file saves the newest GRS JSON version. A GRS that knows only the older version cannot open the saved file.'
+  'An edit of an older file saves the newest GRS JSON version. A GRS that knows only an older major version cannot open the saved file.\n' +
+  'Before GRS CLI converts a file of an older major version, GRS CLI also keeps the original content beside the file under a dated name, for example plan-bak-20261230-235100.json. No later edit overwrites the dated file.\n' +
+  'GRS CLI refuses an edit and writes no file when GRS cannot open the edited schedule. GRS CLI reads only UTF-8 text.'
 
 const EDIT_HELP = `${EDIT_SAFETY_HELP}\n` +
   'A write reports the outcome and changedParts. A dry run reports the outcome, expectedStamp, the task, dependency and project field differences, changedTasksOnOpen, and changedParts.\n' +
@@ -55,5 +56,6 @@ export const CLI_ARGUMENT_DESCRIPTIONS: Readonly<Record<string, Readonly<Record<
 export const CLI_OPTIONS_AND_EXIT_CODES = Object.freeze([
   '  --dryRun  Preview an edit and return expectedStamp without writing.',
   '  --writerName NAME  Set the editor name in the schedule stamp. Default: grs-cli.',
+  '  --version  Print the build version of GRS CLI and read no file. Use --version alone.',
   'Exit codes: 0 success, 1 refusal or runtime error, 2 usage error, 3 bundle failure.',
 ])

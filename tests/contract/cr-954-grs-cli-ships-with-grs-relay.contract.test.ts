@@ -1,0 +1,155 @@
+// File: cr-954-grs-cli-ships-with-grs-relay.contract.test: CR-954: SCN-443 to 445 and 452, GRS CLI ships as one file beside GRS Relay.
+
+import { spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
+
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+
+import { PLAN, documentOf, loadTool, makeFolder, removeFolders, renameOf, requestOf, textOf, type Loose } from './cr-954-grs-cli-fixtures'
+
+const ROOT = resolve('.')
+const BUILD = join(ROOT, 'tools', 'grs-cli', 'build-standalone.mjs')
+const BUILD_TIMEOUT_MS = 120_000
+
+let built = ''
+let root = ''
+let pluginFolder = ''
+let plugin: Loose = {}
+
+/** @purity semi-pure-mutable */
+function sha256Of(path: string): string {
+  return createHash('sha256').update(readFileSync(path)).digest('hex')
+}
+
+/** @purity non-pure */
+function node(cwd: string, args: readonly string[]) {
+  return spawnSync(process.execPath, args, { cwd, encoding: 'utf8' })
+}
+
+/** @purity semi-pure-mutable */
+function filesUnder(folder: string, prefix = ''): string[] {
+  return readdirSync(join(folder, prefix), { withFileTypes: true }).flatMap((entry) => {
+    const name = prefix === '' ? entry.name : `${prefix}/${entry.name}`
+    return entry.isDirectory() ? filesUnder(folder, name) : [name]
+  })
+}
+
+beforeAll(async () => {
+  plugin = await loadTool('build_relay_plugin.mjs')
+  const { bundleCli } = await loadTool('grs-cli/build-standalone.mjs')
+  built = join(makeFolder(), 'grs-cli.mjs')
+  const run = node(ROOT, [BUILD, '--out', built, '--sha256'])
+  if (run.status !== 0) throw new Error(run.stderr)
+
+  // Why: the committed GRS CLI belongs to another role, so the temporary root takes one built at the bundle's version.
+  root = makeFolder()
+  for (const name of ['LICENSE', 'NOTICE', 'tools/relay-plugin', 'dist-relay/grs-relay.mcpb']) {
+    mkdirSync(dirname(join(root, name)), { recursive: true })
+    cpSync(join(ROOT, name), join(root, name), { recursive: true })
+  }
+  const manifest = JSON.parse(plugin.entriesOfZip(readFileSync(join(ROOT, 'dist-relay/grs-relay.mcpb'))).get('manifest.json').toString('utf8'))
+  const builtAt = /^Built (\S+?)\. /.exec(manifest.description)![1]!
+  writeFileSync(join(root, 'dist-relay/grs-cli.mjs'), await bundleCli({ isStandalone: true, version: { semver: manifest.version, builtAt } }))
+  plugin.writePluginFiles(root)
+  const inPlugin = filesUnder(join(root, 'plugins')).find((name) => name.endsWith('/cli/grs-cli.mjs'))!
+  pluginFolder = join(root, 'plugins', inPlugin.split('/')[0]!)
+}, BUILD_TIMEOUT_MS)
+
+afterAll(removeFolders)
+
+describe('one file that needs nothing but Node.js (FR-400)', () => {
+  // Spec: IMPS-2277
+  it('SCN-443 help, readTasks, --dryRun, a write and an export succeed in an empty folder outside the repository', () => {
+    const folder = makeFolder({ [PLAN]: textOf(documentOf()) })
+    copyFileSync(built, join(folder, 'grs-cli.mjs'))
+    const run = (...args: string[]) => node(folder, ['grs-cli.mjs', ...args])
+    const stamp = JSON.parse(run('readStamp', PLAN).stdout) as unknown
+    const request = requestOf([renameOf(2, 'Acceptance')], stamp)
+    const calls = [
+      ['--help'],
+      ['readTasks', PLAN],
+      ['applyCommands', PLAN, '--request', request, '--dryRun'],
+      ['applyCommands', PLAN, '--request', request],
+      ['exportMspdi', PLAN, '--fileName', 'out.xml'],
+    ]
+    for (const args of calls) {
+      const ran = run(...args)
+      expect([ran.status, ran.status === 0 ? '' : ran.stderr], args[0]).toEqual([0, ''])
+    }
+    expect(existsSync(join(folder, 'out.xml'))).toBe(true)
+  })
+
+  it('IMPS-2272 the file imports only node: modules', () => {
+    const source = readFileSync(built, 'utf8')
+    const imported = [
+      ...source.matchAll(/^(?:import|export)\s[^'";]*?from\s*["']([^"']+)["']/gm),
+      ...source.matchAll(/^import\s*["']([^"']+)["']/gm),
+      ...source.matchAll(/\bimport\(\s*["']([^"']+)["']\s*\)/g),
+      ...source.matchAll(/\brequire\(\s*["']([^"']+)["']\s*\)/g),
+    ].map((found) => found[1]!)
+    expect(imported).not.toEqual([])
+    expect(imported.filter((name) => !name.startsWith('node:'))).toEqual([])
+  })
+
+  it('IMPS-2272 the same answer comes from any folder that GRS CLI is started in', () => {
+    const folder = makeFolder({ [PLAN]: textOf(documentOf()) })
+    const inside = node(folder, [built, 'readTasks', PLAN])
+    const outside = node(makeFolder(), [built, 'readTasks', join(folder, PLAN)])
+    expect(inside.status).toBe(0)
+    expect([outside.status, outside.stdout]).toEqual([0, inside.stdout])
+  })
+
+  it('IMPS-2273 the bytes hold no absolute path of this checkout', () => {
+    expect(readFileSync(built, 'utf8')).not.toContain(ROOT)
+  })
+
+  it('SCN-445 builds from two places and from another folder give the same bytes', () => {
+    const elsewhere = join(makeFolder(), 'elsewhere.mjs')
+    expect(node(dirname(elsewhere), [BUILD, '--out', elsewhere]).status).toBe(0)
+    expect(sha256Of(elsewhere)).toBe(sha256Of(built))
+
+    const checkout = makeFolder()
+    for (const name of ['tools', 'src', 'docs/spec', 'sample-schedule', 'package.json', 'package-lock.json', 'tsconfig.json']) {
+      if (existsSync(join(ROOT, name))) cpSync(join(ROOT, name), join(checkout, name), { recursive: true })
+    }
+    symlinkSync(join(ROOT, 'node_modules'), join(checkout, 'node_modules'))
+    const copied = join(checkout, 'copied.mjs')
+    const run = node(checkout, [join(checkout, 'tools/grs-cli/build-standalone.mjs'), '--out', copied])
+    expect([run.status, run.status === 0 ? '' : run.stderr]).toEqual([0, ''])
+    expect(sha256Of(copied)).toBe(sha256Of(built))
+  }, BUILD_TIMEOUT_MS)
+})
+
+describe('the plugin of GRS Relay and GRS CLI (FR-400)', () => {
+  // Spec: IMPS-2271, IMPS-2274, IMPS-2276
+  it('SCN-444 the plugin copy, the committed copy and the .sha256 value agree, and --version is the version of GRS Relay', async () => {
+    const { buildVersion } = await loadTool('relay_version.mjs')
+    expect(readFileSync(`${built}.sha256`, 'utf8')).toContain(sha256Of(built))
+    expect(sha256Of(join(pluginFolder, 'cli/grs-cli.mjs'))).toBe(sha256Of(join(root, 'dist-relay/grs-cli.mjs')))
+    const version = node(dirname(built), [built, '--version'])
+    expect(version.stdout.split(' ')[0]).toBe(buildVersion().semver)
+  })
+
+  it('IMPS-2270 the plugin holds the relay in server/ and GRS CLI in cli/, and nothing in bin/', () => {
+    const files = filesUnder(pluginFolder)
+    expect(files).toEqual(expect.arrayContaining(['.claude-plugin/plugin.json', 'server/grs-relay.mjs', 'cli/grs-cli.mjs']))
+    expect(files.filter((name) => name.startsWith('bin/'))).toEqual([])
+    const bundled = plugin.entriesOfZip(readFileSync(join(root, 'dist-relay/grs-relay.mcpb'))).get('server/grs-relay.mjs')!
+    expect(readFileSync(join(pluginFolder, 'server/grs-relay.mjs')).equals(bundled)).toBe(true)
+  })
+
+  // Spec: IMPS-2271
+  it.each(['cli/grs-cli.mjs', 'server/grs-relay.mjs'])('SCN-452 one changed byte in the plugin %s fails the check, which names the file', (name) => {
+    expect(plugin.pluginProblemsOf(root)).toEqual([])
+    const path = join(pluginFolder, name)
+    const original = readFileSync(path)
+    const changed = Buffer.from(original)
+    changed[changed.length - 1] = changed[changed.length - 1]! ^ 1
+    writeFileSync(path, changed)
+    const problems = plugin.pluginProblemsOf(root)
+    writeFileSync(path, original)
+    expect((problems as string[]).join('\n')).toContain(name)
+  })
+})

@@ -1,0 +1,336 @@
+// File: cr-954-grs-cli-writes-a-schedule.contract.test: CR-954: SCN-432 to SCN-439, 446 to 448 and 454, GRS CLI edits the schedule file.
+
+import { chmodSync, lstatSync, mkdirSync, readFileSync, readlinkSync, renameSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+import { convertAlphaToBeta } from '../../tools/grs-json-converter/alpha-to-beta.mjs'
+import { convertEarlyBetaToSemver } from '../../tools/grs-json-converter/early-beta-to-semver.mjs'
+import {
+  CURRENT_VERSION, DESIGN, JOINT_TEST, PLAN, UNIT_TEST, answerOf, apply, documentIn, documentOf, fakeClock, fileText, folderOf,
+  makeFolder, refusalOf, removeFolders, renameOf, requestOf, runCli, stampOfFile, taskIn, taskOf, textOf, type Loose,
+} from './cr-954-grs-cli-fixtures'
+
+const refusedDestination = vi.hoisted(() => ({ path: '' }))
+
+vi.mock('node:fs',
+  /** @purity non-pure */
+  async (importOriginal) => {
+    const fs = await importOriginal<typeof import('node:fs')>()
+    return {
+      ...fs,
+      /** @purity non-pure */
+      renameSync: (from: string, to: string) => {
+        if (to === refusedDestination.path) throw Object.assign(new Error('refused by the test'), { code: 'EPERM' })
+        fs.renameSync(from, to)
+      },
+    }
+  },
+)
+
+afterEach(() => {
+  refusedDestination.path = ''
+  removeFolders()
+})
+
+const NEW_NAME = 'Acceptance'
+const DATED = '\u8a08\u753b-bak-20261230-235100.json'
+const DATED_NEXT = '\u8a08\u753b-bak-20261230-235101.json'
+const BOM = '\uFEFF'
+const OPEN_WARNING = /(cannot|can't|can not|unable to) open/i
+const CURRENT = textOf(documentOf())
+const VERSION_1 = textOf({ ...documentOf(), grsJsonVersion: '1.0.0' })
+const EARLY_BETA_STAMP = '2026-11-29T06:07:34Z'
+const ALPHA = readFileSync('tests/fixtures/alpha/sample-small-website-renewal.ja.json', 'utf8')
+// Why: the converter returns a result object, and only its converted document is a file of that form.
+const EARLY_BETA = (convertAlphaToBeta(JSON.parse(ALPHA.replace(/^\uFEFF/, '')), EARLY_BETA_STAMP) as Loose)['beta'] as Loose
+
+/** @purity non-pure */
+async function firstTaskUidOf(folder: string): Promise<number> {
+  return answerOf(await runCli(folder, ['readDocument', PLAN]))['scheduleData'].tasks[0].uid as number
+}
+
+describe('GRS CLI replaces the file and keeps the earlier content (FR-397)', () => {
+  it('SCN-432 an edit writes the file, keeps the previous bytes in .bak and stamps the writer', async () => {
+    const text = textOf(documentOf(), '\t').replace(/\n/g, '\r\n')
+    const folder = makeFolder({ [PLAN]: text, [`${PLAN}.bak`]: 'an older backup' })
+    const ran = await apply(folder, [renameOf(2, NEW_NAME)])
+    expect(ran.code).toBe(0)
+    expect(taskIn(folder, 2)['name']).toBe(NEW_NAME)
+    expect(readFileSync(join(folder, `${PLAN}.bak`), 'utf8')).toBe(text)
+    const stamp = documentIn(folder)['documentStamp']
+    expect(new Date(stamp.fileSavedAt).getTime()).toBe(new Date(2026, 11, 30, 23, 51, 0).getTime())
+    expect(stamp.lastEditedBy).toEqual({ type: 'agent', name: 'grs-cli' })
+    expect(documentIn(folder)).not.toHaveProperty('writerBuiltAt')
+    const written = fileText(folder)
+    expect(written).toContain('\r\n\t"grsJsonVersion"')
+    expect(written.split('\r\n').join('')).not.toContain('\n')
+    expect(Object.keys(folderOf(folder))).toEqual([PLAN, `${PLAN}.bak`].sort())
+  })
+
+  it('IMPS-2248 --writerName names the writer of the stamp', async () => {
+    const folder = makeFolder({ [PLAN]: CURRENT })
+    const ran = await apply(folder, [renameOf(2, NEW_NAME)], {}, PLAN, ['--writerName', 'night agent'])
+    expect(ran.code).toBe(0)
+    expect(documentIn(folder)['documentStamp'].lastEditedBy).toEqual({ type: 'agent', name: 'night agent' })
+  })
+
+  it.each(['user', '', 'x'.repeat(5000)])('IMPS-2248 --writerName of %j is a usage error that reads nothing', async (writerName) => {
+    const folder = makeFolder()
+    const ran = await runCli(folder, ['applyCommands', PLAN, '--request', '-', '--writerName', writerName], {
+      stdin: () => { throw new Error('standard input was read') },
+    })
+    expect(ran.code).toBe(2)
+    expect(ran.stdout).toBe('')
+    expect(ran.stderr).not.toBe('')
+  })
+
+  it.each([
+    { given: 'no stamp', reason: 'malformedRequest' },
+    { given: 'the stamp from before the person saved', reason: 'staleStamp' },
+  ])('SCN-433 a write with $given is refused as $reason', async ({ given, reason }) => {
+    const folder = makeFolder({ [PLAN]: CURRENT })
+    const stale = await stampOfFile(folder)
+    const saved = documentOf()
+    saved['documentStamp'].documentUpdatedAt = '2026-09-01T00:00:00Z'
+    writeFileSync(join(folder, PLAN), textOf(saved))
+    const before = folderOf(folder)
+    const request = requestOf([renameOf(2, NEW_NAME)], given === 'no stamp' ? undefined : stale)
+    const ran = await runCli(folder, ['applyCommands', PLAN, '--request', request])
+    expect(ran.code).toBe(1)
+    expect(refusalOf(ran)['reason']).toBe(reason)
+    if (reason === 'staleStamp') expect(ran.stdout).toContain('2026-09-01T00:00:00Z')
+    expect(folderOf(folder)).toEqual(before)
+  })
+
+  it('IMPS-2240 a file without a stamp takes the default stamp that readStamp returns', async () => {
+    const document = documentOf()
+    delete document['documentStamp']
+    const folder = makeFolder({ [PLAN]: textOf(document) })
+    const ran = await apply(folder, [renameOf(2, NEW_NAME)])
+    expect(ran.code).toBe(0)
+    expect(taskIn(folder, 2)['name']).toBe(NEW_NAME)
+  })
+
+  it('SCN-434 --dryRun returns the differences and the file stamp and writes nothing', async () => {
+    const folder = makeFolder({ [PLAN]: CURRENT })
+    const before = folderOf(folder)
+    const command = { type: 'editTask', taskUid: 2, set: { finish: '2027-05-18T17:00:00' } }
+    const ran = await runCli(folder, ['applyCommands', PLAN, '--request', requestOf([command]), '--dryRun'])
+    expect(ran.code).toBe(0)
+    const answer = answerOf(ran)
+    expect(answer['outcome'].isAccepted).toBe(true)
+    expect(answer['changedTasks']).toContainEqual({
+      taskUid: 2, field: 'finish', before: '2027-05-14T17:00:00', after: '2027-05-18T17:00:00',
+    })
+    expect(answer['expectedStamp']).toEqual(documentOf()['documentStamp'])
+    expect(folderOf(folder)).toEqual(before)
+  })
+
+  it('IMPS-2241 changedTasks of an older file holds only what the command changed', async () => {
+    const folder = makeFolder({ [PLAN]: VERSION_1 })
+    const ran = await runCli(folder, ['applyCommands', PLAN, '--request', requestOf([renameOf(2, NEW_NAME)]), '--dryRun'])
+    expect(answerOf(ran)['changedTasks']).toEqual([{ taskUid: 2, field: 'name', before: JOINT_TEST, after: NEW_NAME }])
+    expect(answerOf(ran)).toHaveProperty('changedTasksOnOpen')
+  })
+
+  it.each([
+    { label: 'a task', command: renameOf(2, NEW_NAME), parts: [] as string[] },
+    { label: 'the project', command: { type: 'setStatusDateToNow' }, parts: ['scheduleData.project'] },
+  ])('IMPS-2251 changedParts of an edit of $label is $parts', async ({ command, parts }) => {
+    const folder = makeFolder({ [PLAN]: CURRENT })
+    const dry = await runCli(folder, ['applyCommands', PLAN, '--request', requestOf([command]), '--dryRun'])
+    expect(answerOf(dry)['changedParts']).toEqual(parts)
+    const written = await apply(folder, [command])
+    expect(written.code).toBe(0)
+    expect(answerOf(written)['changedParts']).toEqual(parts)
+  })
+})
+
+describe('GRS CLI converts an older file and keeps the content from before (FR-397)', () => {
+  it.each([
+    { form: 'alpha', text: ALPHA, version: undefined },
+    { form: 'early beta', text: textOf(EARLY_BETA), version: undefined },
+    { form: 'GRS JSON 1.0.0', text: textOf((convertEarlyBetaToSemver(EARLY_BETA, EARLY_BETA_STAMP, '1.0.0') as Loose)['doc']), version: '1.0.0' },
+  ])('SCN-435 two edits of an $form file keep the unconverted bytes in one dated file', async ({ text, version }) => {
+    const folder = makeFolder({ [PLAN]: text })
+    const uid = await firstTaskUidOf(folder)
+    const clock = fakeClock()
+    const first = await apply(folder, [renameOf(uid, NEW_NAME)], { clock })
+    expect(first.code).toBe(0)
+    const firstWritten = readFileSync(join(folder, PLAN), 'utf8')
+    const second = await apply(folder, [renameOf(uid, `${NEW_NAME} 2`)], { clock })
+    expect(second.code).toBe(0)
+    expect(documentIn(folder)['grsJsonVersion']).toBe(CURRENT_VERSION)
+    expect(Object.keys(folderOf(folder))).toEqual([DATED, PLAN, `${PLAN}.bak`].sort())
+    expect(readFileSync(join(folder, DATED), 'utf8')).toBe(text)
+    expect(readFileSync(join(folder, `${PLAN}.bak`), 'utf8')).toBe(firstWritten)
+    expect(first.stderr).toContain(DATED)
+    expect(first.stderr).toMatch(OPEN_WARNING)
+    expect(answerOf(first)['grsJsonVersion'].after).toBe(CURRENT_VERSION)
+    if (version !== undefined) expect(answerOf(first)['grsJsonVersion'].before).toBe(version)
+  })
+
+  it('IMPS-2244 a minor version rise is told in the answer, with no cannot-open warning and no dated file', async () => {
+    const folder = makeFolder({ [PLAN]: textOf({ ...documentOf(), grsJsonVersion: '2.0.0' }) })
+    const ran = await apply(folder, [renameOf(2, NEW_NAME)])
+    expect(ran.code).toBe(0)
+    expect(answerOf(ran)['grsJsonVersion']).toEqual({ before: '2.0.0', after: CURRENT_VERSION })
+    expect(ran.stderr).toContain(CURRENT_VERSION)
+    expect(ran.stderr).not.toMatch(OPEN_WARNING)
+    expect(Object.keys(folderOf(folder))).toEqual([PLAN, `${PLAN}.bak`].sort())
+  })
+
+  it.each(['file', 'folder'])('SCN-436 a %s that already has the dated name stays and the next second is used', async (kind) => {
+    const folder = makeFolder({ [PLAN]: VERSION_1 })
+    if (kind === 'file') writeFileSync(join(folder, DATED), 'an earlier conversion backup')
+    else mkdirSync(join(folder, DATED))
+    const earlier = folderOf(folder)[DATED]
+    const ran = await apply(folder, [renameOf(2, NEW_NAME)])
+    expect(ran.code).toBe(0)
+    expect(folderOf(folder)[DATED]).toBe(earlier)
+    expect(readFileSync(join(folder, DATED_NEXT), 'utf8')).toBe(VERSION_1)
+  })
+
+  it('IMPS-2252 a file name without an extension takes the date at its end', async () => {
+    const folder = makeFolder({ plan: VERSION_1 })
+    expect((await apply(folder, [renameOf(2, NEW_NAME)], {}, 'plan')).code).toBe(0)
+    expect(readFileSync(join(folder, 'plan-bak-20261230-235100'), 'utf8')).toBe(VERSION_1)
+  })
+})
+
+describe('GRS CLI refuses or does nothing and leaves the folder as it was (FR-397)', () => {
+  // Spec: IMPS-2245
+  it.each(['content', 'file entity', 'permission'])('SCN-437 a change of the %s after the open is refused as fileChanged', async (what) => {
+    const folder = makeFolder({ [PLAN]: CURRENT })
+    const path = join(folder, PLAN)
+    const theirs = what === 'content' ? textOf(documentOf([taskOf(1, 'theirs')])) : CURRENT
+    let after: Record<string, string> = {}
+    const ran = await apply(folder, [renameOf(2, NEW_NAME)], {
+      wrap: (real) => ({
+        /** @purity non-pure */
+        writeFileIfUnchanged: (...args) => {
+          if (what === 'content') writeFileSync(path, theirs)
+          if (what === 'file entity') {
+            writeFileSync(`${path}.theirs`, theirs)
+            renameSync(`${path}.theirs`, path)
+          }
+          if (what === 'permission') chmodSync(path, 0o600)
+          after = folderOf(folder)
+          return real.writeFileIfUnchanged(...args)
+        },
+      }),
+    })
+    expect(ran.code).toBe(1)
+    expect(refusalOf(ran)['reason']).toBe('fileChanged')
+    expect(readFileSync(path, 'utf8')).toBe(theirs)
+    expect(folderOf(folder)).toEqual(after)
+  })
+
+  // Spec: IMPS-2249
+  it('SCN-438 a command that changes nothing writes nothing', async () => {
+    const folder = makeFolder({ [PLAN]: CURRENT })
+    const before = folderOf(folder)
+    const ran = await apply(folder, [renameOf(2, JOINT_TEST)])
+    expect(ran.code).toBe(0)
+    expect(folderOf(folder)).toEqual(before)
+  })
+
+  it.each([
+    { form: 'current', text: CURRENT, backup: true },
+    { form: 'current', text: CURRENT, backup: false },
+    { form: 'GRS JSON 1.0.0', text: VERSION_1, backup: true },
+    { form: 'GRS JSON 1.0.0', text: VERSION_1, backup: false },
+  ])('SCN-439 a refused replacement of a $form file (.bak before: $backup) restores the folder', async ({ text, backup }) => {
+    const folder = makeFolder(backup ? { [PLAN]: text, [`${PLAN}.bak`]: 'the earlier backup' } : { [PLAN]: text })
+    const before = folderOf(folder)
+    refusedDestination.path = join(folder, PLAN)
+    expect((await apply(folder, [renameOf(2, NEW_NAME)])).code).toBe(1)
+    expect(folderOf(folder)).toEqual(before)
+    refusedDestination.path = ''
+    expect((await apply(folder, [renameOf(2, NEW_NAME)])).code).toBe(0)
+    expect(taskIn(folder, 2)['name']).toBe(NEW_NAME)
+  })
+
+  // Spec: IMPS-2246
+  it.each([
+    { state: 'the file is read-only', text: CURRENT },
+    { state: 'a folder has the .bak name', text: CURRENT },
+    { state: 'a folder has the .bak name of an older file', text: VERSION_1 },
+  ])('SCN-446 $state: refused with exit 1 and nothing changes', async ({ state, text }) => {
+    const folder = makeFolder({ [PLAN]: text })
+    if (state === 'the file is read-only') chmodSync(join(folder, PLAN), 0o444)
+    else mkdirSync(join(folder, `${PLAN}.bak`))
+    const before = folderOf(folder)
+    expect((await apply(folder, [renameOf(2, NEW_NAME)])).code).toBe(1)
+    expect(folderOf(folder)).toEqual(before)
+  })
+
+  // Spec: IMPS-2246
+  it('SCN-447 a symbolic link stays a link, and its target is edited with the backup beside it', async () => {
+    const other = makeFolder({ [PLAN]: CURRENT })
+    const folder = makeFolder()
+    const link = 'link.json'
+    symlinkSync(join(other, PLAN), join(folder, link))
+    expect((await apply(folder, [renameOf(2, NEW_NAME)], {}, link)).code).toBe(0)
+    expect(taskIn(other, 2)['name']).toBe(NEW_NAME)
+    expect(readFileSync(join(other, `${PLAN}.bak`), 'utf8')).toBe(CURRENT)
+    expect(lstatSync(join(folder, link)).isSymbolicLink()).toBe(true)
+    expect(readlinkSync(join(folder, link))).toBe(join(other, PLAN))
+    expect(Object.keys(folderOf(folder))).toEqual([link])
+  })
+
+  it('SCN-448 the byte order mark, the missing final line end and the permission are kept', async () => {
+    const folder = makeFolder({ [PLAN]: BOM + CURRENT.trimEnd() })
+    chmodSync(join(folder, PLAN), 0o640)
+    expect((await apply(folder, [renameOf(2, NEW_NAME)])).code).toBe(0)
+    const written = readFileSync(join(folder, PLAN), 'utf8')
+    expect(written.startsWith(BOM)).toBe(true)
+    expect(written.endsWith('}')).toBe(true)
+    expect(statSync(join(folder, PLAN)).mode & 0o777).toBe(0o640)
+    expect(statSync(join(folder, `${PLAN}.bak`)).mode & 0o777).toBe(0o640)
+  })
+
+  it('SCN-454 a schedule with a date that does not exist is not written until the date is fixed', async () => {
+    const tasks = [taskOf(1, DESIGN), taskOf(2, JOINT_TEST, { start: '2027-02-30T08:00:00' }), taskOf(3, UNIT_TEST)]
+    const folder = makeFolder({ [PLAN]: textOf(documentOf(tasks)) })
+    const before = folderOf(folder)
+    const refused = await apply(folder, [renameOf(3, NEW_NAME)])
+    expect(refused.code).toBe(1)
+    expect(refusalOf(refused)['reason']).toBe('documentInvalid')
+    expect(refused.stdout).toContain('"/scheduleData/tasks/1/start"')
+    expect(folderOf(folder)).toEqual(before)
+    const fixed = await apply(folder, [{ type: 'editTask', taskUid: 2, set: { start: '2027-03-01T08:00:00' } }])
+    expect(fixed.code).toBe(0)
+    expect(taskIn(folder, 2)['start']).toBe('2027-03-01T08:00:00')
+  })
+
+  it.each([
+    {
+      fault: 'a parent that no task has',
+      document: documentOf([taskOf(1, DESIGN), taskOf(2, JOINT_TEST, { parentTaskUid: 999 })]),
+    },
+    {
+      fault: 'a project calendar without a working weekday',
+      document: ((made: Loose) => {
+        for (const calendar of made['scheduleData'].calendars) {
+          for (const day of calendar.weekDays) {
+            day.dayWorking = false
+            delete day.workingTimes
+          }
+          delete calendar.exceptions
+        }
+        return made
+      })(documentOf()),
+    },
+  ])('IMPS-2242 $fault: the schedule is not written', async ({ document }) => {
+    const folder = makeFolder({ [PLAN]: textOf(document) })
+    const before = folderOf(folder)
+    const request = requestOf([renameOf(1, NEW_NAME)], document['documentStamp'])
+    const ran = await runCli(folder, ['applyCommands', PLAN, '--request', request])
+    expect(ran.code).toBe(1)
+    expect(refusalOf(ran)['reason']).toBe('documentInvalid')
+    expect(folderOf(folder)).toEqual(before)
+  })
+})

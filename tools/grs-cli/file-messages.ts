@@ -11,6 +11,26 @@ const FILE_ERROR_CAUSES = Object.freeze({
   ENOTDIR: 'not a directory',
 })
 
+// Why: runNamedFileOperation passes this error on unchanged, so the core can tell which refusal the unread bytes cause.
+export class NotUtf8Error extends Error {
+  /** @purity pure */
+  constructor() {
+    super('the bytes are not UTF-8 text')
+  }
+}
+
+// Spec: IMPS-2267
+// Trap: Buffer.toString('utf8') replaces unreadable bytes with U+FFFD without an error; ignoreBOM keeps a leading BOM in the text.
+/** @purity pure */
+export function utf8TextOf(bytes: Uint8Array): string {
+  try {
+    return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes)
+  } catch (error) {
+    if (error instanceof TypeError) throw new NotUtf8Error()
+    throw error
+  }
+}
+
 type FileSystemError = NodeJS.ErrnoException & { readonly dest?: string }
 
 /** @purity pure */
@@ -44,6 +64,7 @@ export function runNamedFileOperation<T>(givenName: string, resolvedPaths: reado
   try {
     return operation()
   } catch (error) {
+    if (error instanceof NotUtf8Error) throw error
     throw new Error(fileErrorMessageOf(error, givenName, resolvedPaths), { cause: error })
   }
 }

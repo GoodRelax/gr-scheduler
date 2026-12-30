@@ -3,9 +3,10 @@
 //     npm run build:relay-plugin           write plugins/<pluginName>/ and .claude-plugin/marketplace.json
 //     npm run build:relay-plugin:check     red when a written file differs from what this script writes, or plugins/ holds a stray file
 //
-// Nothing here builds the relay again. The plugin's MCP server is the very file server/grs-relay.mjs inside
+// Nothing here builds the relay or GRS CLI again. The plugin's MCP server is the very file server/grs-relay.mjs inside
 // dist-relay/grs-relay.mcpb (the bundle the Integrator commits after a passing GT-2), copied byte for byte,
-// so the plugin and the bundle of one version run the same code. The version, the description and the two
+// so the plugin and the bundle of one version run the same code. cli/grs-cli.mjs is the committed
+// dist-relay/grs-cli.mjs, copied byte for byte too, and its version must be the bundle's. The version, the description and the two
 // settings come from the bundle's manifest.json for the same reason. The outward names come from
 // tools/relay-plugin/names.json alone, and the two READMEs from the templates beside it.
 //
@@ -20,12 +21,13 @@ import { fileURLToPath } from 'node:url'
 import { inflateRawSync } from 'node:zlib'
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)))
-const BUNDLE = join(ROOT, 'dist-relay', 'grs-relay.mcpb')
-const TEMPLATES = join(ROOT, 'tools', 'relay-plugin')
-const NAMES = join(TEMPLATES, 'names.json')
+const BUNDLE = 'dist-relay/grs-relay.mcpb'
+const CLI = 'dist-relay/grs-cli.mjs'
+const TEMPLATES = 'tools/relay-plugin'
 const PLUGINS_FOLDER = 'plugins'
 const MARKETPLACE_FILE = '.claude-plugin/marketplace.json'
 const SERVER_ENTRY = 'server/grs-relay.mjs'
+const CLI_ENTRY = 'cli/grs-cli.mjs'
 const REPOSITORY = 'https://github.com/GoodRelax/gr-scheduler'
 const HOMEPAGE = 'https://goodrelax.github.io/gr-scheduler/'
 const LICENSE_ID = 'Apache-2.0'
@@ -179,14 +181,26 @@ export function marketplaceOf(names, manifest) {
 }
 
 /** @purity semi-pure-mutable */
-function expectedFiles() {
-  if (!existsSync(BUNDLE)) fail('dist-relay/grs-relay.mcpb is missing -- it is committed; check out the branch again')
-  const names = checkedNames(JSON.parse(readFileSync(NAMES, 'utf8')))
-  const entries = entriesOfZip(readFileSync(BUNDLE))
+function committedBytesOf(root, path) {
+  const absolute = join(root, path)
+  if (!existsSync(absolute)) throw new Error(`${path} is missing -- run \`npm run build:relay\` and commit the file`)
+  return readFileSync(absolute)
+}
+
+// Spec: FR-400, IMPS-2270, IMPS-2271, IMPS-2274
+// Temporary: skills/ and the GRS CLI words of the READMEs and descriptions are absent. Until: the owner settles the texts.
+/** @purity semi-pure-mutable */
+export function pluginFilesOf(root) {
+  const template = (name) => textOf(committedBytesOf(root, `${TEMPLATES}/${name}`))
+  const names = checkedNames(JSON.parse(template('names.json')))
+  const entries = entriesOfZip(committedBytesOf(root, BUNDLE))
+  const cli = committedBytesOf(root, CLI)
   const manifestBytes = entries.get('manifest.json')
   const server = entries.get(SERVER_ENTRY)
-  if (manifestBytes === undefined || server === undefined) fail(`the bundle lacks manifest.json or ${SERVER_ENTRY}`)
+  if (manifestBytes === undefined || server === undefined) throw new Error(`the bundle lacks manifest.json or ${SERVER_ENTRY}`)
   const manifest = JSON.parse(textOf(manifestBytes))
+  // Why: the bundler folds the version line of --version into one text, so the bytes alone tell a file of another version.
+  if (!cli.includes(`${manifest.version} (built `)) throw new Error(`${CLI} does not hold the version ${manifest.version} of ${BUNDLE}`)
   const values = {
     pluginName: names.pluginName,
     displayName: names.displayName,
@@ -200,45 +214,69 @@ function expectedFiles() {
     [`${plugin}/.claude-plugin/plugin.json`, Buffer.from(jsonText(pluginManifestOf(names, manifest)), 'utf8')],
     [`${plugin}/.mcp.json`, Buffer.from(jsonText(mcpConfigOf(names, manifest)), 'utf8')],
     [`${plugin}/${SERVER_ENTRY}`, server],
-    [`${plugin}/README.md`, Buffer.from(filled(textOf(readFileSync(join(TEMPLATES, 'README.md'))), values), 'utf8')],
-    [`${plugin}/README-ja.md`, Buffer.from(filled(textOf(readFileSync(join(TEMPLATES, 'README-ja.md'))), values), 'utf8')],
-    [`${plugin}/LICENSE`, Buffer.from(textOf(readFileSync(join(ROOT, 'LICENSE'))), 'utf8')],
-    [`${plugin}/NOTICE`, Buffer.from(textOf(readFileSync(join(ROOT, 'NOTICE'))), 'utf8')],
+    [`${plugin}/${CLI_ENTRY}`, cli],
+    [`${plugin}/README.md`, Buffer.from(filled(template('README.md'), values), 'utf8')],
+    [`${plugin}/README-ja.md`, Buffer.from(filled(template('README-ja.md'), values), 'utf8')],
+    [`${plugin}/LICENSE`, Buffer.from(textOf(committedBytesOf(root, 'LICENSE')), 'utf8')],
+    [`${plugin}/NOTICE`, Buffer.from(textOf(committedBytesOf(root, 'NOTICE')), 'utf8')],
     [MARKETPLACE_FILE, Buffer.from(jsonText(marketplaceOf(names, manifest)), 'utf8')],
   ])
 }
 
 /** @purity semi-pure-mutable */
-function filesUnder(folder) {
+function filesUnder(root, folder) {
   if (!existsSync(folder)) return []
   return readdirSync(folder, { withFileTypes: true, recursive: true })
     .filter((entry) => entry.isFile())
-    .map((entry) => relative(ROOT, join(entry.parentPath, entry.name)).split(sep).join('/'))
+    .map((entry) => relative(root, join(entry.parentPath, entry.name)).split(sep).join('/'))
+}
+
+/** @purity semi-pure-mutable */
+function strayFilesOf(root, expected) {
+  return filesUnder(root, join(root, PLUGINS_FOLDER)).filter((path) => !expected.has(path))
+}
+
+// Spec: IMPS-2271
+/** @purity semi-pure-mutable */
+export function pluginProblemsOf(root) {
+  const expected = pluginFilesOf(root)
+  const drifted = [...expected].filter(([path, bytes]) => {
+    const absolute = join(root, path)
+    return !existsSync(absolute) || Buffer.compare(readFileSync(absolute), bytes) !== 0
+  })
+  return [...drifted.map(([path]) => `DRIFTED  ${path}`), ...strayFilesOf(root, expected).map((path) => `STRAY    ${path}`)]
+}
+
+/** @purity non-pure */
+export function writePluginFiles(root) {
+  const expected = pluginFilesOf(root)
+  const stray = strayFilesOf(root, expected)
+  if (stray.length > 0) throw new Error(`plugins/ holds files this script does not write: ${stray.join(', ')} -- remove them first`)
+  for (const [path, bytes] of expected) {
+    const absolute = join(root, path)
+    mkdirSync(dirname(absolute), { recursive: true })
+    writeFileSync(absolute, bytes)
+  }
+  return [...expected.keys()]
 }
 
 /** @purity non-pure */
 function main() {
-  const isCheck = process.argv.includes('--check')
-  const expected = expectedFiles()
-  const stray = filesUnder(join(ROOT, PLUGINS_FOLDER)).filter((path) => !expected.has(path))
-  if (isCheck) {
-    const drifted = [...expected].filter(([path, bytes]) => {
-      const absolute = join(ROOT, path)
-      return !existsSync(absolute) || Buffer.compare(readFileSync(absolute), bytes) !== 0
-    })
-    for (const [path] of drifted) process.stderr.write(`DRIFTED  ${path}\n`)
-    for (const path of stray) process.stderr.write(`STRAY    ${path}\n`)
-    if (drifted.length > 0 || stray.length > 0) fail('run `npm run build:relay-plugin` and commit the result')
-    process.stdout.write(`OK       ${expected.size} plugin files match dist-relay/grs-relay.mcpb and tools/relay-plugin/\n`)
+  if (!process.argv.includes('--check')) {
+    const written = writePluginFiles(ROOT)
+    process.stdout.write(`wrote ${written.length} files: ${written.join(', ')}\n`)
     return
   }
-  if (stray.length > 0) fail(`plugins/ holds files this script does not write: ${stray.join(', ')} -- remove them first`)
-  for (const [path, bytes] of expected) {
-    const absolute = join(ROOT, path)
-    mkdirSync(dirname(absolute), { recursive: true })
-    writeFileSync(absolute, bytes)
-  }
-  process.stdout.write(`wrote ${expected.size} files: ${[...expected.keys()].join(', ')}\n`)
+  const problems = pluginProblemsOf(ROOT)
+  for (const one of problems) process.stderr.write(`${one}\n`)
+  if (problems.length > 0) fail('run `npm run build:relay-plugin` and commit the result')
+  process.stdout.write(`OK       the plugin files match ${BUNDLE}, ${CLI} and ${TEMPLATES}/\n`)
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) main()
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  try {
+    main()
+  } catch (error) {
+    fail(error.message)
+  }
+}
