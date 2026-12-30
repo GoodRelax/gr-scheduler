@@ -17,6 +17,7 @@ export type MspdiRefusalReason =
   | 'unusableScheduleValue'
   | 'duplicateTaskUid'
   | 'missingParentTask'
+  | 'predecessorCycle'
 
 // Why: element is the last two steps of the path, as RS-109 names it; value is the text as the file holds it.
 export interface UnusableMspdiValue {

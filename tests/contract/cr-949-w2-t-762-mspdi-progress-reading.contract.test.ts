@@ -396,6 +396,23 @@ describe('T-762 references and task values', () => {
     expect(reading).toMatchObject({ ok: false, reason: 'duplicateTaskUid' })
   })
 
+  it('MR-10 should refuse a ring of predecessor links, a link to the task itself included', () => {
+    const link = (uid: number): string => `<PredecessorLink><PredecessorUID>${String(uid)}</PredecessorUID><Type>1</Type></PredecessorLink>`
+    const rings = [
+      mspdiTask(1, PLANNED_START, PLANNED_FINISH, link(3)) + mspdiTask(2, PLANNED_START, PLANNED_FINISH, link(1))
+        + mspdiTask(3, PLANNED_START, PLANNED_FINISH, link(2)),
+      mspdiTask(1, PLANNED_START, PLANNED_FINISH, link(1)),
+    ]
+    for (const tasks of rings) expect(documentFromMspdi(mspdiText({ tasks }), HOST)).toMatchObject({ ok: false, reason: 'predecessorCycle' })
+  })
+
+  it('MR-10 should read a chain and a diamond of predecessor links, which close no ring', () => {
+    const link = (uid: number): string => `<PredecessorLink><PredecessorUID>${String(uid)}</PredecessorUID><Type>1</Type></PredecessorLink>`
+    const diamond = mspdiTask(1, PLANNED_START, PLANNED_FINISH) + mspdiTask(2, PLANNED_START, PLANNED_FINISH, link(1))
+      + mspdiTask(3, PLANNED_START, PLANNED_FINISH, link(1)) + mspdiTask(4, PLANNED_START, PLANNED_FINISH, link(2) + link(3))
+    expect(readingOf(diamond).document.scheduleData.tasks).toHaveLength(4)
+  })
+
   it('MR-15 should refuse a surviving child whose parent was excluded', () => {
     const child = mspdiTask(2, PLANNED_START, PLANNED_FINISH)
       .replace('<OutlineLevel>1</OutlineLevel>', '<OutlineLevel>2</OutlineLevel>')
