@@ -5,6 +5,18 @@
 
 import type { FieldCommit, FieldEditPhaseChange, PropertyControl, PropertyFieldKey } from '../../adapter/screen-renderer/screen-renderer'
 import { HOST_ENTER, STYLE, made } from './dom-screen-surface'
+import {
+  leaveOutOverLongUrl,
+  listenTextLimits,
+  markTextLimit,
+  textLimitGuardOf,
+  tookUnsettledWrite,
+  titleWithinLimit,
+  type ListenTo,
+  type TextLimit,
+  type TextLimitGuard,
+  type TextLimitHands,
+} from './text-limit-guard'
 
 
 const HOST_ESCAPE_KEY = 'Escape'
@@ -320,7 +332,7 @@ interface FieldEditingHands {
   readonly marks: FieldMarks
   // Why: the surfaces whose fields settle as the panel's do; the IN-4 field rung leaves a field for its holder.
   readonly holdersOfFields: WeakSet<object>
-  readonly listen: (type: string, listener: (event: Event) => void) => void
+  readonly listen: ListenTo
   readonly noteFieldEdit: (kind: FieldEditPhaseChange['kind'], row: string) => void
   readonly keepFieldCommit: (commit: FieldCommit | null) => void
   readonly keepPastedTitleCommit: (commit: FieldCommit) => void
@@ -395,6 +407,7 @@ interface PanelFieldHold {
   takenBack: { readonly control: TextEntryControl; readonly value: string } | null
   // Why: the title a paste into the URL field filled; it is written when that edit ends, and Esc takes it back (IN-4).
   pastedTitle: PastedTitle | null
+  textLimitGuard: TextLimitGuard | null
 }
 
 interface PastedTitle {
@@ -413,6 +426,7 @@ function panelFieldHoldOf(hands: FieldEditingHands): PanelFieldHold {
     currentSurfacePanelFieldHoldState: surfacePanelFieldHoldStateMachine.initial,
     takenBack: null,
     pastedTitle: null,
+    textLimitGuard: null,
   }
 }
 
@@ -480,7 +494,7 @@ function settleHeldCommit(panel: PanelFieldHold, held: SurfaceHeldText, commit: 
   // Trap: ask the joint row before it settles: settling empties it.
   const isJointRow = panel.jointRow.holds(held.control)
   if (isJointRow) panel.hands.keepFieldCommit(panel.jointRow.settle())
-  else if (commit !== null && commit.text !== held.valueAtFocus) panel.hands.keepFieldCommit(commit)
+  else keepChangedCommit(panel, held, commit)
   // Why: with the URL, so both are spent before a press on the title field starts a gesture that refuses writes.
   settlePastedTitle(panel, held.control)
   return isJointRow
@@ -502,10 +516,23 @@ function holdPanelFieldOnFocus(panel: PanelFieldHold, event: Event): void {
   movePanelFieldHold(panel, panelFieldHoldOnFocus(control))
 }
 
+// Spec: IMPS-2223
+// Why: a text cut to the limit is written by the guard, which the host never reports as a change (PR 318, heavy 3).
+/** @purity non-pure */
+function settleGuardWrite(panel: PanelFieldHold, held: SurfaceHeldText): void {
+  if (!panel.jointRow.holds(held.control)) keepChangedCommit(panel, held, fieldCommitOf(panel.hands.marks, held.control))
+}
+
+/** @purity non-pure */
+function keepChangedCommit(panel: PanelFieldHold, held: SurfaceHeldText, commit: FieldCommit | null): void {
+  if (commit !== null && commit.text !== held.valueAtFocus) panel.hands.keepFieldCommit(commit)
+}
+
 /** @purity non-pure */
 function settlePanelFieldOnFocusOut(panel: PanelFieldHold, event: Event): void {
   if (!panel.jointRow.holds((event as FocusEvent).relatedTarget)) panel.hands.keepFieldCommit(panel.jointRow.settle())
   const held = heldTextOf(panel.currentSurfacePanelFieldHoldState)
+  if (held !== null && tookUnsettledWrite(panel.textLimitGuard, held.control)) settleGuardWrite(panel, held)
   panel.hands.keepFieldCommit(panel.keyedDate.settle(held?.control ?? null, held?.valueAtFocus ?? ''))
   movePanelFieldHold(panel, surfacePanelFieldHoldStateMachine.initial)
 }
@@ -636,13 +663,15 @@ function fillHyperlinkOnPaste(panel: PanelFieldHold, event: Event): void {
   const pasted = pastedHyperlinkOf(event)
   if (pasted === null) return
   if (typeof event.preventDefault === 'function') event.preventDefault()
+  if (leaveOutOverLongUrl(panel.textLimitGuard, event.target, pasted.address)) return
   if (typeof control.select === 'function') control.select()
   typeIntoControl(panel.hands.host, control, pasted.address)
   if (pasted.title === '') return
   const title = titleControlOf(panel, named.key)
   if (title === null || title.control.value.trim() !== '') return
-  title.control.value = pasted.title
-  panel.pastedTitle = { addressControl: control, titleControl: title.control, commit: { row: title.row, key: title.key, text: pasted.title } }
+  const text = titleWithinLimit(panel.textLimitGuard, title.control, pasted.title)
+  title.control.value = text
+  panel.pastedTitle = { addressControl: control, titleControl: title.control, commit: { row: title.row, key: title.key, text } }
 }
 
 // Trap: keep this order: on one press the panel reads a date key, then Enter.
@@ -705,17 +734,20 @@ interface DocumentTitleField {
   currentSurfaceDocumentTitleFieldState: SurfaceDocumentTitleFieldState
   documentTitleBox: HTMLElement | null
   documentTitleShown: string
+  documentTitleLimit: TextLimit | undefined
+  textLimitGuard: TextLimitGuard | null
 }
 
 /** @purity pure */
 function documentTitleFieldOf(hands: FieldEditingHands): DocumentTitleField {
-  return { hands, currentSurfaceDocumentTitleFieldState: surfaceDocumentTitleFieldStateMachine.initial, documentTitleBox: null, documentTitleShown: '' }
+  return { hands, currentSurfaceDocumentTitleFieldState: surfaceDocumentTitleFieldStateMachine.initial, documentTitleBox: null, documentTitleShown: '', documentTitleLimit: undefined, textLimitGuard: null }
 }
 
 /** @purity non-pure */
-function holdDocumentTitle(documentTitle: DocumentTitleField, box: HTMLElement, shown: string): void {
+function holdDocumentTitle(documentTitle: DocumentTitleField, box: HTMLElement, shown: string, limit?: TextLimit): void {
   documentTitle.documentTitleBox = box
   documentTitle.documentTitleShown = shown
+  documentTitle.documentTitleLimit = limit
 }
 
 // Spec: FR-035, IMPS-1220
@@ -726,6 +758,9 @@ function openDocumentTitleField(documentTitle: DocumentTitleField): void {
   const drawn = made(documentTitle.hands.host, 'input', STYLE.documentTitleEntry)
   drawn.setAttribute('type', 'text')
   drawn.setAttribute('data-field-row', DOCUMENT_TITLE_TASK_GROUP)
+  markTextLimit(drawn, documentTitle.documentTitleLimit)
+  const guard = documentTitle.textLimitGuard
+  if (guard !== null) listenTextLimits(guard, (type, listener) => drawn.addEventListener(type, listener))
   const entry = drawn as HTMLElement & TextEntryControl
   entry.value = documentTitle.documentTitleShown
   documentTitle.hands.marks.controlKeys.set(drawn, { row: DOCUMENT_TITLE_TASK_GROUP, key: DOCUMENT_TITLE_KEY })
@@ -798,6 +833,8 @@ function watchDocumentTitleField(documentTitle: DocumentTitleField, field: HTMLE
   })
   field.addEventListener('focusout', /** @purity non-pure */ () => {
     if (!isStanding()) return
+    // Why: the host raises no change for the text the guard cut, so leaving the field settles it.
+    if (tookUnsettledWrite(documentTitle.textLimitGuard, entry)) settleDocumentTitle(documentTitle)
     closeDocumentTitleField(documentTitle)
   })
   field.addEventListener('keydown', /** @purity non-pure */ (event: Event) => {
@@ -912,7 +949,7 @@ function settleFieldsOnPressOutside(unlock: WatermarkUnlockHold, documentTitle: 
 
 // Spec: IMPS-3
 /** @purity non-pure */
-export function fieldEditingOf(host: Document, propertiesPanel: HTMLElement, marks: FieldMarks) {
+export function fieldEditingOf(host: Document, propertiesPanel: HTMLElement, marks: FieldMarks, textLimits?: TextLimitHands) {
   const holdersOfFields = new WeakSet<object>()
   const { listen, watchAlso } = fieldListenersOf(propertiesPanel, holdersOfFields)
   const shared = fieldEditingHandsOf(host, propertiesPanel, listen, { marks, holdersOfFields })
@@ -920,6 +957,13 @@ export function fieldEditingOf(host: Document, propertiesPanel: HTMLElement, mar
   const documentTitle = documentTitleFieldOf(shared.hands)
   const unlock = watermarkUnlockHoldOf(shared.hands)
   listenPanelFieldEdits(panel)
+  // Trap: after listenPanelFieldEdits, so a URL paste the panel took is seen as taken.
+  if (textLimits !== undefined) {
+    const guard = textLimitGuardOf(host, textLimits)
+    panel.textLimitGuard = guard
+    documentTitle.textLimitGuard = guard
+    listenTextLimits(guard, listen)
+  }
 
   // Why: on the host, not the root or readScreenPartAt: the schedule is outside this tree,
   // and readScreenPartAt is also asked on hover, which would end an edit.
@@ -933,7 +977,7 @@ export function fieldEditingOf(host: Document, propertiesPanel: HTMLElement, mar
     isHeldTextUntouched: (): boolean => isHeldTextUntouched(panel),
     panelKeyAfterCommits: shared.panelKeyAfterCommits,
     isDocumentTitleOpen: (): boolean => documentTitle.currentSurfaceDocumentTitleFieldState.kind !== 'closed',
-    holdDocumentTitle: (box: HTMLElement, shown: string): void => holdDocumentTitle(documentTitle, box, shown),
+    holdDocumentTitle: (box: HTMLElement, shown: string, limit?: TextLimit): void => holdDocumentTitle(documentTitle, box, shown, limit),
     holdWatermarkUnlock: (drawnModal: DrawnWatermarkUnlockModal | null): void => holdWatermarkUnlock(unlock, drawnModal),
     holdNotificationShowing: shared.holdNotificationShowing,
     focusPropertyField: (row: string): boolean => focusPropertyField(panel, documentTitle, row),

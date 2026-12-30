@@ -4,6 +4,7 @@
 // @purity    pure
 
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
+import { codePointCountOf, firstCharactersWithin } from '../../entity/document-model/document/document'
 import {
   NOTIFICATION_DISPLAY_OF_REASON,
   type ScreenSession,
@@ -24,16 +25,18 @@ import type {
   OpenModal,
   OpenSurface,
   ConfirmationAnswer,
+  OverLongTextReading,
   ScreenViewReadings,
 } from './screen-renderer'
 import { displayLanguageOf } from './screen-renderer'
-import { confirmationAnswers, downloadPageAddress, questionCell, questionHeadMark, reasonHeadMark, reasonSurfaceWords, reportLineNamed, type HeadMarked, type InsertedValues } from './notifications'
+import { characterCountText, confirmationAnswers, datePlaceWord, downloadPageAddress, filledOnce, questionCell, questionHeadMark, reasonHeadMark, reasonSurfaceWords, reportLineNamed, type HeadMarked, type InsertedValues } from './notifications'
 import { assignmentWords, iconHint, iconLabel, keysWords } from './tooltips'
 import { dateText } from './table-window'
 import { defaultWorkingTimesText } from './holiday-settings'
 import { fixedFitSpanOf } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import iconRoster from './icon-roster.json'
 import exportFormats from './export-formats.json'
+import propertyItems from './property-items.json'
 import displayWords from './display-words.json'
 import helpRoster from './help-roster.json'
 import license from './license.json'
@@ -461,24 +464,129 @@ export interface RelayConnectionModal extends OpenSurface {
 export interface BrokenSpotsWords {
   readonly text: string
   readonly nextStep: string
+  // Why: told after nextStep, and alone when nothing but over-long text is listed (IMPS-2014).
+  readonly cutNextStep: string
   readonly columnsHeading: string
   readonly tasksHeading: string
   readonly leftOutTaskNames: readonly (string | null)[]
+  readonly cutTextsHeading: string
+  readonly cutTextLines: readonly string[]
+  readonly leftOutHyperlinkUrlsHeading: string
+  readonly leftOutHyperlinkUrlLines: readonly string[]
 }
 
 /** @purity pure */
 function brokenSpotsWordsOf(readings: ScreenViewReadings, language: DisplayLanguage): BrokenSpotsWords | null {
   const leftOutTaskNames = readings.leftOutTaskNames ?? null
   if (leftOutTaskNames === null) return null
-  const word = (part: string): string => DIFFERENCE_REVIEW_WORDS_BY_PART.get(part)?.text[language] ?? NO_WORDS
+  const word = (part: string): string => differenceReviewWord(part, language)
+  const cutTexts = readings.cutTexts ?? []
+  const urls = readings.leftOutHyperlinkUrls ?? []
+  const isLeavingOut = (readings.unreadColumns ?? []).length > 0 || leftOutTaskNames.length > 0
   return {
     text: word('brokenSpotsText'),
-    nextStep: word('brokenSpotsNextStep'),
+    nextStep: isLeavingOut ? word('brokenSpotsNextStep') : NO_WORDS,
+    cutNextStep: cutTexts.length + urls.length > 0 ? word('brokenSpotsCutNextStep') : NO_WORDS,
     columnsHeading: word('leftOutColumnsHeading'),
     tasksHeading: word('leftOutTasksHeading'),
     leftOutTaskNames,
+    cutTextsHeading: word('cutTextsHeading'),
+    cutTextLines: cutTexts.map(/** @purity pure */ (one) => overLongTextLine(one, language)),
+    leftOutHyperlinkUrlsHeading: word('leftOutHyperlinkUrlsHeading'),
+    leftOutHyperlinkUrlLines: urls.map(/** @purity pure */ (one) => overLongTextLine(one, language)),
   }
 }
+
+/** @purity pure */
+function differenceReviewWord(part: string, language: DisplayLanguage): string {
+  return DIFFERENCE_REVIEW_WORDS_BY_PART.get(part)?.text[language] ?? NO_WORDS
+}
+
+// Spec: IMPS-2014
+const SHOWN_NAME_LENGTH = 20
+
+const CUT_NAME_MARK = '\u2026'
+
+// Spec: IMPS-2014, T-016, T-224
+// Why: the item word of each text column; a column no item shows is told by its key.
+const ITEM_ROW_OF_TEXT_COLUMN: ReadonlyMap<string, string> = new Map([
+  ...propertyItems.items.map(/** @purity pure */ (item) => [`${item.appliesTo}.${item.columns.join('/')}`, item.specTableRowId] as const),
+  ['Project.name', 'PF-1'],
+  ['Project.subject', 'PF-2'],
+  ['Project.category', 'PF-3'],
+  ['Project.company', 'PF-4'],
+  ['Project.manager', 'PF-5'],
+  ['Project.author', 'PF-6'],
+  ['Resource.name', 'RQ-2'],
+])
+
+// Why: datePlaces already names each holder kind; the resource has its own differenceReview part.
+const HOLDER_PART_OF_KIND: Readonly<Record<string, string>> = {
+  Task: 'task',
+  TaskGroup: 'taskGroup',
+  CommentBox: 'commentBox',
+  BaselineTask: 'baselineTask',
+  Calendar: 'calendar',
+  Exception: 'exceptionDay',
+  Project: 'project',
+}
+
+const ITEM_WORDS = new Map([
+  ...displayWords.properties.map((entry) => [entry.specTableRowId, entry.label] as const),
+  ...displayWords.documentInfoItems.map((entry) => [entry.specTableRowId, entry.text] as const),
+  ...displayWords.resourceListColumns.map((entry) => [entry.specTableRowId, entry.text] as const),
+])
+
+// Spec: IMPS-2014
+// Why: the document title and an exception name have no item row; the line uses the words the screen gives those fields.
+type PartWords = readonly { readonly part: string; readonly text: { readonly ja: string; readonly en: string } }[]
+const UNROWED_COLUMN_WORDS: readonly (readonly [string, string, PartWords])[] = [
+  ['Project.title', 'documentName', displayWords.delayReportMarkdown],
+  ['Exception.name', 'exceptionName', displayWords.holidaySettings],
+]
+const ITEM_WORDS_OF_UNROWED_COLUMN = new Map(
+  UNROWED_COLUMN_WORDS.map(/** @purity pure */ ([column, part, words]) => [column, words.find((entry) => entry.part === part)?.text] as const),
+)
+
+// Spec: IMPS-2014
+/** @purity pure */
+function overLongTextLine(one: OverLongTextReading, language: DisplayLanguage): string {
+  const row = ITEM_ROW_OF_TEXT_COLUMN.get(one.column)
+  const words = row === undefined ? ITEM_WORDS_OF_UNROWED_COLUMN.get(one.column) : ITEM_WORDS.get(row)
+  const item = words?.[language] ?? one.column.slice(one.column.indexOf('.') + 1)
+  return filledOnce(differenceReviewWord('cutTextRow', language), {
+    object: holderText(one, language),
+    item,
+    count: characterCountText(one.characterCount),
+    limit: characterCountText(one.characterLimit),
+  })
+}
+
+/** @purity pure */
+function holderText(one: OverLongTextReading, language: DisplayLanguage): string {
+  const part = HOLDER_PART_OF_KIND[one.holderKind]
+  const entity = part === undefined
+    ? (one.holderKind === 'Resource' ? differenceReviewWord('resource', language) : one.holderKind)
+    : datePlaceWord(part, language)
+  if (one.holderKind === 'Project' || one.holderKind === 'ScheduleData') return entity
+  if (one.holderName === null) {
+    const number = String(one.holderNumber)
+    return filledOnce(differenceReviewWord('numberedHolder', language), { entity, number, ordinal: `${number}${ordinalSuffixOf(one.holderNumber)}` })
+  }
+  const shown = firstCharactersWithin(one.holderName, SHOWN_NAME_LENGTH)
+  const name = codePointCountOf(shown) < codePointCountOf(one.holderName) ? `${shown}${CUT_NAME_MARK}` : shown
+  return filledOnce(differenceReviewWord('namedHolder', language), { entity, name })
+}
+
+// Why: 1st, 2nd, 3rd, 4th; 11th to 13th take th.
+/** @purity pure */
+function ordinalSuffixOf(number: number): string {
+  const lastTwo = number % 100
+  if (lastTwo >= 11 && lastTwo <= 13) return 'th'
+  return ORDINAL_SUFFIXES[number % 10] ?? 'th'
+}
+
+const ORDINAL_SUFFIXES: Readonly<Record<number, string>> = { 1: 'st', 2: 'nd', 3: 'rd' }
 
 // Spec: IMPS-2020, FR-022
 // Why: one surface, two uses: the broken-spots question offers IC-170 and IC-97, a merge every entry but IC-170.

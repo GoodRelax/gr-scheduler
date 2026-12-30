@@ -66,14 +66,6 @@ export interface ChangeLogEntry {
 // a scalar is not imported across components.
 /** ET-29 of table T-056. */
 type UtcInstant = string
-
-// Spec: IMPS-2125, AT-132, AT-228, AT-229, AT-230
-export const CHANGE_LOG_TEXT_LENGTHS = {
-  changeDescription: { min: 1, max: 65535 },
-  affectedArea: { min: 1, max: 512 },
-  reason: { min: 1, max: 65535 },
-  remarks: { min: 1, max: 65535 },
-} as const
 // </generated>
 
 // Spec: IMPS-1062, IMPS-1063
