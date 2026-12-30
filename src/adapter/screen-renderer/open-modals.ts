@@ -113,6 +113,8 @@ const IMPORT_REPORT_REASON = 'RS-50'
 
 const MISSING_TASKS_REASON = 'RS-73'
 
+const SKIPPED_LINKS_REASON = 'RS-121'
+
 const UNREAD_TIMES_REASON = 'RS-114'
 
 const DEFAULT_WORKING_TIMES_SLOT = '{defaultWorkingTimes}'
@@ -122,6 +124,12 @@ const DEFAULT_WORKING_TIMES_SLOT = '{defaultWorkingTimes}'
 /** @purity pure */
 function exceptionDayLinesOf(readings: ScreenViewReadings): readonly string[] {
   return (readings.exceptionDaysWithUnreadTimes ?? []).map((one) => [dateText(one.fromDate), one.name ?? ''].filter((part) => part !== '').join(' '))
+}
+
+// Spec: MR-18, RS-121
+/** @purity pure */
+function skippedLinkLinesOf(readings: ScreenViewReadings): readonly string[] {
+  return (readings.skippedPredecessorLinks ?? []).map((one) => `${one.successorName ?? ''} -> UID ${one.predecessorUid}`.trim())
 }
 
 // Spec: MG-14, U-62, RS-73
@@ -147,6 +155,7 @@ type ReportedReason = Pick<ImportReportLine, 'reason' | 'count' | 'names'> & { r
 function reportLinesOf(readings: ScreenViewReadings, language: DisplayLanguage): readonly ImportReportLine[] {
   const named: readonly ReportedReason[] = [
     { reason: IMPORT_REPORT_REASON, count: null, names: readings.droppedTaskNames ?? [] },
+    { reason: SKIPPED_LINKS_REASON, count: null, names: skippedLinkLinesOf(readings) },
     { reason: MISSING_TASKS_REASON, count: null, names: readings.missingTaskNames ?? [] },
     { reason: UNREAD_TIMES_REASON, count: null, names: exceptionDayLinesOf(readings) },
   ]

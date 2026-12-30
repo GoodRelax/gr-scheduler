@@ -763,6 +763,7 @@ export interface ScreenViewReadings {
   readonly unreadColumns?: readonly string[]
   readonly leftOutTaskNames?: readonly (string | null)[] | null
   readonly droppedTaskNames?: readonly (string | null)[]
+  readonly skippedPredecessorLinks?: readonly { readonly successorName: string | null; readonly predecessorUid: number }[]
   readonly missingTaskNames?: readonly (string | null)[]
   // Spec: RS-114
   readonly exceptionDaysWithUnreadTimes?: readonly { readonly fromDate: string; readonly name: string | null }[]
