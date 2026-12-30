@@ -935,8 +935,9 @@ function writtenAssignments(
     const unitsPercent = assignees.unitsPercentByAssignmentUid.get(assignment.uid)
     const carried = Object.fromEntries(Object.entries(assignment.grs?.passthrough ?? {})
       .filter(([name]) => !EXCLUDED_ASSIGNMENT_PASSTHROUGH_CHILDREN.has(name)))
-    // Why: a row whose resource the document lacks is no assignee EX-41 rebuilds, so it goes back as it came (IMPS-878).
-    if (unitsPercent === undefined && !resourceUids.has(assignment.resourceUid ?? Number.NaN)) {
+    // Why: a row without a task or whose resource the document lacks is no assignee EX-41 rebuilds, so it goes back as it came (IMPS-878).
+    const isAssignee = assignment.taskUid !== undefined && resourceUids.has(assignment.resourceUid ?? Number.NaN)
+    if (unitsPercent === undefined && !isAssignee) {
       const asCame = writtenChildren(PATHS.assignment, writtenColumns(assignment, ASSIGNMENT_COLUMNS), assignment.grs?.passthrough ?? {})
       rows.push({ uid: assignment.uid, element: { name: 'Assignment', text: '', children: asCame } })
     }

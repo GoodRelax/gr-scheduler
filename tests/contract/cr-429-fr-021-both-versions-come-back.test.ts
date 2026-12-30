@@ -79,7 +79,20 @@ describe('FR-021 -- a pj12 file, read and written without an edit', () => {
 
   it('FR-021, NR-6: comes back equal to the file once T-228 has normalized both', () => {
     const text = mspdiText(pj12Fixture())
-    expect(normalizedRoundTrip(roundTrip(text))).toEqual(normalizedRoundTrip(text))
+    const pair = normalizedRoundTrip(text, roundTrip(text))
+    expect(pair.written).toEqual(pair.source)
+  })
+
+  // Spec: NR-7, EX-11, EX-50, IMPS-878
+  it('NR-7: a Contact or a constraint lost from an unmoved leaf task is still seen, as only EX-11 targets and parents rebuild them', () => {
+    const text = mspdiText(pj12Fixture()).replace('<Name>Spans</Name>', '<Name>Spans</Name><Contact>Kim</Contact>')
+    const back = roundTrip(text)
+    expect(back, 'premise: the leaf keeps its Contact').toContain('<Contact>Kim</Contact>')
+    expect(back, 'premise: the unmoved task keeps its constraint').toContain('<ConstraintType>4</ConstraintType>')
+    for (const lost of [back.replace('<Contact>Kim</Contact>', ''), back.replace('<ConstraintType>4</ConstraintType>', '<ConstraintType>0</ConstraintType>')]) {
+      const pair = normalizedRoundTrip(text, lost)
+      expect(pair.written).not.toEqual(pair.source)
+    }
   })
 
   it('DV-2: SaveVersion comes back as it arrived', () => {
@@ -94,7 +107,8 @@ describe('FR-021 -- a pj12 file, read and written without an edit', () => {
 
   it('FR-021, NR-6 (DFC-563): the OutlineCode file comes back equal as well', () => {
     const text = mspdiText(pj12Fixture({ outlineCodes: true }))
-    expect(normalizedRoundTrip(roundTrip(text))).toEqual(normalizedRoundTrip(text))
+    const pair = normalizedRoundTrip(text, roundTrip(text))
+    expect(pair.written).toEqual(pair.source)
   })
 })
 
@@ -116,7 +130,8 @@ describe('FR-021 -- a pj15 file holding every element pj15 adds, read and writte
 
   it('FR-021, NR-6: comes back equal to the file once T-228 has normalized both', () => {
     const text = mspdiText(pj15Fixture())
-    expect(normalizedRoundTrip(roundTrip(text))).toEqual(normalizedRoundTrip(text))
+    const pair = normalizedRoundTrip(text, roundTrip(text))
+    expect(pair.written).toEqual(pair.source)
   })
 
   it('DV-2: SaveVersion 14 comes back as it arrived', () => {

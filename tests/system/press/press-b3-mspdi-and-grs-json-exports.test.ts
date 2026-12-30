@@ -86,10 +86,13 @@ const REBUILT_BY_EXPORT: Readonly<Record<string, readonly string[]>> = {
   '>Project': ['FinishDate', 'CalendarUID'],
   'Tasks>Task': [
     'Start', 'Finish', 'Duration', 'ActualStart', 'ActualFinish', 'Stop', 'Resume', 'ResumeValid', 'PercentComplete',
-    'ActualDuration', 'RemainingDuration', 'PercentWorkComplete', 'PhysicalPercentComplete', 'ConstraintType',
-    'ConstraintDate', 'ManualStart', 'ManualFinish', 'ManualDuration', 'FreeSlack', 'TotalSlack', 'StartSlack',
-    'FinishSlack', 'CalendarUID', 'IgnoreResourceCalendar', 'Contact', ...WORK_AND_COST,
+    'ActualDuration', 'RemainingDuration', 'PercentWorkComplete', 'PhysicalPercentComplete', 'CalendarUID',
+    'IgnoreResourceCalendar', ...WORK_AND_COST,
   ],
+  // Spec: EX-11, EX-12
+  'ex11Target>Task': ['ConstraintType', 'ConstraintDate', 'ManualStart', 'ManualFinish', 'ManualDuration', 'FreeSlack', 'TotalSlack', 'StartSlack', 'FinishSlack'],
+  // Spec: EX-50
+  'parent>Task': ['Contact'],
   'Assignments>Assignment': ['Start', 'Finish', 'ActualStart', 'ActualFinish', 'Stop', 'Resume', 'PercentWorkComplete', 'Units', ...WORK_AND_COST],
   'Resources>Resource': WORK_AND_COST,
   'Task>Baseline': WORK_AND_COST,
@@ -131,6 +134,9 @@ async function mspdiDifferences(
         const isRebuilt = (parent: Element, k: Element): boolean => {
           const listed = rebuilt[(parent.parentElement?.localName ?? '') + '>' + parent.localName] ?? []
           if (listed.includes(k.localName)) return true
+          const isTask = parent.parentElement?.localName === 'Tasks'
+          if (isTask && ex11Targets.has(uidOf(parent)) && (rebuilt['ex11Target>Task'] ?? []).includes(k.localName)) return true
+          if (isTask && parents.has(uidOf(parent)) && (rebuilt['parent>Task'] ?? []).includes(k.localName)) return true
           const number = [...k.children].find((c) => c.localName === 'Number')?.textContent
           return parent.parentElement?.localName === 'Tasks' && k.localName === 'Baseline' && number === '0'
         }
@@ -171,7 +177,23 @@ async function mspdiDifferences(
           for (let i = 0; i < Math.min(la.length, lb.length); i++) walk(la[i]!, lb[i]!, path + '/' + local + '[' + i + ']')
         }
       }
-      walk(parse(left), parse(right), '')
+      const leftRoot = parse(left)
+      const rightRoot = parse(right)
+      // Why: EX-11 rewrites only a task whose written Start or Finish moved; EX-50 rebuilds only a parent's Contact.
+      const tasksIn = (root: Element): Element[] => [...root.children].filter((k) => k.localName === 'Tasks').flatMap((k) => [...k.children])
+      const leafOf = (task: Element, name: string): string => [...task.children].find((k) => k.localName === name)?.textContent ?? ''
+      const leftByUid = new Map(tasksIn(leftRoot).map((t) => [uidOf(t), t]))
+      const ex11Targets = new Set<string>()
+      const parents = new Set<string>()
+      const rightTasks = tasksIn(rightRoot)
+      rightTasks.forEach((task, at) => {
+        const before = leftByUid.get(uidOf(task))
+        const moved = (name: string): boolean => before === undefined || Date.parse(leafOf(task, name)) !== Date.parse(leafOf(before, name))
+        if (moved('Start') || moved('Finish')) ex11Targets.add(uidOf(task))
+        const next = rightTasks[at + 1]
+        if (next !== undefined && Number(leafOf(next, 'OutlineLevel')) > Number(leafOf(task, 'OutlineLevel'))) parents.add(uidOf(task))
+      })
+      walk(leftRoot, rightRoot, '')
       return out
     },
     { left, right, options, rebuilt: REBUILT_BY_EXPORT },

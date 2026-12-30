@@ -378,3 +378,15 @@ describe('CR-949 W7 -- a carried assignment to UID 0 in a file without a project
     expect(blocksNamed(written(document), 'Assignment').map((each) => fieldOf(each, 'TaskUID'))).toContain('0')
   })
 })
+
+describe('CR-949 W7 -- an assignment with a resource and no task', () => {
+  // Spec: EX-41, IMPS-878, FR-021
+  it('goes back as it came, as EX-41 rebuilds only the assignees of a task', () => {
+    const lone = '<Assignment><UID>9</UID><ResourceUID>1</ResourceUID><Units>1</Units></Assignment>'
+    const document = accepted(PROJECT_LIBRE_FILE.replace('</Assignments>', `${lone}\n  </Assignments>`))
+    const back = blocksNamed(written(document), 'Assignment').find((each) => fieldOf(each, 'UID') === '9')
+    expect(back, 'IMPS-878: the row is not lost').toBeDefined()
+    expect(back === undefined ? null : fieldOf(back, 'ResourceUID')).toBe('1')
+    expect(back === undefined ? null : fieldOf(back, 'TaskUID')).toBeNull()
+  })
+})

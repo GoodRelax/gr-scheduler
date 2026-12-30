@@ -161,7 +161,8 @@ describe('MR-2 -- children of one name keep the order they arrived in', () => {
   it('MR-2: definitions, weekdays, working times, outline values and links come back in their order', () => {
     const text = mspdiText(withSameNameReversed(pj12Fixture({ outlineCodes: true })))
     expect(text).toContain('<DayType>7</DayType>')
-    expect(normalizedRoundTrip(roundTrip(text))).toEqual(normalizedRoundTrip(text))
+    const pair = normalizedRoundTrip(text, roundTrip(text))
+    expect(pair.written).toEqual(pair.source)
   })
 
   it('MR-2: the order is the arrived one and not a sorted one -- the links of task 4 read 3 then 2', () => {
