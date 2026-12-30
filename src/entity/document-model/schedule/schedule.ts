@@ -234,7 +234,6 @@ export {
   tasksPlannedBeforePredecessorFinish,
   tasksWithActualAfter,
 } from './task-problems'
-export { TASK_NOTES_MAX_LENGTH } from './schedule-entities'
 
 /** @purity pure */
 export function taskByUid(schedule: ScheduleData, uid: number): Task | null {

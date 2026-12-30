@@ -119,7 +119,7 @@ const EVENT_VARIANTS: Readonly<Record<string, readonly Loose[]>> = {
   documentFileRead: [false, true].map((isReplacePermitted) => ({ question: question('QN-5'), isReplacePermitted })),
   documentOpenFailed: [{}],
   mergeMappingAsked: [{ mergeCandidates: CANDIDATES, unreadColumns: ['Notes'] }],
-  brokenSpotsAsked: [{ unreadColumns: ['colour'], leftOutTaskNames: ['Design'] }],
+  brokenSpotsAsked: [{ unreadColumns: ['colour'], leftOutTaskNames: ['Design'], cutTexts: [], leftOutHyperlinkUrls: [] }],
   brokenSpotsAccepted: [{}],
   documentOpenApplied: [
     { droppedTaskNames: [], missingTaskNames: [], reportedCounts: [], openedFileName: 'next.xml', openChoice: 'replace', isHandedDocument: false },

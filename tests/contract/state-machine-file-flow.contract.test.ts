@@ -110,7 +110,7 @@ const FILE_OPERATION_VALUES: Readonly<Record<string, readonly Loose[]>> = {
   importingDocument: [{}],
   awaitingMergeMapping: [{ mergeCandidates: CANDIDATES, unreadColumns: ['Cost'] }],
   // Spec: FR-382, IMPS-2014
-  awaitingBrokenSpotsAnswer: ['chooser', 'drop'].map((openRoute) => ({ openRoute, unreadColumns: ['colour'], leftOutTaskNames: ['Design', null] })),
+  awaitingBrokenSpotsAnswer: ['chooser', 'drop'].map((openRoute) => ({ openRoute, unreadColumns: ['colour'], leftOutTaskNames: ['Design', null], cutTexts: [{ holderKind: 'Task', holderName: 'Design', holderNumber: 1, column: 'Task.name', characterCount: 600, characterLimit: 512 }], leftOutHyperlinkUrls: [] })),
   leavingOutBrokenSpots: ['chooser', 'drop', 'reopen', 'baseline'].map((openRoute) => ({ openRoute })),
   writingDocumentFile: [{ fixBundle: null }, { fixBundle: FIX_BUNDLE }],
 }
@@ -199,7 +199,10 @@ const EVENT_VARIANTS: Readonly<Record<string, readonly Loose[]>> = {
   documentFileRead: [false, true].map((isReplacePermitted) => ({ question: question('QN-5'), incomingFile: { fileName: 'next.json', byteLength: 120, documentTitle: null }, isReplacePermitted })),
   documentOpenFailed: [{}],
   mergeMappingAsked: [{ mergeCandidates: CANDIDATES, unreadColumns: ['Notes'] }],
-  brokenSpotsAsked: [{ unreadColumns: ['colour'], leftOutTaskNames: ['Design'] }, { unreadColumns: [], leftOutTaskNames: [null] }],
+  brokenSpotsAsked: [
+    { unreadColumns: ['colour'], leftOutTaskNames: ['Design'], cutTexts: [], leftOutHyperlinkUrls: [] },
+    { unreadColumns: [], leftOutTaskNames: [null], cutTexts: [{ holderKind: 'Task', holderName: 'Design', holderNumber: 1, column: 'Task.name', characterCount: 600, characterLimit: 512 }], leftOutHyperlinkUrls: [{ holderKind: 'Task', holderName: 'Design', holderNumber: 1, column: 'Task.name', characterCount: 600, characterLimit: 512 }] },
+  ],
   brokenSpotsAccepted: [{}],
   documentOpenApplied: [
     { droppedTaskNames: ['Task C', null], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts: [], openedFileName: 'next.xml', openChoice: 'replace', isHandedDocument: false },
@@ -308,7 +311,13 @@ function expectedCarried(target: string, before: Loose, event: Loose): Loose {
   if (target === 'leavingOutBrokenSpots') return { openRoute: before['openRoute'] }
   if (target === 'readingDocumentFile') return { openRoute: openRouteOf(event) }
   if (target === 'awaitingBrokenSpotsAnswer') {
-    return { openRoute: before['openRoute'], unreadColumns: event['unreadColumns'], leftOutTaskNames: event['leftOutTaskNames'] }
+    return {
+      openRoute: before['openRoute'],
+      unreadColumns: event['unreadColumns'],
+      leftOutTaskNames: event['leftOutTaskNames'],
+      cutTexts: event['cutTexts'],
+      leftOutHyperlinkUrls: event['leftOutHyperlinkUrls'],
+    }
   }
   if (target === 'awaitingMergeMapping') return { mergeCandidates: event['mergeCandidates'], unreadColumns: event['unreadColumns'] }
   if (target === 'writingDocumentFile') {

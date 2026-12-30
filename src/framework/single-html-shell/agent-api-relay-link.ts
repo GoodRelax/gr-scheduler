@@ -6,6 +6,7 @@
 import { answerRelayedCall } from '../../adapter/agent-api-endpoint/agent-api-endpoint'
 import { openSurfaceNameIn, type SessionEvent } from '../../use-case/advance-screen-session/advance-screen-session'
 import type { FrameLoop, FrameLoopHands, FrameLoopParts } from './frame-loop'
+import { TEXT_COLUMN_LENGTHS, codePointCountOf } from '../../entity/document-model/document/document'
 
 // Why: read off answerRelayedCall, the name table T-064 PI-17 lists; importing the
 // types by name would cross the folder with names the table does not hold (check 26b).
@@ -129,12 +130,18 @@ export function relayPageAdmittedOf(text: unknown): RelayAdmission | null {
   const { method, id, params } = read as Record<string, unknown>
   if (method !== PAGE_ADMITTED || id !== undefined) return null
   const given = typeof params === 'object' && params !== null ? (params as Record<string, unknown>) : {}
-  const callerName = given['callerName']
   return {
     isRelayUpdateRecommended: given['isRelayUpdateRecommended'] === true,
     isPageUpdateRecommended: given['isPageUpdateRecommended'] === true,
-    callerName: typeof callerName === 'string' && callerName.trim() !== '' ? callerName : null,
+    callerName: stampableCallerNameOf(given['callerName']),
   }
+}
+
+// Spec: ED-2, IMPS-2226
+/** @purity pure */
+function stampableCallerNameOf(callerName: unknown): string | null {
+  if (typeof callerName !== 'string' || callerName.trim() === '') return null
+  return codePointCountOf(callerName) > TEXT_COLUMN_LENGTHS['Editor.name'].max ? null : callerName
 }
 
 /** @purity pure */
@@ -149,7 +156,7 @@ function relayRequestOf(text: unknown): RelayRequest | null {
   if (typeof read !== 'object' || read === null) return null
   const { id, method, params, callerName } = read as Record<string, unknown>
   if (typeof id !== 'number' && typeof id !== 'string') return null
-  return { id, method, params, callerName: typeof callerName === 'string' && callerName !== '' ? callerName : null }
+  return { id, method, params, callerName: stampableCallerNameOf(callerName) }
 }
 
 // Spec: AG-12

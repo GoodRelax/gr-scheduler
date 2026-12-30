@@ -551,7 +551,12 @@ RELAY_CONNECTION_DIALOG_PARTS = ('title', 'addressLabel', 'addressHint',
 # CR-865: the two lines and the two headings the same surface shows when it
 # asks about the broken spots of a same-version document (FR-382, IMPS-2014).
 DIFFERENCE_REVIEW_PARTS = ('separateNote', 'originMatchNote', 'brokenSpotsText', 'brokenSpotsNextStep',
-                           'leftOutColumnsHeading', 'leftOutTasksHeading')
+                           'leftOutColumnsHeading', 'leftOutTasksHeading',
+                           # CR-951: the over-long text IMPS-2014 lists, and the
+                           # holder each line names (the kinds come from datePlaces).
+                           'brokenSpotsCutNextStep', 'cutTextsHeading',
+                           'leftOutHyperlinkUrlsHeading', 'cutTextRow',
+                           'namedHolder', 'numberedHolder', 'resource')
 # CR-677: the one line the Save As Dialog (U-54, FR-096) shows under its
 # format grid while the document fixes its fit span (S-532, CR-690). No
 # table holds it as a row, so it is HELD HERE, the same move as

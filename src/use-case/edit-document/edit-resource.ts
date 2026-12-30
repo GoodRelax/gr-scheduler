@@ -27,7 +27,7 @@ export interface EditResourceSet {
   readonly name?: NonNullable<Resource['name']>
 }
 export type EditResourceClear = '/name'
-const EDIT_RESOURCE_CLEARS: readonly EditResourceClear[] = ['/name']
+export const EDIT_RESOURCE_CLEARS: readonly EditResourceClear[] = ['/name']
 
 // Spec: T-108
 export type ResourceCommand =

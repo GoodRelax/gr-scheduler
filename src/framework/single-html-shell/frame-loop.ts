@@ -269,6 +269,9 @@ export type ReopenRoadOf = NonNullable<AgentApiSeams['reopenOpenedFile']>
 export type ReopenPermission = Parameters<ReopenRoadOf>[0]
 export type ReopenApplied = Awaited<ReturnType<ReopenRoadOf>>
 
+type FieldLimitTold = Pick<Extract<SessionEvent, { type: 'notificationRaised' }>, 'fieldName' | 'characterLimit'>
+const NO_FIELD_LIMIT: FieldLimitTold = { fieldName: null, characterLimit: null }
+
 export interface FrameLoop {
   hasUnsavedEdits(): boolean
   holdDocument(call: HeldDocumentCall): void
@@ -318,6 +321,9 @@ export interface FrameLoop {
   expectStartupRelayAdmission(): void
   /** @purity non-pure */
   raiseStartupNotification(reason: StartupNotificationReason, affectedCount?: number | null, insertedValues?: OffsetDateValueTold): void
+  // Spec: IMPS-2222, IMPS-2223, IMPS-2224
+  /** @purity non-pure */
+  raiseTextLimitNotification(reason: NotificationReason, fieldName: string, characterLimit: number, leftOutCount: number | null): void
   /** @purity non-pure */
   fullScreenChanged(isFullScreen: boolean): void
   // Spec: IMPS-2092
@@ -741,8 +747,8 @@ export function frameLoop(
 
   // Spec: FR-076, NT-3, T-233, T-286
   /** @purity non-pure */
-  function raiseNotification(reason: NotificationReason, affectedCount: number | null): void {
-    sendToSession({ type: 'notificationRaised', reason, affectedCount, callerName: CALLER_NAMED_REASONS.has(reason) ? relayConnection.readRelayCallerName() : null }, null)
+  function raiseNotification(reason: NotificationReason, affectedCount: number | null, limit = NO_FIELD_LIMIT): void {
+    sendToSession({ type: 'notificationRaised', reason, affectedCount, callerName: CALLER_NAMED_REASONS.has(reason) ? relayConnection.readRelayCallerName() : null, ...limit }, null)
     if (isSizeSettled(environment)) ask(parts)
   }
 
@@ -830,6 +836,8 @@ export function frameLoop(
       if (isAgentApiEnabledIn(session)) watch(true, false)
     },
     ...relayConnection.loopMembers,
+    /** @purity non-pure */
+    raiseTextLimitNotification: (reason, fieldName, characterLimit, leftOutCount) => raiseNotification(reason, leftOutCount, { fieldName, characterLimit }),
     /** @purity non-pure */
     raiseStartupNotification(reason: StartupNotificationReason, affectedCount: number | null = null, insertedValues?: OffsetDateValueTold): void {
       if (NOTIFICATION_DISPLAY_OF_REASON[reason] !== 'report') return raiseNotification(reason, affectedCount)
