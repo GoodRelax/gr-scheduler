@@ -4,7 +4,7 @@
 // @purity    non-pure
 
 import type { Document } from '../../entity/document-model/document/document'
-import { actualToPlannedDurationPercentReaderOf } from '../../use-case/edit-document/edit-document'
+import { actualToPlannedDurationPercentCounterOf } from '../../use-case/edit-document/edit-document'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import type { Selection } from '../../entity/document-model/selection/selection'
 import {
@@ -151,7 +151,7 @@ export function isSamePictureInputs(a: PictureInputs, b: PictureInputs): boolean
 function documentLayoutFor(inputs: PictureInputs, lent: LentDocumentLayout | null): DocumentLayout {
   if (lent !== null && isSameDocumentLayoutInputs(lent.laidWith, inputs)) return lent.documentLayout
   return documentLayoutOf(inputs.schedule, inputs.settings, inputs.regions, undefined, inputs.taskGroupControlsHeightPx, inputs.shownTaskUids,
-                          actualToPlannedDurationPercentReaderOf(inputs.schedule))
+                          actualToPlannedDurationPercentCounterOf(inputs.schedule))
 }
 
 // Spec: CE-1, CA-2, CA-4, IMPS-2051, IMPS-2073, IMPS-2077, IMPS-2038, IMPS-2072, IMPS-2080

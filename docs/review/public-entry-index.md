@@ -749,7 +749,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `acceptedEdit` | entry | function | `src/use-case/edit-document/edit-document.ts#acceptedEdit` | -- | function acceptedEdit(document: Document, report: EditReport = NOTHING_TO_TELL): EditResult |
 | `ActualGrabHold` | entry | type | `src/use-case/edit-document/edit-task.ts#ActualGrabHold` | -- | type ActualGrabHold = TaskCommandOf<'beginTaskActual'>['grabbedPoint'] |
 | `actualToPlannedDurationPercent` | entry | function | `src/use-case/edit-document/actual-to-planned-duration-percent.ts#actualToPlannedDurationPercent` | PI-9 | GRS はタスクの日付とプロジェクトカレンダーから予実期間比（%）を求める（`FR-012`）。 |
-| `actualToPlannedDurationPercentReaderOf` | entry | function | `src/use-case/edit-document/actual-to-planned-duration-percent.ts#actualToPlannedDurationPercentReaderOf` | -- | function actualToPlannedDurationPercentReaderOf(schedule: ScheduleData): (task: Task) => number |
+| `actualToPlannedDurationPercentCounterOf` | entry | function | `src/use-case/edit-document/actual-to-planned-duration-percent.ts#actualToPlannedDurationPercentCounterOf` | PI-9 | GRS は、1 つの文書について予実期間比（%）を数える数え手を 1 つ作り、暦の索引を全タスクで共有する（`FR-012`）。 |
 | `additionalTimeZonesKeptIn` | entry | function | `src/use-case/edit-document/edit-document-settings.ts#additionalTimeZonesKeptIn` | PI-9 | 追加のタイムゾーン（`additionalTimeZones`）を、初めの 4 つまでに切る（`FR-156` の 表 T-603 の `IMPS-738`）。 |
 | `AnnotationAnchor` | entry | type | `src/use-case/edit-document/edit-annotation.ts#AnnotationAnchor` | PI-9 | 型。 |
 | `AnnotationCommand` | entry | type | `src/use-case/edit-document/edit-annotation.ts#AnnotationCommand` | -- | type AnnotationCommand = \| |
@@ -937,7 +937,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `calendarContentKey` | entry | function | `src/use-case/import-document/import-document.ts#calendarContentKey` | PI-10 | カレンダーの `uid` を除いた中身を表す字を答える —— 表 T-032 の `MG-5` が内容が同じとみなす比べ方である。 |
 | `CurrentIndex` | entry | interface | `src/use-case/import-document/import-document.ts#CurrentIndex` | -- | interface CurrentIndex |
 | `DroppedReference` | entry | interface | `src/use-case/import-document/import-document.ts#DroppedReference` | -- | interface DroppedReference |
-| `hasMspdiBaseline` | entry | function | `src/use-case/import-document/import-document.ts#hasMspdiBaseline` | -- | function hasMspdiBaseline(format: ImportFormat, incoming: Document): boolean |
+| `hasMspdiBaseline` | entry | function | `src/use-case/import-document/import-document.ts#hasMspdiBaseline` | PI-10 | GRS は、MSPDI から読んだ文書が前回予定を持つかを答える（表 T-762 の `MR-16`）。 |
 | `heldValue` | entry | function | `src/use-case/import-document/import-document.ts#heldValue` | -- | function heldValue<T>(value: T \| undefined): T \| undefined |
 | `highWaterOf` | entry | function | `src/use-case/import-document/import-document.ts#highWaterOf` | -- | function highWaterOf(current: ScheduleData, incoming: ScheduleData): number |
 | `importDocument` | entry | function | `src/use-case/import-document/import-document.ts#importDocument` | PI-10 | 合流の選択肢は 表 T-032a |
@@ -965,7 +965,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `TaskMappingDecision` | entry | interface | `src/use-case/import-document/import-document.ts#TaskMappingDecision` | -- | interface TaskMappingDecision |
 | `uidKeptUnlessHeld` | entry | function | `src/use-case/import-document/import-document.ts#uidKeptUnlessHeld` | -- | function uidKeptUnlessHeld(uid: number, held: ReadonlySet<number>, highWater: number): number |
 | `UndoDisposition` | entry | type | `src/use-case/import-document/import-document.ts#UndoDisposition` | -- | type UndoDisposition = 'oneStep' \| 'notUndoable' |
-| `withoutBaseline` | entry | function | `src/use-case/import-document/import-document.ts#withoutBaseline` | -- | function withoutBaseline(incoming: Document): Document |
+| `withoutBaseline` | entry | function | `src/use-case/import-document/import-document.ts#withoutBaseline` | PI-10 | GRS は、読んだ文書から前回予定を外した文書を返す。 |
 | `emptyReport` | file only | function | `src/use-case/import-document/import-report.ts#emptyReport` | -- | function emptyReport(choice: OpenChoice, mspdiImportCount: number): ImportReport |
 | `isFitToScreenRequired` | file only | function | `src/use-case/import-document/import-report.ts#isFitToScreenRequired` | -- | function isFitToScreenRequired(document: Document): boolean |
 | `mergeReportOf` | file only | function | `src/use-case/import-document/import-report.ts#mergeReportOf` | -- | function mergeReportOf( judged: Pick<ImportReport, 'source' \| 'candidates' \| 'keptProfileRows'>, document: Document, mspdiImportCount: number, uids: |
@@ -3108,7 +3108,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `EscapeTarget` | entry | type | `src/entity/document-model/screen-state/screen-state.ts#EscapeTarget` | PI-39 | 型。 |
 | `exceptionsInStartOrder` | entry | function | `src/use-case/advance-screen-session/calendar-draft.ts#exceptionsInStartOrder` | PI-39 | 例外日の行を始まりの日の順に並べたもの —— `WC-4` |
 | `fieldFocusWantedIn` | entry | function | `src/use-case/advance-screen-session/session-readings.ts#fieldFocusWantedIn` | PI-39 | 焦点を求めている入力欄の行、無ければ `null`（表 T-292） ⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した） |
-| `FileFlowDocumentFormat` | entry | type | `src/use-case/advance-screen-session/file-flow-values.ts#FileFlowDocumentFormat` | -- | type FileFlowDocumentFormat = 'IO-1' \| 'IO-2' \| 'IO-7' |
+| `FileFlowDocumentFormat` | entry | type | `src/use-case/advance-screen-session/file-flow-values.ts#FileFlowDocumentFormat` | PI-39 | 型。 |
 | `FileFlowImportAnswer` | entry | type | `src/use-case/advance-screen-session/file-flow-values.ts#FileFlowImportAnswer` | PI-39 | 型。 |
 | `FileFlowOpenRoute` | entry | type | `src/use-case/advance-screen-session/file-flow-values.ts#FileFlowOpenRoute` | PI-39 | 型。 |
 | `FileFlowOwedAction` | entry | type | `src/use-case/advance-screen-session/file-flow-values.ts#FileFlowOwedAction` | PI-39 | 型。 |
@@ -3628,7 +3628,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 
 | name | reach | kind | declared in | T-064 | what it is for / its declaration |
 | --- | --- | --- | --- | --- | --- |
-| `holdsWorkValues` | entry | function | `src/use-case/write-back-to-wbs-master/write-back-to-wbs-master.ts#holdsWorkValues` | -- | function holdsWorkValues(document: Document): boolean |
 
 ## FoldTaskGroups (PI-66, `src/use-case/fold-task-groups/fold-task-groups.ts`)
 
@@ -3636,4 +3635,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1557 name(s) leave through a public entry (1000 of them published by table T-064), 1754 more are exported by a file and not by its entry.
+Totals: 1556 name(s) leave through a public entry (1004 of them published by table T-064), 1754 more are exported by a file and not by its entry.

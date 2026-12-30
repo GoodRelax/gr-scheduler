@@ -117,7 +117,7 @@ interface AcceptedTasks {
 const ROOT_DEPTH = 1
 const PREVIOUS_PLAN_NUMBER = 0
 
-// Spec: MR-4, MR-11, MR-14, MR-15, MR-16, MR-18
+// Spec: MR-4, MR-11, MR-14, MR-15, MR-16, MR-18, IMPS-914, IMPS-1975, IMPS-1976
 /** @purity pure */
 export function tasksFromRoot(root: XmlElement, calendar: MspdiCalendar): TasksReading | TaskStructureFault {
   const collection = childOf(root, TASKS_ELEMENT)
@@ -189,7 +189,7 @@ function carriedTasksOf(
   })
 }
 
-// Spec: MR-4, MR-11, EX-5
+// Spec: MR-4, MR-11, EX-5, IMPS-418, IMPS-419
 /** @purity pure */
 function taskDraftOf(element: XmlElement) {
   if (isTrue(element, 'IsNull') || isProjectSummary(element)) return { kind: 'carried' } as const
@@ -254,7 +254,7 @@ function draftProgressOf(
   return { read, notices: actualDuration.notices }
 }
 
-// Spec: MR-5, MR-7, MR-11, MR-14, MR-15, IMPS-393
+// Spec: MR-5, MR-7, MR-11, MR-14, MR-15, IMPS-393, IMPS-423
 /** @purity pure */
 export function withStopsFromActualDurations(
   drafts: readonly PlacedDraft[],
@@ -355,7 +355,7 @@ interface LinksReading {
   readonly skippedPredecessorLinks: readonly SkippedPredecessorLink[]
 }
 
-// Spec: MR-4, MR-15, MR-18, RS-121
+// Spec: MR-4, MR-15, MR-18, RS-121, DF-4, IMPS-345
 /** @purity pure */
 function linksOfTask(
   element: XmlElement,
@@ -391,7 +391,7 @@ interface ActualDurationReading {
   readonly notices: readonly MspdiNotice[]
 }
 
-// Spec: MR-7, IMPS-756, IMPS-765
+// Spec: MR-7, IMPS-756, IMPS-765, FR-303
 /** @purity pure */
 function minutesOfActualDuration(raw: string | null, at: string): ActualDurationReading {
   if (raw === null || raw.trim() === '') return { minutes: null, notices: [] }
@@ -592,7 +592,7 @@ function writtenBaselines(task: Task, baseline: BaselineTask | undefined, within
   return baselines
 }
 
-// Spec: EX-9, EX-12, EX-26, EX-27, EX-28, EX-31, EX-32, EX-33, EX-48, EX-49
+// Spec: EX-9, EX-12, EX-26, EX-27, EX-28, EX-31, EX-32, EX-33, EX-48, EX-49, IMPS-410, IMPS-422
 /** @purity pure */
 function writtenTaskColumns(task: Task, progress: MspdiProgress, writing: TaskWriting): PlacedChild[] {
   const { dates, durations } = progress
@@ -738,13 +738,13 @@ export function predecessorCycleFault(tasks: readonly Task[]): TaskStructureFaul
   for (const first of tasks) {
     if ((state.get(first.uid) ?? UNSEEN) !== UNSEEN) continue
     const path: { readonly uid: number; readonly next: readonly number[]; at: number }[] = []
-    /** @purity semi-pure-mutable */
-    const enter = (uid: number): void => {
-      state.set(uid, ON_PATH)
-      path.push({ uid, next: predecessorsOf.get(uid) ?? [], at: 0 })
-    }
-    enter(first.uid)
-    while (path.length > 0) {
+    let entered: number | null = first.uid
+    while (entered !== null || path.length > 0) {
+      if (entered !== null) {
+        state.set(entered, ON_PATH)
+        path.push({ uid: entered, next: predecessorsOf.get(entered) ?? [], at: 0 })
+        entered = null
+      }
       const top = path[path.length - 1] as (typeof path)[number]
       const next = top.next[top.at]
       if (next === undefined) {
@@ -758,7 +758,7 @@ export function predecessorCycleFault(tasks: readonly Task[]): TaskStructureFaul
       if (seen === ON_PATH) {
         return { reason: 'predecessorCycle', fault: mspdiFault(`/${PATHS.task}[uid=${String(top.uid)}]`, `predecessor Task UID ${String(next)} closes a ring of predecessor links`) }
       }
-      if (seen === UNSEEN) enter(next)
+      if (seen === UNSEEN) entered = next
     }
   }
   return null

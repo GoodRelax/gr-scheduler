@@ -38,7 +38,7 @@ export type {
   CycledPlanActual,
 } from './edit-task'
 export { switchTaskToNextProgressStatus, withTaskSubtreesDropped } from './edit-task'
-export { actualToPlannedDurationPercent, actualToPlannedDurationPercentReaderOf } from './actual-to-planned-duration-percent'
+export { actualToPlannedDurationPercent, actualToPlannedDurationPercentCounterOf } from './actual-to-planned-duration-percent'
 export type { TaskGroupCommand } from './edit-task-group'
 export { wbsSubtreesOf } from './edit-task-group'
 export { pastedUidsOf } from './task-paste'

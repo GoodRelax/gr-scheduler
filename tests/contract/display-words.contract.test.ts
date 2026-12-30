@@ -1865,20 +1865,13 @@ for (const entry of GENERATED['relayConnectionDialog'] ?? []) {
 }
 
 // Spec: OP-24, IMPS-1033, U-72, U-73
-// Why: the heading part is dropped, as the dialog's heading is its surfaces entry (FR-038); every
-// other part is one line of the list, printed in the dictionary's order.
+// Why: each part is one line of the list, printed in the dictionary's order.
 for (const [section, surface] of [
   ['mspdiImportLimitations', 'MSPDI Import Limitations Dialog'],
   ['mspdiExportLimitations', 'MSPDI Export Limitations Dialog'],
 ] as const) {
-  const lines = (GENERATED[section] ?? []).map((entry) => keyOf(section, entry)).filter((part) => part !== 'heading')
-  for (const entry of GENERATED[section] ?? []) {
+  ;(GENERATED[section] ?? []).forEach((entry, at) => {
     const part = keyOf(section, entry)
-    if (part === 'heading') {
-      drop(section, part, `the heading of the ${surface} is its surfaces entry (FR-038), so this part has no place`)
-      continue
-    }
-    const at = lines.indexOf(part)
     place({
       section,
       key: part,
@@ -1891,7 +1884,7 @@ for (const [section, surface] of [
         return modal !== null && 'limitations' in modal ? modal.limitations[at] : undefined
       },
     })
-  }
+  })
 }
 
 // Spec: FR-096, IX-12, FX-1, FX-8

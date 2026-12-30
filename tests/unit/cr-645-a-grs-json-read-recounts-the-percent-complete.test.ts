@@ -13,7 +13,10 @@ import type { InputModifiers, KeyInput, PointerInput, PointerPhase } from '../..
 import type { Notification, ScreenPart, ScreenSurface, ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { blankTaskStyle, workingCalendarOf, type Task } from '../../src/entity/document-model/schedule/schedule'
-import { actualToPlannedDurationPercent } from '../../src/use-case/edit-document/actual-to-planned-duration-percent'
+import {
+  actualToPlannedDurationPercent,
+  actualToPlannedDurationPercentCounterOf,
+} from '../../src/use-case/edit-document/actual-to-planned-duration-percent'
 import {
   frameLoop,
   type FrameEnvironment,
@@ -164,6 +167,14 @@ describe('FR-012: documentFromJson gives a document whose percent is counted fro
     const again = documentFromJson(written, greatest())
     if (!again.ok) throw new Error('the written document was refused')
     expect([1, 2, 3, 5].map((uid) => percentOf(again.document, uid))).toEqual([0, 33, 100, 60])
+  })
+
+  // Spec: IMPS-475, IMPS-476
+  // Why: the per-document counter the search and the report read is the same formula as the one-Task call.
+  it('the counter of a whole document gives every Task the percent of the one-Task call', () => {
+    const counted = actualToPlannedDurationPercentCounterOf(read.document.scheduleData)
+    const uids = [1, 2, 3, 5]
+    expect(uids.map((uid) => counted(taskOf(read.document, uid)))).toEqual(uids.map((uid) => percentOf(read.document, uid)))
   })
 })
 

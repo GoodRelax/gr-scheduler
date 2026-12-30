@@ -460,7 +460,7 @@ export interface TaskStructureFault {
   readonly fault: MspdiFault
 }
 
-// Spec: MR-4, IMPS-936
+// Spec: MR-4, MR-17, IMPS-936
 /** @purity pure */
 function assignmentsFromRoot(root: XmlElement, excludedTaskUids: ReadonlySet<number>): RowsReading<Assignment> {
   const assignments = rowsFromRoot<Assignment>(

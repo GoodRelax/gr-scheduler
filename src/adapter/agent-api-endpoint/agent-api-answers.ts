@@ -22,7 +22,7 @@ import {
   type WriteReadiness,
 } from '../../use-case/apply-document-change/apply-document-change'
 import {
-  actualToPlannedDurationPercentReaderOf,
+  actualToPlannedDurationPercentCounterOf,
   commandRefusalOf,
   reasonOfInvariant,
   tableWindowEditOf,
@@ -178,7 +178,7 @@ export function pageBoundsOf(offset: unknown, limit: unknown): { readonly start:
 /** @purity pure */
 export function searchPageOf(document: Document, word: string, followsScreenFiltersAndSort: unknown, offset: unknown, limit: unknown): SearchWindowPage {
   const heldRows = searchRowsOf(document.scheduleData, typeof word === 'string' ? word : '', undefined, undefined,
-                                actualToPlannedDurationPercentReaderOf(document.scheduleData))
+                                actualToPlannedDurationPercentCounterOf(document.scheduleData))
   const held = document.documentSettings?.tableWindows?.searchWindow
   const isAsShown = followsScreenFiltersAndSort !== false && held !== undefined
   const found = searchAnswerOf(heldRows)
