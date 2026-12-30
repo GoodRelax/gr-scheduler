@@ -1860,6 +1860,13 @@
    "description": "ScreenRenderer calls what FindDelays publishes"
   },
   {
+   "source": "ScreenRenderer",
+   "target": "EditDocument",
+   "arrow": "dependency",
+   "label": "actual-to-planned duration percent",
+   "description": "reads the actual-to-planned duration percent for the tooltip, the search window and the delay report"
+  },
+  {
    "source": "SearchTasks",
    "target": "Document",
    "arrow": "dependency",

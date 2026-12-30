@@ -4680,7 +4680,6 @@
   }
  ],
  "mspdiImportLimitations": [
-  {"part": "heading", "text": {"ja": "MSPDI をインポートするとき（β 版）", "en": "Import from MSPDI (Beta)"}},
   {"part": "baseline", "text": {"ja": "前回予定は、Baseline 番号 0 だけをインポートします。", "en": "Only Baseline 0 is imported as the Baseline."}},
   {"part": "actualStart", "text": {"ja": "実績開始日が無いタスクに実績があるときは、予定開始日を実績開始日にします。", "en": "If a task has progress but no Actual Start, Planned Start is used as Actual Start."}},
   {"part": "completion", "text": {"ja": "完了率が 100% でも、実績終了日が無いタスクは、進行中としてインポートします。", "en": "A task with no Actual Finish is imported as in progress, even at 100%."}},
@@ -4688,7 +4687,6 @@
   {"part": "invalidTasks", "text": {"ja": "無効なタスクは除いてインポートし、一覧に出します。", "en": "Invalid tasks are skipped and listed."}}
  ],
  "mspdiExportLimitations": [
-  {"part": "heading", "text": {"ja": "MSPDI にエクスポートするとき（β 版）", "en": "Export to MSPDI (Beta)"}},
   {"part": "actualStart", "text": {"ja": "実績開始日があるタスクの予定開始日は、実績開始日に変更して出力します。", "en": "For a task with an Actual Start, the Planned Start is exported as the Actual Start date."}},
   {"part": "actualFinish", "text": {"ja": "実績終了日があるタスクの予定終了日は、実績終了日に変更して出力します。", "en": "For a task with an Actual Finish, the Planned Finish is exported as the Actual Finish date."}},
   {"part": "overrun", "text": {"ja": "予定終了日まで作業しても終わっていないタスクの予定終了日は、実績最終日の次の稼働日に変更して出力します。", "en": "For an unfinished task worked up to or past the Planned Finish, the Planned Finish is exported as the next working day after the Actual Stop."}},
