@@ -343,4 +343,14 @@ describe('RS-130 to RS-132 -- the notice names the field and its limit', () => {
     await built.repaint()
     expect(built.last().notifications.map((one) => one.text)).toContain(text)
   })
+
+  it('SCN-381: Given the notes notice of 65 standing, When the task name leaves 8 out, Then the notice tells 8 of the task name, never 73', async () => {
+    const built = await shellStage()
+    built.loop.raiseTextLimitNotification('RS-131', '備考', 65535, 65)
+    built.loop.raiseTextLimitNotification('RS-131', 'タスク名', 512, 8)
+    await built.repaint()
+    const texts = built.last().notifications.map((one) => one.text)
+    expect(texts).toContain('タスク名は 512 字までです。GRS は、入りきらない 8 字を入れませんでした')
+    expect(texts.filter((one) => one.includes('入りきらない'))).toHaveLength(1)
+  })
 })
