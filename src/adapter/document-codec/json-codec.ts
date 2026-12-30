@@ -247,6 +247,8 @@ function brokenSpotsOf(shaped: unknown, refusing: readonly JsonFault[]): BrokenS
   const bared = new Map<number, number>()
   for (const one of refusing) {
     if (overLongColumnOf(one) !== null) continue
+    // Why: an over-long value of no text column is an identifier's (IMPS-2012), which refuses the document whole (Codex 2).
+    if (isOverLongFault(one)) return null
     if (isUnknownKeyFault(one)) {
       if (!one.at.startsWith(SCHEDULE_DATA_PREFIX)) return null
       continue

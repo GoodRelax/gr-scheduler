@@ -497,3 +497,113 @@ describe('IMPS-2228 notes written by editTaskNotes drop an MSPDI Notes element h
     expect(mspdiFromDocument(cleared.document, SAVED).text).not.toContain(longNotes)
   })
 })
+
+// Spec: IMPS-2228, IMPS-2220
+// Why: a holder whose only passthrough element was the long text keeps no empty passthrough, which the schema refuses
+// (minProperties 1): a saved file would then lose the task, or be refused whole for a resource, the project or a calendar.
+describe('IMPS-2228 a written column leaves no empty passthrough, and the saved file opens again (Codex 1, 8)', () => {
+  const long = (count: number) => text(count, 'L')
+  const SAVED_AT = '2026-12-30T00:00:00'
+  const exceptionOf = (name: string) =>
+    `<Exception><EnteredByOccurrences>0</EnteredByOccurrences><TimePeriod><FromDate>2026-05-04T00:00:00</FromDate><ToDate>2026-05-04T23:59:00</ToDate></TimePeriod><Occurrences>1</Occurrences><Name>${name}</Name><Type>1</Type><DayWorking>0</DayWorking></Exception>`
+  const mspdi = [
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
+    '<Project xmlns="http://schemas.microsoft.com/project">',
+    `<SaveVersion>14</SaveVersion><Name>Side times</Name><Title>${long(513)}</Title>`,
+    '<StartDate>2026-04-06T08:00:00</StartDate><CalendarUID>1</CalendarUID><MinutesPerDay>480</MinutesPerDay><WeekStartDay>1</WeekStartDay>',
+    '<Calendars><Calendar><UID>1</UID><Name>Standard</Name><IsBaseCalendar>1</IsBaseCalendar><BaseCalendarUID>-1</BaseCalendarUID>',
+    `<Exceptions>${exceptionOf(long(513))}</Exceptions></Calendar></Calendars>`,
+    `<Tasks><Task><UID>1</UID><ID>1</ID><Name>Build</Name><Notes>${long(65536)}</Notes><Start>2026-04-06T08:00:00</Start><Finish>2026-04-07T17:00:00</Finish></Task></Tasks>`,
+    `<Resources><Resource><UID>1</UID><ID>1</ID><Name>${long(513)}</Name></Resource></Resources>`,
+    '</Project>',
+  ].join('')
+
+  function read(): Document {
+    const decoded = documentFromMspdi(mspdi, asDocument())
+    if (!decoded.ok) throw new Error(JSON.stringify(decoded.faults))
+    return decoded.document
+  }
+
+  function edited(document: Document, command: unknown): Document {
+    const result = editDocument(document, command as never, LIMITS, 'Group')
+    if (!result.ok) throw new Error(JSON.stringify(result.refusals))
+    return result.document
+  }
+
+  const passthroughsOf = (document: Document): unknown[] => {
+    const data = document.scheduleData
+    return [
+      data.project?.grs?.passthrough,
+      ...(data.tasks ?? []).map((one) => one.grs.passthrough),
+      ...(data.resources ?? []).map((one) => one.grs?.passthrough),
+      ...(data.calendars ?? []).flatMap((one) => [one.grs?.passthrough, ...(one.exceptions ?? []).map((day) => day.grs?.passthrough)]),
+    ]
+  }
+
+  it('Given the long texts held in passthrough, When the task notes, the resource name and the project title are written, Then no empty passthrough stays and the saved file keeps the task', () => {
+    const document = read()
+    expect(taskOf(document, 1).grs.passthrough).toEqual({ Notes: long(65536) })
+    const written = [
+      { type: 'editTask', taskUid: 1, set: { notes: 'short notes' } },
+      { type: 'editResource', resourceUid: 1, set: { name: 'Builder' } },
+      { type: 'editProject', set: { title: 'Plan' } },
+    ].reduce(edited, document)
+    expect(passthroughsOf(written).filter((one) => one !== undefined && Object.keys(one as object).length === 0)).toEqual([])
+    const opened = reopened(written)
+    expect(taskOf(opened, 1).notes).toBe('short notes')
+    expect(opened.scheduleData.resources?.[0]?.name).toBe('Builder')
+    expect(opened.scheduleData.project?.title).toBe('Plan')
+    // Why: the exception name of 513, never written here, is the one long text the file still holds.
+    expect(mspdiFromDocument(opened, SAVED_AT).text.split(long(513))).toHaveLength(2)
+  })
+
+  it('Given an exception name of 513 held in passthrough, When it is renamed and then emptied, Then the long Name never comes back and the saved file opens', () => {
+    const document = read()
+    const held = document.scheduleData.calendars?.[0]?.exceptions ?? []
+    expect(held[0]?.grs?.passthrough?.['Name']).toBe(long(513))
+    const renamed = edited(document, { type: 'replaceCalendarRules', exceptions: held.map((one) => ({ ...one, name: 'Holiday' })) })
+    expect(renamed.scheduleData.calendars?.[0]?.exceptions?.[0]?.grs?.passthrough?.['Name']).toBeUndefined()
+    const kept = renamed.scheduleData.calendars?.[0]?.exceptions ?? []
+    const emptied = edited(renamed, { type: 'replaceCalendarRules', exceptions: kept.map(({ name: _name, ...rest }) => rest) })
+    expect(/<Exceptions>[\s\S]*<\/Exceptions>/.exec(mspdiFromDocument(emptied, SAVED_AT).text)?.[0]).not.toContain(long(513))
+    expect(reopened(emptied).scheduleData.calendars?.[0]?.exceptions).toHaveLength(1)
+  })
+})
+
+// Spec: IMPS-2225, CM-105
+// Why: the screen clears a column whose field is emptied; a command carrying an empty text does the same, so no column
+// holds fewer characters than its least (Codex 5): the saved file then opens with the task.
+describe('IMPS-2225 an empty text a command sets clears the column, as an emptied field does (Codex 5)', () => {
+  it.each([
+    ['name', { name: '' }],
+    ['notes', { notes: '' }],
+    ['hyperlink', { hyperlink: '' }],
+    ['hyperlinkAddress', { hyperlinkAddress: '' }],
+  ])('Given a task with a %s, When editTask sets it to an empty text, Then the column is cleared and the saved file keeps the task', (_key, set) => {
+    const start = asDocument({ tasks: [taskRow(UID, { name: 'Design', notes: 'n', hyperlink: 'h', hyperlinkAddress: 'https://example.com/', grs: { aiUsageNote: 'a' } } as never)] })
+    const result = editDocument(start, { type: 'editTask', taskUid: UID, set } as never, LIMITS, 'Group')
+    if (!result.ok) throw new Error(JSON.stringify(result.refusals))
+    const opened = taskOf(reopened(result.document), UID)
+    const written = { ...opened, ...opened.grs } as Record<string, unknown>
+    expect(written[_key]).toBeUndefined()
+  })
+
+  it('Given a task with an AI Usage Note, When editTask sets it to an empty text, Then IMPS-2197 refuses it as before', () => {
+    const start = asDocument({ tasks: [taskRow(UID, { name: 'Design', grs: { aiUsageNote: 'a' } } as never)] })
+    const result = editDocument(start, { type: 'editTask', taskUid: UID, set: { grs: { aiUsageNote: '' } } } as never, LIMITS, 'Group')
+    expect(result.ok).toBe(false)
+  })
+})
+
+// Spec: IMPS-2012, IMPS-2013
+// Why: an identifier column is no text column (IMPS-2220): one over its limit refuses the document whole, never as a task to drop (Codex 2).
+describe('IMPS-2013 an identifier over its limit refuses the file whole', () => {
+  it('Given a task whose importOrigin.sourceProjectUid holds 17 characters, When the file is opened, Then it is refused, not opened without the task', () => {
+    const origin = { sourceProjectUid: text(17, 'p'), sourceTaskUid: 1, importSessionId: '95100000-0000-4000-8000-000000000002', mspdiImportCountWhenLastIncluded: 1 }
+    const row = taskRow(UID, { name: 'Design' }) as unknown as { readonly grs: Record<string, unknown> }
+    const document = asDocument({ tasks: [{ ...row, grs: { ...row.grs, importOrigin: origin } } as never] })
+    const read = documentFromJson(jsonFromDocument(document), BUILT)
+    expect(read.ok).toBe(false)
+    expect(read.ok ? null : (read as { readonly repair?: unknown }).repair, 'no question that drops the task').toBeUndefined()
+  })
+})

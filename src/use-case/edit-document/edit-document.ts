@@ -819,12 +819,17 @@ interface PassthroughHolder {
   readonly grs?: { readonly passthrough?: Readonly<Record<string, unknown>> }
 }
 
+// Why: the schema keeps no empty passthrough (minProperties 1), and a grs holding nothing else goes with it (Codex 1).
 /** @purity pure */
 function withoutPassthroughLeaves<T extends PassthroughHolder>(row: T, leaves: readonly string[]): T {
   const held = row.grs?.passthrough
   if (held === undefined || !leaves.some((leaf) => Object.hasOwn(held, leaf))) return row
-  const passthrough = Object.fromEntries(Object.entries(held).filter(([leaf]) => !leaves.includes(leaf)))
-  return { ...row, grs: { ...row.grs, passthrough } }
+  const kept = Object.entries(held).filter(([leaf]) => !leaves.includes(leaf))
+  if (kept.length > 0) return { ...row, grs: { ...row.grs, passthrough: Object.fromEntries(kept) } }
+  const { passthrough: _emptied, ...grs } = row.grs ?? {}
+  if (Object.keys(grs).length > 0) return { ...row, grs }
+  const { grs: _gone, ...rest } = row
+  return rest as T
 }
 
 /** @purity pure */
@@ -899,6 +904,21 @@ function commandInDocumentTimeZone(document: Document, command: DocumentCommand)
   return days.reduce<unknown>((one, path) => withCellConverted(one, path, toDay), converted) as DocumentCommand
 }
 
+// Spec: IMPS-2225, CM-105, IMPS-2197
+// Why: an empty text clears the column, as an emptied field does (Codex 5); IMPS-2197 refuses an empty AI Usage Note itself.
+/** @purity pure */
+function withEmptyTextsCleared(command: DocumentCommand): DocumentCommand {
+  const keys = (COMMAND_TEXTS[command.type] ?? []).flatMap(({ path, column }) => {
+    const [step, key] = path
+    const isEmptied = step === COMMAND_SET_KEY && key !== undefined && path.length === 2 && valueAtPath(command, path) === ''
+    return isEmptied && TEXT_COLUMN_LENGTHS[column].min > 0 ? [key] : []
+  })
+  if (keys.length === 0) return command
+  const set = Object.fromEntries(Object.entries(valueAtPath(command, [COMMAND_SET_KEY]) as object).filter(([key]) => !keys.includes(key)))
+  const clear = (valueAtPath(command, ['clear']) as readonly string[] | undefined) ?? []
+  return { ...command, set, clear: [...clear, ...keys.map((key) => `/${key}`)] } as DocumentCommand
+}
+
 // Spec: CP-9, T-108, IMPS-2225, IMPS-2228
 /** @purity pure */
 export function editDocument(
@@ -923,7 +943,7 @@ export function editDocument(
   }
   const overLong = overLongTextRefusals(command)
   if (overLong.length > 0) return refusedEdit(overLong)
-  const inDocumentZone = commandInDocumentTimeZone(document, command)
+  const inDocumentZone = commandInDocumentTimeZone(document, withEmptyTextsCleared(command))
   const result = run(document, inDocumentZone, limits, defaultTaskGroupName, drawnTips, authorship)
   const unheld = result.ok ? { ...result, document: withWrittenColumnsUnheld(result.document, inDocumentZone) } : result
   return withCarriedPositionsKept(document, withinUidCeiling(inDocumentZone, withinActualOrder(document, inDocumentZone, unheld)))
