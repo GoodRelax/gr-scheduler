@@ -226,7 +226,7 @@ describe('SCN-198 -- with the time of day hidden, the limit is still spelled in 
     const document = asDocument({ tasks: [taskRow(UID, { start: START, finish: '2026-12-07T17:00:00' })] })
     const hold = refusedSlopeLimitHoldOf()
     hold.note(540)
-    const raising = { type: 'notificationRaised', reason: 'RS-86', affectedCount: null, callerName: null } as const
+    const raising = { type: 'notificationRaised', reason: 'RS-86', affectedCount: null, callerName: null, fieldName: null, characterLimit: null } as const
     const session = isStanding ? advanceScreenSession(emptyScreenSession, raising).state : emptyScreenSession
     const held = { document, history: { done: [], undone: [] } }
     const raised: string[] = []

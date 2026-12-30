@@ -3,8 +3,8 @@
 // @component EditDocument, layer UseCase (table T-062)
 // @purity    pure
 
-import type { Document } from '../../entity/document-model/document/document'
-import { TASK_NOTES_MAX_LENGTH, type Task } from '../../entity/document-model/schedule/schedule'
+import { TEXT_COLUMN_LENGTHS, codePointCountOf, type Document } from '../../entity/document-model/document/document'
+import type { Task } from '../../entity/document-model/schedule/schedule'
 import type { EditResult } from './edit-document'
 import { acceptedEdit, refusedEdit, reject } from './edit-document'
 import { withTask, type TaskCommandOf } from './edit-task'
@@ -74,10 +74,10 @@ export function editTaskNotes(document: Document, command: NotesCommand, task: T
   if (empty !== null) return refusedEdit([reject('CM-123', 'IMPS-2154', empty, 'malformedRequest')])
   const edited = notesEdited(task.notes ?? '', command)
   if (!edited.ok) return refusedEdit([reject('CM-123', edited.rule, edited.what)])
-  // Trap: count code points, as JSON Schema maxLength does; text.length counts UTF-16 units.
-  const length = [...edited.notes].length
-  if (length > TASK_NOTES_MAX_LENGTH) {
-    return refusedEdit([reject('CM-123', 'IMPS-2153', `the notes would hold ${length} characters, over ${TASK_NOTES_MAX_LENGTH}`, 'outOfRange')])
+  const length = codePointCountOf(edited.notes)
+  const { max } = TEXT_COLUMN_LENGTHS['Task.notes']
+  if (length > max) {
+    return refusedEdit([reject('CM-123', 'IMPS-2153', `the notes would hold ${length} characters, over ${max}`, 'outOfRange')])
   }
   const { notes: _held, ...rest } = task
   return acceptedEdit(withTask(document, edited.notes === '' ? rest : { ...rest, notes: edited.notes }))

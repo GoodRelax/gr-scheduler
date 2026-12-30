@@ -1488,15 +1488,6 @@
      }
     },
     {
-     "name": "TASK_NOTES_MAX_LENGTH",
-     "note": {
-      "ja": [
-       "備考の字の数の上限。",
-       "備考の一部を直す命令（`CM-123`）が、読み直せない長さを断るために読む（表 T-756 の `IMPS-2153`）"
-      ]
-     }
-    },
-    {
      "name": "commentBoxShownDateOf",
      "note": {
       "ja": [
@@ -2448,15 +2439,6 @@
       "ja": [
        "型。",
        "3 つは `DR-4`"
-      ]
-     }
-    },
-    {
-     "name": "CHANGE_LOG_TEXT_LENGTHS",
-     "note": {
-      "ja": [
-       "変更履歴の 1 件の文字列の列ごとの字の数の下限と上限。",
-       "変更履歴に足す命令（`CM-121`）が、読み直せない値を断るために読む（表 T-754 の `IMPS-2125`）"
       ]
      }
     },
@@ -6285,6 +6267,41 @@
        "型。",
        "GRS JSON の 1 ファイルの根（表 T-056 の `ET-20`）。",
        "`Document` はこの型の別名である"
+      ]
+     }
+    },
+    {
+     "name": "TEXT_COLUMN_LENGTHS",
+     "note": {
+      "ja": [
+       "文字の列（表 T-768 の `IMPS-2220`）ごとの字の数の下限と上限。",
+       "刊行するスキーマの `maxLength` と `minLength` から生成する。",
+       "画面の欄・命令・開く路が同じ表を読む（`FR-396`）"
+      ]
+     }
+    },
+    {
+     "name": "TextColumn",
+     "note": {
+      "ja": [
+       "型。",
+       "`TEXT_COLUMN_LENGTHS` の鍵（`'Task.name'` の形）"
+      ]
+     }
+    },
+    {
+     "name": "codePointCountOf",
+     "note": {
+      "ja": [
+       "文の字の数（Unicode の符号位置の数、`IMPS-2221`）"
+      ]
+     }
+    },
+    {
+     "name": "firstCharactersWithin",
+     "note": {
+      "ja": [
+       "文の頭から、上限以下で最も後ろの書記素の境までを返す（`IMPS-2221`）"
       ]
      }
     }

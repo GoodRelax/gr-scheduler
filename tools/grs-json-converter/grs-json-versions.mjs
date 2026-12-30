@@ -14,7 +14,9 @@ import { convertEarlyBetaToSemver } from './early-beta-to-semver.mjs'
 import { convertSemver1ToSemver2 } from './semver-1-to-2.mjs'
 
 /**
- * @typedef {{ id: string, name: string, label: { en: string, ja: string }, key: string, value: string }} Version
+ * @typedef {{ id: string, name: string, label: { en: string, ja: string }, key: string, value: string,
+ *   textColumns?: { place: string, maxLength: number, isUrl: boolean }[] }} Version
+ *   textColumns: the newest version only, the text columns it bounds (JCR-35)
  * @typedef {{ versions: Version[] }} VersionTable
  * @typedef {{ ok: true, doc: unknown, notes: string[] }} StepDone
  * @typedef {{ ok: false, message: string, fault?: { jsonPointer: string, message: string } }} StepRefused
@@ -49,7 +51,7 @@ export const CONVERSION_STEPS = [
     id: 'JCS-3',
     from: '1.0.0',
     to: '2.0.0',
-    convert: (doc, target) => convertSemver1ToSemver2(doc, target.value),
+    convert: (doc, target) => convertSemver1ToSemver2(doc, target.value, target.textColumns ?? []),
   },
 ]
 

@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-vgqR/mCPr9rBaTpNGKII6a6tHyljN126KIZtgTDAGgw='; script-src 'sha256-uc2SqCKlDHSHqDMWIlk7CgyGCXM5M0Inpq4tmL2gG24='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-vgqR/mCPr9rBaTpNGKII6a6tHyljN126KIZtgTDAGgw='; script-src 'sha256-7ccGo36RPnlsed4ownhRmVe0J6T2kSiCKLdaFGsWTAI='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>GRS JSON Version Converter</title>
 <style>
@@ -2656,12 +2656,13 @@ var module_semver_1_to_2 = (function () {
 "use strict";
 // @ts-check
 // Converts a GRS JSON 1.x document into GRS JSON 2.0.0. It is step JCS-3 of the GRS JSON Version
-// Converter (spec/grs-json-converter-spec-ja.md, JCR-32 to JCR-34; CR-943).
+// Converter (spec/grs-json-converter-spec-ja.md, JCR-32 to JCR-35; CR-943, CR-951).
 //
 // GRS JSON 2.0.0 holds the slopes of a task in elapsed minutes: startSlopeCalendarDays becomes
 // startSlopeElapsedMinutes and finishSlopeCalendarDays becomes finishSlopeElapsedMinutes, 1440 minutes for each
 // day, in the same place. Every other key keeps its name, value and place, but for the Alias of the
-// two MSPDI frames that carry the slopes.
+// two MSPDI frames that carry the slopes, and a text longer than GRS JSON 2.0.0 allows: the end of the text is
+// cut, and a hyperlink URL is left out, each with a note holding the full text (JCR-35).
 //
 // Pure: no DOM, no I/O, no clock. grs-json-versions.mjs calls it, generate_startup_template.py runs it,
 // and build_converter_page.py inlines it into docs/grs-json-converter/index.html, so it must stay one
@@ -2684,6 +2685,8 @@ const EXAMPLES_SHOWN = 5
  * @typedef {{ ok: true, doc: Record<string, unknown>, notes: string[] }} Semver2Converted
  * @typedef {{ ok: false, message: string }} Semver2Refused
  * @typedef {{ readonly cut: string[], readonly notCompared: string[] }} SlopeNotes
+ * @typedef {{ readonly place: string, readonly maxLength: number, readonly isUrl: boolean }} TextColumn
+ *   place: a JSON Pointer with `*` for each element of an array (grs-json-versions.json, read from the schema)
  */
 
 /** @param {unknown} value @returns {value is Record<string, unknown>} */
@@ -2763,6 +2766,56 @@ function changedAt(value, path, change) {
   return mapped(value, (key, held) => [key, key === step ? changedAt(held, rest, change) : held])
 }
 
+const GRAPHEMES = new Intl.Segmenter([], { granularity: 'grapheme' })
+
+/**
+ * JCR-35: the first characters of a text, ending on the last grapheme boundary within the limit, or at the code point
+ * limit when the first grapheme is longer than the limit (GRS IMPS-2221).
+ * @param {string} text @param {number} limit
+ */
+function firstCharactersWithin(text, limit) {
+  let keptCount = 0
+  let keptEnd = 0
+  for (const { segment, index } of GRAPHEMES.segment(text)) {
+    const segmentCount = [...segment].length
+    if (keptCount + segmentCount > limit) break
+    keptCount += segmentCount
+    keptEnd = index + segment.length
+  }
+  return keptEnd === 0 ? [...text].slice(0, limit).join('') : text.slice(0, keptEnd)
+}
+
+/**
+ * JCR-35: the value with every text at the place within its column, the longer ones cut or, for a URL, left out.
+ * @param {unknown} value
+ * @param {readonly string[]} steps the place still to walk
+ * @param {string} at the JSON Pointer walked so far
+ * @param {TextColumn} column
+ * @param {string[]} notes
+ * @returns {unknown}
+ */
+function withTextsWithin(value, steps, at, column, notes) {
+  const [step, ...rest] = steps
+  if (step === undefined) return value
+  if (step === '*') {
+    return Array.isArray(value) ? value.map((one, index) => withTextsWithin(one, rest, `${at}/${index}`, column, notes)) : value
+  }
+  if (!isFields(value) || !Object.hasOwn(value, step)) return value
+  const held = value[step]
+  const where = `${at}/${step}`
+  if (rest.length > 0) return mapped(value, (key, inner) => [key, key === step ? withTextsWithin(inner, rest, where, column, notes) : inner])
+  if (typeof held !== 'string') return value
+  const count = [...held].length
+  if (count <= column.maxLength) return value
+  if (column.isUrl) {
+    notes.push(`${where} had ${count} characters, more than GRS JSON 2.0.0 allows, and was left out, because a cut URL points to another page; the full URL was: ${held}`)
+    return Object.fromEntries(Object.entries(value).filter(([key]) => key !== step))
+  }
+  const kept = firstCharactersWithin(held, column.maxLength)
+  notes.push(`${where} had ${count} characters, more than GRS JSON 2.0.0 allows, and was cut to the first ${[...kept].length}; the full text was: ${held}`)
+  return mapped(value, (key, inner) => [key, key === step ? kept : inner])
+}
+
 /** @param {string} what @param {readonly string[]} uids */
 function noteOf(what, uids) {
   if (uids.length === 0) return []
@@ -2771,12 +2824,13 @@ function noteOf(what, uids) {
 }
 
 /**
- * Converts one GRS JSON 1.x document (JCR-32 to JCR-34).
+ * Converts one GRS JSON 1.x document (JCR-32 to JCR-35).
  * @param {unknown} document the parsed JSON of the GRS JSON 1.x file
  * @param {string} grsJsonVersion the grsJsonVersion to write (the JCV-4 value)
+ * @param {readonly TextColumn[]} [textColumns] the text columns of scheduleData and their limits (JCR-35)
  * @returns {Semver2Converted | Semver2Refused}
  */
-function convertSemver1ToSemver2(document, grsJsonVersion) {
+function convertSemver1ToSemver2(document, grsJsonVersion, textColumns = []) {
   if (typeof grsJsonVersion !== 'string' || grsJsonVersion === '') {
     throw new TypeError('convertSemver1ToSemver2 needs the grsJsonVersion to write as its second argument')
   }
@@ -2793,8 +2847,12 @@ function convertSemver1ToSemver2(document, grsJsonVersion) {
     ['scheduleData', 'project', 'grs', 'passthrough', 'ExtendedAttributes', 'ExtendedAttribute'],
     (held) => (Array.isArray(held) ? held.map(convertedDefinition) : convertedDefinition(held)),
   )
-  const doc = /** @type {Record<string, unknown>} */ (changedAt(framesNamed, [VERSION_KEY], () => grsJsonVersion))
-  return { ok: true, doc, notes: [...noteOf(CUT_NOTE, noted.cut), ...noteOf(NOT_COMPARED_NOTE, noted.notCompared)] }
+  /** @type {string[]} */
+  const textNotes = []
+  const textsWithin = textColumns.reduce(
+    (held, column) => withTextsWithin(held, column.place.split('/').slice(1), '', column, textNotes), framesNamed)
+  const doc = /** @type {Record<string, unknown>} */ (changedAt(textsWithin, [VERSION_KEY], () => grsJsonVersion))
+  return { ok: true, doc, notes: [...noteOf(CUT_NOTE, noted.cut), ...noteOf(NOT_COMPARED_NOTE, noted.notCompared), ...textNotes] }
 }
 
 return { convertSemver1ToSemver2: convertSemver1ToSemver2 };
@@ -2817,7 +2875,9 @@ var convertEarlyBetaToSemver = module_early_beta_to_semver.convertEarlyBetaToSem
 var convertSemver1ToSemver2 = module_semver_1_to_2.convertSemver1ToSemver2;
 
 /**
- * @typedef {{ id: string, name: string, label: { en: string, ja: string }, key: string, value: string }} Version
+ * @typedef {{ id: string, name: string, label: { en: string, ja: string }, key: string, value: string,
+ *   textColumns?: { place: string, maxLength: number, isUrl: boolean }[] }} Version
+ *   textColumns: the newest version only, the text columns it bounds (JCR-35)
  * @typedef {{ versions: Version[] }} VersionTable
  * @typedef {{ ok: true, doc: unknown, notes: string[] }} StepDone
  * @typedef {{ ok: false, message: string, fault?: { jsonPointer: string, message: string } }} StepRefused
@@ -2852,7 +2912,7 @@ const CONVERSION_STEPS = [
     id: 'JCS-3',
     from: '1.0.0',
     to: '2.0.0',
-    convert: (doc, target) => convertSemver1ToSemver2(doc, target.value),
+    convert: (doc, target) => convertSemver1ToSemver2(doc, target.value, target.textColumns ?? []),
   },
 ]
 
@@ -3077,7 +3137,7 @@ var convertedText = module_grs_json_versions.convertedText;
 var withoutBom = module_grs_json_versions.withoutBom;
 
 
-  var VERSION_TABLE = checkVersionTable({"comment": "Generated by tools/grs-json-converter/build_converter_page.py from table 1 of spec/grs-json-converter-spec-ja.md. Do not edit by hand.", "versions": [{"id": "JCV-1", "key": "schemaVersion", "label": {"en": "alpha", "ja": "\u03b1 \u7248"}, "name": "alpha", "value": "2026-10-19T00:35:37Z"}, {"id": "JCV-2", "key": "schemaVersionUtc", "label": {"en": "early beta", "ja": "\u5148\u884c \u03b2 \u7248"}, "name": "beta", "value": "2026-11-29T06:07:34Z"}, {"id": "JCV-3", "key": "grsJsonVersion", "label": {"en": "GRS JSON 1.x", "ja": "GRS JSON 1.x"}, "name": "1.0.0", "value": "1.0.0"}, {"id": "JCV-4", "key": "grsJsonVersion", "label": {"en": "GRS JSON 2.x", "ja": "GRS JSON 2.x"}, "name": "2.0.0", "value": "2.0.0"}]});
+  var VERSION_TABLE = checkVersionTable({"comment": "Generated by tools/grs-json-converter/build_converter_page.py from table 1 of spec/grs-json-converter-spec-ja.md. Do not edit by hand.", "versions": [{"id": "JCV-1", "key": "schemaVersion", "label": {"en": "alpha", "ja": "\u03b1 \u7248"}, "name": "alpha", "value": "2026-10-19T00:35:37Z"}, {"id": "JCV-2", "key": "schemaVersionUtc", "label": {"en": "early beta", "ja": "\u5148\u884c \u03b2 \u7248"}, "name": "beta", "value": "2026-11-29T06:07:34Z"}, {"id": "JCV-3", "key": "grsJsonVersion", "label": {"en": "GRS JSON 1.x", "ja": "GRS JSON 1.x"}, "name": "1.0.0", "value": "1.0.0"}, {"id": "JCV-4", "key": "grsJsonVersion", "label": {"en": "GRS JSON 2.x", "ja": "GRS JSON 2.x"}, "name": "2.0.0", "textColumns": [{"isUrl": false, "maxLength": 255, "place": "/scheduleData/lastMspdiImport/fileName"}, {"isUrl": false, "maxLength": 255, "place": "/scheduleData/project/name"}, {"isUrl": false, "maxLength": 512, "place": "/scheduleData/project/title"}, {"isUrl": false, "maxLength": 512, "place": "/scheduleData/project/subject"}, {"isUrl": false, "maxLength": 512, "place": "/scheduleData/project/category"}, {"isUrl": false, "maxLength": 512, "place": "/scheduleData/project/company"}, {"isUrl": false, "maxLength": 512, "place": "/scheduleData/project/manager"}, {"isUrl": false, "maxLength": 512, "place": "/scheduleData/project/author"}, {"isUrl": false, "maxLength": 512, "place": "/scheduleData/calendars/*/name"}, {"isUrl": false, "maxLength": 512, "place": "/scheduleData/calendars/*/exceptions/*/name"}, {"isUrl": false, "maxLength": 512, "place": "/scheduleData/tasks/*/name"}, {"isUrl": false, "maxLength": 512, "place": "/scheduleData/tasks/*/hyperlink"}, {"isUrl": true, "maxLength": 512, "place": "/scheduleData/tasks/*/hyperlinkAddress"}, {"isUrl": false, "maxLength": 65535, "place": "/scheduleData/tasks/*/notes"}, {"isUrl": false, "maxLength": 1024, "place": "/scheduleData/tasks/*/grs/aiUsageNote"}, {"isUrl": false, "maxLength": 512, "place": "/scheduleData/resources/*/name"}, {"isUrl": false, "maxLength": 512, "place": "/scheduleData/taskGroups/*/name"}, {"isUrl": true, "maxLength": 512, "place": "/scheduleData/taskGroups/*/hyperlinkAddress"}, {"isUrl": false, "maxLength": 512, "place": "/scheduleData/taskGroups/*/hyperlink"}, {"isUrl": false, "maxLength": 512, "place": "/scheduleData/taskGroups/*/allowedEditorGroupName"}, {"isUrl": false, "maxLength": 512, "place": "/scheduleData/baselineTasks/*/name"}, {"isUrl": false, "maxLength": 65535, "place": "/scheduleData/commentBoxes/*/text"}, {"isUrl": true, "maxLength": 512, "place": "/scheduleData/commentBoxes/*/hyperlinkAddress"}, {"isUrl": false, "maxLength": 512, "place": "/scheduleData/commentBoxes/*/hyperlink"}], "value": "2.0.0"}]});
   var WORDS = {"en": {"JCW-1": "GRS JSON Version Converter", "JCW-10": "The versions appear here when you drop a file.", "JCW-11": "File", "JCW-12": "Version of the file", "JCW-13": "Convert to", "JCW-14": "Download the converted file", "JCW-15": "{label} ({key} {value})", "JCW-16": "Convert and download", "JCW-17": "File name:", "JCW-18": "GRS JSON {value}", "JCW-2": "GRS JSON Version Converter", "JCW-20": "The file is already the newest version. The file needs no conversion: open the file in the GRS unchanged.", "JCW-21": "The converter page does not know the version of the file ({key} {value}). The version may be newer than the converter page: use the newest converter page.", "JCW-22": "The file is not a GRS JSON file: the file has none of grsJsonVersion, schemaVersionUtc, or schemaVersion.", "JCW-23": "The file is not JSON: {reason}", "JCW-24": "The file could not be read.", "JCW-25": "Converted and downloaded. Open the downloaded file in the GRS.", "JCW-26": "The file could not be converted. The reason (in English): {reason}", "JCW-27": "What the conversion changed ({count}, in English)", "JCW-28": "The conversion changed nothing beyond the format.", "JCW-3": "Converts a GRS JSON file of GoodRelax Scheduler (GRS) into the format of another version.", "JCW-30": "Details", "JCW-31": "The conversion scripts, the rules of each conversion and how to report a problem are in the converter folder of the GoodRelax Scheduler repository on GitHub. Read README.md in the converter folder first.", "JCW-32": "Convert many files at once on your PC", "JCW-33": "If you have many files, you can run the same conversion on your own PC for a whole folder. The PC conversion works without the converter page and without a network.", "JCW-34": "Install Node.js (version 20 or later).", "JCW-35": "On the GitHub page of the repository, press Code and then Download ZIP, and unpack the ZIP. You need no git.", "JCW-36": "Open a terminal in the unpacked folder and run:", "JCW-37": "The command converts every .json in old-files to GRS JSON 2.0.0 and writes the converted files into converted. The command does not change the original files.", "JCW-38": "The options and the messages are described in the README.md of the converter folder.", "JCW-39": "GRS JSON Version Converter. The converter page works offline: you can also save the converter page and open the saved page from your PC.", "JCW-4": "A GRS opens only a GRS JSON file in a format that the GRS can read. The current GRS does not open a file saved by the alpha GRS, a file saved by the early beta GRS, or a file saved by a beta GRS before GRS JSON 2.0.0 (a GRS JSON 1.x file): convert the file to GRS JSON 2.0.0 on the converter page first, and then open the converted file in the GRS.", "JCW-5": "Your file is not uploaded. The conversion runs only inside your browser. The page sends nothing to any server, and the file stays on your PC.", "JCW-6": "Drop your GRS JSON file", "JCW-7": "Drop a GRS JSON file (.json) here, or pick the file with the button.", "JCW-8": "Pick a file", "JCW-9": "Check the version and choose the target"}, "ja": {"JCW-1": "GRS JSON \u30d0\u30fc\u30b8\u30e7\u30f3\u30b3\u30f3\u30d0\u30fc\u30bf\u30fc", "JCW-10": "\u30d5\u30a1\u30a4\u30eb\u3092\u30c9\u30ed\u30c3\u30d7\u3059\u308b\u3068\u3001\u3053\u3053\u306b\u30d0\u30fc\u30b8\u30e7\u30f3\u304c\u51fa\u307e\u3059\u3002", "JCW-11": "\u30d5\u30a1\u30a4\u30eb", "JCW-12": "\u30d5\u30a1\u30a4\u30eb\u306e\u30d0\u30fc\u30b8\u30e7\u30f3", "JCW-13": "\u5909\u63db\u5148\u306e\u30d0\u30fc\u30b8\u30e7\u30f3", "JCW-14": "\u5909\u63db\u3057\u305f\u30d5\u30a1\u30a4\u30eb\u3092\u30c0\u30a6\u30f3\u30ed\u30fc\u30c9\u3059\u308b", "JCW-15": "{label}\uff08{key} {value}\uff09", "JCW-16": "\u5909\u63db\u3057\u3066\u30c0\u30a6\u30f3\u30ed\u30fc\u30c9", "JCW-17": "\u30d5\u30a1\u30a4\u30eb\u540d:", "JCW-18": "GRS JSON {value}", "JCW-2": "GRS JSON \u30d0\u30fc\u30b8\u30e7\u30f3\u30b3\u30f3\u30d0\u30fc\u30bf\u30fc", "JCW-20": "\u30d5\u30a1\u30a4\u30eb\u306f\u3082\u3046\u6700\u65b0\u306e\u30d0\u30fc\u30b8\u30e7\u30f3\u3067\u3059\u3002\u5909\u63db\u306f\u8981\u308a\u307e\u305b\u3093\u3002\u305d\u306e\u307e\u307e GRS \u3067\u958b\u3044\u3066\u304f\u3060\u3055\u3044\u3002", "JCW-21": "\u5909\u63db\u30da\u30fc\u30b8\u306f\u30d5\u30a1\u30a4\u30eb\u306e\u30d0\u30fc\u30b8\u30e7\u30f3\u3092\u77e5\u308a\u307e\u305b\u3093\uff08{key} {value}\uff09\u3002\u5909\u63db\u30da\u30fc\u30b8\u3088\u308a\u65b0\u3057\u3044\u30d0\u30fc\u30b8\u30e7\u30f3\u304b\u3082\u3057\u308c\u307e\u305b\u3093\u3002\u6700\u65b0\u306e\u5909\u63db\u30da\u30fc\u30b8\u3092\u4f7f\u3063\u3066\u304f\u3060\u3055\u3044\u3002", "JCW-22": "\u30d5\u30a1\u30a4\u30eb\u306f GRS JSON \u3067\u306f\u3042\u308a\u307e\u305b\u3093\uff08grsJsonVersion \u3082 schemaVersionUtc \u3082 schemaVersion \u3082\u3042\u308a\u307e\u305b\u3093\uff09\u3002", "JCW-23": "\u30d5\u30a1\u30a4\u30eb\u306f JSON \u3067\u306f\u3042\u308a\u307e\u305b\u3093: {reason}", "JCW-24": "\u30d5\u30a1\u30a4\u30eb\u3092\u8aad\u3081\u307e\u305b\u3093\u3067\u3057\u305f\u3002", "JCW-25": "\u5909\u63db\u3057\u3066\u30c0\u30a6\u30f3\u30ed\u30fc\u30c9\u3057\u307e\u3057\u305f\u3002\u30c0\u30a6\u30f3\u30ed\u30fc\u30c9\u3057\u305f\u30d5\u30a1\u30a4\u30eb\u3092 GRS \u3067\u958b\u3044\u3066\u304f\u3060\u3055\u3044\u3002", "JCW-26": "\u5909\u63db\u3067\u304d\u307e\u305b\u3093\u3067\u3057\u305f\u3002\u7406\u7531\uff08\u82f1\u8a9e\uff09: {reason}", "JCW-27": "\u5909\u63db\u3067\u5909\u3048\u305f\u3053\u3068\uff08{count} \u4ef6\u3001\u82f1\u8a9e\uff09", "JCW-28": "\u5f62\u5f0f\u306e\u307b\u304b\u306b\u5909\u3048\u305f\u3053\u3068\u306f\u3042\u308a\u307e\u305b\u3093\u3002", "JCW-3": "GoodRelax Scheduler\uff08GRS\uff09\u306e GRS JSON \u306e\u30d5\u30a1\u30a4\u30eb\u3092\u3001\u5225\u306e\u30d0\u30fc\u30b8\u30e7\u30f3\u306e\u5f62\u5f0f\u306b\u5909\u63db\u3057\u307e\u3059\u3002", "JCW-30": "\u8a73\u3057\u304f\u77e5\u308a\u305f\u3044\u3068\u304d", "JCW-31": "\u5909\u63db\u30b9\u30af\u30ea\u30d7\u30c8\u3001\u5909\u63db\u3054\u3068\u306e\u6c7a\u307e\u308a\u3001\u4e0d\u5177\u5408\u306e\u77e5\u3089\u305b\u65b9\u306f\u3001GitHub \u306e GoodRelax Scheduler \u306e\u30ea\u30dd\u30b8\u30c8\u30ea\u306e\u3001\u5909\u63db\u30b9\u30af\u30ea\u30d7\u30c8\u306e\u30d5\u30a9\u30eb\u30c0\u306b\u3042\u308a\u307e\u3059\u3002\u307e\u305a\u5909\u63db\u30b9\u30af\u30ea\u30d7\u30c8\u306e\u30d5\u30a9\u30eb\u30c0\u306e README.md \u3092\u8aad\u3093\u3067\u304f\u3060\u3055\u3044\u3002", "JCW-32": "\u305f\u304f\u3055\u3093\u306e\u30d5\u30a1\u30a4\u30eb\u3092 PC \u3067\u307e\u3068\u3081\u3066\u5909\u63db\u3059\u308b", "JCW-33": "\u30d5\u30a1\u30a4\u30eb\u304c\u591a\u3044\u3068\u304d\u306f\u3001\u540c\u3058\u5909\u63db\u3092\u3042\u306a\u305f\u306e PC \u3067\u3001\u30d5\u30a9\u30eb\u30c0\u3054\u3068\u307e\u3068\u3081\u3066\u5b9f\u884c\u3067\u304d\u307e\u3059\u3002\u5909\u63db\u30da\u30fc\u30b8\u3082\u30cd\u30c3\u30c8\u30ef\u30fc\u30af\u3082\u8981\u308a\u307e\u305b\u3093\u3002", "JCW-34": "Node.js\uff08\u30d0\u30fc\u30b8\u30e7\u30f3 20 \u4ee5\u4e0a\uff09\u3092\u30a4\u30f3\u30b9\u30c8\u30fc\u30eb\u3057\u307e\u3059\u3002", "JCW-35": "GitHub \u306e\u30ea\u30dd\u30b8\u30c8\u30ea\u306e\u30da\u30fc\u30b8\u3067 Code \u2192 Download ZIP \u3092\u62bc\u3057\u3001ZIP \u3092\u5c55\u958b\u3057\u307e\u3059\u3002git \u306f\u8981\u308a\u307e\u305b\u3093\u3002", "JCW-36": "\u5c55\u958b\u3057\u305f\u30d5\u30a9\u30eb\u30c0\u3067\u30bf\u30fc\u30df\u30ca\u30eb\u3092\u958b\u304d\u3001\u6b21\u3092\u5b9f\u884c\u3057\u307e\u3059:", "JCW-37": "\u30b3\u30de\u30f3\u30c9\u306f\u3001old-files \u306e\u4e2d\u306e\u3059\u3079\u3066\u306e .json \u3092 GRS JSON 2.0.0 \u306b\u5909\u63db\u3057\u3001converted \u306b\u66f8\u304d\u307e\u3059\u3002\u30b3\u30de\u30f3\u30c9\u306f\u5143\u306e\u30d5\u30a1\u30a4\u30eb\u3092\u5909\u3048\u307e\u305b\u3093\u3002", "JCW-38": "\u30aa\u30d7\u30b7\u30e7\u30f3\u3068\u30e1\u30c3\u30bb\u30fc\u30b8\u306e\u8aac\u660e\u306f\u3001\u5909\u63db\u30b9\u30af\u30ea\u30d7\u30c8\u306e\u30d5\u30a9\u30eb\u30c0\u306e README.md \u306b\u3042\u308a\u307e\u3059\u3002", "JCW-39": "GRS JSON \u30d0\u30fc\u30b8\u30e7\u30f3\u30b3\u30f3\u30d0\u30fc\u30bf\u30fc\u3002\u5909\u63db\u30da\u30fc\u30b8\u306f\u901a\u4fe1\u3057\u307e\u305b\u3093\u3002\u4fdd\u5b58\u3057\u3066 PC \u304b\u3089\u958b\u3044\u3066\u3082\u4f7f\u3048\u307e\u3059\u3002", "JCW-4": "GRS \u306f\u3001GRS \u304c\u8aad\u3081\u308b\u5f62\u5f0f\u306e GRS JSON \u306e\u30d5\u30a1\u30a4\u30eb\u3060\u3051\u3092\u958b\u304d\u307e\u3059\u3002\u4eca\u306e GRS \u306f\u3001\u03b1 \u7248\u3068\u5148\u884c \u03b2 \u7248\u306e GRS \u304c\u4fdd\u5b58\u3057\u305f\u30d5\u30a1\u30a4\u30eb\u3068\u3001GRS JSON 2.0.0 \u3088\u308a\u524d\u306e \u03b2 \u7248\u306e GRS \u304c\u4fdd\u5b58\u3057\u305f\u30d5\u30a1\u30a4\u30eb\uff08GRS JSON 1.x\uff09\u3092\u958b\u3051\u307e\u305b\u3093\u3002\u5909\u63db\u30da\u30fc\u30b8\u3067 GRS JSON 2.0.0 \u306b\u5909\u63db\u3057\u3066\u304b\u3089\u3001\u5909\u63db\u3057\u305f\u30d5\u30a1\u30a4\u30eb\u3092 GRS \u3067\u958b\u3044\u3066\u304f\u3060\u3055\u3044\u3002", "JCW-5": "\u30d5\u30a1\u30a4\u30eb\u306f\u30b5\u30fc\u30d0\u30fc\u306b\u30a2\u30c3\u30d7\u30ed\u30fc\u30c9\u3057\u307e\u305b\u3093\u3002\u5909\u63db\u306f\u3059\u3079\u3066\u3042\u306a\u305f\u306e\u30d6\u30e9\u30a6\u30b6\u30fc\u306e\u4e2d\u3067\u884c\u3044\u307e\u3059\u3002\u30da\u30fc\u30b8\u306f\u3069\u306e\u30b5\u30fc\u30d0\u30fc\u306b\u3082\u4f55\u3082\u9001\u3089\u305a\u3001\u30d5\u30a1\u30a4\u30eb\u306f\u3042\u306a\u305f\u306e PC \u304b\u3089\u51fa\u307e\u305b\u3093\u3002", "JCW-6": "GRS JSON \u306e\u30d5\u30a1\u30a4\u30eb\u3092\u30c9\u30ed\u30c3\u30d7\u3059\u308b", "JCW-7": "GRS JSON \u306e\u30d5\u30a1\u30a4\u30eb\uff08.json\uff09\u3092\u3053\u3053\u306b\u30c9\u30ed\u30c3\u30d7\u3059\u308b\u304b\u3001\u30dc\u30bf\u30f3\u3067\u9078\u3093\u3067\u304f\u3060\u3055\u3044\u3002", "JCW-8": "\u30d5\u30a1\u30a4\u30eb\u3092\u9078\u3076", "JCW-9": "\u30d0\u30fc\u30b8\u30e7\u30f3\u3092\u78ba\u304b\u3081\u3066\u3001\u5909\u63db\u5148\u306e\u30d0\u30fc\u30b8\u30e7\u30f3\u3092\u9078\u3076"}};
   var STORE_KEY = 'grs-converter-lang';
   var LANGS = ['en', 'ja'];

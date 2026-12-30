@@ -6,6 +6,7 @@
 
 import { mcpInstructions, relayRefusalResult, schemaNotes, type mcpToolResultOf, type McpToolResult } from './mcp-tool-translator'
 import { grsJsonVersionOf, isPlainRecord, parsedJsonOf, requestedVersionReading, versionNoteContent } from './relay-page-admission'
+import { TEXT_COLUMN_LENGTHS, codePointCountOf } from '../../entity/document-model/document/document'
 
 type RelayedAnswer = Parameters<typeof mcpToolResultOf>[1]
 
@@ -77,8 +78,6 @@ const RELAY_VERSION =
 const RELAY_NAME = 'grs-relay'
 const DEFAULT_PROTOCOL_VERSION = '2025-06-18'
 
-// Why: maxLength of name in the Editor of grs-document.schema.json; a longer name could not be stamped (ED-2).
-const CALLER_NAME_MAX_LENGTH = 512
 export const INVALID_PARAMS = -32602
 export const INTERNAL_ERROR = -32603
 const RESOURCE_NOT_FOUND = -32002
@@ -97,16 +96,16 @@ export function relayedAnswerOf(message: Record<string, unknown>): RelayedAnswer
   }
 }
 
-// Spec: ED-2, AG-12
+// Spec: ED-2, AG-12, IMPS-2226
 // Why: the writer name the AI gave when it connected; a blank name, or one longer than the stamp's Editor name may
-// be, is no name, so the page writes as the unnamed agent writer.
+// be, is no name, so the page writes as the unnamed agent writer; never cut, a cut name would name another writer.
 /** @purity pure */
 export function clientNameOf(params: unknown): string | null {
   const info = isPlainRecord(params) ? params['clientInfo'] : undefined
   const name = isPlainRecord(info) ? info['name'] : undefined
   if (typeof name !== 'string') return null
   const trimmed = name.trim()
-  return trimmed === '' || trimmed.length > CALLER_NAME_MAX_LENGTH ? null : trimmed
+  return trimmed === '' || codePointCountOf(trimmed) > TEXT_COLUMN_LENGTHS['Editor.name'].max ? null : trimmed
 }
 
 /** @purity pure */
