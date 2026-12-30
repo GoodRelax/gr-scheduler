@@ -41,8 +41,10 @@ const RW_10_FIXED =
 const DQ_1_ROW = '| DQ-1 | 終了見込み | `estimatedFinish` | 表 T-313 の `BD-1` |'
 const BD_1_STARTED =
   'タスクが着手済みで未完了の間、`GRS` は計算の起点から残りの期間だけプロジェクトカレンダーの稼働時間を進めた瞬間と `finish` の遅い方を終了見込みとすること。'
-const BD_1_FLOOR =
-  'タスクが着手済みで未完了の間、`GRS` は診断に使う残りの期間を `max(1d, 計画期間 − 実績の期間)` とすること（`FR-054` の `1d`、`FR-011` の実績の期間、単位は稼働時間の分）。'
+const BD_1_TIME_LEFT =
+  'タスクが着手済みで未完了で、計画期間 − 実績の期間が 0 より大きい間、`GRS` は診断に使う残りの期間を `計画期間 − 実績の期間` とすること（計画期間は `FR-012` の `IMPS-460`・`IMPS-461` の予定の期間、実績の期間は `FR-011`、単位は稼働時間の分）。'
+const BD_1_USED_UP =
+  'タスクが着手済みで未完了で、計画期間 − 実績の期間が 0 以下の間、`GRS` は診断に使う残りの期間を `min(1d, 計画期間)` とすること（`FR-054` の `1d`）。'
 const BD_1_NOT_STARTED =
   'タスクが未着手の間、`GRS` は最早開始と基準日の 00:00 の遅い方から計画期間だけ稼働時間を進めた瞬間を終了見込みとすること。'
 
@@ -75,7 +77,7 @@ describe('CR-856 C -- the manuscript these cases read', () => {
 
   it('BD-1 still says how the estimated finish of a started and of a not started task is placed', () => {
     const bd1 = unbroken(specTable('T-313').rows.find((one) => one.id === 'BD-1')?.cells.join(' | ') ?? '')
-    for (const clause of [BD_1_STARTED, BD_1_FLOOR, BD_1_NOT_STARTED]) expect(bd1).toContain(clause)
+    for (const clause of [BD_1_STARTED, BD_1_TIME_LEFT, BD_1_USED_UP, BD_1_NOT_STARTED]) expect(bd1).toContain(clause)
   })
 
   it('table T-347 lists DT-10 between DT-6 and DT-7', () => {
@@ -233,7 +235,7 @@ const STARTED = 701
 const NOT_STARTED = 702
 const WALLED = 703
 
-// Why: STARTED is planned for one working day, so its remainder is 1d whatever its actual length (BD-1 floor);
+// Why: STARTED has no actualStop, so one day counts as worked (S-129): its one planned day is used up and 1d is left (BD-1);
 // Sunday 17:00 + 480 working minutes is Monday 2026-10-19 17:00.
 const STARTED_ESTIMATE = '2026/10/19'
 // Why: NOT_STARTED is planned for two working days from max(start, 2026-10-18 00:00): Tuesday 2026-10-20 17:00.

@@ -31,6 +31,7 @@ import {
 // Why: CR-949 renamed stop to actualStop; the measuring records and the ten-times digest equal the old ones translated name for name.
 // Why: CR-949 retired VO-2 and renamed the progress keys, so the seed digests were recorded again; the rest of each answer is unchanged.
 // Why: some started seed Tasks hold neither actualStop nor actualFinish: the diagnosis reads them, though T-019 would not open them.
+// Why: CR-953 (JDG-4974) changed the time left of BD-1; 38 seed digests were recorded again after every moved answer was traced to that rule.
 interface MeasuringRecords {
   readonly statusDateShiftedByDays: Readonly<Record<string, string>>
   readonly fixRows: { readonly noneChecked: string; readonly everyRowChecked: string }
