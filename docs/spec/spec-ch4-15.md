@@ -347,6 +347,9 @@ MSPDI にエクスポートするとき（β 版） / Export to MSPDI (Beta)
 9. 休日や勤務時間の外に始まる、または終わるタスクの日付は、他のソフトの自動スケジュール機能で、勤務時間の中に移動する場合があります。  
 / Automatic scheduling in other software may move task dates that fall on non-working days or outside working hours into working hours.
 
+⚠️ 3 には例外が 1 つある —— 実績最終日の後の稼働日が日付の上限（`_assets/tbl-settings.md` の `S-120`）を超えるとき、`GRS` は、予定終了日を延ばさずに実績最終日時を書く（表 T-764 の `EX-46`、ADR-004）。  
+`GRS` は、2149 年の端だけに当たる例外を、画面の 9 項目に書かない。
+
 **表 T-664 — 文書をエクスポートするの実装仕様**
 
 | 行 ID | 何についてか | 実装仕様 | traces |
@@ -770,7 +773,7 @@ UC-013 で文書に残す「変更の理由」も、どのバージョンに対�
 | IMPS-2163 | `schemaViolation` | `GRS CLI` は、ファイルを開く検査（`FR-023`）が挙げるスキーマに合わない所を、JSON Pointer の所ごとに 1 つと数えること。<br>`GRS` のページは、開いている文書について 0 を返すこと。<br>`GRS` は、`problemTaskUids` を空にすること。 | FR-389 |
 | IMPS-2177 | `documentInvalid` | `GRS` は、`FR-023` の検証で、`05-07-design.md` の表 T-220 の違反と日付の範囲の違反を箇所ごとに 1 件と数えること。<br>タスクが違反を含むとき、`GRS` は、タスクの `uid` を `problemTaskUids` に 1 度だけ入れること。 | FR-389 |
 | IMPS-2164 | `actualFinishBeforeActualStart` と `actualFinishWithoutActualStart` | `GRS` は、実績の終わり（完了したタスクでは `actualFinish`、完了していないタスクでは `actualStop`）の瞬間が `actualStart` の瞬間より前のタスクを前者に（`AV-4` と同じ範囲）、`actualFinish` を持ち `actualStart` を持たないタスクを後者に数えること。 | FR-389 |
-| IMPS-2165 | `actualDateAfterNow` | `GRS` は、`actualStart`・`actualStop`・`actualFinish` のうち 1 つ以上が `scheduleData.scheduleDataTimeZone` での現在日時より後のタスクを 1 件ずつ数えること。<br>`S-576` が真の場合、`GRS` は、日時が表す瞬間を比べること。<br>`S-576` が偽の場合、`GRS` は、`IMPS-766` に従って実績の日と現在の日を比べること。<br>`GRS` は、再開予定日（`plannedResume`）を実績の日付の点検から外すこと。 | FR-389 |
+| IMPS-2165 | `actualDateAfterNow` | `GRS` は、`actualStart`・`actualStop`・`actualFinish` のうち 1 つ以上が `scheduleData.scheduleDataTimeZone` での現在日時より後のタスクを 1 件ずつ数えること。<br>`S-576` が真のとき、`GRS` は、日時が表す瞬間を比べること。<br>`S-576` が偽のとき、`GRS` は、`IMPS-766` に従って実績の日と現在の日を比べること。<br>`GRS` は、再開予定日（`plannedResume`）を実績の日付の点検から外すこと。 | FR-389 |
 | IMPS-2166 | `plannedStartBeforePredecessorFinish` | `GRS` は、未着手のタスクのうち、FS の依存の先行の終わり（完了なら `actualFinish`、ほかは `finish`）にラグを足した瞬間が自分の `start` より後のタスクを数えること。<br>`GRS` は、ラグを 表 T-310 の `VC-15` と同じく稼働時間で進め、`GRS` が解さない形式のラグを持つ依存を数えないこと。<br>もし `documentInvalid` が 1 つ以上ある場合、`GRS` は、`hasRun` を偽とすること。 | FR-389 |
 | IMPS-2167 | `plannedFinishPassedWithoutActualFinish` | `GRS` は、`actualFinish` を持たず、`finish` が基準日より前のタスクを数えること。<br>`GRS` は、親タスクと中断のタスクも数えること。 | FR-389 |
 | IMPS-2168 | 走らせられない点検 | もし `schemaViolation` が 1 つ以上ある場合、`GRS` は、残りの点検の `hasRun` を偽とすること。<br>もし文書が基準日を持たない場合、`GRS` は、`plannedFinishPassedWithoutActualFinish` の `hasRun` を偽とすること。<br>もし `hasRun` が偽の場合、`GRS` は、`problemCount` を `null`、`problemTaskUids` を空にすること。<br>もしタスクの日時が日時として読めない場合（例 `2026-02-30T08:00:00`、`IV-14`）、`GRS` は、読めない日時を比べる点検でタスクを数えず、`documentInvalid` で数えること。<br>`GRS` は、同じ `uid` のタスクが 2 つ以上ある文書（`IV-1`）でも、`problemTaskUids` に同じ `uid` を 1 度だけ入れ、`problemCount` にはタスクの数を入れること。 | FR-389 |

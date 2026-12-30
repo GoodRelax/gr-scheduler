@@ -834,7 +834,7 @@
        "NT-8"
       ],
       "note": {
-       "ja": "`U-56` ・ `U-61` の答えと、`U-72` の OK（`NT-8`）の入口。呼び手は同じ入力から領域 `fileFlow` の答えの出来事（`U-72` では `limitationsAccepted`）も作る。`U-72` のキャンセルは `U-56` の取りやめ（`OP-16`）と同じく `IC-52` の入口であり、`×`・`Esc` と同じ `surfaceCloseAsked` になる"
+       "ja": "`U-56` ・ `U-61` の答えと、`U-72` の OK（`NT-8`）の入口。呼び手は同じ入力から領域 `fileFlow` の答えの出来事（`U-72` では `limitationsAccepted`）も作り、`flowSurfaceAnswered` を先に送って面を閉じてから答えの出来事を送る —— 答えの出来事が立てる次の面（`U-56`・`U-61`）が、答えを待つ面に断られない。`U-72` のキャンセルは `U-56` の取りやめ（`OP-16`）と同じく `IC-52` の入口であり、`×` と同じ `surfaceCloseAsked` になる。`Esc` は `escapePressed` になる。どちらの出来事でも、`tellFlowSurfaceClosed` が領域 `fileFlow` に `flowSurfaceClosed` を返す"
       }
      },
      "carries": [
@@ -2046,11 +2046,12 @@
     },
     {
      "name": "isFlowAwaitingAnswer",
-     "condition": "dialogDisplayStateMachine.surfaceName in ['U-56', 'U-61']",
+     "condition": "dialogDisplayStateMachine.surfaceName in ['U-56', 'U-61', 'U-72']",
      "evidence": [
       "OP-3",
       "U-56",
       "U-61",
+      "U-72",
       "RS-27"
      ]
     },
@@ -5389,7 +5390,7 @@
       "RS-27"
      ],
      "xNote": {
-      "ja": "開く道の答えを待つ面（`flowSurfaceAnswered` で答える `U-56`・`U-61`）は差し替えない。押した入口が効かない理由として運ぶ"
+      "ja": "ファイルの道の答えを待つ面（`flowSurfaceAnswered` で答える `U-56`・`U-61`・`U-72`）は差し替えない。押した入口が効かない理由として運ぶ"
      }
     },
     {
@@ -5535,7 +5536,7 @@
       "RS-27"
      ],
      "xNote": {
-      "ja": "開く道の答えを待つ面（`flowSurfaceAnswered` で答える `U-56`・`U-61`）は差し替えない。押した入口が効かない理由として運ぶ"
+      "ja": "ファイルの道の答えを待つ面（`flowSurfaceAnswered` で答える `U-56`・`U-61`・`U-72`）は差し替えない。押した入口が効かない理由として運ぶ"
      }
     },
     {
@@ -5665,7 +5666,7 @@
       "RS-27"
      ],
      "xNote": {
-      "ja": "開く道の答えを待つ面（`U-56`・`U-61`）は差し替えない。`Agent API` は有効のまま"
+      "ja": "ファイルの道の答えを待つ面（`U-56`・`U-61`・`U-72`）は差し替えない。`Agent API` は有効のまま"
      }
     },
     {

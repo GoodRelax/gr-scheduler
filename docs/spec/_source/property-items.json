@@ -172,7 +172,7 @@
     "ja": "GRS は `IMPS-412`〜`IMPS-414` に従って実績の長さを分で求める。GRS は時刻を表示する間は `d`・`h`・`m`、時刻を隠す間は整数の稼働日で入力を読む（`FR-158`・`TX-3`・`TX-10`）。GRS は `Task.actualStart` から入力分の稼働時間を進めて、完了時は `Task.actualFinish`、進行中と中断中は `Task.actualStop` を決める。GRS は日付欄と同じ幅の入力欄の右に単位を示す（`FR-006`）。"
    },
    "mspdi": {
-    "ja": "`Task/ActualDuration`"
+    "ja": "—（`Task/ActualDuration` は `EX-32` の期間を表し、非稼働日の端の日を数えない —— `LM-22`。）"
    }
   },
   {

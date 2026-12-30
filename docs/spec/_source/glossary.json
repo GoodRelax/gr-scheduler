@@ -38729,9 +38729,6 @@
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
-    "commandSchema",
-    "agentApi",
-    "mcpText",
     "spec",
     "src"
    ]
@@ -38756,9 +38753,6 @@
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
-    "commandSchema",
-    "agentApi",
-    "mcpText",
     "spec",
     "src"
    ]
@@ -38783,9 +38777,6 @@
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
-    "commandSchema",
-    "agentApi",
-    "mcpText",
     "spec",
     "src"
    ]
@@ -38810,9 +38801,6 @@
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
-    "commandSchema",
-    "agentApi",
-    "mcpText",
     "spec",
     "src"
    ]
@@ -38837,9 +38825,6 @@
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
-    "commandSchema",
-    "agentApi",
-    "mcpText",
     "spec",
     "src"
    ]

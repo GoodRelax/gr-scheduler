@@ -513,7 +513,7 @@ GRS は、出自にかかわらず、`FR-057` が出力値か出力の省略を�
 5.5 節は進捗ステータス、遅れ、進捗ステータスマークを扱う。  
 表 T-059 は、GRS が文書の列に持たずに MSPDI へのエクスポート時に作る値を扱う。
 GRS は、画面と API の予実期間比（`actualToPlannedDurationPercent`）を `FR-012` に従って求め、GRS JSON の保存対象から外す。
-GRS は、実績の長さ（`DV-11`）を `FR-011` に従って日付から求め、MSPDI の完了率（`Task/PercentComplete`）を表 T-764 に従って実績の期間と残りの期間から求める。
+GRS は、MSPDI の実績の期間（`DV-11`）を表 T-764 の `EX-32` に従ってプロジェクトカレンダーの稼働時間で求め（`FR-011` の実績の長さとは数え方が違う —— `LM-22`）、MSPDI の完了率（`Task/PercentComplete`）を表 T-764 に従って実績の期間と残りの期間から求める。
 GRS は、進行中と中断中のタスクの `Task.actualStop` を MSPDI の `Task/Stop` に、完了したタスクの `Task.actualFinish` を `Task/ActualFinish` に書く。  
 GRS は、中断中のタスクも進行中の形で出力し、`Task/Resume` と `Task/ResumeValid` を省く。
 

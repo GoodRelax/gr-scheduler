@@ -40,7 +40,7 @@
 | PR-4 | `actualStart` | 日時 | `Task` | `task` |  | `Task/ActualStart` |
 | PR-6 | `actualFinish` | 日時 | `Task` | `task` | 完了したときだけ入る | `Task/ActualFinish` |
 | PR-36 | `actualStart` / `actualFinish` | 日時（1 つの入力） | `Task` | `milestone` | マイルストーンの実績の日。<br>1 つの入力で `actualStart` と `actualFinish` へ同じ日を書き、表 T-019 の `PA-5`（完了）に置く。<br>空にしたときは両方を空にして `PA-1`（未着手）に置く（どちらも 表 T-108 の `CM-13`） | `Task/ActualStart` `Task/ActualFinish`（同じ日） |
-| PR-5 | `actualDuration` | 数値 | `Task` | `task` | GRS は `IMPS-412`〜`IMPS-414` に従って実績の長さを分で求める。<br>GRS は時刻を表示する間は `d`・`h`・`m`、時刻を隠す間は整数の稼働日で入力を読む（`FR-158`・`TX-3`・`TX-10`）。<br>GRS は `Task.actualStart` から入力分の稼働時間を進めて、完了時は `Task.actualFinish`、進行中と中断中は `Task.actualStop` を決める。<br>GRS は日付欄と同じ幅の入力欄の右に単位を示す（`FR-006`）。 | `Task/ActualDuration` |
+| PR-5 | `actualDuration` | 数値 | `Task` | `task` | GRS は `IMPS-412`〜`IMPS-414` に従って実績の長さを分で求める。<br>GRS は時刻を表示する間は `d`・`h`・`m`、時刻を隠す間は整数の稼働日で入力を読む（`FR-158`・`TX-3`・`TX-10`）。<br>GRS は `Task.actualStart` から入力分の稼働時間を進めて、完了時は `Task.actualFinish`、進行中と中断中は `Task.actualStop` を決める。<br>GRS は日付欄と同じ幅の入力欄の右に単位を示す（`FR-006`）。 | —（`Task/ActualDuration` は `EX-32` の期間を表し、非稼働日の端の日を数えない —— `LM-22`。<br>） |
 | PR-9 | `actualToPlannedDurationPercent` | 数値（読み取り専用） | `Task` | `task` | GRS は `FR-012` の予実期間比を読み取り専用で示す。<br>GRS は計算値を文書に保存しない。 | —（`Task/PercentComplete` は `EX-31` の完了率を表す。<br>） |
 | PR-7 | `plannedResume` | 日時 | `Task` | `task` | GRS は `PA-3` の再開予定日を示す。 | GRS は `Task/Resume` を読み、出力を省く（`EX-29`）。 |
 | PR-8 | `isSuspended` | 真偽 | `Task` | `task` | GRS は `PA-3` と `PA-4` だけに `true` を記録する。<br>GRS は中断以外の状態ではキーを省く。 | GRS は表 T-762 に従って中断を判定する。<br>GRS は `EX-29`・`EX-30` に従って再開情報を省く。 |
