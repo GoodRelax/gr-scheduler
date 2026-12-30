@@ -179,6 +179,8 @@ const EVENT_VARIANTS: Readonly<Record<string, readonly Loose[]>> = {
   // Why: OP-15 (T-290 openRoute) -- `baseline` is the pre-change-plan entrance when no plan is overlaid.
   documentOpenAsked: ['chooser', 'drop', 'reopen', 'baseline'].map((openRoute) => ({ openRoute })),
   agentDocumentHanded: [{}],
+  // Spec: OP-22
+  agentReopenAsked: [{}],
   // Spec: FR-155, SX-3
   documentFileWriteAsked: [
     { writeForm: { kind: 'save' }, fixBundle: null },
@@ -193,7 +195,8 @@ const EVENT_VARIANTS: Readonly<Record<string, readonly Loose[]>> = {
   newDocumentEntryPressed: [{ question: question('QN-5') }],
   grsResetEntryPressed: [{ question: question('QN-11') }],
   flowSurfaceClosed: ['U-56', 'U-61', 'U-62', 'U-30'].map((surfaceName) => ({ surfaceName })),
-  documentFileRead: [{ question: question('QN-5'), incomingFile: { fileName: 'next.json', byteLength: 120, documentTitle: null } }],
+  // Why: isReplacePermitted is read on the agentReopen road only (OP-22); both values walk every road.
+  documentFileRead: [false, true].map((isReplacePermitted) => ({ question: question('QN-5'), incomingFile: { fileName: 'next.json', byteLength: 120, documentTitle: null }, isReplacePermitted })),
   documentOpenFailed: [{}],
   mergeMappingAsked: [{ mergeCandidates: CANDIDATES, unreadColumns: ['Notes'] }],
   brokenSpotsAsked: [{ unreadColumns: ['colour'], leftOutTaskNames: ['Design'] }, { unreadColumns: [], leftOutTaskNames: [null] }],
@@ -251,6 +254,10 @@ function firing(flow: Loose, event: Loose): { machines: Fired[]; root: RawBranch
   return { machines, root: pick(FLOW.root.transitions[type], flow, event) }
 }
 
+// Spec: T-290, OP-22
+const openRouteOf = (event: Loose): unknown =>
+  event['type'] === 'agentDocumentHanded' ? 'handed' : event['type'] === 'agentReopenAsked' ? 'agentReopen' : event['openRoute']
+
 // Spec: T-290, OP-3, FR-022, NT-7
 function expectedEffect(branch: StateEffect, flow: Loose, event: Loose): Loose {
   const confirmation = flow['currentConfirmationState'] as Loose
@@ -260,7 +267,7 @@ function expectedEffect(branch: StateEffect, flow: Loose, event: Loose): Loose {
     case 'raiseNotification':
       return { type: 'raiseNotification', reason: branch.effectArgument }
     case 'readDocumentFile':
-      return { type: 'readDocumentFile', openRoute: event['type'] === 'agentDocumentHanded' ? 'handed' : event['openRoute'] }
+      return { type: 'readDocumentFile', openRoute: openRouteOf(event) }
     case 'writeDocumentFile':
       return { type: 'writeDocumentFile', writeForm: event['writeForm'] }
     case 'importIncomingDocument':
@@ -299,7 +306,7 @@ function expectedCarried(target: string, before: Loose, event: Loose): Loose {
     return Object.fromEntries(Object.entries(before).filter(([k]) => k !== 'kind'))
   }
   if (target === 'leavingOutBrokenSpots') return { openRoute: before['openRoute'] }
-  if (target === 'readingDocumentFile') return { openRoute: type === 'agentDocumentHanded' ? 'handed' : event['openRoute'] }
+  if (target === 'readingDocumentFile') return { openRoute: openRouteOf(event) }
   if (target === 'awaitingBrokenSpotsAnswer') {
     return { openRoute: before['openRoute'], unreadColumns: event['unreadColumns'], leftOutTaskNames: event['leftOutTaskNames'] }
   }

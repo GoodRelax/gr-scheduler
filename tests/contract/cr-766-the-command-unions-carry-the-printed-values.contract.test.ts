@@ -37,6 +37,8 @@ import { isUnimplemented, printedCommands, type PrintedCommand, type PrintedValu
 // Why: each carried value as table T-108 prints it, "name:role:column:flags"; a field of a shape is "value.field".
 const PRINTED_VALUES = {
   editProject: ['set:own::optional', 'clear:own::optional'],
+  // Spec: CM-124
+  setStatusDateToNow: [],
   setScheduleDataTimeZone: ['scheduleDataTimeZone:column:ScheduleData.scheduleDataTimeZone:'],
   shiftScheduleByMinutes: ['minutes:own::'],
   shiftScheduleToStartDay: ['newStartDay:own::'],
@@ -55,6 +57,15 @@ const PRINTED_VALUES = {
     'placement.taskGroupIdBySourceTaskUid:own::',
   ],
   editTask: ['taskUid:key:Task.uid:', 'set:own::optional', 'clear:own::optional'],
+  // Spec: CM-123
+  editTaskNotes: [
+    'taskUid:key:Task.uid:',
+    'prependedText:own::optional',
+    'appendedText:own::optional',
+    'replacements:own::optional',
+    'replacements.oldText:own::',
+    'replacements.newText:own::',
+  ],
   setTaskProgressStatus: [
     'taskUid:key:Task.uid:',
     'progressStatus:own::',
@@ -267,7 +278,7 @@ type ColumnMismatch = { [K in keyof Printed]: ColumnMismatchOf<K, Printed[K][num
 
 // Spec: T-108
 describe('the constant these type checks read is table T-108 as printed', () => {
-  it('it names the 55 commands of the table, in its order', () => {
+  it('it names the 57 commands of the table, in its order', () => {
     expect(Object.keys(PRINTED_VALUES)).toEqual(commands.map((command) => command.name))
   })
 
@@ -277,7 +288,7 @@ describe('the constant these type checks read is table T-108 as printed', () => 
 })
 
 // Spec: T-108, CM-38, T-019, CM-13
-describe('DocumentCommand is the union of the 55 commands of table T-108', () => {
+describe('DocumentCommand is the union of the 57 commands of table T-108', () => {
   it('the kinds are exactly the printed command names', () => {
     expectTypeOf<Kind>().toEqualTypeOf<keyof Printed>()
   })

@@ -66,12 +66,16 @@ const T_107 = [
   { row: 'AM-4', name: 'readStamp', isProperty: false },
   { row: 'AM-5', name: 'readSelection', isProperty: false },
   { row: 'AM-25', name: 'readSearchRows', isProperty: false },
+  { row: 'AM-39', name: 'readTasks', isProperty: false },
+  { row: 'AM-40', name: 'validateDocument', isProperty: false },
   { row: 'AM-28', name: 'readTableRows', isProperty: false },
   { row: 'AM-26', name: 'readDrawnTasks', isProperty: false },
   { row: 'AM-19', name: 'readDelayDiagnosis', isProperty: false },
   { row: 'AM-7', name: 'applyCommands', isProperty: false },
   { row: 'AM-8', name: 'importDocument', isProperty: false },
   { row: 'AM-29', name: 'requestOpenFile', isProperty: false },
+  // Spec: AM-38
+  { row: 'AM-38', name: 'reopenFile', isProperty: false },
   { row: 'AM-32', name: 'applyFixProposals', isProperty: false },
   { row: 'AM-9', name: 'undoEdit', isProperty: false },
   { row: 'AM-10', name: 'redoEdit', isProperty: false },
@@ -89,9 +93,7 @@ const T_107 = [
   { row: 'AM-17', name: 'watchChanges', isProperty: false },
 ] as const
 
-// Why: AM-30 readSchema, AM-36 readPageUrl and AM-37 openPageInBrowser are answered by the relay itself, so the page's
-// surface has no such member (AG-12, CR-846, CR-880).
-const SURFACE_LACKS: readonly string[] = ['AM-30', 'AM-36', 'AM-37']
+const SURFACE_LACKS: readonly string[] = ['AM-30', 'AM-36', 'AM-37', 'AM-42']
 const PROPERTY = 'プロパティ'
 const AM_25_RETURNS = '語を 1 つ受け、検索パネルの 2 つの表と同じ行を返す。'
 

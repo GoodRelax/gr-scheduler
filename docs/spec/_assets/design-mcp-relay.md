@@ -58,7 +58,7 @@
 
 - **道具の一覧** —— 道具は `tbl-agent-api-members.md` の 表 T-107 のメンバと 1 対 1 であり、名は同じ確定名である（`AG-12` の ④）。  
   道具の説明は同表の「何を担うか」の欄の英語（原稿の `en`）から刷り、手で書かない。  
-  ⚠️ `readSchema`（`AM-30`）・`readPageUrl`（`AM-36`）・既定のブラウザーでページを開く道具（`AM-37`）の 3 つだけは取次が自分で答える（`AG-12` の ④） —— ページへ運ばず、取次が中に持つものだけで答えるので、ページが繋がる前にも答える。  
+  ⚠️ `readSchema`（`AM-30`）・`readPageUrl`（`AM-36`）・既定のブラウザーでページを開く道具（`AM-37`）・`readHowToConvertScheduleToGrsJson`（`AM-42`、`FR-392`）の 4 つだけは取次が自分で答える（`AG-12` の ④） —— ページへ運ばず、取次が中に持つものだけで答えるので、ページが繋がる前にも答える。  
   ⭐ `readPageUrl` は、取次が配るページのアドレスの全部（`pageUrl` —— `#` の後ろの鍵まで含み、5 節の `pageNotConnected` が添える所と同じ値）と、いまページが取次に繋がっているか（`isPageConnected`）を返す（表 T-400 の `AV-23`、CR-846）。  
   ページが繋がっていない間も、繋ぎ直しを待つ間も、拒否を返さずに答える —— ページが繋がっていない間の `isPageConnected` は `false` である。  
   AI が人にアドレスを告げる道を、拒否 `pageNotConnected` のほかにも持たせ、ページが繋がっているときにも答えさせるためである。  
@@ -78,7 +78,7 @@
   ⭐ 道具・引数・命令の説明は英語で書き、仕様の行 ID を入れない —— 読むのは AI であり、行 ID の先を AI は引けない。公開の仕様の宛先は初期化の案内に 1 度だけ置く。表の印字（`tbl-agent-api-members.md`・`tbl-document-commands.md`）は日本語のままとする。
 - **道具の入力** —— 1 つのオブジェクトとし、鍵はそのメンバの引数の名とする。  
   引数の名・型・意味は 表 T-107 の引数の欄が持ち（`tbl-agent-api-members.md`）、道具の入力の形はその原稿から刷り、手で書かない。  
-  入力の型は TS の型から導く —— `string` は文字列、`number` は数、`boolean` は真偽、数の並びは数の並び、文字列の並びは文字列の並び（CR-802）、文字列の値の並び（`'a' | 'b'`）は文字列の `enum`、文字列の値の並びに付けた 表 T-400 の名の並び（`readonly DocumentPartName[]`・`readonly DelayDiagnosisPartName[]`）は文字列の `enum` の並び（`readDocument`・`readDelayDiagnosis` の `parts`。取次は列挙に無い名を `malformedRequest` で断る、`AG-15`、CR-919）、名の付いた型はオブジェクト（ただし文字列の値の並びに付けた名 `TableWindowName` は、`editTableWindow` の `tableWindow` の値を並べた文字列の `enum`）。  
+  入力の型は TS の型から導く —— `string` は文字列、`number` は数、`boolean` は真偽、数の並びは数の並び、文字列の並びは文字列の並び（CR-802）、文字列の値の並び（`'a' | 'b'`）は文字列の `enum`、文字列の値の並びに付けた 表 T-400 の名の並び（`readonly DocumentPartName[]`・`readonly DelayDiagnosisPartName[]`）は文字列の `enum` の並び（`readDocument`・`readDelayDiagnosis` の `parts`。取次は列挙に無い名を `malformedRequest` で断る、`AG-15`、CR-919）、欄がどれも文字列・数・真偽である 表 T-400 の型（`readTasks` の `overlapsRange` の `ReadTaskPlanRange`）は、欄の名を `properties` と `required` に並べたオブジェクト（CR-946）、ほかの名の付いた型はオブジェクト（ただし文字列の値の並びに付けた名 `TableWindowName` は、`editTableWindow` の `tableWindow` の値を並べた文字列の `enum`）。  
   ⛔ `oneOf`・`anyOf`・型の並び（`["array", "null"]`）を刷らない（`AG-12` の ⑧） —— Claude Code の受け手はそれらを落とし、AI に見えた `applyCommands` のバッチは中身の無いオブジェクトだった。  
   `null` を受ける引数を作らない —— 解除は空の並びで言う（`showOnlyTasks`）。  
   ⭐ ただし `applyCommands`（`AM-7`）の `request` は、刻印と命令のバッチを鍵に持つオブジェクトとし、バッチの 1 つは鍵 `type`（`tbl-document-commands.md` の 表 T-108 の確定名を並べた `enum`）を必ず持つオブジェクトとする。  

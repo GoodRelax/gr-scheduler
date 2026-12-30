@@ -78,12 +78,14 @@ test('DFC-1018: the startup template saved untouched reopens as the same picture
 // Spec: HF-20, CD-6, QN-10, UN-14, T-050, AT-153, FR-095, BK-2, BK-5, OP-10
 test('DFC-1323: deleting every task group leaves one drawn task group with zoom untouched and one undo restores; a new document shows its one task group by the fit', async () => {
   test.setTimeout(120_000)
-  const before = await readDocument(page)
+  const readExportedDocument = (): ReturnType<typeof readDocument> =>
+    page.evaluate(() => JSON.parse((window as any).grSchedulerAgentApi.exportJson().exportedContent))
+  const before = await readExportedDocument()
   const groupsBefore = before.scheduleData.taskGroups.length
   await press(page, 'IC-106')
   const asked = await page.locator('[data-role="Confirmation Message"]').count()
   if (asked > 0) await answerConfirmation(page, 'proceed')
-  const after = await readDocument(page)
+  const after = await readExportedDocument()
   const drawn = await page.locator('[data-role="Task Group Title Tree"] [data-group-id]').evaluateAll((all) => all.map((one) => one.getAttribute('data-group-id')))
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
   await page.keyboard.press('Control+z')

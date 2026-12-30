@@ -227,6 +227,14 @@ export type { InvariantKind, ScheduleViolation } from './schedule-invariants'
 export { taskGroupNameOf } from './task-group-names'
 export { commentBoxShownDateOf, isSearchWordFound, leaderTaskGroupIdOf, searchRowsOf } from './schedule-search'
 export type { CommentBoxSearchRow, SearchRows, TaskSearchRow } from './schedule-search'
+export {
+  tasksFinishedBeforeStarted,
+  tasksFinishedWithoutStart,
+  tasksPastPlannedFinish,
+  tasksPlannedBeforePredecessorFinish,
+  tasksWithActualAfter,
+} from './task-problems'
+export { TASK_NOTES_MAX_LENGTH } from './schedule-entities'
 
 /** @purity pure */
 export function taskByUid(schedule: ScheduleData, uid: number): Task | null {

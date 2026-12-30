@@ -82,7 +82,7 @@ function askingStep(type: string, question: FileFlowQuestion): { readonly operat
     case 'openChoiceAnswered':
       return { operation: { kind: 'awaitingOpenChoice', incomingFile: INCOMING_FILE }, event: { type, openChoice: 'replace', question } }
     case 'documentFileRead':
-      return { operation: { kind: 'readingDocumentFile', openRoute: 'reopen' }, event: { type, question, incomingFile: INCOMING_FILE } }
+      return { operation: { kind: 'readingDocumentFile', openRoute: 'reopen' }, event: { type, question, incomingFile: INCOMING_FILE, isReplacePermitted: false } }
     case 'newDocumentEntryPressed':
     case 'grsResetEntryPressed':
     case 'overwriteQuestionRaised':
@@ -226,10 +226,11 @@ describe(`T-233 display column -- ${FR_076_THE_COLUMN_HOLDS_IT}`, () => {
   // Why: CR-920 added RS-112 and RS-113 (report, NT-5): date-times converted to the document's time zone: -> 100, report 11.
   // Why: CR-924 added RS-115 (report, NT-5): the profile items of the open document a merge kept (MG-4): -> 101, report 12.
   // Why: CR-943 added RS-116 (autoDismiss, NT-5), slopes shortened on an old MSPDI import (EX-6): -> 102, autoDismiss 25.
-  it('the manuscript holds 102 reasons: show 48 (5 riding), autoDismiss 25, hide 17, report 12', () => {
+  // Why: CR-947 added RS-117 (show, NT-3a), the earlier content handed to a download when the write-back failed (IMPS-2144): -> 103, show 49.
+  it('the manuscript holds 103 reasons: show 49 (5 riding), autoDismiss 25, hide 17, report 12', () => {
     const count = (display: ReasonDisplay): number => ROSTER.reasons.filter((one) => one.display === display).length
-    expect(ROSTER.reasons).toHaveLength(102)
-    expect(count('show')).toBe(48)
+    expect(ROSTER.reasons).toHaveLength(103)
+    expect(count('show')).toBe(49)
     expect(count('autoDismiss')).toBe(25)
     expect(count('hide')).toBe(17)
     expect(count('report')).toBe(12)
@@ -315,20 +316,20 @@ describe('the generated rosters src reads are the manuscript (PI-39)', () => {
     expect({ ...NOTIFICATION_DISPLAY_OF_REASON }).toEqual(wanted)
   })
 
-  it('notification-reasons.json gives every T-234 row its column: ask 16, askOnlyWithUnsavedEdits 1 (QN-5; QN-16 added by CR-774, QN-17 by CR-796, QN-18 by CR-882, QN-19 by CR-905, QN-20 by CR-915)', () => {
+  it('notification-reasons.json gives every T-234 row its column: ask 17, askOnlyWithUnsavedEdits 1 (QN-5; QN-16 added by CR-774, QN-17 by CR-796, QN-18 by CR-882, QN-19 by CR-905, QN-20 by CR-915, QN-21 by CR-947)', () => {
     const wanted: Record<string, QuestionDisplay> = {}
     for (const one of ROSTER.questions) wanted[one.id] = one.display
-    expect(ROSTER.questions).toHaveLength(17)
-    expect(ROSTER.questions.filter((one) => one.display === 'ask')).toHaveLength(16)
+    expect(ROSTER.questions).toHaveLength(18)
+    expect(ROSTER.questions.filter((one) => one.display === 'ask')).toHaveLength(17)
     expect(wanted['QN-5']).toBe('askOnlyWithUnsavedEdits')
   })
 
-  it('REGION_TABLE asks every T-234 row a file-flow event carries by its column: ask 11, askOnlyWithUnsavedEdits 1 (QN-5)', () => {
+  it('REGION_TABLE asks every T-234 row a file-flow event carries by its column: ask 12, askOnlyWithUnsavedEdits 1 (QN-5; QN-21 added by CR-947)', () => {
     const shown = displaysByTable()
     const wanted: Record<string, readonly string[]> = {}
     for (const one of ROSTER.questions) if (one.id in shown) wanted[one.id] = [one.display]
     expect(shown).toEqual(wanted)
-    expect(Object.keys(shown)).toHaveLength(12)
+    expect(Object.keys(shown)).toHaveLength(13)
     expect(shown['QN-5']).toEqual(['askOnlyWithUnsavedEdits'])
   })
 
@@ -345,12 +346,13 @@ describe(`the dictionary follows the riding -- ${FR_076_A_RIDING_ROW_HAS_NONE}`,
   // Why: CR-920 added RS-112 and RS-113 (BGQA111, BGQA112): -> 95.
   // Why: CR-924 added RS-115 with words of its own: -> 96.
   // Why: CR-943 added RS-116 with words of its own: -> 97.
-  it('a riding row has no entry in reasons, and every other row of T-233 has one (97)', () => {
+  // Why: CR-947 added RS-117 with words of its own: -> 98.
+  it('a riding row has no entry in reasons, and every other row of T-233 has one (98)', () => {
     const entries = WORDS.reasons.map((one) => one.specTableRowId)
     for (const rider of Object.keys(RIDING)) expect(entries, `${rider} rides and has no words of its own`).not.toContain(rider)
     const owners = ROSTER.reasons.filter((one) => one.wordsOf === undefined).map((one) => one.id)
     expect([...entries].sort()).toEqual([...owners].sort())
-    expect(entries).toHaveLength(97)
+    expect(entries).toHaveLength(98)
   })
 
   it('a hidden row keeps its words (JDG-1759)', () => {

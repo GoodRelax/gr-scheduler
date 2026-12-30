@@ -9,6 +9,9 @@
    "$ref": "#/$defs/editProject"
   },
   {
+   "$ref": "#/$defs/setStatusDateToNow"
+  },
+  {
    "$ref": "#/$defs/setScheduleDataTimeZone"
   },
   {
@@ -28,6 +31,9 @@
   },
   {
    "$ref": "#/$defs/editTask"
+  },
+  {
+   "$ref": "#/$defs/editTaskNotes"
   },
   {
    "$ref": "#/$defs/setTaskProgressStatus"
@@ -260,6 +266,19 @@
      ]
     }
    ]
+  },
+  "setStatusDateToNow": {
+   "type": "object",
+   "description": "Sets `statusDate` of the project to the time of the write, as a date-time in `scheduleData.scheduleDataTimeZone` cut down to the minute.\nA `statusDate` that the document already holds is replaced.",
+   "properties": {
+    "type": {
+     "const": "setStatusDateToNow"
+    }
+   },
+   "required": [
+    "type"
+   ],
+   "additionalProperties": false
   },
   "setScheduleDataTimeZone": {
    "type": "object",
@@ -583,9 +602,58 @@
     }
    ]
   },
+  "editTaskNotes": {
+   "type": "object",
+   "description": "Edits a part of the notes of the task `taskUid` and keeps the rest of the notes.\nGRS applies `replacements` first, in the order of the list, then adds `prependedText` before the notes and `appendedText` after the notes. GRS puts one line break between the added text and the notes when neither side has a line break there.\nEach `oldText` must occur exactly once in the notes; upper and lower case and full and half width are told apart. When an `oldText` does not occur, or occurs more than once, GRS refuses the command.\nGRS also refuses an empty `prependedText`, an empty `appendedText`, a command with no edit, and notes that would hold more than 65535 characters. A refused command refuses the whole batch.\nWhen the edited notes are empty, GRS removes `notes` from the task.\nTo replace the whole notes, use `editTask`.",
+   "properties": {
+    "type": {
+     "const": "editTaskNotes"
+    },
+    "taskUid": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 2147483647
+    },
+    "prependedText": {
+     "type": "string",
+     "description": "The text to add before the notes"
+    },
+    "appendedText": {
+     "type": "string",
+     "description": "The text to add after the notes"
+    },
+    "replacements": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "oldText": {
+        "type": "string",
+        "description": "The text to find in the notes; the text must occur exactly once"
+       },
+       "newText": {
+        "type": "string",
+        "description": "The text to write instead; an empty text removes oldText"
+       }
+      },
+      "required": [
+       "oldText",
+       "newText"
+      ],
+      "additionalProperties": false
+     },
+     "description": "The replacements to make in the notes, applied in the order of the list"
+    }
+   },
+   "required": [
+    "type",
+    "taskUid"
+   ],
+   "additionalProperties": false
+  },
   "setTaskProgressStatus": {
    "type": "object",
-   "description": "Puts the task `taskUid` into one progress status and writes the actual date-times that the progress status needs.\n`actualStart` is given unless the status is `notStarted`; `stop` for `inProgress` and both suspended statuses; `resume` only for `suspendedWithResumeDate`; `actualFinish` only for `finished`. The dates a status does not hold are removed.",
+   "description": "Puts the task `taskUid` into one progress status and writes the actual date-times that the progress status needs.\n`actualStart` is given unless the status is `notStarted`; `stop` for `inProgress` and both suspended statuses; `resume` only for `suspendedWithResumeDate`; `actualFinish` only for `finished`. The dates a status does not hold are removed.\nA task is finished only when both `actualStart` and `actualFinish` have values. `stop` is the last day of actual work so far. `stop` does not mean that the task is finished or suspended.",
    "properties": {
     "type": {
      "const": "setTaskProgressStatus"

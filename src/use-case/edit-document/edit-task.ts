@@ -49,6 +49,7 @@ import {
   setTaskProgressStatus,
 } from './task-plan-actual'
 import { editTaskStyle, slopeRefusals } from './task-appearance'
+import { editTaskNotes } from './edit-task-notes'
 
 export { cycleTaskProgressStatus, type CycleSurroundings, type CycledPlanActual } from './task-plan-actual'
 export { repriced } from './percent-complete'
@@ -73,6 +74,12 @@ export type ActualGrabHold = TaskCommandOf<'beginTaskActual'>['grabbedPoint']
 export interface PastePlacement {
   readonly shiftMinutes: number
   readonly taskGroupIdBySourceTaskUid: Readonly<Record<number, string>>
+}
+
+// Spec: T-108
+export interface NotesReplacement {
+  readonly oldText: string
+  readonly newText: string
 }
 
 // Spec: T-108, CM-105
@@ -141,6 +148,13 @@ export type TaskCommand =
       readonly taskUid: NonNullable<Task['uid']>
       readonly set?: EditTaskSet
       readonly clear?: readonly EditTaskClear[]
+    }
+  | {
+      readonly type: 'editTaskNotes'
+      readonly taskUid: NonNullable<Task['uid']>
+      readonly prependedText?: string
+      readonly appendedText?: string
+      readonly replacements?: readonly NotesReplacement[]
     }
   | {
       readonly type: 'setTaskProgressStatus'
@@ -368,6 +382,8 @@ function editHeldTask(document: Document, command: HeldTaskCommand, task: Task, 
       return moveTaskToTaskGroup(document, command, task)
     case 'editTaskStyle':
       return editTaskStyle(document, command, task)
+    case 'editTaskNotes':
+      return editTaskNotes(document, command, task)
   }
 }
 
@@ -397,6 +413,7 @@ type TaskCommandType = TaskCommand['type']
 
 const TABLE_T108_ROWS: Readonly<Record<TaskCommandType, string>> = {
   createTask: 'CM-6',
+  editTaskNotes: 'CM-123',
   deleteTask: 'CM-7',
   pasteTasks: 'CM-8',
   editTask: 'CM-105',

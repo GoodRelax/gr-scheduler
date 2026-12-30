@@ -549,7 +549,7 @@
 | IMPS-1354 | 語が届く先 | `_source/display-words.json` の語が届く先は、`src/` の生成物 1 本とすること。<br>語の生成物の素性は、`IMPS-1366`（道標）に従うこと。 | FR-038 |
 | IMPS-1355 | 知らせの名簿の原稿 | 知らせの名簿の原稿は、`_source/notification-reasons.json` とすること。<br>`_assets/tbl-notification-reasons.md` の 表 T-233・表 T-234 は、`_source/notification-reasons.json` から起こす生成物とすること。<br>`_assets/tbl-notification-reasons.md` を手で直さないこと。<br>`_source/notification-reasons.json` は、理由と問いの行 ID・場面・作法・出典・表示の仕方を持つこと。<br>`_source/notification-reasons.json` は、語を持たないこと。 | FR-076, FR-038 |
 | IMPS-1356 | 理由と問いの名簿の突き合わせ | 辞書の生成器は、理由と問いの名簿を `_source/notification-reasons.json` から起こして、辞書と突き合わせること。 | FR-038 |
-| IMPS-1357 | プロンプトの原稿 | 日程の画像をデータ化するプロンプト（`01-04-requirements.md` の `FR-068`）の原稿は、`_source/image-to-grs-json-prompt.ja.md` と `_source/image-to-grs-json-prompt.en.md` の 2 つとすること。 | FR-068 |
+| IMPS-1357 | プロンプトの原稿 | 日程の画像をデータ化するプロンプト（`01-04-requirements.md` の `FR-068`）の原稿は、`_source/image-to-grs-json-prompt.ja.md` と `_source/image-to-grs-json-prompt.en.md` の 2 つとすること。<br>AI が GRS CLI か GRS Relay から読むときに英語のプロンプトの前と後ろへ連ねる前書きと終わりの手順（`01-04-requirements.md` の `FR-392`）の原稿は、`_source/image-to-grs-json-prompt.agent-parts.en.md` の 1 つとすること。<br>前書きと終わりの手順の原稿は、プロンプトの本文を持たないこと。 | FR-068, FR-392 |
 | IMPS-1358 | プロンプトの原稿に入れないもの | プロンプトの原稿に、`GRS JSON` のスキーマと土台の文書をコピーしないこと。<br>生成器は、土台の文書をプロンプトの原稿の後ろへ連ねること。<br>生成器は、`GRS JSON` のスキーマを、プロンプトと同じ生成物に入れること。 | FR-068 |
 | IMPS-1359 | プロンプトの原稿の 1 行目 | プロンプトの原稿は、1 行目で、唯一の正であることと、起こす生成物と、作り直し方を名乗ること。<br>プロンプトの原稿の 1 行目を、プロンプトに入れないこと。 | FR-068 |
 | IMPS-1360 | プロンプトが届く先 | プロンプトが届く先は、`src/` の生成物 1 本とすること。<br>プロンプトの生成物の素性は、`IMPS-1366`（道標）に従うこと。 | FR-068 |

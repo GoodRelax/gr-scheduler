@@ -43,10 +43,14 @@ const A_STAMP = 'stamp-41'
 const PARAMS_OF: Readonly<Record<string, Record<string, unknown>>> = {
   readDocument: { includesPassthrough: true, taskUids: [17], parts: ['tasks'] },
   readSearchRows: { word: 'kick-off', followsScreenFiltersAndSort: true, offset: 0, limit: 100 },
+  readTasks: { taskUids: [], progressStatuses: [], overlapsRange: { start: '2027-01-04T08:00:00', finish: '2027-01-05T08:00:00' }, isDelayedOnly: false, columnKeys: [], offset: 0, limit: 100 },
+  validateDocument: { checkKinds: [] },
   readTableRows: { table: 'resourceList', word: 'kick-off', followsScreenFiltersAndSort: true, offset: 0, limit: 100 },
   readDelayDiagnosis: { parts: ['findings'], limit: 2 },
   applyCommands: { request: { expectedStamp: A_STAMP, commands: [{ type: 'editProject', set: { title: 'x' } }] } },
   importDocument: { source: { text: '{}' } },
+  // Spec: AM-38
+  reopenFile: { canDiscardUnsavedEdits: true, expectedStamp: A_STAMP },
   applyFixProposals: { expectedStamp: A_STAMP, fixProposalKeys: ['FA-11:1'] },
   undoEdit: { expectedStamp: A_STAMP },
   redoEdit: { expectedStamp: A_STAMP },
@@ -134,14 +138,17 @@ describe('SEAM-1: the fake is built from table T-107', () => {
   })
 
   // Spec: AM-3, AM-25
-  it('the argument column gives twelve members arguments the relay carries, in their order', () => {
+  it('the argument column gives fifteen members arguments the relay carries, in their order', () => {
     expect(Object.entries(PARAM_KEYS).filter(([, keys]) => keys.length > 0)).toEqual([
       ['readDocument', ['includesPassthrough', 'taskUids', 'parts']],
       ['readSearchRows', ['word', 'followsScreenFiltersAndSort', 'offset', 'limit']],
+      ['readTasks', ['taskUids', 'progressStatuses', 'overlapsRange', 'isDelayedOnly', 'columnKeys', 'offset', 'limit']],
+      ['validateDocument', ['checkKinds']],
       ['readTableRows', ['table', 'word', 'followsScreenFiltersAndSort', 'offset', 'limit']],
       ['readDelayDiagnosis', ['parts', 'limit']],
       ['applyCommands', ['request']],
       ['importDocument', ['source']],
+      ['reopenFile', ['canDiscardUnsavedEdits', 'expectedStamp']],
       ['applyFixProposals', ['expectedStamp', 'fixProposalKeys']],
       ['undoEdit', ['expectedStamp']],
       ['redoEdit', ['expectedStamp']],

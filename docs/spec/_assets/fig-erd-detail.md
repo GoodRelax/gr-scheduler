@@ -474,7 +474,7 @@ erDiagram
 | AT-37 | `Task` | `resume` | 日時 | 可 | — | Own | `Task/Resume` | 中断中に、残りが始まる予定の日 |
 | AT-38 | `Task` | `resumeValid` | 真偽 | 可 | — | Own | `Task/ResumeValid` | 再開日が有効か。書いた false だけが、再開日のない中断を示す。GRS は再開日を書くたびに true も書く |
 | AT-30 | `Task` | `milestone` | 真偽 | 可 | — | Own | `Task/Milestone` | マイルストーンか。**既定は `false`** |
-| AT-39 | `Task` | `percentComplete` | 整数（0 以上） | 可 | — | Own | `Task/PercentComplete` | 完了率。実績の稼働時間（actualStart から actualFinish か stop まで）を予定の稼働時間で割り、100 を掛けて丸める。GRS は上限で抑えない。予定の稼働時間が無いとき、この値は actualFinish があれば 100、なければ 0 である。actualStart があり、actualFinish も stop も無いタスクは、実績の稼働時間を 0 と数える |
+| AT-39 | `Task` | `percentComplete` | 整数（0 以上） | 可 | — | Own | `Task/PercentComplete` | 完了率。実績の稼働時間（actualStart から actualFinish か stop まで）を予定の稼働時間で割り、100 を掛けて丸める。GRS は上限で抑えない。マイルストーンなど、予定の稼働時間が 0 のとき、この値は `actualFinish` があれば 100、なければ 0 である。actualStart があり、actualFinish も stop も無いタスクは、実績の稼働時間を 0 と数える。`percentComplete` は計算した値である —— 実績の稼働時間を予定の稼働時間で割る。完了したタスクの値は 100 より小さいことも大きいこともある。例えば 200 は、予定の 2 倍の稼働時間が掛かったことを表す。タスクが完了するのは `actualStart` と `actualFinish` の両方が値を持つときに限る。`stop` はそれまでに実際に作業した最後の日を表し、完了や中断を意味しない。 |
 | AT-34 | `Task` | `actualStart` | 日時 | 可 | — | Own | `Task/ActualStart` | 実績の開始。空 = 未着手 |
 | AT-36 | `Task` | `actualFinish` | 日時 | 可 | — | Own | `Task/ActualFinish` | 実績の終了。percentComplete が 100 でも、完了を意味しない |
 | AT-33 | `Task` | `calendarUid` | 整数（`Uid`） | 可 | FK | Consume | `Task/CalendarUID` | 交換相手のタスクごとのカレンダー。稼働日の数え上げには使わない（`FR-054`） |

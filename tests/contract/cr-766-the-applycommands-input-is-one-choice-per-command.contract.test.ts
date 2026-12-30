@@ -160,18 +160,18 @@ describe('AM-7: the request is the stamp and the bundle of commands', () => {
     expect(new Set(kind['enum'] as string[])).toEqual(new Set(alternatives.map(kindOf)))
   })
 
-  it('the resource holds 56 alternatives -- one branch per command the AI takes, editTableWindow three times once its choice is opened', () => {
+  it('the resource holds 58 alternatives -- one branch per command the AI takes, editTableWindow three times once its choice is opened', () => {
     expect([...SCREEN_ONLY]).toEqual(['editVerticalZoom'])
-    expect(COMMANDS_SCHEMA.oneOf).toHaveLength(54)
-    expect(alternatives).toHaveLength(56)
+    expect(COMMANDS_SCHEMA.oneOf).toHaveLength(56)
+    expect(alternatives).toHaveLength(58)
   })
 })
 
 describe('one alternative per command the Agent API takes, in the order of table T-108', () => {
-  it('the types are the 54 command names of the table the AI takes, editTableWindow holding a choice of its three windows', () => {
+  it('the types are the 56 command names of the table the AI takes, editTableWindow holding a choice of its three windows', () => {
     const expected = offered.flatMap((command) => waysOf(command).map(() => command.name))
     expect(alternatives.map(kindOf)).toEqual(expected)
-    expect(offered).toHaveLength(54)
+    expect(offered).toHaveLength(56)
     expect(alternatives.map(kindOf)).not.toContain('editVerticalZoom')
     expect(alternativesOf('editTableWindow')).toHaveLength(3)
     expect(COMMANDS_SCHEMA.oneOf.map(kindOf)).toEqual(offered.map((command) => command.name))
@@ -217,7 +217,9 @@ describe('a shape a command carries is a closed object of the fields table T-108
   })
 
   it.each(shaped)('%s.%s', (name, field, value) => {
-    const node = propertiesOf(alternativesOf(name)[0] ?? {})[field] ?? {}
+    const held = propertiesOf(alternativesOf(name)[0] ?? {})[field] ?? {}
+    // Why: a list of shapes holds the object under items.
+    const node = (held['type'] === 'array' ? held['items'] : held) as typeof held
     expect(node['additionalProperties']).toBe(false)
     expect(Object.keys(propertiesOf(node))).toEqual(value.fields.map((one) => one.name))
     expect(node['required']).toEqual(value.fields.filter((one) => !one.optional).map((one) => one.name))

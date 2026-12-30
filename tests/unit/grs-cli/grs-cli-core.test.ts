@@ -1,0 +1,2336 @@
+// File: grs-cli-core.test: Exercises the headless GRS Relay tools and atomic file writes.
+
+import {
+  accessSync, chmodSync, chownSync, linkSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync,
+  readdirSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync,
+} from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
+import { describe, expect, it, vi } from 'vitest'
+
+import documentSchema from '../../../docs/spec/_source/grs-document.schema.json'
+import sampleSchedule from '../../../sample-schedule/Three-Year Product Plan.json'
+import { searchPageOf, stampOf } from '../../../src/adapter/agent-api-endpoint/agent-api-answers'
+import { documentFromJson, jsonFromDocument } from '../../../src/adapter/document-codec/document-codec'
+import relayDescriptions from '../../../src/adapter/mcp-tool-translator/mcp-tool-descriptions.json'
+import { schemaNotes } from '../../../src/adapter/mcp-tool-translator/mcp-tool-translator'
+import type { Document } from '../../../src/entity/document-model/document/document'
+import startupTemplateManifest from '../../../src/framework/single-html-shell/startup-template-manifest.json'
+import { HEADLESS_TOOLS, main, type CliIo } from '../../../tools/grs-cli/grs-cli-core'
+import { CLI_TOOL_DESCRIPTIONS } from '../../../tools/grs-cli/cli-help-text'
+import { isSameFileOwner } from '../../../tools/grs-cli/cli-io'
+import { createNodeIo, hasWriteModeBits } from '../../../tools/grs-cli/node-io'
+import { TOOL_NAME, TOOL_TITLE } from '../../../tools/grs-cli/tool-identity'
+
+vi.mock('node:fs',
+  /** @purity non-pure */
+  async (importOriginal) => {
+    const fs = await importOriginal<typeof import('node:fs')>()
+    return {
+      ...fs,
+      accessSync: vi.fn(fs.accessSync),
+      chownSync: vi.fn(fs.chownSync),
+      readFileSync: vi.fn(fs.readFileSync),
+      renameSync: vi.fn(fs.renameSync),
+      rmSync: vi.fn(fs.rmSync),
+      statSync: vi.fn(fs.statSync),
+    }
+  },
+)
+
+const EXPECTED_HEADLESS_TOOLS = [
+  'newestKnownGrsJsonVersion',
+  'pageAgentApiVersion',
+  'readSchema',
+  'readHowToConvertScheduleToGrsJson',
+  'readDocument',
+  'readStamp',
+  'readSearchRows',
+  'readTasks',
+  'readTableRows',
+  'readDelayDiagnosis',
+  'validateDocument',
+  'readDocumentDifferences',
+  'applyCommands',
+  'applyFixProposals',
+  'exportJson',
+  'exportMspdi',
+] as const
+
+const PLAN = 'Plan.json'
+const REQUEST = 'changes.json'
+const MISSING_REQUEST = 'missing-request.json'
+const SAMPLE = JSON.stringify(sampleSchedule)
+const SAMPLE_DOCUMENT = JSON.parse(SAMPLE) as Document
+const VERSION = startupTemplateManifest.grsJsonVersion
+const WORD = 'Survey phase'
+const TASK_UID = 2
+const FILE_NOTES = 'Notes from the request file'
+const STDIN_NOTES = 'Notes from standard input'
+const INLINE_NOTES = 'Notes from inline JSON'
+const APPLY = ['applyCommands', PLAN, '--request', REQUEST] as const
+const NOW = '2028-09-19T10:00:00.765Z'
+const OVERLONG_WRITER_NAME = 'x'.repeat(documentSchema.$defs.Editor.properties.name.maxLength + 1)
+const MINUTES_PER_DAY = 1440
+const LEGACY_START_SLOPE_DAYS = 1000
+const UNKNOWN_TASK_UID = 2147483647
+const PARENT_UID = 1
+const PARENT_FINISH_BEFORE = '2027-05-21T17:00:00'
+const PARENT_FINISH_AFTER = '2027-05-26T17:00:00'
+const MSPDI_PASSTHROUGH = { Contact: 'Planning desk' }
+const FINISHED_TASK_UID = 9
+const STALE_PERCENT_COMPLETE = 40
+const RUNNING_TASK_UID = 3
+const LEAF_TASK_UID = 47
+const READ_ONLY_MODE = 0o444
+const WRITABLE_MODE = 0o644
+const SHARED_MODE = 0o664
+const PERMISSION_BITS = 0o777
+const LEAF_TASK_NAME = 'Stage the avatar picker behind a flag'
+const LEAF_TASK_PREDECESSOR_UID = 46
+const RUNNING_TASK_LATER_FINISH = '2027-12-30T17:00:00'
+const EARLIER_SAVED_AT = '2028-01-01T00:00:00Z'
+
+type SearchPage = ReturnType<typeof searchPageOf>
+type Task = NonNullable<Document['scheduleData']['tasks']>[number]
+
+interface FixtureOptions {
+  readonly schedule?: string
+  readonly request?: string
+  readonly now?: string
+  readonly beforeCheck?: (files: Map<string, string>) => void
+}
+
+/** @purity pure */
+function editNotesCommand(notes = FILE_NOTES, taskUid = TASK_UID) {
+  return { type: 'editTask', taskUid, set: { notes } }
+}
+
+/** @purity pure */
+function notesRequestOf(notes: string, expectedStamp = stampOf(SAMPLE_DOCUMENT)): string {
+  return JSON.stringify({ expectedStamp, commands: [editNotesCommand(notes)] })
+}
+
+/** @purity non-pure */
+function fixture({
+  schedule = SAMPLE,
+  request = notesRequestOf(FILE_NOTES),
+  now = NOW,
+  beforeCheck,
+}: FixtureOptions = {}) {
+  const files = new Map([[PLAN, schedule], [REQUEST, request]])
+  const stdout: string[] = []
+  const stderr: string[] = []
+  const writes: string[] = []
+  const resolveFilePath = vi.fn((path: string) => path)
+  const readStdin = vi.fn(() => notesRequestOf(STDIN_NOTES))
+  const readFile = vi.fn(
+    /** @purity semi-pure-mutable */
+    (path: string) => {
+      const text = files.get(path)
+      if (text === undefined) throw new Error(`missing ${path}`)
+      return text
+    },
+  )
+  const io: CliIo = {
+    resolveFilePath, readFile, readStdin,
+    /** @purity semi-pure-mutable */
+    readScheduleSnapshot(path) {
+      return {
+        bytes: Buffer.from(readFile(path)),
+        identity: { device: 1n, inode: 1n },
+        owner: { uid: 0, gid: 0 },
+        mode: WRITABLE_MODE,
+      }
+    },
+    /** @purity non-pure */
+    writeFileIfUnchanged({ path, snapshot }, replacement) {
+      beforeCheck?.(files)
+      const original = snapshot.bytes.toString('utf8')
+      if (files.get(path) !== original) return { kind: 'fileChanged' }
+      writes.push(path)
+      files.set(`${path}.bak`, original)
+      files.set(path, replacement)
+      return { kind: 'published' }
+    },
+    /** @purity non-pure */
+    writeExport(path, text, canOverwrite, source) {
+      if (path === source.path || `${path}.bak` === source.path) return { kind: 'sourceAlias' }
+      if (files.has(path)) {
+        if (!canOverwrite) return { kind: 'fileExists' }
+        files.set(`${path}.bak`, files.get(path)!)
+      }
+      writes.push(path)
+      files.set(path, text)
+      return { kind: 'published' }
+    },
+    /** @purity non-pure */
+    writeStdout: (line) => { stdout.push(line) },
+    /** @purity non-pure */
+    writeStderr: (line) => { stderr.push(line) },
+    /** @purity pure */
+    readCurrentTime: () => new Date(now),
+  }
+  return { files, stdout, stderr, writes, resolveFilePath, readFile, readStdin, run: (args: readonly string[]) => main(args, io) }
+}
+
+// Why: a file in the order the GRS save writes, with notes on the edited task and a save time, laid out as given.
+/** @purity pure */
+function savedLayoutOf(indent: string, lineEnd: string): string {
+  const tasks = SAMPLE_DOCUMENT.scheduleData.tasks?.map((task) => task.uid === TASK_UID ? { ...task, notes: 'Earlier notes' } : task)
+  const stamp = { ...SAMPLE_DOCUMENT.documentStamp, fileSavedAt: EARLIER_SAVED_AT, lastEditedBy: { type: 'agent', name: 'Earlier agent' } }
+  const document = { ...SAMPLE_DOCUMENT, documentStamp: stamp, scheduleData: { ...SAMPLE_DOCUMENT.scheduleData, tasks } } as Document
+  const saved = JSON.parse(jsonFromDocument(decodedScheduleOf(JSON.stringify(document)), { grsJsonVersion: VERSION })) as unknown
+  return JSON.stringify(saved, null, 1).split('\n')
+    .map((line) => indent.repeat(line.length - line.trimStart().length) + line.trimStart())
+    .join(lineEnd)
+}
+
+/** @purity pure */
+function decodedScheduleOf(text: string | undefined): Document {
+  if (text === undefined) throw new Error('missing schedule')
+  const reading = documentFromJson(text, VERSION)
+  if (!reading.ok) throw new Error(`schedule refused: ${JSON.stringify(reading.faults)}`)
+  return reading.document
+}
+
+/** @purity pure */
+function oldSchedule(): string {
+  const tasks = SAMPLE_DOCUMENT.scheduleData.tasks?.map(
+    /** @purity pure */
+    (task) => {
+      const { startSlopeElapsedMinutes, finishSlopeElapsedMinutes, ...grs } = task.grs
+      const startSlopeCalendarDays = task.uid === TASK_UID ? LEGACY_START_SLOPE_DAYS
+        : startSlopeElapsedMinutes === undefined ? undefined : startSlopeElapsedMinutes / MINUTES_PER_DAY
+      return {
+        ...task,
+        grs: {
+          ...grs,
+          startSlopeCalendarDays,
+          finishSlopeCalendarDays: finishSlopeElapsedMinutes === undefined ? undefined : finishSlopeElapsedMinutes / MINUTES_PER_DAY,
+        },
+      }
+    },
+  )
+  return JSON.stringify({
+    ...SAMPLE_DOCUMENT,
+    grsJsonVersion: '1.0.0',
+    scheduleData: { ...SAMPLE_DOCUMENT.scheduleData, tasks },
+  })
+}
+
+/** @purity pure */
+function delayTaskGroupIdOf(uid: number): string {
+  return `cccccccc-0000-4000-8000-${String(uid).padStart(12, '0')}`
+}
+
+/** @purity pure */
+function delaySchedule(): string {
+  const { calendars, highestIssuedUid, project, scheduleDataTimeZone } = SAMPLE_DOCUMENT.scheduleData
+  const sampleStyle = SAMPLE_DOCUMENT.scheduleData.tasks?.[0]?.grs.style
+  if (sampleStyle === undefined) throw new Error('missing sample task style')
+  const spans = [
+    { uid: PARENT_UID, name: 'Survey', start: '2027-05-10T08:00:00', finish: PARENT_FINISH_BEFORE },
+    { uid: 2, name: 'Site visit', start: '2027-05-10T08:00:00', finish: '2027-05-14T17:00:00', parentTaskUid: PARENT_UID },
+    { uid: 3, name: 'Survey report', start: '2027-05-17T08:00:00', finish: PARENT_FINISH_AFTER, parentTaskUid: PARENT_UID },
+  ]
+  const tasks = spans.map((span, siblingIndex) => ({
+    ...span, siblingIndex, milestone: false, percentComplete: 0,
+    grs: { style: sampleStyle, taskGroupId: delayTaskGroupIdOf(span.uid) },
+  }))
+  const taskGroups = spans.map((span, siblingIndex) => ({
+    id: delayTaskGroupIdOf(span.uid), name: span.name, siblingIndex,
+    ...(span.parentTaskUid === undefined ? {} : { parentTaskGroupId: delayTaskGroupIdOf(span.parentTaskUid), showMode: 'shown' }),
+  }))
+  return JSON.stringify({
+    ...SAMPLE_DOCUMENT,
+    scheduleData: {
+      scheduleDataTimeZone, highestIssuedUid, calendars, tasks, taskGroups,
+      project: { ...project, statusDate: '2027-05-01T00:00:00' },
+    },
+  })
+}
+
+/** @purity pure */
+function scheduleWithPassthrough(): string {
+  const tasks = SAMPLE_DOCUMENT.scheduleData.tasks?.map((task) => task.uid === TASK_UID
+    ? { ...task, grs: { ...task.grs, passthrough: MSPDI_PASSTHROUGH } }
+    : task)
+  return JSON.stringify({ ...SAMPLE_DOCUMENT, scheduleData: { ...SAMPLE_DOCUMENT.scheduleData, tasks } })
+}
+
+/** @purity non-pure */
+function canCreateFileSymlink(): boolean {
+  const directory = mkdtempSync(join(tmpdir(), 'grs-'))
+  try {
+    writeFileSync(join(directory, PLAN), '', 'utf8')
+    symlinkSync(PLAN, join(directory, 'link.json'), 'file')
+    return true
+  } catch (error) {
+    if (error instanceof Error && 'code' in error
+      && ['EPERM', 'EACCES', 'ENOSYS', 'ENOTSUP', 'EOPNOTSUPP'].includes(String(error.code))) return false
+    throw error
+  } finally {
+    rmSync(directory, { force: true, recursive: true })
+  }
+}
+
+describe('Relay tools and usage',
+  /** @purity non-pure */
+  () => {
+    it('lists the sixteen headless tools and refuses a tool that needs the page',
+      /** @purity non-pure */
+      async () => {
+        expect(HEADLESS_TOOLS).toEqual(EXPECTED_HEADLESS_TOOLS)
+        const tools = relayDescriptions.tools.map((tool) => tool.name)
+        for (const name of EXPECTED_HEADLESS_TOOLS) expect(tools.includes(name)).toBe(name !== 'readDocumentDifferences')
+
+        const cli = fixture()
+        expect(await cli.run(['focusTask', PLAN, '--taskUid', String(TASK_UID)])).toBe(2)
+        expect(cli.stderr.join('\n')).toContain('focusTask needs the GRS page')
+        expect(cli.readFile).not.toHaveBeenCalled()
+      },
+    )
+
+    it('prints the imported names and first lines for --help and no arguments',
+      /** @purity non-pure */
+      async () => {
+        for (const args of [['--help'], []]) {
+          const cli = fixture()
+          expect(await cli.run(args)).toBe(0)
+          const [heading, usage, blank, ...lines] = cli.stdout.join('\n').split('\n')
+          const toolLines = lines.slice(0, EXPECTED_HEADLESS_TOOLS.length)
+          expect(heading).toBe(TOOL_TITLE)
+          expect(usage).toContain(`Usage: ${TOOL_NAME}`)
+          expect(blank).toBe('')
+          const listedTools = toolLines.slice(0, EXPECTED_HEADLESS_TOOLS.length)
+          expect(listedTools.map((line) => line.trimStart().split('  ', 1)[0])).toEqual(EXPECTED_HEADLESS_TOOLS)
+          expect(listedTools.filter((line) => !Object.hasOwn(CLI_TOOL_DESCRIPTIONS, line.trimStart().split('  ', 1)[0]!)))
+            .toEqual(EXPECTED_HEADLESS_TOOLS.filter((name) => !Object.hasOwn(CLI_TOOL_DESCRIPTIONS, name)).map(
+            /** @purity pure */
+            (name) => {
+              if (name === 'readDocumentDifferences') return expect.stringMatching(/^ {2}readDocumentDifferences {2}\S/)
+              const tool = relayDescriptions.tools.find((definition) => definition.name === name)
+              if (tool === undefined) throw new Error(`missing tool ${name}`)
+              return `  ${name}  ${tool.description.split('\n', 1)[0]}`
+            },
+          ))
+          expect(listedTools.find((line) => line.startsWith('  applyCommands  '))).toContain('.bak')
+          const helpDetails = lines.slice(EXPECTED_HEADLESS_TOOLS.length).join('\n')
+          expect(helpDetails).toContain('0 success, 1 refusal or runtime error, 2 usage error, 3 bundle failure')
+          expect(helpDetails).toContain('--dryRun')
+          expect(helpDetails).toContain('--writerName')
+        }
+      },
+    )
+
+    it('includes the stamp and version upgrade rules in general help',
+      /** @purity non-pure */
+      async () => {
+        const cli = fixture()
+        expect(await cli.run(['--help'])).toBe(0)
+        const help = cli.stdout.join('\n')
+        expect(help).toContain('A write requires expectedStamp')
+        expect(help).toContain('older version cannot open the saved file')
+        expect(help).toContain('A write reports the outcome and changedParts.')
+        expect(help).toContain('A dry run reports the outcome, expectedStamp, the task, dependency and project field differences, changedTasksOnOpen, and changedParts.')
+        expect(help).toContain('For an older file, the write and the dry run also report grsJsonVersion.')
+        expect(help).toContain('GRS CLI answers in the same shape as GRS Relay. When GRS CLI refuses a call, the refusal holds refusedBy relay. The value relay means that GRS CLI refused the call, not a GRS page.')
+      },
+    )
+
+    it.each([['--help'], ['applyCommands', '--help'], ['applyFixProposals', '--help']])(
+      'describes the versioned backup in help for %j',
+      /** @purity non-pure */
+      async (...args) => {
+        const cli = fixture()
+        expect(await cli.run(args)).toBe(0)
+        expect(cli.stdout.join('\n')).toContain('An existing <file>.bak.v1 blocks the upgrade.')
+      },
+    )
+
+    it('describes the read-only runtime and file requirements in general help', async () => {
+      const cli = fixture()
+      expect(await cli.run(['--help'])).toBe(0)
+      const help = cli.stdout.join('\n')
+      expect(help).toContain('Node.js 20.19')
+      expect(help).toContain('readDocumentDifferences also reads the supplied comparison input')
+      expect(help).toContain('Validation can use the system clock')
+      expect(help).toContain('standalone bundle includes the schemas')
+      expect(help).toContain('source launcher also needs repository dependencies, including Rolldown')
+      expect(cli.readFile).not.toHaveBeenCalled()
+      expect(cli.resolveFilePath).not.toHaveBeenCalled()
+    })
+
+    it('includes the relative name and source protection rules in general help',
+      /** @purity non-pure */
+      async () => {
+        const cli = fixture()
+        expect(await cli.run(['--help'])).toBe(0)
+        const help = cli.stdout.join('\n')
+        expect(help).toContain('name relative to the current directory')
+        expect(help).toContain('The export and backup names cannot point to the source file')
+      },
+    )
+
+    it.each(['applyCommands', 'applyFixProposals', 'exportJson', 'exportMspdi', 'newestKnownGrsJsonVersion', 'pageAgentApiVersion'])(
+      'describes the CLI behavior of %s',
+      /** @purity non-pure */
+      async (member) => {
+        const cli = fixture()
+        expect(await cli.run([member, '--help'])).toBe(0)
+        const help = cli.stdout.join('\n')
+        expect(help).not.toMatch(/undoEdit|runDelayDiagnosis|save folder|this page/i)
+        if (member.startsWith('apply')) {
+          expect(help).toContain('after a .bak copy')
+          expect(help).toContain('requires expectedStamp')
+          expect(help).toContain('returns the file stamp')
+          expect(help).toContain('older version cannot open the saved file')
+        } else if (member.startsWith('export')) {
+          expect(help).toContain('relative to the current directory')
+          expect(help).toContain(member === 'exportJson' ? 'ending in .json' : 'ending in .xml')
+          expect(help).toContain('cannot point to the source file')
+        } else {
+          expect(help).toContain('as a JSON string')
+        }
+      },
+    )
+
+    it('prints the full description and argument descriptions from the Relay schema',
+      /** @purity non-pure */
+      async () => {
+        const tool = relayDescriptions.tools.find(({ name }) => name === 'readSearchRows')
+        if (tool === undefined) throw new Error('missing readSearchRows definition')
+        const cli = fixture()
+        expect(await cli.run([tool.name, '--help'])).toBe(0)
+        const help = cli.stdout.join('\n')
+        expect(help).toContain(tool.description)
+        expect(Object.keys(tool.inputSchema.properties)).toEqual(['word', 'followsScreenFiltersAndSort', 'offset', 'limit'])
+        for (const [name, shape] of Object.entries(tool.inputSchema.properties)) {
+          expect(help).toContain(`--${name} (${shape.type}, optional)`)
+          expect(help).toContain(shape.description)
+        }
+      },
+    )
+
+    it.each([
+      ['readDocument', 'plan.json --taskUids 710 --parts tasks'],
+      ['readSchema', '--part commands --defs createTask,editTask'],
+      ['applyCommands', 'plan.json --request -'],
+    ])('shows the %s example right under the usage line',
+      /** @purity non-pure */
+      async (tool, example) => {
+        const cli = fixture()
+        expect(await cli.run([tool, '--help'])).toBe(0)
+        const lines = cli.stdout.join('\n').split('\n')
+        expect(lines[1]).toBe('')
+        expect(lines[2]).toBe('Examples:')
+        expect(lines).toContain(`  ${TOOL_NAME} ${tool} ${example}`)
+      },
+    )
+
+    it.each([
+      ['--part', 'notes'],
+      ['--part', 'commands', '--defs', 'createTask,editTask'],
+      ['--part', 'document', '--defs', 'Task'],
+    ])('answers the readSchema examples',
+      /** @purity non-pure */
+      async (...args: string[]) => {
+        const cli = fixture()
+        expect(await cli.run(['readSchema', ...args])).toBe(0)
+        const text = cli.stdout.join('\n')
+        expect(text).not.toMatch(/malformedRequest/)
+        if (text.startsWith('{')) expect(JSON.parse(text).unknown ?? []).toEqual([])
+      },
+    )
+
+    it.each([
+      { args: ['readStamp'], message: 'needs a file' },
+      { args: ['readSearchRows', PLAN, '--unknown'], message: 'unknown argument --unknown' },
+      { args: ['readSearchRows', PLAN, '--limit', 'abc'], message: '--limit needs a number' },
+      { args: ['readSearchRows', PLAN, '--limit'], message: '--limit needs a value' },
+      { args: ['readDocument', PLAN, '--taskUids', '[1.5]'], message: 'array of integers' },
+      { args: ['readDocument', PLAN, '--parts', 'nope'], message: '--parts takes' },
+      { args: ['readTableRows', PLAN, '--table', 'nope'], message: '--table takes' },
+      { args: ['readSchema', '--part', 'bad'], message: '--part takes' },
+      { args: ['readStamp', PLAN, '--dryRun'], message: 'unknown argument --dryRun' },
+      { args: ['readStamp', PLAN, '--writerName', 'X'], message: 'unknown argument --writerName' },
+      { args: ['applyCommands', PLAN, '--request', '{'], message: '--request needs valid JSON' },
+      { args: ['applyCommands', PLAN, '--request', MISSING_REQUEST, '--unknown'], message: 'unknown argument --unknown' },
+      { args: ['applyCommands', PLAN, '--request', '-', '--unknown'], message: 'unknown argument --unknown' },
+      { args: ['applyCommands', PLAN, '--request', '-', '--writerName', 'user'], message: 'reserved for the person at the screen' },
+      { args: ['applyCommands', PLAN, '--request', REQUEST, '--writerName', OVERLONG_WRITER_NAME], message: '--writerName allows at most' },
+      { args: ['applyFixProposals', PLAN, '--fixProposalKeys', ' '], message: 'explicit JSON array []' },
+      { args: ['applyFixProposals', PLAN, '--fixProposalKeys', ' , '], message: 'explicit JSON array []' },
+      { args: ['exportJson', PLAN], message: 'needs --fileName' },
+      { args: ['exportMspdi', PLAN, '--fileName'], message: '--fileName needs a value' },
+    ])('reports a usage error before reading for $args',
+      /** @purity non-pure */
+      async ({ args, message }) => {
+        const cli = fixture()
+        expect(await cli.run(args)).toBe(2)
+        expect(cli.stderr.join('\n')).toContain(message)
+        expect(cli.stderr.join('\n')).toContain('Usage:')
+        expect(cli.resolveFilePath).not.toHaveBeenCalled()
+        expect(cli.readFile).not.toHaveBeenCalled()
+        expect(cli.readStdin).not.toHaveBeenCalled()
+        expect(cli.writes).toEqual([])
+      },
+    )
+
+    it('reports invalid JSON from a request file as a runtime refusal',
+      /** @purity non-pure */
+      async () => {
+        const cli = fixture({ request: '{' })
+        expect(await cli.run(APPLY)).toBe(1)
+        expect(cli.stderr).toEqual(['refused: --request needs valid JSON'])
+        expect(cli.readFile.mock.calls).toEqual([[REQUEST]])
+        expect(cli.writes).toEqual([])
+      },
+    )
+  },
+)
+
+describe('schedule and schema reads',
+  /** @purity non-pure */
+  () => {
+    it('prints exactly the matching Agent API rows as indented JSON',
+      /** @purity non-pure */
+      async () => {
+        const cli = fixture()
+        expect(await cli.run(['readSearchRows', PLAN, '--word', WORD])).toBe(0)
+        const page = JSON.parse(cli.stdout.join('\n')) as SearchPage
+        expect(page.taskRows.map(({ taskUid, taskName }) => [taskUid, taskName])).toEqual([[TASK_UID, WORD]])
+        expect(page.commentBoxRows).toEqual([])
+        expect(cli.stdout).toEqual([JSON.stringify(page, null, 2)])
+      },
+    )
+
+    it('returns the Agent API page and next offset for a limited search',
+      /** @purity non-pure */
+      async () => {
+        const args = ['readSearchRows', PLAN, '--word', 'phase', '--limit', '1', '--followsScreenFiltersAndSort', 'false']
+        const first = fixture()
+        expect(await first.run([...args, '--offset', '0'])).toBe(0)
+        const page = JSON.parse(first.stdout.join('\n')) as SearchPage
+        expect(page).toEqual(searchPageOf(decodedScheduleOf(SAMPLE), 'phase', false, 0, 1))
+        expect(page.taskRowCount).toBeGreaterThan(1)
+        expect(page.taskRows).toHaveLength(1)
+        expect(page.nextOffset).toBe(1)
+
+        const second = fixture()
+        expect(await second.run([...args, '--offset', '1'])).toBe(0)
+        const next = JSON.parse(second.stdout.join('\n')) as SearchPage
+        expect(next.offset).toBe(1)
+        expect(next.taskRows).toHaveLength(1)
+        expect(next.taskRows[0]?.taskUid).not.toBe(page.taskRows[0]?.taskUid)
+      },
+    )
+
+    // Spec: AM-28
+    it('reads the resource list with the requested word',
+      /** @purity non-pure */
+      async () => {
+        const cli = fixture()
+        expect(await cli.run(['readTableRows', PLAN, '--table', 'resourceList', '--word', 'Analyst A'])).toBe(0)
+        expect(JSON.parse(cli.stdout.join('\n'))).toMatchObject({
+          isAccepted: true, table: 'resourceList', rowCount: 1, nextOffset: null,
+          rows: [{ rowKey: 1001, cells: expect.arrayContaining([expect.objectContaining({ text: 'Analyst A' })]) }],
+        })
+      },
+    )
+
+    // Spec: AM-3
+    it.each([String(TASK_UID), JSON.stringify([TASK_UID])])('reads only the named task with --parts and --includesPassthrough for %s',
+      /** @purity non-pure */
+      async (uids) => {
+        const schedule = scheduleWithPassthrough()
+        const args = ['readDocument', PLAN, '--taskUids', uids]
+        const full = fixture({ schedule })
+        expect(await full.run(args)).toBe(0)
+        const fullDocument = JSON.parse(full.stdout.join('\n')) as Document
+        expect(fullDocument.scheduleData.resources?.length).toBeGreaterThan(0)
+        expect(fullDocument.scheduleData.tasks?.map((task) => task.uid)).toEqual([TASK_UID])
+        expect(fullDocument.scheduleData.tasks?.[0]?.grs).not.toHaveProperty('passthrough')
+
+        const narrow = fixture({ schedule })
+        expect(await narrow.run([...args, '--parts', 'tasks', '--includesPassthrough'])).toBe(0)
+        const narrowDocument = JSON.parse(narrow.stdout.join('\n')) as Document
+        expect(narrowDocument.scheduleData).not.toHaveProperty('resources')
+        expect(narrowDocument).not.toHaveProperty('documentSettings')
+        expect(narrowDocument.scheduleData.tasks?.map((task) => task.uid)).toEqual([TASK_UID])
+        expect(narrowDocument.scheduleData.tasks?.[0]?.grs.passthrough).toEqual(MSPDI_PASSTHROUGH)
+      },
+    )
+
+    it('prints the Relay notes, named definitions, and schema refusals',
+      /** @purity non-pure */
+      async () => {
+        const notes = fixture()
+        expect(await notes.run(['readSchema', '--part', 'notes'])).toBe(0)
+        expect(notes.stdout).toEqual([schemaNotes()])
+
+        const document = fixture()
+        expect(await document.run(['readSchema', '--part', 'document', '--defs', 'Task'])).toBe(0)
+        expect(JSON.parse(document.stdout.join('\n'))).toHaveProperty('defs.Task')
+
+        const newer = fixture()
+        expect(await newer.run(['readSchema', '--part', 'document', '--requestedGrsJsonVersion', '99.0.0'])).toBe(1)
+        expect(JSON.parse(newer.stdout.join('\n'))).toMatchObject({
+          isAccepted: false, refusal: { reason: 'grsJsonVersionTooNew' },
+        })
+      },
+    )
+
+    it('prints the stamp and the version answers',
+      /** @purity non-pure */
+      async () => {
+        const stamp = fixture()
+        expect(await stamp.run(['readStamp', PLAN])).toBe(0)
+        expect(JSON.parse(stamp.stdout.join('\n'))).toEqual(SAMPLE_DOCUMENT.documentStamp)
+
+        const version = fixture()
+        expect(await version.run(['newestKnownGrsJsonVersion'])).toBe(0)
+        expect(JSON.parse(version.stdout.join('\n'))).toBe(VERSION)
+
+        const apiVersion = fixture()
+        expect(await apiVersion.run(['pageAgentApiVersion'])).toBe(0)
+        expect(JSON.parse(apiVersion.stdout.join('\n'))).toMatch(/^\d+\.\d+\.\d+$/)
+      },
+    )
+  },
+)
+
+describe('schedule writes',
+  /** @purity non-pure */
+  () => {
+    it('prints the notes change in a dry run and preserves the file text',
+      /** @purity non-pure */
+      async () => {
+        const cli = fixture()
+        expect(await cli.run([...APPLY, '--dryRun'])).toBe(0)
+        expect(JSON.parse(cli.stdout.join('\n'))).toMatchObject({
+          outcome: { isAccepted: true },
+          changedParts: [],
+          changedTasks: expect.arrayContaining([{ taskUid: TASK_UID, field: 'notes', after: FILE_NOTES }]),
+        })
+        expect(cli.files.get(PLAN)).toBe(SAMPLE)
+        expect(cli.files.has(`${PLAN}.bak`)).toBe(false)
+        expect(cli.writes).toEqual([])
+      },
+    )
+
+    it.each([[], ['--dryRun']])('refuses the edit when the exported stamp fails read-back with flags %j',
+      /** @purity non-pure */
+      async (...flags: string[]) => {
+        const cli = fixture({ now: '+010000-01-02T10:00:00.000Z' })
+        expect(await cli.run([...APPLY, ...flags])).toBe(1)
+        expect(cli.stderr.join('\n')).toMatch(/written text fails the schema: .*\/documentStamp\//)
+        expect(cli.stdout).toEqual([])
+        expect(cli.files.get(PLAN)).toBe(SAMPLE)
+        expect(cli.writes).toEqual([])
+      },
+    )
+
+    it.each([
+      { input: REQUEST, notes: FILE_NOTES, writerArgs: ['--writerName', 'X'], writer: 'X', fileReads: [[REQUEST], [PLAN]], stdinReads: 0 },
+      { input: '-', notes: STDIN_NOTES, writerArgs: [], writer: TOOL_NAME, fileReads: [[PLAN]], stdinReads: 1 },
+      { input: notesRequestOf(INLINE_NOTES), notes: INLINE_NOTES, writerArgs: [], writer: TOOL_NAME, fileReads: [[PLAN]], stdinReads: 0 },
+    ])('writes the notes from $input',
+      /** @purity non-pure */
+      async ({ input, notes, writerArgs, writer, fileReads, stdinReads }) => {
+        const cli = fixture()
+        expect(await cli.run(['applyCommands', PLAN, '--request', input, ...writerArgs])).toBe(0)
+        expect(JSON.parse(cli.stdout.join('\n'))).toMatchObject({ isAccepted: true })
+        expect(cli.resolveFilePath.mock.calls).toEqual([[PLAN]])
+        expect(cli.readFile.mock.calls).toEqual(fileReads)
+        expect(cli.readStdin).toHaveBeenCalledTimes(stdinReads)
+        expect(cli.writes).toEqual([PLAN])
+        const document = decodedScheduleOf(cli.files.get(PLAN))
+        expect(document.scheduleData.tasks?.find((task) => task.uid === TASK_UID)?.notes).toBe(notes)
+        expect(document.documentStamp?.lastEditedBy).toEqual({ type: 'agent', name: writer })
+        expect(document.documentStamp?.documentUpdatedAt).toBe('2028-09-19T10:00:00Z')
+      },
+    )
+
+    it.each([
+      ['applyCommands', PLAN],
+      ['applyFixProposals', PLAN, '--expectedStamp', JSON.stringify(SAMPLE_DOCUMENT.documentStamp)],
+    ])('lets the Agent API refuse missing edit arguments for %s',
+      /** @purity non-pure */
+      async (...args: string[]) => {
+        const cli = fixture()
+        expect(await cli.run(args)).toBe(1)
+        expect(JSON.parse(cli.stdout.join('\n'))).toMatchObject({
+          isAccepted: false, refusal: { reason: 'malformedRequest' },
+        })
+        expect(cli.writes).toEqual([])
+      },
+    )
+
+    it.each([
+      { label: 'two spaces, CRLF, final line end', bom: '', indent: '  ', lineEnd: '\r\n', finalLineEnd: '\r\n' },
+      { label: 'a tab, LF, no final line end', bom: '', indent: '\t', lineEnd: '\n', finalLineEnd: '' },
+      { label: 'twelve spaces and a byte order mark', bom: '\uFEFF', indent: ' '.repeat(12), lineEnd: '\n', finalLineEnd: '\n' },
+    ])('writes back in the layout of the file ($label) so that only the changed lines differ, in place',
+      /** @purity non-pure */
+      async ({ bom, indent, lineEnd, finalLineEnd }) => {
+        const schedule = bom + savedLayoutOf(indent, lineEnd) + finalLineEnd
+        const cli = fixture({ schedule, request: notesRequestOf(FILE_NOTES, stampOf(decodedScheduleOf(schedule))) })
+        const original = cli.files.get(PLAN) ?? ''
+        expect(await cli.run(APPLY)).toBe(0)
+        const written = cli.files.get(PLAN) ?? ''
+        expect(written.startsWith(bom + '{' + lineEnd)).toBe(true)
+        expect(written.endsWith('}' + finalLineEnd)).toBe(true)
+        const before = original.split(lineEnd)
+        const after = written.split(lineEnd)
+        // Why: the file already holds notes and a save time, so no line is added and a moved row or key shows at its index.
+        expect(after).toHaveLength(before.length)
+        const changed = after.flatMap((line, index) => line === before[index] ? [] : [line.trim().split('"')[1]])
+        expect(changed.sort()).toEqual(['documentUpdatedAt', 'fileSavedAt', 'name', 'notes', 'scheduleDataUpdatedAt'])
+      },
+    )
+
+    // Spec: FR-101
+    it('stamps the save time as fileSavedAt on a write, in the file and the answer, and keeps it on a dry run',
+      /** @purity non-pure */
+      async () => {
+        const schedule = savedLayoutOf(' ', '\n')
+        const request = notesRequestOf(FILE_NOTES, stampOf(decodedScheduleOf(schedule)))
+        const cli = fixture({ schedule, request })
+        expect(await cli.run(APPLY)).toBe(0)
+        expect(decodedScheduleOf(cli.files.get(PLAN)).documentStamp?.fileSavedAt).toBe('2028-09-19T10:00:00Z')
+        expect(JSON.parse(cli.stdout.join('\n')).stamp.fileSavedAt).toBe('2028-09-19T10:00:00Z')
+        const dry = fixture({ schedule, request })
+        expect(await dry.run([...APPLY, '--dryRun'])).toBe(0)
+        expect(JSON.parse(dry.stdout.join('\n')).outcome.stamp.fileSavedAt).toBe(EARLIER_SAVED_AT)
+        expect(dry.files.get(PLAN)).toBe(schedule)
+      },
+    )
+
+    // Spec: RS-52
+    it('tells the RS-52 recount and lists in a dry run the commands\' changes apart from the changes of opening the file',
+      /** @purity non-pure */
+      async () => {
+        const tasks = SAMPLE_DOCUMENT.scheduleData.tasks?.map((task) => task.uid === FINISHED_TASK_UID
+          ? { ...task, percentComplete: STALE_PERCENT_COMPLETE }
+          : task)
+        const cli = fixture({ schedule: JSON.stringify({ ...SAMPLE_DOCUMENT, scheduleData: { ...SAMPLE_DOCUMENT.scheduleData, tasks } }) })
+        expect(await cli.run([...APPLY, '--dryRun'])).toBe(0)
+        const answer = JSON.parse(cli.stdout.join('\n'))
+        expect(answer.changedTasksOnOpen).toEqual([{
+          taskUid: FINISHED_TASK_UID, field: 'percentComplete', before: STALE_PERCENT_COMPLETE, after: 100,
+        }])
+        expect(answer.changedTasks).toEqual([{ taskUid: TASK_UID, field: 'notes', after: FILE_NOTES }])
+        expect(cli.stderr).toEqual(['RS-52: The percent complete was counted again from the dates. affectedCount 1'])
+        const consistent = fixture()
+        expect(await consistent.run([...APPLY, '--dryRun'])).toBe(0)
+        expect(consistent.stderr).toEqual([])
+      },
+    )
+
+    it('keeps the conversion of an older file apart from the commands\' changes in a dry run',
+      /** @purity non-pure */
+      async () => {
+        const cli = fixture({ schedule: oldSchedule() })
+        expect(await cli.run([...APPLY, '--dryRun'])).toBe(0)
+        const answer = JSON.parse(cli.stdout.join('\n'))
+        expect(answer.changedTasks).toEqual([{ taskUid: TASK_UID, field: 'notes', after: FILE_NOTES }])
+        expect(answer.changedTasksOnOpen).toContainEqual(expect.objectContaining({ taskUid: TASK_UID, field: 'grs' }))
+      },
+    )
+
+    it('chains the two lists when opening and the commands change the same field of one task',
+      /** @purity non-pure */
+      async () => {
+        const tasks = SAMPLE_DOCUMENT.scheduleData.tasks?.map((task) => task.uid === RUNNING_TASK_UID
+          ? { ...task, percentComplete: STALE_PERCENT_COMPLETE }
+          : task)
+        const request = JSON.stringify({ commands: [{ type: 'editTask', taskUid: RUNNING_TASK_UID, set: { finish: RUNNING_TASK_LATER_FINISH } }] })
+        const cli = fixture({ schedule: JSON.stringify({ ...SAMPLE_DOCUMENT, scheduleData: { ...SAMPLE_DOCUMENT.scheduleData, tasks } }), request })
+        expect(await cli.run([...APPLY, '--dryRun'])).toBe(0)
+        const answer = JSON.parse(cli.stdout.join('\n'))
+        const percentOf = (changes: readonly { field?: string }[]) =>
+          changes.find((change) => change.field === 'percentComplete') as { before: number; after: number } | undefined
+        const opened = percentOf(answer.changedTasksOnOpen)
+        const commanded = percentOf(answer.changedTasks)
+        expect(opened?.before).toBe(STALE_PERCENT_COMPLETE)
+        expect(commanded?.before).toBe(opened?.after)
+        expect(commanded?.after).not.toBe(commanded?.before)
+      },
+    )
+
+    it('lists a deleted task and its dependency apart from the field changes in a dry run',
+      /** @purity non-pure */
+      async () => {
+        const cli = fixture({ request: JSON.stringify({ commands: [{ type: 'deleteTask', taskUid: LEAF_TASK_UID }] }) })
+        expect(await cli.run([...APPLY, '--dryRun'])).toBe(0)
+        const answer = JSON.parse(cli.stdout.join('\n'))
+        expect(answer.deletedTasks).toEqual([{ taskUid: LEAF_TASK_UID, taskName: LEAF_TASK_NAME }])
+        expect(answer.addedTasks).toEqual([])
+        expect(answer.deletedDependencies).toEqual([{ predecessorUid: LEAF_TASK_PREDECESSOR_UID, successorUid: LEAF_TASK_UID, type: 1 }])
+        expect(answer.changedTasks).not.toContainEqual(expect.objectContaining({ taskUid: LEAF_TASK_UID }))
+        expect(answer.changedTasks).not.toContainEqual(expect.objectContaining({ field: 'predecessorLinks' }))
+        expect(cli.files.get(PLAN)).toBe(SAMPLE)
+      },
+    )
+
+    it('writes a valid file that started without a stamp',
+      /** @purity non-pure */
+      async () => {
+        const { documentStamp: _stamp, ...unstamped } = SAMPLE_DOCUMENT
+        const cli = fixture({
+          schedule: JSON.stringify(unstamped),
+          request: notesRequestOf(FILE_NOTES, stampOf(unstamped)),
+        })
+        expect(await cli.run(APPLY)).toBe(0)
+        expect(decodedScheduleOf(cli.files.get(PLAN)).documentStamp?.lastEditedBy).toEqual({ type: 'agent', name: TOOL_NAME })
+      },
+    )
+
+    it.each([
+      { label: 'unknown set field', command: { ...editNotesCommand(), set: { unknownField: 'x' } } },
+      { label: 'missing task', command: editNotesCommand(FILE_NOTES, UNKNOWN_TASK_UID) },
+    ])('prints the refusal for $label without writing',
+      /** @purity non-pure */
+      async ({ command }) => {
+        const cli = fixture({ request: JSON.stringify({ expectedStamp: stampOf(SAMPLE_DOCUMENT), commands: [command] }) })
+        expect(await cli.run(APPLY)).toBe(1)
+        expect(JSON.parse(cli.stdout.join('\n'))).toMatchObject({ isAccepted: false })
+        expect(cli.files.get(PLAN)).toBe(SAMPLE)
+        expect(cli.writes).toEqual([])
+      },
+    )
+
+    it('prints the stale stamp refusal and leaves the file alone',
+      /** @purity non-pure */
+      async () => {
+        const expectedStamp = { ...SAMPLE_DOCUMENT.documentStamp, documentUpdatedAt: '2000-01-01T00:00:00Z' }
+        const cli = fixture({ request: JSON.stringify({ expectedStamp, commands: [editNotesCommand()] }) })
+        expect(await cli.run(APPLY)).toBe(1)
+        expect(JSON.parse(cli.stdout.join('\n'))).toMatchObject({
+          isAccepted: false, refusal: { reason: 'staleStamp' },
+        })
+        expect(cli.files.get(PLAN)).toBe(SAMPLE)
+        expect(cli.writes).toEqual([])
+      },
+    )
+
+    it('requires a caller stamp for a write and returns the stamp for a dry run',
+      /** @purity non-pure */
+      async () => {
+        const request = { commands: [editNotesCommand()] }
+        const refused = fixture({ request: JSON.stringify(request) })
+        expect(await refused.run(APPLY)).toBe(1)
+        expect(JSON.parse(refused.stdout.join('\n'))).toMatchObject({
+          isAccepted: false,
+          refusal: { member: 'applyCommands', reason: 'malformedRequest' },
+        })
+        expect(refused.files.get(PLAN)).toBe(SAMPLE)
+        expect(refused.files.has(`${PLAN}.bak`)).toBe(false)
+
+        const dry = fixture({ request: JSON.stringify(request) })
+        expect(await dry.run([...APPLY, '--dryRun'])).toBe(0)
+        const { expectedStamp } = JSON.parse(dry.stdout.join('\n'))
+        expect(expectedStamp).toEqual(SAMPLE_DOCUMENT.documentStamp)
+        expect(dry.files.has(`${PLAN}.bak`)).toBe(false)
+
+        const accepted = fixture({ request: JSON.stringify({ ...request, expectedStamp }) })
+        expect(await accepted.run(APPLY)).toBe(0)
+        expect(accepted.files.get(`${PLAN}.bak`)).toBe(SAMPLE)
+      },
+    )
+
+    it('accepts an empty command batch without writing a stamp or a backup',
+      /** @purity non-pure */
+      async () => {
+        const cli = fixture({ request: JSON.stringify({ commands: [], expectedStamp: stampOf(SAMPLE_DOCUMENT) }) })
+        const before = new Map(cli.files)
+        expect(await cli.run(APPLY)).toBe(0)
+        expect(JSON.parse(cli.stdout.join('\n'))).toMatchObject({ isAccepted: true, changedParts: [] })
+        expect(cli.files).toEqual(before)
+        expect(cli.writes).toEqual([])
+      },
+    )
+
+    it('returns a reusable file stamp after cancelling edits to an unstamped schedule',
+      /** @purity non-pure */
+      async () => {
+        const { documentStamp: _stamp, ...unstamped } = SAMPLE_DOCUMENT
+        const projectName = unstamped.scheduleData.project?.name
+        if (projectName === undefined) throw new Error('the sample needs a project name')
+        const cli = fixture({
+          schedule: JSON.stringify(unstamped),
+          request: JSON.stringify({
+            expectedStamp: stampOf(unstamped),
+            commands: [
+              { type: 'editProject', set: { name: 'Revised project name' } },
+              { type: 'editProject', set: { name: projectName } },
+            ],
+          }),
+        })
+        const before = new Map(cli.files)
+        expect(await cli.run(APPLY)).toBe(0)
+        const { stamp } = JSON.parse(cli.stdout.join('\n'))
+        expect(stamp).toEqual(stampOf(unstamped))
+        expect(cli.files).toEqual(before)
+        expect(cli.writes).toEqual([])
+        cli.files.set(REQUEST, notesRequestOf(FILE_NOTES, stamp))
+        expect(await cli.run(APPLY)).toBe(0)
+        expect(cli.writes).toEqual([PLAN])
+      },
+    )
+
+    it('reports a changed project part in a dry run and in the write answer',
+      /** @purity non-pure */
+      async () => {
+        const request = JSON.stringify({
+          expectedStamp: stampOf(SAMPLE_DOCUMENT),
+          commands: [{ type: 'editProject', set: { name: 'Revised project name' } }],
+        })
+        const dry = fixture({ request })
+        const write = fixture({ request })
+        expect(await dry.run([...APPLY, '--dryRun'])).toBe(0)
+        expect(await write.run(APPLY)).toBe(0)
+        expect(JSON.parse(dry.stdout.join('\n')).changedParts).toEqual(['scheduleData.project'])
+        expect(JSON.parse(write.stdout.join('\n')).changedParts).toEqual(['scheduleData.project'])
+        expect(dry.files.has(`${PLAN}.bak`)).toBe(false)
+      },
+    )
+
+    it('reports a missing highestIssuedUid filled in during opening', async () => {
+      const canonical = JSON.parse(jsonFromDocument(decodedScheduleOf(SAMPLE))) as Document
+      const { highestIssuedUid: _issuedUid, ...scheduleData } = canonical.scheduleData
+      const schedule = JSON.stringify({ ...canonical, scheduleData })
+      const dry = fixture({ schedule })
+      const write = fixture({ schedule })
+      expect(await dry.run([...APPLY, '--dryRun'])).toBe(0)
+      expect(await write.run(APPLY)).toBe(0)
+      expect(JSON.parse(dry.stdout.join('\n')).changedParts).toEqual(['scheduleData.highestIssuedUid'])
+      expect(JSON.parse(write.stdout.join('\n')).changedParts).toEqual(['scheduleData.highestIssuedUid'])
+      expect(dry.files.get(PLAN)).toBe(schedule)
+      expect(JSON.parse(write.files.get(PLAN)!).scheduleData.highestIssuedUid).toBeGreaterThan(0)
+    })
+
+    it('reports a project alias converted during opening even for a notes-only edit', async () => {
+      const legacy = JSON.parse(oldSchedule()) as Document
+      const project = {
+        ...legacy.scheduleData.project,
+        grs: {
+          passthrough: {
+            ExtendedAttributes: {
+              ExtendedAttribute: { FieldID: '188743767', Alias: 'startSlopeCalendarDays' },
+            },
+          },
+        },
+      }
+      const cli = fixture({ schedule: JSON.stringify({ ...legacy, scheduleData: { ...legacy.scheduleData, project } }) })
+      expect(await cli.run(APPLY)).toBe(0)
+      expect(JSON.parse(cli.stdout.join('\n')).changedParts).toContain('scheduleData.project')
+      expect(JSON.parse(cli.files.get(PLAN)!).scheduleData.project.grs.passthrough.ExtendedAttributes.ExtendedAttribute.Alias)
+        .toBe('startSlopeElapsedMinutes')
+    })
+
+    it('drops the earlier writer build time from the saved schedule',
+      /** @purity non-pure */
+      async () => {
+        const schedule = JSON.stringify({ ...SAMPLE_DOCUMENT, writerBuiltAt: EARLIER_SAVED_AT })
+        const cli = fixture({ schedule })
+        expect(await cli.run(APPLY)).toBe(0)
+        expect(JSON.parse(cli.files.get(PLAN)!)).not.toHaveProperty('writerBuiltAt')
+        expect(JSON.parse(cli.stdout.join('\n')).changedParts).toEqual([])
+        expect(cli.files.get(`${PLAN}.bak`)).toBe(schedule)
+      },
+    )
+
+    it('refuses a concurrent edit during the write check',
+      /** @purity non-pure */
+      async () => {
+        const changed = `${SAMPLE}\n`
+        const cli = fixture({
+          /** @purity non-pure */
+          beforeCheck: (files) => { files.set(PLAN, changed) },
+        })
+        expect(await cli.run(APPLY)).toBe(1)
+        expect(cli.stderr).toEqual(['refused: the file changed while editing'])
+        expect(JSON.parse(cli.stdout.join('\n'))).toEqual({
+          isAccepted: false,
+          refusal: { refusedBy: 'relay', member: 'applyCommands', reason: 'fileChanged', message: 'the file changed while editing' },
+        })
+        expect(cli.files.has(`${PLAN}.bak`)).toBe(false)
+        expect(cli.files.get(PLAN)).toBe(changed)
+        expect(cli.writes).toEqual([])
+      },
+    )
+  },
+)
+
+describe('delay diagnosis and fixes',
+  /** @purity non-pure */
+  () => {
+    // Spec: AM-19
+    it('reads the parent task finding and an issued proposal key',
+      /** @purity non-pure */
+      async () => {
+        const cli = fixture({ schedule: delaySchedule() })
+        expect(await cli.run(['readDelayDiagnosis', PLAN])).toBe(0)
+        expect(JSON.parse(cli.stdout.join('\n'))).toMatchObject({
+          isDiagnosed: true,
+          findings: expect.arrayContaining([expect.objectContaining({
+            taskUid: PARENT_UID, findingReason: 'parentPlanDatesDifferFromChildren',
+          })]),
+          fixProposals: expect.arrayContaining([expect.objectContaining({ key: expect.any(String) })]),
+        })
+        expect(cli.writes).toEqual([])
+      },
+    )
+
+    // Spec: AM-32
+    it.each([
+      { label: 'the recommended fixes', usesRecommended: true, isDryRun: false },
+      { label: 'a key read from the diagnosis', usesRecommended: false, isDryRun: false },
+      { label: 'a key read from the diagnosis in a dry run', usesRecommended: false, isDryRun: true },
+    ])('applies $label',
+      /** @purity non-pure */
+      async ({ usesRecommended, isDryRun }) => {
+        const schedule = delaySchedule()
+        const document = decodedScheduleOf(schedule)
+        expect(document.scheduleData.tasks?.find((task) => task.uid === PARENT_UID)?.finish).toBe(PARENT_FINISH_BEFORE)
+        const diagnosis = fixture({ schedule })
+        expect(await diagnosis.run(['readDelayDiagnosis', PLAN, '--parts', 'fixProposals'])).toBe(0)
+        const { fixProposals } = JSON.parse(diagnosis.stdout.join('\n')) as {
+          fixProposals: { key: string }[]
+        }
+        const selectedKey = fixProposals[0]?.key
+        if (selectedKey === undefined) throw new Error('missing proposal for the parent task')
+
+        const cli = fixture({ schedule })
+        expect(await cli.run([
+          'applyFixProposals', PLAN, '--expectedStamp', JSON.stringify(document.documentStamp),
+          '--fixProposalKeys', usesRecommended ? '[]' : selectedKey,
+          ...(isDryRun ? ['--dryRun'] : []),
+        ])).toBe(0)
+
+        const answer: unknown = JSON.parse(cli.stdout.join('\n'))
+        if (isDryRun) {
+          expect(answer).toMatchObject({
+            outcome: { isAccepted: true },
+            changedTasks: expect.arrayContaining([{
+              taskUid: PARENT_UID, field: 'finish', before: PARENT_FINISH_BEFORE, after: PARENT_FINISH_AFTER,
+            }]),
+          })
+          expect(cli.files.get(PLAN)).toBe(schedule)
+          expect(cli.writes).toEqual([])
+        } else {
+          expect(answer).toMatchObject({ isAccepted: true, isScheduleDataUpdated: true })
+          expect(cli.writes).toEqual([PLAN])
+          const saved = decodedScheduleOf(cli.files.get(PLAN))
+          expect(saved.scheduleData.tasks?.find((task) => task.uid === PARENT_UID)?.finish).toBe(PARENT_FINISH_AFTER)
+        }
+      },
+    )
+
+    it('requires a caller stamp for a fix write and supplies a stamp for a fix dry run',
+      /** @purity non-pure */
+      async () => {
+        const schedule = delaySchedule()
+        const args = ['applyFixProposals', PLAN, '--fixProposalKeys', '[]']
+        const refused = fixture({ schedule })
+        expect(await refused.run(args)).toBe(1)
+        expect(JSON.parse(refused.stdout.join('\n'))).toMatchObject({
+          isAccepted: false,
+          refusal: { member: 'applyFixProposals', reason: 'staleStamp' },
+        })
+        expect(refused.files.has(`${PLAN}.bak`)).toBe(false)
+
+        const dry = fixture({ schedule })
+        expect(await dry.run([...args, '--dryRun'])).toBe(0)
+        expect(JSON.parse(dry.stdout.join('\n'))).toMatchObject({
+          outcome: { isAccepted: true },
+          expectedStamp: stampOf(decodedScheduleOf(schedule)),
+          changedParts: expect.any(Array),
+        })
+        expect(dry.files.has(`${PLAN}.bak`)).toBe(false)
+      },
+    )
+  },
+)
+
+describe('exports',
+  /** @purity non-pure */
+  () => {
+    it('writes GRS JSON and requires permission to overwrite it',
+      /** @purity non-pure */
+      async () => {
+        const cli = fixture()
+        const fileName = 'out.json'
+        const args = ['exportJson', PLAN, '--fileName', fileName]
+        expect(await cli.run(args)).toBe(0)
+        expect(JSON.parse(cli.stdout.join('\n'))).toEqual({ isAccepted: true, fileName })
+        expect(decodedScheduleOf(cli.files.get(fileName)).grsJsonVersion).toBe(VERSION)
+
+        cli.files.set(fileName, 'original export')
+        cli.stdout.length = 0
+        expect(await cli.run(args)).toBe(1)
+        expect(JSON.parse(cli.stdout.join('\n'))).toMatchObject({
+          isAccepted: false,
+          refusal: { refusedBy: 'relay', member: 'exportJson', reason: 'fileExists', message: `${fileName} already exists`, fileName },
+        })
+        expect(cli.files.get(fileName)).toBe('original export')
+
+        cli.stdout.length = 0
+        expect(await cli.run([...args, '--canOverwrite'])).toBe(0)
+        expect(JSON.parse(cli.stdout.join('\n'))).toEqual({ isAccepted: true, fileName })
+        expect(decodedScheduleOf(cli.files.get(fileName)).grsJsonVersion).toBe(VERSION)
+        expect(cli.files.get(`${fileName}.bak`)).toBe('original export')
+        expect(cli.files.get(PLAN)).toBe(SAMPLE)
+      },
+    )
+
+    it.each([
+      { args: ['exportMspdi', PLAN, '--fileName', PLAN, '--canOverwrite'], message: 'fileName must end in .xml' },
+      { args: ['exportMspdi', PLAN, '--fileName', 'out.json'], message: 'fileName must end in .xml' },
+      { args: ['exportJson', PLAN, '--fileName', 'out.xml'], message: 'fileName must end in .json' },
+      { args: ['exportJson', PLAN, '--fileName', PLAN, '--canOverwrite'], message: 'fileName must not name the file being read' },
+      { args: ['exportJson', PLAN, '--fileName', '../x.json'], message: 'fileName must not hold an empty part, "." or ".."' },
+      { args: ['exportJson', PLAN, '--fileName', 'plan.json:stream.json'], message: expect.stringContaining('relative to the current directory') },
+      { args: ['exportJson', PLAN, '--fileName', '/x.json'], message: expect.stringContaining('relative to the current directory') },
+      { args: ['exportJson', PLAN, '--fileName', 'nul.json'], message: 'fileName must not name the device "nul.json"' },
+      { args: ['exportJson', PLAN, '--fileName', ''], message: 'fileName must be a non-empty string' },
+    ])('refuses export name $args.3 and preserves every file',
+      /** @purity non-pure */
+      async ({ args, message }) => {
+        const cli = fixture()
+        const before = new Map(cli.files)
+        expect(await cli.run(args)).toBe(1)
+        expect(JSON.parse(cli.stdout.join('\n'))).toEqual({
+          isAccepted: false,
+          refusal: { refusedBy: 'relay', member: args[0], reason: 'badFileName', message, fileName: args[3] },
+        })
+        expect(cli.writes).toEqual([])
+        expect(cli.files).toEqual(before)
+      },
+    )
+
+    it('writes MSPDI to the named file',
+      /** @purity non-pure */
+      async () => {
+        const cli = fixture()
+        const fileName = 'out.xml'
+        expect(await cli.run(['exportMspdi', PLAN, '--fileName', fileName])).toBe(0)
+        expect(JSON.parse(cli.stdout.join('\n'))).toEqual({ isAccepted: true, fileName })
+        expect(cli.files.get(fileName)).toContain('<Project')
+        expect(cli.writes).toEqual([fileName])
+      },
+    )
+  },
+)
+
+describe('file versions and codec refusals',
+  /** @purity non-pure */
+  () => {
+    it('converts an older file in memory and prints the converter note',
+      /** @purity non-pure */
+      async () => {
+        const original = oldSchedule()
+        const cli = fixture({ schedule: original })
+        expect(await cli.run(['readSearchRows', PLAN, '--word', WORD])).toBe(0)
+        expect(cli.stderr[0]).toMatch(new RegExp(`^converted 1\\.0\\.0 -> ${VERSION.replaceAll('.', '\\.')}: `))
+        expect((JSON.parse(cli.stdout.join('\n')) as SearchPage).taskRows.map((row) => row.taskUid)).toEqual([TASK_UID])
+        expect(cli.files.get(PLAN)).toBe(original)
+      },
+    )
+
+    it('reports the version upgrade for a write and a dry run',
+      /** @purity non-pure */
+      async () => {
+        const schedule = oldSchedule()
+        const upgrade = `GRS CLI saves ${PLAN} as GRS JSON ${VERSION}; a GRS that knows only GRS JSON 1.0.0 cannot open the file.`
+        const write = fixture({ schedule })
+        const dry = fixture({ schedule })
+        expect(await write.run(APPLY)).toBe(0)
+        expect(await dry.run([...APPLY, '--dryRun'])).toBe(0)
+        for (const cli of [write, dry]) {
+          expect(JSON.parse(cli.stdout.join('\n')).grsJsonVersion).toEqual({ before: '1.0.0', after: VERSION })
+        }
+        expect(write.stderr.filter((line) => line.startsWith('GRS CLI saves'))).toEqual([upgrade])
+        expect(dry.stderr).not.toContain(upgrade)
+        expect(write.files.get(`${PLAN}.bak`)).toBe(schedule)
+        expect(dry.files.has(`${PLAN}.bak`)).toBe(false)
+        expect(decodedScheduleOf(write.files.get(PLAN)).grsJsonVersion).toBe(VERSION)
+      },
+    )
+
+    it('omits upgrade information for the newest version',
+      /** @purity non-pure */
+      async () => {
+        for (const args of [APPLY, [...APPLY, '--dryRun']]) {
+          const cli = fixture()
+          expect(await cli.run(args)).toBe(0)
+          expect(JSON.parse(cli.stdout.join('\n'))).not.toHaveProperty('grsJsonVersion')
+          expect(cli.stderr).toEqual([])
+        }
+      },
+    )
+
+    it.each([
+      ['invalid JSON', '{', 'RS-25'],
+      ['a newer major version', JSON.stringify({ ...SAMPLE_DOCUMENT, grsJsonVersion: '99.0.0' }),
+        'RS-64: The document is in a newer format, and the running version of GRS cannot open the document.'],
+    ])('refuses %s',
+      /** @purity non-pure */
+      async (_label, schedule, reason) => {
+        const cli = fixture({ schedule })
+        expect(await cli.run(['readSearchRows', PLAN])).toBe(1)
+        expect(cli.stderr[0]).toMatch(new RegExp(`^refused: ${reason}`))
+        expect(cli.writes).toEqual([])
+      },
+    )
+  },
+)
+
+/** @purity semi-pure-mutable */
+function readScheduleFile(io: CliIo, givenName: string) {
+  const path = io.resolveFilePath(givenName)
+  return { path, givenName, snapshot: io.readScheduleSnapshot(path) }
+}
+
+/** @purity non-pure */
+function recordedNodeIo(directory: string) {
+  return { ...createNodeIo(directory), writeStdout: vi.fn<CliIo['writeStdout']>(), writeStderr: vi.fn<CliIo['writeStderr']>() }
+}
+
+/** @purity non-pure */
+async function blockRetainedBackupCleanup(run: () => Promise<void>): Promise<void> {
+  const { rmSync: removeOnDisk } = await vi.importActual<typeof import('node:fs')>('node:fs')
+  await vi.mocked(rmSync).withImplementation(
+    /** @purity non-pure */
+    (path, options) => {
+      if (typeof path === 'string' && path.endsWith('.tmp.bak')) throw new Error('backup cleanup failed')
+      removeOnDisk(path, options)
+    },
+    run,
+  )
+}
+
+/** @purity non-pure */
+async function simulateInheritedStagedGroup(run: () => Promise<void>): Promise<void> {
+  const { statSync: statOnDisk } = await vi.importActual<typeof import('node:fs')>('node:fs')
+  await vi.mocked(statSync).withImplementation(
+    /** @purity semi-pure-mutable */
+    (...args) => {
+      const [path] = args
+      const entry = statOnDisk(...args)
+      if (typeof path === 'string' && path.endsWith('.tmp') && typeof entry?.gid === 'number') {
+        entry.gid += 1
+      }
+      return entry
+    },
+    run,
+  )
+}
+
+describe('Node.js atomic writes',
+  /** @purity non-pure */
+  () => {
+    it('replaces the target and cleans up temporary files after refusal or failure',
+      /** @purity non-pure */
+      () => {
+        const directory = mkdtempSync(join(tmpdir(), 'grs-'))
+        try {
+          const path = join(directory, PLAN)
+          const io = createNodeIo(directory)
+          const original = Buffer.from([0x6f, 0x6c, 0x64, 0xff])
+          writeFileSync(path, original)
+          const opened = readScheduleFile(io, PLAN)
+          expect(io.writeFileIfUnchanged(opened, 'new')).toEqual({ kind: 'published' })
+          expect(io.readFile(path)).toBe('new')
+          expect(io.writeFileIfUnchanged(opened, 'stale')).toEqual({ kind: 'fileChanged' })
+          expect(readdirSync(directory).sort()).toEqual([PLAN, `${PLAN}.bak`].sort())
+          expect(readFileSync(`${path}.bak`)).toEqual(original)
+          expect(io.readFile(path)).toBe('new')
+        } finally {
+          rmSync(directory, { force: true, recursive: true })
+        }
+      },
+    )
+
+    it('refuses a read-only schedule, export, or export backup and preserves the bytes',
+      /** @purity non-pure */
+      async () => {
+        const directory = mkdtempSync(join(tmpdir(), 'grs-'))
+        const path = join(directory, PLAN)
+        const exportName = 'out.json'
+        const exportPath = join(directory, exportName)
+        const backupPath = `${exportPath}.bak`
+        try {
+          const io = recordedNodeIo(directory)
+          writeFileSync(path, SAMPLE, 'utf8')
+          writeFileSync(exportPath, 'old export', 'utf8')
+          writeFileSync(backupPath, 'older export', 'utf8')
+          chmodSync(path, READ_ONLY_MODE)
+          chmodSync(exportPath, READ_ONLY_MODE)
+          chmodSync(backupPath, READ_ONLY_MODE)
+          expect(await main(['applyCommands', PLAN, '--request', notesRequestOf(FILE_NOTES)], io)).toBe(1)
+          expect(io.writeStderr).toHaveBeenLastCalledWith(`refused: ${PLAN} is read-only`)
+          const exportArgs = ['exportJson', PLAN, '--fileName', exportName, '--canOverwrite']
+          expect(await main(exportArgs, io)).toBe(1)
+          expect(io.writeStderr).toHaveBeenLastCalledWith(`refused: ${exportName} is read-only`)
+          chmodSync(exportPath, WRITABLE_MODE)
+          expect(await main(exportArgs, io)).toBe(1)
+          expect(io.writeStderr).toHaveBeenLastCalledWith(`refused: ${exportName}.bak is read-only`)
+          expect(readFileSync(path, 'utf8')).toBe(SAMPLE)
+          expect(readFileSync(exportPath, 'utf8')).toBe('old export')
+          expect(readFileSync(backupPath, 'utf8')).toBe('older export')
+          expect(readdirSync(directory).sort()).toEqual([PLAN, exportName, `${exportName}.bak`].sort())
+        } finally {
+          for (const file of [path, exportPath, backupPath]) chmodSync(file, WRITABLE_MODE)
+          rmSync(directory, { force: true, recursive: true })
+        }
+      },
+    )
+
+    it('recognizes mode bits without an access check and compares both owner and group',
+      /** @purity non-pure */
+      () => {
+        expect(hasWriteModeBits(READ_ONLY_MODE)).toBe(false)
+        expect(hasWriteModeBits(SHARED_MODE)).toBe(true)
+        const original = { uid: 1000, gid: 1000 }
+        const alternateId = 1001
+        expect(isSameFileOwner(original, { ...original })).toBe(true)
+        expect(isSameFileOwner(original, { ...original, uid: alternateId })).toBe(false)
+        expect(isSameFileOwner(original, { ...original, gid: alternateId })).toBe(false)
+      },
+    )
+
+    it('compares owner and group from bigint file entries',
+      /** @purity non-pure */
+      () => {
+        const entry = statSync(tmpdir(), { bigint: true })
+        const { uid, gid } = entry
+        expect(isSameFileOwner(entry, { uid, gid })).toBe(true)
+        expect(isSameFileOwner(entry, { uid: uid + 1n, gid })).toBe(false)
+        expect(isSameFileOwner(entry, { uid, gid: gid + 1n })).toBe(false)
+      },
+    )
+
+    it('refuses through the command line an export onto the schedule it reads, under the same name or another',
+      /** @purity non-pure */
+      async () => {
+        const directory = mkdtempSync(join(tmpdir(), 'grs-'))
+        const path = join(directory, 'plan.json')
+        try {
+          writeFileSync(path, SAMPLE, 'utf8')
+          const io = recordedNodeIo(directory)
+          expect(await main(['exportMspdi', 'plan.json', '--fileName', 'plan.json', '--canOverwrite'], io)).toBe(1)
+          expect(await main(['exportJson', 'plan.json', '--fileName', 'plan.json', '--canOverwrite'], io)).toBe(1)
+          expect(io.writeStdout.mock.calls.flat().join('\n')).not.toContain(directory)
+          expect(readFileSync(path, 'utf8')).toBe(SAMPLE)
+          expect(readdirSync(directory)).toEqual(['plan.json'])
+        } finally {
+          rmSync(directory, { force: true, recursive: true })
+        }
+      },
+    )
+
+    it.skipIf(process.platform === 'win32')('gives a new export the mode of a plain new file and keeps the mode of an export it replaces',
+      /** @purity non-pure */
+      () => {
+        const directory = mkdtempSync(join(tmpdir(), 'grs-'))
+        try {
+          writeFileSync(join(directory, PLAN), SAMPLE, 'utf8')
+          writeFileSync(join(directory, 'plain.txt'), '', 'utf8')
+          const plainMode = statSync(join(directory, 'plain.txt')).mode & PERMISSION_BITS
+          const io = createNodeIo(directory)
+          const file = readScheduleFile(io, PLAN)
+          expect(io.writeExport('out.json', 'first', false, file)).toEqual({ kind: 'published' })
+          expect(statSync(join(directory, 'out.json')).mode & PERMISSION_BITS).toBe(plainMode)
+          chmodSync(join(directory, 'out.json'), SHARED_MODE)
+          expect(io.writeExport('out.json', 'second', true, file)).toEqual({ kind: 'published' })
+          expect(readFileSync(join(directory, 'out.json'), 'utf8')).toBe('second')
+          expect(statSync(join(directory, 'out.json')).mode & PERMISSION_BITS).toBe(SHARED_MODE)
+        } finally {
+          rmSync(directory, { force: true, recursive: true })
+        }
+      },
+    )
+
+    it.skipIf(process.platform === 'win32')('keeps the permissions of the schedule it rewrites',
+      /** @purity non-pure */
+      () => {
+        const directory = mkdtempSync(join(tmpdir(), 'grs-'))
+        try {
+          const path = join(directory, PLAN)
+          writeFileSync(path, 'old', 'utf8')
+          chmodSync(path, SHARED_MODE)
+          const io = createNodeIo(directory)
+          expect(io.writeFileIfUnchanged(readScheduleFile(io, PLAN), 'new')).toEqual({ kind: 'published' })
+          expect(statSync(path).mode & PERMISSION_BITS).toBe(SHARED_MODE)
+        } finally {
+          rmSync(directory, { force: true, recursive: true })
+        }
+      },
+    )
+
+    it.skipIf(process.platform === 'win32').each([false, true])(
+      'corrects an inherited staged group or refuses the edit when chown is blocked (%s)',
+      /** @purity non-pure */
+      async (isChownBlocked) => {
+        const directory = mkdtempSync(join(tmpdir(), 'grs-'))
+        try {
+          const path = join(directory, PLAN)
+          writeFileSync(path, 'original schedule', 'utf8')
+          writeFileSync(`${path}.bak`, 'previous backup', 'utf8')
+          const io = createNodeIo(directory)
+          const file = readScheduleFile(io, PLAN)
+          const { uid, gid } = file.snapshot.owner
+          const chown = vi.mocked(chownSync).mockClear()
+          await simulateInheritedStagedGroup(
+            /** @purity non-pure */
+            async () => {
+              chown.withImplementation(
+                /** @purity non-pure */
+                () => { if (isChownBlocked) throw new Error('chown failed') },
+                /** @purity non-pure */
+                () => {
+                  if (isChownBlocked) {
+                    expect(() => io.writeFileIfUnchanged(file, 'replacement')).toThrow(`cannot keep the owner of ${PLAN}`)
+                  } else {
+                    expect(io.writeFileIfUnchanged(file, 'replacement')).toEqual({ kind: 'published' })
+                  }
+                },
+              )
+            },
+          )
+          expect(chown).toHaveBeenCalledExactlyOnceWith(expect.stringMatching(/\.tmp$/), uid, gid)
+          expect(io.readFile(PLAN)).toBe(isChownBlocked ? 'original schedule' : 'replacement')
+          expect(io.readFile(`${PLAN}.bak`)).toBe(isChownBlocked ? 'previous backup' : 'original schedule')
+          expect(readdirSync(directory).sort()).toEqual([PLAN, `${PLAN}.bak`].sort())
+        } finally {
+          rmSync(directory, { force: true, recursive: true })
+        }
+      },
+    )
+
+    it('publishes exports atomically, refuses an unapproved overwrite, and replaces an older backup',
+      /** @purity non-pure */
+      () => {
+        const directory = mkdtempSync(join(tmpdir(), 'grs-'))
+        try {
+          const fileName = 'out.json'
+          const path = join(directory, fileName)
+          const io = createNodeIo(directory)
+          writeFileSync(join(directory, PLAN), SAMPLE, 'utf8')
+          const source = readScheduleFile(io, PLAN)
+          expect(io.writeExport(fileName, 'first', true, source)).toEqual({ kind: 'published' })
+          expect(readdirSync(directory).sort()).toEqual([PLAN, fileName].sort())
+          expect(io.writeExport(fileName, 'second', false, source)).toEqual({ kind: 'fileExists' })
+          expect(io.readFile(fileName)).toBe('first')
+          writeFileSync(`${path}.bak`, 'older backup', 'utf8')
+          expect(io.writeExport(fileName, 'second', true, source)).toEqual({ kind: 'published' })
+          expect(io.readFile(fileName)).toBe('second')
+          expect(io.readFile(`${fileName}.bak`)).toBe('first')
+          expect(readdirSync(directory).sort()).toEqual([PLAN, fileName, `${fileName}.bak`].sort())
+          expect(io.writeExport('new.json', 'new', false, source)).toEqual({ kind: 'published' })
+        } finally {
+          rmSync(directory, { force: true, recursive: true })
+        }
+      },
+    )
+
+    it.skipIf(!canCreateFileSymlink())('refuses an export destination linked to its own backup',
+      /** @purity non-pure */
+      async () => {
+        const directory = mkdtempSync(join(tmpdir(), 'grs-'))
+        try {
+          const fileName = 'out.json'
+          const path = join(directory, fileName)
+          const backupName = `${fileName}.bak`
+          writeFileSync(join(directory, PLAN), SAMPLE, 'utf8')
+          writeFileSync(join(directory, backupName), 'original export', 'utf8')
+          symlinkSync(backupName, path, 'file')
+          const originalLink = readlinkSync(path)
+          const io = recordedNodeIo(directory)
+          expect(await main(['exportJson', PLAN, '--fileName', fileName, '--canOverwrite'], io)).toBe(1)
+          expect(JSON.parse(io.writeStdout.mock.calls[0]![0])).toMatchObject({
+            isAccepted: false, refusal: { reason: 'badFileName', fileName },
+          })
+          expect(readlinkSync(path)).toBe(originalLink)
+          expect(io.readFile(fileName)).toBe('original export')
+          expect(io.readFile(backupName)).toBe('original export')
+          expect(io.readFile(PLAN)).toBe(SAMPLE)
+          expect(readdirSync(directory).sort()).toEqual([PLAN, fileName, backupName].sort())
+        } finally {
+          rmSync(directory, { force: true, recursive: true })
+        }
+      },
+    )
+
+    it.skipIf(!canCreateFileSymlink())('checks export identity again after the final writable check',
+      /** @purity non-pure */
+      async () => {
+        const { accessSync: accessOnDisk } = await vi.importActual<typeof import('node:fs')>('node:fs')
+        const directory = mkdtempSync(join(tmpdir(), 'grs-'))
+        try {
+          const fileName = 'out.json'
+          const backupName = `${fileName}.bak`
+          const backupPath = join(directory, backupName)
+          const linkName = 'source.json'
+          const linkPath = join(directory, linkName)
+          writeFileSync(join(directory, PLAN), SAMPLE, 'utf8')
+          writeFileSync(join(directory, fileName), 'original export', 'utf8')
+          writeFileSync(backupPath, 'previous backup', 'utf8')
+          symlinkSync(PLAN, linkPath, 'file')
+          const io = recordedNodeIo(directory)
+          await vi.mocked(accessSync).withImplementation(
+            /** @purity non-pure */
+            (path, mode) => {
+              accessOnDisk(path, mode)
+              if (path === backupPath) {
+                rmSync(linkPath)
+                symlinkSync(fileName, linkPath, 'file')
+              }
+            },
+            /** @purity non-pure */
+            async () => {
+              expect(await main(['exportJson', linkName, '--fileName', fileName, '--canOverwrite'], io)).toBe(1)
+            },
+          )
+          expect(JSON.parse(io.writeStdout.mock.calls[0]![0])).toMatchObject({
+            isAccepted: false, refusal: { reason: 'badFileName', fileName },
+          })
+          expect(io.readFile(linkName)).toBe('original export')
+          expect(io.readFile(backupName)).toBe('previous backup')
+          expect(io.readFile(PLAN)).toBe(SAMPLE)
+          expect(readdirSync(directory).sort()).toEqual([PLAN, fileName, backupName, linkName].sort())
+        } finally {
+          rmSync(directory, { force: true, recursive: true })
+        }
+      },
+    )
+
+    it('refuses an overwrite when the backup appears during the writable check', async () => {
+      const { accessSync: accessOnDisk } = await vi.importActual<typeof import('node:fs')>('node:fs')
+      const directory = mkdtempSync(join(realpathSync(tmpdir()), 'grs-'))
+      const fileName = 'out.json'
+      const path = join(directory, fileName)
+      const backupPath = `${path}.bak`
+      try {
+        writeFileSync(join(directory, PLAN), SAMPLE, 'utf8')
+        writeFileSync(path, 'original export', 'utf8')
+        const io = recordedNodeIo(directory)
+        await vi.mocked(accessSync).withImplementation((checkedPath, mode) => {
+          accessOnDisk(checkedPath, mode)
+          if (checkedPath === path) writeFileSync(backupPath, 'concurrent backup', { mode: READ_ONLY_MODE })
+        }, async () => {
+          expect(await main(['exportJson', PLAN, '--fileName', fileName, '--canOverwrite'], io)).toBe(1)
+        })
+        expect(io.writeStderr).toHaveBeenLastCalledWith(`refused: ${fileName}: export destination or backup changed during writable checks`)
+        expect(io.readFile(fileName)).toBe('original export')
+        expect(readFileSync(backupPath, 'utf8')).toBe('concurrent backup')
+        expect(readdirSync(directory).sort()).toEqual([PLAN, fileName, `${fileName}.bak`].sort())
+      } finally {
+        if (lstatSync(backupPath, { throwIfNoEntry: false }) !== undefined) chmodSync(backupPath, WRITABLE_MODE)
+        rmSync(directory, { force: true, recursive: true })
+      }
+    })
+
+    it('refuses an export through an intermediate link outside the current directory', async () => {
+      const root = mkdtempSync(join(realpathSync(tmpdir()), 'grs-'))
+      try {
+        const directory = join(root, 'working')
+        const outside = join(root, 'outside')
+        mkdirSync(directory)
+        mkdirSync(outside)
+        writeFileSync(join(directory, PLAN), SAMPLE, 'utf8')
+        writeFileSync(join(outside, 'out.json'), 'outside contents', 'utf8')
+        symlinkSync(outside, join(directory, 'reports'), 'junction')
+        const fileName = 'reports/out.json'
+        const io = recordedNodeIo(directory)
+        expect(await main(['exportJson', PLAN, '--fileName', fileName, '--canOverwrite'], io)).toBe(1)
+        expect(JSON.parse(io.writeStdout.mock.calls[0]![0])).toMatchObject({
+          isAccepted: false, refusal: { reason: 'badFileName', fileName },
+        })
+        expect(readFileSync(join(outside, 'out.json'), 'utf8')).toBe('outside contents')
+        expect(readdirSync(outside)).toEqual(['out.json'])
+      } finally {
+        rmSync(root, { force: true, recursive: true })
+      }
+    })
+
+    it.skipIf(process.platform === 'win32')('preserves a literal backslash in a POSIX export name', async () => {
+      const directory = mkdtempSync(join(realpathSync(tmpdir()), 'grs-'))
+      try {
+        const fileName = 'reports\\out.json'
+        const nested = join(directory, 'reports', 'out.json')
+        mkdirSync(join(directory, 'reports'))
+        writeFileSync(join(directory, PLAN), SAMPLE, 'utf8')
+        writeFileSync(join(directory, fileName), 'original export', 'utf8')
+        writeFileSync(nested, 'nested export', 'utf8')
+        const io = recordedNodeIo(directory)
+        expect(await main(['exportJson', PLAN, '--fileName', fileName, '--canOverwrite'], io)).toBe(0)
+        expect(JSON.parse(io.writeStdout.mock.calls[0]![0])).toEqual({ isAccepted: true, fileName })
+        expect(decodedScheduleOf(io.readFile(fileName)).grsJsonVersion).toBe(VERSION)
+        expect(io.readFile(`${fileName}.bak`)).toBe('original export')
+        expect(readFileSync(nested, 'utf8')).toBe('nested export')
+      } finally {
+        rmSync(directory, { force: true, recursive: true })
+      }
+    })
+
+    it.each([false, true])('preserves the export result when staging cleanup fails and recovery is blocked = %s', async (isRecoveryBlocked) => {
+      const fs = await vi.importActual<typeof import('node:fs')>('node:fs')
+      const directory = mkdtempSync(join(realpathSync(tmpdir()), 'grs-'))
+      try {
+        const fileName = 'out.json'
+        const path = join(directory, fileName)
+        writeFileSync(join(directory, PLAN), SAMPLE, 'utf8')
+        if (isRecoveryBlocked) writeFileSync(path, 'original export', 'utf8')
+        const io = recordedNodeIo(directory)
+        await vi.mocked(renameSync).withImplementation((from, to) => {
+          if (to === path) throw new Error(from === `${path}.bak` ? 'restore blocked' : 'publication blocked')
+          fs.renameSync(from, to)
+        }, async () => {
+          await vi.mocked(rmSync).withImplementation((name, options) => {
+            if (String(name).endsWith('.tmp')) throw new Error('staging cleanup blocked')
+            fs.rmSync(name, options)
+          }, async () => {
+            expect(await main(['exportJson', PLAN, '--fileName', fileName, '--canOverwrite'], io)).toBe(isRecoveryBlocked ? 1 : 0)
+          })
+        })
+        const stagedNames = readdirSync(directory).filter((name) => name.endsWith('.tmp'))
+        expect(stagedNames).toHaveLength(1)
+        if (isRecoveryBlocked) {
+          expect(io.writeStdout).not.toHaveBeenCalled()
+          expect(io.writeStderr).toHaveBeenLastCalledWith(
+            `refused: publication blocked. Backup recovery failed. Backup content remains at ${fileName}.bak. Cleanup failed. Files remain at ${stagedNames[0]}.`,
+          )
+          expect(io.readFile(`${fileName}.bak`)).toBe('original export')
+        } else {
+          expect(JSON.parse(io.writeStdout.mock.calls[0]![0])).toEqual({ isAccepted: true, fileName })
+          expect(io.writeStderr).toHaveBeenLastCalledWith(`warning: ${stagedNames[0]} was left in place`)
+          expect(decodedScheduleOf(io.readFile(fileName)).grsJsonVersion).toBe(VERSION)
+        }
+      } finally {
+        rmSync(directory, { force: true, recursive: true })
+      }
+    })
+
+    it('reports a committed export when its kept backup cannot be removed',
+      /** @purity non-pure */
+      async () => {
+        const directory = mkdtempSync(join(tmpdir(), 'grs-'))
+        try {
+          const fileName = 'out.json'
+          const backupName = `${fileName}.bak`
+          writeFileSync(join(directory, PLAN), SAMPLE, 'utf8')
+          writeFileSync(join(directory, fileName), 'original export', 'utf8')
+          writeFileSync(join(directory, backupName), 'previous backup', 'utf8')
+          const io = recordedNodeIo(directory)
+          await blockRetainedBackupCleanup(
+            /** @purity non-pure */
+            async () => {
+              expect(await main(['exportJson', PLAN, '--fileName', fileName, '--canOverwrite'], io)).toBe(0)
+            },
+          )
+          const keptNames = readdirSync(directory).filter((name) => name.endsWith('.tmp.bak'))
+          expect(keptNames).toHaveLength(1)
+          expect(JSON.parse(io.writeStdout.mock.calls[0]![0])).toEqual({ isAccepted: true, fileName })
+          expect(io.writeStderr.mock.calls).toEqual([[`warning: ${keptNames[0]} was left in place`]])
+          expect(decodedScheduleOf(io.readFile(fileName)).grsJsonVersion).toBe(VERSION)
+          expect(io.readFile(backupName)).toBe('original export')
+          expect(io.readFile(keptNames[0]!)).toBe('previous backup')
+          expect(io.readFile(PLAN)).toBe(SAMPLE)
+        } finally {
+          rmSync(directory, { force: true, recursive: true })
+        }
+      },
+    )
+
+    it('leaves an export destination directory and its contents in place after a failed publish',
+      /** @purity non-pure */
+      () => {
+        const directory = mkdtempSync(join(tmpdir(), 'grs-'))
+        try {
+          const path = join(directory, 'out.json')
+          mkdirSync(path)
+          writeFileSync(join(path, 'keep'), 'directory contents', 'utf8')
+          const io = createNodeIo(directory)
+          writeFileSync(join(directory, PLAN), SAMPLE, 'utf8')
+          const source = readScheduleFile(io, PLAN)
+          expect(() => io.writeExport('out.json', 'replacement', true, source)).toThrow('out.json: is a directory')
+          expect(io.readFile(join(path, 'keep'))).toBe('directory contents')
+          expect(readdirSync(directory).sort()).toEqual([PLAN, 'out.json'].sort())
+        } finally {
+          rmSync(directory, { force: true, recursive: true })
+        }
+      },
+    )
+
+    it.each([{ isRestoreBlocked: false }, { isRestoreBlocked: true }])('cleans up after a backed-up export fails, with rollback blocked = $isRestoreBlocked',
+      /** @purity non-pure */
+      async ({ isRestoreBlocked }) => {
+        const { renameSync: renameOnDisk } = await vi.importActual<typeof import('node:fs')>('node:fs')
+        const directory = mkdtempSync(join(tmpdir(), 'grs-'))
+        try {
+          const path = join(directory, 'out.json')
+          const backupPath = `${path}.bak`
+          const blockedPath = join(directory, 'blocked')
+          mkdirSync(blockedPath)
+          writeFileSync(path, 'original export', 'utf8')
+          writeFileSync(join(directory, PLAN), SAMPLE, 'utf8')
+          if (!isRestoreBlocked) writeFileSync(backupPath, 'older export', 'utf8')
+          const io = createNodeIo(directory)
+          const source = readScheduleFile(io, PLAN)
+          vi.mocked(renameSync).withImplementation(
+            /** @purity non-pure */
+            (from, to) => {
+              const isRestoration = from === backupPath
+              return renameOnDisk(from, to === path && (!isRestoration || isRestoreBlocked) ? blockedPath : to)
+            },
+            /** @purity non-pure */
+            () => {
+              if (isRestoreBlocked) {
+                expect(() => io.writeExport('out.json', 'replacement', true, source)).toThrow(/remains at out\.json\.bak/)
+              } else {
+                expect(() => io.writeExport('out.json', 'replacement', true, source)).toThrow()
+              }
+            },
+          )
+          expect(io.readFile(isRestoreBlocked ? backupPath : path)).toBe('original export')
+          if (!isRestoreBlocked) expect(io.readFile('out.json.bak')).toBe('older export')
+          const exportFiles = isRestoreBlocked ? ['out.json.bak'] : ['out.json', 'out.json.bak']
+          expect(readdirSync(directory).sort()).toEqual([PLAN, 'blocked', ...exportFiles].sort())
+        } finally {
+          rmSync(directory, { force: true, recursive: true })
+        }
+      },
+    )
+
+    it.each([
+      { sourceName: PLAN, exportName: 'alias.xml', isHardLink: true },
+      { sourceName: 'out.xml.bak', exportName: 'out.xml', isHardLink: false },
+    ])('refuses a source alias when publishing $exportName',
+      /** @purity non-pure */
+      async ({ sourceName, exportName, isHardLink }) => {
+        const directory = mkdtempSync(join(tmpdir(), 'grs-'))
+        try {
+          const sourcePath = join(directory, sourceName)
+          const exportPath = join(directory, exportName)
+          writeFileSync(sourcePath, SAMPLE, 'utf8')
+          if (isHardLink) linkSync(sourcePath, exportPath)
+          else writeFileSync(exportPath, 'original export', 'utf8')
+
+          const io = recordedNodeIo(directory)
+          expect(await main(['exportMspdi', sourceName, '--fileName', exportName, '--canOverwrite'], io)).toBe(1)
+          expect(JSON.parse(io.writeStdout.mock.calls[0]![0])).toMatchObject({
+            isAccepted: false,
+            refusal: { refusedBy: 'relay', member: 'exportMspdi', reason: 'badFileName', fileName: exportName },
+          })
+          expect(readFileSync(sourcePath, 'utf8')).toBe(SAMPLE)
+          expect(readFileSync(exportPath, 'utf8')).toBe(isHardLink ? SAMPLE : 'original export')
+          if (isHardLink) expect(statSync(sourcePath, { bigint: true }).ino).toBe(statSync(exportPath, { bigint: true }).ino)
+          expect(readdirSync(directory).sort()).toEqual([sourceName, exportName].sort())
+        } finally {
+          rmSync(directory, { force: true, recursive: true })
+        }
+      },
+    )
+
+    it('refuses export publication after the source identity changes with identical bytes',
+      /** @purity non-pure */
+      async () => {
+        const directory = mkdtempSync(join(tmpdir(), 'grs-'))
+        try {
+          const path = join(directory, PLAN)
+          const replacementPath = join(directory, 'replacement.json')
+          writeFileSync(path, SAMPLE, 'utf8')
+          writeFileSync(replacementPath, SAMPLE, 'utf8')
+          const io = recordedNodeIo(directory)
+          expect(await main(['exportJson', PLAN, '--fileName', 'out.json', '--canOverwrite'], {
+            ...io,
+            /** @purity non-pure */
+            readScheduleSnapshot(schedulePath) {
+              const snapshot = io.readScheduleSnapshot(schedulePath)
+              renameSync(replacementPath, path)
+              return snapshot
+            },
+          })).toBe(1)
+          expect(JSON.parse(io.writeStdout.mock.calls[0]![0])).toMatchObject({
+            refusal: { refusedBy: 'relay', member: 'exportJson', reason: 'badFileName', fileName: 'out.json' },
+          })
+          expect(readFileSync(path, 'utf8')).toBe(SAMPLE)
+          expect(readdirSync(directory)).toEqual([PLAN])
+        } finally {
+          rmSync(directory, { force: true, recursive: true })
+        }
+      },
+    )
+
+    it('reports a missing schedule by the name passed on the command line',
+      /** @purity non-pure */
+      async () => {
+        const directory = mkdtempSync(join(tmpdir(), 'grs-'))
+        try {
+          const io = recordedNodeIo(directory)
+          expect(await main(['readStamp', 'nofile.json'], io)).toBe(1)
+          expect(io.writeStderr.mock.calls).toEqual([['refused: nofile.json: no such file']])
+        } finally {
+          rmSync(directory, { force: true, recursive: true })
+        }
+      },
+    )
+
+    it.each([false, true])('replaces the ordinary backup and keeps the v1 copy when upgrading = %s', async (isUpgrade) => {
+      const directory = mkdtempSync(join(realpathSync(tmpdir()), 'grs-'))
+      try {
+        const path = join(directory, PLAN)
+        const original = isUpgrade ? oldSchedule() : SAMPLE
+        writeFileSync(path, original, 'utf8')
+        writeFileSync(`${path}.bak`, 'previous backup', 'utf8')
+        const io = recordedNodeIo(directory)
+        expect(await main(['applyCommands', PLAN, '--request', notesRequestOf(FILE_NOTES)], io)).toBe(0)
+        const firstSave = readFileSync(path, 'utf8')
+        expect(readFileSync(`${path}.bak`, 'utf8')).toBe(original)
+        expect(decodedScheduleOf(firstSave).grsJsonVersion).toBe(VERSION)
+        if (isUpgrade) expect(readFileSync(`${path}.bak.v1`, 'utf8')).toBe(original)
+
+        const secondRequest = notesRequestOf(INLINE_NOTES, stampOf(decodedScheduleOf(firstSave)))
+        expect(await main(['applyCommands', PLAN, '--request', secondRequest], io)).toBe(0)
+        expect(readFileSync(`${path}.bak`, 'utf8')).toBe(firstSave)
+        expect(decodedScheduleOf(io.readFile(PLAN)).scheduleData.tasks?.find((task) => task.uid === TASK_UID)?.notes)
+          .toBe(INLINE_NOTES)
+        if (isUpgrade) expect(readFileSync(`${path}.bak.v1`, 'utf8')).toBe(original)
+        expect(readdirSync(directory).sort()).toEqual(
+          (isUpgrade ? [PLAN, `${PLAN}.bak`, `${PLAN}.bak.v1`] : [PLAN, `${PLAN}.bak`]).sort(),
+        )
+      } finally {
+        rmSync(directory, { force: true, recursive: true })
+      }
+    })
+
+    it('keeps the upgrade backup after editing a schedule with a .v1 name',
+      /** @purity non-pure */
+      async () => {
+        const directory = mkdtempSync(join(realpathSync(tmpdir()), 'grs-'))
+        try {
+          const original = oldSchedule()
+          const otherScheduleName = `${PLAN}.v1`
+          writeFileSync(join(directory, PLAN), original, 'utf8')
+          writeFileSync(join(directory, otherScheduleName), SAMPLE, 'utf8')
+          const io = recordedNodeIo(directory)
+          expect(await main(['applyCommands', PLAN, '--request', notesRequestOf(FILE_NOTES)], io)).toBe(0)
+          expect(await main(['applyCommands', otherScheduleName, '--request', notesRequestOf(INLINE_NOTES)], io)).toBe(0)
+          expect(io.readFile(`${PLAN}.bak`)).toBe(original)
+          expect(io.readFile(`${PLAN}.bak.v1`)).toBe(original)
+          expect(io.readFile(`${otherScheduleName}.bak`)).toBe(SAMPLE)
+        } finally {
+          rmSync(directory, { force: true, recursive: true })
+        }
+      },
+    )
+
+    it('refuses an upgrade when the versioned backup name is occupied', async () => {
+      const directory = mkdtempSync(join(realpathSync(tmpdir()), 'grs-'))
+      try {
+        const path = join(directory, PLAN)
+        const original = oldSchedule()
+        writeFileSync(path, original, 'utf8')
+        writeFileSync(`${path}.bak`, 'ordinary backup', 'utf8')
+        writeFileSync(`${path}.bak.v1`, 'versioned backup', 'utf8')
+        const io = recordedNodeIo(directory)
+        expect(await main(['applyCommands', PLAN, '--request', notesRequestOf(FILE_NOTES)], io)).toBe(1)
+        expect(io.writeStderr).toHaveBeenLastCalledWith(`refused: ${PLAN}.bak.v1 already exists`)
+        expect(io.readFile(PLAN)).toBe(original)
+        expect(io.readFile(`${PLAN}.bak`)).toBe('ordinary backup')
+        expect(io.readFile(`${PLAN}.bak.v1`)).toBe('versioned backup')
+        expect(readdirSync(directory).sort()).toEqual([PLAN, `${PLAN}.bak`, `${PLAN}.bak.v1`].sort())
+      } finally {
+        rmSync(directory, { force: true, recursive: true })
+      }
+    })
+
+    it('reports a committed upgrade when its kept backup cannot be removed',
+      /** @purity non-pure */
+      async () => {
+        const directory = mkdtempSync(join(tmpdir(), 'grs-'))
+        try {
+          const schedule = oldSchedule()
+          writeFileSync(join(directory, PLAN), schedule, 'utf8')
+          writeFileSync(join(directory, `${PLAN}.bak`), 'previous backup', 'utf8')
+          const io = recordedNodeIo(directory)
+          await blockRetainedBackupCleanup(
+            /** @purity non-pure */
+            async () => {
+              expect(await main(['applyCommands', PLAN, '--request', notesRequestOf(FILE_NOTES)], io)).toBe(0)
+            },
+          )
+          const keptNames = readdirSync(directory).filter((name) => name.endsWith('.tmp.bak'))
+          expect(keptNames).toHaveLength(1)
+          const stdout = io.writeStdout.mock.calls.flat()
+          expect(stdout).toHaveLength(1)
+          expect(JSON.parse(stdout[0]!)).toMatchObject({
+            isAccepted: true, grsJsonVersion: { before: '1.0.0', after: VERSION },
+          })
+          const stderr = io.writeStderr.mock.calls.flat()
+          expect(stderr.filter((line) => /^(warning:|refused:|GRS CLI saves)/.test(line))).toEqual([
+            `GRS CLI saves ${PLAN} as GRS JSON ${VERSION}; a GRS that knows only GRS JSON 1.0.0 cannot open the file.`,
+            `warning: ${keptNames[0]} was left in place`,
+          ])
+          expect(io.writeStderr.mock.invocationCallOrder[io.writeStderr.mock.calls.findIndex(([line]) => line.startsWith('GRS CLI saves'))])
+            .toBeLessThan(io.writeStdout.mock.invocationCallOrder[0]!)
+          expect(io.writeStderr.mock.invocationCallOrder.at(-1)).toBeGreaterThan(io.writeStdout.mock.invocationCallOrder[0]!)
+          expect(decodedScheduleOf(io.readFile(PLAN)).grsJsonVersion).toBe(VERSION)
+          expect(io.readFile(`${PLAN}.bak`)).toBe(schedule)
+          expect(io.readFile(`${PLAN}.bak.v1`)).toBe(schedule)
+          expect(io.readFile(keptNames[0]!)).toBe('previous backup')
+        } finally {
+          rmSync(directory, { force: true, recursive: true })
+        }
+      },
+    )
+
+    it.each([false, true])('recovers the previous backup after failed upgrade publication with versioned removal blocked = %s',
+      /** @purity non-pure */
+      async (isVersionedRemovalBlocked) => {
+        const fs = await vi.importActual<typeof import('node:fs')>('node:fs')
+        const directory = mkdtempSync(join(realpathSync(tmpdir()), 'grs-'))
+        try {
+          const path = join(directory, PLAN)
+          const original = oldSchedule()
+          const backupName = `${PLAN}.bak`
+          const versionedBackupName = `${PLAN}.bak.v1`
+          const versionedBackupPath = join(directory, versionedBackupName)
+          writeFileSync(path, original, 'utf8')
+          writeFileSync(join(directory, backupName), 'previous backup', 'utf8')
+          const io = recordedNodeIo(directory)
+          await vi.mocked(renameSync).withImplementation(
+            /** @purity non-pure */
+            (from, to) => {
+              if (to === path) throw new Error('schedule publication blocked')
+              fs.renameSync(from, to)
+            },
+            /** @purity non-pure */
+            async () => {
+              await vi.mocked(rmSync).withImplementation(
+                /** @purity non-pure */
+                (name, options) => {
+                  if (isVersionedRemovalBlocked && name === versionedBackupPath) throw new Error('versioned removal blocked')
+                  fs.rmSync(name, options)
+                },
+                /** @purity non-pure */
+                async () => {
+                  expect(await main(['applyCommands', PLAN, '--request', notesRequestOf(FILE_NOTES)], io)).toBe(1)
+                },
+              )
+            },
+          )
+          expect(io.readFile(PLAN)).toBe(original)
+          expect(io.readFile(backupName)).toBe('previous backup')
+          expect(io.writeStdout).not.toHaveBeenCalled()
+          const retainedNames = [PLAN, backupName]
+          if (isVersionedRemovalBlocked) {
+            retainedNames.push(versionedBackupName)
+            expect(io.readFile(versionedBackupName)).toBe(original)
+            expect(io.writeStderr).toHaveBeenLastCalledWith(
+              `refused: schedule publication blocked. Backup recovery failed. Backup content remains at ${versionedBackupName}.`,
+            )
+          } else {
+            expect(io.writeStderr).toHaveBeenLastCalledWith('refused: schedule publication blocked')
+          }
+          expect(readdirSync(directory).sort()).toEqual(retainedNames.sort())
+        } finally {
+          rmSync(directory, { force: true, recursive: true })
+        }
+      },
+    )
+
+    it('refuses a schedule write when the backup cannot be published and masks resolved paths',
+      /** @purity non-pure */
+      async () => {
+        const directory = mkdtempSync(join(tmpdir(), 'grs-'))
+        try {
+          const path = join(directory, PLAN)
+          const backupPath = `${path}.bak`
+          writeFileSync(path, SAMPLE, 'utf8')
+          const io = recordedNodeIo(directory)
+          await vi.mocked(renameSync).withImplementation(
+            /** @purity non-pure */
+            (from, to) => { throw new Error(`backup rename failed from ${String(from)} to ${String(to)}`) },
+            /** @purity non-pure */
+            async () => {
+              expect(await main(['applyCommands', PLAN, '--request', notesRequestOf(FILE_NOTES)], io)).toBe(1)
+            },
+          )
+          expect(io.writeStderr.mock.calls).toEqual([[`refused: backup rename failed from ${PLAN} to ${PLAN}`]])
+          expect(io.writeStdout).not.toHaveBeenCalled()
+          expect(readFileSync(path, 'utf8')).toBe(SAMPLE)
+          expect(readdirSync(directory)).toEqual([PLAN])
+          expect(lstatSync(backupPath, { throwIfNoEntry: false })).toBeUndefined()
+        } finally {
+          rmSync(directory, { force: true, recursive: true })
+        }
+      },
+    )
+
+    it('checks file content again after publishing the backup and restores the older backup on refusal',
+      /** @purity non-pure */
+      async () => {
+        const { renameSync: renameOnDisk } = await vi.importActual<typeof import('node:fs')>('node:fs')
+        const directory = mkdtempSync(join(tmpdir(), 'grs-'))
+        try {
+          const path = join(directory, PLAN)
+          const backupPath = `${path}.bak`
+          const changed = `${SAMPLE}\n`
+          writeFileSync(path, SAMPLE, 'utf8')
+          writeFileSync(backupPath, 'previous schedule backup', 'utf8')
+          const io = recordedNodeIo(directory)
+          await vi.mocked(renameSync).withImplementation(
+            /** @purity non-pure */
+            (from, to) => {
+              renameOnDisk(from, to)
+              if (to === backupPath) writeFileSync(path, changed, 'utf8')
+            },
+            /** @purity non-pure */
+            async () => {
+              expect(await main(['applyCommands', PLAN, '--request', notesRequestOf(FILE_NOTES)], io)).toBe(1)
+            },
+          )
+          expect(JSON.parse(io.writeStdout.mock.calls[0]![0])).toMatchObject({ refusal: { reason: 'fileChanged' } })
+          expect(io.writeStderr).toHaveBeenLastCalledWith('refused: the file changed while editing')
+          expect(readFileSync(path, 'utf8')).toBe(changed)
+          expect(readFileSync(backupPath, 'utf8')).toBe('previous schedule backup')
+          expect(readdirSync(directory).sort()).toEqual([PLAN, `${PLAN}.bak`].sort())
+        } finally {
+          rmSync(directory, { force: true, recursive: true })
+        }
+      },
+    )
+
+    it.each([false, true])('keeps a successful second writer backup when the first writer refuses, previous backup = %s', async (hasPreviousBackup) => {
+      const fs = await vi.importActual<typeof import('node:fs')>('node:fs')
+      const directory = mkdtempSync(join(realpathSync(tmpdir()), 'grs-'))
+      try {
+        const path = join(directory, PLAN)
+        const backupPath = `${path}.bak`
+        const secondOriginal = `${SAMPLE}\n`
+        writeFileSync(path, SAMPLE, 'utf8')
+        if (hasPreviousBackup) writeFileSync(backupPath, 'previous backup', 'utf8')
+        const firstWriter = recordedNodeIo(directory)
+        const secondWriter = createNodeIo(directory)
+        let hasRunSecondWriter = false
+        await vi.mocked(renameSync).withImplementation((from, to) => {
+          fs.renameSync(from, to)
+          if (to === backupPath && !hasRunSecondWriter) {
+            hasRunSecondWriter = true
+            writeFileSync(path, secondOriginal, 'utf8')
+            expect(secondWriter.writeFileIfUnchanged(readScheduleFile(secondWriter, PLAN), 'second writer save'))
+              .toEqual({ kind: 'published' })
+          }
+        }, async () => {
+          expect(await main(['applyCommands', PLAN, '--request', notesRequestOf(FILE_NOTES)], firstWriter)).toBe(1)
+        })
+        expect(JSON.parse(firstWriter.writeStdout.mock.calls[0]![0])).toMatchObject({ refusal: { reason: 'fileChanged' } })
+        expect(readFileSync(path, 'utf8')).toBe('second writer save')
+        expect(readFileSync(backupPath, 'utf8')).toBe(secondOriginal)
+        const keptNames = readdirSync(directory).filter((name) => name.endsWith('.tmp.bak'))
+        expect(keptNames).toHaveLength(hasPreviousBackup ? 1 : 0)
+        if (hasPreviousBackup) expect(firstWriter.readFile(keptNames[0]!)).toBe('previous backup')
+      } finally {
+        rmSync(directory, { force: true, recursive: true })
+      }
+    })
+
+    it('refuses a replacement installed during the final descriptor read', async () => {
+      const fs = await vi.importActual<typeof import('node:fs')>('node:fs')
+      const directory = mkdtempSync(join(realpathSync(tmpdir()), 'grs-'))
+      try {
+        const path = join(directory, PLAN)
+        const replacementPath = join(directory, 'replacement.json')
+        const movedScheduleName = 'moved.json'
+        const movedSchedulePath = join(directory, movedScheduleName)
+        const replacement = `${SAMPLE}\n`
+        writeFileSync(path, SAMPLE, 'utf8')
+        writeFileSync(replacementPath, replacement, 'utf8')
+        const io = recordedNodeIo(directory)
+        let hasReplacedSchedule = false
+        await vi.mocked(readFileSync).withImplementation(
+          /** @purity non-pure */
+          (...args) => {
+            const contents = fs.readFileSync(...args)
+            if (typeof args[0] === 'number' && !hasReplacedSchedule && fs.existsSync(`${path}.bak`)) {
+              fs.renameSync(path, movedSchedulePath)
+              fs.renameSync(replacementPath, path)
+              hasReplacedSchedule = true
+            }
+            return contents
+          },
+          /** @purity non-pure */
+          async () => {
+            expect(await main(['applyCommands', PLAN, '--request', notesRequestOf(FILE_NOTES)], io)).toBe(1)
+          },
+        )
+        expect(hasReplacedSchedule).toBe(true)
+        expect(JSON.parse(io.writeStdout.mock.calls[0]![0])).toMatchObject({ refusal: { reason: 'fileChanged' } })
+        expect(readFileSync(path, 'utf8')).toBe(replacement)
+        expect(readFileSync(movedSchedulePath, 'utf8')).toBe(SAMPLE)
+        expect(readdirSync(directory).sort()).toEqual([PLAN, movedScheduleName].sort())
+      } finally {
+        rmSync(directory, { force: true, recursive: true })
+      }
+    })
+
+    it('reports fileChanged and retained backups when concurrent change recovery fails', async () => {
+      const fs = await vi.importActual<typeof import('node:fs')>('node:fs')
+      const directory = mkdtempSync(join(realpathSync(tmpdir()), 'grs-'))
+      try {
+        const path = join(directory, PLAN)
+        const backupPath = `${path}.bak`
+        const changed = `${SAMPLE}\n`
+        writeFileSync(path, SAMPLE, 'utf8')
+        writeFileSync(backupPath, 'previous backup', 'utf8')
+        const io = recordedNodeIo(directory)
+        await vi.mocked(renameSync).withImplementation((from, to) => {
+          fs.renameSync(from, to)
+          if (to === backupPath) writeFileSync(path, changed, 'utf8')
+        }, async () => {
+          await vi.mocked(rmSync).withImplementation((name, options) => {
+            if (name === backupPath) throw new Error('backup removal blocked')
+            fs.rmSync(name, options)
+          }, async () => {
+            expect(await main(['applyCommands', PLAN, '--request', notesRequestOf(FILE_NOTES)], io)).toBe(1)
+          })
+        })
+        const keptNames = readdirSync(directory).filter((name) => name.endsWith('.tmp.bak'))
+        expect(keptNames).toHaveLength(1)
+        expect(JSON.parse(io.writeStdout.mock.calls[0]![0])).toMatchObject({ refusal: { reason: 'fileChanged' } })
+        expect(io.writeStderr.mock.calls).toEqual([
+          ['refused: the file changed while editing'],
+          [`warning: Backup recovery failed. Backup content remains at ${PLAN}.bak and ${keptNames[0]}.`],
+        ])
+        expect(io.readFile(PLAN)).toBe(changed)
+        expect(io.readFile(`${PLAN}.bak`)).toBe(SAMPLE)
+        expect(io.readFile(keptNames[0]!)).toBe('previous backup')
+      } finally {
+        rmSync(directory, { force: true, recursive: true })
+      }
+    })
+
+    it.skipIf(!canCreateFileSymlink()).each([false, true])(
+      'reports fileChanged for a symbolic link loop after backup publication with recovery blocked = %s',
+      /** @purity non-pure */
+      async (isRecoveryBlocked) => {
+        const fs = await vi.importActual<typeof import('node:fs')>('node:fs')
+        const directory = mkdtempSync(join(realpathSync(tmpdir()), 'grs-'))
+        try {
+          const targetName = 'target.json'
+          const targetPath = join(directory, targetName)
+          const namedPath = join(directory, PLAN)
+          const backupName = `${targetName}.bak`
+          const backupPath = join(directory, backupName)
+          writeFileSync(targetPath, SAMPLE, 'utf8')
+          writeFileSync(backupPath, 'previous backup', 'utf8')
+          symlinkSync(targetName, namedPath, 'file')
+          const io = recordedNodeIo(directory)
+          await vi.mocked(renameSync).withImplementation(
+            /** @purity non-pure */
+            (from, to) => {
+              fs.renameSync(from, to)
+              if (to === backupPath && from !== targetPath && !String(from).endsWith('.tmp.bak')) {
+                fs.rmSync(namedPath)
+                fs.symlinkSync(PLAN, namedPath, 'file')
+              }
+            },
+            /** @purity non-pure */
+            async () => {
+              await vi.mocked(rmSync).withImplementation(
+                /** @purity non-pure */
+                (name, options) => {
+                  if (isRecoveryBlocked && name === backupPath) throw new Error('backup removal blocked')
+                  fs.rmSync(name, options)
+                },
+                /** @purity non-pure */
+                async () => {
+                  expect(await main(['applyCommands', PLAN, '--request', notesRequestOf(FILE_NOTES)], io)).toBe(1)
+                },
+              )
+            },
+          )
+          expect(JSON.parse(io.writeStdout.mock.calls[0]![0])).toMatchObject({
+            refusal: { reason: 'fileChanged', message: 'the file changed while editing' },
+          })
+          expect(readlinkSync(namedPath)).toBe(PLAN)
+          expect(io.readFile(targetName)).toBe(SAMPLE)
+          const keptNames = readdirSync(directory).filter((name) => name.endsWith('.tmp.bak'))
+          expect(keptNames).toHaveLength(isRecoveryBlocked ? 1 : 0)
+          expect(io.readFile(backupName)).toBe(isRecoveryBlocked ? SAMPLE : 'previous backup')
+          const stderr = ['refused: the file changed while editing']
+          if (isRecoveryBlocked) {
+            expect(io.readFile(keptNames[0]!)).toBe('previous backup')
+            stderr.push(`warning: Backup recovery failed. Backup content remains at ${backupName} and ${keptNames[0]}.`)
+          }
+          expect(io.writeStderr.mock.calls.flat()).toEqual(stderr)
+        } finally {
+          rmSync(directory, { force: true, recursive: true })
+        }
+      },
+    )
+
+    it('reports fileChanged when a directory replaces the schedule before the final check',
+      /** @purity non-pure */
+      async () => {
+        const { renameSync: renameOnDisk } = await vi.importActual<typeof import('node:fs')>('node:fs')
+        const directory = mkdtempSync(join(tmpdir(), 'grs-'))
+        try {
+          const path = join(directory, PLAN)
+          const movedPath = join(directory, 'moved.json')
+          writeFileSync(path, SAMPLE, 'utf8')
+          const io = recordedNodeIo(directory)
+          await vi.mocked(renameSync).withImplementation(
+            /** @purity non-pure */
+            (from, to) => {
+              renameOnDisk(from, to)
+              if (to === `${path}.bak`) {
+                renameOnDisk(path, movedPath)
+                mkdirSync(path)
+                writeFileSync(join(path, 'keep'), 'directory contents', 'utf8')
+              }
+            },
+            /** @purity non-pure */
+            async () => {
+              expect(await main(['applyCommands', PLAN, '--request', notesRequestOf(FILE_NOTES)], io)).toBe(1)
+            },
+          )
+          expect(JSON.parse(io.writeStdout.mock.calls[0]![0])).toMatchObject({ refusal: { reason: 'fileChanged' } })
+          expect(io.writeStderr).toHaveBeenLastCalledWith('refused: the file changed while editing')
+          expect(readFileSync(join(path, 'keep'), 'utf8')).toBe('directory contents')
+          expect(readFileSync(movedPath, 'utf8')).toBe(SAMPLE)
+          expect(readdirSync(directory).sort()).toEqual([PLAN, 'moved.json'].sort())
+        } finally {
+          rmSync(directory, { force: true, recursive: true })
+        }
+      },
+    )
+
+    it.skipIf(process.platform === 'win32')('reports fileChanged when the schedule becomes read-only before the final check',
+      /** @purity non-pure */
+      async () => {
+        const { renameSync: renameOnDisk } = await vi.importActual<typeof import('node:fs')>('node:fs')
+        const directory = mkdtempSync(join(tmpdir(), 'grs-'))
+        try {
+          const path = join(directory, PLAN)
+          writeFileSync(path, SAMPLE, 'utf8')
+          chmodSync(path, WRITABLE_MODE)
+          const io = recordedNodeIo(directory)
+          await vi.mocked(renameSync).withImplementation(
+            /** @purity non-pure */
+            (from, to) => {
+              renameOnDisk(from, to)
+              if (to === `${path}.bak`) chmodSync(path, READ_ONLY_MODE)
+            },
+            /** @purity non-pure */
+            async () => {
+              expect(await main(['applyCommands', PLAN, '--request', notesRequestOf(FILE_NOTES)], io)).toBe(1)
+            },
+          )
+          expect(JSON.parse(io.writeStdout.mock.calls[0]![0])).toMatchObject({ refusal: { reason: 'fileChanged' } })
+          expect(io.writeStderr).toHaveBeenLastCalledWith('refused: the file changed while editing')
+          expect(readFileSync(path, 'utf8')).toBe(SAMPLE)
+          expect(statSync(path).mode & PERMISSION_BITS).toBe(READ_ONLY_MODE)
+          expect(readdirSync(directory)).toEqual([PLAN])
+        } finally {
+          rmSync(directory, { force: true, recursive: true })
+        }
+      },
+    )
+
+    it.skipIf(!canCreateFileSymlink())('reports retained backups beside the resolved schedule after failed recovery',
+      /** @purity non-pure */
+      async () => {
+        const fs = await vi.importActual<typeof import('node:fs')>('node:fs')
+        const directory = mkdtempSync(join(tmpdir(), 'grs-'))
+        try {
+          const givenName = join('links', 'plan.json')
+          const actualName = join('plans', 'actual.json')
+          const namedPath = join(directory, givenName)
+          const actualPath = join(directory, actualName)
+          mkdirSync(join(directory, 'links'))
+          mkdirSync(join(directory, 'plans'))
+          writeFileSync(actualPath, SAMPLE, 'utf8')
+          symlinkSync(actualPath, namedPath, 'file')
+          const io = recordedNodeIo(directory)
+          const resolvedPath = io.resolveFilePath(givenName)
+          const backupPath = `${resolvedPath}.bak`
+          writeFileSync(backupPath, 'previous backup', 'utf8')
+          await vi.mocked(renameSync).withImplementation(
+            /** @purity non-pure */
+            (from, to) => {
+              if (to === resolvedPath) throw new Error('schedule publication failed')
+              fs.renameSync(from, to)
+            },
+            /** @purity non-pure */
+            async () => {
+              await vi.mocked(rmSync).withImplementation(
+                /** @purity non-pure */
+                (path, options) => {
+                  if (path === backupPath) throw new Error('backup recovery failed')
+                  fs.rmSync(path, options)
+                },
+                /** @purity non-pure */
+                async () => {
+                  expect(await main(['applyCommands', givenName, '--request', notesRequestOf(FILE_NOTES)], io)).toBe(1)
+                },
+              )
+            },
+          )
+          const keptNames = readdirSync(join(directory, 'plans')).filter((name) => name.endsWith('.tmp.bak'))
+          expect(keptNames).toHaveLength(1)
+          const keptName = join('plans', keptNames[0]!)
+          expect(io.writeStderr).toHaveBeenLastCalledWith(
+            `refused: schedule publication failed. Backup recovery failed. Backup content remains at ${actualName}.bak and ${keptName}.`,
+          )
+          expect(io.writeStdout).not.toHaveBeenCalled()
+          expect(io.readFile(givenName)).toBe(SAMPLE)
+          expect(io.readFile(`${actualName}.bak`)).toBe(SAMPLE)
+          expect(io.readFile(keptName)).toBe('previous backup')
+          expect(readdirSync(join(directory, 'links'))).toEqual(['plan.json'])
+        } finally {
+          rmSync(directory, { force: true, recursive: true })
+        }
+      },
+    )
+
+    // Why: creating a file symlink can require privileges on the test platform.
+    it.skipIf(!canCreateFileSymlink())('edits the target and keeps the symbolic link',
+      /** @purity non-pure */
+      async () => {
+        const directory = mkdtempSync(join(tmpdir(), 'grs-'))
+        try {
+          const path = join(directory, PLAN)
+          const link = join(directory, 'link.json')
+          writeFileSync(path, SAMPLE, 'utf8')
+          symlinkSync(PLAN, link, 'file')
+          const io = createNodeIo()
+          const resolveFilePath = vi.fn(io.resolveFilePath)
+          expect(await main(['applyCommands', link, '--request', notesRequestOf(INLINE_NOTES)], {
+            ...io,
+            resolveFilePath,
+            /** @purity pure */
+            writeStdout() {},
+            /** @purity pure */
+            writeStderr() {},
+          })).toBe(0)
+          expect(resolveFilePath.mock.calls).toEqual([[link]])
+          expect(lstatSync(link).isSymbolicLink()).toBe(true)
+          const saved = decodedScheduleOf(io.readFile(path))
+          expect(saved.scheduleData.tasks?.find((task: Task) => task.uid === TASK_UID)?.notes).toBe(INLINE_NOTES)
+          expect(readFileSync(`${path}.bak`, 'utf8')).toBe(SAMPLE)
+          expect(readdirSync(directory).sort()).toEqual([PLAN, `${PLAN}.bak`, 'link.json'].sort())
+        } finally {
+          rmSync(directory, { force: true, recursive: true })
+        }
+      },
+    )
+  },
+)

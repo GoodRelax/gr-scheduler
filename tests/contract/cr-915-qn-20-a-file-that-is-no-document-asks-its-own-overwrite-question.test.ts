@@ -39,7 +39,8 @@ describe('T-290 / DI-4 -- the manuscript and the table the cases read', () => {
   it('T-234 holds QN-20, and isOverwriteQuestion and overwriteQuestionRaised name it', () => {
     expect(specTable('T-234').rows.map((one) => one.id)).toContain(QN_20)
     const source = JSON.stringify(STATE_MACHINES_SOURCE)
-    expect(source).toContain("confirmationStateMachine.question.question in ['QN-4', 'QN-20']")
+    // Why: CR-947 adds QN-21, the third overwrite question, to the same condition.
+    expect(source).toContain("confirmationStateMachine.question.question in ['QN-4', 'QN-20', 'QN-21']")
   })
 })
 

@@ -37,8 +37,7 @@ import { unbroken } from './spec-table'
 
 const { members: printedAll } = printedMembers()
 
-// Why: AM-30 readSchema, AM-36 readPageUrl and AM-37 openPageInBrowser are answered by the relay (AG-12 (4)); the page's AgentApi has no such member (CR-799, CR-846, CR-880).
-const RELAY_ANSWERED: readonly string[] = ['readSchema', 'readPageUrl', 'openPageInBrowser']
+const RELAY_ANSWERED: readonly string[] = ['readSchema', 'readPageUrl', 'openPageInBrowser', 'readHowToConvertScheduleToGrsJson']
 const members = printedAll.filter((one) => !RELAY_ANSWERED.includes(one.name))
 
 const SCHEMA_VERSION_HELD = 'the-format-version-of-this-build'
@@ -70,7 +69,7 @@ describe('AM-1 and AG-1: the version the AgentApi hands out is the one the table
   })
 })
 
-describe('the AgentApi value has exactly the 22 members of T-107 the page holds (all but the relay-answered AM-30, AM-36 and AM-37), a property or a method as the table says', () => {
+describe('the AgentApi value has exactly the 30 members of T-107 the page holds (all but the relay-answered AM-30, AM-36, AM-37 and AM-42), a property or a method as the table says', () => {
   const api = installAgentApi(stubbedWiring) as unknown as Record<string, unknown>
 
   it('the keys are the confirmed names', () => {
@@ -90,7 +89,7 @@ describe('the AgentApi value has exactly the 22 members of T-107 the page holds 
 })
 
 describe('the AgentApi type, member by member (T-107)', () => {
-  it('has 28 members and the published AgentApi is the same type', () => {
+  it('has 30 members and the published AgentApi is the same type', () => {
     expectTypeOf<keyof AgentApi>().toEqualTypeOf<
       | 'pageAgentApiVersion'
       | 'newestKnownGrsJsonVersion'
@@ -98,12 +97,15 @@ describe('the AgentApi type, member by member (T-107)', () => {
       | 'readStamp'
       | 'readSelection'
       | 'readSearchRows'
+      | 'readTasks'
+      | 'validateDocument'
       | 'readTableRows'
       | 'readDrawnTasks'
       | 'readDelayDiagnosis'
       | 'applyCommands'
       | 'importDocument'
       | 'requestOpenFile'
+      | 'reopenFile'
       | 'applyFixProposals'
       | 'undoEdit'
       | 'redoEdit'

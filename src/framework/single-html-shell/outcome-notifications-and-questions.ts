@@ -50,6 +50,8 @@ export const NOTIFICATION_REASON_OF_FILE_FAULT: Readonly<
   unavailable: 'RS-3',
   readBroke: 'RS-75',
   writeBroke: 'RS-76',
+  // Spec: IMPS-2144, RS-117
+  restoreFailed: 'RS-117',
   notUtf8: 'RS-4',
   notAnOverwriteTarget: 'RS-5',
 }
@@ -78,6 +80,7 @@ export function mergeCandidateLineOf(candidate: MappingRefusal['candidates'][num
 
 const OVERWRITE_QUESTION: ConfirmationQuestion = 'QN-4'
 const OTHER_FILE_OVERWRITE_QUESTION: ConfirmationQuestion = 'QN-20'
+const CHANGED_FILE_OVERWRITE_QUESTION: ConfirmationQuestion = 'QN-21'
 
 // Why: continuations, not states: the machine's effects settle them (CR-460 decision 5).
 /** @purity non-pure */
@@ -102,6 +105,10 @@ export function overwriteQuestionAskersOf(hands: Pick<DocumentFileFlowHands, 'se
   const askToWriteOverOtherFile = async (there: ChosenWriteDestination): Promise<boolean> =>
     there.kind === 'empty' || (await askToWriteOver(OTHER_FILE_OVERWRITE_QUESTION))
 
+  // Spec: IMPS-2140, QN-21
+  /** @purity non-pure */
+  const askToWriteOverChangedFile = (): Promise<boolean> => askToWriteOver(CHANGED_FILE_OVERWRITE_QUESTION)
+
   /** @purity non-pure */
   function answerOverwriteQuestion(isProceeding: boolean): void {
     const settle = settleOverwrite
@@ -109,5 +116,5 @@ export function overwriteQuestionAskersOf(hands: Pick<DocumentFileFlowHands, 'se
     settle?.(isProceeding)
   }
 
-  return { askToWriteOverDestination, askToWriteOverOtherFile, answerOverwriteQuestion }
+  return { askToWriteOverDestination, askToWriteOverOtherFile, askToWriteOverChangedFile, answerOverwriteQuestion }
 }

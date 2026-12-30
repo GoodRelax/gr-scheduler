@@ -1,4 +1,4 @@
-// File: cr-765-t-400-the-value-types.contract.test: CR-765 and CR-919 spec-only tests: table T-400, the value types AV-1 to AV-43 of T-107 in the ruled names, and AV-4.
+// File: cr-765-t-400-the-value-types.contract.test: CR-765, CR-919 and CR-947 spec-only tests: table T-400, the value types AV-1 to AV-44 of T-107 in the ruled names, and AV-4.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
@@ -54,6 +54,8 @@ const EXPECTED_TYPES = [
   ['AV-11', 'WatchOutcome'],
   ['AV-14', 'ChangeNotice'],
   ['AV-15', 'ImportOutcome'],
+  // Spec: AV-44
+  ['AV-44', 'ReopenOutcome'],
   ['AV-16', 'SearchWindowPage'],
   ['AV-17', 'TableColumn'],
   ['AV-18', 'TableRowsOutcome'],
@@ -82,6 +84,14 @@ const EXPECTED_TYPES = [
   ['AV-41', 'CommentBoxSearchRow'],
   ['AV-42', 'DocumentPartName'],
   ['AV-43', 'DelayDiagnosisPartName'],
+  ['AV-45', 'ReadTask'],
+  ['AV-46', 'ReadTasksAnswer'],
+  ['AV-47', 'ReadTaskColumnKey'],
+  ['AV-48', 'CheckKind'],
+  ['AV-49', 'DocumentCheck'],
+  ['AV-50', 'ValidationOutcome'],
+  ['AV-51', 'ReadTaskPlanRange'],
+  ['AV-52', 'ReadTaskProgressStatus'],
 ] as const
 
 // Spec: T-400
@@ -238,6 +248,19 @@ const EXPECTED_FIELDS: Readonly<Record<string, readonly (readonly string[])[]>> 
   // Spec: AV-42, AV-43
   'AV-42': [],
   'AV-43': [],
+  // Spec: AM-38, AM-39, AM-40
+  'AV-44': [
+    ['isAccepted', 'stamp', 'openedFileName'],
+    ['isAccepted', 'refusal'],
+  ],
+  'AV-45': [['taskUid', 'taskName', 'resourceNames', 'start', 'finish', 'percentComplete', 'actualStart', 'actualFinish', 'progressStatus', 'milestone', 'taskGroupPath', 'taskGroupId', 'notes']],
+  'AV-46': [['isAccepted', 'tasks', 'matchingTaskCount', 'offset', 'nextOffset', 'missingTaskUids'], ['isAccepted', 'refusal']],
+  'AV-47': [],
+  'AV-48': [],
+  'AV-49': [['checkKind', 'hasRun', 'problemCount', 'problemTaskUids']],
+  'AV-50': [['isAccepted', 'checks'], ['isAccepted', 'refusal']],
+  'AV-51': [['start', 'finish']],
+  'AV-52': [],
 }
 
 // Spec: AV-4
@@ -260,6 +283,9 @@ const FIXED_REASONS = [
   'historyEmpty',
   'fixProposalsEmpty',
   'importNotApplied',
+  'noOpenedFile',
+  'unsavedEditsExist',
+  'openedFileUnreadable',
   'schemaViolation',
   'grsJsonVersionTooNew',
   'grsJsonVersionTooOld',
@@ -335,23 +361,23 @@ const inClosure = (): Set<string> => {
   return seen
 }
 
-describe('T-400 is printed beside T-107 with forty-one rows, AV-1 to AV-11 and AV-14 to AV-43 (CR-796, CR-846, CR-880, CR-919)', () => {
+describe('T-400 is printed beside T-107 with fifty rows, AV-1 to AV-11 and AV-14 to AV-52 (CR-796, CR-846, CR-880, CR-919, CR-947)', () => {
   it('the shared table reader finds it in tbl-agent-api-members.md; the columns are row id, type name, fields, source', () => {
     expect(specTable('T-400').file).toBe(join('_assets', 'tbl-agent-api-members.md'))
     expect(headings).toEqual([...T_400_HEADINGS])
     expect(caption).toContain('表 T-400 — `Agent API` が受け渡す値の型')
   })
 
-  it('the rows are AV-1 to AV-11 and AV-14 to AV-43 in order, each a distinct type name', () => {
+  it('the rows are AV-1 to AV-11 and AV-14 to AV-52 in order, each a distinct type name', () => {
     expect(values.map((one) => [one.id, one.bareName])).toEqual(EXPECTED_TYPES.map((one) => [...one]))
-    expect(new Set(values.map((one) => one.bareName)).size).toBe(41)
+    expect(new Set(values.map((one) => one.bareName)).size).toBe(50)
     expect(valueRow('AV-5').typeName).toBe('ExportOutcome<TValue>')
   })
 
-  it('the prefix AV is registered for table T-400 with its 41 rows', () => {
+  it('the prefix AV is registered for table T-400 with its 50 rows', () => {
     const registered = PREFIXES.split('\n').find((line) => line.startsWith('| `AV` |')) ?? ''
     expect(registered).toContain('`T-400`')
-    expect(registered.trim().endsWith('| 41 |')).toBe(true)
+    expect(registered.trim().endsWith('| 50 |')).toBe(true)
   })
 
   it('AV-14 is declared by another component and printed here with the field names of this table', () => {
@@ -368,14 +394,17 @@ describe('T-400 fields, row by row', () => {
 
 describe('every row of T-400 is used by a member, and every type a member names is a row of T-400', () => {
   // Why: AV-21 is the one value no member's type names; only the relay answers it (see AV-21)
-  it('the rows a member reaches, directly or through the rows it points at, are all forty-one but AV-21, which only the relay answers', () => {
+  it('the rows a member reaches, directly or through the rows it points at, are all fifty but AV-21, which only the relay answers', () => {
     expect([...inClosure()].sort((a, b) => Number(a.slice(3)) - Number(b.slice(3)))).toEqual(
-      values.map((one) => one.id).filter((id) => id !== 'AV-21'),
+      values
+        .map((one) => one.id)
+        .filter((id) => id !== 'AV-21')
+        .sort((a, b) => Number(a.slice(3)) - Number(b.slice(3))),
     )
     expect(valueRow('AV-21').sourceCell).toContain('取次だけが返す')
   })
 
-  it('the rows a member points at directly are AV-1, AV-2, AV-5 to AV-11, AV-15, AV-16, AV-18, AV-23, AV-24, AV-39, AV-42 and AV-43 (CR-796, CR-846, CR-880, CR-919)', () => {
+  it('the rows a member points at directly are AV-1, AV-2, AV-5 to AV-11, AV-15, AV-16, AV-18, AV-23, AV-24, AV-39, AV-42, AV-43, AV-44, AV-46 to AV-48 and AV-50 to AV-52 (CR-796, CR-846, CR-880, CR-919, CR-947)', () => {
     const direct = new Set(
       members.flatMap((one) => [...one.arguments.flatMap((argument) => argument.pointsAt), ...one.returnsPointsAt]).filter((id) => id.startsWith('AV-')),
     )
@@ -397,6 +426,13 @@ describe('every row of T-400 is used by a member, and every type a member names 
       'AV-39',
       'AV-42',
       'AV-43',
+      'AV-44',
+      'AV-46',
+      'AV-47',
+      'AV-48',
+      'AV-50',
+      'AV-51',
+      'AV-52',
     ])
   })
 
@@ -474,7 +510,7 @@ describe('AV-4: the reasons a refusal carries, and what the relay returns of the
 
   it('the quoted reasons are the whole list, one name space with no row-id family', () => {
     expect(printed).toEqual([...FIXED_REASONS])
-    expect(new Set(printed).size).toBe(64)
+    expect(new Set(printed).size).toBe(67)
     const rest = valueRow('AV-4').fieldsCell.split(/<br\s*\/?>/i).map((line) => line.trim())
     expect(rest[0]).toContain('⛔ 1 つの値へ潰さない（`AG-9a`）')
   })
