@@ -2358,7 +2358,7 @@
       "ja": "GRS は進行中と中断中のタスクの実績最終日を記録する（`IMPS-395`）。"
      },
      "schemaNote": {
-      "en": "actualStop marks the last instant of actual work so far. GRS writes actualStop to Stop for tasks in progress or suspended."
+      "en": "actualStop marks the last instant of actual work so far. On MSPDI export, GRS writes actualStop to the MSPDI Stop element for tasks in progress or suspended."
      },
      "schema": {
       "$ref": "#/$defs/DateTime"
@@ -2376,7 +2376,7 @@
       "ja": "GRS は中断中のタスクの再開予定日が決まっているときだけ再開予定日を記録する。"
      },
      "schemaNote": {
-      "en": "Only a suspended task with a known Planned Resume date has plannedResume. GRS omits Resume on export."
+      "en": "Only a suspended task with a known Planned Resume date has plannedResume. On MSPDI export, GRS omits the MSPDI Resume element."
      },
      "schema": {
       "$ref": "#/$defs/DateTime"
@@ -2394,7 +2394,7 @@
       "ja": "GRS は中断中だけ true を記録する。GRS は再開予定日の有無を plannedResume で区別する。"
      },
      "schemaNote": {
-      "en": "Only suspended tasks carry isSuspended. GRS treats a return at the next working instant after Stop as work in progress. GRS omits Resume and ResumeValid on export."
+      "en": "Only suspended tasks carry isSuspended. On MSPDI export, GRS omits the MSPDI Resume and ResumeValid elements."
      },
      "schema": {
       "type": "boolean",

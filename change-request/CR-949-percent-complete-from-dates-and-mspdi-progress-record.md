@@ -42,7 +42,8 @@ MSP は、タスクの期間を 80 時間から 0 時間に変えた。
 
 ### 表 T-762 と表 T-024a
 
-GRS は、開くときも重ねるときも、`Start` と `Finish` を予定として読む。
+GRS は、開くとき（置き換えと合流）は `Start` と `Finish` を予定として読み、重ねるときは `Baseline` 番号 0 だけを前回予定として読む（`OP-9`、BGQA135 の問 4-14-2 の a）。
+GRS は、`Baseline` 番号 0 を持たない MSPDI の重ねを、今の前回予定を変えずにやめる（`OP-9`）—— 仕様書担当の判断で、知らせの文を BGQA137 の問 7 で問う。
 GRS は、`MR-9`〜`MR-18` と `MR-5`〜`MR-7` に従って仮の場所で文書を検査する。
 GRS は、実績終了日を実績最終日より優先する。
 GRS は、実績開始日を欠くタスクに実績があるとき、予定開始日で実績開始日を補う。
@@ -83,6 +84,7 @@ GRS は、MSPDI に 92% を書く。
 GRS は、MSPDI の完了率を未完了では 99% 以下、完了では 100% とする。
 GRS は、予実期間比を GRS JSON の保存項目から外す。
 GRS は、作成者のプロジェクトカレンダーの編集で予実期間比が変わったときだけ、件数を `RS-52` で知らせる。
+`RS-52` の文は、完了率を数え直したことの知らせから、カレンダーの編集で予実期間比が変わったことの知らせへ組み直した新しい外の文なので、BGQA137 の問 9 で持ち主の裁定を取る。
 
 ## 4. MSPDI への出力
 
@@ -151,7 +153,8 @@ GRS は、重ねで前回予定を置き換える確認文を、持ち主が決�
 
 持ち主は BGQA137 で次の 3 つを決めた。
 
-- 問 1 —— GRS は、`main` の β 版の名（`stop`・`resume`・`resumeValid`・`percentComplete`）を持つ GRS JSON を読み替えずに拒み、GRS JSON バージョンコンバーターへ案内する（`IMPS-2095`・`RS-91`、選択肢 b）。持ち主は「バージョンの変換をGRSに持たせると、GRSが重くなる。 バージョン変換は頻発しないので、別の htmlで行う。」と判断した。`main` の β 版は `grsJsonVersion` に `1.x` を書き、β は `2.0.0` で公開する（[版の規則の 1 節](../docs/development-rules/10-versions.md)）。コンバーターに 4 つのキーの変換を足す仕事は、コンバーターの仕様（`tools/grs-json-converter/spec/`）で行う。
+- 問 1 —— GRS は、`main` の β 版の名（`stop`・`resume`・`resumeValid`・`percentComplete`）を持つ GRS JSON を読み替えずに拒み、GRS JSON バージョンコンバーターへ案内する（`IMPS-2095`・`RS-91`、選択肢 b）。持ち主は「バージョンの変換をGRSに持たせると、GRSが重くなる。 バージョン変換は頻発しないので、別の htmlで行う。」と判断した。`main` の β 版は `grsJsonVersion` に `1.x` を書き、β は `2.0.0` で公開する（[版の規則の 1 節](../docs/development-rules/10-versions.md)）。変わる名は 6 か所の改名と 1 つの削除である —— `Task` の `stop`→`actualStop`、`resume`→`plannedResume`、`resumeValid`→`isSuspended`（真偽の向きも変わる）、設定 `scheduleCanvasElements.isPercentCompleteLabelVisible`→`isActualToPlannedDurationLabelVisible`、検索と遅延診断レポートの `columnFilters`・`columnSort` の列の値 `percentComplete`→`actualToPlannedDurationPercent`、`Task` の `percentComplete` の削除。
+変更の台帳（`grs-json-changes.json`）には、名だけが変わる `stop`・`resume` と、削除の `percentComplete` の 3 行を足した。読み替えの規則が要る残りの行（`resumeValid`、設定、列の値）と、コンバーターでの換算の規則は、調整役が受け持つ別の仕事で書く。
 - 問 4 —— `RS-120` の文は選択肢 a（「実績と中断の組み合わせが合わないタスクがあるので、このファイルは開けません」）。
 - 問 5 —— `RS-121` の文は選択肢 a（「GRS は、見つからない先行タスクを指す一覧の先行の指定を除いてインポートしました」）。
 
@@ -160,5 +163,5 @@ GRS は、重ねで前回予定を置き換える確認文を、持ち主が決�
 
 ## 7. 受け入れの確認
 
-試験担当者は、取り込みを `SCN-282`〜`SCN-285`・`SCN-293`・`SCN-302`〜`SCN-304`・`SCN-310`〜`SCN-314`・`SCN-320`〜`SCN-325`、出力を `SCN-90`・`SCN-286`〜`SCN-288`・`SCN-294`・`SCN-319`、制限事項の画面を `SCN-290`〜`SCN-292`・`SCN-295`〜`SCN-301`・`SCN-317`・`SCN-318`、予実期間比と状態の検証を `SCN-94`・`SCN-280`・`SCN-289`・`SCN-305`〜`SCN-309`・`SCN-315`・`SCN-316` で確かめる。
+試験担当者は、取り込みを `SCN-282`〜`SCN-285`・`SCN-293`・`SCN-302`〜`SCN-304`・`SCN-310`〜`SCN-314`・`SCN-320`〜`SCN-327`・`SCN-331`、出力を `SCN-90`・`SCN-286`〜`SCN-288`・`SCN-294`・`SCN-319`・`SCN-328`・`SCN-329`、制限事項の画面を `SCN-290`〜`SCN-292`・`SCN-295`〜`SCN-301`・`SCN-317`・`SCN-318`、予実期間比と状態の検証を `SCN-94`・`SCN-280`・`SCN-289`・`SCN-305`〜`SCN-309`・`SCN-330`・`SCN-315`・`SCN-316` で確かめる。
 

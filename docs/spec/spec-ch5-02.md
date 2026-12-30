@@ -853,9 +853,10 @@ A false `resumeValid` meant suspension without a date. `percentComplete` used a 
 持ち主は `resume` と画面の Resume Date に代えて `plannedResume` と Planned Resume を選んだ。  
 `expectedResume` は予測に読める。  
 `isSuspended` は中断中を真で表す。  
-`isPaused` は中断に別の語を足す。
+`isPaused` は中断に別の語を足す。  
+`actualStop` と `plannedResume` は日時の鍵なので、`start`・`actualStart` と同じく名に単位を入れない —— 単位を名に入れるのは、分や日の量を持つ鍵（例 `startSlopeElapsedMinutes`）だけである（BGQA135 の問 4-5）。
 
-The owner chose `actualStop` to match `actualStart` over `actualWorkedUntil`, `plannedResume` and Planned Resume to distinguish plans from forecasts such as `expectedResume`, and `isSuspended` to avoid a second verb in `isPaused`.
+The owner chose `actualStop` to match `actualStart` over `actualWorkedUntil`, `plannedResume` and Planned Resume to distinguish plans from forecasts such as `expectedResume`, and `isSuspended` to avoid a second verb in `isPaused`. `actualStop` and `plannedResume` hold instants, so their names carry no unit, like `start` and `actualStart`; only keys that hold an amount of minutes or days carry a unit.
 
 画面と API は `actualToPlannedDurationPercent` を使う。  
 GRS は実績の期間を、予実期間比では予定の期間で、MSPDI の完了率では実績の期間と残りの期間の和で割る。  

@@ -261,10 +261,10 @@
    "to": "docs/spec/_source/erd.json",
    "family": "entity names",
    "fields": {
-    "entity": 6
+    "entity": 9
    },
    "prefixes": [],
-   "count": 6
+   "count": 9
   },
   {
    "from": "docs/spec/_source/mspdi-custom-fields.json",
@@ -1478,7 +1478,28 @@
   {
    "from": "docs/spec/_source/grs-json-changes.json",
    "field": "column",
+   "token": "Task.percentComplete",
+   "status": "unresolved",
+   "count": 1
+  },
+  {
+   "from": "docs/spec/_source/grs-json-changes.json",
+   "field": "column",
+   "token": "Task.resume",
+   "status": "unresolved",
+   "count": 1
+  },
+  {
+   "from": "docs/spec/_source/grs-json-changes.json",
+   "field": "column",
    "token": "Task.startSlopeCalendarDays",
+   "status": "unresolved",
+   "count": 1
+  },
+  {
+   "from": "docs/spec/_source/grs-json-changes.json",
+   "field": "column",
+   "token": "Task.stop",
    "status": "unresolved",
    "count": 1
   },

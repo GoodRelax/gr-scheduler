@@ -43,6 +43,26 @@
    "entity": "Task",
    "column": "finishSlopeCalendarDays",
    "rule": "IMPS-2121"
+  },
+  {
+   "grsJsonVersion": "2.0.0",
+   "kind": "renamed",
+   "entity": "Task",
+   "column": "stop",
+   "to": "actualStop"
+  },
+  {
+   "grsJsonVersion": "2.0.0",
+   "kind": "renamed",
+   "entity": "Task",
+   "column": "resume",
+   "to": "plannedResume"
+  },
+  {
+   "grsJsonVersion": "2.0.0",
+   "kind": "removed",
+   "entity": "Task",
+   "column": "percentComplete"
   }
  ],
  "type": "object",
@@ -1215,15 +1235,15 @@
      "$ref": "#/$defs/DateTime"
     },
     "actualStop": {
-     "description": "actualStop marks the last instant of actual work so far. GRS writes actualStop to Stop for tasks in progress or suspended.",
+     "description": "actualStop marks the last instant of actual work so far. On MSPDI export, GRS writes actualStop to the MSPDI Stop element for tasks in progress or suspended.",
      "$ref": "#/$defs/DateTime"
     },
     "plannedResume": {
-     "description": "Only a suspended task with a known Planned Resume date has plannedResume. GRS omits Resume on export.",
+     "description": "Only a suspended task with a known Planned Resume date has plannedResume. On MSPDI export, GRS omits the MSPDI Resume element.",
      "$ref": "#/$defs/DateTime"
     },
     "isSuspended": {
-     "description": "Only suspended tasks carry isSuspended. GRS treats a return at the next working instant after Stop as work in progress. GRS omits Resume and ResumeValid on export.",
+     "description": "Only suspended tasks carry isSuspended. On MSPDI export, GRS omits the MSPDI Resume and ResumeValid elements.",
      "type": "boolean",
      "const": true
     },

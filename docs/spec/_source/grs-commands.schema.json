@@ -673,12 +673,12 @@
     "actualStop": {
      "type": "string",
      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))?$",
-     "description": "actualStop marks the last instant of actual work so far. GRS writes actualStop to Stop for tasks in progress or suspended."
+     "description": "actualStop marks the last instant of actual work so far. On MSPDI export, GRS writes actualStop to the MSPDI Stop element for tasks in progress or suspended."
     },
     "plannedResume": {
      "type": "string",
      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))?$",
-     "description": "Only a suspended task with a known Planned Resume date has plannedResume. GRS omits Resume on export."
+     "description": "Only a suspended task with a known Planned Resume date has plannedResume. On MSPDI export, GRS omits the MSPDI Resume element."
     },
     "actualFinish": {
      "type": "string",
