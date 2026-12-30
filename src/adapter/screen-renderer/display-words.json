@@ -4867,6 +4867,17 @@
    }
   },
   {
+   "specTableRowId": "RS-143",
+   "text": {
+    "ja": "MS Project が持てない 512 字を超えるハイパーリンク URL を {count} か所で外して、MSPDI のファイルに書き出しました",
+    "en": "Exported the MSPDI file without the hyperlink URLs longer than 512 characters, which MS Project cannot hold (places left out: {count})."
+   },
+   "nextStep": {
+    "ja": "GRS の文書には URL を残しています。MS Project で使うときは、短いリンク（SharePoint の［リンクのコピー］など）に替えてください",
+    "en": "The GRS document keeps the URLs. To use the links in MS Project, replace the links with shorter ones, such as a link from Copy link in SharePoint."
+   }
+  },
+  {
    "specTableRowId": "RS-15",
    "text": {
     "ja": "操作を終えられませんでした",

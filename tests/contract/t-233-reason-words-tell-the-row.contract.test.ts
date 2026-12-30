@@ -208,6 +208,9 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   'RS-130': 'e19fe07789015318',
   'RS-131': '45b69927376c25e8',
   'RS-132': '2de1e79025a399bf',
+  // Why: CR-951 (BGQA146) -- read together: the scene is MSPDI URLs over the 512 characters MS Project holds, left out whole (EX-60);
+  // the words tell that limit and that the document keeps the URLs. The words are provisional until BGQA147.
+  'RS-143': '28759c8daa2145fd',
 }
 
 const fingerprintOf = (specTableRowId: string): string => {

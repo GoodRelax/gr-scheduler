@@ -1232,6 +1232,17 @@
    "display": "show"
   },
   {
+   "id": "RS-143",
+   "scene": {
+    "ja": "MSPDI のエクスポートで、512 字（MS Project の `HyperlinkAddress` の上限）を超えるハイパーリンク URL を、切らずにファイルから外した（`FR-057` の 表 T-033 の `EX-60`、BGQA146）—— ファイルは書けており、文書の値は変えていない。件数は外した URL の数である（⚠️ 語はオーナーの裁定待ち、BGQA147）"
+   },
+   "manner": "NT-5",
+   "source": {
+    "ja": "`FR-057` の 表 T-033 の `EX-60`"
+   },
+   "display": "autoDismiss"
+  },
+  {
    "id": "RS-15",
    "scene": {
     "ja": "この理由にまだ行が無い"

@@ -146,6 +146,7 @@ const TIMED = [
   'RS-84', 'RS-85', 'RS-86', 'RS-87', 'RS-88', 'RS-92', 'RS-95', 'RS-98',
   'RS-108', 'RS-110', 'RS-116',
   'RS-130', 'RS-131',
+  'RS-143',
 ] as const
 // Why: CR-858 made RS-14 a refusal shown at once (OP-11, JDG-3584), so it left the reported rows.
 const REPORTED = ['RS-16', 'RS-50', 'RS-51', 'RS-52', 'RS-60', 'RS-71', 'RS-72', 'RS-73', 'RS-112', 'RS-113', 'RS-114', 'RS-115'] as const
@@ -229,11 +230,12 @@ describe(`T-233 display column -- ${FR_076_THE_COLUMN_HOLDS_IT}`, () => {
   // Why: CR-943 added RS-116 (autoDismiss, NT-5), slopes shortened on an old MSPDI import (EX-6): -> 102, autoDismiss 25.
   // Why: CR-947 added RS-117 (show, NT-3a), the earlier content handed to a download when the write-back failed (IMPS-2144): -> 103, show 49.
   // Why: CR-951 added RS-130 and RS-131 (autoDismiss) and RS-132 (show), a field over its column limit (IMPS-2222..2224): -> 106, show 50, autoDismiss 27.
-  it('the manuscript holds 106 reasons: show 50 (5 riding), autoDismiss 27, hide 17, report 12', () => {
+  // Why: CR-951 (BGQA146) added RS-143 (autoDismiss, NT-5), hyperlink URLs an MSPDI export left out (EX-60): -> 107, autoDismiss 28.
+  it('the manuscript holds 107 reasons: show 50 (5 riding), autoDismiss 28, hide 17, report 12', () => {
     const count = (display: ReasonDisplay): number => ROSTER.reasons.filter((one) => one.display === display).length
-    expect(ROSTER.reasons).toHaveLength(106)
+    expect(ROSTER.reasons).toHaveLength(107)
     expect(count('show')).toBe(50)
-    expect(count('autoDismiss')).toBe(27)
+    expect(count('autoDismiss')).toBe(28)
     expect(count('hide')).toBe(17)
     expect(count('report')).toBe(12)
     expect(ROSTER.reasons.filter((one) => one.wordsOf !== undefined)).toHaveLength(5)
@@ -350,12 +352,13 @@ describe(`the dictionary follows the riding -- ${FR_076_A_RIDING_ROW_HAS_NONE}`,
   // Why: CR-943 added RS-116 with words of its own: -> 97.
   // Why: CR-947 added RS-117 with words of its own: -> 98.
   // Why: CR-951 added RS-130, RS-131 and RS-132 with words of their own: -> 101.
-  it('a riding row has no entry in reasons, and every other row of T-233 has one (101)', () => {
+  // Why: CR-951 (BGQA146) added RS-143 with words of its own: -> 102.
+  it('a riding row has no entry in reasons, and every other row of T-233 has one (102)', () => {
     const entries = WORDS.reasons.map((one) => one.specTableRowId)
     for (const rider of Object.keys(RIDING)) expect(entries, `${rider} rides and has no words of its own`).not.toContain(rider)
     const owners = ROSTER.reasons.filter((one) => one.wordsOf === undefined).map((one) => one.id)
     expect([...entries].sort()).toEqual([...owners].sort())
-    expect(entries).toHaveLength(101)
+    expect(entries).toHaveLength(102)
   })
 
   it('a hidden row keeps its words (JDG-1759)', () => {
