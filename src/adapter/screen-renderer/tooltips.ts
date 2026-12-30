@@ -368,8 +368,8 @@ function percentRow(task: Task, stateWord: string, language: DisplayLanguage): T
 
 const NOTE_LINE_BREAKS = /\r\n|\r/g
 
-// Spec: TL-14, AT-32
-// Why: S-621 and S-622 cut the note where it is drawn; the text keeps the whole note.
+// Spec: TL-14, AT-32, IMPS-2198
+// Why: grs.aiUsageNote never joins the note. S-621 and S-622 cut the note where it is drawn; the text keeps the whole note.
 /** @purity pure */
 function noteRow(task: Task): TooltipRow | null {
   const note = (task.notes ?? '').replace(NOTE_LINE_BREAKS, LINE_BREAK)

@@ -6,7 +6,8 @@ const EDIT_SAFETY_HELP =
   'An edit of an older file saves the newest GRS JSON version. A GRS that knows only the older version cannot open the saved file.'
 
 const EDIT_HELP = `${EDIT_SAFETY_HELP}\n` +
-  'A write reports the outcome and changedParts. A dry run reports the outcome, task and dependency differences, and changedParts.'
+  'A write reports the outcome and changedParts. A dry run reports the outcome, expectedStamp, the task, dependency and project field differences, changedTasksOnOpen, and changedParts.\n' +
+  'For an older file, the write and the dry run also report grsJsonVersion.'
 
 const EXPORT_NAME_HELP =
   'Use a name relative to the current directory with no drive, leading slash, colon, device name, or ".." part. ' +
@@ -19,7 +20,11 @@ const READ_ONLY_HELP =
   'The standalone bundle includes the schemas and needs no GRS page, Relay, or network access. ' +
   'The source launcher also needs repository dependencies, including Rolldown, and a writable temporary directory.'
 
-export const CLI_PUBLICATION_HELP = Object.freeze([EDIT_HELP, EXPORT_NAME_HELP, READ_ONLY_HELP])
+// Why: GRS CLI keeps the refusal shape of GRS Relay, so a caller that uses both reads one shape (BOSS-Coordinator, F-10 of the PR 310 check).
+const REFUSAL_HELP =
+  'GRS CLI answers in the same shape as GRS Relay. When GRS CLI refuses a call, the refusal holds refusedBy relay. The value relay means that GRS CLI refused the call, not a GRS page.'
+
+export const CLI_PUBLICATION_HELP = Object.freeze([EDIT_HELP, EXPORT_NAME_HELP, READ_ONLY_HELP, REFUSAL_HELP])
 
 export const CLI_TOOL_DESCRIPTIONS: Readonly<Record<string, string>> = Object.freeze({
   applyCommands: `Applies a batch and saves the schedule in place after a .bak copy.\n${EDIT_HELP}`,

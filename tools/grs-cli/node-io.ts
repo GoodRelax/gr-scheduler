@@ -20,6 +20,8 @@ import {
 } from './file-publication'
 
 const TEMPORARY_FILE_MODE = 0o600
+// Why: a new export reads like any file the person writes in the folder; the umask of the process still applies.
+const NEW_EXPORT_FILE_MODE = 0o666
 const WRITE_MODE_BITS = 0o222
 const PERMISSION_MODE_BITS = 0o7777
 const isPosix = process.platform !== 'win32'
@@ -238,8 +240,9 @@ function stageAndPublishFile<T>(
   publish: () => T,
   keepFile: (path: string) => void,
   prepare?: () => void,
+  mode = TEMPORARY_FILE_MODE,
 ): T {
-  const descriptor = openSync(path, 'wx', TEMPORARY_FILE_MODE)
+  const descriptor = openSync(path, 'wx', mode)
   try {
     try {
       writeFileSync(descriptor, content)
@@ -399,6 +402,12 @@ function publishExport(files: PublicationFiles, canOverwrite: boolean, source: E
 }
 
 /** @purity non-pure */
+function keepExportMode(path: string, stagedPath: string): void {
+  const existing = readDirectoryEntry(path)
+  if (existing?.isFile()) chmodSync(stagedPath, Number(existing.mode) & PERMISSION_MODE_BITS)
+}
+
+/** @purity non-pure */
 function writeExport(directory: string, givenName: string, content: string, canOverwrite: boolean, source: ExportSource): ExportWriteOutcome {
   const namedPath = resolve(directory, givenName)
   const namedParent = dirname(namedPath)
@@ -411,7 +420,8 @@ function writeExport(directory: string, givenName: string, content: string, canO
   const files = { path, givenName, stagedPath, directory: realDirectory }
   const resolvedPaths = [path, `${path}${BACKUP_SUFFIX}`, stagedPath, `${stagedPath}${BACKUP_SUFFIX}`, source.namedPath, source.file.path]
   return runFilePublication(files, resolvedPaths,
-    (keepFile) => stageAndPublishFile(stagedPath, content, () => publishExport(files, canOverwrite, source), keepFile),
+    (keepFile) => stageAndPublishFile(stagedPath, content, () => publishExport(files, canOverwrite, source), keepFile,
+      () => keepExportMode(path, stagedPath), NEW_EXPORT_FILE_MODE),
   )
 }
 

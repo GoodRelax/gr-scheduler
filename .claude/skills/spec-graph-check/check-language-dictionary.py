@@ -90,7 +90,8 @@ EXEMPT = {
                  'went with it: CR-851 replaced the column by the boolean '
                  '`required`, so it holds no string (its history is in git).'),
         '/entities[]/columns[]/columns[]/type': (
-            15, 'the same CLASSIFICATION as /entities[]/columns[]/type, one '
+            16, 'CR-950 adds the nested type of Task.grs.aiUsageNote. '
+                'The same CLASSIFICATION as /entities[]/columns[]/type, one '
                 'level down: the type and range cells of the nested columns '
                 'the frozen beta schema added (scheduleDataTimeZone, '
                 'lastMspdiImport, passthrough*, Task.grs, '
@@ -111,7 +112,9 @@ EXEMPT = {
     },
     'property-items.json': {
         '/items[]/inputKinds[]': (
-            51, 'a CLASSIFICATION, not prose: the seven tokens 文字 / 複数行 / '
+            52, 'CR-950 adds the multiline input kind of PR-58. '
+                'A CLASSIFICATION, not prose: the seven tokens '
+                '\u6587\u5b57 / \u8907\u6570\u884c / '
                 '日付 / 数値 / 真偽 / 選択 / 色 that table T-016 has always '
                 'printed in its 入力の型 column, one per GRS JSON column. The '
                 'schema of this manuscript states them as an enum, which is '

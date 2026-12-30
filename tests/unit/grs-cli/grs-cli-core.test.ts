@@ -20,6 +20,7 @@ import startupTemplateManifest from '../../../src/framework/single-html-shell/st
 import { HEADLESS_TOOLS, main, type CliIo } from '../../../tools/grs-cli/grs-cli-core'
 import { CLI_TOOL_DESCRIPTIONS } from '../../../tools/grs-cli/cli-help-text'
 import { isSameFileOwner } from '../../../tools/grs-cli/cli-io'
+import convertedVersions from '../../../tools/grs-json-converter/grs-json-versions.json'
 import { createNodeIo, hasWriteModeBits } from '../../../tools/grs-cli/node-io'
 import { TOOL_NAME, TOOL_TITLE } from '../../../tools/grs-cli/tool-identity'
 
@@ -64,6 +65,8 @@ const MISSING_REQUEST = 'missing-request.json'
 const SAMPLE = JSON.stringify(sampleSchedule)
 const SAMPLE_DOCUMENT = JSON.parse(SAMPLE) as Document
 const VERSION = startupTemplateManifest.grsJsonVersion
+// Why: a minor version needs no conversion, so the converter stops at the newest version of its own table.
+const CONVERTED_VERSION = convertedVersions.versions.at(-1)!.value
 const WORD = 'Survey phase'
 const TASK_UID = 2
 const FILE_NOTES = 'Notes from the request file'
@@ -334,7 +337,9 @@ describe('Relay tools and usage',
         expect(help).toContain('A write requires expectedStamp')
         expect(help).toContain('older version cannot open the saved file')
         expect(help).toContain('A write reports the outcome and changedParts.')
-        expect(help).toContain('A dry run reports the outcome, task and dependency differences, and changedParts.')
+        expect(help).toContain('A dry run reports the outcome, expectedStamp, the task, dependency and project field differences, changedTasksOnOpen, and changedParts.')
+        expect(help).toContain('For an older file, the write and the dry run also report grsJsonVersion.')
+        expect(help).toContain('GRS CLI answers in the same shape as GRS Relay. When GRS CLI refuses a call, the refusal holds refusedBy relay. The value relay means that GRS CLI refused the call, not a GRS page.')
       },
     )
 
@@ -1134,7 +1139,7 @@ describe('file versions and codec refusals',
         const original = oldSchedule()
         const cli = fixture({ schedule: original })
         expect(await cli.run(['readSearchRows', PLAN, '--word', WORD])).toBe(0)
-        expect(cli.stderr[0]).toMatch(new RegExp(`^converted 1\\.0\\.0 -> ${VERSION.replaceAll('.', '\\.')}: `))
+        expect(cli.stderr[0]).toMatch(new RegExp(`^converted 1\\.0\\.0 -> ${CONVERTED_VERSION.replaceAll('.', '\\.')}: `))
         expect((JSON.parse(cli.stdout.join('\n')) as SearchPage).taskRows.map((row) => row.taskUid)).toEqual([TASK_UID])
         expect(cli.files.get(PLAN)).toBe(original)
       },
@@ -1144,7 +1149,7 @@ describe('file versions and codec refusals',
       /** @purity non-pure */
       async () => {
         const schedule = oldSchedule()
-        const upgrade = `This write saves ${PLAN} as GRS JSON ${VERSION}; a GRS that knows only GRS JSON 1.0.0 cannot open the file.`
+        const upgrade = `GRS CLI saves ${PLAN} as GRS JSON ${VERSION}; a GRS that knows only GRS JSON 1.0.0 cannot open the file.`
         const write = fixture({ schedule })
         const dry = fixture({ schedule })
         expect(await write.run(APPLY)).toBe(0)
@@ -1152,7 +1157,7 @@ describe('file versions and codec refusals',
         for (const cli of [write, dry]) {
           expect(JSON.parse(cli.stdout.join('\n')).grsJsonVersion).toEqual({ before: '1.0.0', after: VERSION })
         }
-        expect(write.stderr.filter((line) => line.startsWith('This write saves'))).toEqual([upgrade])
+        expect(write.stderr.filter((line) => line.startsWith('GRS CLI saves'))).toEqual([upgrade])
         expect(dry.stderr).not.toContain(upgrade)
         expect(write.files.get(`${PLAN}.bak`)).toBe(schedule)
         expect(dry.files.has(`${PLAN}.bak`)).toBe(false)
@@ -1326,6 +1331,28 @@ describe('Node.js atomic writes',
           expect(io.writeStdout.mock.calls.flat().join('\n')).not.toContain(directory)
           expect(readFileSync(path, 'utf8')).toBe(SAMPLE)
           expect(readdirSync(directory)).toEqual(['plan.json'])
+        } finally {
+          rmSync(directory, { force: true, recursive: true })
+        }
+      },
+    )
+
+    it.skipIf(process.platform === 'win32')('gives a new export the mode of a plain new file and keeps the mode of an export it replaces',
+      /** @purity non-pure */
+      () => {
+        const directory = mkdtempSync(join(tmpdir(), 'grs-'))
+        try {
+          writeFileSync(join(directory, PLAN), SAMPLE, 'utf8')
+          writeFileSync(join(directory, 'plain.txt'), '', 'utf8')
+          const plainMode = statSync(join(directory, 'plain.txt')).mode & PERMISSION_BITS
+          const io = createNodeIo(directory)
+          const file = readScheduleFile(io, PLAN)
+          expect(io.writeExport('out.json', 'first', false, file)).toEqual({ kind: 'published' })
+          expect(statSync(join(directory, 'out.json')).mode & PERMISSION_BITS).toBe(plainMode)
+          chmodSync(join(directory, 'out.json'), SHARED_MODE)
+          expect(io.writeExport('out.json', 'second', true, file)).toEqual({ kind: 'published' })
+          expect(readFileSync(join(directory, 'out.json'), 'utf8')).toBe('second')
+          expect(statSync(join(directory, 'out.json')).mode & PERMISSION_BITS).toBe(SHARED_MODE)
         } finally {
           rmSync(directory, { force: true, recursive: true })
         }
@@ -1850,11 +1877,11 @@ describe('Node.js atomic writes',
             isAccepted: true, grsJsonVersion: { before: '1.0.0', after: VERSION },
           })
           const stderr = io.writeStderr.mock.calls.flat()
-          expect(stderr.filter((line) => /^(warning:|refused:|This write saves)/.test(line))).toEqual([
-            `This write saves ${PLAN} as GRS JSON ${VERSION}; a GRS that knows only GRS JSON 1.0.0 cannot open the file.`,
+          expect(stderr.filter((line) => /^(warning:|refused:|GRS CLI saves)/.test(line))).toEqual([
+            `GRS CLI saves ${PLAN} as GRS JSON ${VERSION}; a GRS that knows only GRS JSON 1.0.0 cannot open the file.`,
             `warning: ${keptNames[0]} was left in place`,
           ])
-          expect(io.writeStderr.mock.invocationCallOrder[io.writeStderr.mock.calls.findIndex(([line]) => line.startsWith('This write saves'))])
+          expect(io.writeStderr.mock.invocationCallOrder[io.writeStderr.mock.calls.findIndex(([line]) => line.startsWith('GRS CLI saves'))])
             .toBeLessThan(io.writeStdout.mock.invocationCallOrder[0]!)
           expect(io.writeStderr.mock.invocationCallOrder.at(-1)).toBeGreaterThan(io.writeStdout.mock.invocationCallOrder[0]!)
           expect(decodedScheduleOf(io.readFile(PLAN)).grsJsonVersion).toBe(VERSION)
