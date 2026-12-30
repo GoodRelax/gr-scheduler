@@ -19,7 +19,7 @@ import type {
   ScreenViewReadings,
 } from './screen-renderer'
 import { displayLanguageOf, isCanvasElementShown, settingDefaultOf } from './screen-renderer'
-import { textLimitOf } from './properties-panel'
+import { textLimitOf } from './text-limits'
 import { isScheduleFilterAppliedIn } from './table-window'
 import iconRoster from './icon-roster.json'
 import { iconLabel } from './tooltips'

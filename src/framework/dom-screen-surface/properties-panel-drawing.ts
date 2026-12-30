@@ -27,8 +27,8 @@ import {
   SETTLED_AS_ONE_ATTRIBUTE,
   commitOnPress,
   letGoOnChange,
-  markTextLimit,
 } from './field-editing'
+import { markTextLimit } from './text-limit-guard'
 import { assigneeDropdownElements } from './assignee-choice-drawing'
 import { twoLineChoiceElement } from './two-line-choice-drawing'
 

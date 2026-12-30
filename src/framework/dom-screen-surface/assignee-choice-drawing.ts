@@ -13,8 +13,8 @@ import {
   HOST_CLICK,
   fieldIdentityOf,
   isEnterTyped,
-  markTextLimit,
 } from './field-editing'
+import { markTextLimit } from './text-limit-guard'
 import { LINES_PER_CHOICE, closedFieldOf } from './two-line-choice-drawing'
 import { FIELD_LINE_HEIGHT, fieldSizes, propertyControlStyle } from './properties-panel-drawing'
 

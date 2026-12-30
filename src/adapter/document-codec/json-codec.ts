@@ -239,7 +239,7 @@ interface BrokenSpots {
   readonly leftOutHyperlinkUrls: readonly OverLongText[]
 }
 
-// Spec: FR-382, IMPS-2012, IMPS-2013, IMPS-2018
+// Spec: FR-382, IMPS-2012, IMPS-2013, IMPS-2018, IMPS-2230
 // Why: null when any fault is no broken spot, and the document is refused whole as before (IMPS-1007).
 /** @purity pure */
 function brokenSpotsOf(shaped: unknown, refusing: readonly JsonFault[]): BrokenSpots | null {
@@ -257,6 +257,7 @@ function brokenSpotsOf(shaped: unknown, refusing: readonly JsonFault[]): BrokenS
     if (uid === null) return null
     bared.set(index, uid)
   }
+  /** @purity pure */
   const isKept = (one: JsonFault): boolean => {
     const index = taskRowIndexOf(one.at)
     return index === null || !bared.has(index)
@@ -324,11 +325,16 @@ function valueAt(value: unknown, segments: readonly string[]): unknown {
 }
 
 /** @purity pure */
+function holdsOwnKey(value: unknown, key: string): value is Record<string, unknown> {
+  return isObject(value) && Object.hasOwn(value, key)
+}
+
+/** @purity pure */
 function withTextAt(value: unknown, segments: readonly string[], text: string): unknown {
   const [head, ...rest] = segments
   if (head === undefined) return text
   if (Array.isArray(value)) return value.map((element, at) => (at === Number(head) ? withTextAt(element, rest, text) : element))
-  if (!isObject(value) || !Object.hasOwn(value, head)) return value
+  if (!holdsOwnKey(value, head)) return value
   return { ...value, [head]: withTextAt(value[head], rest, text) }
 }
 
@@ -341,7 +347,7 @@ function withoutKeyAt(value: unknown, segments: readonly string[]): unknown {
     if (!Number.isInteger(index) || index < 0 || index >= value.length || rest.length === 0) return value
     return value.map((element, at) => (at === index ? withoutKeyAt(element, rest) : element))
   }
-  if (!isObject(value) || !Object.hasOwn(value, head)) return value
+  if (!holdsOwnKey(value, head)) return value
   if (rest.length === 0) return Object.fromEntries(Object.entries(value).filter(([key]) => key !== head))
   return { ...value, [head]: withoutKeyAt(value[head], rest) }
 }
@@ -700,7 +706,7 @@ function documentInWritingOrder(document: Document): unknown {
   return { ...document, scheduleData: scheduleDataInWritingOrder(document.scheduleData) }
 }
 
-// Spec: FR-024, DR-4, S-540, IMPS-1388, IMPS-1060, IMPS-1384, IMPS-940, IMPS-941, IMPS-942
+// Spec: FR-024, DR-4, S-540, IMPS-1388, IMPS-1060, IMPS-1384, IMPS-940, IMPS-941, IMPS-942, IMPS-2229
 /** @purity pure */
 export function jsonFromDocument(document: Document, versions?: WrittenVersions): string {
   const stamped: Record<string, unknown> = {

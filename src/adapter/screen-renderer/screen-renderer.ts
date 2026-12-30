@@ -55,6 +55,7 @@ export const DISPLAY_TIME_ZONE_SLOT_SEPARATOR = '|'
 export const ASSIGNEE_LIST_SEPARATOR = ','
 import { helpWindowFromSession, openModalFromSession, type BrokenSpotsWords, type RelayConnectionModal, type WatermarkUnlockModal } from './open-modals'
 import { propertiesPanelFromSelection } from './properties-panel'
+import { panelWithTextLimits, type TextLimit } from './text-limits'
 export { dateEntryWidthOf, panelFaceOf } from './properties-panel'
 export type { PanelFace } from './properties-panel'
 import { onScreenTaskGroupBoxesOf, rulerAbbreviationsOf, taskGroupPanelFromSchedule, taskGroupTitleFontPxOf, type TaskGroupDropCue, type TaskGroupGrabCopy } from './task-group-panel'
@@ -384,14 +385,6 @@ export interface PropertyControl {
   readonly badge?: PropertyBadge
   readonly lag?: string
   readonly textLimit?: TextLimit
-}
-
-// Spec: IMPS-2222, IMPS-2223, IMPS-2224
-// Why: the field name is the item word drawn beside the field, told in RS-130 to RS-132.
-export interface TextLimit {
-  readonly characterLimit: number
-  readonly fieldName: string
-  readonly isUrl: boolean
 }
 
 export interface PropertyLink {
@@ -733,15 +726,7 @@ export interface GuideCursorLabel {
 }
 
 // Spec: FR-382, IMPS-2014
-// Why: the file flow's FileFlowOverLongText again; an Adapter may not read a UseCase type (table T-061).
-export interface OverLongTextReading {
-  readonly holderKind: string
-  readonly holderName: string | null
-  readonly holderNumber: number
-  readonly column: string
-  readonly characterCount: number
-  readonly characterLimit: number
-}
+export type OverLongTextReading = Extract<ScreenSession['fileFlow']['currentFileOperationState'], { kind: 'awaitingBrokenSpotsAnswer' }>['cutTexts'][number]
 
 export interface ScreenViewReadings {
   readonly openedFileName: string | null
@@ -977,7 +962,7 @@ export function screenViewFromRegions(
       taskGroupPanelFromSchedule(schedule, settings, selection, session, readings, regions.taskGroupPanel.width),
       rulerAbbreviationsOf(regions, schedule, settings, language),
     ),
-    propertiesPanel: propertiesPanelFromSelection(schedule, settings, selection, session, readings),
+    propertiesPanel: panelWithTextLimits(propertiesPanelFromSelection(schedule, settings, selection, session, readings)),
     commandPalette: commandPaletteFromSession(
       session,
       settings,

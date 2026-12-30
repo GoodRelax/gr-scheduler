@@ -624,6 +624,9 @@ function paletteOpeningJudgeOf(loopOf: () => FrameLoop | null): (isOverTheLine: 
   }
 }
 
+// Spec: IMPS-2221
+const TEXT_MEASURE = { countOf: codePointCountOf, headWithin: firstCharactersWithin }
+
 // Spec: IMPS-977, IMPS-982
 /** @purity non-pure */
 function boot(): void {
@@ -680,11 +683,7 @@ function boot(): void {
     /** @purity non-pure */
     holdWindowReaders: (readers) => void (windowReadersHeld = readers),
     // Spec: IMPS-2221, IMPS-2222
-    textLimits: {
-      measure: { countOf: codePointCountOf, headWithin: firstCharactersWithin },
-      /** @purity non-pure */
-      tell: (told) => loop?.raiseTextLimitNotification(told),
-    },
+    textLimits: { measure: TEXT_MEASURE, tell: (told) => loop?.raiseTextLimitNotification(told.reason, told.fieldName, told.characterLimit, told.leftOutCount) },
     /** @purity non-pure */
     onSearchWordTyped: () => loop?.pressContinued(),
     /** @purity non-pure */

@@ -210,7 +210,7 @@ const DATE_PLACE_PART_OF_COLUMN: ColumnWords = {
 }
 
 /** @purity pure */
-function datePlaceWord(part: string, language: DisplayLanguage): string {
+export function datePlaceWord(part: string, language: DisplayLanguage): string {
   return DATE_PLACE_WORDS.get(part)?.[language] ?? NO_WORDS
 }
 
@@ -224,7 +224,7 @@ function datePlaceColumnWord(place: DatePlace, language: DisplayLanguage): strin
 
 // Why: the slots of a word filled in one pass, so a brace a file's name or value holds is never read as a slot.
 /** @purity pure */
-function filledOnce(word: string, slots: Slots): string {
+export function filledOnce(word: string, slots: Slots): string {
   return word.replace(/\{(\w+)\}/g, /** @purity pure */ (whole: string, slot: string) => slots[slot] ?? whole)
 }
 

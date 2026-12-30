@@ -13,6 +13,7 @@ import {
 } from '../../src/entity/document-model/document/document'
 import { relayPageAdmittedOf } from '../../src/framework/single-html-shell/agent-api-relay-link'
 import { editDocument } from '../../src/use-case/edit-document/edit-document'
+import { copiedTask } from '../../src/use-case/edit-document/task-paste'
 import { convertSemver1ToSemver2, type Semver2TextColumn } from '../../tools/grs-json-converter/semver-1-to-2.mjs'
 import { readRepoFile } from '../spec-files'
 import { betaOpenRefusals } from '../unit/grs-json-converter/beta-opens'
@@ -270,6 +271,24 @@ describe('SCN-385 a document with every text column at its limit opens again aft
     expect(taskOf(back, UID).name).toBe(text(512))
     expect(taskOf(back, UID).hyperlink).toBe(text(512))
     expect(back.scheduleData.project?.name).toBe(text(255))
+  })
+})
+
+// Spec: IMPS-2227, FR-396
+describe('IMPS-2227 a copy adds no character to the texts it copies', () => {
+  it('Given a task whose name, hyperlink and notes are at their limits, When it is copied, Then the copy holds the same texts', () => {
+    const source = taskOf(asDocument({ tasks: [taskRow(UID, { name: text(512), hyperlink: text(512), notes: text(65535) })] }), UID)
+    const copy = copiedTask(source, new Set([UID]), new Map([[UID, UID + 1]]))
+    expect([copy.name, copy.hyperlink, copy.notes]).toEqual([text(512), text(512), text(65535)])
+  })
+})
+
+// Spec: IMPS-2229, FR-396
+describe('IMPS-2229 a save writes a text over its limit as it is held, and is never refused for it', () => {
+  it('Given a document holding a task name of 513 characters, When it is written, Then the written name has all 513', () => {
+    const document = asDocument({ tasks: [taskRow(UID, { name: text(513) })], project: { name: 'p' }, commentBoxes: [] })
+    const written = JSON.parse(jsonFromDocument(document)) as { scheduleData: { tasks: { name: string }[] } }
+    expect(written.scheduleData.tasks[0]?.name).toBe(text(513))
   })
 })
 

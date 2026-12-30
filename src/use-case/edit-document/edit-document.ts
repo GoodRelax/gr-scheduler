@@ -719,19 +719,19 @@ const COMMAND_CALENDAR_DAYS: Readonly<Record<string, readonly (readonly string[]
 interface CommandText {
   readonly path: readonly string[]
   readonly column: TextColumn
-  // Why: the MSPDI element of the column; a passthrough element of the same name is dropped once the column is written (IMPS-2228).
-  readonly mspdiElement?: string
+  // Why: the column has an MSPDI element, its own name with a capital; a passthrough element of that name is dropped once the column is written (IMPS-2228).
+  readonly hasMspdiElement?: true
 }
 
 // Spec: IMPS-2225, T-108
 // Why: the texts a command carries into a text column of the document, each with the column whose limit it meets; '*' is each item of a list.
 const COMMAND_TEXTS: Readonly<Record<string, readonly CommandText[]>> = {
   editTask: [
-    { path: ['set', 'name'], column: 'Task.name', mspdiElement: 'Name' },
-    { path: ['set', 'notes'], column: 'Task.notes', mspdiElement: 'Notes' },
+    { path: ['set', 'name'], column: 'Task.name', hasMspdiElement: true },
+    { path: ['set', 'notes'], column: 'Task.notes', hasMspdiElement: true },
     { path: ['set', 'grs', 'aiUsageNote'], column: 'Task.grs.aiUsageNote' },
-    { path: ['set', 'hyperlinkAddress'], column: 'Task.hyperlinkAddress', mspdiElement: 'HyperlinkAddress' },
-    { path: ['set', 'hyperlink'], column: 'Task.hyperlink', mspdiElement: 'Hyperlink' },
+    { path: ['set', 'hyperlinkAddress'], column: 'Task.hyperlinkAddress', hasMspdiElement: true },
+    { path: ['set', 'hyperlink'], column: 'Task.hyperlink', hasMspdiElement: true },
   ],
   createTaskGroup: [{ path: ['name'], column: 'TaskGroup.name' }],
   editTaskGroup: [
@@ -746,15 +746,15 @@ const COMMAND_TEXTS: Readonly<Record<string, readonly CommandText[]>> = {
     { path: ['set', 'hyperlink'], column: 'CommentBox.hyperlink' },
   ],
   createResource: [{ path: ['name'], column: 'Resource.name' }],
-  editResource: [{ path: ['set', 'name'], column: 'Resource.name', mspdiElement: 'Name' }],
+  editResource: [{ path: ['set', 'name'], column: 'Resource.name', hasMspdiElement: true }],
   editProject: [
-    { path: ['set', 'title'], column: 'Project.title', mspdiElement: 'Title' },
-    { path: ['set', 'name'], column: 'Project.name', mspdiElement: 'Name' },
-    { path: ['set', 'subject'], column: 'Project.subject', mspdiElement: 'Subject' },
-    { path: ['set', 'category'], column: 'Project.category', mspdiElement: 'Category' },
-    { path: ['set', 'company'], column: 'Project.company', mspdiElement: 'Company' },
-    { path: ['set', 'manager'], column: 'Project.manager', mspdiElement: 'Manager' },
-    { path: ['set', 'author'], column: 'Project.author', mspdiElement: 'Author' },
+    { path: ['set', 'title'], column: 'Project.title', hasMspdiElement: true },
+    { path: ['set', 'name'], column: 'Project.name', hasMspdiElement: true },
+    { path: ['set', 'subject'], column: 'Project.subject', hasMspdiElement: true },
+    { path: ['set', 'category'], column: 'Project.category', hasMspdiElement: true },
+    { path: ['set', 'company'], column: 'Project.company', hasMspdiElement: true },
+    { path: ['set', 'manager'], column: 'Project.manager', hasMspdiElement: true },
+    { path: ['set', 'author'], column: 'Project.author', hasMspdiElement: true },
   ],
   replaceCalendarRules: [{ path: ['exceptions', '*', 'name'], column: 'Exception.name' }],
   createChangeLogEntry: [
@@ -827,13 +827,19 @@ function withoutPassthroughLeaves<T extends PassthroughHolder>(row: T, leaves: r
   return { ...row, grs: { ...row.grs, passthrough } }
 }
 
+/** @purity pure */
+function mspdiElementOf(column: TextColumn): string {
+  const name = column.slice(column.lastIndexOf('.') + 1)
+  return name.charAt(0).toUpperCase() + name.slice(1)
+}
+
 // Spec: IMPS-2228
 // Why: an MSPDI element too long for its column stays in passthrough; once the column is written, the element would
 // otherwise come back on the next write or after the column is cleared.
 /** @purity pure */
 function withWrittenColumnsUnheld(document: Document, command: DocumentCommand): Document {
   const leaves = (COMMAND_TEXTS[command.type] ?? []).flatMap((one) =>
-    one.mspdiElement !== undefined && typeof valueAtPath(command, one.path) === 'string' ? [one.mspdiElement] : [])
+    one.hasMspdiElement === true && typeof valueAtPath(command, one.path) === 'string' ? [mspdiElementOf(one.column)] : [])
   if (leaves.length === 0) return document
   const data = document.scheduleData
   const rowKey = valueAtPath(command, [command.type === 'editTask' ? 'taskUid' : 'resourceUid'])

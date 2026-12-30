@@ -28,7 +28,8 @@ import {
 import { appHeaderStyle, markSurfaceStanding } from './app-header-drawing'
 import { confirmationElement, notificationElement } from './notifications-drawing'
 import { fillCommandPalette, paletteBandWatch, type PaletteOpeningJudge } from './command-palette-drawing'
-import { fieldEditingOf, fieldMarksOf, type TextLimitHands } from './field-editing'
+import { fieldEditingOf, fieldMarksOf } from './field-editing'
+import type { TextLimitHands } from './text-limit-guard'
 import {
   hyperlinkMarkPartOf,
   keepTooltipsInside,

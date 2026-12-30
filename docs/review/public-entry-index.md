@@ -2315,7 +2315,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `OPENED_RESOURCE_LIST` | entry | const | `src/adapter/screen-renderer/resource-list.ts#OPENED_RESOURCE_LIST` | PI-37 | 開いたばかりの担当リストのウィンドウの値（表 T-370 の `RO-1`、`S-545`）。 |
 | `OpenModal` | entry | type | `src/adapter/screen-renderer/screen-renderer.ts#OpenModal` | PI-37 | 型。 |
 | `OpenSurface` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#OpenSurface` | -- | interface OpenSurface |
-| `OverLongTextReading` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#OverLongTextReading` | -- | interface OverLongTextReading |
+| `OverLongTextReading` | entry | type | `src/adapter/screen-renderer/screen-renderer.ts#OverLongTextReading` | -- | type OverLongTextReading = Extract<ScreenSession['fileFlow']['currentFileOperationState'], { kind: 'awaitingBrokenSpotsAnswer' }>['cutTexts'][number] |
 | `PaletteGroup` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#PaletteGroup` | -- | interface PaletteGroup |
 | `PanelDivider` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#PanelDivider` | -- | interface PanelDivider |
 | `PanelFace` | entry | type | `src/adapter/screen-renderer/properties-panel.ts#PanelFace` | PI-37 | `panelFaceOf` が答える中身の種の型 |
@@ -2392,7 +2392,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `TaskGroupTitle` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#TaskGroupTitle` | PI-37 | 型。 |
 | `taskGroupTitleFontPxOf` | entry | function | `src/adapter/screen-renderer/task-group-panel.ts#taskGroupTitleFontPxOf` | PI-37 | タスクグループ名の字の大きさ。 |
 | `taskSearchColumnHeadings` | entry | function | `src/adapter/screen-renderer/search-table-filters.ts#taskSearchColumnHeadings` | PI-37 | 検索ウィンドウのタスクの表の列の一覧（列の行 ID・画面の名・値の種類）。 |
-| `TextLimit` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#TextLimit` | -- | interface TextLimit |
 | `TimeShiftPreview` | entry | interface | `src/adapter/screen-renderer/notifications.ts#TimeShiftPreview` | -- | interface TimeShiftPreview |
 | `timeShiftQuestionItems` | entry | function | `src/adapter/screen-renderer/notifications.ts#timeShiftQuestionItems` | PI-37 | タイムシフトの確認（`QN-14`）の文の下に並べる行（表 T-377 の `BS-3`） |
 | `Tooltip` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#Tooltip` | PI-37 | 型。 |
@@ -2514,6 +2513,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `confirmationAnswers` | file only | function | `src/adapter/screen-renderer/notifications.ts#confirmationAnswers` | -- | function confirmationAnswers(language: DisplayLanguage, isKeyAnswered: boolean): readonly ConfirmationAnswer[] |
 | `confirmationFromSession` | file only | function | `src/adapter/screen-renderer/notifications.ts#confirmationFromSession` | -- | function confirmationFromSession( session: ScreenSession, readings: ScreenViewReadings, ): Confirmation \| null |
 | `datePlaceText` | file only | function | `src/adapter/screen-renderer/notifications.ts#datePlaceText` | -- | function datePlaceText(place: DatePlace, language: DisplayLanguage): string |
+| `datePlaceWord` | file only | function | `src/adapter/screen-renderer/notifications.ts#datePlaceWord` | -- | function datePlaceWord(part: string, language: DisplayLanguage): string |
+| `filledOnce` | file only | function | `src/adapter/screen-renderer/notifications.ts#filledOnce` | -- | function filledOnce(word: string, slots: Slots): string |
 | `HeadMarked` | file only | interface | `src/adapter/screen-renderer/notifications.ts#HeadMarked` | -- | interface HeadMarked |
 | `linkedWordsOf` | file only | function | `src/adapter/screen-renderer/notifications.ts#linkedWordsOf` | -- | function linkedWordsOf(word: string, relayPageAddress: string \| null = null): LinkedWords \| null |
 | `NotificationCallerName` | file only | interface | `src/adapter/screen-renderer/notifications.ts#NotificationCallerName` | -- | interface NotificationCallerName |
@@ -2582,7 +2583,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `settingsWordOf` | file only | function | `src/adapter/screen-renderer/properties-panel.ts#settingsWordOf` | -- | function settingsWordOf(key: string): (typeof displayWords.settings)[number] \| undefined |
 | `TASK_ITEMS` | file only | const | `src/adapter/screen-renderer/properties-panel.ts#TASK_ITEMS` | -- | const TASK_ITEMS: readonly TaskPropertyItem[] = PROPERTY_ITEMS.filter( |
 | `TaskPropertyItem` | file only | type | `src/adapter/screen-renderer/properties-panel.ts#TaskPropertyItem` | -- | type TaskPropertyItem = Extract<PropertyItem, { heldBy: 'task' \| 'taskStyle' \| 'assignment' \| 'derived' }> |
-| `textLimitOf` | file only | function | `src/adapter/screen-renderer/properties-panel.ts#textLimitOf` | -- | function textLimitOf(key: PropertyFieldKey, fieldName: string): TextLimit \| undefined |
 | `textOfDateColumn` | file only | function | `src/adapter/screen-renderer/properties-panel.ts#textOfDateColumn` | -- | function textOfDateColumn(stored: unknown, side: DateTimeSide): string |
 | `textOfDateTimeColumn` | file only | function | `src/adapter/screen-renderer/properties-panel.ts#textOfDateTimeColumn` | -- | function textOfDateTimeColumn(stored: unknown, side: DateTimeSide, inTime: ReadInstantOnSide): string |
 | `textOfValue` | file only | function | `src/adapter/screen-renderer/properties-panel.ts#textOfValue` | -- | function textOfValue(value: unknown): string |
@@ -2693,6 +2693,9 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `taskFields` | file only | function | `src/adapter/screen-renderer/task-fields.ts#taskFields` | -- | function taskFields( schedule: ScheduleData, task: Task, halfWidthCharWidthOfFont: number, language: DisplayLanguage, inTime: ReadInstantOnSide \| null, ): re... |
 | `rulerAbbreviationsOf` | file only | function | `src/adapter/screen-renderer/task-group-panel.ts#rulerAbbreviationsOf` | -- | function rulerAbbreviationsOf( regions: ScreenRegions, schedule: ScheduleData, storedSettings: DocumentSettings, language: DisplayLanguage, ): readonly Ruler... |
 | `taskGroupPanelFromSchedule` | file only | function | `src/adapter/screen-renderer/task-group-panel.ts#taskGroupPanelFromSchedule` | -- | function taskGroupPanelFromSchedule( schedule: ScheduleData, storedSettings: DocumentSettings, _selection: Selection, _session: ScreenSession, readings: Scre... |
+| `panelWithTextLimits` | file only | function | `src/adapter/screen-renderer/text-limits.ts#panelWithTextLimits` | -- | function panelWithTextLimits(panel: PropertiesPanel \| null): PropertiesPanel \| null |
+| `TextLimit` | file only | interface | `src/adapter/screen-renderer/text-limits.ts#TextLimit` | -- | interface TextLimit |
+| `textLimitOf` | file only | function | `src/adapter/screen-renderer/text-limits.ts#textLimitOf` | -- | function textLimitOf(key: PropertyFieldKey, fieldName: string): TextLimit \| undefined |
 | `baseTimeZoneField` | file only | function | `src/adapter/screen-renderer/time-zone-fields.ts#baseTimeZoneField` | -- | function baseTimeZoneField( schedule: ScheduleData, settings: DocumentSettings, screen: ScreenSession['screen'], language: DisplayLanguage, ): PropertyField |
 | `displayTimeZonesFields` | file only | function | `src/adapter/screen-renderer/time-zone-fields.ts#displayTimeZonesFields` | -- | function displayTimeZonesFields(settings: DocumentSettings, language: DisplayLanguage): readonly PropertyField[] |
 | `READOUT_LINE_BREAK` | file only | const | `src/adapter/screen-renderer/time-zone-fields.ts#READOUT_LINE_BREAK` | -- | const READOUT_LINE_BREAK = '\n' |
@@ -2842,14 +2845,10 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `isEnterTyped` | file only | function | `src/framework/dom-screen-surface/field-editing.ts#isEnterTyped` | -- | function isEnterTyped(event: Event): boolean |
 | `letGoOnChange` | file only | function | `src/framework/dom-screen-surface/field-editing.ts#letGoOnChange` | -- | function letGoOnChange(entry: HTMLElement): void |
 | `markChosen` | file only | function | `src/framework/dom-screen-surface/field-editing.ts#markChosen` | -- | function markChosen(entry: HTMLElement, isChosen: boolean): void |
-| `markTextLimit` | file only | function | `src/framework/dom-screen-surface/field-editing.ts#markTextLimit` | -- | function markTextLimit(drawn: Element, limit: TextLimit \| undefined): void |
 | `PRESSED_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/field-editing.ts#PRESSED_ATTRIBUTE` | -- | const PRESSED_ATTRIBUTE = 'aria-pressed' |
 | `PRESSED_VALUE` | file only | const | `src/framework/dom-screen-surface/field-editing.ts#PRESSED_VALUE` | -- | const PRESSED_VALUE = 'true' |
 | `SETTLED_AS_ONE_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/field-editing.ts#SETTLED_AS_ONE_ATTRIBUTE` | -- | const SETTLED_AS_ONE_ATTRIBUTE = 'data-settled-as-one' |
 | `TextEntryControl` | file only | interface | `src/framework/dom-screen-surface/field-editing.ts#TextEntryControl` | -- | interface TextEntryControl |
-| `TextLimitHands` | file only | interface | `src/framework/dom-screen-surface/field-editing.ts#TextLimitHands` | -- | interface TextLimitHands |
-| `TextLimitTold` | file only | interface | `src/framework/dom-screen-surface/field-editing.ts#TextLimitTold` | -- | interface TextLimitTold |
-| `TextMeasure` | file only | interface | `src/framework/dom-screen-surface/field-editing.ts#TextMeasure` | -- | interface TextMeasure |
 | `HOLIDAY_SETTINGS_TARGET_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/holiday-settings-drawing.ts#HOLIDAY_SETTINGS_TARGET_ATTRIBUTE` | -- | const HOLIDAY_SETTINGS_TARGET_ATTRIBUTE = 'data-holiday-target' |
 | `holidaySettingsWindowPainter` | file only | function | `src/framework/dom-screen-surface/holiday-settings-drawing.ts#holidaySettingsWindowPainter` | -- | function holidaySettingsWindowPainter(host: Document, layer: HTMLElement, fields: HeldSurfaceField) |
 | `confirmationAnswerElement` | file only | function | `src/framework/dom-screen-surface/notifications-drawing.ts#confirmationAnswerElement` | -- | function confirmationAnswerElement( host: Document, answer: Confirmation['answers'][number], ): HTMLElement |
@@ -3013,6 +3012,18 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `TaskGroupTitleTreeHolds` | file only | type | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#TaskGroupTitleTreeHolds` | -- | type TaskGroupTitleTreeHolds = WeakMap<HTMLElement, HeldTitleTree> |
 | `taskGroupTitleTreeHoldsOf` | file only | function | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#taskGroupTitleTreeHoldsOf` | -- | function taskGroupTitleTreeHoldsOf(): TaskGroupTitleTreeHolds |
 | `watchTaskGroupLinkDrags` | file only | function | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#watchTaskGroupLinkDrags` | -- | function watchTaskGroupLinkDrags(wiring: Pick<ScreenSurfaceWiring, 'isPressDraggedPast'>): void |
+| `isOverLimit` | file only | function | `src/framework/dom-screen-surface/text-limit-guard.ts#isOverLimit` | -- | function isOverLimit(guard: TextLimitGuard \| null, target: unknown, address: string): boolean |
+| `isTypedByHost` | file only | function | `src/framework/dom-screen-surface/text-limit-guard.ts#isTypedByHost` | -- | function isTypedByHost(host: Document, text: string): boolean |
+| `listenTextLimits` | file only | function | `src/framework/dom-screen-surface/text-limit-guard.ts#listenTextLimits` | -- | function listenTextLimits(guard: TextLimitGuard, listen: ListenTo): void |
+| `ListenTo` | file only | type | `src/framework/dom-screen-surface/text-limit-guard.ts#ListenTo` | -- | type ListenTo = (type: string, listener: (event: Event) => void) => void |
+| `markTextLimit` | file only | function | `src/framework/dom-screen-surface/text-limit-guard.ts#markTextLimit` | -- | function markTextLimit(drawn: Element, limit: TextLimit \| undefined): void |
+| `TextLimit` | file only | type | `src/framework/dom-screen-surface/text-limit-guard.ts#TextLimit` | -- | type TextLimit = NonNullable<PropertyControl['textLimit']> |
+| `TextLimitGuard` | file only | interface | `src/framework/dom-screen-surface/text-limit-guard.ts#TextLimitGuard` | -- | interface TextLimitGuard |
+| `textLimitGuardOf` | file only | function | `src/framework/dom-screen-surface/text-limit-guard.ts#textLimitGuardOf` | -- | function textLimitGuardOf(host: Document, hands: TextLimitHands): TextLimitGuard |
+| `TextLimitHands` | file only | interface | `src/framework/dom-screen-surface/text-limit-guard.ts#TextLimitHands` | -- | interface TextLimitHands |
+| `TextLimitTold` | file only | interface | `src/framework/dom-screen-surface/text-limit-guard.ts#TextLimitTold` | -- | interface TextLimitTold |
+| `TextMeasure` | file only | interface | `src/framework/dom-screen-surface/text-limit-guard.ts#TextMeasure` | -- | interface TextMeasure |
+| `titleWithinLimit` | file only | function | `src/framework/dom-screen-surface/text-limit-guard.ts#titleWithinLimit` | -- | function titleWithinLimit(guard: TextLimitGuard \| null, titleControl: HTMLInputElement, title: string): string |
 | `belowReadoutPlace` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#belowReadoutPlace` | -- | function belowReadoutPlace(readout: Box, size: Size, room: Size): { readonly left: number; readonly top: number } |
 | `hyperlinkMarkPartOf` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#hyperlinkMarkPartOf` | -- | function hyperlinkMarkPartOf(first: Element \| null): ScreenPart \| null |
 | `keepTooltipsInside` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#keepTooltipsInside` | -- | function keepTooltipsInside(layer: HTMLElement, marks: TooltipMarks): void |
@@ -3605,4 +3616,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1554 name(s) leave through a public entry (1003 of them published by table T-064), 1726 more are exported by a file and not by its entry.
+Totals: 1553 name(s) leave through a public entry (1003 of them published by table T-064), 1738 more are exported by a file and not by its entry.

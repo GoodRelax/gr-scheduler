@@ -26,22 +26,18 @@ export type ChangeLogCommand =
 export type ChangeLogAuthorship = Required<Pick<ChangeLogEntry, 'changedAt' | 'changedBy'>>
 
 // Spec: IMPS-2125, IMPS-2220
-// Why: the texts the command carries, each with the ChangeLogEntry column it writes.
-const CHANGE_LOG_TEXT_COLUMNS = {
-  changeDescription: 'ChangeLogEntry.changeDescription',
-  affectedArea: 'ChangeLogEntry.affectedArea',
-  reason: 'ChangeLogEntry.reason',
-  remarks: 'ChangeLogEntry.remarks',
-} as const satisfies Record<Exclude<keyof ChangeLogCommand, 'type'>, keyof typeof TEXT_COLUMN_LENGTHS>
+type ChangeLogText = Exclude<keyof ChangeLogCommand, 'type'>
 
-type ChangeLogText = keyof typeof CHANGE_LOG_TEXT_COLUMNS
-
-const CHANGE_LOG_TEXTS = Object.keys(CHANGE_LOG_TEXT_COLUMNS) as readonly ChangeLogText[]
+// Why: each text the command carries writes the ChangeLogEntry column of its own name.
+/** @purity pure */
+function columnOf(text: ChangeLogText): keyof typeof TEXT_COLUMN_LENGTHS {
+  return `ChangeLogEntry.${text}` as const
+}
 
 /** @purity pure */
-function isWithinLength(text: ChangeLogText, value: string | undefined): boolean {
-  if (value === undefined) return true
-  const { min, max } = TEXT_COLUMN_LENGTHS[CHANGE_LOG_TEXT_COLUMNS[text]]
+function isWithinLength(text: string, value: string | undefined): boolean {
+  if (value === undefined || !Object.hasOwn(TEXT_COLUMN_LENGTHS, `ChangeLogEntry.${text}`)) return true
+  const { min, max } = TEXT_COLUMN_LENGTHS[columnOf(text as ChangeLogText)]
   const length = codePointCountOf(value)
   return length >= min && length <= max
 }
@@ -57,9 +53,9 @@ export function editChangeLog(
     return refusedEdit([reject(command.type, 'IMPS-2126', 'the write hands over no time and no editor for the entry')])
   }
   const { type, ...texts } = command
-  const misfit = CHANGE_LOG_TEXTS.find((text) => !isWithinLength(text, texts[text]))
+  const misfit = (Object.keys(texts) as ChangeLogText[]).find((text) => !isWithinLength(text, texts[text]))
   if (misfit !== undefined) {
-    const { min, max } = TEXT_COLUMN_LENGTHS[CHANGE_LOG_TEXT_COLUMNS[misfit]]
+    const { min, max } = TEXT_COLUMN_LENGTHS[columnOf(misfit)]
     return refusedEdit([reject(type, 'IMPS-2125', `${misfit} must hold ${min} to ${max} characters`, 'malformedRequest')])
   }
   const entry: ChangeLogEntry = { ...authorship, ...texts }

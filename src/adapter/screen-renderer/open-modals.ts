@@ -29,7 +29,7 @@ import type {
   ScreenViewReadings,
 } from './screen-renderer'
 import { displayLanguageOf } from './screen-renderer'
-import { confirmationAnswers, downloadPageAddress, questionCell, questionHeadMark, reasonHeadMark, reasonSurfaceWords, reportLineNamed, type HeadMarked, type InsertedValues } from './notifications'
+import { confirmationAnswers, datePlaceWord, downloadPageAddress, filledOnce, questionCell, questionHeadMark, reasonHeadMark, reasonSurfaceWords, reportLineNamed, type HeadMarked, type InsertedValues } from './notifications'
 import { assignmentWords, iconHint, iconLabel, keysWords } from './tooltips'
 import { dateText } from './table-window'
 import { defaultWorkingTimesText } from './holiday-settings'
@@ -537,14 +537,12 @@ const ITEM_WORDS = new Map([
   ...displayWords.resourceListColumns.map((entry) => [entry.specTableRowId, entry.text] as const),
 ])
 
-const HOLDER_WORDS = new Map(displayWords.datePlaces.map((entry) => [entry.part, entry.text]))
-
 // Spec: IMPS-2014
 /** @purity pure */
 function overLongTextLine(one: OverLongTextReading, language: DisplayLanguage): string {
   const row = ITEM_ROW_OF_TEXT_COLUMN.get(one.column)
   const item = (row === undefined ? undefined : ITEM_WORDS.get(row)?.[language]) ?? one.column.slice(one.column.indexOf('.') + 1)
-  return slotsFilled(differenceReviewWord('cutTextRow', language), {
+  return filledOnce(differenceReviewWord('cutTextRow', language), {
     object: holderText(one, language),
     item,
     count: String(one.characterCount),
@@ -555,16 +553,17 @@ function overLongTextLine(one: OverLongTextReading, language: DisplayLanguage): 
 /** @purity pure */
 function holderText(one: OverLongTextReading, language: DisplayLanguage): string {
   const part = HOLDER_PART_OF_KIND[one.holderKind]
-  const entity = (part === undefined ? undefined : HOLDER_WORDS.get(part)?.[language])
-    ?? (one.holderKind === 'Resource' ? differenceReviewWord('resource', language) : one.holderKind)
+  const entity = part === undefined
+    ? (one.holderKind === 'Resource' ? differenceReviewWord('resource', language) : one.holderKind)
+    : datePlaceWord(part, language)
   if (one.holderKind === 'Project' || one.holderKind === 'ScheduleData') return entity
   if (one.holderName === null) {
     const number = String(one.holderNumber)
-    return slotsFilled(differenceReviewWord('numberedHolder', language), { entity, number, ordinal: `${number}${ordinalSuffixOf(one.holderNumber)}` })
+    return filledOnce(differenceReviewWord('numberedHolder', language), { entity, number, ordinal: `${number}${ordinalSuffixOf(one.holderNumber)}` })
   }
   const shown = firstCharactersWithin(one.holderName, SHOWN_NAME_LENGTH)
   const name = codePointCountOf(shown) < codePointCountOf(one.holderName) ? `${shown}${CUT_NAME_MARK}` : shown
-  return slotsFilled(differenceReviewWord('namedHolder', language), { entity, name })
+  return filledOnce(differenceReviewWord('namedHolder', language), { entity, name })
 }
 
 // Why: 1st, 2nd, 3rd, 4th; 11th to 13th take th.
@@ -576,12 +575,6 @@ function ordinalSuffixOf(number: number): string {
 }
 
 const ORDINAL_SUFFIXES: Readonly<Record<number, string>> = { 1: 'st', 2: 'nd', 3: 'rd' }
-
-// Why: one pass, so a brace a name holds is never read as a slot.
-/** @purity pure */
-function slotsFilled(word: string, slots: Readonly<Record<string, string>>): string {
-  return word.replace(/\{(\w+)\}/g, /** @purity pure */ (whole: string, slot: string) => slots[slot] ?? whole)
-}
 
 // Spec: IMPS-2020, FR-022
 // Why: one surface, two uses: the broken-spots question offers IC-170 and IC-97, a merge every entry but IC-170.

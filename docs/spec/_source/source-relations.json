@@ -503,14 +503,14 @@
    "family": "RS",
    "fields": {
     "evidence": 8,
-    "rows": 9,
+    "rows": 15,
     "xEffectArgument": 35,
     "xEvidence": 20
    },
    "prefixes": [
     "RS"
    ],
-   "count": 72
+   "count": 78
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1623,13 +1623,6 @@
    "token": "S-572",
    "status": "retired",
    "count": 1
-  },
-  {
-   "from": "docs/spec/_source/state-machines.json",
-   "field": "rows",
-   "token": "IMPS-2222",
-   "status": "malformed",
-   "count": 2
   }
  ],
  "definedRows": {
@@ -1834,7 +1827,7 @@
    "TR": 3,
    "TW": 3,
    "UD": 6,
-   "UF": 293,
+   "UF": 295,
    "UT": 23,
    "VM": 31,
    "WS": 7

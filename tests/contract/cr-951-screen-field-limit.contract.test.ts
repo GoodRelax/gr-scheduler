@@ -2,9 +2,10 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { textLimitOf } from '../../src/adapter/screen-renderer/properties-panel'
+import { textLimitOf } from '../../src/adapter/screen-renderer/text-limits'
 import { codePointCountOf, firstCharactersWithin } from '../../src/entity/document-model/document/document'
-import { fieldEditingOf, fieldMarksOf, markTextLimit, type TextLimitTold } from '../../src/framework/dom-screen-surface/field-editing'
+import { fieldEditingOf, fieldMarksOf } from '../../src/framework/dom-screen-surface/field-editing'
+import { markTextLimit, type TextLimitTold } from '../../src/framework/dom-screen-surface/text-limit-guard'
 import { shellStage } from './cr-610-file-flow-stage'
 
 type Listener = (event: StandInEvent) => void
@@ -227,7 +228,7 @@ describe('RS-130 to RS-132 -- the notice names the field and its limit', () => {
     ],
   ] as const)('%o is told as %s', async (told, text) => {
     const built = await shellStage()
-    built.loop.raiseTextLimitNotification(told)
+    built.loop.raiseTextLimitNotification(told.reason, told.fieldName, told.characterLimit, told.leftOutCount)
     await built.repaint()
     expect(built.last().notifications.map((one) => one.text)).toContain(text)
   })
