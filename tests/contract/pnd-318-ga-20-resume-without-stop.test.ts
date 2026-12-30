@@ -24,6 +24,7 @@ import {
 
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
+// Spec: IMPS-1606
 const T_245_NO_NEW_REFUSALS = '`GRS` は、`FR-103` のために新しい拒み方を立てないこと。'
 
 afterEach(restoreAnimationFrames)
@@ -44,10 +45,13 @@ const resumeIconOf = (one: Stage) => {
 }
 
 describe('PND-318 premises: the clauses this case is driven by', () => {
+  // Spec: GO-10, IMPS-1606
   it('GO-10 still reads the push-back from the stop day, and T-245 raises no new refusal', () => {
     const row = specTable('T-245').rows.find((one) => one.id === 'GO-10')
     if (row === undefined) throw new Error('table T-245 has no row GO-10')
-    expect(JSON.stringify(row.by)).toContain('停止日の翌日')
+    expect(row.by['置く値']).toContain('作成者が再開マークを `actualStop` の翌暦日以後に離したとき、`GRS` は、離した位置の日時を `plannedResume` に置くこと。')
+    expect(row.by['置く値']).toContain('作成者が再開マークを `actualStop` の翌暦日より前に離したとき、`GRS` は、`plannedResume` を `actualStop` の翌暦日に置くこと。')
+    expect(row.by['据え置く値']).toBe('`actualStart`・`actualStop`・`isSuspended`（`true`）')
     expect(REQUIREMENTS).toContain(T_245_NO_NEW_REFUSALS)
   })
 

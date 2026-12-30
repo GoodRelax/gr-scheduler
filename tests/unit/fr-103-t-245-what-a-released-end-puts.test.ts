@@ -56,14 +56,17 @@ const FR_012_NO_ROUNDING = '`GRS` は、`finish` が `start` より前の入力�
 
 const FR_103_IV_21 = '実績の長さ（`FR-011` が日付から数える）が 0 を下回る置き方は、表 T-220 の `IV-21` が拒む。'
 
+// Spec: IMPS-400
 const FR_011_FLOOR =
-  '`GRS` は、着手しているタスクの実績の最後の日を、床の日より前に置かないこと'
+  '作成者が実績の端を置くとき、`GRS` は実績の最後の日を床の日より前に置かないこと。'
 
 const FR_011_NOT_ZERO = '`GRS` は、実績を掴んで 0 稼働日まで縮められるようにしないこと。'
 
-const GO_3_REST_DAY = '離した所が非稼働日であっても、`GRS` は離した日を最後の日とすること。'
+// Spec: GO-3
+const GO_3_REST_DAY = '作成者が非稼働日に実績の終了を置いたときも、`GRS` は、離した日を実績の最後の日とすること。'
 
-const GO_4_LAST_DAY = '`GRS` は、持っているほうの最後の日（`actualFinish` または `stop`）も、置き直した `actualStart` と同じ日にすること。'
+// Spec: GO-4
+const GO_4_LAST_DAY = '作成者が実績のマイルストーンを離したとき、`GRS` は、離した位置の同じ日時を `actualStart` と `actualFinish` に置くこと（`PA-5`、`S-130`）。'
 
 const T_245 = specTable('T-245')
 
@@ -386,7 +389,9 @@ const columnFrom = (loop: FrameLoop, edge: number, k: number): number =>
 
 describe('FR-103 -- the manuscript this file is driven by', () => {
   it('FR-103 still says: `FR-104` の 表 T-266 の掴み代を掴んで離したとき、`GRS` は、**表 T-245 に従って**値を置き、同表が据え置くとする値を変えないこと。', () => {
+    // Spec: FR-103, IMPS-1599, IMPS-400, IMPS-404
     expect(REQUIREMENTS).toContain(FR_103_STATEMENT)
+    expect(REQUIREMENTS).toContain('`GRS` は、表 T-245 が据え置くとする値を変えないこと。')
     expect(REQUIREMENTS).toContain(FR_103_REFUSALS)
     expect(REQUIREMENTS).toContain(FR_012_NOT_BEFORE)
     expect(REQUIREMENTS).toContain(FR_012_NO_ROUNDING)
@@ -400,11 +405,12 @@ describe('FR-103 -- the manuscript this file is driven by', () => {
     expect(cellOf('GO-1', KEEPS)).toContain('`finish`')
     expect(cellOf('GO-2', PUTS)).toContain('`finish` ＝ 離した所そのもの')
     expect(cellOf('GO-2', KEEPS)).toContain('`start`')
-    expect(cellOf('GO-3', PUTS)).toContain('実績の最後の日 ＝ 離した所そのもの')
+    // Spec: GO-3, GO-4, IMPS-409
+    expect(cellOf('GO-3', PUTS)).toContain('作成者が実績の終了を離したとき、`GRS` は、離した位置の日時を、完了（`PA-5`）なら `actualFinish` に、進行中または中断中（`PA-2` 〜 `PA-4`）なら `actualStop` に置くこと。')
     expect(cellOf('GO-3', PUTS)).toContain(GO_3_REST_DAY)
     expect(cellOf('GO-3', KEEPS)).toContain('`actualStart`')
-    expect(cellOf('GO-4', PUTS)).toContain('`actualStart` ＝ 離した所')
     expect(cellOf('GO-4', PUTS)).toContain(GO_4_LAST_DAY)
+    expect(REQUIREMENTS).toContain('`GRS` は、マイルストーンの実績の終了日を、`actualStart` と同じ日にすること（`IMPS-407`・`IMPS-408` の読みをマイルストーンに当てない）。')
     expect(cellOf('GO-4', KEEPS)).toBe('—')
   })
 
@@ -613,7 +619,8 @@ describe('table T-245 GO-3 -- the actual end', () => {
 })
 
 describe('table T-245 GO-4 -- the actual milestone', () => {
-  it('GO-4: `actualStart` ＝ 離した日, and the held last day `stop` follows it', () => {
+  // Spec: GO-4, PA-5
+  it('GO-4: the released milestone has the same actualStart and actualFinish', () => {
     const built = stage(aprilDocument())
     const before = structuredClone(taskOf(built.loop, MILESTONE_UID))
     const figure = actualBox(built.loop, MILESTONE_UID)
@@ -625,7 +632,10 @@ describe('table T-245 GO-4 -- the actual milestone', () => {
 
     const after = taskOf(built.loop, MILESTONE_UID)
     expect(dayPart(after.actualStart), 'GO-4: `actualStart` ＝ 離した日').toBe(released)
-    expect(dayPart(after.actualStop), GO_4_LAST_DAY).toBe(dayPart(after.actualStart))
+    expect(after.actualFinish, GO_4_LAST_DAY).toBe(after.actualStart)
+    expect(after.actualStop).toBeUndefined()
+    expect(after.isSuspended).toBeUndefined()
+    expect(after.plannedResume).toBeUndefined()
     expect(S_130, 'S-130: a milestone has no length').toBe(0)
     expect(after.start).toBe(before.start)
     expect(after.finish).toBe(before.finish)

@@ -44,15 +44,18 @@ const REQUIREMENTS = unbroken(
   readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'),
 )
 
+// Spec: GO-3, IMPS-396
 const GO_3_LAST_DAY_NOT_RIGHT_EDGE =
-  '`GRS` は、離した所を実績の終わりとして置き、時刻を表示しない間は、離した日を実績バーの右端の位置として数えないこと'
+  '時刻を表示しない間、`GRS` は、実績バーの右端を `IMPS-396` に従って描くこと。'
 
-const GO_3_SAME_GESTURE_AS_GO_2 = '`GO-2` と同じ所作である。'
+// Spec: GO-2
+const GO_3_SAME_GESTURE_AS_GO_2 = '時刻を表示しない間、`GRS` は、離した日を予定バーの右端の位置として数えないこと —— `GO-3` と同じ所作である。'
 
+// Spec: GO-3
 const GO_3_WHICH_COLUMN =
-  '`actualFinish` を持つとき（表 T-019 の `PA-5`）は `actualFinish`、持たないときは `stop` に置く'
+  '作成者が実績の終了を離したとき、`GRS` は、離した位置の日時を、完了（`PA-5`）なら `actualFinish` に、進行中または中断中（`PA-2` 〜 `PA-4`）なら `actualStop` に置くこと。'
 
-const GO_3_REST_DAY = '離した所が非稼働日であっても、`GRS` は離した日を最後の日とすること。'
+const GO_3_REST_DAY = '作成者が非稼働日に実績の終了を置いたときも、`GRS` は、離した日を実績の最後の日とすること。'
 
 // Why: CR-710 rewrote this clause (FR-054 reads instants and counts working time in minutes).
 const FR_011_SAME_DAY_IS_ONE =
@@ -61,8 +64,9 @@ const FR_011_SAME_DAY_IS_ONE =
 const FR_011_RIGHT_END_IS_A_POSITION =
   '`GRS` は、実績の終了日を、実績の最後の日そのものにすること（実績バーの右端は位置であって終了日ではなく、`GRS` は右端を終了日と読まない）。'
 
+// Spec: IMPS-400
 const FR_011_FLOOR =
-  '`GRS` は、着手しているタスクの実績の最後の日を、床の日より前に置かないこと'
+  '作成者が実績の端を置くとき、`GRS` は実績の最後の日を床の日より前に置かないこと。'
 
 const T_245 = specTable('T-245')
 
@@ -335,8 +339,10 @@ function actualEndReleasedOn(uid: number, target: string): Released {
 describe('GO-3 -- the manuscript this file is driven by', () => {
   it('GO-3 still says: 離した所は実績の終わりとして置き、時刻を表示しないときは、実績バーの右端の位置として数えないこと（MUST）', () => {
     const go3 = cellOf('GO-3', PUTS)
+    // Spec: GO-3, GO-2, IMPS-396
     expect(go3).toContain(GO_3_LAST_DAY_NOT_RIGHT_EDGE)
-    expect(go3).toContain(GO_3_SAME_GESTURE_AS_GO_2)
+    expect(REQUIREMENTS).toContain('時刻を表示しない（`FR-158`）間、`GRS` は、実績バーの右端を、実績の最後の日の翌暦日の列の左端にすること。')
+    expect(cellOf('GO-2', PUTS)).toContain(GO_3_SAME_GESTURE_AS_GO_2)
     expect(go3).toContain(GO_3_WHICH_COLUMN)
     expect(go3).toContain(GO_3_REST_DAY)
   })

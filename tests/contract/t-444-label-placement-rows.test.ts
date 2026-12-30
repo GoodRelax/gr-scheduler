@@ -46,9 +46,10 @@ const MARK = { 'scheduleCanvasElements.isProgressStatusMarkVisible': true }
 const NO_MARK = { 'scheduleCanvasElements.isProgressStatusMarkVisible': false }
 const NO_ACTUAL = { 'scheduleCanvasElements.isActualBarVisible': false }
 const NO_PLAN = { 'scheduleCanvasElements.isPlanBarVisible': false }
+// Spec: S-61, IMPS-1718
 const LABELS = {
   'scheduleCanvasElements.isAssigneeLabelVisible': true,
-  'scheduleCanvasElements.isPercentCompleteLabelVisible': true,
+  'scheduleCanvasElements.isActualToPlannedDurationLabelVisible': true,
 }
 
 const SHORT = 'ab'

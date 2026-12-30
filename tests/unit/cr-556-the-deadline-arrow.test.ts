@@ -79,7 +79,8 @@ const TL_9_LINE = '`GRS` は、期限の語、`:`、半角空白 1 つ、`deadli
 const TL_9_THE_WORD = '`GRS` は、期限の語を、プロパティパネルの期限の欄と同じ語（`FR-038` の辞書の `properties` の `PR-10` の語）とすること'
 const TL_9_NO_LINE = '`deadline` が `null` のとき、`GRS` は、期限の行を出さないこと'
 const TL_10_DAY = '`GRS` は、1 つの日を、年（西暦の 4 桁）、`/`、月、`/`、日 の順に書くこと。`GRS` は、月と日を、0 で埋めた 2 桁の数字で書くこと'
-const TL_1_ORDER = '`TL-9` の期限を、この順に 1 行ずつ出すこと'
+// Spec: TL-1
+const TL_1_ORDER = '`GRS` は、上から名前（`TL-4`）、予定（`TL-5`）、実績（`TL-6`）、担当（`TL-7`）、予実期間比（`TL-8`）、備考（`TL-14`）、期限（`TL-9`）、遅れ（`TL-12`）の順に 1 行ずつ出すこと。'
 // Why: 2026-03-20 is a Friday; TL-11 adds the weekday word of the dictionary's weekdays.
 const DAY_20 = { ja: '2026/03/20 (金)', en: '2026/03/20 (Fri)' } as const
 const IN_7_ONE_LINE = '`GRS` は、ツールチップの説明の各行を、折り返さずに 1 行で出すこと'
@@ -786,7 +787,7 @@ describe('ZO-13 -- the layer the mark is drawn in', () => {
       statusDate: day(14),
       settings: {
         'scheduleCanvasElements.isAssigneeLabelVisible': true,
-        'scheduleCanvasElements.isPercentCompleteLabelVisible': true,
+        'scheduleCanvasElements.isActualToPlannedDurationLabelVisible': true,
         [MARKER_VISIBLE]: true,
         [PROGRESS_LINE_VISIBLE]: true,
       },

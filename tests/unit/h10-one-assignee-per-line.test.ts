@@ -151,7 +151,7 @@ const SETTINGS = {
     topEdgeTaskGroupOffsetPercent: 0,
   },
   taskPlacementDirection: 'topToBottom',
-  scheduleCanvasElements: { isAssigneeLabelVisible: true, isPercentCompleteLabelVisible: false },
+  scheduleCanvasElements: { isAssigneeLabelVisible: true, isActualToPlannedDurationLabelVisible: false },
 } as unknown as DocumentSettings
 
 const ENV: ScreenEnvironment = { width: 1000, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertiesPanelWidthPx: 0 }

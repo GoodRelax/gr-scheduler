@@ -30,7 +30,8 @@ const WC_6_KIND = '休みとし、`AT-82` を `1` とする'
 // Spec: EX-13, EX-14, T-033
 const EX_13_SHAPE = '`Type` 1・`Occurrences` 1・`EnteredByOccurrences` 0 でエクスポートすること'
 const EX_13_ONLY_WHEN_ABSENT = '`GRS` は、`Occurrences` と `EnteredByOccurrences` を、行の `passthrough` に無いときだけ足すこと'
-const EX_14_UNITS = '割り当て（`Assignment`）の `passthrough` に `Units` が無いとき、`GRS` は、`Units` に `1` を書くこと'
+// Spec: EX-14, EX-41
+const EX_14_UNITS = '`GRS` は、`EX-41` のタスクごとに、100 を現在の担当の人数で割って小数部を切り捨てた整数を各担当の百分率とすること。`GRS` は、100 から全員分の整数の合計を引いた差を主担当（`AS-13`）の百分率に足すこと。`GRS` は、各担当の `Assignment/Units` に、配分後の百分率を 100 で割った値を書くこと。'
 
 /** @purity pure */
 function cellsOf(table: string, id: string): string {
@@ -97,7 +98,8 @@ describe('CR-654 the manuscript as these cases read it', () => {
     expect(cellsOf('T-033', 'EX-13')).toContain(EX_13_SHAPE)
     expect(cellsOf('T-033', 'EX-13')).toContain(EX_13_ONLY_WHEN_ABSENT)
     expect(cellsOf('T-033', 'EX-14')).toContain(EX_14_UNITS)
-    expect(ERD_DETAIL).toContain('| DV-15 | `Assignment` | `units` | `Assignment/Units` |')
+    expect(REQUIREMENTS).toContain('`GRS` は、子が無く担当がいるタスクだけに、現在の担当 1 人につき 1 件の `Assignment` を割当の並びの順に書くこと（`AS-13`・`EX-14`）。')
+    expect(ERD_DETAIL).toContain('| DV-15 | `Assignment` | `units` | `Assignment/Units` | GRS は 100 を担当数で割った商の整数部分を各担当の百分率とし、余りを先頭の担当に加える（`EX-14`）。GRS は各担当の百分率を 100 で割って Units を求める。')
   })
 })
 
