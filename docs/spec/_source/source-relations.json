@@ -1140,7 +1140,7 @@
   {
    "from": "docs/spec/_source/notification-reasons.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 361
+   "count": 363
   },
   {
    "from": "docs/spec/_source/notification-reasons.json",
@@ -1155,7 +1155,7 @@
   {
    "from": "docs/spec/_source/notification-reasons.json",
    "to": "docs/spec/_source/glossary.json",
-   "count": 19
+   "count": 20
   },
   {
    "from": "docs/spec/_source/notification-reasons.json",
