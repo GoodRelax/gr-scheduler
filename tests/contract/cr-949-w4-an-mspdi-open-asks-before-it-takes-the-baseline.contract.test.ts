@@ -204,4 +204,17 @@ describe('RS-121 -- a predecessor link to a Task the file does not hold is skipp
     expect(built.loop.document().scheduleData.tasks?.map((task) => task.uid)).toEqual([7])
     expect(built.loop.document().scheduleData.tasks?.[0]?.predecessorLinks ?? []).toEqual([])
   })
+
+  // Spec: MR-18, OP-9
+  it('an overlay that lands lists the skipped link on U-62 as well', async () => {
+    const built = await shellStage({ document: here() })
+    const link = '<PredecessorLink><PredecessorUID>99</PredecessorUID><Type>1</Type></PredecessorLink>'
+    const tasks = mspdiTask(CURRENT_TASK_UID, PLANNED_START, PLANNED_FINISH, BASELINE_ZERO + link)
+    await built.open(built.file('theirs.xml', UTF8.encode(mspdiText({ tasks }))))
+    await built.press(OPEN_CHOOSER(), 'IC-73')
+    if (built.last().confirmation !== null) await built.answer('proceed')
+    const modal = built.last().openModal as { readonly reportLines?: readonly { readonly reason: string; readonly names: readonly (string | null)[] }[] } | null
+    expect(built.loop.document().scheduleData.baselineTasks?.length, 'premise: the overlay landed').toBe(1)
+    expect(modal?.reportLines?.find((line) => line.reason === 'RS-121')?.names).toEqual([`M${String(CURRENT_TASK_UID)} -> UID 99`])
+  })
 })

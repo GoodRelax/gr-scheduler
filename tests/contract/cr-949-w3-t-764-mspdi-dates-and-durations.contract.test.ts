@@ -102,6 +102,13 @@ describe('MSPDI dates and project calendar', () => {
     expect(elementTexts(xml, 'IgnoreResourceCalendar')).toEqual(['1'])
   })
 
+  // Spec: IMPS-907, EX-44
+  it('E-1b should write a copy held only in memory without its missing date, and not throw', () => {
+    const xml = taskXmlOf({ start: undefined })
+    expect(elementTexts(xml, 'Start')).toEqual([])
+    expect(elementTexts(xml, 'Finish')).toEqual([FRIDAY_FINISH])
+  })
+
   it('E-2 should place both ends of an unstarted milestone at the finish time', () => {
     const xml = taskXmlOf({ milestone: true, start: '2026-04-06', finish: '2026-04-06' })
     expectDates(xml, MONDAY_FINISH, MONDAY_FINISH)
@@ -527,11 +534,11 @@ describe('MSPDI working durations and completion', () => {
     expect(counter.actualLengthMinutes(taskOf(document, 1))).toBe(960)
   })
 
-  it('should include the remaining working time of an unfinished milestone', () => {
+  // Spec: EX-32, EX-33, EX-38, MR-14
+  it('should write the actual working time of an unfinished milestone, so the reread keeps it', () => {
     const milestone = { milestone: true, start: MONDAY_FINISH, finish: MONDAY_FINISH, actualStop: MONDAY_FINISH }
-    for (const actualStart of [MONDAY_FINISH, MONDAY_START]) {
-      const xml = taskXmlOf({ ...milestone, actualStart })
-      expectDurations(xml, ZERO_DURATION, 'PT8H0M0S', 'PT8H0M0S', 0)
-    }
+    expectDurations(taskXmlOf({ ...milestone, actualStart: MONDAY_FINISH }), ZERO_DURATION, 'PT8H0M0S', 'PT8H0M0S', 0)
+    const worked = taskXmlOf({ ...milestone, actualStart: MONDAY_START })
+    expectDurations(worked, 'PT8H0M0S', 'PT8H0M0S', 'PT16H0M0S', 50)
   })
 })

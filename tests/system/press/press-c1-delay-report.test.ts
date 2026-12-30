@@ -502,15 +502,17 @@ test('DFC-1940: the reason column tells the aspects and walls in words, never by
     headOf(wordOf('delayReportReasons', 'parentProgressOutside').ja),
   ]
   const unworded = unreliable.filter((one) => !words.some((word) => one.reason.startsWith(word)))
-  // Spec: IMPS-569, IMPS-581
-  const omissionWords = ['VO-1', 'VO-2', 'VO-3', 'VO-4'].map((id) => wordOf('delayReportAspects', id).ja)
+  // Spec: IMPS-569, IMPS-581, VO-2
+  // Why: CR-949 retired VO-2 (a started task always holds actualStop or actualFinish), so three omission rows remain.
+  const omissionWords = ['VO-1', 'VO-3', 'VO-4'].map((id) => wordOf('delayReportAspects', id).ja)
   const omitted = rows.filter((one) => statusOf(one.status) === 'DK-2')
   const unwordedOmissions = omitted.filter((one) => !omissionWords.some((word) => one.reason.startsWith(word)))
   measured(`${rows.length} rows; reasons with a row ID: ${ids.length}; DG-1 rows ${unreliable.length}, not opening with a dictionary word: ${unworded.map((one) => one.reason).slice(0, 3).join(' | ') || 'none'}`)
   expect(unreliable.length, 'premise: DG-1 rows').toBeGreaterThan(0)
   expect(ids.map((one) => one.reason)).toEqual([])
   expect(unworded.map((one) => one.reason)).toEqual([])
-  expect(new Set(omissionWords).size, 'each omission row has its own word').toBe(4)
+  expect(new Set(omissionWords).size, 'each omission row has its own word').toBe(3)
+  expect(listOf('delayReportAspects').some((one) => one['specTableRowId'] === 'VO-2'), 'VO-2: the retired row has no word').toBe(false)
   expect(omitted.length, 'premise: omission rows').toBeGreaterThan(0)
   expect(unwordedOmissions.map((one) => one.reason)).toEqual([])
 })

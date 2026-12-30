@@ -244,7 +244,7 @@ function draftProgressOf(
     finish,
     deadline: typeof deadline === 'string' ? deadline : undefined,
     isMilestone: columns.values['milestone'] === true,
-    isZeroDurationMilestone: columns.values['milestone'] === true && isZeroFileDuration(textColumn(element, 'Duration'), start, finish),
+    fileDurationMinutes: fileDurationMinutesOf(textColumn(element, 'Duration')),
     actualStart: textColumn(element, 'ActualStart'),
     actualFinish: textColumn(element, 'ActualFinish'),
     stop: textColumn(element, 'Stop'),
@@ -392,14 +392,11 @@ interface ActualDurationReading {
   readonly notices: readonly MspdiNotice[]
 }
 
-// Spec: MR-14, MR-6
+// Spec: MR-14
 // Why: an unreadable Duration counts as no Duration, so the planned ends judge the task.
 /** @purity pure */
-function isZeroFileDuration(raw: string | null, start: string, finish: string): boolean {
-  const minutes = raw === null ? null : minutesOfDuration(raw)
-  if (minutes !== null) return Math.trunc(minutes) <= 0
-  const startInstant = Date.parse(start)
-  return Number.isNaN(startInstant) ? start === finish : startInstant === Date.parse(finish)
+function fileDurationMinutesOf(raw: string | null): number | null {
+  return raw === null ? null : minutesOfDuration(raw)
 }
 
 // Spec: MR-7, IMPS-756, IMPS-765, FR-303
@@ -555,7 +552,7 @@ function writtenTask(task: Task, index: number, writing: TaskWriting): WrittenTa
     ...optionalLeaf('Contact', contact),
     ...(task.predecessorLinks ?? []).map(writtenDependency),
     ...slope.appended,
-    ...(isPinned ? [leaf('ConstraintType', MUST_START_ON), leaf('ConstraintDate', progress.dates.start)] : []),
+    ...(isPinned ? [leaf('ConstraintType', MUST_START_ON), ...optionalLeaf('ConstraintDate', progress.dates.start)] : []),
   ]
   const isAssignedParent = writing.assignees.contactsByTaskUid.has(task.uid)
   const held = writtenTaskPassthrough(slope.passthrough, progress, isPinned, isAssignedParent)

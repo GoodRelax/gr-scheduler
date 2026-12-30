@@ -53,8 +53,9 @@ describe('IMPS-907, IMPS-915, IMPS-941, TC-12 -- the rows these cases read', () 
     expect(text).toContain('`EX-12` の余裕日数を書かない')
   })
 
+  // Why: CR-949 rewrote EX-12; the four slacks are now listed with the full-width middle dot.
   it('EX-12 still names the four slacks', () => {
-    expect(rowText('T-033', 'EX-12', RULE)).toContain('`FreeSlack` / `TotalSlack` / `StartSlack` / `FinishSlack`')
+    expect(rowText('T-033', 'EX-12', RULE)).toContain('`FreeSlack`・`TotalSlack`・`StartSlack`・`FinishSlack`')
   })
 
   it('IMPS-915 still shows an unnamed task group with an empty title and copies a name only at the MSPDI import', () => {

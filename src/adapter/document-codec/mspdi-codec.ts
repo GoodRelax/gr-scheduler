@@ -922,7 +922,7 @@ function writtenAssignmentColumns(progress: MspdiProgress, unitsPercent: number)
   ]
 }
 
-// Spec: EX-5, EX-14, EX-38, EX-39, EX-41, DF-3
+// Spec: EX-5, EX-14, EX-38, EX-39, EX-41, DF-3, IMPS-878
 /** @purity pure */
 function writtenAssignments(
   scheduleData: ScheduleData,
@@ -930,20 +930,28 @@ function writtenAssignments(
   progressByUid: ReadonlyMap<number, MspdiProgress>,
 ): WrittenElements {
   const rows: WrittenRow[] = []
+  const resourceUids = new Set((scheduleData.resources ?? []).map(/** @purity pure */ (one) => one.uid))
   for (const assignment of scheduleData.assignments ?? []) {
     const unitsPercent = assignees.unitsPercentByAssignmentUid.get(assignment.uid)
+    const carried = Object.fromEntries(Object.entries(assignment.grs?.passthrough ?? {})
+      .filter(([name]) => !EXCLUDED_ASSIGNMENT_PASSTHROUGH_CHILDREN.has(name)))
+    // Why: a row whose resource the document lacks is no assignee EX-41 rebuilds, so it goes back as it came (IMPS-878).
+    if (unitsPercent === undefined && !resourceUids.has(assignment.resourceUid ?? Number.NaN)) {
+      const asCame = writtenChildren(PATHS.assignment, writtenColumns(assignment, ASSIGNMENT_COLUMNS), assignment.grs?.passthrough ?? {})
+      rows.push({ uid: assignment.uid, element: { name: 'Assignment', text: '', children: asCame } })
+    }
     if (assignment.taskUid === undefined || unitsPercent === undefined) continue
     const progress = progressByUid.get(assignment.taskUid)
     if (progress === undefined) continue
-    const carried = Object.fromEntries(Object.entries(assignment.grs?.passthrough ?? {})
-      .filter(([name]) => !EXCLUDED_ASSIGNMENT_PASSTHROUGH_CHILDREN.has(name)))
     const named = [...writtenColumns(assignment, ASSIGNMENT_COLUMNS), ...writtenAssignmentColumns(progress, unitsPercent)]
     const children = writtenChildren(PATHS.assignment, named, carried)
     rows.push({ uid: assignment.uid, element: { name: 'Assignment', text: '', children } })
   }
+  // Why: only a file that holds the project summary gave its assignees to the summary Contact (EX-5); otherwise the row goes back as it came.
+  const hasSummary = (scheduleData.passthroughTasks ?? []).some((row) => isSummaryElement(row.mspdiElement))
   const carried = carriedRowsOf(scheduleData.passthroughAssignments, 'precedingAssignmentUid').filter(
     /** @purity pure */
-    (row) => carriedIntegerOf(row.mspdiElement, 'TaskUID') !== PROJECT_SUMMARY_UID,
+    (row) => !hasSummary || carriedIntegerOf(row.mspdiElement, 'TaskUID') !== PROJECT_SUMMARY_UID,
   )
   return splicedRows(rows, carried, PATHS.assignment)
 }

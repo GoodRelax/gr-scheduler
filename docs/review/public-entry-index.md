@@ -1335,6 +1335,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `panOnRelease` | file only | function | `src/adapter/input-command-translator/pointer-commands.ts#panOnRelease` | -- | function panOnRelease(release: PointerInput, press: PointerPress, context: InputContext): TranslatedInput |
 | `pointerDownAssignment` | file only | function | `src/adapter/input-command-translator/pointer-commands.ts#pointerDownAssignment` | -- | function pointerDownAssignment(input: PointerInput, context: InputContext): TranslatedInput |
 | `pointerMoveAssignment` | file only | function | `src/adapter/input-command-translator/pointer-commands.ts#pointerMoveAssignment` | -- | function pointerMoveAssignment(input: PointerInput, context: InputContext): TranslatedInput |
+| `inCommandForm` | file only | function | `src/adapter/input-command-translator/screen-state-input.ts#inCommandForm` | -- | function inCommandForm(remembered: RememberedActual, task: Task, schedule: ScheduleData): RememberedActual |
 | `commandFromKey` | file only | function | `src/adapter/input-command-translator/shortcut-keys.ts#commandFromKey` | -- | function commandFromKey(input: KeyInput, context: InputContext): TranslatedInput |
 | `isViewScaleKey` | file only | function | `src/adapter/input-command-translator/shortcut-keys.ts#isViewScaleKey` | -- | function isViewScaleKey(input: KeyInput): boolean |
 | `ModifierCombos` | file only | interface | `src/adapter/input-command-translator/shortcut-keys.ts#ModifierCombos` | -- | interface ModifierCombos |
@@ -1644,7 +1645,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `MspdiCalendar` | file only | interface | `src/adapter/document-codec/mspdi-progress-reading.ts#MspdiCalendar` | -- | interface MspdiCalendar |
 | `mspdiCalendarOf` | file only | function | `src/adapter/document-codec/mspdi-progress-reading.ts#mspdiCalendarOf` | -- | function mspdiCalendarOf(workingCalendar: WorkingCalendar, offsetMinutes: number): MspdiCalendar |
 | `ProgressInputs` | file only | interface | `src/adapter/document-codec/mspdi-progress-reading.ts#ProgressInputs` | -- | interface ProgressInputs |
-| `taskProgressOf` | file only | function | `src/adapter/document-codec/mspdi-progress-reading.ts#taskProgressOf` | -- | function taskProgressOf(inputs: ProgressInputs, calendar: MspdiCalendar): ImportedProgress \| undefined |
+| `taskProgressOf` | file only | function | `src/adapter/document-codec/mspdi-progress-reading.ts#taskProgressOf` | -- | function taskProgressOf(given: ProgressInputs, calendar: MspdiCalendar): ImportedProgress \| undefined |
 | `FULL_ASSIGNMENT_PERCENT` | file only | const | `src/adapter/document-codec/mspdi-progress-writing.ts#FULL_ASSIGNMENT_PERCENT` | -- | const FULL_ASSIGNMENT_PERCENT = 100 |
 | `latestTaskFinish` | file only | function | `src/adapter/document-codec/mspdi-progress-writing.ts#latestTaskFinish` | -- | function latestTaskFinish(progressByUid: ReadonlyMap<number, MspdiProgress>): string \| null |
 | `mspdiDateTimeOf` | file only | function | `src/adapter/document-codec/mspdi-progress-writing.ts#mspdiDateTimeOf` | -- | function mspdiDateTimeOf(text: string, within: WorkingCalendar, side: DateTimeSide): string |
@@ -3636,4 +3637,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1556 name(s) leave through a public entry (1004 of them published by table T-064), 1755 more are exported by a file and not by its entry.
+Totals: 1556 name(s) leave through a public entry (1004 of them published by table T-064), 1756 more are exported by a file and not by its entry.

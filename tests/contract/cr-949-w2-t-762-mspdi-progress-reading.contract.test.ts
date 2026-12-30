@@ -358,10 +358,47 @@ describe('T-762 MSPDI progress reading', () => {
     expect(delivered).toMatchObject({ milestone: true, actualStart: '2027-01-04T08:00:00', actualFinish: '2027-01-08T17:00:00' })
   })
 
+  // Spec: WT-5, IMPS-766, MR-7
+  it('I-33h should count the stop of a dated milestone from the finish side of its date-only start', () => {
+    const tasks = mspdiTask(TASK_UID, '2027-01-04T08:00:00', '2027-01-08T17:00:00', '<ActualStart>2027-01-04</ActualStart><ActualDuration>PT1H0M0S</ActualDuration>')
+      .replace('<Milestone>0</Milestone>', '<Milestone>1</Milestone>')
+    const task = readingOf(tasks).document.scheduleData.tasks?.[0]
+    expect(task).toMatchObject({ milestone: true, actualStart: '2027-01-04', actualStop: '2027-01-05T09:00:00' })
+  })
+
+  // Spec: MR-14, IMPS-764, SCN-521
+  it('I-33g should judge equal ends without a Duration in the schedule zone and to the minute, not by the host clock', () => {
+    const host = { ...HOST, scheduleData: { ...HOST.scheduleData, scheduleDataTimeZone: { utcOffset: '+09:00' } } } as typeof HOST
+    const undated = (start: string, finish: string): string => mspdiTask(TASK_UID, start, finish, '<ActualStart>2027-01-08T09:00:00</ActualStart>')
+      .replace('<Milestone>0</Milestone>', '<Milestone>1</Milestone>').replace('<Duration>PT40H0M0S</Duration>', '')
+    const zoned = documentFromMspdi(mspdiText({ tasks: undated('2027-01-08T09:00:00', '2027-01-08T09:00:00Z') }), host)
+    expect(zoned.ok && zoned.droppedTaskNames, 'a Finish of 18:00 in the schedule zone is no equal end').toEqual([])
+    const seconds = documentFromMspdi(mspdiText({ tasks: undated('2027-01-08T17:00:00', '2027-01-08T17:00:30') }), host)
+    expect(seconds.ok && seconds.droppedTaskNames, 'ends 30 seconds apart are one minute').toEqual(['M1'])
+  })
+
+  // Spec: MR-14, MR-6, SCN-523
+  it('I-33i should keep a zero-Duration milestone whose Start and Finish differ as an in-progress task', () => {
+    const across = mspdiTask(TASK_UID, '2027-01-08T17:00:00', '2027-01-11T08:00:00', '<ActualStart>2027-01-08</ActualStart>')
+      .replace('<Milestone>0</Milestone>', '<Milestone>1</Milestone>').replace('<Duration>PT40H0M0S</Duration>', '<Duration>PT0H0M0S</Duration>')
+    const opened = documentFromMspdi(mspdiText({ tasks: across }), HOST)
+    expect(opened.ok && opened.droppedTaskNames, 'not left out (RS-50)').toEqual([])
+    const task = opened.ok ? opened.document.scheduleData.tasks?.find((one) => one.name === 'M1') : undefined
+    expect(task?.actualStart?.slice(0, 10)).toBe('2027-01-08')
+    expect(task?.actualFinish).toBeUndefined()
+  })
+
   // Spec: MR-7
   it('I-33e should never put the stop before an actual start that carries seconds', () => {
     const start = '2027-01-04T09:15:30'
     expectProgress(`<ActualStart>${start}</ActualStart>` + ZERO_DURATION, 'inProgress', { actualStart: start, actualStop: start })
+  })
+
+  // Spec: MR-7, IMPS-767, WT-4
+  it('I-33f should put a zero-minute stop on the instant of a date-only start, not on its end of day', () => {
+    expectProgress('<ActualStart>2027-01-04</ActualStart>' + ZERO_DURATION, 'inProgress', {
+      actualStart: '2027-01-04', actualStop: '2027-01-04T08:00:00',
+    })
   })
 
   it('I-34 should truncate actual duration seconds before testing for zero', () => {

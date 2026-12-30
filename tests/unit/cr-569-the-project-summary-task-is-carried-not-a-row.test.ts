@@ -368,3 +368,13 @@ describe('CR-569 -- JDG-580 on sample-schedule/sample-large-erp-program.ja.xml',
     expect(after).toBe(before?.replace(new RegExp(WORK_OR_COST_ELEMENT.source, 'g'), ''))
   })
 })
+
+describe('CR-949 W7 -- a carried assignment to UID 0 in a file without a project summary', () => {
+  // Spec: MR-4, EX-5, EX-41, DF-3
+  it('goes back as it came, as no summary took its assignee into Contact', () => {
+    const file = PROJECT_LIBRE_FILE.replace('</Assignments>', `${ASSIGNMENT_TO_SUMMARY_XML}\n  </Assignments>`)
+    const document = accepted(file)
+    expect(holding(passthroughOf(document, 'passthroughAssignments'), 'TaskUID', '0'), 'premise: the row is carried').toHaveLength(1)
+    expect(blocksNamed(written(document), 'Assignment').map((each) => fieldOf(each, 'TaskUID'))).toContain('0')
+  })
+})
