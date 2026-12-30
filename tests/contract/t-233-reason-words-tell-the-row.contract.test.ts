@@ -119,7 +119,7 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   'RS-64': 'a003e11b7801f478',
   'RS-49': 'bc8994edd6fe60b0',
   // Why: CR-949 -- read together with the scene (2026-12-30): the words still tell it.
-  'RS-50': 'c1a21c3a03910b93',
+  'RS-50': '037264299816c52a',
   // Why: CR-933 (BGQA122 Q1) -- the scene names the key taskGroupGapPx, read again with the words (2026-12-27).
   'RS-51': '868c16f2e11f9724',
   // Why: CR-949 -- read together with the scene (2026-12-30): the words still tell it.
@@ -206,7 +206,7 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   'RS-117': '13a0def170a6c72d',
   // Why: CR-949 -- new rows, each read together with its scene (2026-12-30).
   'RS-120': '51fd55ff2ff7f430',
-  'RS-121': 'b7b98165f65f9ff7',
+  'RS-121': '48072fd901d537bf',
   'RS-122': 'a3f8d7519a2f30e5',
   // Why: CR-951 (BGQA138 Q1 = a) -- read together: the scenes are a field that refused characters over the column limit
   // (IMPS-2222 one character, IMPS-2223 the rest of a longer entry, IMPS-2224 a URL kept out whole), the words tell that limit.
@@ -214,6 +214,9 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   'RS-130': 'e19fe07789015318',
   'RS-131': '45b69927376c25e8',
   'RS-132': '2de1e79025a399bf',
+  'RS-140': '379f04a20ab18335',
+  'RS-141': 'f2445f1d60e23132',
+  'RS-142': 'a8c845a71f7bafbb',
 }
 
 const fingerprintOf = (specTableRowId: string): string => {

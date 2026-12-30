@@ -854,16 +854,18 @@ const REOPEN_REASON_OF_INTAKE_REFUSAL: Readonly<Record<RefusedIntake['refusal'],
   'RS-109': 'documentInvalid',
 }
 
-// Spec: OP-22, RS-50, RS-121, MR-14, MR-15
+// Spec: OP-22, RS-50, RS-121, RS-142, MR-14, MR-15, IMPS-2320
 // Why: a reopen that left a task or a link out would lose it from the file at the next save, so nothing is left out.
 /** @purity pure */
 export function exclusionRefusalOf(exclusions: DecodedIntake['exclusions']): ReopenRefusal | null {
   const tasks = exclusions.droppedTaskNames.map(/** @purity pure */ (name) => name ?? '(no name)')
   const links = exclusions.skippedPredecessorLinks.map(/** @purity pure */ (link) => `${link.successorName ?? '(no name)'} <- UID ${String(link.predecessorUid)}`)
-  if (tasks.length === 0 && links.length === 0) return null
+  const parents = exclusions.removedParentReferences.map(/** @purity pure */ (one) => `${one.childName ?? '(no name)'} -> ${one.parentUid === null ? 'no parent row' : `UID ${String(one.parentUid)}`}`)
+  if (tasks.length === 0 && links.length === 0 && parents.length === 0) return null
   const told = [
     ...(tasks.length === 0 ? [] : [`${String(tasks.length)} task(s) (RS-50): ${tasks.join(', ')}`]),
     ...(links.length === 0 ? [] : [`${String(links.length)} predecessor link(s) (RS-121): ${links.join(', ')}`]),
+    ...(parents.length === 0 ? [] : [`${String(parents.length)} parent reference(s) (RS-142): ${parents.join(', ')}`]),
   ]
   return reopenRefused('documentInvalid', `GRS did not reopen the file: opening it would leave out ${told.join('; ')}`)
 }

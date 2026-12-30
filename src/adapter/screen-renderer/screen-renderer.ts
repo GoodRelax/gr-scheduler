@@ -20,7 +20,7 @@ import {
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import { appHeaderItemsFromDocument, displayScaleMessageText } from './app-header-items'
 import { commandPaletteFromSession } from './command-palette'
-import { confirmationFromSession, dismissKeyOf, notificationsFromSession, type HeadMarked, type InsertedValues, type NotificationSlotValues } from './notifications'
+import { confirmationFromSession, dismissKeyOf, notificationsFromSession, type HeadMarked, type ImportReferenceReadings, type InsertedValues, type NotificationSlotValues } from './notifications'
 export { converterAddress, downloadPageAddress, raisedNotificationsOf, shiftAmountText, timeShiftQuestionItems, wholeScheduleShiftQuestionItems } from './notifications'
 export type { TimeShiftPreview, WholeScheduleShiftPreview } from './notifications'
 export type { DatePlace, DatePlaceEntity, InsertedValues, OffsetDateValueTold, ProfileItemsTold } from './notifications'
@@ -645,6 +645,7 @@ export interface ParentTaskChoice {
 export interface ConfirmationItem {
   readonly name: string | null
   readonly isShownOnAnotherTaskGroup: boolean
+  readonly reference?: { readonly kind: 'predecessor' | 'parent'; readonly uid: number | null }
 }
 
 export interface ConfirmationAnswer {
@@ -728,7 +729,7 @@ export interface GuideCursorLabel {
 // Spec: FR-382, IMPS-2014
 export type OverLongTextReading = Extract<ScreenSession['fileFlow']['currentFileOperationState'], { kind: 'awaitingBrokenSpotsAnswer' }>['cutTexts'][number]
 
-export interface ScreenViewReadings {
+export interface ScreenViewReadings extends ImportReferenceReadings {
   readonly openedFileName: string | null
   // Why: the page's build version (grs-built-at, null on a page that was not built) and the newest GRS JSON shape the GRS knows.
   readonly pageVersions?: { readonly builtAt: string | null; readonly newestKnownGrsJsonVersion: string | null }
@@ -770,7 +771,6 @@ export interface ScreenViewReadings {
   readonly cutTexts?: readonly OverLongTextReading[]
   readonly leftOutHyperlinkUrls?: readonly OverLongTextReading[]
   readonly droppedTaskNames?: readonly (string | null)[]
-  readonly skippedPredecessorLinks?: readonly { readonly successorName: string | null; readonly predecessorUid: number }[]
   readonly missingTaskNames?: readonly (string | null)[]
   // Spec: RS-114
   readonly exceptionDaysWithUnreadTimes?: readonly { readonly fromDate: string; readonly name: string | null }[]

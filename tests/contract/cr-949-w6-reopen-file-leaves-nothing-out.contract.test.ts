@@ -67,6 +67,15 @@ describe('OP-22 9 -- reopenFile leaves out no task and no predecessor link', () 
     expect(refusal['message']).toContain('RS-121')
   })
 
+  // Spec: IMPS-2320, RS-142, OPQ-91
+  it('Given a row two depths below the row before it, the reopen is refused as documentInvalid and names the parent reference', async () => {
+    const deep = addedTask(5, 'Deep', '').replace('<OutlineLevel>1</OutlineLevel>', '<OutlineLevel>3</OutlineLevel>')
+    const refusal = await refusalOf(changedFile(deep))
+    expect(refusal['reason']).toBe('documentInvalid')
+    expect(refusal['message']).toContain('Deep -> no parent row')
+    expect(refusal['message']).toContain('RS-142')
+  })
+
   it('Given two tasks with one UID, the reopen is refused as documentInvalid with the duplicate key of IV-1', async () => {
     const refusal = await refusalOf(changedFile(addedTask(1, 'Twin', '')))
     expect(refusal['reason']).toBe('documentInvalid')

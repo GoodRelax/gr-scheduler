@@ -529,16 +529,45 @@ describe('T-762 references and task values', () => {
     expect(readingOf(diamond).document.scheduleData.tasks).toHaveLength(4)
   })
 
-  it('MR-15 should refuse a surviving child whose parent was excluded', () => {
+  // Spec: MR-15, IMPS-2320
+  // Why: BGQA143 Q4-2 turned this case round: the child is kept, and its parent reference is listed for QN-30 and RS-142.
+  it('MR-15 keeps a surviving child whose parent was excluded and lists the parent reference', () => {
     const child = mspdiTask(2, PLANNED_START, PLANNED_FINISH)
       .replace('<OutlineLevel>1</OutlineLevel>', '<OutlineLevel>2</OutlineLevel>')
     for (const parent of [
       taskXml('').replace(`<Start>${PLANNED_START}</Start>`, ''),
       taskXml(START_LEAF + NEGATIVE_DURATION),
     ]) {
-      const reading = documentFromMspdi(mspdiText({ tasks: parent + child }), HOST)
-      expect(reading).toMatchObject({ ok: false, reason: 'missingParentTask' })
+      const reading = readingOf(parent + child)
+      expect(reading.document.scheduleData.tasks?.map((task) => [task.uid, task.parentTaskUid])).toEqual([[2, undefined]])
+      expect(reading.removedParentReferences).toEqual([{ childName: 'M2', parentUid: TASK_UID }])
     }
+  })
+
+  // Spec: MR-15, IMPS-2320
+  it('IMPS-2320: an excluded parent hands its child to the nearest kept ancestor, and the child keeps its own children', () => {
+    const level = (xml: string, depth: number): string => xml.replace('<OutlineLevel>1</OutlineLevel>', `<OutlineLevel>${String(depth)}</OutlineLevel>`)
+    const top = mspdiTask(10, PLANNED_START, PLANNED_FINISH)
+    const excluded = level(mspdiTask(11, PLANNED_START, PLANNED_FINISH).replace(`<Start>${PLANNED_START}</Start>`, ''), 2)
+    const child = level(mspdiTask(12, PLANNED_START, PLANNED_FINISH), 3)
+    const grandchild = level(mspdiTask(13, PLANNED_START, PLANNED_FINISH), 4)
+    const reading = readingOf(top + excluded + child + grandchild)
+    expect(reading.document.scheduleData.tasks?.map((task) => [task.uid, task.parentTaskUid])).toEqual([[10, undefined], [12, 10], [13, 12]])
+    expect(reading.removedParentReferences).toEqual([{ childName: 'M12', parentUid: 11 }])
+  })
+
+  // Spec: MR-15, IMPS-2320, AT-25
+  it('IMPS-2320: a row two depths below the row before it has no parent row; it goes under that row and names no parent UID', () => {
+    const level = (xml: string, depth: number): string => xml.replace('<OutlineLevel>1</OutlineLevel>', `<OutlineLevel>${String(depth)}</OutlineLevel>`)
+    const first = level(mspdiTask(20, PLANNED_START, PLANNED_FINISH), 2)
+    const top = mspdiTask(21, PLANNED_START, PLANNED_FINISH)
+    const deep = level(mspdiTask(22, PLANNED_START, PLANNED_FINISH), 3)
+    const reading = readingOf(top + deep)
+    expect(reading.document.scheduleData.tasks?.map((task) => [task.uid, task.parentTaskUid])).toEqual([[21, undefined], [22, 21]])
+    expect(reading.removedParentReferences).toEqual([{ childName: 'M22', parentUid: null }])
+    const leading = readingOf(first + top)
+    expect(leading.document.scheduleData.tasks?.map((task) => [task.uid, task.parentTaskUid])).toEqual([[20, undefined], [21, undefined]])
+    expect(leading.removedParentReferences).toEqual([{ childName: 'M20', parentUid: null }])
   })
 
   it('MR-15 should preserve valid links and report each missing predecessor in file order', () => {

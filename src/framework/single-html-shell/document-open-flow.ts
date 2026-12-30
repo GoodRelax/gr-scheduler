@@ -67,7 +67,7 @@ import {
 import type { FrameValues, HandedImport, MergeChoices, ReopenApplied, ReopenPermission } from './frame-loop'
 import { EDITED_BY_SCREEN, HISTORY_LIMITS } from './document-write-gate'
 import { readInstantOfWrite, readSystemStandardTimeZone } from './clock-readers'
-import { mergeCandidateLineOf } from './outcome-notifications-and-questions'
+import { areReferencesRemoved, keptForOpening, mergeCandidateLineOf, reportedReferencesOf, withBaselineAnswer, withReferences } from './outcome-notifications-and-questions'
 import { writePageLog } from './page-log'
 import {
   AGENT_DOCUMENT_HANDED,
@@ -282,7 +282,7 @@ function acceptedIntake(
   return null
 }
 
-type OpeningFlow = Pick<DocumentFileFlow, 'askHowToOpen' | 'askWhichFileToTakeFrom' | 'askWhetherToLeaveOutBrokenSpots' | 'askWhetherToTakeMspdiBaseline' | 'noteFileOpened' | 'forgetOpenedFile' | 'noteUnusableMspdiValue'>
+type OpeningFlow = Pick<DocumentFileFlow, 'askHowToOpen' | 'askWhichFileToTakeFrom' | 'askWhetherToLeaveOutBrokenSpots' | 'askWhetherToTakeMspdiBaseline' | 'askWhetherToRemoveMissingReferences' | 'noteFileOpened' | 'forgetOpenedFile' | 'noteUnusableMspdiValue'>
 
 const DOCUMENT_FORMAT_OF: { readonly [F in ImportedFormat]: FileFlowDocumentFormat } = { grsJson: 'IO-2', mspdi: 'IO-1' }
 
@@ -311,13 +311,14 @@ export function answerOpenChoice(hands: DocumentFileFlowHands, openChoice: OpenC
 }
 
 // Why: RS-114 lists the exception days of a replace only, so they ride with the reading of the file.
-type ApplyingReading = OpenedReading & Partial<Pick<ReportedLines, 'exceptionDaysWithUnreadTimes' | 'skippedPredecessorLinks'>>
+type ApplyingReading = OpenedReading & Partial<Pick<ReportedLines, 'exceptionDaysWithUnreadTimes' | 'skippedPredecessorLinks' | 'removedParentReferences' | 'skippedBaselines'>>
 
-// Spec: MR-18, RS-121
+// Spec: MR-18, RS-121, RS-141, RS-142
 /** @purity pure */
 function applyingReadingOf(decoded: DecodedIntake): ApplyingReading {
   const { isNewerFormat, removedLeaderLines, exceptionDaysWithUnreadTimes } = decoded
-  return { isNewerFormat, removedLeaderLines, exceptionDaysWithUnreadTimes, skippedPredecessorLinks: decoded.exclusions.skippedPredecessorLinks }
+  const { skippedPredecessorLinks, removedParentReferences, skippedBaselines } = decoded.exclusions
+  return { isNewerFormat, removedLeaderLines, exceptionDaysWithUnreadTimes, skippedPredecessorLinks, removedParentReferences, skippedBaselines }
 }
 
 // Spec: FR-076, T-220, NT-3, NT-1, IMPS-1134, IMPS-1135
@@ -368,8 +369,7 @@ function applyImportedDocument(
   const report = outcome.ok ? outcome.report : null
   if (report !== null) tellImportReport(reading, report)
   const missingTaskNames = missingTaskNamesOf(request.current, report)
-  const skippedPredecessorLinks = newer.skippedPredecessorLinks ?? []
-  const lines = { droppedTaskNames, skippedPredecessorLinks, missingTaskNames, exceptionDaysWithUnreadTimes: [], reportedCounts: reading.counted() }
+  const lines = { droppedTaskNames, ...reportedReferencesOf(newer), missingTaskNames, exceptionDaysWithUnreadTimes: [], reportedCounts: reading.counted() }
   applyOpenedDocument(reading, lines, request.choice, newer)
 }
 
@@ -392,8 +392,7 @@ function applyReplacedDocument(
     flow.noteFileOpened(incoming.documentStamp?.fileSavedAt ?? null, readIn.byteLength)
   }
   const exceptionDaysWithUnreadTimes = newer.exceptionDaysWithUnreadTimes ?? []
-  const skippedPredecessorLinks = newer.skippedPredecessorLinks ?? []
-  const lines = { droppedTaskNames, skippedPredecessorLinks, missingTaskNames: [], exceptionDaysWithUnreadTimes, reportedCounts: reading.counted() }
+  const lines = { droppedTaskNames, ...reportedReferencesOf(newer), missingTaskNames: [], exceptionDaysWithUnreadTimes, reportedCounts: reading.counted() }
   applyOpenedDocument(reading, lines, 'replace', newer, readIn.fileName)
 }
 
@@ -454,16 +453,12 @@ export async function openDocumentIntoHold(
   const readIn = handedIn
 
   const file = { byteLength: readIn.byteLength, emptyRowTaskUids: [], fileFormat: readIn.format }
-  const verdict = validateImportedDocument({ ...file, document: asOpenedForTheCheck(incoming) })
-  const dropping = withUnusableDatesDropped(hands, incoming, verdict)
-  const droppedNames = [...excludedNames, ...dropping.droppedNames]
-  incoming = dropping.document
-  const afterDropping =
-    droppedNames.length === 0
-      ? verdict
-      : validateImportedDocument({ ...file, document: asOpenedForTheCheck(incoming) })
-  if (!afterDropping.ok) {
-    tellImportRefusals(outer, afterDropping.refusals)
+  const kept = keptForOpening(hands, incoming, handed === null, /** @purity pure */ (document) => validateImportedDocument({ ...file, document: asOpenedForTheCheck(document) }))
+  const droppedNames = [...excludedNames, ...kept.droppedNames]
+  incoming = kept.document
+  newer = withReferences(newer, kept.references)
+  if (!kept.verdict.ok) {
+    tellImportRefusals(outer, kept.verdict.refusals)
     return false
   }
 
@@ -477,9 +472,10 @@ export async function openDocumentIntoHold(
   /** @purity non-pure */
   const isBaselineChosen = async (): Promise<boolean> => {
     const chosen = await incomingWithBaselineChoice(hands, flow, { format: readIn.format, choice, incoming })
-    if (chosen !== null) incoming = chosen
+    if (chosen !== null) [newer, incoming] = [withBaselineAnswer(newer, incoming, chosen), chosen]
     return chosen !== null
   }
+  if (choice !== 'baseline' && !(await areReferencesRemoved(flow, newer))) return false
   if (choice !== 'merge' && !(await isBaselineChosen())) return false
 
   const importing = {
@@ -677,23 +673,6 @@ export async function takeInHandedDocument(
   } finally {
     hands.endFileOperation(DOCUMENT_OPEN_FAILED)
   }
-}
-
-type SettingsLimitsHands = Pick<DocumentFileFlowHands, 'settingsLimitsOf'>
-
-const NO_DROPPED_SEEDS: ReadonlySet<number> = new Set<number>()
-
-// Spec: FR-023, CD-1
-// Why: a Task whose date cannot be used goes with its WBS subtree, and the open goes on without it.
-/** @purity pure */
-export function withUnusableDatesDropped(
-  hands: SettingsLimitsHands,
-  incoming: Document,
-  verdict: ReturnType<typeof validateImportedDocument>,
-): { readonly document: Document; readonly droppedNames: readonly (string | null)[] } {
-  const tasks = listsOf(incoming.scheduleData).tasks
-  const droppedSeeds = verdict.ok ? NO_DROPPED_SEEDS : taskUidsWithAnUnusableDate(verdict.refusals, tasks)
-  return withTaskSubtreesDropped(incoming, droppedSeeds, hands.settingsLimitsOf(null), DEFAULT_TASK_GROUP_NAME)
 }
 
 // Why: a name-less entity is told by the head of its text, this many characters long (IMPS-2110).

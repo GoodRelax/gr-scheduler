@@ -224,6 +224,8 @@ describe('RS-121 -- a predecessor link to a Task the file does not hold is skipp
     await built.open(built.file('theirs.xml', UTF8.encode(mspdiText({ tasks: mspdiTask(7, PLANNED_START, PLANNED_FINISH, link) }))))
     await built.press(OPEN_CHOOSER(), 'IC-71')
     if (built.last().confirmation?.question === 'QN-5') await built.answer('proceed')
+    expect(built.last().confirmation?.question, 'IMPS-2320: QN-30 asks before the link is left out').toBe('QN-30')
+    await built.answer('proceed')
     const modal = built.last().openModal as { readonly reportLines?: readonly { readonly reason: string; readonly names: readonly (string | null)[] }[] } | null
     expect(modal?.reportLines?.find((line) => line.reason === 'RS-121')?.names).toEqual(['M7（先行の UID 99）'])
     expect(built.loop.document().scheduleData.tasks?.map((task) => task.uid)).toEqual([7])

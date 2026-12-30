@@ -18,7 +18,7 @@ const NOT_MSPDI_SCHEMA_REASON: 'RS-96' = 'RS-96'
 
 const UNUSABLE_MSPDI_VALUE_REASON: 'RS-109' = 'RS-109'
 
-const NO_EXCLUSIONS: MspdiExclusions = Object.freeze({ droppedTaskNames: [], skippedPredecessorLinks: [] })
+const NO_EXCLUSIONS: MspdiExclusions = Object.freeze({ droppedTaskNames: [], skippedPredecessorLinks: [], removedParentReferences: [], skippedBaselines: [] })
 
 export interface DecodedIntake {
   readonly document: Document
@@ -132,7 +132,7 @@ export function decodedDocument(
     unlistedNoticeCount: read.notices.length,
     isNewerFormat: false,
     exceptionDaysWithUnreadTimes: read.exceptionDaysWithUnreadTimes,
-    exclusions: { droppedTaskNames: read.droppedTaskNames, skippedPredecessorLinks: read.skippedPredecessorLinks },
+    exclusions: { droppedTaskNames: read.droppedTaskNames, skippedPredecessorLinks: read.skippedPredecessorLinks, removedParentReferences: read.removedParentReferences, skippedBaselines: read.skippedBaselines },
   }
 }
 

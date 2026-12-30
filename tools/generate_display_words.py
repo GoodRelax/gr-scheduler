@@ -1274,7 +1274,7 @@ SHAPE = {
 OPTIONAL_WORD_FIELDS = {
     'properties': ('milestoneLabel',),
     # A reason that lists items in U-62 carries the form of one line (MR-18, BGQA143 Q1).
-    'reasons': ('line', 'lineItemStart', 'lineItemFinish', 'lineItemSeparator'),
+    'reasons': ('line', 'lineNoParent', 'lineItemStart', 'lineItemFinish', 'lineItemSeparator'),
 }
 
 # section -> the fields an entry MAY carry that are not words: a join to a row

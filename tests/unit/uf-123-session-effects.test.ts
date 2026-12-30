@@ -122,6 +122,7 @@ describe(`UF-123 -- ${UF_123_EVERY_KIND}`, () => {
   it('SessionEffect names exactly the effect kinds of the manuscript, no more and no fewer', () => {
     const every: Record<SessionEffect['type'], true> = {
       answerBaselineQuestion: true,
+    answerMissingReferenceQuestion: true,
       answerOverwriteQuestion: true,
       askBrowserForFullScreen: true,
       beginInteractionRecord: true,

@@ -4337,8 +4337,8 @@
   {
    "specTableRowId": "RS-142",
    "text": {
-    "ja": "GRS は、ファイルに無い親タスクを指す一覧の親の指定を除いてインポートしました",
-    "en": "GRS removed the listed parent references during import because the parent tasks are not in the file."
+    "ja": "GRS は、ファイルに無いか取り込めない親タスクを指す一覧の親の指定を除いてインポートしました",
+    "en": "GRS removed the listed parent references during import because the parent tasks are missing from the file or GRS cannot import the parent tasks."
    },
    "nextStep": {
     "ja": "元のファイルで親タスクを確かめてから、もう一度インポートしてください",
@@ -4347,6 +4347,10 @@
    "line": {
     "ja": "{childName}（親の UID {parentUid}）",
     "en": "{childName} (parent UID {parentUid})"
+   },
+   "lineNoParent": {
+    "ja": "{childName}（親の行が無い）",
+    "en": "{childName} (parent row missing)"
    }
   },
   {
@@ -5345,8 +5349,8 @@
   {
    "specTableRowId": "QN-30",
    "text": {
-    "ja": "次のタスクとマイルストーンが参照しているタスクやマイルストーンが、ファイルにありません。一覧の参照を削除して開きますか？",
-    "en": "The tasks and milestones below refer to tasks or milestones that are not in the file. Remove the listed references and open the file?"
+    "ja": "次のタスクとマイルストーンが参照しているタスクやマイルストーンが、ファイルに無いか、取り込めません。一覧の参照を削除して開きますか？",
+    "en": "The tasks and milestones below refer to tasks or milestones that are missing from the file or that GRS cannot import. Remove the listed references and open the file?"
    }
   },
   {
