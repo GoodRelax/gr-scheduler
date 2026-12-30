@@ -240,6 +240,20 @@ for (let i = 0; i < N; i++) {
   }
   check(`${c.name} ${labels.join(' & ')}`, doc)
 }
+// ---- targeted: every pair of dates around a midnight, on each pair of columns, for a task and a milestone
+const midnightDates = ['2026-12-03', '2026-12-03T00:00:00', '2026-12-03T08:00:00', '2026-12-03T18:00:00', '2026-12-04', '2026-12-04T00:00:00']
+const smallest = [...corpus].filter((c) => c.doc.schedule.tasks.length > 0).sort((a, b) => JSON.stringify(a.doc).length - JSON.stringify(b.doc).length)[0]!
+for (const milestone of [false, true]) for (const defaultFinishTime of [null, '00:00:00']) for (const clock of [false, true]) for (const from of midnightDates) for (const to of midnightDates) {
+  for (const [start, end] of [['start', 'finish'], ['actualStart', 'stop'], ['actualStart', 'actualFinish']] as const) {
+    const doc = clone(smallest.doc)
+    const task = doc.schedule.tasks[0]
+    Object.assign(task, { milestone, start: '2026-12-01', finish: milestone ? '2026-12-01' : '2026-12-10', actualStart: null, stop: null, actualFinish: null, resume: null, resumeValid: null, fadeInDays: null, fadeOutDays: null, [start]: from, [end]: to })
+    doc.schedule.taskVisuals.find((v: any) => v.taskUid === task.uid).shapeKind = null
+    doc.schedule.project.defaultFinishTime = defaultFinishTime
+    if (clock) for (const day of doc.schedule.calendars.flatMap((c: any) => c.weekDays)) Object.assign(day, { dayWorking: true, workingTimes: [{ ordinal: 0, fromTime: '00:00:00', toTime: '00:00:00' }] })
+    check(`${start} ${from} ${end} ${to}, milestone ${milestone}, finish time ${defaultFinishTime}, around the clock ${clock}`, doc)
+  }
+}
 // ---- targeted: each table T-220 row broken once (a probe the alpha GRS refuses is fine: it is not converted)
 const U = (n: number) => `${String(n).padStart(8, '0')}-0000-4000-8000-000000000000`
 const withBox = (d: any) => { const g = d.schedule.taskGroups; d.schedule.highlightBoxes = [{ id: U(900), start: '2026-11-01T00:00:00', finish: '2026-11-05T00:00:00', topTaskGroupId: g[0].id, bottomTaskGroupId: g[g.length - 1].id, strokeColor: null, cornerRadiusPx: null, strokeWidthPx: null, fillColor: null, fillTransparencyPercent: null }]; return d.schedule.highlightBoxes[0] }
