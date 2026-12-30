@@ -265,7 +265,7 @@ export interface ScreenViewReadingsTaken extends Pick<
   readonly relayAddressHeld: string
   readonly relayPageAddress: string | null
   readonly unusableMspdiValue?: ScreenViewReadings['unusableMspdiValue']
-  readonly predecessorLoopTaskNames?: ScreenViewReadings['predecessorLoopTaskNames']
+  readonly loopTaskNames?: ScreenViewReadings['loopTaskNames']
   readonly refusedSlopeLimit?: ScreenViewReadings['refusedSlopeLimit']
   readonly themePreference: ScreenValues['themePreference']
   readonly hintHolderUnderPointer: HintHolder | null
@@ -509,7 +509,7 @@ function readScreenViewReadingsTaken(parts: FrameLoopParts, values: FrameValues,
     relayAddressHeld: parts.readRelayAddressHeld(),
     relayPageAddress: parts.readRelayPageAddressTold(),
     unusableMspdiValue: parts.documentFileFlow.readUnusableMspdiValue(),
-    predecessorLoopTaskNames: parts.documentFileFlow.readPredecessorLoopTaskNames(),
+    loopTaskNames: parts.documentFileFlow.readLoopTaskNames(),
     refusedSlopeLimit: slopeLimitTextOf(parts),
     themePreference: parts.readSession().screen.themePreference,
     pointer: underPointer.pointerAt(),

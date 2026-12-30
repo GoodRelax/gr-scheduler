@@ -284,7 +284,7 @@ describe(`T-233 display column -- ${FR_076_THE_COLUMN_HOLDS_IT}`, () => {
   it('calendar edits, invalid actuals, omitted predecessors and missing baselines use their own display manners', () => {
     expect(reasonRow('RS-52')).toMatchObject({ manner: 'NT-3', display: 'show', source: { ja: '`FR-012`' } })
     expect(reasonRow('RS-120')).toMatchObject({ manner: 'NT-1', display: 'show', source: { ja: '`FR-010` の `IMPS-388`' } })
-    expect(reasonRow('RS-121')).toMatchObject({ manner: 'NT-5', display: 'report', source: { ja: '表 T-762' } })
+    expect(reasonRow('RS-121')).toMatchObject({ manner: 'NT-5', display: 'report', source: { ja: '表 T-762 ／ 表 T-646 の `IMPS-2320`' } })
     expect(reasonRow('RS-122')).toMatchObject({ manner: 'NT-1', display: 'show', source: { ja: '表 T-024a の `OP-9`' } })
   })
 

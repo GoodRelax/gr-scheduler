@@ -1275,6 +1275,8 @@ OPTIONAL_WORD_FIELDS = {
     'properties': ('milestoneLabel',),
     # A reason that lists items in U-62 carries the form of one line (MR-18, BGQA143 Q1).
     'reasons': ('line', 'lineNoParent', 'lineItemStart', 'lineItemFinish', 'lineItemSeparator'),
+    # An IV-4 refusal names the tasks on the parent ring, one line each (IMPS-933, BGQA143 Q7-4).
+    'invariants': ('line',),
 }
 
 # section -> the fields an entry MAY carry that are not words: a join to a row

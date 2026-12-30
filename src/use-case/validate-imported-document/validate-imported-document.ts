@@ -37,6 +37,7 @@ export interface ValidationRefusal {
   readonly at: string
   readonly what: string
   readonly notification: 'NT-1' | 'NT-6'
+  readonly loopTaskNames?: readonly (string | null)[]
 }
 
 export type ImportVerdict =
@@ -126,14 +127,9 @@ function wbsRefusalsOf(tasks: readonly Task[], maxDepth: number): readonly Valid
   const found: ValidationRefusal[] = []
   const wbs = wbsNestingOf(tasks)
   for (const ring of wbs.rings) {
-    found.push(
-      refusal(
-        PARENT_RING_ROW,
-        '/scheduleData/tasks',
-        `parentTaskUid closes a ring over Task uids ${ring.join(', ')}`,
-        'NT-1',
-      ),
-    )
+    const onRing = new Set<unknown>(ring)
+    const told = refusal(PARENT_RING_ROW, '/scheduleData/tasks', `parentTaskUid closes a ring over Task uids ${ring.join(', ')}`, 'NT-1')
+    found.push({ ...told, loopTaskNames: tasks.filter(/** @purity pure */ (task) => onRing.has(task.uid)).map(/** @purity pure */ (task) => task.name ?? null) })
   }
   const deepest = deepestOf(wbs.depthByKey)
   if (deepest !== null && deepest.depth > maxDepth) {

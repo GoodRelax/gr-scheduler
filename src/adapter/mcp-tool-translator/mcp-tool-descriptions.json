@@ -487,7 +487,7 @@
      },
      "removesMissingReferences": {
       "type": "boolean",
-      "description": "Whether GRS may remove references to tasks that are not in the file. Leave it out until the person answers in the chat."
+      "description": "Whether GRS may remove references to tasks that are missing from the file or that GRS cannot import. Pass removesMissingReferences only after the person answers in the chat."
      }
     }
    }

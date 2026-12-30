@@ -1855,7 +1855,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `DocumentFileFlowHands` | file only | type | `src/framework/single-html-shell/document-file-flow.ts#DocumentFileFlowHands` | -- | type DocumentFileFlowHands = Pick< |
 | `documentFileFlowOf` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#documentFileFlowOf` | -- | function documentFileFlowOf( hands: DocumentFileFlowHands, viewPlace: Pick<HeldViewPlace, 'documentToWrite'>, ) |
 | `EMBEDDED_DOCUMENT_ELEMENT_ID` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#EMBEDDED_DOCUMENT_ELEMENT_ID` | -- | const EMBEDDED_DOCUMENT_ELEMENT_ID = 'embedded-document' |
-| `exclusionRefusalOf` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#exclusionRefusalOf` | -- | function exclusionRefusalOf(exclusions: DecodedIntake['exclusions']): ReopenRefusal \| null |
 | `EXPORT_CHOOSER_ROW` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#EXPORT_CHOOSER_ROW` | -- | const EXPORT_CHOOSER_ROW = 'U-54' |
 | `FILE_OPERATION_RUNNING_MESSAGE` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#FILE_OPERATION_RUNNING_MESSAGE` | -- | const FILE_OPERATION_RUNNING_MESSAGE = 'another open or save is running on the page; try again shortly' |
 | `FileSavedReading` | file only | interface | `src/framework/single-html-shell/document-file-flow.ts#FileSavedReading` | -- | interface FileSavedReading |
@@ -1880,6 +1879,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `refusalOfDecoding` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#refusalOfDecoding` | -- | function refusalOfDecoding(decoded: DecodedIntake \| RefusedIntake \| UnreadableMspdi \| BrokenIntake): ReopenRefusal \| null |
 | `REOPEN_BROKE_MESSAGE` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#REOPEN_BROKE_MESSAGE` | -- | const REOPEN_BROKE_MESSAGE = 'GRS did not reopen the file: the reopen broke partway for an unexpected reason, and the reopen changed nothing' |
 | `ReopenCheckRoad` | file only | interface | `src/framework/single-html-shell/document-file-flow.ts#ReopenCheckRoad` | -- | interface ReopenCheckRoad |
+| `reopenIntakeOf` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#reopenIntakeOf` | -- | function reopenIntakeOf(intake: DecodedIntake, removesMissingReferences: boolean \| null): DecodedIntake \| ReopenRefusal |
 | `ReopenReason` | file only | type | `src/framework/single-html-shell/document-file-flow.ts#ReopenReason` | -- | type ReopenReason = ReopenRefusal['reason'] |
 | `ReopenRefusal` | file only | type | `src/framework/single-html-shell/document-file-flow.ts#ReopenRefusal` | -- | type ReopenRefusal = Extract<ReopenApplied, { readonly isReplaced: false }> |
 | `reopenRefused` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#reopenRefused` | -- | function reopenRefused(reason: ReopenReason, what: string, refusals?: ReopenRefusal['refusals']): ReopenRefusal |
@@ -2048,6 +2048,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `recordFrame` | file only | function | `src/framework/single-html-shell/interaction-record.ts#recordFrame` | -- | function recordFrame( hands: InteractionRecordHands, recorder: Pick<InteractionRecorder, 'appendRecordedLine'>, svg: string, drawnLayout: LayoutInView, ): void |
 | `recordHappening` | file only | function | `src/framework/single-html-shell/interaction-record.ts#recordHappening` | -- | function recordHappening( hands: InteractionRecordHands, recorder: Pick<InteractionRecorder, 'appendRecordedLine'>, input: HumanInput, ): void |
 | `recordLine` | file only | function | `src/framework/single-html-shell/interaction-record.ts#recordLine` | -- | function recordLine( hands: InteractionRecordHands, recorder: Pick<InteractionRecorder, 'appendRecordedLine'>, what: string, detail: string, ): void |
+| `absentReferencesOf` | file only | function | `src/framework/single-html-shell/outcome-notifications-and-questions.ts#absentReferencesOf` | -- | function absentReferencesOf(incoming: Document): { readonly document: Document; readonly references: ImportReferences } |
 | `AGENT_OPEN_FILE_ASKED` | file only | const | `src/framework/single-html-shell/outcome-notifications-and-questions.ts#AGENT_OPEN_FILE_ASKED` | -- | const AGENT_OPEN_FILE_ASKED: SessionEvent = |
 | `areReferencesRemoved` | file only | function | `src/framework/single-html-shell/outcome-notifications-and-questions.ts#areReferencesRemoved` | -- | async function areReferencesRemoved( flow: { readonly askWhetherToRemoveMissingReferences: (items: readonly QuestionItem[]) => Promise<boolean> }, reading: P... |
 | `baselineQuestionAskerOf` | file only | function | `src/framework/single-html-shell/outcome-notifications-and-questions.ts#baselineQuestionAskerOf` | -- | function baselineQuestionAskerOf(hands: Pick<DocumentFileFlowHands, 'sendFromFlow'>) |
@@ -3681,4 +3682,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1559 name(s) leave through a public entry (1006 of them published by table T-064), 1797 more are exported by a file and not by its entry.
+Totals: 1559 name(s) leave through a public entry (1006 of them published by table T-064), 1798 more are exported by a file and not by its entry.

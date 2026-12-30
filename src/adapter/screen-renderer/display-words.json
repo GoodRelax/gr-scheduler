@@ -5022,6 +5022,10 @@
    "nextStep": {
     "ja": "元のファイルで親タスクと子タスクの関係の循環を解いてから開いてください",
     "en": "Break the loop in the original file, then open the file."
+   },
+   "line": {
+    "ja": "・{taskName}",
+    "en": "• {taskName}"
    }
   },
   {

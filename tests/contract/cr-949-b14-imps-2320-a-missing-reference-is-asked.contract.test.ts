@@ -136,6 +136,46 @@ describe('SCN-527 -- a GRS JSON with references to Tasks it does not hold', () =
   })
 })
 
+// Spec: IMPS-2320, MR-18, RS-121, RS-142, SCN-536
+describe('SCN-536 -- a GRS JSON answered Yes lists the references it removed', () => {
+  it('the child of the parent-less task stays its child, and U-62 lists one line per reference', async () => {
+    const built = await shellStage({ document: here() })
+    await replacedBy(built, 'plan.json', thereWith(/** @purity pure */ (tasks) => [
+      { ...tasks[0], name: '検査', predecessorLinks: [{ predecessorUid: 99, type: 1 }] },
+      { ...tasks[0], uid: 12, name: '基本設計', siblingIndex: 1, parentTaskUid: 7 },
+      { ...tasks[0], uid: 13, name: '帳票設計', siblingIndex: 0, parentTaskUid: 12 },
+    ]))
+    await built.answer('proceed')
+    expect(treeOf(built)).toEqual([[11, undefined], [12, undefined], [13, 12]])
+    expect(namesOf(built, 'RS-121')).toEqual(['検査（先行の UID 99）'])
+    expect(namesOf(built, 'RS-142')).toEqual(['基本設計（親の UID 7）'])
+  })
+})
+
+// Spec: IV-4, IMPS-933, SCN-537
+describe('SCN-537 -- a GRS JSON whose parents and children form a loop is refused with the names', () => {
+  it('the IV-4 telling lists the tasks on the loop in file order, and the document stays', async () => {
+    const built = await shellStage({ document: here() })
+    const before = built.loop.document()
+    await replacedBy(built, 'plan.json', thereWith(/** @purity pure */ (tasks) => [
+      { ...tasks[0], name: '設計', parentTaskUid: 12 },
+      { ...tasks[0], uid: 12, name: '試験', siblingIndex: 0, parentTaskUid: 11 },
+    ]))
+    const told = built.last().notifications.find(/** @purity pure */ (one) => one.raisedNotifications.some(/** @purity pure */ (raised) => raised.reason === 'IV-4'))
+    expect(told?.nextSteps.slice(0, 2)).toEqual(['・設計', '・試験'])
+    expect(built.loop.document()).toBe(before)
+  })
+
+  it('an English screen writes the IV-4 lines with the English mark', () => {
+    const told = notificationsFromSession(englishSession(null), {
+      notifications: [{ manner: 'NT-1', reason: 'IV-4', affectedCount: null }],
+      loopTaskNames: ['設計', '試験'],
+    } as unknown as ScreenViewReadings)
+    expect(told[0]?.text).toBe('The parents and children of the tasks form a loop, so GRS cannot open the file.')
+    expect(told[0]?.nextSteps.slice(0, 2)).toEqual(['• 設計', '• 試験'])
+  })
+})
+
 // Spec: MR-16, MR-18, OP-4, RS-141, SCN-528
 describe('SCN-528 -- a baseline with an unusable date is skipped and listed', () => {
   const unusable = '<Baseline><Number>0</Number><Start>2027-02-30T08:00:00</Start><Finish>2027-03-05T17:00:00</Finish></Baseline>'
@@ -194,7 +234,7 @@ describe('SCN-529 -- an MSPDI predecessor ring is refused by RS-140', () => {
     expect(words?.text.en).toBe('Some tasks have circular predecessor relationships, so GRS cannot open the file.')
     const told = notificationsFromSession(englishSession(null), {
       notifications: [{ manner: 'NT-1', reason: 'RS-140', affectedCount: null }],
-      predecessorLoopTaskNames: ['設計', null],
+      loopTaskNames: ['設計', null],
     } as unknown as ScreenViewReadings)
     expect(told[0]?.text).toBe('Some tasks have circular predecessor relationships, so GRS cannot open the file.')
     expect(told[0]?.nextSteps.slice(0, 2)).toEqual(['• 設計', '• (No name)'])

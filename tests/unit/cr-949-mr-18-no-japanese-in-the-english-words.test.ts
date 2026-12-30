@@ -34,12 +34,12 @@ describe('MR-18 -- the English words of GRS hold no Japanese', () => {
     expect(englishWithJapanese(held, name)).toEqual([])
   })
 
-  // Spec: MR-18, RS-140, RS-142, QN-30, SCN-529, SCN-531
+  // Spec: MR-18, RS-140, RS-142, QN-30, IV-4, SCN-529, SCN-531, SCN-537
   // Why: BGQA143 Q7-2 a holds with the condition that the words GRS adds, as (parent row missing), carry no Japanese; these rows are read by name.
-  it('the words of RS-140, RS-142 and QN-30 that an English screen adds are read by name and hold no Japanese', () => {
+  it('the words of RS-140, RS-142, QN-30 and IV-4 that an English screen adds are read by name and hold no Japanese', () => {
     const words = JSON.parse(readFileSync(join(SCREEN_RENDERER, 'display-words.json'), 'utf8')) as Record<string, readonly Record<string, unknown>[]>
-    const named = [...(words['reasons'] ?? []), ...(words['questions'] ?? [])].filter(/** @purity pure */ (entry) => ['RS-140', 'RS-142', 'QN-30'].includes(String(entry['specTableRowId'])))
-    expect(named.map(/** @purity pure */ (entry) => entry['specTableRowId']).sort()).toEqual(['QN-30', 'RS-140', 'RS-142'])
+    const named = [...(words['reasons'] ?? []), ...(words['questions'] ?? []), ...(words['invariants'] ?? [])].filter(/** @purity pure */ (entry) => ['RS-140', 'RS-142', 'QN-30', 'IV-4'].includes(String(entry['specTableRowId'])))
+    expect(named.map(/** @purity pure */ (entry) => entry['specTableRowId']).sort()).toEqual(['IV-4', 'QN-30', 'RS-140', 'RS-142'])
     const english = named.flatMap(/** @purity pure */ (entry) => Object.values(entry).flatMap(/** @purity pure */ (field) => (typeof field === 'object' && field !== null && 'en' in field ? [String((field as { en: unknown }).en)] : [])))
     expect(english).toEqual(expect.arrayContaining(['{childName} (parent row missing)', '• {taskName}']))
     for (const one of english) expect(one).not.toMatch(JAPANESE)

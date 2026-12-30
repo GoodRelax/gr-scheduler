@@ -206,7 +206,7 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   'RS-117': '13a0def170a6c72d',
   // Why: CR-949 -- new rows, each read together with its scene (2026-12-30).
   'RS-120': '51fd55ff2ff7f430',
-  'RS-121': '48072fd901d537bf',
+  'RS-121': '75e94ff522a3c0e8',
   'RS-122': 'a3f8d7519a2f30e5',
   // Why: CR-951 (BGQA138 Q1 = a) -- read together: the scenes are a field that refused characters over the column limit
   // (IMPS-2222 one character, IMPS-2223 the rest of a longer entry, IMPS-2224 a URL kept out whole), the words tell that limit.
@@ -216,7 +216,7 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   'RS-132': '2de1e79025a399bf',
   'RS-140': '0d0c9c2649f30f04',
   'RS-141': 'f2445f1d60e23132',
-  'RS-142': '30ca85c22dc86003',
+  'RS-142': 'dd29f5a2478d37da',
 }
 
 const fingerprintOf = (specTableRowId: string): string => {

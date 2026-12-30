@@ -2589,11 +2589,15 @@ const IMPORT_REPORT_LINES = frameWith({
 })
 // Spec: RS-140, MR-10
 const PREDECESSOR_LOOP_TELLING = frameWith({
-  readings: sessionWith({ notifications: [{ manner: 'NT-1', reason: 'RS-140', affectedCount: null }], predecessorLoopTaskNames: ['a task'] }),
+  readings: sessionWith({ notifications: [{ manner: 'NT-1', reason: 'RS-140', affectedCount: null }], loopTaskNames: ['a task'] }),
 })
-const LINE_FRAMES: ReadonlySet<Frame> = new Set([IMPORT_REPORT_LINES, PREDECESSOR_LOOP_TELLING])
+// Spec: IV-4, IMPS-933
+const PARENT_LOOP_TELLING = frameWith({
+  readings: sessionWith({ notifications: [{ manner: 'NT-1', reason: 'IV-4', affectedCount: null }], loopTaskNames: ['a task'] }),
+})
+const LINE_FRAMES: ReadonlySet<Frame> = new Set([IMPORT_REPORT_LINES, PREDECESSOR_LOOP_TELLING, PARENT_LOOP_TELLING])
 const isReportLineField = (cell: { readonly section: string; readonly field: string }): boolean =>
-  cell.section === 'reasons' && /^line/.test(cell.field)
+  (cell.section === 'reasons' || cell.section === 'invariants') && /^line/.test(cell.field)
 const reportLineFramesShowing = (field: string, word: string, language: string): readonly { readonly what: string; readonly frame: Frame }[] => {
   const escaped = word.replace(/[.*+?^$()|[\]\\]/g, '\\$&')
   const body = escaped.replace(/\{([A-Za-z]+)\}/g, (slot: string, name: string) =>
@@ -2623,6 +2627,7 @@ const FRAMES: readonly { readonly what: string; readonly frame: Frame }[] = (() 
     })),
     { what: 'the Import Report Dialog listing one line of each form (MR-18)', frame: IMPORT_REPORT_LINES },
     { what: 'the RS-140 refusal naming a task on the ring (MR-10)', frame: PREDECESSOR_LOOP_TELLING },
+    { what: 'the IV-4 refusal naming a task on the parent loop (IMPS-933)', frame: PARENT_LOOP_TELLING },
     { what: 'a picked task group that is placed (MH-3 of table T-338)', frame: TASK_GROUP_PLACED },
     { what: 'the QN-12 chooser while parent tasks are armed', frame: PARENT_TASK_CHOICE(true) },
     { what: 'the QN-12 chooser while nothing is armed', frame: PARENT_TASK_CHOICE(false) },

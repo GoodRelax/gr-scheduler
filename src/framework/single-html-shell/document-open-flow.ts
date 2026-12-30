@@ -127,9 +127,9 @@ export function unusableMspdiValueHoldOf() {
     /** @purity non-pure */
     noteUnusableMspdiValue: (value: UnusableMspdiValue): void => void (told = value),
     /** @purity semi-pure-mutable */
-    readPredecessorLoopTaskNames: (): readonly (string | null)[] | null => ring,
+    readLoopTaskNames: (): readonly (string | null)[] | null => ring,
     /** @purity non-pure */
-    notePredecessorLoopTaskNames: (names: readonly (string | null)[]): void => void (ring = names),
+    noteLoopTaskNames: (names: readonly (string | null)[]): void => void (ring = names),
   }
 }
 
@@ -273,11 +273,11 @@ function importedFormatOf(format: ExchangeFormat): ImportedFormat {
 /** @purity non-pure */
 function acceptedIntake(
   hands: Pick<DocumentFileFlowHands, 'raiseNotification'>,
-  flow: Pick<OpeningFlow, 'noteUnusableMspdiValue' | 'notePredecessorLoopTaskNames'>,
+  flow: Pick<OpeningFlow, 'noteUnusableMspdiValue' | 'noteLoopTaskNames'>,
   decoded: DecodedIntake | RefusedIntake | UnreadableMspdi | BrokenIntake,
 ): DecodedIntake | BrokenIntake | null {
   if ('unlistedFaultCount' in decoded) {
-    if (decoded.loopTaskNames !== undefined) flow.notePredecessorLoopTaskNames(decoded.loopTaskNames)
+    if (decoded.loopTaskNames !== undefined) flow.noteLoopTaskNames(decoded.loopTaskNames)
     tellImportRefusals(hands, decoded.structureRefusals)
     tellUnlisted(hands, decoded.unlistedFaultCount)
     return null
@@ -288,7 +288,7 @@ function acceptedIntake(
   return null
 }
 
-type OpeningFlow = Pick<DocumentFileFlow, 'askHowToOpen' | 'askWhichFileToTakeFrom' | 'askWhetherToLeaveOutBrokenSpots' | 'askWhetherToTakeMspdiBaseline' | 'askWhetherToRemoveMissingReferences' | 'noteFileOpened' | 'forgetOpenedFile' | 'noteUnusableMspdiValue' | 'notePredecessorLoopTaskNames'>
+type OpeningFlow = Pick<DocumentFileFlow, 'askHowToOpen' | 'askWhichFileToTakeFrom' | 'askWhetherToLeaveOutBrokenSpots' | 'askWhetherToTakeMspdiBaseline' | 'askWhetherToRemoveMissingReferences' | 'noteFileOpened' | 'forgetOpenedFile' | 'noteUnusableMspdiValue' | 'noteLoopTaskNames'>
 
 const DOCUMENT_FORMAT_OF: { readonly [F in ImportedFormat]: FileFlowDocumentFormat } = { grsJson: 'IO-2', mspdi: 'IO-1' }
 
@@ -332,8 +332,11 @@ function applyingReadingOf(decoded: DecodedIntake): ApplyingReading {
 /** @purity non-pure */
 function tellImportRefusals(
   hands: Pick<DocumentFileFlowHands, 'raiseNotification'>,
-  refusals: readonly { readonly rule: string }[],
+  refusals: readonly { readonly rule: string; readonly loopTaskNames?: readonly (string | null)[] }[],
+  flow?: Pick<OpeningFlow, 'noteLoopTaskNames'>,
 ): void {
+  const ring = refusals.flatMap(/** @purity pure */ (one) => one.loopTaskNames ?? [])
+  if (flow !== undefined && ring.length > 0) flow.noteLoopTaskNames(ring)
   for (const [row, count] of notificationCountsOfImportRefusals(refusals)) hands.raiseNotification(row, count > 1 ? count : null)
 }
 
@@ -464,7 +467,7 @@ export async function openDocumentIntoHold(
   incoming = kept.document
   newer = withReferences(newer, kept.references)
   if (!kept.verdict.ok) {
-    tellImportRefusals(outer, kept.verdict.refusals)
+    tellImportRefusals(outer, kept.verdict.refusals, flow)
     return false
   }
 
