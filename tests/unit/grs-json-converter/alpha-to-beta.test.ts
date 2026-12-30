@@ -1048,6 +1048,7 @@ describe('DFC-4029: files the alpha GRS opened convert to files the beta GRS ope
       ['a milestone that stops at a time of day', { milestone: true, actualStart: '2026-12-03', stop: '2026-12-03T08:00:00' }, ['2026-12-03T08:00:00', '2026-12-03T08:00:00']],
       ['a task of no length at 00:00:00', { actualStart: '2026-12-03T00:00:00', stop: '2026-12-03T00:00:00' }, ['2026-12-03T00:00:00', '2026-12-03T00:00:00']],
       ['a task that starts after the finish time', { actualStart: '2026-12-03T18:00:00', stop: '2026-12-03' }, ['2026-12-03T18:00:00', '2026-12-04T00:00:00']],
+      ['a milestone reversed over a night', { milestone: true, actualStart: '2026-12-09T00:00:00', stop: '2026-12-08T17:00:00' }, ['2026-12-09T00:00:00', '2026-12-08T17:00:00']],
       ['a task reversed over a night', { actualStart: '2026-12-04T08:00:00', stop: '2026-12-03T17:00:00' }, ['2026-12-04T08:00:00', '2026-12-03T17:00:00']],
     ])('the actual dates of %s keep the day the alpha GRS showed', (_name, shape, written) => {
       const doc = baseDocument()

@@ -270,8 +270,8 @@ function taskDateTime(value, where, notes, side = 'start', finishTime = DEFAULT_
  * The start and an end of one pair of dates, kept in order. Each is written on its own side, so an end written at
  * the finish time, or a milestone's start, can pass the other date although the alpha GRS opened the pair in order;
  * the GRS refuses a reversed pair (IV-10, IV-21). The end then closes its day at 00:00:00 of the day after, and a
- * milestone's start whose time was filled takes the end; both keep the day the alpha GRS showed. A pair the file
- * itself held reversed stays.
+ * milestone's start whose time was filled takes the end; both keep the day the alpha GRS showed. A pair the
+ * file itself held reversed, over hours no one works, keeps its two instants.
  * @param {string | undefined} start @param {string | undefined} end
  * @param {{ start: unknown, end: unknown, endSide: Side }} held the values of the file
  * @returns {{ start: string | undefined, end: string | undefined }}
@@ -281,8 +281,10 @@ function pairInOrder(start, end, held) {
   if (start === undefined || end === undefined || end >= start) return { start, end }
   const [readStart, readEnd] = [alphaDateTimeOf(held.start), alphaDateTimeOf(held.end)]
   const closed = readEnd === null ? end : sideTextOf(readEnd, held.endSide, '00:00:00')
-  const isStartFilled = readStart !== null && sideTextOf(readStart, 'start', '00:00:00') !== start
-  return { start: closed < start && isStartFilled ? closed : start, end: closed }
+  if (closed >= start || readStart === null) return { start, end: closed }
+  const startHeld = sideTextOf(readStart, 'start', '00:00:00')
+  const isReversedInFile = readStart.time !== undefined && startHeld > closed
+  return { start: startHeld === start || isReversedInFile ? startHeld : closed, end: closed }
 }
 
 /**

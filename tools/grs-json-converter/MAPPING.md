@@ -40,7 +40,7 @@ Rules that hold for every row (not repeated in the rows):
   would stand before its start although the file held the two in order (`start` and `finish`, `actualStart` and `stop`
   or `actualFinish`, and the baseline `start` and `finish`), the finish takes `00:00:00` of the day after its day,
   which is the end of the same day, and a milestone's start whose time was filled takes the finish; the GRS refuses
-  a reversed pair (`IV-10`, `IV-21`). An exception `toDate` keeps `23:59:00` (the GRS day end, `textOfDayEnd`), as a
+  a reversed pair (`IV-10`, `IV-21`). A pair the file itself held reversed keeps its two date-times. An exception `toDate` keeps `23:59:00` (the GRS day end, `textOfDayEnd`), as a
   whole-day range (JDG-3342) (DFC-4029). A task
   date-time the alpha GRS could not read is dropped with a `DATA LOSS` note, and a missing planned end is
   filled as F2 fills it (the alpha open deleted such a task with its WBS subtree; the converter keeps the

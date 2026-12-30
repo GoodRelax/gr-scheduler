@@ -409,6 +409,8 @@ describe('CR-955: the calculated Actual Stop is the one the GRS calendar gives',
 
   it.each([
     ['a Planned Start with an offset', { start: '2026-12-14T08:00:00+09:00', actualStart: LATE_START, percentComplete: 40 }, LATE_START],
+    ['a Planned Finish with an offset and an Actual Start without a time', { finish: '2026-12-18T17:00:00Z', actualStart: '2026-12-15', percentComplete: 40 }, LATE_START],
+    ['a stop past 2149-12-31 and an Actual Start without a time', { actualStart: '2149-12-31', percentComplete: 40 }, '2149-12-31T08:00:00'],
     ['a second over 59', { finish: '2026-12-18T17:00:60', actualStart: LATE_START, percentComplete: 40 }, LATE_START],
     ['a day no calendar holds', { finish: '2026-02-30T08:00:00', actualStart: LATE_START, percentComplete: 40 }, LATE_START],
     ['an Actual Start with fractional seconds', { actualStart: '2026-12-14T08:00:00.000', percentComplete: 40 }, '2026-12-14T08:00:00.000'],
