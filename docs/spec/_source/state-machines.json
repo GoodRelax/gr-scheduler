@@ -2861,7 +2861,7 @@
         "RW-20"
        ],
        "note": {
-        "ja": "保存（`Ctrl` ＋ `S`）か、`U-54` で選んだエクスポートフォーマットか、直す前の保存 —— `beforeFixOverwrite`（`IC-157`。`SK-11` と同じ道で `GRS JSON` を書く）／ `beforeFixBackup`（`IC-158`。`RW-15` の選択面でバックアップを書く —— `SX-3`）／ `delayReportExport`（`IC-140`。遅延診断レポートを 表 T-024 の `IO-8` で書く —— 表 T-346 の `RW-7`）／ `delayFixRecordExport`（`IC-169`。修正の記録の表を `IO-9` で書く —— `RW-20`）。⭐ どの形も同じ書き込みの状態を通るので、上書きの問い（`QN-4`）への答えが書き込みに届き、答えの後に次の保存を受ける。⭐ `delayReportExport`・`delayFixRecordExport` が書く中身（レポートと修正の記録の表）は、入口を押した時点の窓の中身で取る —— 保存（`CS-4`）が押した時点の文書を書くのと同じであり、上書きの問いに答えるまでの間に窓が数え直しても、書く中身は変わらない"
+        "ja": "保存（`Ctrl` ＋ `S`）か、`U-54` で選んだエクスポートフォーマットか、直す前の保存。形は `kind`（`save`・`export`・`beforeFixOverwrite`・`beforeFixBackup`・`delayReportExport`・`delayFixRecordExport`）を持つ組であり、`export` は選んだ形式の行 ID（表 T-024 の `IO-n`）を `format` に持つ —— `beforeFixOverwrite`（`IC-157`。`SK-11` と同じ道で `GRS JSON` を書く）／ `beforeFixBackup`（`IC-158`。`RW-15` の選択面でバックアップを書く —— `SX-3`）／ `delayReportExport`（`IC-140`。遅延診断レポートを 表 T-024 の `IO-8` で書く —— 表 T-346 の `RW-7`）／ `delayFixRecordExport`（`IC-169`。修正の記録の表を `IO-9` で書く —— `RW-20`）。⭐ どの形も同じ書き込みの状態を通るので、上書きの問い（`QN-4`）への答えが書き込みに届き、答えの後に次の保存を受ける。⭐ `delayReportExport`・`delayFixRecordExport` が書く中身（レポートと修正の記録の表）は、入口を押した時点の窓の中身で取る —— 保存（`CS-4`）が押した時点の文書を書くのと同じであり、上書きの問いに答えるまでの間に窓が数え直しても、書く中身は変わらない"
        }
       },
       {
@@ -3670,7 +3670,7 @@
     },
     {
      "name": "isMspdiExport",
-     "condition": "event.writeForm == 'IO-1'",
+     "condition": "event.writeForm.kind == 'export' && event.writeForm.format == 'IO-1'",
      "evidence": [
       "FR-057",
       "IO-1"
@@ -9450,7 +9450,7 @@
         "FR-057"
        ],
        "note": {
-        "ja": "OK のときに書く形式（`IO-1`）"
+        "ja": "OK のときに書く形式 —— `kind` が `export` で `format` が `IO-1` の `writeForm`（`documentFileWriteAsked` が運んだ組のまま）"
        }
       }
      ],
