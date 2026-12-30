@@ -33,17 +33,20 @@ const PRESS_STUB = `(() => {
   const toB64 = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s) }
   window.showSaveFilePicker = async (options) => {
     const name = (options && options.suggestedName) || 'saved'
+    // Why: the handle reads back what was last written through it, as a real file does; GRS compares that content before writing the opened file again (IMPS-2140).
+    let content = new Uint8Array(0)
     return {
       kind: 'file', name,
       queryPermission: async () => 'granted', requestPermission: async () => 'granted',
       isSameEntry: async (other) => Boolean(other) && other.name === name,
-      getFile: async () => new File([''], name),
+      getFile: async () => new File([content], name),
       createWritable: async () => {
         const parts = []
         return {
           write: async (chunk) => { parts.push(chunk && chunk.type === 'write' ? chunk.data : chunk) },
           close: async () => {
             const u8 = new Uint8Array(await new Blob(parts).arrayBuffer())
+            content = u8
             window.__grsSaved.push({ name, text: new TextDecoder().decode(u8), b64: toB64(u8) })
           },
           abort: async () => {},
