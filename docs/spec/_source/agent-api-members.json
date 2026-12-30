@@ -42,7 +42,7 @@
     "A refusal is a value, not an error: the refusal names the reason and carries the current stamp, never the document. Read again what you need, then retry.",
     "While the person is dragging, typing in place or answering a question, writes are refused; try again shortly.",
     "Before you move a task that has an actual start (actualStart) or an actual finish (actualFinish), ask the person how to move the plan and how to move the actual, unless the person already said so in this conversation. For the plan, offer the start only, the finish only, both, or neither; for the actual, offer the start only, the finish only (actualFinish on a Finished task, stop on a task in progress or suspended), both, or neither. Ask once for all the tasks with an actual date in one request. Move the plan with editTask and the actual with setTaskProgressStatus, keeping the progress status, in one applyCommands batch; setTaskProgressStatus needs every actual date the progress status holds (actualStart, stop or actualFinish, and resume), the unchanged dates included. shiftScheduleByMinutes and shiftScheduleToStartDay move the actual dates and the status date together with the plan, so a shift of the whole schedule needs no question.",
-    "To save, pass fileName to an export tool: the relay writes into the save folder the person chose in the relay's settings. If the file exists you may be refused with fileExists: ask the person before passing canOverwrite true, unless the person told you not to ask in this conversation. A request to save again under the same name is not permission to replace the file: ask once even then. The old file is kept as .bak. To open a file, call requestOpenFile: the person picks the file in the person's own file window.",
+    "To save, pass fileName to an export tool: the relay writes into the save folder the person chose in the relay's settings. If the file exists you may be refused with fileExists: ask the person before passing canOverwrite true, unless the person told you not to ask in this conversation. A request to save again under the same name is not permission to replace the file: ask once even then. The old file is kept in the same folder with -auto-bak added to the name (for example plan-auto-bak.json). To open a file, call requestOpenFile: the person picks the file in the person's own file window.",
     "After another program, such as GRS CLI, changed the file that is open on the GRS page, call reopenFile: GRS reads the file again and the person does not open the file again. Before you change the file with another program, ask the person to save the unsaved edits on the GRS page.",
     "A key that starts with # is a note that GRS keeps for itself, not an MSPDI element. No XML element name can contain #, so the key never collides with an MSPDI element. GRS never writes a key that starts with # to MSPDI. Do not add, rename, change or delete a key that starts with # or the value of the key.",
     "The descriptions here use no row ids of the GRS specification; the GRS specification is at https://goodrelax.github.io/gr-scheduler/spec-html/"
@@ -1189,8 +1189,8 @@
       "name": "canOverwrite",
       "type": "boolean",
       "meaning": {
-       "ja": "既にあるファイルを上書きするか —— 取次の設定「上書きの前に確認する」が入っているあいだは `true` が無ければ `fileExists` で拒むので、人に問うてから渡す（上書きの前の中身は `.bak` に 1 世代残る）",
-       "en": "Whether to replace a file that exists. While the relay's 'confirm before overwrite' setting is on, an existing file is refused with fileExists unless canOverwrite is true; ask the person first, unless the person told you not to ask in this conversation. The old file is kept as <name>.bak"
+       "ja": "既にあるファイルを上書きするか —— 取次の設定「上書きの前に確認する」が入っているあいだは `true` が無ければ `fileExists` で拒むので、人に問うてから渡す（上書きの前の中身は、名に `-auto-bak` を入れた控えに 1 世代残る）",
+       "en": "Whether to replace a file that exists. While the relay's 'confirm before overwrite' setting is on, an existing file is refused with fileExists unless canOverwrite is true; ask the person first, unless the person told you not to ask in this conversation. The old file is kept in the same folder with -auto-bak added to the name (for example plan-auto-bak.json)"
       }
      }
     ]
@@ -1231,8 +1231,8 @@
       "name": "canOverwrite",
       "type": "boolean",
       "meaning": {
-       "ja": "既にあるファイルを上書きするか —— 取次の設定「上書きの前に確認する」が入っているあいだは `true` が無ければ `fileExists` で拒むので、人に問うてから渡す（上書きの前の中身は `.bak` に 1 世代残る）",
-       "en": "Whether to replace a file that exists. While the relay's 'confirm before overwrite' setting is on, an existing file is refused with fileExists unless canOverwrite is true; ask the person first, unless the person told you not to ask in this conversation. The old file is kept as <name>.bak"
+       "ja": "既にあるファイルを上書きするか —— 取次の設定「上書きの前に確認する」が入っているあいだは `true` が無ければ `fileExists` で拒むので、人に問うてから渡す（上書きの前の中身は、名に `-auto-bak` を入れた控えに 1 世代残る）",
+       "en": "Whether to replace a file that exists. While the relay's 'confirm before overwrite' setting is on, an existing file is refused with fileExists unless canOverwrite is true; ask the person first, unless the person told you not to ask in this conversation. The old file is kept in the same folder with -auto-bak added to the name (for example plan-auto-bak.json)"
       }
      }
     ]
@@ -1273,8 +1273,8 @@
       "name": "canOverwrite",
       "type": "boolean",
       "meaning": {
-       "ja": "既にあるファイルを上書きするか —— 取次の設定「上書きの前に確認する」が入っているあいだは `true` が無ければ `fileExists` で拒むので、人に問うてから渡す（上書きの前の中身は `.bak` に 1 世代残る）",
-       "en": "Whether to replace a file that exists. While the relay's 'confirm before overwrite' setting is on, an existing file is refused with fileExists unless canOverwrite is true; ask the person first, unless the person told you not to ask in this conversation. The old file is kept as <name>.bak"
+       "ja": "既にあるファイルを上書きするか —— 取次の設定「上書きの前に確認する」が入っているあいだは `true` が無ければ `fileExists` で拒むので、人に問うてから渡す（上書きの前の中身は、名に `-auto-bak` を入れた控えに 1 世代残る）",
+       "en": "Whether to replace a file that exists. While the relay's 'confirm before overwrite' setting is on, an existing file is refused with fileExists unless canOverwrite is true; ask the person first, unless the person told you not to ask in this conversation. The old file is kept in the same folder with -auto-bak added to the name (for example plan-auto-bak.json)"
       }
      }
     ]
@@ -1316,8 +1316,8 @@
       "name": "canOverwrite",
       "type": "boolean",
       "meaning": {
-       "ja": "既にあるファイルを上書きするか —— 取次の設定「上書きの前に確認する」が入っているあいだは `true` が無ければ `fileExists` で拒むので、人に問うてから渡す（上書きの前の中身は `.bak` に 1 世代残る）",
-       "en": "Whether to replace a file that exists. While the relay's 'confirm before overwrite' setting is on, an existing file is refused with fileExists unless canOverwrite is true; ask the person first, unless the person told you not to ask in this conversation. The old file is kept as <name>.bak"
+       "ja": "既にあるファイルを上書きするか —— 取次の設定「上書きの前に確認する」が入っているあいだは `true` が無ければ `fileExists` で拒むので、人に問うてから渡す（上書きの前の中身は、名に `-auto-bak` を入れた控えに 1 世代残る）",
+       "en": "Whether to replace a file that exists. While the relay's 'confirm before overwrite' setting is on, an existing file is refused with fileExists unless canOverwrite is true; ask the person first, unless the person told you not to ask in this conversation. The old file is kept in the same folder with -auto-bak added to the name (for example plan-auto-bak.json)"
       }
      }
     ]
@@ -1358,8 +1358,8 @@
       "name": "canOverwrite",
       "type": "boolean",
       "meaning": {
-       "ja": "既にあるファイルを上書きするか —— 取次の設定「上書きの前に確認する」が入っているあいだは `true` が無ければ `fileExists` で拒むので、人に問うてから渡す（上書きの前の中身は `.bak` に 1 世代残る）",
-       "en": "Whether to replace a file that exists. While the relay's 'confirm before overwrite' setting is on, an existing file is refused with fileExists unless canOverwrite is true; ask the person first, unless the person told you not to ask in this conversation. The old file is kept as <name>.bak"
+       "ja": "既にあるファイルを上書きするか —— 取次の設定「上書きの前に確認する」が入っているあいだは `true` が無ければ `fileExists` で拒むので、人に問うてから渡す（上書きの前の中身は、名に `-auto-bak` を入れた控えに 1 世代残る）",
+       "en": "Whether to replace a file that exists. While the relay's 'confirm before overwrite' setting is on, an existing file is refused with fileExists unless canOverwrite is true; ask the person first, unless the person told you not to ask in this conversation. The old file is kept in the same folder with -auto-bak added to the name (for example plan-auto-bak.json)"
       }
      }
     ]
@@ -1400,8 +1400,8 @@
       "name": "canOverwrite",
       "type": "boolean",
       "meaning": {
-       "ja": "既にあるファイルを上書きするか —— 取次の設定「上書きの前に確認する」が入っているあいだは `true` が無ければ `fileExists` で拒むので、人に問うてから渡す（上書きの前の中身は `.bak` に 1 世代残る）",
-       "en": "Whether to replace a file that exists. While the relay's 'confirm before overwrite' setting is on, an existing file is refused with fileExists unless canOverwrite is true; ask the person first, unless the person told you not to ask in this conversation. The old file is kept as <name>.bak"
+       "ja": "既にあるファイルを上書きするか —— 取次の設定「上書きの前に確認する」が入っているあいだは `true` が無ければ `fileExists` で拒むので、人に問うてから渡す（上書きの前の中身は、名に `-auto-bak` を入れた控えに 1 世代残る）",
+       "en": "Whether to replace a file that exists. While the relay's 'confirm before overwrite' setting is on, an existing file is refused with fileExists unless canOverwrite is true; ask the person first, unless the person told you not to ask in this conversation. The old file is kept in the same folder with -auto-bak added to the name (for example plan-auto-bak.json)"
       }
      }
     ]
@@ -3099,7 +3099,7 @@
       "name": "backupFilePath",
       "type": "string | null",
       "meaning": {
-       "ja": "上書きの前の中身を移した `.bak` の絶対の所（保存先のフォルダの下） —— 上書きでなければ `null`"
+       "ja": "上書きの前の中身を移した控え（名に `-auto-bak` を入れたファイル）の絶対の所（保存先のフォルダの下） —— 上書きでなければ `null`"
       }
      }
     ],
