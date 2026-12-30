@@ -67,7 +67,7 @@
     "Dependencies. A dependency sits in the predecessorLinks list of the later task and names the earlier task by predecessorUid.",
     "PredecessorLink.type is a number: 0 finish-to-finish, 1 finish-to-start, 2 start-to-finish, 3 start-to-start.",
     "linkLag is in tenths of a minute whatever lagFormat says: one working day of lag is project.minutesPerDay x 10.",
-    "GRS checks five task fields in GRS JSON (actualStart, actualStop, isSuspended, plannedResume and actualFinish). An unstarted task omits all five fields. A task in progress has only actualStart and actualStop. A suspended task has actualStart, actualStop and the flag isSuspended with the value true. Only a suspended task can include plannedResume. A finished task has only actualStart and actualFinish. GRS rejects conflicting combinations, including isSuspended set to false. GRS JSON omits the calculated percentage. GRS calculates `actualToPlannedDurationPercent` as round(actual duration in minutes / planned duration in minutes × 100). An unstarted task has a value of 0. When planned duration is zero, a finished task has a value of 100 and an unfinished task has a value of 0. A finished task can have a value below or above 100. A task reaches completion only when `actualStart` and `actualFinish` have values. `actualStop` marks the last day of actual work on an unfinished task. Only a suspended task has `isSuspended` set to true.",
+    "GRS checks five task fields in GRS JSON (actualStart, actualStop, isSuspended, plannedResume and actualFinish). An unstarted task omits all five fields. A task in progress has only actualStart and actualStop. A suspended task has actualStart, actualStop and the flag isSuspended with the value true. Only a suspended task can include plannedResume. A finished task has only actualStart and actualFinish. GRS rejects conflicting combinations, including isSuspended set to false. GRS JSON omits the calculated percentage. GRS calculates `actualToPlannedDurationPercent` as round(actual duration in minutes / planned duration in minutes * 100). An unstarted task has a value of 0. When planned duration is zero, a finished task has a value of 100 and an unfinished task has a value of 0. A finished task can have a value below or above 100. A task reaches completion only when `actualStart` and `actualFinish` have values. `actualStop` marks the last day of actual work on an unfinished task. Only a suspended task has `isSuspended` set to true.",
     "New uids. Tasks, resources, assignments and calendars share one counter: a new uid is scheduleData.highestIssuedUid plus 1, and uids are never reused. In one applyCommands batch each create takes the next number, so a later command of the same batch can name the new uid.",
     "Milestones. Task.milestone is the fact; the task style draws the milestone: a milestone has milestoneShape, any other task has taskShape.",
     "Absent values. A value that is not there is a property left out, never null; to remove an optional property, name the property in the clear list of an edit command.",
@@ -552,7 +552,8 @@
       "⭐ ステータスの列（`SQ-5`）は、遅延診断を出していないときの値（行の `progressStatus` と `progressStatusMark` —— `AV-40`）で返す —— 診断の値（表 T-315 の `DG-1` 〜 `DG-3`）は `AM-19` の 表 T-317 の `DX-8` が返す（`FR-134` の、AI へ渡す道は 1 つ）。",
       "⚠️ 遅延診断はしない —— ステータスの遅れは、予定の日が基準日を過ぎたタスク・マイルストーン（表 T-021b）を返すだけであり、信用できない・要修正 (?)・ボトルネック・ボトルネック経路 (!!) は入らない。",
       "`taskRowCount` は語と列のフィルターが残したタスクの行の数であり、マイルストーンも親タスクも 1 行に数える（マイルストーンの行は `milestone` が真）。",
-      "`readSearchRows` は予定を `start`・`finish`（`SQ-3`・`SQ-4`）、予実期間比を `actualToPlannedDurationPercent`（`SQ-11`）、実績の開始と終了を `actualStart`・`actualFinish`（`SQ-12`・`SQ-13`）で返す。マイルストーンの `finish` は `start` と同じ値を持つ。",
+      "`readSearchRows` は予定を `start`・`finish`（`SQ-3`・`SQ-4`）、予実期間比を `actualToPlannedDurationPercent`（`SQ-11`）、実績の開始と終了を `actualStart`・`actualFinish`（`SQ-12`・`SQ-13`）で返す。",
+      "マイルストーンの `finish` は `start` と同じ値を持つ。",
       "正確な遅延の解析には遅延診断（`readDelayDiagnosis`、`AM-19`）が要る"
      ],
      "en": [
@@ -561,7 +562,7 @@
       "With followsScreenFiltersAndSort true (the default) the column filters and sort the person has set on the task table are applied, so you get the same rows in the same order as on screen. To change the filters and sort as the person would, send editTableWindow through applyCommands; the person's table changes too.",
       "Up to limit task rows (at most 100) are returned from offset. The answer lists the task table's columns (columnKey, on-screen names, value type), the total task row count (taskRowCount) and the next offset. taskRowCount counts every task row the word and the filters keep, milestones and parent tasks included; a milestone row has milestone true.",
       "Each task row gives the plan in start and finish, Actual to Planned Duration in actualToPlannedDurationPercent and the actual dates in actualStart and actualFinish. A milestone has the same start and finish. The task table uses actualToPlannedDurationPercent for filtering and sorting.",
-      "GRS calculates `actualToPlannedDurationPercent` as round(actual duration in minutes / planned duration in minutes × 100). An unstarted task has a value of 0. When planned duration is zero, a finished task has a value of 100 and an unfinished task has a value of 0. A finished task can have a value below or above 100. A task reaches completion only when `actualStart` and `actualFinish` have values. `actualStop` marks the last day of actual work on an unfinished task. Only a suspended task has `isSuspended` set to true.",
+      "GRS calculates `actualToPlannedDurationPercent` as round(actual duration in minutes / planned duration in minutes * 100). An unstarted task has a value of 0. When planned duration is zero, a finished task has a value of 100 and an unfinished task has a value of 0. A finished task can have a value below or above 100. A task reaches completion only when `actualStart` and `actualFinish` have values. `actualStop` marks the last day of actual work on an unfinished task. Only a suspended task has `isSuspended` set to true.",
       "The status column only compares dates with the status date; for the exact delay analysis call readDelayDiagnosis."
      ]
     },
@@ -639,7 +640,8 @@
     "carries": {
      "ja": [
       "条件の全部に当たるタスクを、選んだ列だけで返す（`FR-388` の 表 T-758）。",
-      "呼び出し元が `progressStatus` を選ぶと、`readTasks` は完了したタスクに `finished` を返す。予実期間比の列名は `actualToPlannedDurationPercent` である。",
+      "呼び出し元が `progressStatus` を選ぶと、`readTasks` は完了したタスクに `finished` を返す。",
+      "予実期間比の列名は `actualToPlannedDurationPercent` である。",
       "画面の列のフィルターと並べ替えには従わず、画面も文書も変えない。"
      ],
      "en": [
@@ -648,7 +650,7 @@
       "matchingTaskCount is the number of tasks that meet the conditions across all pages.",
       "A task is Delayed when the task is unfinished and, compared with the status date, is in progress past the planned finish, not started past the planned start, or suspended past the planned resume date. GRS refuses isDelayedOnly true when the document has no status date.",
       "missingTaskUids lists the uids in taskUids that name no task in the document; a task that another condition leaves out is not listed.",
-      "GRS calculates `actualToPlannedDurationPercent` as round(actual duration in minutes / planned duration in minutes × 100). An unstarted task has a value of 0. When planned duration is zero, a finished task has a value of 100 and an unfinished task has a value of 0. A finished task can have a value below or above 100. A task reaches completion only when `actualStart` and `actualFinish` have values. `actualStop` marks the last day of actual work on an unfinished task. Only a suspended task has `isSuspended` set to true.",
+      "GRS calculates `actualToPlannedDurationPercent` as round(actual duration in minutes / planned duration in minutes * 100). An unstarted task has a value of 0. When planned duration is zero, a finished task has a value of 100 and an unfinished task has a value of 0. A finished task can have a value below or above 100. A task reaches completion only when `actualStart` and `actualFinish` have values. `actualStop` marks the last day of actual work on an unfinished task. Only a suspended task has `isSuspended` set to true.",
       "To search by a word, call readSearchRows."
      ]
     },
@@ -891,7 +893,9 @@
      "ja": [
       "一括の書き込み。",
       "原子的に適用し、受理したか否かを値で返す",
-      "`grs-commands.schema.json` は、表 T-108 のうち `Agent API` が受け付ける命令と引数を定める（表 T-035 の `AG-12` の ⑧）。`setTaskProgressStatus`（`CM-13`）は、進行中と中断に `actualStop` を使い、再開予定日がある中断だけに `plannedResume` を使う。画面専用の `CM-15` と復元用の引数は公開の対象から外れる。"
+      "`grs-commands.schema.json` は、表 T-108 のうち `Agent API` が受け付ける命令と引数を定める（表 T-035 の `AG-12` の ⑧）。",
+      "`setTaskProgressStatus`（`CM-13`）は、進行中と中断に `actualStop` を使い、再開予定日がある中断だけに `plannedResume` を使う。",
+      "画面専用の `CM-15` と復元用の引数は公開の対象から外れる。"
      ],
      "en": [
       "Writes a batch of commands atomically: every command is applied or the whole batch is refused.",
@@ -3665,7 +3669,7 @@
       "name": "key",
       "type": "string",
       "meaning": {
-       "ja": "修正案の鍵（`<findingReason>:<taskUid>:<propertyField>:<相手のタスクの uid>`）。GRS は依存線の相手の `uid` で同じタスクの複数の依存線を区別する。GRS は該当する値がない位置に `-` を置く（例 `dependencyBetweenParentAndChild:12:-:15`、BGQA88 の問 9、CR-919）。"
+       "ja": "修正案の鍵 —— `<findingReason>:<taskUid>:<propertyField>:<相手のタスクの uid>` の形 —— 4 つ目は依存線の指摘のもう一方の端のタスクの `uid` で、同じタスクの 2 本の依存線の行を見分ける —— 行が持たない所は `-`（例 `dependencyBetweenParentAndChild:12:-:15`、BGQA88 の問 9、CR-919）"
       }
      },
      {
@@ -3936,7 +3940,7 @@
       "name": "action",
       "type": "string",
       "meaning": {
-       "ja": "択の直し（`deleteDependency`・`keepDependencyDeleteDuplicates`・`finishChildrenAtParentActualFinish`・`finishPredecessorsAtMilestoneActualFinish`・`markStarted`・`markFinished`・`markStillInProgress`・`clearSuspensionValues` ほか、JDG-4475）"
+       "ja": "択の直し（`deleteDependency`・`keepDependencyDeleteDuplicates`・`finishChildrenAtParentActualFinish`・`finishPredecessorsAtMilestoneActualFinish` ほか、JDG-4475）"
       }
      },
      {
@@ -4446,7 +4450,7 @@
       "name": "actualToPlannedDurationPercent",
       "type": "number",
       "meaning": {
-       "ja": "予実期間比（%、`FR-012`）。呼び出し元が予実期間比を選んだときだけ、`readTasks` は予実期間比を返す。"
+       "ja": "予実期間比（%、`FR-012`） —— 選ばなかった列は持たない"
       },
       "optional": true
      },

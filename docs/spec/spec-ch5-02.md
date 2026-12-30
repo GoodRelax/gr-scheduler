@@ -260,7 +260,7 @@ stateDiagram-v2
 | LC-4 | 4 | ラベルを打ち切る | `truncateWidthInHalfWidthChars` | `01-04-requirements.md` の `FR-002` |
 | LC-5 | 5 | ラベルの幅を概算する | 半角の字の数 × フォント × `halfWidthCharWidthOfFont` ＋ 全角の字の数 × フォント × `S-650`（タスクグループパネルのタスクグループ名には、`FR-085` の `IMPS-1967` のとおり、2 つの係数に `S-652`・`S-653` を渡す） | `FR-093` |
 | LC-6 | 6 | ラベルの置き場所を決める | 幅と基準の幅 | `01-04-requirements.md` の `FR-109` の 表 T-272 と 表 T-273 |
-| LC-7 | 7 | 占有幅を合算する | 外へ出したラベル・担当・完了率 | 表 T-038 |
+| LC-7 | 7 | 占有幅を合算する | 外へ出したラベル・担当・予実期間比 | 表 T-038 |
 | LC-8 | 8 | 段を割り当てる | 占有幅 | 表 T-014 の `ST-2` / `ST-3` |
 | LC-9 | 9 | タスクグループを木の順に並べ、帯高と縦位置を決める | 段数・タスクグループの親子 | 表 T-014 の `ST-9` ／ `AT-55` |
 | LC-10 | 10 | 両端が文書の座標に立つ依存線の経路を引く | 端点の座標 ／ `Task Group Lanes` と帯（表 T-221 の `LF-14`）。<br>⭐ 両端が文書の座標に立つ線の経路は、文書の座標で引く（`NFR-002` の 表 T-743 の `IMPS-2074`）。<br>⭐ 本段は、端が見えているかの答えと省き方を出さない —— 表示位置で答えが変わるので、描くフレームで、見えている範囲に掛かる線だけについて決める（`IMPS-2076`）。<br>端の一方でもピン止めの帯に立つ線と、送った先の印を付けた線の経路は、描くフレームで引く（`IMPS-2075`）。<br>⭐ 描くフレームが引く経路と決める省き方は、表 T-068 の外である —— 表 T-068 を通り直すことではなく、`ScheduleGeometry` を読んで表示位置を当てる仕事である（`IMPS-2077`） | 表 T-018a ／ `01-04-requirements.md` の 表 T-303 |
@@ -320,7 +320,8 @@ stateDiagram-v2
 | RV-6 | 予定バーの右端 | `finish` の日の翌暦日の列の左端 —— 帯は `start` の日の列の左端から `finish` の日の列までを、両端を含めて覆う（`RV-1` と同じ求め方）。<br>開始日と終了日が同じなら 1 日の列を覆う。<br>マイルストーンには当たらない —— 菱形は `start` の日の列の左端を中心に立つ<br>時刻を表示しているとき（`01-04-requirements.md` の `FR-158`）は、右端は終わりの瞬間の位置、左端は開始の瞬間の位置、マイルストーンの菱形は開始の瞬間の位置を中心に立つ。<br>時刻を表示しないときは、本行のとおり日の列で描く（終わりの日は同書の `FR-054` の終了の側の日） | `ScheduleLayout` | `FR-018` |
 | RV-7 | 予実期間比 | `FR-012` の式と予定の期間が 0 のときの規則 | `Schedule` | `FR-012` |
 
-GRS は表 T-069 の値を必要な時点で求める。GRS は計算結果を文書に保存しない。
+GRS は表 T-069 の値を必要な時点で求める。  
+GRS は計算結果を文書に保存しない。
 
 `RV-2` 〜 `RV-4` を `Schedule`（`CP-1`）が持つのは、いずれもスケジュールデータの群の列だけから決まる純粋な判定だからである。  
 公開する名前は 表 T-064 の `PI-1` が持つ。
@@ -420,7 +421,7 @@ GRS は表 T-069 の値を必要な時点で求める。GRS は計算結果を�
 | MN-7 | ⭐ **画面のモデルを `Entity` に置いた**（`CP-35` / `CP-36`） | 描く直前にその場で割り付ける | **`LR-6` により、矩形も画面の値もブラウザー無しで決まる。<br>** エクスポートが文書だけの純粋関数になり、エクスポートが通る値（`CP-35`）と画面にしか要らない値（`CP-36`）が 2 小層の境目で分かれる | 現在値は `Framework` が持つので（`LY-5`）、毎フレーム引数で内側へ渡す |
 | MN-8 | ⭐ **`Schedule Canvas` の外側の UI パーツを組み立てるコンポーネントを立てた**（`CP-37` / `CP-38`） | 描画が 1 つで `Schedule Canvas` も外側も描く | 表 T-075 の `UF-61` 〜 `UF-69` が受ける要求を、組み立てる側で受けるコンポーネントが 1 つも無かった。<br> `FR-080` の `WY-2` が除外を持つのは透かしの層だけなので、外側を `Schedule Canvas` と同じ出口に混ぜられない | コンポーネントが 2 つ、層をまたぐインターフェースが 1 本増えた |
 | MN-9 | 保存しない状態をステートマシンで持つ（ADR-002） | シェルのクロージャが値を直に持つ | 同じガードがコピーで並び、`await` をまたいで現在値を読み書きする形が残る（`R4`）。<br>遷移を図と試験で確かめられない | 出来事と副作用の型を書く手間。<br>原稿と遷移の関数を契約試験で結ぶ手間 |
-| MN-10 | `MSPDI` の元の進捗とインポート時の `GRS` の進捗をタスクごとに記録する（ADR-004） | `GRS` が常に計算値を書き戻す | `GRS` が日付から進捗を決め、進捗に変更のないタスクでは相手の記録を保つ | 記録の分だけ `GRS JSON` が大きくなる。<br>計算方法を変えるときに記録の変換が要る |
+| MN-10 | （欠番 —— CR-949 で消した —— `GRS` は `MSPDI` の元の進捗とインポート時の進捗を記録せず、常に日付から進捗を計算する（ADR-004） —— 席番号を別の物に割り当て直さない） | — | — | — |
 
 `R2.20`（MUST）が、キャッシュを用いる場合に 4 点を本節の ADR に置くことを求めている。
 
@@ -732,111 +733,221 @@ flowchart TB
 
 ADR-003 — 実績の日付と長さ / Actual dates and duration
 
-**Context** —— GRS が実績の長さだけを保存すると、GRS は非稼働日に利用者が置いた実績バーの端を復元できない（`JDG-67`、`JDG-69`、CR-376）。
+**Context** —— GRS が実績の長さだけを保存すると、GRS は非稼働日に利用者が置いた実績バーの端を復元できない（JDG-67、JDG-69、CR-376）。
 
 GRS cannot recover an endpoint on a nonworking day from duration alone.
 
-**Decision** —— GRS は `Task.actualStart` から、完了前は `Task.actualStop` まで、完了後は `Task.actualFinish` までを一つの区間として記録する。GRS は中断中も区間内の稼働時間を実績に数える。GRS は中断中だけ `Task.isSuspended` に `true` を持ち、再開予定日が決まったときだけ `Task.plannedResume` を持つ。GRS は表 T-019a の組に合わない GRS JSON の読み込みを理由付きで断る。
+**Decision** —— GRS は `Task.actualStart` から、完了前は `Task.actualStop` まで、完了後は `Task.actualFinish` までを一つの区間として記録する。  
+GRS は中断中も区間内の稼働時間を実績に数える。  
+GRS は中断中だけ `Task.isSuspended` に `true` を持ち、再開予定日が決まったときだけ `Task.plannedResume` を持つ。  
+GRS は表 T-019a の組に合わない GRS JSON の読み込みを理由付きで断る。
 
 GRS records one interval from `Task.actualStart` to `Task.actualStop` before completion or `Task.actualFinish` after completion. GRS counts working time during suspensions. Only suspended tasks carry `Task.isSuspended` set to `true` and optionally `Task.plannedResume`. GRS rejects inconsistent combinations with a reason under table T-019a.
 
-**Status** —— `Accepted`。持ち主は BGQA135 で実績の表し方を決めた。The owner approved the representation in BGQA135.
+**Status** —— `Accepted`。  
+持ち主は BGQA135 で実績の表し方を決めた。  
+The owner approved the representation in BGQA135.
 
-**Consequences** —— GRS は日付とカレンダーから実績の長さと予実期間比を求める。GRS JSON は個々の中断の履歴も `Task.percentComplete` も持たない。MSP は実績最終日を動かすことがある（ADR-004）。
+**Consequences** —— GRS は日付とカレンダーから実績の長さと予実期間比を求める。  
+GRS JSON は個々の中断の履歴も `Task.percentComplete` も持たない。  
+MSP は実績最終日を動かすことがある（ADR-004）。
 
 GRS derives actual duration and the actual to planned duration percentage from dates and the calendar. GRS JSON omits individual suspension intervals and `Task.percentComplete`. MSP may move the actual stop (ADR-004).
 
 ADR-004 — 日付に基づく MSPDI の受け渡し / Date-based MSPDI exchange
 
-**Context** —— GRS は着手後も予定を保つ。MSP は着手後に `Start` と `Finish` を最新の予測に変える。持ち主は「MSP に過剰に合わせ込むべきではない」と判断した。
+**Context** —— GRS は着手後も予定を保つ。  
+MSP は着手後に `Start` と `Finish` を最新の予測に変える。  
+持ち主は「MSP に過剰に合わせ込むべきではない」と判断した。
 
 GRS keeps the plan after work starts. MSP updates `Start` and `Finish` to reflect the latest forecast. The owner wanted exchange rules that also work with other applications.
 
-**Decision** —— GRS は日付から進捗ステータスを決める。GRS は置き換えでも合流でも `Start` と `Finish` を予定として読む。GRS は前回予定だけに `Baseline` 番号 0 を使い、前回予定を置き換える前に利用者に尋ねる。GRS は上限の範囲で入力を別の領域で検証する。GRS は表 T-762 に従って不正なタスクと参照先のない先行の指定を一覧に出す。GRS はファイル全体の検証に成功したときだけ文書に結果を反映する。
+**Decision** —— GRS は日付から進捗ステータスを決める。  
+GRS は置き換えでも合流でも `Start` と `Finish` を予定として読む。  
+GRS は前回予定だけに `Baseline` 番号 0 を使い、前回予定を置き換える前に利用者に尋ねる。  
+GRS は上限の範囲で入力を別の領域で検証する。  
+GRS は表 T-762 に従って不正なタスクと参照先のない先行の指定を一覧に出す。  
+GRS はファイル全体の検証に成功したときだけ文書に結果を反映する。
 
 GRS derives progress status from dates. GRS reads `Start` and `Finish` as the plan for replacements and merges, reserves Baseline 0 for `scheduleData.baselineTasks` and asks before replacing the baseline. GRS validates input separately within resource limits, lists skipped tasks and missing predecessor links under table T-762 and commits only after successful file validation.
 
-GRS は編集の有無を問わず表 T-764 で出力値を決める。GRS は未着手なら予定の両端、進行中と中断中なら実績開始日と予定終了日、完了後なら実績の両端を書く。GRS は全タスクに `RemainingDuration` と `CalendarUID` を書き、`IgnoreResourceCalendar` に 1 を書く。GRS は終了の側の深夜 0 時を翌日の `00:00:00` と書く。GRS は進捗の控えと変更の比較を廃止する。GRS は出力規則と競合する原値を `grs.passthrough` からも戻さない。GRS はスロープの枠を含む残りの持ち回りを保つ。GRS は実行前に同じ制限事項を毎回示す。GRS は着手後の担当の交代を許し、交代を通知しない。
+GRS は編集の有無を問わず表 T-764 で出力値を決める。  
+GRS は未着手なら予定の両端、進行中と中断中なら実績開始日と予定終了日、完了後なら実績の両端を書く。  
+GRS は全タスクに `RemainingDuration` と `CalendarUID` を書き、`IgnoreResourceCalendar` に 1 を書く。  
+GRS は終了の側の深夜 0 時を翌日の `00:00:00` と書く。  
+GRS は進捗の控えと変更の比較を廃止する。  
+GRS は出力規則と競合する原値を `grs.passthrough` からも戻さない。  
+GRS はスロープの枠を含む残りの持ち回りを保つ。  
+GRS は実行前に同じ制限事項を毎回示す。  
+GRS は着手後の担当の交代を許し、交代を通知しない。
 
 GRS uses table T-764 for every export regardless of edits. GRS exports planned dates before work starts, actual start and planned finish during work and actual dates on completion. GRS writes remaining duration, calendar UID and the instruction to ignore resource calendars on every task and writes midnight finishes as the start of the following day. GRS drops progress snapshots and comparisons, suppresses conflicting originals even in `grs.passthrough` and preserves unrelated content including slope fields. GRS always shows the same limitations before execution and permits reassignment after work starts without a notice.
 
-**Status** —— `Accepted`。持ち主は 2026-12-29 に `RS-77` の文を承認した。持ち主は 2026-12-30 に BGQA135 で固定の一覧を選んだ。持ち主は「これが一般的なユースケースと KISS/YAGNIのバランス点と判断した。」と述べた。CR-949 は `RS-77` を廃止し、`JDG-1196` の MSPDI の判断と `IMPS-469` を改める。
+**Status** —— `Accepted`。  
+持ち主は 2026-12-29 に RS-77 の文を承認した。  
+持ち主は 2026-12-30 に BGQA135 で固定の一覧を選んだ。  
+持ち主は「これが一般的なユースケースと KISS/YAGNIのバランス点と判断した。」と述べた。  
+CR-949 は RS-77 を廃止し、JDG-1196 の MSPDI の判断と `IMPS-469` を改める。
 
-The owner approved the `RS-77` wording on 2026-12-29 and chose fixed lists on 2026-12-30 to balance common use cases and simplicity. CR-949 retires `RS-77` and revises the MSPDI decision in `JDG-1196` and `IMPS-469`.
+The owner approved the RS-77 wording on 2026-12-29 and chose fixed lists on 2026-12-30 to balance common use cases and simplicity. CR-949 retires RS-77 and revises the MSPDI decision in JDG-1196 and `IMPS-469`.
 
-**Consequences** —— MSPDI の往復で相手の予測が着手後の予定を置き換える。利用者は元の予定を GRS JSON で保つ。`Baseline` は承認した計画を表す。交換相手はカスタム欄や中間計画の印を失うことがある。中間計画の末尾や空きの組には保存日時がなく、利用者も別の目的で組を使う。合流だけで予定を守る案は読み方を二つに分け、先行タスクの遅れで動く未着手の予定を守れない。
+**Consequences** —— MSPDI の往復で相手の予測が着手後の予定を置き換える。  
+利用者は元の予定を GRS JSON で保つ。  
+`Baseline` は承認した計画を表す。  
+交換相手はカスタム欄や中間計画の印を失うことがある。  
+中間計画の末尾や空きの組には保存日時がなく、利用者も別の目的で組を使う。  
+合流だけで予定を守る案は読み方を二つに分け、先行タスクの遅れで動く未着手の予定を守れない。
 
 A round trip replaces the plan after work starts with the recipient’s forecast. Users retain the original plan in GRS JSON. Baselines represent approved plans. Other applications may discard custom fields or a marker on the first interim plan. The last or first free pair lacks a timestamp and may serve another purpose. A merge exception needs a second rule and misses shifts in unstarted successors.
 
-複数人だけを対象にする通知は一人から一人への交代を見落とす。交代の禁止は MSP を使わない利用者の作業も止める。タスク別の通知と原値の復元は変更の判別を要する。GRS は遅れだけで出力全体を断る案を退け、実績最終日が予定終了日以後の未完了タスクの終了を次の稼働日まで延ばす。β の往復で利用者は元の作業時間と費用を失う。
+複数人だけを対象にする通知は一人から一人への交代を見落とす。  
+交代の禁止は MSP を使わない利用者の作業も止める。  
+タスク別の通知と原値の復元は変更の判別を要する。  
+GRS は遅れだけで出力全体を断る案を退け、実績最終日が予定終了日以後の未完了タスクの終了を次の稼働日まで延ばす。  
+β の往復で利用者は元の作業時間と費用を失う。
 
 A multiple-assignee warning misses one-for-one changes. A ban also blocks users who never use MSP. Conditional notices and restoration need change tracking. GRS extends overdue unfinished tasks to the next working day instead of blocking a common export. Users lose original work and costs on a beta round trip.
 
-[試しの台本](../../studies/89-msp-mspdi-progress-trial/full-trial-report.md)が GRS の代わりに MSPDI を作った。担当だけを含む入力で MSP はタスクの長さを 80 時間から 0 時間に変えた。担当を省く案では相手が担当を見られない。GRS は葉の担当にタスクの稼働時間を配る。GRS は 100 を担当数で割って小数部を切り捨て、合計が 100 になるように先頭の担当に差を足す。GRS は親の担当名を `Contact` に 255 文字まで書く。一人ずつ 100% にすると三人で 240 時間になる。親にも割り当てると MSP は合計を 160 時間と数えた。`Contact` では MSP は 80 時間と責任者名を保った。持ち主は「進捗に遅れがあるとえらい人はその連絡先に電話をかける」と述べた。
+[試しの台本](../../studies/89-msp-mspdi-progress-trial/full-trial-report.md)が GRS の代わりに MSPDI を作った。  
+担当だけを含む入力で MSP はタスクの長さを 80 時間から 0 時間に変えた。  
+担当を省く案では相手が担当を見られない。  
+GRS は葉の担当にタスクの稼働時間を配る。  
+GRS は 100 を担当数で割って小数部を切り捨て、合計が 100 になるように先頭の担当に差を足す。  
+GRS は親の担当名を `Contact` に 255 文字まで書く。  
+一人ずつ 100% にすると三人で 240 時間になる。  
+親にも割り当てると MSP は合計を 160 時間と数えた。  
+`Contact` では MSP は 80 時間と責任者名を保った。  
+持ち主は「進捗に遅れがあるとえらい人はその連絡先に電話をかける」と述べた。
 
 A script produced the MSPDI input in place of GRS. MSP reduced 80 hours to zero with assignees alone. Omitting assignees hides names. GRS divides working time among leaf assignees because three full shares yield 240 hours. GRS assigns the remainder after integer division to the first assignee and limits parent contact names to 255 characters. MSP counted 160 hours with a parent assignment and kept 80 hours and the lead’s name with `Contact`. The owner wanted a contact for delays.
 
-4 月 17 日終了の例で、MSP は再開予定日と担当があると終了を 4 月 24 日に、再開予定日だけがあると終了を 4 月 21 日に変えた。GRS は中断と再開予定日を GRS JSON に保存し、MSPDI では進行中として書く。MSP は残りの期間がないと 50% を 25% に変え、タスクのカレンダー指定がないと祝日をまたぐ終了日を延ばした。完了率を整数に合わせる案は終了日を動かし、共通の休日を稼働日にする案は別のタスクを動かす。専用のカレンダーは数が増え、昼勤の深夜に効かない。GRS は実績最終日と勤務時間外の日時が動く危険を知らせる。
+4 月 17 日終了の例で、MSP は再開予定日と担当があると終了を 4 月 24 日に、再開予定日だけがあると終了を 4 月 21 日に変えた。  
+GRS は中断と再開予定日を GRS JSON に保存し、MSPDI では進行中として書く。  
+MSP は残りの期間がないと 50% を 25% に変え、タスクのカレンダー指定がないと祝日をまたぐ終了日を延ばした。  
+完了率を整数に合わせる案は終了日を動かし、共通の休日を稼働日にする案は別のタスクを動かす。  
+専用のカレンダーは数が増え、昼勤の深夜に効かない。  
+GRS は実績最終日と勤務時間外の日時が動く危険を知らせる。
 
 MSP shifted an April 17 finish to April 24 with a planned resume and assignee and to April 21 with a planned resume alone. GRS saves suspension details in GRS JSON and exports suspended tasks as in progress. MSP changed 50% to 25% without remaining duration and extended a finish across a holiday without a task calendar. Forcing integer percentages can shift finishes. Changing shared holidays affects other tasks. Separate calendars multiply and fail for nighttime work on day shifts. GRS warns about shifts in actual stops and dates outside working hours.
 
-原値を省く範囲のうち、担当別の時間配分と時間外の作業時間（未決: OPQ-87）、タスクの作業時間（未決: OPQ-88）、固定費用（未決: OPQ-89）、担当の単価（未決: OPQ-90）は設計者の推測である。持ち主は取り込み時の一覧の位置（未決: OPQ-91）、出力時の一覧の位置（未決: OPQ-92）、前回予定の確認文（未決: OPQ-93）を決める。
+`GRS` は、担当別の日ごとの作業時間と時間外の作業時間、タスク全体の作業時間、固定費用、担当の単価の原値を戻さない（BGQA136 の問 1）。  
+`GRS` は、作成者が MSPDI を選んだときだけ、読む前と書く前に制限事項の画面を示す（BGQA136 の問 2）。  
+持ち主は「MSPDIに関する制限事項は、ユーザーがMSPDIを選択した時だけに出すべきであり、GRS JSONしか使わないユーザーには無用な情報。」と判断した。  
+前回予定の確認文は、持ち主が決める（未決: OPQ-93）。
 
-The designer proposes omitting assignment time series and overtime work, task work, fixed costs and resource rates pending owner review. The owner will decide list placement and baseline confirmation wording.
+GRS does not write back the original assignment time series, overtime work, task work, fixed costs or resource rates.  
+GRS shows the limitation screen only when the author chooses MSPDI, before reading and before writing, because the limitations mean nothing to an author who uses GRS JSON alone.  
+The owner will decide the wording of the baseline confirmation.
 
 ADR-005 — 実績、再開予定、予実期間比と命令の名前 / Names for actuals, planned resumption, duration comparisons and commands
 
-**Context** —— `resumeValid` の偽は再開日未定の中断だけを表した。`percentComplete` は MSPDI の完了率と分母が違った。
+**Context** —— `resumeValid` の偽は再開日未定の中断だけを表した。  
+`percentComplete` は MSPDI の完了率と分母が違った。
 
 A false `resumeValid` meant suspension without a date. `percentComplete` used a different denominator from MSPDI percent complete.
 
-**Decision** —— 持ち主は `stop` に代えて `actualStart` と形がそろう `actualStop` を選んだ。`actualWorkedUntil` は形が違う。持ち主は `resume` と画面の Resume Date に代えて `plannedResume` と Planned Resume を選んだ。`expectedResume` は予測に読める。`isSuspended` は中断中を真で表す。`isPaused` は中断に別の語を足す。
+**Decision** —— 持ち主は `stop` に代えて `actualStart` と形がそろう `actualStop` を選んだ。  
+`actualWorkedUntil` は形が違う。  
+持ち主は `resume` と画面の Resume Date に代えて `plannedResume` と Planned Resume を選んだ。  
+`expectedResume` は予測に読める。  
+`isSuspended` は中断中を真で表す。  
+`isPaused` は中断に別の語を足す。
 
 The owner chose `actualStop` to match `actualStart` over `actualWorkedUntil`, `plannedResume` and Planned Resume to distinguish plans from forecasts such as `expectedResume`, and `isSuspended` to avoid a second verb in `isPaused`.
 
-画面と API は `actualToPlannedDurationPercent` を使う。GRS は実績の期間を、予実期間比では予定の期間で、MSPDI の完了率では実績の期間と残りの期間の和で割る。GRS は未完了の完了率を 99% 以下に抑え、完了時に 100% とする。画面は「予実期間比 [ 120 ] % / Actual to Planned Duration [ 120 ] %」と示す。Ratio は % と意味が重なる。表の絞り込みと並べ替えは同じ列名を使う。設定は `isPercentCompleteLabelVisible` から `isActualToPlannedDurationLabelVisible` に変わる。GRS は計算値を保存しない。日付だけを直したファイルに古い値が残るため、持ち主は「SSOTに反する。 必要ならAPIで読めってことで。」と述べた。
+画面と API は `actualToPlannedDurationPercent` を使う。  
+GRS は実績の期間を、予実期間比では予定の期間で、MSPDI の完了率では実績の期間と残りの期間の和で割る。  
+GRS は未完了の完了率を 99% 以下に抑え、完了時に 100% とする。  
+画面は「予実期間比 [ 120 ] % / Actual to Planned Duration [ 120 ] %」と示す。  
+Ratio は % と意味が重なる。  
+表の絞り込みと並べ替えは同じ列名を使う。  
+設定は `isPercentCompleteLabelVisible` から `isActualToPlannedDurationLabelVisible` に変わる。  
+GRS は計算値を保存しない。  
+日付だけを直したファイルに古い値が残るため、持ち主は「SSOTに反する。 必要ならAPIで読めってことで。」と述べた。
 
 The screen, `readTasks`, `readSearchRows`, filters and sorting use `actualToPlannedDurationPercent`. GRS divides actual duration by planned duration for display and by actual plus remaining duration for MSPDI. GRS reserves 100% for completion and caps unfinished tasks at 99%. The percent sign makes Ratio redundant. The label setting becomes `isActualToPlannedDurationLabelVisible`. Saving the derived value would leave stale data after a date edit outside GRS.
 
-`setTaskProgressStatus` は日付と同じ引数名を使う。画面だけが `switchTaskToNextProgressStatus` と復元対象の `actualToRestore` を使う。`cycleTaskProgressStatus` は依存の循環に読める。`advance` は未着手に戻る動きに合わない。`change` は `set` との違いを示さない。`removedActual` は復元の目的を示さない。
+`setTaskProgressStatus` は日付と同じ引数名を使う。  
+画面だけが `switchTaskToNextProgressStatus` と復元対象の `actualToRestore` を使う。  
+`cycleTaskProgressStatus` は依存の循環に読める。  
+`advance` は未着手に戻る動きに合わない。  
+`change` は `set` との違いを示さない。  
+`removedActual` は復元の目的を示さない。
 
 `setTaskProgressStatus` uses the date keys as arguments. Only the screen uses `switchTaskToNextProgressStatus` and `actualToRestore`. The verb cycle suggests dependency cycles, advance misses a return to the initial state and change obscures the difference from set. The old argument described removal but omitted restoration.
 
-**Status** —— `Accepted`。持ち主は BGQA135 で「setがあれば足りる」と判断した。The owner chose explicit target states for AI clients in BGQA135.
+**Status** —— `Accepted`。  
+持ち主は BGQA135 で「setがあれば足りる」と判断した。  
+The owner chose explicit target states for AI clients in BGQA135.
 
-**Consequences** —— AI は `undoEdit` で編集を戻すか、日付を指定し直す。公開名の変更は GRS JSON と Agent API の互換性を壊す。
+**Consequences** —— AI は `undoEdit` で編集を戻すか、日付を指定し直す。  
+公開名の変更は GRS JSON と Agent API の互換性を壊す。
 
 AI clients use `undoEdit` or resubmit dates. The public changes break GRS JSON and Agent API compatibility.
 
 ADR-006 — β 後の作業時間と費用 / Work and costs after beta
 
-**Context** —— 利用者は月末に発注者へ MSPDI を渡し、発注者は P6 で請求額を確かめる。開発者は P6 の実物で受け渡しをまだ確かめていない。
+**Context** —— 利用者は月末に発注者へ MSPDI を渡し、発注者は P6 で請求額を確かめる。  
+開発者は P6 の実物で受け渡しをまだ確かめていない。
 
 Users send monthly MSPDI files to clients for review in P6. The team has yet to verify exchange in P6.
 
-**Decision** —— 持ち主は「同じものなら同じ名称、違うものなら違う名称にする。」と決めた。GRS は `scheduleData` 内の任意の四項目で省略と 0 を区別する。`resources[].standardRate` は標準単価（1 時間分）、`assignments[].assignmentPercent` は割り当て率（100% 超も可）、`assignments[].actualWork` は実績作業時間（時間）、`tasks[].contractAmount` は請負金額を表す。`workPercent` は作業の進み具合に読める。`hourlyRate` と `actualWorkHours` より持ち主は MSPDI と同じ名を優先した。スキーマの説明が単位を示す。
+**Decision** —— 持ち主は「同じものなら同じ名称、違うものなら違う名称にする。」と決めた。  
+GRS は `scheduleData` 内の任意の四項目で省略と 0 を区別する。  
+`resources[].standardRate` は標準単価（1 時間分）、`assignments[].assignmentPercent` は割り当て率（100% 超も可）、`assignments[].actualWork` は実績作業時間（時間）、`tasks[].contractAmount` は請負金額を表す。  
+`workPercent` は作業の進み具合に読める。  
+`hourlyRate` と `actualWorkHours` より持ち主は MSPDI と同じ名を優先した。  
+スキーマの説明が単位を示す。
 
 The owner chose matching names for identical concepts. GRS distinguishes absence from zero for Standard Rate per hour, Assignment Percentage (which can exceed 100%), Actual Work in hours and Contract Amount. Work Percentage suggests progress. The schema gives the units for the two names that follow MSPDI.
 
-GRS は空欄に 100 ÷ 全担当数の整数部分を使い、全員が空欄のときだけ先頭に端数を足す。利用者が「割り当て率を自動入力 / Auto Fill Assignment Percentage」を押すと、GRS は選択したタスクの空欄だけを埋めて保存する。GRS は出力時だけの補完を保存しない。GRS は空欄の実績作業時間を実績の稼働時間と割り当て率の積で補う。GRS は単価、率、実績の入力が一つでもある文書で、担当別の入力分と補完分の時間と費用、途中参加の注意、単価の空欄を示して了承を求める。GRS は単価が空欄の担当には時間だけを書く。
+GRS は空欄に 100 ÷ 全担当数の整数部分を使い、全員が空欄のときだけ先頭に端数を足す。  
+利用者が「割り当て率を自動入力 / Auto Fill Assignment Percentage」を押すと、GRS は選択したタスクの空欄だけを埋めて保存する。  
+GRS は出力時だけの補完を保存しない。  
+GRS は空欄の実績作業時間を実績の稼働時間と割り当て率の積で補う。  
+GRS は単価、率、実績の入力が一つでもある文書で、担当別の入力分と補完分の時間と費用、途中参加の注意、単価の空欄を示して了承を求める。  
+GRS は単価が空欄の担当には時間だけを書く。
 
 GRS fills blank shares with the integer part of 100 divided by the total assignee count and gives the remainder to the first assignee only when all shares are blank. Auto Fill saves only blanks on selected tasks. Export fills blanks temporarily, using actual working time times the share for missing actual work. Any rate, share or actual work entry triggers confirmation with separate entered and estimated amounts per assignee, a late-join warning and missing rates. GRS exports only time for missing rates.
 
-GRS は残りの稼働時間と割り当て率の積を `RemainingWork` に、実績との和を `Work` に書く。GRS は残りがある担当にタスクの両端を使い、残りがない担当に実績の両端を使う。GRS は `Work` を担当の稼働時間で割って `Units` を求める。GRS は合計 0 時間の担当を担当一覧にだけ書く。GRS は `StandardRate` を担当に、単価と各時間の積の 100 倍を円に丸めずに `Assignment` の `ActualCost`、`RemainingCost`、`Cost` にだけ書く。GRS は時間と費用を読み戻さない。利用者は割増ごとに担当を分ける。
+GRS は残りの稼働時間と割り当て率の積を `RemainingWork` に、実績との和を `Work` に書く。  
+GRS は残りがある担当にタスクの両端を使い、残りがない担当に実績の両端を使う。  
+GRS は `Work` を担当の稼働時間で割って `Units` を求める。  
+GRS は合計 0 時間の担当を担当一覧にだけ書く。  
+GRS は `StandardRate` を担当に、単価と各時間の積の 100 倍を円に丸めずに `Assignment` の `ActualCost`、`RemainingCost`、`Cost` にだけ書く。  
+GRS は時間と費用を読み戻さない。  
+利用者は割増ごとに担当を分ける。
 
 GRS multiplies remaining working time by the share, adds actual work and divides total work by working time across the assignment dates for `Units`. Assignments use task dates with work remaining and actual dates otherwise. Zero-work resources appear only in the resource list. GRS exports the resource rate and assignment costs in hundredths without yen rounding, omits work and cost import and uses separate resources for premiums.
 
-**Status** —— `Accepted`。開発者は BGQA135 の決定を β の後に作る。The team will implement the BGQA135 decision after beta.
+**Status** —— `Accepted`。  
+開発者は BGQA135 の決定を β の後に作る。  
+The team will implement the BGQA135 decision after beta.
 
-**Consequences** —— 予定、実績、残りを入力する二つのモードは現場の管理を複雑にし、予定と実績を読み戻す案は照合を増やす。持ち主は「遅れている仕事があるならPMが予定を延ばすべき。遅延があれば早めに現実的な日程を引くべき。」と述べた。相手に計算を任せると請求額が変わる。MSP はタスクにも費用があると金額を二重に数えた。GRS は請求書を作らず、日数から出来高を推定しない。開発者は P6 で請負金額の `Cost1` 案を確かめ、P6 が読めなければ案を退ける。
+**Consequences** —— 予定、実績、残りを入力する二つのモードは現場の管理を複雑にし、予定と実績を読み戻す案は照合を増やす。  
+持ち主は「遅れている仕事があるならPMが予定を延ばすべき。遅延があれば早めに現実的な日程を引くべき。」と述べた。  
+相手に計算を任せると請求額が変わる。  
+MSP はタスクにも費用があると金額を二重に数えた。  
+GRS は請求書を作らず、日数から出来高を推定しない。  
+開発者は P6 で請負金額の `Cost1` 案を確かめ、P6 が読めなければ案を退ける。
 
 Two modes require excessive detail and importing estimates and actuals requires reconciliation. The owner expects managers to extend late plans. Recipient calculations can alter claims. MSP counted costs twice with task costs. Users verify invoices outside GRS because elapsed time cannot establish earned value. The team will drop the `Cost1` proposal if P6 cannot read the contract amount.
 
-一人 100% と自動入力を併用すると、同じ仕事が 72 万円にも 24 万円にもなる。空欄で出力を止める案は請求しない人も止める。MSP は実績 0 の入力で進行中を未着手に戻した。途中参加の担当に 0 を入れる案は請求漏れを招き、開始日を足す案は修正の手間を減らさない。利用者が補完分を見落とすと過大に請求する危険がある。
+一人 100% と自動入力を併用すると、同じ仕事が 72 万円にも 24 万円にもなる。  
+空欄で出力を止める案は請求しない人も止める。  
+MSP は実績 0 の入力で進行中を未着手に戻した。  
+途中参加の担当に 0 を入れる案は請求漏れを招き、開始日を足す案は修正の手間を減らさない。  
+利用者が補完分を見落とすと過大に請求する危険がある。
 
 Full shares at export and divided shares on demand yield different bills. Blocking blanks prevents unrelated exports. MSP reset progress with zero actual work. A zero default hides missing claims for late joiners. Another start field saves no edits. Overlooked estimates risk overbilling.
 
-別紙は請求漏れを招く。割増額の手計算は難しく、相手の再計算で割増分が消える。時間と倍率の欄は入力を増やし、残業単価一つでは休日と深夜を分けにくい。勤務時刻からの計算は勤怠管理と重なる。担当を分けると相手には別人に見える。持ち主は「給与計算に使うかどうかは利用者次第」と述べた。開発者は出力の制限事項の 4 と 8 を改め、10 を足す（設計履歴 17 章の引用）。
+別紙は請求漏れを招く。  
+割増額の手計算は難しく、相手の再計算で割増分が消える。  
+時間と倍率の欄は入力を増やし、残業単価一つでは休日と深夜を分けにくい。  
+勤務時刻からの計算は勤怠管理と重なる。  
+担当を分けると相手には別人に見える。  
+持ち主は「給与計算に使うかどうかは利用者次第」と述べた。  
+開発者は出力の制限事項の 4 と 8 を改め、10 を足す（設計履歴 17 章の引用）。
 
 Separate bills risk omissions. Manual premiums complicate entry and may disappear on recalculation. Multipliers add fields, one overtime rate cannot distinguish holidays from nights and daily records duplicate timekeeping. Separate resources look like different people. The owner leaves payroll use to users. The team will revise export items 4 and 8 and add item 10 after beta.
 

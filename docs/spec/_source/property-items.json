@@ -56,7 +56,7 @@
     "ja": "GRS は割当から担当名を求める。利用者は着手後も担当を変更できる（`FR-008`・表 T-225）。GRS は担当の変更を通知しない。"
    },
    "mspdi": {
-    "ja": "GRS は担当のいる葉のタスクに `Assignment/ResourceUID` を書く。GRS は子を持つ親タスクの担当名を `Task/Contact` に書く（`EX-41`）。"
+    "ja": "GRS は担当のいる葉のタスクに `Assignment/ResourceUID` を書く。GRS は子を持つ親タスクの担当名を `Task/Contact` に書く（`EX-41`・`EX-50`）。"
    }
   },
   {

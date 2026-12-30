@@ -5862,7 +5862,7 @@
    "name": "contact",
    "exchange": "Task/Contact",
    "source": {
-    "ja": "GRS は `EX-41` に従って子を持つ親タスクの担当名を 255 文字まで書く。"
+    "ja": "GRS は `EX-50` に従って子を持つ親タスクの担当名を 255 文字まで書く。"
    }
   },
   {
@@ -5889,7 +5889,7 @@
    "name": "workMinutes",
    "exchange": "Assignment/Work",
    "source": {
-    "ja": "GRS は `DV-22` と `DV-23` の和を `EX-9` の形式で書く（`EX-41`）。"
+    "ja": "GRS は `DV-22` と `DV-23` の和を `EX-9` の形式で書く（`EX-38`）。"
    }
   }
  ]

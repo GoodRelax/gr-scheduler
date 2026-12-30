@@ -642,7 +642,7 @@
     "Command Palette"
    ],
    "group": "表示",
-   "entryTo": "完了率ラベルを表示する・非表示にする",
+   "entryTo": "GRS は予実期間比ラベルの表示と非表示を切り替える。",
    "authority": "`FR-049`（`FR-090`）",
    "arms": null,
    "armsShape": null
@@ -1646,7 +1646,7 @@
   "U-38": "Armed Shape",
   "U-39": "Selection",
   "U-40": "Marquee",
-  "U-41": "Percent Complete Label",
+  "U-41": "Actual to Planned Duration Label",
   "U-42": "Pointer",
   "U-45": "GoodRelax Scheduler",
   "U-46": "Pinned Task Group",

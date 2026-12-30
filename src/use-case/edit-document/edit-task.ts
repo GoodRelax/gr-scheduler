@@ -161,8 +161,8 @@ export type TaskCommand =
       readonly taskUid: NonNullable<Task['uid']>
       readonly progressStatus: 'notStarted' | 'inProgress' | 'suspendedWithResumeDate' | 'suspendedWithoutResumeDate' | 'finished'
       readonly actualStart?: NonNullable<Task['actualStart']>
-      readonly stop?: NonNullable<Task['stop']>
-      readonly resume?: NonNullable<Task['resume']>
+      readonly actualStop?: NonNullable<Task['actualStop']>
+      readonly plannedResume?: NonNullable<Task['plannedResume']>
       readonly actualFinish?: NonNullable<Task['actualFinish']>
     }
   | {
@@ -173,9 +173,9 @@ export type TaskCommand =
       readonly snapMinutes: number
     }
   | {
-      readonly type: 'cycleTaskProgressStatus'
+      readonly type: 'switchTaskToNextProgressStatus'
       readonly taskUid: NonNullable<Task['uid']>
-      readonly removedActual?: RememberedActual
+      readonly actualToRestore?: RememberedActual
       readonly snapMinutes?: number
     }
   | {
@@ -196,7 +196,7 @@ type SameFieldNames<TValue, TNames extends PropertyKey> = [keyof TValue] extends
   ? ([TNames] extends [keyof TValue] ? true : false)
   : false
 const SHAPE_FIELDS_MATCH: [
-  SameFieldNames<RememberedActual, 'actualStart' | 'actualFinish' | 'stop' | 'passthroughActualDuration'>,
+  SameFieldNames<RememberedActual, 'actualStart' | 'actualFinish' | 'actualStop'>,
 ] = [true]
 void SHAPE_FIELDS_MATCH
 // </generated>

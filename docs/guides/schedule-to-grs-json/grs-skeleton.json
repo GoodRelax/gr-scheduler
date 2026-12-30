@@ -37,7 +37,7 @@
             "isActualBarVisible": true,
             "isBaselineOutlineVisible": false,
             "isAssigneeLabelVisible": false,
-            "isPercentCompleteLabelVisible": false,
+            "isActualToPlannedDurationLabelVisible": false,
             "isProgressStatusMarkVisible": true,
             "isPlanDatesVisible": false,
             "isDependencyLineVisible": true,

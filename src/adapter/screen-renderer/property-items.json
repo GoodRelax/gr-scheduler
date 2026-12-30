@@ -136,7 +136,7 @@
   {
    "specTableRowId": "PR-9",
    "columns": [
-    "percentComplete"
+    "actualToPlannedDurationPercent"
    ],
    "inputKinds": [
     "数値"
@@ -149,7 +149,7 @@
   {
    "specTableRowId": "PR-7",
    "columns": [
-    "resume"
+    "plannedResume"
    ],
    "inputKinds": [
     "日時"
@@ -162,7 +162,7 @@
   {
    "specTableRowId": "PR-8",
    "columns": [
-    "resumeValid"
+    "isSuspended"
    ],
    "inputKinds": [
     "真偽"

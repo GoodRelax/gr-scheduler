@@ -142,7 +142,7 @@
 | `screen/helpLanguageChosen` | 入力: `IC-128` ・ `FR-038` | `helpLanguage` | 根 |
 | `screen/themePreferenceChosen` | 入力: `IC-16` ・ `FR-039` | `themePreference` | 根 |
 | `screen/propertiesPanelWidthPxSettled` | 入力（プロパティパネルの境界を離した）: `GR-22` ・ `IN-1` ・ `FR-052` | `propertiesPanelWidthPx` | 根 |
-| `screen/progressMarkerPressed` | 入力（進捗ステータスマークの押下が離れた（`GA-18`）。押下の最中には送らない —— 副作用の書き込みが `WS-2` に拒まれる）: `GA-18` ・ `FR-107` ・ `PV-4` | `taskUid` ／ `rememberedActual`（覚える実績） ／ `writes`（文書に書く命令。入力の翻訳係が作る。書くものが無ければ空） | 根 |
+| `screen/progressMarkerPressed` | 入力（進捗ステータスマークの押下が離れた（`GA-18`）。押下の最中には送らない —— 副作用の書き込みが `WS-2` に拒まれる）: `GA-18` ・ `FR-107` ・ `PV-4` ・ `PV-5` | `taskUid` ／ `rememberedActual`（画面は `PV-4`・`PV-5` で外した実績を覚え、`PV-1`・`PV-5` で `actualToRestore` に渡す。） ／ `writes`（文書に書く命令。入力の翻訳係が作る。書くものが無ければ空） | 根 |
 | `screen/hintTargetChanged` | 入力: `EZ-2` ・ `EZ-6` ・ `FR-037` ・ `IN-3` | — | `tooltipDisplayStateMachine` |
 | `screen/searchEntryPressed` | 入力: `IC-117` ・ `SK-24` | — | `searchWindowDisplayStateMachine` |
 | `screen/searchWindowMinimizeToggled` | 入力（検索ウィンドウのタイトルバーの最小化の入口）: `IC-129` | — | `searchWindowDisplayStateMachine` |
@@ -229,7 +229,7 @@
 | --- | --- |
 | `screen/screenLanguageChosen` | → 自己 / `storeScreenLanguage`（`screenLanguage` を書き換える） |
 | `screen/helpLanguageChosen` | → 自己 / `writeHelpLanguage`（`helpLanguage` を書き換える。残さない） |
-| `screen/progressMarkerPressed` | → 自己 / `writeProgressStep`（`rememberedActuals` を書き換え、運ぶ `writes` を文書に書く） |
+| `screen/progressMarkerPressed` | → 自己 / `writeProgressStep`（画面は `CM-15` の結果で `rememberedActuals` を更新し、`writes` だけを文書に反映する。） |
 | `screen/themePreferenceChosen` | → 自己 / `storeThemePreference`（`themePreference` を書き換える） |
 | `screen/guideCursorEntryPressed` | → 自己 / `storeGuideCursorMode`（`guideCursorMode` を書き換える） |
 | `screen/propertiesPanelWidthPxSettled` | → 自己 / `storePropertiesPanelWidthPx`（`propertiesPanelWidthPx` を書き換える） |
@@ -892,7 +892,7 @@
 | `fileFlow/mergeMappingAsked` | 副作用の結果（`importIncomingDocument` が対応付けを問うことになった）: `FR-022` ・ `U-61` ・ `FR-073` | `mergeCandidates`（`U-61`） ／ `unreadColumns`（`FR-073`） | `fileOperationStateMachine` |
 | `fileFlow/brokenSpotsAsked` | 副作用の結果（`readDocumentFile` が、バージョンが同じ文書に壊れた所（表 T-660 の `IMPS-2012`）を見つけた。開き方を問う前に問う）: `FR-382` ・ `U-61` | `unreadColumns`（`FR-382`。捨てる知らない列の名） ／ `leftOutTaskNames`（`FR-382`。続けたときに捨てる `Task` の名前（配下のタスクを含む）。副作用の実行が詰める） | `fileOperationStateMachine` |
 | `fileFlow/brokenSpotsAccepted` | 入力（`U-61` の「続けて開く」）: `IC-170` ・ `FR-382` | — | `fileOperationStateMachine` |
-| `fileFlow/documentOpenApplied` | 副作用の結果（`GRS` がインポートを文書に反映した。起動時に渡された文書を読み終えたとき（`OP-14`）も、`reportedCounts` を運ぶために送る）: `RD-3` ・ `RD-4` ・ `FR-023` ・ `FR-101` ・ `OP-14` | `droppedTaskNames`（`RS-50`） ／ `missingTaskNames`（`RS-73` ・ `MG-11`。合流で、前回のインポートでは届いていて今回届かなかった `Task` の名前。合流でなければ空） ／ `exceptionDaysWithUnreadTimes`（`RS-114`。置き換え（表 T-024a の `OP-3`）で MSPDI を文書にしたとき、プロジェクトカレンダーの繰り返しの無い稼働の例外日のうち、`GRS` が持てない時間帯を持ち回る例外日の始まりの日（`fromDate`）と名前（`name`、空なら `null`）の組の列。始まりの日の順。置き換えでなければ空） ／ `reportedCounts`（`FR-076` ・ `U-62`。インポートの中で上がった、表 T-233 の表示の仕方が「`U-62` に並べる」の理由と件数 —— `reason`（表 T-233 の行）と `count`（件数）と `insertedValues`（理由の文に差し込む値。差し込み先の名と字の組で、差し込む値を持たない理由では無い）の組の列。`RS-112` は `zone`・`place`・`value`・`converted`、`RS-113` は `fromZone`・`zone` を運ぶ（`count` は `RS-112` では換算した値の個数、`RS-113` では文書のタイムゾーンの差で換算した値の個数で、0 の理由を並べないために数え、`RS-113` の文には出さない）。`RS-115` は `items` を運ぶ —— 違っていた基本情報の項目の行 ID（`PF-1`〜`PF-6` と `PF-8`）を 表 T-224 の行の順に `,` でつないだ字で、画面が辞書の `documentInfoItems` の語に引き、日本語は「、」、英語は「, 」でつないで文に差し込む（`count` は違っていた項目の数で、文には出さない）。相乗りする理由は同じ理由に数える。`GRS` が文書に反映しなかったインポートの件数は運ばない） ／ `openedFileName`（`FR-101`。無いこともある） ／ `openChoice`（`OP-3` ・ `RD-3` ・ `RD-4`。置き換え（`RD-4`）か、合流・重ね（`RD-3`）か） ／ `isHandedDocument`（`AM-8` ・ `OP-14` ・ `FR-100`。反映した文書が `Agent API` の `importDocument` から渡された文書（`agentDocumentHanded`）なら真。ファイルを読んだ道（`chooser`・`drop`・`reopen`・`baseline`・`agentReopen`）と起動時に渡された文書（`OP-14`）では偽。`unsavedEditsStateMachine` が、置き換えた文書をどのファイルにも書かれていない文書とみなすかを判じる（`FR-100` の `IMPS-2123`）） | 根 ・ `fileOperationStateMachine` ・ `unsavedEditsStateMachine` |
+| `fileFlow/documentOpenApplied` | 副作用の結果（`GRS` がインポートを文書に反映した。起動時に渡された文書を読み終えたとき（`OP-14`）も、`reportedCounts` を運ぶために送る）: `RD-3` ・ `RD-4` ・ `FR-023` ・ `FR-101` ・ `OP-14` | `droppedTaskNames`（`RS-50`） ／ `skippedPredecessorLinks`（`RS-121`。イベントは除いた先行の指定ごとに対象タスクの UID と先行タスクの UID の組を運ぶ。指定を一つも除かなかったとき、イベントは空の配列を運ぶ。） ／ `missingTaskNames`（`RS-73` ・ `MG-11`。合流で、前回のインポートでは届いていて今回届かなかった `Task` の名前。合流でなければ空） ／ `exceptionDaysWithUnreadTimes`（`RS-114`。置き換え（表 T-024a の `OP-3`）で MSPDI を文書にしたとき、プロジェクトカレンダーの繰り返しの無い稼働の例外日のうち、`GRS` が持てない時間帯を持ち回る例外日の始まりの日（`fromDate`）と名前（`name`、空なら `null`）の組の列。始まりの日の順。置き換えでなければ空） ／ `reportedCounts`（`FR-076` ・ `U-62`。インポートの中で上がった、表 T-233 の表示の仕方が「`U-62` に並べる」の理由と件数 —— `reason`（表 T-233 の行）と `count`（件数）と `insertedValues`（理由の文に差し込む値。差し込み先の名と字の組で、差し込む値を持たない理由では無い）の組の列。`RS-112` は `zone`・`place`・`value`・`converted`、`RS-113` は `fromZone`・`zone` を運ぶ（`count` は `RS-112` では換算した値の個数、`RS-113` では文書のタイムゾーンの差で換算した値の個数で、0 の理由を並べないために数え、`RS-113` の文には出さない）。`RS-115` は `items` を運ぶ —— 違っていた基本情報の項目の行 ID（`PF-1`〜`PF-6` と `PF-8`）を 表 T-224 の行の順に `,` でつないだ字で、画面が辞書の `documentInfoItems` の語に引き、日本語は「、」、英語は「, 」でつないで文に差し込む（`count` は違っていた項目の数で、文には出さない）。相乗りする理由は同じ理由に数える。`GRS` が文書に反映しなかったインポートの件数は運ばない） ／ `openedFileName`（`FR-101`。無いこともある） ／ `openChoice`（`OP-3` ・ `RD-3` ・ `RD-4`。置き換え（`RD-4`）か、合流・重ね（`RD-3`）か） ／ `isHandedDocument`（`AM-8` ・ `OP-14` ・ `FR-100`。反映した文書が `Agent API` の `importDocument` から渡された文書（`agentDocumentHanded`）なら真。ファイルを読んだ道（`chooser`・`drop`・`reopen`・`baseline`・`agentReopen`）と起動時に渡された文書（`OP-14`）では偽。`unsavedEditsStateMachine` が、置き換えた文書をどのファイルにも書かれていない文書とみなすかを判じる（`FR-100` の `IMPS-2123`）） | 根 ・ `fileOperationStateMachine` ・ `unsavedEditsStateMachine` |
 | `fileFlow/overwriteQuestionRaised` | 副作用の結果（`writeDocumentFile` の途中で、上書きを問う相手を見つけた（文書は作成者が同じとみなせない相手、文書でないファイルは中身がある相手 —— `DI-4`。開いたファイルは、中身が画面の文書のもとになった中身と違う相手 —— `IMPS-2140`） —— `fileOperationStateMachine` が `writingDocumentFile` にいる間だけ来る（ファイルへ書くどの入口も `documentFileWriteAsked` を通る））: `DI-4` ・ `QN-4` ・ `QN-20` ・ `QN-21` | `question`（`QN-4` ・ `QN-20` ・ `QN-21`） | `confirmationStateMachine` |
 | `fileFlow/documentFileSaved` | 副作用の結果（`GRS JSON` が書けた（表 T-340 の `SX-1`。`SK-11` でも `IC-2` でも保存である））: `FR-060` ・ `FR-101` ・ `SX-1` | `openedFileName`（`FR-101`。無いこともある） | 根 ・ `fileOperationStateMachine` ・ `unsavedEditsStateMachine` |
 | `fileFlow/diagnosticFixBackupSaved` | 副作用の結果（直す前のバックアップの `GRS JSON` が書けた（表 T-340 の `SX-3`）。保存ではない —— 上書きする先・未保存の編集・ヘッダーのファイルの状態を変えない）: `SX-3` ・ `FR-155` ・ `RW-15` | — | `fileOperationStateMachine` |
@@ -907,7 +907,7 @@
 
 | ガード | 条件 | 根拠 |
 | --- | --- | --- |
-| `hasAnythingToReport` | <code>event.droppedTaskNames.length &gt; 0 &#124;&#124; event.missingTaskNames.length &gt; 0 &#124;&#124; event.exceptionDaysWithUnreadTimes.length &gt; 0 &#124;&#124; event.reportedCounts.length &gt; 0</code> | `FR-023` ・ `MG-14` ・ `U-62` ・ `FR-076` ・ `RS-114` |
+| `hasAnythingToReport` | <code>event.droppedTaskNames.length &gt; 0 &#124;&#124; event.skippedPredecessorLinks.length &gt; 0 &#124;&#124; event.missingTaskNames.length &gt; 0 &#124;&#124; event.exceptionDaysWithUnreadTimes.length &gt; 0 &#124;&#124; event.reportedCounts.length &gt; 0</code> | `FR-023` ・ `MG-14` ・ `U-62` ・ `FR-076` ・ `RS-121` ・ `RS-114` |
 | `isBackToSavedDocument` | `event.isBackToSavedDocument`（「元に戻す」・やり直しの反映で、文書が印を下ろした時点の文書そのものに戻ったかは、呼び手が判じて運ぶ） | `FR-100` |
 | `isAgentReopenRoute` | `fileOperationStateMachine.openRoute == 'agentReopen'` | `AM-38` ・ `OP-22` |
 | `isBaselineRoute` | `fileOperationStateMachine.openRoute == 'baseline'` | `OP-15` |
@@ -925,14 +925,14 @@
 
 ### 根 `fileFlow` の値
 
-運ぶ値: `openedFileName`（`U-58` ・ `FR-101`） ／ `droppedTaskNames`（`U-62` ・ `RS-50`） ／ `missingTaskNames`（`U-62` ・ `RS-73` ・ `MG-11`） ／ `exceptionDaysWithUnreadTimes`（`U-62` ・ `RS-114`） ／ `reportedCounts`（`U-62` ・ `FR-076`）。  
+運ぶ値: `openedFileName`（`U-58` ・ `FR-101`） ／ `droppedTaskNames`（`U-62` ・ `RS-50`） ／ `skippedPredecessorLinks`（`U-62` ・ `RS-121`） ／ `missingTaskNames`（`U-62` ・ `RS-73` ・ `MG-11`） ／ `exceptionDaysWithUnreadTimes`（`U-62` ・ `RS-114`） ／ `reportedCounts`（`U-62` ・ `FR-076`）。  
 根拠: `OP-8` ・ `CS-4`。
 
 | 出来事 | `fileFlow` |
 | --- | --- |
 | `fileFlow/documentFileSaved` | → 自己（`openedFileName` を書き換える（名が運ばれたときだけ）） |
-| `fileFlow/documentOpenApplied` | → 自己 [`hasAnythingToReport`（<code>event.droppedTaskNames.length &gt; 0 &#124;&#124; event.missingTaskNames.length &gt; 0 &#124;&#124; event.exceptionDaysWithUnreadTimes.length &gt; 0 &#124;&#124; event.reportedCounts.length &gt; 0</code>）] / `raiseFlowSurface`（`U-62`）（`droppedTaskNames` と `missingTaskNames` と `exceptionDaysWithUnreadTimes` と `reportedCounts` と `openedFileName` を書き換える（名は運ばれたときだけ））<br>→ 自己 [not `hasAnythingToReport`（<code>event.droppedTaskNames.length &gt; 0 &#124;&#124; event.missingTaskNames.length &gt; 0 &#124;&#124; event.exceptionDaysWithUnreadTimes.length &gt; 0 &#124;&#124; event.reportedCounts.length &gt; 0</code>）]（`openedFileName` を書き換える（名が運ばれたときだけ）） |
-| `fileFlow/flowSurfaceClosed` | → 自己 [`isImportReportSurface`（`event.surfaceName == 'U-62'`）]（`droppedTaskNames` と `missingTaskNames` と `exceptionDaysWithUnreadTimes` と `reportedCounts` を空にする）<br>それ以外 → — |
+| `fileFlow/documentOpenApplied` | → 自己 [`hasAnythingToReport`（<code>event.droppedTaskNames.length &gt; 0 &#124;&#124; event.skippedPredecessorLinks.length &gt; 0 &#124;&#124; event.missingTaskNames.length &gt; 0 &#124;&#124; event.exceptionDaysWithUnreadTimes.length &gt; 0 &#124;&#124; event.reportedCounts.length &gt; 0</code>）] / `raiseFlowSurface`（`U-62`）（`GRS` は `droppedTaskNames`・`skippedPredecessorLinks`・`missingTaskNames`・`exceptionDaysWithUnreadTimes`・`reportedCounts` を更新する。イベントがファイル名を持つときだけ、`GRS` は `openedFileName` を更新する。）<br>→ 自己 [not `hasAnythingToReport`（<code>event.droppedTaskNames.length &gt; 0 &#124;&#124; event.skippedPredecessorLinks.length &gt; 0 &#124;&#124; event.missingTaskNames.length &gt; 0 &#124;&#124; event.exceptionDaysWithUnreadTimes.length &gt; 0 &#124;&#124; event.reportedCounts.length &gt; 0</code>）]（`openedFileName` を書き換える（名が運ばれたときだけ）） |
+| `fileFlow/flowSurfaceClosed` | → 自己 [`isImportReportSurface`（`event.surfaceName == 'U-62'`）]（`GRS` は `droppedTaskNames`・`skippedPredecessorLinks`・`missingTaskNames`・`exceptionDaysWithUnreadTimes`・`reportedCounts` を空にする。）<br>それ以外 → — |
 | `fileFlow/newDocumentApplied` | → 自己（`openedFileName` を空にする（新しく始めた文書はどのファイルにも無い —— `FR-095`）） |
 
 **図 F-036 — ファイル操作と問いの状態遷移**

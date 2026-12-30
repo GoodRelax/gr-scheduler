@@ -70,12 +70,13 @@ You are an expert at reading and converting schedules. Read the attached schedul
    - For a milestone (a one-day mark such as ◇ ▼ ★), set milestone to true and start and finish to the same day. Otherwise leave out milestone.
    - Set parentTaskUid to the parent's uid only when the original clearly draws parent and child (a summary bar and its child bars). Otherwise leave it out. siblingIndex is the position among tasks with the same parent (from 0). Never make a cycle.
    - When actuals are drawn (a bar separate from the plan, a filled part, a done mark and so on):
-     - Done: dates in actualStart and actualFinish. Leave out percentComplete (GRS counts it from the dates).
-     - In progress: dates in actualStart and stop (the last day the actual has reached). Leave out percentComplete (GRS counts it from the dates).
-     - Not started, or no actuals drawn: leave out actualStart, stop, actualFinish and percentComplete.
-     - When GRS opens the document, it calculates percentComplete from these dates and the plan. GRS reports a recount only when a value written in the file changes, and gives the number of tasks whose written values changed.
+     - Done: dates in actualStart and actualFinish.
+     - In progress: dates in actualStart and actualStop (the last day the actual has reached).
+     - Suspended: dates in actualStart and actualStop, and true in isSuspended. Add a date in plannedResume only when the original shows a Planned Resume date.
+     - Not started, or no actuals drawn: leave out actualStart, actualStop, actualFinish, isSuspended and plannedResume.
+     - Leave out the actual-to-planned duration percent (GRS counts it from the dates and the plan, and GRS JSON does not hold it).
      - The last day of the actual must not be before actualStart.
-   - Leave out resume, resumeValid, deadline, notes and calendarUid.
+   - Leave out deadline, notes and calendarUid.
    - For a dependency (an arrow joining two tasks), add {"predecessorUid": uid of the earlier task, "type": 1, "linkLag": 0, "lagFormat": 7} to the later task's predecessorLinks. type is 0 = finish to finish, 1 = finish to start, 2 = start to finish, 3 = start to start. linkLag is in tenths of a minute whatever lagFormat says (lagFormat 7 only says it is shown in days). A day is project.minutesPerDay minutes, 480 when it is absent: no lag is 0, and a lag of 2 days is 2 × the minutes of a day × 10 (2 × 480 × 10 when project.minutesPerDay is absent). A task with no arrow into it has no predecessorLinks.
    - Every task has grs, which holds the task's task group (step 7), its style (step 8) and its slopes (step 6).
 6. Slanted ends, and gradients that fade out (grs.startSlopeElapsedMinutes / grs.finishSlopeElapsedMinutes)

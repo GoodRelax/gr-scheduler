@@ -645,6 +645,17 @@
    "display": "report"
   },
   {
+   "id": "RS-121",
+   "scene": {
+    "ja": "`GRS` が MSPDI のインポートで、見つからない先行タスクを指す先行の指定だけを除き、タスクを読んだとき、`GRS` は除いた指定を `U-62` に並べること（`MR-15`・`MR-18`）。"
+   },
+   "manner": "NT-5",
+   "source": {
+    "ja": "表 T-762"
+   },
+   "display": "report"
+  },
+  {
    "id": "RS-51",
    "scene": {
     "ja": "**開いた文書の設定値が範囲の外だったので、範囲に収めた**—— ⭐ **件数を添えること** —— **収めた鍵の数である。<br>**⛔ **収めずに受け付けてはならない（MUST NOT）** —— **下限を割る値は図形を消し、掴めない大きさを作る。<br>**⚠️ **黙って収めてもならない（MUST NOT）** —— 告げなければ、往復して保存したときに元の値が消えたことに人が気づけない。<br>⭐ **告げる先は `U-62` の 1 行である**（表示の仕方）。<br>⚠️ `_assets/tbl-settings.md` の 表 T-201 の `S-12`（`taskGroupGapPx`）は本行の対象に数えないこと（MUST） —— 下限と上限がともに 0 の固定の値であり、文書が持つ値を黙って 0 として読む（同行の範囲の理由）。<br>件数にも入れない。<br>"
@@ -1083,39 +1094,6 @@
     "ja": "表 T-653 の `IMPS-2144`"
    },
    "display": "show"
-  },
-  {
-   "id": "RS-118",
-   "scene": {
-    "ja": "**`GRS` が MSPDI のインポートで実績の日付を補った**。<br>英語（1 件）: GRS filled in missing actual dates for 1 task."
-   },
-   "manner": "NT-5",
-   "source": {
-    "ja": "表 T-762"
-   },
-   "display": "report"
-  },
-  {
-   "id": "RS-119",
-   "scene": {
-    "ja": "**MSPDI ファイルで `PercentComplete` が 100 で `ActualFinish` が無い**。<br>英語（1 件）: 1 task is 100% complete in the MSPDI file but has no actual finish date. GRS treats the task as in progress."
-   },
-   "manner": "NT-5",
-   "source": {
-    "ja": "表 T-762"
-   },
-   "display": "report"
-  },
-  {
-   "id": "RS-77",
-   "scene": {
-    "ja": "**`MSPDI` へのエクスポートで、表 T-763 で変更ありと判じたタスクまたはその割り当てから、`GRS` が表 T-764 に従い、原値が 0 でない `ActualWork`・`ActualOvertimeWork`・`ActualCost`・`ActualOvertimeCost` のいずれかを 1 つ以上省いた**"
-   },
-   "manner": "NT-5",
-   "source": {
-    "ja": "表 T-764 の `EX-36`"
-   },
-   "display": "autoDismiss"
   },
   {
    "id": "RS-92",

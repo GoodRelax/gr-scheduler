@@ -197,7 +197,7 @@
 | 154 | `labelPadPx` | labelPadPx | labelPadPx |  | ラベル | The gap between the start of a task and its name. |
 | 155 | `labelGapPx` | labelGapPx | labelGapPx |  | ラベル | The gap between a task name and the Progress Mark. |
 | 156 | `milestoneNameMarkerGapPx` | milestoneNameMarkerGapPx | milestoneNameMarkerGapPx |  | ラベル | The gap between a milestone name and its mark. |
-| 157 | `assigneeLabelGapPx` | assigneeLabelGapPx | assigneeLabelGapPx |  | ラベル | The gap between the start of a task and its assignee and progress labels. |
+| 157 | `assigneeLabelGapPx` | assigneeLabelGapPx | assigneeLabelGapPx |  | ラベル | The gap separates the task start from the assignee and Actual to Planned Duration labels. |
 | 158 | `progressMarkerEdgeGapPx` | progressMarkerEdgeGapPx | progressMarkerEdgeGapPx |  | ラベル | The gap between the end of a bar and the Progress Mark. |
 | 159 | `labelTextBaselineShift` | labelTextBaselineShift | labelTextBaselineShift |  | ラベル | The correction of the text baseline of labels (the line letters sit on, not the earlier plan). |
 | 160 | `labelHaloOfFont` | labelHaloOfFont | labelHaloOfFont |  | ラベル | The thickness of the halo around label text as a ratio to the text size. |
@@ -283,7 +283,7 @@
 | 240 | `itemRef` | ItemRef | ItemRef |  | entity の層 | A reference to one selectable item: a task, a dependency, a Highlight Box or a Comment Box. |
 | 241 | `noWorkingDayReached` | NoWorkingDayReached | NoWorkingDayReached |  | entity の層 | The error raised when a calendar has no working day inside the accepted range of dates. |
 | 242 | `parentTaskResolution` | ParentTaskResolution | ParentTaskResolution |  | entity の層 | How the parent of a task was found: stated in the WBS, or derived. |
-| 243 | `rememberedActual` | RememberedActual | RememberedActual |  | entity の層 | An actual (start, stop and finish) that was removed and is remembered so that it can be restored. |
+| 243 | `rememberedActual` | RememberedActual | RememberedActual |  | entity の層 | ScreenState remembers actualStart and either actualStop or actualFinish for restoration. |
 | 244 | `scheduleType` | Schedule | Schedule |  | entity の層 | The code type of the Schedule Data. |
 | 245 | `windowName` | WindowName | WindowName |  | entity の層 | The name of a Tool Window that a person can close: the three table windows and the help. |
 | 246 | `workingCalendar` | WorkingCalendar | WorkingCalendar |  | entity の層 | The calendar GRS counts working days with: the calendar, its weekdays, its exceptions and the week start. |
@@ -318,7 +318,7 @@
 | 275 | `lastDayForLength` | lastDayForLength | lastDayForLength |  | entity の層 | The last day of a span of a given working length from a start day. |
 | 276 | `minutesPerWorkingDayOf` | minutesPerWorkingDayOf | minutesPerWorkingDayOf |  | entity の層 | The minutes of one working day of the project, with the default when the project gives none. |
 | 277 | `statedOrDerivedParentsOf` | statedOrDerivedParentsOf | statedOrDerivedParentsOf |  | entity の層 | How the parent of each task is found, stated or derived, for the Delay Diagnosis and the parent arrows. |
-| 278 | `documentModelProgressStatus` | progressStatus | progressStatus | DocumentModel | entity の層 | Reads the progress status of a task from its actual date-times. |
+| 278 | `documentModelProgressStatus` | progressStatus | progressStatus | DocumentModel | entity の層 | GRS reads the task status under T-019a. |
 | 279 | `plannedDurationMinutesOf` | plannedDurationMinutesOf | plannedDurationMinutesOf |  | entity の層 | The planned working minutes of a task. |
 | 280 | `plannedInstantsOf` | plannedInstantsOf | plannedInstantsOf |  | entity の層 | The planned start and finish instants of a task. |
 | 281 | `progressMarkerOf` | progressMarkerOf | progressMarkerOf |  | entity の層 | Which Progress Mark a task shows on the status date, including the diagnosis marks. |
@@ -442,7 +442,7 @@
 | 399 | `searchJumpWrites` | searchJumpWrites | searchJumpWrites |  | use-case の層 | Plans the writes a jump needs, such as opening task groups. |
 | 400 | `shownTasksRevealWrites` | shownTasksRevealWrites | shownTasksRevealWrites |  | use-case の層 | The writes that make the given tasks visible. |
 | 401 | `importScheduleFromImage` | ImportScheduleFromImage | ImportScheduleFromImage |  | use-case の層 | The use case UC-022: builds the prompt text that has an AI turn a schedule image into GRS JSON, and the schema file sent with it (CP-64). (src/use-case/import-schedule-from-image) |
-| 402 | `writeBackToWbsMaster` | WriteBackToWbsMaster | WriteBackToWbsMaster |  | use-case の層 | The use case UC-023 determines whether export omitted nonzero original actual work or actual cost, including overtime, from a task with changed progress or one of its assignments (CP-65). (src/use-case/write-back-to-wbs-master) |
+| 402 | `writeBackToWbsMaster` | WriteBackToWbsMaster | WriteBackToWbsMaster |  | use-case の層 | GRS exports the schedule to the WBS master under UC-023 (CP-65). |
 | 403 | `foldTaskGroups` | FoldTaskGroups | FoldTaskGroups |  | use-case の層 | The use case UC-024: names the table T-328 judgment of EditDocument as the entry that opens and closes the task group tree (CP-66). (src/use-case/fold-task-groups) |
 | 404 | `stepByTable` | StepByTable | StepByTable |  | use-case の層 | The shared procedure that looks up the transition table of a state machine region and advances it by one step, and the one-step shape every region shares; it knows no meaning of a region and runs no effect (CP-57). (src/use-case/step-by-table) |
 | 405 | `agentApiEndpoint` | AgentApiEndpoint | AgentApiEndpoint |  | adapter の層 | Installs the Agent API. Not exposed by default. (src/adapter/agent-api-endpoint) |
@@ -494,7 +494,7 @@
 | 451 | `aiAgent` | AI Agent | AI エージェント |  | Agent API そのもの | AI Agent: a program, driven by an AI model, that calls the Agent API of GRS to read and edit the open document for a person. It is the caller; GRS holds no AI. |
 | 452 | `aiApp` | AI App | AI のアプリ |  | Agent API そのもの | AI App: the application in which a person talks with an AI, outside GRS. A person may hand it a picture of a schedule, and it may host an AI agent that calls the Agent API. GRS does not talk to it except through that agent. |
 
-## 仕様の表（`tbl-glossary.md`）と辞書で名が違う語（22 語）
+## 仕様の表（`tbl-glossary.md`）と辞書で名が違う語（21 語）
 
 辞書の名は持ち主が裁定した名か、レビューで量る名である。裁定した名は CR-855 が改名の手順で仕様へ当てる。
 
@@ -510,7 +510,6 @@
 | K-145 | `additionalTimeZones` | `displayTimeZones` | Additional Time Zones | 追加のタイムゾーン | JDG-3519 JDG-3781 JDG-3807 |
 | K-122 | `isPlanBarVisible` | `isPlanVisible` | Plan Bar | 予定バー | JDG-3781 JDG-3807 |
 | K-123 | `isActualBarVisible` | `isActualVisible` | Actual Bar | 実績バー | JDG-3781 JDG-3807 |
-| K-76 | `isPercentCompleteLabelVisible` | `isPercentCompleteVisible` | Percent Complete Label | 完了率ラベル | JDG-3781 JDG-3807 |
 | K-78 | `isProgressStatusMarkVisible` | `isProgressMarkerVisible` | Progress Status Mark | 進捗ステータスマーク | JDG-3781 JDG-3807 JDG-3742 |
 | K-77 | `isDependencyLineVisible` | `isDependencyVisible` | Dependency Line | 依存線 | JDG-3781 JDG-3807 |
 | K-75 | `isAssigneeLabelVisible` | `isAssigneeVisible` | Assignee Label | 担当ラベル | JDG-3781 JDG-3807 |
@@ -546,7 +545,7 @@
 | K-83 | `isTaskGroupGridLinesVisible` | `isGroupGridLinesVisible` | `isTaskGroupGridLinesVisible` | JDG-3745 |
 | K-73 | `taskPlacementDirection` | `stackDirection` | `taskPlacementDirection` | JDG-3731 |
 
-## 仕様の表が辞書に無い名で書く名（51 件）
+## 仕様の表が辞書に無い名で書く名（50 件）
 
 `glossary-tables.json` の名の欄が、置き換えの印（`{written:キー}` ほか）でなく、名をじかに書いている。辞書はこの名を、語の名としても `renames[].from` としても持たない。辞書が改名か語を持てば、CR-855 が欄を置き換えの印に直す。
 
@@ -593,7 +592,6 @@
 | K-122 | `isPlanVisible` | `isPlanBarVisible`: `isPlanBarVisible` |
 | K-123 | `isActualVisible` | `isActualBarVisible`: `isActualBarVisible` |
 | K-75 | `isAssigneeVisible` | `isAssigneeLabelVisible`: `isAssigneeLabelVisible` |
-| K-76 | `isPercentCompleteVisible` | `isPercentCompleteLabelVisible`: `isPercentCompleteLabelVisible` |
 | K-77 | `isDependencyVisible` | `isDependencyLineVisible`: `isDependencyLineVisible` |
 | K-78 | `isProgressMarkerVisible` | `isProgressStatusMarkVisible`: `isProgressStatusMarkVisible` |
 | K-84 | `isBaselineVisible` | `isBaselineOutlineVisible`: `Baseline` |
