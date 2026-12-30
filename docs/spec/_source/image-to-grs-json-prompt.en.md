@@ -53,7 +53,7 @@ You are an expert at reading and converting schedules. Read the attached schedul
      - Done: dates in actualStart and actualFinish. Leave out percentComplete (GRS counts it from the dates).
      - In progress: dates in actualStart and stop (the last day the actual has reached). Leave out percentComplete (GRS counts it from the dates).
      - Not started, or no actuals drawn: leave out actualStart, stop, actualFinish and percentComplete.
-     - When GRS opens the document, it calculates percentComplete from these dates and the plan. GRS reports a recount only when a value written in the file changes, and gives the number of tasks whose written values changed.
+     - When GRS opens the document, GRS calculates percentComplete from these dates and the plan. GRS reports a recount only when a value written in the file changes, and gives the number of tasks whose written values changed.
      - The last day of the actual must not be before actualStart.
    - Leave out resume, resumeValid, deadline, notes and calendarUid.
    - For a dependency (an arrow joining two tasks), add {"predecessorUid": uid of the earlier task, "type": 1, "linkLag": 0, "lagFormat": 7} to the later task's predecessorLinks. type is 0 = finish to finish, 1 = finish to start, 2 = start to finish, 3 = start to start. linkLag is in tenths of a minute whatever lagFormat says (lagFormat 7 only says it is shown in days). A day is project.minutesPerDay minutes, {{S-128}} when it is absent: no lag is 0, and a lag of 2 days is 2 × the minutes of a day × 10 (2 × {{S-128}} × 10 when project.minutesPerDay is absent). A task with no arrow into it has no predecessorLinks.

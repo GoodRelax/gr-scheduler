@@ -689,7 +689,7 @@
       "actualDateAfterNow: an actual date is after the current time, not after the status date. When the document does not show the time of day, GRS compares days.",
       "plannedStartBeforePredecessorFinish: a task that is not started has a finish-to-start predecessor that finishes, with the lag, after the planned start of the task.",
       "plannedFinishPassedWithoutActualFinish: the planned finish is before the status date and the task has no actualFinish. Parent tasks and suspended tasks are counted, so the number differs from the number of Delayed tasks.",
-      "hasRun false means that GRS could not run the check; problemCount is then null, not 0, and problemTaskUids is empty. A task with a date-time that is no real date, such as 2026-02-30, is counted in documentInvalid and left out of the checks that compare that date-time.",
+      "hasRun false means that GRS could not run the check; problemCount is then null, not 0, and problemTaskUids is empty. GRS counts a task with a date-time that is no real date, such as 2026-02-30, in documentInvalid, and leaves the task out of the checks that compare date-times.",
       "For the exact delay analysis call readDelayDiagnosis."
      ]
     },

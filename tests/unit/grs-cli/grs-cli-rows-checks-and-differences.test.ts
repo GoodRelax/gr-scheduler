@@ -170,7 +170,7 @@ describe('readDocumentDifferences compares two files (FR-390)', () => {
     expect([cli.files.get(PLAN), cli.files.get(EARLIER)]).toEqual([SAMPLE, earlier])
   })
 
-  it('SCN-270 tells a changed siblingIndex', async () => {
+  it('SCN-350 tells a changed siblingIndex', async () => {
     const siblingIndex = 99
     const cli = cliOver({ [EARLIER]: SAMPLE, [PLAN]: withTask(LINKED_UID, (task) => ({ ...task, siblingIndex })) })
     expect(await cli.run('readDocumentDifferences', PLAN, '--beforeDocument', EARLIER)).toBe(0)

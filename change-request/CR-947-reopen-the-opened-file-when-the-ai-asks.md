@@ -1,11 +1,11 @@
 # CR-947 —— ほかのプログラムが直したファイルを、AI の求めで画面が読み直し（`reopenFile`）、外で変わったファイルを黙って上書きしない
 
-> 状態: 仕様だけを当てた。コードは、本 CR の後に別のスレッドが書く（5 節）。  
+> 状態: 仕様を当て、コードも書いた。コードは PR 310（枝 `claude/codex-stack-2`）の束に入っている（5 節・8 節）。  
 > —— 2026-12-29、Projects の Designer のスレッド。枝: `claude/project-thread-vmkhrq`。PR 303 の頭 `68ba11f71` から切り、`626de88ed` を取り込んだ。  
 > 元の求め: 「CLIで直した日程をGRS Relayでシームレスに開けるようにしておけよ。 許可が必要ならチャットで聞かせろ。 いちいちユーザーがブラウザで日程を開き直すのは嫌だろ」（2026-12-29、オーナー）。  
 > 新しい ID: `CR-947`、`AM-38`、`AV-44`、`OP-22`・`OP-23`、`SCN-220`〜`SCN-270`、`IMPS-2140`〜`IMPS-2145`、`QN-21`、`RS-117`、`S-657`、ガード `isAgentReopenRoute`・`isReplacePermitted`、出来事 `agentReopenAsked`。どれも 2026-12-29 に、木 `68ba11f71` に無かった。`SCN-` は、並行の CR-945 が `SCN-211` まで、`IMPS-` は `IMPS-2133` まで使うので、間を空けて取った。`SCN-250`〜`SCN-259` は CR-946（PR 309）が使うので、`SCN-260` へ飛ばした。  
 > 当てる答え: 「a」（2026-12-29、オーナー。`Ctrl` ＋ `S` が、外で変わったファイルを黙って上書きする穴を β で直すか、への答え）。台帳の `JDG-` は統合役が振る。  
-> 外に出る名と、問い `QN-21` の文は確定した（7 節）。残る問い: 1（`RS-117` の文）。
+> 外に出る名と、問い `QN-21` と告げ `RS-117` の文は確定した（7 節）。残る問い: 0。
 
 ---
 
@@ -158,7 +158,7 @@
 
 ---
 
-## 7. 外に出る名と文（`RS-117` の文のほかは ✅ 決まった）
+## 7. 外に出る名と文（✅ 全部決まった）
 
 道具の名 `reopenFile` は、オーナーが a と決めた（`JDG-4962`、2026-12-29）。引数・答えのキー・断る理由の名は、初見の AI（Codex）に名だけを見せた試しの結果で、BOSS-Coordinator が確定とした。`openedFileUnreadable` は、初めの案 `openedFileNotRead` が「まだ読んでいない」と読まれたので替えた。
 
@@ -171,7 +171,7 @@
 
 - 道具の説明の英文は `agent-api-members.json` の `AM-38` の `en` にある。
 - 画面に出る新しい文は `QN-21` と `RS-117` の 2 つである。
-- ⚠️ `RS-117` の文は仮である（オーナーの答えを待つ）。日本語:「元のファイルに中身を戻せませんでした。元のファイルは空になっているかもしれません。元の中身を、別のファイルとしてダウンロードします」、次の一手「ダウンロードしたファイルを確かめ、元のファイルと置き換えてください」。英語: "GRS could not put the original content back into the file. The original file may be empty. GRS is downloading the original content as a separate file."、次の一手 "Check the downloaded file, then replace the original file with the downloaded file."
+- `RS-117`:✅ オーナーが次の文を承認した（2026-12-28 22:35 UTC、日本時間 12-29 07:35）。日本語:「元のファイルに中身を戻せませんでした。元のファイルは空になっているかもしれません。元の中身を、別のファイルとしてダウンロードします」、次の一手「ダウンロードしたファイルを確かめ、元のファイルと置き換えてください」。英語: "GRS could not put the original content back into the file. The original file may be empty. GRS is downloading the original content as a separate file."、次の一手 "Check the downloaded file, then replace the original file with the downloaded file."
 - `QN-21`:✅ オーナーが次の文で「a」（よい）と決めた（2026-12-29）。英語の「this page」2 つは、オーナーの「推奨通りに直せ」で「the GRS page」に替えた。
 
 | 言葉 | 決まった文 |
@@ -203,3 +203,12 @@
 | --- | --- |
 | 原稿から刷る Python の生成器（`gen:members`・`machines`・`machines:types`・`agentapi`・`mcptools`・`gen:notifications`・`notificationreasons`・`words`・`gen:prefixes`・`glossary`・`gen:relations`） | 走らせて刷った |
 | `npm run gen:check`・`check.sh`・型検査・`vitest` | ⚠️ まだ走らせていない（PC の速さの測りが終わるまで node を止めている） |
+
+2026-12-30、PR 310 の確かめの直し（枝 `claude/codex-stack-2`、クラウド）で走らせた検査:
+
+| 命令 | 結果 |
+| --- | --- |
+| `npm run typecheck` | exit 0 |
+| `npm run gen:check` | exit 0（「NOT CHECKED fig-components and the view-* figures」はクラウドに draw.io が無いため） |
+| `npx vitest run`（`cr-947-*` を含む、この直しに関わる 42 ファイル） | `Test Files 42 passed (42)`、`Tests 1731 passed (1731)` |
+| `npm run check` | `FAILURES ABOVE -- red: 37 58 66 85`（どれも統合役の基準線・環境・版の bump の赤） |
