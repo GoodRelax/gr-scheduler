@@ -3,7 +3,7 @@
 // @component EditDocument, layer UseCase (table T-062)
 // @purity    pure
 
-import type { Document } from '../../entity/document-model/document/document'
+import { TEXT_COLUMN_LENGTHS, codePointCountOf, type Document } from '../../entity/document-model/document/document'
 import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
 import type { RememberedActual } from '../../entity/document-model/screen-state/screen-state'
 import {
@@ -108,7 +108,7 @@ export type EditTaskClear =
   | '/hyperlink'
   | '/grs/startSlopeElapsedMinutes'
   | '/grs/finishSlopeElapsedMinutes'
-const EDIT_TASK_CLEARS: readonly EditTaskClear[] = [
+export const EDIT_TASK_CLEARS: readonly EditTaskClear[] = [
   '/name',
   '/notes',
   '/grs/aiUsageNote',
@@ -301,14 +301,13 @@ function parentRefusals(document: Document, task: Task, setPointers: readonly st
 // Spec: T-108, CM-105
 const EDIT_TASK_GROUPS = setGroupsOf<EditTaskSet>()('/grs')
 
-// Spec: AT-244, IMPS-2197, CM-105
-const AI_USAGE_NOTE_LENGTH = { min: 1, max: 1024 } as const
-
+// Spec: AT-244, IMPS-2197, IMPS-2220, CM-105
+// Why: the limit is the column's (IMPS-2225 refuses a longer text first); the least, one character, stays IMPS-2197's.
 /** @purity pure */
 function aiUsageNoteRefusals(text: string | undefined): readonly Refusal[] {
   if (text === undefined) return NO_REFUSALS
-  const { min, max } = AI_USAGE_NOTE_LENGTH
-  const length = typeof text === 'string' ? [...text].length : 0
+  const { min, max } = TEXT_COLUMN_LENGTHS['Task.grs.aiUsageNote']
+  const length = typeof text === 'string' ? codePointCountOf(text) : 0
   if (length >= min && length <= max) return NO_REFUSALS
   return [reject('CM-105', 'IMPS-2197', `grs.aiUsageNote must hold ${min} to ${max} characters`, 'malformedRequest')]
 }

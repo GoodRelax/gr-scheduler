@@ -169,7 +169,7 @@ graph RL
 | CP-62 | `UseCase` | `ShiftWholeSchedule` | `UC-020` の UseCase。<br>書き込みの束が全体日程シフトかを答える | 表 T-064 の `PI-62` | `UC-020` / `FR-159` | UC-020, FR-159 |
 | CP-63 | `UseCase` | `SearchTasks` | `UC-021` の UseCase。<br>飛ぶ先のタスクグループと祖先を展開し、表示を寄せる書き込みを、表 T-332 に従って作る | 表 T-064 の `PI-63` | `UC-021` / 表 T-332 / `FR-151` | UC-021, FR-151 |
 | CP-64 | `UseCase` | `ImportScheduleFromImage` | `UC-022` の UseCase。<br>スケジュールの画像から `GRS JSON` を作らせるプロンプトの文と、添えるスキーマのファイルを組む。<br>GRS CLI と GRS Relay が AI に返す、同じプロンプトに前書きと終わりの手順を添えた指示も組む | 表 T-064 の `PI-64` | `UC-022` / `FR-068` / `FR-392` | UC-022, FR-068, FR-392 |
-| CP-65 | `UseCase` | `WriteBackToWbsMaster` | `UC-023` の UseCase。<br>MSPDI へ書く値は、`DocumentCodec` が表 T-764 に従って決める（表 T-075 の `UF-273`・`UF-320`）。<br>CR-949 が、実績工数を省いた文書を見分ける規則を退けたので、`WriteBackToWbsMaster` は他のコンポーネントから呼ばれるメンバを持たない | 表 T-064 の `PI-65` | `UC-023` / `FR-057` | UC-023, FR-057 |
+| CP-65 | `UseCase` | `WriteBackToWbsMaster` | `UC-023` の UseCase。<br>MSPDI へ書く値は、`DocumentCodec` が表 T-764 に従って決める（表 T-075 の `UF-273`・`UF-322`）。<br>CR-949 が、実績工数を省いた文書を見分ける規則を退けたので、`WriteBackToWbsMaster` は他のコンポーネントから呼ばれるメンバを持たない | 表 T-064 の `PI-65` | `UC-023` / `FR-057` | UC-023, FR-057 |
 | CP-66 | `UseCase` | `FoldTaskGroups` | `UC-024` の UseCase。<br>`EditDocument` の表 T-328 の判定を、タスクグループの木を開け閉めする入口として名指す | 表 T-064 の `PI-66` | `UC-024` / 表 T-328 | UC-024, FR-004, FR-018 |
 
 `CP-42`〜`CP-56` と `CP-58`〜`CP-66` は、Chapter 3.2 のユースケースと同じ名の UseCase である（規則 07 の R1c）。  
@@ -292,7 +292,7 @@ traces: FR-062, FR-065, FR-067, NFR-011
 | --- | --- | --- | --- |
 | SU-1 | **コンポーネント** | **フォルダの外へ見せる公開エントリを 1 つ持つもの**（規則は本節が MUST で定める）。<br>⚠️ **公開メンバを持たないものもある** —— `CP-25` は Vite の入口であり、他から呼ばれるメンバを持たない（`PI-25`） | **62。<br>** 全数は 表 T-062、公開する名前は 表 T-064 |
 | SU-2 | **モジュール** | **複数のユニットを束ねた、コンポーネントの一部。<br>** 外へは公開しない | ⭐ **0** |
-| SU-3 | **ユニット** | **1 ファイル。<br>** 公開エントリもユニットである | **295。<br>** 全数は 表 T-075、割った理由は 表 T-063 |
+| SU-3 | **ユニット** | **1 ファイル。<br>** 公開エントリもユニットである | **297。<br>** 全数は 表 T-075、割った理由は 表 T-063 |
 
 **入れ子は コンポーネント ＞ モジュール ＞ ユニット である。**  
 **モジュールは任意の中間段であり、無いときはコンポーネントが直にユニットを持つ。**
@@ -599,10 +599,10 @@ src/
 | UF-35 | `DocumentCodec` | `json-codec.ts` | `pure` | `UF-35` は、`GRS JSON` の文字列と文書を相互に変換する（`FR-024`・`FR-073`）。<br>`UF-35` は、`IMPS-2095` が定める古い版の文書（`RS-91`）と、解釈できないキーを含む新しい版の文書（`OP-7`・`FR-360`・`RS-64`）の読み込みを文書単位で断る。<br>タスクの実績と中断のキーの組み合わせが表 T-019 の全行から外れる場合、`UF-35` は文書全体の読み込みを断り、`FR-382` の復旧の対象から文書を外す（`IMPS-388`・`RS-120`）。<br>同じ版の文書で破損が未知の列と `Task` の値の型違いの範囲に収まる場合、`UF-35` は未知の列を捨て、型違いの `Task` を裸の行に直した文書を拒否の結果に添える（`FR-382`）。<br>`UF-35` は、`documentSettings` の解釈できないキーを捨てるか既定値に戻し、設定値を範囲内に補正して件数を数える（`OP-6`・`PI-2`）。<br>`UF-35` は、スキーマの検査を `UF-152` に委ね、違反の型を再公開し、違反を理由に読み込みを断る（`RS-25`・`RS-64`）。<br>文書を開いたとき、`GRS` は `UF-75` で予実期間比を求める。<br>`GRS` は予実期間比を保存対象から外し、読み込み時の計算を `RS-52` の通知対象から外す（`IMPS-466`・`IMPS-468`）。 | `FR-024`（`OW-1`）・`FR-073`（`OW-2`）・`FR-360`（`OW-2`）・`FR-361`（`OW-2`）・`FR-382`（`OW-2`） |
 | UF-152 | `DocumentCodec` | `grs-json-schema.ts` | `pure` | `GRS JSON` のスキーマ（表 T-220 の前文、`grs-document.schema.json`）を持ち、それに照らして答える —— 値の外れを並べ（`FR-023`・`RS-25`）、実体を持つ集まりの名を答える（表 T-297）。<br>節の表は生成器が刷り、11 の語だけを解し、知らない鍵の外れを名乗らせる（`isUnknownKeyFault`）。<br>日時の `pattern` と形式のバージョンの `const` は節の表に刷らない —— 日時は `FR-023` が、バージョンは `FR-073` が判じる（Chapter 6.1） | — |
 | UF-36 | `DocumentCodec` | `mspdi-codec.ts` | `pure` | `UF-36` は、MSPDI の要素の木と文書を相互に変換する（`FR-021`・`FR-057`）。<br>`UF-36` は、版を判別し（`EX-1`・`AT-143`）、プロジェクトの要約タスクを `Task` と分けて控える（`MR-4`・`EX-5`）。<br>`UF-36` は、持ち回る子を元の位置に戻す（`DF-3`・`MR-3`・`RS-60`）。<br>`UF-36` は、`FR-057` が計算か出力の省略を定める項目の原値を `grs.passthrough` からの書き戻しの対象から外す。<br>`UF-36` は、編集の有無を問わず表 T-059 と表 T-764 に従って出力値を決める。<br>`UF-36` は、前回予定と番号 0 の `Baseline` を対応付け、担当のいる葉のタスクの `Assignment` に期間から求めた作業時間と均等割りの `Units` を書き、費用の出力を省く。<br>`UF-36` は、タスクの変換を `mspdi-tasks.ts` に、暦の変換を `mspdi-calendars.ts` に、XML の文字列と要素の木の変換を `mspdi-xml.ts` に委ねる。<br>`UF-36` は、子の並び（`EX-10`）を `mspdi-child-placement.ts` に、スロープの長さと拡張領域の枠（`EX-6`・`EX-8`）を `mspdi-slope-frames.ts` に、インポートしたタスクのタスクグループと所属（`FR-058`）を `mspdi-imported-task-groups.ts` に委ねる。<br>`UF-36` は、各ユニットが共有する要素の木の語彙と公開の入口と型を持ち、違反の型を再公開する。 | `FR-021`（`OW-2`）・`FR-057`（`OW-1`） |
-| UF-273 | `DocumentCodec` | `mspdi-tasks.ts` | `pure` | `UF-273` は、MSPDI のタスクの要素と `Task` を相互に変換し、木の位置とアウトライン番号を対応付け、WBS を作り直す。<br>インポート時に、`UF-273` は表 T-762 に従って実績最終日（`actualStop`、`AT-141`）を含む日付を決める —— 進捗の要素の判定は `UF-319` が負い、エクスポート時の進捗の日付と期間は `UF-320` が負う。<br>エクスポート時に、`UF-273` は表 T-764 に従って状態別の日付、実績の長さ（`FR-011`）、残りの期間、完了率、カレンダーの指定を決め、子がある親タスクの担当名を `Contact` に書く。<br>出力する `Start` か `Finish` がインポート元の値と異なる場合も、`UF-273` は制約、期間、手動日程、余裕日数に `EX-11`・`EX-12` を適用する。 | — |
+| UF-273 | `DocumentCodec` | `mspdi-tasks.ts` | `pure` | `UF-273` は、MSPDI のタスクの要素と `Task` を相互に変換し、木の位置とアウトライン番号を対応付け、WBS を作り直す。<br>インポート時に、`UF-273` は表 T-762 に従って実績最終日（`actualStop`、`AT-141`）を含む日付を決める —— 進捗の要素の判定は `UF-321` が負い、エクスポート時の進捗の日付と期間は `UF-322` が負う。<br>エクスポート時に、`UF-273` は表 T-764 に従って状態別の日付、実績の長さ（`FR-011`）、残りの期間、完了率、カレンダーの指定を決め、子がある親タスクの担当名を `Contact` に書く。<br>出力する `Start` か `Finish` がインポート元の値と異なる場合も、`UF-273` は制約、期間、手動日程、余裕日数に `EX-11`・`EX-12` を適用する。 | — |
 | UF-274 | `DocumentCodec` | `mspdi-calendars.ts` | `pure` | `MSPDI` の暦の要素と文書の暦を相互に写す —— 曜日・稼働時刻・例外日 | — |
-| UF-319 | `DocumentCodec` | `mspdi-progress-reading.ts` | `pure` | `UF-319` は、インポート時に、MSPDI のタスクの進捗の要素から実績の日付を補い、表 T-762 の `MR-12`〜`MR-14` に従ってタスクを残すか除くかを判じる（CR-949）。 | — |
-| UF-320 | `DocumentCodec` | `mspdi-progress-writing.ts` | `pure` | `UF-320` は、エクスポート時に、タスクの進捗の状態ごとに MSPDI に書く日付と期間を決める —— 表 T-764 の `EX-28`・`EX-32`・`EX-33` と表 T-059 の `DV-11`・`DV-19` に従う、`UF-319` の対（CR-949）。 | — |
+| UF-321 | `DocumentCodec` | `mspdi-progress-reading.ts` | `pure` | `UF-321` は、インポート時に、MSPDI のタスクの進捗の要素から実績の日付を補い、表 T-762 の `MR-12`〜`MR-14` に従ってタスクを残すか除くかを判じる（CR-949）。 | — |
+| UF-322 | `DocumentCodec` | `mspdi-progress-writing.ts` | `pure` | `UF-322` は、エクスポート時に、タスクの進捗の状態ごとに MSPDI に書く日付と期間を決める —— 表 T-764 の `EX-28`・`EX-32`・`EX-33` と表 T-059 の `DV-11`・`DV-19` に従う、`UF-321` の対（CR-949）。 | — |
 | UF-289 | `DocumentCodec` | `saved-file-encoding.ts` | `pure` | 保存とエクスポートの形（表 T-024）ごとに、文書を書く字を作る —— 書く版の組、保存の形と拡張子、`MSPDI` の字、`GRS JSON` の字からプロジェクトの同じさを読む鍵（CR-921 で `UF-165` から移した）。<br>⚠️ 刻印（`PI-52`）は押さない —— 刻印を押した文書を `SingleHtmlShell` から受ける<br>保存の形は本コンポーネントの形式の名で受け、書く版の値は殻が渡す —— `FileGateway` の型を読まない（`FileGateway` から本コンポーネントへの辺が今あり、逆の向きは循環になる） | — |
 | UF-293 | `DocumentCodec` | `opened-file-decoding.ts` | `pure` | `UF-293` は、開いたファイルを形式ごとに文書に変換し、読み込みを断る理由を返す。<br>`UF-293` は、同じ版の `GRS JSON` について、`UF-35` が `FR-382` に従って復旧した文書だけを復旧の候補とする。<br>状態の矛盾（`IMPS-388`）のとき、`GRS` は現在の文書を保つ。<br>`UF-293` は、MSPDI から実行可能なリンクを除き（`IV-25`）、起動時の文書のカスタムカラーを補う（`CV-3`、CR-921 で `UF-243` から移した）。<br>`UF-288` は、読み込みを断る理由を表 T-233 の理由に対応付ける（状態の矛盾は `RS-120`）。 | — |
 | UF-153 | `DocumentCodec` | `mspdi-xml.ts` | `pure` | XML の文字列と要素の木を相互に変える。<br>宣言に無い属性と、定義の無い実体参照を拒み（`FR-023`）、入れ子を明示のスタックで読み、UTF-8 の宣言と名前空間を置いて書く（`CN-5`） | — |
@@ -663,7 +663,7 @@ src/
 | UF-53 | `BrowserClipboard` | `browser-clipboard.ts` | `non-pure` | `CP-30` | — |
 | UF-54 | `CanvasRasterizer` | `canvas-rasterizer.ts` | `semi-pure-mutable` | `CP-31` | — |
 | UF-55 | `Selection` | `selection.ts` | `pure` | `CP-32` | `FR-081`（`OW-1`） |
-| UF-57 | `Document` | `document.ts` | `pure` | `CP-34` | — |
+| UF-57 | `Document` | `document.ts` | `pure` | `CP-34` | `FR-396`（`OW-1`） |
 | UF-58 | `ScreenRegions` | `screen-regions.ts` | `pure` | `CP-35` | `FR-051`（`OW-2`） |
 | UF-59 | `ScreenState` | `screen-state.ts` | `pure` | `CP-36` | — |
 | UF-60 | `ScreenRenderer` | `screen-renderer.ts` | `pure` | 同じコンポーネントのほかのファイルを束ねて公開し、画面の言語とヘルプの言語を運ぶ（`FR-038`） | `FR-029`（`OW-3`）・`FR-038`（`OW-3`）・`FR-380`（`OW-3`）・`FR-381`（`OW-3`） |
@@ -691,6 +691,7 @@ src/
 | UF-199 | `ScreenRenderer` | `resource-list.ts` | `pure` | `Resource List`（`U-49`）の中身 —— タイトルバー・タイトルバーの下の 1 行（`IC-63` 〜 `IC-66` と入力欄）・表 T-371 の表とその固定（`01-04-requirements.md` の `FR-099` の 表 T-370） | `FR-099`（`OW-2`） |
 | UF-204 | `ScreenRenderer` | `holiday-settings.ts` | `pure` | 休日設定（`U-65`）の中身 —— 下書き（`_assets/tbl-state-machines.md` の 表 T-280 の `calendarDraftStateMachine`）かプロジェクトカレンダーから、`01-04-requirements.md` の `FR-088` の 表 T-344 の段ごとの入口・欄・断りの 1 行を組む | — |
 | UF-70 | `ScreenRenderer` | `screen-surface.ts` | `—` | `ScreenSurface` の宣言（`IF-9`） | — |
+| UF-320 | `ScreenRenderer` | `text-limits.ts` | `pure` | 欄の行 ID から書く文字の列を引き、列の上限と項目名を欄に添える（`TextLimit`、`IMPS-2220`・`IMPS-2222`） | — |
 | UF-71 | `DomScreenSurface` | `dom-screen-surface.ts` | `non-pure` | `CP-38` の残り —— UI パーツを 表 T-337 の重ね順に重ね、記述の変わった UI パーツだけを兄弟に描かせ（表 T-071a の `CE-15`、画面の言語の属性は言語が変わったときだけ書く `CE-27`）、画面の点がどの UI パーツのどの入口の上かを答える（`IF-9`）。<br>ヘッダーの高さを起動時に入口と `Branding` を書いてから測り、起動の後は `App Header` の箱の大きさを見張って高さが変わるたびに知らせ（`IMPS-1759`）、パネルと通知の置き場を決める（`FR-051`）。<br>表示の倍率の告げ（`SE-4`・`SE-5`）は `UF-269` が描く。<br>兄弟が共有する UI パーツの名を持つ —— 色・入口の寸法と見た目・見た目の表は `UF-268` が持つ。<br>⭐ **`FR-101` の「名前を時刻の上に置く」を満たすのは兄弟の `UF-104` である** —— `Opened File Name` を `File Saved At` の上に置く。<br>⛔ **記述の側に順序の欄を作って満たしてはならない** —— 作ると同じ配置が 2 か所で決まり、`UF-62` と `UF-104` のどちらが正かが読めなくなる | `FR-152`（`OW-1`） |
 | UF-268 | `DomScreenSurface` | `shared-styles-drawing.ts` | `non-pure` | 兄弟が共有する見た目 —— 色（表 T-236・`FR-041`）・入口の寸法と見た目（`FR-029`・表 T-237）・見た目の表・重ね順の属性 —— を持ち、DOM の要素に当てる | — |
 | UF-269 | `DomScreenSurface` | `transient-cues-drawing.ts` | `non-pure` | 画面に一時だけ出す印を描く —— 表示の倍率の告げ（`SE-4`・`SE-5`）、押せない入口の語、ドロップの合図、飛んだ先の波紋 | — |
@@ -714,6 +715,7 @@ src/
 | UF-250 | `DomScreenSurface` | `table-filter-menu-drawing.ts` | `non-pure` | 列のフィルター（表 T-330 の `SV-7`）を描く —— 値の一覧または日付の欄、一覧の検索の欄、押した見出しの下の置き場。<br>押した点が列のフィルターの入口か列のフィルターの中かを答える（`IF-9`）<br>列のフィルターの値の一覧を、フィルターを開いているあいだ使い回す（表 T-071a の `CE-21`） | — |
 | UF-251 | `DomScreenSurface` | `delay-fix-cells-drawing.ts` | `non-pure` | 遅延診断レポートの修正案の行の欄（表 T-374 の `FM-1`・`FM-8`）を描く —— チェックの箱と、直した後の値の択の一覧または日付の欄。<br>押した欄の択を読み（表 T-346 の `RW-16`）、択を選んでいない行のチェックを戻す（`FM-1`） | — |
 | UF-191 | `DomScreenSurface` | `window-frame-drawing.ts` | `non-pure` | ウィンドウ（表 T-335）に共通の枠を描く —— タイトルバー（`WB-7`）を描き、点がどのウィンドウのタイトルバーの帯か縁か（表 T-023d の `GR-24`・`GR-25`）を答える（`IF-9`） | — |
+| UF-319 | `DomScreenSurface` | `text-limit-guard.ts` | `non-pure` | 文字の列に書く画面の欄で、列の上限を超える字を入れない（`beforeinput`・貼り付け・ドロップ・変換の確定、`IMPS-2222`〜`IMPS-2224`）。<br>欄に上限の印を付け、字を入れなかったことを告げる手を呼ぶ | — |
 | UF-84 | `AdvanceScreenSession` | `advance-screen-session.ts` | `pure` | 領域ごとのファイルを束ねて公開し、根の状態を持って 1 段進める。<br>ほかの領域や文書の値を出来事へ詰める。<br>シェルが問う 2 つの決め方 —— 出来事の後に保存済みとみなす文書（`IMPS-979`）と、文書に無くなった担当を外す出来事（`CP-32`）—— も持つ | `FR-091`（`OW-3`） |
 | UF-85 | `StepByTable` | `session-step.ts` | `pure` | 全領域が共有する 1 段の形（`Step` ・ `unchanged` ・ 共有の空の副作用の列 ・ `assertNever`） | — |
 | UF-298 | `StepByTable` | `step-by-table.ts` | `pure` | 全領域が共有する、遷移表を引いて 1 段を進める関数（`transitionCellOf` ・ `stepByTable`）と、領域が手で書く 3 つの表の型（`TableParts`） | — |
@@ -748,8 +750,8 @@ src/
 
 **「負う要求」の欄の結び。**
 
-`01-04-requirements.md` が持つ要求は 184 件である（`FR` が 167 件、`NFR` が 17 件）。  
-そのうち 161 件は、上の欄が起点のユニットを名指している。
+`01-04-requirements.md` が持つ要求は 185 件である（`FR` が 168 件、`NFR` が 17 件）。  
+そのうち 162 件は、上の欄が起点のユニットを名指している。
 
 ⛔ **起点のユニットを持たない要求が 9 件ある** —— どれも 表 T-277 の `OW-5` である。  
 `OW-5` は表 T-075 の欄に立たないので、確かめる手立てを本段が名指す。

@@ -543,7 +543,7 @@ async function brokenSpotsLeftOut(
   if (broken === null || !('repaired' in broken)) return broken
   const seeds = new Set(broken.brokenTaskUids)
   const dropping = withTaskSubtreesDropped(broken.repaired.document, seeds, hands.settingsLimitsOf(null), DEFAULT_TASK_GROUP_NAME)
-  const isLeftOut = await flow.askWhetherToLeaveOutBrokenSpots(broken.unreadColumns, dropping.droppedNames)
+  const isLeftOut = await flow.askWhetherToLeaveOutBrokenSpots({ unreadColumns: broken.unreadColumns, leftOutTaskNames: dropping.droppedNames, cutTexts: broken.cutTexts, leftOutHyperlinkUrls: broken.leftOutHyperlinkUrls })
   return isLeftOut ? { ...broken.repaired, document: dropping.document } : null
 }
 

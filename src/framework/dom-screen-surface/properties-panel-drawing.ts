@@ -28,6 +28,7 @@ import {
   commitOnPress,
   letGoOnChange,
 } from './field-editing'
+import { markTextLimit } from './text-limit-guard'
 import { assigneeDropdownElements } from './assignee-choice-drawing'
 import { twoLineChoiceElement } from './two-line-choice-drawing'
 
@@ -344,6 +345,7 @@ function controlElement(
   }
   drawn.setAttribute('data-field-row', row)
   drawn.setAttribute('data-field-kind', control.kind)
+  markTextLimit(drawn, control.textLimit)
   if (isSizedAsDate) drawn.setAttribute(DATE_SIZED_FIELD_ATTRIBUTE, 'true')
 
   const inputType = control.isDateTime === true ? DATE_TIME_INPUT_TYPE : CONTROL_INPUT_TYPE[control.kind]

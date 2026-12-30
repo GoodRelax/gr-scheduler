@@ -1155,6 +1155,7 @@ CR-212  05 の 1 文   FR-031 の「保存形」を「詰めた GRS JSON」と�
 | UF-275 | `table-window-grid-drawing.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-921` の波 1c —— `search-panel-drawing.ts` から割った） |
 | UF-276 | `table-window-reading.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-921` の波 1c —— `search-panel-drawing.ts` から割った） |
 | UF-279 | `two-line-choice-drawing.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-921` の波 1c —— `properties-panel-drawing.ts` から割った） |
+| UF-319 | `text-limit-guard.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-951` —— `field-editing.ts` から割った） |
 
 ### `dom-svg-surface` —— DomSvgSurface（PI-26）
 

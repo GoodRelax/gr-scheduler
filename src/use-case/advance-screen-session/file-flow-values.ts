@@ -86,6 +86,17 @@ export interface FileFlowExceptionDay {
   readonly name: string | null
 }
 
+// Spec: FR-382, IMPS-2012, IMPS-2014
+// Why: a holder with no name is told by its place among its kind (holderNumber counts from 1).
+export interface FileFlowOverLongText {
+  readonly holderKind: string
+  readonly holderName: string | null
+  readonly holderNumber: number
+  readonly column: string
+  readonly characterCount: number
+  readonly characterLimit: number
+}
+
 export interface FileFlowValuesStateCarried {
   readonly incomingFile: FileFlowIncomingFile
   readonly openedFileName: string | null
@@ -97,6 +108,8 @@ export interface FileFlowValuesStateCarried {
   readonly mergeCandidates: readonly FileFlowMergeCandidate[]
   readonly unreadColumns: readonly string[]
   readonly leftOutTaskNames: readonly (string | null)[]
+  readonly cutTexts: readonly FileFlowOverLongText[]
+  readonly leftOutHyperlinkUrls: readonly FileFlowOverLongText[]
   readonly question: FileFlowQuestion
   // Why: null is a question a file operation raised; its answer is carried on by that machine.
   readonly owedAction: FileFlowOwedAction | null
@@ -124,6 +137,8 @@ export interface FileFlowValuesEventCarried {
   readonly mergeCandidates: FileFlowValuesStateCarried['mergeCandidates']
   readonly unreadColumns: FileFlowValuesStateCarried['unreadColumns']
   readonly leftOutTaskNames: FileFlowValuesStateCarried['leftOutTaskNames']
+  readonly cutTexts: FileFlowValuesStateCarried['cutTexts']
+  readonly leftOutHyperlinkUrls: FileFlowValuesStateCarried['leftOutHyperlinkUrls']
   readonly fixBundle: FileFlowFixBundle | null
 }
 
@@ -172,7 +187,7 @@ export type FileOperationState =
   | { readonly kind: 'awaitingDiscardAnswer' }
   | { readonly kind: 'importingDocument' }
   | { readonly kind: 'awaitingMergeMapping'; readonly mergeCandidates: FileFlowValuesStateCarried['mergeCandidates']; readonly unreadColumns: FileFlowValuesStateCarried['unreadColumns'] }
-  | { readonly kind: 'awaitingBrokenSpotsAnswer'; readonly openRoute: FileFlowValuesStateCarried['openRoute']; readonly unreadColumns: FileFlowValuesStateCarried['unreadColumns']; readonly leftOutTaskNames: FileFlowValuesStateCarried['leftOutTaskNames'] }
+  | { readonly kind: 'awaitingBrokenSpotsAnswer'; readonly openRoute: FileFlowValuesStateCarried['openRoute']; readonly unreadColumns: FileFlowValuesStateCarried['unreadColumns']; readonly leftOutTaskNames: FileFlowValuesStateCarried['leftOutTaskNames']; readonly cutTexts: FileFlowValuesStateCarried['cutTexts']; readonly leftOutHyperlinkUrls: FileFlowValuesStateCarried['leftOutHyperlinkUrls'] }
   | { readonly kind: 'leavingOutBrokenSpots'; readonly openRoute: FileFlowValuesStateCarried['openRoute'] }
   | { readonly kind: 'writingDocumentFile'; readonly fixBundle: FileFlowValuesStateCarried['fixBundle'] }
 
@@ -212,7 +227,7 @@ export type FileFlowValuesEvent =
   | { readonly type: 'documentFileRead'; readonly question: FileFlowValuesEventCarried['question']; readonly incomingFile: FileFlowValuesEventCarried['incomingFile']; readonly isReplacePermitted: FileFlowValuesEventCarried['isReplacePermitted'] }
   | { readonly type: 'documentOpenFailed' }
   | { readonly type: 'mergeMappingAsked'; readonly mergeCandidates: FileFlowValuesEventCarried['mergeCandidates']; readonly unreadColumns: FileFlowValuesEventCarried['unreadColumns'] }
-  | { readonly type: 'brokenSpotsAsked'; readonly unreadColumns: FileFlowValuesEventCarried['unreadColumns']; readonly leftOutTaskNames: FileFlowValuesEventCarried['leftOutTaskNames'] }
+  | { readonly type: 'brokenSpotsAsked'; readonly unreadColumns: FileFlowValuesEventCarried['unreadColumns']; readonly leftOutTaskNames: FileFlowValuesEventCarried['leftOutTaskNames']; readonly cutTexts: FileFlowValuesEventCarried['cutTexts']; readonly leftOutHyperlinkUrls: FileFlowValuesEventCarried['leftOutHyperlinkUrls'] }
   | { readonly type: 'brokenSpotsAccepted' }
   | { readonly type: 'documentOpenApplied'; readonly droppedTaskNames: FileFlowValuesEventCarried['droppedTaskNames']; readonly missingTaskNames: FileFlowValuesEventCarried['missingTaskNames']; readonly exceptionDaysWithUnreadTimes: FileFlowValuesEventCarried['exceptionDaysWithUnreadTimes']; readonly reportedCounts: FileFlowValuesEventCarried['reportedCounts']; readonly openedFileName: FileFlowValuesEventCarried['openedFileName']; readonly openChoice: FileFlowValuesEventCarried['openChoice']; readonly isHandedDocument: FileFlowValuesEventCarried['isHandedDocument'] }
   | { readonly type: 'overwriteQuestionRaised'; readonly question: FileFlowValuesEventCarried['question'] }
@@ -348,7 +363,7 @@ const REGION_TABLE = regionTable<FileFlowValues, FileFlowValuesEvent, FileFlowVa
         awaitingDiscardAnswer: {},
         importingDocument: { entry: { effect: 'importIncomingDocument' } },
         awaitingMergeMapping: { carries: ['mergeCandidates', 'unreadColumns'] },
-        awaitingBrokenSpotsAnswer: { carries: ['openRoute', 'unreadColumns', 'leftOutTaskNames'] },
+        awaitingBrokenSpotsAnswer: { carries: ['openRoute', 'unreadColumns', 'leftOutTaskNames', 'cutTexts', 'leftOutHyperlinkUrls'] },
         leavingOutBrokenSpots: { carries: ['openRoute'] },
         writingDocumentFile: { carries: ['fixBundle'] },
       },
@@ -668,7 +683,7 @@ const REGION_TABLE = regionTable<FileFlowValues, FileFlowValuesEvent, FileFlowVa
 type FileFlowValuesTableParts = {
   readonly carried: {
     readonly 'fileOperationStateMachine.readingDocumentFile': (values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'documentOpenAsked' | 'agentDocumentHanded' | 'agentReopenAsked' | 'documentFileWriteAsked' }>) => Pick<FileFlowValuesStateCarried, 'openRoute'>
-    readonly 'fileOperationStateMachine.awaitingBrokenSpotsAnswer': (values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'documentOpenAsked' | 'documentFileWriteAsked' | 'brokenSpotsAsked' }>) => Pick<FileFlowValuesStateCarried, 'openRoute'> & Partial<Pick<FileFlowValuesStateCarried, 'unreadColumns' | 'leftOutTaskNames'>>
+    readonly 'fileOperationStateMachine.awaitingBrokenSpotsAnswer': (values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'documentOpenAsked' | 'documentFileWriteAsked' | 'brokenSpotsAsked' }>) => Pick<FileFlowValuesStateCarried, 'openRoute'> & Partial<Pick<FileFlowValuesStateCarried, 'unreadColumns' | 'leftOutTaskNames' | 'cutTexts' | 'leftOutHyperlinkUrls'>>
     readonly 'fileOperationStateMachine.leavingOutBrokenSpots': (values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'documentOpenAsked' | 'documentFileWriteAsked' | 'brokenSpotsAccepted' }>) => Pick<FileFlowValuesStateCarried, 'openRoute'>
     readonly 'fileOperationStateMachine.writingDocumentFile': (values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'documentOpenAsked' | 'documentFileWriteAsked' | 'confirmationAnswered' }>) => Pick<FileFlowValuesStateCarried, 'fixBundle'>
     readonly 'confirmationStateMachine.questionAsked': (values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'changeQuestionRaised' | 'newDocumentEntryPressed' | 'grsResetEntryPressed' | 'openChoiceAnswered' | 'documentFileRead' | 'overwriteQuestionRaised' }>) => Pick<FileFlowValuesStateCarried, 'owedAction' | 'question'>

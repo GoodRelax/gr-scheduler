@@ -116,13 +116,19 @@ export function fileOperationKindIn(session: ScreenSession): FileOperationState[
 /** @purity pure */
 export function mergeReviewIn(
   session: ScreenSession,
-): Pick<FileFlowValuesStateCarried, 'mergeCandidates' | 'unreadColumns'> & { readonly leftOutTaskNames: FileFlowValuesStateCarried['leftOutTaskNames'] | null } {
+): MergeReview {
   const operation = session.fileFlow.currentFileOperationState
   if (operation.kind === 'awaitingBrokenSpotsAnswer') {
-    return { mergeCandidates: [], unreadColumns: operation.unreadColumns, leftOutTaskNames: operation.leftOutTaskNames }
+    const { unreadColumns, leftOutTaskNames, cutTexts, leftOutHyperlinkUrls } = operation
+    return { mergeCandidates: [], unreadColumns, leftOutTaskNames, cutTexts, leftOutHyperlinkUrls }
   }
-  if (operation.kind !== 'awaitingMergeMapping') return { mergeCandidates: [], unreadColumns: [], leftOutTaskNames: null }
-  return { mergeCandidates: operation.mergeCandidates, unreadColumns: operation.unreadColumns, leftOutTaskNames: null }
+  const none = { leftOutTaskNames: null, cutTexts: [], leftOutHyperlinkUrls: [] }
+  if (operation.kind !== 'awaitingMergeMapping') return { mergeCandidates: [], unreadColumns: [], ...none }
+  return { mergeCandidates: operation.mergeCandidates, unreadColumns: operation.unreadColumns, ...none }
+}
+
+type MergeReview = Pick<FileFlowValuesStateCarried, 'mergeCandidates' | 'unreadColumns' | 'cutTexts' | 'leftOutHyperlinkUrls'> & {
+  readonly leftOutTaskNames: FileFlowValuesStateCarried['leftOutTaskNames'] | null
 }
 
 /** @purity pure */
