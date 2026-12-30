@@ -246,7 +246,6 @@ const SEVERAL_FILES_DROPPED_REASON: NotificationReason = 'RS-14'
 
 const SETTINGS_CLAMPED_REASON: NotificationReason = 'RS-51'
 
-const PERCENT_COMPLETE_RECOUNTED_REASON: NotificationReason = 'RS-52'
 
 const DUPLICATE_LEAVES_REASON: NotificationReason = 'RS-60'
 
@@ -321,11 +320,10 @@ function tellImportRefusals(
   for (const [row, count] of notificationCountsOfImportRefusals(refusals)) hands.raiseNotification(row, count > 1 ? count : null)
 }
 
-// Spec: IMPS-470
-/** @purity non-pure */
-function handedReadingOf(hands: Pick<DocumentFileFlowHands, 'raiseNotification'>, handed: HandedImport) {
-  const recounted = handed.recountedCount ?? 0
-  if (recounted > 0) hands.raiseNotification(PERCENT_COMPLETE_RECOUNTED_REASON, recounted)
+// Spec: IMPS-468
+// Why: a handed document opens without the RS-52 count; the Actual to Planned Duration is counted, not stored.
+/** @purity pure */
+function handedReadingOf(handed: HandedImport) {
   return {
     readIn: { format: importedFormatOf(handed.format), byteLength: handed.byteLength, fileName: null } as ReadInFile,
     incoming: handed.incoming,
@@ -415,7 +413,7 @@ export async function openDocumentIntoHold(
   let incoming: Document
   let newer: ApplyingReading = NOT_NEWER
   if (handed !== null) {
-    const read = handedReadingOf(hands, handed)
+    const read = handedReadingOf(handed)
     ;({ readIn: handedIn, incoming, newer } = read)
   } else if (store === null) {
     return false
@@ -602,19 +600,16 @@ function tellOpenedCalendar(hands: Pick<DocumentFileFlowHands, 'raiseNotificatio
   if (isWorkingDayUnlikeMinutesPerDay(opened.scheduleData)) hands.raiseNotification(WORKING_TIMES_UNLIKE_DAY_REASON, null)
 }
 
-// Spec: IMPS-470, IMPS-2033, RS-116
+// Spec: IMPS-2033, RS-116
 /** @purity non-pure */
 function tellDecodedIntake(hands: Pick<DocumentFileFlowHands, 'raiseNotification'>, decoded: DecodedIntake): void {
   if (decoded.clampedCount > 0) hands.raiseNotification(SETTINGS_CLAMPED_REASON, decoded.clampedCount)
-  if (decoded.recountedCount > 0) hands.raiseNotification(PERCENT_COMPLETE_RECOUNTED_REASON, decoded.recountedCount)
   if (decoded.duplicateLeaves > 0) hands.raiseNotification(DUPLICATE_LEAVES_REASON, decoded.duplicateLeaves)
   if (decoded.droppedHyperlinks > 0) hands.raiseNotification('RS-98', decoded.droppedHyperlinks)
   if (decoded.shortenedSlopeTasks > 0) hands.raiseNotification('RS-116', decoded.shortenedSlopeTasks)
   tellUnlisted(hands, decoded.unlistedNoticeCount)
 }
-type HandedFirstReading = Pick<HandedImport, 'isNewerFormat'> & {
-  readonly recountedCount?: number
-}
+type HandedFirstReading = Pick<HandedImport, 'isNewerFormat'>
 
 // Spec: AV-15
 // Why: the answer names the question by its unchanging English name, never a row id (BGQA122 Q11).
@@ -671,8 +666,6 @@ export async function takeInHandedDocument(
       format: 'grsJson',
       byteLength: new TextEncoder().encode(handedText).length,
       isNewerFormat: firstReading?.isNewerFormat ?? (reread.ok && reread.formatVersion === 'newerThanKnown'),
-      // Trap: the reread finds nothing to recount; the count is the first reading's.
-      recountedCount: firstReading?.recountedCount ?? 0,
     })
     return applied
   } catch (error: unknown) {

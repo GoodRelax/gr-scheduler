@@ -275,7 +275,6 @@ function task(uid: number, start: string, finish: string, name: string, taskGrou
     start,
     finish,
     milestone: false,
-    percentComplete: 0,
     grs: { style: blankTaskStyle(false), taskGroupId },
   }
 }

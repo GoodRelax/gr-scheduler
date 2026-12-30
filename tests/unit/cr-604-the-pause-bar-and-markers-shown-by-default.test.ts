@@ -82,9 +82,9 @@ const drawnMarkOf = (scene: Scene, uid: number): DrawnMark => {
 }
 
 // Spec: T-019
-const PA_4 = { actualStart: day(2), stop: day(5), resumeValid: false, percentComplete: 30 }
-const PA_3 = { actualStart: day(2), stop: day(5), resume: day(8), resumeValid: true, percentComplete: 30 }
-const PA_2 = { actualStart: day(2), stop: day(5), resumeValid: true, percentComplete: 30 }
+const PA_4 = { actualStart: day(2), actualStop: day(5), isSuspended: true }
+const PA_3 = { actualStart: day(2), actualStop: day(5), plannedResume: day(8), isSuspended: true }
+const PA_2 = { actualStart: day(2), actualStop: day(5) }
 
 const PLAN = { name: 'a task', start: day(2), finish: day(12) }
 

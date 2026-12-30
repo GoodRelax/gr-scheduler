@@ -109,7 +109,7 @@ const ISO_SATURDAY = '2026-01-10'
 const planOf = (start: string | null, finish: string | null, milestone = false): Task =>
   ({ start, finish, milestone }) as unknown as Task
 
-const actualOf = (actualStart: string | null, stop: string | null, actualFinish: string | null = null): Task =>
+const actualOf = (actualStart: string | null, actualStop: string | null, actualFinish: string | null = null): Task =>
   ({ start: null, finish: null, milestone: false, actualStart, stop, actualFinish }) as unknown as Task
 
 describe.each([

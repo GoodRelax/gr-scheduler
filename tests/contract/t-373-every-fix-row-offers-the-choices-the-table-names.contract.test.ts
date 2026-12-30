@@ -53,8 +53,8 @@ const milestoneOn = (uid: number, day: string, extra: Partial<TaskSpec> = {}): T
 const MILESTONE_DONE_BEFORE_PREDECESSOR = (): Document =>
   documentOf(
     [
-      span(1, '05-10', '05-14', { actualStart: S('05-10'), percentComplete: 40 }),
-      milestoneOn(2, '05-17', { actualStart: S('05-17'), actualFinish: S('05-17'), percentComplete: 100, after: [[1, FS]] }),
+      span(1, '05-10', '05-14', { actualStart: S('05-10') }),
+      milestoneOn(2, '05-17', { actualStart: S('05-17'), actualFinish: S('05-17'), after: [[1, FS]] }),
     ],
     { statusDate: AFTER_MAY },
   )
@@ -85,17 +85,17 @@ const CASES: readonly RowCase[] = [
     viewpoint: 'VC-5',
     taskUid: 1,
     // Why: a GRS JSON read recounts percentComplete (FR-012), so VC-5 stands on a zero-length task only (T-310).
-    make: () => documentOf([{ uid: 1, start: S('05-10'), finish: S('05-10'), actualFinish: F('05-10'), percentComplete: 100 }], { statusDate: AFTER_MAY }),
+    make: () => documentOf([{ uid: 1, start: S('05-10'), finish: S('05-10'), actualFinish: F('05-10') }], { statusDate: AFTER_MAY }),
   },
-  { fixRow: 'FA-6', viewpoint: 'VC-6', taskUid: 1, make: () => documentOf([span(1, '05-10', '05-14', { actualFinish: F('05-14'), percentComplete: 100 })], { statusDate: AFTER_MAY }) },
-  { fixRow: 'FA-7', viewpoint: 'VC-7', taskUid: 1, make: () => documentOf([span(1, '05-10', '05-14', { stop: F('05-12') })], { statusDate: AFTER_MAY }) },
+  { fixRow: 'FA-6', viewpoint: 'VC-6', taskUid: 1, make: () => documentOf([span(1, '05-10', '05-14', { actualFinish: F('05-14') })], { statusDate: AFTER_MAY }) },
+  { fixRow: 'FA-7', viewpoint: 'VC-7', taskUid: 1, make: () => documentOf([span(1, '05-10', '05-14', { actualStop: F('05-12') })], { statusDate: AFTER_MAY }) },
   {
     fixRow: 'FA-9',
     viewpoint: 'VC-9',
     taskUid: 1,
     make: () => documentOf([
-      span(1, '05-10', '05-21', { actualStart: S('05-10'), actualFinish: F('05-21'), percentComplete: 100 }),
-      span(2, '05-10', '05-14', { parent: 1, actualStart: S('05-10'), percentComplete: 40 }),
+      span(1, '05-10', '05-21', { actualStart: S('05-10'), actualFinish: F('05-21') }),
+      span(2, '05-10', '05-14', { parent: 1, actualStart: S('05-10') }),
     ], { statusDate: AFTER_MAY }),
   },
   {
@@ -104,8 +104,8 @@ const CASES: readonly RowCase[] = [
     taskUid: 1,
     make: () => documentOf([
       span(1, '05-10', '05-21'),
-      span(2, '05-10', '05-14', { parent: 1, actualStart: S('05-11'), actualFinish: F('05-14'), percentComplete: 100 }),
-      span(3, '05-17', '05-21', { parent: 1, actualStart: S('05-17'), actualFinish: F('05-20'), percentComplete: 100 }),
+      span(2, '05-10', '05-14', { parent: 1, actualStart: S('05-11'), actualFinish: F('05-14') }),
+      span(3, '05-17', '05-21', { parent: 1, actualStart: S('05-17'), actualFinish: F('05-20') }),
     ], { statusDate: AFTER_MAY }),
   },
   {
@@ -125,8 +125,8 @@ const CASES: readonly RowCase[] = [
     viewpoint: 'VC-13',
     taskUid: 2,
     make: () => documentOf([
-      span(1, '05-10', '05-14', { actualStart: S('05-10'), percentComplete: 40 }),
-      span(2, '05-17', '05-21', { actualStart: S('05-17'), actualFinish: F('05-21'), percentComplete: 100, after: [[1, FS]] }),
+      span(1, '05-10', '05-14', { actualStart: S('05-10') }),
+      span(2, '05-17', '05-21', { actualStart: S('05-17'), actualFinish: F('05-21'), after: [[1, FS]] }),
     ], { statusDate: AFTER_MAY }),
   },
   { fixRow: 'FA-14', viewpoint: 'VC-14', taskUid: 2, make: MILESTONE_DONE_BEFORE_PREDECESSOR },
@@ -137,34 +137,34 @@ const CASES: readonly RowCase[] = [
     fixRow: 'FA-18',
     viewpoint: 'VS-3',
     taskUid: 2,
-    make: () => documentOf([span(1, '05-10', '05-14'), span(2, '05-17', '05-21', { actualStart: S('05-17'), percentComplete: 20, after: [[1, FS]] })], { statusDate: '2027-05-18T00:00:00' }),
+    make: () => documentOf([span(1, '05-10', '05-14'), span(2, '05-17', '05-21', { actualStart: S('05-17'), after: [[1, FS]] })], { statusDate: '2027-05-18T00:00:00' }),
   },
   {
     fixRow: 'FA-19',
     viewpoint: 'VS-4',
     taskUid: 2,
     make: () => documentOf([
-      span(1, '05-03', '05-07', { actualStart: S('05-03'), actualFinish: F('05-20'), percentComplete: 100 }),
-      span(2, '05-10', '05-14', { actualStart: S('05-12'), actualFinish: F('05-14'), percentComplete: 100, after: [[1, FS]] }),
+      span(1, '05-03', '05-07', { actualStart: S('05-03'), actualFinish: F('05-20') }),
+      span(2, '05-10', '05-14', { actualStart: S('05-12'), actualFinish: F('05-14'), after: [[1, FS]] }),
     ], { statusDate: AFTER_MAY }),
   },
-  { fixRow: 'FA-20', viewpoint: 'VS-5', taskUid: 1, make: () => documentOf([span(1, '05-10', '05-14', { actualStart: S('06-05'), percentComplete: 10 })], { statusDate: '2027-05-31T17:00:00' }) },
+  { fixRow: 'FA-20', viewpoint: 'VS-5', taskUid: 1, make: () => documentOf([span(1, '05-10', '05-14', { actualStart: S('06-05') })], { statusDate: '2027-05-31T17:00:00' }) },
   {
     fixRow: 'FA-21',
     viewpoint: 'VS-6',
     taskUid: 1,
     // Why: the parent's point is the day after its stop (05/27); the child's, with no vertex, is the status date (05/14).
-    make: () => documentOf([span(1, '05-10', '05-28', { actualStart: S('05-10'), stop: F('05-26') }), span(2, '05-10', '05-28', { parent: 1 })], { statusDate: '2027-05-14T17:00:00' }),
+    make: () => documentOf([span(1, '05-10', '05-28', { actualStart: S('05-10'), actualStop: F('05-26') }), span(2, '05-10', '05-28', { parent: 1 })], { statusDate: '2027-05-14T17:00:00' }),
   },
   { fixRow: 'FA-22', viewpoint: 'VO-1', taskUid: 1, make: () => documentOf([span(1, '05-10', '05-14')], { statusDate: AFTER_MAY }) },
-  { fixRow: 'FA-23', viewpoint: 'VO-2', taskUid: 1, make: () => documentOf([span(1, '05-10', '05-14', { actualStart: S('05-10'), percentComplete: 50 })], { statusDate: AFTER_MAY }) },
+  { fixRow: 'FA-23', viewpoint: 'VO-2', taskUid: 1, make: () => documentOf([span(1, '05-10', '05-14', { actualStart: S('05-10') })], { statusDate: AFTER_MAY }) },
   {
     fixRow: 'FA-24',
     viewpoint: 'VO-3',
     taskUid: 1,
     make: () => documentOf([
-      span(1, '05-10', '05-14', { actualStart: S('05-10'), percentComplete: 50 }),
-      span(2, '05-17', '05-21', { actualStart: S('05-28'), percentComplete: 30, after: [[1, FS]] }),
+      span(1, '05-10', '05-14', { actualStart: S('05-10') }),
+      span(2, '05-17', '05-21', { actualStart: S('05-28'), after: [[1, FS]] }),
     ], { statusDate: '2027-05-31T17:00:00' }),
   },
   {
@@ -178,7 +178,7 @@ const CASES: readonly RowCase[] = [
     fixRow: 'FA-26',
     viewpoint: 'VO-5',
     taskUid: 2,
-    make: () => documentOf([span(1, '05-10', '05-14', { actualStart: S('05-10'), actualFinish: F('05-14'), percentComplete: 100 }), milestoneOn(2, '05-17', { after: [[1, FS]] })], { statusDate: AFTER_MAY }),
+    make: () => documentOf([span(1, '05-10', '05-14', { actualStart: S('05-10'), actualFinish: F('05-14') }), milestoneOn(2, '05-17', { after: [[1, FS]] })], { statusDate: AFTER_MAY }),
   },
 ]
 
@@ -307,7 +307,7 @@ describe('FA-14 -- a milestone finished before its predecessor: clear the milest
     const commands = commandsOf(rows)
     const next = written(heldOf(document), commands).document
     const milestone = taskIn(next, 2)
-    for (const column of ['actualStart', 'stop', 'actualFinish', 'resume']) expect(milestone[column], column).toBeUndefined()
+    for (const column of ['actualStart', 'actualStop', 'actualFinish', 'plannedResume']) expect(milestone[column], column).toBeUndefined()
     expect(milestone['start']).toBe(S('05-17'))
     expect(milestone['finish']).toBe(S('05-17'))
     expect(taskIn(next, 1)['actualFinish'], 'the predecessor is left unfinished').toBeUndefined()
@@ -346,7 +346,7 @@ describe('FA-14 -- a milestone finished before its predecessor: clear the milest
 // actualStart, which no T-019 state holds, and "mark as started" alone would count as recommended.
 describe('FA-7 -- pause values on a task that also has an actual finish and no actual start', () => {
   const PAUSED_AND_FINISHED = (): Document =>
-    documentOf([span(1, '05-10', '05-14', { stop: F('05-12'), actualFinish: F('05-14') })], { statusDate: AFTER_MAY })
+    documentOf([span(1, '05-10', '05-14', { actualStop: F('05-12'), actualFinish: F('05-14') })], { statusDate: AFTER_MAY })
   const FA_7: RowCase = { fixRow: 'FA-7', viewpoint: 'VC-7', taskUid: 1, make: PAUSED_AND_FINISHED }
 
   it('T-373 FA-7 makes the row by hand while VC-6 stands on the same task', () => {
@@ -378,7 +378,7 @@ describe('FA-7 -- pause values on a task that also has an actual finish and no a
     const task = taskIn(next, 1)
     expect(task['actualStart']).toBe(S('05-10'))
     expect(task['actualFinish']).toBe(F('05-14'))
-    expect(task['stop']).toBeUndefined()
+    expect(task['actualStop']).toBeUndefined()
     expect(findingReasonRowsOf(next)).not.toEqual(expect.arrayContaining(['VC-6']))
     expect(findingReasonRowsOf(next)).not.toContain('VC-7')
   })

@@ -98,7 +98,7 @@ const reasonOf = (scheduleData: ScheduleData, moved: MovedAnswer): readonly stri
     for (const [key, value] of Object.entries(JSON.parse(text) as Record<string, unknown>)) if (key.endsWith('TaskUid')) named.add(value as number)
   }
   return [...heldAt('statusDate', scheduleData.project?.statusDate), ...(scheduleData.tasks ?? []).filter((task) => named.has(task.uid)).flatMap((task) =>
-    (['finish', 'actualFinish', 'stop', 'deadline', ...(task.milestone === true ? ['start', 'actualStart', 'resume'] as const : [])] as const)
+    (['finish', 'actualFinish', 'actualStop', 'deadline', ...(task.milestone === true ? ['start', 'actualStart', 'plannedResume'] as const : [])] as const)
       .flatMap((column) => heldAt(`T${task.uid}.${column}`, task[column])))]
 }
 

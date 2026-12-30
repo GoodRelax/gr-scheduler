@@ -20,6 +20,7 @@ import {
   zoneClockOf,
   type Task,
 } from '../../entity/document-model/schedule/schedule'
+import { actualToPlannedDurationPercentReaderOf } from '../../use-case/edit-document/edit-document'
 import { validateImportedDocument } from '../../use-case/validate-imported-document/validate-imported-document'
 import { pageBoundsOf } from './agent-api-answers'
 import type {
@@ -50,7 +51,7 @@ const COLUMN_KEYS: Readonly<Record<ReadTaskColumnKey, true>> = {
   resourceNames: true,
   start: true,
   finish: true,
-  percentComplete: true,
+  actualToPlannedDurationPercent: true,
   actualStart: true,
   actualFinish: true,
   progressStatus: true,
@@ -147,7 +148,7 @@ export function matchingTasksPageOf(document: Document, conditions: ReadTasksCon
   const namedUids = new Set(taskUids)
   const keptStatuses: ReadonlySet<string> = new Set(progressStatuses)
   const statusDay = finishSideDayOf(scheduleData.project?.statusDate ?? null)
-  const matchingRows = searchAnswerOf(searchRowsOf(scheduleData, '')).taskRows.filter(/** @purity pure */ (row) => {
+  const matchingRows = searchAnswerOf(searchRowsOf(scheduleData, '', undefined, undefined, actualToPlannedDurationPercentReaderOf(scheduleData))).taskRows.filter(/** @purity pure */ (row) => {
     const task = taskByUid.get(row.taskUid)
     return (namedUids.size === 0 || namedUids.has(row.taskUid))
       && (keptStatuses.size === 0 || keptStatuses.has(row.progressStatus))

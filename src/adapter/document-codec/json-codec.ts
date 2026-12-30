@@ -10,7 +10,7 @@ import {
   type DocumentSettings,
 } from '../../entity/document-model/document-settings/document-settings'
 import { convertedDateTimeOf, type ScheduleData } from '../../entity/document-model/schedule/schedule'
-import { additionalTimeZonesKeptIn, recountedPercentComplete, tableWindowsKeptIn } from '../../use-case/edit-document/edit-document'
+import { additionalTimeZonesKeptIn, tableWindowsKeptIn } from '../../use-case/edit-document/edit-document'
 import {
   collectSchemaFaults,
   inSchemaOrder,
@@ -20,13 +20,13 @@ import {
   type JsonFault,
 } from './grs-json-schema'
 import { GRS_NOTE_KEYS } from './mspdi-child-placement'
-import { isObject, scheduleDatesForCounting, withoutLeadingByteOrderMark } from './mspdi-codec'
+import { isObject, withoutLeadingByteOrderMark } from './mspdi-codec'
 import { rowsInTreeOrder, tasksInTreeOrder } from '../../entity/document-model/schedule/schedule'
 
 export type { JsonFault } from './grs-json-schema'
 
 // Spec: T-233, FR-073
-export type JsonRefusalReason = 'RS-25' | 'RS-64' | 'RS-91'
+export type JsonRefusalReason = 'RS-25' | 'RS-64' | 'RS-91' | 'RS-120'
 
 export type FormatVersionReading = 'notCompared' | 'known' | 'newerThanKnown'
 
@@ -35,6 +35,8 @@ const SCHEMA_REFUSAL_REASON: JsonRefusalReason = 'RS-25'
 const NEWER_SCHEMA_REFUSAL_REASON: JsonRefusalReason = 'RS-64'
 
 const OLDER_FORMAT_REFUSAL_REASON: JsonRefusalReason = 'RS-91'
+
+const PROGRESS_STATE_REFUSAL_REASON: JsonRefusalReason = 'RS-120'
 
 const SETTINGS_GROUP = 'documentSettings'
 
@@ -60,7 +62,6 @@ export type JsonDecoding =
       readonly ok: true
       readonly document: Document
       readonly clampedCount: number
-      readonly recountedCount: number
       readonly formatVersion: FormatVersionReading
       // Why: the codec only tells the absence; the caller picks the depth as Zoom to Fit does.
       readonly isAutomaticallyShownDepthAbsent: boolean
@@ -398,6 +399,8 @@ export function documentFromJson(
   collectSchemaFaults(withHighlightDaysAsJudged(own), faults)
   const isNewer = formatVersion === 'newerThanKnown'
   const { refusing, shaped } = sortedFaults(own, faults, isNewer)
+  const unmatchedStates = progressStateFaultsOf(shaped)
+  if (unmatchedStates.length > 0) return refusal(unmatchedStates, PROGRESS_STATE_REFUSAL_REASON)
   if (refusing.length > 0) {
     if (isNewer) return refusal(refusing, NEWER_SCHEMA_REFUSAL_REASON)
     const broken = formatVersion === 'known' ? brokenSpotsOf(shaped, refusing) : null
@@ -410,6 +413,35 @@ export function documentFromJson(
 
   const read = withCountedHighestIssuedUid(shaped as Document)
   return settledReading(read, formatVersion)
+}
+
+// Spec: T-019
+// Why: the keys each row of table T-019 holds, in the order the fault names them; isSuspended is only ever true.
+const PROGRESS_KEYS = ['actualStart', 'actualStop', 'isSuspended', 'plannedResume', 'actualFinish'] as const
+
+const PROGRESS_STATE_ROWS: readonly string[] = [
+  '',
+  'actualStart actualStop',
+  'actualStart actualStop isSuspended plannedResume',
+  'actualStart actualStop isSuspended',
+  'actualStart actualFinish',
+]
+
+// Spec: IMPS-388, RS-120, T-019, UF-35
+// Why: judged on the read rows before FR-382's repair, so a combination outside T-019 refuses the whole document and
+// the document is never offered the broken-spots question; the current document stays (IMPS-388).
+/** @purity pure */
+function progressStateFaultsOf(shaped: unknown): readonly JsonFault[] {
+  const tasks = isObject(shaped) && isObject(shaped['scheduleData']) ? shaped['scheduleData']['tasks'] : undefined
+  if (!Array.isArray(tasks)) return []
+  const faults: JsonFault[] = []
+  tasks.forEach(/** @purity non-pure */ (task: unknown, index) => {
+    if (!isObject(task)) return
+    const held = PROGRESS_KEYS.filter((key) => task[key] !== undefined).join(' ')
+    if (PROGRESS_STATE_ROWS.includes(held)) return
+    faults.push(jsonFault(`${TASK_ROW_PREFIX}${index}`, `holds ${held} together, which matches no row of table T-019`))
+  })
+  return faults
 }
 
 /** @purity pure */
@@ -525,27 +557,21 @@ function settledSettings(settings: DocumentSettings | undefined, scheduleData: S
     : { settings: clamp.settings, clampedCount: clamp.clamped.length + cutCount }
 }
 
-// Spec: FR-012, OP-6, RS-51, RS-52, IMPS-468, IMPS-470
+// Spec: FR-012, OP-6, RS-51, IMPS-468
+// Why: opening a document counts the Actual to Planned Duration silently (IMPS-468); GRS JSON holds no stored percent.
 /** @purity pure */
 function settledReading(
   read: Document,
   formatVersion: FormatVersionReading,
 ): JsonDecoding {
-  const recount = recountedPercentComplete(read.scheduleData, {
-    ...scheduleDatesForCounting(read.scheduleData),
-    fillsMissingPercentComplete: true,
-  })
-  const scheduleData: ScheduleData = recount.schedule
-  const settling = settledSettings(read.documentSettings, scheduleData)
-  const recounted = scheduleData === read.scheduleData ? read : { ...read, scheduleData }
+  const settling = settledSettings(read.documentSettings, read.scheduleData)
   const document = settling.settings === read.documentSettings || settling.settings === undefined
-    ? recounted
-    : { ...recounted, documentSettings: settling.settings }
+    ? read
+    : { ...read, documentSettings: settling.settings }
   return {
     ok: true,
     document,
     clampedCount: settling.clampedCount,
-    recountedCount: recount.movedTaskUids.length,
     formatVersion,
     isAutomaticallyShownDepthAbsent: document.documentSettings?.verticalZoom?.automaticallyShownDepth === undefined,
     isUidLimitReached: (document.scheduleData.highestIssuedUid ?? 0) >= GREATEST_UID,

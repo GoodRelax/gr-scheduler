@@ -68,7 +68,6 @@ const taskRow = (uid: number, part: Record<string, unknown>): Record<string, unk
   start: stored(ymd(5)),
   finish: storedEnd(ymd(30)),
   milestone: false,
-  percentComplete: 0,
   siblingIndex: uid - 1,
   grs: { style: blankTaskStyle(false), taskGroupId: ROW },
   ...part,
@@ -106,8 +105,8 @@ const RUNNING = [
 const FINISHED = { uid: 8, start: ymd(9), last: ymd(10), days: 2 } as const
 
 const exchangeTasks = (): Record<string, unknown>[] => [
-  ...RUNNING.map((one) => taskRow(one.uid, { actualStart: stored(one.start), stop: storedEnd(one.last), resumeValid: true })),
-  taskRow(FINISHED.uid, { actualStart: stored(FINISHED.start), actualFinish: storedEnd(FINISHED.last), resumeValid: false }),
+  ...RUNNING.map((one) => taskRow(one.uid, { actualStart: stored(one.start), actualStop: storedEnd(one.last) })),
+  taskRow(FINISHED.uid, { actualStart: stored(FINISHED.start), actualFinish: storedEnd(FINISHED.last) }),
 ]
 
 const taskBlock = (xml: string, uid: number): string => {
@@ -134,7 +133,7 @@ const written = (minutesPerDay: number | null): string =>
 
 describe('CR-376 exchange premises read from the manuscript', () => {
   it('AT-141 maps stop to Task/Stop, DV-11 makes ActualDuration, and S-128 is a number of minutes', () => {
-    expect(cellOf('T-058', 'AT-141', '列')).toContain('stop')
+    expect(cellOf('T-058', 'AT-141', '列')).toContain('actualStop')
     expect(cellOf('T-058', 'AT-141', '交換相手の要素')).toContain('Task/Stop')
     expect(specTable('T-058').rows.map((one) => one.id)).not.toContain('AT-35')
     expect(cellOf('T-059', 'DV-11', '交換相手の要素')).toContain('Task/ActualDuration')
@@ -186,7 +185,7 @@ describe('FR-011 import: Stop is read as stop; without Stop, ActualDuration plac
 
   // Spec: IMPS-80, IMPS-419
   it('a Saturday Stop comes back as that Saturday, not the Monday its ActualDuration would count to', () => {
-    expect(dayPart(importedTask(text, 1).stop)).toBe(ymd(10))
+    expect(dayPart(importedTask(text, 1).actualStop)).toBe(ymd(10))
   })
 
   it('with Stop removed, ActualDuration of 4 days from Thursday the 8th puts stop on Tuesday the 13th', () => {
@@ -194,7 +193,7 @@ describe('FR-011 import: Stop is read as stop; without Stop, ActualDuration plac
     const withoutStop = text.replace(block, block.replace(/<Stop>[^<]*<\/Stop>/, ''))
     expect(withoutStop).not.toBe(text)
     const task = importedTask(withoutStop, 6)
-    expect(dayPart(task.stop)).toBe(ymd(13))
+    expect(dayPart(task.actualStop)).toBe(ymd(13))
     expect(task.actualFinish).toBeUndefined()
   })
 })

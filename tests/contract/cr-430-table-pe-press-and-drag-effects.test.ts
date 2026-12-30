@@ -89,15 +89,15 @@ const datesOf = (one: Stage, uid: number): Readonly<Record<string, string | null
     start: dayPart(task.start),
     finish: dayPart(task.finish),
     actualStart: dayPart(task.actualStart),
-    stop: dayPart(task.stop),
+    actualStop: dayPart(task.actualStop),
     actualFinish: dayPart(task.actualFinish),
-    resume: dayPart(task.resume),
+    plannedResume: dayPart(task.plannedResume),
   }
 }
 
 const lastActualDayOf = (one: Stage, uid: number): string | null => {
   const task: Task = taskIn(one.loop, uid)
-  return dayPart(task.actualFinish ?? task.stop)
+  return dayPart(task.actualFinish ?? task.actualStop)
 }
 
 const rowIdOf = (one: Stage, uid: number): string | null => {
@@ -218,7 +218,7 @@ describe('PE-1 -- 予定の本体', () => {
     const after = datesOf(one, BAR_UID)
     expect(after['start'], 'the plan moved').not.toBe(before['start'])
     expect(after['actualStart'], cellOf('PE-1', SIDEWAYS)).toBe(before['actualStart'])
-    expect(after['stop'], cellOf('PE-1', SIDEWAYS)).toBe(before['stop'])
+    expect(after['actualStop'], cellOf('PE-1', SIDEWAYS)).toBe(before['actualStop'])
   })
 
   // Spec: IMPS-427, IMPS-428
@@ -243,7 +243,7 @@ describe(`PE-3 -- ${cellOf('PE-3', GRABBED)}`, () => {
     expect(after['finish'], cellOf('PE-3', SIDEWAYS)).toBe('2026-04-20')
     expect(after['start'], cellOf('PE-3', SIDEWAYS)).toBe(before['start'])
     expect(after['actualStart'], FR_107_NOT_ON_THE_SIDE).toBe(before['actualStart'])
-    expect(after['stop'], FR_107_NOT_ON_THE_SIDE).toBe(before['stop'])
+    expect(after['actualStop'], FR_107_NOT_ON_THE_SIDE).toBe(before['actualStop'])
   })
 
   it(`PE-3 sideways on the actual end: ${cellOf('PE-3', SIDEWAYS)}`, () => {
@@ -311,7 +311,7 @@ describe('PE-6 -- ◆ の予定', () => {
     expect(after['start'], cellOf('PE-6', SIDEWAYS)).not.toBe(before['start'])
     expect(after['finish'], cellOf('PE-6', SIDEWAYS)).toBe(after['start'])
     expect(after['actualStart'], FR_107_NOT_ON_THE_SIDE).toBe(before['actualStart'])
-    expect(after['stop'], FR_107_NOT_ON_THE_SIDE).toBe(before['stop'])
+    expect(after['actualStop'], FR_107_NOT_ON_THE_SIDE).toBe(before['actualStop'])
   })
 
   it(`PE-6 downwards: ${cellOf('PE-6', DOWNWARDS)}`, () => {
@@ -420,7 +420,7 @@ describe('PE-13 -- 再開マーク', () => {
     const one = built()
     dragTo(one, at(one, PAUSED_UID, 'GA-20'), xOfDay(one.loop, april(22)))
     const after = taskIn(one.loop, PAUSED_UID)
-    expect(dayPart(after.resume), cellOf('PE-13', SIDEWAYS)).toBe('2026-04-22')
+    expect(dayPart(after.plannedResume), cellOf('PE-13', SIDEWAYS)).toBe('2026-04-22')
     expect(after.resumeValid, cellOf('PE-13', SIDEWAYS)).toBe(true)
   })
 })

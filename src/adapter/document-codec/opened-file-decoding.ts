@@ -21,7 +21,6 @@ const UNUSABLE_MSPDI_VALUE_REASON: 'RS-109' = 'RS-109'
 export interface DecodedIntake {
   readonly document: Document
   readonly clampedCount: number
-  readonly recountedCount: number
   readonly duplicateLeaves: number
   readonly droppedHyperlinks: number
   readonly shortenedSlopeTasks: number
@@ -58,7 +57,6 @@ function decodedJsonIntake(read: Extract<ReturnType<typeof documentFromJson>, { 
     document,
     removedLeaderLines,
     clampedCount: read.clampedCount,
-    recountedCount: read.recountedCount,
     duplicateLeaves: 0,
     droppedHyperlinks: 0,
     shortenedSlopeTasks: 0,
@@ -99,7 +97,6 @@ export function decodedDocument(
     shortenedSlopeTasks: read.shortenedSlopeTasks,
     removedLeaderLines: 0,
     clampedCount: 0,
-    recountedCount: 0,
     duplicateLeaves: read.duplicateLeaves,
     unlistedNoticeCount: read.notices.length,
     isNewerFormat: false,

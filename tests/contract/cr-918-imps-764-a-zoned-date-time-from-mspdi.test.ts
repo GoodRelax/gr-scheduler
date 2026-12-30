@@ -199,8 +199,8 @@ const TASK_DATE_TIMES = [
   ['finish', 'Finish', '2027-01-08T17:00:00'],
   ['actualStart', 'ActualStart', '2027-01-04T08:00:00'],
   ['actualFinish', 'ActualFinish', '2027-01-08T17:00:00'],
-  ['stop', 'Stop', '2027-01-06T17:00:00'],
-  ['resume', 'Resume', '2027-01-07T08:00:00'],
+  ['actualStop', 'Stop', '2027-01-06T17:00:00'],
+  ['plannedResume', 'Resume', '2027-01-07T08:00:00'],
   ['deadline', 'Deadline', '2027-01-15T17:00:00'],
 ] as const
 

@@ -38,7 +38,7 @@ function actualEndPlacement(
   const actualStart = isStartHeld || grab === 'GA-16' ? released.start : heldText
   // Why: GO-5 keeps the last day; the end holds put the released place itself, not a working day (GO-3).
   const lastDay = isStartHeld ? null : released.finish
-  const lastDayColumn = progressStatus(task) === 'finished' ? 'actualFinish' : 'stop'
+  const lastDayColumn = progressStatus(task) === 'finished' ? 'actualFinish' : 'actualStop'
   const moved: Task = lastDay === null
     ? { ...task, actualStart }
     : { ...task, actualStart, [lastDayColumn]: lastDay }
@@ -51,7 +51,7 @@ function actualEndPlacement(
 function snapFlooredPlacement(context: InputContext, task: Task, place: PlacedPlanActual): PlacedPlanActual {
   const snap = snapMinutesOfView(context)
   if (snap >= MINUTES_PER_CALENDAR_DAY || task.milestone === true || place.actualStart === undefined) return place
-  const column = place.actualFinish === undefined ? 'stop' : 'actualFinish'
+  const column = place.actualFinish === undefined ? 'actualStop' : 'actualFinish'
   const last = place[column]
   const within = workingCalendarOf(scheduleDataOf(context))
   const from = instantOnSide(within, place.actualStart, 'start')

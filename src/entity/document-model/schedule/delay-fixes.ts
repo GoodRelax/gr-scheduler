@@ -123,20 +123,20 @@ interface Settled {
 // Spec: IMPS-387
 /** @purity pure */
 function taskAfterPlacement(task: Task, place: DelayFixPlacement): Task {
-  const { stop: _stop, actualFinish: _actualFinish, resume: _resume, ...cleared } = task
+  const { actualStop: _actualStop, actualFinish: _actualFinish, plannedResume: _plannedResume, isSuspended: _isSuspended, ...cleared } = task
   switch (place.progressStatus) {
     case 'notStarted': {
       const { actualStart: _actualStart, ...unstarted } = cleared
-      return { ...unstarted, percentComplete: 0 }
+      return unstarted
     }
     case 'inProgress':
-      return { ...cleared, actualStart: place.actualStart, stop: place.stop, resumeValid: true }
+      return { ...cleared, actualStart: place.actualStart, actualStop: place.actualStop }
     case 'suspendedWithResumeDate':
-      return { ...cleared, actualStart: place.actualStart, stop: place.stop, resume: place.resume, resumeValid: true }
+      return { ...cleared, actualStart: place.actualStart, actualStop: place.actualStop, isSuspended: true, plannedResume: place.plannedResume }
     case 'suspendedWithoutResumeDate':
-      return { ...cleared, actualStart: place.actualStart, stop: place.stop, resumeValid: false }
+      return { ...cleared, actualStart: place.actualStart, actualStop: place.actualStop, isSuspended: true }
     case 'finished':
-      return { ...cleared, actualStart: place.actualStart, actualFinish: place.actualFinish, resumeValid: false, percentComplete: 100 }
+      return { ...cleared, actualStart: place.actualStart, actualFinish: place.actualFinish }
   }
 }
 
@@ -537,7 +537,7 @@ export function proposeDelayFixes(
 }
 
 const SECONDS_WRITTEN = /T\d{2}:\d{2}:\d{2}$/
-const DATE_COLUMNS: ReadonlySet<string> = new Set(['start', 'finish', 'actualStart', 'actualFinish', 'stop', 'resume'])
+const DATE_COLUMNS: ReadonlySet<string> = new Set(['start', 'finish', 'actualStart', 'actualFinish', 'actualStop', 'plannedResume'])
 const textOfInstantOrNull = (instant: number | null): string | null => (instant === null ? null : textOfInstant(instant))
 
 // Spec: IV-14, CM-13, CM-104, IMPS-767

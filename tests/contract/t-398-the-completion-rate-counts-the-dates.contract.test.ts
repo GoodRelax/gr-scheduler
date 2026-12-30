@@ -33,8 +33,7 @@ describe('T-398 IMPS-462 -- the actualDuration of the formula is the length FR-0
         start: '2027-05-03T08:00:00',
         finish: '2027-05-14T17:00:00',
         actualStart: '2027-05-06T08:00:00',
-        stop: '2027-05-11T17:00:00',
-        percentComplete: 7,
+        actualStop: '2027-05-11T17:00:00',
       }),
     )
     if (!decoded.ok) throw new Error(JSON.stringify(decoded.faults))

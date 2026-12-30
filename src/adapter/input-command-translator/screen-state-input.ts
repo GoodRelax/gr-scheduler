@@ -32,7 +32,7 @@ import {
   type ScreenValuesEvent,
   type SessionEvent,
 } from '../../use-case/advance-screen-session/advance-screen-session'
-import { cycleTaskProgressStatus } from '../../use-case/edit-document/edit-document'
+import { switchTaskToNextProgressStatus } from '../../use-case/edit-document/edit-document'
 import { UI_PART_NAMES, type FieldCommit, type ScreenPart } from '../screen-renderer/screen-renderer'
 import type {
   HumanInput,
@@ -335,7 +335,7 @@ function screenEventAfterMarkerPress(
   if (task === null) return null
   const remembered = rememberedActualIn(context, uid)
   const snapAt = snapMinutesOf(context.layout.pxPerDay, settingsOf(context.document))
-  const turned = cycleTaskProgressStatus(task, remembered, {
+  const turned = switchTaskToNextProgressStatus(task, remembered, {
     startSide: task.start,
     floorDay: task.start,
     milestone: task.milestone === true,
@@ -346,8 +346,8 @@ function screenEventAfterMarkerPress(
     rememberedActual: turned.remembered,
     writes: [
       remembered === null
-        ? { type: 'cycleTaskProgressStatus', taskUid: uid, snapMinutes: snapAt }
-        : { type: 'cycleTaskProgressStatus', taskUid: uid, removedActual: inCommandForm(remembered), snapMinutes: snapAt },
+        ? { type: 'switchTaskToNextProgressStatus', taskUid: uid, snapMinutes: snapAt }
+        : { type: 'switchTaskToNextProgressStatus', taskUid: uid, actualToRestore: inCommandForm(remembered), snapMinutes: snapAt },
     ],
   }
 }
@@ -356,7 +356,7 @@ function screenEventAfterMarkerPress(
 // Why: a file may hold another readable form (a zone, no seconds); the command takes the GRS JSON form only.
 /** @purity pure */
 function inCommandForm(remembered: RememberedActual): RememberedActual {
-  return (['actualStart', 'stop', 'actualFinish'] as const).reduce<RememberedActual>(/** @purity pure */ (formed, column) => {
+  return (['actualStart', 'actualStop', 'actualFinish'] as const).reduce<RememberedActual>(/** @purity pure */ (formed, column) => {
     const text = formed[column]
     const instant = text === undefined ? null : instantOf(text)
     return instant === null ? formed : { ...formed, [column]: textOfInstant(instant) }

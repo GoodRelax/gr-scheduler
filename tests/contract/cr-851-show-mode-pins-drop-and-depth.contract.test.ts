@@ -233,16 +233,16 @@ describe('CM-15 RememberedActual: a remembered actual may hold only some of its 
   ) as Record<string, unknown>
   const validate = new Ajv2020({ allErrors: true, strict: false, logger: false }).compile(COMMANDS_SCHEMA)
 
-  it('CM-15: cycleTaskProgressStatus with removedActual holding actualStart alone (in progress) is a valid command', () => {
-    const command = { type: 'cycleTaskProgressStatus', taskUid: 1, removedActual: { actualStart: '2026-04-07T08:00:00' } }
+  it('CM-15: switchTaskToNextProgressStatus with actualToRestore holding actualStart alone (in progress) is a valid command', () => {
+    const command = { type: 'switchTaskToNextProgressStatus', taskUid: 1, actualToRestore: { actualStart: '2026-04-07T08:00:00' } }
     expect(validate(command), JSON.stringify(validate.errors?.slice(0, 3))).toBe(true)
   })
 
-  it('CM-15: cycleTaskProgressStatus with removedActual holding actualStart and stop (suspended) is a valid command', () => {
+  it('CM-15: switchTaskToNextProgressStatus with actualToRestore holding actualStart and stop (suspended) is a valid command', () => {
     const command = {
-      type: 'cycleTaskProgressStatus',
+      type: 'switchTaskToNextProgressStatus',
       taskUid: 1,
-      removedActual: { actualStart: '2026-04-07T08:00:00', stop: '2026-04-08T17:00:00' },
+      actualToRestore: { actualStart: '2026-04-07T08:00:00', actualStop: '2026-04-08T17:00:00' },
     }
     expect(validate(command), JSON.stringify(validate.errors?.slice(0, 3))).toBe(true)
   })
@@ -257,7 +257,7 @@ describe('CM-15 RememberedActual: a remembered actual may hold only some of its 
     } as never)
     const outcome = api.applyCommands({
       expectedStamp: api.readStamp(),
-      commands: [{ type: 'cycleTaskProgressStatus', taskUid: 1, removedActual: { actualStart: '2026-04-07T08:00:00' } }] as never,
+      commands: [{ type: 'switchTaskToNextProgressStatus', taskUid: 1, actualToRestore: { actualStart: '2026-04-07T08:00:00' } }] as never,
     })
     if (!outcome.isAccepted) expect(outcome.refusal.reason).not.toBe('malformedRequest')
   })

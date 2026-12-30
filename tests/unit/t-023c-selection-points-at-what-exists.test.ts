@@ -111,7 +111,6 @@ function richDocument(edit: (draft: any) => void = () => {}): Document {
       start,
       finish,
       milestone: false,
-      percentComplete: 0,
       siblingIndex: uid,
       grs: { style: blankTaskStyle(false), taskGroupId },
     }) as unknown as Task

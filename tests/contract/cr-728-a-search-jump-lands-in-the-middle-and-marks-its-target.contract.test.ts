@@ -491,7 +491,7 @@ describe(`T-332 SJ-6 -- ${SJ_6_WIDE}`, () => {
       assignments: [{ ...(TEMPLATE['scheduleData'].assignments[0] as Loose), uid: 2001, taskUid: 15, resourceUid: 1001 }],
       settings: { scheduleCanvasElements: { isAssigneeLabelVisible: true, isPercentCompleteLabelVisible: true } },
     })
-    const withLabel = spec.tasks.map(([task, group]) => (task['uid'] === 15 ? ([{ ...task, percentComplete: 40 }, group] as const) : ([task, group] as const)))
+    const withLabel = spec.tasks.map(([task, group]) => (task['uid'] === 15 ? ([{ ...task }, group] as const) : ([task, group] as const)))
     const { after } = jump({ ...spec, tasks: withLabel }, TASK(15), FAR_START)
     const placed = placementOf(after, 15)
     expect(placed.occupiedX0, 'premise: the label hangs left of the date (OC-2)').toBeLessThan(placed.x - 1)
@@ -811,7 +811,6 @@ const shellTask = (uid: number, start: string, finish: string): Loose => ({
   start: `${start}T08:00:00`,
   finish: `${finish}T17:00:00`,
   milestone: false,
-  percentComplete: 0,
 })
 
 const shellDocument = (

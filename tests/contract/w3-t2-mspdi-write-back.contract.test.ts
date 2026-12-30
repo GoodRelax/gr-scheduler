@@ -82,7 +82,7 @@ describe('FR-021: a Task imported without Stop is written without Stop while its
     const document = read(withTaskLeaves(pj12Fixture(), 2, actualWithoutStop))
     const task = (document.scheduleData.tasks ?? []).find((one) => one.uid === 2)
     expect(task?.actualStart, 'precondition: the actual start was read').not.toBeUndefined()
-    expect(task?.stop, 'precondition: FR-021 places stop from ActualDuration').not.toBeUndefined()
+    expect(task?.actualStop, 'precondition: FR-021 places stop from ActualDuration').not.toBeUndefined()
     const out = taskIn(written(document), 2)
     expect(childrenNamed(out, 'Stop'), 'a Stop was added to a task whose actual nobody edited').toHaveLength(0)
     expect(textAt(out, 'ActualStart')).toBe(day(6))

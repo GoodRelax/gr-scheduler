@@ -32,7 +32,7 @@ const withoutStop = (): Document => {
   const document = benchDocument({ scheduleCanvasElements: { isProgressStatusMarkVisible: true } }) // Spec: S-63
   const tasks = (document.scheduleData.tasks ?? []).map((one) => {
     if (one.uid !== PAUSED_UID) return one
-    const { stop: _stop, ...rest } = one
+    const { actualStop: _stop, ...rest } = one
     return rest
   })
   return { ...document, scheduleData: { ...document.scheduleData, tasks } }
@@ -54,7 +54,7 @@ describe('PND-318 premises: the clauses this case is driven by', () => {
   it('control: with a stop day the same GA-20 release writes resume', () => {
     const one = stage(benchDocument({ scheduleCanvasElements: { isProgressStatusMarkVisible: true } }))
     dragTo(one, resumeIconOf(one), xOfDay(one.loop, april(22)))
-    expect(dayPart(taskIn(one.loop, PAUSED_UID).resume)).toBe('2026-04-22')
+    expect(dayPart(taskIn(one.loop, PAUSED_UID).plannedResume)).toBe('2026-04-22')
   })
 })
 
@@ -62,7 +62,7 @@ describe('PND-318 -- GA-20 on a suspended Task that has no stop day', () => {
   it('GA-20 release on a suspended Task with actualStart but no stop leaves the document unchanged', () => {
     const one = stage(withoutStop())
     const paused = taskIn(one.loop, PAUSED_UID)
-    if (paused.actualStart === undefined || paused.stop !== undefined) {
+    if (paused.actualStart === undefined || paused.actualStop !== undefined) {
       throw new Error('premise: the Task must hold actualStart and no stop')
     }
     const press = resumeIconOf(one)

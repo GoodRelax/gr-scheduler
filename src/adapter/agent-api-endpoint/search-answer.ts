@@ -13,8 +13,9 @@ type HeldCommentBoxRow = HeldSearchRows['commentBoxRows'][number]
 // Spec: AV-40, T-331
 // Why: the answer's own shape: the screen's search rows keep their names (CR-918 W5 owns them), and the Agent API
 // answers the names the owner ruled (BGQA97). taskGroupId is null for a task that sits in no task group the document holds.
-export type TaskSearchRow = Pick<HeldTaskRow, 'taskUid' | 'percentComplete' | 'actualStart' | 'actualFinish' | 'milestone' | 'taskGroupId'> & {
+export type TaskSearchRow = Pick<HeldTaskRow, 'taskUid' | 'actualStart' | 'actualFinish' | 'milestone' | 'taskGroupId'> & {
   readonly taskName: string
+  readonly actualToPlannedDurationPercent: number
   readonly resourceNames: readonly string[]
   readonly start: string | null
   readonly finish: string | null
@@ -62,7 +63,8 @@ function taskSearchRowOf(row: HeldTaskRow): TaskSearchRow {
     resourceNames: row.assigneeNames,
     start: row.plannedStart,
     finish: row.plannedFinish,
-    percentComplete: row.percentComplete,
+    // Why: AV-40 answers a number; every Agent API search reads its rows with the UF-75 reader, so null never reaches here.
+    actualToPlannedDurationPercent: row.actualToPlannedDurationPercent ?? 0,
     actualStart: row.actualStart,
     actualFinish: row.actualFinish,
     progressStatus: progressStatusOf(row.progressStatus),

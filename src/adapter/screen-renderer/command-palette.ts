@@ -368,7 +368,7 @@ const NOT_STORED_COMMAND_PALETTE_SIZES: {
 }
 
 // Spec: T-109, FR-049
-const VISIBLE_ELEMENT_BY_ENTRY: Readonly<Record<string, 'scheduleCanvasElements.isBaselineOutlineVisible' | 'scheduleCanvasElements.isPlanBarVisible' | 'scheduleCanvasElements.isActualBarVisible' | 'scheduleCanvasElements.isProgressLineVisible' | 'scheduleCanvasElements.isProgressStatusMarkVisible' | 'scheduleCanvasElements.isDateGridLinesVisible' | 'scheduleCanvasElements.isTaskGroupGridLinesVisible' | 'scheduleCanvasElements.isAssigneeLabelVisible' | 'scheduleCanvasElements.isPercentCompleteLabelVisible' | 'scheduleCanvasElements.isDependencyLineVisible' | 'scheduleCanvasElements.isPlanDatesVisible'>> = {
+const VISIBLE_ELEMENT_BY_ENTRY: Readonly<Record<string, 'scheduleCanvasElements.isBaselineOutlineVisible' | 'scheduleCanvasElements.isPlanBarVisible' | 'scheduleCanvasElements.isActualBarVisible' | 'scheduleCanvasElements.isProgressLineVisible' | 'scheduleCanvasElements.isProgressStatusMarkVisible' | 'scheduleCanvasElements.isDateGridLinesVisible' | 'scheduleCanvasElements.isTaskGroupGridLinesVisible' | 'scheduleCanvasElements.isAssigneeLabelVisible' | 'scheduleCanvasElements.isActualToPlannedDurationLabelVisible' | 'scheduleCanvasElements.isDependencyLineVisible' | 'scheduleCanvasElements.isPlanDatesVisible'>> = {
   'IC-4': 'scheduleCanvasElements.isBaselineOutlineVisible',
   'IC-8': 'scheduleCanvasElements.isPlanBarVisible',
   'IC-9': 'scheduleCanvasElements.isActualBarVisible',
@@ -377,7 +377,7 @@ const VISIBLE_ELEMENT_BY_ENTRY: Readonly<Record<string, 'scheduleCanvasElements.
   'IC-42': 'scheduleCanvasElements.isDateGridLinesVisible',
   'IC-43': 'scheduleCanvasElements.isTaskGroupGridLinesVisible',
   'IC-79': 'scheduleCanvasElements.isAssigneeLabelVisible',
-  'IC-80': 'scheduleCanvasElements.isPercentCompleteLabelVisible',
+  'IC-80': 'scheduleCanvasElements.isActualToPlannedDurationLabelVisible',
   'IC-81': 'scheduleCanvasElements.isDependencyLineVisible',
   'IC-103': 'scheduleCanvasElements.isPlanDatesVisible',
 }

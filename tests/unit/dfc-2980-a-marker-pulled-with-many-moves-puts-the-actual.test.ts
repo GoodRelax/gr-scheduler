@@ -180,7 +180,7 @@ function pull(one: Stage, uid: number, stepPx: number, releaseDay: string): Pull
 /** @purity pure */
 const lastActualDayOf = (one: Stage, uid: number): string | null => {
   const task = taskIn(one.loop, uid)
-  return dayPart(task.actualFinish ?? task.stop)
+  return dayPart(task.actualFinish ?? task.actualStop)
 }
 
 /** @purity pure */
@@ -292,8 +292,8 @@ describe('PE-10 -- a marker anywhere else does nothing when pulled, however many
     expect(moved, 'premise: the pull was many moves past S-208').toBeGreaterThan(2)
     const after = taskIn(built.loop, uid)
     expect(
-      [after.actualStart, after.stop, after.actualFinish, after.resume],
+      [after.actualStart, after.actualStop, after.actualFinish, after.plannedResume],
       `${what}: ${PE_10_PULLS_NOTHING}`,
-    ).toEqual([before.actualStart, before.stop, before.actualFinish, before.resume])
+    ).toEqual([before.actualStart, before.actualStop, before.actualFinish, before.plannedResume])
   })
 })

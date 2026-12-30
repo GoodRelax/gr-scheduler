@@ -172,7 +172,7 @@ const DATE_ITEMS = [
   ['PR-47', 'finish'],
   ['PR-4', 'actualStart'],
   ['PR-6', 'actualFinish'],
-  ['PR-7', 'resume'],
+  ['PR-7', 'plannedResume'],
   ['PR-10', 'deadline'],
 ] as const
 
@@ -239,7 +239,6 @@ const taskOf = (part: Record<string, unknown>): Task =>
     start: '2026-04-06',
     finish: '2026-04-24',
     milestone: false,
-    percentComplete: 0,
     grs: { style: blankTaskStyle(false), taskGroupId: 'g1' },
     ...part,
   }) as unknown as Task
@@ -324,9 +323,9 @@ function emptied(task: Task, row: string, column: string): Settled {
 
 const PLANNED = taskOf({})
 const DEADLINED = taskOf({ deadline: '2026-05-01' })
-const IN_PROGRESS = taskOf({ actualStart: '2026-04-06', percentComplete: 30 })
-const COMPLETED = taskOf({ actualStart: '2026-04-06', actualFinish: '2026-04-20', percentComplete: 100 })
-const RESUME_SET = taskOf({ actualStart: '2026-04-06', stop: '2026-04-10', resume: '2026-05-11', resumeValid: true })
+const IN_PROGRESS = taskOf({ actualStart: '2026-04-06' })
+const COMPLETED = taskOf({ actualStart: '2026-04-06', actualFinish: '2026-04-20' })
+const RESUME_SET = taskOf({ actualStart: '2026-04-06', actualStop: '2026-04-10', plannedResume: '2026-05-11', isSuspended: true })
 
 describe('the manuscript the emptied commit answers to', () => {
   it('JDG-366 (EX-12 note) and FR-044 still say it, word for word', () => {
@@ -367,9 +366,9 @@ describe('an emptied date -- what the commit writes', () => {
   })
 
   it('PR-7 resume emptied becomes null, and resumeValid goes back to false (FR-044)', () => {
-    const settled = emptied(RESUME_SET, 'PR-7', 'resume')
+    const settled = emptied(RESUME_SET, 'PR-7', 'plannedResume')
     expect(settled.accepted, 'premise: the commit asks for an edit').toBeGreaterThan(0)
-    expect(settled.task['resume']).toBeUndefined()
+    expect(settled.task['plannedResume']).toBeUndefined()
     expect(settled.task['resumeValid'], FR_044_CLEARING_RESUME).toBe(false)
   })
 })

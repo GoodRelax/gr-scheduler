@@ -218,7 +218,6 @@ const task = (uid: number, name: string, over: Loose): Loose => ({
   name,
   milestone: false,
   siblingIndex: uid,
-  percentComplete: 0,
   grs: {
     style: { taskShape: 'rectangle', fill: { color: THEME, opacityPercent: 100 }, stroke: { color: THEME, opacityPercent: 100, widthPx: 1 } },
     taskGroupId: GROUP,
@@ -248,14 +247,12 @@ function delayedDocument(view?: Loose): Document {
       start: '2026-03-02T08:00:00',
       finish: '2026-03-02T17:00:00',
       actualStart: '2026-03-02T08:00:00',
-      percentComplete: 40,
     }),
     task(NOT_STARTED, 'Not started yet', { start: '2026-03-03T08:00:00', finish: '2026-03-04T17:00:00' }),
     task(WALLED, 'Finished without a start', {
       start: '2026-03-02T08:00:00',
       finish: '2026-03-06T17:00:00',
       actualFinish: '2026-03-06T17:00:00',
-      percentComplete: 100,
     }),
   ]
   const settings = (TEMPLATE['documentSettings'] ?? {}) as Loose

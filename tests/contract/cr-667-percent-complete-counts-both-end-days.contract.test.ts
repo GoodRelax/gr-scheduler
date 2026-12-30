@@ -76,7 +76,6 @@ const taskRow = (uid: number, part: Record<string, unknown>): Record<string, unk
   start: day(5),
   finish: dayEnd(6),
   milestone: false,
-  percentComplete: 0,
   ...part,
   grs: { style: blankTaskStyle(part['milestone'] === true), taskGroupId: TASK_GROUP },
 })
@@ -84,7 +83,6 @@ const taskRow = (uid: number, part: Record<string, unknown>): Record<string, unk
 const finished = (from: number, to: number): Record<string, unknown> => ({
   actualStart: day(from),
   actualFinish: dayEnd(to),
-  resumeValid: false,
 })
 
 interface Case {
@@ -122,7 +120,7 @@ const CASES: readonly Case[] = [
   },
   {
     name: 'a Mon-Tue plan running one day (Mon) reads 50',
-    row: taskRow(7, { actualStart: day(5), stop: dayEnd(5), resumeValid: true }),
+    row: taskRow(7, { actualStart: day(5), actualStop: dayEnd(5) }),
     expected: 50,
   },
   {
@@ -304,7 +302,6 @@ const roundingCase = (uid: number, name: string, planDays: number, actualDays: n
     finish: weekday(planDays, '17:00:00'),
     actualStart: weekday(1),
     actualFinish: weekday(actualDays, '17:00:00'),
-    resumeValid: false,
   }),
   expected,
 })

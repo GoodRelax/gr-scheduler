@@ -85,7 +85,6 @@ const task = (
     assigneeNames,
     plannedStart,
     plannedFinish: plannedStart,
-    percentComplete: null,
     actualStart: null,
     actualFinish: null,
     progressStatus,

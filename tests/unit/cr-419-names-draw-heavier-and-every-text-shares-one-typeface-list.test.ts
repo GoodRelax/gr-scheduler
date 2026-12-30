@@ -119,7 +119,6 @@ const taskOf = (uid: number, name: string, start: string, finish: string, style:
   start,
   finish,
   ...(milestone ? { milestone: true } : {}),
-  percentComplete: 30,
   grs: { style, taskGroupId: `g${uid}` },
 })
 

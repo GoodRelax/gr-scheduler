@@ -595,7 +595,7 @@ const T_058_MSPDI: readonly ColumnRow[] = [
   column('AT-33', 'Task', 'calendarUid', 'CalendarUID', SAMPLE.calendarUid, false),
   column('AT-34', 'Task', 'actualStart', 'ActualStart', SAMPLE.taskActualStart),
   column('AT-36', 'Task', 'actualFinish', 'ActualFinish', SAMPLE.taskActualFinish),
-  column('AT-37', 'Task', 'resume', 'Resume', SAMPLE.taskResume),
+  column('AT-37', 'Task', 'plannedResume', 'Resume', SAMPLE.taskResume),
   column('AT-38', 'Task', 'resumeValid', 'ResumeValid', true),
   column('AT-39', 'Task', 'percentComplete', 'PercentComplete', SAMPLE.taskPercentComplete),
 
@@ -1073,7 +1073,7 @@ const unfinished = (text: string): string =>
   text.replace(`<ActualFinish>${SAMPLE.taskActualFinish}</ActualFinish>`, '')
 
 const lastDayOfTheTask = (document: Document): string =>
-  String(instanceOf(document, 'Task')['stop']).slice(0, 10)
+  String(instanceOf(document, 'Task')['actualStop']).slice(0, 10)
 
 describe('FR-054 -- a date column takes the literal text', () => {
   it('keeps the time part and converts no time zone', () => {
@@ -1174,7 +1174,7 @@ describe('FR-054 -- a date column takes the literal text', () => {
     expect(read.ok).toBe(true)
     if (!read.ok) return
     const stored = (read.document.scheduleData.tasks ?? []).find((each) => each.uid === SAMPLE.taskUid)
-      ?.stop
+      ?.actualStop
     expect(String(stored).slice(0, 10)).toBe('2026-04-06')
   })
 })
@@ -2599,7 +2599,7 @@ function durationFileText(
 function lastDayOf(document: Document, uid: number): string | null {
   const task = (document.scheduleData.tasks ?? []).find((each) => each.uid === uid)
   if (task === undefined) throw new Error(`no Task ${uid} was read`)
-  return task.stop === undefined ? null : task.stop.slice(0, 10)
+  return task.actualStop === undefined ? null : task.actualStop.slice(0, 10)
 }
 
 const LAST_DAY_FOR: Readonly<Record<number, string>> = {

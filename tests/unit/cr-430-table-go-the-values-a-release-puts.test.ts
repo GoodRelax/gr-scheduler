@@ -115,7 +115,7 @@ const finishSideDayText = (value: string | null | undefined): string | null => {
 
 const lastActualDayOf = (one: Stage, uid: number): string | null => {
   const task: Task = taskIn(one.loop, uid)
-  return finishSideDayText(task.actualFinish ?? task.stop)
+  return finishSideDayText(task.actualFinish ?? task.actualStop)
 }
 
 describe('CR-430 -- the manuscript these cases are driven by', () => {
@@ -273,17 +273,17 @@ describe(`GO-10 -- 再開マークを引く: ${cellOf('GO-10', PUTS)}`, () => {
     const one = built()
     dragTo(one, at(one, PAUSED_UID, 'GA-20'), xOfDay(one.loop, april(22)))
     const task = taskIn(one.loop, PAUSED_UID)
-    expect(dayPart(task.resume), cellOf('GO-10', PUTS)).toBe('2026-04-22')
+    expect(dayPart(task.plannedResume), cellOf('GO-10', PUTS)).toBe('2026-04-22')
     expect(task.resumeValid, cellOf('GO-10', PUTS)).toBe(true)
   })
 
   // Spec: IMPS-1733
   it('GO-10: released before the day after the stop, it is pushed back, not refused', () => {
     const one = built()
-    const stopDay = finishSideDayText(taskIn(one.loop, PAUSED_UID).stop)
+    const stopDay = finishSideDayText(taskIn(one.loop, PAUSED_UID).actualStop)
     dragTo(one, at(one, PAUSED_UID, 'GA-20'), xOfDay(one.loop, april(8)))
     const task = taskIn(one.loop, PAUSED_UID)
-    expect(dayPart(task.resume), cellOf('GO-10', PUTS)).toBe(nextDay(stopDay ?? ''))
+    expect(dayPart(task.plannedResume), cellOf('GO-10', PUTS)).toBe(nextDay(stopDay ?? ''))
     expect(task.resumeValid, `${cellOf('GO-10', PUTS)} / ${T_245_NO_NEW_REFUSALS}`).toBe(true)
   })
 

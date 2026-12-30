@@ -55,7 +55,7 @@ const DAY_TIER = 100
 
 const written = (task: Task): { readonly actualStart: string | null; readonly last: string | null } => ({
   actualStart: minuteOf(task.actualStart),
-  last: minuteOf(task.actualFinish ?? task.stop),
+  last: minuteOf(task.actualFinish ?? task.actualStop),
 })
 
 const taskAfter = (document: Document, command: TaskCommand, uid: number): Task => {
@@ -83,8 +83,8 @@ const pressed = (isTimeOfDayVisible: boolean, snapMinutes: number | undefined, u
   taskAfter(
     documentOf({ isTimeOfDayVisible, pxPerDay: HOUR_TIER }),
     snapMinutes === undefined
-      ? { type: 'cycleTaskProgressStatus', taskUid: uid }
-      : { type: 'cycleTaskProgressStatus', taskUid: uid, snapMinutes },
+      ? { type: 'switchTaskToNextProgressStatus', taskUid: uid }
+      : { type: 'switchTaskToNextProgressStatus', taskUid: uid, snapMinutes },
     uid,
   )
 
@@ -160,7 +160,7 @@ describe(`T-245 GO-8 (beginTaskActual, GA-17): ${GO_8_THE_SAME_DAY}`, () => {
   })
 })
 
-describe(`T-021a PV-1 (cycleTaskProgressStatus): ${PV_1_NOT_ROUNDED}`, () => {
+describe(`T-021a PV-1 (switchTaskToNextProgressStatus): ${PV_1_NOT_ROUNDED}`, () => {
   it.each([
     { snap: HOUR, last: '2026-04-06T11:30' },
     { snap: HALF_HOUR, last: '2026-04-06T11:30' },

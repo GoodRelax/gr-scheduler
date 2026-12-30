@@ -343,12 +343,11 @@ const documentWithAPricedTask = (): Document =>
         start: PLAN_START,
         finish: PLAN_FINISH,
         actualStart: PLAN_START,
-        stop: WORKED_LAST_DAY,
-        percentComplete: PERCENT_UNDER_MON_TO_FRI,
+        actualStop: WORKED_LAST_DAY,
       }),
       // Why: FR-012 counts only the tasks whose value changed, so a task the change leaves alone must be in
       // the document for the count to be a claim; the EX-5 row keeps its stored figure.
-      taskOf({ uid: 11, name: '中身のない行 (EX-5)', percentComplete: 99 }),
+      taskOf({ uid: 11, name: '中身のない行 (EX-5)' }),
     ],
   })
 
@@ -379,7 +378,7 @@ describe('FR-012 -- カレンダーを編集したときの完了率の数え直
     expect(moved?.start).toBe(PLAN_START)
     expect(moved?.finish).toBe(PLAN_FINISH)
     expect(moved?.actualStart).toBe(PLAN_START)
-    expect(moved?.stop).toBe(WORKED_LAST_DAY)
+    expect(moved?.actualStop).toBe(WORKED_LAST_DAY)
   })
 
   it('GIVEN the same edit WHEN it is accepted THEN the report names the `Task`s whose value CHANGED, and only those', () => {
@@ -405,8 +404,7 @@ describe('FR-012 -- カレンダーを編集したときの完了率の数え直
           start: '2026-09-07T08:00:00',
           finish: '2026-09-11T17:00:00',
           actualStart: '2026-09-07T08:00:00',
-          stop: WORKED_LAST_DAY,
-          percentComplete: 60,
+          actualStop: WORKED_LAST_DAY,
         }),
       ],
     })
@@ -467,8 +465,7 @@ const documentWithADisagreeingFigure = (): Document =>
         start: PLAN_START,
         finish: PLAN_FINISH,
         actualStart: PLAN_START,
-        stop: WORKED_LAST_DAY,
-        percentComplete: 99,
+        actualStop: WORKED_LAST_DAY,
       }),
     ],
   })
@@ -563,16 +560,14 @@ describe('FR-012 -- the controls on the recount (DFC-353)', () => {
           start: PLAN_START,
           finish: PLAN_FINISH,
           actualStart: PLAN_START,
-        stop: WORKED_LAST_DAY,
-          percentComplete: PERCENT_UNDER_MON_TO_FRI,
+        actualStop: WORKED_LAST_DAY,
         }),
         taskOf({
           uid: 12,
           start: PLAN_START,
           finish: PLAN_FINISH,
           actualStart: PLAN_START,
-        stop: WORKED_LAST_DAY,
-          percentComplete: PERCENT_UNDER_MON_TO_FRI,
+        actualStop: WORKED_LAST_DAY,
         }),
         // Why: Mon 9/7 to Fri 9/11 spans 5 worked days with or without Saturday, so this figure stands.
         taskOf({
@@ -580,8 +575,7 @@ describe('FR-012 -- the controls on the recount (DFC-353)', () => {
           start: '2026-09-07T08:00:00',
           finish: '2026-09-11T17:00:00',
           actualStart: '2026-09-07T08:00:00',
-          stop: WORKED_LAST_DAY,
-          percentComplete: 60,
+          actualStop: WORKED_LAST_DAY,
         }),
       ],
     })

@@ -562,11 +562,11 @@ const SEARCH_TASK_BY_STATE: Readonly<
 > = {
   'PS-1': { uid: 1, name: '', actuals: {} },
   'PS-2': { uid: 2, name: 'a finished task', actuals: { actualStart: SEARCH_STARTED, actualFinish: '2026-01-09T17:00:00' } },
-  'PS-3': { uid: 3, name: 'a task paused with no resume date', actuals: { actualStart: SEARCH_STARTED, resumeValid: false } },
+  'PS-3': { uid: 3, name: 'a task paused with no resume date', actuals: { actualStart: SEARCH_STARTED, isSuspended: true } },
   'PS-4': {
     uid: 4,
     name: 'a task paused with a resume date',
-    actuals: { actualStart: SEARCH_STARTED, resume: '2026-02-02T08:00:00', resumeValid: true },
+    actuals: { actualStart: SEARCH_STARTED, plannedResume: '2026-02-02T08:00:00', isSuspended: true },
   },
   'PS-5': { uid: 5, name: 'a task in progress', actuals: { actualStart: SEARCH_STARTED } },
 }

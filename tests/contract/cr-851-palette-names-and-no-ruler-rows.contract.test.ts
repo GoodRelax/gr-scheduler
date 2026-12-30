@@ -96,7 +96,6 @@ const sceneOf = (name: string): Loose => {
       taskOf(1, {
         actualStart: '2026-04-06T08:00:00',
         actualFinish: '2026-04-08T17:00:00',
-        percentComplete: 100,
         grs: {
           taskGroupId: GROUP,
           style: { taskShape: 'rectangle', fill: { color: palette(name), opacityPercent: 100 }, stroke: { color: palette(name), widthPx: 1 } },

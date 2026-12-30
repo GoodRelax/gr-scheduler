@@ -33,7 +33,7 @@ export function documentWithGroups(taskGroups: readonly TaskGroup[] = [GROUP_A])
 export function withTask(fields: Partial<Task>, utcOffset: '+00:00' | '+09:00' = '+00:00'): Document {
   const document = documentWithGroups()
   const task: Task = {
-    uid: 1, name: 'T1', siblingIndex: 0, milestone: false, percentComplete: 0,
+    uid: 1, name: 'T1', siblingIndex: 0, milestone: false,
     start: '2026-12-01T08:00:00', finish: '2026-12-01T17:00:00',
     grs: { style: blankTaskStyle(false), taskGroupId: GROUP_A.id },
     ...fields,

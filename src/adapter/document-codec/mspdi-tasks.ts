@@ -247,10 +247,10 @@ export function withStopsFromActualDurations(scheduleData: ScheduleData): Schedu
   const { workingCalendar, taskWithDatesAsRead } = scheduleDatesForCounting(scheduleData)
   const notices: MspdiNotice[] = []
   const tasks = scheduleData.tasks.map(/** @purity non-pure */ (task) => {
-    if (task.stop !== undefined) return task
+    if (task.actualStop !== undefined) return task
     const counted = stopCountedFrom(taskWithDatesAsRead(task), workingCalendar)
     notices.push(...counted.notices)
-    return counted.stop === undefined ? task : withStopCountedFrom({ ...task, stop: counted.stop })
+    return counted.stop === undefined ? task : withStopCountedFrom({ ...task, actualStop: counted.stop })
   })
   return { scheduleData: { ...scheduleData, tasks }, notices }
 }
@@ -408,7 +408,7 @@ function withRebuiltWbs(carried: Passthrough | undefined, uid: number, writing: 
 function writtenTaskColumns(task: Task): PlacedChild[] {
   const countedFrom = task.grs.passthrough?.[GRS_NOTE_KEYS.stopCountedFrom]
   const isStopCounted = countedFrom !== undefined && countedFrom === (task.grs.passthrough?.['ActualDuration'] ?? '')
-  return writtenColumns(task, isStopCounted ? TASK_COLUMNS.filter(([column]) => column !== 'stop') : TASK_COLUMNS)
+  return writtenColumns(task, isStopCounted ? TASK_COLUMNS.filter(([column]) => column !== 'actualStop') : TASK_COLUMNS)
 }
 
 // Spec: IMPS-1976, EX-18

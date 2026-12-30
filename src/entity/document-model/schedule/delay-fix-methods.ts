@@ -70,8 +70,8 @@ export type DelayFixValue =
 // Why: the same shape as the placement CM-13 takes, so a bundle reaches the edit with no conversion.
 export type DelayFixPlacement =
   | { readonly progressStatus: 'notStarted' }
-  | ({ readonly progressStatus: 'inProgress' | 'suspendedWithoutResumeDate'; readonly stop: string } & StartedPlacement)
-  | ({ readonly progressStatus: 'suspendedWithResumeDate'; readonly stop: string; readonly resume: string } & StartedPlacement)
+  | ({ readonly progressStatus: 'inProgress' | 'suspendedWithoutResumeDate'; readonly actualStop: string } & StartedPlacement)
+  | ({ readonly progressStatus: 'suspendedWithResumeDate'; readonly actualStop: string; readonly plannedResume: string } & StartedPlacement)
   | ({ readonly progressStatus: 'finished'; readonly actualFinish: string } & StartedPlacement)
 
 interface StartedPlacement {
@@ -103,16 +103,12 @@ export type DelayFixChoiceWord =
   | 'deleteDependency'
   | 'keepDependencyDeleteDuplicates'
   | 'setPlannedDate'
-  | 'clearSuspensionValues'
-  | 'markStarted'
   | 'clearParentActualFinish'
   | 'finishChildrenAtParentActualFinish'
   | 'clearMilestoneActuals'
   | 'finishPredecessorsAtMilestoneActualFinish'
   | 'moveSuccessorToEarliestDate'
   | 'moveStatusDateToActual'
-  | 'markFinished'
-  | 'markStillInProgress'
 
 // Spec: AV-37
 // Why: predecessorUid, successorUid and dateTime fill the placeholders of the choice's words.
@@ -148,16 +144,16 @@ export const NO_ROWS: readonly never[] = []
 // Why: the five T-019 columns, each one undefined when the Task leaves it out, so a change can clear one.
 interface Actuals {
   readonly actualStart: string | undefined
-  readonly stop: string | undefined
+  readonly actualStop: string | undefined
   readonly actualFinish: string | undefined
-  readonly resume: string | undefined
-  readonly resumeValid: boolean | undefined
+  readonly plannedResume: string | undefined
+  readonly isSuspended: true | undefined
 }
 
 /** @purity pure */
 function actualsOf(task: Task): Actuals {
-  const { actualStart, stop, actualFinish, resume, resumeValid } = task
-  return { actualStart, stop, actualFinish, resume, resumeValid }
+  const { actualStart, actualStop, actualFinish, plannedResume, isSuspended } = task
+  return { actualStart, actualStop, actualFinish, plannedResume, isSuspended }
 }
 
 /** @purity pure */
@@ -284,16 +280,17 @@ function deleteLink(link: Pick<DelayFixLink, 'predecessorUid' | 'successorUid'>)
   return { type: 'deleteDependency', predecessorUid: link.predecessorUid, successorUid: link.successorUid }
 }
 
-// Why: CM-13 places the five columns as one of the T-019 states; the in-progress rows need a last day, so a missing stop
-// takes the actual start and the command settles it (FR-011).
+// Why: CM-13 places the five columns as one of the T-019 states; the in-progress rows need a last day, so a missing
+// actualStop takes the actual start and the command settles it (FR-011).
 /** @purity pure */
 function placementOf(actuals: Actuals): DelayFixPlacement {
-  const { actualStart, actualFinish, resume } = actuals
+  const { actualStart, actualFinish, plannedResume } = actuals
   if (actualStart === undefined) return { progressStatus: 'notStarted' }
   if (actualFinish !== undefined) return { progressStatus: 'finished', actualStart, actualFinish }
-  const stop = actuals.stop ?? actualStart
-  if (resume !== undefined) return { progressStatus: 'suspendedWithResumeDate', actualStart, stop, resume }
-  return { progressStatus: actuals.resumeValid === false ? 'suspendedWithoutResumeDate' : 'inProgress', actualStart, stop }
+  const actualStop = actuals.actualStop ?? actualStart
+  if (actuals.isSuspended !== true) return { progressStatus: 'inProgress', actualStart, actualStop }
+  if (plannedResume !== undefined) return { progressStatus: 'suspendedWithResumeDate', actualStart, actualStop, plannedResume }
+  return { progressStatus: 'suspendedWithoutResumeDate', actualStart, actualStop }
 }
 
 // Why: a finish with no start has no T-019 state, so that outcome is not formed at all.
@@ -527,37 +524,11 @@ function suggestedStartDraft(context: FixContext, task: Task, suggested: Calenda
   })
 }
 
-// Spec: FA-5, FA-6, VC-5, VC-6
-/** @purity pure */
-function actualStartDrafts(context: FixContext, finding: DelayFinding): readonly FixDraft[] {
-  const task = context.byUid.get(finding.taskUid)
-  if (task === undefined || task.actualStart !== undefined) return []
-  return [suggestedStartDraft(context, task, earlierDay(startColumnDayOf(task, task.start), finishSideDayOf(task.actualFinish)))]
-}
-
 // Spec: FA-22, VO-1
 /** @purity pure */
 function notStartedDrafts(context: FixContext, finding: DelayFinding): readonly FixDraft[] {
   const task = context.byUid.get(finding.taskUid)
   return task === undefined || task.actualStart !== undefined ? [] : [suggestedStartDraft(context, task, startColumnDayOf(task, task.start))]
-}
-
-// Spec: FA-7, VC-7, VC-6, FA-6
-/** @purity pure */
-function pauseDrafts(context: FixContext, finding: DelayFinding): readonly FixDraft[] {
-  const task = context.byUid.get(finding.taskUid)
-  if (task === undefined || task.actualStart !== undefined || (task.stop === undefined && task.resume === undefined)) return []
-  const before = datesValue([task.stop, task.resume])
-  const manualEditTarget = field(task.uid, 'actualStartField')
-  if (task.actualFinish !== undefined) return [draftOf({ column: 'actualStartField', before, manualEditTarget })]
-  const cleared = actualsOutcome(task, { actualStart: undefined }, datesValue([null, null]))
-  const day = earlierDay(startColumnDayOf(task, task.start), finishSideDayOf(task.stop))
-  const started = day === null ? null : actualStartOn(context, task, day)
-  const choices = [
-    ...(cleared === null ? [] : [choiceOf('clearSuspensionValues', 'clearSuspensionValues', {}, cleared)]),
-    ...(started === null ? [] : [choiceOf('markStarted', 'markStarted', {}, started)]),
-  ]
-  return [draftOf({ fixKind: 'choose', column: 'actualStartField', before, choices, manualEditTarget })]
 }
 
 // Spec: FA-9, FA-14
@@ -591,7 +562,7 @@ function parentFinishedDrafts(context: FixContext, finding: DelayFinding): reado
   const finishDay = finishSideDayOf(finish)
   const open = children.filter((child) => !isFinishedTask(child))
   if (!isFinishedTask(parent) || open.length === 0) return []
-  const cleared = actualsOutcome(parent, { actualFinish: undefined, stop: finish, resume: undefined, resumeValid: true }, EMPTY)
+  const cleared = actualsOutcome(parent, { actualFinish: undefined, actualStop: finish, plannedResume: undefined, isSuspended: undefined }, EMPTY)
   const choices = [
     ...(cleared === null ? [] : [choiceOf('clearParentActualFinish', 'clearParentActualFinish', {}, cleared)]),
     ...(finish === undefined || finishDay === null ? [] : [choiceOf('finishChildrenAtParentActualFinish', 'finishChildrenAtParentActualFinish', { dateTime: finish }, {
@@ -816,7 +787,7 @@ function linkActualDrafts(_context: FixContext, finding: DelayFinding): readonly
 function statusDateDrafts(context: FixContext, finding: DelayFinding): readonly FixDraft[] {
   const task = context.byUid.get(finding.taskUid)
   const status = projectOf(context.schedule).statusDate ?? null
-  const actualDays = task === undefined ? [] : [startColumnDayOf(task, task.actualStart), finishSideDayOf(task.stop), finishSideDayOf(task.actualFinish)]
+  const actualDays = task === undefined ? [] : [startColumnDayOf(task, task.actualStart), finishSideDayOf(task.actualStop), finishSideDayOf(task.actualFinish)]
   const day = actualDays.reduce<CalendarDay | null>(laterDay, null)
   const statusDay = finishSideDayOf(status)
   if (day === null || (statusDay !== null && compareDays(day, statusDay) <= 0)) return []
@@ -840,22 +811,6 @@ function progressSpreadDrafts(context: FixContext, finding: DelayFinding): reado
   return [draftOf({ related: descendantsOf(context, finding.taskUid) })]
 }
 
-// Spec: FA-23, VO-2
-/** @purity pure */
-function unfinishedDrafts(context: FixContext, finding: DelayFinding): readonly FixDraft[] {
-  const task = context.byUid.get(finding.taskUid)
-  const statusDay = finishSideDayOf(projectOf(context.schedule).statusDate)
-  if (task === undefined || task.actualFinish !== undefined || task.stop !== undefined) return []
-  const finished = actualsOutcome(task, { actualFinish: task.finish }, dateValue(task.finish))
-  const stop = statusDay === null ? null : finishSideOn(context, task.stop ?? task.finish, statusDay)
-  const working = stop === null ? null : actualsOutcome(task, { stop }, dateValue(stop))
-  const choices = [
-    ...(finished === null ? [] : [choiceOf('markFinished', 'markFinished', {}, finished)]),
-    ...(working === null ? [] : [choiceOf('markStillInProgress', 'markStillInProgress', {}, working)]),
-  ]
-  const manualEditTarget = field(task.uid, 'actualFinishField')
-  return [draftOf({ fixKind: 'choose', column: 'actualFinishField', before: dateValue(task.actualFinish), choices, manualEditTarget })]
-}
 
 // Spec: FA-24, VO-3
 /** @purity pure */
@@ -906,9 +861,6 @@ const FIX_BUILDER_OF_REASON: Readonly<Record<FindingReason, FixBuilder>> = {
   selfDependency: selfLinkDrafts,
   duplicateDependency: duplicateDrafts,
   milestoneStartDiffersFromFinish: milestoneDateDrafts,
-  percentCompleteWithoutActualStart: actualStartDrafts,
-  actualFinishWithoutActualStart: actualStartDrafts,
-  stopOrResumeWithoutActualStart: pauseDrafts,
   parentFinishedChildUnfinished: parentFinishedDrafts,
   childrenFinishedParentUnfinished: parentUnfinishedDrafts,
   parentPlanDatesDifferFromChildren: parentPlanDrafts,
@@ -924,7 +876,6 @@ const FIX_BUILDER_OF_REASON: Readonly<Record<FindingReason, FixBuilder>> = {
   actualDateAfterStatusDate: statusDateDrafts,
   parentProgressPointOutsideLeafDescendants: progressSpreadDrafts,
   actualStartMissing: notStartedDrafts,
-  finishPassedWithoutActualFinishOrStop: unfinishedDrafts,
   successorStartedPredecessorUnfinished: finishOmissionDrafts,
   derivedParentUndetermined: undecidedParentDrafts,
   milestoneAchievedWithoutActualFinish: achievedDrafts,

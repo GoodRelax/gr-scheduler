@@ -112,7 +112,6 @@ function task(over: Omit<Partial<Task>, 'grs'> & { readonly uid: number }, taskG
   return {
     siblingIndex: over.uid - 1,
     milestone: false,
-    percentComplete: 0,
     ...over,
     grs: { style: blankTaskStyle(over.milestone === true), taskGroupId },
   } as Task
@@ -157,8 +156,6 @@ function fixtureDocument(): Document {
             finish: endOfDay(24),
             actualStart: day(9),
             actualFinish: endOfDay(14),
-            resumeValid: false,
-            percentComplete: 29,
           },
           TASK_GROUP_A,
         ),
@@ -172,8 +169,6 @@ function fixtureDocument(): Document {
             milestone: true,
             actualStart: endOfDay(17),
             actualFinish: endOfDay(17),
-            resumeValid: false,
-            percentComplete: 100,
           },
           TASK_GROUP_B,
         ),
@@ -184,9 +179,7 @@ function fixtureDocument(): Document {
             start: day(6),
             finish: endOfDay(24),
             actualStart: day(9),
-            stop: endOfDay(14),
-            resumeValid: true,
-            percentComplete: 29,
+            actualStop: endOfDay(14),
           },
           TASK_GROUP_C,
         ),
@@ -198,7 +191,7 @@ function fixtureDocument(): Document {
 
 // Spec: FR-011, T-019
 function lastDayOf(one: Task): string {
-  return dayPart(one.actualFinish ?? one.stop)
+  return dayPart(one.actualFinish ?? one.actualStop)
 }
 
 const SCREEN: FrameEnvironment = { width: 1200, height: 700, appHeaderHeight: 0, scrollbarThickness: 0 }
@@ -389,7 +382,7 @@ describe('the fixture these cases stand on', () => {
     const finished = taskOf(built.loop, FINISHED_UID)
     const milestone = taskOf(built.loop, FINISHED_MILESTONE_UID)
     expect(lastDayOf(finished)).toBe('2026-04-14')
-    expect(finished.stop).toBeUndefined()
+    expect(finished.actualStop).toBeUndefined()
     expect(dayPart(milestone.actualFinish)).toBe(dayPart(milestone.actualStart))
     expect(taskOf(built.loop, RUNNING_UID).actualFinish).toBeUndefined()
   })
@@ -399,7 +392,7 @@ describe('table T-245 GO-3 -- a finished Task, its actual end grabbed', () => {
   it('lengthened: `actualFinish` is the released day', () => {
     const { released, before, after } = actualEndReleasedAt(FINISHED_UID, 5)
     expect(released, 'premise').toBe('2026-04-20')
-    expect(after.stop, 'GO-3: a finished Task holds its last day in actualFinish, not stop').toBeUndefined()
+    expect(after.actualStop, 'GO-3: a finished Task holds its last day in actualFinish, not stop').toBeUndefined()
     expect(dayPart(after.actualFinish), GO_3_WHICH_COLUMN).toBe(released)
     expect(dayPart(after.actualFinish)).not.toBe(dayPart(before.actualFinish))
   })
@@ -420,7 +413,7 @@ describe('table T-245 GO-3 -- a finished Task, its actual end grabbed', () => {
 
   it('control, GO-3 on a running Task: the released day goes to `stop` and `actualFinish` stays empty', () => {
     const { released, after } = actualEndReleasedAt(RUNNING_UID, 5)
-    expect(dayPart(after.stop), GO_3_WHICH_COLUMN).toBe(released)
+    expect(dayPart(after.actualStop), GO_3_WHICH_COLUMN).toBe(released)
     expect(after.actualFinish).toBeUndefined()
   })
 
@@ -428,7 +421,7 @@ describe('table T-245 GO-3 -- a finished Task, its actual end grabbed', () => {
     const { before, after } = actualStartReleasedAt(FINISHED_UID, -1)
     expect(after.actualStart, 'premise: the grab did land').not.toBe(before.actualStart)
     expect(dayPart(after.actualFinish)).toBe(dayPart(before.actualFinish))
-    expect(after.stop).toBeUndefined()
+    expect(after.actualStop).toBeUndefined()
   })
 })
 
@@ -440,7 +433,7 @@ describe('table T-245 GO-4 -- a finished milestone, its actual figure grabbed', 
     expect(dayPart(after.actualFinish), GO_4_LAST_DAY).toBe(
       dayPart(after.actualStart),
     )
-    expect(after.stop, 'GO-4: the held last day is actualFinish, so stop stays empty').toBeUndefined()
+    expect(after.actualStop, 'GO-4: the held last day is actualFinish, so stop stays empty').toBeUndefined()
   })
 
   it('moved earlier: `actualFinish` is the placed `actualStart`', () => {

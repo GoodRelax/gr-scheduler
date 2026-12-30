@@ -62,7 +62,6 @@ const SCENE: SceneWish = {
       start: day(2),
       finish: day(12),
       actualStart: day(2),
-      percentComplete: 30,
     }),
     taskOf({
       uid: 2,
@@ -70,7 +69,6 @@ const SCENE: SceneWish = {
       start: day(6),
       finish: day(20),
       actualStart: day(6),
-      percentComplete: 60,
       predecessorLinks: [{ predecessorUid: 1, type: 1 }],
     }),
   ],

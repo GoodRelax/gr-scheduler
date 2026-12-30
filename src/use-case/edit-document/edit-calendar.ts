@@ -32,7 +32,7 @@ import type {
 import type { Document } from '../../entity/document-model/document/document'
 import type { EditReport, EditResult, Refusal } from './edit-document'
 import { acceptedEdit, fieldOf, isCommandDay, isSameValue, listsOf, refusedEdit, reject, withOptional, withScheduleData } from './edit-document'
-import { recountedPercentComplete } from './percent-complete'
+import { changedActualToPlannedDurationPercentTaskUids } from './actual-to-planned-duration-percent'
 import { checkDateTime } from './edit-task'
 
 // <generated -- do not edit by hand>
@@ -60,7 +60,7 @@ interface CalendarParts {
   readonly highestIssuedUid: number | undefined
 }
 
-// Spec: CM-39, FR-088, FR-012, IMPS-464, IMPS-466, IMPS-467, IMPS-722, IMPS-724, IMPS-725
+// Spec: CM-39, FR-088, FR-012, IMPS-464, IMPS-465, IMPS-466, IMPS-467, IMPS-722, IMPS-724, IMPS-725
 /** @purity pure */
 export function editCalendar(document: Document, command: CalendarCommand): EditResult {
   const data = document.scheduleData
@@ -72,9 +72,8 @@ export function editCalendar(document: Document, command: CalendarCommand): Edit
   const project = placed.project === NO_PROJECT ? undefined : placed.project
   const written = withScheduleData(document, { ...placed, project })
   if (placed.calendars === held.calendars) return acceptedEdit(written)
-  const recounted = recountedPercentComplete(written.scheduleData)
-  const report: EditReport = { recountedTaskUids: recounted.movedTaskUids }
-  return acceptedEdit(withScheduleData(written, { tasks: recounted.schedule.tasks }), report)
+  const report: EditReport = { recountedTaskUids: changedActualToPlannedDurationPercentTaskUids(data, written.scheduleData) }
+  return acceptedEdit(written, report)
 }
 
 // Trap: compare by identity, not uid: the T-209 default is built, and its uid can match a real row.

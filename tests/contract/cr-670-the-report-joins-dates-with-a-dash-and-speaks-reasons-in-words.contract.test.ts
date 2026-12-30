@@ -128,7 +128,6 @@ const plainTask = (uid: number, name: string, extra: Record<string, unknown> = {
   start: '2027-05-03T08:00:00',
   finish: '2027-05-07T17:00:00',
   milestone: false,
-  percentComplete: 0,
   ...extra,
   grs: { style: scheduleEntry.blankTaskStyle(extra['milestone'] === true), taskGroupId: TASK_GROUP },
 })
@@ -142,8 +141,8 @@ describe(`CR-670 DT-5 / DT-6 "${DT_5_JOIN}"`, () => {
   const tasks = [
     plainTask(1, 'Range'),
     plainTask(2, 'Stone', { milestone: true, start: '2027-05-10T08:00:00', finish: '2027-05-10T08:00:00' }),
-    plainTask(3, 'Going', { actualStart: '2027-05-03T08:00:00', percentComplete: 40 }),
-    plainTask(4, 'Done', { actualStart: '2027-05-03T08:00:00', actualFinish: '2027-05-06T17:00:00', percentComplete: 100 }),
+    plainTask(3, 'Going', { actualStart: '2027-05-03T08:00:00' }),
+    plainTask(4, 'Done', { actualStart: '2027-05-03T08:00:00', actualFinish: '2027-05-06T17:00:00' }),
   ]
   const report: DelayDiagnosisReport = {
     ...EMPTY_REPORT,
@@ -248,7 +247,7 @@ const CAUSE_NAME = 'Cause with a finish and no start'
 
 // Why: CAUSE carries a T-310 contradiction (an actual finish with no actual start); NEXT and LAST hang below it by FS.
 const WALLED = flatDocument(STATUS, [
-  taskOf(CAUSE, { name: CAUSE_NAME, start: S(5, 3), finish: F(5, 7), actualFinish: F(5, 7), percentComplete: 100 }),
+  taskOf(CAUSE, { name: CAUSE_NAME, start: S(5, 3), finish: F(5, 7), actualFinish: F(5, 7) }),
   taskOf(NEXT, { name: 'Next', start: S(5, 10), finish: F(5, 14), predecessorLinks: [after(CAUSE)] }),
   taskOf(LAST, { name: 'Last', start: S(5, 17), finish: F(5, 20), predecessorLinks: [after(NEXT)] }),
 ])

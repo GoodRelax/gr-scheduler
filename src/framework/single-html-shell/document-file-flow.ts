@@ -13,7 +13,6 @@ import {
   type Project,
 } from '../../entity/document-model/schedule/schedule'
 import { editDocument, isSameValue, settingsOf } from '../../use-case/edit-document/edit-document'
-import { holdsWorkValues } from '../../use-case/write-back-to-wbs-master/write-back-to-wbs-master'
 import { documentStampedAt } from '../../use-case/save-document/save-document'
 import type { OpenChoice } from '../../use-case/import-document/import-document'
 import {
@@ -114,8 +113,6 @@ export type IncomingFile = Extract<FileOperationState, { readonly kind: 'awaitin
 const READING_BROKE_REASON: NotificationReason = 'RS-75'
 
 const WRITING_BROKE_REASON: NotificationReason = 'RS-76'
-
-const WORK_NOT_REWRITTEN_REASON: NotificationReason = 'RS-77'
 
 export const UNLISTED_REASON: NotificationReason = 'RS-15'
 
@@ -617,16 +614,16 @@ async function exportHeldDocumentToFile(
   if (saving.ok) {
     // Trap: leave stackSafetyCapToldFor alone; it is the frame's, and touching it silences the screen.
     if (picture.capStopTaskGroupId !== null) hands.raiseNotification(STACK_SAFETY_CAP_REASON, null)
-    if (form === 'IO-1') tellMspdiWritten(hands, written, exported)
+    if (form === 'IO-1') tellMspdiWritten(hands, exported)
     return
   }
   hands.raiseFileFault(saving.fault)
 }
 
-// Spec: EX-3, EX-6, EX-18, EX-20, RS-77, RS-15, RS-108
+// Spec: EX-6, EX-18, EX-20, RS-15, RS-108
+// Why: RS-77 retired with CR-949; the MSPDI Limitations Dialog tells the work values before the write (IMPS-1033).
 /** @purity non-pure */
-function tellMspdiWritten(hands: Pick<DocumentFileFlowHands, 'raiseNotification'>, written: Document, exported: ExportedText | null): void {
-  if (holdsWorkValues(written)) hands.raiseNotification(WORK_NOT_REWRITTEN_REASON, null)
+function tellMspdiWritten(hands: Pick<DocumentFileFlowHands, 'raiseNotification'>, exported: ExportedText | null): void {
   tellUnlisted(hands, exported?.unlistedNoticeCount ?? 0)
   if ((exported?.leftOutCount ?? 0) > 0) hands.raiseNotification('RS-108', exported?.leftOutCount ?? null)
 }
@@ -828,6 +825,7 @@ const REOPEN_REASON_OF_INTAKE_REFUSAL: Readonly<Record<RefusedIntake['refusal'],
   'RS-25': 'schemaViolation',
   'RS-64': 'grsJsonVersionTooNew',
   'RS-91': 'grsJsonVersionTooOld',
+  'RS-120': 'documentInvalid',
   'RS-67': 'openedFileUnreadable',
   'RS-96': 'schemaViolation',
   'RS-109': 'documentInvalid',

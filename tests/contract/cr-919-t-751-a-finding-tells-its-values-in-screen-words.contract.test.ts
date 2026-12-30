@@ -68,7 +68,7 @@ const TOLD: readonly Told[] = [
   },
   {
     findingReason: 'percentCompleteWithoutActualStart',
-    values: { percentComplete: 30, actualStart: null },
+    values: { actualStart: null },
     ja: '完了率が 0 より大きいのに実績開始が無い（完了率: 30%、実績開始日: （空白））',
     en: 'Progress above 0 but no actual start (% Complete: 30%; Actual Start: (Blanks))',
   },
@@ -80,7 +80,7 @@ const TOLD: readonly Told[] = [
   },
   {
     findingReason: 'stopOrResumeWithoutActualStart',
-    values: { percentComplete: 0, actualStart: null, stop: null, resume: S('03-15') },
+    values: { actualStart: null, actualStop: null, plannedResume: S('03-15') },
     ja: '未着手なのに中断または再開の日を持つ（完了率: 0%、実績開始日: （空白）、中断日: （空白）、再開予定日: 2027/03/15）',
     en: 'Not started but has a stop or resume date (% Complete: 0%; Actual Start: (Blanks); Stop Date: (Blanks); Resume Date: 2027/03/15)',
   },
@@ -158,7 +158,7 @@ const TOLD: readonly Told[] = [
   },
   {
     findingReason: 'actualDateAfterStatusDate',
-    values: { actualStart: S('04-02'), stop: null, actualFinish: null },
+    values: { actualStart: S('04-02'), actualStop: null, actualFinish: null },
     ja: '実績の日付が基準日より後（実績開始日: 2027/04/02、中断日: （空白）、実績終了日: （空白））',
     en: 'An actual date is after the status date (Actual Start: 2027/04/02; Stop Date: (Blanks); Actual Finish: (Blanks))',
   },
@@ -170,7 +170,7 @@ const TOLD: readonly Told[] = [
   },
   {
     findingReason: 'finishPassedWithoutActualFinishOrStop',
-    values: { finish: F('03-10'), actualStart: S('03-02'), actualFinish: null, stop: null },
+    values: { finish: F('03-10'), actualStart: S('03-02'), actualFinish: null, actualStop: null },
     ja: '予定終了日を過ぎたのに、実績終了も中断も入力されていない（予定終了日: 2027/03/10、実績開始日: 2027/03/02、実績終了日: （空白）、中断日: （空白））',
     en: 'Past the planned finish but no actual finish or stop entered (Planned Finish: 2027/03/10; Actual Start: 2027/03/02; Actual Finish: (Blanks); Stop Date: (Blanks))',
   },
@@ -386,8 +386,8 @@ describe('T-751 -- the four places read the same sentence', () => {
   it.each(LANGUAGES)('%s: the reason, the finding of a fix proposal and of the fix log, the refusal notification, the copy and the .tsv', (language) => {
     const document = documentOf(
       [
-        { uid: 2, name: 'P', start: S('05-10'), finish: F('05-21'), actualStart: S('05-10'), actualFinish: F('05-21'), percentComplete: 100 },
-        { uid: 5, name: NAME_OF[language], start: S('05-10'), finish: F('05-21'), actualStart: S('05-10'), percentComplete: 50, parent: 2 },
+        { uid: 2, name: 'P', start: S('05-10'), finish: F('05-21'), actualStart: S('05-10'), actualFinish: F('05-21') },
+        { uid: 5, name: NAME_OF[language], start: S('05-10'), finish: F('05-21'), actualStart: S('05-10'), parent: 2 },
       ],
       { statusDate: F('05-31') },
     )

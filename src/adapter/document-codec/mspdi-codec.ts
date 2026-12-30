@@ -269,9 +269,9 @@ const PROJECT_COLUMNS: ColumnPairs = [
 const PROJECT_REBUILT: readonly string[] = ['LastSaved', 'Calendars', 'Tasks', 'Resources', 'Assignments']
 
 export const TASK_COLUMNS: ColumnPairs = [
-  ['uid', 'UID'], ['name', 'Name'], ['start', 'Start'], ['finish', 'Finish'], ['stop', 'Stop'],
-  ['resume', 'Resume'], ['resumeValid', 'ResumeValid'], ['milestone', 'Milestone'],
-  ['percentComplete', 'PercentComplete'], ['actualStart', 'ActualStart'], ['actualFinish', 'ActualFinish'],
+  ['uid', 'UID'], ['name', 'Name'], ['start', 'Start'], ['finish', 'Finish'], ['actualStop', 'Stop'],
+  ['plannedResume', 'Resume'], ['milestone', 'Milestone'],
+  ['actualStart', 'ActualStart'], ['actualFinish', 'ActualFinish'],
   ['calendarUid', 'CalendarUID'], ['deadline', 'Deadline'], ['hyperlink', 'Hyperlink'],
   ['hyperlinkAddress', 'HyperlinkAddress'], ['notes', 'Notes'],
 ]

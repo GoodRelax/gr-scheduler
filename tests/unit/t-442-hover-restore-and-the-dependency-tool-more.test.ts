@@ -229,7 +229,7 @@ const stopWritten = (one: Stage): string | null =>
 
 const actualOf = (one: Stage) => {
   const task = (one.loop.document().scheduleData.tasks ?? []).find((t) => t.uid === 1)!
-  return { start: task.actualStart ?? null, finish: task.actualFinish ?? null, stop: task.stop ?? null }
+  return { start: task.actualStart ?? null, finish: task.actualFinish ?? null, actualStop: task.actualStop ?? null }
 }
 
 const pressMarker = (one: Stage): void => {
@@ -263,7 +263,7 @@ describe('T-442 an actual taken off and given back by the press ring', () => {
     one.send(pointer('move', { x: toX, y: end.y }))
     one.send(pointer('up', { x: toX, y: end.y }))
     const placed = actualOf(one)
-    expect(placed.stop?.slice(0, 10), 'premise: the person moved the last actual day').toBe('2026-04-14')
+    expect(placed.actualStop?.slice(0, 10), 'premise: the person moved the last actual day').toBe('2026-04-14')
     pressMarker(one)
     expect(actualOf(one).start, 'premise: the ring took the actual off').toBeNull()
     pressMarker(one)

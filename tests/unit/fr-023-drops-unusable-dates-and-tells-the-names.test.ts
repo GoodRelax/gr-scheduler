@@ -126,7 +126,6 @@ function task(part: Partial<Task> & { readonly uid: number; readonly name: strin
     start: '2026-04-01T00:00:00',
     finish: '2026-04-10T00:00:00',
     milestone: false,
-    percentComplete: 0,
     grs: { style: blankTaskStyle(false) },
     ...part,
   } as unknown as Task

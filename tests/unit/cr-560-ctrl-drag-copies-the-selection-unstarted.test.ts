@@ -159,7 +159,6 @@ const task = (over: Readonly<Record<string, unknown>> & { readonly uid: number }
   ({
     name: `task ${over.uid}`,
     milestone: false,
-    percentComplete: 0,
     ...over,
   }) as unknown as Task
 
@@ -172,7 +171,7 @@ const PX_PER_DAY_AT_1X = 20
 function fixtureDocument(): Document {
   const template = structuredClone(TEMPLATE)
   const schedule = template['scheduleData'] as Record<string, unknown>
-  const inProgress = { actualStart: '2026-04-06', stop: '2026-04-07', resumeValid: true, percentComplete: 20 }
+  const inProgress = { actualStart: '2026-04-06', actualStop: '2026-04-07' }
   return {
     '$schema': template['$schema'],
     grsJsonVersion: template['grsJsonVersion'],
@@ -197,8 +196,6 @@ function fixtureDocument(): Document {
           finish: '2026-04-10',
           actualStart: '2026-04-08',
           actualFinish: '2026-04-10',
-          resumeValid: false,
-          percentComplete: 100,
         }),
         task({ uid: OTHER, name: 'Other', start: '2026-04-06', finish: '2026-04-17', ...inProgress }),
         task({
@@ -209,8 +206,6 @@ function fixtureDocument(): Document {
           finish: '2026-04-20',
           actualStart: '2026-04-20',
           actualFinish: '2026-04-20',
-          resumeValid: false,
-          percentComplete: 100,
         }),
         task({
           uid: PAUSED,
@@ -218,10 +213,9 @@ function fixtureDocument(): Document {
           start: '2026-04-21',
           finish: '2026-04-24',
           actualStart: '2026-04-21',
-          stop: '2026-04-21',
-          resume: '2026-04-23',
-          resumeValid: true,
-          percentComplete: 25,
+          actualStop: '2026-04-21',
+          plannedResume: '2026-04-23',
+          isSuspended: true,
         }),
         task({
           uid: HALTED,
@@ -229,9 +223,8 @@ function fixtureDocument(): Document {
           start: '2026-04-21',
           finish: '2026-04-24',
           actualStart: '2026-04-21',
-          stop: '2026-04-22',
-          resumeValid: false,
-          percentComplete: 50,
+          actualStop: '2026-04-22',
+          isSuspended: true,
         }),
       ]),
       taskGroups: TASK_GROUPS.map((id, siblingIndex) => ({
@@ -448,21 +441,19 @@ const day = (value: string | null): string | null => (value === null ? null : va
 
 const UNSTARTED = {
   actualStart: undefined,
-  stop: undefined,
+  actualStop: undefined,
   actualFinish: undefined,
-  resume: undefined,
-  resumeValid: false,
-  percentComplete: 0,
+  plannedResume: undefined,
+  isSuspended: true,
   hasActualDuration: false,
 }
 
 const actualsOf = (one: Task) => ({
   actualStart: one.actualStart,
-  stop: one.stop,
+  actualStop: one.actualStop,
   actualFinish: one.actualFinish,
-  resume: one.resume,
+  plannedResume: one.plannedResume,
   resumeValid: one.resumeValid,
-  percentComplete: one.percentComplete,
   hasActualDuration: Object.prototype.hasOwnProperty.call(one.grs.passthrough ?? {}, ACTUAL_DURATION),
 })
 

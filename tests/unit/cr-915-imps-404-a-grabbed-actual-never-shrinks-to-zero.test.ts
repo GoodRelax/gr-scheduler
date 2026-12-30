@@ -13,10 +13,10 @@ import { documentOf, TIMED_UID } from '../contract/cr-756-stage'
 const LIMITS = { zoomMin: 0.02, zoomMax: 240, taskGroupLanesWidthWithoutTaskGroupPanel: 1000 }
 const PX_PER_DAY = 400
 
-const running = (isTimeOfDayVisible: boolean, actualStart: string, stop: string): Document => {
+const running = (isTimeOfDayVisible: boolean, actualStart: string, actualStop: string): Document => {
   const document = documentOf({ isTimeOfDayVisible, pxPerDay: PX_PER_DAY })
   const tasks = (document.scheduleData.tasks ?? []).map((task) =>
-    task.uid === TIMED_UID ? { ...task, actualStart, stop, resumeValid: true } : task)
+    task.uid === TIMED_UID ? { ...task, actualStart, stop } : task)
   return { ...document, scheduleData: { ...document.scheduleData, tasks } }
 }
 
@@ -41,7 +41,7 @@ const workingMinutesOf = (document: Document): number | null =>
 const workingDaysOf = (document: Document): number => {
   const task = taskIn(document)
   const start = dayOf(task.actualStart as string)
-  const last = dayOf((task.actualFinish ?? task.stop) as string)
+  const last = dayOf((task.actualFinish ?? task.actualStop) as string)
   if (start === null || last === null) throw new Error('premise: both ends are days')
   return actualLengthOf(workingCalendarOf(document.scheduleData), start as CalendarDay, last as CalendarDay)
 }
@@ -76,7 +76,7 @@ describe('CR-915 IMPS-401 and IMPS-403: an end released before the start outside
   it('keeps 17:15 under a 17:30 start as released, and the edit is refused by IV-21', () => {
     const document = running(true, '2026-04-07T17:30:00', '2026-04-08T10:00:00')
     const { command, result } = releasedEnd(document, '2026-04-07T17:15:00')
-    expect((command as { readonly stop?: string }).stop, 'not lifted to the floor').toBe('2026-04-07T17:15:00')
+    expect((command as { readonly actualStop?: string }).actualStop, 'not lifted to the floor').toBe('2026-04-07T17:15:00')
     expect(result.ok ? [] : result.refusals.map((one) => one.rule)).toEqual(['IV-21'])
   })
 })

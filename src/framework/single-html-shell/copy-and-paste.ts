@@ -7,7 +7,7 @@ import { taskUidsIn, type Selection } from '../../entity/document-model/selectio
 import { taskByUid, type ScheduleData, type TaskGroup } from '../../entity/document-model/schedule/schedule'
 import { layoutFromSchedule } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type { DocumentCommand } from '../../use-case/apply-document-change/apply-document-change'
-import { editDocument, listsOf } from '../../use-case/edit-document/edit-document'
+import { actualToPlannedDurationPercentReaderOf, editDocument, listsOf } from '../../use-case/edit-document/edit-document'
 import {
   selectedObjectsIn,
   type ScreenSession,
@@ -93,6 +93,8 @@ function isStackSafetyCapReachedBy(
     frame.regions,
     undefined,
     hands.readEnvironment().taskGroupControlsHeightPx,
+    null,
+    actualToPlannedDurationPercentReaderOf(document.scheduleData),
   )
   return wouldDraw.stackSafetyCapReached !== null
 }

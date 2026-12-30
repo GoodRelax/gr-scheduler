@@ -145,8 +145,8 @@ const STATE_FIELDS: Readonly<Record<State, Loose>> = {
   notStarted: {},
   inProgress: { actualStart: D('2026-03-30') },
   finished: { actualStart: D('2026-03-30'), actualFinish: E('2026-04-08') },
-  resumePlanned: { actualStart: D('2026-03-30'), stop: E('2026-04-02'), resume: D('2026-05-01'), resumeValid: true },
-  resumeUnknown: { actualStart: D('2026-03-30'), stop: E('2026-04-02'), resumeValid: false },
+  resumePlanned: { actualStart: D('2026-03-30'), actualStop: E('2026-04-02'), plannedResume: D('2026-05-01'), isSuspended: true },
+  resumeUnknown: { actualStart: D('2026-03-30'), actualStop: E('2026-04-02'), isSuspended: true },
 }
 
 // Spec: SQ-5
@@ -267,7 +267,6 @@ const reportTask = (uid: number, name: string, start: string, extra: Loose = {})
   start: `${start}T08:00:00`,
   finish: `${start}T17:00:00`,
   milestone: false,
-  percentComplete: 0,
   ...extra,
   grs: { style: blankTaskStyle(false), taskGroupId: G_TASK_GROUP },
 })
@@ -275,10 +274,10 @@ const reportTask = (uid: number, name: string, start: string, extra: Loose = {})
 const REPORT_SCHEDULE = {
   tasks: [
     reportTask(1, 'Alpha', '2026-03-02'),
-    reportTask(2, 'Bravo', '2026-01-05', { percentComplete: 40, actualStart: '2026-01-05T08:00:00' }),
+    reportTask(2, 'Bravo', '2026-01-05', { actualStart: '2026-01-05T08:00:00' }),
     reportTask(3, 'Charlie', '2026-02-02'),
     reportTask(4, 'Delta', '2026-01-01'),
-    reportTask(5, 'Echo', '2026-01-01', { actualStart: '2026-01-01T08:00:00', actualFinish: '2026-01-09T17:00:00', percentComplete: 100 }),
+    reportTask(5, 'Echo', '2026-01-01', { actualStart: '2026-01-01T08:00:00', actualFinish: '2026-01-09T17:00:00' }),
     reportTask(6, 'Foxtrot', '2026-04-01'),
   ],
   // Why: CR-710 shows the T-314 quantities through 1d = Project.minutesPerDay (empty, so S-128 = 480 minutes, TX-8).

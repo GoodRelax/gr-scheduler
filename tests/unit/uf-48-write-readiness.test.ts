@@ -82,7 +82,6 @@ function twoTaskGroupDocument(): Document {
     start,
     finish,
     milestone: false,
-    percentComplete: 0,
     grs: { style: blankTaskStyle(false), taskGroupId },
   })
   const row = (id: string, parentId: string | null, label: string) => ({

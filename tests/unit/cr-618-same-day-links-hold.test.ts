@@ -521,7 +521,7 @@ describe(`CR-618 T7 -- T-313 BD-1 / BD-2 / BD-4: the first step of the T6 chain 
   // after the status date (13th): A ends the 15th, 5 working days past its finish on the 8th.
   const make = (): Document =>
     documentOf(at(13, 17), [
-      { ...(CHAIN[0] as Child), actualStart: at(6, 8), percentComplete: 50 },
+      { ...(CHAIN[0] as Child), actualStart: at(6, 8) },
       CHAIN[1] as Child,
       CHAIN[2] as Child,
     ])

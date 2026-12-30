@@ -12,8 +12,8 @@ const S_27 = settingNumber('T-201', 'S-27')
 
 const stopped = (resumeValid: boolean) => ({
   actualStart: day(5),
-  stop: day(8),
-  resume: day(12),
+  actualStop: day(8),
+  plannedResume: day(12),
   resumeValid,
 })
 const seeds = (resumeValid: boolean): readonly TaskSeed[] => [
@@ -31,7 +31,7 @@ const markerOf = (stage: typeof valid, uid: number) => {
   return marker
 }
 const resumeOf = (stage: typeof valid, uid: number): ResumeGeometry => {
-  const resume = stage.drawn(uid).resume
+  const resume = stage.drawn(uid).plannedResume
   if (resume === null) throw new Error(`premise: task ${uid} draws its resume icon`)
   return resume
 }
@@ -39,7 +39,7 @@ const spanX = (path: readonly { readonly x: number }[]): number =>
   Math.max(...path.map((one) => one.x)) - Math.min(...path.map((one) => one.x))
 
 // Why: the arm runs from its corner to the head's base, the head from its base to its tip (S-26, S-27 are of the marker).
-const armAndHead = (resume: ResumeGeometry) => ({ arm: spanX(resume.arm), head: spanX(resume.head) })
+const armAndHead = (plannedResume: ResumeGeometry) => ({ arm: spanX(resume.arm), head: spanX(resume.head) })
 
 describe('T-455 IMPS-1897 -- the marker is S-22 and the resume icon follows S-25 .. S-27', () => {
   // Spec: IMPS-1897

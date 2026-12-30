@@ -1186,7 +1186,7 @@ describe('SWS-4 -- make the vertices of what is drawn (FR-094)', () => {
               start: day(from),
               finish: endOfDay(to),
               actualStart: day(2),
-              stop: endOfDay(4),
+              actualStop: endOfDay(4),
             }),
           ],
           ['g1'],
@@ -1277,7 +1277,7 @@ describe('SWS-4 -- make the vertices of what is drawn (FR-094)', () => {
     }),
     () => {
       mentions(T221, 'LF-9', 'actualGapPx')
-      const started = { actualStart: day(2), stop: endOfDay(4) } as const
+      const started = { actualStart: day(2), actualStop: endOfDay(4) } as const
 
       const inside = draw(
         [task({ uid: 1, name: 'r', start: day(2), finish: endOfDay(10), ...started })],
@@ -1336,7 +1336,7 @@ describe('SWS-4 -- make the vertices of what is drawn (FR-094)', () => {
             finish: endOfDay(5),
             milestone: true,
             actualStart: endOfDay(8),
-            stop: endOfDay(8),
+            actualStop: endOfDay(8),
           }),
         ],
         ['g1'],
@@ -1395,7 +1395,7 @@ describe('SWS-4 -- make the vertices of what is drawn (FR-094)', () => {
             start: day(2),
             finish: endOfDay(10),
             actualStart: day(2),
-            stop: endOfDay(4),
+            actualStop: endOfDay(4),
           }),
         ],
         ['g1'],
@@ -1499,8 +1499,8 @@ describe('SWS-4 -- make the vertices of what is drawn (FR-094)', () => {
               start: day(2),
               finish: endOfDay(10),
               actualStart: day(2),
-              stop: endOfDay(4),
-              resume: day(8),
+              actualStop: endOfDay(4),
+              plannedResume: day(8),
               resumeValid,
             }),
           ],
@@ -1510,7 +1510,7 @@ describe('SWS-4 -- make the vertices of what is drawn (FR-094)', () => {
           day(10),
         )
         const marker = geometryOf(drawn, 1).marker
-        const resume = geometryOf(drawn, 1).resume
+        const resume = geometryOf(drawn, 1).plannedResume
         expect(marker, `resumeValid ${resumeValid}`).not.toBeNull()
         expect(resume, `resumeValid ${resumeValid}`).not.toBeNull()
         if (marker === null || resume === null) continue

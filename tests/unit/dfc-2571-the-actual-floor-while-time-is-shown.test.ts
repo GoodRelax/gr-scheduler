@@ -29,12 +29,12 @@ const finishedAt = (actualFinish: string): TaskCommand => ({
   type: 'setTaskProgressStatus', taskUid: TIMED_UID, progressStatus: 'finished', actualStart: ACTUAL_START, actualFinish,
 })
 
-const stoppedAt = (stop: string): TaskCommand => ({
+const stoppedAt = (actualStop: string): TaskCommand => ({
   type: 'setTaskProgressStatus', taskUid: TIMED_UID, progressStatus: 'inProgress', actualStart: ACTUAL_START, stop,
 })
 
 const lastOf = (one: Written): string | null | undefined =>
-  one.ok ? (one.task.actualFinish ?? one.task.stop) : null
+  one.ok ? (one.task.actualFinish ?? one.task.actualStop) : null
 
 // Spec: FR-011, T-378, SG-2
 describe('DFC-2571: a typed actual is floored at the 1-minute step while the time of day is shown (IMPS-401, IMPS-1605)', () => {
@@ -71,7 +71,7 @@ const RUNNING_STOP = '2026-10-14T11:00:00'
 const runningDocument = (scene: Scene): Document => {
   const document = fixtureDocument(scene)
   const tasks = (document.scheduleData.tasks ?? []).map((one) =>
-    one.uid === SOURCE ? { ...one, actualStart: RUNNING_START, stop: RUNNING_STOP, resumeValid: true } : one)
+    one.uid === SOURCE ? { ...one, actualStart: RUNNING_START, actualStop: RUNNING_STOP } : one)
   return { ...document, scheduleData: { ...document.scheduleData, tasks } } as Document
 }
 
@@ -107,27 +107,27 @@ const NO_KEYS = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: fal
 describe('DFC-2571: a dragged actual is floored at the snap unit in force (IMPS-401, GO-3, GO-5)', () => {
   it('lifts the actual end released on actualStart to one 15-minute snap after it (GO-3, SG-2)', () => {
     const task = dragActual(HOUR_TIER, 'GA-4', RUNNING_START)
-    expect([task.actualStart, task.stop]).toEqual([RUNNING_START, '2026-10-14T09:15:00'])
+    expect([task.actualStart, task.actualStop]).toEqual([RUNNING_START, '2026-10-14T09:15:00'])
   })
 
   it('keeps an actual end released one snap after actualStart where it was released (GO-3)', () => {
     const task = dragActual(HOUR_TIER, 'GA-4', '2026-10-14T09:30:00')
-    expect([task.actualStart, task.stop]).toEqual([RUNNING_START, '2026-10-14T09:30:00'])
+    expect([task.actualStart, task.actualStop]).toEqual([RUNNING_START, '2026-10-14T09:30:00'])
   })
 
   it('refuses the actual end released before actualStart on the same day and keeps the actual (IV-21)', () => {
     const task = dragActual(HOUR_TIER, 'GA-4', '2026-10-14T08:30:00')
-    expect([task.actualStart, task.stop]).toEqual([RUNNING_START, RUNNING_STOP])
+    expect([task.actualStart, task.actualStop]).toEqual([RUNNING_START, RUNNING_STOP])
   })
 
   it('lifts the kept end when the actual start is released on it (GO-5, SG-2)', () => {
     const task = dragActual(HOUR_TIER, 'GA-3', RUNNING_STOP)
-    expect([task.actualStart, task.stop]).toEqual([RUNNING_STOP, '2026-10-14T11:15:00'])
+    expect([task.actualStart, task.actualStop]).toEqual([RUNNING_STOP, '2026-10-14T11:15:00'])
   })
 
   it('keeps the day floor while the time of day is hidden (SG-1)', () => {
     const task = dragActual(TIME_HIDDEN, 'GA-4', RUNNING_START)
     expect(task.actualStart).toBe(RUNNING_START)
-    expect(task.stop?.slice(0, 10)).toBe('2026-10-14')
+    expect(task.actualStop?.slice(0, 10)).toBe('2026-10-14')
   })
 })

@@ -19,6 +19,7 @@ import {
   startSideOf,
   taskByUid,
   viewWallReader,
+  workingCalendarOf,
   type BaselineTask,
   type CalendarDay,
   type DateTimeSide,
@@ -40,6 +41,7 @@ import {
 } from '../../entity/layout-engine/screen-regions/screen-regions'
 import { dualCursorDatesIn, type ScreenSession } from '../../use-case/advance-screen-session/advance-screen-session'
 import { lateWorkingDaysOf } from '../../use-case/find-delays/find-delays'
+import { actualToPlannedDurationPercent } from '../../use-case/edit-document/edit-document'
 import type {
   DisplayLanguage,
   DualCursorReadout,
@@ -167,6 +169,7 @@ export function cursorDateText(day: CalendarDay, language: DisplayLanguage): str
 interface HintContext {
   readonly assigneeNames: readonly string[]
   readonly shown: ReadInstantOnSide | null
+  readonly actualToPlannedDurationPercent: number | null
 }
 
 interface HintDay {
@@ -200,7 +203,7 @@ type HintTimes = Pick<DocumentSettings, 'isTimeOfDayVisible' | 'viewTimeZone'>
 
 const NO_HINT_TIMES: HintTimes = { isTimeOfDayVisible: false }
 
-const NO_HINT_CONTEXT: HintContext = { assigneeNames: [], shown: null }
+const NO_HINT_CONTEXT: HintContext = { assigneeNames: [], shown: null, actualToPlannedDurationPercent: null }
 
 // Spec: TL-7, FR-059
 // Why: asked of labeledAssigneeUidOf one name at a time, so FR-059's filter and order stay in ScheduleLayout alone.
@@ -222,7 +225,9 @@ function assigneeNamesOf(schedule: ScheduleData, taskUid: number): readonly stri
 function hintContextOf(schedule: ScheduleData | null, taskUid: number, times: HintTimes = NO_HINT_TIMES): HintContext {
   if (schedule === null) return NO_HINT_CONTEXT
   const shown = times.isTimeOfDayVisible ? shownInstantReader(schedule, times.viewTimeZone) : null
-  return { assigneeNames: assigneeNamesOf(schedule, taskUid), shown }
+  const task = taskByUid(schedule, taskUid)
+  const percent = task === null ? null : actualToPlannedDurationPercent(workingCalendarOf(schedule), task)
+  return { assigneeNames: assigneeNamesOf(schedule, taskUid), shown, actualToPlannedDurationPercent: percent }
 }
 
 const HINT_LINE_WORDS = new Map(displayWords.hintLines.map((entry) => [entry.specTableRowId, entry.text]))
@@ -358,11 +363,12 @@ function actualRow(task: Task, context: HintContext, language: DisplayLanguage):
   return daysRow(ACTUAL_LINE_ROW, start, hintDayOf(task.actualFinish, 'finish'), task.milestone === true, context, language)
 }
 
-// Spec: TL-8, FR-090, SQ-5
+// Spec: TL-8, FR-090, FR-012, SQ-5
 /** @purity pure */
-function percentRow(task: Task, stateWord: string, language: DisplayLanguage): TooltipRow | null {
-  if (task.percentComplete === undefined || task.actualStart === undefined) return null
-  const value = `${task.percentComplete}${PERCENT_SIGN}${STATE_OPEN}${stateWord}${STATE_CLOSE}`
+function percentRow(task: Task, context: HintContext, stateWord: string, language: DisplayLanguage): TooltipRow | null {
+  const percent = context.actualToPlannedDurationPercent
+  if (percent === null || task.actualStart === undefined) return null
+  const value = `${percent}${PERCENT_SIGN}${STATE_OPEN}${stateWord}${STATE_CLOSE}`
   return labeledRow(columnWord(PROGRESS_LINE_ROW, language), value)
 }
 
@@ -420,7 +426,7 @@ function taskHintRows(
     planRow(task, context, language),
     actualRow(task, context, language),
     assigneeRow(context.assigneeNames, language),
-    percentRow(task, facts.stateWord, language),
+    percentRow(task, context, facts.stateWord, language),
     noteRow(task),
     deadlineRow(task, context, language),
     facts.late,

@@ -258,7 +258,7 @@ describe('DV-11: a task a person made writes ActualDuration as the actual length
 
   // Spec: IMPS-416
   it('writes 960 minutes for a Friday 08:00 to Saturday 17:00 actual', () => {
-    expect(actualOf({ actualStart: jan(JAN_FRIDAY, '08:00'), stop: jan(JAN_SATURDAY, '17:00') })).toEqual(['PT16H0M0S'])
+    expect(actualOf({ actualStart: jan(JAN_FRIDAY, '08:00'), actualStop: jan(JAN_SATURDAY, '17:00') })).toEqual(['PT16H0M0S'])
   })
 
   it('writes the length of a finished actual from its actualFinish', () => {
@@ -271,7 +271,7 @@ describe('FR-011: a file with an ActualStart and an ActualDuration but no Stop g
   const stopOf = (duration: string): string | null | undefined => {
     const extra = `<ActualStart>${april(8, '08:00')}</ActualStart><ActualDuration>${duration}</ActualDuration>`
     const document = readDocument(mspdiOf(taskXml(1, april(8, '08:00'), april(10, '17:00'), extra), '', STANDARD_WEEK))
-    return (document.scheduleData.tasks ?? []).find((one) => one.uid === 1)?.stop
+    return (document.scheduleData.tasks ?? []).find((one) => one.uid === 1)?.actualStop
   }
 
   it.each([
@@ -388,8 +388,7 @@ describe('FR-012: reading GRS JSON counts the stored completion again from the i
         start: jan(JAN_WEDNESDAY, '08:00'),
         finish: jan(JAN_WEDNESDAY, '17:00'),
         actualStart: jan(JAN_WEDNESDAY, '08:00'),
-        stop: jan(JAN_WEDNESDAY, '12:00'),
-        percentComplete: 10,
+        actualStop: jan(JAN_WEDNESDAY, '12:00'),
       }),
     ],
   )

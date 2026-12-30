@@ -136,7 +136,6 @@ const taskOf = (part: Record<string, unknown>): Task =>
     start: '2026-04-06',
     finish: '2026-04-24',
     milestone: false,
-    percentComplete: 0,
     grs: { style: blankTaskStyle(false), taskGroupId: 'g1' },
     ...part,
   }) as unknown as Task
@@ -207,21 +206,21 @@ const ROOT: ScreenSession = {
 const holding = (...items: readonly ItemRef[]): Selection =>
   items.reduce((selection, item) => selectionWith(selection, item), emptySelection())
 
-const STARTED = { actualStart: '2026-04-06', stop: '2026-04-10' }
+const STARTED = { actualStart: '2026-04-06', actualStop: '2026-04-10' }
 
 // Spec: PA-3
 const THE_RESUME_DAY = '2026-05-11'
 // Why: a different day, so a case that moves the date cannot pass on the old one.
 const A_LATER_RESUME_DAY = '2026-06-15'
-const PA_3 = (): Task => taskOf({ ...STARTED, resume: THE_RESUME_DAY, resumeValid: true })
+const PA_3 = (): Task => taskOf({ ...STARTED, plannedResume: THE_RESUME_DAY, isSuspended: true })
 
 // Spec: PA-4
-const PA_4 = (): Task => taskOf({ ...STARTED, resumeValid: false })
+const PA_4 = (): Task => taskOf({ ...STARTED, isSuspended: true })
 
 // Spec: PA-2
 // Why: the control: it has nothing to erase, so a build that wrote false for every empty
 // commit would suspend it.
-const PA_2 = (): Task => taskOf({ ...STARTED, resumeValid: true })
+const PA_2 = (): Task => taskOf({ ...STARTED })
 
 const contextFor = (schedule: ScheduleData): InputContext => {
   const regions = regionsFromScreen(ENV, SETTINGS, 0)
@@ -334,7 +333,7 @@ describe('FR-044 -- the manuscript this file is driven by', () => {
   })
 
   it('表 T-016 still holds the two columns this file drives', () => {
-    expect(RESUME_COLUMN).toBe('resume')
+    expect(RESUME_COLUMN).toBe('plannedResume')
     expect(RESUME_VALID_COLUMN).toBe('resumeValid')
     // Why: neither is read-only, or FR-006 would offer no control to settle.
     expect(rowOf(T_016, 'PR-7').cells.some((cell) => cell.includes('読み取り専用'))).toBe(false)

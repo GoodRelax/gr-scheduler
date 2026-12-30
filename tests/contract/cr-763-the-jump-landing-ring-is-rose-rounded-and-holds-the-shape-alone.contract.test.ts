@@ -199,7 +199,6 @@ const FINISHED: Loose = {
   name: 'A finished task whose name is far too long to fit inside its bar',
   actualStart: at0(iso(30)),
   actualFinish: at0(iso(32)),
-  percentComplete: 100,
 }
 
 interface SceneSpec {

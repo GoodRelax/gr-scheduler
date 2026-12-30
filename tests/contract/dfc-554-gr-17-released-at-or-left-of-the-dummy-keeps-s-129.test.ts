@@ -211,7 +211,7 @@ describe('DFC-554 table T-266 GA-6: released on the dummy day', () => {
     if (!result.ok) return
     const task = taskOf(result.document)
     expect(task.actualStart, 'T-245 GO-7: actualStart is the plan start day').toBe(startSide(DUMMY_DAY))
-    expect(task.stop, 'FR-011 (MUST): stop is not before the floor day').toBe(finishSide(DUMMY_DAY))
+    expect(task.actualStop, 'FR-011 (MUST): stop is not before the floor day').toBe(finishSide(DUMMY_DAY))
     expect(signedLength(DUMMY_DAY, DUMMY_DAY), 'FR-043 / FR-011: same start and last day is one day, not zero').toBe(1)
     expect(task.resumeValid).toBe(true)
     if (task.percentComplete !== undefined) {

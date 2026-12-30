@@ -62,7 +62,6 @@ export function documentOf(title: string, seed: TaskSeed, hours: readonly Workin
         ...task,
         name: `Task ${task.uid}`,
         milestone: false,
-        percentComplete: 0,
         siblingIndex: 0,
         grs: {
           style: blankTaskStyle(false),

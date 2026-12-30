@@ -106,7 +106,6 @@ function task(over: Partial<Task> & { readonly uid: number; readonly taskGroupId
   return {
     siblingIndex: over.uid,
     milestone: false,
-    percentComplete: 0,
     ...rest,
     grs: { style: blankTaskStyle(over.milestone === true), taskGroupId },
   } as unknown as Task
@@ -140,9 +139,7 @@ function fixtureDocument(): Document {
           start: day(6),
           finish: endOfDay(24),
           actualStart: day(9),
-          stop: endOfDay(14),
-          resumeValid: true,
-          percentComplete: 29,
+          actualStop: endOfDay(14),
         }),
         task({
           uid: FINISHED_UID,
@@ -152,8 +149,6 @@ function fixtureDocument(): Document {
           finish: endOfDay(24),
           actualStart: day(9),
           actualFinish: endOfDay(14),
-          resumeValid: false,
-          percentComplete: 29,
         }),
       ],
       taskGroups: [group(TASK_GROUP_A, 0, 'A'), group(TASK_GROUP_B, 1, 'B')],
@@ -197,7 +192,7 @@ function lengthFromTo(start: string, last: string): number {
 
 // Spec: FR-011, T-019
 function lastDayOf(one: Task): string {
-  return dayPart(one.actualFinish ?? one.stop)
+  return dayPart(one.actualFinish ?? one.actualStop)
 }
 
 const SCREEN: FrameEnvironment = { width: 1200, height: 700, appHeaderHeight: 0, scrollbarThickness: 0 }
@@ -394,8 +389,8 @@ describe('GO-3: 離した所は実績の終わりとして置き、時刻を表�
       expect(released, 'premise: released on the intended day').toBe(one.target)
       expect(isWorkingDay(CALENDAR, dayValue(released)), 'premise: a worked day or a rest day').toBe(one.worked)
       expect(after.actualStart, 'GO-3 keeps `actualStart`').toBe(before.actualStart)
-      const held = one.uid === FINISHED_UID ? after.actualFinish : after.stop
-      const other = one.uid === FINISHED_UID ? after.stop : after.actualFinish
+      const held = one.uid === FINISHED_UID ? after.actualFinish : after.actualStop
+      const other = one.uid === FINISHED_UID ? after.actualStop : after.actualFinish
       expect(dayPart(held), GO_3_WHICH_COLUMN).toBe(released)
       expect(other, GO_3_WHICH_COLUMN).toBeUndefined()
       expect(lastDayOf(after), GO_3_REST_DAY).toBe(released)
@@ -411,7 +406,7 @@ describe('GO-3: 離した所は実績の終わりとして置き、時刻を表�
 
   it('running, lengthened to Mon 20: `stop` holds the released day and `actualFinish` stays empty', () => {
     const { after, before } = actualEndReleasedOn(RUNNING_UID, '2026-04-20')
-    expect(dayPart(after.stop) > dayPart(before.stop), 'premise: the grab did land').toBe(true)
+    expect(dayPart(after.actualStop) > dayPart(before.actualStop), 'premise: the grab did land').toBe(true)
     expect(after.actualFinish).toBeUndefined()
   })
 

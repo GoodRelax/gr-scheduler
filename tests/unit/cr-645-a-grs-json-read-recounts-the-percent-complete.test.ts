@@ -57,7 +57,6 @@ const taskRow = (uid: number, part: Record<string, unknown>): Record<string, unk
   start: stored(5),
   finish: storedEnd(12),
   milestone: false,
-  percentComplete: 0,
   grs: { style: blankTaskStyle(false), taskGroupId: ROW },
   ...part,
 })
@@ -87,25 +86,21 @@ const documentObject = (tasks: readonly Record<string, unknown>[]): Record<strin
 // Why: Mon 5 Jan to Mon 12 Jan 2026 is a plan of 6 working days (FR-012 since CR-667: both end days count).
 const UNSTARTED_WRITTEN_70 = taskRow(1, { percentComplete: 70 })
 // Why: begun Mon 5, stopped Tue 6 = 2 working days held (FR-011 counts both end days), so round(2 / 6 x 100) = 33.
-const RUNNING_WRITTEN_0 = taskRow(2, { actualStart: stored(5), stop: storedEnd(6), resumeValid: true })
+const RUNNING_WRITTEN_0 = taskRow(2, { actualStart: stored(5), actualStop: storedEnd(6) })
 // Why: a one-day plan finished in its one day is 100 whatever was written (FR-012, CR-667).
 const POINT_FINISHED_WRITTEN_30 = taskRow(3, {
   start: stored(7),
   finish: storedEnd(7),
   actualStart: stored(7),
   actualFinish: storedEnd(7),
-  resumeValid: false,
-  percentComplete: 30,
 })
 const AGREEING = taskRow(4, { percentComplete: 0 })
 const RUNNING_WRITTEN_40 = taskRow(5, {
   finish: storedEnd(9),
   actualStart: stored(5),
-  stop: storedEnd(7),
-  resumeValid: true,
-  percentComplete: 40,
+  actualStop: storedEnd(7),
 })
-const { percentComplete: _runningPercentComplete, ...RUNNING_WITHOUT_PERCENT_COMPLETE } = RUNNING_WRITTEN_40
+const { ...RUNNING_WITHOUT_PERCENT_COMPLETE } = RUNNING_WRITTEN_40
 
 const disagreeingText = (): string =>
   JSON.stringify(documentObject([
@@ -373,7 +368,7 @@ describe('RS-52 (NT-3): opening a GRS JSON that disagrees with its dates tells t
 
   // Spec: IMPS-468, IMPS-470
   it('SCN-280 GRS fills missing percent complete without a recount notice @UC-018.OK', async () => {
-    const { percentComplete: _unstartedPercentComplete, ...unstartedWithoutPercentComplete } = taskRow(6, {})
+    const { ...unstartedWithoutPercentComplete } = taskRow(6, {})
     const text = JSON.stringify(documentObject([RUNNING_WITHOUT_PERCENT_COMPLETE, unstartedWithoutPercentComplete]))
     const { loop, notifications, reportLines } = await openedByReplacing(text, 'incoming.json')
     expect(taskOf(loop.document(), 5).percentComplete).toBe(60)

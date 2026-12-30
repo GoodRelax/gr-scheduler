@@ -107,7 +107,6 @@ const PX_PER_DAY_AT_1X = 20 / DEFAULT_DISPLAY_RATIO
 function task(over: Partial<Task> & { readonly uid: number }, taskGroupId: string): Task {
   return {
     milestone: false,
-    percentComplete: 0,
     siblingIndex: over.uid,
     ...over,
     grs: { style: blankTaskStyle(over.milestone === true), taskGroupId },
@@ -152,9 +151,7 @@ function fixtureDocument(): Document {
           start: PLAIN_START,
           finish: PLAIN_FINISH,
           actualStart: PLAIN_ACTUAL_START,
-          stop: PLAIN_LAST_DAY,
-          resumeValid: true,
-          percentComplete: 25,
+          actualStop: PLAIN_LAST_DAY,
         }, TASK_GROUP_A),
         task({
           uid: MILESTONE_UID,
@@ -163,8 +160,7 @@ function fixtureDocument(): Document {
           finish: MILESTONE_DAY,
           milestone: true,
           actualStart: MILESTONE_ACTUAL_START,
-          stop: MILESTONE_ACTUAL_START,
-          resumeValid: true,
+          actualStop: MILESTONE_ACTUAL_START,
         }, TASK_GROUP_B),
       ],
       taskGroups: [group(TASK_GROUP_A, 0, 'A'), group(TASK_GROUP_B, 1, 'B')],
@@ -187,7 +183,7 @@ const nextCalendarDay = (text: string): string => {
 }
 
 // Spec: FR-011, T-019
-const lastDayOf = (one: Task): string => dayPart(one.actualFinish ?? one.stop)
+const lastDayOf = (one: Task): string => dayPart(one.actualFinish ?? one.actualStop)
 
 // Spec: FR-011
 const lengthOf = (one: Task): number => {
@@ -412,7 +408,7 @@ describe('the fixture these cases stand on', () => {
     const built = stage()
     const before = taskOf(built.loop, PLAIN_UID)
     expect(before.actualFinish).toBeUndefined()
-    expect(before.resume).toBeUndefined()
+    expect(before.plannedResume).toBeUndefined()
     expect(lastDayOf(before)).toBe('2026-04-14')
   })
 
@@ -446,7 +442,7 @@ describe('表 T-245 GO-5 -- grabbing the actual bar left end', () => {
 
     const after = taskOf(built.loop, PLAIN_UID)
     expect(dayPart(after.actualStart)).toBe('2026-04-11')
-    expect(dayPart(after.stop), 'GO-5 (MUST NOT): 実績を平行移動させてはならない').not.toBe(
+    expect(dayPart(after.actualStop), 'GO-5 (MUST NOT): 実績を平行移動させてはならない').not.toBe(
       '2026-04-16',
     )
     expect(lengthOf(after), 'FR-011: Sat 11 counts as an end day, then Mon 13 and Tue 14').toBe(3)
@@ -498,9 +494,9 @@ describe('表 T-245 GO-5 -- grabbing the actual bar left end', () => {
     const after = taskOf(built.loop, PLAIN_UID)
     expect(after.start).toBe(before.start)
     expect(after.finish).toBe(before.finish)
-    expect(after.stop).toBe(before.stop)
+    expect(after.actualStop).toBe(before.actualStop)
     expect(after.actualFinish).toBe(before.actualFinish)
-    expect(after.resume).toBe(before.resume)
+    expect(after.plannedResume).toBe(before.plannedResume)
   })
 
   it('draws the right end of the actual bar in the same place afterwards', () => {

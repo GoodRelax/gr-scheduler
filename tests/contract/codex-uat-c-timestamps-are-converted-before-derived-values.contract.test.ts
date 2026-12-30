@@ -18,7 +18,7 @@ it('UAT mspdi F1: a fractional ActualStart still derives Stop from ActualDuratio
   const opened = asOpenedForTheCheck(readMspdi(text).document)
   expect(taskOf(opened)).toMatchObject({
     actualStart: '2026-04-08T08:00:00',
-    stop: '2026-04-08T12:00:00',
+    actualStop: '2026-04-08T12:00:00',
   })
 })
 
@@ -45,7 +45,7 @@ it('UAT mspdi F2: a fractional plan clips its start slope and reports one shorte
 it('UAT saveload F9: a Z-suffixed actual start yields 50 percent on both opens', () => {
   const source = withTask({
     start: '2026-12-21T09:00:00', finish: '2026-12-21T11:00:00',
-    actualStart: '2026-12-21T09:00:00Z', actualFinish: '2026-12-21T10:00:00', percentComplete: 50,
+    actualStart: '2026-12-21T09:00:00Z', actualFinish: '2026-12-21T10:00:00',
   })
   const document: Document = {
     ...source,
@@ -75,7 +75,6 @@ it('UAT converter F1: converted fractional offset actual work opens at 100 perce
   const source = withTask({
     start: '2027-01-04T08:00:00', finish: '2027-01-04T17:00:00',
     actualStart: '2027-01-04T08:00:00.500+09:00', actualFinish: '2027-01-04T17:00:00',
-    percentComplete: 100,
   }, '+09:00')
   const text = JSON.stringify(convertSemver({ ...source, grsJsonVersion: '1.1.0' }))
   const opened = asOpenedForTheCheck(readJson(text))

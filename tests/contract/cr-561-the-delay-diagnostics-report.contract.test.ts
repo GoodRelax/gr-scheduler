@@ -295,7 +295,7 @@ const CHAIN_TASK_GROUPS = (statusDate: string | null): Document =>
       id: 'r1',
       parentId: 'r0',
       tasks: [
-        taskOf(A, { name: 'Design', parentTaskUid: P, start: S(6), finish: F(8), actualStart: S(6), percentComplete: 40 }),
+        taskOf(A, { name: 'Design', parentTaskUid: P, start: S(6), finish: F(8), actualStart: S(6) }),
         taskOf(B, { name: 'Build', parentTaskUid: P, start: S(9), finish: F(13), predecessorLinks: [after(A)] }),
       ],
     },
@@ -310,7 +310,6 @@ const CHAIN_TASK_GROUPS = (statusDate: string | null): Document =>
           finish: F(8),
           actualStart: S(6),
           actualFinish: F(10),
-          percentComplete: 100,
         }),
         taskOf(B2, {
           name: 'Report',
@@ -318,7 +317,6 @@ const CHAIN_TASK_GROUPS = (statusDate: string | null): Document =>
           start: S(9),
           finish: F(13),
           actualStart: S(13),
-          percentComplete: 30,
           predecessorLinks: [after(A2)],
         }),
       ],
@@ -337,7 +335,7 @@ const TRUST = (statusDate: string | null): Document =>
       id: 'r1',
       parentId: 'r0',
       tasks: [
-        taskOf(C, { name: 'Contract', parentTaskUid: R, start: S(6), finish: F(8), percentComplete: 50 }),
+        taskOf(C, { name: 'Contract', parentTaskUid: R, start: S(6), finish: F(8) }),
         taskOf(D, { name: 'Delivery', parentTaskUid: R, start: S(9), finish: F(10), predecessorLinks: [after(C)] }),
         taskOf(E, { name: 'Acceptance', parentTaskUid: R, start: S(13), finish: F(14), predecessorLinks: [after(D)] }),
         taskOf(FF, {
@@ -347,7 +345,6 @@ const TRUST = (statusDate: string | null): Document =>
           finish: F(8),
           actualStart: S(6),
           actualFinish: F(8),
-          percentComplete: 100,
         }),
       ],
     },
@@ -388,7 +385,7 @@ const DERIVED = documentOf(STATUS, [
   {
     id: 'r2',
     parentId: 'r1',
-    tasks: [taskOf(Y, { name: 'Yard', start: S(6), finish: F(8), actualStart: S(6), percentComplete: 40 })],
+    tasks: [taskOf(Y, { name: 'Yard', start: S(6), finish: F(8), actualStart: S(6) })],
   },
 ])
 
@@ -451,7 +448,6 @@ const ACHIEVED = documentOf(STATUS, [
         finish: F(8),
         actualStart: S(6),
         actualFinish: F(8),
-        percentComplete: 100,
       }),
       taskOf(T2, {
         name: 'Trial two',
@@ -460,7 +456,6 @@ const ACHIEVED = documentOf(STATUS, [
         finish: F(9),
         actualStart: S(6),
         actualFinish: F(9),
-        percentComplete: 100,
       }),
       taskOf(M1, { name: 'Gate one', parentTaskUid: W5, milestone: true, start: S(10), finish: S(10) }),
     ],
@@ -485,7 +480,6 @@ const EARLY_GATE = documentOf(STATUS, [
         finish: S(10),
         actualStart: S(10),
         actualFinish: S(10),
-        percentComplete: 100,
       }),
     ],
   },

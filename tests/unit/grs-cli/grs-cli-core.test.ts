@@ -236,7 +236,7 @@ function delaySchedule(): string {
     { uid: 3, name: 'Survey report', start: '2027-05-17T08:00:00', finish: PARENT_FINISH_AFTER, parentTaskUid: PARENT_UID },
   ]
   const tasks = spans.map((span, siblingIndex) => ({
-    ...span, siblingIndex, milestone: false, percentComplete: 0,
+    ...span, siblingIndex, milestone: false,
     grs: { style: sampleStyle, taskGroupId: delayTaskGroupIdOf(span.uid) },
   }))
   const taskGroups = spans.map((span, siblingIndex) => ({
@@ -714,7 +714,7 @@ describe('schedule writes',
       /** @purity non-pure */
       async () => {
         const tasks = SAMPLE_DOCUMENT.scheduleData.tasks?.map((task) => task.uid === FINISHED_TASK_UID
-          ? { ...task, percentComplete: STALE_PERCENT_COMPLETE }
+          ? { ...task }
           : task)
         const cli = fixture({ schedule: JSON.stringify({ ...SAMPLE_DOCUMENT, scheduleData: { ...SAMPLE_DOCUMENT.scheduleData, tasks } }) })
         expect(await cli.run([...APPLY, '--dryRun'])).toBe(0)
@@ -745,7 +745,7 @@ describe('schedule writes',
       /** @purity non-pure */
       async () => {
         const tasks = SAMPLE_DOCUMENT.scheduleData.tasks?.map((task) => task.uid === RUNNING_TASK_UID
-          ? { ...task, percentComplete: STALE_PERCENT_COMPLETE }
+          ? { ...task }
           : task)
         const request = JSON.stringify({ commands: [{ type: 'editTask', taskUid: RUNNING_TASK_UID, set: { finish: RUNNING_TASK_LATER_FINISH } }] })
         const cli = fixture({ schedule: JSON.stringify({ ...SAMPLE_DOCUMENT, scheduleData: { ...SAMPLE_DOCUMENT.scheduleData, tasks } }), request })

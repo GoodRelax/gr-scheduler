@@ -259,7 +259,6 @@ export interface HandedImport {
   readonly format: ExchangeFormat
   readonly byteLength: number
   readonly isNewerFormat: boolean
-  readonly recountedCount?: number
 }
 
 export type AgentApiSeams = Omit<AgentApiWiring, 'writerName' | 'schemaVersion'>

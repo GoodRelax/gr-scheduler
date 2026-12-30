@@ -13,7 +13,7 @@ const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '
 
 // Spec: WT-4, FR-011
 const WT_4_STOP_FROM_DURATION =
-  '⚠️ `FR-011` が `ActualDuration` から `Task.stop` を置くときは、その段が置く瞬間とする（既定の終了時刻とは限らない） —— 分で数えた実績の長さを寄せで変えない'
+  '⚠️ `FR-011` が `ActualDuration` から `Task.actualStop` を置くときは、その段が置く瞬間とする（既定の終了時刻とは限らない） —— 分で数えた実績の長さを寄せで変えない'
 const FR_011_STOP_FROM_DURATION =
   '交換相手からインポートするとき、もし完了していない `Task` が `Stop` を持たない場合、`GRS` は、`actualStart` から `ActualDuration` の分だけ稼働時間を進めた瞬間を `stop` に置くこと'
 const FR_011_EARLIEST_INSTANT =
@@ -71,7 +71,7 @@ function readWith(duration: string): Document {
   return read.document
 }
 
-const stopIn = (document: Document): string | null | undefined => (document.scheduleData.tasks ?? []).find((one) => one.uid === 1)?.stop
+const stopIn = (document: Document): string | null | undefined => (document.scheduleData.tasks ?? []).find((one) => one.uid === 1)?.actualStop
 
 describe('DFC-2449 FR-011: the stop put from an ActualDuration is the earliest instant that many working minutes on', () => {
   // Spec: IMPS-421
@@ -92,8 +92,8 @@ describe('DFC-2449 WT-4: GRS JSON writes that stop as the instant, not at the de
     ['PT5H0M0S', april(8, '14:00')],
   ])('the stop of ActualDuration %s is written as %s and read back the same', (duration, stop) => {
     const text = jsonFromDocument(readWith(duration))
-    const written = (JSON.parse(text) as { scheduleData: { tasks: { uid: number; stop: unknown }[] } }).scheduleData.tasks.find((one) => one.uid === 1)
-    expect(written?.stop).toBe(stop)
+    const written = (JSON.parse(text) as { scheduleData: { tasks: { uid: number; actualStop: unknown }[] } }).scheduleData.tasks.find((one) => one.uid === 1)
+    expect(written?.actualStop).toBe(stop)
     const read = documentFromJson(text)
     if (!read.ok) throw new Error(`premise: the saved document was refused: ${JSON.stringify(read.faults)}`)
     expect(stopIn(read.document)).toBe(stop)

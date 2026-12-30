@@ -148,7 +148,7 @@ function boundOf(facts: Facts, link: Link, flows: ReadonlyMap<number, Flow>, len
 function remainingMinutesOf(facts: Facts, task: Task, actualStart: number, length: number): number {
   const floorEnd = task.milestone === true ? actualStart
     : facts.reader.instantAfter(actualStart, SETTINGS_CONSTANTS.actualInitialWorkingDays * facts.minutesPerDay)
-  const actualLength = facts.reader.actualMinutes(actualStart, facts.onSide(task.stop, 'finish') ?? floorEnd)
+  const actualLength = facts.reader.actualMinutes(actualStart, facts.onSide(task.actualStop, 'finish') ?? floorEnd)
   // Why: a task that used up its planned minutes is still not finished, so at least one day (1d, FR-054) is left.
   return Math.max(facts.minutesPerDay, length - actualLength)
 }
@@ -159,7 +159,7 @@ function remainingMinutesOf(facts: Facts, task: Task, actualStart: number, lengt
 function startedFinishOf(facts: Facts, task: Task, actualStart: number, finish: number, length: number): number {
   const remaining = remainingMinutesOf(facts, task, actualStart, length)
   const projected = facts.walk(facts.statusInstant, remaining)
-  const resume = progressStatus(task) === 'suspendedWithResumeDate' ? facts.onSide(task.resume, startSideOf(task)) : null
+  const resume = progressStatus(task) === 'suspendedWithResumeDate' ? facts.onSide(task.plannedResume, startSideOf(task)) : null
   const resumed = resume !== null && resume > facts.statusInstant
     ? laterInstant(projected, facts.walk(resume, remaining)) : projected
   return laterInstant(finish, resumed)

@@ -92,9 +92,9 @@ const pairOf = (linkType: number, predecessor: Loose, successor: Loose): Documen
     taskOf(T, { name: 'Successor', start: S(5, 10), finish: F(5, 14), predecessorLinks: [after(P, linkType)], ...successor }),
   ])
 const NOT_STARTED: Loose = {}
-const STARTED: Loose = { actualStart: S(5, 3), stop: F(5, 4), percentComplete: 40 }
-const SUCCESSOR_DONE: Loose = { actualStart: S(5, 10), actualFinish: F(5, 14), percentComplete: 100 }
-const SUCCESSOR_STARTED: Loose = { actualStart: S(5, 10), stop: F(5, 11), percentComplete: 40 }
+const STARTED: Loose = { actualStart: S(5, 3), actualStop: F(5, 4) }
+const SUCCESSOR_DONE: Loose = { actualStart: S(5, 10), actualFinish: F(5, 14) }
+const SUCCESSOR_STARTED: Loose = { actualStart: S(5, 10), actualStop: F(5, 11) }
 
 describe('CR-633 -- the rows these cases are driven by', () => {
   it.each([
@@ -160,7 +160,7 @@ describe('CR-633 T-312 VO-3 / T-315 DG-1 / DG-2 -- a predecessor whose missing f
         id: 'r0',
         parentId: null,
         tasks: [
-          taskOf(G, { name: 'Group', start: S(5, 3), finish: F(5, 7), actualStart: S(5, 3), percentComplete: 20 }),
+          taskOf(G, { name: 'Group', start: S(5, 3), finish: F(5, 7), actualStart: S(5, 3) }),
           taskOf(T, { name: 'Started', start: S(5, 10), finish: F(5, 14), predecessorLinks: [after(P, FS)], ...SUCCESSOR_STARTED }),
           taskOf(Q, { name: 'Waiting', start: S(5, 10), finish: F(5, 12), predecessorLinks: [after(P, FS)] }),
         ],
@@ -168,7 +168,7 @@ describe('CR-633 T-312 VO-3 / T-315 DG-1 / DG-2 -- a predecessor whose missing f
       {
         id: 'r1',
         parentId: 'r0',
-        tasks: [taskOf(P, { name: 'Unrecorded', parentTaskUid: G, start: S(5, 3), finish: F(5, 7), actualStart: S(5, 3), percentComplete: 20 })],
+        tasks: [taskOf(P, { name: 'Unrecorded', parentTaskUid: G, start: S(5, 3), finish: F(5, 7), actualStart: S(5, 3) })],
       },
     ])
 
@@ -196,7 +196,7 @@ describe('CR-633 T-312 VO-3 / T-315 DG-1 / DG-2 -- a predecessor whose missing f
 describe('CR-633 T-312 VO-5 / FR-136 -- a milestone whose predecessors are all done but which has no actualFinish', () => {
   const make = (milestone: Loose): Document =>
     flatOf(STATUS, [
-      taskOf(P, { name: 'Done', start: S(5, 3), finish: F(5, 7), actualStart: S(5, 3), actualFinish: F(5, 7), percentComplete: 100 }),
+      taskOf(P, { name: 'Done', start: S(5, 3), finish: F(5, 7), actualStart: S(5, 3), actualFinish: F(5, 7) }),
       taskOf(M, { name: 'Gate', milestone: true, start: S(5, 10), finish: S(5, 10), predecessorLinks: [after(P, FS)], ...milestone }),
     ])
 
@@ -220,7 +220,7 @@ describe('CR-633 T-312 VO-5 / FR-136 -- a milestone whose predecessors are all d
   })
 
   it('a milestone with a hand actualFinish has no VO-5 and is not DG-1', () => {
-    const report = diagnose(make({ actualStart: S(5, 10), actualFinish: S(5, 10), percentComplete: 100 }))
+    const report = diagnose(make({ actualStart: S(5, 10), actualFinish: S(5, 10) }))
     expect(findingCount(report, 'VO-5', M)).toBe(0)
     expect(markOf(report, M)).not.toBe('DG-1')
   })
@@ -230,16 +230,16 @@ describe('CR-633 T-313 BD-1 -- a started task ends the remaining days after the 
   // Why: 2027-06-04 is a Friday; the calendar works Monday to Friday. The task is the only one, so it is a terminal
   // and the terminal delay (DX-5) is the working days from its finish to its projected finish.
   const single = (statusDate: string, task: Loose): DelayDiagnosisReport =>
-    diagnose(flatOf(statusDate, [taskOf(T, { name: 'Work', percentComplete: 40, ...task })]))
+    diagnose(flatOf(statusDate, [taskOf(T, { name: 'Work', ...task })]))
 
   // Spec: IMPS-594, IMPS-595
   it('JDG-1150: 13 planned days, 6 done, status 06-04 -- ends 06-15, 9 past its 06-02 finish', () => {
-    const report = single(F(6, 4), { start: S(5, 17), finish: F(6, 2), actualStart: S(5, 17), stop: F(5, 24) })
+    const report = single(F(6, 4), { start: S(5, 17), finish: F(6, 2), actualStart: S(5, 17), actualStop: F(5, 24) })
     expect(terminalDelayOf(report, T)).toBe(9)
   })
 
   it('JDG-1150: not started, 7 planned days, status 06-04 is day 1 -- ends 06-14 (DQ-2 0, DQ-3 9)', () => {
-    const report = single(F(6, 4), { start: S(5, 24), finish: F(6, 1), percentComplete: 0 })
+    const report = single(F(6, 4), { start: S(5, 24), finish: F(6, 1) })
     expect(terminalDelayOf(report, T)).toBe(9)
     const entry = report.bottlenecks.find((one) => one.taskUid === T)
     expect(inDays(entry?.dependencyDelayMinutes)).toBe(0)
@@ -247,7 +247,7 @@ describe('CR-633 T-313 BD-1 -- a started task ends the remaining days after the 
   })
 
   it('at least 1 day is left when the actual already passed the planned days', () => {
-    const report = single(F(6, 4), { start: S(5, 17), finish: F(5, 19), actualStart: S(5, 17), stop: F(5, 21) })
+    const report = single(F(6, 4), { start: S(5, 17), finish: F(5, 19), actualStart: S(5, 17), actualStop: F(5, 21) })
     expect(terminalDelayOf(report, T)).toBe(13)
   })
 
@@ -257,24 +257,24 @@ describe('CR-633 T-313 BD-1 -- a started task ends the remaining days after the 
   })
 
   it('never before finish: 16 remaining days end 06-28, so the projection stays on the 06-30 finish', () => {
-    const report = single(F(6, 4), { start: S(6, 1), finish: F(6, 30), actualStart: S(6, 1), stop: F(6, 8) })
+    const report = single(F(6, 4), { start: S(6, 1), finish: F(6, 30), actualStart: S(6, 1), actualStop: F(6, 8) })
     expect(terminalDelayOf(report, T)).toBe(0)
   })
 
-  const suspended = (resume: Loose): DelayDiagnosisReport =>
-    single(F(5, 19), { start: S(5, 10), finish: F(5, 14), actualStart: S(5, 10), stop: F(5, 11), ...resume })
+  const suspended = (plannedResume: Loose): DelayDiagnosisReport =>
+    single(F(5, 19), { start: S(5, 10), finish: F(5, 14), actualStart: S(5, 10), actualStop: F(5, 11), ...plannedResume })
 
   it('PS-4: a resume after the status date counts the 3 remaining days from it -- ends 05-26', () => {
-    expect(terminalDelayOf(suspended({ resume: S(5, 24) }), T)).toBe(8)
+    expect(terminalDelayOf(suspended({ plannedResume: S(5, 24) }), T)).toBe(8)
   })
 
   it('PS-4: a resume on a non-working day counts from the next working day', () => {
-    expect(terminalDelayOf(suspended({ resume: S(5, 22) }), T)).toBe(8)
+    expect(terminalDelayOf(suspended({ plannedResume: S(5, 22) }), T)).toBe(8)
   })
 
   it.each([
-    ['a resume before the status date', { resume: S(5, 17) }],
-    ['PS-3, resumeValid false', { resume: S(5, 24), resumeValid: false }],
+    ['a resume before the status date', { plannedResume: S(5, 17) }],
+    ['PS-3, resumeValid false', { plannedResume: S(5, 24), isSuspended: true }],
   ] as const)('%s is not read -- the status date + 3 days, 05-24', (_name, resume) => {
     expect(terminalDelayOf(suspended(resume), T)).toBe(6)
   })
@@ -283,8 +283,8 @@ describe('CR-633 T-313 BD-1 -- a started task ends the remaining days after the 
 describe('CR-633 T-313 BD-2 -- which bounds hold a started task', () => {
   it('an FS bound later than actualStart is not used: the successor carries DQ-2 0', () => {
     const report = diagnose(flatOf(F(5, 12), [
-      taskOf(P, { name: 'Late', start: S(5, 3), finish: F(5, 7), actualStart: S(5, 3), percentComplete: 20 }),
-      taskOf(T, { name: 'Early', start: S(5, 10), finish: F(5, 12), predecessorLinks: [after(P, FS)], actualStart: S(5, 10), percentComplete: 20 }),
+      taskOf(P, { name: 'Late', start: S(5, 3), finish: F(5, 7), actualStart: S(5, 3) }),
+      taskOf(T, { name: 'Early', start: S(5, 10), finish: F(5, 12), predecessorLinks: [after(P, FS)], actualStart: S(5, 10) }),
     ]))
     const entry = report.bottlenecks.find((one) => one.taskUid === T)
     expect(inDays(entry?.dependencyDelayMinutes)).toBe(0)
@@ -294,16 +294,16 @@ describe('CR-633 T-313 BD-2 -- which bounds hold a started task', () => {
   // Why: CR-710 compares the bound with actualStart by instants (BD-2); P ends at 17:00 on the 10th, T starts 08:00 on the 11th.
   it('an FS bound on or before actualStart is used: the wait of 1 day is the predecessor\'s (DQ-2 1)', () => {
     const report = diagnose(flatOf(F(5, 12), [
-      taskOf(P, { name: 'Slow', start: S(5, 3), finish: F(5, 7), actualStart: S(5, 3), actualFinish: F(5, 10), percentComplete: 100 }),
-      taskOf(T, { name: 'Waited', start: S(5, 10), finish: F(5, 12), predecessorLinks: [after(P, FS)], actualStart: S(5, 11), percentComplete: 20 }),
+      taskOf(P, { name: 'Slow', start: S(5, 3), finish: F(5, 7), actualStart: S(5, 3), actualFinish: F(5, 10) }),
+      taskOf(T, { name: 'Waited', start: S(5, 10), finish: F(5, 12), predecessorLinks: [after(P, FS)], actualStart: S(5, 11) }),
     ]))
     expect(report.bottlenecks.find((one) => one.taskUid === T)?.dependencyDelayMinutes).toBe(MINUTES_PER_WORKING_DAY)
   })
 
   it('an FF bound is used however early the successor started: the predecessor pushes 7 days', () => {
     const report = diagnose(flatOf(F(5, 12), [
-      taskOf(P, { name: 'Lead', start: S(5, 3), finish: F(5, 7), actualStart: S(5, 3), percentComplete: 20 }),
-      taskOf(T, { name: 'Trail', start: S(5, 3), finish: F(5, 7), predecessorLinks: [after(P, FF)], actualStart: S(5, 3), percentComplete: 20 }),
+      taskOf(P, { name: 'Lead', start: S(5, 3), finish: F(5, 7), actualStart: S(5, 3) }),
+      taskOf(T, { name: 'Trail', start: S(5, 3), finish: F(5, 7), predecessorLinks: [after(P, FF)], actualStart: S(5, 3) }),
     ]))
     expect(report.bottlenecks.find((one) => one.taskUid === P)?.delayContributionMinutes).toBe(7 * MINUTES_PER_WORKING_DAY)
   })
@@ -317,7 +317,7 @@ describe('CR-633 FR-135 -- a milestone is never a parent task, even when parentT
       {
         id: 'r1',
         parentId: 'r0',
-        tasks: [taskOf(C1, { name: 'Child', parentTaskUid: M, start: S(5, 3), finish: F(5, 7), actualStart: S(5, 3), percentComplete: 20 })],
+        tasks: [taskOf(C1, { name: 'Child', parentTaskUid: M, start: S(5, 3), finish: F(5, 7), actualStart: S(5, 3) })],
       },
     ])
 

@@ -203,7 +203,7 @@ const UNIT_PART_OF_COLUMN: Readonly<Record<string, string>> = {
   actualDuration: 'daysUnit',
 }
 
-const HINT_PART_OF_COLUMN: Readonly<Record<string, string>> = { resumeValid: 'resumeValidHint' }
+const HINT_PART_OF_COLUMN: Readonly<Record<string, string>> = { isSuspended: 'resumeValidHint' }
 
 // Spec: IMPS-53, IMPS-54
 /** @purity pure */

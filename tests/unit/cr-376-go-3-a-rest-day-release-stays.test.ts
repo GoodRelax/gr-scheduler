@@ -56,7 +56,6 @@ const task = (over: Record<string, unknown> & { readonly uid: number; readonly t
     start: day(6),
     finish: day(24),
     milestone: false,
-    percentComplete: 0,
     ...rest,
     grs: { style: blankTaskStyle(false), taskGroupId },
   } as unknown as Task
@@ -93,8 +92,8 @@ function fixtureDocument(): Document {
       project,
       calendars: template.scheduleData.calendars,
       tasks: [
-        task({ uid: RUNNING_UID, taskGroupId: TASK_GROUP_A, name: 'Running', actualStart: day(9), stop: day(14), resumeValid: true }),
-        task({ uid: FINISHED_UID, taskGroupId: TASK_GROUP_B, name: 'Finished', actualStart: day(9), actualFinish: day(14), resumeValid: false }),
+        task({ uid: RUNNING_UID, taskGroupId: TASK_GROUP_A, name: 'Running', actualStart: day(9), actualStop: day(14) }),
+        task({ uid: FINISHED_UID, taskGroupId: TASK_GROUP_B, name: 'Finished', actualStart: day(9), actualFinish: day(14) }),
       ],
       taskGroups: [group(TASK_GROUP_A, 0, 'A'), group(TASK_GROUP_B, 1, 'B')],
     },
@@ -216,7 +215,7 @@ describe('GO-3: a rest day released as the last day stays that day (JDG-67)', ()
   it('running, released on Saturday 18: stop is Saturday 18, actualStart kept, still not finished', () => {
     const { released, before, after } = releasedOn(RUNNING_UID, '2026-04-18')
     expect(released).toBe('2026-04-18')
-    expect(dayPart(after.stop)).toBe('2026-04-18')
+    expect(dayPart(after.actualStop)).toBe('2026-04-18')
     expect(after.actualFinish).toBeUndefined()
     expect(after.actualStart).toBe(before.actualStart)
   })
@@ -225,13 +224,13 @@ describe('GO-3: a rest day released as the last day stays that day (JDG-67)', ()
     const { released, before, after } = releasedOn(FINISHED_UID, '2026-04-11')
     expect(released).toBe('2026-04-11')
     expect(dayPart(after.actualFinish)).toBe('2026-04-11')
-    expect(after.stop).toBeUndefined()
+    expect(after.actualStop).toBeUndefined()
     expect(after.actualStart).toBe(before.actualStart)
   })
 
   it('running, released on its own start day: stop equals actualStart (one day, not refused)', () => {
     const { after } = releasedOn(RUNNING_UID, '2026-04-09')
-    expect(dayPart(after.stop)).toBe('2026-04-09')
+    expect(dayPart(after.actualStop)).toBe('2026-04-09')
     expect(dayPart(after.actualStart)).toBe('2026-04-09')
   })
 })

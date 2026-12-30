@@ -189,12 +189,12 @@ const T019A: readonly {
   },
   {
     row: 'PS-3',
-    task: { actualStart: '2026-08-01', resumeValid: false },
+    task: { actualStart: '2026-08-01', isSuspended: true },
     state: 'suspendedWithoutResumeDate',
   },
   {
     row: 'PS-4',
-    task: { actualStart: '2026-08-01', resumeValid: true, resume: '2026-08-09' },
+    task: { actualStart: '2026-08-01', isSuspended: true, plannedResume: '2026-08-09' },
     state: 'suspendedWithResumeDate',
   },
   { row: 'PS-5', task: { actualStart: '2026-08-01' }, state: 'inProgress' },
@@ -214,8 +214,7 @@ describe('Schedule (PI-1) -- table T-019a', () => {
         ...emptyTask,
         actualStart: '2026-08-01',
         actualFinish: '2026-08-10',
-        resume: '2026-08-05',
-        resumeValid: false,
+        plannedResume: '2026-08-05',
       }),
     ).toBe('finished')
   })
@@ -402,8 +401,8 @@ const T021B: readonly {
     row: 'DL-3',
     task: {
       actualStart: '2026-08-10T00:00:00',
-      resumeValid: true,
-      resume: '2026-08-17T00:00:00',
+      isSuspended: true,
+      plannedResume: '2026-08-17T00:00:00',
     },
     delayed: true,
     workingDays: 5,

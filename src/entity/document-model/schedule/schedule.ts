@@ -55,7 +55,7 @@ export type {
   WorkingTime,
 } from './schedule-entities'
 export { slopeMinutesPerDayOf, slopeRoomMinutesOf } from './slope-length'
-export { progressStatus, progressPointDayOf } from './progress-status'
+export { progressStatus, progressPointDayOf, type ActualToPlannedDurationPercentOf } from './progress-status'
 export type { ProgressStatus } from './progress-status'
 export {
   calendarDaysBetween,

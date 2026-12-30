@@ -17,6 +17,7 @@ import {
 import { DELAY_FIX_KINDS, type FixLogRow, type FixLogWriter, type FixProposalRow } from './delay-fixes'
 import { propertyRowOf, type DelayFixChoice, type DelayFixKind, type DelayFixLink, type DelayFixValue } from './delay-fix-methods'
 import type { ScheduleData, Task } from './schedule-entities'
+import type { ActualToPlannedDurationPercentOf } from './progress-status'
 import { assigneeNamesByTaskUid, compareInstants, plannedFinishOf, plannedStartInstantsOf } from './schedule-search'
 
 // Spec: DT-1, DK-1, DK-2, DX-9
@@ -41,7 +42,7 @@ export interface DelayReportRow {
   readonly status: DelayReportStatus
   readonly name: string
   readonly assigneeNames: readonly string[]
-  readonly percentComplete: number | null
+  readonly actualToPlannedDurationPercent: number | null
   readonly plannedStart: string | null
   readonly plannedFinish: string | null
   readonly actualStart: string | null
@@ -138,6 +139,7 @@ function reasonOf(report: DelayDiagnosisReport, uid: number, status: DelayReport
 }
 
 interface RowFacts {
+  readonly percentOf: ActualToPlannedDurationPercentOf | null
   readonly assignees: readonly string[]
   readonly tasks: ReadonlyMap<number, string>
   readonly estimatedFinishes: ReadonlyMap<number, string>
@@ -150,7 +152,7 @@ function rowOf(task: Task, status: DelayReportStatus, report: DelayDiagnosisRepo
     status,
     name: task.name ?? '',
     assigneeNames: facts.assignees,
-    percentComplete: task.percentComplete ?? null,
+    actualToPlannedDurationPercent: facts.percentOf === null ? null : facts.percentOf(task),
     plannedStart: task.start,
     plannedFinish: plannedFinishOf(task),
     actualStart: task.actualStart ?? null,
@@ -167,14 +169,15 @@ interface ReportAsHeld extends DelayDiagnosisReport {
 
 // Spec: FR-134, T-347, DT-2, IMPS-556, IMPS-638, IMPS-640, TV-10
 /** @purity pure */
-export function delayDiagnosisReportRows(report: ReportAsHeld, schedule: ScheduleData): readonly DelayReportRow[] {
+export function delayDiagnosisReportRows(report: ReportAsHeld, schedule: ScheduleData,
+                                         percentOf: ActualToPlannedDurationPercentOf | null = null): readonly DelayReportRow[] {
   const statuses = delayReportStatusesOf(report)
   const assignees = assigneeNamesByTaskUid(schedule)
   const tasks = new Map(((report.diagnosedSchedule ?? schedule).tasks ?? []).map((task) => [task.uid, task.name ?? '']))
   const estimatedFinishes = estimatedFinishesOf(report)
   const rows = (schedule.tasks ?? []).flatMap(/** @purity pure */ (task) => {
     const status = statuses.get(task.uid)
-    return status === undefined ? [] : [rowOf(task, status, report, { assignees: assignees.get(task.uid) ?? [], tasks, estimatedFinishes })]
+    return status === undefined ? [] : [rowOf(task, status, report, { percentOf, assignees: assignees.get(task.uid) ?? [], tasks, estimatedFinishes })]
   })
   const startAt = plannedStartInstantsOf(schedule)
   const startOf = (row: DelayReportRow): number | null => startAt.get(row.taskUid) ?? null

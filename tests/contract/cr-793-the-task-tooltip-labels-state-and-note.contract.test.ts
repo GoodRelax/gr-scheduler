@@ -133,7 +133,7 @@ interface Wish {
 }
 
 const BASE_TASK = { uid: THE_UID, name: 'a named task', start: day(2), finish: day(8) }
-const IN_PROGRESS = { actualStart: day(2), percentComplete: 50 }
+const IN_PROGRESS = { actualStart: day(2) }
 
 const scheduleFor = (wish: Wish): ScheduleData => {
   const task = taskOf({ ...BASE_TASK, ...wish.task })
@@ -251,7 +251,7 @@ describe('CR-793 TL-8 -- the progress line ends with the SQ-5 state word in pare
     })
 
     it(`TL-8 「${TL_8_SAME_AS_SQ_5}」: a finished task tells the PS-2 word (${language})`, () => {
-      const finished = { actualStart: day(2), actualFinish: day(6), percentComplete: 100 }
+      const finished = { actualStart: day(2), actualFinish: day(6) }
       const task = taskOf({ ...BASE_TASK, ...finished })
       expect(progressLineOf({ task: finished }, language)).toBe(
         `${PROGRESS_WORD(language)}: 100% (${STATE_WORD('PS-2', language)})`,
@@ -260,7 +260,7 @@ describe('CR-793 TL-8 -- the progress line ends with the SQ-5 state word in pare
     })
 
     it(`TL-8 「${TL_8_SAME_AS_SQ_5}」: a late task (PM-4) tells the DG-4 word, with no diagnostics shown (${language})`, () => {
-      const late = { start: day(1), finish: day(3), actualStart: day(1), percentComplete: 50 }
+      const late = { start: day(1), finish: day(3), actualStart: day(1) }
       const wish: Wish = { task: late, statusDate: STATUS_DATE }
       expect(lateDaysOf(wish), 'premise: the task is late').toBeGreaterThan(0)
       const task = taskOf({ ...BASE_TASK, ...late })
@@ -296,7 +296,7 @@ describe('CR-793 TL-8 -- the progress line ends with the SQ-5 state word in pare
 
   it('TL-8 e.g. 完了率: 30% (ボトルネック) / % Complete: 30% (Bottleneck)', () => {
     const diagnosed = new Map<number, 'DG-1' | 'DG-2' | 'DG-3'>([[THE_UID, 'DG-2']])
-    const task = { actualStart: day(2), percentComplete: 30 }
+    const task = { actualStart: day(2) }
     expect(progressLineOf({ task, diagnosed }, 'ja')).toBe('完了率: 30% (ボトルネック)')
     expect(progressLineOf({ task, diagnosed }, 'en')).toBe('% Complete: 30% (Bottleneck)')
   })
@@ -319,7 +319,7 @@ describe('CR-793 TL-9 -- the deadline line inside the task tip is labelled', () 
 
 describe('CR-793 TL-12 -- the late line is the DG-4 word, the days and the working-days word', () => {
   const LATE: Wish = {
-    task: { start: day(1), finish: day(3), actualStart: day(1), percentComplete: 50, deadline: day(20) },
+    task: { start: day(1), finish: day(3), actualStart: day(1), deadline: day(20) },
     statusDate: STATUS_DATE,
   }
 

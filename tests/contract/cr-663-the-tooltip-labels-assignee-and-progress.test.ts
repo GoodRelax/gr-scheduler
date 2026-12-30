@@ -208,7 +208,7 @@ const namesPart = (line: string, language: Language): string => line.slice(ASSIG
 // Why: a name of a given length in code points, built of one wide character so its count is plain.
 const nameOf = (head: string, length: number): string => head + '鈴'.repeat(Math.max(0, length - codePoints(head)))
 
-const STARTED = { actualStart: day(2), percentComplete: 50 }
+const STARTED = { actualStart: day(2) }
 
 describe('CR-663 -- the words the cases below are written against', () => {
   it('TL-7 and TL-8 still say what the cases press', () => {
@@ -339,13 +339,13 @@ for (const language of ['ja', 'en'] as const) {
 
   describe(`CR-663 TL-8 -- the progress line (${language})`, () => {
     it(`TL-8 「${TL_8_LINE}」 / 「${TL_8_THE_WORD}」`, () => {
-      const tip = tipOf({ actualStart: day(2), percentComplete: 50 }, [], language)
+      const tip = tipOf({ actualStart: day(2) }, [], language)
       expect(progressLinesOf(tip, language)).toEqual([PROGRESS_LINE(language, 50)])
       expect(linesOf(tip), 'the bare percent line is gone').not.toContain('50%')
     })
 
     it(`TL-8 「${TL_8_UNROUNDED}」: a started task at 0 writes 0%`, () => {
-      const tip = tipOf({ actualStart: day(2), percentComplete: 0 }, [], language)
+      const tip = tipOf({ actualStart: day(2) }, [], language)
       expect(progressLinesOf(tip, language)).toEqual([PROGRESS_LINE(language, 0)])
     })
 

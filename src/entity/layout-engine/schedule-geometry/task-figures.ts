@@ -641,11 +641,10 @@ function deadlineOf(placed: TaskPlacement, settings: DrawnSettings): DeadlineGeo
 /** @purity pure */
 function resumeOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement,
                   settings: DrawnSettings): ResumeGeometry {
-  const valid = task.resumeValid !== false
   const diameter = markerDiameterOf(placed.shapeKind, placed.labelFontSize, settings)
-  const resumeDay = startColumnDayOf(task, task.resume)
+  const resumeDay = startColumnDayOf(task, task.plannedResume)
   const undecided = resumeDay === null
-  const side = diameter * (valid && !undecided ? 1 : settings.resumeScaleUndecided)
+  const side = diameter * (undecided ? settings.resumeScaleUndecided : 1)
   const stopX = placed.actualX === null ? placed.x : placed.actualX + placed.actualWidth
   const x = resumeDay === null ? stopX : xFromDay(inputs.layout, resumeDay)
   const middle = isThinLineShape(placed.shapeKind)
@@ -662,7 +661,6 @@ function resumeOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement,
       point(x + arm + head, middle),
       point(x + arm, middle + head),
     ],
-    isValid: valid,
     box: { x, y: middle - diameter / 2, width: diameter, height: diameter },
     dash: undecided ? [] : [point(stopX, middle), point(x, middle)],
     isUndecided: undecided,

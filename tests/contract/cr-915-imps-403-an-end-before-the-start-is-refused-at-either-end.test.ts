@@ -43,7 +43,7 @@ const taskOf = (result: EditResult, uid: number = TIMED_UID): Task => {
 
 const refusedRules = (result: EditResult): readonly string[] => (result.ok ? [] : result.refusals.map((one) => one.rule))
 
-const inProgress = (actualStart: string, stop: string): DocumentCommand =>
+const inProgress = (actualStart: string, actualStop: string): DocumentCommand =>
   ({ type: 'setTaskProgressStatus', taskUid: TIMED_UID, progressStatus: 'inProgress', actualStart, stop }) as DocumentCommand
 
 const minutesBetween = (from: string, to: string): number => (Date.parse(`${to}Z`) - Date.parse(`${from}Z`)) / 60_000
@@ -51,7 +51,7 @@ const minutesBetween = (from: string, to: string): number => (Date.parse(`${to}Z
 describe('CR-915 IMPS-403: moving the start later until the end lies before it is refused', () => {
   // Spec: IMPS-403, RS-88, AV-4
   it('refuses actualStart 18:00 over a stop at 17:30, on the screen by IV-21 and through the Agent API as actualFinishBeforeActualStart', () => {
-    const document = timed(true, { actualStart: at('17:00'), stop: at('17:30'), resumeValid: true })
+    const document = timed(true, { actualStart: at('17:00'), actualStop: at('17:30') })
     const result = edited(document, inProgress(at('18:00'), at('17:30')))
     expect(refusedRules(result), 'IMPS-403: refused by IV-21, which RS-88 tells').toEqual(['IV-21'])
     if (result.ok) return
@@ -62,32 +62,32 @@ describe('CR-915 IMPS-403: moving the start later until the end lies before it i
 
   // Spec: IMPS-403
   it('refuses the same edit while the time of day is hidden', () => {
-    const document = timed(false, { actualStart: at('17:00'), stop: at('17:30'), resumeValid: true })
+    const document = timed(false, { actualStart: at('17:00'), actualStop: at('17:30') })
     expect(refusedRules(edited(document, inProgress(at('18:00'), at('17:30'))))).toEqual(['IV-21'])
   })
 })
 
 describe('CR-915 IMPS-403: a task imported reversed still takes edits that do not narrow the gap', () => {
-  const reversed = (): Document => timed(true, { actualStart: at('17:30'), stop: at('17:00'), resumeValid: true })
+  const reversed = (): Document => timed(true, { actualStart: at('17:30'), actualStop: at('17:00') })
 
   // Spec: IMPS-403
   it('accepts a name change, which touches no actual end', () => {
     const task = taskOf(edited(reversed(), { type: 'editTask', taskUid: TIMED_UID, set: { name: 'renamed' } } as DocumentCommand))
     expect(task.name).toBe('renamed')
-    expect(task.stop, 'the reversed actual stays as read').toBe(at('17:00'))
+    expect(task.actualStop, 'the reversed actual stays as read').toBe(at('17:00'))
   })
 
   // Spec: IMPS-403, AG-3
   it('accepts a shift of the whole schedule by 60 minutes and keeps the gap of the reversed task', () => {
     const document = withActual(withActual(reversed(), TIMED_MILESTONE_UID, {}), RULER_UID, {
-      actualStart: '2026-04-06T08:00:00', stop: '2026-04-06T12:00:00', resumeValid: true,
+      actualStart: '2026-04-06T08:00:00', actualStop: '2026-04-06T12:00:00',
     })
     const result = edited(document, { type: 'shiftScheduleByMinutes', minutes: 60 } as DocumentCommand)
     const task = taskOf(result)
     const ruler = taskOf(result, RULER_UID)
     expect(task.actualStart).toBe(at('18:30'))
-    expect(task.stop).toBe(at('18:00'))
-    expect(minutesBetween(task.actualStart as string, task.stop as string), 'the gap before and after the shift').toBe(-30)
+    expect(task.actualStop).toBe(at('18:00'))
+    expect(minutesBetween(task.actualStart as string, task.actualStop as string), 'the gap before and after the shift').toBe(-30)
     expect(ruler.actualStart).toBe('2026-04-06T09:00:00')
   })
 
@@ -95,7 +95,7 @@ describe('CR-915 IMPS-403: a task imported reversed still takes edits that do no
   it('refuses a stop at 16:30, which widens the reversal, and accepts a stop at 17:15, which narrows it', () => {
     expect(refusedRules(edited(reversed(), inProgress(at('17:30'), at('16:30'))))).toEqual(['IV-21'])
     const narrowed = taskOf(edited(reversed(), inProgress(at('17:30'), at('17:15'))))
-    expect(narrowed.stop, 'IMPS-402 lifts only the same instant, so 17:15 stays as typed').toBe(at('17:15'))
+    expect(narrowed.actualStop, 'IMPS-402 lifts only the same instant, so 17:15 stays as typed').toBe(at('17:15'))
   })
 })
 
@@ -107,7 +107,7 @@ describe('CR-915 IMPS-402 and IMPS-403: a zero working length outside the workin
 
   // Spec: IMPS-402, IMPS-401
   it('lifts an end on the very instant of the start to one minute later', () => {
-    expect(taskOf(edited(timed(true, {}), inProgress(at('18:00'), at('18:00')))).stop).toBe(at('18:01'))
+    expect(taskOf(edited(timed(true, {}), inProgress(at('18:00'), at('18:00')))).actualStop).toBe(at('18:01'))
   })
 })
 
@@ -124,7 +124,7 @@ describe('CR-915 IMPS-403 (13.3): a task with no actual before the edit has no g
 
   // Spec: IMPS-403
   it('refuses the same two values written as cells, the road a column edit takes', () => {
-    const command = { type: 'editTask', taskUid: TIMED_UID, set: { actualStart: at('17:30'), stop: at('17:00'), resumeValid: true } } as DocumentCommand
+    const command = { type: 'editTask', taskUid: TIMED_UID, set: { actualStart: at('17:30'), actualStop: at('17:00') } } as DocumentCommand
     expect(refusedRules(edited(timed(true, {}), command))).toEqual(['IV-21'])
   })
 })
@@ -145,6 +145,6 @@ describe('CR-915 IMPS-403 (13.3) and GO-7: the dummy finish released before the 
   it('still lifts a release after the start but inside the snap to the floor', () => {
     const task = taskOf(edited(timed(true, {}), releasedAt('2026-04-06T10:45:00', 60)))
     expect(task.actualStart).toBe('2026-04-06T10:30:00')
-    expect(task.stop).toBe('2026-04-06T11:30:00')
+    expect(task.actualStop).toBe('2026-04-06T11:30:00')
   })
 })

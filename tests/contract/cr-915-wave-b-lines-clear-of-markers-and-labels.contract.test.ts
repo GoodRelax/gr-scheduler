@@ -65,8 +65,8 @@ describe('CR-915 -- the manuscript these cases are driven by', () => {
 describe(`T-222 RP-1 (DFC-4026) -- ${RP_1}`, () => {
   const sameLane = (type: number, over: Readonly<Record<string, unknown>>): Stage => {
     const seeds: TaskSeed[] = type === FS
-      ? [{ uid: 1, start: 2, finish: 4, name: 'a' }, { uid: 2, start: 20, finish: 22, name: 'b', extra: { percentComplete: 40, ...linked(1, FS) } }]
-      : [{ uid: 1, start: 20, finish: 22, name: 'a' }, { uid: 2, start: 2, finish: 4, name: 'b', extra: { percentComplete: 40, ...linked(1, SF) } }]
+      ? [{ uid: 1, start: 2, finish: 4, name: 'a' }, { uid: 2, start: 20, finish: 22, name: 'b', extra: { ...linked(1, FS) } }]
+      : [{ uid: 1, start: 20, finish: 22, name: 'a' }, { uid: 2, start: 2, finish: 4, name: 'b', extra: { ...linked(1, SF) } }]
     return stageOf(scheduleOf(seeds), over)
   }
 
@@ -103,7 +103,7 @@ describe(`T-273 LP-7 (DFC-2706) -- ${LP_7}`, () => {
   it.each(SCALES)('display scale %i: the line leaving a milestone bends down left of its marker', (scale) => {
     const stage = stageOf(
       scheduleOf([
-        { uid: 1, start: 6, finish: 6, name: 'gate', milestone: true, extra: { actualStart: day(6), actualFinish: day(6), percentComplete: 100 } },
+        { uid: 1, start: 6, finish: 6, name: 'gate', milestone: true, extra: { actualStart: day(6), actualFinish: day(6) } },
         { uid: 2, start: 3, finish: 12, name: 'filler' },
         { uid: 3, start: 4, finish: 14, name: 'next', extra: linked(1, FS) },
       ]),
@@ -122,7 +122,7 @@ describe(`T-273 LP-7 (DFC-2706) -- ${LP_7}`, () => {
 })
 
 // Why: the actual falls on the plan's day, so its smaller diamond ends left of the plan diamond (CR-915 13.7 Background).
-const GATE: TaskSeed = { uid: 1, start: 6, finish: 6, name: 'Gate', milestone: true, extra: { actualStart: day(6), actualFinish: day(6), percentComplete: 100 } }
+const GATE: TaskSeed = { uid: 1, start: 6, finish: 6, name: 'Gate', milestone: true, extra: { actualStart: day(6), actualFinish: day(6) } }
 const KICKOFF: TaskSeed = { uid: 1, start: 6, finish: 6, name: 'Kickoff', milestone: true }
 const AT_100 = { displayScaleRatio: 1 }
 const PLAN_HIDDEN = { ...AT_100, 'scheduleCanvasElements.isPlanBarVisible': false }
@@ -171,7 +171,7 @@ describe(`CR-915 13.7 (BGQA85 Q2 b) -- the marker and the name follow the drawn 
 
   // Spec: LP-7
   it('with the actual hidden, they stand off the plan diamond', () => {
-    const stage = stageOf(scheduleOf([{ ...GATE, extra: { actualStart: day(7), actualFinish: day(7), percentComplete: 100 } }]), { ...NO_LABEL, ...ACTUAL_HIDDEN })
+    const stage = stageOf(scheduleOf([{ ...GATE, extra: { actualStart: day(7), actualFinish: day(7) } }]), { ...NO_LABEL, ...ACTUAL_HIDDEN })
     expect(stage.drawn(1).actual, 'premise: the actual is not drawn').toBeNull()
     expect(markerLeftOf(stage), LP_7).toBeCloseTo(rightOf(figureOf(stage, 'plan')) + S_584 * displayRatioAt(1), 6)
   })
@@ -179,7 +179,7 @@ describe(`CR-915 13.7 (BGQA85 Q2 b) -- the marker and the name follow the drawn 
   // Spec: LP-7
   it('with both shown, they stand off the outer of the two diamonds', () => {
     for (const actualDay of [6, 7]) {
-      const stage = stageOf(scheduleOf([{ ...GATE, extra: { actualStart: day(actualDay), actualFinish: day(actualDay), percentComplete: 100 } }]), { ...NO_LABEL, ...AT_100 })
+      const stage = stageOf(scheduleOf([{ ...GATE, extra: { actualStart: day(actualDay), actualFinish: day(actualDay) } }]), { ...NO_LABEL, ...AT_100 })
       const outer = Math.max(rightOf(figureOf(stage, 'plan')), rightOf(figureOf(stage, 'actual')))
       expect(markerLeftOf(stage), `${LP_7} (actual on day ${actualDay})`).toBeCloseTo(outer + S_584 * displayRatioAt(1), 6)
     }
@@ -194,7 +194,7 @@ describe(`CR-915 13.7 (BGQA85 Q2 b) -- the marker and the name follow the drawn 
   // Spec: LP-7, IMPS-1716, IMPS-1710, IMPS-2106
   it.each([6, 7])('with both hidden (actual on day %i), the marker and the assignee label measure from where the plan diamond would stand', (actualDay) => {
     const both = { ...LABELS, ...AT_100, 'scheduleCanvasElements.isPlanBarVisible': false, 'scheduleCanvasElements.isActualBarVisible': false }
-    const stage = stageOf(scheduleOf([{ ...GATE, extra: { actualStart: day(actualDay), actualFinish: day(actualDay), percentComplete: 100 } }]), both)
+    const stage = stageOf(scheduleOf([{ ...GATE, extra: { actualStart: day(actualDay), actualFinish: day(actualDay) } }]), both)
     expect(stage.drawn(1).plan, 'premise: the plan is not drawn').toBeNull()
     expect(stage.drawn(1).actual, 'premise: the actual is not drawn').toBeNull()
     const placed = stage.placed(1)
@@ -220,7 +220,7 @@ const GATE_DAY = '2026-04-08T08:00:00'
 /** @purity pure */
 function gateDocument(isPlanShown: boolean): Document {
   const built = documentOf({
-    tasks: [taskOf(1, { name: 'Gate', milestone: true, start: GATE_DAY, finish: GATE_DAY, actualStart: GATE_DAY, actualFinish: GATE_DAY, percentComplete: 100 })],
+    tasks: [taskOf(1, { name: 'Gate', milestone: true, start: GATE_DAY, finish: GATE_DAY, actualStart: GATE_DAY, actualFinish: GATE_DAY })],
   }) as unknown as { documentSettings?: Record<string, unknown> }
   const settings = built.documentSettings ?? {}
   const elements = (settings['scheduleCanvasElements'] ?? {}) as Record<string, unknown>
@@ -255,7 +255,7 @@ describe('IMPS-2106 (DFC-2707) -- S-302 is measured from the outer edge of the l
       scheduleOf([
         { uid: 1, start: 2, finish: 6, name: 'first' },
         { uid: 2, start: 5, finish: 9, name: 'filler' },
-        { uid: 3, start: 14, finish: 18, name: 'after', extra: { percentComplete: 40, ...linked(1, FS) } },
+        { uid: 3, start: 14, finish: 18, name: 'after', extra: { ...linked(1, FS) } },
         { uid: 4, start: 12, finish: 20, name: 'over' },
       ]),
       { ...LABELS, displayScaleRatio: scale / 100 },

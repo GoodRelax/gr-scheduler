@@ -341,11 +341,11 @@ const uidOf = (shape: Shape, state: State): number => (SHAPES.indexOf(shape) * S
 function actualsFor(state: State): Partial<Task> {
   switch (state) {
     case 'PS-3':
-      return { actualStart: ACTUAL_START, stop: STOP_DAY, resumeValid: false, percentComplete: 30 }
+      return { actualStart: ACTUAL_START, actualStop: STOP_DAY, isSuspended: true }
     case 'PS-4':
-      return { actualStart: ACTUAL_START, stop: STOP_DAY, resume: '2026-04-13', resumeValid: true, percentComplete: 30 }
+      return { actualStart: ACTUAL_START, actualStop: STOP_DAY, plannedResume: '2026-04-13', isSuspended: true }
     case 'PS-2':
-      return { actualStart: ACTUAL_START, actualFinish: STOP_DAY, resumeValid: false, percentComplete: 100 }
+      return { actualStart: ACTUAL_START, actualFinish: STOP_DAY }
   }
 }
 
@@ -358,7 +358,6 @@ function taskFor(shape: Shape, state: State): Task {
     start: '2026-04-06',
     finish: '2026-04-17',
     milestone: false,
-    percentComplete: 0,
     ...actualsFor(state),
     grs: { style: { ...blankTaskStyle(false), taskShape: shape }, taskGroupId: taskGroupIdOf(uid) },
   } as unknown as Task

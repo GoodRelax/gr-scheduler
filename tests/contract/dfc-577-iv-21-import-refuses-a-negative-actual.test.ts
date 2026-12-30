@@ -105,8 +105,8 @@ const finishSide = (day: string): string => `${day}T${DEFAULT_CALENDAR_VALUES['S
 
 const IN_RANGE = { start: startSide('2026-01-05'), finish: finishSide('2026-01-09') } as const
 
-const runningUntil = (stop: string): Task =>
-  taskOf({ uid: 1, name: 't1', ...IN_RANGE, actualStart: startSide('2026-01-05'), stop: finishSide(stop), resumeValid: true })
+const runningUntil = (actualStop: string): Task =>
+  taskOf({ uid: 1, name: 't1', ...IN_RANGE, actualStart: startSide('2026-01-05'), actualStop: finishSide(stop) })
 
 const finishedOn = (actualFinish: string): Task =>
   taskOf({
@@ -115,7 +115,6 @@ const finishedOn = (actualFinish: string): Task =>
     ...IN_RANGE,
     actualStart: startSide('2026-01-05'),
     actualFinish: finishSide(actualFinish),
-    resumeValid: false,
   })
 
 // Spec: UF-22, IV-21, FR-011

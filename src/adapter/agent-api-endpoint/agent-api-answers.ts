@@ -22,6 +22,7 @@ import {
   type WriteReadiness,
 } from '../../use-case/apply-document-change/apply-document-change'
 import {
+  actualToPlannedDurationPercentReaderOf,
   commandRefusalOf,
   reasonOfInvariant,
   tableWindowEditOf,
@@ -176,7 +177,8 @@ export function pageBoundsOf(offset: unknown, limit: unknown): { readonly start:
 
 /** @purity pure */
 export function searchPageOf(document: Document, word: string, followsScreenFiltersAndSort: unknown, offset: unknown, limit: unknown): SearchWindowPage {
-  const heldRows = searchRowsOf(document.scheduleData, typeof word === 'string' ? word : '')
+  const heldRows = searchRowsOf(document.scheduleData, typeof word === 'string' ? word : '', undefined, undefined,
+                                actualToPlannedDurationPercentReaderOf(document.scheduleData))
   const held = document.documentSettings?.tableWindows?.searchWindow
   const isAsShown = followsScreenFiltersAndSort !== false && held !== undefined
   const found = searchAnswerOf(heldRows)
@@ -306,7 +308,6 @@ export function searchTableWindowWrite(held: SearchTableWindow, checkedTaskUids:
 
 export interface HandedFormatReading {
   readonly isNewerFormat: boolean
-  readonly recountedCount: number
 }
 
 type HandedReading =
@@ -314,7 +315,6 @@ type HandedReading =
       readonly ok: true
       readonly document: Document
       readonly isNewerFormat: boolean
-      readonly recountedCount: number
     }
   | { readonly ok: false; readonly reason: RefusalReason; readonly what: string; readonly faults: readonly DocumentCodec.JsonFault[] }
 
@@ -342,7 +342,6 @@ export function handedDocument(
       ok: true,
       document: read.document,
       isNewerFormat,
-      recountedCount: read.recountedCount,
     }
   }
   const faults = read.faults.map((one) => `${one.at} ${one.what}`).join('; ') || `grsJsonVersion has a greater major than ${greatestKnownSchemaVersion}, the newest version this GRS knows`
@@ -354,6 +353,8 @@ const REASON_OF_CODEC_REFUSAL: Readonly<Record<CodecRefusalReason, RefusalReason
   'RS-25': 'schemaViolation',
   'RS-64': 'grsJsonVersionTooNew',
   'RS-91': 'grsJsonVersionTooOld',
+  // Why: a combination outside table T-019 breaks a rule GRS checks on open (IMPS-388), not the schema.
+  'RS-120': 'documentInvalid',
 }
 
 /** @purity pure */
