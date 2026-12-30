@@ -39,7 +39,9 @@ import {
 } from './mspdi-child-placement'
 import { claimedFrames, withSlopesReadToFit, writtenSlopeDefinitions } from './mspdi-slope-frames'
 import { firstUnusableScheduleValue, mspdiFault, parentsInFileOrder, readXml, writtenXml, type MspdiFault, type MspdiRefusalReason, type UnusableMspdiValue, type XmlElement } from './mspdi-xml'
-import { tasksFromRoot, withStopsFromActualDurations, writtenTasks } from './mspdi-tasks'
+import { tasksFromRoot, writtenTasks } from './mspdi-tasks'
+import { mspdiCalendarOf } from './mspdi-progress-reading'
+import type { SkippedPredecessorLink } from '../../use-case/import-document/import-document'
 import { calendarsFromRoot, exceptionDaysWithUnreadTimes, type ExceptionDayWithUnreadTimes, writtenCalendars } from './mspdi-calendars'
 
 export type { MspdiFault, MspdiRefusalReason } from './mspdi-xml'
@@ -49,8 +51,13 @@ export interface MspdiNotice {
   readonly what: string
 }
 
+export interface MspdiExclusions {
+  readonly droppedTaskNames: readonly (string | null)[]
+  readonly skippedPredecessorLinks: readonly SkippedPredecessorLink[]
+}
+
 export type MspdiDecoding =
-  | {
+  | (MspdiExclusions & {
       readonly ok: true
       readonly document: Document
       readonly notices: readonly MspdiNotice[]
@@ -59,7 +66,7 @@ export type MspdiDecoding =
       readonly shortenedSlopeTasks: number
       // Spec: RS-114
       readonly exceptionDaysWithUnreadTimes: readonly ExceptionDayWithUnreadTimes[]
-    }
+    })
   | {
       readonly ok: false
       readonly reason: MspdiRefusalReason
@@ -268,16 +275,23 @@ const PROJECT_COLUMNS: ColumnPairs = [
 // Why: LastSaved is consumed and dropped, not carried: export makes it anew (DV-12); the collections are read as rows.
 const PROJECT_REBUILT: readonly string[] = ['LastSaved', 'Calendars', 'Tasks', 'Resources', 'Assignments']
 
-export const TASK_COLUMNS: ColumnPairs = [
-  ['uid', 'UID'], ['name', 'Name'], ['start', 'Start'], ['finish', 'Finish'], ['actualStop', 'Stop'],
-  ['plannedResume', 'Resume'], ['milestone', 'Milestone'],
-  ['actualStart', 'ActualStart'], ['actualFinish', 'ActualFinish'],
-  ['calendarUid', 'CalendarUID'], ['deadline', 'Deadline'], ['hyperlink', 'Hyperlink'],
-  ['hyperlinkAddress', 'HyperlinkAddress'], ['notes', 'Notes'],
+export const TASK_PLAN_COLUMNS: ColumnPairs = [
+  ['uid', 'UID'], ['name', 'Name'], ['start', 'Start'], ['finish', 'Finish'],
+  ['milestone', 'Milestone'], ['calendarUid', 'CalendarUID'], ['deadline', 'Deadline'],
+  ['hyperlink', 'Hyperlink'], ['hyperlinkAddress', 'HyperlinkAddress'], ['notes', 'Notes'],
 ]
 
-// Why: ID, OutlineLevel, OutlineNumber and Summary are consumed, not carried: they are rebuilt on write.
-export const TASK_REBUILT: readonly string[] = ['ID', 'OutlineLevel', 'OutlineNumber', 'Summary', 'PredecessorLink']
+export const TASK_COLUMNS: ColumnPairs = [
+  ...TASK_PLAN_COLUMNS,
+  ['actualStop', 'Stop'], ['plannedResume', 'Resume'],
+  ['actualStart', 'ActualStart'], ['actualFinish', 'ActualFinish'],
+]
+
+export const TASK_REBUILT: readonly string[] = [
+  'ID', 'OutlineLevel', 'OutlineNumber', 'Summary', 'PredecessorLink',
+  'ActualStart', 'ActualFinish', 'Stop', 'Resume', 'ResumeValid',
+  'ActualDuration', 'PercentComplete', 'Baseline',
+]
 
 export const LINK_COLUMNS: ColumnPairs = [
   ['predecessorUid', 'PredecessorUID'], ['type', 'Type'], ['linkLag', 'LinkLag'], ['lagFormat', 'LagFormat'],
@@ -336,16 +350,18 @@ function withExceptionDatesAsRead(scheduleData: ScheduleData): ScheduleData {
 /** @purity pure */
 export function scheduleDatesForCounting(scheduleData: ScheduleData): {
   readonly workingCalendar: WorkingCalendar
+  readonly offsetMinutes: number
   readonly taskWithDatesAsRead: (task: Task) => Task
 } {
   const offsetMinutes = zoneClockOf(scheduleDataZoneKeyOf(scheduleData)).offsetMinutes
   return {
+    offsetMinutes,
     workingCalendar: workingCalendarOf(withExceptionDatesAsRead(scheduleData)),
     taskWithDatesAsRead: (task) => rowWithDatesAsRead(task, DATE_COLUMNS.Task, offsetMinutes, false),
   }
 }
 
-// Spec: FR-021, FR-023, IO-1, IMPS-2022, IMPS-2108
+// Spec: FR-021, FR-023, MR-9, MR-15, MR-18
 /** @purity pure */
 export function documentFromMspdi(text: string, current: Document): MspdiDecoding {
   const reading = readXml(withoutLeadingByteOrderMark(text))
@@ -362,10 +378,13 @@ export function documentFromMspdi(text: string, current: Document): MspdiDecodin
   const stray = straySummaryFaults(root)
   if (stray.length > 0) return { ok: false, reason: 'strayProjectSummary', faults: stray }
   const read = scheduleDataFromRoot(root, reading.rootNamespace, current.scheduleData)
+  if ('fault' in read) return { ok: false, reason: read.reason, faults: [read.fault] }
   const { scheduleData, shortenedSlopeTasks } = withSlopesReadToFit(read.scheduleData)
   return {
     ok: true,
     notices: read.notices,
+    droppedTaskNames: read.droppedTaskNames,
+    skippedPredecessorLinks: read.skippedPredecessorLinks,
     duplicateLeaves: duplicateLeafCount(root),
     shortenedSlopeTasks,
     exceptionDaysWithUnreadTimes: exceptionDaysWithUnreadTimes(withExceptionDatesAsRead(scheduleData)),
@@ -432,48 +451,68 @@ function withListKeys(
   }
 }
 
-export interface ScheduleDataReading {
+export interface ScheduleDataReading extends MspdiExclusions {
   readonly scheduleData: ScheduleData
   readonly notices: readonly MspdiNotice[]
 }
 
-// Spec: FR-021, MR-4, DF-3, AT-20, AT-139, AT-143
+export interface TaskStructureFault {
+  readonly reason: 'duplicateTaskUid' | 'missingParentTask'
+  readonly fault: MspdiFault
+}
+
+// Spec: MR-4, MR-15, MR-16, MR-18, IMPS-936, AT-195
 /** @purity pure */
 function scheduleDataFromRoot(
   root: XmlElement,
   namespace: string | null,
   current: ScheduleData,
-): ScheduleDataReading {
+): ScheduleDataReading | TaskStructureFault {
   const calendars = calendarsFromRoot(root)
-  const tasks = tasksFromRoot(root)
-  const resources = rowsFromRoot(root, 'Resources', PATHS.resource, resourceFromElement)
-  const assignments = rowsFromRoot(root, 'Assignments', PATHS.assignment, assignmentFromElement(summaryTargetOf(root)))
   const project = projectFromRoot(root, namespace)
-  const lists = {
+  const calendarSchedule: ScheduleData = {
+    scheduleDataTimeZone: current.scheduleDataTimeZone,
+    project,
     ...withListKeys('Calendars', calendars.rows, calendars.carried),
-    ...withListKeys('Tasks', tasks.rows, tasks.carried),
-    ...withListKeys('Resources', resources.rows, resources.carried),
-    ...withListKeys('Assignments', assignments.rows, assignments.carried),
   }
-  const read = {
+  const { workingCalendar, offsetMinutes } = scheduleDatesForCounting(calendarSchedule)
+  const tasks = tasksFromRoot(root, mspdiCalendarOf(workingCalendar, offsetMinutes))
+  if ('fault' in tasks) return tasks
+  const resources = rowsFromRoot(root, 'Resources', PATHS.resource, resourceFromElement)
+  const assignments = rowsFromRoot<Assignment>(
+    root,
+    'Assignments',
+    PATHS.assignment,
+    assignmentFromElement(summaryTargetOf(root)),
+    (assignment) => assignment.taskUid === undefined || !tasks.excludedTaskUids.has(assignment.taskUid),
+  )
+  const carriedAssignments = assignments.carried.filter(/** @purity pure */ (assignment) => {
+    const taskUid = assignment.mspdiElement['TaskUID']
+    const uid = wholeNumberOf(typeof taskUid === 'string' ? taskUid : null)
+    return uid === null || !tasks.excludedTaskUids.has(uid)
+  })
+  const read: ScheduleData = {
+    ...calendarSchedule,
     ...withoutUndefined({
-      scheduleDataTimeZone: current.scheduleDataTimeZone,
       importedTopTaskOutlineLevel: tasks.outlineBase,
       mspdiImportCount: current.mspdiImportCount,
       lastMspdiImport: current.lastMspdiImport,
     }),
-    project,
-    ...lists,
+    ...withListKeys('Tasks', tasks.rows, tasks.carried),
+    ...withListKeys('Resources', resources.rows, resources.carried),
+    ...withListKeys('Assignments', assignments.rows, carriedAssignments),
     ...(tasks.taskGroups.length === 0 ? {} : { taskGroups: tasks.taskGroups }),
-  } as ScheduleData
-  const withStops = withStopsFromActualDurations(read)
+    ...(tasks.baselineTasks.length === 0 ? {} : { baselineTasks: tasks.baselineTasks }),
+  }
   return {
     scheduleData: {
-      ...withStops.scheduleData,
-      sourceFormat: mspdiVersionOf(withStops.scheduleData),
-      highestIssuedUid: highestUidRead(withStops.scheduleData, 0),
+      ...read,
+      sourceFormat: mspdiVersionOf(read),
+      highestIssuedUid: highestUidRead(read, 0),
     },
-    notices: [...calendars.notices, ...tasks.notices, ...resources.notices, ...assignments.notices, ...withStops.notices],
+    notices: [...calendars.notices, ...tasks.notices, ...resources.notices, ...assignments.notices],
+    droppedTaskNames: tasks.droppedTaskNames,
+    skippedPredecessorLinks: tasks.skippedPredecessorLinks,
   }
 }
 
@@ -583,6 +622,7 @@ export function rowsFromRoot<Row>(
   collectionName: string,
   path: string,
   rowOf: (element: XmlElement, path: string) => RowReading<Row>,
+  isIncluded?: (row: Row) => boolean,
 ): RowsReading<Row> {
   const collection = childOf(root, collectionName)
   const rowName = path.slice(path.lastIndexOf('/') + 1)
@@ -596,8 +636,9 @@ export function rowsFromRoot<Row>(
     ordinal += 1
     const read = rowOf(element, path)
     if (read.kind === 'row') {
+      for (const rowNotice of read.notices ?? []) notices.push(rowNotice)
+      if (isIncluded !== undefined && !isIncluded(read.row)) continue
       rows.push(read.row)
-      notices.push(...(read.notices ?? []))
       precedingUid = read.uid
       continue
     }

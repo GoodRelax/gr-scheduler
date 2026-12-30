@@ -49,10 +49,16 @@ export interface MergeChoices {
   readonly mapping: MergeMapping | null
 }
 
+export interface SkippedPredecessorLink {
+  readonly successorName: string | null
+  readonly predecessorUid: number
+}
+
 export interface ImportRequest {
   readonly current: Document
   readonly incoming: Document
   readonly format: ImportFormat
+  readonly skippedPredecessorLinks?: readonly SkippedPredecessorLink[]
   readonly choice: OpenChoice
   readonly isValidationPassed: boolean
   readonly isAnotherOpenInProgress: boolean
@@ -134,6 +140,7 @@ export interface ImportReport {
   readonly taskUidsMissingSinceLastImport: readonly number[]
   readonly taskUidsWithoutTaskGroup: readonly number[]
   readonly baselineTaskUidsNotDrawn: readonly number[]
+  readonly skippedPredecessorLinks?: readonly SkippedPredecessorLink[]
   readonly droppedReferences: readonly DroppedReference[]
   // Spec: MG-4, RS-115
   // Why: the PF rows both documents held with other values, kept as the open document had them, in table T-224 order.
@@ -265,7 +272,7 @@ function answersOf(request: ImportRequest): MergeChoices {
   return request.merge ?? { mapping: null }
 }
 
-// Spec: T-024a, OP-3, OP-5, OP-8
+// Spec: OP-3, OP-5, OP-8, MR-18, RS-121
 /** @purity pure */
 export function importDocument(request: ImportRequest): ImportOutcome {
   if (request.isAnotherOpenInProgress) {
@@ -284,6 +291,15 @@ export function importDocument(request: ImportRequest): ImportOutcome {
     })
   }
 
+  const outcome = importOutcomeOf(request)
+  const skippedPredecessorLinks = request.skippedPredecessorLinks
+  if (!outcome.ok || request.format !== 'mspdi' || !skippedPredecessorLinks?.length) return outcome
+  return { ...outcome, report: { ...outcome.report, skippedPredecessorLinks } }
+}
+
+// Spec: OP-3
+/** @purity pure */
+function importOutcomeOf(request: ImportRequest): ImportOutcome {
   switch (request.choice) {
     case 'replace':
       return replacedDocument(request)
