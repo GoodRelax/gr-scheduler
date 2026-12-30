@@ -2930,6 +2930,20 @@
    }
   },
   {
+   "name": "MSPDI Import Limitations Dialog",
+   "heading": {
+    "ja": "MSPDI をインポートするとき（β 版）",
+    "en": "Import from MSPDI (Beta)"
+   }
+  },
+  {
+   "name": "MSPDI Export Limitations Dialog",
+   "heading": {
+    "ja": "MSPDI にエクスポートするとき（β 版）",
+    "en": "Export to MSPDI (Beta)"
+   }
+  },
+  {
    "name": "Watermark Unlock",
    "heading": {
     "ja": "透かし解除",
@@ -2948,20 +2962,6 @@
    "heading": {
     "ja": "インポート結果",
     "en": "Import Report"
-   }
-  },
-  {
-   "name": "MSPDI Import Limitations Dialog",
-   "heading": {
-    "ja": "MSPDI をインポートするとき（β 版）",
-    "en": "Import from MSPDI (Beta)"
-   }
-  },
-  {
-   "name": "MSPDI Export Limitations Dialog",
-   "heading": {
-    "ja": "MSPDI にエクスポートするとき（β 版）",
-    "en": "Export to MSPDI (Beta)"
    }
   }
  ],
@@ -3203,6 +3203,11 @@
    "specTableRowId": "RS-120",
    "text": {"ja": "実績と中断の組み合わせが合わないタスクがあるので、このファイルは開けません", "en": "A task has actual dates and suspension fields that do not match, so GRS cannot open the file."},
    "nextStep": {"ja": "元のファイルで、タスクの進捗の状態に合うように実績と中断を直してから開いてください", "en": "Correct the actual dates and suspension fields in the source file to match the progress status of the task, then open the file."}
+  },
+  {
+   "specTableRowId": "RS-122",
+   "text": {"ja": "MSPDI ファイルに前回予定が無いので、重ねませんでした", "en": "The MSPDI file has no Baseline, so GRS did not overlay the file."},
+   "nextStep": {"ja": "MSPDI ファイルを作った道具で前回予定を保存してから、もう一度重ねてください", "en": "Save a Baseline in the tool that made the MSPDI file, then overlay the file again."}
   },
   {
    "specTableRowId": "RS-96",
@@ -3560,11 +3565,6 @@
    "specTableRowId": "RS-121",
    "text": {"ja": "GRS は、見つからない先行タスクを指す一覧の先行の指定を除いてインポートしました", "en": "GRS skipped the listed predecessor links during import because GRS could not find the predecessor tasks."},
    "nextStep": {"ja": "元のファイルで先行タスクの UID を確かめてから、もう一度インポートしてください", "en": "Check the predecessor UIDs in the source file, then import the file again."}
-  },
-  {
-   "specTableRowId": "RS-122",
-   "text": {"ja": "MSPDI ファイルに前回予定が無いので、重ねませんでした", "en": "The MSPDI file has no Baseline, so GRS did not overlay the file."},
-   "nextStep": {"ja": "MSPDI ファイルを作った道具で前回予定を保存してから、もう一度重ねてください", "en": "Save a Baseline in the tool that made the MSPDI file, then overlay the file again."}
   },
   {
    "specTableRowId": "RS-51",
