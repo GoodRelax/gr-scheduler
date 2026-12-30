@@ -4813,15 +4813,15 @@
   {
    "part": "numberedHolder",
    "text": {
-    "ja": "上から {number} 番目の{entity}",
-    "en": "{entity} {number} from the top"
+    "ja": "名前の無い{entity}（上から {number} 番目）",
+    "en": "the unnamed {entity} ({ordinal} from the top)"
    }
   },
   {
    "part": "resource",
    "text": {
     "ja": "担当",
-    "en": "resource"
+    "en": "assignee"
    }
   }
  ],

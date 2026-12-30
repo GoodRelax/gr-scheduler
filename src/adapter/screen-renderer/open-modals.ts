@@ -558,11 +558,24 @@ function holderText(one: OverLongTextReading, language: DisplayLanguage): string
   const entity = (part === undefined ? undefined : HOLDER_WORDS.get(part)?.[language])
     ?? (one.holderKind === 'Resource' ? differenceReviewWord('resource', language) : one.holderKind)
   if (one.holderKind === 'Project' || one.holderKind === 'ScheduleData') return entity
-  if (one.holderName === null) return slotsFilled(differenceReviewWord('numberedHolder', language), { entity, number: String(one.holderNumber) })
+  if (one.holderName === null) {
+    const number = String(one.holderNumber)
+    return slotsFilled(differenceReviewWord('numberedHolder', language), { entity, number, ordinal: `${number}${ordinalSuffixOf(one.holderNumber)}` })
+  }
   const shown = firstCharactersWithin(one.holderName, SHOWN_NAME_LENGTH)
   const name = codePointCountOf(shown) < codePointCountOf(one.holderName) ? `${shown}${CUT_NAME_MARK}` : shown
   return slotsFilled(differenceReviewWord('namedHolder', language), { entity, name })
 }
+
+// Why: 1st, 2nd, 3rd, 4th; 11th to 13th take th.
+/** @purity pure */
+function ordinalSuffixOf(number: number): string {
+  const lastTwo = number % 100
+  if (lastTwo >= 11 && lastTwo <= 13) return 'th'
+  return ORDINAL_SUFFIXES[number % 10] ?? 'th'
+}
+
+const ORDINAL_SUFFIXES: Readonly<Record<number, string>> = { 1: 'st', 2: 'nd', 3: 'rd' }
 
 // Why: one pass, so a brace a name holds is never read as a slot.
 /** @purity pure */

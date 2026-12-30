@@ -137,6 +137,20 @@ describe('SCN-389 -- the question lists the over-long text, and continuing cuts 
   })
 })
 
+// Spec: IMPS-2014
+describe('IMPS-2014 -- a holder with no name is told by its place', () => {
+  it('Given an unnamed task with notes of 65,536 When the file is opened Then the line names the unnamed task by its place', async () => {
+    const root = longRoot()
+    const data = root['scheduleData'] as Group
+    const { name: _name, ...unnamed } = structuredClone(data['tasks'][0]) as Group
+    data['tasks'] = [data['tasks'][0], { ...unnamed, uid: 14, notes: 'n'.repeat(65536), siblingIndex: 1 }]
+    data['taskGroups'][0]['hyperlink'] = 'ok'
+    const built = await shellStage()
+    await built.open(built.file('unnamed.json', UTF8.encode(JSON.stringify(root))))
+    expect(modalOf(built)?.brokenSpots?.cutTextLines).toEqual(['名前の無いタスク（上から 2 番目）の備考: 65536 字（上限 65535 字）'])
+  })
+})
+
 // Spec: SCN-390, IMPS-2016
 describe('SCN-390 -- cancelling the question keeps the open document', () => {
   it('Given the question When Cancel Import is pressed Then the open document stays and nothing is told', async () => {
