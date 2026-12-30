@@ -90,8 +90,8 @@ async function commit(on: ShiftStage, text: string) {
   await on.commitField(held.row, held.key, held.text)
 }
 
-// Spec: SCN-282, IMPS-2195, IMPS-2196, SK-6, SK-7
-it('SCN-282 keeps both lines, surrounding spaces and separate notes through undo, redo and reopen', async () => {
+// Spec: SCN-360, IMPS-2195, IMPS-2196, SK-6, SK-7
+it('SCN-360 keeps both lines, surrounding spaces and separate notes through undo, redo and reopen', async () => {
   const before = plan()
   const on = await select(before)
   expect(task(on.loop.document())).toEqual(task(before))
@@ -106,8 +106,8 @@ it('SCN-282 keeps both lines, surrounding spaces and separate notes through undo
   expect(entry(await select(saved)).text).toBe(NOTE)
 })
 
-// Spec: SCN-283, PR-58, FR-038
-it('SCN-283 switches language on a milestone and removes the key on a blank commit', async () => {
+// Spec: SCN-361, PR-58, FR-038
+it('SCN-361 switches language on a milestone and removes the key on a blank commit', async () => {
   const on = await select(asDocument({ tasks: [approval({ aiUsageNote: NOTE })] }), 13)
   expect(on.lastView().language).toBe('ja')
   expect(entry(on).text).toBe(NOTE)
@@ -128,8 +128,8 @@ it('SCN-283 switches language on a milestone and removes the key on a blank comm
   expect(taskOf(again.loop.document(), 13).grs).not.toHaveProperty('aiUsageNote')
 })
 
-// Spec: SCN-284, AT-244, IMPS-2197
-it('SCN-284 counts code points including line breaks and refuses an extra one', async () => {
+// Spec: SCN-362, AT-244, IMPS-2197
+it('SCN-362 counts code points including line breaks and refuses an extra one', async () => {
   const on = await select(plan())
   for (const text of ['x', LIMIT]) {
     await commit(on, text)
@@ -157,8 +157,8 @@ async function review(document: Document, name: string, bytes: Uint8Array) {
   return on
 }
 
-// Spec: SCN-285, IMPS-2198, IMPS-1860
-it('SCN-285 omits the note from the tooltip, table, search, filters and difference review', async () => {
+// Spec: SCN-363, IMPS-2198, IMPS-1860
+it('SCN-363 omits the note from the tooltip, table, search, filters and difference review', async () => {
   const document = asDocument({ tasks: [design({ aiUsageNote: MARK })] })
   const on = await windowStage(document)
   const readings = {
@@ -204,8 +204,8 @@ function definition(part: 'document' | 'commands', name: string) {
   return JSON.parse(first.text).defs[name].properties
 }
 
-// Spec: SCN-286, CM-105, AT-244, AM-7
-it('SCN-286 advertises, sets, keeps and clears the note through the relay and Agent API', async () => {
+// Spec: SCN-364, CM-105, AT-244, AM-7
+it('SCN-364 advertises, sets, keeps and clears the note through the relay and Agent API', async () => {
   const bounds = { type: 'string', minLength: 1, maxLength: 1024 }
   expect(definition('document', 'Task').grs.properties.aiUsageNote).toMatchObject(bounds)
   const command = definition('commands', 'editTask')
@@ -226,8 +226,8 @@ it('SCN-286 advertises, sets, keeps and clears the note through the relay and Ag
   expect(read().grs.aiUsageNote).toBe(LIMIT)
 })
 
-// Spec: SCN-287, IMPS-2197, AG-3
-it('SCN-287 refuses bad types, lengths and conflicts without committing the first command', async () => {
+// Spec: SCN-365, IMPS-2197, AG-3
+it('SCN-365 refuses bad types, lengths and conflicts without committing the first command', async () => {
   const api = agentApiOf(await windowStage(asDocument({ tasks: [design({ aiUsageNote: NOTE })] })))
   const before = api.readDocument(false, [], [])
   expect(task(before).grs.aiUsageNote).toBe(NOTE)
@@ -247,8 +247,8 @@ it('SCN-287 refuses bad types, lengths and conflicts without committing the firs
   }
 })
 
-// Spec: SCN-288, DU-1, CM-8, CM-28, SK-4, SK-5
-it('SCN-288 drops both notes on copies and keeps the originals', async () => {
+// Spec: SCN-366, DU-1, CM-8, CM-28, SK-4, SK-5
+it('SCN-366 drops both notes on copies and keeps the originals', async () => {
   const source = rowIdOf(0)
   const target = rowIdOf(2)
   const before = asDocument({
@@ -288,8 +288,8 @@ it('SCN-288 drops both notes on copies and keeps the originals', async () => {
 
 const xml = (document: Document) => mspdiFromDocument(document, '2026-12-30T00:00:00').text
 
-// Spec: SCN-289, IMPS-2198, AT-32
-it('SCN-289 writes only the original notes back to MSPDI', async () => {
+// Spec: SCN-367, IMPS-2198, AT-32
+it('SCN-367 writes only the original notes back to MSPDI', async () => {
   const read = documentFromMspdi(xml(plan()), plan())
   if (!read.ok) throw new Error(JSON.stringify(read.faults))
   const api = agentApiOf(await windowStage(read.document))
@@ -313,23 +313,23 @@ async function overwrite(document: Document, name: string, bytes: Uint8Array) {
   return task(after).grs
 }
 
-// Spec: SCN-290, MG-8
-it('SCN-290 keeps local presence and absence when MSPDI replaces dates', async () => {
+// Spec: SCN-368, MG-8
+it('SCN-368 keeps local presence and absence when MSPDI replaces dates', async () => {
   const current = asDocument({ tasks: [design({ aiUsageNote: MARK }), taskRow(13)] })
   const grs = await overwrite(current, 'design.xml', UTF8.encode(xml(incoming())))
   expect(grs.aiUsageNote).toBe(MARK)
 })
 
-// Spec: SCN-291, MG-8a, MG-12
-it('SCN-291 takes incoming presence and absence on GRS JSON overwrite', async () => {
+// Spec: SCN-369, MG-8a, MG-12
+it('SCN-369 takes incoming presence and absence on GRS JSON overwrite', async () => {
   const grs = { aiUsageNote: MARK }
   const current = asDocument({ tasks: [design(grs), taskRow(13, { grs })] })
   const merged = await overwrite(current, 'design.json', jsonBytes(incoming({ aiUsageNote: NOTE })))
   expect(merged.aiUsageNote).toBe(NOTE)
 })
 
-// Spec: SCN-292, IMPS-2199
-it('SCN-292 reads 2.0.0 and saves 2.1.0 without adding a note', () => {
+// Spec: SCN-370, IMPS-2199
+it('SCN-370 reads 2.0.0 and saves 2.1.0 without adding a note', () => {
   const old = { ...plan(), grsJsonVersion: '2.0.0' }
   const read = opened(JSON.stringify(old))
   expect(fieldOf(panelOf(read, taskItem(UID)), ROW).controls[0]?.text).toBe('')
@@ -340,8 +340,8 @@ it('SCN-292 reads 2.0.0 and saves 2.1.0 without adding a note', () => {
   expect(task(saved).grs).toStrictEqual(task(old).grs)
 })
 
-// Spec: SCN-293, FR-068
-it('SCN-293 tells both image readers to omit usage and charges without guessing', () => {
+// Spec: SCN-371, FR-068
+it('SCN-371 tells both image readers to omit usage and charges without guessing', () => {
   for (const language of ['ja', 'en'] as const) {
     const source = readRepoFile(`docs/spec/_source/image-to-grs-json-prompt.${language}.md`, 'utf8')
     const rule = source.split(/\r?\n/).filter((line) => line.includes('grs.aiUsageNote'))
