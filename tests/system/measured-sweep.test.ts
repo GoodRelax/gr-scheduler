@@ -10,6 +10,7 @@ import { holdsClockReading } from '../fixtures/clock-reading'
 import { DEFAULT_DISPLAY_SCALE, displayRatioAt } from '../fixtures/display-scale'
 import { afterPaint, settledShape } from './after-paint'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
+import { acceptExportLimitations } from '../use-case/uc-harness'
 import { rowOf } from './sws-case'
 import { AGENT_API_ENTRANCE_ROW, cancelRelayConnectionDialog } from './relay-connection-dialog'
 
@@ -2143,6 +2144,7 @@ test('SCN-41 DFC-220: a picture too tall to draw is refused as RS-43, and the ot
         await pressExportFormat(page, chooser, ending),
         `the chooser offers nothing that writes ${ending} (table T-024 row ${row})`,
       ).toBe(true)
+      if (row === 'IO-1') await acceptExportLimitations(page)
       written += 1
       const wrote = await until(
         page,

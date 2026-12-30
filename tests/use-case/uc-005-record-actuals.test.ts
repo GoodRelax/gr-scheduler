@@ -1,6 +1,6 @@
 // File: uc-005-record-actuals.test: Use-case test for UC-005 (record actuals), table T-334 row VT-1.
 import { expect, test, type Page } from '@playwright/test'
-import { VIEWPORT, answerConfirmation, drag, enableAgentApi, figureBox, launch, press, readDocument, settle } from './uc-harness'
+import { VIEWPORT, answerConfirmation, countedPercentOf, drag, enableAgentApi, figureBox, launch, press, readDocument, settle } from './uc-harness'
 
 test.use({ viewport: VIEWPORT, locale: 'en-US' })
 
@@ -75,15 +75,16 @@ test('SCN-18 SCN-21 UC-005 record actuals (FR-043, FR-011, FR-012, FR-013 T-021 
     expect(Date.parse((await task()).actualStop)).toBeGreaterThan(Date.parse(first.actualStop))
   })
 
-  await test.step('SCN-18 UC-005.OK: actual start and duration are stored, and percentComplete is worked out from the dates (FR-012)', async () => {
+  await test.step('SCN-18 UC-005.OK: actual start and stop are stored, and the Actual to Planned Duration is worked out from the dates (FR-012)', async () => {
     const now = await task()
+    expect(Object.keys(now), 'FR-012 stores no percent').not.toContain('percentComplete')
     const { calendars, project } = (await readDocument(page)).scheduleData as unknown as { calendars: (CalendarRows & { uid: number })[]; project: { calendarUid?: number } }
     const calendar = calendars.find((one) => one.uid === project.calendarUid) ?? calendars[0]!
     expect(now.actualStart).toBe(now.start)
     expect(now.actualFinish).toBeUndefined()
     // Why: FR-012 counts the plan by FR-011's rule too, so a plan start on a rest day is one day.
     const expected = Math.round((actualLength(now.actualStart, now.actualStop, calendar) / actualLength(now.start, now.finish, calendar)) * 100)
-    expect(Math.abs(now.percentComplete - expected)).toBeLessThanOrEqual(1)
+    expect(Math.abs((await countedPercentOf(page, uid)) - expected)).toBeLessThanOrEqual(1)
     const actual = (await figureBox(page, 'task-' + uid + '-actual'))!
     const plan = (await figureBox(page, 'task-' + uid + '-plan'))!
     expect(Math.abs(actual.x - plan.x)).toBeLessThan(2)
@@ -97,7 +98,7 @@ test('SCN-18 SCN-21 UC-005 record actuals (FR-043, FR-011, FR-012, FR-013 T-021 
     const after = await task()
     expect(after.actualFinish).toBe(before.actualStop)
     expect(after.actualStop).toBeUndefined()
-    expect(after.resumeValid).toBe(false)
+    expect(after.isSuspended).toBeUndefined()
     expect(after.actualStart).toBe(before.actualStart)
   })
 
@@ -109,7 +110,7 @@ test('SCN-18 SCN-21 UC-005 record actuals (FR-043, FR-011, FR-012, FR-013 T-021 
     expect(interrupted.actualStop).toBe(complete.actualFinish)
     expect(interrupted.actualFinish).toBeUndefined()
     expect(interrupted.plannedResume).toBeUndefined()
-    expect(interrupted.resumeValid).toBe(false)
+    expect(interrupted.isSuspended).toBe(true)
     shapes.push(await markerShape(page, uid))
     await pressMarker(page, uid)
     const notStarted = await task()
@@ -119,7 +120,7 @@ test('SCN-18 SCN-21 UC-005 record actuals (FR-043, FR-011, FR-012, FR-013 T-021 
     const restarted = await task()
     expect(restarted.actualStart).toBe(interrupted.actualStart)
     expect(restarted.actualStop).toBe(interrupted.actualStop)
-    expect(restarted.resumeValid).toBe(true)
+    expect(restarted.isSuspended).toBeUndefined()
     expect(new Set(shapes).size).toBe(3)
   })
 })

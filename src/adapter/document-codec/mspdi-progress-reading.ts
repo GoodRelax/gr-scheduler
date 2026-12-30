@@ -185,29 +185,46 @@ function unfinishedProgressOf(
 // Spec: MR-5, MR-6, MR-7, MR-11, MR-14, IMPS-392
 /** @purity pure */
 export function taskProgressOf(inputs: ProgressInputs, calendar: MspdiCalendar): ImportedProgress | undefined {
-  const plannedStartMinutes = acceptedInstantOf(inputs.start, inputs.isMilestone ? 'finish' : 'start', calendar)
-  const plannedFinishMinutes = acceptedInstantOf(inputs.finish, 'finish', calendar)
-  if (plannedStartMinutes === null || plannedFinishMinutes === null || plannedFinishMinutes < plannedStartMinutes) {
-    return undefined
-  }
-  if (inputs.deadline !== undefined && acceptedInstantOf(inputs.deadline, 'finish', calendar) === null) {
-    return undefined
-  }
+  const planned = plannedMinutesOf(inputs, calendar)
+  if (planned === undefined) return undefined
   const completionPercent = validCompletionPercentOf(inputs)
   if (inputs.actualFinish !== null) {
-    return finishedProgressOf(inputs, inputs.actualFinish, plannedStartMinutes, calendar)
+    return finishedProgressOf(inputs, inputs.actualFinish, planned.startMinutes, calendar)
   }
   const hasStartEvidence = inputs.actualStart !== null || inputs.stop !== null
     || inputs.actualDurationMinutes > 0 || (completionPercent ?? 0) > 0
   if (!hasStartEvidence) return {}
   if (inputs.isMilestone) return undefined
+  return startedProgressOf(inputs, completionPercent, planned, calendar)
+}
 
+// Spec: MR-5, IMPS-392
+/** @purity pure */
+function plannedMinutesOf(
+  inputs: ProgressInputs,
+  calendar: MspdiCalendar,
+): { readonly startMinutes: number; readonly finishMinutes: number } | undefined {
+  const startMinutes = acceptedInstantOf(inputs.start, inputs.isMilestone ? 'finish' : 'start', calendar)
+  const finishMinutes = acceptedInstantOf(inputs.finish, 'finish', calendar)
+  if (startMinutes === null || finishMinutes === null || finishMinutes < startMinutes) return undefined
+  if (inputs.deadline !== undefined && acceptedInstantOf(inputs.deadline, 'finish', calendar) === null) return undefined
+  return { startMinutes, finishMinutes }
+}
+
+// Spec: MR-6, MR-7, MR-11, MR-14
+/** @purity pure */
+function startedProgressOf(
+  inputs: ProgressInputs,
+  completionPercent: number | undefined,
+  planned: { readonly startMinutes: number; readonly finishMinutes: number },
+  calendar: MspdiCalendar,
+): ImportedProgress | undefined {
   const actualStart = inputs.actualStart ?? inputs.start
   const startMinutes = acceptedInstantOf(actualStart, 'start', calendar)
   if (startMinutes === null) return undefined
   try {
     const stop = actualStopOf(
-      inputs, startMinutes, completionPercent, plannedStartMinutes, plannedFinishMinutes, calendar,
+      inputs, startMinutes, completionPercent, planned.startMinutes, planned.finishMinutes, calendar,
     )
     if (stop === undefined) return undefined
     return unfinishedProgressOf(actualStart, stop, completionPercent, inputs.resumeText, calendar)

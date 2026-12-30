@@ -14,6 +14,7 @@ import {
   type WeekDay,
   type WorkingTime,
   workingCalendarOf,
+  workingTimeSetOf,
 } from '../../entity/document-model/schedule/schedule'
 import { isHeldValues, type ParentPath, passthroughOf, type PlacedChild, writtenChildren, writtenMspdiElement } from './mspdi-child-placement'
 import type { XmlElement } from './mspdi-xml'
@@ -39,6 +40,7 @@ import {
   rowsFromRoot,
   type RowsReading,
   splicedRows,
+  uidOfCarried,
   WEEKDAY_COLUMNS,
   WORKING_TIME_COLUMNS,
   writtenColumns,
@@ -384,4 +386,28 @@ function writtenWorkingTimes(path: ParentPath, workingTimes: readonly WorkingTim
     children: writtenChildren(path, writtenColumns(one, WORKING_TIME_COLUMNS), undefined),
   }))
   return [collection(WORKING_TIMES, rows)]
+}
+
+// Spec: EX-48, IMPS-762
+/** @purity pure */
+export function scheduleWithExportCalendar(scheduleData: ScheduleData): ScheduleData {
+  const within = workingCalendarOf(scheduleData)
+  const project = scheduleData.project ?? {}
+  const calendars = scheduleData.calendars ?? []
+  if (calendars.includes(within.calendar)) {
+    return { ...scheduleData, project: { ...project, calendarUid: within.calendar.uid } }
+  }
+  const usedUids = new Set([
+    ...calendars.map((calendar) => calendar.uid),
+    ...(scheduleData.passthroughCalendars ?? []).map(uidOfCarried),
+  ])
+  let calendarUid = 1
+  while (usedUids.has(calendarUid)) calendarUid += 1
+  const { workingTimes } = workingTimeSetOf(within)
+  const weekDays = within.weekDays.map((day) => day.dayWorking === true ? { ...day, workingTimes } : day)
+  return {
+    ...scheduleData,
+    project: { ...project, calendarUid },
+    calendars: [...calendars, { uid: calendarUid, isBaseCalendar: true, weekDays }],
+  }
 }

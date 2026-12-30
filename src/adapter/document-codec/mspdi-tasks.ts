@@ -5,6 +5,7 @@
 
 import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
 import {
+  type Assignment,
   blankTaskStyle,
   type BaselineTask,
   instantOf,
@@ -37,9 +38,9 @@ import {
 import { taskGroupsFromTasks, wbsRebuiltUids } from './mspdi-imported-task-groups'
 import { mspdiFault, type XmlElement } from './mspdi-xml'
 import { baselineDatesOf, taskProgressOf, type MspdiCalendar } from './mspdi-progress-reading'
-import { mspdiDateTimeOf, mspdiProgressOf, type MspdiProgress } from './mspdi-progress-writing'
-import type { SkippedPredecessorLink } from '../../use-case/import-document/import-document'
+import { FULL_ASSIGNMENT_PERCENT, mspdiDateTimeOf, mspdiProgressOf, type MspdiProgress } from './mspdi-progress-writing'
 import {
+  carriedIntegerOf,
   carriedReading,
   carriedRowsOf,
   childOf,
@@ -52,13 +53,13 @@ import {
   leaf,
   LINK_COLUMNS,
   minutesOfDuration,
-  type MspdiAssignees,
   type MspdiExclusions,
   type MspdiNotice,
   notice,
   optionalLeaf,
   outlineBaseOf,
   PATHS,
+  PROJECT_SUMMARY_UID,
   readColumns,
   rowsFromRoot,
   type RowsReading,
@@ -74,6 +75,12 @@ import {
   writtenColumns,
   type WrittenElements,
 } from './mspdi-codec'
+
+// Spec: MR-18, RS-121
+export interface SkippedPredecessorLink {
+  readonly successorName: string | null
+  readonly predecessorUid: number
+}
 
 // Section: tasks
 
@@ -222,6 +229,31 @@ function rowsPlacedInTree(
   return rows
 }
 
+// Spec: MR-5, MR-7, MR-11, MR-14, IMPS-393
+/** @purity pure */
+function draftProgressOf(
+  { element, columns }: PlacedDraft,
+  calendar: MspdiCalendar,
+  at: string,
+): { readonly read: ReturnType<typeof taskProgressOf> | undefined; readonly notices: readonly MspdiNotice[] } {
+  const { start, finish, deadline } = columns.values
+  const actualDuration = minutesOfActualDuration(textColumn(element, 'ActualDuration'), at)
+  if (typeof start !== 'string' || typeof finish !== 'string') return { read: undefined, notices: actualDuration.notices }
+  const read = taskProgressOf({
+    start,
+    finish,
+    deadline: typeof deadline === 'string' ? deadline : undefined,
+    isMilestone: columns.values['milestone'] === true,
+    actualStart: textColumn(element, 'ActualStart'),
+    actualFinish: textColumn(element, 'ActualFinish'),
+    stop: textColumn(element, 'Stop'),
+    actualDurationMinutes: actualDuration.minutes ?? 0,
+    completionPercent: integerColumn(element, 'PercentComplete'),
+    resumeText: () => textColumn(element, 'Resume'),
+  }, calendar)
+  return { read, notices: actualDuration.notices }
+}
+
 // Spec: MR-5, MR-7, MR-11, MR-14, MR-15, IMPS-393
 /** @purity pure */
 export function withStopsFromActualDurations(
@@ -234,24 +266,12 @@ export function withStopsFromActualDurations(
   const droppedTaskNames: (string | null)[] = []
   const siblingCounts = new Map<number | undefined, number>()
   for (const draft of drafts) {
-    const { uid, element, columns, parentTaskUid } = draft
-    const { start, finish, name, deadline } = columns.values
+    const { uid, columns, parentTaskUid } = draft
+    const { start, finish, name } = columns.values
     const at = `/${PATHS.task}[uid=${uid}]`
-    const actualDuration = minutesOfActualDuration(textColumn(element, 'ActualDuration'), at)
-    notices.push(...actualDuration.notices)
-    const progress = typeof start !== 'string' || typeof finish !== 'string' ? undefined : taskProgressOf({
-      start,
-      finish,
-      deadline: typeof deadline === 'string' ? deadline : undefined,
-      isMilestone: columns.values['milestone'] === true,
-      actualStart: textColumn(element, 'ActualStart'),
-      actualFinish: textColumn(element, 'ActualFinish'),
-      stop: textColumn(element, 'Stop'),
-      actualDurationMinutes: actualDuration.minutes ?? 0,
-      completionPercent: integerColumn(element, 'PercentComplete'),
-      resumeText: () => textColumn(element, 'Resume'),
-    }, calendar)
-    if (progress === undefined || typeof start !== 'string' || typeof finish !== 'string') {
+    const progress = draftProgressOf(draft, calendar, at)
+    notices.push(...progress.notices)
+    if (progress.read === undefined || typeof start !== 'string' || typeof finish !== 'string') {
       excludedTaskUids.add(uid)
       droppedTaskNames.push(typeof name === 'string' ? name : null)
       continue
@@ -271,7 +291,7 @@ export function withStopsFromActualDurations(
         uid,
         start,
         finish,
-        ...progress,
+        ...progress.read,
         ...(parentTaskUid === undefined ? {} : { parentTaskUid }),
         siblingIndex,
       },
@@ -621,7 +641,7 @@ function manualDurationOf(original: string, durationMinutes: number): string {
   let remainingMinutes = durationMinutes
   let dayPart = ''
   let timePart = ''
-  MANUAL_DURATION_UNITS.forEach((unit, at) => {
+  MANUAL_DURATION_UNITS.forEach(/** @purity semi-pure-mutable */ (unit, at) => {
     const count = Math.floor(remainingMinutes / unit.minutes)
     const isAdded = !hasSeconds && at > smallestHeld && count > 0
     if (!heldAt[at] && !isAdded) return
@@ -673,4 +693,133 @@ function writtenTaskPassthrough(
 function writtenDependency(link: PredecessorLink): PlacedChild {
   const children = writtenChildren(PATHS.dependency, writtenColumns(link, LINK_COLUMNS), link.grs?.passthrough)
   return { element: { name: 'PredecessorLink', text: '', children } }
+}
+
+const CONTACT_MAX_CODE_POINTS = 255
+
+export type SummaryContact =
+  | { readonly hasAssignments: false }
+  | { readonly hasAssignments: true; readonly text: string | undefined }
+
+// Spec: EX-50
+/** @purity pure */
+export function contactOf(names: readonly string[]): string | undefined {
+  const contactNames = names.filter((name) => name.trim().length > 0)
+  if (contactNames.length === 0) return undefined
+  return Array.from(contactNames.join(', ')).slice(0, CONTACT_MAX_CODE_POINTS).join('')
+}
+
+// Spec: EX-5, MR-4
+/** @purity pure */
+export function summaryContactOf(scheduleData: ScheduleData, resourceNames: ReadonlyMap<number, string | undefined>): SummaryContact {
+  const held = (scheduleData.passthroughAssignments ?? [])
+    .filter((row) => carriedIntegerOf(row.mspdiElement, 'TaskUID') === PROJECT_SUMMARY_UID)
+  if (held.length === 0) return { hasAssignments: false }
+  const names: string[] = []
+  for (const { mspdiElement } of held) {
+    const uid = carriedIntegerOf(mspdiElement, 'ResourceUID')
+    if (uid === null) continue
+    const name = resourceNames.get(uid)
+    if (name !== undefined) names.push(name)
+  }
+  return { hasAssignments: true, text: contactOf(names) }
+}
+
+const UNSEEN = 0
+const ON_PATH = 1
+const DONE = 2
+
+// Spec: MR-10
+// Why: a ring of predecessor links refuses an MSPDI file; a GRS JSON document keeps such a ring for VC-1 to find.
+/** @purity pure */
+export function predecessorCycleFault(tasks: readonly Task[]): TaskStructureFault | null {
+  const predecessorsOf = new Map(tasks.map((task) => [task.uid, task.predecessorLinks?.map((link) => link.predecessorUid) ?? []] as const))
+  const state = new Map<number, number>()
+  for (const first of tasks) {
+    if ((state.get(first.uid) ?? UNSEEN) !== UNSEEN) continue
+    const path: { readonly uid: number; readonly next: readonly number[]; at: number }[] = []
+    /** @purity semi-pure-mutable */
+    const enter = (uid: number): void => {
+      state.set(uid, ON_PATH)
+      path.push({ uid, next: predecessorsOf.get(uid) ?? [], at: 0 })
+    }
+    enter(first.uid)
+    while (path.length > 0) {
+      const top = path[path.length - 1] as (typeof path)[number]
+      const next = top.next[top.at]
+      if (next === undefined) {
+        state.set(top.uid, DONE)
+        path.pop()
+        continue
+      }
+      top.at += 1
+      if (!predecessorsOf.has(next)) continue
+      const seen = state.get(next) ?? UNSEEN
+      if (seen === ON_PATH) {
+        return { reason: 'predecessorCycle', fault: mspdiFault(`/${PATHS.task}[uid=${String(top.uid)}]`, `predecessor Task UID ${String(next)} closes a ring of predecessor links`) }
+      }
+      if (seen === UNSEEN) enter(next)
+    }
+  }
+  return null
+}
+
+export interface MspdiAssignees {
+  readonly parentUids: ReadonlySet<number>
+  // Why: an assigned parent whose assignees have no name holds undefined, so its carried Contact is left out too (EX-50).
+  readonly contactsByTaskUid: ReadonlyMap<number, string | undefined>
+  readonly unitsPercentByAssignmentUid: ReadonlyMap<number, number>
+  readonly summaryContact: SummaryContact
+}
+
+// Spec: EX-50, AS-13
+/** @purity pure */
+function resourceNamesOf(scheduleData: ScheduleData): ReadonlyMap<number, string | undefined> {
+  const resourceNames = new Map((scheduleData.resources ?? []).map((resource) => [resource.uid, resource.name] as const))
+  for (const { mspdiElement } of scheduleData.passthroughResources ?? []) {
+    const uid = carriedIntegerOf(mspdiElement, 'UID')
+    const name = mspdiElement['Name']
+    if (uid !== null && typeof name === 'string' && !resourceNames.has(uid)) resourceNames.set(uid, name)
+  }
+  return resourceNames
+}
+
+// Spec: EX-14, AS-13
+/** @purity pure */
+function assignmentsByTaskUidOf(
+  scheduleData: ScheduleData,
+  resourceNames: ReadonlyMap<number, string | undefined>,
+): ReadonlyMap<number, ReadonlyMap<number, Assignment>> {
+  const assignmentsByTaskUid = new Map<number, Map<number, Assignment>>()
+  for (const assignment of scheduleData.assignments ?? []) {
+    const { taskUid, resourceUid } = assignment
+    if (taskUid === undefined || resourceUid === undefined || !resourceNames.has(resourceUid)) continue
+    const assignments = assignmentsByTaskUid.get(taskUid) ?? new Map<number, Assignment>()
+    if (!assignments.has(resourceUid)) assignments.set(resourceUid, assignment)
+    assignmentsByTaskUid.set(taskUid, assignments)
+  }
+  return assignmentsByTaskUid
+}
+
+// Spec: EX-14, EX-41, EX-50, AS-13
+/** @purity pure */
+export function mspdiAssigneesOf(scheduleData: ScheduleData): MspdiAssignees {
+  const parentUids = new Set((scheduleData.tasks ?? []).flatMap((task) => task.parentTaskUid === undefined ? [] : [task.parentTaskUid]))
+  const resourceNames = resourceNamesOf(scheduleData)
+  const contactsByTaskUid = new Map<number, string | undefined>()
+  const unitsPercentByAssignmentUid = new Map<number, number>()
+  for (const [taskUid, assignments] of assignmentsByTaskUidOf(scheduleData, resourceNames)) {
+    if (parentUids.has(taskUid)) {
+      const names = [...assignments.keys()].flatMap((resourceUid) => resourceNames.get(resourceUid) ?? [])
+      contactsByTaskUid.set(taskUid, contactOf(names))
+      continue
+    }
+    const sharePercent = Math.floor(FULL_ASSIGNMENT_PERCENT / assignments.size)
+    const remainderPercent = FULL_ASSIGNMENT_PERCENT - sharePercent * assignments.size
+    const primary = assignments.values().next().value
+    for (const assignment of assignments.values()) {
+      unitsPercentByAssignmentUid.set(assignment.uid, sharePercent + (assignment === primary ? remainderPercent : 0))
+    }
+  }
+  return { parentUids, contactsByTaskUid, unitsPercentByAssignmentUid, summaryContact: summaryContactOf(scheduleData, resourceNames) }
 }

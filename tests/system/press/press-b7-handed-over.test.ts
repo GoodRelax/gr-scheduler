@@ -11,7 +11,7 @@ import {
   VIEWPORT,
   answerConfirmation,
   dayAxis,
-  dismissStandingNotification,
+  acceptExportLimitations,
   enableAgentApi,
   icon,
   openByDrop,
@@ -140,9 +140,9 @@ async function writeOut(page: Page, format: string, timeout = 30_000): Promise<S
   const before = (await savedFiles(page)).length
   await press(page, 'IC-2')
   await page.click('[data-role="Save As Dialog"] [data-format="' + format + '"]')
+  if (format === 'IO-1') await acceptExportLimitations(page)
   await expect.poll(async () => (await savedFiles(page)).length, { message: 'the ' + format + ' file is written', timeout }).toBe(before + 1)
   await settle(page)
-  await dismissStandingNotification(page, 'RS-77')
   return (await savedFiles(page))[before] as unknown as Saved
 }
 

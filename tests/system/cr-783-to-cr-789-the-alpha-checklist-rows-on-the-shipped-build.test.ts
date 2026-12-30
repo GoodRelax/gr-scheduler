@@ -2,7 +2,7 @@
 
 import { expect, test, type Page } from '@playwright/test'
 
-import { answerConfirmation, enableAgentApi, launch, press, readDocument, settle, VIEWPORT, type Box } from '../use-case/uc-harness'
+import { answerConfirmation, enableAgentApi, launch, passImportLimitations, press, readDocument, settle, VIEWPORT, type Box } from '../use-case/uc-harness'
 
 // Why: the probes of the checklist were measured at the harness screen; CR-783 keeps the screen of its own steps.
 test.use({ viewport: VIEWPORT, locale: 'ja-JP' })
@@ -521,6 +521,7 @@ test.describe('CR-788: the assignee field is a checkbox list and the first check
       ;(window as unknown as { __grsNextOpen: unknown }).__grsNextOpen = { name: 'roundtrip.xml', text }
     }, written.exportedContent as string)
     await press(page, 'IC-1')
+    await passImportLimitations(page)
     for (let i = 0; i < 3; i += 1) {
       if ((await page.locator('[data-role="Open As Dialog"] [data-icon="IC-71"]').count()) > 0) await press(page, 'IC-71', '[data-role="Open As Dialog"]')
       if ((await page.locator('[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]').count()) > 0) await answerConfirmation(page, 'proceed')

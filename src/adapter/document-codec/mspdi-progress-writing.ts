@@ -19,10 +19,11 @@ import {
   textOfInstant,
   workingMinutesBetween,
   type DateTimeSide,
-  type ProgressStatus,
   type Task,
   type WorkingCalendar,
 } from '../../entity/document-model/schedule/schedule'
+
+type ProgressStatus = ReturnType<typeof progressStatus>
 
 export interface MspdiTaskDates {
   readonly start: string
@@ -47,6 +48,9 @@ export interface MspdiProgress {
 type DateRule = (task: Task, within: WorkingCalendar) => MspdiTaskDates
 
 const FULL_COMPLETION_PERCENT = 100
+export const FULL_ASSIGNMENT_PERCENT = 100
+const MINUTES_PER_HOUR = 60
+const SECONDS_PER_MINUTE = 60
 const MAX_UNFINISHED_PERCENT = 99
 const DATE_ONLY_LENGTH = 'YYYY-MM-DD'.length
 
@@ -163,4 +167,29 @@ export function mspdiProgressOf(task: Task, within: WorkingCalendar): MspdiProgr
     if (error instanceof DaySpanTooWide) return { dates, durations: undefined }
     throw error
   }
+}
+
+// Spec: EX-7, DV-1
+/** @purity pure */
+export function latestTaskFinish(progressByUid: ReadonlyMap<number, MspdiProgress>): string | null {
+  let latest: string | null = null
+  let latestInstant: number | null = null
+  for (const { dates } of progressByUid.values()) {
+    const instant = instantOf(dates.finish)
+    if (instant === null) continue
+    if (latestInstant === null || instant > latestInstant) {
+      latestInstant = instant
+      latest = dates.finish
+    }
+  }
+  return latest
+}
+
+// Spec: EX-9, EX-38
+/** @purity pure */
+export function workTextOf(durationMinutes: number, unitsPercent: number): string {
+  const hundredthsOfMinute = durationMinutes * unitsPercent
+  const wholeMinutes = Math.floor(hundredthsOfMinute / FULL_ASSIGNMENT_PERCENT)
+  const seconds = (hundredthsOfMinute % FULL_ASSIGNMENT_PERCENT) * SECONDS_PER_MINUTE / FULL_ASSIGNMENT_PERCENT
+  return `PT${Math.floor(wholeMinutes / MINUTES_PER_HOUR)}H${wholeMinutes % MINUTES_PER_HOUR}M${seconds}S`
 }

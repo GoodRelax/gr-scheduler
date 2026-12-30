@@ -6,7 +6,6 @@
 import {
   CONFIRMATION_MANNER,
   type ConfirmationQuestion,
-  type FileFlowQuestion,
   type NotificationReason,
   type SessionEvent,
 } from '../../use-case/advance-screen-session/advance-screen-session'
@@ -82,12 +81,6 @@ const OVERWRITE_QUESTION: ConfirmationQuestion = 'QN-4'
 const OTHER_FILE_OVERWRITE_QUESTION: ConfirmationQuestion = 'QN-20'
 const CHANGED_FILE_OVERWRITE_QUESTION: ConfirmationQuestion = 'QN-21'
 
-// Spec: NT-7
-/** @purity pure */
-function confirmationQuestionOf(asked: ConfirmationQuestion): FileFlowQuestion {
-  return { manner: CONFIRMATION_MANNER, question: asked, items: [] }
-}
-
 // Why: continuations, not states: the machine's effects settle them (CR-460 decision 5).
 /** @purity non-pure */
 export function overwriteQuestionAskersOf(hands: Pick<DocumentFileFlowHands, 'sendFromFlow'>) {
@@ -97,7 +90,7 @@ export function overwriteQuestionAskersOf(hands: Pick<DocumentFileFlowHands, 'se
   function askToWriteOver(asked: ConfirmationQuestion): Promise<boolean> {
     return new Promise<boolean>(/** @purity non-pure */ (answer) => {
       settleOverwrite = answer
-      hands.sendFromFlow({ type: 'overwriteQuestionRaised', question: confirmationQuestionOf(asked) })
+      hands.sendFromFlow({ type: 'overwriteQuestionRaised', question: { manner: CONFIRMATION_MANNER, question: asked, items: [] } })
     })
   }
 
@@ -134,7 +127,7 @@ export function baselineQuestionAskerOf(hands: Pick<DocumentFileFlowHands, 'send
   function askWhetherToTakeMspdiBaseline(asked: 'QN-22' | 'QN-23'): Promise<boolean> {
     return new Promise<boolean>(/** @purity non-pure */ (answer) => {
       settleBaseline = answer
-      hands.sendFromFlow({ type: 'baselineQuestionRaised', question: confirmationQuestionOf(asked) })
+      hands.sendFromFlow({ type: 'baselineQuestionRaised', question: { manner: CONFIRMATION_MANNER, question: asked, items: [] } })
     })
   }
 
