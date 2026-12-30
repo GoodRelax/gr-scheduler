@@ -146,6 +146,21 @@ describe('MSPDI project summary and empty rows', () => {
     expect(elementTexts(taskElementOf(longXml, 0), 'Contact')).toEqual(['x'.repeat(248) + '\u{1F600}'.repeat(7)])
   })
 
+  // Spec: EX-5, EX-50, IMPS-2228
+  it('S-4b should name a resource whose name over the column limit stays in passthrough, cut to 255 code points', () => {
+    const overLimit = 'y'.repeat(513)
+    const xml = xmlOf({
+      tasks: [taskRow(1)],
+      scheduleData: {
+        resources: [{ uid: 11, grs: { passthrough: { Name: overLimit } } }],
+        passthroughTasks: [{ mspdiElement: SUMMARY }],
+        passthroughAssignments: [{ mspdiElement: { UID: '91', TaskUID: '0', ResourceUID: '11' } }],
+      },
+    })
+    expect(assignmentElements(xml)).toEqual([])
+    expect(elementTexts(taskElementOf(xml, 0), 'Contact')).toEqual(['y'.repeat(255)])
+  })
+
   // Spec: EX-5, EX-50
   it('EX-5 should omit generated contacts without names and retain an unassigned summary contact', () => {
     const xml = xmlOf({

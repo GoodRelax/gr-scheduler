@@ -38,7 +38,7 @@ import {
 } from './mspdi-child-placement'
 import { claimedFrames, withSlopesReadToFit, writtenSlopeDefinitions } from './mspdi-slope-frames'
 import { firstUnusableScheduleValue, mspdiFault, parentsInFileOrder, readXml, writtenXml, type MspdiFault, type MspdiRefusalReason, type UnusableMspdiValue, type XmlElement } from './mspdi-xml'
-import { type MspdiAssignees, mspdiAssigneesOf, predecessorCycleFault, type SkippedPredecessorLink, tasksFromRoot, writtenTasks } from './mspdi-tasks'
+import { type MspdiAssignees, mspdiAssigneesOf, type SkippedPredecessorLink, tasksFromRoot, writtenTasks } from './mspdi-tasks'
 import { mspdiCalendarOf } from './mspdi-progress-reading'
 import { FULL_ASSIGNMENT_PERCENT, latestTaskFinish, mspdiDateTimeOf, type MspdiProgress, workTextOf } from './mspdi-progress-writing'
 import { calendarsFromRoot, exceptionDaysWithUnreadTimes, type ExceptionDayWithUnreadTimes, scheduleWithExportCalendar, writtenCalendars } from './mspdi-calendars'
@@ -495,8 +495,6 @@ function scheduleDataFromRoot(
   const { workingCalendar, offsetMinutes } = scheduleDatesForCounting(calendarSchedule)
   const tasks = tasksFromRoot(root, mspdiCalendarOf(workingCalendar, offsetMinutes))
   if ('fault' in tasks) return tasks
-  const ring = predecessorCycleFault(tasks.rows)
-  if (ring !== null) return ring
   const resources = rowsFromRoot(root, 'Resources', PATHS.resource, resourceFromElement)
   const assignments = assignmentsFromRoot(root, tasks.excludedTaskUids)
   const read: ScheduleData = {

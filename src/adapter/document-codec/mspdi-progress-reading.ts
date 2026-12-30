@@ -40,7 +40,7 @@ export interface ProgressInputs {
   readonly finish: string
   readonly deadline: string | undefined
   readonly isMilestone: boolean
-  // Why: null when the file holds no readable Duration; MR-14 then judges by the planned ends.
+  // Why: null when the file holds no Duration, NaN when this reader cannot measure it (MR-14).
   readonly fileDurationMinutes: number | null
   readonly actualStart: string | null
   readonly actualFinish: string | null

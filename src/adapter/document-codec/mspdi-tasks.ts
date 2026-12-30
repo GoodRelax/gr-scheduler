@@ -135,7 +135,7 @@ export function tasksFromRoot(root: XmlElement, calendar: MspdiCalendar): TasksR
   const baselineTasks: BaselineTask[] = []
   const skippedPredecessorLinks: SkippedPredecessorLink[] = []
   for (const { draft, row } of accepted.rows) {
-    const links = linksOfTask(draft.element, summaryTarget, acceptedUids, row.name)
+    const links = linksOfTask(draft.element, summaryTarget, acceptedUids, fileNameOf(draft.element) ?? undefined)
     for (const skippedLink of links.skippedPredecessorLinks) skippedPredecessorLinks.push(skippedLink)
     const baselines = baselinesOfTask(draft.element, row, calendar)
     if (baselines.baselineTask !== undefined) baselineTasks.push(baselines.baselineTask)
@@ -189,13 +189,21 @@ function carriedTasksOf(
   })
 }
 
+// Spec: IMPS-937, IMPS-2228, MR-18
+// Why: a name over its column's limit stays in passthrough (IMPS-2228), yet the row is named, and listed by that name.
+/** @purity pure */
+function fileNameOf(element: XmlElement): string | null {
+  return textColumn(element, 'Name')
+}
+
 // Spec: MR-4, MR-11, EX-5, IMPS-418, IMPS-419
 /** @purity pure */
 function taskDraftOf(element: XmlElement) {
   if (isTrue(element, 'IsNull') || isProjectSummary(element)) return { kind: 'carried' } as const
   const columns = readColumns(element, 'Task', TASK_PLAN_COLUMNS)
-  const { uid, name, start, finish } = columns.values
-  const isEmptyRow = typeof start !== 'string' && typeof finish !== 'string' && (typeof name !== 'string' || name === '')
+  const { uid, start, finish } = columns.values
+  const name = fileNameOf(element)
+  const isEmptyRow = typeof start !== 'string' && typeof finish !== 'string' && (name === null || name === '')
   if (typeof uid !== 'number' || isEmptyRow) return carriedReading(element, 'a task')
   const row: TaskDraft = { uid, element, columns, level: integerColumn(element, 'OutlineLevel') }
   return { kind: 'row', uid, row } as const
@@ -226,7 +234,8 @@ function rowsPlacedInTree(
     rows.push({ ...draft, ...(parent === undefined ? {} : { parentTaskUid: parent.uid }) })
     ancestors.push({ uid, depth })
   }
-  return rows
+  // Why: MR-10 judges the file's own links, so a ring through a task MR-11 leaves out still refuses the file.
+  return predecessorCycleFault(rows) ?? rows
 }
 
 // Spec: MR-5, MR-7, MR-11, MR-14, IMPS-393
@@ -238,13 +247,15 @@ function draftProgressOf(
 ): { readonly read: ReturnType<typeof taskProgressOf> | undefined; readonly notices: readonly MspdiNotice[] } {
   const { start, finish, deadline } = columns.values
   const actualDuration = minutesOfActualDuration(textColumn(element, 'ActualDuration'), at)
-  if (typeof start !== 'string' || typeof finish !== 'string') return { read: undefined, notices: actualDuration.notices }
+  const fileDuration = fileDurationOf(textColumn(element, 'Duration'), at)
+  const notices = [...fileDuration.notices, ...actualDuration.notices]
+  if (typeof start !== 'string' || typeof finish !== 'string') return { read: undefined, notices }
   const read = taskProgressOf({
     start,
     finish,
     deadline: typeof deadline === 'string' ? deadline : undefined,
     isMilestone: columns.values['milestone'] === true,
-    fileDurationMinutes: fileDurationMinutesOf(textColumn(element, 'Duration')),
+    fileDurationMinutes: fileDuration.minutes,
     actualStart: textColumn(element, 'ActualStart'),
     actualFinish: textColumn(element, 'ActualFinish'),
     stop: textColumn(element, 'Stop'),
@@ -252,7 +263,7 @@ function draftProgressOf(
     completionPercent: integerColumn(element, 'PercentComplete'),
     resumeText: () => textColumn(element, 'Resume'),
   }, calendar)
-  return { read, notices: actualDuration.notices }
+  return { read, notices }
 }
 
 // Spec: MR-5, MR-7, MR-11, MR-14, MR-15, IMPS-393, IMPS-423
@@ -268,13 +279,13 @@ export function withStopsFromActualDurations(
   const siblingCounts = new Map<number | undefined, number>()
   for (const draft of drafts) {
     const { uid, columns, parentTaskUid } = draft
-    const { start, finish, name } = columns.values
+    const { start, finish } = columns.values
     const at = `/${PATHS.task}[uid=${uid}]`
     const progress = draftProgressOf(draft, calendar, at)
     notices.push(...progress.notices)
     if (progress.read === undefined || typeof start !== 'string' || typeof finish !== 'string') {
       excludedTaskUids.add(uid)
-      droppedTaskNames.push(typeof name === 'string' ? name : null)
+      droppedTaskNames.push(fileNameOf(draft.element))
       continue
     }
     if (parentTaskUid !== undefined && excludedTaskUids.has(parentTaskUid)) {
@@ -392,11 +403,14 @@ interface ActualDurationReading {
   readonly notices: readonly MspdiNotice[]
 }
 
-// Spec: MR-14
-// Why: an unreadable Duration counts as no Duration, so the planned ends judge the task.
+// Spec: MR-14, FR-303
+// Why: an unreadable Duration is still a Duration, so NaN keeps it from MR-14's zero or absent one; it is told as ActualDuration is.
 /** @purity pure */
-function fileDurationMinutesOf(raw: string | null): number | null {
-  return raw === null ? null : minutesOfDuration(raw)
+function fileDurationOf(raw: string | null, at: string): ActualDurationReading {
+  if (raw === null || raw.trim() === '') return { minutes: null, notices: [] }
+  const minutes = minutesOfDuration(raw)
+  if (minutes !== null) return { minutes, notices: [] }
+  return { minutes: Number.NaN, notices: [notice(`${at}/Duration`, `is not a length this reader measures: ${raw}`)] }
 }
 
 // Spec: MR-7, IMPS-756, IMPS-765, FR-303
@@ -649,7 +663,7 @@ function manualDurationOf(original: string, durationMinutes: number): string {
   let remainingMinutes = durationMinutes
   let dayPart = ''
   let timePart = ''
-  MANUAL_DURATION_UNITS.forEach(/** @purity semi-pure-mutable */ (unit, at) => {
+  MANUAL_DURATION_UNITS.forEach(/** @purity non-pure */ (unit, at) => {
     const count = Math.floor(remainingMinutes / unit.minutes)
     const isAdded = !hasSeconds && at > smallestHeld && count > 0
     if (!heldAt[at] && !isAdded) return
@@ -662,9 +676,10 @@ function manualDurationOf(original: string, durationMinutes: number): string {
   return `P${dayPart}${timePart === '' ? '' : `T${timePart}`}`
 }
 
-// Spec: EX-4, EX-12
+// Spec: EX-4, EX-12, IMPS-907
 /** @purity pure */
 function manualDateOf(original: string, written: string): string {
+  if (typeof written !== 'string') return original
   if (instantOf(original) === instantOf(written) && instantOf(written) !== null) return original
   const minutePrecision = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/
   if (minutePrecision.test(original) && written.endsWith(':00')) return written.slice(0, original.length)
@@ -738,10 +753,17 @@ const ON_PATH = 1
 const DONE = 2
 
 // Spec: MR-10
+/** @purity pure */
+function filePredecessorUidsOf(element: XmlElement): readonly number[] {
+  return element.children.filter((child) => child.name === 'PredecessorLink')
+    .map((child) => integerColumn(child, 'PredecessorUID')).filter((uid): uid is number => uid !== null)
+}
+
+// Spec: MR-10
 // Why: a ring of predecessor links refuses an MSPDI file; a GRS JSON document keeps such a ring for VC-1 to find.
 /** @purity pure */
-export function predecessorCycleFault(tasks: readonly Task[]): TaskStructureFault | null {
-  const predecessorsOf = new Map(tasks.map((task) => [task.uid, task.predecessorLinks?.map((link) => link.predecessorUid) ?? []] as const))
+function predecessorCycleFault(tasks: readonly PlacedDraft[]): TaskStructureFault | null {
+  const predecessorsOf = new Map(tasks.map((task) => [task.uid, filePredecessorUidsOf(task.element)] as const))
   const state = new Map<number, number>()
   for (const first of tasks) {
     if ((state.get(first.uid) ?? UNSEEN) !== UNSEEN) continue
@@ -780,10 +802,14 @@ export interface MspdiAssignees {
   readonly summaryContact: SummaryContact
 }
 
-// Spec: EX-50, AS-13
+// Spec: EX-50, AS-13, IMPS-2228
+// Why: a name over the column's limit stays in passthrough as Name (IMPS-2228); the Contact still names that resource.
 /** @purity pure */
 function resourceNamesOf(scheduleData: ScheduleData): ReadonlyMap<number, string | undefined> {
-  const resourceNames = new Map((scheduleData.resources ?? []).map((resource) => [resource.uid, resource.name] as const))
+  const resourceNames = new Map((scheduleData.resources ?? []).map(/** @purity pure */ (resource) => {
+    const carried = resource.grs?.passthrough['Name']
+    return [resource.uid, resource.name ?? (typeof carried === 'string' ? carried : undefined)] as const
+  }))
   for (const { mspdiElement } of scheduleData.passthroughResources ?? []) {
     const uid = carriedIntegerOf(mspdiElement, 'UID')
     const name = mspdiElement['Name']

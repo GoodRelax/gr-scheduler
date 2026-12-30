@@ -75,6 +75,7 @@ import { statusLineCentered, storedZoomOf, zoomSetOf, zoomXCeiling } from './zoo
 // <generated -- do not edit by hand>
 // Single source of truth:
 //   docs/spec/_source/settings.json (table T-217)
+//   docs/spec/_source/settings.json (table T-206)
 // Rebuild: npm run gen   ||   npm run gen:check fails on drift.
 // Spec: T-217, FR-019
 const NOT_STORED_ANNOTATION_SIZES: {
@@ -95,6 +96,13 @@ const NOT_STORED_ANNOTATION_SIZES: {
   'S-375': 100,
   'S-600': 12,
   'S-624': 10,
+}
+
+// Spec: T-206
+const NOT_STORED_DUMMY_ACTUAL_MINUTES: {
+  readonly 'S-585': number
+} = {
+  'S-585': 60,
 }
 // </generated>
 
@@ -241,10 +249,25 @@ function planActualWithColumn(
     const day = settledDay(text, sideTextOf(projectOf(schedule), task, column))
     if (day === undefined) return null
     next = taskWithDate(task, column, day)
+    if (column === 'actualStart' && progressStatus(task) === 'notStarted') next = startedAt(schedule, next, isTimeOfDayVisible)
   }
 
   if (progressStatus(next) === 'notStarted') return { progressStatus: 'notStarted' }
   return placementAt(next)
+}
+
+// Spec: PR-4, GO-6, FR-011, S-129, S-585
+// Why: no task holds actualStart alone (PA-2), so a typed start takes the actualStop GO-6 gives; CM-13 lifts it to FR-011.
+/** @purity pure */
+function startedAt(schedule: ScheduleData, task: Task, isTimeOfDayVisible: boolean): Task {
+  const within = workingCalendarOf(schedule)
+  const from = startColumnDayOf(task, task.actualStart)
+  const start = instantOnSide(within, task.actualStart, startSideOf(task))
+  if (from === null || start === null) return task
+  const actualStop = isTimeOfDayVisible
+    ? textOfInstant(instantAfterWorkingMinutes(within, start, NOT_STORED_DUMMY_ACTUAL_MINUTES['S-585']))
+    : sideTextOf(projectOf(schedule), task, 'actualStop')(lastDayForLength(within, from, SETTINGS_CONSTANTS.actualInitialWorkingDays))
+  return { ...task, actualStop }
 }
 
 // Why: a cleared date is an absent property (CR-851, JDG-3309), never a null.

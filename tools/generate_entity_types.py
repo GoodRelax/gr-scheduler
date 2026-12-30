@@ -4453,9 +4453,12 @@ TARGETS = [
      ['docs/spec/_source/settings.json (table T-217)']),
     # CR-915 (BGQA84 Q4, CV-9): a color chosen on a box fill at opacity 0
     # writes the opacity field's default (S-371 / S-375) in the same edit.
+    # CR-949 (PR-4): an Actual Start typed into a not-started task takes the
+    # actualStop GO-6 gives, S-585 working minutes on with the time of day shown.
     (os.path.join(ADAPTER, 'input-command-translator', 'field-commit.ts'),
-     lambda _erd: annotation_defaults_block(),
-     ['docs/spec/_source/settings.json (table T-217)']),
+     lambda _erd: annotation_defaults_block() + NEWLINE * 2 + not_stored_block('NOT_STORED_DUMMY_ACTUAL_MINUTES'),
+     ['docs/spec/_source/settings.json (table T-217)',
+      'docs/spec/_source/settings.json (table T-206)']),
     # CR-558 S-3 / CR-559 S-3: a `null` look column is drawn with table T-217's
     # default. Resolved once here, in the geometry, so the renderer draws
     # numbers only. JDG-4120: no bounds here -- a file holding a value outside
