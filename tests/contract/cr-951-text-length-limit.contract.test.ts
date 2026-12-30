@@ -13,7 +13,9 @@ import {
 } from '../../src/entity/document-model/document/document'
 import { relayPageAdmittedOf } from '../../src/framework/single-html-shell/agent-api-relay-link'
 import { editDocument } from '../../src/use-case/edit-document/edit-document'
+import { convertSemver1ToSemver2, type Semver2TextColumn } from '../../tools/grs-json-converter/semver-1-to-2.mjs'
 import { readRepoFile } from '../spec-files'
+import { betaOpenRefusals } from '../unit/grs-json-converter/beta-opens'
 import { asDocument, taskOf, taskRow } from '../unit/cr-646-stage'
 import { agentApiOf, windowStage } from './cr-760-stage'
 import { openRelayLinkThroughSession } from './relay-link-harness'
@@ -325,5 +327,56 @@ describe('SCN-388 a caller name over the Editor name limit is no name, never cut
     for (let step = 0; step < 20; step += 1) await Promise.resolve()
     expect(asked.length).toBeGreaterThan(1)
     expect(asked.every((one) => one === null)).toBe(true)
+  })
+})
+
+// Spec: JCR-35, IMPS-2221
+describe('SCN-391 the converter cuts a text of a 1.x document to the 2.0.0 limit and notes the full text', () => {
+  const versions = (JSON.parse(readRepoFile('tools/grs-json-converter/grs-json-versions.json', 'utf8')) as {
+    readonly versions: readonly { readonly name: string; readonly textColumns?: readonly Semver2TextColumn[] }[]
+  }).versions
+  const newest = versions[versions.length - 1]!
+  const oneDocument = (tasks: readonly Record<string, unknown>[]) => ({
+    ...(asDocument({ tasks: tasks.map((one, index) => taskRow(UID + index, one)) }) as unknown as Record<string, unknown>),
+    grsJsonVersion: '1.1.0',
+  })
+
+  function convertedFrom(document: Record<string, unknown>) {
+    const result = convertSemver1ToSemver2(document, newest.name, newest.textColumns) as unknown as {
+      readonly ok: boolean
+      readonly doc: { readonly scheduleData: { readonly tasks: readonly Record<string, unknown>[] } }
+      readonly notes: readonly string[]
+    }
+    expect(result.ok).toBe(true)
+    return result
+  }
+
+  it('cuts a name of 513 to the first 512, keeps a name of 512, notes the place, the count and the full text', () => {
+    const long = text(512) + 'y'
+    const result = convertedFrom(oneDocument([{ name: long }, { name: text(512) }]))
+    expect(result.doc.scheduleData.tasks[0]?.['name']).toBe(text(512))
+    expect(result.doc.scheduleData.tasks[1]?.['name']).toBe(text(512))
+    expect(result.notes).toContain(
+      `/scheduleData/tasks/0/name had 513 characters, more than GRS JSON 2.0.0 allows, and was cut to the first 512; the full text was: ${long}`,
+    )
+    expect(betaOpenRefusals(result.doc)).toEqual([])
+  })
+
+  it('leaves out a URL of 513 without cutting it, notes the full URL, and GRS opens the result', () => {
+    const url = 'https://example.com/' + text(493)
+    const result = convertedFrom(oneDocument([{ name: 'Design', hyperlinkAddress: url, hyperlink: 'Spec' }]))
+    expect(Object.keys(result.doc.scheduleData.tasks[0] ?? {})).not.toContain('hyperlinkAddress')
+    expect(result.doc.scheduleData.tasks[0]?.['hyperlink']).toBe('Spec')
+    expect(result.notes).toContain(
+      `/scheduleData/tasks/0/hyperlinkAddress had 513 characters, more than GRS JSON 2.0.0 allows, and was left out, because a cut URL points to another page; the full URL was: ${url}`,
+    )
+    expect(betaOpenRefusals(result.doc)).toEqual([])
+  })
+
+  it('cuts on a grapheme boundary, so an emoji sequence at the limit is not split', () => {
+    const family = '\u{1F468}\u200D\u{1F469}\u200D\u{1F467}'
+    const result = convertedFrom(oneDocument([{ name: text(510) + family }]))
+    expect(result.doc.scheduleData.tasks[0]?.['name']).toBe(text(510))
+    expect(result.notes[0]).toContain('was cut to the first 510')
   })
 })
