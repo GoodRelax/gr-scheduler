@@ -95,7 +95,9 @@ function actualsEdited(task: Task): Task {
   return withPassthrough(task, Object.entries(held).filter(([name]) => name !== CARRIED_ACTUAL_DURATION))
 }
 
-type ActualColumn = 'actualStart' | 'actualStop' | 'actualFinish' | 'plannedResume' | 'isSuspended'
+type ProgressDate = keyof RememberedActual | 'plannedResume'
+
+type ActualColumn = ProgressDate | 'isSuspended'
 
 type ActualColumns = { readonly [K in ActualColumn]?: Task[K] | undefined }
 
@@ -297,8 +299,6 @@ export function planDatesEdited(task: Task, data: ScheduleData, within: WorkingC
 
 type ProgressStatus = ProgressStatusPlacement['progressStatus']
 
-type ProgressDate = 'actualStart' | 'actualStop' | 'plannedResume' | 'actualFinish'
-
 // Spec: T-019, CM-13
 const DATES_OF_STATUS: Readonly<Record<ProgressStatus, readonly ProgressDate[]>> = {
   notStarted: [],
@@ -376,7 +376,7 @@ function placedLastDayText(document: Document, task: Task, within: WorkingCalend
   return minuteCheckedLastText(within, task, actualStart, text, isTimeOfDayVisibleOf(settingsOf(document)))
 }
 
-type ActualEnds = Pick<Task, 'milestone' | 'actualStart' | 'actualFinish' | 'actualStop'>
+type ActualEnds = Pick<Task, 'milestone' | keyof RememberedActual>
 
 // Spec: IV-21, IMPS-403
 /** @purity pure */
