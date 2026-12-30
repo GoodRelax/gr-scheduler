@@ -833,7 +833,7 @@ function watchDocumentTitleField(documentTitle: DocumentTitleField, field: HTMLE
   })
   field.addEventListener('focusout', /** @purity non-pure */ () => {
     if (!isStanding()) return
-    // Why: the host raises no change for the text the guard cut, so leaving the field settles it (Codex 4).
+    // Why: the host raises no change for the text the guard cut, so leaving the field settles it.
     if (tookUnsettledWrite(documentTitle.textLimitGuard, entry)) settleDocumentTitle(documentTitle)
     closeDocumentTitleField(documentTitle)
   })

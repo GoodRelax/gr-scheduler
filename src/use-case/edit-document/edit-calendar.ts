@@ -259,6 +259,13 @@ const NAME_ELEMENT = 'Name'
 
 // Spec: IMPS-2228
 /** @purity pure */
+function withEmptyPassthroughDropped(one: Exception): Exception {
+  const carried = one.grs?.passthrough
+  return carried === undefined || Object.keys(carried).length > 0 ? one : withOptional(one, 'grs', undefined)
+}
+
+// Spec: IMPS-2228
+/** @purity pure */
 function withNameElementUnheld(one: Exception): Exception {
   return one.name === undefined || one.grs?.passthrough?.[NAME_ELEMENT] === undefined ? one : withoutHeldElement(one, NAME_ELEMENT)
 }
@@ -277,7 +284,7 @@ function stampedExceptions(held: readonly Exception[], incoming: readonly Except
   const matched = matchedHeldRows(held, incoming)
   return incoming.map(/** @purity pure */ (given, index) => {
     const before = matched[index]
-    const one = withNameElementUnheld(withCarriedWorkingTimesSettled(given))
+    const one = withNameElementUnheld(withCarriedWorkingTimesSettled(withEmptyPassthroughDropped(given)))
     const fromDate = writtenDayText(before?.fromDate, one.fromDate, textOfDayStart)
     const toDate = writtenDayText(before?.toDate, one.toDate, textOfDayEnd)
     return fromDate === one.fromDate && toDate === one.toDate ? one : withOptional(withOptional(one, 'fromDate', fromDate), 'toDate', toDate)

@@ -818,8 +818,7 @@ export function frameLoop(
     settleFirstFrameEnvironment(next: FrameEnvironment): void {
       if (isSameEnvironment(next, environment)) return
       environment = next
-      if (!isSizeSettled(next)) return
-      runFrame(parts)
+      if (isSizeSettled(next)) runFrame(parts)
     },
     /** @purity semi-pure-mutable */
     current: frameValues.read,

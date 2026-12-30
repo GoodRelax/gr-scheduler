@@ -254,6 +254,8 @@ test('a long text dropped from outside on a field with chosen characters keeps t
     expect(await name.inputValue()).toBe(held)
     expect(held.startsWith('KEEPME'), 'the chosen characters stay').toBe(true)
     expect(held.indexOf('DDDDDD'), 'the dropped text stands where it was dropped, not at the head').toBeGreaterThan(6)
+    expect(held.endsWith('k'), 'the field keeps its own characters after the dropped text, not only before it').toBe(true)
+    expect(held.replace('DDDDDD', ''), 'the dropped six stand in one run inside the original text').toBe(start)
     expect([...held].length).toBe(512)
   })
 })
@@ -334,19 +336,29 @@ for (const way of TITLE_WAYS_IN) {
   }
 }
 
+const SENTINEL = 'https://changed.example/'
+
 // Spec: IO-2, OP-19
+// Why: the live value is changed after the save, so only a file that opened can bring the saved value back.
 /** @purity non-pure */
-async function savedAndOpenedAgain(page: Page): Promise<void> {
+async function savedAndOpenedAgain(page: Page, sentinel: Readonly<Record<string, unknown>>, read: () => Promise<string>): Promise<void> {
   const before = (await savedFiles(page)).length
   await press(page, 'IC-2')
   await page.click('[data-role="Save As Dialog"] [data-format="IO-2"]')
   await expect.poll(async () => (await savedFiles(page)).length).toBe(before + 1)
   const saved = (await savedFiles(page))[before]!
+  const isAccepted = await page.evaluate((command) => {
+    const api = (window as unknown as { grSchedulerAgentApi: { readStamp(): unknown; applyCommands(request: unknown): { isAccepted: boolean } } }).grSchedulerAgentApi
+    return api.applyCommands({ expectedStamp: api.readStamp(), commands: [command] }).isAccepted
+  }, sentinel)
+  expect(isAccepted, 'premise: the live value changes after the save').toBe(true)
+  await settle(page)
+  expect(await read(), 'premise: the live document no longer holds the saved value').toBe(SENTINEL)
   await openByDrop(page, saved.name, saved.text)
 }
 
 // Spec: IMPS-2223, FR-035
-test('Codex 4: a title of 600 pasted and left by Tab is saved cut to 512 and opens so', async ({ page, context }) => {
+test('a title of 600 pasted and left by Tab is saved cut to 512 and opens so', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await launch(page)
   await enableAgentApi(page)
@@ -362,13 +374,13 @@ test('Codex 4: a title of 600 pasted and left by Tab is saved cut to 512 and ope
   })
   await test.step('Then the document holds the head of 512, and so does the file saved and opened again', async () => {
     expect(await titleOf(page)).toBe(pasted.slice(0, TITLE_LIMIT))
-    await savedAndOpenedAgain(page)
+    await savedAndOpenedAgain(page, { type: 'editProject', set: { title: SENTINEL } }, () => titleOf(page))
     expect(await titleOf(page)).toBe(pasted.slice(0, TITLE_LIMIT))
   })
 })
 
 // Spec: IMPS-2224, IMPS-2222
-test('Codex 3: a composition over the URL limit put in place of chosen characters leaves the URL whole, saved and opened again', async ({ page, context }) => {
+test('a composition over the URL limit put in place of chosen characters leaves the URL whole, saved and opened again', async ({ page, context }) => {
   await launch(page)
   await enableAgentApi(page)
   const uid = await openTaskPanel(page)
@@ -393,13 +405,13 @@ test('Codex 3: a composition over the URL limit put in place of chosen character
   })
   await test.step('Then the document holds the URL whole, and so does the file saved and opened again', async () => {
     expect(FIELDS[3]!.read(await taskOf(page, uid))).toBe(start)
-    await savedAndOpenedAgain(page)
+    await savedAndOpenedAgain(page, { type: 'editTask', taskUid: uid, set: { hyperlinkAddress: SENTINEL } }, async () => FIELDS[3]!.read(await taskOf(page, uid)))
     expect(FIELDS[3]!.read(await taskOf(page, uid))).toBe(start)
   })
 })
 
 // Spec: IMPS-2225, IN-6, CM-105
-// Why: an emptied field clears its column through clear, so the refusal of an empty text never meets it (Codex 5).
+// Why: an emptied field clears its column through clear, so the refusal of an empty text never meets it.
 for (const field of FIELDS) {
   test(`${field.row} -- an emptied field clears its column, refused by nothing`, async ({ page }) => {
     await launch(page)

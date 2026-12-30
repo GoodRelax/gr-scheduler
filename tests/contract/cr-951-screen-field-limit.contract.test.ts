@@ -286,7 +286,7 @@ describe('SCN-383 -- composing characters are not cut; the committed text is', (
     expect(told).toEqual([{ reason: 'RS-131', fieldName: 'タスク名', characterLimit: 512, leftOutCount: 1 }])
   })
 
-  it('Codex 3: a composition over the URL limit put in place of chosen characters gives the chosen characters back', () => {
+  it('a composition over the URL limit put in place of chosen characters gives the chosen characters back', () => {
     const { told, fire } = stage()
     const start = `https://example.com/${'a'.repeat(400)}`
     const url = field(URL_KEY, 'ハイパーリンク URL', start)
