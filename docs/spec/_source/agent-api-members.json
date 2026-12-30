@@ -41,7 +41,7 @@
     "readDelayDiagnosis only computes: readDelayDiagnosis changes nothing on the screen. To run the Delay Diagnosis on the screen as the person does, call runDelayDiagnosis; to apply the fix proposals of the diagnosis as the screen's Fix does, call applyFixProposals. Say which you did: readDelayDiagnosis reads the values and does not run the Delay Diagnosis on the screen.",
     "A refusal is a value, not an error: the refusal names the reason and carries the current stamp, never the document. Read again what you need, then retry.",
     "While the person is dragging, typing in place or answering a question, writes are refused; try again shortly.",
-    "Before you move a task that has an actual start (actualStart) or an actual finish (actualFinish), ask the person how to move the plan and how to move the actual, unless the person already said so in this conversation. For the plan, offer the start only, the finish only, both, or neither; for the actual, offer the start only, the finish only (actualFinish on a Finished task, stop on a task in progress or suspended), both, or neither. Ask once for all the tasks with an actual date in one request. Move the plan with editTask and the actual with setTaskProgressStatus, keeping the progress status, in one applyCommands batch; setTaskProgressStatus needs every actual date the progress status holds (actualStart, stop or actualFinish, and resume), the unchanged dates included. shiftScheduleByMinutes and shiftScheduleToStartDay move the actual dates and the status date together with the plan, so a shift of the whole schedule needs no question.",
+    "Before moving tasks with actual dates, the agent asks the user once per request which dates to move unless the user has already specified the dates. The user chooses the start, the end, the start and end, or neither for the plan and separately for the actual dates. The actual end is actualFinish for a finished task and actualStop for a task in progress or under suspension. The agent sends editTask and setTaskProgressStatus in one applyCommands batch and keeps the current progressStatus. The agent supplies every date the status requires, including unchanged dates and plannedResume for suspendedWithResumeDate. A whole-schedule shift needs no question because shiftScheduleByMinutes and shiftScheduleToStartDay move the plan, actual dates and status date together.",
     "To save, pass fileName to an export tool: the relay writes into the save folder the person chose in the relay's settings. If the file exists you may be refused with fileExists: ask the person before passing canOverwrite true, unless the person told you not to ask in this conversation. A request to save again under the same name is not permission to replace the file: ask once even then. The old file is kept as .bak. To open a file, call requestOpenFile: the person picks the file in the person's own file window.",
     "After another program, such as GRS CLI, changed the file that is open on the GRS page, call reopenFile: GRS reads the file again and the person does not open the file again. Before you change the file with another program, ask the person to save the unsaved edits on the GRS page.",
     "A key that starts with # is a note that GRS keeps for itself, not an MSPDI element. No XML element name can contain #, so the key never collides with an MSPDI element. GRS never writes a key that starts with # to MSPDI. Do not add, rename, change or delete a key that starts with # or the value of the key.",
@@ -61,13 +61,13 @@
    "en": [
     "GRS JSON notes: the points that are easy to get wrong. The schema descriptions say the same at more length; when the notes and the schema descriptions differ, the schema wins.",
     "Times. Every date-time is a wall clock in scheduleData.scheduleDataTimeZone (for example UTC+09:00), written YYYY-MM-DDTHH:MM:SS to the minute, and GRS writes no Z and no offset. When a file or a command gives a date-time with Z or an offset, GRS converts the date-time to the same moment in scheduleData.scheduleDataTimeZone (2027-01-04T09:00:00+05:30 becomes 2027-01-04T12:30:00 in a UTC+09:00 document). GRS drops fractional seconds from every date-time GRS reads. A calendar day (the fromDate and toDate of an exception, a day of a Highlight Box or of a column filter) keeps the written date and time and only loses the offset. Read the document back to see the stored value.",
-    "A date alone (YYYY-MM-DD) is not a date-time: always write the time of day too. For example, with the default working hours (08:00 to 17:00), a task that starts on 2026-12-07 has the start 2026-12-07T08:00:00, and a task that finishes on 2026-12-11 has the finish 2026-12-11T17:00:00. When project.defaultFinishTime is 00:00:00, 00:00:00 means 24:00, the end of the day: write a finish-side date-time (finish, actualFinish, stop, deadline, project.statusDate, and the finish of a baseline task) and the start, actualStart, resume and finish of a milestone on day D as 00:00:00 of the day after D, and GRS reads the date-time as the end of day D.",
+    "GRS JSON requires a time of day with each date-time. For example, the default hours give a start of 2026-12-07T08:00:00 and a finish of 2026-12-11T17:00:00. When project.defaultFinishTime is 00:00:00, GRS reads midnight on the day after D as the end of D for finish, actualFinish, actualStop, deadline, project.statusDate and a baseline finish. The same rule covers start and actualStart on a milestone. GRS reads plannedResume on the start side.",
     "project.statusDate is a date-time like the other date-times. When the document shows the time of day, GRS draws the status line and the progress line at the time the status date holds; when the document shows days only, GRS draws both lines at the day that the status date ends (00:00:00 ends the day before).",
     "Lengths. Durations and lags count working minutes of the document calendar; one working day is project.minutesPerDay minutes, 480 when project.minutesPerDay is absent. The slopes of a task (startSlopeElapsedMinutes and finishSlopeElapsedMinutes) count elapsed minutes instead, nights, weekends and holidays included: one day of a slope is 1440 minutes, while one day of the actual duration is one working day.",
     "Dependencies. A dependency sits in the predecessorLinks list of the later task and names the earlier task by predecessorUid.",
     "PredecessorLink.type is a number: 0 finish-to-finish, 1 finish-to-start, 2 start-to-finish, 3 start-to-start.",
     "linkLag is in tenths of a minute whatever lagFormat says: one working day of lag is project.minutesPerDay x 10.",
-    "Progress. percentComplete follows from the dates: to record progress write actualStart and actualFinish, or stop while the task is unfinished. `percentComplete` is calculated: actual working time divided by planned working time. When the planned working time is zero, as for a milestone, the value is 100 if the task has an actual finish, and 0 if not. The value of a finished task can be below or above 100. For example, 200 means that the task took twice the planned working time. A task is finished only when both `actualStart` and `actualFinish` have values. `stop` is the last day of actual work so far. `stop` does not mean that the task is finished or suspended.",
+    "GRS checks five task fields in GRS JSON (actualStart, actualStop, isSuspended, plannedResume and actualFinish). An unstarted task omits all five fields. A task in progress has only actualStart and actualStop. A suspended task has actualStart, actualStop and the flag isSuspended with the value true. Only a suspended task can include plannedResume. A finished task has only actualStart and actualFinish. GRS rejects conflicting combinations, including isSuspended set to false. GRS JSON omits the calculated percentage. GRS calculates `actualToPlannedDurationPercent` as round(actual duration in minutes / planned duration in minutes * 100). An unstarted task has a value of 0. When planned duration is zero, a finished task has a value of 100 and an unfinished task has a value of 0. A finished task can have a value below or above 100. A task reaches completion only when `actualStart` and `actualFinish` have values. `actualStop` marks the last instant of actual work on an unfinished task. Only a suspended task has `isSuspended` set to true.",
     "New uids. Tasks, resources, assignments and calendars share one counter: a new uid is scheduleData.highestIssuedUid plus 1, and uids are never reused. In one applyCommands batch each create takes the next number, so a later command of the same batch can name the new uid.",
     "Milestones. Task.milestone is the fact; the task style draws the milestone: a milestone has milestoneShape, any other task has taskShape.",
     "Absent values. A value that is not there is a property left out, never null; to remove an optional property, name the property in the clear list of an edit command.",
@@ -138,7 +138,7 @@
    "ja": "表 T-064 の `PI-3`"
   },
   "DocumentCommand": {
-   "ja": "表 T-064 の `PI-8`、表 T-108"
+   "ja": "表 T-064 の `PI-8`、表 T-108 のうち `Agent API` が受け付ける命令"
   },
   "TableWindowName": {
    "ja": "表 T-064 の `PI-9`、`FR-151` の 表 T-353"
@@ -552,7 +552,8 @@
       "⭐ ステータスの列（`SQ-5`）は、遅延診断を出していないときの値（行の `progressStatus` と `progressStatusMark` —— `AV-40`）で返す —— 診断の値（表 T-315 の `DG-1` 〜 `DG-3`）は `AM-19` の 表 T-317 の `DX-8` が返す（`FR-134` の、AI へ渡す道は 1 つ）。",
       "⚠️ 遅延診断はしない —— ステータスの遅れは、予定の日が基準日を過ぎたタスク・マイルストーン（表 T-021b）を返すだけであり、信用できない・要修正 (?)・ボトルネック・ボトルネック経路 (!!) は入らない。",
       "`taskRowCount` は語と列のフィルターが残したタスクの行の数であり、マイルストーンも親タスクも 1 行に数える（マイルストーンの行は `milestone` が真）。",
-      "予定の列は `SQ-3`・`SQ-4`（行の `start`・`finish` —— マイルストーンの `finish` は `start` と同じ）、実績の列は `SQ-11`・`SQ-12`・`SQ-13`（行の `percentComplete`・`actualStart`・`actualFinish`）である。",
+      "`readSearchRows` は予定を `start`・`finish`（`SQ-3`・`SQ-4`）、予実期間比を `actualToPlannedDurationPercent`（`SQ-11`）、実績の開始と終了を `actualStart`・`actualFinish`（`SQ-12`・`SQ-13`）で返す。",
+      "マイルストーンの `finish` は `start` と同じ値を持つ。",
       "正確な遅延の解析には遅延診断（`readDelayDiagnosis`、`AM-19`）が要る"
      ],
      "en": [
@@ -560,8 +561,8 @@
       "The panel's own search field is neither read nor changed. An empty word narrows nothing, so the task rows are the whole outline.",
       "With followsScreenFiltersAndSort true (the default) the column filters and sort the person has set on the task table are applied, so you get the same rows in the same order as on screen. To change the filters and sort as the person would, send editTableWindow through applyCommands; the person's table changes too.",
       "Up to limit task rows (at most 100) are returned from offset. The answer lists the task table's columns (columnKey, on-screen names, value type), the total task row count (taskRowCount) and the next offset. taskRowCount counts every task row the word and the filters keep, milestones and parent tasks included; a milestone row has milestone true.",
-      "Plan and actual: in a task row, start and finish are the plan (the columns Planned Start and Planned Finish; the finish of a milestone row is the same as the start), and percentComplete, actualStart and actualFinish are the actual (the columns Progress, Actual Start and Actual Finish).",
-      "`percentComplete` is calculated: actual working time divided by planned working time. When the planned working time is zero, as for a milestone, the value is 100 if the task has an actual finish, and 0 if not. The value of a finished task can be below or above 100. For example, 200 means that the task took twice the planned working time. A task is finished only when both `actualStart` and `actualFinish` have values. `stop` is the last day of actual work so far. `stop` does not mean that the task is finished or suspended.",
+      "Each task row gives the plan in start and finish, Actual to Planned Duration in actualToPlannedDurationPercent and the actual dates in actualStart and actualFinish. A milestone has the same start and finish. The task table uses actualToPlannedDurationPercent for filtering and sorting.",
+      "GRS calculates `actualToPlannedDurationPercent` as round(actual duration in minutes / planned duration in minutes * 100). An unstarted task has a value of 0. When planned duration is zero, a finished task has a value of 100 and an unfinished task has a value of 0. A finished task can have a value below or above 100. A task reaches completion only when `actualStart` and `actualFinish` have values. `actualStop` marks the last instant of actual work on an unfinished task. Only a suspended task has `isSuspended` set to true.",
       "The status column only compares dates with the status date; for the exact delay analysis call readDelayDiagnosis."
      ]
     },
@@ -639,16 +640,17 @@
     "carries": {
      "ja": [
       "条件の全部に当たるタスクを、選んだ列だけで返す（`FR-388` の 表 T-758）。",
-      "`progressStatus` の列を返すとき、完了したタスクの値は `finished` となる。",
+      "呼び出し元が `progressStatus` を選ぶと、`readTasks` は完了したタスクに `finished` を返す。",
+      "予実期間比の列名は `actualToPlannedDurationPercent` である。",
       "画面の列のフィルターと並べ替えには従わず、画面も文書も変えない。"
      ],
      "en": [
-      "Returns the tasks that meet every condition given, with the chosen columns and always taskUid. In the answer of `readTasks`, `progressStatus` is `finished` for a finished task.",
+      "readTasks returns taskUid and the selected columns for every matching task on the requested page. In the answer of `readTasks`, `progressStatus` is `finished` for a finished task.",
       "readTasks does not follow the column filters and sort of the screen, and changes neither the screen nor the document.",
       "matchingTaskCount is the number of tasks that meet the conditions across all pages.",
       "A task is Delayed when the task is unfinished and, compared with the status date, is in progress past the planned finish, not started past the planned start, or suspended past the planned resume date. GRS refuses isDelayedOnly true when the document has no status date.",
       "missingTaskUids lists the uids in taskUids that name no task in the document; a task that another condition leaves out is not listed.",
-      "`percentComplete` is calculated: actual working time divided by planned working time. When the planned working time is zero, as for a milestone, the value is 100 if the task has an actual finish, and 0 if not. The value of a finished task can be below or above 100. For example, 200 means that the task took twice the planned working time. A task is finished only when both `actualStart` and `actualFinish` have values. `stop` is the last day of actual work so far. `stop` does not mean that the task is finished or suspended.",
+      "GRS calculates `actualToPlannedDurationPercent` as round(actual duration in minutes / planned duration in minutes * 100). An unstarted task has a value of 0. When planned duration is zero, a finished task has a value of 100 and an unfinished task has a value of 0. A finished task can have a value below or above 100. A task reaches completion only when `actualStart` and `actualFinish` have values. `actualStop` marks the last instant of actual work on an unfinished task. Only a suspended task has `isSuspended` set to true.",
       "To search by a word, call readSearchRows."
      ]
     },
@@ -891,12 +893,14 @@
      "ja": [
       "一括の書き込み。",
       "原子的に適用し、受理したか否かを値で返す",
-      "⭐ 命令の種類（表 T-108 の確定名）と命令ごとの欄は、取次の 2 つ目の資源 `grs-commands.schema.json` が持つ（表 T-035 の `AG-12` の ⑧）。"
+      "`grs-commands.schema.json` は、表 T-108 のうち `Agent API` が受け付ける命令と引数を定める（表 T-035 の `AG-12` の ⑧）。",
+      "`setTaskProgressStatus`（`CM-13`）は、進行中と中断に `actualStop` を使い、再開予定日がある中断だけに `plannedResume` を使う。",
+      "画面専用の `CM-15` と復元用の引数は公開の対象から外れる。"
      ],
      "en": [
       "Writes a batch of commands atomically: every command is applied or the whole batch is refused.",
       "Hand over the stamp you last read as expectedStamp.",
-      "The kind and the fields of every command are in the resource grs-commands.schema.json."
+      "The resource grs-commands.schema.json lists the public commands and arguments. The agent sets a target progressStatus with setTaskProgressStatus. The agent supplies actualStart for every started task, actualStop for an unfinished started task, plannedResume only for suspendedWithResumeDate and actualFinish only for finished. After a return to notStarted, the agent can call undoEdit or supply the dates again."
      ]
     },
     "source": {
@@ -1002,6 +1006,14 @@
        "ja": "人に聞くもとになった拒否 `unsavedEditsExist` が運んだ刻印 —— `canDiscardUnsavedEdits` が真のときに要り、人に聞いた後に編集が増えていれば `unsavedEditsExist` で拒む（表 T-024a の `OP-22` の⑥）",
        "en": "The stamp from the unsavedEditsExist refusal that you asked the person about; needed when canDiscardUnsavedEdits is true. If the document changed after the refusal, GRS refuses with unsavedEditsExist again: ask the person again"
       }
+     },
+     {
+      "name": "appliesMspdiBaseline",
+      "type": "boolean",
+      "meaning": {
+       "ja": "MSPDI ファイルの前回予定も反映するか —— 省けば未定で、前回予定を持つ MSPDI ファイルの読み直しを `importNotApplied`（訳 `mspdiBaselineChoiceNeeded`）で拒む —— 人がチャットで答えた後だけ渡す（表 T-024a の `OP-4`、BGQA137 の問 8 の b）",
+       "en": "Whether GRS also applies the Baseline from the MSPDI file; undecided when left out. Pass appliesMspdiBaseline only after the person answers in the chat"
+      }
      }
     ],
     "returns": "Promise<ReopenOutcome>",
@@ -1018,7 +1030,8 @@
       "ファイルの全部を読めないとき（書きかけを含む）は、何も変えずに `openedFileUnreadable` で拒む。",
       "もう一度拒まれたら、AI は、ファイルが無いか壊れていることを人に告げる。",
       "答えの刻印が、ほかのプログラムがファイルに書いた刻印と違えば、ファイルがもう一度変わったか、ページが持つのが別のファイルである。",
-      "開いたファイルが MSPDI のときの刻印は、読んだ時刻である —— AI は刻印でなく `readDocument` で中身を確かめる。"
+      "開いたファイルが MSPDI のときの刻印は、読んだ時刻である —— AI は刻印でなく `readDocument` で中身を確かめる。",
+      "前回予定を持つ MSPDI ファイルを `appliesMspdiBaseline` なしで読み直すと、何も変えずに `importNotApplied`（訳 `mspdiBaselineChoiceNeeded`）で拒む —— AI は、MSPDI ファイルの前回予定も反映するかをチャットで人に聞き、答えを `appliesMspdiBaseline` に渡して呼び直す。"
      ],
      "en": [
       "Reads again the file that the person opened on the GRS page, and replaces the document on the screen with the content of the file.",
@@ -1029,7 +1042,8 @@
       "If GRS cannot read the whole file, for example while the other program is still writing the file, GRS changes nothing and refuses with openedFileUnreadable. Call reopenFile again after the other program finishes. If GRS refuses with openedFileUnreadable again, tell the person that the file is missing or broken.",
       "If the answer is noOpenedFile, call requestOpenFile.",
       "Compare the returned stamp with the stamp that the other program wrote: a different stamp means that the file changed again, or that the GRS page holds another file, even if openedFileName is the same.",
-      "When openedFileName ends in .xml (an MSPDI file), the returned stamp is the time when GRS read the file: check the content with readDocument instead of the stamp."
+      "When openedFileName ends in .xml (an MSPDI file), the returned stamp is the time when GRS read the file: check the content with readDocument instead of the stamp.",
+      "If the MSPDI file has a Baseline and you leave out appliesMspdiBaseline, GRS changes nothing and refuses with importNotApplied and the cause mspdiBaselineChoiceNeeded. Ask the person in the chat whether GRS should also apply the Baseline from the MSPDI file, then call reopenFile again with the answer as appliesMspdiBaseline."
      ]
     },
     "source": {
@@ -1867,7 +1881,7 @@
      },
      {
       "name": "cause",
-      "type": "'openInProgress' | 'documentInvalid' | 'canceledByUser'",
+      "type": "'openInProgress' | 'documentInvalid' | 'canceledByUser' | 'mspdiBaselineChoiceNeeded'",
       "meaning": {
        "ja": "GRS がインポートを文書に反映しなかった訳（`importNotApplied` のとき）—— 途中で思いがけない理由で失敗したときは省く（`FR-087` の 表 T-024a の `OP-20`）"
       },
@@ -2153,7 +2167,7 @@
      {
       "type": "'actualFinishBeforeActualStart'",
       "meaning": {
-       "ja": "（文書の欠陥）タスクの実績の最後の日（完了なら `actualFinish`、完了でなければ `stop`）が実績の始まり（`actualStart`）より前（表 T-220 の `IV-21`、JDG-4473、CR-919）"
+       "ja": "タスクの実績終了日（完了時の `actualFinish`）か実績最終日（進行中と中断中の `actualStop`）が実績開始日（`actualStart`）より前にある（表 T-220 の `IV-21`、JDG-4473、CR-919）。"
       }
      },
      {
@@ -3307,7 +3321,7 @@
       "name": "findingReason",
       "type": "string",
       "meaning": {
-       "ja": "指摘の観点の名 —— `dependencyCycle`・`selfDependency`・`duplicateDependency`・`milestoneStartDiffersFromFinish`・`percentCompleteWithoutActualStart`・`actualFinishWithoutActualStart`・`stopOrResumeWithoutActualStart`・`parentFinishedChildUnfinished`・`childrenFinishedParentUnfinished`・`parentPlanDatesDifferFromChildren`・`parentActualDatesDifferFromChildren`・`successorFinishedPredecessorUnfinished`・`successorFinishedPredecessorNotStarted`・`milestoneFinishedPredecessorUnfinished`・`planDatesViolateDependency`（表 T-310 の `VC-1`〜`VC-15`、`VC-8` は欠番 —— JDG-4786）、`dependencyBetweenParentAndChild`・`milestoneHasChildren`・`successorStartedPredecessorNotStarted`・`actualDatesViolateDependency`・`actualDateAfterStatusDate`・`parentProgressPointOutsideLeafDescendants`（表 T-311 の `VS-1`〜`VS-6`）、`actualStartMissing`・`finishPassedWithoutActualFinishOrStop`・`successorStartedPredecessorUnfinished`・`derivedParentUndetermined`・`milestoneAchievedWithoutActualFinish`（表 T-312 の `VO-1`〜`VO-5`）（JDG-4475）"
+       "ja": "指摘の観点の名 —— `dependencyCycle`・`selfDependency`・`duplicateDependency`・`milestoneStartDiffersFromFinish`・`parentFinishedChildUnfinished`・`childrenFinishedParentUnfinished`・`parentPlanDatesDifferFromChildren`・`parentActualDatesDifferFromChildren`・`successorFinishedPredecessorUnfinished`・`successorFinishedPredecessorNotStarted`・`milestoneFinishedPredecessorUnfinished`・`planDatesViolateDependency`（表 T-310 の `VC-1`〜`VC-4`・`VC-9`〜`VC-15`）、`dependencyBetweenParentAndChild`・`milestoneHasChildren`・`successorStartedPredecessorNotStarted`・`actualDatesViolateDependency`・`actualDateAfterStatusDate`・`parentProgressPointOutsideLeafDescendants`（表 T-311 の `VS-1`〜`VS-6`）、`actualStartMissing`・`successorStartedPredecessorUnfinished`・`derivedParentUndetermined`・`milestoneAchievedWithoutActualFinish`（表 T-312 の `VO-1`・`VO-3`〜`VO-5`）（JDG-4475）"
       }
      },
      {
@@ -3665,7 +3679,7 @@
       "name": "key",
       "type": "string",
       "meaning": {
-       "ja": "修正案の鍵 —— `<findingReason>:<taskUid>:<propertyField>:<相手のタスクの uid>` の形 —— 4 つ目は依存線の指摘のもう一方の端のタスクの `uid` で、同じタスクの 2 本の依存線の行を見分ける —— 行が持たない所は `-`（例 `actualFinishWithoutActualStart:7:actualStartField:-`、`dependencyBetweenParentAndChild:12:-:15`、BGQA88 の問 9、CR-919）"
+       "ja": "修正案の鍵 —— `<findingReason>:<taskUid>:<propertyField>:<相手のタスクの uid>` の形 —— 4 つ目は依存線の指摘のもう一方の端のタスクの `uid` で、同じタスクの 2 本の依存線の行を見分ける —— 行が持たない所は `-`（例 `dependencyBetweenParentAndChild:12:-:15`、BGQA88 の問 9、CR-919）"
       }
      },
      {
@@ -3693,7 +3707,7 @@
       "name": "propertyField",
       "type": "string | null",
       "meaning": {
-       "ja": "直すプロパティ —— `plannedStartField`・`plannedFinishField`・`plannedDateField`・`actualStartField`・`actualFinishField`・`actualDateField`・`resumeDateConfirmedField`・`parentTaskField`（表 T-016 の `PR-3`・`PR-47`・`PR-35`・`PR-4`・`PR-6`・`PR-36`・`PR-8`・`PR-15`）"
+       "ja": "直すプロパティ —— `plannedStartField`・`plannedFinishField`・`plannedDateField`・`actualStartField`・`actualFinishField`・`actualDateField`・`suspendedField`・`parentTaskField`（表 T-016 の `PR-3`・`PR-47`・`PR-35`・`PR-4`・`PR-6`・`PR-36`・`PR-8`・`PR-15`）"
       }
      },
      {
@@ -3936,7 +3950,7 @@
       "name": "action",
       "type": "string",
       "meaning": {
-       "ja": "択の直し（`deleteDependency`・`keepDependencyDeleteDuplicates`・`finishChildrenAtParentActualFinish`・`finishPredecessorsAtMilestoneActualFinish`・`markStarted`・`markFinished`・`markStillInProgress`・`clearSuspensionValues` ほか、JDG-4475）"
+       "ja": "択の直し（`deleteDependency`・`keepDependencyDeleteDuplicates`・`finishChildrenAtParentActualFinish`・`finishPredecessorsAtMilestoneActualFinish` ほか、JDG-4475）"
       }
      },
      {
@@ -4092,10 +4106,10 @@
       }
      },
      {
-      "name": "percentComplete",
-      "type": "number | null",
+      "name": "actualToPlannedDurationPercent",
+      "type": "number",
       "meaning": {
-       "ja": "進捗率（`SQ-11`）"
+       "ja": "予実期間比（%、`SQ-11`、`FR-012`）"
       }
      },
      {
@@ -4443,10 +4457,10 @@
       "optional": true
      },
      {
-      "name": "percentComplete",
-      "type": "number | null",
+      "name": "actualToPlannedDurationPercent",
+      "type": "number",
       "meaning": {
-       "ja": "完了率 —— 選ばなかった列は持たない"
+       "ja": "予実期間比（%、`FR-012`） —— 選ばなかった列は持たない"
       },
       "optional": true
      },
@@ -4624,9 +4638,9 @@
       }
      },
      {
-      "type": "'percentComplete'",
+      "type": "'actualToPlannedDurationPercent'",
       "meaning": {
-       "ja": "`AV-45` の `percentComplete`"
+       "ja": "`AV-45` の `actualToPlannedDurationPercent`"
       }
      },
      {

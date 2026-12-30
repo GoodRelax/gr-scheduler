@@ -50,6 +50,26 @@
    "rule": "IMPS-2121"
   },
   {
+   "grsJsonVersion": "2.0.0",
+   "kind": "renamed",
+   "entity": "Task",
+   "column": "stop",
+   "to": "actualStop"
+  },
+  {
+   "grsJsonVersion": "2.0.0",
+   "kind": "renamed",
+   "entity": "Task",
+   "column": "resume",
+   "to": "plannedResume"
+  },
+  {
+   "grsJsonVersion": "2.0.0",
+   "kind": "removed",
+   "entity": "Task",
+   "column": "percentComplete"
+  },
+  {
    "grsJsonVersion": "2.1.0",
    "kind": "converted",
    "entity": "Task",

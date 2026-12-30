@@ -155,7 +155,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `isWorkingTimeSetUnlikeDay` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#isWorkingTimeSetUnlikeDay` | PI-1 | 当てる時間帯の 1 組の合計が `Project.minutesPerDay` と違うか。 |
 | `lagOfWorkingDays` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#lagOfWorkingDays` | PI-1 | 稼働日のラグを、保存する 0.1 分にする（`FR-009`・`AT-47`） |
 | `lagWorkingDaysOf` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#lagWorkingDaysOf` | PI-1 | ラグを稼働日で読む。 |
-| `lastDayForLength` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#lastDayForLength` | PI-1 | `actualStart` と長さから実績の最後の日を置く。 |
+| `lastDayForLength` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#lastDayForLength` | PI-1 | GRS は `actualStart` と実績の期間から実績最終日を求める。 |
 | `LeaderTarget` | entry | type | `src/entity/document-model/schedule/schedule-entities.ts#LeaderTarget` | PI-1 | 型。 |
 | `leaderTaskGroupIdOf` | entry | function | `src/entity/document-model/schedule/schedule-search.ts#leaderTaskGroupIdOf` | -- | function leaderTaskGroupIdOf(schedule: ScheduleData, box: CommentBox): string \| null |
 | `ManualEditTarget` | entry | interface | `src/entity/document-model/schedule/delay-fix-methods.ts#ManualEditTarget` | PI-1 | 型。 |
@@ -208,7 +208,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `standardTimeZoneKeyForSystem` | entry | function | `src/entity/document-model/schedule/time-zone.ts#standardTimeZoneKeyForSystem` | PI-1 | この PC の標準時（1 月 1 日と 7 月 1 日の UTC の差の小さいほう）を、表 T-376 の標準時の行の鍵へ寄せる（`FR-156`） |
 | `standardTimeZoneKeyOf` | entry | function | `src/entity/document-model/schedule/time-zone.ts#standardTimeZoneKeyOf` | PI-1 | 標準時の UTC の差から 表 T-376 の標準時の行の鍵を引く |
 | `StandardUtcOffset` | entry | type | `src/entity/document-model/schedule/schedule-entities.ts#StandardUtcOffset` | PI-1 | 型。 |
-| `startColumnDayOf` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#startColumnDayOf` | PI-1 | `Task` の開始の側の列（`start`・`actualStart`・`resume`）の日時の字を、`startSideOf` の側で読んだ日。 |
+| `startColumnDayOf` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#startColumnDayOf` | PI-1 | GRS は `Task` の `start`・`actualStart`・`plannedResume` の日時を `startSideOf` が示す側で読む。 |
 | `startSideOf` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#startSideOf` | PI-1 | `Task` の開始の側の列をどちらの側で読むか。 |
 | `statedOrDerivedParentsOf` | entry | function | `src/entity/document-model/schedule/delay-diagnosis.ts#statedOrDerivedParentsOf` | PI-1 | どの `Task` の親タスクも、明記・導いた親タスク（表 T-318 の `IP-2`）・決まらない（`VO-4`、候補は `IP-4` の並び）・根（`IP-5`）のどれかで答える。 |
 | `StoredText` | entry | type | `src/entity/document-model/schedule/calendar-day.ts#StoredText` | PI-1 | 型。 |
@@ -271,7 +271,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `workingSpansReader` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#workingSpansReader` | PI-1 | 日ごとの稼働時間の区間を返す読み手（索引は 1 度だけ作る）。 |
 | `WorkingTime` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#WorkingTime` | PI-1 | 型。 |
 | `WorkingTimeCounter` | entry | interface | `src/entity/document-model/schedule/working-calendar.ts#WorkingTimeCounter` | PI-1 | 型。 |
-| `workingTimeCounterOf` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#workingTimeCounterOf` | PI-1 | 予定の期間と実績の長さ（分）を、1 回の数え直しの間くり返して数える数え手（暦の索引は初めて要るときに 1 度だけ作る）。 |
+| `workingTimeCounterOf` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#workingTimeCounterOf` | PI-1 | GRS は予実期間比の計算で予定と実績の期間を分で数える。 |
 | `workingTimesBreach` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#workingTimesBreach` | PI-1 | 時間帯の組が `05-07-design.md` の 表 T-220 の `IV-24` に反する理由。 |
 | `WorkingTimeSet` | entry | interface | `src/entity/document-model/schedule/working-calendar.ts#WorkingTimeSet` | -- | interface WorkingTimeSet |
 | `workingTimeSetOf` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#workingTimeSetOf` | PI-1 | 文書の稼働日の時間帯の 1 組と、違う組を持つ曜日。 |
@@ -440,7 +440,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | name | reach | kind | declared in | T-064 | what it is for / its declaration |
 | --- | --- | --- | --- | --- | --- |
 | `allOneLevelPressOf` | entry | function | `src/entity/layout-engine/schedule-layout/placed-task-groups.ts#allOneLevelPressOf` | PI-5 | 頭の「すべて 1 階層展開」と「すべて 1 階層折りたたみ」の押し（表 T-015 の `HR-9`・`HR-10`）が選ぶタスクグループと、押しの前後で折りたたまれているタスクグループの数が変わるか（表 T-051 の `HF-22`・`HF-23`、`IMPS-1980`）を返す。 |
-| `assigneeAnchorOf` | entry | function | `src/entity/layout-engine/schedule-layout/label-placement.ts#assigneeAnchorOf` | PI-5 | 担当と進捗のラベルの右端を合わせる位置。 |
+| `assigneeAnchorOf` | entry | function | `src/entity/layout-engine/schedule-layout/label-placement.ts#assigneeAnchorOf` | PI-5 | GRS は担当ラベルと予実期間比ラベルの右端を合わせる。 |
 | `charUnits` | entry | function | `src/entity/layout-engine/schedule-layout/label-width.ts#charUnits` | PI-5 | 1 字の単位数（`FR-093` の全角 2・半角 1、境は U+0100）。 |
 | `clockTextOf` | entry | function | `src/entity/layout-engine/schedule-layout/name-label.ts#clockTextOf` | PI-5 | 瞬間の時刻を 24 時間制、時を 0 で埋めず分を 2 桁で書く（`FR-158` の 表 T-375） |
 | `cursorInstantAtX` | entry | function | `src/entity/layout-engine/schedule-layout/schedule-layout.ts#cursorInstantAtX` | PI-5 | `Dual Cursor` の線が立つ瞬間 —— `FR-103` の 表 T-378 の単位で寄せる。 |
@@ -762,7 +762,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `confirmationOwedBy` | entry | function | `src/use-case/edit-document/deletion-confirmations.ts#confirmationOwedBy` | PI-9 | 削除の書き込みのバッチが 表 T-234 の問い（`QN-1`・`QN-2`・`QN-10`）を負うかを決め、負うなら消える `Task` の名を挙げた問いを返す —— 連鎖は 表 T-050 の `CD-1`・`CD-2`・`CD-6` |
 | `CycledPlanActual` | entry | interface | `src/use-case/edit-document/task-plan-actual.ts#CycledPlanActual` | -- | interface CycledPlanActual |
 | `CycleSurroundings` | entry | interface | `src/use-case/edit-document/task-plan-actual.ts#CycleSurroundings` | -- | interface CycleSurroundings |
-| `cycleTaskProgressStatus` | entry | function | `src/use-case/edit-document/task-plan-actual.ts#cycleTaskProgressStatus` | PI-9 | 表 T-108 の `CM-15` の効果を求める。 |
+| `cycleTaskProgressStatus` | entry | function | `src/use-case/edit-document/task-plan-actual.ts#cycleTaskProgressStatus` | -- | function cycleTaskProgressStatus( task: Task, remembered: RememberedActual \| null, around: CycleSurroundings = { startSide: task.start, floorDay: task.start,... |
 | `DeletionQuestion` | entry | interface | `src/use-case/edit-document/deletion-confirmations.ts#DeletionQuestion` | PI-9 | 型。 |
 | `DependencyCommand` | entry | type | `src/use-case/edit-document/edit-dependency.ts#DependencyCommand` | -- | type DependencyCommand = \| |
 | `DependencyEdge` | entry | type | `src/use-case/edit-document/edit-dependency.ts#DependencyEdge` | -- | type DependencyEdge = 'start' \| 'finish' |
@@ -803,7 +803,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ProjectCommand` | entry | type | `src/use-case/edit-document/edit-project.ts#ProjectCommand` | -- | type ProjectCommand = \| |
 | `ProjectProfileFields` | entry | type | `src/use-case/edit-document/edit-project.ts#ProjectProfileFields` | -- | type ProjectProfileFields = EditProjectSet |
 | `reasonOfInvariant` | entry | function | `src/use-case/edit-document/edit-document.ts#reasonOfInvariant` | PI-9 | 文書の不変条件の行（`IV-`）を `AV-22` の理由へ写す |
-| `recountedPercentComplete` | entry | function | `src/use-case/edit-document/percent-complete.ts#recountedPercentComplete` | PI-9 | 文書の全 `Task` の完了率を日付から数え直し、値が変わった `Task` の uid を答える（`FR-012`）。 |
+| `recountedPercentComplete` | entry | function | `src/use-case/edit-document/percent-complete.ts#recountedPercentComplete` | -- | function recountedPercentComplete( schedule: ScheduleData, datesForCounting?: |
 | `Refusal` | entry | type | `src/use-case/edit-document/edit-document.ts#Refusal` | PI-9 | 型。 |
 | `refused` | entry | function | `src/use-case/edit-document/edit-document.ts#refusedEdit` | -- | function refusedEdit(refusals: readonly Refusal[]): EditResult |
 | `refusedEdit` | entry | function | `src/use-case/edit-document/edit-document.ts#refusedEdit` | -- | function refusedEdit(refusals: readonly Refusal[]): EditResult |
@@ -3113,7 +3113,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `isDeliveringNoticesIn` | entry | function | `src/use-case/advance-screen-session/session-readings.ts#isDeliveringNoticesIn` | PI-39 | 変更を届けている最中か（表 T-286） ⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した） |
 | `isEditingFieldIn` | entry | function | `src/use-case/advance-screen-session/session-readings.ts#isEditingFieldIn` | PI-39 | 入力欄を編集している最中か（表 T-292） ⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した） |
 | `isFilteredByChecks` | entry | function | `src/use-case/advance-screen-session/schedule-filter.ts#isFilteredByChecks` | PI-39 | 表の表示で日程抽出（表 T-353）が掛かっているか ⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した） |
-| `isFlowSurface` | entry | function | `src/use-case/advance-screen-session/session-readings.ts#isFlowSurface` | PI-39 | 面の名がファイルの流れの面（`U-56`・`U-61`・`U-62`）か ⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した） |
+| `isFlowSurface` | entry | function | `src/use-case/advance-screen-session/session-readings.ts#isFlowSurface` | PI-39 | 面の名がファイルの流れの面（`U-56`・`U-61`・`U-62`・`U-72`・`U-73`）か ⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した） |
 | `isHelpStandingIn` | entry | function | `src/use-case/advance-screen-session/screen-values.ts#isHelpStandingIn` | PI-39 | ヘルプが立っているか（`helpDisplayStateMachine` が `shown.normal` か `shown.maximized`）。 |
 | `isQuestionAskedIn` | entry | function | `src/use-case/advance-screen-session/session-readings.ts#isQuestionAskedIn` | PI-39 | 問いを出している最中か（表 T-290） ⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した） |
 | `isRecordingInteractionsIn` | entry | function | `src/use-case/advance-screen-session/session-readings.ts#isRecordingInteractionsIn` | PI-39 | 操作を記録している最中か（表 T-295） ⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した） |
@@ -3142,7 +3142,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `questionIn` | entry | function | `src/use-case/advance-screen-session/session-readings.ts#questionIn` | PI-39 | 出している問い、無ければ `null` ⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した） |
 | `reasonOfImportRefusal` | entry | function | `src/use-case/advance-screen-session/outcome-notification-reasons.ts#reasonOfImportRefusal` | PI-39 | `pure`。 |
 | `reasonOfWriteRefusal` | entry | function | `src/use-case/advance-screen-session/outcome-notification-reasons.ts#reasonOfWriteRefusal` | PI-39 | `pure`。 |
-| `RECOUNTED_PERCENT_COMPLETE_REASON` | entry | const | `src/use-case/advance-screen-session/outcome-notification-reasons.ts#RECOUNTED_PERCENT_COMPLETE_REASON` | PI-39 | 格納済みの完了率を数え直した知らせ（`RS-52`） ⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した） |
+| `RECOUNTED_PERCENT_COMPLETE_REASON` | entry | const | `src/use-case/advance-screen-session/outcome-notification-reasons.ts#RECOUNTED_PERCENT_COMPLETE_REASON` | -- | const RECOUNTED_PERCENT_COMPLETE_REASON: NotificationReason = 'RS-52' |
 | `savedDocumentAfter` | entry | function | `src/use-case/advance-screen-session/advance-screen-session.ts#savedDocumentAfter` | PI-39 | 出来事の後に保存済みとみなす文書を答える —— 未保存の印を落とす出来事（保存・開いた文書のインポートの反映・新しい文書・起動時の文書）の後で未保存の編集が無ければ、いま持っている文書を、ほかは持っていた文書を答える（`IMPS-979`）。 |
 | `ScreenSession` | entry | interface | `src/use-case/advance-screen-session/advance-screen-session.ts#ScreenSession` | PI-39 | 型。 |
 | `ScreenValues` | entry | interface | `src/use-case/advance-screen-session/screen-values.ts#ScreenValues` | PI-39 | 型。 |
@@ -3614,7 +3614,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 
 | name | reach | kind | declared in | T-064 | what it is for / its declaration |
 | --- | --- | --- | --- | --- | --- |
-| `holdsWorkValues` | entry | function | `src/use-case/write-back-to-wbs-master/write-back-to-wbs-master.ts#holdsWorkValues` | PI-65 | 作業量の値を持つ文書か（表 T-033 の `EX-3`） |
+| `holdsWorkValues` | entry | function | `src/use-case/write-back-to-wbs-master/write-back-to-wbs-master.ts#holdsWorkValues` | -- | function holdsWorkValues(document: Document): boolean |
 
 ## FoldTaskGroups (PI-66, `src/use-case/fold-task-groups/fold-task-groups.ts`)
 
@@ -3622,4 +3622,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1553 name(s) leave through a public entry (1003 of them published by table T-064), 1744 more are exported by a file and not by its entry.
+Totals: 1553 name(s) leave through a public entry (999 of them published by table T-064), 1744 more are exported by a file and not by its entry.

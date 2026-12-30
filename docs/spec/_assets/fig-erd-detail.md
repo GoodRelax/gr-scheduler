@@ -39,7 +39,7 @@ erDiagram
         Assignment[] assignments "GRS"
         オブジェクトの配列 passthroughAssignments "Carry"
         TaskGroup[] taskGroups "GRS"
-        BaselineTask[] baselineTasks "GRS"
+        BaselineTask[] baselineTasks "Consume"
         HighlightBox[] highlightBoxes "GRS"
         CommentBox[] commentBoxes "GRS"
     }
@@ -97,14 +97,13 @@ erDiagram
     Task {
         整数 **uid** PK "Own・Uid"
         文字列 name "Own・1〜512 字"
-        日時 start "Own"
-        日時 finish "Own"
-        日時 stop "Own"
-        日時 resume "Own"
-        真偽 resumeValid "Own"
+        日時 start "Consume"
+        日時 finish "Consume"
+        日時 actualStop "Consume"
+        日時 plannedResume "Consume"
+        真偽 isSuspended "Consume"
         真偽 milestone "Own"
-        整数 percentComplete "Own・0 以上"
-        日時 actualStart "Own"
+        日時 actualStart "Consume"
         日時 actualFinish "Own"
         整数 **calendarUid** FK "Consume・Uid"
         日時 deadline "Own"
@@ -157,10 +156,10 @@ erDiagram
         文字列 allowedEditorGroupName "GRS・1〜512 字"
     }
     BaselineTask {
-        整数 **uid** PK "GRS・Uid"
+        整数 **uid** PK "Consume・Uid"
         文字列 name "GRS・1〜512 字"
-        日時 start "GRS"
-        日時 finish "GRS"
+        日時 start "Consume"
+        日時 finish "Consume"
         真偽 milestone "GRS"
     }
     HighlightBox {
@@ -306,7 +305,7 @@ erDiagram
 | ET-9 | `Resource` | 担当 1 人（または 1 つの資源） | `uid` | エクスポートする | あり | FR-008, FR-099 |
 | ET-10 | `Assignment` | どの担当がどのタスクに就くか | `uid` | エクスポートする | あり | FR-008 |
 | ET-4 | `TaskGroup` | タスクグループ。1 本のタスクグループレーンと、タスクグループパネルの 1 行 | `id` | **エクスポートしない** | — | FR-004, FR-085 |
-| ET-18 | `BaselineTask` | 前回予定のタスク 1 つ。輪郭を重ねて描くためだけに持つ | `uid` | **エクスポートしない** | — | FR-015 |
+| ET-18 | `BaselineTask` | GRS は前回予定のタスクを uid で現在のタスクと対応付ける（`FR-015`）。 | `uid` | エクスポートする | — | FR-015 |
 | ET-14 | `HighlightBox` | ハイライトボックス 1 つ。日付とタスクグループの範囲を囲む | `id` | **エクスポートしない** | — | FR-320, FR-322 |
 | ET-13 | `CommentBox` | コメントボックス 1 つ。引出し線の付いた文の箱。線先は `leaderTarget` が持つ | `id` | **エクスポートしない** | — | FR-019, FR-097 |
 | ET-22 | `LeaderTarget` | コメントボックスの線先。自由点・タスク・ハイライトボックスのどれかに立つ | — （コメントボックスの下での位置が表す） | **エクスポートしない** | — | FR-019, FR-323 |
@@ -321,7 +320,7 @@ erDiagram
 | ET-29 | `UtcInstant` | UTC の時刻（秒まで） | — | **エクスポートしない** | — | FR-024, FR-063 |
 | ET-30 | `StandardUtcOffset` | 標準時の UTC との差（夏時間を足さない） | — | **エクスポートしない** | — | FR-156 |
 | ET-31 | `MspdiValue` | 1 つの MSPDI の値（文字列・配列・子要素名をキーにするオブジェクト） | — | **エクスポートしない** | — | FR-021 |
-| ET-32 | `Passthrough` | 1 つの実体の MSPDI の子要素のうち、GRS が使わないもの（`grs.passthrough`）。鍵は要素の名である。⚠️ ただし `#` で始まる鍵は要素ではなく、GRS が自分のために持つ控えの鍵である（全数は `spec-ch4-13.md` の 表 T-748 —— `Project` の `#xmlns`、`Task` の `#StopCountedFrom`・`#ImportedOutlineNumber`）—— XML の要素の名は `#` を含めないので、控えの鍵は要素の名と重ならない。エクスポートは、`#` で始まる鍵を先頭の字で判じて MSPDI の子に書かない（`EX-17`・`EX-18`）。人も AI も控えの鍵とその値を足さず、名を変えず、書き換えず、消さない。⚠️ ただし `Project` の `grs.passthrough` の鍵 `Calendars`・`Tasks`・`Resources`・`Assignments` は、同じ名の MSPDI の一覧の、行でない子だけを持つ —— 行（`Calendar`・`Task`・`Resource`・`Assignment`）は GRS の実体として持つ。⭐ 例: `Task` の `#ImportedOutlineNumber` は、インポートしたときの `Task/OutlineNumber` の字である。エクスポートは木から作り直した道すじ（表 T-059 の `DV-6`）を `Task/OutlineNumber` に書き、木の親か段が `#ImportedOutlineNumber` の示すものと変わったタスク、`WBS` を作り直したタスクの子孫、持ち越す字が作り直した字と重なるタスクだけ、`WBS`・`WBSLevel` を作り直す（`DV-16`・`DV-17`） | — | **エクスポートしない** | — | FR-021 |
+| ET-32 | `Passthrough` | GRS は MSPDI の子要素を要素名で持つ（`grs.passthrough`）。GRS は `FR-057` の出力規則を原値より優先する。GRS は `#` で始まる控えの鍵を MSPDI に書かない（表 T-748、`EX-17`・`EX-18`）。人と AI は控えの鍵と値を維持する。GRS は `Project` の `Calendars`・`Tasks`・`Resources`・`Assignments` に一覧の行以外の子だけを持つ。GRS は各行を実体として持つ。GRS は `Task` の `#ImportedOutlineNumber` に取り込み時の `OutlineNumber` を記録する。GRS は `DV-6`・`DV-16`・`DV-17` に従って道すじと WBS を書く。 | — | **エクスポートしない** | — | FR-021 |
 | ET-15 | `MspdiElement` | GRS が実体として持たない MSPDI の要素まるごと（通過のリストの要素） | — | **エクスポートしない** | — | FR-021 |
 | ET-33 | `ColorSide` | 色の片側（明るいテーマか暗いテーマ）の値 | — | **エクスポートしない** | — | FR-007 |
 | ET-34 | `Color` | 色。テーマ色・パレットの名・自分で決めた色の 3 通り | — | **エクスポートしない** | — | FR-007, FR-041 |
@@ -418,7 +417,7 @@ erDiagram
 | AT-195 | `ScheduleData` | `passthroughAssignments.precedingAssignmentUid` | 整数（`Uid`） | 可 | FK | Carry | — | 前にある、いちばん近い割当の uid（先頭では書かない）。MSPDI でこの要素より前にある、assignments[] の中のいちばん近い割当の uid。キーが無いと、その要素は先頭に来る。値が等しいときは、配列の順を保つ |
 | AT-196 | `ScheduleData` | `passthroughAssignments.mspdiElement` | `MspdiElement` | 否 | — | Carry | — | MSPDI の要素（構造と名のまま） |
 | AT-197 | `ScheduleData` | `taskGroups` | `TaskGroup[]` | 可 | — | GRS | — | タスクグループ。タスクグループはチャートの 1 行（タスクグループレーン）で、GRS は grs.taskGroupId でそのタスクグループを指すタスクを、すべてその行に描く。タスクグループは、WBS のタスクの親子とは別の、自分の木を作る。この配列は深さ優先で並べる |
-| AT-198 | `ScheduleData` | `baselineTasks` | `BaselineTask[]` | 可 | — | GRS | — | 前回予定。前回予定は、前のタスクの日付を保存したコピーである。前回予定のタスクは形を持たない。各前回予定輪郭は、同じ uid を持つ今のタスクの形を使う |
+| AT-198 | `ScheduleData` | `baselineTasks` | `BaselineTask[]` | 可 | — | Consume | `Task/Baseline` | GRS は前回予定の開始と終了を MSPDI の各タスクの Baseline 番号 0 と対応付ける（`FR-015`）。GRS は前回予定を置き換える前に利用者に確認する。GRS は同じ uid の現在のタスクの形で前回予定輪郭を描く。 |
 | AT-199 | `ScheduleData` | `highlightBoxes` | `HighlightBox[]` | 可 | — | GRS | — | ハイライトボックス。ハイライトボックスは、タスクグループレーンズの中で、タスクグループの範囲にわたって日の範囲を示す矩形である |
 | AT-200 | `ScheduleData` | `commentBoxes` | `CommentBox[]` | 可 | — | GRS | — | コメントボックス。タスクグループレーンズの中のコメントボックス。各コメントボックスの引出し線は、タスク、ハイライトボックス、または何にも付かない点を指す |
 | AT-1 | `Project` | `uid` | 文字列（16 字以下） | 可 | — | Own | `Project/UID` | 一意な識別子（文字列）。プロジェクトの識別子。MSPDI の Project の UID と同じで、文字列で書く。MSPDI にもある物（タスク・担当・割当・カレンダー）は整数の uid を持ち、GRS だけが定める物（タスクグループ・ハイライトボックス・コメントボックス）は UUID の id を持つ |
@@ -434,7 +433,7 @@ erDiagram
 | AT-12 | `Project` | `startDate` | 日時 | 可 | — | Own | `Project/StartDate` | プロジェクトの開始日 |
 | AT-18 | `Project` | `calendarUid` | 整数（`Uid`） | 可 | FK | Consume | `Project/CalendarUID` | 稼働日を数えるカレンダー。このキーが無いか、calendars[] のどの uid にも当たらないとき、GRS は isBaseCalendar が true の最初のカレンダーを使い、それも無ければ組み込みの月曜〜金曜のカレンダーを使う |
 | AT-154 | `Project` | `defaultStartTime` | 時刻 | 可 | — | Own | `Project/DefaultStartTime` | 既定の開始時刻。GRS は、GRS が日単位で決める開始に、この時刻を付ける。キーが無いとき、GRS は 08:00:00 を使う |
-| AT-155 | `Project` | `defaultFinishTime` | 時刻 | 可 | — | Own | `Project/DefaultFinishTime` | 既定の終了時刻。GRS は、GRS が日単位で決める終了の側の日時（タスクとベースラインのタスクの終了・実績の終了・中断の最後の日・期限・基準日）と、マイルストーンの開始・実績の開始・再開・終了に、既定の終了時刻を付ける。キーが無いとき、GRS は 17:00:00 を使う。既定の終了時刻が `00:00:00` の文書では、GRS も書く者も、ある日の終了の側の日時とマイルストーンの開始・実績の開始・再開・終了を、その日の翌日の `00:00:00` で書き（`00:00:00` は 24:00、その日の終わり）、GRS はその日の終わりと読む（`01-04-requirements.md` の 表 T-641 の `IMPS-909`） |
+| AT-155 | `Project` | `defaultFinishTime` | 時刻 | 可 | — | Own | `Project/DefaultFinishTime` | GRS は日単位で決めるタスクと前回予定の終了日、実績終了日、実績最終日、期限、基準日に既定の終了時刻を使う。GRS はマイルストーンの開始日、実績開始日、再開予定日にも終了時刻を使う。GRS は既定の終了時刻を省いた文書に `S-483` を使う。終了時刻が `00:00:00` のとき、GRS は日 D の終わりを翌日の `00:00:00` と書き、日 D の終わりと読む（`IMPS-909`）。 |
 | AT-14 | `Project` | `minutesPerDay` | 整数 | 可 | — | Own | `Project/MinutesPerDay` | 1 日の稼働の分。キーが無いとき、GRS は 480 を使う。1 日の稼働時間の合計がこの値と違うとき、GRS は開くときに警告する |
 | AT-15 | `Project` | `minutesPerWeek` | 整数 | 可 | — | Own | `Project/MinutesPerWeek` | 1 週あたりの分数 |
 | AT-16 | `Project` | `daysPerMonth` | 整数 | 可 | — | Own | `Project/DaysPerMonth` | 1 か月あたりの日数 |
@@ -468,16 +467,15 @@ erDiagram
 | AT-162 | `WorkingTime` | `toTime` | 時刻 | 可 | — | Own | `…/WorkingTimes/WorkingTime/ToTime` | 時間帯の終わり（`xsd:time` の字面、1 分の単位）。⭐ `00:00:00` は 24:00（その日の終わり）と読む（`05-07-design.md` の 表 T-220 の `IV-24`）。`00:00:00` 〜 `00:00:00` の 1 本は 1 日の全部であり、24 時間稼働のカレンダーは、稼働する曜日ごとにこの 1 本を持つ |
 | AT-24 | `Task` | `uid` | 整数（`Uid`） | 否 | PK | Own | `Task/UID` | 文書内で一意・不変。**値から意味を読まない** |
 | AT-27 | `Task` | `name` | 文字列（1〜512 字） | 可 | — | Own | `Task/Name` | タスク名 |
-| AT-28 | `Task` | `start` | 日時 | 否 | — | Own | `Task/Start` | 予定の開始 |
-| AT-29 | `Task` | `finish` | 日時 | 否 | — | Own | `Task/Finish` | 予定の終了 |
-| AT-141 | `Task` | `stop` | 日時 | 可 | — | Own | `Task/Stop` | 作業が止まった時。GRS はタスクを完了にするとき、stop を消す。そのあとは、actualFinish が終わりを持つ |
-| AT-37 | `Task` | `resume` | 日時 | 可 | — | Own | `Task/Resume` | 中断中に、残りが始まる予定の日 |
-| AT-38 | `Task` | `resumeValid` | 真偽 | 可 | — | Own | `Task/ResumeValid` | 再開日が有効か。書いた false だけが、再開日のない中断を示す。GRS は再開日を書くたびに true も書く |
+| AT-28 | `Task` | `start` | 日時 | 否 | — | Consume | `Task/Start` | GRS は Start を予定開始日として読む。GRS は表 T-764 に従って Start を書く。 |
+| AT-29 | `Task` | `finish` | 日時 | 否 | — | Consume | `Task/Finish` | GRS は Finish を予定終了日として読む。GRS は表 T-764 に従って Finish を書く。 |
+| AT-141 | `Task` | `actualStop` | 日時 | 可 | — | Consume | `Task/Stop` | GRS は進行中と中断中のタスクの実績最終日を記録する（`IMPS-395`）。 |
+| AT-37 | `Task` | `plannedResume` | 日時 | 可 | — | Consume | `Task/Resume` | GRS は中断中のタスクの再開予定日が決まっているときだけ再開予定日を記録する。 |
+| AT-38 | `Task` | `isSuspended` | 真偽 | 可 | — | Consume | `Task/Resume` | GRS は中断中だけ true を記録する。GRS は再開予定日の有無を plannedResume で区別する。 |
 | AT-30 | `Task` | `milestone` | 真偽 | 可 | — | Own | `Task/Milestone` | マイルストーンか。**既定は `false`** |
-| AT-39 | `Task` | `percentComplete` | 整数（0 以上） | 可 | — | Own | `Task/PercentComplete` | 完了率。実績の稼働時間（actualStart から actualFinish か stop まで）を予定の稼働時間で割り、100 を掛けて丸める。GRS は上限で抑えない。マイルストーンなど、予定の稼働時間が 0 のとき、この値は `actualFinish` があれば 100、なければ 0 である。actualStart があり、actualFinish も stop も無いタスクは、実績の稼働時間を 0 と数える。`percentComplete` は計算した値である —— 実績の稼働時間を予定の稼働時間で割る。完了したタスクの値は 100 より小さいことも大きいこともある。例えば 200 は、予定の 2 倍の稼働時間が掛かったことを表す。タスクが完了するのは `actualStart` と `actualFinish` の両方が値を持つときに限る。`stop` はそれまでに実際に作業した最後の日を表し、完了や中断を意味しない。 |
-| AT-34 | `Task` | `actualStart` | 日時 | 可 | — | Own | `Task/ActualStart` | 実績の開始。空 = 未着手 |
-| AT-36 | `Task` | `actualFinish` | 日時 | 可 | — | Own | `Task/ActualFinish` | 実績の終了。percentComplete が 100 でも、完了を意味しない |
-| AT-33 | `Task` | `calendarUid` | 整数（`Uid`） | 可 | FK | Consume | `Task/CalendarUID` | 交換相手のタスクごとのカレンダー。稼働日の数え上げには使わない（`FR-054`） |
+| AT-34 | `Task` | `actualStart` | 日時 | 可 | — | Consume | `Task/ActualStart` | GRS は着手後のタスクの実績開始日を記録する。 |
+| AT-36 | `Task` | `actualFinish` | 日時 | 可 | — | Own | `Task/ActualFinish` | GRS は完了したタスクだけに実績終了日を記録する。 |
+| AT-33 | `Task` | `calendarUid` | 整数（`Uid`） | 可 | FK | Consume | `Task/CalendarUID` | GRS は MSPDI のタスクのカレンダーを記録する。GRS は稼働時間の計算と出力にプロジェクトカレンダーを使う（`FR-054`・`FR-057`）。 |
 | AT-31 | `Task` | `deadline` | 日時 | 可 | — | Own | `Task/Deadline` | 期限 |
 | AT-206 | `Task` | `hyperlink` | 文字列（1〜512 字） | 可 | — | Own | `Task/Hyperlink` | リンクのタイトル |
 | AT-207 | `Task` | `hyperlinkAddress` | 文字列（1〜512 字） | 可 | — | Own | `Task/HyperlinkAddress` | リンク先の URL |
@@ -491,7 +489,7 @@ erDiagram
 | AT-209 | `Task` | `grs.style` | `TaskStyle` | 否 | — | GRS | — | 見た目（型 TaskStyle） |
 | AT-61 | `Task` | `grs.taskGroupId` | 文字列（UUID） | 否 | FK | GRS | — | 載せるタスクグループ |
 | AT-210 | `Task` | `grs.importOrigin` | `ImportOrigin` | 可 | — | GRS | — | インポート元の控え（型 ImportOrigin。インポートしたタスクだけ）。GRS で作ったタスクは importOrigin を持たない |
-| AT-43 | `Task` | `grs.passthrough` | `Passthrough` | 可 | — | Carry | — | 持ち越した MSPDI の値。このタスクの MSPDI の値のうち、GRS が使わないもの。GRS はそれらを MSPDI へ書き戻すために持つ。⚠️ `#` で始まる鍵は要素ではなく、GRS の控えの鍵である（`#StopCountedFrom`・`#ImportedOutlineNumber`、`ET-32`）—— MSPDI へ書かない |
+| AT-43 | `Task` | `grs.passthrough` | `Passthrough` | 可 | — | Carry | — | GRS はタスクの持ち回りの値を要素名で引く（`ET-32`）。GRS は `FR-057` が作り直す値と省く値の原値を戻さない。 |
 | AT-42 | `Task` | `predecessorLinks` | `PredecessorLink[]` | 可 | — | Consume | `Task/PredecessorLink` | 先行への結び付き |
 | AT-45 | `PredecessorLink` | `predecessorUid` | 整数（`Uid`） | 否 | FK | Consume | `PredecessorLink/PredecessorUID` | 先行タスク。**後続は入れ子の位置が表す** |
 | AT-46 | `PredecessorLink` | `type` | 整数（列挙 4 値） | 否 | — | Consume | `PredecessorLink/Type` | 依存の種類（判別子ではない） |
@@ -526,10 +524,10 @@ erDiagram
 | AT-215 | `TaskGroup` | `hyperlink` | 文字列（1〜512 字） | 可 | — | GRS | — | リンクのタイトル。タスクグループのリンクのタイトルで、アドレスではない |
 | AT-153 | `TaskGroup` | `showMode` | 列挙（4 値） | 可 | — | GRS | — | この帯を出すかの意図（書かなければ automatic。hidden と hiddenUntilZoomIn は配下も隠す）。このタスクグループについて人が望むこと。"shown": 祖先がこのタスクグループを隠さない限り、GRS はどの深さでもこのタスクグループを描く。"hidden": GRS はこのタスクグループと配下のすべてのタスクグループを隠す。"automatic": GRS は、automaticallyShownDepth、ピン、見えている配下のタスクグループへの道から決める。"hiddenUntilZoomIn": 次の縦のズームインまで、GRS はこのタスクグループと配下のすべてのタスクグループを隠す。⭐ GRS は、この鍵を文書が持つとおりにエクスポートする —— 鍵の無い帯はエクスポートしても鍵を持たず（鍵が無いことが automatic を言う。値の無い鍵は書かない）、編集が値を書いた帯は automatic も値のまま書く。**既定は `'automatic'`** |
 | AT-144 | `TaskGroup` | `allowedEditorGroupName` | 文字列（1〜512 字） | 可 | — | GRS | — | 編集してよい組の名。このタスクグループのタスクを編集してよい人の組の名。GRS はそれらのタスクを、どの人にもどの AI エージェントにも読み取り専用として扱う。GRS は単体では自分の組を持たないからである |
-| AT-134 | `BaselineTask` | `uid` | 整数（`Uid`） | 否 | PK | GRS | — | 重ねる相手での識別子。**現在の文書のタスクとはこの一致で対応づける**（`FR-015`） |
+| AT-134 | `BaselineTask` | `uid` | 整数（`Uid`） | 否 | PK | Consume | `Task/UID` | 重ねる相手での識別子。**現在の文書のタスクとはこの一致で対応づける**（`FR-015`） |
 | AT-135 | `BaselineTask` | `name` | 文字列（1〜512 字） | 可 | — | GRS | — | タスク名 |
-| AT-136 | `BaselineTask` | `start` | 日時 | 否 | — | GRS | — | 前回予定の開始 |
-| AT-137 | `BaselineTask` | `finish` | 日時 | 否 | — | GRS | — | 前回予定の終了 |
+| AT-136 | `BaselineTask` | `start` | 日時 | 否 | — | Consume | `Task/Baseline/Start` | 前回予定の開始 |
+| AT-137 | `BaselineTask` | `finish` | 日時 | 否 | — | Consume | `Task/Baseline/Finish` | 前回予定の終了 |
 | AT-138 | `BaselineTask` | `milestone` | 真偽 | 可 | — | GRS | — | マイルストーンとして描くか。**既定は `false`** |
 | AT-116 | `HighlightBox` | `id` | 文字列（UUID） | 否 | PK | GRS | — | 注記の識別子 |
 | AT-216 | `HighlightBox` | `style` | `HighlightBoxStyle` | 否 | — | GRS | — | 見た目（型 HighlightBoxStyle） |
@@ -603,7 +601,7 @@ erDiagram
 
 | 行 ID | エンティティ | 交換相手での名前 | 交換相手の要素 | 何から作るか |
 | --- | --- | --- | --- | --- |
-| DV-1 | `Project` | `finishDate` | `Project/FinishDate` | 最も遅い `Task.finish` の字面をそのまま書く —— 終了の側の時刻（`01-04-requirements.md` の 表 T-350）を継ぐ |
+| DV-1 | `Project` | `finishDate` | `Project/FinishDate` | 表 T-764 で決めた `Task/Finish`（`EX-44`〜`EX-47`）のうち最も遅い日時を書く（`EX-7`） —— 予定超過で延ばした終了（`EX-46`）も含む。終了の側の時刻（`01-04-requirements.md` の 表 T-350）を継ぐ |
 | DV-12 | `Project` | `lastSaved` | `Project/LastSaved` | エクスポートするその瞬間の、その場所の時刻（帯を持たず秒まで）。文書には持たない —— ファイルへ書けた時刻は `AT-140` だけが持つ（`FR-101`）。往復の突き合わせでは比べない（`05-07-design.md` の 表 T-228 の `NR-7`） |
 | DV-2 | `Project` | `saveVersion` | `Project/SaveVersion` | インポートした値をそのまま返す。インポートせずに作った文書は `12`（`EX-1`） |
 | DV-3 | `Project` | `currencyCode` | `Project/CurrencyCode` | `passthrough` に控えた原値 |
@@ -613,9 +611,16 @@ erDiagram
 | DV-7 | `Task` | `summary` | `Task/Summary` | 子を持つかどうか |
 | DV-16 | `Task` | `wbs` | `Task/WBS` | 木の根の側から順に、タスクごとに判じる。次の 3 つがどれも成り立つタスクは、持ち越した `WBS` をそのまま返す（交換相手の独自の書式を保つ）: ① タスクの `#ImportedOutlineNumber`（`grs.passthrough`）から末尾の点と数を除いた字が、木の親の `#ImportedOutlineNumber` と同じである —— 除いた字が空（タスクの `#ImportedOutlineNumber` に点が無い）とき、木の親が無い（木の根の直下）ことを同じとみなす。② 段（`DV-5`）が、タスクの `#ImportedOutlineNumber` の中の数の個数と同じである。③ 木の親の `WBS` を作り直していない。兄弟の中の順だけが変わったタスク（タスクグループの並べ直し・日付の順の並べ直し・兄弟を消して詰まった）は、道すじ（`DV-6`）が変わっても、3 つが成り立つので持ち越す。どれか 1 つが成り立たないタスクは `DV-6` と同じ字を書く —— 親を作り直せば ③ で子孫もみな作り直すので、`WBS` の木が切れない（例: 1.1 の要約タスクを 2 の下へ移すと、そのタスクは 2.1、子の 1.1.1 は 2.1.1 になる）。作り直した字が、持ち越す `WBS` の字と同じになるとき、持ち越す側のタスクも `DV-6` と同じ字に作り直し（その子孫も ③ で作り直す）、作り直した字と持ち越す字が重ならなくなるまで繰り返す —— 作り直した字はどれも `DV-6` の字であり、`DV-6` の字どうしは重ならないので、繰り返しは終わる。インポートしたファイルがもとから同じ字の `WBS` を 2 つ以上持つとき、作り直した字と重ならない限り、どれもそのまま返す —— 交換相手が書いた重なりであり、`GRS` が作った重なりではない。インポートしたときの道すじを持ち越していないタスクは、持ち越した `WBS` があればそのまま返し（ただし作り直した字と重なるときは、上の重なりの文に従い `DV-6` と同じ字に作り直す）、無ければ書かない（`01-04-requirements.md` の 表 T-033 の `EX-2`） |
 | DV-17 | `Task` | `wbsLevel` | `Task/WBSLevel` | `DV-16` が持ち越した `WBS` を返すタスクは持ち越した `WBSLevel` をそのまま返し、`DV-16` が作り直したタスクは `DV-5` と同じ数を書く。`DV-16` が書かないタスクには書かない |
-| DV-8 | `Task` | `duration` | `Task/Duration` | `start` から `finish` までの、プロジェクトカレンダーの稼働時間の合計（分、`01-04-requirements.md` の `FR-054`）を `PTnHnMnS` で書く。マイルストーン（`Task.milestone` が真）は `PT0H0M0S`。⭐ 交換相手の `Duration` の定義（稼働する時間の合計）と同じであり、公式の例は、水曜の `08:00:00` に始まり木曜の `17:00:00` に終わるタスクを `PT16H0M0S` と書く（Microsoft Learn の Project XML の `Task` の要素の例）。**人が編集していないタスクは受け取った値をそのまま返す** |
-| DV-11 | `Task` | `actualDuration` | `Task/ActualDuration` | `FR-011` が日時から数えた実績の長さ（分）。**人がそのタスクの実績を編集していないあいだは、インポートした原値をそのまま返す**（表 T-019 の注記） |
+| DV-8 | `Task` | `duration` | `Task/Duration` | GRS は `EX-12` に従って `ActualDuration` と `RemainingDuration` の和を書く（`FR-054`）。未着手のマイルストーンでは和が 0 分になる。完了したマイルストーンでは、同じ日の実績開始から実績終了までの稼働時間が和になる（`IMPS-409`）。着手して終わっていないマイルストーンでは、出力する `Finish` までの残りが和に入る。GRS は `EX-9` の書式を使う。 |
+| DV-11 | `Task` | `mspdiActualDurationMinutes` | `Task/ActualDuration` | GRS は表 T-764 の `EX-32` に従い、`actualStart` から実績の終わりまでの稼働時間を、非稼働日の端の日を数えずに書く —— `IMPS-412` の実績の長さとは違う（`LM-22`）。 |
 | DV-10 | `Resource` | `id` | `Resource/ID` | エクスポートする順に振り直す。**`uid` とは別物** |
 | DV-13 | `Exception` | `occurrences` | `…/Exception/Occurrences` | `passthrough` に控えた原値。無く、行が `01-04-requirements.md` の 表 T-033 の `EX-13` に当たるときは `1` |
 | DV-14 | `Exception` | `enteredByOccurrences` | `…/Exception/EnteredByOccurrences` | `passthrough` に控えた原値。無く、行が `EX-13` に当たるときは `0`（範囲を終わりの日で決める） |
-| DV-15 | `Assignment` | `units` | `Assignment/Units` | `passthrough` に控えた原値。無いときは `1`（`01-04-requirements.md` の 表 T-033 の `EX-14`）。`GRS` は解釈しない |
+| DV-15 | `Assignment` | `units` | `Assignment/Units` | GRS は 100 を担当数で割った商の整数部分を各担当の百分率とし、余りを先頭の担当に加える（`EX-14`）。GRS は各担当の百分率を 100 で割って Units を求める。 |
+| DV-18 | `Task` | `mspdiCompletionPercent` | `Task/PercentComplete` | GRS は完了時に 100% を書く。GRS は未完了時に実績の期間を実績の期間と残りの期間の和で割った百分率を 99% を上限に書く（`EX-31`）。 |
+| DV-19 | `Task` | `remainingDurationMinutes` | `Task/RemainingDuration` | GRS は全タスクの残りの期間を分で求めて `EX-9` の形式で書く（`EX-33`）。GRS は着手直後に `actualStop` から出力する `Finish` までの稼働時間の全部、完了時に 0 分を書く。 |
+| DV-20 | `Task` | `isResourceCalendarIgnored` | `Task/IgnoreResourceCalendar` | GRS は全タスクで担当のカレンダーを無視する指定を 1 と書く（`FR-057`）。 |
+| DV-21 | `Task` | `contact` | `Task/Contact` | GRS は `EX-50` に従って子を持つ親タスクの担当名を 255 文字まで書く。 |
+| DV-22 | `Assignment` | `actualWorkMinutes` | `Assignment/ActualWork` | GRS は実績の期間（分）に `DV-15` の値を掛ける（`EX-38`）。 |
+| DV-23 | `Assignment` | `remainingWorkMinutes` | `Assignment/RemainingWork` | GRS は残りの期間（分）に `DV-15` の値を掛ける（`EX-38`）。 |
+| DV-24 | `Assignment` | `workMinutes` | `Assignment/Work` | GRS は `DV-22` と `DV-23` の和を `EX-9` の形式で書く（`EX-38`）。 |

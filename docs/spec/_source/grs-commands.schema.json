@@ -39,12 +39,6 @@
    "$ref": "#/$defs/setTaskProgressStatus"
   },
   {
-   "$ref": "#/$defs/beginTaskActual"
-  },
-  {
-   "$ref": "#/$defs/cycleTaskProgressStatus"
-  },
-  {
    "$ref": "#/$defs/moveTaskToTaskGroup"
   },
   {
@@ -494,7 +488,7 @@
   },
   "editTask": {
    "type": "object",
-   "description": "Edits the task `taskUid`: the name, notes, AI Usage Note, planned start and finish, deadline, start and finish slopes (in elapsed minutes), parent task and hyperlink.\nWrite one string (1 to 1024 characters, line breaks allowed) in `set.grs.aiUsageNote`. Example: 'Estimate: 5% of the weekly limit. Actual: 7% of the weekly limit, 340,000 tokens, USD 1.20.' To remove the note, include `/grs/aiUsageNote` in `clear`.\n`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay unchanged.\nNothing is copied to a task group. Moving `start` or `finish` recomputes `percentComplete` and the pass-through values that depend on the dates.",
+   "description": "Edits the task `taskUid`: the name, notes, AI Usage Note, planned start and finish, deadline, start and finish slopes (in elapsed minutes), parent task and hyperlink.\nWrite one string (1 to 1024 characters, line breaks allowed) in `set.grs.aiUsageNote`. Example: 'Estimate: 5% of the weekly limit. Actual: 7% of the weekly limit, 340,000 tokens, USD 1.20.' To remove the note, include `/grs/aiUsageNote` in `clear`.\n`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay unchanged.\nGRS leaves task groups unchanged. When the plan changes, GRS recalculates the actual to planned duration percentage and date-dependent pass-through values.",
    "properties": {
     "type": {
      "const": "editTask"
@@ -660,7 +654,7 @@
   },
   "setTaskProgressStatus": {
    "type": "object",
-   "description": "Puts the task `taskUid` into one progress status and writes the actual date-times that the progress status needs.\n`actualStart` is given unless the status is `notStarted`; `stop` for `inProgress` and both suspended statuses; `resume` only for `suspendedWithResumeDate`; `actualFinish` only for `finished`. The dates a status does not hold are removed.\nA task is finished only when both `actualStart` and `actualFinish` have values. `stop` is the last day of actual work so far. `stop` does not mean that the task is finished or suspended.",
+   "description": "GRS sets the progress status of task `taskUid` and removes dates outside the target status.\nThe caller supplies no dates for `notStarted`, `actualStart` and `actualFinish` for `finished`, and `actualStart` and `actualStop` for `inProgress` and either suspended status. Only `suspendedWithResumeDate` also requires `plannedResume`.\nA task reaches completion only when `actualStart` and `actualFinish` have values. `actualStop` marks the last instant of actual work on an unfinished task. Only a suspended task has `isSuspended` set to true.\nGRS refuses the command when a date argument that the target status requires is missing, or when a date argument outside the target status is supplied.",
    "properties": {
     "type": {
      "const": "setTaskProgressStatus"
@@ -683,123 +677,26 @@
      "type": "string",
      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))?$"
     },
-    "stop": {
+    "actualStop": {
      "type": "string",
      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))?$",
-     "description": "GRS removes stop when GRS finishes the task; actualFinish then holds the end."
+     "description": "actualStop marks the last instant of actual work on an unfinished task. On MSPDI export, GRS writes actualStop to the MSPDI Stop element for tasks in progress or suspended."
     },
-    "resume": {
+    "plannedResume": {
      "type": "string",
-     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))?$"
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))?$",
+     "description": "Only a suspended task with a known Planned Resume date has plannedResume. On MSPDI export, GRS omits the MSPDI Resume element."
     },
     "actualFinish": {
      "type": "string",
      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))?$",
-     "description": "A percentComplete of 100 does not mean finished."
+     "description": "Only finished tasks have actualFinish. A task reaches completion only when actualStart and actualFinish have values."
     }
    },
    "required": [
     "type",
     "taskUid",
     "progressStatus"
-   ],
-   "additionalProperties": false
-  },
-  "beginTaskActual": {
-   "type": "object",
-   "description": "Starts recording the actual of the task `taskUid` after the dummy actual of the task was dragged.\n`grabbedPoint` names the point that was grabbed, `releasedPlace` is where the point was let go, and `snapMinutes` is the snap step in minutes that sets the length of the dummy actual.",
-   "properties": {
-    "type": {
-     "const": "beginTaskActual"
-    },
-    "taskUid": {
-     "type": "integer",
-     "minimum": 1,
-     "maximum": 2147483647
-    },
-    "grabbedPoint": {
-     "enum": [
-      "barDummyStart",
-      "barDummyFinish",
-      "milestoneDummy",
-      "arrowDummyStart",
-      "arrowDummyFinish"
-     ]
-    },
-    "releasedPlace": {
-     "type": "object",
-     "properties": {
-      "start": {
-       "type": "string",
-       "description": "Where the start side was let go: a day (YYYY-MM-DD), a date-time (YYYY-MM-DDTHH:MM:SS), or a text that a date property of the task already holds. When the date-time ends in Z or an offset, GRS converts the date-time to the same moment in scheduleData.scheduleDataTimeZone. GRS drops fractional seconds from the date-time. Any other text is refused with unusableDate."
-      },
-      "finish": {
-       "type": "string",
-       "description": "Where the finish side was let go: a day (YYYY-MM-DD), a date-time (YYYY-MM-DDTHH:MM:SS), or a text that a date property of the task already holds. When the date-time ends in Z or an offset, GRS converts the date-time to the same moment in scheduleData.scheduleDataTimeZone. GRS drops fractional seconds from the date-time. Any other text is refused with unusableDate."
-      }
-     },
-     "required": [
-      "start",
-      "finish"
-     ],
-     "additionalProperties": false
-    },
-    "snapMinutes": {
-     "type": "integer"
-    }
-   },
-   "required": [
-    "type",
-    "taskUid",
-    "grabbedPoint",
-    "releasedPlace",
-    "snapMinutes"
-   ],
-   "additionalProperties": false
-  },
-  "cycleTaskProgressStatus": {
-   "type": "object",
-   "description": "Advances the progress status of the task `taskUid` by one step along the cycle.\nWhen going back from suspended to not started, the actual that was removed is remembered by the screen state and passed in as `removedActual`. `snapMinutes` is the snap step in minutes; when left out, the day step is used.",
-   "properties": {
-    "type": {
-     "const": "cycleTaskProgressStatus"
-    },
-    "taskUid": {
-     "type": "integer",
-     "minimum": 1,
-     "maximum": 2147483647
-    },
-    "removedActual": {
-     "type": "object",
-     "properties": {
-      "actualStart": {
-       "type": "string",
-       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))?$"
-      },
-      "actualFinish": {
-       "type": "string",
-       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))?$",
-       "description": "A percentComplete of 100 does not mean finished."
-      },
-      "stop": {
-       "type": "string",
-       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))?$",
-       "description": "GRS removes stop when GRS finishes the task; actualFinish then holds the end."
-      },
-      "passthroughActualDuration": {
-       "type": "string"
-      }
-     },
-     "required": [],
-     "additionalProperties": false
-    },
-    "snapMinutes": {
-     "type": "integer"
-    }
-   },
-   "required": [
-    "type",
-    "taskUid"
    ],
    "additionalProperties": false
   },
@@ -4037,7 +3934,7 @@
         "isAssigneeLabelVisible": {
          "type": "boolean"
         },
-        "isPercentCompleteLabelVisible": {
+        "isActualToPlannedDurationLabelVisible": {
          "type": "boolean"
         },
         "isProgressStatusMarkVisible": {
@@ -4163,7 +4060,7 @@
               "type": "string",
               "enum": [
                "progressStatus",
-               "percentComplete",
+               "actualToPlannedDurationPercent",
                "taskType",
                "taskName",
                "resourceNames",
@@ -4255,7 +4152,7 @@
              "column": {
               "enum": [
                "progressStatus",
-               "percentComplete",
+               "actualToPlannedDurationPercent",
                "taskType",
                "taskName",
                "resourceNames",
@@ -4283,7 +4180,7 @@
              "type": "string",
              "enum": [
               "progressStatus",
-              "percentComplete",
+              "actualToPlannedDurationPercent",
               "taskType",
               "taskName",
               "resourceNames",
@@ -4325,7 +4222,7 @@
             "column": {
              "enum": [
               "progressStatus",
-              "percentComplete",
+              "actualToPlannedDurationPercent",
               "taskType",
               "taskName",
               "resourceNames",
@@ -4420,7 +4317,7 @@
               "type": "string",
               "enum": [
                "progressStatus",
-               "percentComplete",
+               "actualToPlannedDurationPercent",
                "taskType",
                "taskName",
                "resourceNames",
@@ -4511,7 +4408,7 @@
             "properties": {
              "column": {
               "enum": [
-               "percentComplete",
+               "actualToPlannedDurationPercent",
                "taskType",
                "taskName",
                "resourceNames",
@@ -4536,7 +4433,7 @@
              "type": "string",
              "enum": [
               "progressStatus",
-              "percentComplete",
+              "actualToPlannedDurationPercent",
               "taskType",
               "taskName",
               "resourceNames",
@@ -4577,7 +4474,7 @@
            "properties": {
             "column": {
              "enum": [
-              "percentComplete",
+              "actualToPlannedDurationPercent",
               "taskType",
               "taskName",
               "resourceNames",
@@ -4672,7 +4569,7 @@
               "type": "string",
               "enum": [
                "progressStatus",
-               "percentComplete",
+               "actualToPlannedDurationPercent",
                "taskType",
                "taskName",
                "resourceNames",
@@ -4783,7 +4680,7 @@
              "type": "string",
              "enum": [
               "progressStatus",
-              "percentComplete",
+              "actualToPlannedDurationPercent",
               "taskType",
               "taskName",
               "resourceNames",
