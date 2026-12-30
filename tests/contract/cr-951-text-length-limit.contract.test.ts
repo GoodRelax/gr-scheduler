@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { documentFromJson, jsonFromDocument } from '../../src/adapter/document-codec/document-codec'
+import { documentFromJson, documentFromMspdi, jsonFromDocument, mspdiFromDocument } from '../../src/adapter/document-codec/document-codec'
 import { clientNameOf } from '../../src/adapter/mcp-tool-translator/mcp-protocol-answers'
 import {
   TEXT_COLUMN_LENGTHS,
@@ -16,7 +16,7 @@ import { editDocument } from '../../src/use-case/edit-document/edit-document'
 import { convertSemver1ToSemver2, type Semver2TextColumn } from '../../tools/grs-json-converter/semver-1-to-2.mjs'
 import { readRepoFile } from '../spec-files'
 import { betaOpenRefusals } from '../unit/grs-json-converter/beta-opens'
-import { asDocument, taskOf, taskRow } from '../unit/cr-646-stage'
+import { asDocument, mspdiText, taskOf, taskRow } from '../unit/cr-646-stage'
 import { agentApiOf, windowStage } from './cr-760-stage'
 import { openRelayLinkThroughSession } from './relay-link-harness'
 import { PAGE_AGENT_API_VERSION } from './relay-page-versions'
@@ -378,5 +378,40 @@ describe('SCN-391 the converter cuts a text of a 1.x document to the 2.0.0 limit
     const result = convertedFrom(oneDocument([{ name: text(510) + family }]))
     expect(result.doc.scheduleData.tasks[0]?.['name']).toBe(text(510))
     expect(result.notes[0]).toContain('was cut to the first 510')
+  })
+})
+
+// Spec: IMPS-2228, FR-021
+describe('SCN-392 an MSPDI name over the limit stays out of the column and goes back as it was read', () => {
+  const long = text(513, 'n')
+  const element = (uid: number, name: string) =>
+    `<Task><UID>${uid}</UID><ID>${uid}</ID><Name>${name}</Name><Start>2026-04-06T08:00:00</Start><Finish>2026-04-07T17:00:00</Finish></Task>`
+  const SAVED = '2026-12-30T00:00:00'
+
+  function read(): Document {
+    const decoded = documentFromMspdi(mspdiText({ tasks: element(1, long) + element(2, text(512, 'm')) }), asDocument())
+    if (!decoded.ok) throw new Error(JSON.stringify(decoded.faults))
+    return decoded.document
+  }
+  const taskElementOf = (xml: string, uid: number) => (xml.match(/<Task>[\s\S]*?<\/Task>/g) ?? []).find((one) => one.includes(`<UID>${uid}</UID>`)) ?? ''
+
+  it('reads the name of 512 into the column and leaves the name of 513 out of it', () => {
+    const document = read()
+    expect(taskOf(document, 2).name).toBe(text(512, 'm'))
+    expect(taskOf(document, 1).name).toBeUndefined()
+    expect(taskOf(document, 1).grs.passthrough?.['Name']).toBe(long)
+  })
+
+  it('writes the name of 513 back as it was read', () => {
+    expect(taskElementOf(mspdiFromDocument(read(), SAVED).text, 1)).toContain(`<Name>${long}</Name>`)
+  })
+
+  it('once the name is written, drops the element held in passthrough and writes one Name', () => {
+    const edited = editDocument(read(), { type: 'editTask', taskUid: 1, set: { name: 'Design' } } as never, LIMITS, 'Group')
+    if (!edited.ok) throw new Error(JSON.stringify(edited.refusals))
+    expect(taskOf(edited.document, 1).grs.passthrough?.['Name']).toBeUndefined()
+    const written = taskElementOf(mspdiFromDocument(edited.document, SAVED).text, 1)
+    expect(written.match(/<Name>/g)).toHaveLength(1)
+    expect(written).toContain('<Name>Design</Name>')
   })
 })

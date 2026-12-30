@@ -80,18 +80,6 @@ export interface ScheduleDocument {
 /** ET-29 of table T-056. */
 type UtcInstant = string
 
-// Spec: DR-1, DR-4
-// Why: '$schema' (DR-4) stands in the written text only -- DocumentCodec writes it first and drops it on read.
-const ROOT_KEYS = [
-  '$schema',
-  'grsJsonVersion',
-  'writerBuiltAt',
-  'documentStamp',
-  'documentSettings',
-  'scheduleData',
-  'changeLogEntries',
-] as const
-
 // Spec: IMPS-2220
 // Why: the one place the screen, the commands and the reading road take a text column's limit from.
 export const TEXT_COLUMN_LENGTHS = {
@@ -127,6 +115,18 @@ export const TEXT_COLUMN_LENGTHS = {
   'ChangeLogEntry.reason': { min: 1, max: 65535, places: ['/changeLogEntries/*/reason'] },
   'ChangeLogEntry.remarks': { min: 1, max: 65535, places: ['/changeLogEntries/*/remarks'] },
 } as const
+
+// Spec: DR-1, DR-4
+// Why: '$schema' (DR-4) stands in the written text only -- DocumentCodec writes it first and drops it on read.
+const ROOT_KEYS = [
+  '$schema',
+  'grsJsonVersion',
+  'writerBuiltAt',
+  'documentStamp',
+  'documentSettings',
+  'scheduleData',
+  'changeLogEntries',
+] as const
 // </generated>
 
 export type TextColumn = keyof typeof TEXT_COLUMN_LENGTHS

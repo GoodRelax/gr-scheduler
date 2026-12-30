@@ -974,7 +974,7 @@ def root_block(erd):
     """The root interface (DR-1), then the root keys in the schema's order."""
     body = entity_block(entities_of(erd)[ROOT_ENTITY])
     body = local_scalar_aliases(erd, body, (ROOT_ENTITY,), ROOT_IMPORTS)
-    return body + NEWLINE * 2 + root_keys_block() + NEWLINE * 2 + text_column_lengths_block()
+    return body + NEWLINE * 2 + text_column_lengths_block() + NEWLINE * 2 + root_keys_block()
 
 
 def shape_definitions():

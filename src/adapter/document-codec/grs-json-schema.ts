@@ -3,6 +3,7 @@
 // @component DocumentCodec, layer Adapter (table T-062)
 // @purity    pure
 
+import { codePointCountOf } from '../../entity/document-model/document/document'
 import { isObject } from './mspdi-codec'
 
 export interface JsonFault {
@@ -4505,11 +4506,10 @@ function jsonTypeOf(value: unknown): string {
   return typeof value
 }
 
-// Spec: IMPS-1318
+// Spec: IMPS-1318, IMPS-2221
 /** @purity pure */
 function stringFaults(value: string, node: SchemaNode, at: string, out: JsonFault[]): void {
-  // Trap: count code points, as JSON Schema maxLength does; value.length counts UTF-16 units.
-  const length = [...value].length
+  const length = codePointCountOf(value)
   if (node.maxLength !== undefined && length > node.maxLength) {
     out.push(jsonFault(at, `is longer than the ${node.maxLength} characters allowed`))
   }

@@ -719,17 +719,19 @@ const COMMAND_CALENDAR_DAYS: Readonly<Record<string, readonly (readonly string[]
 interface CommandText {
   readonly path: readonly string[]
   readonly column: TextColumn
+  // Why: the MSPDI element of the column; a passthrough element of the same name is dropped once the column is written (IMPS-2228).
+  readonly mspdiElement?: string
 }
 
 // Spec: IMPS-2225, T-108
 // Why: the texts a command carries into a text column of the document, each with the column whose limit it meets; '*' is each item of a list.
 const COMMAND_TEXTS: Readonly<Record<string, readonly CommandText[]>> = {
   editTask: [
-    { path: ['set', 'name'], column: 'Task.name' },
-    { path: ['set', 'notes'], column: 'Task.notes' },
+    { path: ['set', 'name'], column: 'Task.name', mspdiElement: 'Name' },
+    { path: ['set', 'notes'], column: 'Task.notes', mspdiElement: 'Notes' },
     { path: ['set', 'grs', 'aiUsageNote'], column: 'Task.grs.aiUsageNote' },
-    { path: ['set', 'hyperlinkAddress'], column: 'Task.hyperlinkAddress' },
-    { path: ['set', 'hyperlink'], column: 'Task.hyperlink' },
+    { path: ['set', 'hyperlinkAddress'], column: 'Task.hyperlinkAddress', mspdiElement: 'HyperlinkAddress' },
+    { path: ['set', 'hyperlink'], column: 'Task.hyperlink', mspdiElement: 'Hyperlink' },
   ],
   createTaskGroup: [{ path: ['name'], column: 'TaskGroup.name' }],
   editTaskGroup: [
@@ -744,15 +746,15 @@ const COMMAND_TEXTS: Readonly<Record<string, readonly CommandText[]>> = {
     { path: ['set', 'hyperlink'], column: 'CommentBox.hyperlink' },
   ],
   createResource: [{ path: ['name'], column: 'Resource.name' }],
-  editResource: [{ path: ['set', 'name'], column: 'Resource.name' }],
+  editResource: [{ path: ['set', 'name'], column: 'Resource.name', mspdiElement: 'Name' }],
   editProject: [
-    { path: ['set', 'title'], column: 'Project.title' },
-    { path: ['set', 'name'], column: 'Project.name' },
-    { path: ['set', 'subject'], column: 'Project.subject' },
-    { path: ['set', 'category'], column: 'Project.category' },
-    { path: ['set', 'company'], column: 'Project.company' },
-    { path: ['set', 'manager'], column: 'Project.manager' },
-    { path: ['set', 'author'], column: 'Project.author' },
+    { path: ['set', 'title'], column: 'Project.title', mspdiElement: 'Title' },
+    { path: ['set', 'name'], column: 'Project.name', mspdiElement: 'Name' },
+    { path: ['set', 'subject'], column: 'Project.subject', mspdiElement: 'Subject' },
+    { path: ['set', 'category'], column: 'Project.category', mspdiElement: 'Category' },
+    { path: ['set', 'company'], column: 'Project.company', mspdiElement: 'Company' },
+    { path: ['set', 'manager'], column: 'Project.manager', mspdiElement: 'Manager' },
+    { path: ['set', 'author'], column: 'Project.author', mspdiElement: 'Author' },
   ],
   replaceCalendarRules: [{ path: ['exceptions', '*', 'name'], column: 'Exception.name' }],
   createChangeLogEntry: [
@@ -804,6 +806,63 @@ function overLongTextRefusals(command: DocumentCommand): readonly Refusal[] {
 }
 
 /** @purity pure */
+function valueAtPath(value: unknown, path: readonly string[]): unknown {
+  let held = value
+  for (const step of path) {
+    if (held === null || typeof held !== 'object' || !Object.hasOwn(held, step)) return undefined
+    held = (held as Readonly<Record<string, unknown>>)[step]
+  }
+  return held
+}
+
+interface PassthroughHolder {
+  readonly grs?: { readonly passthrough?: Readonly<Record<string, unknown>> }
+}
+
+/** @purity pure */
+function withoutPassthroughLeaves<T extends PassthroughHolder>(row: T, leaves: readonly string[]): T {
+  const held = row.grs?.passthrough
+  if (held === undefined || !leaves.some((leaf) => Object.hasOwn(held, leaf))) return row
+  const passthrough = Object.fromEntries(Object.entries(held).filter(([leaf]) => !leaves.includes(leaf)))
+  return { ...row, grs: { ...row.grs, passthrough } }
+}
+
+// Spec: IMPS-2228
+// Why: an MSPDI element too long for its column stays in passthrough; once the column is written, the element would
+// otherwise come back on the next write or after the column is cleared.
+/** @purity pure */
+function withWrittenColumnsUnheld(document: Document, command: DocumentCommand): Document {
+  const leaves = (COMMAND_TEXTS[command.type] ?? []).flatMap((one) =>
+    one.mspdiElement !== undefined && typeof valueAtPath(command, one.path) === 'string' ? [one.mspdiElement] : [])
+  if (leaves.length === 0) return document
+  const data = document.scheduleData
+  const rowKey = valueAtPath(command, [command.type === 'editTask' ? 'taskUid' : 'resourceUid'])
+  // Trap: a write that changed nothing answers the same document (FR-031), so a row with nothing to drop stays the same object.
+  if (command.type === 'editTask') {
+    const tasks = rowsWithoutLeaves(data.tasks, rowKey, leaves)
+    return tasks === data.tasks ? document : withScheduleData(document, { tasks })
+  }
+  if (command.type === 'editResource') {
+    const resources = rowsWithoutLeaves(data.resources, rowKey, leaves)
+    return resources === data.resources ? document : withScheduleData(document, { resources })
+  }
+  const project = data.project === undefined ? undefined : withoutPassthroughLeaves(data.project, leaves)
+  return project === data.project ? document : withScheduleData(document, { project })
+}
+
+/** @purity pure */
+function rowsWithoutLeaves<T extends PassthroughHolder & { readonly uid: number }>(
+  rows: readonly T[] | undefined,
+  rowKey: unknown,
+  leaves: readonly string[],
+): readonly T[] | undefined {
+  const held = rows?.find((row) => row.uid === rowKey)
+  if (rows === undefined || held === undefined) return rows
+  const unheld = withoutPassthroughLeaves(held, leaves)
+  return unheld === held ? rows : rows.map((row) => (row === held ? unheld : row))
+}
+
+/** @purity pure */
 function withCellConverted(value: unknown, path: readonly string[], convert: (text: string) => string | null): unknown {
   const [key, ...rest] = path
   if (key === undefined) return typeof value === 'string' ? (convert(value) ?? value) : value
@@ -832,7 +891,7 @@ function commandInDocumentTimeZone(document: Document, command: DocumentCommand)
   return days.reduce<unknown>((one, path) => withCellConverted(one, path, toDay), converted) as DocumentCommand
 }
 
-// Spec: CP-9, T-108, IMPS-2225
+// Spec: CP-9, T-108, IMPS-2225, IMPS-2228
 /** @purity pure */
 export function editDocument(
   document: Document,
@@ -858,7 +917,8 @@ export function editDocument(
   if (overLong.length > 0) return refusedEdit(overLong)
   const inDocumentZone = commandInDocumentTimeZone(document, command)
   const result = run(document, inDocumentZone, limits, defaultTaskGroupName, drawnTips, authorship)
-  return withCarriedPositionsKept(document, withinUidCeiling(inDocumentZone, withinActualOrder(document, inDocumentZone, result)))
+  const unheld = result.ok ? { ...result, document: withWrittenColumnsUnheld(result.document, inDocumentZone) } : result
+  return withCarriedPositionsKept(document, withinUidCeiling(inDocumentZone, withinActualOrder(document, inDocumentZone, unheld)))
 }
 
 // Spec: CD-7, AT-183, AT-187, AT-191, AT-195
