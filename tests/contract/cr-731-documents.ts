@@ -86,8 +86,8 @@ export const FINISHED_CHILDREN = (): Document =>
 export const FS_SUCCESSOR_STARTED = (): Document =>
   documentOf(
     [
-      span(1, '05-10', '05-14', { actualStart: START_OF('2027-05-10') }),
-      span(2, '05-17', '05-21', { actualStart: START_OF('2027-05-28'), after: [[1, FS]] }),
+      span(1, '05-10', '05-14', { actualStart: START_OF('2027-05-10'), actualStop: FINISH_OF('2027-05-12') }),
+      span(2, '05-17', '05-21', { actualStart: START_OF('2027-05-28'), actualStop: FINISH_OF('2027-05-28'), after: [[1, FS]] }),
     ],
     { statusDate: '2027-05-31T17:00:00' },
   )
@@ -126,9 +126,11 @@ export const MIXED = (): Document =>
       span(1, '05-10', '05-21'),
       span(2, '05-10', '05-14', { parent: 1 }),
       span(3, '05-17', '05-26', { parent: 1 }),
-      span(5, '04-05', '04-09', { actualStart: START_OF('2027-04-05') }),
-      span(6, '04-12', '04-16', { actualStart: START_OF('2027-04-14'), after: [[5, FS]] }),
+      span(5, '04-05', '04-09', { actualStart: START_OF('2027-04-05'), actualStop: FINISH_OF('2027-04-07') }),
+      span(6, '04-08', '04-16', { actualStart: START_OF('2027-04-14'), actualStop: FINISH_OF('2027-05-04'), after: [[5, FS]] }),
     ],
+    // Spec: VO-3, VC-15, VS-5, VC-11
+    // Why: the percent findings are retired (CR-949); the rows for a person are a date candidate on 5 and two choices on 6.
     // Why: the status date is a finish-side column (WT-2, CR-940); 00:00:00 would close 04-30, so it closes 05-01.
     { statusDate: '2027-05-01T17:00:00' },
   )

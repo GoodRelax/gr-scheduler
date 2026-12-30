@@ -102,12 +102,13 @@ describe('RW-11 -- three tables, one at a time, the diagnosis first', () => {
   })
 
   // Spec: IMPS-678
+  // Why: since CR-949 retired the percent findings, FS_SUCCESSOR_STARTED holds no row to choose; MIXED holds both kinds.
   it('a suggested date row says Suggested beside the day (FA-24), and a choice row says to choose', async () => {
-    const stage = await opened(FS_SUCCESSOR_STARTED())
+    const stage = await opened(MIXED())
     await stage.press('IC-155')
     const text = stage.need(PROPOSALS_ROLE).textContent
     expect(text).toContain(fixWord('suggested'))
-    expect(dayTextIn(text.replace(/\//g, '-'))).toContain('2027-05-28')
+    expect(dayTextIn(text.replace(/\//g, '-'))).toContain('2027-04-14')
     expect(text).toContain(fixWord('choosePlaceholder'))
   })
 
