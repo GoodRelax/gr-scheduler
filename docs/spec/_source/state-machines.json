@@ -3116,10 +3116,12 @@
        "name": "isReplacePermitted",
        "rows": [
         "AM-38",
-        "OP-22"
+        "OP-22",
+        "OP-4",
+        "QN-22"
        ],
        "note": {
-        "ja": "`openRoute` が `agentReopen` のときだけ読む —— `OP-22` の⑤と⑥を、読み終えた時点で満たせば真。ほかの道では偽を運ぶ"
+        "ja": "`openRoute` が `agentReopen` のときだけ読む —— `OP-22` の⑤と⑥を、読み終えた時点で満たせば真。ほかの道では偽を運ぶ。読んだ MSPDI が `MR-16` で取り込める前回予定を持つときは偽 —— `OP-4` は `QN-22` が要る読み直しを断る（画面に問いを出さない）"
        }
       },
       {
@@ -3367,7 +3369,7 @@
        "QN-22"
       ],
       "note": {
-       "ja": "`importingDocument` の途中で、置き換えか合流で開く MSPDI に `MR-16` が取り込める前回予定を見つけた（BGQA136 の問 3-1） —— `fileOperationStateMachine` が `importingDocument` にいる間だけ来る。重ねでは来ない"
+       "ja": "`importingDocument` の途中で、置き換えか合流で開く MSPDI に `MR-16` が取り込める前回予定を見つけた（BGQA136 の問 3-1） —— `fileOperationStateMachine` が `importingDocument` にいる間だけ来る。置き換えでは `QN-5` の答えの後、合流では `U-61` の答えの後に来る。重ねと `agentReopen` では来ない（`agentReopen` は `isReplacePermitted` が偽で、読み直しをやめる）"
       }
      },
      "carries": [
@@ -3621,7 +3623,8 @@
      "condition": "event.isReplacePermitted",
      "evidence": [
       "AM-38",
-      "OP-22"
+      "OP-22",
+      "OP-4"
      ]
     },
     {

@@ -326,8 +326,8 @@
    "to": "docs/spec/01-04-requirements.md",
    "family": "rows",
    "fields": {
-    "evidence": 302,
-    "rows": 248,
+    "evidence": 303,
+    "rows": 249,
     "xEvidence": 481
    },
    "prefixes": [
@@ -381,7 +381,7 @@
     "WM",
     "ZE"
    ],
-   "count": 1031
+   "count": 1033
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -480,13 +480,13 @@
    "family": "QN",
    "fields": {
     "evidence": 16,
-    "rows": 39,
+    "rows": 40,
     "xEvidence": 34
    },
    "prefixes": [
     "QN"
    ],
-   "count": 89
+   "count": 90
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1365,7 +1365,7 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 161
+   "count": 163
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1390,12 +1390,12 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/_source/glossary.json",
-   "count": 97
+   "count": 98
   },
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/_source/notification-reasons.json",
-   "count": 66
+   "count": 68
   },
   {
    "from": "docs/spec/_source/state-machines.json",
