@@ -82,7 +82,7 @@ describe('AV-25 findingReason -- each name reads back as its row; the retired ro
   const meaning = fieldOf('AV-25', 'findingReason').meaning.ja
   const names = namesIn(meaning)
   // Why: AV-25 groups the names by table and names each group's rows as single rows and first-to-last runs; since CR-949
-  // the runs skip the retired VC-5 .. VC-8 and VO-2 (`VC-1`〜`VC-4`・`VC-9`〜`VC-15`, `VO-1`・`VO-3`〜`VO-5`).
+  // the runs skip the retired VC-5 .. VC-8 and VO-2 (VC-1 to VC-4 and VC-9 to VC-15; VO-1 and VO-3 to VO-5).
   const listed = [...meaning.matchAll(/`([A-Z]{2}-\d+)`(?:〜`([A-Z]{2}-\d+)`)?/g)].flatMap((one) =>
     one[2] === undefined ? [one[1] as string] : rowsBetween(one[1] as string, one[2] as string),
   )

@@ -30,7 +30,7 @@ const choiceCountOf = (fixRow: string): number => {
   const cell = cellOf('T-373', fixRow, '直し（修正後）')
   const said = /択は\s*(\d+)\s*つ/.exec(cell)
   if (said !== null) return Number(said[1])
-  // Why: since CR-949 FA-9 names each choice in its own sentence (作成者が … 案を選んだとき) instead of 択は N つ.
+  // Why: since CR-949 FA-9 names each choice in its own sentence, one per chosen proposal, instead of a count of choices.
   const named = cell.match(/案を選んだとき/g)?.length ?? 0
   if (named === 0) throw new Error(`T-373 ${fixRow} states no number of choices`)
   return named
