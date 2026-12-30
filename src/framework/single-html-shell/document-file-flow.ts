@@ -111,6 +111,8 @@ export const EXPORT_CHOOSER_ROW = 'U-54'
 
 export type IncomingFile = Extract<FileOperationState, { readonly kind: 'awaitingOpenChoice' }>['incomingFile']
 
+type BrokenSpotsAsked = Omit<Extract<SessionEvent, { readonly type: 'brokenSpotsAsked' }>, 'type'>
+
 const READING_BROKE_REASON: NotificationReason = 'RS-75'
 
 const WRITING_BROKE_REASON: NotificationReason = 'RS-76'
@@ -392,13 +394,10 @@ function brokenSpotsAskerOf(hands: Pick<DocumentFileFlowHands, 'sendFromFlow'>) 
   let settle: ((isLeftOut: boolean) => void) | null = null
 
   /** @purity non-pure */
-  function askWhetherToLeaveOutBrokenSpots(
-    unreadColumns: readonly string[],
-    leftOutTaskNames: readonly (string | null)[],
-  ): Promise<boolean> {
+  function askWhetherToLeaveOutBrokenSpots(spots: BrokenSpotsAsked): Promise<boolean> {
     return new Promise<boolean>(/** @purity non-pure */ (answer) => {
       settle = answer
-      hands.sendFromFlow({ type: 'brokenSpotsAsked', unreadColumns, leftOutTaskNames })
+      hands.sendFromFlow({ type: 'brokenSpotsAsked', ...spots })
     })
   }
 

@@ -564,7 +564,7 @@ const SAMPLES: Readonly<Record<string, Readonly<Record<string, Sample>>>> = {
       region: 'fileFlow',
       field: 'currentFileOperationState',
       session: flowWith(operation('readingDocumentFile', { openRoute: 'chooser' })),
-      event: { type: 'brokenSpotsAsked', unreadColumns: ['colour'], leftOutTaskNames: ['Design'] },
+      event: { type: 'brokenSpotsAsked', unreadColumns: ['colour'], leftOutTaskNames: ['Design'], cutTexts: [], leftOutHyperlinkUrls: [] },
       lands: ['awaitingBrokenSpotsAnswer'],
     },
   },

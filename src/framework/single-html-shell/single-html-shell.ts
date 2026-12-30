@@ -10,7 +10,7 @@ import { NOT_STORED_SCROLLBAR_SIZES, watchScrollbarProbe } from './frame-loop'
 import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
 import { browserClipboard } from '../browser-clipboard/browser-clipboard'
 import { canvasRasterizer } from '../canvas-rasterizer/canvas-rasterizer'
-import type { Document } from '../../entity/document-model/document/document'
+import { codePointCountOf, firstCharactersWithin, type Document } from '../../entity/document-model/document/document'
 import type { WindowName } from '../../entity/document-model/screen-state/screen-state'
 import { installAgentApi } from '../../adapter/agent-api-endpoint/agent-api-endpoint'
 import {
@@ -624,6 +624,9 @@ function paletteOpeningJudgeOf(loopOf: () => FrameLoop | null): (isOverTheLine: 
   }
 }
 
+// Spec: IMPS-2221
+const TEXT_MEASURE = { countOf: codePointCountOf, headWithin: firstCharactersWithin }
+
 // Spec: IMPS-977, IMPS-982
 /** @purity non-pure */
 function boot(): void {
@@ -679,6 +682,8 @@ function boot(): void {
     holdReadWatermarkUnlockAnswer: (read) => void (readWatermarkUnlockAnswerHeld = read),
     /** @purity non-pure */
     holdWindowReaders: (readers) => void (windowReadersHeld = readers),
+    // Spec: IMPS-2221, IMPS-2222
+    textLimits: { measure: TEXT_MEASURE, tell: (told) => loop?.raiseTextLimitNotification(told.reason, told.fieldName, told.characterLimit, told.leftOutCount) },
     /** @purity non-pure */
     onSearchWordTyped: () => loop?.pressContinued(),
     /** @purity non-pure */

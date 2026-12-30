@@ -369,6 +369,11 @@ const COMMENT_BOXES: BoxKind<CommentBox> = {
   refusalsOf: commentBoxRefusals,
 }
 
+/** @purity pure */
+export function commentBoxClears(): readonly string[] {
+  return COMMENT_BOXES.clears
+}
+
 const HIGHLIGHT_BOXES: BoxKind<HighlightBox> = {
   key: 'highlightBoxes',
   idRow: 'AT-116',

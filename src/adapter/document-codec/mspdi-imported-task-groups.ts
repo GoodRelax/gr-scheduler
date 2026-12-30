@@ -3,6 +3,7 @@
 // @component DocumentCodec, layer Adapter (table T-062)
 // @purity    pure
 
+import { TEXT_COLUMN_LENGTHS, codePointCountOf } from '../../entity/document-model/document/document'
 import type { Task, TaskGroup } from '../../entity/document-model/schedule/schedule'
 
 export interface WbsRow {
@@ -15,8 +16,6 @@ export interface ImportedTaskGroups {
   readonly taskGroups: readonly TaskGroup[]
   readonly taskGroupIdOfTask: ReadonlyMap<number, string>
 }
-
-const NAME_MAX_LENGTH = 512
 
 // Spec: FR-058, IMPS-911, IMPS-912, IMPS-913
 /** @purity pure */
@@ -42,11 +41,11 @@ export function taskGroupsFromTasks(rows: readonly WbsRow[], maxGroupDepth: numb
   return { taskGroups, taskGroupIdOfTask: taskGroupIdsOf(rows, ownGroupOfTask) }
 }
 
-// Spec: FR-058
+// Spec: FR-058, IMPS-2228
 /** @purity pure */
 function taskGroupOfRow(row: WbsRow, id: string, parentId: string | undefined, siblingIndex: number): TaskGroup {
   const name = row.name
-  const isNameKept = name !== undefined && name !== '' && [...name].length <= NAME_MAX_LENGTH
+  const isNameKept = name !== undefined && name !== '' && codePointCountOf(name) <= TEXT_COLUMN_LENGTHS['TaskGroup.name'].max
   return {
     id,
     ...(isNameKept ? { name } : {}),
