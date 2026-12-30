@@ -285,6 +285,19 @@ describe('SCN-383 -- composing characters are not cut; the committed text is', (
     expect(name.value).toBe(`${'x'.repeat(510)}設計`)
     expect(told).toEqual([{ reason: 'RS-131', fieldName: 'タスク名', characterLimit: 512, leftOutCount: 1 }])
   })
+
+  it('Codex 3: a composition over the URL limit put in place of chosen characters gives the chosen characters back', () => {
+    const { told, fire } = stage()
+    const start = `https://example.com/${'a'.repeat(400)}`
+    const url = field(URL_KEY, 'ハイパーリンク URL', start)
+    url.setSelectionRange(20, 30)
+    fire({ type: 'compositionstart', target: url })
+    url.value = `${start.slice(0, 20)}${'u'.repeat(200)}${start.slice(30)}`
+    fire({ type: 'compositionend', target: url, data: 'u'.repeat(200) })
+    expect(url.value, 'the URL is whole again, chosen characters too').toBe(start)
+    expect([url.selectionStart, url.selectionEnd], 'and still chosen').toEqual([20, 30])
+    expect(told).toEqual([{ reason: 'RS-132', fieldName: 'ハイパーリンク URL', characterLimit: 512, leftOutCount: null }])
+  })
 })
 
 afterEach(() => void vi.unstubAllGlobals())

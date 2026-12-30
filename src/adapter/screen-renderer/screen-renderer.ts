@@ -20,7 +20,7 @@ import {
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import { appHeaderItemsFromDocument, displayScaleMessageText } from './app-header-items'
 import { commandPaletteFromSession } from './command-palette'
-import { confirmationFromSession, dismissKeyOf, notificationsFromSession, type HeadMarked, type InsertedValues, type NotificationCallerName } from './notifications'
+import { confirmationFromSession, dismissKeyOf, notificationsFromSession, type HeadMarked, type InsertedValues, type NotificationSlotValues } from './notifications'
 export { converterAddress, downloadPageAddress, raisedNotificationsOf, shiftAmountText, timeShiftQuestionItems, wholeScheduleShiftQuestionItems } from './notifications'
 export type { TimeShiftPreview, WholeScheduleShiftPreview } from './notifications'
 export type { DatePlace, DatePlaceEntity, InsertedValues, OffsetDateValueTold, ProfileItemsTold } from './notifications'
@@ -599,7 +599,7 @@ export interface DifferenceReviewLine extends MergeCandidateLine {
   readonly originMatchNote?: string
 }
 
-export interface RaisedNotification extends NotificationCallerName {
+export interface RaisedNotification extends NotificationSlotValues {
   readonly manner: string
   readonly reason: string
   readonly affectedCount: number | null

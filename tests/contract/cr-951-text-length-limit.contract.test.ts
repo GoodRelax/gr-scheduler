@@ -184,6 +184,13 @@ function lengthRefusalsOf(command: Record<string, unknown>) {
   return result.ok ? [] : result.refusals.filter((one) => one.rule === 'IMPS-2225')
 }
 
+// Why: a stand-in command may be refused for a key it lacks, but never for the text it carries (Codex 14).
+/** @purity pure */
+function refusalsNamingOf(command: Record<string, unknown>, keyPath: string) {
+  const result = editDocument(plan(), command as never, LIMITS, 'Group')
+  return result.ok ? [] : result.refusals.filter((one) => JSON.stringify(one).includes(keyPath))
+}
+
 // Spec: IMPS-2225, AG-3, AG-9a
 describe('IMPS-2225 a command carrying a text over its column limit is refused, never cut', () => {
   it('lists every text column either with the commands that write it or as written by no command', () => {
@@ -195,6 +202,7 @@ describe('IMPS-2225 a command carrying a text over its column limit is refused, 
     const { min, max } = TEXT_COLUMN_LENGTHS[entry.column]
     it(`${entry.command} ${entry.keyPath}: the limit ${max} passes, one more is refused`, () => {
       expect(lengthRefusalsOf(commandCarrying(entry, text(max)))).toEqual([])
+      expect(refusalsNamingOf(commandCarrying(entry, text(max)), entry.keyPath), 'no refusal names the text at its limit').toEqual([])
       const refused = lengthRefusalsOf(commandCarrying(entry, text(max + 1)))
       expect(refused).toHaveLength(1)
       expect(refused[0]).toMatchObject({
@@ -227,6 +235,17 @@ describe('SCN-386 a command at the limit is written, and the saved file opens ag
     expect(taskOf(back, UID).hyperlinkAddress).toBe(url)
     expect(back.scheduleData.project?.name).toBe(text(255))
     expect(back.scheduleData.resources?.some((one) => one.name === text(512))).toBe(true)
+  })
+
+  it('writes every text editTask and editProject carry at its limit, and each comes back from the saved file (Codex 14)', async () => {
+    const api = agentApiOf(await windowStage(plan()))
+    const task = { name: text(512, 'n'), notes: text(65535, 'o'), hyperlink: text(512, 'h'), hyperlinkAddress: 'https://example.com/' + text(492), grs: { aiUsageNote: text(1024, 'a') } }
+    const project = { name: text(255, 'p'), title: text(512, 't'), subject: text(512, 's'), category: text(512, 'c'), company: text(512, 'y'), manager: text(512, 'm'), author: text(512, 'w') }
+    expect(applied(api, [{ type: 'editTask', taskUid: UID, set: task }, { type: 'editProject', set: project }]).isAccepted).toBe(true)
+    const back = reopened(api.readDocument(true, [], []) as unknown as Document)
+    const written = taskOf(back, UID)
+    expect({ name: written.name, notes: written.notes, hyperlink: written.hyperlink, hyperlinkAddress: written.hyperlinkAddress, grs: { aiUsageNote: written.grs.aiUsageNote } }).toEqual(task)
+    expect(back.scheduleData.project).toMatchObject(project)
   })
 })
 
@@ -486,14 +505,21 @@ describe('IMPS-2228 notes written by editTaskNotes drop an MSPDI Notes element h
     return decoded.document
   }
 
-  it('Given notes of 65,536 characters held in passthrough, When editTaskNotes adds a line and the notes are then cleared, Then the long notes never come back', () => {
+  it('Given notes of 65,536 characters held in passthrough and left alone, When the file is written, Then they go back as they were read', () => {
+    expect(mspdiFromDocument(read(), SAVED).text).toContain(`<Notes>${longNotes}</Notes>`)
+  })
+
+  it('Given notes of 65,536 characters held in passthrough, When editTaskNotes adds a line and the notes are then cleared, Then the long notes never come back and each saved file opens with the task', () => {
     const document = read()
-    expect(taskOf(document, 1).grs.passthrough?.['Notes']).toBe(longNotes)
+    expect(taskOf(document, 1).grs.passthrough).toEqual({ Notes: longNotes })
     const noted = editDocument(document, { type: 'editTaskNotes', taskUid: 1, appendedText: 'new note' } as never, LIMITS, 'Group')
     if (!noted.ok) throw new Error(JSON.stringify(noted.refusals))
-    expect(taskOf(noted.document, 1).grs.passthrough?.['Notes']).toBeUndefined()
-    const cleared = editDocument(noted.document, { type: 'editTask', taskUid: 1, set: { notes: null } } as never, LIMITS, 'Group')
+    expect(taskOf(noted.document, 1).grs.passthrough, 'no empty passthrough stays').toBeUndefined()
+    expect(taskOf(reopened(noted.document), 1).notes).toBe('new note')
+    expect(mspdiFromDocument(noted.document, SAVED).text.match(/<Notes>[^<]*<\/Notes>/g)).toEqual(['<Notes>new note</Notes>'])
+    const cleared = editDocument(noted.document, { type: 'editTask', taskUid: 1, clear: ['/notes'] } as never, LIMITS, 'Group')
     if (!cleared.ok) throw new Error(JSON.stringify(cleared.refusals))
+    expect(taskOf(reopened(cleared.document), 1).notes).toBeUndefined()
     expect(mspdiFromDocument(cleared.document, SAVED).text).not.toContain(longNotes)
   })
 })

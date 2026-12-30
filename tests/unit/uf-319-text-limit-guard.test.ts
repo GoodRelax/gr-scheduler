@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
-  isOverLimit,
+  leaveOutOverLongUrl,
   listenTextLimits,
   markTextLimit,
   textLimitGuardOf,
@@ -62,21 +62,21 @@ describe('markTextLimit -- a field drawn for a text column carries its limit', (
 })
 
 // Spec: IMPS-2224, SCN-383
-describe('isOverLimit -- a pasted URL over the limit is left out whole', () => {
+describe('leaveOutOverLongUrl -- a pasted URL over the limit is left out whole', () => {
   it('Given a URL field of 512, When a URL of 513 characters is pasted, Then the URL is over and RS-132 is told', () => {
     const told: TextLimitTold[] = []
-    expect(isOverLimit(guardTelling(told), limitedField(512, 'URL', true), `https://${'a'.repeat(505)}`)).toBe(true)
+    expect(leaveOutOverLongUrl(guardTelling(told), limitedField(512, 'URL', true), `https://${'a'.repeat(505)}`)).toBe(true)
     expect(told).toEqual([{ reason: 'RS-132', fieldName: 'URL', characterLimit: 512, leftOutCount: null }])
   })
 
   it('Given a URL field of 512, When a URL of 512 characters is pasted, Then nothing is told', () => {
     const told: TextLimitTold[] = []
-    expect(isOverLimit(guardTelling(told), limitedField(512, 'URL', true), `https://${'a'.repeat(504)}`)).toBe(false)
+    expect(leaveOutOverLongUrl(guardTelling(told), limitedField(512, 'URL', true), `https://${'a'.repeat(504)}`)).toBe(false)
     expect(told).toEqual([])
   })
 
   it('Given no guard, When a URL is pasted, Then the URL is never over', () => {
-    expect(isOverLimit(null, limitedField(512, 'URL', true), 'x'.repeat(600))).toBe(false)
+    expect(leaveOutOverLongUrl(null, limitedField(512, 'URL', true), 'x'.repeat(600))).toBe(false)
   })
 })
 

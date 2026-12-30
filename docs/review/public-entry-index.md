@@ -2518,8 +2518,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `filledOnce` | file only | function | `src/adapter/screen-renderer/notifications.ts#filledOnce` | -- | function filledOnce(word: string, slots: Slots): string |
 | `HeadMarked` | file only | interface | `src/adapter/screen-renderer/notifications.ts#HeadMarked` | -- | interface HeadMarked |
 | `linkedWordsOf` | file only | function | `src/adapter/screen-renderer/notifications.ts#linkedWordsOf` | -- | function linkedWordsOf(word: string, relayPageAddress: string \| null = null): LinkedWords \| null |
-| `NotificationCallerName` | file only | interface | `src/adapter/screen-renderer/notifications.ts#NotificationCallerName` | -- | interface NotificationCallerName |
 | `notificationsFromSession` | file only | function | `src/adapter/screen-renderer/notifications.ts#notificationsFromSession` | -- | function notificationsFromSession(session: ScreenSession, readings: ScreenViewReadings): readonly Notification[] |
+| `NotificationSlotValues` | file only | interface | `src/adapter/screen-renderer/notifications.ts#NotificationSlotValues` | -- | interface NotificationSlotValues |
 | `offsetDateLineNamed` | file only | function | `src/adapter/screen-renderer/notifications.ts#offsetDateLineNamed` | -- | function offsetDateLineNamed<T extends ReportLineShape>( line: T, told: OffsetDateValueTold \| null \| undefined, language: DisplayLanguage, ): T |
 | `questionCell` | file only | function | `src/adapter/screen-renderer/notifications.ts#questionCell` | -- | function questionCell(row: string, language: DisplayLanguage): string \| undefined |
 | `questionHeadMark` | file only | function | `src/adapter/screen-renderer/notifications.ts#questionHeadMark` | -- | function questionHeadMark(language: DisplayLanguage): HeadMarked |
@@ -3013,7 +3013,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `TaskGroupTitleTreeHolds` | file only | type | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#TaskGroupTitleTreeHolds` | -- | type TaskGroupTitleTreeHolds = WeakMap<HTMLElement, HeldTitleTree> |
 | `taskGroupTitleTreeHoldsOf` | file only | function | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#taskGroupTitleTreeHoldsOf` | -- | function taskGroupTitleTreeHoldsOf(): TaskGroupTitleTreeHolds |
 | `watchTaskGroupLinkDrags` | file only | function | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#watchTaskGroupLinkDrags` | -- | function watchTaskGroupLinkDrags(wiring: Pick<ScreenSurfaceWiring, 'isPressDraggedPast'>): void |
-| `isOverLimit` | file only | function | `src/framework/dom-screen-surface/text-limit-guard.ts#isOverLimit` | -- | function isOverLimit(guard: TextLimitGuard \| null, target: unknown, address: string): boolean |
+| `leaveOutOverLongUrl` | file only | function | `src/framework/dom-screen-surface/text-limit-guard.ts#leaveOutOverLongUrl` | -- | function leaveOutOverLongUrl(guard: TextLimitGuard \| null, target: unknown, address: string): boolean |
 | `listenTextLimits` | file only | function | `src/framework/dom-screen-surface/text-limit-guard.ts#listenTextLimits` | -- | function listenTextLimits(guard: TextLimitGuard, listen: ListenTo): void |
 | `ListenTo` | file only | type | `src/framework/dom-screen-surface/text-limit-guard.ts#ListenTo` | -- | type ListenTo = (type: string, listener: (event: Event) => void) => void |
 | `markTextLimit` | file only | function | `src/framework/dom-screen-surface/text-limit-guard.ts#markTextLimit` | -- | function markTextLimit(drawn: Element, limit: TextLimit \| undefined): void |

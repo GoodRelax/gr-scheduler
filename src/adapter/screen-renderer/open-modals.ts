@@ -505,7 +505,7 @@ function differenceReviewWord(part: string, language: DisplayLanguage): string {
 // Spec: IMPS-2014
 const SHOWN_NAME_LENGTH = 20
 
-const CUT_NAME_MARK = '…'
+const CUT_NAME_MARK = '\u2026'
 
 // Spec: IMPS-2014, T-016, T-224
 // Why: the item word of each text column; a column no item shows is told by its key.

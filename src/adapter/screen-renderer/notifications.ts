@@ -631,7 +631,7 @@ const COUNT_SLOT = '{count}'
 
 const CALLER_NAME_SLOT = '{name}'
 
-export interface NotificationCallerName {
+export interface NotificationSlotValues {
   readonly callerName?: string | null
   readonly fieldName?: string | null
   readonly characterLimit?: number | null
@@ -646,7 +646,7 @@ export function characterCountText(count: number): string {
 }
 
 /** @purity pure */
-function fieldLimitText(word: string, raised: NotificationCallerName): string {
+function fieldLimitText(word: string, raised: NotificationSlotValues): string {
   if (raised.fieldName == null || raised.characterLimit == null) return word
   const limited = word.split('{limit}').join(characterCountText(raised.characterLimit))
   const name = raised.fieldName

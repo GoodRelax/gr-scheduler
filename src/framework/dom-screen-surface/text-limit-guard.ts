@@ -65,6 +65,8 @@ function limitedEntryOf(target: unknown): LimitedEntry | null {
 
 type Around = { readonly before: string; readonly after: string }
 
+type AroundComposition = Around & { readonly value: string }
+
 // Why: the text around the chosen characters, which a typed text replaces (IMPS-2222).
 /** @purity semi-pure-mutable */
 function aroundChoice(control: LimitedEntry['control']): Around {
@@ -79,7 +81,7 @@ export interface TextLimitGuard {
   readonly hands: TextLimitHands
   // Why: RS-130 is told once for each edit of a field (IMPS-2222); a focus starts the edit again.
   readonly toldOnce: WeakSet<object>
-  readonly aroundComposition: WeakMap<object, Around>
+  readonly aroundComposition: WeakMap<object, AroundComposition>
   // Why: the host raises no change for a value a script wrote, so the panel settles these fields when the focus leaves.
   readonly writtenUnsettled: WeakSet<object>
   readonly draggedFrom: { current: unknown }
@@ -129,16 +131,21 @@ function guardInsertion(guard: TextLimitGuard, entry: LimitedEntry, text: string
 // Why: not typed through the host, which types into the focused field (on a drop, the field dragged from) and slowly for many lines.
 /** @purity non-pure */
 function putAround(guard: TextLimitGuard, control: LimitedEntry['control'], around: Around, text: string): void {
-  control.focus?.()
-  control.value = around.before + text + around.after
-  guard.writtenUnsettled.add(control)
   const caret = around.before.length + text.length
-  control.setSelectionRange?.(caret, caret)
+  putValue(guard, control, around.before + text + around.after, caret, caret)
+}
+
+/** @purity non-pure */
+function putValue(guard: TextLimitGuard, control: LimitedEntry['control'], value: string, start: number, end: number): void {
+  control.focus?.()
+  control.value = value
+  guard.writtenUnsettled.add(control)
+  control.setSelectionRange?.(start, end)
   control.dispatchEvent?.(new Event('input', { bubbles: true }))
 }
 
 // Why: a drop puts its text where it was dropped; dragged from the same field it moves the chosen text, which leaves.
-/** @purity non-pure */
+/** @purity semi-pure-mutable */
 function dropAroundOf(guard: TextLimitGuard, control: LimitedEntry['control'], event: Event): Around {
   if (guard.draggedFrom.current === control) return aroundChoice(control)
   const { clientX, clientY } = event as Partial<DragEvent>
@@ -167,7 +174,8 @@ function settleComposition(guard: TextLimitGuard, entry: LimitedEntry, committed
   const room = roomAround(guard, entry, around)
   if (count <= room) return
   const head = entry.limit.isUrl ? '' : headWithin(committed, Math.max(room, 0))
-  putAround(guard, entry.control, around, head)
+  if (head === '') putValue(guard, entry.control, around.value, around.before.length, around.value.length - around.after.length)
+  else putAround(guard, entry.control, around, head)
   if (count === 1) return tellLimit(guard, entry, 'RS-130', null)
   tellLimit(guard, entry, entry.limit.isUrl ? 'RS-132' : 'RS-131', entry.limit.isUrl ? null : count - countOf(head))
 }
@@ -197,7 +205,7 @@ export function listenTextLimits(guard: TextLimitGuard, listen: ListenTo): void 
   listen('drop', (event: Event) => guardTransfer(event, (event as Partial<DragEvent>).dataTransfer?.getData(PLAIN_TEXT_TYPE), true))
   listen('compositionstart', /** @purity non-pure */ (event: Event) => {
     const entry = limitedEntryOf(event.target)
-    if (entry !== null) guard.aroundComposition.set(entry.control, aroundChoice(entry.control))
+    if (entry !== null) guard.aroundComposition.set(entry.control, { ...aroundChoice(entry.control), value: entry.control.value })
   })
   listen('compositionend', /** @purity non-pure */ (event: Event) => {
     const entry = limitedEntryOf(event.target)
@@ -205,13 +213,13 @@ export function listenTextLimits(guard: TextLimitGuard, listen: ListenTo): void 
   })
 }
 
-/** @purity semi-pure-mutable */
+/** @purity pure */
 export function textLimitGuardOf(host: Document, hands: TextLimitHands): TextLimitGuard {
   return {
     host,
     hands,
     toldOnce: new WeakSet<object>(),
-    aroundComposition: new WeakMap<object, Around>(),
+    aroundComposition: new WeakMap<object, AroundComposition>(),
     writtenUnsettled: new WeakSet<object>(),
     draggedFrom: { current: null },
   }
@@ -226,7 +234,7 @@ export function tookUnsettledWrite(guard: TextLimitGuard | null, control: object
 
 // Why: a cut URL points to another page (IMPS-2224), so an over-long one is left out whole and the field keeps its value.
 /** @purity non-pure */
-export function isOverLimit(guard: TextLimitGuard | null, target: unknown, address: string): boolean {
+export function leaveOutOverLongUrl(guard: TextLimitGuard | null, target: unknown, address: string): boolean {
   const entry = limitedEntryOf(target)
   if (guard === null || entry === null || guard.hands.measure.countOf(heldTextOf(entry, address)) <= entry.limit.characterLimit) return false
   tellLimit(guard, entry, 'RS-132', null)

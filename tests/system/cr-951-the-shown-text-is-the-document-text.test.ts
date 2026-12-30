@@ -3,7 +3,7 @@
 import { expect, test, type CDPSession, type Locator, type Page } from '@playwright/test'
 
 import { bare, specTable } from '../contract/spec-table'
-import { VIEWPORT, enableAgentApi, launch, readDocument, settle } from '../use-case/uc-harness'
+import { VIEWPORT, enableAgentApi, launch, openByDrop, press, readDocument, savedFiles, settle } from '../use-case/uc-harness'
 import { taskBodyPoint } from './live-app'
 
 test.use({ viewport: VIEWPORT, locale: 'ja-JP' })
@@ -123,6 +123,19 @@ async function putIn(page: Page, cdp: CDPSession, field: Field, way: WayIn, text
   await cdp.send('Input.insertText', { text })
 }
 
+// Spec: IMPS-2222, IMPS-2223
+// Why: typed, pasted or composed at the caret, the text goes at the end; dragged or dropped it goes where it lands, so
+// taking the entered text out must give the text before back. Over the limit three characters fit, and they are the head.
+/** @purity pure */
+function expectEntered(held: string, before: string, way: WayIn, entered: string): void {
+  if (way === 'type' || way === 'paste' || way === 'IME') {
+    expect(held, 'the head of what went in, at the end').toBe(before + entered)
+    return
+  }
+  expect([...held].length, 'exactly the characters that fit went in').toBe([...before].length + [...entered].length)
+  expect(held.replace(entered, ''), 'the rest is the text before').toBe(before)
+}
+
 /** @purity semi-pure-mutable */
 const isNoticeStanding = (page: Page): Promise<boolean> =>
   page.evaluate((area: string) => (document.querySelector(area)?.textContent ?? '').trim() !== '', NOTIFICATION_AREA)
@@ -194,9 +207,14 @@ for (const field of FIELDS) {
               // Why: with nothing put in, undo takes back the edit before it: the settled starting text, or for a drag the field dragged from.
               const isLeftOut = field.isUrl && isOverLong && way !== 'type'
               if (ending === 'undo' && isLeftOut && way !== 'drag between fields') expect(held, 'the edit before is taken back').toBe(original)
-              else if (ending === 'Esc' || ending === 'undo' || isLeftOut) expect(held, 'taken back or left out').toBe(before)
-              else expect(held, 'settled').not.toBe(before)
+              else if (ending === 'Esc' || ending === 'undo') expect(held, 'taken back').toBe(before)
+              else expectEntered(held, before, way, isLeftOut ? '' : ENTERED.slice(0, isOverLong ? 3 : ENTERED.length))
             })
+            if (way === 'drag between fields' && isOverLong && ending !== 'Esc' && ending !== 'undo') {
+              await test.step('And the field dragged from keeps its text, as the drag put nothing out (PR 318, heavy 1)', async () => {
+                expect(await fieldOf(page, field.source).inputValue()).toBe(ENTERED)
+              })
+            }
           })
         }
       })
@@ -237,5 +255,145 @@ test('a long text dropped from outside on a field with chosen characters keeps t
     expect(held.startsWith('KEEPME'), 'the chosen characters stay').toBe(true)
     expect(held.indexOf('DDDDDD'), 'the dropped text stands where it was dropped, not at the head').toBeGreaterThan(6)
     expect([...held].length).toBe(512)
+  })
+})
+
+// Spec: T-103
+const DOCUMENT_TITLE = `[data-role="${bare(specTable('T-103').rows.find((one) => one.id === 'U-27')?.cells[0] ?? '')}"]`
+const APP_HEADER_ENTRY = '[data-role="App Header"] input'
+const TITLE_LIMIT = 512
+// Why: the title field closes when the focus leaves it, so no drag from another field reaches it while it is open.
+const TITLE_WAYS_IN: readonly WayIn[] = ['type', 'paste', 'drop from outside', 'IME']
+
+/** @purity non-pure */
+async function openTitleField(page: Page): Promise<Locator> {
+  const box = await page.locator(DOCUMENT_TITLE).boundingBox()
+  if (box === null) throw new Error('the page draws no document title')
+  await page.mouse.dblclick(box.x + Math.min(box.width / 2, 40), box.y + box.height / 2)
+  const entry = page.locator(APP_HEADER_ENTRY).first()
+  await expect(entry, 'premise: a double-click opens the title field').toHaveCount(1)
+  return entry
+}
+
+/** @purity semi-pure-mutable */
+async function shownTitle(page: Page): Promise<string> {
+  const entry = page.locator(APP_HEADER_ENTRY)
+  if ((await entry.count()) > 0) return entry.first().inputValue()
+  return page.evaluate((selector: string) => document.querySelector(selector)?.textContent ?? '', DOCUMENT_TITLE)
+}
+
+const titleOf = async (page: Page): Promise<string> => textOf((await readDocument(page)).scheduleData.project?.['title'])
+
+/** @purity non-pure */
+async function settleTitleBy(page: Page, way: WayToSettle): Promise<void> {
+  if (way === 'press outside' || way === 'undo') {
+    await page.mouse.click(VIEWPORT.width / 2, VIEWPORT.height - 40)
+    if (way === 'press outside') return
+    await settle(page)
+    return page.keyboard.press('Control+Z')
+  }
+  return settleBy(page, way)
+}
+
+// Spec: FR-035, IMPS-2222, IMPS-2223, IN-4, IN-6
+for (const way of TITLE_WAYS_IN) {
+  for (const isOverLong of [true, false]) {
+    test.describe(`document title -- ${way} -- ${isOverLong ? 'over the limit' : 'within the limit'}`, () => {
+      for (const ending of WAYS_TO_SETTLE) {
+        test(`settled by ${ending}: the title shown is the title the document holds`, async ({ page, context }) => {
+          await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+          await launch(page)
+          await enableAgentApi(page)
+          const cdp = await context.newCDPSession(page)
+          const base = 't'.repeat(isOverLong ? TITLE_LIMIT - 3 : 10)
+          await test.step('Given the document title holds the starting text, settled', async () => {
+            const entry = await openTitleField(page)
+            await entry.fill(base)
+            await page.keyboard.press('Enter')
+            await settle(page)
+            expect(await titleOf(page), 'premise: the title is in the document').toBe(base)
+            await caretAtEnd(await openTitleField(page))
+          })
+          await test.step(`When five characters go in by ${way} and the edit is settled by ${ending}`, async () => {
+            const entry = page.locator(APP_HEADER_ENTRY).first()
+            if (way === 'drop from outside') await dropFromOutside(page, cdp, entry, ENTERED)
+            else await putIn(page, cdp, FIELDS[0]!, way, ENTERED)
+            await settle(page)
+            await settleTitleBy(page, ending)
+            await settle(page)
+          })
+          await test.step('Then the title shown is the title the document holds, and it is what went in', async () => {
+            const held = await titleOf(page)
+            expect(await shownTitle(page), 'shown = held').toBe(held)
+            if (ending === 'Esc' || ending === 'undo') expect(held, 'taken back').toBe(base)
+            else expectEntered(held, base, way, ENTERED.slice(0, isOverLong ? 3 : ENTERED.length))
+          })
+        })
+      }
+    })
+  }
+}
+
+// Spec: IO-2, OP-19
+/** @purity non-pure */
+async function savedAndOpenedAgain(page: Page): Promise<void> {
+  const before = (await savedFiles(page)).length
+  await press(page, 'IC-2')
+  await page.click('[data-role="Save As Dialog"] [data-format="IO-2"]')
+  await expect.poll(async () => (await savedFiles(page)).length).toBe(before + 1)
+  const saved = (await savedFiles(page))[before]!
+  await openByDrop(page, saved.name, saved.text)
+}
+
+// Spec: IMPS-2223, FR-035
+test('Codex 4: a title of 600 pasted and left by Tab is saved cut to 512 and opens so', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await launch(page)
+  await enableAgentApi(page)
+  const pasted = 'P'.repeat(600)
+  await test.step('Given the title field is open with its text chosen, When 600 characters are pasted and Tab is pressed', async () => {
+    const entry = await openTitleField(page)
+    await entry.evaluate((drawn: HTMLInputElement) => drawn.select())
+    await page.evaluate((copied: string) => navigator.clipboard.writeText(copied), pasted)
+    await page.keyboard.press('Control+V')
+    await settle(page)
+    await page.keyboard.press('Tab')
+    await settle(page)
+  })
+  await test.step('Then the document holds the head of 512, and so does the file saved and opened again', async () => {
+    expect(await titleOf(page)).toBe(pasted.slice(0, TITLE_LIMIT))
+    await savedAndOpenedAgain(page)
+    expect(await titleOf(page)).toBe(pasted.slice(0, TITLE_LIMIT))
+  })
+})
+
+// Spec: IMPS-2224, IMPS-2222
+test('Codex 3: a composition over the URL limit put in place of chosen characters leaves the URL whole, saved and opened again', async ({ page, context }) => {
+  await launch(page)
+  await enableAgentApi(page)
+  const uid = await openTaskPanel(page)
+  const cdp = await context.newCDPSession(page)
+  const url = fieldOf(page, 'PR-51')
+  const start = URL_HEAD + 'a'.repeat(400)
+  await test.step('Given the URL holds 420 characters, settled, and ten of them are chosen', async () => {
+    await url.click()
+    await url.fill(start)
+    await pressOutside(page)
+    await settle(page)
+    await url.click()
+    await url.evaluate((drawn: HTMLInputElement) => drawn.setSelectionRange(20, 30))
+  })
+  await test.step('When a composition commits 200 characters in their place and Tab is pressed', async () => {
+    await cdp.send('Input.imeSetComposition', { text: 'ゆーあーるえる', selectionStart: 7, selectionEnd: 7 })
+    await cdp.send('Input.insertText', { text: 'u'.repeat(200) })
+    await settle(page)
+    expect(await url.inputValue(), 'the field gives the chosen characters back').toBe(start)
+    await page.keyboard.press('Tab')
+    await settle(page)
+  })
+  await test.step('Then the document holds the URL whole, and so does the file saved and opened again', async () => {
+    expect(FIELDS[3]!.read(await taskOf(page, uid))).toBe(start)
+    await savedAndOpenedAgain(page)
+    expect(FIELDS[3]!.read(await taskOf(page, uid))).toBe(start)
   })
 })

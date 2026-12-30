@@ -908,7 +908,7 @@ function commandInDocumentTimeZone(document: Document, command: DocumentCommand)
 // Why: an empty text clears the column, as an emptied field does (Codex 5); IMPS-2197 refuses an empty AI Usage Note itself.
 /** @purity pure */
 function withEmptyTextsCleared(command: DocumentCommand): DocumentCommand {
-  const keys = (COMMAND_TEXTS[command.type] ?? []).flatMap(({ path, column }) => {
+  const keys = (COMMAND_TEXTS[command.type] ?? []).flatMap(/** @purity pure */ ({ path, column }) => {
     const [step, key] = path
     const isEmptied = step === COMMAND_SET_KEY && key !== undefined && path.length === 2 && valueAtPath(command, path) === ''
     return isEmptied && TEXT_COLUMN_LENGTHS[column].min > 0 ? [key] : []

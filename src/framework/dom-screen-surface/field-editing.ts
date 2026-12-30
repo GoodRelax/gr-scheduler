@@ -6,7 +6,7 @@
 import type { FieldCommit, FieldEditPhaseChange, PropertyControl, PropertyFieldKey } from '../../adapter/screen-renderer/screen-renderer'
 import { HOST_ENTER, STYLE, made } from './dom-screen-surface'
 import {
-  isOverLimit,
+  leaveOutOverLongUrl,
   listenTextLimits,
   markTextLimit,
   textLimitGuardOf,
@@ -663,7 +663,7 @@ function fillHyperlinkOnPaste(panel: PanelFieldHold, event: Event): void {
   const pasted = pastedHyperlinkOf(event)
   if (pasted === null) return
   if (typeof event.preventDefault === 'function') event.preventDefault()
-  if (isOverLimit(panel.textLimitGuard, event.target, pasted.address)) return
+  if (leaveOutOverLongUrl(panel.textLimitGuard, event.target, pasted.address)) return
   if (typeof control.select === 'function') control.select()
   typeIntoControl(panel.hands.host, control, pasted.address)
   if (pasted.title === '') return
@@ -833,6 +833,8 @@ function watchDocumentTitleField(documentTitle: DocumentTitleField, field: HTMLE
   })
   field.addEventListener('focusout', /** @purity non-pure */ () => {
     if (!isStanding()) return
+    // Why: the host raises no change for the text the guard cut, so leaving the field settles it (Codex 4).
+    if (tookUnsettledWrite(documentTitle.textLimitGuard, entry)) settleDocumentTitle(documentTitle)
     closeDocumentTitleField(documentTitle)
   })
   field.addEventListener('keydown', /** @purity non-pure */ (event: Event) => {
