@@ -160,7 +160,7 @@ const GREATEST_KNOWN = startupTemplateManifest.grsJsonVersion
 // Why: GRS CLI alone holds this tool: a page holds one document, and GRS Relay reads no file to compare it with.
 const DIFFERENCES_TOOL: ToolDefinition = {
   name: 'readDocumentDifferences',
-  description: 'Compares an earlier GRS JSON file with the given file and returns the tasks, dependencies and project fields that differ.\n' +
+  description: 'Compares an earlier GRS JSON file with the given file and returns the tasks, dependencies, resources assigned to tasks and project fields that differ.\n' +
     'GRS CLI compares only tasks, dependencies, the resources assigned to tasks, and the fields of the project (the status date included). ' +
     'Differences in task groups, calendars, resources, comment boxes, highlight boxes, baseline tasks, the change log, the time zone of the schedule data and the document settings are not returned.\n' +
     'addedTasks and addedDependencies are only in the given file; deletedTasks and deletedDependencies are only in the earlier file. ' +
@@ -800,7 +800,7 @@ function saveScheduleEdit(
   }
 
   const upgradeLine = publication === undefined || grsJsonVersion === undefined ? undefined
-    : `This write saves ${file.givenName} as GRS JSON ${grsJsonVersion.after}; ` +
+    : `GRS CLI saves ${file.givenName} as GRS JSON ${grsJsonVersion.after}; ` +
       `a GRS that knows only GRS JSON ${grsJsonVersion.before} cannot open the file.`
   const keptBackupName = publication?.kind === 'publishedWithKeptBackup' ? publication.keptBackupName : undefined
   if (upgradeLine !== undefined) io.writeStderr(upgradeLine)

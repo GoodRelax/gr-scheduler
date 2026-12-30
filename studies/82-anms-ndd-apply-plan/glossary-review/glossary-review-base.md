@@ -10,10 +10,10 @@
 | --- | ---: |
 | 画面に出る語 | 1 |
 | MCP の説明だけに出る語 | 0 |
-| 外との約束の群にあり、凍結した契約で突き合わなかった語 | 7 |
-| 仕様とコードの中だけの語 | 452 |
-| 確かめ済み（拠り所あり） | 1294 |
-| 計 | 1754 |
+| 外との約束の群にあり、凍結した契約で突き合わなかった語 | 13 |
+| 仕様とコードの中だけの語 | 462 |
+| 確かめ済み（拠り所あり） | 1305 |
+| 計 | 1781 |
 
 ## 画面に出る語（1 語）
 
@@ -26,7 +26,7 @@
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
 
-## 外との約束の群にあり、凍結した契約で突き合わなかった語（7 語）
+## 外との約束の群にあり、凍結した契約で突き合わなかった語（13 語）
 
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
@@ -35,10 +35,16 @@
 | 3 | `reasonUnsavedEditsExist` | unsavedEditsExist | unsavedEditsExist | reason | 断りと理由 | The GRS page holds unsaved edits, and canDiscardUnsavedEdits true was not given, or the document changed after the refusal that the caller asked the person about. |
 | 4 | `reasonOpenedFileUnreadable` | openedFileUnreadable | openedFileUnreadable | reason | 断りと理由 | GRS could not read the whole file that the person opened: the file is gone, moved, empty, half written, or broken in some places. |
 | 5 | `canDiscardUnsavedEdits` | canDiscardUnsavedEdits | canDiscardUnsavedEdits |  | 断りと理由 | Whether reopenFile may discard the unsaved edits on the GRS page; ask the person first. |
-| 6 | `readHowToConvertScheduleToGrsJson` | readHowToConvertScheduleToGrsJson | readHowToConvertScheduleToGrsJson |  | メンバ | Returns the instructions that have an AI turn a schedule made in another tool (an Excel workbook, PowerPoint slides, a PDF or an image) into GRS JSON: the English prompt that IC-115 copies, with a part before the prompt for an AI that reads the prompt through a tool and the steps for handing the GRS JSON over through GRS CLI or GRS Relay. GRS Relay and GRS CLI answer the member without a page and without a file. |
-| 7 | `reopenFile` | reopenFile | reopenFile |  | メンバ | Reads again the file that the person opened on the GRS page, and replaces the document on the screen with the content of the file. |
+| 6 | `readTasksMatchingTaskCount` | matchingTaskCount | matchingTaskCount | readTasks | メンバ | The number of tasks that meet the conditions of readTasks, across all pages. |
+| 7 | `readHowToConvertScheduleToGrsJson` | readHowToConvertScheduleToGrsJson | readHowToConvertScheduleToGrsJson |  | メンバ | Returns the instructions that have an AI turn a schedule made in another tool (an Excel workbook, PowerPoint slides, a PDF or an image) into GRS JSON: the English prompt that IC-115 copies, with a part before the prompt for an AI that reads the prompt through a tool and the steps for handing the GRS JSON over through GRS CLI or GRS Relay. GRS Relay and GRS CLI answer the member without a page and without a file. |
+| 8 | `validateDocumentChecks` | checks | checks | validateDocument | メンバ | The results of validateDocument, one for each check: checkKind, hasRun, problemCount and problemTaskUids. |
+| 9 | `validateDocumentCheckKind` | checkKind | checkKind | validateDocument | メンバ | The name of one check of validateDocument, such as actualDateAfterNow. |
+| 10 | `validateDocumentHasRun` | hasRun | hasRun | validateDocument | メンバ | Whether GRS ran the check. false means that GRS could not run the check on the document. |
+| 11 | `validateDocumentProblemCount` | problemCount | problemCount | validateDocument | メンバ | The number of problems that the check found. problemCount is null when hasRun is false, never 0. |
+| 12 | `validateDocumentProblemTaskUids` | problemTaskUids | problemTaskUids | validateDocument | メンバ | The uids of the tasks with the problem, in ascending order. |
+| 13 | `reopenFile` | reopenFile | reopenFile |  | メンバ | Reads again the file that the person opened on the GRS page, and replaces the document on the screen with the content of the file. |
 
-## 仕様とコードの中だけの語（452 語）
+## 仕様とコードの中だけの語（462 語）
 
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
@@ -261,239 +267,249 @@
 | 217 | `dummyOpacity` | dummyOpacity | dummyOpacity |  | そのほかの描く値 | The opacity of the Actual Dummy. |
 | 218 | `commentBoxPadPx` | commentBoxPadPx | commentBoxPadPx |  | そのほかの描く値 | The inner margin of the body box of a Comment Box. |
 | 219 | `commentBoxWrapWidthInHalfWidthChars` | commentBoxWrapWidthInHalfWidthChars | commentBoxWrapWidthInHalfWidthChars |  | そのほかの描く値 | The number of units after which the text of a Comment Box wraps. |
-| 220 | `grsApp` | grsApp | grsApp |  | 配るもの | The GRS app: the one .html file (dist/index.html) that holds the whole application and runs in a browser with no server and no installation. |
-| 221 | `grsRelay` | GRS Relay | GRS Relay |  | 配るもの | GRS Relay: the relay a person who uses MCP adds (grs-relay.mcpb, an MCP bundle that runs grs-relay.mjs). It listens only on 127.0.0.1 on the person's computer, serves the GRS page and carries the AI's tool calls to the Agent API of that page. A person who does not use MCP needs only the .html file. |
-| 222 | `grsRelayBundle` | grsRelayBundle | grsRelayBundle |  | 配るもの | grs-relay.mcpb: the MCP bundle file a person installs in an MCP application; it needs no separate installation of its own. Claude Desktop shows grs-relay.mcpb as an extension. |
-| 223 | `grsRelayScript` | grsRelayScript | grsRelayScript |  | 配るもの | grs-relay.mjs: the relay program inside the bundle. |
-| 224 | `grsRelayBuiltAt` | grsRelayBuiltAt | grsRelayBuiltAt |  | 配るもの | The version of GRS Relay: the time of the last commit that changed its contents, kept in the tools' artifact version file and written into the bundle. |
-| 225 | `serverSyncDemo` | serverSyncDemo | serverSyncDemo |  | 配るもの | The server sync demo: a zip file (grs-server-sync-demo.zip) that shows GRS working together with a server. |
-| 226 | `serverSyncDemoBuiltAt` | serverSyncDemoBuiltAt | serverSyncDemoBuiltAt |  | 配るもの | The version of the server sync demo: the time of the last commit that changed its contents. |
-| 227 | `releaseTag` | releaseTag | releaseTag |  | 配るもの | A release tag: the stage (Alpha, Beta or Release) and the build time of what is released, such as Alpha-20261019T022508Z. |
-| 228 | `documentModel` | DocumentModel | DocumentModel |  | entity の層 | The document and its invariants, and the values that are not saved (edit history, selection, screen values), all as immutable values. (src/entity/document-model) |
-| 229 | `calendarDay` | CalendarDay | CalendarDay |  | entity の層 | A calendar day as year, month and day, without a time. |
-| 230 | `dateTimeSide` | DateTimeSide | DateTimeSide |  | entity の層 | Which side of a span a date-time is on: start or finish. |
-| 231 | `daySpanTooWide` | DaySpanTooWide | DaySpanTooWide |  | entity の層 | The error raised when a span of days is wider than the accepted range of dates. |
-| 232 | `documentType` | Document | Document |  | entity の層 | The code type of the Schedule Document: the schema version, the Schedule Data, the document settings, the document stamp and the change log. |
-| 233 | `documentSettingsType` | DocumentSettings | DocumentSettings |  | entity の層 | The code type of the document settings. |
-| 234 | `drawnSettings` | DrawnSettings | DrawnSettings |  | entity の層 | The document settings joined with the built-in setting constants, as the drawing reads them. |
-| 235 | `dualCursorSide` | DualCursorSide | DualCursorSide |  | entity の層 | Which line of the Dual Cursor: the first or the second. |
-| 236 | `editHistoryType` | EditHistory | EditHistory |  | entity の層 | The code type of the edit history: the steps done and the steps undone. |
-| 237 | `escapeTargetType` | EscapeTarget | EscapeTarget |  | entity の層 | What the Esc key closes or cancels next: a notification, a text entry, a question, a dialog, a gesture, a window, the Properties Panel, the armed tool, the selection, the Dual Cursor, a tooltip or full screen. |
-| 238 | `historyLimits` | HistoryLimits | HistoryLimits |  | entity の層 | The limits of the edit history: the most steps and the largest total size. |
-| 239 | `instantOnSideType` | ReadInstantOnSide | ReadInstantOnSide |  | entity の層 | A reader that turns a stored date-time text into an instant, on the start side or the finish side. |
-| 240 | `itemRef` | ItemRef | ItemRef |  | entity の層 | A reference to one selectable item: a task, a dependency, a Highlight Box or a Comment Box. |
-| 241 | `noWorkingDayReached` | NoWorkingDayReached | NoWorkingDayReached |  | entity の層 | The error raised when a calendar has no working day inside the accepted range of dates. |
-| 242 | `parentTaskResolution` | ParentTaskResolution | ParentTaskResolution |  | entity の層 | How the parent of a task was found: stated in the WBS, or derived. |
-| 243 | `rememberedActual` | RememberedActual | RememberedActual |  | entity の層 | ScreenState remembers actualStart and either actualStop or actualFinish for restoration. |
-| 244 | `scheduleType` | Schedule | Schedule |  | entity の層 | The code type of the Schedule Data. |
-| 245 | `windowName` | WindowName | WindowName |  | entity の層 | The name of a Tool Window that a person can close: the three table windows and the help. |
-| 246 | `workingCalendar` | WorkingCalendar | WorkingCalendar |  | entity の層 | The calendar GRS counts working days with: the calendar, its weekdays, its exceptions and the week start. |
-| 247 | `actualInstantsOf` | actualInstantsOf | actualInstantsOf |  | entity の層 | The start and end instants of the actual of a task, on the working calendar. |
-| 248 | `actualLastDay` | actualLastDay | actualLastDay |  | entity の層 | The last day of the actual of a task. |
-| 249 | `actualLengthOf` | actualLengthOf | actualLengthOf |  | entity の層 | The length in working days of an actual, from its start to its last day. |
-| 250 | `actualMinutesOf` | actualMinutesOf | actualMinutesOf |  | entity の層 | The working minutes between two instants, on the working calendar. |
-| 251 | `blankTaskStyle` | blankTaskStyle | blankTaskStyle |  | entity の層 | The drawing style a task gets when nobody has chosen its shape or color. |
-| 252 | `calendarDaysBetween` | calendarDaysBetween | calendarDaysBetween |  | entity の層 | The number of calendar days from one day to another. |
-| 253 | `compareDays` | compareDays | compareDays |  | entity の層 | Compares two calendar days, for sorting. |
-| 254 | `customColorOf` | customColorOf | customColorOf |  | entity の層 | Reads a stored custom color into its light and dark sides. |
-| 255 | `customColorForThemeOf` | customColorForThemeOf | customColorForThemeOf |  | entity の層 | The light or the dark side of a custom color. |
-| 256 | `dataWallOfViewWall` | dataWallOfViewWall | dataWallOfViewWall |  | entity の層 | Turns a wall-clock minute in the view time zone into the wall-clock minute of the Schedule Data time zone. |
-| 257 | `dayOf` | dayOf | dayOf |  | entity の層 | Reads the calendar day from a date or date-time text. |
-| 258 | `dayOfInstant` | dayOfInstant | dayOfInstant |  | entity の層 | The calendar day an instant falls on. |
-| 259 | `delayFixCommands` | delayFixCommands | delayFixCommands |  | entity の層 | The document commands that carry out the given fix proposal rows. |
-| 260 | `delayFixProposalRows` | delayFixProposalRows | delayFixProposalRows |  | entity の層 | The fix proposal rows as the report window lists them. |
-| 261 | `diagnoseDelay` | diagnoseDelay | diagnoseDelay |  | entity の層 | Runs the Delay Diagnosis on a document and returns the report. |
-| 262 | `earliestPlanStartDayOf` | earliestPlanStartDayOf | earliestPlanStartDayOf |  | entity の層 | The earliest planned start day among the given tasks. |
-| 263 | `emptyHistory` | emptyHistory | emptyHistory |  | entity の層 | An edit history with no steps. |
-| 264 | `emptySelection` | emptySelection | emptySelection |  | entity の層 | A selection with nothing in it. |
-| 265 | `escapeTarget` | escapeTarget | escapeTarget |  | entity の層 | Decides what the Esc key acts on next, from the state of the screen. |
-| 266 | `instantAfterWorkingMinutes` | instantAfterWorkingMinutes | instantAfterWorkingMinutes |  | entity の層 | The instant reached after a number of working minutes from a start, on the working calendar. |
-| 267 | `instantOf` | instantOf | instantOf |  | entity の層 | Reads an instant from a date-time text. |
-| 268 | `instantOnSide` | instantOnSide | instantOnSide |  | entity の層 | Reads an instant from a date or date-time text, giving a date without a time the default time of the start or the finish side. |
-| 269 | `instantOnSideReader` | instantOnSideReader | instantOnSideReader |  | entity の層 | Makes a reader that turns texts into instants on a side, for one pass over a calendar or the Schedule Data. |
-| 270 | `isNonRecurringException` | isNonRecurringException | isNonRecurringException |  | entity の層 | Whether an exception happens only once, so that GRS counts it. |
-| 271 | `isRecommendedDelayFix` | isRecommendedDelayFix | isRecommendedDelayFix |  | entity の層 | Whether a fix proposal row is recommended: it has one way to fix and nothing in the way. |
-| 272 | `isSameDay` | isSameDay | isSameDay |  | entity の層 | Whether two date texts fall on the same day. |
-| 273 | `isSameWorkingTimeSet` | isSameWorkingTimeSet | isSameWorkingTimeSet |  | entity の層 | Whether two sets of working times are the same. |
-| 274 | `isNonDaylightTimeZoneKey` | isNonDaylightTimeZoneKey | isNonDaylightTimeZoneKey |  | entity の層 | Whether a value names a standard-time zone, which alone may be the Schedule Data time zone. |
-| 275 | `lastDayForLength` | lastDayForLength | lastDayForLength |  | entity の層 | The last day of a span of a given working length from a start day. |
-| 276 | `minutesPerWorkingDayOf` | minutesPerWorkingDayOf | minutesPerWorkingDayOf |  | entity の層 | The minutes of one working day of the project, with the default when the project gives none. |
-| 277 | `statedOrDerivedParentsOf` | statedOrDerivedParentsOf | statedOrDerivedParentsOf |  | entity の層 | How the parent of each task is found, stated or derived, for the Delay Diagnosis and the parent arrows. |
-| 278 | `documentModelProgressStatus` | progressStatus | progressStatus | DocumentModel | entity の層 | GRS reads the task status under T-019a. |
-| 279 | `plannedDurationMinutesOf` | plannedDurationMinutesOf | plannedDurationMinutesOf |  | entity の層 | The planned working minutes of a task. |
-| 280 | `plannedInstantsOf` | plannedInstantsOf | plannedInstantsOf |  | entity の層 | The planned start and finish instants of a task. |
-| 281 | `progressMarkerOf` | progressMarkerOf | progressMarkerOf |  | entity の層 | Which Progress Mark a task shows on the status date, including the diagnosis marks. |
-| 282 | `proposeDelayFixes` | proposeDelayFixes | proposeDelayFixes |  | entity の層 | Makes the fix proposal rows from the Delay Diagnosis report. |
-| 283 | `scheduleViolations` | scheduleViolations | scheduleViolations |  | entity の層 | Checks the Schedule Data against its invariants and lists the violations. |
-| 284 | `searchRowsOf` | searchRowsOf | searchRowsOf |  | entity の層 | Builds the rows of the Search Window for a word. |
-| 285 | `selectionWith` | selectionWith | selectionWith |  | entity の層 | A selection with one more item added. |
-| 286 | `daySerialOf` | daySerialOf | daySerialOf |  | entity の層 | A day as a running number, for arithmetic on days. |
-| 287 | `shownInstantReader` | shownInstantReader | shownInstantReader |  | entity の層 | Makes a reader that turns stored date-times into instants in the shown time zone. |
-| 288 | `sideOfTaskColumn` | sideOfTaskColumn | sideOfTaskColumn |  | entity の層 | Whether a date-time column of a task is on the start side or the finish side. |
-| 289 | `startSideOf` | startSideOf | startSideOf |  | entity の層 | The side a task's start reads on; a milestone's start reads on the finish side. |
-| 290 | `taskByUid` | taskByUid | taskByUid |  | entity の層 | Finds a task by its uid. |
-| 291 | `taskUidsIn` | taskUidsIn | taskUidsIn |  | entity の層 | The uids of the tasks in a selection. |
-| 292 | `textOfDay` | textOfDay | textOfDay |  | entity の層 | Writes a calendar day as text (YYYY-MM-DD). |
-| 293 | `textOfDayEnd` | textOfDayEnd | textOfDayEnd |  | entity の層 | Writes the end of a day as a date-time text. |
-| 294 | `textOfDayStart` | textOfDayStart | textOfDayStart |  | entity の層 | Writes the start of a day as a date-time text. |
-| 295 | `textOfFinishSide` | textOfFinishSide | textOfFinishSide |  | entity の層 | Writes a day as a finish date-time, with the project's default finish time. |
-| 296 | `textOfInstant` | textOfInstant | textOfInstant |  | entity の層 | Writes an instant as a date-time text. |
-| 297 | `textOfStartSide` | textOfStartSide | textOfStartSide |  | entity の層 | Writes a day as a start date-time, with the project's default start time; a milestone takes the finish time. |
-| 298 | `viewTimeZoneInEffectOf` | viewTimeZoneInEffectOf | viewTimeZoneInEffectOf |  | entity の層 | The time zone the screen is shown in, from the Schedule Data time zone and the view time zone. |
-| 299 | `weekDayEntryOf` | weekDayEntryOf | weekDayEntryOf |  | entity の層 | Builds a weekday of a calendar. |
-| 300 | `workingCalendarOf` | workingCalendarOf | workingCalendarOf |  | entity の層 | The working calendar of the Schedule Data: the one calendar working days are counted with. |
-| 301 | `workingDayShiftOf` | workingDayShiftOf | workingDayShiftOf |  | entity の層 | How date-times move, by working days, when the whole schedule is shifted to a new start day. |
-| 302 | `workingSpansReader` | workingSpansReader | workingSpansReader |  | entity の層 | Makes a reader of the working time spans of each day. |
-| 303 | `workingTimeSetOf` | workingTimeSetOf | workingTimeSetOf |  | entity の層 | The set of working times of the working calendar. |
-| 304 | `workingTimesBreach` | workingTimesBreach | workingTimesBreach |  | entity の層 | Checks the working times of a day against the rules and says what is broken, if anything. |
-| 305 | `zoneClockOf` | zoneClockOf | zoneClockOf |  | entity の層 | The clock of a time zone key (ZoneClock): its offset, and two functions that turn an instant into the wall-clock minutes and back. |
-| 306 | `layoutEngine` | LayoutEngine | LayoutEngine |  | entity の層 | The rectangles of the screen parts, the mapping between dates and positions, the placement of the task groups, the points of what is drawn, the level of detail and hit testing; all pure. (src/entity/layout-engine) |
-| 307 | `barGeometry` | BarGeometry | BarGeometry |  | entity の層 | The drawn form of a task bar: an outline, a line or another form, with its points. |
-| 308 | `hit` | Hit | Hit |  | entity の層 | What the pointer hits: the item, the grab area and, for a box, which part. |
-| 309 | `landedTarget` | LandedTarget | LandedTarget |  | entity の層 | Where a jump landed: a task or a Comment Box. |
-| 310 | `point` | Point | Point |  | entity の層 | A point on the screen: x and y. |
-| 311 | `scheduleGeometry` | ScheduleGeometry | ScheduleGeometry |  | entity の層 | The component that builds the shapes of everything drawn (task bars, baseline outlines, dependency lines, the Progress Line, the Status Line and more) from the DocumentLayout without reading the view place; the type of the same name holds those shapes, and the picture of one frame is DrawnGeometry (PI-6). |
-| 312 | `scheduleLayout` | ScheduleLayout | ScheduleLayout |  | entity の層 | The component that lays out the schedule: the time axis, the label width estimates, the placement of the task groups, the levels of detail and the fit (CP-5). It makes the DocumentLayout and moves it to the view place. |
-| 313 | `itemHitArea` | ItemHitArea | ItemHitArea |  | entity の層 | Decides which selectable thing the pointer points at (CP-7). (src/entity/layout-engine/item-hit-area) |
-| 314 | `documentLayout` | DocumentLayout | DocumentLayout |  | entity の層 | The layout of the whole document in the coordinates of the document, made by documentLayoutOf without reading the view place: the pixels per day, the ruler tier, the origin, and the placement of the task groups and the tasks. GRS keeps it while only the view place changes (CE-1, IMPS-2051). |
-| 315 | `layoutInView` | LayoutInView | LayoutInView |  | entity の層 | The layout of the document moved to the view place of one frame, made by layoutInView from the DocumentLayout: the pixels per day, the ruler tier, the origin, and the placement of the task groups and the tasks (PI-5, NC-2). |
-| 316 | `screenRect` | ScreenRect | ScreenRect |  | entity の層 | A rectangle on the screen: x, y, width and height. |
-| 317 | `screenRegions` | ScreenRegions | ScreenRegions |  | entity の層 | The rectangle of each region of the screen: the App Header, the Schedule Canvas, the Task Group Panel, the Time Ruler, the Properties Panel and the Task Group Lanes. |
-| 318 | `taskGroupPlacement` | TaskGroupPlacement | TaskGroupPlacement |  | entity の層 | Where one task group is laid out: its depth, top, height and Stack Tiers. |
-| 319 | `cursorInstantAtX` | cursorInstantAtX | cursorInstantAtX |  | entity の層 | The instant a cursor line stands on, at a horizontal position. |
-| 320 | `dateAtX` | dateAtX | dateAtX |  | entity の層 | The calendar day at a horizontal position. |
-| 321 | `dependencyEndAtPointer` | dependencyEndAtPointer | dependencyEndAtPointer |  | entity の層 | The task end a dependency line would attach to under the pointer. |
-| 322 | `dependencyStartOfHit` | dependencyStartOfHit | dependencyStartOfHit |  | entity の層 | The task end a new dependency line starts from, given what the pointer hit. |
-| 323 | `displayRatioOf` | displayRatioOf | displayRatioOf |  | entity の層 | The ratio the display scale multiplies drawn sizes by. |
-| 324 | `drawnSettingsOf` | drawnSettingsOf | drawnSettingsOf |  | entity の層 | The settings as the drawing reads them, scaled once by the display scale. |
-| 325 | `fitZoom` | fitZoom | fitZoom |  | entity の層 | The zoom and scroll that fit the whole schedule, or the fixed Fit Span, into the screen. |
-| 326 | `fixedFitSpanOf` | fixedFitSpanOf | fixedFitSpanOf |  | entity の層 | The fixed Fit Span, when it is fixed and both ends are set. |
-| 327 | `grabSizesOf` | grabSizesOf | grabSizesOf |  | entity の層 | The sizes of the grab margins. |
-| 328 | `drawnTaskGroupDepthLimit` | drawnTaskGroupDepthLimit | drawnTaskGroupDepthLimit |  | entity の層 | How deep task groups are drawn at the current vertical size. |
-| 329 | `hasRoomBelowPinsIn` | hasRoomBelowPinsIn | hasRoomBelowPinsIn |  | entity の層 | Whether there is room below the pinned task groups to show a task group. |
-| 330 | `itemAtPointer` | itemAtPointer | itemAtPointer |  | entity の層 | The item under the pointer, with its grab area. |
-| 331 | `keptInViewByTreeState` | keptInViewByTreeState | keptInViewByTreeState |  | entity の層 | The task groups that their tree state keeps open. |
-| 332 | `landedShapeBoxOf` | landedShapeBoxOf | landedShapeBoxOf |  | entity の層 | The box a jump lands on: the planned shape of a task or the body of a Comment Box. |
-| 333 | `regionAtPointer` | regionAtPointer | regionAtPointer |  | entity の層 | The screen region the pointer is in. |
-| 334 | `shownSpanOf` | shownSpanOf | shownSpanOf |  | entity の層 | The span of days shown in the Task Group Lanes. |
-| 335 | `snappedInstantAtX` | snappedInstantAtX | snappedInstantAtX |  | entity の層 | The instant at a horizontal position, snapped to a step in minutes. |
-| 336 | `taskGroupAtHeightIn` | taskGroupAtHeightIn | taskGroupAtHeightIn |  | entity の層 | Which task group, and where in it, stands at a given height. |
-| 337 | `taskPlacement` | taskPlacement | taskPlacement |  | entity の層 | Where a task is laid out. |
-| 338 | `timeAxisOf` | timeAxisOf | timeAxisOf |  | entity の層 | The time axis alone, for turning a position into a day. |
-| 339 | `xFromDay` | xFromDay | xFromDay |  | entity の層 | The horizontal position of a calendar day. |
-| 340 | `advanceScreenSession` | AdvanceScreenSession | AdvanceScreenSession |  | use-case の層 | Advances the unsaved screen session by one event and returns the next state with the effects to run; it runs none of them. (src/use-case/advance-screen-session) |
-| 341 | `notificationReason` | NotificationReason | NotificationReason |  | use-case の層 | The reason a notification is shown: a reason row, or an invariant row of the import checks. |
-| 342 | `propertiesSubject` | PropertiesSubject | PropertiesSubject |  | use-case の層 | What the Properties Panel shows: the selection and the task groups. |
-| 343 | `screenSession` | ScreenSession | ScreenSession |  | use-case の層 | All screen values that are not saved, region by region: screen, notifications, gestures, file flow, field entry, selection, interaction record and Agent API. |
-| 344 | `screenValues` | ScreenValues | ScreenValues |  | use-case の層 | The screen values of the screen region: the screen and help languages, the remembered actuals, the theme, the guide cursor, the Dual Cursor, the Properties Panel width and the open windows. |
-| 345 | `screenValuesEvent` | ScreenValuesEvent | ScreenValuesEvent |  | use-case の層 | An event that changes the screen values, such as the palette toggled or full screen entered. |
-| 346 | `searchWindowSession` | SearchWindowSession | SearchWindowSession |  | use-case の層 | The state of the Search Window: the word, the table, the filters, the place, the size and the text size step. |
-| 347 | `sessionEvent` | SessionEvent | SessionEvent |  | use-case の層 | An event of any region of the screen session. |
-| 348 | `tableView` | TableView | TableView |  | use-case の層 | How one table is shown: the visibility column, the column filters and the sort. |
-| 349 | `tableRowVisibility` | TableRowVisibility | TableRowVisibility |  | use-case の層 | The visibility column of a table: the shown tasks, the shown resources, the unassigned row and whether the Schedule Filter is on. |
-| 350 | `armedOf` | armedOf | armedOf |  | use-case の層 | The armed tool, or nothing when nothing is armed. |
-| 351 | `emptySearchWindowSession` | emptySearchWindowSession | emptySearchWindowSession |  | use-case の層 | The state of the Search Window before anything is typed or chosen. |
-| 352 | `isToolWindowOpenIn` | isToolWindowOpenIn | isToolWindowOpenIn |  | use-case の層 | Whether a Tool Window is open in the screen values. |
-| 353 | `tableViewOf` | tableViewOf | tableViewOf |  | use-case の層 | The view of one table, read from the document settings. |
-| 354 | `applyDocumentChangeType` | ApplyDocumentChange | ApplyDocumentChange |  | use-case の層 | The only write path. Checks the stamp, applies all or nothing, records history, advances the revision, notifies. (src/use-case/apply-document-change) |
-| 355 | `changeAudience` | ChangeAudience | ChangeAudience |  | use-case の層 | Those that receive a confirmed change: the screen and the change watchers. |
-| 356 | `documentHolder` | DocumentHolder | DocumentHolder |  | use-case の層 | Holds the current document and its history, and replaces them whole. |
-| 357 | `changeRefusal` | ChangeRefusal | ChangeRefusal |  | use-case の層 | Why a change was refused before it was applied: the stamp, the moment, or refused commands. |
-| 358 | `replaceOutcome` | ReplaceOutcome | ReplaceOutcome |  | use-case の層 | The result of replacing the document: refused, or the new document. |
-| 359 | `replacementCall` | ReplacementCall | ReplacementCall |  | use-case の層 | A call that replaces the whole held document: undo, redo, import or start-up. |
-| 360 | `replacementRefusal` | ReplacementRefusal | ReplacementRefusal |  | use-case の層 | Why a replacement of the document was refused. |
-| 361 | `writeReadiness` | WriteReadiness | WriteReadiness |  | use-case の層 | Whether the moment allows a write: a gesture in flight, editing in place, a question asked, or notices being delivered. |
-| 362 | `applyDocumentChange` | applyDocumentChange | applyDocumentChange |  | use-case の層 | The only write path: checks the stamp, applies the commands all or nothing, records the history and notifies. |
-| 363 | `replaceDocument` | replaceDocument | replaceDocument |  | use-case の層 | Replaces the whole held document, as undo, redo or import do. |
-| 364 | `chooseStartupDocument` | ChooseStartupDocument | ChooseStartupDocument |  | use-case の層 | Picks the document to open at start-up, in the given order. (src/use-case/choose-startup-document) |
-| 365 | `editDocumentType` | EditDocument | EditDocument |  | use-case の層 | One pure operation per aggregate: task, group, dependency, annotation, resource, calendar, project, settings. (src/use-case/edit-document) |
-| 366 | `settingsLimits` | SettingsLimits | SettingsLimits |  | use-case の層 | The limits that edits of the settings are checked against: the zoom limits and the width of the Task Group Lanes. |
-| 367 | `editDocument` | editDocument | editDocument |  | use-case の層 | Applies one document command to a document and returns the result or the refusal. |
-| 368 | `importDocumentType` | ImportDocument | ImportDocument |  | use-case の層 | Takes in a document and merges it. (src/use-case/import-document) |
-| 369 | `importRequest` | ImportRequest | ImportRequest |  | use-case の層 | A request to import: the current and the incoming document, the format, the choice, and which checks passed. |
-| 370 | `importDocumentImportDocument` | importDocument | importDocument | ImportDocument | use-case の層 | Imports a document as the request says and returns the outcome. |
-| 371 | `notifyChangeWatchers` | NotifyChangeWatchers | NotifyChangeWatchers |  | use-case の層 | Hands confirmed changes to the watchers. (src/use-case/notify-change-watchers) |
-| 372 | `redoEditType` | RedoEdit | RedoEdit |  | use-case の層 | Steps the history forward by one. (src/use-case/redo-edit) |
-| 373 | `undoEditType` | UndoEdit | UndoEdit |  | use-case の層 | Steps the history back by one. (src/use-case/undo-edit) |
-| 374 | `heldDocument` | HeldDocument | HeldDocument |  | use-case の層 | The document together with its edit history. |
-| 375 | `validateImportedDocument` | ValidateImportedDocument | ValidateImportedDocument |  | use-case の層 | Checks untrusted input. Shared by every intake path. (src/use-case/validate-imported-document) |
-| 376 | `placeTask` | PlaceTask | PlaceTask |  | use-case の層 | The use case UC-001: decides the period of the task to place from the pressed point and the released point (CP-42). (src/use-case/place-task) |
-| 377 | `arrangeTaskGroups` | ArrangeTaskGroups | ArrangeTaskGroups |  | use-case の層 | The use case UC-002: makes the write that sets up a new task group under a parent (CP-43). (src/use-case/arrange-task-groups) |
-| 378 | `editTaskProperties` | EditTaskProperties | EditTaskProperties |  | use-case の層 | The use case UC-003: decides, before a resource is removed, whether to ask about the tasks whose assignments the removal undoes (CP-44). (src/use-case/edit-task-properties) |
-| 379 | `linkTasks` | LinkTasks | LinkTasks |  | use-case の層 | The use case UC-004: draws the provisional dependency line from the edge of the predecessor task to the pointer (CP-45). (src/use-case/link-tasks) |
-| 380 | `recordActuals` | RecordActuals | RecordActuals |  | use-case の層 | The use case UC-005: decides where the actuals start when the Progress Status Mark is dragged and released (CP-46). (src/use-case/record-actuals) |
-| 381 | `findDelays` | FindDelays | FindDelays |  | use-case の層 | The use case UC-006: answers how many working days a task is late at the status date (CP-47). (src/use-case/find-delays) |
-| 382 | `showRange` | ShowRange | ShowRange |  | use-case の層 | The use case UC-007: decides whether a saved view place still points at a place in the document (CP-48). (src/use-case/show-range) |
-| 383 | `annotateSchedule` | AnnotateSchedule | AnnotateSchedule |  | use-case の層 | The use case UC-008: puts the leader target of a comment box on a point over a task group (CP-49). (src/use-case/annotate-schedule) |
-| 384 | `showConfidentialSchedule` | ShowConfidentialSchedule | ShowConfidentialSchedule |  | use-case の層 | The use case UC-009: decides whom the watermark names and whether the answer of the watermark unlock removes the watermark (CP-50). (src/use-case/show-confidential-schedule) |
-| 385 | `importFromWbsMaster` | ImportFromWbsMaster | ImportFromWbsMaster |  | use-case の層 | The use case UC-010: chooses the tasks to drop for dates that cannot be used (CP-51). (src/use-case/import-from-wbs-master) |
-| 386 | `saveDocument` | SaveDocument | SaveDocument |  | use-case の層 | The use case UC-011: stamps the document to save with the time it was written (CP-52). (src/use-case/save-document) |
-| 387 | `mergeSchedules` | MergeSchedules | MergeSchedules |  | use-case の層 | The use case UC-014: names the tasks that left since the previous import from the same master (CP-53). (src/use-case/merge-schedules) |
-| 388 | `operateThroughAgentApi` | OperateThroughAgentApi | OperateThroughAgentApi |  | use-case の層 | The use case UC-012: maps a refusal of the write path to the reason and the rule row returned to an AI agent (CP-54). (src/use-case/operate-through-agent-api) |
-| 389 | `diagnoseDelayType` | DiagnoseDelay | DiagnoseDelay |  | use-case の層 | The use case UC-015: asks for the delay diagnosis with the project calendar (CP-55). (src/use-case/diagnose-delay) |
-| 390 | `consultAiOnSchedule` | ConsultAiOnSchedule | ConsultAiOnSchedule |  | use-case の層 | The use case UC-013: answers whether the step the next undo of the author takes back is a change an AI agent applied (CP-56). (src/use-case/consult-ai-on-schedule) |
-| 391 | `adjustDisplay` | AdjustDisplay | AdjustDisplay |  | use-case の層 | The use case UC-016: turns the answer of a color field into the command that writes the color or the command that makes it transparent (CP-58). (src/use-case/adjust-display) |
-| 392 | `shareScheduleImage` | ShareScheduleImage | ShareScheduleImage |  | use-case の層 | The use case UC-017: empties the screen values an export picture is drawn with, keeping only the screen language, the help language and the theme (CP-59). (src/use-case/share-schedule-image) |
-| 393 | `openDocument` | OpenDocument | OpenDocument |  | use-case の層 | The use case UC-018: renews the ids of the startup template document and points every value that names one at the same new id (CP-60). (src/use-case/open-document) |
-| 394 | `defineCalendar` | DefineCalendar | DefineCalendar |  | use-case の層 | The use case UC-019: makes the commands that change the document's time zone from the time zone draft (CP-61). (src/use-case/define-calendar) |
-| 395 | `shiftWholeSchedule` | ShiftWholeSchedule | ShiftWholeSchedule |  | use-case の層 | The use case UC-020: answers whether a bundle of writes is a whole schedule shift (CP-62). (src/use-case/shift-whole-schedule) |
-| 396 | `searchTasks` | SearchTasks | SearchTasks |  | use-case の層 | The use case UC-021: makes the writes that open the task group of a jump target and its ancestors and bring it into view, as table T-332 says (CP-63). (src/use-case/search-tasks) |
-| 397 | `searchJumpCommands` | searchJumpCommands | searchJumpCommands |  | use-case の層 | The commands that carry out a jump from the Search Window. |
-| 398 | `searchJumpReachOf` | searchJumpReachOf | searchJumpReachOf |  | use-case の層 | How far the view must move for a jump to reach its target. |
-| 399 | `searchJumpWrites` | searchJumpWrites | searchJumpWrites |  | use-case の層 | Plans the writes a jump needs, such as opening task groups. |
-| 400 | `shownTasksRevealWrites` | shownTasksRevealWrites | shownTasksRevealWrites |  | use-case の層 | The writes that make the given tasks visible. |
-| 401 | `importScheduleFromImage` | ImportScheduleFromImage | ImportScheduleFromImage |  | use-case の層 | The use case UC-022: builds the prompt text that has an AI turn a schedule image into GRS JSON, and the schema file sent with it (CP-64). (src/use-case/import-schedule-from-image) |
-| 402 | `writeBackToWbsMaster` | WriteBackToWbsMaster | WriteBackToWbsMaster |  | use-case の層 | GRS exports the schedule to the WBS master under UC-023 (CP-65). |
-| 403 | `foldTaskGroups` | FoldTaskGroups | FoldTaskGroups |  | use-case の層 | The use case UC-024: names the table T-328 judgment of EditDocument as the entry that opens and closes the task group tree (CP-66). (src/use-case/fold-task-groups) |
-| 404 | `stepByTable` | StepByTable | StepByTable |  | use-case の層 | The shared procedure that looks up the transition table of a state machine region and advances it by one step, and the one-step shape every region shares; it knows no meaning of a region and runs no effect (CP-57). (src/use-case/step-by-table) |
-| 405 | `agentApiEndpoint` | AgentApiEndpoint | AgentApiEndpoint |  | adapter の層 | Installs the Agent API. Not exposed by default. (src/adapter/agent-api-endpoint) |
-| 406 | `answerRelayedCall` | answerRelayedCall | answerRelayedCall |  | adapter の層 | Answers one Agent API call that the relay carried to the page, and sends the page's change notices back to the relay. |
-| 407 | `clipboardGateway` | ClipboardGateway | ClipboardGateway |  | adapter の層 | Sends the document or the picture out. Declares Clipboard. (src/adapter/clipboard-gateway) |
-| 408 | `clipboard` | Clipboard | Clipboard |  | adapter の層 | The interface through which GRS writes content to the clipboard; the framework layer implements it. |
-| 409 | `documentCodec` | DocumentCodec | DocumentCodec |  | adapter の層 | Converts between the document and JSON or MSPDI. (src/adapter/document-codec) |
-| 410 | `jsonFromDocument` | jsonFromDocument | jsonFromDocument |  | adapter の層 | Writes the document as GRS JSON text. |
-| 411 | `mspdiFromDocument` | mspdiFromDocument | mspdiFromDocument |  | adapter の層 | Writes the document as an MSPDI file, given the moment of the write. |
-| 412 | `fileGateway` | FileGateway | FileGateway |  | adapter の層 | Opens and overwrites the document file. Declares FileStore. (src/adapter/file-gateway) |
-| 413 | `fileStore` | FileStore | FileStore |  | adapter の層 | The interface through which GRS reads and writes document files; the framework layer implements it. |
-| 414 | `openRoute` | OpenRoute | OpenRoute |  | adapter の層 | How a file reaches GRS to be opened: chosen in the file window, dropped, reopened, or chosen as a baseline. |
-| 415 | `openedFileState` | OpenedFileState | OpenedFileState |  | adapter の層 | The state of the open file: none, writable, or with its write permission lost. |
-| 416 | `imageExporter` | ImageExporter | ImageExporter |  | adapter の層 | Produces the image output. Declares Rasterizer. (src/adapter/image-exporter) |
-| 417 | `rasterFaultReason` | RasterFaultReason | RasterFaultReason |  | adapter の層 | Why a picture could not be turned into an image: not supported, too large, or failed. |
-| 418 | `rasterizer` | Rasterizer | Rasterizer |  | adapter の層 | The interface that turns an SVG picture into a PNG image; the framework layer implements it. |
-| 419 | `imageExporterExportSvg` | exportSvg | exportSvg | ImageExporter | adapter の層 | Builds the SVG picture that is exported. |
-| 420 | `inputCommandTranslator` | InputCommandTranslator | InputCommandTranslator |  | adapter の層 | Turns pointer and keyboard input into one operation. Declares InputSource. (src/adapter/input-command-translator) |
-| 421 | `humanInput` | HumanInput | HumanInput |  | adapter の層 | One input from a person: a pointer, wheel or key input. |
-| 422 | `pointerInput` | PointerInput | PointerInput |  | adapter の層 | One pointer input: its phase, button, position, modifier keys and click count. |
-| 423 | `mcpToolTranslator` | McpToolTranslator | McpToolTranslator |  | adapter の層 | Maps MCP tool calls and answers to and from the Agent API members; runs in the relay process, not in the page. (src/adapter/mcp-tool-translator) |
-| 424 | `screenRenderer` | ScreenRenderer | ScreenRenderer |  | adapter の層 | Builds the description of the UI parts outside the schedule. Declares ScreenSurface. (src/adapter/screen-renderer) |
-| 425 | `appHeaderItems` | AppHeaderItems | AppHeaderItems |  | adapter の層 | What the App Header shows: the branding, the Project Title, the opened file name, when it was saved, and the header icons. |
-| 426 | `displayLanguage` | DisplayLanguage | DisplayLanguage |  | adapter の層 | The language the screen is shown in: ja or en. |
-| 427 | `fieldCommit` | FieldCommit | FieldCommit |  | adapter の層 | A value a person confirmed in a field: the row of the field, which field, and the text. |
-| 428 | `fieldEditPhaseChange` | FieldEditPhaseChange | FieldEditPhaseChange |  | adapter の層 | A notification that the editing of a field began or ended. |
-| 429 | `horizontalScrollExtent` | HorizontalScrollExtent | HorizontalScrollExtent |  | adapter の層 | The horizontal extent of the content and the view together, used by the scrollbars. |
-| 430 | `screenPart` | ScreenPart | ScreenPart |  | adapter の層 | Which part of the screen something is: the part name and, where it applies, its icon, export format, task group, resource or panel. |
-| 431 | `screenSurface` | ScreenSurface | ScreenSurface |  | adapter の層 | The interface that puts the screen view on the page and reads back the field edits; the framework layer implements it. |
-| 432 | `screenView` | ScreenView | ScreenView |  | adapter の層 | The description of every UI part outside the schedule drawing, in the screen language. |
-| 433 | `searchFilterChange` | SearchFilterChange | SearchFilterChange |  | adapter の層 | A change to a column filter of the Search Window; it names its column. |
-| 434 | `taskGroupTitle` | TaskGroupTitle | TaskGroupTitle |  | adapter の層 | One task group title as laid out in the Task Group Panel: its box, indent, font size and label. |
-| 435 | `verticalScrollExtent` | VerticalScrollExtent | VerticalScrollExtent |  | adapter の層 | The vertical extent of the content and the view together, used by the scrollbars. |
-| 436 | `windowSizeMode` | WindowSizeMode | WindowSizeMode |  | adapter の層 | How a Tool Window is shown: normal, minimized or maximized. |
-| 437 | `taskGroupTitleFontPxOf` | taskGroupTitleFontPxOf | taskGroupTitleFontPxOf |  | adapter の層 | The font size in pixels of a task group title at a given depth. |
-| 438 | `svgRenderer` | SvgRenderer | SvgRenderer |  | adapter の層 | Builds the SVG string from geometry, then hands it over. Declares SvgSurface. (src/adapter/svg-renderer) |
-| 439 | `svgSurface` | SvgSurface | SvgSurface |  | adapter の層 | The interface that puts the SVG picture on the page; the framework layer implements it. |
-| 440 | `viewerValues` | ViewerValues | ViewerValues |  | adapter の層 | The screen values the picture reads, such as the theme and the guide cursor. |
-| 441 | `colorOf` | colorOf | colorOf |  | adapter の層 | The color drawn for a color row of the settings, for a theme hue, light or dark, and monochrome or not. |
-| 442 | `svgFromSchedule` | svgFromSchedule | svgFromSchedule |  | adapter の層 | Builds the SVG picture of the schedule from the Schedule Data, the settings, the layout, the geometry and the selection. |
-| 443 | `browserClipboard` | BrowserClipboard | BrowserClipboard |  | framework の層 | Writes to the clipboard. (src/framework/browser-clipboard) |
-| 444 | `canvasRasterizer` | CanvasRasterizer | CanvasRasterizer |  | framework の層 | Turns SVG into a raster image. (src/framework/canvas-rasterizer) |
-| 445 | `domInputSource` | DomInputSource | DomInputSource |  | framework の層 | Delivers pointer and keyboard events. (src/framework/dom-input-source) |
-| 446 | `domScreenSurface` | DomScreenSurface | DomScreenSurface |  | framework の層 | Puts that description on the page. (src/framework/dom-screen-surface) |
-| 447 | `domSvgSurface` | DomSvgSurface | DomSvgSurface |  | framework の層 | Puts the SVG string on screen. (src/framework/dom-svg-surface) |
-| 448 | `fileSystemAccessFileStore` | FileSystemAccessFileStore | FileSystemAccessFileStore |  | framework の層 | Reads and writes files and keeps the handle. (src/framework/file-system-access-file-store) |
-| 449 | `mcpRelayServer` | McpRelayServer | McpRelayServer |  | framework の層 | Carries an MCP client's calls to the page it served on 127.0.0.1 and holds the key, the connected page, the pending calls and the queued notices. (src/framework/mcp-relay-server) |
-| 450 | `singleHtmlShell` | SingleHtmlShell | SingleHtmlShell |  | framework の層 | Boots the page, wires every part together, holds the slot of the embedded document and installs the point where the Agent API is exposed. (src/framework/single-html-shell) |
-| 451 | `aiAgent` | AI Agent | AI エージェント |  | Agent API そのもの | AI Agent: a program, driven by an AI model, that calls the Agent API of GRS to read and edit the open document for a person. It is the caller; GRS holds no AI. |
-| 452 | `aiApp` | AI App | AI のアプリ |  | Agent API そのもの | AI App: the application in which a person talks with an AI, outside GRS. A person may hand it a picture of a schedule, and it may host an AI agent that calls the Agent API. GRS does not talk to it except through that agent. |
+| 220 | `documentDifferencesAddedTasks` | addedTasks | addedTasks | readDocumentDifferences | メンバ | The tasks that only the later document holds. readDocumentDifferences and the dry run of GRS CLI return addedTasks. |
+| 221 | `documentDifferencesDeletedTasks` | deletedTasks | deletedTasks | readDocumentDifferences | メンバ | The tasks that only the earlier document holds. |
+| 222 | `documentDifferencesChangedTasks` | changedTasks | changedTasks | readDocumentDifferences | メンバ | One entry for each changed field of a task: taskUid, field, the earlier value (before) and the later value (after). For the resources assigned to a task, field is resourceNames. |
+| 223 | `documentDifferencesAddedDependencies` | addedDependencies | addedDependencies | readDocumentDifferences | メンバ | The dependencies that only the later document holds, named by predecessorUid, successorUid and type. |
+| 224 | `documentDifferencesDeletedDependencies` | deletedDependencies | deletedDependencies | readDocumentDifferences | メンバ | The dependencies that only the earlier document holds. The dependencies of a deleted task are in deletedDependencies too. |
+| 225 | `documentDifferencesChangedDependencies` | changedDependencies | changedDependencies | readDocumentDifferences | メンバ | One entry for each changed field of a dependency, with field, before and after. |
+| 226 | `documentDifferencesChangedProjectFields` | changedProjectFields | changedProjectFields | readDocumentDifferences | メンバ | One entry for each changed field of the project, such as statusDate, with field, before and after. |
+| 227 | `grsCliDryRun` | dryRun | dryRun | GrsCli | メンバ | The GRS CLI option that runs an edit and validates the result without writing the file. The answer lists the differences that the write would make. |
+| 228 | `grsCliChangedTasksOnOpen` | changedTasksOnOpen | changedTasksOnOpen | GrsCli | メンバ | The task fields that GRS changed while GRS CLI opened the file, such as a conversion of an older file or a recount of percentComplete. The dry run of GRS CLI returns changedTasksOnOpen. |
+| 229 | `grsCliChangedParts` | changedParts | changedParts | GrsCli | メンバ | The parts of the file that a write of GRS CLI changes, such as documentSettings, changeLogEntries and scheduleData.project. The write and the dry run of GRS CLI return changedParts. |
+| 230 | `grsApp` | grsApp | grsApp |  | 配るもの | The GRS app: the one .html file (dist/index.html) that holds the whole application and runs in a browser with no server and no installation. |
+| 231 | `grsRelay` | GRS Relay | GRS Relay |  | 配るもの | GRS Relay: the relay a person who uses MCP adds (grs-relay.mcpb, an MCP bundle that runs grs-relay.mjs). It listens only on 127.0.0.1 on the person's computer, serves the GRS page and carries the AI's tool calls to the Agent API of that page. A person who does not use MCP needs only the .html file. |
+| 232 | `grsRelayBundle` | grsRelayBundle | grsRelayBundle |  | 配るもの | grs-relay.mcpb: the MCP bundle file a person installs in an MCP application; it needs no separate installation of its own. Claude Desktop shows grs-relay.mcpb as an extension. |
+| 233 | `grsRelayScript` | grsRelayScript | grsRelayScript |  | 配るもの | grs-relay.mjs: the relay program inside the bundle. |
+| 234 | `grsRelayBuiltAt` | grsRelayBuiltAt | grsRelayBuiltAt |  | 配るもの | The version of GRS Relay: the time of the last commit that changed its contents, kept in the tools' artifact version file and written into the bundle. |
+| 235 | `serverSyncDemo` | serverSyncDemo | serverSyncDemo |  | 配るもの | The server sync demo: a zip file (grs-server-sync-demo.zip) that shows GRS working together with a server. |
+| 236 | `serverSyncDemoBuiltAt` | serverSyncDemoBuiltAt | serverSyncDemoBuiltAt |  | 配るもの | The version of the server sync demo: the time of the last commit that changed its contents. |
+| 237 | `releaseTag` | releaseTag | releaseTag |  | 配るもの | A release tag: the stage (Alpha, Beta or Release) and the build time of what is released, such as Alpha-20261019T022508Z. |
+| 238 | `documentModel` | DocumentModel | DocumentModel |  | entity の層 | The document and its invariants, and the values that are not saved (edit history, selection, screen values), all as immutable values. (src/entity/document-model) |
+| 239 | `calendarDay` | CalendarDay | CalendarDay |  | entity の層 | A calendar day as year, month and day, without a time. |
+| 240 | `dateTimeSide` | DateTimeSide | DateTimeSide |  | entity の層 | Which side of a span a date-time is on: start or finish. |
+| 241 | `daySpanTooWide` | DaySpanTooWide | DaySpanTooWide |  | entity の層 | The error raised when a span of days is wider than the accepted range of dates. |
+| 242 | `documentType` | Document | Document |  | entity の層 | The code type of the Schedule Document: the schema version, the Schedule Data, the document settings, the document stamp and the change log. |
+| 243 | `documentSettingsType` | DocumentSettings | DocumentSettings |  | entity の層 | The code type of the document settings. |
+| 244 | `drawnSettings` | DrawnSettings | DrawnSettings |  | entity の層 | The document settings joined with the built-in setting constants, as the drawing reads them. |
+| 245 | `dualCursorSide` | DualCursorSide | DualCursorSide |  | entity の層 | Which line of the Dual Cursor: the first or the second. |
+| 246 | `editHistoryType` | EditHistory | EditHistory |  | entity の層 | The code type of the edit history: the steps done and the steps undone. |
+| 247 | `escapeTargetType` | EscapeTarget | EscapeTarget |  | entity の層 | What the Esc key closes or cancels next: a notification, a text entry, a question, a dialog, a gesture, a window, the Properties Panel, the armed tool, the selection, the Dual Cursor, a tooltip or full screen. |
+| 248 | `historyLimits` | HistoryLimits | HistoryLimits |  | entity の層 | The limits of the edit history: the most steps and the largest total size. |
+| 249 | `instantOnSideType` | ReadInstantOnSide | ReadInstantOnSide |  | entity の層 | A reader that turns a stored date-time text into an instant, on the start side or the finish side. |
+| 250 | `itemRef` | ItemRef | ItemRef |  | entity の層 | A reference to one selectable item: a task, a dependency, a Highlight Box or a Comment Box. |
+| 251 | `noWorkingDayReached` | NoWorkingDayReached | NoWorkingDayReached |  | entity の層 | The error raised when a calendar has no working day inside the accepted range of dates. |
+| 252 | `parentTaskResolution` | ParentTaskResolution | ParentTaskResolution |  | entity の層 | How the parent of a task was found: stated in the WBS, or derived. |
+| 253 | `rememberedActual` | RememberedActual | RememberedActual |  | entity の層 | ScreenState remembers actualStart and either actualStop or actualFinish for restoration. |
+| 254 | `scheduleType` | Schedule | Schedule |  | entity の層 | The code type of the Schedule Data. |
+| 255 | `windowName` | WindowName | WindowName |  | entity の層 | The name of a Tool Window that a person can close: the three table windows and the help. |
+| 256 | `workingCalendar` | WorkingCalendar | WorkingCalendar |  | entity の層 | The calendar GRS counts working days with: the calendar, its weekdays, its exceptions and the week start. |
+| 257 | `actualInstantsOf` | actualInstantsOf | actualInstantsOf |  | entity の層 | The start and end instants of the actual of a task, on the working calendar. |
+| 258 | `actualLastDay` | actualLastDay | actualLastDay |  | entity の層 | The last day of the actual of a task. |
+| 259 | `actualLengthOf` | actualLengthOf | actualLengthOf |  | entity の層 | The length in working days of an actual, from its start to its last day. |
+| 260 | `actualMinutesOf` | actualMinutesOf | actualMinutesOf |  | entity の層 | The working minutes between two instants, on the working calendar. |
+| 261 | `blankTaskStyle` | blankTaskStyle | blankTaskStyle |  | entity の層 | The drawing style a task gets when nobody has chosen its shape or color. |
+| 262 | `calendarDaysBetween` | calendarDaysBetween | calendarDaysBetween |  | entity の層 | The number of calendar days from one day to another. |
+| 263 | `compareDays` | compareDays | compareDays |  | entity の層 | Compares two calendar days, for sorting. |
+| 264 | `customColorOf` | customColorOf | customColorOf |  | entity の層 | Reads a stored custom color into its light and dark sides. |
+| 265 | `customColorForThemeOf` | customColorForThemeOf | customColorForThemeOf |  | entity の層 | The light or the dark side of a custom color. |
+| 266 | `dataWallOfViewWall` | dataWallOfViewWall | dataWallOfViewWall |  | entity の層 | Turns a wall-clock minute in the view time zone into the wall-clock minute of the Schedule Data time zone. |
+| 267 | `dayOf` | dayOf | dayOf |  | entity の層 | Reads the calendar day from a date or date-time text. |
+| 268 | `dayOfInstant` | dayOfInstant | dayOfInstant |  | entity の層 | The calendar day an instant falls on. |
+| 269 | `delayFixCommands` | delayFixCommands | delayFixCommands |  | entity の層 | The document commands that carry out the given fix proposal rows. |
+| 270 | `delayFixProposalRows` | delayFixProposalRows | delayFixProposalRows |  | entity の層 | The fix proposal rows as the report window lists them. |
+| 271 | `diagnoseDelay` | diagnoseDelay | diagnoseDelay |  | entity の層 | Runs the Delay Diagnosis on a document and returns the report. |
+| 272 | `earliestPlanStartDayOf` | earliestPlanStartDayOf | earliestPlanStartDayOf |  | entity の層 | The earliest planned start day among the given tasks. |
+| 273 | `emptyHistory` | emptyHistory | emptyHistory |  | entity の層 | An edit history with no steps. |
+| 274 | `emptySelection` | emptySelection | emptySelection |  | entity の層 | A selection with nothing in it. |
+| 275 | `escapeTarget` | escapeTarget | escapeTarget |  | entity の層 | Decides what the Esc key acts on next, from the state of the screen. |
+| 276 | `instantAfterWorkingMinutes` | instantAfterWorkingMinutes | instantAfterWorkingMinutes |  | entity の層 | The instant reached after a number of working minutes from a start, on the working calendar. |
+| 277 | `instantOf` | instantOf | instantOf |  | entity の層 | Reads an instant from a date-time text. |
+| 278 | `instantOnSide` | instantOnSide | instantOnSide |  | entity の層 | Reads an instant from a date or date-time text, giving a date without a time the default time of the start or the finish side. |
+| 279 | `instantOnSideReader` | instantOnSideReader | instantOnSideReader |  | entity の層 | Makes a reader that turns texts into instants on a side, for one pass over a calendar or the Schedule Data. |
+| 280 | `isNonRecurringException` | isNonRecurringException | isNonRecurringException |  | entity の層 | Whether an exception happens only once, so that GRS counts it. |
+| 281 | `isRecommendedDelayFix` | isRecommendedDelayFix | isRecommendedDelayFix |  | entity の層 | Whether a fix proposal row is recommended: it has one way to fix and nothing in the way. |
+| 282 | `isSameDay` | isSameDay | isSameDay |  | entity の層 | Whether two date texts fall on the same day. |
+| 283 | `isSameWorkingTimeSet` | isSameWorkingTimeSet | isSameWorkingTimeSet |  | entity の層 | Whether two sets of working times are the same. |
+| 284 | `isNonDaylightTimeZoneKey` | isNonDaylightTimeZoneKey | isNonDaylightTimeZoneKey |  | entity の層 | Whether a value names a standard-time zone, which alone may be the Schedule Data time zone. |
+| 285 | `lastDayForLength` | lastDayForLength | lastDayForLength |  | entity の層 | The last day of a span of a given working length from a start day. |
+| 286 | `minutesPerWorkingDayOf` | minutesPerWorkingDayOf | minutesPerWorkingDayOf |  | entity の層 | The minutes of one working day of the project, with the default when the project gives none. |
+| 287 | `statedOrDerivedParentsOf` | statedOrDerivedParentsOf | statedOrDerivedParentsOf |  | entity の層 | How the parent of each task is found, stated or derived, for the Delay Diagnosis and the parent arrows. |
+| 288 | `documentModelProgressStatus` | progressStatus | progressStatus | DocumentModel | entity の層 | GRS reads the task status under T-019a. |
+| 289 | `plannedDurationMinutesOf` | plannedDurationMinutesOf | plannedDurationMinutesOf |  | entity の層 | The planned working minutes of a task. |
+| 290 | `plannedInstantsOf` | plannedInstantsOf | plannedInstantsOf |  | entity の層 | The planned start and finish instants of a task. |
+| 291 | `progressMarkerOf` | progressMarkerOf | progressMarkerOf |  | entity の層 | Which Progress Mark a task shows on the status date, including the diagnosis marks. |
+| 292 | `proposeDelayFixes` | proposeDelayFixes | proposeDelayFixes |  | entity の層 | Makes the fix proposal rows from the Delay Diagnosis report. |
+| 293 | `scheduleViolations` | scheduleViolations | scheduleViolations |  | entity の層 | Checks the Schedule Data against its invariants and lists the violations. |
+| 294 | `searchRowsOf` | searchRowsOf | searchRowsOf |  | entity の層 | Builds the rows of the Search Window for a word. |
+| 295 | `selectionWith` | selectionWith | selectionWith |  | entity の層 | A selection with one more item added. |
+| 296 | `daySerialOf` | daySerialOf | daySerialOf |  | entity の層 | A day as a running number, for arithmetic on days. |
+| 297 | `shownInstantReader` | shownInstantReader | shownInstantReader |  | entity の層 | Makes a reader that turns stored date-times into instants in the shown time zone. |
+| 298 | `sideOfTaskColumn` | sideOfTaskColumn | sideOfTaskColumn |  | entity の層 | Whether a date-time column of a task is on the start side or the finish side. |
+| 299 | `startSideOf` | startSideOf | startSideOf |  | entity の層 | The side a task's start reads on; a milestone's start reads on the finish side. |
+| 300 | `taskByUid` | taskByUid | taskByUid |  | entity の層 | Finds a task by its uid. |
+| 301 | `taskUidsIn` | taskUidsIn | taskUidsIn |  | entity の層 | The uids of the tasks in a selection. |
+| 302 | `textOfDay` | textOfDay | textOfDay |  | entity の層 | Writes a calendar day as text (YYYY-MM-DD). |
+| 303 | `textOfDayEnd` | textOfDayEnd | textOfDayEnd |  | entity の層 | Writes the end of a day as a date-time text. |
+| 304 | `textOfDayStart` | textOfDayStart | textOfDayStart |  | entity の層 | Writes the start of a day as a date-time text. |
+| 305 | `textOfFinishSide` | textOfFinishSide | textOfFinishSide |  | entity の層 | Writes a day as a finish date-time, with the project's default finish time. |
+| 306 | `textOfInstant` | textOfInstant | textOfInstant |  | entity の層 | Writes an instant as a date-time text. |
+| 307 | `textOfStartSide` | textOfStartSide | textOfStartSide |  | entity の層 | Writes a day as a start date-time, with the project's default start time; a milestone takes the finish time. |
+| 308 | `viewTimeZoneInEffectOf` | viewTimeZoneInEffectOf | viewTimeZoneInEffectOf |  | entity の層 | The time zone the screen is shown in, from the Schedule Data time zone and the view time zone. |
+| 309 | `weekDayEntryOf` | weekDayEntryOf | weekDayEntryOf |  | entity の層 | Builds a weekday of a calendar. |
+| 310 | `workingCalendarOf` | workingCalendarOf | workingCalendarOf |  | entity の層 | The working calendar of the Schedule Data: the one calendar working days are counted with. |
+| 311 | `workingDayShiftOf` | workingDayShiftOf | workingDayShiftOf |  | entity の層 | How date-times move, by working days, when the whole schedule is shifted to a new start day. |
+| 312 | `workingSpansReader` | workingSpansReader | workingSpansReader |  | entity の層 | Makes a reader of the working time spans of each day. |
+| 313 | `workingTimeSetOf` | workingTimeSetOf | workingTimeSetOf |  | entity の層 | The set of working times of the working calendar. |
+| 314 | `workingTimesBreach` | workingTimesBreach | workingTimesBreach |  | entity の層 | Checks the working times of a day against the rules and says what is broken, if anything. |
+| 315 | `zoneClockOf` | zoneClockOf | zoneClockOf |  | entity の層 | The clock of a time zone key (ZoneClock): its offset, and two functions that turn an instant into the wall-clock minutes and back. |
+| 316 | `layoutEngine` | LayoutEngine | LayoutEngine |  | entity の層 | The rectangles of the screen parts, the mapping between dates and positions, the placement of the task groups, the points of what is drawn, the level of detail and hit testing; all pure. (src/entity/layout-engine) |
+| 317 | `barGeometry` | BarGeometry | BarGeometry |  | entity の層 | The drawn form of a task bar: an outline, a line or another form, with its points. |
+| 318 | `hit` | Hit | Hit |  | entity の層 | What the pointer hits: the item, the grab area and, for a box, which part. |
+| 319 | `landedTarget` | LandedTarget | LandedTarget |  | entity の層 | Where a jump landed: a task or a Comment Box. |
+| 320 | `point` | Point | Point |  | entity の層 | A point on the screen: x and y. |
+| 321 | `scheduleGeometry` | ScheduleGeometry | ScheduleGeometry |  | entity の層 | The component that builds the shapes of everything drawn (task bars, baseline outlines, dependency lines, the Progress Line, the Status Line and more) from the DocumentLayout without reading the view place; the type of the same name holds those shapes, and the picture of one frame is DrawnGeometry (PI-6). |
+| 322 | `scheduleLayout` | ScheduleLayout | ScheduleLayout |  | entity の層 | The component that lays out the schedule: the time axis, the label width estimates, the placement of the task groups, the levels of detail and the fit (CP-5). It makes the DocumentLayout and moves it to the view place. |
+| 323 | `itemHitArea` | ItemHitArea | ItemHitArea |  | entity の層 | Decides which selectable thing the pointer points at (CP-7). (src/entity/layout-engine/item-hit-area) |
+| 324 | `documentLayout` | DocumentLayout | DocumentLayout |  | entity の層 | The layout of the whole document in the coordinates of the document, made by documentLayoutOf without reading the view place: the pixels per day, the ruler tier, the origin, and the placement of the task groups and the tasks. GRS keeps it while only the view place changes (CE-1, IMPS-2051). |
+| 325 | `layoutInView` | LayoutInView | LayoutInView |  | entity の層 | The layout of the document moved to the view place of one frame, made by layoutInView from the DocumentLayout: the pixels per day, the ruler tier, the origin, and the placement of the task groups and the tasks (PI-5, NC-2). |
+| 326 | `screenRect` | ScreenRect | ScreenRect |  | entity の層 | A rectangle on the screen: x, y, width and height. |
+| 327 | `screenRegions` | ScreenRegions | ScreenRegions |  | entity の層 | The rectangle of each region of the screen: the App Header, the Schedule Canvas, the Task Group Panel, the Time Ruler, the Properties Panel and the Task Group Lanes. |
+| 328 | `taskGroupPlacement` | TaskGroupPlacement | TaskGroupPlacement |  | entity の層 | Where one task group is laid out: its depth, top, height and Stack Tiers. |
+| 329 | `cursorInstantAtX` | cursorInstantAtX | cursorInstantAtX |  | entity の層 | The instant a cursor line stands on, at a horizontal position. |
+| 330 | `dateAtX` | dateAtX | dateAtX |  | entity の層 | The calendar day at a horizontal position. |
+| 331 | `dependencyEndAtPointer` | dependencyEndAtPointer | dependencyEndAtPointer |  | entity の層 | The task end a dependency line would attach to under the pointer. |
+| 332 | `dependencyStartOfHit` | dependencyStartOfHit | dependencyStartOfHit |  | entity の層 | The task end a new dependency line starts from, given what the pointer hit. |
+| 333 | `displayRatioOf` | displayRatioOf | displayRatioOf |  | entity の層 | The ratio the display scale multiplies drawn sizes by. |
+| 334 | `drawnSettingsOf` | drawnSettingsOf | drawnSettingsOf |  | entity の層 | The settings as the drawing reads them, scaled once by the display scale. |
+| 335 | `fitZoom` | fitZoom | fitZoom |  | entity の層 | The zoom and scroll that fit the whole schedule, or the fixed Fit Span, into the screen. |
+| 336 | `fixedFitSpanOf` | fixedFitSpanOf | fixedFitSpanOf |  | entity の層 | The fixed Fit Span, when it is fixed and both ends are set. |
+| 337 | `grabSizesOf` | grabSizesOf | grabSizesOf |  | entity の層 | The sizes of the grab margins. |
+| 338 | `drawnTaskGroupDepthLimit` | drawnTaskGroupDepthLimit | drawnTaskGroupDepthLimit |  | entity の層 | How deep task groups are drawn at the current vertical size. |
+| 339 | `hasRoomBelowPinsIn` | hasRoomBelowPinsIn | hasRoomBelowPinsIn |  | entity の層 | Whether there is room below the pinned task groups to show a task group. |
+| 340 | `itemAtPointer` | itemAtPointer | itemAtPointer |  | entity の層 | The item under the pointer, with its grab area. |
+| 341 | `keptInViewByTreeState` | keptInViewByTreeState | keptInViewByTreeState |  | entity の層 | The task groups that their tree state keeps open. |
+| 342 | `landedShapeBoxOf` | landedShapeBoxOf | landedShapeBoxOf |  | entity の層 | The box a jump lands on: the planned shape of a task or the body of a Comment Box. |
+| 343 | `regionAtPointer` | regionAtPointer | regionAtPointer |  | entity の層 | The screen region the pointer is in. |
+| 344 | `shownSpanOf` | shownSpanOf | shownSpanOf |  | entity の層 | The span of days shown in the Task Group Lanes. |
+| 345 | `snappedInstantAtX` | snappedInstantAtX | snappedInstantAtX |  | entity の層 | The instant at a horizontal position, snapped to a step in minutes. |
+| 346 | `taskGroupAtHeightIn` | taskGroupAtHeightIn | taskGroupAtHeightIn |  | entity の層 | Which task group, and where in it, stands at a given height. |
+| 347 | `taskPlacement` | taskPlacement | taskPlacement |  | entity の層 | Where a task is laid out. |
+| 348 | `timeAxisOf` | timeAxisOf | timeAxisOf |  | entity の層 | The time axis alone, for turning a position into a day. |
+| 349 | `xFromDay` | xFromDay | xFromDay |  | entity の層 | The horizontal position of a calendar day. |
+| 350 | `advanceScreenSession` | AdvanceScreenSession | AdvanceScreenSession |  | use-case の層 | Advances the unsaved screen session by one event and returns the next state with the effects to run; it runs none of them. (src/use-case/advance-screen-session) |
+| 351 | `notificationReason` | NotificationReason | NotificationReason |  | use-case の層 | The reason a notification is shown: a reason row, or an invariant row of the import checks. |
+| 352 | `propertiesSubject` | PropertiesSubject | PropertiesSubject |  | use-case の層 | What the Properties Panel shows: the selection and the task groups. |
+| 353 | `screenSession` | ScreenSession | ScreenSession |  | use-case の層 | All screen values that are not saved, region by region: screen, notifications, gestures, file flow, field entry, selection, interaction record and Agent API. |
+| 354 | `screenValues` | ScreenValues | ScreenValues |  | use-case の層 | The screen values of the screen region: the screen and help languages, the remembered actuals, the theme, the guide cursor, the Dual Cursor, the Properties Panel width and the open windows. |
+| 355 | `screenValuesEvent` | ScreenValuesEvent | ScreenValuesEvent |  | use-case の層 | An event that changes the screen values, such as the palette toggled or full screen entered. |
+| 356 | `searchWindowSession` | SearchWindowSession | SearchWindowSession |  | use-case の層 | The state of the Search Window: the word, the table, the filters, the place, the size and the text size step. |
+| 357 | `sessionEvent` | SessionEvent | SessionEvent |  | use-case の層 | An event of any region of the screen session. |
+| 358 | `tableView` | TableView | TableView |  | use-case の層 | How one table is shown: the visibility column, the column filters and the sort. |
+| 359 | `tableRowVisibility` | TableRowVisibility | TableRowVisibility |  | use-case の層 | The visibility column of a table: the shown tasks, the shown resources, the unassigned row and whether the Schedule Filter is on. |
+| 360 | `armedOf` | armedOf | armedOf |  | use-case の層 | The armed tool, or nothing when nothing is armed. |
+| 361 | `emptySearchWindowSession` | emptySearchWindowSession | emptySearchWindowSession |  | use-case の層 | The state of the Search Window before anything is typed or chosen. |
+| 362 | `isToolWindowOpenIn` | isToolWindowOpenIn | isToolWindowOpenIn |  | use-case の層 | Whether a Tool Window is open in the screen values. |
+| 363 | `tableViewOf` | tableViewOf | tableViewOf |  | use-case の層 | The view of one table, read from the document settings. |
+| 364 | `applyDocumentChangeType` | ApplyDocumentChange | ApplyDocumentChange |  | use-case の層 | The only write path. Checks the stamp, applies all or nothing, records history, advances the revision, notifies. (src/use-case/apply-document-change) |
+| 365 | `changeAudience` | ChangeAudience | ChangeAudience |  | use-case の層 | Those that receive a confirmed change: the screen and the change watchers. |
+| 366 | `documentHolder` | DocumentHolder | DocumentHolder |  | use-case の層 | Holds the current document and its history, and replaces them whole. |
+| 367 | `changeRefusal` | ChangeRefusal | ChangeRefusal |  | use-case の層 | Why a change was refused before it was applied: the stamp, the moment, or refused commands. |
+| 368 | `replaceOutcome` | ReplaceOutcome | ReplaceOutcome |  | use-case の層 | The result of replacing the document: refused, or the new document. |
+| 369 | `replacementCall` | ReplacementCall | ReplacementCall |  | use-case の層 | A call that replaces the whole held document: undo, redo, import or start-up. |
+| 370 | `replacementRefusal` | ReplacementRefusal | ReplacementRefusal |  | use-case の層 | Why a replacement of the document was refused. |
+| 371 | `writeReadiness` | WriteReadiness | WriteReadiness |  | use-case の層 | Whether the moment allows a write: a gesture in flight, editing in place, a question asked, or notices being delivered. |
+| 372 | `applyDocumentChange` | applyDocumentChange | applyDocumentChange |  | use-case の層 | The only write path: checks the stamp, applies the commands all or nothing, records the history and notifies. |
+| 373 | `replaceDocument` | replaceDocument | replaceDocument |  | use-case の層 | Replaces the whole held document, as undo, redo or import do. |
+| 374 | `chooseStartupDocument` | ChooseStartupDocument | ChooseStartupDocument |  | use-case の層 | Picks the document to open at start-up, in the given order. (src/use-case/choose-startup-document) |
+| 375 | `editDocumentType` | EditDocument | EditDocument |  | use-case の層 | One pure operation per aggregate: task, group, dependency, annotation, resource, calendar, project, settings. (src/use-case/edit-document) |
+| 376 | `settingsLimits` | SettingsLimits | SettingsLimits |  | use-case の層 | The limits that edits of the settings are checked against: the zoom limits and the width of the Task Group Lanes. |
+| 377 | `editDocument` | editDocument | editDocument |  | use-case の層 | Applies one document command to a document and returns the result or the refusal. |
+| 378 | `importDocumentType` | ImportDocument | ImportDocument |  | use-case の層 | Takes in a document and merges it. (src/use-case/import-document) |
+| 379 | `importRequest` | ImportRequest | ImportRequest |  | use-case の層 | A request to import: the current and the incoming document, the format, the choice, and which checks passed. |
+| 380 | `importDocumentImportDocument` | importDocument | importDocument | ImportDocument | use-case の層 | Imports a document as the request says and returns the outcome. |
+| 381 | `notifyChangeWatchers` | NotifyChangeWatchers | NotifyChangeWatchers |  | use-case の層 | Hands confirmed changes to the watchers. (src/use-case/notify-change-watchers) |
+| 382 | `redoEditType` | RedoEdit | RedoEdit |  | use-case の層 | Steps the history forward by one. (src/use-case/redo-edit) |
+| 383 | `undoEditType` | UndoEdit | UndoEdit |  | use-case の層 | Steps the history back by one. (src/use-case/undo-edit) |
+| 384 | `heldDocument` | HeldDocument | HeldDocument |  | use-case の層 | The document together with its edit history. |
+| 385 | `validateImportedDocument` | ValidateImportedDocument | ValidateImportedDocument |  | use-case の層 | Checks untrusted input. Shared by every intake path. (src/use-case/validate-imported-document) |
+| 386 | `placeTask` | PlaceTask | PlaceTask |  | use-case の層 | The use case UC-001: decides the period of the task to place from the pressed point and the released point (CP-42). (src/use-case/place-task) |
+| 387 | `arrangeTaskGroups` | ArrangeTaskGroups | ArrangeTaskGroups |  | use-case の層 | The use case UC-002: makes the write that sets up a new task group under a parent (CP-43). (src/use-case/arrange-task-groups) |
+| 388 | `editTaskProperties` | EditTaskProperties | EditTaskProperties |  | use-case の層 | The use case UC-003: decides, before a resource is removed, whether to ask about the tasks whose assignments the removal undoes (CP-44). (src/use-case/edit-task-properties) |
+| 389 | `linkTasks` | LinkTasks | LinkTasks |  | use-case の層 | The use case UC-004: draws the provisional dependency line from the edge of the predecessor task to the pointer (CP-45). (src/use-case/link-tasks) |
+| 390 | `recordActuals` | RecordActuals | RecordActuals |  | use-case の層 | The use case UC-005: decides where the actuals start when the Progress Status Mark is dragged and released (CP-46). (src/use-case/record-actuals) |
+| 391 | `findDelays` | FindDelays | FindDelays |  | use-case の層 | The use case UC-006: answers how many working days a task is late at the status date (CP-47). (src/use-case/find-delays) |
+| 392 | `showRange` | ShowRange | ShowRange |  | use-case の層 | The use case UC-007: decides whether a saved view place still points at a place in the document (CP-48). (src/use-case/show-range) |
+| 393 | `annotateSchedule` | AnnotateSchedule | AnnotateSchedule |  | use-case の層 | The use case UC-008: puts the leader target of a comment box on a point over a task group (CP-49). (src/use-case/annotate-schedule) |
+| 394 | `showConfidentialSchedule` | ShowConfidentialSchedule | ShowConfidentialSchedule |  | use-case の層 | The use case UC-009: decides whom the watermark names and whether the answer of the watermark unlock removes the watermark (CP-50). (src/use-case/show-confidential-schedule) |
+| 395 | `importFromWbsMaster` | ImportFromWbsMaster | ImportFromWbsMaster |  | use-case の層 | The use case UC-010: chooses the tasks to drop for dates that cannot be used (CP-51). (src/use-case/import-from-wbs-master) |
+| 396 | `saveDocument` | SaveDocument | SaveDocument |  | use-case の層 | The use case UC-011: stamps the document to save with the time it was written (CP-52). (src/use-case/save-document) |
+| 397 | `mergeSchedules` | MergeSchedules | MergeSchedules |  | use-case の層 | The use case UC-014: names the tasks that left since the previous import from the same master (CP-53). (src/use-case/merge-schedules) |
+| 398 | `operateThroughAgentApi` | OperateThroughAgentApi | OperateThroughAgentApi |  | use-case の層 | The use case UC-012: maps a refusal of the write path to the reason and the rule row returned to an AI agent (CP-54). (src/use-case/operate-through-agent-api) |
+| 399 | `diagnoseDelayType` | DiagnoseDelay | DiagnoseDelay |  | use-case の層 | The use case UC-015: asks for the delay diagnosis with the project calendar (CP-55). (src/use-case/diagnose-delay) |
+| 400 | `consultAiOnSchedule` | ConsultAiOnSchedule | ConsultAiOnSchedule |  | use-case の層 | The use case UC-013: answers whether the step the next undo of the author takes back is a change an AI agent applied (CP-56). (src/use-case/consult-ai-on-schedule) |
+| 401 | `adjustDisplay` | AdjustDisplay | AdjustDisplay |  | use-case の層 | The use case UC-016: turns the answer of a color field into the command that writes the color or the command that makes it transparent (CP-58). (src/use-case/adjust-display) |
+| 402 | `shareScheduleImage` | ShareScheduleImage | ShareScheduleImage |  | use-case の層 | The use case UC-017: empties the screen values an export picture is drawn with, keeping only the screen language, the help language and the theme (CP-59). (src/use-case/share-schedule-image) |
+| 403 | `openDocument` | OpenDocument | OpenDocument |  | use-case の層 | The use case UC-018: renews the ids of the startup template document and points every value that names one at the same new id (CP-60). (src/use-case/open-document) |
+| 404 | `defineCalendar` | DefineCalendar | DefineCalendar |  | use-case の層 | The use case UC-019: makes the commands that change the document's time zone from the time zone draft (CP-61). (src/use-case/define-calendar) |
+| 405 | `shiftWholeSchedule` | ShiftWholeSchedule | ShiftWholeSchedule |  | use-case の層 | The use case UC-020: answers whether a bundle of writes is a whole schedule shift (CP-62). (src/use-case/shift-whole-schedule) |
+| 406 | `searchTasks` | SearchTasks | SearchTasks |  | use-case の層 | The use case UC-021: makes the writes that open the task group of a jump target and its ancestors and bring it into view, as table T-332 says (CP-63). (src/use-case/search-tasks) |
+| 407 | `searchJumpCommands` | searchJumpCommands | searchJumpCommands |  | use-case の層 | The commands that carry out a jump from the Search Window. |
+| 408 | `searchJumpReachOf` | searchJumpReachOf | searchJumpReachOf |  | use-case の層 | How far the view must move for a jump to reach its target. |
+| 409 | `searchJumpWrites` | searchJumpWrites | searchJumpWrites |  | use-case の層 | Plans the writes a jump needs, such as opening task groups. |
+| 410 | `shownTasksRevealWrites` | shownTasksRevealWrites | shownTasksRevealWrites |  | use-case の層 | The writes that make the given tasks visible. |
+| 411 | `importScheduleFromImage` | ImportScheduleFromImage | ImportScheduleFromImage |  | use-case の層 | The use case UC-022: builds the prompt text that has an AI turn a schedule image into GRS JSON, and the schema file sent with it (CP-64). (src/use-case/import-schedule-from-image) |
+| 412 | `writeBackToWbsMaster` | WriteBackToWbsMaster | WriteBackToWbsMaster |  | use-case の層 | GRS exports the schedule to the WBS master under UC-023 (CP-65). |
+| 413 | `foldTaskGroups` | FoldTaskGroups | FoldTaskGroups |  | use-case の層 | The use case UC-024: names the table T-328 judgment of EditDocument as the entry that opens and closes the task group tree (CP-66). (src/use-case/fold-task-groups) |
+| 414 | `stepByTable` | StepByTable | StepByTable |  | use-case の層 | The shared procedure that looks up the transition table of a state machine region and advances it by one step, and the one-step shape every region shares; it knows no meaning of a region and runs no effect (CP-57). (src/use-case/step-by-table) |
+| 415 | `agentApiEndpoint` | AgentApiEndpoint | AgentApiEndpoint |  | adapter の層 | Installs the Agent API. Not exposed by default. (src/adapter/agent-api-endpoint) |
+| 416 | `answerRelayedCall` | answerRelayedCall | answerRelayedCall |  | adapter の層 | Answers one Agent API call that the relay carried to the page, and sends the page's change notices back to the relay. |
+| 417 | `clipboardGateway` | ClipboardGateway | ClipboardGateway |  | adapter の層 | Sends the document or the picture out. Declares Clipboard. (src/adapter/clipboard-gateway) |
+| 418 | `clipboard` | Clipboard | Clipboard |  | adapter の層 | The interface through which GRS writes content to the clipboard; the framework layer implements it. |
+| 419 | `documentCodec` | DocumentCodec | DocumentCodec |  | adapter の層 | Converts between the document and JSON or MSPDI. (src/adapter/document-codec) |
+| 420 | `jsonFromDocument` | jsonFromDocument | jsonFromDocument |  | adapter の層 | Writes the document as GRS JSON text. |
+| 421 | `mspdiFromDocument` | mspdiFromDocument | mspdiFromDocument |  | adapter の層 | Writes the document as an MSPDI file, given the moment of the write. |
+| 422 | `fileGateway` | FileGateway | FileGateway |  | adapter の層 | Opens and overwrites the document file. Declares FileStore. (src/adapter/file-gateway) |
+| 423 | `fileStore` | FileStore | FileStore |  | adapter の層 | The interface through which GRS reads and writes document files; the framework layer implements it. |
+| 424 | `openRoute` | OpenRoute | OpenRoute |  | adapter の層 | How a file reaches GRS to be opened: chosen in the file window, dropped, reopened, or chosen as a baseline. |
+| 425 | `openedFileState` | OpenedFileState | OpenedFileState |  | adapter の層 | The state of the open file: none, writable, or with its write permission lost. |
+| 426 | `imageExporter` | ImageExporter | ImageExporter |  | adapter の層 | Produces the image output. Declares Rasterizer. (src/adapter/image-exporter) |
+| 427 | `rasterFaultReason` | RasterFaultReason | RasterFaultReason |  | adapter の層 | Why a picture could not be turned into an image: not supported, too large, or failed. |
+| 428 | `rasterizer` | Rasterizer | Rasterizer |  | adapter の層 | The interface that turns an SVG picture into a PNG image; the framework layer implements it. |
+| 429 | `imageExporterExportSvg` | exportSvg | exportSvg | ImageExporter | adapter の層 | Builds the SVG picture that is exported. |
+| 430 | `inputCommandTranslator` | InputCommandTranslator | InputCommandTranslator |  | adapter の層 | Turns pointer and keyboard input into one operation. Declares InputSource. (src/adapter/input-command-translator) |
+| 431 | `humanInput` | HumanInput | HumanInput |  | adapter の層 | One input from a person: a pointer, wheel or key input. |
+| 432 | `pointerInput` | PointerInput | PointerInput |  | adapter の層 | One pointer input: its phase, button, position, modifier keys and click count. |
+| 433 | `mcpToolTranslator` | McpToolTranslator | McpToolTranslator |  | adapter の層 | Maps MCP tool calls and answers to and from the Agent API members; runs in the relay process, not in the page. (src/adapter/mcp-tool-translator) |
+| 434 | `screenRenderer` | ScreenRenderer | ScreenRenderer |  | adapter の層 | Builds the description of the UI parts outside the schedule. Declares ScreenSurface. (src/adapter/screen-renderer) |
+| 435 | `appHeaderItems` | AppHeaderItems | AppHeaderItems |  | adapter の層 | What the App Header shows: the branding, the Project Title, the opened file name, when it was saved, and the header icons. |
+| 436 | `displayLanguage` | DisplayLanguage | DisplayLanguage |  | adapter の層 | The language the screen is shown in: ja or en. |
+| 437 | `fieldCommit` | FieldCommit | FieldCommit |  | adapter の層 | A value a person confirmed in a field: the row of the field, which field, and the text. |
+| 438 | `fieldEditPhaseChange` | FieldEditPhaseChange | FieldEditPhaseChange |  | adapter の層 | A notification that the editing of a field began or ended. |
+| 439 | `horizontalScrollExtent` | HorizontalScrollExtent | HorizontalScrollExtent |  | adapter の層 | The horizontal extent of the content and the view together, used by the scrollbars. |
+| 440 | `screenPart` | ScreenPart | ScreenPart |  | adapter の層 | Which part of the screen something is: the part name and, where it applies, its icon, export format, task group, resource or panel. |
+| 441 | `screenSurface` | ScreenSurface | ScreenSurface |  | adapter の層 | The interface that puts the screen view on the page and reads back the field edits; the framework layer implements it. |
+| 442 | `screenView` | ScreenView | ScreenView |  | adapter の層 | The description of every UI part outside the schedule drawing, in the screen language. |
+| 443 | `searchFilterChange` | SearchFilterChange | SearchFilterChange |  | adapter の層 | A change to a column filter of the Search Window; it names its column. |
+| 444 | `taskGroupTitle` | TaskGroupTitle | TaskGroupTitle |  | adapter の層 | One task group title as laid out in the Task Group Panel: its box, indent, font size and label. |
+| 445 | `verticalScrollExtent` | VerticalScrollExtent | VerticalScrollExtent |  | adapter の層 | The vertical extent of the content and the view together, used by the scrollbars. |
+| 446 | `windowSizeMode` | WindowSizeMode | WindowSizeMode |  | adapter の層 | How a Tool Window is shown: normal, minimized or maximized. |
+| 447 | `taskGroupTitleFontPxOf` | taskGroupTitleFontPxOf | taskGroupTitleFontPxOf |  | adapter の層 | The font size in pixels of a task group title at a given depth. |
+| 448 | `svgRenderer` | SvgRenderer | SvgRenderer |  | adapter の層 | Builds the SVG string from geometry, then hands it over. Declares SvgSurface. (src/adapter/svg-renderer) |
+| 449 | `svgSurface` | SvgSurface | SvgSurface |  | adapter の層 | The interface that puts the SVG picture on the page; the framework layer implements it. |
+| 450 | `viewerValues` | ViewerValues | ViewerValues |  | adapter の層 | The screen values the picture reads, such as the theme and the guide cursor. |
+| 451 | `colorOf` | colorOf | colorOf |  | adapter の層 | The color drawn for a color row of the settings, for a theme hue, light or dark, and monochrome or not. |
+| 452 | `svgFromSchedule` | svgFromSchedule | svgFromSchedule |  | adapter の層 | Builds the SVG picture of the schedule from the Schedule Data, the settings, the layout, the geometry and the selection. |
+| 453 | `browserClipboard` | BrowserClipboard | BrowserClipboard |  | framework の層 | Writes to the clipboard. (src/framework/browser-clipboard) |
+| 454 | `canvasRasterizer` | CanvasRasterizer | CanvasRasterizer |  | framework の層 | Turns SVG into a raster image. (src/framework/canvas-rasterizer) |
+| 455 | `domInputSource` | DomInputSource | DomInputSource |  | framework の層 | Delivers pointer and keyboard events. (src/framework/dom-input-source) |
+| 456 | `domScreenSurface` | DomScreenSurface | DomScreenSurface |  | framework の層 | Puts that description on the page. (src/framework/dom-screen-surface) |
+| 457 | `domSvgSurface` | DomSvgSurface | DomSvgSurface |  | framework の層 | Puts the SVG string on screen. (src/framework/dom-svg-surface) |
+| 458 | `fileSystemAccessFileStore` | FileSystemAccessFileStore | FileSystemAccessFileStore |  | framework の層 | Reads and writes files and keeps the handle. (src/framework/file-system-access-file-store) |
+| 459 | `mcpRelayServer` | McpRelayServer | McpRelayServer |  | framework の層 | Carries an MCP client's calls to the page it served on 127.0.0.1 and holds the key, the connected page, the pending calls and the queued notices. (src/framework/mcp-relay-server) |
+| 460 | `singleHtmlShell` | SingleHtmlShell | SingleHtmlShell |  | framework の層 | Boots the page, wires every part together, holds the slot of the embedded document and installs the point where the Agent API is exposed. (src/framework/single-html-shell) |
+| 461 | `aiAgent` | AI Agent | AI エージェント |  | Agent API そのもの | AI Agent: a program, driven by an AI model, that calls the Agent API of GRS to read and edit the open document for a person. It is the caller; GRS holds no AI. |
+| 462 | `aiApp` | AI App | AI のアプリ |  | Agent API そのもの | AI App: the application in which a person talks with an AI, outside GRS. A person may hand it a picture of a schedule, and it may host an AI agent that calls the Agent API. GRS does not talk to it except through that agent. |
 
 ## 仕様の表（`tbl-glossary.md`）と辞書で名が違う語（21 語）
 
