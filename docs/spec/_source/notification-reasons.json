@@ -281,6 +281,13 @@
    "display": "show"
   },
   {
+   "id": "RS-122",
+   "scene": {"ja": "もし重ねる MSPDI が `MR-16` で取り込める前回予定（`Baseline` 番号 0）を持たない場合、`GRS` は重ねをやめたことを知らせること（表 T-024a の `OP-9`、BGQA137 の問 7-2）。"},
+   "manner": "NT-1",
+   "source": {"ja": "表 T-024a の `OP-9`"},
+   "display": "show"
+  },
+  {
    "id": "RS-96",
    "scene": {
     "ja": "読んだ MSPDI XML が `MSPDI` のスキーマに合わない —— XML として閉じていないか、根の要素が `Project` でない（`FR-023` の 表 T-646 の `IMPS-2022`）"
@@ -1449,6 +1456,19 @@
    },
    "source": {
     "ja": "表 T-024a の `OP-4`"
+   },
+   "display": "ask"
+  },
+  {
+   "id": "QN-23",
+   "scene": {
+    "ja": "**MSPDI を重ねるときに、今の文書が前回予定を持ち、`MR-16` が取り込める前回予定（`Baseline` 番号 0）が MSPDI に 1 件以上あるとき**（表 T-024a の `OP-9`、BGQA137 の問 7-1）。<br>答えが `proceed`（Yes）なら、前回予定の全体を、MSPDI の前回予定のうち `UID` が一致するタスクの分で置き換える。<br>`cancel`（No）なら、重ねをやめ、今の文書を変えない"
+   },
+   "names": {
+    "ja": "挙げない —— 消えるものは今の前回予定の全体である"
+   },
+   "source": {
+    "ja": "表 T-024a の `OP-9`"
    },
    "display": "ask"
   },
