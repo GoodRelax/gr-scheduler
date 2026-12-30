@@ -646,11 +646,12 @@
       "evidence": [
        "FR-107",
        "PV-4",
+       "PV-5",
        "GA-18",
        "WS-2"
       ],
       "note": {
-       "ja": "`rememberedActuals` を書き換え、運ぶ `writes` を文書に書く"
+       "ja": "画面は `CM-15` の結果で `rememberedActuals` を更新し、`writes` だけを文書に反映する。"
       }
      },
      "themePreferenceChosen": {
@@ -1318,7 +1319,8 @@
       "rows": [
        "GA-18",
        "FR-107",
-       "PV-4"
+       "PV-4",
+       "PV-5"
       ],
       "note": {
        "ja": "進捗ステータスマークの押下が離れた（`GA-18`）。押下の最中には送らない —— 副作用の書き込みが `WS-2` に拒まれる"
@@ -1331,7 +1333,7 @@
       {
        "name": "rememberedActual",
        "note": {
-        "ja": "覚える実績"
+        "ja": "画面は `PV-4`・`PV-5` で外した実績を覚え、`PV-1`・`PV-5` で `actualToRestore` に渡す。"
        }
       },
       {
@@ -2650,6 +2652,10 @@
       ]
      },
      {
+      "name": "skippedPredecessorLinks",
+      "rows": ["U-62", "RS-121"]
+     },
+     {
       "name": "missingTaskNames",
       "rows": [
        "U-62",
@@ -2700,13 +2706,14 @@
         "MG-14",
         "U-62",
         "RS-50",
+        "RS-121",
         "RS-73",
         "RS-114",
         "FR-101",
         "FR-076"
        ],
        "note": {
-        "ja": "`droppedTaskNames` と `missingTaskNames` と `exceptionDaysWithUnreadTimes` と `reportedCounts` と `openedFileName` を書き換える（名は運ばれたときだけ）"
+        "ja": "`GRS` は `droppedTaskNames`・`skippedPredecessorLinks`・`missingTaskNames`・`exceptionDaysWithUnreadTimes`・`reportedCounts` を更新する。イベントがファイル名を持つときだけ、`GRS` は `openedFileName` を更新する。"
        }
       },
       {
@@ -2735,7 +2742,7 @@
        "IC-52"
       ],
       "note": {
-       "ja": "`droppedTaskNames` と `missingTaskNames` と `exceptionDaysWithUnreadTimes` と `reportedCounts` を空にする"
+       "ja": "`GRS` は `droppedTaskNames`・`skippedPredecessorLinks`・`missingTaskNames`・`exceptionDaysWithUnreadTimes`・`reportedCounts` を空にする。"
       }
      },
      "newDocumentApplied": {
@@ -3221,6 +3228,11 @@
        ]
       },
       {
+       "name": "skippedPredecessorLinks",
+       "rows": ["RS-121"],
+       "note": {"ja": "イベントは除いた先行の指定ごとに対象タスクの UID と先行タスクの UID の組を運ぶ。指定を一つも除かなかったとき、イベントは空の配列を運ぶ。"}
+      },
+      {
        "name": "missingTaskNames",
        "rows": [
         "RS-73",
@@ -3425,12 +3437,13 @@
    "guards": [
     {
      "name": "hasAnythingToReport",
-     "condition": "event.droppedTaskNames.length > 0 || event.missingTaskNames.length > 0 || event.exceptionDaysWithUnreadTimes.length > 0 || event.reportedCounts.length > 0",
+     "condition": "event.droppedTaskNames.length > 0 || event.skippedPredecessorLinks.length > 0 || event.missingTaskNames.length > 0 || event.exceptionDaysWithUnreadTimes.length > 0 || event.reportedCounts.length > 0",
      "evidence": [
       "FR-023",
       "MG-14",
       "U-62",
       "FR-076",
+      "RS-121",
       "RS-114"
      ]
     },

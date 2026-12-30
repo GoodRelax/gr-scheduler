@@ -168,8 +168,8 @@ px で足すと、読む人が文字を 2 倍にしたとき要る幅が 2 倍�
 `S-8` が住むのは「描画の設定」の表であり、読む人はブラウザーの倍率で外枠ごと大きくできる。  
 ⭐ 参考実装も外枠に別の地（17px）を持ち、地の 0.7 倍で 11.9px を描いている。  
 `IMPS-77` —— 色の設定であることは値の部分を見れば分かる。  
-`IMPS-80` —— `stop` は進行中と中断のあいだの実績の最後の日であり、交換相手の `Stop` と同じ日である（`FR-011`、`_assets/fig-erd-detail.md` の `AT-141`）。  
-`ActualDuration` の書き戻しは表 T-764 の `EX-32` が持つ。
+`IMPS-80` —— `GRS` は進行中と中断中のタスクの実績最終日を `actualStop` で表す（`FR-011`、`_assets/fig-erd-detail.md` の `AT-141`）。
+`GRS` は `actualStop` を MSPDI の `Stop` に書き、実績の両端から `ActualDuration` を求める（表 T-764 の `EX-28`・`EX-32`）。
 
 **Relations**:
 
@@ -291,7 +291,7 @@ px で足すと、読む人が文字を 2 倍にしたとき要る幅が 2 倍�
 | 行 ID | 組 | 行（設定の鍵、上から） | 名の語 | 値の見せ方 |
 | --- | --- | --- | --- | --- |
 | RN-1 | 表示の切り替え（`groupShowHide`） | `scheduleCanvasElements.isPlanBarVisible`・`scheduleCanvasElements.isActualBarVisible`・`scheduleCanvasElements.isProgressStatusMarkVisible`・`scheduleCanvasElements.isDependencyLineVisible`・`scheduleCanvasElements.isProgressLineVisible`・`scheduleCanvasElements.isBaselineOutlineVisible` | 表 T-104 の `K-122`・`K-123`・`K-78`・`K-77`・`K-79`・`K-84` | 真偽 → `shown` ／ `hidden`。<br>`isBaselineOutlineVisible` だけ `overlaid` ／ `notOverlaid` |
-| RN-2 | ラベル（`groupLabels`） | `scheduleCanvasElements.isAssigneeLabelVisible`・`scheduleCanvasElements.isPercentCompleteLabelVisible`・`scheduleCanvasElements.isPlanDatesVisible` | 表 T-104 の `K-75`・`K-76`・`K-124` | 真偽 → `shown` ／ `hidden` |
+| RN-2 | ラベル（`groupLabels`） | `scheduleCanvasElements.isAssigneeLabelVisible`・`scheduleCanvasElements.isActualToPlannedDurationLabelVisible`・`scheduleCanvasElements.isPlanDatesVisible` | 表 T-104 の `K-75`・`K-76`・`K-124` | 真偽 → `shown` ／ `hidden` |
 | RN-3 | 見えている範囲（`groupView`） | `dayWidthPx`・`verticalZoom.ratio`・`scrollPosition.leftEdgeDay` と `scrollPosition.leftEdgeDayOffsetPercent`（1 行）・`scrollPosition.topEdgeTaskGroupId` と `scrollPosition.topEdgeTaskGroupOffsetPercent`（1 行）・`pinnedTaskGroupIds` | 表 T-104 の `K-67`・`K-68`、`viewLeftEdge`・`viewTopEdge`（`readOnlySettings` の部分の名）、表 T-104 の `K-110` | 1 日の幅 → `pixels`（`dayWidthPx` の値そのものを、表示の倍率が 100 のときの CSS の px で、小数第 3 位を四捨五入して見せる —— 倍率では見せない（JDG-3707））。<br>縦の倍率 → `percent`（1 は 100）。<br>左端 → `yyyy/mm/dd hh:mm`（`leftEdgeDay` の日付と、`leftEdgeDayOffsetPercent` の日の中の百分率を 0:00 からの時刻にした字で、時は 2 桁）、`scrollPosition.type` が `'fixed'` でないときは `notSet`。<br>上端 → `groupFromTop`（`topEdgeTaskGroupId` のタスクグループの名と、`topEdgeTaskGroupOffsetPercent` の `percent`）、`scrollPosition.type` が `'fixed'` でないか、id が文書に無いときは `notSetFromTop`。<br>配列 → `itemCount`、空は同じ語に 0 を入れて出す |
 | RN-4 | 罫線と色（`groupGridLinesAndColor`） | `scheduleCanvasElements.isDateGridLinesVisible`・`scheduleCanvasElements.isTaskGroupGridLinesVisible`・`isThemeMonochrome` | 表 T-104 の `K-82`・`K-83`・`K-61` | 真偽 → `shown` ／ `hidden`。<br>`isThemeMonochrome` だけ `monochrome` ／ `color` |
 | RN-5 | タスク配置方向（`groupRulerAndStack`） | `taskPlacementDirection` | 表 T-104 の `K-73` | `bottomToTop` → `stackUp`、`topToBottom` → `stackDown` |

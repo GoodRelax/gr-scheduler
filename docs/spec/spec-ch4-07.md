@@ -38,7 +38,7 @@
 | IMPS-636 | レポートの表の見え方 | `GRS` は、レポートの表の見え方を文書に保存すること（`FR-151`、表 T-203 の `S-636`）。 | FR-134 |
 | IMPS-637 | `VO-4` の行 | 表 T-312 の `VO-4` の行から飛んだとき、`GRS` は、ほかの行と同じく飛んで選ぶだけとし、親タスク設定（表 T-351）を自動で構えないこと。 | FR-134 |
 | IMPS-638 | 表に載る `Task` | `GRS` は、表 T-347 の表に、表 T-315 の状態（`DG-1` 〜 `DG-4`）のどれかを持つ `Task`、表 T-317 の `DX-3` の指摘を持つ `Task`、`DX-9` の `Task` を載せること。 | FR-134 |
-| IMPS-639 | 欄の順 | `GRS` は、表 T-347 の欄を 表 T-347 の行の順に左から並べること —— 表示・ステータス・完了率・タスク種別・タスク・担当・予定開始〜終了・実績開始〜終了・終了見込み・理由。 | FR-134 |
+| IMPS-639 | 欄の順 | `GRS` は、表 T-347 の欄を表 T-347 の行の順に左から並べること。 | FR-134 |
 | IMPS-640 | 既定の並び | `GRS` は、表 T-347 の表の既定の並びを、ステータスの順（`DT-1`）→ 予定の開始（`Task.start`）の古い順 → `Task.uid` とすること。 | FR-134 |
 | IMPS-641 | 並べ替え | `GRS` は、表 T-347 の表の並べ替えを `SV-8` と同じ（1 列、空は末尾）とすること。 | FR-134 |
 | IMPS-642 | ステータスの欄の並べ替え | `GRS` は、ステータスの欄の昇順を `DT-1` の順、降順を `DT-1` の逆の順とすること。 | FR-134 |
@@ -142,12 +142,12 @@
 | --- | --- | --- | --- | --- | --- |
 | DT-8 | 表示 | この表でのそのタスクの行の値（`FR-151` の 表 T-353 の `TV-2`） | 表 T-331 の `SQ-10` と同じ | 表 T-331 の `SQ-10` と同じ | FR-134 |
 | DT-1 | ステータス | 順に: 表 T-315 の `DG-1`、疑義（表 T-750 の `DK-1`）、記載漏れ（表 T-750 の `DK-2`）、`DG-2` ・ `DG-3` ・ `DG-4`、確定（`DX-9`）。<br>1 つの `Task` は 1 行で、上の順で先に当たるものを出す —— 疑義と記載漏れの両方の指摘を持つタスクは疑義に出し、疑義か記載漏れのあるボトルネックは疑義か記載漏れとして出し、まとめのボトルネックの件数に数えない（JDG-4810）。<br>⭐ 記載漏れと本当の遅れは機械で見分けられない（`FR-132`）ので、値を確かめさせるものを先に置く。<br>⚠️ 表 T-315 の塗りの順とは別である —— マークは変わらない | 窓では、先頭にマークの絵（`FR-133` と同じ色と形 —— `DG-1` は `?`、`DG-2` は炎、`DG-3` は `!!`、`DG-4` は 表 T-021 の `PM-4` の `!`）を表の字の大きさ（1 字ぶんの正方形）で描き、続けて語を書く。<br>疑義と記載漏れと確定はマークを持たないので絵を描かず、絵の幅だけ空けて語の頭をそろえる。<br>コピーとエクスポートでは記号と語（疑義と記載漏れと確定は語だけ、`RW-6`） | 値の一覧 | FR-134 |
-| DT-3 | 完了率 | `Task.percentComplete`（`AT-39`） | 整数の百分率（例: 40%） | 値の一覧 | FR-134 |
+| DT-3 | 予実期間比 | `GRS` が `FR-012` に従って求める `actualToPlannedDurationPercent` | 整数の百分率（例 120%） | 値の一覧 | FR-134 |
 | DT-9 | タスク種別 | 表 T-331 の `SQ-14` と同じ | `SQ-14` と同じ | 値の一覧 | FR-134 |
 | DT-4 | タスク（マイルストーン） | 表 T-331 の `SQ-1` と同じ | `SQ-1` と同じ（`S-503` の色と下線を含む）。<br>押すと飛ぶ（`FR-134`） | 値の一覧 | FR-134 |
 | DT-2 | 担当 | 表 T-331 の `SQ-2` と同じ | `SQ-2` と同じ | 値の一覧（1 人ずつ） | FR-134 |
 | DT-5 | 予定開始〜終了 | `Task.start` 〜 `Task.finish` | yyyy/mm/dd - yyyy/mm/dd —— 2 つの日を、半角空白 1 つ、`-`、半角空白 1 つでつなぐ（バーの説明の 表 T-348 の `TL-5` と同じつなぎ）。<br>マイルストーンは 1 つの日。<br>時刻を表示するときの形は `FR-158` の 表 T-375 の `TX-7` に従う | いつから・いつまで（`Task.start` で比べる） | FR-134 |
-| DT-6 | 実績開始〜終了 | `Task.actualStart` 〜 `Task.actualFinish` | 同上。<br>進行中は「yyyy/mm/dd -」（終わりの日を空けたつなぎ）、未着手は空 | 同上（`Task.actualStart`） | FR-134 |
+| DT-6 | 実績開始〜終了 | `Task.actualStart` 〜 `Task.actualFinish` | `GRS` は、日付と時刻を `DT-5` と同じ形式で表示すること。<br>タスクが進行中または中断中の間、`GRS` は、実績終了日を空欄にすること（例 `2027/03/10 -`）。<br>タスクが未着手の間、`GRS` は、欄全体を空にすること。 | いつから・いつまで（`Task.actualStart`） | FR-134 |
 | DT-10 | 終了見込み | 表 T-314 の `DQ-1`（表 T-313 の `BD-1`）。<br>解析が終了見込みを置かなかった `Task`（表 T-316 の診断阻害が止めた範囲）は空 | yyyy/mm/dd —— 1 つの日。<br>時刻を表示するときの形は `FR-158` の 表 T-375 の `TX-7` に従う | いつから・いつまで（終了見込みの瞬間で比べる） | FR-134 |
 | DT-7 | 理由 | ステータスごとに: `DG-1` と疑義と記載漏れは `DX-3` の観点の語（辞書の、表 T-310 ・ 表 T-311 ・ 表 T-312 の行ごとに 1 つの語 —— `VS-6` は 表 T-311 の自分の告げる語で、`VO-5` は 表 T-312 の問いの語で告げる）と、判定に使った値（項目の名と書き方は 表 T-751）、または 表 T-316 の診断阻害の語（辞書の、行ごとに 1 つの語）と原因の `Task` の名前 —— 診断阻害の止まった範囲（`DX-6`）のどのタスクにも出す（原因のタスクにも、紫になった下流と候補の親のタスクにも）。<br>`DG-2` は「全体のスケジュールを n 日遅らせている」と `DQ-2` ・ `DQ-3`、届いた末端タスクの数（`DX-4`）。<br>`DG-3` は配下のボトルネックの名前（`DX-4` の経路から）。<br>`DG-4` は遅れの日数（`DX-10`）。<br>確定は `DX-9` の `DQ-4`。<br>⭐ 時刻を表示するとき（`FR-158`）は、`DG-2` を辞書の `bottleneckWhenTimeShown`、確定を `settledWhenTimeShown` で告げる —— 量は 表 T-375 の `TX-8` の形で差し込む。<br>`VO-5` は 表 T-312 の問いの語で告げ、提案（達成日の候補）を添える | 辞書の文型に値を入れる。<br>1 行に収まらないときは `SV-17` と同じく省略記号で切る（コピーとエクスポートでは切らない） | 値の一覧 | FR-134 |
 
@@ -181,7 +181,6 @@
 - タスク: 「名前（UID n）」 ／ 「Name (UID n)」 —— 辞書の `dependencyEnd` の文型（プロパティパネルの 表 T-016 の `PR-43` の欄と同じ）。
 - タスクの名前が空か、UID の `Task` が文書に無いとき: 名前に代えて 表 T-331 の `SQ-1` の「（名前なし）」 ／ 「(No name)」を書く（例: 「（名前なし）（UID 7）」）。
 - タスクの並び: タスクの書き方で 1 つずつ書き、日本語は「、」、英語は「, 」でつなぐ。
-- 百分率: 表 T-347 の `DT-3` と同じ整数の百分率（例: 30%）。
 - 依存の種別: 表 T-016 の `PR-41` と同じ略号（FS ・ SS ・ FF ・ SF）。
 - ラグ（時刻を表示しない文書、形式 `7`）: 稼働日の数を辞書の `lagDays` の語に入れる（例: 2日 ／ 2d）—— 正のラグに `+` を付けず、負のラグに `-` を付ける。
 - ラグ（時刻を表示しない文書、ほかの形式）: 形式 `5`・`3` は `IMPS-350` の字面（`3h`・`30m`）、それ以外は `IMPS-361` の字面（`2ed`・`1w`）。
@@ -194,9 +193,9 @@
 | FV-2 | `finish` | `PR-47` の語（予定終了日 ／ Planned Finish） | 日付 | FR-134 |
 | FV-3 | `actualStart` | `PR-4` の語（実績開始日 ／ Actual Start） | 日付 | FR-134 |
 | FV-4 | `actualFinish` | `PR-6` の語（実績終了日 ／ Actual Finish） | 日付 | FR-134 |
-| FV-5 | `percentComplete` | `PR-9` の語（完了率 ／ % Complete） | 百分率 | FR-134 |
-| FV-6 | `resume` | `PR-7` の語（再開予定日 ／ Resume Date） | 日付 | FR-134 |
-| FV-7 | `stop` | 用語集の `findingItemStopDate`（中断日 ／ Stop Date） | 日付 | FR-134 |
+| FV-5 | 欠番（`VC-5`・`VC-7` の廃止） | — | — | — |
+| FV-6 | 欠番（`VC-7` の廃止） | — | — | — |
+| FV-7 | `actualStop` | 用語集の `findingItemActualStop`（実績最終日 ／ Actual Stop） | 日付 | FR-134 |
 | FV-8 | `milestone` | —（書かない —— 観点の語（`VC-4` ・ `VS-2`）がマイルストーンであることを言い切っている） | — | FR-134 |
 | FV-9 | `predecessorUid` | 表 T-016 の `PR-43` の語（先行 ／ Predecessor） | タスク | FR-134 |
 | FV-10 | `predecessorUids` | `PR-37` の語（先行タスク ／ Predecessor Tasks） | タスクの並び | FR-134 |
@@ -209,7 +208,6 @@
 | FV-17 | `childStart` ・ `childFinish` ・ `childActualStart` ・ `childActualFinish` | 鍵ごとに用語集の語:<br>`childStart`: `findingItemChildEarliestPlannedStart`（子タスクの最も早い予定開始日 ／ Earliest Planned Start of the Child Tasks）<br>`childFinish`: `findingItemChildLatestPlannedFinish`（子タスクの最も遅い予定終了日 ／ Latest Planned Finish of the Child Tasks）<br>`childActualStart`: `findingItemChildEarliestActualStart`（子タスクの最も早い実績開始日 ／ Earliest Actual Start of the Child Tasks）<br>`childActualFinish`: `findingItemChildLatestActualFinish`（子タスクの最も遅い実績終了日 ／ Latest Actual Finish of the Child Tasks） | 日付 | FR-134 |
 | FV-18 | `predecessorStart` ・ `predecessorFinish` ・ `predecessorActualStart` ・ `predecessorActualFinish` | 鍵ごとに用語集の語:<br>`predecessorStart`: `findingItemPredecessorPlannedStart`（先行の予定開始日 ／ Predecessor's Planned Start）<br>`predecessorFinish`: `findingItemPredecessorPlannedFinish`（先行の予定終了日 ／ Predecessor's Planned Finish）<br>`predecessorActualStart`: `findingItemPredecessorActualStart`（先行の実績開始日 ／ Predecessor's Actual Start）<br>`predecessorActualFinish`: `findingItemPredecessorActualFinish`（先行の実績終了日 ／ Predecessor's Actual Finish） | 日付 | FR-134 |
 
-例（`VC-6`）: 「実績終了があるのに実績開始が無い（実績終了日: 2027/03/10、実績開始日: （空白））」 ／ 「An actual finish but no actual start (Actual Finish: 2027/03/10; Actual Start: (Blanks))」。  
 例（`VC-9`）: 「親が完了なのに、子に未完了がある（実績終了日: 2027/03/20、子タスク: 実装（UID 5）、試験（UID 8））」 ／ 「The parent is finished but a child is not (Actual Finish: 2027/03/20; Child Tasks: Implement (UID 5), Test (UID 8))」。
 
 **表 T-752 — 指摘の観点ごとの値の項目の並び**
@@ -224,9 +222,9 @@
 | FK-1 | 表 T-310 の `VC-1` | `predecessorUids` | FR-134 |
 | FK-2 | `VC-2` ・ `VC-3` | `predecessorUid` | FR-134 |
 | FK-3 | `VC-4` | `start` ・ `finish`（`milestone` は書かない —— 表 T-751 の `FV-8`） | FR-134 |
-| FK-4 | `VC-5` | `percentComplete` ・ `actualStart` | FR-134 |
-| FK-5 | `VC-6` | `actualFinish` ・ `actualStart` | FR-134 |
-| FK-6 | `VC-7` | `percentComplete` ・ `actualStart` ・ `stop` ・ `resume` | FR-134 |
+| FK-4 | 欠番（`VC-5` の廃止） | — | — |
+| FK-5 | 欠番（`VC-6` の廃止） | — | — |
+| FK-6 | 欠番（`VC-7` の廃止） | — | — |
 | FK-7 | `VC-9` ・ `VC-10` | `actualFinish` ・ `childTaskUids` | FR-134 |
 | FK-8 | `VC-11` | `start` ・ `finish` ・ `childStart` ・ `childFinish` | FR-134 |
 | FK-9 | `VC-12` | `actualStart` ・ `actualFinish` ・ `childActualStart` ・ `childActualFinish` | FR-134 |
@@ -237,9 +235,9 @@
 | FK-14 | `VS-2` | `childTaskUids`（`milestone` は書かない —— 表 T-751 の `FV-8`） | FR-134 |
 | FK-15 | `VS-3` | `predecessorUid` ・ `actualStart` | FR-134 |
 | FK-16 | `VS-4` | `predecessorUid` ・ `linkType` ・ `actualStart` ・ `actualFinish` ・ `predecessorActualStart` ・ `predecessorActualFinish` | FR-134 |
-| FK-17 | `VS-5` | `actualStart` ・ `stop` ・ `actualFinish` | FR-134 |
+| FK-17 | `VS-5` | `actualStart` ・ `actualStop` ・ `actualFinish` | FR-134 |
 | FK-18 | 表 T-312 の `VO-1` | `start` ・ `actualStart` | FR-134 |
-| FK-19 | `VO-2` | `finish` ・ `actualStart` ・ `actualFinish` ・ `stop` | FR-134 |
+| FK-19 | 欠番（`VO-2` の廃止） | — | — |
 | FK-20 | `VO-3` | `actualFinish` ・ `successorUid` | FR-134 |
 | FK-21 | `VO-4` | `parentTaskUid` ・ `candidateParentTaskUids` | FR-134 |
 
@@ -290,7 +288,7 @@
 | IMPS-664 | 日付の候補の行 | `GRS` は、修正方法が日付の候補の行では、ほかの値から言える日を「候補」として修正後に入れておき、人に書き換えさせ、人にチェックを入れさせること。 | FR-155 |
 | IMPS-665 | 手で修正の行 | `GRS` は、修正方法が手で修正の行にチェックを持たせず、名前を押すと直す欄を開くこと（表 T-346 の `RW-13`）。 | FR-155 |
 | IMPS-666 | 択が 1 つの選ぶの行 | `GRS` は、選ぶの行のうち択が 1 つの行では、択を並べず、人がチェックを入れれば択を採ること（利用者が定めた —— 表 T-374 の `FM-1`）。 | FR-155 |
-| IMPS-667 | 機械の直しが書き換えるもの | `GRS` は、機械の直しで、親（子を持つ `Task`）の値、依存線、`resumeValid`、マイルストーンの実績だけを書き換え、子を持たない `Task` の予定と実績を書き換えないこと（利用者が定めた）。 | FR-155 |
+| IMPS-667 | 機械の直しが書き換えるもの | `GRS` は、機械の直しで、子を持つ `Task` の値、依存線、マイルストーンの実績だけを書き換えること。 | FR-155 |
 | IMPS-668 | 編集を受け付けないタスクの行 | `GRS` は、表 T-275 の `GP-1` が編集を受け付けないタスクの直しの行を出すこと。 | FR-155 |
 | IMPS-669 | 編集を受け付けないタスクのチェック | `GRS` は、`GP-1` が編集を受け付けないタスクの直しの行にチェックを入れさせないこと。 | FR-155 |
 | IMPS-670 | 編集を受け付けないタスクの修正後の欄 | `GRS` は、`GP-1` が編集を受け付けないタスクの直しの行の修正後の欄に理由の語を書くこと。 | FR-155 |
@@ -351,11 +349,11 @@ AI は画面を読めないので、案は値で渡す（`FR-134` の理由）�
 | FA-2 | `VC-2` | 機械 | 依存線を消す | `CM-37` | — | FR-155 |
 | FA-3 | `VC-3` | 種類（`linkType`）と `linkLag` がすべて同じなら機械、違えば選ぶ | 機械: 後続の依存の並び（`_assets/fig-erd-detail.md` の `AT-42`）で同じ先行から来る線のうち最初の 1 本を残し、ほかを消す。<br>選ぶ: 残す 1 本を選び、ほかを消す —— 択は同じ向きの線の 1 本ずつ（種類と `linkLag`）。<br>消す線は 1 本ずつ名指す（同じ向きの線も残す 1 本を残せる）。<br>⭐ 逆向きの線（後続から先行へ）は `VC-3` の組に入らないので、消さない（利用者が定めた） | `CM-93` | — | FR-155 |
 | FA-4 | `VC-4` | 選ぶ | 択は 2 つ: 予定日を {date} にする ／ 予定日を {date} にする —— {date} は 1 つ目が予定開始日（`start`）、2 つ目が予定終了日（`finish`）で、`start` と `finish` を、選んだ択の {date} の日にそろえる（利用者が定めた語） | `CM-11` | `PR-35` | FR-155 |
-| FA-5 | `VC-5` | 日付の候補 | `actualStart` を置く —— 候補は `start`、`actualFinish` があって `start` より前なら `actualFinish` の日 | `CM-13` | `PR-4` | FR-155 |
-| FA-6 | `VC-6` | 日付の候補 | `actualStart` を置く —— 候補は `start`、`actualFinish` より後なら `actualFinish` の日 | `CM-13` | `PR-4` | FR-155 |
-| FA-7 | `VC-7` | 同じ `Task` に `VC-6` が立っていなければ選ぶ、立っていれば手で修正 | 選ぶ: 択は 2 つ: 中断の値（`stop` ・ `resume` ・ `resumeValid`）を外す ／ 着手したことにする（`actualStart` を `start` に置き、`stop` があって `start` より前なら `stop` の日に置く）。<br>手で修正: 同じ `Task` に `VC-6` が立つ間、`FA-7` の行はチェックを持たない手で修正の行である —— 中断の値を外すと、`actualFinish` が `actualStart` 無しに残り、表 T-019 のどの状態にも当たらない。<br>⭐ `FA-6` の行を当てると、`Task` は完了（表 T-019 の `PA-5`）になって `stop` が消え、`VC-7` も消える（BGQA98 の問 1 は a） | `CM-13` | `PR-4` | FR-155 |
+| FA-5 | 欠番（`VC-5` の廃止） | — | — | — | — | — |
+| FA-6 | 欠番（`VC-6` の廃止） | — | — | — | — | — |
+| FA-7 | 欠番（`VC-7` の廃止） | — | — | — | — | — |
 | FA-8 | （欠番 —— CR-919 で消した —— 直す元の指摘 表 T-310 の `VC-8` を消した（JDG-4786）） | — | — | — | — | — |
-| FA-9 | `VC-9` | 選ぶ | 択は 2 つ: 親の `actualFinish` を外す ／ 未完了の子をすべて、親の `actualFinish` の日で完了にする（`actualStart` の無い子は `start` を置き、親の `actualFinish` より後なら親の `actualFinish` の日） | `CM-13` | `PR-6` | FR-155 |
+| FA-9 | `VC-9` | 選ぶ | 作成者が親の完了を取り消す案を選んだとき、`GRS` は、親の `actualStart` を保ち、`actualFinish` の値を `actualStop` に移して親を進行中（`PA-2`）にすること。<br>作成者が子を完了にする案を選んだとき、`GRS` は、未完了の子をすべて親の `actualFinish` の日で完了にすること。<br>`GRS` がマイルストーンでない未着手の子を完了にするとき、`GRS` は、子の `start` と親の `actualFinish` の早い方の日を子の `actualStart` に置くこと。 | `CM-13` | `PR-6` | FR-155 |
 | FA-10 | `VC-10` | 機械 | 親の `actualFinish` を子の最も遅い `actualFinish` にする。<br>親に `actualStart` が無いときは、子の最も早い `actualStart` も置く | `CM-13` | — | FR-155 |
 | FA-11 | `VC-11` | 機械 | 親の `start` を子の最も早い `start` に、`finish` を子の最も遅い `finish` にする | `CM-11` | — | FR-155 |
 | FA-12 | `VC-12` | 機械 | 親の `actualStart` を着手した子の最も早い `actualStart` にする。<br>子が全部完了しているときだけ、親の `actualFinish` を子の最も遅い `actualFinish` にする。<br>もし親に `VC-9` も立っている場合、`GRS` は、`FA-12` で `actualFinish` を直さないこと（`FA-9` が持つ）。 | `CM-13` | — | FR-155 |
@@ -369,10 +367,16 @@ AI は画面を読めないので、案は値で渡す（`FR-134` の理由）�
 | FA-20 | `VS-5` | 選ぶ | 択は 1 つ: 基準日を実績の日へ進める | `CM-3` | — | FR-155 |
 | FA-21 | `VS-6` | 手で修正 | — | — | — （配下に印） | FR-155 |
 | FA-22 | 表 T-312 の `VO-1` | 日付の候補 | `actualStart` を置く —— 候補は `start` | `CM-13` | `PR-4` | FR-155 |
-| FA-23 | `VO-2` | 選ぶ | 択は 2 つ: 完了にする（`actualFinish` を `finish` に置く）／ まだ作業中とする（実績の最後の日 `stop` を基準日に置く） | `CM-13` | `PR-6` | FR-155 |
+| FA-23 | 欠番（`VO-2` の廃止） | — | — | — | — | — |
 | FA-24 | `VO-3` | 日付の候補 | 先行の `actualFinish` を置く —— 候補は、着手した FS の後続の最も早い `actualStart`（先行の `actualStart` より前なら `actualStart` の日） | `CM-13` | `PR-6`（先行） | FR-155 |
 | FA-25 | `VO-4` | 手で修正 | —（親は親タスク設定のドラッグで結ぶ —— 表 T-351）。<br>⭐ 行から親タスクを作る修正案（選ぶ）は持たない —— 親の行に期間のバーが無い `Task` は根であり（表 T-318 の `IP-5`）、`VO-4` にならない（利用者が定めた） | — | `PR-15` | FR-155 |
 | FA-26 | `VO-5` | 機械 | マイルストーンを、表 T-319 の `MP-4` の日で完了にする（`actualStart` と `actualFinish` に同じ日 —— `PR-36` と同じ） | `CM-13` | — | FR-155 |
+
+`GRS` は、表 T-373 の実績の修正を、タスクごとに表 T-019 の修正後の状態に必要な日付をそろえて 1 回の `CM-13` で行うこと。
+`GRS` が `FA-12`・`FA-13`・`FA-18`・`FA-22` でマイルストーンでない未着手のタスクに実績開始日だけを指定するとき、`GRS` は、実績開始日から `GO-6` と同じ規則で `actualStop` を求めて進行中（`PA-2`）にすること。
+`GRS` が `FA-24` でマイルストーンでない未着手の先行を完了にするとき、`GRS` は、先行の `start` と修正後の `actualFinish` の早い方の日を先行の `actualStart` に置くこと。
+`GRS` がマイルストーンに実績を置くとき、`GRS` は、`PR-36` に従って実績日を `actualStart` と `actualFinish` に置くこと。
+`GRS` がタスクを完了にするとき、`GRS` は、`PA-5` に従って `actualStop`・`isSuspended`・`plannedResume` を外すこと。
 
 当てる順・繰り返し・すでに直した指摘の行・日付の候補の語・予定を動かす直し・`MSPDI` からインポートした文書の日は 表 T-427 の `IMPS-671` 〜 `IMPS-680` が持つ。
 
@@ -626,7 +630,7 @@ AI は画面を読めないので、案は値で渡す（`FR-134` の理由）�
 | --- | --- | --- | --- |
 | PL-1 | 完了 | `GRS` は、頂点を打たないこと。 | FR-014 |
 | PL-2 | 中断・再開日未定 | `GRS` は、頂点を打たないこと。 | FR-014 |
-| PL-3 | 中断・再開予定あり | もし `resume` < 基準日 の場合、`GRS` は、`resume` に頂点を打つこと。<br>もし `resume` がまだ来ていない場合、`GRS` は、頂点を打たないこと。 | FR-014 |
+| PL-3 | 中断・再開予定あり | `plannedResume` が基準日より前の間、`GRS` は、`plannedResume` に頂点を打つこと。<br>`plannedResume` が基準日以後の間、`GRS` は、頂点を打たないこと。 | FR-014 |
 | PL-4 | 未着手 | もし `start` < 基準日 の場合、`GRS` は、`start` に頂点を打つこと。<br>もし `start` がまだ来ていない場合、`GRS` は、頂点を打たないこと。 | FR-014 |
 | PL-5 | 進行中 | `GRS` は、実績バーの右端（`05-07-design.md` の 表 T-069 の `RV-1`）に頂点を打つこと。 | FR-014 |
 

@@ -319,11 +319,25 @@
 
 **STATEMENT**: 作成者がエクスポートを選んだとき、`GRS` は、作成者が選択面で選んだ形式の規約に従って、文書をエクスポートすること。
 
+**`IMPS-1033` の制限事項（`IO-1`）**
+
+MSPDI にエクスポートするとき（β 版） / Export to MSPDI (Beta)
+
+1. 実績開始日があるタスクの予定開始日は、実績開始日に変更して出力します。 / For a task with an Actual Start, the Planned Start is exported as the Actual Start date.
+2. 実績終了日があるタスクの予定終了日は、実績終了日に変更して出力します。 / For a task with an Actual Finish, the Planned Finish is exported as the Actual Finish date.
+3. 予定終了日まで作業しても終わっていないタスクの予定終了日は、実績最終日の次の稼働日に変更して出力します。 / For an unfinished task worked up to or past the Planned Finish, the Planned Finish is exported as the next working day after the Actual Stop.
+4. 作業時間は、期間から計算した値を出力します。担当が実際に働いた時間ではありません。費用は、出力できません。 / Work (Work Time) is calculated from the task duration. The exported value is not the time that the assignees actually worked. Costs are not exported.
+5. 担当は、今の担当だけを出力します。いつ変えたかは出力できません。 / Only current assignees are exported. The dates of assignment changes are not included.
+6. 中断中のタスクは、進行中のタスクとして出力します。再開予定日は、出力できません。 / Suspended tasks are exported as tasks in progress. Planned Resume dates are not exported.
+7. 子タスクがある親タスクの担当は、「連絡先」に担当名だけを出力します。親タスクの日付と進捗は、他のソフトの自動スケジュール機能で、子タスクから計算し直される場合があります。 / For parent tasks, only the assignee names are exported, in the Contact field. Automatic scheduling in other software may recalculate the dates and progress of parent tasks from the child tasks.
+8. 進行中のタスクの実績最終日は、他のソフトの自動スケジュール機能で、次の稼働日の朝まで移動する場合があります。 / Automatic scheduling in other software may move the Actual Stop of a task in progress to as late as the morning of the next working day.
+9. 休日や勤務時間の外に始まる、または終わるタスクの日付は、他のソフトの自動スケジュール機能で、勤務時間の中に移動する場合があります。 / Automatic scheduling in other software may move task dates that fall on non-working days or outside working hours into working hours.
+
 **表 T-664 — 文書をエクスポートするの実装仕様**
 
 | 行 ID | 何についてか | 実装仕様 | traces |
 | --- | --- | --- | --- |
-| IMPS-1033 | 選ばせる形式 | 作成者がエクスポートを選んだとき、`GRS` は、表 T-024 のうち「`IC-2` に出す」の欄が「出す」の形式から、作成者に形式を選ばせること。 | FR-096 |
+| IMPS-1033 | 形式の選択と MSPDI の制限事項 | 作成者がエクスポートを選んだとき、`GRS` は、表 T-024 の「`IC-2` に出す」の欄が「出す」の形式から作成者に形式を選ばせること。<br>`GRS` が `IO-1` の実行ボタンを表示するとき、`GRS` は、文書の内容を問わず、ボタンの上に `IMPS-1033` の見出しと 9 項目を毎回、記載順に表示言語で示すこと。<br>`GRS` は、`FR-038` の辞書から見出しと各項目の文を取ること。<br>`GRS` は、`IC-2` の選択面で `MSPDI XML` のボタンの直前に一覧を置くこと（仮: OPQ-92）。 | FR-096 |
 | IMPS-1034 | 入口 | `GRS` は、エクスポートの入口を、表 T-109 の `IC-2` の 1 つとすること。 | FR-096 |
 | IMPS-1035 | クリップボード | `GRS` は、`IO-6`（クリップボード）を、エクスポートの選択面に出さないこと。 | FR-096 |
 | IMPS-1036 | 提案する名 | `GRS` は、選択面が提案する名を、文書名（`FR-035`）を 表 T-352 で整えた名に 表 T-024 が定める拡張子を付けた名とすること。<br>もし整えた名が空の場合、`GRS` は、表 T-352 の `FN-5` の名に拡張子を付けて提案すること。<br>`GRS` は、エクスポートした先の名前が、選んだ行の拡張子で終わることを保証すること。<br>`GRS` は、選択面が提案した名の名前の部分を、作成者が書き換えられるようにすること。 | FR-096 |
@@ -332,8 +346,8 @@
 | IMPS-1039 | 形式を並べる順 | `GRS` は、選択面が形式を並べる順を、表 T-024 の行の並び（行 ID の順ではない）とすること。 | FR-096 |
 | IMPS-1040 | 横に並べない | `GRS` は、選択面の形式を横に並べないこと。 | FR-362 |
 | IMPS-1041 | ボタンの大きさ | `GRS` は、形式のボタンの幅と高さをすべて揃えること。<br>`GRS` は、どのボタンの幅も、最も長い語のボタンに合わせること。 | FR-362 |
-| IMPS-1042 | ボタンのあいだ | `GRS` は、上下に隣り合う 2 つの形式のボタンのあいだを、`_assets/tbl-settings.md` の 表 T-206 の `S-517` の隔たりとすること。 | FR-362 |
-| IMPS-1043 | 選択面の幅 | `GRS` は、選択面の幅を、縦に並べた形式と見出しの段から決めること。 | FR-362 |
+| IMPS-1042 | ボタンのあいだ | `GRS` は、上下に隣り合う形式のボタンの間に、`_assets/tbl-settings.md` の表 T-206 の `S-517` が定める間隔を置くこと。<br>`GRS` が形式のボタンの間に `IMPS-1033` の一覧を置く場合、`GRS` は、一覧の上下に `S-517` の間隔を置くこと（仮: OPQ-92）。 | FR-362 |
+| IMPS-1043 | 選択面の幅 | `GRS` は、選択面の幅を、縦に並べた形式と見出しの段から決めること。<br>`GRS` は、`IMPS-1033` の一覧の文を選択面の幅に合わせて折り返すこと。<br>選択面の高さが画面の高さを超える場合、`GRS` は、作成者が一覧の全文を読んで各形式を選べるように、選択面の本文を縦にスクロールできるようにすること（仮: OPQ-92）。 | FR-362 |
 | IMPS-1044 | 見出しの段 | `GRS` は、選択面の見出しの段を、`FR-036` の 表 T-335 の `WB-10` のタイトルバーとすること。<br>`GRS` は、タイトルバーの題を見出しの語とすること。 | FR-362 |
 | IMPS-1045 | 期間の行の語と日 | `GRS` は、期間の行の語を、`FR-038` の辞書の `exportChooser` の `fitSpan` の語とすること。<br>`GRS` は、語の中の 2 つの日を、`FR-055` の 表 T-367 の `FX-8` の形で書くこと。 | FR-363 |
 | IMPS-1046 | 期間を固定していないとき | 文書が全体表示期間を固定していない間、`GRS` は、期間の行を出さないこと。<br>文書が全体表示期間を固定していない間、`GRS` は、期間の行の場所を空けないこと。 | FR-363 |
@@ -429,7 +443,7 @@
 **STATEMENT**: `GRS` は、エクスポートの選択面に、形式を 表 T-664 の `IMPS-1039` の順で、上から下へ 1 段に 1 つずつ並べること。
 
 **RATIONALE**: 並べ方の細目は 表 T-664 の `IMPS-1040` 〜 `IMPS-1044` に従う。  
-開く面が選び方を 1 段に 1 つずつ並べる（表 T-024a の `OP-16` の ④）のと同じ並べ方であり、利用者が、ファイルを開く面と同じく縦に並べると定めた。  
+`GRS` は、ファイルを開く画面（表 T-024a の `OP-16`）でもエクスポートの選択面でも、選択肢を縦に 1 段に 1 つずつ並べる。
 `IMPS-1040` —— 横に並べると選択面の幅が形式の数だけ広がり、選択面より狭い閲覧環境の窓では端の形式が窓の外へ出て押せない。  
 `IMPS-1041` —— 利用者が「ボタンの大きさは揃えろ」と定めた —— 語の長さでボタンの幅が変わると、並びが崩れて読みにくい。  
 `IMPS-1043` —— 窓の幅の割合で抑えると、窓が狭いときに形式の語が折り返され、ボタンの大きさが揃わなくなる。
@@ -740,9 +754,9 @@ UC-013 で文書に残す「変更の理由」も、どのバージョンに対�
 | 行 ID | 何についてか | 実装仕様 | traces |
 | --- | --- | --- | --- |
 | IMPS-2163 | `schemaViolation` | `GRS CLI` は、ファイルを開く検査（`FR-023`）が挙げるスキーマに合わない所を、JSON Pointer の所ごとに 1 つと数えること。<br>`GRS` のページは、開いている文書について 0 を返すこと。<br>`GRS` は、`problemTaskUids` を空にすること。 | FR-389 |
-| IMPS-2177 | `documentInvalid` | `GRS` は、`FR-023` の検証が文書を弾く理由（`05-07-design.md` の 表 T-220 の行と、受け入れる日付の範囲）を、破った所ごとに 1 つと数えること。<br>`GRS` は、破った所がタスクの中にあるとき、タスクの `uid` を `problemTaskUids` に 1 度だけ入れること。 | FR-389 |
+| IMPS-2177 | `documentInvalid` | `GRS` は、`FR-023` の検証で、`05-07-design.md` の表 T-220 の違反と日付の範囲の違反を箇所ごとに 1 件と数えること。<br>`GRS JSON` のタスクが表 T-019 のどの状態にも合わない場合、`GRS` は、`IMPS-388` の違反をタスクごとに 1 件と数えること。<br>タスクが違反を含む場合、`GRS` は、タスクの `uid` を `problemTaskUids` に 1 度だけ入れること。 | FR-389 |
 | IMPS-2164 | `actualFinishBeforeActualStart` と `actualFinishWithoutActualStart` | `GRS` は、`actualFinish` の瞬間が `actualStart` の瞬間より前のタスクを前者に、`actualFinish` を持ち `actualStart` を持たないタスクを後者に数えること。 | FR-389 |
-| IMPS-2165 | `actualDateAfterNow` | `GRS` は、`actualStart`・`actualFinish`・`stop` のどれかが、`scheduleData.scheduleDataTimeZone` で読んだ今より後のタスクを数えること。<br>もし時刻を表示しない文書（`S-576` が偽）の場合、`GRS` は、瞬間ではなく日で比べること（実績の終わりは、終了の側の日で読む）。 | FR-389 |
+| IMPS-2165 | `actualDateAfterNow` | `GRS` は、`actualStart`・`actualStop`・`actualFinish` のうち 1 つ以上が `scheduleData.scheduleDataTimeZone` での現在日時より後のタスクを 1 件ずつ数えること。<br>`S-576` が真の場合、`GRS` は、日時が表す瞬間を比べること。<br>`S-576` が偽の場合、`GRS` は、`IMPS-766` に従って実績の日と現在の日を比べること。<br>`GRS` は、再開予定日（`plannedResume`）を実績の日付の点検から外すこと。 | FR-389 |
 | IMPS-2166 | `plannedStartBeforePredecessorFinish` | `GRS` は、未着手のタスクのうち、FS の依存の先行の終わり（完了なら `actualFinish`、ほかは `finish`）にラグを足した瞬間が自分の `start` より後のタスクを数えること。<br>`GRS` は、ラグを 表 T-310 の `VC-15` と同じく稼働時間で進め、`GRS` が解さない形式のラグを持つ依存を数えないこと。<br>もし `documentInvalid` が 1 つ以上ある場合、`GRS` は、`hasRun` を偽とすること。 | FR-389 |
 | IMPS-2167 | `plannedFinishPassedWithoutActualFinish` | `GRS` は、`actualFinish` を持たず、`finish` が基準日より前のタスクを数えること。<br>`GRS` は、親タスクと中断のタスクも数えること。 | FR-389 |
 | IMPS-2168 | 走らせられない点検 | もし `schemaViolation` が 1 つ以上ある場合、`GRS` は、残りの点検の `hasRun` を偽とすること。<br>もし文書が基準日を持たない場合、`GRS` は、`plannedFinishPassedWithoutActualFinish` の `hasRun` を偽とすること。<br>もし `hasRun` が偽の場合、`GRS` は、`problemCount` を `null`、`problemTaskUids` を空にすること。<br>もしタスクの日時が日時として読めない場合（例 `2026-02-30T08:00:00`、`IV-14`）、`GRS` は、読めない日時を比べる点検でタスクを数えず、`documentInvalid` で数えること。<br>`GRS` は、同じ `uid` のタスクが 2 つ以上ある文書（`IV-1`）でも、`problemTaskUids` に同じ `uid` を 1 度だけ入れ、`problemCount` にはタスクの数を入れること。 | FR-389 |
