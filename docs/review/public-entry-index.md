@@ -1845,6 +1845,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `DocumentFileFlowHands` | file only | type | `src/framework/single-html-shell/document-file-flow.ts#DocumentFileFlowHands` | -- | type DocumentFileFlowHands = Pick< |
 | `documentFileFlowOf` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#documentFileFlowOf` | -- | function documentFileFlowOf( hands: DocumentFileFlowHands, viewPlace: Pick<HeldViewPlace, 'documentToWrite'>, ) |
 | `EMBEDDED_DOCUMENT_ELEMENT_ID` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#EMBEDDED_DOCUMENT_ELEMENT_ID` | -- | const EMBEDDED_DOCUMENT_ELEMENT_ID = 'embedded-document' |
+| `exclusionRefusalOf` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#exclusionRefusalOf` | -- | function exclusionRefusalOf(exclusions: DecodedIntake['exclusions']): ReopenRefusal \| null |
 | `EXPORT_CHOOSER_ROW` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#EXPORT_CHOOSER_ROW` | -- | const EXPORT_CHOOSER_ROW = 'U-54' |
 | `FILE_OPERATION_RUNNING_MESSAGE` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#FILE_OPERATION_RUNNING_MESSAGE` | -- | const FILE_OPERATION_RUNNING_MESSAGE = 'another open or save is running on the page; try again shortly' |
 | `FileSavedReading` | file only | interface | `src/framework/single-html-shell/document-file-flow.ts#FileSavedReading` | -- | interface FileSavedReading |
@@ -3635,4 +3636,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1556 name(s) leave through a public entry (1004 of them published by table T-064), 1754 more are exported by a file and not by its entry.
+Totals: 1556 name(s) leave through a public entry (1004 of them published by table T-064), 1755 more are exported by a file and not by its entry.

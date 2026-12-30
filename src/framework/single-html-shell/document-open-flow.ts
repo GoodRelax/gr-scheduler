@@ -85,6 +85,7 @@ import {
   heldBackNotificationsOf,
   keepViewValues,
   refusalBeforeReplacing,
+  exclusionRefusalOf,
   refusalOfDecoding,
   reopenRefused,
   tellUnlisted,
@@ -855,10 +856,9 @@ export function appliedPlacesOf(current: ScheduleData, choice: ApplyChoice, form
   const isOverlaid = (place: DatePlace): boolean => isTaskPlace(place) && taskUids.has(place.uid ?? Number.NaN) && BASELINE_DATE_COLUMNS.has(place.column)
   /** @purity pure */
   const isHeldBaseline = (place: DatePlace): boolean => place.entity === 'baselineTask' && taskUids.has(place.uid ?? Number.NaN)
-  const isMspdi = format === 'mspdi'
   return /** @purity pure */ (place, converted) => {
-    if (choice === 'baseline') return isMspdi ? isHeldBaseline(place) : isOverlaid(place)
-    if (place.entity === 'baselineTask') return isMspdi
+    if (choice === 'baseline') return format === 'mspdi' ? isHeldBaseline(place) : isOverlaid(place)
+    if (place.entity === 'baselineTask') return format === 'mspdi'
     if (place.entity === 'project') return PROFILE_DATE_COLUMNS.has(place.column) && (project[place.column] ?? '') === ''
     const calendar = CALENDAR_AT.exec(place.at)
     const held = calendar === null ? undefined : converted.calendars?.[Number(calendar[1])]
@@ -897,20 +897,6 @@ interface ReadForReopen {
   readonly readIn: ReadInFile & { readonly fileName: string }
   readonly incoming: Document
   readonly intake: DecodedIntake
-}
-
-// Spec: OP-22, RS-50, RS-121, MR-14, MR-15
-// Why: a reopen that left a task or a link out would lose it from the file at the next save, so nothing is left out.
-/** @purity pure */
-function exclusionRefusalOf(exclusions: DecodedIntake['exclusions']): ReopenRefusal | null {
-  const tasks = exclusions.droppedTaskNames.map(/** @purity pure */ (name) => name ?? '(no name)')
-  const links = exclusions.skippedPredecessorLinks.map(/** @purity pure */ (link) => `${link.successorName ?? '(no name)'} <- UID ${String(link.predecessorUid)}`)
-  if (tasks.length === 0 && links.length === 0) return null
-  const told = [
-    ...(tasks.length === 0 ? [] : [`${String(tasks.length)} task(s) (RS-50): ${tasks.join(', ')}`]),
-    ...(links.length === 0 ? [] : [`${String(links.length)} predecessor link(s) (RS-121): ${links.join(', ')}`]),
-  ]
-  return reopenRefused('documentInvalid', `GRS did not reopen the file: opening it would leave out ${told.join('; ')}`)
 }
 
 // Spec: OP-22, OP-12, FR-023, OP-13
