@@ -3366,7 +3366,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `admissionMemoryAfter` | entry | function | `src/adapter/mcp-tool-translator/relay-page-admission.ts#admissionMemoryAfter` | PI-40 | 受けるかの判じの後に取次が覚える値（更新の勧めと、版で断った理由）を返す。 |
 | `admittedParamsOf` | entry | function | `src/adapter/mcp-tool-translator/relay-page-admission.ts#admittedParamsOf` | PI-40 | 受けたページへ送る `relayPageAdmitted` の引数を組む —— 取次の `Agent API` の版と組み立ての時刻、更新の勧めの 2 つ、客の名（表 T-035 の `AG-12` の ⑦、`_assets/design-mcp-relay.md` の 3.2） |
-| `backupNotRestoredMessage` | entry | function | `src/adapter/mcp-tool-translator/mcp-tool-translator.ts#backupNotRestoredMessage` | PI-40 | 取次が上書きに失敗し、`<名>.bak` を元の名へ戻すことにも失敗したときの断りの文。 |
+| `backupNotRestoredMessage` | entry | function | `src/adapter/mcp-tool-translator/mcp-tool-translator.ts#backupNotRestoredMessage` | PI-40 | 取次が上書きに失敗し、`<名>-auto-bak.<拡張子>` を元の名へ戻すことにも失敗したときの断りの文。 |
 | `browserNotOpenedResult` | entry | function | `src/adapter/mcp-tool-translator/mcp-tool-translator.ts#browserNotOpenedResult` | PI-40 | 取次が既定のブラウザーを起動できなかったときの答え。 |
 | `clientNameOf` | entry | function | `src/adapter/mcp-tool-translator/mcp-protocol-answers.ts#clientNameOf` | PI-40 | `initialize` の `clientInfo.name` から、ページが書き手の名に使う客の名を読む。 |
 | `connectionStatusOf` | entry | function | `src/adapter/mcp-tool-translator/relay-page-admission.ts#connectionStatusOf` | PI-40 | `readPageUrl` と `openPageInBrowser` の答え（表 T-400 の `AV-23`・`AV-24`）のうち、繋がりの状態の欄を組む（表 T-107 の `AM-36`・`AM-37`） |

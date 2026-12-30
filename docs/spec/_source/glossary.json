@@ -31660,8 +31660,8 @@
     "ja": "backedUpTo"
    },
    "definition": {
-    "en": "The absolute place of the .bak file that took the old contents before an overwrite, or null when nothing was overwritten.",
-    "ja": "上書きの前の中身を移した .bak の絶対の所。上書きでなければ null。"
+    "en": "The absolute place of the backup file (-auto-bak in the name) that took the old contents before an overwrite, or null when nothing was overwritten.",
+    "ja": "上書きの前の中身を移した控え（名に -auto-bak を入れたファイル）の絶対の所。上書きでなければ null。"
    },
    "xGroup": "valueTypes",
    "checkedBasis": [
@@ -35753,8 +35753,8 @@
     "ja": "canOverwrite"
    },
    "definition": {
-    "en": "Whether an existing file may be replaced; ask the person first. The old file is kept as .bak.",
-    "ja": "既にあるファイルを置き換えてよいか。先に人に問う。古いファイルは .bak として残る。"
+    "en": "Whether an existing file may be replaced; ask the person first. The old file is kept with -auto-bak added to the name.",
+    "ja": "既にあるファイルを置き換えてよいか。先に人に問う。古いファイルは、名に -auto-bak を入れた控えとして残る。"
    },
    "renames": [
     {
