@@ -84,20 +84,22 @@ export interface NotesReplacement {
 export interface EditTaskSet {
   readonly name?: NonNullable<Task['name']>
   readonly notes?: NonNullable<Task['notes']>
+  readonly grs?: {
+    readonly aiUsageNote?: NonNullable<NonNullable<Task['grs']>['aiUsageNote']>
+    readonly startSlopeElapsedMinutes?: NonNullable<NonNullable<Task['grs']>['startSlopeElapsedMinutes']>
+    readonly finishSlopeElapsedMinutes?: NonNullable<NonNullable<Task['grs']>['finishSlopeElapsedMinutes']>
+  }
   readonly start?: NonNullable<Task['start']>
   readonly finish?: NonNullable<Task['finish']>
   readonly deadline?: NonNullable<Task['deadline']>
   readonly parentTaskUid?: NonNullable<Task['parentTaskUid']>
   readonly hyperlinkAddress?: NonNullable<Task['hyperlinkAddress']>
   readonly hyperlink?: NonNullable<Task['hyperlink']>
-  readonly grs?: {
-    readonly startSlopeElapsedMinutes?: NonNullable<NonNullable<Task['grs']>['startSlopeElapsedMinutes']>
-    readonly finishSlopeElapsedMinutes?: NonNullable<NonNullable<Task['grs']>['finishSlopeElapsedMinutes']>
-  }
 }
 export type EditTaskClear =
   | '/name'
   | '/notes'
+  | '/grs/aiUsageNote'
   | '/deadline'
   | '/parentTaskUid'
   | '/hyperlinkAddress'
@@ -107,6 +109,7 @@ export type EditTaskClear =
 const EDIT_TASK_CLEARS: readonly EditTaskClear[] = [
   '/name',
   '/notes',
+  '/grs/aiUsageNote',
   '/deadline',
   '/parentTaskUid',
   '/hyperlinkAddress',
@@ -296,6 +299,18 @@ function parentRefusals(document: Document, task: Task, setPointers: readonly st
 // Spec: T-108, CM-105
 const EDIT_TASK_GROUPS = setGroupsOf<EditTaskSet>()('/grs')
 
+// Spec: AT-244, IMPS-2197, CM-105
+const AI_USAGE_NOTE_LENGTH = { min: 1, max: 1024 } as const
+
+/** @purity pure */
+function aiUsageNoteRefusals(text: string | undefined): readonly Refusal[] {
+  if (text === undefined) return NO_REFUSALS
+  const { min, max } = AI_USAGE_NOTE_LENGTH
+  const length = typeof text === 'string' ? [...text].length : 0
+  if (length >= min && length <= max) return NO_REFUSALS
+  return [reject('CM-105', 'IMPS-2197', `grs.aiUsageNote must hold ${min} to ${max} characters`, 'malformedRequest')]
+}
+
 // Spec: CM-105, FR-035, FR-012, FR-014, FR-016
 // Why: rules judge the written row, so start or finish may come alone; moving either reprices (EX-11, EX-12).
 /** @purity pure */
@@ -311,6 +326,7 @@ function editTaskFields(
   const faults = [
     ...planDateRefusals('CM-105', next.start, next.finish, task, within),
     ...deadlineRefusals(next, task),
+    ...aiUsageNoteRefusals(next.grs.aiUsageNote),
     ...slopeRefusals('CM-105', next, within),
     ...parentRefusals(document, next, written.setPointers),
     ...hyperlinkRefusals('CM-105', next.hyperlinkAddress),

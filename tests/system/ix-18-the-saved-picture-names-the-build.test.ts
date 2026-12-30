@@ -15,17 +15,20 @@ const BYTE_KEEPING_SAVE = `(() => {
   window.__ix18Saved = []
   window.showSaveFilePicker = async (options) => {
     const name = (options && options.suggestedName) || 'saved'
+    // Why: the handle reads back what was last written through it, as a real file does; GRS compares that content before writing the opened file again (IMPS-2140).
+    let content = new Uint8Array(0)
     return {
       kind: 'file', name,
       queryPermission: async () => 'granted', requestPermission: async () => 'granted',
       isSameEntry: async (other) => Boolean(other) && other.name === name,
-      getFile: async () => new File([], name),
+      getFile: async () => new File([content], name),
       createWritable: async () => {
         const parts = []
         return {
           write: async (chunk) => { parts.push(chunk && chunk.type === 'write' ? chunk.data : chunk) },
           close: async () => {
             const bytes = new Uint8Array(await new Blob(parts).arrayBuffer())
+            content = bytes
             let latin1 = ''
             for (const byte of bytes) latin1 += String.fromCharCode(byte)
             window.__ix18Saved.push({ name, base64: btoa(latin1) })

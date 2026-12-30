@@ -40,6 +40,7 @@ export interface ProgressInputs {
   readonly finish: string
   readonly deadline: string | undefined
   readonly isMilestone: boolean
+  readonly isZeroDurationMilestone: boolean
   readonly actualStart: string | null
   readonly actualFinish: string | null
   readonly stop: string | null
@@ -105,13 +106,13 @@ function finishedProgressOf(
   const finishMinutes = acceptedInstantOf(actualFinish, 'finish', calendar)
   if (finishMinutes === null) return undefined
   if (inputs.actualStart === null) {
-    if (inputs.isMilestone) return { actualStart: actualFinish, actualFinish }
+    if (inputs.isZeroDurationMilestone) return { actualStart: actualFinish, actualFinish }
     if (finishMinutes < plannedStartMinutes) return undefined
     return { actualStart: inputs.start, actualFinish }
   }
   const startMinutes = acceptedInstantOf(inputs.actualStart, inputs.isMilestone ? 'finish' : 'start', calendar)
   if (startMinutes === null || finishMinutes < startMinutes) return undefined
-  if (inputs.isMilestone) {
+  if (inputs.isZeroDurationMilestone) {
     const startDay = finishSideDayOf(textOfInstant(startMinutes))
     const finishDay = finishSideDayOf(textOfInstant(finishMinutes))
     if (startDay === null || finishDay === null) return undefined
@@ -194,7 +195,7 @@ export function taskProgressOf(inputs: ProgressInputs, calendar: MspdiCalendar):
   const hasStartEvidence = inputs.actualStart !== null || inputs.stop !== null
     || inputs.actualDurationMinutes > 0 || (completionPercent ?? 0) > 0
   if (!hasStartEvidence) return {}
-  if (inputs.isMilestone) return undefined
+  if (inputs.isZeroDurationMilestone) return undefined
   return startedProgressOf(inputs, completionPercent, planned, calendar)
 }
 
@@ -212,6 +213,7 @@ function plannedMinutesOf(
 }
 
 // Spec: MR-6, MR-7, MR-11, MR-14
+// Why: a stop on the start minute keeps the start's own text, so seconds never put the stop before the start (MR-7).
 /** @purity pure */
 function startedProgressOf(
   inputs: ProgressInputs,
@@ -227,7 +229,8 @@ function startedProgressOf(
       inputs, startMinutes, completionPercent, planned.startMinutes, planned.finishMinutes, calendar,
     )
     if (stop === undefined) return undefined
-    return unfinishedProgressOf(actualStart, stop, completionPercent, inputs.resumeText, calendar)
+    const isAtStart = inputs.stop === null && stop.instantMinutes === startMinutes
+    return unfinishedProgressOf(actualStart, isAtStart ? { ...stop, text: actualStart } : stop, completionPercent, inputs.resumeText, calendar)
   } catch (failure) {
     if (failure instanceof NoWorkingDayReached || failure instanceof DaySpanTooWide) return undefined
     throw failure

@@ -10,14 +10,24 @@ export const VIEWPORT = { width: 1920, height: 1080 }
 
 // Why: a headless browser has no file picker and no file handles; these stand in for the host
 // dialogs, record what is written (__grsSaved) and hand over the next file (__grsNextOpen).
+// Why: a file once opened or dropped reads back what was last written to it, as a real file does, so the
+// compare before a save of the opened file (IMPS-2140, IMPS-2144) sees it; other chosen names start empty.
+// Why: the page reads its opened file just before a save chooser (IMPS-2144); that file, chosen again, comes
+// back with its last written text, as from a chooser that does not empty it -- a save target the page wrote.
 export const HOST_STUB = `(() => {
   const saved = []
   window.__grsSaved = saved
   window.__grsNextOpen = null
+  const openedFiles = new Map()
+  const lastWritten = new Map()
+  let readBeforeChooser = null
   const fileHandle = (name, text) => ({
     kind: 'file',
     name,
-    getFile: async () => new File([text], name),
+    getFile: async () => {
+      readBeforeChooser = name
+      return new File([openedFiles.has(name) ? openedFiles.get(name) : text], name)
+    },
     queryPermission: async () => 'granted',
     requestPermission: async () => 'granted',
     isSameEntry: async (other) => Boolean(other) && other.name === name,
@@ -30,24 +40,39 @@ export const HOST_STUB = `(() => {
           else if (chunk && chunk.type === 'write') parts.push(typeof chunk.data === 'string' ? chunk.data : await new Blob([chunk.data]).text())
           else parts.push(await new Blob([chunk]).text())
         },
-        close: async () => { text = parts.join(''); saved.push({ name, text }) },
+        close: async () => {
+          text = parts.join('')
+          if (openedFiles.has(name)) openedFiles.set(name, text)
+          lastWritten.set(name, text)
+          readBeforeChooser = null
+          saved.push({ name, text })
+        },
         abort: async () => {},
       }
     },
   })
+  const openedHandle = (name, text) => {
+    openedFiles.set(name, text)
+    return fileHandle(name, text)
+  }
   window.__grsFileHandle = fileHandle
   window.showOpenFilePicker = async () => {
     const next = window.__grsNextOpen
     if (!next) throw new DOMException('aborted', 'AbortError')
     window.__grsNextOpen = null
-    return [fileHandle(next.name, next.text)]
+    return [openedHandle(next.name, next.text)]
   }
-  window.showSaveFilePicker = async (options) => fileHandle((options && options.suggestedName) || 'saved', '')
+  window.showSaveFilePicker = async (options) => {
+    const chosen = (options && options.suggestedName) || 'saved'
+    const kept = chosen === readBeforeChooser && lastWritten.has(chosen) ? lastWritten.get(chosen) : ''
+    readBeforeChooser = null
+    return fileHandle(chosen, kept)
+  }
   const original = DataTransferItem.prototype.getAsFileSystemHandle
   DataTransferItem.prototype.getAsFileSystemHandle = async function () {
     const file = this.getAsFile()
     if (!file) return original ? original.call(this) : null
-    return fileHandle(file.name, await file.text())
+    return openedHandle(file.name, await file.text())
   }
 })()`
 

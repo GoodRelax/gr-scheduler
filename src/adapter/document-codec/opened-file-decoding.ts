@@ -9,7 +9,7 @@ import { withLostLeaderLinesRemoved } from '../../use-case/edit-document/edit-do
 import type { ExchangeFormat } from './document-codec'
 import { documentFromEmbeddedHtml } from './embedded-html-codec'
 import { documentFromJson, type JsonRefusalReason } from './json-codec'
-import { documentFromMspdi, type MspdiExclusions } from './mspdi-codec'
+import { documentFromMspdi, type MspdiExclusions, type TaskStructureFault } from './mspdi-codec'
 import type { UnusableMspdiValue } from './mspdi-xml'
 
 const NOT_OPENABLE_HTML_REASON: 'RS-67' = 'RS-67'
@@ -50,6 +50,31 @@ export interface BrokenIntake {
 // Why: a readable MSPDI refused for a row (MR-4) has no row of its own in table T-233, so each fault falls to RS-15.
 export interface UnreadableMspdi {
   readonly unlistedFaultCount: number
+  readonly structureRefusals: readonly MspdiStructureRefusal[]
+}
+
+interface MspdiStructureRefusal {
+  readonly rule: 'IV-1' | 'IV-2' | 'MR-10'
+  readonly at: string
+  readonly what: string
+}
+
+// Why: a predecessor ring keeps MR-10, no row of table T-220, so it falls to RS-15 until BGQA143 Q4 names its words.
+const STRUCTURE_RULE_OF: { readonly [Reason in TaskStructureFault['reason']]: MspdiStructureRefusal['rule'] } = {
+  duplicateTaskUid: 'IV-1',
+  missingParentTask: 'IV-2',
+  predecessorCycle: 'MR-10',
+}
+
+// Spec: MR-10, MR-15, FR-076
+/** @purity pure */
+function unreadableMspdiOf(read: Extract<ReturnType<typeof documentFromMspdi>, { readonly ok: false }>): UnreadableMspdi {
+  const { reason } = read
+  if (reason !== 'duplicateTaskUid' && reason !== 'missingParentTask' && reason !== 'predecessorCycle') {
+    return { unlistedFaultCount: read.faults.length, structureRefusals: [] }
+  }
+  const rule = STRUCTURE_RULE_OF[reason]
+  return { unlistedFaultCount: 0, structureRefusals: read.faults.map(/** @purity pure */ (fault) => ({ rule, at: fault.at, what: fault.what })) }
 }
 
 // Spec: IMPS-2109
@@ -93,7 +118,7 @@ export function decodedDocument(
   const read = documentFromMspdi(text, current)
   if (!read.ok && read.reason === 'notConformingToSchema') return read.isNotXml === true ? { refusal: NOT_MSPDI_SCHEMA_REASON, isNotParsed: true } : { refusal: NOT_MSPDI_SCHEMA_REASON }
   if (!read.ok && read.unusableValue !== undefined) return { refusal: UNUSABLE_MSPDI_VALUE_REASON, unusableValue: read.unusableValue }
-  if (!read.ok) return { unlistedFaultCount: read.faults.length }
+  if (!read.ok) return unreadableMspdiOf(read)
   const dropped = withRunningHyperlinksDropped(read.document.scheduleData)
   return {
     document: { ...read.document, scheduleData: dropped.scheduleData },

@@ -63,7 +63,7 @@ const mspdiDifferences = (page: Page, left: string, right: string, namespaceBlin
     { left, right, namespaceBlind, cap: DIFFERENCE_CAP },
   )
 
-// Spec: IMPS-878, EX-11, EX-12, EX-14, EX-28, EX-29, EX-30, EX-32, EX-33, EX-39, EX-44, EX-45, EX-46, EX-47, EX-52
+// Spec: NR-7, IMPS-878, EX-11, EX-12, EX-14, EX-28, EX-29, EX-30, EX-32, EX-33, EX-39, EX-44, EX-45, EX-46, EX-47, EX-52
 // Why: T-762, T-033 and T-764 rebuild or leave out these items, so an unedited round trip compares only the carried rest.
 const REBUILT_OR_LEFT_OUT: ReadonlySet<string> = new Set([
   'Start', 'Finish', 'Duration', 'ActualDuration', 'RemainingDuration', 'PercentComplete', 'PercentWorkComplete', 'PhysicalPercentComplete',

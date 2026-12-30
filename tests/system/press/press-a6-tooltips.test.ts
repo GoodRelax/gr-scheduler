@@ -65,7 +65,7 @@ const dayOf = (iso: string): string => {
 const dayTimeOf = (iso: string): string => `${dayOf(iso)} ${iso.slice(11, 16)}`
 
 const D = (day: string, time = '08:00'): string => `2026-06-${day}T${time}:00`
-const ALPHA = { start: D('01'), finish: D('12', '17:00'), actualStart: D('03'), stop: D('05', '17:00'), deadline: D('19', '17:00') }
+const ALPHA = { start: D('01'), finish: D('12', '17:00'), actualStart: D('03'), actualStop: D('05', '17:00'), deadline: D('19', '17:00') }
 const BETA = { start: D('08'), finish: D('25', '17:00') }
 const BETA_BASELINE = { name: 'Beta baseline', start: D('01'), finish: D('18', '17:00') }
 const GATE = { start: D('15', '17:00'), actualStart: D('16', '17:00') }
@@ -84,13 +84,13 @@ const pressDocument = (options: { readonly time: boolean }): string => {
     const shape = rest['milestone'] === true ? { milestoneShape: 'diamond', fill: style.fill, stroke: style.stroke } : style
     tasks.push({ uid, name, milestone: false, ...rest, siblingIndex: 0, grs: { style: shape, taskGroupId: id } })
   }
-  add(1, 'Alpha task', { ...ALPHA, percentComplete: 30, notes: 'First note line\nSecond note line' })
-  add(2, 'Beta task', { ...BETA, percentComplete: 0 })
-  add(3, 'Gate review', { start: GATE.start, finish: GATE.start, milestone: true, actualStart: GATE.actualStart, actualFinish: GATE.actualStart, percentComplete: 100 })
-  add(4, 'Paused task', { start: D('01'), finish: D('26', '17:00'), actualStart: D('01'), stop: D('05', '17:00'), resume: D('15'), resumeValid: true, percentComplete: 20 })
-  add(5, 'Paused undated', { start: D('01'), finish: D('26', '17:00'), actualStart: D('01'), stop: D('05', '17:00'), resumeValid: false, percentComplete: 20 })
+  add(1, 'Alpha task', { ...ALPHA, notes: 'First note line\nSecond note line' })
+  add(2, 'Beta task', { ...BETA })
+  add(3, 'Gate review', { start: GATE.start, finish: GATE.start, milestone: true, actualStart: GATE.actualStart, actualFinish: GATE.actualStart })
+  add(4, 'Paused task', { start: D('01'), finish: D('26', '17:00'), actualStart: D('01'), actualStop: D('05', '17:00'), isSuspended: true, plannedResume: D('15') })
+  add(5, 'Paused undated', { start: D('01'), finish: D('26', '17:00'), actualStart: D('01'), actualStop: D('05', '17:00'), isSuspended: true })
   add(6, 'Long notes task', { start: D('01'), finish: D('10', '17:00'), notes: Array.from({ length: NOTE_LINES }, (_, i) => `Note line ${i + 1}`).join('\n') })
-  add(7, 'Done task', { ...DONE, percentComplete: 100 })
+  add(7, 'Done task', { ...DONE })
   const settings = JSON.parse(JSON.stringify(sample['documentSettings'])) as Record<string, any>
   settings['scheduleCanvasElements']['isBaselineOutlineVisible'] = true
   if (options.time) {

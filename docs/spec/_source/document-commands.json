@@ -627,6 +627,7 @@
     "set": [
      "/name",
      "/notes",
+     "/grs/aiUsageNote",
      "/start",
      "/finish",
      "/deadline",
@@ -639,6 +640,7 @@
     "clear": [
      "/name",
      "/notes",
+     "/grs/aiUsageNote",
      "/deadline",
      "/parentTaskUid",
      "/hyperlinkAddress",
@@ -649,7 +651,10 @@
    },
    "carries": {
     "ja": [
-     "タスクの名・備考・予定の日時・期限・スロープ（夜も休日も含めた分、1 日は 1440 分）・親・リンクを直す。",
+     "タスクの名・備考・AI Usage Note・予定の日時・期限・スロープ（夜も休日も含めた分、1 日は 1440 分）・親・リンクを直す。",
+     "AI Usage Note は `set.grs.aiUsageNote` に 1〜1024 字の文字列で書く。",
+     "AI Usage Note は改行できる。",
+     "AI Usage Note を消すときは `clear` に `/grs/aiUsageNote` を入れる。",
      "`set` は並べたプロパティを書き、`clear` は並べた任意のプロパティを消す（どちらも編集する物の中の JSON Pointer）。",
      "両方に書いたプロパティは断る。",
      "どちらにも無いプロパティは触らない。",
@@ -657,13 +662,14 @@
      "作成者が `start` か `finish` を変えたとき、GRS は予実期間比と日付に依存する持ち回りの値を計算し直す。"
     ],
     "en": [
-     "Edits the task `taskUid`: the name, notes, planned start and finish, deadline, start and finish slopes (in elapsed minutes), parent task and hyperlink.",
+     "Edits the task `taskUid`: the name, notes, AI Usage Note, planned start and finish, deadline, start and finish slopes (in elapsed minutes), parent task and hyperlink.",
+     "Write one string (1 to 1024 characters, line breaks allowed) in `set.grs.aiUsageNote`. Example: 'Estimate: 5% of the weekly limit. Actual: 7% of the weekly limit, 340,000 tokens, USD 1.20.' To remove the note, include `/grs/aiUsageNote` in `clear`.",
      "`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay unchanged.",
      "GRS leaves task groups unchanged. When the plan changes, GRS recalculates the actual to planned duration percentage and date-dependent pass-through values."
     ]
    },
    "source": {
-    "ja": "`FR-035` ／ `FR-012` ／ `FR-014` ／ `FR-016`"
+    "ja": "`FR-006` ／ `FR-035` ／ `FR-012` ／ `FR-014` ／ `FR-016`"
    }
   },
   {

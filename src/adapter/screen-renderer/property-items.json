@@ -277,6 +277,19 @@
    "oneInput": false
   },
   {
+   "specTableRowId": "PR-58",
+   "columns": [
+    "grs.aiUsageNote"
+   ],
+   "inputKinds": [
+    "複数行"
+   ],
+   "isReadOnly": false,
+   "appliesTo": "Task",
+   "shownFor": "both",
+   "oneInput": false
+  },
+  {
    "specTableRowId": "PR-51",
    "columns": [
     "hyperlinkAddress"
