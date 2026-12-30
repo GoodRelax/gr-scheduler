@@ -1195,17 +1195,17 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec UIDs",
-   "count": 253
+   "count": 252
   },
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 965
+   "count": 975
   },
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/05-07-design.md",
-   "count": 182
+   "count": 185
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1225,12 +1225,12 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/glossary.json",
-   "count": 69
+   "count": 70
   },
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/notification-reasons.json",
-   "count": 56
+   "count": 58
   },
   {
    "from": "docs/spec/_source/published-entries.json",
