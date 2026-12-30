@@ -204,6 +204,10 @@ const TASK_DATE_TIMES = [
   ['deadline', 'Deadline', '2027-01-15T17:00:00'],
 ] as const
 
+// Spec: MR-13
+// Why: Resume is read only on a started task stopped before it with working time between; noon on Monday leaves the afternoon.
+const SUSPENDED_BEFORE_RESUME = '\n      <ActualStart>2027-01-04T08:00:00</ActualStart>\n      <Stop>2027-01-04T12:00:00</Stop>'
+
 describe('IMPS-764: each date-time column of a task is converted the same way', () => {
   const cases = TASK_DATE_TIMES.flatMap(([column, element, wallClock]) =>
     ZONES.map(([label, zone]) => ({ column, element, wallClock: inJapan(wallClock, zone), label, zoned: `${wallClock}${zone}` })))
@@ -217,7 +221,7 @@ describe('IMPS-764: each date-time column of a task is converted the same way', 
         name: '基本設計',
         start: '2027-01-04T08:00:00',
         finish: isFinish ? one.zoned : '2027-01-09T17:00:00',
-        more: isFinish ? '' : `\n      <${one.element}>${one.zoned}</${one.element}>`,
+        more: (isFinish ? '' : `\n      <${one.element}>${one.zoned}</${one.element}>`) + (one.element === 'Resume' ? SUSPENDED_BEFORE_RESUME : ''),
       }],
     })
     const document = imported(text)

@@ -228,18 +228,24 @@ const CASES: readonly Case[] = [
   },
   { what: 'empty Notes', text: file({ task: '<Notes/>' }), edit: taskSet({ notes: 'kept' }), path: `${TASK}/Notes`, expected: ['kept'] },
   { what: 'an empty HyperlinkAddress', text: file({ task: '<HyperlinkAddress/>' }), edit: taskSet({ hyperlinkAddress: 'https://example.com/' }), path: `${TASK}/HyperlinkAddress`, expected: ['https://example.com/'] },
-  { what: 'an empty Deadline', text: file({ task: '<Deadline/>' }), edit: taskSet({ deadline: FINISH }), path: `${TASK}/Deadline`, expected: [FINISH] },
-  {
-    what: 'empty actuals',
-    text: file({ task: EMPTY_ACTUALS }),
-    edit: (document) => editTask(document, { type: 'setTaskProgressStatus', taskUid: 2, progressStatus: 'finished', actualStart: START, actualFinish: '2026-04-08T17:00:00' }, 'g'),
-    path: `${TASK}/ActualFinish`,
-    expected: ['2026-04-08T17:00:00'],
-  },
   { what: 'an empty project Title', text: file({ project: '<Title/>' }), edit: projectSet({ title: 'kept' }), path: 'Project/Title', expected: ['kept'] },
   { what: 'an empty Revision', text: file({ project: '<Revision/>' }), edit: projectSet({ revision: 3 }), path: 'Project/Revision', expected: ['3'] },
   { what: 'an empty resource Name', text: file({ resource: '<Name/>' }), edit: (document) => editResource(document, { type: 'editResource', resourceUid: 1, set: { name: 'kept' } }), path: 'Project/Resources/Resource/Name', expected: ['kept'] },
 ]
+
+// Spec: IMPS-934, MR-14
+// Why: since CR-949 an empty date element is a date the document cannot use, so the task is left out; the old
+// FR-021 cases of an empty Deadline and empty actuals have no task left to set a value on.
+describe('IMPS-934 -- an empty date element leaves the task out', () => {
+  it.each([
+    ['an empty Deadline', '<Deadline/>'],
+    ['empty actuals', EMPTY_ACTUALS],
+    ['an empty ActualStart', '<ActualStart/>'],
+  ])('%s: the task is not imported', (_what, task) => {
+    const document = read(file({ task }))
+    expect((document.scheduleData.tasks ?? []).map((one) => one.uid)).not.toContain(2)
+  })
+})
 
 // Spec: FR-021, MR-3, EX-2
 describe('FR-021 -- a value set in GRS survives the file it is written to', () => {
