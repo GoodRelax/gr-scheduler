@@ -11,6 +11,7 @@
 // (JCR-37). The setting and the table column of the percentage take their new names (JCR-39). Every other key
 // keeps its name, value and place.
 //
+// Spec: IMPS-2290, IMPS-2291
 // Pure: no DOM, no I/O, no clock. grs-json-versions.mjs calls it, generate_startup_template.py runs it,
 // and build_converter_page.py inlines it into docs/grs-json-converter/index.html, so it must stay one
 // plain module with no imports.

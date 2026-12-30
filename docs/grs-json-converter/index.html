@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-vgqR/mCPr9rBaTpNGKII6a6tHyljN126KIZtgTDAGgw='; script-src 'sha256-iM0I5Zw647qsH770z9OWaRp1jbprP11JCPAclJHUfic='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-vgqR/mCPr9rBaTpNGKII6a6tHyljN126KIZtgTDAGgw='; script-src 'sha256-uX1Ey68XyBqEzrK3YxJbWMvU8idWQRjpCG1UqzYJIAU='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>GRS JSON Version Converter</title>
 <style>
@@ -2599,6 +2599,7 @@ var module_semver_1_to_2 = (function () {
 // (JCR-37). The setting and the table column of the percentage take their new names (JCR-39). Every other key
 // keeps its name, value and place.
 //
+// Spec: IMPS-2290, IMPS-2291
 // Pure: no DOM, no I/O, no clock. grs-json-versions.mjs calls it, generate_startup_template.py runs it,
 // and build_converter_page.py inlines it into docs/grs-json-converter/index.html, so it must stay one
 // plain module with no imports.
