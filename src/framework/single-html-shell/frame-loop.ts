@@ -484,8 +484,7 @@ export type MergeChoices = NonNullable<Parameters<typeof importDocument>[0]['mer
 export type MergeMapping = NonNullable<MergeChoices['mapping']>
 
 // Spec: IMPS-1792
-// Why: the startup values seat the initial screen; sent as events they would store S-99 on
-// every start, which today's start never writes (FR-038).
+// Why: the startup values seat the initial screen; sent as events they would store S-99 on every start (FR-038).
 /** @purity pure */
 function startingSession(language: DisplayLanguage, themePreference: ScreenValues['themePreference']): ScreenSession {
   const screen: ScreenValues = {

@@ -555,8 +555,7 @@ export type OpenModal =
   | ExportChooser
   | OpenChooser
   | WatermarkUnlockModal
-  | RelayConnectionModal
-  | LimitationsModal
+  | RelayConnectionModal | LimitationsModal
   | (OpenSurface & {
       readonly surface: 'Difference Review Dialog'
       readonly candidates: readonly DifferenceReviewLine[]
