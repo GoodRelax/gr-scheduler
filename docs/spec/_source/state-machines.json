@@ -3435,6 +3435,28 @@
      ]
     },
     {
+     "key": "missingReferenceQuestionRaised",
+     "source": {
+      "kind": "effectResult",
+      "rows": [
+       "FR-023",
+       "MR-15",
+       "QN-30"
+      ],
+      "note": {
+       "ja": "`importingDocument` の途中で、読んだファイルのタスクが、ファイルに無いタスクを親か先行として指すのを見つけた（`IMPS-2320`）—— 置き換えと合流で、前回予定の問い（`QN-22`）より先に `QN-30` を運んで来る。前回予定の重ねでは来ない。`agentReopen` では来ない（`OP-22` の⑨）"
+      }
+     },
+     "carries": [
+      {
+       "name": "question",
+       "rows": [
+        "QN-30"
+       ]
+      }
+     ]
+    },
+    {
      "key": "documentFileSaved",
      "source": {
       "kind": "effectResult",
@@ -3648,6 +3670,14 @@
       "OP-9",
       "QN-22",
       "QN-23"
+     ]
+    },
+    {
+     "name": "isMissingReferenceQuestion",
+     "condition": "confirmationStateMachine.question.question in ['QN-30']",
+     "evidence": [
+      "FR-023",
+      "QN-30"
      ]
     },
     {
@@ -10046,6 +10076,24 @@
     },
     {
      "source": "importingDocument",
+     "target": "importingDocument",
+     "trigger": "confirmationAnswered",
+     "guard": [
+      {
+       "name": "isMissingReferenceQuestion"
+      }
+     ],
+     "effect": "answerMissingReferenceQuestion",
+     "xEvidence": [
+      "FR-023",
+      "QN-30"
+     ],
+     "xNote": {
+      "ja": "`QN-30` では、Yes ならファイルに無いタスクを指す参照を除いて取り込みを続け、No なら開くのをやめる —— やめたときは副作用が `documentOpenFailed` を作る（`IMPS-2320`、BGQA143 の問 4-2）"
+     }
+    },
+    {
+     "source": "importingDocument",
      "target": "awaitingMergeMapping",
      "trigger": "mergeMappingAsked",
      "effect": "raiseFlowSurface",
@@ -11711,6 +11759,15 @@
      ]
     },
     {
+     "source": "notAsked",
+     "target": "questionAsked",
+     "trigger": "missingReferenceQuestionRaised",
+     "xEvidence": [
+      "FR-023",
+      "QN-30"
+     ]
+    },
+    {
      "source": "questionAsked",
      "target": "questionAsked",
      "trigger": "baselineQuestionRaised",
@@ -11720,6 +11777,18 @@
      "xEvidence": [
       "OP-4",
       "QN-22"
+     ]
+    },
+    {
+     "source": "questionAsked",
+     "target": "questionAsked",
+     "trigger": "missingReferenceQuestionRaised",
+     "xBuiltCarries": [
+      "owedAction"
+     ],
+     "xEvidence": [
+      "FR-023",
+      "QN-30"
      ]
     },
     {

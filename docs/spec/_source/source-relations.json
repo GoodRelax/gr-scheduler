@@ -202,24 +202,24 @@
    "to": "docs/spec/_source/notification-reasons.json",
    "family": "QN",
    "fields": {
-    "specTableRowId": 20
+    "specTableRowId": 21
    },
    "prefixes": [
     "QN"
    ],
-   "count": 20
+   "count": 21
   },
   {
    "from": "docs/spec/_source/display-words.json",
    "to": "docs/spec/_source/notification-reasons.json",
    "family": "RS",
    "fields": {
-    "specTableRowId": 103
+    "specTableRowId": 106
    },
    "prefixes": [
     "RS"
    ],
-   "count": 103
+   "count": 106
   },
   {
    "from": "docs/spec/_source/display-words.json",
@@ -322,14 +322,14 @@
    "to": "docs/spec UIDs",
    "family": "rows",
    "fields": {
-    "evidence": 121,
-    "rows": 118,
-    "xEvidence": 175
+    "evidence": 122,
+    "rows": 119,
+    "xEvidence": 178
    },
    "prefixes": [
     "FR"
    ],
-   "count": 414
+   "count": 419
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -337,7 +337,7 @@
    "family": "rows",
    "fields": {
     "evidence": 304,
-    "rows": 251,
+    "rows": 252,
     "xEvidence": 481
    },
    "prefixes": [
@@ -391,7 +391,7 @@
     "WM",
     "ZE"
    ],
-   "count": 1036
+   "count": 1037
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -489,14 +489,14 @@
    "to": "docs/spec/_source/notification-reasons.json",
    "family": "QN",
    "fields": {
-    "evidence": 17,
-    "rows": 43,
-    "xEvidence": 34
+    "evidence": 18,
+    "rows": 45,
+    "xEvidence": 37
    },
    "prefixes": [
     "QN"
    ],
-   "count": 94
+   "count": 100
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1135,7 +1135,7 @@
   {
    "from": "docs/spec/_source/notification-reasons.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 342
+   "count": 356
   },
   {
    "from": "docs/spec/_source/notification-reasons.json",
@@ -1150,7 +1150,7 @@
   {
    "from": "docs/spec/_source/notification-reasons.json",
    "to": "docs/spec/_source/glossary.json",
-   "count": 17
+   "count": 19
   },
   {
    "from": "docs/spec/_source/notification-reasons.json",
@@ -1375,7 +1375,7 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 170
+   "count": 171
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1405,7 +1405,7 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/_source/notification-reasons.json",
-   "count": 82
+   "count": 86
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1897,8 +1897,8 @@
    "X": 6
   },
   "docs/spec/_source/notification-reasons.json": {
-   "QN": 20,
-   "RS": 108
+   "QN": 21,
+   "RS": 111
   },
   "docs/spec/_source/property-items.json": {
    "PR": 52

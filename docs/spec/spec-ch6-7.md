@@ -102,7 +102,7 @@
 | 行 ID | 不変条件 | 判定に要るもの | 種別 | traces |
 | --- | --- | --- | --- | --- |
 | IV-1 | 主キーの値が、それが並ぶ配列の中で重複しないこと | 表 T-058 の鍵の欄が `PK` または `PK,FK` とする列 | 一意 | FR-023 |
-| IV-2 | 外部キーが非 `null` のとき、それが指す先の行が同じ文書にあること | 表 T-058 の鍵の欄が `FK` または `PK,FK` とする列と、表 T-057 が定めるその指し先 | 参照 | FR-023 |
+| IV-2 | 外部キーが非 `null` のとき、それが指す先の行が同じ文書にあること。<br>⚠️ 置き換えか合流で開くファイルの `Task.parentTaskUid` と `predecessorUid` の欠けは、`GRS` が `01-04-requirements.md` の `IMPS-2320` で作成者に問い、参照を除いてから本行を当てる | 表 T-058 の鍵の欄が `FK` または `PK,FK` とする列と、表 T-057 が定めるその指し先 | 参照 | FR-023 |
 | IV-3 | ピン止めしたタスクグループが、実在する `TaskGroup` を指すこと。<br>⚠️ **表示位置は対象外** —— 指す先が無いときの扱いは表 T-024a の `OP-10` が持ち、2 本の違いは 5.4 が持つ | `_assets/tbl-settings.md` の `S-126` と、`TaskGroup` の主キーの集合 | 参照 | FR-023 |
 | IV-4 | `Task.parentTaskUid` がたどる親タスクと子タスクの関係が循環しないこと | `Task` の主キーと `parentTaskUid` | 構造 | FR-023 |
 | IV-5 | `TaskGroup.parentTaskGroupId` がたどる入れ子の深さが、タスクグループの深さの上限を超えないこと。<br>⚠️ **WBS の深さは対象外** —— 上限を持たない | `TaskGroup` の主キーと `parentTaskGroupId`、`_assets/tbl-settings.md` の `S-125` | 構造 | FR-023 |

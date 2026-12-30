@@ -3212,6 +3212,11 @@
    "nextStep": {"ja": "元のファイルで、タスクの進捗の状態に合うように実績と中断を直してから開いてください", "en": "Correct the actual dates and suspension fields in the source file to match the progress status of the task, then open the file."}
   },
   {
+   "specTableRowId": "RS-140",
+   "text": {"ja": "先行の関係が循環しているタスクがあるので、このファイルは開けません", "en": "Some tasks have circular predecessor relationships, so GRS cannot open the file."},
+   "nextStep": {"ja": "元のファイルで先行の関係の循環を解いてから開いてください", "en": "Break the circular predecessor relationships in the original file, then open the file."}
+  },
+  {
    "specTableRowId": "RS-122",
    "text": {"ja": "MSPDI ファイルに前回予定が無いので、重ねませんでした", "en": "The MSPDI file has no Baseline, so GRS did not overlay the file."},
    "nextStep": {"ja": "MSPDI ファイルを作った道具で前回予定を保存してから、もう一度重ねてください", "en": "Save a Baseline in the tool that made the MSPDI file, then overlay the file again."}
@@ -3564,14 +3569,30 @@
     "en": "GRS skipped the listed tasks during import."
    },
    "nextStep": {
-    "ja": "作成者は元のファイルでタスクを修正して再度インポートできます。「元に戻す」はインポート前の文書を復元します",
-    "en": "The author can correct the tasks in the source file and import the file again. Undo restores the document before import."
+    "ja": "元のファイルでタスクを直してから、もう一度インポートしてください",
+    "en": "Correct the tasks in the source file, then import the file again."
    }
   },
   {
    "specTableRowId": "RS-121",
    "text": {"ja": "GRS は、見つからない先行タスクを指す一覧の先行の指定を除いてインポートしました", "en": "GRS skipped the listed predecessor links during import because GRS could not find the predecessor tasks."},
-   "nextStep": {"ja": "元のファイルで先行タスクの UID を確かめてから、もう一度インポートしてください", "en": "Check the predecessor UIDs in the source file, then import the file again."}
+   "nextStep": {"ja": "元のファイルで先行タスクの UID を確かめてから、もう一度インポートしてください", "en": "Check the predecessor UIDs in the source file, then import the file again."},
+   "line": {"ja": "{successorName}（先行の UID {predecessorUid}）", "en": "{successorName} (predecessor UID {predecessorUid})"}
+  },
+  {
+   "specTableRowId": "RS-142",
+   "text": {"ja": "GRS は、ファイルに無い親タスクを指す一覧の親の指定を除いてインポートしました", "en": "GRS removed the listed parent references during import because the parent tasks are not in the file."},
+   "nextStep": {"ja": "元のファイルで親タスクを確かめてから、もう一度インポートしてください", "en": "Check the parent tasks in the source file, then import the file again."},
+   "line": {"ja": "{childName}（親の UID {parentUid}）", "en": "{childName} (parent UID {parentUid})"}
+  },
+  {
+   "specTableRowId": "RS-141",
+   "text": {"ja": "GRS は、使えない日付を持つ次のタスクの前回予定を取り込みませんでした", "en": "GRS did not import the baseline of the following tasks, because the baseline dates are not usable dates."},
+   "nextStep": {"ja": "元のファイルで前回予定の日付を直してから、もう一度インポートしてください", "en": "Correct the baseline dates in the source file, then import the file again."},
+   "line": {"ja": "{taskName}（{items}）", "en": "{taskName} ({items})"},
+   "lineItemStart": {"ja": "前回予定の開始: {value}", "en": "baseline start: {value}"},
+   "lineItemFinish": {"ja": "前回予定の終了: {value}", "en": "baseline finish: {value}"},
+   "lineItemSeparator": {"ja": "、", "en": ", "}
   },
   {
    "specTableRowId": "RS-51",
@@ -4293,6 +4314,13 @@
    "text": {
     "ja": "MSPDI ファイルには前回予定があります。GRS が今回の予定に加えて、MSPDI ファイルの前回予定も文書に反映しますか？",
     "en": "The MSPDI file contains a Baseline. Should GRS apply the Baseline from the MSPDI file to the document along with the current schedule?"
+   }
+  },
+  {
+   "specTableRowId": "QN-30",
+   "text": {
+    "ja": "次のタスクとマイルストーンが参照しているタスクやマイルストーンが、ファイルにありません。一覧の参照を削除して開きますか？",
+    "en": "The tasks and milestones below refer to tasks or milestones that are not in the file. Remove the listed references and open the file?"
    }
   },
   {
