@@ -271,10 +271,10 @@
    "to": "docs/spec/_source/erd.json",
    "family": "entity names",
    "fields": {
-    "entity": 10
+    "entity": 11
    },
    "prefixes": [],
-   "count": 10
+   "count": 11
   },
   {
    "from": "docs/spec/_source/mspdi-custom-fields.json",
@@ -1502,6 +1502,13 @@
   {
    "from": "docs/spec/_source/grs-json-changes.json",
    "field": "column",
+   "token": "Task.resumeValid",
+   "status": "unresolved",
+   "count": 1
+  },
+  {
+   "from": "docs/spec/_source/grs-json-changes.json",
+   "field": "column",
    "token": "Task.startSlopeCalendarDays",
    "status": "unresolved",
    "count": 1
@@ -1512,6 +1519,27 @@
    "token": "Task.stop",
    "status": "unresolved",
    "count": 1
+  },
+  {
+   "from": "docs/spec/_source/grs-json-changes.json",
+   "field": "column",
+   "token": "documentSettings.scheduleCanvasElements",
+   "status": "unresolved",
+   "count": 1
+  },
+  {
+   "from": "docs/spec/_source/grs-json-changes.json",
+   "field": "column",
+   "token": "documentSettings.tableWindows",
+   "status": "unresolved",
+   "count": 1
+  },
+  {
+   "from": "docs/spec/_source/grs-json-changes.json",
+   "field": "entity",
+   "token": "documentSettings",
+   "status": "unresolved",
+   "count": 2
   },
   {
    "from": "docs/spec/_source/property-items.json",
