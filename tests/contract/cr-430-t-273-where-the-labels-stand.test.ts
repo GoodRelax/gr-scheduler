@@ -37,20 +37,21 @@ const says = (row: string): string =>
   `${FITS}: ${cellOf('T-273', row, FITS)}] ${MARKER_AT}: ${cellOf('T-273', row, MARKER_AT)} / ` +
   `${NAME_FROM}: ${cellOf('T-273', row, NAME_FROM)}`
 
+// Spec: IMPS-1711, IMPS-1712
 const LP_WHAT_FITS_MEANS =
-  '「入る」とは、（マークを出すなら `S-584` ＋ マークの径 ＋ `S-32`、出さないなら `S-31`）＋ 名前の幅 ＋ 実績の終了の内側の幅（表 T-206 の `S-260`）が、基準の幅以下であることとすること（MUST）。'
+  '`GRS` は、（マークを出すなら `S-584` ＋ マークの径 ＋ `S-32`、出さないなら `S-31`）＋ 名前の幅 ＋ 実績の終了の内側の幅（表 T-206 の `S-260`）が基準の幅以下であるとき、表 T-273 の「入る」とすること。'
 const LP_ONLY_THE_FINISH_SIDE_IS_RESERVED =
-  '終了側だけを取り置くのは、マークが実績の開始の掴み代の上に立つ設計だからである —— 開始側は取り置かない。'
+  '`GRS` は、「入る」の判定で、開始側の幅を取り置かないこと。'
 const LP_NEVER_THE_NAME_LEFT_OF_THE_MARKER =
-  '名称ラベルをマークの左に置いてはならない（MUST NOT） —— どのタスクグループでも左から マーク → 名前 の順である。'
+  '`GRS` は、名称ラベルをマークの左に置かないこと。`GRS` は、どのタスクグループでも、左から マーク → 名前 の順に置くこと。'
 const LP_THE_ASSIGNEE_LABEL =
-  '担当と進捗は 1 枚の札にまとめ、右寄せで、描いている予定と実績のうち早いほうの開始から `S-302` だけ左に置くこと（MUST）。'
-const LP_THE_SEPARATOR = '担当と進捗の区切りは「 : 」（半角コロンの前後に空白 1 つ）とすること（MUST）。'
+  '`GRS` は、担当ラベル（`FR-059`）と予実期間比ラベル（`FR-090`）を `FR-340` に従って 1 枚にまとめること。`GRS` は、担当と予実期間比のラベルを右寄せにすること。`GRS` は、矩形と矢羽根の担当と予実期間比のラベルを、表示中の予定と実績のうち最も早い開始から `S-302` だけ左に置くこと。'
+const LP_THE_SEPARATOR = '担当と予実期間比を一緒に描くとき、`GRS` は、担当、半角空白、半角コロン、半角空白、`IMPS-921` の表示の順に 1 つの文字列を組むこと。'
 const LP_THE_RESUME_ICON_IS_OUT_OF_THE_ROW =
-  '再開マークは本表の並びには入らない（MUST） —— 未定のアイコンも入らない。'
+  '`GRS` は、再開予定日の有無にかかわらず、再開マークを表 T-273 の並びから外すこと。'
 const LP_WHEN_IT_DOES_NOT_FIT_AND_THE_ICON_IS_REACHED =
-  '矩形で「入らない」とき、札（マークと名前）は `LP-2` の位置に置き、その並びが再開マークに届くときだけ、アイコンの掴む箱（表 T-266 の `GA-20`）の右端から `S-584` だけ右に並べること（MUST）。'
-const LP_THE_MARKER_POSITION_IS_ITS_LEFT = '「マークの位置」はマークの左端である。'
+  '矩形で「入らない」ラベルの並びが再開マークに届かないとき、`GRS` は、ラベル（マークと名前）を `LP-2` の位置に置くこと。矩形で「入らない」ラベルの並びが再開マークに届くときだけ、`GRS` は、ラベルを、アイコンの掴む箱（表 T-266 の `GA-20`）の右端から `S-584` だけ右に並べること。'
+const LP_THE_MARKER_POSITION_IS_ITS_LEFT = '「マークの位置」は、マークの左端である。'
 
 const SHORT = 'ab'
 const LONG = 'a name that is far too long to stand inside a narrow bar'
@@ -260,15 +261,16 @@ describe('T-273 the closing rules of the table', () => {
     }
   })
 
-  // Spec: IMPS-1714, IMPS-1715, IMPS-2106
+  // Spec: IMPS-1713, IMPS-1714, IMPS-1715, IMPS-2106, IMPS-926
   it(LP_THE_ASSIGNEE_LABEL, () => {
     const scene = sceneOf({
       tasks: [taskOf({ name: SHORT, start: day(6), finish: day(28), ...WIDE_ACTUAL })],
       taskShape: 'rectangle',
       assignedTaskUids: [1],
-      settings: { 'scheduleCanvasElements.isAssigneeLabelVisible': true, 'scheduleCanvasElements.isPercentCompleteLabelVisible': true },
+      settings: { 'scheduleCanvasElements.isAssigneeLabelVisible': true, 'scheduleCanvasElements.isActualToPlannedDurationLabelVisible': true },
     })
     const drawn = scene.taskOf(1)
+    expect(scene.placedOf(1).outsideLabel, LP_THE_SEPARATOR).toMatch(/^Ada : \d+%$/)
     const label = bandOfRect(mustBe(drawn.assigneeLabel, 'an assignee and percent label'))
     const plan = bandOf(mustBe(drawn.plan, 'a plan'))
     const actual = bandOf(mustBe(drawn.actual, 'an actual'))
@@ -278,13 +280,13 @@ describe('T-273 the closing rules of the table', () => {
     expect(label.right, LP_THE_ASSIGNEE_LABEL).toBeCloseTo(earliest - ASSIGNEE_GAP - haloReach, 6)
   })
 
-  // Spec: IMPS-1713, IMPS-1719, IMPS-925, FR-340
+  // Spec: IMPS-1713, IMPS-1719, IMPS-925, IMPS-926
   it(LP_THE_SEPARATOR, () => {
     const scene = sceneOf({
       tasks: [taskOf({ name: SHORT, start: day(2), finish: day(28), ...WIDE_ACTUAL })],
       taskShape: 'rectangle',
       assignedTaskUids: [1],
-      settings: { 'scheduleCanvasElements.isAssigneeLabelVisible': true, 'scheduleCanvasElements.isPercentCompleteLabelVisible': true },
+      settings: { 'scheduleCanvasElements.isAssigneeLabelVisible': true, 'scheduleCanvasElements.isActualToPlannedDurationLabelVisible': true },
     })
     expect(scene.placedOf(1).outsideLabel, LP_THE_SEPARATOR).toContain(' : ')
   })

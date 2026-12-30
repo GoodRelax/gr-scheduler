@@ -50,14 +50,24 @@ const IV_22_RULE =
   '`Task.milestone` が真のタスクの `grs.style`（`TaskStyle`）は、`taskShape` を持たないこと。'
 const IV_22_RULE_OTHER = '`Task.milestone` が真でないタスクの `grs.style` は、`milestoneShape` を持たないこと。'
 const IV_22_NULL_EXEMPT = '⚠️ **形のキーを持たない `TaskStyle` は対象外**'
-// Spec: T-233
+// Spec: IMPS-1134
 const T_233_CLOSING =
-  'もしインポートの検証が拒んだ場合、`GRS` は `NT-1` の通知に、拒んだ Chapter 6.1 の 表 T-220 の行の行 ID を理由として運ぶこと。'
+  '`GRS` が `FR-023` の検証で表 T-220 の違反を理由に文書を断るとき、`GRS` は、`NT-1` の通知と `Agent API` の拒否（表 T-035 の `AG-9a`）に違反した行の ID を使うこと。'
+// Spec: RS-25
+const RS_25_COLUMN_SHAPE = '読んだ `GRS JSON` の列が、決められた形に合わない'
+// Spec: IMPS-1306, IMPS-1307
+const JSON_SCHEMA_CHECK =
+  '`GRS JSON` を読むとき、`GRS` は、生成したスキーマ（`_source/grs-document.schema.json`）を実際に走らせること。'
+const SCHEMA_CHECK_BEFORE_ASSEMBLY =
+  '`IMPS-1307` —— 列の形が違うものは、文書になる前に落ちるべきだからである。'
+// Spec: IMPS-1316
+const SCHEDULE_SCHEMA_REFUSAL =
+  'もしスケジュールデータの群がスキーマに合わない場合、`GRS` は文書ごと拒むこと（配列の本数の上限（`IMPS-1304`）と、照合に載せないもの（`IMPS-1317`）と、バージョンが同じ文書の壊れた所（`IMPS-1319`）を除く）。'
 // Spec: T-251
 const NO_MISMATCHED_DOCUMENT =
   '⚠️ 2 つが食い違う文書は作らせない —— `GRS JSON` から来た食い違いは `05-07-design.md` の 表 T-220 の `IV-22` がインポートで拒み'
 // Spec: OP-5
-const OP_5_BEFORE_OP_3 = '`GRS` は、その検証を `OP-3` を問う前に通すこと'
+const OP_5_BEFORE_OP_3 = '`GRS` は、`OP-3` の選択に先立って `FR-023` の検証を行うこと。'
 
 // Spec: T-220
 const KIND_WORD_COMBINATION = '組合せ'
@@ -71,10 +81,21 @@ describe('CR-586 premise -- the clauses these cases are built from', () => {
     expect(IV_22.by['種別']).toBe(KIND_WORD_COMBINATION)
   })
 
-  it('T-233 closing paragraph, FR-002 (T-251) and OP-5 still read as quoted', () => {
+  // Spec: IMPS-1134, IV-22, OP-5
+  it('IMPS-1134: an invariant refusal identifies the violated row of T-220', () => {
     expect(REQUIREMENTS).toContain(T_233_CLOSING)
     expect(REQUIREMENTS).toContain(NO_MISMATCHED_DOCUMENT)
     expect(rowOf(T_024A, 'OP-5').by['規則'] ?? '').toContain(OP_5_BEFORE_OP_3)
+  })
+
+  // Spec: RS-25, IMPS-1306, IMPS-1307, IMPS-1316
+  it('RS-25: a malformed schedule column is refused before document assembly', () => {
+    const reason = rowOf(specTable('T-233'), 'RS-25')
+    expect(reason.by['場面']).toBe(RS_25_COLUMN_SHAPE)
+    expect(reason.by['作法']).toBe('`NT-1`')
+    expect(rowOf(specTable('T-721'), 'IMPS-1306').by['実装仕様']).toContain(JSON_SCHEMA_CHECK)
+    expect(unbroken(readRepoFile(join(SPEC, '05-07-design.md'), 'utf8'))).toContain(SCHEMA_CHECK_BEFORE_ASSEMBLY)
+    expect(rowOf(specTable('T-723'), 'IMPS-1316').by['実装仕様']).toContain(SCHEDULE_SCHEMA_REFUSAL)
   })
 })
 
@@ -354,7 +375,7 @@ const CV_9_REFUSED =
   '`GRS` は、タスクグループの色の欄が並べる名の一覧の外の名（黒）を、`CM-107`（`FR-042`）でも、`GRS JSON` のインポート（`05-07-design.md` の 表 T-220 の前文のスキーマ、拒んだときの理由は 表 T-233 の `RS-25`）でも受けないこと。'
 const BLACK = bare(rowOf(specTable('T-294'), 'S-315').by['保存する綴り'] ?? '')
 
-describe('the GRS JSON open path refuses IV-22 and a bandless task group color (CR-586 seam S-5, FR-076, T-233 closing)', () => {
+describe('RS-25: the GRS JSON open path refuses mismatched shapes and a bandless task group color', () => {
   it('control: the same file with the one milestone value agreeing opens, through the chooser, and replaces', async () => {
     const json = withMilestone(templateJson(), DRAWN_MILESTONE.taskUid, true)
     json['scheduleData']['tasks'].find((one: Json) => one['uid'] === DRAWN_BAR.taskUid)['name'] = 'control marker'
@@ -364,11 +385,12 @@ describe('the GRS JSON open path refuses IV-22 and a bandless task group color (
     expect(marked?.name, 'the control file replaced the document').toBe('control marker')
   })
 
+  // Spec: RS-25, IMPS-1306, IMPS-1307, IMPS-1316, OP-5
   it.each([
     ['the shape says milestone and the Task says false', shapeSaysMilestone, DRAWN_MILESTONE.taskUid, true],
     ['the shape says bar and the Task says true', taskSaysMilestone, DRAWN_BAR.taskUid, false],
   ] as const)(
-    `${T_233_CLOSING} -- %s: refused before OP-3, the document is kept, an NT-1 notification carries RS-25`,
+    `RS-25: %s is refused before OP-3 and NT-1 keeps the document intact (${RS_25_COLUMN_SHAPE} ${SCHEMA_CHECK_BEFORE_ASSEMBLY})`,
     async (_label, scene, taskUid, heldValue) => {
       const { one, chooserShown } = await open(scene())
       expect(chooserShown, 'OP-5: FR-023 runs before OP-3, so a refused file never reaches the chooser').toBe(false)

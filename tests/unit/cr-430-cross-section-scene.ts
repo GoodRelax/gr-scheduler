@@ -1,5 +1,6 @@
 // File: cr-430-cross-section-scene: Shared bench for CR-430 tables T-271, T-272, T-273 and T-020.
 
+import { actualToPlannedDurationPercentReaderOf } from '../../src/use-case/edit-document/actual-to-planned-duration-percent'
 import { marqueeOverlaySvg, svgFromSchedule } from '../../src/adapter/svg-renderer/svg-renderer'
 import {
   SETTINGS_DEFAULTS,
@@ -377,7 +378,7 @@ export const sceneOf = (wish: SceneWish): Scene => {
   })
   const schedule = scheduleOf(wish)
   const regions = regionsFromScreen(SCREEN, settings, 0)
-  const layout = layoutFromSchedule(schedule, settings, regions)
+  const layout = layoutFromSchedule(schedule, settings, regions, undefined, undefined, null, actualToPlannedDurationPercentReaderOf(schedule))
   const selection =
     wish.selectTaskUid == null
       ? emptySelection()

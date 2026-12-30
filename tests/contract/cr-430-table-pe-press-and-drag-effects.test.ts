@@ -45,7 +45,7 @@ const FR_107_NOT_ON_THE_SIDE = '（表 T-270 の `PE-8` と `PE-10` と「押下
 const T_270_EVERY_ROAD = '`GRS` は、どの操作が何を変えるかを表 T-270 に従わせること。'
 const T_270_NO_OTHER_ROAD = '`GRS` は、表 T-270 に無い直接操作で実績の日付を変えないこと。'
 const T_270_PAUSED_MARKER =
-  '⚠️ `PE-10` —— 中断の間、進捗ステータスマークを引いても何もしない —— 停止日を動かすのは実績の終了の端（`PE-3`）である。'
+  '⚠️ `PE-10` —— 作成者は、中断中のタスクの実績最終日を、実績の終了の端（`PE-3`）を引いて変更する。'
 const T_270_SELECTS =
   'タスクに属する行（`PE-1` ／ `PE-3` ／ `PE-6` ／ `PE-7` ／ `PE-8` ／ `PE-10` ／ `PE-11`）を押して離したとき、`GRS` は押したタスクを選ぶこと。'
 const FR_105_NO_TEXT_SELECTION =
@@ -363,7 +363,10 @@ describe('PE-10 -- 進捗ステータスマーク（それ以外）', () => {
     expect(datesOf(one, uid), `${what}: ${cellOf('PE-10', SIDEWAYS)}`).toEqual(before)
   })
 
+  // Spec: PE-10, PE-3
   it(`PE-10 during a pause moves nothing: ${T_270_PAUSED_MARKER}`, () => {
+    expect(cellOf('PE-10', GRABBED)).toBe('進捗ステータスマーク（それ以外 —— 実績の中・`--->`・◆・中断のあいだ）')
+    expect(cellOf('PE-10', SIDEWAYS)).toBe('何もしない')
     const one = built()
     const before = datesOf(one, PAUSED_UID)
     const from = at(one, PAUSED_UID, 'GA-18')
