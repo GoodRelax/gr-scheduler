@@ -146,6 +146,14 @@ const SCENARIOS: readonly Scenario[] = [
     progress: { actualStart: '2026-12-14', actualStop: '2026-12-14T17:00:00' }, notes: ['N2'], status: 'inProgress' },
   { name: 'JCR-41: a milestone of several days without times has a duration', task: { milestone: true, start: '2026-12-14', finish: '2026-12-18', actualFinish: '2026-12-17' },
     progress: { actualStart: '2026-12-14', actualFinish: '2026-12-17' }, notes: ['N1'], status: 'finished' },
+  { name: 'JCR-41: a milestone that ends in the evening of its start has a duration', task: { milestone: true, start: '2026-12-14T09:00:00', finish: '2026-12-14', actualFinish: '2026-12-15T17:00:00' },
+    progress: { actualStart: '2026-12-14T09:00:00', actualFinish: '2026-12-15T17:00:00' }, notes: ['N1'], status: 'finished' },
+  { name: 'JCR-41: an Actual Finish without a time on the day of the Planned Start', task: { start: '2026-12-14T09:00:00', actualFinish: '2026-12-14' },
+    progress: { actualStart: '2026-12-14T09:00:00', actualFinish: '2026-12-14' }, notes: ['N1'], status: 'finished' },
+  { name: 'JCR-41: an Actual Start without a time on a Saturday', task: { actualStart: '2026-12-19' },
+    progress: { actualStart: '2026-12-19', actualStop: '2026-12-19T08:00:00' }, notes: ['N2'], status: 'inProgress', percent: 0 },
+  { name: 'JCR-40: 100 % on a finished task of no length', task: { finish: PLAN.start, actualStart: PLAN.start, actualFinish: '2026-12-15T17:00:00', percentComplete: 100 },
+    progress: { actualStart: PLAN.start, actualFinish: '2026-12-15T17:00:00' }, notes: [], status: 'finished', percent: 100 },
   { name: 'SCN-487: a percentage other than the dates give', task: { actualStart: '2026-12-14T08:00:00', stop: '2026-12-16T17:00:00', percentComplete: 40 },
     progress: { actualStart: '2026-12-14T08:00:00', actualStop: '2026-12-16T17:00:00' }, notes: ['N6'], status: 'inProgress', percent: 60 },
   { name: 'SCN-487: the percentage the dates give', task: { actualStart: '2026-12-14T08:00:00', stop: '2026-12-16T17:00:00', percentComplete: 60 },
@@ -410,6 +418,10 @@ describe('CR-955: the calculated Actual Stop is the one the GRS calendar gives',
     const { doc, notes } = converted(oldDocument([task]))
     expect(doc['scheduleData'].tasks[0].actualStop).toBe(stop)
     expect(notes).toEqual(notesOf(['N2', 'N6']))
+  })
+
+  it('JCR-40: the percentage of a task whose plan cannot be read counts as 0', () => {
+    expect(converted(oldDocument([{ start: '2026-12-14T08:00:00Z', actualStart: LATE_START, percentComplete: 0 }])).notes).toEqual(notesOf(['N2']))
   })
 
   it('JCR-37: a Planned Start that cannot be compared does not become the Actual Start', () => {

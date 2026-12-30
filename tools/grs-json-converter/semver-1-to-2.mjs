@@ -266,7 +266,7 @@ function spansWithEdges(calendar, daySerial, edgeDays) {
 }
 
 /**
- * The working minutes from one instant to a later one, or null where GRS would not count them.
+ * The working minutes from one instant to another, 0 where the other is not later, or null where they are further apart than GRS counts.
  * @param {ProjectCalendar} calendar
  * @param {number} from
  * @param {number} to
@@ -275,7 +275,7 @@ function spansWithEdges(calendar, daySerial, edgeDays) {
 function workingMinutesBetween(calendar, from, to) {
   const firstDay = Math.floor(from / MINUTES_PER_DAY)
   const lastDay = Math.ceil(to / MINUTES_PER_DAY) - 1
-  if (to < from || lastDay - firstDay > DAYS_WALKED_AT_MOST) return null
+  if (lastDay - firstDay > DAYS_WALKED_AT_MOST) return null
   let minutes = 0
   for (let day = firstDay; day <= lastDay; day += 1) {
     const base = day * MINUTES_PER_DAY
@@ -318,9 +318,8 @@ function instantAfterWorkingMinutes(calendar, from, minutes) {
  */
 function instantOnSide(calendar, value, side) {
   if (typeof value !== 'string') return null
-  const text = value.trim()
-  if (!LOCAL_DATE.test(text)) return minutesOfDateTime(text.replace(' ', 'T'))
-  const daySerial = daySerialOf(text)
+  if (!LOCAL_DATE.test(value)) return minutesOfDateTime(value.replace(' ', 'T'))
+  const daySerial = daySerialOf(value)
   if (daySerial === null) return null
   const [first, last] = [0, -1].map((place) => spansWithEdges(calendar, daySerial, [daySerial]).at(place))
   const edge = side === 'start' ? first?.from ?? 0 : last?.to ?? MINUTES_PER_DAY
@@ -345,7 +344,7 @@ function startSideOf(task) {
  * @purity pure
  */
 function writtenOnOtherSide(calendar, value, side) {
-  const instant = typeof value === 'string' && LOCAL_DATE.test(value.trim()) ? instantOnSide(calendar, value, side) : null
+  const instant = typeof value === 'string' && LOCAL_DATE.test(value) ? instantOnSide(calendar, value, side) : null
   return instant === null ? value : dateTimeOfMinutes(instant)
 }
 
