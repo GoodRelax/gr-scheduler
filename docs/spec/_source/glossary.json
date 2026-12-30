@@ -14619,18 +14619,36 @@
    ]
   },
   {
-   "key": "mspdiLimitationsDialog",
+   "key": "mspdiImportLimitationsDialog",
    "label": {
-    "en": "MSPDI Limitations Dialog",
-    "ja": "MSPDI 制限事項ダイアログ"
+    "en": "MSPDI Import Limitations Dialog",
+    "ja": "MSPDI インポート制限事項ダイアログ"
    },
    "definition": {
-    "en": "The MSPDI Limitations Dialog: shows the fixed limitations of MSPDI import after GRS has read and checked an MSPDI file and before GRS asks how to import it, or of MSPDI export before GRS writes an MSPDI file. The MSPDI Limitations Dialog has the buttons OK and Cancel.",
-    "ja": "MSPDI 制限事項ダイアログ: GRS が MSPDI ファイルを読んで検証した後、取り込み方法を尋ねる前にインポートの決まった制限事項を示し、MSPDI ファイルを書く前にエクスポートの決まった制限事項を示す。OK とキャンセルを持つ。"
+    "en": "The MSPDI Import Limitations Dialog: shows the fixed limitations of MSPDI import after GRS has read and checked an MSPDI file and before GRS asks how to import it. The MSPDI Import Limitations Dialog has the buttons OK and Cancel.",
+    "ja": "MSPDI インポート制限事項ダイアログ: GRS が MSPDI ファイルを読んで検証した後、取り込み方法を尋ねる前に、インポートの決まった制限事項を示す。OK とキャンセルを持つ。"
    },
    "xGroup": "screenAreas",
    "xParent": "dialog",
    "xSpecTableRowId": "U-72",
+   "xUses": [
+    "screen",
+    "spec"
+   ]
+  },
+  {
+   "key": "mspdiExportLimitationsDialog",
+   "label": {
+    "en": "MSPDI Export Limitations Dialog",
+    "ja": "MSPDI エクスポート制限事項ダイアログ"
+   },
+   "definition": {
+    "en": "The MSPDI Export Limitations Dialog: shows the fixed limitations of MSPDI export before GRS writes an MSPDI file. The MSPDI Export Limitations Dialog has the buttons OK and Cancel.",
+    "ja": "MSPDI エクスポート制限事項ダイアログ: GRS が MSPDI ファイルを書く前に、エクスポートの決まった制限事項を示す。OK とキャンセルを持つ。"
+   },
+   "xGroup": "screenAreas",
+   "xParent": "dialog",
+   "xSpecTableRowId": "U-73",
    "xUses": [
     "screen",
     "spec"

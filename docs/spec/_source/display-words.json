@@ -2949,6 +2949,20 @@
     "ja": "インポート結果",
     "en": "Import Report"
    }
+  },
+  {
+   "name": "MSPDI Import Limitations Dialog",
+   "heading": {
+    "ja": "MSPDI をインポートするとき（β 版）",
+    "en": "Import from MSPDI (Beta)"
+   }
+  },
+  {
+   "name": "MSPDI Export Limitations Dialog",
+   "heading": {
+    "ja": "MSPDI にエクスポートするとき（β 版）",
+    "en": "Export to MSPDI (Beta)"
+   }
   }
  ],
  "notifications": [

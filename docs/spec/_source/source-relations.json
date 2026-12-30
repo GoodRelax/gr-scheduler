@@ -464,15 +464,15 @@
    "family": "U",
    "fields": {
     "effectArgument": 1,
-    "evidence": 21,
-    "rows": 40,
+    "evidence": 23,
+    "rows": 43,
     "xEffectArgument": 7,
     "xEvidence": 5
    },
    "prefixes": [
     "U"
    ],
-   "count": 74
+   "count": 79
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -970,12 +970,12 @@
   {
    "from": "docs/spec/_source/glossary-tables.json",
    "to": "docs/spec UIDs",
-   "count": 57
+   "count": 58
   },
   {
    "from": "docs/spec/_source/glossary-tables.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 109
+   "count": 110
   },
   {
    "from": "docs/spec/_source/glossary-tables.json",
@@ -1000,7 +1000,7 @@
   {
    "from": "docs/spec/_source/glossary-tables.json",
    "to": "docs/spec/_source/glossary.json",
-   "count": 62
+   "count": 64
   },
   {
    "from": "docs/spec/_source/glossary-tables.json",
@@ -1095,7 +1095,7 @@
   {
    "from": "docs/spec/_source/icons.json",
    "to": "docs/spec/_source/glossary.json",
-   "count": 211
+   "count": 212
   },
   {
    "from": "docs/spec/_source/icons.json",
@@ -1225,7 +1225,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/glossary.json",
-   "count": 68
+   "count": 69
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1390,7 +1390,7 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/_source/glossary.json",
-   "count": 98
+   "count": 107
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1882,7 +1882,7 @@
    "K": 129,
    "N": 15,
    "P": 21,
-   "U": 69,
+   "U": 70,
    "VK": 8,
    "X": 6
   },

@@ -804,6 +804,7 @@
        "U-61",
        "U-62",
        "U-72",
+       "U-73",
        "OP-24"
       ],
       "note": {
@@ -834,7 +835,7 @@
        "NT-8"
       ],
       "note": {
-       "ja": "`U-56` ・ `U-61` の答えと、`U-72` の OK（`NT-8`）の入口。呼び手は同じ入力から領域 `fileFlow` の答えの出来事（`U-72` では `limitationsAccepted`）も作り、`flowSurfaceAnswered` を先に送って面を閉じてから答えの出来事を送る —— 答えの出来事が立てる次の面（`U-56`・`U-61`）が、答えを待つ面に断られない。`U-72` のキャンセルは `U-56` の取りやめ（`OP-16`）と同じく `IC-52` の入口であり、`×` と同じ `surfaceCloseAsked` になる。`Esc` は `escapePressed` になる。どちらの出来事でも、`tellFlowSurfaceClosed` が領域 `fileFlow` に `flowSurfaceClosed` を返す"
+       "ja": "`U-56` ・ `U-61` の答えと、`U-72`・`U-73` の OK（`NT-8`）の入口。呼び手は同じ入力から領域 `fileFlow` の答えの出来事（`U-72`・`U-73` では `limitationsAccepted`）も作り、`flowSurfaceAnswered` を先に送って面を閉じてから答えの出来事を送る —— 答えの出来事が立てる次の面（`U-56`・`U-61`）が、答えを待つ面に断られない。`U-72` のキャンセルは `U-56` の取りやめ（`OP-16`）と同じく `IC-52` の入口であり、`×` と同じ `surfaceCloseAsked` になる。`Esc` は `escapePressed` になる。どちらの出来事でも、`tellFlowSurfaceClosed` が領域 `fileFlow` に `flowSurfaceClosed` を返す"
       }
      },
      "carries": [
@@ -2046,12 +2047,13 @@
     },
     {
      "name": "isFlowAwaitingAnswer",
-     "condition": "dialogDisplayStateMachine.surfaceName in ['U-56', 'U-61', 'U-72']",
+     "condition": "dialogDisplayStateMachine.surfaceName in ['U-56', 'U-61', 'U-72', 'U-73']",
      "evidence": [
       "OP-3",
       "U-56",
       "U-61",
       "U-72",
+      "U-73",
       "RS-27"
      ]
     },
@@ -3065,7 +3067,7 @@
        "IN-4"
       ],
       "note": {
-       "ja": "画面の値の副作用 `tellFlowSurfaceClosed`。人が `×`・`Esc`・`U-72` のキャンセル（`IC-52`）で面を閉じた"
+       "ja": "画面の値の副作用 `tellFlowSurfaceClosed`。人が `×`・`Esc`・`U-72`・`U-73` のキャンセル（`IC-52`）で面を閉じた"
       }
      },
      "carries": [
@@ -3075,7 +3077,8 @@
         "U-56",
         "U-61",
         "U-62",
-        "U-72"
+        "U-72",
+        "U-73"
        ]
       }
      ]
@@ -3236,7 +3239,7 @@
        "NT-8"
       ],
       "note": {
-       "ja": "`MSPDI Limitations Dialog`（`U-72`）の OK"
+       "ja": "`MSPDI Import Limitations Dialog`（`U-72`）と `MSPDI Export Limitations Dialog`（`U-73`）の OK"
       }
      },
      "carries": []
@@ -3640,9 +3643,10 @@
     },
     {
      "name": "isLimitationsSurface",
-     "condition": "event.surfaceName == 'U-72'",
+     "condition": "event.surfaceName in ['U-72', 'U-73']",
      "evidence": [
       "U-72",
+      "U-73",
       "OP-24",
       "FR-057"
      ]
@@ -5356,7 +5360,8 @@
         "U-61",
         "U-62",
         "U-69",
-        "U-72"
+        "U-72",
+        "U-73"
        ]
       }
      ],
@@ -5423,7 +5428,7 @@
       "RS-27"
      ],
      "xNote": {
-      "ja": "ファイルの道の答えを待つ面（`flowSurfaceAnswered` で答える `U-56`・`U-61`・`U-72`）は差し替えない。押した入口が効かない理由として運ぶ"
+      "ja": "ファイルの道の答えを待つ面（`flowSurfaceAnswered` で答える `U-56`・`U-61`・`U-72`・`U-73`）は差し替えない。押した入口が効かない理由として運ぶ"
      }
     },
     {
@@ -5569,7 +5574,7 @@
       "RS-27"
      ],
      "xNote": {
-      "ja": "ファイルの道の答えを待つ面（`flowSurfaceAnswered` で答える `U-56`・`U-61`・`U-72`）は差し替えない。押した入口が効かない理由として運ぶ"
+      "ja": "ファイルの道の答えを待つ面（`flowSurfaceAnswered` で答える `U-56`・`U-61`・`U-72`・`U-73`）は差し替えない。押した入口が効かない理由として運ぶ"
      }
     },
     {
@@ -5699,7 +5704,7 @@
       "RS-27"
      ],
      "xNote": {
-      "ja": "ファイルの道の答えを待つ面（`U-56`・`U-61`・`U-72`）は差し替えない。`Agent API` は有効のまま"
+      "ja": "ファイルの道の答えを待つ面（`U-56`・`U-61`・`U-72`・`U-73`）は差し替えない。`Agent API` は有効のまま"
      }
     },
     {
@@ -9443,7 +9448,7 @@
      ],
      "evidence": [
       "FR-057",
-      "U-72"
+      "U-73"
      ]
     },
     "writingDocumentFile": {
@@ -10451,10 +10456,10 @@
       }
      ],
      "effect": "raiseFlowSurface",
-     "xEffectArgument": "U-72",
+     "xEffectArgument": "U-73",
      "xEvidence": [
       "FR-057",
-      "U-72"
+      "U-73"
      ],
      "xNote": {
       "ja": "`U-54` で `MSPDI XML`（`IO-1`）を選んだ。書く前に制限事項を示す（BGQA136 の問 2）"

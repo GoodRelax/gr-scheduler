@@ -151,17 +151,20 @@ GRS JSON のキーの改名、意味の変更、項目の削除と、Agent API �
 
 GRS は、重ねで前回予定を置き換える確認文を、持ち主が決めるまで仮とする（未決: OPQ-93）。
 
-持ち主は BGQA137 で次の 3 つを決めた。
+持ち主は BGQA137 で次の 6 つを決めた。
 
 - 問 1 —— GRS は、`main` の β 版の名（`stop`・`resume`・`resumeValid`・`percentComplete`）を持つ GRS JSON を読み替えずに拒み、GRS JSON バージョンコンバーターへ案内する（`IMPS-2095`・`RS-91`、選択肢 b）。持ち主は「バージョンの変換をGRSに持たせると、GRSが重くなる。 バージョン変換は頻発しないので、別の htmlで行う。」と判断した。`main` の β 版は `grsJsonVersion` に `1.x` を書き、β は `2.0.0` で公開する（[版の規則の 1 節](../docs/development-rules/10-versions.md)）。変わる名は 6 か所の改名と 1 つの削除である —— `Task` の `stop`→`actualStop`、`resume`→`plannedResume`、`resumeValid`→`isSuspended`（真偽の向きも変わる）、設定 `scheduleCanvasElements.isPercentCompleteLabelVisible`→`isActualToPlannedDurationLabelVisible`、検索と遅延診断レポートの `columnFilters`・`columnSort` の列の値 `percentComplete`→`actualToPlannedDurationPercent`、`Task` の `percentComplete` の削除。
 変更の台帳（`grs-json-changes.json`）には、名だけが変わる `stop`・`resume` と、削除の `percentComplete` の 3 行を足した。読み替えの規則が要る残りの行（`resumeValid`、設定、列の値）と、コンバーターでの換算の規則は、調整役が受け持つ別の仕事で書く。
 - 問 4 —— `RS-120` の文は選択肢 a（「実績と中断の組み合わせが合わないタスクがあるので、このファイルは開けません」）。
 - 問 5 —— `RS-121` の文は選択肢 a（「GRS は、見つからない先行タスクを指す一覧の先行の指定を除いてインポートしました」）。
+- 問 2 —— 2.0.0 の `Agent API` のスキーマは新しい名だけを持ち、GRS は 2.0.0 で退く名に `"deprecated": true` を付けない。古い名と新しい名の対応は、リリースノートだけに書く（`AG-15`、選択肢 a）。
+- 問 3 —— 制限事項の画面は、取り込む前の `MSPDI Import Limitations Dialog`（`U-72`）と、書く前の `MSPDI Export Limitations Dialog`（`U-73`）の 2 つである（選択肢 a）。
+- 問 6 —— GRS は、プロジェクトの要約タスクを指す割当を書き戻さず、割当の担当の名を `EX-50` と同じ形で要約タスクの `Contact` に書く（`EX-5`・`MR-4`、選択肢 a）。制限事項の文は変えない。
 
-持ち主が BGQA137 で問い返した問 2（`Agent API` の古い名）・問 3（制限事項の画面の名）・問 6（プロジェクトの要約タスクの担当）は、票を書き直して問い直す。
+持ち主が BGQA137 の問 7〜9 で決めるまで、重ねの置き換えの確認文（OPQ-93）・前回予定の無い MSPDI の重ねの知らせ・`Agent API` の読み直し（`OP-22`）・`RS-52` の文を仮とする。
 持ち主は、`ADR-006` の実装を β 版の後に行うと決めた。
 
 ## 7. 受け入れの確認
 
-試験担当者は、取り込みを `SCN-282`〜`SCN-285`・`SCN-293`・`SCN-302`〜`SCN-304`・`SCN-310`〜`SCN-314`・`SCN-320`〜`SCN-327`・`SCN-331`、出力を `SCN-90`・`SCN-286`〜`SCN-288`・`SCN-294`・`SCN-319`・`SCN-328`・`SCN-329`、制限事項の画面を `SCN-290`〜`SCN-292`・`SCN-295`〜`SCN-301`・`SCN-317`・`SCN-318`、予実期間比と状態の検証を `SCN-94`・`SCN-280`・`SCN-289`・`SCN-305`〜`SCN-309`・`SCN-330`・`SCN-315`・`SCN-316` で確かめる。
+試験担当者は、取り込みを `SCN-282`〜`SCN-285`・`SCN-293`・`SCN-302`〜`SCN-304`・`SCN-310`〜`SCN-314`・`SCN-320`〜`SCN-327`・`SCN-331`、出力を `SCN-90`・`SCN-286`〜`SCN-288`・`SCN-294`・`SCN-319`・`SCN-328`・`SCN-329`・`SCN-332`、制限事項の画面を `SCN-290`〜`SCN-292`・`SCN-295`〜`SCN-301`・`SCN-317`・`SCN-318`、予実期間比と状態の検証を `SCN-94`・`SCN-280`・`SCN-289`・`SCN-305`〜`SCN-309`・`SCN-330`・`SCN-333`・`SCN-315`・`SCN-316` で確かめる。
 
