@@ -3161,10 +3161,11 @@
         "AM-38",
         "OP-22",
         "OP-4",
-        "QN-22"
+        "QN-22",
+        "QN-30"
        ],
        "note": {
-        "ja": "`openRoute` が `agentReopen` のときだけ読む —— `OP-22` の⑤と⑥を、読み終えた時点で満たせば真。ほかの道では偽を運ぶ。読んだ MSPDI が `MR-16` で取り込める前回予定を持ち、`reopenFile` が `appliesMspdiBaseline` を持たないときは偽 —— `OP-4` は、画面に問いを出さず、`importNotApplied`（訳 `mspdiBaselineChoiceNeeded`）で読み直しを断る（BGQA137 の問 8 の b）"
+        "ja": "`openRoute` が `agentReopen` のときだけ読む —— `OP-22` の⑤と⑥を、読み終えた時点で満たせば真。ほかの道では偽を運ぶ。読んだ MSPDI が `MR-16` で取り込める前回予定を持ち、`reopenFile` が `appliesMspdiBaseline` を持たないときは偽 —— `OP-4` は、画面に問いを出さず、`importNotApplied`（訳 `mspdiBaselineChoiceNeeded`）で読み直しを断る（BGQA137 の問 8 の b）。読んだファイルのタスクが取り込むタスクに無いタスクを親か先行として指し、`reopenFile` が `removesMissingReferences` を持たないときも偽 —— `IMPS-2320` は、画面に問いを出さず、`importNotApplied`（訳 `missingReferenceChoiceNeeded`）で読み直しを断る（BGQA143 の問 8 の a）。2 つが同時に当たるときは `missingReferenceChoiceNeeded` を運ぶ"
        }
       },
       {
@@ -3478,7 +3479,7 @@
        "QN-30"
       ],
       "note": {
-       "ja": "`importingDocument` の途中で、読んだファイルのタスクが、ファイルに無いタスクを親か先行として指すのを見つけた（`IMPS-2320`）—— 置き換えと合流で、前回予定の問い（`QN-22`）より先に `QN-30` を運んで来る。前回予定の重ねでは来ない。`agentReopen` では来ない（`OP-22` の⑨）。開く経路は問いを 1 つずつ出すので、この問いは、ほかの問いが答えを待つ間（`confirmationStateMachine` が `questionAsked` にいる間）には来ない"
+       "ja": "`importingDocument` の途中で、読んだファイルのタスクが、取り込むタスクに無いタスクを親か先行として指すのを見つけた（`IMPS-2320`）—— 置き換えと合流で、前回予定の問い（`QN-22`）より先に `QN-30` を運んで来る。前回予定の重ねでは来ない。`agentReopen` では来ない（`removesMissingReferences` が無ければ `isReplacePermitted` が偽で読み直しをやめ、有れば問わずに引数どおり進む —— `IMPS-2320`、`OP-22` の⑨）。開く経路は問いを 1 つずつ出すので、この問いは、ほかの問いが答えを待つ間（`confirmationStateMachine` が `questionAsked` にいる間）には来ない"
       }
      },
      "carries": [

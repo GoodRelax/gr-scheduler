@@ -3214,7 +3214,8 @@
   {
    "specTableRowId": "RS-140",
    "text": {"ja": "先行の関係が循環しているタスクがあるので、このファイルは開けません", "en": "Some tasks have circular predecessor relationships, so GRS cannot open the file."},
-   "nextStep": {"ja": "元のファイルで先行の関係の循環を解いてから開いてください", "en": "Break the circular predecessor relationships in the original file, then open the file."}
+   "nextStep": {"ja": "元のファイルで先行の関係の循環を解いてから開いてください", "en": "Break the circular predecessor relationships in the original file, then open the file."},
+   "line": {"ja": "・{taskName}", "en": "• {taskName}"}
   },
   {
    "specTableRowId": "RS-122",
