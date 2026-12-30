@@ -204,6 +204,32 @@ describe('the two commands of applyCommands on a file', () => {
     expect(taskIn(cli.files.get(PLAN), TASK_UID)?.notes).toBe('[12-29 PMO] done\nHeld')
   })
 
+  // Spec: AT-244, CM-105, IMPS-2197
+  it('writes, compares, refuses past 1024 characters and clears the AI Usage Note', async () => {
+    const note = 'Estimate 5%\n\u5B9F\u7E3E 7%'
+    const edit = { type: 'editTask', taskUid: TASK_UID }
+    const written = cliOver(request({ ...edit, set: { grs: { aiUsageNote: note } } }))
+    expect(await written.run('applyCommands', PLAN, '--request', REQUEST)).toBe(0)
+    const noted = written.files.get(PLAN) ?? ''
+    expect(taskIn(noted, TASK_UID)?.grs.aiUsageNote).toBe(note)
+
+    const compared = cliOver({ [PLAN]: noted, [EARLIER]: SAMPLE })
+    expect(await compared.run('readDocumentDifferences', PLAN, '--beforeDocument', EARLIER)).toBe(0)
+    expect(JSON.parse(compared.stdout.join('\n')).changedTasks).toMatchObject([
+      { taskUid: TASK_UID, field: 'grs', after: { aiUsageNote: note } },
+    ])
+
+    const held = withTask(TASK_UID, (task) => ({ ...task, grs: { ...task.grs, aiUsageNote: note } }))
+    const refused = cliOver({ [PLAN]: held, ...request({ ...edit, set: { grs: { aiUsageNote: 'x'.repeat(1025) } } }) })
+    expect(await refused.run('applyCommands', PLAN, '--request', REQUEST)).toBe(1)
+    expect(refused.stdout.join('\n')).toContain('grs.aiUsageNote must hold 1 to 1024 characters')
+    expect(refused.files.get(PLAN)).toBe(held)
+
+    const cleared = cliOver({ [PLAN]: held, ...request({ ...edit, clear: ['/grs/aiUsageNote'] }) })
+    expect(await cleared.run('applyCommands', PLAN, '--request', REQUEST)).toBe(0)
+    expect(taskIn(cleared.files.get(PLAN), TASK_UID)?.grs).not.toHaveProperty('aiUsageNote')
+  })
+
   it('SCN-253 sets the status date to the clock in the zone of the document, cut to the minute', async () => {
     const document = JSON.parse(SAMPLE) as Document
     const zoned = JSON.stringify({ ...document, scheduleData: { ...document.scheduleData, scheduleDataTimeZone: { utcOffset: '+09:00' } } })

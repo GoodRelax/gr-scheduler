@@ -17,10 +17,8 @@ import type {
 import {
   DATE_COLUMNS,
   convertedDateTimeOf,
-  instantOf,
   scheduleDataZoneKeyOf,
   workingCalendarOf,
-  workingTimeSetOf,
   zoneClockOf,
 } from '../../entity/document-model/schedule/schedule'
 import { columnKindOf, isColumnValue } from './grs-json-schema'
@@ -40,11 +38,10 @@ import {
 } from './mspdi-child-placement'
 import { claimedFrames, withSlopesReadToFit, writtenSlopeDefinitions } from './mspdi-slope-frames'
 import { firstUnusableScheduleValue, mspdiFault, parentsInFileOrder, readXml, writtenXml, type MspdiFault, type MspdiRefusalReason, type UnusableMspdiValue, type XmlElement } from './mspdi-xml'
-import { tasksFromRoot, writtenTasks } from './mspdi-tasks'
+import { type MspdiAssignees, mspdiAssigneesOf, predecessorCycleFault, type SkippedPredecessorLink, tasksFromRoot, writtenTasks } from './mspdi-tasks'
 import { mspdiCalendarOf } from './mspdi-progress-reading'
-import { mspdiDateTimeOf, type MspdiProgress } from './mspdi-progress-writing'
-import type { SkippedPredecessorLink } from '../../use-case/import-document/import-document'
-import { calendarsFromRoot, exceptionDaysWithUnreadTimes, type ExceptionDayWithUnreadTimes, writtenCalendars } from './mspdi-calendars'
+import { FULL_ASSIGNMENT_PERCENT, latestTaskFinish, mspdiDateTimeOf, type MspdiProgress, workTextOf } from './mspdi-progress-writing'
+import { calendarsFromRoot, exceptionDaysWithUnreadTimes, type ExceptionDayWithUnreadTimes, scheduleWithExportCalendar, writtenCalendars } from './mspdi-calendars'
 
 export type { MspdiFault, MspdiRefusalReason } from './mspdi-xml'
 
@@ -204,10 +201,6 @@ export function optionalLeaf(name: string, value: unknown): PlacedChild[] {
   return []
 }
 
-const FULL_ASSIGNMENT_PERCENT = 100
-const CONTACT_MAX_CODE_POINTS = 255
-const MINUTES_PER_HOUR = 60
-const SECONDS_PER_MINUTE = 60
 const COST_FIELD_KIND = 0
 export const ONE_OCCURRENCE = 1
 export const ENDS_BY_FINISH_DATE = 0
@@ -467,42 +460,22 @@ export interface TaskStructureFault {
   readonly fault: MspdiFault
 }
 
-const UNSEEN = 0
-const ON_PATH = 1
-const DONE = 2
-
-// Spec: MR-10
-// Why: a ring of predecessor links refuses an MSPDI file; a GRS JSON document keeps such a ring for VC-1 to find.
+// Spec: MR-4, MR-17, IMPS-936
 /** @purity pure */
-function predecessorCycleFault(tasks: readonly Task[]): TaskStructureFault | null {
-  const byUid = new Map(tasks.map((task) => [task.uid, task] as const))
-  const state = new Map<number, number>()
-  for (const first of tasks) {
-    if ((state.get(first.uid) ?? UNSEEN) !== UNSEEN) continue
-    const path: { readonly uid: number; readonly next: readonly number[]; at: number }[] = []
-    const enter = (uid: number): void => {
-      state.set(uid, ON_PATH)
-      path.push({ uid, next: (byUid.get(uid)?.predecessorLinks ?? []).map((link) => link.predecessorUid), at: 0 })
-    }
-    enter(first.uid)
-    while (path.length > 0) {
-      const top = path[path.length - 1] as (typeof path)[number]
-      const next = top.next[top.at]
-      if (next === undefined) {
-        state.set(top.uid, DONE)
-        path.pop()
-        continue
-      }
-      top.at += 1
-      if (!byUid.has(next)) continue
-      const seen = state.get(next) ?? UNSEEN
-      if (seen === ON_PATH) {
-        return { reason: 'predecessorCycle', fault: mspdiFault(`/${PATHS.task}[uid=${String(top.uid)}]`, `predecessor Task UID ${String(next)} closes a ring of predecessor links`) }
-      }
-      if (seen === UNSEEN) enter(next)
-    }
-  }
-  return null
+function assignmentsFromRoot(root: XmlElement, excludedTaskUids: ReadonlySet<number>): RowsReading<Assignment> {
+  const assignments = rowsFromRoot<Assignment>(
+    root,
+    'Assignments',
+    PATHS.assignment,
+    assignmentFromElement(summaryTargetOf(root)),
+    (assignment) => assignment.taskUid === undefined || !excludedTaskUids.has(assignment.taskUid),
+  )
+  const carried = assignments.carried.filter(/** @purity pure */ (assignment) => {
+    const taskUid = assignment.mspdiElement['TaskUID']
+    const uid = wholeNumberOf(typeof taskUid === 'string' ? taskUid : null)
+    return uid === null || !excludedTaskUids.has(uid)
+  })
+  return { ...assignments, carried }
 }
 
 // Spec: MR-4, MR-15, MR-16, MR-18, IMPS-936, AT-195
@@ -525,18 +498,7 @@ function scheduleDataFromRoot(
   const ring = predecessorCycleFault(tasks.rows)
   if (ring !== null) return ring
   const resources = rowsFromRoot(root, 'Resources', PATHS.resource, resourceFromElement)
-  const assignments = rowsFromRoot<Assignment>(
-    root,
-    'Assignments',
-    PATHS.assignment,
-    assignmentFromElement(summaryTargetOf(root)),
-    (assignment) => assignment.taskUid === undefined || !tasks.excludedTaskUids.has(assignment.taskUid),
-  )
-  const carriedAssignments = assignments.carried.filter(/** @purity pure */ (assignment) => {
-    const taskUid = assignment.mspdiElement['TaskUID']
-    const uid = wholeNumberOf(typeof taskUid === 'string' ? taskUid : null)
-    return uid === null || !tasks.excludedTaskUids.has(uid)
-  })
+  const assignments = assignmentsFromRoot(root, tasks.excludedTaskUids)
   const read: ScheduleData = {
     ...calendarSchedule,
     ...withoutUndefined({
@@ -546,7 +508,7 @@ function scheduleDataFromRoot(
     }),
     ...withListKeys('Tasks', tasks.rows, tasks.carried),
     ...withListKeys('Resources', resources.rows, resources.carried),
-    ...withListKeys('Assignments', assignments.rows, carriedAssignments),
+    ...withListKeys('Assignments', assignments.rows, assignments.carried),
     ...(tasks.taskGroups.length === 0 ? {} : { taskGroups: tasks.taskGroups }),
     ...(tasks.baselineTasks.length === 0 ? {} : { baselineTasks: tasks.baselineTasks }),
   }
@@ -570,7 +532,7 @@ function withoutUndefined<Row extends object>(row: Row): Partial<Row> {
 const GREATEST_UID = 2147483647
 
 /** @purity pure */
-function uidOfCarried(row: { readonly mspdiElement: MspdiElement }): number {
+export function uidOfCarried(row: { readonly mspdiElement: MspdiElement }): number {
   const uid = wholeNumberOf(typeof row.mspdiElement['UID'] === 'string' ? row.mspdiElement['UID'] : null)
   return uid === null || uid < 1 || uid > GREATEST_UID ? 0 : uid
 }
@@ -601,7 +563,7 @@ function projectFromRoot(root: XmlElement, namespace: string | null): Project {
 }
 
 // Why: MS Project writes one project summary task per file; UID and OutlineLevel tell it, never ID (DV-4).
-const PROJECT_SUMMARY_UID = 0
+export const PROJECT_SUMMARY_UID = 0
 const PROJECT_SUMMARY_OUTLINE_LEVEL = 0
 
 // Spec: MR-4, IMPS-874
@@ -794,118 +756,10 @@ export function collection(name: string, rows: readonly XmlElement[]): PlacedChi
   return { element: { name, text: '', children: rows } }
 }
 
-// Spec: EX-48, IMPS-762
 /** @purity pure */
-function scheduleWithExportCalendar(scheduleData: ScheduleData): ScheduleData {
-  const within = workingCalendarOf(scheduleData)
-  const project = scheduleData.project ?? {}
-  const calendars = scheduleData.calendars ?? []
-  if (calendars.includes(within.calendar)) {
-    return { ...scheduleData, project: { ...project, calendarUid: within.calendar.uid } }
-  }
-  const usedUids = new Set([
-    ...calendars.map((calendar) => calendar.uid),
-    ...(scheduleData.passthroughCalendars ?? []).map(uidOfCarried),
-  ])
-  let calendarUid = 1
-  while (usedUids.has(calendarUid)) calendarUid += 1
-  const { workingTimes } = workingTimeSetOf(within)
-  const weekDays = within.weekDays.map((day) => day.dayWorking === true ? { ...day, workingTimes } : day)
-  return {
-    ...scheduleData,
-    project: { ...project, calendarUid },
-    calendars: [...calendars, { uid: calendarUid, isBaseCalendar: true, weekDays }],
-  }
-}
-
-type SummaryContact =
-  | { readonly hasAssignments: false }
-  | { readonly hasAssignments: true; readonly text: string | undefined }
-
-export interface MspdiAssignees {
-  readonly parentUids: ReadonlySet<number>
-  // Why: an assigned parent whose assignees have no name holds undefined, so its carried Contact is left out too (EX-50).
-  readonly contactsByTaskUid: ReadonlyMap<number, string | undefined>
-  readonly unitsPercentByAssignmentUid: ReadonlyMap<number, number>
-  readonly summaryContact: SummaryContact
-}
-
-/** @purity pure */
-function carriedIntegerOf(element: MspdiElement, name: string): number | null {
+export function carriedIntegerOf(element: MspdiElement, name: string): number | null {
   const value = element[name]
   return wholeNumberOf(typeof value === 'string' ? value : null)
-}
-
-// Spec: EX-50
-/** @purity pure */
-function contactOf(names: readonly string[]): string | undefined {
-  const contactNames = names.filter((name) => name.trim().length > 0)
-  if (contactNames.length === 0) return undefined
-  return Array.from(contactNames.join(', ')).slice(0, CONTACT_MAX_CODE_POINTS).join('')
-}
-
-// Spec: EX-5, MR-4
-/** @purity pure */
-function summaryContactOf(scheduleData: ScheduleData, resourceNames: ReadonlyMap<number, string | undefined>): SummaryContact {
-  const held = (scheduleData.passthroughAssignments ?? [])
-    .filter((row) => carriedIntegerOf(row.mspdiElement, 'TaskUID') === PROJECT_SUMMARY_UID)
-  if (held.length === 0) return { hasAssignments: false }
-  const names: string[] = []
-  for (const { mspdiElement } of held) {
-    const uid = carriedIntegerOf(mspdiElement, 'ResourceUID')
-    if (uid === null) continue
-    const name = resourceNames.get(uid)
-    if (name !== undefined) names.push(name)
-  }
-  return { hasAssignments: true, text: contactOf(names) }
-}
-
-// Spec: EX-14, EX-41, EX-50, AS-13
-/** @purity pure */
-function mspdiAssigneesOf(scheduleData: ScheduleData): MspdiAssignees {
-  const parentUids = new Set<number>()
-  for (const task of scheduleData.tasks ?? []) {
-    if (task.parentTaskUid !== undefined) parentUids.add(task.parentTaskUid)
-  }
-  const resourceNames = new Map((scheduleData.resources ?? []).map((resource) => [resource.uid, resource.name] as const))
-  for (const { mspdiElement } of scheduleData.passthroughResources ?? []) {
-    const uid = carriedIntegerOf(mspdiElement, 'UID')
-    const name = mspdiElement['Name']
-    if (uid !== null && typeof name === 'string' && !resourceNames.has(uid)) resourceNames.set(uid, name)
-  }
-  const assignmentsByTaskUid = new Map<number, Map<number, Assignment>>()
-  for (const assignment of scheduleData.assignments ?? []) {
-    const { taskUid, resourceUid } = assignment
-    if (taskUid === undefined || resourceUid === undefined || !resourceNames.has(resourceUid)) continue
-    const assignments = assignmentsByTaskUid.get(taskUid) ?? new Map<number, Assignment>()
-    if (!assignments.has(resourceUid)) assignments.set(resourceUid, assignment)
-    assignmentsByTaskUid.set(taskUid, assignments)
-  }
-  const contactsByTaskUid = new Map<number, string | undefined>()
-  const unitsPercentByAssignmentUid = new Map<number, number>()
-  for (const [taskUid, assignments] of assignmentsByTaskUid) {
-    if (parentUids.has(taskUid)) {
-      const names: string[] = []
-      for (const resourceUid of assignments.keys()) {
-        const name = resourceNames.get(resourceUid)
-        if (name !== undefined) names.push(name)
-      }
-      contactsByTaskUid.set(taskUid, contactOf(names))
-      continue
-    }
-    const sharePercent = Math.floor(FULL_ASSIGNMENT_PERCENT / assignments.size)
-    const remainderPercent = FULL_ASSIGNMENT_PERCENT - sharePercent * assignments.size
-    const primary = assignments.values().next().value
-    for (const assignment of assignments.values()) {
-      unitsPercentByAssignmentUid.set(assignment.uid, sharePercent + (assignment === primary ? remainderPercent : 0))
-    }
-  }
-  return {
-    parentUids,
-    contactsByTaskUid,
-    unitsPercentByAssignmentUid,
-    summaryContact: summaryContactOf(scheduleData, resourceNames),
-  }
 }
 
 // Spec: EX-52
@@ -982,22 +836,6 @@ function writtenProjectChildren(scheduleData: ScheduleData, lastSaved: string): 
   }
 }
 
-// Spec: EX-7, DV-1
-/** @purity pure */
-function latestTaskFinish(progressByUid: ReadonlyMap<number, MspdiProgress>): string | null {
-  let latest: string | null = null
-  let latestInstant: number | null = null
-  for (const { dates } of progressByUid.values()) {
-    const instant = instantOf(dates.finish)
-    if (instant === null) continue
-    if (latestInstant === null || instant > latestInstant) {
-      latestInstant = instant
-      latest = dates.finish
-    }
-  }
-  return latest
-}
-
 // Spec: IMPS-873
 interface WrittenRow {
   readonly uid: number
@@ -1066,15 +904,6 @@ const ASSIGNMENT_DATE_COLUMNS: ColumnPairs = [
 const EXCLUDED_ASSIGNMENT_PASSTHROUGH_CHILDREN: ReadonlySet<string> = new Set([
   'Units', 'Start', 'Finish', 'ActualStart', 'ActualFinish', 'Stop', 'Resume', 'ResumeValid', 'PercentWorkComplete',
 ])
-
-// Spec: EX-9, EX-38
-/** @purity pure */
-function workTextOf(durationMinutes: number, unitsPercent: number): string {
-  const hundredthsOfMinute = durationMinutes * unitsPercent
-  const wholeMinutes = Math.floor(hundredthsOfMinute / FULL_ASSIGNMENT_PERCENT)
-  const seconds = (hundredthsOfMinute % FULL_ASSIGNMENT_PERCENT) * SECONDS_PER_MINUTE / FULL_ASSIGNMENT_PERCENT
-  return `PT${Math.floor(wholeMinutes / MINUTES_PER_HOUR)}H${wholeMinutes % MINUTES_PER_HOUR}M${seconds}S`
-}
 
 // Spec: EX-38, EX-39, DV-22, DV-23, DV-24
 /** @purity pure */

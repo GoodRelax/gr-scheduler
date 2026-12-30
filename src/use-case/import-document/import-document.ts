@@ -339,6 +339,19 @@ function replacedDocument(request: ImportRequest): ImportOutcome {
   }
 }
 
+// Spec: MR-16, OP-4, OP-9
+/** @purity pure */
+export function hasMspdiBaseline(format: ImportFormat, incoming: Document): boolean {
+  return format === 'mspdi' && (incoming.scheduleData.baselineTasks?.length ?? 0) > 0
+}
+
+// Spec: OP-4, QN-22
+/** @purity pure */
+export function withoutBaseline(incoming: Document): Document {
+  const { baselineTasks: _left, ...scheduleData } = incoming.scheduleData
+  return { ...incoming, scheduleData }
+}
+
 // Spec: OP-9, MR-16
 // Why: an MSPDI overlays its Baseline 0 only; a GRS JSON or GRS HTML overlays the plan of its tasks (BGQA137 Q7).
 /** @purity pure */

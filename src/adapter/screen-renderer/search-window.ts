@@ -14,7 +14,7 @@ import {
   type Task,
   type TaskSearchRow,
 } from '../../entity/document-model/schedule/schedule'
-import { actualToPlannedDurationPercentReaderOf } from '../../use-case/edit-document/edit-document'
+import { actualToPlannedDurationPercentCounterOf } from '../../use-case/edit-document/edit-document'
 import type { ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
 import {
   SEARCH_WINDOW_TEXT_SIZE_ROWS,
@@ -360,8 +360,8 @@ export function searchWindowFromSession(
   const shown = shownIn(session)
   if (shown === null) return null
   const language = displayLanguageOf(session)
-  const found = shown === 'minimized' ? null : searchRowsOf(schedule, panel.word, diagnosed, undefined, actualToPlannedDurationPercentReaderOf(schedule))
-  const all = found === null || panel.word === '' ? found : searchRowsOf(schedule, '', diagnosed, undefined, actualToPlannedDurationPercentReaderOf(schedule))
+  const found = shown === 'minimized' ? null : searchRowsOf(schedule, panel.word, diagnosed, undefined, actualToPlannedDurationPercentCounterOf(schedule))
+  const all = found === null || panel.word === '' ? found : searchRowsOf(schedule, '', diagnosed, undefined, actualToPlannedDurationPercentCounterOf(schedule))
   const table = searchTableOf(session, panel, view, () => found ?? NOTHING_FOUND, all ?? undefined, times)
   const open = openFilterIn(panel, shown, table)
   const kept = found === null ? null : filteredSearchRows(found, view)
@@ -421,7 +421,7 @@ export function searchWindowAfterFilterEntry(
 ): TableView | null {
   const filtered = tableWithScheduleFilterPressed(view, entry, () => searchFilterReadinessOf(view, schedule))
   if (filtered !== null) return filtered
-  const table = searchTableOf(session, panel, view, () => searchRowsOf(schedule, panel.word, diagnosed, undefined, actualToPlannedDurationPercentReaderOf(schedule)))
+  const table = searchTableOf(session, panel, view, () => searchRowsOf(schedule, panel.word, diagnosed, undefined, actualToPlannedDurationPercentCounterOf(schedule)))
   return tableAfterFilterEntry(panel, view, shownIn(session), entry, table, listed)
 }
 

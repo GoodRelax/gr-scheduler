@@ -7,6 +7,7 @@ import type { Document } from '../../entity/document-model/document/document'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import {
   type Assignment,
+  type BaselineTask,
   blankTaskStyle,
   type Calendar,
   type CommentBox,
@@ -230,7 +231,15 @@ function mergedGrsOf(task: Task, uid: number, context: MergeContext): Task['grs'
     mspdiImportCountWhenLastIncluded: context.mspdiImportCount,
   }
   if (request.format === 'grsJson' || kept === undefined) return { ...task.grs, importOrigin }
-  return { ...task.grs, style: styleFollowingMilestone(kept.grs.style, task), taskGroupId: kept.grs.taskGroupId, importOrigin }
+  const { aiUsageNote, style, taskGroupId } = kept.grs
+  const { aiUsageNote: _ignored, ...incoming } = task.grs
+  return {
+    ...incoming,
+    ...(aiUsageNote === undefined ? {} : { aiUsageNote }),
+    style: styleFollowingMilestone(style, task),
+    taskGroupId,
+    importOrigin,
+  }
 }
 
 // Spec: T-032, MG-5, MG-8, IV-2
@@ -410,6 +419,7 @@ export function builtMerge(input: MergeInput): ImportOutcome {
   const parts: Partial<ScheduleData> = {
     project: mergedProject(current.project, incoming.project),
     calendars,
+    baselineTasks: mergedBaselineTasks(request, uids.mergedUidOf),
     tasks: [...tasks.values()],
     resources,
     assignments,
@@ -427,6 +437,22 @@ export function builtMerge(input: MergeInput): ImportOutcome {
     document,
     report: mergeReportOf(input, document, mspdiImportCount, uids, untouched, withoutTaskGroup, tally.dropped),
   }
+}
+
+// Spec: OP-4, QN-22, MR-16
+// Why: a merge of an MSPDI takes its Baseline 0 under the merged uids, and a current baseline task of the same uid gives way.
+/** @purity pure */
+function mergedBaselineTasks(request: ImportRequest, mergedUidOf: ReadonlyMap<number, number>): readonly BaselineTask[] {
+  const held = request.current.scheduleData.baselineTasks ?? []
+  if (request.format !== 'mspdi') return held
+  const taken = (request.incoming.scheduleData.baselineTasks ?? []).flatMap(
+    /** @purity pure */ (row) => {
+      const uid = mergedUidOf.get(row.uid)
+      return uid === undefined ? [] : [{ ...row, uid }]
+    },
+  )
+  const takenUids = new Set(taken.map((row) => row.uid))
+  return [...held.filter((row) => !takenUids.has(row.uid)), ...taken]
 }
 
 // Spec: T-056, JDG-3309

@@ -18,6 +18,8 @@ import { mspdiTask, mspdiText } from '../unit/cr-646-stage'
 
 const PLANNED_START = '2027-01-11T08:00:00'
 const PLANNED_FINISH = '2027-01-15T17:00:00'
+// Why: a merge may ask its mapping question before QN-22 (MG-4).
+const QUESTION_ROUNDS = 3
 const BASELINE_ZERO = '<Baseline><Number>0</Number><Start>2027-01-04T08:00:00</Start><Finish>2027-01-08T17:00:00</Finish></Baseline>'
 
 // Spec: MR-16
@@ -116,6 +118,29 @@ describe('QN-22 -- a replace of an MSPDI with Baseline 0 asks whether to take th
     await closeImportReport(built)
     expect(baselineCount(built.loop.document())).toBe(0)
     expect(built.loop.document().scheduleData.tasks?.map((task) => task.uid)).toEqual([7])
+  })
+
+  it('IC-72 asks QN-22 too, and Yes merges the tasks with the baseline of the merged task', async () => {
+    const built = await shellStage({ document: here() })
+    await openedToChooser(built, true)
+    await built.press(OPEN_CHOOSER(), 'IC-72')
+    for (let round = 0; round < QUESTION_ROUNDS && built.last().confirmation?.question !== 'QN-22'; round += 1) await built.answer('proceed')
+    expect(built.last().confirmation?.question).toBe('QN-22')
+    await built.answer('proceed')
+    await closeImportReport(built)
+    expect(built.loop.document().scheduleData.baselineTasks?.map((row) => row.uid)).toEqual([7])
+  })
+
+  it('IC-72 asks QN-22 too, and No merges the tasks without the baseline', async () => {
+    const built = await shellStage({ document: here() })
+    await openedToChooser(built, true)
+    await built.press(OPEN_CHOOSER(), 'IC-72')
+    for (let round = 0; round < QUESTION_ROUNDS && built.last().confirmation?.question !== 'QN-22'; round += 1) await built.answer('proceed')
+    expect(built.last().confirmation?.question).toBe('QN-22')
+    await built.answer('cancel')
+    await closeImportReport(built)
+    expect(baselineCount(built.loop.document())).toBe(0)
+    expect(built.loop.document().scheduleData.tasks?.map((task) => task.uid)).toContain(CURRENT_TASK_UID)
   })
 
   it('an MSPDI without Baseline 0 asks no QN-22', async () => {

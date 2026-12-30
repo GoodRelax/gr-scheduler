@@ -142,6 +142,17 @@ describe('appliedPlacesOf: the places each choice takes in', () => {
     expect(appliedPlacesOf(current, choice)(where, incoming)).toBe(isEntering)
   })
 
+  // Spec: OP-9, IMPS-2110, QN-22
+  it.each([
+    ['an MSPDI overlay takes the Baseline 0 of a held task', 'baseline', place({ entity: 'baselineTask' }), true],
+    ['an MSPDI overlay takes no Baseline 0 of a task the document lacks', 'baseline', place({ entity: 'baselineTask', uid: 99 }), false],
+    ['an MSPDI overlay takes no task start', 'baseline', place({}), false],
+    ['an MSPDI merge takes the Baseline 0 left after a Yes to QN-22', 'merge', place({ entity: 'baselineTask' }), true],
+    ['an MSPDI merge takes a task', 'merge', place({}), true],
+  ] as const)('%s', (_name, choice, where, isEntering) => {
+    expect(appliedPlacesOf(current, choice, 'mspdi')(where, incoming)).toBe(isEntering)
+  })
+
   it('a merge into a document with no start date, or an empty one, takes the incoming one', () => {
     const { startDate: _start, ...project } = current.project ?? {}
     const startDate = place({ entity: 'project', column: 'startDate', at: '/scheduleData/project/startDate' })

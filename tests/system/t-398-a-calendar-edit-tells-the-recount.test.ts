@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test'
 
 import { dismissImportReport } from './import-report'
 import { apply, opened } from './manual-scenarios-stage'
-import { dismissStandingNotification, openByDrop, press, readDocument, settle, VIEWPORT } from '../use-case/uc-harness'
+import { openByDrop, press, readDocument, settle, VIEWPORT } from '../use-case/uc-harness'
 import { scenarioDocument } from '../use-case/uc-scenario-document'
 
 // Why: taking Wednesday off changes the rates of tasks 1 and 3 and leaves task 2 (Monday and Tuesday only) alone.
@@ -23,13 +23,17 @@ async function openedWithDocument(page: Page): Promise<void> {
   await page.setViewportSize(VIEWPORT)
   await opened(page)
   await openByDrop(page, 'recount.json', DOCUMENT)
-  // Why: reading GRS JSON recounts too (IMPS-470); that first report is put away before the calendar edit.
-  await dismissStandingNotification(page, 'RS-52')
   await dismissImportReport(page)
 }
 
+const TASK_UIDS = [1, 2, 3]
+
+// Why: FR-012 counts the Actual to Planned Duration and stores none (IMPS-466), so readTasks hands the counted values.
 const percents = async (page: Page): Promise<number[]> =>
-  (await readDocument(page)).scheduleData.tasks.map((task) => task['percentComplete'] as number)
+  page.evaluate((uids) => {
+    const answer = (window as any).grSchedulerAgentApi.readTasks(uids, undefined, undefined, false, ['actualToPlannedDurationPercent'], 0, uids.length)
+    return uids.map((uid) => answer.tasks.find((task: any) => task.taskUid === uid).actualToPlannedDurationPercent as number)
+  }, TASK_UIDS)
 
 test.describe('T-398 -- the completion rate on the shipped build', () => {
   test.setTimeout(120_000)

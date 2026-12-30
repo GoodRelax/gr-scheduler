@@ -382,6 +382,13 @@
      "japanese": {
       "ja": "依存の種別（4 値は表 T-018 が持つ）"
      }
+    },
+    {
+     "id": "P-24",
+     "name": "`grs.{written:aiUsageNote}`",
+     "japanese": {
+      "ja": "AI Usage Note"
+     }
     }
    ]
   },

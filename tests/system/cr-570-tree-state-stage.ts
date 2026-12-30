@@ -9,6 +9,7 @@ import { bare, specTable, unbroken } from '../contract/spec-table'
 import { validateDocument } from '../fixtures/grs-document'
 import { nextPaint, readDrawnSvg, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
+import { passImportLimitations } from '../use-case/uc-harness'
 import { AGENT_API_ENTRANCE_ROW, cancelRelayConnectionDialog } from './relay-connection-dialog'
 
 export const SHIPPED_BUILD = join(process.cwd(), 'dist', 'index.html')
@@ -109,33 +110,39 @@ export async function openStage(browser: Browser): Promise<Stage> {
   await context.addInitScript(() => {
     const held = { next: { name: '', text: '' }, written: [] as string[] }
     ;(window as unknown as Record<string, unknown>)['grsCr570'] = held
-    const handleNamed = (name: string, file: File): unknown => ({
-      kind: 'file',
-      name,
-      getFile: async () => file,
-      queryPermission: async () => 'granted',
-      requestPermission: async () => 'granted',
-      isSameEntry: async () => false,
-      async createWritable() {
-        const parts: unknown[] = []
-        return {
-          async write(part: unknown) {
-            parts.push(part)
-          },
-          async close() {
-            let text = ''
-            for (const part of parts) {
-              if (typeof part === 'string') text += part
-              else if (part instanceof Blob) text += await part.text()
-              else if (part instanceof Uint8Array) text += new TextDecoder().decode(part)
-              else if (part instanceof ArrayBuffer) text += new TextDecoder().decode(new Uint8Array(part))
-            }
-            held.written.push(text)
-          },
-          async abort() {},
-        }
-      },
-    })
+    // Why: a real file handle reads back what was last written to it; GRS compares that content before the next
+    // save (IMPS-2140), so a handle that kept the first content would look changed outside the page and be asked about.
+    const handleNamed = (name: string, file: File): unknown => {
+      let current = file
+      return {
+        kind: 'file',
+        name,
+        getFile: async () => current,
+        queryPermission: async () => 'granted',
+        requestPermission: async () => 'granted',
+        isSameEntry: async () => false,
+        async createWritable() {
+          const parts: unknown[] = []
+          return {
+            async write(part: unknown) {
+              parts.push(part)
+            },
+            async close() {
+              let text = ''
+              for (const part of parts) {
+                if (typeof part === 'string') text += part
+                else if (part instanceof Blob) text += await part.text()
+                else if (part instanceof Uint8Array) text += new TextDecoder().decode(part)
+                else if (part instanceof ArrayBuffer) text += new TextDecoder().decode(new Uint8Array(part))
+              }
+              held.written.push(text)
+              current = new File([text], name)
+            },
+            async abort() {},
+          }
+        },
+      }
+    }
     ;(window as unknown as Record<string, unknown>)['showOpenFilePicker'] = async () => [
       handleNamed(held.next.name, new File([held.next.text], held.next.name)),
     ]
@@ -194,6 +201,7 @@ export async function openDocument(page: Page, name: string, text: string): Prom
   }, { name, text })
   const drawnBefore = await readDrawnSvg(page)
   expect(await pressEntrance(page, OPEN), 'IC-1 is on the screen').toBe(true)
+  await passImportLimitations(page)
   await page.waitForSelector(`[data-icon="${REPLACE}"]`, { state: 'visible' })
   expect(await pressEntrance(page, REPLACE), 'IC-71 is on the screen').toBe(true)
   const asking = `${CONFIRMATION} button:has-text(${JSON.stringify(PROCEED_WORD)})`

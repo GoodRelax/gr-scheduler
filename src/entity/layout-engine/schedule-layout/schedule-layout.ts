@@ -31,7 +31,6 @@ import {
   type ScheduleData,
   type StoredText,
   type Task,
-  type ActualToPlannedDurationPercentOf,
   type TaskGroup,
   type TaskStyle,
   type WorkingCalendar,
@@ -556,7 +555,7 @@ function membersByGroupOf(schedule: ScheduleData): ReadonlyMap<string, readonly 
 // Spec: OC-2, AS-2, IMPS-919, IMPS-928
 /** @purity pure */
 function shownOutsideLabelOf(task: Task, settings: DrawnSettings, assigneeLabels: ReadonlyMap<number, string>,
-                             percentOf: ActualToPlannedDurationPercentOf | null): string {
+                             percentOf: ((task: Task) => number) | null): string {
   const assigneeLabel = isCanvasElementVisible(settings, 'isAssigneeLabelVisible')
     ? (assigneeLabels.get(task.uid) ?? NO_ASSIGNEE_MARK)
     : ''
@@ -639,7 +638,7 @@ export function documentLayoutOf(
   taskGroupControlsHeightPx?: number,
   shownTaskUids: ReadonlySet<number> | null = null,
   // Why: the UF-75 reader of the use case layer; without it the Actual to Planned Duration Label shows no percent.
-  percentOf: ActualToPlannedDurationPercentOf | null = null,
+  percentOf: ((task: Task) => number) | null = null,
 ): DocumentLayout {
   const settings = drawnSettingsOf(storedSettings)
   const { pxPerDay } = timeAxisOf(storedSettings, regions)

@@ -14,7 +14,7 @@ import {
 } from '../../entity/document-model/schedule/schedule'
 import { editDocument, isSameValue, settingsOf } from '../../use-case/edit-document/edit-document'
 import { documentStampedAt } from '../../use-case/save-document/save-document'
-import type { OpenChoice } from '../../use-case/import-document/import-document'
+import { hasMspdiBaseline, withoutBaseline, type OpenChoice } from '../../use-case/import-document/import-document'
 import {
   HEIGHT_CEILING_REASON,
   SEAM_ABSENT_REASON,
@@ -41,6 +41,7 @@ import {
   projectIdentityFromText,
   savedDocumentText,
   writtenVersions,
+  type ExchangeFormat,
   type ExportedText,
   type BrokenIntake,
   type DecodedIntake,
@@ -858,6 +859,9 @@ const REOPEN_REASON_OF_INTAKE_REFUSAL: Readonly<Record<RefusedIntake['refusal'],
 // Why: no FR-382 question and no notification: the person answers broken spots on a Ctrl+R of their own (OP-22).
 /** @purity pure */
 export function refusalOfDecoding(decoded: DecodedIntake | RefusedIntake | UnreadableMspdi | BrokenIntake): ReopenRefusal | null {
+  if ('unlistedFaultCount' in decoded && decoded.structureRefusals.length > 0) {
+    return reopenRefused('documentInvalid', 'GRS did not reopen the file: the task structure was refused (MR-10)', decoded.structureRefusals)
+  }
   if ('unlistedFaultCount' in decoded || 'repaired' in decoded) return reopenRefused('openedFileUnreadable', NOT_WHOLE_MESSAGE)
   if (!('refusal' in decoded)) return null
   if (decoded.isNotParsed === true) return reopenRefused('openedFileUnreadable', NOT_WHOLE_MESSAGE)
@@ -895,6 +899,67 @@ export function heldBackNotificationsOf<THands extends Pick<DocumentFileFlowHand
     /** @purity non-pure */
     release: (): void => {
       for (const [reason, count] of held) outer.raiseNotification(reason, count)
+    },
+  }
+}
+
+export type ImportedFormat = Exclude<ExchangeFormat, 'singleHtml'>
+
+const NO_MSPDI_BASELINE_REASON: NotificationReason = 'RS-122'
+
+// Spec: OP-4, OP-9, QN-22, QN-23, RS-122
+/** @purity non-pure */
+export async function incomingWithBaselineChoice(
+  hands: Pick<DocumentFileFlowHands, 'raiseNotification' | 'readHeld'>,
+  flow: Pick<DocumentFileFlow, 'askWhetherToTakeMspdiBaseline'>,
+  applying: { readonly format: ImportedFormat; readonly choice: OpenChoice; readonly incoming: Document },
+): Promise<Document | null> {
+  const { format, choice, incoming } = applying
+  if (format !== 'mspdi') return incoming
+  const hasBaseline = hasMspdiBaseline(format, incoming)
+  if (choice !== 'baseline') {
+    if (!hasBaseline) return incoming
+    return (await flow.askWhetherToTakeMspdiBaseline('QN-22')) ? incoming : withoutBaseline(incoming)
+  }
+  if (!hasBaseline) {
+    hands.raiseNotification(NO_MSPDI_BASELINE_REASON, null)
+    return null
+  }
+  const isBaselineHeld = (hands.readHeld().document.scheduleData.baselineTasks?.length ?? 0) > 0
+  if (!isBaselineHeld) return incoming
+  return (await flow.askWhetherToTakeMspdiBaseline('QN-23')) ? incoming : null
+}
+
+const MSPDI_BASELINE_CHOICE_MESSAGE =
+  'GRS did not reopen the file: the MSPDI file holds a Baseline; ask the person whether GRS also applies the Baseline, then call again with appliesMspdiBaseline'
+
+// Spec: OP-4, AM-38
+// Why: the Agent API road asks no QN-22 on the screen; a Baseline 0 with the argument left out refuses the reopen (BGQA137 Q8 b).
+/** @purity pure */
+export function baselineChoiceRefusalOf(read: { readonly readIn: { readonly format: ImportedFormat }; readonly incoming: Document }, permission: ReopenPermission): ReopenRefusal | null {
+  if (!hasMspdiBaseline(read.readIn.format, read.incoming) || permission.appliesMspdiBaseline !== null) return null
+  return { ...reopenRefused('importNotApplied', MSPDI_BASELINE_CHOICE_MESSAGE), cause: 'mspdiBaselineChoiceNeeded' }
+}
+
+// Why: the answer names the question by its unchanging English name, never a row id (BGQA122 Q11).
+export const OPEN_AS_QUESTION = 'openAsQuestion'
+
+// Spec: AG-12, AV-15, OP-3, U-61, IMPS-905
+/** @purity non-pure */
+export function askingOpeningFlow<F extends Pick<DocumentFileFlow, 'askHowToOpen' | 'askWhichFileToTakeFrom'>>(flow: F, onAsked: (asked: typeof OPEN_AS_QUESTION) => void): F {
+  return {
+    ...flow,
+    /** @purity non-pure */
+    askHowToOpen: (discarded, incomingFile, documentFormat) => {
+      const answer = flow.askHowToOpen(discarded, incomingFile, documentFormat)
+      onAsked(OPEN_AS_QUESTION)
+      return answer
+    },
+    /** @purity non-pure */
+    askWhichFileToTakeFrom: (mergeCandidates) => {
+      const answer = flow.askWhichFileToTakeFrom(mergeCandidates)
+      onAsked(OPEN_AS_QUESTION)
+      return answer
     },
   }
 }

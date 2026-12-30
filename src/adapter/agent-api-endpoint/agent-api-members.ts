@@ -651,7 +651,7 @@ const ELSEWHERE_DECLARED_FIELDS_MATCH: [
 void ELSEWHERE_DECLARED_FIELDS_MATCH
 
 // Spec: AM-1, AG-1
-const AGENT_API_VERSION = '4.1.0'
+const AGENT_API_VERSION = '4.2.0'
 // </generated>
 
 export interface AgentApiWiring {
@@ -1251,8 +1251,7 @@ export function agentApiMembers(wiring: AgentApiWiring): AgentApi {
     requestOpenFile: (): ImportOutcome => askToOpenFileThrough(wiring),
 
     /** @purity non-pure */
-    reopenFile: (canDiscardUnsavedEdits: boolean, expectedStamp: DocumentStamp, appliesMspdiBaseline: boolean): Promise<ReopenOutcome> =>
-      reopenFileThrough(wiring, canDiscardUnsavedEdits, expectedStamp, appliesMspdiBaseline),
+    reopenFile: (canDiscardUnsavedEdits, expectedStamp, appliesMspdiBaseline) => reopenFileThrough(wiring, canDiscardUnsavedEdits, expectedStamp, appliesMspdiBaseline),
 
     /** @purity non-pure */
     applyFixProposals: (expectedStamp: DocumentStamp, fixProposalKeys: readonly string[]): WriteOutcome =>

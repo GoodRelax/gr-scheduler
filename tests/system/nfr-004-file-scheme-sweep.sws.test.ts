@@ -138,19 +138,28 @@ const HOST_STUB = `
       try { return await inner(...args) } catch (thrown) { return undefined }
     }
   }
-  const handle = (name, text = '') => ({
-    kind: 'file',
-    name,
-    async createWritable() {
-      return {
-        async write() {},
-        async close() { window.__grsSaved.push(name) },
-      }
-    },
-    async queryPermission() { return 'granted' },
-    async requestPermission() { return 'granted' },
-    async getFile() { return new File([text], name) },
-  })
+  // Why: the handle reads back what was last written through it, as a real file does; GRS compares that
+  // content before writing the opened file again (IMPS-2140).
+  const handle = (name, text = '') => {
+    let content = text
+    return {
+      kind: 'file',
+      name,
+      async createWritable() {
+        const parts = []
+        return {
+          async write(part) { parts.push(part && part.type === 'write' ? part.data : part) },
+          async close() {
+            content = await new Blob(parts).text()
+            window.__grsSaved.push(name)
+          },
+        }
+      },
+      async queryPermission() { return 'granted' },
+      async requestPermission() { return 'granted' },
+      async getFile() { return new File([content], name) },
+    }
+  }
   window.showSaveFilePicker = async (options) => {
     const name = (options && options.suggestedName) || 'unnamed'
     window.__grsAsked.push(name)
@@ -1074,7 +1083,7 @@ function fixableDocumentText(): string {
     task['finish'] = `${given[1]}T17:00:00`
     if (given[2] !== undefined) {
       task['actualStart'] = `${given[2]}T08:00:00`
-      task['percentComplete'] = 30
+      task['actualStop'] = `${given[2]}T17:00:00`
     }
     if (task['uid'] === 2) task['predecessorLinks'] = [{ predecessorUid: 1, type: 1 }]
   }

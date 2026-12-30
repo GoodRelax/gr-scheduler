@@ -12,7 +12,7 @@ import {
   HOST_STUB,
   VIEWPORT,
   answerConfirmation,
-  dismissStandingNotification,
+  acceptExportLimitations,
   enableAgentApi,
   openByDrop,
   openThroughIc1,
@@ -36,9 +36,9 @@ async function writeOut(page: Page, format: string): Promise<Written> {
   const before = (await savedFiles(page)).length
   await press(page, 'IC-2')
   await page.click('[data-role="Save As Dialog"] [data-format="' + format + '"]')
+  if (format === 'IO-1') await acceptExportLimitations(page)
   await expect.poll(async () => (await savedFiles(page)).length, { message: 'the ' + format + ' file is written' }).toBe(before + 1)
   await settle(page)
-  await dismissStandingNotification(page, 'RS-77')
   return (await savedFiles(page))[before]!
 }
 

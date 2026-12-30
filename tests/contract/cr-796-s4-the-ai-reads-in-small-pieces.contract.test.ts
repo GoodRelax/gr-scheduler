@@ -16,7 +16,7 @@ import { DEFAULT_TASK_GROUP_NAME } from '../../src/adapter/screen-renderer/scree
 import type { Document } from '../../src/entity/document-model/document/document'
 import { NOT_STORED_LIMITS, type EditHistory } from '../../src/entity/document-model/edit-history/edit-history'
 import { searchRowsOf } from '../../src/entity/document-model/schedule/schedule'
-import { actualToPlannedDurationPercentReaderOf } from '../../src/use-case/edit-document/actual-to-planned-duration-percent'
+import { actualToPlannedDurationPercentCounterOf } from '../../src/use-case/edit-document/actual-to-planned-duration-percent'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import type { ChangeStep, SettingsLimits } from '../../src/use-case/apply-document-change/apply-document-change'
 import { emptyChangeWatchers, notifyChangeWatchers } from '../../src/use-case/notify-change-watchers/notify-change-watchers'
@@ -349,7 +349,7 @@ describe('AM-25 readSearchRows -- the answer is SearchWindowPage and the task ro
     const page = readerOf(state).readSearchRows('', false)
     // Spec: AV-40, AV-41
     const schedule = state.document.scheduleData
-    const expected = searchAnswerOf(searchRowsOf(schedule, '', undefined, undefined, actualToPlannedDurationPercentReaderOf(schedule)))
+    const expected = searchAnswerOf(searchRowsOf(schedule, '', undefined, undefined, actualToPlannedDurationPercentCounterOf(schedule)))
     expect(page.taskRows).toEqual(expected.taskRows)
     expect(page.commentBoxRows).toEqual(expected.commentBoxRows)
     expect(page.commentBoxRows).toHaveLength(1)

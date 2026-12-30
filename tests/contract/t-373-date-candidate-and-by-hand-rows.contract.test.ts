@@ -90,8 +90,8 @@ describe('FA-5 / FA-6 -- retired by CR-949: a finish without a start never reach
     expect(unbroken(specTable('T-373').rows.find((one) => one.id === fixRow)?.cells.join(' | ') ?? '')).toContain('（欠番 —— CR-949 で消した')
   })
 
-  it.each(['VC-5', 'VC-6'])('%s reads as a retired row of table T-310', (findingRow) => {
-    expect(unbroken(specTable('T-310').rows.find((one) => one.id === findingRow)?.cells.join(' | ') ?? '')).toContain('（欠番 —— CR-949 で消した')
+  it.each(['VC-5', 'VC-6'])('%s reads as a retired row of table T-310', (retiredRow) => {
+    expect(unbroken(specTable('T-310').rows.find((one) => one.id === retiredRow)?.cells.join(' | ') ?? '')).toContain('（欠番 —— CR-949 で消した')
   })
 
   it.each([

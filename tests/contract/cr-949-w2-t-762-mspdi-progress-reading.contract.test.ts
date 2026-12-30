@@ -338,6 +338,32 @@ describe('T-762 MSPDI progress reading', () => {
     }, true)
   })
 
+  // Spec: SCN-311, MR-6, MR-14
+  it('I-33d should apply the milestone rules only to a Duration of 0 minutes, or to equal ends without a Duration', () => {
+    const shipping = START_LEAF.replace(ACTUAL_START, MILESTONE_DATE)
+    for (const duration of ['<Duration>PT0M</Duration>', '<Duration>PT0H0M30S</Duration>', '']) {
+      const tasks = taskXml(shipping, true).replace('<Duration>PT0M</Duration>', duration)
+      expect(readingOf(tasks).droppedTaskNames).toEqual(['M1'])
+    }
+    const spanned = (extra: string): string => mspdiTask(TASK_UID, '2027-01-04T08:00:00', '2027-01-08T17:00:00', extra)
+      .replace('<Milestone>0</Milestone>', '<Milestone>1</Milestone>')
+    for (const duration of ['<Duration>PT40H0M0S</Duration>', '']) {
+      const started = spanned('<ActualStart>2027-01-05T08:00:00</ActualStart>').replace('<Duration>PT40H0M0S</Duration>', duration)
+      const inspection = readingOf(started).document.scheduleData.tasks?.[0]
+      expect(inspection === undefined ? undefined : progressStatus(inspection)).toBe('inProgress')
+      expect(inspection).toMatchObject({ milestone: true, actualStart: '2027-01-05T08:00:00' })
+    }
+    const delivery = '<ActualStart>2027-01-04T08:00:00</ActualStart><ActualFinish>2027-01-08T17:00:00</ActualFinish>'
+    const delivered = readingOf(spanned(delivery)).document.scheduleData.tasks?.[0]
+    expect(delivered).toMatchObject({ milestone: true, actualStart: '2027-01-04T08:00:00', actualFinish: '2027-01-08T17:00:00' })
+  })
+
+  // Spec: MR-7
+  it('I-33e should never put the stop before an actual start that carries seconds', () => {
+    const start = '2027-01-04T09:15:30'
+    expectProgress(`<ActualStart>${start}</ActualStart>` + ZERO_DURATION, 'inProgress', { actualStart: start, actualStop: start })
+  })
+
   it('I-34 should truncate actual duration seconds before testing for zero', () => {
     const seconds = '<ActualDuration>PT30S</ActualDuration>'
     expectProgress(START_LEAF + seconds, 'inProgress', {

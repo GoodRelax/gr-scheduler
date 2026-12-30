@@ -25,7 +25,7 @@ import {
   type ScheduleData,
   type Task,
 } from '../../entity/document-model/schedule/schedule'
-import { actualToPlannedDurationPercentReaderOf } from '../../use-case/edit-document/edit-document'
+import { actualToPlannedDurationPercentCounterOf } from '../../use-case/edit-document/edit-document'
 import { lengthTextOf } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type { ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
@@ -730,7 +730,7 @@ function diagnosisReportViewOf(
 ): DelayDiagnosisReportView {
   const language = displayLanguageOf(session)
   const isOpen = window.shown !== 'minimized'
-  const reported = delayDiagnosisReportRows(report, schedule, actualToPlannedDurationPercentReaderOf(schedule))
+  const reported = delayDiagnosisReportRows(report, schedule, actualToPlannedDurationPercentCounterOf(schedule))
   const all = isOpen ? reported : []
   const withCells = taskGroupsWithCells(all, language, times)
   const found = shownTaskGroupsFrom({ word: window.panel.word, view }, withCells)
@@ -801,7 +801,7 @@ export function delayReportTableRows(
   const held = tableViewOf(settings, 'delayDiagnosisReportWindow')
   const view = look.isAsShown ? held : tableWithViewsCleared(held)
   const times = shownTimesOf(report, schedule, settings.isTimeOfDayVisible, settings.viewTimeZone)
-  const withCells = taskGroupsWithCells(delayDiagnosisReportRows(report, schedule, actualToPlannedDurationPercentReaderOf(schedule)), look.language, times)
+  const withCells = taskGroupsWithCells(delayDiagnosisReportRows(report, schedule, actualToPlannedDurationPercentCounterOf(schedule)), look.language, times)
   const checked = new Set(shownRowKeysOf('delayDiagnosisReportWindow', view))
   return shownTaskGroupsFrom({ word: look.word, view }, withCells).map(/** @purity semi-pure-immutable */ (shown) => {
     const shownText = visibilityLabelOf(checked.has(shown.row.taskUid) ? SHOW_VALUE : HIDE_VALUE, look.language) ?? ''
@@ -828,7 +828,7 @@ export function delayDiagnosisReportShowingRow(
     readonly viewTimeZone?: unknown
   },
 ): { readonly window: DelayDiagnosisReportWindow; readonly view: TableView } | null {
-  const row = delayDiagnosisReportRows(rows.report, rows.schedule, actualToPlannedDurationPercentReaderOf(rows.schedule)).find((one) => one.taskUid === taskUid)
+  const row = delayDiagnosisReportRows(rows.report, rows.schedule, actualToPlannedDurationPercentCounterOf(rows.schedule)).find((one) => one.taskUid === taskUid)
   if (row === undefined) return null
   const times = shownTimesIn(rows)
   const shown = { row, cells: cellsOf(row, rows.language, times) }
@@ -876,7 +876,7 @@ export function delayDiagnosisReportAfterEntry(
   const words = fixWordsOf(rows.schedule, rows.language, rows.report, times)
   const fixed = delayFixStepAfterEntry(window, view, entry, tables, words) ?? fixTableStepAfterEntry(window, view, entry, filterColumn, { tables, words, listed: listed ?? null })
   if (fixed !== null || delayFixValuesOf(window).table !== 'diagnosis') return fixed
-  const all = delayDiagnosisReportRows(rows.report, rows.schedule, actualToPlannedDurationPercentReaderOf(rows.schedule))
+  const all = delayDiagnosisReportRows(rows.report, rows.schedule, actualToPlannedDurationPercentCounterOf(rows.schedule))
   const word = window.panel.word
   return windowAfterEntry(window, view, entry, filterColumn, {
     readiness: () => reportFilterReadinessOf(view, all),
@@ -968,7 +968,7 @@ export function delayDiagnosisReportMarkdownOf(
   isTimeOfDayVisible = false,
   viewTimeZone: unknown = null,
 ): string {
-  const all = delayDiagnosisReportRows(report, schedule, actualToPlannedDurationPercentReaderOf(schedule))
+  const all = delayDiagnosisReportRows(report, schedule, actualToPlannedDurationPercentCounterOf(schedule))
   const printed = markdownViewOf(view)
   const look = { word: window.panel.word, view: printed }
   const times = shownTimesOf(report, schedule, isTimeOfDayVisible, viewTimeZone)

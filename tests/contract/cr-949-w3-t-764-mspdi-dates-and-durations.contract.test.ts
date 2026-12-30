@@ -408,7 +408,7 @@ describe('MSPDI working durations and completion', () => {
     expectDurations(reversed, ZERO_DURATION, 'PT15H0M0S', 'PT15H0M0S', 0)
   })
 
-  it('D-1 should recalculate the entire remaining plan before work starts', () => {
+  it('should recalculate the entire remaining plan before work starts', () => {
     const xml = taskXmlOf({
       grs: { passthrough: {
         Duration: 'PT1H', ActualDuration: 'PT2H', RemainingDuration: 'PT3H', PercentComplete: '77',
@@ -428,13 +428,13 @@ describe('MSPDI working durations and completion', () => {
     expect(elementTexts(edited, 'TotalSlack')).toEqual(['7'])
   })
 
-  it('D-2 should write zero durations and percent for an unstarted milestone', () => {
+  it('should write zero durations and percent for an unstarted milestone', () => {
     const xml = taskXmlOf({ milestone: true, start: MONDAY_START, finish: MONDAY_FINISH })
     expectDates(xml, MONDAY_START, MONDAY_FINISH)
     expectDurations(xml, ZERO_DURATION, ZERO_DURATION, ZERO_DURATION, 0)
   })
 
-  it('D-3 should count working time through a suspension and round the completion ratio', () => {
+  it('should count working time through a suspension and round the completion ratio', () => {
     for (const suspension of [{}, { isSuspended: true }, { isSuspended: true, plannedResume: FRIDAY_FINISH }]) {
       const xml = taskXmlOf({ actualStart: MONDAY_START, actualStop: TUESDAY_NOON, ...suspension })
       expectDurations(xml, 'PT12H0M0S', 'PT28H0M0S', 'PT40H0M0S', 30)
@@ -452,19 +452,19 @@ describe('MSPDI working durations and completion', () => {
     expectDurations(rounded, 'PT0H23M0S', 'PT0H17M0S', 'PT0H40M0S', 58)
   })
 
-  it('D-4 should leave all working time remaining at the instant work starts', () => {
+  it('should leave all working time remaining at the instant work starts', () => {
     const xml = taskXmlOf({ actualStart: TUESDAY_START, actualStop: TUESDAY_START })
     expectDurations(xml, ZERO_DURATION, 'PT32H0M0S', 'PT32H0M0S', 0)
   })
 
-  it('D-5 should include the extension through the next working day', () => {
+  it('should include the extension through the next working day', () => {
     for (const suspension of [{}, { isSuspended: true }, { isSuspended: true, plannedResume: april(14) }]) {
       const xml = taskXmlOf({ actualStart: MONDAY_START, actualStop: FRIDAY_FINISH, ...suspension })
       expectDurations(xml, 'PT40H0M0S', 'PT8H0M0S', 'PT48H0M0S', 83)
     }
   })
 
-  it('D-6 should cap unfinished work at 99 percent when the date limit leaves no remainder', () => {
+  it('should cap unfinished work at 99 percent when the date limit leaves no remainder', () => {
     const columns = { start: LIMIT_START, finish: LIMIT_FINISH, actualStop: LIMIT_FINISH }
     const calendars = [limitCalendar('17:00:00')]
     expectDurations(taskXmlOf({ ...columns, actualStart: LIMIT_START }, {}, calendars),
@@ -473,12 +473,12 @@ describe('MSPDI working durations and completion', () => {
       ZERO_DURATION, ZERO_DURATION, ZERO_DURATION, 0)
   })
 
-  it('D-7 should cap completion when the remaining days are all nonworking', () => {
+  it('should cap completion when the remaining days are all nonworking', () => {
     const xml = taskXmlOf({ finish: april(12, '17:00:00'), actualStart: MONDAY_START, actualStop: FRIDAY_FINISH })
     expectDurations(xml, 'PT40H0M0S', ZERO_DURATION, 'PT40H0M0S', 99)
   })
 
-  it('D-8 should write full completion even when a finished milestone has zero duration', () => {
+  it('should write full completion even when a finished milestone has zero duration', () => {
     const xml = taskXmlOf({ actualStart: TUESDAY_START, actualFinish: WEDNESDAY_FINISH })
     expectDurations(xml, 'PT16H0M0S', ZERO_DURATION, 'PT16H0M0S', 100)
     const milestone = { milestone: true, start: MONDAY_FINISH, finish: MONDAY_FINISH, actualFinish: MONDAY_FINISH }
@@ -488,7 +488,7 @@ describe('MSPDI working durations and completion', () => {
       'PT8H0M0S', ZERO_DURATION, 'PT8H0M0S', 100)
   })
 
-  it('D-9 should exclude nonworking edge days from actual and remaining durations', () => {
+  it('should exclude nonworking edge days from actual and remaining durations', () => {
     const saturday = april(4, '08:00:00')
     const sunday = april(12, '17:00:00')
     const xml = taskXmlOf({ start: saturday, finish: sunday, actualStart: saturday, actualStop: TUESDAY_FINISH })
@@ -497,7 +497,7 @@ describe('MSPDI working durations and completion', () => {
       ZERO_DURATION, 'PT8H0M0S', 'PT8H0M0S', 0)
   })
 
-  it('D-10 should distribute both durations over the current assignments', () => {
+  it('should distribute both durations over the current assignments', () => {
     const xml = exportOf({
       tasks: [taskRow(1, { actualStart: MONDAY_START, actualStop: TUESDAY_NOON })],
       scheduleData: TWO_ASSIGNEES,
@@ -508,7 +508,7 @@ describe('MSPDI working durations and completion', () => {
     expect(elementTexts(xml, 'Work')).toEqual(['PT20H0M0S', 'PT20H0M0S'])
   })
 
-  it('D-11 should keep the uncapped actual-to-planned percentage separate from MSPDI completion', () => {
+  it('should keep the uncapped actual-to-planned percentage separate from MSPDI completion', () => {
     const document = asDocument({
       tasks: [taskRow(1, { finish: MONDAY_FINISH, actualStart: april(4, '08:00:00'), actualStop: TUESDAY_FINISH })],
     })
@@ -517,7 +517,7 @@ describe('MSPDI working durations and completion', () => {
     expect(actualToPlannedDurationPercent(workingCalendarOf(document.scheduleData), taskOf(document, 1))).toBe(300)
   })
 
-  it('D-12 should exclude the nonworking actual edge counted by the screen', () => {
+  it('should exclude the nonworking actual edge counted by the screen', () => {
     const document = asDocument({
       tasks: [taskRow(1, { actualStart: april(4, '08:00:00'), actualStop: MONDAY_FINISH })],
     })
@@ -527,7 +527,7 @@ describe('MSPDI working durations and completion', () => {
     expect(counter.actualLengthMinutes(taskOf(document, 1))).toBe(960)
   })
 
-  it('D-13 should include the remaining working time of an unfinished milestone', () => {
+  it('should include the remaining working time of an unfinished milestone', () => {
     const milestone = { milestone: true, start: MONDAY_FINISH, finish: MONDAY_FINISH, actualStop: MONDAY_FINISH }
     for (const actualStart of [MONDAY_FINISH, MONDAY_START]) {
       const xml = taskXmlOf({ ...milestone, actualStart })

@@ -11,7 +11,7 @@ import {
   VIEWPORT,
   answerConfirmation,
   dayAxis,
-  dismissStandingNotification,
+  acceptExportLimitations,
   enableAgentApi,
   icon,
   openByDrop,
@@ -66,17 +66,20 @@ const PRESS_STUB = `(() => {
   window.showSaveFilePicker = async (options) => {
     const name = (options && options.suggestedName) || 'saved'
     window.__pressPickerOptions.push(JSON.parse(JSON.stringify(options || {})))
+    // Why: the handle reads back what was last written through it, as a real file does; GRS compares that content before writing the opened file again (IMPS-2140).
+    let content = new Uint8Array(0)
     return {
       kind: 'file', name,
       queryPermission: async () => 'granted', requestPermission: async () => 'granted',
       isSameEntry: async (other) => Boolean(other) && other.name === name,
-      getFile: async () => new File([''], name),
+      getFile: async () => new File([content], name),
       createWritable: async () => {
         const parts = []
         return {
           write: async (chunk) => { parts.push(chunk && chunk.type === 'write' ? chunk.data : chunk) },
           close: async () => {
             const u8 = new Uint8Array(await new Blob(parts).arrayBuffer())
+            content = u8
             window.__grsSaved.push({ name, text: new TextDecoder().decode(u8), b64: toB64(u8) })
           },
           abort: async () => {},
@@ -140,9 +143,9 @@ async function writeOut(page: Page, format: string, timeout = 30_000): Promise<S
   const before = (await savedFiles(page)).length
   await press(page, 'IC-2')
   await page.click('[data-role="Save As Dialog"] [data-format="' + format + '"]')
+  if (format === 'IO-1') await acceptExportLimitations(page)
   await expect.poll(async () => (await savedFiles(page)).length, { message: 'the ' + format + ' file is written', timeout }).toBe(before + 1)
   await settle(page)
-  await dismissStandingNotification(page, 'RS-77')
   return (await savedFiles(page))[before] as unknown as Saved
 }
 

@@ -16,7 +16,7 @@ import {
 
 // Why: the one formula of FR-012 (IMPS-475, IMPS-476): the screen, readTasks, readSearchRows and the table filters and sorts
 // all read the value through this unit, and the MSPDI PercentComplete of EX-31 is a different formula.
-// Spec: FR-012, IMPS-460, IMPS-461, IMPS-462, IMPS-473, IMPS-474, IMPS-485, IMPS-486
+// Spec: FR-012, IMPS-416, IMPS-460, IMPS-461, IMPS-462, IMPS-473, IMPS-474, IMPS-475, IMPS-485, IMPS-486, IMPS-922
 /** @purity pure */
 function percentOn(count: WorkingTimeCounter, task: Task): number {
   if (progressStatus(task) === 'notStarted') return 0
@@ -48,7 +48,7 @@ export function actualToPlannedDurationPercent(within: WorkingCalendar, task: Ta
 // Spec: FR-012, IMPS-476
 // Why: one counter for the whole document, so the calendar index is built once, not once per Task (DFC-2472).
 /** @purity pure */
-export function actualToPlannedDurationPercentReaderOf(schedule: ScheduleData): (task: Task) => number {
+export function actualToPlannedDurationPercentCounterOf(schedule: ScheduleData): (task: Task) => number {
   const count = workingTimeCounterOf(workingCalendarOf(schedule))
   return /** @purity pure */ (task) => percentOrZero(count, task)
 }
@@ -59,8 +59,8 @@ const NO_TASKS: readonly Task[] = []
 // Why: only an edit of the project calendar tells the count (RS-52); opening a document counts silently (IMPS-468).
 /** @purity pure */
 export function changedActualToPlannedDurationPercentTaskUids(before: ScheduleData, after: ScheduleData): readonly number[] {
-  const readBefore = actualToPlannedDurationPercentReaderOf(before)
-  const readAfter = actualToPlannedDurationPercentReaderOf(after)
+  const readBefore = actualToPlannedDurationPercentCounterOf(before)
+  const readAfter = actualToPlannedDurationPercentCounterOf(after)
   const beforeByUid = new Map((before.tasks ?? NO_TASKS).map((task) => [task.uid, task] as const))
   const changed: number[] = []
   for (const task of after.tasks ?? NO_TASKS) {

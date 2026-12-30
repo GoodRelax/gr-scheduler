@@ -33,17 +33,18 @@ const DOCUMENT_SCHEMA = JSON.parse(readRepoFile(join(SPEC, '_source', 'grs-docum
 const DT_10_ROW =
   '| DT-10 | 終了見込み | 表 T-314 の `DQ-1`（表 T-313 の `BD-1`）。<br>解析が終了見込みを置かなかった `Task`（表 T-316 の診断阻害が止めた範囲）は空 | yyyy/mm/dd —— 1 つの日。<br>時刻を表示するときの形は `FR-158` の 表 T-375 の `TX-7` に従う | いつから・いつまで（終了見込みの瞬間で比べる） | FR-134 |'
 const IMPS_639_ROW =
-  '| IMPS-639 | 欄の順 | `GRS` は、表 T-347 の欄を 表 T-347 の行の順に左から並べること —— 表示・ステータス・完了率・タスク種別・タスク・担当・予定開始〜終了・実績開始〜終了・終了見込み・理由。 | FR-134 |'
+  '| IMPS-639 | 欄の順 | `GRS` は、表 T-347 の欄を表 T-347 の行の順に左から並べること。 | FR-134 |'
 const RW_9_MEASURED = '`GRS` は、中身の字の幅が決まる列（`DT-1`・`DT-3`・`DT-9`・`DT-5`・`DT-6`・`DT-10`）の既定の幅を、`SV-18` と同じ規則で測ること。'
 const RW_9_NO_SETTING = '`GRS` は、`DT-10` に既定の幅の設定値を持たせず、いつも測ること。'
 const RW_10_FIXED =
-  '横は `DT-8`・`DT-1`・`DT-3`・`DT-9`・`DT-4`（表示・ステータス・完了率・タスク種別・タスク —— 表 T-347 の並びで左の 5 列）を左に固定し'
+  '横は `DT-8`・`DT-1`・`DT-3`・`DT-9`・`DT-4`（表示・ステータス・予実期間比・タスク種別・タスク —— 表 T-347 の並びで左の 5 列）を左に固定し'
 const DQ_1_ROW = '| DQ-1 | 終了見込み | `estimatedFinish` | 表 T-313 の `BD-1` |'
 const BD_1_STARTED =
-  '`GRS` は、着手済みで未完了の `Task` の終了見込みを 基準日 ＋ 残り（基準日の瞬間（`Project.statusDate`）から残りの分だけプロジェクトカレンダーの稼働時間を進めた瞬間）とすること。'
-const BD_1_FLOOR = 'もし残りが `1d`（`FR-054`）を下回る場合、`GRS` は、残りを `1d` とすること。'
+  'タスクが着手済みで未完了の間、`GRS` は計算の起点から残りの期間だけプロジェクトカレンダーの稼働時間を進めた瞬間と `finish` の遅い方を終了見込みとすること。'
+const BD_1_FLOOR =
+  'タスクが着手済みで未完了の間、`GRS` は診断に使う残りの期間を `max(1d, 計画期間 − 実績の期間)` とすること（`FR-054` の `1d`、`FR-011` の実績の期間、単位は稼働時間の分）。'
 const BD_1_NOT_STARTED =
-  '`GRS` は、未着手の `Task` の終了見込みを、max(最早開始, 基準日の日の始まり（`00:00`）) から計画期間（稼働時間の分）を進めた瞬間とすること。'
+  'タスクが未着手の間、`GRS` は最早開始と基準日の 00:00 の遅い方から計画期間だけ稼働時間を進めた瞬間を終了見込みとすること。'
 
 const REPORT_IDS: readonly string[] = specTable('T-347').rows.map((row) => row.id)
 const FIXED_IDS = ['DT-8', 'DT-1', 'DT-3', 'DT-9', 'DT-4']
@@ -237,8 +238,9 @@ const WALLED = 703
 const STARTED_ESTIMATE = '2026/10/19'
 // Why: NOT_STARTED is planned for two working days from max(start, 2026-10-18 00:00): Tuesday 2026-10-20 17:00.
 const NOT_STARTED_ESTIMATE = '2026/10/20'
-// Why: WALLED has an actual finish and no actual start (T-310 VC-6), a wall of T-316 DW-1, so it gets no estimate.
-const WALL_FINDING = 'VC-6'
+// Why: WALLED is a milestone whose start differs from its finish (T-310 VC-4), a wall of T-316 DW-1,
+// so it gets no estimate.
+const WALL_FINDING = 'VC-4'
 
 function delayedDocument(view?: Loose): Document {
   const { resources: _resources, assignments: _assignments, ...template } = TEMPLATE.scheduleData
@@ -249,10 +251,10 @@ function delayedDocument(view?: Loose): Document {
       actualStart: '2026-03-02T08:00:00',
     }),
     task(NOT_STARTED, 'Not started yet', { start: '2026-03-03T08:00:00', finish: '2026-03-04T17:00:00' }),
-    task(WALLED, 'Finished without a start', {
+    task(WALLED, 'A milestone spanning days', {
       start: '2026-03-02T08:00:00',
       finish: '2026-03-06T17:00:00',
-      actualFinish: '2026-03-06T17:00:00',
+      milestone: true,
     }),
   ]
   const settings = (TEMPLATE['documentSettings'] ?? {}) as Loose
@@ -310,7 +312,7 @@ describe('DT-10 through the Agent API -- readTableRows(delayDiagnosisReport)', (
   })
 
   it('DT-10 is empty for a task the analysis gave no estimate (a wall of table T-316)', () => {
-    expect(specTable('T-310').rows.map((one) => one.id), 'premise: VC-6 is a finding of table T-310').toContain(WALL_FINDING)
+    expect(cellOf('T-310', WALL_FINDING, '名'), 'premise: VC-4 is a finding of table T-310').toContain('milestoneStartDiffersFromFinish')
     expect(textIn(rowOf(page(), WALLED), 'DT-10')).toBe('')
   })
 

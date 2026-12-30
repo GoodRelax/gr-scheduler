@@ -88,7 +88,6 @@ test('SCN-94 UC-005 a milestone whose plan stands before its actual hangs the as
         done['milestone'] = true
         done['start'] = done['finish'] = '2027-01-08T17:00:00'
         done['actualStart'] = done['actualFinish'] = '2027-01-13T17:00:00'
-        done['percentComplete'] = 100
         const { taskShape: _taskShape, ...style } = done['grs']['style']
         done['grs']['style'] = { ...style, milestoneShape: 'diamond' }
         scheduleData['resources'] = [{ uid: 1001, name: 'Analyst A', type: 1, isCostResource: false }]

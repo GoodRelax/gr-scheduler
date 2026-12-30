@@ -27,7 +27,7 @@ const SPAN_HEIGHT =
   '`GRS` は、期間の絵の高さを、区画を上から積んだ高さ（`App Header` の帯・`Time Ruler`・ピン止めの帯・`IX-14` の行）を `IX-4` と同じく 0.01 px の格子へ四捨五入して次の整数の px へ切り上げた値と、`S-81` の高さのうち大きいほうとすること'
 
 // Spec: OP-9, T-024a
-const OVERLAY_ONLY_MATCHING_UIDS = '—— 理由は同要求が持つ。`GRS` は、その枠へ、現在の文書のタスクと `UID` が一致するものだけを入れること'
+const OVERLAY_ONLY_MATCHING_UIDS = '重ねを実行するとき、`GRS` は、現在のタスクと `UID` が一致する候補のうち `IMPS-1455` が定める値だけを `scheduleData.baselineTasks` に入れること'
 
 // Spec: HS-11, T-337
 const STAMP_OF_THE_WRITTEN_BYTES =

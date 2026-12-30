@@ -16,7 +16,7 @@ const TEMPLATE = JSON.parse(readRepoFile(resolve('src', 'framework', 'single-htm
 
 const FR_023_OVER_THE_LIMIT_IS_NOT_TAKEN =
   'もし入力が資源の上限（ファイルサイズ・件数・WBS のネストの深さ・解釈しない要素のネストの深さ）を超える場合、`GRS` は、その入力をインポートしないこと。\n\n**表 T-648 — 資源の上限を超えた入力をインポートしないことの実装仕様**\n\n| 行 ID | 何についてか | 実装仕様 | traces |\n| --- | --- | --- | --- |\n| IMPS-938 | 資源の上限 | `GRS` は、資源の上限を `_assets/tbl-settings.md` の表 T-211 に従って持つこと。 | FR-342 |\n| IMPS-939 | 超えたときの通知 | もし入力が資源の上限を超える場合、`GRS` は、超えた上限に当たる 表 T-233 の行を通知の仕組みへ運ぶこと'
-const FR_023_NO_PARTIAL_APPLY = '`GRS` は、インポートしない入力を部分的に適用しないこと。'
+const FR_023_NO_PARTIAL_APPLY = 'もし検証が失敗した場合、`GRS` は、現在の文書を保つこと。'
 const NT_1_SAYS_WHY_IN_WORDS = 'もし入力を受け付けない場合、`GRS` は、どの項目が、なぜ誤りかを文字で示すこと'
 
 const LIMIT = settingNumber('S-114')
