@@ -10,7 +10,7 @@ import { cwd, stdin, stderr, stdout } from 'node:process'
 
 import { deleteOldAutoBackups, hasRecentAutoBackup, placeAutoBackup } from './auto-backups'
 import {
-  FILE_CHANGED_MESSAGE, FileNotWrittenError, isSameFileIdentity, isSameFileOwner, type AutoBackup, type CliIo, type Clock,
+  BACKUP_SUFFIX, FILE_CHANGED_MESSAGE, FileNotWrittenError, isSameFileIdentity, isSameFileOwner, type AutoBackup, type CliIo, type Clock,
   type ExportWriteOutcome, type FileIdentity, type KeptPublicationFiles, type PublishedFileOutcome, type ScheduleBackupKind,
   type ScheduleFile, type ScheduleFileSnapshot, type ScheduleWriteOutcome,
 } from './cli-io'
@@ -19,7 +19,7 @@ import {
 } from './file-entries'
 import { fileErrorMessageOf, hasErrorCode, runNamedFileOperation, utf8TextOf } from './file-messages'
 import {
-  BACKUP_SUFFIX, BackupConflictError, PublicationRecoveryError,
+  BackupConflictError, PublicationRecoveryError,
   publicationFileNameOf, publishStagedFile, type PublicationFiles,
 } from './file-publication'
 
@@ -34,6 +34,13 @@ class ScheduleChangedError extends Error {
   /** @purity pure */
   constructor() {
     super(FILE_CHANGED_MESSAGE)
+  }
+}
+
+class AutoBackupKeptError extends Error {
+  /** @purity pure */
+  constructor(readonly autoBackupName: string, readonly writeError: unknown) {
+    super(FILE_CHANGED_MESSAGE, { cause: writeError })
   }
 }
 
@@ -286,6 +293,8 @@ function publishSchedule(
   const { path, givenName, stagedPath } = files
   checkScheduleUnchanged(file, namedPath, true)
   const previousBackup = readBackupEntry(path, givenName)
+  // Spec: IMPS-2243
+  if (previousBackup?.isFile()) checkWritable(`${path}${BACKUP_SUFFIX}`, `${givenName}${BACKUP_SUFFIX}`, Number(previousBackup.mode))
   return publishStagedFile(files, previousBackup === undefined ? 'backingUp' : 'keepingPreviousBackup', {
     backupSourcePath: stagedBackupPath,
     /** @purity non-pure */
@@ -296,22 +305,64 @@ function publishSchedule(
   })
 }
 
+// Spec: IMPS-2245
+/** @purity pure */
+function isOtherWriterError(error: unknown): boolean {
+  return error instanceof ScheduleChangedError || error instanceof BackupConflictError
+}
+
+/** @purity pure */
+function primaryErrorOf(error: unknown): unknown {
+  return error instanceof PublicationRecoveryError ? error.primaryError : error
+}
+
+// Spec: IMPS-2245, IMPS-2252
+/** @purity pure */
+function otherWriterOutcomeOf(error: unknown): Extract<ScheduleWriteOutcome, { readonly kind: 'fileChanged' }> | undefined {
+  if (error instanceof AutoBackupKeptError) {
+    const outcome = otherWriterOutcomeOf(error.writeError)
+    return outcome === undefined ? undefined : { ...outcome, autoBackupName: error.autoBackupName }
+  }
+  if (!isOtherWriterError(primaryErrorOf(error))) return undefined
+  return error instanceof PublicationRecoveryError ? { kind: 'fileChanged', recoveryMessage: error.recoveryMessage } : { kind: 'fileChanged' }
+}
+
+// Spec: IMPS-2253
+// Why: a .bak with the bytes of this call shows that another GRS CLI wrote the schedule, and that GRS CLI can have counted
+// Why: the dated backup of this call and made none, so the dated backup may be the only one of the write that landed.
+/** @purity semi-pure-mutable */
+function hasOtherWriterBackup({ path, snapshot }: ScheduleFile, stagedBackupPath: string): boolean {
+  const backupPath = `${path}${BACKUP_SUFFIX}`
+  try {
+    const staged = readFileIdentity(stagedBackupPath)
+    // Trap: a .bak of this call that the OS did not remove holds the same bytes.
+    if (staged !== undefined && isSameFileIdentity(staged, readFileIdentity(backupPath))) return false
+    return readFileSync(backupPath).equals(snapshot.bytes)
+  } catch {
+    return false
+  }
+}
+
 // Spec: IMPS-2250, IMPS-2252
 // Why: the dated name appears only on complete bytes, so a stopped GRS CLI leaves no half-written dated backup.
 /** @purity non-pure */
 function keepAutoBackup<T extends object>(
   file: ScheduleFile,
   stagedPath: string,
+  stagedBackupPath: string,
   directory: string,
   clock: Clock,
   keepFile: (path: string) => void,
   publish: () => T,
 ): T & AutoBackup {
+  /** @purity pure */
+  const nameOf = (backupPath: string): string => publicationFileNameOf(directory, backupPath)
   return stageAndPublishFile(stagedPath, file.snapshot.bytes, /** @purity non-pure */ () => {
-    const { backupPath, identity } = placeAutoBackup(file.path, stagedPath, clock)
+    const { backupPath, identity } = placeAutoBackup(file.path, stagedPath, clock, nameOf)
     try {
-      return { ...publish(), autoBackupName: publicationFileNameOf(directory, backupPath) }
+      return { ...publish(), autoBackupName: nameOf(backupPath) }
     } catch (error) {
+      if (isOtherWriterError(primaryErrorOf(error)) && hasOtherWriterBackup(file, stagedBackupPath)) throw new AutoBackupKeptError(nameOf(backupPath), error)
       try {
         removeOwnedFile(backupPath, identity)
       } catch {
@@ -320,12 +371,6 @@ function keepAutoBackup<T extends object>(
       throw error
     }
   }, keepFile, () => keepScheduleMetadata(file, stagedPath))
-}
-
-// Spec: IMPS-2245
-/** @purity pure */
-function isOtherWriterError(error: unknown): boolean {
-  return error instanceof ScheduleChangedError || error instanceof BackupConflictError
 }
 
 /** @purity non-pure */
@@ -355,7 +400,7 @@ function writeFileIfUnchanged(
         const publish = (): PublishedFileOutcome => publishSchedule(files, file, namedPath, stagedBackupPath)
         return stageAndPublishFile(stagedPath, replacement,
           () => stageAndPublishFile(stagedBackupPath, snapshot.bytes,
-            () => isAutoBackupNeeded ? keepAutoBackup(file, stagedAutoBackupPath, directory, clock, keepFile, publish) : publish(),
+            () => isAutoBackupNeeded ? keepAutoBackup(file, stagedAutoBackupPath, stagedBackupPath, directory, clock, keepFile, publish) : publish(),
             keepFile,
             () => keepScheduleMetadata(file, stagedBackupPath),
           ),
@@ -363,11 +408,9 @@ function writeFileIfUnchanged(
           () => keepScheduleMetadata(file, stagedPath),
         )
       } catch (error) {
-        if (isOtherWriterError(error)) return { kind: 'fileChanged' }
-        if (error instanceof PublicationRecoveryError && isOtherWriterError(error.primaryError)) {
-          return { kind: 'fileChanged', recoveryMessage: error.recoveryMessage }
-        }
-        throw error
+        const outcome = otherWriterOutcomeOf(error)
+        if (outcome === undefined) throw error
+        return outcome
       }
     },
   )
@@ -375,7 +418,13 @@ function writeFileIfUnchanged(
 
 // Spec: IMPS-2256, IMPS-2257, IMPS-2258
 /** @purity non-pure */
-function publishExport(files: PublicationFiles, canOverwrite: boolean, source: ExportSource): ExportWriteOutcome {
+function publishExport(
+  files: PublicationFiles,
+  canOverwrite: boolean,
+  source: ExportSource,
+  stagedBackupPath: string,
+  keepFile: (path: string) => void,
+): ExportWriteOutcome {
   const { path, givenName, stagedPath } = files
   const existing = readDirectoryEntry(path)
   if (existing !== undefined && !existing.isFile()) return { kind: 'destinationNotFile' }
@@ -390,6 +439,7 @@ function publishExport(files: PublicationFiles, canOverwrite: boolean, source: E
     checkWritable(path, givenName, Number(existing.mode))
     if (writableBackup !== undefined) checkWritable(backupPath, `${givenName}${BACKUP_SUFFIX}`, Number(writableBackup.mode))
   }
+  const replacedBytes = shouldBackUp ? readFileSync(path) : undefined
   const finalSourceProblem = checkExportSource(path, source)
   if (finalSourceProblem !== undefined) return { kind: finalSourceProblem }
   const finalDestination = readDirectoryEntry(path)
@@ -400,21 +450,26 @@ function publishExport(files: PublicationFiles, canOverwrite: boolean, source: E
     throw new Error(`${givenName}: export destination or backup changed during writable checks`)
   }
   const initialState = !shouldBackUp ? 'unbacked' : previousBackup === undefined ? 'backingUp' : 'keepingPreviousBackup'
+  /** @purity non-pure */
+  const publish = (backupSourcePath: string): PublishedFileOutcome => publishStagedFile(files, initialState, {
+    backupSourcePath,
+    /** @purity non-pure */
+    publishDestination() {
+      if (shouldBackUp && !isSameFileEntry(existing, readDirectoryEntry(path))) throw new Error(`${givenName}: another program changed the export`)
+      if (hasExportSourceChanged(source)) throw new ScheduleChangedError()
+      if (shouldBackUp) renameSync(stagedPath, path)
+      else placeWithoutReplacing(stagedPath, path)
+    },
+  })
   try {
-    const outcome = publishStagedFile(files, initialState, {
-      // Why: the old export keeps its name until the new export takes the name, so a stop between the steps loses no file.
-      backupSourcePath: path,
-      /** @purity non-pure */
-      publishDestination() {
-        if (!shouldBackUp) placeWithoutReplacing(stagedPath, path)
-        else if (isSameFileIdentity(identityOf(existing), readFileIdentity(path))) renameSync(stagedPath, path)
-        else throw new Error(`${givenName}: another program changed the export`)
-      },
-    })
+    // Why: a .bak that shares the inode of the export looks like the .bak of another export, and the loser would remove the .bak of the winner.
+    const outcome = replacedBytes === undefined ? publish(stagedPath) : stageAndPublishFile(stagedBackupPath, replacedBytes,
+      () => publish(stagedBackupPath), keepFile, () => keepExportMode(path, stagedBackupPath))
     return { ...outcome, path, backupPath: shouldBackUp ? backupPath : null }
   } catch (error) {
     if (!shouldBackUp && hasErrorCode(error, 'EEXIST')) return { kind: 'fileExists', path }
-    throw error
+    if (!(primaryErrorOf(error) instanceof ScheduleChangedError)) throw error
+    return error instanceof PublicationRecoveryError ? { kind: 'sourceChanged', recoveryMessage: error.recoveryMessage } : { kind: 'sourceChanged' }
   }
 }
 
@@ -448,10 +503,11 @@ function writeExport(directory: string, givenName: string, content: string, canO
   const path = join(realParent, basename(namedPath))
   if (!isExportPathInside(realDirectory, path)) return { kind: 'destinationOutsideDirectory' }
   const stagedPath = chooseTemporaryFilePath(path)
+  const stagedBackupPath = chooseTemporaryFilePath(path)
   const files = { path, givenName, stagedPath, directory: realDirectory }
-  const resolvedPaths = [path, `${path}${BACKUP_SUFFIX}`, stagedPath, `${stagedPath}${BACKUP_SUFFIX}`, source.namedPath, source.file.path]
+  const resolvedPaths = [path, `${path}${BACKUP_SUFFIX}`, stagedPath, stagedBackupPath, `${stagedPath}${BACKUP_SUFFIX}`, source.namedPath, source.file.path]
   return runFilePublication(files, resolvedPaths,
-    (keepFile) => stageAndPublishFile(stagedPath, content, () => publishExport(files, canOverwrite, source), keepFile,
+    (keepFile) => stageAndPublishFile(stagedPath, content, () => publishExport(files, canOverwrite, source, stagedBackupPath, keepFile), keepFile,
       () => keepExportMode(path, stagedPath), NEW_EXPORT_FILE_MODE),
   )
 }

@@ -308,6 +308,32 @@ describe('AM-32 issueDelayFixes -- the proposals land as one bundle, one undo st
     expect(refusal['reason']).toBe('fixProposalsEmpty')
     expect(state.document).toBe(held)
   })
+
+  // Spec: IMPS-2240, AG-2
+  it.each(['[] when no proposal is left', 'a key that no longer exists'] as const)(
+    'IMPS-2240: an old stamp with %s is staleStamp with the current stamp, and the document is not changed',
+    (what) => {
+      const state = stateOf(ONE_PARENT())
+      const land = vi.fn()
+      const api = apiOf(state, {}, { applyDelayFixes: land })
+      const old = structuredClone(api.readStamp())
+      const proposals = api.readDelayDiagnosis(['fixProposals'], 0)['fixProposals'] as readonly Loose[]
+      const key = String(proposals[0]?.['key'])
+      expect(api.applyFixProposals(old, []).isAccepted, 'premise: the first issue lands').toBe(true)
+      const left = api.readDelayDiagnosis(['fixProposals'], 0)['fixProposals'] as readonly Loose[]
+      expect(left.map((one) => String(one['key'])), 'premise: the key is gone').not.toContain(key)
+      const held = state.document
+
+      const refusal = refusalOf(api.applyFixProposals(old, what.startsWith('[]') ? [] : [key]))
+
+      expect(refusal['reason']).toBe('staleStamp')
+      expect(refusal['stamp']).toEqual(api.readStamp())
+      expect(refusal['stamp']).not.toEqual(old)
+      expect(state.document).toBe(held)
+      expect(state.history.done).toHaveLength(1)
+      expect(land).toHaveBeenCalledTimes(1)
+    },
+  )
 })
 
 describe('AM-3 readDocument parts -- the caller names what it reads', () => {

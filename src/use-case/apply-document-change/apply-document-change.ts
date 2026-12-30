@@ -86,12 +86,11 @@ function replaceThenTell(
 }
 
 // Spec: IMPS-2260
+// Why: every time stays, since a clock put back by days leaves the later times uncounted and the earlier ones count again.
 /** @purity pure */
 function heldAfterWrite(held: HeldDocument, next: HeldDocument, writtenAt: string | null): HeldDocument {
   const times = held.writtenUpdateTimes ?? []
-  if (writtenAt === null) return { ...next, writtenUpdateTimes: times }
-  const later = times.filter((time) => Date.parse(time) > Date.parse(writtenAt))
-  return { ...next, writtenUpdateTimes: [...later, writtenAt] }
+  return { ...next, writtenUpdateTimes: writtenAt === null ? times : [...times, writtenAt] }
 }
 
 // Spec: CP-8, T-067, IMPS-2260

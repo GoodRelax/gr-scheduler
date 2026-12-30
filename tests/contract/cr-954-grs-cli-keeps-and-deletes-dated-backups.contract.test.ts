@@ -327,6 +327,15 @@ describe('GRS CLI keeps a dated backup when none is younger than 15 minutes (FR-
     expect(readFileSync(join(folder, MADE), 'utf8')).toBe(CURRENT)
   })
 
+  it('IMPS-2253 an empty file with a dated name 5 minutes old is no backup, so a new one is kept', async () => {
+    const empty = dated('20261230-095500')
+    const folder = makeFolder({ [PLAN]: CURRENT, [empty]: '' })
+    await edit(folder)
+    expect(entriesOf(folder)).toContain(MADE)
+    expect(readFileSync(join(folder, MADE), 'utf8')).toBe(CURRENT)
+    expect(readFileSync(join(folder, empty), 'utf8')).toBe('')
+  })
+
   it('IMPS-2253 a conversion keeps a dated backup although one is a minute old', async () => {
     const folder = makeFolder({ [PLAN]: VERSION_1, [dated('20261230-095900')]: CURRENT })
     const ran = await edit(folder)

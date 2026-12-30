@@ -841,4 +841,34 @@ describe('IMPS-2260 -- the page writes no update time twice', () => {
 
     expect(page.retitle('D', SECOND)).toBe('2026-12-30T10:00:12Z')
   })
+
+  const TWO_DAYS_AHEAD = '2027-01-01T10:00:00Z'
+
+  it.each([
+    ['one edit on each side', false],
+    ['an undo between the first edit and the jump', true],
+  ])('IMPS-2260: the clock jumps 2 days ahead and back, %s -- the time written before the jump is not written again', (_name, isUndone) => {
+    const page = pageOf()
+    expect(page.retitle('B')).toBe(SECOND)
+    if (isUndone) page.undo()
+    expect(page.retitle('C', TWO_DAYS_AHEAD)).toBe(TWO_DAYS_AHEAD)
+
+    expect(page.retitle('D')).toBe(ONE_LATER)
+    expect(page.document().documentStamp!.scheduleDataUpdatedAt).toBe(ONE_LATER)
+  })
+
+  it.each([
+    ['', false],
+    [' with an undo on each side', true],
+  ])('IMPS-2260: several edits on each side of a 2 day jump%s -- all written times are distinct', (_name, isUndone) => {
+    const page = pageOf()
+    const written: string[] = []
+    for (const [now, titles] of [[SECOND, ['B', 'C', 'D']], [TWO_DAYS_AHEAD, ['E', 'F', 'G']], [SECOND, ['H', 'I', 'J']]] as const) {
+      for (const title of titles) written.push(page.retitle(title, now))
+      if (isUndone) page.undo()
+    }
+
+    expect(new Set(written).size, written.join(' ')).toBe(written.length)
+    expect(written.slice(6)).toEqual(['2026-12-30T10:00:03Z', '2026-12-30T10:00:04Z', '2026-12-30T10:00:05Z'])
+  })
 })

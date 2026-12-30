@@ -1,13 +1,11 @@
 // File: file-entries: Reads directory entries, gives a file a second name and removes a file for certain.
 
 import {
-  closeSync, fstatSync, fsyncSync, linkSync, lstatSync, openSync, readFileSync, unlinkSync, writeFileSync, type BigIntStats,
+  closeSync, fstatSync, linkSync, lstatSync, openSync, renameSync, unlinkSync, type BigIntStats,
 } from 'node:fs'
 
 import { isSameFileIdentity, isSameFileOwner, type FileIdentity } from './cli-io'
 import { hasErrorCode } from './file-messages'
-
-const PERMISSION_BITS = 0o777
 
 /** @purity pure */
 export function identityOf({ dev, ino }: BigIntStats): FileIdentity {
@@ -44,36 +42,52 @@ export function removeOwnedFile(path: string, identity: FileIdentity): void {
   if (entry !== undefined && isSameFileIdentity(identity, identityOf(entry))) removeFile(path)
 }
 
-// Why: another program may hold the name an instant later, so the identity comes from the file made here and not from the name.
+// Why: a rename gives the name to complete bytes with their mode and owner, so a stop leaves at most an empty file, never a part.
+// Trap: a file system without hard links can give the renamed file another inode, so the entry is read after the rename.
 /** @purity non-pure */
-function copyWithoutReplacing(sourcePath: string, path: string): FileIdentity {
-  const content = readFileSync(sourcePath)
-  const descriptor = openSync(path, 'wx', Number(lstatSync(sourcePath).mode) & PERMISSION_BITS)
-  const identity = identityOf(fstatSync(descriptor, { bigint: true }))
+function moveOntoReservedName(sourcePath: string, source: BigIntStats, path: string): FileIdentity {
+  const descriptor = openSync(path, 'wx')
+  let reserved: FileIdentity | undefined
   try {
     try {
-      writeFileSync(descriptor, content)
-      fsyncSync(descriptor)
+      reserved = identityOf(fstatSync(descriptor, { bigint: true }))
     } finally {
       closeSync(descriptor)
     }
+    const entry = readDirectoryEntry(path)
+    if (entry === undefined || !isSameFileIdentity(reserved, identityOf(entry))) {
+      throw Object.assign(new Error(`another program took ${path}`), { code: 'EEXIST' })
+    }
+    renameSync(sourcePath, path)
   } catch (error) {
-    removeOwnedFile(path, identity)
+    removeReservedFile(path, reserved, error)
     throw error
   }
-  return identity
+  const placed = readDirectoryEntry(path)
+  return placed?.size === source.size && placed.mtimeNs === source.mtimeNs ? identityOf(placed) : identityOf(source)
+}
+
+/** @purity non-pure */
+function removeReservedFile(path: string, reserved: FileIdentity | undefined, reason: unknown): void {
+  try {
+    if (reserved === undefined) removeFile(path)
+    else removeOwnedFile(path, reserved)
+  } catch {
+    const message = reason instanceof Error ? reason.message : String(reason)
+    throw new Error(`${message}. An empty file remains at ${path}`, { cause: reason })
+  }
 }
 
 // Why: rename replaces a file that another program made a moment ago; a link and an exclusive creation never do.
-// Why: a hard link gives the name to complete bytes in one step, and the copy serves a file system without hard links.
+// Trap: on a file system without hard links the source file is moved, so the source name is gone afterwards.
 /** @purity non-pure */
 export function placeWithoutReplacing(sourcePath: string, path: string): FileIdentity {
-  const source = identityOf(lstatSync(sourcePath, { bigint: true }))
+  const source = lstatSync(sourcePath, { bigint: true })
   try {
     linkSync(sourcePath, path)
   } catch (error) {
     if (hasErrorCode(error, 'EEXIST')) throw error
-    return copyWithoutReplacing(sourcePath, path)
+    return moveOntoReservedName(sourcePath, source, path)
   }
-  return source
+  return identityOf(source)
 }

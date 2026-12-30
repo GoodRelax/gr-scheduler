@@ -5,6 +5,7 @@ import { dirname, join, parse } from 'node:path'
 
 import { readLocalClockText, type Clock, type FileIdentity } from './cli-io'
 import { isSameFileEntry, placeWithoutReplacing, readDirectoryEntry, removeFile } from './file-entries'
+import { fileErrorMessageOf, hasErrorCode } from './file-messages'
 
 const MS_PER_SECOND = 1000
 // Spec: IMPS-2252
@@ -54,10 +55,12 @@ function readFolderNames(folder: string): readonly string[] {
 }
 
 // Why: an entry that the OS does not show counts as no backup, so an edit keeps one more backup and deletes none.
+// Trap: a stop on a file system without hard links can leave an empty file under a dated name, and an empty file is no backup.
 /** @purity semi-pure-mutable */
-function isRegularFile(path: string): boolean {
+function hasBackupContent(path: string): boolean {
   try {
-    return readDirectoryEntry(path)?.isFile() === true
+    const entry = readDirectoryEntry(path)
+    return entry !== undefined && entry.isFile() && entry.size > 0n
   } catch {
     return false
   }
@@ -70,7 +73,7 @@ function readAutoBackups(path: string): readonly AutoBackupFile[] {
   return readFolderNames(folder).flatMap(/** @purity semi-pure-mutable */ (fileName) => {
     const savedAt = readNamedTime(path, fileName)
     const backupPath = join(folder, fileName)
-    return savedAt !== undefined && isRegularFile(backupPath) ? [{ path: backupPath, savedAt }] : []
+    return savedAt !== undefined && hasBackupContent(backupPath) ? [{ path: backupPath, savedAt }] : []
   })
 }
 
@@ -83,14 +86,19 @@ export function hasRecentAutoBackup(path: string, now: Date): boolean {
 
 // Spec: IMPS-2252
 /** @purity non-pure */
-export function placeAutoBackup(path: string, stagedPath: string, clock: Clock): { readonly backupPath: string; readonly identity: FileIdentity } {
+export function placeAutoBackup(
+  path: string,
+  stagedPath: string,
+  clock: Clock,
+  nameOf: (backupPath: string) => string,
+): { readonly backupPath: string; readonly identity: FileIdentity } {
   for (;;) {
     const now = clock.readCurrentTime()
     const backupPath = autoBackupPathOf(path, readLocalClockText(now))
     try {
       return { backupPath, identity: placeWithoutReplacing(stagedPath, backupPath) }
     } catch (error) {
-      if (readDirectoryEntry(backupPath) === undefined) throw error
+      if (!hasErrorCode(error, 'EEXIST')) throw new Error(fileErrorMessageOf(error, nameOf(backupPath), [backupPath, stagedPath]), { cause: error })
     }
     clock.wait(MS_PER_SECOND - now.getMilliseconds())
   }

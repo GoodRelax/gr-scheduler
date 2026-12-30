@@ -1172,6 +1172,30 @@ describe('every refusal carries the place of the fault without quoting the sched
     expect(JSON.stringify(at(doc, jsonPointer))).toContain(BAD)
   })
 
+  const baseline = (uid: number, more: Obj = {}): Obj => ({ uid, name: 'B', start: '2026-12-01T08:00:00', finish: '2026-12-02T17:00:00', milestone: false, ...more })
+  const threeTasks = (): Obj => {
+    const doc = baseDocument()
+    doc.schedule.tasks.push(alphaTask(2), alphaTask(3))
+    doc.schedule.taskGroupMembers.push({ taskUid: 2, taskGroupId: G1 }, { taskUid: 3, taskGroupId: G1 })
+    return doc
+  }
+
+  it.each([
+    { second: 'repeats the uid of the first and is dropped', uid: 1, kept: 1 },
+    { second: 'is kept (no row dropped)', uid: 3, kept: 2 },
+  ])('IMPS-2269: the second baseline row $second -- the fault points at /schedule/baselineTasks/2, the row as given', ({ uid, kept }) => {
+    const doc = threeTasks()
+    doc.schedule.baselineTasks = [baseline(1), baseline(uid)]
+    expect(convert(structuredClone(doc)).beta.scheduleData.baselineTasks, 'premise: the rows the converter keeps').toHaveLength(kept)
+    doc.schedule.baselineTasks.push(baseline(2, { start: BAD }))
+
+    const refused = convertWith(doc)
+
+    if (refused.ok) throw new Error('the converter accepted the value')
+    expect(refused.fault.jsonPointer.replace(/\/start$/, '')).toBe('/schedule/baselineTasks/2')
+    expect(refused.fault.message).not.toContain('SECRET')
+  })
+
   // Why: the converter repairs these values as the alpha GRS drew them, so no refusal and no fault arises.
   it.each<[string, (doc: Obj) => void]>([
     ['a task group parentId', (doc) => { doc.schedule.taskGroups.push(alphaGroup(G2, { parentId: BAD, order: 1 })) }],

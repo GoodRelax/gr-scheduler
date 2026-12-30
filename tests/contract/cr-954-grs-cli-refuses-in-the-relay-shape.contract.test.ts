@@ -48,6 +48,13 @@ function exportOf(fileName: string): string[] {
   return ['exportJson', PLAN, '--fileName', fileName]
 }
 
+const STALE_STAMP = { ...STAMP, scheduleDataUpdatedAt: '2020-01-01T00:00:00Z' }
+
+/** @purity pure */
+function fixOf(keys: string, stamp: unknown): string[] {
+  return ['applyFixProposals', PLAN, '--expectedStamp', JSON.stringify(stamp), '--fixProposalKeys', keys]
+}
+
 interface Case {
   readonly given: string
   readonly files?: Record<string, string | Buffer>
@@ -131,6 +138,16 @@ const CASES: readonly Case[] = [
     args: applyOf(), refusedBy: 'relay', reason: 'saveFolderUnavailable', details: (folder) => ({ saveFolderPath: folder }),
   },
   {
+    given: 'a read-only .bak', files: { [PLAN]: CURRENT, [`${PLAN}.bak`]: 'earlier' },
+    prepare: (folder) => chmodSync(join(folder, `${PLAN}.bak`), 0o444),
+    args: applyOf(), refusedBy: 'relay', reason: 'saveFolderUnavailable', details: (folder) => ({ saveFolderPath: folder }),
+  },
+  ...['[]', 'no-such-key'].map((keys): Case => ({
+    given: `a stale stamp beside the fix proposal keys ${keys}`, files: { [PLAN]: CURRENT },
+    args: fixOf(keys, STALE_STAMP), refusedBy: 'page', reason: 'staleStamp',
+    details: () => ({ stamp: { scheduleDataUpdatedAt: STAMP.scheduleDataUpdatedAt, documentUpdatedAt: STAMP.documentUpdatedAt } }),
+  })),
+  {
     given: 'a .bak that cannot be written', files: { [PLAN]: CURRENT }, prepare: (folder) => mkdirSync(join(folder, `${PLAN}.bak`)),
     args: applyOf(), refusedBy: 'relay', reason: 'saveFolderUnavailable', details: (folder) => ({ saveFolderPath: folder }),
   },
@@ -165,6 +182,23 @@ describe('GRS CLI refuses in the shape of GRS Relay (FR-399)', () => {
     if (row.details !== undefined) expect(refusal).toMatchObject(row.details(folder))
     if (row.refusedBy === 'relay' || row.opened === false) expect(refusal).not.toHaveProperty('stamp')
     expect(folderOf(folder)).toEqual(before)
+  })
+
+  // Spec: IMPS-2240, AG-2
+  it.each(['[]', 'no-such-key'])('IMPS-2240 with the stamp of the file, the fix proposal keys %s are refused for themselves', async (keys) => {
+    const ran = await runCli(makeFolder({ [PLAN]: CURRENT }), fixOf(keys, STAMP))
+    expect(ran.code).toBe(1)
+    expect(refusalOf(ran)['reason']).toEqual(expect.any(String))
+    expect(refusalOf(ran)['reason']).not.toBe('staleStamp')
+  })
+
+  // Spec: IMPS-2243, IMPS-2269
+  it('IMPS-2243 the refusal about a read-only .bak names the .bak, not the schedule', async () => {
+    const folder = makeFolder({ [PLAN]: CURRENT, [`${PLAN}.bak`]: 'earlier' })
+    chmodSync(join(folder, `${PLAN}.bak`), 0o444)
+    const ran = await runCli(folder, applyOf())
+    expect(refusalOf(ran)['message']).toContain(`${PLAN}.bak`)
+    expect(ran.stderr).toContain(`${PLAN}.bak`)
   })
 
   it('AV-3 a newer major version is refused without documentFaults', async () => {

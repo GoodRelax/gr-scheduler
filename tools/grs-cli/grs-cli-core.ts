@@ -873,7 +873,9 @@ async function saveExport(
   const publication = runScheduleWrite(() => io.writeExport(fileName, content, params['canOverwrite'] === true, source))
   for (const keptFileName of publication.keptFileNames ?? []) printKeptFileWarning(keptFileName, io)
   if (publication.kind !== 'published' && publication.kind !== 'publishedWithKeptBackup') {
-    return printRefusal(exportRefusalOf(publication, fileName), member, io)
+    const exitCode = printRefusal(exportRefusalOf(publication, fileName), member, io)
+    if ('recoveryMessage' in publication) io.writeStderr(`warning: ${publication.recoveryMessage}`)
+    return exitCode
   }
   const exitCode = printAnswer({
     isAccepted: true,
@@ -995,6 +997,9 @@ function saveScheduleEdit(
   if (publication?.kind === 'fileChanged') {
     const exitCode = printRefusal({ cause: 'scheduleChanged', message: FILE_CHANGED_MESSAGE }, member, io)
     if (publication.recoveryMessage !== undefined) io.writeStderr(`warning: ${publication.recoveryMessage}`)
+    if (publication.autoBackupName !== undefined) {
+      io.writeStderr(`GRS CLI keeps the content that GRS CLI read from ${file.givenName} at ${publication.autoBackupName}.`)
+    }
     return exitCode
   }
 
@@ -1027,7 +1032,7 @@ async function applyScheduleEdit(
   const { document } = schedule
   const { member, isDryRun, writerName } = invocation
   const expectedStamp = stampOf(document)
-  // Trap: the Agent API reads the fixes before the stamp, and reports a missing stamp as a stale stamp.
+  // Trap: the Agent API reports a missing stamp as a stale stamp.
   if (!isDryRun && member === 'applyFixProposals' && params['expectedStamp'] === undefined) {
     const message = 'applyFixProposals needs expectedStamp. readStamp and --dryRun return the stamp of the file.'
     return printRefusal({ cause: 'stampMissing', message, details: { jsonPointer: '/expectedStamp', stamp: expectedStamp } }, member, io)

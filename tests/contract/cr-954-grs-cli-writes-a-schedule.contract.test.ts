@@ -199,6 +199,25 @@ describe('GRS CLI converts an older file and keeps the content from before (FR-3
     if (version !== undefined) expect(answerOf(first)['grsJsonVersion'].before).toBe(version)
   })
 
+  // Spec: IMPS-2269
+  it('IMPS-2269 an alpha file with a bad third baseline row after a dropped one is refused at the row as given', async () => {
+    const alpha = JSON.parse(ALPHA.replace(/^\uFEFF/, '')) as Loose
+    const [first, second] = alpha['schedule'].tasks as Loose[]
+    const row = (uid: number, start: string): Loose => ({ uid, name: 'B', start, finish: '2026-12-02T17:00:00', milestone: false, carry: {}, carryElements: [] })
+    alpha['schedule'].baselineTasks = [
+      row(first?.['uid'] as number, '2026-12-01T08:00:00'),
+      row(first?.['uid'] as number, '2026-12-01T08:00:00'),
+      row(second?.['uid'] as number, 'no date'),
+    ]
+    const folder = makeFolder({ [PLAN]: textOf(alpha) })
+    const before = folderOf(folder)
+    const ran = await apply(folder, [renameOf(first?.['uid'] as number, NEW_NAME)], {}, PLAN)
+    expect(ran.code).toBe(1)
+    const pointer = String(refusalOf(ran)['documentFaults']?.[0]?.jsonPointer)
+    expect(pointer.replace(/\/start$/, '')).toBe('/schedule/baselineTasks/2')
+    expect(folderOf(folder)).toEqual(before)
+  })
+
   it('IMPS-2244 a minor version rise is told in the answer, with no cannot-open warning and no conversion backup', async () => {
     const recent = '\u8a08\u753b-auto-bak-20261230-235000.json'
     const folder = makeFolder({ [PLAN]: textOf({ ...documentOf(), grsJsonVersion: '2.0.0' }), [recent]: CURRENT })

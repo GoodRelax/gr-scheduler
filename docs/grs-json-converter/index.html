@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-vgqR/mCPr9rBaTpNGKII6a6tHyljN126KIZtgTDAGgw='; script-src 'sha256-XreJPdprvad3speEKLJz1dtdaRZMjSpCIAc+7ugnC5k='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-vgqR/mCPr9rBaTpNGKII6a6tHyljN126KIZtgTDAGgw='; script-src 'sha256-uc2SqCKlDHSHqDMWIlk7CgyGCXM5M0Inpq4tmL2gG24='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>GRS JSON Version Converter</title>
 <style>
@@ -317,6 +317,26 @@ function within(pointer, convert) {
     if (error instanceof Refusal) error.fault = { ...error.fault, jsonPointer: `${pointer}${error.fault.jsonPointer}` }
     throw error
   }
+}
+
+/**
+ * The place of each row in its list of the alpha file as read; mending drops rows, so a later index can name another row.
+ * @type {WeakMap<object, number>}
+ */
+const originalIndexOfRow = new WeakMap()
+
+/** @param {Obj} alpha */
+function keepOriginalIndexes(alpha) {
+  for (const rows of [...Object.values(alpha.schedule), alpha.changeLog]) {
+    arrayOf(rows).forEach((row, index) => {
+      if (isObject(row)) originalIndexOfRow.set(row, index)
+    })
+  }
+}
+
+/** @param {string} list @param {unknown} row @param {number} index @returns {string} the JSON Pointer of a row in the alpha file as read */
+function pointerOfRow(list, row, index) {
+  return `${list}/${(isObject(row) ? originalIndexOfRow.get(row) : undefined) ?? index}`
 }
 
 /**
@@ -956,6 +976,7 @@ function checkedAlphaDocument(alpha) {
 function withAlphaFaultsMended(alpha, notes) {
   const copy = JSON.parse(JSON.stringify(alpha))
   const schedule = copy.schedule
+  keepOriginalIndexes(copy)
   const issuer = uidIssuer(copy)
   mendIdsThatAreNotUuids(copy, notes)
   mendRepeatedKeys(schedule, issuer, notes)
@@ -1404,7 +1425,7 @@ function convertStamp(stamp, notes) {
 function convertChangeLog(changeLog, notes) {
   const rows = arrayOf(changeLog).map((row, index) => ({ row, index }))
   rows.sort((a, b) => (a.row.ordinal ?? 0) - (b.row.ordinal ?? 0) || a.index - b.index)
-  return rows.map(({ row, index }) => within(`/changeLog/${index}`, () => {
+  return rows.map(({ row, index }) => within(pointerOfRow('/changeLog', row, index), () => {
     /** @type {Obj} */
     const out = {}
     const changedAt = utcInstant(row.changedAt, 'changeLog.changedAt')
@@ -1432,13 +1453,13 @@ function convertChangeLog(changeLog, notes) {
  */
 function convertTaskGroups(schedule, settings, notes) {
   const alphaGroups = arrayOf(schedule.taskGroups)
-  const ids = new Set(alphaGroups.map((group, index) => /** @type {string} */ (within(`/schedule/taskGroups/${index}`, () => uuid(group.id, 'A task group id')))))
+  const ids = new Set(alphaGroups.map((group, index) => /** @type {string} */ (within(pointerOfRow('/schedule/taskGroups', group, index), () => uuid(group.id, 'A task group id')))))
   /** @type {Map<string, Obj>} */
   const alphaById = new Map()
   for (const group of alphaGroups) alphaById.set(/** @type {string} */ (uuid(group.id, 'A task group id')), group)
   /** @type {Map<string | null, Obj[]>} */
   const children = new Map()
-  alphaGroups.forEach((group, index) => within(`/schedule/taskGroups/${index}`, () => {
+  alphaGroups.forEach((group, index) => within(pointerOfRow('/schedule/taskGroups', group, index), () => {
     const parent = uuid(group.parentId, `The parentId of task group ${group.id}`) ?? null
     if (parent !== null && !ids.has(parent)) {
       throw new Refusal('invalidAlphaDocument', `Task group ${group.id} names the parent task group ${group.parentId}, which the document does not hold.`)
@@ -1560,7 +1581,7 @@ function convertScheduleData(schedule, groups, sessionIdOf, notes) {
   // Calendars.
   const calendarRows = arrayOf(schedule.calendars).map((row, index) => ({ row, index }))
   calendarRows.sort((a, b) => (a.row.ordinal ?? 0) - (b.row.ordinal ?? 0) || a.index - b.index)
-  const calendars = calendarRows.map(({ row, index }) => within(`/schedule/calendars/${index}`, () => convertCalendar(row, notes)))
+  const calendars = calendarRows.map(({ row, index }) => within(pointerOfRow('/schedule/calendars', row, index), () => convertCalendar(row, notes)))
   put(out, 'calendars', calendars)
   put(out, 'passthroughCalendars', passthroughList(calendars.map((one) => ({ uid: one.uid })), carriedOf('Calendar'), 'precedingCalendarUid'))
 
@@ -1781,7 +1802,7 @@ function convertTasks(schedule, groups, sessionIdOf, notes) {
       notes.add('A second task group member row for one task was dropped; GRS JSON 2.0.0 puts each task in exactly one task group', member.taskUid)
       continue
     }
-    const groupId = within(`/schedule/taskGroupMembers/${index}`, () => {
+    const groupId = within(pointerOfRow('/schedule/taskGroupMembers', member, index), () => {
       const id = /** @type {string} */ (uuid(member.taskGroupId, `The task group of task ${uidName(member.taskUid)}`))
       if (!groups.ids.has(id)) throw new Refusal('invalidAlphaDocument', `Task ${uidName(member.taskUid)} is in task group ${id}, which the document does not hold.`)
       return id
@@ -1814,7 +1835,7 @@ function convertTasks(schedule, groups, sessionIdOf, notes) {
     const parent = uids.has(task.parentTaskUid) ? task.parentTaskUid : null
     if (task.parentTaskUid !== null && task.parentTaskUid !== undefined && parent === null) {
       const message = `Task ${uidName(task.uid)} names the parent task ${uidName(task.parentTaskUid)}, which the document does not hold.`
-      within(`/schedule/tasks/${index}`, () => { throw new Refusal('invalidAlphaDocument', message) })
+      within(pointerOfRow('/schedule/tasks', task, index), () => { throw new Refusal('invalidAlphaDocument', message) })
     }
     const list = children.get(parent) ?? []
     list.push({ task, index })
@@ -1844,7 +1865,7 @@ function convertTasks(schedule, groups, sessionIdOf, notes) {
   if (visited.size !== uids.size) throw new Refusal('invalidAlphaDocument', 'The WBS has a cycle: some tasks cannot be reached from the top level.')
 
   const plans = plannedDatesOf(alphaTasks, schedule.project, notes)
-  const list = alphaTasks.map((task, index) => within(`/schedule/tasks/${index}`, () => convertTask(task, {
+  const list = alphaTasks.map((task, index) => within(pointerOfRow('/schedule/tasks', task, index), () => convertTask(task, {
     groupId: memberOf.get(task.uid),
     visual: visualOf.get(task.uid) ?? {},
     origin: originOf.get(task.uid),
@@ -2112,7 +2133,7 @@ function convertBaselineTasks(rows, notes, finishTime) {
   /** @type {Obj[]} */
   const out = []
   for (const [index, row] of arrayOf(rows).entries()) {
-    const { start, finish } = within(`/schedule/baselineTasks/${index}`, () => ({
+    const { start, finish } = within(pointerOfRow('/schedule/baselineTasks', row, index), () => ({
       start: dateTime(row.start, `The baseline start of task ${uidName(row.uid)}`, sideOfAlpha(row, 'start'), finishTime),
       finish: dateTime(row.finish, `The baseline finish of task ${uidName(row.uid)}`, sideOfAlpha(row, 'finish'), finishTime),
     }))
@@ -2155,7 +2176,7 @@ function convertHighlightBoxes(rows, groups, notes) {
   /** @type {Obj[]} */
   const out = []
   for (const [index, row] of arrayOf(rows).entries()) {
-    const { id, start, finish, top, bottom } = within(`/schedule/highlightBoxes/${index}`, () => {
+    const { id, start, finish, top, bottom } = within(pointerOfRow('/schedule/highlightBoxes', row, index), () => {
       const id = /** @type {string} */ (uuid(row.id, 'A highlight box id'))
       return {
         id,
@@ -2209,7 +2230,7 @@ function convertCommentBoxes(rows, groups, targets, notes) {
   /** @type {Obj[]} */
   const out = []
   for (const [index, row] of arrayOf(rows).entries()) {
-    const { id, target } = within(`/schedule/commentBoxes/${index}`, () => {
+    const { id, target } = within(pointerOfRow('/schedule/commentBoxes', row, index), () => {
       const id = /** @type {string} */ (uuid(row.id, 'A comment box id'))
       return { id, target: leaderTargetOf(row, id, groups, targets, notes) }
     })

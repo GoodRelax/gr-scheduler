@@ -437,7 +437,8 @@ export function updateTimeAfterEarlierOnes(now: string, held: HeldDocument): str
     .map((time) => Date.parse(time ?? ''))
     .filter((time) => time >= nowMs && time <= nowMs + MS_PER_DAY)
   if (earlier.length === 0) return now
-  return new Date(Math.max(...earlier) + MS_PER_SECOND).toISOString().replace(/\.\d+Z$/, 'Z')
+  const latest = earlier.reduce((first, second) => Math.max(first, second))
+  return new Date(latest + MS_PER_SECOND).toISOString().replace(/\.\d+Z$/, 'Z')
 }
 
 // Spec: T-067, AG-3, AG-10, FR-063, IMPS-212, IMPS-213, IMPS-217, IMPS-1064, IMPS-575, IMPS-2113, CV-3

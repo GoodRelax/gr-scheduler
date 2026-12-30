@@ -2,10 +2,13 @@
 
 import { isAbsolute } from 'node:path'
 
+import { BACKUP_SUFFIX } from './cli-io'
+
 const FILE_ERROR_CAUSES = Object.freeze({
   ENOENT: 'no such file',
   EACCES: 'permission denied',
   EPERM: 'operation not permitted',
+  EBUSY: 'in use by another program',
   EEXIST: 'file already exists',
   EISDIR: 'is a directory',
   ENOTDIR: 'not a directory',
@@ -43,12 +46,20 @@ function isAbsolutePath(path: string | undefined): path is string {
   return path !== undefined && isAbsolute(path)
 }
 
+// Why: a message that gives a .bak the name of the schedule hides which file the OS refused.
+/** @purity pure */
+function givenNameOf(path: string, givenName: string, resolvedPaths: readonly string[]): string {
+  const isBackup = path.endsWith(BACKUP_SUFFIX) && resolvedPaths.includes(path.slice(0, -BACKUP_SUFFIX.length))
+  return isBackup ? `${givenName}${BACKUP_SUFFIX}` : givenName
+}
+
 /** @purity pure */
 export function fileErrorMessageOf(error: unknown, givenName: string, resolvedPaths: readonly string[]): string {
   const failure = error instanceof Error ? error as FileSystemError : undefined
   const code = failure?.code
   if (code !== undefined && Object.hasOwn(FILE_ERROR_CAUSES, code)) {
-    return `${givenName}: ${FILE_ERROR_CAUSES[code as keyof typeof FILE_ERROR_CAUSES]}`
+    const refusedPath = failure?.dest ?? failure?.path ?? ''
+    return `${givenNameOf(refusedPath, givenName, resolvedPaths)}: ${FILE_ERROR_CAUSES[code as keyof typeof FILE_ERROR_CAUSES]}`
   }
   const message = failure?.message ?? String(error)
   const absolutePaths = [...new Set([...resolvedPaths, failure?.path, failure?.dest].filter(isAbsolutePath))]
@@ -56,7 +67,7 @@ export function fileErrorMessageOf(error: unknown, givenName: string, resolvedPa
   const alternatives = absolutePaths
     .sort((first, second) => second.length - first.length)
     .map((path) => path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-  return message.replace(new RegExp(alternatives.join('|'), 'g'), () => givenName)
+  return message.replace(new RegExp(alternatives.join('|'), 'g'), (path) => givenNameOf(path, givenName, resolvedPaths))
 }
 
 /** @purity non-pure */

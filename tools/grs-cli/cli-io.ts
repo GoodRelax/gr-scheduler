@@ -27,6 +27,7 @@ export type PublishedFileOutcome =
   | { readonly kind: 'published' }
   | { readonly kind: 'publishedWithKeptBackup'; readonly keptBackupName: string }
 
+export const BACKUP_SUFFIX = '.bak'
 export const FILE_CHANGED_MESSAGE = 'the file changed while editing'
 
 // Why: a conversion keeps a dated backup whatever the age of the last one; another edit keeps one after 15 minutes (IMPS-2253).
@@ -58,11 +59,12 @@ export interface AutoBackupCleanup {
 }
 
 export type ScheduleWriteOutcome = KeptPublicationFiles & ((PublishedFileOutcome & AutoBackup)
-  | { readonly kind: 'fileChanged'; readonly recoveryMessage?: string })
+  | (AutoBackup & { readonly kind: 'fileChanged'; readonly recoveryMessage?: string }))
 export type ExportWriteOutcome = KeptPublicationFiles & (
   | (PublishedFileOutcome & { readonly path: string; readonly backupPath: string | null })
   | { readonly kind: 'fileExists'; readonly path: string }
-  | { readonly kind: 'sourceAlias' | 'sourceChanged' | 'destinationNotFile' | 'destinationOutsideDirectory' })
+  | { readonly kind: 'sourceChanged'; readonly recoveryMessage?: string }
+  | { readonly kind: 'sourceAlias' | 'destinationNotFile' | 'destinationOutsideDirectory' })
 
 export interface CliIo {
   resolveFilePath(path: string): string

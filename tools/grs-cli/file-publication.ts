@@ -3,11 +3,9 @@
 import { renameSync } from 'node:fs'
 import { isAbsolute, parse, relative } from 'node:path'
 
-import type { FileIdentity, PublishedFileOutcome } from './cli-io'
-import { placeWithoutReplacing, readDirectoryEntry, removeFile, removeOwnedFile } from './file-entries'
+import { BACKUP_SUFFIX, type FileIdentity, type PublishedFileOutcome } from './cli-io'
+import { placeWithoutReplacing, removeFile, removeOwnedFile } from './file-entries'
 import { fileErrorMessageOf, hasErrorCode } from './file-messages'
-
-export const BACKUP_SUFFIX = '.bak'
 
 export interface PublicationFiles {
   readonly path: string
@@ -184,8 +182,8 @@ function publicationEffectsOf(
     keepPreviousBackup: () => runBackupStep(givenName, 'ENOENT', () => renameSync(backupPath, keptPath)),
     /** @purity non-pure */
     restorePreviousBackup() {
-      if (readDirectoryEntry(backupPath) !== undefined) throw new Error('backup name is occupied during recovery')
-      renameSync(keptPath, backupPath)
+      placeWithoutReplacing(keptPath, backupPath)
+      removeFile(keptPath)
     },
     /** @purity non-pure */
     discardPreviousBackup: () => removeFile(keptPath),
