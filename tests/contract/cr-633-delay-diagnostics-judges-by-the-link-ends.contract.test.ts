@@ -265,7 +265,8 @@ describe('CR-633 T-313 BD-1 -- a started task ends the remaining days after the 
     expect(terminalDelayOf(report, T)).toBe(0)
   })
 
-  // Spec: T-019 PA-3 / PA-4 -- a suspension carries isSuspended true, with or without plannedResume
+  // Spec: PA-3, PA-4
+  // Why: a suspension carries isSuspended true, with or without plannedResume.
   const suspended = (resumePart: Loose): DelayDiagnosisReport =>
     single(F(5, 19), { start: S(5, 10), finish: F(5, 14), actualStart: S(5, 10), actualStop: F(5, 11), isSuspended: true, ...resumePart })
 

@@ -394,7 +394,8 @@ describe('FR-012: reading GRS JSON counts the stored completion again from the i
     ],
   )
 
-  // Spec: MR-12, IMPS-469 -- the percent is counted from the dates; the file's PercentComplete only fills a missing actual
+  // Spec: MR-12, IMPS-469
+  // Why: the percent is counted from the dates; the file's PercentComplete only fills a missing actual.
   it('counts the percent of an MSPDI task from its dates, not from the PercentComplete written in the file', () => {
     const extra = `<ActualStart>${april(8, '08:00')}</ActualStart><Stop>${april(8, '12:00')}</Stop><PercentComplete>10</PercentComplete>`
     const read = readDocument(mspdiOf(taskXml(1, april(8, '08:00'), april(8, '17:00'), extra), '', STANDARD_WEEK))

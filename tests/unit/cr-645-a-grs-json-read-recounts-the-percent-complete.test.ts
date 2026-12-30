@@ -155,7 +155,8 @@ describe('FR-012: documentFromJson gives a document whose percent is counted fro
     expect(percentOf(read.document, 5)).toBe(60)
   })
 
-  // Spec: FR-012, IMPS-459 -- no percent is stored, so a write and a read give the same document
+  // Spec: FR-012, IMPS-459
+  // Why: No percent is stored, so a write and a read give the same document.
   it('a document written and read again holds no percent key and counts the same percents', () => {
     const written = jsonFromDocument((read.document) as never)
     expect(written).not.toContain('percentComplete')

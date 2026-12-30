@@ -10,7 +10,8 @@ const S_25 = settingNumber('T-201', 'S-25')
 const S_26 = settingNumber('T-201', 'S-26')
 const S_27 = settingNumber('T-201', 'S-27')
 
-// Spec: T-019 PA-3 (suspended with plannedResume), PA-4 (suspended without it, the undecided icon)
+// Spec: PA-3, PA-4
+// Why: PA-3 is suspended with plannedResume; PA-4 is suspended without it and draws the undecided icon.
 const stopped = (isResumeDecided: boolean) => ({
   actualStart: day(5),
   actualStop: day(8),

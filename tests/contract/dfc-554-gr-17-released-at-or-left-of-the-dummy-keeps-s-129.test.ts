@@ -215,7 +215,8 @@ describe('DFC-554 table T-266 GA-6: released on the dummy day', () => {
     expect(task.actualStop, 'FR-011 (MUST): stop is not before the floor day').toBe(finishSide(DUMMY_DAY))
     expect(signedLength(DUMMY_DAY, DUMMY_DAY), 'FR-043 / FR-011: same start and last day is one day, not zero').toBe(1)
     expect(task.isSuspended).toBeUndefined()
-    // Spec: UF-75, IMPS-459 -- the percent is counted, never stored (CR-949)
+    // Spec: UF-75, IMPS-459
+    // Why: the percent is counted, never stored (CR-949).
     const percent = percentOfUid(result.document, task.uid)
     expect(percent, 'UF-75: integer, 0 or more').toBeGreaterThanOrEqual(0)
     expect(Number.isInteger(percent)).toBe(true)

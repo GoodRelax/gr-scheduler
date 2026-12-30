@@ -1,7 +1,7 @@
 // File: t-019-actual-stop: gives a test task written as started and unfinished the actual stop that table T-019 asks of it.
 // @purity pure
 
-// Spec: T-019 (PA-2, PA-3, PA-4), IMPS-388, RS-120
+// Spec: T-019, PA-2, PA-3, PA-4, IMPS-388, RS-120
 // Why: before CR-949 a started task could omit its stop; T-019 now refuses that combination, so a test that writes a started
 // task without a stop means the shortest actual GRS draws, which ends on the day it began (FR-011 counts that day as one).
 // Trap: a date-only actualStart keeps a date-only stop, which the finish side reads as the end of the same day (WT-5).

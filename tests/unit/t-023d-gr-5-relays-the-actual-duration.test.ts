@@ -477,7 +477,8 @@ describe('表 T-245 GO-5 -- grabbing the actual bar left end', () => {
     expect(dayPart(taskOf(built.loop, PLAIN_UID).actualStart)).toBe(released)
   })
 
-  // Spec: UF-75, FR-012 -- the percent is counted from the dates the drag wrote
+  // Spec: UF-75, FR-012
+  // Why: The percent is counted from the dates the drag wrote.
   it('counts the percent from the length FR-011 counts from the new start (FR-012)', () => {
     const built = stage()
 

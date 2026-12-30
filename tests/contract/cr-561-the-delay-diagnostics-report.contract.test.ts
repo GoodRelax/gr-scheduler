@@ -658,7 +658,8 @@ describe(`FR-132 -- ${FR_132_NOT_DONE}`, () => {
 describe(`FR-131 -- ${FR_131_ONE_EACH}`, () => {
   const report = (): Report => diagnose(TRUST(STATUS))
 
-  // Spec: VC-4 (VC-5 is retired by CR-949)
+  // Spec: VC-4
+  // Why: VC-5 is retired by CR-949.
   it('VC-4 (T-310): one finding names C by uid and name, at the layer T-310 gives', () => {
     const found = namesTask(report(), 'VC-4', C)
     expect(found.length).toBeGreaterThan(0)
