@@ -254,6 +254,8 @@ test('a long text dropped from outside on a field with chosen characters keeps t
     expect(await name.inputValue()).toBe(held)
     expect(held.startsWith('KEEPME'), 'the chosen characters stay').toBe(true)
     expect(held.indexOf('DDDDDD'), 'the dropped text stands where it was dropped, not at the head').toBeGreaterThan(6)
+    expect(held.endsWith('k'), 'the field keeps its own characters after the dropped text, not only before it').toBe(true)
+    expect(held.replace('DDDDDD', ''), 'the dropped six stand in one run inside the original text').toBe(start)
     expect([...held].length).toBe(512)
   })
 })

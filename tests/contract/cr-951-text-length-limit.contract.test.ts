@@ -632,6 +632,13 @@ describe('IMPS-2225 an empty text a command carries into a column with a least o
     expect(result.ok ? [] : result.refusals.map((one) => one.what)).toEqual([`${key} must hold 1 to ${max} characters; to remove ${key}, list ${clearPath} in clear`])
   })
 
+  it('Given a task group, When editTaskGroup sets a name or allowedEditorGroupName to an empty text, Then only the name refusal names a clear: the other clear is refused too (FR-111)', () => {
+    const empty = (key: string) => lengthRefusalsOf({ type: 'editTaskGroup', taskGroupId: 'g', set: { [key]: '' } }).map((one) => one.what)
+    const most = (key: string) => TEXT_COLUMN_LENGTHS[`TaskGroup.${key}` as TextColumn].max
+    expect(empty('name')).toEqual([`name must hold 1 to ${most('name')} characters; to remove name, list /name in clear`])
+    expect(empty('allowedEditorGroupName')).toEqual([`allowedEditorGroupName must hold 1 to ${most('allowedEditorGroupName')} characters`])
+  })
+
   it('Given a text one over the limit, When it is refused, Then the sentence names no clear: only an empty text has one', () => {
     const result = editDocument(start(), { type: 'editTask', taskUid: UID, set: { name: text(513) } } as never, LIMITS, 'Group')
     expect(result.ok ? [] : result.refusals.map((one) => one.what)).toEqual(['name must hold 1 to 512 characters'])

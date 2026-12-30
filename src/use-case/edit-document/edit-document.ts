@@ -79,7 +79,8 @@ export {
 
 import { EDIT_TASK_CLEARS, editTask, type TaskCommand } from './edit-task'
 import { actualOrderRefusalOf } from './task-plan-actual'
-import { EDIT_TASK_GROUP_CLEARS, editTaskGroup, type TaskGroupCommand } from './edit-task-group'
+import { editTaskGroup, type TaskGroupCommand } from './edit-task-group'
+import { acceptedTaskGroupClears } from './task-group-look'
 import { editDependency, type DependencyCommand } from './edit-dependency'
 import { commentBoxClears, editAnnotation, NO_DRAWN_TIPS, type AnnotationCommand, type DrawnTipLanePercents } from './edit-annotation'
 import { EDIT_RESOURCE_CLEARS, editResource, type ResourceCommand } from './edit-resource'
@@ -818,7 +819,7 @@ function overLongTextRefusals(command: DocumentCommand): readonly Refusal[] {
 /** @purity pure */
 function clearsOf(type: string): readonly string[] {
   if (type === 'editTask') return EDIT_TASK_CLEARS
-  if (type === 'editTaskGroup') return EDIT_TASK_GROUP_CLEARS
+  if (type === 'editTaskGroup') return acceptedTaskGroupClears()
   if (type === 'editCommentBox') return commentBoxClears()
   if (type === 'editResource') return EDIT_RESOURCE_CLEARS
   return type === 'editProject' ? EDIT_PROJECT_CLEARS : []
