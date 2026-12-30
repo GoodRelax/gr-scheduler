@@ -14,7 +14,9 @@ export const OPEN_CHOOSER_ROW: FileFlowSurfaceName = 'U-56'
 
 export const DIFFERENCE_REVIEW_ROW: FileFlowSurfaceName = 'U-61'
 
-const FLOW_SURFACE_ROWS: ReadonlySet<string> = new Set<FileFlowSurfaceName>([OPEN_CHOOSER_ROW, DIFFERENCE_REVIEW_ROW, 'U-62'])
+// Spec: OP-24, IMPS-1033, T-290
+// Why: every surface the file flow raises tells the flow when it closes; U-72 and U-73 left out kept the flow waiting after Cancel.
+const FLOW_SURFACE_ROWS: ReadonlySet<string> = new Set<FileFlowSurfaceName>([OPEN_CHOOSER_ROW, DIFFERENCE_REVIEW_ROW, 'U-62', 'U-72', 'U-73'])
 
 type PanelShowing = 'selection' | 'documentSettings' | null
 

@@ -94,6 +94,30 @@ describe('OP-24 -- an MSPDI export shows U-73 before it writes', () => {
     expect(built.last().openModal).toBeNull()
     expect(built.written).toEqual([])
   })
+
+  // Spec: OP-24, T-290
+  // Why: SWS-8 found the flow left waiting after a Cancel or a close, so the next open raised nothing.
+  it('after Cancel or a close of U-73, the next open raises U-56', async () => {
+    for (const close of [{ confirmationAnswer: 'cancel' }, null] as const) {
+      const built = await shellStage({ document: here() })
+      await built.exportAs('IO-1', built.file('out.xml', new Uint8Array(0)), { isLimitationsLeftOpen: true })
+      if (close === null) await built.press(EXPORT_LIMITATIONS(), 'IC-52')
+      else await built.press(EXPORT_LIMITATIONS(), null, close)
+      expect(built.last().openModal, JSON.stringify(close)).toBeNull()
+      await built.open(built.file('theirs.json', UTF8.encode(JSON.stringify(here()))))
+      expect(built.last().openModal?.surface, JSON.stringify(close)).toBe(OPEN_CHOOSER())
+    }
+  })
+
+  // Spec: OP-24, T-290
+  it('after Cancel on U-72, the next open raises U-72 again', async () => {
+    const built = await shellStage({ document: here() })
+    await built.open(built.file('theirs.xml', mspdiBytes(false)), { isLimitationsLeftOpen: true })
+    await built.press(IMPORT_LIMITATIONS(), null, { confirmationAnswer: 'cancel' })
+    expect(built.last().openModal).toBeNull()
+    await built.open(built.file('theirs.xml', mspdiBytes(false)), { isLimitationsLeftOpen: true })
+    expect(built.last().openModal?.surface).toBe(IMPORT_LIMITATIONS())
+  })
 })
 
 // Spec: OP-4, QN-22, MR-16
