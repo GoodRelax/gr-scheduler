@@ -34256,8 +34256,8 @@
     "ja": "badFileName"
    },
    "definition": {
-    "en": "fileName is not a relative file name inside the save folder.",
-    "ja": "fileName が、保存先のフォルダの中の相対のファイル名でない。"
+    "en": "fileName is not a relative file name inside the save folder (in GRS CLI, inside the folder where GRS CLI starts), or fileName names the file that GRS CLI reads.",
+    "ja": "fileName が、保存先のフォルダ（GRS CLI では GRS CLI を起動したフォルダ）の中の相対のファイル名でない。または、GRS CLI が読むファイルを指す。"
    },
    "xGroup": "refusals",
    "xParent": "agentApiReason",

@@ -21,7 +21,7 @@
 - R1b（EARS）—— 1 文に 1 つの規則を入れた。断る場合は「もし 〜 場合、`GRS CLI` は、〜で断ること」の形にし、断った後に残るファイルの中身も書いた。
 - A.3（仕様が決めていない振る舞い）—— 書く途中の失敗、`.bak` を戻せない場合、`.bak.v1` が既にある場合、リンク、読み取り専用、中身が変わらない命令を 1 つずつ決めた。
 - R2 の DRY —— 名の規則は 表 T-035 の `AG-12` の ⑨、違いの欄は 表 T-760、刻印の照合は `AG-2`、検査は `FR-023` を指し、写さなかった。
-- NDD（NEIM・OKPN・OMPV）—— 足した名と使う名を 4 節の表で 1 つずつ確かめた。OKPN を破る名は 0 件。OMPV を破る値は 1 件で、GRS CLI の答えの `refusedBy` の `relay` が GRS Relay と GRS CLI の 2 つを指す（BGQA142 の問 1）。
+- NDD（NEIM・OKPN・OMPV）—— 足した名と使う名を 4 節の表で 1 つずつ確かめた。OKPN を破る名は 0 件。今の GRS CLI の OMPV を破る値は 2 件で、`refusedBy` の `relay` が GRS Relay と GRS CLI の 2 つを指すこと（BGQA142 の問 1）と、`badFileName` が名の誤りとファイルの変化の 2 つを指すこと（決定 11 で直す）である。
 
 ### ③ 持ち主に**問わずに決めた**こと（**覆してよい**）
 
@@ -29,11 +29,13 @@
 - 決定 2: `IMPS-2198`（AI Usage Note を使わない所）は変えない。`IMPS-2198` が禁じるのは画面と検索と MSPDI であり、AI が名指して読む `readTasks` は含まない。検索と絞り込みの条件にも足さない。
 - 決定 3: 空の `taskUids`・`progressStatuses` は、条件に数えない（指摘 F-14）。`AM-39` の説明は前から「空なら絞らない」であり、`IMPS-2157` に同じ規則を書いた。
 - 決定 4: GRS CLI は、`GRS JSON` の 1.x のファイルを変換してから直す。`JDG-5017` は、ページが重くならないように、変換をページから外してコンバーターのページに移した。GRS CLI はページの重さに関わらず、CR-951 の決定 14 も GRS CLI の変換を残すので、今の動きを変えない。
-- 決定 5: 今の形式より古いファイルなら、どの版からでも、変換前の中身を別の控えに 1 つ残し、後の書き込みで上書きしない。同じ名の控えが既にあるときは断る。今の GRS CLI は 1.x だけを `<ファイル名>.bak.v1` に残すので、α 版の見本を 2 回直すと元の中身がどこにも残らない（9 節の測定）。控えの名は BGQA142 の問 2 で決める。
+- 決定 5: メジャーの版が今より古いファイルなら、α 版と先行 β 版も含めて、変換前の中身を別の控えに 1 つ残し、後の書き込みで上書きしない。同じ名の控えが既にあるときは断る。今の GRS CLI は 1.x だけを `<ファイル名>.bak.v1` に残すので、α 版の見本を 2 回直すと元の中身がどこにも残らない（9 節の測定）。控えの名は BGQA142 の問 2 で決める。
 - 決定 6: ファイルに鍵は掛けない。確かめと置き換えの間に別の書き手が書く余地は、`FR-397` の根拠に代償として書いた。
 - 決定 7: 組み立ては、起動したフォルダによらず同じバイト列にする（`IMPS-2273`）。今の `build-standalone.mjs` は、起動したフォルダが違うと違うバイト列を作る（9 節の測定）。
 - 決定 8: 配る GRS CLI のファイルも `dist-relay/` にコミットする。プラグインの組み立てがコミットした MCP バンドルから写すのと同じ形になり、違いを点検できる。
-- 決定 9: `Agent API` の版は上げない。CR-949 の規則（版は main に公開するときだけ上げ、β は 2.0.0）に従う。
+- 決定 9: `Agent API` の版は、本 CR だけのためには上げない。土台の `AG-1` は呼び方が変わったら版を上げると定め、最新の版 4.2.0 はまだ公開していない。未公開の版の指紋は、版を分け合う CR の最後の形に差し替えてよい（`cr-822` の試験の 4.1.0 の注の前例）。コードの PR は CR-949（β の版を 2.0.0 にそろえる）の後に入れ、CR-949 が置く未公開の版の指紋を差し替える。
+- 決定 11: エクスポートの間に読んだファイルが変わったときは、`badFileName` ではなく `fileChanged` で断る。名は正しいので、`badFileName` は 2 つの意味を持つことになる（OMPV）。中身だけの変化も見る。
+- 決定 12: 「古い `GRS` は開けない」と告げるのは、メジャーの版が上がるときだけにする。`IMPS-1008` は、読めない列の無い新しいマイナーの文書を `GRS` に開かせる。
 - 決定 10: 断りの答えの形と `refusedBy` の値は、仕様に書かなかった。今の GRS CLI は、断る理由によって 3 通りに答える（`page` の JSON、`relay` の JSON、標準エラーの文だけ）。BGQA142 の問 1 の答えで `IMPS-2264` に足す。
 
 ---
@@ -47,7 +49,7 @@
 | `spec-ch5-01.md` | 要求の数を 188 に、起点のユニットを持たない要求を 13 に直し、`FR-397`〜`FR-400` の確かめる手立てを書いた |
 | `_source/agent-api-members.json` | `AM-39` の `columnKeys` の説明、`AV-45`・`AV-47` に `aiUsageNote` |
 | `_source/glossary.json` | `columnKeys` の説明を直し、`GRS CLI`・`fileChanged`・`writerName` を足した |
-| `08-10-test.md` | `UC-013` に `SCN-430`〜`SCN-445` を足した |
+| `08-10-test.md` | `UC-013` に `SCN-430`〜`SCN-452` を足した |
 | 生成物 | `tbl-agent-api-members.md`・`tbl-row-id-prefixes.md`・`agent-api-members.ts`・`mcp-tool-descriptions.json`・`test-inventory.md`・用語集の確かめの 2 つの表（`npm run gen` の各段） |
 
 `docs/spec/A-appendix.md` は変えていない。変更履歴の行は `docs/development-records/changelog.md` にあり、10 節に文を添える。
@@ -58,13 +60,13 @@
 | --- | --- | --- |
 | 要求（uid） | +4 | 247 → 251 |
 | 表 | +4 | 421 → 425 |
-| 表の行（`IMPS-`） | +30（12・5・5・8） | 登録簿の歩いた行 5995 → 6025 |
+| 表の行（`IMPS-`） | +31（13・5・5・8） | 登録簿の歩いた行 5995 → 6026 |
 | 図 | 0 | 33 → 33 |
-| 場面 | +16 | `SCN-430`〜`SCN-445` |
+| 場面 | +23 | `SCN-430`〜`SCN-452` |
 
 ### 1.2 新しい ID
 
-`FR-397`〜`FR-400`、表 T-769〜表 T-772、`IMPS-2240`〜`IMPS-2251`・`IMPS-2255`〜`IMPS-2259`・`IMPS-2262`〜`IMPS-2266`・`IMPS-2270`〜`IMPS-2277`、`SCN-430`〜`SCN-445`。2026-12-30 に当てる直前に、取得した枝の全部を `git grep` で調べ、どの枝の番号とも重ならないことを確かめた（CR-951 が `FR-396`・`T-768`・`IMPS-2230` まで、CR-953 が `SCN-423` までを使う）。
+`FR-397`〜`FR-400`、表 T-769〜表 T-772、`IMPS-2240`〜`IMPS-2252`・`IMPS-2255`〜`IMPS-2259`・`IMPS-2262`〜`IMPS-2266`・`IMPS-2270`〜`IMPS-2277`、`SCN-430`〜`SCN-452`。2026-12-30 に当てる直前に、取得した枝の全部を `git grep` で調べ、どの枝の番号とも重ならないことを確かめた（CR-951 が `FR-396`・`T-768`・`IMPS-2230` まで、CR-953 が `SCN-423` までを使う）。
 
 ---
 
@@ -112,7 +114,7 @@
 | `src/adapter/agent-api-endpoint/task-rows-answer.ts` | `aiUsageNote` の列。既定の列から除く。今は型検査が 2 件赤い |
 | `tests/contract/cr-765-t-400-the-value-types.contract.test.ts` | `AV-45` の欄の並びに `aiUsageNote` |
 | `tests/contract/cr-822-a-call-shape-change-raises-the-agent-api-version.contract.test.ts` | 指紋。版は β の公開までの版を分け合う（決定 9） |
-| `tools/grs-cli/grs-cli-core.ts`・`node-io.ts`・`file-publication.ts`・`cli-io.ts` | 変換前の控えを、1.x だけでなく α 版・先行 β 版を含む古い形式の全部で残す（`IMPS-2244`、`SCN-435`・`SCN-436`）。名は BGQA142 の問 2、断りの答えは問 1。`grs-cli-core.test.ts` の `.bak.v1` を読む試験も新しい名に直す |
+| `tools/grs-cli/grs-cli-core.ts`・`node-io.ts`・`file-publication.ts`・`cli-io.ts` | 変換前の控えを、1.x だけでなく α 版・先行 β 版を含む古い形式の全部で残す（`IMPS-2252`、`SCN-435`・`SCN-436`）。名は BGQA142 の問 2、断りの答えは問 1。`grs-cli-core.test.ts` の `.bak.v1` を読む試験も新しい名に直す |
 | `tools/grs-cli/build-standalone.mjs` | 起動したフォルダによらない組み立て（`IMPS-2273`）、版の埋め込み（`IMPS-2274`） |
 | `tools/grs-cli/grs-cli-core.ts`・`cli-help-text.ts`・`README.md` | `Spec:` の行（`FR-397`〜`FR-399` と行の ID。検査 97 が読む）、`columnKeys` の説明、BGQA142 の答え（`refusedBy`・版の見せ方・仮の名の印） |
 | `tools/build_relay_plugin.mjs`・`tools/relay-plugin/`（PR 304） | `cli/` と `skills/` を写す、README の Node.js の版（今は 18 以上）と GRS CLI の段、`plugin.json` と `marketplace.json` の説明文（BGQA142 の問 5）、写しの点検 |
@@ -123,6 +125,23 @@
 | `docs/download/index.html` | GRS CLI の段（BGQA142 の問 4） |
 | `docs/release-notes/` | GRS CLI を配り始めたこと、要る Node.js |
 | `tests/unit/grs-cli/`・`tests/contract/` | 6 節の試験 |
+
+### 5.1 今の GRS CLI の動きと仕様が違う所
+
+コードの PR は、次の所の動きを変える。ほかの行は、今の動きを書いたものである。
+
+| 行 | 今の動き | 仕様 |
+| --- | --- | --- |
+| `IMPS-2252` | `1.` で始まる版だけを `<ファイル名>.bak.v1` に残す | α 版と先行 β 版も残す。名は BGQA142 の問 2 |
+| `IMPS-2252` | `<ファイル名>.bak.v1 already exists` とだけ告げる | 控えを別の名に移せば書けることも告げる |
+| `IMPS-2244` | 2.0.0 から 2.1.0 でも「開けない」と告げる | メジャーの版が上がるときだけ告げる |
+| `IMPS-2243` | 控えの許可が 0600 になる | 元のファイルと同じ許可 |
+| `IMPS-2248` | `--writerName ""` を、ファイルを読んだ後に終了コード 1 で断る | 読む前に、使い方の誤り（終了コード 2）として断る |
+| `IMPS-2256` | 読んだファイルの実体の違いだけを見て、`badFileName` で断る | 中身の違いも見て、`fileChanged` で断る |
+| `IMPS-2262` | 知らない名（例 `fooBar`）にも `needs the GRS page` と答える | 表 T-107 の名だけにページが要ると告げ、ほかの名は知らない名として断る |
+| `IMPS-2273` | 起動したフォルダが違うと違うバイト列になる | 同じバイト列 |
+| `IMPS-2274` | 版を持たない | `grsRelayBuiltAt` の版。見せ方は BGQA142 の問 3 |
+| 断りの答え | 読み取り専用・控えを書けない・ファイルが無いなどの断りは、標準エラーの文だけで、JSON も `reason` も無い | BGQA142 の問 1 の答えの後に `IMPS-2264` に書く。答えまでは手を付けない |
 
 ---
 
@@ -135,7 +154,8 @@
 | `SCN-435`・`SCN-436` | 変換前の控え（α 版・先行 β 版・1.0.0） | 1.x だけ `grs-cli-core.test.ts` にある。α 版と先行 β 版は無い |
 | `SCN-437`・`SCN-439` | ほかの書き手、書く途中の失敗 | `file-publication.test.ts` に近い試験がある |
 | `SCN-440`〜`SCN-442` | エクスポートの名、上書き、使い方の誤り | `grs-cli-core.test.ts` に近い試験がある |
-| `SCN-443`〜`SCN-445` | 配る物 | 無い |
+| `SCN-443`〜`SCN-445`・`SCN-452` | 配る物、組み立ての点検 | 無い。`SCN-444` の版を見る所は、BGQA142 の問 3 の答えの後に決まる |
+| `SCN-446`〜`SCN-451` | 読み取り専用、リンク、ファイルの形、断られた `--dryRun`、別の名のエクスポート、途中の変化 | リンク・許可・別の名は近い試験がある |
 
 ---
 
@@ -153,8 +173,9 @@
 
 | 今の名 | 新しい名 | 本 CR の中の所 |
 | --- | --- | --- |
-| `GRS CLI` | GoodRelax Scheduler Command Line Interface | `FR-397`〜`FR-400` と 表 T-769〜表 T-772 の全部、`SCN-432`〜`SCN-445`、`design-mcp-relay.md` の 6、`spec-ch5-01.md` の 4 行、用語集の `grsCli`・`grsCliFileChanged`・`grsCliWriterName` |
+| `GRS CLI` | GoodRelax Scheduler Command Line Interface | `FR-397`〜`FR-400` と 表 T-769〜表 T-772 の全部、`SCN-432`〜`SCN-452`、`design-mcp-relay.md` の 6、`spec-ch5-01.md` の 4 行、用語集の `grsCli`・`grsCliFileChanged`・`grsCliWriterName` |
 | `GRS Relay` | GoodRelax Scheduler Relay | `FR-400` の題・文・`IMPS-2274`、`SCN-444`、用語集の `grsCli` |
+| スキルの名（本 CR は書いていない） | `gr-scheduler-cli`（BGQA139） | `IMPS-2270` のスキルを作るコードの PR |
 | `grs-cli`（`--writerName` の既定） | `gr-scheduler-cli` | `IMPS-2248`、`SCN-432` |
 | `grs-cli.mjs`・`grs-cli.mjs.sha256` | `gr-scheduler-cli.mjs`・`gr-scheduler-cli.mjs.sha256` | `IMPS-2276`、`SCN-444`、`design-mcp-relay.md` の 6、用語集の `grsCli` |
 
@@ -173,7 +194,7 @@
 - `check.sh` の前（`32ebb7015`）: `FAILURES ABOVE -- red: 58`。後: 58・85・97。
   - 58 —— 基準のブラウザ `msedge` がクラウドに無い。前からの赤である。
   - 85 —— 生成した `agent-api-members.ts` と `mcp-tool-descriptions.json` が `grsApp` と `grsRelay` の入力なので、版の bump を求める（統合役）。
-  - 97 —— 新しい 4 つの要求と 30 行に、まだコードと試験の `Spec:` が無い（`leaf-unbuilt` 3 → 7、`below-unbuilt` 390 → 420）。コードの PR が `Spec:` の行を書くと戻る。
+  - 97 —— 新しい 4 つの要求と 31 行に、まだコードと試験の `Spec:` が無い（`leaf-unbuilt` 3 → 7、`below-unbuilt` 390 → 421）。コードの PR が `Spec:` の行を書くと戻る。
 - `npm run gen:check`: 通った（最後の行 `OK docs/development-records/test-inventory.md is current (1227 test files)`）。
 - `npm run build`: 通った。
 - `npm run typecheck`: 赤 2 件（`task-rows-answer.ts` の 48 行と 137 行に `aiUsageNote` が無い）。コードの PR が直す。
@@ -192,8 +213,9 @@ GRS CLI の動きは、`node tools/grs-cli/build-standalone.mjs --out <file>` �
 
 ## 10. 統合役に書いてほしい台帳の文
 
-- `changelog.md` —— 「⭐ **GRS CLI の書き込みの決まりと配り方の仕様を書いた（`CR-954`）** —— `FR-397`〜`FR-400`、表 T-769〜表 T-772、場面 `SCN-430`〜`SCN-445`。`readTasks` の列に `aiUsageNote` を足した（`AV-45`・`AV-47`、空の `columnKeys` では返さない）。コードは別の PR」。
+- `changelog.md` —— 「⭐ **GRS CLI の書き込みの決まりと配り方の仕様を書いた（`CR-954`）** —— `FR-397`〜`FR-400`、表 T-769〜表 T-772、場面 `SCN-430`〜`SCN-452`。`readTasks` の列に `aiUsageNote` を足した（`AV-45`・`AV-47`、空の `columnKeys` では返さない）。コードは別の PR」。
+- `FR-400` の根拠は `BGQA139` を引く。統合役が BGQA139 の答えに `JDG-` の番号を付けたら、`FR-400` の根拠の番号を差し替える。
 - `rulings.md` の `JDG-4945`・`JDG-4950`・`JDG-4953`・`JDG-4967` —— 着地の欄に「仕様は CR-954（`FR-397`・`FR-400`）。コードは CR-954 のコードの PR」。
 - `defects.md` に足す行の案 1 —— 「GRS CLI の断りの `refusedBy` が、命令の断りでは `page`、ファイルの断りでは `relay` になり、GRS CLI のヘルプ（`relay` は GRS CLI が断ったことを示す）と食い違う。読み取り専用や無いファイルの断りは JSON の答えを返さない。BGQA142 の問 1 の答えで直す」。
-- `defects.md` に足す行の案 3 —— 「GRS CLI が α 版・先行 β 版のファイルを 2 回直すと、変換前の中身がどこにも残らない（`.bak.v1` は 1.x だけ）。`IMPS-2244`・`SCN-435` で直す」。
+- `defects.md` に足す行の案 3 —— 「GRS CLI が α 版・先行 β 版のファイルを 2 回直すと、変換前の中身がどこにも残らない（`.bak.v1` は 1.x だけ）。`IMPS-2252`・`SCN-435` で直す」。
 - `defects.md` に足す行の案 2 —— 「`tools/grs-cli/build-standalone.mjs` は、起動したフォルダが違うと違うバイト列を作る（`IMPS-2273`）」。
