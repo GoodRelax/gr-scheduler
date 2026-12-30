@@ -3187,8 +3187,8 @@
   },
   {
    "specTableRowId": "RS-120",
-   "text": {"ja": "実績と中断のキーの組み合わせが正しくないため、GRS は GRS JSON ファイルを開けません", "en": "GRS cannot open the GRS JSON file because the actual dates and suspension fields conflict."},
-   "nextStep": {"ja": "作成者は元のファイルでタスクの進捗ステータスに合わせて実績と中断のキーを直してください", "en": "The author can correct the actual dates and suspension fields to match the task status in the source file."}
+   "text": {"ja": "実績と中断の組み合わせが合わないタスクがあるので、このファイルは開けません", "en": "A task has actual dates and suspension fields that do not match, so GRS cannot open the file."},
+   "nextStep": {"ja": "元のファイルで、タスクの進捗の状態に合うように実績と中断を直してから開いてください", "en": "Correct the actual dates and suspension fields in the source file to match the progress status of the task, then open the file."}
   },
   {
    "specTableRowId": "RS-96",
@@ -3544,8 +3544,8 @@
   },
   {
    "specTableRowId": "RS-121",
-   "text": {"ja": "GRS は一覧の先行タスクを見つけられなかったため、先行の指定を除きました", "en": "GRS skipped the listed links because GRS could not find the predecessors."},
-   "nextStep": {"ja": "作成者は元のファイルで先行タスクの UID を確認できます", "en": "The author can check the predecessor UIDs in the source file."}
+   "text": {"ja": "GRS は、見つからない先行タスクを指す一覧の先行の指定を除いてインポートしました", "en": "GRS skipped the listed predecessor links during import because GRS could not find the predecessor tasks."},
+   "nextStep": {"ja": "元のファイルで先行タスクの UID を確かめてから、もう一度インポートしてください", "en": "Check the predecessor UIDs in the source file, then import the file again."}
   },
   {
    "specTableRowId": "RS-51",
@@ -4227,6 +4227,13 @@
    "text": {
     "ja": "開いたファイルの中身が、このページの外で変わっています。上書きしますか？ 上書きすると、このページの外での変更は失われます",
     "en": "The content of the opened file changed outside the GRS page. Overwrite the file? Overwriting loses the changes made outside the GRS page."
+   }
+  },
+  {
+   "specTableRowId": "QN-22",
+   "text": {
+    "ja": "MSPDI ファイルには前回予定があります。GRS が今回の予定に加えて、MSPDI ファイルの前回予定も文書に反映しますか？",
+    "en": "The MSPDI file contains a Baseline. Should GRS apply the Baseline from the MSPDI file to the document along with the current schedule?"
    }
   },
   {

@@ -773,7 +773,7 @@ GRS derives progress status from dates. GRS reads `Start` and `Finish` as the pl
 
 GRS は編集の有無を問わず表 T-764 で出力値を決める。  
 GRS は未着手なら予定の両端、進行中と中断中なら実績開始日と予定終了日（実績最終日が予定終了日以後なら実績最終日の次の稼働日）、完了後なら実績の両端を書く。  
-次の稼働日が日付の上限（`S-120`）を超えるとき、GRS は終了を延ばさずに実績最終日時を書く —— MSP が扱える年の外へ書かない（`S-119`）。  
+次の稼働日の終業日時を書いた字面の日付が日付の上限（`S-120`）より後になるとき、GRS は終了を延ばさずに実績最終日時を書く —— MSP が扱える年の外へ書かない（`S-119`）。  
 GRS は全タスクに `RemainingDuration` と `CalendarUID` を書き、`IgnoreResourceCalendar` に 1 を書く。  
 GRS は終了の側の深夜 0 時を翌日の `00:00:00` と書く。  
 GRS は進捗の控えと変更の比較を廃止する。  
@@ -782,7 +782,7 @@ GRS はスロープの枠を含む残りの持ち回りを保つ。
 GRS は実行前に同じ制限事項を毎回示す。  
 GRS は着手後の担当の交代を許し、交代を通知しない。
 
-GRS uses table T-764 for every export regardless of edits. GRS exports planned dates before work starts, actual start and planned finish during work (the next working day after the actual stop when the actual stop is at or after the planned finish, or the actual stop itself when that working day falls after the date limit) and actual dates on completion. GRS writes remaining duration, calendar UID and the instruction to ignore resource calendars on every task and writes midnight finishes as the start of the following day. GRS drops progress snapshots and comparisons, suppresses conflicting originals even in `grs.passthrough` and preserves unrelated content including slope fields. GRS always shows the same limitations before execution and permits reassignment after work starts without a notice.
+GRS uses table T-764 for every export regardless of edits. GRS exports planned dates before work starts, actual start and planned finish during work (the next working day after the actual stop when the actual stop is at or after the planned finish, or the actual stop itself when the written finish of that working day falls after the date limit) and actual dates on completion. GRS writes remaining duration, calendar UID and the instruction to ignore resource calendars on every task and writes midnight finishes as the start of the following day. GRS drops progress snapshots and comparisons, suppresses conflicting originals even in `grs.passthrough` and preserves unrelated content including slope fields. GRS always shows the same limitations before execution and permits reassignment after work starts without a notice.
 
 **Status** —— `Accepted`。  
 持ち主は 2026-12-29 に RS-77 の文を承認した。  
@@ -834,7 +834,8 @@ MSP shifted an April 17 finish to April 24 with a planned resume and assignee an
 `GRS` は、担当別の日ごとの作業時間と時間外の作業時間、タスク全体の作業時間、固定費用、担当の単価の原値を戻さない（BGQA136 の問 1）。  
 `GRS` は、作成者が MSPDI を選んだときだけ、取り込む前と書く前に制限事項の画面を示す（BGQA136 の問 2）—— 取り込む前とは、読んで形式を判じ検証を通した後、取り込み方法の選択より前である（`OP-24`）。  
 持ち主は「MSPDIに関する制限事項は、ユーザーがMSPDIを選択した時だけに出すべきであり、GRS JSONしか使わないユーザーには無用な情報。」と判断した。  
-前回予定の確認文は、持ち主が決める（未決: OPQ-93）。
+重ねで前回予定を置き換える確認文は、持ち主が決める（未決: OPQ-93）。  
+置き換えと合流で MSPDI の前回予定も反映するかの問いは `QN-22` である（BGQA136 の問 3-3）。
 
 GRS does not write back the original assignment time series, overtime work, task work, fixed costs or resource rates.  
 GRS shows the limitation screen only when the author chooses MSPDI, before importing (after reading and checking the file, before the import choice, OP-24) and before writing, because the limitations mean nothing to an author who uses GRS JSON alone.  

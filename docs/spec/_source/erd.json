@@ -5781,7 +5781,7 @@
    "name": "duration",
    "exchange": "Task/Duration",
    "source": {
-    "ja": "GRS は `EX-12` に従って `ActualDuration` と `RemainingDuration` の和を書く（`FR-054`）。未着手と完了のマイルストーンでは和が 0 分になり、着手して終わっていないマイルストーンでは出力する `Finish` までの残りが和に入る。GRS は `EX-9` の書式を使う。"
+    "ja": "GRS は `EX-12` に従って `ActualDuration` と `RemainingDuration` の和を書く（`FR-054`）。未着手のマイルストーンでは和が 0 分になる。完了したマイルストーンでは、同じ日の実績開始から実績終了までの稼働時間が和になる（`IMPS-409`）。着手して終わっていないマイルストーンでは、出力する `Finish` までの残りが和に入る。GRS は `EX-9` の書式を使う。"
    }
   },
   {

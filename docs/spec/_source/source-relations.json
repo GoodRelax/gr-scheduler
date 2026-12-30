@@ -202,12 +202,12 @@
    "to": "docs/spec/_source/notification-reasons.json",
    "family": "QN",
    "fields": {
-    "specTableRowId": 18
+    "specTableRowId": 19
    },
    "prefixes": [
     "QN"
    ],
-   "count": 18
+   "count": 19
   },
   {
    "from": "docs/spec/_source/display-words.json",
@@ -326,9 +326,9 @@
    "to": "docs/spec/01-04-requirements.md",
    "family": "rows",
    "fields": {
-    "evidence": 301,
-    "rows": 246,
-    "xEvidence": 476
+    "evidence": 302,
+    "rows": 248,
+    "xEvidence": 481
    },
    "prefixes": [
     "AG",
@@ -354,6 +354,7 @@
     "MG",
     "MK",
     "MM",
+    "MR",
     "NT",
     "OP",
     "PE",
@@ -380,7 +381,7 @@
     "WM",
     "ZE"
    ],
-   "count": 1023
+   "count": 1031
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -478,14 +479,14 @@
    "to": "docs/spec/_source/notification-reasons.json",
    "family": "QN",
    "fields": {
-    "evidence": 15,
-    "rows": 37,
-    "xEvidence": 31
+    "evidence": 16,
+    "rows": 39,
+    "xEvidence": 34
    },
    "prefixes": [
     "QN"
    ],
-   "count": 83
+   "count": 89
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1124,7 +1125,7 @@
   {
    "from": "docs/spec/_source/notification-reasons.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 314
+   "count": 319
   },
   {
    "from": "docs/spec/_source/notification-reasons.json",
@@ -1364,7 +1365,7 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 160
+   "count": 161
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1394,7 +1395,7 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/_source/notification-reasons.json",
-   "count": 65
+   "count": 66
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1865,7 +1866,7 @@
    "X": 6
   },
   "docs/spec/_source/notification-reasons.json": {
-   "QN": 18,
+   "QN": 19,
    "RS": 104
   },
   "docs/spec/_source/property-items.json": {

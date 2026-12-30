@@ -347,7 +347,7 @@ MSPDI にエクスポートするとき（β 版） / Export to MSPDI (Beta)
 9. 休日や勤務時間の外に始まる、または終わるタスクの日付は、他のソフトの自動スケジュール機能で、勤務時間の中に移動する場合があります。  
 / Automatic scheduling in other software may move task dates that fall on non-working days or outside working hours into working hours.
 
-⚠️ 3 には例外が 1 つある —— 実績最終日の後の稼働日が日付の上限（`_assets/tbl-settings.md` の `S-120`）を超えるとき、`GRS` は、予定終了日を延ばさずに実績最終日時を書く（表 T-764 の `EX-46`、ADR-004）。  
+⚠️ 3 には例外が 1 つある —— 実績最終日の後の稼働日の終業日時を書いた字面の日付が日付の上限（`_assets/tbl-settings.md` の `S-120`）より後になるとき、`GRS` は、予定終了日を延ばさずに実績最終日時を書く（表 T-764 の `EX-46`、ADR-004）。  
 `GRS` は、2149 年の端だけに当たる例外を、画面の 9 項目に書かない。
 
 **表 T-664 — 文書をエクスポートするの実装仕様**

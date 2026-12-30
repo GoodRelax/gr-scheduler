@@ -3358,6 +3358,28 @@
      ]
     },
     {
+     "key": "baselineQuestionRaised",
+     "source": {
+      "kind": "effectResult",
+      "rows": [
+       "OP-4",
+       "MR-16",
+       "QN-22"
+      ],
+      "note": {
+       "ja": "`importingDocument` の途中で、置き換えか合流で開く MSPDI に `MR-16` が取り込める前回予定を見つけた（BGQA136 の問 3-1） —— `fileOperationStateMachine` が `importingDocument` にいる間だけ来る。重ねでは来ない"
+      }
+     },
+     "carries": [
+      {
+       "name": "question",
+       "rows": [
+        "QN-22"
+       ]
+      }
+     ]
+    },
+    {
      "key": "documentFileSaved",
      "source": {
       "kind": "effectResult",
@@ -3561,6 +3583,14 @@
       "QN-4",
       "QN-20",
       "QN-21"
+     ]
+    },
+    {
+     "name": "isBaselineQuestion",
+     "condition": "confirmationStateMachine.question.question == 'QN-22'",
+     "evidence": [
+      "OP-4",
+      "QN-22"
      ]
     },
     {
@@ -9922,6 +9952,26 @@
     },
     {
      "source": "importingDocument",
+     "target": "importingDocument",
+     "trigger": "confirmationAnswered",
+     "guard": [
+      {
+       "name": "isBaselineQuestion"
+      }
+     ],
+     "effect": "answerBaselineQuestion",
+     "xEvidence": [
+      "OP-4",
+      "MR-16",
+      "MG-4",
+      "QN-22"
+     ],
+     "xNote": {
+      "ja": "Yes なら今回の予定と MSPDI の前回予定を、No なら今回の予定だけを反映する。どちらの答えでも取り込みを続ける（BGQA136 の問 3-1）"
+     }
+    },
+    {
+     "source": "importingDocument",
      "target": "awaitingMergeMapping",
      "trigger": "mergeMappingAsked",
      "effect": "raiseFlowSurface",
@@ -10626,11 +10676,6 @@
     },
     {
      "source": "awaitingOpenChoice",
-     "trigger": "confirmationAnswered",
-     "handling": "ignore"
-    },
-    {
-     "source": "importingDocument",
      "trigger": "confirmationAnswered",
      "handling": "ignore"
     },
@@ -11580,6 +11625,27 @@
      "xEvidence": [
       "DI-4",
       "QN-4"
+     ]
+    },
+    {
+     "source": "notAsked",
+     "target": "questionAsked",
+     "trigger": "baselineQuestionRaised",
+     "xEvidence": [
+      "OP-4",
+      "QN-22"
+     ]
+    },
+    {
+     "source": "questionAsked",
+     "target": "questionAsked",
+     "trigger": "baselineQuestionRaised",
+     "xBuiltCarries": [
+      "owedAction"
+     ],
+     "xEvidence": [
+      "OP-4",
+      "QN-22"
      ]
     },
     {
