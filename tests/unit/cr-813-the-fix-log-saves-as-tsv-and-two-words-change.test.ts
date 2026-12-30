@@ -97,7 +97,7 @@ const NEWEST_SECOND_IN_BUNDLE = logRow({
   applyIndex: 1,
   taskUid: 3,
   taskName: 'Gamma\tTab',
-  propertyField: 'resumeDateConfirmedField',
+  propertyField: 'suspendedField',
   before: { type: 'flag', isResumeDateConfirmed: true },
   after: { type: 'flag', isResumeDateConfirmed: false },
 })

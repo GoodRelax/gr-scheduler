@@ -29,8 +29,11 @@ import {
 const choiceCountOf = (fixRow: string): number => {
   const cell = cellOf('T-373', fixRow, '直し（修正後）')
   const said = /択は\s*(\d+)\s*つ/.exec(cell)
-  if (said === null) throw new Error(`T-373 ${fixRow} states no number of choices`)
-  return Number(said[1])
+  if (said !== null) return Number(said[1])
+  // Why: since CR-949 FA-9 names each choice in its own sentence (作成者が … 案を選んだとき) instead of 択は N つ.
+  const named = cell.match(/案を選んだとき/g)?.length ?? 0
+  if (named === 0) throw new Error(`T-373 ${fixRow} states no number of choices`)
+  return named
 }
 
 describe('item 4 -- FA-1: a loop of three lines offers three choices and checks none', () => {
@@ -84,12 +87,19 @@ describe('item 5 -- FA-24: a successor started on 05/28 while the predecessor ha
   })
 })
 
+// Spec: FA-23, VO-2
+describe('T-373 FA-23 -- retired by CR-949 with VO-2', () => {
+  it('FA-23 reads as a retired row, and the document that drew VO-2 draws none now', () => {
+    expect(cellOf('T-373', 'FA-23', '観点')).toContain('（欠番 —— CR-949 で消した')
+    expect(findingReasonRowsOf(FS_SUCCESSOR_STARTED())).not.toContain('VO-2')
+  })
+})
+
 describe('T-373 -- the rows of a choice carry as many choices as the table says', () => {
   const CASES: readonly (readonly [string, string, () => ReturnType<typeof CYCLE>, number])[] = [
     ['FA-4', 'VC-4', MILESTONE_WITH_SPAN, 1],
     ['FA-9', 'VC-9', PARENT_DONE_CHILD_OPEN, 1],
     ['FA-20', 'VS-5', ACTUAL_AFTER_STATUS_DATE, 1],
-    ['FA-23', 'VO-2', FS_SUCCESSOR_STARTED, 1],
     ['FA-15', 'VC-15', CYCLE, 1],
   ]
 

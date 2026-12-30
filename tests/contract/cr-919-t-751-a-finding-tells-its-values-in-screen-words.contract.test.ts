@@ -142,8 +142,8 @@ const TOLD: readonly Told[] = [
   {
     findingReason: 'actualDateAfterStatusDate',
     values: { actualStart: S('04-02'), actualStop: null, actualFinish: null },
-    ja: '実績の日付が基準日より後（実績開始日: 2027/04/02、中断日: （空白）、実績終了日: （空白））',
-    en: 'An actual date is after the status date (Actual Start: 2027/04/02; Stop Date: (Blanks); Actual Finish: (Blanks))',
+    ja: '実績の日付が基準日より後（実績開始日: 2027/04/02、実績最終日: （空白）、実績終了日: （空白））',
+    en: 'An actual date is after the status date (Actual Start: 2027/04/02; Actual Stop: (Blanks); Actual Finish: (Blanks))',
   },
   {
     findingReason: 'actualStartMissing',
@@ -310,7 +310,8 @@ const codesIn = (cell: string): readonly string[] => [...cell.matchAll(/`([^`]+)
 
 // Spec: T-752, FK-1, FK-2, FK-3, FK-4, FK-5, FK-6, FK-7, FK-8, FK-9, FK-10, FK-11, FK-12, FK-13, FK-14, FK-15, FK-16, FK-17, FK-18, FK-19, FK-20, FK-21
 describe('T-752 -- the order of the items', () => {
-  const orders = specTable('T-752').rows.flatMap((row) =>
+  // Why: a retired row (FK-4, FK-5, FK-6, FK-19 since CR-949) names its old aspect only to say it is gone.
+  const orders = specTable('T-752').rows.filter((row) => !(row.by['観点'] ?? '').startsWith('（欠番')).flatMap((row) =>
     codesIn(row.by['観点'] ?? '').map((aspectRow) => ({ aspectRow, keys: codesIn((row.by['項目の並び（値の鍵、左から）'] ?? '').split('（')[0] ?? '') })))
 
   it('the table orders every finding reason the sentences cover', () => {

@@ -39,7 +39,7 @@ const PROPERTY_ROW_OF_FIELD = {
   actualStartField: 'PR-4',
   actualFinishField: 'PR-6',
   actualDateField: 'PR-36',
-  resumeDateConfirmedField: 'PR-8',
+  suspendedField: 'PR-8',
   parentTaskField: 'PR-15',
 } as const
 

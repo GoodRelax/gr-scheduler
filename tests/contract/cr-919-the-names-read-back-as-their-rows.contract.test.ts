@@ -77,16 +77,20 @@ describe('AV-34 propertyField -- each field name reads back as its T-016 row, in
   })
 })
 
-// Spec: AV-25, T-310, T-311, T-312, JDG-4786
-describe('AV-25 findingReason -- each name reads back as its row; VC-8 is struck out and VC-13 has two names', () => {
+// Spec: AV-25, T-310, T-311, T-312, JDG-4786, VC-5, VC-6, VC-7, VO-2
+describe('AV-25 findingReason -- each name reads back as its row; the retired rows are struck out and VC-13 has two names', () => {
   const meaning = fieldOf('AV-25', 'findingReason').meaning.ja
   const names = namesIn(meaning)
-  // Why: AV-25 groups the names by table and gives each group its first and last row.
-  const groups = [...meaning.matchAll(/`([A-Z]{2}-\d+)`〜`([A-Z]{2}-\d+)`/g)].map((one) => rowsBetween(one[1] as string, one[2] as string))
-  const rows = groups.flat().filter((row) => row !== 'VC-8').flatMap((row) => (row === 'VC-13' ? [row, row] : [row]))
+  // Why: AV-25 groups the names by table and names each group's rows as single rows and first-to-last runs; since CR-949
+  // the runs skip the retired VC-5 .. VC-8 and VO-2 (`VC-1`〜`VC-4`・`VC-9`〜`VC-15`, `VO-1`・`VO-3`〜`VO-5`).
+  const listed = [...meaning.matchAll(/`([A-Z]{2}-\d+)`(?:〜`([A-Z]{2}-\d+)`)?/g)].flatMap((one) =>
+    one[2] === undefined ? [one[1] as string] : rowsBetween(one[1] as string, one[2] as string),
+  )
+  const groups = ['VC', 'VS', 'VO'].map((table) => listed.filter((row) => row.startsWith(`${table}-`)))
+  const rows = listed.flatMap((row) => (row === 'VC-13' ? [row, row] : [row]))
 
   it('the names of AV-25 are the finding reasons of the code, one row each', () => {
-    expect(groups.map((one) => one.length), 'premise: T-310, T-311 and T-312').toEqual([15, 6, 5])
+    expect(groups.map((one) => one.length), 'premise: T-310, T-311 and T-312').toEqual([11, 6, 4])
     expect(rows).toHaveLength(names.length)
     expect([...findingReasonsInRowOrder()].sort()).toEqual([...names].sort())
   })

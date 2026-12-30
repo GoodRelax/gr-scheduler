@@ -55,6 +55,8 @@ const SCENE = (): Document =>
       span(51, '05-10', '05-14', { actualStart: START_OF('2027-06-05') }),
       span(61, '05-10', '05-11'),
       span(62, '05-12', '05-13', { after: [[61, FS], [61, FS]] }),
+      // Why: the two-choice row; VO-2 left with CR-949, so a milestone whose start differs from its finish draws it (VC-4, FA-4).
+      span(71, '05-10', '05-14', { milestone: true }),
     ],
     { statusDate: STATUS },
   )
