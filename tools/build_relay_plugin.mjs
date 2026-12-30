@@ -113,7 +113,7 @@ export function checkedNames(names) {
       throw new Error(`names.json ${key} "${names[key]}" is not lowercase letters, digits and hyphens of up to 64 characters`)
     }
   }
-  for (const key of ['displayName', 'ownerName', 'description']) {
+  for (const key of ['displayName', 'ownerName', 'description', 'marketplaceDescription']) {
     if (typeof names[key] !== 'string' || names[key].trim() === '') throw new Error(`names.json ${key} is empty`)
   }
   return names
@@ -167,7 +167,7 @@ export function marketplaceOf(names) {
   return {
     name: names.marketplaceName,
     owner: { name: names.ownerName },
-    description: `${names.displayName}: the MCP server of GoodRelax Scheduler (GRS) for Claude Code and Cowork.`,
+    description: names.marketplaceDescription,
     plugins: [
       {
         name: names.pluginName,
@@ -185,7 +185,7 @@ function committedBytesOf(root, path) {
   return readFileSync(absolute)
 }
 
-// Spec: FR-400, IMPS-2270, IMPS-2271, IMPS-2274, IMPS-2275
+// Spec: FR-400, IMPS-2270, IMPS-2271, IMPS-2274, IMPS-2275, IMPS-2278
 /** @purity semi-pure-mutable */
 export function pluginFilesOf(root) {
   const template = (name) => textOf(committedBytesOf(root, `${TEMPLATES}/${name}`))

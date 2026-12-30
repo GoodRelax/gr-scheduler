@@ -1,4 +1,4 @@
-// File: cr-954-grs-cli-ships-with-grs-relay.contract.test: CR-954: SCN-443 to 445 and 452, GRS CLI ships as one file beside GRS Relay, with its skill.
+// File: cr-954-grs-cli-ships-with-grs-relay.contract.test: CR-954: SCN-443 to 445, 452, 494 and 495, GRS CLI ships as one file beside GRS Relay, with its skill.
 
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -53,6 +53,13 @@ function skillParts(): { front: Record<string, string>; body: string } {
     return [line.slice(0, at).trim(), line.slice(at + 1).trim()]
   }))
   return { front, body: found[2]! }
+}
+
+/** @purity semi-pure-mutable */
+function nodeInstructions(): string[] {
+  const section = skillParts().body.split(/^(?=## )/m).find((part) => part.includes('node --version'))
+  if (section === undefined) throw new Error(`${SKILL} has no section that runs node --version`)
+  return section.split(/^(?=\d+\. )/m).filter((part) => /^\d+\. /.test(part))
 }
 
 /** @purity pure */
@@ -248,6 +255,67 @@ describe('the GRS CLI skill and the texts of the plugin (FR-400)', () => {
 
   it.each(['en', 'ja'] as const)('IMPS-2275 the GRS CLI section of the download page names the Node.js versions (%s)', (language) => {
     expect(namesNodeVersions(cliSectionOfDownloadPage(language))).toBe(true)
+  })
+
+  // Spec: IMPS-2278
+  it('IMPS-2278 the skill holds the five Node.js instructions in order', () => {
+    const steps = nodeInstructions()
+    expect(steps.map((step) => step.slice(0, 2))).toEqual(['1.', '2.', '3.', '4.', '5.'])
+    const [check, ask, install, refused, again] = steps as [string, string, string, string, string]
+    expect(check).toContain('`node --version`')
+    expect(check).toMatch(/before the first use of GRS CLI/i)
+    expect(check).toMatch(/when the GRS Relay tools are missing/i)
+    expect(ask).toMatch(/missing or too old/i)
+    expect(ask).toMatch(/name the program that needs Node\.js/i)
+    expect(ask).toContain('nodejs.org')
+    expect(ask).toMatch(/Yes \/ No/)
+    expect(install).toMatch(/newest LTS/i)
+    expect(install).toMatch(/only after the person answers Yes/i)
+    expect(refused).toMatch(/answers No, or if the installation fails/i)
+    expect(refused).toMatch(/do not try another way to install/i)
+    expect(refused).toContain('https://nodejs.org/en/download')
+    expect(again).toMatch(/after the installation/i)
+    expect(again).toContain('`node --version` again')
+    expect(again).toMatch(/Node\.js or the GRS Relay tools are still missing/i)
+    expect(again).toMatch(/restart the AI app/i)
+  })
+
+  it('SCN-494 the skill asks before any install, installs the newest LTS only after Yes, and checks again', () => {
+    const [check, ask, install, , again] = nodeInstructions() as [string, string, string, string, string]
+    expect(ask).toMatch(/ask the person before you install anything/i)
+    for (const question of ask.split('\n').filter((line) => line.includes('Yes / No'))) {
+      expect(question).toMatch(/May I download .*from the official site \(nodejs\.org\)/)
+    }
+    expect(`${check}${ask}`).not.toMatch(/winget|\.msi|\.pkg/)
+    expect(install).toMatch(/only after the person answers Yes/i)
+    expect(install).toMatch(/newest LTS/i)
+    expect(again).toContain('`node --version` again')
+  })
+
+  it('SCN-495 after No the skill installs nothing and tells the address of the download page', () => {
+    const [, , , refused] = nodeInstructions() as [string, string, string, string]
+    expect(refused).toMatch(/answers No/i)
+    expect(refused).toMatch(/do not try another way to install Node\.js/i)
+    expect(refused).toMatch(/tell the person the address <https:\/\/nodejs\.org\/en\/download>/i)
+    expect(refused).not.toMatch(/winget|\.msi|\.pkg/)
+  })
+
+  it('IMPS-2278 the description of the skill says to use the skill when the GRS Relay tools are missing', () => {
+    expect(skillParts().front['description']).toMatch(/use this skill when the GRS Relay tools are missing/i)
+  })
+
+  it.each([
+    { name: 'README.md', asks: /Claude asks you whether Claude may download Node\.js/, only: /Claude installs Node\.js only after you answer Yes/ },
+    { name: 'README-ja.md', asks: /インストールしてよいかを、あなたに尋ねます/, only: /「はい」と答えたときだけ/ },
+  ])('IMPS-2278 the plugin $name says that Claude asks before installing Node.js', ({ name, asks, only }) => {
+    expect(pluginText(name)).toMatch(asks)
+    expect(pluginText(name)).toMatch(only)
+  })
+
+  it('IMPS-2270 the top description of marketplace.json names GRS Relay and GRS CLI', () => {
+    const marketplace = JSON.parse(readFileSync(join(root, '.claude-plugin/marketplace.json'), 'utf8')) as Loose
+    expect(marketplace['description']).toContain('GRS Relay')
+    expect(marketplace['description']).toContain('GRS CLI')
   })
 
   // Spec: IMPS-2270

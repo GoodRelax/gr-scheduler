@@ -1,6 +1,6 @@
 ---
 name: {{skillName}}
-description: Read, check, edit, compare and export GoodRelax Scheduler (GRS) schedule files (GRS JSON) with GRS CLI. Use this skill when the schedule is a file and no GRS page has the file open. When a GRS page has the schedule open, use the GRS Relay tools instead.
+description: Read, check, edit, compare and export GoodRelax Scheduler (GRS) schedule files (GRS JSON) with GRS CLI. Use this skill when the schedule is a file and no GRS page has the file open. When a GRS page has the schedule open, use the GRS Relay tools instead. Also use this skill when the GRS Relay tools are missing, because Node.js may not be installed on the PC.
 ---
 
 # GRS CLI
@@ -25,7 +25,18 @@ node "${CLAUDE_PLUGIN_ROOT}/cli/grs-cli.mjs" <tool> <grs-json-file> [--<argument
 
 ## Node.js
 
-GRS CLI needs Node.js 20.19 or later on the 20.x line, or Node.js 22.12 or later. `node --version` shows the version.
+GRS CLI and GRS Relay need Node.js 20.19 or later on the 20.x line, or Node.js 22.12 or later.
+
+1. Run `node --version` before the first use of GRS CLI, and when the GRS Relay tools are missing.
+2. If Node.js is missing or too old, ask the person before you install anything. Ask in the language of the person, and name the program that needs Node.js.
+   - Missing: "GRS CLI needs Node.js, and this PC does not have Node.js. May I download Node.js from the official site (nodejs.org) and install Node.js? Yes / No"
+   - Too old: "GRS CLI needs a newer Node.js. This PC has Node.js <version>. May I download the newest LTS version from the official site (nodejs.org) and replace Node.js <version>? Yes / No"
+3. Install the newest LTS version of Node.js only after the person answers Yes.
+   - Windows: run `winget install --id OpenJS.NodeJS.LTS --exact --source winget`. winget downloads the installer from nodejs.org. Tell the person first that Windows asks for permission to install. If winget is missing, use the installer (.msi) from <https://nodejs.org/en/download>.
+   - macOS: use the installer (.pkg) from <https://nodejs.org/en/download>.
+   - Linux: follow <https://nodejs.org/en/download>.
+4. If the person answers No, or if the installation fails, do not try another way to install Node.js. Tell the person the address <https://nodejs.org/en/download>.
+5. After the installation, run `node --version` again. If Node.js or the GRS Relay tools are still missing, ask the person to close and restart the AI app.
 
 ## Edit a schedule
 

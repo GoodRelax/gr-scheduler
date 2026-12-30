@@ -77,9 +77,10 @@ async function firstTaskUidOf(folder: string): Promise<number> {
 describe('GRS CLI replaces the file and keeps the earlier content (FR-397)', () => {
   it('SCN-432 an edit writes the file, keeps the previous bytes in plain backup and stamps the writer', async () => {
     const text = textOf(documentOf(), '\t').replace(/\n/g, '\r\n')
-    const folder = makeFolder({ [PLAN]: text, [bakOf(PLAN)]: 'an older backup' })
+    const folder = makeFolder({ [PLAN]: text, [bakOf(PLAN)]: 'an older backup', [`${PLAN}.bak`]: 'kept by a person' })
     const ran = await apply(folder, [renameOf(2, NEW_NAME)])
     expect(ran.code).toBe(0)
+    expect(readFileSync(join(folder, `${PLAN}.bak`), 'utf8')).toBe('kept by a person')
     expect(taskIn(folder, 2)['name']).toBe(NEW_NAME)
     expect(readFileSync(join(folder, bakOf(PLAN)), 'utf8')).toBe(text)
     const stamp = documentIn(folder)['documentStamp']
@@ -89,7 +90,7 @@ describe('GRS CLI replaces the file and keeps the earlier content (FR-397)', () 
     const written = fileText(folder)
     expect(written).toContain('\r\n\t"grsJsonVersion"')
     expect(written.split('\r\n').join('')).not.toContain('\n')
-    expect(Object.keys(folderOf(folder))).toEqual([DATED, PLAN, bakOf(PLAN)].sort())
+    expect(Object.keys(folderOf(folder))).toEqual([DATED, PLAN, bakOf(PLAN), `${PLAN}.bak`].sort())
     expect(readFileSync(join(folder, DATED), 'utf8')).toBe(text)
     expect(ran.stderr).toContain(DATED)
   })

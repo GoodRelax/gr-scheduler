@@ -468,7 +468,7 @@ Please tell me the address of the page to open.
 <p><a class="get" href="grs-cli.mjs" download="grs-cli.mjs"><svg aria-hidden="true"><use href="#ic-download"/></svg>Download grs-cli.mjs</a></p>
 <p><code>node grs-cli.mjs --help</code> shows how to use GRS CLI.</p>
 <p>Use <a href="grs-cli.mjs.sha256" download="grs-cli.mjs.sha256">grs-cli.mjs.sha256</a> to check that grs-cli.mjs arrived unchanged. The steps are the same as for <a href="#relay-hash-en">grs-relay.mcpb</a>.</p>
-<p>Before GRS CLI edits a file, GRS CLI keeps the original file in the same folder with <code>-auto-bak</code> added to the name (for example <code>plan-auto-bak.json</code>). GRS CLI keeps only one such backup for each file, and the next edit replaces the backup.</p>
+<p>Before GRS CLI edits a file, GRS CLI keeps the original file in the same folder (for example <code>plan-auto-bak.json</code>). GRS CLI keeps only one such backup, and the next edit replaces the backup.</p>
 <p>GRS CLI also keeps dated backups in the same folder (for example <code>plan-auto-bak-20261230-235100.json</code>). GRS CLI makes a dated backup at the first edit, and when 15 minutes or more have passed since the last dated backup. GRS CLI keeps dated backups for 30 days and deletes older dated backups at the next edit. The 10 newest dated backups stay after 30 days.</p>
 <p>In Claude Code and Cowork, one plugin installs both GRS Relay and GRS CLI.</p>
 
@@ -699,7 +699,7 @@ GRS のスケジュールを読み書きしてもらうために、GRS のペー
 <p><a class="get" href="grs-cli.mjs" download="grs-cli.mjs"><svg aria-hidden="true"><use href="#ic-download"/></svg>grs-cli.mjs をダウンロードする</a></p>
 <p>使い方は <code>node grs-cli.mjs --help</code> で表示します。</p>
 <p>ダウンロードした grs-cli.mjs が壊れずに届いたかは、<a href="grs-cli.mjs.sha256" download="grs-cli.mjs.sha256">grs-cli.mjs.sha256</a> で確かめられます。確かめ方は <a href="#relay-hash-ja">grs-relay.mcpb</a> と同じです。</p>
-<p>GRS CLI は、ファイルを編集する前に、元のファイルを同じフォルダに、名前に <code>-auto-bak</code> を付けて（例 <code>計画-auto-bak.json</code>）残します。GRS CLI が残すバックアップは、ファイルごとに 1 つだけで、次の編集で新しい物に替わります。</p>
+<p>GRS CLI は、ファイルを編集する前に、元のファイルを同じフォルダに残します（例 <code>計画-auto-bak.json</code>）。編集 1 回ごとのバックアップは 1 つだけで、次の編集で置き換わります。</p>
 <p>GRS CLI は、日時を付けたバックアップ（例 <code>計画-auto-bak-20261230-235100.json</code>）も同じフォルダに残します。残すのは、初めて編集するときと、前の日時付きのバックアップから 15 分以上たって編集するときです。GRS CLI は、日時付きのバックアップを 30 日分だけ残し、30 日より古い物を次の編集のときに消します。ただし、新しい 10 個は、30 日を過ぎても残します。</p>
 <p>Claude Code か Cowork では、プラグインをインストールすると、GRS Relay と GRS CLI の両方を使えます。</p>
 

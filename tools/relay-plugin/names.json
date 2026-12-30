@@ -9,7 +9,8 @@
     "marketplaceName the marketplace's `name`; it must not equal the name of another marketplace a user may have (gr-whiteboard's is goodrelax).",
     "ownerName       the marketplace's owner.name and the plugin's author.name.",
     "skillName       the name of the GRS CLI skill and its folder under skills/ (BGQA139).",
-    "description     the description of the plugin in plugin.json and marketplace.json (BGQA142, question 5-2)."
+    "description     the description of the plugin in plugin.json and marketplace.json (BGQA142, question 5-2).",
+    "marketplaceDescription  the description at the top of marketplace.json."
   ],
   "pluginName": "grs-relay",
   "displayName": "GRS Relay",
@@ -17,5 +18,6 @@
   "marketplaceName": "gr-scheduler",
   "ownerName": "GoodRelax",
   "skillName": "gr-scheduler-cli",
-  "description": "Read and edit GoodRelax Scheduler (GRS) schedules with an AI app. GRS Relay is an MCP server that carries each tool call to the GRS page that you have open. GRS CLI reads and edits GRS JSON files on your PC when no GRS page has the file open."
+  "description": "Read and edit GoodRelax Scheduler (GRS) schedules with an AI app. GRS Relay is an MCP server that carries each tool call to the GRS page that you have open. GRS CLI reads and edits GRS JSON files on your PC when no GRS page has the file open.",
+  "marketplaceDescription": "GoodRelax Scheduler (GRS) for Claude Code and Cowork: GRS Relay and GRS CLI in one plugin."
 }

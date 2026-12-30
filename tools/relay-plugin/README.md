@@ -15,7 +15,7 @@ Version {{version}} (built {{builtAt}}). 日本語の説明は [README-ja.md](RE
 | Cowork, when the Cowork session runs on your PC | Runs |
 | Chat on claude.ai, the desktop app and the mobile apps | Does not run (chat starts no program on your PC). In the chat of Claude Desktop, use grs-relay.mcpb from the [download page](https://goodrelax.github.io/gr-scheduler/download/) |
 
-The plugin runs on the Node.js installed on your PC. The plugin needs Node.js 20.19 or later on the 20.x line, or Node.js 22.12 or later.
+The plugin runs on the Node.js installed on your PC. The plugin needs Node.js 20.19 or later on the 20.x line, or Node.js 22.12 or later. If Node.js is missing or too old, Claude asks you whether Claude may download Node.js from the official site and install Node.js. Claude installs Node.js only after you answer Yes.
 
 ## Install
 
@@ -63,7 +63,7 @@ Each fact below comes from the source code of {{displayName}}, and you can check
 GRS CLI is a program that reads, checks and edits GRS JSON files on your PC without opening the GRS page. Claude uses GRS CLI for a schedule that no GRS page has open.
 
 - **Where GRS CLI writes:** GRS CLI edits the schedule file that Claude names, in any folder. The settings "Save folder" and "Confirm before overwrite" apply only to {{displayName}}, not to GRS CLI. While GRS CLI writes, GRS CLI keeps a temporary file (`.tmp`) in the same folder.
-- **Backup:** Before an edit, GRS CLI keeps the original file in the same folder with `-auto-bak` added to the name (for example `plan-auto-bak.json`), and keeps only one such backup for each file. GRS CLI also keeps a dated backup (for example `plan-auto-bak-20261230-235100.json`) at the first edit, and when 15 minutes or more have passed since the last dated backup. GRS CLI keeps dated backups for 30 days and deletes older dated backups at the next edit. The 10 newest dated backups stay after 30 days. GRS CLI deletes only files that have `-auto-bak-` and a date and time in the name. GRS CLI does not delete a backup that you made under another name.
+- **Backup:** Before an edit, GRS CLI keeps the original file in the same folder (for example `plan-auto-bak.json`). GRS CLI also keeps a dated backup (for example `plan-auto-bak-20261230-235100.json`) at the first edit, and when 15 minutes or more have passed since the last dated backup. GRS CLI keeps dated backups for 30 days and deletes older dated backups at the next edit. The 10 newest dated backups stay after 30 days. GRS CLI deletes only files that have `-auto-bak-` and a date and time in the name. GRS CLI does not delete a backup that you made under another name.
 - **Exports:** GRS CLI writes exported files only inside the folder where GRS CLI starts.
 - **Connections out:** GRS CLI connects to no network and starts no other program.
 - **What reaches the AI company:** The schedule contents that GRS CLI hands to Claude become part of your conversation and reach Anthropic, in the same way as with {{displayName}}. Your Claude plan or contract and your settings decide how long the contents are kept and whether the contents are used to train models. Team and Enterprise contracts differ from personal plans. See <https://code.claude.com/docs/en/data-usage>.

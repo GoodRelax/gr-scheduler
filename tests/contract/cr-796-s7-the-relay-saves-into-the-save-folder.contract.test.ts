@@ -268,7 +268,8 @@ const CLAUSE_WRITES =
 const CLAUSE_OUTSIDE = '`GRS` は、取次で、`..`・絶対の所・ドライブ・UNC・装置名・`:` を含む名と、解いた実の所がフォルダの外へ出る名を断ること。'
 const CLAUSE_EXISTS =
   '取次の設定「上書きの前に確認する」が入っている間、もし鍵が告げる所にファイルが既にあり、`canOverwrite` が真でない場合、`GRS` は、取次で、書き込みを拒むこと。'
-const CLAUSE_BACKUP = '取次が既にあるファイルを上書きするとき、`GRS` は、前の中身を `.bak` として 1 世代残すこと'
+const CLAUSE_BACKUP =
+  '取次が既にあるファイルを上書きするとき、`GRS` は、前の中身を、名の拡張子の前（拡張子が無ければ末尾）に `-auto-bak` を入れた名（`<名>-auto-bak.<拡張子>`、例 `plan.json` なら `plan-auto-bak.json`）の控えとして 1 世代残すこと'
 const CLAUSE_NO_DOCUMENT = '`GRS` は、取次に、文書もドメインの規則も持たせないこと'
 
 const FORMATS: readonly (readonly [string, string])[] = [
@@ -620,20 +621,23 @@ describe('AG-12 (9) -- the clauses slice 7 added, held verbatim', () => {
 // Spec: AG-12, AV-21
 describe('AG-12 (9): an overwrite never touches a <name>.bak that a person keeps', () => {
   const PERSONS = 'kept by a person\r\n'
+  const EARLIER = 'the earlier plan\r\nof \u8a08\u753b\n'
 
   it.each(['a writable file', 'a read-only file', 'a folder'])(
-    'AG-12: an overwrite keeps the earlier content in a-auto-bak.json and leaves a.json.bak, %s',
+    'SCN-493 a relay overwrite of plan.json keeps plan-auto-bak.json and leaves a person\'s plan.json.bak, %s',
     async (state) => {
-      const { started, place } = await savingSetup()
-      const theirs = join(place.folder, 'a.json.bak')
-      writeFileSync(join(place.folder, 'a.json'), 'earlier')
+      const { started, place, content } = await savingSetup()
+      const theirs = join(place.folder, 'plan.json.bak')
+      writeFileSync(join(place.folder, 'plan.json'), EARLIER)
       if (state === 'a folder') mkdirSync(theirs)
       else writeFileSync(theirs, PERSONS, { mode: state === 'a read-only file' ? 0o444 : 0o644 })
-      const result = await started.client.callTool('exportJson', { fileName: 'a.json', canOverwrite: true })
-      expect(structuredOf(result)['backupFilePath']).toBe(placeIn(place.folder, 'a-auto-bak.json'))
-      expect(readRepoFile(join(place.folder, 'a-auto-bak.json'), 'utf8')).toBe('earlier')
+      const result = await started.client.callTool('exportJson', { fileName: 'plan.json', canOverwrite: true })
+      expect(structuredOf(result)['isAccepted']).toBe(true)
+      expect(structuredOf(result)['backupFilePath']).toBe(placeIn(place.folder, 'plan-auto-bak.json'))
+      expect(readRepoFile(join(place.folder, 'plan.json')).equals(Buffer.from(content['exportJson'] ?? '', 'utf8'))).toBe(true)
+      expect(readRepoFile(join(place.folder, 'plan-auto-bak.json')).equals(Buffer.from(EARLIER, 'utf8'))).toBe(true)
       if (state === 'a folder') expect(readdirSync(theirs)).toEqual([])
-      else expect(readRepoFile(theirs, 'utf8')).toBe(PERSONS)
+      else expect(readRepoFile(theirs).equals(Buffer.from(PERSONS, 'utf8'))).toBe(true)
     })
 
   it('AG-12: the fileExists refusal says under which name the old file is kept', async () => {
