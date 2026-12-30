@@ -125,7 +125,7 @@ Codex は、予定終了日を過ぎた進行中のタスクが 1 つでもあ�
 
 1. GRS は、費用を担当ごとの割り当てにだけ書く。値は通貨単位の 100 倍にする。タスクにも書くと、MSP は 40,000 円を 80,000 円と数える。
 2. GRS は、残りが 0 の担当の日付を実績の期間にする。残りがある担当の日付は、タスクと同じにする。
-3. GRS は、作業時間が 0 時間の担当の割り当てを書かない。書くと、MSP は完了したタスクに 80 時間・240,000 円を足す。
+3. GRS は、作業時間（実績と残りの合計）が 0 時間の担当の割り当てを書かない。書くと、MSP は完了したタスクに 80 時間・240,000 円を足す。担当の一覧（`Resources`）には、担当を書く。MSP は、一覧の名前を保った。
 4. GRS は、計算した費用を円に丸めない。
 
 この形なら、MSP は、完了・進行中・割増の担当あり・請負金額ありの全部で、合計の費用を変えなかった。予定を過ぎて未完了のタスクだけ、実績費用が 240,000 円から 240,240 円に変わった（合計は同じ）。
@@ -428,6 +428,8 @@ GRS は、了承の画面で、計算した時間と費用を担当ごとに示�
 |:---|:---|:---|
 | 4 | 作業時間と費用は、標準単価・割り当て率・実績作業時間から簡易的に計算した値を出力します。特に、タスクへの途中参加・休日出勤・残業の計算は、他のソフトと異なる場合があります。詳細はヘルプを参照してください。 | Work and costs are exported as simplified calculations from the standard rate, assignment percentage, and actual work. The results may differ from other software, especially for assignees who join a task midway, holiday work, and overtime. See Help for details. |
 | 8 | 進行中のタスクの実績最終日は、他のソフトの自動スケジュール機能で、次の稼働日の朝まで移動する場合があります。実績作業時間と実績費用も、少し変わる場合があります。 | Automatic scheduling in other software may move the Actual Stop of a task in progress to as late as the morning of the next working day. The actual work and actual cost may also change slightly. |
-| 10 | 作業時間が 0 時間の担当は、出力できません。 | Assignees with zero work hours are not exported. |
+| 10 | 作業時間（実績と残りの合計）が 0 時間の担当は、そのタスクの担当として出力しません。担当名は、担当の一覧にだけ出力します。実績作業時間が空白の担当は、GRS が計算した作業時間で出力します。GRS の中の担当は変わりません。 | Assignees whose total work (actual plus remaining) is 0 hours are not exported as assignees of the task. The names of these assignees appear only in the resource list. Assignees with blank actual work are exported with the work that GRS calculates. The assignees in GRS do not change. |
+
+10 の文は、持ち主の指摘で書き直した案であり、持ち主の OK を待つ。
 
 ヘルプには、計算の式、途中参加の直し方（実績作業時間を入れる）、休日出勤と残業の入れ方（担当を分ける）を書く。
