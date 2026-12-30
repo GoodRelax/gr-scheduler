@@ -1745,7 +1745,7 @@
       "name": "refusedBy",
       "type": "'page' | 'relay'",
       "meaning": {
-       "ja": "拒んだ側 —— ページか取次か"
+       "ja": "拒んだ側 —— ページか取次か（GRS CLI の答えでは 表 T-771 の `IMPS-2269`）"
       }
      },
      {
@@ -2081,19 +2081,19 @@
      {
       "type": "'badFileName'",
       "meaning": {
-       "ja": "`fileName` が保存先のフォルダの中の相対のファイル名でない（取次だけ）"
+       "ja": "`fileName` が保存先のフォルダの中の相対のファイル名でない（取次と GRS CLI だけ）"
       }
      },
      {
       "type": "'fileExists'",
       "meaning": {
-       "ja": "そのファイルが既にあり、`canOverwrite` が真でない（取次だけ）"
+       "ja": "そのファイルが既にあり、`canOverwrite` が真でない（取次と GRS CLI だけ）"
       }
      },
      {
       "type": "'saveFolderUnavailable'",
       "meaning": {
-       "ja": "保存先のフォルダを作れない・読めない・書けない（取次だけ）"
+       "ja": "保存先のフォルダを作れない・読めない・書けない（取次と GRS CLI だけ）"
       }
      },
      {
@@ -3104,7 +3104,7 @@
      }
     ],
     "source": {
-     "ja": "⚠️ 取次だけが返す（MCP だけの鍵 `fileName` の答え） ／ 表 T-035 の `AG-12` の ⑨ ／ `_assets/design-mcp-relay.md` の 5"
+     "ja": "⚠️ `Agent API` の道具の答えでは、取次だけが返す（MCP だけの鍵 `fileName` の答え） ／ GRS CLI も同じ形で答える（表 T-770 の `IMPS-2259`） ／ 表 T-035 の `AG-12` の ⑨ ／ `_assets/design-mcp-relay.md` の 5"
     }
    },
    {
