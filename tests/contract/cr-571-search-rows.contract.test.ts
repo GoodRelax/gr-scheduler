@@ -29,7 +29,7 @@ const cellOf = (table: string, id: string, heading: string): string => unbroken(
 const FR_151_STATEMENT =
   '作成者が語を打ったとき、`GRS` は、名前・担当名・コメントボックスの本文に打った語を含むタスクとコメントボックスを検索ウィンドウ（`_assets/tbl-glossary.md` の `U-64`）の表に並べること。'
 const FR_151_NOT_NOTES_NOR_TASK_GROUP_NAMES =
-  '`GRS` は、語を比べる相手に `Task.notes`（`_assets/fig-erd-detail.md` の `AT-32`）とタスクグループ名（`AT-53`）を含めないこと。'
+  '`GRS` \u306f\u3001\u8a9e\u3092\u6bd4\u3079\u308b\u76f8\u624b\u306b `Task.notes`\uff08`_assets/fig-erd-detail.md` \u306e `AT-32`\uff09\u30fb`Task.grs.aiUsageNote`\uff08`AT-244`\uff09\u30fb\u30bf\u30b9\u30af\u30b0\u30eb\u30fc\u30d7\u540d\uff08`AT-53`\uff09\u3092\u542b\u3081\u306a\u3044\u3053\u3068\u3002'
 
 const SV_4 = cellOf('T-330', 'SV-4', '定め')
 const SV_4_WHERE =

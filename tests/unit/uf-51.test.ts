@@ -27,6 +27,10 @@ import {
   type WritableFileStream,
 } from '../../src/framework/file-system-access-file-store/file-system-access-file-store'
 
+// Spec: IMPS-2140
+// Why: these files do not change outside the page, so a QN-21 asked here is a failure of the test.
+const NO_OUTSIDE_CHANGE_ASKED = (): Promise<boolean> => Promise.reject(new Error('QN-21 was asked, though nothing changed outside the page'))
+
 const encoder = new TextEncoder()
 
 const GRS_JSON_BYTES = encoder.encode('{"schemaVersion":"2026-08-19"}')
@@ -95,6 +99,7 @@ const IF_3_REASONS: readonly FileStoreFaultReason[] = [
   'unavailable',
   'readBroke',
   'writeBroke',
+  'restoreFailed',
 ]
 
 // Why: the ceiling is not this unit's -- FR-023 rules on the size the
@@ -565,7 +570,7 @@ describe('表 T-024 -- the bytes cross unchanged, in both directions', () => {
 
     it(`${form.row}: writes ${form.fileName} back with nothing in front of it`, async () => {
       const { store, fake } = await opened({ name: form.fileName })
-      const writing = await store.overwriteOpenedFile(form.bytes)
+      const writing = await store.overwriteOpenedFile(form.bytes, NO_OUTSIDE_CHANGE_ASKED)
       expect(writing.ok).toBe(true)
       expect(fake.written, 'one chunk, and it is the bytes themselves').toHaveLength(1)
       expect(fake.written[0]).toEqual(form.bytes)
@@ -690,7 +695,7 @@ describe('restoreOpenedFilePermission -- FR-060 offers the way back', () => {
 describe('overwriteOpenedFile -- the round trip closes on one file (FR-060)', () => {
   it('refuses with noOpenedFile when nothing has been opened', async () => {
     const store = fileSystemAccessFileStore(browser({ opens: 'noApi', saves: 'noApi' }).environment)
-    const writing = await store.overwriteOpenedFile(GRS_JSON_BYTES)
+    const writing = await store.overwriteOpenedFile(GRS_JSON_BYTES, NO_OUTSIDE_CHANGE_ASKED)
     expect(writing.ok).toBe(false)
     if (writing.ok) return
     expect(writing.fault.reason).toBe('noOpenedFile')
@@ -699,7 +704,7 @@ describe('overwriteOpenedFile -- the round trip closes on one file (FR-060)', ()
 
   it('opens no chooser of its own -- overwriting asks nobody anything', async () => {
     const store = fileSystemAccessFileStore(browser({ opens: 'noApi', saves: 'noApi' }).environment)
-    await store.overwriteOpenedFile(GRS_JSON_BYTES)
+    await store.overwriteOpenedFile(GRS_JSON_BYTES, NO_OUTSIDE_CHANGE_ASKED)
     expect(openCalls).toEqual([])
     expect(saveCalls).toEqual([])
   })
@@ -707,7 +712,7 @@ describe('overwriteOpenedFile -- the round trip closes on one file (FR-060)', ()
   it('writes then closes, in that order, and keeps the file open', async () => {
     const { store, fake } = await opened({ name: 'plan.json' })
     log.length = 0
-    const writing = await store.overwriteOpenedFile(MSPDI_BYTES)
+    const writing = await store.overwriteOpenedFile(MSPDI_BYTES, NO_OUTSIDE_CHANGE_ASKED)
     expect(writing).toEqual({ ok: true, openedFile: { kind: 'writable', fileName: 'plan.json' } })
     expect(fake.written[0]).toEqual(MSPDI_BYTES)
     const order = log.filter((one) => /createWritable|\.write|\.close/.test(one))
@@ -720,7 +725,7 @@ describe('overwriteOpenedFile -- the round trip closes on one file (FR-060)', ()
 
   it('writes an empty document as an empty file, not as nothing', async () => {
     const { store, fake } = await opened({ name: 'plan.json' })
-    const writing = await store.overwriteOpenedFile(new Uint8Array(0))
+    const writing = await store.overwriteOpenedFile(new Uint8Array(0), NO_OUTSIDE_CHANGE_ASKED)
     expect(writing.ok).toBe(true)
     expect(fake.written).toHaveLength(1)
     expect(fake.written[0]?.byteLength).toBe(0)
@@ -731,7 +736,7 @@ describe('overwriteOpenedFile -- the round trip closes on one file (FR-060)', ()
       name: 'plan.json',
       createWritableFails: { rejectsWith: denial() },
     })
-    const writing = await store.overwriteOpenedFile(GRS_JSON_BYTES)
+    const writing = await store.overwriteOpenedFile(GRS_JSON_BYTES, NO_OUTSIDE_CHANGE_ASKED)
     expect(writing.ok).toBe(false)
     if (writing.ok) return
     expect(writing.fault.reason).toBe('permissionLost')
@@ -744,7 +749,7 @@ describe('overwriteOpenedFile -- the round trip closes on one file (FR-060)', ()
       writeFails: { rejectsWith: quotaExceeded() },
     })
     log.length = 0
-    const writing = await store.overwriteOpenedFile(GRS_JSON_BYTES)
+    const writing = await store.overwriteOpenedFile(GRS_JSON_BYTES, NO_OUTSIDE_CHANGE_ASKED)
     expect(writing.ok).toBe(false)
     if (writing.ok) return
     expect(writing.fault.reason).toBe('writeBroke')
@@ -757,7 +762,7 @@ describe('overwriteOpenedFile -- the round trip closes on one file (FR-060)', ()
       name: 'plan.json',
       closeFails: { rejectsWith: quotaExceeded() },
     })
-    const writing = await store.overwriteOpenedFile(GRS_JSON_BYTES)
+    const writing = await store.overwriteOpenedFile(GRS_JSON_BYTES, NO_OUTSIDE_CHANGE_ASKED)
     expect(writing.ok).toBe(false)
     if (writing.ok) return
     expect(writing.fault.reason).toBe('writeBroke')
@@ -768,7 +773,7 @@ describe('overwriteOpenedFile -- the round trip closes on one file (FR-060)', ()
       name: 'plan.json',
       createWritableFails: { throwsWith: new Error('the browser threw') },
     })
-    const writing = await store.overwriteOpenedFile(GRS_JSON_BYTES)
+    const writing = await store.overwriteOpenedFile(GRS_JSON_BYTES, NO_OUTSIDE_CHANGE_ASKED)
     expect(writing.ok).toBe(false)
   })
 
@@ -777,7 +782,7 @@ describe('overwriteOpenedFile -- the round trip closes on one file (FR-060)', ()
       name: 'plan.json',
       writeFails: { rejectsWith: quotaExceeded() },
     })
-    await store.overwriteOpenedFile(GRS_JSON_BYTES)
+    await store.overwriteOpenedFile(GRS_JSON_BYTES, NO_OUTSIDE_CHANGE_ASKED)
     await expect(store.readOpenedFileState()).resolves.toEqual({
       kind: 'writable',
       fileName: 'plan.json',
@@ -799,6 +804,7 @@ describe('writeChosenFile -- a file the person points at', () => {
     extension: over.extension ?? AN_EXTENSION_NO_ROW_CARRIES,
     isBecomingOpenedFile: over.isBecomingOpenedFile ?? true,
     askToWriteOver: () => Promise.resolve(true),
+    askToWriteOverChange: NO_OUTSIDE_CHANGE_ASKED,
   })
 
   it('hands the chooser the suggested name alone, where no media type is known for the extension', async () => {
@@ -995,6 +1001,7 @@ describe('writeChosenFile -- a file the person points at', () => {
           log.push('asked')
           return Promise.resolve(answer)
         },
+        askToWriteOverChange: NO_OUTSIDE_CHANGE_ASKED,
       },
     }
   }
@@ -1102,6 +1109,7 @@ describe('where the API is absent -- CN-2 / LM-14', () => {
       extension: '.json',
       isBecomingOpenedFile: true,
       askToWriteOver: () => Promise.resolve(true),
+      askToWriteOverChange: NO_OUTSIDE_CHANGE_ASKED,
     })
     expect(writing.ok).toBe(false)
     if (writing.ok) return
@@ -1371,7 +1379,7 @@ describe('表 T-024a OP-2 -- one entry, and both routes end in the same place', 
         kind: 'writable',
         fileName: 'plan.json',
       })
-      const writing = await store.overwriteOpenedFile(MSPDI_BYTES)
+      const writing = await store.overwriteOpenedFile(MSPDI_BYTES, NO_OUTSIDE_CHANGE_ASKED)
       expect(writing.ok, 'the save icon must behave the same after either route').toBe(true)
       expect(handle.written.at(-1)).toEqual(MSPDI_BYTES)
     })
@@ -1379,7 +1387,7 @@ describe('表 T-024a OP-2 -- one entry, and both routes end in the same place', 
 })
 
 // Spec: FR-028, NT-3a
-describe('FR-028 / NT-3a -- the six reasons, each reachable and told apart', () => {
+describe('FR-028 / NT-3a -- the seven reasons, each reachable and told apart', () => {
   const situations: Record<FileStoreFaultReason, () => Promise<{ reason: string; what: string }>> = {
     canceled: async () => {
       const store = fileSystemAccessFileStore(
@@ -1393,14 +1401,14 @@ describe('FR-028 / NT-3a -- the six reasons, each reachable and told apart', () 
         name: 'plan.json',
         createWritableFails: { rejectsWith: denial() },
       })
-      const writing = await store.overwriteOpenedFile(GRS_JSON_BYTES)
+      const writing = await store.overwriteOpenedFile(GRS_JSON_BYTES, NO_OUTSIDE_CHANGE_ASKED)
       return writing.ok ? { reason: 'isAccepted', what: '' } : writing.fault
     },
     noOpenedFile: async () => {
       const store = fileSystemAccessFileStore(
         browser({ opens: 'noApi', saves: 'noApi' }).environment,
       )
-      const writing = await store.overwriteOpenedFile(GRS_JSON_BYTES)
+      const writing = await store.overwriteOpenedFile(GRS_JSON_BYTES, NO_OUTSIDE_CHANGE_ASKED)
       return writing.ok ? { reason: 'isAccepted', what: '' } : writing.fault
     },
     unavailable: async () => {
@@ -1420,7 +1428,22 @@ describe('FR-028 / NT-3a -- the six reasons, each reachable and told apart', () 
     },
     writeBroke: async () => {
       const { store } = await opened({ name: 'plan.json', closeFails: { rejectsWith: quotaExceeded() } })
-      const writing = await store.overwriteOpenedFile(GRS_JSON_BYTES)
+      const writing = await store.overwriteOpenedFile(GRS_JSON_BYTES, NO_OUTSIDE_CHANGE_ASKED)
+      return writing.ok ? { reason: 'isAccepted', what: '' } : writing.fault
+    },
+    // Spec: IMPS-2144, RS-117
+    restoreFailed: async () => {
+      const openedFile = fileHandle({ name: 'plan.json' })
+      const emptied = fileHandle({ name: 'plan.json', bytes: new Uint8Array(0), createWritableFails: { rejectsWith: denial() } })
+      const store = fileSystemAccessFileStore(
+        browser({ opens: { handles: [openedFile.handle] }, saves: { handle: emptied.handle } }).environment,
+      )
+      await store.readFileToOpen('chooser')
+      store.adoptFileReadToOpen()
+      const writing = await store.writeChosenFile({
+        bytes: MSPDI_BYTES, suggestedFileName: 'plan.json', extension: '.json', isBecomingOpenedFile: true,
+        askToWriteOver: () => Promise.resolve(true), askToWriteOverChange: NO_OUTSIDE_CHANGE_ASKED,
+      })
       return writing.ok ? { reason: 'isAccepted', what: '' } : writing.fault
     },
   }
@@ -1451,7 +1474,7 @@ describe('FR-028 / NT-3a -- the six reasons, each reachable and told apart', () 
     await expect(store.readFileToOpen('drop')).resolves.toBeDefined()
     await expect(store.readOpenedFileState()).resolves.toBeDefined()
     await expect(store.restoreOpenedFilePermission()).resolves.toBeDefined()
-    await expect(store.overwriteOpenedFile(GRS_JSON_BYTES)).resolves.toBeDefined()
+    await expect(store.overwriteOpenedFile(GRS_JSON_BYTES, NO_OUTSIDE_CHANGE_ASKED)).resolves.toBeDefined()
     await expect(
       store.writeChosenFile({
         bytes: GRS_JSON_BYTES,
@@ -1459,6 +1482,7 @@ describe('FR-028 / NT-3a -- the six reasons, each reachable and told apart', () 
         extension: '.json',
         isBecomingOpenedFile: true,
         askToWriteOver: () => Promise.resolve(true),
+        askToWriteOverChange: NO_OUTSIDE_CHANGE_ASKED,
       }),
     ).resolves.toBeDefined()
   })
@@ -1568,7 +1592,7 @@ describe('adoptFileReadToOpen -- only a replace makes the file read the opened f
     answers = [second.handle]
     await expect(store.readFileToOpen('chooser')).resolves.toMatchObject({ ok: true })
 
-    const writing = await store.overwriteOpenedFile(MSPDI_BYTES)
+    const writing = await store.overwriteOpenedFile(MSPDI_BYTES, NO_OUTSIDE_CHANGE_ASKED)
 
     expect(writing.ok).toBe(true)
     expect(second.written, 'a file only read was written over').toEqual([])
@@ -1588,7 +1612,7 @@ describe('adoptFileReadToOpen -- only a replace makes the file read the opened f
     await settled()
     await store.readFileToOpen('drop')
 
-    const writing = await store.overwriteOpenedFile(MSPDI_BYTES)
+    const writing = await store.overwriteOpenedFile(MSPDI_BYTES, NO_OUTSIDE_CHANGE_ASKED)
 
     expect(writing.ok).toBe(true)
     expect(second.written, 'a file only read was written over').toEqual([])

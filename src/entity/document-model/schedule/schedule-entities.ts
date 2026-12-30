@@ -238,6 +238,8 @@ export interface Task {
     readonly startSlopeElapsedMinutes?: number
     /** AT-41 */
     readonly finishSlopeElapsedMinutes?: number
+    /** AT-244 */
+    readonly aiUsageNote?: string
     /** AT-209 */
     readonly style: TaskStyle
     /** AT-61 */
@@ -743,6 +745,7 @@ export const COLUMN_SHAPES: {
     grs: { kind: 'object', choices: null, min: null, max: null, isRequired: true },
     'grs.startSlopeElapsedMinutes': { kind: 'integer', choices: null, min: 0, max: null, isRequired: false },
     'grs.finishSlopeElapsedMinutes': { kind: 'integer', choices: null, min: 0, max: null, isRequired: false },
+    'grs.aiUsageNote': { kind: 'string', choices: null, min: null, max: null, isRequired: false },
     'grs.style': { kind: 'object', choices: null, min: null, max: null, isRequired: true },
     'grs.taskGroupId': { kind: 'string', choices: null, min: null, max: null, isRequired: true },
     'grs.importOrigin': { kind: 'object', choices: null, min: null, max: null, isRequired: false },
@@ -1096,4 +1099,7 @@ export const DEFAULT_CALENDAR_VALUES: {
   'S-483': '17:00:00',
   'S-580': [['08:00:00', '12:00:00'], ['13:00:00', '17:00:00']],
 }
+
+// Spec: IMPS-2153, P-2
+export const TASK_NOTES_MAX_LENGTH = 65535
 // </generated>

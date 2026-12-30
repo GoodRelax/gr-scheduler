@@ -62,7 +62,8 @@ const fileOf = (one: CommandLiteral): string => one.at.slice(0, one.at.lastIndex
 // Spec: CM-111, CM-120, ZE-12
 describe('every command literal in src/ that writes the vertical zoom is CM-120', () => {
   it('src/ holds the CM-111 and CM-120 literals the count expects', () => {
-    expect(LITERALS.filter((one) => one.type === 'editDocumentSettings').length).toBe(26)
+    // Why: CR-947 adds the view values kept across an Agent API reopen (OP-23): 26 -> 27.
+    expect(LITERALS.filter((one) => one.type === 'editDocumentSettings').length).toBe(27)
   })
 
   it('no CM-111 literal names verticalZoom', () => {
@@ -73,10 +74,11 @@ describe('every command literal in src/ that writes the vertical zoom is CM-120'
     expect(LITERALS.filter((one) => one.type === 'editDocumentSettings' && one.text.includes('...')).map((one) => one.at)).toEqual([])
   })
 
-  it('the CM-120 literals are the vertical [+] and [-] road, the search jump and the scroll place', () => {
+  it('the CM-120 literals are the vertical [+] and [-] road, the search jump, the scroll place and the view kept across a reopen (OP-23)', () => {
     expect(LITERALS.filter((one) => one.type === 'editVerticalZoom').map(fileOf).sort()).toEqual([
       'src/adapter/input-command-translator/zoom-and-fit.ts',
       'src/adapter/input-command-translator/zoom-and-fit.ts',
+      'src/framework/single-html-shell/document-file-flow.ts',
       'src/framework/single-html-shell/document-write-gate.ts',
       'src/use-case/search-tasks/search-tasks.ts',
     ])

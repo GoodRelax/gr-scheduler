@@ -13,6 +13,7 @@ export type FileStoreFaultReason =
   | 'unavailable'
   | 'readBroke'
   | 'writeBroke'
+  | 'restoreFailed'
 
 export interface FileStoreFault {
   readonly reason: FileStoreFaultReason
@@ -49,12 +50,19 @@ export type ChosenWriteDestination =
       readonly bytes: Uint8Array
     }
 
+// Spec: IMPS-2140, QN-21
+// Why: asked when the opened file no longer holds the content the document came from; true writes over the outside change.
+export type ChangedFileAsk = () => Promise<boolean>
+
 export interface ChosenFileWrite {
   readonly bytes: Uint8Array
   readonly suggestedFileName: string
   readonly extension: string
   readonly isBecomingOpenedFile: boolean
   askToWriteOver(destination: ChosenWriteDestination): Promise<boolean>
+  // Spec: IMPS-2141
+  // Why: asked in place of askToWriteOver when the chosen file is the opened file and its content changed outside the page.
+  askToWriteOverChange: ChangedFileAsk
 }
 
 export interface FileStore {
@@ -68,7 +76,7 @@ export interface FileStore {
 
   restoreOpenedFilePermission(): Promise<OpenedFileState>
 
-  overwriteOpenedFile(bytes: Uint8Array): Promise<FileWriting>
+  overwriteOpenedFile(bytes: Uint8Array, askToWriteOverChange: ChangedFileAsk): Promise<FileWriting>
 
   writeChosenFile(write: ChosenFileWrite): Promise<FileWriting>
 

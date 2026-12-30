@@ -122,6 +122,7 @@ export interface RuleRefusal {
     | 'alreadyStarted'
     | 'taskWithoutDates'
     | 'notFound'
+    | 'outOfRange'
     | 'taskParentCycle'
     | 'uidLimitReached'
   readonly what: string
@@ -576,6 +577,7 @@ const COMMAND_KINDS_BY_UNION = {
     'deleteTask',
     'pasteTasks',
     'editTask',
+    'editTaskNotes',
     'setTaskProgressStatus',
     'beginTaskActual',
     'cycleTaskProgressStatus',
@@ -616,7 +618,7 @@ const COMMAND_KINDS_BY_UNION = {
     'deleteAssignment',
   ],
   CalendarCommand: ['replaceCalendarRules'],
-  ProjectCommand: ['editProject', 'setScheduleDataTimeZone', 'shiftScheduleByMinutes'],
+  ProjectCommand: ['editProject', 'setStatusDateToNow', 'setScheduleDataTimeZone', 'shiftScheduleByMinutes'],
   WholeScheduleShiftCommand: ['shiftScheduleToStartDay'],
   BaselineTaskCommand: ['copyPlanToBaselineTasks'],
   ChangeLogCommand: ['createChangeLogEntry'],
@@ -674,7 +676,9 @@ const ROUTE_TABLE: Record<DocumentCommand['type'], AggregateEdit> = {
   ...routes(COMMAND_KINDS_BY_UNION.CalendarCommand, (document, command) =>
     editCalendar(document, command as CalendarCommand),
   ),
-  ...routes(COMMAND_KINDS_BY_UNION.ProjectCommand, (document, command) => editProject(document, command as ProjectCommand)),
+  ...routes(COMMAND_KINDS_BY_UNION.ProjectCommand, (document, command, _limits, _name, _drawnTips, authorship) =>
+    editProject(document, command as ProjectCommand, authorship?.changedAt),
+  ),
   ...routes(COMMAND_KINDS_BY_UNION.WholeScheduleShiftCommand, (document, command) => wholeScheduleShifted(document, command as WholeScheduleShiftCommand)),
   ...routes(COMMAND_KINDS_BY_UNION.BaselineTaskCommand, (document, command) =>
     editBaselineTask(document, command as BaselineTaskCommand),
@@ -750,7 +754,7 @@ export function editDocument(
   defaultTaskGroupName: string,
   // Spec: IMPS-833
   drawnTips: DrawnTipLanePercents = NO_DRAWN_TIPS,
-  // Spec: IMPS-2126, IMPS-2127
+  // Spec: IMPS-2126, IMPS-2127, IMPS-2155
   authorship?: ChangeLogAuthorship,
 ): EditResult {
   const run = ROUTES.get(command.type)

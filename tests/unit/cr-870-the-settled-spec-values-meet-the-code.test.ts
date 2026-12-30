@@ -328,7 +328,8 @@ describe('SCN-38 / SCN-76 -- an MSPDI that does not conform to the schema is ref
     const read = documentFromMspdi(CUT_SHORT, here())
     expect(read.ok).toBe(false)
     expect(!read.ok && read.reason).toBe('notConformingToSchema')
-    expect(decodedDocument('mspdi', CUT_SHORT, here(), KNOWN)).toEqual({ refusal: 'RS-96' })
+    // Why: a file cut short is not read as XML at all, which the reopen road tells as openedFileUnreadable (OP-22 (8), CR-947).
+    expect(decodedDocument('mspdi', CUT_SHORT, here(), KNOWN)).toEqual({ refusal: 'RS-96', isNotParsed: true })
   })
 
   it('SCN-76 UC-010: a closed XML whose root is not Project is told by RS-96, not RS-15 @UC-010.RJ1', () => {

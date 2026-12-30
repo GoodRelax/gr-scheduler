@@ -9,6 +9,9 @@
    "$ref": "#/$defs/editProject"
   },
   {
+   "$ref": "#/$defs/setStatusDateToNow"
+  },
+  {
    "$ref": "#/$defs/setScheduleDataTimeZone"
   },
   {
@@ -28,6 +31,9 @@
   },
   {
    "$ref": "#/$defs/editTask"
+  },
+  {
+   "$ref": "#/$defs/editTaskNotes"
   },
   {
    "$ref": "#/$defs/setTaskProgressStatus"
@@ -261,6 +267,19 @@
     }
    ]
   },
+  "setStatusDateToNow": {
+   "type": "object",
+   "description": "Sets `statusDate` of the project to the time of the write, as a date-time in `scheduleData.scheduleDataTimeZone` cut down to the minute.\nA `statusDate` that the document already holds is replaced.",
+   "properties": {
+    "type": {
+     "const": "setStatusDateToNow"
+    }
+   },
+   "required": [
+    "type"
+   ],
+   "additionalProperties": false
+  },
   "setScheduleDataTimeZone": {
    "type": "object",
    "description": "Switches the time zone of the schedule data to `scheduleDataTimeZone` without converting: the stored numbers stay the same and only the zone that GRS reads the numbers in changes.\nSend `setScheduleDataTimeZone` in one write together with `editDocumentSettings` that sets `/viewTimeZone` back to the standard.",
@@ -475,7 +494,7 @@
   },
   "editTask": {
    "type": "object",
-   "description": "Edits the task `taskUid`: the name, notes, planned start and finish, deadline, start and finish slopes (in elapsed minutes), parent task and hyperlink.\n`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay unchanged.\nNothing is copied to a task group. Moving `start` or `finish` recomputes `percentComplete` and the pass-through values that depend on the dates.",
+   "description": "Edits the task `taskUid`: the name, notes, AI Usage Note, planned start and finish, deadline, start and finish slopes (in elapsed minutes), parent task and hyperlink.\nWrite one string (1 to 1024 characters, line breaks allowed) in `set.grs.aiUsageNote`. Example: 'Estimate: 5% of the weekly limit. Actual: 7% of the weekly limit, 340,000 tokens, USD 1.20.' To remove the note, include `/grs/aiUsageNote` in `clear`.\n`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay unchanged.\nNothing is copied to a task group. Moving `start` or `finish` recomputes `percentComplete` and the pass-through values that depend on the dates.",
    "properties": {
     "type": {
      "const": "editTask"
@@ -498,6 +517,29 @@
        "type": "string",
        "minLength": 1,
        "maxLength": 65535
+      },
+      "grs": {
+       "type": "object",
+       "minProperties": 1,
+       "properties": {
+        "aiUsageNote": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 1024,
+         "description": "AI Usage Note for a task or milestone. Use one string for estimated and actual AI usage and charges. GRS keeps line breaks. Omit the key when the note is empty. GRS stores the text without calculations. Example: 'Estimate: 5% of the weekly limit. Actual: 7% of the weekly limit, 340,000 tokens, USD 1.20.'"
+        },
+        "startSlopeElapsedMinutes": {
+         "type": "integer",
+         "minimum": 0,
+         "description": "The Start Slope in elapsed minutes: GRS slants the start edge of the Plan Bar inward, from start toward finish, to mark a start that is not firm, without changing the schedule. 1 day is 1440 minutes: GRS counts every minute, nights, weekends and holidays included, and does not use project.minutesPerDay (for example, 2160 is 1 day and 12 hours). 1 day of the Actual Duration is one working day of project.minutesPerDay minutes, so 1 day of a slope is longer. startSlopeElapsedMinutes plus finishSlopeElapsedMinutes must not exceed the elapsed minutes from the planned start to the planned finish (start and finish, not actualStart and actualFinish): a task from 2026-12-07T08:00:00 to 2026-12-09T17:00:00 holds at most 3420 in the two keys together. GRS refuses a document or a command that exceeds the limit, so shorten the slopes when you shorten the task. GRS draws a slope only on a rectangle or a chevron. Omit the key when the start has no slope. 0 is not the same as an omitted key: on a chevron, 0 draws a flat start edge, and an omitted key keeps the usual notch; on a rectangle, both draw a vertical edge. Hiding the time of day on the screen does not change startSlopeElapsedMinutes."
+        },
+        "finishSlopeElapsedMinutes": {
+         "type": "integer",
+         "minimum": 0,
+         "description": "The Finish Slope in elapsed minutes: GRS slants the finish edge of the Plan Bar inward, from finish toward start, to mark a finish that is not firm, without changing the schedule. 1 day is 1440 minutes: GRS counts every minute, nights, weekends and holidays included, and does not use project.minutesPerDay (for example, 2160 is 1 day and 12 hours). 1 day of the Actual Duration is one working day of project.minutesPerDay minutes, so 1 day of a slope is longer. startSlopeElapsedMinutes plus finishSlopeElapsedMinutes must not exceed the elapsed minutes from the planned start to the planned finish (start and finish, not actualStart and actualFinish): a task from 2026-12-07T08:00:00 to 2026-12-09T17:00:00 holds at most 3420 in the two keys together. GRS refuses a document or a command that exceeds the limit, so shorten the slopes when you shorten the task. GRS draws a slope only on a rectangle or a chevron. Omit the key when the finish has no slope. 0 is not the same as an omitted key: on a chevron, 0 draws a flat finish edge, and an omitted key keeps the usual tip; on a rectangle, both draw a vertical edge. Hiding the time of day on the screen does not change finishSlopeElapsedMinutes."
+        }
+       },
+       "additionalProperties": false
       },
       "start": {
        "type": "string",
@@ -526,23 +568,6 @@
        "type": "string",
        "minLength": 1,
        "maxLength": 512
-      },
-      "grs": {
-       "type": "object",
-       "minProperties": 1,
-       "properties": {
-        "startSlopeElapsedMinutes": {
-         "type": "integer",
-         "minimum": 0,
-         "description": "The Start Slope in elapsed minutes: GRS slants the start edge of the Plan Bar inward, from start toward finish, to mark a start that is not firm, without changing the schedule. 1 day is 1440 minutes: GRS counts every minute, nights, weekends and holidays included, and does not use project.minutesPerDay (for example, 2160 is 1 day and 12 hours). 1 day of the Actual Duration is one working day of project.minutesPerDay minutes, so 1 day of a slope is longer. startSlopeElapsedMinutes plus finishSlopeElapsedMinutes must not exceed the elapsed minutes from the planned start to the planned finish (start and finish, not actualStart and actualFinish): a task from 2026-12-07T08:00:00 to 2026-12-09T17:00:00 holds at most 3420 in the two keys together. GRS refuses a document or a command that exceeds the limit, so shorten the slopes when you shorten the task. GRS draws a slope only on a rectangle or a chevron. Omit the key when the start has no slope. 0 is not the same as an omitted key: on a chevron, 0 draws a flat start edge, and an omitted key keeps the usual notch; on a rectangle, both draw a vertical edge. Hiding the time of day on the screen does not change startSlopeElapsedMinutes."
-        },
-        "finishSlopeElapsedMinutes": {
-         "type": "integer",
-         "minimum": 0,
-         "description": "The Finish Slope in elapsed minutes: GRS slants the finish edge of the Plan Bar inward, from finish toward start, to mark a finish that is not firm, without changing the schedule. 1 day is 1440 minutes: GRS counts every minute, nights, weekends and holidays included, and does not use project.minutesPerDay (for example, 2160 is 1 day and 12 hours). 1 day of the Actual Duration is one working day of project.minutesPerDay minutes, so 1 day of a slope is longer. startSlopeElapsedMinutes plus finishSlopeElapsedMinutes must not exceed the elapsed minutes from the planned start to the planned finish (start and finish, not actualStart and actualFinish): a task from 2026-12-07T08:00:00 to 2026-12-09T17:00:00 holds at most 3420 in the two keys together. GRS refuses a document or a command that exceeds the limit, so shorten the slopes when you shorten the task. GRS draws a slope only on a rectangle or a chevron. Omit the key when the finish has no slope. 0 is not the same as an omitted key: on a chevron, 0 draws a flat finish edge, and an omitted key keeps the usual tip; on a rectangle, both draw a vertical edge. Hiding the time of day on the screen does not change finishSlopeElapsedMinutes."
-        }
-       },
-       "additionalProperties": false
       }
      },
      "additionalProperties": false
@@ -555,6 +580,7 @@
       "enum": [
        "/name",
        "/notes",
+       "/grs/aiUsageNote",
        "/deadline",
        "/parentTaskUid",
        "/hyperlinkAddress",
@@ -583,9 +609,58 @@
     }
    ]
   },
+  "editTaskNotes": {
+   "type": "object",
+   "description": "Edits a part of the notes of the task `taskUid` and keeps the rest of the notes.\nGRS applies `replacements` first, in the order of the list, then adds `prependedText` before the notes and `appendedText` after the notes. GRS puts one line break between the added text and the notes when neither side has a line break there.\nEach `oldText` must occur exactly once in the notes; upper and lower case and full and half width are told apart. When an `oldText` does not occur, or occurs more than once, GRS refuses the command.\nGRS also refuses an empty `prependedText`, an empty `appendedText`, a command with no edit, and notes that would hold more than 65535 characters. A refused command refuses the whole batch.\nWhen the edited notes are empty, GRS removes `notes` from the task.\nTo replace the whole notes, use `editTask`.",
+   "properties": {
+    "type": {
+     "const": "editTaskNotes"
+    },
+    "taskUid": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 2147483647
+    },
+    "prependedText": {
+     "type": "string",
+     "description": "The text to add before the notes"
+    },
+    "appendedText": {
+     "type": "string",
+     "description": "The text to add after the notes"
+    },
+    "replacements": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "oldText": {
+        "type": "string",
+        "description": "The text to find in the notes; the text must occur exactly once"
+       },
+       "newText": {
+        "type": "string",
+        "description": "The text to write instead; an empty text removes oldText"
+       }
+      },
+      "required": [
+       "oldText",
+       "newText"
+      ],
+      "additionalProperties": false
+     },
+     "description": "The replacements to make in the notes, applied in the order of the list"
+    }
+   },
+   "required": [
+    "type",
+    "taskUid"
+   ],
+   "additionalProperties": false
+  },
   "setTaskProgressStatus": {
    "type": "object",
-   "description": "Puts the task `taskUid` into one progress status and writes the actual date-times that the progress status needs.\n`actualStart` is given unless the status is `notStarted`; `stop` for `inProgress` and both suspended statuses; `resume` only for `suspendedWithResumeDate`; `actualFinish` only for `finished`. The dates a status does not hold are removed.",
+   "description": "Puts the task `taskUid` into one progress status and writes the actual date-times that the progress status needs.\n`actualStart` is given unless the status is `notStarted`; `stop` for `inProgress` and both suspended statuses; `resume` only for `suspendedWithResumeDate`; `actualFinish` only for `finished`. The dates a status does not hold are removed.\nA task is finished only when both `actualStart` and `actualFinish` have values. `stop` is the last day of actual work so far. `stop` does not mean that the task is finished or suspended.",
    "properties": {
     "type": {
      "const": "setTaskProgressStatus"

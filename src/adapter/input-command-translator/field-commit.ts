@@ -362,6 +362,11 @@ function commandFromTaskColumn(
     case 'name':
     case 'notes': case 'hyperlinkAddress': case 'hyperlink':
       return [taskEditOf(uid, column, settledText(text))]
+    // Spec: PR-58, IMPS-2195, IMPS-2196, CM-105
+    case 'grs.aiUsageNote':
+      return text.trim() === ''
+        ? [{ type: 'editTask', taskUid: uid, clear: ['/grs/aiUsageNote'] }]
+        : [{ type: 'editTask', taskUid: uid, set: { grs: { aiUsageNote: text } } }]
     case 'start':
     case 'finish':
       return commandFromPlanDate(project, task, column, text)

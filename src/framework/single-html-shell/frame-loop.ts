@@ -90,7 +90,7 @@ import {
   type ShowPointerShape,
 } from './pointer-shape'
 import { answerReportEntry } from './delay-diagnosis-report-window'
-import { takeInHandedDocument } from './document-open-flow'
+import { reopenOpenedFileForAgent, takeInHandedDocument } from './document-open-flow'
 import { askToOpenDroppedFile, documentFileFlowOf, type DocumentFileFlow } from './document-file-flow'
 import {
   drainFieldEditPhaseChanges,
@@ -263,6 +263,11 @@ export interface HandedImport {
 }
 
 export type AgentApiSeams = Omit<AgentApiWiring, 'writerName' | 'schemaVersion'>
+
+// Spec: AM-38, OP-22
+export type ReopenRoadOf = NonNullable<AgentApiSeams['reopenOpenedFile']>
+export type ReopenPermission = Parameters<ReopenRoadOf>[0]
+export type ReopenApplied = Awaited<ReturnType<ReopenRoadOf>>
 
 export interface FrameLoop {
   hasUnsavedEdits(): boolean
@@ -553,6 +558,7 @@ function agentApiSeamsOf(parts: FrameLoopParts, snapshotSource: AgentApiSeams['s
     rasterizer: parts.rasterizer,
     appShell: parts.appShell,
     takeInDocument: (incoming, reading, onAsked) => takeInHandedDocument(parts, documentFileFlow, incoming, reading, onAsked),
+    reopenOpenedFile: (permission) => reopenOpenedFileForAgent({ hands: parts, flow: documentFileFlow, readSavedDocument: parts.readSavedDocument }, permission),
     changeWatchers,
     shownTasks: landingAgentHolder(parts.shownTasks.agentHolder(), parts.owedJump.owe, frameValues.read),
     delayFixLog: documentFileFlow,

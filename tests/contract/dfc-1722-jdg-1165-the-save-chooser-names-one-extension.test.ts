@@ -7,6 +7,10 @@ import { fileSystemAccessFileStore } from '../../src/framework/file-system-acces
 import { REQUIREMENTS, UTF8, standInBrowser, standInFile } from './cr-610-file-flow-stage'
 import { bare, specTable } from './spec-table'
 
+// Spec: IMPS-2140
+// Why: these files do not change outside the page, so a QN-21 asked here is a failure of the test.
+const NO_OUTSIDE_CHANGE_ASKED = (): Promise<boolean> => Promise.reject(new Error('QN-21 was asked, though nothing changed outside the page'))
+
 // Spec: IMPS-1036
 const FR_096_ENDS_WITH = '`GRS` は、エクスポートした先の名前が、選んだ行の拡張子で終わることを保証すること。'
 const RW_7_ENDS_WITH = '`GRS` は、書いた名前が 表 T-024 の `IO-8` の拡張子で終わることを保証すること。'
@@ -41,6 +45,7 @@ async function saveOptionsFor(extension: string): Promise<Record<string, unknown
     extension,
     isBecomingOpenedFile: false,
     askToWriteOver: () => Promise.resolve(true),
+    askToWriteOverChange: NO_OUTSIDE_CHANGE_ASKED,
   }
   await store.writeChosenFile(write)
   const options = browser.saveOptions[0]

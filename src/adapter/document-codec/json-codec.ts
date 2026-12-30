@@ -72,6 +72,7 @@ export type JsonDecoding =
       readonly faults: readonly JsonFault[]
       // Why: present only when every fault is a broken spot of a same-version document (FR-382).
       readonly repair?: BrokenSpotsRepair
+      readonly isNotJson?: true
     }
 
 // Spec: FR-382, IMPS-2012, IMPS-2014, IMPS-2015
@@ -334,7 +335,7 @@ function missingVersionFault(parsed: Readonly<Record<string, unknown>>): JsonFau
 // Why: a file with none of the three version marks is no GRS JSON of any age (IMPS-2096); the converter refuses it too.
 const UNMARKED_FAULT = jsonFault('', `has none of ${VERSION_KEY}, ${PRE_RELEASE_VERSION_KEY} or ${ALPHA_VERSION_KEY}`)
 
-// Spec: FR-073, IMPS-1001, IMPS-2094, IMPS-2095, IMPS-2096, IMPS-2097
+// Spec: FR-073, IMPS-1001, IMPS-2094, IMPS-2095, IMPS-2096, IMPS-2097, IMPS-2199
 // Why: the version is judged before the contents; an older minor of the same major reads as known.
 /** @purity pure */
 function versionReading(parsed: unknown, greatestKnownSchemaVersion: string | undefined): VersionReading {
@@ -381,9 +382,12 @@ export function documentFromJson(
   try {
     parsed = JSON.parse(withoutLeadingByteOrderMark(text))
   } catch (why) {
-    return refusal([
-      jsonFault('', `not JSON: ${why instanceof Error ? why.message : String(why)}`),
-    ])
+    return {
+      ok: false,
+      reason: SCHEMA_REFUSAL_REASON,
+      faults: [jsonFault('', `not JSON: ${why instanceof Error ? why.message : String(why)}`)],
+      isNotJson: true,
+    }
   }
 
   const { refusal: versionRefusal, formatVersion } = versionReading(parsed, greatestKnownSchemaVersion)
@@ -521,13 +525,16 @@ function settledSettings(settings: DocumentSettings | undefined, scheduleData: S
     : { settings: clamp.settings, clampedCount: clamp.clamped.length + cutCount }
 }
 
-// Spec: FR-012, OP-6, RS-51, RS-52, IMPS-468
+// Spec: FR-012, OP-6, RS-51, RS-52, IMPS-468, IMPS-470
 /** @purity pure */
 function settledReading(
   read: Document,
   formatVersion: FormatVersionReading,
 ): JsonDecoding {
-  const recount = recountedPercentComplete(read.scheduleData, scheduleDatesForCounting(read.scheduleData))
+  const recount = recountedPercentComplete(read.scheduleData, {
+    ...scheduleDatesForCounting(read.scheduleData),
+    fillsMissingPercentComplete: true,
+  })
   const scheduleData: ScheduleData = recount.schedule
   const settling = settledSettings(read.documentSettings, scheduleData)
   const recounted = scheduleData === read.scheduleData ? read : { ...read, scheduleData }

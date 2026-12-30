@@ -48,6 +48,13 @@
    "entity": "Task",
    "column": "finishSlopeCalendarDays",
    "rule": "IMPS-2121"
+  },
+  {
+   "grsJsonVersion": "2.1.0",
+   "kind": "converted",
+   "entity": "Task",
+   "column": "grs",
+   "rule": "IMPS-2199"
   }
  ]
 }
