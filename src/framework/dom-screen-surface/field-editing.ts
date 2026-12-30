@@ -7,7 +7,6 @@ import type { FieldCommit, FieldEditPhaseChange, PropertyControl, PropertyFieldK
 import { HOST_ENTER, STYLE, made } from './dom-screen-surface'
 import {
   isOverLimit,
-  isTypedByHost,
   listenTextLimits,
   markTextLimit,
   textLimitGuardOf,
@@ -634,7 +633,8 @@ function titleControlOf(panel: PanelFieldHold, address: PropertyFieldKey): { rea
 // Why: typed as the host types, so the field settles on Enter or on leaving it like any typed text, and undo keeps it.
 /** @purity non-pure */
 function typeIntoControl(host: Document, control: TextEntryControl, text: string): void {
-  if (isTypedByHost(host, text)) return
+  const isTyped = typeof host.execCommand === 'function' && host.execCommand('insertText', false, text)
+  if (isTyped) return
   control.value = text
   ;(control as Partial<HTMLElement>).dispatchEvent?.(new Event('input', { bubbles: true }))
 }

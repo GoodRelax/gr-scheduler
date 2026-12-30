@@ -838,13 +838,15 @@ function mspdiElementOf(column: TextColumn): string {
 // otherwise come back on the next write or after the column is cleared.
 /** @purity pure */
 function withWrittenColumnsUnheld(document: Document, command: DocumentCommand): Document {
-  const leaves = (COMMAND_TEXTS[command.type] ?? []).flatMap((one) =>
+  // Why: editTaskNotes carries parts of the notes, never the notes, yet an accepted one always writes them.
+  const leaves = command.type === 'editTaskNotes' ? [mspdiElementOf('Task.notes')] : (COMMAND_TEXTS[command.type] ?? []).flatMap((one) =>
     one.hasMspdiElement === true && typeof valueAtPath(command, one.path) === 'string' ? [mspdiElementOf(one.column)] : [])
   if (leaves.length === 0) return document
   const data = document.scheduleData
-  const rowKey = valueAtPath(command, [command.type === 'editTask' ? 'taskUid' : 'resourceUid'])
+  const isTaskRow = command.type === 'editTask' || command.type === 'editTaskNotes'
+  const rowKey = valueAtPath(command, [isTaskRow ? 'taskUid' : 'resourceUid'])
   // Trap: a write that changed nothing answers the same document (FR-031), so a row with nothing to drop stays the same object.
-  if (command.type === 'editTask') {
+  if (isTaskRow) {
     const tasks = rowsWithoutLeaves(data.tasks, rowKey, leaves)
     return tasks === data.tasks ? document : withScheduleData(document, { tasks })
   }

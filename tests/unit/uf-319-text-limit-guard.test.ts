@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest'
 
 import {
   isOverLimit,
-  isTypedByHost,
   markTextLimit,
   textLimitGuardOf,
   titleWithinLimit,
@@ -30,7 +29,7 @@ function standInField(value = ''): StandInField {
 
 function limitedField(characterLimit: number, fieldName: string, isUrl = false): StandInField {
   const field = standInField()
-  markTextLimit(field as never, { characterLimit, fieldName, isUrl })
+  markTextLimit(field as never, { characterLimit, fieldName, isUrl, isMultiLine: false })
   return field
 }
 
@@ -88,23 +87,15 @@ describe('titleWithinLimit -- the title a link paste fills is cut at the limit',
     expect(told).toEqual([{ reason: 'RS-131', fieldName: 'タイトル', characterLimit: 512, leftOutCount: 3 }])
   })
 
+  it('Given a title closing with CRLF, When it comes with the link, Then the one-line field gets it without the line break', () => {
+    const told: TextLimitTold[] = []
+    expect(titleWithinLimit(guardTelling(told), limitedField(512, 'タイトル') as never, 'Docs\r\n')).toBe('Docs')
+    expect(told).toEqual([])
+  })
+
   it('Given a title that fits, When it comes with the link, Then it is kept whole and nothing is told', () => {
     const told: TextLimitTold[] = []
     expect(titleWithinLimit(guardTelling(told), limitedField(512, 'タイトル') as never, 'Docs')).toBe('Docs')
     expect(told).toEqual([])
-  })
-})
-
-// Spec: IMPS-2223
-describe('isTypedByHost -- a fitting part is typed as the host types', () => {
-  it('Given a host that types, When a text is typed, Then the host took it', () => {
-    const typed: string[] = []
-    const host = { execCommand: (_: string, __: boolean, text: string) => typed.push(text) > 0 }
-    expect(isTypedByHost(host as never, 'abc')).toBe(true)
-    expect(typed).toEqual(['abc'])
-  })
-
-  it('Given a host with no execCommand, When a text is typed, Then the host did not take it', () => {
-    expect(isTypedByHost({} as never, 'abc')).toBe(false)
   })
 })

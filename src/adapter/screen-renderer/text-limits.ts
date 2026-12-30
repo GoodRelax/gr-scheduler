@@ -12,6 +12,8 @@ export interface TextLimit {
   readonly characterLimit: number
   readonly fieldName: string
   readonly isUrl: boolean
+  // Why: a field of many lines keeps a line break as one character; a one-line field takes it out (IMPS-2221).
+  readonly isMultiLine: boolean
 }
 
 // Spec: IMPS-2220, IMPS-2222
@@ -26,11 +28,11 @@ const TEXT_ENTITY_OF_HOLDER: Readonly<Record<string, string>> = {
 }
 
 /** @purity pure */
-export function textLimitOf(key: PropertyFieldKey, fieldName: string): TextLimit | undefined {
+export function textLimitOf(key: PropertyFieldKey, fieldName: string, isMultiLine = false): TextLimit | undefined {
   const entity = TEXT_ENTITY_OF_HOLDER[key.holder]
   const column = `${entity ?? ''}.${key.holder === 'assignment' ? 'name' : key.column}`
   if (entity === undefined || !Object.hasOwn(TEXT_COLUMN_LENGTHS, column)) return undefined
-  return { characterLimit: TEXT_COLUMN_LENGTHS[column as TextColumn].max, fieldName, isUrl: key.column === 'hyperlinkAddress' }
+  return { characterLimit: TEXT_COLUMN_LENGTHS[column as TextColumn].max, fieldName, isUrl: key.column === 'hyperlinkAddress', isMultiLine }
 }
 
 const TEXT_KINDS: ReadonlySet<PropertyControl['kind']> = new Set(['text', 'multiline'])
@@ -47,7 +49,7 @@ function withTextLimits(fields: readonly PropertyField[]): readonly PropertyFiel
     ...field,
     controls: field.controls.map(/** @purity pure */ (control) => {
       const isTyped = (TEXT_KINDS.has(control.kind) && control.isSizedAsDate !== true) || control.assignee !== undefined
-      const limit = isTyped ? textLimitOf(control.key, field.name) : undefined
+      const limit = isTyped ? textLimitOf(control.key, field.name, control.kind === 'multiline') : undefined
       return limit === undefined ? control : { ...control, textLimit: limit }
     }),
   }))

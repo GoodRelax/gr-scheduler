@@ -147,7 +147,7 @@ describe('IMPS-2014 -- a holder with no name is told by its place', () => {
     data['taskGroups'][0]['hyperlink'] = 'ok'
     const built = await shellStage()
     await built.open(built.file('unnamed.json', UTF8.encode(JSON.stringify(root))))
-    expect(modalOf(built)?.brokenSpots?.cutTextLines).toEqual(['名前の無いタスク（上から 2 番目）の備考: 65536 字（上限 65535 字）'])
+    expect(modalOf(built)?.brokenSpots?.cutTextLines).toEqual(['名前の無いタスク（上から 2 番目）の備考: 65,536 字（上限 65,535 字）'])
   })
 })
 

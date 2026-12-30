@@ -31,6 +31,7 @@ export interface TextLimitHands {
 const CHARACTER_LIMIT_ATTRIBUTE = 'data-character-limit'
 const FIELD_NAME_ATTRIBUTE = 'data-field-name'
 const URL_FIELD_ATTRIBUTE = 'data-url-field'
+const MULTI_LINE_ATTRIBUTE = 'data-multi-line'
 const PLAIN_TEXT_TYPE = 'text/plain'
 const LINE_BREAK = '\n'
 const LINE_BREAK_INPUTS: ReadonlySet<unknown> = new Set(['insertLineBreak', 'insertParagraph'])
@@ -42,6 +43,7 @@ export function markTextLimit(drawn: Element, limit: TextLimit | undefined): voi
   drawn.setAttribute(CHARACTER_LIMIT_ATTRIBUTE, String(limit.characterLimit))
   drawn.setAttribute(FIELD_NAME_ATTRIBUTE, limit.fieldName)
   if (limit.isUrl) drawn.setAttribute(URL_FIELD_ATTRIBUTE, 'true')
+  if (limit.isMultiLine) drawn.setAttribute(MULTI_LINE_ATTRIBUTE, 'true')
 }
 
 interface LimitedEntry {
@@ -57,12 +59,15 @@ function limitedEntryOf(target: unknown): LimitedEntry | null {
   if (!Number.isInteger(characterLimit) || characterLimit <= 0 || typeof element.value !== 'string') return null
   const fieldName = element.getAttribute(FIELD_NAME_ATTRIBUTE) ?? ''
   const isUrl = element.getAttribute(URL_FIELD_ATTRIBUTE) === 'true'
-  return { control: element as HTMLInputElement, limit: { characterLimit, fieldName, isUrl } }
+  const isMultiLine = element.getAttribute(MULTI_LINE_ATTRIBUTE) === 'true'
+  return { control: element as HTMLInputElement, limit: { characterLimit, fieldName, isUrl, isMultiLine } }
 }
+
+type Around = { readonly before: string; readonly after: string }
 
 // Why: the text around the chosen characters, which a typed text replaces (IMPS-2222).
 /** @purity semi-pure-mutable */
-function aroundChoice(control: LimitedEntry['control']): { readonly before: string; readonly after: string } {
+function aroundChoice(control: LimitedEntry['control']): Around {
   const { value } = control
   const start = control.selectionStart ?? value.length
   const end = control.selectionEnd ?? start
@@ -74,8 +79,17 @@ export interface TextLimitGuard {
   readonly hands: TextLimitHands
   // Why: RS-130 is told once for each edit of a field (IMPS-2222); a focus starts the edit again.
   readonly toldOnce: WeakSet<object>
-  readonly aroundComposition: WeakMap<object, { readonly before: string; readonly after: string }>
+  readonly aroundComposition: WeakMap<object, Around>
 }
+
+// Why: counted as the field holds it (IMPS-2221): a field of many lines keeps a line break as LF, a one-line field takes it out.
+/** @purity pure */
+function heldTextOf(entry: LimitedEntry, text: string): string {
+  return entry.limit.isMultiLine ? text.replace(CRLF_OR_CR, LINE_BREAK) : text.replace(ANY_LINE_BREAK, '')
+}
+
+const CRLF_OR_CR = /\r\n?/g
+const ANY_LINE_BREAK = /[\r\n]/g
 
 /** @purity non-pure */
 function tellLimit(guard: TextLimitGuard, entry: LimitedEntry, reason: TextLimitTold['reason'], leftOutCount: number | null): void {
@@ -86,36 +100,47 @@ function tellLimit(guard: TextLimitGuard, entry: LimitedEntry, reason: TextLimit
   guard.hands.tell({ reason, fieldName: entry.limit.fieldName, characterLimit: entry.limit.characterLimit, leftOutCount })
 }
 
+/** @purity pure */
+function roomAround(guard: TextLimitGuard, entry: LimitedEntry, around: Around): number {
+  const { countOf } = guard.hands.measure
+  return entry.limit.characterLimit - countOf(around.before) - countOf(around.after)
+}
+
 // Spec: IMPS-2222, IMPS-2223, IMPS-2224
 // Why: a text that fits is left to the host, so typing, undo and the caret stay the host's own.
 /** @purity non-pure */
-function guardInsertion(guard: TextLimitGuard, entry: LimitedEntry, text: string, event: Event): void {
+function guardInsertion(guard: TextLimitGuard, entry: LimitedEntry, text: string, event: Event, around = aroundChoice(entry.control)): void {
   const { countOf, headWithin } = guard.hands.measure
-  const count = countOf(text)
-  const { before, after } = aroundChoice(entry.control)
-  const room = entry.limit.characterLimit - countOf(before) - countOf(after)
+  const held = heldTextOf(entry, text)
+  const count = countOf(held)
+  const room = roomAround(guard, entry, around)
   if (count <= room) return
   if (typeof event.preventDefault === 'function') event.preventDefault()
   if (count === 1) return tellLimit(guard, entry, 'RS-130', null)
   if (entry.limit.isUrl) return tellLimit(guard, entry, 'RS-132', null)
-  const head = headWithin(text, Math.max(room, 0))
-  if (head !== '') insertAtChoice(guard.host, entry.control, head)
+  const head = headWithin(held, Math.max(room, 0))
+  if (head !== '') putAround(entry.control, around, head)
   tellLimit(guard, entry, 'RS-131', count - countOf(head))
 }
 
+// Why: not typed through the host, which types into the focused field (on a drop, the field dragged from) and slowly for many lines.
 /** @purity non-pure */
-export function isTypedByHost(host: Document, text: string): boolean {
-  return typeof host.execCommand === 'function' && host.execCommand('insertText', false, text)
+function putAround(control: LimitedEntry['control'], around: Around, text: string): void {
+  control.focus?.()
+  control.value = around.before + text + around.after
+  const caret = around.before.length + text.length
+  control.setSelectionRange?.(caret, caret)
+  control.dispatchEvent?.(new Event('input', { bubbles: true }))
 }
 
-// Why: typed as the host types, so undo keeps it; a host that cannot type puts the text where the choice was.
+// Why: a drop puts its text where it was dropped; dropped on the focused field it moves the chosen text, which leaves.
 /** @purity non-pure */
-function insertAtChoice(host: Document, control: LimitedEntry['control'], text: string): void {
-  if (isTypedByHost(host, text)) return
-  const { before, after } = aroundChoice(control)
-  control.value = before + text + after
-  control.setSelectionRange?.(before.length + text.length, before.length + text.length)
-  control.dispatchEvent?.(new Event('input', { bubbles: true }))
+function dropAroundOf(guard: TextLimitGuard, control: LimitedEntry['control'], event: Event): Around {
+  if (guard.host.activeElement === control) return aroundChoice(control)
+  const { clientX, clientY } = event as Partial<DragEvent>
+  const point = clientX === undefined || clientY === undefined ? null : (guard.host as Partial<Document>).caretPositionFromPoint?.(clientX, clientY)
+  const at = point?.offsetNode === control ? point.offset : control.value.length
+  return { before: control.value.slice(0, at), after: control.value.slice(at) }
 }
 
 /** @purity semi-pure-mutable */
@@ -135,13 +160,10 @@ function settleComposition(guard: TextLimitGuard, entry: LimitedEntry, committed
   if (around === undefined) return
   const { countOf, headWithin } = guard.hands.measure
   const count = countOf(committed)
-  const room = entry.limit.characterLimit - countOf(around.before) - countOf(around.after)
+  const room = roomAround(guard, entry, around)
   if (count <= room) return
   const head = entry.limit.isUrl ? '' : headWithin(committed, Math.max(room, 0))
-  entry.control.value = around.before + head + around.after
-  const caret = around.before.length + head.length
-  entry.control.setSelectionRange?.(caret, caret)
-  entry.control.dispatchEvent?.(new Event('input', { bubbles: true }))
+  putAround(entry.control, around, head)
   if (count === 1) return tellLimit(guard, entry, 'RS-130', null)
   tellLimit(guard, entry, entry.limit.isUrl ? 'RS-132' : 'RS-131', entry.limit.isUrl ? null : count - countOf(head))
 }
@@ -156,12 +178,13 @@ export function listenTextLimits(guard: TextLimitGuard, listen: ListenTo): void 
     if (entry !== null && text !== null) guardInsertion(guard, entry, text, event)
   })
   /** @purity non-pure */
-  const guardTransfer = (event: Event, text: string | undefined): void => {
+  const guardTransfer = (event: Event, text: string | undefined, isDrop: boolean): void => {
     const entry = limitedEntryOf(event.target)
-    if (entry !== null && event.defaultPrevented !== true && text !== undefined && text !== '') guardInsertion(guard, entry, text, event)
+    if (entry === null || event.defaultPrevented === true || text === undefined || text === '') return
+    guardInsertion(guard, entry, text, event, isDrop ? dropAroundOf(guard, entry.control, event) : aroundChoice(entry.control))
   }
-  listen('paste', (event: Event) => guardTransfer(event, (event as Partial<ClipboardEvent>).clipboardData?.getData(PLAIN_TEXT_TYPE)))
-  listen('drop', (event: Event) => guardTransfer(event, (event as Partial<DragEvent>).dataTransfer?.getData(PLAIN_TEXT_TYPE)))
+  listen('paste', (event: Event) => guardTransfer(event, (event as Partial<ClipboardEvent>).clipboardData?.getData(PLAIN_TEXT_TYPE), false))
+  listen('drop', (event: Event) => guardTransfer(event, (event as Partial<DragEvent>).dataTransfer?.getData(PLAIN_TEXT_TYPE), true))
   listen('compositionstart', /** @purity non-pure */ (event: Event) => {
     const entry = limitedEntryOf(event.target)
     if (entry !== null) guard.aroundComposition.set(entry.control, aroundChoice(entry.control))
@@ -172,7 +195,6 @@ export function listenTextLimits(guard: TextLimitGuard, listen: ListenTo): void 
   })
 }
 
-// Spec: IMPS-2222
 /** @purity semi-pure-mutable */
 export function textLimitGuardOf(host: Document, hands: TextLimitHands): TextLimitGuard {
   return { host, hands, toldOnce: new WeakSet<object>(), aroundComposition: new WeakMap<object, { before: string; after: string }>() }
@@ -182,7 +204,7 @@ export function textLimitGuardOf(host: Document, hands: TextLimitHands): TextLim
 /** @purity non-pure */
 export function isOverLimit(guard: TextLimitGuard | null, target: unknown, address: string): boolean {
   const entry = limitedEntryOf(target)
-  if (guard === null || entry === null || guard.hands.measure.countOf(address) <= entry.limit.characterLimit) return false
+  if (guard === null || entry === null || guard.hands.measure.countOf(heldTextOf(entry, address)) <= entry.limit.characterLimit) return false
   tellLimit(guard, entry, 'RS-132', null)
   return true
 }
@@ -193,9 +215,10 @@ export function titleWithinLimit(guard: TextLimitGuard | null, titleControl: HTM
   const entry = limitedEntryOf(titleControl)
   if (guard === null || entry === null) return title
   const { countOf, headWithin } = guard.hands.measure
-  const count = countOf(title)
-  if (count <= entry.limit.characterLimit) return title
-  const head = headWithin(title, entry.limit.characterLimit)
+  const held = heldTextOf(entry, title)
+  const count = countOf(held)
+  if (count <= entry.limit.characterLimit) return held
+  const head = headWithin(held, entry.limit.characterLimit)
   tellLimit(guard, entry, 'RS-131', count - countOf(head))
   return head
 }

@@ -29,7 +29,7 @@ import type {
   ScreenViewReadings,
 } from './screen-renderer'
 import { displayLanguageOf } from './screen-renderer'
-import { confirmationAnswers, datePlaceWord, downloadPageAddress, filledOnce, questionCell, questionHeadMark, reasonHeadMark, reasonSurfaceWords, reportLineNamed, type HeadMarked, type InsertedValues } from './notifications'
+import { characterCountText, confirmationAnswers, datePlaceWord, downloadPageAddress, filledOnce, questionCell, questionHeadMark, reasonHeadMark, reasonSurfaceWords, reportLineNamed, type HeadMarked, type InsertedValues } from './notifications'
 import { assignmentWords, iconHint, iconLabel, keysWords } from './tooltips'
 import { dateText } from './table-window'
 import { defaultWorkingTimesText } from './holiday-settings'
@@ -545,8 +545,8 @@ function overLongTextLine(one: OverLongTextReading, language: DisplayLanguage): 
   return filledOnce(differenceReviewWord('cutTextRow', language), {
     object: holderText(one, language),
     item,
-    count: String(one.characterCount),
-    limit: String(one.characterLimit),
+    count: characterCountText(one.characterCount),
+    limit: characterCountText(one.characterLimit),
   })
 }
 

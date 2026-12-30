@@ -274,6 +274,32 @@ describe('SCN-385 a document with every text column at its limit opens again aft
   })
 })
 
+// Spec: IMPS-2229, SCN-385
+describe('SCN-385 -- a task group name, a comment box text, an assignee name and an exception name at their limits come back unchanged', () => {
+  it('Given the sample document with each of the four at its limit, When it is saved and opened again, Then each holds the same text', () => {
+    const sample = JSON.parse(readRepoFile('docs/about/samples/sample-large-erp-program.en.json', 'utf8')) as Record<string, any>
+    const data = sample['scheduleData']
+    data.taskGroups[0].name = text(512, 'g')
+    data.resources[0].name = text(512, 'r')
+    data.calendars.find((one: { exceptions?: unknown[] }) => (one.exceptions ?? []).length > 0).exceptions[0].name = text(512, 'e')
+    const theme = { type: 'theme' }
+    data.commentBoxes = [{
+      id: '95100000-0000-4000-8000-000000000001',
+      text: text(65535, 'b'),
+      style: { fill: { color: theme, opacityPercent: 100 }, stroke: { color: theme, opacityPercent: 100, widthPx: 1 }, font: { color: theme, sizePx: 10 } },
+      leaderTarget: { type: 'freePoint', dateTime: data.project.startDate, taskGroupId: data.taskGroups[0].id, taskGroupTopOffsetPercent: 50 },
+      bodyOffsetPx: { dx: 10, dy: -10 },
+    }]
+    const read = documentFromJson(JSON.stringify(sample), BUILT)
+    if (!read.ok) throw new Error(JSON.stringify(read.faults).slice(0, 400))
+    const back = reopened(read.document).scheduleData as unknown as Record<string, any>
+    expect(back.taskGroups[0].name).toBe(text(512, 'g'))
+    expect(back.resources[0].name).toBe(text(512, 'r'))
+    expect(back.calendars.flatMap((one: { exceptions?: { name: string }[] }) => one.exceptions ?? []).map((one: { name: string }) => one.name)).toContain(text(512, 'e'))
+    expect(back.commentBoxes.map((one: { text: string }) => one.text)).toContain(text(65535, 'b'))
+  })
+})
+
 // Spec: IMPS-2227, FR-396
 describe('IMPS-2227 a copy adds no character to the texts it copies', () => {
   it('Given a task whose name, hyperlink and notes are at their limits, When it is copied, Then the copy holds the same texts', () => {
@@ -308,7 +334,7 @@ describe('SCN-388 a caller name over the Editor name limit is no name, never cut
     expect(relayPageAdmittedOf(word(over))?.callerName).toBeNull()
   })
 
-  it('the page answers a request carrying a name over the limit with the Agent API for no name', async () => {
+  it.each(['readStamp', 'undoEdit'])('the page answers a %s request carrying a name over the limit with the Agent API for no name', async (method) => {
     const asked: (string | null)[] = []
     const sockets: { emit: (type: string, event?: unknown) => void }[] = []
     const api = new Proxy({} as Record<string, unknown>, {
@@ -342,7 +368,7 @@ describe('SCN-388 a caller name over the Editor name limit is no name, never cut
     )
     const socket = sockets[0]!
     socket.emit('open')
-    socket.emit('message', { data: JSON.stringify({ jsonrpc: '2.0', id: 5, method: 'readStamp', params: {}, callerName: over }) })
+    socket.emit('message', { data: JSON.stringify({ jsonrpc: '2.0', id: 5, method, params: method === 'undoEdit' ? { stamp: 'stamp-1' } : {}, callerName: over }) })
     for (let step = 0; step < 20; step += 1) await Promise.resolve()
     expect(asked.length).toBeGreaterThan(1)
     expect(asked.every((one) => one === null)).toBe(true)
@@ -432,5 +458,29 @@ describe('SCN-392 an MSPDI name over the limit stays out of the column and goes 
     const written = taskElementOf(mspdiFromDocument(edited.document, SAVED).text, 1)
     expect(written.match(/<Name>/g)).toHaveLength(1)
     expect(written).toContain('<Name>Design</Name>')
+  })
+})
+
+// Spec: IMPS-2228, SCN-392
+describe('IMPS-2228 notes written by editTaskNotes drop an MSPDI Notes element held in passthrough', () => {
+  const longNotes = text(65536, 'o')
+  const element = `<Task><UID>1</UID><ID>1</ID><Name>Build</Name><Notes>${longNotes}</Notes><Start>2026-04-06T08:00:00</Start><Finish>2026-04-07T17:00:00</Finish></Task>`
+  const SAVED = '2026-12-30T00:00:00'
+
+  function read(): Document {
+    const decoded = documentFromMspdi(mspdiText({ tasks: element }), asDocument())
+    if (!decoded.ok) throw new Error(JSON.stringify(decoded.faults))
+    return decoded.document
+  }
+
+  it('Given notes of 65,536 characters held in passthrough, When editTaskNotes adds a line and the notes are then cleared, Then the long notes never come back', () => {
+    const document = read()
+    expect(taskOf(document, 1).grs.passthrough?.['Notes']).toBe(longNotes)
+    const noted = editDocument(document, { type: 'editTaskNotes', taskUid: 1, appendedText: 'new note' } as never, LIMITS, 'Group')
+    if (!noted.ok) throw new Error(JSON.stringify(noted.refusals))
+    expect(taskOf(noted.document, 1).grs.passthrough?.['Notes']).toBeUndefined()
+    const cleared = editDocument(noted.document, { type: 'editTask', taskUid: 1, set: { notes: null } } as never, LIMITS, 'Group')
+    if (!cleared.ok) throw new Error(JSON.stringify(cleared.refusals))
+    expect(mspdiFromDocument(cleared.document, SAVED).text).not.toContain(longNotes)
   })
 })

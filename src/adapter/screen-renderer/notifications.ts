@@ -641,9 +641,14 @@ export interface NotificationCallerName {
 const LIMIT_FORMAT = new Intl.NumberFormat('en-US')
 
 /** @purity pure */
+export function characterCountText(count: number): string {
+  return LIMIT_FORMAT.format(count)
+}
+
+/** @purity pure */
 function fieldLimitText(word: string, raised: NotificationCallerName): string {
   if (raised.fieldName == null || raised.characterLimit == null) return word
-  const limited = word.split('{limit}').join(LIMIT_FORMAT.format(raised.characterLimit))
+  const limited = word.split('{limit}').join(characterCountText(raised.characterLimit))
   const name = raised.fieldName
   return limited.replace(/\{field\}(.?)/gu, (_whole, next: string) => (/[A-Za-z0-9]$/.test(name) && /[^\x00-\x7F]/.test(next) ? `${name} ${next}` : `${name}${next}`))
 }
