@@ -122,7 +122,7 @@ const EVENT_VARIANTS: Readonly<Record<string, readonly Loose[]>> = {
   baselineQuestionRaised: [{ question: question('QN-22') }],
   documentOpenFailed: [{}],
   mergeMappingAsked: [{ mergeCandidates: CANDIDATES, unreadColumns: ['Notes'] }],
-  brokenSpotsAsked: [{ unreadColumns: ['colour'], leftOutTaskNames: ['Design'] }],
+  brokenSpotsAsked: [{ unreadColumns: ['colour'], leftOutTaskNames: ['Design'], cutTexts: [], leftOutHyperlinkUrls: [] }],
   brokenSpotsAccepted: [{}],
   documentOpenApplied: [
     { skippedPredecessorLinks: [], droppedTaskNames: [], missingTaskNames: [], reportedCounts: [], openedFileName: 'next.xml', openChoice: 'replace', isHandedDocument: false },

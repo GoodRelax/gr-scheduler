@@ -496,12 +496,12 @@ const GUARD_CASES: readonly GuardCase[] = [
     sc('2 silent watchers', { currentChangeDeliveryState: { kind: 'delivering' } }, { type: 'changeDelivered', silentWatchers: 2 }),
   ] },
   { region: 'notifications', guard: 'isHiddenReason', machine: 'notificationDisplayStateMachine', state: 'hidden', scenes: [
-    sc('RS-27 (hide)', {}, { type: 'notificationRaised', reason: 'RS-27', affectedCount: null, callerName: null }),
-    sc('RS-41 (show)', {}, { type: 'notificationRaised', reason: 'RS-41', affectedCount: 2, callerName: null }),
+    sc('RS-27 (hide)', {}, { type: 'notificationRaised', reason: 'RS-27', affectedCount: null, callerName: null, fieldName: null, characterLimit: null }),
+    sc('RS-41 (show)', {}, { type: 'notificationRaised', reason: 'RS-41', affectedCount: 2, callerName: null, fieldName: null, characterLimit: null }),
   ] },
   { region: 'notifications', guard: 'isHiddenReason', machine: 'notificationDisplayStateMachine', state: 'shown', scenes: [
-    sc('RS-27 (hide) over one card', shown(OLDEST), { type: 'notificationRaised', reason: 'RS-27', affectedCount: null, callerName: null }, (b, a) => expect(standingLength(a)).toBe(standingLength(b))),
-    sc('RS-2 (show) over one card', shown(OLDEST), { type: 'notificationRaised', reason: 'RS-2', affectedCount: null, callerName: null }),
+    sc('RS-27 (hide) over one card', shown(OLDEST), { type: 'notificationRaised', reason: 'RS-27', affectedCount: null, callerName: null, fieldName: null, characterLimit: null }, (b, a) => expect(standingLength(a)).toBe(standingLength(b))),
+    sc('RS-2 (show) over one card', shown(OLDEST), { type: 'notificationRaised', reason: 'RS-2', affectedCount: null, callerName: null, fieldName: null, characterLimit: null }),
   ] },
   ...(['isLeavingNone', 'isLeavingSome'] as const).map((guard) => ({
     region: 'notifications', guard, machine: 'notificationDisplayStateMachine', state: 'shown', scenes: [
@@ -516,9 +516,9 @@ const GUARD_CASES: readonly GuardCase[] = [
     sc('2 standing, the timed card elapsed', shown(OLDEST, TIMED), { type: 'notificationTimeElapsed', reason: 'RS-65' }),
   ] },
   { region: 'notifications', guard: 'isSameReasonStanding', machine: 'notificationDisplayStateMachine', state: 'shown', scenes: [
-    sc('the same reason again', shown(OLDEST), { type: 'notificationRaised', reason: 'RS-41', affectedCount: 2, callerName: null }, bundledOrAppended),
-    sc('RS-7 borrows the words of the standing RS-6', shown(WORDS_OWNER), { type: 'notificationRaised', reason: 'RS-7', affectedCount: null, callerName: null }, bundledOrAppended),
-    sc('another reason', shown(OLDEST), { type: 'notificationRaised', reason: 'RS-2', affectedCount: null, callerName: null }, bundledOrAppended),
+    sc('the same reason again', shown(OLDEST), { type: 'notificationRaised', reason: 'RS-41', affectedCount: 2, callerName: null, fieldName: null, characterLimit: null }, bundledOrAppended),
+    sc('RS-7 borrows the words of the standing RS-6', shown(WORDS_OWNER), { type: 'notificationRaised', reason: 'RS-7', affectedCount: null, callerName: null, fieldName: null, characterLimit: null }, bundledOrAppended),
+    sc('another reason', shown(OLDEST), { type: 'notificationRaised', reason: 'RS-2', affectedCount: null, callerName: null, fieldName: null, characterLimit: null }, bundledOrAppended),
   ] },
   { region: 'notifications', guard: 'isTimedCard', machine: 'notificationDisplayStateMachine', state: 'shown', scenes: [
     sc('the timed RS-65 elapsed', shown(TIMED), { type: 'notificationTimeElapsed', reason: 'RS-65' }),
@@ -914,7 +914,7 @@ const NULL_CASES: readonly (readonly [string, boolean, GuardCase])[] = [
     '表に無い理由なら `null`',
     false,
     { region: 'notifications', guard: 'isHiddenReason', machine: 'notificationDisplayStateMachine', state: 'hidden', scenes: [
-      sc('a reason that is no row of T-233: notificationDisplay is null, not hide', {}, { type: 'notificationRaised', reason: 'not-a-reason', affectedCount: null, callerName: null }),
+      sc('a reason that is no row of T-233: notificationDisplay is null, not hide', {}, { type: 'notificationRaised', reason: 'not-a-reason', affectedCount: null, callerName: null, fieldName: null, characterLimit: null }),
     ] },
   ],
   [

@@ -191,6 +191,9 @@ function durationText(minutes: number): string {
 
 const ACTUAL_DURATION_TEXT = durationText(SAMPLE.minutesPerDay * SAMPLE.taskActualDurationDays)
 
+// Why: EX-32 counts Thu 2 Apr 09:00 to Thu 9 Apr 18:00 on the site calendar: 7 h, 8 h, Monday 9 h, then 8 h for three days.
+const ACTUAL_SPAN_TEXT = durationText((7 + 8 + 9 + 8 + 8 + 8) * 60)
+
 function mspdi(body: string): string {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<Project xmlns="${MSPDI_NAMESPACE}">\n${body}\n</Project>\n`
 }
@@ -296,7 +299,7 @@ const RESOURCES_XML = `  <Resources>
 const ASSIGNMENTS_XML = `  <Assignments>
     <Assignment>
       <UID>${SAMPLE.assignmentUid}</UID>
-      <TaskUID>${SAMPLE.taskUid}</TaskUID>
+      <TaskUID>${SAMPLE.childUid}</TaskUID>
       <ResourceUID>${SAMPLE.resourceUid}</ResourceUID>
       <Units>1</Units>
       <Baseline><Number>0</Number></Baseline>
@@ -547,10 +550,11 @@ interface ColumnRow {
   // Summary: The element path shall be relative to the entity's own element.
   readonly element: string
   readonly value: string | number | boolean
-  readonly text: string
+  readonly text: string | null
   readonly own: boolean
 }
 
+// Why: a Consume column of table T-764 is written as T-764 decides, so `written` names that text (null: the element is omitted).
 function column(
   row: string,
   entity: string,
@@ -558,8 +562,9 @@ function column(
   element: string,
   value: string | number | boolean,
   own = true,
+  written?: string | null,
 ): ColumnRow {
-  const text = typeof value === 'boolean' ? (value ? '1' : '0') : String(value)
+  const text = written !== undefined ? written : typeof value === 'boolean' ? (value ? '1' : '0') : String(value)
   return { row, entity, column: name, element, value, text, own }
 }
 
@@ -587,16 +592,18 @@ const T_058_MSPDI: readonly ColumnRow[] = [
 
   column('AT-24', 'Task', 'uid', 'UID', SAMPLE.taskUid),
   column('AT-27', 'Task', 'name', 'Name', SAMPLE.taskName),
-  column('AT-28', 'Task', 'start', 'Start', SAMPLE.taskStart),
-  column('AT-29', 'Task', 'finish', 'Finish', SAMPLE.taskFinish),
+  // Spec: AT-28, AT-29, EX-47
+  column('AT-28', 'Task', 'start', 'Start', SAMPLE.taskStart, false, SAMPLE.taskActualStart),
+  column('AT-29', 'Task', 'finish', 'Finish', SAMPLE.taskFinish, false, SAMPLE.taskActualFinish),
   column('AT-30', 'Task', 'milestone', 'Milestone', false),
   column('AT-31', 'Task', 'deadline', 'Deadline', SAMPLE.taskDeadline),
   column('AT-32', 'Task', 'notes', 'Notes', SAMPLE.taskNotes),
   column('AT-33', 'Task', 'calendarUid', 'CalendarUID', SAMPLE.calendarUid, false),
-  column('AT-34', 'Task', 'actualStart', 'ActualStart', SAMPLE.taskActualStart),
+  column('AT-34', 'Task', 'actualStart', 'ActualStart', SAMPLE.taskActualStart, false),
   column('AT-36', 'Task', 'actualFinish', 'ActualFinish', SAMPLE.taskActualFinish),
-  column('AT-37', 'Task', 'plannedResume', 'Resume', SAMPLE.taskResume),
-  column('AT-38', 'Task', 'resumeValid', 'ResumeValid', true),
+  // Spec: AT-37, AT-38, EX-29
+  column('AT-37', 'Task', 'plannedResume', 'Resume', SAMPLE.taskResume, false, null),
+  column('AT-38', 'Task', 'isSuspended', 'Resume', true, false, null),
 
   column('AT-45', 'Dependency', 'predecessorUid', 'PredecessorUID', SAMPLE.taskUid, false),
   column('AT-46', 'Dependency', 'type', 'Type', SAMPLE.linkType, false),
@@ -624,7 +631,8 @@ const T_058_MSPDI: readonly ColumnRow[] = [
   column('AT-89', 'Resource', 'calendarUid', 'CalendarUID', SAMPLE.calendarUid, false),
 
   column('AT-92', 'Assignment', 'uid', 'UID', SAMPLE.assignmentUid),
-  column('AT-93', 'Assignment', 'taskUid', 'TaskUID', SAMPLE.taskUid, false),
+  // Why: EX-41 writes an Assignment only for a task with no child, so the sample assignment is on the leaf.
+  column('AT-93', 'Assignment', 'taskUid', 'TaskUID', SAMPLE.childUid, false),
   column('AT-94', 'Assignment', 'resourceUid', 'ResourceUID', SAMPLE.resourceUid, false),
 ]
 
@@ -795,6 +803,18 @@ describe('FR-028 -- a failure is a VALUE, never a throw', () => {
         text: BASE_TEXT.replace(`<UID>${SAMPLE.assignmentUid}</UID>`, ''),
       },
     ]
+    // Why: IMPS-878 lets an export rebuild or omit the elements of tables T-033 and T-764 (EX-29, EX-37, EX-41, EX-52),
+    // so for each element path the missing UID may lose no more than the same file with every UID loses.
+    const pathsOf = (node: XmlNode, at = ''): readonly string[] => [`${at}/${node.name}`, ...node.children.flatMap((child) => pathsOf(child, `${at}/${node.name}`))]
+    const lostBy = (text: string, document: Document): ReadonlyMap<string, number> => {
+      const lost = new Map<string, number>()
+      for (const path of pathsOf(parseXml(text))) lost.set(path, (lost.get(path) ?? 0) + 1)
+      for (const path of pathsOf(written(document))) lost.set(path, (lost.get(path) ?? 0) - 1)
+      return lost
+    }
+    const lostWithEveryUid = lostBy(BASE_TEXT, accepted(BASE_TEXT))
+    const beyond = (lost: ReadonlyMap<string, number>): number =>
+      [...lost].reduce((sum, [name, count]) => sum + Math.max(0, count - Math.max(0, lostWithEveryUid.get(name) ?? 0)), 0)
     const dropped = cases.flatMap((each) => {
       const read = documentFromMspdi(each.text, CURRENT)
       if (!read.ok) {
@@ -802,9 +822,8 @@ describe('FR-028 -- a failure is a VALUE, never a throw', () => {
         expect(read.faults.some((fault) => fault.at.length > 1), each.why).toBe(true)
         return []
       }
-      const before = everyNodeName(parseXml(each.text)).length
-      const after = everyNodeName(written(read.document)).length
-      return after >= before ? [] : [`${each.why}: ${before - after} elements went missing`]
+      const missing = beyond(lostBy(each.text, read.document))
+      return missing === 0 ? [] : [`${each.why}: ${missing} elements went missing`]
     })
     expect(dropped).toEqual([])
   })
@@ -893,13 +912,27 @@ const carriedNameFaults = (names: readonly string[], notes: readonly string[]): 
 describe('table T-058 -- the column-by-column mapping', () => {
   // Spec: IMPS-418
   it('puts every exchanged column where its row says (one case, every row)', () => {
-    const READ_AS_ABSENT = new Set(['AT-66'])
+    // Why: the sample task is finished, and MR-13 reads Resume only for a started, unfinished task (table T-019).
+    const READ_AS_ABSENT = new Set(['AT-66', 'AT-37', 'AT-38'])
     const document = accepted(BASE_TEXT)
     for (const each of T_058_MSPDI) {
       const holder = instanceOf(document, each.entity)
       const expected = READ_AS_ABSENT.has(each.row) ? undefined : each.value
       expect(holder[each.column], `${each.row} ${each.entity}.${each.column}`).toBe(expected)
     }
+  })
+
+  // Spec: AT-37, AT-38, MR-13, EX-29, EX-30
+  it('reads Resume into AT-37 and AT-38 for a suspended task, and writes neither Resume nor ResumeValid back', () => {
+    const suspended = BASE_TEXT.replace(`<ActualFinish>${SAMPLE.taskActualFinish}</ActualFinish>`, '')
+      .replace(`<PercentComplete>${SAMPLE.taskPercentComplete}</PercentComplete>`, '<PercentComplete>50</PercentComplete>')
+    const document = accepted(suspended)
+    const task = instanceOf(document, 'Task')
+    expect(task['plannedResume'], 'AT-37').toBe(SAMPLE.taskResume)
+    expect(task['isSuspended'], 'AT-38').toBe(true)
+    const holder = writtenInstance(written(document), 'Task')
+    expect(textAt(holder, 'Resume'), 'EX-29').toBeNull()
+    expect(textAt(holder, 'ResumeValid'), 'EX-30').toBeNull()
   })
 
   it('writes every `Own` column back as the text that arrived (EX-4)', () => {
@@ -1071,6 +1104,12 @@ describe('table T-053 -- the shape of the document', () => {
 const unfinished = (text: string): string =>
   text.replace(`<ActualFinish>${SAMPLE.taskActualFinish}</ActualFinish>`, '')
 
+// Spec: EX-44, T-019
+const unstarted = (text: string): string =>
+  unfinished(text).replace(`<ActualStart>${SAMPLE.taskActualStart}</ActualStart>`, '')
+    .replace(`<ActualDuration>${ACTUAL_DURATION_TEXT}</ActualDuration>`, '')
+    .replace(`<PercentComplete>${SAMPLE.taskPercentComplete}</PercentComplete>`, '')
+
 const lastDayOfTheTask = (document: Document): string =>
   String(instanceOf(document, 'Task')['actualStop']).slice(0, 10)
 
@@ -1093,7 +1132,8 @@ describe('FR-054 -- a date column takes the literal text', () => {
     ['2026-04-01T09:30:00Z', '2026-04-01T18:30:00'],
   ])('holds %s as written, opens it in a UTC+09:00 document as %s, and writes no zone back', (offset, opened) => {
     const zoned: Document = { ...CURRENT, scheduleData: { ...CURRENT.scheduleData, scheduleDataTimeZone: { utcOffset: '+09:00' } } }
-    const document = accepted(BASE_TEXT.replace(SAMPLE.taskStart, offset), zoned)
+    // Why: EX-44 writes the planned start only while the task is unstarted; a started task writes actualStart (EX-45 to EX-47).
+    const document = accepted(unstarted(BASE_TEXT).replace(SAMPLE.taskStart, offset), zoned)
     expect(instanceOf(document, 'Task')['start']).toBe(offset)
     const converted = convertedAsOpened(document).document
     expect(instanceOf(converted, 'Task')['start']).toBe(opened)
@@ -1119,7 +1159,8 @@ describe('FR-054 -- a date column takes the literal text', () => {
     expect(lastDayOfTheTask(document)).toBe('2026-04-08')
   })
 
-  it('writes an actual duration back through the file`s own minutesPerDay -- DELIBERATELY LEFT FAILING', () => {
+  // Spec: EX-32, EX-9
+  it('writes the actual duration EX-32 counts from the actual ends, whatever minutesPerDay and ActualDuration the file states', () => {
     const perDay = DEFAULT_CALENDAR_VALUES['S-128'] + 120
     const days = 4
     const arrived = durationText(perDay * days)
@@ -1127,7 +1168,7 @@ describe('FR-054 -- a date column takes the literal text', () => {
       `<MinutesPerDay>${SAMPLE.minutesPerDay}</MinutesPerDay>`,
       `<MinutesPerDay>${perDay}</MinutesPerDay>`,
     ).replace(ACTUAL_DURATION_TEXT, arrived)
-    expect(textAt(writtenInstance(written(accepted(text)), 'Task'), 'ActualDuration')).toBe(arrived)
+    expect(textAt(writtenInstance(written(accepted(text)), 'Task'), 'ActualDuration')).toBe(ACTUAL_SPAN_TEXT)
   })
 
   it('reads an actual duration as working time when the file states no minutesPerDay (FR-054)', () => {
@@ -1143,9 +1184,10 @@ describe('FR-054 -- a date column takes the literal text', () => {
     expect(lastDayOfTheTask(document)).toBe('2026-04-06')
   })
 
-  it('rebuilds the actual duration on the way out with the same conversion', () => {
+  // Spec: EX-32
+  it('rebuilds the actual duration on the way out as the working time between the actual ends', () => {
     const root = written(accepted(BASE_TEXT))
-    expect(textAt(writtenInstance(root, 'Task'), 'ActualDuration')).toBe(ACTUAL_DURATION_TEXT)
+    expect(textAt(writtenInstance(root, 'Task'), 'ActualDuration')).toBe(ACTUAL_SPAN_TEXT)
   })
 
   it('does not expand a recurring exception day, and says so (NT-5 of table T-037)', () => {
@@ -1358,13 +1400,15 @@ describe('table T-033 -- writing', () => {
     expect(textAt(root, 'CurrencyCode')).toBe(SAMPLE.currencyCode)
   })
 
-  it('EX-3: effort is neither rewritten nor deleted', () => {
+  // Spec: EX-3, EX-37, EX-52
+  it('EX-3: effort stays in the document unchanged, and EX-37 keeps its original out of the file', () => {
     // Why: only the MUST NOT is asserted; telling the person turns on a progress
     // edit, which no member of this unit performs.
     const document = accepted(BASE_TEXT)
     const task = instanceOf(document, 'Task')
     expect(passthroughOfHolder(task)['Work']).toBe(SAMPLE.taskWork)
-    expect(textAt(writtenInstance(written(document), 'Task'), 'Work')).toBe(SAMPLE.taskWork)
+    expect(textAt(writtenInstance(written(document), 'Task'), 'Work'), 'EX-37: Task/Work is not written back').toBeNull()
+    expect(passthroughOfHolder(instanceOf(document, 'Task'))['Work'], 'EX-3: the export changes no carried value').toBe(SAMPLE.taskWork)
   })
 
   it('EX-1: writes the schema`s mandatory Project children for a GRS-born document -- DELIBERATELY LEFT FAILING', () => {
@@ -1374,27 +1418,33 @@ describe('table T-033 -- writing', () => {
     }
   })
 
+  // Spec: EX-2, EX-4, EX-47, EX-29
   it('EX-2 and EX-4: an unedited task goes back in the spelling it arrived in', () => {
     const document = accepted(BASE_TEXT)
     const task = writtenInstance(written(document), 'Task')
-    expect(textAt(task, 'Start')).toBe(SAMPLE.taskStart)
-    expect(textAt(task, 'Finish')).toBe(SAMPLE.taskFinish)
+    expect(textAt(task, 'Start'), 'EX-47: a finished task writes actualStart').toBe(SAMPLE.taskActualStart)
+    expect(textAt(task, 'Finish'), 'EX-47: a finished task writes actualFinish').toBe(SAMPLE.taskActualFinish)
     expect(textAt(task, 'ActualStart')).toBe(SAMPLE.taskActualStart)
     expect(textAt(task, 'ActualFinish')).toBe(SAMPLE.taskActualFinish)
     expect(textAt(task, 'Deadline')).toBe(SAMPLE.taskDeadline)
-    expect(textAt(task, 'Resume')).toBe(SAMPLE.taskResume)
+    expect(textAt(task, 'Resume'), 'EX-29').toBeNull()
+    const plan = writtenInstance(written(accepted(unstarted(BASE_TEXT))), 'Task')
+    expect(textAt(plan, 'Start'), 'EX-44: an unstarted task writes start').toBe(SAMPLE.taskStart)
+    expect(textAt(plan, 'Finish'), 'EX-44: an unstarted task writes finish').toBe(SAMPLE.taskFinish)
   })
 
-  it('EX-2: a carried original beats the computed value (the note of table T-019)', () => {
+  // Spec: EX-3, EX-28, EX-32, EX-7
+  // Why: CR-949 turned EX-3 round: table T-764 decides these elements over the carried originals.
+  it('EX-3: table T-764 beats a carried original', () => {
     const stop = '2026-04-05T17:00:00'
     const text = BASE_TEXT.replace(
       `<Resume>${SAMPLE.taskResume}</Resume>`,
       `<Stop>${stop}</Stop><Resume>${SAMPLE.taskResume}</Resume>`,
     )
     const root = written(accepted(text))
-    expect(textAt(writtenInstance(root, 'Task'), 'Stop')).toBe(stop)
-    expect(textAt(writtenInstance(root, 'Task'), 'ActualDuration')).toBe(ACTUAL_DURATION_TEXT)
-    expect(textAt(root, 'FinishDate')).toBe(SAMPLE.projectFinish)
+    expect(textAt(writtenInstance(root, 'Task'), 'Stop'), 'EX-28: a finished task writes no Stop').toBeNull()
+    expect(textAt(writtenInstance(root, 'Task'), 'ActualDuration'), 'EX-32').toBe(ACTUAL_SPAN_TEXT)
+    expect(textAt(root, 'FinishDate'), 'EX-7: the latest Finish of table T-764').toBe(SAMPLE.childFinish)
   })
 
   it('EX-5: a row with no content is not a task, and goes back in its place', () => {
@@ -1465,12 +1515,13 @@ describe('table T-033 -- writing', () => {
   </Tasks>`,
       ].join('\n'),
     )
-    expect(textAt(writtenInstance(written(accepted(suspended)), 'Task'), 'Stop'), 'FR-011: unedited, no Stop').toBeNull()
+    // Why: CR-949 made IMPS-422 follow EX-28, so the unedited task writes the same Stop as the edited one.
+    expect(textAt(writtenInstance(written(accepted(suspended)), 'Task'), 'Stop'), 'EX-28: the unedited task writes the Stop GRS placed').toBe('2026-04-08T16:45:00')
     const written9 = writtenInstance(written(actualsEdited(accepted(suspended))), 'Task')
     const stop = textAt(written9, 'Stop')
     expect(stop, 'AT-141 writes a Stop for a suspended task').not.toBeNull()
     expect(stop).toBe('2026-04-08T16:45:00')
-    expect(textAt(written9, 'Start')).toBe('2026-04-01T09:30:00')
+    expect(textAt(written9, 'Start'), 'EX-45: a started task writes actualStart').toBe('2026-04-06T08:45:00')
     expect(textAt(written9, 'ActualStart')).toBe('2026-04-06T08:45:00')
   })
 })
@@ -1572,10 +1623,13 @@ describe('table T-059 -- made at write time, not stored', () => {
 })
 
 describe('FR-021 -- one MSPDI in, not merged, not edited, out again', () => {
-  it('comes back to the same document through a whole round trip', () => {
-    const once = accepted(BASE_TEXT)
-    const twice = accepted(mspdiFromDocument(once, LAST_SAVED_AT).text)
-    expect(twice).toEqual(once)
+  // Spec: FR-021, IMPS-878, T-764
+  // Why: IMPS-878 lets the first export rebuild the T-764 elements (EX-37, EX-38, EX-47, EX-52, EX-7), so the document
+  // is compared from the first written file on; any change after that is a loss.
+  it('comes back to the same document through a whole round trip once table T-764 has written it', () => {
+    const twice = accepted(mspdiFromDocument(accepted(BASE_TEXT), LAST_SAVED_AT).text)
+    const thrice = accepted(mspdiFromDocument(twice, LAST_SAVED_AT).text)
+    expect(thrice).toEqual(twice)
   })
 
   it('stays put on a third pass -- the writer is stable, not merely reversible', () => {
@@ -1595,9 +1649,15 @@ describe('FR-021 -- one MSPDI in, not merged, not edited, out again', () => {
     }
     const before = counted(source)
     const after = counted(back)
+    // Spec: IMPS-878, EX-29, EX-30, EX-37, EX-52
+    // Why: these are the elements table T-764 omits from this sample: Resume, ResumeValid, Task/Work and the Rates of the resource.
+    const omittedByT764 = new Set(['Resume', 'ResumeValid', 'Work', 'Rates', 'Rate', 'RateTable'])
     for (const [name, count] of before) {
+      if (omittedByT764.has(name)) continue
       expect(after.get(name) ?? 0, `${name} arrived ${count} times`).toBeGreaterThanOrEqual(count)
     }
+    expect(textAt(back, 'Tasks/Task/Resume'), 'EX-29').toBeNull()
+    expect(textAt(back, 'Resources/Resource/Rates'), 'EX-52').toBeNull()
   })
 
   it('does not hoard the source text -- a reformatted file reads the same', () => {
@@ -1622,7 +1682,7 @@ describe('FR-021 -- one MSPDI in, not merged, not edited, out again', () => {
     expect(textAt(attributes ?? ({} as XmlNode), 'ExtendedAttribute/FieldID')).toBe('188743731')
     expect(textAt(attributes ?? ({} as XmlNode), 'ExtendedAttribute/FieldName')).toBe('Text1')
     expect(textAt(back, 'Calendars/Calendar/WorkWeeks/WorkWeek/Name')).toBe('Shutdown')
-    expect(textAt(back, 'Resources/Resource/Rates/Rate/RateTable')).toBe('0')
+    expect(textAt(back, 'Resources/Resource/Initials')).toBe(SAMPLE.resourceInitials)
   })
 
   it('keeps the repeat order of what it carries (the array order is the position)', () => {
@@ -2604,8 +2664,17 @@ function lastDayOf(document: Document, uid: number): string | null {
 const LAST_DAY_FOR: Readonly<Record<number, string>> = {
   5: '2026-04-07',
   6: '2026-04-08',
-  [-5]: '2026-03-25',
-  [-6]: '2026-03-24',
+}
+
+// Spec: MR-7, IMPS-460
+// Why: with no usable ActualDuration, MR-7 counts the stop from the valid PercentComplete 50 of the 1 to 30 April plan.
+const HALF_THE_PLAN_DAY = '2026-04-15'
+
+// Summary: The helper shall return the names of the tasks the reading left out (RS-50).
+function droppedNamesOf(text: string): readonly (string | null)[] {
+  const read = answered(text)
+  if (!read.ok) throw new Error('the file was refused')
+  return read.droppedTaskNames
 }
 
 // Summary: The helper shall return the notices `text` draws that `baseline` does not.
@@ -2655,14 +2724,18 @@ describe('FR-054 -- reading an amount of time that does not divide into working 
     expect(lastDayOf(accepted(text), 1)).toBe(LAST_DAY_FOR[6])
   })
 
-  it('GIVEN exactly minus five and a half working days WHEN read THEN it goes to minus six -- the same larger magnitude (FR-054 MUST)', () => {
+  // Spec: MR-7, MR-14, RS-50
+  // Why: MR-7 counts a negative amount back from the actual start, so the stop falls before it and MR-14 leaves the task out.
+  it('GIVEN exactly minus five and a half working days WHEN read THEN the stop falls before the start and the task is left out (MR-7, MR-14)', () => {
     const text = durationFileText([amountOfMinutes(-(PER_DAY * 5 + PER_DAY / 2))])
-    expect(lastDayOf(accepted(text), 1)).toBe(LAST_DAY_FOR[-6])
+    expect(droppedNamesOf(text)).toEqual(['Measured 1'])
+    expect(() => lastDayOf(accepted(text), 1)).toThrow('no Task 1 was read')
   })
 
-  it('GIVEN minus five and a quarter working days WHEN read THEN the quarter is kept, back into the sixth day (FR-054 MUST)', () => {
+  // Spec: MR-7, MR-14, RS-50
+  it('GIVEN minus five and a quarter working days WHEN read THEN the task is left out as well (MR-7, MR-14)', () => {
     const text = durationFileText([amountOfMinutes(-(PER_DAY * 5 + PER_DAY / 4))])
-    expect(lastDayOf(accepted(text), 1)).toBe(LAST_DAY_FOR[-6])
+    expect(droppedNamesOf(text)).toEqual(['Measured 1'])
   })
 
   it('GIVEN an amount that does not divide WHEN read THEN the value is NOT discarded (FR-054 MUST NOT)', () => {
@@ -2713,9 +2786,10 @@ describe('FR-054 -- minutesPerDay divides no amount of time', () => {
 })
 
 describe('FR-054 -- an amount of time carrying years or months', () => {
-  it('GIVEN an amount of one month WHEN read THEN it is not converted (FR-054 MUST)', () => {
+  // Spec: FR-054, MR-7
+  it('GIVEN an amount of one month WHEN read THEN it is not converted, and MR-7 counts the stop from the percent (FR-054 MUST)', () => {
     const text = durationFileText(['P1M'])
-    expect(lastDayOf(accepted(text), 1)).toBeNull()
+    expect(lastDayOf(accepted(text), 1)).toBe(HALF_THE_PLAN_DAY)
   })
 
   it('GIVEN an amount of one month WHEN read THEN the person is told, naming the item in words (FR-054 MUST, NT-1)', () => {
@@ -2728,13 +2802,13 @@ describe('FR-054 -- an amount of time carrying years or months', () => {
   // Spec: FR-303
   it('GIVEN an amount of one year WHEN read THEN it is not converted and the person is told (FR-054 MUST)', () => {
     const text = durationFileText(['P1Y'])
-    expect(lastDayOf(accepted(text), 1)).toBeNull()
+    expect(lastDayOf(accepted(text), 1), 'MR-7').toBe(HALF_THE_PLAN_DAY)
     expect(noticesBeyond(durationFileText([WHOLE_FIVE_DAYS]), text).length).toBeGreaterThan(0)
   })
 
   it('GIVEN an amount that mixes a month with hours WHEN read THEN the hours alone are not taken (FR-054 MUST)', () => {
     const text = durationFileText([`P1MT${PER_DAY / 60}H0M0S`])
-    expect(lastDayOf(accepted(text), 1)).toBeNull()
+    expect(lastDayOf(accepted(text), 1), 'MR-7').toBe(HALF_THE_PLAN_DAY)
     expect(noticesBeyond(durationFileText([WHOLE_FIVE_DAYS]), text).length).toBeGreaterThan(0)
   })
 
@@ -2768,9 +2842,10 @@ describe('FR-054 -- no Task is rounded, so no count of rounded Tasks is told', (
     expect(noticesBeyond(THREE_WHOLE, THREE_WHOLE)).toHaveLength(0)
   })
 
-  it('GIVEN no Task carrying an actual duration WHEN read THEN the column is null and nothing is reported (the empty case)', () => {
+  // Spec: MR-7
+  it('GIVEN no Task carrying an actual duration WHEN read THEN MR-7 counts the stop from the percent and nothing is reported (the empty case)', () => {
     const text = durationFileText([null, null])
-    expect(lastDayOf(accepted(text), 1)).toBeNull()
+    expect(lastDayOf(accepted(text), 1)).toBe(HALF_THE_PLAN_DAY)
     expect(noticesBeyond(durationFileText([WHOLE_FIVE_DAYS]), text)).toHaveLength(0)
   })
 
@@ -2785,7 +2860,7 @@ describe('FR-054 -- an actual duration this unit cannot read as an amount of tim
   it('GIVEN a text that is not an amount of time WHEN read THEN a value comes back, never a throw (FR-028)', () => {
     const read = answered(durationFileText(['five days or so']))
     if (read.ok) {
-      expect(lastDayOf(read.document, 1)).toBeNull()
+      expect(lastDayOf(read.document, 1), 'MR-7').toBe(HALF_THE_PLAN_DAY)
     } else {
       expect(read.faults.length).toBeGreaterThan(0)
       const named = read.faults.every(
@@ -2798,7 +2873,7 @@ describe('FR-054 -- an actual duration this unit cannot read as an amount of tim
   it('GIVEN an empty actual duration element WHEN read THEN no number is invented and nothing throws (FR-028)', () => {
     const read = answered(durationFileText(['']))
     if (read.ok) {
-      expect(lastDayOf(read.document, 1)).toBeNull()
+      expect(lastDayOf(read.document, 1), 'MR-7').toBe(HALF_THE_PLAN_DAY)
     } else {
       expect(read.faults.every((each) => each.what.trim().length > 0)).toBe(true)
     }

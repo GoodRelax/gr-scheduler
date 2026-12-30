@@ -23,9 +23,10 @@ const EX_16_SAME_PLACE =
 const EX_16_MARKER =
   '`GRS` は、スロープの長さの位置を、値を解釈した要素の代わりに、値（`Value`）を持たない同じ名前の印としてその `Task` の `grs.passthrough` に残すこと'
 
-// Spec: FR-021
-const NO_STOP_UNTIL_EDITED =
-  'インポート元が `Stop` を持たなかった `Task` の実績を人が編集していない間、`GRS` は、エクスポートに `Stop` を書かないこと。'
+// Spec: IMPS-422, EX-28
+// Why: CR-949 turned IMPS-422 into a pointer to EX-28, so an in-progress task now writes its actualStop even when the file had no Stop.
+const STOP_FOLLOWS_EX_28 = '| IMPS-422 | エクスポートの `Stop` | `GRS` は、表 T-764 の `EX-28` に従うこと。 |'
+const EX_28_WRITES_THE_STOP = '`GRS` は、進行中と中断中のタスクに `actualStop` を書くこと。'
 
 const PJ12_NAMESPACE = 'http://schemas.microsoft.com/project/2007'
 const SAVED_AT = '2026-10-07T09:00:00'
@@ -62,7 +63,7 @@ const attributeOrder = (task: XmlNode): readonly string[] =>
   childrenNamed(task, 'ExtendedAttribute').map((one) => `${textAt(one, 'FieldID') ?? ''}=${textAt(one, 'Value') ?? ''}`)
 
 describe('the clauses are the specification words', () => {
-  it.each([EX_15_GRS_MADE, EX_16_SAME_PLACE, EX_16_MARKER, NO_STOP_UNTIL_EDITED])('%s', (clause) => {
+  it.each([EX_15_GRS_MADE, EX_16_SAME_PLACE, EX_16_MARKER, STOP_FOLLOWS_EX_28, EX_28_WRITES_THE_STOP])('%s', (clause) => {
     expect(REQUIREMENTS).toContain(clause)
   })
 })
@@ -75,16 +76,17 @@ describe('EX-15: a document GRS made writes the pj12 namespace', () => {
   })
 })
 
-describe('FR-021: a Task imported without Stop is written without Stop while its actual is untouched', () => {
+describe('EX-28: a Task imported without Stop is written with the stop GRS placed, and its actual start untouched', () => {
   const actualWithoutStop: readonly Spec[] = [leaf('PercentComplete', 40), leaf('ActualStart', day(6)), leaf('ActualDuration', hours(16))]
 
-  it(NO_STOP_UNTIL_EDITED, () => {
+  it(EX_28_WRITES_THE_STOP, () => {
     const document = read(withTaskLeaves(pj12Fixture(), 2, actualWithoutStop))
     const task = (document.scheduleData.tasks ?? []).find((one) => one.uid === 2)
     expect(task?.actualStart, 'precondition: the actual start was read').not.toBeUndefined()
-    expect(task?.actualStop, 'precondition: FR-021 places stop from ActualDuration').not.toBeUndefined()
+    expect(task?.actualStop, 'precondition: MR-7 places stop from ActualDuration').not.toBeUndefined()
     const out = taskIn(written(document), 2)
-    expect(childrenNamed(out, 'Stop'), 'a Stop was added to a task whose actual nobody edited').toHaveLength(0)
+    expect(childrenNamed(out, 'Stop'), 'EX-28: one Stop for the in-progress task').toHaveLength(1)
+    expect(textAt(out, 'Stop'), 'EX-28: the Stop is the actualStop GRS placed').toBe(task?.actualStop)
     expect(textAt(out, 'ActualStart')).toBe(day(6))
   })
 })

@@ -4870,6 +4870,39 @@
    }
   },
   {
+   "specTableRowId": "RS-130",
+   "text": {
+    "ja": "{field}は {limit} 字までです",
+    "en": "{field} holds up to {limit} characters."
+   },
+   "nextStep": {
+    "ja": "",
+    "en": ""
+   }
+  },
+  {
+   "specTableRowId": "RS-131",
+   "text": {
+    "ja": "{field}は {limit} 字までです。GRS は、入りきらない {count} 字を入れませんでした",
+    "en": "{field} holds up to {limit} characters. GRS did not enter the {count} characters that did not fit."
+   },
+   "nextStep": {
+    "ja": "",
+    "en": ""
+   }
+  },
+  {
+   "specTableRowId": "RS-132",
+   "text": {
+    "ja": "{field}は {limit} 字までです。切った URL は別のページを指すので、GRS は、貼り付けた URL を入れませんでした",
+    "en": "{field} holds up to {limit} characters. GRS did not enter the pasted URL, because a cut URL points to another page."
+   },
+   "nextStep": {
+    "ja": "",
+    "en": ""
+   }
+  },
+  {
    "specTableRowId": "RS-15",
    "text": {
     "ja": "操作を終えられませんでした",
@@ -5600,6 +5633,55 @@
    "text": {
     "ja": "捨てるタスク（配下を含む）",
     "en": "Tasks left out (with the tasks under each)"
+   }
+  },
+  {
+   "part": "brokenSpotsCutNextStep",
+   "text": {
+    "ja": "続けて開くと、下に並べた文の後ろを切り、下に並べた URL を外して開きます。切りたくないときは、インポートをやめて、ファイルの文を短くしてから開いてください",
+    "en": "If you continue, GRS cuts the end of the text listed below, leaves out the URLs listed below, and opens the file. To keep the whole text, cancel the import, shorten the text in the file, and then open the file."
+   }
+  },
+  {
+   "part": "cutTextsHeading",
+   "text": {
+    "ja": "後ろを切る文",
+    "en": "Text cut to the character limit"
+   }
+  },
+  {
+   "part": "leftOutHyperlinkUrlsHeading",
+   "text": {
+    "ja": "外すハイパーリンク URL",
+    "en": "Hyperlink URLs left out"
+   }
+  },
+  {
+   "part": "cutTextRow",
+   "text": {
+    "ja": "{object}の{item}: {count} 字（上限 {limit} 字）",
+    "en": "{item} of {object}: {count} characters (limit {limit})"
+   }
+  },
+  {
+   "part": "namedHolder",
+   "text": {
+    "ja": "{entity}「{name}」",
+    "en": "the {entity} \"{name}\""
+   }
+  },
+  {
+   "part": "numberedHolder",
+   "text": {
+    "ja": "名前の無い{entity}（上から {number} 番目）",
+    "en": "the unnamed {entity} ({ordinal} from the top)"
+   }
+  },
+  {
+   "part": "resource",
+   "text": {
+    "ja": "担当",
+    "en": "assignee"
    }
   }
  ],

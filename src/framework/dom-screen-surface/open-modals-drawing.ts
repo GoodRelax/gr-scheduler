@@ -518,9 +518,16 @@ function unreadColumnElements(host: Document, modal: DifferenceReview): HTMLElem
   const broken = modal.brokenSpots
   if (broken === null) return columnLines(host, modal.unreadColumns)
   const lines = reasonLines(host, broken.text, broken.nextStep, [])
+  if (broken.cutNextStep !== '') lines.push(...reasonLines(host, '', broken.cutNextStep, []).slice(1))
   if (modal.unreadColumns.length > 0) lines.push(headingLine(host, broken.columnsHeading), ...columnLines(host, modal.unreadColumns))
   if (broken.leftOutTaskNames.length > 0) {
     lines.push(headingLine(host, broken.tasksHeading), ...reasonLines(host, '', '', broken.leftOutTaskNames).slice(1))
+  }
+  if (broken.cutTextLines.length > 0) {
+    lines.push(headingLine(host, broken.cutTextsHeading), ...reasonLines(host, '', '', broken.cutTextLines).slice(1))
+  }
+  if (broken.leftOutHyperlinkUrlLines.length > 0) {
+    lines.push(headingLine(host, broken.leftOutHyperlinkUrlsHeading), ...reasonLines(host, '', '', broken.leftOutHyperlinkUrlLines).slice(1))
   }
   return lines
 }

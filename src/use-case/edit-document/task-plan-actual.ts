@@ -195,7 +195,10 @@ function cycledMilestone(task: Task, remembered: RememberedActual | null,
     return { task: actualCleared(task), remembered: actualTakenOff(task) }
   }
   if (remembered !== null) {
-    return { task: actualPutBack(task, remembered), remembered: null }
+    // Why: a milestone turns between unstarted and finished only (PV-5), so an unfinished end comes back as its finish.
+    const { actualStop, ...kept } = remembered
+    const asFinished = kept.actualFinish === undefined && actualStop !== undefined ? { ...kept, actualFinish: actualStop } : remembered
+    return { task: actualPutBack(task, asFinished), remembered: null }
   }
   if (startSide === null) return { task, remembered }
   return {
@@ -331,8 +334,14 @@ function progressDateRefusals(placement: ProgressStatusPlacement, task: Task): r
     const checked = text === undefined ? { ok: false as const, what: 'is missing' } : checkDateTime(text, heldDateTextOf(task, text))
     if (!checked.ok) faults.push(reject('CM-13', 'IV-14', `${label} ${checked.what}`))
   }
+  const needed: readonly ProgressDate[] = DATES_OF_STATUS[placement.progressStatus]
+  for (const label of PROGRESS_DATES.filter((one) => !needed.includes(one) && placement[one] !== undefined)) {
+    faults.push(reject('CM-13', 'IV-14', `${label} is given, but ${placement.progressStatus} holds no ${label} (table T-019)`))
+  }
   return faults
 }
+
+const PROGRESS_DATES: readonly ProgressDate[] = [...new Set(Object.values(DATES_OF_STATUS).flat())]
 
 type LastDayText =
   | { readonly ok: false; readonly refusal: Refusal }

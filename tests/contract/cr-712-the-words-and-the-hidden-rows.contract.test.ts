@@ -128,6 +128,13 @@ describe('E-08 -- the words of the reasons the review rewrote', () => {
       'brokenSpotsNextStep',
       'leftOutColumnsHeading',
       'leftOutTasksHeading',
+      'brokenSpotsCutNextStep',
+      'cutTextsHeading',
+      'leftOutHyperlinkUrlsHeading',
+      'cutTextRow',
+      'namedHolder',
+      'numberedHolder',
+      'resource',
     ])
     expect(DICTIONARY.differenceReview?.[0]?.text).toEqual({
       ja: '別のものとしてインポートすると、このタスクは元の WBS の台帳とつながらなくなり、相手側へ戻せなくなります',

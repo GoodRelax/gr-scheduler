@@ -5,7 +5,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { readRepoFile } from '../../spec-files'
-import { APP_URL, HOST_STUB, VIEWPORT, answerConfirmation, enableAgentApi, icon, nextPaint, press, readDocument, readSample, savedFiles, settle } from '../../use-case/uc-harness'
+import { APP_URL, HOST_STUB, VIEWPORT, acceptImportLimitations, answerConfirmation, passImportLimitations, enableAgentApi, icon, nextPaint, press, proceedThroughQuestions, readDocument, readSample, savedFiles, settle } from '../../use-case/uc-harness'
 
 type Words = { readonly ja: string; readonly en: string }
 const WORDS = JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {
@@ -113,8 +113,10 @@ test.describe('B6 dropping files onto the page', () => {
   // Spec: OP-2, CHN-1, OP-19
   test('DFC-569: a GRS JSON and an MSPDI file dropped onto the page open (as a replace, without the Open As Dialog)', async () => {
     await dropFiles(page, fileOf('dropped.xml', SMALL_XML))
+    // Why: a dropped MSPDI still shows U-72 first (OP-19, OP-24), and QN-22 may come before QN-5 (OP-4).
+    await acceptImportLimitations(page)
     await expect(page.locator(OPEN_AS), 'OP-19: no Open As Dialog for a drop').toHaveCount(0)
-    if (await page.locator(CONFIRMATION).count()) await answerConfirmation(page, 'proceed')
+    await proceedThroughQuestions(page)
     expect(await titleOf(page), 'OP-2: the dropped MSPDI opened').toBe(SMALL_TITLE)
     smallJson = (await saveWithKeys(page)).text
     const renamed = JSON.parse(smallJson) as { scheduleData: { project: Record<string, unknown> } }
@@ -153,7 +155,7 @@ test.describe('B6 dropping files onto the page', () => {
     expect(await titleOf(page), 'OP-2: the dropped file opened').toBe('Dragged over')
   })
 
-  // Spec: OP-19, OP-4, QN-5, OP-11, RS-14, IO-7
+  // Spec: OP-19, OP-4, QN-5, QN-22, OP-24, OP-11, RS-14, IO-7
   test('DFC-3619: one dropped GRS JSON, MSPDI or .html opens without the chooser; an unsaved edit is asked once with QN-5; two files open none and tell RS-14', async () => {
     const titled = (title: string): string => {
       const one = JSON.parse(smallJson) as { scheduleData: { project: Record<string, unknown> } }
@@ -169,8 +171,15 @@ test.describe('B6 dropping files onto the page', () => {
       ['one.html', html, 'Dropped HTML'],
     ] as const) {
       await dropFiles(page, fileOf(name, text))
+      // Why: an MSPDI drop shows U-72 first (OP-24), and its Baseline 0 asks QN-22 even with nothing unsaved (OP-4).
+      if (name.endsWith('.xml')) await acceptImportLimitations(page)
       await expect(page.locator(OPEN_AS), `OP-19: ${name} raised no Open As Dialog`).toHaveCount(0)
-      await expect(page.locator(CONFIRMATION), `OP-19: ${name} with nothing unsaved asked nothing`).toHaveCount(0)
+      if (name.endsWith('.xml')) {
+        await expect(page.locator(CONFIRMATION), `OP-4: ${name} with a Baseline 0 asks once`).toHaveCount(1)
+        expect(await page.locator(CONFIRMATION).innerText(), 'OP-4: the question is QN-22, not QN-5').toContain(WORDS.questions.find((one) => one.specTableRowId === 'QN-22')?.text.en ?? '(no QN-22)')
+        await answerConfirmation(page, 'proceed')
+      }
+      await expect(page.locator(CONFIRMATION), `OP-19: ${name} with nothing unsaved asked nothing more`).toHaveCount(0)
       expect(await titleOf(page), `OP-19: ${name} opened as a replace`).toBe(title)
     }
     await editOneTask(page, 'Unsaved before the drop')
@@ -204,8 +213,11 @@ test.describe('B6 the clipboard picture, keys and the record', () => {
       ;(window as any).__grsNextOpen = given
     }, { name: 'small.xml', text: SMALL_XML })
     await press(page, 'IC-1')
+    // Why: an MSPDI open shows U-72 before U-56 (OP-24), and QN-22 may come before QN-5 (OP-4).
+    await passImportLimitations(page)
     await page.click(icon('IC-71', OPEN_AS))
     await page.waitForFunction((selector: string) => document.querySelector(selector) === null, OPEN_AS)
+    await proceedThroughQuestions(page)
     await settle(page)
   })
 

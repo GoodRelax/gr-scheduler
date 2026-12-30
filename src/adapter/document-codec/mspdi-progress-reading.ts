@@ -1,5 +1,5 @@
 // File: DocumentCodec: Determines task progress and baseline dates from MSPDI values.
-// @unit      UF-319  (docs/spec/05-07-design.md, table T-075)
+// @unit      UF-321  (docs/spec/05-07-design.md, table T-075)
 // @component DocumentCodec, layer Adapter (table T-062)
 // @purity    pure
 
@@ -40,7 +40,8 @@ export interface ProgressInputs {
   readonly finish: string
   readonly deadline: string | undefined
   readonly isMilestone: boolean
-  readonly isZeroDurationMilestone: boolean
+  // Why: null when the file holds no readable Duration; MR-14 then judges by the planned ends.
+  readonly fileDurationMinutes: number | null
   readonly actualStart: string | null
   readonly actualFinish: string | null
   readonly stop: string | null
@@ -98,7 +99,7 @@ function acceptedInstantOf(text: string, side: DateTimeSide, calendar: MspdiCale
 // Spec: MR-6, MR-14, IMPS-409, IMPS-766, WT-5
 /** @purity pure */
 function finishedProgressOf(
-  inputs: ProgressInputs,
+  inputs: JudgedInputs,
   actualFinish: string,
   plannedStartMinutes: number,
   calendar: MspdiCalendar,
@@ -183,11 +184,24 @@ function unfinishedProgressOf(
   return { ...underway, isSuspended: true, plannedResume }
 }
 
+interface JudgedInputs extends ProgressInputs {
+  readonly isZeroDurationMilestone: boolean
+}
+
+// Spec: MR-14, MR-6, IMPS-764
+// Why: the planned ends are compared as the schedule reads them, in its own zone and to the minute, never by the host clock.
+/** @purity pure */
+function isZeroDurationMilestone(inputs: ProgressInputs, planned: { readonly startMinutes: number; readonly finishMinutes: number }): boolean {
+  if (!inputs.isMilestone || planned.startMinutes !== planned.finishMinutes) return false
+  return inputs.fileDurationMinutes === null || Math.trunc(inputs.fileDurationMinutes) === 0
+}
+
 // Spec: MR-5, MR-6, MR-7, MR-11, MR-14, IMPS-392
 /** @purity pure */
-export function taskProgressOf(inputs: ProgressInputs, calendar: MspdiCalendar): ImportedProgress | undefined {
-  const planned = plannedMinutesOf(inputs, calendar)
+export function taskProgressOf(given: ProgressInputs, calendar: MspdiCalendar): ImportedProgress | undefined {
+  const planned = plannedMinutesOf(given, calendar)
   if (planned === undefined) return undefined
+  const inputs = { ...given, isZeroDurationMilestone: isZeroDurationMilestone(given, planned) }
   const completionPercent = validCompletionPercentOf(inputs)
   if (inputs.actualFinish !== null) {
     return finishedProgressOf(inputs, inputs.actualFinish, planned.startMinutes, calendar)
@@ -212,8 +226,10 @@ function plannedMinutesOf(
   return { startMinutes, finishMinutes }
 }
 
-// Spec: MR-6, MR-7, MR-11, MR-14
-// Why: a stop on the start minute keeps the start's own text, so seconds never put the stop before the start (MR-7).
+const SECONDS_PATTERN = /[T ]\d{2}:\d{2}:(?!00)\d{2}/
+
+// Spec: MR-6, MR-7, MR-11, MR-14, WT-5
+// Why: a stop on the minute of a start with seconds keeps those seconds, so the stop never falls before the start (MR-7).
 /** @purity pure */
 function startedProgressOf(
   inputs: ProgressInputs,
@@ -222,15 +238,16 @@ function startedProgressOf(
   calendar: MspdiCalendar,
 ): ImportedProgress | undefined {
   const actualStart = inputs.actualStart ?? inputs.start
-  const startMinutes = acceptedInstantOf(actualStart, 'start', calendar)
+  const startMinutes = acceptedInstantOf(actualStart, inputs.isMilestone ? 'finish' : 'start', calendar)
   if (startMinutes === null) return undefined
   try {
     const stop = actualStopOf(
       inputs, startMinutes, completionPercent, planned.startMinutes, planned.finishMinutes, calendar,
     )
     if (stop === undefined) return undefined
-    const isAtStart = inputs.stop === null && stop.instantMinutes === startMinutes
-    return unfinishedProgressOf(actualStart, isAtStart ? { ...stop, text: actualStart } : stop, completionPercent, inputs.resumeText, calendar)
+    const startText = convertedTextOf(actualStart, calendar)
+    const isAtTimedStart = inputs.stop === null && stop.instantMinutes === startMinutes && startText !== null && SECONDS_PATTERN.test(startText)
+    return unfinishedProgressOf(actualStart, isAtTimedStart ? { ...stop, text: startText } : stop, completionPercent, inputs.resumeText, calendar)
   } catch (failure) {
     if (failure instanceof NoWorkingDayReached || failure instanceof DaySpanTooWide) return undefined
     throw failure

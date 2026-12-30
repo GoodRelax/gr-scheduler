@@ -1,5 +1,5 @@
 // File: DocumentCodec: Determines the dates and durations of an exported task.
-// @unit      UF-320  (docs/spec/05-07-design.md, table T-075)
+// @unit      UF-322  (docs/spec/05-07-design.md, table T-075)
 // @component DocumentCodec, layer Adapter (table T-062)
 // @purity    pure
 
@@ -54,10 +54,11 @@ const SECONDS_PER_MINUTE = 60
 const MAX_UNFINISHED_PERCENT = 99
 const DATE_ONLY_LENGTH = 'YYYY-MM-DD'.length
 
-// Spec: EX-7, WT-1, WT-2, WT-3, WT-4, WT-5, IMPS-767
+// Spec: EX-7, WT-1, WT-2, WT-3, WT-4, WT-5, IMPS-767, IMPS-907
 /** @purity pure */
 export function mspdiDateTimeOf(text: string, within: WorkingCalendar, side: DateTimeSide): string {
-  if (text.trim().length !== DATE_ONLY_LENGTH) return text
+  // Why: a copy held only in memory can lack a date the schema requires (IMPS-907), so a missing date stays missing.
+  if (typeof text !== 'string' || text.trim().length !== DATE_ONLY_LENGTH) return text
   const instantMinutes = instantOnSide(within, text, side)
   return instantMinutes === null ? text : textOfInstant(instantMinutes)
 }
@@ -142,9 +143,7 @@ function durationsOf(dates: MspdiTaskDates, isMilestone: boolean, within: Workin
   if (startMinutes === null || finishMinutes === null || progressEndMinutes === null) return undefined
   const isFinished = dates.actualFinish !== undefined
   const isStarted = dates.actualStart !== undefined
-  const mspdiActualDurationMinutes = !isStarted || (isMilestone && !isFinished)
-    ? 0
-    : Math.max(0, workingMinutesBetween(within, startMinutes, progressEndMinutes))
+  const mspdiActualDurationMinutes = !isStarted ? 0 : Math.max(0, workingMinutesBetween(within, startMinutes, progressEndMinutes))
   const remainingDurationMinutes = isFinished || (isMilestone && !isStarted)
     ? 0
     : Math.max(0, workingMinutesBetween(within, progressEndMinutes, finishMinutes))

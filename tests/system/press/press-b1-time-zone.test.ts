@@ -2,7 +2,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { resolve } from 'node:path'
 import { readRepoFile } from '../../spec-files'
-import { APP_URL, HOST_STUB, VIEWPORT, answerConfirmation, enableAgentApi, icon, press, readDocument, savedFiles, settle, type GrsDocument } from '../../use-case/uc-harness'
+import { APP_URL, HOST_STUB, VIEWPORT, answerConfirmation, enableAgentApi, icon, passImportLimitations, press, proceedThroughQuestions, readDocument, savedFiles, settle, type GrsDocument } from '../../use-case/uc-harness'
 
 const REQUIREMENTS = readRepoFile(resolve('docs/spec/spec-ch4-11.md'), 'utf8').replace(/\r\n/g, '\n')
 // Why: the constant ends exactly where the clause this file presses ends.
@@ -30,12 +30,14 @@ const notificationText = async (): Promise<string> => (await page.locator(NOTIFI
 const openFile = async (name: string, text: string, choice: 'IC-71' | 'IC-72' | 'IC-73'): Promise<void> => {
   await page.evaluate((given) => void ((window as any).__grsNextOpen = given), { name, text })
   await press(page, 'IC-1')
+  // Why: an MSPDI open shows U-72 before U-56 (OP-24), and QN-22 may come before QN-5 (OP-4).
+  await passImportLimitations(page)
   await page.waitForSelector(OPEN_AS, { timeout: 1_500 }).catch(() => undefined)
   if (await page.locator(OPEN_AS).count()) {
     await page.click(icon(choice, OPEN_AS))
     await page.waitForFunction((s) => document.querySelector(s.open) === null || document.querySelector(s.confirm) !== null, { open: OPEN_AS, confirm: CONFIRM })
   }
-  if (await page.locator(CONFIRM).count()) await answerConfirmation(page, 'proceed')
+  await proceedThroughQuestions(page)
   await settle(page)
   if (await page.locator(REVIEW).count()) {
     await page.click(icon('IC-96', REVIEW))

@@ -39,7 +39,129 @@
         "ja": "GRS JSON 2.x"
       },
       "key": "grsJsonVersion",
-      "value": "2.0.0"
+      "value": "2.0.0",
+      "textColumns": [
+        {
+          "place": "/scheduleData/lastMspdiImport/fileName",
+          "maxLength": 255,
+          "isUrl": false
+        },
+        {
+          "place": "/scheduleData/project/name",
+          "maxLength": 255,
+          "isUrl": false
+        },
+        {
+          "place": "/scheduleData/project/title",
+          "maxLength": 512,
+          "isUrl": false
+        },
+        {
+          "place": "/scheduleData/project/subject",
+          "maxLength": 512,
+          "isUrl": false
+        },
+        {
+          "place": "/scheduleData/project/category",
+          "maxLength": 512,
+          "isUrl": false
+        },
+        {
+          "place": "/scheduleData/project/company",
+          "maxLength": 512,
+          "isUrl": false
+        },
+        {
+          "place": "/scheduleData/project/manager",
+          "maxLength": 512,
+          "isUrl": false
+        },
+        {
+          "place": "/scheduleData/project/author",
+          "maxLength": 512,
+          "isUrl": false
+        },
+        {
+          "place": "/scheduleData/calendars/*/name",
+          "maxLength": 512,
+          "isUrl": false
+        },
+        {
+          "place": "/scheduleData/calendars/*/exceptions/*/name",
+          "maxLength": 512,
+          "isUrl": false
+        },
+        {
+          "place": "/scheduleData/tasks/*/name",
+          "maxLength": 512,
+          "isUrl": false
+        },
+        {
+          "place": "/scheduleData/tasks/*/hyperlink",
+          "maxLength": 512,
+          "isUrl": false
+        },
+        {
+          "place": "/scheduleData/tasks/*/hyperlinkAddress",
+          "maxLength": 512,
+          "isUrl": true
+        },
+        {
+          "place": "/scheduleData/tasks/*/notes",
+          "maxLength": 65535,
+          "isUrl": false
+        },
+        {
+          "place": "/scheduleData/tasks/*/grs/aiUsageNote",
+          "maxLength": 1024,
+          "isUrl": false
+        },
+        {
+          "place": "/scheduleData/resources/*/name",
+          "maxLength": 512,
+          "isUrl": false
+        },
+        {
+          "place": "/scheduleData/taskGroups/*/name",
+          "maxLength": 512,
+          "isUrl": false
+        },
+        {
+          "place": "/scheduleData/taskGroups/*/hyperlinkAddress",
+          "maxLength": 512,
+          "isUrl": true
+        },
+        {
+          "place": "/scheduleData/taskGroups/*/hyperlink",
+          "maxLength": 512,
+          "isUrl": false
+        },
+        {
+          "place": "/scheduleData/taskGroups/*/allowedEditorGroupName",
+          "maxLength": 512,
+          "isUrl": false
+        },
+        {
+          "place": "/scheduleData/baselineTasks/*/name",
+          "maxLength": 512,
+          "isUrl": false
+        },
+        {
+          "place": "/scheduleData/commentBoxes/*/text",
+          "maxLength": 65535,
+          "isUrl": false
+        },
+        {
+          "place": "/scheduleData/commentBoxes/*/hyperlinkAddress",
+          "maxLength": 512,
+          "isUrl": true
+        },
+        {
+          "place": "/scheduleData/commentBoxes/*/hyperlink",
+          "maxLength": 512,
+          "isUrl": false
+        }
+      ]
     }
   ]
 }
