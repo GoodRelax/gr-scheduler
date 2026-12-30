@@ -1,4 +1,4 @@
-// File: semver-1-to-2-progress.test: step JCS-3 of the GRS JSON Version Converter fills and renames the progress of a 1.x task (CR-955: JCR-36 to JCR-40, SCN-460 to SCN-477, SCN-484), and the beta GRS opens every result.
+// File: semver-1-to-2-progress.test: step JCS-3 of the GRS JSON Version Converter fills and renames the progress of a 1.x task (CR-955: JCR-36 to JCR-41, SCN-460 to SCN-477, SCN-484 to SCN-487), and the beta GRS opens every result.
 
 import { describe, expect, it } from 'vitest'
 
@@ -26,11 +26,12 @@ const NEW_KEYS = ['actualStart', 'actualStop', 'isSuspended', 'plannedResume', '
 
 // Why: BGQA144 question 2 may change the sentences; they stand here once, as in the converter.
 const NOTE = {
-  N1: 'A task had progress but no Actual Start. The converter set the Actual Start to the Planned Start. For a milestone, or if the Planned Start was later than the Actual Finish (or than the Actual Stop, if the task had no Actual Finish), the converter set the Actual Start to the Actual Finish or the Actual Stop',
-  N2: 'A started task had no Actual Stop. The converter calculated the Actual Stop from the % Complete. If the % Complete was missing, 0 or not usable, the converter set the Actual Stop to the Actual Start',
-  N3: 'DATA LOSS: A task had a % Complete but no actual dates, and the converter could not calculate dates from the % Complete, because the task is a milestone or the % Complete is over 100. The converter removed the % Complete and kept the task as not started',
+  N1: 'A task had progress but no Actual Start. The converter set the Actual Start to the Planned Start. For a milestone without a duration, or if the Planned Start was later than the Actual Finish (or than the Actual Stop, if the task had no Actual Finish), the converter set the Actual Start to the Actual Finish or the Actual Stop',
+  N2: 'A started task had no Actual Stop. The converter calculated the Actual Stop from the % Complete. If the % Complete was missing or 0, or if the converter could not calculate the Actual Stop from the % Complete, the converter set the Actual Stop to the Actual Start',
+  N3: 'DATA LOSS: A task had a % Complete but no actual dates, and the converter could not calculate dates from the % Complete, because the task is a milestone without a duration or the % Complete is over 100. The converter removed the % Complete and kept the task as not started',
   N4: 'DATA LOSS: The converter removed the Resume Date of a task, because only a suspended task with a confirmed Resume Date can have a Planned Resume',
   N5: 'DATA LOSS: The converter removed the Actual Stop of a finished task, because a finished task has only an Actual Start and an Actual Finish',
+  N6: 'DATA LOSS: The converter removed the % Complete of a started task, because the % Complete was different from the Actual to Planned Duration. GRS calculates the Actual to Planned Duration from the dates of the task',
 } as const
 type NoteId = keyof typeof NOTE
 
@@ -119,7 +120,7 @@ const SCENARIOS: readonly Scenario[] = [
     project: { defaultStartTime: '00:00:00', defaultFinishTime: '00:00:00' },
     progress: { actualStart: '2026-12-14T00:00:00', actualStop: '2026-12-14T00:00:00' }, notes: ['N2'], status: 'inProgress' },
   { name: 'JCA-4: an Actual Start and 120 %', task: { actualStart: '2026-12-14T08:00:00', percentComplete: 120 },
-    progress: { actualStart: '2026-12-14T08:00:00', actualStop: '2026-12-14T08:00:00' }, notes: ['N2'], status: 'inProgress', percent: 0 },
+    progress: { actualStart: '2026-12-14T08:00:00', actualStop: '2026-12-14T08:00:00' }, notes: ['N2', 'N6'], status: 'inProgress', percent: 0 },
   { name: 'JCA-10: 0 % alone', task: { percentComplete: 0 }, progress: {}, notes: [], status: 'notStarted' },
   { name: 'JCA-5: an Actual Finish at the Planned Start', task: { start: '2026-12-14T08:00', actualFinish: '2026-12-14T08:00:00' },
     progress: { actualStart: '2026-12-14T08:00', actualFinish: '2026-12-14T08:00:00' }, notes: ['N1'], status: 'finished', percent: 0 },
@@ -128,12 +129,36 @@ const SCENARIOS: readonly Scenario[] = [
   { name: 'JCR-36: a suspension without a resume date', task: { actualStart: '2026-12-14T08:00:00', stop: '2026-12-15T17:00:00', resumeValid: false },
     progress: { actualStart: '2026-12-14T08:00:00', actualStop: '2026-12-15T17:00:00', isSuspended: true }, notes: [], status: 'suspendedWithoutResumeDate' },
   { name: 'SCN-484: 40 % alone on a milestone with a duration', task: { milestone: true, percentComplete: 40 },
-    progress: { actualStart: '2026-12-14T08:00:00', actualStop: '2026-12-15T17:00:00' }, notes: ['N1', 'N2'], status: 'inProgress' },
+    progress: { actualStart: '2026-12-14T08:00:00', actualStop: '2026-12-15T17:00:00' }, notes: ['N1', 'N2', 'N6'], status: 'inProgress', percent: 0 },
   { name: 'SCN-484: an Actual Finish alone on a milestone with a duration', task: { milestone: true, actualFinish: '2026-12-17T17:00:00' },
     progress: { actualStart: '2026-12-14T08:00:00', actualFinish: '2026-12-17T17:00:00' }, notes: ['N1'], status: 'finished' },
+  { name: 'SCN-485: an Actual Start without a time alone', task: { actualStart: '2026-12-14' },
+    progress: { actualStart: '2026-12-14', actualStop: '2026-12-14T08:00:00' }, notes: ['N2'], status: 'inProgress', percent: 0 },
+  { name: 'SCN-486: a plan without times and an Actual Finish alone', task: { start: '2026-12-14', finish: '2026-12-18', actualFinish: '2026-12-17T17:00:00' },
+    progress: { actualStart: '2026-12-14', actualFinish: '2026-12-17T17:00:00' }, notes: ['N1'], status: 'finished', percent: 80 },
+  { name: 'SCN-486: a plan without times and 40 % alone', task: { start: '2026-12-14', finish: '2026-12-18', percentComplete: 40 },
+    progress: { actualStart: '2026-12-14', actualStop: '2026-12-15T17:00:00' }, notes: ['N1', 'N2'], status: 'inProgress', percent: 40 },
+  { name: 'SCN-486: a plan without times after an Actual Finish without a time', task: { start: '2026-12-14', finish: '2026-12-18', actualFinish: '2026-12-11' },
+    progress: { actualStart: '2026-12-11T17:00:00', actualFinish: '2026-12-11' }, notes: ['N1'], status: 'finished', percent: 0 },
+  { name: 'JCA-8: a stop without a time before the Planned Start', task: { stop: '2026-12-11' },
+    progress: { actualStart: '2026-12-11T17:00:00', actualStop: '2026-12-11' }, notes: ['N1'], status: 'inProgress', percent: 0 },
+  { name: 'JCR-41: a milestone of one day starts at the end of its day', task: { milestone: true, start: '2026-12-14', finish: '2026-12-14', actualStart: '2026-12-14' },
+    progress: { actualStart: '2026-12-14', actualStop: '2026-12-14T17:00:00' }, notes: ['N2'], status: 'inProgress' },
+  { name: 'JCR-41: a milestone of several days without times has a duration', task: { milestone: true, start: '2026-12-14', finish: '2026-12-18', actualFinish: '2026-12-17' },
+    progress: { actualStart: '2026-12-14', actualFinish: '2026-12-17' }, notes: ['N1'], status: 'finished' },
+  { name: 'SCN-487: a percentage other than the dates give', task: { actualStart: '2026-12-14T08:00:00', stop: '2026-12-16T17:00:00', percentComplete: 40 },
+    progress: { actualStart: '2026-12-14T08:00:00', actualStop: '2026-12-16T17:00:00' }, notes: ['N6'], status: 'inProgress', percent: 60 },
+  { name: 'SCN-487: the percentage the dates give', task: { actualStart: '2026-12-14T08:00:00', stop: '2026-12-16T17:00:00', percentComplete: 60 },
+    progress: { actualStart: '2026-12-14T08:00:00', actualStop: '2026-12-16T17:00:00' }, notes: [], status: 'inProgress', percent: 60 },
+  { name: 'SCN-487: an Actual Start and 150 %', task: { actualStart: '2026-12-14T08:00:00', percentComplete: 150 },
+    progress: { actualStart: '2026-12-14T08:00:00', actualStop: '2026-12-14T08:00:00' }, notes: ['N2', 'N6'], status: 'inProgress', percent: 0 },
+  { name: 'JCR-40: 0 % on a task with a length', task: { actualStart: '2026-12-14T08:00:00', stop: '2026-12-15T17:00:00', percentComplete: 0 },
+    progress: { actualStart: '2026-12-14T08:00:00', actualStop: '2026-12-15T17:00:00' }, notes: ['N6'], status: 'inProgress', percent: 40 },
+  { name: 'JCR-40: 100 % on a finished milestone', task: { milestone: true, finish: PLAN.start, actualStart: PLAN.start, actualFinish: PLAN.start, percentComplete: 100 },
+    progress: { actualStart: PLAN.start, actualFinish: PLAN.start }, notes: [], status: 'finished', percent: 100 },
 ]
 
-// Spec: JCR-36, JCR-37, JCR-38, JCR-40, IMPS-2290
+// Spec: JCR-36, JCR-37, JCR-38, JCR-40, JCR-41, IMPS-2290
 describe('CR-955: the progress of one 1.x task, and what the beta GRS shows', () => {
   it.each(SCENARIOS)('$name', ({ task, project, progress, notes, status, percent }) => {
     const { doc, notes: told } = converted(oldDocument([task], [calendarOf()], project))
@@ -167,13 +192,14 @@ const combinations = (): Obj[] => {
 }
 
 // Why: judged from the values before and after alone, not from table 7, so a wrong row there shows here.
-const lossesOf = (before: Obj, after: Obj): NoteId[] => {
+const lossesOf = (before: Obj, after: Obj, percentShown: number): NoteId[] => {
   const told: NoteId[] = []
   if (before['actualStart'] === undefined && after['actualStart'] !== undefined) told.push('N1')
   if (before['stop'] === undefined && after['actualStop'] !== undefined) told.push('N2')
   if (before['percentComplete'] > 0 && after['actualStart'] === undefined) told.push('N3')
   if (before['resume'] !== undefined && after['plannedResume'] === undefined) told.push('N4')
   if (before['stop'] !== undefined && after['actualStop'] === undefined && after['actualFinish'] !== before['stop']) told.push('N5')
+  if (after['actualStart'] !== undefined && before['percentComplete'] !== undefined && before['percentComplete'] !== percentShown) told.push('N6')
   return told
 }
 
@@ -182,6 +208,9 @@ describe('CR-955: the 1,872 shapes of progress the review tried', () => {
   const shapes = combinations()
   const stages = { task: oldDocument([{}]), milestone: oldDocument([{ milestone: true, finish: PLAN.start }]) }
   const documentOf = (shape: Obj): Obj => onStage(shape['milestone'] === true ? stages.milestone : stages.task, shape)
+
+  const within = workingCalendarOf(stages.task['scheduleData'] as ScheduleData)
+  const percentOn = (task: Task): number => actualToPlannedDurationPercent(within, task)
 
   it('counts 1,872 shapes, 72 of them reversed', () => {
     expect(shapes).toHaveLength(1872)
@@ -202,16 +231,18 @@ describe('CR-955: the 1,872 shapes of progress the review tried', () => {
     const differing = shapes.filter((shape) => shape['milestone'] === false).flatMap((shape) => {
       const asTask = converted(documentOf(shape))
       const { doc, notes } = converted(onStage(stage, { ...shape, milestone: true }))
-      const isSame = JSON.stringify([progressOf(doc['scheduleData'].tasks[0]), notes]) === JSON.stringify([progressOf(asTask.doc['scheduleData'].tasks[0]), asTask.notes])
-      return isSame && betaOpenRefusals(doc).length === 0 ? [] : [`${JSON.stringify(shape)} -> ${JSON.stringify(progressOf(doc['scheduleData'].tasks[0]))}: ${betaOpenRefusals(doc).join('; ')}`]
+      // Why: a milestone has a planned duration of 0 (IMPS-461), so its percentage and N6 differ from those of a task.
+      const seenOf = (one: { doc: Obj; notes: string[] }): string =>
+        JSON.stringify([progressOf(one.doc['scheduleData'].tasks[0]), one.notes.filter((note) => !note.startsWith(NOTE.N6))])
+      const refusals = betaOpenRefusals(doc)
+      return seenOf({ doc, notes }) === seenOf(asTask) && refusals.length === 0 ? [] : [`${JSON.stringify(shape)} -> ${seenOf({ doc, notes })}: ${refusals.join('; ')}`]
     })
     expect(differing).toEqual([])
   }, 60_000)
 
   it.each([
     ['a Planned Finish at the Planned Start', { finish: PLAN.start }],
-    ['a Planned Finish without a time', { finish: '2026-12-18' }],
-    ['a Planned Start without a time', { start: '2026-12-14' }],
+    ['a Planned Start and Planned Finish on one day without a time', { start: '2026-12-14', finish: '2026-12-14' }],
     ['a Planned Finish with an offset', { finish: '2026-12-18T17:00:00+09:00' }],
   ])('a milestone with %s has no duration: its percentage is removed', (_name, plan) => {
     const { doc, notes } = converted(oldDocument([{ milestone: true, percentComplete: 40, ...plan }]))
@@ -229,7 +260,7 @@ describe('CR-955: the 1,872 shapes of progress the review tried', () => {
         || (before['stop'] !== undefined && after['actualStop'] !== undefined && after['actualStop'] !== before['stop'])
         || (before['resume'] !== undefined && after['plannedResume'] !== undefined && after['plannedResume'] !== before['resume'])
       const isOtherKeyChanged = Object.keys(kept).some((key) => ![...OLD_KEYS, ...NEW_KEYS].includes(key) && JSON.stringify(before[key]) !== JSON.stringify(after[key]))
-      const isTold = JSON.stringify(notes) === JSON.stringify(notesOf(lossesOf(before, after)))
+      const isTold = JSON.stringify(notes) === JSON.stringify(notesOf(lossesOf(before, after, percentOn(after as Task))))
       return isDateChanged || isOtherKeyChanged || !isTold ? [`${JSON.stringify(shape)} -> ${JSON.stringify(progressOf(after))}: ${JSON.stringify(notes)}`] : []
     })
     expect(silent).toEqual([])
@@ -278,13 +309,14 @@ describe('CR-955: the places of the keys and the notes', () => {
     expect(opened(doc).status).toBe('suspendedWithResumeDate')
   })
 
-  it('JCR-40: one line for each note, in the order N1 to N5 after the slope notes, with the count and at most five uids', () => {
+  it('JCR-40: one line for each note, in the order N1 to N6 after the slope notes, with the count and at most five uids', () => {
     const { notes } = converted(oldDocument([
       { uid: 1, actualStart: PLAN.start, actualFinish: PLAN.finish, stop: '2026-12-15T17:00:00' },
       { uid: 2, resume: '2026-12-17T08:00:00' },
       { uid: 3, percentComplete: 101 },
       ...[4, 5, 6, 7, 8, 9].map((uid) => ({ uid, percentComplete: 50 })),
       { uid: 10, start: PLAN.start, finish: '2026-12-14T17:00:00', grs: { startSlopeCalendarDays: 1 } },
+      { uid: 11, actualStart: PLAN.start, stop: '2026-12-15T17:00:00', percentComplete: 50 },
     ]))
     expect(notes[0]).toContain('The converter shortened the slopes of a task')
     expect(notes.slice(1)).toEqual([
@@ -292,11 +324,12 @@ describe('CR-955: the places of the keys and the notes', () => {
       ...notesOf(['N3'], '3'),
       ...notesOf(['N4'], '2'),
       ...notesOf(['N5'], '1'),
+      ...notesOf(['N6'], '11'),
     ])
   })
 })
 
-// Spec: JCR-38, IMPS-412, IMPS-413, IMPS-421, IMPS-460, IMPS-762
+// Spec: JCR-38, JCR-41, IMPS-767, IMPS-412, IMPS-413, IMPS-421, IMPS-460, IMPS-762
 describe('CR-955: the calculated Actual Stop is the one the GRS calendar gives', () => {
   const NIGHT = [time('22:00:00', '00:00:00'), time('00:00:00', '06:00:00')]
   const AROUND = [time('00:00:00', '00:00:00')]
@@ -330,8 +363,11 @@ describe('CR-955: the calculated Actual Stop is the one the GRS calendar gives',
     ['2026-12-15T07:07:00', '2026-12-15T19:41:00'],
     ['2026-12-19T00:00:00', '2026-12-20T00:00:00'],
     ['2026-12-14T08:00', '2027-03-01T12:00:59'],
+    ['2026-12-14', '2026-12-18'],
+    ['2026-12-12', '2026-12-20T10:15:00'],
+    ['2026-12-14 09:00', '2026-12-19'],
   ] as const
-  const STARTS = [undefined, '2026-12-13T10:00:00', '2026-12-15T16:59:00', '2026-12-16T23:30:00']
+  const STARTS = [undefined, '2026-12-13T10:00:00', '2026-12-15T16:59:00', '2026-12-16T23:30:00', '2026-12-15', '2026-12-19']
 
   it.each(CALENDARS)('$name', ({ calendars, project }) => {
     const differing: string[] = []
@@ -342,8 +378,12 @@ describe('CR-955: the calculated Actual Stop is the one the GRS calendar gives',
       const at = (text: string, side: 'start' | 'finish'): number => instantOnSide(within, text, side) as number
       const from = actualStart ?? start
       const minutes = Math.round(actualMinutesOf(within, at(start, 'start'), at(finish, 'finish')) * percentComplete / 100)
-      const expected = minutes === 0 ? from : textOfInstant(instantAfterWorkingMinutes(within, at(from, 'start'), minutes))
-      const found = converted(document).doc['scheduleData'].tasks[0].actualStop
+      const expected = minutes === 0 ? (from.length === 10 ? textOfInstant(at(from, 'start')) : from) : textOfInstant(instantAfterWorkingMinutes(within, at(from, 'start'), minutes))
+      const { doc, notes } = converted(document)
+      const task = doc['scheduleData'].tasks[0]
+      const found = task.actualStop
+      const isPercentChanged = actualToPlannedDurationPercent(within, task) !== percentComplete
+      if (notes.some((note) => note.startsWith(NOTE.N6)) !== isPercentChanged) differing.push(`${start} to ${finish} from ${from}, ${percentComplete} %: N6 is wrong`)
       if (found !== expected) differing.push(`${start} to ${finish} from ${from}, ${percentComplete} %: ${found}, the GRS ${expected}`)
     }
     expect(differing).toEqual([])
@@ -361,7 +401,7 @@ describe('CR-955: the calculated Actual Stop is the one the GRS calendar gives',
 
   it.each([
     ['a Planned Start with an offset', { start: '2026-12-14T08:00:00+09:00', actualStart: LATE_START, percentComplete: 40 }, LATE_START],
-    ['a Planned Finish without a time', { finish: '2026-12-18', actualStart: LATE_START, percentComplete: 40 }, LATE_START],
+    ['a second over 59', { finish: '2026-12-18T17:00:60', actualStart: LATE_START, percentComplete: 40 }, LATE_START],
     ['a day no calendar holds', { finish: '2026-02-30T08:00:00', actualStart: LATE_START, percentComplete: 40 }, LATE_START],
     ['an Actual Start with fractional seconds', { actualStart: '2026-12-14T08:00:00.000', percentComplete: 40 }, '2026-12-14T08:00:00.000'],
     ['a stop before 1984-01-01 (table T-214)', { start: '1983-12-05T08:00:00', finish: '1983-12-09T17:00:00', actualStart: '1983-12-05T08:00:00', percentComplete: 40 }, '1983-12-05T08:00:00'],
@@ -369,11 +409,11 @@ describe('CR-955: the calculated Actual Stop is the one the GRS calendar gives',
   ])('JCR-38: with %s the Actual Stop is the Actual Start', (_name, task, stop) => {
     const { doc, notes } = converted(oldDocument([task]))
     expect(doc['scheduleData'].tasks[0].actualStop).toBe(stop)
-    expect(notes).toEqual(notesOf(['N2']))
+    expect(notes).toEqual(notesOf(['N2', 'N6']))
   })
 
   it('JCR-37: a Planned Start that cannot be compared does not become the Actual Start', () => {
-    const { doc } = converted(oldDocument([{ start: '2026-12-14', actualFinish: '2026-12-17T17:00:00' }]))
+    const { doc } = converted(oldDocument([{ start: '2026-12-14T08:00:00Z', actualFinish: '2026-12-17T17:00:00' }]))
     expect(progressOf(doc['scheduleData'].tasks[0])).toEqual({ actualStart: '2026-12-17T17:00:00', actualFinish: '2026-12-17T17:00:00' })
   })
 })
