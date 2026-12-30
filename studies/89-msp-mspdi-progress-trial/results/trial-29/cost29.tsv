@@ -1,0 +1,37 @@
+﻿Case	CostForm	Class	Changes
+1w	W	CHANGED	Tan-holiday.Finish 04-17T17:00:00>04-06T08:00:00
+1w	X	CHANGED	Tan-holiday.Finish 04-17T17:00:00>04-06T08:00:00
+1o	W	HOLD	
+1o	X	HOLD	
+2	W	HOLD	
+2	X	HOLD	
+3	W	HOLD	
+3	X	HOLD	
+4a	W	CHANGED	Tan-holiday.Units 0.125>0.25; Tan-holiday.Finish 04-17T17:00:00>04-10T17:00:00
+4a	X	CHANGED	Tan-holiday.Units 0.125>0.25; Tan-holiday.Finish 04-17T17:00:00>04-10T17:00:00
+4b	W	HOLD	
+4b	X	HOLD	
+4c	W	CHANGED	Tan-holiday.Units 0.125>0.25
+4c	X	CHANGED	Tan-holiday.Units 0.125>0.25
+4d	W	HOLD	
+4d	X	HOLD	
+5a	W	CHANGED	Task.Stop 04-17T17:00:00>04-20T08:04:48; Task.RemainingDuration 8>7.92; Tan.ActualWork 80>80.08; Tan.RemainingWork 8>7.92; Tan.ActualCost 240000>240240; Tan.RemainingCost 24000>23760; Tan-holiday.Units 0.1136363636>0.125; Tan-holiday.Finish 04-20T17:00:00>04-17T17:00:00; Total.ActualWork 90>90.08; Task.ActualWork 90>90.08; Total.ActualCost 280500>280740; Task.ActualCost 280500>280740
+5a	X	CHANGED	Task.Stop 04-17T17:00:00>04-20T08:04:48; Task.RemainingDuration 8>7.92; Tan.ActualWork 80>80.08; Tan.RemainingWork 8>7.92; Tan.ActualCost ~240000>240240; Tan.RemainingCost ~24000>23760; Tan-holiday.Units 0.1136363636>0.125; Tan-holiday.Finish 04-20T17:00:00>04-17T17:00:00; Total.ActualWork 90>90.08; Task.ActualWork 90>90.08; Total.ActualCost ~280500>280740; Task.ActualCost ~280500>280740
+5b	W	CHANGED	Task.Stop 04-17T17:00:00>04-20T08:04:48; Task.RemainingDuration 8>7.92; Tan.ActualWork 80>80.08; Tan.RemainingWork 8>7.92; Tan.ActualCost 240000>240240; Tan.RemainingCost 24000>23760; Total.ActualWork 90>90.08; Task.ActualWork 90>90.08; Total.ActualCost 280500>280740; Task.ActualCost 280500>280740
+5b	X	CHANGED	Task.Stop 04-17T17:00:00>04-20T08:04:48; Task.RemainingDuration 8>7.92; Tan.ActualWork 80>80.08; Tan.RemainingWork 8>7.92; Tan.ActualCost ~240000>240240; Tan.RemainingCost ~24000>23760; Total.ActualWork 90>90.08; Task.ActualWork 90>90.08; Total.ActualCost ~280500>280740; Task.ActualCost ~280500>280740
+6w	W	CHANGED	Second.Finish 04-17T17:00:00>04-06T08:00:00
+6w	X	CHANGED	Second.Finish 04-17T17:00:00>04-06T08:00:00
+6v	W	CHANGED	Second.Units 1>0; Second.Finish 04-17T17:00:00>04-06T08:00:00
+6v	X	CHANGED	Second.Units 1>0; Second.Finish 04-17T17:00:00>04-06T08:00:00
+6o	W	HOLD	
+6o	X	HOLD	
+7w	W	CHANGED	Tan.Work 0>80; Tan.ActualWork 0>80; Tan.Cost 0>240000; Tan.ActualCost 0>240000; Total.Work 0>80; Task.Work 0>80; Total.ActualWork 0>80; Task.ActualWork 0>80; Total.Cost 0>240000; Task.Cost 0>240000; Total.ActualCost 0>240000; Task.ActualCost 0>240000
+7w	X	CHANGED	Tan.Work 0>80; Tan.ActualWork 0>80; Tan.Cost ~0>240000; Tan.ActualCost ~0>240000; Total.Work 0>80; Task.Work 0>80; Total.ActualWork 0>80; Task.ActualWork 0>80; Total.Cost ~0>240000; Task.Cost ~0>240000; Total.ActualCost ~0>240000; Task.ActualCost ~0>240000
+7v	W	CHANGED	Tan.Units 1>0; Tan.Work 0>80; Tan.ActualWork 0>80; Tan.Cost 0>240000; Tan.ActualCost 0>240000; Total.Work 0>80; Task.Work 0>80; Total.ActualWork 0>80; Task.ActualWork 0>80; Total.Cost 0>240000; Task.Cost 0>240000; Total.ActualCost 0>240000; Task.ActualCost 0>240000
+7v	X	CHANGED	Tan.Units 1>0; Tan.Work 0>80; Tan.ActualWork 0>80; Tan.Cost ~0>240000; Tan.ActualCost ~0>240000; Total.Work 0>80; Task.Work 0>80; Total.ActualWork 0>80; Task.ActualWork 0>80; Total.Cost ~0>240000; Task.Cost ~0>240000; Total.ActualCost ~0>240000; Task.ActualCost ~0>240000
+7o	W	HOLD	
+7o	X	HOLD	
+8	W	HOLD	
+8	X	HOLD	
+9	W	HOLD	
+9	X	HOLD	

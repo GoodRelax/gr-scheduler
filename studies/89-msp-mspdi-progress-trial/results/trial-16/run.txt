@@ -1,0 +1,25 @@
+Trial 16. Design simulator. XML namespace http://schemas.microsoft.com/project
+SAME and DIFF compare spec expectations with saved values. INFO is observational.
+Missing Stop estimates are INFO. Original plan dates are separate from exported dates.
+EX-12 counts working time between endpoints. Chapter 7 remaining time starts after Stop.
+Percent uses nearest integer with ties away from zero. Unfinished percent is capped at 99.
+Project version=16.0 build=16.0.20729 started=True
+BEGIN cause-a-sent.xml cause-a-saved.xml
+END cause-a
+BEGIN cause-b-sent.xml cause-b-saved.xml
+END cause-b
+BEGIN R0-sent.xml R0-saved.xml
+END R0
+BEGIN R1-sent.xml R1-saved.xml
+END R1
+BEGIN R2-sent.xml R2-saved.xml
+END R2
+BEGIN R3-sent.xml R3-saved.xml
+END R3
+BEGIN R4-sent.xml R4-saved.xml
+END R4
+BEGIN R5-sent.xml R5-saved.xml
+END R5
+BEGIN R3-holiday-sent.xml R3-holiday-saved.xml
+END R3-holiday
+Finished differences=905 operationFailure=False

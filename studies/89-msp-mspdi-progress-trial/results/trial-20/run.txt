@@ -1,0 +1,498 @@
+﻿Project version: 16.0 build 16.0.20729; was running: False
+PART 1: create native calendar and eight auto-scheduled tasks
+CALENDAR 04-13 minutes=0 expected=0
+CALENDAR 04-16 minutes=0 expected=0
+CALENDAR 04-17 minutes=0 expected=0
+CALENDAR 04-14 morning minutes=240 expected=240
+CALENDAR 04-14 afternoon minutes=0 expected=0
+CALENDAR 04-09 through 04-15 minutes=1680 expected=1680
+LIVE durations and work are integer minutes.
+LIVE [N-complete-0]
+  Start : 2026-04-09T08:00:00
+  Finish : 2026-04-15T17:00:00
+  ActualStart : 2026-04-09T08:00:00
+  ActualFinish : 2026-04-15T17:00:00
+  Stop : 2026-04-15T17:00:00
+  Resume : 2026-04-15T17:00:00
+  Duration : 1680
+  ActualDuration : 1680
+  RemainingDuration : 0
+  PercentComplete : 100
+  Assignees : 0
+LIVE [N-complete-1]
+  Start : 2026-04-09T08:00:00
+  Finish : 2026-04-15T17:00:00
+  ActualStart : 2026-04-09T08:00:00
+  ActualFinish : 2026-04-15T17:00:00
+  Stop : 2026-04-15T17:00:00
+  Resume : 2026-04-15T17:00:00
+  Duration : 1680
+  ActualDuration : 1680
+  RemainingDuration : 0
+  PercentComplete : 100
+  Assignees : 1
+  Assignment1/Start : 2026-04-09T08:00:00
+  Assignment1/Finish : 2026-04-15T17:00:00
+  Assignment1/ActualStart : 2026-04-09T08:00:00
+  Assignment1/ActualFinish : 2026-04-15T17:00:00
+  Assignment1/Stop : (none)
+  Assignment1/Resume : (none)
+  Assignment1/Work : 1680
+  Assignment1/ActualWork : 1680
+  Assignment1/RemainingWork : 0
+LIVE [N-progress16-0]
+  Start : 2026-04-09T08:00:00
+  Finish : 2026-04-15T17:00:00
+  ActualStart : 2026-04-09T08:00:00
+  ActualFinish : (none)
+  Stop : 2026-04-10T17:00:00
+  Resume : 2026-04-14T08:00:00
+  Duration : 1680
+  ActualDuration : 960
+  RemainingDuration : 720
+  PercentComplete : 57
+  Assignees : 0
+LIVE [N-progress16-1]
+  Start : 2026-04-09T08:00:00
+  Finish : 2026-04-15T17:00:00
+  ActualStart : 2026-04-09T08:00:00
+  ActualFinish : (none)
+  Stop : 2026-04-10T17:00:00
+  Resume : 2026-04-14T08:00:00
+  Duration : 1680
+  ActualDuration : 960
+  RemainingDuration : 720
+  PercentComplete : 57
+  Assignees : 1
+  Assignment1/Start : 2026-04-09T08:00:00
+  Assignment1/Finish : 2026-04-15T17:00:00
+  Assignment1/ActualStart : 2026-04-09T08:00:00
+  Assignment1/ActualFinish : (none)
+  Assignment1/Stop : (none)
+  Assignment1/Resume : (none)
+  Assignment1/Work : 1680
+  Assignment1/ActualWork : 960
+  Assignment1/RemainingWork : 720
+LIVE [N-progress20-0]
+  Start : 2026-04-09T08:00:00
+  Finish : 2026-04-15T17:00:00
+  ActualStart : 2026-04-09T08:00:00
+  ActualFinish : (none)
+  Stop : 2026-04-14T12:00:00
+  Resume : 2026-04-15T08:00:00
+  Duration : 1680
+  ActualDuration : 1200
+  RemainingDuration : 480
+  PercentComplete : 71
+  Assignees : 0
+LIVE [N-progress20-1]
+  Start : 2026-04-09T08:00:00
+  Finish : 2026-04-15T17:00:00
+  ActualStart : 2026-04-09T08:00:00
+  ActualFinish : (none)
+  Stop : 2026-04-14T12:00:00
+  Resume : 2026-04-15T08:00:00
+  Duration : 1680
+  ActualDuration : 1200
+  RemainingDuration : 480
+  PercentComplete : 71
+  Assignees : 1
+  Assignment1/Start : 2026-04-09T08:00:00
+  Assignment1/Finish : 2026-04-15T17:00:00
+  Assignment1/ActualStart : 2026-04-09T08:00:00
+  Assignment1/ActualFinish : (none)
+  Assignment1/Stop : (none)
+  Assignment1/Resume : (none)
+  Assignment1/Work : 1680
+  Assignment1/ActualWork : 1200
+  Assignment1/RemainingWork : 480
+LIVE [N-planned-0]
+  Start : 2026-04-09T08:00:00
+  Finish : 2026-04-15T17:00:00
+  ActualStart : (none)
+  ActualFinish : (none)
+  Stop : (none)
+  Resume : (none)
+  Duration : 1680
+  ActualDuration : 0
+  RemainingDuration : 1680
+  PercentComplete : 0
+  Assignees : 0
+LIVE [N-planned-1]
+  Start : 2026-04-09T08:00:00
+  Finish : 2026-04-15T17:00:00
+  ActualStart : (none)
+  ActualFinish : (none)
+  Stop : (none)
+  Resume : (none)
+  Duration : 1680
+  ActualDuration : 0
+  RemainingDuration : 1680
+  PercentComplete : 0
+  Assignees : 1
+  Assignment1/Start : 2026-04-09T08:00:00
+  Assignment1/Finish : 2026-04-15T17:00:00
+  Assignment1/ActualStart : (none)
+  Assignment1/ActualFinish : (none)
+  Assignment1/Stop : (none)
+  Assignment1/Resume : (none)
+  Assignment1/Work : 1680
+  Assignment1/ActualWork : 0
+  Assignment1/RemainingWork : 1680
+PART 1: reopen sanitized native.xml
+NATIVE -> NATIVE-AGAIN [N-complete-0]
+  SAME Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  SAME Finish : 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Duration : PT28H0M0S -> PT28H0M0S
+  SAME ActualStart : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  SAME ActualFinish : 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Stop : 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Resume : 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME PercentComplete : 100 -> 100
+  SAME ActualDuration : PT28H0M0S -> PT28H0M0S
+  SAME RemainingDuration : PT0H0M0S -> PT0H0M0S
+  SAME Assignees : 0 -> 0
+  SAME Placeholder/Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  SAME Placeholder/Finish : 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Placeholder/ActualStart : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  SAME Placeholder/ActualFinish : 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Placeholder/Stop : 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Placeholder/Resume : 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Placeholder/Units : 1 -> 1
+  SAME Placeholder/Work : PT28H0M0S -> PT28H0M0S
+  SAME Placeholder/ActualWork : PT28H0M0S -> PT28H0M0S
+  SAME Placeholder/RemainingWork : PT0H0M0S -> PT0H0M0S
+NATIVE -> NATIVE-AGAIN [N-complete-1]
+  SAME Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  SAME Finish : 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Duration : PT28H0M0S -> PT28H0M0S
+  SAME ActualStart : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  SAME ActualFinish : 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Stop : 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Resume : 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME PercentComplete : 100 -> 100
+  SAME ActualDuration : PT28H0M0S -> PT28H0M0S
+  SAME RemainingDuration : PT0H0M0S -> PT0H0M0S
+  SAME Assignees : 1 -> 1
+  SAME Resource1/Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  SAME Resource1/Finish : 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Resource1/ActualStart : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  SAME Resource1/ActualFinish : 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Resource1/Stop : 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Resource1/Resume : 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Resource1/Units : 1 -> 1
+  SAME Resource1/Work : PT28H0M0S -> PT28H0M0S
+  SAME Resource1/ActualWork : PT28H0M0S -> PT28H0M0S
+  SAME Resource1/RemainingWork : PT0H0M0S -> PT0H0M0S
+NATIVE -> NATIVE-AGAIN [N-progress16-0]
+  SAME Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  SAME Finish : 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Duration : PT28H0M0S -> PT28H0M0S
+  SAME ActualStart : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Resume : 2026-04-14T08:00:00 -> 2026-04-14T08:00:00
+  SAME PercentComplete : 57 -> 57
+  SAME ActualDuration : PT16H0M0S -> PT16H0M0S
+  SAME RemainingDuration : PT12H0M0S -> PT12H0M0S
+  SAME Assignees : 0 -> 0
+  SAME Placeholder/Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  SAME Placeholder/Finish : 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Placeholder/ActualStart : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  SAME Placeholder/ActualFinish : (none) -> (none)
+  SAME Placeholder/Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Placeholder/Resume : 2026-04-14T08:00:00 -> 2026-04-14T08:00:00
+  SAME Placeholder/Units : 1 -> 1
+  SAME Placeholder/Work : PT28H0M0S -> PT28H0M0S
+  SAME Placeholder/ActualWork : PT16H0M0S -> PT16H0M0S
+  SAME Placeholder/RemainingWork : PT12H0M0S -> PT12H0M0S
+NATIVE -> NATIVE-AGAIN [N-progress16-1]
+  SAME Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  SAME Finish : 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Duration : PT28H0M0S -> PT28H0M0S
+  SAME ActualStart : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Resume : 2026-04-14T08:00:00 -> 2026-04-14T08:00:00
+  SAME PercentComplete : 57 -> 57
+  SAME ActualDuration : PT16H0M0S -> PT16H0M0S
+  SAME RemainingDuration : PT12H0M0S -> PT12H0M0S
+  SAME Assignees : 1 -> 1
+  SAME Resource2/Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  SAME Resource2/Finish : 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Resource2/ActualStart : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  SAME Resource2/ActualFinish : (none) -> (none)
+  SAME Resource2/Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Resource2/Resume : 2026-04-14T08:00:00 -> 2026-04-14T08:00:00
+  SAME Resource2/Units : 1 -> 1
+  SAME Resource2/Work : PT28H0M0S -> PT28H0M0S
+  SAME Resource2/ActualWork : PT16H0M0S -> PT16H0M0S
+  SAME Resource2/RemainingWork : PT12H0M0S -> PT12H0M0S
+NATIVE -> NATIVE-AGAIN [N-progress20-0]
+  SAME Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  SAME Finish : 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Duration : PT28H0M0S -> PT28H0M0S
+  SAME ActualStart : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-04-14T12:00:00 -> 2026-04-14T12:00:00
+  SAME Resume : 2026-04-15T08:00:00 -> 2026-04-15T08:00:00
+  SAME PercentComplete : 71 -> 71
+  SAME ActualDuration : PT20H0M0S -> PT20H0M0S
+  SAME RemainingDuration : PT8H0M0S -> PT8H0M0S
+  SAME Assignees : 0 -> 0
+  SAME Placeholder/Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  SAME Placeholder/Finish : 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Placeholder/ActualStart : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  SAME Placeholder/ActualFinish : (none) -> (none)
+  SAME Placeholder/Stop : 2026-04-14T12:00:00 -> 2026-04-14T12:00:00
+  SAME Placeholder/Resume : 2026-04-15T08:00:00 -> 2026-04-15T08:00:00
+  SAME Placeholder/Units : 1 -> 1
+  SAME Placeholder/Work : PT28H0M0S -> PT28H0M0S
+  SAME Placeholder/ActualWork : PT20H0M0S -> PT20H0M0S
+  SAME Placeholder/RemainingWork : PT8H0M0S -> PT8H0M0S
+NATIVE -> NATIVE-AGAIN [N-progress20-1]
+  SAME Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  SAME Finish : 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Duration : PT28H0M0S -> PT28H0M0S
+  SAME ActualStart : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-04-14T12:00:00 -> 2026-04-14T12:00:00
+  SAME Resume : 2026-04-15T08:00:00 -> 2026-04-15T08:00:00
+  SAME PercentComplete : 71 -> 71
+  SAME ActualDuration : PT20H0M0S -> PT20H0M0S
+  SAME RemainingDuration : PT8H0M0S -> PT8H0M0S
+  SAME Assignees : 1 -> 1
+  SAME Resource3/Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  SAME Resource3/Finish : 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Resource3/ActualStart : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  SAME Resource3/ActualFinish : (none) -> (none)
+  SAME Resource3/Stop : 2026-04-14T12:00:00 -> 2026-04-14T12:00:00
+  SAME Resource3/Resume : 2026-04-15T08:00:00 -> 2026-04-15T08:00:00
+  SAME Resource3/Units : 1 -> 1
+  SAME Resource3/Work : PT28H0M0S -> PT28H0M0S
+  SAME Resource3/ActualWork : PT20H0M0S -> PT20H0M0S
+  SAME Resource3/RemainingWork : PT8H0M0S -> PT8H0M0S
+NATIVE -> NATIVE-AGAIN [N-planned-0]
+  SAME Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  SAME Finish : 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Duration : PT28H0M0S -> PT28H0M0S
+  SAME ActualStart : (none) -> (none)
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : (none) -> (none)
+  SAME Resume : (none) -> (none)
+  SAME PercentComplete : 0 -> 0
+  SAME ActualDuration : PT0H0M0S -> PT0H0M0S
+  SAME RemainingDuration : PT28H0M0S -> PT28H0M0S
+  SAME Assignees : 0 -> 0
+  SAME Placeholder/Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  SAME Placeholder/Finish : 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Placeholder/ActualStart : (none) -> (none)
+  SAME Placeholder/ActualFinish : (none) -> (none)
+  SAME Placeholder/Stop : (none) -> (none)
+  SAME Placeholder/Resume : (none) -> (none)
+  SAME Placeholder/Units : 1 -> 1
+  SAME Placeholder/Work : PT28H0M0S -> PT28H0M0S
+  SAME Placeholder/ActualWork : PT0H0M0S -> PT0H0M0S
+  SAME Placeholder/RemainingWork : PT28H0M0S -> PT28H0M0S
+NATIVE -> NATIVE-AGAIN [N-planned-1]
+  SAME Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  SAME Finish : 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Duration : PT28H0M0S -> PT28H0M0S
+  SAME ActualStart : (none) -> (none)
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : (none) -> (none)
+  SAME Resume : (none) -> (none)
+  SAME PercentComplete : 0 -> 0
+  SAME ActualDuration : PT0H0M0S -> PT0H0M0S
+  SAME RemainingDuration : PT28H0M0S -> PT28H0M0S
+  SAME Assignees : 1 -> 1
+  SAME Resource4/Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  SAME Resource4/Finish : 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Resource4/ActualStart : (none) -> (none)
+  SAME Resource4/ActualFinish : (none) -> (none)
+  SAME Resource4/Stop : (none) -> (none)
+  SAME Resource4/Resume : (none) -> (none)
+  SAME Resource4/Units : 1 -> 1
+  SAME Resource4/Work : PT28H0M0S -> PT28H0M0S
+  SAME Resource4/ActualWork : PT0H0M0S -> PT0H0M0S
+  SAME Resource4/RemainingWork : PT28H0M0S -> PT28H0M0S
+NATIVE expected schedule: True
+NATIVE reopened dates and duration hold: True
+PART 2 RUN: native schedule holds on reopening
+PART 2: all removals per level first
+Calendar @legacy means DayType 0 WeekDay entries.
+Resource calendar removal includes its Resource CalendarUID reference.
+TimephasedData groups use parent kind and Type.
+HOLD requires all task fields to agree. CHANGED without growth is not a break.
+LEVEL Project count=66 items=BuildNumber,GUID,Title,CreationDate,LastSaved,FYStartDate,CriticalSlackLimit,CurrencyDigits,CurrencySymbol,CurrencyCode,CurrencySymbolPosition,DefaultTaskType,DefaultFixedCostAccrual,DefaultStandardRate,DefaultOvertimeRate,DurationFormat,WorkFormat,EditableActualCosts,HonorConstraints,InsertedProjectsLikeSummary,MultipleCriticalPaths,NewTasksEffortDriven,NewTasksEstimated,SplitsInProgressTasks,SpreadActualCost,SpreadPercentComplete,TaskUpdatesResource,FiscalYearStart,WeekStartDay,MoveCompletedEndsBack,MoveRemainingStartsBack,MoveRemainingStartsForward,MoveCompletedEndsForward,BaselineForEarnedValue,AutoAddNewResourcesAndTasks,CurrentDate,MicrosoftProjectServerURL,Autolink,NewTaskStartDate,NewTasksAreManual,DefaultTaskEVMethod,ProjectExternallyEdited,ExtendedCreationDate,ActualsInSync,RemoveFileProperties,AdminProject,UpdateManuallyScheduledTasksWhenEditingLinks,KeepTaskOnNearestWorkingTimeWhenMadeAutoScheduled,SprintLength,AgileMode,Views,Filters,Groups,Tables,Maps,Reports,Drawings,DataLinks,VBAProjects,OutlineCodes,WBSMasks,ExtendedAttributes,Resources,Assignments,BoardColumns,Sprints
+TEST probe-001-Project remove=BuildNumber,GUID,Title,CreationDate,LastSaved,FYStartDate,CriticalSlackLimit,CurrencyDigits,CurrencySymbol,CurrencyCode,CurrencySymbolPosition,DefaultTaskType,DefaultFixedCostAccrual,DefaultStandardRate,DefaultOvertimeRate,DurationFormat,WorkFormat,EditableActualCosts,HonorConstraints,InsertedProjectsLikeSummary,MultipleCriticalPaths,NewTasksEffortDriven,NewTasksEstimated,SplitsInProgressTasks,SpreadActualCost,SpreadPercentComplete,TaskUpdatesResource,FiscalYearStart,WeekStartDay,MoveCompletedEndsBack,MoveRemainingStartsBack,MoveRemainingStartsForward,MoveCompletedEndsForward,BaselineForEarnedValue,AutoAddNewResourcesAndTasks,CurrentDate,MicrosoftProjectServerURL,Autolink,NewTaskStartDate,NewTasksAreManual,DefaultTaskEVMethod,ProjectExternallyEdited,ExtendedCreationDate,ActualsInSync,RemoveFileProperties,AdminProject,UpdateManuallyScheduledTasksWhenEditingLinks,KeepTaskOnNearestWorkingTimeWhenMadeAutoScheduled,SprintLength,AgileMode,Views,Filters,Groups,Tables,Maps,Reports,Drawings,DataLinks,VBAProjects,OutlineCodes,WBSMasks,ExtendedAttributes,Resources,Assignments,BoardColumns,Sprints
+  [N-complete-0] HOLD minutes=1680->1680 finish=2026-04-15T17:00:00->2026-04-15T17:00:00
+  [N-complete-1] HOLD minutes=1680->1680 finish=2026-04-15T17:00:00->2026-04-15T17:00:00
+  [N-progress16-0] HOLD minutes=1680->1680 finish=2026-04-15T17:00:00->2026-04-15T17:00:00
+  [N-progress16-1] HOLD minutes=1680->1680 finish=2026-04-15T17:00:00->2026-04-15T17:00:00
+  [N-progress20-0] HOLD minutes=1680->1680 finish=2026-04-15T17:00:00->2026-04-15T17:00:00
+  [N-progress20-1] HOLD minutes=1680->1680 finish=2026-04-15T17:00:00->2026-04-15T17:00:00
+  [N-planned-0] HOLD minutes=1680->1680 finish=2026-04-15T17:00:00->2026-04-15T17:00:00
+  [N-planned-1] HOLD minutes=1680->1680 finish=2026-04-15T17:00:00->2026-04-15T17:00:00
+RESULT probe-001-Project HOLD opens=2
+LEVEL Task count=69 items=GUID,Active,Manual,IsNull,CreateDate,Priority,ManualStart,ManualFinish,ManualDuration,FreeformDurationFormat,Work,EffortDriven,Recurring,OverAllocated,Estimated,DisplayAsSummary,Critical,IsSubproject,IsSubprojectReadOnly,ExternalTask,EarlyStart,EarlyFinish,LateStart,LateFinish,StartVariance,FinishVariance,WorkVariance,FreeSlack,TotalSlack,StartSlack,FinishSlack,FixedCost,FixedCostAccrual,PercentWorkComplete,Cost,OvertimeCost,OvertimeWork,ActualCost,ActualOvertimeCost,ActualWork,ActualOvertimeWork,RegularWork,RemainingCost,RemainingWork,RemainingOvertimeCost,RemainingOvertimeWork,ACWP,CV,CalendarUID,LevelAssignments,LevelingCanSplit,LevelingDelay,LevelingDelayFormat,IgnoreResourceCalendar,HideBar,Rollup,BCWS,BCWP,PhysicalPercentComplete,EarnedValueMethod,IsPublished,CommitmentType,BoardStatusColumnOrderingID,SprintColumnOrderingID,NextAvailableBoardStatusColumnOrderingID,NextAvailableSprintOrderingID,SprintUID,BoardColumnUID,TimephasedData
+TEST probe-002-Task remove=GUID,Active,Manual,IsNull,CreateDate,Priority,ManualStart,ManualFinish,ManualDuration,FreeformDurationFormat,Work,EffortDriven,Recurring,OverAllocated,Estimated,DisplayAsSummary,Critical,IsSubproject,IsSubprojectReadOnly,ExternalTask,EarlyStart,EarlyFinish,LateStart,LateFinish,StartVariance,FinishVariance,WorkVariance,FreeSlack,TotalSlack,StartSlack,FinishSlack,FixedCost,FixedCostAccrual,PercentWorkComplete,Cost,OvertimeCost,OvertimeWork,ActualCost,ActualOvertimeCost,ActualWork,ActualOvertimeWork,RegularWork,RemainingCost,RemainingWork,RemainingOvertimeCost,RemainingOvertimeWork,ACWP,CV,CalendarUID,LevelAssignments,LevelingCanSplit,LevelingDelay,LevelingDelayFormat,IgnoreResourceCalendar,HideBar,Rollup,BCWS,BCWP,PhysicalPercentComplete,EarnedValueMethod,IsPublished,CommitmentType,BoardStatusColumnOrderingID,SprintColumnOrderingID,NextAvailableBoardStatusColumnOrderingID,NextAvailableSprintOrderingID,SprintUID,BoardColumnUID,TimephasedData
+  [N-complete-0] HOLD minutes=1680->1680 finish=2026-04-15T17:00:00->2026-04-15T17:00:00
+  [N-complete-1] HOLD minutes=1680->1680 finish=2026-04-15T17:00:00->2026-04-15T17:00:00
+  [N-progress16-0] HOLD minutes=1680->1680 finish=2026-04-15T17:00:00->2026-04-15T17:00:00
+  [N-progress16-1] HOLD minutes=1680->1680 finish=2026-04-15T17:00:00->2026-04-15T17:00:00
+  [N-progress20-0] HOLD minutes=1680->1680 finish=2026-04-15T17:00:00->2026-04-15T17:00:00
+  [N-progress20-1] HOLD minutes=1680->1680 finish=2026-04-15T17:00:00->2026-04-15T17:00:00
+  [N-planned-0] HOLD minutes=1680->1680 finish=2026-04-15T17:00:00->2026-04-15T17:00:00
+  [N-planned-1] HOLD minutes=1680->1680 finish=2026-04-15T17:00:00->2026-04-15T17:00:00
+RESULT probe-002-Task HOLD opens=3
+LEVEL Calendar count=3 items=GUID,IsBaselineCalendar,@legacy
+TEST probe-003-Calendar remove=GUID,IsBaselineCalendar,@legacy
+  [N-complete-0] HOLD minutes=1680->1680 finish=2026-04-15T17:00:00->2026-04-15T17:00:00
+  [N-complete-1] HOLD minutes=1680->1680 finish=2026-04-15T17:00:00->2026-04-15T17:00:00
+  [N-progress16-0] HOLD minutes=1680->1680 finish=2026-04-15T17:00:00->2026-04-15T17:00:00
+  [N-progress16-1] HOLD minutes=1680->1680 finish=2026-04-15T17:00:00->2026-04-15T17:00:00
+  [N-progress20-0] HOLD minutes=1680->1680 finish=2026-04-15T17:00:00->2026-04-15T17:00:00
+  [N-progress20-1] HOLD minutes=1680->1680 finish=2026-04-15T17:00:00->2026-04-15T17:00:00
+  [N-planned-0] HOLD minutes=1680->1680 finish=2026-04-15T17:00:00->2026-04-15T17:00:00
+  [N-planned-1] HOLD minutes=1680->1680 finish=2026-04-15T17:00:00->2026-04-15T17:00:00
+RESULT probe-003-Calendar HOLD opens=4
+LEVEL Placeholder count=4 items=1,3,5,7
+TEST probe-004-Placeholder remove=1,3,5,7
+  [N-complete-0] HOLD minutes=1680->1680 finish=2026-04-15T17:00:00->2026-04-15T17:00:00
+  [N-complete-1] HOLD minutes=1680->1680 finish=2026-04-15T17:00:00->2026-04-15T17:00:00
+  [N-progress16-0] HOLD minutes=1680->1680 finish=2026-04-15T17:00:00->2026-04-15T17:00:00
+  [N-progress16-1] HOLD minutes=1680->1680 finish=2026-04-15T17:00:00->2026-04-15T17:00:00
+  [N-progress20-0] HOLD minutes=1680->1680 finish=2026-04-15T17:00:00->2026-04-15T17:00:00
+  [N-progress20-1] HOLD minutes=1680->1680 finish=2026-04-15T17:00:00->2026-04-15T17:00:00
+  [N-planned-0] HOLD minutes=1680->1680 finish=2026-04-15T17:00:00->2026-04-15T17:00:00
+  [N-planned-1] HOLD minutes=1680->1680 finish=2026-04-15T17:00:00->2026-04-15T17:00:00
+RESULT probe-004-Placeholder HOLD opens=5
+LEVEL ResourceCalendar count=5 items=2,3,4,5,6
+TEST probe-005-ResourceCalendar remove=2,3,4,5,6
+  [N-complete-0] HOLD minutes=1680->1680 finish=2026-04-15T17:00:00->2026-04-15T17:00:00
+  [N-complete-1] HOLD minutes=1680->1680 finish=2026-04-15T17:00:00->2026-04-15T17:00:00
+  [N-progress16-0] HOLD minutes=1680->1680 finish=2026-04-15T17:00:00->2026-04-15T17:00:00
+  [N-progress16-1] HOLD minutes=1680->1680 finish=2026-04-15T17:00:00->2026-04-15T17:00:00
+  [N-progress20-0] HOLD minutes=1680->1680 finish=2026-04-15T17:00:00->2026-04-15T17:00:00
+  [N-progress20-1] HOLD minutes=1680->1680 finish=2026-04-15T17:00:00->2026-04-15T17:00:00
+  [N-planned-0] HOLD minutes=1680->1680 finish=2026-04-15T17:00:00->2026-04-15T17:00:00
+  [N-planned-1] HOLD minutes=1680->1680 finish=2026-04-15T17:00:00->2026-04-15T17:00:00
+RESULT probe-005-ResourceCalendar HOLD opens=6
+LEVEL TimephasedData count=5 items=Assignment.1,Assignment.2,Placeholder.1,Placeholder.2,Task.11
+TEST probe-006-TimephasedData remove=Assignment.1,Assignment.2,Placeholder.1,Placeholder.2,Task.11
+  [N-complete-0] HOLD minutes=1680->1680 finish=2026-04-15T17:00:00->2026-04-15T17:00:00
+  [N-complete-1] HOLD minutes=1680->1680 finish=2026-04-15T17:00:00->2026-04-15T17:00:00
+  [N-progress16-0] HOLD minutes=1680->1680 finish=2026-04-15T17:00:00->2026-04-15T17:00:00
+  [N-progress16-1] HOLD minutes=1680->1680 finish=2026-04-15T17:00:00->2026-04-15T17:00:00
+  [N-progress20-0] HOLD minutes=1680->1680 finish=2026-04-15T17:00:00->2026-04-15T17:00:00
+  [N-progress20-1] HOLD minutes=1680->1680 finish=2026-04-15T17:00:00->2026-04-15T17:00:00
+  [N-planned-0] HOLD minutes=1680->1680 finish=2026-04-15T17:00:00->2026-04-15T17:00:00
+  [N-planned-1] HOLD minutes=1680->1680 finish=2026-04-15T17:00:00->2026-04-15T17:00:00
+RESULT probe-006-TimephasedData HOLD opens=7
+PART 2: bisect breaking levels
+PART 2: reverse control
+REVERSE reverse-control K07 unchanged except missing RemainingDuration
+  [K01] LONGER minutes=1680->3360 finish=2026-04-17T17:00:00->2026-04-23T12:00:00 fields=Finish,Duration,PercentComplete,RemainingDuration
+  SAME Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  DIFF Finish : 2026-04-17T17:00:00 -> 2026-04-23T12:00:00
+  DIFF Duration : PT28H0M0S -> PT56H0M0S
+  SAME ActualStart : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-04-14T12:00:00 -> 2026-04-14T12:00:00
+  SAME Resume : 2026-04-15T08:00:00 -> 2026-04-15T08:00:00
+  DIFF PercentComplete : 71 -> 36
+  SAME ActualDuration : PT20H0M0S -> PT20H0M0S
+  DIFF RemainingDuration : PT8H0M0S -> PT36H0M0S
+  [K02] LONGER minutes=1680->3360 finish=2026-04-17T17:00:00->2026-04-23T12:00:00 fields=Finish,Duration,PercentComplete,RemainingDuration
+  SAME Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  DIFF Finish : 2026-04-17T17:00:00 -> 2026-04-23T12:00:00
+  DIFF Duration : PT28H0M0S -> PT56H0M0S
+  SAME ActualStart : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Resume : 2026-04-14T08:00:00 -> 2026-04-14T08:00:00
+  DIFF PercentComplete : 57 -> 29
+  SAME ActualDuration : PT16H0M0S -> PT16H0M0S
+  DIFF RemainingDuration : PT12H0M0S -> PT40H0M0S
+  [K03] LONGER minutes=1200->1680 finish=2026-04-14T12:00:00->2026-04-15T17:00:00 fields=Finish,Duration,PercentComplete,RemainingDuration
+  SAME Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  DIFF Finish : 2026-04-14T12:00:00 -> 2026-04-15T17:00:00
+  DIFF Duration : PT20H0M0S -> PT28H0M0S
+  SAME ActualStart : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Resume : 2026-04-14T08:00:00 -> 2026-04-14T08:00:00
+  DIFF PercentComplete : 80 -> 57
+  SAME ActualDuration : PT16H0M0S -> PT16H0M0S
+  DIFF RemainingDuration : PT4H0M0S -> PT12H0M0S
+  [K04] LONGER minutes=1680->2400 finish=2026-04-15T17:00:00->2026-04-21T12:00:00 fields=Finish,Duration,PercentComplete,RemainingDuration
+  SAME Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  DIFF Finish : 2026-04-15T17:00:00 -> 2026-04-21T12:00:00
+  DIFF Duration : PT28H0M0S -> PT40H0M0S
+  SAME ActualStart : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-04-14T12:00:00 -> 2026-04-14T12:00:00
+  SAME Resume : 2026-04-15T08:00:00 -> 2026-04-15T08:00:00
+  DIFF PercentComplete : 71 -> 50
+  SAME ActualDuration : PT20H0M0S -> PT20H0M0S
+  DIFF RemainingDuration : PT8H0M0S -> PT20H0M0S
+  [K05] LONGER minutes=1680->2400 finish=2026-04-15T17:00:00->2026-04-21T12:00:00 fields=Finish,Duration,PercentComplete,RemainingDuration
+  SAME Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  DIFF Finish : 2026-04-15T17:00:00 -> 2026-04-21T12:00:00
+  DIFF Duration : PT28H0M0S -> PT40H0M0S
+  SAME ActualStart : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-04-14T10:00:00 -> 2026-04-14T10:00:00
+  SAME Resume : 2026-04-14T10:00:00 -> 2026-04-14T10:00:00
+  DIFF PercentComplete : 64 -> 45
+  SAME ActualDuration : PT18H0M0S -> PT18H0M0S
+  DIFF RemainingDuration : PT10H0M0S -> PT22H0M0S
+  [K06] LONGER minutes=2160->3840 finish=2026-04-20T17:00:00->2026-04-24T17:00:00 fields=Finish,Duration,PercentComplete,RemainingDuration
+  SAME Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  DIFF Finish : 2026-04-20T17:00:00 -> 2026-04-24T17:00:00
+  DIFF Duration : PT36H0M0S -> PT64H0M0S
+  SAME ActualStart : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Resume : 2026-04-15T08:00:00 -> 2026-04-15T08:00:00
+  DIFF PercentComplete : 44 -> 25
+  SAME ActualDuration : PT16H0M0S -> PT16H0M0S
+  DIFF RemainingDuration : PT20H0M0S -> PT48H0M0S
+  [K07] LONGER minutes=2160->3840 finish=2026-04-20T17:00:00->2026-04-24T12:00:00 fields=Finish,Duration,Resume,PercentComplete,RemainingDuration
+  SAME Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  DIFF Finish : 2026-04-20T17:00:00 -> 2026-04-24T12:00:00
+  DIFF Duration : PT36H0M0S -> PT64H0M0S
+  SAME ActualStart : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  DIFF Resume : (none) -> 2026-04-14T08:00:00
+  DIFF PercentComplete : 44 -> 25
+  SAME ActualDuration : PT16H0M0S -> PT16H0M0S
+  DIFF RemainingDuration : PT20H0M0S -> PT48H0M0S
+  [K08] LONGER minutes=1680->2400 finish=2026-04-15T17:00:00->2026-04-21T12:00:00 fields=Finish,Duration,ActualFinish,Stop,Resume,ActualDuration
+  SAME Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  DIFF Finish : 2026-04-15T17:00:00 -> 2026-04-21T12:00:00
+  DIFF Duration : PT28H0M0S -> PT40H0M0S
+  SAME ActualStart : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  DIFF ActualFinish : 2026-04-15T17:00:00 -> 2026-04-21T12:00:00
+  DIFF Stop : (none) -> 2026-04-21T12:00:00
+  DIFF Resume : (none) -> 2026-04-21T12:00:00
+  SAME PercentComplete : 100 -> 100
+  DIFF ActualDuration : PT28H0M0S -> PT40H0M0S
+  SAME RemainingDuration : PT0H0M0S -> PT0H0M0S
+  [K09] LONGER minutes=2160->3840 finish=2026-04-20T17:00:00->2026-04-24T12:00:00 fields=Finish,Duration,PercentComplete,RemainingDuration
+  SAME Start : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  DIFF Finish : 2026-04-20T17:00:00 -> 2026-04-24T12:00:00
+  DIFF Duration : PT36H0M0S -> PT64H0M0S
+  SAME ActualStart : 2026-04-09T08:00:00 -> 2026-04-09T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Resume : 2026-04-20T08:00:00 -> 2026-04-20T08:00:00
+  DIFF PercentComplete : 78 -> 44
+  SAME ActualDuration : PT28H0M0S -> PT28H0M0S
+  DIFF RemainingDuration : PT8H0M0S -> PT36H0M0S
+REVERSE reverse-control HOLD 0/9
+REVERSE no breaking removal found. No repair fields to add.
+TOTAL FileOpenEx calls: 8 of 60
+OK

@@ -1,0 +1,1805 @@
+﻿MSP trial 25: summary and child assignments
+P1=normal assigned, P2=normal unassigned, P3=wide assigned, P4=wide unassigned
+Task work fields are omitted from sent XML. Assignment work is explicit.
+The wide parent has 88 hours of duration. Its C2 progress is 64/88 hours.
+SAME and DIFF describe observations. A difference is an experiment result.
+COM measurement errors are logged separately and produce PARTIAL status.
+Project version: 16.0 build 16.0.20729; was running: False
+
+================ FILE P1-N ================
+FORM=P1 STATE=N wide=False parentAssigned=True
+BUILD Design start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop=(none)
+  minutes=4800 actual=0 remaining=4800 percent=0 resourceUID=1
+BUILD Survey start=2026-04-06T08:00:00 finish=2026-04-10T17:00:00 stop=(none)
+  minutes=2400 actual=0 remaining=2400 percent=0 resourceUID=1
+BUILD Drawing start=2026-04-13T08:00:00 finish=2026-04-17T17:00:00 stop=(none)
+  minutes=2400 actual=0 remaining=2400 percent=0 resourceUID=2
+FIXTURE OK
+OPEN OK
+COM measurements while the imported project is open
+  COM ProjectSummaryTask.Work minutes=9600
+  COM Lead PeakUnits=2
+  COM Lead Overallocated=True
+  COM Lead Work minutes=7200
+  COM Lead TimeScaleData Start=2026-04-06 End=2026-04-18 Type=0 TimeScaleUnit=4 Count=1
+  COM Lead TimeScaleData ERROR (line 940): COMException
+  COM Lead day=2026-04-06 minutes=(no cell)
+  COM Lead day=2026-04-07 minutes=(no cell)
+  COM Lead day=2026-04-08 minutes=(no cell)
+  COM Lead day=2026-04-09 minutes=(no cell)
+  COM Lead day=2026-04-10 minutes=(no cell)
+  COM Lead day=2026-04-11 minutes=(no cell)
+  COM Lead day=2026-04-12 minutes=(no cell)
+  COM Lead day=2026-04-13 minutes=(no cell)
+  COM Lead day=2026-04-14 minutes=(no cell)
+  COM Lead day=2026-04-15 minutes=(no cell)
+  COM Lead day=2026-04-16 minutes=(no cell)
+  COM Lead day=2026-04-17 minutes=(no cell)
+  COM Lead day=2026-04-18 minutes=(no cell)
+  COM Member PeakUnits=1
+  COM Member Overallocated=False
+  COM Member Work minutes=2400
+SAVE OK
+[Design] SENT -> SAVED
+  SAME Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Duration : PT80H0M0S -> PT80H0M0S
+  SAME ActualStart : (none) -> (none)
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : (none) -> (none)
+  SAME PercentComplete : 0 -> 0
+  SAME ActualDuration : PT0H0M0S -> PT0H0M0S
+  SAME RemainingDuration : PT80H0M0S -> PT80H0M0S
+  DIFF Work : (none) -> PT160H0M0S
+  DIFF ActualWork : (none) -> PT0H0M0S
+  DIFF RemainingWork : (none) -> PT160H0M0S
+  SAME Summary : 1 -> 1
+  SAME OutlineLevel : 1 -> 1
+  SAME OutlineNumber : 1 -> 1
+  SAME AssigneeCount : 1 -> 1
+  SAME AssignmentRowCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 1 -> 1 (Lead)
+  SAME Assignment1/Work : PT80H0M0S -> PT80H0M0S
+  SAME Assignment1/ActualWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork : PT80H0M0S -> PT80H0M0S
+  SAME Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment1/ActualStart : (none) -> (none)
+  SAME Assignment1/ActualFinish : (none) -> (none)
+  SAME Assignment1/Stop : (none) -> (none)
+  SAME Assignment1/Units : 1 -> 1
+  SAME DirectAssignments/Work : P3DT8H -> P3DT8H
+  DIFF SavedDirectAssignmentsToTask/Work : P3DT8H -> PT160H0M0S
+  SAME DirectAssignments/ActualWork : PT0S -> PT0S
+  SAME SavedDirectAssignmentsToTask/ActualWork : PT0S -> PT0H0M0S
+  SAME DirectAssignments/RemainingWork : P3DT8H -> P3DT8H
+  DIFF SavedDirectAssignmentsToTask/RemainingWork : P3DT8H -> PT160H0M0S
+[Survey] SENT -> SAVED
+  SAME Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Finish : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Duration : PT40H0M0S -> PT40H0M0S
+  SAME ActualStart : (none) -> (none)
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : (none) -> (none)
+  SAME PercentComplete : 0 -> 0
+  SAME ActualDuration : PT0H0M0S -> PT0H0M0S
+  SAME RemainingDuration : PT40H0M0S -> PT40H0M0S
+  DIFF Work : (none) -> PT40H0M0S
+  DIFF ActualWork : (none) -> PT0H0M0S
+  DIFF RemainingWork : (none) -> PT40H0M0S
+  SAME Summary : 0 -> 0
+  SAME OutlineLevel : 2 -> 2
+  SAME OutlineNumber : 1.1 -> 1.1
+  SAME AssigneeCount : 1 -> 1
+  SAME AssignmentRowCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 1 -> 1 (Lead)
+  SAME Assignment1/Work : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/ActualStart : (none) -> (none)
+  SAME Assignment1/ActualFinish : (none) -> (none)
+  SAME Assignment1/Stop : (none) -> (none)
+  SAME Assignment1/Units : 1 -> 1
+  SAME DirectAssignments/Work : P1DT16H -> P1DT16H
+  SAME SavedDirectAssignmentsToTask/Work : P1DT16H -> PT40H0M0S
+  SAME DirectAssignments/ActualWork : PT0S -> PT0S
+  SAME SavedDirectAssignmentsToTask/ActualWork : PT0S -> PT0H0M0S
+  SAME DirectAssignments/RemainingWork : P1DT16H -> P1DT16H
+  SAME SavedDirectAssignmentsToTask/RemainingWork : P1DT16H -> PT40H0M0S
+[Drawing] SENT -> SAVED
+  SAME Start : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Duration : PT40H0M0S -> PT40H0M0S
+  SAME ActualStart : (none) -> (none)
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : (none) -> (none)
+  SAME PercentComplete : 0 -> 0
+  SAME ActualDuration : PT0H0M0S -> PT0H0M0S
+  SAME RemainingDuration : PT40H0M0S -> PT40H0M0S
+  DIFF Work : (none) -> PT40H0M0S
+  DIFF ActualWork : (none) -> PT0H0M0S
+  DIFF RemainingWork : (none) -> PT40H0M0S
+  SAME Summary : 0 -> 0
+  SAME OutlineLevel : 2 -> 2
+  SAME OutlineNumber : 1.2 -> 1.2
+  SAME AssigneeCount : 1 -> 1
+  SAME AssignmentRowCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 2 -> 2 (Member)
+  SAME Assignment1/Work : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/Start : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Assignment1/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment1/ActualStart : (none) -> (none)
+  SAME Assignment1/ActualFinish : (none) -> (none)
+  SAME Assignment1/Stop : (none) -> (none)
+  SAME Assignment1/Units : 1 -> 1
+  SAME DirectAssignments/Work : P1DT16H -> P1DT16H
+  SAME SavedDirectAssignmentsToTask/Work : P1DT16H -> PT40H0M0S
+  SAME DirectAssignments/ActualWork : PT0S -> PT0S
+  SAME SavedDirectAssignmentsToTask/ActualWork : PT0S -> PT0H0M0S
+  SAME DirectAssignments/RemainingWork : P1DT16H -> P1DT16H
+  SAME SavedDirectAssignmentsToTask/RemainingWork : P1DT16H -> PT40H0M0S
+[PROJECT WORK]
+  SAME TotalAssignment/Work : P6DT16H -> P6DT16H
+  XML ProjectSummaryTask UID=0 Work=PT160H0M0S
+  SAME TotalAssignment/ActualWork : PT0S -> PT0S
+  XML ProjectSummaryTask UID=0 ActualWork=PT0H0M0S
+  SAME TotalAssignment/RemainingWork : P6DT16H -> P6DT16H
+  XML ProjectSummaryTask UID=0 RemainingWork=PT160H0M0S
+  SENT total assignment work hours=160
+  SAVED total assignment work hours=160
+  SAVED project summary work hours=160
+  COM project total work minutes=9600 hours=160
+[SAVED XML RESOURCES]
+  XML Lead UID=1 Work=PT120H0M0S WorkHours=120 PeakUnits=2.00 OverAllocated=1
+  XML Member UID=2 Work=PT40H0M0S WorkHours=40 PeakUnits=1.00 OverAllocated=0
+TABLE LeadPeak source=COM value=2
+FILE P1-N STATUS=PARTIAL
+
+================ FILE P1-C1 ================
+FORM=P1 STATE=C1 wide=False parentAssigned=True
+BUILD Design start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-10T17:00:00
+  minutes=4800 actual=2400 remaining=2400 percent=50 resourceUID=1
+BUILD Survey start=2026-04-06T08:00:00 finish=2026-04-10T17:00:00 stop=2026-04-10T17:00:00
+  minutes=2400 actual=2400 remaining=0 percent=100 resourceUID=1
+BUILD Drawing start=2026-04-13T08:00:00 finish=2026-04-17T17:00:00 stop=(none)
+  minutes=2400 actual=0 remaining=2400 percent=0 resourceUID=2
+FIXTURE OK
+OPEN OK
+COM measurements while the imported project is open
+  COM ProjectSummaryTask.Work minutes=9600
+  COM Lead PeakUnits=1
+  COM Lead Overallocated=False
+  COM Lead Work minutes=7200
+  COM Lead TimeScaleData Start=2026-04-06 End=2026-04-18 Type=0 TimeScaleUnit=4 Count=1
+  COM Lead TimeScaleData ERROR (line 940): COMException
+  COM Lead day=2026-04-06 minutes=(no cell)
+  COM Lead day=2026-04-07 minutes=(no cell)
+  COM Lead day=2026-04-08 minutes=(no cell)
+  COM Lead day=2026-04-09 minutes=(no cell)
+  COM Lead day=2026-04-10 minutes=(no cell)
+  COM Lead day=2026-04-11 minutes=(no cell)
+  COM Lead day=2026-04-12 minutes=(no cell)
+  COM Lead day=2026-04-13 minutes=(no cell)
+  COM Lead day=2026-04-14 minutes=(no cell)
+  COM Lead day=2026-04-15 minutes=(no cell)
+  COM Lead day=2026-04-16 minutes=(no cell)
+  COM Lead day=2026-04-17 minutes=(no cell)
+  COM Lead day=2026-04-18 minutes=(no cell)
+  COM Member PeakUnits=1
+  COM Member Overallocated=False
+  COM Member Work minutes=2400
+SAVE OK
+[Design] SENT -> SAVED
+  SAME Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Duration : PT80H0M0S -> PT80H0M0S
+  SAME ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT40H0M0S -> PT40H0M0S
+  SAME RemainingDuration : PT40H0M0S -> PT40H0M0S
+  DIFF Work : (none) -> PT160H0M0S
+  DIFF ActualWork : (none) -> PT80H0M0S
+  DIFF RemainingWork : (none) -> PT80H0M0S
+  SAME Summary : 1 -> 1
+  SAME OutlineLevel : 1 -> 1
+  SAME OutlineNumber : 1 -> 1
+  SAME AssigneeCount : 1 -> 1
+  SAME AssignmentRowCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 1 -> 1 (Lead)
+  SAME Assignment1/Work : PT80H0M0S -> PT80H0M0S
+  SAME Assignment1/ActualWork : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/RemainingWork : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment1/ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/ActualFinish : (none) -> (none)
+  SAME Assignment1/Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/Units : 1 -> 1
+  SAME DirectAssignments/Work : P3DT8H -> P3DT8H
+  DIFF SavedDirectAssignmentsToTask/Work : P3DT8H -> PT160H0M0S
+  SAME DirectAssignments/ActualWork : P1DT16H -> P1DT16H
+  DIFF SavedDirectAssignmentsToTask/ActualWork : P1DT16H -> PT80H0M0S
+  SAME DirectAssignments/RemainingWork : P1DT16H -> P1DT16H
+  DIFF SavedDirectAssignmentsToTask/RemainingWork : P1DT16H -> PT80H0M0S
+[Survey] SENT -> SAVED
+  SAME Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Finish : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Duration : PT40H0M0S -> PT40H0M0S
+  SAME ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME ActualFinish : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME PercentComplete : 100 -> 100
+  SAME ActualDuration : PT40H0M0S -> PT40H0M0S
+  SAME RemainingDuration : PT0H0M0S -> PT0H0M0S
+  DIFF Work : (none) -> PT40H0M0S
+  DIFF ActualWork : (none) -> PT40H0M0S
+  DIFF RemainingWork : (none) -> PT0H0M0S
+  SAME Summary : 0 -> 0
+  SAME OutlineLevel : 2 -> 2
+  SAME OutlineNumber : 1.1 -> 1.1
+  SAME AssigneeCount : 1 -> 1
+  SAME AssignmentRowCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 1 -> 1 (Lead)
+  SAME Assignment1/Work : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/ActualFinish : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/Units : 1 -> 1
+  SAME DirectAssignments/Work : P1DT16H -> P1DT16H
+  SAME SavedDirectAssignmentsToTask/Work : P1DT16H -> PT40H0M0S
+  SAME DirectAssignments/ActualWork : P1DT16H -> P1DT16H
+  SAME SavedDirectAssignmentsToTask/ActualWork : P1DT16H -> PT40H0M0S
+  SAME DirectAssignments/RemainingWork : PT0S -> PT0S
+  SAME SavedDirectAssignmentsToTask/RemainingWork : PT0S -> PT0H0M0S
+[Drawing] SENT -> SAVED
+  SAME Start : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Duration : PT40H0M0S -> PT40H0M0S
+  SAME ActualStart : (none) -> (none)
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : (none) -> (none)
+  SAME PercentComplete : 0 -> 0
+  SAME ActualDuration : PT0H0M0S -> PT0H0M0S
+  SAME RemainingDuration : PT40H0M0S -> PT40H0M0S
+  DIFF Work : (none) -> PT40H0M0S
+  DIFF ActualWork : (none) -> PT0H0M0S
+  DIFF RemainingWork : (none) -> PT40H0M0S
+  SAME Summary : 0 -> 0
+  SAME OutlineLevel : 2 -> 2
+  SAME OutlineNumber : 1.2 -> 1.2
+  SAME AssigneeCount : 1 -> 1
+  SAME AssignmentRowCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 2 -> 2 (Member)
+  SAME Assignment1/Work : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/Start : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Assignment1/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment1/ActualStart : (none) -> (none)
+  SAME Assignment1/ActualFinish : (none) -> (none)
+  SAME Assignment1/Stop : (none) -> (none)
+  SAME Assignment1/Units : 1 -> 1
+  SAME DirectAssignments/Work : P1DT16H -> P1DT16H
+  SAME SavedDirectAssignmentsToTask/Work : P1DT16H -> PT40H0M0S
+  SAME DirectAssignments/ActualWork : PT0S -> PT0S
+  SAME SavedDirectAssignmentsToTask/ActualWork : PT0S -> PT0H0M0S
+  SAME DirectAssignments/RemainingWork : P1DT16H -> P1DT16H
+  SAME SavedDirectAssignmentsToTask/RemainingWork : P1DT16H -> PT40H0M0S
+[PROJECT WORK]
+  SAME TotalAssignment/Work : P6DT16H -> P6DT16H
+  XML ProjectSummaryTask UID=0 Work=PT160H0M0S
+  SAME TotalAssignment/ActualWork : P3DT8H -> P3DT8H
+  XML ProjectSummaryTask UID=0 ActualWork=PT80H0M0S
+  SAME TotalAssignment/RemainingWork : P3DT8H -> P3DT8H
+  XML ProjectSummaryTask UID=0 RemainingWork=PT80H0M0S
+  SENT total assignment work hours=160
+  SAVED total assignment work hours=160
+  SAVED project summary work hours=160
+  COM project total work minutes=9600 hours=160
+[SAVED XML RESOURCES]
+  XML Lead UID=1 Work=PT120H0M0S WorkHours=120 PeakUnits=1.00 OverAllocated=0
+  XML Member UID=2 Work=PT40H0M0S WorkHours=40 PeakUnits=1.00 OverAllocated=0
+TABLE LeadPeak source=COM value=1
+FILE P1-C1 STATUS=PARTIAL
+
+================ FILE P1-C2 ================
+FORM=P1 STATE=C2 wide=False parentAssigned=True
+BUILD Design start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-15T17:00:00
+  minutes=4800 actual=3840 remaining=960 percent=80 resourceUID=1
+BUILD Survey start=2026-04-06T08:00:00 finish=2026-04-10T17:00:00 stop=2026-04-10T17:00:00
+  minutes=2400 actual=2400 remaining=0 percent=100 resourceUID=1
+BUILD Drawing start=2026-04-13T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-15T17:00:00
+  minutes=2400 actual=1440 remaining=960 percent=60 resourceUID=2
+FIXTURE OK
+OPEN OK
+COM measurements while the imported project is open
+  COM ProjectSummaryTask.Work minutes=9600
+  COM Lead PeakUnits=1
+  COM Lead Overallocated=False
+  COM Lead Work minutes=7200
+  COM Lead TimeScaleData Start=2026-04-06 End=2026-04-18 Type=0 TimeScaleUnit=4 Count=1
+  COM Lead TimeScaleData ERROR (line 940): COMException
+  COM Lead day=2026-04-06 minutes=(no cell)
+  COM Lead day=2026-04-07 minutes=(no cell)
+  COM Lead day=2026-04-08 minutes=(no cell)
+  COM Lead day=2026-04-09 minutes=(no cell)
+  COM Lead day=2026-04-10 minutes=(no cell)
+  COM Lead day=2026-04-11 minutes=(no cell)
+  COM Lead day=2026-04-12 minutes=(no cell)
+  COM Lead day=2026-04-13 minutes=(no cell)
+  COM Lead day=2026-04-14 minutes=(no cell)
+  COM Lead day=2026-04-15 minutes=(no cell)
+  COM Lead day=2026-04-16 minutes=(no cell)
+  COM Lead day=2026-04-17 minutes=(no cell)
+  COM Lead day=2026-04-18 minutes=(no cell)
+  COM Member PeakUnits=1
+  COM Member Overallocated=False
+  COM Member Work minutes=2400
+SAVE OK
+[Design] SENT -> SAVED
+  SAME Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Duration : PT80H0M0S -> PT80H0M0S
+  SAME ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  DIFF Stop : 2026-04-15T17:00:00 -> 2026-04-10T17:00:00
+  SAME PercentComplete : 80 -> 80
+  SAME ActualDuration : PT64H0M0S -> PT64H0M0S
+  SAME RemainingDuration : PT16H0M0S -> PT16H0M0S
+  DIFF Work : (none) -> PT160H0M0S
+  DIFF ActualWork : (none) -> PT128H0M0S
+  DIFF RemainingWork : (none) -> PT32H0M0S
+  SAME Summary : 1 -> 1
+  SAME OutlineLevel : 1 -> 1
+  SAME OutlineNumber : 1 -> 1
+  SAME AssigneeCount : 1 -> 1
+  SAME AssignmentRowCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 1 -> 1 (Lead)
+  SAME Assignment1/Work : PT80H0M0S -> PT80H0M0S
+  SAME Assignment1/ActualWork : PT64H0M0S -> PT64H0M0S
+  SAME Assignment1/RemainingWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment1/ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/ActualFinish : (none) -> (none)
+  SAME Assignment1/Stop : 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Assignment1/Units : 1 -> 1
+  SAME DirectAssignments/Work : P3DT8H -> P3DT8H
+  DIFF SavedDirectAssignmentsToTask/Work : P3DT8H -> PT160H0M0S
+  SAME DirectAssignments/ActualWork : P2DT16H -> P2DT16H
+  DIFF SavedDirectAssignmentsToTask/ActualWork : P2DT16H -> PT128H0M0S
+  SAME DirectAssignments/RemainingWork : PT16H -> PT16H
+  DIFF SavedDirectAssignmentsToTask/RemainingWork : PT16H -> PT32H0M0S
+[Survey] SENT -> SAVED
+  SAME Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Finish : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Duration : PT40H0M0S -> PT40H0M0S
+  SAME ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME ActualFinish : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME PercentComplete : 100 -> 100
+  SAME ActualDuration : PT40H0M0S -> PT40H0M0S
+  SAME RemainingDuration : PT0H0M0S -> PT0H0M0S
+  DIFF Work : (none) -> PT40H0M0S
+  DIFF ActualWork : (none) -> PT40H0M0S
+  DIFF RemainingWork : (none) -> PT0H0M0S
+  SAME Summary : 0 -> 0
+  SAME OutlineLevel : 2 -> 2
+  SAME OutlineNumber : 1.1 -> 1.1
+  SAME AssigneeCount : 1 -> 1
+  SAME AssignmentRowCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 1 -> 1 (Lead)
+  SAME Assignment1/Work : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/ActualFinish : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/Units : 1 -> 1
+  SAME DirectAssignments/Work : P1DT16H -> P1DT16H
+  SAME SavedDirectAssignmentsToTask/Work : P1DT16H -> PT40H0M0S
+  SAME DirectAssignments/ActualWork : P1DT16H -> P1DT16H
+  SAME SavedDirectAssignmentsToTask/ActualWork : P1DT16H -> PT40H0M0S
+  SAME DirectAssignments/RemainingWork : PT0S -> PT0S
+  SAME SavedDirectAssignmentsToTask/RemainingWork : PT0S -> PT0H0M0S
+[Drawing] SENT -> SAVED
+  SAME Start : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Duration : PT40H0M0S -> PT40H0M0S
+  SAME ActualStart : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME PercentComplete : 60 -> 60
+  SAME ActualDuration : PT24H0M0S -> PT24H0M0S
+  SAME RemainingDuration : PT16H0M0S -> PT16H0M0S
+  DIFF Work : (none) -> PT40H0M0S
+  DIFF ActualWork : (none) -> PT24H0M0S
+  DIFF RemainingWork : (none) -> PT16H0M0S
+  SAME Summary : 0 -> 0
+  SAME OutlineLevel : 2 -> 2
+  SAME OutlineNumber : 1.2 -> 1.2
+  SAME AssigneeCount : 1 -> 1
+  SAME AssignmentRowCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 2 -> 2 (Member)
+  SAME Assignment1/Work : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork : PT24H0M0S -> PT24H0M0S
+  SAME Assignment1/RemainingWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/Start : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Assignment1/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment1/ActualStart : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Assignment1/ActualFinish : (none) -> (none)
+  SAME Assignment1/Stop : 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Assignment1/Units : 1 -> 1
+  SAME DirectAssignments/Work : P1DT16H -> P1DT16H
+  SAME SavedDirectAssignmentsToTask/Work : P1DT16H -> PT40H0M0S
+  SAME DirectAssignments/ActualWork : P1D -> P1D
+  SAME SavedDirectAssignmentsToTask/ActualWork : P1D -> PT24H0M0S
+  SAME DirectAssignments/RemainingWork : PT16H -> PT16H
+  SAME SavedDirectAssignmentsToTask/RemainingWork : PT16H -> PT16H0M0S
+[PROJECT WORK]
+  SAME TotalAssignment/Work : P6DT16H -> P6DT16H
+  XML ProjectSummaryTask UID=0 Work=PT160H0M0S
+  SAME TotalAssignment/ActualWork : P5DT8H -> P5DT8H
+  XML ProjectSummaryTask UID=0 ActualWork=PT128H0M0S
+  SAME TotalAssignment/RemainingWork : P1DT8H -> P1DT8H
+  XML ProjectSummaryTask UID=0 RemainingWork=PT32H0M0S
+  SENT total assignment work hours=160
+  SAVED total assignment work hours=160
+  SAVED project summary work hours=160
+  COM project total work minutes=9600 hours=160
+[SAVED XML RESOURCES]
+  XML Lead UID=1 Work=PT120H0M0S WorkHours=120 PeakUnits=1.00 OverAllocated=0
+  XML Member UID=2 Work=PT40H0M0S WorkHours=40 PeakUnits=1.00 OverAllocated=0
+TABLE LeadPeak source=COM value=1
+FILE P1-C2 STATUS=PARTIAL
+
+================ FILE P1-ALL ================
+FORM=P1 STATE=ALL wide=False parentAssigned=True
+BUILD Design start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-17T17:00:00
+  minutes=4800 actual=4800 remaining=0 percent=100 resourceUID=1
+BUILD Survey start=2026-04-06T08:00:00 finish=2026-04-10T17:00:00 stop=2026-04-10T17:00:00
+  minutes=2400 actual=2400 remaining=0 percent=100 resourceUID=1
+BUILD Drawing start=2026-04-13T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-17T17:00:00
+  minutes=2400 actual=2400 remaining=0 percent=100 resourceUID=2
+FIXTURE OK
+OPEN OK
+COM measurements while the imported project is open
+  COM ProjectSummaryTask.Work minutes=9600
+  COM Lead PeakUnits=0
+  COM Lead Overallocated=False
+  COM Lead Work minutes=7200
+  COM Lead TimeScaleData Start=2026-04-06 End=2026-04-18 Type=0 TimeScaleUnit=4 Count=1
+  COM Lead TimeScaleData ERROR (line 940): COMException
+  COM Lead day=2026-04-06 minutes=(no cell)
+  COM Lead day=2026-04-07 minutes=(no cell)
+  COM Lead day=2026-04-08 minutes=(no cell)
+  COM Lead day=2026-04-09 minutes=(no cell)
+  COM Lead day=2026-04-10 minutes=(no cell)
+  COM Lead day=2026-04-11 minutes=(no cell)
+  COM Lead day=2026-04-12 minutes=(no cell)
+  COM Lead day=2026-04-13 minutes=(no cell)
+  COM Lead day=2026-04-14 minutes=(no cell)
+  COM Lead day=2026-04-15 minutes=(no cell)
+  COM Lead day=2026-04-16 minutes=(no cell)
+  COM Lead day=2026-04-17 minutes=(no cell)
+  COM Lead day=2026-04-18 minutes=(no cell)
+  COM Member PeakUnits=0
+  COM Member Overallocated=False
+  COM Member Work minutes=2400
+SAVE OK
+[Design] SENT -> SAVED
+  SAME Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Duration : PT80H0M0S -> PT80H0M0S
+  SAME ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME ActualFinish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  DIFF Stop : 2026-04-17T17:00:00 -> 2026-04-10T17:00:00
+  SAME PercentComplete : 100 -> 100
+  SAME ActualDuration : PT80H0M0S -> PT80H0M0S
+  SAME RemainingDuration : PT0H0M0S -> PT0H0M0S
+  DIFF Work : (none) -> PT160H0M0S
+  DIFF ActualWork : (none) -> PT160H0M0S
+  DIFF RemainingWork : (none) -> PT0H0M0S
+  SAME Summary : 1 -> 1
+  SAME OutlineLevel : 1 -> 1
+  SAME OutlineNumber : 1 -> 1
+  SAME AssigneeCount : 1 -> 1
+  SAME AssignmentRowCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 1 -> 1 (Lead)
+  SAME Assignment1/Work : PT80H0M0S -> PT80H0M0S
+  SAME Assignment1/ActualWork : PT80H0M0S -> PT80H0M0S
+  SAME Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment1/ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/ActualFinish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment1/Stop : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment1/Units : 1 -> 1
+  SAME DirectAssignments/Work : P3DT8H -> P3DT8H
+  DIFF SavedDirectAssignmentsToTask/Work : P3DT8H -> PT160H0M0S
+  SAME DirectAssignments/ActualWork : P3DT8H -> P3DT8H
+  DIFF SavedDirectAssignmentsToTask/ActualWork : P3DT8H -> PT160H0M0S
+  SAME DirectAssignments/RemainingWork : PT0S -> PT0S
+  SAME SavedDirectAssignmentsToTask/RemainingWork : PT0S -> PT0H0M0S
+[Survey] SENT -> SAVED
+  SAME Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Finish : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Duration : PT40H0M0S -> PT40H0M0S
+  SAME ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME ActualFinish : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME PercentComplete : 100 -> 100
+  SAME ActualDuration : PT40H0M0S -> PT40H0M0S
+  SAME RemainingDuration : PT0H0M0S -> PT0H0M0S
+  DIFF Work : (none) -> PT40H0M0S
+  DIFF ActualWork : (none) -> PT40H0M0S
+  DIFF RemainingWork : (none) -> PT0H0M0S
+  SAME Summary : 0 -> 0
+  SAME OutlineLevel : 2 -> 2
+  SAME OutlineNumber : 1.1 -> 1.1
+  SAME AssigneeCount : 1 -> 1
+  SAME AssignmentRowCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 1 -> 1 (Lead)
+  SAME Assignment1/Work : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/ActualFinish : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/Units : 1 -> 1
+  SAME DirectAssignments/Work : P1DT16H -> P1DT16H
+  SAME SavedDirectAssignmentsToTask/Work : P1DT16H -> PT40H0M0S
+  SAME DirectAssignments/ActualWork : P1DT16H -> P1DT16H
+  SAME SavedDirectAssignmentsToTask/ActualWork : P1DT16H -> PT40H0M0S
+  SAME DirectAssignments/RemainingWork : PT0S -> PT0S
+  SAME SavedDirectAssignmentsToTask/RemainingWork : PT0S -> PT0H0M0S
+[Drawing] SENT -> SAVED
+  SAME Start : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Duration : PT40H0M0S -> PT40H0M0S
+  SAME ActualStart : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME ActualFinish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Stop : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME PercentComplete : 100 -> 100
+  SAME ActualDuration : PT40H0M0S -> PT40H0M0S
+  SAME RemainingDuration : PT0H0M0S -> PT0H0M0S
+  DIFF Work : (none) -> PT40H0M0S
+  DIFF ActualWork : (none) -> PT40H0M0S
+  DIFF RemainingWork : (none) -> PT0H0M0S
+  SAME Summary : 0 -> 0
+  SAME OutlineLevel : 2 -> 2
+  SAME OutlineNumber : 1.2 -> 1.2
+  SAME AssigneeCount : 1 -> 1
+  SAME AssignmentRowCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 2 -> 2 (Member)
+  SAME Assignment1/Work : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/Start : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Assignment1/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment1/ActualStart : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Assignment1/ActualFinish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment1/Stop : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment1/Units : 1 -> 1
+  SAME DirectAssignments/Work : P1DT16H -> P1DT16H
+  SAME SavedDirectAssignmentsToTask/Work : P1DT16H -> PT40H0M0S
+  SAME DirectAssignments/ActualWork : P1DT16H -> P1DT16H
+  SAME SavedDirectAssignmentsToTask/ActualWork : P1DT16H -> PT40H0M0S
+  SAME DirectAssignments/RemainingWork : PT0S -> PT0S
+  SAME SavedDirectAssignmentsToTask/RemainingWork : PT0S -> PT0H0M0S
+[PROJECT WORK]
+  SAME TotalAssignment/Work : P6DT16H -> P6DT16H
+  XML ProjectSummaryTask UID=0 Work=PT160H0M0S
+  SAME TotalAssignment/ActualWork : P6DT16H -> P6DT16H
+  XML ProjectSummaryTask UID=0 ActualWork=PT160H0M0S
+  SAME TotalAssignment/RemainingWork : PT0S -> PT0S
+  XML ProjectSummaryTask UID=0 RemainingWork=PT0H0M0S
+  SENT total assignment work hours=160
+  SAVED total assignment work hours=160
+  SAVED project summary work hours=160
+  COM project total work minutes=9600 hours=160
+[SAVED XML RESOURCES]
+  XML Lead UID=1 Work=PT120H0M0S WorkHours=120 PeakUnits=0.00 OverAllocated=0
+  XML Member UID=2 Work=PT40H0M0S WorkHours=40 PeakUnits=0.00 OverAllocated=0
+TABLE LeadPeak source=COM value=0
+FILE P1-ALL STATUS=PARTIAL
+
+================ FILE P2-N ================
+FORM=P2 STATE=N wide=False parentAssigned=False
+BUILD Design start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop=(none)
+  minutes=4800 actual=0 remaining=4800 percent=0 resourceUID=0
+BUILD Survey start=2026-04-06T08:00:00 finish=2026-04-10T17:00:00 stop=(none)
+  minutes=2400 actual=0 remaining=2400 percent=0 resourceUID=1
+BUILD Drawing start=2026-04-13T08:00:00 finish=2026-04-17T17:00:00 stop=(none)
+  minutes=2400 actual=0 remaining=2400 percent=0 resourceUID=2
+FIXTURE OK
+OPEN OK
+COM measurements while the imported project is open
+  COM ProjectSummaryTask.Work minutes=4800
+  COM Lead PeakUnits=1
+  COM Lead Overallocated=False
+  COM Lead Work minutes=2400
+  COM Lead TimeScaleData Start=2026-04-06 End=2026-04-18 Type=0 TimeScaleUnit=4 Count=1
+  COM Lead TimeScaleData ERROR (line 940): COMException
+  COM Lead day=2026-04-06 minutes=(no cell)
+  COM Lead day=2026-04-07 minutes=(no cell)
+  COM Lead day=2026-04-08 minutes=(no cell)
+  COM Lead day=2026-04-09 minutes=(no cell)
+  COM Lead day=2026-04-10 minutes=(no cell)
+  COM Lead day=2026-04-11 minutes=(no cell)
+  COM Lead day=2026-04-12 minutes=(no cell)
+  COM Lead day=2026-04-13 minutes=(no cell)
+  COM Lead day=2026-04-14 minutes=(no cell)
+  COM Lead day=2026-04-15 minutes=(no cell)
+  COM Lead day=2026-04-16 minutes=(no cell)
+  COM Lead day=2026-04-17 minutes=(no cell)
+  COM Lead day=2026-04-18 minutes=(no cell)
+  COM Member PeakUnits=1
+  COM Member Overallocated=False
+  COM Member Work minutes=2400
+SAVE OK
+[Design] SENT -> SAVED
+  SAME Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Duration : PT80H0M0S -> PT80H0M0S
+  SAME ActualStart : (none) -> (none)
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : (none) -> (none)
+  SAME PercentComplete : 0 -> 0
+  SAME ActualDuration : PT0H0M0S -> PT0H0M0S
+  SAME RemainingDuration : PT80H0M0S -> PT80H0M0S
+  DIFF Work : (none) -> PT80H0M0S
+  DIFF ActualWork : (none) -> PT0H0M0S
+  DIFF RemainingWork : (none) -> PT80H0M0S
+  SAME Summary : 1 -> 1
+  SAME OutlineLevel : 1 -> 1
+  SAME OutlineNumber : 1 -> 1
+  SAME AssigneeCount : 0 -> 0
+  SAME AssignmentRowCount : 0 -> 0
+  SAME DirectAssignments/Work : PT0S -> PT0S
+  DIFF SavedDirectAssignmentsToTask/Work : PT0S -> PT80H0M0S
+  SAME DirectAssignments/ActualWork : PT0S -> PT0S
+  SAME SavedDirectAssignmentsToTask/ActualWork : PT0S -> PT0H0M0S
+  SAME DirectAssignments/RemainingWork : PT0S -> PT0S
+  DIFF SavedDirectAssignmentsToTask/RemainingWork : PT0S -> PT80H0M0S
+[Survey] SENT -> SAVED
+  SAME Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Finish : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Duration : PT40H0M0S -> PT40H0M0S
+  SAME ActualStart : (none) -> (none)
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : (none) -> (none)
+  SAME PercentComplete : 0 -> 0
+  SAME ActualDuration : PT0H0M0S -> PT0H0M0S
+  SAME RemainingDuration : PT40H0M0S -> PT40H0M0S
+  DIFF Work : (none) -> PT40H0M0S
+  DIFF ActualWork : (none) -> PT0H0M0S
+  DIFF RemainingWork : (none) -> PT40H0M0S
+  SAME Summary : 0 -> 0
+  SAME OutlineLevel : 2 -> 2
+  SAME OutlineNumber : 1.1 -> 1.1
+  SAME AssigneeCount : 1 -> 1
+  SAME AssignmentRowCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 1 -> 1 (Lead)
+  SAME Assignment1/Work : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/ActualStart : (none) -> (none)
+  SAME Assignment1/ActualFinish : (none) -> (none)
+  SAME Assignment1/Stop : (none) -> (none)
+  SAME Assignment1/Units : 1 -> 1
+  SAME DirectAssignments/Work : P1DT16H -> P1DT16H
+  SAME SavedDirectAssignmentsToTask/Work : P1DT16H -> PT40H0M0S
+  SAME DirectAssignments/ActualWork : PT0S -> PT0S
+  SAME SavedDirectAssignmentsToTask/ActualWork : PT0S -> PT0H0M0S
+  SAME DirectAssignments/RemainingWork : P1DT16H -> P1DT16H
+  SAME SavedDirectAssignmentsToTask/RemainingWork : P1DT16H -> PT40H0M0S
+[Drawing] SENT -> SAVED
+  SAME Start : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Duration : PT40H0M0S -> PT40H0M0S
+  SAME ActualStart : (none) -> (none)
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : (none) -> (none)
+  SAME PercentComplete : 0 -> 0
+  SAME ActualDuration : PT0H0M0S -> PT0H0M0S
+  SAME RemainingDuration : PT40H0M0S -> PT40H0M0S
+  DIFF Work : (none) -> PT40H0M0S
+  DIFF ActualWork : (none) -> PT0H0M0S
+  DIFF RemainingWork : (none) -> PT40H0M0S
+  SAME Summary : 0 -> 0
+  SAME OutlineLevel : 2 -> 2
+  SAME OutlineNumber : 1.2 -> 1.2
+  SAME AssigneeCount : 1 -> 1
+  SAME AssignmentRowCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 2 -> 2 (Member)
+  SAME Assignment1/Work : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/Start : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Assignment1/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment1/ActualStart : (none) -> (none)
+  SAME Assignment1/ActualFinish : (none) -> (none)
+  SAME Assignment1/Stop : (none) -> (none)
+  SAME Assignment1/Units : 1 -> 1
+  SAME DirectAssignments/Work : P1DT16H -> P1DT16H
+  SAME SavedDirectAssignmentsToTask/Work : P1DT16H -> PT40H0M0S
+  SAME DirectAssignments/ActualWork : PT0S -> PT0S
+  SAME SavedDirectAssignmentsToTask/ActualWork : PT0S -> PT0H0M0S
+  SAME DirectAssignments/RemainingWork : P1DT16H -> P1DT16H
+  SAME SavedDirectAssignmentsToTask/RemainingWork : P1DT16H -> PT40H0M0S
+[PROJECT WORK]
+  SAME TotalAssignment/Work : P3DT8H -> P3DT8H
+  XML ProjectSummaryTask UID=0 Work=PT80H0M0S
+  SAME TotalAssignment/ActualWork : PT0S -> PT0S
+  XML ProjectSummaryTask UID=0 ActualWork=PT0H0M0S
+  SAME TotalAssignment/RemainingWork : P3DT8H -> P3DT8H
+  XML ProjectSummaryTask UID=0 RemainingWork=PT80H0M0S
+  SENT total assignment work hours=80
+  SAVED total assignment work hours=80
+  SAVED project summary work hours=80
+  COM project total work minutes=4800 hours=80
+[SAVED XML RESOURCES]
+  XML Lead UID=1 Work=PT40H0M0S WorkHours=40 PeakUnits=1.00 OverAllocated=0
+  XML Member UID=2 Work=PT40H0M0S WorkHours=40 PeakUnits=1.00 OverAllocated=0
+TABLE LeadPeak source=COM value=1
+FILE P2-N STATUS=PARTIAL
+
+================ FILE P2-C1 ================
+FORM=P2 STATE=C1 wide=False parentAssigned=False
+BUILD Design start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-10T17:00:00
+  minutes=4800 actual=2400 remaining=2400 percent=50 resourceUID=0
+BUILD Survey start=2026-04-06T08:00:00 finish=2026-04-10T17:00:00 stop=2026-04-10T17:00:00
+  minutes=2400 actual=2400 remaining=0 percent=100 resourceUID=1
+BUILD Drawing start=2026-04-13T08:00:00 finish=2026-04-17T17:00:00 stop=(none)
+  minutes=2400 actual=0 remaining=2400 percent=0 resourceUID=2
+FIXTURE OK
+OPEN OK
+COM measurements while the imported project is open
+  COM ProjectSummaryTask.Work minutes=4800
+  COM Lead PeakUnits=0
+  COM Lead Overallocated=False
+  COM Lead Work minutes=2400
+  COM Lead TimeScaleData Start=2026-04-06 End=2026-04-18 Type=0 TimeScaleUnit=4 Count=1
+  COM Lead TimeScaleData ERROR (line 940): COMException
+  COM Lead day=2026-04-06 minutes=(no cell)
+  COM Lead day=2026-04-07 minutes=(no cell)
+  COM Lead day=2026-04-08 minutes=(no cell)
+  COM Lead day=2026-04-09 minutes=(no cell)
+  COM Lead day=2026-04-10 minutes=(no cell)
+  COM Lead day=2026-04-11 minutes=(no cell)
+  COM Lead day=2026-04-12 minutes=(no cell)
+  COM Lead day=2026-04-13 minutes=(no cell)
+  COM Lead day=2026-04-14 minutes=(no cell)
+  COM Lead day=2026-04-15 minutes=(no cell)
+  COM Lead day=2026-04-16 minutes=(no cell)
+  COM Lead day=2026-04-17 minutes=(no cell)
+  COM Lead day=2026-04-18 minutes=(no cell)
+  COM Member PeakUnits=1
+  COM Member Overallocated=False
+  COM Member Work minutes=2400
+SAVE OK
+[Design] SENT -> SAVED
+  SAME Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Duration : PT80H0M0S -> PT80H0M0S
+  SAME ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME PercentComplete : 50 -> 50
+  SAME ActualDuration : PT40H0M0S -> PT40H0M0S
+  SAME RemainingDuration : PT40H0M0S -> PT40H0M0S
+  DIFF Work : (none) -> PT80H0M0S
+  DIFF ActualWork : (none) -> PT40H0M0S
+  DIFF RemainingWork : (none) -> PT40H0M0S
+  SAME Summary : 1 -> 1
+  SAME OutlineLevel : 1 -> 1
+  SAME OutlineNumber : 1 -> 1
+  SAME AssigneeCount : 0 -> 0
+  SAME AssignmentRowCount : 0 -> 0
+  SAME DirectAssignments/Work : PT0S -> PT0S
+  DIFF SavedDirectAssignmentsToTask/Work : PT0S -> PT80H0M0S
+  SAME DirectAssignments/ActualWork : PT0S -> PT0S
+  DIFF SavedDirectAssignmentsToTask/ActualWork : PT0S -> PT40H0M0S
+  SAME DirectAssignments/RemainingWork : PT0S -> PT0S
+  DIFF SavedDirectAssignmentsToTask/RemainingWork : PT0S -> PT40H0M0S
+[Survey] SENT -> SAVED
+  SAME Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Finish : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Duration : PT40H0M0S -> PT40H0M0S
+  SAME ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME ActualFinish : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME PercentComplete : 100 -> 100
+  SAME ActualDuration : PT40H0M0S -> PT40H0M0S
+  SAME RemainingDuration : PT0H0M0S -> PT0H0M0S
+  DIFF Work : (none) -> PT40H0M0S
+  DIFF ActualWork : (none) -> PT40H0M0S
+  DIFF RemainingWork : (none) -> PT0H0M0S
+  SAME Summary : 0 -> 0
+  SAME OutlineLevel : 2 -> 2
+  SAME OutlineNumber : 1.1 -> 1.1
+  SAME AssigneeCount : 1 -> 1
+  SAME AssignmentRowCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 1 -> 1 (Lead)
+  SAME Assignment1/Work : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/ActualFinish : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/Units : 1 -> 1
+  SAME DirectAssignments/Work : P1DT16H -> P1DT16H
+  SAME SavedDirectAssignmentsToTask/Work : P1DT16H -> PT40H0M0S
+  SAME DirectAssignments/ActualWork : P1DT16H -> P1DT16H
+  SAME SavedDirectAssignmentsToTask/ActualWork : P1DT16H -> PT40H0M0S
+  SAME DirectAssignments/RemainingWork : PT0S -> PT0S
+  SAME SavedDirectAssignmentsToTask/RemainingWork : PT0S -> PT0H0M0S
+[Drawing] SENT -> SAVED
+  SAME Start : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Duration : PT40H0M0S -> PT40H0M0S
+  SAME ActualStart : (none) -> (none)
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : (none) -> (none)
+  SAME PercentComplete : 0 -> 0
+  SAME ActualDuration : PT0H0M0S -> PT0H0M0S
+  SAME RemainingDuration : PT40H0M0S -> PT40H0M0S
+  DIFF Work : (none) -> PT40H0M0S
+  DIFF ActualWork : (none) -> PT0H0M0S
+  DIFF RemainingWork : (none) -> PT40H0M0S
+  SAME Summary : 0 -> 0
+  SAME OutlineLevel : 2 -> 2
+  SAME OutlineNumber : 1.2 -> 1.2
+  SAME AssigneeCount : 1 -> 1
+  SAME AssignmentRowCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 2 -> 2 (Member)
+  SAME Assignment1/Work : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/Start : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Assignment1/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment1/ActualStart : (none) -> (none)
+  SAME Assignment1/ActualFinish : (none) -> (none)
+  SAME Assignment1/Stop : (none) -> (none)
+  SAME Assignment1/Units : 1 -> 1
+  SAME DirectAssignments/Work : P1DT16H -> P1DT16H
+  SAME SavedDirectAssignmentsToTask/Work : P1DT16H -> PT40H0M0S
+  SAME DirectAssignments/ActualWork : PT0S -> PT0S
+  SAME SavedDirectAssignmentsToTask/ActualWork : PT0S -> PT0H0M0S
+  SAME DirectAssignments/RemainingWork : P1DT16H -> P1DT16H
+  SAME SavedDirectAssignmentsToTask/RemainingWork : P1DT16H -> PT40H0M0S
+[PROJECT WORK]
+  SAME TotalAssignment/Work : P3DT8H -> P3DT8H
+  XML ProjectSummaryTask UID=0 Work=PT80H0M0S
+  SAME TotalAssignment/ActualWork : P1DT16H -> P1DT16H
+  XML ProjectSummaryTask UID=0 ActualWork=PT40H0M0S
+  SAME TotalAssignment/RemainingWork : P1DT16H -> P1DT16H
+  XML ProjectSummaryTask UID=0 RemainingWork=PT40H0M0S
+  SENT total assignment work hours=80
+  SAVED total assignment work hours=80
+  SAVED project summary work hours=80
+  COM project total work minutes=4800 hours=80
+[SAVED XML RESOURCES]
+  XML Lead UID=1 Work=PT40H0M0S WorkHours=40 PeakUnits=0.00 OverAllocated=0
+  XML Member UID=2 Work=PT40H0M0S WorkHours=40 PeakUnits=1.00 OverAllocated=0
+TABLE LeadPeak source=COM value=0
+FILE P2-C1 STATUS=PARTIAL
+
+================ FILE P2-C2 ================
+FORM=P2 STATE=C2 wide=False parentAssigned=False
+BUILD Design start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-15T17:00:00
+  minutes=4800 actual=3840 remaining=960 percent=80 resourceUID=0
+BUILD Survey start=2026-04-06T08:00:00 finish=2026-04-10T17:00:00 stop=2026-04-10T17:00:00
+  minutes=2400 actual=2400 remaining=0 percent=100 resourceUID=1
+BUILD Drawing start=2026-04-13T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-15T17:00:00
+  minutes=2400 actual=1440 remaining=960 percent=60 resourceUID=2
+FIXTURE OK
+OPEN OK
+COM measurements while the imported project is open
+  COM ProjectSummaryTask.Work minutes=4800
+  COM Lead PeakUnits=0
+  COM Lead Overallocated=False
+  COM Lead Work minutes=2400
+  COM Lead TimeScaleData Start=2026-04-06 End=2026-04-18 Type=0 TimeScaleUnit=4 Count=1
+  COM Lead TimeScaleData ERROR (line 940): COMException
+  COM Lead day=2026-04-06 minutes=(no cell)
+  COM Lead day=2026-04-07 minutes=(no cell)
+  COM Lead day=2026-04-08 minutes=(no cell)
+  COM Lead day=2026-04-09 minutes=(no cell)
+  COM Lead day=2026-04-10 minutes=(no cell)
+  COM Lead day=2026-04-11 minutes=(no cell)
+  COM Lead day=2026-04-12 minutes=(no cell)
+  COM Lead day=2026-04-13 minutes=(no cell)
+  COM Lead day=2026-04-14 minutes=(no cell)
+  COM Lead day=2026-04-15 minutes=(no cell)
+  COM Lead day=2026-04-16 minutes=(no cell)
+  COM Lead day=2026-04-17 minutes=(no cell)
+  COM Lead day=2026-04-18 minutes=(no cell)
+  COM Member PeakUnits=1
+  COM Member Overallocated=False
+  COM Member Work minutes=2400
+SAVE OK
+[Design] SENT -> SAVED
+  SAME Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Duration : PT80H0M0S -> PT80H0M0S
+  SAME ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  DIFF Stop : 2026-04-15T17:00:00 -> 2026-04-10T17:00:00
+  SAME PercentComplete : 80 -> 80
+  SAME ActualDuration : PT64H0M0S -> PT64H0M0S
+  SAME RemainingDuration : PT16H0M0S -> PT16H0M0S
+  DIFF Work : (none) -> PT80H0M0S
+  DIFF ActualWork : (none) -> PT64H0M0S
+  DIFF RemainingWork : (none) -> PT16H0M0S
+  SAME Summary : 1 -> 1
+  SAME OutlineLevel : 1 -> 1
+  SAME OutlineNumber : 1 -> 1
+  SAME AssigneeCount : 0 -> 0
+  SAME AssignmentRowCount : 0 -> 0
+  SAME DirectAssignments/Work : PT0S -> PT0S
+  DIFF SavedDirectAssignmentsToTask/Work : PT0S -> PT80H0M0S
+  SAME DirectAssignments/ActualWork : PT0S -> PT0S
+  DIFF SavedDirectAssignmentsToTask/ActualWork : PT0S -> PT64H0M0S
+  SAME DirectAssignments/RemainingWork : PT0S -> PT0S
+  DIFF SavedDirectAssignmentsToTask/RemainingWork : PT0S -> PT16H0M0S
+[Survey] SENT -> SAVED
+  SAME Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Finish : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Duration : PT40H0M0S -> PT40H0M0S
+  SAME ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME ActualFinish : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME PercentComplete : 100 -> 100
+  SAME ActualDuration : PT40H0M0S -> PT40H0M0S
+  SAME RemainingDuration : PT0H0M0S -> PT0H0M0S
+  DIFF Work : (none) -> PT40H0M0S
+  DIFF ActualWork : (none) -> PT40H0M0S
+  DIFF RemainingWork : (none) -> PT0H0M0S
+  SAME Summary : 0 -> 0
+  SAME OutlineLevel : 2 -> 2
+  SAME OutlineNumber : 1.1 -> 1.1
+  SAME AssigneeCount : 1 -> 1
+  SAME AssignmentRowCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 1 -> 1 (Lead)
+  SAME Assignment1/Work : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/ActualFinish : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/Units : 1 -> 1
+  SAME DirectAssignments/Work : P1DT16H -> P1DT16H
+  SAME SavedDirectAssignmentsToTask/Work : P1DT16H -> PT40H0M0S
+  SAME DirectAssignments/ActualWork : P1DT16H -> P1DT16H
+  SAME SavedDirectAssignmentsToTask/ActualWork : P1DT16H -> PT40H0M0S
+  SAME DirectAssignments/RemainingWork : PT0S -> PT0S
+  SAME SavedDirectAssignmentsToTask/RemainingWork : PT0S -> PT0H0M0S
+[Drawing] SENT -> SAVED
+  SAME Start : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Duration : PT40H0M0S -> PT40H0M0S
+  SAME ActualStart : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME PercentComplete : 60 -> 60
+  SAME ActualDuration : PT24H0M0S -> PT24H0M0S
+  SAME RemainingDuration : PT16H0M0S -> PT16H0M0S
+  DIFF Work : (none) -> PT40H0M0S
+  DIFF ActualWork : (none) -> PT24H0M0S
+  DIFF RemainingWork : (none) -> PT16H0M0S
+  SAME Summary : 0 -> 0
+  SAME OutlineLevel : 2 -> 2
+  SAME OutlineNumber : 1.2 -> 1.2
+  SAME AssigneeCount : 1 -> 1
+  SAME AssignmentRowCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 2 -> 2 (Member)
+  SAME Assignment1/Work : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork : PT24H0M0S -> PT24H0M0S
+  SAME Assignment1/RemainingWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/Start : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Assignment1/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment1/ActualStart : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Assignment1/ActualFinish : (none) -> (none)
+  SAME Assignment1/Stop : 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Assignment1/Units : 1 -> 1
+  SAME DirectAssignments/Work : P1DT16H -> P1DT16H
+  SAME SavedDirectAssignmentsToTask/Work : P1DT16H -> PT40H0M0S
+  SAME DirectAssignments/ActualWork : P1D -> P1D
+  SAME SavedDirectAssignmentsToTask/ActualWork : P1D -> PT24H0M0S
+  SAME DirectAssignments/RemainingWork : PT16H -> PT16H
+  SAME SavedDirectAssignmentsToTask/RemainingWork : PT16H -> PT16H0M0S
+[PROJECT WORK]
+  SAME TotalAssignment/Work : P3DT8H -> P3DT8H
+  XML ProjectSummaryTask UID=0 Work=PT80H0M0S
+  SAME TotalAssignment/ActualWork : P2DT16H -> P2DT16H
+  XML ProjectSummaryTask UID=0 ActualWork=PT64H0M0S
+  SAME TotalAssignment/RemainingWork : PT16H -> PT16H
+  XML ProjectSummaryTask UID=0 RemainingWork=PT16H0M0S
+  SENT total assignment work hours=80
+  SAVED total assignment work hours=80
+  SAVED project summary work hours=80
+  COM project total work minutes=4800 hours=80
+[SAVED XML RESOURCES]
+  XML Lead UID=1 Work=PT40H0M0S WorkHours=40 PeakUnits=0.00 OverAllocated=0
+  XML Member UID=2 Work=PT40H0M0S WorkHours=40 PeakUnits=1.00 OverAllocated=0
+TABLE LeadPeak source=COM value=0
+FILE P2-C2 STATUS=PARTIAL
+
+================ FILE P2-ALL ================
+FORM=P2 STATE=ALL wide=False parentAssigned=False
+BUILD Design start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-17T17:00:00
+  minutes=4800 actual=4800 remaining=0 percent=100 resourceUID=0
+BUILD Survey start=2026-04-06T08:00:00 finish=2026-04-10T17:00:00 stop=2026-04-10T17:00:00
+  minutes=2400 actual=2400 remaining=0 percent=100 resourceUID=1
+BUILD Drawing start=2026-04-13T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-17T17:00:00
+  minutes=2400 actual=2400 remaining=0 percent=100 resourceUID=2
+FIXTURE OK
+OPEN OK
+COM measurements while the imported project is open
+  COM ProjectSummaryTask.Work minutes=4800
+  COM Lead PeakUnits=0
+  COM Lead Overallocated=False
+  COM Lead Work minutes=2400
+  COM Lead TimeScaleData Start=2026-04-06 End=2026-04-18 Type=0 TimeScaleUnit=4 Count=1
+  COM Lead TimeScaleData ERROR (line 940): COMException
+  COM Lead day=2026-04-06 minutes=(no cell)
+  COM Lead day=2026-04-07 minutes=(no cell)
+  COM Lead day=2026-04-08 minutes=(no cell)
+  COM Lead day=2026-04-09 minutes=(no cell)
+  COM Lead day=2026-04-10 minutes=(no cell)
+  COM Lead day=2026-04-11 minutes=(no cell)
+  COM Lead day=2026-04-12 minutes=(no cell)
+  COM Lead day=2026-04-13 minutes=(no cell)
+  COM Lead day=2026-04-14 minutes=(no cell)
+  COM Lead day=2026-04-15 minutes=(no cell)
+  COM Lead day=2026-04-16 minutes=(no cell)
+  COM Lead day=2026-04-17 minutes=(no cell)
+  COM Lead day=2026-04-18 minutes=(no cell)
+  COM Member PeakUnits=0
+  COM Member Overallocated=False
+  COM Member Work minutes=2400
+SAVE OK
+[Design] SENT -> SAVED
+  SAME Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Duration : PT80H0M0S -> PT80H0M0S
+  SAME ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME ActualFinish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  DIFF Stop : 2026-04-17T17:00:00 -> 2026-04-10T17:00:00
+  SAME PercentComplete : 100 -> 100
+  SAME ActualDuration : PT80H0M0S -> PT80H0M0S
+  SAME RemainingDuration : PT0H0M0S -> PT0H0M0S
+  DIFF Work : (none) -> PT80H0M0S
+  DIFF ActualWork : (none) -> PT80H0M0S
+  DIFF RemainingWork : (none) -> PT0H0M0S
+  SAME Summary : 1 -> 1
+  SAME OutlineLevel : 1 -> 1
+  SAME OutlineNumber : 1 -> 1
+  SAME AssigneeCount : 0 -> 0
+  SAME AssignmentRowCount : 0 -> 0
+  SAME DirectAssignments/Work : PT0S -> PT0S
+  DIFF SavedDirectAssignmentsToTask/Work : PT0S -> PT80H0M0S
+  SAME DirectAssignments/ActualWork : PT0S -> PT0S
+  DIFF SavedDirectAssignmentsToTask/ActualWork : PT0S -> PT80H0M0S
+  SAME DirectAssignments/RemainingWork : PT0S -> PT0S
+  SAME SavedDirectAssignmentsToTask/RemainingWork : PT0S -> PT0H0M0S
+[Survey] SENT -> SAVED
+  SAME Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Finish : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Duration : PT40H0M0S -> PT40H0M0S
+  SAME ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME ActualFinish : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME PercentComplete : 100 -> 100
+  SAME ActualDuration : PT40H0M0S -> PT40H0M0S
+  SAME RemainingDuration : PT0H0M0S -> PT0H0M0S
+  DIFF Work : (none) -> PT40H0M0S
+  DIFF ActualWork : (none) -> PT40H0M0S
+  DIFF RemainingWork : (none) -> PT0H0M0S
+  SAME Summary : 0 -> 0
+  SAME OutlineLevel : 2 -> 2
+  SAME OutlineNumber : 1.1 -> 1.1
+  SAME AssigneeCount : 1 -> 1
+  SAME AssignmentRowCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 1 -> 1 (Lead)
+  SAME Assignment1/Work : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/ActualFinish : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/Units : 1 -> 1
+  SAME DirectAssignments/Work : P1DT16H -> P1DT16H
+  SAME SavedDirectAssignmentsToTask/Work : P1DT16H -> PT40H0M0S
+  SAME DirectAssignments/ActualWork : P1DT16H -> P1DT16H
+  SAME SavedDirectAssignmentsToTask/ActualWork : P1DT16H -> PT40H0M0S
+  SAME DirectAssignments/RemainingWork : PT0S -> PT0S
+  SAME SavedDirectAssignmentsToTask/RemainingWork : PT0S -> PT0H0M0S
+[Drawing] SENT -> SAVED
+  SAME Start : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Duration : PT40H0M0S -> PT40H0M0S
+  SAME ActualStart : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME ActualFinish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Stop : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME PercentComplete : 100 -> 100
+  SAME ActualDuration : PT40H0M0S -> PT40H0M0S
+  SAME RemainingDuration : PT0H0M0S -> PT0H0M0S
+  DIFF Work : (none) -> PT40H0M0S
+  DIFF ActualWork : (none) -> PT40H0M0S
+  DIFF RemainingWork : (none) -> PT0H0M0S
+  SAME Summary : 0 -> 0
+  SAME OutlineLevel : 2 -> 2
+  SAME OutlineNumber : 1.2 -> 1.2
+  SAME AssigneeCount : 1 -> 1
+  SAME AssignmentRowCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 2 -> 2 (Member)
+  SAME Assignment1/Work : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/Start : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Assignment1/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment1/ActualStart : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Assignment1/ActualFinish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment1/Stop : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment1/Units : 1 -> 1
+  SAME DirectAssignments/Work : P1DT16H -> P1DT16H
+  SAME SavedDirectAssignmentsToTask/Work : P1DT16H -> PT40H0M0S
+  SAME DirectAssignments/ActualWork : P1DT16H -> P1DT16H
+  SAME SavedDirectAssignmentsToTask/ActualWork : P1DT16H -> PT40H0M0S
+  SAME DirectAssignments/RemainingWork : PT0S -> PT0S
+  SAME SavedDirectAssignmentsToTask/RemainingWork : PT0S -> PT0H0M0S
+[PROJECT WORK]
+  SAME TotalAssignment/Work : P3DT8H -> P3DT8H
+  XML ProjectSummaryTask UID=0 Work=PT80H0M0S
+  SAME TotalAssignment/ActualWork : P3DT8H -> P3DT8H
+  XML ProjectSummaryTask UID=0 ActualWork=PT80H0M0S
+  SAME TotalAssignment/RemainingWork : PT0S -> PT0S
+  XML ProjectSummaryTask UID=0 RemainingWork=PT0H0M0S
+  SENT total assignment work hours=80
+  SAVED total assignment work hours=80
+  SAVED project summary work hours=80
+  COM project total work minutes=4800 hours=80
+[SAVED XML RESOURCES]
+  XML Lead UID=1 Work=PT40H0M0S WorkHours=40 PeakUnits=0.00 OverAllocated=0
+  XML Member UID=2 Work=PT40H0M0S WorkHours=40 PeakUnits=0.00 OverAllocated=0
+TABLE LeadPeak source=COM value=0
+FILE P2-ALL STATUS=PARTIAL
+
+================ FILE P3-N ================
+FORM=P3 STATE=N wide=True parentAssigned=True
+BUILD Design start=2026-04-06T08:00:00 finish=2026-04-20T17:00:00 stop=(none)
+  minutes=5280 actual=0 remaining=5280 percent=0 resourceUID=1
+BUILD Survey start=2026-04-06T08:00:00 finish=2026-04-10T17:00:00 stop=(none)
+  minutes=2400 actual=0 remaining=2400 percent=0 resourceUID=1
+BUILD Drawing start=2026-04-13T08:00:00 finish=2026-04-17T17:00:00 stop=(none)
+  minutes=2400 actual=0 remaining=2400 percent=0 resourceUID=2
+FIXTURE OK
+OPEN OK
+COM measurements while the imported project is open
+  COM ProjectSummaryTask.Work minutes=9600
+  COM Lead PeakUnits=2
+  COM Lead Overallocated=True
+  COM Lead Work minutes=7200
+  COM Lead TimeScaleData Start=2026-04-06 End=2026-04-18 Type=0 TimeScaleUnit=4 Count=1
+  COM Lead TimeScaleData ERROR (line 940): COMException
+  COM Lead day=2026-04-06 minutes=(no cell)
+  COM Lead day=2026-04-07 minutes=(no cell)
+  COM Lead day=2026-04-08 minutes=(no cell)
+  COM Lead day=2026-04-09 minutes=(no cell)
+  COM Lead day=2026-04-10 minutes=(no cell)
+  COM Lead day=2026-04-11 minutes=(no cell)
+  COM Lead day=2026-04-12 minutes=(no cell)
+  COM Lead day=2026-04-13 minutes=(no cell)
+  COM Lead day=2026-04-14 minutes=(no cell)
+  COM Lead day=2026-04-15 minutes=(no cell)
+  COM Lead day=2026-04-16 minutes=(no cell)
+  COM Lead day=2026-04-17 minutes=(no cell)
+  COM Lead day=2026-04-18 minutes=(no cell)
+  COM Member PeakUnits=1
+  COM Member Overallocated=False
+  COM Member Work minutes=2400
+SAVE OK
+[Design] SENT -> SAVED
+  SAME Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  DIFF Finish : 2026-04-20T17:00:00 -> 2026-04-17T17:00:00
+  DIFF Duration : PT88H0M0S -> PT80H0M0S
+  SAME ActualStart : (none) -> (none)
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : (none) -> (none)
+  SAME PercentComplete : 0 -> 0
+  SAME ActualDuration : PT0H0M0S -> PT0H0M0S
+  DIFF RemainingDuration : PT88H0M0S -> PT80H0M0S
+  DIFF Work : (none) -> PT160H0M0S
+  DIFF ActualWork : (none) -> PT0H0M0S
+  DIFF RemainingWork : (none) -> PT160H0M0S
+  SAME Summary : 1 -> 1
+  SAME OutlineLevel : 1 -> 1
+  SAME OutlineNumber : 1 -> 1
+  SAME AssigneeCount : 1 -> 1
+  SAME AssignmentRowCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 1 -> 1 (Lead)
+  DIFF Assignment1/Work : PT88H0M0S -> PT80H0M0S
+  SAME Assignment1/ActualWork : PT0H0M0S -> PT0H0M0S
+  DIFF Assignment1/RemainingWork : PT88H0M0S -> PT80H0M0S
+  SAME Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  DIFF Assignment1/Finish : 2026-04-20T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment1/ActualStart : (none) -> (none)
+  SAME Assignment1/ActualFinish : (none) -> (none)
+  SAME Assignment1/Stop : (none) -> (none)
+  SAME Assignment1/Units : 1 -> 1
+  DIFF DirectAssignments/Work : P3DT16H -> P3DT8H
+  DIFF SavedDirectAssignmentsToTask/Work : P3DT8H -> PT160H0M0S
+  SAME DirectAssignments/ActualWork : PT0S -> PT0S
+  SAME SavedDirectAssignmentsToTask/ActualWork : PT0S -> PT0H0M0S
+  DIFF DirectAssignments/RemainingWork : P3DT16H -> P3DT8H
+  DIFF SavedDirectAssignmentsToTask/RemainingWork : P3DT8H -> PT160H0M0S
+[Survey] SENT -> SAVED
+  SAME Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Finish : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Duration : PT40H0M0S -> PT40H0M0S
+  SAME ActualStart : (none) -> (none)
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : (none) -> (none)
+  SAME PercentComplete : 0 -> 0
+  SAME ActualDuration : PT0H0M0S -> PT0H0M0S
+  SAME RemainingDuration : PT40H0M0S -> PT40H0M0S
+  DIFF Work : (none) -> PT40H0M0S
+  DIFF ActualWork : (none) -> PT0H0M0S
+  DIFF RemainingWork : (none) -> PT40H0M0S
+  SAME Summary : 0 -> 0
+  SAME OutlineLevel : 2 -> 2
+  SAME OutlineNumber : 1.1 -> 1.1
+  SAME AssigneeCount : 1 -> 1
+  SAME AssignmentRowCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 1 -> 1 (Lead)
+  SAME Assignment1/Work : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/ActualStart : (none) -> (none)
+  SAME Assignment1/ActualFinish : (none) -> (none)
+  SAME Assignment1/Stop : (none) -> (none)
+  SAME Assignment1/Units : 1 -> 1
+  SAME DirectAssignments/Work : P1DT16H -> P1DT16H
+  SAME SavedDirectAssignmentsToTask/Work : P1DT16H -> PT40H0M0S
+  SAME DirectAssignments/ActualWork : PT0S -> PT0S
+  SAME SavedDirectAssignmentsToTask/ActualWork : PT0S -> PT0H0M0S
+  SAME DirectAssignments/RemainingWork : P1DT16H -> P1DT16H
+  SAME SavedDirectAssignmentsToTask/RemainingWork : P1DT16H -> PT40H0M0S
+[Drawing] SENT -> SAVED
+  SAME Start : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Duration : PT40H0M0S -> PT40H0M0S
+  SAME ActualStart : (none) -> (none)
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : (none) -> (none)
+  SAME PercentComplete : 0 -> 0
+  SAME ActualDuration : PT0H0M0S -> PT0H0M0S
+  SAME RemainingDuration : PT40H0M0S -> PT40H0M0S
+  DIFF Work : (none) -> PT40H0M0S
+  DIFF ActualWork : (none) -> PT0H0M0S
+  DIFF RemainingWork : (none) -> PT40H0M0S
+  SAME Summary : 0 -> 0
+  SAME OutlineLevel : 2 -> 2
+  SAME OutlineNumber : 1.2 -> 1.2
+  SAME AssigneeCount : 1 -> 1
+  SAME AssignmentRowCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 2 -> 2 (Member)
+  SAME Assignment1/Work : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/Start : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Assignment1/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment1/ActualStart : (none) -> (none)
+  SAME Assignment1/ActualFinish : (none) -> (none)
+  SAME Assignment1/Stop : (none) -> (none)
+  SAME Assignment1/Units : 1 -> 1
+  SAME DirectAssignments/Work : P1DT16H -> P1DT16H
+  SAME SavedDirectAssignmentsToTask/Work : P1DT16H -> PT40H0M0S
+  SAME DirectAssignments/ActualWork : PT0S -> PT0S
+  SAME SavedDirectAssignmentsToTask/ActualWork : PT0S -> PT0H0M0S
+  SAME DirectAssignments/RemainingWork : P1DT16H -> P1DT16H
+  SAME SavedDirectAssignmentsToTask/RemainingWork : P1DT16H -> PT40H0M0S
+[PROJECT WORK]
+  DIFF TotalAssignment/Work : P7D -> P6DT16H
+  XML ProjectSummaryTask UID=0 Work=PT160H0M0S
+  SAME TotalAssignment/ActualWork : PT0S -> PT0S
+  XML ProjectSummaryTask UID=0 ActualWork=PT0H0M0S
+  DIFF TotalAssignment/RemainingWork : P7D -> P6DT16H
+  XML ProjectSummaryTask UID=0 RemainingWork=PT160H0M0S
+  SENT total assignment work hours=168
+  SAVED total assignment work hours=160
+  SAVED project summary work hours=160
+  COM project total work minutes=9600 hours=160
+[SAVED XML RESOURCES]
+  XML Lead UID=1 Work=PT120H0M0S WorkHours=120 PeakUnits=2.00 OverAllocated=1
+  XML Member UID=2 Work=PT40H0M0S WorkHours=40 PeakUnits=1.00 OverAllocated=0
+TABLE LeadPeak source=COM value=2
+FILE P3-N STATUS=PARTIAL
+
+================ FILE P3-C2 ================
+FORM=P3 STATE=C2 wide=True parentAssigned=True
+BUILD Design start=2026-04-06T08:00:00 finish=2026-04-20T17:00:00 stop=2026-04-15T17:00:00
+  minutes=5280 actual=3840 remaining=1440 percent=73 resourceUID=1
+BUILD Survey start=2026-04-06T08:00:00 finish=2026-04-10T17:00:00 stop=2026-04-10T17:00:00
+  minutes=2400 actual=2400 remaining=0 percent=100 resourceUID=1
+BUILD Drawing start=2026-04-13T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-15T17:00:00
+  minutes=2400 actual=1440 remaining=960 percent=60 resourceUID=2
+FIXTURE OK
+OPEN OK
+COM measurements while the imported project is open
+  COM ProjectSummaryTask.Work minutes=9600
+  COM Lead PeakUnits=1
+  COM Lead Overallocated=False
+  COM Lead Work minutes=7200
+  COM Lead TimeScaleData Start=2026-04-06 End=2026-04-18 Type=0 TimeScaleUnit=4 Count=1
+  COM Lead TimeScaleData ERROR (line 940): COMException
+  COM Lead day=2026-04-06 minutes=(no cell)
+  COM Lead day=2026-04-07 minutes=(no cell)
+  COM Lead day=2026-04-08 minutes=(no cell)
+  COM Lead day=2026-04-09 minutes=(no cell)
+  COM Lead day=2026-04-10 minutes=(no cell)
+  COM Lead day=2026-04-11 minutes=(no cell)
+  COM Lead day=2026-04-12 minutes=(no cell)
+  COM Lead day=2026-04-13 minutes=(no cell)
+  COM Lead day=2026-04-14 minutes=(no cell)
+  COM Lead day=2026-04-15 minutes=(no cell)
+  COM Lead day=2026-04-16 minutes=(no cell)
+  COM Lead day=2026-04-17 minutes=(no cell)
+  COM Lead day=2026-04-18 minutes=(no cell)
+  COM Member PeakUnits=1
+  COM Member Overallocated=False
+  COM Member Work minutes=2400
+SAVE OK
+[Design] SENT -> SAVED
+  SAME Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  DIFF Finish : 2026-04-20T17:00:00 -> 2026-04-17T17:00:00
+  DIFF Duration : PT88H0M0S -> PT80H0M0S
+  SAME ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  DIFF Stop : 2026-04-15T17:00:00 -> 2026-04-10T17:00:00
+  DIFF PercentComplete : 73 -> 80
+  SAME ActualDuration : PT64H0M0S -> PT64H0M0S
+  DIFF RemainingDuration : PT24H0M0S -> PT16H0M0S
+  DIFF Work : (none) -> PT160H0M0S
+  DIFF ActualWork : (none) -> PT128H0M0S
+  DIFF RemainingWork : (none) -> PT32H0M0S
+  SAME Summary : 1 -> 1
+  SAME OutlineLevel : 1 -> 1
+  SAME OutlineNumber : 1 -> 1
+  SAME AssigneeCount : 1 -> 1
+  SAME AssignmentRowCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 1 -> 1 (Lead)
+  DIFF Assignment1/Work : PT88H0M0S -> PT80H0M0S
+  SAME Assignment1/ActualWork : PT64H0M0S -> PT64H0M0S
+  DIFF Assignment1/RemainingWork : PT24H0M0S -> PT16H0M0S
+  SAME Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  DIFF Assignment1/Finish : 2026-04-20T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment1/ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/ActualFinish : (none) -> (none)
+  SAME Assignment1/Stop : 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Assignment1/Units : 1 -> 1
+  DIFF DirectAssignments/Work : P3DT16H -> P3DT8H
+  DIFF SavedDirectAssignmentsToTask/Work : P3DT8H -> PT160H0M0S
+  SAME DirectAssignments/ActualWork : P2DT16H -> P2DT16H
+  DIFF SavedDirectAssignmentsToTask/ActualWork : P2DT16H -> PT128H0M0S
+  DIFF DirectAssignments/RemainingWork : P1D -> PT16H
+  DIFF SavedDirectAssignmentsToTask/RemainingWork : PT16H -> PT32H0M0S
+[Survey] SENT -> SAVED
+  SAME Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Finish : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Duration : PT40H0M0S -> PT40H0M0S
+  SAME ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME ActualFinish : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME PercentComplete : 100 -> 100
+  SAME ActualDuration : PT40H0M0S -> PT40H0M0S
+  SAME RemainingDuration : PT0H0M0S -> PT0H0M0S
+  DIFF Work : (none) -> PT40H0M0S
+  DIFF ActualWork : (none) -> PT40H0M0S
+  DIFF RemainingWork : (none) -> PT0H0M0S
+  SAME Summary : 0 -> 0
+  SAME OutlineLevel : 2 -> 2
+  SAME OutlineNumber : 1.1 -> 1.1
+  SAME AssigneeCount : 1 -> 1
+  SAME AssignmentRowCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 1 -> 1 (Lead)
+  SAME Assignment1/Work : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/ActualFinish : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/Units : 1 -> 1
+  SAME DirectAssignments/Work : P1DT16H -> P1DT16H
+  SAME SavedDirectAssignmentsToTask/Work : P1DT16H -> PT40H0M0S
+  SAME DirectAssignments/ActualWork : P1DT16H -> P1DT16H
+  SAME SavedDirectAssignmentsToTask/ActualWork : P1DT16H -> PT40H0M0S
+  SAME DirectAssignments/RemainingWork : PT0S -> PT0S
+  SAME SavedDirectAssignmentsToTask/RemainingWork : PT0S -> PT0H0M0S
+[Drawing] SENT -> SAVED
+  SAME Start : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Duration : PT40H0M0S -> PT40H0M0S
+  SAME ActualStart : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME PercentComplete : 60 -> 60
+  SAME ActualDuration : PT24H0M0S -> PT24H0M0S
+  SAME RemainingDuration : PT16H0M0S -> PT16H0M0S
+  DIFF Work : (none) -> PT40H0M0S
+  DIFF ActualWork : (none) -> PT24H0M0S
+  DIFF RemainingWork : (none) -> PT16H0M0S
+  SAME Summary : 0 -> 0
+  SAME OutlineLevel : 2 -> 2
+  SAME OutlineNumber : 1.2 -> 1.2
+  SAME AssigneeCount : 1 -> 1
+  SAME AssignmentRowCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 2 -> 2 (Member)
+  SAME Assignment1/Work : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork : PT24H0M0S -> PT24H0M0S
+  SAME Assignment1/RemainingWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/Start : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Assignment1/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment1/ActualStart : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Assignment1/ActualFinish : (none) -> (none)
+  SAME Assignment1/Stop : 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Assignment1/Units : 1 -> 1
+  SAME DirectAssignments/Work : P1DT16H -> P1DT16H
+  SAME SavedDirectAssignmentsToTask/Work : P1DT16H -> PT40H0M0S
+  SAME DirectAssignments/ActualWork : P1D -> P1D
+  SAME SavedDirectAssignmentsToTask/ActualWork : P1D -> PT24H0M0S
+  SAME DirectAssignments/RemainingWork : PT16H -> PT16H
+  SAME SavedDirectAssignmentsToTask/RemainingWork : PT16H -> PT16H0M0S
+[PROJECT WORK]
+  DIFF TotalAssignment/Work : P7D -> P6DT16H
+  XML ProjectSummaryTask UID=0 Work=PT160H0M0S
+  SAME TotalAssignment/ActualWork : P5DT8H -> P5DT8H
+  XML ProjectSummaryTask UID=0 ActualWork=PT128H0M0S
+  DIFF TotalAssignment/RemainingWork : P1DT16H -> P1DT8H
+  XML ProjectSummaryTask UID=0 RemainingWork=PT32H0M0S
+  SENT total assignment work hours=168
+  SAVED total assignment work hours=160
+  SAVED project summary work hours=160
+  COM project total work minutes=9600 hours=160
+[SAVED XML RESOURCES]
+  XML Lead UID=1 Work=PT120H0M0S WorkHours=120 PeakUnits=1.00 OverAllocated=0
+  XML Member UID=2 Work=PT40H0M0S WorkHours=40 PeakUnits=1.00 OverAllocated=0
+TABLE LeadPeak source=COM value=1
+FILE P3-C2 STATUS=PARTIAL
+
+================ FILE P4-N ================
+FORM=P4 STATE=N wide=True parentAssigned=False
+BUILD Design start=2026-04-06T08:00:00 finish=2026-04-20T17:00:00 stop=(none)
+  minutes=5280 actual=0 remaining=5280 percent=0 resourceUID=0
+BUILD Survey start=2026-04-06T08:00:00 finish=2026-04-10T17:00:00 stop=(none)
+  minutes=2400 actual=0 remaining=2400 percent=0 resourceUID=1
+BUILD Drawing start=2026-04-13T08:00:00 finish=2026-04-17T17:00:00 stop=(none)
+  minutes=2400 actual=0 remaining=2400 percent=0 resourceUID=2
+FIXTURE OK
+OPEN OK
+COM measurements while the imported project is open
+  COM ProjectSummaryTask.Work minutes=4800
+  COM Lead PeakUnits=1
+  COM Lead Overallocated=False
+  COM Lead Work minutes=2400
+  COM Lead TimeScaleData Start=2026-04-06 End=2026-04-18 Type=0 TimeScaleUnit=4 Count=1
+  COM Lead TimeScaleData ERROR (line 940): COMException
+  COM Lead day=2026-04-06 minutes=(no cell)
+  COM Lead day=2026-04-07 minutes=(no cell)
+  COM Lead day=2026-04-08 minutes=(no cell)
+  COM Lead day=2026-04-09 minutes=(no cell)
+  COM Lead day=2026-04-10 minutes=(no cell)
+  COM Lead day=2026-04-11 minutes=(no cell)
+  COM Lead day=2026-04-12 minutes=(no cell)
+  COM Lead day=2026-04-13 minutes=(no cell)
+  COM Lead day=2026-04-14 minutes=(no cell)
+  COM Lead day=2026-04-15 minutes=(no cell)
+  COM Lead day=2026-04-16 minutes=(no cell)
+  COM Lead day=2026-04-17 minutes=(no cell)
+  COM Lead day=2026-04-18 minutes=(no cell)
+  COM Member PeakUnits=1
+  COM Member Overallocated=False
+  COM Member Work minutes=2400
+SAVE OK
+[Design] SENT -> SAVED
+  SAME Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  DIFF Finish : 2026-04-20T17:00:00 -> 2026-04-17T17:00:00
+  DIFF Duration : PT88H0M0S -> PT80H0M0S
+  SAME ActualStart : (none) -> (none)
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : (none) -> (none)
+  SAME PercentComplete : 0 -> 0
+  SAME ActualDuration : PT0H0M0S -> PT0H0M0S
+  DIFF RemainingDuration : PT88H0M0S -> PT80H0M0S
+  DIFF Work : (none) -> PT80H0M0S
+  DIFF ActualWork : (none) -> PT0H0M0S
+  DIFF RemainingWork : (none) -> PT80H0M0S
+  SAME Summary : 1 -> 1
+  SAME OutlineLevel : 1 -> 1
+  SAME OutlineNumber : 1 -> 1
+  SAME AssigneeCount : 0 -> 0
+  SAME AssignmentRowCount : 0 -> 0
+  SAME DirectAssignments/Work : PT0S -> PT0S
+  DIFF SavedDirectAssignmentsToTask/Work : PT0S -> PT80H0M0S
+  SAME DirectAssignments/ActualWork : PT0S -> PT0S
+  SAME SavedDirectAssignmentsToTask/ActualWork : PT0S -> PT0H0M0S
+  SAME DirectAssignments/RemainingWork : PT0S -> PT0S
+  DIFF SavedDirectAssignmentsToTask/RemainingWork : PT0S -> PT80H0M0S
+[Survey] SENT -> SAVED
+  SAME Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Finish : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Duration : PT40H0M0S -> PT40H0M0S
+  SAME ActualStart : (none) -> (none)
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : (none) -> (none)
+  SAME PercentComplete : 0 -> 0
+  SAME ActualDuration : PT0H0M0S -> PT0H0M0S
+  SAME RemainingDuration : PT40H0M0S -> PT40H0M0S
+  DIFF Work : (none) -> PT40H0M0S
+  DIFF ActualWork : (none) -> PT0H0M0S
+  DIFF RemainingWork : (none) -> PT40H0M0S
+  SAME Summary : 0 -> 0
+  SAME OutlineLevel : 2 -> 2
+  SAME OutlineNumber : 1.1 -> 1.1
+  SAME AssigneeCount : 1 -> 1
+  SAME AssignmentRowCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 1 -> 1 (Lead)
+  SAME Assignment1/Work : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/ActualStart : (none) -> (none)
+  SAME Assignment1/ActualFinish : (none) -> (none)
+  SAME Assignment1/Stop : (none) -> (none)
+  SAME Assignment1/Units : 1 -> 1
+  SAME DirectAssignments/Work : P1DT16H -> P1DT16H
+  SAME SavedDirectAssignmentsToTask/Work : P1DT16H -> PT40H0M0S
+  SAME DirectAssignments/ActualWork : PT0S -> PT0S
+  SAME SavedDirectAssignmentsToTask/ActualWork : PT0S -> PT0H0M0S
+  SAME DirectAssignments/RemainingWork : P1DT16H -> P1DT16H
+  SAME SavedDirectAssignmentsToTask/RemainingWork : P1DT16H -> PT40H0M0S
+[Drawing] SENT -> SAVED
+  SAME Start : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Duration : PT40H0M0S -> PT40H0M0S
+  SAME ActualStart : (none) -> (none)
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : (none) -> (none)
+  SAME PercentComplete : 0 -> 0
+  SAME ActualDuration : PT0H0M0S -> PT0H0M0S
+  SAME RemainingDuration : PT40H0M0S -> PT40H0M0S
+  DIFF Work : (none) -> PT40H0M0S
+  DIFF ActualWork : (none) -> PT0H0M0S
+  DIFF RemainingWork : (none) -> PT40H0M0S
+  SAME Summary : 0 -> 0
+  SAME OutlineLevel : 2 -> 2
+  SAME OutlineNumber : 1.2 -> 1.2
+  SAME AssigneeCount : 1 -> 1
+  SAME AssignmentRowCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 2 -> 2 (Member)
+  SAME Assignment1/Work : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/Start : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Assignment1/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment1/ActualStart : (none) -> (none)
+  SAME Assignment1/ActualFinish : (none) -> (none)
+  SAME Assignment1/Stop : (none) -> (none)
+  SAME Assignment1/Units : 1 -> 1
+  SAME DirectAssignments/Work : P1DT16H -> P1DT16H
+  SAME SavedDirectAssignmentsToTask/Work : P1DT16H -> PT40H0M0S
+  SAME DirectAssignments/ActualWork : PT0S -> PT0S
+  SAME SavedDirectAssignmentsToTask/ActualWork : PT0S -> PT0H0M0S
+  SAME DirectAssignments/RemainingWork : P1DT16H -> P1DT16H
+  SAME SavedDirectAssignmentsToTask/RemainingWork : P1DT16H -> PT40H0M0S
+[PROJECT WORK]
+  SAME TotalAssignment/Work : P3DT8H -> P3DT8H
+  XML ProjectSummaryTask UID=0 Work=PT80H0M0S
+  SAME TotalAssignment/ActualWork : PT0S -> PT0S
+  XML ProjectSummaryTask UID=0 ActualWork=PT0H0M0S
+  SAME TotalAssignment/RemainingWork : P3DT8H -> P3DT8H
+  XML ProjectSummaryTask UID=0 RemainingWork=PT80H0M0S
+  SENT total assignment work hours=80
+  SAVED total assignment work hours=80
+  SAVED project summary work hours=80
+  COM project total work minutes=4800 hours=80
+[SAVED XML RESOURCES]
+  XML Lead UID=1 Work=PT40H0M0S WorkHours=40 PeakUnits=1.00 OverAllocated=0
+  XML Member UID=2 Work=PT40H0M0S WorkHours=40 PeakUnits=1.00 OverAllocated=0
+TABLE LeadPeak source=COM value=1
+FILE P4-N STATUS=PARTIAL
+
+================ FILE P4-C2 ================
+FORM=P4 STATE=C2 wide=True parentAssigned=False
+BUILD Design start=2026-04-06T08:00:00 finish=2026-04-20T17:00:00 stop=2026-04-15T17:00:00
+  minutes=5280 actual=3840 remaining=1440 percent=73 resourceUID=0
+BUILD Survey start=2026-04-06T08:00:00 finish=2026-04-10T17:00:00 stop=2026-04-10T17:00:00
+  minutes=2400 actual=2400 remaining=0 percent=100 resourceUID=1
+BUILD Drawing start=2026-04-13T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-15T17:00:00
+  minutes=2400 actual=1440 remaining=960 percent=60 resourceUID=2
+FIXTURE OK
+OPEN OK
+COM measurements while the imported project is open
+  COM ProjectSummaryTask.Work minutes=4800
+  COM Lead PeakUnits=0
+  COM Lead Overallocated=False
+  COM Lead Work minutes=2400
+  COM Lead TimeScaleData Start=2026-04-06 End=2026-04-18 Type=0 TimeScaleUnit=4 Count=1
+  COM Lead TimeScaleData ERROR (line 940): COMException
+  COM Lead day=2026-04-06 minutes=(no cell)
+  COM Lead day=2026-04-07 minutes=(no cell)
+  COM Lead day=2026-04-08 minutes=(no cell)
+  COM Lead day=2026-04-09 minutes=(no cell)
+  COM Lead day=2026-04-10 minutes=(no cell)
+  COM Lead day=2026-04-11 minutes=(no cell)
+  COM Lead day=2026-04-12 minutes=(no cell)
+  COM Lead day=2026-04-13 minutes=(no cell)
+  COM Lead day=2026-04-14 minutes=(no cell)
+  COM Lead day=2026-04-15 minutes=(no cell)
+  COM Lead day=2026-04-16 minutes=(no cell)
+  COM Lead day=2026-04-17 minutes=(no cell)
+  COM Lead day=2026-04-18 minutes=(no cell)
+  COM Member PeakUnits=1
+  COM Member Overallocated=False
+  COM Member Work minutes=2400
+SAVE OK
+[Design] SENT -> SAVED
+  SAME Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  DIFF Finish : 2026-04-20T17:00:00 -> 2026-04-17T17:00:00
+  DIFF Duration : PT88H0M0S -> PT80H0M0S
+  SAME ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  DIFF Stop : 2026-04-15T17:00:00 -> 2026-04-10T17:00:00
+  DIFF PercentComplete : 73 -> 80
+  SAME ActualDuration : PT64H0M0S -> PT64H0M0S
+  DIFF RemainingDuration : PT24H0M0S -> PT16H0M0S
+  DIFF Work : (none) -> PT80H0M0S
+  DIFF ActualWork : (none) -> PT64H0M0S
+  DIFF RemainingWork : (none) -> PT16H0M0S
+  SAME Summary : 1 -> 1
+  SAME OutlineLevel : 1 -> 1
+  SAME OutlineNumber : 1 -> 1
+  SAME AssigneeCount : 0 -> 0
+  SAME AssignmentRowCount : 0 -> 0
+  SAME DirectAssignments/Work : PT0S -> PT0S
+  DIFF SavedDirectAssignmentsToTask/Work : PT0S -> PT80H0M0S
+  SAME DirectAssignments/ActualWork : PT0S -> PT0S
+  DIFF SavedDirectAssignmentsToTask/ActualWork : PT0S -> PT64H0M0S
+  SAME DirectAssignments/RemainingWork : PT0S -> PT0S
+  DIFF SavedDirectAssignmentsToTask/RemainingWork : PT0S -> PT16H0M0S
+[Survey] SENT -> SAVED
+  SAME Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Finish : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Duration : PT40H0M0S -> PT40H0M0S
+  SAME ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME ActualFinish : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME PercentComplete : 100 -> 100
+  SAME ActualDuration : PT40H0M0S -> PT40H0M0S
+  SAME RemainingDuration : PT0H0M0S -> PT0H0M0S
+  DIFF Work : (none) -> PT40H0M0S
+  DIFF ActualWork : (none) -> PT40H0M0S
+  DIFF RemainingWork : (none) -> PT0H0M0S
+  SAME Summary : 0 -> 0
+  SAME OutlineLevel : 2 -> 2
+  SAME OutlineNumber : 1.1 -> 1.1
+  SAME AssigneeCount : 1 -> 1
+  SAME AssignmentRowCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 1 -> 1 (Lead)
+  SAME Assignment1/Work : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/RemainingWork : PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/Start : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/ActualStart : 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/ActualFinish : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/Stop : 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/Units : 1 -> 1
+  SAME DirectAssignments/Work : P1DT16H -> P1DT16H
+  SAME SavedDirectAssignmentsToTask/Work : P1DT16H -> PT40H0M0S
+  SAME DirectAssignments/ActualWork : P1DT16H -> P1DT16H
+  SAME SavedDirectAssignmentsToTask/ActualWork : P1DT16H -> PT40H0M0S
+  SAME DirectAssignments/RemainingWork : PT0S -> PT0S
+  SAME SavedDirectAssignmentsToTask/RemainingWork : PT0S -> PT0H0M0S
+[Drawing] SENT -> SAVED
+  SAME Start : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Duration : PT40H0M0S -> PT40H0M0S
+  SAME ActualStart : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME ActualFinish : (none) -> (none)
+  SAME Stop : 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME PercentComplete : 60 -> 60
+  SAME ActualDuration : PT24H0M0S -> PT24H0M0S
+  SAME RemainingDuration : PT16H0M0S -> PT16H0M0S
+  DIFF Work : (none) -> PT40H0M0S
+  DIFF ActualWork : (none) -> PT24H0M0S
+  DIFF RemainingWork : (none) -> PT16H0M0S
+  SAME Summary : 0 -> 0
+  SAME OutlineLevel : 2 -> 2
+  SAME OutlineNumber : 1.2 -> 1.2
+  SAME AssigneeCount : 1 -> 1
+  SAME AssignmentRowCount : 1 -> 1
+  SAME Assignment1/ResourceUID : 2 -> 2 (Member)
+  SAME Assignment1/Work : PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork : PT24H0M0S -> PT24H0M0S
+  SAME Assignment1/RemainingWork : PT16H0M0S -> PT16H0M0S
+  SAME Assignment1/Start : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Assignment1/Finish : 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment1/ActualStart : 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Assignment1/ActualFinish : (none) -> (none)
+  SAME Assignment1/Stop : 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Assignment1/Units : 1 -> 1
+  SAME DirectAssignments/Work : P1DT16H -> P1DT16H
+  SAME SavedDirectAssignmentsToTask/Work : P1DT16H -> PT40H0M0S
+  SAME DirectAssignments/ActualWork : P1D -> P1D
+  SAME SavedDirectAssignmentsToTask/ActualWork : P1D -> PT24H0M0S
+  SAME DirectAssignments/RemainingWork : PT16H -> PT16H
+  SAME SavedDirectAssignmentsToTask/RemainingWork : PT16H -> PT16H0M0S
+[PROJECT WORK]
+  SAME TotalAssignment/Work : P3DT8H -> P3DT8H
+  XML ProjectSummaryTask UID=0 Work=PT80H0M0S
+  SAME TotalAssignment/ActualWork : P2DT16H -> P2DT16H
+  XML ProjectSummaryTask UID=0 ActualWork=PT64H0M0S
+  SAME TotalAssignment/RemainingWork : PT16H -> PT16H
+  XML ProjectSummaryTask UID=0 RemainingWork=PT16H0M0S
+  SENT total assignment work hours=80
+  SAVED total assignment work hours=80
+  SAVED project summary work hours=80
+  COM project total work minutes=4800 hours=80
+[SAVED XML RESOURCES]
+  XML Lead UID=1 Work=PT40H0M0S WorkHours=40 PeakUnits=0.00 OverAllocated=0
+  XML Member UID=2 Work=PT40H0M0S WorkHours=40 PeakUnits=1.00 OverAllocated=0
+TABLE LeadPeak source=COM value=0
+FILE P4-C2 STATUS=PARTIAL
+
+RESULTS: saved task dates, percent complete and work
+ParentWorkH is in hours. LeadPeak uses COM with saved XML as fallback.
+The five daily columns contain Lead work in minutes. A dash means unavailable.
+N=not started, C1=Survey complete, C2=Drawing in progress, ALL=complete.
+
+Form State ParentDates  ParentPct ParentWorkH SurveyDates  SurveyPct DrawingDates DrawingPct LeadPeak 04-06 04-07 04-08 04-09 04-10 Status 
+---- ----- -----------  --------- ----------- -----------  --------- ------------ ---------- -------- ----- ----- ----- ----- ----- ------ 
+P1   N     04-06..04-17 0         160         04-06..04-10 0         04-13..04-17 0          2        -     -     -     -     -     PARTIAL
+P1   C1    04-06..04-17 50        160         04-06..04-10 100       04-13..04-17 0          1        -     -     -     -     -     PARTIAL
+P1   C2    04-06..04-17 80        160         04-06..04-10 100       04-13..04-17 60         1        -     -     -     -     -     PARTIAL
+P1   ALL   04-06..04-17 100       160         04-06..04-10 100       04-13..04-17 100        0        -     -     -     -     -     PARTIAL
+P2   N     04-06..04-17 0         80          04-06..04-10 0         04-13..04-17 0          1        -     -     -     -     -     PARTIAL
+P2   C1    04-06..04-17 50        80          04-06..04-10 100       04-13..04-17 0          0        -     -     -     -     -     PARTIAL
+P2   C2    04-06..04-17 80        80          04-06..04-10 100       04-13..04-17 60         0        -     -     -     -     -     PARTIAL
+P2   ALL   04-06..04-17 100       80          04-06..04-10 100       04-13..04-17 100        0        -     -     -     -     -     PARTIAL
+P3   N     04-06..04-17 0         160         04-06..04-10 0         04-13..04-17 0          2        -     -     -     -     -     PARTIAL
+P3   C2    04-06..04-17 80        160         04-06..04-10 100       04-13..04-17 60         1        -     -     -     -     -     PARTIAL
+P4   N     04-06..04-17 0         80          04-06..04-10 0         04-13..04-17 0          1        -     -     -     -     -     PARTIAL
+P4   C2    04-06..04-17 80        80          04-06..04-10 100       04-13..04-17 60         0        -     -     -     -     -     PARTIAL
+SUMMARY attempted=12/12 OK=0 PARTIAL=12 REFUSED=0
+PARTIAL: see COM measurement errors

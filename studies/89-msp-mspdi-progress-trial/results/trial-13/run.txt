@@ -1,0 +1,53 @@
+Trial 13. Design simulator. XML namespace http://schemas.microsoft.com/project
+SAME and DIFF compare spec expectations with saved values. INFO is observational.
+Missing Stop estimates are INFO. Original plan dates are separate from exported dates.
+EX-12 counts working time between endpoints. Chapter 7 remaining time starts after Stop.
+Percent uses nearest integer with ties away from zero. Unfinished percent is capped at 99.
+Project version=16.0 build=16.0.20729 started=True
+BEGIN beta-sent.xml beta-saved.xml
+END beta
+BEGIN variants-sent.xml variants-saved.xml
+END variants
+BEGIN dates-sent.xml dates-saved.xml
+END dates
+BEGIN calendar-sent.xml calendar-saved.xml
+END calendar
+BEGIN structure-sent.xml structure-saved.xml
+END structure
+BEGIN odd-readable-sent.xml odd-readable-saved.xml
+END odd-readable
+BEGIN odd-o09-sent.xml odd-o09-saved.xml
+END odd-o09
+BEGIN odd-o15-sent.xml odd-o15-saved.xml
+END odd-o15
+BEGIN odd-o16-sent.xml odd-o16-saved.xml
+END odd-o16
+BEGIN odd-o17-sent.xml odd-o17-saved.xml
+END odd-o17
+BEGIN odd-o18-sent.xml odd-o18-saved.xml
+END odd-o18
+BEGIN odd-o19-sent.xml odd-o19-saved.xml
+END odd-o19
+BEGIN odd-o20-sent.xml odd-o20-saved.xml
+END odd-o20
+BEGIN odd-o21-sent.xml odd-o21-saved.xml
+END odd-o21
+BEGIN odd-o22-sent.xml odd-o22-saved.xml
+END odd-o22
+BEGIN odd-o23-sent.xml odd-o23-saved.xml
+END odd-o23
+BEGIN odd-o24-sent.xml odd-o24-saved.xml
+END odd-o24
+BEGIN odd-o25-sent.xml odd-o25-saved.xml
+END odd-o25
+BEGIN odd-o26-sent.xml odd-o26-saved.xml
+END odd-o26
+BEGIN odd-o27-sent.xml odd-o27-saved.xml
+END odd-o27
+BEGIN odd-o28-sent.xml odd-o28-saved.xml
+END odd-o28
+BEGIN odd-o29-sent.xml odd-o29-saved.xml
+END odd-o29
+BEGIN odd-o30-sent.xml odd-o30-saved.xml
+END odd-o30
+Finished differences=362 operationFailure=False

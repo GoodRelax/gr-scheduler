@@ -1,0 +1,175 @@
+Trial 18. Design simulator. XML namespace http://schemas.microsoft.com/project
+SAME and DIFF compare spec expectations with saved values. INFO is observational.
+Missing Stop estimates are INFO. Original plan dates are separate from exported dates.
+EX-12 counts working time between endpoints. Chapter 7 remaining time starts after Stop.
+Percent uses nearest integer with ties away from zero. Unfinished percent is capped at 99.
+Project version=16.0 build=16.0.20729 started=True
+BEGIN C1-sent.xml C1-saved.xml
+C1 taskCosts=False assignmentCosts=True fixedZero=False overtimeZero=False
+COM work is in minutes. Costs and rates are raw live values.
+C1-P01 Task Work=480 ActualWork=0 RemainingWork=480 Cost=40000 ActualCost=0 RemainingCost=40000 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=0 Duration=960 FixedCost=0 FixedCostAccrual=3 RemainingOvertimeCost=0
+C1-P01 Assignment[1] Units=0.5 Work=480 ActualWork=0 RemainingWork=480 Cost=40000 Cost-wire/live=100.0 ActualCost=0 RemainingCost=40000 RemainingCost-wire/live=100.0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 RemainingOvertimeCost=0
+C1-P01 Resource[1] StandardRate=(NA) OvertimeRate=(NA) AccrueAt=3
+C1-P02 Task Work=420 ActualWork=180.6 RemainingWork=239.4 Cost=35000 ActualCost=15050 RemainingCost=19950 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=43 Duration=840 FixedCost=0 FixedCostAccrual=3 RemainingOvertimeCost=0
+C1-P02 Assignment[2] Units=0.5 Work=420 ActualWork=180.6 RemainingWork=239.4 Cost=35000 Cost-wire/live=100.0 ActualCost=15050 ActualCost-wire/live=99.6677740863787375415282392 RemainingCost=19950 RemainingCost-wire/live=100.25062656641604010025062657 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 RemainingOvertimeCost=0
+C1-P02 Resource[2] StandardRate=(NA) OvertimeRate=(NA) AccrueAt=3
+C1-P03 Task Work=720 ActualWork=482.4 RemainingWork=237.6 Cost=60000 ActualCost=40200 RemainingCost=19800 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=67 Duration=1440 FixedCost=0 FixedCostAccrual=3 RemainingOvertimeCost=0
+C1-P03 Assignment[3] Units=0.5 Work=720 ActualWork=482.4 RemainingWork=237.6 Cost=60000 Cost-wire/live=100.0 ActualCost=40200 ActualCost-wire/live=99.5024875621890547263681592 RemainingCost=19800 RemainingCost-wire/live=101.01010101010101010101010101 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 RemainingOvertimeCost=0
+C1-P03 Resource[3] StandardRate=(NA) OvertimeRate=(NA) AccrueAt=3
+C1-P04 Task Work=480 ActualWork=480 RemainingWork=0 Cost=40000 ActualCost=40000 RemainingCost=0 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=100 Duration=960 FixedCost=0 FixedCostAccrual=3 RemainingOvertimeCost=0
+C1-P04 Assignment[4] Units=0.5 Work=480 ActualWork=480 RemainingWork=0 Cost=40000 Cost-wire/live=125.0 ActualCost=40000 ActualCost-wire/live=125 RemainingCost=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 RemainingOvertimeCost=0
+C1-P04 Resource[4] StandardRate=(NA) OvertimeRate=(NA) AccrueAt=3
+C1-P05 Task Work=240 ActualWork=0 RemainingWork=240 Cost=20000 ActualCost=0 RemainingCost=20000 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=0 Duration=480 FixedCost=0 FixedCostAccrual=3 RemainingOvertimeCost=0
+C1-P05 Assignment[5] Units=0.5 Work=240 ActualWork=0 RemainingWork=240 Cost=20000 Cost-wire/live=100.0 ActualCost=0 RemainingCost=20000 RemainingCost-wire/live=100.0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 RemainingOvertimeCost=0
+C1-P05 Resource[5] StandardRate=(NA) OvertimeRate=(NA) AccrueAt=3
+C1-P07 Task Work=180 ActualWork=180 RemainingWork=0 Cost=15000 ActualCost=15000 RemainingCost=0 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=100 Duration=480 FixedCost=0 FixedCostAccrual=3 RemainingOvertimeCost=0
+C1-P07 Assignment[6] Units=0.375 Work=180 ActualWork=180 RemainingWork=0 Cost=15000 Cost-wire/live=100 ActualCost=15000 ActualCost-wire/live=100 RemainingCost=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 RemainingOvertimeCost=0
+C1-P07 Resource[6] StandardRate=(NA) OvertimeRate=(NA) AccrueAt=3
+C1-P08 Task Work=480 ActualWork=480 RemainingWork=0 Cost=40000 ActualCost=40000 RemainingCost=0 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=100 Duration=960 FixedCost=0 FixedCostAccrual=3 RemainingOvertimeCost=0
+C1-P08 Assignment[7] Units=0 Work=480 ActualWork=480 RemainingWork=0 Cost=40000 Cost-wire/live=0.0 ActualCost=40000 ActualCost-wire/live=0 RemainingCost=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 RemainingOvertimeCost=0
+C1-P08 Resource[7] StandardRate=(NA) OvertimeRate=(NA) AccrueAt=3
+C1-P09 Task Work=960 ActualWork=720 RemainingWork=240 Cost=80000 ActualCost=60000 RemainingCost=20000 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=75 Duration=1920 FixedCost=0 FixedCostAccrual=3 RemainingOvertimeCost=0
+C1-P09 Assignment[8] Units=0.5 Work=960 ActualWork=720 RemainingWork=240 Cost=80000 Cost-wire/live=100.0 ActualCost=60000 ActualCost-wire/live=100 RemainingCost=20000 RemainingCost-wire/live=100.0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 RemainingOvertimeCost=0
+C1-P09 Resource[8] StandardRate=(NA) OvertimeRate=(NA) AccrueAt=3
+END C1
+BEGIN C2-sent.xml C2-saved.xml
+C2 taskCosts=False assignmentCosts=False fixedZero=False overtimeZero=False
+COM work is in minutes. Costs and rates are raw live values.
+C2-P01 Task Work=480 ActualWork=0 RemainingWork=480 Cost=40000 ActualCost=0 RemainingCost=40000 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=0 Duration=960 FixedCost=0 FixedCostAccrual=3 RemainingOvertimeCost=0
+C2-P01 Assignment[1] Units=0.5 Work=480 ActualWork=0 RemainingWork=480 Cost=40000 ActualCost=0 RemainingCost=40000 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 RemainingOvertimeCost=0
+C2-P01 Resource[1] StandardRate=(NA) OvertimeRate=(NA) AccrueAt=3
+C2-P02 Task Work=420 ActualWork=180.6 RemainingWork=239.4 Cost=35000 ActualCost=15050 RemainingCost=19950 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=43 Duration=840 FixedCost=0 FixedCostAccrual=3 RemainingOvertimeCost=0
+C2-P02 Assignment[2] Units=0.5 Work=420 ActualWork=180.6 RemainingWork=239.4 Cost=35000 ActualCost=15050 RemainingCost=19950 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 RemainingOvertimeCost=0
+C2-P02 Resource[2] StandardRate=(NA) OvertimeRate=(NA) AccrueAt=3
+C2-P03 Task Work=720 ActualWork=482.4 RemainingWork=237.6 Cost=60000 ActualCost=40200 RemainingCost=19800 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=67 Duration=1440 FixedCost=0 FixedCostAccrual=3 RemainingOvertimeCost=0
+C2-P03 Assignment[3] Units=0.5 Work=720 ActualWork=482.4 RemainingWork=237.6 Cost=60000 ActualCost=40200 RemainingCost=19800 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 RemainingOvertimeCost=0
+C2-P03 Resource[3] StandardRate=(NA) OvertimeRate=(NA) AccrueAt=3
+C2-P04 Task Work=480 ActualWork=480 RemainingWork=0 Cost=40000 ActualCost=40000 RemainingCost=0 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=100 Duration=960 FixedCost=0 FixedCostAccrual=3 RemainingOvertimeCost=0
+C2-P04 Assignment[4] Units=0.5 Work=480 ActualWork=480 RemainingWork=0 Cost=40000 ActualCost=40000 RemainingCost=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 RemainingOvertimeCost=0
+C2-P04 Resource[4] StandardRate=(NA) OvertimeRate=(NA) AccrueAt=3
+C2-P05 Task Work=240 ActualWork=0 RemainingWork=240 Cost=20000 ActualCost=0 RemainingCost=20000 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=0 Duration=480 FixedCost=0 FixedCostAccrual=3 RemainingOvertimeCost=0
+C2-P05 Assignment[5] Units=0.5 Work=240 ActualWork=0 RemainingWork=240 Cost=20000 ActualCost=0 RemainingCost=20000 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 RemainingOvertimeCost=0
+C2-P05 Resource[5] StandardRate=(NA) OvertimeRate=(NA) AccrueAt=3
+C2-P07 Task Work=180 ActualWork=180 RemainingWork=0 Cost=15000 ActualCost=15000 RemainingCost=0 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=100 Duration=480 FixedCost=0 FixedCostAccrual=3 RemainingOvertimeCost=0
+C2-P07 Assignment[6] Units=0.375 Work=180 ActualWork=180 RemainingWork=0 Cost=15000 ActualCost=15000 RemainingCost=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 RemainingOvertimeCost=0
+C2-P07 Resource[6] StandardRate=(NA) OvertimeRate=(NA) AccrueAt=3
+C2-P08 Task Work=480 ActualWork=480 RemainingWork=0 Cost=40000 ActualCost=40000 RemainingCost=0 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=100 Duration=960 FixedCost=0 FixedCostAccrual=3 RemainingOvertimeCost=0
+C2-P08 Assignment[7] Units=0 Work=480 ActualWork=480 RemainingWork=0 Cost=40000 ActualCost=40000 RemainingCost=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 RemainingOvertimeCost=0
+C2-P08 Resource[7] StandardRate=(NA) OvertimeRate=(NA) AccrueAt=3
+C2-P09 Task Work=960 ActualWork=720 RemainingWork=240 Cost=80000 ActualCost=60000 RemainingCost=20000 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=75 Duration=1920 FixedCost=0 FixedCostAccrual=3 RemainingOvertimeCost=0
+C2-P09 Assignment[8] Units=0.5 Work=960 ActualWork=720 RemainingWork=240 Cost=80000 ActualCost=60000 RemainingCost=20000 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 RemainingOvertimeCost=0
+C2-P09 Resource[8] StandardRate=(NA) OvertimeRate=(NA) AccrueAt=3
+END C2
+BEGIN C3-sent.xml C3-saved.xml
+C3 taskCosts=True assignmentCosts=True fixedZero=True overtimeZero=False
+COM work is in minutes. Costs and rates are raw live values.
+C3-P01 Task Work=480 ActualWork=0 RemainingWork=480 Cost=40000 Cost-wire/live=100.0 ActualCost=0 RemainingCost=40000 RemainingCost-wire/live=100.0 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=0 Duration=960 FixedCost=0 FixedCostAccrual=3 RemainingOvertimeCost=0
+C3-P01 Assignment[1] Units=0.5 Work=480 ActualWork=0 RemainingWork=480 Cost=40000 Cost-wire/live=100.0 ActualCost=0 RemainingCost=40000 RemainingCost-wire/live=100.0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 RemainingOvertimeCost=0
+C3-P01 Resource[1] StandardRate=(NA) OvertimeRate=(NA) AccrueAt=3
+C3-P02 Task Work=420 ActualWork=180.6 RemainingWork=239.4 Cost=30000 Cost-wire/live=116.66666666666666666666666667 ActualCost=12900 ActualCost-wire/live=116.27906976744186046511627907 RemainingCost=17100 RemainingCost-wire/live=116.95906432748538011695906433 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=43 Duration=840 FixedCost=-5000 FixedCost-wire/live=0 FixedCostAccrual=3 RemainingOvertimeCost=0
+C3-P02 Assignment[2] Units=0.5 Work=420 ActualWork=180.6 RemainingWork=239.4 Cost=35000 Cost-wire/live=100.0 ActualCost=15050 ActualCost-wire/live=99.6677740863787375415282392 RemainingCost=19950 RemainingCost-wire/live=100.25062656641604010025062657 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 RemainingOvertimeCost=0
+C3-P02 Resource[2] StandardRate=(NA) OvertimeRate=(NA) AccrueAt=3
+C3-P03 Task Work=720 ActualWork=482.4 RemainingWork=237.6 Cost=60000 Cost-wire/live=100.0 ActualCost=40200 ActualCost-wire/live=99.5024875621890547263681592 RemainingCost=19800 RemainingCost-wire/live=101.01010101010101010101010101 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=67 Duration=1440 FixedCost=0 FixedCostAccrual=3 RemainingOvertimeCost=0
+C3-P03 Assignment[3] Units=0.5 Work=720 ActualWork=482.4 RemainingWork=237.6 Cost=60000 Cost-wire/live=100.0 ActualCost=40200 ActualCost-wire/live=99.5024875621890547263681592 RemainingCost=19800 RemainingCost-wire/live=101.01010101010101010101010101 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 RemainingOvertimeCost=0
+C3-P03 Resource[3] StandardRate=(NA) OvertimeRate=(NA) AccrueAt=3
+C3-P04 Task Work=480 ActualWork=480 RemainingWork=0 Cost=50000 Cost-wire/live=100.0 ActualCost=50000 ActualCost-wire/live=100 RemainingCost=0 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=100 Duration=960 FixedCost=10000 FixedCost-wire/live=0 FixedCostAccrual=3 RemainingOvertimeCost=0
+C3-P04 Assignment[4] Units=0.5 Work=480 ActualWork=480 RemainingWork=0 Cost=40000 Cost-wire/live=125.0 ActualCost=40000 ActualCost-wire/live=125 RemainingCost=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 RemainingOvertimeCost=0
+C3-P04 Resource[4] StandardRate=(NA) OvertimeRate=(NA) AccrueAt=3
+C3-P05 Task Work=240 ActualWork=0 RemainingWork=240 Cost=20000 Cost-wire/live=100.0 ActualCost=0 RemainingCost=20000 RemainingCost-wire/live=100.0 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=0 Duration=480 FixedCost=0 FixedCostAccrual=3 RemainingOvertimeCost=0
+C3-P05 Assignment[5] Units=0.5 Work=240 ActualWork=0 RemainingWork=240 Cost=20000 Cost-wire/live=100.0 ActualCost=0 RemainingCost=20000 RemainingCost-wire/live=100.0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 RemainingOvertimeCost=0
+C3-P05 Resource[5] StandardRate=(NA) OvertimeRate=(NA) AccrueAt=3
+C3-P07 Task Work=180 ActualWork=180 RemainingWork=0 Cost=-50000 Cost-wire/live=-30 ActualCost=-50000 ActualCost-wire/live=-30 RemainingCost=0 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=100 Duration=480 FixedCost=-65000 FixedCost-wire/live=0 FixedCostAccrual=3 RemainingOvertimeCost=0
+C3-P07 Assignment[6] Units=0.375 Work=180 ActualWork=180 RemainingWork=0 Cost=15000 Cost-wire/live=100 ActualCost=15000 ActualCost-wire/live=100 RemainingCost=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 RemainingOvertimeCost=0
+C3-P07 Resource[6] StandardRate=(NA) OvertimeRate=(NA) AccrueAt=3
+C3-P08 Task Work=480 ActualWork=480 RemainingWork=0 Cost=40000 Cost-wire/live=0.0 ActualCost=40000 ActualCost-wire/live=0 RemainingCost=0 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=100 Duration=960 FixedCost=0 FixedCostAccrual=3 RemainingOvertimeCost=0
+C3-P08 Assignment[7] Units=0 Work=480 ActualWork=480 RemainingWork=0 Cost=40000 Cost-wire/live=0.0 ActualCost=40000 ActualCost-wire/live=0 RemainingCost=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 RemainingOvertimeCost=0
+C3-P08 Resource[7] StandardRate=(NA) OvertimeRate=(NA) AccrueAt=3
+C3-P09 Task Work=960 ActualWork=720 RemainingWork=240 Cost=80000 Cost-wire/live=100.0 ActualCost=60000 ActualCost-wire/live=100 RemainingCost=20000 RemainingCost-wire/live=100.0 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=75 Duration=1920 FixedCost=0 FixedCostAccrual=3 RemainingOvertimeCost=0
+C3-P09 Assignment[8] Units=0.5 Work=960 ActualWork=720 RemainingWork=240 Cost=80000 Cost-wire/live=100.0 ActualCost=60000 ActualCost-wire/live=100 RemainingCost=20000 RemainingCost-wire/live=100.0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 RemainingOvertimeCost=0
+C3-P09 Resource[8] StandardRate=(NA) OvertimeRate=(NA) AccrueAt=3
+END C3
+BEGIN C4-sent.xml C4-saved.xml
+C4 taskCosts=True assignmentCosts=False fixedZero=False overtimeZero=False
+COM work is in minutes. Costs and rates are raw live values.
+C4-P01 Task Work=480 ActualWork=0 RemainingWork=480 Cost=40000 Cost-wire/live=100.0 ActualCost=0 RemainingCost=40000 RemainingCost-wire/live=100.0 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=0 Duration=960 FixedCost=0 FixedCostAccrual=3 RemainingOvertimeCost=0
+C4-P01 Assignment[1] Units=0.5 Work=480 ActualWork=0 RemainingWork=480 Cost=40000 ActualCost=0 RemainingCost=40000 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 RemainingOvertimeCost=0
+C4-P01 Resource[1] StandardRate=(NA) OvertimeRate=(NA) AccrueAt=3
+C4-P02 Task Work=420 ActualWork=180.6 RemainingWork=239.4 Cost=30000 Cost-wire/live=116.66666666666666666666666667 ActualCost=12900 ActualCost-wire/live=116.27906976744186046511627907 RemainingCost=17100 RemainingCost-wire/live=116.95906432748538011695906433 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=43 Duration=840 FixedCost=-5000 FixedCostAccrual=3 RemainingOvertimeCost=0
+C4-P02 Assignment[2] Units=0.5 Work=420 ActualWork=180.6 RemainingWork=239.4 Cost=35000 ActualCost=15050 RemainingCost=19950 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 RemainingOvertimeCost=0
+C4-P02 Resource[2] StandardRate=(NA) OvertimeRate=(NA) AccrueAt=3
+C4-P03 Task Work=720 ActualWork=482.4 RemainingWork=237.6 Cost=60000 Cost-wire/live=100.0 ActualCost=40200 ActualCost-wire/live=99.5024875621890547263681592 RemainingCost=19800 RemainingCost-wire/live=101.01010101010101010101010101 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=67 Duration=1440 FixedCost=0 FixedCostAccrual=3 RemainingOvertimeCost=0
+C4-P03 Assignment[3] Units=0.5 Work=720 ActualWork=482.4 RemainingWork=237.6 Cost=60000 ActualCost=40200 RemainingCost=19800 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 RemainingOvertimeCost=0
+C4-P03 Resource[3] StandardRate=(NA) OvertimeRate=(NA) AccrueAt=3
+C4-P04 Task Work=480 ActualWork=480 RemainingWork=0 Cost=50000 Cost-wire/live=100.0 ActualCost=50000 ActualCost-wire/live=100 RemainingCost=0 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=100 Duration=960 FixedCost=10000 FixedCostAccrual=3 RemainingOvertimeCost=0
+C4-P04 Assignment[4] Units=0.5 Work=480 ActualWork=480 RemainingWork=0 Cost=40000 ActualCost=40000 RemainingCost=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 RemainingOvertimeCost=0
+C4-P04 Resource[4] StandardRate=(NA) OvertimeRate=(NA) AccrueAt=3
+C4-P05 Task Work=240 ActualWork=0 RemainingWork=240 Cost=20000 Cost-wire/live=100.0 ActualCost=0 RemainingCost=20000 RemainingCost-wire/live=100.0 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=0 Duration=480 FixedCost=0 FixedCostAccrual=3 RemainingOvertimeCost=0
+C4-P05 Assignment[5] Units=0.5 Work=240 ActualWork=0 RemainingWork=240 Cost=20000 ActualCost=0 RemainingCost=20000 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 RemainingOvertimeCost=0
+C4-P05 Resource[5] StandardRate=(NA) OvertimeRate=(NA) AccrueAt=3
+C4-P07 Task Work=180 ActualWork=180 RemainingWork=0 Cost=-50000 Cost-wire/live=-30 ActualCost=-50000 ActualCost-wire/live=-30 RemainingCost=0 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=100 Duration=480 FixedCost=-65000 FixedCostAccrual=3 RemainingOvertimeCost=0
+C4-P07 Assignment[6] Units=0.375 Work=180 ActualWork=180 RemainingWork=0 Cost=15000 ActualCost=15000 RemainingCost=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 RemainingOvertimeCost=0
+C4-P07 Resource[6] StandardRate=(NA) OvertimeRate=(NA) AccrueAt=3
+C4-P08 Task Work=480 ActualWork=480 RemainingWork=0 Cost=40000 Cost-wire/live=0.0 ActualCost=40000 ActualCost-wire/live=0 RemainingCost=0 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=100 Duration=960 FixedCost=0 FixedCostAccrual=3 RemainingOvertimeCost=0
+C4-P08 Assignment[7] Units=0 Work=480 ActualWork=480 RemainingWork=0 Cost=40000 ActualCost=40000 RemainingCost=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 RemainingOvertimeCost=0
+C4-P08 Resource[7] StandardRate=(NA) OvertimeRate=(NA) AccrueAt=3
+C4-P09 Task Work=960 ActualWork=720 RemainingWork=240 Cost=80000 Cost-wire/live=100.0 ActualCost=60000 ActualCost-wire/live=100 RemainingCost=20000 RemainingCost-wire/live=100.0 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=75 Duration=1920 FixedCost=0 FixedCostAccrual=3 RemainingOvertimeCost=0
+C4-P09 Assignment[8] Units=0.5 Work=960 ActualWork=720 RemainingWork=240 Cost=80000 ActualCost=60000 RemainingCost=20000 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 RemainingOvertimeCost=0
+C4-P09 Resource[8] StandardRate=(NA) OvertimeRate=(NA) AccrueAt=3
+END C4
+BEGIN C5-sent.xml C5-saved.xml
+C5 taskCosts=False assignmentCosts=True fixedZero=False overtimeZero=True
+COM work is in minutes. Costs and rates are raw live values.
+C5-P01 Task Work=480 ActualWork=0 RemainingWork=480 Cost=40000 ActualCost=0 RemainingCost=40000 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=0 Duration=960 FixedCost=0 FixedCostAccrual=3 RemainingOvertimeCost=0
+C5-P01 Assignment[1] Units=0.5 Work=480 ActualWork=0 RemainingWork=480 Cost=40000 Cost-wire/live=100.0 ActualCost=0 RemainingCost=40000 RemainingCost-wire/live=100.0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 RemainingOvertimeCost=0
+C5-P01 Resource[1] StandardRate=(NA) OvertimeRate=(NA) AccrueAt=3
+C5-P02 Task Work=420 ActualWork=180.6 RemainingWork=239.4 Cost=35000 ActualCost=15050 RemainingCost=19950 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=43 Duration=840 FixedCost=0 FixedCostAccrual=3 RemainingOvertimeCost=0
+C5-P02 Assignment[2] Units=0.5 Work=420 ActualWork=180.6 RemainingWork=239.4 Cost=35000 Cost-wire/live=100.0 ActualCost=15050 ActualCost-wire/live=99.6677740863787375415282392 RemainingCost=19950 RemainingCost-wire/live=100.25062656641604010025062657 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 RemainingOvertimeCost=0
+C5-P02 Resource[2] StandardRate=(NA) OvertimeRate=(NA) AccrueAt=3
+C5-P03 Task Work=720 ActualWork=482.4 RemainingWork=237.6 Cost=60000 ActualCost=40200 RemainingCost=19800 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=67 Duration=1440 FixedCost=0 FixedCostAccrual=3 RemainingOvertimeCost=0
+C5-P03 Assignment[3] Units=0.5 Work=720 ActualWork=482.4 RemainingWork=237.6 Cost=60000 Cost-wire/live=100.0 ActualCost=40200 ActualCost-wire/live=99.5024875621890547263681592 RemainingCost=19800 RemainingCost-wire/live=101.01010101010101010101010101 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 RemainingOvertimeCost=0
+C5-P03 Resource[3] StandardRate=(NA) OvertimeRate=(NA) AccrueAt=3
+C5-P04 Task Work=480 ActualWork=480 RemainingWork=0 Cost=40000 ActualCost=40000 RemainingCost=0 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=100 Duration=960 FixedCost=0 FixedCostAccrual=3 RemainingOvertimeCost=0
+C5-P04 Assignment[4] Units=0.5 Work=480 ActualWork=480 RemainingWork=0 Cost=40000 Cost-wire/live=125.0 ActualCost=40000 ActualCost-wire/live=125 RemainingCost=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 RemainingOvertimeCost=0
+C5-P04 Resource[4] StandardRate=(NA) OvertimeRate=(NA) AccrueAt=3
+C5-P05 Task Work=240 ActualWork=0 RemainingWork=240 Cost=20000 ActualCost=0 RemainingCost=20000 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=0 Duration=480 FixedCost=0 FixedCostAccrual=3 RemainingOvertimeCost=0
+C5-P05 Assignment[5] Units=0.5 Work=240 ActualWork=0 RemainingWork=240 Cost=20000 Cost-wire/live=100.0 ActualCost=0 RemainingCost=20000 RemainingCost-wire/live=100.0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 RemainingOvertimeCost=0
+C5-P05 Resource[5] StandardRate=(NA) OvertimeRate=(NA) AccrueAt=3
+C5-P07 Task Work=180 ActualWork=180 RemainingWork=0 Cost=15000 ActualCost=15000 RemainingCost=0 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=100 Duration=480 FixedCost=0 FixedCostAccrual=3 RemainingOvertimeCost=0
+C5-P07 Assignment[6] Units=0.375 Work=180 ActualWork=180 RemainingWork=0 Cost=15000 Cost-wire/live=100 ActualCost=15000 ActualCost-wire/live=100 RemainingCost=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 RemainingOvertimeCost=0
+C5-P07 Resource[6] StandardRate=(NA) OvertimeRate=(NA) AccrueAt=3
+C5-P08 Task Work=480 ActualWork=480 RemainingWork=0 Cost=40000 ActualCost=40000 RemainingCost=0 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=100 Duration=960 FixedCost=0 FixedCostAccrual=3 RemainingOvertimeCost=0
+C5-P08 Assignment[7] Units=0 Work=480 ActualWork=480 RemainingWork=0 Cost=40000 Cost-wire/live=0.0 ActualCost=40000 ActualCost-wire/live=0 RemainingCost=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 RemainingOvertimeCost=0
+C5-P08 Resource[7] StandardRate=(NA) OvertimeRate=(NA) AccrueAt=3
+C5-P09 Task Work=960 ActualWork=720 RemainingWork=240 Cost=80000 ActualCost=60000 RemainingCost=20000 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=75 Duration=1920 FixedCost=0 FixedCostAccrual=3 RemainingOvertimeCost=0
+C5-P09 Assignment[8] Units=0.5 Work=960 ActualWork=720 RemainingWork=240 Cost=80000 Cost-wire/live=100.0 ActualCost=60000 ActualCost-wire/live=100 RemainingCost=20000 RemainingCost-wire/live=100.0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 RemainingOvertimeCost=0
+C5-P09 Resource[8] StandardRate=(NA) OvertimeRate=(NA) AccrueAt=3
+END C5
+BEGIN C6-sent.xml C6-saved.xml
+C6 taskCosts=False assignmentCosts=False fixedZero=False overtimeZero=False
+COM work is in minutes. Costs and rates are raw live values.
+C6-P01 Task Work=480 ActualWork=0 RemainingWork=480 Cost=40000 ActualCost=0 RemainingCost=40000 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=0 Duration=960 FixedCost=0 FixedCostAccrual=3 RemainingOvertimeCost=0
+C6-P01 Assignment[1] Units=0.5 Work=480 ActualWork=0 RemainingWork=480 Cost=40000 ActualCost=0 RemainingCost=40000 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 RemainingOvertimeCost=0
+C6-P01 Resource[1] StandardRate=(NA) OvertimeRate=(NA) AccrueAt=3
+C6-P02 Task Work=420 ActualWork=180.6 RemainingWork=239.4 Cost=35000 ActualCost=15050 RemainingCost=19950 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=43 Duration=840 FixedCost=0 FixedCostAccrual=3 RemainingOvertimeCost=0
+C6-P02 Assignment[2] Units=0.5 Work=420 ActualWork=180.6 RemainingWork=239.4 Cost=35000 ActualCost=15050 RemainingCost=19950 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 RemainingOvertimeCost=0
+C6-P02 Resource[2] StandardRate=(NA) OvertimeRate=(NA) AccrueAt=3
+C6-P03 Task Work=720 ActualWork=482.4 RemainingWork=237.6 Cost=60000 ActualCost=40200 RemainingCost=19800 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=67 Duration=1440 FixedCost=0 FixedCostAccrual=3 RemainingOvertimeCost=0
+C6-P03 Assignment[3] Units=0.5 Work=720 ActualWork=482.4 RemainingWork=237.6 Cost=60000 ActualCost=40200 RemainingCost=19800 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 RemainingOvertimeCost=0
+C6-P03 Resource[3] StandardRate=(NA) OvertimeRate=(NA) AccrueAt=3
+C6-P04 Task Work=480 ActualWork=480 RemainingWork=0 Cost=40000 ActualCost=40000 RemainingCost=0 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=100 Duration=960 FixedCost=0 FixedCostAccrual=3 RemainingOvertimeCost=0
+C6-P04 Assignment[4] Units=0.5 Work=480 ActualWork=480 RemainingWork=0 Cost=40000 ActualCost=40000 RemainingCost=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 RemainingOvertimeCost=0
+C6-P04 Resource[4] StandardRate=(NA) OvertimeRate=(NA) AccrueAt=3
+C6-P05 Task Work=240 ActualWork=0 RemainingWork=240 Cost=20000 ActualCost=0 RemainingCost=20000 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=0 Duration=480 FixedCost=0 FixedCostAccrual=3 RemainingOvertimeCost=0
+C6-P05 Assignment[5] Units=0.5 Work=240 ActualWork=0 RemainingWork=240 Cost=20000 ActualCost=0 RemainingCost=20000 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 RemainingOvertimeCost=0
+C6-P05 Resource[5] StandardRate=(NA) OvertimeRate=(NA) AccrueAt=3
+C6-P07 Task Work=180 ActualWork=180 RemainingWork=0 Cost=15000 ActualCost=15000 RemainingCost=0 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=100 Duration=480 FixedCost=0 FixedCostAccrual=3 RemainingOvertimeCost=0
+C6-P07 Assignment[6] Units=0.375 Work=180 ActualWork=180 RemainingWork=0 Cost=15000 ActualCost=15000 RemainingCost=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 RemainingOvertimeCost=0
+C6-P07 Resource[6] StandardRate=(NA) OvertimeRate=(NA) AccrueAt=3
+C6-P08 Task Work=480 ActualWork=480 RemainingWork=0 Cost=40000 ActualCost=40000 RemainingCost=0 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=100 Duration=960 FixedCost=0 FixedCostAccrual=3 RemainingOvertimeCost=0
+C6-P08 Assignment[7] Units=0 Work=480 ActualWork=480 RemainingWork=0 Cost=40000 ActualCost=40000 RemainingCost=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 RemainingOvertimeCost=0
+C6-P08 Resource[7] StandardRate=(NA) OvertimeRate=(NA) AccrueAt=3
+C6-P09 Task Work=960 ActualWork=720 RemainingWork=240 Cost=80000 ActualCost=60000 RemainingCost=20000 Cost1=0 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 PercentComplete=75 Duration=1920 FixedCost=0 FixedCostAccrual=3 RemainingOvertimeCost=0
+C6-P09 Assignment[8] Units=0.5 Work=960 ActualWork=720 RemainingWork=240 Cost=80000 ActualCost=60000 RemainingCost=20000 OvertimeWork=0 ActualOvertimeWork=0 OvertimeCost=0 ActualOvertimeCost=0 RemainingOvertimeCost=0
+C6-P09 Resource[8] StandardRate=(NA) OvertimeRate=(NA) AccrueAt=3
+END C6
+Finished differences=646 operationFailure=False

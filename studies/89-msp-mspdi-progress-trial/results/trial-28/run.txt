@@ -1,0 +1,3208 @@
+﻿MSP trial 28: keeping Stop on unfinished tasks past planned finish
+a=48h b=80h c=96h d=24h e=40h done
+One resource at 100 percent or two at 50 percent each.
+Z0=8h control. Z1=integer percent. Z2=fixed duration, no assignment Stop.
+Z3=daily timephased actual and remaining work. Z4=task work percent.
+Z1 prefers an exact value nearest 8h within 4..8h, extending to 16h if needed.
+HOLD means exact task Stop retention. StopDayMoved tests the calendar date.
+A missing saved Stop is CHANGED with unknown day movement.
+Differences are observations. COM errors give PARTIAL status.
+Project version: 16.0 build 16.0.20729; was running: True
+
+================ FILE Over-a-1-Z0 ================
+BUILD start=2026-02-03T08:00:00 plannedFinish=2026-02-10T17:00:00 finish=2026-02-11T17:00:00 stop=2026-02-10T17:00:00
+  minutes=3360 done=2880 left=480 percent=86 exactPercent=85.7142857143
+  predicted integer-percent drift minutes=9.6
+  Assignment=1 units=1 stop=2026-02-10T17:00:00 work=PT56H0M0S actual=PT48H0M0S remaining=PT8H0M0S
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work minutes=3360
+  COM Task.Stop=2026-02-11T08:09:36
+  COM Task.Finish=2026-02-11T17:00:00
+  COM Task.PercentComplete=86
+  COM Task.ActualDuration=2890
+  COM Task.RemainingDuration=470
+SAVE OK
+SENT -> SAVED
+  Duration and work values below are minutes.
+  SAME Task/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/Finish: 2026-02-11T17:00:00 -> 2026-02-11T17:00:00
+  SAME Task/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/ActualFinish: - -> -
+  DIFF Task/Stop: 2026-02-10T17:00:00 -> 2026-02-11T08:09:36
+  DIFF Task/Resume: - -> 2026-02-11T08:09:36
+  DIFF Task/ResumeValid: - -> 0
+  SAME Task/PercentComplete: 86 -> 86
+  DIFF Task/PercentWorkComplete: - -> 86
+  SAME Task/Duration: 3360 -> 3360
+  DIFF Task/ActualDuration: 2880 -> 2889.6
+  DIFF Task/RemainingDuration: 480 -> 470.4
+  DIFF Task/Work: - -> 3360
+  DIFF Task/ActualWork: - -> 2889.6
+  DIFF Task/RemainingWork: - -> 470.4
+  SAME Task/Type: 0 -> 0
+  Stop drift workingMinutes=9.6 calendarMinutes=909.6
+  Real assignments 1 -> 1
+  SAME Assignment1/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/Finish: 2026-02-11T17:00:00 -> 2026-02-11T17:00:00
+  SAME Assignment1/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/ActualFinish: - -> -
+  DIFF Assignment1/Stop: 2026-02-10T17:00:00 -> 2026-02-11T08:09:36
+  DIFF Assignment1/Resume: - -> 2026-02-11T08:09:36
+  SAME Assignment1/ResumeValid: - -> -
+  SAME Assignment1/Work: 3360 -> 3360
+  DIFF Assignment1/ActualWork: 2880 -> 2889.6
+  DIFF Assignment1/RemainingWork: 480 -> 470.4
+  SAME Assignment1/Units: 1 -> 1
+  DIFF Assignment1/PercentWorkComplete: - -> 86
+  Assignment1 TimephasedData rows 0 -> 9
+  TotalAssignment/Work: 3360 -> 3360 savedTask=3360
+  TotalAssignment/ActualWork: 2880 -> 2889.6 savedTask=2889.6
+  TotalAssignment/RemainingWork: 480 -> 470.4 savedTask=470.4
+CLASS=CHANGED StopDayMoved=YES
+FILE Over-a-1-Z0 STATUS=OK
+
+================ FILE Over-a-1-Z1 ================
+Z1 remainingMinutes=320 exact=True percentageError=0
+BUILD start=2026-02-03T08:00:00 plannedFinish=2026-02-10T17:00:00 finish=2026-02-11T14:20:00 stop=2026-02-10T17:00:00
+  minutes=3200 done=2880 left=320 percent=90 exactPercent=90
+  predicted integer-percent drift minutes=0
+  Assignment=1 units=1 stop=2026-02-10T17:00:00 work=PT53H20M0S actual=PT48H0M0S remaining=PT5H20M0S
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work minutes=3200
+  COM Task.Stop=2026-02-10T17:00:00
+  COM Task.Finish=2026-02-11T14:20:00
+  COM Task.PercentComplete=90
+  COM Task.ActualDuration=2880
+  COM Task.RemainingDuration=320
+SAVE OK
+SENT -> SAVED
+  Duration and work values below are minutes.
+  SAME Task/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/Finish: 2026-02-11T14:20:00 -> 2026-02-11T14:20:00
+  SAME Task/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/ActualFinish: - -> -
+  SAME Task/Stop: 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  DIFF Task/Resume: - -> 2026-02-11T08:00:00
+  DIFF Task/ResumeValid: - -> 0
+  SAME Task/PercentComplete: 90 -> 90
+  DIFF Task/PercentWorkComplete: - -> 90
+  SAME Task/Duration: 3200 -> 3200
+  SAME Task/ActualDuration: 2880 -> 2880
+  SAME Task/RemainingDuration: 320 -> 320
+  DIFF Task/Work: - -> 3200
+  DIFF Task/ActualWork: - -> 2880
+  DIFF Task/RemainingWork: - -> 320
+  SAME Task/Type: 0 -> 0
+  Stop drift workingMinutes=0 calendarMinutes=0
+  Real assignments 1 -> 1
+  SAME Assignment1/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/Finish: 2026-02-11T14:20:00 -> 2026-02-11T14:20:00
+  SAME Assignment1/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/ActualFinish: - -> -
+  SAME Assignment1/Stop: 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  DIFF Assignment1/Resume: - -> 2026-02-11T08:00:00
+  SAME Assignment1/ResumeValid: - -> -
+  SAME Assignment1/Work: 3200 -> 3200
+  SAME Assignment1/ActualWork: 2880 -> 2880
+  SAME Assignment1/RemainingWork: 320 -> 320
+  SAME Assignment1/Units: 1 -> 1
+  DIFF Assignment1/PercentWorkComplete: - -> 90
+  Assignment1 TimephasedData rows 0 -> 8
+  TotalAssignment/Work: 3200 -> 3200 savedTask=3200
+  TotalAssignment/ActualWork: 2880 -> 2880 savedTask=2880
+  TotalAssignment/RemainingWork: 320 -> 320 savedTask=320
+CLASS=HOLD StopDayMoved=NO
+FILE Over-a-1-Z1 STATUS=OK
+
+================ FILE Over-a-1-Z2 ================
+BUILD start=2026-02-03T08:00:00 plannedFinish=2026-02-10T17:00:00 finish=2026-02-11T17:00:00 stop=2026-02-10T17:00:00
+  minutes=3360 done=2880 left=480 percent=86 exactPercent=85.7142857143
+  predicted integer-percent drift minutes=9.6
+  Assignment=1 units=1 stop= work=PT56H0M0S actual=PT48H0M0S remaining=PT8H0M0S
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work minutes=3360
+  COM Task.Stop=2026-02-11T08:09:36
+  COM Task.Finish=2026-02-11T17:00:00
+  COM Task.PercentComplete=86
+  COM Task.ActualDuration=2890
+  COM Task.RemainingDuration=470
+SAVE OK
+SENT -> SAVED
+  Duration and work values below are minutes.
+  SAME Task/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/Finish: 2026-02-11T17:00:00 -> 2026-02-11T17:00:00
+  SAME Task/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/ActualFinish: - -> -
+  DIFF Task/Stop: 2026-02-10T17:00:00 -> 2026-02-11T08:09:36
+  DIFF Task/Resume: - -> 2026-02-11T08:09:36
+  DIFF Task/ResumeValid: - -> 0
+  SAME Task/PercentComplete: 86 -> 86
+  DIFF Task/PercentWorkComplete: - -> 86
+  SAME Task/Duration: 3360 -> 3360
+  DIFF Task/ActualDuration: 2880 -> 2889.6
+  DIFF Task/RemainingDuration: 480 -> 470.4
+  DIFF Task/Work: - -> 3360
+  DIFF Task/ActualWork: - -> 2889.6
+  DIFF Task/RemainingWork: - -> 470.4
+  SAME Task/Type: 1 -> 1
+  Stop drift workingMinutes=9.6 calendarMinutes=909.6
+  Real assignments 1 -> 1
+  SAME Assignment1/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/Finish: 2026-02-11T17:00:00 -> 2026-02-11T17:00:00
+  SAME Assignment1/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/ActualFinish: - -> -
+  DIFF Assignment1/Stop: - -> 2026-02-11T08:09:36
+  DIFF Assignment1/Resume: - -> 2026-02-11T08:09:36
+  SAME Assignment1/ResumeValid: - -> -
+  SAME Assignment1/Work: 3360 -> 3360
+  DIFF Assignment1/ActualWork: 2880 -> 2889.6
+  DIFF Assignment1/RemainingWork: 480 -> 470.4
+  SAME Assignment1/Units: 1 -> 1
+  DIFF Assignment1/PercentWorkComplete: - -> 86
+  Assignment1 TimephasedData rows 0 -> 9
+  TotalAssignment/Work: 3360 -> 3360 savedTask=3360
+  TotalAssignment/ActualWork: 2880 -> 2889.6 savedTask=2889.6
+  TotalAssignment/RemainingWork: 480 -> 470.4 savedTask=470.4
+CLASS=CHANGED StopDayMoved=YES
+FILE Over-a-1-Z2 STATUS=OK
+
+================ FILE Over-a-1-Z3 ================
+BUILD start=2026-02-03T08:00:00 plannedFinish=2026-02-10T17:00:00 finish=2026-02-11T17:00:00 stop=2026-02-10T17:00:00
+  minutes=3360 done=2880 left=480 percent=86 exactPercent=85.7142857143
+  predicted integer-percent drift minutes=9.6
+  Assignment=1 units=1 stop=2026-02-10T17:00:00 work=PT56H0M0S actual=PT48H0M0S remaining=PT8H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-03T08:00:00 work=PT8H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-04T08:00:00 work=PT8H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-05T08:00:00 work=PT8H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-06T08:00:00 work=PT8H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-09T08:00:00 work=PT8H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-10T08:00:00 work=PT8H0M0S
+  TIMEPHASED assignment=1 type=1 day=2026-02-11T08:00:00 work=PT8H0M0S
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work minutes=3360
+  COM Task.Stop=2026-02-11T08:09:36
+  COM Task.Finish=2026-02-11T17:00:00
+  COM Task.PercentComplete=86
+  COM Task.ActualDuration=2890
+  COM Task.RemainingDuration=470
+SAVE OK
+SENT -> SAVED
+  Duration and work values below are minutes.
+  SAME Task/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/Finish: 2026-02-11T17:00:00 -> 2026-02-11T17:00:00
+  SAME Task/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/ActualFinish: - -> -
+  DIFF Task/Stop: 2026-02-10T17:00:00 -> 2026-02-11T08:09:36
+  DIFF Task/Resume: - -> 2026-02-11T08:09:36
+  DIFF Task/ResumeValid: - -> 0
+  SAME Task/PercentComplete: 86 -> 86
+  DIFF Task/PercentWorkComplete: - -> 86
+  SAME Task/Duration: 3360 -> 3360
+  DIFF Task/ActualDuration: 2880 -> 2889.6
+  DIFF Task/RemainingDuration: 480 -> 470.4
+  DIFF Task/Work: - -> 3360
+  DIFF Task/ActualWork: - -> 2889.6
+  DIFF Task/RemainingWork: - -> 470.4
+  SAME Task/Type: 0 -> 0
+  Stop drift workingMinutes=9.6 calendarMinutes=909.6
+  Real assignments 1 -> 1
+  SAME Assignment1/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/Finish: 2026-02-11T17:00:00 -> 2026-02-11T17:00:00
+  SAME Assignment1/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/ActualFinish: - -> -
+  DIFF Assignment1/Stop: 2026-02-10T17:00:00 -> 2026-02-11T08:09:36
+  DIFF Assignment1/Resume: - -> 2026-02-11T08:09:36
+  SAME Assignment1/ResumeValid: - -> -
+  SAME Assignment1/Work: 3360 -> 3360
+  DIFF Assignment1/ActualWork: 2880 -> 2889.6
+  DIFF Assignment1/RemainingWork: 480 -> 470.4
+  SAME Assignment1/Units: 1 -> 1
+  DIFF Assignment1/PercentWorkComplete: - -> 86
+  Assignment1 TimephasedData rows 7 -> 9
+  TotalAssignment/Work: 3360 -> 3360 savedTask=3360
+  TotalAssignment/ActualWork: 2880 -> 2889.6 savedTask=2889.6
+  TotalAssignment/RemainingWork: 480 -> 470.4 savedTask=470.4
+CLASS=CHANGED StopDayMoved=YES
+FILE Over-a-1-Z3 STATUS=OK
+
+================ FILE Over-a-1-Z4 ================
+BUILD start=2026-02-03T08:00:00 plannedFinish=2026-02-10T17:00:00 finish=2026-02-11T17:00:00 stop=2026-02-10T17:00:00
+  minutes=3360 done=2880 left=480 percent=86 exactPercent=85.7142857143
+  predicted integer-percent drift minutes=9.6
+  Assignment=1 units=1 stop=2026-02-10T17:00:00 work=PT56H0M0S actual=PT48H0M0S remaining=PT8H0M0S
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work minutes=3360
+  COM Task.Stop=2026-02-11T08:09:36
+  COM Task.Finish=2026-02-11T17:00:00
+  COM Task.PercentComplete=86
+  COM Task.ActualDuration=2890
+  COM Task.RemainingDuration=470
+SAVE OK
+SENT -> SAVED
+  Duration and work values below are minutes.
+  SAME Task/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/Finish: 2026-02-11T17:00:00 -> 2026-02-11T17:00:00
+  SAME Task/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/ActualFinish: - -> -
+  DIFF Task/Stop: 2026-02-10T17:00:00 -> 2026-02-11T08:09:36
+  DIFF Task/Resume: - -> 2026-02-11T08:09:36
+  DIFF Task/ResumeValid: - -> 0
+  SAME Task/PercentComplete: 86 -> 86
+  SAME Task/PercentWorkComplete: 86 -> 86
+  SAME Task/Duration: 3360 -> 3360
+  DIFF Task/ActualDuration: 2880 -> 2889.6
+  DIFF Task/RemainingDuration: 480 -> 470.4
+  DIFF Task/Work: - -> 3360
+  DIFF Task/ActualWork: - -> 2889.6
+  DIFF Task/RemainingWork: - -> 470.4
+  SAME Task/Type: 0 -> 0
+  Stop drift workingMinutes=9.6 calendarMinutes=909.6
+  Real assignments 1 -> 1
+  SAME Assignment1/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/Finish: 2026-02-11T17:00:00 -> 2026-02-11T17:00:00
+  SAME Assignment1/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/ActualFinish: - -> -
+  DIFF Assignment1/Stop: 2026-02-10T17:00:00 -> 2026-02-11T08:09:36
+  DIFF Assignment1/Resume: - -> 2026-02-11T08:09:36
+  SAME Assignment1/ResumeValid: - -> -
+  SAME Assignment1/Work: 3360 -> 3360
+  DIFF Assignment1/ActualWork: 2880 -> 2889.6
+  DIFF Assignment1/RemainingWork: 480 -> 470.4
+  SAME Assignment1/Units: 1 -> 1
+  DIFF Assignment1/PercentWorkComplete: - -> 86
+  Assignment1 TimephasedData rows 0 -> 9
+  TotalAssignment/Work: 3360 -> 3360 savedTask=3360
+  TotalAssignment/ActualWork: 2880 -> 2889.6 savedTask=2889.6
+  TotalAssignment/RemainingWork: 480 -> 470.4 savedTask=470.4
+CLASS=CHANGED StopDayMoved=YES
+FILE Over-a-1-Z4 STATUS=OK
+
+================ FILE Over-a-2-Z0 ================
+BUILD start=2026-02-03T08:00:00 plannedFinish=2026-02-10T17:00:00 finish=2026-02-11T17:00:00 stop=2026-02-10T17:00:00
+  minutes=3360 done=2880 left=480 percent=86 exactPercent=85.7142857143
+  predicted integer-percent drift minutes=9.6
+  Assignment=1 units=0.5 stop=2026-02-10T17:00:00 work=PT28H0M0S actual=PT24H0M0S remaining=PT4H0M0S
+  Assignment=2 units=0.5 stop=2026-02-10T17:00:00 work=PT28H0M0S actual=PT24H0M0S remaining=PT4H0M0S
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work minutes=3360
+  COM Task.Stop=2026-02-11T08:09:36
+  COM Task.Finish=2026-02-11T17:00:00
+  COM Task.PercentComplete=86
+  COM Task.ActualDuration=2890
+  COM Task.RemainingDuration=470
+SAVE OK
+SENT -> SAVED
+  Duration and work values below are minutes.
+  SAME Task/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/Finish: 2026-02-11T17:00:00 -> 2026-02-11T17:00:00
+  SAME Task/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/ActualFinish: - -> -
+  DIFF Task/Stop: 2026-02-10T17:00:00 -> 2026-02-11T08:09:36
+  DIFF Task/Resume: - -> 2026-02-11T08:09:36
+  DIFF Task/ResumeValid: - -> 0
+  SAME Task/PercentComplete: 86 -> 86
+  DIFF Task/PercentWorkComplete: - -> 86
+  SAME Task/Duration: 3360 -> 3360
+  DIFF Task/ActualDuration: 2880 -> 2889.6
+  DIFF Task/RemainingDuration: 480 -> 470.4
+  DIFF Task/Work: - -> 3360
+  DIFF Task/ActualWork: - -> 2889.6
+  DIFF Task/RemainingWork: - -> 470.4
+  SAME Task/Type: 0 -> 0
+  Stop drift workingMinutes=9.6 calendarMinutes=909.6
+  Real assignments 2 -> 2
+  SAME Assignment1/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/Finish: 2026-02-11T17:00:00 -> 2026-02-11T17:00:00
+  SAME Assignment1/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/ActualFinish: - -> -
+  DIFF Assignment1/Stop: 2026-02-10T17:00:00 -> 2026-02-11T08:09:36
+  DIFF Assignment1/Resume: - -> 2026-02-11T08:09:36
+  SAME Assignment1/ResumeValid: - -> -
+  SAME Assignment1/Work: 1680 -> 1680
+  DIFF Assignment1/ActualWork: 1440 -> 1444.8
+  DIFF Assignment1/RemainingWork: 240 -> 235.2
+  SAME Assignment1/Units: 0.5 -> 0.5
+  DIFF Assignment1/PercentWorkComplete: - -> 86
+  Assignment1 TimephasedData rows 0 -> 9
+  SAME Assignment2/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment2/Finish: 2026-02-11T17:00:00 -> 2026-02-11T17:00:00
+  SAME Assignment2/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment2/ActualFinish: - -> -
+  DIFF Assignment2/Stop: 2026-02-10T17:00:00 -> 2026-02-11T08:09:36
+  DIFF Assignment2/Resume: - -> 2026-02-11T08:09:36
+  SAME Assignment2/ResumeValid: - -> -
+  SAME Assignment2/Work: 1680 -> 1680
+  DIFF Assignment2/ActualWork: 1440 -> 1444.8
+  DIFF Assignment2/RemainingWork: 240 -> 235.2
+  SAME Assignment2/Units: 0.5 -> 0.5
+  DIFF Assignment2/PercentWorkComplete: - -> 86
+  Assignment2 TimephasedData rows 0 -> 9
+  TotalAssignment/Work: 3360 -> 3360 savedTask=3360
+  TotalAssignment/ActualWork: 2880 -> 2889.6 savedTask=2889.6
+  TotalAssignment/RemainingWork: 480 -> 470.4 savedTask=470.4
+CLASS=CHANGED StopDayMoved=YES
+FILE Over-a-2-Z0 STATUS=OK
+
+================ FILE Over-a-2-Z1 ================
+Z1 remainingMinutes=320 exact=True percentageError=0
+BUILD start=2026-02-03T08:00:00 plannedFinish=2026-02-10T17:00:00 finish=2026-02-11T14:20:00 stop=2026-02-10T17:00:00
+  minutes=3200 done=2880 left=320 percent=90 exactPercent=90
+  predicted integer-percent drift minutes=0
+  Assignment=1 units=0.5 stop=2026-02-10T17:00:00 work=PT26H40M0S actual=PT24H0M0S remaining=PT2H40M0S
+  Assignment=2 units=0.5 stop=2026-02-10T17:00:00 work=PT26H40M0S actual=PT24H0M0S remaining=PT2H40M0S
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work minutes=3200
+  COM Task.Stop=2026-02-10T17:00:00
+  COM Task.Finish=2026-02-11T14:20:00
+  COM Task.PercentComplete=90
+  COM Task.ActualDuration=2880
+  COM Task.RemainingDuration=320
+SAVE OK
+SENT -> SAVED
+  Duration and work values below are minutes.
+  SAME Task/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/Finish: 2026-02-11T14:20:00 -> 2026-02-11T14:20:00
+  SAME Task/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/ActualFinish: - -> -
+  SAME Task/Stop: 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  DIFF Task/Resume: - -> 2026-02-11T08:00:00
+  DIFF Task/ResumeValid: - -> 0
+  SAME Task/PercentComplete: 90 -> 90
+  DIFF Task/PercentWorkComplete: - -> 90
+  SAME Task/Duration: 3200 -> 3200
+  SAME Task/ActualDuration: 2880 -> 2880
+  SAME Task/RemainingDuration: 320 -> 320
+  DIFF Task/Work: - -> 3200
+  DIFF Task/ActualWork: - -> 2880
+  DIFF Task/RemainingWork: - -> 320
+  SAME Task/Type: 0 -> 0
+  Stop drift workingMinutes=0 calendarMinutes=0
+  Real assignments 2 -> 2
+  SAME Assignment1/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/Finish: 2026-02-11T14:20:00 -> 2026-02-11T14:20:00
+  SAME Assignment1/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/ActualFinish: - -> -
+  SAME Assignment1/Stop: 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  DIFF Assignment1/Resume: - -> 2026-02-11T08:00:00
+  SAME Assignment1/ResumeValid: - -> -
+  SAME Assignment1/Work: 1600 -> 1600
+  SAME Assignment1/ActualWork: 1440 -> 1440
+  SAME Assignment1/RemainingWork: 160 -> 160
+  SAME Assignment1/Units: 0.5 -> 0.5
+  DIFF Assignment1/PercentWorkComplete: - -> 90
+  Assignment1 TimephasedData rows 0 -> 8
+  SAME Assignment2/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment2/Finish: 2026-02-11T14:20:00 -> 2026-02-11T14:20:00
+  SAME Assignment2/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment2/ActualFinish: - -> -
+  SAME Assignment2/Stop: 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  DIFF Assignment2/Resume: - -> 2026-02-11T08:00:00
+  SAME Assignment2/ResumeValid: - -> -
+  SAME Assignment2/Work: 1600 -> 1600
+  SAME Assignment2/ActualWork: 1440 -> 1440
+  SAME Assignment2/RemainingWork: 160 -> 160
+  SAME Assignment2/Units: 0.5 -> 0.5
+  DIFF Assignment2/PercentWorkComplete: - -> 90
+  Assignment2 TimephasedData rows 0 -> 8
+  TotalAssignment/Work: 3200 -> 3200 savedTask=3200
+  TotalAssignment/ActualWork: 2880 -> 2880 savedTask=2880
+  TotalAssignment/RemainingWork: 320 -> 320 savedTask=320
+CLASS=HOLD StopDayMoved=NO
+FILE Over-a-2-Z1 STATUS=OK
+
+================ FILE Over-a-2-Z2 ================
+BUILD start=2026-02-03T08:00:00 plannedFinish=2026-02-10T17:00:00 finish=2026-02-11T17:00:00 stop=2026-02-10T17:00:00
+  minutes=3360 done=2880 left=480 percent=86 exactPercent=85.7142857143
+  predicted integer-percent drift minutes=9.6
+  Assignment=1 units=0.5 stop= work=PT28H0M0S actual=PT24H0M0S remaining=PT4H0M0S
+  Assignment=2 units=0.5 stop= work=PT28H0M0S actual=PT24H0M0S remaining=PT4H0M0S
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work minutes=3360
+  COM Task.Stop=2026-02-11T08:09:36
+  COM Task.Finish=2026-02-11T17:00:00
+  COM Task.PercentComplete=86
+  COM Task.ActualDuration=2890
+  COM Task.RemainingDuration=470
+SAVE OK
+SENT -> SAVED
+  Duration and work values below are minutes.
+  SAME Task/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/Finish: 2026-02-11T17:00:00 -> 2026-02-11T17:00:00
+  SAME Task/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/ActualFinish: - -> -
+  DIFF Task/Stop: 2026-02-10T17:00:00 -> 2026-02-11T08:09:36
+  DIFF Task/Resume: - -> 2026-02-11T08:09:36
+  DIFF Task/ResumeValid: - -> 0
+  SAME Task/PercentComplete: 86 -> 86
+  DIFF Task/PercentWorkComplete: - -> 86
+  SAME Task/Duration: 3360 -> 3360
+  DIFF Task/ActualDuration: 2880 -> 2889.6
+  DIFF Task/RemainingDuration: 480 -> 470.4
+  DIFF Task/Work: - -> 3360
+  DIFF Task/ActualWork: - -> 2889.6
+  DIFF Task/RemainingWork: - -> 470.4
+  SAME Task/Type: 1 -> 1
+  Stop drift workingMinutes=9.6 calendarMinutes=909.6
+  Real assignments 2 -> 2
+  SAME Assignment1/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/Finish: 2026-02-11T17:00:00 -> 2026-02-11T17:00:00
+  SAME Assignment1/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/ActualFinish: - -> -
+  DIFF Assignment1/Stop: - -> 2026-02-11T08:09:36
+  DIFF Assignment1/Resume: - -> 2026-02-11T08:09:36
+  SAME Assignment1/ResumeValid: - -> -
+  SAME Assignment1/Work: 1680 -> 1680
+  DIFF Assignment1/ActualWork: 1440 -> 1444.8
+  DIFF Assignment1/RemainingWork: 240 -> 235.2
+  SAME Assignment1/Units: 0.5 -> 0.5
+  DIFF Assignment1/PercentWorkComplete: - -> 86
+  Assignment1 TimephasedData rows 0 -> 9
+  SAME Assignment2/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment2/Finish: 2026-02-11T17:00:00 -> 2026-02-11T17:00:00
+  SAME Assignment2/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment2/ActualFinish: - -> -
+  DIFF Assignment2/Stop: - -> 2026-02-11T08:09:36
+  DIFF Assignment2/Resume: - -> 2026-02-11T08:09:36
+  SAME Assignment2/ResumeValid: - -> -
+  SAME Assignment2/Work: 1680 -> 1680
+  DIFF Assignment2/ActualWork: 1440 -> 1444.8
+  DIFF Assignment2/RemainingWork: 240 -> 235.2
+  SAME Assignment2/Units: 0.5 -> 0.5
+  DIFF Assignment2/PercentWorkComplete: - -> 86
+  Assignment2 TimephasedData rows 0 -> 9
+  TotalAssignment/Work: 3360 -> 3360 savedTask=3360
+  TotalAssignment/ActualWork: 2880 -> 2889.6 savedTask=2889.6
+  TotalAssignment/RemainingWork: 480 -> 470.4 savedTask=470.4
+CLASS=CHANGED StopDayMoved=YES
+FILE Over-a-2-Z2 STATUS=OK
+
+================ FILE Over-a-2-Z3 ================
+BUILD start=2026-02-03T08:00:00 plannedFinish=2026-02-10T17:00:00 finish=2026-02-11T17:00:00 stop=2026-02-10T17:00:00
+  minutes=3360 done=2880 left=480 percent=86 exactPercent=85.7142857143
+  predicted integer-percent drift minutes=9.6
+  Assignment=1 units=0.5 stop=2026-02-10T17:00:00 work=PT28H0M0S actual=PT24H0M0S remaining=PT4H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-03T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-04T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-05T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-06T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-09T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-10T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=1 type=1 day=2026-02-11T08:00:00 work=PT4H0M0S
+  Assignment=2 units=0.5 stop=2026-02-10T17:00:00 work=PT28H0M0S actual=PT24H0M0S remaining=PT4H0M0S
+  TIMEPHASED assignment=2 type=2 day=2026-02-03T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=2 type=2 day=2026-02-04T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=2 type=2 day=2026-02-05T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=2 type=2 day=2026-02-06T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=2 type=2 day=2026-02-09T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=2 type=2 day=2026-02-10T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=2 type=1 day=2026-02-11T08:00:00 work=PT4H0M0S
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work minutes=3360
+  COM Task.Stop=2026-02-11T08:09:36
+  COM Task.Finish=2026-02-11T17:00:00
+  COM Task.PercentComplete=86
+  COM Task.ActualDuration=2890
+  COM Task.RemainingDuration=470
+SAVE OK
+SENT -> SAVED
+  Duration and work values below are minutes.
+  SAME Task/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/Finish: 2026-02-11T17:00:00 -> 2026-02-11T17:00:00
+  SAME Task/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/ActualFinish: - -> -
+  DIFF Task/Stop: 2026-02-10T17:00:00 -> 2026-02-11T08:09:36
+  DIFF Task/Resume: - -> 2026-02-11T08:09:36
+  DIFF Task/ResumeValid: - -> 0
+  SAME Task/PercentComplete: 86 -> 86
+  DIFF Task/PercentWorkComplete: - -> 86
+  SAME Task/Duration: 3360 -> 3360
+  DIFF Task/ActualDuration: 2880 -> 2889.6
+  DIFF Task/RemainingDuration: 480 -> 470.4
+  DIFF Task/Work: - -> 3360
+  DIFF Task/ActualWork: - -> 2889.6
+  DIFF Task/RemainingWork: - -> 470.4
+  SAME Task/Type: 0 -> 0
+  Stop drift workingMinutes=9.6 calendarMinutes=909.6
+  Real assignments 2 -> 2
+  SAME Assignment1/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/Finish: 2026-02-11T17:00:00 -> 2026-02-11T17:00:00
+  SAME Assignment1/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/ActualFinish: - -> -
+  DIFF Assignment1/Stop: 2026-02-10T17:00:00 -> 2026-02-11T08:09:36
+  DIFF Assignment1/Resume: - -> 2026-02-11T08:09:36
+  SAME Assignment1/ResumeValid: - -> -
+  SAME Assignment1/Work: 1680 -> 1680
+  DIFF Assignment1/ActualWork: 1440 -> 1444.8
+  DIFF Assignment1/RemainingWork: 240 -> 235.2
+  SAME Assignment1/Units: 0.5 -> 0.5
+  DIFF Assignment1/PercentWorkComplete: - -> 86
+  Assignment1 TimephasedData rows 7 -> 9
+  SAME Assignment2/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment2/Finish: 2026-02-11T17:00:00 -> 2026-02-11T17:00:00
+  SAME Assignment2/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment2/ActualFinish: - -> -
+  DIFF Assignment2/Stop: 2026-02-10T17:00:00 -> 2026-02-11T08:09:36
+  DIFF Assignment2/Resume: - -> 2026-02-11T08:09:36
+  SAME Assignment2/ResumeValid: - -> -
+  SAME Assignment2/Work: 1680 -> 1680
+  DIFF Assignment2/ActualWork: 1440 -> 1444.8
+  DIFF Assignment2/RemainingWork: 240 -> 235.2
+  SAME Assignment2/Units: 0.5 -> 0.5
+  DIFF Assignment2/PercentWorkComplete: - -> 86
+  Assignment2 TimephasedData rows 7 -> 9
+  TotalAssignment/Work: 3360 -> 3360 savedTask=3360
+  TotalAssignment/ActualWork: 2880 -> 2889.6 savedTask=2889.6
+  TotalAssignment/RemainingWork: 480 -> 470.4 savedTask=470.4
+CLASS=CHANGED StopDayMoved=YES
+FILE Over-a-2-Z3 STATUS=OK
+
+================ FILE Over-a-2-Z4 ================
+BUILD start=2026-02-03T08:00:00 plannedFinish=2026-02-10T17:00:00 finish=2026-02-11T17:00:00 stop=2026-02-10T17:00:00
+  minutes=3360 done=2880 left=480 percent=86 exactPercent=85.7142857143
+  predicted integer-percent drift minutes=9.6
+  Assignment=1 units=0.5 stop=2026-02-10T17:00:00 work=PT28H0M0S actual=PT24H0M0S remaining=PT4H0M0S
+  Assignment=2 units=0.5 stop=2026-02-10T17:00:00 work=PT28H0M0S actual=PT24H0M0S remaining=PT4H0M0S
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work minutes=3360
+  COM Task.Stop=2026-02-11T08:09:36
+  COM Task.Finish=2026-02-11T17:00:00
+  COM Task.PercentComplete=86
+  COM Task.ActualDuration=2890
+  COM Task.RemainingDuration=470
+SAVE OK
+SENT -> SAVED
+  Duration and work values below are minutes.
+  SAME Task/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/Finish: 2026-02-11T17:00:00 -> 2026-02-11T17:00:00
+  SAME Task/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/ActualFinish: - -> -
+  DIFF Task/Stop: 2026-02-10T17:00:00 -> 2026-02-11T08:09:36
+  DIFF Task/Resume: - -> 2026-02-11T08:09:36
+  DIFF Task/ResumeValid: - -> 0
+  SAME Task/PercentComplete: 86 -> 86
+  SAME Task/PercentWorkComplete: 86 -> 86
+  SAME Task/Duration: 3360 -> 3360
+  DIFF Task/ActualDuration: 2880 -> 2889.6
+  DIFF Task/RemainingDuration: 480 -> 470.4
+  DIFF Task/Work: - -> 3360
+  DIFF Task/ActualWork: - -> 2889.6
+  DIFF Task/RemainingWork: - -> 470.4
+  SAME Task/Type: 0 -> 0
+  Stop drift workingMinutes=9.6 calendarMinutes=909.6
+  Real assignments 2 -> 2
+  SAME Assignment1/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/Finish: 2026-02-11T17:00:00 -> 2026-02-11T17:00:00
+  SAME Assignment1/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/ActualFinish: - -> -
+  DIFF Assignment1/Stop: 2026-02-10T17:00:00 -> 2026-02-11T08:09:36
+  DIFF Assignment1/Resume: - -> 2026-02-11T08:09:36
+  SAME Assignment1/ResumeValid: - -> -
+  SAME Assignment1/Work: 1680 -> 1680
+  DIFF Assignment1/ActualWork: 1440 -> 1444.8
+  DIFF Assignment1/RemainingWork: 240 -> 235.2
+  SAME Assignment1/Units: 0.5 -> 0.5
+  DIFF Assignment1/PercentWorkComplete: - -> 86
+  Assignment1 TimephasedData rows 0 -> 9
+  SAME Assignment2/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment2/Finish: 2026-02-11T17:00:00 -> 2026-02-11T17:00:00
+  SAME Assignment2/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment2/ActualFinish: - -> -
+  DIFF Assignment2/Stop: 2026-02-10T17:00:00 -> 2026-02-11T08:09:36
+  DIFF Assignment2/Resume: - -> 2026-02-11T08:09:36
+  SAME Assignment2/ResumeValid: - -> -
+  SAME Assignment2/Work: 1680 -> 1680
+  DIFF Assignment2/ActualWork: 1440 -> 1444.8
+  DIFF Assignment2/RemainingWork: 240 -> 235.2
+  SAME Assignment2/Units: 0.5 -> 0.5
+  DIFF Assignment2/PercentWorkComplete: - -> 86
+  Assignment2 TimephasedData rows 0 -> 9
+  TotalAssignment/Work: 3360 -> 3360 savedTask=3360
+  TotalAssignment/ActualWork: 2880 -> 2889.6 savedTask=2889.6
+  TotalAssignment/RemainingWork: 480 -> 470.4 savedTask=470.4
+CLASS=CHANGED StopDayMoved=YES
+FILE Over-a-2-Z4 STATUS=OK
+
+================ FILE Over-b-1-Z0 ================
+BUILD start=2026-02-03T08:00:00 plannedFinish=2026-02-16T17:00:00 finish=2026-02-17T17:00:00 stop=2026-02-16T17:00:00
+  minutes=5280 done=4800 left=480 percent=91 exactPercent=90.9090909091
+  predicted integer-percent drift minutes=4.8
+  Assignment=1 units=1 stop=2026-02-16T17:00:00 work=PT88H0M0S actual=PT80H0M0S remaining=PT8H0M0S
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work minutes=5280
+  COM Task.Stop=2026-02-17T08:04:48
+  COM Task.Finish=2026-02-17T17:00:00
+  COM Task.PercentComplete=91
+  COM Task.ActualDuration=4805
+  COM Task.RemainingDuration=475
+SAVE OK
+SENT -> SAVED
+  Duration and work values below are minutes.
+  SAME Task/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/Finish: 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Task/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/ActualFinish: - -> -
+  DIFF Task/Stop: 2026-02-16T17:00:00 -> 2026-02-17T08:04:48
+  DIFF Task/Resume: - -> 2026-02-17T08:04:48
+  DIFF Task/ResumeValid: - -> 0
+  SAME Task/PercentComplete: 91 -> 91
+  DIFF Task/PercentWorkComplete: - -> 91
+  SAME Task/Duration: 5280 -> 5280
+  DIFF Task/ActualDuration: 4800 -> 4804.8
+  DIFF Task/RemainingDuration: 480 -> 475.2
+  DIFF Task/Work: - -> 5280
+  DIFF Task/ActualWork: - -> 4804.8
+  DIFF Task/RemainingWork: - -> 475.2
+  SAME Task/Type: 0 -> 0
+  Stop drift workingMinutes=4.8 calendarMinutes=904.8
+  Real assignments 1 -> 1
+  SAME Assignment1/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/Finish: 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Assignment1/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/ActualFinish: - -> -
+  DIFF Assignment1/Stop: 2026-02-16T17:00:00 -> 2026-02-17T08:04:48
+  DIFF Assignment1/Resume: - -> 2026-02-17T08:04:48
+  SAME Assignment1/ResumeValid: - -> -
+  SAME Assignment1/Work: 5280 -> 5280
+  DIFF Assignment1/ActualWork: 4800 -> 4804.8
+  DIFF Assignment1/RemainingWork: 480 -> 475.2
+  SAME Assignment1/Units: 1 -> 1
+  DIFF Assignment1/PercentWorkComplete: - -> 91
+  Assignment1 TimephasedData rows 0 -> 15
+  TotalAssignment/Work: 5280 -> 5280 savedTask=5280
+  TotalAssignment/ActualWork: 4800 -> 4804.8 savedTask=4804.8
+  TotalAssignment/RemainingWork: 480 -> 475.2 savedTask=475.2
+CLASS=CHANGED StopDayMoved=YES
+FILE Over-b-1-Z0 STATUS=OK
+
+================ FILE Over-b-1-Z1 ================
+Z1 remainingMinutes=847 exact=False percentageError=0.0008854259
+Z1 NO EXACT INTEGER PERCENT in 240..960 minutes. Using nearest.
+BUILD start=2026-02-03T08:00:00 plannedFinish=2026-02-16T17:00:00 finish=2026-02-18T15:07:00 stop=2026-02-16T17:00:00
+  minutes=5647 done=4800 left=847 percent=85 exactPercent=85.0008854259
+  predicted integer-percent drift minutes=-0.05
+  Assignment=1 units=1 stop=2026-02-16T17:00:00 work=PT94H7M0S actual=PT80H0M0S remaining=PT14H7M0S
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work minutes=5647
+  COM Task.Stop=2026-02-16T17:00:00
+  COM Task.Finish=2026-02-18T15:07:00
+  COM Task.PercentComplete=85
+  COM Task.ActualDuration=4800
+  COM Task.RemainingDuration=847
+SAVE OK
+SENT -> SAVED
+  Duration and work values below are minutes.
+  SAME Task/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/Finish: 2026-02-18T15:07:00 -> 2026-02-18T15:07:00
+  SAME Task/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/ActualFinish: - -> -
+  SAME Task/Stop: 2026-02-16T17:00:00 -> 2026-02-16T17:00:00
+  DIFF Task/Resume: - -> 2026-02-17T08:00:00
+  DIFF Task/ResumeValid: - -> 0
+  SAME Task/PercentComplete: 85 -> 85
+  DIFF Task/PercentWorkComplete: - -> 85
+  SAME Task/Duration: 5647 -> 5647
+  SAME Task/ActualDuration: 4800 -> 4800
+  SAME Task/RemainingDuration: 847 -> 847
+  DIFF Task/Work: - -> 5647
+  DIFF Task/ActualWork: - -> 4800
+  DIFF Task/RemainingWork: - -> 847
+  SAME Task/Type: 0 -> 0
+  Stop drift workingMinutes=0 calendarMinutes=0
+  Real assignments 1 -> 1
+  SAME Assignment1/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/Finish: 2026-02-18T15:07:00 -> 2026-02-18T15:07:00
+  SAME Assignment1/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/ActualFinish: - -> -
+  SAME Assignment1/Stop: 2026-02-16T17:00:00 -> 2026-02-16T17:00:00
+  DIFF Assignment1/Resume: - -> 2026-02-17T08:00:00
+  SAME Assignment1/ResumeValid: - -> -
+  SAME Assignment1/Work: 5647 -> 5647
+  SAME Assignment1/ActualWork: 4800 -> 4800
+  SAME Assignment1/RemainingWork: 847 -> 847
+  SAME Assignment1/Units: 1 -> 1
+  DIFF Assignment1/PercentWorkComplete: - -> 85
+  Assignment1 TimephasedData rows 0 -> 14
+  TotalAssignment/Work: 5647 -> 5647 savedTask=5647
+  TotalAssignment/ActualWork: 4800 -> 4800 savedTask=4800
+  TotalAssignment/RemainingWork: 847 -> 847 savedTask=847
+CLASS=HOLD StopDayMoved=NO
+FILE Over-b-1-Z1 STATUS=OK
+
+================ FILE Over-b-1-Z2 ================
+BUILD start=2026-02-03T08:00:00 plannedFinish=2026-02-16T17:00:00 finish=2026-02-17T17:00:00 stop=2026-02-16T17:00:00
+  minutes=5280 done=4800 left=480 percent=91 exactPercent=90.9090909091
+  predicted integer-percent drift minutes=4.8
+  Assignment=1 units=1 stop= work=PT88H0M0S actual=PT80H0M0S remaining=PT8H0M0S
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work minutes=5280
+  COM Task.Stop=2026-02-17T08:04:48
+  COM Task.Finish=2026-02-17T17:00:00
+  COM Task.PercentComplete=91
+  COM Task.ActualDuration=4805
+  COM Task.RemainingDuration=475
+SAVE OK
+SENT -> SAVED
+  Duration and work values below are minutes.
+  SAME Task/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/Finish: 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Task/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/ActualFinish: - -> -
+  DIFF Task/Stop: 2026-02-16T17:00:00 -> 2026-02-17T08:04:48
+  DIFF Task/Resume: - -> 2026-02-17T08:04:48
+  DIFF Task/ResumeValid: - -> 0
+  SAME Task/PercentComplete: 91 -> 91
+  DIFF Task/PercentWorkComplete: - -> 91
+  SAME Task/Duration: 5280 -> 5280
+  DIFF Task/ActualDuration: 4800 -> 4804.8
+  DIFF Task/RemainingDuration: 480 -> 475.2
+  DIFF Task/Work: - -> 5280
+  DIFF Task/ActualWork: - -> 4804.8
+  DIFF Task/RemainingWork: - -> 475.2
+  SAME Task/Type: 1 -> 1
+  Stop drift workingMinutes=4.8 calendarMinutes=904.8
+  Real assignments 1 -> 1
+  SAME Assignment1/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/Finish: 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Assignment1/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/ActualFinish: - -> -
+  DIFF Assignment1/Stop: - -> 2026-02-17T08:04:48
+  DIFF Assignment1/Resume: - -> 2026-02-17T08:04:48
+  SAME Assignment1/ResumeValid: - -> -
+  SAME Assignment1/Work: 5280 -> 5280
+  DIFF Assignment1/ActualWork: 4800 -> 4804.8
+  DIFF Assignment1/RemainingWork: 480 -> 475.2
+  SAME Assignment1/Units: 1 -> 1
+  DIFF Assignment1/PercentWorkComplete: - -> 91
+  Assignment1 TimephasedData rows 0 -> 15
+  TotalAssignment/Work: 5280 -> 5280 savedTask=5280
+  TotalAssignment/ActualWork: 4800 -> 4804.8 savedTask=4804.8
+  TotalAssignment/RemainingWork: 480 -> 475.2 savedTask=475.2
+CLASS=CHANGED StopDayMoved=YES
+FILE Over-b-1-Z2 STATUS=OK
+
+================ FILE Over-b-1-Z3 ================
+BUILD start=2026-02-03T08:00:00 plannedFinish=2026-02-16T17:00:00 finish=2026-02-17T17:00:00 stop=2026-02-16T17:00:00
+  minutes=5280 done=4800 left=480 percent=91 exactPercent=90.9090909091
+  predicted integer-percent drift minutes=4.8
+  Assignment=1 units=1 stop=2026-02-16T17:00:00 work=PT88H0M0S actual=PT80H0M0S remaining=PT8H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-03T08:00:00 work=PT8H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-04T08:00:00 work=PT8H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-05T08:00:00 work=PT8H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-06T08:00:00 work=PT8H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-09T08:00:00 work=PT8H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-10T08:00:00 work=PT8H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-11T08:00:00 work=PT8H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-12T08:00:00 work=PT8H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-13T08:00:00 work=PT8H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-16T08:00:00 work=PT8H0M0S
+  TIMEPHASED assignment=1 type=1 day=2026-02-17T08:00:00 work=PT8H0M0S
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work minutes=5280
+  COM Task.Stop=2026-02-17T08:04:48
+  COM Task.Finish=2026-02-17T17:00:00
+  COM Task.PercentComplete=91
+  COM Task.ActualDuration=4805
+  COM Task.RemainingDuration=475
+SAVE OK
+SENT -> SAVED
+  Duration and work values below are minutes.
+  SAME Task/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/Finish: 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Task/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/ActualFinish: - -> -
+  DIFF Task/Stop: 2026-02-16T17:00:00 -> 2026-02-17T08:04:48
+  DIFF Task/Resume: - -> 2026-02-17T08:04:48
+  DIFF Task/ResumeValid: - -> 0
+  SAME Task/PercentComplete: 91 -> 91
+  DIFF Task/PercentWorkComplete: - -> 91
+  SAME Task/Duration: 5280 -> 5280
+  DIFF Task/ActualDuration: 4800 -> 4804.8
+  DIFF Task/RemainingDuration: 480 -> 475.2
+  DIFF Task/Work: - -> 5280
+  DIFF Task/ActualWork: - -> 4804.8
+  DIFF Task/RemainingWork: - -> 475.2
+  SAME Task/Type: 0 -> 0
+  Stop drift workingMinutes=4.8 calendarMinutes=904.8
+  Real assignments 1 -> 1
+  SAME Assignment1/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/Finish: 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Assignment1/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/ActualFinish: - -> -
+  DIFF Assignment1/Stop: 2026-02-16T17:00:00 -> 2026-02-17T08:04:48
+  DIFF Assignment1/Resume: - -> 2026-02-17T08:04:48
+  SAME Assignment1/ResumeValid: - -> -
+  SAME Assignment1/Work: 5280 -> 5280
+  DIFF Assignment1/ActualWork: 4800 -> 4804.8
+  DIFF Assignment1/RemainingWork: 480 -> 475.2
+  SAME Assignment1/Units: 1 -> 1
+  DIFF Assignment1/PercentWorkComplete: - -> 91
+  Assignment1 TimephasedData rows 11 -> 15
+  TotalAssignment/Work: 5280 -> 5280 savedTask=5280
+  TotalAssignment/ActualWork: 4800 -> 4804.8 savedTask=4804.8
+  TotalAssignment/RemainingWork: 480 -> 475.2 savedTask=475.2
+CLASS=CHANGED StopDayMoved=YES
+FILE Over-b-1-Z3 STATUS=OK
+
+================ FILE Over-b-1-Z4 ================
+BUILD start=2026-02-03T08:00:00 plannedFinish=2026-02-16T17:00:00 finish=2026-02-17T17:00:00 stop=2026-02-16T17:00:00
+  minutes=5280 done=4800 left=480 percent=91 exactPercent=90.9090909091
+  predicted integer-percent drift minutes=4.8
+  Assignment=1 units=1 stop=2026-02-16T17:00:00 work=PT88H0M0S actual=PT80H0M0S remaining=PT8H0M0S
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work minutes=5280
+  COM Task.Stop=2026-02-17T08:04:48
+  COM Task.Finish=2026-02-17T17:00:00
+  COM Task.PercentComplete=91
+  COM Task.ActualDuration=4805
+  COM Task.RemainingDuration=475
+SAVE OK
+SENT -> SAVED
+  Duration and work values below are minutes.
+  SAME Task/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/Finish: 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Task/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/ActualFinish: - -> -
+  DIFF Task/Stop: 2026-02-16T17:00:00 -> 2026-02-17T08:04:48
+  DIFF Task/Resume: - -> 2026-02-17T08:04:48
+  DIFF Task/ResumeValid: - -> 0
+  SAME Task/PercentComplete: 91 -> 91
+  SAME Task/PercentWorkComplete: 91 -> 91
+  SAME Task/Duration: 5280 -> 5280
+  DIFF Task/ActualDuration: 4800 -> 4804.8
+  DIFF Task/RemainingDuration: 480 -> 475.2
+  DIFF Task/Work: - -> 5280
+  DIFF Task/ActualWork: - -> 4804.8
+  DIFF Task/RemainingWork: - -> 475.2
+  SAME Task/Type: 0 -> 0
+  Stop drift workingMinutes=4.8 calendarMinutes=904.8
+  Real assignments 1 -> 1
+  SAME Assignment1/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/Finish: 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Assignment1/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/ActualFinish: - -> -
+  DIFF Assignment1/Stop: 2026-02-16T17:00:00 -> 2026-02-17T08:04:48
+  DIFF Assignment1/Resume: - -> 2026-02-17T08:04:48
+  SAME Assignment1/ResumeValid: - -> -
+  SAME Assignment1/Work: 5280 -> 5280
+  DIFF Assignment1/ActualWork: 4800 -> 4804.8
+  DIFF Assignment1/RemainingWork: 480 -> 475.2
+  SAME Assignment1/Units: 1 -> 1
+  DIFF Assignment1/PercentWorkComplete: - -> 91
+  Assignment1 TimephasedData rows 0 -> 15
+  TotalAssignment/Work: 5280 -> 5280 savedTask=5280
+  TotalAssignment/ActualWork: 4800 -> 4804.8 savedTask=4804.8
+  TotalAssignment/RemainingWork: 480 -> 475.2 savedTask=475.2
+CLASS=CHANGED StopDayMoved=YES
+FILE Over-b-1-Z4 STATUS=OK
+
+================ FILE Over-b-2-Z0 ================
+BUILD start=2026-02-03T08:00:00 plannedFinish=2026-02-16T17:00:00 finish=2026-02-17T17:00:00 stop=2026-02-16T17:00:00
+  minutes=5280 done=4800 left=480 percent=91 exactPercent=90.9090909091
+  predicted integer-percent drift minutes=4.8
+  Assignment=1 units=0.5 stop=2026-02-16T17:00:00 work=PT44H0M0S actual=PT40H0M0S remaining=PT4H0M0S
+  Assignment=2 units=0.5 stop=2026-02-16T17:00:00 work=PT44H0M0S actual=PT40H0M0S remaining=PT4H0M0S
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work minutes=5280
+  COM Task.Stop=2026-02-17T08:04:48
+  COM Task.Finish=2026-02-17T17:00:00
+  COM Task.PercentComplete=91
+  COM Task.ActualDuration=4805
+  COM Task.RemainingDuration=475
+SAVE OK
+SENT -> SAVED
+  Duration and work values below are minutes.
+  SAME Task/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/Finish: 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Task/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/ActualFinish: - -> -
+  DIFF Task/Stop: 2026-02-16T17:00:00 -> 2026-02-17T08:04:48
+  DIFF Task/Resume: - -> 2026-02-17T08:04:48
+  DIFF Task/ResumeValid: - -> 0
+  SAME Task/PercentComplete: 91 -> 91
+  DIFF Task/PercentWorkComplete: - -> 91
+  SAME Task/Duration: 5280 -> 5280
+  DIFF Task/ActualDuration: 4800 -> 4804.8
+  DIFF Task/RemainingDuration: 480 -> 475.2
+  DIFF Task/Work: - -> 5280
+  DIFF Task/ActualWork: - -> 4804.8
+  DIFF Task/RemainingWork: - -> 475.2
+  SAME Task/Type: 0 -> 0
+  Stop drift workingMinutes=4.8 calendarMinutes=904.8
+  Real assignments 2 -> 2
+  SAME Assignment1/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/Finish: 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Assignment1/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/ActualFinish: - -> -
+  DIFF Assignment1/Stop: 2026-02-16T17:00:00 -> 2026-02-17T08:04:48
+  DIFF Assignment1/Resume: - -> 2026-02-17T08:04:48
+  SAME Assignment1/ResumeValid: - -> -
+  SAME Assignment1/Work: 2640 -> 2640
+  DIFF Assignment1/ActualWork: 2400 -> 2402.4
+  DIFF Assignment1/RemainingWork: 240 -> 237.6
+  SAME Assignment1/Units: 0.5 -> 0.5
+  DIFF Assignment1/PercentWorkComplete: - -> 91
+  Assignment1 TimephasedData rows 0 -> 15
+  SAME Assignment2/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment2/Finish: 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Assignment2/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment2/ActualFinish: - -> -
+  DIFF Assignment2/Stop: 2026-02-16T17:00:00 -> 2026-02-17T08:04:48
+  DIFF Assignment2/Resume: - -> 2026-02-17T08:04:48
+  SAME Assignment2/ResumeValid: - -> -
+  SAME Assignment2/Work: 2640 -> 2640
+  DIFF Assignment2/ActualWork: 2400 -> 2402.4
+  DIFF Assignment2/RemainingWork: 240 -> 237.6
+  SAME Assignment2/Units: 0.5 -> 0.5
+  DIFF Assignment2/PercentWorkComplete: - -> 91
+  Assignment2 TimephasedData rows 0 -> 15
+  TotalAssignment/Work: 5280 -> 5280 savedTask=5280
+  TotalAssignment/ActualWork: 4800 -> 4804.8 savedTask=4804.8
+  TotalAssignment/RemainingWork: 480 -> 475.2 savedTask=475.2
+CLASS=CHANGED StopDayMoved=YES
+FILE Over-b-2-Z0 STATUS=OK
+
+================ FILE Over-b-2-Z1 ================
+Z1 remainingMinutes=847 exact=False percentageError=0.0008854259
+Z1 NO EXACT INTEGER PERCENT in 240..960 minutes. Using nearest.
+BUILD start=2026-02-03T08:00:00 plannedFinish=2026-02-16T17:00:00 finish=2026-02-18T15:07:00 stop=2026-02-16T17:00:00
+  minutes=5647 done=4800 left=847 percent=85 exactPercent=85.0008854259
+  predicted integer-percent drift minutes=-0.05
+  Assignment=1 units=0.5 stop=2026-02-16T17:00:00 work=PT47H3M30S actual=PT40H0M0S remaining=PT7H3M30S
+  Assignment=2 units=0.5 stop=2026-02-16T17:00:00 work=PT47H3M30S actual=PT40H0M0S remaining=PT7H3M30S
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work minutes=5647
+  COM Task.Stop=2026-02-16T17:00:00
+  COM Task.Finish=2026-02-18T15:07:00
+  COM Task.PercentComplete=85
+  COM Task.ActualDuration=4800
+  COM Task.RemainingDuration=847
+SAVE OK
+SENT -> SAVED
+  Duration and work values below are minutes.
+  SAME Task/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/Finish: 2026-02-18T15:07:00 -> 2026-02-18T15:07:00
+  SAME Task/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/ActualFinish: - -> -
+  SAME Task/Stop: 2026-02-16T17:00:00 -> 2026-02-16T17:00:00
+  DIFF Task/Resume: - -> 2026-02-17T08:00:00
+  DIFF Task/ResumeValid: - -> 0
+  SAME Task/PercentComplete: 85 -> 85
+  DIFF Task/PercentWorkComplete: - -> 85
+  SAME Task/Duration: 5647 -> 5647
+  SAME Task/ActualDuration: 4800 -> 4800
+  SAME Task/RemainingDuration: 847 -> 847
+  DIFF Task/Work: - -> 5647
+  DIFF Task/ActualWork: - -> 4800
+  DIFF Task/RemainingWork: - -> 847
+  SAME Task/Type: 0 -> 0
+  Stop drift workingMinutes=0 calendarMinutes=0
+  Real assignments 2 -> 2
+  SAME Assignment1/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/Finish: 2026-02-18T15:07:00 -> 2026-02-18T15:07:00
+  SAME Assignment1/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/ActualFinish: - -> -
+  SAME Assignment1/Stop: 2026-02-16T17:00:00 -> 2026-02-16T17:00:00
+  DIFF Assignment1/Resume: - -> 2026-02-17T08:00:00
+  SAME Assignment1/ResumeValid: - -> -
+  SAME Assignment1/Work: 2823.5 -> 2823.5
+  SAME Assignment1/ActualWork: 2400 -> 2400
+  SAME Assignment1/RemainingWork: 423.5 -> 423.5
+  SAME Assignment1/Units: 0.5 -> 0.5
+  DIFF Assignment1/PercentWorkComplete: - -> 85
+  Assignment1 TimephasedData rows 0 -> 14
+  SAME Assignment2/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment2/Finish: 2026-02-18T15:07:00 -> 2026-02-18T15:07:00
+  SAME Assignment2/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment2/ActualFinish: - -> -
+  SAME Assignment2/Stop: 2026-02-16T17:00:00 -> 2026-02-16T17:00:00
+  DIFF Assignment2/Resume: - -> 2026-02-17T08:00:00
+  SAME Assignment2/ResumeValid: - -> -
+  SAME Assignment2/Work: 2823.5 -> 2823.5
+  SAME Assignment2/ActualWork: 2400 -> 2400
+  SAME Assignment2/RemainingWork: 423.5 -> 423.5
+  SAME Assignment2/Units: 0.5 -> 0.5
+  DIFF Assignment2/PercentWorkComplete: - -> 85
+  Assignment2 TimephasedData rows 0 -> 14
+  TotalAssignment/Work: 5647 -> 5647 savedTask=5647
+  TotalAssignment/ActualWork: 4800 -> 4800 savedTask=4800
+  TotalAssignment/RemainingWork: 847 -> 847 savedTask=847
+CLASS=HOLD StopDayMoved=NO
+FILE Over-b-2-Z1 STATUS=OK
+
+================ FILE Over-b-2-Z2 ================
+BUILD start=2026-02-03T08:00:00 plannedFinish=2026-02-16T17:00:00 finish=2026-02-17T17:00:00 stop=2026-02-16T17:00:00
+  minutes=5280 done=4800 left=480 percent=91 exactPercent=90.9090909091
+  predicted integer-percent drift minutes=4.8
+  Assignment=1 units=0.5 stop= work=PT44H0M0S actual=PT40H0M0S remaining=PT4H0M0S
+  Assignment=2 units=0.5 stop= work=PT44H0M0S actual=PT40H0M0S remaining=PT4H0M0S
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work minutes=5280
+  COM Task.Stop=2026-02-17T08:04:48
+  COM Task.Finish=2026-02-17T17:00:00
+  COM Task.PercentComplete=91
+  COM Task.ActualDuration=4805
+  COM Task.RemainingDuration=475
+SAVE OK
+SENT -> SAVED
+  Duration and work values below are minutes.
+  SAME Task/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/Finish: 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Task/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/ActualFinish: - -> -
+  DIFF Task/Stop: 2026-02-16T17:00:00 -> 2026-02-17T08:04:48
+  DIFF Task/Resume: - -> 2026-02-17T08:04:48
+  DIFF Task/ResumeValid: - -> 0
+  SAME Task/PercentComplete: 91 -> 91
+  DIFF Task/PercentWorkComplete: - -> 91
+  SAME Task/Duration: 5280 -> 5280
+  DIFF Task/ActualDuration: 4800 -> 4804.8
+  DIFF Task/RemainingDuration: 480 -> 475.2
+  DIFF Task/Work: - -> 5280
+  DIFF Task/ActualWork: - -> 4804.8
+  DIFF Task/RemainingWork: - -> 475.2
+  SAME Task/Type: 1 -> 1
+  Stop drift workingMinutes=4.8 calendarMinutes=904.8
+  Real assignments 2 -> 2
+  SAME Assignment1/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/Finish: 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Assignment1/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/ActualFinish: - -> -
+  DIFF Assignment1/Stop: - -> 2026-02-17T08:04:48
+  DIFF Assignment1/Resume: - -> 2026-02-17T08:04:48
+  SAME Assignment1/ResumeValid: - -> -
+  SAME Assignment1/Work: 2640 -> 2640
+  DIFF Assignment1/ActualWork: 2400 -> 2402.4
+  DIFF Assignment1/RemainingWork: 240 -> 237.6
+  SAME Assignment1/Units: 0.5 -> 0.5
+  DIFF Assignment1/PercentWorkComplete: - -> 91
+  Assignment1 TimephasedData rows 0 -> 15
+  SAME Assignment2/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment2/Finish: 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Assignment2/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment2/ActualFinish: - -> -
+  DIFF Assignment2/Stop: - -> 2026-02-17T08:04:48
+  DIFF Assignment2/Resume: - -> 2026-02-17T08:04:48
+  SAME Assignment2/ResumeValid: - -> -
+  SAME Assignment2/Work: 2640 -> 2640
+  DIFF Assignment2/ActualWork: 2400 -> 2402.4
+  DIFF Assignment2/RemainingWork: 240 -> 237.6
+  SAME Assignment2/Units: 0.5 -> 0.5
+  DIFF Assignment2/PercentWorkComplete: - -> 91
+  Assignment2 TimephasedData rows 0 -> 15
+  TotalAssignment/Work: 5280 -> 5280 savedTask=5280
+  TotalAssignment/ActualWork: 4800 -> 4804.8 savedTask=4804.8
+  TotalAssignment/RemainingWork: 480 -> 475.2 savedTask=475.2
+CLASS=CHANGED StopDayMoved=YES
+FILE Over-b-2-Z2 STATUS=OK
+
+================ FILE Over-b-2-Z3 ================
+BUILD start=2026-02-03T08:00:00 plannedFinish=2026-02-16T17:00:00 finish=2026-02-17T17:00:00 stop=2026-02-16T17:00:00
+  minutes=5280 done=4800 left=480 percent=91 exactPercent=90.9090909091
+  predicted integer-percent drift minutes=4.8
+  Assignment=1 units=0.5 stop=2026-02-16T17:00:00 work=PT44H0M0S actual=PT40H0M0S remaining=PT4H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-03T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-04T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-05T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-06T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-09T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-10T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-11T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-12T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-13T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-16T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=1 type=1 day=2026-02-17T08:00:00 work=PT4H0M0S
+  Assignment=2 units=0.5 stop=2026-02-16T17:00:00 work=PT44H0M0S actual=PT40H0M0S remaining=PT4H0M0S
+  TIMEPHASED assignment=2 type=2 day=2026-02-03T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=2 type=2 day=2026-02-04T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=2 type=2 day=2026-02-05T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=2 type=2 day=2026-02-06T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=2 type=2 day=2026-02-09T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=2 type=2 day=2026-02-10T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=2 type=2 day=2026-02-11T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=2 type=2 day=2026-02-12T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=2 type=2 day=2026-02-13T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=2 type=2 day=2026-02-16T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=2 type=1 day=2026-02-17T08:00:00 work=PT4H0M0S
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work minutes=5280
+  COM Task.Stop=2026-02-17T08:04:48
+  COM Task.Finish=2026-02-17T17:00:00
+  COM Task.PercentComplete=91
+  COM Task.ActualDuration=4805
+  COM Task.RemainingDuration=475
+SAVE OK
+SENT -> SAVED
+  Duration and work values below are minutes.
+  SAME Task/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/Finish: 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Task/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/ActualFinish: - -> -
+  DIFF Task/Stop: 2026-02-16T17:00:00 -> 2026-02-17T08:04:48
+  DIFF Task/Resume: - -> 2026-02-17T08:04:48
+  DIFF Task/ResumeValid: - -> 0
+  SAME Task/PercentComplete: 91 -> 91
+  DIFF Task/PercentWorkComplete: - -> 91
+  SAME Task/Duration: 5280 -> 5280
+  DIFF Task/ActualDuration: 4800 -> 4804.8
+  DIFF Task/RemainingDuration: 480 -> 475.2
+  DIFF Task/Work: - -> 5280
+  DIFF Task/ActualWork: - -> 4804.8
+  DIFF Task/RemainingWork: - -> 475.2
+  SAME Task/Type: 0 -> 0
+  Stop drift workingMinutes=4.8 calendarMinutes=904.8
+  Real assignments 2 -> 2
+  SAME Assignment1/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/Finish: 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Assignment1/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/ActualFinish: - -> -
+  DIFF Assignment1/Stop: 2026-02-16T17:00:00 -> 2026-02-17T08:04:48
+  DIFF Assignment1/Resume: - -> 2026-02-17T08:04:48
+  SAME Assignment1/ResumeValid: - -> -
+  SAME Assignment1/Work: 2640 -> 2640
+  DIFF Assignment1/ActualWork: 2400 -> 2402.4
+  DIFF Assignment1/RemainingWork: 240 -> 237.6
+  SAME Assignment1/Units: 0.5 -> 0.5
+  DIFF Assignment1/PercentWorkComplete: - -> 91
+  Assignment1 TimephasedData rows 11 -> 15
+  SAME Assignment2/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment2/Finish: 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Assignment2/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment2/ActualFinish: - -> -
+  DIFF Assignment2/Stop: 2026-02-16T17:00:00 -> 2026-02-17T08:04:48
+  DIFF Assignment2/Resume: - -> 2026-02-17T08:04:48
+  SAME Assignment2/ResumeValid: - -> -
+  SAME Assignment2/Work: 2640 -> 2640
+  DIFF Assignment2/ActualWork: 2400 -> 2402.4
+  DIFF Assignment2/RemainingWork: 240 -> 237.6
+  SAME Assignment2/Units: 0.5 -> 0.5
+  DIFF Assignment2/PercentWorkComplete: - -> 91
+  Assignment2 TimephasedData rows 11 -> 15
+  TotalAssignment/Work: 5280 -> 5280 savedTask=5280
+  TotalAssignment/ActualWork: 4800 -> 4804.8 savedTask=4804.8
+  TotalAssignment/RemainingWork: 480 -> 475.2 savedTask=475.2
+CLASS=CHANGED StopDayMoved=YES
+FILE Over-b-2-Z3 STATUS=OK
+
+================ FILE Over-b-2-Z4 ================
+BUILD start=2026-02-03T08:00:00 plannedFinish=2026-02-16T17:00:00 finish=2026-02-17T17:00:00 stop=2026-02-16T17:00:00
+  minutes=5280 done=4800 left=480 percent=91 exactPercent=90.9090909091
+  predicted integer-percent drift minutes=4.8
+  Assignment=1 units=0.5 stop=2026-02-16T17:00:00 work=PT44H0M0S actual=PT40H0M0S remaining=PT4H0M0S
+  Assignment=2 units=0.5 stop=2026-02-16T17:00:00 work=PT44H0M0S actual=PT40H0M0S remaining=PT4H0M0S
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work minutes=5280
+  COM Task.Stop=2026-02-17T08:04:48
+  COM Task.Finish=2026-02-17T17:00:00
+  COM Task.PercentComplete=91
+  COM Task.ActualDuration=4805
+  COM Task.RemainingDuration=475
+SAVE OK
+SENT -> SAVED
+  Duration and work values below are minutes.
+  SAME Task/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/Finish: 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Task/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/ActualFinish: - -> -
+  DIFF Task/Stop: 2026-02-16T17:00:00 -> 2026-02-17T08:04:48
+  DIFF Task/Resume: - -> 2026-02-17T08:04:48
+  DIFF Task/ResumeValid: - -> 0
+  SAME Task/PercentComplete: 91 -> 91
+  SAME Task/PercentWorkComplete: 91 -> 91
+  SAME Task/Duration: 5280 -> 5280
+  DIFF Task/ActualDuration: 4800 -> 4804.8
+  DIFF Task/RemainingDuration: 480 -> 475.2
+  DIFF Task/Work: - -> 5280
+  DIFF Task/ActualWork: - -> 4804.8
+  DIFF Task/RemainingWork: - -> 475.2
+  SAME Task/Type: 0 -> 0
+  Stop drift workingMinutes=4.8 calendarMinutes=904.8
+  Real assignments 2 -> 2
+  SAME Assignment1/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/Finish: 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Assignment1/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/ActualFinish: - -> -
+  DIFF Assignment1/Stop: 2026-02-16T17:00:00 -> 2026-02-17T08:04:48
+  DIFF Assignment1/Resume: - -> 2026-02-17T08:04:48
+  SAME Assignment1/ResumeValid: - -> -
+  SAME Assignment1/Work: 2640 -> 2640
+  DIFF Assignment1/ActualWork: 2400 -> 2402.4
+  DIFF Assignment1/RemainingWork: 240 -> 237.6
+  SAME Assignment1/Units: 0.5 -> 0.5
+  DIFF Assignment1/PercentWorkComplete: - -> 91
+  Assignment1 TimephasedData rows 0 -> 15
+  SAME Assignment2/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment2/Finish: 2026-02-17T17:00:00 -> 2026-02-17T17:00:00
+  SAME Assignment2/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment2/ActualFinish: - -> -
+  DIFF Assignment2/Stop: 2026-02-16T17:00:00 -> 2026-02-17T08:04:48
+  DIFF Assignment2/Resume: - -> 2026-02-17T08:04:48
+  SAME Assignment2/ResumeValid: - -> -
+  SAME Assignment2/Work: 2640 -> 2640
+  DIFF Assignment2/ActualWork: 2400 -> 2402.4
+  DIFF Assignment2/RemainingWork: 240 -> 237.6
+  SAME Assignment2/Units: 0.5 -> 0.5
+  DIFF Assignment2/PercentWorkComplete: - -> 91
+  Assignment2 TimephasedData rows 0 -> 15
+  TotalAssignment/Work: 5280 -> 5280 savedTask=5280
+  TotalAssignment/ActualWork: 4800 -> 4804.8 savedTask=4804.8
+  TotalAssignment/RemainingWork: 480 -> 475.2 savedTask=475.2
+CLASS=CHANGED StopDayMoved=YES
+FILE Over-b-2-Z4 STATUS=OK
+
+================ FILE Over-c-1-Z0 ================
+BUILD start=2026-02-03T08:00:00 plannedFinish=2026-02-18T17:00:00 finish=2026-02-19T17:00:00 stop=2026-02-18T17:00:00
+  minutes=6240 done=5760 left=480 percent=92 exactPercent=92.3076923077
+  predicted integer-percent drift minutes=-19.2
+  Assignment=1 units=1 stop=2026-02-18T17:00:00 work=PT104H0M0S actual=PT96H0M0S remaining=PT8H0M0S
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work minutes=6240
+  COM Task.Stop=2026-02-18T16:40:48
+  COM Task.Finish=2026-02-19T17:00:00
+  COM Task.PercentComplete=92
+  COM Task.ActualDuration=5741
+  COM Task.RemainingDuration=499
+SAVE OK
+SENT -> SAVED
+  Duration and work values below are minutes.
+  SAME Task/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/Finish: 2026-02-19T17:00:00 -> 2026-02-19T17:00:00
+  SAME Task/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/ActualFinish: - -> -
+  DIFF Task/Stop: 2026-02-18T17:00:00 -> 2026-02-18T16:40:48
+  DIFF Task/Resume: - -> 2026-02-18T16:40:48
+  DIFF Task/ResumeValid: - -> 0
+  SAME Task/PercentComplete: 92 -> 92
+  DIFF Task/PercentWorkComplete: - -> 92
+  SAME Task/Duration: 6240 -> 6240
+  DIFF Task/ActualDuration: 5760 -> 5740.8
+  DIFF Task/RemainingDuration: 480 -> 499.2
+  DIFF Task/Work: - -> 6240
+  DIFF Task/ActualWork: - -> 5740.8
+  DIFF Task/RemainingWork: - -> 499.2
+  SAME Task/Type: 0 -> 0
+  Stop drift workingMinutes=-19.2 calendarMinutes=-19.2
+  Real assignments 1 -> 1
+  SAME Assignment1/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/Finish: 2026-02-19T17:00:00 -> 2026-02-19T17:00:00
+  SAME Assignment1/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/ActualFinish: - -> -
+  DIFF Assignment1/Stop: 2026-02-18T17:00:00 -> 2026-02-18T16:40:48
+  DIFF Assignment1/Resume: - -> 2026-02-18T16:40:48
+  SAME Assignment1/ResumeValid: - -> -
+  SAME Assignment1/Work: 6240 -> 6240
+  DIFF Assignment1/ActualWork: 5760 -> 5740.8
+  DIFF Assignment1/RemainingWork: 480 -> 499.2
+  SAME Assignment1/Units: 1 -> 1
+  DIFF Assignment1/PercentWorkComplete: - -> 92
+  Assignment1 TimephasedData rows 0 -> 16
+  TotalAssignment/Work: 6240 -> 6240 savedTask=6240
+  TotalAssignment/ActualWork: 5760 -> 5740.8 savedTask=5740.8
+  TotalAssignment/RemainingWork: 480 -> 499.2 savedTask=499.2
+CLASS=CHANGED StopDayMoved=NO
+FILE Over-c-1-Z0 STATUS=OK
+
+================ FILE Over-c-1-Z1 ================
+Z1 remainingMinutes=240 exact=True percentageError=0
+BUILD start=2026-02-03T08:00:00 plannedFinish=2026-02-18T17:00:00 finish=2026-02-19T12:00:00 stop=2026-02-18T17:00:00
+  minutes=6000 done=5760 left=240 percent=96 exactPercent=96
+  predicted integer-percent drift minutes=0
+  Assignment=1 units=1 stop=2026-02-18T17:00:00 work=PT100H0M0S actual=PT96H0M0S remaining=PT4H0M0S
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work minutes=6000
+  COM Task.Stop=2026-02-18T17:00:00
+  COM Task.Finish=2026-02-19T12:00:00
+  COM Task.PercentComplete=96
+  COM Task.ActualDuration=5760
+  COM Task.RemainingDuration=240
+SAVE OK
+SENT -> SAVED
+  Duration and work values below are minutes.
+  SAME Task/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/Finish: 2026-02-19T12:00:00 -> 2026-02-19T12:00:00
+  SAME Task/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/ActualFinish: - -> -
+  SAME Task/Stop: 2026-02-18T17:00:00 -> 2026-02-18T17:00:00
+  DIFF Task/Resume: - -> 2026-02-19T08:00:00
+  DIFF Task/ResumeValid: - -> 0
+  SAME Task/PercentComplete: 96 -> 96
+  DIFF Task/PercentWorkComplete: - -> 96
+  SAME Task/Duration: 6000 -> 6000
+  SAME Task/ActualDuration: 5760 -> 5760
+  SAME Task/RemainingDuration: 240 -> 240
+  DIFF Task/Work: - -> 6000
+  DIFF Task/ActualWork: - -> 5760
+  DIFF Task/RemainingWork: - -> 240
+  SAME Task/Type: 0 -> 0
+  Stop drift workingMinutes=0 calendarMinutes=0
+  Real assignments 1 -> 1
+  SAME Assignment1/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/Finish: 2026-02-19T12:00:00 -> 2026-02-19T12:00:00
+  SAME Assignment1/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/ActualFinish: - -> -
+  SAME Assignment1/Stop: 2026-02-18T17:00:00 -> 2026-02-18T17:00:00
+  DIFF Assignment1/Resume: - -> 2026-02-19T08:00:00
+  SAME Assignment1/ResumeValid: - -> -
+  SAME Assignment1/Work: 6000 -> 6000
+  SAME Assignment1/ActualWork: 5760 -> 5760
+  SAME Assignment1/RemainingWork: 240 -> 240
+  SAME Assignment1/Units: 1 -> 1
+  DIFF Assignment1/PercentWorkComplete: - -> 96
+  Assignment1 TimephasedData rows 0 -> 15
+  TotalAssignment/Work: 6000 -> 6000 savedTask=6000
+  TotalAssignment/ActualWork: 5760 -> 5760 savedTask=5760
+  TotalAssignment/RemainingWork: 240 -> 240 savedTask=240
+CLASS=HOLD StopDayMoved=NO
+FILE Over-c-1-Z1 STATUS=OK
+
+================ FILE Over-c-1-Z2 ================
+BUILD start=2026-02-03T08:00:00 plannedFinish=2026-02-18T17:00:00 finish=2026-02-19T17:00:00 stop=2026-02-18T17:00:00
+  minutes=6240 done=5760 left=480 percent=92 exactPercent=92.3076923077
+  predicted integer-percent drift minutes=-19.2
+  Assignment=1 units=1 stop= work=PT104H0M0S actual=PT96H0M0S remaining=PT8H0M0S
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work minutes=6240
+  COM Task.Stop=2026-02-18T16:40:48
+  COM Task.Finish=2026-02-19T17:00:00
+  COM Task.PercentComplete=92
+  COM Task.ActualDuration=5741
+  COM Task.RemainingDuration=499
+SAVE OK
+SENT -> SAVED
+  Duration and work values below are minutes.
+  SAME Task/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/Finish: 2026-02-19T17:00:00 -> 2026-02-19T17:00:00
+  SAME Task/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/ActualFinish: - -> -
+  DIFF Task/Stop: 2026-02-18T17:00:00 -> 2026-02-18T16:40:48
+  DIFF Task/Resume: - -> 2026-02-18T16:40:48
+  DIFF Task/ResumeValid: - -> 0
+  SAME Task/PercentComplete: 92 -> 92
+  DIFF Task/PercentWorkComplete: - -> 92
+  SAME Task/Duration: 6240 -> 6240
+  DIFF Task/ActualDuration: 5760 -> 5740.8
+  DIFF Task/RemainingDuration: 480 -> 499.2
+  DIFF Task/Work: - -> 6240
+  DIFF Task/ActualWork: - -> 5740.8
+  DIFF Task/RemainingWork: - -> 499.2
+  SAME Task/Type: 1 -> 1
+  Stop drift workingMinutes=-19.2 calendarMinutes=-19.2
+  Real assignments 1 -> 1
+  SAME Assignment1/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/Finish: 2026-02-19T17:00:00 -> 2026-02-19T17:00:00
+  SAME Assignment1/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/ActualFinish: - -> -
+  DIFF Assignment1/Stop: - -> 2026-02-18T16:40:48
+  DIFF Assignment1/Resume: - -> 2026-02-18T16:40:48
+  SAME Assignment1/ResumeValid: - -> -
+  SAME Assignment1/Work: 6240 -> 6240
+  DIFF Assignment1/ActualWork: 5760 -> 5740.8
+  DIFF Assignment1/RemainingWork: 480 -> 499.2
+  SAME Assignment1/Units: 1 -> 1
+  DIFF Assignment1/PercentWorkComplete: - -> 92
+  Assignment1 TimephasedData rows 0 -> 16
+  TotalAssignment/Work: 6240 -> 6240 savedTask=6240
+  TotalAssignment/ActualWork: 5760 -> 5740.8 savedTask=5740.8
+  TotalAssignment/RemainingWork: 480 -> 499.2 savedTask=499.2
+CLASS=CHANGED StopDayMoved=NO
+FILE Over-c-1-Z2 STATUS=OK
+
+================ FILE Over-c-1-Z3 ================
+BUILD start=2026-02-03T08:00:00 plannedFinish=2026-02-18T17:00:00 finish=2026-02-19T17:00:00 stop=2026-02-18T17:00:00
+  minutes=6240 done=5760 left=480 percent=92 exactPercent=92.3076923077
+  predicted integer-percent drift minutes=-19.2
+  Assignment=1 units=1 stop=2026-02-18T17:00:00 work=PT104H0M0S actual=PT96H0M0S remaining=PT8H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-03T08:00:00 work=PT8H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-04T08:00:00 work=PT8H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-05T08:00:00 work=PT8H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-06T08:00:00 work=PT8H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-09T08:00:00 work=PT8H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-10T08:00:00 work=PT8H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-11T08:00:00 work=PT8H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-12T08:00:00 work=PT8H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-13T08:00:00 work=PT8H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-16T08:00:00 work=PT8H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-17T08:00:00 work=PT8H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-18T08:00:00 work=PT8H0M0S
+  TIMEPHASED assignment=1 type=1 day=2026-02-19T08:00:00 work=PT8H0M0S
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work minutes=6240
+  COM Task.Stop=2026-02-18T16:40:48
+  COM Task.Finish=2026-02-19T17:00:00
+  COM Task.PercentComplete=92
+  COM Task.ActualDuration=5741
+  COM Task.RemainingDuration=499
+SAVE OK
+SENT -> SAVED
+  Duration and work values below are minutes.
+  SAME Task/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/Finish: 2026-02-19T17:00:00 -> 2026-02-19T17:00:00
+  SAME Task/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/ActualFinish: - -> -
+  DIFF Task/Stop: 2026-02-18T17:00:00 -> 2026-02-18T16:40:48
+  DIFF Task/Resume: - -> 2026-02-18T16:40:48
+  DIFF Task/ResumeValid: - -> 0
+  SAME Task/PercentComplete: 92 -> 92
+  DIFF Task/PercentWorkComplete: - -> 92
+  SAME Task/Duration: 6240 -> 6240
+  DIFF Task/ActualDuration: 5760 -> 5740.8
+  DIFF Task/RemainingDuration: 480 -> 499.2
+  DIFF Task/Work: - -> 6240
+  DIFF Task/ActualWork: - -> 5740.8
+  DIFF Task/RemainingWork: - -> 499.2
+  SAME Task/Type: 0 -> 0
+  Stop drift workingMinutes=-19.2 calendarMinutes=-19.2
+  Real assignments 1 -> 1
+  SAME Assignment1/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/Finish: 2026-02-19T17:00:00 -> 2026-02-19T17:00:00
+  SAME Assignment1/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/ActualFinish: - -> -
+  DIFF Assignment1/Stop: 2026-02-18T17:00:00 -> 2026-02-18T16:40:48
+  DIFF Assignment1/Resume: - -> 2026-02-18T16:40:48
+  SAME Assignment1/ResumeValid: - -> -
+  SAME Assignment1/Work: 6240 -> 6240
+  DIFF Assignment1/ActualWork: 5760 -> 5740.8
+  DIFF Assignment1/RemainingWork: 480 -> 499.2
+  SAME Assignment1/Units: 1 -> 1
+  DIFF Assignment1/PercentWorkComplete: - -> 92
+  Assignment1 TimephasedData rows 13 -> 16
+  TotalAssignment/Work: 6240 -> 6240 savedTask=6240
+  TotalAssignment/ActualWork: 5760 -> 5740.8 savedTask=5740.8
+  TotalAssignment/RemainingWork: 480 -> 499.2 savedTask=499.2
+CLASS=CHANGED StopDayMoved=NO
+FILE Over-c-1-Z3 STATUS=OK
+
+================ FILE Over-c-1-Z4 ================
+BUILD start=2026-02-03T08:00:00 plannedFinish=2026-02-18T17:00:00 finish=2026-02-19T17:00:00 stop=2026-02-18T17:00:00
+  minutes=6240 done=5760 left=480 percent=92 exactPercent=92.3076923077
+  predicted integer-percent drift minutes=-19.2
+  Assignment=1 units=1 stop=2026-02-18T17:00:00 work=PT104H0M0S actual=PT96H0M0S remaining=PT8H0M0S
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work minutes=6240
+  COM Task.Stop=2026-02-18T16:40:48
+  COM Task.Finish=2026-02-19T17:00:00
+  COM Task.PercentComplete=92
+  COM Task.ActualDuration=5741
+  COM Task.RemainingDuration=499
+SAVE OK
+SENT -> SAVED
+  Duration and work values below are minutes.
+  SAME Task/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/Finish: 2026-02-19T17:00:00 -> 2026-02-19T17:00:00
+  SAME Task/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/ActualFinish: - -> -
+  DIFF Task/Stop: 2026-02-18T17:00:00 -> 2026-02-18T16:40:48
+  DIFF Task/Resume: - -> 2026-02-18T16:40:48
+  DIFF Task/ResumeValid: - -> 0
+  SAME Task/PercentComplete: 92 -> 92
+  SAME Task/PercentWorkComplete: 92 -> 92
+  SAME Task/Duration: 6240 -> 6240
+  DIFF Task/ActualDuration: 5760 -> 5740.8
+  DIFF Task/RemainingDuration: 480 -> 499.2
+  DIFF Task/Work: - -> 6240
+  DIFF Task/ActualWork: - -> 5740.8
+  DIFF Task/RemainingWork: - -> 499.2
+  SAME Task/Type: 0 -> 0
+  Stop drift workingMinutes=-19.2 calendarMinutes=-19.2
+  Real assignments 1 -> 1
+  SAME Assignment1/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/Finish: 2026-02-19T17:00:00 -> 2026-02-19T17:00:00
+  SAME Assignment1/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/ActualFinish: - -> -
+  DIFF Assignment1/Stop: 2026-02-18T17:00:00 -> 2026-02-18T16:40:48
+  DIFF Assignment1/Resume: - -> 2026-02-18T16:40:48
+  SAME Assignment1/ResumeValid: - -> -
+  SAME Assignment1/Work: 6240 -> 6240
+  DIFF Assignment1/ActualWork: 5760 -> 5740.8
+  DIFF Assignment1/RemainingWork: 480 -> 499.2
+  SAME Assignment1/Units: 1 -> 1
+  DIFF Assignment1/PercentWorkComplete: - -> 92
+  Assignment1 TimephasedData rows 0 -> 16
+  TotalAssignment/Work: 6240 -> 6240 savedTask=6240
+  TotalAssignment/ActualWork: 5760 -> 5740.8 savedTask=5740.8
+  TotalAssignment/RemainingWork: 480 -> 499.2 savedTask=499.2
+CLASS=CHANGED StopDayMoved=NO
+FILE Over-c-1-Z4 STATUS=OK
+
+================ FILE Over-c-2-Z0 ================
+BUILD start=2026-02-03T08:00:00 plannedFinish=2026-02-18T17:00:00 finish=2026-02-19T17:00:00 stop=2026-02-18T17:00:00
+  minutes=6240 done=5760 left=480 percent=92 exactPercent=92.3076923077
+  predicted integer-percent drift minutes=-19.2
+  Assignment=1 units=0.5 stop=2026-02-18T17:00:00 work=PT52H0M0S actual=PT48H0M0S remaining=PT4H0M0S
+  Assignment=2 units=0.5 stop=2026-02-18T17:00:00 work=PT52H0M0S actual=PT48H0M0S remaining=PT4H0M0S
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work minutes=6240
+  COM Task.Stop=2026-02-18T16:40:48
+  COM Task.Finish=2026-02-19T17:00:00
+  COM Task.PercentComplete=92
+  COM Task.ActualDuration=5741
+  COM Task.RemainingDuration=499
+SAVE OK
+SENT -> SAVED
+  Duration and work values below are minutes.
+  SAME Task/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/Finish: 2026-02-19T17:00:00 -> 2026-02-19T17:00:00
+  SAME Task/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/ActualFinish: - -> -
+  DIFF Task/Stop: 2026-02-18T17:00:00 -> 2026-02-18T16:40:48
+  DIFF Task/Resume: - -> 2026-02-18T16:40:48
+  DIFF Task/ResumeValid: - -> 0
+  SAME Task/PercentComplete: 92 -> 92
+  DIFF Task/PercentWorkComplete: - -> 92
+  SAME Task/Duration: 6240 -> 6240
+  DIFF Task/ActualDuration: 5760 -> 5740.8
+  DIFF Task/RemainingDuration: 480 -> 499.2
+  DIFF Task/Work: - -> 6240
+  DIFF Task/ActualWork: - -> 5740.8
+  DIFF Task/RemainingWork: - -> 499.2
+  SAME Task/Type: 0 -> 0
+  Stop drift workingMinutes=-19.2 calendarMinutes=-19.2
+  Real assignments 2 -> 2
+  SAME Assignment1/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/Finish: 2026-02-19T17:00:00 -> 2026-02-19T17:00:00
+  SAME Assignment1/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/ActualFinish: - -> -
+  DIFF Assignment1/Stop: 2026-02-18T17:00:00 -> 2026-02-18T16:40:48
+  DIFF Assignment1/Resume: - -> 2026-02-18T16:40:48
+  SAME Assignment1/ResumeValid: - -> -
+  SAME Assignment1/Work: 3120 -> 3120
+  DIFF Assignment1/ActualWork: 2880 -> 2870.4
+  DIFF Assignment1/RemainingWork: 240 -> 249.6
+  SAME Assignment1/Units: 0.5 -> 0.5
+  DIFF Assignment1/PercentWorkComplete: - -> 92
+  Assignment1 TimephasedData rows 0 -> 16
+  SAME Assignment2/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment2/Finish: 2026-02-19T17:00:00 -> 2026-02-19T17:00:00
+  SAME Assignment2/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment2/ActualFinish: - -> -
+  DIFF Assignment2/Stop: 2026-02-18T17:00:00 -> 2026-02-18T16:40:48
+  DIFF Assignment2/Resume: - -> 2026-02-18T16:40:48
+  SAME Assignment2/ResumeValid: - -> -
+  SAME Assignment2/Work: 3120 -> 3120
+  DIFF Assignment2/ActualWork: 2880 -> 2870.4
+  DIFF Assignment2/RemainingWork: 240 -> 249.6
+  SAME Assignment2/Units: 0.5 -> 0.5
+  DIFF Assignment2/PercentWorkComplete: - -> 92
+  Assignment2 TimephasedData rows 0 -> 16
+  TotalAssignment/Work: 6240 -> 6240 savedTask=6240
+  TotalAssignment/ActualWork: 5760 -> 5740.8 savedTask=5740.8
+  TotalAssignment/RemainingWork: 480 -> 499.2 savedTask=499.2
+CLASS=CHANGED StopDayMoved=NO
+FILE Over-c-2-Z0 STATUS=OK
+
+================ FILE Over-c-2-Z1 ================
+Z1 remainingMinutes=240 exact=True percentageError=0
+BUILD start=2026-02-03T08:00:00 plannedFinish=2026-02-18T17:00:00 finish=2026-02-19T12:00:00 stop=2026-02-18T17:00:00
+  minutes=6000 done=5760 left=240 percent=96 exactPercent=96
+  predicted integer-percent drift minutes=0
+  Assignment=1 units=0.5 stop=2026-02-18T17:00:00 work=PT50H0M0S actual=PT48H0M0S remaining=PT2H0M0S
+  Assignment=2 units=0.5 stop=2026-02-18T17:00:00 work=PT50H0M0S actual=PT48H0M0S remaining=PT2H0M0S
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work minutes=6000
+  COM Task.Stop=2026-02-18T17:00:00
+  COM Task.Finish=2026-02-19T12:00:00
+  COM Task.PercentComplete=96
+  COM Task.ActualDuration=5760
+  COM Task.RemainingDuration=240
+SAVE OK
+SENT -> SAVED
+  Duration and work values below are minutes.
+  SAME Task/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/Finish: 2026-02-19T12:00:00 -> 2026-02-19T12:00:00
+  SAME Task/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/ActualFinish: - -> -
+  SAME Task/Stop: 2026-02-18T17:00:00 -> 2026-02-18T17:00:00
+  DIFF Task/Resume: - -> 2026-02-19T08:00:00
+  DIFF Task/ResumeValid: - -> 0
+  SAME Task/PercentComplete: 96 -> 96
+  DIFF Task/PercentWorkComplete: - -> 96
+  SAME Task/Duration: 6000 -> 6000
+  SAME Task/ActualDuration: 5760 -> 5760
+  SAME Task/RemainingDuration: 240 -> 240
+  DIFF Task/Work: - -> 6000
+  DIFF Task/ActualWork: - -> 5760
+  DIFF Task/RemainingWork: - -> 240
+  SAME Task/Type: 0 -> 0
+  Stop drift workingMinutes=0 calendarMinutes=0
+  Real assignments 2 -> 2
+  SAME Assignment1/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/Finish: 2026-02-19T12:00:00 -> 2026-02-19T12:00:00
+  SAME Assignment1/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/ActualFinish: - -> -
+  SAME Assignment1/Stop: 2026-02-18T17:00:00 -> 2026-02-18T17:00:00
+  DIFF Assignment1/Resume: - -> 2026-02-19T08:00:00
+  SAME Assignment1/ResumeValid: - -> -
+  SAME Assignment1/Work: 3000 -> 3000
+  SAME Assignment1/ActualWork: 2880 -> 2880
+  SAME Assignment1/RemainingWork: 120 -> 120
+  SAME Assignment1/Units: 0.5 -> 0.5
+  DIFF Assignment1/PercentWorkComplete: - -> 96
+  Assignment1 TimephasedData rows 0 -> 15
+  SAME Assignment2/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment2/Finish: 2026-02-19T12:00:00 -> 2026-02-19T12:00:00
+  SAME Assignment2/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment2/ActualFinish: - -> -
+  SAME Assignment2/Stop: 2026-02-18T17:00:00 -> 2026-02-18T17:00:00
+  DIFF Assignment2/Resume: - -> 2026-02-19T08:00:00
+  SAME Assignment2/ResumeValid: - -> -
+  SAME Assignment2/Work: 3000 -> 3000
+  SAME Assignment2/ActualWork: 2880 -> 2880
+  SAME Assignment2/RemainingWork: 120 -> 120
+  SAME Assignment2/Units: 0.5 -> 0.5
+  DIFF Assignment2/PercentWorkComplete: - -> 96
+  Assignment2 TimephasedData rows 0 -> 15
+  TotalAssignment/Work: 6000 -> 6000 savedTask=6000
+  TotalAssignment/ActualWork: 5760 -> 5760 savedTask=5760
+  TotalAssignment/RemainingWork: 240 -> 240 savedTask=240
+CLASS=HOLD StopDayMoved=NO
+FILE Over-c-2-Z1 STATUS=OK
+
+================ FILE Over-c-2-Z2 ================
+BUILD start=2026-02-03T08:00:00 plannedFinish=2026-02-18T17:00:00 finish=2026-02-19T17:00:00 stop=2026-02-18T17:00:00
+  minutes=6240 done=5760 left=480 percent=92 exactPercent=92.3076923077
+  predicted integer-percent drift minutes=-19.2
+  Assignment=1 units=0.5 stop= work=PT52H0M0S actual=PT48H0M0S remaining=PT4H0M0S
+  Assignment=2 units=0.5 stop= work=PT52H0M0S actual=PT48H0M0S remaining=PT4H0M0S
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work minutes=6240
+  COM Task.Stop=2026-02-18T16:40:48
+  COM Task.Finish=2026-02-19T17:00:00
+  COM Task.PercentComplete=92
+  COM Task.ActualDuration=5741
+  COM Task.RemainingDuration=499
+SAVE OK
+SENT -> SAVED
+  Duration and work values below are minutes.
+  SAME Task/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/Finish: 2026-02-19T17:00:00 -> 2026-02-19T17:00:00
+  SAME Task/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/ActualFinish: - -> -
+  DIFF Task/Stop: 2026-02-18T17:00:00 -> 2026-02-18T16:40:48
+  DIFF Task/Resume: - -> 2026-02-18T16:40:48
+  DIFF Task/ResumeValid: - -> 0
+  SAME Task/PercentComplete: 92 -> 92
+  DIFF Task/PercentWorkComplete: - -> 92
+  SAME Task/Duration: 6240 -> 6240
+  DIFF Task/ActualDuration: 5760 -> 5740.8
+  DIFF Task/RemainingDuration: 480 -> 499.2
+  DIFF Task/Work: - -> 6240
+  DIFF Task/ActualWork: - -> 5740.8
+  DIFF Task/RemainingWork: - -> 499.2
+  SAME Task/Type: 1 -> 1
+  Stop drift workingMinutes=-19.2 calendarMinutes=-19.2
+  Real assignments 2 -> 2
+  SAME Assignment1/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/Finish: 2026-02-19T17:00:00 -> 2026-02-19T17:00:00
+  SAME Assignment1/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/ActualFinish: - -> -
+  DIFF Assignment1/Stop: - -> 2026-02-18T16:40:48
+  DIFF Assignment1/Resume: - -> 2026-02-18T16:40:48
+  SAME Assignment1/ResumeValid: - -> -
+  SAME Assignment1/Work: 3120 -> 3120
+  DIFF Assignment1/ActualWork: 2880 -> 2870.4
+  DIFF Assignment1/RemainingWork: 240 -> 249.6
+  SAME Assignment1/Units: 0.5 -> 0.5
+  DIFF Assignment1/PercentWorkComplete: - -> 92
+  Assignment1 TimephasedData rows 0 -> 16
+  SAME Assignment2/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment2/Finish: 2026-02-19T17:00:00 -> 2026-02-19T17:00:00
+  SAME Assignment2/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment2/ActualFinish: - -> -
+  DIFF Assignment2/Stop: - -> 2026-02-18T16:40:48
+  DIFF Assignment2/Resume: - -> 2026-02-18T16:40:48
+  SAME Assignment2/ResumeValid: - -> -
+  SAME Assignment2/Work: 3120 -> 3120
+  DIFF Assignment2/ActualWork: 2880 -> 2870.4
+  DIFF Assignment2/RemainingWork: 240 -> 249.6
+  SAME Assignment2/Units: 0.5 -> 0.5
+  DIFF Assignment2/PercentWorkComplete: - -> 92
+  Assignment2 TimephasedData rows 0 -> 16
+  TotalAssignment/Work: 6240 -> 6240 savedTask=6240
+  TotalAssignment/ActualWork: 5760 -> 5740.8 savedTask=5740.8
+  TotalAssignment/RemainingWork: 480 -> 499.2 savedTask=499.2
+CLASS=CHANGED StopDayMoved=NO
+FILE Over-c-2-Z2 STATUS=OK
+
+================ FILE Over-c-2-Z3 ================
+BUILD start=2026-02-03T08:00:00 plannedFinish=2026-02-18T17:00:00 finish=2026-02-19T17:00:00 stop=2026-02-18T17:00:00
+  minutes=6240 done=5760 left=480 percent=92 exactPercent=92.3076923077
+  predicted integer-percent drift minutes=-19.2
+  Assignment=1 units=0.5 stop=2026-02-18T17:00:00 work=PT52H0M0S actual=PT48H0M0S remaining=PT4H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-03T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-04T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-05T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-06T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-09T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-10T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-11T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-12T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-13T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-16T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-17T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-18T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=1 type=1 day=2026-02-19T08:00:00 work=PT4H0M0S
+  Assignment=2 units=0.5 stop=2026-02-18T17:00:00 work=PT52H0M0S actual=PT48H0M0S remaining=PT4H0M0S
+  TIMEPHASED assignment=2 type=2 day=2026-02-03T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=2 type=2 day=2026-02-04T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=2 type=2 day=2026-02-05T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=2 type=2 day=2026-02-06T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=2 type=2 day=2026-02-09T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=2 type=2 day=2026-02-10T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=2 type=2 day=2026-02-11T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=2 type=2 day=2026-02-12T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=2 type=2 day=2026-02-13T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=2 type=2 day=2026-02-16T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=2 type=2 day=2026-02-17T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=2 type=2 day=2026-02-18T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=2 type=1 day=2026-02-19T08:00:00 work=PT4H0M0S
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work minutes=6240
+  COM Task.Stop=2026-02-18T16:40:48
+  COM Task.Finish=2026-02-19T17:00:00
+  COM Task.PercentComplete=92
+  COM Task.ActualDuration=5741
+  COM Task.RemainingDuration=499
+SAVE OK
+SENT -> SAVED
+  Duration and work values below are minutes.
+  SAME Task/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/Finish: 2026-02-19T17:00:00 -> 2026-02-19T17:00:00
+  SAME Task/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/ActualFinish: - -> -
+  DIFF Task/Stop: 2026-02-18T17:00:00 -> 2026-02-18T16:40:48
+  DIFF Task/Resume: - -> 2026-02-18T16:40:48
+  DIFF Task/ResumeValid: - -> 0
+  SAME Task/PercentComplete: 92 -> 92
+  DIFF Task/PercentWorkComplete: - -> 92
+  SAME Task/Duration: 6240 -> 6240
+  DIFF Task/ActualDuration: 5760 -> 5740.8
+  DIFF Task/RemainingDuration: 480 -> 499.2
+  DIFF Task/Work: - -> 6240
+  DIFF Task/ActualWork: - -> 5740.8
+  DIFF Task/RemainingWork: - -> 499.2
+  SAME Task/Type: 0 -> 0
+  Stop drift workingMinutes=-19.2 calendarMinutes=-19.2
+  Real assignments 2 -> 2
+  SAME Assignment1/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/Finish: 2026-02-19T17:00:00 -> 2026-02-19T17:00:00
+  SAME Assignment1/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/ActualFinish: - -> -
+  DIFF Assignment1/Stop: 2026-02-18T17:00:00 -> 2026-02-18T16:40:48
+  DIFF Assignment1/Resume: - -> 2026-02-18T16:40:48
+  SAME Assignment1/ResumeValid: - -> -
+  SAME Assignment1/Work: 3120 -> 3120
+  DIFF Assignment1/ActualWork: 2880 -> 2870.4
+  DIFF Assignment1/RemainingWork: 240 -> 249.6
+  SAME Assignment1/Units: 0.5 -> 0.5
+  DIFF Assignment1/PercentWorkComplete: - -> 92
+  Assignment1 TimephasedData rows 13 -> 16
+  SAME Assignment2/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment2/Finish: 2026-02-19T17:00:00 -> 2026-02-19T17:00:00
+  SAME Assignment2/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment2/ActualFinish: - -> -
+  DIFF Assignment2/Stop: 2026-02-18T17:00:00 -> 2026-02-18T16:40:48
+  DIFF Assignment2/Resume: - -> 2026-02-18T16:40:48
+  SAME Assignment2/ResumeValid: - -> -
+  SAME Assignment2/Work: 3120 -> 3120
+  DIFF Assignment2/ActualWork: 2880 -> 2870.4
+  DIFF Assignment2/RemainingWork: 240 -> 249.6
+  SAME Assignment2/Units: 0.5 -> 0.5
+  DIFF Assignment2/PercentWorkComplete: - -> 92
+  Assignment2 TimephasedData rows 13 -> 16
+  TotalAssignment/Work: 6240 -> 6240 savedTask=6240
+  TotalAssignment/ActualWork: 5760 -> 5740.8 savedTask=5740.8
+  TotalAssignment/RemainingWork: 480 -> 499.2 savedTask=499.2
+CLASS=CHANGED StopDayMoved=NO
+FILE Over-c-2-Z3 STATUS=OK
+
+================ FILE Over-c-2-Z4 ================
+BUILD start=2026-02-03T08:00:00 plannedFinish=2026-02-18T17:00:00 finish=2026-02-19T17:00:00 stop=2026-02-18T17:00:00
+  minutes=6240 done=5760 left=480 percent=92 exactPercent=92.3076923077
+  predicted integer-percent drift minutes=-19.2
+  Assignment=1 units=0.5 stop=2026-02-18T17:00:00 work=PT52H0M0S actual=PT48H0M0S remaining=PT4H0M0S
+  Assignment=2 units=0.5 stop=2026-02-18T17:00:00 work=PT52H0M0S actual=PT48H0M0S remaining=PT4H0M0S
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work minutes=6240
+  COM Task.Stop=2026-02-18T16:40:48
+  COM Task.Finish=2026-02-19T17:00:00
+  COM Task.PercentComplete=92
+  COM Task.ActualDuration=5741
+  COM Task.RemainingDuration=499
+SAVE OK
+SENT -> SAVED
+  Duration and work values below are minutes.
+  SAME Task/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/Finish: 2026-02-19T17:00:00 -> 2026-02-19T17:00:00
+  SAME Task/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/ActualFinish: - -> -
+  DIFF Task/Stop: 2026-02-18T17:00:00 -> 2026-02-18T16:40:48
+  DIFF Task/Resume: - -> 2026-02-18T16:40:48
+  DIFF Task/ResumeValid: - -> 0
+  SAME Task/PercentComplete: 92 -> 92
+  SAME Task/PercentWorkComplete: 92 -> 92
+  SAME Task/Duration: 6240 -> 6240
+  DIFF Task/ActualDuration: 5760 -> 5740.8
+  DIFF Task/RemainingDuration: 480 -> 499.2
+  DIFF Task/Work: - -> 6240
+  DIFF Task/ActualWork: - -> 5740.8
+  DIFF Task/RemainingWork: - -> 499.2
+  SAME Task/Type: 0 -> 0
+  Stop drift workingMinutes=-19.2 calendarMinutes=-19.2
+  Real assignments 2 -> 2
+  SAME Assignment1/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/Finish: 2026-02-19T17:00:00 -> 2026-02-19T17:00:00
+  SAME Assignment1/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/ActualFinish: - -> -
+  DIFF Assignment1/Stop: 2026-02-18T17:00:00 -> 2026-02-18T16:40:48
+  DIFF Assignment1/Resume: - -> 2026-02-18T16:40:48
+  SAME Assignment1/ResumeValid: - -> -
+  SAME Assignment1/Work: 3120 -> 3120
+  DIFF Assignment1/ActualWork: 2880 -> 2870.4
+  DIFF Assignment1/RemainingWork: 240 -> 249.6
+  SAME Assignment1/Units: 0.5 -> 0.5
+  DIFF Assignment1/PercentWorkComplete: - -> 92
+  Assignment1 TimephasedData rows 0 -> 16
+  SAME Assignment2/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment2/Finish: 2026-02-19T17:00:00 -> 2026-02-19T17:00:00
+  SAME Assignment2/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment2/ActualFinish: - -> -
+  DIFF Assignment2/Stop: 2026-02-18T17:00:00 -> 2026-02-18T16:40:48
+  DIFF Assignment2/Resume: - -> 2026-02-18T16:40:48
+  SAME Assignment2/ResumeValid: - -> -
+  SAME Assignment2/Work: 3120 -> 3120
+  DIFF Assignment2/ActualWork: 2880 -> 2870.4
+  DIFF Assignment2/RemainingWork: 240 -> 249.6
+  SAME Assignment2/Units: 0.5 -> 0.5
+  DIFF Assignment2/PercentWorkComplete: - -> 92
+  Assignment2 TimephasedData rows 0 -> 16
+  TotalAssignment/Work: 6240 -> 6240 savedTask=6240
+  TotalAssignment/ActualWork: 5760 -> 5740.8 savedTask=5740.8
+  TotalAssignment/RemainingWork: 480 -> 499.2 savedTask=499.2
+CLASS=CHANGED StopDayMoved=NO
+FILE Over-c-2-Z4 STATUS=OK
+
+================ FILE Over-d-1-Z0 ================
+BUILD start=2026-02-03T08:00:00 plannedFinish=2026-02-05T17:00:00 finish=2026-02-06T17:00:00 stop=2026-02-05T17:00:00
+  minutes=1920 done=1440 left=480 percent=75 exactPercent=75
+  predicted integer-percent drift minutes=0
+  Assignment=1 units=1 stop=2026-02-05T17:00:00 work=PT32H0M0S actual=PT24H0M0S remaining=PT8H0M0S
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work minutes=1920
+  COM Task.Stop=2026-02-05T17:00:00
+  COM Task.Finish=2026-02-06T17:00:00
+  COM Task.PercentComplete=75
+  COM Task.ActualDuration=1440
+  COM Task.RemainingDuration=480
+SAVE OK
+SENT -> SAVED
+  Duration and work values below are minutes.
+  SAME Task/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/Finish: 2026-02-06T17:00:00 -> 2026-02-06T17:00:00
+  SAME Task/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/ActualFinish: - -> -
+  SAME Task/Stop: 2026-02-05T17:00:00 -> 2026-02-05T17:00:00
+  DIFF Task/Resume: - -> 2026-02-06T08:00:00
+  DIFF Task/ResumeValid: - -> 0
+  SAME Task/PercentComplete: 75 -> 75
+  DIFF Task/PercentWorkComplete: - -> 75
+  SAME Task/Duration: 1920 -> 1920
+  SAME Task/ActualDuration: 1440 -> 1440
+  SAME Task/RemainingDuration: 480 -> 480
+  DIFF Task/Work: - -> 1920
+  DIFF Task/ActualWork: - -> 1440
+  DIFF Task/RemainingWork: - -> 480
+  SAME Task/Type: 0 -> 0
+  Stop drift workingMinutes=0 calendarMinutes=0
+  Real assignments 1 -> 1
+  SAME Assignment1/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/Finish: 2026-02-06T17:00:00 -> 2026-02-06T17:00:00
+  SAME Assignment1/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/ActualFinish: - -> -
+  SAME Assignment1/Stop: 2026-02-05T17:00:00 -> 2026-02-05T17:00:00
+  DIFF Assignment1/Resume: - -> 2026-02-06T08:00:00
+  SAME Assignment1/ResumeValid: - -> -
+  SAME Assignment1/Work: 1920 -> 1920
+  SAME Assignment1/ActualWork: 1440 -> 1440
+  SAME Assignment1/RemainingWork: 480 -> 480
+  SAME Assignment1/Units: 1 -> 1
+  DIFF Assignment1/PercentWorkComplete: - -> 75
+  Assignment1 TimephasedData rows 0 -> 4
+  TotalAssignment/Work: 1920 -> 1920 savedTask=1920
+  TotalAssignment/ActualWork: 1440 -> 1440 savedTask=1440
+  TotalAssignment/RemainingWork: 480 -> 480 savedTask=480
+CLASS=HOLD StopDayMoved=NO
+FILE Over-d-1-Z0 STATUS=OK
+
+================ FILE Over-d-1-Z1 ================
+Z1 remainingMinutes=480 exact=True percentageError=0
+BUILD start=2026-02-03T08:00:00 plannedFinish=2026-02-05T17:00:00 finish=2026-02-06T17:00:00 stop=2026-02-05T17:00:00
+  minutes=1920 done=1440 left=480 percent=75 exactPercent=75
+  predicted integer-percent drift minutes=0
+  Assignment=1 units=1 stop=2026-02-05T17:00:00 work=PT32H0M0S actual=PT24H0M0S remaining=PT8H0M0S
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work minutes=1920
+  COM Task.Stop=2026-02-05T17:00:00
+  COM Task.Finish=2026-02-06T17:00:00
+  COM Task.PercentComplete=75
+  COM Task.ActualDuration=1440
+  COM Task.RemainingDuration=480
+SAVE OK
+SENT -> SAVED
+  Duration and work values below are minutes.
+  SAME Task/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/Finish: 2026-02-06T17:00:00 -> 2026-02-06T17:00:00
+  SAME Task/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/ActualFinish: - -> -
+  SAME Task/Stop: 2026-02-05T17:00:00 -> 2026-02-05T17:00:00
+  DIFF Task/Resume: - -> 2026-02-06T08:00:00
+  DIFF Task/ResumeValid: - -> 0
+  SAME Task/PercentComplete: 75 -> 75
+  DIFF Task/PercentWorkComplete: - -> 75
+  SAME Task/Duration: 1920 -> 1920
+  SAME Task/ActualDuration: 1440 -> 1440
+  SAME Task/RemainingDuration: 480 -> 480
+  DIFF Task/Work: - -> 1920
+  DIFF Task/ActualWork: - -> 1440
+  DIFF Task/RemainingWork: - -> 480
+  SAME Task/Type: 0 -> 0
+  Stop drift workingMinutes=0 calendarMinutes=0
+  Real assignments 1 -> 1
+  SAME Assignment1/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/Finish: 2026-02-06T17:00:00 -> 2026-02-06T17:00:00
+  SAME Assignment1/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/ActualFinish: - -> -
+  SAME Assignment1/Stop: 2026-02-05T17:00:00 -> 2026-02-05T17:00:00
+  DIFF Assignment1/Resume: - -> 2026-02-06T08:00:00
+  SAME Assignment1/ResumeValid: - -> -
+  SAME Assignment1/Work: 1920 -> 1920
+  SAME Assignment1/ActualWork: 1440 -> 1440
+  SAME Assignment1/RemainingWork: 480 -> 480
+  SAME Assignment1/Units: 1 -> 1
+  DIFF Assignment1/PercentWorkComplete: - -> 75
+  Assignment1 TimephasedData rows 0 -> 4
+  TotalAssignment/Work: 1920 -> 1920 savedTask=1920
+  TotalAssignment/ActualWork: 1440 -> 1440 savedTask=1440
+  TotalAssignment/RemainingWork: 480 -> 480 savedTask=480
+CLASS=HOLD StopDayMoved=NO
+FILE Over-d-1-Z1 STATUS=OK
+
+================ FILE Over-d-1-Z2 ================
+BUILD start=2026-02-03T08:00:00 plannedFinish=2026-02-05T17:00:00 finish=2026-02-06T17:00:00 stop=2026-02-05T17:00:00
+  minutes=1920 done=1440 left=480 percent=75 exactPercent=75
+  predicted integer-percent drift minutes=0
+  Assignment=1 units=1 stop= work=PT32H0M0S actual=PT24H0M0S remaining=PT8H0M0S
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work minutes=1920
+  COM Task.Stop=2026-02-05T17:00:00
+  COM Task.Finish=2026-02-06T17:00:00
+  COM Task.PercentComplete=75
+  COM Task.ActualDuration=1440
+  COM Task.RemainingDuration=480
+SAVE OK
+SENT -> SAVED
+  Duration and work values below are minutes.
+  SAME Task/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/Finish: 2026-02-06T17:00:00 -> 2026-02-06T17:00:00
+  SAME Task/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/ActualFinish: - -> -
+  SAME Task/Stop: 2026-02-05T17:00:00 -> 2026-02-05T17:00:00
+  DIFF Task/Resume: - -> 2026-02-06T08:00:00
+  DIFF Task/ResumeValid: - -> 0
+  SAME Task/PercentComplete: 75 -> 75
+  DIFF Task/PercentWorkComplete: - -> 75
+  SAME Task/Duration: 1920 -> 1920
+  SAME Task/ActualDuration: 1440 -> 1440
+  SAME Task/RemainingDuration: 480 -> 480
+  DIFF Task/Work: - -> 1920
+  DIFF Task/ActualWork: - -> 1440
+  DIFF Task/RemainingWork: - -> 480
+  SAME Task/Type: 1 -> 1
+  Stop drift workingMinutes=0 calendarMinutes=0
+  Real assignments 1 -> 1
+  SAME Assignment1/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/Finish: 2026-02-06T17:00:00 -> 2026-02-06T17:00:00
+  SAME Assignment1/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/ActualFinish: - -> -
+  DIFF Assignment1/Stop: - -> 2026-02-05T17:00:00
+  DIFF Assignment1/Resume: - -> 2026-02-06T08:00:00
+  SAME Assignment1/ResumeValid: - -> -
+  SAME Assignment1/Work: 1920 -> 1920
+  SAME Assignment1/ActualWork: 1440 -> 1440
+  SAME Assignment1/RemainingWork: 480 -> 480
+  SAME Assignment1/Units: 1 -> 1
+  DIFF Assignment1/PercentWorkComplete: - -> 75
+  Assignment1 TimephasedData rows 0 -> 4
+  TotalAssignment/Work: 1920 -> 1920 savedTask=1920
+  TotalAssignment/ActualWork: 1440 -> 1440 savedTask=1440
+  TotalAssignment/RemainingWork: 480 -> 480 savedTask=480
+CLASS=HOLD StopDayMoved=NO
+FILE Over-d-1-Z2 STATUS=OK
+
+================ FILE Over-d-1-Z3 ================
+BUILD start=2026-02-03T08:00:00 plannedFinish=2026-02-05T17:00:00 finish=2026-02-06T17:00:00 stop=2026-02-05T17:00:00
+  minutes=1920 done=1440 left=480 percent=75 exactPercent=75
+  predicted integer-percent drift minutes=0
+  Assignment=1 units=1 stop=2026-02-05T17:00:00 work=PT32H0M0S actual=PT24H0M0S remaining=PT8H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-03T08:00:00 work=PT8H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-04T08:00:00 work=PT8H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-05T08:00:00 work=PT8H0M0S
+  TIMEPHASED assignment=1 type=1 day=2026-02-06T08:00:00 work=PT8H0M0S
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work minutes=1920
+  COM Task.Stop=2026-02-05T17:00:00
+  COM Task.Finish=2026-02-06T17:00:00
+  COM Task.PercentComplete=75
+  COM Task.ActualDuration=1440
+  COM Task.RemainingDuration=480
+SAVE OK
+SENT -> SAVED
+  Duration and work values below are minutes.
+  SAME Task/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/Finish: 2026-02-06T17:00:00 -> 2026-02-06T17:00:00
+  SAME Task/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/ActualFinish: - -> -
+  SAME Task/Stop: 2026-02-05T17:00:00 -> 2026-02-05T17:00:00
+  DIFF Task/Resume: - -> 2026-02-06T08:00:00
+  DIFF Task/ResumeValid: - -> 0
+  SAME Task/PercentComplete: 75 -> 75
+  DIFF Task/PercentWorkComplete: - -> 75
+  SAME Task/Duration: 1920 -> 1920
+  SAME Task/ActualDuration: 1440 -> 1440
+  SAME Task/RemainingDuration: 480 -> 480
+  DIFF Task/Work: - -> 1920
+  DIFF Task/ActualWork: - -> 1440
+  DIFF Task/RemainingWork: - -> 480
+  SAME Task/Type: 0 -> 0
+  Stop drift workingMinutes=0 calendarMinutes=0
+  Real assignments 1 -> 1
+  SAME Assignment1/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/Finish: 2026-02-06T17:00:00 -> 2026-02-06T17:00:00
+  SAME Assignment1/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/ActualFinish: - -> -
+  SAME Assignment1/Stop: 2026-02-05T17:00:00 -> 2026-02-05T17:00:00
+  DIFF Assignment1/Resume: - -> 2026-02-06T08:00:00
+  SAME Assignment1/ResumeValid: - -> -
+  SAME Assignment1/Work: 1920 -> 1920
+  SAME Assignment1/ActualWork: 1440 -> 1440
+  SAME Assignment1/RemainingWork: 480 -> 480
+  SAME Assignment1/Units: 1 -> 1
+  DIFF Assignment1/PercentWorkComplete: - -> 75
+  Assignment1 TimephasedData rows 4 -> 4
+  TotalAssignment/Work: 1920 -> 1920 savedTask=1920
+  TotalAssignment/ActualWork: 1440 -> 1440 savedTask=1440
+  TotalAssignment/RemainingWork: 480 -> 480 savedTask=480
+CLASS=HOLD StopDayMoved=NO
+FILE Over-d-1-Z3 STATUS=OK
+
+================ FILE Over-d-1-Z4 ================
+BUILD start=2026-02-03T08:00:00 plannedFinish=2026-02-05T17:00:00 finish=2026-02-06T17:00:00 stop=2026-02-05T17:00:00
+  minutes=1920 done=1440 left=480 percent=75 exactPercent=75
+  predicted integer-percent drift minutes=0
+  Assignment=1 units=1 stop=2026-02-05T17:00:00 work=PT32H0M0S actual=PT24H0M0S remaining=PT8H0M0S
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work minutes=1920
+  COM Task.Stop=2026-02-05T17:00:00
+  COM Task.Finish=2026-02-06T17:00:00
+  COM Task.PercentComplete=75
+  COM Task.ActualDuration=1440
+  COM Task.RemainingDuration=480
+SAVE OK
+SENT -> SAVED
+  Duration and work values below are minutes.
+  SAME Task/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/Finish: 2026-02-06T17:00:00 -> 2026-02-06T17:00:00
+  SAME Task/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/ActualFinish: - -> -
+  SAME Task/Stop: 2026-02-05T17:00:00 -> 2026-02-05T17:00:00
+  DIFF Task/Resume: - -> 2026-02-06T08:00:00
+  DIFF Task/ResumeValid: - -> 0
+  SAME Task/PercentComplete: 75 -> 75
+  SAME Task/PercentWorkComplete: 75 -> 75
+  SAME Task/Duration: 1920 -> 1920
+  SAME Task/ActualDuration: 1440 -> 1440
+  SAME Task/RemainingDuration: 480 -> 480
+  DIFF Task/Work: - -> 1920
+  DIFF Task/ActualWork: - -> 1440
+  DIFF Task/RemainingWork: - -> 480
+  SAME Task/Type: 0 -> 0
+  Stop drift workingMinutes=0 calendarMinutes=0
+  Real assignments 1 -> 1
+  SAME Assignment1/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/Finish: 2026-02-06T17:00:00 -> 2026-02-06T17:00:00
+  SAME Assignment1/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/ActualFinish: - -> -
+  SAME Assignment1/Stop: 2026-02-05T17:00:00 -> 2026-02-05T17:00:00
+  DIFF Assignment1/Resume: - -> 2026-02-06T08:00:00
+  SAME Assignment1/ResumeValid: - -> -
+  SAME Assignment1/Work: 1920 -> 1920
+  SAME Assignment1/ActualWork: 1440 -> 1440
+  SAME Assignment1/RemainingWork: 480 -> 480
+  SAME Assignment1/Units: 1 -> 1
+  DIFF Assignment1/PercentWorkComplete: - -> 75
+  Assignment1 TimephasedData rows 0 -> 4
+  TotalAssignment/Work: 1920 -> 1920 savedTask=1920
+  TotalAssignment/ActualWork: 1440 -> 1440 savedTask=1440
+  TotalAssignment/RemainingWork: 480 -> 480 savedTask=480
+CLASS=HOLD StopDayMoved=NO
+FILE Over-d-1-Z4 STATUS=OK
+
+================ FILE Over-d-2-Z0 ================
+BUILD start=2026-02-03T08:00:00 plannedFinish=2026-02-05T17:00:00 finish=2026-02-06T17:00:00 stop=2026-02-05T17:00:00
+  minutes=1920 done=1440 left=480 percent=75 exactPercent=75
+  predicted integer-percent drift minutes=0
+  Assignment=1 units=0.5 stop=2026-02-05T17:00:00 work=PT16H0M0S actual=PT12H0M0S remaining=PT4H0M0S
+  Assignment=2 units=0.5 stop=2026-02-05T17:00:00 work=PT16H0M0S actual=PT12H0M0S remaining=PT4H0M0S
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work minutes=1920
+  COM Task.Stop=2026-02-05T17:00:00
+  COM Task.Finish=2026-02-06T17:00:00
+  COM Task.PercentComplete=75
+  COM Task.ActualDuration=1440
+  COM Task.RemainingDuration=480
+SAVE OK
+SENT -> SAVED
+  Duration and work values below are minutes.
+  SAME Task/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/Finish: 2026-02-06T17:00:00 -> 2026-02-06T17:00:00
+  SAME Task/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/ActualFinish: - -> -
+  SAME Task/Stop: 2026-02-05T17:00:00 -> 2026-02-05T17:00:00
+  DIFF Task/Resume: - -> 2026-02-06T08:00:00
+  DIFF Task/ResumeValid: - -> 0
+  SAME Task/PercentComplete: 75 -> 75
+  DIFF Task/PercentWorkComplete: - -> 75
+  SAME Task/Duration: 1920 -> 1920
+  SAME Task/ActualDuration: 1440 -> 1440
+  SAME Task/RemainingDuration: 480 -> 480
+  DIFF Task/Work: - -> 1920
+  DIFF Task/ActualWork: - -> 1440
+  DIFF Task/RemainingWork: - -> 480
+  SAME Task/Type: 0 -> 0
+  Stop drift workingMinutes=0 calendarMinutes=0
+  Real assignments 2 -> 2
+  SAME Assignment1/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/Finish: 2026-02-06T17:00:00 -> 2026-02-06T17:00:00
+  SAME Assignment1/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/ActualFinish: - -> -
+  SAME Assignment1/Stop: 2026-02-05T17:00:00 -> 2026-02-05T17:00:00
+  DIFF Assignment1/Resume: - -> 2026-02-06T08:00:00
+  SAME Assignment1/ResumeValid: - -> -
+  SAME Assignment1/Work: 960 -> 960
+  SAME Assignment1/ActualWork: 720 -> 720
+  SAME Assignment1/RemainingWork: 240 -> 240
+  SAME Assignment1/Units: 0.5 -> 0.5
+  DIFF Assignment1/PercentWorkComplete: - -> 75
+  Assignment1 TimephasedData rows 0 -> 4
+  SAME Assignment2/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment2/Finish: 2026-02-06T17:00:00 -> 2026-02-06T17:00:00
+  SAME Assignment2/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment2/ActualFinish: - -> -
+  SAME Assignment2/Stop: 2026-02-05T17:00:00 -> 2026-02-05T17:00:00
+  DIFF Assignment2/Resume: - -> 2026-02-06T08:00:00
+  SAME Assignment2/ResumeValid: - -> -
+  SAME Assignment2/Work: 960 -> 960
+  SAME Assignment2/ActualWork: 720 -> 720
+  SAME Assignment2/RemainingWork: 240 -> 240
+  SAME Assignment2/Units: 0.5 -> 0.5
+  DIFF Assignment2/PercentWorkComplete: - -> 75
+  Assignment2 TimephasedData rows 0 -> 4
+  TotalAssignment/Work: 1920 -> 1920 savedTask=1920
+  TotalAssignment/ActualWork: 1440 -> 1440 savedTask=1440
+  TotalAssignment/RemainingWork: 480 -> 480 savedTask=480
+CLASS=HOLD StopDayMoved=NO
+FILE Over-d-2-Z0 STATUS=OK
+
+================ FILE Over-d-2-Z1 ================
+Z1 remainingMinutes=480 exact=True percentageError=0
+BUILD start=2026-02-03T08:00:00 plannedFinish=2026-02-05T17:00:00 finish=2026-02-06T17:00:00 stop=2026-02-05T17:00:00
+  minutes=1920 done=1440 left=480 percent=75 exactPercent=75
+  predicted integer-percent drift minutes=0
+  Assignment=1 units=0.5 stop=2026-02-05T17:00:00 work=PT16H0M0S actual=PT12H0M0S remaining=PT4H0M0S
+  Assignment=2 units=0.5 stop=2026-02-05T17:00:00 work=PT16H0M0S actual=PT12H0M0S remaining=PT4H0M0S
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work minutes=1920
+  COM Task.Stop=2026-02-05T17:00:00
+  COM Task.Finish=2026-02-06T17:00:00
+  COM Task.PercentComplete=75
+  COM Task.ActualDuration=1440
+  COM Task.RemainingDuration=480
+SAVE OK
+SENT -> SAVED
+  Duration and work values below are minutes.
+  SAME Task/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/Finish: 2026-02-06T17:00:00 -> 2026-02-06T17:00:00
+  SAME Task/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/ActualFinish: - -> -
+  SAME Task/Stop: 2026-02-05T17:00:00 -> 2026-02-05T17:00:00
+  DIFF Task/Resume: - -> 2026-02-06T08:00:00
+  DIFF Task/ResumeValid: - -> 0
+  SAME Task/PercentComplete: 75 -> 75
+  DIFF Task/PercentWorkComplete: - -> 75
+  SAME Task/Duration: 1920 -> 1920
+  SAME Task/ActualDuration: 1440 -> 1440
+  SAME Task/RemainingDuration: 480 -> 480
+  DIFF Task/Work: - -> 1920
+  DIFF Task/ActualWork: - -> 1440
+  DIFF Task/RemainingWork: - -> 480
+  SAME Task/Type: 0 -> 0
+  Stop drift workingMinutes=0 calendarMinutes=0
+  Real assignments 2 -> 2
+  SAME Assignment1/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/Finish: 2026-02-06T17:00:00 -> 2026-02-06T17:00:00
+  SAME Assignment1/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/ActualFinish: - -> -
+  SAME Assignment1/Stop: 2026-02-05T17:00:00 -> 2026-02-05T17:00:00
+  DIFF Assignment1/Resume: - -> 2026-02-06T08:00:00
+  SAME Assignment1/ResumeValid: - -> -
+  SAME Assignment1/Work: 960 -> 960
+  SAME Assignment1/ActualWork: 720 -> 720
+  SAME Assignment1/RemainingWork: 240 -> 240
+  SAME Assignment1/Units: 0.5 -> 0.5
+  DIFF Assignment1/PercentWorkComplete: - -> 75
+  Assignment1 TimephasedData rows 0 -> 4
+  SAME Assignment2/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment2/Finish: 2026-02-06T17:00:00 -> 2026-02-06T17:00:00
+  SAME Assignment2/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment2/ActualFinish: - -> -
+  SAME Assignment2/Stop: 2026-02-05T17:00:00 -> 2026-02-05T17:00:00
+  DIFF Assignment2/Resume: - -> 2026-02-06T08:00:00
+  SAME Assignment2/ResumeValid: - -> -
+  SAME Assignment2/Work: 960 -> 960
+  SAME Assignment2/ActualWork: 720 -> 720
+  SAME Assignment2/RemainingWork: 240 -> 240
+  SAME Assignment2/Units: 0.5 -> 0.5
+  DIFF Assignment2/PercentWorkComplete: - -> 75
+  Assignment2 TimephasedData rows 0 -> 4
+  TotalAssignment/Work: 1920 -> 1920 savedTask=1920
+  TotalAssignment/ActualWork: 1440 -> 1440 savedTask=1440
+  TotalAssignment/RemainingWork: 480 -> 480 savedTask=480
+CLASS=HOLD StopDayMoved=NO
+FILE Over-d-2-Z1 STATUS=OK
+
+================ FILE Over-d-2-Z2 ================
+BUILD start=2026-02-03T08:00:00 plannedFinish=2026-02-05T17:00:00 finish=2026-02-06T17:00:00 stop=2026-02-05T17:00:00
+  minutes=1920 done=1440 left=480 percent=75 exactPercent=75
+  predicted integer-percent drift minutes=0
+  Assignment=1 units=0.5 stop= work=PT16H0M0S actual=PT12H0M0S remaining=PT4H0M0S
+  Assignment=2 units=0.5 stop= work=PT16H0M0S actual=PT12H0M0S remaining=PT4H0M0S
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work minutes=1920
+  COM Task.Stop=2026-02-05T17:00:00
+  COM Task.Finish=2026-02-06T17:00:00
+  COM Task.PercentComplete=75
+  COM Task.ActualDuration=1440
+  COM Task.RemainingDuration=480
+SAVE OK
+SENT -> SAVED
+  Duration and work values below are minutes.
+  SAME Task/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/Finish: 2026-02-06T17:00:00 -> 2026-02-06T17:00:00
+  SAME Task/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/ActualFinish: - -> -
+  SAME Task/Stop: 2026-02-05T17:00:00 -> 2026-02-05T17:00:00
+  DIFF Task/Resume: - -> 2026-02-06T08:00:00
+  DIFF Task/ResumeValid: - -> 0
+  SAME Task/PercentComplete: 75 -> 75
+  DIFF Task/PercentWorkComplete: - -> 75
+  SAME Task/Duration: 1920 -> 1920
+  SAME Task/ActualDuration: 1440 -> 1440
+  SAME Task/RemainingDuration: 480 -> 480
+  DIFF Task/Work: - -> 1920
+  DIFF Task/ActualWork: - -> 1440
+  DIFF Task/RemainingWork: - -> 480
+  SAME Task/Type: 1 -> 1
+  Stop drift workingMinutes=0 calendarMinutes=0
+  Real assignments 2 -> 2
+  SAME Assignment1/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/Finish: 2026-02-06T17:00:00 -> 2026-02-06T17:00:00
+  SAME Assignment1/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/ActualFinish: - -> -
+  DIFF Assignment1/Stop: - -> 2026-02-05T17:00:00
+  DIFF Assignment1/Resume: - -> 2026-02-06T08:00:00
+  SAME Assignment1/ResumeValid: - -> -
+  SAME Assignment1/Work: 960 -> 960
+  SAME Assignment1/ActualWork: 720 -> 720
+  SAME Assignment1/RemainingWork: 240 -> 240
+  SAME Assignment1/Units: 0.5 -> 0.5
+  DIFF Assignment1/PercentWorkComplete: - -> 75
+  Assignment1 TimephasedData rows 0 -> 4
+  SAME Assignment2/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment2/Finish: 2026-02-06T17:00:00 -> 2026-02-06T17:00:00
+  SAME Assignment2/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment2/ActualFinish: - -> -
+  DIFF Assignment2/Stop: - -> 2026-02-05T17:00:00
+  DIFF Assignment2/Resume: - -> 2026-02-06T08:00:00
+  SAME Assignment2/ResumeValid: - -> -
+  SAME Assignment2/Work: 960 -> 960
+  SAME Assignment2/ActualWork: 720 -> 720
+  SAME Assignment2/RemainingWork: 240 -> 240
+  SAME Assignment2/Units: 0.5 -> 0.5
+  DIFF Assignment2/PercentWorkComplete: - -> 75
+  Assignment2 TimephasedData rows 0 -> 4
+  TotalAssignment/Work: 1920 -> 1920 savedTask=1920
+  TotalAssignment/ActualWork: 1440 -> 1440 savedTask=1440
+  TotalAssignment/RemainingWork: 480 -> 480 savedTask=480
+CLASS=HOLD StopDayMoved=NO
+FILE Over-d-2-Z2 STATUS=OK
+
+================ FILE Over-d-2-Z3 ================
+BUILD start=2026-02-03T08:00:00 plannedFinish=2026-02-05T17:00:00 finish=2026-02-06T17:00:00 stop=2026-02-05T17:00:00
+  minutes=1920 done=1440 left=480 percent=75 exactPercent=75
+  predicted integer-percent drift minutes=0
+  Assignment=1 units=0.5 stop=2026-02-05T17:00:00 work=PT16H0M0S actual=PT12H0M0S remaining=PT4H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-03T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-04T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-05T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=1 type=1 day=2026-02-06T08:00:00 work=PT4H0M0S
+  Assignment=2 units=0.5 stop=2026-02-05T17:00:00 work=PT16H0M0S actual=PT12H0M0S remaining=PT4H0M0S
+  TIMEPHASED assignment=2 type=2 day=2026-02-03T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=2 type=2 day=2026-02-04T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=2 type=2 day=2026-02-05T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=2 type=1 day=2026-02-06T08:00:00 work=PT4H0M0S
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work minutes=1920
+  COM Task.Stop=2026-02-05T17:00:00
+  COM Task.Finish=2026-02-06T17:00:00
+  COM Task.PercentComplete=75
+  COM Task.ActualDuration=1440
+  COM Task.RemainingDuration=480
+SAVE OK
+SENT -> SAVED
+  Duration and work values below are minutes.
+  SAME Task/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/Finish: 2026-02-06T17:00:00 -> 2026-02-06T17:00:00
+  SAME Task/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/ActualFinish: - -> -
+  SAME Task/Stop: 2026-02-05T17:00:00 -> 2026-02-05T17:00:00
+  DIFF Task/Resume: - -> 2026-02-06T08:00:00
+  DIFF Task/ResumeValid: - -> 0
+  SAME Task/PercentComplete: 75 -> 75
+  DIFF Task/PercentWorkComplete: - -> 75
+  SAME Task/Duration: 1920 -> 1920
+  SAME Task/ActualDuration: 1440 -> 1440
+  SAME Task/RemainingDuration: 480 -> 480
+  DIFF Task/Work: - -> 1920
+  DIFF Task/ActualWork: - -> 1440
+  DIFF Task/RemainingWork: - -> 480
+  SAME Task/Type: 0 -> 0
+  Stop drift workingMinutes=0 calendarMinutes=0
+  Real assignments 2 -> 2
+  SAME Assignment1/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/Finish: 2026-02-06T17:00:00 -> 2026-02-06T17:00:00
+  SAME Assignment1/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/ActualFinish: - -> -
+  SAME Assignment1/Stop: 2026-02-05T17:00:00 -> 2026-02-05T17:00:00
+  DIFF Assignment1/Resume: - -> 2026-02-06T08:00:00
+  SAME Assignment1/ResumeValid: - -> -
+  SAME Assignment1/Work: 960 -> 960
+  SAME Assignment1/ActualWork: 720 -> 720
+  SAME Assignment1/RemainingWork: 240 -> 240
+  SAME Assignment1/Units: 0.5 -> 0.5
+  DIFF Assignment1/PercentWorkComplete: - -> 75
+  Assignment1 TimephasedData rows 4 -> 4
+  SAME Assignment2/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment2/Finish: 2026-02-06T17:00:00 -> 2026-02-06T17:00:00
+  SAME Assignment2/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment2/ActualFinish: - -> -
+  SAME Assignment2/Stop: 2026-02-05T17:00:00 -> 2026-02-05T17:00:00
+  DIFF Assignment2/Resume: - -> 2026-02-06T08:00:00
+  SAME Assignment2/ResumeValid: - -> -
+  SAME Assignment2/Work: 960 -> 960
+  SAME Assignment2/ActualWork: 720 -> 720
+  SAME Assignment2/RemainingWork: 240 -> 240
+  SAME Assignment2/Units: 0.5 -> 0.5
+  DIFF Assignment2/PercentWorkComplete: - -> 75
+  Assignment2 TimephasedData rows 4 -> 4
+  TotalAssignment/Work: 1920 -> 1920 savedTask=1920
+  TotalAssignment/ActualWork: 1440 -> 1440 savedTask=1440
+  TotalAssignment/RemainingWork: 480 -> 480 savedTask=480
+CLASS=HOLD StopDayMoved=NO
+FILE Over-d-2-Z3 STATUS=OK
+
+================ FILE Over-d-2-Z4 ================
+BUILD start=2026-02-03T08:00:00 plannedFinish=2026-02-05T17:00:00 finish=2026-02-06T17:00:00 stop=2026-02-05T17:00:00
+  minutes=1920 done=1440 left=480 percent=75 exactPercent=75
+  predicted integer-percent drift minutes=0
+  Assignment=1 units=0.5 stop=2026-02-05T17:00:00 work=PT16H0M0S actual=PT12H0M0S remaining=PT4H0M0S
+  Assignment=2 units=0.5 stop=2026-02-05T17:00:00 work=PT16H0M0S actual=PT12H0M0S remaining=PT4H0M0S
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work minutes=1920
+  COM Task.Stop=2026-02-05T17:00:00
+  COM Task.Finish=2026-02-06T17:00:00
+  COM Task.PercentComplete=75
+  COM Task.ActualDuration=1440
+  COM Task.RemainingDuration=480
+SAVE OK
+SENT -> SAVED
+  Duration and work values below are minutes.
+  SAME Task/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/Finish: 2026-02-06T17:00:00 -> 2026-02-06T17:00:00
+  SAME Task/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/ActualFinish: - -> -
+  SAME Task/Stop: 2026-02-05T17:00:00 -> 2026-02-05T17:00:00
+  DIFF Task/Resume: - -> 2026-02-06T08:00:00
+  DIFF Task/ResumeValid: - -> 0
+  SAME Task/PercentComplete: 75 -> 75
+  SAME Task/PercentWorkComplete: 75 -> 75
+  SAME Task/Duration: 1920 -> 1920
+  SAME Task/ActualDuration: 1440 -> 1440
+  SAME Task/RemainingDuration: 480 -> 480
+  DIFF Task/Work: - -> 1920
+  DIFF Task/ActualWork: - -> 1440
+  DIFF Task/RemainingWork: - -> 480
+  SAME Task/Type: 0 -> 0
+  Stop drift workingMinutes=0 calendarMinutes=0
+  Real assignments 2 -> 2
+  SAME Assignment1/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/Finish: 2026-02-06T17:00:00 -> 2026-02-06T17:00:00
+  SAME Assignment1/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/ActualFinish: - -> -
+  SAME Assignment1/Stop: 2026-02-05T17:00:00 -> 2026-02-05T17:00:00
+  DIFF Assignment1/Resume: - -> 2026-02-06T08:00:00
+  SAME Assignment1/ResumeValid: - -> -
+  SAME Assignment1/Work: 960 -> 960
+  SAME Assignment1/ActualWork: 720 -> 720
+  SAME Assignment1/RemainingWork: 240 -> 240
+  SAME Assignment1/Units: 0.5 -> 0.5
+  DIFF Assignment1/PercentWorkComplete: - -> 75
+  Assignment1 TimephasedData rows 0 -> 4
+  SAME Assignment2/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment2/Finish: 2026-02-06T17:00:00 -> 2026-02-06T17:00:00
+  SAME Assignment2/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment2/ActualFinish: - -> -
+  SAME Assignment2/Stop: 2026-02-05T17:00:00 -> 2026-02-05T17:00:00
+  DIFF Assignment2/Resume: - -> 2026-02-06T08:00:00
+  SAME Assignment2/ResumeValid: - -> -
+  SAME Assignment2/Work: 960 -> 960
+  SAME Assignment2/ActualWork: 720 -> 720
+  SAME Assignment2/RemainingWork: 240 -> 240
+  SAME Assignment2/Units: 0.5 -> 0.5
+  DIFF Assignment2/PercentWorkComplete: - -> 75
+  Assignment2 TimephasedData rows 0 -> 4
+  TotalAssignment/Work: 1920 -> 1920 savedTask=1920
+  TotalAssignment/ActualWork: 1440 -> 1440 savedTask=1440
+  TotalAssignment/RemainingWork: 480 -> 480 savedTask=480
+CLASS=HOLD StopDayMoved=NO
+FILE Over-d-2-Z4 STATUS=OK
+
+================ FILE Over-e-1-Z0 ================
+BUILD start=2026-02-03T08:00:00 plannedFinish=2026-02-09T17:00:00 finish=2026-02-10T17:00:00 stop=2026-02-09T17:00:00
+  minutes=2880 done=2400 left=480 percent=83 exactPercent=83.3333333333
+  predicted integer-percent drift minutes=-9.6
+  Assignment=1 units=1 stop=2026-02-09T17:00:00 work=PT48H0M0S actual=PT40H0M0S remaining=PT8H0M0S
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work minutes=2880
+  COM Task.Stop=2026-02-09T16:50:24
+  COM Task.Finish=2026-02-10T17:00:00
+  COM Task.PercentComplete=83
+  COM Task.ActualDuration=2390
+  COM Task.RemainingDuration=490
+SAVE OK
+SENT -> SAVED
+  Duration and work values below are minutes.
+  SAME Task/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/Finish: 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME Task/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/ActualFinish: - -> -
+  DIFF Task/Stop: 2026-02-09T17:00:00 -> 2026-02-09T16:50:24
+  DIFF Task/Resume: - -> 2026-02-09T16:50:24
+  DIFF Task/ResumeValid: - -> 0
+  SAME Task/PercentComplete: 83 -> 83
+  DIFF Task/PercentWorkComplete: - -> 83
+  SAME Task/Duration: 2880 -> 2880
+  DIFF Task/ActualDuration: 2400 -> 2390.4
+  DIFF Task/RemainingDuration: 480 -> 489.6
+  DIFF Task/Work: - -> 2880
+  DIFF Task/ActualWork: - -> 2390.4
+  DIFF Task/RemainingWork: - -> 489.6
+  SAME Task/Type: 0 -> 0
+  Stop drift workingMinutes=-9.6 calendarMinutes=-9.6
+  Real assignments 1 -> 1
+  SAME Assignment1/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/Finish: 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME Assignment1/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/ActualFinish: - -> -
+  DIFF Assignment1/Stop: 2026-02-09T17:00:00 -> 2026-02-09T16:50:24
+  DIFF Assignment1/Resume: - -> 2026-02-09T16:50:24
+  SAME Assignment1/ResumeValid: - -> -
+  SAME Assignment1/Work: 2880 -> 2880
+  DIFF Assignment1/ActualWork: 2400 -> 2390.4
+  DIFF Assignment1/RemainingWork: 480 -> 489.6
+  SAME Assignment1/Units: 1 -> 1
+  DIFF Assignment1/PercentWorkComplete: - -> 83
+  Assignment1 TimephasedData rows 0 -> 8
+  TotalAssignment/Work: 2880 -> 2880 savedTask=2880
+  TotalAssignment/ActualWork: 2400 -> 2390.4 savedTask=2390.4
+  TotalAssignment/RemainingWork: 480 -> 489.6 savedTask=489.6
+CLASS=CHANGED StopDayMoved=NO
+FILE Over-e-1-Z0 STATUS=OK
+
+================ FILE Over-e-1-Z1 ================
+Z1 remainingMinutes=600 exact=True percentageError=0
+Z1 no exact value in 240..480 minutes. Extended search to 960.
+BUILD start=2026-02-03T08:00:00 plannedFinish=2026-02-09T17:00:00 finish=2026-02-11T10:00:00 stop=2026-02-09T17:00:00
+  minutes=3000 done=2400 left=600 percent=80 exactPercent=80
+  predicted integer-percent drift minutes=0
+  Assignment=1 units=1 stop=2026-02-09T17:00:00 work=PT50H0M0S actual=PT40H0M0S remaining=PT10H0M0S
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work minutes=3000
+  COM Task.Stop=2026-02-09T17:00:00
+  COM Task.Finish=2026-02-11T10:00:00
+  COM Task.PercentComplete=80
+  COM Task.ActualDuration=2400
+  COM Task.RemainingDuration=600
+SAVE OK
+SENT -> SAVED
+  Duration and work values below are minutes.
+  SAME Task/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/Finish: 2026-02-11T10:00:00 -> 2026-02-11T10:00:00
+  SAME Task/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/ActualFinish: - -> -
+  SAME Task/Stop: 2026-02-09T17:00:00 -> 2026-02-09T17:00:00
+  DIFF Task/Resume: - -> 2026-02-10T08:00:00
+  DIFF Task/ResumeValid: - -> 0
+  SAME Task/PercentComplete: 80 -> 80
+  DIFF Task/PercentWorkComplete: - -> 80
+  SAME Task/Duration: 3000 -> 3000
+  SAME Task/ActualDuration: 2400 -> 2400
+  SAME Task/RemainingDuration: 600 -> 600
+  DIFF Task/Work: - -> 3000
+  DIFF Task/ActualWork: - -> 2400
+  DIFF Task/RemainingWork: - -> 600
+  SAME Task/Type: 0 -> 0
+  Stop drift workingMinutes=0 calendarMinutes=0
+  Real assignments 1 -> 1
+  SAME Assignment1/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/Finish: 2026-02-11T10:00:00 -> 2026-02-11T10:00:00
+  SAME Assignment1/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/ActualFinish: - -> -
+  SAME Assignment1/Stop: 2026-02-09T17:00:00 -> 2026-02-09T17:00:00
+  DIFF Assignment1/Resume: - -> 2026-02-10T08:00:00
+  SAME Assignment1/ResumeValid: - -> -
+  SAME Assignment1/Work: 3000 -> 3000
+  SAME Assignment1/ActualWork: 2400 -> 2400
+  SAME Assignment1/RemainingWork: 600 -> 600
+  SAME Assignment1/Units: 1 -> 1
+  DIFF Assignment1/PercentWorkComplete: - -> 80
+  Assignment1 TimephasedData rows 0 -> 8
+  TotalAssignment/Work: 3000 -> 3000 savedTask=3000
+  TotalAssignment/ActualWork: 2400 -> 2400 savedTask=2400
+  TotalAssignment/RemainingWork: 600 -> 600 savedTask=600
+CLASS=HOLD StopDayMoved=NO
+FILE Over-e-1-Z1 STATUS=OK
+
+================ FILE Over-e-1-Z2 ================
+BUILD start=2026-02-03T08:00:00 plannedFinish=2026-02-09T17:00:00 finish=2026-02-10T17:00:00 stop=2026-02-09T17:00:00
+  minutes=2880 done=2400 left=480 percent=83 exactPercent=83.3333333333
+  predicted integer-percent drift minutes=-9.6
+  Assignment=1 units=1 stop= work=PT48H0M0S actual=PT40H0M0S remaining=PT8H0M0S
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work minutes=2880
+  COM Task.Stop=2026-02-09T16:50:24
+  COM Task.Finish=2026-02-10T17:00:00
+  COM Task.PercentComplete=83
+  COM Task.ActualDuration=2390
+  COM Task.RemainingDuration=490
+SAVE OK
+SENT -> SAVED
+  Duration and work values below are minutes.
+  SAME Task/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/Finish: 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME Task/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/ActualFinish: - -> -
+  DIFF Task/Stop: 2026-02-09T17:00:00 -> 2026-02-09T16:50:24
+  DIFF Task/Resume: - -> 2026-02-09T16:50:24
+  DIFF Task/ResumeValid: - -> 0
+  SAME Task/PercentComplete: 83 -> 83
+  DIFF Task/PercentWorkComplete: - -> 83
+  SAME Task/Duration: 2880 -> 2880
+  DIFF Task/ActualDuration: 2400 -> 2390.4
+  DIFF Task/RemainingDuration: 480 -> 489.6
+  DIFF Task/Work: - -> 2880
+  DIFF Task/ActualWork: - -> 2390.4
+  DIFF Task/RemainingWork: - -> 489.6
+  SAME Task/Type: 1 -> 1
+  Stop drift workingMinutes=-9.6 calendarMinutes=-9.6
+  Real assignments 1 -> 1
+  SAME Assignment1/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/Finish: 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME Assignment1/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/ActualFinish: - -> -
+  DIFF Assignment1/Stop: - -> 2026-02-09T16:50:24
+  DIFF Assignment1/Resume: - -> 2026-02-09T16:50:24
+  SAME Assignment1/ResumeValid: - -> -
+  SAME Assignment1/Work: 2880 -> 2880
+  DIFF Assignment1/ActualWork: 2400 -> 2390.4
+  DIFF Assignment1/RemainingWork: 480 -> 489.6
+  SAME Assignment1/Units: 1 -> 1
+  DIFF Assignment1/PercentWorkComplete: - -> 83
+  Assignment1 TimephasedData rows 0 -> 8
+  TotalAssignment/Work: 2880 -> 2880 savedTask=2880
+  TotalAssignment/ActualWork: 2400 -> 2390.4 savedTask=2390.4
+  TotalAssignment/RemainingWork: 480 -> 489.6 savedTask=489.6
+CLASS=CHANGED StopDayMoved=NO
+FILE Over-e-1-Z2 STATUS=OK
+
+================ FILE Over-e-1-Z3 ================
+BUILD start=2026-02-03T08:00:00 plannedFinish=2026-02-09T17:00:00 finish=2026-02-10T17:00:00 stop=2026-02-09T17:00:00
+  minutes=2880 done=2400 left=480 percent=83 exactPercent=83.3333333333
+  predicted integer-percent drift minutes=-9.6
+  Assignment=1 units=1 stop=2026-02-09T17:00:00 work=PT48H0M0S actual=PT40H0M0S remaining=PT8H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-03T08:00:00 work=PT8H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-04T08:00:00 work=PT8H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-05T08:00:00 work=PT8H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-06T08:00:00 work=PT8H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-09T08:00:00 work=PT8H0M0S
+  TIMEPHASED assignment=1 type=1 day=2026-02-10T08:00:00 work=PT8H0M0S
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work minutes=2880
+  COM Task.Stop=2026-02-09T16:50:24
+  COM Task.Finish=2026-02-10T17:00:00
+  COM Task.PercentComplete=83
+  COM Task.ActualDuration=2390
+  COM Task.RemainingDuration=490
+SAVE OK
+SENT -> SAVED
+  Duration and work values below are minutes.
+  SAME Task/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/Finish: 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME Task/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/ActualFinish: - -> -
+  DIFF Task/Stop: 2026-02-09T17:00:00 -> 2026-02-09T16:50:24
+  DIFF Task/Resume: - -> 2026-02-09T16:50:24
+  DIFF Task/ResumeValid: - -> 0
+  SAME Task/PercentComplete: 83 -> 83
+  DIFF Task/PercentWorkComplete: - -> 83
+  SAME Task/Duration: 2880 -> 2880
+  DIFF Task/ActualDuration: 2400 -> 2390.4
+  DIFF Task/RemainingDuration: 480 -> 489.6
+  DIFF Task/Work: - -> 2880
+  DIFF Task/ActualWork: - -> 2390.4
+  DIFF Task/RemainingWork: - -> 489.6
+  SAME Task/Type: 0 -> 0
+  Stop drift workingMinutes=-9.6 calendarMinutes=-9.6
+  Real assignments 1 -> 1
+  SAME Assignment1/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/Finish: 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME Assignment1/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/ActualFinish: - -> -
+  DIFF Assignment1/Stop: 2026-02-09T17:00:00 -> 2026-02-09T16:50:24
+  DIFF Assignment1/Resume: - -> 2026-02-09T16:50:24
+  SAME Assignment1/ResumeValid: - -> -
+  SAME Assignment1/Work: 2880 -> 2880
+  DIFF Assignment1/ActualWork: 2400 -> 2390.4
+  DIFF Assignment1/RemainingWork: 480 -> 489.6
+  SAME Assignment1/Units: 1 -> 1
+  DIFF Assignment1/PercentWorkComplete: - -> 83
+  Assignment1 TimephasedData rows 6 -> 8
+  TotalAssignment/Work: 2880 -> 2880 savedTask=2880
+  TotalAssignment/ActualWork: 2400 -> 2390.4 savedTask=2390.4
+  TotalAssignment/RemainingWork: 480 -> 489.6 savedTask=489.6
+CLASS=CHANGED StopDayMoved=NO
+FILE Over-e-1-Z3 STATUS=OK
+
+================ FILE Over-e-1-Z4 ================
+BUILD start=2026-02-03T08:00:00 plannedFinish=2026-02-09T17:00:00 finish=2026-02-10T17:00:00 stop=2026-02-09T17:00:00
+  minutes=2880 done=2400 left=480 percent=83 exactPercent=83.3333333333
+  predicted integer-percent drift minutes=-9.6
+  Assignment=1 units=1 stop=2026-02-09T17:00:00 work=PT48H0M0S actual=PT40H0M0S remaining=PT8H0M0S
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work minutes=2880
+  COM Task.Stop=2026-02-09T16:50:24
+  COM Task.Finish=2026-02-10T17:00:00
+  COM Task.PercentComplete=83
+  COM Task.ActualDuration=2390
+  COM Task.RemainingDuration=490
+SAVE OK
+SENT -> SAVED
+  Duration and work values below are minutes.
+  SAME Task/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/Finish: 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME Task/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/ActualFinish: - -> -
+  DIFF Task/Stop: 2026-02-09T17:00:00 -> 2026-02-09T16:50:24
+  DIFF Task/Resume: - -> 2026-02-09T16:50:24
+  DIFF Task/ResumeValid: - -> 0
+  SAME Task/PercentComplete: 83 -> 83
+  SAME Task/PercentWorkComplete: 83 -> 83
+  SAME Task/Duration: 2880 -> 2880
+  DIFF Task/ActualDuration: 2400 -> 2390.4
+  DIFF Task/RemainingDuration: 480 -> 489.6
+  DIFF Task/Work: - -> 2880
+  DIFF Task/ActualWork: - -> 2390.4
+  DIFF Task/RemainingWork: - -> 489.6
+  SAME Task/Type: 0 -> 0
+  Stop drift workingMinutes=-9.6 calendarMinutes=-9.6
+  Real assignments 1 -> 1
+  SAME Assignment1/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/Finish: 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME Assignment1/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/ActualFinish: - -> -
+  DIFF Assignment1/Stop: 2026-02-09T17:00:00 -> 2026-02-09T16:50:24
+  DIFF Assignment1/Resume: - -> 2026-02-09T16:50:24
+  SAME Assignment1/ResumeValid: - -> -
+  SAME Assignment1/Work: 2880 -> 2880
+  DIFF Assignment1/ActualWork: 2400 -> 2390.4
+  DIFF Assignment1/RemainingWork: 480 -> 489.6
+  SAME Assignment1/Units: 1 -> 1
+  DIFF Assignment1/PercentWorkComplete: - -> 83
+  Assignment1 TimephasedData rows 0 -> 8
+  TotalAssignment/Work: 2880 -> 2880 savedTask=2880
+  TotalAssignment/ActualWork: 2400 -> 2390.4 savedTask=2390.4
+  TotalAssignment/RemainingWork: 480 -> 489.6 savedTask=489.6
+CLASS=CHANGED StopDayMoved=NO
+FILE Over-e-1-Z4 STATUS=OK
+
+================ FILE Over-e-2-Z0 ================
+BUILD start=2026-02-03T08:00:00 plannedFinish=2026-02-09T17:00:00 finish=2026-02-10T17:00:00 stop=2026-02-09T17:00:00
+  minutes=2880 done=2400 left=480 percent=83 exactPercent=83.3333333333
+  predicted integer-percent drift minutes=-9.6
+  Assignment=1 units=0.5 stop=2026-02-09T17:00:00 work=PT24H0M0S actual=PT20H0M0S remaining=PT4H0M0S
+  Assignment=2 units=0.5 stop=2026-02-09T17:00:00 work=PT24H0M0S actual=PT20H0M0S remaining=PT4H0M0S
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work minutes=2880
+  COM Task.Stop=2026-02-09T16:50:24
+  COM Task.Finish=2026-02-10T17:00:00
+  COM Task.PercentComplete=83
+  COM Task.ActualDuration=2390
+  COM Task.RemainingDuration=490
+SAVE OK
+SENT -> SAVED
+  Duration and work values below are minutes.
+  SAME Task/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/Finish: 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME Task/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/ActualFinish: - -> -
+  DIFF Task/Stop: 2026-02-09T17:00:00 -> 2026-02-09T16:50:24
+  DIFF Task/Resume: - -> 2026-02-09T16:50:24
+  DIFF Task/ResumeValid: - -> 0
+  SAME Task/PercentComplete: 83 -> 83
+  DIFF Task/PercentWorkComplete: - -> 83
+  SAME Task/Duration: 2880 -> 2880
+  DIFF Task/ActualDuration: 2400 -> 2390.4
+  DIFF Task/RemainingDuration: 480 -> 489.6
+  DIFF Task/Work: - -> 2880
+  DIFF Task/ActualWork: - -> 2390.4
+  DIFF Task/RemainingWork: - -> 489.6
+  SAME Task/Type: 0 -> 0
+  Stop drift workingMinutes=-9.6 calendarMinutes=-9.6
+  Real assignments 2 -> 2
+  SAME Assignment1/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/Finish: 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME Assignment1/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/ActualFinish: - -> -
+  DIFF Assignment1/Stop: 2026-02-09T17:00:00 -> 2026-02-09T16:50:24
+  DIFF Assignment1/Resume: - -> 2026-02-09T16:50:24
+  SAME Assignment1/ResumeValid: - -> -
+  SAME Assignment1/Work: 1440 -> 1440
+  DIFF Assignment1/ActualWork: 1200 -> 1195.2
+  DIFF Assignment1/RemainingWork: 240 -> 244.8
+  SAME Assignment1/Units: 0.5 -> 0.5
+  DIFF Assignment1/PercentWorkComplete: - -> 83
+  Assignment1 TimephasedData rows 0 -> 8
+  SAME Assignment2/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment2/Finish: 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME Assignment2/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment2/ActualFinish: - -> -
+  DIFF Assignment2/Stop: 2026-02-09T17:00:00 -> 2026-02-09T16:50:24
+  DIFF Assignment2/Resume: - -> 2026-02-09T16:50:24
+  SAME Assignment2/ResumeValid: - -> -
+  SAME Assignment2/Work: 1440 -> 1440
+  DIFF Assignment2/ActualWork: 1200 -> 1195.2
+  DIFF Assignment2/RemainingWork: 240 -> 244.8
+  SAME Assignment2/Units: 0.5 -> 0.5
+  DIFF Assignment2/PercentWorkComplete: - -> 83
+  Assignment2 TimephasedData rows 0 -> 8
+  TotalAssignment/Work: 2880 -> 2880 savedTask=2880
+  TotalAssignment/ActualWork: 2400 -> 2390.4 savedTask=2390.4
+  TotalAssignment/RemainingWork: 480 -> 489.6 savedTask=489.6
+CLASS=CHANGED StopDayMoved=NO
+FILE Over-e-2-Z0 STATUS=OK
+
+================ FILE Over-e-2-Z1 ================
+Z1 remainingMinutes=600 exact=True percentageError=0
+Z1 no exact value in 240..480 minutes. Extended search to 960.
+BUILD start=2026-02-03T08:00:00 plannedFinish=2026-02-09T17:00:00 finish=2026-02-11T10:00:00 stop=2026-02-09T17:00:00
+  minutes=3000 done=2400 left=600 percent=80 exactPercent=80
+  predicted integer-percent drift minutes=0
+  Assignment=1 units=0.5 stop=2026-02-09T17:00:00 work=PT25H0M0S actual=PT20H0M0S remaining=PT5H0M0S
+  Assignment=2 units=0.5 stop=2026-02-09T17:00:00 work=PT25H0M0S actual=PT20H0M0S remaining=PT5H0M0S
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work minutes=3000
+  COM Task.Stop=2026-02-09T17:00:00
+  COM Task.Finish=2026-02-11T10:00:00
+  COM Task.PercentComplete=80
+  COM Task.ActualDuration=2400
+  COM Task.RemainingDuration=600
+SAVE OK
+SENT -> SAVED
+  Duration and work values below are minutes.
+  SAME Task/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/Finish: 2026-02-11T10:00:00 -> 2026-02-11T10:00:00
+  SAME Task/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/ActualFinish: - -> -
+  SAME Task/Stop: 2026-02-09T17:00:00 -> 2026-02-09T17:00:00
+  DIFF Task/Resume: - -> 2026-02-10T08:00:00
+  DIFF Task/ResumeValid: - -> 0
+  SAME Task/PercentComplete: 80 -> 80
+  DIFF Task/PercentWorkComplete: - -> 80
+  SAME Task/Duration: 3000 -> 3000
+  SAME Task/ActualDuration: 2400 -> 2400
+  SAME Task/RemainingDuration: 600 -> 600
+  DIFF Task/Work: - -> 3000
+  DIFF Task/ActualWork: - -> 2400
+  DIFF Task/RemainingWork: - -> 600
+  SAME Task/Type: 0 -> 0
+  Stop drift workingMinutes=0 calendarMinutes=0
+  Real assignments 2 -> 2
+  SAME Assignment1/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/Finish: 2026-02-11T10:00:00 -> 2026-02-11T10:00:00
+  SAME Assignment1/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/ActualFinish: - -> -
+  SAME Assignment1/Stop: 2026-02-09T17:00:00 -> 2026-02-09T17:00:00
+  DIFF Assignment1/Resume: - -> 2026-02-10T08:00:00
+  SAME Assignment1/ResumeValid: - -> -
+  SAME Assignment1/Work: 1500 -> 1500
+  SAME Assignment1/ActualWork: 1200 -> 1200
+  SAME Assignment1/RemainingWork: 300 -> 300
+  SAME Assignment1/Units: 0.5 -> 0.5
+  DIFF Assignment1/PercentWorkComplete: - -> 80
+  Assignment1 TimephasedData rows 0 -> 8
+  SAME Assignment2/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment2/Finish: 2026-02-11T10:00:00 -> 2026-02-11T10:00:00
+  SAME Assignment2/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment2/ActualFinish: - -> -
+  SAME Assignment2/Stop: 2026-02-09T17:00:00 -> 2026-02-09T17:00:00
+  DIFF Assignment2/Resume: - -> 2026-02-10T08:00:00
+  SAME Assignment2/ResumeValid: - -> -
+  SAME Assignment2/Work: 1500 -> 1500
+  SAME Assignment2/ActualWork: 1200 -> 1200
+  SAME Assignment2/RemainingWork: 300 -> 300
+  SAME Assignment2/Units: 0.5 -> 0.5
+  DIFF Assignment2/PercentWorkComplete: - -> 80
+  Assignment2 TimephasedData rows 0 -> 8
+  TotalAssignment/Work: 3000 -> 3000 savedTask=3000
+  TotalAssignment/ActualWork: 2400 -> 2400 savedTask=2400
+  TotalAssignment/RemainingWork: 600 -> 600 savedTask=600
+CLASS=HOLD StopDayMoved=NO
+FILE Over-e-2-Z1 STATUS=OK
+
+================ FILE Over-e-2-Z2 ================
+BUILD start=2026-02-03T08:00:00 plannedFinish=2026-02-09T17:00:00 finish=2026-02-10T17:00:00 stop=2026-02-09T17:00:00
+  minutes=2880 done=2400 left=480 percent=83 exactPercent=83.3333333333
+  predicted integer-percent drift minutes=-9.6
+  Assignment=1 units=0.5 stop= work=PT24H0M0S actual=PT20H0M0S remaining=PT4H0M0S
+  Assignment=2 units=0.5 stop= work=PT24H0M0S actual=PT20H0M0S remaining=PT4H0M0S
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work minutes=2880
+  COM Task.Stop=2026-02-09T16:50:24
+  COM Task.Finish=2026-02-10T17:00:00
+  COM Task.PercentComplete=83
+  COM Task.ActualDuration=2390
+  COM Task.RemainingDuration=490
+SAVE OK
+SENT -> SAVED
+  Duration and work values below are minutes.
+  SAME Task/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/Finish: 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME Task/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/ActualFinish: - -> -
+  DIFF Task/Stop: 2026-02-09T17:00:00 -> 2026-02-09T16:50:24
+  DIFF Task/Resume: - -> 2026-02-09T16:50:24
+  DIFF Task/ResumeValid: - -> 0
+  SAME Task/PercentComplete: 83 -> 83
+  DIFF Task/PercentWorkComplete: - -> 83
+  SAME Task/Duration: 2880 -> 2880
+  DIFF Task/ActualDuration: 2400 -> 2390.4
+  DIFF Task/RemainingDuration: 480 -> 489.6
+  DIFF Task/Work: - -> 2880
+  DIFF Task/ActualWork: - -> 2390.4
+  DIFF Task/RemainingWork: - -> 489.6
+  SAME Task/Type: 1 -> 1
+  Stop drift workingMinutes=-9.6 calendarMinutes=-9.6
+  Real assignments 2 -> 2
+  SAME Assignment1/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/Finish: 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME Assignment1/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/ActualFinish: - -> -
+  DIFF Assignment1/Stop: - -> 2026-02-09T16:50:24
+  DIFF Assignment1/Resume: - -> 2026-02-09T16:50:24
+  SAME Assignment1/ResumeValid: - -> -
+  SAME Assignment1/Work: 1440 -> 1440
+  DIFF Assignment1/ActualWork: 1200 -> 1195.2
+  DIFF Assignment1/RemainingWork: 240 -> 244.8
+  SAME Assignment1/Units: 0.5 -> 0.5
+  DIFF Assignment1/PercentWorkComplete: - -> 83
+  Assignment1 TimephasedData rows 0 -> 8
+  SAME Assignment2/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment2/Finish: 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME Assignment2/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment2/ActualFinish: - -> -
+  DIFF Assignment2/Stop: - -> 2026-02-09T16:50:24
+  DIFF Assignment2/Resume: - -> 2026-02-09T16:50:24
+  SAME Assignment2/ResumeValid: - -> -
+  SAME Assignment2/Work: 1440 -> 1440
+  DIFF Assignment2/ActualWork: 1200 -> 1195.2
+  DIFF Assignment2/RemainingWork: 240 -> 244.8
+  SAME Assignment2/Units: 0.5 -> 0.5
+  DIFF Assignment2/PercentWorkComplete: - -> 83
+  Assignment2 TimephasedData rows 0 -> 8
+  TotalAssignment/Work: 2880 -> 2880 savedTask=2880
+  TotalAssignment/ActualWork: 2400 -> 2390.4 savedTask=2390.4
+  TotalAssignment/RemainingWork: 480 -> 489.6 savedTask=489.6
+CLASS=CHANGED StopDayMoved=NO
+FILE Over-e-2-Z2 STATUS=OK
+
+================ FILE Over-e-2-Z3 ================
+BUILD start=2026-02-03T08:00:00 plannedFinish=2026-02-09T17:00:00 finish=2026-02-10T17:00:00 stop=2026-02-09T17:00:00
+  minutes=2880 done=2400 left=480 percent=83 exactPercent=83.3333333333
+  predicted integer-percent drift minutes=-9.6
+  Assignment=1 units=0.5 stop=2026-02-09T17:00:00 work=PT24H0M0S actual=PT20H0M0S remaining=PT4H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-03T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-04T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-05T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-06T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=1 type=2 day=2026-02-09T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=1 type=1 day=2026-02-10T08:00:00 work=PT4H0M0S
+  Assignment=2 units=0.5 stop=2026-02-09T17:00:00 work=PT24H0M0S actual=PT20H0M0S remaining=PT4H0M0S
+  TIMEPHASED assignment=2 type=2 day=2026-02-03T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=2 type=2 day=2026-02-04T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=2 type=2 day=2026-02-05T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=2 type=2 day=2026-02-06T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=2 type=2 day=2026-02-09T08:00:00 work=PT4H0M0S
+  TIMEPHASED assignment=2 type=1 day=2026-02-10T08:00:00 work=PT4H0M0S
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work minutes=2880
+  COM Task.Stop=2026-02-09T16:50:24
+  COM Task.Finish=2026-02-10T17:00:00
+  COM Task.PercentComplete=83
+  COM Task.ActualDuration=2390
+  COM Task.RemainingDuration=490
+SAVE OK
+SENT -> SAVED
+  Duration and work values below are minutes.
+  SAME Task/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/Finish: 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME Task/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/ActualFinish: - -> -
+  DIFF Task/Stop: 2026-02-09T17:00:00 -> 2026-02-09T16:50:24
+  DIFF Task/Resume: - -> 2026-02-09T16:50:24
+  DIFF Task/ResumeValid: - -> 0
+  SAME Task/PercentComplete: 83 -> 83
+  DIFF Task/PercentWorkComplete: - -> 83
+  SAME Task/Duration: 2880 -> 2880
+  DIFF Task/ActualDuration: 2400 -> 2390.4
+  DIFF Task/RemainingDuration: 480 -> 489.6
+  DIFF Task/Work: - -> 2880
+  DIFF Task/ActualWork: - -> 2390.4
+  DIFF Task/RemainingWork: - -> 489.6
+  SAME Task/Type: 0 -> 0
+  Stop drift workingMinutes=-9.6 calendarMinutes=-9.6
+  Real assignments 2 -> 2
+  SAME Assignment1/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/Finish: 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME Assignment1/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/ActualFinish: - -> -
+  DIFF Assignment1/Stop: 2026-02-09T17:00:00 -> 2026-02-09T16:50:24
+  DIFF Assignment1/Resume: - -> 2026-02-09T16:50:24
+  SAME Assignment1/ResumeValid: - -> -
+  SAME Assignment1/Work: 1440 -> 1440
+  DIFF Assignment1/ActualWork: 1200 -> 1195.2
+  DIFF Assignment1/RemainingWork: 240 -> 244.8
+  SAME Assignment1/Units: 0.5 -> 0.5
+  DIFF Assignment1/PercentWorkComplete: - -> 83
+  Assignment1 TimephasedData rows 6 -> 8
+  SAME Assignment2/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment2/Finish: 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME Assignment2/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment2/ActualFinish: - -> -
+  DIFF Assignment2/Stop: 2026-02-09T17:00:00 -> 2026-02-09T16:50:24
+  DIFF Assignment2/Resume: - -> 2026-02-09T16:50:24
+  SAME Assignment2/ResumeValid: - -> -
+  SAME Assignment2/Work: 1440 -> 1440
+  DIFF Assignment2/ActualWork: 1200 -> 1195.2
+  DIFF Assignment2/RemainingWork: 240 -> 244.8
+  SAME Assignment2/Units: 0.5 -> 0.5
+  DIFF Assignment2/PercentWorkComplete: - -> 83
+  Assignment2 TimephasedData rows 6 -> 8
+  TotalAssignment/Work: 2880 -> 2880 savedTask=2880
+  TotalAssignment/ActualWork: 2400 -> 2390.4 savedTask=2390.4
+  TotalAssignment/RemainingWork: 480 -> 489.6 savedTask=489.6
+CLASS=CHANGED StopDayMoved=NO
+FILE Over-e-2-Z3 STATUS=OK
+
+================ FILE Over-e-2-Z4 ================
+BUILD start=2026-02-03T08:00:00 plannedFinish=2026-02-09T17:00:00 finish=2026-02-10T17:00:00 stop=2026-02-09T17:00:00
+  minutes=2880 done=2400 left=480 percent=83 exactPercent=83.3333333333
+  predicted integer-percent drift minutes=-9.6
+  Assignment=1 units=0.5 stop=2026-02-09T17:00:00 work=PT24H0M0S actual=PT20H0M0S remaining=PT4H0M0S
+  Assignment=2 units=0.5 stop=2026-02-09T17:00:00 work=PT24H0M0S actual=PT20H0M0S remaining=PT4H0M0S
+FIXTURE OK
+OPEN OK
+  COM ProjectSummaryTask.Work minutes=2880
+  COM Task.Stop=2026-02-09T16:50:24
+  COM Task.Finish=2026-02-10T17:00:00
+  COM Task.PercentComplete=83
+  COM Task.ActualDuration=2390
+  COM Task.RemainingDuration=490
+SAVE OK
+SENT -> SAVED
+  Duration and work values below are minutes.
+  SAME Task/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/Finish: 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME Task/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Task/ActualFinish: - -> -
+  DIFF Task/Stop: 2026-02-09T17:00:00 -> 2026-02-09T16:50:24
+  DIFF Task/Resume: - -> 2026-02-09T16:50:24
+  DIFF Task/ResumeValid: - -> 0
+  SAME Task/PercentComplete: 83 -> 83
+  SAME Task/PercentWorkComplete: 83 -> 83
+  SAME Task/Duration: 2880 -> 2880
+  DIFF Task/ActualDuration: 2400 -> 2390.4
+  DIFF Task/RemainingDuration: 480 -> 489.6
+  DIFF Task/Work: - -> 2880
+  DIFF Task/ActualWork: - -> 2390.4
+  DIFF Task/RemainingWork: - -> 489.6
+  SAME Task/Type: 0 -> 0
+  Stop drift workingMinutes=-9.6 calendarMinutes=-9.6
+  Real assignments 2 -> 2
+  SAME Assignment1/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/Finish: 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME Assignment1/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment1/ActualFinish: - -> -
+  DIFF Assignment1/Stop: 2026-02-09T17:00:00 -> 2026-02-09T16:50:24
+  DIFF Assignment1/Resume: - -> 2026-02-09T16:50:24
+  SAME Assignment1/ResumeValid: - -> -
+  SAME Assignment1/Work: 1440 -> 1440
+  DIFF Assignment1/ActualWork: 1200 -> 1195.2
+  DIFF Assignment1/RemainingWork: 240 -> 244.8
+  SAME Assignment1/Units: 0.5 -> 0.5
+  DIFF Assignment1/PercentWorkComplete: - -> 83
+  Assignment1 TimephasedData rows 0 -> 8
+  SAME Assignment2/Start: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment2/Finish: 2026-02-10T17:00:00 -> 2026-02-10T17:00:00
+  SAME Assignment2/ActualStart: 2026-02-03T08:00:00 -> 2026-02-03T08:00:00
+  SAME Assignment2/ActualFinish: - -> -
+  DIFF Assignment2/Stop: 2026-02-09T17:00:00 -> 2026-02-09T16:50:24
+  DIFF Assignment2/Resume: - -> 2026-02-09T16:50:24
+  SAME Assignment2/ResumeValid: - -> -
+  SAME Assignment2/Work: 1440 -> 1440
+  DIFF Assignment2/ActualWork: 1200 -> 1195.2
+  DIFF Assignment2/RemainingWork: 240 -> 244.8
+  SAME Assignment2/Units: 0.5 -> 0.5
+  DIFF Assignment2/PercentWorkComplete: - -> 83
+  Assignment2 TimephasedData rows 0 -> 8
+  TotalAssignment/Work: 2880 -> 2880 savedTask=2880
+  TotalAssignment/ActualWork: 2400 -> 2390.4 savedTask=2390.4
+  TotalAssignment/RemainingWork: 480 -> 489.6 savedTask=489.6
+CLASS=CHANGED StopDayMoved=NO
+FILE Over-e-2-Z4 STATUS=OK
+
+RESULTS
+Case	Assignees	Form	RemainingH	Percent	Stop	Finish	Class	StopDayMoved	Status
+a	1	Z0	8	86>86	02-10T17:00:00>02-11T08:09:36	02-11T17:00:00>02-11T17:00:00	CHANGED	YES	OK
+a	1	Z1	5.3333333333	90>90	02-10T17:00:00>02-10T17:00:00	02-11T14:20:00>02-11T14:20:00	HOLD	NO	OK
+a	1	Z2	8	86>86	02-10T17:00:00>02-11T08:09:36	02-11T17:00:00>02-11T17:00:00	CHANGED	YES	OK
+a	1	Z3	8	86>86	02-10T17:00:00>02-11T08:09:36	02-11T17:00:00>02-11T17:00:00	CHANGED	YES	OK
+a	1	Z4	8	86>86	02-10T17:00:00>02-11T08:09:36	02-11T17:00:00>02-11T17:00:00	CHANGED	YES	OK
+a	2	Z0	8	86>86	02-10T17:00:00>02-11T08:09:36	02-11T17:00:00>02-11T17:00:00	CHANGED	YES	OK
+a	2	Z1	5.3333333333	90>90	02-10T17:00:00>02-10T17:00:00	02-11T14:20:00>02-11T14:20:00	HOLD	NO	OK
+a	2	Z2	8	86>86	02-10T17:00:00>02-11T08:09:36	02-11T17:00:00>02-11T17:00:00	CHANGED	YES	OK
+a	2	Z3	8	86>86	02-10T17:00:00>02-11T08:09:36	02-11T17:00:00>02-11T17:00:00	CHANGED	YES	OK
+a	2	Z4	8	86>86	02-10T17:00:00>02-11T08:09:36	02-11T17:00:00>02-11T17:00:00	CHANGED	YES	OK
+b	1	Z0	8	91>91	02-16T17:00:00>02-17T08:04:48	02-17T17:00:00>02-17T17:00:00	CHANGED	YES	OK
+b	1	Z1	14.1166666667	85>85	02-16T17:00:00>02-16T17:00:00	02-18T15:07:00>02-18T15:07:00	HOLD	NO	OK
+b	1	Z2	8	91>91	02-16T17:00:00>02-17T08:04:48	02-17T17:00:00>02-17T17:00:00	CHANGED	YES	OK
+b	1	Z3	8	91>91	02-16T17:00:00>02-17T08:04:48	02-17T17:00:00>02-17T17:00:00	CHANGED	YES	OK
+b	1	Z4	8	91>91	02-16T17:00:00>02-17T08:04:48	02-17T17:00:00>02-17T17:00:00	CHANGED	YES	OK
+b	2	Z0	8	91>91	02-16T17:00:00>02-17T08:04:48	02-17T17:00:00>02-17T17:00:00	CHANGED	YES	OK
+b	2	Z1	14.1166666667	85>85	02-16T17:00:00>02-16T17:00:00	02-18T15:07:00>02-18T15:07:00	HOLD	NO	OK
+b	2	Z2	8	91>91	02-16T17:00:00>02-17T08:04:48	02-17T17:00:00>02-17T17:00:00	CHANGED	YES	OK
+b	2	Z3	8	91>91	02-16T17:00:00>02-17T08:04:48	02-17T17:00:00>02-17T17:00:00	CHANGED	YES	OK
+b	2	Z4	8	91>91	02-16T17:00:00>02-17T08:04:48	02-17T17:00:00>02-17T17:00:00	CHANGED	YES	OK
+c	1	Z0	8	92>92	02-18T17:00:00>02-18T16:40:48	02-19T17:00:00>02-19T17:00:00	CHANGED	NO	OK
+c	1	Z1	4	96>96	02-18T17:00:00>02-18T17:00:00	02-19T12:00:00>02-19T12:00:00	HOLD	NO	OK
+c	1	Z2	8	92>92	02-18T17:00:00>02-18T16:40:48	02-19T17:00:00>02-19T17:00:00	CHANGED	NO	OK
+c	1	Z3	8	92>92	02-18T17:00:00>02-18T16:40:48	02-19T17:00:00>02-19T17:00:00	CHANGED	NO	OK
+c	1	Z4	8	92>92	02-18T17:00:00>02-18T16:40:48	02-19T17:00:00>02-19T17:00:00	CHANGED	NO	OK
+c	2	Z0	8	92>92	02-18T17:00:00>02-18T16:40:48	02-19T17:00:00>02-19T17:00:00	CHANGED	NO	OK
+c	2	Z1	4	96>96	02-18T17:00:00>02-18T17:00:00	02-19T12:00:00>02-19T12:00:00	HOLD	NO	OK
+c	2	Z2	8	92>92	02-18T17:00:00>02-18T16:40:48	02-19T17:00:00>02-19T17:00:00	CHANGED	NO	OK
+c	2	Z3	8	92>92	02-18T17:00:00>02-18T16:40:48	02-19T17:00:00>02-19T17:00:00	CHANGED	NO	OK
+c	2	Z4	8	92>92	02-18T17:00:00>02-18T16:40:48	02-19T17:00:00>02-19T17:00:00	CHANGED	NO	OK
+d	1	Z0	8	75>75	02-05T17:00:00>02-05T17:00:00	02-06T17:00:00>02-06T17:00:00	HOLD	NO	OK
+d	1	Z1	8	75>75	02-05T17:00:00>02-05T17:00:00	02-06T17:00:00>02-06T17:00:00	HOLD	NO	OK
+d	1	Z2	8	75>75	02-05T17:00:00>02-05T17:00:00	02-06T17:00:00>02-06T17:00:00	HOLD	NO	OK
+d	1	Z3	8	75>75	02-05T17:00:00>02-05T17:00:00	02-06T17:00:00>02-06T17:00:00	HOLD	NO	OK
+d	1	Z4	8	75>75	02-05T17:00:00>02-05T17:00:00	02-06T17:00:00>02-06T17:00:00	HOLD	NO	OK
+d	2	Z0	8	75>75	02-05T17:00:00>02-05T17:00:00	02-06T17:00:00>02-06T17:00:00	HOLD	NO	OK
+d	2	Z1	8	75>75	02-05T17:00:00>02-05T17:00:00	02-06T17:00:00>02-06T17:00:00	HOLD	NO	OK
+d	2	Z2	8	75>75	02-05T17:00:00>02-05T17:00:00	02-06T17:00:00>02-06T17:00:00	HOLD	NO	OK
+d	2	Z3	8	75>75	02-05T17:00:00>02-05T17:00:00	02-06T17:00:00>02-06T17:00:00	HOLD	NO	OK
+d	2	Z4	8	75>75	02-05T17:00:00>02-05T17:00:00	02-06T17:00:00>02-06T17:00:00	HOLD	NO	OK
+e	1	Z0	8	83>83	02-09T17:00:00>02-09T16:50:24	02-10T17:00:00>02-10T17:00:00	CHANGED	NO	OK
+e	1	Z1	10	80>80	02-09T17:00:00>02-09T17:00:00	02-11T10:00:00>02-11T10:00:00	HOLD	NO	OK
+e	1	Z2	8	83>83	02-09T17:00:00>02-09T16:50:24	02-10T17:00:00>02-10T17:00:00	CHANGED	NO	OK
+e	1	Z3	8	83>83	02-09T17:00:00>02-09T16:50:24	02-10T17:00:00>02-10T17:00:00	CHANGED	NO	OK
+e	1	Z4	8	83>83	02-09T17:00:00>02-09T16:50:24	02-10T17:00:00>02-10T17:00:00	CHANGED	NO	OK
+e	2	Z0	8	83>83	02-09T17:00:00>02-09T16:50:24	02-10T17:00:00>02-10T17:00:00	CHANGED	NO	OK
+e	2	Z1	10	80>80	02-09T17:00:00>02-09T17:00:00	02-11T10:00:00>02-11T10:00:00	HOLD	NO	OK
+e	2	Z2	8	83>83	02-09T17:00:00>02-09T16:50:24	02-10T17:00:00>02-10T17:00:00	CHANGED	NO	OK
+e	2	Z3	8	83>83	02-09T17:00:00>02-09T16:50:24	02-10T17:00:00>02-10T17:00:00	CHANGED	NO	OK
+e	2	Z4	8	83>83	02-09T17:00:00>02-09T16:50:24	02-10T17:00:00>02-10T17:00:00	CHANGED	NO	OK
+SUMMARY attempted=50/50 OK=50 PARTIAL=0 REFUSED=0
+Z0 HOLD=2 CHANGED=8 StopDayMoved=4 observed=10/10
+Z1 HOLD=10 CHANGED=0 StopDayMoved=0 observed=10/10
+Z1 retained Stop in every case.
+Z2 HOLD=2 CHANGED=8 StopDayMoved=4 observed=10/10
+Z3 HOLD=2 CHANGED=8 StopDayMoved=4 observed=10/10
+Z4 HOLD=2 CHANGED=8 StopDayMoved=4 observed=10/10
+OK

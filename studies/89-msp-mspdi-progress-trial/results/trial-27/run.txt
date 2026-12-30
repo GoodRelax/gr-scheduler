@@ -1,0 +1,1864 @@
+﻿MSP trial 27: summary Task/Contact
+Two files, one per state, each containing all 13 parent groups.
+N=not started. C2=Survey complete and Drawing in progress.
+SAME requires exact sent, saved and COM text including whitespace.
+A dash means absent or unavailable. An empty string has length zero.
+Only the requested Contact field lookups are performed.
+Differences are observations. COM errors give PARTIAL status.
+Project version: 16.0 build 16.0.20729; was running: False
+
+================ FILE Contact-N ================
+BUILD case=ASCII outline=1 length=9 first40=\u004D\u0069\u0072\u0061\u0020\u0056\u0061\u006C\u0065
+  outline=1 start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop= minutes=4800 actual=0 percent=0
+  outline=1.1 start=2026-04-06T08:00:00 finish=2026-04-10T17:00:00 stop= minutes=2400 actual=0 percent=0
+  outline=1.2 start=2026-04-13T08:00:00 finish=2026-04-17T17:00:00 stop= minutes=2400 actual=0 percent=0
+BUILD case=SEMI outline=2 length=20 first40=\u004D\u0069\u0072\u0061\u0020\u0056\u0061\u006C\u0065\u003B\u0020\u004F\u0077\u0065\u006E\u0020\u0052\u0065\u0065\u0064
+  outline=2 start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop= minutes=4800 actual=0 percent=0
+  outline=2.1 start=2026-04-06T08:00:00 finish=2026-04-10T17:00:00 stop= minutes=2400 actual=0 percent=0
+  outline=2.2 start=2026-04-13T08:00:00 finish=2026-04-17T17:00:00 stop= minutes=2400 actual=0 percent=0
+BUILD case=COMMA outline=3 length=20 first40=\u004D\u0069\u0072\u0061\u0020\u0056\u0061\u006C\u0065\u002C\u0020\u004F\u0077\u0065\u006E\u0020\u0052\u0065\u0065\u0064
+  outline=3 start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop= minutes=4800 actual=0 percent=0
+  outline=3.1 start=2026-04-06T08:00:00 finish=2026-04-10T17:00:00 stop= minutes=2400 actual=0 percent=0
+  outline=3.2 start=2026-04-13T08:00:00 finish=2026-04-17T17:00:00 stop= minutes=2400 actual=0 percent=0
+BUILD case=JP outline=4 length=4 first40=\u9752\u6728\u6625\u9999
+  outline=4 start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop= minutes=4800 actual=0 percent=0
+  outline=4.1 start=2026-04-06T08:00:00 finish=2026-04-10T17:00:00 stop= minutes=2400 actual=0 percent=0
+  outline=4.2 start=2026-04-13T08:00:00 finish=2026-04-17T17:00:00 stop= minutes=2400 actual=0 percent=0
+BUILD case=JP_SPACE outline=5 length=5 first40=\u9752\u6728\u0020\u6625\u9999
+  outline=5 start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop= minutes=4800 actual=0 percent=0
+  outline=5.1 start=2026-04-06T08:00:00 finish=2026-04-10T17:00:00 stop= minutes=2400 actual=0 percent=0
+  outline=5.2 start=2026-04-13T08:00:00 finish=2026-04-17T17:00:00 stop= minutes=2400 actual=0 percent=0
+BUILD case=JP_WIDE outline=6 length=5 first40=\u9752\u6728\u3000\u6625\u9999
+  outline=6 start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop= minutes=4800 actual=0 percent=0
+  outline=6.1 start=2026-04-06T08:00:00 finish=2026-04-10T17:00:00 stop= minutes=2400 actual=0 percent=0
+  outline=6.2 start=2026-04-13T08:00:00 finish=2026-04-17T17:00:00 stop= minutes=2400 actual=0 percent=0
+BUILD case=JP_COMMA outline=7 length=9 first40=\u9752\u6728\u6625\u9999\u3001\u68EE\u7530\u967D\u4ECB
+  outline=7 start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop= minutes=4800 actual=0 percent=0
+  outline=7.1 start=2026-04-06T08:00:00 finish=2026-04-10T17:00:00 stop= minutes=2400 actual=0 percent=0
+  outline=7.2 start=2026-04-13T08:00:00 finish=2026-04-17T17:00:00 stop= minutes=2400 actual=0 percent=0
+BUILD case=LONG255 outline=8 length=255 first40=\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041
+  outline=8 start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop= minutes=4800 actual=0 percent=0
+  outline=8.1 start=2026-04-06T08:00:00 finish=2026-04-10T17:00:00 stop= minutes=2400 actual=0 percent=0
+  outline=8.2 start=2026-04-13T08:00:00 finish=2026-04-17T17:00:00 stop= minutes=2400 actual=0 percent=0
+BUILD case=LONG256 outline=9 length=256 first40=\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042
+  outline=9 start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop= minutes=4800 actual=0 percent=0
+  outline=9.1 start=2026-04-06T08:00:00 finish=2026-04-10T17:00:00 stop= minutes=2400 actual=0 percent=0
+  outline=9.2 start=2026-04-13T08:00:00 finish=2026-04-17T17:00:00 stop= minutes=2400 actual=0 percent=0
+BUILD case=LONG600 outline=10 length=600 first40=\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043
+  outline=10 start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop= minutes=4800 actual=0 percent=0
+  outline=10.1 start=2026-04-06T08:00:00 finish=2026-04-10T17:00:00 stop= minutes=2400 actual=0 percent=0
+  outline=10.2 start=2026-04-13T08:00:00 finish=2026-04-17T17:00:00 stop= minutes=2400 actual=0 percent=0
+BUILD case=EMPTY outline=11 length=0 first40=(empty)
+  outline=11 start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop= minutes=4800 actual=0 percent=0
+  outline=11.1 start=2026-04-06T08:00:00 finish=2026-04-10T17:00:00 stop= minutes=2400 actual=0 percent=0
+  outline=11.2 start=2026-04-13T08:00:00 finish=2026-04-17T17:00:00 stop= minutes=2400 actual=0 percent=0
+BUILD case=PADDED outline=12 length=13 first40=\u0020\u0020\u004D\u0069\u0072\u0061\u0020\u0056\u0061\u006C\u0065\u0020\u0020
+  outline=12 start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop= minutes=4800 actual=0 percent=0
+  outline=12.1 start=2026-04-06T08:00:00 finish=2026-04-10T17:00:00 stop= minutes=2400 actual=0 percent=0
+  outline=12.2 start=2026-04-13T08:00:00 finish=2026-04-17T17:00:00 stop= minutes=2400 actual=0 percent=0
+BUILD case=XML outline=13 length=27 first40=\u004D\u0069\u0072\u0061\u0020\u0026\u0020\u004F\u0077\u0065\u006E\u0020\u003C\u0054\u0065\u0061\u006D\u003E\u0020\u0022\u0044\u0065\u0073\u0069\u0067\u006E\u0022
+  outline=13 start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop= minutes=4800 actual=0 percent=0
+  outline=13.1 start=2026-04-06T08:00:00 finish=2026-04-10T17:00:00 stop= minutes=2400 actual=0 percent=0
+  outline=13.2 start=2026-04-13T08:00:00 finish=2026-04-17T17:00:00 stop= minutes=2400 actual=0 percent=0
+FIXTURE OK
+OPEN OK
+COM measurements while the imported project is open
+  COM Contact column exists name=連絡先
+  COM FieldConstantToFieldName(188743792)=連絡先
+  COM ProjectSummaryTask.Work minutes=62400
+  COM outline=1 Contact length=9 nonempty=True
+  COM outline=1.1 Contact length=0 nonempty=False
+  COM outline=1.2 Contact length=0 nonempty=False
+  COM outline=2 Contact length=20 nonempty=True
+  COM outline=2.1 Contact length=0 nonempty=False
+  COM outline=2.2 Contact length=0 nonempty=False
+  COM outline=3 Contact length=20 nonempty=True
+  COM outline=3.1 Contact length=0 nonempty=False
+  COM outline=3.2 Contact length=0 nonempty=False
+  COM outline=4 Contact length=4 nonempty=True
+  COM outline=4.1 Contact length=0 nonempty=False
+  COM outline=4.2 Contact length=0 nonempty=False
+  COM outline=5 Contact length=5 nonempty=True
+  COM outline=5.1 Contact length=0 nonempty=False
+  COM outline=5.2 Contact length=0 nonempty=False
+  COM outline=6 Contact length=5 nonempty=True
+  COM outline=6.1 Contact length=0 nonempty=False
+  COM outline=6.2 Contact length=0 nonempty=False
+  COM outline=7 Contact length=9 nonempty=True
+  COM outline=7.1 Contact length=0 nonempty=False
+  COM outline=7.2 Contact length=0 nonempty=False
+  COM outline=8 Contact length=255 nonempty=True
+  COM outline=8.1 Contact length=0 nonempty=False
+  COM outline=8.2 Contact length=0 nonempty=False
+  COM outline=9 Contact length=255 nonempty=True
+  COM outline=9.1 Contact length=0 nonempty=False
+  COM outline=9.2 Contact length=0 nonempty=False
+  COM outline=10 Contact length=255 nonempty=True
+  COM outline=10.1 Contact length=0 nonempty=False
+  COM outline=10.2 Contact length=0 nonempty=False
+  COM outline=11 Contact length=0 nonempty=False
+  COM outline=11.1 Contact length=0 nonempty=False
+  COM outline=11.2 Contact length=0 nonempty=False
+  COM outline=12 Contact length=13 nonempty=True
+  COM outline=12.1 Contact length=0 nonempty=False
+  COM outline=12.2 Contact length=0 nonempty=False
+  COM outline=13 Contact length=27 nonempty=True
+  COM outline=13.1 Contact length=0 nonempty=False
+  COM outline=13.2 Contact length=0 nonempty=False
+SAVE OK
+[ASCII] SENT -> SAVED outline=1 XMLsame=True COMsame=True
+  Contact lengths sent=9 saved=9 COM=9
+  SENT first40=\u004D\u0069\u0072\u0061\u0020\u0056\u0061\u006C\u0065
+  SAVED first40=\u004D\u0069\u0072\u0061\u0020\u0056\u0061\u006C\u0065
+  COM first40=\u004D\u0069\u0072\u0061\u0020\u0056\u0061\u006C\u0065
+  SAME Design/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Design/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Design/Stop: (none) -> (none)
+  SAME Design/PercentComplete: 0 -> 0
+  SAME Design/Duration: PT80H0M0S -> PT80H0M0S
+  SAME Design/ActualDuration: PT0H0M0S -> PT0H0M0S
+  SAME Design/RemainingDuration: PT80H0M0S -> PT80H0M0S
+  DIFF Design/Work: (none) -> PT80H0M0S
+  DIFF Design/ActualWork: (none) -> PT0H0M0S
+  DIFF Design/RemainingWork: (none) -> PT80H0M0S
+  Design assignments sent=0 savedRows=0 savedReal=0 placeholders=0
+  Child=1.1 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=1.1 XMLlength=- COMlength=0
+  SAME Child1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Child1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Child1/Stop: (none) -> (none)
+  SAME Child1/PercentComplete: 0 -> 0
+  SAME Child1/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child1/ActualDuration: PT0H0M0S -> PT0H0M0S
+  SAME Child1/RemainingDuration: PT40H0M0S -> PT40H0M0S
+  DIFF Child1/Work: (none) -> PT40H0M0S
+  DIFF Child1/ActualWork: (none) -> PT0H0M0S
+  DIFF Child1/RemainingWork: (none) -> PT40H0M0S
+  Child=1.1 real assignments 1 -> 1
+  SAME Assignment1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/Stop: (none) -> (none)
+  SAME Assignment1/PercentComplete: (none) -> (none)
+  SAME Assignment1/Duration: (none) -> (none)
+  SAME Assignment1/ActualDuration: (none) -> (none)
+  SAME Assignment1/RemainingDuration: (none) -> (none)
+  SAME Assignment1/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork: PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork: PT40H0M0S -> PT40H0M0S
+  Child=1.2 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=1.2 XMLlength=- COMlength=0
+  SAME Child2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Child2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Child2/Stop: (none) -> (none)
+  SAME Child2/PercentComplete: 0 -> 0
+  SAME Child2/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child2/ActualDuration: PT0H0M0S -> PT0H0M0S
+  SAME Child2/RemainingDuration: PT40H0M0S -> PT40H0M0S
+  DIFF Child2/Work: (none) -> PT40H0M0S
+  DIFF Child2/ActualWork: (none) -> PT0H0M0S
+  DIFF Child2/RemainingWork: (none) -> PT40H0M0S
+  Child=1.2 real assignments 1 -> 1
+  SAME Assignment2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Assignment2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment2/Stop: (none) -> (none)
+  SAME Assignment2/PercentComplete: (none) -> (none)
+  SAME Assignment2/Duration: (none) -> (none)
+  SAME Assignment2/ActualDuration: (none) -> (none)
+  SAME Assignment2/RemainingDuration: (none) -> (none)
+  SAME Assignment2/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment2/ActualWork: PT0H0M0S -> PT0H0M0S
+  SAME Assignment2/RemainingWork: PT40H0M0S -> PT40H0M0S
+[SEMI] SENT -> SAVED outline=2 XMLsame=True COMsame=True
+  Contact lengths sent=20 saved=20 COM=20
+  SENT first40=\u004D\u0069\u0072\u0061\u0020\u0056\u0061\u006C\u0065\u003B\u0020\u004F\u0077\u0065\u006E\u0020\u0052\u0065\u0065\u0064
+  SAVED first40=\u004D\u0069\u0072\u0061\u0020\u0056\u0061\u006C\u0065\u003B\u0020\u004F\u0077\u0065\u006E\u0020\u0052\u0065\u0065\u0064
+  COM first40=\u004D\u0069\u0072\u0061\u0020\u0056\u0061\u006C\u0065\u003B\u0020\u004F\u0077\u0065\u006E\u0020\u0052\u0065\u0065\u0064
+  SAME Design/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Design/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Design/Stop: (none) -> (none)
+  SAME Design/PercentComplete: 0 -> 0
+  SAME Design/Duration: PT80H0M0S -> PT80H0M0S
+  SAME Design/ActualDuration: PT0H0M0S -> PT0H0M0S
+  SAME Design/RemainingDuration: PT80H0M0S -> PT80H0M0S
+  DIFF Design/Work: (none) -> PT80H0M0S
+  DIFF Design/ActualWork: (none) -> PT0H0M0S
+  DIFF Design/RemainingWork: (none) -> PT80H0M0S
+  Design assignments sent=0 savedRows=0 savedReal=0 placeholders=0
+  Child=2.1 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=2.1 XMLlength=- COMlength=0
+  SAME Child1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Child1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Child1/Stop: (none) -> (none)
+  SAME Child1/PercentComplete: 0 -> 0
+  SAME Child1/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child1/ActualDuration: PT0H0M0S -> PT0H0M0S
+  SAME Child1/RemainingDuration: PT40H0M0S -> PT40H0M0S
+  DIFF Child1/Work: (none) -> PT40H0M0S
+  DIFF Child1/ActualWork: (none) -> PT0H0M0S
+  DIFF Child1/RemainingWork: (none) -> PT40H0M0S
+  Child=2.1 real assignments 1 -> 1
+  SAME Assignment1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/Stop: (none) -> (none)
+  SAME Assignment1/PercentComplete: (none) -> (none)
+  SAME Assignment1/Duration: (none) -> (none)
+  SAME Assignment1/ActualDuration: (none) -> (none)
+  SAME Assignment1/RemainingDuration: (none) -> (none)
+  SAME Assignment1/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork: PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork: PT40H0M0S -> PT40H0M0S
+  Child=2.2 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=2.2 XMLlength=- COMlength=0
+  SAME Child2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Child2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Child2/Stop: (none) -> (none)
+  SAME Child2/PercentComplete: 0 -> 0
+  SAME Child2/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child2/ActualDuration: PT0H0M0S -> PT0H0M0S
+  SAME Child2/RemainingDuration: PT40H0M0S -> PT40H0M0S
+  DIFF Child2/Work: (none) -> PT40H0M0S
+  DIFF Child2/ActualWork: (none) -> PT0H0M0S
+  DIFF Child2/RemainingWork: (none) -> PT40H0M0S
+  Child=2.2 real assignments 1 -> 1
+  SAME Assignment2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Assignment2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment2/Stop: (none) -> (none)
+  SAME Assignment2/PercentComplete: (none) -> (none)
+  SAME Assignment2/Duration: (none) -> (none)
+  SAME Assignment2/ActualDuration: (none) -> (none)
+  SAME Assignment2/RemainingDuration: (none) -> (none)
+  SAME Assignment2/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment2/ActualWork: PT0H0M0S -> PT0H0M0S
+  SAME Assignment2/RemainingWork: PT40H0M0S -> PT40H0M0S
+[COMMA] SENT -> SAVED outline=3 XMLsame=True COMsame=True
+  Contact lengths sent=20 saved=20 COM=20
+  SENT first40=\u004D\u0069\u0072\u0061\u0020\u0056\u0061\u006C\u0065\u002C\u0020\u004F\u0077\u0065\u006E\u0020\u0052\u0065\u0065\u0064
+  SAVED first40=\u004D\u0069\u0072\u0061\u0020\u0056\u0061\u006C\u0065\u002C\u0020\u004F\u0077\u0065\u006E\u0020\u0052\u0065\u0065\u0064
+  COM first40=\u004D\u0069\u0072\u0061\u0020\u0056\u0061\u006C\u0065\u002C\u0020\u004F\u0077\u0065\u006E\u0020\u0052\u0065\u0065\u0064
+  SAME Design/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Design/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Design/Stop: (none) -> (none)
+  SAME Design/PercentComplete: 0 -> 0
+  SAME Design/Duration: PT80H0M0S -> PT80H0M0S
+  SAME Design/ActualDuration: PT0H0M0S -> PT0H0M0S
+  SAME Design/RemainingDuration: PT80H0M0S -> PT80H0M0S
+  DIFF Design/Work: (none) -> PT80H0M0S
+  DIFF Design/ActualWork: (none) -> PT0H0M0S
+  DIFF Design/RemainingWork: (none) -> PT80H0M0S
+  Design assignments sent=0 savedRows=0 savedReal=0 placeholders=0
+  Child=3.1 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=3.1 XMLlength=- COMlength=0
+  SAME Child1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Child1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Child1/Stop: (none) -> (none)
+  SAME Child1/PercentComplete: 0 -> 0
+  SAME Child1/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child1/ActualDuration: PT0H0M0S -> PT0H0M0S
+  SAME Child1/RemainingDuration: PT40H0M0S -> PT40H0M0S
+  DIFF Child1/Work: (none) -> PT40H0M0S
+  DIFF Child1/ActualWork: (none) -> PT0H0M0S
+  DIFF Child1/RemainingWork: (none) -> PT40H0M0S
+  Child=3.1 real assignments 1 -> 1
+  SAME Assignment1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/Stop: (none) -> (none)
+  SAME Assignment1/PercentComplete: (none) -> (none)
+  SAME Assignment1/Duration: (none) -> (none)
+  SAME Assignment1/ActualDuration: (none) -> (none)
+  SAME Assignment1/RemainingDuration: (none) -> (none)
+  SAME Assignment1/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork: PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork: PT40H0M0S -> PT40H0M0S
+  Child=3.2 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=3.2 XMLlength=- COMlength=0
+  SAME Child2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Child2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Child2/Stop: (none) -> (none)
+  SAME Child2/PercentComplete: 0 -> 0
+  SAME Child2/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child2/ActualDuration: PT0H0M0S -> PT0H0M0S
+  SAME Child2/RemainingDuration: PT40H0M0S -> PT40H0M0S
+  DIFF Child2/Work: (none) -> PT40H0M0S
+  DIFF Child2/ActualWork: (none) -> PT0H0M0S
+  DIFF Child2/RemainingWork: (none) -> PT40H0M0S
+  Child=3.2 real assignments 1 -> 1
+  SAME Assignment2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Assignment2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment2/Stop: (none) -> (none)
+  SAME Assignment2/PercentComplete: (none) -> (none)
+  SAME Assignment2/Duration: (none) -> (none)
+  SAME Assignment2/ActualDuration: (none) -> (none)
+  SAME Assignment2/RemainingDuration: (none) -> (none)
+  SAME Assignment2/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment2/ActualWork: PT0H0M0S -> PT0H0M0S
+  SAME Assignment2/RemainingWork: PT40H0M0S -> PT40H0M0S
+[JP] SENT -> SAVED outline=4 XMLsame=True COMsame=True
+  Contact lengths sent=4 saved=4 COM=4
+  SENT first40=\u9752\u6728\u6625\u9999
+  SAVED first40=\u9752\u6728\u6625\u9999
+  COM first40=\u9752\u6728\u6625\u9999
+  SAME Design/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Design/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Design/Stop: (none) -> (none)
+  SAME Design/PercentComplete: 0 -> 0
+  SAME Design/Duration: PT80H0M0S -> PT80H0M0S
+  SAME Design/ActualDuration: PT0H0M0S -> PT0H0M0S
+  SAME Design/RemainingDuration: PT80H0M0S -> PT80H0M0S
+  DIFF Design/Work: (none) -> PT80H0M0S
+  DIFF Design/ActualWork: (none) -> PT0H0M0S
+  DIFF Design/RemainingWork: (none) -> PT80H0M0S
+  Design assignments sent=0 savedRows=0 savedReal=0 placeholders=0
+  Child=4.1 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=4.1 XMLlength=- COMlength=0
+  SAME Child1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Child1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Child1/Stop: (none) -> (none)
+  SAME Child1/PercentComplete: 0 -> 0
+  SAME Child1/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child1/ActualDuration: PT0H0M0S -> PT0H0M0S
+  SAME Child1/RemainingDuration: PT40H0M0S -> PT40H0M0S
+  DIFF Child1/Work: (none) -> PT40H0M0S
+  DIFF Child1/ActualWork: (none) -> PT0H0M0S
+  DIFF Child1/RemainingWork: (none) -> PT40H0M0S
+  Child=4.1 real assignments 1 -> 1
+  SAME Assignment1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/Stop: (none) -> (none)
+  SAME Assignment1/PercentComplete: (none) -> (none)
+  SAME Assignment1/Duration: (none) -> (none)
+  SAME Assignment1/ActualDuration: (none) -> (none)
+  SAME Assignment1/RemainingDuration: (none) -> (none)
+  SAME Assignment1/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork: PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork: PT40H0M0S -> PT40H0M0S
+  Child=4.2 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=4.2 XMLlength=- COMlength=0
+  SAME Child2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Child2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Child2/Stop: (none) -> (none)
+  SAME Child2/PercentComplete: 0 -> 0
+  SAME Child2/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child2/ActualDuration: PT0H0M0S -> PT0H0M0S
+  SAME Child2/RemainingDuration: PT40H0M0S -> PT40H0M0S
+  DIFF Child2/Work: (none) -> PT40H0M0S
+  DIFF Child2/ActualWork: (none) -> PT0H0M0S
+  DIFF Child2/RemainingWork: (none) -> PT40H0M0S
+  Child=4.2 real assignments 1 -> 1
+  SAME Assignment2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Assignment2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment2/Stop: (none) -> (none)
+  SAME Assignment2/PercentComplete: (none) -> (none)
+  SAME Assignment2/Duration: (none) -> (none)
+  SAME Assignment2/ActualDuration: (none) -> (none)
+  SAME Assignment2/RemainingDuration: (none) -> (none)
+  SAME Assignment2/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment2/ActualWork: PT0H0M0S -> PT0H0M0S
+  SAME Assignment2/RemainingWork: PT40H0M0S -> PT40H0M0S
+[JP_SPACE] SENT -> SAVED outline=5 XMLsame=True COMsame=True
+  Contact lengths sent=5 saved=5 COM=5
+  SENT first40=\u9752\u6728\u0020\u6625\u9999
+  SAVED first40=\u9752\u6728\u0020\u6625\u9999
+  COM first40=\u9752\u6728\u0020\u6625\u9999
+  SAME Design/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Design/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Design/Stop: (none) -> (none)
+  SAME Design/PercentComplete: 0 -> 0
+  SAME Design/Duration: PT80H0M0S -> PT80H0M0S
+  SAME Design/ActualDuration: PT0H0M0S -> PT0H0M0S
+  SAME Design/RemainingDuration: PT80H0M0S -> PT80H0M0S
+  DIFF Design/Work: (none) -> PT80H0M0S
+  DIFF Design/ActualWork: (none) -> PT0H0M0S
+  DIFF Design/RemainingWork: (none) -> PT80H0M0S
+  Design assignments sent=0 savedRows=0 savedReal=0 placeholders=0
+  Child=5.1 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=5.1 XMLlength=- COMlength=0
+  SAME Child1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Child1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Child1/Stop: (none) -> (none)
+  SAME Child1/PercentComplete: 0 -> 0
+  SAME Child1/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child1/ActualDuration: PT0H0M0S -> PT0H0M0S
+  SAME Child1/RemainingDuration: PT40H0M0S -> PT40H0M0S
+  DIFF Child1/Work: (none) -> PT40H0M0S
+  DIFF Child1/ActualWork: (none) -> PT0H0M0S
+  DIFF Child1/RemainingWork: (none) -> PT40H0M0S
+  Child=5.1 real assignments 1 -> 1
+  SAME Assignment1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/Stop: (none) -> (none)
+  SAME Assignment1/PercentComplete: (none) -> (none)
+  SAME Assignment1/Duration: (none) -> (none)
+  SAME Assignment1/ActualDuration: (none) -> (none)
+  SAME Assignment1/RemainingDuration: (none) -> (none)
+  SAME Assignment1/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork: PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork: PT40H0M0S -> PT40H0M0S
+  Child=5.2 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=5.2 XMLlength=- COMlength=0
+  SAME Child2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Child2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Child2/Stop: (none) -> (none)
+  SAME Child2/PercentComplete: 0 -> 0
+  SAME Child2/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child2/ActualDuration: PT0H0M0S -> PT0H0M0S
+  SAME Child2/RemainingDuration: PT40H0M0S -> PT40H0M0S
+  DIFF Child2/Work: (none) -> PT40H0M0S
+  DIFF Child2/ActualWork: (none) -> PT0H0M0S
+  DIFF Child2/RemainingWork: (none) -> PT40H0M0S
+  Child=5.2 real assignments 1 -> 1
+  SAME Assignment2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Assignment2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment2/Stop: (none) -> (none)
+  SAME Assignment2/PercentComplete: (none) -> (none)
+  SAME Assignment2/Duration: (none) -> (none)
+  SAME Assignment2/ActualDuration: (none) -> (none)
+  SAME Assignment2/RemainingDuration: (none) -> (none)
+  SAME Assignment2/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment2/ActualWork: PT0H0M0S -> PT0H0M0S
+  SAME Assignment2/RemainingWork: PT40H0M0S -> PT40H0M0S
+[JP_WIDE] SENT -> SAVED outline=6 XMLsame=True COMsame=True
+  Contact lengths sent=5 saved=5 COM=5
+  SENT first40=\u9752\u6728\u3000\u6625\u9999
+  SAVED first40=\u9752\u6728\u3000\u6625\u9999
+  COM first40=\u9752\u6728\u3000\u6625\u9999
+  SAME Design/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Design/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Design/Stop: (none) -> (none)
+  SAME Design/PercentComplete: 0 -> 0
+  SAME Design/Duration: PT80H0M0S -> PT80H0M0S
+  SAME Design/ActualDuration: PT0H0M0S -> PT0H0M0S
+  SAME Design/RemainingDuration: PT80H0M0S -> PT80H0M0S
+  DIFF Design/Work: (none) -> PT80H0M0S
+  DIFF Design/ActualWork: (none) -> PT0H0M0S
+  DIFF Design/RemainingWork: (none) -> PT80H0M0S
+  Design assignments sent=0 savedRows=0 savedReal=0 placeholders=0
+  Child=6.1 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=6.1 XMLlength=- COMlength=0
+  SAME Child1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Child1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Child1/Stop: (none) -> (none)
+  SAME Child1/PercentComplete: 0 -> 0
+  SAME Child1/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child1/ActualDuration: PT0H0M0S -> PT0H0M0S
+  SAME Child1/RemainingDuration: PT40H0M0S -> PT40H0M0S
+  DIFF Child1/Work: (none) -> PT40H0M0S
+  DIFF Child1/ActualWork: (none) -> PT0H0M0S
+  DIFF Child1/RemainingWork: (none) -> PT40H0M0S
+  Child=6.1 real assignments 1 -> 1
+  SAME Assignment1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/Stop: (none) -> (none)
+  SAME Assignment1/PercentComplete: (none) -> (none)
+  SAME Assignment1/Duration: (none) -> (none)
+  SAME Assignment1/ActualDuration: (none) -> (none)
+  SAME Assignment1/RemainingDuration: (none) -> (none)
+  SAME Assignment1/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork: PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork: PT40H0M0S -> PT40H0M0S
+  Child=6.2 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=6.2 XMLlength=- COMlength=0
+  SAME Child2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Child2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Child2/Stop: (none) -> (none)
+  SAME Child2/PercentComplete: 0 -> 0
+  SAME Child2/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child2/ActualDuration: PT0H0M0S -> PT0H0M0S
+  SAME Child2/RemainingDuration: PT40H0M0S -> PT40H0M0S
+  DIFF Child2/Work: (none) -> PT40H0M0S
+  DIFF Child2/ActualWork: (none) -> PT0H0M0S
+  DIFF Child2/RemainingWork: (none) -> PT40H0M0S
+  Child=6.2 real assignments 1 -> 1
+  SAME Assignment2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Assignment2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment2/Stop: (none) -> (none)
+  SAME Assignment2/PercentComplete: (none) -> (none)
+  SAME Assignment2/Duration: (none) -> (none)
+  SAME Assignment2/ActualDuration: (none) -> (none)
+  SAME Assignment2/RemainingDuration: (none) -> (none)
+  SAME Assignment2/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment2/ActualWork: PT0H0M0S -> PT0H0M0S
+  SAME Assignment2/RemainingWork: PT40H0M0S -> PT40H0M0S
+[JP_COMMA] SENT -> SAVED outline=7 XMLsame=True COMsame=True
+  Contact lengths sent=9 saved=9 COM=9
+  SENT first40=\u9752\u6728\u6625\u9999\u3001\u68EE\u7530\u967D\u4ECB
+  SAVED first40=\u9752\u6728\u6625\u9999\u3001\u68EE\u7530\u967D\u4ECB
+  COM first40=\u9752\u6728\u6625\u9999\u3001\u68EE\u7530\u967D\u4ECB
+  SAME Design/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Design/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Design/Stop: (none) -> (none)
+  SAME Design/PercentComplete: 0 -> 0
+  SAME Design/Duration: PT80H0M0S -> PT80H0M0S
+  SAME Design/ActualDuration: PT0H0M0S -> PT0H0M0S
+  SAME Design/RemainingDuration: PT80H0M0S -> PT80H0M0S
+  DIFF Design/Work: (none) -> PT80H0M0S
+  DIFF Design/ActualWork: (none) -> PT0H0M0S
+  DIFF Design/RemainingWork: (none) -> PT80H0M0S
+  Design assignments sent=0 savedRows=0 savedReal=0 placeholders=0
+  Child=7.1 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=7.1 XMLlength=- COMlength=0
+  SAME Child1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Child1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Child1/Stop: (none) -> (none)
+  SAME Child1/PercentComplete: 0 -> 0
+  SAME Child1/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child1/ActualDuration: PT0H0M0S -> PT0H0M0S
+  SAME Child1/RemainingDuration: PT40H0M0S -> PT40H0M0S
+  DIFF Child1/Work: (none) -> PT40H0M0S
+  DIFF Child1/ActualWork: (none) -> PT0H0M0S
+  DIFF Child1/RemainingWork: (none) -> PT40H0M0S
+  Child=7.1 real assignments 1 -> 1
+  SAME Assignment1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/Stop: (none) -> (none)
+  SAME Assignment1/PercentComplete: (none) -> (none)
+  SAME Assignment1/Duration: (none) -> (none)
+  SAME Assignment1/ActualDuration: (none) -> (none)
+  SAME Assignment1/RemainingDuration: (none) -> (none)
+  SAME Assignment1/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork: PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork: PT40H0M0S -> PT40H0M0S
+  Child=7.2 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=7.2 XMLlength=- COMlength=0
+  SAME Child2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Child2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Child2/Stop: (none) -> (none)
+  SAME Child2/PercentComplete: 0 -> 0
+  SAME Child2/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child2/ActualDuration: PT0H0M0S -> PT0H0M0S
+  SAME Child2/RemainingDuration: PT40H0M0S -> PT40H0M0S
+  DIFF Child2/Work: (none) -> PT40H0M0S
+  DIFF Child2/ActualWork: (none) -> PT0H0M0S
+  DIFF Child2/RemainingWork: (none) -> PT40H0M0S
+  Child=7.2 real assignments 1 -> 1
+  SAME Assignment2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Assignment2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment2/Stop: (none) -> (none)
+  SAME Assignment2/PercentComplete: (none) -> (none)
+  SAME Assignment2/Duration: (none) -> (none)
+  SAME Assignment2/ActualDuration: (none) -> (none)
+  SAME Assignment2/RemainingDuration: (none) -> (none)
+  SAME Assignment2/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment2/ActualWork: PT0H0M0S -> PT0H0M0S
+  SAME Assignment2/RemainingWork: PT40H0M0S -> PT40H0M0S
+[LONG255] SENT -> SAVED outline=8 XMLsame=True COMsame=True
+  Contact lengths sent=255 saved=255 COM=255
+  SENT first40=\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041
+  SAVED first40=\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041
+  COM first40=\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041
+  SAME Design/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Design/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Design/Stop: (none) -> (none)
+  SAME Design/PercentComplete: 0 -> 0
+  SAME Design/Duration: PT80H0M0S -> PT80H0M0S
+  SAME Design/ActualDuration: PT0H0M0S -> PT0H0M0S
+  SAME Design/RemainingDuration: PT80H0M0S -> PT80H0M0S
+  DIFF Design/Work: (none) -> PT80H0M0S
+  DIFF Design/ActualWork: (none) -> PT0H0M0S
+  DIFF Design/RemainingWork: (none) -> PT80H0M0S
+  Design assignments sent=0 savedRows=0 savedReal=0 placeholders=0
+  Child=8.1 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=8.1 XMLlength=- COMlength=0
+  SAME Child1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Child1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Child1/Stop: (none) -> (none)
+  SAME Child1/PercentComplete: 0 -> 0
+  SAME Child1/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child1/ActualDuration: PT0H0M0S -> PT0H0M0S
+  SAME Child1/RemainingDuration: PT40H0M0S -> PT40H0M0S
+  DIFF Child1/Work: (none) -> PT40H0M0S
+  DIFF Child1/ActualWork: (none) -> PT0H0M0S
+  DIFF Child1/RemainingWork: (none) -> PT40H0M0S
+  Child=8.1 real assignments 1 -> 1
+  SAME Assignment1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/Stop: (none) -> (none)
+  SAME Assignment1/PercentComplete: (none) -> (none)
+  SAME Assignment1/Duration: (none) -> (none)
+  SAME Assignment1/ActualDuration: (none) -> (none)
+  SAME Assignment1/RemainingDuration: (none) -> (none)
+  SAME Assignment1/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork: PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork: PT40H0M0S -> PT40H0M0S
+  Child=8.2 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=8.2 XMLlength=- COMlength=0
+  SAME Child2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Child2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Child2/Stop: (none) -> (none)
+  SAME Child2/PercentComplete: 0 -> 0
+  SAME Child2/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child2/ActualDuration: PT0H0M0S -> PT0H0M0S
+  SAME Child2/RemainingDuration: PT40H0M0S -> PT40H0M0S
+  DIFF Child2/Work: (none) -> PT40H0M0S
+  DIFF Child2/ActualWork: (none) -> PT0H0M0S
+  DIFF Child2/RemainingWork: (none) -> PT40H0M0S
+  Child=8.2 real assignments 1 -> 1
+  SAME Assignment2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Assignment2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment2/Stop: (none) -> (none)
+  SAME Assignment2/PercentComplete: (none) -> (none)
+  SAME Assignment2/Duration: (none) -> (none)
+  SAME Assignment2/ActualDuration: (none) -> (none)
+  SAME Assignment2/RemainingDuration: (none) -> (none)
+  SAME Assignment2/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment2/ActualWork: PT0H0M0S -> PT0H0M0S
+  SAME Assignment2/RemainingWork: PT40H0M0S -> PT40H0M0S
+[LONG256] SENT -> SAVED outline=9 XMLsame=False COMsame=False
+  Contact lengths sent=256 saved=255 COM=255
+  SENT first40=\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042
+  SAVED first40=\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042
+  COM first40=\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042
+  SAME Design/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Design/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Design/Stop: (none) -> (none)
+  SAME Design/PercentComplete: 0 -> 0
+  SAME Design/Duration: PT80H0M0S -> PT80H0M0S
+  SAME Design/ActualDuration: PT0H0M0S -> PT0H0M0S
+  SAME Design/RemainingDuration: PT80H0M0S -> PT80H0M0S
+  DIFF Design/Work: (none) -> PT80H0M0S
+  DIFF Design/ActualWork: (none) -> PT0H0M0S
+  DIFF Design/RemainingWork: (none) -> PT80H0M0S
+  Design assignments sent=0 savedRows=0 savedReal=0 placeholders=0
+  Child=9.1 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=9.1 XMLlength=- COMlength=0
+  SAME Child1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Child1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Child1/Stop: (none) -> (none)
+  SAME Child1/PercentComplete: 0 -> 0
+  SAME Child1/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child1/ActualDuration: PT0H0M0S -> PT0H0M0S
+  SAME Child1/RemainingDuration: PT40H0M0S -> PT40H0M0S
+  DIFF Child1/Work: (none) -> PT40H0M0S
+  DIFF Child1/ActualWork: (none) -> PT0H0M0S
+  DIFF Child1/RemainingWork: (none) -> PT40H0M0S
+  Child=9.1 real assignments 1 -> 1
+  SAME Assignment1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/Stop: (none) -> (none)
+  SAME Assignment1/PercentComplete: (none) -> (none)
+  SAME Assignment1/Duration: (none) -> (none)
+  SAME Assignment1/ActualDuration: (none) -> (none)
+  SAME Assignment1/RemainingDuration: (none) -> (none)
+  SAME Assignment1/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork: PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork: PT40H0M0S -> PT40H0M0S
+  Child=9.2 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=9.2 XMLlength=- COMlength=0
+  SAME Child2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Child2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Child2/Stop: (none) -> (none)
+  SAME Child2/PercentComplete: 0 -> 0
+  SAME Child2/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child2/ActualDuration: PT0H0M0S -> PT0H0M0S
+  SAME Child2/RemainingDuration: PT40H0M0S -> PT40H0M0S
+  DIFF Child2/Work: (none) -> PT40H0M0S
+  DIFF Child2/ActualWork: (none) -> PT0H0M0S
+  DIFF Child2/RemainingWork: (none) -> PT40H0M0S
+  Child=9.2 real assignments 1 -> 1
+  SAME Assignment2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Assignment2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment2/Stop: (none) -> (none)
+  SAME Assignment2/PercentComplete: (none) -> (none)
+  SAME Assignment2/Duration: (none) -> (none)
+  SAME Assignment2/ActualDuration: (none) -> (none)
+  SAME Assignment2/RemainingDuration: (none) -> (none)
+  SAME Assignment2/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment2/ActualWork: PT0H0M0S -> PT0H0M0S
+  SAME Assignment2/RemainingWork: PT40H0M0S -> PT40H0M0S
+[LONG600] SENT -> SAVED outline=10 XMLsame=False COMsame=False
+  Contact lengths sent=600 saved=255 COM=255
+  SENT first40=\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043
+  SAVED first40=\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043
+  COM first40=\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043
+  SAME Design/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Design/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Design/Stop: (none) -> (none)
+  SAME Design/PercentComplete: 0 -> 0
+  SAME Design/Duration: PT80H0M0S -> PT80H0M0S
+  SAME Design/ActualDuration: PT0H0M0S -> PT0H0M0S
+  SAME Design/RemainingDuration: PT80H0M0S -> PT80H0M0S
+  DIFF Design/Work: (none) -> PT80H0M0S
+  DIFF Design/ActualWork: (none) -> PT0H0M0S
+  DIFF Design/RemainingWork: (none) -> PT80H0M0S
+  Design assignments sent=0 savedRows=0 savedReal=0 placeholders=0
+  Child=10.1 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=10.1 XMLlength=- COMlength=0
+  SAME Child1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Child1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Child1/Stop: (none) -> (none)
+  SAME Child1/PercentComplete: 0 -> 0
+  SAME Child1/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child1/ActualDuration: PT0H0M0S -> PT0H0M0S
+  SAME Child1/RemainingDuration: PT40H0M0S -> PT40H0M0S
+  DIFF Child1/Work: (none) -> PT40H0M0S
+  DIFF Child1/ActualWork: (none) -> PT0H0M0S
+  DIFF Child1/RemainingWork: (none) -> PT40H0M0S
+  Child=10.1 real assignments 1 -> 1
+  SAME Assignment1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/Stop: (none) -> (none)
+  SAME Assignment1/PercentComplete: (none) -> (none)
+  SAME Assignment1/Duration: (none) -> (none)
+  SAME Assignment1/ActualDuration: (none) -> (none)
+  SAME Assignment1/RemainingDuration: (none) -> (none)
+  SAME Assignment1/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork: PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork: PT40H0M0S -> PT40H0M0S
+  Child=10.2 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=10.2 XMLlength=- COMlength=0
+  SAME Child2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Child2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Child2/Stop: (none) -> (none)
+  SAME Child2/PercentComplete: 0 -> 0
+  SAME Child2/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child2/ActualDuration: PT0H0M0S -> PT0H0M0S
+  SAME Child2/RemainingDuration: PT40H0M0S -> PT40H0M0S
+  DIFF Child2/Work: (none) -> PT40H0M0S
+  DIFF Child2/ActualWork: (none) -> PT0H0M0S
+  DIFF Child2/RemainingWork: (none) -> PT40H0M0S
+  Child=10.2 real assignments 1 -> 1
+  SAME Assignment2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Assignment2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment2/Stop: (none) -> (none)
+  SAME Assignment2/PercentComplete: (none) -> (none)
+  SAME Assignment2/Duration: (none) -> (none)
+  SAME Assignment2/ActualDuration: (none) -> (none)
+  SAME Assignment2/RemainingDuration: (none) -> (none)
+  SAME Assignment2/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment2/ActualWork: PT0H0M0S -> PT0H0M0S
+  SAME Assignment2/RemainingWork: PT40H0M0S -> PT40H0M0S
+[EMPTY] SENT -> SAVED outline=11 XMLsame=False COMsame=True
+  Contact lengths sent=0 saved=- COM=0
+  SENT first40=(empty)
+  SAVED first40=-
+  COM first40=(empty)
+  SAME Design/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Design/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Design/Stop: (none) -> (none)
+  SAME Design/PercentComplete: 0 -> 0
+  SAME Design/Duration: PT80H0M0S -> PT80H0M0S
+  SAME Design/ActualDuration: PT0H0M0S -> PT0H0M0S
+  SAME Design/RemainingDuration: PT80H0M0S -> PT80H0M0S
+  DIFF Design/Work: (none) -> PT80H0M0S
+  DIFF Design/ActualWork: (none) -> PT0H0M0S
+  DIFF Design/RemainingWork: (none) -> PT80H0M0S
+  Design assignments sent=0 savedRows=0 savedReal=0 placeholders=0
+  Child=11.1 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=11.1 XMLlength=- COMlength=0
+  SAME Child1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Child1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Child1/Stop: (none) -> (none)
+  SAME Child1/PercentComplete: 0 -> 0
+  SAME Child1/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child1/ActualDuration: PT0H0M0S -> PT0H0M0S
+  SAME Child1/RemainingDuration: PT40H0M0S -> PT40H0M0S
+  DIFF Child1/Work: (none) -> PT40H0M0S
+  DIFF Child1/ActualWork: (none) -> PT0H0M0S
+  DIFF Child1/RemainingWork: (none) -> PT40H0M0S
+  Child=11.1 real assignments 1 -> 1
+  SAME Assignment1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/Stop: (none) -> (none)
+  SAME Assignment1/PercentComplete: (none) -> (none)
+  SAME Assignment1/Duration: (none) -> (none)
+  SAME Assignment1/ActualDuration: (none) -> (none)
+  SAME Assignment1/RemainingDuration: (none) -> (none)
+  SAME Assignment1/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork: PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork: PT40H0M0S -> PT40H0M0S
+  Child=11.2 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=11.2 XMLlength=- COMlength=0
+  SAME Child2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Child2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Child2/Stop: (none) -> (none)
+  SAME Child2/PercentComplete: 0 -> 0
+  SAME Child2/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child2/ActualDuration: PT0H0M0S -> PT0H0M0S
+  SAME Child2/RemainingDuration: PT40H0M0S -> PT40H0M0S
+  DIFF Child2/Work: (none) -> PT40H0M0S
+  DIFF Child2/ActualWork: (none) -> PT0H0M0S
+  DIFF Child2/RemainingWork: (none) -> PT40H0M0S
+  Child=11.2 real assignments 1 -> 1
+  SAME Assignment2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Assignment2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment2/Stop: (none) -> (none)
+  SAME Assignment2/PercentComplete: (none) -> (none)
+  SAME Assignment2/Duration: (none) -> (none)
+  SAME Assignment2/ActualDuration: (none) -> (none)
+  SAME Assignment2/RemainingDuration: (none) -> (none)
+  SAME Assignment2/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment2/ActualWork: PT0H0M0S -> PT0H0M0S
+  SAME Assignment2/RemainingWork: PT40H0M0S -> PT40H0M0S
+[PADDED] SENT -> SAVED outline=12 XMLsame=True COMsame=True
+  Contact lengths sent=13 saved=13 COM=13
+  SENT first40=\u0020\u0020\u004D\u0069\u0072\u0061\u0020\u0056\u0061\u006C\u0065\u0020\u0020
+  SAVED first40=\u0020\u0020\u004D\u0069\u0072\u0061\u0020\u0056\u0061\u006C\u0065\u0020\u0020
+  COM first40=\u0020\u0020\u004D\u0069\u0072\u0061\u0020\u0056\u0061\u006C\u0065\u0020\u0020
+  SAME Design/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Design/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Design/Stop: (none) -> (none)
+  SAME Design/PercentComplete: 0 -> 0
+  SAME Design/Duration: PT80H0M0S -> PT80H0M0S
+  SAME Design/ActualDuration: PT0H0M0S -> PT0H0M0S
+  SAME Design/RemainingDuration: PT80H0M0S -> PT80H0M0S
+  DIFF Design/Work: (none) -> PT80H0M0S
+  DIFF Design/ActualWork: (none) -> PT0H0M0S
+  DIFF Design/RemainingWork: (none) -> PT80H0M0S
+  Design assignments sent=0 savedRows=0 savedReal=0 placeholders=0
+  Child=12.1 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=12.1 XMLlength=- COMlength=0
+  SAME Child1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Child1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Child1/Stop: (none) -> (none)
+  SAME Child1/PercentComplete: 0 -> 0
+  SAME Child1/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child1/ActualDuration: PT0H0M0S -> PT0H0M0S
+  SAME Child1/RemainingDuration: PT40H0M0S -> PT40H0M0S
+  DIFF Child1/Work: (none) -> PT40H0M0S
+  DIFF Child1/ActualWork: (none) -> PT0H0M0S
+  DIFF Child1/RemainingWork: (none) -> PT40H0M0S
+  Child=12.1 real assignments 1 -> 1
+  SAME Assignment1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/Stop: (none) -> (none)
+  SAME Assignment1/PercentComplete: (none) -> (none)
+  SAME Assignment1/Duration: (none) -> (none)
+  SAME Assignment1/ActualDuration: (none) -> (none)
+  SAME Assignment1/RemainingDuration: (none) -> (none)
+  SAME Assignment1/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork: PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork: PT40H0M0S -> PT40H0M0S
+  Child=12.2 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=12.2 XMLlength=- COMlength=0
+  SAME Child2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Child2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Child2/Stop: (none) -> (none)
+  SAME Child2/PercentComplete: 0 -> 0
+  SAME Child2/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child2/ActualDuration: PT0H0M0S -> PT0H0M0S
+  SAME Child2/RemainingDuration: PT40H0M0S -> PT40H0M0S
+  DIFF Child2/Work: (none) -> PT40H0M0S
+  DIFF Child2/ActualWork: (none) -> PT0H0M0S
+  DIFF Child2/RemainingWork: (none) -> PT40H0M0S
+  Child=12.2 real assignments 1 -> 1
+  SAME Assignment2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Assignment2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment2/Stop: (none) -> (none)
+  SAME Assignment2/PercentComplete: (none) -> (none)
+  SAME Assignment2/Duration: (none) -> (none)
+  SAME Assignment2/ActualDuration: (none) -> (none)
+  SAME Assignment2/RemainingDuration: (none) -> (none)
+  SAME Assignment2/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment2/ActualWork: PT0H0M0S -> PT0H0M0S
+  SAME Assignment2/RemainingWork: PT40H0M0S -> PT40H0M0S
+[XML] SENT -> SAVED outline=13 XMLsame=True COMsame=True
+  Contact lengths sent=27 saved=27 COM=27
+  SENT first40=\u004D\u0069\u0072\u0061\u0020\u0026\u0020\u004F\u0077\u0065\u006E\u0020\u003C\u0054\u0065\u0061\u006D\u003E\u0020\u0022\u0044\u0065\u0073\u0069\u0067\u006E\u0022
+  SAVED first40=\u004D\u0069\u0072\u0061\u0020\u0026\u0020\u004F\u0077\u0065\u006E\u0020\u003C\u0054\u0065\u0061\u006D\u003E\u0020\u0022\u0044\u0065\u0073\u0069\u0067\u006E\u0022
+  COM first40=\u004D\u0069\u0072\u0061\u0020\u0026\u0020\u004F\u0077\u0065\u006E\u0020\u003C\u0054\u0065\u0061\u006D\u003E\u0020\u0022\u0044\u0065\u0073\u0069\u0067\u006E\u0022
+  SAME Design/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Design/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Design/Stop: (none) -> (none)
+  SAME Design/PercentComplete: 0 -> 0
+  SAME Design/Duration: PT80H0M0S -> PT80H0M0S
+  SAME Design/ActualDuration: PT0H0M0S -> PT0H0M0S
+  SAME Design/RemainingDuration: PT80H0M0S -> PT80H0M0S
+  DIFF Design/Work: (none) -> PT80H0M0S
+  DIFF Design/ActualWork: (none) -> PT0H0M0S
+  DIFF Design/RemainingWork: (none) -> PT80H0M0S
+  Design assignments sent=0 savedRows=0 savedReal=0 placeholders=0
+  Child=13.1 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=13.1 XMLlength=- COMlength=0
+  SAME Child1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Child1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Child1/Stop: (none) -> (none)
+  SAME Child1/PercentComplete: 0 -> 0
+  SAME Child1/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child1/ActualDuration: PT0H0M0S -> PT0H0M0S
+  SAME Child1/RemainingDuration: PT40H0M0S -> PT40H0M0S
+  DIFF Child1/Work: (none) -> PT40H0M0S
+  DIFF Child1/ActualWork: (none) -> PT0H0M0S
+  DIFF Child1/RemainingWork: (none) -> PT40H0M0S
+  Child=13.1 real assignments 1 -> 1
+  SAME Assignment1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/Stop: (none) -> (none)
+  SAME Assignment1/PercentComplete: (none) -> (none)
+  SAME Assignment1/Duration: (none) -> (none)
+  SAME Assignment1/ActualDuration: (none) -> (none)
+  SAME Assignment1/RemainingDuration: (none) -> (none)
+  SAME Assignment1/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork: PT0H0M0S -> PT0H0M0S
+  SAME Assignment1/RemainingWork: PT40H0M0S -> PT40H0M0S
+  Child=13.2 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=13.2 XMLlength=- COMlength=0
+  SAME Child2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Child2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Child2/Stop: (none) -> (none)
+  SAME Child2/PercentComplete: 0 -> 0
+  SAME Child2/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child2/ActualDuration: PT0H0M0S -> PT0H0M0S
+  SAME Child2/RemainingDuration: PT40H0M0S -> PT40H0M0S
+  DIFF Child2/Work: (none) -> PT40H0M0S
+  DIFF Child2/ActualWork: (none) -> PT0H0M0S
+  DIFF Child2/RemainingWork: (none) -> PT40H0M0S
+  Child=13.2 real assignments 1 -> 1
+  SAME Assignment2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Assignment2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment2/Stop: (none) -> (none)
+  SAME Assignment2/PercentComplete: (none) -> (none)
+  SAME Assignment2/Duration: (none) -> (none)
+  SAME Assignment2/ActualDuration: (none) -> (none)
+  SAME Assignment2/RemainingDuration: (none) -> (none)
+  SAME Assignment2/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment2/ActualWork: PT0H0M0S -> PT0H0M0S
+  SAME Assignment2/RemainingWork: PT40H0M0S -> PT40H0M0S
+PARENTS with real assignments=0
+CHILDREN with nonempty Contact XML=0 COM=0
+TOTAL real assignment work minutes 62400 -> 62400
+TOTAL COM project work minutes=62400
+TOTAL saved project summary Work=PT1040H0M0S
+FILE Contact-N STATUS=OK
+
+================ FILE Contact-C2 ================
+BUILD case=ASCII outline=1 length=9 first40=\u004D\u0069\u0072\u0061\u0020\u0056\u0061\u006C\u0065
+  outline=1 start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-15T17:00:00 minutes=4800 actual=3840 percent=80
+  outline=1.1 start=2026-04-06T08:00:00 finish=2026-04-10T17:00:00 stop=2026-04-10T17:00:00 minutes=2400 actual=2400 percent=100
+  outline=1.2 start=2026-04-13T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-15T17:00:00 minutes=2400 actual=1440 percent=60
+BUILD case=SEMI outline=2 length=20 first40=\u004D\u0069\u0072\u0061\u0020\u0056\u0061\u006C\u0065\u003B\u0020\u004F\u0077\u0065\u006E\u0020\u0052\u0065\u0065\u0064
+  outline=2 start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-15T17:00:00 minutes=4800 actual=3840 percent=80
+  outline=2.1 start=2026-04-06T08:00:00 finish=2026-04-10T17:00:00 stop=2026-04-10T17:00:00 minutes=2400 actual=2400 percent=100
+  outline=2.2 start=2026-04-13T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-15T17:00:00 minutes=2400 actual=1440 percent=60
+BUILD case=COMMA outline=3 length=20 first40=\u004D\u0069\u0072\u0061\u0020\u0056\u0061\u006C\u0065\u002C\u0020\u004F\u0077\u0065\u006E\u0020\u0052\u0065\u0065\u0064
+  outline=3 start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-15T17:00:00 minutes=4800 actual=3840 percent=80
+  outline=3.1 start=2026-04-06T08:00:00 finish=2026-04-10T17:00:00 stop=2026-04-10T17:00:00 minutes=2400 actual=2400 percent=100
+  outline=3.2 start=2026-04-13T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-15T17:00:00 minutes=2400 actual=1440 percent=60
+BUILD case=JP outline=4 length=4 first40=\u9752\u6728\u6625\u9999
+  outline=4 start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-15T17:00:00 minutes=4800 actual=3840 percent=80
+  outline=4.1 start=2026-04-06T08:00:00 finish=2026-04-10T17:00:00 stop=2026-04-10T17:00:00 minutes=2400 actual=2400 percent=100
+  outline=4.2 start=2026-04-13T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-15T17:00:00 minutes=2400 actual=1440 percent=60
+BUILD case=JP_SPACE outline=5 length=5 first40=\u9752\u6728\u0020\u6625\u9999
+  outline=5 start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-15T17:00:00 minutes=4800 actual=3840 percent=80
+  outline=5.1 start=2026-04-06T08:00:00 finish=2026-04-10T17:00:00 stop=2026-04-10T17:00:00 minutes=2400 actual=2400 percent=100
+  outline=5.2 start=2026-04-13T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-15T17:00:00 minutes=2400 actual=1440 percent=60
+BUILD case=JP_WIDE outline=6 length=5 first40=\u9752\u6728\u3000\u6625\u9999
+  outline=6 start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-15T17:00:00 minutes=4800 actual=3840 percent=80
+  outline=6.1 start=2026-04-06T08:00:00 finish=2026-04-10T17:00:00 stop=2026-04-10T17:00:00 minutes=2400 actual=2400 percent=100
+  outline=6.2 start=2026-04-13T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-15T17:00:00 minutes=2400 actual=1440 percent=60
+BUILD case=JP_COMMA outline=7 length=9 first40=\u9752\u6728\u6625\u9999\u3001\u68EE\u7530\u967D\u4ECB
+  outline=7 start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-15T17:00:00 minutes=4800 actual=3840 percent=80
+  outline=7.1 start=2026-04-06T08:00:00 finish=2026-04-10T17:00:00 stop=2026-04-10T17:00:00 minutes=2400 actual=2400 percent=100
+  outline=7.2 start=2026-04-13T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-15T17:00:00 minutes=2400 actual=1440 percent=60
+BUILD case=LONG255 outline=8 length=255 first40=\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041
+  outline=8 start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-15T17:00:00 minutes=4800 actual=3840 percent=80
+  outline=8.1 start=2026-04-06T08:00:00 finish=2026-04-10T17:00:00 stop=2026-04-10T17:00:00 minutes=2400 actual=2400 percent=100
+  outline=8.2 start=2026-04-13T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-15T17:00:00 minutes=2400 actual=1440 percent=60
+BUILD case=LONG256 outline=9 length=256 first40=\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042
+  outline=9 start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-15T17:00:00 minutes=4800 actual=3840 percent=80
+  outline=9.1 start=2026-04-06T08:00:00 finish=2026-04-10T17:00:00 stop=2026-04-10T17:00:00 minutes=2400 actual=2400 percent=100
+  outline=9.2 start=2026-04-13T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-15T17:00:00 minutes=2400 actual=1440 percent=60
+BUILD case=LONG600 outline=10 length=600 first40=\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043
+  outline=10 start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-15T17:00:00 minutes=4800 actual=3840 percent=80
+  outline=10.1 start=2026-04-06T08:00:00 finish=2026-04-10T17:00:00 stop=2026-04-10T17:00:00 minutes=2400 actual=2400 percent=100
+  outline=10.2 start=2026-04-13T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-15T17:00:00 minutes=2400 actual=1440 percent=60
+BUILD case=EMPTY outline=11 length=0 first40=(empty)
+  outline=11 start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-15T17:00:00 minutes=4800 actual=3840 percent=80
+  outline=11.1 start=2026-04-06T08:00:00 finish=2026-04-10T17:00:00 stop=2026-04-10T17:00:00 minutes=2400 actual=2400 percent=100
+  outline=11.2 start=2026-04-13T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-15T17:00:00 minutes=2400 actual=1440 percent=60
+BUILD case=PADDED outline=12 length=13 first40=\u0020\u0020\u004D\u0069\u0072\u0061\u0020\u0056\u0061\u006C\u0065\u0020\u0020
+  outline=12 start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-15T17:00:00 minutes=4800 actual=3840 percent=80
+  outline=12.1 start=2026-04-06T08:00:00 finish=2026-04-10T17:00:00 stop=2026-04-10T17:00:00 minutes=2400 actual=2400 percent=100
+  outline=12.2 start=2026-04-13T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-15T17:00:00 minutes=2400 actual=1440 percent=60
+BUILD case=XML outline=13 length=27 first40=\u004D\u0069\u0072\u0061\u0020\u0026\u0020\u004F\u0077\u0065\u006E\u0020\u003C\u0054\u0065\u0061\u006D\u003E\u0020\u0022\u0044\u0065\u0073\u0069\u0067\u006E\u0022
+  outline=13 start=2026-04-06T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-15T17:00:00 minutes=4800 actual=3840 percent=80
+  outline=13.1 start=2026-04-06T08:00:00 finish=2026-04-10T17:00:00 stop=2026-04-10T17:00:00 minutes=2400 actual=2400 percent=100
+  outline=13.2 start=2026-04-13T08:00:00 finish=2026-04-17T17:00:00 stop=2026-04-15T17:00:00 minutes=2400 actual=1440 percent=60
+FIXTURE OK
+OPEN OK
+COM measurements while the imported project is open
+  COM Contact column exists name=連絡先
+  COM FieldConstantToFieldName(188743792)=連絡先
+  COM ProjectSummaryTask.Work minutes=62400
+  COM outline=1 Contact length=9 nonempty=True
+  COM outline=1.1 Contact length=0 nonempty=False
+  COM outline=1.2 Contact length=0 nonempty=False
+  COM outline=2 Contact length=20 nonempty=True
+  COM outline=2.1 Contact length=0 nonempty=False
+  COM outline=2.2 Contact length=0 nonempty=False
+  COM outline=3 Contact length=20 nonempty=True
+  COM outline=3.1 Contact length=0 nonempty=False
+  COM outline=3.2 Contact length=0 nonempty=False
+  COM outline=4 Contact length=4 nonempty=True
+  COM outline=4.1 Contact length=0 nonempty=False
+  COM outline=4.2 Contact length=0 nonempty=False
+  COM outline=5 Contact length=5 nonempty=True
+  COM outline=5.1 Contact length=0 nonempty=False
+  COM outline=5.2 Contact length=0 nonempty=False
+  COM outline=6 Contact length=5 nonempty=True
+  COM outline=6.1 Contact length=0 nonempty=False
+  COM outline=6.2 Contact length=0 nonempty=False
+  COM outline=7 Contact length=9 nonempty=True
+  COM outline=7.1 Contact length=0 nonempty=False
+  COM outline=7.2 Contact length=0 nonempty=False
+  COM outline=8 Contact length=255 nonempty=True
+  COM outline=8.1 Contact length=0 nonempty=False
+  COM outline=8.2 Contact length=0 nonempty=False
+  COM outline=9 Contact length=255 nonempty=True
+  COM outline=9.1 Contact length=0 nonempty=False
+  COM outline=9.2 Contact length=0 nonempty=False
+  COM outline=10 Contact length=255 nonempty=True
+  COM outline=10.1 Contact length=0 nonempty=False
+  COM outline=10.2 Contact length=0 nonempty=False
+  COM outline=11 Contact length=0 nonempty=False
+  COM outline=11.1 Contact length=0 nonempty=False
+  COM outline=11.2 Contact length=0 nonempty=False
+  COM outline=12 Contact length=13 nonempty=True
+  COM outline=12.1 Contact length=0 nonempty=False
+  COM outline=12.2 Contact length=0 nonempty=False
+  COM outline=13 Contact length=27 nonempty=True
+  COM outline=13.1 Contact length=0 nonempty=False
+  COM outline=13.2 Contact length=0 nonempty=False
+SAVE OK
+[ASCII] SENT -> SAVED outline=1 XMLsame=True COMsame=True
+  Contact lengths sent=9 saved=9 COM=9
+  SENT first40=\u004D\u0069\u0072\u0061\u0020\u0056\u0061\u006C\u0065
+  SAVED first40=\u004D\u0069\u0072\u0061\u0020\u0056\u0061\u006C\u0065
+  COM first40=\u004D\u0069\u0072\u0061\u0020\u0056\u0061\u006C\u0065
+  SAME Design/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Design/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  DIFF Design/Stop: 2026-04-15T17:00:00 -> 2026-04-10T17:00:00
+  SAME Design/PercentComplete: 80 -> 80
+  SAME Design/Duration: PT80H0M0S -> PT80H0M0S
+  SAME Design/ActualDuration: PT64H0M0S -> PT64H0M0S
+  SAME Design/RemainingDuration: PT16H0M0S -> PT16H0M0S
+  DIFF Design/Work: (none) -> PT80H0M0S
+  DIFF Design/ActualWork: (none) -> PT64H0M0S
+  DIFF Design/RemainingWork: (none) -> PT16H0M0S
+  Design assignments sent=0 savedRows=0 savedReal=0 placeholders=0
+  Child=1.1 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=1.1 XMLlength=- COMlength=0
+  SAME Child1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Child1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Child1/Stop: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Child1/PercentComplete: 100 -> 100
+  SAME Child1/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child1/ActualDuration: PT40H0M0S -> PT40H0M0S
+  SAME Child1/RemainingDuration: PT0H0M0S -> PT0H0M0S
+  DIFF Child1/Work: (none) -> PT40H0M0S
+  DIFF Child1/ActualWork: (none) -> PT40H0M0S
+  DIFF Child1/RemainingWork: (none) -> PT0H0M0S
+  Child=1.1 real assignments 1 -> 1
+  SAME Assignment1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/Stop: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/PercentComplete: (none) -> (none)
+  SAME Assignment1/Duration: (none) -> (none)
+  SAME Assignment1/ActualDuration: (none) -> (none)
+  SAME Assignment1/RemainingDuration: (none) -> (none)
+  SAME Assignment1/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork: PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/RemainingWork: PT0H0M0S -> PT0H0M0S
+  Child=1.2 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=1.2 XMLlength=- COMlength=0
+  SAME Child2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Child2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Child2/Stop: 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Child2/PercentComplete: 60 -> 60
+  SAME Child2/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child2/ActualDuration: PT24H0M0S -> PT24H0M0S
+  SAME Child2/RemainingDuration: PT16H0M0S -> PT16H0M0S
+  DIFF Child2/Work: (none) -> PT40H0M0S
+  DIFF Child2/ActualWork: (none) -> PT24H0M0S
+  DIFF Child2/RemainingWork: (none) -> PT16H0M0S
+  Child=1.2 real assignments 1 -> 1
+  SAME Assignment2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Assignment2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment2/Stop: 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Assignment2/PercentComplete: (none) -> (none)
+  SAME Assignment2/Duration: (none) -> (none)
+  SAME Assignment2/ActualDuration: (none) -> (none)
+  SAME Assignment2/RemainingDuration: (none) -> (none)
+  SAME Assignment2/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment2/ActualWork: PT24H0M0S -> PT24H0M0S
+  SAME Assignment2/RemainingWork: PT16H0M0S -> PT16H0M0S
+[SEMI] SENT -> SAVED outline=2 XMLsame=True COMsame=True
+  Contact lengths sent=20 saved=20 COM=20
+  SENT first40=\u004D\u0069\u0072\u0061\u0020\u0056\u0061\u006C\u0065\u003B\u0020\u004F\u0077\u0065\u006E\u0020\u0052\u0065\u0065\u0064
+  SAVED first40=\u004D\u0069\u0072\u0061\u0020\u0056\u0061\u006C\u0065\u003B\u0020\u004F\u0077\u0065\u006E\u0020\u0052\u0065\u0065\u0064
+  COM first40=\u004D\u0069\u0072\u0061\u0020\u0056\u0061\u006C\u0065\u003B\u0020\u004F\u0077\u0065\u006E\u0020\u0052\u0065\u0065\u0064
+  SAME Design/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Design/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  DIFF Design/Stop: 2026-04-15T17:00:00 -> 2026-04-10T17:00:00
+  SAME Design/PercentComplete: 80 -> 80
+  SAME Design/Duration: PT80H0M0S -> PT80H0M0S
+  SAME Design/ActualDuration: PT64H0M0S -> PT64H0M0S
+  SAME Design/RemainingDuration: PT16H0M0S -> PT16H0M0S
+  DIFF Design/Work: (none) -> PT80H0M0S
+  DIFF Design/ActualWork: (none) -> PT64H0M0S
+  DIFF Design/RemainingWork: (none) -> PT16H0M0S
+  Design assignments sent=0 savedRows=0 savedReal=0 placeholders=0
+  Child=2.1 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=2.1 XMLlength=- COMlength=0
+  SAME Child1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Child1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Child1/Stop: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Child1/PercentComplete: 100 -> 100
+  SAME Child1/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child1/ActualDuration: PT40H0M0S -> PT40H0M0S
+  SAME Child1/RemainingDuration: PT0H0M0S -> PT0H0M0S
+  DIFF Child1/Work: (none) -> PT40H0M0S
+  DIFF Child1/ActualWork: (none) -> PT40H0M0S
+  DIFF Child1/RemainingWork: (none) -> PT0H0M0S
+  Child=2.1 real assignments 1 -> 1
+  SAME Assignment1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/Stop: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/PercentComplete: (none) -> (none)
+  SAME Assignment1/Duration: (none) -> (none)
+  SAME Assignment1/ActualDuration: (none) -> (none)
+  SAME Assignment1/RemainingDuration: (none) -> (none)
+  SAME Assignment1/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork: PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/RemainingWork: PT0H0M0S -> PT0H0M0S
+  Child=2.2 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=2.2 XMLlength=- COMlength=0
+  SAME Child2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Child2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Child2/Stop: 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Child2/PercentComplete: 60 -> 60
+  SAME Child2/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child2/ActualDuration: PT24H0M0S -> PT24H0M0S
+  SAME Child2/RemainingDuration: PT16H0M0S -> PT16H0M0S
+  DIFF Child2/Work: (none) -> PT40H0M0S
+  DIFF Child2/ActualWork: (none) -> PT24H0M0S
+  DIFF Child2/RemainingWork: (none) -> PT16H0M0S
+  Child=2.2 real assignments 1 -> 1
+  SAME Assignment2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Assignment2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment2/Stop: 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Assignment2/PercentComplete: (none) -> (none)
+  SAME Assignment2/Duration: (none) -> (none)
+  SAME Assignment2/ActualDuration: (none) -> (none)
+  SAME Assignment2/RemainingDuration: (none) -> (none)
+  SAME Assignment2/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment2/ActualWork: PT24H0M0S -> PT24H0M0S
+  SAME Assignment2/RemainingWork: PT16H0M0S -> PT16H0M0S
+[COMMA] SENT -> SAVED outline=3 XMLsame=True COMsame=True
+  Contact lengths sent=20 saved=20 COM=20
+  SENT first40=\u004D\u0069\u0072\u0061\u0020\u0056\u0061\u006C\u0065\u002C\u0020\u004F\u0077\u0065\u006E\u0020\u0052\u0065\u0065\u0064
+  SAVED first40=\u004D\u0069\u0072\u0061\u0020\u0056\u0061\u006C\u0065\u002C\u0020\u004F\u0077\u0065\u006E\u0020\u0052\u0065\u0065\u0064
+  COM first40=\u004D\u0069\u0072\u0061\u0020\u0056\u0061\u006C\u0065\u002C\u0020\u004F\u0077\u0065\u006E\u0020\u0052\u0065\u0065\u0064
+  SAME Design/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Design/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  DIFF Design/Stop: 2026-04-15T17:00:00 -> 2026-04-10T17:00:00
+  SAME Design/PercentComplete: 80 -> 80
+  SAME Design/Duration: PT80H0M0S -> PT80H0M0S
+  SAME Design/ActualDuration: PT64H0M0S -> PT64H0M0S
+  SAME Design/RemainingDuration: PT16H0M0S -> PT16H0M0S
+  DIFF Design/Work: (none) -> PT80H0M0S
+  DIFF Design/ActualWork: (none) -> PT64H0M0S
+  DIFF Design/RemainingWork: (none) -> PT16H0M0S
+  Design assignments sent=0 savedRows=0 savedReal=0 placeholders=0
+  Child=3.1 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=3.1 XMLlength=- COMlength=0
+  SAME Child1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Child1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Child1/Stop: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Child1/PercentComplete: 100 -> 100
+  SAME Child1/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child1/ActualDuration: PT40H0M0S -> PT40H0M0S
+  SAME Child1/RemainingDuration: PT0H0M0S -> PT0H0M0S
+  DIFF Child1/Work: (none) -> PT40H0M0S
+  DIFF Child1/ActualWork: (none) -> PT40H0M0S
+  DIFF Child1/RemainingWork: (none) -> PT0H0M0S
+  Child=3.1 real assignments 1 -> 1
+  SAME Assignment1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/Stop: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/PercentComplete: (none) -> (none)
+  SAME Assignment1/Duration: (none) -> (none)
+  SAME Assignment1/ActualDuration: (none) -> (none)
+  SAME Assignment1/RemainingDuration: (none) -> (none)
+  SAME Assignment1/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork: PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/RemainingWork: PT0H0M0S -> PT0H0M0S
+  Child=3.2 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=3.2 XMLlength=- COMlength=0
+  SAME Child2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Child2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Child2/Stop: 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Child2/PercentComplete: 60 -> 60
+  SAME Child2/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child2/ActualDuration: PT24H0M0S -> PT24H0M0S
+  SAME Child2/RemainingDuration: PT16H0M0S -> PT16H0M0S
+  DIFF Child2/Work: (none) -> PT40H0M0S
+  DIFF Child2/ActualWork: (none) -> PT24H0M0S
+  DIFF Child2/RemainingWork: (none) -> PT16H0M0S
+  Child=3.2 real assignments 1 -> 1
+  SAME Assignment2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Assignment2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment2/Stop: 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Assignment2/PercentComplete: (none) -> (none)
+  SAME Assignment2/Duration: (none) -> (none)
+  SAME Assignment2/ActualDuration: (none) -> (none)
+  SAME Assignment2/RemainingDuration: (none) -> (none)
+  SAME Assignment2/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment2/ActualWork: PT24H0M0S -> PT24H0M0S
+  SAME Assignment2/RemainingWork: PT16H0M0S -> PT16H0M0S
+[JP] SENT -> SAVED outline=4 XMLsame=True COMsame=True
+  Contact lengths sent=4 saved=4 COM=4
+  SENT first40=\u9752\u6728\u6625\u9999
+  SAVED first40=\u9752\u6728\u6625\u9999
+  COM first40=\u9752\u6728\u6625\u9999
+  SAME Design/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Design/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  DIFF Design/Stop: 2026-04-15T17:00:00 -> 2026-04-10T17:00:00
+  SAME Design/PercentComplete: 80 -> 80
+  SAME Design/Duration: PT80H0M0S -> PT80H0M0S
+  SAME Design/ActualDuration: PT64H0M0S -> PT64H0M0S
+  SAME Design/RemainingDuration: PT16H0M0S -> PT16H0M0S
+  DIFF Design/Work: (none) -> PT80H0M0S
+  DIFF Design/ActualWork: (none) -> PT64H0M0S
+  DIFF Design/RemainingWork: (none) -> PT16H0M0S
+  Design assignments sent=0 savedRows=0 savedReal=0 placeholders=0
+  Child=4.1 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=4.1 XMLlength=- COMlength=0
+  SAME Child1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Child1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Child1/Stop: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Child1/PercentComplete: 100 -> 100
+  SAME Child1/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child1/ActualDuration: PT40H0M0S -> PT40H0M0S
+  SAME Child1/RemainingDuration: PT0H0M0S -> PT0H0M0S
+  DIFF Child1/Work: (none) -> PT40H0M0S
+  DIFF Child1/ActualWork: (none) -> PT40H0M0S
+  DIFF Child1/RemainingWork: (none) -> PT0H0M0S
+  Child=4.1 real assignments 1 -> 1
+  SAME Assignment1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/Stop: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/PercentComplete: (none) -> (none)
+  SAME Assignment1/Duration: (none) -> (none)
+  SAME Assignment1/ActualDuration: (none) -> (none)
+  SAME Assignment1/RemainingDuration: (none) -> (none)
+  SAME Assignment1/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork: PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/RemainingWork: PT0H0M0S -> PT0H0M0S
+  Child=4.2 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=4.2 XMLlength=- COMlength=0
+  SAME Child2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Child2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Child2/Stop: 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Child2/PercentComplete: 60 -> 60
+  SAME Child2/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child2/ActualDuration: PT24H0M0S -> PT24H0M0S
+  SAME Child2/RemainingDuration: PT16H0M0S -> PT16H0M0S
+  DIFF Child2/Work: (none) -> PT40H0M0S
+  DIFF Child2/ActualWork: (none) -> PT24H0M0S
+  DIFF Child2/RemainingWork: (none) -> PT16H0M0S
+  Child=4.2 real assignments 1 -> 1
+  SAME Assignment2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Assignment2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment2/Stop: 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Assignment2/PercentComplete: (none) -> (none)
+  SAME Assignment2/Duration: (none) -> (none)
+  SAME Assignment2/ActualDuration: (none) -> (none)
+  SAME Assignment2/RemainingDuration: (none) -> (none)
+  SAME Assignment2/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment2/ActualWork: PT24H0M0S -> PT24H0M0S
+  SAME Assignment2/RemainingWork: PT16H0M0S -> PT16H0M0S
+[JP_SPACE] SENT -> SAVED outline=5 XMLsame=True COMsame=True
+  Contact lengths sent=5 saved=5 COM=5
+  SENT first40=\u9752\u6728\u0020\u6625\u9999
+  SAVED first40=\u9752\u6728\u0020\u6625\u9999
+  COM first40=\u9752\u6728\u0020\u6625\u9999
+  SAME Design/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Design/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  DIFF Design/Stop: 2026-04-15T17:00:00 -> 2026-04-10T17:00:00
+  SAME Design/PercentComplete: 80 -> 80
+  SAME Design/Duration: PT80H0M0S -> PT80H0M0S
+  SAME Design/ActualDuration: PT64H0M0S -> PT64H0M0S
+  SAME Design/RemainingDuration: PT16H0M0S -> PT16H0M0S
+  DIFF Design/Work: (none) -> PT80H0M0S
+  DIFF Design/ActualWork: (none) -> PT64H0M0S
+  DIFF Design/RemainingWork: (none) -> PT16H0M0S
+  Design assignments sent=0 savedRows=0 savedReal=0 placeholders=0
+  Child=5.1 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=5.1 XMLlength=- COMlength=0
+  SAME Child1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Child1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Child1/Stop: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Child1/PercentComplete: 100 -> 100
+  SAME Child1/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child1/ActualDuration: PT40H0M0S -> PT40H0M0S
+  SAME Child1/RemainingDuration: PT0H0M0S -> PT0H0M0S
+  DIFF Child1/Work: (none) -> PT40H0M0S
+  DIFF Child1/ActualWork: (none) -> PT40H0M0S
+  DIFF Child1/RemainingWork: (none) -> PT0H0M0S
+  Child=5.1 real assignments 1 -> 1
+  SAME Assignment1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/Stop: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/PercentComplete: (none) -> (none)
+  SAME Assignment1/Duration: (none) -> (none)
+  SAME Assignment1/ActualDuration: (none) -> (none)
+  SAME Assignment1/RemainingDuration: (none) -> (none)
+  SAME Assignment1/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork: PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/RemainingWork: PT0H0M0S -> PT0H0M0S
+  Child=5.2 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=5.2 XMLlength=- COMlength=0
+  SAME Child2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Child2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Child2/Stop: 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Child2/PercentComplete: 60 -> 60
+  SAME Child2/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child2/ActualDuration: PT24H0M0S -> PT24H0M0S
+  SAME Child2/RemainingDuration: PT16H0M0S -> PT16H0M0S
+  DIFF Child2/Work: (none) -> PT40H0M0S
+  DIFF Child2/ActualWork: (none) -> PT24H0M0S
+  DIFF Child2/RemainingWork: (none) -> PT16H0M0S
+  Child=5.2 real assignments 1 -> 1
+  SAME Assignment2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Assignment2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment2/Stop: 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Assignment2/PercentComplete: (none) -> (none)
+  SAME Assignment2/Duration: (none) -> (none)
+  SAME Assignment2/ActualDuration: (none) -> (none)
+  SAME Assignment2/RemainingDuration: (none) -> (none)
+  SAME Assignment2/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment2/ActualWork: PT24H0M0S -> PT24H0M0S
+  SAME Assignment2/RemainingWork: PT16H0M0S -> PT16H0M0S
+[JP_WIDE] SENT -> SAVED outline=6 XMLsame=True COMsame=True
+  Contact lengths sent=5 saved=5 COM=5
+  SENT first40=\u9752\u6728\u3000\u6625\u9999
+  SAVED first40=\u9752\u6728\u3000\u6625\u9999
+  COM first40=\u9752\u6728\u3000\u6625\u9999
+  SAME Design/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Design/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  DIFF Design/Stop: 2026-04-15T17:00:00 -> 2026-04-10T17:00:00
+  SAME Design/PercentComplete: 80 -> 80
+  SAME Design/Duration: PT80H0M0S -> PT80H0M0S
+  SAME Design/ActualDuration: PT64H0M0S -> PT64H0M0S
+  SAME Design/RemainingDuration: PT16H0M0S -> PT16H0M0S
+  DIFF Design/Work: (none) -> PT80H0M0S
+  DIFF Design/ActualWork: (none) -> PT64H0M0S
+  DIFF Design/RemainingWork: (none) -> PT16H0M0S
+  Design assignments sent=0 savedRows=0 savedReal=0 placeholders=0
+  Child=6.1 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=6.1 XMLlength=- COMlength=0
+  SAME Child1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Child1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Child1/Stop: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Child1/PercentComplete: 100 -> 100
+  SAME Child1/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child1/ActualDuration: PT40H0M0S -> PT40H0M0S
+  SAME Child1/RemainingDuration: PT0H0M0S -> PT0H0M0S
+  DIFF Child1/Work: (none) -> PT40H0M0S
+  DIFF Child1/ActualWork: (none) -> PT40H0M0S
+  DIFF Child1/RemainingWork: (none) -> PT0H0M0S
+  Child=6.1 real assignments 1 -> 1
+  SAME Assignment1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/Stop: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/PercentComplete: (none) -> (none)
+  SAME Assignment1/Duration: (none) -> (none)
+  SAME Assignment1/ActualDuration: (none) -> (none)
+  SAME Assignment1/RemainingDuration: (none) -> (none)
+  SAME Assignment1/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork: PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/RemainingWork: PT0H0M0S -> PT0H0M0S
+  Child=6.2 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=6.2 XMLlength=- COMlength=0
+  SAME Child2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Child2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Child2/Stop: 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Child2/PercentComplete: 60 -> 60
+  SAME Child2/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child2/ActualDuration: PT24H0M0S -> PT24H0M0S
+  SAME Child2/RemainingDuration: PT16H0M0S -> PT16H0M0S
+  DIFF Child2/Work: (none) -> PT40H0M0S
+  DIFF Child2/ActualWork: (none) -> PT24H0M0S
+  DIFF Child2/RemainingWork: (none) -> PT16H0M0S
+  Child=6.2 real assignments 1 -> 1
+  SAME Assignment2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Assignment2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment2/Stop: 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Assignment2/PercentComplete: (none) -> (none)
+  SAME Assignment2/Duration: (none) -> (none)
+  SAME Assignment2/ActualDuration: (none) -> (none)
+  SAME Assignment2/RemainingDuration: (none) -> (none)
+  SAME Assignment2/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment2/ActualWork: PT24H0M0S -> PT24H0M0S
+  SAME Assignment2/RemainingWork: PT16H0M0S -> PT16H0M0S
+[JP_COMMA] SENT -> SAVED outline=7 XMLsame=True COMsame=True
+  Contact lengths sent=9 saved=9 COM=9
+  SENT first40=\u9752\u6728\u6625\u9999\u3001\u68EE\u7530\u967D\u4ECB
+  SAVED first40=\u9752\u6728\u6625\u9999\u3001\u68EE\u7530\u967D\u4ECB
+  COM first40=\u9752\u6728\u6625\u9999\u3001\u68EE\u7530\u967D\u4ECB
+  SAME Design/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Design/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  DIFF Design/Stop: 2026-04-15T17:00:00 -> 2026-04-10T17:00:00
+  SAME Design/PercentComplete: 80 -> 80
+  SAME Design/Duration: PT80H0M0S -> PT80H0M0S
+  SAME Design/ActualDuration: PT64H0M0S -> PT64H0M0S
+  SAME Design/RemainingDuration: PT16H0M0S -> PT16H0M0S
+  DIFF Design/Work: (none) -> PT80H0M0S
+  DIFF Design/ActualWork: (none) -> PT64H0M0S
+  DIFF Design/RemainingWork: (none) -> PT16H0M0S
+  Design assignments sent=0 savedRows=0 savedReal=0 placeholders=0
+  Child=7.1 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=7.1 XMLlength=- COMlength=0
+  SAME Child1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Child1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Child1/Stop: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Child1/PercentComplete: 100 -> 100
+  SAME Child1/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child1/ActualDuration: PT40H0M0S -> PT40H0M0S
+  SAME Child1/RemainingDuration: PT0H0M0S -> PT0H0M0S
+  DIFF Child1/Work: (none) -> PT40H0M0S
+  DIFF Child1/ActualWork: (none) -> PT40H0M0S
+  DIFF Child1/RemainingWork: (none) -> PT0H0M0S
+  Child=7.1 real assignments 1 -> 1
+  SAME Assignment1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/Stop: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/PercentComplete: (none) -> (none)
+  SAME Assignment1/Duration: (none) -> (none)
+  SAME Assignment1/ActualDuration: (none) -> (none)
+  SAME Assignment1/RemainingDuration: (none) -> (none)
+  SAME Assignment1/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork: PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/RemainingWork: PT0H0M0S -> PT0H0M0S
+  Child=7.2 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=7.2 XMLlength=- COMlength=0
+  SAME Child2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Child2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Child2/Stop: 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Child2/PercentComplete: 60 -> 60
+  SAME Child2/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child2/ActualDuration: PT24H0M0S -> PT24H0M0S
+  SAME Child2/RemainingDuration: PT16H0M0S -> PT16H0M0S
+  DIFF Child2/Work: (none) -> PT40H0M0S
+  DIFF Child2/ActualWork: (none) -> PT24H0M0S
+  DIFF Child2/RemainingWork: (none) -> PT16H0M0S
+  Child=7.2 real assignments 1 -> 1
+  SAME Assignment2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Assignment2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment2/Stop: 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Assignment2/PercentComplete: (none) -> (none)
+  SAME Assignment2/Duration: (none) -> (none)
+  SAME Assignment2/ActualDuration: (none) -> (none)
+  SAME Assignment2/RemainingDuration: (none) -> (none)
+  SAME Assignment2/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment2/ActualWork: PT24H0M0S -> PT24H0M0S
+  SAME Assignment2/RemainingWork: PT16H0M0S -> PT16H0M0S
+[LONG255] SENT -> SAVED outline=8 XMLsame=True COMsame=True
+  Contact lengths sent=255 saved=255 COM=255
+  SENT first40=\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041
+  SAVED first40=\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041
+  COM first40=\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041\u0041
+  SAME Design/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Design/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  DIFF Design/Stop: 2026-04-15T17:00:00 -> 2026-04-10T17:00:00
+  SAME Design/PercentComplete: 80 -> 80
+  SAME Design/Duration: PT80H0M0S -> PT80H0M0S
+  SAME Design/ActualDuration: PT64H0M0S -> PT64H0M0S
+  SAME Design/RemainingDuration: PT16H0M0S -> PT16H0M0S
+  DIFF Design/Work: (none) -> PT80H0M0S
+  DIFF Design/ActualWork: (none) -> PT64H0M0S
+  DIFF Design/RemainingWork: (none) -> PT16H0M0S
+  Design assignments sent=0 savedRows=0 savedReal=0 placeholders=0
+  Child=8.1 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=8.1 XMLlength=- COMlength=0
+  SAME Child1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Child1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Child1/Stop: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Child1/PercentComplete: 100 -> 100
+  SAME Child1/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child1/ActualDuration: PT40H0M0S -> PT40H0M0S
+  SAME Child1/RemainingDuration: PT0H0M0S -> PT0H0M0S
+  DIFF Child1/Work: (none) -> PT40H0M0S
+  DIFF Child1/ActualWork: (none) -> PT40H0M0S
+  DIFF Child1/RemainingWork: (none) -> PT0H0M0S
+  Child=8.1 real assignments 1 -> 1
+  SAME Assignment1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/Stop: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/PercentComplete: (none) -> (none)
+  SAME Assignment1/Duration: (none) -> (none)
+  SAME Assignment1/ActualDuration: (none) -> (none)
+  SAME Assignment1/RemainingDuration: (none) -> (none)
+  SAME Assignment1/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork: PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/RemainingWork: PT0H0M0S -> PT0H0M0S
+  Child=8.2 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=8.2 XMLlength=- COMlength=0
+  SAME Child2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Child2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Child2/Stop: 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Child2/PercentComplete: 60 -> 60
+  SAME Child2/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child2/ActualDuration: PT24H0M0S -> PT24H0M0S
+  SAME Child2/RemainingDuration: PT16H0M0S -> PT16H0M0S
+  DIFF Child2/Work: (none) -> PT40H0M0S
+  DIFF Child2/ActualWork: (none) -> PT24H0M0S
+  DIFF Child2/RemainingWork: (none) -> PT16H0M0S
+  Child=8.2 real assignments 1 -> 1
+  SAME Assignment2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Assignment2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment2/Stop: 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Assignment2/PercentComplete: (none) -> (none)
+  SAME Assignment2/Duration: (none) -> (none)
+  SAME Assignment2/ActualDuration: (none) -> (none)
+  SAME Assignment2/RemainingDuration: (none) -> (none)
+  SAME Assignment2/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment2/ActualWork: PT24H0M0S -> PT24H0M0S
+  SAME Assignment2/RemainingWork: PT16H0M0S -> PT16H0M0S
+[LONG256] SENT -> SAVED outline=9 XMLsame=False COMsame=False
+  Contact lengths sent=256 saved=255 COM=255
+  SENT first40=\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042
+  SAVED first40=\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042
+  COM first40=\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042\u0042
+  SAME Design/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Design/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  DIFF Design/Stop: 2026-04-15T17:00:00 -> 2026-04-10T17:00:00
+  SAME Design/PercentComplete: 80 -> 80
+  SAME Design/Duration: PT80H0M0S -> PT80H0M0S
+  SAME Design/ActualDuration: PT64H0M0S -> PT64H0M0S
+  SAME Design/RemainingDuration: PT16H0M0S -> PT16H0M0S
+  DIFF Design/Work: (none) -> PT80H0M0S
+  DIFF Design/ActualWork: (none) -> PT64H0M0S
+  DIFF Design/RemainingWork: (none) -> PT16H0M0S
+  Design assignments sent=0 savedRows=0 savedReal=0 placeholders=0
+  Child=9.1 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=9.1 XMLlength=- COMlength=0
+  SAME Child1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Child1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Child1/Stop: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Child1/PercentComplete: 100 -> 100
+  SAME Child1/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child1/ActualDuration: PT40H0M0S -> PT40H0M0S
+  SAME Child1/RemainingDuration: PT0H0M0S -> PT0H0M0S
+  DIFF Child1/Work: (none) -> PT40H0M0S
+  DIFF Child1/ActualWork: (none) -> PT40H0M0S
+  DIFF Child1/RemainingWork: (none) -> PT0H0M0S
+  Child=9.1 real assignments 1 -> 1
+  SAME Assignment1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/Stop: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/PercentComplete: (none) -> (none)
+  SAME Assignment1/Duration: (none) -> (none)
+  SAME Assignment1/ActualDuration: (none) -> (none)
+  SAME Assignment1/RemainingDuration: (none) -> (none)
+  SAME Assignment1/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork: PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/RemainingWork: PT0H0M0S -> PT0H0M0S
+  Child=9.2 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=9.2 XMLlength=- COMlength=0
+  SAME Child2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Child2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Child2/Stop: 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Child2/PercentComplete: 60 -> 60
+  SAME Child2/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child2/ActualDuration: PT24H0M0S -> PT24H0M0S
+  SAME Child2/RemainingDuration: PT16H0M0S -> PT16H0M0S
+  DIFF Child2/Work: (none) -> PT40H0M0S
+  DIFF Child2/ActualWork: (none) -> PT24H0M0S
+  DIFF Child2/RemainingWork: (none) -> PT16H0M0S
+  Child=9.2 real assignments 1 -> 1
+  SAME Assignment2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Assignment2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment2/Stop: 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Assignment2/PercentComplete: (none) -> (none)
+  SAME Assignment2/Duration: (none) -> (none)
+  SAME Assignment2/ActualDuration: (none) -> (none)
+  SAME Assignment2/RemainingDuration: (none) -> (none)
+  SAME Assignment2/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment2/ActualWork: PT24H0M0S -> PT24H0M0S
+  SAME Assignment2/RemainingWork: PT16H0M0S -> PT16H0M0S
+[LONG600] SENT -> SAVED outline=10 XMLsame=False COMsame=False
+  Contact lengths sent=600 saved=255 COM=255
+  SENT first40=\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043
+  SAVED first40=\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043
+  COM first40=\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043\u0043
+  SAME Design/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Design/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  DIFF Design/Stop: 2026-04-15T17:00:00 -> 2026-04-10T17:00:00
+  SAME Design/PercentComplete: 80 -> 80
+  SAME Design/Duration: PT80H0M0S -> PT80H0M0S
+  SAME Design/ActualDuration: PT64H0M0S -> PT64H0M0S
+  SAME Design/RemainingDuration: PT16H0M0S -> PT16H0M0S
+  DIFF Design/Work: (none) -> PT80H0M0S
+  DIFF Design/ActualWork: (none) -> PT64H0M0S
+  DIFF Design/RemainingWork: (none) -> PT16H0M0S
+  Design assignments sent=0 savedRows=0 savedReal=0 placeholders=0
+  Child=10.1 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=10.1 XMLlength=- COMlength=0
+  SAME Child1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Child1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Child1/Stop: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Child1/PercentComplete: 100 -> 100
+  SAME Child1/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child1/ActualDuration: PT40H0M0S -> PT40H0M0S
+  SAME Child1/RemainingDuration: PT0H0M0S -> PT0H0M0S
+  DIFF Child1/Work: (none) -> PT40H0M0S
+  DIFF Child1/ActualWork: (none) -> PT40H0M0S
+  DIFF Child1/RemainingWork: (none) -> PT0H0M0S
+  Child=10.1 real assignments 1 -> 1
+  SAME Assignment1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/Stop: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/PercentComplete: (none) -> (none)
+  SAME Assignment1/Duration: (none) -> (none)
+  SAME Assignment1/ActualDuration: (none) -> (none)
+  SAME Assignment1/RemainingDuration: (none) -> (none)
+  SAME Assignment1/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork: PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/RemainingWork: PT0H0M0S -> PT0H0M0S
+  Child=10.2 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=10.2 XMLlength=- COMlength=0
+  SAME Child2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Child2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Child2/Stop: 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Child2/PercentComplete: 60 -> 60
+  SAME Child2/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child2/ActualDuration: PT24H0M0S -> PT24H0M0S
+  SAME Child2/RemainingDuration: PT16H0M0S -> PT16H0M0S
+  DIFF Child2/Work: (none) -> PT40H0M0S
+  DIFF Child2/ActualWork: (none) -> PT24H0M0S
+  DIFF Child2/RemainingWork: (none) -> PT16H0M0S
+  Child=10.2 real assignments 1 -> 1
+  SAME Assignment2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Assignment2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment2/Stop: 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Assignment2/PercentComplete: (none) -> (none)
+  SAME Assignment2/Duration: (none) -> (none)
+  SAME Assignment2/ActualDuration: (none) -> (none)
+  SAME Assignment2/RemainingDuration: (none) -> (none)
+  SAME Assignment2/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment2/ActualWork: PT24H0M0S -> PT24H0M0S
+  SAME Assignment2/RemainingWork: PT16H0M0S -> PT16H0M0S
+[EMPTY] SENT -> SAVED outline=11 XMLsame=False COMsame=True
+  Contact lengths sent=0 saved=- COM=0
+  SENT first40=(empty)
+  SAVED first40=-
+  COM first40=(empty)
+  SAME Design/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Design/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  DIFF Design/Stop: 2026-04-15T17:00:00 -> 2026-04-10T17:00:00
+  SAME Design/PercentComplete: 80 -> 80
+  SAME Design/Duration: PT80H0M0S -> PT80H0M0S
+  SAME Design/ActualDuration: PT64H0M0S -> PT64H0M0S
+  SAME Design/RemainingDuration: PT16H0M0S -> PT16H0M0S
+  DIFF Design/Work: (none) -> PT80H0M0S
+  DIFF Design/ActualWork: (none) -> PT64H0M0S
+  DIFF Design/RemainingWork: (none) -> PT16H0M0S
+  Design assignments sent=0 savedRows=0 savedReal=0 placeholders=0
+  Child=11.1 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=11.1 XMLlength=- COMlength=0
+  SAME Child1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Child1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Child1/Stop: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Child1/PercentComplete: 100 -> 100
+  SAME Child1/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child1/ActualDuration: PT40H0M0S -> PT40H0M0S
+  SAME Child1/RemainingDuration: PT0H0M0S -> PT0H0M0S
+  DIFF Child1/Work: (none) -> PT40H0M0S
+  DIFF Child1/ActualWork: (none) -> PT40H0M0S
+  DIFF Child1/RemainingWork: (none) -> PT0H0M0S
+  Child=11.1 real assignments 1 -> 1
+  SAME Assignment1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/Stop: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/PercentComplete: (none) -> (none)
+  SAME Assignment1/Duration: (none) -> (none)
+  SAME Assignment1/ActualDuration: (none) -> (none)
+  SAME Assignment1/RemainingDuration: (none) -> (none)
+  SAME Assignment1/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork: PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/RemainingWork: PT0H0M0S -> PT0H0M0S
+  Child=11.2 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=11.2 XMLlength=- COMlength=0
+  SAME Child2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Child2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Child2/Stop: 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Child2/PercentComplete: 60 -> 60
+  SAME Child2/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child2/ActualDuration: PT24H0M0S -> PT24H0M0S
+  SAME Child2/RemainingDuration: PT16H0M0S -> PT16H0M0S
+  DIFF Child2/Work: (none) -> PT40H0M0S
+  DIFF Child2/ActualWork: (none) -> PT24H0M0S
+  DIFF Child2/RemainingWork: (none) -> PT16H0M0S
+  Child=11.2 real assignments 1 -> 1
+  SAME Assignment2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Assignment2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment2/Stop: 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Assignment2/PercentComplete: (none) -> (none)
+  SAME Assignment2/Duration: (none) -> (none)
+  SAME Assignment2/ActualDuration: (none) -> (none)
+  SAME Assignment2/RemainingDuration: (none) -> (none)
+  SAME Assignment2/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment2/ActualWork: PT24H0M0S -> PT24H0M0S
+  SAME Assignment2/RemainingWork: PT16H0M0S -> PT16H0M0S
+[PADDED] SENT -> SAVED outline=12 XMLsame=True COMsame=True
+  Contact lengths sent=13 saved=13 COM=13
+  SENT first40=\u0020\u0020\u004D\u0069\u0072\u0061\u0020\u0056\u0061\u006C\u0065\u0020\u0020
+  SAVED first40=\u0020\u0020\u004D\u0069\u0072\u0061\u0020\u0056\u0061\u006C\u0065\u0020\u0020
+  COM first40=\u0020\u0020\u004D\u0069\u0072\u0061\u0020\u0056\u0061\u006C\u0065\u0020\u0020
+  SAME Design/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Design/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  DIFF Design/Stop: 2026-04-15T17:00:00 -> 2026-04-10T17:00:00
+  SAME Design/PercentComplete: 80 -> 80
+  SAME Design/Duration: PT80H0M0S -> PT80H0M0S
+  SAME Design/ActualDuration: PT64H0M0S -> PT64H0M0S
+  SAME Design/RemainingDuration: PT16H0M0S -> PT16H0M0S
+  DIFF Design/Work: (none) -> PT80H0M0S
+  DIFF Design/ActualWork: (none) -> PT64H0M0S
+  DIFF Design/RemainingWork: (none) -> PT16H0M0S
+  Design assignments sent=0 savedRows=0 savedReal=0 placeholders=0
+  Child=12.1 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=12.1 XMLlength=- COMlength=0
+  SAME Child1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Child1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Child1/Stop: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Child1/PercentComplete: 100 -> 100
+  SAME Child1/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child1/ActualDuration: PT40H0M0S -> PT40H0M0S
+  SAME Child1/RemainingDuration: PT0H0M0S -> PT0H0M0S
+  DIFF Child1/Work: (none) -> PT40H0M0S
+  DIFF Child1/ActualWork: (none) -> PT40H0M0S
+  DIFF Child1/RemainingWork: (none) -> PT0H0M0S
+  Child=12.1 real assignments 1 -> 1
+  SAME Assignment1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/Stop: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/PercentComplete: (none) -> (none)
+  SAME Assignment1/Duration: (none) -> (none)
+  SAME Assignment1/ActualDuration: (none) -> (none)
+  SAME Assignment1/RemainingDuration: (none) -> (none)
+  SAME Assignment1/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork: PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/RemainingWork: PT0H0M0S -> PT0H0M0S
+  Child=12.2 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=12.2 XMLlength=- COMlength=0
+  SAME Child2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Child2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Child2/Stop: 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Child2/PercentComplete: 60 -> 60
+  SAME Child2/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child2/ActualDuration: PT24H0M0S -> PT24H0M0S
+  SAME Child2/RemainingDuration: PT16H0M0S -> PT16H0M0S
+  DIFF Child2/Work: (none) -> PT40H0M0S
+  DIFF Child2/ActualWork: (none) -> PT24H0M0S
+  DIFF Child2/RemainingWork: (none) -> PT16H0M0S
+  Child=12.2 real assignments 1 -> 1
+  SAME Assignment2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Assignment2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment2/Stop: 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Assignment2/PercentComplete: (none) -> (none)
+  SAME Assignment2/Duration: (none) -> (none)
+  SAME Assignment2/ActualDuration: (none) -> (none)
+  SAME Assignment2/RemainingDuration: (none) -> (none)
+  SAME Assignment2/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment2/ActualWork: PT24H0M0S -> PT24H0M0S
+  SAME Assignment2/RemainingWork: PT16H0M0S -> PT16H0M0S
+[XML] SENT -> SAVED outline=13 XMLsame=True COMsame=True
+  Contact lengths sent=27 saved=27 COM=27
+  SENT first40=\u004D\u0069\u0072\u0061\u0020\u0026\u0020\u004F\u0077\u0065\u006E\u0020\u003C\u0054\u0065\u0061\u006D\u003E\u0020\u0022\u0044\u0065\u0073\u0069\u0067\u006E\u0022
+  SAVED first40=\u004D\u0069\u0072\u0061\u0020\u0026\u0020\u004F\u0077\u0065\u006E\u0020\u003C\u0054\u0065\u0061\u006D\u003E\u0020\u0022\u0044\u0065\u0073\u0069\u0067\u006E\u0022
+  COM first40=\u004D\u0069\u0072\u0061\u0020\u0026\u0020\u004F\u0077\u0065\u006E\u0020\u003C\u0054\u0065\u0061\u006D\u003E\u0020\u0022\u0044\u0065\u0073\u0069\u0067\u006E\u0022
+  SAME Design/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Design/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  DIFF Design/Stop: 2026-04-15T17:00:00 -> 2026-04-10T17:00:00
+  SAME Design/PercentComplete: 80 -> 80
+  SAME Design/Duration: PT80H0M0S -> PT80H0M0S
+  SAME Design/ActualDuration: PT64H0M0S -> PT64H0M0S
+  SAME Design/RemainingDuration: PT16H0M0S -> PT16H0M0S
+  DIFF Design/Work: (none) -> PT80H0M0S
+  DIFF Design/ActualWork: (none) -> PT64H0M0S
+  DIFF Design/RemainingWork: (none) -> PT16H0M0S
+  Design assignments sent=0 savedRows=0 savedReal=0 placeholders=0
+  Child=13.1 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=13.1 XMLlength=- COMlength=0
+  SAME Child1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Child1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Child1/Stop: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Child1/PercentComplete: 100 -> 100
+  SAME Child1/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child1/ActualDuration: PT40H0M0S -> PT40H0M0S
+  SAME Child1/RemainingDuration: PT0H0M0S -> PT0H0M0S
+  DIFF Child1/Work: (none) -> PT40H0M0S
+  DIFF Child1/ActualWork: (none) -> PT40H0M0S
+  DIFF Child1/RemainingWork: (none) -> PT0H0M0S
+  Child=13.1 real assignments 1 -> 1
+  SAME Assignment1/Start: 2026-04-06T08:00:00 -> 2026-04-06T08:00:00
+  SAME Assignment1/Finish: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/Stop: 2026-04-10T17:00:00 -> 2026-04-10T17:00:00
+  SAME Assignment1/PercentComplete: (none) -> (none)
+  SAME Assignment1/Duration: (none) -> (none)
+  SAME Assignment1/ActualDuration: (none) -> (none)
+  SAME Assignment1/RemainingDuration: (none) -> (none)
+  SAME Assignment1/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/ActualWork: PT40H0M0S -> PT40H0M0S
+  SAME Assignment1/RemainingWork: PT0H0M0S -> PT0H0M0S
+  Child=13.2 XMLcontact=False COMcontact=False matchesParentXML=False matchesParentCOM=False
+  Child=13.2 XMLlength=- COMlength=0
+  SAME Child2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Child2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Child2/Stop: 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Child2/PercentComplete: 60 -> 60
+  SAME Child2/Duration: PT40H0M0S -> PT40H0M0S
+  SAME Child2/ActualDuration: PT24H0M0S -> PT24H0M0S
+  SAME Child2/RemainingDuration: PT16H0M0S -> PT16H0M0S
+  DIFF Child2/Work: (none) -> PT40H0M0S
+  DIFF Child2/ActualWork: (none) -> PT24H0M0S
+  DIFF Child2/RemainingWork: (none) -> PT16H0M0S
+  Child=13.2 real assignments 1 -> 1
+  SAME Assignment2/Start: 2026-04-13T08:00:00 -> 2026-04-13T08:00:00
+  SAME Assignment2/Finish: 2026-04-17T17:00:00 -> 2026-04-17T17:00:00
+  SAME Assignment2/Stop: 2026-04-15T17:00:00 -> 2026-04-15T17:00:00
+  SAME Assignment2/PercentComplete: (none) -> (none)
+  SAME Assignment2/Duration: (none) -> (none)
+  SAME Assignment2/ActualDuration: (none) -> (none)
+  SAME Assignment2/RemainingDuration: (none) -> (none)
+  SAME Assignment2/Work: PT40H0M0S -> PT40H0M0S
+  SAME Assignment2/ActualWork: PT24H0M0S -> PT24H0M0S
+  SAME Assignment2/RemainingWork: PT16H0M0S -> PT16H0M0S
+PARENTS with real assignments=0
+CHILDREN with nonempty Contact XML=0 COM=0
+TOTAL real assignment work minutes 62400 -> 62400
+TOTAL COM project work minutes=62400
+TOTAL saved project summary Work=PT1040H0M0S
+FILE Contact-C2 STATUS=OK
+
+RESULTS
+Case LenSent LenSaved LenCOM Result Status
+N-ASCII 9 9 9 SAME OK
+N-SEMI 20 20 20 SAME OK
+N-COMMA 20 20 20 SAME OK
+N-JP 4 4 4 SAME OK
+N-JP_SPACE 5 5 5 SAME OK
+N-JP_WIDE 5 5 5 SAME OK
+N-JP_COMMA 9 9 9 SAME OK
+N-LONG255 255 255 255 SAME OK
+N-LONG256 256 255 255 DIFF OK
+N-LONG600 600 255 255 DIFF OK
+N-EMPTY 0 - 0 DIFF OK
+N-PADDED 13 13 13 SAME OK
+N-XML 27 27 27 SAME OK
+C2-ASCII 9 9 9 SAME OK
+C2-SEMI 20 20 20 SAME OK
+C2-COMMA 20 20 20 SAME OK
+C2-JP 4 4 4 SAME OK
+C2-JP_SPACE 5 5 5 SAME OK
+C2-JP_WIDE 5 5 5 SAME OK
+C2-JP_COMMA 9 9 9 SAME OK
+C2-LONG255 255 255 255 SAME OK
+C2-LONG256 256 255 255 DIFF OK
+C2-LONG600 600 255 255 DIFF OK
+C2-EMPTY 0 - 0 DIFF OK
+C2-PADDED 13 13 13 SAME OK
+C2-XML 27 27 27 SAME OK
+SUMMARY files=2/2 OK=2 PARTIAL=0 REFUSED=0
+CONTACTS rows=26/26 SAME=20 DIFF=6
+OK
