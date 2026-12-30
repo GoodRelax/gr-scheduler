@@ -20,6 +20,10 @@ import {
   type WritableFileStream,
 } from '../../src/framework/file-system-access-file-store/file-system-access-file-store'
 
+// Spec: IMPS-2140
+// Why: these files do not change outside the page, so a QN-21 asked here is a failure of the test.
+const NO_OUTSIDE_CHANGE_ASKED = (): Promise<boolean> => Promise.reject(new Error('QN-21 was asked, though nothing changed outside the page'))
+
 const T024 = specTable('T-024')
 const T340 = specTable('T-340')
 const T227 = specTable('T-227')
@@ -226,6 +230,7 @@ const chosenSave = (
   // Spec: FR-096
   extension: extensionOfForm(fields.form),
   identity: fields.identity,
+  confirmChangedOverwrite: NO_OUTSIDE_CHANGE_ASKED,
   projectIdentityFromText: (text) => {
     record.identityReads.push(text)
     log.push('judge')
@@ -418,6 +423,7 @@ describe('IF-3 FileStore -- table T-227, from the gateway through to the disk', 
       store.adoptFileReadToOpen()
       const saving = await saveDocumentFile(store, {
         destination: 'openedFile',
+        confirmChangedOverwrite: NO_OUTSIDE_CHANGE_ASKED,
         content: { text: MINE },
         form: 'IO-2',
       })
@@ -724,6 +730,7 @@ describe('IF-3 FileStore -- FR-060: the file the round trip closes on', () => {
       store.adoptFileReadToOpen()
       const saving = await saveDocumentFile(store, {
         destination: 'openedFile',
+        confirmChangedOverwrite: NO_OUTSIDE_CHANGE_ASKED,
         content: { text: MINE },
         form,
       })
@@ -741,6 +748,7 @@ describe('IF-3 FileStore -- FR-060: the file the round trip closes on', () => {
     expect((await store.readOpenedFileState()).kind).toBe('none')
     const saving = await saveDocumentFile(store, {
       destination: 'openedFile',
+      confirmChangedOverwrite: NO_OUTSIDE_CHANGE_ASKED,
       content: { text: MINE },
       form: 'IO-2',
     })

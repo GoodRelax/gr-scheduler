@@ -347,6 +347,11 @@ const SCHEMA_DEFS: Readonly<Record<string, SchemaNode>> = {
             type: ['integer'],
             minimum: 0,
           },
+          aiUsageNote: {
+            type: ['string'],
+            minLength: 1,
+            maxLength: 1024,
+          },
           style: {
             ref: 'TaskStyle',
           },
@@ -2151,6 +2156,16 @@ const SHAPE_OF_COMMAND_KIND: Readonly<Record<string, SchemaNode>> = {
       },
     ],
   },
+  setStatusDateToNow: {
+    type: ['object'],
+    required: ['type'],
+    closed: true,
+    properties: {
+      type: {
+        enum: ['setStatusDateToNow'],
+      },
+    },
+  },
   setScheduleDataTimeZone: {
     type: ['object'],
     required: ['type', 'scheduleDataTimeZone'],
@@ -2291,6 +2306,21 @@ const SHAPE_OF_COMMAND_KIND: Readonly<Record<string, SchemaNode>> = {
           notes: {
             type: ['string'],
           },
+          grs: {
+            type: ['object'],
+            closed: true,
+            properties: {
+              aiUsageNote: {
+                type: ['string'],
+              },
+              startSlopeElapsedMinutes: {
+                type: ['integer'],
+              },
+              finishSlopeElapsedMinutes: {
+                type: ['integer'],
+              },
+            },
+          },
           start: {
             type: ['string'],
           },
@@ -2309,24 +2339,12 @@ const SHAPE_OF_COMMAND_KIND: Readonly<Record<string, SchemaNode>> = {
           hyperlink: {
             type: ['string'],
           },
-          grs: {
-            type: ['object'],
-            closed: true,
-            properties: {
-              startSlopeElapsedMinutes: {
-                type: ['integer'],
-              },
-              finishSlopeElapsedMinutes: {
-                type: ['integer'],
-              },
-            },
-          },
         },
       },
       clear: {
         type: ['array'],
         items: {
-          enum: ['/name', '/notes', '/deadline', '/parentTaskUid', '/hyperlinkAddress', '/hyperlink', '/grs/startSlopeElapsedMinutes', '/grs/finishSlopeElapsedMinutes'],
+          enum: ['/name', '/notes', '/grs/aiUsageNote', '/deadline', '/parentTaskUid', '/hyperlinkAddress', '/hyperlink', '/grs/startSlopeElapsedMinutes', '/grs/finishSlopeElapsedMinutes'],
         },
       },
     },
@@ -2338,6 +2356,41 @@ const SHAPE_OF_COMMAND_KIND: Readonly<Record<string, SchemaNode>> = {
         required: ['clear'],
       },
     ],
+  },
+  editTaskNotes: {
+    type: ['object'],
+    required: ['type', 'taskUid'],
+    closed: true,
+    properties: {
+      type: {
+        enum: ['editTaskNotes'],
+      },
+      taskUid: {
+        type: ['integer'],
+      },
+      prependedText: {
+        type: ['string'],
+      },
+      appendedText: {
+        type: ['string'],
+      },
+      replacements: {
+        type: ['array'],
+        items: {
+          type: ['object'],
+          required: ['oldText', 'newText'],
+          closed: true,
+          properties: {
+            oldText: {
+              type: ['string'],
+            },
+            newText: {
+              type: ['string'],
+            },
+          },
+        },
+      },
+    },
   },
   setTaskProgressStatus: {
     type: ['object'],

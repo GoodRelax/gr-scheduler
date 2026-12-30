@@ -42,6 +42,7 @@ import {
   admittedParamsOf,
   connectionStatusOf,
 } from '../../adapter/mcp-tool-translator/mcp-tool-translator'
+import { imageToJsonPromptTextForAgent } from '../../use-case/import-schedule-from-image/import-schedule-from-image'
 import { openPageResultOf, type DefaultBrowserOptions } from './default-browser'
 import { CLOSE_GOING_AWAY, CLOSE_POLICY_VIOLATION, closeWebSocket, openWebSocket, receiveChunk, sendPing, sendText, type WebSocketLink } from './web-socket-link'
 
@@ -109,12 +110,13 @@ const UNANSWERED_PINGS_TO_DROP = 2
 const HELD_PAGE_PROBE_MS = 5_000
 
 // <generated -- do not edit by hand>
-// From docs/spec/_source/agent-api-members.json (table T-107, the members AM-36, AM-37, AM-30 the relay answers, the MCP-only keys of AM-17 and AM-11, AM-12, AM-13, AM-14, AM-15, AM-34).
-// Spec: AM-36, AM-37, AM-30, AG-12
+// From docs/spec/_source/agent-api-members.json (table T-107, the members AM-36, AM-37, AM-30, AM-42 the relay answers, the MCP-only keys of AM-17 and AM-11, AM-12, AM-13, AM-14, AM-15, AM-34).
+// Spec: AM-36, AM-37, AM-30, AM-42, AG-12
 // Why: the relay answers the members named below from what it carries, so the members work before a page is connected (AG-12 (4)).
 const READ_PAGE_URL = 'readPageUrl'
 const OPEN_PAGE_IN_BROWSER = 'openPageInBrowser'
 const READ_SCHEMA = 'readSchema'
+const READ_HOW_TO_CONVERT_SCHEDULE_TO_GRS_JSON = 'readHowToConvertScheduleToGrsJson'
 // Spec: AM-17, AG-12
 const WATCH_CHANGES = 'watchChanges'
 const WAIT_MS_KEY = 'waitMilliseconds'
@@ -131,9 +133,9 @@ const SAVED_EXTENSION_OF: Readonly<Record<string, string>> = {
 }
 // Spec: AM-1, AG-1, AG-12
 // Why: the relay compares its own version with the page's lower bounds, and the page's version with the two below (AG-12 (7)).
-const AGENT_API_VERSION = '4.1.0'
+const AGENT_API_VERSION = '4.2.0'
 const MINIMUM_PAGE_AGENT_API_VERSION = '4.0.0'
-const RECOMMENDED_PAGE_AGENT_API_VERSION = '4.1.0'
+const RECOMMENDED_PAGE_AGENT_API_VERSION = '4.2.0'
 // </generated>
 
 const WEBSOCKET_GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11'
@@ -506,7 +508,7 @@ function namePartProblemOf(part: string): string | null {
 
 // Spec: AG-12
 /** @purity pure */
-function saveNameProblemOf(fileName: unknown, extension: string): string | null {
+export function saveNameProblemOf(fileName: unknown, extension: string): string | null {
   if (typeof fileName !== 'string' || fileName === '') return 'fileName must be a non-empty string'
   if (FORBIDDEN_CHARACTERS.test(fileName) || PATH_SEPARATORS.test(fileName[0]!)) {
     return 'fileName must be relative to the save folder: no drive, no leading slash, no ":" and none of < > " | ? *'
@@ -712,14 +714,32 @@ function namesOutsideTheEnum(toolName: string, toolArguments: unknown): McpToolR
   return null
 }
 
+// Spec: IMPS-2186, IMPS-2187, IMPS-2194
+/** @purity pure */
+function scheduleConversionInstructionsResultOf(toolArguments: unknown): McpToolResult {
+  if (toolArguments !== undefined && (!isPlainRecord(toolArguments) || Object.keys(toolArguments).length !== 0)) {
+    const member = READ_HOW_TO_CONVERT_SCHEDULE_TO_GRS_JSON
+    return relayRefusalResult('malformedRequest', `${member} takes no arguments`, { member })
+  }
+  return { content: [{ type: 'text', text: imageToJsonPromptTextForAgent('relay') }] }
+}
+
+/** @purity non-pure */
+async function relayOwnToolReplyOf(state: RelayState, name: string, toolArguments: unknown): Promise<McpReply | undefined> {
+  if (name === READ_HOW_TO_CONVERT_SCHEDULE_TO_GRS_JSON) return { result: scheduleConversionInstructionsResultOf(toolArguments) }
+  if (name === READ_SCHEMA) return { result: schemaToolResultOf(state.options, toolArguments) }
+  if (name === READ_PAGE_URL) return { result: mcpToolResultOf(name, { result: { pageUrl: state.pageUrl, ...connectionStatusOf(state.admissions, state.page !== null) } }) }
+  if (name === OPEN_PAGE_IN_BROWSER) return { result: await openPageResultOf(state, OPEN_PAGE_IN_BROWSER, () => connectionStatusOf(state.admissions, state.page !== null)) }
+  return undefined
+}
+
 /** @purity non-pure */
 async function toolCallReplyOf(state: RelayState, id: unknown, params: unknown): Promise<McpReply | null> {
   const name = isPlainRecord(params) ? params['name'] : undefined
   const toolArguments = isPlainRecord(params) ? params['arguments'] : undefined
   if (typeof name !== 'string') return { error: { code: INVALID_PARAMS, message: 'tools/call needs a tool name' } }
-  if (name === READ_SCHEMA) return { result: schemaToolResultOf(state.options, toolArguments) }
-  if (name === READ_PAGE_URL) return { result: mcpToolResultOf(name, { result: { pageUrl: state.pageUrl, ...connectionStatusOf(state.admissions, state.page !== null) } }) }
-  if (name === OPEN_PAGE_IN_BROWSER) return { result: await openPageResultOf(state, OPEN_PAGE_IN_BROWSER, () => connectionStatusOf(state.admissions, state.page !== null)) }
+  const local = await relayOwnToolReplyOf(state, name, toolArguments)
+  if (local !== undefined) return local
   const outsideTheEnum = namesOutsideTheEnum(name, toolArguments)
   if (outsideTheEnum !== null) return { result: outsideTheEnum }
   const isSaving = Object.prototype.hasOwnProperty.call(SAVED_EXTENSION_OF, name)
@@ -747,6 +767,7 @@ async function toolCallReplyOf(state: RelayState, id: unknown, params: unknown):
   }
 }
 
+// Spec: IMPS-2193
 /** @purity non-pure */
 function mcpReplyOf(state: RelayState, id: unknown, method: string, params: unknown): McpReply | Promise<McpReply | null> {
   switch (method) {

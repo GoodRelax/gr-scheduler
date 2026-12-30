@@ -338,8 +338,8 @@ describe('DFC-2642 -- the specification these cases are driven by', () => {
     expect(REQUIREMENTS_TEXT).toContain(AG_3_ATOMIC)
   })
 
-  it('the manuscript holds 55 commands, none of them in the not-implemented union, and no value is named notCarriedByT108', () => {
-    expect(ROWS).toHaveLength(55)
+  it('the manuscript holds 57 commands, none of them in the not-implemented union, and no value is named notCarriedByT108', () => {
+    expect(ROWS).toHaveLength(57)
     expect(ROWS.filter(isUnimplemented).map((row) => row.id)).toEqual([])
     expect(allValueNames().has(NOT_CARRIED)).toBe(false)
   })

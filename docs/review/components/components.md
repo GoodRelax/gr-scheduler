@@ -224,6 +224,7 @@
 | dependency | ValidateImportedDocument | Document | document type | reads the document root type it checks |  |
 | dependency | ValidateImportedDocument | DocumentSettings | settings type | reads the settings type it checks |  |
 | dependency | ValidateImportedDocument | Schedule | date columns + day maths | reads the date columns and the day arithmetic each taken-in task is checked with |  |
+| dependency | McpRelayServer | ImportScheduleFromImage | calls | McpRelayServer calls what ImportScheduleFromImage publishes, to answer readHowToConvertScheduleToGrsJson itself (AG-12 (4), FR-392) |  |
 | dependency | McpRelayServer | McpToolTranslator | translate tool calls | maps each MCP tool call to a relayed call and each answer back |  |
 | dependency | McpToolTranslator | AgentApiEndpoint | call and answer types | reads only the types of the relayed call and answer (RelayedCall, RelayedAnswer, AgentApi) |  |
 | dependency | ScreenState | DocumentSettings | table windows | names its table windows by the keys of the three table views (T-353), so the two lists cannot drift |  |
@@ -233,6 +234,8 @@
 | dependency | AgentApiEndpoint | OperateThroughAgentApi | calls | AgentApiEndpoint calls what OperateThroughAgentApi publishes |  |
 | dependency | AgentApiEndpoint | DiagnoseDelay | calls | AgentApiEndpoint calls what DiagnoseDelay publishes |  |
 | dependency | AgentApiEndpoint | SearchTasks | calls | AgentApiEndpoint calls what SearchTasks publishes |  |
+| dependency | AgentApiEndpoint | DocumentSettings | time of day shown | reads whether the document shows the time of day, for the check of actual dates |  |
+| dependency | AgentApiEndpoint | ValidateImportedDocument | document rules | counts the rules that the document breaks, for validateDocument |  |
 | dependency | AnnotateSchedule | EditDocument | calls | AnnotateSchedule calls what EditDocument publishes |  |
 | dependency | AnnotateSchedule | Schedule | calls | AnnotateSchedule calls what Schedule publishes |  |
 | dependency | AnnotateSchedule | ScheduleLayout | calls | AnnotateSchedule calls what ScheduleLayout publishes |  |

@@ -886,6 +886,7 @@ def schedule_block(erd):
     if defaults:
         out.append(defaults)
     out.append(default_calendar_block())
+    out.append(task_notes_length_block(by_name['Task']))
     return '\n\n'.join(out)
 
 
@@ -900,6 +901,12 @@ def stamp_block(erd):
 # The texts createChangeLogEntry carries (table T-754, IMPS-2125). The command
 # shapes hold no text length, so EditDocument reads the bounds of the columns.
 CHANGE_LOG_TEXT_COLUMNS = ('changeDescription', 'affectedArea', 'reason', 'remarks')
+
+
+def task_notes_length_block(entity):
+    """The most characters of a task's notes, which editTaskNotes judges (IMPS-2153)."""
+    node = resolved_value_node(dict(flat_columns(entity['columns']))['notes']['schema'])
+    return '\n'.join(['// Spec: IMPS-2153, P-2', 'export const TASK_NOTES_MAX_LENGTH = %d' % node['maxLength']])
 
 
 def change_log_text_lengths_block(entity):
@@ -2329,6 +2336,9 @@ NOT_STORED_TARGETS = {
     # CR-619: the id every file chooser is handed (FR-060). Read where it
     # stands, by the one unit that opens the choosers.
     'NOT_STORED_FILE_CHOOSER_ID': (['S-452'], READ_WHERE_IT_STANDS),
+    # CR-947: how long the unit that opens the save chooser reads the opened
+    # file before the chooser opens (IMPS-2144).
+    'NOT_STORED_OPENED_FILE_READ_DEADLINE': (['S-657'], READ_WHERE_IT_STANDS),
 }
 
 
@@ -3976,6 +3986,8 @@ TARGETS = [
     (os.path.join(FRAMEWORK, 'file-system-access-file-store',
                   'file-system-access-file-store.ts'),
      lambda _erd: not_stored_block('NOT_STORED_FILE_CHOOSER_ID') + NEWLINE * 2
+     # CR-947: the longest read before the save chooser opens (IMPS-2144).
+     + not_stored_block('NOT_STORED_OPENED_FILE_READ_DEADLINE') + NEWLINE * 2
      # CR-768 (JDG-2163): the media types FR-096 hands the save chooser.
      + media_types_block(),
      ['docs/spec/_source/settings.json (table T-206)',
@@ -4402,6 +4414,7 @@ PUBLISHED_READ_BY_SRC = {
         'DATE_COLUMNS',
         'DEFAULT_CALENDAR_VALUES',
         'ENTITY_ROWS',
+        'TASK_NOTES_MAX_LENGTH',
     ),
     'src/entity/layout-engine/schedule-layout/label-placement.ts': (
         'NOT_STORED_SIZES',

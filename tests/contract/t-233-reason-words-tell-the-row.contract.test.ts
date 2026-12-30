@@ -200,6 +200,8 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   // Why: CR-930 (BGQA119 Q3 notification, JDG-4519) -- the Japanese words say inpooto (import) in place of torikomi, read again with the scene (2026-12-27).
   'RS-115': '2ebbcafa81124046',
   'RS-116': '3a3a833dc17ad8dd',
+  // Why: CR-947 -- read together: the scene is the write-back that failed, the words hand the earlier content to a download.
+  'RS-117': '13a0def170a6c72d',
 }
 
 const fingerprintOf = (specTableRowId: string): string => {

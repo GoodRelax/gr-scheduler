@@ -76,6 +76,7 @@
 | P-21 | `startSlopeElapsedMinutes` / `finishSlopeElapsedMinutes` | 開始のスロープ（夜も休日も含めた分） / 終了のスロープ（夜も休日も含めた分） |
 | P-22 | `parentTaskUid` | 親タスク（深さは導出する） |
 | P-23 | `linkType` | 依存の種別（4 値は表 T-018 が持つ） |
+| P-24 | `grs.aiUsageNote` | AI Usage Note |
 
 ## 3. UI パーツ
 
