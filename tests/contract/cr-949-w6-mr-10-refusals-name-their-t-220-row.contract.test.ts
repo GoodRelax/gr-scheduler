@@ -35,10 +35,12 @@ describe('MR-10 -- the refusal of a task structure tells its T-220 row', () => {
     expect(told.isUnchanged).toBe(true)
   })
 
-  it('a ring of predecessor links is still told by RS-15 until BGQA143 Q4 names its words', async () => {
+  // Spec: MR-10, RS-140, SCN-529
+  // Why: BGQA143 Q4-1 gave the ring its own reason, so RS-15 no longer stands in for it.
+  it('a ring of predecessor links is told by RS-140, not RS-15', async () => {
     const link = (uid: number): string => `<PredecessorLink><PredecessorUID>${String(uid)}</PredecessorUID><Type>1</Type></PredecessorLink>`
     const told = await reasonsTold(mspdiTask(1, START, FINISH, link(2)) + mspdiTask(2, START, FINISH, link(1)))
-    expect(told.reasons).toEqual(['RS-15'])
+    expect(told.reasons).toEqual(['RS-140'])
     expect(told.isUnchanged).toBe(true)
   })
 })

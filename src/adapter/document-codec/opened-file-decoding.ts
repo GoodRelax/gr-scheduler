@@ -56,16 +56,16 @@ export interface UnreadableMspdi {
 }
 
 interface MspdiStructureRefusal {
-  readonly rule: 'IV-1' | 'IV-2' | 'MR-10'
+  readonly rule: 'IV-1' | 'IV-2' | 'RS-140'
   readonly at: string
   readonly what: string
 }
 
-// Why: a predecessor ring keeps MR-10, no row of table T-220, so it falls to RS-15 until BGQA143 Q4 names its words.
+// Spec: MR-10, RS-140
 const STRUCTURE_RULE_OF: { readonly [Reason in TaskStructureFault['reason']]: MspdiStructureRefusal['rule'] } = {
   duplicateTaskUid: 'IV-1',
   missingParentTask: 'IV-2',
-  predecessorCycle: 'MR-10',
+  predecessorCycle: 'RS-140',
 }
 
 // Spec: MR-10, MR-15, FR-076

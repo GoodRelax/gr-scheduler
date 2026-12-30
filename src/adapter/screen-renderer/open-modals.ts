@@ -129,10 +129,18 @@ function exceptionDayLinesOf(readings: ScreenViewReadings): readonly string[] {
   return (readings.exceptionDaysWithUnreadTimes ?? []).map((one) => [dateText(one.fromDate), one.name ?? ''].filter((part) => part !== '').join(' '))
 }
 
+const SKIPPED_LINK_LINE = displayWords.reasons.find((entry) => entry.specTableRowId === SKIPPED_LINKS_REASON)
+
+const NO_NAME_WORDS = displayWords.searchWindow.find((entry) => entry.part === 'noName')?.text
+
 // Spec: MR-18, RS-121
 /** @purity pure */
-function skippedLinkLinesOf(readings: ScreenViewReadings): readonly string[] {
-  return (readings.skippedPredecessorLinks ?? []).map((one) => `${one.successorName ?? ''} -> UID ${one.predecessorUid}`.trim())
+function skippedLinkLinesOf(readings: ScreenViewReadings, language: DisplayLanguage): readonly string[] {
+  const line = SKIPPED_LINK_LINE !== undefined && 'line' in SKIPPED_LINK_LINE ? SKIPPED_LINK_LINE.line[language] : ''
+  return (readings.skippedPredecessorLinks ?? []).map(/** @purity pure */ (one) =>
+    line
+      .replace('{successorName}', (one.successorName ?? '') === '' ? (NO_NAME_WORDS?.[language] ?? '') : (one.successorName ?? ''))
+      .replace('{predecessorUid}', String(one.predecessorUid)))
 }
 
 // Spec: MG-14, U-62, RS-73
@@ -158,7 +166,7 @@ type ReportedReason = Pick<ImportReportLine, 'reason' | 'count' | 'names'> & { r
 function reportLinesOf(readings: ScreenViewReadings, language: DisplayLanguage): readonly ImportReportLine[] {
   const named: readonly ReportedReason[] = [
     { reason: IMPORT_REPORT_REASON, count: null, names: readings.droppedTaskNames ?? [] },
-    { reason: SKIPPED_LINKS_REASON, count: null, names: skippedLinkLinesOf(readings) },
+    { reason: SKIPPED_LINKS_REASON, count: null, names: skippedLinkLinesOf(readings, language) },
     { reason: MISSING_TASKS_REASON, count: null, names: readings.missingTaskNames ?? [] },
     { reason: UNREAD_TIMES_REASON, count: null, names: exceptionDayLinesOf(readings) },
   ]

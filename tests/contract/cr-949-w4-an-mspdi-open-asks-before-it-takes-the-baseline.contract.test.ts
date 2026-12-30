@@ -216,6 +216,7 @@ describe('RS-122 / QN-23 -- an overlay of an MSPDI takes only its Baseline 0', (
 })
 
 // Spec: MR-15, MR-18, RS-121, U-62
+// Why: the line takes the form of the RS-121 line of the dictionary (BGQA143 Q1).
 describe('RS-121 -- a predecessor link to a Task the file does not hold is skipped and listed on U-62', () => {
   it('the replace lands with the Task, and U-62 lists the link by the successor name and the predecessor UID', async () => {
     const built = await shellStage({ document: here() })
@@ -224,7 +225,7 @@ describe('RS-121 -- a predecessor link to a Task the file does not hold is skipp
     await built.press(OPEN_CHOOSER(), 'IC-71')
     if (built.last().confirmation?.question === 'QN-5') await built.answer('proceed')
     const modal = built.last().openModal as { readonly reportLines?: readonly { readonly reason: string; readonly names: readonly (string | null)[] }[] } | null
-    expect(modal?.reportLines?.find((line) => line.reason === 'RS-121')?.names).toEqual(['M7 -> UID 99'])
+    expect(modal?.reportLines?.find((line) => line.reason === 'RS-121')?.names).toEqual(['M7（先行の UID 99）'])
     expect(built.loop.document().scheduleData.tasks?.map((task) => task.uid)).toEqual([7])
     expect(built.loop.document().scheduleData.tasks?.[0]?.predecessorLinks ?? []).toEqual([])
   })
@@ -239,6 +240,6 @@ describe('RS-121 -- a predecessor link to a Task the file does not hold is skipp
     if (built.last().confirmation !== null) await built.answer('proceed')
     const modal = built.last().openModal as { readonly reportLines?: readonly { readonly reason: string; readonly names: readonly (string | null)[] }[] } | null
     expect(built.loop.document().scheduleData.baselineTasks?.length, 'premise: the overlay landed').toBe(1)
-    expect(modal?.reportLines?.find((line) => line.reason === 'RS-121')?.names).toEqual([`M${String(CURRENT_TASK_UID)} -> UID 99`])
+    expect(modal?.reportLines?.find((line) => line.reason === 'RS-121')?.names).toEqual([`M${String(CURRENT_TASK_UID)}（先行の UID 99）`])
   })
 })
