@@ -848,6 +848,32 @@ describe('GRS CLI never takes the file of another program for its own (IMPS-2243
       }
     })
 
+  // Spec: IMPS-2243, IMPS-2245, IMPS-2250
+  it.each([
+    { how: 'writes into', isReplaced: false },
+    { how: 'replaces', isReplaced: true },
+  ].flatMap((row) => [{ ...row, hasEarlier: true }, { ...row, hasEarlier: false }]))(
+    'IMPS-2245: an edit during which another program changes the schedule and $how the plain backup names the file (earlier backup: $hasEarlier)',
+    async ({ isReplaced, hasEarlier }) => {
+      const folder = makeFolder(hasEarlier ? { [PLAN]: CURRENT, [BAK]: EARLIER_BAK } : { [PLAN]: CURRENT })
+      const stamp = await stampOfFile(folder)
+      const came = once(folder, 'place', BAK, () => {
+        expect(bytesIn(folder, PLAN), 'the schedule is not replaced yet').toBe(CURRENT)
+        writeFileSync(join(folder, PLAN), `${CURRENT}\n`)
+        if (isReplaced) replaceByAnother(folder, BAK, THEIRS)
+        else writeFileSync(join(folder, BAK), THEIRS)
+      })
+      const ran = await runCli(folder, editOf(stamp))
+      expect(came(), 'the chosen moment came').toBe(true)
+      removeMovedAway()
+      expect(ran.code, ran.stderr).toBe(1)
+      expect(refusalOf(ran)['reason']).toBe('fileChanged')
+      expectRefusedSaying(ran, 'the file changed while editing')
+      expect(bytesIn(folder, PLAN)).toBe(`${CURRENT}\n`)
+      // Why: only a backup that is another file is surely no longer the one this call made and may remove.
+      if (isReplaced) expect(bytesIn(folder, BAK)).toBe(THEIRS)
+    })
+
   // Spec: IMPS-2257, IMPS-2258, IMPS-2250
   it.each(LOSSES)(
     'IMPS-2257 an overwriting export whose new plain backup another program $how keeps the export (earlier backup: $hasEarlier)',
@@ -933,24 +959,41 @@ describe('GRS CLI names the file that the OS refuses during an export (IMPS-2269
     { code: 'EACCES', isOverwrite: false },
     { code: 'EACCES', isOverwrite: true },
   ])('IMPS-2269 $code when the schedule is read again names the schedule (overwrite: $isOverwrite)', async ({ code, isOverwrite }) => {
-    const folder = makeFolder(isOverwrite ? { [PLAN]: CURRENT, [OUT]: EARLIER_EXPORT } : { [PLAN]: CURRENT })
-    const before = folderOf(folder)
-    let isStaged = false
-    let hasFailed = false
-    hooks.after = (made) => { if (made === 'write') isStaged = true }
-    hooks.before = (made, to) => {
-      if (!isStaged || made !== 'open' || resolve(to) !== join(folder, PLAN)) return
-      hasFailed = true
-      throw Object.assign(new Error(`${code}: refused by the test`), { code })
+    let failures = 0
+    // Why: each later read of the schedule fails in its own run, until the call reads it fewer times than that.
+    for (let nth = 1; nth <= MOST_CALLS; nth += 1) {
+      const folder = makeFolder(isOverwrite ? { [PLAN]: CURRENT, [OUT]: EARLIER_EXPORT } : { [PLAN]: CURRENT })
+      const before = folderOf(folder)
+      let isStaged = false
+      let opens = 0
+      let hasFailed = false
+      hooks.after = (made) => { if (made === 'write') isStaged = true }
+      hooks.before = (made, to) => {
+        if (!isStaged || made !== 'open' || resolve(to) !== join(folder, PLAN)) return
+        opens += 1
+        if (opens !== nth) return
+        hasFailed = true
+        throw Object.assign(new Error(`${code}: refused by the test`), { code })
+      }
+      const ran = await runCli(folder, isOverwrite ? OVERWRITE : ['exportJson', PLAN, '--fileName', OUT])
+      hooks.before = undefined
+      if (!hasFailed) {
+        expect(ran.code, ran.stderr).toBe(0)
+        break
+      }
+      failures += 1
+      const where = `open ${nth} of the schedule after the staging began: ${ran.stderr}`
+      expect(ran.code, where).toBe(1)
+      const refusal = refusalOf(ran)
+      // Spec: IMPS-2269, IMPS-2256
+      expect(refusal, where).toMatchObject({ refusedBy: 'page', reason: 'openedFileUnreadable', member: 'exportJson' })
+      expect(refusal, where).not.toHaveProperty('saveFolderPath')
+      const message = String(refusal['message'])
+      expect(message.startsWith(`${PLAN}: `), message).toBe(true)
+      if (code === 'EBUSY') expect(message).toBe(`${PLAN}: in use by another program`)
+      expect(folderOf(folder), where).toEqual(before)
     }
-    const ran = await runCli(folder, isOverwrite ? OVERWRITE : ['exportJson', PLAN, '--fileName', OUT])
-    hooks.before = undefined
-    expect(hasFailed, 'the chosen failure came').toBe(true)
-    expect(ran.code, ran.stderr).toBe(1)
-    const message = String(refusalOf(ran)['message'])
-    expect(message.startsWith(`${PLAN}: `), message).toBe(true)
-    if (code === 'EBUSY') expect(message).toBe(`${PLAN}: in use by another program`)
-    expect(folderOf(folder)).toEqual(before)
+    expect(failures, 'the chosen failure came').toBeGreaterThanOrEqual(isOverwrite ? 1 : 2)
   })
 
   // Spec: IMPS-2269
@@ -961,6 +1004,7 @@ describe('GRS CLI names the file that the OS refuses during an export (IMPS-2269
     }
     const ran = await runCli(folder, OVERWRITE)
     expect(ran.code, ran.stderr).toBe(1)
+    expect(refusalOf(ran)).toMatchObject({ refusedBy: 'relay', reason: 'saveFolderUnavailable', saveFolderPath: folder })
     const message = String(refusalOf(ran)['message'])
     expect(message.startsWith(`${OUT}: in use by another program`), message).toBe(true)
   })

@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 650 | 8314 | 9 | 0 | 12 | 5 |
+| `contract` | TS-5 | VT-2 | 650 | 8315 | 9 | 0 | 12 | 5 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 225 | 1489 | 2 | 0 | 0 | 0 |
 | `unit` | TS-6 | - | 338 | 5571 | 0 | 1 | 2 | 4 |
 | `use-case` | TS-1 | VT-1 | 23 | 35 | 0 | 0 | 0 | 0 |
-| **all** | | | 1242 | 15502 | 11 | 1 | 14 | 9 |
+| **all** | | | 1242 | 15503 | 11 | 1 | 14 | 9 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -816,7 +816,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-954-grs-cli-keeps-and-deletes-dated-backups.contract.test.ts` | 26 | FR-397 | - | - | - | - | - | - | - |
 | `tests/contract/cr-954-grs-cli-refuses-in-the-relay-shape.contract.test.ts` | 12 | FR-399 | - | - | AG-2, AV-3 | - | - | - | - |
 | `tests/contract/cr-954-grs-cli-ships-with-grs-relay.contract.test.ts` | 24 | FR-400 | - | - | - | - | - | - | - |
-| `tests/contract/cr-954-grs-cli-survives-stops-and-other-writers.contract.test.ts` | 36 | - | - | - | - | - | - | - | - |
+| `tests/contract/cr-954-grs-cli-survives-stops-and-other-writers.contract.test.ts` | 37 | - | - | - | - | - | - | - | - |
 | `tests/contract/cr-954-grs-cli-writes-a-schedule.contract.test.ts` | 31 | FR-063, FR-064, FR-397, FR-398 | - | - | - | - | - | - | - |
 | `tests/contract/cr-954-the-page-writes-no-update-time-twice.contract.test.ts` | 2 | FR-063, FR-064 | - | - | AG-2 | - | - | - | - |
 | `tests/contract/cr-954-the-relay-names-the-tool-in-its-refusals.contract.test.ts` | 10 | - | - | - | AV-3 | - | - | - | - |

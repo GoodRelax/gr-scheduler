@@ -76,6 +76,7 @@ export type ExportWriteOutcome = KeptPublicationFiles & (
   | (PublishedFileOutcome & { readonly path: string; readonly backupPath: string | null })
   | { readonly kind: 'fileExists'; readonly path: string }
   | { readonly kind: 'sourceChanged'; readonly recoveryMessage?: string }
+  | { readonly kind: 'sourceUnreadable'; readonly message: string; readonly recoveryMessage?: string }
   | { readonly kind: 'sourceAlias' | 'destinationNotFile' | 'destinationOutsideDirectory' })
 
 export interface CliIo {

@@ -842,6 +842,8 @@ function exportRefusalOf(
       return { cause: 'exportNameRefused', message: `fileName ${fileName} names a folder or a link, not a file`, details: { fileName } }
     case 'sourceChanged':
       return { cause: 'scheduleChanged', message: 'the file changed while exporting' }
+    case 'sourceUnreadable':
+      return { cause: 'scheduleUnreadable', message: outcome.message }
     case 'fileExists':
       return { cause: 'exportExists', message: `${outcome.path} already exists. Ask the person whether to replace the file, then call again with canOverwrite true; the old file is kept in the same folder with -auto-bak added to the name (for example plan-auto-bak.json).`, details: { existingFilePath: outcome.path } }
   }

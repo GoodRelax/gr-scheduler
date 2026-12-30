@@ -45,7 +45,7 @@ GRS CLI and GRS Relay need Node.js 20.19 or later on the 20.x line, or Node.js 2
 3. Run the same edit without `--dryRun`, and pass the `expectedStamp` of the dry run: `applyCommands` takes `expectedStamp` inside `--request`, and `applyFixProposals` takes `--expectedStamp`.
 4. If GRS CLI refuses with `staleStamp` or `fileChanged`, the file changed in the meantime. Read the file again, and start again from step 1.
 
-`readSchema` returns the schema of the commands. GRS CLI prints on the standard error the name of each dated backup that GRS CLI makes or deletes.
+`readSchema` with `--part commands` lists the commands. `readSchema` with `--part commands --defs <command>` returns the definition of one command. GRS CLI prints on the standard error the name of each dated backup that GRS CLI makes or deletes.
 
 ## Export a schedule
 

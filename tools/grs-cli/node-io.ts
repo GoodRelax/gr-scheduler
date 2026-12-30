@@ -52,6 +52,9 @@ class AutoBackupGoneError extends Error {
   }
 }
 
+// Why: an export writes no schedule, so a schedule that GRS CLI cannot read again is no failure of the export folder.
+class ExportSourceUnreadableError extends Error {}
+
 type FileChangedOutcome = Extract<ScheduleWriteOutcome, { readonly kind: 'fileChanged' }>
 
 interface ExportSource {
@@ -191,7 +194,7 @@ function readBackupEntry(path: string, givenName: string): BigIntStats | undefin
   return backup
 }
 
-// Spec: IMPS-2256
+// Spec: IMPS-2256, IMPS-2269
 /** @purity semi-pure-mutable */
 function checkExportSourceChanged({ namedPath, file }: ExportSource): boolean {
   try {
@@ -200,7 +203,7 @@ function checkExportSourceChanged({ namedPath, file }: ExportSource): boolean {
   } catch (error) {
     if (['ENOENT', 'ENOTDIR', 'EISDIR', 'ELOOP'].some((code) => hasErrorCode(error, code))) return true
     // Why: the export reports every error under the name of the export, so the name of the schedule is put here.
-    throw new Error(fileErrorMessageOf(error, file.givenName, [namedPath, file.path]), { cause: error })
+    throw new ExportSourceUnreadableError(fileErrorMessageOf(error, file.givenName, [namedPath, file.path]), { cause: error })
   }
 }
 
@@ -332,20 +335,22 @@ function primaryErrorOf(error: unknown): unknown {
 
 // Why: when only the backup changed, the message names the backup, so the person looks at the right file.
 /** @purity pure */
-function fileChangedOutcomeOf(error: unknown): FileChangedOutcome {
+function fileChangedOutcomeOf(error: unknown, isScheduleChanged: boolean): FileChangedOutcome {
   const primaryError = primaryErrorOf(error)
   return {
     kind: 'fileChanged',
-    ...(primaryError instanceof BackupConflictError ? { message: primaryError.message } : {}),
+    ...(primaryError instanceof BackupConflictError && !isScheduleChanged ? { message: primaryError.message } : {}),
     ...(error instanceof PublicationRecoveryError ? { recoveryMessage: error.recoveryMessage } : {}),
   }
 }
 
 // Spec: IMPS-2245, IMPS-2252
 /** @purity pure */
-function otherWriterOutcomeOf(error: unknown): FileChangedOutcome | undefined {
-  if (error instanceof AutoBackupKeptError) return { ...fileChangedOutcomeOf(error.writeError), autoBackupName: error.autoBackupName }
-  return isOtherWriterError(primaryErrorOf(error)) ? fileChangedOutcomeOf(error) : undefined
+function otherWriterOutcomeOf(error: unknown, isScheduleChanged: boolean): FileChangedOutcome | undefined {
+  if (error instanceof AutoBackupKeptError) {
+    return { ...fileChangedOutcomeOf(error.writeError, isScheduleChanged), autoBackupName: error.autoBackupName }
+  }
+  return isScheduleChanged || isOtherWriterError(primaryErrorOf(error)) ? fileChangedOutcomeOf(error, isScheduleChanged) : undefined
 }
 
 // Spec: IMPS-2245
@@ -439,10 +444,9 @@ function writeFileIfUnchanged(
           return write(true, () => {})
         }
       } catch (error) {
-        const outcome = otherWriterOutcomeOf(error)
-        if (outcome !== undefined) return outcome
-        if (!checkScheduleChanged(file, namedPath)) throw error
-        return fileChangedOutcomeOf(error)
+        const outcome = otherWriterOutcomeOf(error, checkScheduleChanged(file, namedPath))
+        if (outcome === undefined) throw error
+        return outcome
       }
     },
   )
@@ -528,6 +532,19 @@ function makeExportFolder(realDirectory: string, folderPath: string): string | u
   return realpathSync(folderPath)
 }
 
+// Spec: IMPS-2256, IMPS-2269
+/** @purity non-pure */
+function runExportPublication(publish: () => ExportWriteOutcome): ExportWriteOutcome {
+  try {
+    return publish()
+  } catch (error) {
+    const primaryError = primaryErrorOf(error)
+    if (!(primaryError instanceof ExportSourceUnreadableError)) throw error
+    const recovery = error instanceof PublicationRecoveryError ? { recoveryMessage: error.recoveryMessage } : {}
+    return { kind: 'sourceUnreadable', message: primaryError.message, ...recovery }
+  }
+}
+
 /** @purity non-pure */
 function writeExport(directory: string, givenName: string, content: string, canOverwrite: boolean, source: ExportSource): ExportWriteOutcome {
   const namedPath = resolve(directory, givenName)
@@ -544,7 +561,8 @@ function writeExport(directory: string, givenName: string, content: string, canO
   const files = { path, givenName, stagedPath, directory: realDirectory }
   const resolvedPaths = [path, backupPathOf(path), stagedPath, stagedBackupPath, backupPathOf(stagedPath), source.namedPath, source.file.path]
   return runFilePublication(files, resolvedPaths,
-    (keepFile) => stageAndPublishFile(stagedPath, content, () => publishExport(files, canOverwrite, source, stagedBackupPath, keepFile), keepFile,
+    (keepFile) => stageAndPublishFile(stagedPath, content,
+      () => runExportPublication(() => publishExport(files, canOverwrite, source, stagedBackupPath, keepFile)), keepFile,
       () => keepExportMode(path, stagedPath), NEW_EXPORT_FILE_MODE),
   )
 }
