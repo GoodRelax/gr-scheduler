@@ -2358,7 +2358,7 @@
       "ja": "GRS は進行中と中断中のタスクの実績最終日を記録する（`IMPS-395`）。"
      },
      "schemaNote": {
-      "en": "actualStop marks the last instant of actual work so far. On MSPDI export, GRS writes actualStop to the MSPDI Stop element for tasks in progress or suspended."
+      "en": "actualStop marks the last instant of actual work on an unfinished task. On MSPDI export, GRS writes actualStop to the MSPDI Stop element for tasks in progress or suspended."
      },
      "schema": {
       "$ref": "#/$defs/DateTime"
@@ -2444,7 +2444,7 @@
       "ja": "GRS は完了したタスクだけに実績終了日を記録する。"
      },
      "schemaNote": {
-      "en": "Only finished tasks have actualFinish. Completion requires actualStart and actualFinish."
+      "en": "Only finished tasks have actualFinish. A task reaches completion only when actualStart and actualFinish have values."
      },
      "schema": {
       "$ref": "#/$defs/DateTime"

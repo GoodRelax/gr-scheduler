@@ -794,7 +794,7 @@
     "en": [
      "GRS sets the progress status of task `taskUid` and removes dates outside the target status.",
      "The caller supplies no dates for `notStarted`, `actualStart` and `actualFinish` for `finished`, and `actualStart` and `actualStop` for `inProgress` and either suspended status. Only `suspendedWithResumeDate` also requires `plannedResume`.",
-     "Completion requires `actualStart` and `actualFinish`. `actualStop` marks the last instant of actual work so far. GRS writes `isSuspended` as true only for suspended tasks and omits the key otherwise.",
+     "A task reaches completion only when `actualStart` and `actualFinish` have values. `actualStop` marks the last instant of actual work on an unfinished task. Only a suspended task has `isSuspended` set to true.",
      "GRS refuses the command when a date argument that the target status requires is missing, or when a date argument outside the target status is supplied."
     ]
    },
