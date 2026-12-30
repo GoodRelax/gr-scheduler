@@ -311,6 +311,8 @@
 | dependency | SingleHtmlShell | ConsultAiOnSchedule | calls | SingleHtmlShell calls what ConsultAiOnSchedule publishes |  |
 | dependency | SingleHtmlShell | WriteBackToWbsMaster | calls | SingleHtmlShell calls what WriteBackToWbsMaster publishes |  |
 | dependency | WriteBackToWbsMaster | Document | calls | WriteBackToWbsMaster calls what Document publishes |  |
+| dependency | ScreenRenderer | Document | text column limits | reads the limit of each text column a screen field writes (IMPS-2222) |  |
+| dependency | McpToolTranslator | Document | text column limits | reads the limit of the caller name and counts its characters (IMPS-2226) |  |
 
 ## Clusters
 

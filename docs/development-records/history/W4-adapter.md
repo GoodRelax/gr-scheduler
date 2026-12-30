@@ -821,6 +821,7 @@ CR-196  AM-13 の結線             ✅  **2026-08-23 に閉じた。赤 2 件�
 | UF-262 | `task-fields.ts` | 内部 | pure |  | 🔧 実装済（`CR-921` の波 1c —— `properties-panel.ts` から割った） |
 | UF-265 | `time-zone-fields.ts` | 内部 | pure |  | 🔧 実装済（`CR-921` の波 1c —— `properties-panel.ts` から割った） |
 | UF-285 | `tool-window-arrangement.ts` | 内部 | pure |  | 🔧 実装済（`CR-921` の波 1a —— `tool-windows-hold.ts` から割った） |
+| UF-320 | `text-limits.ts` | 内部 | pure |  | 🔧 実装済（`CR-951` —— `properties-panel.ts` から割った） |
 
 ### `svg-renderer` —— SvgRenderer（PI-19）
 

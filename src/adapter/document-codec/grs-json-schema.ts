@@ -3,6 +3,7 @@
 // @component DocumentCodec, layer Adapter (table T-062)
 // @purity    pure
 
+import { codePointCountOf } from '../../entity/document-model/document/document'
 import { isObject } from './mspdi-codec'
 
 export interface JsonFault {
@@ -4430,6 +4431,8 @@ const NOT_A_KEY_THIS_SHAPE_CARRIES = 'is not a key this shape carries'
 
 const A_KEY_THIS_SHAPE_LACKS = 'is missing'
 
+const LONGER_THAN_ALLOWED = 'is longer than the '
+
 /** @purity pure */
 export function jsonFault(at: string, what: string): JsonFault {
   return { at, what }
@@ -4438,6 +4441,12 @@ export function jsonFault(at: string, what: string): JsonFault {
 /** @purity pure */
 export function isUnknownKeyFault(one: JsonFault): boolean {
   return one.what === NOT_A_KEY_THIS_SHAPE_CARRIES
+}
+
+// Spec: IMPS-2012
+/** @purity pure */
+export function isOverLongFault(one: JsonFault): boolean {
+  return one.what.startsWith(LONGER_THAN_ALLOWED)
 }
 
 /** @purity pure */
@@ -4483,13 +4492,12 @@ function jsonTypeOf(value: unknown): string {
   return typeof value
 }
 
-// Spec: IMPS-1318
+// Spec: IMPS-1318, IMPS-2221
 /** @purity pure */
 function stringFaults(value: string, node: SchemaNode, at: string, out: JsonFault[]): void {
-  // Trap: count code points, as JSON Schema maxLength does; value.length counts UTF-16 units.
-  const length = [...value].length
+  const length = codePointCountOf(value)
   if (node.maxLength !== undefined && length > node.maxLength) {
-    out.push(jsonFault(at, `is longer than the ${node.maxLength} characters allowed`))
+    out.push(jsonFault(at, `${LONGER_THAN_ALLOWED}${node.maxLength} characters allowed`))
   }
   if (node.minLength !== undefined && length < node.minLength) {
     out.push(jsonFault(at, `is shorter than the ${node.minLength} characters allowed`))

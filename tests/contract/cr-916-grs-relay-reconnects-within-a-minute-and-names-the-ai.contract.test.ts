@@ -452,7 +452,7 @@ function standingAfter(...steps: readonly ({ readonly reason: string; readonly c
   for (const one of steps) {
     const event = one.isDismissed === true
       ? { type: 'notificationDismissPressed' as const, reason: one.reason, callerName: one.callerName }
-      : { type: 'notificationRaised' as const, reason: one.reason, affectedCount: null, callerName: one.callerName }
+      : { type: 'notificationRaised' as const, reason: one.reason, affectedCount: null, callerName: one.callerName, fieldName: null, characterLimit: null }
     values = stepNotificationValues(values, event).state
   }
   return values.currentNotificationDisplayState.kind === 'shown' ? values.currentNotificationDisplayState.standing : []

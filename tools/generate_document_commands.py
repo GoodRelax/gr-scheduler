@@ -430,7 +430,13 @@ def edit_type_lines(stem, row, obj, columns, schema):
 
 
 # The clear lists another file of src/ imports; every other one is a plain `const` (JDG-139).
-CLEARS_READ_ELSEWHERE = frozenset(['EDIT_TASK_STYLE_CLEARS', 'EDIT_TASK_GROUP_CLEARS'])
+# edit-document.ts reads the text-column ones to name the clear in an empty-text refusal (IMPS-2225);
+# EDIT_COMMENT_BOX_CLEARS stays plain: its file is also generate_entity_types.py's, whose JDG-139 list
+# publishes only what that generator prints, so edit-annotation.ts hands it out by commentBoxClears().
+CLEARS_READ_ELSEWHERE = frozenset([
+    'EDIT_TASK_STYLE_CLEARS', 'EDIT_TASK_GROUP_CLEARS',
+    'EDIT_TASK_CLEARS', 'EDIT_PROJECT_CLEARS', 'EDIT_RESOURCE_CLEARS',
+])
 
 
 def clear_list_lines(stem, clear):

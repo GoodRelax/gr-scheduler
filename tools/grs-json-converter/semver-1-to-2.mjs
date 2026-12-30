@@ -1,6 +1,7 @@
 // @ts-check
 // Converts a GRS JSON 1.x document into GRS JSON 2.0.0. It is step JCS-3 of the GRS JSON Version
-// Converter (spec/grs-json-converter-spec-ja.md, JCR-32 to JCR-34, CR-943; JCR-36 to JCR-41, CR-955).
+// Converter (spec/grs-json-converter-spec-ja.md, JCR-32 to JCR-34, CR-943; JCR-35, CR-951;
+// JCR-36 to JCR-41, CR-955).
 //
 // GRS JSON 2.0.0 holds the slopes of a task in elapsed minutes: startSlopeCalendarDays becomes
 // startSlopeElapsedMinutes and finishSlopeCalendarDays becomes finishSlopeElapsedMinutes, 1440 minutes for each
@@ -8,8 +9,10 @@
 //
 // GRS JSON 2.0.0 asks every started task for its Actual Stop or Actual Finish and stores no percentage. The six
 // progress keys of a 1.x task become the five of table T-019, and a missing actual date is filled by table 7
-// (JCR-37). The setting and the table column of the percentage take their new names (JCR-39). Every other key
-// keeps its name, value and place.
+// (JCR-37). The setting and the table column of the percentage take their new names (JCR-39).
+//
+// A text longer than GRS JSON 2.0.0 allows is cut at its end, and a hyperlink URL is left out, each with a note
+// holding the full text (JCR-35). Every other key keeps its name, value and place.
 //
 // Spec: IMPS-2290, IMPS-2291
 // Pure: no DOM, no I/O, no clock. grs-json-versions.mjs calls it, generate_startup_template.py runs it,
@@ -61,6 +64,8 @@ const CLOCK_TIME = /^(\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?
 /**
  * @typedef {{ ok: true, doc: Record<string, unknown>, notes: string[] }} Semver2Converted
  * @typedef {{ ok: false, message: string }} Semver2Refused
+ * @typedef {{ readonly place: string, readonly maxLength: number, readonly isUrl: boolean }} TextColumn
+ *   place: a JSON Pointer with `*` for each element of an array (grs-json-versions.json, read from the schema)
  * @typedef {Record<'cut' | 'notCompared' | keyof typeof PROGRESS_NOTES, string[]>} NotedUids the uids each note names
  * @typedef {'start' | 'finish'} DateSide which end of its day a date without a time stands for (table T-350)
  * @typedef {{ readonly from: number, readonly to: number }} Span minutes of one day
@@ -534,6 +539,58 @@ function changedAt(value, path, change) {
   return mapped(value, (key, held) => [key, key === step ? changedAt(held, rest, change) : held])
 }
 
+const GRAPHEMES = new Intl.Segmenter([], { granularity: 'grapheme' })
+
+/**
+ * JCR-35: the first characters of a text, ending on the last grapheme boundary within the limit, or at the code point
+ * limit when the first grapheme is longer than the limit (GRS IMPS-2221).
+ * @param {string} text @param {number} limit
+ * @purity pure
+ */
+function firstCharactersWithin(text, limit) {
+  let keptCount = 0
+  let keptEnd = 0
+  for (const { segment, index } of GRAPHEMES.segment(text)) {
+    const segmentCount = [...segment].length
+    if (keptCount + segmentCount > limit) break
+    keptCount += segmentCount
+    keptEnd = index + segment.length
+  }
+  return keptEnd === 0 ? [...text].slice(0, limit).join('') : text.slice(0, keptEnd)
+}
+
+/**
+ * JCR-35: the value with every text at the place within its column, the longer ones cut or, for a URL, left out.
+ * @param {unknown} value
+ * @param {readonly string[]} steps the place still to walk
+ * @param {string} at the JSON Pointer walked so far
+ * @param {TextColumn} column
+ * @param {string[]} notes
+ * @returns {unknown}
+ * @purity non-pure
+ */
+function withTextsWithin(value, steps, at, column, notes) {
+  const [step, ...rest] = steps
+  if (step === undefined) return value
+  if (step === '*') {
+    return Array.isArray(value) ? value.map((one, index) => withTextsWithin(one, rest, `${at}/${index}`, column, notes)) : value
+  }
+  if (!isFields(value) || !Object.hasOwn(value, step)) return value
+  const held = value[step]
+  const where = `${at}/${step}`
+  if (rest.length > 0) return mapped(value, (key, inner) => [key, key === step ? withTextsWithin(inner, rest, where, column, notes) : inner])
+  if (typeof held !== 'string') return value
+  const count = [...held].length
+  if (count <= column.maxLength) return value
+  if (column.isUrl) {
+    notes.push(`${where} had ${count} characters, more than GRS JSON 2.0.0 allows, and was left out, because a cut URL points to another page; the full URL was: ${held}`)
+    return Object.fromEntries(Object.entries(value).filter(([key]) => key !== step))
+  }
+  const kept = firstCharactersWithin(held, column.maxLength)
+  notes.push(`${where} had ${count} characters, more than GRS JSON 2.0.0 allows, and was cut to the first ${[...kept].length}; the full text was: ${held}`)
+  return mapped(value, (key, inner) => [key, key === step ? kept : inner])
+}
+
 /** @param {string} what @param {readonly string[]} uids @purity pure */
 function noteOf(what, uids) {
   if (uids.length === 0) return []
@@ -542,13 +599,14 @@ function noteOf(what, uids) {
 }
 
 /**
- * Converts one GRS JSON 1.x document (JCR-32 to JCR-34, JCR-36 to JCR-41).
+ * Converts one GRS JSON 1.x document (JCR-32 to JCR-41).
  * @param {unknown} document the parsed JSON of the GRS JSON 1.x file
  * @param {string} grsJsonVersion the grsJsonVersion to write (the JCV-4 value)
+ * @param {readonly TextColumn[]} [textColumns] the text columns of scheduleData and their limits (JCR-35)
  * @returns {Semver2Converted | Semver2Refused}
  * @purity pure
  */
-export function convertSemver1ToSemver2(document, grsJsonVersion) {
+export function convertSemver1ToSemver2(document, grsJsonVersion, textColumns = []) {
   if (typeof grsJsonVersion !== 'string' || grsJsonVersion === '') {
     throw new TypeError('convertSemver1ToSemver2 needs the grsJsonVersion to write as its second argument')
   }
@@ -568,7 +626,11 @@ export function convertSemver1ToSemver2(document, grsJsonVersion) {
     ['scheduleData', 'project', 'grs', 'passthrough', 'ExtendedAttributes', 'ExtendedAttribute'],
     (held) => (Array.isArray(held) ? held.map(convertedDefinition) : convertedDefinition(held)),
   )
-  const doc = /** @type {Record<string, unknown>} */ (changedAt(framesNamed, [VERSION_KEY], () => grsJsonVersion))
+  /** @type {string[]} */
+  const textNotes = []
+  const textsWithin = textColumns.reduce(
+    (held, column) => withTextsWithin(held, column.place.split('/').slice(1), '', column, textNotes), framesNamed)
+  const doc = /** @type {Record<string, unknown>} */ (changedAt(textsWithin, [VERSION_KEY], () => grsJsonVersion))
   const progressNotes = /** @type {(keyof typeof PROGRESS_NOTES)[]} */ (Object.keys(PROGRESS_NOTES)).flatMap((kind) => noteOf(PROGRESS_NOTES[kind], noted[kind]))
-  return { ok: true, doc, notes: [...noteOf(CUT_NOTE, noted.cut), ...noteOf(NOT_COMPARED_NOTE, noted.notCompared), ...progressNotes] }
+  return { ok: true, doc, notes: [...noteOf(CUT_NOTE, noted.cut), ...noteOf(NOT_COMPARED_NOTE, noted.notCompared), ...textNotes, ...progressNotes] }
 }

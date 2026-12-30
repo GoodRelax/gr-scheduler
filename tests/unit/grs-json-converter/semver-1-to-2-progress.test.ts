@@ -317,6 +317,17 @@ describe('CR-955: the places of the keys and the notes', () => {
     expect(opened(doc).status).toBe('suspendedWithResumeDate')
   })
 
+  // Spec: JCR-33, JCR-35, JCR-40
+  it('the notes of the slopes, of the cut texts and of the progress stand in that order', () => {
+    const document = oldDocument([{ name: 'x'.repeat(9), percentComplete: 101, finish: '2026-12-14T17:00:00', grs: { startSlopeCalendarDays: 1 } }])
+    const result = convertSemver1ToSemver2(document, '2.0.0', [{ place: '/scheduleData/tasks/*/name', maxLength: 8, isUrl: false }])
+    const notes = result.ok ? result.notes : []
+    expect(notes).toHaveLength(3)
+    expect(notes[0]).toContain('The converter shortened the slopes of a task')
+    expect(notes[1]).toContain('/scheduleData/tasks/0/name had 9 characters')
+    expect(notes[2]).toBe(notesOf(['N3'])[0])
+  })
+
   it('JCR-40: one line for each note, in the order N1 to N6 after the slope notes, with the count and at most five uids', () => {
     const { notes } = converted(oldDocument([
       { uid: 1, actualStart: PLAN.start, actualFinish: PLAN.finish, stop: '2026-12-15T17:00:00' },

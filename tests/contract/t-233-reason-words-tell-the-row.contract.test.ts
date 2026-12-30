@@ -208,6 +208,12 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   'RS-120': '51fd55ff2ff7f430',
   'RS-121': 'b7b98165f65f9ff7',
   'RS-122': 'a3f8d7519a2f30e5',
+  // Why: CR-951 (BGQA138 Q1 = a) -- read together: the scenes are a field that refused characters over the column limit
+  // (IMPS-2222 one character, IMPS-2223 the rest of a longer entry, IMPS-2224 a URL kept out whole), the words tell that limit.
+  // Why: read again after the PR 318 check: RS-130 and RS-131 replace a standing notice instead of adding to it.
+  'RS-130': 'e19fe07789015318',
+  'RS-131': '45b69927376c25e8',
+  'RS-132': '2de1e79025a399bf',
 }
 
 const fingerprintOf = (specTableRowId: string): string => {

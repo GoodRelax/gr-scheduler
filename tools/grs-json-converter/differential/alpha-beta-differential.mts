@@ -54,6 +54,7 @@ if (instantRows.length !== 1 || semverRow === undefined || semver2Row === undefi
 const CONVERSION_VERSION: string = instantRows[0].grsJsonVersion
 const SEMVER_VERSION: string = semverRow.grsJsonVersion
 const SEMVER_2_VERSION: string = semver2Row.grsJsonVersion
+const SEMVER_2_TEXT_COLUMNS = JSON.parse(readFileSync('tools/grs-json-converter/grs-json-versions.json', 'utf8')).versions.find((one: any) => one.name.startsWith('2.')).textColumns ?? []
 
 export function alphaOpens(text: string): { ok: boolean; why?: string } {
   try { return alphaOpensInner(text) } catch (e: any) { return { ok: false, why: 'alpha threw ' + e?.message } }
@@ -136,7 +137,7 @@ function check(label: string, doc: any) {
   if (!r.ok) { record('REFUSED ' + r.reason + ' ' + String(r.message).replace(/\d+/g, 'N').slice(0, 90), label); return }
   const done = step2.convertEarlyBetaToSemver(r.beta, CONVERSION_VERSION, SEMVER_VERSION)
   if (!done.ok) { record('JCS-2 REFUSED ' + String(done.message).slice(0, 90), label); return }
-  const last = step3.convertSemver1ToSemver2(done.doc, SEMVER_2_VERSION)
+  const last = step3.convertSemver1ToSemver2(done.doc, SEMVER_2_VERSION, SEMVER_2_TEXT_COLUMNS)
   if (!last.ok) { record('JCS-3 REFUSED ' + String(last.message).slice(0, 90), label); return }
   let b: any
   try { b = betaOpens(JSON.stringify(last.doc)) } catch (e: any) { record('BETA THREW ' + String(e?.message).replace(/\d+/g, 'N').slice(0, 80), label); return }

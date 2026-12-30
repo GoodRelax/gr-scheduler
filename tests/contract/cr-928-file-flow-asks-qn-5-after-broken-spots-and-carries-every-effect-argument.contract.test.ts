@@ -107,7 +107,7 @@ const EFFECT_CASES: readonly EffectCase[] = [
   ],
   [
     'brokenSpotsAccepted',
-    valuesOf({ kind: 'awaitingBrokenSpotsAnswer', openRoute: 'drop', unreadColumns: ['colour'], leftOutTaskNames: [null] }),
+    valuesOf({ kind: 'awaitingBrokenSpotsAnswer', openRoute: 'drop', unreadColumns: ['colour'], leftOutTaskNames: [null], cutTexts: [], leftOutHyperlinkUrls: [] }),
     { type: 'brokenSpotsAccepted' },
     [{ type: 'importIncomingDocument', answer: { kind: 'brokenSpotsLeftOut' } }],
   ],

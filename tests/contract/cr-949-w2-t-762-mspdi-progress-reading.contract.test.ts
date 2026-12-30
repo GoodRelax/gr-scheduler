@@ -388,9 +388,23 @@ describe('T-762 MSPDI progress reading', () => {
     expect(task?.actualFinish).toBeUndefined()
   })
 
+  // Spec: MR-14, MR-6
+  it('I-33j should read a milestone whose Duration is negative as a task, not drop it as a zero-Duration milestone', () => {
+    const negative = mspdiTask(TASK_UID, '2027-01-08T17:00:00', '2027-01-08T17:00:00', '<ActualStart>2027-01-08T17:00:00</ActualStart>')
+      .replace('<Milestone>0</Milestone>', '<Milestone>1</Milestone>').replace('<Duration>PT40H0M0S</Duration>', '<Duration>-PT8H0M0S</Duration>')
+    const opened = documentFromMspdi(mspdiText({ tasks: negative }), HOST)
+    expect(opened.ok && opened.droppedTaskNames, 'MR-14: only a Duration of 0 minutes or none is a zero-Duration milestone').toEqual([])
+  })
+
   // Spec: MR-7
   it('I-33e should never put the stop before an actual start that carries seconds', () => {
     const start = '2027-01-04T09:15:30'
+    expectProgress(`<ActualStart>${start}</ActualStart>` + ZERO_DURATION, 'inProgress', { actualStart: start, actualStop: start })
+  })
+
+  // Spec: MR-7, IMPS-764
+  it('I-33e2 should keep the seconds of a start written with a space between date and time', () => {
+    const start = '2027-01-04 09:15:30'
     expectProgress(`<ActualStart>${start}</ActualStart>` + ZERO_DURATION, 'inProgress', { actualStart: start, actualStop: start })
   })
 

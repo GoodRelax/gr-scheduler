@@ -8,7 +8,7 @@ import { scheduleViolations, withCompletedCustomColors, type ScheduleData } from
 import { withLostLeaderLinesRemoved } from '../../use-case/edit-document/edit-document'
 import type { ExchangeFormat } from './document-codec'
 import { documentFromEmbeddedHtml } from './embedded-html-codec'
-import { documentFromJson, type JsonRefusalReason } from './json-codec'
+import { documentFromJson, type BrokenSpotsRepair, type JsonRefusalReason } from './json-codec'
 import { documentFromMspdi, type MspdiExclusions, type TaskStructureFault } from './mspdi-codec'
 import type { UnusableMspdiValue } from './mspdi-xml'
 
@@ -45,6 +45,8 @@ export interface BrokenIntake {
   readonly repaired: DecodedIntake
   readonly unreadColumns: readonly string[]
   readonly brokenTaskUids: readonly number[]
+  readonly cutTexts: BrokenSpotsRepair['cutTexts']
+  readonly leftOutHyperlinkUrls: BrokenSpotsRepair['leftOutHyperlinkUrls']
 }
 
 // Why: a readable MSPDI refused for a row (MR-4) has no row of its own in table T-233, so each fault falls to RS-15.
@@ -112,8 +114,8 @@ export function decodedDocument(
     if (!read.ok && read.reason === 'entryCountNotOne') return { refusal: NOT_OPENABLE_HTML_REASON }
     if (read.ok) return decodedJsonIntake(read)
     if (read.repair === undefined) return read.isNotJson === true ? { refusal: read.reason, isNotParsed: true } : { refusal: read.reason }
-    const { reading, unknownColumns, brokenTaskUids } = read.repair
-    return { repaired: decodedJsonIntake(reading), unreadColumns: unknownColumns, brokenTaskUids }
+    const { reading, unknownColumns, brokenTaskUids, cutTexts, leftOutHyperlinkUrls } = read.repair
+    return { repaired: decodedJsonIntake(reading), unreadColumns: unknownColumns, brokenTaskUids, cutTexts, leftOutHyperlinkUrls }
   }
   const read = documentFromMspdi(text, current)
   if (!read.ok && read.reason === 'notConformingToSchema') return read.isNotXml === true ? { refusal: NOT_MSPDI_SCHEMA_REASON, isNotParsed: true } : { refusal: NOT_MSPDI_SCHEMA_REASON }

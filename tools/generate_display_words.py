@@ -551,7 +551,12 @@ RELAY_CONNECTION_DIALOG_PARTS = ('title', 'addressLabel', 'addressHint',
 # CR-865: the two lines and the two headings the same surface shows when it
 # asks about the broken spots of a same-version document (FR-382, IMPS-2014).
 DIFFERENCE_REVIEW_PARTS = ('separateNote', 'originMatchNote', 'brokenSpotsText', 'brokenSpotsNextStep',
-                           'leftOutColumnsHeading', 'leftOutTasksHeading')
+                           'leftOutColumnsHeading', 'leftOutTasksHeading',
+                           # CR-951: the over-long text IMPS-2014 lists, and the
+                           # holder each line names (the kinds come from datePlaces).
+                           'brokenSpotsCutNextStep', 'cutTextsHeading',
+                           'leftOutHyperlinkUrlsHeading', 'cutTextRow',
+                           'namedHolder', 'numberedHolder', 'resource')
 # CR-949: the heading and the limitation lines of the MSPDI Limitations Dialog
 # (U-72): five lines before an MSPDI import (OP-24) and nine before an MSPDI
 # export (IMPS-1033), the texts BGQA135 settled (L1 to L9). No table holds them

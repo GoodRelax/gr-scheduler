@@ -479,15 +479,14 @@ const WORK_AND_COST = [
   'StandardRate', 'OvertimeRate', 'CostPerUse', 'Rates', 'TimephasedData',
 ]
 
-// Spec: NR-7, T-764, EX-7, EX-11, EX-12, EX-14, EX-26, EX-27, EX-28, EX-29, EX-30, EX-31, EX-32, EX-33, EX-34, EX-39, EX-48, EX-49, EX-50, EX-51, EX-52
-// Why: the elements an export makes or makes again, per parent path; NR-7 takes them out of the comparison with the original values.
+// Spec: NR-7, T-764, EX-7, EX-12, EX-14, EX-26, EX-27, EX-28, EX-29, EX-30, EX-31, EX-32, EX-33, EX-34, EX-39, EX-48, EX-49, EX-51, EX-52
+// Why: the elements an export makes or makes again on every task, per parent path; NR-7 takes them out of the comparison.
 const REBUILT_BY_EXPORT: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ['Project', new Set(['FinishDate', 'CalendarUID'])],
   ['Project/Tasks/Task', new Set([
     'Start', 'Finish', 'Duration', 'ActualStart', 'ActualFinish', 'Stop', 'Resume', 'ResumeValid', 'PercentComplete',
-    'ActualDuration', 'RemainingDuration', 'PercentWorkComplete', 'PhysicalPercentComplete', 'ConstraintType',
-    'ConstraintDate', 'ManualStart', 'ManualFinish', 'ManualDuration', 'FreeSlack', 'TotalSlack', 'StartSlack',
-    'FinishSlack', 'CalendarUID', 'IgnoreResourceCalendar', 'Contact', ...WORK_AND_COST,
+    'ActualDuration', 'RemainingDuration', 'PercentWorkComplete', 'PhysicalPercentComplete', 'CalendarUID',
+    'IgnoreResourceCalendar', ...WORK_AND_COST,
   ])],
   ['Project/Assignments/Assignment', new Set([
     'Start', 'Finish', 'ActualStart', 'ActualFinish', 'Stop', 'Resume', 'PercentWorkComplete', 'Units', ...WORK_AND_COST,
@@ -498,21 +497,72 @@ const REBUILT_BY_EXPORT: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ['Project/Assignments/Assignment/Baseline', new Set(WORK_AND_COST)],
 ])
 
-// Summary: The helper shall drop, at every depth, the children of REBUILT_BY_EXPORT and the Baseline 0 EX-51 writes again.
-function withoutRebuilt(node: XmlNode, path: string): XmlNode {
-  const rebuilt = REBUILT_BY_EXPORT.get(path)
-  const kept = node.children.filter((child) => {
-    if (rebuilt?.has(child.name) === true) return false
-    return !(child.name === 'Baseline' && path === 'Project/Tasks/Task' && textAt(child, 'Number') === '0')
-  })
-  return { ...node, children: kept.map((child) => withoutRebuilt(child, `${path}/${child.name}`)) }
+// Spec: EX-11, EX-12
+// Why: only a task whose written Start or Finish differs from the source gets a new constraint, Manual values and no slack.
+const REBUILT_ON_AN_EX_11_TARGET: ReadonlySet<string> = new Set([
+  'ConstraintType', 'ConstraintDate', 'ManualStart', 'ManualFinish', 'ManualDuration', 'FreeSlack', 'TotalSlack', 'StartSlack', 'FinishSlack',
+])
+
+// Spec: EX-50
+const REBUILT_ON_A_PARENT: ReadonlySet<string> = new Set(['Contact'])
+
+interface RebuiltTasks {
+  readonly ex11Targets: ReadonlySet<string>
+  readonly parents: ReadonlySet<string>
 }
 
-// Spec: T-228, NR-7, FR-021, IMPS-878
+function tasksOf(root: XmlNode): readonly XmlNode[] {
+  return root.children.find((child) => child.name === 'Tasks')?.children.filter((child) => child.name === 'Task') ?? []
+}
+
+// Why: the same instant written as a date and time or with a zone is one value (NR-4), so ends are compared as instants.
+function instantOf(text: string | null): number | null {
+  if (text === null || text === '') return null
+  const at = Date.parse(text.length === 10 ? `${text}T00:00:00Z` : /[zZ]|[+-]\d{2}:\d{2}$/.test(text) ? text : `${text}Z`)
+  return Number.isNaN(at) ? null : at
+}
+
+function rebuiltTasksOf(source: XmlNode, written: XmlNode): RebuiltTasks {
+  const sourceByUid = new Map(tasksOf(source).map((task) => [textAt(task, 'UID') ?? '', task] as const))
+  const ex11Targets = new Set<string>()
+  const parents = new Set<string>()
+  const writtenTasks = tasksOf(written)
+  writtenTasks.forEach((task, at) => {
+    const uid = textAt(task, 'UID') ?? ''
+    const before = sourceByUid.get(uid)
+    const moved = (name: string): boolean => before === undefined || instantOf(textAt(task, name)) !== instantOf(textAt(before, name))
+    if (moved('Start') || moved('Finish')) ex11Targets.add(uid)
+    const next = writtenTasks[at + 1]
+    if (next !== undefined && Number(textAt(next, 'OutlineLevel')) > Number(textAt(task, 'OutlineLevel'))) parents.add(uid)
+  })
+  return { ex11Targets, parents }
+}
+
+// Summary: The helper shall drop the children of REBUILT_BY_EXPORT, the EX-11 and EX-50 children of the tasks they reach, and the Baseline 0 EX-51 writes again.
+function withoutRebuilt(node: XmlNode, path: string, tasks: RebuiltTasks): XmlNode {
+  const rebuilt = REBUILT_BY_EXPORT.get(path)
+  const uid = path === 'Project/Tasks/Task' ? textAt(node, 'UID') ?? '' : null
+  const kept = node.children.filter((child) => {
+    if (rebuilt?.has(child.name) === true) return false
+    if (uid !== null && tasks.ex11Targets.has(uid) && REBUILT_ON_AN_EX_11_TARGET.has(child.name)) return false
+    if (uid !== null && tasks.parents.has(uid) && REBUILT_ON_A_PARENT.has(child.name)) return false
+    return !(child.name === 'Baseline' && path === 'Project/Tasks/Task' && textAt(child, 'Number') === '0')
+  })
+  return { ...node, children: kept.map((child) => withoutRebuilt(child, `${path}/${child.name}`, tasks)) }
+}
+
+// Spec: T-228, NR-7, FR-021, IMPS-878, EX-11, EX-50
 // Why: FR-021 promises the original values of IMPS-878 only; the rebuilt elements are checked against their rows elsewhere.
-export function normalizedRoundTrip(text: string): Normalized {
-  const root = withoutRebuilt(withoutMadeAtWrite(parseXml(text)), 'Project')
-  return normalizedNode(root, root.name, false)
+// The pair is read together, as which task EX-11 rewrites depends on both files.
+export function normalizedRoundTrip(source: string, written: string): { readonly source: Normalized; readonly written: Normalized } {
+  const sourceRoot = withoutMadeAtWrite(parseXml(source))
+  const writtenRoot = withoutMadeAtWrite(parseXml(written))
+  const tasks = rebuiltTasksOf(sourceRoot, writtenRoot)
+  const normalized = (root: XmlNode): Normalized => {
+    const kept = withoutRebuilt(root, 'Project', tasks)
+    return normalizedNode(kept, kept.name, false)
+  }
+  return { source: normalized(sourceRoot), written: normalized(writtenRoot) }
 }
 
 // Why: NR-6 forgets the order EX-10 decides, so outputs that must be written alike are compared ordered.

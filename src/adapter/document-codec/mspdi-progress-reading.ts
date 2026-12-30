@@ -193,7 +193,7 @@ interface JudgedInputs extends ProgressInputs {
 /** @purity pure */
 function isZeroDurationMilestone(inputs: ProgressInputs, planned: { readonly startMinutes: number; readonly finishMinutes: number }): boolean {
   if (!inputs.isMilestone || planned.startMinutes !== planned.finishMinutes) return false
-  return inputs.fileDurationMinutes === null || Math.trunc(inputs.fileDurationMinutes) <= 0
+  return inputs.fileDurationMinutes === null || Math.trunc(inputs.fileDurationMinutes) === 0
 }
 
 // Spec: MR-5, MR-6, MR-7, MR-11, MR-14, IMPS-392
@@ -226,7 +226,7 @@ function plannedMinutesOf(
   return { startMinutes, finishMinutes }
 }
 
-const SECONDS_PATTERN = /T\d{2}:\d{2}:(?!00)\d{2}/
+const SECONDS_PATTERN = /[T ]\d{2}:\d{2}:(?!00)\d{2}/
 
 // Spec: MR-6, MR-7, MR-11, MR-14, WT-5
 // Why: a stop on the minute of a start with seconds keeps those seconds, so the stop never falls before the start (MR-7).
