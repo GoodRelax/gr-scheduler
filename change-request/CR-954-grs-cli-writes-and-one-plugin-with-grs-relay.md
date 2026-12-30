@@ -6,7 +6,7 @@
 >
 > 土台　`integ/batch-11` の頭 `32ebb7015`。
 >
-> 残る問い　5（BGQA142）。答えに関わる所は仕様に書いていない（7 節）。
+> 残る問い　6（BGQA142）。答えに関わる所は仕様に書いていない（7 節）。
 
 ---
 
@@ -117,7 +117,7 @@
 | `package.json`・`.gitignore` | GRS CLI の組み立ての命令、`dist-relay/grs-cli.mjs` を追跡する |
 | `tools/artifact-versions.json`・`tools/artifact_versions.mjs` | GRS CLI の入力を `grsRelay` の入力に足す（版の bump は統合役） |
 | `tools/check_reproducible_artifacts.mjs` | GRS CLI を 2 度、違うフォルダから組み立てて比べる |
-| `.github/workflows/pages.yml` | `grs-cli.mjs` と `.sha256` を `/download/` に置く —— CI の設定なのでオーナーの許しが要る |
+| `.github/workflows/pages.yml` | `grs-cli.mjs` と `.sha256` を `/download/` に置く 1 行と、頭の説明 1 行 —— CI の設定なのでオーナーの許しが要る（BGQA142 の問 6）。GRS CLI のファイルは `npm run build:relay` の中で作り、組み立ての行は足さない |
 | `docs/download/index.html` | GRS CLI の段（BGQA142 の問 4） |
 | `docs/release-notes/` | GRS CLI を配り始めたこと、要る Node.js |
 | `tests/unit/grs-cli/`・`tests/contract/` | 6 節の試験 |
@@ -144,6 +144,7 @@
 3. GRS CLI の版の見せ方（推奨 `--version`）
 4. ダウンロードページの GRS CLI の段の日英の文
 5. スキルの説明と、README の Node.js の版の文
+6. `.github/workflows/pages.yml` に 2 行（説明 1 行と、GRS CLI の 2 つのファイルをコピーする 1 行）を足す許し
 
 ### 7.1 CR-952（名替え）が直す所
 
