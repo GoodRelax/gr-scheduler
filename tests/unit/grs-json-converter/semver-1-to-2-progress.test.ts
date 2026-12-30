@@ -1,4 +1,4 @@
-// File: semver-1-to-2-progress.test: step JCS-3 of the GRS JSON Version Converter fills and renames the progress of a 1.x task (CR-955: JCR-36 to JCR-40, SCN-460 to SCN-477), and the beta GRS opens every result.
+// File: semver-1-to-2-progress.test: step JCS-3 of the GRS JSON Version Converter fills and renames the progress of a 1.x task (CR-955: JCR-36 to JCR-40, SCN-460 to SCN-477, SCN-484), and the beta GRS opens every result.
 
 import { describe, expect, it } from 'vitest'
 
@@ -118,6 +118,19 @@ const SCENARIOS: readonly Scenario[] = [
   { name: 'SCN-477: an Actual Start alone at 00:00', task: { start: '2026-12-14T00:00:00', finish: '2026-12-19T00:00:00', actualStart: '2026-12-14T00:00:00' },
     project: { defaultStartTime: '00:00:00', defaultFinishTime: '00:00:00' },
     progress: { actualStart: '2026-12-14T00:00:00', actualStop: '2026-12-14T00:00:00' }, notes: ['N2'], status: 'inProgress' },
+  { name: 'JCA-4: an Actual Start and 120 %', task: { actualStart: '2026-12-14T08:00:00', percentComplete: 120 },
+    progress: { actualStart: '2026-12-14T08:00:00', actualStop: '2026-12-14T08:00:00' }, notes: ['N2'], status: 'inProgress', percent: 0 },
+  { name: 'JCA-10: 0 % alone', task: { percentComplete: 0 }, progress: {}, notes: [], status: 'notStarted' },
+  { name: 'JCA-5: an Actual Finish at the Planned Start', task: { start: '2026-12-14T08:00', actualFinish: '2026-12-14T08:00:00' },
+    progress: { actualStart: '2026-12-14T08:00', actualFinish: '2026-12-14T08:00:00' }, notes: ['N1'], status: 'finished', percent: 0 },
+  { name: 'JCA-1: a finished task whose stop is its Actual Finish', task: { actualStart: '2026-12-14T08:00:00', stop: '2026-12-18T17:00:00', actualFinish: '2026-12-18T17:00:00', percentComplete: 100 },
+    progress: { actualStart: '2026-12-14T08:00:00', actualFinish: '2026-12-18T17:00:00' }, notes: [], status: 'finished', percent: 100 },
+  { name: 'JCR-36: a suspension without a resume date', task: { actualStart: '2026-12-14T08:00:00', stop: '2026-12-15T17:00:00', resumeValid: false },
+    progress: { actualStart: '2026-12-14T08:00:00', actualStop: '2026-12-15T17:00:00', isSuspended: true }, notes: [], status: 'suspendedWithoutResumeDate' },
+  { name: 'SCN-484: 40 % alone on a milestone with a duration', task: { milestone: true, percentComplete: 40 },
+    progress: { actualStart: '2026-12-14T08:00:00', actualStop: '2026-12-15T17:00:00' }, notes: ['N1', 'N2'], status: 'inProgress' },
+  { name: 'SCN-484: an Actual Finish alone on a milestone with a duration', task: { milestone: true, actualFinish: '2026-12-17T17:00:00' },
+    progress: { actualStart: '2026-12-14T08:00:00', actualFinish: '2026-12-17T17:00:00' }, notes: ['N1'], status: 'finished' },
 ]
 
 // Spec: JCR-36, JCR-37, JCR-38, JCR-40, IMPS-2290
@@ -182,6 +195,29 @@ describe('CR-955: the 1,872 shapes of progress the review tried', () => {
     })
     expect(refused).toEqual([])
   }, 60_000)
+
+  // Spec: SCN-484, MR-14
+  it('a milestone with a duration is filled as a task that is no milestone, and the beta GRS opens it', () => {
+    const stage = oldDocument([{ milestone: true }])
+    const differing = shapes.filter((shape) => shape['milestone'] === false).flatMap((shape) => {
+      const asTask = converted(documentOf(shape))
+      const { doc, notes } = converted(onStage(stage, { ...shape, milestone: true }))
+      const isSame = JSON.stringify([progressOf(doc['scheduleData'].tasks[0]), notes]) === JSON.stringify([progressOf(asTask.doc['scheduleData'].tasks[0]), asTask.notes])
+      return isSame && betaOpenRefusals(doc).length === 0 ? [] : [`${JSON.stringify(shape)} -> ${JSON.stringify(progressOf(doc['scheduleData'].tasks[0]))}: ${betaOpenRefusals(doc).join('; ')}`]
+    })
+    expect(differing).toEqual([])
+  }, 60_000)
+
+  it.each([
+    ['a Planned Finish at the Planned Start', { finish: PLAN.start }],
+    ['a Planned Finish without a time', { finish: '2026-12-18' }],
+    ['a Planned Start without a time', { start: '2026-12-14' }],
+    ['a Planned Finish with an offset', { finish: '2026-12-18T17:00:00+09:00' }],
+  ])('a milestone with %s has no duration: its percentage is removed', (_name, plan) => {
+    const { doc, notes } = converted(oldDocument([{ milestone: true, percentComplete: 40, ...plan }]))
+    expect(progressOf(doc['scheduleData'].tasks[0])).toEqual({})
+    expect(notes).toEqual(notesOf(['N3']))
+  })
 
   it('no date the task held changes, and every date added or taken out is told with the uid', () => {
     const silent = shapes.flatMap((shape) => {
@@ -274,8 +310,10 @@ describe('CR-955: the calculated Actual Stop is the one the GRS calendar gives',
     { name: 'around the clock', calendars: [calendarOf({ weekDays: week([1, 2, 3, 4, 5, 6, 7], AROUND) })] },
     { name: 'a night shift, its spans out of order', calendars: [calendarOf({ weekDays: week(WEEKDAYS, NIGHT) })] },
     { name: 'two sets of working times, used equally often', calendars: [calendarOf({ weekDays: week(WEEKDAYS).map((one) => (one['dayType'] === 2 || one['dayType'] === 3 ? { ...one, workingTimes: [time('09:00:00', '11:00:00')] } : one['dayType'] === 4 ? { dayType: 4, dayWorking: false } : one)) })], project: { weekStartDay: 5 } },
-    { name: 'exceptions: a holiday, a worked Saturday with its own times, a recurring one and one without a day', calendars: [calendarOf({ exceptions: [
+    { name: 'exceptions: a holiday, a worked Saturday with its own times, two recurring ones and one without a day', calendars: [calendarOf({ exceptions: [
       holiday('2026-12-16T00:00:00', '2026-12-16T23:59:00'),
+      holiday('2026-12-21T00:00:00', '2026-12-21T23:59:00', { type: 9 }),
+      holiday('2026-12-22T00:00:00', '2026-12-22T23:59:00', { period: 1 }),
       holiday('2026-12-19T00:00:00', undefined, { dayWorking: true, workingTimes: [time('10:00:00', '15:00:00')] }),
       holiday('2026-12-15T00:00:00', '2026-12-15T23:59:00', { type: 4 }),
       holiday('2026-12-17T00:00:00', '2026-12-17T23:59:00', { period: 2 }),
@@ -326,6 +364,7 @@ describe('CR-955: the calculated Actual Stop is the one the GRS calendar gives',
     ['a Planned Finish without a time', { finish: '2026-12-18', actualStart: LATE_START, percentComplete: 40 }, LATE_START],
     ['a day no calendar holds', { finish: '2026-02-30T08:00:00', actualStart: LATE_START, percentComplete: 40 }, LATE_START],
     ['an Actual Start with fractional seconds', { actualStart: '2026-12-14T08:00:00.000', percentComplete: 40 }, '2026-12-14T08:00:00.000'],
+    ['a stop before 1984-01-01 (table T-214)', { start: '1983-12-05T08:00:00', finish: '1983-12-09T17:00:00', actualStart: '1983-12-05T08:00:00', percentComplete: 40 }, '1983-12-05T08:00:00'],
     ['a stop past 2149-12-31 (table T-214)', { actualStart: '2149-12-31T16:00:00', percentComplete: 40 }, '2149-12-31T16:00:00'],
   ])('JCR-38: with %s the Actual Stop is the Actual Start', (_name, task, stop) => {
     const { doc, notes } = converted(oldDocument([task]))
