@@ -37,28 +37,33 @@ import { RATIO, stored } from '../unit/cr-430-cross-section-scene'
 const NO_BAND = '—'
 
 const T_266_ONE_TARGET_A_ROW = '⭐ 1 行が 1 つの操作対象である。'
-const T_266_NO_OTHER_ROW = '⛔ どの値も、ほかのタスクグループの掴み代を動かさないこと（MUST NOT）。'
+// Spec: IMPS-1610
+const T_266_NO_OTHER_ROW = '`GRS` は、表 T-266 のどの値でも、ほかのタスクグループの掴み代を動かさないこと。'
 const T_266_VALUES_LIVE_IN_T_206 =
   '値は `_assets/tbl-settings.md` の 表 T-206 が持ち、単位は画面の px である（マイルストーンの予定の幅だけが比である）。'
+// Spec: FR-104
 const FR_104_EVERY_TARGET =
-  '`GRS` は、表示をどこまで縮小しても、描いているタスク・マイルストーン・進捗ステータスマーク・依存線のそれぞれを、ポインターで指して操作できるようにすること（MUST）。'
-const FR_104_OWN_MARGIN = 'そのために、各操作対象に、他の対象に取られない掴み代を持たせること（MUST）。'
+  '`GRS` は、表示をどこまで縮小しても、描いているタスク・マイルストーン・進捗ステータスマーク・依存線のそれぞれを、ポインターで指して操作できるようにすること。'
+// Spec: IMPS-1608
+const FR_104_OWN_MARGIN = '`GRS` は、各操作対象に、他の対象に取られない掴み代を持たせること。'
 const FR_104_INDEPENDENT =
   '⭐ 掴み代の値を対象ごとに独立させるのは、1 つの対象の掴みやすさを直したときに、ほかの対象の掴みやすさを変えないためである。'
+// Spec: IMPS-1613, IMPS-1614
 const T_266_DUMMY_OWN_VALUES =
-  '⭐ ダミーの掴み代は実績と別の値で持ち、既定は実績と同じ値とすること（MUST） —— 値を分けておかないと、ダミーの掴みやすさを直したときに実績の掴みやすさが動く。'
+  '`GRS` は、ダミーの掴み代を実績と別の値で持つこと。`GRS` は、ダミーの掴み代の既定を実績と同じ値にすること。'
 const T_266_DUMMY_HALVES =
-  '⭐ 矩形では、印（幅は 表 T-240 の `DM-3`）を横幅の中央で左右に割り、左半分を開始側（`GA-5`）、右半分を終了側（`GA-6`）とすること（MUST）。'
-const T_266_DUMMY_NOT_OUTSIDE = '⛔ 矩形のダミーの掴み代を印の外へ広げてはならない（MUST NOT）。'
-const T_266_ARROW_DUMMY_SPLIT = '重なりは印の横幅の中央で割ること（MUST）。'
-const T_266_ACTUAL_HALF_CAP = '内側は実績の幅の半分までとすること（MUST）。'
-const T_266_PLAN_INNER_ZERO = '⭐ 予定の端の内側は既定を 0 とする —— 上げると短い予定では本体（`GA-9`）が消える。'
-const T_266_SLOPE_ONLY_SELECTED = '⚠️ スロープハンドル（`GA-7` / `GA-8`）は、選んでいるタスクにだけ出る（`FR-075`）。'
+  '矩形では、`GRS` は、印（幅は 表 T-240 の `DM-3`）を横幅の中央で左右に割り、左半分を開始側（`GA-5`）、右半分を終了側（`GA-6`）とすること。'
+const T_266_DUMMY_NOT_OUTSIDE = '`GRS` は、矩形のダミーの掴み代を印の外へ広げないこと。'
+const T_266_ARROW_DUMMY_SPLIT = '`GRS` は、線だけの形（表 T-012 の `SH-3` / `SH-4`）のダミー（`GA-21` / `GA-22`）の 2 つの掴み代の重なりを、印の横幅の中央で割ること。'
+const T_266_ACTUAL_HALF_CAP = '`GRS` は、内側を実績の幅の半分までにすること。'
+const T_266_PLAN_INNER_ZERO = '`GRS` は、予定の端の内側の既定を 0 にすること。'
+const T_266_SLOPE_ONLY_SELECTED = '`GRS` は、スロープハンドル（`GA-7` / `GA-8`）を、選んでいるタスクにだけ出すこと（`FR-075`）。'
 const T_266_NO_DISPLAY_RATIO =
-  '⚠️ 掴み代に表示の倍率の描く比を掛けないこと（MUST NOT） —— 規則は 表 T-252 の `DS-7` が持つ。'
+  '`GRS` は、掴み代に表示の倍率の描く比を掛けないこと。'
 
+// Spec: IMPS-386, GA-24
 const T_303_MARK_IS_PART_OF_THE_LINE =
-  '⭐ 続きマークはその依存線の一部である —— 押して離せばその依存線を選び（表 T-270 の `PE-12`）、掴み代は `FR-104` の 表 T-266 の `GA-24`、応える順は `FR-105` の 表 T-268 が持つ。'
+  '`GRS` は、続きマークを依存線の一部として扱うこと。'
 
 // Why: the rows the table holds as it stands: CR-555 added GA-24, and the id before it was never
 // Why: written (CR-431 used it as its example of an id that does not exist).
@@ -76,7 +81,8 @@ const sceneKindOfRow = (row: { readonly shape: string; readonly anchor?: string 
 
 const sceneKindOf = (shape: string): ShapeKind => {
   if (shape.includes('共通')) return 'rectangle'
-  if (shape.includes('には無い')) return 'rectangle'
+  // Spec: GA-20, IMPS-1732
+  if (shape.includes('には無い') || shape.includes('◆ を除く')) return 'rectangle'
   if (shape.includes('◆')) return 'milestone'
   if (shape.includes('--->')) return 'arrow'
   return 'rectangle'

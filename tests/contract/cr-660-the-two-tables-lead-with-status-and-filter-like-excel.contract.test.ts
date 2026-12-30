@@ -47,10 +47,14 @@ import { specTable, unbroken, type SpecRow } from './spec-table'
 
 // Why: The clauses this file is driven by (quoted from docs/spec, so a changed sentence reddens case 1)
 
-const T_331_ORDER = '`GRS` は、検索の表の列を、表ごとに 表 T-331 の行の順に左から並べること（タスクの表では 表示・進捗ステータス・完了率・タスク種別・タスク・担当名・予定開始・予定終了・実績開始・実績終了・タスクグループ階層 の順）。'
-const T_347_ORDER = '`GRS` は、表 T-347 の欄を 表 T-347 の行の順に左から並べること —— 表示・ステータス・完了率・タスク種別・タスク・担当・予定開始〜終了・実績開始〜終了・終了見込み・理由。'
-const SV_6_FIXED = '`GRS` は、横の向きで、タスクの表では `SQ-1` まで（表 T-331 の並びで 表示・進捗ステータス・完了率・タスク種別・タスク の 5 列）、コメントボックスの表では `SQ-7` までを左に固定すること（表 T-257 の `RR-4` と同じ形）。'
-const RW_10_FIXED = '横は `DT-8`・`DT-1`・`DT-3`・`DT-9`・`DT-4`（表示・ステータス・完了率・タスク種別・タスク —— 表 T-347 の並びで左の 5 列）を左に固定し'
+// Spec: IMPS-1870
+const T_331_ORDER = '`GRS` は、検索ウィンドウの表ごとに、表 T-331 の行の順に列を左から並べること。'
+// Spec: IMPS-639
+const T_347_ORDER = '`GRS` は、表 T-347 の欄を表 T-347 の行の順に左から並べること。'
+// Spec: SV-6
+const SV_6_FIXED = '`GRS` は、横の向きで、タスクの表では `SQ-1` まで（表 T-331 の並びで 表示・進捗ステータス・予実期間比・タスク種別・タスク の 5 列）、コメントボックスの表では `SQ-7` までを左に固定すること（表 T-257 の `RR-4` と同じ形）。'
+// Spec: RW-10
+const RW_10_FIXED = '`GRS` は、横は `DT-8`・`DT-1`・`DT-3`・`DT-9`・`DT-4`（表示・ステータス・予実期間比・タスク種別・タスク —— 表 T-347 の並びで左の 5 列）を左に固定し、残りの列を固定した列の下に送ること（`SV-6` の形）。'
 const FR_134_COLUMNS = '`GRS` は、窓の表の欄を 表 T-347 に従わせること。'
 const SV_7_CONTROLS_FIRST = '`GRS` は、フィルターの中身を、上から操作の段と値の一覧の順に置くこと。'
 const SV_7_CONTROLS =
@@ -74,7 +78,8 @@ const DT_1_GLYPHS = '`DG-1` は `?`、`DG-2` は炎、`DG-3` は `!!`、`DG-4` �
 const DT_1_NO_GLYPH = '疑義と記載漏れと確定はマークを持たないので絵を描かず、絵の幅だけ空けて語の頭をそろえる。'
 const RW_4_GLYPHS = '`DT-1` の窓の絵と同じ —— 疑義と記載漏れと確定は絵の幅だけ空け'
 const SQ_1_LINK = '`GRS` は、`SQ-1` の字を `_assets/tbl-settings.md` の 表 T-236 の `S-503` の色で描くこと。'
-const SQ_11_WRITTEN = '整数の百分率（例: 40%）。'
+// Spec: SQ-11, IMPS-462
+const SQ_11_WRITTEN = '整数の百分率（例: 120%）。未着手のタスクに、`GRS` は 0% を示すこと（`IMPS-462`）。'
 const SQ_12_EMPTY = '未着手なら空'
 const SQ_13_EMPTY = '完了していなければ空'
 
@@ -143,7 +148,7 @@ type State = 'notStarted' | 'inProgress' | 'finished' | 'resumePlanned' | 'resum
 
 const STATE_FIELDS: Readonly<Record<State, Loose>> = {
   notStarted: {},
-  inProgress: { actualStart: D('2026-03-30') },
+  inProgress: { finish: E('2026-04-08'), actualStart: D('2026-03-30'), actualStop: E('2026-03-31') },
   finished: { actualStart: D('2026-03-30'), actualFinish: E('2026-04-08') },
   resumePlanned: { actualStart: D('2026-03-30'), actualStop: E('2026-04-02'), plannedResume: D('2026-05-01'), isSuspended: true },
   resumeUnknown: { actualStart: D('2026-03-30'), actualStop: E('2026-04-02'), isSuspended: true },
@@ -162,15 +167,14 @@ interface TaskSpec {
   readonly uid: number
   readonly name: string
   readonly state: State
-  readonly percent: number | null
 }
 
 const TASKS: readonly TaskSpec[] = [
-  { uid: 1, name: 'Alpha', state: 'notStarted', percent: null },
-  { uid: 2, name: 'Alpine', state: 'inProgress', percent: 40 },
-  { uid: 3, name: 'Bravo', state: 'finished', percent: 100 },
-  { uid: 4, name: 'Charlie', state: 'resumePlanned', percent: 25 },
-  { uid: 5, name: 'Delta', state: 'resumeUnknown', percent: 7 },
+  { uid: 1, name: 'Alpha', state: 'notStarted' },
+  { uid: 2, name: 'Alpine', state: 'inProgress' },
+  { uid: 3, name: 'Bravo', state: 'finished' },
+  { uid: 4, name: 'Charlie', state: 'resumePlanned' },
+  { uid: 5, name: 'Delta', state: 'resumeUnknown' },
 ]
 const G_TASK_GROUP = 'g-task-group'
 
@@ -187,7 +191,6 @@ const SCHEDULE = {
     start: D(`2026-04-0${spec.uid}`),
     finish: D(`2026-04-1${spec.uid}`),
     milestone: false,
-    ...(spec.percent === null ? {} : { percentComplete: spec.percent }),
     ...STATE_FIELDS[spec.state],
     grs: { style: blankTaskStyle(false), taskGroupId: G_TASK_GROUP },
   })),
@@ -274,7 +277,7 @@ const reportTask = (uid: number, name: string, start: string, extra: Loose = {})
 const REPORT_SCHEDULE = {
   tasks: [
     reportTask(1, 'Alpha', '2026-03-02'),
-    reportTask(2, 'Bravo', '2026-01-05', { actualStart: '2026-01-05T08:00:00' }),
+    reportTask(2, 'Bravo', '2026-01-05', { actualStart: '2026-01-05T08:00:00', actualStop: '2026-01-05T17:00:00' }),
     reportTask(3, 'Charlie', '2026-02-02'),
     reportTask(4, 'Delta', '2026-01-01'),
     reportTask(5, 'Echo', '2026-01-01', { actualStart: '2026-01-01T08:00:00', actualFinish: '2026-01-09T17:00:00' }),
@@ -292,7 +295,7 @@ const REPORT: DelayDiagnosisReport = {
   statusDate: '2026-01-02T00:00:00',
   findings: [
     { findingReason: 'duplicateDependency', findingType: 'contradiction', fixStageIndex: 0, taskUid: 1, taskName: 'Alpha', values: { start: '2026-03-02' }, suggestedActualFinish: null },
-    { findingReason: 'dependencyBetweenParentAndChild', findingType: 'suspicion', fixStageIndex: 0, taskUid: 6, taskName: 'Foxtrot', values: { percentComplete: 0 }, suggestedActualFinish: null },
+    { findingReason: 'dependencyBetweenParentAndChild', findingType: 'suspicion', fixStageIndex: 0, taskUid: 6, taskName: 'Foxtrot', values: { actualToPlannedDurationPercent: 0 }, suggestedActualFinish: null },
   ],
   bottlenecks: [{ taskUid: 2, taskName: 'Bravo', ...QUANTITIES, bottleneckAncestorTaskUids: [3, 2] }],
   endTaskDelays: [],
@@ -452,10 +455,11 @@ describe('T-331 / T-347 -- the row order of each table is its column order (area
     expect(reportViewOf(OPENED_REPORT).jumpAt).toBe(REPORT_COLUMNS.indexOf('DT-4'))
   })
 
-  it('SQ-11 / SQ-12 / SQ-13: progress as an integer percent, actual start and finish as dates, empty when not yet', () => {
+  // Spec: SQ-11, SQ-12, SQ-13, IMPS-462, PA-2
+  it('SQ-11 / SQ-12 / SQ-13: duration ratio as an integer percent, actual start and finish as dates, empty when not yet', () => {
     const view = viewOf(TASK_PANEL)
     expect(cellsByColumn(view, 2)['SQ-11']).toBe('40%')
-    expect(cellsByColumn(view, 1)['SQ-11']).toBe('')
+    expect(cellsByColumn(view, 1)['SQ-11']).toBe('0%')
     expect(cellsByColumn(view, 3)['SQ-12']).toBe('2026/03/30')
     expect(cellsByColumn(view, 3)['SQ-13']).toBe('2026/04/08')
     expect(cellsByColumn(view, 1)['SQ-12'], SQ_12_EMPTY).toBe('')
