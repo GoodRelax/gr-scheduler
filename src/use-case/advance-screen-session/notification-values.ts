@@ -240,6 +240,7 @@ export type ReasonRow =
   | 'RS-80'
   | 'RS-81'
   | 'RS-120'
+  | 'RS-122'
   | 'RS-96'
   | 'RS-109'
   | 'RS-112'
@@ -375,6 +376,7 @@ export type QuestionRow =
   | 'QN-20'
   | 'QN-21'
   | 'QN-22'
+  | 'QN-23'
   | 'QN-8'
 
 // Spec: T-037
@@ -407,6 +409,7 @@ export const NOTIFICATION_MANNER_OF_REASON: Readonly<Record<NotificationReason, 
   'RS-80': 'NT-6',
   'RS-81': 'NT-1',
   'RS-120': 'NT-1',
+  'RS-122': 'NT-1',
   'RS-96': 'NT-1',
   'RS-109': 'NT-1',
   'RS-112': 'NT-5',
@@ -538,6 +541,7 @@ export const NOTIFICATION_DISPLAY_OF_REASON: Readonly<Record<NotificationReason,
   'RS-80': 'show',
   'RS-81': 'show',
   'RS-120': 'show',
+  'RS-122': 'show',
   'RS-96': 'show',
   'RS-109': 'show',
   'RS-112': 'report',
@@ -669,6 +673,7 @@ export const NOTIFICATION_WORDS_ROW_OF_REASON: Readonly<Record<NotificationReaso
   'RS-80': 'RS-80',
   'RS-81': 'RS-81',
   'RS-120': 'RS-120',
+  'RS-122': 'RS-122',
   'RS-96': 'RS-96',
   'RS-109': 'RS-109',
   'RS-112': 'RS-112',

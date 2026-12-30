@@ -16,6 +16,7 @@ import type {
 import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 import { frameLoop, type FrameLoop } from '../../src/framework/single-html-shell/frame-loop'
 import { bare, specTable, unbroken } from '../contract/spec-table'
+import { withT019ActualStop } from '../fixtures/t-019-actual-stop'
 
 export const REQUIREMENTS = unbroken(
   readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'),
@@ -73,7 +74,7 @@ export interface TaskGroupSeed {
 // Why: a part may carry a partial grs (a taskGroupId alone, say); the default style of the task's kind fills the rest.
 export function taskOf(uid: number, part: Record<string, unknown> = {}): Record<string, unknown> {
   const grs = (part['grs'] ?? {}) as Record<string, unknown>
-  return {
+  return withT019ActualStop({
     uid,
     name: `Task${uid}`,
     start: '2026-04-06T08:00:00',
@@ -82,7 +83,7 @@ export function taskOf(uid: number, part: Record<string, unknown> = {}): Record<
     siblingIndex: uid - 1,
     ...part,
     grs: { style: blankTaskStyle(part['milestone'] === true), ...grs },
-  }
+  })
 }
 
 export function taskGroupDocument(

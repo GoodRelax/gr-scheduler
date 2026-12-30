@@ -257,7 +257,6 @@ const taskOf = (wish: TaskWish): Task => {
     ...(wish.milestone === true ? { milestone: true } : {}),
     actualStart: dateOf(wish.start, false),
     actualFinish: wish.milestone === true ? dateOf(wish.start, false) : dateOf(wish.finish, true),
-    percentComplete: wish.percent ?? 100,
     grs: { style: styleOf(wish), taskGroupId: wish.group },
     ...(links.length === 0 ? {} : { predecessorLinks: links }),
   } as unknown as Task

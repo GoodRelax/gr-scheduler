@@ -379,7 +379,7 @@ PROPERTY_FIELD_PARTS = ('dependencyEnd', 'addResource', 'derivedParent',
                         'undecidedParent', 'noParent', 'pxUnit', 'daysUnit',
                         'slopeDayHint', 'slopeLimit',
                         'lagDays', 'linkHintFS', 'linkHintSF', 'linkHintFF',
-                        'linkHintSS', 'resumeValidHint', 'workingDaysUnit')
+                        'linkHintSS', 'isSuspendedHint', 'workingDaysUnit')
 
 # CR-582: the parts of a task group's min height field (table T-338): the unit beside
 # the value (MH-1), the current height with its `{px}` slot (MH-3), the word an

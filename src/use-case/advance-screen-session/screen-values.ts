@@ -758,7 +758,7 @@ const SCREEN_VALUES_GUARDS = {
     const dialogDisplaySurfaceName =
       values.currentDialogDisplayState.kind === 'open' ? values.currentDialogDisplayState.surfaceName
       : null
-    return (['U-56', 'U-61', 'U-72'] as readonly unknown[]).includes(dialogDisplaySurfaceName)
+    return (['U-56', 'U-61', 'U-72', 'U-73'] as readonly unknown[]).includes(dialogDisplaySurfaceName)
   },
   isFullScreen: (event: Extract<ScreenValuesEvent, { readonly type: 'fullScreenChanged' }>): boolean =>
     event.isFullScreen,

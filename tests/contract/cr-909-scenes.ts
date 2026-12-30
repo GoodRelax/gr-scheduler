@@ -120,7 +120,9 @@ export const SWEEP_SCENES: readonly SweepScene[] = (() => {
       const start = Math.floor(random() * 40)
       const length = shape === 'milestone' ? 0 : Math.floor(random() * 12)
       const kind = pick(['none', 'none', 'early', 'late', 'partial', 'deadline'])
-      const extra = { percentComplete: Math.floor(random() * 100), ...extraOf(kind, shape, start, length) }
+      // Why: the percent draw stays (CR-949 dropped the column), so every later draw of the seed is the same as before.
+      random()
+      const extra = { ...extraOf(kind, shape, start, length) }
       return { uid: at + 1, name: pick(names), start: dayText(start), finish: dayText(start + length), shape, extra }
     })
     const toggles = {

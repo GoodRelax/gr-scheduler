@@ -19,6 +19,7 @@ import { redoEdit } from '../../src/use-case/redo-edit/redo-edit'
 import { specTable, unbroken } from './spec-table'
 import { readStateMachineView } from './state-machine-manuscript'
 import { findingReasonRowOfName, fixRowOfName, propertyRowOfName } from './cr-919-rows-of-names'
+import { withT019ActualStop } from '../fixtures/t-019-actual-stop'
 
 export type Loose = Record<string, unknown>
 
@@ -138,7 +139,7 @@ export function documentOf(tasks: readonly TaskSpec[], spec: DocumentSpec): Docu
   const seeds = tasks.map((one) => ({ id: taskGroupIdOf(one.uid), parentId: one.parent === undefined && one.derivedUnder === undefined ? null : taskGroupIdOf((one.parent ?? one.derivedUnder) as number) }))
   const taskText = (one: TaskSpec): Loose => {
     const links = (one.after ?? []).map(([predecessor, linkType, lag]) => dependencyOf(predecessor, linkType, lag ?? 0))
-    return present({
+    return present(withT019ActualStop({
       uid: one.uid,
       name: one.name ?? `Task ${String(one.uid)}`,
       start: one.start,
@@ -153,7 +154,7 @@ export function documentOf(tasks: readonly TaskSpec[], spec: DocumentSpec): Docu
       siblingIndex: one.uid,
       grs: { style: styleOf(one.milestone === true), taskGroupId: taskGroupIdOf(one.uid) },
       predecessorLinks: links.length === 0 ? undefined : links,
-    })
+    }))
   }
   const raw: Loose = {
     $schema: TEMPLATE['$schema'],

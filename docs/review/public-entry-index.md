@@ -24,6 +24,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `actualLastDay` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#actualLastDay` | PI-1 | 実績の最後の日。 |
 | `actualLengthOf` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#actualLengthOf` | PI-1 | 実績の長さ。 |
 | `actualMinutesOf` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#actualMinutesOf` | PI-1 | 実績の長さ（分）。 |
+| `ActualToPlannedDurationPercentOf` | entry | type | `src/entity/document-model/schedule/progress-status.ts#ActualToPlannedDurationPercentOf` | -- | type ActualToPlannedDurationPercentOf = (task: Task) => number |
 | `Assignment` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#Assignment` | PI-1 | 型。 |
 | `BaselineTask` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#BaselineTask` | PI-1 | 型。 |
 | `baselineTaskOf` | entry | function | `src/entity/document-model/schedule/schedule.ts#baselineTaskOf` | PI-1 | タスクの今の予定を写した前回予定の 1 行（表 T-755 の `IMPS-2129`）。 |
@@ -93,7 +94,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `delayFixLogTsv` | entry | function | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#delayFixLogTsv` | PI-1 | 遅延診断レポートの修正の記録を `.tsv` の文字列 1 つにする（表 T-346 の `RW-20`）。 |
 | `DelayFixMarkdown` | entry | interface | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#DelayFixMarkdown` | PI-1 | 型。 |
 | `DelayFixMarkdownSection` | entry | interface | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#DelayFixMarkdownSection` | PI-1 | 型。 |
-| `DelayFixPlacement` | entry | type | `src/entity/document-model/schedule/delay-fix-methods.ts#DelayFixPlacement` | -- | type DelayFixPlacement = \| { readonly progressStatus: 'notStarted' } \| ({ readonly progressStatus: 'inProgress' \| 'suspendedWithoutResumeDate'; readonly stop... |
+| `DelayFixPlacement` | entry | type | `src/entity/document-model/schedule/delay-fix-methods.ts#DelayFixPlacement` | -- | type DelayFixPlacement = \| { readonly progressStatus: 'notStarted' } \| ({ readonly progressStatus: 'inProgress' \| 'suspendedWithoutResumeDate'; readonly actu... |
 | `DelayFixPropertyField` | entry | type | `src/entity/document-model/schedule/delay-fix-methods.ts#DelayFixPropertyField` | -- | type DelayFixPropertyField = keyof typeof PROPERTY_ROW_OF_FIELD |
 | `delayFixProposalCells` | entry | function | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#delayFixProposalCells` | PI-1 | 修正案の 1 行を、表 T-374 の書き方の文字列の列にする（表 T-346 の `RW-6` の Markdown にも使う） |
 | `delayFixProposalRows` | entry | function | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#delayFixProposalRows` | PI-1 | 修正案の行を 表 T-374 の既定の並びにし、連鎖の行を元の行のすぐ下に置く |
@@ -183,7 +184,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ProgressMarker` | entry | type | `src/entity/document-model/schedule/task-delay.ts#ProgressMarker` | -- | type ProgressMarker = 'PM-1a' \| 'PM-1' \| 'PM-2' \| 'PM-3' \| 'PM-4' \| 'DG-1' \| 'DG-2' \| 'DG-3' |
 | `progressMarkerOf` | entry | function | `src/entity/document-model/schedule/task-delay.ts#progressMarkerOf` | PI-1 | 進捗ステータスマークの値を 1 つ求める（`FR-013` の 表 T-021、遅延診断の行を受ければ `FR-133` の 表 T-315 の優先順）。 |
 | `progressPointDayOf` | entry | function | `src/entity/document-model/schedule/progress-status.ts#progressPointDayOf` | PI-1 | 表 T-022 の頂点を打つ日。 |
-| `ProgressStatus` | entry | type | `src/entity/document-model/schedule/progress-status.ts#ProgressStatus` | -- | type ProgressStatus = \| 'notStarted' \| 'finished' \| 'suspendedWithoutResumeDate' \| 'suspendedWithResumeDate' \| 'inProgress' // </generated> // Spec: T-019a, ... |
+| `ProgressStatus` | entry | type | `src/entity/document-model/schedule/progress-status.ts#ProgressStatus` | -- | type ProgressStatus = \| 'notStarted' \| 'finished' \| 'suspendedWithoutResumeDate' \| 'suspendedWithResumeDate' \| 'inProgress' // </generated> // Spec: FR-012, ... |
 | `progressStatus` | entry | function | `src/entity/document-model/schedule/progress-status.ts#progressStatus` | PI-1 | 表 T-019a の判別 |
 | `Project` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#Project` | PI-1 | 型。 |
 | `projectOf` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#projectOf` | PI-1 | スケジュールデータの `project` を読む |
@@ -523,7 +524,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `nameLabelOf` | file only | function | `src/entity/layout-engine/schedule-layout/name-label.ts#nameLabelOf` | -- | function nameLabelOf(task: Task, reader: DayReader, isYearShownInDates: boolean \| null, settings: DrawnSettings): NameLabel |
 | `nameLabelWidthOf` | file only | function | `src/entity/layout-engine/schedule-layout/name-label.ts#nameLabelWidthOf` | -- | function nameLabelWidthOf(named: NameLabel, fontSize: number, settings: DrawnSettings): number |
 | `outsideLabelOf` | file only | function | `src/entity/layout-engine/schedule-layout/percent-label.ts#outsideLabelOf` | -- | function outsideLabelOf(assignee: string, percent: string): string |
-| `percentLabelOf` | file only | function | `src/entity/layout-engine/schedule-layout/percent-label.ts#percentLabelOf` | -- | function percentLabelOf(task: Task): string |
+| `percentLabelOf` | file only | function | `src/entity/layout-engine/schedule-layout/percent-label.ts#percentLabelOf` | -- | function percentLabelOf(task: Task, percentOf: ActualToPlannedDurationPercentOf \| null): string |
 | `liftedTaskGroups` | file only | function | `src/entity/layout-engine/schedule-layout/pinned-band.ts#liftedTaskGroups` | -- | function liftedTaskGroups( taskGroupPlacements: readonly TaskGroupPlacement[], band: |
 | `pinnedBandFieldsOf` | file only | function | `src/entity/layout-engine/schedule-layout/pinned-band.ts#pinnedBandFieldsOf` | -- | function pinnedBandFieldsOf(band: PinnedBand): Pick<LayoutInView, 'pinnedBandHeight' \| 'scrollAreaY' \| 'droppedPinnedTaskGroupIds'> |
 | `pinnedBandOf` | file only | function | `src/entity/layout-engine/schedule-layout/pinned-band.ts#pinnedBandOf` | -- | function pinnedBandOf( taskGroupPlacements: readonly TaskGroupPlacement[], settings: DrawnSettings, regions: ScreenRegions, ): PinnedBand |
@@ -747,6 +748,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `acceptedEdit` | entry | function | `src/use-case/edit-document/edit-document.ts#acceptedEdit` | -- | function acceptedEdit(document: Document, report: EditReport = NOTHING_TO_TELL): EditResult |
 | `ActualGrabHold` | entry | type | `src/use-case/edit-document/edit-task.ts#ActualGrabHold` | -- | type ActualGrabHold = TaskCommandOf<'beginTaskActual'>['grabbedPoint'] |
+| `actualToPlannedDurationPercent` | entry | function | `src/use-case/edit-document/actual-to-planned-duration-percent.ts#actualToPlannedDurationPercent` | PI-9 | GRS はタスクの日付とプロジェクトカレンダーから予実期間比（%）を求める（`FR-012`）。 |
+| `actualToPlannedDurationPercentReaderOf` | entry | function | `src/use-case/edit-document/actual-to-planned-duration-percent.ts#actualToPlannedDurationPercentReaderOf` | -- | function actualToPlannedDurationPercentReaderOf(schedule: ScheduleData): (task: Task) => number |
 | `additionalTimeZonesKeptIn` | entry | function | `src/use-case/edit-document/edit-document-settings.ts#additionalTimeZonesKeptIn` | PI-9 | 追加のタイムゾーン（`additionalTimeZones`）を、初めの 4 つまでに切る（`FR-156` の 表 T-603 の `IMPS-738`）。 |
 | `AnnotationAnchor` | entry | type | `src/use-case/edit-document/edit-annotation.ts#AnnotationAnchor` | PI-9 | 型。 |
 | `AnnotationCommand` | entry | type | `src/use-case/edit-document/edit-annotation.ts#AnnotationCommand` | -- | type AnnotationCommand = \| |
@@ -764,7 +767,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `confirmationOwedBy` | entry | function | `src/use-case/edit-document/deletion-confirmations.ts#confirmationOwedBy` | PI-9 | 削除の書き込みのバッチが 表 T-234 の問い（`QN-1`・`QN-2`・`QN-10`）を負うかを決め、負うなら消える `Task` の名を挙げた問いを返す —— 連鎖は 表 T-050 の `CD-1`・`CD-2`・`CD-6` |
 | `CycledPlanActual` | entry | interface | `src/use-case/edit-document/task-plan-actual.ts#CycledPlanActual` | -- | interface CycledPlanActual |
 | `CycleSurroundings` | entry | interface | `src/use-case/edit-document/task-plan-actual.ts#CycleSurroundings` | -- | interface CycleSurroundings |
-| `cycleTaskProgressStatus` | entry | function | `src/use-case/edit-document/task-plan-actual.ts#cycleTaskProgressStatus` | -- | function cycleTaskProgressStatus( task: Task, remembered: RememberedActual \| null, around: CycleSurroundings = { startSide: task.start, floorDay: task.start,... |
 | `DeletionQuestion` | entry | interface | `src/use-case/edit-document/deletion-confirmations.ts#DeletionQuestion` | PI-9 | 型。 |
 | `DependencyCommand` | entry | type | `src/use-case/edit-document/edit-dependency.ts#DependencyCommand` | -- | type DependencyCommand = \| |
 | `DependencyEdge` | entry | type | `src/use-case/edit-document/edit-dependency.ts#DependencyEdge` | -- | type DependencyEdge = 'start' \| 'finish' |
@@ -805,7 +807,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ProjectCommand` | entry | type | `src/use-case/edit-document/edit-project.ts#ProjectCommand` | -- | type ProjectCommand = \| |
 | `ProjectProfileFields` | entry | type | `src/use-case/edit-document/edit-project.ts#ProjectProfileFields` | -- | type ProjectProfileFields = EditProjectSet |
 | `reasonOfInvariant` | entry | function | `src/use-case/edit-document/edit-document.ts#reasonOfInvariant` | PI-9 | 文書の不変条件の行（`IV-`）を `AV-22` の理由へ写す |
-| `recountedPercentComplete` | entry | function | `src/use-case/edit-document/percent-complete.ts#recountedPercentComplete` | -- | function recountedPercentComplete( schedule: ScheduleData, datesForCounting?: |
 | `Refusal` | entry | type | `src/use-case/edit-document/edit-document.ts#Refusal` | PI-9 | 型。 |
 | `refused` | entry | function | `src/use-case/edit-document/edit-document.ts#refusedEdit` | -- | function refusedEdit(refusals: readonly Refusal[]): EditResult |
 | `refusedEdit` | entry | function | `src/use-case/edit-document/edit-document.ts#refusedEdit` | -- | function refusedEdit(refusals: readonly Refusal[]): EditResult |
@@ -821,6 +822,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `settingsOf` | entry | function | `src/use-case/edit-document/edit-document.ts#settingsOf` | PI-9 | 文書の `documentSettings` を読む |
 | `ShowModeEvent` | entry | type | `src/use-case/edit-document/task-group-folding.ts#ShowModeEvent` | PI-9 | 型。 |
 | `showModeWritesFor` | entry | function | `src/use-case/edit-document/task-group-folding.ts#showModeWritesFor` | PI-9 | 表 T-328 の出来事 1 つが書き換えるタスクグループの `showMode` を求める。 |
+| `switchTaskToNextProgressStatus` | entry | function | `src/use-case/edit-document/task-plan-actual.ts#switchTaskToNextProgressStatus` | PI-9 | 画面は進捗ステータスマークの押下で `CM-15` を実行する（`FR-107`、表 T-270）。 |
 | `TABLE_WINDOW_NAMES` | entry | const | `src/use-case/edit-document/edit-document-settings.ts#TABLE_WINDOW_NAMES` | PI-9 | 表のウィンドウの名（`tableWindows` の鍵）を表 T-353 の順に並べたもの |
 | `TableWindow` | entry | type | `src/use-case/edit-document/edit-document-settings.ts#TableWindow` | PI-9 | 型。 |
 | `tableWindowEditOf` | entry | function | `src/use-case/edit-document/edit-document-settings.ts#tableWindowEditOf` | PI-9 | 表のウィンドウの今の見え方を次の見え方へ変える命令（表 T-108 の `CM-112`）を作る |
@@ -842,6 +844,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `withRowReplaced` | entry | function | `src/use-case/edit-document/edit-document.ts#withRowReplaced` | -- | function withRowReplaced<T>(rows: readonly T[], held: T, record: T): readonly T[] |
 | `withScheduleData` | entry | function | `src/use-case/edit-document/edit-document.ts#withScheduleData` | PI-9 | 文書のスケジュールデータの並びを差し替えた文書 |
 | `withTaskSubtreesDropped` | entry | function | `src/use-case/edit-document/edit-task.ts#withTaskSubtreesDropped` | PI-9 | `pure`。 |
+| `changedActualToPlannedDurationPercentTaskUids` | file only | function | `src/use-case/edit-document/actual-to-planned-duration-percent.ts#changedActualToPlannedDurationPercentTaskUids` | -- | function changedActualToPlannedDurationPercentTaskUids(before: ScheduleData, after: ScheduleData): readonly number[] |
 | `commentBoxesReleasedFrom` | file only | function | `src/use-case/edit-document/edit-annotation.ts#commentBoxesReleasedFrom` | -- | function commentBoxesReleasedFrom(data: ScheduleData, released: ReleasedTargets): readonly CommentBox[] |
 | `EditCommentBoxClear` | file only | type | `src/use-case/edit-document/edit-annotation.ts#EditCommentBoxClear` | -- | type EditCommentBoxClear = '/text' \| '/style/stroke' \| '/hyperlinkAddress' \| '/hyperlink' |
 | `EditCommentBoxSet` | file only | interface | `src/use-case/edit-document/edit-annotation.ts#EditCommentBoxSet` | -- | interface EditCommentBoxSet |
@@ -892,10 +895,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `NotesReplacement` | file only | interface | `src/use-case/edit-document/edit-task.ts#NotesReplacement` | -- | interface NotesReplacement |
 | `PastePlacement` | file only | interface | `src/use-case/edit-document/edit-task.ts#PastePlacement` | -- | interface PastePlacement |
 | `planDateRefusals` | file only | function | `src/use-case/edit-document/edit-task.ts#planDateRefusals` | -- | function planDateRefusals( row: string, start: string, finish: string, held?: Pick<Task, 'start' \| 'finish' \| 'milestone'>, within?: WorkingCalendar, ): read... |
-| `repriced` | file only | function | `src/use-case/edit-document/percent-complete.ts#repriced` | -- | function repriced(within: WorkingCalendar, task: Task): Task |
 | `TaskCommandOf` | file only | type | `src/use-case/edit-document/edit-task.ts#TaskCommandOf` | -- | type TaskCommandOf<K extends TaskCommand['type']> = Extract<TaskCommand, { readonly type: K }> |
 | `withTask` | file only | function | `src/use-case/edit-document/edit-task.ts#withTask` | -- | function withTask(document: Document, next: Task): Document |
-| `PercentCompleteRecount` | file only | interface | `src/use-case/edit-document/percent-complete.ts#PercentCompleteRecount` | -- | interface PercentCompleteRecount |
 | `editTaskStyle` | file only | function | `src/use-case/edit-document/task-appearance.ts#editTaskStyle` | -- | function editTaskStyle(document: Document, command: TaskCommandOf<'editTaskStyle'>, task: Task): EditResult |
 | `slopeRefusals` | file only | function | `src/use-case/edit-document/task-appearance.ts#slopeRefusals` | -- | function slopeRefusals(row: string, task: Task, within: WorkingCalendar): readonly Refusal[] |
 | `createTask` | file only | function | `src/use-case/edit-document/task-create.ts#createTask` | -- | function createTask( document: Document, command: TaskCommandOf<'createTask'>, within: WorkingCalendar, ): EditResult |
@@ -920,10 +921,10 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `withInferredCopyParents` | file only | function | `src/use-case/edit-document/task-paste.ts#withInferredCopyParents` | -- | function withInferredCopyParents( after: ScheduleData, sources: readonly Task[], paired: readonly Task[], uidOf: ReadonlyMap<number, number>, ): readonly Task[] |
 | `actualOrderRefusalOf` | file only | function | `src/use-case/edit-document/task-plan-actual.ts#actualOrderRefusalOf` | -- | function actualOrderRefusalOf(before: Document, after: Document, command: string): Refusal \| null |
 | `beginTaskActual` | file only | function | `src/use-case/edit-document/task-plan-actual.ts#beginTaskActual` | -- | function beginTaskActual( document: Document, command: TaskCommandOf<'beginTaskActual'>, task: Task, within: WorkingCalendar, ): EditResult |
-| `cycleTaskProgressStatusInDocument` | file only | function | `src/use-case/edit-document/task-plan-actual.ts#cycleTaskProgressStatusInDocument` | -- | function cycleTaskProgressStatusInDocument( document: Document, command: TaskCommandOf<'cycleTaskProgressStatus'>, task: Task, within: WorkingCalendar, ): Ed... |
 | `pastedCopyOf` | file only | function | `src/use-case/edit-document/task-plan-actual.ts#pastedCopyOf` | -- | function pastedCopyOf(task: Task, data: ScheduleData, within: WorkingCalendar): Task |
 | `planDatesEdited` | file only | function | `src/use-case/edit-document/task-plan-actual.ts#planDatesEdited` | -- | function planDatesEdited(task: Task, data: ScheduleData, within: WorkingCalendar): Task |
 | `setTaskProgressStatus` | file only | function | `src/use-case/edit-document/task-plan-actual.ts#setTaskProgressStatus` | -- | function setTaskProgressStatus( document: Document, command: TaskCommandOf<'setTaskProgressStatus'>, task: Task, within: WorkingCalendar, ): EditResult |
+| `switchTaskToNextProgressStatusInDocument` | file only | function | `src/use-case/edit-document/task-plan-actual.ts#switchTaskToNextProgressStatusInDocument` | -- | function switchTaskToNextProgressStatusInDocument( document: Document, command: TaskCommandOf<'switchTaskToNextProgressStatus'>, task: Task, within: WorkingC... |
 | `wholeScheduleShifted` | file only | function | `src/use-case/edit-document/whole-schedule-shift.ts#wholeScheduleShifted` | -- | function wholeScheduleShifted(document: Document, command: WholeScheduleShiftCommand): EditResult |
 
 ## ImportDocument (PI-10, `src/use-case/import-document/import-document.ts`)
@@ -1136,7 +1137,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `CommentBoxSearchRow` | file only | type | `src/adapter/agent-api-endpoint/search-answer.ts#CommentBoxSearchRow` | -- | type CommentBoxSearchRow = HeldCommentBoxRow |
 | `searchAnswerOf` | file only | function | `src/adapter/agent-api-endpoint/search-answer.ts#searchAnswerOf` | -- | function searchAnswerOf(held: HeldSearchRows): SearchRows |
 | `SearchRows` | file only | interface | `src/adapter/agent-api-endpoint/search-answer.ts#SearchRows` | -- | interface SearchRows |
-| `TaskSearchRow` | file only | type | `src/adapter/agent-api-endpoint/search-answer.ts#TaskSearchRow` | -- | type TaskSearchRow = Pick<HeldTaskRow, 'taskUid' \| 'percentComplete' \| 'actualStart' \| 'actualFinish' \| 'milestone' \| 'taskGroupId'> & |
+| `TaskSearchRow` | file only | type | `src/adapter/agent-api-endpoint/search-answer.ts#TaskSearchRow` | -- | type TaskSearchRow = Pick<HeldTaskRow, 'taskUid' \| 'actualStart' \| 'actualFinish' \| 'milestone' \| 'taskGroupId'> & |
 | `SelectedItem` | file only | type | `src/adapter/agent-api-endpoint/selection-answer.ts#SelectedItem` | -- | type SelectedItem = \| { readonly type: 'task'; readonly taskUid: number } \| { readonly type: 'dependency'; readonly successorUid: number; readonly index: num... |
 | `Selection` | file only | interface | `src/adapter/agent-api-endpoint/selection-answer.ts#Selection` | -- | interface Selection |
 | `selectionAnswerOf` | file only | function | `src/adapter/agent-api-endpoint/selection-answer.ts#selectionAnswerOf` | -- | function selectionAnswerOf(held: HeldSelection): Selection |
@@ -1526,7 +1527,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `JsonDecoding` | entry | type | `src/adapter/document-codec/json-codec.ts#JsonDecoding` | -- | type JsonDecoding = \| |
 | `JsonFault` | entry | interface | `src/adapter/document-codec/grs-json-schema.ts#JsonFault` | -- | interface JsonFault |
 | `jsonFromDocument` | entry | function | `src/adapter/document-codec/json-codec.ts#jsonFromDocument` | PI-20 | function jsonFromDocument(document: Document, versions?: WrittenVersions): string |
-| `JsonRefusalReason` | entry | type | `src/adapter/document-codec/json-codec.ts#JsonRefusalReason` | -- | type JsonRefusalReason = 'RS-25' \| 'RS-64' \| 'RS-91' |
+| `JsonRefusalReason` | entry | type | `src/adapter/document-codec/json-codec.ts#JsonRefusalReason` | -- | type JsonRefusalReason = 'RS-25' \| 'RS-64' \| 'RS-91' \| 'RS-120' |
 | `MspdiDecoding` | entry | type | `src/adapter/document-codec/mspdi-codec.ts#MspdiDecoding` | -- | type MspdiDecoding = \| |
 | `MspdiEncoding` | entry | interface | `src/adapter/document-codec/mspdi-codec.ts#MspdiEncoding` | -- | interface MspdiEncoding |
 | `MspdiFault` | entry | interface | `src/adapter/document-codec/mspdi-xml.ts#MspdiFault` | -- | interface MspdiFault |
@@ -3593,4 +3594,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1550 name(s) leave through a public entry (997 of them published by table T-064), 1718 more are exported by a file and not by its entry.
+Totals: 1552 name(s) leave through a public entry (999 of them published by table T-064), 1717 more are exported by a file and not by its entry.

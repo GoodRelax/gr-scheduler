@@ -194,7 +194,6 @@ interface Child {
   readonly milestone?: boolean
   readonly actualStart?: string
   readonly actualFinish?: string
-  readonly percentComplete?: number
 }
 
 const earliest = (values: readonly string[]): string => [...values].sort()[0] as string
@@ -215,7 +214,6 @@ function documentOf(statusDate: string, children: readonly Child[]): Document {
     finish: latest(children.map((one) => one.finish)),
     ...present('actualStart', started.length > 0 ? earliest(started) : null),
     ...present('actualFinish', allDone ? latest(children.map((one) => one.actualFinish as string)) : null),
-    percentComplete: allDone ? 100 : 0,
     grs: { taskGroupId: R0 },
   })
   const tasks = children.map((one) =>
@@ -227,7 +225,6 @@ function documentOf(statusDate: string, children: readonly Child[]): Document {
       milestone: one.milestone === true,
       ...present('actualStart', one.actualStart),
       ...present('actualFinish', one.actualFinish),
-      percentComplete: one.percentComplete ?? (one.actualFinish !== undefined ? 100 : 0),
       ...((one.after ?? []).length === 0 ? {} : { predecessorLinks: (one.after ?? []).map(([uid, type]) => link(uid, type)) }),
       grs: { taskGroupId: R1 },
     }),

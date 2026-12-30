@@ -210,7 +210,7 @@ export interface Refusal {
   readonly newestKnownGrsJsonVersion?: string
   readonly oldestReadableGrsJsonVersion?: string
   readonly missingTaskUids?: readonly number[]
-  readonly cause?: 'openInProgress' | 'documentInvalid' | 'canceledByUser'
+  readonly cause?: 'openInProgress' | 'documentInvalid' | 'canceledByUser' | 'mspdiBaselineChoiceNeeded'
   readonly jsonPointer?: string
   readonly min?: number
   readonly max?: number
@@ -576,7 +576,7 @@ export interface AgentApi {
   /** @purity non-pure */
   requestOpenFile(): ImportOutcome
   /** @purity non-pure */
-  reopenFile(canDiscardUnsavedEdits: boolean, expectedStamp: DocumentStamp): Promise<ReopenOutcome>
+  reopenFile(canDiscardUnsavedEdits: boolean, expectedStamp: DocumentStamp, appliesMspdiBaseline: boolean): Promise<ReopenOutcome>
   /** @purity non-pure */
   applyFixProposals(expectedStamp: DocumentStamp, fixProposalKeys: readonly string[]): WriteOutcome
 

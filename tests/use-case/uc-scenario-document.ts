@@ -74,7 +74,6 @@ export function scenarioDocument(given: ScenarioDocument): string {
     name: task.name,
     start: opening(task.start),
     finish: closing(task.finish),
-    percentComplete: task.actualFinish !== undefined ? 100 : task.actualStart !== undefined ? 50 : 0,
     ...(task.actualStart === undefined ? {} : { actualStart: opening(task.actualStart) }),
     ...(task.actualFinish === undefined ? {} : { actualFinish: closing(task.actualFinish) }),
     ...(task.actualStop === undefined ? {} : { actualStop: closing(task.actualStop) }),

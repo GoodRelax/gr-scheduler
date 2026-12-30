@@ -132,7 +132,6 @@ export interface TaskSpec {
   readonly actualFinish?: string | null
   readonly actualStop?: string | null
   readonly plannedResume?: string | null
-  readonly percentComplete?: number
   readonly startSlopeDays?: number | null
   readonly finishSlopeDays?: number | null
   readonly after?: readonly (readonly [number, number])[]
@@ -186,7 +185,6 @@ function taskText(one: TaskSpec, siblingIndex: number): Loose {
     ...present('plannedResume', one.plannedResume),
     ...(one.plannedResume === undefined || one.plannedResume === null ? {} : { isSuspended: true }),
     milestone: one.milestone === true,
-    percentComplete: one.percentComplete ?? 0,
     ...present('actualStart', one.actualStart),
     ...present('actualFinish', one.actualFinish),
     ...present('deadline', one.deadline),

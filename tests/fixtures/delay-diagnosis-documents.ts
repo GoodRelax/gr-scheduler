@@ -194,7 +194,8 @@ function datedTaskOf(pick: Pick, window: Window, uid: number, taskGroupId: strin
     grs: { style: STYLE, taskGroupId },
   }
   if (pick.chance(0.55)) Object.assign(task, actualsOf(pick, window, start, statusMinute))
-  if (pick.chance(0.05)) task.percentComplete = pick.int(1, 60)
+  // Why: GRS JSON holds no percent since CR-949; the draw stays, so every later pick of a seed is the same as before.
+  if (pick.chance(0.05)) pick.int(1, 60)
   return task as unknown as Task
 }
 
@@ -202,15 +203,19 @@ function datedTaskOf(pick: Pick, window: Window, uid: number, taskGroupId: strin
 function actualsOf(pick: Pick, window: Window, start: number, statusMinute: number): Record<string, unknown> {
   const actualStart = start + pick.int(-3, 6) * MINUTES_PER_DAY
   const shape = pick.int(0, 4)
-  const values: Record<string, unknown> = { actualStart: window.text(actualStart), percentComplete: pick.int(1, 99) }
+  const values: Record<string, unknown> = { actualStart: window.text(actualStart) }
+  // Why: the percent draw stays (CR-949 dropped the column), so the picks after it are the same as before.
+  pick.int(1, 99)
   if (shape === 0) Object.assign(values, { actualFinish: window.text(actualStart + pick.int(0, 9) * MINUTES_PER_DAY + 540) })
   if (shape === 1) Object.assign(values, { actualStop: window.text(Math.min(statusMinute, actualStart + pick.int(1, 5) * MINUTES_PER_DAY)) })
   if (shape === 2) {
     Object.assign(values, {
       actualStop: window.text(actualStart + pick.int(1, 4) * MINUTES_PER_DAY + 540),
       plannedResume: window.text(statusMinute + pick.int(-2, 8) * MINUTES_PER_DAY + 480),
-      resumeValid: pick.chance(0.7),
+      isSuspended: true,
     })
+    // Spec: T-019 PA-3, PA-4 -- three in ten suspensions hold no plannedResume (the draw was resumeValid before CR-949)
+    if (!pick.chance(0.7)) delete values['plannedResume']
   }
   if (shape === 3 && pick.chance(0.3)) Object.assign(values, { actualFinish: window.text(actualStart - MINUTES_PER_DAY) })
   return values

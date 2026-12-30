@@ -779,7 +779,8 @@
     "Search Window",
     "Delay Diagnosis Report",
     "Holiday Settings",
-    "MSPDI Limitations Dialog"
+    "MSPDI Import Limitations Dialog",
+    "MSPDI Export Limitations Dialog"
    ],
    "group": null,
    "entryTo": "開いている面とプロパティパネルとウィンドウ（`FR-036` の 表 T-335 —— ヘルプ・検索ウィンドウ・遅延診断レポートの窓・担当リストのウィンドウ）を閉じる",
@@ -1666,7 +1667,8 @@
   "U-60": "Watermark Unlock",
   "U-61": "Difference Review Dialog",
   "U-62": "Import Report Dialog",
-  "U-72": "MSPDI Limitations Dialog",
+  "U-72": "MSPDI Import Limitations Dialog",
+  "U-73": "MSPDI Export Limitations Dialog",
   "U-57": "Notification Area",
   "U-63": "Deadline Mark",
   "U-64": "Search Window",
