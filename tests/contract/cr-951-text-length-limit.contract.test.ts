@@ -184,7 +184,7 @@ function lengthRefusalsOf(command: Record<string, unknown>) {
   return result.ok ? [] : result.refusals.filter((one) => one.rule === 'IMPS-2225')
 }
 
-// Why: a stand-in command may be refused for a key it lacks, but never for the text it carries (Codex 14).
+// Why: a stand-in command may be refused for a key it lacks, but never for the text it carries.
 /** @purity pure */
 function refusalsNamingOf(command: Record<string, unknown>, keyPath: string) {
   const result = editDocument(plan(), command as never, LIMITS, 'Group')
@@ -237,7 +237,7 @@ describe('SCN-386 a command at the limit is written, and the saved file opens ag
     expect(back.scheduleData.resources?.some((one) => one.name === text(512))).toBe(true)
   })
 
-  it('writes every text editTask and editProject carry at its limit, and each comes back from the saved file (Codex 14)', async () => {
+  it('writes every text editTask and editProject carry at its limit, and each comes back from the saved file', async () => {
     const api = agentApiOf(await windowStage(plan()))
     const task = { name: text(512, 'n'), notes: text(65535, 'o'), hyperlink: text(512, 'h'), hyperlinkAddress: 'https://example.com/' + text(492), grs: { aiUsageNote: text(1024, 'a') } }
     const project = { name: text(255, 'p'), title: text(512, 't'), subject: text(512, 's'), category: text(512, 'c'), company: text(512, 'y'), manager: text(512, 'm'), author: text(512, 'w') }
@@ -544,7 +544,7 @@ describe('IMPS-2228 notes written by editTaskNotes drop an MSPDI Notes element h
 // Spec: IMPS-2228, IMPS-2220
 // Why: a holder whose only passthrough element was the long text keeps no empty passthrough, which the schema refuses
 // (minProperties 1): a saved file would then lose the task, or be refused whole for a resource, the project or a calendar.
-describe('IMPS-2228 a written column leaves no empty passthrough, and the saved file opens again (Codex 1, 8)', () => {
+describe('IMPS-2228 a written column leaves no empty passthrough, and the saved file opens again', () => {
   const long = (count: number) => text(count, 'L')
   const SAVED_AT = '2026-12-30T00:00:00'
   const exceptionOf = (name: string) =>
@@ -611,12 +611,20 @@ describe('IMPS-2228 a written column leaves no empty passthrough, and the saved 
     expect(/<Exceptions>[\s\S]*<\/Exceptions>/.exec(mspdiFromDocument(emptied, SAVED_AT).text)?.[0]).not.toContain(long(513))
     expect(reopened(emptied).scheduleData.calendars?.[0]?.exceptions).toHaveLength(1)
   })
+
+  it('Given an exception whose caller took the Name out and left an empty passthrough, When replaceCalendarRules writes it, Then the empty box goes and the saved file opens', () => {
+    const document = read()
+    const held = document.scheduleData.calendars?.[0]?.exceptions ?? []
+    const renamed = edited(document, { type: 'replaceCalendarRules', exceptions: held.map((one) => ({ ...one, name: 'Holiday', grs: { passthrough: {} } })) })
+    expect(renamed.scheduleData.calendars?.[0]?.exceptions?.[0]?.grs).toBeUndefined()
+    expect(reopened(renamed).scheduleData.calendars?.[0]?.exceptions?.[0]?.name).toBe('Holiday')
+  })
 })
 
 // Spec: IMPS-2225, CM-105, IMPS-2197
 // Why: an empty text carries no meaning of its own (OMPV, JDG-3224): a column with a least of one character refuses it,
-// so no saved file holds fewer characters than the least (Codex 5); the caller clears a column with clear.
-describe('IMPS-2225 an empty text a command carries into a column with a least of one is refused (Codex 5)', () => {
+// so no saved file holds fewer characters than the least; the caller clears a column with clear.
+describe('IMPS-2225 an empty text a command carries into a column with a least of one is refused', () => {
   const start = () =>
     asDocument({ tasks: [taskRow(UID, { name: 'Design', notes: 'n', hyperlink: 'h', hyperlinkAddress: 'https://example.com/', grs: { aiUsageNote: 'a' } } as never)] })
 
@@ -661,7 +669,7 @@ describe('IMPS-2225 an empty text a command carries into a column with a least o
 })
 
 // Spec: IMPS-2012, IMPS-2013
-// Why: an identifier column is no text column (IMPS-2220): one over its limit refuses the document whole, never as a task to drop (Codex 2).
+// Why: an identifier column is no text column (IMPS-2220): one over its limit refuses the document whole, never as a task to drop.
 describe('IMPS-2013 an identifier over its limit refuses the file whole', () => {
   it('Given a task whose importOrigin.sourceProjectUid holds 17 characters, When the file is opened, Then it is refused, not opened without the task', () => {
     const origin = { sourceProjectUid: text(17, 'p'), sourceTaskUid: 1, importSessionId: '95100000-0000-4000-8000-000000000002', mspdiImportCountWhenLastIncluded: 1 }

@@ -849,7 +849,7 @@ interface PassthroughHolder {
   readonly grs?: { readonly passthrough?: Readonly<Record<string, unknown>> }
 }
 
-// Why: the schema keeps no empty passthrough (minProperties 1), and a grs holding nothing else goes with it (Codex 1).
+// Why: the schema keeps no empty passthrough (minProperties 1), and a grs holding nothing else goes with it.
 /** @purity pure */
 function withoutPassthroughLeaves<T extends PassthroughHolder>(row: T, leaves: readonly string[]): T {
   const held = row.grs?.passthrough
