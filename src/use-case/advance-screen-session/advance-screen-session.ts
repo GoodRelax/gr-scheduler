@@ -119,10 +119,12 @@ export {
 } from './screen-values'
 export type {
   CreatedSubject,
+  FileFlowDocumentFormat,
   FileFlowImportAnswer,
   FileFlowOpenRoute,
   FileFlowOwedAction,
   FileFlowQuestion,
+  FileFlowSkippedPredecessorLink,
   FileFlowSurfaceName,
   FileFlowWriteForm,
   FileOperationState,
@@ -260,6 +262,8 @@ const IS_FILE_FLOW_EVENT: { readonly [T in FileFlowValuesEvent['type']]: true } 
   grsResetEntryPressed: true,
   flowSurfaceClosed: true,
   documentFileRead: true,
+  limitationsAccepted: true,
+  baselineQuestionRaised: true,
   documentOpenFailed: true,
   mergeMappingAsked: true,
   brokenSpotsAsked: true,

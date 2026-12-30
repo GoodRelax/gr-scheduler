@@ -318,6 +318,11 @@ async function openedByReplacing(text: string, fileName: string): Promise<Opened
   answer({ ok: true, file: { bytes: new TextEncoder().encode(text), fileName } })
   await settle()
   runFrames()
+  if (views[views.length - 1]?.openModal?.surface === partNameOf('U-72')) {
+    press({ part: partNameOf('U-72'), confirmationAnswer: 'proceed' })
+    await settle()
+    runFrames()
+  }
   press({ part: partNameOf('U-56'), entry: 'IC-71' })
   await settle()
   runFrames()

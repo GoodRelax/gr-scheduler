@@ -90,7 +90,7 @@ function askingStep(type: string, question: FileFlowQuestion): { readonly operat
     case 'openChoiceAnswered':
       return { operation: { kind: 'awaitingOpenChoice', incomingFile: INCOMING_FILE }, event: { type, openChoice: 'replace', question } }
     case 'documentFileRead':
-      return { operation: { kind: 'readingDocumentFile', openRoute: 'reopen' }, event: { type, question, incomingFile: INCOMING_FILE, isReplacePermitted: false } }
+      return { operation: { kind: 'readingDocumentFile', openRoute: 'reopen' }, event: { type, question, incomingFile: INCOMING_FILE, isReplacePermitted: false, documentFormat: 'IO-2' } }
     case 'newDocumentEntryPressed':
     case 'grsResetEntryPressed':
     case 'overwriteQuestionRaised':

@@ -146,38 +146,34 @@ describe('FR-023 / IV-14: a GRS JSON is opened only with Task dates inside T-214
   })
 })
 
-type MspdiOutcome = { readonly stage: 'codec'; readonly faults: string } | { readonly stage: 'validation'; readonly verdict: ImportVerdict }
+type MspdiOutcome =
+  | { readonly stage: 'codec'; readonly faults: string; readonly droppedTaskNames: readonly (string | null)[] }
+  | { readonly stage: 'validation'; readonly verdict: ImportVerdict; readonly droppedTaskNames: readonly (string | null)[] }
 
 const openedMspdi = (start: string, finish: string): MspdiOutcome => {
   const read = documentFromMspdi(mspdiText({ tasks: mspdiTask(1, start, finish) }), asDocument())
-  if (!read.ok) return { stage: 'codec', faults: JSON.stringify(read.faults) }
-  return { stage: 'validation', verdict: verdictOf(read.document) }
+  if (!read.ok) return { stage: 'codec', faults: JSON.stringify(read.faults), droppedTaskNames: [] }
+  return { stage: 'validation', verdict: verdictOf(read.document), droppedTaskNames: read.droppedTaskNames }
 }
 
-// Why: the spec does not pin which MSPDI stage refuses (codec or the shared validation); FR-023 forbids only
-// a silent intake, so a codec refusal or an IV-14 refusal naming the column both pass.
-const expectMspdiRefused = (outcome: MspdiOutcome, column: string): void => {
-  if (outcome.stage === 'codec') {
-    expect(outcome.faults.length).toBeGreaterThan(2)
-    return
-  }
-  expect(outcome.verdict.ok, JSON.stringify(outcome)).toBe(false)
-  const named = iv14Of(outcome.verdict)
-  expect(named.length, JSON.stringify(outcome.verdict)).toBeGreaterThan(0)
-  expect(named.some((one) => `${one.at} ${one.what}`.toLowerCase().includes(column)), JSON.stringify(named)).toBe(true)
+// Spec: MR-11, IMPS-934
+// Why: CR-949 MR-11 drops only the Task whose plan date lies outside T-214 and names it for the report (RS-50).
+const expectMspdiTaskDropped = (outcome: MspdiOutcome): void => {
+  expect(outcome.stage, JSON.stringify(outcome).slice(0, 400)).toBe('validation')
+  expect(outcome.droppedTaskNames).toEqual(['M1'])
 }
 
-describe('FR-023 / IV-14: an MSPDI is opened only with Task dates inside T-214', () => {
-  it(`a Start on ${DAY_BEFORE_MIN} is refused`, () => {
-    expectMspdiRefused(openedMspdi(`${DAY_BEFORE_MIN}T08:00:00`, '2026-04-10T17:00:00'), 'start')
+describe('FR-023 / MR-11: an MSPDI Task is opened only with dates inside T-214', () => {
+  it(`a Task starting on ${DAY_BEFORE_MIN} is dropped`, () => {
+    expectMspdiTaskDropped(openedMspdi(`${DAY_BEFORE_MIN}T08:00:00`, '2026-04-10T17:00:00'))
   })
 
-  it(`a Finish on ${DAY_AFTER_MAX} is refused`, () => {
-    expectMspdiRefused(openedMspdi('2026-04-06T08:00:00', `${DAY_AFTER_MAX}T17:00:00`), 'finish')
+  it(`a Task finishing on ${DAY_AFTER_MAX} is dropped`, () => {
+    expectMspdiTaskDropped(openedMspdi('2026-04-06T08:00:00', `${DAY_AFTER_MAX}T17:00:00`))
   })
 
-  it(`a Start of ${PADDED_TWO_DIGIT_YEAR} is refused (year 75, not 1975)`, () => {
-    expectMspdiRefused(openedMspdi(PADDED_TWO_DIGIT_YEAR, '2026-04-10T17:00:00'), 'start')
+  it(`a Task starting ${PADDED_TWO_DIGIT_YEAR} is dropped (year 75, not 1975)`, () => {
+    expectMspdiTaskDropped(openedMspdi(PADDED_TWO_DIGIT_YEAR, '2026-04-10T17:00:00'))
   })
 
   it(`a Task from ${MIN_DAY} to ${MAX_DAY} is opened and accepted`, () => {

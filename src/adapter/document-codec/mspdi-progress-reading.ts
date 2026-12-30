@@ -1,5 +1,7 @@
 // File: DocumentCodec: Determines task progress and baseline dates from MSPDI values.
-// @component DocumentCodec, layer Adapter
+// @unit      UF-319  (docs/spec/05-07-design.md, table T-075)
+// @component DocumentCodec, layer Adapter (table T-062)
+// @purity    pure
 
 import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
 import {

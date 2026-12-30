@@ -53,7 +53,7 @@ export const FIT_SPAN_COPY_TEXT = 'copyCurrent'
 export const DISPLAY_TIME_ZONE_SLOT_SEPARATOR = '|'
 
 export const ASSIGNEE_LIST_SEPARATOR = ','
-import { helpWindowFromSession, openModalFromSession, type BrokenSpotsWords, type RelayConnectionModal, type WatermarkUnlockModal } from './open-modals'
+import { helpWindowFromSession, openModalFromSession, type BrokenSpotsWords, type LimitationsModal, type RelayConnectionModal, type WatermarkUnlockModal } from './open-modals'
 import { propertiesPanelFromSelection } from './properties-panel'
 export { dateEntryWidthOf, panelFaceOf } from './properties-panel'
 export type { PanelFace } from './properties-panel'
@@ -553,6 +553,7 @@ export type OpenModal =
   | OpenChooser
   | WatermarkUnlockModal
   | RelayConnectionModal
+  | LimitationsModal
   | (OpenSurface & {
       readonly surface: 'Difference Review Dialog'
       readonly candidates: readonly DifferenceReviewLine[]

@@ -118,3 +118,28 @@ export function overwriteQuestionAskersOf(hands: Pick<DocumentFileFlowHands, 'se
 
   return { askToWriteOverDestination, askToWriteOverOtherFile, askToWriteOverChangedFile, answerOverwriteQuestion }
 }
+
+// Spec: OP-4, OP-9, QN-22, QN-23, T-290
+// Why: asked while importingDocument waits, so the answer settles the import that raised it (BGQA136 Q3-1, BGQA137 Q7-1).
+/** @purity non-pure */
+export function baselineQuestionAskerOf(hands: Pick<DocumentFileFlowHands, 'sendFromFlow'>) {
+  let settleBaseline: ((isProceeding: boolean) => void) | null = null
+
+  /** @purity non-pure */
+  function askWhetherToTakeMspdiBaseline(asked: 'QN-22' | 'QN-23'): Promise<boolean> {
+    return new Promise<boolean>(/** @purity non-pure */ (answer) => {
+      settleBaseline = answer
+      const question: FileFlowQuestion = { manner: CONFIRMATION_MANNER, question: asked, items: [] }
+      hands.sendFromFlow({ type: 'baselineQuestionRaised', question })
+    })
+  }
+
+  /** @purity non-pure */
+  function answerBaselineQuestion(isProceeding: boolean): void {
+    const settle = settleBaseline
+    settleBaseline = null
+    settle?.(isProceeding)
+  }
+
+  return { askWhetherToTakeMspdiBaseline, answerBaselineQuestion }
+}

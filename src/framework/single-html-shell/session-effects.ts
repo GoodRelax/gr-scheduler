@@ -163,6 +163,7 @@ export interface ScreenEffectHands {
   readonly importIncomingDocument: (answer: FileFlowImportAnswer) => void
   readonly discardIncomingDocument: () => void
   readonly answerOverwriteQuestion: (isProceeding: boolean) => void
+  readonly answerBaselineQuestion: (isProceeding: boolean) => void
   readonly carryOutOwedAction: (owedAction: FileFlowOwedAction, frame: FrameValues | null) => void
   readonly issueDelayFixBundle: (fixBundle: CarriedFixBundle, frame: FrameValues | null) => void
   readonly bringCreatedTaskGroupIntoSight: (taskGroupId: string) => void
@@ -223,6 +224,7 @@ export function effectRunnersOf(hands: ScreenEffectHands): EffectRunners<Session
     importIncomingDocument: (effect) => hands.importIncomingDocument(effect.answer),
     discardIncomingDocument: () => hands.discardIncomingDocument(),
     answerOverwriteQuestion: (effect) => hands.answerOverwriteQuestion(effect.isProceeding),
+    answerBaselineQuestion: (effect) => hands.answerBaselineQuestion(effect.isProceeding),
     carryOutOwedAction: (effect, frame) => hands.carryOutOwedAction(effect.owedAction, frame),
     issueDelayFixBundle: (effect, frame) => hands.issueDelayFixBundle(effect.fixBundle, frame),
 
@@ -317,6 +319,7 @@ export function screenEffectHandsOf(
     importIncomingDocument: parts.documentFileFlow.settleIncomingDocument,
     discardIncomingDocument: () => parts.documentFileFlow.settleIncomingDocument(null),
     answerOverwriteQuestion: parts.documentFileFlow.answerOverwriteQuestion,
+    answerBaselineQuestion: parts.documentFileFlow.answerBaselineQuestion,
     carryOutOwedAction: (owedAction, frame) => carryOutOwedAction(parts, owedAction, frame),
     raiseRelayVersionQuestion: (frame) => raiseVersionQuestion(parts, RELAY_VERSION_QUESTION_ASKED, frame),
     raisePageVersionQuestion: (frame) => raiseVersionQuestion(parts, PAGE_VERSION_QUESTION_ASKED, frame),

@@ -93,8 +93,8 @@ const CONFIRMATIONS: readonly Loose[] = [
 ]
 
 const ROOTS: readonly Loose[] = [
-  { openedFileName: null, droppedTaskNames: [], missingTaskNames: [] },
-  { openedFileName: 'plan.xml', droppedTaskNames: ['Task B'], missingTaskNames: [] },
+  { openedFileName: null, skippedPredecessorLinks: [], droppedTaskNames: [], missingTaskNames: [] },
+  { openedFileName: 'plan.xml', skippedPredecessorLinks: [], droppedTaskNames: ['Task B'], missingTaskNames: [] },
 ]
 
 const EVENT_VARIANTS: Readonly<Record<string, readonly Loose[]>> = {
@@ -115,19 +115,22 @@ const EVENT_VARIANTS: Readonly<Record<string, readonly Loose[]>> = {
   changeQuestionRaised: [{ question: question('QN-1'), owedAction: { kind: 'changeDocument', writes: [], created: null } }],
   newDocumentEntryPressed: [true, false].map((hasStartupTemplate) => ({ hasStartupTemplate, question: question('QN-5') })),
   grsResetEntryPressed: [{ question: question('QN-11') }],
-  flowSurfaceClosed: ['U-56', 'U-61', 'U-62'].map((surfaceName) => ({ surfaceName })),
-  documentFileRead: [false, true].map((isReplacePermitted) => ({ question: question('QN-5'), isReplacePermitted })),
+  flowSurfaceClosed: ['U-56', 'U-61', 'U-62', 'U-72', 'U-73'].map((surfaceName) => ({ surfaceName })),
+  documentFileRead: [false, true].map((isReplacePermitted) => ({ question: question('QN-5'), isReplacePermitted, documentFormat: 'IO-2' })),
+  // Spec: OP-24, OP-4
+  limitationsAccepted: [{}],
+  baselineQuestionRaised: [{ question: question('QN-22') }],
   documentOpenFailed: [{}],
   mergeMappingAsked: [{ mergeCandidates: CANDIDATES, unreadColumns: ['Notes'] }],
   brokenSpotsAsked: [{ unreadColumns: ['colour'], leftOutTaskNames: ['Design'] }],
   brokenSpotsAccepted: [{}],
   documentOpenApplied: [
-    { droppedTaskNames: [], missingTaskNames: [], reportedCounts: [], openedFileName: 'next.xml', openChoice: 'replace', isHandedDocument: false },
-    { droppedTaskNames: ['Task C'], missingTaskNames: [], reportedCounts: [], openedFileName: null, openChoice: 'replace', isHandedDocument: false },
+    { skippedPredecessorLinks: [], droppedTaskNames: [], missingTaskNames: [], reportedCounts: [], openedFileName: 'next.xml', openChoice: 'replace', isHandedDocument: false },
+    { skippedPredecessorLinks: [], droppedTaskNames: ['Task C'], missingTaskNames: [], reportedCounts: [], openedFileName: null, openChoice: 'replace', isHandedDocument: false },
     // Spec: IMPS-2123
-    { droppedTaskNames: [], missingTaskNames: [], reportedCounts: [], openedFileName: null, openChoice: 'replace', isHandedDocument: true },
-    { droppedTaskNames: [], missingTaskNames: [], reportedCounts: [], openedFileName: null, openChoice: 'merge', isHandedDocument: true },
-    { droppedTaskNames: ['Task C'], missingTaskNames: [], reportedCounts: [], openedFileName: 'next.xml', openChoice: 'baseline', isHandedDocument: false },
+    { skippedPredecessorLinks: [], droppedTaskNames: [], missingTaskNames: [], reportedCounts: [], openedFileName: null, openChoice: 'replace', isHandedDocument: true },
+    { skippedPredecessorLinks: [], droppedTaskNames: [], missingTaskNames: [], reportedCounts: [], openedFileName: null, openChoice: 'merge', isHandedDocument: true },
+    { skippedPredecessorLinks: [], droppedTaskNames: ['Task C'], missingTaskNames: [], reportedCounts: [], openedFileName: 'next.xml', openChoice: 'baseline', isHandedDocument: false },
   ],
   overwriteQuestionRaised: [{ question: question('QN-4') }],
   documentFileSaved: [{ openedFileName: 'saved.xml' }, { openedFileName: null }],
@@ -250,7 +253,7 @@ describe('SD-3 (T-290): every unsavedEditsStateMachine state x every fileFlow ev
 })
 
 describe('OP-3: the choice is read from the landing, both ways of the guarded pair', () => {
-  const landed = (openChoice: string, isHandedDocument = false): Loose => ({ type: 'documentOpenApplied', droppedTaskNames: [], missingTaskNames: [], reportedCounts: [], openedFileName: null, openChoice, isHandedDocument })
+  const landed = (openChoice: string, isHandedDocument = false): Loose => ({ type: 'documentOpenApplied', skippedPredecessorLinks: [], droppedTaskNames: [], missingTaskNames: [], reportedCounts: [], openedFileName: null, openChoice, isHandedDocument })
   const importing = (kind: string): ScreenSession =>
     withFlow({ currentFileOperationState: { kind: 'importingDocument' }, currentUnsavedEditsState: { kind } })
 
@@ -317,8 +320,9 @@ const READ_BY_OTHER_MACHINES: ReadonlySet<string> = new Set(
 )
 
 describe('orthogonality: unsavedEditsStateMachine and the other two fileFlow machines do not read each other', () => {
+  // Why: limitationsAccepted asks QN-5 after the U-72 OK on the reopen and the drop roads (OP-24).
   it('only the QN-5 events read this machine (FR-095)', () => {
-    expect([...READ_BY_OTHER_MACHINES].sort()).toEqual(['documentFileRead', 'newDocumentEntryPressed', 'openChoiceAnswered'])
+    expect([...READ_BY_OTHER_MACHINES].sort()).toEqual(['documentFileRead', 'limitationsAccepted', 'newDocumentEntryPressed', 'openChoiceAnswered'])
   })
 
   const pairs = MACHINE.states.flatMap((s) =>
@@ -361,8 +365,8 @@ describe('orthogonality: unsavedEditsStateMachine and the other two fileFlow mac
 
   it('a — cell of this machine on a shared event with nothing else moving returns the same session and NO_EFFECTS', () => {
     const cases: [string, Loose][] = [
-      ['nothingUnsaved', { type: 'documentOpenApplied', droppedTaskNames: [], missingTaskNames: [], reportedCounts: [], openedFileName: null, openChoice: 'replace', isHandedDocument: false }],
-      ['editsUnsaved', { type: 'documentOpenApplied', droppedTaskNames: [], missingTaskNames: [], reportedCounts: [], openedFileName: null, openChoice: 'merge', isHandedDocument: false }],
+      ['nothingUnsaved', { type: 'documentOpenApplied', skippedPredecessorLinks: [], droppedTaskNames: [], missingTaskNames: [], reportedCounts: [], openedFileName: null, openChoice: 'replace', isHandedDocument: false }],
+      ['editsUnsaved', { type: 'documentOpenApplied', skippedPredecessorLinks: [], droppedTaskNames: [], missingTaskNames: [], reportedCounts: [], openedFileName: null, openChoice: 'merge', isHandedDocument: false }],
       ['nothingUnsaved', { type: 'documentFileSaved', openedFileName: null }],
     ]
     for (const [kind, event] of cases) {

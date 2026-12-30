@@ -9,7 +9,7 @@ import { withLostLeaderLinesRemoved } from '../../use-case/edit-document/edit-do
 import type { ExchangeFormat } from './document-codec'
 import { documentFromEmbeddedHtml } from './embedded-html-codec'
 import { documentFromJson, type JsonRefusalReason } from './json-codec'
-import { documentFromMspdi } from './mspdi-codec'
+import { documentFromMspdi, type MspdiExclusions } from './mspdi-codec'
 import type { UnusableMspdiValue } from './mspdi-xml'
 
 const NOT_OPENABLE_HTML_REASON: 'RS-67' = 'RS-67'
@@ -17,6 +17,8 @@ const NOT_OPENABLE_HTML_REASON: 'RS-67' = 'RS-67'
 const NOT_MSPDI_SCHEMA_REASON: 'RS-96' = 'RS-96'
 
 const UNUSABLE_MSPDI_VALUE_REASON: 'RS-109' = 'RS-109'
+
+const NO_EXCLUSIONS: MspdiExclusions = Object.freeze({ droppedTaskNames: [], skippedPredecessorLinks: [] })
 
 export interface DecodedIntake {
   readonly document: Document
@@ -29,6 +31,7 @@ export interface DecodedIntake {
   readonly isNewerFormat: boolean
   // Spec: RS-114
   readonly exceptionDaysWithUnreadTimes: Extract<ReturnType<typeof documentFromMspdi>, { readonly ok: true }>['exceptionDaysWithUnreadTimes']
+  readonly exclusions: MspdiExclusions
 }
 
 export interface RefusedIntake {
@@ -63,10 +66,11 @@ function decodedJsonIntake(read: Extract<ReturnType<typeof documentFromJson>, { 
     unlistedNoticeCount: 0,
     isNewerFormat: read.formatVersion === 'newerThanKnown',
     exceptionDaysWithUnreadTimes: [],
+    exclusions: NO_EXCLUSIONS,
   }
 }
 
-// Spec: OP-12, FR-073, IMPS-1074, IMPS-1075, IMPS-469, IMPS-1071, IMPS-2022, IMPS-2033, IMPS-2108, FR-012, FR-021
+// Spec: OP-12, FR-073, IMPS-1074, IMPS-1075, IMPS-469, IMPS-1071, IMPS-2022, IMPS-2033, IMPS-2108, FR-012, FR-021, MR-18, RS-121
 /** @purity pure */
 export function decodedDocument(
   format: ExchangeFormat,
@@ -101,6 +105,7 @@ export function decodedDocument(
     unlistedNoticeCount: read.notices.length,
     isNewerFormat: false,
     exceptionDaysWithUnreadTimes: read.exceptionDaysWithUnreadTimes,
+    exclusions: { droppedTaskNames: read.droppedTaskNames, skippedPredecessorLinks: read.skippedPredecessorLinks },
   }
 }
 

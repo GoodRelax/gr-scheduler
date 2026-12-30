@@ -330,10 +330,12 @@ const INCOMING = { fileName: 'next.xml', byteCount: 120, documentName: null }
 const CANDIDATES = [{ currentUid: 1, currentName: 'Task A', incomingUid: 7, incomingName: 'Task A' }]
 const asked = (row: string, owedAction: unknown): Loose => ({ currentConfirmationState: { kind: 'questionAsked', question: question(row), owedAction } })
 const reading = (openRoute: string): Loose => ({ currentFileOperationState: { kind: 'readingDocumentFile', openRoute } })
-const fileRead = (): Loose => ({ type: 'documentFileRead', question: question('QN-5'), incomingFile: INCOMING })
-const landed = (dropped: readonly unknown[], missing: readonly unknown[], counts: readonly unknown[], openChoice = 'merge', days: readonly unknown[] = [], isHandedDocument = false): Loose => ({
+// Spec: OP-12, OP-24
+const fileRead = (documentFormat = 'IO-2'): Loose => ({ type: 'documentFileRead', question: question('QN-5'), incomingFile: INCOMING, documentFormat })
+const landed = (dropped: readonly unknown[], missing: readonly unknown[], counts: readonly unknown[], openChoice = 'merge', days: readonly unknown[] = [], isHandedDocument = false, skipped: readonly unknown[] = []): Loose => ({
   type: 'documentOpenApplied',
   droppedTaskNames: dropped,
+  skippedPredecessorLinks: skipped,
   missingTaskNames: missing,
   exceptionDaysWithUnreadTimes: days,
   reportedCounts: counts,
@@ -342,6 +344,8 @@ const landed = (dropped: readonly unknown[], missing: readonly unknown[], counts
   isHandedDocument,
 })
 const UNSAVED = { currentUnsavedEditsState: { kind: 'editsUnsaved' } }
+const IMPORT_LIMITATIONS = { currentFileOperationState: { kind: 'awaitingImportLimitationsAcceptance', openRoute: 'chooser', incomingFile: INCOMING, question: question('QN-5') } }
+const EXPORT_LIMITATIONS = { currentFileOperationState: { kind: 'awaitingExportLimitationsAcceptance', writeForm: { kind: 'export', format: 'IO-1' } } }
 const SAVED = { currentUnsavedEditsState: { kind: 'nothingUnsaved' } }
 const MAPPING = { currentFileOperationState: { kind: 'awaitingMergeMapping', mergeCandidates: CANDIDATES, unreadColumns: ['Cost'] } }
 const CHOOSING = { currentFileOperationState: { kind: 'awaitingOpenChoice', incomingFile: INCOMING } }
@@ -553,6 +557,31 @@ const GUARD_CASES: readonly GuardCase[] = [
     sc('2 missing names', {}, landed([], ['Task M', 'Task N'], [])),
     sc('1 reported count', {}, landed([], [], [{ reason: 'RS-51', count: 2 }])),
     sc('1 exception day (RS-114)', {}, landed([], [], [], 'replace', [{ fromDate: '2027-01-11T00:00:00', name: null }])),
+    // Spec: RS-121, MR-18
+    sc('1 skipped predecessor link (RS-121)', {}, landed([], [], [], 'replace', [], false, [{ successorName: 'Task C', predecessorUid: 99 }])),
+  ] },
+  // Spec: OP-4, OP-9, QN-22, QN-23
+  { region: 'fileFlow', guard: 'isBaselineQuestion', machine: 'fileOperationStateMachine', state: 'importingDocument', scenes: [
+    sc('QN-22 answered', { currentFileOperationState: { kind: 'importingDocument' }, ...asked('QN-22', null) }, { type: 'confirmationAnswered', isProceeding: true }),
+    sc('QN-23 answered', { currentFileOperationState: { kind: 'importingDocument' }, ...asked('QN-23', null) }, { type: 'confirmationAnswered', isProceeding: false }),
+    sc('QN-4 answered', { currentFileOperationState: { kind: 'importingDocument' }, ...asked('QN-4', null) }, { type: 'confirmationAnswered', isProceeding: true }),
+  ] },
+  // Spec: OP-24, IMPS-1033
+  { region: 'fileFlow', guard: 'isLimitationsSurface', machine: 'fileOperationStateMachine', state: 'awaitingImportLimitationsAcceptance', scenes: [
+    sc('U-72 closed', IMPORT_LIMITATIONS, { type: 'flowSurfaceClosed', surfaceName: 'U-72' }),
+    sc('U-62 closed', IMPORT_LIMITATIONS, { type: 'flowSurfaceClosed', surfaceName: 'U-62' }),
+  ] },
+  { region: 'fileFlow', guard: 'isLimitationsSurface', machine: 'fileOperationStateMachine', state: 'awaitingExportLimitationsAcceptance', scenes: [
+    sc('U-73 closed', EXPORT_LIMITATIONS, { type: 'flowSurfaceClosed', surfaceName: 'U-73' }),
+    sc('U-56 closed', EXPORT_LIMITATIONS, { type: 'flowSurfaceClosed', surfaceName: 'U-56' }),
+  ] },
+  { region: 'fileFlow', guard: 'isMspdiDocument', machine: 'fileOperationStateMachine', state: 'readingDocumentFile', scenes: [
+    sc('an MSPDI read on the chooser route', { ...reading('chooser'), ...SAVED }, fileRead('IO-1')),
+    sc('a GRS JSON read on the chooser route', { ...reading('chooser'), ...SAVED }, fileRead('IO-2')),
+  ] },
+  { region: 'fileFlow', guard: 'isMspdiExport', machine: 'fileOperationStateMachine', state: 'idle', scenes: [
+    sc('MSPDI XML chosen on U-54', {}, { type: 'documentFileWriteAsked', writeForm: { kind: 'export', format: 'IO-1' }, fixBundle: null }),
+    sc('a save', {}, { type: 'documentFileWriteAsked', writeForm: { kind: 'save' }, fixBundle: null }),
   ] },
   { region: 'fileFlow', guard: 'isBackToSavedDocument', machine: 'unsavedEditsStateMachine', state: 'editsUnsaved', scenes: [
     sc('back to the saved document', UNSAVED, { type: 'documentEditApplied', isBackToSavedDocument: true }),

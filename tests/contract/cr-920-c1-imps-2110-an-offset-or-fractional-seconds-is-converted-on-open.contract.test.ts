@@ -294,6 +294,7 @@ const T_036 = specTable('T-036')
 const partNameOf = (id: string): string => bare(T_103.rows.find((one) => one.id === id)?.by['確定名（英）'] ?? '')
 const OPEN_CHOOSER = partNameOf('U-56')
 const CONFIRMATION = partNameOf('U-55')
+const IMPORT_LIMITATIONS = partNameOf('U-72')
 const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 function keyOf(id: string): KeyInput {
@@ -388,6 +389,11 @@ async function handOverFile(stage: Stage, text: string, fileName: string): Promi
 }
 
 async function openThrough(stage: Stage): Promise<void> {
+  if (stage.last().openModal?.surface === IMPORT_LIMITATIONS) {
+    press(stage, { part: IMPORT_LIMITATIONS, confirmationAnswer: 'proceed' })
+    await settle()
+    stage.runFrames()
+  }
   press(stage, { part: OPEN_CHOOSER, entry: 'IC-71' })
   await settle()
   stage.runFrames()

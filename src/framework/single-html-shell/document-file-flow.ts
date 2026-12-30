@@ -24,6 +24,8 @@ import {
   isEditingFieldIn,
   isQuestionAskedIn,
   notificationReasonOfRefusals,
+  openSurfaceNameIn,
+  type FileFlowDocumentFormat,
   type FileFlowImportAnswer,
   type FileFlowOpenRoute,
   type FileFlowWriteForm,
@@ -83,7 +85,7 @@ import { storedNamesAPlace } from '../../adapter/input-command-translator/input-
 import { isSizeSettled } from './frame-run'
 import { DOCUMENT_EDIT_APPLIED, EDITED_BY_SCREEN } from './document-write-gate'
 import { readInstantOfWrite, readLocalMoment } from './clock-readers'
-import { NOTIFICATION_REASON_OF_RASTER_FAULT, overwriteQuestionAskersOf } from './outcome-notifications-and-questions'
+import { baselineQuestionAskerOf, NOTIFICATION_REASON_OF_RASTER_FAULT, overwriteQuestionAskersOf } from './outcome-notifications-and-questions'
 import { openDocumentIntoHold, reopenDocumentIntoHold, unusableMspdiValueHoldOf } from './document-open-flow'
 import type { HeldViewPlace } from './view-place'
 import { writePageLog } from './page-log'
@@ -345,10 +347,11 @@ function incomingDocumentQuestionAskersOf(hands: DocumentFileFlowHands) {
   // Spec: OP-3, OP-4, OP-13, FR-022, T-290
   // Why: replace only once the discard is confirmed, else null; a handed document is asked the same way, the person answers (JDG-130).
   /** @purity non-pure */
-  function askHowToOpen(discarded: Document, incomingFile: IncomingFile) {
+  function askHowToOpen(discarded: Document, incomingFile: IncomingFile, documentFormat: FileFlowDocumentFormat) {
     return new Promise<OpenChoice | null>(/** @purity non-pure */ (answer) => {
       settleOpenChoice = answer
-      hands.sendFromFlow({ type: 'documentFileRead', question: discardQuestionOf(discarded.scheduleData.project?.title ?? null), incomingFile, isReplacePermitted: false })
+      const question = discardQuestionOf(discarded.scheduleData.project?.title ?? null)
+      hands.sendFromFlow({ type: 'documentFileRead', question, incomingFile, isReplacePermitted: false, documentFormat })
     })
   }
 
@@ -450,6 +453,7 @@ export function documentFileFlowOf(
 
   const flow = {
     ...overwriteQuestionAskersOf(hands),
+    ...baselineQuestionAskerOf(hands),
     ...incomingDocumentQuestionAskersOf(hands),
     beginReadingDocumentFile,
     beginWritingDocumentFile,
@@ -748,6 +752,23 @@ export function answerSettledFormat(hands: DocumentFileFlowHands, format: Export
   return true
 }
 
+const LIMITATIONS_ROWS: ReadonlySet<string> = new Set(['U-72', 'U-73'])
+
+// Spec: OP-24, IMPS-1033, T-290
+// Why: OK closes the surface first, so the next one the answer raises (U-56, QN-5) is not refused by an awaiting surface.
+/** @purity non-pure */
+export function answerLimitations(hands: DocumentFileFlowHands, isProceeding: boolean, frame: FrameValues): boolean {
+  const surfaceName = openSurfaceNameIn(hands.readSession())
+  if (surfaceName === null || !LIMITATIONS_ROWS.has(surfaceName)) return false
+  if (!isProceeding) {
+    hands.sendToSession({ type: 'surfaceCloseAsked', target: 'surface' }, frame)
+    return true
+  }
+  hands.sendToSession({ type: 'flowSurfaceAnswered', surfaceName }, frame)
+  hands.sendToSession({ type: 'limitationsAccepted' }, frame)
+  return true
+}
+
 /** @purity non-pure */
 export function askToOpenDroppedFile(hands: DocumentFileFlowHands): void {
   if (hands.files !== undefined) hands.sendToSession({ type: 'documentOpenAsked', openRoute: OPEN_ROUTE_FROM_DROP }, hands.readValues())
@@ -809,7 +830,10 @@ function busyReasonOf(session: ReturnType<DocumentFileFlowHands['readSession']>)
 // Spec: OP-22, OP-23, FR-100, IMPS-979
 // Why: asked before the read and again just before the replace (OP-22), for the person may start editing while the file is read.
 /** @purity non-pure */
-export function refusalBeforeReplacing(road: ReopenCheckRoad, permission: ReopenPermission): ReopenRefusal | null {
+export function refusalBeforeReplacing(
+  road: ReopenCheckRoad,
+  permission: Pick<ReopenPermission, 'canDiscardUnsavedEdits' | 'expectedStamp'>,
+): ReopenRefusal | null {
   const busy = busyReasonOf(road.hands.readSession())
   if (busy !== null) return reopenRefused(busy, PERSON_BUSY_MESSAGE)
   const held = road.hands.readHeld().document

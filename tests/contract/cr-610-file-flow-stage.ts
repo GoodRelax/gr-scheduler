@@ -315,10 +315,11 @@ export interface ShellStage {
   readonly written: WriteLog
   readonly dom: DomStage | null
   file(name: string, bytes: Uint8Array): StandInFile
-  open(file: StandInFile | 'closed'): Promise<void>
-  drop(file: StandInFile): Promise<void>
+  // Why: OK on the MSPDI limitations surface (OP-24, IMPS-1033) unless isLimitationsLeftOpen; cr-949-w4 presses it itself.
+  open(file: StandInFile | 'closed', how?: LimitationsHandling): Promise<void>
+  drop(file: StandInFile, how?: LimitationsHandling): Promise<void>
   press(surface: string, entry: string | null, extra?: Record<string, unknown>): Promise<void>
-  exportAs(format: string, destination: StandInFile | 'closed'): Promise<void>
+  exportAs(format: string, destination: StandInFile | 'closed', how?: LimitationsHandling): Promise<void>
   answer(answer: 'proceed' | 'cancel'): Promise<void>
   key(input: KeyInput): Promise<void>
   save(): Promise<void>
@@ -326,6 +327,13 @@ export interface ShellStage {
   last(): ScreenView
   domRoot(): FakeElement
 }
+
+export interface LimitationsHandling {
+  readonly isLimitationsLeftOpen?: boolean
+}
+
+export const IMPORT_LIMITATIONS = (): string => partName('U-72')
+export const EXPORT_LIMITATIONS = (): string => partName('U-73')
 
 export interface StageOptions {
   readonly document?: Document
@@ -412,29 +420,37 @@ export async function shellStage(options: StageOptions = {}): Promise<ShellStage
     await turn()
   }
   await turn()
+  const acceptLimitations = async (surface: string, how: LimitationsHandling): Promise<void> => {
+    if (how.isLimitationsLeftOpen === true || last().openModal?.surface !== surface) return
+    await press(surface, null, { confirmationAnswer: 'proceed' })
+    await turn()
+  }
   const stage: ShellStage = {
     loop,
     browser,
     written,
     dom,
     file: (name, bytes) => standInFile(name, bytes, written),
-    open: async (file) => {
+    open: async (file, how = {}) => {
       browser.toOpen.push(file)
       loop.receiveInput(keyOfRow('SK-10'))
       await turn()
+      await acceptLimitations(IMPORT_LIMITATIONS(), how)
     },
-    drop: async (file) => {
+    drop: async (file, how = {}) => {
       browser.drop(file)
       loop.fileDropped()
       await turn()
+      await acceptLimitations(IMPORT_LIMITATIONS(), how)
     },
     press,
-    exportAs: async (format, destination) => {
+    exportAs: async (format, destination, how = {}) => {
       browser.toSave.push(destination)
       await press(surfaceOfEntrance('IC-2'), 'IC-2')
       expect(last().openModal, 'precondition: IC-2 did not raise U-54').not.toBeNull()
       await press(EXPORT_CHOOSER(), null, { format })
       await turn()
+      await acceptLimitations(EXPORT_LIMITATIONS(), how)
     },
     answer: async (answer) => {
       await press(CONFIRMATION(), null, { confirmationAnswer: answer })

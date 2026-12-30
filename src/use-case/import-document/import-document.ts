@@ -339,6 +339,14 @@ function replacedDocument(request: ImportRequest): ImportOutcome {
   }
 }
 
+// Spec: OP-9, MR-16
+// Why: an MSPDI overlays its Baseline 0 only; a GRS JSON or GRS HTML overlays the plan of its tasks (BGQA137 Q7).
+/** @purity pure */
+function overlayCandidatesOf(request: ImportRequest): readonly BaselineTask[] {
+  if (request.format === 'mspdi') return request.incoming.scheduleData.baselineTasks ?? NO_ROWS
+  return (request.incoming.scheduleData.tasks ?? NO_ROWS).map(baselineTaskOf)
+}
+
 // Spec: OP-9, FR-015, S-46, IMPS-1447, IMPS-1448, IMPS-1451, IMPS-1453, IMPS-1455, IMPS-1456, IMPS-1457, UN-18
 /** @purity pure */
 function baselinedDocument(request: ImportRequest): ImportOutcome {
@@ -346,12 +354,12 @@ function baselinedDocument(request: ImportRequest): ImportOutcome {
   const baselineTasks: BaselineTask[] = []
   const notDrawn: number[] = []
 
-  for (const task of request.incoming.scheduleData.tasks ?? NO_ROWS) {
-    if (!currentTaskUids.has(task.uid)) {
-      notDrawn.push(task.uid)
+  for (const candidate of overlayCandidatesOf(request)) {
+    if (!currentTaskUids.has(candidate.uid)) {
+      notDrawn.push(candidate.uid)
       continue
     }
-    baselineTasks.push(baselineTaskOf(task))
+    baselineTasks.push(candidate)
   }
 
   const { baselineTasks: _held, ...rest } = request.current.scheduleData

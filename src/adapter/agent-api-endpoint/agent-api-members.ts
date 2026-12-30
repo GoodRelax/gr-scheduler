@@ -159,7 +159,14 @@ export type ReopenRefusalReason = Extract<
 
 export type ReopenApplied =
   | { readonly isReplaced: true; readonly openedFileName: string }
-  | { readonly isReplaced: false; readonly reason: ReopenRefusalReason; readonly what: string; readonly refusals?: readonly ReopenFault[] }
+  | {
+      readonly isReplaced: false
+      readonly reason: ReopenRefusalReason
+      readonly what: string
+      readonly refusals?: readonly ReopenFault[]
+      // Spec: OP-4
+      readonly cause?: 'mspdiBaselineChoiceNeeded'
+    }
 
 // Spec: OP-22, FR-023
 export interface ReopenFault {
@@ -172,6 +179,8 @@ export interface ReopenFault {
 export interface ReopenPermission {
   readonly canDiscardUnsavedEdits: boolean
   readonly expectedStamp: DocumentStamp | null
+  // Why: null is the argument left out, which OP-4 tells apart from false (BGQA137 Q8 b).
+  readonly appliesMspdiBaseline: boolean | null
 }
 
 // <generated -- do not edit by hand>
@@ -944,9 +953,12 @@ const REOPEN_BROKE_MESSAGE = 'GRS did not reopen the file: the reopen broke part
 
 // Why: canDiscardUnsavedEdits is a boolean or left out, and true needs the stamp of the refusal the person was asked about (OP-22).
 /** @purity pure */
-function malformedReopenWhat(canDiscardUnsavedEdits: unknown, expectedStamp: unknown): string | null {
+function malformedReopenWhat(canDiscardUnsavedEdits: unknown, expectedStamp: unknown, appliesMspdiBaseline: unknown): string | null {
   if (canDiscardUnsavedEdits !== undefined && canDiscardUnsavedEdits !== null && typeof canDiscardUnsavedEdits !== 'boolean') {
     return 'reopenFile takes canDiscardUnsavedEdits as true or false'
+  }
+  if (appliesMspdiBaseline !== undefined && appliesMspdiBaseline !== null && typeof appliesMspdiBaseline !== 'boolean') {
+    return 'reopenFile takes appliesMspdiBaseline as true or false'
   }
   if (canDiscardUnsavedEdits !== true) return null
   return typeof expectedStamp === 'object' && expectedStamp !== null && !Array.isArray(expectedStamp)
@@ -957,7 +969,8 @@ function malformedReopenWhat(canDiscardUnsavedEdits: unknown, expectedStamp: unk
 /** @purity semi-pure-mutable */
 function reopenOutcomeOf(wiring: AgentApiWiring, applied: ReopenApplied, after: AgentSnapshot): ReopenOutcome {
   if (applied.isReplaced) return { isAccepted: true, stamp: frozenCopy(stampOf(after.documentAsWritten)), openedFileName: applied.openedFileName }
-  const refusal = withVersionValues(agentRefusal('reopenFile', applied.reason, after, applied.what, []), [], wiring)
+  const told = withVersionValues(agentRefusal('reopenFile', applied.reason, after, applied.what, []), [], wiring)
+  const refusal = applied.cause === undefined ? told : { ...told, cause: applied.cause }
   const faults = applied.refusals ?? []
   return { isAccepted: false, refusal: faults.length === 0 ? refusal : { ...refusal, documentFaults: faults.map((one) => documentFaultOf(one as InvariantRefusal)) } }
 }
@@ -965,18 +978,27 @@ function reopenOutcomeOf(wiring: AgentApiWiring, applied: ReopenApplied, after: 
 // Spec: AM-38, OP-22, AG-9, AG-12, FR-087
 // Why: never throws (SCN-236): an unexpected break before the replace answers importNotApplied.
 /** @purity non-pure */
-async function reopenFileThrough(wiring: AgentApiWiring, canDiscardUnsavedEdits: unknown, expectedStamp: unknown): Promise<ReopenOutcome> {
+async function reopenFileThrough(
+  wiring: AgentApiWiring,
+  canDiscardUnsavedEdits: unknown,
+  expectedStamp: unknown,
+  appliesMspdiBaseline: unknown,
+): Promise<ReopenOutcome> {
   const snapshot = wiring.source.readSnapshot()
   const road = wiring.reopenOpenedFile
   if (road === undefined) return { isAccepted: false, refusal: notImplemented('reopenFile', snapshot, 'the wiring carries no reopen road') }
-  const malformed = malformedReopenWhat(canDiscardUnsavedEdits, expectedStamp)
+  const malformed = malformedReopenWhat(canDiscardUnsavedEdits, expectedStamp, appliesMspdiBaseline)
   if (malformed !== null) return { isAccepted: false, refusal: agentRefusal('reopenFile', 'malformedRequest', snapshot, malformed, []) }
   const busy = busyRefusalOf('reopenFile', snapshot)
   if (busy !== null) return { isAccepted: false, refusal: busy }
   const isDiscardAgreed = canDiscardUnsavedEdits === true
   let applied: ReopenApplied
   try {
-    applied = await road({ canDiscardUnsavedEdits: isDiscardAgreed, expectedStamp: isDiscardAgreed ? (expectedStamp as DocumentStamp) : null })
+    applied = await road({
+      canDiscardUnsavedEdits: isDiscardAgreed,
+      expectedStamp: isDiscardAgreed ? (expectedStamp as DocumentStamp) : null,
+      appliesMspdiBaseline: typeof appliesMspdiBaseline === 'boolean' ? appliesMspdiBaseline : null,
+    })
   } catch {
     applied = { isReplaced: false, reason: 'importNotApplied', what: REOPEN_BROKE_MESSAGE }
   }
@@ -1229,7 +1251,8 @@ export function agentApiMembers(wiring: AgentApiWiring): AgentApi {
     requestOpenFile: (): ImportOutcome => askToOpenFileThrough(wiring),
 
     /** @purity non-pure */
-    reopenFile: (canDiscardUnsavedEdits: boolean, expectedStamp: DocumentStamp): Promise<ReopenOutcome> => reopenFileThrough(wiring, canDiscardUnsavedEdits, expectedStamp),
+    reopenFile: (canDiscardUnsavedEdits: boolean, expectedStamp: DocumentStamp, appliesMspdiBaseline: boolean): Promise<ReopenOutcome> =>
+      reopenFileThrough(wiring, canDiscardUnsavedEdits, expectedStamp, appliesMspdiBaseline),
 
     /** @purity non-pure */
     applyFixProposals: (expectedStamp: DocumentStamp, fixProposalKeys: readonly string[]): WriteOutcome =>

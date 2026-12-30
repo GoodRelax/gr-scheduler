@@ -225,6 +225,7 @@ export async function openedStage(destinationName: string, beforeClose?: () => P
     await flush()
   }
   const replace = async () => {
+    if (last().openModal?.surface === 'MSPDI Import Limitations Dialog') await press('MSPDI Import Limitations Dialog', null, 'proceed')
     expect(last().openModal?.surface).toBe('Open As Dialog')
     await press('Open As Dialog', 'IC-71')
     if (last().confirmation !== null) await press('Confirmation Message', null, 'proceed')
