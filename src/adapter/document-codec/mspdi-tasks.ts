@@ -676,13 +676,14 @@ function manualDurationOf(original: string, durationMinutes: number): string {
   return `P${dayPart}${timePart === '' ? '' : `T${timePart}`}`
 }
 
+const MINUTE_PRECISION = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/
+
 // Spec: EX-4, EX-12, IMPS-907
 /** @purity pure */
 function manualDateOf(original: string, written: string): string {
   if (typeof written !== 'string') return original
   if (instantOf(original) === instantOf(written) && instantOf(written) !== null) return original
-  const minutePrecision = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/
-  if (minutePrecision.test(original) && written.endsWith(':00')) return written.slice(0, original.length)
+  if (MINUTE_PRECISION.test(original) && written.endsWith(':00')) return written.slice(0, original.length)
   return written
 }
 
