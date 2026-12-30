@@ -10,6 +10,7 @@ import {
   listenTextLimits,
   markTextLimit,
   textLimitGuardOf,
+  tookUnsettledWrite,
   titleWithinLimit,
   type ListenTo,
   type TextLimit,
@@ -493,7 +494,7 @@ function settleHeldCommit(panel: PanelFieldHold, held: SurfaceHeldText, commit: 
   // Trap: ask the joint row before it settles: settling empties it.
   const isJointRow = panel.jointRow.holds(held.control)
   if (isJointRow) panel.hands.keepFieldCommit(panel.jointRow.settle())
-  else if (commit !== null && commit.text !== held.valueAtFocus) panel.hands.keepFieldCommit(commit)
+  else keepChangedCommit(panel, held, commit)
   // Why: with the URL, so both are spent before a press on the title field starts a gesture that refuses writes.
   settlePastedTitle(panel, held.control)
   return isJointRow
@@ -515,10 +516,23 @@ function holdPanelFieldOnFocus(panel: PanelFieldHold, event: Event): void {
   movePanelFieldHold(panel, panelFieldHoldOnFocus(control))
 }
 
+// Spec: IMPS-2223
+// Why: a text cut to the limit is written by the guard, which the host never reports as a change (PR 318, heavy 3).
+/** @purity non-pure */
+function settleGuardWrite(panel: PanelFieldHold, held: SurfaceHeldText): void {
+  if (!panel.jointRow.holds(held.control)) keepChangedCommit(panel, held, fieldCommitOf(panel.hands.marks, held.control))
+}
+
+/** @purity non-pure */
+function keepChangedCommit(panel: PanelFieldHold, held: SurfaceHeldText, commit: FieldCommit | null): void {
+  if (commit !== null && commit.text !== held.valueAtFocus) panel.hands.keepFieldCommit(commit)
+}
+
 /** @purity non-pure */
 function settlePanelFieldOnFocusOut(panel: PanelFieldHold, event: Event): void {
   if (!panel.jointRow.holds((event as FocusEvent).relatedTarget)) panel.hands.keepFieldCommit(panel.jointRow.settle())
   const held = heldTextOf(panel.currentSurfacePanelFieldHoldState)
+  if (held !== null && tookUnsettledWrite(panel.textLimitGuard, held.control)) settleGuardWrite(panel, held)
   panel.hands.keepFieldCommit(panel.keyedDate.settle(held?.control ?? null, held?.valueAtFocus ?? ''))
   movePanelFieldHold(panel, surfacePanelFieldHoldStateMachine.initial)
 }

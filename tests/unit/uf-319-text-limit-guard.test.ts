@@ -4,9 +4,11 @@ import { describe, expect, it } from 'vitest'
 
 import {
   isOverLimit,
+  listenTextLimits,
   markTextLimit,
   textLimitGuardOf,
   titleWithinLimit,
+  tookUnsettledWrite,
   type TextLimitTold,
 } from '../../src/framework/dom-screen-surface/text-limit-guard'
 
@@ -97,5 +99,42 @@ describe('titleWithinLimit -- the title a link paste fills is cut at the limit',
     const told: TextLimitTold[] = []
     expect(titleWithinLimit(guardTelling(told), limitedField(512, 'タイトル') as never, 'Docs')).toBe('Docs')
     expect(told).toEqual([])
+  })
+})
+
+// Spec: IMPS-2223
+describe('tookUnsettledWrite -- a field the guard wrote is settled once when the focus leaves, unless a change settled it', () => {
+  function pastedInto(told: TextLimitTold[]) {
+    const guard = guardTelling(told)
+    const listeners = new Map<string, (event: Event) => void>()
+    listenTextLimits(guard, (type, listener) => void listeners.set(type, listener))
+    const field = Object.assign(limitedField(5, 'タスク名'), {
+      selectionStart: 2,
+      selectionEnd: 2,
+      focus: () => undefined,
+      setSelectionRange: () => undefined,
+      dispatchEvent: () => true,
+    })
+    field.value = 'ab'
+    const paste = { target: field, preventDefault: () => undefined, clipboardData: { getData: () => 'cdefg' } }
+    listeners.get('paste')?.(paste as unknown as Event)
+    return { guard, field, listeners }
+  }
+
+  it('Given a paste the guard cut, When asked twice, Then it answers true once and then false', () => {
+    const { guard, field } = pastedInto([])
+    expect(field.value).toBe('abcde')
+    expect(tookUnsettledWrite(guard, field)).toBe(true)
+    expect(tookUnsettledWrite(guard, field)).toBe(false)
+  })
+
+  it('Given a paste the guard cut and a change after it, When asked, Then it answers false', () => {
+    const { guard, field, listeners } = pastedInto([])
+    listeners.get('change')?.({ target: field } as unknown as Event)
+    expect(tookUnsettledWrite(guard, field)).toBe(false)
+  })
+
+  it('Given no guard, When asked, Then it answers false', () => {
+    expect(tookUnsettledWrite(null, {})).toBe(false)
   })
 })

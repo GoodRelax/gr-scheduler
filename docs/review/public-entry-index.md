@@ -3024,6 +3024,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `TextLimitTold` | file only | interface | `src/framework/dom-screen-surface/text-limit-guard.ts#TextLimitTold` | -- | interface TextLimitTold |
 | `TextMeasure` | file only | interface | `src/framework/dom-screen-surface/text-limit-guard.ts#TextMeasure` | -- | interface TextMeasure |
 | `titleWithinLimit` | file only | function | `src/framework/dom-screen-surface/text-limit-guard.ts#titleWithinLimit` | -- | function titleWithinLimit(guard: TextLimitGuard \| null, titleControl: HTMLInputElement, title: string): string |
+| `tookUnsettledWrite` | file only | function | `src/framework/dom-screen-surface/text-limit-guard.ts#tookUnsettledWrite` | -- | function tookUnsettledWrite(guard: TextLimitGuard \| null, control: object): boolean |
 | `belowReadoutPlace` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#belowReadoutPlace` | -- | function belowReadoutPlace(readout: Box, size: Size, room: Size): { readonly left: number; readonly top: number } |
 | `hyperlinkMarkPartOf` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#hyperlinkMarkPartOf` | -- | function hyperlinkMarkPartOf(first: Element \| null): ScreenPart \| null |
 | `keepTooltipsInside` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#keepTooltipsInside` | -- | function keepTooltipsInside(layer: HTMLElement, marks: TooltipMarks): void |
@@ -3616,4 +3617,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1553 name(s) leave through a public entry (1003 of them published by table T-064), 1738 more are exported by a file and not by its entry.
+Totals: 1553 name(s) leave through a public entry (1003 of them published by table T-064), 1739 more are exported by a file and not by its entry.
