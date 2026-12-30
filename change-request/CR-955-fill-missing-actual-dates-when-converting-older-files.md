@@ -1,9 +1,9 @@
 # CR-955 —— 古いファイルを 2.0.0 へ変換するとき、足りない実績の日付を補う
 
 > 状態: 仕様だけを当てた。コードは、`CR-949` のコードと同じ束で書く（5 節）。  
-> —— 2026-12-31 JST、Projects の Designer のスレッド。枝: `claude/project-thread-ier6jm`。PR 315（`CR-949`）の頭 `37e3329a` から切り、2026-12-31 に頭 `263c19ad` を取り込んだ。PR 315 の後に develop へ入れる。  
+> —— 2026-12-31 JST、Projects の Designer のスレッド。枝: `claude/project-thread-ier6jm`。PR 315（`CR-949`）の頭 `37e3329a` から切り、2026-12-31 に頭 `263c19ad` と `e873b199` を取り込んだ。PR 315 の後に develop へ入れる。  
 > 当てる裁定: BGQA135 の問 4-14-5（MSPDI の読み込みで、足りない実績をどう補うか）、BGQA137 の問 1 の b（`GRS` は 1.x の名を読み替えず、変換のページへ案内する）、`JDG-4335`（新しい版への変換だけを行う）。  
-> 新しい ID: `CR-955`、`IMPS-2290`・`IMPS-2291`、`SCN-460`〜`SCN-477`、変換の仕様の `JCR-36`〜`JCR-40` と接頭辞 `JCA`（表 7、`JCA-1`〜`JCA-10`）。2026-12-31 JST に、取得した枝と開いている PR の頭の全部を `git grep` で調べ、本 PR のほかに、上の番号を定める枝も使う枝も無いことを確かめた（`CR-954` は `IMPS-2240`〜`IMPS-2277`・`SCN-430`〜`SCN-459`・`SCN-478`〜`SCN-483` を使い、上の番号を避けている）。  
+> 新しい ID: `CR-955`、`IMPS-2290`・`IMPS-2291`、`SCN-460`〜`SCN-477`・`SCN-484`、変換の仕様の `JCR-36`〜`JCR-40` と接頭辞 `JCA`（表 7、`JCA-1`〜`JCA-10`）。2026-12-31 JST に、取得した枝と開いている PR の頭の全部を `git grep` で調べ、本 PR のほかに、上の番号を定める枝も使う枝も無いことを確かめた（`CR-954` は `IMPS-2240`〜`IMPS-2277`・`SCN-430`〜`SCN-459`・`SCN-478`〜`SCN-483` を使い、上の番号を避けている）。  
 > 残る問い: 2。BGQA144 の問 1（MSPDI の読み込みが除くタスクを、変換が残すか）と問 2（変換の注の英語の文 N1〜N5）。`IMPS-2290`・`JCR-37`・`JCR-40` は推す案で書いた。
 
 ---
@@ -35,12 +35,12 @@
 ### ③ 持ち主に**問わずに決めた**こと（**覆してよい**）
 
 - 決定 1: 補い方は MSPDI の読み込みと同じにする。オーナーは同じ欠け方の補い方を BGQA135 の問 4-14-5 で決めている。
-- 決定 2（⚠️ オーナーに聞いている。BGQA144 の問 1）: MSPDI の読み込みが除く（`MR-14`、BGQA135 の問 4-14-5）タスクを、変換は残す。作成者が自分で保存したファイルから、タスクを消さないためである。当たる形は 4 つある。
+- 決定 2（⚠️ オーナーに聞いている。BGQA144 の問 1）: MSPDI の読み込みが除く（`MR-14`、BGQA135 の問 4-14-5）タスクを、変換は残す。作成者が自分で保存したファイルから、タスクを消さないためである。当たる形は 4 つある。下の「マイルストーン」は、`start` と `finish` が同じ日時のもの（MSPDI の `Duration` が 0 分にあたる）だけを指す。
   - 補う実績開始日が実績の終わりより後になるタスク: 実績の終わりの日時を実績開始日にする（値は、CR-949 が欠番にした表 T-373 の `FA-6`・`FA-7` の候補と同じ）。注 N1 を出す。
   - 完了率だけのマイルストーン: 未着手のまま残し、完了率を外す（決定 3）。注 N3 を出す。
   - 実績終了日の無い着手済みのマイルストーン: 進行中か中断のまま残す。実績最終日を補ったときだけ注 N2 を出す。
   - 実績の終わりが実績の開始より前のタスク: 日付を変えずに残す。注は出さない。
-  - ほかに、変換は、ファイルに既にある実績の日付を書き換えない。`MR-6` は完了したマイルストーンの実績開始日を実績終了日に置き換えるが、`MR-6` の置き換えは読み込みの設計者の補いで、オーナーの答えではない。中断も、1.x のファイルが `resumeValid` と `resume` で自分の状態を持つので、`MR-13` の判定（MSPDI の `Resume` から中断を読み取る条件）を使わない。
+  - ほかに、変換は、ファイルに既にある実績の日付を書き換えない。`MR-6` は、`Duration` が 0 分の完了したマイルストーンの実績開始日を実績終了日に置き換えるが、`MR-6` の置き換えは読み込みの設計者の補いで、オーナーの答えではない。中断も、1.x のファイルが `resumeValid` と `resume` で自分の状態を持つので、`MR-13` の判定（MSPDI の `Resume` から中断を読み取る条件）を使わない。
 - 決定 3: 完了率だけのマイルストーンは未着手のまま残し、完了率を外して注を出す。マイルストーンの予定の期間は 0 分なので、完了率から日付を求められない。実績の日付が無く完了率が 100 を超えるタスクも同じに扱う（1.1.0 のスキーマは完了率に上限を持たない。MSPDI の読み込みも 100 を超える完了率を使わない）。
 - 決定 4: 再開日未定の中断（`resumeValid` が `false`）に残る再開日は外し、注を出す。表 T-019 は `PA-4` に `plannedResume` を許さない。1.x の `GRS` も、対象のタスクを「中断・再開日未定」と示していた。
 - 決定 5: 日付と完了率が食い違うとき、日付を信じ、完了率を告げずに外す（BGQA135 の問 4-14-5 の「日付を信じ、完了率を使わない」）。
@@ -49,6 +49,7 @@
 - 決定 8: 補う値は、時刻が 0:00 の文書でも `MR-7` と同じにする（実績最終日 = 実績開始日の瞬間、長さ 0 分）。`GRS` は終わりの側の 0:00 を前の日と読む（`IMPS-766`）ので、時刻を表示しない画面では、長さ 0 分の実績の帯が出ない。変換だけ別の値にすると、同じ形のタスクが MSPDI の読み込みと違って見える。長さ 0 分の実績の見せ方は、`CR-949` の仕様の席が、BGQA124 の問 10 の答えの後に GRS 本体の仕様に書く（実績期間を 0 日と示し、負の日数を示さない案）。
 - 決定 9: 完了率から補った実績最終日が再開日より後になる中断中のタスク（例: 実績開始日 12/14、完了率 80、再開日 12/16）は、中断中のまま残す。1.x のファイルは中断を自分で記録しているからである。
 - 決定 10: `grs.passthrough` の `ActualDuration` は補いに使わない。`grs.passthrough` の値は読み込んだ MSPDI の控えであり、作成者が `GRS` で編集した後の日付と合うとは限らないからである。
+- 決定 11: `finish` が `start` より後のマイルストーン（期間のあるマイルストーン）は、マイルストーンでないタスクと同じに補う。PR 315 の `MR-14`（頭 `e873b199`）が、`Duration` が正のマイルストーンの実績をマイルストーンでないタスクと同じく読むと決めたので、決定 1 に従って合わせた。`MR-14` のこの部分は CR-949 の仮の決めなので、変われば本決定も変える。リポジトリの GRS JSON のファイルに、期間のあるマイルストーンは 0 件である（`git ls-files '*.json'` の全部を数えた）。
 
 ---
 
@@ -116,7 +117,7 @@ develop の `GRS` で保存した別の 2.0.0 のファイルも、同じ順で�
 | 台帳の `2.0.0` の要素 | 5 | 8（`percentComplete` の種別を改め、`resumeValid`・`scheduleCanvasElements`・`tableWindows` を足す） |
 | 表 T-738 の行 | 9 | 11 |
 | 変換の仕様の `JCR` の行 | `JCR-34` まで（`CR-951` が `JCR-35`） | `JCR-40` まで |
-| 場面 | — | ＋18（`SCN-460`〜`SCN-477`） |
+| 場面 | — | ＋19（`SCN-460`〜`SCN-477`・`SCN-484`） |
 
 ---
 
@@ -141,7 +142,7 @@ develop の `GRS` で保存した別の 2.0.0 のファイルも、同じ順で�
 
 - `docs/spec/_source/grs-json-changes.json` と `docs/spec/spec-ch6-7.md` の表 T-738・`IMPS-1389` を 1 度で書いた。
 - `tools/grs-json-converter/spec/grs-json-converter-spec-ja.md` の `JCR-32` の最後の文、表 2、0.2 の表、`JCR-36`〜`JCR-40` を 1 度で書いた。
-- `docs/spec/08-10-test.md` に `SCN-460`〜`SCN-477` を `SCN-195` の後に足した。
+- `docs/spec/08-10-test.md` に `SCN-460`〜`SCN-477`・`SCN-484` を `SCN-195` の後に足した。
 - 生成物は `grs-document.schema.json`・`source-relations.json`・`tbl-row-id-prefixes.md` だけを刷り直した。`src/` の生成物は、PR 315 と同じくコードの束で刷る。
 
 ---
@@ -154,7 +155,7 @@ develop の `GRS` で保存した別の 2.0.0 のファイルも、同じ順で�
 | 稼働時間の計算の置き場（コードの席が決める） | `JCR-38` は `working-calendar.ts` の `actualMinutesOf`・`instantAfterWorkingMinutes` と同じ値を要る。変換は `src/` を読めない（`JCR-22`）。⭐ 変換の中に小さく書き、単体試験で `working-calendar.ts` の 2 つの関数と値を比べることを推す |
 | `docs/grs-json-converter/index.html`・`grs-json-versions.json` | `build_converter_page.py` で刷り直す（`JCR-21`） |
 | `tools/grs-json-converter/README.md` | 注の例を足すなら直す |
-| `tests/unit/grs-json-converter/semver-1-to-2.test.ts`・`alpha-to-beta.test.ts`・`grs-json-convert.test.ts`、`tests/system/grs-json-converter-page.test.ts`、`tests/contract/cr-943-slope-converter.contract.test.ts` | 場面 `SCN-460`〜`SCN-477` と、1.1 の 810 通りを β の読む路に当てる試験を足す。期待の値が変わる試験を直す |
+| `tests/unit/grs-json-converter/semver-1-to-2.test.ts`・`alpha-to-beta.test.ts`・`grs-json-convert.test.ts`、`tests/system/grs-json-converter-page.test.ts`、`tests/contract/cr-943-slope-converter.contract.test.ts` | 場面 `SCN-460`〜`SCN-477`・`SCN-484` と、1.1 の 810 通りを β の読む路に当てる試験を足す。期待の値が変わる試験を直す |
 | `tools/generate_startup_template.py` の入力、`demo/`・`docs/about/samples` の見本 | 1.x の名を持つ見本を、段 `JCS-3` で刷り直す |
 | `grsRelay` の版（`tools/artifact_versions.mjs`） | `x-grsChanges` は GRS Relay の入力なので、コードの束で `node tools/artifact_versions.mjs bump grsRelay` を打つ（検査 85。PR 315 の頭でも赤） |
 | `src/` の生成物（`grs-json-schema.ts`・`image-to-grs-json-prompt.json`） | `x-grsChanges` の差で `npm run gen` が書き直す |
@@ -179,6 +180,7 @@ develop の `GRS` で保存した別の 2.0.0 のファイルも、同じ順で�
 | `SCN-472`・`SCN-473` | 着手して終わっていないマイルストーンと、実績の日付が逆順のタスクを残す（決定 2） |
 | `SCN-474`・`SCN-475`・`SCN-476` | 完了率 0・100・120 の境界 |
 | `SCN-477` | 時刻が 0:00 の文書（決定 8） |
+| `SCN-484` | 期間のあるマイルストーン（決定 11） |
 
 ---
 
@@ -212,6 +214,17 @@ develop の `GRS` で保存した別の 2.0.0 のファイルも、同じ順で�
 
 - 検査 83 が、台帳の古いキーの名を「どこにも無い列」と数えるので、`.claude/skills/spec-graph-check/source-references-exempt.txt` に 4 行を理由つきで足し、`percentComplete` の行の理由を改めた（PR 315 と同じ扱い）。
 - 前と後の赤は、すべて PR 315 が既に出している。本 CR が足した赤は無い。
+
+PR 315 の頭 `e873b199` を取り込んだ後に、もう一度走らせた（2026-12-31 JST）。
+
+| 検査 | 前（PR 315） | 後（本 PR） |
+| --- | --- | --- |
+| `bash .claude/skills/spec-graph-check/check.sh` | `red: 11 23 24 18 20 27 26b 37 44 58 60 66 69 85 97`（頭 `263c19ad` で測った） | 同じ 15 個 |
+| 検査 97 の `below-unbuilt` | 430（同上） | 432 |
+| `npm run gen:check` の検査を 1 つずつ | 13 個が赤 | 同じ 13 個 |
+| 仕様・台帳・変換の仕様を読む試験（`npx vitest run`、53 ファイル） | 27 ファイル・72 件が赤 | 同じ 72 件 |
+| `npm run typecheck` | 1 件 | 同じ 1 件 |
+| 試作の変換を `CR-949` のコード `b1153794` の読む路に通す（commit していない） | — | 確かめの席の 1,872 通りと、期間のあるマイルストーン 936 通りで、断りは 0 |
 
 ---
 
