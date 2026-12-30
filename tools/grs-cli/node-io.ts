@@ -426,10 +426,13 @@ function writeFileIfUnchanged(
       }
       try {
         checkScheduleUnchanged(file, namedPath)
-        if (backupKind === 'withConversionBackup' || !checkRecentAutoBackup(path, clock.readCurrentTime())) return write(true, () => {})
+        const now = clock.readCurrentTime()
+        if (backupKind === 'withConversionBackup' || !checkRecentAutoBackup(path, now)) return write(true, () => {})
         try {
           return write(false, /** @purity semi-pure-mutable */ () => {
-            if (!checkRecentAutoBackup(path, clock.readCurrentTime())) throw new AutoBackupGoneError()
+            // Spec: IMPS-2253
+            // Why: the first clock reading stays in use, so a backup that only grew older still counts and a removed backup does not.
+            if (!checkRecentAutoBackup(path, now)) throw new AutoBackupGoneError()
           })
         } catch (error) {
           if (!(error instanceof AutoBackupGoneError)) throw error

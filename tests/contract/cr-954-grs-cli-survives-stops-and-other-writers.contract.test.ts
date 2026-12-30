@@ -1100,10 +1100,11 @@ describe('GRS CLI judges again at the replacement (IMPS-2243, IMPS-2245, IMPS-22
 
   // Spec: IMPS-2253
   it.each([
-    { age: '14 minutes 59 seconds', moved: 13 * 60_000 + 59_000, made: [] as string[] },
-    { age: '15 minutes', moved: 14 * 60_000, made: [PLAN.replace(/\.json$/, '-auto-bak-20261231-000500.json')] },
-  ])('IMPS-2253 a dated backup that is $age old at the replacement decides whether the edit makes its own',
-    async ({ moved: milliseconds, made }) => {
+    { age: '14 minutes 59 seconds', moved: 13 * 60_000 + 59_000 },
+    { age: '15 minutes', moved: 14 * 60_000 },
+    { age: '16 minutes', moved: 15 * 60_000 },
+  ])('IMPS-2253 a counted dated backup that becomes $age old during the call still serves: the edit makes none',
+    async ({ moved: milliseconds }) => {
       const folder = makeFolder({ [PLAN]: CURRENT, [DATED_RECENT]: 'recent at the start' })
       const stamp = await stampOfFile(folder)
       const clock = fakeClock()
@@ -1111,9 +1112,24 @@ describe('GRS CLI judges again at the replacement (IMPS-2243, IMPS-2245, IMPS-22
       const ran = await runCli(folder, editOf(stamp), { clock })
       expect(came(), 'the chosen moment came').toBe(true)
       expect(ran.code, `${ran.stdout}\n${ran.stderr}`).toBe(0)
-      expect(readdirSync(folder).sort()).toEqual([PLAN, BAK, DATED_RECENT, ...made].sort())
-      for (const name of made) expect(bytesIn(folder, name)).toBe(CURRENT)
+      expect(readdirSync(folder).sort()).toEqual([PLAN, BAK, DATED_RECENT].sort())
+      expect(bytesIn(folder, DATED_RECENT)).toBe('recent at the start')
+      expect(bytesIn(folder, BAK)).toBe(CURRENT)
+      expect(taskIn(folder, 2)['name']).toBe('by this call')
     })
+
+  // Spec: IMPS-2253
+  it('IMPS-2253 a dated backup already 15 minutes old at the start does not count: the edit makes its own', async () => {
+    const folder = makeFolder({ [PLAN]: CURRENT, [DATED_RECENT]: 'old at the start' })
+    const stamp = await stampOfFile(folder)
+    const made = PLAN.replace(/\.json$/, '-auto-bak-20261231-000500.json')
+    const ran = await runCli(folder, editOf(stamp), { clock: fakeClock(new Date(2026, 11, 31, 0, 5, 0)) })
+    expect(ran.code, `${ran.stdout}\n${ran.stderr}`).toBe(0)
+    expect(readdirSync(folder).sort()).toEqual([PLAN, BAK, DATED_RECENT, made].sort())
+    expect(bytesIn(folder, DATED_RECENT)).toBe('old at the start')
+    expect(bytesIn(folder, made)).toBe(CURRENT)
+    expect(bytesIn(folder, BAK)).toBe(CURRENT)
+  })
 
   // Spec: IMPS-2243, IMPS-2245, IMPS-2250
   it.each([true, false])(
