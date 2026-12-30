@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import {
   CURRENT_VERSION, DESIGN, JOINT_TEST, PLAN, UNIT_TEST, answerOf, documentOf, folderOf, makeFolder, refusalOf, removeFolders,
-  renameOf, requestOf, runCli, taskOf, textOf, type Loose, type Ran, type RunOptions,
+  renameOf, requestOf, runCli, stampOfFile, taskOf, textOf, type Loose, type Ran, type RunOptions,
 } from './cr-954-grs-cli-fixtures'
 
 afterEach(removeFolders)
@@ -192,6 +192,31 @@ describe('GRS CLI refuses in the shape of GRS Relay (FR-399)', () => {
     expect(refusalOf(ran)['reason']).not.toBe('staleStamp')
   })
 
+  // Spec: IMPS-2240, IMPS-2269, AG-2
+  it.each([
+    { member: 'applyCommands', sent: 'an empty stamp', held: 'a', isStamped: true },
+    { member: 'applyCommands', sent: 'an empty stamp', held: 'no', isStamped: false },
+    { member: 'applyCommands', sent: 'a stamp without lastEditedBy', held: 'a', isStamped: true },
+    { member: 'applyCommands', sent: 'a stamp without lastEditedBy', held: 'no', isStamped: false },
+    { member: 'applyFixProposals', sent: 'an empty stamp', held: 'a', isStamped: true },
+    { member: 'applyFixProposals', sent: 'an empty stamp', held: 'no', isStamped: false },
+    { member: 'applyFixProposals', sent: 'a stamp without lastEditedBy', held: 'a', isStamped: true },
+    { member: 'applyFixProposals', sent: 'a stamp without lastEditedBy', held: 'no', isStamped: false },
+  ])('IMPS-2240 $member with $sent on a schedule with $held documentStamp is staleStamp with the stamp of the file',
+    async ({ member, sent, isStamped }) => {
+      const plan = planOf()
+      if (!isStamped) delete plan['documentStamp']
+      const folder = makeFolder({ [PLAN]: textOf(plan) })
+      const before = folderOf(folder)
+      const stamp = await stampOfFile(folder)
+      const { lastEditedBy: _editor, ...times } = stamp
+      const expected = sent === 'an empty stamp' ? {} : times
+      const args = member === 'applyCommands' ? applyOf(undefined, expected) : fixOf('[]', expected)
+      const refusal = expectRefused(await runCli(folder, args), member, 'page', 'staleStamp', 1)
+      expect(refusal['stamp']).toEqual(stamp)
+      expect(folderOf(folder)).toEqual(before)
+    })
+
   // Spec: IMPS-2243, IMPS-2269
   it('IMPS-2243 the refusal about a read-only .bak names the .bak, not the schedule', async () => {
     const folder = makeFolder({ [PLAN]: CURRENT, [`${PLAN}.bak`]: 'earlier' })
@@ -305,6 +330,44 @@ describe('GRS CLI tells where a conversion refusal stands and quotes no value (F
       expect(JSON.stringify(valueAt(alpha, fault['jsonPointer']))).toContain(BAD)
     }
     expect(ran.stdout).not.toContain(BAD)
+    expect(folderOf(folder)).toEqual(before)
+  })
+
+  /** @purity pure */
+  function unconvertible(): string {
+    const alpha = JSON.parse(ALPHA) as Loose
+    alpha['schedule'].baselineTasks = [{ uid: 1, start: BAD, finish: '2026-06-24T17:00:00' }]
+    return textOf(alpha)
+  }
+
+  // Spec: IMPS-2163, IMPS-2168, IMPS-2269
+  it('IMPS-2168 validateDocument answers an alpha file that cannot be converted as one schemaViolation', async () => {
+    const folder = makeFolder({ [PLAN]: unconvertible() })
+    const before = folderOf(folder)
+    const ran = await runCli(folder, ['validateDocument', PLAN])
+    expect(ran.code, `${ran.stdout}\n${ran.stderr}`).toBe(0)
+    const answer = answerOf(ran)
+    expect(answer['isAccepted']).toBe(true)
+    const [schema, ...others] = answer['checks'] as Loose[]
+    expect(schema).toMatchObject({ checkKind: 'schemaViolation', hasRun: true, problemCount: 1, problemTaskUids: [] })
+    expect(others).toHaveLength(6)
+    for (const check of others) expect(check).toMatchObject({ hasRun: false, problemCount: null, problemTaskUids: [] })
+    expect(ran.stderr).toContain('/schedule/baselineTasks/0')
+    expect(ran.stdout).not.toContain(BAD)
+    expect(folderOf(folder)).toEqual(before)
+  })
+
+  // Spec: IMPS-2269
+  it.each<{ member: string; args: string[] }>([
+    { member: 'readTasks', args: ['readTasks', PLAN] },
+    { member: 'readStamp', args: ['readStamp', PLAN] },
+    { member: 'applyCommands', args: applyOf() },
+    { member: 'exportJson', args: exportOf('out.json') },
+  ])('IMPS-2269 $member still refuses an alpha file that cannot be converted', async ({ member, args }) => {
+    const folder = makeFolder({ [PLAN]: unconvertible() })
+    const before = folderOf(folder)
+    const refusal = expectRefused(await runCli(folder, args), member, 'page', 'schemaViolation', 1)
+    expect(refusal['documentFaults']).not.toEqual([])
     expect(folderOf(folder)).toEqual(before)
   })
 })

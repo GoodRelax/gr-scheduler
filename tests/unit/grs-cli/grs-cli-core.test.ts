@@ -1448,7 +1448,7 @@ async function simulateInheritedStagedGroup(run: () => Promise<void>): Promise<v
   )
 }
 
-/** @purity semi-pure */
+/** @purity non-pure */
 function keptDatedBackupIn(folder: string, pattern: RegExp = DATED_BACKUP_PATTERN): string {
   const names = readdirSync(folder).filter((name) => pattern.test(name))
   expect(names).toHaveLength(1)

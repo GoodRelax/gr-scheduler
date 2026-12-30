@@ -44,6 +44,14 @@ class AutoBackupKeptError extends Error {
   }
 }
 
+// Why: another GRS CLI removes the dated backup of a failed write, and this write counted on that dated backup.
+class AutoBackupGoneError extends Error {
+  /** @purity pure */
+  constructor() {
+    super('the dated backup of another GRS CLI is gone')
+  }
+}
+
 interface ExportSource {
   readonly file: ScheduleFile
   readonly namedPath: string
@@ -189,7 +197,8 @@ function hasExportSourceChanged({ namedPath, file }: ExportSource): boolean {
     return !isSameFileIdentity(file.snapshot.identity, identity) || !bytes.equals(file.snapshot.bytes)
   } catch (error) {
     if (['ENOENT', 'ENOTDIR', 'EISDIR', 'ELOOP'].some((code) => hasErrorCode(error, code))) return true
-    throw error
+    // Why: the export reports every error under the name of the export, so the name of the schedule is put here.
+    throw new Error(fileErrorMessageOf(error, file.givenName, [namedPath, file.path]), { cause: error })
   }
 }
 
@@ -289,6 +298,7 @@ function publishSchedule(
   file: ScheduleFile,
   namedPath: string,
   stagedBackupPath: string,
+  checkAutoBackup: () => void,
 ): PublishedFileOutcome {
   const { path, givenName, stagedPath } = files
   checkScheduleUnchanged(file, namedPath, true)
@@ -299,6 +309,7 @@ function publishSchedule(
     backupSourcePath: stagedBackupPath,
     /** @purity non-pure */
     publishDestination() {
+      checkAutoBackup()
       checkScheduleUnchanged(file, namedPath, true)
       renameSync(stagedPath, path)
     },
@@ -319,12 +330,24 @@ function primaryErrorOf(error: unknown): unknown {
 // Spec: IMPS-2245, IMPS-2252
 /** @purity pure */
 function otherWriterOutcomeOf(error: unknown): Extract<ScheduleWriteOutcome, { readonly kind: 'fileChanged' }> | undefined {
-  if (error instanceof AutoBackupKeptError) {
-    const outcome = otherWriterOutcomeOf(error.writeError)
-    return outcome === undefined ? undefined : { ...outcome, autoBackupName: error.autoBackupName }
+  const isAutoBackupKept = error instanceof AutoBackupKeptError
+  const writeError = isAutoBackupKept ? error.writeError : error
+  if (!isAutoBackupKept && !isOtherWriterError(primaryErrorOf(writeError))) return undefined
+  return {
+    kind: 'fileChanged',
+    ...(writeError instanceof PublicationRecoveryError ? { recoveryMessage: writeError.recoveryMessage } : {}),
+    ...(isAutoBackupKept ? { autoBackupName: error.autoBackupName } : {}),
   }
-  if (!isOtherWriterError(primaryErrorOf(error))) return undefined
-  return error instanceof PublicationRecoveryError ? { kind: 'fileChanged', recoveryMessage: error.recoveryMessage } : { kind: 'fileChanged' }
+}
+
+/** @purity semi-pure-mutable */
+function hasScheduleChanged(file: ScheduleFile, namedPath: string): boolean {
+  try {
+    checkScheduleUnchanged(file, namedPath, true)
+    return false
+  } catch (error) {
+    return error instanceof ScheduleChangedError
+  }
 }
 
 // Spec: IMPS-2250, IMPS-2252
@@ -332,6 +355,7 @@ function otherWriterOutcomeOf(error: unknown): Extract<ScheduleWriteOutcome, { r
 /** @purity non-pure */
 function keepAutoBackup<T extends object>(
   file: ScheduleFile,
+  namedPath: string,
   stagedPath: string,
   directory: string,
   clock: Clock,
@@ -346,7 +370,7 @@ function keepAutoBackup<T extends object>(
       return { ...publish(), autoBackupName: nameOf(backupPath) }
     } catch (error) {
       // Why: another GRS CLI can have counted this dated backup and made none, so the backup may be the only one of the write that landed.
-      if (isOtherWriterError(primaryErrorOf(error))) throw new AutoBackupKeptError(nameOf(backupPath), error)
+      if (isOtherWriterError(primaryErrorOf(error)) || hasScheduleChanged(file, namedPath)) throw new AutoBackupKeptError(nameOf(backupPath), error)
       try {
         removeOwnedFile(backupPath, identity)
       } catch {
@@ -377,20 +401,32 @@ function writeFileIfUnchanged(
   return runFilePublication<ScheduleWriteOutcome>(files, resolvedPaths,
     /** @purity non-pure */
     (keepFile) => {
-      try {
-        checkScheduleUnchanged(file, namedPath)
-        const isAutoBackupNeeded = backupKind === 'withConversionBackup' || !hasRecentAutoBackup(path, clock.readCurrentTime())
+      /** @purity non-pure */
+      const write = (isAutoBackupNeeded: boolean, checkAutoBackup: () => void): PublishedFileOutcome & AutoBackup => {
         /** @purity non-pure */
-        const publish = (): PublishedFileOutcome => publishSchedule(files, file, namedPath, stagedBackupPath)
+        const publish = (): PublishedFileOutcome => publishSchedule(files, file, namedPath, stagedBackupPath, checkAutoBackup)
         return stageAndPublishFile(stagedPath, replacement,
           () => stageAndPublishFile(stagedBackupPath, snapshot.bytes,
-            () => isAutoBackupNeeded ? keepAutoBackup(file, stagedAutoBackupPath, directory, clock, keepFile, publish) : publish(),
+            () => isAutoBackupNeeded ? keepAutoBackup(file, namedPath, stagedAutoBackupPath, directory, clock, keepFile, publish) : publish(),
             keepFile,
             () => keepScheduleMetadata(file, stagedBackupPath),
           ),
           keepFile,
           () => keepScheduleMetadata(file, stagedPath),
         )
+      }
+      try {
+        checkScheduleUnchanged(file, namedPath)
+        const now = clock.readCurrentTime()
+        if (backupKind === 'withConversionBackup' || !hasRecentAutoBackup(path, now)) return write(true, () => {})
+        try {
+          return write(false, /** @purity semi-pure-mutable */ () => {
+            if (!hasRecentAutoBackup(path, now)) throw new AutoBackupGoneError()
+          })
+        } catch (error) {
+          if (!(error instanceof AutoBackupGoneError)) throw error
+          return write(true, () => {})
+        }
       } catch (error) {
         const outcome = otherWriterOutcomeOf(error)
         if (outcome === undefined) throw error

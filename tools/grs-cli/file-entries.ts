@@ -36,16 +36,29 @@ export function removeFile(path: string): void {
   if (readDirectoryEntry(path) !== undefined) throw new Error('the file is still there after the removal')
 }
 
+/** @purity semi-pure-mutable */
+export function isOwnedFile(path: string, identity: FileIdentity): boolean {
+  const entry = readDirectoryEntry(path)
+  return entry !== undefined && isSameFileIdentity(identity, identityOf(entry))
+}
+
 /** @purity non-pure */
 export function removeOwnedFile(path: string, identity: FileIdentity): void {
+  if (isOwnedFile(path, identity)) removeFile(path)
+}
+
+// Why: another program can write into the reserved file, so only an empty reserved file is replaced or removed.
+/** @purity semi-pure-mutable */
+function isReservedFileEmpty(path: string, reserved: FileIdentity): boolean {
   const entry = readDirectoryEntry(path)
-  if (entry !== undefined && isSameFileIdentity(identity, identityOf(entry))) removeFile(path)
+  return entry !== undefined && isSameFileIdentity(reserved, identityOf(entry)) && entry.size === 0n
 }
 
 // Why: a rename gives the name to complete bytes with their mode and owner, so a stop leaves at most an empty file, never a part.
-// Trap: a file system without hard links can give the renamed file another inode, so the entry is read after the rename.
+// Trap: a file system without hard links can give the renamed file another inode, and another program can replace the file at once,
+// Trap: so the open descriptor tells the identity of the renamed file, never the path.
 /** @purity non-pure */
-function moveOntoReservedName(sourcePath: string, source: BigIntStats, path: string): FileIdentity {
+function moveOntoReservedName(sourcePath: string, path: string): FileIdentity {
   const descriptor = openSync(path, 'wx')
   let reserved: FileIdentity | undefined
   try {
@@ -54,24 +67,25 @@ function moveOntoReservedName(sourcePath: string, source: BigIntStats, path: str
     } finally {
       closeSync(descriptor)
     }
-    const entry = readDirectoryEntry(path)
-    if (entry === undefined || !isSameFileIdentity(reserved, identityOf(entry))) {
-      throw Object.assign(new Error(`another program took ${path}`), { code: 'EEXIST' })
+    const sourceDescriptor = openSync(sourcePath, 'r')
+    try {
+      if (!isReservedFileEmpty(path, reserved)) throw Object.assign(new Error(`another program took ${path}`), { code: 'EEXIST' })
+      renameSync(sourcePath, path)
+      return identityOf(fstatSync(sourceDescriptor, { bigint: true }))
+    } finally {
+      closeSync(sourceDescriptor)
     }
-    renameSync(sourcePath, path)
   } catch (error) {
     removeReservedFile(path, reserved, error)
     throw error
   }
-  const placed = readDirectoryEntry(path)
-  return placed?.size === source.size && placed.mtimeNs === source.mtimeNs ? identityOf(placed) : identityOf(source)
 }
 
 /** @purity non-pure */
 function removeReservedFile(path: string, reserved: FileIdentity | undefined, reason: unknown): void {
   try {
     if (reserved === undefined) removeFile(path)
-    else removeOwnedFile(path, reserved)
+    else if (isReservedFileEmpty(path, reserved)) removeFile(path)
   } catch {
     const message = reason instanceof Error ? reason.message : String(reason)
     throw new Error(`${message}. An empty file remains at ${path}`, { cause: reason })
@@ -87,7 +101,7 @@ export function placeWithoutReplacing(sourcePath: string, path: string): FileIde
     linkSync(sourcePath, path)
   } catch (error) {
     if (hasErrorCode(error, 'EEXIST')) throw error
-    return moveOntoReservedName(sourcePath, source, path)
+    return moveOntoReservedName(sourcePath, path)
   }
   return identityOf(source)
 }

@@ -161,12 +161,8 @@ class RelayCallError extends Error {}
 // Why: validateDocument answers the schema faults of a file, and every other command refuses the file (IMPS-2269).
 class SchemaFaultError extends CliRefusalError {
   /** @purity pure */
-  constructor(givenName: string, readonly faults: FailedDecoding['faults']) {
-    super({
-      cause: 'scheduleSchemaInvalid',
-      message: `GRS CLI cannot open ${givenName}: the content does not fit the GRS JSON Schema. documentFaults lists the values to correct.`,
-      details: { documentFaults: schemaFaultsOf(faults) },
-    })
+  constructor(message: string, readonly faults: FailedDecoding['faults']) {
+    super({ cause: 'scheduleSchemaInvalid', message, details: { documentFaults: schemaFaultsOf(faults) } })
   }
 }
 
@@ -464,12 +460,9 @@ function invocationOf(tool: ToolDefinition, args: readonly string[]): Invocation
 // Spec: IMPS-2269
 // Trap: the message of the converter quotes values of the schedule, so only the fault without a value goes on.
 /** @purity pure */
-function conversionRefusalOf(givenName: string, fault = { jsonPointer: '', message: 'The converter stopped on an unexpected value.' }): CliRefusal {
-  return {
-    cause: 'scheduleSchemaInvalid',
-    message: `GRS CLI cannot convert ${givenName} to GRS JSON ${GREATEST_KNOWN}. ${fault.message}`,
-    details: { documentFaults: [{ ...fault, reason: 'schemaViolation' }] },
-  }
+function conversionFaultErrorOf(givenName: string, fault = { jsonPointer: '', message: 'The converter stopped on an unexpected value.' }): SchemaFaultError {
+  const message = `GRS CLI cannot convert ${givenName} to GRS JSON ${GREATEST_KNOWN}. ${fault.message}`
+  return new SchemaFaultError(message, [{ at: fault.jsonPointer, what: fault.message }])
 }
 
 /** @purity pure */
@@ -491,7 +484,7 @@ function scheduleConversionOf(text: string, givenName: string): ScheduleConversi
   const newest = newestIndex(VERSIONS)
   if (detected.kind !== 'version' || detected.index >= newest) return { text, notices: [], ...sourceVersion }
   const converted = convertBetween(VERSIONS, parsed, detected.index, newest)
-  if (!converted.ok) throw new CliRefusalError(conversionRefusalOf(givenName, converted.fault))
+  if (!converted.ok) throw conversionFaultErrorOf(givenName, converted.fault)
   const target = VERSIONS.versions[newest]!.value
   return {
     text: JSON.stringify(converted.doc),
@@ -706,7 +699,10 @@ function openDocument(original: string, givenName: string, io: CliIo): Pick<Open
   const reading = documentFromJson(text, GREATEST_KNOWN)
   if (!reading.ok && reading.reason === NEWER_FORMAT_REASON) throw new CliRefusalError(newerFormatRefusalOf(givenName, reading.faults))
   for (const notice of notices) io.writeStderr(notice)
-  if (!reading.ok) throw new SchemaFaultError(givenName, reading.faults)
+  if (!reading.ok) {
+    const message = `GRS CLI cannot open ${givenName}: the content does not fit the GRS JSON Schema. documentFaults lists the values to correct.`
+    throw new SchemaFaultError(message, reading.faults)
+  }
   // Trap: the codec can open a newer minor or patch version when every field is understood.
   if (reading.formatVersion === 'newerThanKnown') throw new CliRefusalError(newerFormatRefusalOf(givenName, []))
   if (reading.recountedCount > 0) io.writeStderr(recountNoticeOf(reading.recountedCount))

@@ -1,7 +1,7 @@
 // File: cr-954-grs-cli-survives-stops-and-other-writers.contract.test: CR-954: GRS CLI beside another writer, stopped at any file change, and without hard links.
 
 import { spawnSync } from 'node:child_process'
-import { chmodSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { chmodSync, readFileSync, readdirSync, renameSync, statSync, unlinkSync, utimesSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
@@ -13,7 +13,7 @@ import {
 } from './cr-954-grs-cli-fixtures'
 
 const hooks = vi.hoisted(() => ({
-  before: undefined as ((call: string, to: string) => void) | undefined,
+  before: undefined as ((call: string, to: string, from?: string) => void) | undefined,
   after: undefined as ((call: string, to: string) => void) | undefined,
   refusesLinks: false,
   refusedLinks: 0,
@@ -29,6 +29,7 @@ vi.mock('node:fs',
       linkSync: (from: string, to: string) => {
         if (hooks.refusesLinks) {
           hooks.refusedLinks += 1
+          hooks.before?.('refusedLink', to, from)
           throw Object.assign(new Error('this file system has no hard links'), { code: 'EPERM' })
         }
         hooks.before?.('place', to)
@@ -38,6 +39,7 @@ vi.mock('node:fs',
       /** @purity non-pure */
       openSync: (path: string, flags: string | number, mode?: number) => {
         hooks.before?.(flags === 'wx' ? 'place' : 'look', path)
+        if (flags !== 'wx') hooks.before?.('open', path)
         const descriptor = fs.openSync(path, flags, mode)
         if (flags === 'wx') hooks.after?.('place', path)
         return descriptor
@@ -61,6 +63,7 @@ vi.mock('node:fs',
       renameSync: (from: string, to: string) => {
         hooks.before?.('rename', to)
         fs.renameSync(from, to)
+        hooks.after?.('rename', to)
       },
     }
   },
@@ -654,5 +657,269 @@ describe('GRS CLI on a file system without hard links (IMPS-2243, IMPS-2252, IMP
     )
     expect(ran.code).toBe(1)
     expect(refusalOf(ran)['reason']).toBe('fileExists')
+  })
+})
+
+// Why: the fixed clock of runCli reads 2026-12-30 23:51:00, so these are the names of its dated backups.
+const DATED_NOW = PLAN.replace(/\.json$/, '-auto-bak-20261230-235100.json')
+const DATED_NEXT_SECOND = PLAN.replace(/\.json$/, '-auto-bak-20261230-235101.json')
+const DATED_RECENT = PLAN.replace(/\.json$/, '-auto-bak-20261230-235000.json')
+const THEIRS = 'written by another program'
+const WHOLE_SECOND = 1_700_000_000
+
+/** @purity pure */
+function editOf(stamp: Loose): string[] {
+  return ['applyCommands', PLAN, '--request', requestOf([renameOf(2, 'by this call')], stamp)]
+}
+
+const OVERWRITE = ['exportJson', PLAN, '--fileName', OUT, '--canOverwrite', 'true']
+
+// Why: the other file is made before it takes the name, so it never has the identity of the file it replaces.
+/** @purity non-pure */
+function replaceByAnother(folder: string, name: string, content: string, seconds?: number): void {
+  const made = join(folder, 'theirs.part')
+  writeFileSync(made, content)
+  if (seconds !== undefined) utimesSync(made, seconds, seconds)
+  renameSync(made, join(folder, name))
+}
+
+/** @purity non-pure */
+function once(folder: string, call: string, name: string, act: () => void): () => boolean {
+  let isDone = false
+  hooks.after = (made, to) => {
+    if (isDone || made !== call || resolve(to) !== join(folder, name)) return
+    isDone = true
+    act()
+  }
+  return () => isDone
+}
+
+/** @purity semi-pure-mutable */
+function expectKeptElsewhere(folder: string, ran: Ran, content: string): void {
+  const holders = readdirSync(folder).filter((entry) => bytesIn(folder, entry) === content)
+  expect(holders, `left: ${readdirSync(folder).join(', ')}`).toHaveLength(1)
+  expect(ran.stderr).toContain(holders[0])
+}
+
+describe('GRS CLI never takes the file of another program for its own (IMPS-2243, IMPS-2250, IMPS-2257)', () => {
+  // Spec: IMPS-2243, IMPS-2250, IMPS-2257
+  it.each([
+    { call: 'an edit', target: PLAN, kept: CURRENT, reason: 'fileChanged' },
+    { call: 'an overwriting export', target: OUT, kept: EARLIER_EXPORT, reason: 'saveFolderUnavailable' },
+  ])(
+    'IMPS-2257 without hard links, $call keeps a .bak of another program that has the size and time of its own .bak',
+    async ({ target, kept, reason }) => {
+      const folder = makeFolder(target === OUT ? { [PLAN]: CURRENT, [OUT]: EARLIER_EXPORT } : { [PLAN]: CURRENT })
+      const stamp = await stampOfFile(folder)
+      const bak = `${target}.bak`
+      const theirs = 'x'.repeat(Buffer.byteLength(kept))
+      hooks.refusesLinks = true
+      hooks.before = (made, to, from) => {
+        if (made === 'refusedLink' && resolve(to) === join(folder, bak)) utimesSync(from!, WHOLE_SECOND, WHOLE_SECOND)
+      }
+      const came = once(folder, 'rename', bak, () => replaceByAnother(folder, bak, theirs, WHOLE_SECOND))
+      const ran = await runCli(folder, target === OUT ? OVERWRITE : editOf(stamp))
+      expect(came(), 'the chosen moment came').toBe(true)
+      expect(ran.code, ran.stderr).toBe(1)
+      expect(refusalOf(ran)['reason']).toBe(reason)
+      expect(readdirSync(folder), ran.stderr).toContain(bak)
+      expect(bytesIn(folder, bak)).toBe(theirs)
+      expect(bytesIn(folder, target)).toBe(kept)
+    })
+
+  // Spec: IMPS-2252
+  it('IMPS-2252 without hard links, a reserved dated name that another program writes into keeps that content', async () => {
+    const folder = makeFolder({ [PLAN]: CURRENT })
+    const stamp = await stampOfFile(folder)
+    hooks.refusesLinks = true
+    const came = once(folder, 'place', DATED_NOW, () => writeFileSync(join(folder, DATED_NOW), THEIRS))
+    const ran = await runCli(folder, editOf(stamp))
+    expect(came(), 'the chosen moment came').toBe(true)
+    expect(ran.code, ran.stderr).toBe(0)
+    expect(readdirSync(folder).sort()).toEqual([PLAN, BAK, DATED_NOW, DATED_NEXT_SECOND].sort())
+    expect(bytesIn(folder, DATED_NOW)).toBe(THEIRS)
+    expect(bytesIn(folder, DATED_NEXT_SECOND)).toBe(CURRENT)
+    expect(bytesIn(folder, BAK)).toBe(CURRENT)
+    expect(ran.stderr).toContain(DATED_NEXT_SECOND)
+  })
+
+  // Spec: IMPS-2243, IMPS-2250
+  it.each([true, false])(
+    'IMPS-2243 without hard links, a reserved .bak that another program writes into is fileChanged (earlier .bak: %s)',
+    async (hasEarlier) => {
+      const folder = makeFolder(hasEarlier ? { [PLAN]: CURRENT, [BAK]: EARLIER_BAK } : { [PLAN]: CURRENT })
+      const stamp = await stampOfFile(folder)
+      hooks.refusesLinks = true
+      const came = once(folder, 'place', BAK, () => writeFileSync(join(folder, BAK), THEIRS))
+      const ran = await runCli(folder, editOf(stamp))
+      expect(came(), 'the chosen moment came').toBe(true)
+      expect(ran.code, ran.stderr).toBe(1)
+      expect(refusalOf(ran)['reason']).toBe('fileChanged')
+      expect(bytesIn(folder, PLAN)).toBe(CURRENT)
+      expect(readdirSync(folder)).toContain(BAK)
+      expect(bytesIn(folder, BAK)).toBe(THEIRS)
+      if (hasEarlier) expectKeptElsewhere(folder, ran, EARLIER_BAK)
+    })
+
+  // Spec: IMPS-2258
+  it('IMPS-2258 without hard links, a reserved export name that another program writes into is fileExists', async () => {
+    const folder = makeFolder({ [PLAN]: CURRENT })
+    hooks.refusesLinks = true
+    const came = once(folder, 'place', OUT, () => writeFileSync(join(folder, OUT), THEIRS))
+    const ran = await runCli(folder, ['exportJson', PLAN, '--fileName', OUT])
+    expect(came(), 'the chosen moment came').toBe(true)
+    expect(ran.code, ran.stderr).toBe(1)
+    expect(refusalOf(ran)['reason']).toBe('fileExists')
+    expect(readdirSync(folder).sort()).toEqual([PLAN, OUT].sort())
+    expect(bytesIn(folder, OUT)).toBe(THEIRS)
+  })
+
+  const LOSSES = [
+    { how: 'removed', isReplaced: false },
+    { how: 'replaced', isReplaced: true },
+  ].flatMap((row) => [{ ...row, hasEarlier: true }, { ...row, hasEarlier: false }])
+
+  // Spec: IMPS-2243, IMPS-2245, IMPS-2250
+  it.each(LOSSES)(
+    'IMPS-2243 an edit whose new .bak another program $how is fileChanged and keeps the schedule (earlier .bak: $hasEarlier)',
+    async ({ isReplaced, hasEarlier }) => {
+      const folder = makeFolder(hasEarlier ? { [PLAN]: CURRENT, [BAK]: EARLIER_BAK } : { [PLAN]: CURRENT })
+      const stamp = await stampOfFile(folder)
+      const came = once(folder, 'place', BAK, () => {
+        if (isReplaced) replaceByAnother(folder, BAK, THEIRS)
+        else unlinkSync(join(folder, BAK))
+      })
+      const ran = await runCli(folder, editOf(stamp))
+      expect(came(), 'the chosen moment came').toBe(true)
+      expect(ran.code, ran.stderr).toBe(1)
+      expect(refusalOf(ran)['reason']).toBe('fileChanged')
+      expect(bytesIn(folder, PLAN)).toBe(CURRENT)
+      expect(bytesIn(folder, DATED_NOW)).toBe(CURRENT)
+      expect(ran.stderr).toContain(DATED_NOW)
+      const expected = [PLAN, DATED_NOW, ...(isReplaced || hasEarlier ? [BAK] : [])]
+      if (isReplaced) {
+        expect(bytesIn(folder, BAK)).toBe(THEIRS)
+        if (hasEarlier) expectKeptElsewhere(folder, ran, EARLIER_BAK)
+        else expect(readdirSync(folder).sort()).toEqual(expected.sort())
+      } else {
+        expect(readdirSync(folder).sort()).toEqual(expected.sort())
+        if (hasEarlier) expect(bytesIn(folder, BAK)).toBe(EARLIER_BAK)
+      }
+    })
+
+  // Spec: IMPS-2257, IMPS-2258, IMPS-2250
+  it.each(LOSSES)(
+    'IMPS-2257 an overwriting export whose new .bak another program $how keeps the export (earlier .bak: $hasEarlier)',
+    async ({ isReplaced, hasEarlier }) => {
+      const bak = `${OUT}.bak`
+      const folder = makeFolder(hasEarlier
+        ? { [PLAN]: CURRENT, [OUT]: EARLIER_EXPORT, [bak]: EARLIER_BAK }
+        : { [PLAN]: CURRENT, [OUT]: EARLIER_EXPORT })
+      const came = once(folder, 'place', bak, () => {
+        if (isReplaced) replaceByAnother(folder, bak, THEIRS)
+        else unlinkSync(join(folder, bak))
+      })
+      const ran = await runCli(folder, OVERWRITE)
+      expect(came(), 'the chosen moment came').toBe(true)
+      expect(ran.code, ran.stderr).toBe(1)
+      expect(refusalOf(ran)).toMatchObject({ refusedBy: 'relay', reason: 'saveFolderUnavailable' })
+      expect(refusalOf(ran)['message']).toContain(`another program changed ${bak}`)
+      expect(bytesIn(folder, OUT)).toBe(EARLIER_EXPORT)
+      expect(bytesIn(folder, PLAN)).toBe(CURRENT)
+      const expected = [PLAN, OUT, ...(isReplaced || hasEarlier ? [bak] : [])]
+      if (isReplaced) {
+        expect(bytesIn(folder, bak)).toBe(THEIRS)
+        if (hasEarlier) expectKeptElsewhere(folder, ran, EARLIER_BAK)
+        else expect(readdirSync(folder).sort()).toEqual(expected.sort())
+      } else {
+        expect(readdirSync(folder).sort()).toEqual(expected.sort())
+        if (hasEarlier) expect(bytesIn(folder, bak)).toBe(EARLIER_BAK)
+      }
+    })
+})
+
+describe('GRS CLI checks the dated backups and the writers again before it answers (IMPS-2245, IMPS-2253)', () => {
+  // Spec: IMPS-2253
+  it.each([true, false])(
+    'IMPS-2253 an edit whose counted dated backup is gone before the replacement makes its own (earlier .bak: %s)',
+    async (hasEarlier) => {
+      const files: Record<string, string> = { [PLAN]: CURRENT, [DATED_RECENT]: 'the dated backup of another GRS CLI' }
+      if (hasEarlier) files[BAK] = EARLIER_BAK
+      const folder = makeFolder(files)
+      const stamp = await stampOfFile(folder)
+      const came = once(folder, 'place', BAK, () => unlinkSync(join(folder, DATED_RECENT)))
+      const ran = await runCli(folder, editOf(stamp))
+      expect(came(), 'the chosen moment came').toBe(true)
+      expect(ran.code, `${ran.stdout}\n${ran.stderr}`).toBe(0)
+      expect(readdirSync(folder).sort()).toEqual([PLAN, BAK, DATED_NOW].sort())
+      expect(bytesIn(folder, DATED_NOW)).toBe(CURRENT)
+      expect(bytesIn(folder, BAK)).toBe(CURRENT)
+      expect(taskIn(folder, 2)['name']).toBe('by this call')
+      expect(ran.stderr).toContain(DATED_NOW)
+    })
+
+  // Spec: IMPS-2245, IMPS-2250
+  it.each([true, false])(
+    'SCN-492 a failed rename after another program wrote the schedule is fileChanged and keeps the dated backup (earlier .bak: %s)',
+    async (hasEarlier) => {
+      const folder = makeFolder(hasEarlier ? { [PLAN]: CURRENT, [BAK]: EARLIER_BAK } : { [PLAN]: CURRENT })
+      const stamp = await stampOfFile(folder)
+      let hasFailed = false
+      hooks.before = (made, to) => {
+        if (hasFailed || made !== 'rename' || resolve(to) !== join(folder, PLAN)) return
+        hasFailed = true
+        writeFileSync(join(folder, PLAN), `${CURRENT}\n`)
+        throw Object.assign(new Error('EIO: refused by the test'), { code: 'EIO' })
+      }
+      const ran = await runCli(folder, editOf(stamp))
+      expect(hasFailed, 'the chosen failure came').toBe(true)
+      expect(ran.code, ran.stderr).toBe(1)
+      expect(refusalOf(ran)['reason']).toBe('fileChanged')
+      expect(bytesIn(folder, PLAN)).toBe(`${CURRENT}\n`)
+      expect(readdirSync(folder).sort()).toEqual([PLAN, DATED_NOW, ...(hasEarlier ? [BAK] : [])].sort())
+      expect(bytesIn(folder, DATED_NOW)).toBe(CURRENT)
+      if (hasEarlier) expect(bytesIn(folder, BAK)).toBe(EARLIER_BAK)
+      expect(ran.stderr).toContain(DATED_NOW)
+    })
+})
+
+describe('GRS CLI names the file that the OS refuses during an export (IMPS-2269)', () => {
+  // Spec: IMPS-2269
+  it.each([
+    { code: 'EBUSY', isOverwrite: false },
+    { code: 'EBUSY', isOverwrite: true },
+    { code: 'EACCES', isOverwrite: false },
+    { code: 'EACCES', isOverwrite: true },
+  ])('IMPS-2269 $code when the schedule is read again names the schedule (overwrite: $isOverwrite)', async ({ code, isOverwrite }) => {
+    const folder = makeFolder(isOverwrite ? { [PLAN]: CURRENT, [OUT]: EARLIER_EXPORT } : { [PLAN]: CURRENT })
+    const before = folderOf(folder)
+    let isStaged = false
+    let hasFailed = false
+    hooks.after = (made) => { if (made === 'write') isStaged = true }
+    hooks.before = (made, to) => {
+      if (!isStaged || made !== 'open' || resolve(to) !== join(folder, PLAN)) return
+      hasFailed = true
+      throw Object.assign(new Error(`${code}: refused by the test`), { code })
+    }
+    const ran = await runCli(folder, isOverwrite ? OVERWRITE : ['exportJson', PLAN, '--fileName', OUT])
+    hooks.before = undefined
+    expect(hasFailed, 'the chosen failure came').toBe(true)
+    expect(ran.code, ran.stderr).toBe(1)
+    const message = String(refusalOf(ran)['message'])
+    expect(message.startsWith(`${PLAN}: `), message).toBe(true)
+    if (code === 'EBUSY') expect(message).toBe(`${PLAN}: in use by another program`)
+    expect(folderOf(folder)).toEqual(before)
+  })
+
+  // Spec: IMPS-2269
+  it('IMPS-2269 EBUSY when the export takes its name names the export', async () => {
+    const folder = makeFolder({ [PLAN]: CURRENT, [OUT]: EARLIER_EXPORT })
+    hooks.before = (made, to) => {
+      if (made === 'rename' && resolve(to) === join(folder, OUT)) throw Object.assign(new Error('EBUSY: refused'), { code: 'EBUSY' })
+    }
+    const ran = await runCli(folder, OVERWRITE)
+    expect(ran.code, ran.stderr).toBe(1)
+    const message = String(refusalOf(ran)['message'])
+    expect(message.startsWith(`${OUT}: in use by another program`), message).toBe(true)
   })
 })

@@ -4,7 +4,7 @@ import { renameSync } from 'node:fs'
 import { isAbsolute, parse, relative } from 'node:path'
 
 import { BACKUP_SUFFIX, type FileIdentity, type PublishedFileOutcome } from './cli-io'
-import { placeWithoutReplacing, removeFile, removeOwnedFile } from './file-entries'
+import { isOwnedFile, placeWithoutReplacing, removeFile, removeOwnedFile } from './file-entries'
 import { fileErrorMessageOf, hasErrorCode } from './file-messages'
 
 export interface PublicationFiles {
@@ -21,7 +21,7 @@ interface PublicationActions {
 
 export class BackupConflictError extends Error {
   /** @purity pure */
-  constructor(givenName: string, options: ErrorOptions) {
+  constructor(givenName: string, options?: ErrorOptions) {
     super(`another program changed ${givenName}${BACKUP_SUFFIX}`, options)
   }
 }
@@ -172,8 +172,12 @@ function publicationEffectsOf(
     backUpDestination() {
       newBackupIdentity = runBackupStep(givenName, 'EEXIST', () => placeWithoutReplacing(actions.backupSourcePath, backupPath))
     },
+    // Spec: IMPS-2243, IMPS-2257
     /** @purity non-pure */
-    publishDestination: () => actions.publishDestination(),
+    publishDestination() {
+      if (newBackupIdentity !== undefined && !isOwnedFile(backupPath, newBackupIdentity)) throw new BackupConflictError(givenName)
+      actions.publishDestination()
+    },
     /** @purity non-pure */
     removeNewBackup() {
       if (newBackupIdentity !== undefined) removeOwnedFile(backupPath, newBackupIdentity)

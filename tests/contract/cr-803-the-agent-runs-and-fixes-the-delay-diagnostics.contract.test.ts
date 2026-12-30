@@ -297,6 +297,23 @@ describe('AM-32 issueDelayFixes -- the proposals land as one bundle, one undo st
     expect(state.document).toBe(held)
   })
 
+  // Spec: IMPS-2240, AG-2
+  it.each(['an empty stamp', 'a stamp without lastEditedBy'])(
+    'AG-2 applyFixProposals with %s is staleStamp, throws nothing and changes nothing',
+    (sent) => {
+      const state = stateOf(ONE_PARENT())
+      const api = apiOf(state)
+      const { lastEditedBy: _editor, ...times } = api.readStamp() as Loose
+      const held = state.document
+
+      const refusal = refusalOf(api.applyFixProposals((sent === 'an empty stamp' ? {} : times) as never, []))
+
+      expect(refusal['reason']).toBe('staleStamp')
+      expect(refusal['stamp']).toEqual(api.readStamp())
+      expect(state.document).toBe(held)
+    },
+  )
+
   it('with nothing to fix it is commandRefused and the document is not changed', () => {
     const state = stateOf(ONE_PARENT())
     const api = apiOf(state)
