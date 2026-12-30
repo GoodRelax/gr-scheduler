@@ -157,6 +157,7 @@
 | `IMPS-2267` | `--request` のファイルと標準入力も、UTF-8 でないと断らず、タスクの名を `U+FFFD` に替えて書き、終了コード 0 を返す | `malformedRequest` で断る |
 | `IMPS-2242` | スキーマだけを見る。`2027-02-30T08:00:00` を持つファイルを受け入れて書く | `FR-023` と同じ検査に通し、`documentInvalid` で断る |
 | `IMPS-2269` | 読み取り専用・控えを書けない・ファイルが無いなどの断りは、標準エラーの文だけで、JSON も `reason` も無い。`fileExists` は `fileName` を返す | 取次と同じ JSON を標準出力に返す。`fileExists` は `existingFilePath` を返す |
+| `IMPS-2269` | JSON として読めないファイルを `validateDocument` に渡すと、断らずに `schemaViolation` 1 件と終了コード 0 を返す | `openedFileUnreadable` で断り、終了コード 1 を返す。断らないのは、JSON として読めてスキーマに合わないファイルだけである |
 | `IMPS-2263` | 引数の誤りは、使い方の文だけを出す | `malformedRequest`（`relay`）の JSON も返す。終了コードは 2 のまま |
 | `IMPS-2255` | 出力先のフォルダが無いと断る | フォルダを作って書く |
 | `IMPS-2259` | `fileName` だけを返す | `savedFilePath`・`savedFileBytes`・`backupFilePath` を返す |
