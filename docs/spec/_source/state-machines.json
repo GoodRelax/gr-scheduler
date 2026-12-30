@@ -3065,7 +3065,7 @@
        "IN-4"
       ],
       "note": {
-       "ja": "画面の値の副作用 `tellFlowSurfaceClosed`。人が `×` か `Esc` で面を閉じた"
+       "ja": "画面の値の副作用 `tellFlowSurfaceClosed`。人が `×`・`Esc`・`U-72` のキャンセル（`IC-52`）で面を閉じた"
       }
      },
      "carries": [
@@ -11548,6 +11548,7 @@
       }
      ],
      "xBuiltCarries": [
+      "question",
       "owedAction"
      ],
      "xEvidence": [
@@ -11555,7 +11556,10 @@
       "OP-13",
       "OP-19",
       "QN-5"
-     ]
+     ],
+     "xNote": {
+      "ja": "問いを `QN-5` に組み直す —— `limitationsAccepted` は `question` を運ばないので、元の状態から写すと元の問いが残り、元の問いの答えが置き換えの答えに使われる（`openChoiceAnswered`・`documentFileRead` は `question` を運ぶので写せば足りる）"
+     }
     },
     {
      "source": "notAsked",

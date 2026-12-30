@@ -1094,7 +1094,7 @@
   {
    "from": "docs/spec/_source/icons.json",
    "to": "docs/spec/_source/glossary.json",
-   "count": 210
+   "count": 211
   },
   {
    "from": "docs/spec/_source/icons.json",
@@ -1389,12 +1389,12 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/_source/glossary.json",
-   "count": 95
+   "count": 97
   },
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/_source/notification-reasons.json",
-   "count": 64
+   "count": 65
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1678,7 +1678,7 @@
    "EL": 21,
    "EN": 9,
    "EP": 25,
-   "EX": 45,
+   "EX": 46,
    "EZ": 12,
    "FA": 26,
    "FD": 9,

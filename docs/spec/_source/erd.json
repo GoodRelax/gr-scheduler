@@ -5781,7 +5781,7 @@
    "name": "duration",
    "exchange": "Task/Duration",
    "source": {
-    "ja": "GRS は `EX-12` に従って出力する開始と終了の間の稼働時間をプロジェクトカレンダーで数える（`FR-054`）。GRS はマイルストーンの長さを 0 分とする。GRS は `EX-9` の書式を使う。"
+    "ja": "GRS は `EX-12` に従って `ActualDuration` と `RemainingDuration` の和を書く（`FR-054`）。未着手と完了のマイルストーンでは和が 0 分になり、着手して終わっていないマイルストーンでは出力する `Finish` までの残りが和に入る。GRS は `EX-9` の書式を使う。"
    }
   },
   {

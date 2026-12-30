@@ -804,10 +804,10 @@ A round trip replaces the plan after work starts with the recipient’s forecast
 複数人だけを対象にする通知は一人から一人への交代を見落とす。  
 交代の禁止は MSP を使わない利用者の作業も止める。  
 タスク別の通知と原値の復元は変更の判別を要する。  
-GRS は遅れだけで出力全体を断る案を退け、実績最終日が予定終了日以後の未完了タスクの終了を次の稼働日まで延ばす。  
+GRS は遅れだけで出力全体を断る案を退け、実績最終日が予定終了日以後の未完了タスクの終了を次の稼働日まで延ばす（延ばした終了の字面が日付の上限の年を超えるときは延ばさない）。  
 β の往復で利用者は元の作業時間と費用を失う。
 
-A multiple-assignee warning misses one-for-one changes. A ban also blocks users who never use MSP. Conditional notices and restoration need change tracking. GRS extends overdue unfinished tasks to the next working day instead of blocking a common export. Users lose original work and costs on a beta round trip.
+A multiple-assignee warning misses one-for-one changes. A ban also blocks users who never use MSP. Conditional notices and restoration need change tracking. GRS extends overdue unfinished tasks to the next working day instead of blocking a common export, except where the extended finish would fall after the date limit. Users lose original work and costs on a beta round trip.
 
 [試しの台本](../../studies/89-msp-mspdi-progress-trial/full-trial-report.md)が GRS の代わりに MSPDI を作った。  
 担当だけを含む入力で MSP はタスクの長さを 80 時間から 0 時間に変えた。  

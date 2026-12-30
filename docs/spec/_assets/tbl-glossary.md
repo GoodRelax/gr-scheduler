@@ -489,7 +489,7 @@
 | IC-48 | `Command Palette` | カーソル | 同・`'single-vertical'` | `FR-048` | `S-66`（`'single-vertical'`） | — |
 | IC-45 | `Command Palette` | カーソル | デュアルカーソルの 2 本を置く（`S-65`）| `FR-082` | — | — |
 | IC-50 | `Command Palette` | 置く | マイルストーンの図形の一覧を、**同じ入口で展開し、折りたたむ**（`S-142`）。<br>⭐ **トグルは 1 つである**（`IC-11` / `IC-60` が先例）—— ⛔ 2 つ置くと 図 F-019 が同じ図形を 2 度描くことになり、読む人に見分けのつかない入口が並んで、どちらの状態でも片方が何もしない | `FR-078` | — | — |
-| IC-52 | `Help Window` / `Resource List` / `Save As Dialog` / `Open As Dialog` / `Properties Panel` / `Search Window` / `Delay Diagnosis Report` / `Holiday Settings` | — | 開いている面とプロパティパネルとウィンドウ（`FR-036` の 表 T-335 —— ヘルプ・検索ウィンドウ・遅延診断レポートの窓・担当リストのウィンドウ）を閉じる | 表 T-028 の `IN-4` | — | — |
+| IC-52 | `Help Window` / `Resource List` / `Save As Dialog` / `Open As Dialog` / `Properties Panel` / `Search Window` / `Delay Diagnosis Report` / `Holiday Settings` / `MSPDI Limitations Dialog` | — | 開いている面とプロパティパネルとウィンドウ（`FR-036` の 表 T-335 —— ヘルプ・検索ウィンドウ・遅延診断レポートの窓・担当リストのウィンドウ）を閉じる | 表 T-028 の `IN-4` | — | — |
 | IC-53 | `Command Palette` | — | 掴んで動かせることを示す。<br>**ボタンではない** | `FR-053` | — | — |
 | IC-75 | `Command Palette` | — | グリップの右端で、パレットを最小化し、**同じ入口で戻す**（`S-200`）。<br>⭐ **`IC-53` の右に並ぶ**（`FR-053`）| `FR-053` | — | — |
 | IC-54 | `Command Palette` | 構えている図形 | いま構えている図形を示す。<br>**ボタンではない** | 表 T-023b | — | — |
