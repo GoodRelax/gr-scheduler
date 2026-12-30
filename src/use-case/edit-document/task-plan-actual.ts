@@ -579,11 +579,10 @@ export function beginTaskActual(
   }
   const startDay = startColumnDayOf(task, released.start) as CalendarDay
   const actualStart = dummyStartText(released.start, startDay, frame)
-  const begun = withActualColumns(task, {
-    actualStart,
-    actualStop: dummyLastText(actualStart, startDay, frame),
-    isSuspended: undefined,
-  })
+  const lastText = dummyLastText(actualStart, startDay, frame)
+  const begun = withActualColumns(task, frame.milestone
+    ? { actualStart, actualStop: undefined, actualFinish: lastText, isSuspended: undefined, plannedResume: undefined }
+    : { actualStart, actualStop: lastText, isSuspended: undefined })
   return acceptedEdit(withTask(document, actualsEdited(begun)))
 }
 

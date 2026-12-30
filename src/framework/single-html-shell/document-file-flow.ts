@@ -621,7 +621,6 @@ async function exportHeldDocumentToFile(
 }
 
 // Spec: EX-6, EX-18, EX-20, RS-15, RS-108
-// Why: RS-77 retired with CR-949; the MSPDI Limitations Dialog tells the work values before the write (IMPS-1033).
 /** @purity non-pure */
 function tellMspdiWritten(hands: Pick<DocumentFileFlowHands, 'raiseNotification'>, exported: ExportedText | null): void {
   tellUnlisted(hands, exported?.unlistedNoticeCount ?? 0)

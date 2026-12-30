@@ -416,7 +416,6 @@ export function documentFromJson(
 }
 
 // Spec: T-019
-// Why: the keys each row of table T-019 holds, in the order the fault names them; isSuspended is only ever true.
 const PROGRESS_KEYS = ['actualStart', 'actualStop', 'isSuspended', 'plannedResume', 'actualFinish'] as const
 
 const PROGRESS_STATE_ROWS: readonly string[] = [
@@ -428,8 +427,6 @@ const PROGRESS_STATE_ROWS: readonly string[] = [
 ]
 
 // Spec: IMPS-388, RS-120, T-019, UF-35
-// Why: judged on the read rows before FR-382's repair, so a combination outside T-019 refuses the whole document and
-// the document is never offered the broken-spots question; the current document stays (IMPS-388).
 /** @purity pure */
 function progressStateFaultsOf(shaped: unknown): readonly JsonFault[] {
   const tasks = isObject(shaped) && isObject(shaped['scheduleData']) ? shaped['scheduleData']['tasks'] : undefined
@@ -558,7 +555,6 @@ function settledSettings(settings: DocumentSettings | undefined, scheduleData: S
 }
 
 // Spec: FR-012, OP-6, RS-51, IMPS-468
-// Why: opening a document counts the Actual to Planned Duration silently (IMPS-468); GRS JSON holds no stored percent.
 /** @purity pure */
 function settledReading(
   read: Document,

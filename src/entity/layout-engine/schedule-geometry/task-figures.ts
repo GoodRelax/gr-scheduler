@@ -653,8 +653,7 @@ function resumeOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement,
   const arm = side * settings.resumeArmOfMarker
   const head = side * settings.resumeHeadOfMarker
   return {
-    // Trap: the stem follows `side`, not the diameter; an undecided resume shrinks the
-    // whole drawn icon by S-25, while GA-20 keeps `box` below at the marker's diameter.
+    // Trap: the stem follows `side`; an undecided resume shrinks the icon by S-25, GA-20 keeps `box` at the diameter.
     arm: [point(x, middle + side / 2), point(x, middle), point(x + arm, middle)],
     head: [
       point(x + arm, middle - head),

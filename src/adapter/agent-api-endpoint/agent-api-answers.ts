@@ -353,7 +353,6 @@ const REASON_OF_CODEC_REFUSAL: Readonly<Record<CodecRefusalReason, RefusalReason
   'RS-25': 'schemaViolation',
   'RS-64': 'grsJsonVersionTooNew',
   'RS-91': 'grsJsonVersionTooOld',
-  // Why: a combination outside table T-019 breaks a rule GRS checks on open (IMPS-388), not the schema.
   'RS-120': 'documentInvalid',
 }
 
