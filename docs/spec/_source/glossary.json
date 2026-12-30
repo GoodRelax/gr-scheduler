@@ -36417,6 +36417,23 @@
    ]
   },
   {
+   "key": "grsCliOutcome",
+   "label": {
+    "en": "outcome",
+    "ja": "outcome"
+   },
+   "definition": {
+    "en": "The answer that the edit itself gives in a GRS CLI dry run: accepted or refused, in the same shape as WriteOutcome.",
+    "ja": "GRS CLI の dry run の答えのうち、編集そのものの結果（受け入れたか断ったか）。WriteOutcome と同じ形。"
+   },
+   "xGroup": "members",
+   "xOwner": "GrsCli",
+   "xSince": "2026-12-30T00:00:00Z",
+   "xUses": [
+    "spec"
+   ]
+  },
+  {
    "key": "grsCliChangedParts",
    "label": {
     "en": "changedParts",
