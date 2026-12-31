@@ -10,10 +10,10 @@
 | --- | ---: |
 | 画面に出る語 | 0 |
 | MCP の説明だけに出る語 | 0 |
-| 外との約束の群にあり、凍結した契約で突き合わなかった語 | 1 |
+| 外との約束の群にあり、凍結した契約で突き合わなかった語 | 2 |
 | 仕様とコードの中だけの語 | 457 |
 | 確かめ済み（拠り所あり） | 1335 |
-| 計 | 1793 |
+| 計 | 1794 |
 
 ## 画面に出る語（0 語）
 
@@ -25,11 +25,12 @@
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
 
-## 外との約束の群にあり、凍結した契約で突き合わなかった語（1 語）
+## 外との約束の群にあり、凍結した契約で突き合わなかった語（2 語）
 
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
-| 1 | `reasonZeroLengthTask` | zeroLengthTask | zeroLengthTask | reason | 断りと理由 | The command would make a task of zero length that is not a milestone: finish is the same instant as start. |
+| 1 | `reasonSaveFolderNotAllowed` | saveFolderNotAllowed | saveFolderNotAllowed | reason | 断りと理由 | The person did not allow GoodRelax Scheduler Relay to save files in the folder of the full path, or the AI app cannot ask the person. |
+| 2 | `reasonZeroLengthTask` | zeroLengthTask | zeroLengthTask | reason | 断りと理由 | The command would make a task of zero length that is not a milestone: finish is the same instant as start. |
 
 ## 仕様とコードの中だけの語（457 語）
 

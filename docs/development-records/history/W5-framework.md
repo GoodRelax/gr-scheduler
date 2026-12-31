@@ -1176,6 +1176,8 @@ CR-212  05 の 1 文   FR-031 の「保存形」を「詰めた GRS JSON」と�
 | UF-187 | `mcp-relay-server.ts` | **公開エントリ** | non-pure | PI-41 | 🧪 試験済 |
 | UF-244 | `default-browser.ts` | 内部 | non-pure |  | 🧪 試験済 |
 | UF-257 | `web-socket-link.ts` | 内部 | non-pure |  | 🔧 実装済 |
+| UF-323 | `save-folder-permission.ts` | 内部 | non-pure |  | 🔧 実装済 |
+| UF-324 | `saved-file.ts` | 内部 | non-pure |  | 🔧 実装済 |
 
 ### `single-html-shell` —— SingleHtmlShell（PI-25）
 

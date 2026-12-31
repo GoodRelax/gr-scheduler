@@ -4,8 +4,9 @@
 // @component McpToolTranslator, layer Adapter (table T-062)
 // @purity    pure
 
-import { mcpInstructions, relayRefusalResult, schemaNotes, type mcpToolResultOf, type McpToolResult } from './mcp-tool-translator'
+import { filledText, mcpInstructions, relayRefusalResult, schemaNotes, type mcpToolResultOf, type McpToolResult } from './mcp-tool-translator'
 import { grsJsonVersionOf, isPlainRecord, parsedJsonOf, requestedVersionReading, versionNoteContent } from './relay-page-admission'
+import toolDescriptions from './mcp-tool-descriptions.json'
 import { TEXT_COLUMN_LENGTHS, codePointCountOf } from '../../entity/document-model/document/document'
 
 type RelayedAnswer = Parameters<typeof mcpToolResultOf>[1]
@@ -77,6 +78,8 @@ const RELAY_VERSION =
 
 // Spec: IMPS-2350
 const RELAY_NAME = 'gr-scheduler-relay'
+// Why: from this version on, a server asks the client in another form, which GoodRelax Scheduler Relay does not speak (design-mcp-relay.md 3.1).
+const NEW_REQUEST_FORM_VERSION = '2026-07-28'
 const DEFAULT_PROTOCOL_VERSION = '2025-06-18'
 
 export const INVALID_PARAMS = -32602
@@ -109,11 +112,93 @@ export function clientNameOf(params: unknown): string | null {
   return trimmed === '' || codePointCountOf(trimmed) > TEXT_COLUMN_LENGTHS['Editor.name'].max ? null : trimmed
 }
 
+export interface ClientAbilities {
+  readonly hasRoots: boolean
+  readonly hasFormQuestions: boolean
+}
+
+// Why: an empty elicitation object means the form kind; a client that names only the url kind shows no form.
+/** @purity pure */
+export function clientAbilitiesOf(params: unknown): ClientAbilities {
+  const capabilities = recordAt(params, 'capabilities')
+  const elicitation = capabilities['elicitation']
+  return {
+    hasRoots: isPlainRecord(capabilities['roots']),
+    hasFormQuestions: isPlainRecord(elicitation) && (Object.keys(elicitation).length === 0 || isPlainRecord(elicitation['form'])),
+  }
+}
+
+/** @purity pure */
+export function rootUrisOf(answer: RelayedAnswer | null): readonly string[] {
+  const roots = answer !== null && 'result' in answer && isPlainRecord(answer.result) ? answer.result['roots'] : undefined
+  if (!Array.isArray(roots)) return []
+  return roots.map((root: unknown) => (isPlainRecord(root) ? root['uri'] : undefined)).filter((uri) => typeof uri === 'string')
+}
+
+type PersonLanguage = 'ja' | 'en'
+
+/** @purity pure */
+function personLanguageOf(locale: string): PersonLanguage {
+  return /^ja(?![a-z])/i.test(locale) ? 'ja' : 'en'
+}
+
+const ANSWER_KEY = 'answer'
+const SAVE_FOLDER_ANSWERS = ['always', 'once', 'no'] as const
+
+// Spec: IMPS-2282
+/** @purity pure */
+export function saveFolderQuestionOf(saveFolderPath: string, locale: string): Record<string, unknown> {
+  const language = personLanguageOf(locale)
+  const texts = toolDescriptions.relayQuestions.saveFolderPermission
+  /** @purity pure */
+  const said = (text: Readonly<Record<PersonLanguage, string>>): string => filledText(text[language], { saveFolderPath })
+  const answer = {
+    type: 'string',
+    title: said(texts.answerTitle),
+    description: said(texts.answerDescription),
+    enum: SAVE_FOLDER_ANSWERS,
+    enumNames: SAVE_FOLDER_ANSWERS.map((one) => said(texts[one])),
+  }
+  return { message: said(texts.question), requestedSchema: { type: 'object', properties: { [ANSWER_KEY]: answer }, required: [ANSWER_KEY] } }
+}
+
+// Spec: IMPS-2283
+/** @purity pure */
+export function saveFolderAnswerOf(answer: RelayedAnswer): (typeof SAVE_FOLDER_ANSWERS)[number] | 'notShown' {
+  if ('error' in answer) return 'notShown'
+  const { result } = answer
+  if (!isPlainRecord(result) || result['action'] !== 'accept') return 'no'
+  const chosen = recordAt(result, 'content')[ANSWER_KEY]
+  return chosen === 'always' || chosen === 'once' ? chosen : 'no'
+}
+
+/** @purity pure */
+export function saveFolderNotAllowedResult(member: string, saveFolderPath: string): McpToolResult {
+  const message = filledText(toolDescriptions.relayRefusals.saveFolderNotAllowed, { saveFolderPath })
+  return relayRefusalResult(member, 'saveFolderNotAllowed', message, { saveFolderPath })
+}
+
+// Spec: IMPS-2286
+/** @purity pure */
+export function questionNotShownResult(member: string, saveFolderPath: string, installedAs: 'extension' | 'plugin' | null): McpToolResult {
+  const { saveFolderQuestionNotShown, saveFolderChangeStepsInExtension, saveFolderChangeStepsInPlugin } = toolDescriptions.relayRefusals
+  const steps = { extension: [saveFolderChangeStepsInExtension], plugin: [saveFolderChangeStepsInPlugin] }
+  const texts = [saveFolderQuestionNotShown, ...(installedAs === null ? [] : steps[installedAs])]
+  return relayRefusalResult(member, 'saveFolderNotAllowed', filledText(texts.join(' '), { saveFolderPath }), { saveFolderPath })
+}
+
+/** @purity pure */
+export function allowedFoldersFileHeader(): string {
+  const { ja, en } = toolDescriptions.relayQuestions.allowedFoldersFileHeader
+  return `${ja}\n${en}\n`
+}
+
+// Spec: IMPS-2288
 /** @purity pure */
 export function initializeResultOf(params: unknown): Record<string, unknown> {
   const requested = isPlainRecord(params) ? params['protocolVersion'] : undefined
   return {
-    protocolVersion: typeof requested === 'string' ? requested : DEFAULT_PROTOCOL_VERSION,
+    protocolVersion: typeof requested === 'string' && requested < NEW_REQUEST_FORM_VERSION ? requested : DEFAULT_PROTOCOL_VERSION,
     capabilities: { tools: {}, resources: {} },
     serverInfo: { name: RELAY_NAME, version: RELAY_VERSION },
     instructions: mcpInstructions(),

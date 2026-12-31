@@ -1,4 +1,4 @@
-// File: cr-954-gr-scheduler-cli-ships-with-gr-scheduler-relay.contract.test: CR-954: SCN-443 to 445, 452, 494 and 495, GoodRelax Scheduler Command Line Interface ships as one file beside GoodRelax Scheduler Relay, with its skill.
+// File: cr-954-gr-scheduler-cli-ships-with-gr-scheduler-relay.contract.test: CR-954: SCN-443 to 445, 452, 494, 495 and IMPS-2289, GoodRelax Scheduler Command Line Interface ships as one file beside GoodRelax Scheduler Relay, with its skill.
 
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -14,6 +14,8 @@ const ROOT = resolve('.')
 const BUILD = join(ROOT, 'tools', 'gr-scheduler-cli', 'build-standalone.mjs')
 const BUILD_TIMEOUT_MS = 120_000
 const SKILL = 'skills/gr-scheduler-cli/SKILL.md'
+const PERMISSION_SOURCE = 'src/framework/mcp-relay-server/save-folder-permission.ts'
+const ALLOWED_FOLDERS_LIST = '.gr-scheduler/allowed-save-folders.txt'
 const DOCUMENTED_TOOLS = ['readSchema', 'applyCommands', 'applyFixProposals', 'exportJson', 'exportMspdi']
 const NOT_TOOLS = ['expectedStamp', 'staleStamp', 'fileChanged', 'fileExists']
 
@@ -86,7 +88,7 @@ beforeAll(async () => {
 
   // Why: the committed GoodRelax Scheduler Command Line Interface belongs to another role, so the temporary root takes one built at the bundle's version.
   root = makeFolder()
-  for (const name of ['LICENSE', 'NOTICE', 'tools/relay-plugin', 'dist-relay/gr-scheduler-relay.mcpb']) {
+  for (const name of ['LICENSE', 'NOTICE', 'tools/relay-plugin', 'dist-relay/gr-scheduler-relay.mcpb', PERMISSION_SOURCE]) {
     mkdirSync(dirname(join(root, name)), { recursive: true })
     cpSync(join(ROOT, name), join(root, name), { recursive: true })
   }
@@ -332,6 +334,97 @@ describe('the GoodRelax Scheduler Command Line Interface skill and the texts of 
   ])('IMPS-2278 the plugin $name says that Claude asks before installing Node.js', ({ name, asks, only }) => {
     expect(pluginText(name)).toMatch(asks)
     expect(pluginText(name)).toMatch(only)
+  })
+
+  // Spec: IMPS-2289, IMPS-2280, IMPS-2282
+  it.each([
+    {
+      name: 'README.md',
+      silent: [/without asking/, /save folder/i, /opened Claude Code/, /`\/add-dir`/, /`--add-dir`/, /`additionalDirectories`/, /subfolders/],
+      asked: /Before .* saves in any other folder, .* asks you/,
+    },
+    {
+      name: 'README-ja.md',
+      silent: [/\u805e\u304b\u305a\u306b\u4fdd\u5b58/, /\u4fdd\u5b58\u5148\u306e\u30d5\u30a9\u30eb\u30c0/, /Claude Code \u3092\u958b\u3044\u305f\u30d5\u30a9\u30eb\u30c0/, /`\/add-dir`/, /`--add-dir`/, /`additionalDirectories`/, /\u4e2d\u306e\u30d5\u30a9\u30eb\u30c0/],
+      asked: /\u307b\u304b\u306e\u30d5\u30a9\u30eb\u30c0\u306b\u4fdd\u5b58\u3059\u308b\u524d\u306b.*\u5c0b\u306d\u307e\u3059/,
+    },
+  ])('IMPS-2289 the plugin $name tells the folders saved without asking and the folders asked about first', ({ name, silent, asked }) => {
+    const line = pluginText(name).split('\n').find((one) => silent[0]!.test(one) && asked.test(one)) ?? ''
+    for (const part of silent) expect(line).toMatch(part)
+    expect(line).toMatch(asked)
+  })
+
+  // Spec: IMPS-2289, IMPS-2284, IMPS-2285
+  it.each([
+    { name: 'README.md', home: /home folder/, revoke: /To take back a permission, delete the line/ },
+    { name: 'README-ja.md', home: /\u30db\u30fc\u30e0\u306e\u30d5\u30a9\u30eb\u30c0/, revoke: /\u53d6\u308a\u6d88\u3059\u306b\u306f.*\u884c\u3092\u6d88\u3057\u3066/ },
+  ])('IMPS-2289 the plugin $name tells where the list of allowed folders is and how to take a permission back', ({ name, home, revoke }) => {
+    expect(plugin.allowedFoldersFileOf(readFileSync(join(ROOT, PERMISSION_SOURCE), 'utf8'))).toBe(ALLOWED_FOLDERS_LIST)
+    const line = pluginText(name).split('\n').find((one) => one.includes(`\`${ALLOWED_FOLDERS_LIST}\``)) ?? ''
+    expect(line).toMatch(home)
+    expect(line).toMatch(revoke)
+    const named = [...pluginText(name).matchAll(/[\w./~-]*allowed-save-folders[\w.-]*/g)].map((found) => found[0])
+    expect(new Set(named)).toEqual(new Set([ALLOWED_FOLDERS_LIST]))
+  })
+
+  it.each([
+    { name: 'README.md', told: [/If you open Claude Code in your home folder,/, /saves without asking/, /(?:every|any|all) (?:the )?(?:sub)?folders? (?:inside|below|under)/] },
+    { name: 'README-ja.md', told: [/\u30db\u30fc\u30e0\u306e\u30d5\u30a9\u30eb\u30c0\u3067 Claude Code \u3092\u958b\u304f/, /\u805e\u304b\u305a\u306b\u4fdd\u5b58/, /(?:\u4e2d|\u4e0b)\u306e\u3069\u306e\u30d5\u30a9\u30eb\u30c0\u306b\u3082/] },
+  ])('IMPS-2289 the plugin $name tells what opening Claude Code in the home folder allows', ({ name, told }) => {
+    const sentences = pluginText(name).split(/\n|(?<=\u3002)|(?<=\.) /)
+    expect(sentences.filter((sentence) => told.every((part) => part.test(sentence)))).toHaveLength(1)
+  })
+
+  it.each([
+    {
+      name: 'README.md',
+      old: /only inside (?:this|the save) folder/i,
+      row: /^\| Save folder \(`saveFolder`\) \|/,
+      told: 'When Claude gives only a file name, GoodRelax Scheduler Relay saves the file in the save folder.',
+      cannotAsk: /In an AI app that cannot show the question/,
+    },
+    {
+      name: 'README-ja.md',
+      old: /(?:\u3053\u306e|\u4fdd\u5b58\u5148\u306e)\u30d5\u30a9\u30eb\u30c0\u306e\u4e2d(?:\u306b)?\u3060\u3051/,
+      row: /^\| \u4fdd\u5b58\u5148\u306e\u30d5\u30a9\u30eb\u30c0\uff08`saveFolder`\uff09 \|/,
+      told: /Claude [^\u3002]*\u30d5\u30a1\u30a4\u30eb\u306e\u540d\u3060\u3051[^\u3002]*GoodRelax Scheduler Relay [^\u3002]*\u4fdd\u5b58\u5148\u306e\u30d5\u30a9\u30eb\u30c0\u306b[^\u3002]*\u30d5\u30a1\u30a4\u30eb\u3092\u4fdd\u5b58\u3057\u307e\u3059\u3002/,
+      cannotAsk: /\u554f\u3044\u3092\u753b\u9762\u306b\u51fa\u305b\u306a\u3044 AI \u306e\u30a2\u30d7\u30ea\u3067\u306f/,
+    },
+  ])('IMPS-2289 the plugin $name says only inside the save folder of an app that cannot show a question, and nowhere else', ({ name, old, row, told, cannotAsk }) => {
+    const settings = pluginText(name).split('\n').filter((line) => row.test(line))
+    expect(settings).toHaveLength(1)
+    expect(settings[0]).toMatch(told)
+    expect(settings[0]).not.toMatch(old)
+    const saying = pluginText(name).split(/\n|(?<=\u3002)|(?<=\.) /).filter((sentence) => old.test(sentence))
+    expect(saying).toHaveLength(1)
+    expect(saying[0]).toMatch(cannotAsk)
+  })
+
+  // Spec: IMPS-2289, IMPS-2280, IMPS-2283
+  it.each([
+    { name: 'README.md', told: [/Always for [^.,]*home folder/, /Always for [^.,]*(?:top|root) of a drive\b/, /\bor\b/, /(?:every|any|all) (?:the )?(?:sub)?folders? (?:inside|below|under)/] },
+    { name: 'README-ja.md', told: [/\u30db\u30fc\u30e0\u306e\u30d5\u30a9\u30eb\u30c0[^\u3002\u3001]*\u300c\u3044\u3064\u3082\u3088\u3044\u300d/, /\u30c9\u30e9\u30a4\u30d6\u306e(?:\u4e00\u756a\u4e0a|\u6839|\u30eb\u30fc\u30c8)[^\u3002\u3001]*\u300c\u3044\u3064\u3082\u3088\u3044\u300d/, /(?:\u4e2d|\u4e0b)\u306e\u3069\u306e\u30d5\u30a9\u30eb\u30c0\u306b\u3082/] },
+  ])('IMPS-2289 the plugin $name says that Always for the root of a drive or the home folder covers every folder below', ({ name, told }) => {
+    const sentences = pluginText(name).split(/\n|(?<=\u3002)|(?<=\.) /)
+    expect(sentences.filter((sentence) => told.every((part) => part.test(sentence)))).toHaveLength(1)
+  })
+
+  // Spec: IMPS-2289
+  it.each([
+    { name: 'README.md', told: '**Exports:** GoodRelax Scheduler Command Line Interface writes exported files in the folder that Claude names.' },
+    { name: 'README-ja.md', told: /\*\*\u30a8\u30af\u30b9\u30dd\u30fc\u30c8:\*\* GoodRelax Scheduler Command Line Interface [^\u3002]*Claude [^\u3002]*\u6307\u5b9a\u3057\u305f\u30d5\u30a9\u30eb\u30c0\u306b[^\u3002]*\u30a8\u30af\u30b9\u30dd\u30fc\u30c8\u3057\u305f\u30d5\u30a1\u30a4\u30eb\u3092\u66f8\u304d\u307e\u3059\u3002/ },
+  ])('IMPS-2289 the plugin $name says where GoodRelax Scheduler Command Line Interface writes exports', ({ name, told }) => {
+    expect(pluginText(name)).toMatch(told)
+  })
+
+  // Spec: IMPS-2289, IMPS-2286
+  it('IMPS-2289 plugin.json describes the save folder by the file name alone, and the bundle manifest keeps its own words', () => {
+    const manifest = JSON.parse(pluginText('.claude-plugin/plugin.json')) as Loose
+    expect(manifest['userConfig']['saveFolder']['description']).toBe(
+      'GoodRelax Scheduler Relay saves a file here when the AI gives only a file name. GoodRelax Scheduler Relay makes the folder on the first save.',
+    )
+    const bundle = readFileSync(join(ROOT, 'tools/build_relay_bundle.mjs'), 'utf8')
+    expect(/saveFolder: \{[^}]*?description: '([^']*)'/.exec(bundle)?.[1]).toBe('The AI saves files only inside this folder. It is made on the first save.')
   })
 
   it('IMPS-2270 the top description of marketplace.json names GoodRelax Scheduler Relay and GoodRelax Scheduler Command Line Interface', () => {

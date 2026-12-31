@@ -17,6 +17,7 @@
   "mcpInstructions",
   "schemaNotes",
   "relayRefusalTexts",
+  "relayQuestionTexts",
   "relayNoteTexts",
   "externalTypes",
   "members",
@@ -513,13 +514,17 @@
    }
   },
   "relayRefusalTexts": {
-   "description": "The `what` of a refusal the relay gives itself, without a page to ask (AG-12, design-mcp-relay.md 5): a lead printed for the reader of the specification, and one English text per reason. A name in braces ({pageUrl}, {member}, {seconds}, {fileName}, {backupFilePath}) is filled by the relay.",
+   "description": "The `what` of a refusal the relay gives itself, without a page to ask (AG-12, design-mcp-relay.md 5): a lead printed for the reader of the specification, and one English text per reason. A name in braces ({pageUrl}, {member}, {seconds}, {fileName}, {backupFilePath}, {saveFolderPath}) is filled by the relay.",
    "type": "object",
    "required": [
     "lead",
     "pageNotConnected",
     "relayTimedOut",
     "backupNotRestored",
+    "saveFolderNotAllowed",
+    "saveFolderQuestionNotShown",
+    "saveFolderChangeStepsInExtension",
+    "saveFolderChangeStepsInPlugin",
     "browserNotOpened"
    ],
    "additionalProperties": false,
@@ -536,8 +541,70 @@
     "backupNotRestored": {
      "$ref": "#/$defs/englishLines"
     },
+    "saveFolderNotAllowed": {
+     "$ref": "#/$defs/englishLines"
+    },
+    "saveFolderQuestionNotShown": {
+     "$ref": "#/$defs/englishLines"
+    },
+    "saveFolderChangeStepsInExtension": {
+     "$ref": "#/$defs/englishLines"
+    },
+    "saveFolderChangeStepsInPlugin": {
+     "$ref": "#/$defs/englishLines"
+    },
     "browserNotOpened": {
      "$ref": "#/$defs/englishLines"
+    }
+   }
+  },
+  "relayQuestionTexts": {
+   "description": "The texts the relay shows the person through the MCP client (FR-401, table T-773): a lead printed for the reader of the specification, the question about the save folder with the three answers, and the first lines of the file of the allowed folders. A name in braces ({saveFolderPath}) is filled by the relay.",
+   "type": "object",
+   "required": [
+    "lead",
+    "saveFolderPermission",
+    "allowedFoldersFileHeader"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "lead": {
+     "$ref": "#/$defs/lines"
+    },
+    "saveFolderPermission": {
+     "type": "object",
+     "required": [
+      "question",
+      "answerTitle",
+      "answerDescription",
+      "always",
+      "once",
+      "no"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "question": {
+       "$ref": "#/$defs/prose"
+      },
+      "answerTitle": {
+       "$ref": "#/$defs/prose"
+      },
+      "answerDescription": {
+       "$ref": "#/$defs/prose"
+      },
+      "always": {
+       "$ref": "#/$defs/prose"
+      },
+      "once": {
+       "$ref": "#/$defs/prose"
+      },
+      "no": {
+       "$ref": "#/$defs/prose"
+      }
+     }
+    },
+    "allowedFoldersFileHeader": {
+     "$ref": "#/$defs/prose"
     }
    }
   },
