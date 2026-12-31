@@ -305,6 +305,7 @@ const FIXED_REASONS = [
   'noCalendar',
   'fillAndStrokeBothInvisible',
   'finishBeforeStart',
+  'zeroLengthTask',
   'actualFinishBeforeActualStart',
   'lastDayBeforeFirstDay',
   'slopeWithoutFinish',

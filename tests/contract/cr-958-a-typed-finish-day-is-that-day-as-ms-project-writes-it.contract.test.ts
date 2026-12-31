@@ -572,8 +572,7 @@ describe('a task that is not a milestone has a length (IMPS-2363, IMPS-2362, IMP
     expect([taskIn(document, DESIGN).finish, taskIn(document, DESIGN).milestone]).toEqual([`${DAY_AFTER}T00:00:00`, false])
   })
 
-  // Spec: SCN-585, IMPS-2363
-  // Why: the name of the reason the Agent API answers is not settled, so only the refusal and the untouched document are held here.
+  // Spec: SCN-585, IMPS-2363, AV-4
   it('SCN-585: the Agent API refuses a createTask and an editTask that leave a task no length, and changes nothing', async () => {
     const bench = await benchWithOpenedPlan(UTF8.encode(jsonFromDocument(planDocument('2027-01-08T17:00:00'))))
     const before = bench.built.loop.document()
@@ -584,7 +583,8 @@ describe('a task that is not a milestone has a length (IMPS-2363, IMPS-2362, IMP
       { type: 'createTask', taskShape: 'rectangle', start: at, finish: at, taskGroupId: task.grs.taskGroupId },
       { type: 'editTask', taskUid: task.uid, set: { start: at, finish: at } },
     ]) {
-      expect(send(command)['isAccepted'], command.type).toBe(false)
+      const { isAccepted, refusal } = send(command) as { readonly isAccepted: boolean; readonly refusal: { readonly commandRefusals: readonly Loose[] } }
+      expect([isAccepted, refusal.commandRefusals.map((one) => one['reason'])], command.type).toEqual([false, ['zeroLengthTask']])
       expect(bench.built.loop.document()).toBe(before)
     }
     expect(send({ type: 'createTask', milestoneShape: 'diamond', start: at, finish: at, taskGroupId: task.grs.taskGroupId })['isAccepted'], 'a milestone has no length to ask').toBe(true)
