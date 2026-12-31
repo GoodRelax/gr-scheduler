@@ -34413,6 +34413,27 @@
    ]
   },
   {
+   "key": "reasonSaveFolderNotAllowed",
+   "label": {
+    "en": "saveFolderNotAllowed",
+    "ja": "saveFolderNotAllowed"
+   },
+   "definition": {
+    "en": "The person did not allow GRS Relay to save files in the folder of the full path, or the AI app cannot ask the person.",
+    "ja": "全部のパスのフォルダに GRS Relay が保存することを、人が許さなかった。または、AI のアプリが人に聞けない。"
+   },
+   "xGroup": "refusals",
+   "xParent": "agentApiReason",
+   "xOwner": "reason",
+   "xSince": "2026-12-31T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec",
+    "src"
+   ]
+  },
+  {
    "key": "reasonDuplicateKey",
    "label": {
     "en": "duplicateKey",
@@ -35820,8 +35841,8 @@
     "ja": "fileName"
    },
    "definition": {
-    "en": "The file name under which an export is saved: a name relative to the save folder the person chose in the relay, or, in GRS CLI, a name relative to the folder where GRS CLI starts or a full path.",
-    "ja": "エクスポートを保存するファイル名。人が取次で選んだ保存先のフォルダからの相対の名。GRS CLI では、GRS CLI を起動したフォルダからの相対の名か、全部のパス。"
+    "en": "The file name under which an export is saved: a name relative to the save folder the person chose in the relay (in GRS CLI, relative to the folder where GRS CLI starts), or a full path.",
+    "ja": "エクスポートを保存するファイル名。人が取次で選んだ保存先のフォルダからの相対の名（GRS CLI では、GRS CLI を起動したフォルダからの相対の名）か、全部のパス。"
    },
    "xGroup": "refusals",
    "checkedBasis": [
@@ -35965,8 +35986,8 @@
     "ja": "saveFolderPath"
    },
    "definition": {
-    "en": "The path of the save folder that cannot be used.",
-    "ja": "使えない保存先のフォルダの所。"
+    "en": "The path of the folder that cannot be used, or that the person did not allow.",
+    "ja": "使えないか、人が許さなかった、保存先のフォルダの所。"
    },
    "renames": [
     {
@@ -38120,8 +38141,8 @@
     "ja": "exportJson"
    },
    "definition": {
-    "en": "Returns the document as GRS JSON text. Pass fileName (ending in .json) to have the relay save it in the person's save folder instead.",
-    "ja": "文書を GRS JSON の文字列で返す。fileName（.json で終わる）を渡すと、代わりに取次が人の保存先のフォルダに保存する。"
+    "en": "Returns the document as GRS JSON text. Pass fileName (ending in .json) to have the relay save it to a file instead: a name alone goes into the person's save folder, a full path goes into the folder in the path.",
+    "ja": "文書を GRS JSON の文字列で返す。fileName（.json で終わる）を渡すと、代わりに取次がファイルに保存する。名だけなら人の保存先のフォルダに、全部のパスならパスのフォルダに保存する。"
    },
    "xGroup": "members",
    "checkedBasis": [
@@ -38143,8 +38164,8 @@
     "ja": "exportMspdi"
    },
    "definition": {
-    "en": "Returns the document as Microsoft Project XML (MSPDI). Pass fileName (ending in .xml) to have the relay save it in the person's save folder instead.",
-    "ja": "文書を Microsoft Project XML（MSPDI）で返す。fileName（.xml で終わる）を渡すと、代わりに取次が人の保存先のフォルダに保存する。"
+    "en": "Returns the document as Microsoft Project XML (MSPDI). Pass fileName (ending in .xml) to have the relay save it to a file instead: a name alone goes into the person's save folder, a full path goes into the folder in the path.",
+    "ja": "文書を Microsoft Project XML（MSPDI）で返す。fileName（.xml で終わる）を渡すと、代わりに取次がファイルに保存する。名だけなら人の保存先のフォルダに、全部のパスならパスのフォルダに保存する。"
    },
    "xGroup": "members",
    "checkedBasis": [
@@ -38166,8 +38187,8 @@
     "ja": "exportSvg"
    },
    "definition": {
-    "en": "Returns the exported picture as SVG text; when the document fixes the span of the fit view, the picture uses that span. Pass fileName (ending in .svg) to have the relay save it in the person's save folder instead.",
-    "ja": "エクスポートする絵を SVG の文字列で返す。文書が全体表示の期間を固定していれば、絵はその期間を使う。fileName（.svg で終わる）を渡すと、代わりに取次が人の保存先のフォルダに保存する。"
+    "en": "Returns the exported picture as SVG text; when the document fixes the span of the fit view, the picture uses that span. Pass fileName (ending in .svg) to have the relay save it to a file instead: a name alone goes into the person's save folder, a full path goes into the folder in the path.",
+    "ja": "エクスポートする絵を SVG の文字列で返す。文書が全体表示の期間を固定していれば、絵はその期間を使う。fileName（.svg で終わる）を渡すと、代わりに取次がファイルに保存する。名だけなら人の保存先のフォルダに、全部のパスならパスのフォルダに保存する。"
    },
    "xGroup": "members",
    "checkedBasis": [
@@ -38189,8 +38210,8 @@
     "ja": "exportPng"
    },
    "definition": {
-    "en": "Returns the exported picture as a PNG image; a failure is a value too. Pass fileName (ending in .png) to have the relay save it in the person's save folder instead.",
-    "ja": "エクスポートする絵を PNG の画像で返す。失敗も値で返す。fileName（.png で終わる）を渡すと、代わりに取次が人の保存先のフォルダに保存する。"
+    "en": "Returns the exported picture as a PNG image; a failure is a value too. Pass fileName (ending in .png) to have the relay save it to a file instead: a name alone goes into the person's save folder, a full path goes into the folder in the path.",
+    "ja": "エクスポートする絵を PNG の画像で返す。失敗も値で返す。fileName（.png で終わる）を渡すと、代わりに取次がファイルに保存する。名だけなら人の保存先のフォルダに、全部のパスならパスのフォルダに保存する。"
    },
    "xGroup": "members",
    "checkedBasis": [
@@ -38212,8 +38233,8 @@
     "ja": "exportEmbeddedHtml"
    },
    "definition": {
-    "en": "Returns one .html file that holds GRS and the document together. Pass fileName (ending in .html) to have the relay save it in the person's save folder instead.",
-    "ja": "GRS と文書を合わせた 1 つの .html ファイルを返す。fileName（.html で終わる）を渡すと、代わりに取次が人の保存先のフォルダに保存する。"
+    "en": "Returns one .html file that holds GRS and the document together. Pass fileName (ending in .html) to have the relay save it to a file instead: a name alone goes into the person's save folder, a full path goes into the folder in the path.",
+    "ja": "GRS と文書を合わせた 1 つの .html ファイルを返す。fileName（.html で終わる）を渡すと、代わりに取次がファイルに保存する。名だけなら人の保存先のフォルダに、全部のパスならパスのフォルダに保存する。"
    },
    "xGroup": "members",
    "checkedBasis": [
@@ -38235,8 +38256,8 @@
     "ja": "exportFixLogTsv"
    },
    "definition": {
-    "en": "Returns the fix log of the Delay Diagnosis as tab-separated text, with the same columns and form as the person's Save As .tsv: every row of the log in the table's order. Pass fileName (ending in .tsv) to have the relay save it in the person's save folder instead.",
-    "ja": "遅延診断の修正の記録を、タブで区切った文字列で返す。人の「.tsv で保存」と同じ列と書き方で、記録のすべての行を表の順に並べる。fileName（.tsv で終わる）を渡すと、代わりに取次が人の保存先のフォルダに保存する。"
+    "en": "Returns the fix log of the Delay Diagnosis as tab-separated text, with the same columns and form as the person's Save As .tsv: every row of the log in the table's order. Pass fileName (ending in .tsv) to have the relay save it to a file instead: a name alone goes into the person's save folder, a full path goes into the folder in the path.",
+    "ja": "遅延診断の修正の記録を、タブで区切った文字列で返す。人の「.tsv で保存」と同じ列と書き方で、記録のすべての行を表の順に並べる。fileName（.tsv で終わる）を渡すと、代わりに取次がファイルに保存する。名だけなら人の保存先のフォルダに、全部のパスならパスのフォルダに保存する。"
    },
    "xGroup": "members",
    "checkedBasis": [
