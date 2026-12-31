@@ -987,7 +987,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `mergeReportOf` | file only | function | `src/use-case/import-document/import-report.ts#mergeReportOf` | -- | function mergeReportOf( judged: Pick<ImportReport, 'source' \| 'candidates' \| 'keptProfileRows'>, document: Document, mspdiImportCount: number, uids: |
 | `builtMerge` | file only | function | `src/use-case/import-document/merged-objects.ts#builtMerge` | -- | function builtMerge(input: MergeInput): ImportOutcome |
 | `mergedAnnotations` | file only | function | `src/use-case/import-document/merged-objects.ts#mergedAnnotations` | -- | function mergedAnnotations( current: MergeLists, incoming: MergeLists, taskGroupIds: ReadonlySet<string>, context: { readonly index: CurrentIndex; readonly m... |
-| `mergedTaskGroups` | file only | function | `src/use-case/import-document/merged-objects.ts#mergedTaskGroups` | -- | function mergedTaskGroups(current: MergeLists, incoming: MergeLists): readonly TaskGroup[] |
+| `mergedTaskGroups` | file only | function | `src/use-case/import-document/merged-objects.ts#mergedTaskGroups` | -- | function mergedTaskGroups(current: MergeLists, incoming: MergeLists, mergedUidOf: ReadonlyMap<number, number>): readonly TaskGroup[] |
 | `MergeTally` | file only | interface | `src/use-case/import-document/merged-objects.ts#MergeTally` | -- | interface MergeTally |
 
 ## UndoEdit (PI-11, `src/use-case/undo-edit/undo-edit.ts`)

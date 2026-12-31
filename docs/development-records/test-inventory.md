@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 679 | 8787 | 9 | 0 | 12 | 6 |
+| `contract` | TS-5 | VT-2 | 680 | 8806 | 9 | 0 | 12 | 6 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 225 | 1491 | 2 | 0 | 0 | 0 |
 | `unit` | TS-6 | - | 345 | 5680 | 0 | 1 | 2 | 4 |
 | `use-case` | TS-1 | VT-1 | 23 | 41 | 0 | 0 | 0 | 0 |
-| **all** | | | 1278 | 16092 | 11 | 1 | 14 | 10 |
+| **all** | | | 1279 | 16111 | 11 | 1 | 14 | 10 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -853,6 +853,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-958-a-typed-finish-day-is-that-day-as-ms-project-writes-it.contract.test.ts` | 68 | FR-054 | - | - | AM-32, AV-4, CM-13, DA-4, DL-1, FA-4, FA-11, FA-13, FA-20, FA-24, FM-8, GO-2, GO-6, GO-7, GO-10, IV-10, IV-21, PE-1, PE-6, PE-13, PL-5, PM-4, PV-1, RS-88, RS-144, RV-6, SG-2, SV-7, TC-6, TL-8, VC-11, VC-15, VS-5, WH-1, WH-6, WH-11, WT-1, WT-2, WT-3, WT-4, WT-5 | - | - | - | - |
 | `tests/contract/cr-959-the-built-relay-keeps-the-save-folder-the-settings-show.contract.test.ts` | 10 | FR-400, FR-401 | - | - | - | - | - | - | - |
 | `tests/contract/cr-960-the-schema-speaks-to-a-reader-without-the-spec.contract.test.ts` | 7 | FR-008, FR-024, FR-064, FR-073 | - | - | AM-1, AM-2, AM-30 | - | - | - | - |
+| `tests/contract/cr-963-a-merge-again-finds-the-tasks-it-added-before.contract.test.ts` | 17 | FR-022, FR-058, UC-014 | - | - | MG-1, MG-3, MG-18 | - | - | - | - |
 | `tests/contract/dfc-1000-hf-10-the-open-all-stance-counts-every-placed-task-group.test.ts` | 10 | - | - | T-051, T-109 | HF-2, HF-10, IC-58, IC-74, RS-31 | - | - | - | - |
 | `tests/contract/dfc-1013-tl-12-the-delay-days-are-told-only-in-the-ez-6-tip.test.ts` | 8 | FR-047 | - | T-038, T-348 | DG-4, DX-10, EZ-6, OC-8, TL-12 | - | - | - | - |
 | `tests/contract/dfc-1015-fr-019-a-hidden-end-task-group-shrinks-the-frame.test.ts` | 5 | FR-019, UC-008 | - | - | - | - | - | - | - |
@@ -949,7 +950,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/dfc-407-417-418-the-three-fixes-of-2026-09-09.test.ts` | 5 | FR-013, FR-039, FR-043, FR-078, FR-094 | - | T-012, T-108, T-201, T-231, T-252 | AG-5, NS-3, S-24, S-63, S-64, S-328, SH-5 | - | - | - | - |
 | `tests/contract/dfc-4164-a-release-answers-only-what-it-pressed.contract.test.ts` | 20 | FR-087 | - | T-024a, T-028, T-037 | GR-24, IN-1, IN-4, NT-7, OP-3, OP-4, OP-13, OP-24, QN-1, QN-5, SK-25, WB-10 | - | - | - | - |
 | `tests/contract/dfc-4173-a-notification-box-wraps-an-address-to-fit-the-screen.contract.test.ts` | 2 | - | - | - | NT-9, RS-103 | - | - | - | - |
-| `tests/contract/dfc-4181-a-merge-names-only-the-missing-tasks-of-its-own-project.contract.test.ts` | 13 | UC-014 | - | - | MG-1, MG-11, MG-13, RS-73 | - | - | - | - |
+| `tests/contract/dfc-4181-a-merge-names-only-the-missing-tasks-of-its-own-project.contract.test.ts` | 15 | UC-014 | - | - | MG-1, MG-11, MG-13, RS-73 | - | - | - | - |
 | `tests/contract/dfc-459-1701-hs-12-the-ai-reads-the-save-time-the-header-shows.test.ts` | 9 | FR-101 | - | T-341 | AG-2, AG-9a, AM-3, AM-4, AM-11, AT-140, AV-3, HS-5, HS-6, HS-11, HS-12 | - | - | - | - |
 | `tests/contract/dfc-49-one-indent-for-the-screen-and-the-picture.test.ts` | 4 | FR-029, FR-039, FR-085, FR-093 | - | T-202, T-252 | S-30, S-36, S-37, S-38, S-73, S-79, S-125, S-126, S-138, S-140, S-218, S-652 | - | - | - | - |
 | `tests/contract/dfc-507-go-3-go-4-a-finished-actual-finish-follows-the-grab.test.ts` | 14 | FR-006, FR-011, FR-054, FR-103 | - | T-016, T-019, T-021a, T-245 | GA-3, GA-4, GA-16, GO-3, GO-4, PR-6, PV-2, RV-1, RV-6, WT-2, WT-4, WT-5 | - | - | - | - |
