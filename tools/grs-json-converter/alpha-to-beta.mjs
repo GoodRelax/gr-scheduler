@@ -1411,6 +1411,9 @@ function convertScheduleData(schedule, groups, sessionIdOf, notes) {
   put(out, 'passthroughResources', passthroughList(writtenResources, carriedOf('Resource'), 'precedingResourceUid'))
 
   // Assignments.
+  // Why: an assignment of a material or cost resource keeps its amount (IMPS-878).
+  const nonWorkResourceUids = new Set(arrayOf(schedule.resources)
+    .filter((row) => row.resourceKind === 0 || row.isCostResource === true).map((row) => row.uid))
   /** @type {({ uid: number } | { element: Obj })[]} */
   const writtenAssignments = []
   /** @type {Obj[]} */
@@ -1423,7 +1426,7 @@ function convertScheduleData(schedule, groups, sessionIdOf, notes) {
       put(assignment, 'taskUid', row.taskUid)
       put(assignment, 'resourceUid', row.resourceUid)
       put(assignment, 'grs', grsOf(passthroughOf(row, notes, `assignment ${row.uid}`, undefined, [],
-        (name) => isWholeMspdiElementOmitted('Assignment', name, false))))
+        (name) => isWholeMspdiElementOmitted('Assignment', name, false, nonWorkResourceUids.has(row.resourceUid)))))
       assignments.push(assignment)
       writtenAssignments.push({ uid: row.uid })
     } else {

@@ -393,7 +393,8 @@ export const OMITTED_ELEMENTS = [
   {
     "entity": "Assignment",
     "elementPath": "Work",
-    "rowScope": "everyRow"
+    "rowScope": "everyRow",
+    "isKeptForNonWorkResource": true
   },
   {
     "entity": "Assignment",
@@ -489,7 +490,8 @@ export const OMITTED_ELEMENTS = [
   {
     "entity": "Assignment",
     "elementPath": "Units",
-    "rowScope": "heldRow"
+    "rowScope": "heldRow",
+    "isKeptForNonWorkResource": true
   },
   {
     "entity": "Assignment",

@@ -4,6 +4,7 @@ import { OMITTED_ELEMENTS, OMITTED_ROWS, RETIRED_NOTE_KEYS } from './mspdi-read-
 /** @typedef {Record<string, unknown>} Fields */
 
 const COST_FIELD_KIND = 0
+const MATERIAL_RESOURCE = 0
 // Why: the MSPDI reader keeps an element that the drop empties, as the text of an empty element.
 const EMPTY_ELEMENT = ''
 const ROW_LISTS = /** @type {const} */ ([
@@ -35,11 +36,11 @@ export const OMITTED_TASK_COLUMNS = Object.freeze(omissionsByEntity.Task
 const retiredTaskKeys = Object.freeze(RETIRED_NOTE_KEYS.filter(({ entity }) => entity === 'Task').map(({ key }) => key))
 const projectCostRule = omissionsByEntity.Project.find(({ rowScope }) => rowScope === 'costFieldOnly')
 
-/** @param {keyof typeof omissionsByEntity} entity @param {string} name @param {boolean} isHeldRow */
+/** @param {keyof typeof omissionsByEntity} entity @param {string} name @param {boolean} isHeldRow @param {boolean} isNonWorkResource */
 /** @purity pure */
-export function isWholeMspdiElementOmitted(entity, name, isHeldRow) {
-  return omissionsByEntity[entity].some(({ elementPath, rowScope }) =>
-    elementPath === name && (rowScope === 'everyRow' || (rowScope === 'heldRow' && isHeldRow)))
+export function isWholeMspdiElementOmitted(entity, name, isHeldRow, isNonWorkResource = false) {
+  return omissionsByEntity[entity].some(({ elementPath, rowScope, ...rule }) =>
+    elementPath === name && !(isNonWorkResource && 'isKeptForNonWorkResource' in rule) && (rowScope === 'everyRow' || (rowScope === 'heldRow' && isHeldRow)))
 }
 
 /** @param {string} name */
@@ -132,11 +133,13 @@ function withElementOmitted(value, path, keptValueOf) {
  * @param {keyof typeof omissionsByEntity} entity
  * @param {boolean} isHeldRow
  * @param {ReadonlySet<unknown>} costFieldIds
+ * @param {boolean} isNonWorkResource
  */
 /** @purity pure */
-function passthroughWithOmissions(passthrough, entity, isHeldRow, costFieldIds) {
+function passthroughWithOmissions(passthrough, entity, isHeldRow, costFieldIds, isNonWorkResource = false) {
   let kept = passthrough
-  for (const { path, rowScope } of omissionsByEntity[entity]) {
+  for (const { path, rowScope, ...rule } of omissionsByEntity[entity]) {
+    if (isNonWorkResource && 'isKeptForNonWorkResource' in rule) continue
     if (rowScope === 'everyRow' || (rowScope === 'heldRow' && isHeldRow)) {
       kept = withElementOmitted(kept, path, () => undefined)
     }
@@ -174,6 +177,13 @@ function passthroughWithNamespaceNote(passthrough) {
   if (!isFields(passthrough) || !Object.hasOwn(passthrough, 'xmlns')) return passthrough
   const { xmlns, ...kept } = passthrough
   return Object.hasOwn(kept, '#xmlns') ? kept : { ...kept, '#xmlns': xmlns }
+}
+
+// Spec: IMPS-878, AT-87, AT-88
+/** @param {unknown} resource @returns {resource is Fields} */
+/** @purity pure */
+function isNonWorkResource(resource) {
+  return isFields(resource) && (resource.type === MATERIAL_RESOURCE || resource.isCostResource === true)
 }
 
 // Why: the export can send every other assignment back as it came, so such a row keeps its own dates and units.
@@ -217,6 +227,7 @@ export function scheduleWithMspdiOmissions(schedule) {
       .filter((id) => typeof id === 'string' && id.trim().length > 0))
 
   const heldAssignments = heldAssignmentsOf(schedule)
+  const nonWorkResourceUids = new Set(itemsOf(schedule.resources).filter(isNonWorkResource).map(({ uid }) => uid))
   for (const [entity, heldListKey, carriedListKey] of ROW_LISTS) {
     let count = 0
     for (const listKey of [heldListKey, carriedListKey]) {
@@ -235,7 +246,8 @@ export function scheduleWithMspdiOmissions(schedule) {
         }
         const passthrough = isCarriedList ? row.mspdiElement : isFields(row.grs) ? row.grs.passthrough : undefined
         const isHeldRow = !isCarriedList && (entity !== 'Assignment' || heldAssignments.has(row))
-        const retained = passthroughWithOmissions(passthrough, entity, isHeldRow, costFieldIds)
+        const isNonWork = entity === 'Assignment' && isHeldRow && nonWorkResourceUids.has(row.resourceUid)
+        const retained = passthroughWithOmissions(passthrough, entity, isHeldRow, costFieldIds, isNonWork)
         if (isCarriedList && retained === undefined) {
           retainedRows.push(row)
           continue

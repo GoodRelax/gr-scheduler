@@ -120,6 +120,21 @@ describe('CR-964: an assignment whose ResourceUID is -65535 is not written back'
   })
 })
 
+// Spec: EX-5, EX-41
+describe('CR-964: an assignment to no resource does not empty the Contact of the project summary task', () => {
+  it('a GRS JSON file that holds only such an assignment to the summary writes the Contact as it came', () => {
+    const document = imported()
+    const withSummary = (resourceUid: string): Document => ({ ...document, scheduleData: {
+      ...document.scheduleData,
+      passthroughTasks: [{ mspdiElement: { UID: '0', ID: '0', Name: 'master', OutlineLevel: '0', Contact: 'Office' } }],
+      passthroughAssignments: [{ mspdiElement: { UID: '13', TaskUID: '0', ResourceUID: resourceUid } }],
+    } })
+    const contactOf = (one: Document): readonly string[] => elementTexts(taskElementOf(exported(one), 0), 'Contact')
+    expect(contactOf(withSummary('-65535'))).toEqual(['Office'])
+    expect(contactOf(withSummary(String(SATO_UID)))).toEqual(['Sato'])
+  })
+})
+
 // Spec: IMPS-878, MR-4, SCN-704
 describe('CR-964: an assignment whose ResourceUID is -65535 is dropped at reading', () => {
   it('the master.xml sample holds two such assignments, and the document holds no assignment (precondition of SCN-701 to SCN-703)', () => {

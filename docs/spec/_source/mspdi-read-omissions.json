@@ -3,6 +3,7 @@
  "$comment": [
   "SINGLE SOURCE OF TRUTH -- EDIT THIS FILE.",
   "IMPS-878 applies omittedElements by entity, elementPath and rowScope.",
+  "An element with isKeptForNonWorkResource stays on an assignment of a material or cost resource (EX-38).",
   "IMPS-878 drops a whole row that omittedRows names: the row whose element at elementPath holds the integer value. EX-41 writes no such row back.",
   "The converters use the three lists for older GRS JSON (JCR-32).",
   "tools/generate_mspdi_read_omissions.py writes src/adapter/document-codec/mspdi-read-omissions.json and tools/grs-json-converter/mspdi-read-omissions.mjs."
@@ -86,7 +87,7 @@
   { "entity": "Assignment", "elementPath": "RemainingWork", "rowScope": "everyRow" },
   { "entity": "Assignment", "elementPath": "SV", "rowScope": "everyRow" },
   { "entity": "Assignment", "elementPath": "VAC", "rowScope": "everyRow" },
-  { "entity": "Assignment", "elementPath": "Work", "rowScope": "everyRow" },
+  { "entity": "Assignment", "elementPath": "Work", "rowScope": "everyRow", "isKeptForNonWorkResource": true },
   { "entity": "Assignment", "elementPath": "BCWS", "rowScope": "everyRow" },
   { "entity": "Assignment", "elementPath": "BCWP", "rowScope": "everyRow" },
   { "entity": "Assignment", "elementPath": "ActualWorkProtected", "rowScope": "everyRow" },
@@ -105,7 +106,7 @@
   { "entity": "Task", "elementPath": "PhysicalPercentComplete", "rowScope": "heldRow" },
   { "entity": "Task", "elementPath": "CalendarUID", "rowScope": "heldRow", "formerColumn": "calendarUid" },
   { "entity": "Task", "elementPath": "IgnoreResourceCalendar", "rowScope": "heldRow" },
-  { "entity": "Assignment", "elementPath": "Units", "rowScope": "heldRow" },
+  { "entity": "Assignment", "elementPath": "Units", "rowScope": "heldRow", "isKeptForNonWorkResource": true },
   { "entity": "Assignment", "elementPath": "Start", "rowScope": "heldRow" },
   { "entity": "Assignment", "elementPath": "Finish", "rowScope": "heldRow" },
   { "entity": "Assignment", "elementPath": "ActualStart", "rowScope": "heldRow" },
