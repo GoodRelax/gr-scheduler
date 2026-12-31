@@ -26,7 +26,8 @@ nested objects as nested `columns`, so this generator interprets no private
 type language any more. What it still adds, and why:
   - a key's `description` is its `schemaNote.en` (CR-642: a summary and the
     reason only, no specification ID). A `{{S-n}}` token names a settings row
-    and is printed from it (CR-644), in a description or in a schema string;
+    and is printed from it (CR-644), in a description or in a schema string, and
+    `{{grsJsonVersion}}` is the version of the last ledger element (CR-960);
   - `required` lists are collected from the columns that say `required: true`,
     in column order; the property order IS the manuscript's order (JDG-3423);
   - `"enumFrom": {"table": "T-376", "only": "standard" | "daylight"}` becomes
@@ -70,7 +71,7 @@ OD = collections.OrderedDict
 # same value is the first key, "$schema", of every document GRS writes (DR-4).
 SCHEMA_ID = settings_reader.not_stored_string('S-540')
 # ⭐ The change ledger's one source (Chapter 6.2), printed as the root
-# annotation x-grsChanges. Empty until S-541 is set (FR-073, check 76).
+# annotation x-grsChanges (FR-073, check 76).
 CHANGES = os.path.join(HERE, 'grs-json-changes.json')
 CHANGES_KEY = 'x-grsChanges'
 
@@ -88,11 +89,18 @@ PROVENANCE = (
 # CR-699: the ledger, said once in the banner for a reader holding only the
 # schema. No specification ID (Chapter 6.2).
 LEDGER_NOTE = (
-    'x-grsChanges is the change ledger of this format: one element per changed '
-    'column, oldest first, each with version, kind (added, removed, renamed, '
-    'converted, refused), entity and column, plus default (added), to (renamed) '
-    'or rule (converted). It tells how the latest GRS reads a document of an '
-    'older version. It stays empty until GRS goes into official use.')
+    'x-grsChanges is the change ledger of the GRS JSON format: one element per '
+    'changed key, oldest first, and the last element holds the newest version of '
+    'the format. grsJsonVersion is the version that brought the change; the '
+    'elements before 1.0.0 hold the UTC build time of a pre-release version. entity '
+    'is a name under $defs, ScheduleDocument for the root, or documentSettings; '
+    'column is the key under the name before the change. kind tells how to bring '
+    'an older document to the newest version: added (write default), removed '
+    '(delete the key), renamed (move the value to the key that to names), '
+    'converted (do what rule says), refused (GRS refuses every document that '
+    'holds the key). GRS itself opens only a document whose major version is the '
+    'major version of the last element; for an older document, use the GRS JSON '
+    'Version Converter page, ' + settings_reader.not_stored_string('S-638') + ' .')
 
 say = lambda m: sys.stdout.write(m + '\n')
 
@@ -113,6 +121,9 @@ def change_ledger():
 # ------------------------------------------------------------- settings rows
 
 TOKEN = re.compile(r'\{\{(S-[0-9]+[a-z]?)\}\}')
+# CR-960: the newest version of the format, the last element of the ledger. An
+# example typed by hand went stale and named a version GRS refuses.
+VERSION_TOKEN = '{{grsJsonVersion}}'
 
 
 def row_value_text(row_id, where):
@@ -138,6 +149,8 @@ def row_value_text(row_id, where):
 
 def printed(text, where):
     out = TOKEN.sub(lambda m: row_value_text(m.group(1), where), text)
+    if VERSION_TOKEN in out:
+        out = out.replace(VERSION_TOKEN, change_ledger()[-1]['grsJsonVersion'])
     if '{{' in out or '}}' in out:
         raise SystemExit('%s holds a {{...}} token that names no settings row' % where)
     return out

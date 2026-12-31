@@ -13,7 +13,7 @@
   "$comment": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
   "changes": {
    "type": "array",
-   "description": "Oldest first; an element is appended, never rewritten, and the last element carries the newest version. While S-541 of table T-206 is null it holds only the elements a ruling writes: the element of CR-851 (JDG-3262, JDG-3765) and the two elements of 1.0.0 (CR-905, JDG-4699; check 76).",
+   "description": "Oldest first; an element is appended, an element published on main is never rewritten, and the last element carries the newest version. While S-541 of table T-206 is null it holds only the elements a ruling writes: the element of CR-851 (JDG-3262, JDG-3765) and the two elements of 1.0.0 (CR-905, JDG-4699; check 76).",
    "items": { "$ref": "#/$defs/change" }
   }
  },
@@ -30,7 +30,7 @@
     },
     "kind": {
      "enum": ["added", "removed", "renamed", "converted", "refused"],
-     "description": "How the latest GRS reads an older document: added -> fill default; removed -> drop silently (as table T-297); renamed -> move to `to`; converted -> read by the named `rule`; refused -> refuse the whole document (RS-25)."
+     "description": "How the latest GRS reads an older document: added -> fill default; removed -> drop silently (as table T-297); renamed -> move to `to`; converted -> do what `rule` says; refused -> refuse the whole document (RS-25)."
     },
     "entity": {
      "type": "string",
@@ -51,7 +51,9 @@
     "rule": {
      "type": "string",
      "minLength": 1,
-     "description": "converted only: the name of the rule the reading path applies."
+     "pattern": " ",
+     "not": { "pattern": "\\b[A-Z]{1,5}-[0-9]+[a-z]?\\b" },
+     "description": "converted only: what to do to an older document, in English words and with no specification ID, because the reader holds only the published schema (CR-960)."
     }
    },
    "allOf": [

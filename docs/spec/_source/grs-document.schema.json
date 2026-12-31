@@ -1,7 +1,7 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://goodrelax.github.io/gr-scheduler/spec/_source/grs-document.schema.json",
- "$comment": "Generated from docs/spec/_source/erd.json (the root, the schedule data and the shared types) and docs/spec/_source/settings.json (documentSettings and the table shapes); x-grsChanges from docs/spec/_source/grs-json-changes.json. Never edit by hand. Rebuild: npm run gen -- npm run gen:check fails on drift. The generator is docs/spec/_source/erd_json_to_schema.py. x-grsChanges is the change ledger of this format: one element per changed column, oldest first, each with version, kind (added, removed, renamed, converted, refused), entity and column, plus default (added), to (renamed) or rule (converted). It tells how the latest GRS reads a document of an older version. It stays empty until GRS goes into official use.",
+ "$comment": "Generated from docs/spec/_source/erd.json (the root, the schedule data and the shared types) and docs/spec/_source/settings.json (documentSettings and the table shapes); x-grsChanges from docs/spec/_source/grs-json-changes.json. Never edit by hand. Rebuild: npm run gen -- npm run gen:check fails on drift. The generator is docs/spec/_source/erd_json_to_schema.py. x-grsChanges is the change ledger of the GRS JSON format: one element per changed key, oldest first, and the last element holds the newest version of the format. grsJsonVersion is the version that brought the change; the elements before 1.0.0 hold the UTC build time of a pre-release version. entity is a name under $defs, ScheduleDocument for the root, or documentSettings; column is the key under the name before the change. kind tells how to bring an older document to the newest version: added (write default), removed (delete the key), renamed (move the value to the key that to names), converted (do what rule says), refused (GRS refuses every document that holds the key). GRS itself opens only a document whose major version is the major version of the last element; for an older document, use the GRS JSON Version Converter page, https://goodrelax.github.io/gr-scheduler/grs-json-converter/ .",
  "title": "GRS JSON document",
  "description": "Terms:\nGRS is GoodRelax Scheduler, which opens and edits a Schedule Document and reads and writes GRS JSON files, the format that the GRS JSON Schema defines.\nMSPDI (Microsoft Project XML Data Interchange) is the XML file format that Microsoft Project uses. GRS can also read and write MSPDI (.xml) files.\nGRS maps MSPDI elements to camelCase keys unless a description specifies a different mapping. GRS uses actualStop, plannedResume and isSuspended for task progress.\nConcepts:\nWBS is the tree of parent and child tasks, as in MSPDI.\nTask groups are GRS's own objects that let GRS draw several tasks in one Task Group Lane. Each task names exactly one task group in grs.taskGroupId.\nAn MSPDI object keeps the values that only GRS uses under the key grs of the same MSPDI object.\nGRS counts working days using a single calendar: the calendar that project.calendarUid names.\nGRS keeps other MSPDI values in grs.passthrough and whole elements in passthrough lists. GRS skips original values that export rules replace or omit.\nA key that starts with # is a note that GRS keeps for GRS, not an MSPDI element. No XML element name can contain #, so the key never collides with an MSPDI element. GRS never writes a key that starts with # to MSPDI. Do not add, rename, change or delete a key that starts with # or the value of the key.\nGRS derives task progress from actualStart, actualStop, actualFinish, isSuspended and plannedResume. GRS calculates the actual to planned duration percentage for display and API queries only.\nDelay Diagnosis: GRS never stores Delay Diagnosis results in a GRS JSON file, because a stored result goes out of date as soon as the Schedule Document changes.\nA key whose name ends in Px holds a length in screen pixels (CSS pixels).\nA key whose name ends in Percent holds a percentage.\nA key whose name ends in Ratio holds a scale factor, where 1 means the same size.\nThe shape of GRS JSON:\n$schema           Address of the GRS JSON Schema\ngrsJsonVersion    Version of the GRS JSON format\nwriterBuiltAt     Build time of the GRS that wrote the file\ndocumentStamp     Last change, last save and last editor\ndocumentSettings  How GRS shows the schedule on opening\nscheduleData      Schedule data\n  +- head values: scheduleDataTimeZone, sourceFormat, importedTopTaskOutlineLevel, mspdiImportCount, lastMspdiImport, highestIssuedUid\n  +- same as MSPDI: project, calendars, tasks, resources, assignments\n  +- passthrough lists: passthroughCalendars, passthroughTasks, passthroughResources, passthroughAssignments\n  +- GRS only: taskGroups, baselineTasks, highlightBoxes, commentBoxes\nchangeLogEntries  Notes on changes\nOmit a property that has no value: never write null or [].",
  "x-grsChanges": [
@@ -28,21 +28,21 @@
    "kind": "converted",
    "entity": "Project",
    "column": "xmlns",
-   "rule": "EX-19"
+   "rule": "In project.grs.passthrough, rename the key xmlns to #xmlns and keep the value. When the document holds both keys, keep #xmlns and delete xmlns."
   },
   {
    "grsJsonVersion": "2.0.0",
    "kind": "converted",
    "entity": "Task",
    "column": "startSlopeCalendarDays",
-   "rule": "IMPS-2121"
+   "rule": "In grs of the task, write the value times 1440 to startSlopeElapsedMinutes and delete startSlopeCalendarDays. When startSlopeElapsedMinutes exceeds the minutes from start to finish, lower startSlopeElapsedMinutes to the minutes from start to finish."
   },
   {
    "grsJsonVersion": "2.0.0",
    "kind": "converted",
    "entity": "Task",
    "column": "finishSlopeCalendarDays",
-   "rule": "IMPS-2121"
+   "rule": "In grs of the task, write the value times 1440 to finishSlopeElapsedMinutes and delete finishSlopeCalendarDays. When startSlopeElapsedMinutes plus finishSlopeElapsedMinutes exceeds the minutes from start to finish, lower finishSlopeElapsedMinutes until the sum fits."
   },
   {
    "grsJsonVersion": "2.0.0",
@@ -63,35 +63,35 @@
    "kind": "converted",
    "entity": "Task",
    "column": "resumeValid",
-   "rule": "IMPS-2290"
+   "rule": "Delete resumeValid. For a started task without actualFinish: when resumeValid is false, write isSuspended true and leave out plannedResume; when the task has resume and resumeValid is not false, write isSuspended true and move the value of resume to plannedResume. For any other task, write neither isSuspended nor plannedResume, and delete actualStop from a task with actualFinish."
   },
   {
    "grsJsonVersion": "2.0.0",
    "kind": "converted",
    "entity": "Task",
    "column": "percentComplete",
-   "rule": "IMPS-2290"
+   "rule": "Delete percentComplete, because GRS calculates the progress from the actual dates. When a task that is not a milestone has a percentComplete of 1 or more and neither actualFinish nor actualStop, first write start as actualStart when actualStart is missing, then write as actualStop the date-time at which percentComplete of the planned working time has passed since actualStart."
   },
   {
    "grsJsonVersion": "2.0.0",
    "kind": "converted",
    "entity": "documentSettings",
    "column": "scheduleCanvasElements",
-   "rule": "IMPS-2291"
+   "rule": "In scheduleCanvasElements, rename the key isPercentCompleteLabelVisible to isActualToPlannedDurationLabelVisible and keep the value."
   },
   {
    "grsJsonVersion": "2.0.0",
    "kind": "converted",
    "entity": "documentSettings",
    "column": "tableWindows",
-   "rule": "IMPS-2291"
+   "rule": "In columnFilters and columnSort of each table, replace the column value percentComplete with actualToPlannedDurationPercent."
   },
   {
    "grsJsonVersion": "2.1.0",
    "kind": "converted",
    "entity": "Task",
    "column": "grs",
-   "rule": "IMPS-2199"
+   "rule": "grs gains the optional key aiUsageNote. A document without aiUsageNote needs no change."
   }
  ],
  "type": "object",
@@ -105,12 +105,12 @@
    ]
   },
   "grsJsonVersion": {
-   "description": "The version of the GRS JSON format the document is written in: a semver version of three numbers, MAJOR.MINOR.PATCH, for example 1.0.0. The major goes up when a change breaks the shape, the minor when a change adds an optional key or widens the values of a key, and the patch when only the description of the schema changes. GRS opens a document whose major is the major GRS knows.",
+   "description": "The version of the GRS JSON format the document is written in: a semver version of three numbers, MAJOR.MINOR.PATCH. When you write a new document, write the version under examples, the newest version of the format. The major goes up when a change breaks the shape, the minor when a change adds an optional key or widens the values of a key, and the patch when only the description of the schema changes. GRS opens a document whose major is the major GRS knows.",
    "title": "Version of the GRS JSON format",
    "type": "string",
    "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
    "examples": [
-    "1.0.0"
+    "2.1.0"
    ]
   },
   "writerBuiltAt": {
@@ -189,6 +189,7 @@
        ]
       },
       "utcOffset": {
+       "description": "Write the key only when type is \"fixed\". The offset of the Display Base Time Zone from UTC.",
        "$ref": "#/$defs/StandardUtcOffset"
       }
      },
@@ -332,6 +333,7 @@
      }
     },
     "isTimeOfDayVisible": {
+     "description": "Whether GRS shows times of day on the Schedule Canvas. The date-times in scheduleData keep the time of day either way.",
      "type": "boolean",
      "default": false
     },
@@ -359,6 +361,7 @@
        "$ref": "#/$defs/Day"
       },
       "lastDay": {
+       "description": "Write the key only when type is \"fixed\". The last day of the Fit Span, as a day in the Display Base Time Zone.",
        "$ref": "#/$defs/Day"
       }
      },
@@ -449,6 +452,7 @@
     },
     "scrollPosition": {
      "type": "object",
+     "description": "The place that the Schedule Canvas shows first when GRS opens the Schedule Document.",
      "properties": {
       "type": {
        "description": "\"automatic\": nobody has chosen a place, so GRS chooses one on opening; the value does not mean today or the status date.",
@@ -533,6 +537,7 @@
        "default": true
       },
       "isBaselineOutlineVisible": {
+       "description": "Whether GRS draws the tasks in scheduleData.baselineTasks as Baseline Outlines over the current tasks.",
        "type": "boolean",
        "default": false
       },
@@ -541,6 +546,7 @@
        "default": false
       },
       "isActualToPlannedDurationLabelVisible": {
+       "description": "Whether GRS shows the Actual to Planned Duration Label of each task: the actual duration as a percentage of the planned duration.",
        "type": "boolean",
        "default": false
       },
@@ -754,6 +760,7 @@
      "additionalProperties": false
     },
     "sourceFormat": {
+     "description": "The format that the schedule data came from. \"grs\": the schedule data did not come from an MSPDI file, so write \"grs\" in a new document. \"mspdi15\": an MSPDI file with an element that only the Microsoft Project 2013 schema defines; \"mspdi12\": any other MSPDI file.",
      "type": "string",
      "enum": [
       "grs",
@@ -768,6 +775,7 @@
      "default": 1
     },
     "mspdiImportCount": {
+     "description": "The number of times that GRS has imported an MSPDI file into the Schedule Document.",
      "type": "integer",
      "minimum": 0,
      "default": 0
@@ -811,6 +819,7 @@
      }
     },
     "passthroughCalendars": {
+     "description": "The whole MSPDI Calendar elements outside calendars[]. GRS keeps the elements only to write the elements back to MSPDI.",
      "type": "array",
      "minItems": 1,
      "items": {
@@ -868,6 +877,7 @@
      }
     },
     "passthroughResources": {
+     "description": "The whole MSPDI Resource elements outside resources[]. GRS keeps the elements only to write the elements back to MSPDI.",
      "type": "array",
      "minItems": 1,
      "items": {
@@ -888,6 +898,7 @@
      }
     },
     "assignments": {
+     "description": "Which resource works on which task: one item for each pair of a task and a resource. For a task with several assignments, the Assignee Label names the resource of the first assignment in the list, so put the main assignee first.",
      "type": "array",
      "minItems": 1,
      "items": {
@@ -895,6 +906,7 @@
      }
     },
     "passthroughAssignments": {
+     "description": "The whole MSPDI Assignment elements outside assignments[], such as an element whose ResourceUID is -65535, the MSPDI value for no resource.",
      "type": "array",
      "minItems": 1,
      "items": {
@@ -978,6 +990,7 @@
      "maxLength": 16
     },
     "name": {
+     "description": "The Name of the project in MSPDI. GRS does not show the value; title holds the name that GRS shows.",
      "type": "string",
      "maxLength": 255
     },
@@ -1011,6 +1024,7 @@
      "$ref": "#/$defs/DateTime"
     },
     "revision": {
+     "description": "The number of times that the application that made the MSPDI file had saved the project.",
      "type": "integer"
     },
     "startDate": {
@@ -1082,6 +1096,7 @@
      "maxLength": 512
     },
     "isBaseCalendar": {
+     "description": "Whether the calendar is a base calendar in MSPDI, not the calendar of one resource. When project.calendarUid names no calendar, GRS uses the first base calendar.",
      "type": "boolean",
      "default": false
     },
@@ -1102,6 +1117,7 @@
      "additionalProperties": false
     },
     "weekDays": {
+     "description": "The working days and the working times by day of the week. GRS counts a day of the week that weekDays does not list as a non-working day.",
      "type": "array",
      "minItems": 1,
      "items": {
@@ -1109,6 +1125,7 @@
      }
     },
     "exceptions": {
+     "description": "The dates that differ from the rule for the day of the week, such as holidays and extra working days.",
      "type": "array",
      "minItems": 1,
      "items": {
@@ -1125,6 +1142,7 @@
    "type": "object",
    "properties": {
     "dayType": {
+     "description": "The day of the week as an MSPDI code: 1 is Sunday, 2 is Monday, and so on to 7, Saturday. The codes differ from project.weekStartDay, where 0 is Sunday.",
      "type": "integer",
      "enum": [
       1,
@@ -1203,6 +1221,7 @@
      ]
     },
     "period": {
+     "description": "The repeat interval of a recurring exception, the same as MSPDI Exception/Period.",
      "type": "integer",
      "minimum": 1
     },
@@ -1257,6 +1276,7 @@
      "maxLength": 512
     },
     "start": {
+     "description": "The planned start. actualStart holds the actual start.",
      "$ref": "#/$defs/DateTime"
     },
     "finish": {
@@ -1277,6 +1297,7 @@
      "const": true
     },
     "milestone": {
+     "description": "Whether the task is a milestone, which GRS draws as a Milestone Mark. In grs.style, a milestone holds milestoneShape, and any other task holds taskShape.",
      "type": "boolean",
      "default": false
     },
@@ -1295,6 +1316,7 @@
      "$ref": "#/$defs/DateTime"
     },
     "hyperlink": {
+     "description": "The title of the task link, not the address.",
      "type": "string",
      "minLength": 1,
      "maxLength": 512
@@ -1310,6 +1332,7 @@
      "maxLength": 65535
     },
     "parentTaskUid": {
+     "description": "The uid of the parent task in the WBS. When the key is absent, the task is at the top level of the WBS.",
      "$ref": "#/$defs/Uid"
     },
     "siblingIndex": {
@@ -1358,6 +1381,7 @@
      "additionalProperties": false
     },
     "predecessorLinks": {
+     "description": "The dependencies in which the task is the successor; each item names one predecessor.",
      "type": "array",
      "minItems": 1,
      "items": {
@@ -1470,6 +1494,7 @@
      "$ref": "#/$defs/Uid"
     },
     "type": {
+     "description": "The type of the dependency, from the predecessor to the successor, as an MSPDI code: 0 is finish-to-finish (FF), 1 is finish-to-start (FS), 2 is start-to-finish (SF), 3 is start-to-start (SS).",
      "type": "integer",
      "enum": [
       0,
@@ -1573,7 +1598,7 @@
      "maxLength": 512
     },
     "type": {
-     "description": "Every resource has the same keys, whatever the code.",
+     "description": "The type of the resource as an MSPDI code: 0 is a material resource, 1 is a work resource, such as a person or a machine. The Assignee Label names only work resources, so write 1 for a person. Every resource has the same keys, whatever the code.",
      "type": "integer",
      "enum": [
       0,
@@ -1581,6 +1606,7 @@
      ]
     },
     "isCostResource": {
+     "description": "Whether the resource is a cost, such as a travel expense. The Assignee Label does not name a cost.",
      "type": "boolean",
      "default": false
     },
@@ -1608,14 +1634,17 @@
   },
   "Assignment": {
    "type": "object",
+   "description": "One assignment: the resource that resourceUid names works on the task that taskUid names. Write both keys. The two keys are optional only because MSPDI allows an Assignment element without TaskUID or ResourceUID: GRS opens and keeps an assignment that lacks taskUid or resourceUid, shows no assignee for the assignment, and writes the assignment back to MSPDI without the missing element.",
    "properties": {
     "uid": {
      "$ref": "#/$defs/Uid"
     },
     "taskUid": {
+     "description": "The uid of the task that the resource works on.",
      "$ref": "#/$defs/Uid"
     },
     "resourceUid": {
+     "description": "The uid of the resource that works on the task.",
      "$ref": "#/$defs/Uid"
     },
     "grs": {
@@ -1707,8 +1736,10 @@
   },
   "BaselineTask": {
    "type": "object",
+   "description": "One task of the baseline: the earlier plan that the author keeps to compare the current plan with.",
    "properties": {
     "uid": {
+     "description": "The uid of the task in tasks[] that GRS compares with the baseline.",
      "$ref": "#/$defs/Uid"
     },
     "name": {
@@ -1792,6 +1823,7 @@
      "type": "object",
      "properties": {
       "dx": {
+       "description": "A positive value moves the box to the right.",
        "type": "number"
       },
       "dy": {
@@ -1829,6 +1861,7 @@
    "type": "object",
    "properties": {
     "type": {
+     "description": "What the Leader Line points at. \"freePoint\": the point that dateTime, taskGroupId and taskGroupTopOffsetPercent give. \"task\": the task that taskUid names. \"highlightBox\": the Highlight Box that highlightBoxId names.",
      "type": "string",
      "enum": [
       "freePoint",
@@ -1837,9 +1870,11 @@
      ]
     },
     "dateTime": {
+     "description": "Only when type is \"freePoint\". The date-time at which the Leader Target stands.",
      "$ref": "#/$defs/DateTime"
     },
     "taskGroupId": {
+     "description": "Only when type is \"freePoint\". The id of the task group whose Task Group Lane holds the Leader Target.",
      "$ref": "#/$defs/Uuid"
     },
     "taskGroupTopOffsetPercent": {
@@ -1864,6 +1899,7 @@
      "$ref": "#/$defs/Uuid"
     },
     "snapPoint": {
+     "description": "Only when type is \"task\" or \"highlightBox\". The point on the edge of the bar, of the Milestone Mark or of the Highlight Box at which the Leader Line ends.",
      "type": "string",
      "enum": [
       "topLeftCorner",
@@ -2059,6 +2095,7 @@
      "additionalProperties": false
     },
     "affectedArea": {
+     "description": "The part of the Schedule Document that the change affects, in the words of the writer.",
      "type": "string",
      "minLength": 1,
      "maxLength": 512
@@ -2112,6 +2149,7 @@
    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"
   },
   "UtcInstant": {
+   "description": "A UTC date and time, to the second.",
    "type": "string",
    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
   },
@@ -2231,9 +2269,11 @@
      ]
     },
     "light": {
+     "description": "Only when type is \"custom\". The color in the light theme.",
      "$ref": "#/$defs/ColorSide"
     },
     "dark": {
+     "description": "Only when type is \"custom\". The color in the dark theme.",
      "$ref": "#/$defs/ColorSide"
     }
    },
@@ -2390,6 +2430,7 @@
      ]
     },
     "milestoneShape": {
+     "description": "The shape of the Milestone Mark. Only a milestone has milestoneShape.",
      "type": "string",
      "enum": [
       "circle",
@@ -2539,6 +2580,7 @@
      }
     },
     "isBlankHidden": {
+     "description": "Only when type is \"values\". Whether the filter also hides the rows whose cell in the column is empty.",
      "type": "boolean"
     },
     "firstDay": {
@@ -2546,6 +2588,7 @@
      "$ref": "#/$defs/Day"
     },
     "lastDay": {
+     "description": "Only when type is \"dateRange\". The last day that the filter keeps, as a day in the time zone of scheduleData.scheduleDataTimeZone.",
      "$ref": "#/$defs/Day"
     }
    },
@@ -2619,6 +2662,7 @@
      "default": false
     },
     "checkedTaskUids": {
+     "description": "The uids of the tasks whose row has a check in the table. When the key is absent, no row has a check.",
      "type": "array",
      "minItems": 1,
      "items": {
@@ -2634,6 +2678,7 @@
      }
     },
     "columnSort": {
+     "description": "The column and the direction of the sort. When the key is absent, GRS lists the rows in the default order.",
      "$ref": "#/$defs/ColumnSort"
     }
    },
@@ -2648,10 +2693,12 @@
      "default": false
     },
     "isUnassignedChecked": {
+     "description": "Whether the table row that stands for the tasks without an assignee has a check.",
      "type": "boolean",
      "default": false
     },
     "checkedResourceUids": {
+     "description": "The uids of the resources whose row has a check in the table. When the key is absent, no resource row has a check.",
      "type": "array",
      "minItems": 1,
      "items": {
@@ -2667,6 +2714,7 @@
      }
     },
     "columnSort": {
+     "description": "The column and the direction of the sort. When the key is absent, GRS lists the rows in the default order.",
      "$ref": "#/$defs/ColumnSort"
     }
    },

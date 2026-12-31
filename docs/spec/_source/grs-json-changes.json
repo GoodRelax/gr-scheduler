@@ -2,9 +2,10 @@
  "$schema": "../../development-rules/manuscript-schemas/grs-json-changes.schema.json",
  "$comment": [
   "SINGLE SOURCE OF TRUTH -- EDIT THIS FILE.",
-  "The change ledger of the GRS JSON format (FR-073, Chapter 6.2 of 05-07-design.md): one element per changed column, oldest first, appended only -- an earlier element is never rewritten.",
+  "The change ledger of the GRS JSON format (FR-073, Chapter 6.2 of 05-07-design.md): one element per changed column, oldest first, appended only -- an element published on main is never rewritten.",
   "WRITTEN FROM CR-851 ON (JDG-3262 overturns in part the 'empty until official use' rule of JDG-1677; JDG-3765): CR-851 writes ONE element -- GRS refuses an alpha document as a whole (kind refused) and points to the converter page. From beta on, every CR that changes the shape adds one element per changed key. While S-541 of table T-206 is null, an element may only come from a ruling check 76 lists (RULED_BEFORE_DECLARATION); a format change otherwise refuses an older document (FR-073). CR-905 adds the two elements of 1.0.0 (JDG-4699, names by JDG-4705): a document that holds the root keys schemaVersionUtc and buildVersionUtc, the names before 1.0.0, is refused and pointed to the converter page, not renamed.",
   "THE NEWEST VERSION IS THE VERSION OF THE LAST ELEMENT (one place, CR-905): tools/generate_startup_template.py takes SCHEMA_VERSION from the last element, and check 76 reads it here. The elements before 1.0.0 carry a UTC instant (the CR-851 element, the version of the pre-release beta, which the converter recognizes); from 1.0.0 on an element carries a semver version (IMPS-1012). The two forms do not compare by value, so the order is the order of the elements.",
+  "RULE IS WORDS (CR-960): a reader of the published schema cannot look up a specification ID, so rule says in English what to do to an older document (IMPS-1387). The specification rows that rule the same conversion name the element by its entity and column: EX-19 (Project.xmlns), IMPS-2121 (the slopes), IMPS-2290 (resumeValid, percentComplete), IMPS-2291 (documentSettings), IMPS-2199 (Task.grs). Change the row and the words together.",
   "Generated FROM this file: the root annotation x-grsChanges of docs/spec/_source/grs-document.schema.json (docs/spec/_source/erd_json_to_schema.py).",
   "Rebuild: npm run gen   |   npm run gen:check fails if anything has drifted.",
   "Validated by docs/development-rules/manuscript-schemas/grs-json-changes.schema.json (check 76)."
@@ -33,21 +34,21 @@
    "kind": "converted",
    "entity": "Project",
    "column": "xmlns",
-   "rule": "EX-19"
+   "rule": "In project.grs.passthrough, rename the key xmlns to #xmlns and keep the value. When the document holds both keys, keep #xmlns and delete xmlns."
   },
   {
    "grsJsonVersion": "2.0.0",
    "kind": "converted",
    "entity": "Task",
    "column": "startSlopeCalendarDays",
-   "rule": "IMPS-2121"
+   "rule": "In grs of the task, write the value times 1440 to startSlopeElapsedMinutes and delete startSlopeCalendarDays. When startSlopeElapsedMinutes exceeds the minutes from start to finish, lower startSlopeElapsedMinutes to the minutes from start to finish."
   },
   {
    "grsJsonVersion": "2.0.0",
    "kind": "converted",
    "entity": "Task",
    "column": "finishSlopeCalendarDays",
-   "rule": "IMPS-2121"
+   "rule": "In grs of the task, write the value times 1440 to finishSlopeElapsedMinutes and delete finishSlopeCalendarDays. When startSlopeElapsedMinutes plus finishSlopeElapsedMinutes exceeds the minutes from start to finish, lower finishSlopeElapsedMinutes until the sum fits."
   },
   {
    "grsJsonVersion": "2.0.0",
@@ -68,35 +69,35 @@
    "kind": "converted",
    "entity": "Task",
    "column": "resumeValid",
-   "rule": "IMPS-2290"
+   "rule": "Delete resumeValid. For a started task without actualFinish: when resumeValid is false, write isSuspended true and leave out plannedResume; when the task has resume and resumeValid is not false, write isSuspended true and move the value of resume to plannedResume. For any other task, write neither isSuspended nor plannedResume, and delete actualStop from a task with actualFinish."
   },
   {
    "grsJsonVersion": "2.0.0",
    "kind": "converted",
    "entity": "Task",
    "column": "percentComplete",
-   "rule": "IMPS-2290"
+   "rule": "Delete percentComplete, because GRS calculates the progress from the actual dates. When a task that is not a milestone has a percentComplete of 1 or more and neither actualFinish nor actualStop, first write start as actualStart when actualStart is missing, then write as actualStop the date-time at which percentComplete of the planned working time has passed since actualStart."
   },
   {
    "grsJsonVersion": "2.0.0",
    "kind": "converted",
    "entity": "documentSettings",
    "column": "scheduleCanvasElements",
-   "rule": "IMPS-2291"
+   "rule": "In scheduleCanvasElements, rename the key isPercentCompleteLabelVisible to isActualToPlannedDurationLabelVisible and keep the value."
   },
   {
    "grsJsonVersion": "2.0.0",
    "kind": "converted",
    "entity": "documentSettings",
    "column": "tableWindows",
-   "rule": "IMPS-2291"
+   "rule": "In columnFilters and columnSort of each table, replace the column value percentComplete with actualToPlannedDurationPercent."
   },
   {
    "grsJsonVersion": "2.1.0",
    "kind": "converted",
    "entity": "Task",
    "column": "grs",
-   "rule": "IMPS-2199"
+   "rule": "grs gains the optional key aiUsageNote. A document without aiUsageNote needs no change."
   }
  ]
 }
