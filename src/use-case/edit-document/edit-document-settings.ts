@@ -389,9 +389,9 @@ function tableWindowFaultOf(name: TableWindowName, window: TableWindow): string 
   if (foreign !== undefined) return `${name} holds no ${foreign}`
   const isFlags = isAbsentOr(row['isScheduleFilteredByChecks'], isFlag) && isAbsentOr(row['isUnassignedChecked'], isFlag)
   const isUids = isAbsentOr(row['checkedTaskUids'], isUidList) && isAbsentOr(row['checkedResourceUids'], isUidList)
-  if (!isFlags || !isUids) return 'a check or a checked uid list is not of the shape table T-372 gives'
-  if (!isAbsentOr(row['columnFilters'], (one) => isListOf(one, isColumnFilter))) return 'a column filter is not of the shape table T-372 gives'
-  return isAbsentOr(row['columnSort'], isColumnSort) ? null : 'the column sort is not of the shape table T-372 gives'
+  if (!isFlags || !isUids) return 'a check or a checked uid list is not of the shape grs-commands.schema.json gives'
+  if (!isAbsentOr(row['columnFilters'], (one) => isListOf(one, isColumnFilter))) return 'a column filter is not of the shape grs-commands.schema.json gives'
+  return isAbsentOr(row['columnSort'], isColumnSort) ? null : 'the column sort is not of the shape grs-commands.schema.json gives'
 }
 
 type SettingsEdit<K extends DocumentSettingsCommand['type']> = (
@@ -554,7 +554,7 @@ const SETTINGS_RULES: Readonly<Partial<Record<string, SettingsRule>>> = {
   '/additionalTimeZones': ruleOf(
     'FR-156',
     (value) => isListOf(value, isAdditionalTimeZone) && (value as readonly unknown[]).length <= MOST_ADDITIONAL_TIME_ZONES,
-    `not 0 to ${MOST_ADDITIONAL_TIME_ZONES} time zones of table T-376`,
+    `not 0 to ${MOST_ADDITIONAL_TIME_ZONES} time zones that GRS offers`,
   ),
   '/dayWidthPx': ruleOf('FR-016', Number.isFinite, 'zoom must be a finite number'),
   '/taskGroupPanelWidthPx': panelWidthRule,

@@ -162,7 +162,7 @@ function daySpanOf(fromText: string, toText: string): number {
 export class NoWorkingDayReached extends Error {
   /** @purity pure */
   constructor(readonly calendarUid: number) {
-    super(`table T-214: calendar ${calendarUid} works no day inside the accepted range`)
+    super(`calendar ${calendarUid} works no day inside the accepted range`)
     this.name = 'NoWorkingDayReached'
   }
 }
@@ -171,7 +171,7 @@ export class DaySpanTooWide extends Error {
   /** @purity pure */
   constructor(readonly from: CalendarDay, readonly to: CalendarDay) {
     super(
-      `table T-214: ${textOfDay(from)} to ${textOfDay(to)} is wider than the `
+      `${textOfDay(from)} to ${textOfDay(to)} is wider than the `
       + `${ACCEPTED_DAY_SPAN} days the accepted range holds`,
     )
     this.name = 'DaySpanTooWide'

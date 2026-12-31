@@ -9,6 +9,8 @@ import { settle } from './cr-610-file-flow-stage'
 const BEFORE = '2027-01-08T17:00:00'
 const MISSING_LINK = '<PredecessorLink><PredecessorUID>77</PredecessorUID><Type>1</Type></PredecessorLink>'
 const AFTER = '2027-01-15T17:00:00'
+// Why: every specification row ID and table number has this shape (AV-3).
+const SPEC_ID = /\b(?!UTF-)[A-Z]{1,4}-\d+[a-z]?\b/
 
 /** @purity pure */
 function addedTask(uid: number, name: string, extra: string): string {
@@ -57,7 +59,7 @@ describe('OP-22 9 -- reopenFile leaves out no task, and a reference only on remo
     const refusal = await refusalOf(changedFile(addedTask(2, 'Inverted', inverted)))
     expect(refusal['reason']).toBe('documentInvalid')
     expect(refusal['message']).toContain('would leave out 1 task(s): Inverted')
-    expect(refusal['message'], 'AV-3: the message holds no row ID of the specification').not.toMatch(/\bRS-\d+/)
+    expect(refusal['message'], 'AV-3: the message holds no row ID of the specification').not.toMatch(SPEC_ID)
   })
 
   it('Given an actual start in 1900, the reopen is refused as documentInvalid and names the task', async () => {
@@ -72,7 +74,7 @@ describe('OP-22 9 -- reopenFile leaves out no task, and a reference only on remo
     expect(refusal['reason']).toBe('importNotApplied')
     expect(refusal['cause']).toBe('missingReferenceChoiceNeeded')
     expect(refusal['message']).toContain('tasks refer to tasks that are not in the file: Follower <- UID 77')
-    expect(refusal['message'], 'AV-3: the message holds no row ID of the specification').not.toMatch(/\bRS-\d+/)
+    expect(refusal['message'], 'AV-3: the message holds no row ID of the specification').not.toMatch(SPEC_ID)
   })
 
   // Spec: IMPS-2320
@@ -102,7 +104,7 @@ describe('OP-22 9 -- reopenFile leaves out no task, and a reference only on remo
     const refusal = await refusalOf(changedFile(deep))
     expect(refusal['cause']).toBe('missingReferenceChoiceNeeded')
     expect(refusal['message']).toContain('tasks refer to tasks that are not in the file: Deep -> no parent row')
-    expect(refusal['message'], 'AV-3: the message holds no row ID of the specification').not.toMatch(/\bRS-\d+/)
+    expect(refusal['message'], 'AV-3: the message holds no row ID of the specification').not.toMatch(SPEC_ID)
   })
 
   it('Given two tasks with one UID, the reopen is refused as documentInvalid with the duplicate key of IV-1', async () => {
