@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-vgqR/mCPr9rBaTpNGKII6a6tHyljN126KIZtgTDAGgw='; script-src 'sha256-FC46Z8DUEkR1ZgF121d+hQFigcNzskO/+XVJp24QcNA='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-vgqR/mCPr9rBaTpNGKII6a6tHyljN126KIZtgTDAGgw='; script-src 'sha256-5sUAgGzCHbkf/96ol/nTHWb0nDciCnf5lj/PhMy/ME8='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>GRS JSON Version Converter</title>
 <style>
@@ -998,37 +998,14 @@ function passthroughWithNamespaceNote(passthrough) {
   return Object.hasOwn(kept, '#xmlns') ? kept : { ...kept, '#xmlns': xmlns }
 }
 
+// Why: the export can send every other assignment back as it came, so such a row keeps its own dates and units.
 /** @param {Fields} schedule */
 /** @purity pure */
-function assignmentsExcludedFromAsImportedExport(schedule) {
-  const resourceUids = new Set(itemsOf(schedule.resources).filter(isFields).map((row) => row.uid))
-  const namedCarriedResourceUids = new Set()
-  for (const row of itemsOf(schedule.passthroughResources).filter(isFields)) {
-    const element = row.mspdiElement
-    if (!isFields(element) || typeof element.Name !== 'string') continue
-    const uid = integerOf(element.UID)
-    if (uid !== undefined) namedCarriedResourceUids.add(uid)
-  }
-
-  const tasks = itemsOf(schedule.tasks).filter(isFields)
-  const taskUids = new Set(tasks.map((row) => row.uid))
-  const parentTaskUids = new Set(tasks.map((row) => row.parentTaskUid))
-  const firstAssignmentsByTask = new Map()
-  const excluded = new Set()
-  for (const row of itemsOf(schedule.assignments).filter(isFields)) {
-    const { taskUid, resourceUid } = row
-    if (taskUid === undefined || !taskUids.has(taskUid)) continue
-    if (resourceUids.has(resourceUid)) {
-      excluded.add(row)
-      continue
-    }
-    if (!namedCarriedResourceUids.has(resourceUid) || parentTaskUids.has(taskUid)) continue
-    const assignedResourceUids = firstAssignmentsByTask.get(taskUid) ?? new Set()
-    if (!assignedResourceUids.has(resourceUid)) excluded.add(row)
-    assignedResourceUids.add(resourceUid)
-    firstAssignmentsByTask.set(taskUid, assignedResourceUids)
-  }
-  return excluded
+function heldAssignmentsOf(schedule) {
+  const taskUids = new Set(itemsOf(schedule.tasks).filter(isFields).map(({ uid }) => uid))
+  const resourceUids = new Set(itemsOf(schedule.resources).filter(isFields).map(({ uid }) => uid))
+  return new Set(itemsOf(schedule.assignments).filter(isFields).filter(({ taskUid, resourceUid }) =>
+    taskUid !== undefined && taskUids.has(taskUid) && resourceUid !== undefined && resourceUids.has(resourceUid)))
 }
 
 /** @param {string} entity @param {number} count */
@@ -1061,7 +1038,7 @@ function scheduleWithMspdiOmissions(schedule) {
       .map((definition) => itemsOf(definition.FieldID)[0])
       .filter((id) => typeof id === 'string' && id.trim().length > 0))
 
-  const excludedAssignments = assignmentsExcludedFromAsImportedExport(schedule)
+  const heldAssignments = heldAssignmentsOf(schedule)
   for (const [entity, heldListKey, carriedListKey] of ROW_LISTS) {
     let count = 0
     for (const listKey of [heldListKey, carriedListKey]) {
@@ -1075,7 +1052,7 @@ function scheduleWithMspdiOmissions(schedule) {
           continue
         }
         const passthrough = isCarriedList ? row.mspdiElement : isFields(row.grs) ? row.grs.passthrough : undefined
-        const isHeldRow = !isCarriedList && (entity !== 'Assignment' || excludedAssignments.has(row))
+        const isHeldRow = !isCarriedList && (entity !== 'Assignment' || heldAssignments.has(row))
         const retained = passthroughWithOmissions(passthrough, entity, isHeldRow, costFieldIds)
         if (isCarriedList && retained === undefined) {
           retainedRows.push(row)
@@ -1932,12 +1909,12 @@ function mendImportCounts(schedule, notes) {
   if (origins.length === 0) return
   const project = schedule.project
   if (!isInteger(project.importSequence) || project.importSequence < 1) {
-    notes.add(`The document held task import origins but an MSPDI import count of ${JSON.stringify(project.importSequence ?? null)}; the count is written as 1, the first import`)
+    notes.add(`The document held task import origins but a document merge count of ${JSON.stringify(project.importSequence ?? null)}; the count is written as 1, the first import`)
     project.importSequence = 1
   }
   for (const origin of origins) {
     if (!isInteger(origin.lastSeenImportSequence) || origin.lastSeenImportSequence <= project.importSequence) continue
-    notes.add(`A task import origin was last included in an import later than the MSPDI import count (${project.importSequence}); the import origin is written as included in the latest import`, origin.taskUid)
+    notes.add(`A task import origin was last included in an import later than the document merge count (${project.importSequence}); the import origin is written as included in the latest import`, origin.taskUid)
     origin.lastSeenImportSequence = project.importSequence
   }
 }
@@ -3077,7 +3054,7 @@ function convertOrigin(origin, taskUid, sessionIdOf, notes) {
   let lastSeen = origin.lastSeenImportSequence
   if (!isInteger(lastSeen) || lastSeen < 1) {
     lastSeen = 1
-    notes.add('A task import origin with a last seen import below 1 is written with 1, the lowest value GRS JSON 2.0.0 holds; with an MSPDI import count of 2 or more the origin still reads as left out of the latest import', taskUid)
+    notes.add('A task import origin with a last seen import below 1 is written with 1, the lowest value GRS JSON 2.0.0 holds; with a document merge count of 2 or more the origin still reads as left out of the latest import', taskUid)
   }
   out.mspdiImportCountWhenLastIncluded = lastSeen
   return out

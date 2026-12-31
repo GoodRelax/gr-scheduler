@@ -373,8 +373,8 @@ it('converts cost values by exact FieldID in both forms of passthrough and prune
   expect(source).toEqual(before)
 })
 
-// Spec: JCR-32, EX-14, EX-41, EX-50
-it('drops assignment dates and units only where the writer bypasses the as-imported path', () => {
+// Spec: JCR-32, IMPS-878, EX-41, SCN-699
+it('drops assignment dates and units only where the document holds both the task and the resource', () => {
   const grs = { passthrough: { Units: '0.4', Start: START, Finish: FINISH } }
   const source = {
     grsJsonVersion: '1.1.0',
@@ -399,10 +399,10 @@ it('drops assignment dates and units only where the writer bypasses the as-impor
   }
   const result = convertSemver1ToSemver2(source, '2.0.0')
   if (!result.ok) throw new Error(result.message)
-  const omittedUids = new Set([11, 16, 17, 20])
+  const omittedUids = new Set([11, 16, 20])
   expect(result.doc.scheduleData).toHaveProperty('assignments',
     source.scheduleData.assignments.map(({ grs: original, ...row }) => omittedUids.has(row.uid) ? row : { ...row, grs: original }))
-  expect(result.notes).toEqual(['DATA LOSS: The converter dropped Assignment MSPDI passthrough values (4 rows)'])
+  expect(result.notes).toEqual(['DATA LOSS: The converter dropped Assignment MSPDI passthrough values (3 rows)'])
 })
 
 // Spec: JCR-32, IMPS-878, DF-3

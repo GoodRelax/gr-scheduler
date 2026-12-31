@@ -168,37 +168,14 @@ function passthroughWithNamespaceNote(passthrough) {
   return Object.hasOwn(kept, '#xmlns') ? kept : { ...kept, '#xmlns': xmlns }
 }
 
+// Why: the export can send every other assignment back as it came, so such a row keeps its own dates and units.
 /** @param {Fields} schedule */
 /** @purity pure */
-function assignmentsExcludedFromAsImportedExport(schedule) {
-  const resourceUids = new Set(itemsOf(schedule.resources).filter(isFields).map((row) => row.uid))
-  const namedCarriedResourceUids = new Set()
-  for (const row of itemsOf(schedule.passthroughResources).filter(isFields)) {
-    const element = row.mspdiElement
-    if (!isFields(element) || typeof element.Name !== 'string') continue
-    const uid = integerOf(element.UID)
-    if (uid !== undefined) namedCarriedResourceUids.add(uid)
-  }
-
-  const tasks = itemsOf(schedule.tasks).filter(isFields)
-  const taskUids = new Set(tasks.map((row) => row.uid))
-  const parentTaskUids = new Set(tasks.map((row) => row.parentTaskUid))
-  const firstAssignmentsByTask = new Map()
-  const excluded = new Set()
-  for (const row of itemsOf(schedule.assignments).filter(isFields)) {
-    const { taskUid, resourceUid } = row
-    if (taskUid === undefined || !taskUids.has(taskUid)) continue
-    if (resourceUids.has(resourceUid)) {
-      excluded.add(row)
-      continue
-    }
-    if (!namedCarriedResourceUids.has(resourceUid) || parentTaskUids.has(taskUid)) continue
-    const assignedResourceUids = firstAssignmentsByTask.get(taskUid) ?? new Set()
-    if (!assignedResourceUids.has(resourceUid)) excluded.add(row)
-    assignedResourceUids.add(resourceUid)
-    firstAssignmentsByTask.set(taskUid, assignedResourceUids)
-  }
-  return excluded
+function heldAssignmentsOf(schedule) {
+  const taskUids = new Set(itemsOf(schedule.tasks).filter(isFields).map(({ uid }) => uid))
+  const resourceUids = new Set(itemsOf(schedule.resources).filter(isFields).map(({ uid }) => uid))
+  return new Set(itemsOf(schedule.assignments).filter(isFields).filter(({ taskUid, resourceUid }) =>
+    taskUid !== undefined && taskUids.has(taskUid) && resourceUid !== undefined && resourceUids.has(resourceUid)))
 }
 
 /** @param {string} entity @param {number} count */
@@ -231,7 +208,7 @@ export function scheduleWithMspdiOmissions(schedule) {
       .map((definition) => itemsOf(definition.FieldID)[0])
       .filter((id) => typeof id === 'string' && id.trim().length > 0))
 
-  const excludedAssignments = assignmentsExcludedFromAsImportedExport(schedule)
+  const heldAssignments = heldAssignmentsOf(schedule)
   for (const [entity, heldListKey, carriedListKey] of ROW_LISTS) {
     let count = 0
     for (const listKey of [heldListKey, carriedListKey]) {
@@ -245,7 +222,7 @@ export function scheduleWithMspdiOmissions(schedule) {
           continue
         }
         const passthrough = isCarriedList ? row.mspdiElement : isFields(row.grs) ? row.grs.passthrough : undefined
-        const isHeldRow = !isCarriedList && (entity !== 'Assignment' || excludedAssignments.has(row))
+        const isHeldRow = !isCarriedList && (entity !== 'Assignment' || heldAssignments.has(row))
         const retained = passthroughWithOmissions(passthrough, entity, isHeldRow, costFieldIds)
         if (isCarriedList && retained === undefined) {
           retainedRows.push(row)

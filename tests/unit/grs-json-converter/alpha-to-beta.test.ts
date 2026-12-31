@@ -945,8 +945,10 @@ describe('DFC-4029: files the alpha GRS opened convert to files the beta GRS ope
       { taskUid: 1, sourceProjectId: null, sourceUid: 5, lastSeenImportSequence: 3, importSessionId: C1 },
       { taskUid: 2, sourceProjectId: null, sourceUid: 6, lastSeenImportSequence: 0, importSessionId: C1 },
     ]
-    const { beta } = convert(doc)
+    const { beta, notes } = convert(doc)
     expect(beta.scheduleData.mspdiImportCount).toBe(1)
+    expect(notes.filter((note) => note.includes('document merge count'))).toHaveLength(3)
+    expect(notes.join('\n')).not.toContain('MSPDI import count')
     expect(beta.scheduleData.tasks.map((task: Obj) => task.grs.importOrigin.mspdiImportCountWhenLastIncluded)).toEqual([1, 1])
   })
 

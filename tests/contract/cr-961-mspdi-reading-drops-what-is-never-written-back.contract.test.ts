@@ -296,6 +296,41 @@ it('exports an indented resource Baseline containing only Work as an empty eleme
   expect(mspdiFromDocument(document, LAST_SAVED).text).toContain('<Baseline></Baseline>')
 })
 
+const HELD_ASSIGNMENT_VALUES = {
+  Units: '0.25', Start: START, Finish: FINISH, ActualStart: START, ActualFinish: FINISH, Stop: FINISH, Resume: FINISH,
+  PercentWorkComplete: '40',
+}
+const CARRIED_RESOURCE_UID = '9'
+const CARRIED_ASSIGNMENT_UID = '21'
+
+function fixtureTextWithCarriedAssignee(): string {
+  const resource = { UID: CARRIED_RESOURCE_UID, Name: 'Retired analyst', IsNull: '1' }
+  const assignment = {
+    UID: CARRIED_ASSIGNMENT_UID, TaskUID: TASK_UID, ResourceUID: CARRIED_RESOURCE_UID, ...HELD_ASSIGNMENT_VALUES,
+  }
+  return fixtureText()
+    .replace('</Resources>', `${elementOf('Resource', resource)}</Resources>`)
+    .replace('</Assignments>', `${elementOf('Assignment', assignment)}</Assignments>`)
+}
+
+// Spec: IMPS-878, DF-3, SCN-697
+it('keeps the dates and units of an assignment whose named resource is only carried over', () => {
+  const schedule = imported(fixtureTextWithCarriedAssignee()).scheduleData
+  expect(schedule.resources?.map((row) => String(row.uid))).toEqual([RESOURCE_UID])
+  const assignment = schedule.assignments?.find((row) => String(row.uid) === CARRIED_ASSIGNMENT_UID)
+  expect(assignment?.grs?.passthrough).toMatchObject(HELD_ASSIGNMENT_VALUES)
+})
+
+// Spec: IMPS-878, EX-41, SCN-698
+it('writes an assignment whose resource is only carried over as it came after its task gets a child', () => {
+  const document = imported(fixtureTextWithCarriedAssignee())
+  const tasks = (document.scheduleData.tasks ?? []).flatMap((task) => [task, { ...task, uid: 30, parentTaskUid: task.uid }])
+  const edited: Document = { ...document, scheduleData: { ...document.scheduleData, tasks } }
+  const written = mspdiFromDocument(edited, LAST_SAVED).text.match(/<Assignment>.*?<\/Assignment>/gs)
+    ?.find((element) => element.includes(`<UID>${CARRIED_ASSIGNMENT_UID}</UID>`))
+  for (const [name, value] of Object.entries(HELD_ASSIGNMENT_VALUES)) expect(written).toContain(`<${name}>${value}</${name}>`)
+})
+
 // Why: the code before CR-961 (commit 79e18da11) wrote these bytes for the two texts.
 const PRE_CHANGE_EXPORT_SHA256 = {
   pj12: 'b35524921d67af09bc052e3b5c8a2671d801159096b73eee76351635c548015b',

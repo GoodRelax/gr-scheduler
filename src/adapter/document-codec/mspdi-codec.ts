@@ -488,7 +488,6 @@ function assignmentsFromRoot(
   root: XmlElement,
   tasks: TasksReading,
   resources: RowsReading<Resource>,
-  calendarSchedule: ScheduleData,
   costFields: CostFieldTests,
 ): RowsReading<Assignment> {
   const assignments = rowsFromRoot<AssignmentReading>(
@@ -503,19 +502,12 @@ function assignmentsFromRoot(
     const taskUid = carriedIntegerOf(assignment.mspdiElement, 'TaskUID')
     return taskUid === null || !tasks.excludedTaskUids.has(taskUid)
   })
-  const { unitsPercentByAssignmentUid } = mspdiAssigneesOf({
-    ...calendarSchedule,
-    tasks: tasks.rows,
-    resources: resources.rows,
-    passthroughResources: resources.carried,
-    assignments: assignments.rows.map(({ row }) => row),
-  })
   const taskUids = new Set(tasks.rows.map(({ uid }) => uid))
   const resourceUids = new Set(resources.rows.map(({ uid }) => uid))
-  // Why: the export sends every other row back as it came, so such a row keeps its own dates and units.
+  // Why: the export can send every other row back as it came, so such a row keeps its own dates and units.
   const rows = assignments.rows.map(/** @purity pure */ ({ row, element, consumed }): Assignment => {
     const isAssignee = row.taskUid !== undefined && taskUids.has(row.taskUid)
-      && (resourceUids.has(row.resourceUid ?? Number.NaN) || unitsPercentByAssignmentUid.has(row.uid))
+      && row.resourceUid !== undefined && resourceUids.has(row.resourceUid)
     const kept = withoutOmittedElements(element, isAssignee, costFields)
     return { ...row, ...grsOfPassthrough(passthroughOf(kept, PATHS.assignment, consumed)) }
   })
@@ -548,7 +540,7 @@ function scheduleDataFromRoot(
     undefined,
     costFields,
   )
-  const assignments = assignmentsFromRoot(root, tasks, resources, calendarSchedule, costFields)
+  const assignments = assignmentsFromRoot(root, tasks, resources, costFields)
   const read: ScheduleData = {
     ...calendarSchedule,
     ...withoutUndefined({
