@@ -5,6 +5,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { bare, specTable } from '../../contract/spec-table'
 import { validateDocument } from '../../fixtures/grs-document'
 import { VIEWPORT, countedPercentOf, enableAgentApi, launch, openByDrop, press, readDocument, settle, type GrsDocument } from '../../use-case/uc-harness'
+import { barPointOf } from '../live-app'
 
 test.describe.configure({ mode: 'serial' })
 test.use({ locale: 'ja-JP' })
@@ -178,16 +179,11 @@ const readRow = (id: string): Promise<RowRead | null> =>
     { panel: PANEL, id },
   )
 
-const centerOf = async (figure: string): Promise<{ x: number; y: number }> => {
-  const box = await boxOf(`[data-figure="${figure}"]`)
-  if (box === null) throw new Error(`${figure} is not drawn`)
-  return { x: box.x + box.w / 2, y: box.y + box.h / 2 }
-}
-
 const openTask = async (uid: number): Promise<void> => {
   await dismissNotifications()
   await blur()
-  const at = await centerOf(`task-${uid}-plan`)
+  const at = await barPointOf(page, [uid])
+  if (at === null) throw new Error(`task ${uid} has no point of its bar clear of its marker, dummy and name`)
   await page.mouse.dblclick(at.x, at.y)
   await settle(page)
   await page.waitForSelector(`${PANEL}[data-showing="selection"]`)

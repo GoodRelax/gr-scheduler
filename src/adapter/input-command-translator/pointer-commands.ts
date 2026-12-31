@@ -21,6 +21,7 @@ import {
   CONSUMED_ELSEWHERE,
   followingTravel,
   gestureModifiers,
+  hasDraggedPastThreshold,
   type InputContext,
   isAssignedPointerCombo,
   isOnTaskGroupLanes,
@@ -53,7 +54,7 @@ const AUTOMATIC_PLACE: ScrollPosition = { type: 'automatic' }
 /** @purity pure */
 export function commandFromPointer(input: PointerInput, context: InputContext): TranslatedInput {
   const press = context.pressed
-  const isSwallowed = input.phase === 'up' && press !== null && isSwallowedSecondPress(press, context)
+  const isSwallowed = input.phase === 'up' && press !== null && isSwallowedSecondPress(press, input, context)
   const assigned = isSwallowed ? CONSUMED_ELSEWHERE : pointerAssignment(input, context)
   // Trap: read MK-12 after table T-023a has decided; read before, it makes the gesture inert.
   if (isAssignedPointerCombo(gestureModifiers(input, context))) return assigned
@@ -118,11 +119,13 @@ export function pointerMoveAssignment(input: PointerInput, context: InputContext
   return palette === UNASSIGNED ? taskGroupGrabFollow(input, context) : palette
 }
 
-// Spec: EL-18, MK-13, SJ-10
+// Spec: EL-18, MK-13, SJ-10, IMPS-2340
+// Why: a pulled press of a marker run still acts (T-270); one let go in place does nothing, whatever it hit.
 /** @purity pure */
-export function isSwallowedSecondPress(press: PointerPress, context: InputContext): boolean {
+export function isSwallowedSecondPress(press: PointerPress, release: PointerInput, context: InputContext): boolean {
   const mark = context.screen.currentLandingMarkDisplayState
-  return press.at.clickCount >= 2 && mark.kind === 'shown' && mark.landedBy === 'continuationMark'
+  const isMarkerRunInPlace = press.isRunOnMarker === true && !hasDraggedPastThreshold(press, release)
+  return press.at.clickCount >= 2 && (isMarkerRunInPlace || (mark.kind === 'shown' && mark.landedBy === 'continuationMark'))
 }
 
 // Spec: PTD-1, UN-8, MK-7

@@ -113,6 +113,12 @@ export function pressedOnOf(on: ScreenPart | null, hit: Hit | null): PressedOn |
   return { kind: 'otherPart', part: on.part }
 }
 
+// Spec: IMPS-2340, GA-18, PTD-3
+/** @purity pure */
+function isMarkerPress(pressRow: PointerPress['pressRow'], hit: Hit | null): boolean {
+  return pressRow === 'PTD-3' && hit?.grab === 'GA-18'
+}
+
 /** @purity semi-pure-mutable */
 export function collectPress(
   parts: Pick<FrameLoopParts, 'readSession'> & Partial<Pick<FrameLoopParts, 'pointerPress'>>,
@@ -121,7 +127,8 @@ export function collectPress(
   on: ScreenPart | null,
 ): PointerPress {
   const session = parts.readSession()
-  const resolving = at.clickCount >= 2 ? 'doubleClick' : 'press'
+  const isRunBegunOnMarker = at.clickCount >= 2 && parts.pointerPress?.isRunBegunOnMarker() === true
+  const resolving = at.clickCount >= 2 && !isRunBegunOnMarker ? 'doubleClick' : 'press'
   // Trap: without the Task Group Lanes test a bar clipped under the Task Group Panel still takes the press.
   const isOnLanes = on === null && regionAtPointer(frame.regions, at.x, at.y) === 'taskGroupLanes'
   const pressed = isOnLanes ? itemAtPointer(frame.geometry, at.x, at.y, grabSizesOf(), resolving, landedLinkIn(session)) : null
@@ -138,6 +145,7 @@ export function collectPress(
     hit,
     on,
     pressRow,
+    isRunOnMarker: isRunBegunOnMarker || isMarkerPress(pressRow, hit),
     followedTo: { x: at.x, y: at.y },
     isTaskGroupGrabCarried: false,
     ...measuredAtPress(frame),
@@ -152,11 +160,14 @@ export function pointerPressHoldOf() {
   let previewDocument: Document | null = null
   let heldPropertiesPanelWidthPx: number | null = null
   let scrollbarsShown: ShownScrollbars = []
+  let isRunBegunOnMarker = false
   return {
     /** @purity semi-pure-mutable */
     pressed: (): PointerPress | null => pressed,
     /** @purity semi-pure-mutable */
     scrollbarsShown: (): ShownScrollbars => scrollbarsShown,
+    /** @purity semi-pure-mutable */
+    isRunBegunOnMarker: (): boolean => isRunBegunOnMarker,
     // Spec: IMPS-2124
     /** @purity non-pure */
     holdScrollbarsShown(shown: ShownScrollbars): void {
@@ -169,6 +180,7 @@ export function pointerPressHoldOf() {
     /** @purity non-pure */
     hold(press: PointerPress): void {
       pressed = press
+      if (press.at.clickCount < 2) isRunBegunOnMarker = press.isRunOnMarker === true
     },
     /** @purity non-pure */
     drop(): void {

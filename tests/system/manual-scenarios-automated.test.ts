@@ -2,7 +2,7 @@
 
 import { expect, test } from '@playwright/test'
 
-import { answerConfirmation, figureBox, press, readDocument, settle, VIEWPORT } from '../use-case/uc-harness'
+import { answerConfirmation, figureBox, press, readDocument, settle, VIEWPORT, waitPastDoubleClick } from '../use-case/uc-harness'
 import { taskBodyPoint } from './live-app'
 import { BASIC_DESIGN, PANEL, SUZUKI, TREE, applied, documentWithTask, entryWidths, frame, isArmed, markerShapes, newDocument, opened, panelLook, pressAt, pull } from './manual-scenarios-stage'
 
@@ -394,6 +394,7 @@ test('SCN-72 UC-005 the marker of an unfinished task with an actual is an arrow,
     return shapes
   }
   const pressMarker = async (): Promise<void> => {
+    await waitPastDoubleClick(page)
     const marker = (await figureBox(page, `task-${String(uid)}-marker`))!
     await pressAt(page, { x: marker.x + marker.w * 0.8, y: marker.y + marker.h / 2 })
   }

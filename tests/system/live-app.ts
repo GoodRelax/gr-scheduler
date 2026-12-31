@@ -106,6 +106,40 @@ export async function taskBodyPoint(page: Page): Promise<{ uid: string; x: numbe
   )
 }
 
+// Spec: MK-13, IMPS-2340
+// Why: the middle of a bar can hold its progress marker, dummy or name, and a double click on the marker opens nothing,
+// so the point farthest from all three and from the two ends is taken.
+/** @purity semi-pure-mutable */
+export async function barPointOf(page: Page, uids: readonly number[]): Promise<{ uid: number; x: number; y: number } | null> {
+  return page.evaluate(
+    /** @purity semi-pure-mutable */
+    ({ selector, uids }: { selector: string; uids: readonly number[] }) => {
+      const drawing = document.querySelector(selector)
+      const leastClearPx = 1
+      for (const uid of uids) {
+        const plan = drawing?.querySelector(`[data-figure="task-${uid}-plan"]`)?.getBoundingClientRect()
+        if (plan === undefined || plan.width <= 0) continue
+        const y = plan.top + plan.height / 2
+        const parts = ['marker', 'dummies', 'label']
+          .flatMap((part) => Array.from(drawing?.querySelectorAll(`[data-figure="task-${uid}-${part}"]`) ?? []))
+          .map((one) => one.getBoundingClientRect())
+          .filter((one) => y >= one.top - leastClearPx && y <= one.bottom + leastClearPx)
+        const clearOf = (x: number): number => Math.min(x - plan.left, plan.right - x, ...parts.map((one) => Math.max(one.left - x, x - one.right)))
+        const places = Array.from({ length: Math.floor(plan.width * 2) }, (_none, step) => plan.left + step / 2)
+          .map((x) => ({ x, clear: clearOf(x) }))
+          .filter((one) => one.clear >= leastClearPx)
+          .sort((a, b) => b.clear - a.clear)
+        const isOnTheBar = (x: number): boolean =>
+          [`task-${uid}-plan`, `task-${uid}-actual`].includes(document.elementFromPoint(x, y)?.closest('[data-figure]')?.getAttribute('data-figure') ?? '')
+        const found = places.find((one) => isOnTheBar(one.x))
+        if (found !== undefined) return { uid, x: found.x, y }
+      }
+      return null
+    },
+    { selector: DRAWN_SVG, uids },
+  )
+}
+
 // Why: the shell may legitimately draw twice while the screen size
 // settles, so this waits for two identical readings, not a fixed delay.
 /** @purity semi-pure-mutable */

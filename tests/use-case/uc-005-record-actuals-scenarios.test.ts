@@ -1,8 +1,8 @@
 // File: uc-005-record-actuals-scenarios.test: Use-case scenarios of UC-005 (record actuals) that uc-005-record-actuals.test.ts does not name, table T-334 row VT-1.
 import { expect, test, type Page } from '@playwright/test'
-import { VIEWPORT, dayAxis, dayNumber, drag, enableAgentApi, figureBox, launch, openByDrop, readDocument } from './uc-harness'
+import { VIEWPORT, dayAxis, dayNumber, drag, enableAgentApi, figureBox, launch, openByDrop, press, readDocument, settle, waitPastDoubleClick } from './uc-harness'
 import { displayRatioOf } from '../../src/entity/layout-engine/screen-regions/screen-regions'
-import { NAME, scenarioDocument, settingDefault } from './uc-scenario-document'
+import { NAME, scenarioDocument, settingDefault, type ScenarioTask } from './uc-scenario-document'
 
 test.use({ viewport: VIEWPORT, locale: 'en-US' })
 
@@ -110,4 +110,157 @@ test('SCN-94 UC-005 a milestone whose plan stands before its actual hangs the as
   const inside = 0.5
   const isInLabel = bend.x > label.x + inside && bend.x < label.x + label.w - inside && bend.y > label.y + inside && bend.y < label.y + label.h - inside
   expect(isInLabel, 'the bend before the plan diamond stands outside the label box').toBe(false)
+})
+
+const PROPERTIES_PANEL = '[data-role="Properties Panel"]'
+const NAME_FIELD = PROPERTIES_PANEL + ' [data-field-row="PR-1"]'
+const PANEL_OPENING_MS = 600
+const OTHER_UID = 2
+
+const isPanelShown = (page: Page): Promise<boolean> => page.locator(PROPERTIES_PANEL).isVisible()
+const taskNow = async (page: Page): Promise<Record<string, unknown>> => (await readDocument(page)).scheduleData.tasks.find((one) => one.uid === UID)!
+
+// Spec: T-019a
+const stateNow = async (page: Page): Promise<'notStarted' | 'inProgress' | 'done' | 'other'> => {
+  const task = await taskNow(page)
+  if (task['actualStart'] === undefined) return 'notStarted'
+  if (task['actualFinish'] !== undefined) return 'done'
+  return task['isSuspended'] === true || task['plannedResume'] !== undefined ? 'other' : 'inProgress'
+}
+
+const openMarked = async (page: Page, start: string, finish: string, others: readonly ScenarioTask[] = [], statusDate?: string): Promise<void> => {
+  await launch(page)
+  await enableAgentApi(page)
+  await openByDrop(
+    page,
+    'scenario.json',
+    scenarioDocument({
+      groups: [NAME.design, NAME.test],
+      leftEdgeDay: '2027-03-01',
+      dayWidthPx: 40,
+      ...(statusDate === undefined ? {} : { statusDate }),
+      canvas: { isPlanBarVisible: true, isActualBarVisible: true, isProgressStatusMarkVisible: true },
+      tasks: [{ uid: UID, name: NAME.design, group: NAME.design, start, finish }, ...others],
+    }),
+  )
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+  await settle(page)
+  expect(await stateNow(page), 'premise: the task is not started').toBe('notStarted')
+  expect(await isPanelShown(page), 'premise: the Properties Panel is closed').toBe(false)
+}
+
+// Why: right of the middle, where the marker answers and the dummy beside it does not.
+const markerPoint = async (page: Page): Promise<{ x: number; y: number }> => {
+  const marker = (await figureBox(page, 'task-' + UID + '-marker'))!
+  const plan = (await figureBox(page, 'task-' + UID + '-plan'))!
+  expect(marker.x > plan.x && marker.x + marker.w < plan.x + plan.w, 'premise: the marker stands on the planned bar').toBe(true)
+  return { x: marker.x + marker.w * 0.8, y: marker.y + marker.h / 2 }
+}
+
+// Why: the panel opens a frame or more after the press, so "stays closed" is read once it would have opened.
+const expectPanelStaysClosed = async (page: Page): Promise<void> => {
+  await page.waitForTimeout(PANEL_OPENING_MS)
+  await settle(page)
+  expect(await isPanelShown(page), 'the Properties Panel stays closed').toBe(false)
+}
+
+// Spec: IMPS-2340, MK-13, PE-8, PE-10
+test('SCN-540 UC-005 a double click on the progress marker moves the state one step and opens no panel @UC-005.OK', async ({ page }) => {
+  await openMarked(page, '2027-03-08', '2027-03-12')
+  const at = await markerPoint(page)
+  await page.mouse.dblclick(at.x, at.y)
+  await expectPanelStaysClosed(page)
+  expect(await stateNow(page)).toBe('inProgress')
+  await page.keyboard.press('Control+z')
+  await settle(page)
+  expect(await stateNow(page), 'one undo takes the double click back').toBe('notStarted')
+})
+
+// Spec: IMPS-2340, IMPS-1663
+test('SCN-541 UC-005 two presses with a pause move the state two steps @UC-005.OK', async ({ page }) => {
+  await openMarked(page, '2027-03-08', '2027-03-12')
+  const first = await markerPoint(page)
+  await page.mouse.click(first.x, first.y)
+  await expect.poll(() => stateNow(page), { message: 'the first press' }).toBe('inProgress')
+  await waitPastDoubleClick(page)
+  const second = await markerPoint(page)
+  await page.mouse.click(second.x, second.y)
+  await expect.poll(() => stateNow(page), { message: 'the second press' }).toBe('done')
+})
+
+// Spec: IMPS-2340, MK-13
+test('SCN-542 UC-005 a second press lands on the bar once the marker moved away and opens no panel @UC-005.OK', async ({ page }) => {
+  await openMarked(page, '2027-03-08', '2027-03-19')
+  const at = await markerPoint(page)
+  await page.mouse.move(at.x, at.y)
+  // Why: timed inside the page, so the round trips of a loaded machine do not stretch the 200 ms past the double click.
+  const movedClearOfThePoint = await page.evaluate(
+    async ({ x, y, figure }) => {
+      const send = (type: 'pointerdown' | 'pointerup'): void => {
+        const target = document.elementFromPoint(x, y)!
+        const isDown = type === 'pointerdown'
+        target.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, button: 0, buttons: isDown ? 1 : 0, pointerId: 1, pointerType: 'mouse', isPrimary: true }))
+      }
+      send('pointerdown')
+      send('pointerup')
+      await new Promise((resolve) => setTimeout(resolve, 200))
+      const isClear = [...document.querySelectorAll(`[data-figure="${figure}"]`)].every((one) => {
+        const box = one.getBoundingClientRect()
+        return x < box.left || x > box.right
+      })
+      send('pointerdown')
+      send('pointerup')
+      return isClear
+    },
+    { x: at.x, y: at.y, figure: 'task-' + UID + '-marker' },
+  )
+  expect(movedClearOfThePoint, 'premise: the marker was drawn away from the point before the second press').toBe(true)
+  await expectPanelStaysClosed(page)
+  expect(await stateNow(page)).toBe('inProgress')
+})
+
+// Spec: MK-13
+test('SCN-543 UC-005 a double click on the body of the bar still opens the name field @UC-005.OK', async ({ page }) => {
+  await openMarked(page, '2027-03-08', '2027-03-19')
+  const plan = (await figureBox(page, 'task-' + UID + '-plan'))!
+  const at = { x: plan.x + plan.w * 0.75, y: plan.y + plan.h / 2 }
+  for (const part of ['marker', 'dummies', 'label']) {
+    const box = await figureBox(page, 'task-' + UID + '-' + part)
+    const isClear = box === null || at.x < box.x - 12 || at.x > box.x + box.w + 12
+    expect(isClear, 'premise: the point is clear of the ' + part).toBe(true)
+  }
+  await page.mouse.dblclick(at.x, at.y)
+  await expect(page.locator(NAME_FIELD).first()).toBeVisible()
+  const chosen = (): Promise<string | null> =>
+    page.evaluate((selector) => {
+      const field = document.activeElement
+      const isName = field?.closest(selector) != null && (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement)
+      return isName ? field.value.slice(field.selectionStart ?? 0, field.selectionEnd ?? 0) : null
+    }, NAME_FIELD)
+  await expect.poll(chosen, { message: 'the name field holds the focus with its text all chosen' }).toBe(NAME.design)
+  expect(await stateNow(page)).toBe('notStarted')
+})
+
+// Spec: IMPS-2340, RW-19
+test('SCN-544 UC-005 a double click on a diagnosis marker marks its row and leaves the state @UC-005.OK', async ({ page }) => {
+  // Why: the successor is begun while this task is not done, so the diagnosis marks this task DG-1 (VO-3).
+  const successor: ScenarioTask = { uid: OTHER_UID, name: NAME.test, group: NAME.test, start: '2027-03-15', finish: '2027-03-19', actualStart: '2027-03-08', actualStop: '2027-03-09', predecessors: [UID] }
+  await openMarked(page, '2027-03-08', '2027-03-12', [successor], '2027-03-10')
+  const markerFills = (): Promise<string[]> =>
+    page.locator('[data-figure="task-' + UID + '-marker"]').evaluateAll((parts) => parts.map((one) => getComputedStyle(one).fill))
+  const undiagnosed = await markerFills()
+  await press(page, 'IC-107')
+  await settle(page)
+  const report = page.locator('[data-role="Delay Diagnosis Report"]')
+  await expect(report, 'premise: the report window is open').toBeVisible()
+  expect(await markerFills(), 'premise: the diagnosis marks the task').not.toEqual(undiagnosed)
+  const markedLines = (): Promise<string[]> =>
+    report.locator('tr').evaluateAll((lines) => lines.filter((one) => [...one.children].some((cell) => (cell as HTMLElement).style.boxShadow !== '')).map((one) => (one as HTMLElement).innerText))
+  expect(await markedLines(), 'premise: no row holds the current-row mark').toEqual([])
+  const before = await taskNow(page)
+  const at = await markerPoint(page)
+  await page.mouse.dblclick(at.x, at.y)
+  await expect.poll(async () => (await markedLines()).some((line) => line.includes(NAME.design)), { message: 'the row of the task holds the mark' }).toBe(true)
+  await settle(page)
+  expect(await taskNow(page)).toEqual(before)
 })

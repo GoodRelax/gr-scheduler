@@ -57,6 +57,7 @@ import {
   isCombo,
   isOnTaskGroupLanes,
   isSingleCharacterKey,
+  isSwallowedSecondPress,
   isTypedIntoSearchWord,
   pressedRowOf,
   rememberedActualIn,
@@ -280,11 +281,13 @@ function markerTaskUidOf(context: InputContext): number | null {
   return hit.item.taskUid
 }
 
+// Spec: PE-8, PE-10, IMPS-2340
 /** @purity pure */
 function markerReleasedOf(input: PointerInput, context: InputContext): number | null {
   const press = context.pressed
   const uid = markerTaskUidOf(context)
-  return uid === null || press === null || hasDraggedPastThreshold(press, input) ? null : uid
+  if (uid === null || press === null || isSwallowedSecondPress(press, input, context)) return null
+  return hasDraggedPastThreshold(press, input) ? null : uid
 }
 
 // Spec: RW-1, RW-14, RW-19, PE-8, PE-10, IMPS-622
@@ -322,6 +325,7 @@ export function markerOperatedTaskUidOf(input: HumanInput, context: InputContext
   const press = context.pressed
   const uid = markerTaskUidOf(context)
   if (input.kind !== 'pointer' || !isMarkerReleaseIn(input, context) || press === null || uid === null) return null
+  if (isSwallowedSecondPress(press, input, context)) return null
   if (hasDraggedPastThreshold(press, input)) return press.hit?.isPulled === true ? null : uid
   return isDiagnosisRowAskedFor(uid, context) ? null : uid
 }

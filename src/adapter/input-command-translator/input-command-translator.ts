@@ -166,6 +166,8 @@ export interface PointerPress {
   readonly hit: Hit | null
   readonly on: ScreenPart | null
   readonly pressRow: PressRow
+  // Why: the first press can move the marker away, so the second press's own hit does not tell the run began on it (IMPS-2340).
+  readonly isRunOnMarker?: boolean
   readonly followedTo?: { readonly x: number; readonly y: number }
   // Trap: never default an absent carry to true; a still click would stop choosing the task group.
   readonly isTaskGroupGrabCarried?: boolean

@@ -113,6 +113,11 @@ export const settle = async (page: Page, probe?: () => Promise<unknown>): Promis
 }
 
 // Why: two animation frames, so the frame drawn after the last input has been painted.
+// Spec: MK-13, IMPS-2340
+// Why: presses up to 500 ms apart are one run, and a run on the marker moves the state once; the pause parts two presses.
+const PAST_THE_DOUBLE_CLICK_MS = 700
+export const waitPastDoubleClick = (page: Page): Promise<void> => page.waitForTimeout(PAST_THE_DOUBLE_CLICK_MS)
+
 export const nextPaint = (page: Page): Promise<void> =>
   page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))))
 
