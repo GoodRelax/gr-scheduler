@@ -144,7 +144,7 @@ Claude Desktop の中の道具の名は最長 65 字になる（今は 49 字）
 - ダウンロードページの英語で、機械的に替えると不自然になる 2 文: 「run separate GoodRelax Scheduler Relays」と「the GoodRelax Scheduler Relay's save folder」。
 - `IMPS-2350`・`IMPS-2351` の `Spec:` の行と、`SCN-560`・`SCN-561` の試験。
 
-> 日: 前の版の拡張機能「GRS Relay」を使っている人は、先に Claude Desktop の「設定 › 拡張機能」で「GRS Relay」をアンインストールしてください。次に、この手順で「GoodRelax Scheduler Relay」をインストールし、保存先のフォルダと、上書きの前に確認するかどうかを選び直してください。
+> 日: 前のバージョンの拡張機能「GRS Relay」を使っている人は、先に Claude Desktop の「設定 › 拡張機能」で「GRS Relay」をアンインストールしてください。次に、この手順で「GoodRelax Scheduler Relay」をインストールし、保存先のフォルダと、上書きの前に確認するかどうかを選び直してください。
 >
 > 英: If you use the earlier extension named “GRS Relay”, first uninstall “GRS Relay” in Settings › Extensions of Claude Desktop. Then follow the steps below to install GoodRelax Scheduler Relay, and choose the save folder and the confirmation before an overwrite again.
 
@@ -206,14 +206,14 @@ Claude Desktop の中の道具の名は最長 65 字になる（今は 49 字）
 ### 9.1 リリースノートの文の案
 
 > 日:
-> - GRS Relay の名を GoodRelax Scheduler Relay に変えました。GRS CLI の名を GoodRelax Scheduler Command Line Interface に変えました。
-> - 前の版の拡張機能「GRS Relay」を使っている人は、先に Claude Desktop の「設定 › 拡張機能」で「GRS Relay」をアンインストールしてください。次に `gr-scheduler-relay.mcpb` をインストールし、保存先のフォルダと、上書きの前に確認するかどうかを選び直してください。
+> - GRS Relay の名を GoodRelax Scheduler Relay に変えました。
+> - 前のバージョンの拡張機能「GRS Relay」を使っている人は、先に Claude Desktop の「設定 › 拡張機能」で「GRS Relay」をアンインストールしてください。次に `gr-scheduler-relay.mcpb` をインストールし、保存先のフォルダと、上書きの前に確認するかどうかを選び直してください。
 > - ダウンロードのファイルの名を `gr-scheduler-relay.mcpb`・`gr-scheduler-relay.mcpb.sha256`・`gr-scheduler-relay.mjs` に変えました。前の名の URL は開けません。
 > - `grs-relay.mjs` を自分で AI のアプリに登録した人は、`gr-scheduler-relay.mjs` をダウンロードし、登録し直してください。
 > - スキーマの URI は `gr-scheduler-relay://` で始まります。GoodRelax Scheduler Relay は `grs-relay://` の URI に答えません。
 >
 > 英:
-> - GRS Relay is now named GoodRelax Scheduler Relay. GRS CLI is now named GoodRelax Scheduler Command Line Interface.
+> - GRS Relay is now named GoodRelax Scheduler Relay.
 > - If you use the earlier extension named “GRS Relay”, first uninstall “GRS Relay” in Settings › Extensions of Claude Desktop. Then install `gr-scheduler-relay.mcpb`, and choose the save folder and the confirmation before an overwrite again.
 > - The download files are now named `gr-scheduler-relay.mcpb`, `gr-scheduler-relay.mcpb.sha256` and `gr-scheduler-relay.mjs`. The URLs with the earlier names no longer open.
 > - If you registered `grs-relay.mjs` in an AI app by hand, download `gr-scheduler-relay.mjs` and register the new file.
