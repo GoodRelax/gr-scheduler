@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 666 | 8532 | 9 | 0 | 12 | 5 |
+| `contract` | TS-5 | VT-2 | 667 | 8534 | 9 | 0 | 12 | 6 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 225 | 1491 | 2 | 0 | 0 | 0 |
-| `unit` | TS-6 | - | 342 | 5608 | 0 | 1 | 2 | 4 |
+| `unit` | TS-6 | - | 342 | 5613 | 0 | 1 | 2 | 4 |
 | `use-case` | TS-1 | VT-1 | 23 | 35 | 0 | 0 | 0 | 0 |
-| **all** | | | 1262 | 15759 | 11 | 1 | 14 | 9 |
+| **all** | | | 1263 | 15766 | 11 | 1 | 14 | 10 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -42,13 +42,14 @@ Nodes with the prefixes `FR`, `NFR`, `UC`, `SWS`. A node named only in a test of
 | UC | 24 | 24 | - |
 | SWS | 8 | 8 | - |
 
-## 4. Test files tied to no spec row (9)
+## 4. Test files tied to no spec row (10)
 
 | file | ledger rows it names instead |
 | --- | --- |
 | `tests/contract/bgqa87-the-glossary-rename-tool-holds-a-two-way-name-and-turns-red-on-a-name-left.contract.test.ts` | - |
 | `tests/contract/cr-954-grs-cli-survives-stops-and-other-writers.contract.test.ts` | - |
 | `tests/contract/jdg-4817-the-rename-tool-reuses-a-former-name-only-once-no-risk-remains.contract.test.ts` | - |
+| `tests/contract/privacy-count.contract.test.ts` | - |
 | `tests/contract/user-wording-screen-words.contract.test.ts` | - |
 | `tests/contract/w3-t5-the-grs-json-schema-is-generated-from-the-manuscripts.contract.test.ts` | - |
 | `tests/unit/cr-951-character-count-text.test.ts` | - |
@@ -197,7 +198,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-892-imps-2055-the-part-under-the-pointer-is-read-at-the-next-paint.test.ts` | atNextPaint (non-pure), frameValuesHoldOf (non-pure), owePartReread (non-pure) | - | NFR-002, NFR-003, NFR-014 |
 | `tests/unit/cr-892-imps-2058-the-task-group-title-tree-moves-its-rows.test.ts` | fillTaskGroupTitleTree (non-pure), taskGroupTitleTreeHoldsOf (pure) | - | NFR-002 |
 | `tests/unit/cr-892-imps-2065-the-diagnosis-index-is-built-once.test.ts` | diagnoseDelay (pure), proposeDelayFixes (pure), workingCalendarOf (pure) | yes | NFR-016 |
-| `tests/unit/cr-893-imps-2066-the-delay-report-stays-the-same.test.ts` | diagnoseDelay (pure), proposeDelayFixes (pure), workingCalendarOf (pure) | yes | FR-054, FR-130, FR-155, NFR-016, T-019 |
+| `tests/unit/cr-893-imps-2066-the-delay-report-stays-the-same.test.ts` | diagnoseDelay (pure), proposeDelayFixes (pure), ringMembersOf (pure), workingCalendarOf (pure) | yes | FR-054, FR-130, FR-155, NFR-016, T-019 |
 | `tests/unit/cr-893-imps-2067-2071-one-diagnosis-builds-and-reads-once.test.ts` | diagnoseDelay (pure), workingCalendarOf (pure), workingSpansReader (pure) | yes | NFR-016 |
 | `tests/unit/cr-893-imps-2068-one-diagnosis-reads-each-date-once.test.ts` | diagnoseDelay (pure), workingCalendarOf (pure) | yes | NFR-016 |
 | `tests/unit/cr-894-imps-2038-a-scroll-pulls-on-the-view.test.ts` | drawnPictureHoldOf (non-pure), emptySelection (pure), geometryFromLayout (pure), grabSizesOf (pure), itemAtPointer (untagged), layoutFromSchedule (pure), regionsFromScreen (pure), screenPulledGeometryOf (pure) | - | 1 rows |
@@ -219,7 +220,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-924-what-a-merge-takes.test.ts` | annotationIdsDroppedByMerge (pure), calendarContentKey (pure) | yes | 3 rows |
 | `tests/unit/cr-928-s4-the-dual-cursor-dates-leave-with-the-mode.test.ts` | dualCursorDatesIn (pure), stepScreenValues (pure) | yes | 5 rows |
 | `tests/unit/cr-947-the-reopen-checks.test.ts` | heldBackNotificationsOf (non-pure), keepViewValues (non-pure), refusalBeforeReplacing (non-pure), refusalOfDecoding (pure), reopenOpenedFileForAgent (non-pure), reopenRefused (pure) | - | FR-382 |
-| `tests/unit/cr-949-limitations-and-the-baseline-choice.test.ts` | answerLimitations (non-pure), incomingWithBaselineChoice (non-pure) | - | T-290 |
+| `tests/unit/cr-949-limitations-and-the-baseline-choice.test.ts` | answerLimitations (non-pure), areReferencesRemoved (non-pure), incomingWithBaselineChoice (non-pure) | - | T-290 |
 | `tests/unit/cr-949-mr-18-no-japanese-in-the-english-words.test.ts` | - | - | FR-038 |
 | `tests/unit/cr-951-character-count-text.test.ts` | characterCountText (pure) | yes | - |
 | `tests/unit/cr-951-kept-long-urls.test.ts` | isOverMsProjectUrlLimit (pure) | yes | 2 rows |
@@ -311,7 +312,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/pi-2-pi-5-pi-9-pi-11-published-checks-and-the-history-step.test.ts` | emptyHistory (pure), heightToNextTaskGroupOf (pure), historyWithStep (pure), isDayType (pure), isThemeHue (pure), isThinLineShape (pure), nextStep (pure), previousStep (pure), takeHistoryStep (pure) | yes | FR-031, T-012 |
 | `tests/unit/property-date-field-delete-empties-the-date.test.ts` | blankTaskStyle (pure), commandFromFieldCommit (pure), domScreenSurface (non-pure), editTask (pure), emptySelection (pure), geometryFromLayout (pure), layoutFromSchedule (pure), regionsFromScreen (pure) | - | FR-044, T-016, T-103 |
 | `tests/unit/rvf-42-three-rules-on-their-owners.test.ts` | chosenResourcePruningOf (pure), hasNoWorkingWeekday (pure), savedDocumentAfter (pure) | yes | FR-054, FR-081, FR-088, FR-100, T-290 |
-| `tests/unit/rvf-45-the-agent-api-takes-new-task-group-ids-from-its-wiring.test.ts` | agentApiMembers (non-pure), emptyChangeWatchers (pure), emptySelection (pure), notifyChangeWatchers (non-pure) | - | 4 rows |
+| `tests/unit/rvf-45-the-agent-api-takes-new-task-group-ids-from-its-wiring.test.ts` | agentApiMembers (pure), emptyChangeWatchers (pure), emptySelection (pure), notifyChangeWatchers (non-pure) | - | 4 rows |
 | `tests/unit/rvf-46-entity-reads-are-made-once.test.ts` | DaySpanTooWide (class), dayFromSerial (pure), dayOf (pure), daySerialOf (pure), instantOnSide (pure), instantOnSideReader (pure), standardTimeZoneKeyOf (pure), viewWallReader (pure), workingCalendarOf (pure), workingDayShiftOf (pure), workingTimeCounterOf (pure) | - | FR-011, FR-012, FR-054, FR-156, T-214 |
 | `tests/unit/rvf-50-calendar-walks-answer-their-failures.test.ts` | DaySpanTooWide (class), NoWorkingDayReached (class), actualMinutesOf (pure), dateFromWorkingDays (pure), dayFromSerial (pure), daySerialOf (pure), editCalendar (pure), instantAfterWorkingMinutes (pure), isWorkingDay (pure), lastDayForLength (pure), nextWorkingDay (pure), workingCalendarOf (pure), workingDayShiftOf (pure), workingDayWalkerOf (pure), workingMinutesBetween (pure) | - | FR-011, FR-088, T-064, T-214 |
 | `tests/unit/rvf-61-one-day-serial.test.ts` | dayFromSerial (pure), daySerialOf (pure), serialOf (pure), serialOfDay (pure), utcWeekdayIndexOfSerial (pure) | yes | FR-017, FR-054 |
@@ -1006,6 +1007,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/jdg-4817-the-rename-tool-reuses-a-former-name-only-once-no-risk-remains.contract.test.ts` | 5 | - | - | - | - | - | - | - | - |
 | `tests/contract/mspdi-xsd-local-only.test.ts` | 2 | - | - | T-218 | EX-1 | - | - | - | - |
 | `tests/contract/pnd-318-ga-20-resume-without-stop.test.ts` | 3 | - | - | T-245 | GA-20, GO-10, S-63 | - | - | - | - |
+| `tests/contract/privacy-count.contract.test.ts` | 2 | - | - | - | - | - | - | - | - |
 | `tests/contract/rvf-63-64-70-the-relay-logs-by-level-cuts-the-key-and-caps-what-it-holds.contract.test.ts` | 15 | FR-150 | - | - | AG-6, AG-12 | - | - | - | - |
 | `tests/contract/s1-help-entry-seeds-the-help-language-only-when-hidden.contract.test.ts` | 2 | FR-036, FR-038 | - | - | HN-5, S-434 | - | - | - | - |
 | `tests/contract/scn-7-a-move-past-the-depth-cap-from-another-entrance-is-refused.contract.test.ts` | 3 | FR-004, FR-005, FR-076, UC-002 | - | - | AV-22, HM-3a, NT-1, S-125 | - | - | - | - |
@@ -1441,7 +1443,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-892-imps-2055-the-part-under-the-pointer-is-read-at-the-next-paint.test.ts` | 4 | NFR-002, NFR-003, NFR-014 | - | - | - | - | - | - | - |
 | `tests/unit/cr-892-imps-2058-the-task-group-title-tree-moves-its-rows.test.ts` | 4 | NFR-002 | - | - | U-23 | - | - | - | - |
 | `tests/unit/cr-892-imps-2065-the-diagnosis-index-is-built-once.test.ts` | 4 | NFR-016 | - | - | - | - | - | - | - |
-| `tests/unit/cr-893-imps-2066-the-delay-report-stays-the-same.test.ts` | 6 | FR-054, FR-130, FR-155, NFR-016 | - | T-019 | BD-1, MC-10, MC-14, VC-1, VC-2, VO-2, WT-2, WT-4, WT-5 | - | - | - | - |
+| `tests/unit/cr-893-imps-2066-the-delay-report-stays-the-same.test.ts` | 7 | FR-054, FR-130, FR-155, NFR-016 | - | T-019 | BD-1, MC-10, MC-14, MR-10, VC-1, VC-2, VO-2, WT-2, WT-4, WT-5 | - | - | - | - |
 | `tests/unit/cr-893-imps-2067-2071-one-diagnosis-builds-and-reads-once.test.ts` | 5 | NFR-016 | - | - | MC-10, MP-1, MP-2, MP-3, VC-14, VO-3 | - | - | - | - |
 | `tests/unit/cr-893-imps-2068-one-diagnosis-reads-each-date-once.test.ts` | 2 | NFR-016 | - | - | MC-10 | - | - | - | - |
 | `tests/unit/cr-894-imps-2038-a-scroll-pulls-on-the-view.test.ts` | 5 | - | - | - | CE-1 | - | - | - | - |
@@ -1463,7 +1465,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-924-what-a-merge-takes.test.ts` | 3 | - | - | - | IV-2, MG-4, MG-5 | - | - | - | - |
 | `tests/unit/cr-928-s4-the-dual-cursor-dates-leave-with-the-mode.test.ts` | 6 | - | - | - | DC-4, DC-7, DC-9, PI-39, S-65 | - | - | - | - |
 | `tests/unit/cr-947-the-reopen-checks.test.ts` | 13 | FR-382 | - | - | AG-9, AM-38, AV-44, MR-4, OP-10, OP-22, OP-23, RS-25, RS-64, RS-91, RS-96, RS-109 | - | - | - | - |
-| `tests/unit/cr-949-limitations-and-the-baseline-choice.test.ts` | 10 | - | - | T-290 | OP-4, OP-9, OP-24, QN-22, QN-23, RS-122, U-72, U-73 | - | - | - | - |
+| `tests/unit/cr-949-limitations-and-the-baseline-choice.test.ts` | 14 | - | - | T-290 | OP-4, OP-9, OP-24, QN-22, QN-23, QN-30, RS-122, U-72, U-73 | - | - | - | - |
 | `tests/unit/cr-949-mr-18-no-japanese-in-the-english-words.test.ts` | 3 | FR-038 | - | - | IV-4, MR-18, QN-30, RS-140, RS-142 | - | - | - | - |
 | `tests/unit/cr-951-character-count-text.test.ts` | 1 | - | - | - | - | - | - | - | - |
 | `tests/unit/cr-951-kept-long-urls.test.ts` | 1 | - | - | - | EX-60, MG-17 | - | - | - | - |

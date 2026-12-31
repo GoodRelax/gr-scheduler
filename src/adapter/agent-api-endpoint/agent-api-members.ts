@@ -1250,8 +1250,24 @@ function readingMembersOf(wiring: AgentApiWiring, source: SnapshotSource): Pick<
   }
 }
 
+// Spec: T-107, AM-38
+/** @purity pure */
+function openingMembersOf(wiring: AgentApiWiring): Pick<AgentApi, 'importDocument' | 'requestOpenFile' | 'reopenFile'> {
+  return {
+    /** @purity non-pure */
+    importDocument: (handedSource: ImportSource): Promise<ImportOutcome> => importHandedDocument(wiring, handedSource),
+
+    /** @purity non-pure */
+    requestOpenFile: (): ImportOutcome => askToOpenFileThrough(wiring),
+
+    /** @purity non-pure */
+    reopenFile: (canDiscardUnsavedEdits, expectedStamp, appliesMspdiBaseline, removesMissingReferences) =>
+      reopenFileThrough(wiring, canDiscardUnsavedEdits, expectedStamp, appliesMspdiBaseline, removesMissingReferences),
+  }
+}
+
 // Spec: T-107, IMPS-1057, IMPS-1059, IMPS-989
-/** @purity non-pure */
+/** @purity pure */
 export function agentApiMembers(wiring: AgentApiWiring): AgentApi {
   const { source } = wiring
   return {
@@ -1262,15 +1278,7 @@ export function agentApiMembers(wiring: AgentApiWiring): AgentApi {
     /** @purity non-pure */
     applyCommands: (request: WriteRequest): WriteOutcome => applyCommandsThrough(wiring, request),
 
-    /** @purity non-pure */
-    importDocument: (handedSource: ImportSource): Promise<ImportOutcome> => importHandedDocument(wiring, handedSource),
-
-    /** @purity non-pure */
-    requestOpenFile: (): ImportOutcome => askToOpenFileThrough(wiring),
-
-    /** @purity non-pure */
-    reopenFile: (canDiscardUnsavedEdits, expectedStamp, appliesMspdiBaseline, removesMissingReferences) =>
-      reopenFileThrough(wiring, canDiscardUnsavedEdits, expectedStamp, appliesMspdiBaseline, removesMissingReferences),
+    ...openingMembersOf(wiring),
 
     /** @purity non-pure */
     applyFixProposals: (expectedStamp: DocumentStamp, fixProposalKeys: readonly string[]): WriteOutcome =>

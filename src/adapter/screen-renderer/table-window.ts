@@ -96,6 +96,7 @@ const TABLE_SURFACES: readonly string[] = iconRoster.icons.find((row) => row.spe
 
 const SURFACE_HEADINGS = new Map(displayWords.surfaces.map((entry) => [entry.name, entry.heading]))
 const PANEL_WORDS = new Map(displayWords.searchWindow.map((entry) => [entry.part, entry.text]))
+export const NO_NAME_WORD = displayWords.searchWindow.find((entry) => entry.part === 'noName')?.text
 
 const DATE_FROM_WORD = displayWords.searchWindow.find((entry) => entry.part === 'dateFrom')?.text
 const DATE_TO_WORD = displayWords.searchWindow.find((entry) => entry.part === 'dateTo')?.text

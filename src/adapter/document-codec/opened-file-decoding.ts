@@ -9,7 +9,7 @@ import { withLostLeaderLinesRemoved } from '../../use-case/edit-document/edit-do
 import type { ExchangeFormat } from './document-codec'
 import { documentFromEmbeddedHtml } from './embedded-html-codec'
 import { documentFromJson, type BrokenSpotsRepair, type JsonRefusalReason } from './json-codec'
-import { documentFromMspdi, type MspdiExclusions, type TaskStructureFault } from './mspdi-codec'
+import { documentFromMspdi, mspdiExclusionsOf, type MspdiExclusions, type TaskStructureFault } from './mspdi-codec'
 import type { UnusableMspdiValue } from './mspdi-xml'
 
 const NOT_OPENABLE_HTML_REASON: 'RS-67' = 'RS-67'
@@ -135,7 +135,7 @@ export function decodedDocument(
     unlistedNoticeCount: read.notices.length,
     isNewerFormat: false,
     exceptionDaysWithUnreadTimes: read.exceptionDaysWithUnreadTimes,
-    exclusions: { droppedTaskNames: read.droppedTaskNames, skippedPredecessorLinks: read.skippedPredecessorLinks, removedParentReferences: read.removedParentReferences, skippedBaselines: read.skippedBaselines },
+    exclusions: mspdiExclusionsOf(read),
   }
 }
 

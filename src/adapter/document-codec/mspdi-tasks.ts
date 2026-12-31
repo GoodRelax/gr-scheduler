@@ -14,7 +14,9 @@ import {
   type MspdiElement,
   type Passthrough,
   type PredecessorLink,
+  ringMembersOf,
   type ScheduleData,
+  type SkippedBaseline,
   startSideOf,
   type Task,
   tasksInTreeOrder,
@@ -31,6 +33,7 @@ import {
 } from './mspdi-child-placement'
 import {
   type ClaimedFrame,
+  type SlopeColumn,
   slopeColumnsByFieldId,
   slopeOfPassthrough,
   writtenSlopeValues,
@@ -88,12 +91,7 @@ export interface RemovedParentReference {
   readonly parentUid: number | null
 }
 
-// Spec: MR-16, RS-141
-export interface SkippedBaseline {
-  readonly taskName: string | null
-  readonly start: string | null
-  readonly finish: string | null
-}
+export type { SkippedBaseline }
 
 // Section: tasks
 
@@ -155,12 +153,7 @@ export function tasksFromRoot(root: XmlElement, calendar: MspdiCalendar): TasksR
     const baselines = baselinesOfTask(draft.element, row, calendar)
     if (baselines.baselineTask !== undefined) baselineTasks.push(baselines.baselineTask)
     if (baselines.skipped !== undefined) skippedBaselines.push({ taskName: fileNameOf(draft.element), ...baselines.skipped })
-    const carried = passthroughOf(draft.element, PATHS.task, [...draft.columns.consumed, ...TASK_REBUILT])
-    const read = withImportedOutlineNumber(carried, draft.element)
-    const withLinks = links.carried.length === 0 ? read : { ...read, PredecessorLink: links.carried }
-    const withBaselines = baselines.carried.length === 0 ? withLinks : { ...withLinks, Baseline: baselines.carried }
-    const slope = slopeOfPassthrough(withBaselines, slopeColumns)
-    const { passthrough, ...slopes } = slope
+    const { passthrough, ...slopes } = importedTaskValuesOf(draft, links, baselines, slopeColumns)
     rows.push({
       ...row,
       ...(links.predecessorLinks.length === 0 ? {} : { predecessorLinks: links.predecessorLinks }),
@@ -185,6 +178,20 @@ export function tasksFromRoot(root: XmlElement, calendar: MspdiCalendar): TasksR
     removedParentReferences: accepted.removedParentReferences,
     skippedBaselines,
   }
+}
+
+/** @purity pure */
+function importedTaskValuesOf(
+  draft: PlacedDraft,
+  links: LinksReading,
+  baselines: BaselinesReading,
+  slopeColumns: ReadonlyMap<number, SlopeColumn>,
+) {
+  const carried = passthroughOf(draft.element, PATHS.task, [...draft.columns.consumed, ...TASK_REBUILT])
+  const read = withImportedOutlineNumber(carried, draft.element)
+  const withLinks = links.carried.length === 0 ? read : { ...read, PredecessorLink: links.carried }
+  const withBaselines = baselines.carried.length === 0 ? withLinks : { ...withLinks, Baseline: baselines.carried }
+  return slopeOfPassthrough(withBaselines, slopeColumns)
 }
 
 // Spec: AT-187
@@ -790,46 +797,25 @@ function filePredecessorUidsOf(element: XmlElement): readonly number[] {
 }
 
 // Spec: MR-10, RS-140
-// Why: Tarjan's strongly connected parts, walked without recursion; a task is on a ring when its part holds two tasks or it names itself.
 /** @purity pure */
-function ringTaskUidsOf(predecessorsOf: ReadonlyMap<number, readonly number[]>): ReadonlySet<number> {
-  const order = new Map<number, number>()
-  const low = new Map<number, number>()
-  const stack: number[] = []
-  const onStack = new Set<number>()
-  const onRing = new Set<number>()
-  for (const root of predecessorsOf.keys()) {
-    if (order.has(root)) continue
-    const walk: { readonly uid: number; at: number }[] = [{ uid: root, at: 0 }]
-    order.set(root, order.size); low.set(root, order.size - 1); stack.push(root); onStack.add(root)
-    while (walk.length > 0) {
-      const top = walk[walk.length - 1] as (typeof walk)[number]
-      const next = (predecessorsOf.get(top.uid) ?? [])[top.at]
-      if (next !== undefined) {
-        top.at += 1
-        if (!predecessorsOf.has(next)) continue
-        if (!order.has(next)) { order.set(next, order.size); low.set(next, order.size - 1); stack.push(next); onStack.add(next); walk.push({ uid: next, at: 0 }) }
-        else if (onStack.has(next)) low.set(top.uid, Math.min(low.get(top.uid) ?? 0, order.get(next) ?? 0))
-        continue
-      }
-      walk.pop()
-      const parent = walk[walk.length - 1]
-      if (parent !== undefined) low.set(parent.uid, Math.min(low.get(parent.uid) ?? 0, low.get(top.uid) ?? 0))
-      if (low.get(top.uid) !== order.get(top.uid)) continue
-      const part = stack.splice(stack.lastIndexOf(top.uid))
-      for (const uid of part) onStack.delete(uid)
-      const isRing = part.length > 1 || (predecessorsOf.get(top.uid) ?? []).includes(top.uid)
-      if (isRing) for (const uid of part) onRing.add(uid)
+function ringTaskUidsOf(tasks: readonly PlacedDraft[]): ReadonlySet<number> {
+  const successorsOf = new Map<number, number[]>()
+  const selfDependencies = new Set<number>()
+  for (const { uid } of tasks) successorsOf.set(uid, [])
+  for (const { uid, element } of tasks) {
+    for (const predecessorUid of filePredecessorUidsOf(element)) {
+      if (predecessorUid === uid) selfDependencies.add(uid)
+      else successorsOf.get(predecessorUid)?.push(uid)
     }
   }
-  return onRing
+  return new Set([...ringMembersOf(tasks, successorsOf), ...selfDependencies])
 }
 
 // Spec: MR-10, RS-140
 // Why: a ring of predecessor links refuses an MSPDI file; a GRS JSON document keeps such a ring for VC-1 to find.
 /** @purity pure */
 function predecessorCycleFault(tasks: readonly PlacedDraft[]): TaskStructureFault | null {
-  const onRing = ringTaskUidsOf(new Map(tasks.map((task) => [task.uid, filePredecessorUidsOf(task.element)] as const)))
+  const onRing = ringTaskUidsOf(tasks)
   const ring = tasks.filter(/** @purity pure */ (task) => onRing.has(task.uid))
   const first = ring[0]
   if (first === undefined) return null

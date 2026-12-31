@@ -185,6 +185,21 @@ export interface ScreenEffectHands {
   readonly letScheduleFilterGo: (table: VisibilityTable, frame: FrameValues | null) => void
 }
 
+type FileQuestionEffectName = 'answerOverwriteQuestion' | 'answerBaselineQuestion' | 'answerMissingReferenceQuestion'
+
+// Spec: T-290
+/** @purity pure */
+function fileQuestionRunnersOf(hands: ScreenEffectHands): Pick<EffectRunners<SessionEffect>, FileQuestionEffectName> {
+  return {
+    /** @purity non-pure */
+    answerOverwriteQuestion: (effect) => hands.answerOverwriteQuestion(effect.isProceeding),
+    /** @purity non-pure */
+    answerBaselineQuestion: (effect) => hands.answerBaselineQuestion(effect.isProceeding),
+    /** @purity non-pure */
+    answerMissingReferenceQuestion: (effect) => hands.answerMissingReferenceQuestion(effect.isProceeding),
+  }
+}
+
 // Spec: IMPS-1208, IMPS-1792, IMPS-1796
 /** @purity pure */
 export function effectRunnersOf(hands: ScreenEffectHands): EffectRunners<SessionEffect> {
@@ -224,9 +239,7 @@ export function effectRunnersOf(hands: ScreenEffectHands): EffectRunners<Session
     writeDocumentFile: (effect) => hands.writeDocumentFile(effect.writeForm),
     importIncomingDocument: (effect) => hands.importIncomingDocument(effect.answer),
     discardIncomingDocument: () => hands.discardIncomingDocument(),
-    answerOverwriteQuestion: (effect) => hands.answerOverwriteQuestion(effect.isProceeding),
-    answerBaselineQuestion: (effect) => hands.answerBaselineQuestion(effect.isProceeding),
-    answerMissingReferenceQuestion: (effect) => hands.answerMissingReferenceQuestion(effect.isProceeding),
+    ...fileQuestionRunnersOf(hands),
     carryOutOwedAction: (effect, frame) => hands.carryOutOwedAction(effect.owedAction, frame),
     issueDelayFixBundle: (effect, frame) => hands.issueDelayFixBundle(effect.fixBundle, frame),
     bringCreatedTaskGroupIntoSight: (effect) => hands.bringCreatedTaskGroupIntoSight(effect.taskGroupId),

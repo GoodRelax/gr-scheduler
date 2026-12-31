@@ -537,8 +537,7 @@ const PROGRESS_STATE_ROWS: readonly string[] = PROGRESS_COLUMN_SETS.map((held) =
 // Spec: IMPS-388, RS-120, T-019, UF-35
 /** @purity pure */
 function progressStateFaultsOf(shaped: unknown): readonly JsonFault[] {
-  const tasks = isObject(shaped) && isObject(shaped['scheduleData']) ? shaped['scheduleData']['tasks'] : undefined
-  if (!Array.isArray(tasks)) return []
+  const tasks = rawTasksOf(shaped)
   const faults: JsonFault[] = []
   tasks.forEach(/** @purity non-pure */ (task: unknown, index) => {
     if (!isObject(task)) return
@@ -552,9 +551,7 @@ function progressStateFaultsOf(shaped: unknown): readonly JsonFault[] {
 // Spec: IMPS-388, RS-120, T-019
 /** @purity pure */
 function suspendedFalseFaultsOf(own: unknown): readonly JsonFault[] {
-  const tasks = isObject(own) && isObject(own['scheduleData']) ? own['scheduleData']['tasks'] : undefined
-  if (!Array.isArray(tasks)) return []
-  return tasks.flatMap(/** @purity pure */ (task: unknown, index) =>
+  return rawTasksOf(own).flatMap(/** @purity pure */ (task: unknown, index) =>
     isObject(task) && task['isSuspended'] === false
       ? [jsonFault(`${TASK_ROW_PREFIX}${index}`, 'holds isSuspended false, which matches no row of table T-019')]
       : [])

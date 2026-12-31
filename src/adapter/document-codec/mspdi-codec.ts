@@ -58,6 +58,13 @@ export interface MspdiExclusions {
   readonly skippedBaselines: readonly SkippedBaseline[]
 }
 
+// Spec: MR-18
+/** @purity pure */
+export function mspdiExclusionsOf(reading: MspdiExclusions): MspdiExclusions {
+  const { droppedTaskNames, skippedPredecessorLinks, removedParentReferences, skippedBaselines } = reading
+  return { droppedTaskNames, skippedPredecessorLinks, removedParentReferences, skippedBaselines }
+}
+
 export type MspdiDecoding =
   | (MspdiExclusions & {
       readonly ok: true
@@ -390,10 +397,7 @@ export function documentFromMspdi(text: string, current: Document): MspdiDecodin
   return {
     ok: true,
     notices: read.notices,
-    droppedTaskNames: read.droppedTaskNames,
-    skippedPredecessorLinks: read.skippedPredecessorLinks,
-    removedParentReferences: read.removedParentReferences,
-    skippedBaselines: read.skippedBaselines,
+    ...mspdiExclusionsOf(read),
     duplicateLeaves: duplicateLeafCount(root),
     shortenedSlopeTasks,
     exceptionDaysWithUnreadTimes: exceptionDaysWithUnreadTimes(withExceptionDatesAsRead(scheduleData)),
@@ -528,10 +532,7 @@ function scheduleDataFromRoot(
       highestIssuedUid: highestUidRead(read, 0),
     },
     notices: [...calendars.notices, ...tasks.notices, ...resources.notices, ...assignments.notices],
-    droppedTaskNames: tasks.droppedTaskNames,
-    skippedPredecessorLinks: tasks.skippedPredecessorLinks,
-    removedParentReferences: tasks.removedParentReferences,
-    skippedBaselines: tasks.skippedBaselines,
+    ...mspdiExclusionsOf(tasks),
   }
 }
 

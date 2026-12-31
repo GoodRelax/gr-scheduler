@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest'
 import {
   diagnoseDelay,
   proposeDelayFixes,
+  ringMembersOf,
   workingCalendarOf,
   type DelayDiagnosisReport,
   type DelayFixCheck,
@@ -152,6 +153,26 @@ const shapesOf = (scheduleData: ScheduleData): readonly string[] => {
   }
   return Object.entries(shapes).filter(([, held]) => held).map(([name]) => name)
 }
+
+// Spec: VC-1, VC-2, MR-10
+/** @purity non-pure */
+it('ringMembersOf separates multi-task rings from self dependencies and downstream tasks', () => {
+  const first = 11
+  const second = 12
+  const downstream = 13
+  const selfDependent = 14
+  const isolated = 15
+  const tasks = [first, second, downstream, selfDependent, isolated].map((uid) => ({ uid }))
+  const successorsOf = new Map<number, readonly number[]>([
+    [first, [first, second]],
+    [second, [first, downstream]],
+    [downstream, []],
+    [selfDependent, [selfDependent]],
+    [isolated, []],
+  ])
+  expect(ringMembersOf(tasks, successorsOf)).toEqual(new Set([first, second]))
+  expect(ringMembersOf([], new Map())).toEqual(new Set())
+})
 
 // Spec: IMPS-2066, SCN-122, FR-130, FR-155, NFR-016
 describe('IMPS-2066 -- the Delay Diagnosis report is the report built without the indexes and the reads held per diagnosis', () => {

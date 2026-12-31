@@ -165,7 +165,22 @@ export {
 export type { SystemTimeZone, StandardTimeZoneKey, TimeZoneRow, ZoneClock } from './time-zone'
 export { delayStart, delayWorkingDays, isDelayed, progressMarkerOf } from './task-delay'
 export type { ProgressMarker } from './task-delay'
-export { blockerRowOf, diagnoseDelay, diagnosedMarkerRowsOf, findingReasonRowOf, parentCandidatesOf, statedOrDerivedParentsOf } from './delay-diagnosis'
+// Spec: MR-16, RS-141
+export interface SkippedBaseline {
+  readonly taskName: string | null
+  readonly start: string | null
+  readonly finish: string | null
+}
+
+export {
+  blockerRowOf,
+  diagnoseDelay,
+  diagnosedMarkerRowsOf,
+  findingReasonRowOf,
+  parentCandidatesOf,
+  ringMembersOf,
+  statedOrDerivedParentsOf,
+} from './delay-diagnosis'
 export type {
   Bottleneck,
   DelayContribution,

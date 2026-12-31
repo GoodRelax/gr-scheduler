@@ -23,9 +23,9 @@ import {
   type ScreenSession,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
-import { dayOf, instantOf, textOfInstant, timeZoneRowOf } from '../../entity/document-model/schedule/schedule'
+import { dayOf, instantOf, textOfInstant, timeZoneRowOf, type SkippedBaseline } from '../../entity/document-model/schedule/schedule'
 import { clockTextOf, planDateText } from '../../entity/layout-engine/schedule-layout/schedule-layout'
-import { dateText } from './table-window'
+import { dateText, NO_NAME_WORD } from './table-window'
 import displayWords from './display-words.json'
 
 const STARTUP_PENDING_MANNER = 'NT-4'
@@ -804,27 +804,23 @@ function parentTaskChoiceOf(choice: ParentTaskChoice, language: DisplayLanguage)
 }
 
 // Spec: QN-30, IMPS-2320
-const REASON_WORDS = new Map<string, Readonly<Record<string, unknown>>>(displayWords.reasons.map((entry) => [entry.specTableRowId, entry]))
-
-const INVARIANT_WORDS = new Map<string, Readonly<Record<string, unknown>>>(displayWords.invariants.map((entry) => [entry.specTableRowId, entry]))
-
-const NO_NAME_WORDS = displayWords.searchWindow.find((entry) => entry.part === 'noName')?.text
-
 export interface ImportReferenceReadings {
   readonly skippedPredecessorLinks?: readonly { readonly successorName: string | null; readonly predecessorUid: number }[]
   readonly removedParentReferences?: readonly { readonly childName: string | null; readonly parentUid: number | null }[]
-  readonly skippedBaselines?: readonly { readonly taskName: string | null; readonly start: string | null; readonly finish: string | null }[]
+  readonly skippedBaselines?: readonly SkippedBaseline[]
   readonly loopTaskNames?: readonly (string | null)[] | null | undefined
 }
 
 /** @purity pure */
 function lineWordOf(reason: string, field: string, language: DisplayLanguage): string {
-  return ((REASON_WORDS.get(reason) ?? INVARIANT_WORDS.get(reason))?.[field] as Readonly<Record<DisplayLanguage, string>> | undefined)?.[language] ?? ''
+  const entry: Readonly<Record<string, unknown>> | undefined = REASONS_BY_ROW.get(reason) ?? INVARIANTS_BY_ROW.get(reason)
+  const words = entry?.[field] as Readonly<Record<DisplayLanguage, string>> | undefined
+  return words?.[language] ?? ''
 }
 
 /** @purity pure */
 function shownNameOf(name: string | null | undefined, language: DisplayLanguage): string {
-  return name === null || name === undefined || name === '' ? (NO_NAME_WORDS?.[language] ?? '') : name
+  return name === null || name === undefined || name === '' ? (NO_NAME_WORD?.[language] ?? '') : name
 }
 
 // Spec: MR-18, RS-121, QN-30, IMPS-2320

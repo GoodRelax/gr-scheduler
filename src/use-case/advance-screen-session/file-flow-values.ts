@@ -6,6 +6,7 @@
 // It holds REGION_TABLE, every cell of table T-290; to change a transition, edit the manuscript, never this file.
 // What the table cannot say is written by hand in FILE_FLOW_PARTS, whose shape FileFlowValuesTableParts fixes.
 
+import type { SkippedBaseline } from '../../entity/document-model/schedule/schedule'
 import type { DocumentCommand } from '../edit-document/edit-document'
 import { regionTable, stepByTable, type EffectBuilders, type RootBranch, type Step } from '../step-by-table/step-by-table'
 
@@ -93,11 +94,7 @@ export interface FileFlowRemovedParentReference {
 }
 
 // Spec: RS-141, MR-16
-export interface FileFlowSkippedBaseline {
-  readonly taskName: string | null
-  readonly start: string | null
-  readonly finish: string | null
-}
+export type FileFlowSkippedBaseline = SkippedBaseline
 
 // Spec: OP-12, T-024
 export type FileFlowDocumentFormat = string
