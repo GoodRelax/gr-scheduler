@@ -63,9 +63,10 @@ export interface PlanInput {
   readonly newTaskGroupId: string
   readonly editedBy: string
   readonly updatedAt: string
-  // Spec: IMPS-833
-  // Why: optional: only the screen draws the tips; a writer without a picture frees a task-snapped tip at the lane middle.
+  // Spec: IMPS-833, FA-11, IMPS-2363
+  // Why: optional: only the screen draws the tips (without them a snapped tip goes free at the lane middle); only the fix entrances set isDelayFix.
   readonly drawnTipLanePercents?: DrawnTipLanePercents
+  readonly isDelayFix?: boolean
 }
 
 export type StampRefusal = { readonly step: 'WS-1'; readonly reason: 'staleStamp' }
@@ -310,7 +311,7 @@ function editedInTurn(input: PlanInput): { readonly held: Document; readonly ref
   let brokenBefore: ReadonlyMap<string, number> = new Map()
   let lastWrite: { readonly commandIndex: number; readonly broken: readonly KeyedRefusal[] } | null = null
   for (const [commandIndex, command] of input.commands.entries()) {
-    const result = editDocument(held, command, input.settingsLimits, input.defaultTaskGroupName, input.drawnTipLanePercents, authorship)
+    const result = editDocument(held, command, input.settingsLimits, input.defaultTaskGroupName, input.drawnTipLanePercents, authorship, input.isDelayFix)
     if (!result.ok) {
       refusals.push(...result.refusals.map((refusal) => ({ ...refusal, commandIndex })))
       continue

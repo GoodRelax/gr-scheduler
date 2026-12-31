@@ -396,7 +396,7 @@ export interface FrameLoopHands {
   ask(): void
   runFrame(): void
   raiseNotification(reason: NotificationReason, affectedCount: number | null): void
-  writeDocument(commands: readonly DocumentCommand[], frame: FrameValues, isSettlingFieldCommit?: boolean): void
+  writeDocument(commands: readonly DocumentCommand[], frame: FrameValues, isSettlingFieldCommit?: boolean, isDelayFix?: boolean): void
   settingsLimitsOf(frame: FrameValues | null): SettingsLimits
   collectInputContext(frame: FrameValues, isNotificationStanding?: boolean): InputContext
   isPropertiesPanelOnScreen(): boolean
@@ -670,7 +670,7 @@ export function frameLoop(
     ask: () => ask(parts),
     runFrame: () => runFrame(parts),
     raiseNotification,
-    writeDocument: (commands, frame, isSettlingFieldCommit) => writeDocument(parts, commands, frame, isSettlingFieldCommit),
+    writeDocument: (commands, frame, isSettlingFieldCommit, isDelayFix) => writeDocument(parts, commands, frame, isSettlingFieldCommit, isDelayFix),
     settingsLimitsOf,
     collectInputContext: (frame, isNotificationStanding) => collectInputContext(parts, frame, isNotificationStanding),
     isPropertiesPanelOnScreen,

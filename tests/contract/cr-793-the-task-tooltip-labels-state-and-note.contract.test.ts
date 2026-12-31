@@ -13,7 +13,7 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import { diagnoseDelay, workingCalendarOf, type ScheduleData } from '../../src/entity/document-model/schedule/schedule'
+import { coveredDayReaderOf, diagnoseDelay, workingCalendarOf, type ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { NOT_STORED_HELP_SIZES } from '../../src/framework/dom-screen-surface/dom-screen-surface'
 import { keepTooltipsInside, tooltipElement, tooltipMarksOf } from '../../src/framework/dom-screen-surface/tooltips-drawing'
 import { emptyScreenSession, type ScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
@@ -252,7 +252,7 @@ describe('CR-793 TL-8 -- the progress line ends with the SQ-5 state word in pare
       const wish: Wish = { task: IN_PROGRESS }
       expect(progressLineOf(wish, language)).toBe(`${PROGRESS_WORD(language)}: 50% (${STATE_WORD('PS-5', language)})`)
       const task = taskOf({ ...BASE_TASK, ...IN_PROGRESS })
-      expect(progressLineOf(wish, language)).toContain(`(${taskStateWordOf(task, null, undefined, language)})`)
+      expect(progressLineOf(wish, language)).toContain(`(${taskStateWordOf(task, null, undefined, language, coveredDayReaderOf())})`)
     })
 
     it(`TL-8 「${TL_8_SAME_AS_SQ_5}」: a finished task tells the PS-2 word (${language})`, () => {
@@ -261,7 +261,7 @@ describe('CR-793 TL-8 -- the progress line ends with the SQ-5 state word in pare
       expect(progressLineOf({ task: finished }, language)).toBe(
         `${PROGRESS_WORD(language)}: 71% (${STATE_WORD('PS-2', language)})`,
       )
-      expect(STATE_WORD('PS-2', language)).toBe(taskStateWordOf(task, null, undefined, language))
+      expect(STATE_WORD('PS-2', language)).toBe(taskStateWordOf(task, null, undefined, language, coveredDayReaderOf()))
     })
 
     it(`TL-8 「${TL_8_SAME_AS_SQ_5}」: a late task (PM-4) tells the DG-4 word, with no diagnostics shown (${language})`, () => {
@@ -270,7 +270,7 @@ describe('CR-793 TL-8 -- the progress line ends with the SQ-5 state word in pare
       expect(lateDaysOf(wish), 'premise: the task is late').toBeGreaterThan(0)
       const task = taskOf({ ...BASE_TASK, ...late })
       const statusDay = { year: 2026, month: 3, day: 10 }
-      expect(STATE_WORD('DG-4', language)).toBe(taskStateWordOf(task, statusDay, undefined, language))
+      expect(STATE_WORD('DG-4', language)).toBe(taskStateWordOf(task, statusDay, undefined, language, coveredDayReaderOf()))
       expect(progressLineOf(wish, language)).toBe(`${PROGRESS_WORD(language)}: 50% (${STATE_WORD('DG-4', language)})`)
     })
 
@@ -279,7 +279,7 @@ describe('CR-793 TL-8 -- the progress line ends with the SQ-5 state word in pare
       const diagnosed = new Map<number, 'DG-1' | 'DG-2' | 'DG-3'>([[THE_UID, 'DG-2']])
       const shown = progressLineOf({ task: IN_PROGRESS, diagnosed }, language)
       expect(shown).toBe(`${PROGRESS_WORD(language)}: 50% (${STATE_WORD('DG-2', language)})`)
-      expect(STATE_WORD('DG-2', language)).toBe(taskStateWordOf(task, null, 'DG-2', language))
+      expect(STATE_WORD('DG-2', language)).toBe(taskStateWordOf(task, null, 'DG-2', language, coveredDayReaderOf()))
       const closed = progressLineOf({ task: IN_PROGRESS }, language)
       expect(closed, 'with diagnostics closed the task goes back to its plan/actual state word').toBe(
         `${PROGRESS_WORD(language)}: 50% (${STATE_WORD('PS-5', language)})`,

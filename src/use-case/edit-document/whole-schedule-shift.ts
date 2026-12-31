@@ -68,8 +68,7 @@ interface MovedText {
   readonly isAccepted: boolean
 }
 
-// Spec: WH-6, FR-054
-// Why: a finish at 00:00 is the end of the day before, so that day moves and the text names the day after it.
+// Spec: WH-6
 /** @purity pure */
 function isSameInstant(onSide: ReadInstantOnSide, start: string | null | undefined, finish: string | null | undefined): boolean {
   const at = onSide(start, 'start')
@@ -94,6 +93,8 @@ function sideReaderOf(within: WorkingCalendar, origin: CalendarDay, onSide: Read
   }
 }
 
+// Spec: WH-6, FR-054
+// Why: a finish at 00:00 is the end of the day before, so that day moves and the text names the day after it.
 /** @purity pure */
 function movedText(text: string | undefined, side: DateTimeSide, shift: WorkingDayShift, held: DefaultFinishHolder): MovedText | null {
   if (text === undefined || instantOf(text) === null) return null

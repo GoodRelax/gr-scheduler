@@ -5,6 +5,7 @@
 
 import {
   progressStatus,
+  coveredDayReaderOf,
   progressMarkerOf,
   searchRowsOf,
   type CalendarDay,
@@ -207,8 +208,9 @@ export function taskStateWordOf(
   statusDate: CalendarDay | null,
   diagnosed: 'DG-1' | 'DG-2' | 'DG-3' | undefined,
   language: DisplayLanguage,
+  dayAt: ReturnType<typeof coveredDayReaderOf>,
 ): string {
-  const progressMarker = progressMarkerOf(task, statusDate, diagnosed)
+  const progressMarker = progressMarkerOf(task, statusDate, diagnosed, dayAt)
   return stateWordOf(searchTaskStateOf({ progressMarker, progressStatus: progressStatus(task) }), language)
 }
 

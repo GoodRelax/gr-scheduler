@@ -14,12 +14,13 @@ import type { FieldCommit } from '../../src/adapter/screen-renderer/screen-rende
 import { filteredSearchRows } from '../../src/adapter/screen-renderer/search-table-filters'
 import { dateTimeText, shownDateTimesOf } from '../../src/adapter/screen-renderer/table-window'
 import { taskFields } from '../../src/adapter/screen-renderer/task-fields'
+import { tooltipsFromScreenView } from '../../src/adapter/screen-renderer/tooltips'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { SETTINGS_DEFAULTS, type DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
+import { SETTINGS_CONSTANTS, SETTINGS_DEFAULTS, type DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
 import {
   coveredDayReaderOf, diagnoseDelay, instantOnSide, isDelayed, minutesPerWorkingDayOf, plannedLengthMinutesOf, projectOf, searchRowsOf, workingCalendarOf, type Task,
 } from '../../src/entity/document-model/schedule/schedule'
-import { proposeDelayFixes, type FixProposalRow } from '../../src/entity/document-model/schedule/delay-fixes'
+import { delayFixCommands, proposeDelayFixes, type FixProposalRow } from '../../src/entity/document-model/schedule/delay-fixes'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { readInstantOfWrite } from '../../src/framework/single-html-shell/clock-readers'
 import { validateImportedDocument } from '../../src/use-case/validate-imported-document/validate-imported-document'
@@ -33,7 +34,8 @@ import { asDocument, mspdiTask, mspdiText, restoreAnimationFrames, stage, taskRo
 import {
   HOUR_TIER, SOURCE, hitAt, planBox as sceneBoxOf, pointer, stage as sceneStage, taskOf,
 } from '../unit/cr-850-stage'
-import { UTF8, benchWithOpenedPlan, planDocument, type Loose } from './cr-947-stage'
+import { benchOver, pressEntry, proposalsShown } from './cr-731-shell'
+import { UTF8, benchWithOpenedPlan, notificationsOf, outsideFile, planDocument, type Loose } from './cr-947-stage'
 
 afterEach(() => {
   restoreAnimationFrames()
@@ -146,6 +148,19 @@ function panelText(document: Document, uid: number, column: string): string | un
 /** @purity pure */
 function tableText(document: Document, text: string | null | undefined): string {
   return dateTimeText(text, shownDateTimesOf(document.scheduleData, { isTimeOfDayVisible: false } as DocumentSettings), 'finish')
+}
+
+/** @purity pure */
+function tooltipText(document: Document, uid: number): string {
+  const readings = {
+    pointer: { x: 1, y: 1 }, pointerRestedMs: SETTINGS_CONSTANTS.taskHintDelayMs, hintTargetDwellMs: SETTINGS_CONSTANTS.taskHintDelayMs,
+    hintHolderUnderPointer: { kind: 'task', taskUid: uid }, taskGroupBoxes: [], scrollExtent: { contentWidth: 0, contentHeight: 0, visibleHeight: 0 },
+  } as unknown as Parameters<typeof tooltipsFromScreenView>[3]
+  const shown = { frame: { scrollbars: [] } } as unknown as Parameters<typeof tooltipsFromScreenView>[0]
+  const settings = { ...SETTINGS_DEFAULTS, isTimeOfDayVisible: false } as DocumentSettings
+  const tip = tooltipsFromScreenView(shown, settings, emptyScreenSession, readings, document.scheduleData).find((one) => one.anchor.kind === 'task')
+  if (tip === undefined) throw new Error('no task tooltip was raised')
+  return tip.text
 }
 
 // Why: a place on the day columns, counted in columns from the left line of a day, so 0 is its left line and 1 its right line.
@@ -320,6 +335,7 @@ describe('a file read as the author would have typed it, and shown on one day ev
     const cells = delayReportTableRows(report, document.scheduleData, settings as unknown as DocumentSettings, { word: '', isAsShown: false, language: 'en' })
       .find((one) => one.key === uid)?.cells.map((one) => one.text).join(' ')
     expect(cells).toContain('2027/01/06 - 2027/01/09')
+    expect(tooltipText(document, uid)).toContain('2027/01/06 (Wed) - 2027/01/09 (Sat)')
     const built = stage(document)
     expect(taskPlacement(contextOf(built).layout, uid)?.labelDates).toMatch(/1\/0?6 ?- ?1\/0?9/)
     const box = planBox(built.loop, uid)
@@ -331,6 +347,17 @@ describe('a file read as the author would have typed it, and shown on one day ev
 })
 
 describe('a file whose dates carry no time, or carry every time (IMPS-767, IV-10)', () => {
+  // Spec: TL-8, PM-4, IMPS-766, IMPS-767
+  it.each([[MIDNIGHT], [EIGHT_TO_MIDNIGHT]])('the tooltip names a task late when its marker does, for a finish of "2027-01-08" only (%o)', (hours) => {
+    const late = displayWords.delayReportStatuses.find((one) => one.specTableRowId === 'DG-4')?.text ?? { ja: '', en: '' }
+    const running = { start: '2027-01-05', finish: TYPED, actualStart: '2027-01-05', actualStop: '2027-01-07' }
+    for (const [statusDate, isLate] of [[`${TYPED}T12:00:00`, true], [`${TYPED}T00:00:00`, false]] as const) {
+      const document = documentOf(hours, [taskRow(DESIGN, running)], { project: { statusDate } })
+      expect(drawnTask(stage(document).loop, DESIGN).marker?.symbol === 'PM-4').toBe(isLate)
+      expect(Object.values(late).some((word) => tooltipText(document, DESIGN).includes(`(${word})`))).toBe(isLate)
+    }
+  })
+
   /** @purity pure */
   const readBack = (written: Document): ReturnType<typeof documentFromJson> => documentFromJson(jsonFromDocument(written))
   /** @purity pure */
@@ -365,14 +392,20 @@ describe('a file whose dates carry no time, or carry every time (IMPS-767, IV-10
   })
 
   // Spec: SCN-624, IV-10, IMPS-2364
-  it('SCN-624: a start and a finish of the same date only are a task of no length when the day works from 0:00, and end before they start when it works from 8:00', () => {
+  it('SCN-624: a start and a finish of the same date only are a task of no length when the day works from 0:00, and end before they start when it works from 8:00', async () => {
     const task = taskRow(DESIGN, { start: TYPED, finish: TYPED })
     const document = opened(documentOf(MIDNIGHT, [task]))
     expect(plannedDays(document, DESIGN)).toBe(0)
     const verdictOf = (one: Document) => validateImportedDocument({ document: one, byteLength: 1 } as Parameters<typeof validateImportedDocument>[0])
     const rowsOf = (one: Document): string => JSON.stringify(verdictOf(one))
     expect(rowsOf(document)).not.toContain('IV-10')
-    expect(rowsOf(opened(documentOf(MIDNIGHT, [task], { weekDays: OFFICE_HOURS })))).toContain('IV-10')
+    const reversed = documentOf(MIDNIGHT, [task], { weekDays: OFFICE_HOURS })
+    expect(rowsOf(opened(reversed))).toContain('IV-10')
+    const { built } = await benchWithOpenedPlan()
+    const held = built.loop.document()
+    await built.open(outsideFile('reversed.json', UTF8.encode(jsonFromDocument(reversed))))
+    expect(built.loop.document()).toBe(held)
+    expect(notificationsOf(built).join()).toContain(displayWords.invariants.find((one) => one.specTableRowId === 'IV-10')?.text.ja)
   })
 
   // Spec: SCN-625, FR-054
@@ -867,6 +900,94 @@ describe('a fix writes a date the author picks as typed, and a day it works out 
     const row = rowIn(document, isFinishDate, TYPED)
     expect(row.after).toEqual({ type: 'dateTime', dateTime: `${DAY_AFTER}T00:00:00` })
     expect(taskIn(applied(document, row.commands as readonly DocumentCommand[]), DESIGN).actualFinish).toBe(`${DAY_AFTER}T00:00:00`)
+  })
+
+  // Spec: FA-13, FA-24, IMPS-680
+  it.each([[MIDNIGHT, '00:00:00'], [EIGHT_TO_MIDNIGHT, '08:00:00'], [SEVENTEEN, '08:00:00']] as const)('a predecessor with no actual start, planned from the candidate day, starts on that day (%o)', (hours, time) => {
+    const start = `${TYPED}T${time}`
+    const row = rowIn(lateStartIn(hours, { start, finish: '2027-01-12T00:00:00' }), isFinishDate)
+    const actualFinish = hours === SEVENTEEN ? `${TYPED}T17:00:00` : `${DAY_AFTER}T00:00:00`
+    expect(row.commands).toEqual([{ type: 'setTaskProgressStatus', taskUid: DESIGN, progressStatus: 'finished', actualStart: start, actualFinish }])
+  })
+
+  // Spec: FA-13, FA-24, IMPS-680, WT-5
+  it('a milestone predecessor planned after the candidate day starts and finishes at one instant of that day', () => {
+    const at = '2027-01-10T00:00:00'
+    const document = lateStartIn(MIDNIGHT, { start: at, finish: at, milestone: true })
+    const row = rowIn(document, isFinishDate)
+    const task = taskIn(applied(document, row.commands as readonly DocumentCommand[]), DESIGN)
+    expect([task.actualStart, task.actualFinish]).toEqual([`${TYPED}T00:00:00`, `${TYPED}T00:00:00`])
+  })
+
+  // Spec: FA-11, VC-11, IMPS-2363, IV-10
+  it.each([
+    [MIDNIGHT, ['2027-01-06T00:00:00', FRIDAY], [FRIDAY, '2027-01-11T00:00:00']],
+    [MIDNIGHT, ['2027-01-06T00:00:00', FRIDAY], [SATURDAY, '2027-01-11T00:00:00']],
+    [EIGHT_TO_MIDNIGHT, ['2027-01-06T08:00:00', FRIDAY], [`${TYPED}T08:00:00`, '2027-01-12T00:00:00']],
+    [SEVENTEEN, ['2027-01-05T08:00:00', '2027-01-06T17:00:00'], [`${TYPED}T08:00:00`, '2027-01-11T17:00:00']],
+    [SEVENTEEN, [`${TYPED}T08:00:00`, '2027-01-11T17:00:00'], ['2027-01-05T08:00:00', '2027-01-06T17:00:00']],
+    [SEVENTEEN, ['2027-01-05T08:00:00', '2027-01-11T17:00:00'], ['2027-01-06T08:00:00', `${TYPED}T17:00:00`]],
+  ] as const)('the two rows that move a parent to its children pass through no reversed plan and no plan of no length (%o, %o to %o)', (hours, held, children) => {
+    const PARENT = 9
+    const document = documentOf(hours, [taskRow(PARENT, { start: held[0], finish: held[1] }), taskRow(DESIGN, { start: children[0], finish: children[1], parentTaskUid: PARENT })],
+      { project: { statusDate: '2027-01-04T12:00:00' } })
+    const rows = rowsOf(document).filter((row) => row.findingReason === 'parentPlanDatesDifferFromChildren')
+    expect(rows.map((row) => row.isChecked)).toEqual([true, true])
+    const after = taskIn(applied(document, delayFixCommands(rows) as readonly DocumentCommand[]), PARENT)
+    expect([after.start, after.finish]).toEqual(children)
+  })
+
+  // Spec: SCN-636, FA-11, IMPS-2363, RS-144
+  it.each([
+    [{ start: FRIDAY, finish: FRIDAY, milestone: true }, FRIDAY],
+    [{ start: FRIDAY, finish: '2027-01-11T00:00:00' }, '2027-01-11T00:00:00'],
+  ])('SCN-636: the fix takes the plan of a parent from its only child %o, though the plan has no length at the end or on the way', async (child, finish) => {
+    const PARENT = 9
+    const document = documentOf(MIDNIGHT, [taskRow(PARENT, { start: '2027-01-06T00:00:00', finish: FRIDAY }), taskRow(DESIGN, { ...child, parentTaskUid: PARENT })],
+      { project: { statusDate: '2027-01-04T12:00:00' } })
+    expect(reasonsIn(document)).toContain('parentPlanDatesDifferFromChildren')
+    const { built } = await benchOver(document, { withTarget: false })
+    await proposalsShown({ built, target: null })
+    built.browser.toSave.push(built.file('chosen.json', new Uint8Array(0)))
+    await pressEntry(built, 'IC-157')
+    expect([taskIn(built.loop.document(), PARENT).start, taskIn(built.loop.document(), PARENT).finish]).toEqual([FRIDAY, finish])
+    expect(notificationsOf(built).join()).not.toContain('RS-144')
+  })
+
+  // Spec: FA-11, IMPS-2363, IMPS-650, AM-32, RS-144, AV-4
+  it.each([[MIDNIGHT, '2027-01-05T00:00:00', FRIDAY], [SEVENTEEN, '2027-01-05T08:00:00', `${TYPED}T17:00:00`]] as const)(
+    'a parent whose only child is a milestone is set on it by the fix of the window and of the Agent API; the same dates typed or sent alone are refused (%o)', async (hours, start, at) => {
+      const PARENT = 9
+      const document = documentOf(hours, [taskRow(PARENT, { start, finish: `2027-01-12T${hours.finishTime}` }), taskRow(MILESTONE, { start: at, finish: at, milestone: true, parentTaskUid: PARENT })],
+        { project: { statusDate: '2027-01-04T12:00:00' } })
+      const datesOf = (held: Document) => [taskIn(held, PARENT).start, taskIn(held, PARENT).finish]
+
+      const window = await benchOver(document, { withTarget: false })
+      await proposalsShown(window)
+      window.built.browser.toSave.push(window.built.file('chosen.json', new Uint8Array(0)))
+      await pressEntry(window.built, 'IC-157')
+      expect(datesOf(window.built.loop.document()), 'the window').toEqual([at, at])
+
+      const { api, built } = await benchWithOpenedPlan(UTF8.encode(jsonFromDocument(document)))
+      const before = built.loop.document()
+      const sent = api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ type: 'editTask', taskUid: PARENT, set: { start: at, finish: at } }] } as never) as unknown as { readonly isAccepted: boolean; readonly refusal: { readonly commandRefusals: readonly Loose[] } }
+      expect([sent.isAccepted, sent.refusal.commandRefusals.map((one) => one['reason'])]).toEqual([false, ['zeroLengthTask']])
+      expect(built.loop.document()).toBe(before)
+      const keys = rowsOf(before).filter((row) => row.findingReason === 'parentPlanDatesDifferFromChildren').map((row) => row.key)
+      expect((api.applyFixProposals(api.readStamp(), keys) as unknown as Loose)['isAccepted']).toBe(true)
+      expect(datesOf(built.loop.document()), 'the Agent API').toEqual([at, at])
+
+      const startSet = applied(document, [{ type: 'editTask', taskUid: PARENT, set: { start: at } }])
+      const typedAlone = commandsTyped(startSet, 'task', PARENT, 'finish', TYPED).map((command) => edited(startSet, command))
+      const refused = typedAlone.find((one) => !one.ok)
+      expect(refused !== undefined && !refused.ok ? notificationReasonOfRefusals(refused.refusals) : null).toBe('RS-144')
+    })
+
+  // Spec: FA-11, IMPS-2363
+  it('a task without a child gets no length from no route, the delay fix included', () => {
+    const document = documentOf(MIDNIGHT, [taskRow(DESIGN, { start: '2027-01-07T00:00:00', finish: FRIDAY })])
+    const result = editDocument(document, { type: 'editTask', taskUid: DESIGN, set: { start: FRIDAY } }, LIMITS, 'Task group', undefined, undefined, true)
+    expect(result.ok ? null : notificationReasonOfRefusals(result.refusals)).toBe('RS-144')
   })
 
   // Spec: IMPS-680, WT-3, WT-4
