@@ -35,7 +35,7 @@ const plan = () => asDocument({ tasks: [design()], settings: { dayWidthPx: 60 } 
 const task = (document: Document) => taskOf(document, UID)
 
 function opened(text: string): Document {
-  const read = documentFromJson(text, '2.1.0')
+  const read = documentFromJson(text, '2.0.0')
   if (!read.ok) throw new Error(JSON.stringify(read.faults))
   return read.document
 }
@@ -332,14 +332,14 @@ it('SCN-369 takes incoming presence and absence on GRS JSON overwrite', async ()
 })
 
 // Spec: SCN-370, IMPS-2199
-it('SCN-370 reads 2.0.0 and saves 2.1.0 without adding a note', () => {
+it('SCN-370 opens and saves a document without a note, and adds no note', () => {
   const old = { ...plan(), grsJsonVersion: '2.0.0' }
   const read = opened(JSON.stringify(old))
   expect(fieldOf(panelOf(read, taskItem(UID)), ROW).controls[0]?.text).toBe('')
   expect(task(read).grs).not.toHaveProperty('aiUsageNote')
   expect(task(read).grs).toStrictEqual(task(old).grs)
   const saved = JSON.parse(jsonFromDocument(read)) as Document
-  expect(saved.grsJsonVersion).toBe('2.1.0')
+  expect(saved.grsJsonVersion).toBe('2.0.0')
   expect(task(saved).grs).toStrictEqual(task(old).grs)
 })
 
@@ -349,6 +349,6 @@ it('SCN-371 tells both image readers to omit usage and charges without guessing'
     const source = readRepoFile(`docs/spec/_source/image-to-grs-json-prompt.${language}.md`, 'utf8')
     const rule = source.split(/\r?\n/).filter((line) => line.includes('grs.aiUsageNote'))
     expect(rule).toHaveLength(1)
-    expect(imageToJsonPromptText(language, '2.1.0')).toContain(rule[0]!)
+    expect(imageToJsonPromptText(language, '2.0.0')).toContain(rule[0]!)
   }
 })

@@ -13,7 +13,7 @@ import { convertSemver1ToSemver2 } from '../../tools/grs-json-converter/semver-1
 import { childrenNamed, nodeAt, parseXml, textAt, type XmlNode } from '../unit/cr-429-mspdi-schema'
 
 const EMPTY_DOCUMENT: Document = {
-  grsJsonVersion: '2.1.0',
+  grsJsonVersion: '2.0.0',
   scheduleData: { scheduleDataTimeZone: { utcOffset: '+00:00' } },
 }
 const PROJECT_CALENDAR_UID = 1

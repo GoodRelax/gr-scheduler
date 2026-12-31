@@ -63,7 +63,7 @@ function cloneMembers(): Record<string, any> {
   return JSON.parse(JSON.stringify(MEMBERS)) as Record<string, any>
 }
 
-// Why: newest last. Raising the version AND changing a call shape means adding one pair; a pair is never edited or removed.
+// Why: newest last. Raising the version AND changing a call shape means adding one pair; the pair of a version published on main is never edited or removed.
 const VERSION_FINGERPRINTS: readonly { readonly version: string; readonly fingerprint: string }[] = [
   { version: '2026-10-19T01:15:00Z', fingerprint: '0d2545fc877844506b3d60d527b9eb1263357c1f6ae20891d8fb984d50367e65' },
   { version: '2026-11-26T23:10:19Z', fingerprint: 'edd84580040fa1c8db172315d27e198f466d94a0a34dc9ecbc198d319919d0c3' },
@@ -83,21 +83,9 @@ const VERSION_FINGERPRINTS: readonly { readonly version: string; readonly finger
   // 1.0.0 was never released and a CR raises the version once (10-versions.md section 2), so 1.0.0 holds wave 3.
   { version: '1.0.0', fingerprint: '1d4fda3b260cf1ccdc8ff68b538c299241e11d4f2baa13b7ec8d42cbb61d855e' },
   { version: '1.1.0', fingerprint: '1d4fda3b260cf1ccdc8ff68b538c299241e11d4f2baa13b7ec8d42cbb61d855e' },
-  // Why: CR-919 puts in the decided names, the vertical zoom commands and the written-out answer types (JDG-4780);
-  // 2.0.0 is not released and a CR raises the version once, so the pair holds the CR's last call shapes (AV-16, AV-4).
-  { version: '2.0.0', fingerprint: '2a1e8e54aefd27de0d763e73cd9302f3ffe0a0d6fc92819ba5e23f1b3198eeeb' },
-  // Why: DFC-4099 narrows closeWindow (AM-33) to the one value 'delayDiagnosisReportWindow'; a narrower value range is a
-  // major change (10-versions.md section 1), and a written pair is never edited, so the version goes to 3.0.0.
-  { version: '3.0.0', fingerprint: '4f3b04f346c5adc7c988a47b823456389b00f50693638edde604c1b8e9a26308' },
-  // Why: CR-943 renames the two slope values of a task to elapsed minutes, a major change; they are command values,
-  // not a listed call shape, so the print stays.
-  { version: '4.0.0', fingerprint: '4f3b04f346c5adc7c988a47b823456389b00f50693638edde604c1b8e9a26308' },
-  // Why: CR-945 and CR-946 add commands and two members (AM-39, AM-40), a minor change (10-versions.md section 1).
-  // 4.1.0 is not released, so the pair holds the last call shapes of the CRs that share it.
-  { version: '4.1.0', fingerprint: '80065f6142e08f496d48a82d6b306b44607974105a15ffac8894fc4a7728ed39' },
-  // Why: CR-950 adds an optional command value, CR-949 renames members and adds removesMissingReferences, CR-954 adds
-  // a readTasks column, CR-958 adds the refusal reason zeroLengthTask, CR-959 adds saveFolderNotAllowed, and CR-961 removes lastMspdiImport and renames mspdiImportCount. They share unreleased 4.2.0: a version moves only when main is published (10-versions.md section 1).
-  { version: '4.2.0', fingerprint: '58bc9e12a52aea3ff4a7afcfa5e9f051a7f763a479ff73ec594824076e75266b' },
+  // Why: the version published on main is 1.1.0, so all changes after it are one step, 2.0.0 (10-versions.md section 1).
+  // CR-965 folded the development versions 2.0.0 to 4.2.0, which main never held, into this pair.
+  { version: '2.0.0', fingerprint: '58bc9e12a52aea3ff4a7afcfa5e9f051a7f763a479ff73ec594824076e75266b' },
 ]
 
 const NEWEST = VERSION_FINGERPRINTS[VERSION_FINGERPRINTS.length - 1]!
