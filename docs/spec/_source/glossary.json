@@ -34656,6 +34656,27 @@
    ]
   },
   {
+   "key": "reasonZeroLengthTask",
+   "label": {
+    "en": "zeroLengthTask",
+    "ja": "zeroLengthTask"
+   },
+   "definition": {
+    "en": "The command would make a task of zero length that is not a milestone: finish is the same instant as start.",
+    "ja": "命令が、マイルストーンでない長さ 0 のタスクを新しく生む。finish が start と同じ瞬間になる。"
+   },
+   "xGroup": "refusals",
+   "xParent": "agentApiReason",
+   "xOwner": "reason",
+   "xSince": "2026-12-31T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec",
+    "src"
+   ]
+  },
+  {
    "key": "reasonActualFinishBeforeActualStart",
    "label": {
     "en": "actualFinishBeforeActualStart",
