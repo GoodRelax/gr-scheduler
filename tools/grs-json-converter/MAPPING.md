@@ -29,14 +29,16 @@ Rules that hold for every row (not repeated in the rows):
   It is read as the alpha GRS read it (`calendar-day.ts`, FR-054): spaces around it trimmed, `T` or a space
   before the time, the seconds optional. A date without a time of day was the whole day to the alpha GRS:
   it takes `00:00:00` on a start side. A finish-side value is written as the end of the day the alpha GRS
-  showed, so the beta GRS shows the same day: the day D takes the time the GRS writes for a finish on day D
-  (`textOfFinishSide`; CR-940, `IMPS-909`), `project.defaultFinishTime` on day D, or `00:00:00` of the day
-  after D when `project.defaultFinishTime` is `00:00:00`. The day the alpha GRS showed follows how it read the
+  showed, so in a document whose finish time is `00:00:00` the length stays the same (BGQA151 question 2, a): the day D takes `project.defaultFinishTime`
+  on day D, or `00:00:00` of the day after D when `project.defaultFinishTime` is `00:00:00`. When the day after D
+  is `2150-01-01`, outside table T-214, the value takes `2149-12-31T23:59:00` (DFC-4152). The day the alpha GRS showed follows how it read the
   column. A task's `finish`, `actualFinish` and `stop`, and the baseline `finish` of a task, were read on the
   finish side: a date alone is its day, and `00:00:00` is the end of the day before (`IMPS-766`). The
   `project.statusDate`, a `deadline`, the `start`, `finish`, `actualStart`, `stop`, `actualFinish` and `resume` of a
   milestone and the baseline `start` and `finish` of a milestone were read by their date part (`dayOf`): a
-  date alone and `00:00:00` are both that day. Any other time keeps its day and time. When a finish written this way
+  date alone and `00:00:00` are both that day. In this second group a value that states `00:00:00` keeps its
+  text when `project.defaultFinishTime` is `00:00:00`: the day after would show one day late (CR-955 decision 18).
+  Any other time keeps its day and time. When a finish written this way
   would stand before its start although the file held the two in order (`start` and `finish`, `actualStart` and `stop`
   or `actualFinish`, and the baseline `start` and `finish`), the finish takes `00:00:00` of the day after its day,
   which is the end of the same day, and a milestone's start whose time was filled takes the finish; the GRS refuses
