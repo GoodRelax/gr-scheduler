@@ -34,6 +34,8 @@ const RELAY_SERVER_MODULE = '/src/framework/mcp-relay-server/mcp-relay-server.ts
 const NODE_TARGET = 'node18'
 
 const ENTRY_SOURCE = `
+import { dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { startMcpRelay } from ${JSON.stringify(RELAY_SERVER_MODULE)}
 import pageHtmlBase64 from ${JSON.stringify(PAGE_HTML_ID)}
 import documentSchema from ${JSON.stringify(DOCUMENT_SCHEMA_ID)}
@@ -54,6 +56,8 @@ const relay = await startMcpRelay({
   documentSchema,
   commandsSchema,
   ...(saveFolder && !saveFolder.startsWith('\${') ? { saveFolder } : {}),
+  // IMPS-2286: the folder above this one tells the extension from the plugin.
+  programFolder: dirname(fileURLToPath(import.meta.url)),
   confirmsBeforeOverwrite: argumentOf('confirmsBeforeOverwrite') !== 'false',
 })
 let stopping = false

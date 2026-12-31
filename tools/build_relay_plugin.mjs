@@ -28,6 +28,7 @@ const PLUGINS_FOLDER = 'plugins'
 const MARKETPLACE_FILE = '.claude-plugin/marketplace.json'
 const SERVER_ENTRY = 'server/gr-scheduler-relay.mjs'
 const CLI_ENTRY = 'cli/gr-scheduler-cli.mjs'
+const PERMISSION_SOURCE = 'src/framework/mcp-relay-server/save-folder-permission.ts'
 const REPOSITORY = 'https://github.com/GoodRelax/gr-scheduler'
 const HOMEPAGE = 'https://goodrelax.github.io/gr-scheduler/'
 const LICENSE_ID = 'Apache-2.0'
@@ -35,6 +36,9 @@ const KEYWORDS = ['schedule', 'gantt', 'project-management', 'mcp']
 // The bundle's default save folder uses an MCPB variable a plugin cannot use; an empty value
 // makes the relay take its own default, the folder GRS in the Documents folder.
 const PLUGIN_SAVE_FOLDER_DEFAULT = ''
+// Why: the bundle says "only inside this folder", which holds in Claude Desktop; Claude Code can ask the person for other folders (CR-959).
+const PLUGIN_SAVE_FOLDER_DESCRIPTION =
+  'GoodRelax Scheduler Relay saves a file here when the AI gives only a file name. GoodRelax Scheduler Relay makes the folder on the first save.'
 const NAME_PATTERN = /^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/
 
 // Zip format constants (APPNOTE.TXT), for the reader below.
@@ -106,6 +110,14 @@ function filled(template, values) {
   })
 }
 
+// CR-959: the list of allowed folders has its name in the source of GoodRelax Scheduler Relay alone; the READMEs print it.
+/** @purity pure */
+export function allowedFoldersFileOf(source) {
+  const name = /^const ALLOWED_FOLDERS_FILE = '([^']+)'$/m.exec(source)?.[1]
+  if (name === undefined) throw new Error('save-folder-permission.ts names no ALLOWED_FOLDERS_FILE')
+  return name
+}
+
 /** @purity pure */
 export function checkedNames(names) {
   for (const key of ['pluginName', 'serverName', 'marketplaceName', 'skillName']) {
@@ -133,7 +145,7 @@ export function pluginManifestOf(names, manifest) {
     userConfig[key] = {
       type: setting.type,
       title: setting.title,
-      description: setting.description,
+      description: isSaveFolder ? PLUGIN_SAVE_FOLDER_DESCRIPTION : setting.description,
       default: isSaveFolder ? PLUGIN_SAVE_FOLDER_DEFAULT : setting.default,
       required: setting.required ?? false,
     }
@@ -185,7 +197,7 @@ function committedBytesOf(root, path) {
   return readFileSync(absolute)
 }
 
-// Spec: FR-400, IMPS-2270, IMPS-2271, IMPS-2274, IMPS-2275, IMPS-2278, IMPS-2350
+// Spec: FR-400, IMPS-2270, IMPS-2271, IMPS-2274, IMPS-2275, IMPS-2278, IMPS-2289, IMPS-2350
 /** @purity semi-pure-mutable */
 export function pluginFilesOf(root) {
   const template = (name) => textOf(committedBytesOf(root, `${TEMPLATES}/${name}`))
@@ -204,6 +216,7 @@ export function pluginFilesOf(root) {
     serverName: names.serverName,
     marketplaceName: names.marketplaceName,
     skillName: names.skillName,
+    allowedFoldersFile: allowedFoldersFileOf(textOf(committedBytesOf(root, PERMISSION_SOURCE))),
     version: manifest.version,
     builtAt: builtAtOf(manifest.description),
   }

@@ -18,6 +18,7 @@ READS   docs/spec/_source/agent-api-members.json, the manuscript of table T-107
 The manuscript's relayRefusalTexts (CR-799) also travel: the what of each
 refusal the relay gives itself, so no relay text is written by hand.
 So do its relayNoteTexts (CR-916): the notes the relay adds to a tool answer once.
+So do its relayQuestionTexts (CR-959): the question the AI app shows the person, in Japanese and in English.
 So do its schemaNotes (CR-802), the notes readSchema returns with which
 'notes'. They are checked against docs/spec/_source/grs-document.schema.json
 (the npm run gen output): every schema name they say must still be a key or a
@@ -64,15 +65,23 @@ BANNER = (
     'relay answers MCP initialize with, the mcpInstructions lines joined by newlines '
     '(AG-12 (8)). relayRefusals holds the what of each refusal the relay gives itself, '
     'one line per sentence joined by spaces; the relay fills each name in braces (CR-799). '
-    'relayNotes holds the notes the relay adds once to a tool answer, in the same form (CR-916).'
+    'relayNotes holds the notes the relay adds once to a tool answer, in the same form (CR-916). '
+    'relayQuestions holds the texts the relay shows the person, in Japanese and in English (CR-959).'
     % (REL_SOURCE, MEMBER_TABLE, REL_SELF)
 )
 
 # CR-799, CR-880: the refusals the relay gives itself, without a page to ask (AG-12, design-mcp-relay.md 5).
 # CR-922: backupNotRestored is no reason of its own; its sentences follow the message of saveFolderUnavailable (IMPS-2112).
-RELAY_REFUSALS = ('pageNotConnected', 'relayTimedOut', 'backupNotRestored', 'browserNotOpened')
+# CR-959: saveFolderQuestionNotShown is no reason of its own; it is the message of saveFolderNotAllowed when the AI app
+# cannot show the question, and the two saveFolderChangeSteps follow it, one for each way to install (IMPS-2286).
+RELAY_REFUSALS = ('pageNotConnected', 'relayTimedOut', 'backupNotRestored', 'browserNotOpened',
+                  'saveFolderNotAllowed', 'saveFolderQuestionNotShown',
+                  'saveFolderChangeStepsInExtension', 'saveFolderChangeStepsInPlugin')
 # CR-916: the notes the relay adds once to a tool answer (AG-12 (2), design-mcp-relay.md 3.1).
 RELAY_NOTES = ('pageReconnected',)
+# CR-959: the texts the relay shows the person, in the two languages the person may read (IMPS-2282, IMPS-2284).
+QUESTION_LANGUAGES = ('ja', 'en')
+SAVE_FOLDER_QUESTION_TEXTS = ('question', 'answerTitle', 'answerDescription', 'always', 'once', 'no')
 
 
 def say(message):
@@ -154,6 +163,28 @@ def check_notes_names(notes, doc):
                  % (found, MEMBER_TABLE))
 
 
+def person_text(row, what):
+    """One text of relayQuestionTexts in every language a person may read, or the gen stops.
+
+    @purity pure
+    """
+    missing = [one for one in QUESTION_LANGUAGES if not str(row.get(one, '')).strip()]
+    if missing:
+        stop('relayQuestionTexts.%s holds no text in: %s' % (what, ', '.join(missing)))
+    return {one: row[one] for one in QUESTION_LANGUAGES}
+
+
+def relay_questions(doc):
+    """@purity pure"""
+    texts = doc['relayQuestionTexts']
+    permission = texts['saveFolderPermission']
+    return {
+        'saveFolderPermission': {
+            one: person_text(permission[one], 'saveFolderPermission.%s' % one) for one in SAVE_FOLDER_QUESTION_TEXTS},
+        'allowedFoldersFileHeader': person_text(texts['allowedFoldersFileHeader'], 'allowedFoldersFileHeader'),
+    }
+
+
 def build():
     """@purity semi-pure-mutable"""
     doc = generate_agent_api.load()
@@ -190,7 +221,7 @@ def build():
     notes = generate_agent_api.english(doc['schemaNotes']['text'], 'schemaNotes')
     check_notes_names(notes, doc)
     return {'$comment': BANNER, 'instructions': instructions, 'relayRefusals': refusals,
-            'relayNotes': relay_notes, 'schemaNotes': notes, 'tools': tools}
+            'relayNotes': relay_notes, 'relayQuestions': relay_questions(doc), 'schemaNotes': notes, 'tools': tools}
 
 
 def main():

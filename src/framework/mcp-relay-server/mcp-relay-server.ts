@@ -7,14 +7,11 @@
 // docs/spec/_source/agent-api-members.json (table T-107). Do not edit by hand; npm run gen.
 
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
-import { lstat, mkdir, realpath, rename, unlink, writeFile } from 'node:fs/promises'
 import { createServer, STATUS_CODES, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
 import type { AddressInfo, Socket } from 'node:net'
-import { homedir } from 'node:os'
-import { basename, dirname, isAbsolute, join, parse, relative, resolve, sep } from 'node:path'
+import { dirname } from 'node:path'
 
 import {
-  backupNotRestoredMessage,
   mcpToolList,
   mcpToolResultOf,
   pageNotConnectedResult,
@@ -41,12 +38,18 @@ import {
   admissionMemoryAfter,
   admittedParamsOf,
   connectionStatusOf,
+  clientAbilitiesOf,
+  rootUrisOf,
 } from '../../adapter/mcp-tool-translator/mcp-tool-translator'
 import { imageToJsonPromptTextForAgent } from '../../use-case/import-schedule-from-image/import-schedule-from-image'
 import { openPageResultOf, type DefaultBrowserOptions } from './default-browser'
+import { saveFolderPermissionOf, type PermissionState, type SaveFolderOptions } from './save-folder-permission'
+import { heldFileRefusalOf, isFullPathName, saveNameProblemOf, saveTargetOf, usedFolderOf, writeSaveTarget } from './saved-file'
 import { CLOSE_GOING_AWAY, CLOSE_POLICY_VIOLATION, closeWebSocket, openWebSocket, receiveChunk, sendPing, sendText, type WebSocketLink } from './web-socket-link'
 
-export interface McpRelayOptions extends DefaultBrowserOptions {
+export { saveNameProblemOf }
+
+export interface McpRelayOptions extends DefaultBrowserOptions, SaveFolderOptions {
   readonly input: NodeJS.ReadableStream
   readonly output: NodeJS.WritableStream
   readonly pageHtml: Uint8Array
@@ -56,8 +59,8 @@ export interface McpRelayOptions extends DefaultBrowserOptions {
   readonly firstMessageDeadlineMs?: number
   readonly pageLivenessIntervalMs?: number
   readonly heldPageProbeMs?: number
+  readonly rootsDeadlineMs?: number
   readonly now?: () => Date
-  readonly saveFolder?: string
   readonly confirmsBeforeOverwrite?: boolean
 }
 
@@ -77,8 +80,11 @@ type PageAdmission = ReturnType<typeof pageAdmissionOf>
 type PresentedKey = NonNullable<ReturnType<typeof presentedKeyOf>>
 type RelayVersions = Parameters<typeof pageAdmissionOf>[2]
 type AdmissionMemory = typeof FIRST_ADMISSION_MEMORY
+type ClientAbilities = ReturnType<typeof clientAbilitiesOf>
 
 const LOOPBACK = '127.0.0.1'
+// Why: the page hands a PNG over as base64 (AM-14 in relayed-call.ts); every other format is text.
+const BASE64_EXTENSION = '.png'
 const ANY_FREE_PORT = 0
 const KEY_BYTES = 32
 const PAGE_PATH = '/'
@@ -108,6 +114,8 @@ const FIRST_MESSAGE_DEADLINE_MS = 10_000
 const PAGE_LIVENESS_INTERVAL_MS = 15_000
 const UNANSWERED_PINGS_TO_DROP = 2
 const HELD_PAGE_PROBE_MS = 5_000
+// Spec: IMPS-2280
+const ROOTS_DEADLINE_MS = 10_000
 
 // <generated -- do not edit by hand>
 // From docs/spec/_source/agent-api-members.json (table T-107, the members AM-36, AM-37, AM-30, AM-42 the relay answers, the MCP-only keys of AM-17 and AM-11, AM-12, AM-13, AM-14, AM-15, AM-34).
@@ -173,6 +181,10 @@ interface RelayState {
   readonly sockets: Set<Socket>
   lastSave: Promise<unknown>
   readonly mcpCancels: Map<string, () => void>
+  clientAbilities: ClientAbilities
+  nextClientRequestId: number
+  readonly clientRequests: Map<unknown, (answer: RelayedAnswer | null) => void>
+  readonly saveFolderQuestions: PermissionState
 }
 
 // Why: an MCP reply has the same JSON-RPC result-or-error shape as a relayed answer.
@@ -487,168 +499,64 @@ async function pageResultOf(state: RelayState, call: RelayedCall, canceled: Prom
   return 'unanswered' in reply ? reply.unanswered : mcpToolResultOf(call.member, reply.answer)
 }
 
-// Why: Windows opens these as devices whatever extension follows; `:` would open an alternate data stream.
-const DEVICE_NAME = /^(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³]|conin\$|conout\$)$/i
-const FORBIDDEN_CHARACTERS = /[<>:"|?*\u0000-\u001f]/
-// Why: control characters over U+007E, and the characters that turn the order of the letters, so the person would read another name.
-const HIDDEN_CHARACTERS = /[\u007f-\u009f\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069]/
-// Why: Windows reads a slash as a backslash, so any two leading separators start a network path.
-const FULL_PATH_START = /^(?:[a-z]:[\\/]|[\\/]{1,2})/i
-const NETWORK_START_LENGTH = 2
-// Why: a network path names a computer, a shared folder and a file.
-const FEWEST_NETWORK_PARTS = 3
-const PATH_SEPARATORS = /[\\/]/
-const LONGEST_NAME_PART = 255
-const BACKUP_MARK = '-auto-bak'
-const TEMP_NAME_BYTES = 6
-// Why: the page hands a PNG over as base64 (AM-14 in relayed-call.ts); every other format is text.
-const BASE64_EXTENSION = '.png'
-
-/** @purity pure */
-function namePartProblemOf(part: string): string | null {
-  if (part === '' || part === '.' || part === '..') return 'must not hold an empty part, "." or ".."'
-  if (part.length > LONGEST_NAME_PART) return `must not hold a part longer than ${LONGEST_NAME_PART} characters`
-  if (/[. ]$/.test(part)) return 'must not hold a part ending in a dot or a space'
-  if (DEVICE_NAME.test(part.split('.')[0]!.trimEnd())) return `must not name the device "${part}"`
-  return null
-}
-
-// Trap: Node.js reads a path with a drive letter on macOS and Linux as a relative name and would make a file with that whole name.
-/** @purity pure */
-function fullPathProblemOf(start: string, partCount: number, platform: NodeJS.Platform): string | null {
-  if (platform !== 'win32') return start === '' || start.startsWith('/') ? null : 'fileName is a full path of another operating system'
-  const isShort = start.length === NETWORK_START_LENGTH && partCount < FEWEST_NETWORK_PARTS
-  return isShort ? 'fileName must name a computer, a shared folder and a file in a network path' : null
-}
-
-interface SaveNameRules {
-  readonly takesFullPath?: boolean
-  readonly platform?: NodeJS.Platform
-}
-
-// Spec: AG-12, IMPS-2255
-// Why: GoodRelax Scheduler Relay refuses every full path (AG-12), and only GoodRelax Scheduler Command Line Interface writes to any folder (IMPS-2255).
-/** @purity pure */
-export function saveNameProblemOf(fileName: unknown, extension: string, rules: SaveNameRules = {}): string | null {
-  if (typeof fileName !== 'string' || fileName === '') return 'fileName must be a non-empty string'
-  const { takesFullPath = false, platform = process.platform } = rules
-  const start = takesFullPath ? (FULL_PATH_START.exec(fileName)?.[0] ?? '') : ''
-  const name = fileName.slice(start.length)
-  if (FORBIDDEN_CHARACTERS.test(name) || (takesFullPath && HIDDEN_CHARACTERS.test(name)) || (start === '' && PATH_SEPARATORS.test(fileName[0]!))) {
-    const place = takesFullPath
-      ? 'a name relative to the save folder, or a full path: no control character, no ":" except after the drive letter'
-      : 'relative to the save folder: no drive, no leading slash, no ":"'
-    return `fileName must be ${place} and none of < > " | ? *`
-  }
-  const parts = name.split(PATH_SEPARATORS)
-  for (const part of parts) {
-    const problem = namePartProblemOf(part)
-    if (problem !== null) return `fileName ${problem}`
-  }
-  const pathProblem = fullPathProblemOf(start, parts.length, platform)
-  if (pathProblem !== null) return pathProblem
-  return fileName.toLowerCase().endsWith(extension) ? null : `fileName must end in ${extension}`
-}
-
-/** @purity pure */
-function isInside(folder: string, path: string): boolean {
-  const way = relative(folder, path)
-  return way !== '' && !way.startsWith(`..${sep}`) && way !== '..' && !isAbsolute(way)
-}
-
-// Why: `path` is absolute and is what the AI is told (AV-21 savedFilePath), so it can tell the person where the file is.
-interface SaveTarget {
-  readonly path: string
-  readonly isExisting: boolean
-}
-
+// Spec: IMPS-2280, IMPS-2282, IMPS-2283
+// Why: null is no answer: the deadline passed, the client canceled the tool call, or GoodRelax Scheduler Relay stops.
 /** @purity non-pure */
-async function realFolderOf(member: string, folder: string): Promise<string | McpToolResult> {
-  try {
-    await mkdir(folder, { recursive: true })
-    return await realpath(folder)
-  } catch (error) {
-    return relayRefusalResult(member, 'saveFolderUnavailable', `The save folder ${folder} cannot be made or read: ${String(error)}`, { saveFolderPath: folder })
-  }
-}
-
-// Spec: AG-12
-// Trap: the real path is checked, not the name: a link or junction inside the folder can lead out of it.
-/** @purity non-pure */
-async function saveTargetOf(options: McpRelayOptions, member: string, fileName: string): Promise<SaveTarget | McpToolResult> {
-  const folder = await realFolderOf(member, resolve(options.saveFolder || join(homedir(), 'Documents', 'GRS')))
-  if (typeof folder !== 'string') return folder
-  const named = resolve(folder, fileName)
-  const leadsOut = relayRefusalResult(member, 'badFileName', `fileName ${fileName} leads out of the save folder`, { fileName })
-  if (!isInside(folder, named)) return leadsOut
-  const parent = await realFolderOf(member, dirname(named))
-  if (typeof parent !== 'string') return parent
-  const path = join(parent, basename(named))
-  if (!isInside(folder, path)) return leadsOut
-  const held = await lstatOrAbsent(path)
-  if (held !== null && !held.isFile()) {
-    return relayRefusalResult(member, 'badFileName', `fileName ${fileName} names a folder or a link, not a file`, { fileName })
-  }
-  return { path, isExisting: held !== null }
-}
-
-/** @purity pure */
-function fileExistsResult(member: string, target: SaveTarget): McpToolResult {
-  return relayRefusalResult(
-    member,
-    'fileExists',
-    `${target.path} already exists. Ask the person whether to replace the file, ` +
-      'then call again with canOverwrite true; the old file is kept in the same folder with -auto-bak added to the name (for example plan-auto-bak.json).',
-    { existingFilePath: target.path },
-  )
-}
-
-// Why: only a missing file is "absent"; any other failure (no permission, a broken disk) is the caller's error.
-/** @purity non-pure */
-async function lstatOrAbsent(path: string): Promise<Awaited<ReturnType<typeof lstat>> | null> {
-  try {
-    return await lstat(path)
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException | null)?.code === 'ENOENT') return null
-    throw error
-  }
-}
-
-// Spec: AG-12, AV-21
-// Why: the end of the name stays, so a program that opens the old file opens the backup too.
-/** @purity pure */
-function backupPathOf(path: string): string {
-  const { dir, name, ext } = parse(path)
-  return join(dir, `${name}${BACKUP_MARK}${ext}`)
-}
-
-// Spec: NFR-017, IMPS-2112, AG-12, AV-21
-// Why: the new bytes go to a temporary file first, so a write that stops half way leaves the old file whole.
-/** @purity non-pure */
-async function writeSaveTarget(member: string, target: SaveTarget, bytes: Buffer): Promise<McpToolResult> {
-  const temporary = join(dirname(target.path), `.${basename(target.path)}.${randomBytes(TEMP_NAME_BYTES).toString('hex')}.tmp`)
-  const backup = backupPathOf(target.path)
-  let isMovedToBackup = false
-  try {
-    await writeFile(temporary, bytes, { flag: 'wx' })
-    if (target.isExisting) {
-      await rename(target.path, backup)
-      isMovedToBackup = true
+function clientAnswerOf(
+  state: RelayState,
+  method: string,
+  params: Record<string, unknown>,
+  end: { readonly deadlineMs?: number; readonly canceled: Promise<null> },
+): Promise<RelayedAnswer | null> {
+  return new Promise(/** @purity non-pure */ (resolve) => {
+    const id = state.nextClientRequestId
+    state.nextClientRequestId += 1
+    /** @purity non-pure */
+    const settle = (answer: RelayedAnswer | null): void => {
+      clearTimeout(timer)
+      if (state.clientRequests.delete(id)) resolve(answer)
     }
-    await rename(temporary, target.path)
-  } catch (error) {
-    const isLeftInBackup = isMovedToBackup && (await rename(backup, target.path).then(() => false, () => true))
-    // Why: the write's own error is the one told; a temporary that was never made has nothing to remove.
-    await unlink(temporary).catch(() => undefined)
-    const failure = `${target.path} could not be written: ${String(error)}`
-    const message = isLeftInBackup ? backupNotRestoredMessage(failure, basename(target.path), backup) : failure
-    return relayRefusalResult(member, 'saveFolderUnavailable', message, { saveFolderPath: dirname(target.path) })
-  }
-  const saved = { isAccepted: true, savedFilePath: target.path, savedFileBytes: bytes.length, backupFilePath: target.isExisting ? backup : null }
-  return { content: [{ type: 'text', text: JSON.stringify(saved) }], structuredContent: saved }
+    // Why: the client takes a question off the screen when nobody waits for the answer.
+    /** @purity non-pure */
+    const giveUp = (reason: string): void => {
+      if (!state.clientRequests.has(id)) return
+      writeMcp(state, { method: CANCELED, params: { requestId: id, reason } })
+      settle(null)
+    }
+    const timer = end.deadlineMs === undefined ? undefined : setTimeout(() => giveUp('no answer in time'), end.deadlineMs)
+    state.clientRequests.set(id, settle)
+    writeMcp(state, { id, method, params })
+    void end.canceled.then(() => giveUp('the tool call was canceled'))
+  })
 }
 
-// Spec: AG-12, AM-11, AM-12, AM-13, AM-14, AM-15, IMPS-2112
+// Spec: IMPS-2279, FR-401
+/** @purity non-pure */
+async function permittedFolderOf(state: RelayState, member: string, fileName: string, mayReplace: boolean, canceled: Promise<null>): Promise<string | McpToolResult> {
+  const platform = state.options.platform ?? process.platform
+  let isCanceled = false
+  void canceled.then(/** @purity non-pure */ () => {
+    isCanceled = true
+  })
+  const permission = await usedFolderOf(member, dirname(fileName), () => saveFolderPermissionOf({
+    options: state.options,
+    questions: state.saveFolderQuestions,
+    abilities: state.clientAbilities,
+    /** @purity non-pure */
+    readRootUris: async () => {
+      const deadlineMs = state.options.rootsDeadlineMs ?? ROOTS_DEADLINE_MS
+      return isCanceled ? [] : rootUrisOf(await clientAnswerOf(state, 'roots/list', {}, { deadlineMs, canceled }))
+    },
+    /** @purity non-pure */
+    ask: async (question) => (isCanceled ? null : clientAnswerOf(state, 'elicitation/create', question, { canceled })),
+    /** @purity non-pure */
+    readHeldFileRefusal: async () => (mayReplace ? null : heldFileRefusalOf(member, fileName, platform)),
+  }, member, fileName))
+  if (!('kind' in permission)) return permission
+  return permission.kind === 'allowed' ? permission.allowedFolder : permission.result
+}
+
+// Spec: AG-12, AM-11, AM-12, AM-13, AM-14, AM-15, IMPS-2112, IMPS-2279
 // Trap: saves take turns, and the target is judged again in its turn: a file may have appeared, and a failing save puts its backup back.
 /** @purity non-pure */
 async function saveResultOf(
@@ -658,15 +566,20 @@ async function saveResultOf(
   canceled: Promise<null>,
 ): Promise<McpToolResult> {
   const extension = SAVED_EXTENSION_OF[call.member]!
+  const platform = state.options.platform ?? process.platform
   const fileName = toolArguments[FILE_NAME_KEY]
-  const problem = saveNameProblemOf(fileName, extension)
+  const problem = saveNameProblemOf(fileName, extension, platform)
   if (problem !== null) return relayRefusalResult(call.member, 'badFileName', problem, typeof fileName === 'string' ? { fileName } : {})
   const mayReplace = toolArguments[OVERWRITE_KEY] === true || state.options.confirmsBeforeOverwrite === false
-  /** @purity non-pure */
-  const judged = async (): Promise<SaveTarget | McpToolResult> => {
-    const target = await saveTargetOf(state.options, call.member, fileName as string)
-    return 'path' in target && target.isExisting && !mayReplace ? fileExistsResult(call.member, target) : target
+  let allowedFolder: string | null = null
+  if (isFullPathName(fileName as string)) {
+    if (state.page === null) return pageNotConnectedResult(state.pageUrl, call.member)
+    const permitted = await permittedFolderOf(state, call.member, fileName as string, mayReplace, canceled)
+    if (typeof permitted !== 'string') return permitted
+    allowedFolder = permitted
   }
+  /** @purity non-pure */
+  const judged = (): ReturnType<typeof saveTargetOf> => saveTargetOf(state.options, call.member, fileName as string, allowedFolder, mayReplace)
   const before = await judged()
   if (!('path' in before)) return before
   const reply = await pageReplyOf(state, call, canceled)
@@ -813,6 +726,7 @@ function mcpReplyOf(state: RelayState, id: unknown, method: string, params: unkn
   switch (method) {
     case 'initialize':
       state.callerName = clientNameOf(params)
+      state.clientAbilities = clientAbilitiesOf(params)
       return { result: initializeResultOf(params) }
     case 'ping':
       return { result: {} }
@@ -870,7 +784,10 @@ function handleMcpLine(state: RelayState, line: string): void {
     return
   }
   const { id, method, params } = message
-  if (typeof method !== 'string') return
+  if (typeof method !== 'string') {
+    state.clientRequests.get(id)?.(relayedAnswerOf(message))
+    return
+  }
   if (id === undefined) {
     handleMcpNotification(state, method, params)
     return
@@ -919,6 +836,7 @@ function closeRelay(state: RelayState, server: Server, stopReading: () => void):
   stopReading()
   for (const timer of state.probeTimers) clearTimeout(timer)
   state.probeTimers.clear()
+  for (const settle of [...state.clientRequests.values()]) settle(null)
   const page = state.page
   if (page !== null) {
     closeWebSocket(page, CLOSE_GOING_AWAY)
@@ -957,6 +875,10 @@ export async function startMcpRelay(options: McpRelayOptions): Promise<McpRelay>
     sockets: new Set(),
     lastSave: Promise.resolve(),
     mcpCancels: new Map(),
+    clientAbilities: clientAbilitiesOf(undefined),
+    nextClientRequestId: 1,
+    clientRequests: new Map(),
+    saveFolderQuestions: { lastQuestion: Promise.resolve(), openQuestions: 0 },
   }
   server.on('connection', /** @purity non-pure */ (socket: Socket) => {
     state.sockets.add(socket)

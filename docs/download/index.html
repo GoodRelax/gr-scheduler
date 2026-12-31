@@ -274,22 +274,22 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--line);
   </ul>
   <p>You do <b>not</b> need to install Node.js or anything else: Claude Desktop runs GoodRelax Scheduler Relay automatically.</p>
   <p><a class="get" href="gr-scheduler-relay.mcpb" download="gr-scheduler-relay.mcpb"><svg aria-hidden="true"><use href="#ic-download"/></svg>Download gr-scheduler-relay.mcpb</a></p>
-  <p class="small">Version <span data-relay-version>(written when the page is published)</span>, built <span data-built-at>(written when the page is published)</span> (UTC). Claude Desktop shows the same version in <span class="menu">Settings › Extensions</span>.</p>
+  <p class="small">Version <span data-relay-version>(written when the page is published)</span>, built <span data-built-at>(written when the page is published)</span> (UTC). Claude Desktop shows the same version in <span class="menu">Settings › Desktop app › Extensions › Manage</span>.</p>
   <p class="small">GoodRelax Scheduler Relay: the small MCP server that lets Claude Desktop reach the GRS page in your browser. GoodRelax Scheduler Relay already contains the same GRS as GRS.html above.</p>
 </div>
 
 <!-- Spec: IMPS-2351 -->
-<div class="note" id="former-extension-en"><b>If you use the earlier extension named &ldquo;GRS Relay&rdquo;,</b> first uninstall &ldquo;GRS Relay&rdquo; in <span class="menu">Settings › Extensions</span> of Claude Desktop. Then follow the steps below to install GoodRelax Scheduler Relay, and set <span class="menu">Save folder</span> and <span class="menu">Confirm before overwrite</span> again.</div><!-- CR-952 former name -->
+<div class="note" id="former-extension-en"><b>If you use the earlier extension named &ldquo;GRS Relay&rdquo;,</b> first uninstall &ldquo;GRS Relay&rdquo; in <span class="menu">Settings › Desktop app › Extensions › Manage</span> of Claude Desktop. Then follow the steps below to install GoodRelax Scheduler Relay, and set <span class="menu">Save folder</span> and <span class="menu">Confirm before overwrite</span> again.</div><!-- CR-952 former name -->
 
 <h3>Steps</h3>
 <ol class="steps">
   <li><b>Download gr-scheduler-relay.mcpb</b> with the button above.</li>
-  <li><b>Install gr-scheduler-relay.mcpb in Claude Desktop.</b> Open <span class="menu">Settings › Extensions</span> in Claude Desktop, and drag <code>gr-scheduler-relay.mcpb</code> onto the place that says <span class="menu">Drag .MCPB or .DXT files here to install</span>.</li>
+  <li><b>Install gr-scheduler-relay.mcpb in Claude Desktop.</b> Open <span class="menu">Settings › Desktop app › Extensions › Manage</span> in Claude Desktop, and drag <code>gr-scheduler-relay.mcpb</code> onto the place that says <span class="menu">Drag .MCPB or .DXT files here to install</span>.</li>
   <li>A screen for <b>GoodRelax Scheduler Relay</b> opens. Click <span class="menu">Install</span>, and click <span class="menu">Install</span> again when asked to confirm.
     <div class="note">Do not drag and drop the file onto the chat box: dropping the file there only attaches the file to a message and installs nothing. Double-clicking the file does not install the file either.</div>
     <div class="note">Claude Desktop shows a red warning that the extension gets access to everything on your computer and that Anthropic has not verified the developer of the extension. Claude Desktop shows the same red warning for every extension that is not from the Claude Desktop extension directory. GoodRelax Scheduler Relay comes from the download page; GoodRelax Scheduler Relay serves the GRS page on <code>127.0.0.1</code> and carries Claude&rsquo;s calls to the GRS page. GoodRelax Scheduler Relay writes only the files Claude saves for you, and only into the save folder you choose (below). <a href="#relay-check-en">Check GoodRelax Scheduler Relay before you install</a> lists what GoodRelax Scheduler Relay does, how to check that gr-scheduler-relay.mcpb arrived unchanged, and how to check where gr-scheduler-relay.mcpb was built.</div>
   </li>
-  <li><b>Check that GoodRelax Scheduler Relay is on.</b> In <span class="menu">Settings › Extensions</span>, open <b>GoodRelax Scheduler Relay</b>: the <span class="menu">Enabled</span> switch is on.</li>
+  <li><b>Check that GoodRelax Scheduler Relay is on.</b> In <span class="menu">Settings › Desktop app › Extensions › Manage</span>, open <b>GoodRelax Scheduler Relay</b>: the <span class="menu">Enabled</span> switch is on.</li>
   <li><b>Ask Claude for the address of the GRS page.</b> In Claude Desktop, start a new conversation in <span class="menu">Claude Code</span> (or <span class="menu">Claude (chat)</span>) and send the text below as written:
     <div class="prompt-box"><pre class="prompt" id="prompt-ask-en">Call the GoodRelax Scheduler Relay MCP tool readPageUrl and show the returned pageUrl exactly, including everything after #.</pre><button type="button" class="copy" data-copy="prompt-ask-en" data-done="Copied">Copy</button></div>
     If Claude asks whether Claude may use a tool of GoodRelax Scheduler Relay, allow the tool. Claude answers with an address that starts with <code>http://127.0.0.1:</code> and has a long part after <code>#</code>. If Claude gives no such address, see <a href="#no-address-en">Claude gives no address</a> below.
@@ -307,7 +307,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--line);
 
 <div class="card" id="save-folder">
   <h3>Where Claude saves files, and how to change the save folder</h3>
-  <p>By default Claude saves into the folder <code>GRS</code> under your Documents folder. To change the save folder: in Claude Desktop open <span class="menu">Settings › Extensions</span>, click <span class="menu">Configure</span> on the <b>GoodRelax Scheduler Relay</b> row, pick a folder with <span class="menu">Browse</span> in the <span class="menu">Save folder</span> field (the default is <code>${DOCUMENTS}/GRS</code>), and click <span class="menu">Save</span>.</p>
+  <p>By default Claude saves into the folder <code>GRS</code> under your Documents folder. To change the save folder: in Claude Desktop open <span class="menu">Settings › Desktop app › Extensions › Manage</span>, click <span class="menu">Configure</span> on the <b>GoodRelax Scheduler Relay</b> row, pick a folder with <span class="menu">Browse</span> in the <span class="menu">Save folder</span> field (the default is <code>${DOCUMENTS}/GRS</code>), and click <span class="menu">Save</span>.</p>
   <div class="note"><b>If your Documents folder is moved to OneDrive,</b> the default is <code>C:\Users\&lt;name&gt;\Documents\GRS</code>. The default folder is <b>not</b> the Documents folder Explorer shows (<code>C:\Users\&lt;name&gt;\OneDrive\Documents</code>). If you want the files somewhere else, pick the folder with <span class="menu">Browse</span>.</div>
   <p><span class="menu">Confirm before overwrite</span> (on by default) decides what happens when you ask Claude to save and a file with the same name is already in the save folder:</p>
   <ul>
@@ -399,7 +399,7 @@ shasum -a 256 -c gr-scheduler-relay.mcpb.sha256</pre><button type="button" class
 <h2>Turn off or uninstall GoodRelax Scheduler Relay</h2>
 <ul>
   <li>To stop for now, click <span class="menu">Agent API</span> again in the GRS tab. What Claude has already read cannot be taken back.</li>
-  <li>To turn GoodRelax Scheduler Relay off, open <b>GoodRelax Scheduler Relay</b> in <span class="menu">Settings › Extensions</span> of Claude Desktop and switch <span class="menu">Enabled</span> off. To uninstall GoodRelax Scheduler Relay, click <span class="menu">Uninstall</span> there.</li>
+  <li>To turn GoodRelax Scheduler Relay off, open <b>GoodRelax Scheduler Relay</b> in <span class="menu">Settings › Desktop app › Extensions › Manage</span> of Claude Desktop and switch <span class="menu">Enabled</span> off. To uninstall GoodRelax Scheduler Relay, click <span class="menu">Uninstall</span> there.</li>
 </ul>
 
 <h2>If something does not work</h2>
@@ -422,7 +422,7 @@ Please tell me the address of the page to open.
 - Claude (chat) and Claude Code each run a separate copy of GoodRelax Scheduler Relay, so the two addresses differ.
   All Claude Code conversations share one address; the chat has a different one.
 - If the current conversation has no GoodRelax Scheduler Relay tool at all, the extension has not reached the current conversation.
-  Possible reasons: the extension is disabled (Settings › Extensions);
+  Possible reasons: the extension is disabled (Settings › Desktop app › Extensions › Manage);
   Claude Desktop was not fully quit and started again after installing the extension
   (quit from the notification area icon, and check Task Manager for a Claude left running);
   the current conversation was started before the extension was installed.
@@ -508,22 +508,22 @@ Please tell me the address of the page to open.
   </ul>
   <p>Node.js も、ほかのソフトも、インストールは<b>不要</b>です。中継（GoodRelax Scheduler Relay）は Claude Desktop が自動で動かします。</p>
   <p><a class="get" href="gr-scheduler-relay.mcpb" download="gr-scheduler-relay.mcpb"><svg aria-hidden="true"><use href="#ic-download"/></svg>gr-scheduler-relay.mcpb をダウンロード</a></p>
-  <p class="small">バージョン <span data-relay-version>（ページの公開のときに書かれます）</span>、ビルド <span data-built-at>（ページの公開のときに書かれます）</span>（UTC）。Claude Desktop の <span class="menu">設定 › 拡張機能</span> にも同じバージョンが出ます。</p>
+  <p class="small">バージョン <span data-relay-version>（ページの公開のときに書かれます）</span>、ビルド <span data-built-at>（ページの公開のときに書かれます）</span>（UTC）。Claude Desktop の <span class="menu">設定 › デスクトップアプリ › 拡張機能 › 管理</span> にも同じバージョンが出ます。</p>
   <p class="small">GoodRelax Scheduler Relay: Claude Desktop からブラウザーの GRS のページへ届くようにする、小さな MCP サーバーです。上の GRS.html と同じ GRS を内蔵しています。</p>
 </div>
 
 <!-- Spec: IMPS-2351 -->
-<div class="note" id="former-extension-ja"><b>前のバージョンの拡張機能「GRS Relay」を使っている人は、</b>先に Claude Desktop の <span class="menu">設定 › 拡張機能</span> で「GRS Relay」をアンインストールしてください。次に、下の手順で「GoodRelax Scheduler Relay」をインストールし、保存先のフォルダ（<span class="menu">Save folder</span>）と、上書きの前に確認するかどうか（<span class="menu">Confirm before overwrite</span>）を選び直してください。</div><!-- CR-952 former name -->
+<div class="note" id="former-extension-ja"><b>前のバージョンの拡張機能「GRS Relay」を使っている人は、</b>先に Claude Desktop の <span class="menu">設定 › デスクトップアプリ › 拡張機能 › 管理</span> で「GRS Relay」をアンインストールしてください。次に、下の手順で「GoodRelax Scheduler Relay」をインストールし、保存先のフォルダ（<span class="menu">Save folder</span>）と、上書きの前に確認するかどうか（<span class="menu">Confirm before overwrite</span>）を選び直してください。</div><!-- CR-952 former name -->
 
 <h3>手順</h3>
 <ol class="steps">
   <li>上のボタンで <b>gr-scheduler-relay.mcpb をダウンロード</b>します。</li>
-  <li><b>Claude Desktop にインストールします。</b>Claude Desktop で <span class="menu">設定 › 拡張機能</span> を開き、「<span class="menu">.MCPBまたは.DXTファイルをここにドラッグしてインストールしてください</span>」と書かれた所へ、<code>gr-scheduler-relay.mcpb</code> をドラッグ &amp; ドロップしてください。</li>
+  <li><b>Claude Desktop にインストールします。</b>Claude Desktop で <span class="menu">設定 › デスクトップアプリ › 拡張機能 › 管理</span> を開き、「<span class="menu">.MCPBまたは.DXTファイルをここにドラッグしてインストールしてください</span>」と書かれた所へ、<code>gr-scheduler-relay.mcpb</code> をドラッグ &amp; ドロップしてください。</li>
   <li><b>GoodRelax Scheduler Relay</b> の画面が開くので、右上の <span class="menu">インストール</span> をクリックしてください。「GoodRelax Scheduler Relayをインストールしますか？」と聞かれたら、もう一度 <span class="menu">インストール</span> をクリックします。
     <div class="note">チャットの入力欄へドラッグ &amp; ドロップしないでください。メッセージに添付されるだけで、インストールされません。ファイルをダブルクリックしてもインストールされません。</div>
     <div class="note">GoodRelax Scheduler Relay の画面には「インストールすると、この拡張機能にコンピュータ上のすべてのデータへのアクセス権が付与されます。…」という赤い警告が出ます。Claude Desktop の拡張機能のディレクトリに載っていない拡張機能には、必ず同じ赤い警告が出ます。GoodRelax Scheduler Relay の配布元はこのページです。GoodRelax Scheduler Relay は、GRS のページを <code>127.0.0.1</code> で提供し、Claude からの呼び出しを GRS のページへ中継します。書き込むのは、Claude に保存させたファイルを、あなたが決めた保存先のフォルダ（下）へ書くときだけです。GoodRelax Scheduler Relay がすること、gr-scheduler-relay.mcpb が壊れずに届いたかを確かめる方法、gr-scheduler-relay.mcpb をビルドした所を確かめる方法は、<a href="#relay-check-ja">インストールの前に GoodRelax Scheduler Relay を確かめる</a> にあります。</div>
   </li>
-  <li><b>有効になっているか確認します。</b><span class="menu">設定 › 拡張機能</span> の「コンピューターにインストール済み」で <b>GoodRelax Scheduler Relay</b> の <span class="menu">設定</span> をクリックし、<span class="menu">有効</span> のスイッチがオンなら大丈夫です。</li>
+  <li><b>有効になっているか確認します。</b><span class="menu">設定 › デスクトップアプリ › 拡張機能 › 管理</span> の「コンピューターにインストール済み」で <b>GoodRelax Scheduler Relay</b> の <span class="menu">設定</span> をクリックし、<span class="menu">有効</span> のスイッチがオンなら大丈夫です。</li>
   <li><b>GRS のページのアドレスを Claude に尋ねます。</b>Claude Desktop の <span class="menu">Claude Code</span>（または <span class="menu">Claude（チャット）</span>）で新しい会話を始め、次の文をそのまま送ってください。
     <div class="prompt-box"><pre class="prompt" id="prompt-ask-ja">GoodRelax Scheduler Relay の MCP ツール readPageUrl を呼び、返ってきた pageUrl を # 以降まで一字も変えずに示せ。</pre><button type="button" class="copy" data-copy="prompt-ask-ja" data-done="コピーしました">コピー</button></div>
     GoodRelax Scheduler Relay のツールを使ってよいかを Claude が尋ねたら、許可してください。Claude は <code>http://127.0.0.1:</code> で始まり、<code>#</code> の後ろに長い文字列が続くアドレスを答えます。答えないときは、下の <a href="#no-address-ja">Claude がアドレスを答えない</a> を見てください。
@@ -541,7 +541,7 @@ Please tell me the address of the page to open.
 
 <div class="card" id="save-folder-ja">
   <h3>Claude が保存する場所と、保存先のフォルダの変え方</h3>
-  <p>既定では、ドキュメントの下の <code>GRS</code> フォルダに保存します。変えるには、Claude Desktop で <span class="menu">設定 › 拡張機能</span> を開き、<b>GoodRelax Scheduler Relay</b> の行の <span class="menu">設定</span> ボタンをクリックし、<span class="menu">Save folder</span> の欄（既定は <code>${DOCUMENTS}/GRS</code>）で <span class="menu">参照</span> をクリックしてフォルダを選び、<span class="menu">保存</span> をクリックします。</p>
+  <p>既定では、ドキュメントの下の <code>GRS</code> フォルダに保存します。変えるには、Claude Desktop で <span class="menu">設定 › デスクトップアプリ › 拡張機能 › 管理</span> を開き、<b>GoodRelax Scheduler Relay</b> の行の <span class="menu">設定</span> ボタンをクリックし、<span class="menu">Save folder</span> の欄（既定は <code>${DOCUMENTS}/GRS</code>）で <span class="menu">参照</span> をクリックしてフォルダを選び、<span class="menu">保存</span> をクリックします。</p>
   <div class="note"><b>ドキュメントフォルダを OneDrive へ移している PC では、</b>既定は <code>C:\Users\&lt;name&gt;\Documents\GRS</code> です。この既定のフォルダは、エクスプローラーの「ドキュメント」（<code>C:\Users\&lt;name&gt;\OneDrive\Documents</code>）<b>ではありません</b>。別の場所に置きたいときは、<span class="menu">参照</span> でフォルダを選んでください。</div>
   <p><span class="menu">Confirm before overwrite</span>（上書きの前に確認する。既定はオン）は、Claude に保存を頼んだとき、保存先のフォルダに同じ名前のファイルが既にある場合の動きを決めます。</p>
   <ul>
@@ -633,7 +633,7 @@ shasum -a 256 -c gr-scheduler-relay.mcpb.sha256</pre><button type="button" class
 <h2>止める・アンインストール</h2>
 <ul>
   <li>いったん止めるときは、GRS のタブで <span class="menu">Agent API</span> をもう一度クリックします。Claude が既に読んだものは取り戻せません。</li>
-  <li>GoodRelax Scheduler Relay を無効にするときは、Claude Desktop の <span class="menu">設定 › 拡張機能</span> で <b>GoodRelax Scheduler Relay</b> の <span class="menu">設定</span> をクリックし、<span class="menu">有効</span> のスイッチをオフにします。アンインストールするときは、同じ画面の <span class="menu">アンインストール</span> をクリックします。</li>
+  <li>GoodRelax Scheduler Relay を無効にするときは、Claude Desktop の <span class="menu">設定 › デスクトップアプリ › 拡張機能 › 管理</span> で <b>GoodRelax Scheduler Relay</b> の <span class="menu">設定</span> をクリックし、<span class="menu">有効</span> のスイッチをオフにします。アンインストールするときは、同じ画面の <span class="menu">アンインストール</span> をクリックします。</li>
 </ul>
 
 <h2>うまくいかないとき</h2>
@@ -656,7 +656,7 @@ GRS のスケジュールを読み書きしてもらうために、GRS のペー
 - Claude（チャット）と Claude Code は、別々の GoodRelax Scheduler Relay を動かすので、アドレスも別です。
   Claude Code の会話どうしは同じアドレスで、チャットのアドレスとは違います。
 - この会話に GoodRelax Scheduler Relay のツールが一つも無いなら、拡張機能がこの会話に渡っていません。
-  考えられる理由は次のとおりです: 拡張機能が無効になっている（設定 › 拡張機能）、
+  考えられる理由は次のとおりです: 拡張機能が無効になっている（設定 › デスクトップアプリ › 拡張機能 › 管理）、
   インストールした後に Claude Desktop を完全に終了して起動し直していない
   （通知領域のアイコンから終了し、タスクマネージャーで Claude が残っていないか確かめる）、
   拡張機能をインストールする前にこの会話を始めた。

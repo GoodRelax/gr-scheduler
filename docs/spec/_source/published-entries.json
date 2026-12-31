@@ -9425,6 +9425,65 @@
      }
     },
     {
+     "name": "clientAbilitiesOf",
+     "note": {
+      "ja": [
+       "MCP の `initialize` の `capabilities` から、客が `roots/list` に答えられるかと、フォームの問いを人に見せられるかを読む（表 T-773 の `IMPS-2280`・`IMPS-2282`・`IMPS-2286`）"
+      ]
+     }
+    },
+    {
+     "name": "rootUrisOf",
+     "note": {
+      "ja": [
+       "`roots/list` の答えから、客が開いているフォルダの URI の並びを読む（表 T-773 の `IMPS-2280`、`_assets/design-mcp-relay.md` の 3.1）"
+      ]
+     }
+    },
+    {
+     "name": "saveFolderQuestionOf",
+     "note": {
+      "ja": [
+       "保存のフォルダと OS の言語から、`elicitation/create` に渡す問いを組む（表 T-773 の `IMPS-2282`）。",
+       "文は `_source/agent-api-members.json` の `relayQuestionTexts` の `saveFolderPermission` から刷る"
+      ]
+     }
+    },
+    {
+     "name": "saveFolderAnswerOf",
+     "note": {
+      "ja": [
+       "`elicitation/create` の答えを、`always`・`once`・`no`・`notShown`（客が問いを人に見せられない）の 1 つに読む（表 T-773 の `IMPS-2283`・`IMPS-2286`）"
+      ]
+     }
+    },
+    {
+     "name": "saveFolderNotAllowedResult",
+     "note": {
+      "ja": [
+       "保存のフォルダに許しが無いときの答え。",
+       "理由の区分 `saveFolderNotAllowed` と `saveFolderPath` を持つ拒否の値であり、人が許さなかったときと、客が問いを人に見せられないときで `message` を分ける（表 T-773 の `IMPS-2286`）"
+      ]
+     }
+    },
+    {
+     "name": "allowedFoldersFileHeader",
+     "note": {
+      "ja": [
+       "許したフォルダの一覧のファイルの先頭に書く、日本語と英語の説明の 2 行（表 T-773 の `IMPS-2284`）"
+      ]
+     }
+    },
+    {
+     "name": "questionNotShownResult",
+     "note": {
+      "ja": [
+       "客が問いを人に見せられないときの、保存の断り。",
+       "理由の区分 `saveFolderNotAllowed` と `saveFolderPath` を持ち、`message` の後ろに、入れ方（拡張機能かプラグイン）に合う手順だけを足す（表 T-773 の `IMPS-2286`）"
+      ]
+     }
+    },
+    {
      "name": "pageReconnectedNote",
      "note": {
       "ja": [

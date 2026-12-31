@@ -875,7 +875,7 @@ async function saveExport(
 ): Promise<number> {
   const fileName = params['fileName']
   if (typeof fileName !== 'string') throw new Error('--fileName needs a value')
-  const nameProblem = saveNameProblemOf(fileName, extensionOfFormat(EXPORT_FORMAT_ROWS[member] ?? ''), { takesFullPath: true })
+  const nameProblem = saveNameProblemOf(fileName, extensionOfFormat(EXPORT_FORMAT_ROWS[member] ?? ''))
   if (nameProblem !== null) {
     const message = nameProblem.replace('the save folder', 'the current directory')
     return printRefusal({ cause: 'exportNameRefused', message, details: { fileName } }, member, io)
