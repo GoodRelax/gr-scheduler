@@ -991,7 +991,7 @@ UC-013 で文書に残す「変更の理由」も、どのバージョンに対�
 
 **ORIGIN**: UC-013.OK
 
-**RATIONALE**: 利用者は、`GRS Relay` と `GRS CLI` を 1 つのプラグインとして配ると定めた（`JDG-5032`、BGQA139）。  
+**RATIONALE**: 利用者は、`GRS Relay` と `GRS CLI` を 1 つのプラグインとして配ると定めた（JDG-5032、BGQA139）。  
 1 度のインストールで、画面を開いた計画は `GRS Relay` で、閉じた計画は `GRS CLI` で直せる。  
 `IMPS-2270` —— `bin/` を持つプラグインは、claude.ai と Cowork でインストールできない。  
 `IMPS-2274` —— ソースだけを変えて版を進めないと、同じ版で中身の違う `GRS CLI` が 2 つできる。  
