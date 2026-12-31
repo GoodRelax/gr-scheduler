@@ -142,7 +142,8 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   'RS-69': 'c6acb39d5c5a4956',
   'RS-70': '7ebd864afb69c778',
   'RS-71': 'd87e49369e1d9940',
-  'RS-72': 'fd04b77df13a4c92',
+  // Why: CR-966 (BGQA159 Q2 = b) -- read together (2026-12-31): a task the file did not carry is a task only the open document holds, kept unchanged.
+  'RS-72': '92651b6c3c977947',
   'RS-73': '9187738e0787cad3',
   'RS-74': '238d4e9c2280e8c6',
   'RS-75': '58f57993f0cb2b08',

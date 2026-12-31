@@ -61,6 +61,9 @@ const MODAL_BORDER_PX = 1
 
 const BASICS_BLOCK = 'basics'
 
+// Why: not data-icon, so a row of the Open As Dialog (OP-16) never passes for the entrance it holds.
+export const ROW_ENTRY_ATTRIBUTE = 'data-row-entry'
+
 const HELP_LINK_ATTRIBUTE = 'data-help-link'
 
 const HELP_BLOCK_NOTE_ATTRIBUTE = 'data-help-note'
@@ -748,20 +751,21 @@ function openChooserRows(host: Document, modal: OpenChooser, anchors: Map<string
     title.textContent = `${modal.documentTitleWord}: ${read.documentTitle}`
     rows.push(title)
   }
-  for (const choice of modal.choices) rows.push(openChooserLine(host, anchoredEntry(host, choice.entry, anchors), choice.hint))
+  for (const choice of modal.choices) rows.push(openChooserLine(host, choice.entry.icon, anchoredEntry(host, choice.entry, anchors), choice.hint))
   // Why: a second IC-52, not anchored, so the tooltip and the anchor stay with the heading row's (OP-16, FR-029).
   const cancel = made(host, 'button', entryStyle())
   cancel.setAttribute('type', 'button')
   cancel.setAttribute('data-icon', CLOSE_SURFACE_ENTRY)
   cancel.setAttribute('aria-label', modal.cancelWord)
   fillEntry(host, cancel, CLOSE_SURFACE_ENTRY)
-  rows.push(openChooserLine(host, cancel, modal.cancelWord))
+  rows.push(openChooserLine(host, CLOSE_SURFACE_ENTRY, cancel, modal.cancelWord))
   return rows
 }
 
 /** @purity non-pure */
-function openChooserLine(host: Document, entry: HTMLElement, words: string): HTMLElement {
-  const line = made(host, 'div', STYLE.field)
+function openChooserLine(host: Document, icon: string, entry: HTMLElement, words: string): HTMLElement {
+  const line = made(host, 'div', STYLE.field + STYLE.pressableRow)
+  line.setAttribute(ROW_ENTRY_ATTRIBUTE, icon)
   const said = made(host, 'span', '')
   said.textContent = words
   line.append(entry, said)

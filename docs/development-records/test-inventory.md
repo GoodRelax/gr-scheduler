@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 683 | 8830 | 9 | 0 | 13 | 6 |
+| `contract` | TS-5 | VT-2 | 684 | 8835 | 9 | 0 | 13 | 6 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
-| `system` | TS-3 | - | 225 | 1491 | 2 | 0 | 0 | 0 |
-| `unit` | TS-6 | - | 346 | 5695 | 0 | 1 | 2 | 4 |
+| `system` | TS-3 | - | 226 | 1495 | 2 | 0 | 0 | 0 |
+| `unit` | TS-6 | - | 346 | 5696 | 0 | 1 | 2 | 4 |
 | `use-case` | TS-1 | VT-1 | 23 | 41 | 0 | 0 | 0 | 0 |
-| **all** | | | 1283 | 16150 | 11 | 1 | 15 | 10 |
+| **all** | | | 1285 | 16160 | 11 | 1 | 15 | 10 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -858,6 +858,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-961-the-mspdi-import-record-leaves-grs-json.contract.test.ts` | 5 | FR-021, FR-056, FR-073 | - | - | RS-25 | - | - | - | - |
 | `tests/contract/cr-961-the-task-calendar-uid-leaves-grs-json.contract.test.ts` | 9 | FR-073 | - | - | AT-18, AT-89, DF-3, EX-17, EX-48, MG-5 | - | - | - | yes |
 | `tests/contract/cr-963-a-merge-again-finds-the-tasks-it-added-before.contract.test.ts` | 17 | FR-022, FR-058, UC-014 | - | - | MG-1, MG-3, MG-18 | - | - | - | - |
+| `tests/contract/cr-966-the-rows-of-the-open-as-dialog-answer-a-press.contract.test.ts` | 5 | - | - | T-024a, T-032 | IC-52, IF-9, MG-14, OP-3, OP-16, RS-72, U-62 | - | - | - | - |
 | `tests/contract/dfc-1000-hf-10-the-open-all-stance-counts-every-placed-task-group.test.ts` | 10 | - | - | T-051, T-109 | HF-2, HF-10, IC-58, IC-74, RS-31 | - | - | - | - |
 | `tests/contract/dfc-1013-tl-12-the-delay-days-are-told-only-in-the-ez-6-tip.test.ts` | 8 | FR-047 | - | T-038, T-348 | DG-4, DX-10, EZ-6, OC-8, TL-12 | - | - | - | - |
 | `tests/contract/dfc-1015-fr-019-a-hidden-end-task-group-shrinks-the-frame.test.ts` | 5 | FR-019, UC-008 | - | - | - | - | - | - | - |
@@ -1208,6 +1209,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/system/cr-929-scn-187-the-span-picture-is-the-same-at-any-zoom.test.ts` | 2 | FR-025, UC-017 | - | - | AM-13, IO-3, IO-4, IX-12, IX-13, S-655, S-656, U-32, ZO-12 | - | - | - | - |
 | `tests/system/cr-931-a-refused-holiday-day-goes-back-to-the-held-day.test.ts` | 1 | - | - | T-214 | CE-22, IV-14, RS-87, WC-4 | - | - | - | - |
 | `tests/system/cr-951-the-shown-text-is-the-document-text.test.ts` | 7 | FR-035 | - | T-103 | CM-105, EX-60, IN-4, IN-6, IO-2, OP-19, PR-1, PR-2, PR-51, PR-52, PR-58 | - | - | - | - |
+| `tests/system/cr-966-the-rows-of-the-open-as-dialog-answer-a-press.test.ts` | 4 | FR-029, UC-014, UC-018 | - | T-212 | EZ-2, IC-52, MG-14, OP-3, OP-16, RS-72, S-124, U-62 | - | - | - | - |
 | `tests/system/dfc-2178-a-plain-wheel-leaves-a-focused-number-alone.test.ts` | 3 | - | - | T-025, T-103 | MC-6, MH-4, MK-1, S-197 | - | - | - | - |
 | `tests/system/dfc-2309-a-refused-open-tells-rs-25-and-leaves-the-document.test.ts` | 3 | FR-023, FR-076, UC-010, UC-018 | - | T-233 | IC-1, NT-1, RS-11, RS-25, RS-91 | - | - | - | - |
 | `tests/system/dfc-2980-the-marker-pull-writes-the-actual-in-the-shipped-build.test.ts` | 1 | FR-095, FR-107 | - | T-245, T-267, T-270 | GA-5, GO-9, PE-8, QN-5 | - | - | - | - |
@@ -1642,7 +1644,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/uf-223-page-log.test.ts` | 4 | FR-031, UC-013 | - | - | UF-223 | - | - | - | - |
 | `tests/unit/uf-232-collect-press.test.ts` | 11 | FR-052 | - | T-289 | AR-7, CS-2, GR-21, MK-9a, PTD-1, PTD-2, PTD-3, PTD-5, UF-232 | - | - | - | - |
 | `tests/unit/uf-233-delay-diagnosis-hold.test.ts` | 24 | FR-130, FR-133, FR-155 | - | T-280 | IC-52, IC-107, IC-168, RW-1, RW-3, RW-11, RW-14, RW-16, RW-19, S-445, S-451, S-484, UF-233 | - | - | - | - |
-| `tests/unit/uf-234-under-pointer-hold.test.ts` | 23 | FR-037 | - | T-023d | DC-1, DC-4, EZ-2, EZ-6, GR-23, IN-3, PTD-2, SV-14, UF-234 | - | - | - | - |
+| `tests/unit/uf-234-under-pointer-hold.test.ts` | 24 | FR-037 | - | T-023d | DC-1, DC-4, EZ-2, EZ-6, GR-23, IN-3, OP-16, PTD-2, SV-14, UF-234 | - | - | - | - |
 | `tests/unit/uf-235-input-reception.test.ts` | 26 | FR-048, FR-071, FR-085, NFR-010 | - | T-280, T-283, T-286 | CS-2, FT-1, IN-4, IN-4a, NT-4, NT-7, NT-8, RG-1, RG-2, RG-3, RG-4, RG-5, RG-6, RG-7, RG-8, RG-9, RG-12, RG-13, RG-14, RG-16, RG-17, S-484, SK-19, UF-235 | - | - | - | - |
 | `tests/unit/uf-236-input-context-collection.test.ts` | 47 | FR-134 | - | T-280 | IF-9, IN-5a, PI-18, RW-19, S-53, S-54, S-55, S-96, S-97, S-98, SV-2, SV-7, UF-236 | - | - | - | - |
 | `tests/unit/uf-237-action-carry-out.test.ts` | 64 | FR-025, FR-029, FR-031, FR-033, FR-053, FR-060, FR-068, FR-072, FR-085, FR-091, FR-095, FR-099, FR-150, FR-153, FR-159, FR-305 | - | T-036, T-233, T-234 | CY-8, FT-1, HF-14, IC-1, IC-13, IC-98, IC-115, IO-4, IO-6, IO-10, LM-14, NT-8, OP-2, OP-4, OP-13, OP-15, OW-2, PR-1, PR-21, QN-5, QN-17, RD-1, RD-2, RD-7, RS-3, RS-15, RS-24, RS-27, RS-42, RS-43, RS-65, RS-68, S-173, SK-4, SK-5, SK-6, SK-7, SK-9, SK-10, SK-11, SK-19, SK-21, SK-25, UF-237, WS-2 | - | - | - | - |

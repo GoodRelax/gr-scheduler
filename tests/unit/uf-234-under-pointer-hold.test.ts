@@ -185,6 +185,19 @@ describe('noteHintTarget: the icon wait and the dismissed tooltip follow the hin
     expect(noting.send).toHaveBeenCalledTimes(2)
   })
 
+  // Spec: OP-16
+  it('OP-16: beside the figure of a row there is no icon to hint, and coming onto the figure counts the wait anew', () => {
+    const noting = notingOf()
+    overPart(noting, partOf('IC-12'))
+    overPart(noting, partOf('IC-71', { isBesideEntry: true }))
+    expect(noting.parts.underPointer.hintTarget().icon).toBeNull()
+    expect(noting.parts.underPointer.iconUnderPointer()).toBeNull()
+    expect(noting.parts.underPointer.part()?.entry, 'the press still finds the entry').toBe('IC-71')
+    overPart(noting, partOf('IC-71'))
+    expect(noting.dwell).toHaveBeenCalledTimes(3)
+    expect(noting.parts.underPointer.iconUnderPointer()).toBe('IC-71')
+  })
+
   it('EZ-2: the same icon on another task group row is another target, so the wait counts anew', () => {
     const noting = notingOf()
     overPart(noting, partOf('IC-60', { part: 'taskGroupPanel', taskGroupId: 'top' }))
