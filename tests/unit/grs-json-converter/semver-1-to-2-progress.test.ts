@@ -15,7 +15,7 @@ import {
 import { withDateTimesConverted } from '../../../src/framework/single-html-shell/document-open-flow'
 import { actualToPlannedDurationPercent } from '../../../src/use-case/edit-document/edit-document'
 import { convertSemver1ToSemver2 } from '../../../tools/grs-json-converter/semver-1-to-2.mjs'
-import { documentObject, taskRow } from '../cr-646-stage'
+import { SCHEMA_TEXT, documentObject, taskRow } from '../cr-646-stage'
 import { betaOpenRefusals } from './beta-opens'
 
 type Obj = Record<string, any>
@@ -483,11 +483,55 @@ describe('CR-955: a date the GRS converts on opening counts as the instant the G
     expect(production).toEqual({ progress: actual, notes: notesOf(['N6']), percent: 100, refusals: [] })
   })
 
+  it('a percentage alone is counted from a plan with offsets', () => {
+    const plan = { start: '2026-12-13T23:00:00Z', finish: '2026-12-18T08:00:00Z' }
+    expect(seenOf(inZone(oldDocument([{ ...plan, percentComplete: 40 }]), '+09:00')))
+      .toEqual({ progress: { actualStart: plan.start, actualStop: '2026-12-15T17:00:00' }, notes: notesOf(['N1', 'N2']), percent: 40, refusals: [] })
+  })
+
+  it.each<[string, Obj]>([
+    ['is missing', {}],
+    ['has no offset', { scheduleDataTimeZone: {} }],
+    ['has an offset outside the list', { scheduleDataTimeZone: { utcOffset: '+09:30' } }],
+    ['has an offset without a colon', { scheduleDataTimeZone: { utcOffset: '+0900' } }],
+  ])('JCR-41: where the time zone of the schedule data %s, a time with an offset is not read, and a date with one is', (_name, zone) => {
+    const progressIn = (task: Obj): Obj => {
+      const { scheduleDataTimeZone: _dropped, ...scheduleData } = oldDocument([task])['scheduleData']
+      const { doc, notes } = converted({ ...oldDocument([task]), scheduleData: { ...scheduleData, ...zone } })
+      return { ...progressOf(doc['scheduleData'].tasks[0]), notes }
+    }
+    const STOP = '2026-12-16T03:00:00Z'
+    expect(progressIn({ stop: STOP, percentComplete: 0 })).toEqual({ actualStart: STOP, actualStop: STOP, notes: notesOf(['N1']) })
+    expect(progressIn({ stop: '2026-12-16Z' })).toEqual({ actualStart: PLAN.start, actualStop: '2026-12-16Z', notes: notesOf(['N1']) })
+    expect(progressIn({ stop: '2026-12-16T12:00:00.5' })).toEqual({ actualStart: PLAN.start, actualStop: '2026-12-16T12:00:00.5', notes: notesOf(['N1']) })
+  })
+
+  it('JCR-41: the converter reads the time zones the schema lists, and no other', () => {
+    const listed: string[] = JSON.parse(SCHEMA_TEXT)['$defs'].StandardUtcOffset.enum
+    const every = Array.from({ length: 29 * 4 }, (_, index) => index * 15 - 14 * 60)
+      .map((ahead) => `${ahead < 0 ? '-' : '+'}${String(Math.floor(Math.abs(ahead) / 60)).padStart(2, '0')}:${String(Math.abs(ahead) % 60).padStart(2, '0')}`)
+    const read = every.filter((utcOffset) => {
+      const { doc } = converted(inZone(oldDocument([{ stop: '2026-12-17T03:00:00Z' }]), utcOffset))
+      return doc['scheduleData'].tasks[0].actualStart === PLAN.start
+    })
+    expect(read.sort()).toEqual([...listed].sort())
+  })
+
+  it.each<[string, string, string, NoteId[]]>([
+    ['the same instant with an offset', '2026-12-18T08:00:00Z', '2026-12-18T17:00:00', []],
+    ['the same instant as a date without a time', '2026-12-18', '2026-12-18T17:00:00', []],
+    ['another instant with the same clock time', '2026-12-18T17:00:00Z', '2026-12-18T17:00:00', ['N5']],
+    ['the same text that cannot be read', '2026-12-18T17:00:00z', '2026-12-18T17:00:00z', []],
+    ['another text that cannot be read', '2026-12-18T17:00:00z', '2026-12-18T17:00:00', ['N5']],
+  ])('JCR-40: N5 compares the stop with the Actual Finish by instant: %s', (_name, stop, actualFinish, notes) => {
+    expect(converted(inZone(oldDocument([{ actualStart: PLAN.start, stop, actualFinish }]), '+09:00')).notes).toEqual(notesOf(notes))
+  })
+
   // Why: opening after converting and converting after opening must agree; a text the converter reads another way shows here.
   it('converting then opening gives what opening then converting gives, for every text and time zone', () => {
     const TEXTS = {
       actualStart: [undefined, '2026-12-14T17:00:00+09:00', '2026-12-14T08:00:00Z', ' 2026-12-14', '2026-12-14Z', '2026-12-14 08:00', '2026-12-14T08:00:30.250-0800'],
-      stop: [undefined, '2026-12-16T12:00:00Z', '2026-12-17T02:00:00+09:00', '2026-12-16 ', '2026-12-16+05:30', '2026-12-16T12:00:00.999'],
+      stop: [undefined, '2026-12-16T12:00:00Z', '2026-12-17T02:00:00+09:00', '2026-12-16 ', '2026-12-16+05:30', '2026-12-16T12:00:00.999', '2026-12-18T01:00:00Z'],
       actualFinish: [undefined, '2026-12-17T17:00:00-08:00', '2026-12-17-08:00'],
       percentComplete: [undefined, 0, 40, 100],
       plan: [{}, { start: '2026-12-14T08:00:00+09:00', finish: '2026-12-18T17:00:00+09:00' }, { start: '2026-12-14 ', finish: '2026-12-18T17:00:00.5' }],
@@ -495,7 +539,7 @@ describe('CR-955: a date the GRS converts on opening counts as the instant the G
     const shapes = [false, true].flatMap((milestone) => TEXTS.plan.flatMap((plan) => TEXTS.actualStart.flatMap((actualStart) => TEXTS.stop.flatMap((stop) =>
       TEXTS.actualFinish.flatMap((actualFinish) => TEXTS.percentComplete.map((percentComplete) =>
         ({ milestone, ...plan, ...Object.fromEntries(Object.entries({ actualStart, stop, actualFinish, percentComplete }).filter(([, value]) => value !== undefined)) })))))))
-    expect(shapes).toHaveLength(3024)
+    expect(shapes).toHaveLength(3528)
     const openedIn = (utcOffset: string, task: Obj): Obj => {
       const ahead = minutesAhead(utcOffset)
       return Object.fromEntries(Object.entries(task).map(([key, value]) => [key, typeof value === 'string' ? convertedDateTimeOf(value, ahead, ahead).text ?? value : value]))

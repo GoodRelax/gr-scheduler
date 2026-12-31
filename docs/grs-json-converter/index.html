@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-vgqR/mCPr9rBaTpNGKII6a6tHyljN126KIZtgTDAGgw='; script-src 'sha256-D4EfUQNx7HUmyKbza/bEfEWFvPX/OD1USVfJuVVKY2Y='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-vgqR/mCPr9rBaTpNGKII6a6tHyljN126KIZtgTDAGgw='; script-src 'sha256-7iXPNufIJuZgV2wcYBqRTefzD4tjx9rMOiK1rIhaXOQ='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>GRS JSON Version Converter</title>
 <style>
@@ -2736,6 +2736,11 @@ const SLOPE_FIELD_IDS = ['188743767', '188743768']
 const READ_DATE_TIME = /^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2})(?:(:\d{2})(?:\.\d+)?(Z|[+-]\d{2}:?\d{2})?)?|Z|[+-]\d{2}:?\d{2})?$/
 const UTC_OFFSET = /([+-])(\d{2}):?(\d{2})$/
 const GREATEST_OFFSET_MINUTES = 14 * 60
+/** The time zones GRS JSON 2.0.0 accepts for the schedule data (JCR-41); semver-1-to-2-progress.test.ts holds the list to the schema. */
+const SCHEDULE_DATA_UTC_OFFSETS = [
+  '-12:00', '-11:00', '-10:00', '-09:00', '-08:00', '-07:00', '-06:00', '-05:00', '-04:00', '-03:00', '-02:00', '-01:00', '+00:00', '+01:00',
+  '+02:00', '+03:00', '+04:00', '+05:00', '+05:30', '+06:00', '+07:00', '+08:00', '+09:00', '+10:00', '+11:00', '+12:00', '+13:00',
+]
 const LOCAL_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::[0-5]\d)?$/
 const CUT_NOTE = 'The converter shortened the slopes of a task, because the start slope plus the finish slope was longer than the time from the start to the finish of the task. The converter kept as much of the start slope as fits, and then as much of the finish slope as fits'
 const NOT_COMPARED_NOTE = 'The converter did not compare the slopes of a task with the time from the start to the finish of the task, because the start or the finish of the task holds a time zone offset or fractional seconds. If the slopes are longer than the time from the start to the finish, GRS refuses the file: shorten the slopes in the file'
@@ -2777,8 +2782,8 @@ const CLOCK_TIME = /^(\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?
  * @typedef {Record<'cut' | 'notCompared' | keyof typeof PROGRESS_NOTES, string[]>} NotedUids the uids each note names
  * @typedef {'start' | 'finish'} DateSide which end of its day a date without a time stands for (table T-350)
  * @typedef {{ readonly from: number, readonly to: number }} Span minutes of one day
- * @typedef {{ readonly spansOn: (daySerial: number) => readonly Span[], readonly usualSpans: readonly Span[], readonly utcOffsetMinutes: number }} ProjectCalendar
- *   utcOffsetMinutes: of the time zone of the schedule data
+ * @typedef {{ readonly spansOn: (daySerial: number) => readonly Span[], readonly usualSpans: readonly Span[], readonly utcOffsetMinutes: number | null }} ProjectCalendar
+ *   utcOffsetMinutes: of the time zone of the schedule data, or null where it is missing or GRS JSON 2.0.0 does not accept it
  * @typedef {{ readonly actualStart?: unknown, readonly actualStop?: unknown, readonly actualFinish?: unknown }} ActualDates
  *
  * The progress of a 1.x task; a key it does not hold, or holds as null, is undefined.
@@ -2955,7 +2960,7 @@ function projectCalendarOf(scheduleData) {
   const spansRead = new Map()
   const zone = isFields(data['scheduleDataTimeZone']) ? data['scheduleDataTimeZone']['utcOffset'] : undefined
   return {
-    utcOffsetMinutes: utcOffsetMinutesOf(zone) ?? 0,
+    utcOffsetMinutes: typeof zone === 'string' && SCHEDULE_DATA_UTC_OFFSETS.includes(zone) ? utcOffsetMinutesOf(zone) : null,
     spansOn: /** @purity non-pure */ (daySerial) => {
       const held = spansRead.get(daySerial)
       if (held !== undefined) return held
@@ -3042,6 +3047,7 @@ function utcOffsetMinutesOf(offset) {
  * The local date, or the local minutes since 1970, that GRS reads in a date-time (IMPS-764), or null where it reads none. An
  * offset is converted to the time zone of the schedule data, and fractional seconds and the spaces around the text are ignored.
  * Why: GRS converts the same text when it opens the file, so what the converter counts must be counted from the converted one.
+ * Without a time zone of the schedule data, a time with an offset is not read: GRS refuses that document, and a guess would give wrong notes.
  * @param {ProjectCalendar} calendar
  * @param {unknown} value
  * @returns {string | number | null}
@@ -3056,7 +3062,7 @@ function dateOrMinutesOf(calendar, value) {
   if (clock === undefined) return daySerialOf(date) === null ? null : date
   const minutes = minutesOfDateTime(`${date}T${clock}${seconds}`)
   if (minutes === null || timeOffset === undefined) return minutes
-  return minutes - offsetMinutes + calendar.utcOffsetMinutes
+  return calendar.utcOffsetMinutes === null ? null : minutes - offsetMinutes + calendar.utcOffsetMinutes
 }
 
 /**
@@ -3075,6 +3081,18 @@ function instantOnSide(calendar, value, side) {
   const [first, last] = [0, -1].map((place) => spansWithEdges(calendar, daySerial, [daySerial]).at(place))
   const edge = side === 'start' ? first?.from ?? 0 : last?.to ?? MINUTES_PER_DAY
   return daySerial * MINUTES_PER_DAY + edge
+}
+
+/**
+ * Whether two ends of an actual are the same instant (JCR-40, note N5); the texts are compared where one of them cannot be read.
+ * @param {ProjectCalendar} calendar
+ * @param {unknown} one
+ * @param {unknown} other
+ * @purity pure
+ */
+function isSameEnd(calendar, one, other) {
+  const [first, second] = [instantOnSide(calendar, one, 'finish'), instantOnSide(calendar, other, 'finish')]
+  return first === null || second === null ? one === other : first === second
 }
 
 /**
@@ -3229,7 +3247,7 @@ function withNewProgressKeys(task, calendar, noted) {
   if (has(actualStop) && !has(held.stop)) noted.stopFilled.push(uid)
   if (!has(actualStart) && Number(held.percentComplete) > 0) noted.percentRemoved.push(uid)
   if (has(held.resume) && !has(plannedResume)) noted.resumeRemoved.push(uid)
-  if (has(held.stop) && has(actualFinish) && held.stop !== actualFinish) noted.stopRemoved.push(uid)
+  if (has(held.stop) && has(actualFinish) && !isSameEnd(calendar(), held.stop, actualFinish)) noted.stopRemoved.push(uid)
   if (has(actualStart) && has(held.percentComplete) && held.percentComplete !== actualToPlannedDurationPercentOf(task, actual, calendar())) noted.percentChanged.push(uid)
 
   const progress = Object.entries({ actualStart, actualStop, isSuspended: isSuspended ? true : undefined, plannedResume, actualFinish })
