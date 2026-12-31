@@ -37,6 +37,12 @@ const incomingFor = (current: Document, uids: readonly number[]): Document => {
   return read.document
 }
 
+// Why: MG-11 names a missing task only when the file says which project it came from.
+const identified = (incoming: Document): Document => {
+  const { scheduleData } = incoming
+  return { ...incoming, scheduleData: { ...scheduleData, project: { ...scheduleData.project, uid: 'MASTER' } } }
+}
+
 const merged = (current: Document, incoming: Document, mapping: MergeMapping, session: string): ImportOutcome =>
   importDocument({
     current,
@@ -64,7 +70,7 @@ describe('T-032 MG-13 -- each import moves mspdiImportCount by one and stamps wh
   it('MG-13: two merges count 1 then 2; what came in carries the count of its import; the next one finds what is missing by it', () => {
     const start = documentOf({ tasks: [dated(9, 'Kick-off')] })
     expect(countOf(start), 'premise: S-71 starts at 0').toBe(0)
-    const first = accepted(merged(start, incomingFor(start, [1, 2, 3, 4]), { kind: 'allSame' }, 'mg-13-first'))
+    const first = accepted(merged(start, identified(incomingFor(start, [1, 2, 3, 4])), { kind: 'allSame' }, 'mg-13-first'))
     expect(first.report.mspdiImportCount).toBe(1)
     expect(countOf(first.document)).toBe(1)
     expect(first.report.addedTaskUids, 'premise: the four tasks are taken in').toHaveLength(4)
@@ -72,7 +78,7 @@ describe('T-032 MG-13 -- each import moves mspdiImportCount by one and stamps wh
       expect(taskIn(first.document, uid)?.grs.importOrigin?.mspdiImportCountWhenLastIncluded, `task ${uid}`).toBe(1)
     }
     expect(taskIn(first.document, 9)?.grs.importOrigin, 'a task of the current document is not stamped').toBeUndefined()
-    const second = accepted(merged(first.document, incomingFor(first.document, [1, 2, 3]), { kind: 'allSame' }, 'mg-13-second'))
+    const second = accepted(merged(first.document, identified(incomingFor(first.document, [1, 2, 3])), { kind: 'allSame' }, 'mg-13-second'))
     expect(second.report.mspdiImportCount).toBe(2)
     expect(countOf(second.document)).toBe(2)
     for (const uid of [1, 2, 3]) {

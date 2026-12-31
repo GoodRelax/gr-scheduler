@@ -25,6 +25,14 @@ async function mergeThroughIc1(page: Page, name: string, text: string): Promise<
   await openThroughIc1(page, name, text, 'IC-72')
 }
 
+// Why: MG-11 names a missing task only when the file says which project it came from.
+/** @purity pure */
+function identified(text: string): string {
+  const document = JSON.parse(text)
+  document.scheduleData.project.uid = 'W3-T1'
+  return JSON.stringify(document)
+}
+
 /** @purity semi-pure-mutable */
 async function toldText(page: Page): Promise<string> {
   return page.evaluate(
@@ -70,14 +78,14 @@ test.describe(`MG-14 (MUST): ${MG_14.slice(-40)}`, () => {
     await launch(page)
     await enableAgentApi(page)
     await openByDrop(page, 'w3-t1-current.json', taskGroupsDocument({ rows: 3 }))
-    await mergeThroughIc1(page, 'w3-t1-first.json', taskGroupsDocument({ rows: 3 }))
+    await mergeThroughIc1(page, 'w3-t1-first.json', identified(taskGroupsDocument({ rows: 3 })))
     if (await page.locator(REVIEW).count()) {
       await page.click(icon('IC-95', REVIEW))
       await settle(page)
     }
     await page.keyboard.press('Escape')
     await settle(page)
-    await mergeThroughIc1(page, 'w3-t1-second.json', taskGroupsDocument({ rows: 2 }))
+    await mergeThroughIc1(page, 'w3-t1-second.json', identified(taskGroupsDocument({ rows: 2 })))
     if (await page.locator(REVIEW).count()) {
       await page.click(icon('IC-95', REVIEW))
       await settle(page)

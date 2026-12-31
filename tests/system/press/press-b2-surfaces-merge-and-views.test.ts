@@ -339,17 +339,21 @@ test.describe('B2 merges, newer files and constants', () => {
   // Spec: FR-056, MG-7, MG-11, MG-14, RS-71, RS-72, RS-73, U-62, IC-95
   test('DFC-1021: a second merge that lacks one task tells RS-71 and RS-72 with counts and names the missing task under RS-73 in the Import Report Dialog', async () => {
     await openByDrop(page, 'small.json', smallJson)
-    const full = JSON.parse(smallJson) as { scheduleData: { tasks: Array<Record<string, any>>; assignments?: Array<Record<string, any>> } }
+    const full = JSON.parse(smallJson) as { scheduleData: { project: Record<string, any>; tasks: Array<Record<string, any>>; assignments?: Array<Record<string, any>> } }
+    // Why: MG-11 names a missing task only when the file says which project it came from.
+    full.scheduleData.project.uid = 'DFC-1021'
+    const fullJson = JSON.stringify(full)
     const parents = new Set(full.scheduleData.tasks.map((one) => one.parentTaskUid).filter((one) => one !== undefined))
     const missing = [...full.scheduleData.tasks].reverse().find((one) => !parents.has(one.uid))!
-    const less = JSON.parse(smallJson) as typeof full
+    const less = JSON.parse(fullJson) as typeof full
     less.scheduleData.tasks = less.scheduleData.tasks.filter((one) => one.uid !== missing.uid)
     less.scheduleData.assignments = (less.scheduleData.assignments ?? []).filter((one) => one.taskUid !== missing.uid)
-    for (const [name, text] of [['first.json', smallJson], ['second.json', JSON.stringify(less)]] as const) {
+    // Why: MG-3 knows the second file's tasks by their origin, so only the first merge asks.
+    for (const [name, text, asks] of [['first.json', fullJson, 1], ['second.json', JSON.stringify(less), 0]] as const) {
       await clearNotifications(page)
       await openWithIc1(page, name, text, 'IC-72')
-      await expect(page.locator(REVIEW), `premise: the Difference Review Dialog asks about ${name}`).toHaveCount(1)
-      await page.click(icon('IC-95', REVIEW))
+      await expect(page.locator(REVIEW), `premise: the Difference Review Dialog asks about ${name} ${asks} time(s)`).toHaveCount(asks)
+      if (asks === 1) await page.click(icon('IC-95', REVIEW))
       await settle(page)
     }
     const lines = await toldLines()
