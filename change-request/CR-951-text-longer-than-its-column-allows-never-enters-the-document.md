@@ -345,8 +345,8 @@
 ## 11. 続き: ハイパーリンク URL の上限を 2,048 字に広げる（BGQA146 の答え a、2026-12-30）
 
 > 枝: `claude/hyperlink-url-2048-1798671606`。develop `025911c6` から切った（PR 316 は develop に入った）。束 14 の分。  
-> 新しい ID: `EX-60`、`SCN-534`・`SCN-535`。2026-12-30 に、develop と開いている PR の頭で `EX-` の最大は `EX-52` だった。`SCN-534` から使うことは調整役が渡した。  
-> 触ったファイル: `erd.json`、`spec-ch4-13.md`、`08-10-test.md`、変換のページの仕様、本 CR、`changelog.md`、生成物（下の 11.3）。
+> 新しい ID: `EX-60`、`IMPS-2330`、`OPQ-95`、`SCN-534`・`SCN-535`・`SCN-538`、理由の行 `RS-143`・`RS-144`（理由の行はコードの席が足す）。2026-12-30 に、develop と開いている PR の頭で最大は `EX-52`・`IMPS-2320`・`OPQ-94`（PR 315）・`RS-142`（PR 315）で、`SCN-536`・`SCN-537` は PR 315 が使う。`SCN-534` から使うことと `RS-143` は調整役が渡した。  
+> 触ったファイル: `erd.json`、`spec-ch4-13.md`、`08-10-test.md`、`A-appendix.md`、変換のページの仕様、本 CR、`changelog.md`、生成物（下の 11.3）。
 
 ### 11.1 決まったこと
 
@@ -355,19 +355,15 @@
 - 形式の版は上げず、台帳（`grs-json-changes.json`）にも行を足さない。束 13 が規則 10 の 1 節を「互換を判じる版は `main` へ公開するときだけ変える。開発中のコミットや変更要求ごとには上げない」に直し、公開のときに `GRS JSON` と `Agent API` をともに `2.0.0` にそろえる（調整役の指示、2026-12-30）。上限を広げるのは `IMPS-1013` のマイナーに当たる変更で、公開する調整役が段を決める。古い文書の URL はどれも新しい上限に収まるので、読むときに変える値は無い。
 - 画面の欄の守り（`IMPS-2222`〜`IMPS-2224`）、命令の断り（`IMPS-2225`）、開くときの問い（`IMPS-2012` の ③）は、上限の表（`TEXT_COLUMN_LENGTHS`）を読むので、文は変えない。断りの文は「hyperlinkAddress must hold 1 to 2048 characters」になる。
 - 変換のページ（`JCR-35`）: URL の上限は書く版のスキーマから読む。1.x の文書の 513〜2,048 字の URL は変えない。注の版の名（「2.0.0」）は変えない。
-- MSPDI の書き出し（`EX-60`）: MS Project の `HyperlinkAddress` は 512 字まで（Microsoft Learn の Project 2007 の資料、BGQA146 の調べ）。GRS は、512 字を超える URL を切らずに書き出しから外し、タイトルは書き、外した数を告げる。文書の値は変えない。MSPDI から読む道は変えない（MS Project は 512 字を超える URL を書かない。ほかの道具が書いた 513〜2,048 字は、列に読める）。
+- MSPDI の書き出し（`EX-60`）: MS Project の `HyperlinkAddress` は 512 字まで（Microsoft Learn の Project 2007 の資料、BGQA146 の調べ）。GRS は、512 字を超える URL を切らずに書き出しから外し、タイトルは書き、外した数を告げる。文書の値は変えない。512 字は UTF-16 の単位で数える（符号位置より大きいか同じ数になり、MS Project が持てない URL を書かない側に倒れる。確かめの席の軽-1）。
+- MSPDI を読む道（`IMPS-2330`、確かめの席の中-1）: 上限を 2,048 字にすると、読む道がスキーマの上限で照らす今の作りでは、ほかの道具が書いた 513〜2,048 字の `HyperlinkAddress` が列に入り、`EX-60` が書き出しで外すので、往復で URL を失う。`FR-021`（表 T-024 の `IO-1` の往復無損失）と `IMPS-2228`（上限を超える値は列に読まず `passthrough` に残す）から、読む道は MS Project の上限 512 字で照らし、超えた要素を `passthrough` に残すと決めた。エクスポートは元の要素をそのまま書き戻す（`EX-60` は列の値だけに当てる）。`passthrough` の URL は画面に出ない（ハイパーリンクのアイコンも出ない）ので、インポートのときに `RS-144` で残した数を告げる。タイトルは今のとおり列に読む。オーナーへの問いは要らない（語だけを BGQA147 の問 2 で問う）。
 
-### 11.2 知らせの文（❓ オーナーの裁定待ち）
+### 11.2 知らせの文（❓ オーナーの裁定待ち、BGQA147）
 
-今ある `RS-108`（「XML に書けない文字や項目を {count} か所で除いて、MSPDI のファイルに書き出しました」）は、外す理由（MS Project が持てない長さ）を言えないので、新しい理由の行が要る。案:
-
-| | 日本語 | 英語 |
-| --- | --- | --- |
-| 文（`text`） | 「MS Project が持てない 512 字を超えるハイパーリンク URL を {count} か所で外して、MSPDI のファイルに書き出しました」 | "Exported the MSPDI file without the hyperlink URLs longer than 512 characters, which MS Project cannot hold (places left out: {count})." |
-| 次の手段（`nextStep`） | 「GRS の文書には URL を残しています。MS Project で使うときは、短いリンク（SharePoint の［リンクのコピー］など）に替えてください」 | "The GRS document keeps the URLs. To use the links in MS Project, replace the links with shorter ones, such as a link from Copy link in SharePoint." |
-
-- 作法は `NT-5`、表示の仕方は「時間で消す」（`RS-108` と同じ）。`{count}` は既存の差し込みの名。
-- 行の ID は理由の行を足すときに取る（2026-12-30 の最大は `RS-122` と、CR-951 が決めた `RS-130`〜`RS-132`）。
+- 票: `goodrelax-qa-b147-mspdi-long-url-notice.md`（プロジェクトのファイルの `text-length-limit/`）。問 1 はエクスポートで外したときの `RS-143`、問 2 はインポートで画面に出さずに残したときの `RS-144`。
+- 今ある `RS-108`（「XML に書けない文字や項目を {count} か所で除いて、MSPDI のファイルに書き出しました」）は、外す理由（MS Project が持てない長さ）を言えず、次の手段（見えない字を探す）も合わないので使わない。
+- 仕様は推奨（問 1・問 2 の a）の語で仮に作る（仮: `OPQ-95`、付録 A.3）。推奨の語は、確かめの席の直し案（主語の `GRS`、修飾のかかり方、「など」を避ける、英語の ones と札の引用）を入れた。
+- 表示の仕方: `RS-143` は閉じるまで残す（確かめの席の軽-3。URL は作成者が書いた値なので、時間で消すと見落とす）。`RS-144` はインポートの報告に並べる（`RS-114` と同じ）。どちらも作法 `NT-5`。
 
 ### 11.3 生成物と、コードの席が直す所
 
@@ -382,7 +378,7 @@
 | `tests/contract/cr-951-screen-field-limit.contract.test.ts` | 3 | `SCN-383`・`SCN-384` の URL を 2,049 字にし、告げる文の上限を 2,048 にする |
 | `tests/contract/cr-951-text-length-limit.contract.test.ts` | 2 | `SCN-391` の URL（2,049 字は外し、1,000 字は残す）と、空の文字の断りの文の上限 |
 
-足すコード: `EX-60`（`src/adapter/document-codec/mspdi-codec.ts` の書き出しで、512 字を超える `hyperlinkAddress` を書かず数える。MS Project の上限 512 は定数 1 つにする）、理由の行（`notification-reasons.json` と辞書、語は 11.2 の裁定の後）、`SCN-534`・`SCN-535` の試験。
+足すコード: `IMPS-2330`（`mspdi-codec.ts` の読む道の `columnValueOf`/`isColumnValue` で、`Task/HyperlinkAddress` だけを 512 字（UTF-16 の単位）で照らし、超えれば `passthrough` に残して数え、`RS-144` で告げる）、`EX-60`（`src/adapter/document-codec/mspdi-codec.ts` の書き出しで、512 字を超える `hyperlinkAddress` を書かず数える。`passthrough` の要素は今のとおり書き戻す。MS Project の上限 512 は定数 1 つにする）、理由の行 `RS-143`・`RS-144`（`notification-reasons.json` と `display-words.json`。語は BGQA147 の推奨で仮に作り、`// Provisional: OPQ-95` を付ける）、`SCN-534`・`SCN-535`・`SCN-538` の試験。
 
 ### 11.4 検査（2026-12-30、この枝）
 
@@ -402,3 +398,18 @@
 - PR 321・324（`CR-955`、古いファイルを 2.0.0 へ変換する）: 変換のページと `grs-json-versions.json` を触る。後に入る側が `build_converter_page.py` で作り直す。
 - PR 315・323（`CR-949`、MSPDI）: `spec-ch4-13.md` の 表 T-033 に `EX-` の行を足す。本 PR の `EX-60` は間を空けた。後に入る側が `mspdi-codec.ts` の書き出しを合わせる。
 - 束 13（スキーマと規範の表を変える）が develop に入ったら、本枝に取り込み、台帳の版の順と生成物を合わせ直す。
+
+### 11.6 確かめの席の指摘への答え（PR 325、2026-12-30）
+
+| 指摘 | 答え |
+| --- | --- |
+| 中-1 MSPDI の往復で 513〜2,048 字の URL を失う | 直した。11.1 の「MSPDI を読む道」のとおり、`FR-021` と `IMPS-2228` から、読む道は 512 字で照らして `passthrough` に残すと決め、`IMPS-2330` と `SCN-538` を足した。画面に出ない URL は `RS-144` で告げる。11.1 の「読む道は変えない」は事実と違ったので消した |
+| 中-2 `SCN-535` が Gherkin の囲みの外 | 直した。UC-010 の囲みの中（`SCN-181` の後）へ移し、`SCN-538` を続けた |
+| 中-3 `JDG-3287` との関係を台帳に書く文が無い | 直した。下の「統合役に書いてほしい文」に置いた |
+| 軽-1 512 字の数え方と定数の出どころ | 数え方を `EX-60` と `IMPS-2330` に書いた（UTF-16 の単位）。設定の表（表 T-206）に行は置かない —— 512 は利用者が変える値ではなく MS Project の事実なので、コードの定数 1 つにする（11.3） |
+| 軽-2 `Agent API` と GRS CLI の `exportMspdi` に外した数が届かない | 本 PR では直さない。`EX-20` の `RS-108` も同じ穴を持ち、直すには `ExportOutcome` の形（外に出る名前）を変える。2 つをまとめて別の CR で決めるよう、調整役に頼んだ |
+| 軽-3 時間で消える知らせだと見落とす | 直した。`RS-143` は閉じるまで残す表示にし、BGQA147 の問 1 の選択肢に時間で消す表示（b）も並べた |
+
+統合役に書いてほしい文（`rulings.md`、BGQA146 の答えを写すとき）:
+
+> BGQA146 の a（2026-12-30）: タスク・タスクグループ・コメントボックスの `hyperlinkAddress` の上限を 2,048 字にする。`hyperlinkAddress` について、`JDG-3287`（MSPDI が決める欄は MSPDI の上限）の 512 字を 2,048 字に替える。タイトル（`hyperlink`）は `JDG-3287` のとおり 512 字のまま。MSPDI との間では MS Project の上限 512 字を守る —— 読むときは 512 字を超える URL を `passthrough` に残し（`IMPS-2330`）、書き出すときは列の 512 字を超える URL を外す（`EX-60`）。

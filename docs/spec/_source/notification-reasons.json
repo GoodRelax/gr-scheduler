@@ -1232,6 +1232,28 @@
    "display": "show"
   },
   {
+   "id": "RS-143",
+   "scene": {
+    "ja": "MSPDI のエクスポートで、512 字（MS Project の `HyperlinkAddress` の上限、UTF-16 の単位）を超える `hyperlinkAddress` を持つタスクの `Task/HyperlinkAddress` を書かなかった（`FR-057` の 表 T-033 の `EX-60`）—— ファイルは書けており、件数は URL を書かなかったタスクの数である（⚠️ 語はオーナーの裁定待ち、BGQA147 の問 1）"
+   },
+   "manner": "NT-5",
+   "source": {
+    "ja": "`FR-057` の 表 T-033 の `EX-60`"
+   },
+   "display": "show"
+  },
+  {
+   "id": "RS-144",
+   "scene": {
+    "ja": "MSPDI のインポートで、512 字（MS Project の `HyperlinkAddress` の上限、UTF-16 の単位）を超える `Task/HyperlinkAddress` を列に読まず `passthrough` に残した（`FR-396` の 表 T-768 の `IMPS-2330`）—— URL は画面に出ないが、エクスポートで元のとおり書き戻す。<br>件数は URL を残したタスクの数である（⚠️ 語はオーナーの裁定待ち、BGQA147 の問 2）"
+   },
+   "manner": "NT-5",
+   "source": {
+    "ja": "`FR-396` の 表 T-768 の `IMPS-2330`"
+   },
+   "display": "report"
+  },
+  {
    "id": "RS-15",
    "scene": {
     "ja": "この理由にまだ行が無い"
