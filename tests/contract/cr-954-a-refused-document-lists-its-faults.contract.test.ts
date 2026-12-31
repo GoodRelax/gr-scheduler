@@ -4,13 +4,18 @@ import { describe, expect, it } from 'vitest'
 
 import { jsonFromDocument } from '../../src/adapter/document-codec/document-codec'
 import { majorAfter, majorBefore, minorAfter } from '../fixtures/grs-json-version'
+import { mspdiTask, mspdiText } from '../unit/cr-646-stage'
 import { TEMPLATE } from '../unit/cr-541-stage'
 import { settle } from './cr-610-file-flow-stage'
 import { UTF8, benchWithOpenedPlan, planDocument, reopen, type Loose, type ReopenBench } from './cr-947-stage'
 
 const THIS_BUILD = TEMPLATE.grsJsonVersion as string
 const UNKNOWN_KEY = 'aKeyNoBuildKnows'
-const SPEC_ID = /\b[A-Z]{1,4}-\d+\b/
+// Why: every specification ID and table number has this shape; UTF-8 has it too and names an encoding, not a row.
+const SPEC_ID = /\b(?!UTF-)[A-Z]{1,4}-\d+\b/
+
+const START = '2027-01-04T08:00:00'
+const FINISH = '2027-01-08T17:00:00'
 
 type Road = 'importDocument' | 'reopenFile'
 type Edit = (tasks: Loose[]) => void
@@ -61,7 +66,16 @@ async function refused(road: Road, text: string): Promise<Loose> {
   expect(outcome['isAccepted']).toBe(false)
   expect(bench.built.loop.document()).toBe(before)
   expect(bench.api.readStamp()).toEqual(stamp)
-  return outcome['refusal'] as Loose
+  const refusal = outcome['refusal'] as Loose
+  expectNoSpecId(refusal)
+  return refusal
+}
+
+/** @purity pure */
+function expectNoSpecId(refusal: Loose): void {
+  expect(refusal['message']).toMatch(/\S/)
+  expect(refusal['message']).not.toMatch(SPEC_ID)
+  for (const one of (refusal['documentFaults'] ?? []) as Loose[]) expect(one['message']).not.toMatch(SPEC_ID)
 }
 
 /** @purity pure */
@@ -69,10 +83,7 @@ function expectFaults(refusal: Loose, reason: string, pointers: readonly string[
   expect(refusal['reason']).toBe(reason)
   const faults = (refusal['documentFaults'] ?? []) as Loose[]
   expect(faults.map((one) => [one['jsonPointer'], one['reason']]).sort()).toEqual(pointers.map((at) => [at, reason]))
-  for (const one of faults) {
-    expect(one['message']).toMatch(/\S/)
-    expect(one['message']).not.toMatch(SPEC_ID)
-  }
+  for (const one of faults) expect(one['message']).toMatch(/\S/)
 }
 
 describe('a document refused for its faults lists them (FR-073, FR-360)', () => {
@@ -98,13 +109,40 @@ describe('a document refused for its faults lists them (FR-073, FR-360)', () => 
     expectFaults(await refused('importDocument', text), reason, [`/scheduleData/tasks/0${tail}`, `/scheduleData/tasks/1${tail}`])
   })
 
+  // Spec: IMPS-2269, IMPS-388, AV-3
+  it.each([
+    { fault: 'a text uid in the other task', edits: [textUid(0), finishWithoutStart(1)] },
+    { fault: 'a text uid in the later task', edits: [finishWithoutStart(0), textUid(1)] },
+    { fault: 'an unknown key in the other task', edits: [unknownKey(0), finishWithoutStart(1)] },
+  ])('IMPS-2269: importDocument refuses actualFinish without actualStart beside $fault as documentInvalid', async ({ edits }) => {
+    const text = twoTaskText(THIS_BUILD, (tasks) => edits.forEach((edit) => edit(tasks)))
+    expect((await refused('importDocument', text))['reason']).toBe('documentInvalid')
+  })
+
+  // Spec: AV-3, OP-22, IV-3
+  it('AV-3: reopenFile refuses an MSPDI file with a predecessor ring with no row ID in any message', async () => {
+    const link = (uid: number): string => `<PredecessorLink><PredecessorUID>${String(uid)}</PredecessorUID><Type>1</Type></PredecessorLink>`
+    const master = (first: string): Uint8Array => UTF8.encode(mspdiText({
+      tasks: mspdiTask(1, START, FINISH, first) + mspdiTask(2, START, FINISH, link(1)),
+    }))
+    const sound = UTF8.encode(mspdiText({ tasks: mspdiTask(1, START, FINISH) + mspdiTask(2, START, FINISH, link(1)) }))
+    const bench = await benchWithOpenedPlan(sound, 'plan.xml')
+    const before = bench.built.loop.document()
+    bench.plan.set(master(link(2)))
+    const outcome = await reopen(bench)
+    await settle()
+    expect(outcome['isAccepted']).toBe(false)
+    expect(bench.built.loop.document()).toBe(before)
+    expect((outcome['refusal'] as Loose)['reason']).toBe('documentInvalid')
+    expectNoSpecId(outcome['refusal'] as Loose)
+  })
+
   // Spec: AV-3, FR-360
   it.each(ROADS)('AV-3: %s names the unknown key of a newer minor version in documentFaults', async (road) => {
     const refusal = await refused(road, twoTaskText(minorAfter(THIS_BUILD), unknownKey(1)))
     expect(refusal['reason']).toBe('grsJsonVersionTooNew')
     const faults = (refusal['documentFaults'] ?? []) as Loose[]
     expect(faults.map((one) => `${String(one['jsonPointer'])} ${String(one['message'])}`).join('\n')).toContain(UNKNOWN_KEY)
-    for (const one of faults) expect(one['message']).not.toMatch(SPEC_ID)
   })
 
   // Spec: AV-3, IMPS-388, IMPS-2095

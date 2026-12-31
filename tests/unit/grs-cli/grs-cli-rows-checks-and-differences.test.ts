@@ -193,6 +193,24 @@ describe('validateDocument on a file with a state conflict (FR-389)', () => {
     for (const check of others) expect(check).toMatchObject({ hasRun: false, problemCount: null, problemTaskUids: [] })
   })
 
+  // Spec: IMPS-2163, IMPS-2168
+  it.each([
+    { faults: 'a text uid', count: 1, broken: [{ uid: String(TASK_UID) }] },
+    { faults: 'a text uid and an unknown key', count: 2, broken: [{ uid: String(TASK_UID) }, { noSuchKey: 1 }] },
+  ])('IMPS-2163: $faults in other tasks beside a state conflict is a schemaViolation of $count', async ({ count, broken }) => {
+    const conflicted = JSON.parse(withActualKeys(new Map([[LINKED_UID, FINISH_ALONE]]))) as Document
+    const tasks = conflicted.scheduleData.tasks ?? []
+    const places = [TASK_UID, tasks.find((task) => task.uid !== TASK_UID && task.uid !== LINKED_UID)?.uid]
+    const text = JSON.stringify({ ...conflicted, scheduleData: {
+      ...conflicted.scheduleData,
+      tasks: tasks.map((task) => ({ ...task, ...broken[places.indexOf(task.uid)] })),
+    } })
+    const [schema, ...others] = await checksOf(text)
+    expect(schema).toMatchObject({ checkKind: 'schemaViolation', hasRun: true, problemCount: count, problemTaskUids: [] })
+    expect(others).toHaveLength(6)
+    for (const check of others) expect(check).toMatchObject({ hasRun: false, problemCount: null, problemTaskUids: [] })
+  })
+
   it('IMPS-2169: checkKinds narrows the answer for a file with a state conflict', async () => {
     const checks = await checksOf(withActualKeys(new Map([[TASK_UID, FINISH_ALONE]])), '--checkKinds', 'documentInvalid')
     expect(checks).toEqual([{ checkKind: 'documentInvalid', hasRun: true, problemCount: 1, problemTaskUids: [TASK_UID] }])

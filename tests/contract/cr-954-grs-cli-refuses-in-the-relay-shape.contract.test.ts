@@ -13,6 +13,8 @@ import {
 afterEach(removeFolders)
 
 const SECRET = 'planted-secret-task-name'
+// Why: every specification ID and table number has this shape; UTF-8 has it too and names an encoding, not a row.
+const SPEC_ID = /\b(?!UTF-)[A-Z]{1,4}-\d+\b/
 const SHIFT_JIS_NAME = Buffer.from([0x8c, 0x9f, 0x8f, 0xd8])
 const STAMP = documentOf()['documentStamp']
 const [MAJOR, MINOR, PATCH] = CURRENT_VERSION.split('.').map(Number) as [number, number, number]
@@ -170,7 +172,8 @@ function expectRefused(ran: Ran, member: string, refusedBy: string, reason: stri
   expect(answerOf(ran)).toMatchObject({ isAccepted: false })
   expect(refusal).toMatchObject({ refusedBy, member, reason })
   expect(refusal['message']).toEqual(expect.any(String))
-  expect(refusal['message']).not.toMatch(/\b(AG|AM|AV|FR|IMPS)-\d/)
+  expect(refusal['message']).not.toMatch(SPEC_ID)
+  for (const fault of (refusal['documentFaults'] ?? []) as Loose[]) expect(fault['message']).not.toMatch(SPEC_ID)
   expect(ran.stdout).not.toContain(SECRET)
   return refusal
 }
@@ -278,6 +281,20 @@ describe('GRS CLI refuses in the shape of GRS Relay (FR-399)', () => {
     expect(faults).not.toEqual([])
     for (const fault of faults) expect(fault['reason']).toBe('documentInvalid')
     for (const name of [SECRET, JOINT_TEST, UNIT_TEST]) expect(ran.stdout).not.toContain(name)
+  })
+
+  // Spec: IMPS-2269, IMPS-388
+  it.each([
+    { fault: 'a text uid in another task', tasks: [taskOf(1, SECRET, { uid: '1' }), taskOf(2, JOINT_TEST, FINISH_ALONE)] },
+    { fault: 'an unknown key in another task', tasks: [taskOf(1, SECRET, { noSuchKey: 1 }), taskOf(2, JOINT_TEST, FINISH_ALONE)] },
+    { fault: 'a text uid in a later task', tasks: [taskOf(1, SECRET, FINISH_ALONE), taskOf(2, JOINT_TEST, { uid: '2' })] },
+  ])('IMPS-2269 actualFinish without actualStart beside $fault of the current version is documentInvalid', async ({ tasks }) => {
+    for (const args of [['readTasks', PLAN], applyOf()]) {
+      const folder = makeFolder({ [PLAN]: textOf(documentOf(tasks)) })
+      const before = folderOf(folder)
+      expectRefused(await runCli(folder, args), args[0]!, 'page', 'documentInvalid', 1)
+      expect(folderOf(folder)).toEqual(before)
+    }
   })
 
   it.each([

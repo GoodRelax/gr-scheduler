@@ -884,7 +884,7 @@ export function reopenIntakeOf(intake: DecodedIntake, removesMissingReferences: 
 /** @purity pure */
 export function refusalOfDecoding(decoded: DecodedIntake | RefusedIntake | UnreadableMspdi | BrokenIntake): ReopenRefusal | null {
   if ('unlistedFaultCount' in decoded && decoded.structureRefusals.length > 0) {
-    return reopenRefused('documentInvalid', 'GRS did not reopen the file: the task structure was refused (MR-10)', decoded.structureRefusals)
+    return reopenRefused('documentInvalid', 'GRS did not reopen the file: the task structure was refused', decoded.structureRefusals)
   }
   if ('unlistedFaultCount' in decoded || 'repaired' in decoded) return reopenRefused('openedFileUnreadable', NOT_WHOLE_MESSAGE)
   if (!('refusal' in decoded)) return null
