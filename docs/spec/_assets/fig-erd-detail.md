@@ -384,7 +384,7 @@ erDiagram
 | 行 ID | エンティティ | 列 | 型 | 省略 | 鍵 | 出自 | 交換相手の要素 | 意味 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | AT-169 | `ScheduleDocument` | `$schema` | 文字列 | 可 | — | GRS | — | スキーマの所（URL）。最新の GRS スキーマの所（URL）。どの文書も同じ所を持つ |
-| AT-170 | `ScheduleDocument` | `grsJsonVersion` | 文字列 | 否 | — | GRS | — | GRS JSON の形式のバージョン（semver の MAJOR.MINOR.PATCH、例 1.0.0）。形を壊す変更でメジャー、任意のキーを足すか値の幅を広げる変更でマイナー、スキーマの説明だけの変更でパッチを上げる（表 T-660 の `IMPS-1013`） |
+| AT-170 | `ScheduleDocument` | `grsJsonVersion` | 文字列 | 否 | — | GRS | — | GRS JSON の形式のバージョン（semver の MAJOR.MINOR.PATCH）。形を壊す変更でメジャー、任意のキーを足すか値の幅を広げる変更でマイナー、スキーマの説明だけの変更でパッチを上げる（表 T-660 の `IMPS-1013`） |
 | AT-171 | `ScheduleDocument` | `writerBuiltAt` | UTC の時刻 | 可 | — | GRS | — | ファイルを書いた GRS のビルドの UTC の秒までの時刻。この値はデバッグのためだけにある。GRS がファイルを読めるかどうかは、grsJsonVersion が示す |
 | AT-172 | `ScheduleDocument` | `documentStamp` | `DocumentStamp` | 可 | — | GRS | — | 文書刻印 |
 | AT-173 | `ScheduleDocument` | `documentSettings` | オブジェクト | 可 | — | GRS | — | 文書設定（下の「文書設定」）。GRS はキーを、効く範囲の広いものから狭いものの順に書く |

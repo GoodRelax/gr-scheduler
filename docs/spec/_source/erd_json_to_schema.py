@@ -26,7 +26,8 @@ nested objects as nested `columns`, so this generator interprets no private
 type language any more. What it still adds, and why:
   - a key's `description` is its `schemaNote.en` (CR-642: a summary and the
     reason only, no specification ID). A `{{S-n}}` token names a settings row
-    and is printed from it (CR-644), in a description or in a schema string;
+    and is printed from it (CR-644), in a description or in a schema string, and
+    `{{grsJsonVersion}}` is the version of the last ledger element (CR-960);
   - `required` lists are collected from the columns that say `required: true`,
     in column order; the property order IS the manuscript's order (JDG-3423);
   - `"enumFrom": {"table": "T-376", "only": "standard" | "daylight"}` becomes
@@ -70,7 +71,7 @@ OD = collections.OrderedDict
 # same value is the first key, "$schema", of every document GRS writes (DR-4).
 SCHEMA_ID = settings_reader.not_stored_string('S-540')
 # ⭐ The change ledger's one source (Chapter 6.2), printed as the root
-# annotation x-grsChanges. Empty until S-541 is set (FR-073, check 76).
+# annotation x-grsChanges (FR-073, check 76).
 CHANGES = os.path.join(HERE, 'grs-json-changes.json')
 CHANGES_KEY = 'x-grsChanges'
 
@@ -78,21 +79,16 @@ CHANGES_KEY = 'x-grsChanges'
 # `$comment`, not the description, because it speaks to whoever maintains the
 # schema and not to the writer of a document.
 PROVENANCE = (
-    'Generated from docs/spec/_source/erd.json (the root, the schedule data and '
-    'the shared types) and docs/spec/_source/settings.json (documentSettings and '
-    'the table shapes); x-grsChanges from docs/spec/_source/grs-json-changes.json. '
-    'Never edit by hand. Rebuild: npm run gen -- npm run '
-    'gen:check fails on drift. The generator is '
-    'docs/spec/_source/erd_json_to_schema.py.')
+    'Generated from docs/spec/_source/erd.json, settings.json and '
+    'grs-json-changes.json by erd_json_to_schema.py (npm run gen). Never edit '
+    'by hand.')
 
-# CR-699: the ledger, said once in the banner for a reader holding only the
-# schema. No specification ID (Chapter 6.2).
+# CR-699, CR-960 (BGQA154): what a reader holding only the schema needs, and no
+# more -- an AI reads the banner into its context. No specification ID.
 LEDGER_NOTE = (
-    'x-grsChanges is the change ledger of this format: one element per changed '
-    'column, oldest first, each with version, kind (added, removed, renamed, '
-    'converted, refused), entity and column, plus default (added), to (renamed) '
-    'or rule (converted). It tells how the latest GRS reads a document of an '
-    'older version. It stays empty until GRS goes into official use.')
+    'x-grsChanges lists the keys that each version added, removed, renamed or '
+    'replaced, oldest first. To open a document of an older major version, '
+    'convert the document first on the GRS JSON Version Converter page: ' + settings_reader.not_stored_string('S-638'))
 
 say = lambda m: sys.stdout.write(m + '\n')
 
@@ -110,9 +106,22 @@ def change_ledger():
     return changes
 
 
+# Spec: IMPS-1387
+def published_changes():
+    """One row per version, oldest first: the summaries of its elements, joined."""
+    rows = OD()
+    for one in change_ledger():
+        rows.setdefault(one['grsJsonVersion'], []).append(one['summary'])
+    return [OD([('grsJsonVersion', version), ('description', ' '.join(said))])
+            for version, said in rows.items()]
+
+
 # ------------------------------------------------------------- settings rows
 
 TOKEN = re.compile(r'\{\{(S-[0-9]+[a-z]?)\}\}')
+# CR-960: the newest version of the format, the last element of the ledger. An
+# example typed by hand went stale and named a version GRS refuses.
+VERSION_TOKEN = '{{grsJsonVersion}}'
 
 
 def row_value_text(row_id, where):
@@ -138,6 +147,8 @@ def row_value_text(row_id, where):
 
 def printed(text, where):
     out = TOKEN.sub(lambda m: row_value_text(m.group(1), where), text)
+    if VERSION_TOKEN in out:
+        out = out.replace(VERSION_TOKEN, change_ledger()[-1]['grsJsonVersion'])
     if '{{' in out or '}}' in out:
         raise SystemExit('%s holds a {{...}} token that names no settings row' % where)
     return out
@@ -506,7 +517,7 @@ def build():
     schema['$comment'] = ' '.join([PROVENANCE, LEDGER_NOTE])
     schema['title'] = root['schema']['title']
     schema['description'] = printed(prose_en(root['description']), root['name'])
-    schema[CHANGES_KEY] = change_ledger()
+    schema[CHANGES_KEY] = published_changes()
     for key, value in top.items():
         schema[key] = value
     schema['$defs'] = defs

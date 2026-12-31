@@ -50,7 +50,7 @@
  "tools": [
   {
    "name": "pageAgentApiVersion",
-   "description": "The Agent API version of this page, a semver MAJOR.MINOR.PATCH (for example 1.0.0).\nRead pageAgentApiVersion right after readPageUrl.",
+   "description": "The Agent API version of this page, a semver MAJOR.MINOR.PATCH (for example 4.2.0).\nRead pageAgentApiVersion right after readPageUrl.",
    "inputSchema": {
     "type": "object",
     "properties": {}
@@ -58,7 +58,7 @@
   },
   {
    "name": "newestKnownGrsJsonVersion",
-   "description": "The newest GRS JSON version the GRS of this page knows, a semver MAJOR.MINOR.PATCH (for example 1.0.0); the GRS of this page writes documents in this version.\nThe open document carries the document's own version, grsJsonVersion, which readDocument returns.",
+   "description": "The newest GRS JSON version the GRS of this page knows, a semver MAJOR.MINOR.PATCH (for example 2.1.0); the GRS of this page writes documents in this version.\nThe open document carries the document's own version, grsJsonVersion, which readDocument returns.",
    "inputSchema": {
     "type": "object",
     "properties": {}
@@ -108,7 +108,7 @@
      },
      "requestedGrsJsonVersion": {
       "type": "string",
-      "description": "Optional: the grsJsonVersion of the file you edit, a semver MAJOR.MINOR.PATCH (for example 1.0.0). A greater major than the schema of GoodRelax Scheduler Relay is refused with grsJsonVersionTooNew and a smaller major with grsJsonVersionTooOld; a newer minor or patch returns the schema with a note"
+      "description": "Optional: the grsJsonVersion of the file you edit, a semver MAJOR.MINOR.PATCH (for example 2.1.0). A greater major than the schema of GoodRelax Scheduler Relay is refused with grsJsonVersionTooNew and a smaller major with grsJsonVersionTooOld; a newer minor or patch returns the schema with a note"
      }
     }
    }

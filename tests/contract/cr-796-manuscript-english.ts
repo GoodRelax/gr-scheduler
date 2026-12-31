@@ -38,7 +38,16 @@ export const englishOf = (cell: Cell): string => {
 export const englishLinesOf = (cell: Cell): string[] =>
   (typeof cell.en === 'string' ? [cell.en] : [...(cell.en ?? [])]).map((line) => line.trim())
 
-const read = <T>(file: string): T => JSON.parse(readRepoFile(join(SOURCE, file), 'utf8')) as T
+const raw = (file: string): string => readRepoFile(join(SOURCE, file), 'utf8')
+
+// Why: a manuscript holds a token where the generator prints a version (design-mcp-relay.md 3.1, CR-960).
+export const withVersionsFilled = (text: string): string => {
+  const ledger = JSON.parse(raw('grs-json-changes.json')) as { changes: { grsJsonVersion: string }[] }
+  const agentApi = JSON.parse(raw('agent-api-members.json')) as { version: string }
+  return text.replaceAll('{{grsJsonVersion}}', ledger.changes.at(-1)?.grsJsonVersion ?? '').replaceAll('{{agentApiVersion}}', agentApi.version)
+}
+
+const read = <T>(file: string): T => JSON.parse(withVersionsFilled(raw(file))) as T
 
 export const manuscriptMembers = (): readonly ManuscriptMember[] =>
   read<{ members: { rows: ManuscriptMember[] } }>('agent-api-members.json').members.rows

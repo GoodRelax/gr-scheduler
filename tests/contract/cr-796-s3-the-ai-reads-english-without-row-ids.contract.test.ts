@@ -1,5 +1,6 @@
 // File: cr-796-s3-the-ai-reads-english-without-row-ids.contract.test: contract cases that every MCP tool description is English and holds no row id (design-mcp-relay 3.1, tool list)
 
+import { withVersionsFilled } from './cr-796-manuscript-english'
 import { readRepoFile } from '../spec-files'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -13,7 +14,7 @@ function readText(relative: string): string {
 }
 
 function readJson(relative: string): any {
-  return JSON.parse(readText(relative))
+  return JSON.parse(withVersionsFilled(readText(relative)))
 }
 
 const SPEC_URL = 'https://goodrelax.github.io/gr-scheduler/spec-html/'
