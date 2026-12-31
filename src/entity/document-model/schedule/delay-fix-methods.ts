@@ -232,7 +232,8 @@ function onDay(context: FixContext, held: string | null | undefined, day: Calend
 
 /** @purity pure */
 function startSideOn(context: FixContext, task: Task, held: string | null | undefined, day: CalendarDay): string {
-  return onDay(context, held, day, textOfStartSide(day, projectOf(context.schedule), task.milestone === true), startSideOf(task))
+  const project = projectOf(context.schedule)
+  return onDay(context, held, day, task.milestone === true ? textOfFinishSide(day, project) : textOfStartSide(day, project, false), startSideOf(task))
 }
 
 /** @purity pure */
@@ -481,7 +482,7 @@ function milestoneDateDrafts(context: FixContext, finding: DelayFinding): readon
   const task = context.byUid.get(finding.taskUid)
   if (task === undefined || isSameDay(task.start, task.finish)) return []
   const choices = [task.start, task.finish].flatMap(/** @purity pure */ (text, at) => {
-    const day = dayOf(text)
+    const day = finishSideDayOf(text, projectOf(context.schedule))
     if (day === null) return []
     const start = startSideOn(context, task, task.start, day)
     const finish = finishSideOn(context, task.finish, day)
@@ -848,7 +849,7 @@ function undecidedParentDrafts(_context: FixContext, finding: DelayFinding): rea
 function achievedDrafts(context: FixContext, finding: DelayFinding): readonly FixDraft[] {
   const task = openTaskOf(context, finding.taskUid)
   const achieved = finding.suggestedActualFinish
-  const day = dayOf(achieved)
+  const day = finishSideDayOf(achieved, projectOf(context.schedule))
   if (task === null) return []
   const outcome = day === null || achieved === null ? null
     : actualsOutcome(task, { actualStart: startSideOn(context, task, achieved, day), actualFinish: achieved }, dateValue(achieved))

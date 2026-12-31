@@ -3,7 +3,7 @@
 // @component InputCommandTranslator, layer Adapter (table T-062)
 // @purity    pure
 
-import { MINUTES_PER_CALENDAR_DAY, textOfTypedFinishSide, instantOnSide, workingCalendarOf, dayOf, projectOf, type ScheduleData } from '../../entity/document-model/schedule/schedule'
+import { MINUTES_PER_CALENDAR_DAY, scheduleDataZoneKeyOf, wallTextInZone, textOfTypedFinishSide, instantOnSide, workingCalendarOf, dayOf, projectOf, type ScheduleData } from '../../entity/document-model/schedule/schedule'
 import {
   xOfInstant,
   documentLayoutOf,
@@ -830,14 +830,14 @@ function fittedAsDrawn(context: InputContext) {
 }
 
 // Spec: FR-046, IC-44, IMPS-515, IMPS-516, IMPS-525, SK-20, WT-4
-// Why: at a unit of a day today is written as if the author typed it (WT-4); at a finer unit the minute of the press is.
+// Why: at a unit of a day today is written as if the author typed it (WT-4); at a finer unit the minute of the press is, on the clock of the schedule data's time zone.
 /** @purity pure */
 export function statusLineWrites(context: InputContext): readonly DocumentCommand[] {
   const project = projectOf(scheduleDataOf(context))
   if (project.statusDate !== undefined) return [{ type: 'editProject', clear: ['/statusDate'] }]
   const today = dayOf(context.today)
   const isDayUnit = snapMinutesOfView(context) === MINUTES_PER_CALENDAR_DAY
-  const statusDate = !isDayUnit ? context.localNow : today === null ? context.today : textOfTypedFinishSide(today, project)
+  const statusDate = !isDayUnit ? wallTextInZone(context.instantNow, scheduleDataZoneKeyOf(scheduleDataOf(context))) : today === null ? context.today : textOfTypedFinishSide(today, project)
   return [{ type: 'editProject', set: { statusDate } }, ...statusLineCentered(context, statusDate)]
 }
 

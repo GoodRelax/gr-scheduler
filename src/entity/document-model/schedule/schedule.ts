@@ -163,6 +163,7 @@ export {
   timeZoneRowOf,
   viewTimeZoneInEffectOf,
   viewWallOfDataWall,
+  wallTextInZone,
   zoneClockOf,
 } from './time-zone'
 export type { SystemTimeZone, StandardTimeZoneKey, TimeZoneRow, ZoneClock } from './time-zone'

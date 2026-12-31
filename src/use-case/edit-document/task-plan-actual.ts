@@ -34,6 +34,7 @@ import {
   type WorkingCalendar,
   workingCalendarOf,
   startColumnDayOf,
+  shownDayOf,
   finishSideDayOf,
 } from '../../entity/document-model/schedule/schedule'
 import type { EditResult, Refusal } from './edit-document'
@@ -503,24 +504,26 @@ function dummyActualEndOf(within: WorkingCalendar, start: number, snapMinutes: n
   )
 }
 
+// Spec: IMPS-909, WT-5
 // Why: with time of day shown the instant itself, a date-only text read on its side; never the day's default time.
+// Why: a milestone covers no day, so the day it is shown as takes the default time, not the last day it covers.
 /** @purity pure */
 function dummyStartText(text: string, day: CalendarDay, frame: DummyActualFrame): string {
-  if (!frame.isTimeOfDayVisible) return textOfStartSide(day, frame.project, frame.milestone)
+  if (!frame.isTimeOfDayVisible) return textOfStartSide(frame.milestone ? shownDayOf(text) ?? day : day, frame.project, frame.milestone)
   const instant = instantOnSide(frame.within, text, frame.side)
   return instant === null ? textOfStartSide(day, frame.project, frame.milestone) : textOfInstant(instant)
 }
 
 // Spec: IMPS-440, IMPS-448
-// Why: a shown milestone is a point on its instant; a timed actual runs S-585; otherwise it ends on the floor day.
+// Why: a milestone is a point on its instant; a timed actual runs S-585; otherwise it ends on the floor day.
 /** @purity pure */
 function dummyLastText(actualStart: string, startDay: CalendarDay, frame: DummyActualFrame): string {
-  if (frame.milestone && frame.isTimeOfDayVisible) return actualStart
+  if (frame.milestone) return actualStart
   const instant = instantOf(actualStart)
-  if (!frame.milestone && isTimedDummy(frame) && instant !== null) {
+  if (isTimedDummy(frame) && instant !== null) {
     return textOfInstant(dummyActualEndOf(frame.within, instant, frame.snapMinutes))
   }
-  return textOfFinishSide(floorDayOf(frame.within, startDay, frame.milestone), frame.project)
+  return textOfFinishSide(floorDayOf(frame.within, startDay, false), frame.project)
 }
 
 // Spec: IMPS-401

@@ -6,7 +6,6 @@
 import type { Document } from '../../entity/document-model/document/document'
 import { isTimeOfDayVisibleOf } from '../../entity/document-model/document-settings/document-settings'
 import {
-  convertedDateTimeOf,
   coveredDayReaderOf,
   dayOf,
   instantOf,
@@ -18,7 +17,7 @@ import {
   tasksPastPlannedFinish,
   tasksPlannedBeforePredecessorFinish,
   tasksWithActualAfter,
-  zoneClockOf,
+  wallTextInZone,
   type Task,
 } from '../../entity/document-model/schedule/schedule'
 import { actualToPlannedDurationPercentCounterOf } from '../../use-case/edit-document/edit-document'
@@ -201,13 +200,6 @@ function invalidPlacesOf(document: Document, unmatchedTaskUids: readonly number[
   }
 }
 
-// Spec: IMPS-2165
-/** @purity pure */
-function nowInDocumentZone(document: Document, readAt: string): string {
-  const zoneMinutes = zoneClockOf(scheduleDataZoneKeyOf(document.scheduleData)).offsetMinutes
-  return convertedDateTimeOf(readAt, zoneMinutes, zoneMinutes).text ?? readAt
-}
-
 // Spec: AV-48, T-759
 const CHECKS: Readonly<Record<CheckKind, RunCheck>> = {
   // Spec: IMPS-2163
@@ -216,7 +208,7 @@ const CHECKS: Readonly<Record<CheckKind, RunCheck>> = {
   actualFinishBeforeActualStart: ({ scheduleData }) => perTask(tasksFinishedBeforeStarted(scheduleData)),
   actualFinishWithoutActualStart: ({ scheduleData }) => perTask(tasksFinishedWithoutStart(scheduleData)),
   actualDateAfterNow: (document, readAt) =>
-    perTask(tasksWithActualAfter(document.scheduleData, nowInDocumentZone(document, readAt), isTimeOfDayVisibleOf(document.documentSettings ?? {}))),
+    perTask(tasksWithActualAfter(document.scheduleData, wallTextInZone(readAt, scheduleDataZoneKeyOf(document.scheduleData)), isTimeOfDayVisibleOf(document.documentSettings ?? {}))),
   // Why: this check alone follows a dependency to its task, which an invalid document may lack (IMPS-2166).
   plannedStartBeforePredecessorFinish: (document, _readAt, unmatchedTaskUids) =>
     invalidPlacesOf(document, unmatchedTaskUids).problemCount > 0 ? null : perTask(tasksPlannedBeforePredecessorFinish(document.scheduleData)),

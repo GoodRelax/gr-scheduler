@@ -4,10 +4,8 @@
 // @purity    semi-pure-mutable
 
 import {
-  instantOf,
   standardTimeZoneKeyForSystem,
   textOfDay,
-  textOfInstant,
   type CalendarDay,
   type StandardTimeZoneKey,
 } from '../../entity/document-model/schedule/schedule'
@@ -24,18 +22,6 @@ export function readToday(): string {
   }
   return textOfDay(day)
 }
-
-// Spec: IMPS-515, IMPS-523
-// Why: the seconds are cut, as a stored date-time holds whole minutes (FR-054); the wall clock, never UTC.
-/** @purity semi-pure-mutable */
-export function readLocalNow(): string {
-  const now = new Date()
-  const minuteOfDay = now.getHours() * MINUTES_PER_HOUR + now.getMinutes()
-  const midnight = instantOf(readToday()) ?? 0
-  return textOfInstant(midnight + minuteOfDay)
-}
-
-const MINUTES_PER_HOUR = 60
 
 // Why: noon, so no date of the year lands on a daylight-saving switch hour; month 0 is January, 6 July (FR-156).
 const PC_OFFSET_HOUR = 12

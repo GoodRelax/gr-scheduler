@@ -211,6 +211,8 @@ function planEndWrite(context: InputContext, release: PointerInput, uid: number,
   ])
 }
 
+// Spec: GO-10, PE-13, IMPS-766
+// Why: the mark moves the resume alone; the held actualStop is written back as it stands.
 /** @purity pure */
 function resumeMarkWrite(context: InputContext, release: PointerInput, uid: number): TranslatedInput {
   const task = taskInContext(context, uid)
@@ -218,13 +220,14 @@ function resumeMarkWrite(context: InputContext, release: PointerInput, uid: numb
   if (task === null || dropped === null) return CONSUMED_ELSEWHERE
   // Why: unreachable: PS-1, FR-011, PV-2, GO-6 and GO-7 never leave a started Task without a last day.
   const lastDay = actualLastDay(task, projectOf(scheduleDataOf(context)))
-  if (task.actualStart === undefined || lastDay === null) return CONSUMED_ELSEWHERE
+  const actualStop = task.actualStop ?? task.actualFinish
+  if (task.actualStart === undefined || actualStop === undefined || lastDay === null) return CONSUMED_ELSEWHERE
   const earliest = dayShifted(lastDay, 1)
   const resume = compareDay(dropped, earliest) < 0 ? earliest : dropped
   const project = projectOf(scheduleDataOf(context))
   return changed([{
     type: 'setTaskProgressStatus', taskUid: uid, progressStatus: 'suspendedWithResumeDate', actualStart: task.actualStart,
-    actualStop: textOfFinishSide(lastDay, project), plannedResume: textOfStartSide(resume, project, task.milestone === true),
+    actualStop, plannedResume: textOfStartSide(resume, project, task.milestone === true),
   }])
 }
 
@@ -487,20 +490,20 @@ function bodyMoveWrites(
 type ReleasedSide = 'start' | 'finish'
 
 // Spec: IMPS-1602
-// Why: a 00:00 boundary begins the start side's day, ends the finish side's (FR-103); a milestone's start is a finish (WT-5).
+// Why: a 00:00 boundary begins the start side's day, ends the finish side's (FR-103).
 /** @purity pure */
-function dayOfBoundary(boundary: number, side: ReleasedSide, isMilestone: boolean): CalendarDay {
-  return dayOfInstant(side === 'start' && !isMilestone ? boundary : boundary - 1)
+function dayOfBoundary(boundary: number, side: ReleasedSide): CalendarDay {
+  return dayOfInstant(side === 'start' ? boundary : boundary - 1)
 }
 
 // Spec: GO-2, IMPS-1602, IMPS-1603
-// Why: with time of day shown the nearest day boundary is read on the side (FR-103); hidden, the day column (SG-1).
+// Why: with time of day shown the nearest day boundary is read on the side (FR-103); hidden, and for a milestone, the day column (SG-1).
 /** @purity pure */
 function releasedDay(context: InputContext, release: PointerInput, side: ReleasedSide, isMilestone: boolean): CalendarDay | null {
   const layout = context.layout
-  if (!settingOr(settingsOf(context.document), 'isTimeOfDayVisible')) return dayAtX(layout, release.x)
+  if (isMilestone || !settingOr(settingsOf(context.document), 'isTimeOfDayVisible')) return dayAtX(layout, release.x)
   const boundary = snappedInstantAtX(layout, release.x, MINUTES_PER_CALENDAR_DAY)
-  return boundary === null ? null : dayOfBoundary(boundary, side, isMilestone)
+  return boundary === null ? null : dayOfBoundary(boundary, side)
 }
 
 // Spec: FR-046, T-378, SG-1, SG-2, WT-4, IMPS-517, IMPS-518, IMPS-519, IMPS-520, IMPS-1604
@@ -515,8 +518,8 @@ function releasedStatusDate(context: InputContext, release: PointerInput): strin
   return instant === null ? null : textOfInstant(instant)
 }
 
-// Spec: GO-1, IMPS-1600, IMPS-1601, IMPS-1607
-// Why: the released place as the text written; a whole-day unit keeps the day's default time of T-350.
+// Spec: GO-1, IMPS-1600, IMPS-1601, IMPS-1607, IMPS-909, WT-5
+// Why: the released place as the text written; a whole-day unit keeps the day's default time of T-350, and a milestone is one point on either side.
 /** @purity pure */
 function releasedText(context: InputContext, release: PointerInput, side: ReleasedSide, isMilestone: boolean): string | null {
   const layout = context.layout
@@ -525,7 +528,8 @@ function releasedText(context: InputContext, release: PointerInput, side: Releas
     const day = releasedDay(context, release, side, isMilestone)
     const project = projectOf(scheduleDataOf(context))
     if (day === null) return null
-    return side === 'start' ? textOfStartSide(day, project, isMilestone) : textOfFinishSide(day, project)
+    if (isMilestone) return textOfTypedFinishSide(day, project)
+    return side === 'start' ? textOfStartSide(day, project, false) : textOfFinishSide(day, project)
   }
   const instant = snappedInstantAtX(layout, release.x, snap)
   return instant === null ? null : textOfInstant(instant)
@@ -533,15 +537,17 @@ function releasedText(context: InputContext, release: PointerInput, side: Releas
 
 const NOON_MINUTES = MINUTES_PER_CALENDAR_DAY / 2
 
-// Spec: GO-2, IMPS-2361
+// Spec: GO-2, IMPS-2361, IMPS-1602
+// Why: a column that does not work keeps the day every other finish is let go on (BGQA148 question 6).
 /** @purity pure */
 function releasedPlanFinishText(context: InputContext, release: PointerInput): string | null {
   if (snapMinutesOfView(context) !== MINUTES_PER_CALENDAR_DAY) return releasedText(context, release, 'finish', false)
   const layout = context.layout
   const day = dayAtX(layout, release.x)
   if (day === null) return null
+  if (!isWorkingDay(workingCalendarOf(scheduleDataOf(context)), day)) return releasedText(context, release, 'finish', false)
   const isLeftHalf = release.x - xFromDay(layout, day) <= layout.pxPerDay / 2
-  return isLeftHalf && isWorkingDay(workingCalendarOf(scheduleDataOf(context)), day) ? textOfInstant(serialOfDay(day) * MINUTES_PER_CALENDAR_DAY + NOON_MINUTES) : textOfFinishSide(day, projectOf(scheduleDataOf(context)))
+  return isLeftHalf ? textOfInstant(serialOfDay(day) * MINUTES_PER_CALENDAR_DAY + NOON_MINUTES) : textOfFinishSide(day, projectOf(scheduleDataOf(context)))
 }
 
 // Spec: IMPS-2362, T-378
@@ -617,7 +623,7 @@ function bodyDayCount(context: InputContext, press: PointerPress, release: Point
   // Why: hidden, the body is drawn on whole day columns, so its start column moves by the columns the pointer crossed (IMPS-1603).
   const plan = plannedInstantsOf(workingCalendarOf(scheduleDataOf(context)), task)
   if (!isTimeShown || plan === null) return dragged
-  const dayOfStart = (start: number): number => serialOfDay(dayOfBoundary(Math.round(start / MINUTES_PER_CALENDAR_DAY) * MINUTES_PER_CALENDAR_DAY, 'start', false))
+  const dayOfStart = (start: number): number => serialOfDay(dayOfBoundary(Math.round(start / MINUTES_PER_CALENDAR_DAY) * MINUTES_PER_CALENDAR_DAY, 'start'))
   return dayOfStart(plan[0] + pulledMinutesOf(context, press, release)) - dayOfStart(plan[0])
 }
 

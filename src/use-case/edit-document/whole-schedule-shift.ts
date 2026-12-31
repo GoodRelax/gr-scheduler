@@ -11,7 +11,9 @@ import {
   dayFromSerial,
   dayOf,
   earliestPlanStartDayOf,
+  shownDayOf,
   finishSideDayOf,
+  isWorkingDay,
   instantOf,
   instantOnSideReader,
   daySerialOf,
@@ -27,6 +29,7 @@ import {
   type DateTimeSide,
   type DefaultFinishHolder,
   type Task,
+  type WorkingCalendar,
   type WorkingDayShift,
 } from '../../entity/document-model/schedule/schedule'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
@@ -65,7 +68,14 @@ interface MovedText {
 
 // Spec: WH-6, FR-054
 // Why: a finish at 00:00 is the end of the day before, so that day moves and the text names the day after it.
-// Why: a milestone covers no day; the day it is shown as moves.
+// Why: a milestone at 00:00 moves by the day it is shown as while that day works, so the first one stands on the day typed; else it moves with the finish of the task before it.
+/** @purity pure */
+function movedSideOf(row: Task | BaselineTask, column: string, within: WorkingCalendar): DateTimeSide {
+  const text: unknown = (row as unknown as Readonly<Record<string, unknown>>)[column]
+  const shown = row.milestone === true && typeof text === 'string' ? shownDayOf(text) : null
+  return shown !== null && isWorkingDay(within, shown) ? 'start' : sideOfTaskColumn(row, column)
+}
+
 /** @purity pure */
 function movedText(text: string | undefined, side: DateTimeSide, shift: WorkingDayShift, held: DefaultFinishHolder): MovedText | null {
   if (text === undefined || instantOf(text) === null) return null
@@ -145,7 +155,8 @@ function movedSettings(settings: DocumentSettings, shift: WorkingDayShift): Shif
 function movedDocument(document: Document, shift: WorkingDayShift): Shifted<Document> {
   const data = document.scheduleData
   const lists = listsOf(data)
-  const onTaskSide = (row: Task | BaselineTask) => row.milestone === true ? AS_DAY : (column: string) => sideOfTaskColumn(row, column)
+  const within = workingCalendarOf(data)
+  const onTaskSide = (row: Task | BaselineTask) => (column: string) => movedSideOf(row, column, within)
   const project = data.project === undefined ? undefined : movedRow(data.project, PROJECT_COLUMNS, projectSideOf, shift, 'project', data.project)
   const tasks = movedRows(lists.tasks, (task) => movedRow(task, TASK_COLUMNS, onTaskSide(task), shift, `task ${task.uid}`, data.project))
   const baselineTasks = movedRows(lists.baselineTasks, (one) => movedRow(one, BASELINE_COLUMNS, onTaskSide(one), shift, `baseline ${one.uid}`, data.project))
@@ -253,13 +264,15 @@ function outsideTaskCountOf(document: Document, moved: Document): number {
   }).length
 }
 
-// Spec: WH-11
+// Spec: WH-11, IMPS-766
 /** @purity pure */
-function shiftExampleOf(tasks: readonly Task[], shift: WorkingDayShift) {
-  const task = tasks.find((one) => instantOf(one.start) !== null)
-  const day = task === undefined ? null : earliestPlanStartDayOf([task])
-  if (task === undefined || day === null) return null
-  return { name: task.name ?? '', before: dayKeyOf(day), after: dayKeyOf(shift.moveDay(day).day) }
+function shiftExampleOf(heldTasks: readonly Task[], movedTasks: readonly Task[]) {
+  const at = heldTasks.findIndex((one) => instantOf(one.start) !== null)
+  const [held, moved] = [heldTasks[at], movedTasks[at]]
+  const before = held === undefined ? null : shownDayOf(held.start)
+  const after = moved === undefined ? null : shownDayOf(moved.start)
+  if (held === undefined || before === null || after === null) return null
+  return { name: held.name ?? '', before: dayKeyOf(before), after: dayKeyOf(after) }
 }
 
 // Spec: WH-11, QN-15, FR-159, IMPS-751
@@ -282,7 +295,7 @@ export function wholeScheduleShiftPreviewOf(document: Document, newStartDay: str
       taskCount: listsOf(moved.scheduleData).tasks.filter((task, at) => task !== heldTasks[at]).length,
       pulledCount: shifted.marks.filter((mark) => mark.isPulled).length,
       outsideCount: outsideTaskCountOf(document, moved),
-      example: shiftExampleOf(heldTasks, shift),
+      example: shiftExampleOf(heldTasks, listsOf(moved.scheduleData).tasks),
     }
   } catch (error) {
     walkRefusalOf(error)

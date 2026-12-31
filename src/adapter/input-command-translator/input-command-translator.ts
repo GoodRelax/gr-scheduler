@@ -18,8 +18,9 @@ import {
   MINUTES_PER_CALENDAR_DAY,
   textOfInstant,
   dayFromSerial as dayFromCalendarSerial,
-  planDaysOf,
+  finishSideDayOf,
   shownDayOf,
+  type Project,
   progressStatus,
   projectOf,
   daySerialOf,
@@ -231,7 +232,7 @@ export interface InputContext {
   readonly isSurfaceStanding: boolean
   readonly dualCursorFollowing: DualCursorSide | null
   readonly today: string
-  readonly localNow: string
+  readonly instantNow: string
   readonly newTaskGroupId: string
   readonly newCommentBoxId: string
   readonly newHighlightBoxId: string
@@ -780,13 +781,15 @@ export function chosenOnScreenTaskCount(context: InputContext): number {
   return chosen.filter((one) => one.kind === 'task' && onScreenTaskUids.has(one.uid)).length
 }
 
+// Spec: IMPS-310, IMPS-766
+// Why: the start side counts a milestone's shown day, the finish side the last day covered, so a milestone aligned to a finish stands at that instant.
 /** @purity pure */
-function shownPlanDaysOf(task: Task): { readonly start: CalendarDay; readonly finish: CalendarDay } | null {
-  const [start, finish] = [shownDayOf(task.start), shownDayOf(task.finish)]
-  return start === null || finish === null ? null : { start, finish }
+function alignedEndDayOf(task: Task, project: Project, isAlignedByStart: boolean): CalendarDay | null {
+  return isAlignedByStart ? shownDayOf(task.start) : finishSideDayOf(task.finish, project)
 }
 
-// Spec: FR-034, SL-7b, IMPS-310, IMPS-766, IMPS-2364, WT-5
+// Spec: FR-034, SL-7b, IMPS-310, IMPS-2364
+// Why: both ends move by the one count of days and keep their times, so the length stays.
 /** @purity pure */
 export function alignWrites(context: InputContext, isAlignedByStart: boolean): readonly DocumentCommand[] {
   const chosen = context.selection.items.filter((one) => one.kind === 'task')
@@ -794,7 +797,8 @@ export function alignWrites(context: InputContext, isAlignedByStart: boolean): r
   if (anchorRef === undefined || anchorRef.kind !== 'task') return []
   const anchor = taskByUid(scheduleDataOf(context), anchorRef.uid)
   const project = projectOf(scheduleDataOf(context))
-  if (anchor === null) return []
+  const anchorDay = anchor === null ? null : alignedEndDayOf(anchor, project, isAlignedByStart)
+  if (anchorDay === null) return []
 
   const commands: DocumentCommand[] = []
   const within = workingCalendarOf(scheduleDataOf(context))
@@ -802,15 +806,10 @@ export function alignWrites(context: InputContext, isAlignedByStart: boolean): r
     if (one.kind !== 'task' || one.uid === anchorRef.uid) continue
     const task = taskByUid(scheduleDataOf(context), one.uid)
     if (task === null) continue
-    // Why: a milestone covers no day, so a pair that holds one is matched by the days shown.
-    const isShownDayRead = anchor.milestone === true || task.milestone === true
-    const anchorDays = isShownDayRead ? shownPlanDaysOf(anchor) : planDaysOf(anchor, project)
-    const days = isShownDayRead ? shownPlanDaysOf(task) : planDaysOf(task, project)
+    const day = alignedEndDayOf(task, project, isAlignedByStart)
     const plan = plannedInstantsOf(within, task)
-    if (anchorDays === null || days === null || plan === null) continue
-    const dayCount = isAlignedByStart ? serialOfDay(anchorDays.start) - serialOfDay(days.start) : serialOfDay(anchorDays.finish) - serialOfDay(days.finish)
-    if (dayCount === 0) continue
-    const shift = dayCount * MINUTES_PER_CALENDAR_DAY
+    const shift = day === null ? 0 : (serialOfDay(anchorDay) - serialOfDay(day)) * MINUTES_PER_CALENDAR_DAY
+    if (plan === null || shift === 0) continue
     commands.push({ type: 'editTask', taskUid: one.uid, set: { start: textOfInstant(plan[0] + shift), finish: textOfInstant(plan[1] + shift) } })
   }
   return commands

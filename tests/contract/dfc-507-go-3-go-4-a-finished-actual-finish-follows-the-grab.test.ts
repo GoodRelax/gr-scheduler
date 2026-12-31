@@ -53,7 +53,7 @@ const REQUIREMENTS = unbroken(
 )
 
 const FR_011_RIGHT_END_IS_A_POSITION =
-  '時刻を表示しない（`FR-158`）間、`GRS` は、実績バーの右端を、実績の最後の日の翌暦日の列の左端にすること。'
+  '時刻を表示しない（`FR-158`）間、`GRS` は、実績バーの右端を、実績の終わりの日時の印の位置（`FR-054` の 表 T-606 の `IMPS-2360`）にすること。'
 
 const FR_011_MILESTONE_READING =
   '`GRS` は、マイルストーンの実績の終了日を、`actualStart` と同じ日にすること（`IMPS-407`・`IMPS-408` の読みをマイルストーンに当てない）。'

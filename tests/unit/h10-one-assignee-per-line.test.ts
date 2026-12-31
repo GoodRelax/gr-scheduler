@@ -266,7 +266,7 @@ const CONTEXT: InputContext = {
   isSurfaceStanding: false,
   dualCursorFollowing: null,
   today: TODAY,
-  localNow: TODAY,
+  instantNow: TODAY,
   newTaskGroupId: 'task-group-minted-outside',
   newCommentBoxId: 'comment-box-minted-outside',
   newHighlightBoxId: 'highlight-box-minted-outside',

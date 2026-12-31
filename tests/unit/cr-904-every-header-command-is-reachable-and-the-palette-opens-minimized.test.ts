@@ -530,7 +530,7 @@ const CONTEXT: InputContext = {
   isSurfaceStanding: false,
   dualCursorFollowing: null,
   today: '2026-04-01T00:00:00',
-  localNow: '2026-04-01T00:00:00',
+  instantNow: '2026-04-01T00:00:00Z',
   newTaskGroupId: 'task-group-minted-outside',
   newCommentBoxId: 'comment-box-minted-outside',
   newHighlightBoxId: 'highlight-box-minted-outside',

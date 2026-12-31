@@ -12,6 +12,7 @@ import {
   type CalendarDay,
   type Task,
   type WorkingDayWalker,
+  actualLastDay,
   coveredDayReaderOf,
   startColumnDayOf,
 } from '../../document-model/schedule/schedule'
@@ -638,6 +639,14 @@ function deadlineOf(placed: TaskPlacement, settings: DrawnSettings): DeadlineGeo
   }
 }
 
+// Spec: IMPS-1730, IMPS-766, FR-158
+// Why: with the time hidden the bar can end inside its last day's column (IMPS-2360), and the mark still stands on the next day.
+/** @purity pure */
+function undecidedResumeXOf(inputs: GeometryInputs, task: Task, stopX: number): number {
+  const lastDay = isTimeOfDayVisibleOf(inputs.settings) ? null : actualLastDay(task, inputs.within)
+  return lastDay === null ? stopX : xFromDay(inputs.layout, lastDay) + inputs.layout.pxPerDay
+}
+
 // Spec: LF-13, XS-10, XS-12, S-25, IMPS-1897, IMPS-1901, OR-2, IMPS-1689, IMPS-1702, IMPS-1729, IMPS-1730, IMPS-458, WT-5
 /** @purity pure */
 function resumeOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement,
@@ -647,7 +656,7 @@ function resumeOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement,
   const undecided = resumeDay === null
   const side = diameter * (undecided ? settings.resumeScaleUndecided : 1)
   const stopX = placed.actualX === null ? placed.x : placed.actualX + placed.actualWidth
-  const x = resumeDay === null ? stopX : xFromDay(inputs.layout, resumeDay)
+  const x = resumeDay === null ? undecidedResumeXOf(inputs, task, stopX) : xFromDay(inputs.layout, resumeDay)
   const middle = isThinLineShape(placed.shapeKind)
     ? thinTierMiddle(placed, settings, true)
     : labelTierMiddleOf(placed, settings)

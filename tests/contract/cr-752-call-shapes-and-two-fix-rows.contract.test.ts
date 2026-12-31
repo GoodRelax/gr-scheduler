@@ -84,7 +84,7 @@ describe('T-064 PI-1 -- the generated table holds the call-shape sentences of th
   const CASES: readonly (readonly [string, string, readonly string[]])[] = [
     ['workingTimeCounterOf', THE_CALLER, ['`WorkingCalendar`', '`workingCalendarOf`']],
     ['WorkingTimeCounter', HOW_TO_CALL, ['`plannedLengthMinutes`', '`actualLengthMinutes`', '`Task`']],
-    ['finishSideDayFrom', HOW_TO_CALL, ['`dayOf`', '`finishSideDayOf`']],
+    ['finishSideDayOf', HOW_TO_CALL, ['`DefaultFinishHolder`']],
     ['DelayFixCheck', FIELDS, ['`key`', '`checked`', '`choice`', '`date`', '`FixProposalRow`', '`choices`', 'yyyy-mm-dd']],
   ]
 
