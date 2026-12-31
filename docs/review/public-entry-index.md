@@ -261,7 +261,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `viewTimeZoneInEffectOf` | entry | function | `src/entity/document-model/schedule/time-zone.ts#viewTimeZoneInEffectOf` | PI-1 | 見せる基準の鍵（`S-574`、空か標準時の行の鍵でなければスケジュールデータのタイムゾーン `AT-157`） |
 | `viewWallOfDataWall` | entry | function | `src/entity/document-model/schedule/time-zone.ts#viewWallOfDataWall` | PI-1 | スケジュールデータの壁時計の分を、見せる基準の壁時計の分へ（同じ鍵なら換算しない） |
 | `viewWallReader` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#viewWallReader` | PI-1 | スケジュールデータの壁時計の分を、見せる基準（`S-574`）の壁時計の分へ換える読み手。 |
-| `wallTextInZone` | entry | function | `src/entity/document-model/schedule/time-zone.ts#wallTextInZone` | -- | function wallTextInZone(readAt: string, key: string): string |
+| `wallTextInZone` | entry | function | `src/entity/document-model/schedule/time-zone.ts#wallTextInZone` | PI-1 | 時差つきの日時の字（時計の読み）を、鍵が指すタイムゾーンの現地の日時の字にする。 |
 | `wbsNestingOf` | entry | function | `src/entity/document-model/schedule/schedule-invariants.ts#wbsNestingOf` | PI-1 | タスクの WBS の木の深さと親の循環（`IV-4`）。 |
 | `WeekDay` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#WeekDay` | PI-1 | 型。 |
 | `weekDayEntryOf` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#weekDayEntryOf` | PI-1 | 時間帯も持ち回りも持たない曜日の行。 |
@@ -605,7 +605,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `scheduleGeometryOf` | entry | function | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#scheduleGeometryOf` | PI-6 | 割り付けから、描くものの形を表示位置を読まずに組む（表 T-068 の `LC-10`、`01-04-requirements.md` の 表 T-743 の `IMPS-2073`）。 |
 | `selectedLinksOf` | entry | function | `src/entity/layout-engine/schedule-geometry/dependency-route.ts#selectedLinksOf` | PI-6 | 選んでいる依存線（表 T-023c の `SL-8`）を、先行と後続の `UID` の対の鍵の集合で答える。 |
 | `SpanDot` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#SpanDot` | -- | interface SpanDot |
-| `statusLineInstantOf` | entry | function | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#statusLineInstantOf` | -- | function statusLineInstantOf(instant: number, isTimeOfDayVisible: boolean): number |
+| `statusLineInstantOf` | entry | function | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#statusLineInstantOf` | PI-6 | 基準日線を引く瞬間（分）。 |
 | `statusLineXOf` | entry | function | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#statusLineXOf` | -- | function statusLineXOf(inputs: GeometryInputs, statusDate: CalendarDay): number |
 | `TaskGeometry` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#TaskGeometry` | PI-6 | 型。 |
 | `TaskSpanIndex` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#TaskSpanIndex` | -- | interface TaskSpanIndex |
@@ -3698,4 +3698,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1568 name(s) leave through a public entry (1013 of them published by table T-064), 1805 more are exported by a file and not by its entry.
+Totals: 1568 name(s) leave through a public entry (1015 of them published by table T-064), 1805 more are exported by a file and not by its entry.

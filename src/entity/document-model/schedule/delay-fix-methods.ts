@@ -18,8 +18,10 @@ import {
   type WorkingTimeWalk,
 } from './delay-diagnosis'
 import type { PredecessorLink, ScheduleData, Task } from './schedule-entities'
+import { SETTINGS_CONSTANTS } from '../document-settings/document-settings'
 import {
   instantOnSide,
+  lastDayForLength,
   plannedLengthMinutesOf,
   projectOf,
   startSideOf,
@@ -188,6 +190,7 @@ export interface FixContext {
   readonly childrenOf: ReadonlyMap<number, readonly Task[]>
   readonly successorsOf: ReadonlyMap<number, readonly number[]>
   readonly readOnlyUids: ReadonlySet<number>
+  readonly isTimeOfDayVisible: boolean
 }
 
 type FixBuilder = (context: FixContext, finding: DelayFinding) => readonly FixDraft[]
@@ -502,13 +505,27 @@ function actualStartBy(context: FixContext, task: Task, finishDay: CalendarDay):
   return task.actualStart ?? startSideOn(context, task, task.start, earlierDay(startColumnDayOf(task, task.start, projectOf(context.schedule)), finishDay) ?? finishDay)
 }
 
+// Spec: IMPS-680, IMPS-400, IMPS-401, IMPS-402
+// Why: a finish before the start is left as it is, for IMPS-403 to refuse.
+/** @purity pure */
+function raisedFinishOf(context: FixContext, task: Task, actualStart: string, finish: string): string {
+  const { calendar } = context
+  const from = instantOnSide(calendar, actualStart, 'start')
+  const to = instantOnSide(calendar, finish, 'finish')
+  const startDay = dayOf(actualStart)
+  if (task.milestone === true || from === null || startDay === null || to !== from) return finish
+  if (context.isTimeOfDayVisible) return textOfInstant(from + 1)
+  return textOfFinishSide(lastDayForLength(calendar, startDay, SETTINGS_CONSTANTS.actualInitialWorkingDays), projectOf(context.schedule))
+}
+
 // Spec: FA-13, FA-24, PR-6, IMPS-664, IMPS-680
 /** @purity pure */
 function actualFinishOn(context: FixContext, task: Task, day: CalendarDay): FixOutcome | null {
   const project = projectOf(context.schedule)
-  const actualFinish = textOfTypedFinishSide(day, project)
-  const lastDay = finishSideDayOf(actualFinish, project) ?? day
-  return actualsOutcome(task, { actualStart: actualStartBy(context, task, lastDay), actualFinish }, dateValue(actualFinish))
+  const typed = textOfTypedFinishSide(day, project)
+  const actualStart = actualStartBy(context, task, finishSideDayOf(typed, project) ?? day)
+  const actualFinish = raisedFinishOf(context, task, actualStart, typed)
+  return actualsOutcome(task, { actualStart, actualFinish }, dateValue(actualFinish))
 }
 
 /** @purity pure */

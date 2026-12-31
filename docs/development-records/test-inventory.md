@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 672 | 8623 | 9 | 0 | 12 | 6 |
+| `contract` | TS-5 | VT-2 | 672 | 8627 | 9 | 0 | 12 | 6 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 225 | 1491 | 2 | 0 | 0 | 0 |
 | `unit` | TS-6 | - | 342 | 5622 | 0 | 1 | 2 | 4 |
 | `use-case` | TS-1 | VT-1 | 23 | 41 | 0 | 0 | 0 | 0 |
-| **all** | | | 1268 | 15870 | 11 | 1 | 14 | 10 |
+| **all** | | | 1268 | 15874 | 11 | 1 | 14 | 10 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -845,7 +845,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-954-the-page-writes-no-update-time-twice.contract.test.ts` | 2 | FR-063, FR-064 | - | - | AG-2 | - | - | - | - |
 | `tests/contract/cr-954-the-relay-names-the-tool-in-its-refusals.contract.test.ts` | 10 | - | - | - | AV-3 | - | - | - | - |
 | `tests/contract/cr-956-a-run-of-presses-on-the-progress-marker.contract.test.ts` | 8 | - | - | T-270 | MK-13, PE-1, PE-8, PE-10 | - | - | - | - |
-| `tests/contract/cr-958-a-typed-finish-day-is-that-day-as-ms-project-writes-it.contract.test.ts` | 48 | FR-054 | - | - | DA-4, FA-4, FA-20, FM-8, GO-2, GO-6, GO-10, IV-10, PE-1, PE-6, PE-13, PL-5, PV-1, RS-144, RV-6, SG-2, SV-7, TC-6, WH-1, WH-6, WH-11, WT-1, WT-2, WT-3, WT-4, WT-5 | - | - | - | - |
+| `tests/contract/cr-958-a-typed-finish-day-is-that-day-as-ms-project-writes-it.contract.test.ts` | 52 | FR-054 | - | - | DA-4, DL-1, FA-4, FA-20, FM-8, GO-2, GO-6, GO-10, IV-10, PE-1, PE-6, PE-13, PL-5, PV-1, RS-144, RV-6, SG-2, SV-7, TC-6, VS-5, WH-1, WH-6, WH-11, WT-1, WT-2, WT-3, WT-4, WT-5 | - | - | - | - |
 | `tests/contract/dfc-1000-hf-10-the-open-all-stance-counts-every-placed-task-group.test.ts` | 10 | - | - | T-051, T-109 | HF-2, HF-10, IC-58, IC-74, RS-31 | - | - | - | - |
 | `tests/contract/dfc-1013-tl-12-the-delay-days-are-told-only-in-the-ez-6-tip.test.ts` | 8 | FR-047 | - | T-038, T-348 | DG-4, DX-10, EZ-6, OC-8, TL-12 | - | - | - | - |
 | `tests/contract/dfc-1015-fr-019-a-hidden-end-task-group-shrinks-the-frame.test.ts` | 5 | FR-019, UC-008 | - | - | - | - | - | - | - |

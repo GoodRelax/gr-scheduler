@@ -28,7 +28,7 @@ import {
   type CommentBox,
   type DateTimeSide,
   type DefaultFinishHolder,
-  type Project,
+  type ReadInstantOnSide,
   type Task,
   type WorkingCalendar,
   type WorkingDayShift,
@@ -52,6 +52,7 @@ const TASK_COLUMNS = DATE_COLUMNS.Task as readonly (keyof Task & string)[]
 const BASELINE_COLUMNS = ['start', 'finish'] as const
 const HIGHLIGHT_COLUMNS = DATE_COLUMNS.HighlightBox
 const LEADER_COLUMNS = DATE_COLUMNS.LeaderTarget as readonly string[]
+const PLAN_POINT_COLUMNS: ReadonlySet<string> = new Set(['start', 'finish', 'deadline'])
 const PROJECT_COLUMNS = ['startDate', 'statusDate'] as const
 const SCROLL_COLUMNS = ['leftEdgeDay'] as const
 const FIT_COLUMNS = ['firstDay', 'lastDay'] as const
@@ -69,12 +70,28 @@ interface MovedText {
 
 // Spec: WH-6, FR-054
 // Why: a finish at 00:00 is the end of the day before, so that day moves and the text names the day after it.
-// Why: a milestone or a status date at 00:00 moves by the day it is shown as while that day works; else it moves with the finish of the task before it.
 /** @purity pure */
-function movedSideOf(row: object, column: string, within: WorkingCalendar, side: DateTimeSide): DateTimeSide {
-  const text: unknown = (row as Readonly<Record<string, unknown>>)[column]
+function isSameInstant(onSide: ReadInstantOnSide, start: string | null | undefined, finish: string | null | undefined): boolean {
+  const at = onSide(start, 'start')
+  return at !== null && at === onSide(finish, 'finish')
+}
+
+// Spec: WH-6, IMPS-2364
+// Why: a plan of one instant moves by the day it is shown as while that day works, so it lands on a working day and keeps both ends together.
+/** @purity pure */
+function planPointSideOf(within: WorkingCalendar, text: unknown): DateTimeSide {
   const shown = typeof text === 'string' ? shownDayOf(text) : null
-  return shown !== null && isWorkingDay(within, shown) ? 'start' : side
+  return shown !== null && isWorkingDay(within, shown) ? 'start' : 'finish'
+}
+
+/** @purity pure */
+function sideReaderOf(within: WorkingCalendar, onSide: ReadInstantOnSide, row: Task | BaselineTask): (column: string) => DateTimeSide {
+  const isPlanPoint = row.milestone === true || isSameInstant(onSide, row.start, row.finish)
+  const isActualPoint = 'actualStart' in row && isSameInstant(onSide, row.actualStart, row.actualFinish ?? row.actualStop)
+  return (column) => {
+    if (isPlanPoint && PLAN_POINT_COLUMNS.has(column)) return planPointSideOf(within, (row as unknown as Readonly<Record<string, unknown>>)[column])
+    return isActualPoint && column === 'actualStart' ? 'finish' : sideOfTaskColumn(row, column)
+  }
 }
 
 /** @purity pure */
@@ -157,12 +174,10 @@ function movedDocument(document: Document, shift: WorkingDayShift): Shifted<Docu
   const data = document.scheduleData
   const lists = listsOf(data)
   const within = workingCalendarOf(data)
-  const onTaskSide = (row: Task | BaselineTask) => (column: string) =>
-    row.milestone === true ? movedSideOf(row, column, within, sideOfTaskColumn(row, column)) : sideOfTaskColumn(row, column)
-  const onProjectSide = (held: Project) => (column: string) => movedSideOf(held, column, within, projectSideOf(column))
-  const project = data.project === undefined ? undefined : movedRow(data.project, PROJECT_COLUMNS, onProjectSide(data.project), shift, 'project', data.project)
-  const tasks = movedRows(lists.tasks, (task) => movedRow(task, TASK_COLUMNS, onTaskSide(task), shift, `task ${task.uid}`, data.project))
-  const baselineTasks = movedRows(lists.baselineTasks, (one) => movedRow(one, BASELINE_COLUMNS, onTaskSide(one), shift, `baseline ${one.uid}`, data.project))
+  const onSide = instantOnSideReader(within)
+  const project = data.project === undefined ? undefined : movedRow(data.project, PROJECT_COLUMNS, projectSideOf, shift, 'project', data.project)
+  const tasks = movedRows(lists.tasks, (task) => movedRow(task, TASK_COLUMNS, sideReaderOf(within, onSide, task), shift, `task ${task.uid}`, data.project))
+  const baselineTasks = movedRows(lists.baselineTasks, (one) => movedRow(one, BASELINE_COLUMNS, sideReaderOf(within, onSide, one), shift, `baseline ${one.uid}`, data.project))
   const highlightBoxes = movedRows(lists.highlightBoxes, (box) => movedRow(box, HIGHLIGHT_COLUMNS, AS_DAY, shift, `highlightBox ${box.id}`))
   const commentBoxes = movedRows(lists.commentBoxes, (box) => movedCommentBox(box, shift))
   const moved = withScheduleData(document, {

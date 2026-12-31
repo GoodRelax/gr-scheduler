@@ -5,7 +5,7 @@
 
 import { dayOf, isDateWithoutTime, textOfDay, textOfInstant } from './calendar-day'
 import { diagnoseDelay, groupBy, type DelayDiagnosisReport, type DelayFinding, type FindingReason } from './delay-diagnosis'
-import type { DocumentSettings } from '../document-settings/document-settings'
+import { isTimeOfDayVisibleOf, type DocumentSettings } from '../document-settings/document-settings'
 import { taskMapOf, withPredecessorLinks, withoutDependencyAt } from './schedule'
 import type { Project, ScheduleData, Task } from './schedule-entities'
 import {
@@ -95,7 +95,7 @@ export interface FixLogRow extends DelayFixSubject {
 // Why: the document the fixes read: the schedule data, and the settings that hold the diagnosis tolerance (S-487).
 interface FixedDocument {
   readonly scheduleData: ScheduleData
-  readonly documentSettings?: Pick<DocumentSettings, 'delayDiagnosisSettings'>
+  readonly documentSettings?: Pick<DocumentSettings, 'delayDiagnosisSettings' | 'isTimeOfDayVisible'>
 }
 
 interface Seed {
@@ -207,7 +207,7 @@ function successorMapOf(tasks: readonly Task[]): ReadonlyMap<number, readonly nu
 // Spec: IMPS-2065
 // Why: the one build of the document's index for a diagnosis or a rebuild of its fixes; contextAfter patches it after.
 /** @purity pure */
-function contextOf(schedule: ScheduleData, calendar: WorkingCalendar): FixContext {
+function contextOf(schedule: ScheduleData, calendar: WorkingCalendar, isTimeOfDayVisible: boolean): FixContext {
   const tasks = schedule.tasks ?? NO_ROWS
   return {
     schedule,
@@ -216,6 +216,7 @@ function contextOf(schedule: ScheduleData, calendar: WorkingCalendar): FixContex
     childrenOf: groupBy(tasks, (task) => task.parentTaskUid),
     successorsOf: successorMapOf(tasks),
     readOnlyUids: readOnlyUidsOf(schedule),
+    isTimeOfDayVisible,
   }
 }
 
@@ -524,7 +525,7 @@ export function proposeDelayFixes(
   const schedule = document.scheduleData
   const calendar = workingCalendarOf(schedule)
   const rules = {
-    original: contextOf(schedule, calendar),
+    original: contextOf(schedule, calendar, isTimeOfDayVisibleOf(document.documentSettings ?? {})),
     settings: document.documentSettings,
     calendar,
     checks: new Map(checks.map((one) => [one.key, one])),
